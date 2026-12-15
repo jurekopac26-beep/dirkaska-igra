@@ -223,17 +223,20 @@
         const mx = (ax + bx) / 2, mz = (az + bz) / 2; if (nrDist(mx, mz) > 90) continue;
         const nm = nrNear(mx, mz); if (underBridge(nm) && nm.dd < 2) continue;
         const len = Math.hypot(bx - ax, bz - az), nx = -(bz - az) / len * ls, nz = (bx - ax) / len * ls;   // (n toward the land)
-        // under a bridge's deck the wall runs on as its abutment, up to the deck's underside (no parapet, no paving on it)
+        // under a bridge's deck the wall runs on as its abutment, up to the deck's underside (no parapet; its paving under the deck, out to its end)
         const under = inDeck(nm), cap = under ? T.hy[nm.i] - 1.45 : 1e9;
         const yl = (x, z) => Math.min(cap, Math.max(1.0, nrGround(x + nx * 9, z + nz * 9)) + 0.04);
         const ya = yl(ax, az), yb = yl(bx, bz), g = gq.get(mx, mz);
         const [nax, naz] = q === 0 ? jn(ax, az, nx, nz) : [nx, nz], [nbx, nbz] = q === np - 1 ? jn(bx, bz, nx, nz) : [nx, nz];
         const ia = [ax - nax * 0.4, az - naz * 0.4], ib = [bx - nbx * 0.4, bz - nbz * 0.4], inside = [mx + nx * 4, -5, mz + nz * 4];
         g.quadO([ia[0], -2.2, ia[1]], [ib[0], -2.2, ib[1]], [ib[0], yb, ib[1]], [ia[0], ya, ia[1]], vary(stD, R, 0.04), inside, null, [stD, stD, st, st]);
-        const nA = nrNear(ax, az), nB = nrNear(bx, bz), wA = clamp(Math.min(9, nA.dd - 0.8), 0, 9), wB = clamp(Math.min(9, nB.dd - 0.8), 0, 9);
-        if (under) { nQuay++; continue; }
+        // (the strip stops short of the road, unless it lies well under it: by a bridge's end the road climbs to its deck, and the strip runs on
+        // under the verges to the deck, with no gap down to the water between them; nrNear's answer is one shared object: read it at once)
+        const wOf = (x, z, ux, uz, y) => { let n = nrNear(x, z); const dd = n.dd, low = n.i >= 0 && y < n.hn - 0.25; n = nrNear(x + ux * 9, z + uz * 9); return low && (n.i < 0 || y < n.hn - 0.25) ? 9 : clamp(Math.min(9, dd - 0.8), 0, 9); };
+        const wA = wOf(ax, az, nax, naz, ya), wB = wOf(bx, bz, nbx, nbz, yb);
         if (wA > 0.5 || wB > 0.5) { const q4 = [[ia[0], ya, ia[1]], [ia[0] + nax * wA, ya, ia[1] + naz * wA], [ib[0] + nbx * wB, yb, ib[1] + nbz * wB], [ib[0], yb, ib[1]]];   // (in the ground's own paving and colour)
           quayStrips.push(q4); }
+        if (under) { nQuay++; continue; }
         box(g, mx - nx * 0.2, Math.min(ya, yb) - 0.05, mz - nz * 0.2, len + 0.1, 0.75 + Math.abs(ya - yb), 0.5, Math.atan2(bz - az, bx - ax), stD, cop);   // (a low parapet)
         nQuay++;
         }
