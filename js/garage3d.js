@@ -2964,7 +2964,7 @@ const Garage3D = (function () {
   // in the ring (its foot at YS, its top in the slot), the others stored inside it; down each runs out of the one round it by step, the
   // inner one's foot on the floor at k 1, every band over the next by 5 cm: a closed wall from the floor into the ring); k 0 stored .. 1
   // down; col: its lights' colour)
-  const CH = { hx: 3.4, hz: 2.35, r: 0.65, y0: 4.02, y1: 4.4, o: 0.05, i: 0.16, n: 5, BH: 0.92, IN: 0.019, YS: 3.46, k: 0, col: hexRgb(0x47c6ff).map(v => v * 2.25), glass: null, frame: null, gv: [], fv: [], led: [], ring: null, bot: [], dirty: true };
+  const CH = { hx: 3.4 + TTD.x / 2, hz: 2.35 + TTD.z / 2, ox: TTD.x / 2, oz: TTD.z / 2, r: 0.65, y0: 4.02, y1: 4.4, o: 0.05, i: 0.16, n: 5, BH: 0.92, IN: 0.019, YS: 3.46, k: 0, col: hexRgb(0x47c6ff).map(v => v * 2.25), glass: null, frame: null, gv: [], fv: [], led: [], ring: null, bot: [], dirty: true };
   CH.step = CH.YS / (CH.n - 1);
   const FXC = { W: [0.9, 0.91, 0.93], NV: [0.1, 0.13, 0.26], DK: [0.13, 0.14, 0.16], ST: [0.6, 0.62, 0.66], CY: [0.62, 1.72, 2.25], YL: [0.92, 0.7, 0.1], CHN: [0.15, 0.16, 0.18], BK: [0.07, 0.07, 0.08] };
   const FX = { rails: null, ZERO: { value: 0 }, obst: [], tools: [] };
@@ -2972,11 +2972,11 @@ const Garage3D = (function () {
   // the stages' length and how far each may run out (EMAX the telescope's whole run), the wrist's drum, the forearm's length; each arm's
   // way along z (z0 .. z1; zf both ways as the bridge turns), the carriages' least distance then (gap); the travel along x; the parked
   // place; each arm's tools)
-  const ARM = { yb0: 4.43, yb1: 4.6, yc: 4.06, Y0: 3.3, SL: 0.78, EMAX: 2.6, WR: 0.1, FA: 0.3, z0: [0.62, -2.08], z1: [2.08, 0.05], zf: 2.08, gap: 0.8, x0: -2.7, x1: 2.7,
-    park: [{ x: -2.7, z: 2.08 }, { x: -2.7, z: -2.08 }], tools: [['nozzle', 'scanner', 'wrench', 'gripper', 'reach'], ['brush', 'polisher', 'camera', 'nozzle', 'reach', 'wrench']] };
+  const ARM = { yb0: 4.43, yb1: 4.6, yc: 4.06, Y0: 3.3, SL: 0.78, EMAX: 2.6, WR: 0.1, FA: 0.3, z0: [0.62 + TTD.z, -2.08], z1: [2.08 + TTD.z, 0.05 + TTD.z], zf: 2.08, gap: 0.8, x0: -2.7, x1: 2.7 + TTD.x,
+    park: [{ x: -2.7, z: 2.08 + TTD.z }, { x: -2.7, z: -2.08 }], tools: [['nozzle', 'scanner', 'wrench', 'gripper', 'reach'], ['brush', 'polisher', 'camera', 'nozzle', 'reach', 'wrench']] };
   // (the bridge: its hub c (where it turns: p, the point it keeps nearest, set by a show, slid along the beam as the chord moves), u along
   // it toward arm 1, phi its turn (0: along z, arm 1 at +z), a and b its ends, len; free: the arms anywhere in the ring, the bridge turning)
-  const BRG = { c: new V3(ARM.park[0].x, 0, 0), p: new V3(ARM.park[0].x, 0, 0), u: new V3(0, 0, 1), phi: 0, a: new V3(), b: new V3(), len: 0, free: false };
+  const BRG = { c: new V3(ARM.park[0].x, 0, TTD.z), p: new V3(ARM.park[0].x, 0, TTD.z), u: new V3(0, 0, 1), phi: 0, a: new V3(), b: new V3(), len: 0, free: false };
   // (each arm: its state { x, z, y the wrist's height, yaw, pitch }, its tool, J (its tool's tip and way, a way across it: the service's
   // look), F (the tool's coupling as a matrix: a turning tool drawn from it), sv, sa (the brush's, the pad's turn), ext (the reach's
   // tubes out), held (what its gripper holds: { o, off }: o drawn at the tool's tip times off))
@@ -3134,7 +3134,7 @@ const Garage3D = (function () {
   function armFrame(s, out) { return out.makeRotationY(s.yaw).multiply(_ar.makeRotationZ(Math.PI - s.pitch)); }
   // (the ring's outline as a distance (below 0 inside it: the rounded rectangle round the middle); how far from c along (ux, uz) the
   // outline out by d is (c inside it))
-  function chSd(x, z) { const { hx, hz, r } = CH, qx = Math.abs(x) - (hx - r), qz = Math.abs(z) - (hz - r); return Math.hypot(Math.max(qx, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qz), 0) - r; }
+  function chSd(x, z) { const { hx, hz, r } = CH, qx = Math.abs(x - CH.ox) - (hx - r), qz = Math.abs(z - CH.oz) - (hz - r); return Math.hypot(Math.max(qx, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qz), 0) - r; }
   function chOut(c, ux, uz, d) { let a = 0, b = 9; for (let k = 0; k < 24; k++) { const t = (a + b) / 2; if (chSd(c.x + ux * t, c.z + uz * t) < d) a = t; else b = t; } return a; }
   // the bridge posed (only when a carriage or its hub moved): the chord through both carriages (u toward arm 1's), its hub the chord's
   // point nearest p (kept 0.35 m from each carriage at the most: always between them; on the shows that keep the sides p is over the
@@ -3142,7 +3142,7 @@ const Garage3D = (function () {
   // trolleys on the ring's top turned along it, each carriage turned with the beam
   const _bk = [NaN, NaN, NaN, NaN, NaN, NaN], _bq = new THREE.Matrix4();
   function poseBridge() {
-    const p0 = RB[0].s, p1 = RB[1].s, K = _bk, P = BRG.p; if (!BRG.free) P.set((p0.x + p1.x) / 2, 0, 0);
+    const p0 = RB[0].s, p1 = RB[1].s, K = _bk, P = BRG.p; if (!BRG.free) P.set((p0.x + p1.x) / 2, 0, TTD.z);
     if (K[0] === p0.x && K[1] === p0.z && K[2] === p1.x && K[3] === p1.z && K[4] === P.x && K[5] === P.z) return;
     K[0] = p0.x; K[1] = p0.z; K[2] = p1.x; K[3] = p1.z; K[4] = P.x; K[5] = P.z;
     const R = FX.arms, M = R.M, NB = AP * 2; let ux = p0.x - p1.x, uz = p0.z - p1.z; const l = Math.hypot(ux, uz);
@@ -3176,7 +3176,7 @@ const Garage3D = (function () {
   const tipLen = (A, tool) => { const k = tool || A.tool; return TL[k] + (k === 'reach' ? A.ext : 0); };
   // (an arm's state clamped to its reach; one for its tool's tip at tip, its way dir (null: as the arm's tool), with tool (ext: the
   // reach's tubes out as much))
-  const armZ = (i) => BRG.free ? [-ARM.zf, ARM.zf] : [ARM.z0[i], ARM.z1[i]];   // (an arm's way along z: its side's, or the whole ring's as the bridge turns)
+  const armZ = (i) => BRG.free ? [-ARM.zf, ARM.zf + TTD.z] : [ARM.z0[i], ARM.z1[i]];   // (an arm's way along z: its side's, or the whole ring's as the bridge turns)
   function clampArm(i, s) { const [z0, z1] = armZ(i); s.x = clamp(s.x, ARM.x0, ARM.x1); s.z = clamp(s.z, z0, z1); s.y = clamp(s.y, ARM.Y0 - ARM.EMAX, ARM.Y0); return s; }
   // (as the bridge turns: an arm kept ARM.gap from the other's carriage (out along the beam, its own half))
   function armGap(i, s) { const o = RB[1 - i].s, dx = s.x - o.x, dz = s.z - o.z, l = Math.hypot(dx, dz); if (l >= ARM.gap) return s;
@@ -3234,10 +3234,10 @@ const Garage3D = (function () {
   // (the bridge back as the shows that keep the sides have it: both tools put away, up, the carriages in along it to a metre each side
   // of a point on the ring's middle line, the bridge turned back along z (arm 1 to +z) round it)
   function* bridgeHome(pace) { const k = pace || 1; yield* par(armTool(0, 'none', k), armTool(1, 'none', k));
-    const H = new V3(clamp(BRG.c.x, -1.5, 1.5), 0, 0), u = BRG.u.clone(), q = (sg) => ({ x: H.x + u.x * sg, z: H.z + u.z * sg, y: ARM.Y0 });
+    const H = new V3(clamp(BRG.c.x, TTD.x - 1.5, TTD.x + 1.5), 0, TTD.z), u = BRG.u.clone(), q = (sg) => ({ x: H.x + u.x * sg, z: H.z + u.z * sg, y: ARM.Y0 });
     yield* par(armTween(0, q(1), armT(RB[0], q(1)) / k), armTween(1, q(-1), armT(RB[1], q(-1)) / k)); BRG.p.copy(H);
     const a = angTo(BRG.phi, 0, 1) - BRG.phi; if (Math.abs(a) > 1e-3) yield* bridgeTurn(a, Math.max(0.4, Math.abs(a) / 1.6) / k);
-    for (const A of RB) { A.s.x = H.x; A.dirty = true; } RB[0].s.z = 1; RB[1].s.z = -1; bridgeRest(); }
+    for (const A of RB) { A.s.x = H.x; A.dirty = true; } RB[0].s.z = TTD.z + 1; RB[1].s.z = TTD.z - 1; bridgeRest(); }
   // (a stand built in its own frame, set in place: g's vertices from v0 on moved by M (a turn about y and a move: their normals turned
   // with it))
   // (only the vertices v0 .. v1 (the end if not given); the normals by the inverse transpose, so an uneven scale keeps them right)
@@ -3256,7 +3256,7 @@ const Garage3D = (function () {
   // (the chamber's outline in by d: its points round it ({ x, z, the outward normal nx nz, end: a corner's end, the straight sides between
   // them }), nc to a corner's quarter)
   function rrect(d, nc) { const { hx, hz, r } = CH, q = r - d, c = nc || 8, P = [];
-    for (const [cx, cz, a0] of [[hx - r, hz - r, 0], [r - hx, hz - r, 0.5], [r - hx, r - hz, 1], [hx - r, r - hz, 1.5]]) for (let k = 0; k <= c; k++) { const a = (a0 + k / c * 0.5) * Math.PI, nx = Math.cos(a), nz = Math.sin(a); P.push({ x: cx + nx * q, z: cz + nz * q, nx, nz, end: !k || k === c }); }
+    for (const [cx, cz, a0] of [[hx - r, hz - r, 0], [r - hx, hz - r, 0.5], [r - hx, r - hz, 1], [hx - r, r - hz, 1.5]]) for (let k = 0; k <= c; k++) { const a = (a0 + k / c * 0.5) * Math.PI, nx = Math.cos(a), nz = Math.sin(a); P.push({ x: CH.ox + cx + nx * q, z: CH.oz + cz + nz * q, nx, nz, end: !k || k === c }); }
     return P; }
   // (a band along the outline in by d from y0 to y1, facing out (sg 1) or in (-1); a flat ring between the outline in by d0 and in by d1 at
   // y, facing up (sg 1) or down (-1))
@@ -3300,7 +3300,7 @@ const Garage3D = (function () {
   // each corner's ends. Stored only the outer band is drawn (the others in it, at the same height)
   function buildChamber() {
     const gg = new World.GB(), fg = new World.GB(), gls = [[0, METAL]], { n, BH, IN } = CH, AL = [0.66, 0.68, 0.72];
-    const mk = (g, mat, gl) => { const geo = g.geometry(); if (gl) withGloss(geo, gl); geo.attributes.position.setUsage(THREE.DynamicDrawUsage); geo.boundingSphere = new THREE.Sphere(new V3(0, 2, 0), 5); const m = new THREE.Mesh(geo, mat); scene.add(m); return m; };
+    const mk = (g, mat, gl) => { const geo = g.geometry(); if (gl) withGloss(geo, gl); geo.attributes.position.setUsage(THREE.DynamicDrawUsage); geo.boundingSphere = new THREE.Sphere(new V3(CH.ox, 2, CH.oz), 5 + TTD.d / 2); const m = new THREE.Mesh(geo, mat); scene.add(m); return m; };
     for (let j = 0; j < n; j++) { const d = IN * j, g0 = gg.P.length / 3, f0 = fg.P.length / 3;
       rwall(gg, d, 0.035, BH - 0.025, [1, 1, 1], 1);
       for (const [y0, y1] of [[BH - 0.025, BH], [0, 0.035]]) { rwall(fg, d - 0.008, y0, y1, AL, 1); rwall(fg, d + 0.008, y0, y1, AL, -1); rflat(fg, d - 0.008, d + 0.008, y1, AL, 1); rflat(fg, d - 0.008, d + 0.008, y0, AL, -1); }
@@ -3342,7 +3342,7 @@ const Garage3D = (function () {
      coils across it (dryerHeat: the coils glow, the fans spin), a line of light either side of each grille. Down, the cars drive over it.
      (its hatch's middle, its half sizes (x along the lane, z across it), its height; k 0 down .. 1 up; heat: now and asked; a: the fans'
      turn, fy: their heights) */
-  const DRY = { x: 3.8, z: 0, hx: 0.25, hz: 0.55, H: 2.5, k: 0, heat: 0, want: 0, a: 0, fy: [0.83, 1.65], R: null, cv: null, cs: null, glow: null, dirty: true, gd: true };
+  const DRY = { x: 3.8 + TTD.x, z: TTD.z, hx: 0.25, hz: 0.55, H: 2.5, k: 0, heat: 0, want: 0, a: 0, fy: [0.83, 1.65], R: null, cv: null, cs: null, glow: null, dirty: true, gd: true };
   // its hatch (in the rails' mesh: still): a steel frame flush with the floor round the opening, its edges yellow and black, bolted down
   // (the heads sunk), in it the column's lid (tread plate, the column's own top: it stands in for it while the column is down)
   function buildHatch(g, gl) {
@@ -7374,10 +7374,10 @@ const Garage3D = (function () {
         const q = framePlan(i, tool, grab.off, F, ways, Y, 0.25, anyClr); if (q) { plan = q; toss = { c, d: c.distanceTo(cL) }; break; } }
       if (!plan) why = 'hop:' + C0.length + ':' + NC.k;
     } else if (grab && !plan) { const m = new V3().setFromMatrixPosition(grab.off).length() + 0.12, fx = (x) => clamp(x, ARM.x0 + m, ARM.x1 - m), fz = (z) => clamp(z, ARM.z0[i] + m, ARM.z1[i] - m), gy = G.position.y, hm = Math.max(hs.x, hs.y, hs.z), sdA = i ? -1 : 1, C0 = [];
-      const inCarBox = (c) => c.x > K.rear - hm - 0.04 && c.x < K.front + hm + 0.04 && Math.abs(c.z) < K.hw + hm + 0.04 && c.y < K.top + gy + hs.y + 0.04;   // (the body in the way there)
+      const inCarBox = (c) => c.x - TTD.x > K.rear - hm - 0.04 && c.x - TTD.x < K.front + hm + 0.04 && Math.abs(c.z - TTD.z) < K.hw + hm + 0.04 && c.y < K.top + gy + hs.y + 0.04;   // (the body in the way there)
       const add = (c) => { for (const q of [c, new V3(fx(c.x), c.y, fz(c.z))]) if (!inCarBox(q) && !C0.some(e => e[0].distanceToSquared(q) < 1e-4)) C0.push([q, q.distanceTo(cT)]); };
       for (const a of [0, 0.25, 0.5, 0.8, 1.2]) for (const sz of [0, 0.3, 0.6, 1, 1.5]) for (const h of [0, 0.3, 0.6, 1]) { const c = cT.clone().addScaledVector(S.out, a); c.z += sdA * sz; c.y += h; add(c); }
-      for (const y of [2.4, 2, 1.6, 1.2]) if (y < cT.y) add(new V3(cT.x, y, sdA * (K.hw + hm + 0.12)));   // (a tall vehicle's top: by its side, as high as the arm holds it)
+      for (const y of [2.4, 2, 1.6, 1.2]) if (y < cT.y) add(new V3(cT.x, y, TTD.z + sdA * (K.hw + hm + 0.12)));   // (a tall vehicle's top: by its side, as high as the arm holds it)
       C0.sort((p, q) => p[1] - q[1]); NC.k = 200; const UPW = new V3(0, 1, 0), DNW = [0, -1, 0], anyClr = (tip, s) => clearOf(G, tip, s, NC);
       for (const [c, d] of C0) { if (d > 3.6 || NC.k <= 0) break;
         const ux = c.x - fx(c.x), uz = c.z - fz(c.z), ul = Math.hypot(ux, uz), ways = [[DNW, null], [DNW, 0], [DNW, Math.PI / 2], [DNW, -Math.PI / 2], [DNW, Math.PI]];
@@ -7433,7 +7433,7 @@ const Garage3D = (function () {
     // screws out), then up into its housing for the gripper that draws the lamp out; no clear way for the wrench: the gripper alone as before
     let lampW = null;
     if (lampO && plan && grab && i === 0 && tool === 'gripper') { const tip = new V3().setFromMatrixPosition(inCar(lampO)).addScaledVector(S.out, lampO.hs.x + 0.03), o = S.out.clone().negate(), NW = { k: 60 };
-      const sz = new V3(0, 0, -Math.sign(RB[0].s.z || ARM.park[0].z || 1));
+      const sz = new V3(0, 0, -Math.sign((RB[0].s.z - TTD.z) || 1));
       for (const dy of [0, -0.26, -0.5, -0.9]) for (const [wo, ws] of [[1, 0], [1, 0.6], [0.6, 1], [0, 1], [1, -0.6]]) { if (lampW) break; const d = o.clone().multiplyScalar(wo).addScaledVector(sz, ws).setY(dy).normalize();
         const q = poseAt(0, 'wrench', tip, d), q2 = q && poseAt(0, 'wrench', tip.clone().addScaledVector(q.d, -0.25), q.d, q.s.yaw);
         if (q2 && clearOf(G, tip, q.s, NW)) { q.pre = q2; q.tip = tip; lampW = q; } } }
@@ -8240,7 +8240,7 @@ const Garage3D = (function () {
       const PD = SVU.uPnD.value; PD.set(x0, -9, 0, 0); dryerHeat(1); chamberColor(null);
       const warm = new THREE.Sprite(new THREE.SpriteMaterial({ map: TX.glow, color: 0xff9a3a, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 })); warm.scale.set(5, 2.8, 1); scene.add(warm);
       const at = (x) => warm.position.copy(carPt(nw, x, K.top * 0.75, 0));
-      const air = (n) => { for (let j = 0; j < n; j++) { const y = rnd(0.45, 2.0) - (1 - DRY.k) * DRY.H; if (y < 0.3) continue; puffs.emit(DRY.x - DRY.hx - 0.05, y, rnd(-0.42, 0.42), rnd(-3.6, -2.6), rnd(-0.1, 0.25), rnd(-0.5, 0.5), rnd(0.6, 0.9), 0.12, 0.8, [1.0, 0.5, 0.2], 0.1 * DRY.heat, -0.25, 1.1, 0.02); } };
+      const air = (n) => { for (let j = 0; j < n; j++) { const y = rnd(0.45, 2.0) - (1 - DRY.k) * DRY.H; if (y < 0.3) continue; puffs.emit(DRY.x - DRY.hx - 0.05, y, DRY.z + rnd(-0.42, 0.42), rnd(-3.6, -2.6), rnd(-0.1, 0.25), rnd(-0.5, 0.5), rnd(0.6, 0.9), 0.12, 0.8, [1.0, 0.5, 0.2], 0.1 * DRY.heat, -0.25, 1.1, 0.02); } };
       at(x0);
       yield* par(chamberTo(0, 1.0), dryerTo(1, 0.7), camTo(VPD, 0.9),
         tween(1.6, (k, u) => { const x = lerp(x0, x1 - 0.45, smooth(0.25, 1, u)); PD.x = x; PD.z = 1; PD.w = smooth(0.15, 0.4, u) * (1 - smooth(0.88, 1, u)); at(x); warm.material.opacity = 0.55 * smooth(0.2, 0.4, u) * (1 - smooth(0.88, 1, u)); air(2); if (Math.random() < 0.3) sparkle(nw, 1); }));
@@ -8568,7 +8568,7 @@ const Garage3D = (function () {
         const rc = FX.rails.geometry.attributes.color.array, r0 = CH.ring[0] * 3, dr = (m) => m.geometry.drawRange.count === Infinity ? m.geometry.attributes.position.count : m.geometry.drawRange.count;
         return { k: +CH.k.toFixed(3), low: +lo.toFixed(3), bands: CH.bot.map(v => +v.toFixed(3)), BH: CH.BH, header: [CH.y0, CH.y1], drawn: CH.glass.visible && CH.frame.visible, col: CH.col.map(v => +v.toFixed(2)), led: [fc[l0], fc[l0 + 1], fc[l0 + 2]].map(v => +v.toFixed(2)),
           ring: [rc[r0], rc[r0 + 1], rc[r0 + 2]].map(v => +v.toFixed(2)), glassDrawn: dr(CH.glass), frameDrawn: dr(CH.frame), band0: [CH.gv[0][1], CH.fv[0][1]], tools: RB.map(A => A.tool), mirror: !!(CH.frame.layers.mask & 1) || !!(CH.glass.layers.mask & 1) }; },
-      chamberClear(car) { const sd = (x, z, d) => { const qx = Math.abs(x) - (CH.hx - CH.r), qz = Math.abs(z) - (CH.hz - CH.r); return Math.hypot(Math.max(qx, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qz), 0) - (CH.r - d); };
+      chamberClear(car) { const sd = (x, z, d) => { const qx = Math.abs(x - CH.ox) - (CH.hx - CH.r), qz = Math.abs(z - CH.oz) - (CH.hz - CH.r); return Math.hypot(Math.max(qx, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qz), 0) - (CH.r - d); };
         let m = 9; const v = new V3(), test = (x, y, z) => { for (let j = 0; j < CH.n; j++) if (y >= CH.bot[j] - 0.01 && y <= CH.bot[j] + CH.BH + 0.01) m = Math.min(m, Math.abs(sd(x, z, CH.IN * j))); };
         for (const o of car ? (cur ? [cur.root] : []) : [FX.arms.mesh, LIFT.piece.root, LIFT.mesh, ...FX.tools])   // (car: the car on the table's)
           o.traverse(q => { if (!q.isMesh || !q.visible) return; q.updateMatrixWorld(); const a = q.geometry.attributes.position.array, M = q.matrixAutoUpdate ? q.matrixWorld : q.matrix; for (let i = 0; i < a.length; i += 3) { v.set(a[i], a[i + 1], a[i + 2]).applyMatrix4(M); test(v.x, v.y, v.z); } });
