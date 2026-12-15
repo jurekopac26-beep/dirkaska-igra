@@ -152,10 +152,11 @@ def scenery():
         kind = 0 if f['area'] < 50 else 2 if f['area'] > 320 else 1
         for x, z, l, w, deg in f['wings']: farm += [x, z, l, w, deg, kind, i]
     # the trees within 300 m of the road where they stand and as tall as they are (tools/kagerod/drevesa.json: the 1 m canopy height map, its
-    # crowns' tops and the trees under its closed canopy): base64 of little-endian [int16 x*10, int16 z*10, uint8 height*5, uint8 crown radius*10]
+    # crowns' tops and the trees under its closed canopy): hex of little-endian [int16 x*10, int16 z*10, uint8 height*5, uint8 crown radius*10]
     TR = os.path.join(HERE, 'drevesa.json'); t = json.load(open(TR))['trees'] if os.path.exists(TR) else []
-    tree = base64.b64encode(b''.join(struct.pack('<hhBB', round(t[k] * 10), round(t[k + 1] * 10), min(255, round(t[k + 2] * 5)), min(255, round(t[k + 3] * 10)))
-                                     for k in range(0, len(t), 4))).decode()
+    # (hex, not base64: base64's + and / split it into words, and tests/imena.test.js then finds a forbidden name in it by chance)
+    tree = b''.join(struct.pack('<hhBB', round(t[k] * 10), round(t[k + 1] * 10), min(255, round(t[k + 2] * 5)), min(255, round(t[k + 3] * 10)))
+                    for k in range(0, len(t), 4)).hex()
     return D, LC, dict(river=river, bld=bld, farm=farm, tree=tree)
 
 def build_track():
@@ -185,7 +186,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
   // OSM, ESA WorldCover, the canopy), and sk: the river Vege å from upstream to downstream ([x, z, ...]: OSM waterway=river; it goes under the
   // circuit twice, in culverts), the buildings by the circuit ([x, z, length, width, angle (deg), height]: OSM outlines as boxes), the farms and
   // houses 60-470 m out (farm: [x, z, length, width, angle (deg), kind, building]: OSM outlines, by tools/kagerod/kmetije.py), the trees within
-  // 300 m of the road (tree: base64 of [int16 x*10, int16 z*10, uint8 height*5, uint8 crown radius*10], by tools/kagerod/drevesa.py from the canopy).
+  // 300 m of the road (tree: hex of little-endian [int16 x*10, int16 z*10, uint8 height*5, uint8 crown radius*10], by tools/kagerod/drevesa.py from the canopy).
   // The names: plain descriptions only (no names of people, firms, events or the circuit, nor of the castle it is named after).
   // Data: the OSM-derived data in this file under the ODbL 1.0; the heights: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and
   // © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved; the land cover:
@@ -231,7 +232,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
            sectors=json.dumps(SECTORS), dem=js(D), lc=js(LC), sk=js(SK), pts=pts)
     path = os.path.join(ROOT, 'js', 'tracks', 'kagerod.js'); open(path, 'w').write(src)
     print('wrote', path, len(src.encode()) // 1024, 'KB;', NP, 'points, %.1f m;' % LEN, len(hk), 'heights; dem', D['nx'], 'x', D['nz'], '; lc', LC['nx'], 'x', LC['nz'],
-          len(LC['rle']), 'chars; river', len(SK['river']) // 2, 'points; buildings', len(SK['bld']) // 6, '; farm wings', len(SK['farm']) // 7, '; trees', len(SK['tree']) * 3 // 4 // 6)
+          len(LC['rle']), 'chars; river', len(SK['river']) // 2, 'points; buildings', len(SK['bld']) // 6, '; farm wings', len(SK['farm']) // 7, '; trees', len(SK['tree']) // 12)
     for k in ('dem', 'lc', 'sk'): print('  %-4s %5d KB' % (k, len(js({'dem': D, 'lc': LC, 'sk': SK}[k]).encode()) // 1024))
 
 if __name__ == '__main__':

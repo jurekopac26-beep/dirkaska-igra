@@ -164,8 +164,8 @@
   // LOD.radius(260) of the road, every other one farther than LOD.radius(70) on the lower tiers, none within 3.5 m past the barriers (a few
   // within 8 m), on the pads or a side road; near the road casting shadows, the cheaper ones past 70 m. The crowds keep clear of them
   function kgTrees({ root, exclPush, excluded, CR, naCesti }, st) {
-    const b64 = (API.T.def.sk || {}).tree; if (!b64) return;
-    const bin = atob(b64), u = new Uint8Array(bin.length); for (let k = 0; k < u.length; k++) u[k] = bin.charCodeAt(k);
+    const hx = (API.T.def.sk || {}).tree; if (!hx) return;
+    const u = new Uint8Array(hx.length >> 1); for (let k = 0; k < u.length; k++) u[k] = parseInt(hx.substr(k * 2, 2), 16);
     const dv = new DataView(u.buffer), WD = API.rbLook.kagerod.woods, N = WD.n, LOD = API.LOD, P = API.NR, R = rng(5741), mat = new THREE.MeshLambertMaterial({ vertexColors: true });
     const tk = [...Array(N)].map((q, k) => new IChunks(WD.geo(k), mat, 128)), tf = [...Array(N)].map((q, k) => new IChunks(WD.geo(k + N), mat, 192));
     const W = KGS === 'winter', al = [new IChunks(W ? kgBareGeo('alder') : API.nrTreeGeo(1), mat, 128), new IChunks(W ? kgBareGeo('alder', true) : API.nrTreeGeo(3), mat, 192)];
