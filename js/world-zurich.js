@@ -333,6 +333,14 @@
       for (let a = Math.floor(x0 / BHC); a <= Math.floor(x1 / BHC); a++) for (let b = Math.floor(z0 / BHC); b <= Math.floor(z1 / BHC); b++) { const k = a + ',' + b; let Lc = BH.get(k); if (!Lc) BH.set(k, Lc = []); Lc.push(pts); } };
     const inBld = (x, z) => { const Lc = BH.get(Math.floor(x / BHC) + ',' + Math.floor(z / BHC)); if (!Lc) return false; for (const p of Lc) if (inPoly(p, x, z)) return true; return false; };
     const freeAt = (x, z, r) => !inBld(x, z) && !inBld(x + r, z) && !inBld(x - r, z) && !inBld(x, z + r) && !inBld(x, z - r) && !isWater(x, z);
+    // a house without a height in OSM takes the median of its tagged neighbours within 60 m (the blocks of one street are of one height: 4-6 storeys
+    // in the town, 3-4 on the hill), when there are three of them; otherwise the defaults below
+    const KH = new Map(), KHC = 60, homeK = (k) => k === 0 || k === 5 || k === 6 || k === 9;
+    for (const [bx, bz, Lb, Wb, , Hb, kind] of ZD.bld) if (Hb > 3 && Lb * Wb >= 60 && homeK(kind)) { const k = Math.floor(bx / KHC) + ',' + Math.floor(bz / KHC); let Lc = KH.get(k); if (!Lc) KH.set(k, Lc = []); Lc.push(bx, bz, Hb); }
+    const nbH = (x, z) => { const hs = [], cx = Math.floor(x / KHC), cz = Math.floor(z / KHC);
+      for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const Lc = KH.get((cx + a) + ',' + (cz + b)); if (Lc) for (let q = 0; q < Lc.length; q += 3) if ((Lc[q] - x) ** 2 + (Lc[q + 1] - z) ** 2 < KHC * KHC) hs.push(Lc[q + 2]); }
+      if (hs.length < 3) return 0; hs.sort((p, q) => p - q); return hs[hs.length >> 1]; };
+    let nNbH = 0;
     ZD.bld.forEach(([bx, bz, Lb, Wb, ang, Hb, kind], n) => {
       if (inMark(bx, bz) || isWater(bx, bz)) return;
       const ca = Math.cos(ang), sa = Math.sin(ang);
@@ -353,7 +361,8 @@
       if (pts.length < 3 || Math.abs(ar) / 2 < 20 || Lb < 2.5 || Wb < 2.5) return;
       let y0 = 1e9; for (const [cx, cz] of pts) y0 = Math.min(y0, nrGround(cx, cz));
       const hk = crH(bx, bz, 11), area = Lb * Wb, small = kind === 4 || area < 30;
-      const H = Hb > 3 ? Hb : small ? 3.5 + hk * 2 : kind === 5 ? 18 + hk * 6 : kind === 6 ? 16 + hk * 6 : kind === 1 ? 14 : 13 + hk * 6;
+      const hN = Hb > 3 || small || !homeK(kind) ? 0 : nbH(bx, bz); if (hN) nNbH++;
+      const H = Hb > 3 ? Hb : hN ? hN * (0.92 + hk * 0.16) : small ? 3.5 + hk * 2 : kind === 5 ? 18 + hk * 6 : kind === 6 ? 16 + hk * 6 : kind === 1 ? 14 : 13 + hk * 6;
       const col = vary(PAL[Math.floor(crH(bx, bz, 12) * PAL.length)], R, 0.04), shop = !small && (kind === 5 || nrDist(bx, bz) < 30);
       y0 -= 0.2; wallsOf(facC.get(bx, bz), pts, y0, H, col, kind === 5 ? 4.2 : 3.4, shop);
       const o = outOf.has(n) || cut ? obb(pts) : { x: bx, z: bz, L: Lb, W: Wb, ang };
@@ -638,7 +647,7 @@
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
     scen.addTo(sceneryGroup, matV, true, true);
     crowdFinish(CR, root, out);
-    out.stats = { bridgeS: BR.map(([a, b]) => [Math.round(a), Math.round(b)]), deckMerged: merged.size, deckW: Math.round(nDeckW), tiles: nTiles, trees: nTrees, streetTrees: nStreetT, buildings: nBld, landmarks: nMark, quays: nQuay, streets: nStreet, tramRails: nTramS, boats: nBoat, poles: nPole, fans: nFans };   // (read by the tests)
+    out.stats = { bridgeS: BR.map(([a, b]) => [Math.round(a), Math.round(b)]), deckMerged: merged.size, deckW: Math.round(nDeckW), tiles: nTiles, trees: nTrees, streetTrees: nStreetT, buildings: nBld, nbHeights: nNbH, landmarks: nMark, quays: nQuay, streets: nStreet, tramRails: nTramS, boats: nBoat, poles: nPole, fans: nFans };   // (read by the tests)
     return out;
   }
 
