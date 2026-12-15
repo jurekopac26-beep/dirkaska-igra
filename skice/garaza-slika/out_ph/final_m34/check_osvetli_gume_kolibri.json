@@ -1,7 +1,7 @@
 {
  "tag": "_osvetli_gume_kolibri",
  "ver": 1,
- "render": "ph/m33/f/m34_kgv/",
+ "render": "ph/m33/f/m34_kgw/",
  "shots": 4,
  "bg": {
   "mode": "none",
@@ -67,8 +67,8 @@
  "bar_first_opaque_row": 1913,
  "header_rows_changed": 225,
  "x2_reduced_vs_x1": {
-  "mean": 1.755,
-  "p99": 20.8,
+  "mean": 1.716,
+  "p99": 20.5,
   "max": 164.0
  },
  "design": {
@@ -77,7 +77,7 @@
   },
   "y0_1x": 1840,
   "x1_zone_max": 255,
-  "x1_zone_px_ge250": 203795,
+  "x1_zone_px_ge250": 203880,
   "x1_design_only_max": 255,
   "x2_zone_max": 255,
   "x2_zone_px_ge250": 828478,

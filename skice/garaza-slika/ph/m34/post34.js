@@ -179,6 +179,11 @@
       sc.traverse((x) => { if (!(x.isMesh || x.isSprite) || !((x.layers.mask >>> 6) & 1)) return; B.setFromObject(x); if (B.isEmpty()) return;
         if (B.max.y - B.min.y < 0.01 && B.max.y < 0.15) o.floorDim.left.push((x.name || x.type) + ' y' + r3(B.max.y)); }); }
     if (o.hl) { o.hl.on6 = hlm.filter((mk) => (mk.layers.mask >>> 6) & 1).length; o.hl.dim = Garage3D.dim; }      // (maske na plasti 6, zatemnitev vklopljena)
+    // litK: osvetljeni del svetlejši za (1 + litK) v glavnem prehodu (uporabnik 15. 12.: »naj bodo vse 4 osvetlene ko so kliknene«; črne gume
+    // pod samo zatemnitvijo ostalega niso videti osvetljene): nad vsako masko ista geometrija z mešanjem dst * (1 + litK), brez pisanja globine
+    if (c.litK && hlm.length) { const lm = new T.MeshBasicMaterial({ color: new T.Color(c.litK, c.litK, c.litK), toneMapped: false, transparent: true, depthWrite: false,
+        depthFunc: T.LessEqualDepth, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1, blending: T.CustomBlending, blendEquation: T.AddEquation, blendSrc: T.DstColorFactor, blendDst: T.OneFactor });
+      o.litK = { k: c.litK, n: 0 }; for (const mk of hlm) { const l = new T.Mesh(mk.geometry, lm); l.layers.set(0); l.renderOrder = 1e6; l.frustumCulled = false; l.raycast = () => {}; l.name = 'm34lit'; mk.parent.add(l); o.litK.n++; } }
     // cam: kamera po dotiku (rig igre: yaw, pitch, dist, tx, ty, tz, fov; zoom = user.zoom); samo maketa (window.__cam)
     if (c.cam && c.cam.toHl && hlm.length) { sc.updateMatrixWorld(true); const b = new T.Box3(), p = new T.Vector3();      // (kamera na osvetljeni del: meje samo uporabljenih oglišč maske)
       for (const mk of hlm) { const g = mk.geometry, P = g.attributes.position, I = g.index, d = g.drawRange, n = I ? I.count : P.count, Q = mk.userData.q, s0 = Q ? Q[0] : d.start, s1 = Q ? Math.min(n, Q[1]) : Math.min(n, d.start + d.count);
@@ -190,11 +195,27 @@
     // only: osvetljen samo del (maske hl), ne cel avto (igra ob dotiku avta osvetli cel avto: DIM.lit)
     if (c.only && hlm.length) { const keep = new Set(); for (const mk of hlm) mk.traverse((x) => keep.add(x)); let n = 0;
       sc.traverse((x) => { if ((x.isMesh || x.isSprite) && !keep.has(x) && ((x.layers.mask >>> 6) & 1)) { x.layers.disable(6); n++; } }); for (const mk of hlm) mk.traverse((x) => x.layers.enable(6)); o.only = n; }
-    // lamps: žarometi prižgani (1) ali ugasnjeni (0) kot v igri lamps(cv, head, tail): sij žarometov (cv.head) in zadnjih luči (cv.tailG); [head, tail] ali samo head
-    if (c.lamps != null) { const cv = Garage3D.cur, hd = Array.isArray(c.lamps) ? c.lamps[0] : c.lamps, tl = Array.isArray(c.lamps) ? c.lamps[1] : 0;
-      for (const s of cv.head || []) { s.material.opacity = hd * 0.9; s.visible = s.material.opacity > 0.01; }
+    // lamps: žarometi prižgani (1) ali ugasnjeni (0) kot v igri lamps(cv, head, tail): sij žarometov (cv.head) in zadnjih luči (cv.tailG); [head, tail] ali samo head.
+    // head je lahko [levi, desni] (uporabnik 15. 12.: »s klikom na desno luč se prižge/ugasne samo desna luč«; cv.head[0] = headL, cv.head[1] = headR kot v igri, sd > 0)
+    if (c.lamps != null) { const cv = Garage3D.cur, hd = Array.isArray(c.lamps) ? c.lamps[0] : c.lamps, tl = Array.isArray(c.lamps) ? c.lamps[1] : 0, hv = Array.isArray(hd) ? hd : [hd, hd];
+      (cv.head || []).forEach((s, i) => { s.material.opacity = (hv[i] == null ? hv[0] : hv[i]) * 0.9; s.visible = s.material.opacity > 0.01; });
       for (const s of cv.tailG || []) { s.material.opacity = tl * 0.85; s.visible = s.material.opacity > 0.01; }
-      o.lamps = { head: (cv.head || []).map((s) => +s.material.opacity.toFixed(2) + (s.visible ? '' : 'off')), tail: (cv.tailG || []).map((s) => +s.material.opacity.toFixed(2)) }; }
+      // glowNear (uporabnik 15. 12.: »da ne gori samo polovico luči«): sij je ploščica 4 cm pred sredino luči; od strani zunanjo polovico luči
+      // zakrije karoserija (ploščica je za njo). Pred vsakim izrisom jo premaknemo za glowNear (m) proti kameri in pomanjšamo za (d − glowNear) / d
+      // (× glowS): na zaslonu je na istem mestu, a pred vso lučjo. Samo za luč, obrnjeno proti kameri (žaromet naprej +x, zadnja luč nazaj −x;
+      // premik × min(1, (smer luči · smer h kameri) / 0,3)): zadnja luč se s sprednjega pogleda ne prikaže čez bok, skrita ostane kot v igri.
+      // V maski zatemnitve (kamera na plasti 6) sij ne riše nič: ni površina (kot ravna ploskev bi zakril pol maske luči ali odkril pravokotnik tal).
+      // Prejšnji onBeforeRender (zakrivalo maske zgoraj) ostane v verigi.
+      const gn = c.glowNear == null ? 0.25 : c.glowNear, gs = c.glowS == null ? 1 : c.glowS, kk = [];
+      [[cv.head || [], 1], [cv.tailG || [], -1]].forEach(([arr, sg], h) => arr.forEach((s, i) => { const j = h * 2 + i, w = new T.Vector3(), e = new T.Vector3(), ax = new T.Vector3(),
+          u = s.userData.m34g || (s.userData.m34g = { p0: s.position.clone(), s0: s.scale.clone(), b0: s.onBeforeRender });
+        s.onBeforeRender = function (q, sc2, cam, g, m, gr) { s.position.copy(u.p0); s.scale.copy(u.s0);
+          if (cam.layers.mask === 64) { s.scale.setScalar(1e-6); s.updateMatrixWorld(); return u.b0.call(this, q, sc2, cam, g, m, gr); }
+          s.updateMatrixWorld(); w.setFromMatrixPosition(s.matrixWorld); e.setFromMatrixPosition(cam.matrixWorld).sub(w); const d = e.length(),
+            f = ax.setFromMatrixColumn(s.parent.matrixWorld, 0).normalize().dot(e) * sg / d, k = d > gn * 2 ? gn * Math.min(1, Math.max(0, f / 0.3)) : 0; kk[j] = +k.toFixed(3);
+          if (k > 0) { w.addScaledVector(e, k / d); s.position.copy(s.parent.worldToLocal(w)); s.scale.copy(u.s0).multiplyScalar((d - k) / d * gs); s.updateMatrixWorld(); }
+          return u.b0.call(this, q, sc2, cam, g, m, gr); }; }));
+      o.lamps = { head: (cv.head || []).map((s) => +s.material.opacity.toFixed(2) + (s.visible ? '' : 'off')), tail: (cv.tailG || []).map((s) => +s.material.opacity.toFixed(2)), near: gn, s: gs, k: kk }; }
     o.dimState = window.__dimK ? window.__dimK(c.dimK == null ? 0.58 : c.dimK) : 'no __dimK';
     __draw(2);      // (kamera, kot stoji po dotiku: za projekcijo zgornje police)
     o.dimDbg = window.__dimDbg ? window.__dimDbg() : null;

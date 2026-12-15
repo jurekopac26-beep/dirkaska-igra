@@ -67,7 +67,7 @@
  "bar_first_opaque_row": 1913,
  "header_rows_changed": 225,
  "x2_reduced_vs_x1": {
-  "mean": 1.796,
+  "mean": 1.795,
   "p99": 22.2,
   "max": 164.0
  },
