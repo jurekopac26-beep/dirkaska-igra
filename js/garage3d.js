@@ -6836,7 +6836,7 @@ const Garage3D = (function () {
   // (an element's place on the car on side sd (+1 the near one) and the way out from the body there (world): its spot in the car's frame
   // (the middle ones a little to sd's side: an arm reaches in from its own), met from outside along the way in (a ray: the body's first face))
   function partSpot(cv, el, sd) {
-    const K = cv.kit, v = cv.v, G = v.grp, hh = (f) => K.bottom + (K.top - K.bottom) * f, at = (s) => PART_AT[s].includes(el); G.updateMatrixWorld(true);
+    const K = cv.kit, v = cv.v, G = v.grp, hh = (f) => K.bottom + (K.top - K.bottom) * f, at = (s) => PART_AT[s].includes(el); G.updateWorldMatrix(true, true);   // (its parents' too: the table's shift, a car just put there not yet drawn)
     // (a lamp of side sd in the car's frame (k 0: a head lamp, 2: a tail lamp; where the car's glow is); none: none there (a formula's nose,
     // a body without them: a kart's, an old racer's))
     const lamp = (k) => (k ? v.kit && v.kit.noTailGlow : v.noHead || (v.kit && v.kit.noHeadGlow)) ? null : G.worldToLocal(v.bodyG.localToWorld(v.lights[k + (sd > 0 ? 1 : 0)].clone()));
