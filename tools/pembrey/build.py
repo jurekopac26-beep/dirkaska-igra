@@ -218,6 +218,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     en: { name: 'Pembrey, Wales', desc: %(desc_en)s },
     start: %(start)s, runoff: 0.9, inner: 3.5, side: 5.5, gradeForce: true, elevSmooth: 10, realKm: %(real)s,
     gravelAt: [[167, 181, 1], [365, 390, -1], [620, 653, 1], [730, 792, -1], [854, 930, -1], [868, 920, 1]],
+    curbAt: [[359, 397, 1], [390, 444, -1], [502, 526, 1], [661, 692, -1], [706, 766, 1], [950, 1009, 1], [1160, 1191, 1], [1221, 1272, -1], [1425, 1443, 1], [1442, 1511, -1], [2162, 2245, -1]],
     elev: PE_H.map((h, i) => [i / PE_H.length, h / 10]),
     // the commentator's own lines for a race of one lap (Comm; more laps keep the shared 'intro', the start the shared 'go')
     comm: {
