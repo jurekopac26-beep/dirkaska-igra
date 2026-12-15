@@ -31,8 +31,9 @@ var TRACK_DEFS = TRACK_DEFS || [];
     realKm: 10.8, alt: [2200,2866],
     // »Changing« weather (js/vreme-urnik.js): the central Andes' dry summer (most of ~700 mm a year falls as snow May–September, January the
     // driest; Laguna del Inca: Köppen ET): a clear morning, the afternoon's cumulus over the peaks, a dry thunderstorm (the build-up first),
-    // a short hail and a light shower with a rainbow as the cell passes, clear again, then near Portillo at dusk a thin flurry; ~77 % sun
-    vremeUrnik: [{ od: 0.37, do: 0.44, k: 'nevihta' }, { od: 0.46, do: 0.49, k: 'toca' }, { od: 0.49, do: 0.55, k: 'dez1' }, { od: 0.81, do: 0.88, k: 'sneg1' }],
+    // a short hail, the cell's rain and its light tail with a rainbow (rain 11 %, with the hail 14 %: »vreme-dez-vrste« 10–20 %), clear
+    // again, then near Portillo at dusk a thin flurry; ~76 % sun
+    vremeUrnik: [{ od: 0.39, do: 0.44, k: 'nevihta' }, { od: 0.46, do: 0.49, k: 'toca' }, { od: 0.49, do: 0.53, k: 'dez2' }, { od: 0.53, do: 0.60, k: 'dez1' }, { od: 0.82, do: 0.87, k: 'sneg1' }],
     start: [0, 0], finish: [2399.3,-3116.1], cps: [[953.1,-526.8],[1127.3,-943.3],[1874.7,-1858.1],[1787.5,-2124.9]],
     runoff: 0.55, inner: 3.0, side: 3.4, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 20,
     elev: CARACOLES_H.map((h, i) => [i / (CARACOLES_H.length - 1), h / 10]),
