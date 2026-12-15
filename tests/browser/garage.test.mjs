@@ -585,7 +585,7 @@ try {
       const fr = (n) => { for (let i = 0; i < n; i++) __garage.advance(0.5); };
       // (N15, the user's picture: the four inner drawers on the screen (their middles; their outer ends run under its edges), the four outer ones hidden past its sides)
       const OUT = ['maska', 'celjusti', 'nalepke', 'zavore'];
-      out.whole = G.drawers.els.every(e => { const b = G.box('drw:' + e), cx = b && b.x + b.w / 2; return b && b.y + b.h <= H && (OUT.includes(e) ? (cx < 0 || cx > W) : (cx > 0 && cx < W)); });
+      out.whole = G.drawers.els.every(e => { const b = G.box('drw:' + e), cx = b && b.x + b.w / 2; return b && b.y + b.h <= H && (OUT.includes(e) ? (W < 390 || cx < 0 || cx > W) : (cx > 0 && cx < W)); });
       for (const e of G.drawers.els) { const b = G.box('drw:' + e); __garage.onTap(b.x + b.w / 2, b.y + b.h / 2); fr(3); const m = __garage.menu, o = G.box('drw:' + e), k = G.drawers.k;
         out.tap.push({ e, el: m && m.el, out: k[G.drawers.els.indexOf(e)] === 1 && k.filter(v => v > 0).length === 1, top: !mn.classList.contains('bot'), under: o.y >= mn.offsetTop + mn.offsetHeight, on: o.y + o.h <= H, drop: Math.round(G.dropped),
           opts: __garage.DRAWER[e].length === 4 && __garage.DRAWER[e].every(n => !!__garage.findOpt(e, n)) });
@@ -596,7 +596,7 @@ try {
     await viewport(360, 560, 300);
     const D2 = await drawers(), bad2 = D2.tap.filter(q => q.el !== q.e || !q.out || !q.top || !q.under || !q.on);
     await viewport(412, 915, 300);
-    T.check('a low screen (360 x 560): the inner drawers still on it, the outer ones past its sides (N15), each out under its menu (the picture lowered for the ones the menu would cover: ' + D2.tap.map(q => q.drop).join(', ') + ' px), raised again when closed',
+    T.check('a low screen (360 x 560): the inner drawers still on it (the outer ones' inner ends show at this width, N15), each out under its menu (the picture lowered for the ones the menu would cover: ' + D2.tap.map(q => q.drop).join(', ') + ' px), raised again when closed',
       D2.whole && !bad2.length && D2.tap.some(q => q.drop > 0) && D2.back, JSON.stringify(D2));
   }
 

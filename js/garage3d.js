@@ -8938,7 +8938,7 @@ const Garage3D = (function () {
       // of the car would show there; its meshes are in world space)
       get lift() { const b = LIFT.piece.box, zm = (o) => { const P = o.geometry.attributes.position.array; let z = -9; for (let i = 2; i < P.length; i += 3) z = Math.max(z, P[i]); return z; };
         let zr = -9; LIFT.piece.root.traverse(o => { if (o.isMesh) zr = Math.max(zr, zm(o)); });
-        return { posts: pieces.filter(p => p.lift).length, x: LIFT.x, z: LIFT.z, box: [b.min.toArray(), b.max.toArray()], raw: +zr.toFixed(3), arms: +LIFT.s.toFixed(3), carriage: +LIFT.c.toFixed(3), on: LIFT.on, table: +tt.position.y.toFixed(3),
+        return { posts: pieces.filter(p => p.lift).length, x: LIFT.x, z: LIFT.z, box: [[b.min.x - TTD.x, b.min.y, b.min.z - TTD.z], [b.max.x - TTD.x, b.max.y, b.max.z - TTD.z]] /* (beside the table, wherever the confirmed look puts both: TTD) */, raw: +zr.toFixed(3), arms: +LIFT.s.toFixed(3), carriage: +LIFT.c.toFixed(3), on: LIFT.on, table: +tt.position.y.toFixed(3),
           lane: +(-Math.max(zm(LIFT.cmesh), zm(LIFT.mesh))).toFixed(3), gone: +LIFT.piece.k.toFixed(3), plan: LIFT.plan }; },
       raise(h) { if (!cur) return; Object.assign(LIFT, { plan: liftPlan(cur), s: 1, on: true }); setLift(h); },
       LIFT, PAD: { h: PADH, min: PMIN, cmin: CMIN }, armPose, liftPlan, planG, poseLift,

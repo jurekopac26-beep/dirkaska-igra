@@ -316,7 +316,7 @@
       const map = (x, y) => [(x + KLR) / (2 * KLR) * N, (KLR - y) / (2 * KLR) * N]; fn(g, map, N / (2 * KLR));
       const t = new T.CanvasTexture(c), r = Garage3D.renderer; t.anisotropy = r ? Math.min(16, r.capabilities.getMaxAnisotropy()) : 8; t.minFilter = T.LinearMipmapLinearFilter; t.magFilter = T.LinearFilter; t.generateMipmaps = true; return t; };
     const WR3 = { L: 0.224, ends: ['ring', 'open'], o: { rh: 0.165, w: 0.135 }, ringR: 0.1265, ringW: 0.0075 };        // KL.type 3: the big wrench with the thin ring line
-    const klCapDecal = (P, tex, ang, mat) => { const g = new T.SphereGeometry(KLR + 0.0004, SEG, 32, 0, Math.PI * 2, 0, Math.PI / 2), pa = g.attributes.position, uv = g.attributes.uv;
+    const klCapDecal = (P, tex, ang, mat) => { const g = new T.SphereGeometry(KLR + 0.0004, SEG, 12, 0, Math.PI * 2, 0, Math.PI / 2), pa = g.attributes.position, uv = g.attributes.uv;
       for (let i = 0; i < pa.count; i++) uv.setXY(i, 0.5 + pa.getX(i) / (2 * KLR), 0.5 - pa.getZ(i) / (2 * KLR));
       const m = new T.Mesh(g, new T.MeshPhongMaterial(Object.assign({ alphaMap: tex, transparent: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, depthWrite: false }, mat)));
       m.scale.y = KLB / KLR; m.position.y = KLY; m.rotation.y = ang; m.renderOrder = 2; P.add(m); return m; };
@@ -417,9 +417,9 @@
       // the plan's body (amPart, v === 1): flange, pedestal, collar, the cap's foot, the cap
       const AL = phong(M.AL), NV = phong(M.NV), STL = phong(M.STL), RD = phong(M.RD);
       const flange = amCyl(P, AL, 0.2, 0.21, 0.02, 0, seg), ped = amCyl(P, NV, 0.15, 0.17, 0.05, 0.02, seg);
-      const col = new T.Mesh(new T.TorusGeometry(0.15, 0.016, 32, seg), STL); col.rotation.x = Math.PI / 2; col.position.y = 0.074; P.add(col);
+      const col = new T.Mesh(new T.TorusGeometry(0.15, 0.016, 12, seg), STL); col.rotation.x = Math.PI / 2; col.position.y = 0.074; P.add(col);
       const foot = amCyl(P, RD, 0.135, 0.14, 0.03, 0.07, seg);
-      const cap = new T.Mesh(new T.SphereGeometry(0.135, seg, 32, 0, Math.PI * 2, 0, Math.PI / 2), RD); cap.scale.y = 0.18; cap.position.y = 0.1; P.add(cap);
+      const cap = new T.Mesh(new T.SphereGeometry(0.135, seg, 12, 0, Math.PI * 2, 0, Math.PI / 2), RD); cap.scale.y = 0.18; cap.position.y = 0.1; P.add(cap);
       // KL.type 3: the big flat wrench (ring end at -x, open jaw at +x) and the thin ring line, white
       const Wp = klWrenchPts(WR3.L, WR3.ends, WR3.o);
       const tex = klCapTex((g, map, s) => { klFill(g, Wp, map, '#ffffff'); const [cx, cy] = map(0, 0); g.strokeStyle = '#ffffff'; g.lineWidth = WR3.ringW * s; g.beginPath(); g.arc(cx, cy, WR3.ringR * s, 0, Math.PI * 2); g.stroke(); }, opt.tex || 2048);
@@ -677,10 +677,10 @@
       for (let k = 0; k < 4; k++) { const a = Math.PI / 4 + k * Math.PI / 2, x = Math.sin(a) * 0.098, z = Math.cos(a) * 0.098;   // the casters
         add(G, rbox(0.022, 0.016, 0.026, 0.006, 0.004), GRA, x, 0.016, z, 0, a, 0);
         add(G, new T.CylinderGeometry(0.0145, 0.0145, 0.012, 24), RUB, x + Math.cos(a) * 0.0, 0.0145, z, 0, a, Math.PI / 2); }
-      add(G, lathe([[0, 0.05], [0.106, 0.05], [0.112, 0.056], [0.114, 0.066], [0.122, 0.25], [0.125, 0.256], [0.125, 0.262], [0.118, 0.262]], 128, [6]), STE);    // the drum
-      for (const y of [0.115, 0.195]) add(G, new T.TorusGeometry(0.1165 + (y - 0.066) / 0.184 * 0.008, 0.0028, 10, 128), STE, 0, y, 0, Math.PI / 2, 0, 0);       // its pressed rings
-      add(G, lathe([[0.121, 0.256], [0.13, 0.258], [0.131, 0.27], [0.127, 0.272]], 128, [1, 2]), GRA);                                                             // the head's seat
-      add(G, lathe([[0.127, 0.27], [0.131, 0.282], [0.129, 0.298], [0.12, 0.312], [0.1, 0.324], [0.07, 0.332], [0.035, 0.335], [0, 0.336]], 128), BLU);            // the motor head
+      add(G, lathe([[0, 0.05], [0.106, 0.05], [0.112, 0.056], [0.114, 0.066], [0.122, 0.25], [0.125, 0.256], [0.125, 0.262], [0.118, 0.262]], 72, [6]), STE);    // the drum
+      for (const y of [0.115, 0.195]) add(G, new T.TorusGeometry(0.1165 + (y - 0.066) / 0.184 * 0.008, 0.0028, 10, 72), STE, 0, y, 0, Math.PI / 2, 0, 0);       // its pressed rings
+      add(G, lathe([[0.121, 0.256], [0.13, 0.258], [0.131, 0.27], [0.127, 0.272]], 72, [1, 2]), GRA);                                                             // the head's seat
+      add(G, lathe([[0.127, 0.27], [0.131, 0.282], [0.129, 0.298], [0.12, 0.312], [0.1, 0.324], [0.07, 0.332], [0.035, 0.335], [0, 0.336]], 72), BLU);            // the motor head
       for (const s of [-1, 1]) add(G, rbox(0.016, 0.042, 0.036, 0.006, 0.005), GRA, s * 0.13, 0.244, 0);                                                         // the latches
       // the carry handle across the top
       add(G, tube(crv([[-0.07, 0.322, 0], [-0.066, 0.36, 0], [-0.04, 0.383, 0], [0, 0.387, 0], [0.04, 0.383, 0], [0.066, 0.36, 0], [0.07, 0.322, 0]]), 80, 0.0115, 14), GRA);
@@ -826,6 +826,22 @@
       const pl = plinth ? (() => { const AL = phong(M.AL), NV = phong(M.NV); return [amCyl(P, AL, 0.2, 0.21, 0.02, 0), amCyl(P, NV, 0.15, 0.17, 0.05, 0.02)]; })() : [];
       const D = new T.Group(); D.name = 'device'; D.position.y = plinth ? PED : 0; D.rotation.y = yaw; D.scale.setScalar(dsc); P.add(D);
       ({ 1: washer, 2: vacuum, 3: brush })[v](D, DM, opt);
+      // (N14: the device's parts of one material drawn as one mesh: about 40 draws less in the garage's first view; the exterior tool's parts
+      // apart, so that its own measure (extMeshes, extBbox) stays its own)
+      { const ext = new Set(st.extMeshes), all = []; D.updateMatrixWorld(true); D.traverse(o => { if (o.isMesh) all.push(o); });
+        const inv = new T.Matrix4().copy(D.matrixWorld).invert(), groups = new Map(), mx = new T.Matrix4(), v = new T.Vector3(), nm = new T.Matrix3();
+        for (const m of all) { if (m.material.map || !m.geometry.attributes.normal) continue; const k = (ext.has(m) ? 'e' : 'd') + m.material.uuid; if (!groups.has(k)) groups.set(k, { mat: m.material, ext: ext.has(m), list: [] }); groups.get(k).list.push(m); }
+        const merged = new Set(), extNew = [];
+        for (const g of groups.values()) { if (g.list.length < 2) { if (g.ext) extNew.push(g.list[0]); continue; }
+          const pos = [], nor = [];
+          for (const m of g.list) { mx.multiplyMatrices(inv, m.matrixWorld); nm.getNormalMatrix(mx); const flip = mx.determinant() < 0, G0 = m.geometry, P0 = G0.attributes.position, N0 = G0.attributes.normal, ix = G0.index, n = ix ? ix.count : P0.count;
+            for (let t = 0; t < n; t += 3) for (const q of (flip ? [0, 2, 1] : [0, 1, 2])) { const i = ix ? ix.getX(t + q) : t + q;
+              v.fromBufferAttribute(P0, i).applyMatrix4(mx); pos.push(v.x, v.y, v.z); v.fromBufferAttribute(N0, i).applyMatrix3(nm).normalize(); nor.push(v.x, v.y, v.z); }
+            merged.add(m); }
+          const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); geo.setAttribute('normal', new T.Float32BufferAttribute(nor, 3));
+          const mm = new T.Mesh(geo, g.mat); D.add(mm); if (g.ext) extNew.push(mm); }
+        for (const m of merged) { m.parent.remove(m); m.geometry.dispose(); }
+        if (st.extMeshes.length) st.extMeshes = extNew.concat(st.extMeshes.filter(m => !merged.has(m) && !extNew.includes(m))); }
       st.devMeshes = []; D.traverse(o => { if (o.isMesh) st.devMeshes.push(o); });
       st.body = pl.concat(st.devMeshes);
       for (const m of st.body) { m.castShadow = opt.cast !== false; m.receiveShadow = false; }
