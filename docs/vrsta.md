@@ -42,7 +42,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Dokumenti: pregled cilja 70 prog | jure.kopac26 | docs/cilj-70-prog | #1543 | od 9. 12. |
 | Buriram: zvok po kraju (14,96° s. š., 165 m), P1005; ostalo merilo v #1630 | biketraveler | `dodelava/buriram-merilo` | #1724 | v delu 9. 12. |
 | Testi, nato lestvica na Cloudflare (rok 9. 12., #1391 M1) | croatiadata | ob vpisu | ob vpisu | od 6. 12. |
-| Koli, Finska: dan dirke (UKAZ 15.55; `js/world-koli-dan.js`, kartica `dd-koli`) | biketraveler | `podaljsava/koli` | #1683 | v delu 15. 12. (biketraveler, P824): spoj main, rdeči testi; privzeto C, golden prek Združevanja |
+| Koli, Finska: dan dirke (UKAZ 15.55; `js/world-koli-dan.js`, kartica `dd-koli`) | biketraveler | `podaljsava/koli` | #1683 | Ready 15. 12. (P824): main spojen; rdeč samo golden Koli → golden.yml (Združevanje); #1200 zajet |
 | CI: hitri krog (O-8-8): dokumenti usklajeni z 8 deli (#1738) | biketraveler | ci/hitri-krog-4 | ta PR | osnutek, 9. 12. |
 | Dodelava Katu-Jaryk (cedre, pečini, komentator; OSM) | biketraveler | dodelava/katu-2 | #1670 | Ready for review 9. 12.; spojen svež main. |
 | Dan dirke Aguascalientes (UKAZ 15.55) | jure.kopac26 | `dodelava/aguascalientes` | #1608 (partyslo) | v delu 9. 12. |
