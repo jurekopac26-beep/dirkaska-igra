@@ -556,10 +556,10 @@ const Garage3D = (function () {
       let want = false; const h = p.want ? 1 : 0, bx = h ? p.boxH : p.box;
       if (p.wall) { want = p.wall[0] * c.x + p.wall[1] * c.z - p.wall[2] < 0.4 + 0.1 * h; for (const b of p.solid) if (b.distanceToPoint(c) < 0.3 + 0.1 * h) want = true;   // (or in its tall furniture)
         if (want && p.boxH.containsPoint(c)) p.k = 1; }   // (the camera in among its things (a view's way cuts a corner): gone at once, not a dark veil fading over the picture)
-      else if (p.lift) {   // (the lift: at work it stays, it holds the car up (its arms hang from it): only the camera in it takes it away; at rest
-        // its slim column goes when it hides two of the car's inner points (beside the car's ends, over a corner, it stays)
-        const at = LIFT.on || LIFT.s > 1e-3; if (bx.distanceToPoint(c) < (at ? 0.35 : p.near) + (at ? 0.1 : 0.15) * h) want = true;
-        else if (!at) { let n = 0; for (let i = 0; i < _cp.length && n < 2; i++) if (!LIFT_SKIP[i] && hides(bx, c, _cp[i])) n++; want = n >= 2; } }
+      // (N19, user 15. 12. 2026: turning the camera takes nothing of the garage away but the regal behind the car (it would stand before
+      // the whole car); the lift, the stands, the trolleys and the rest stay, whatever they hide: only the camera right in one takes it away)
+      else if (p.lift) want = bx.distanceToPoint(c) < 0.35 + 0.1 * h;
+      else if (p !== RGL.P) want = bx.distanceToPoint(c) < 0.05 + 0.05 * h;
       else if (bx.distanceToPoint(c) < p.near + 0.15 * h) want = true;
       else for (const q of _cp) if (hides(bx, c, q)) { want = true; break; }
       if (p.stay && want) want = bx.distanceToPoint(c) < 0.05;   // (a show at it (the arm at the regal's part): it stays, the camera in it only takes it away)
