@@ -441,7 +441,7 @@
     box.innerHTML = html; void en;
     // the marks: the thing of the chosen tile blue (else the one tapped), the others of this menu orange; the new part seen on the car
     const kb = (el === 'barva' ? 'col' + (m.color != null ? m.color : c.color) : keyOfOpt(el, m.sel[0], m.sel[1], m.key)) || m.key;
-    G.mark(kb, keysOf(el), !!m.car, m.car && (m.part || el === 'krilo' || el === 'platisca' || el === 'gume') ? { el: el === 'gume' ? 'platisca' : el, part: m.part || null, out: el === 'gume' } : null);   // (only that part bright, 15. 12.)   // (the car bright in the veil only when it was tapped)
+    G.mark(kb, keysOf(el), !!m.car, m.car ? { el: el === 'gume' ? 'platisca' : el, part: m.lit || m.part || null, out: el === 'gume' } : null);   // (A, pregled 15. 12.: vsak del na avtu sam svetel (luč, šipa, ogledalo); del brez svojega dela mreže (barva): ves avto   // (only that part bright, 15. 12.)   // (the car bright in the veil only when it was tapped)
     G.drawer(kb && kb.startsWith('drw:') ? el : null);   // (the chosen part's drawer out)
     colTag(el === 'barva' && kb && kb.startsWith('col') ? kb : null, el === 'barva' ? m.color != null ? m.color : c.color : 0);
     pvOn(el, m.sel);   // (the chosen option of a part on the car at once, before it is bought: decision 9, 14. 12. 2026)
@@ -460,7 +460,7 @@
   }
   // a part's preview (decision 9, 14. 12. 2026, »Ko uporabnik klikne jeklena naj se vrata spremenijo v jeklena«): the five parts of the car
   // shown with the chosen tile at once; NAZAJ, another car or KUPI: the car as it is back first (KUPI's arms then fit it)
-  const PV_EL = ['vrata', 'zarometi', 'krilo', 'platisca', 'ogledala', 'zatemnitev'];   // (zatemnitev: the windows' tint, A2 15. 12.)
+  const PV_EL = ['vrata', 'zarometi', 'krilo', 'platisca', 'ogledala', 'zatemnitev', 'auspuh', 'aero', 'zadnje_luci', 'maska', 'nalepke', 'celjusti', 'zmigavci', 'luc_pod_avtom', 'gume'];   // (A7, pregled 15. 12.: vsak viden del takoj na avtu)   // (zatemnitev: the windows' tint, A2 15. 12.)
   let pvK = null;
   function pvOn(el, v) {
     const c = C(); if (!PV_EL.includes(el) || !v) { pvOff(); return; }
@@ -488,11 +488,8 @@
     const name = L2(EL[el].n) + ' · ' + (v ? L2(opt(el, v[0], v[1])[0]) : tr('serijsko'));
     lastFit = name;
     // (a tyre or a rim: an arm puts it on, from the regal when it stands there, else off the trolley; KONČANO when it is on)
-    if (el === 'gume' || el === 'platisca') { const key = v ? keyOfOpt(el, v[0], v[1]) : null; G.fit(el, spec(S.car), { src: key && key.startsWith('rgl:') ? key : null }); return; }
-    // (the other parts, sklop 8: an arm puts it on (off the regal, out of its drawer, else off the trolley) and gives the old one back;
-    // a level changed: the car with the old levels, its upgrade's show at the end (its parts, the chip MOČ), KONČANO else)
-    const key = v ? keyOfOpt(el, v[0], v[1], from) : null, lvc = !!k && L1[k] !== L0[k], sp = spec(S.car), real = (w) => w && !isStock(el, w) ? w : null; if (lvc) sp.upg = L0;
-    G.fitPart(el, sp, { src: key, from: real(was) ? optN(was) : 0, to: real(v) ? optN(v) : 0, fromK: slotOf(el, real(was)), toK: slotOf(el, real(v)), up: lvc ? [k, L1[k]] : null });
+    // (D, mašina B: vsak del kratko, ≈ 2 s; dolge predstave z rokami ostanejo v garage3d za kasneje)
+    G.fitQuick(el, spec(S.car));
   }
   let lastFit = null, lastCost = 0;
   // PREJ/POTEM (the plates' common end): when the show is over, a button shows the car as it was before the part or the paint and
@@ -600,7 +597,7 @@
     else if (h.kind === 'drw' && EL[h.el]) m = { el: h.el, key: h.key, sel: has(C(), h.el) ? null : findOpt(h.el, DRAWER[h.el][0]) };   // (a drawer: the part on the car, else its drawer's first)
     else if (h.kind === 'col') m = { el: 'barva', key: h.key, color: h.i, sel: [0, 0] };
     else if (h.key === 'car:el' && EL[h.el]) m = { el: h.el, key: null, car: true, part: h.part || null, panel: !!h.part };   // (a part on the car the shop sells: its menu; under the open bonnet the bay's (the bonnet stays up, its menu at the foot as the bonnet's); garaza-klik-deli, 24. 11.)
-    else if (h.key === 'car:win' && EL.zatemnitev) { G.win(h.part); m = { el: 'zatemnitev', key: null, car: true }; }   // (a door's window: down if up, up if down; the windows' menu, A2 #382 15. 12.)
+    else if (h.key === 'car:win' && EL.zatemnitev) { G.win(h.part); m = { el: 'zatemnitev', key: null, car: true, lit: h.part || null }; }   // (a door's window: down if up, up if down; the windows' menu, A2 #382 15. 12.)
     else if (h.key === 'car:wheel') { if (menu && menu.car && menu.el === 'gume') { closeMenu(); return; } m = { el: 'gume', key: null, car: true }; }   // (the tyres again: their menu closed, the wheels back in; A4, 15. 12.)
     else if (h.key === 'car:hood' || h.key === 'car:door' || h.key === 'car:trunk') { if (menu && menu.car && menu.panel && menu.part && menu.part === h.part && menu.el === { 'car:hood': 'hauba', 'car:door': 'vrata', 'car:trunk': 'prtljaznik' }[h.key]) { closeMenu(); return; } m = { el: { 'car:hood': 'hauba', 'car:door': 'vrata', 'car:trunk': 'prtljaznik' }[h.key], key: null, car: true, part: h.part || null, panel: true }; }   // (the panel opens on its hinge, a car with a kit; garaza-klik-deli-izbira, 23. 11.)   // (the same panel again: shut, its menu closed; A3, 15. 12.)
     else if (h.key === 'car:body') m = { el: 'barva', key: null, car: true, sel: [0, 0] };   // (the paint: a tap on the car's body (plate barvni_krogi_B f, 15. 11.); the aero kits: AERO › in its menu)
