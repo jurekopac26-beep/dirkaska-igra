@@ -102,7 +102,9 @@ let nProg = 0;   // (--kratek: how many tracks)
 // tracks), for their time limit (LIMIT_OF) as SECS for a browser test; without a time they had 15 min, too little on a cloud session's
 // machine: races.test.js took 16 min there (it grows with every track: Bâlea alone 8 s), golden 10 min, deli 8 min, more on a slower one
 const NODE_SECS = { 'races.test.js': 1381, 'golden.test.js': 843, 'deli.test.js': 484, 'police.test.js': 224, 'browser/fleet.test.mjs': 1070, 'browser/cars-ui.test.mjs': 186 };
-const DEF_SECS = 60, secs = (f) => (nProg && PROGA_SECS[f] ? Math.round(PROGA_SECS[f][0] + nProg * PROGA_SECS[f][1]) : SECS[f] || NODE_SECS[f] || DEF_SECS);
+let perfProg = 0;   // (the quick round's phone budget: how many tracks perf measures, below)
+const DEF_SECS = 60, secs = (f) => (f === 'browser/perf.test.mjs' && perfProg ? Math.round(PROGA_SECS[f][0] + perfProg * PROGA_SECS[f][1])
+  : nProg && PROGA_SECS[f] ? Math.round(PROGA_SECS[f][0] + nProg * PROGA_SECS[f][1]) : SECS[f] || NODE_SECS[f] || DEF_SECS);
 // one share (k of n) of a list: the longest test first, each to the share with the least time so far (ties: the lower share), each share
 // then in the list's own order; the same list always gives the same shares
 // How many tests at once (22. 11. 2026, »npm run test:related se obesi«: one after another a session's 59 related tests took 48 min, longer
@@ -378,6 +380,20 @@ if (opt.related) {
     }
     if (ids.length) { process.env.PROGE = ids.join(','); nProg = ids.length; console.log(`${po.join(', ')}: only on ${ids.join(', ')} (${zakaj})`); }
     else console.log(`${po.join(', ')}: on every track (the change is not only tracks'); for a change of some tracks: PROGE=<id,id> npm run test:related`);
+  }
+  // GitHub's quick round (--files, tests.yml »Hitri krog«, 15. 12. 2026, main c03aaf0 and bae430a red): the phone budget over every track takes
+  // ~44 min there, its share has 45 (the quick round at most 30, CLAUDE.md), so a change of tests/golden/perf.json or of shared code was
+  // cancelled every time (38626f2 on 13. 12. too). There it measures the two heaviest real tracks by perf.json (PERF_TEZKE, as
+  // meja-telefona.yml), Jezero (Toskana, a test track, has no reference in perf.json: not measured anywhere) and the tracks of the changed files (js/tracks/<id>.js, js/world-<id>*.js, js/lang/<id>.js);
+  // every track at night and in the full round (tests.yml, golden.yml). PERF_ONLY or PERF_TEZKE given: as given
+  if (opt.files && list.includes('browser/perf.test.mjs') && !process.env.PROGE && !process.env.PERF_ONLY && !process.env.PERF_TEZKE) {
+    const ids = new Set(['jezero']);
+    for (const f of files) {
+      const m = /^js\/(?:tracks\/([a-z0-9]+)\.js|lang\/([a-z0-9]+)\.js|world-([a-z0-9]+)(?:-[a-z0-9-]+)?\.js)$/.exec(f), id = m && (m[1] || m[2] || m[3]);
+      if (id && require('fs').existsSync(path.join(__dirname, '..', 'js', 'tracks', id + '.js'))) ids.add(id);
+    }
+    process.env.PERF_TEZKE = '2'; process.env.PERF_ONLY = [...ids].join(','); perfProg = ids.size + 2;
+    console.log(`browser/perf.test.mjs (the quick round): the 2 heaviest by perf.json and ${[...ids].join(', ')}; every track at night`);
   }
 }
 if (opt.shard != null) {
