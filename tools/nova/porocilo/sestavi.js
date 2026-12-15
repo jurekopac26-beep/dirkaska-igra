@@ -13,7 +13,12 @@ const j = require(ROOT + '/docs/nova-v1/primerjava.json');
 let JBc = null;
 const JB = () => { if (JBc) return JBc; const b = require(ROOT + '/docs/nova-v1/brez-profila/primerjava.json'), s = (o) => JSON.stringify(o.dirkePovzetek.filter(x => x.razlicica === 'prej'));
   if (s(b) !== s(j)) throw new Error('brez-profila: dirke prej niso enake kot v primerjava.json'); return (JBc = b); };
-const DJ = (w) => w === 'brez' ? JB() : j, DW = (w) => w === 'brez' ? 'potem' : w;
+// the fourth state: "brezIgr" = the branch before the player's own profile (d1ceff4: the rivals on their own profile, the player's
+// aids on the race's; docs/nova-v1/brez-profila-igralca/primerjava.json, exported from surovo/*-d1ceff4), with the same "prej"
+let JIc = null;
+const JI = () => { if (JIc) return JIc; const b = require(ROOT + '/docs/nova-v1/brez-profila-igralca/primerjava.json'), s = (o) => JSON.stringify(o.dirkePovzetek.filter(x => x.razlicica === 'prej'));
+  if (s(b) !== s(j)) throw new Error('brez-profila-igralca: dirke prej niso enake kot v primerjava.json'); return (JIc = b); };
+const DJ = (w) => w === 'brez' ? JB() : w === 'brezIgr' ? JI() : j, DW = (w) => w === 'brez' || w === 'brezIgr' ? 'potem' : w;
 const PMD = fs.readFileSync(ROOT + '/docs/nova-v1/primerjava.md', 'utf8').split('\n');
 const X = require(ROOT + '/tools/nova/v1-meritve.js'), C = X.C;
 const SIX = ['pico', 'kaze', 'vortex', 'tiger', 'formula', 'titan'];
@@ -45,6 +50,8 @@ const DSum = (va, fld, w = 'potem', cars = SIX) => [].concat(...['jezero', 'tosk
 const DAll = (va, w = 'potem', cars = SIX) => [].concat(...['jezero', 'toskana'].map(p => cars.map(v => DI(v, p, va, w))));
 // a sum over the 12 races of a version in the three states: prej → brez → potem
 const S3 = (va, fld, d = 0) => ['prej', 'brez', 'potem'].map(w => f(DSum(va, fld, w), d)).join(' → ');
+// the same in four states: prej → brez → brezIgr (before the player's own profile) → potem
+const S4 = (va, fld, d = 0) => ['prej', 'brez', 'brezIgr', 'potem'].map(w => f(DSum(va, fld, w), d)).join(' → ');
 // the races where the rivals' order by difficulty holds (lahka slower than osnova, osnova slower than tezka: their flying laps)
 const TEZ = (w = 'potem') => { const L = DAll('lahka', w), T = DAll('tezka', w); return DAll('osnova', w).filter((x, i) => L[i].aiLetece > x.aiLetece && x.aiLetece > T[i].aiLetece).length; };
 // the rivals' skill (their share of the profile) over all races of a version
@@ -134,7 +141,7 @@ const SK3 = (va = 'osnova') => { const X3 = [['prej', 'main'], ['brez', 'brez'],
     row('igralec: od tega od tekmecev / zidu (%)', x => A(x.skoda.igralec.pripisPct)),
     row('dotiki: dogodki pri tekmecih (stik dveh tekmecev je dogodek pri obeh); v 1. krogu', x => f(x.dotiki.n, 0) + '; ' + f(x.dotiki.krog1, 0))].join('\n'); };
 // the test pack of tests/nova.test.js (pack(): 12 rivals, 150 s) on both tracks: seed 0 is the test itself
-const PZROWS = [['main', 'nova', '-', 'prej (main), nova fizika'], ['veja', 'nova', 'brez', 'brez (veja, lasten profil izklopljen), nova'], ['veja', 'nova', '-', 'potem (veja), nova'], ['veja', 'nova', 'igr', 'potem, tudi igralčev avtopilot na lastnem profilu, nova'], ['veja', 'cs', '-', 'veja, klasična'], ['main', 'cs', '-', 'main, klasična']];
+const PZROWS = [['main', 'nova', '-', 'prej (main), nova fizika'], ['veja', 'nova', 'brez', 'brez (veja, lasten profil izklopljen), nova'], ['veja', 'nova', 'brezIgr', 'veja pred lastnim profilom igralca (različica brezIgr), nova'], ['veja', 'nova', '-', 'potem (veja), nova'], ['veja', 'cs', '-', 'veja, klasična'], ['main', 'cs', '-', 'main, klasična']];
 const PZT = () => ['| proga | stanje | dotiki, seme 0 (test) | meja, seme 0 | dotiki, semena 1–6 | povprečje 0–6 | v meji | robnik tekmecev (%) | zdrsi nad 40° (največ) | vsi se premikajo | tekmeci na lastnem profilu |', '|---|---|---:|---:|---|---:|---|---:|---:|---|---|']
   .concat([].concat(...['spa', 'bathurst'].map(p => PZROWS.map(([n, fz, va, lab]) => { const x = TPZ(n, p, fz, va), d = x.dotiki.split(' '), m = x.meja ? x.meja.split(' ') : null, z = x.zdrsi.split(' ').map(Number), sm = x.semena.split(' ');
     if (sm[0] !== '0') throw new Error('preizkus brez semena 0: ' + [n, p, fz, va]);
@@ -142,7 +149,7 @@ const PZT = () => ['| proga | stanje | dotiki, seme 0 (test) | meja, seme 0 | do
       f(x.robnikPct, 1) + ' | ' + f(Math.max(...z), 0) + ' | ' + (x.vsiPremika ? 'da' : 'ne') + ' | ' + x.lastniProfili.split(' ').filter((y, i, a) => a.indexOf(y) === i).join(', ') + ' |'; })))).join('\n');
 // the lap of tests/nova.test.js (lap(): Bathurst alone, the 2nd lap; within 4 % of cs)
 const KRT = () => ['| stanje | 1. krog (s) | 2. krog (s) | stiki z zidom | s zunaj (2. krog) | lasten profil | nova / klasična | v 4 % |', '|---|---:|---:|---:|---:|---|---:|---|']
-  .concat([['main', 'nova', '-', 'prej (main), nova fizika'], ['veja', 'nova', 'brez', 'brez (veja, lasten profil izklopljen), nova'], ['veja', 'nova', '-', 'potem (veja), nova'], ['veja', 'nova', 'igr', 'potem, avtopilot na lastnem profilu, nova'], ['veja', 'cs', '-', 'veja, klasična'], ['main', 'cs', '-', 'main, klasična']]
+  .concat([['main', 'nova', '-', 'prej (main), nova fizika'], ['veja', 'nova', 'brez', 'brez (veja, lasten profil izklopljen), nova'], ['veja', 'nova', 'brezIgr', 'veja pred lastnim profilom igralca (različica brezIgr), nova'], ['veja', 'nova', '-', 'potem (veja), nova'], ['veja', 'cs', '-', 'veja, klasična'], ['main', 'cs', '-', 'main, klasična']]
     .map(([n, fz, va, lab]) => { const x = TKR(n, fz, va); return '| ' + lab + ' | ' + f(x.krog1, 3) + ' | ' + f(x.krog2, 3) + ' | ' + f(x.zid, 0) + ' | ' + f(x.izvenS, 1) + ' | ' + (x.lastenProfil ? 'da' : 'ne') + ' | ' + (x.razmerje == null ? '—' : f(x.razmerje, 3)) + ' | ' + (x.ok == null ? '—' : x.ok ? 'da' : 'ne') + ' |'; })).join('\n');
 // the knocks of a check of tests/nova.test.js (pack(): a knock at every car, the player too, so a contact of two cars is mostly two knocks)
 // grouped into contacts: the events of one step whose cars name each other as partners (the same contact point) are one contact; mean per
