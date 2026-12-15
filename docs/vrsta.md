@@ -7,7 +7,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
-| Vreme na progah nad 10 km (Hakone, Nordschleife, Livorno, Caracoles, Pikes Peak): gumb »Changing«, vozni red po razdalji, noč na koncu (#1621) | biketraveler | `vreme/nad-10km` | ob vpisu | v delu 15. 12.; izjema od meje 4 tem (uporabnik 15. 12., »Izjema za vreme«); korak 2: stran Odločitve s slikami. |
+| Vreme na progah nad 10 km (Hakone, Nordschleife, Livorno, Caracoles, Pikes Peak): gumb »Changing«, vozni red po razdalji, noč na koncu (#1621) | biketraveler | `vreme/nad-10km` | #1769 | v delu 15. 12.; izjema od meje 4 tem (uporabnik 15. 12., »Izjema za vreme«); korak 2: stran Odločitve s slikami. |
 | Kariera Atlas: zemljevid kot načrt (gozd, teksture, sence; podrobna mesta; bližnji pogled) | biketraveler | `kariera/atlas-podrobno` | #1744 | v delu 14. 12. (prevzem od jure.kopac26): `main` spojen; meja 250 tisoč oglišč, test telefona za zemljevid teče sam (`ALONE`). |
 | Meni kamere (PR #1643): spoj z `main` | biketraveler | `meni/kamere-cd-2` | #1643 | v delu 11. 12. (prej croatiadata) |
 | Kamera pred štartom: brez uvoda tri oranžne lučke, kamera za avtom od daleč do običajne ob zeleni (uporabnik, 13. 12.) | jure.kopac26 | `claude/kamera-start-13-12` | #1747 | prevzem 14. 12., spori razrešeni |
