@@ -5558,6 +5558,18 @@ const Garage3D = (function () {
     yield* tween(0.35 + Math.abs(d) * 1.5, (k) => { const z = z0 + d * k; cv.spin += Math.abs(z - p.z) / cv.M.rw; p.z = z; }, EZ.io);
     yield* tween(0.3, (k) => { cv.steer = a * (1 - k); }, EZ.io); }
 
+  // (when the new car starts in behind the one driving out: 0.3 s after the old one pulls away, later only as far as the new one's nose
+  // needs to stay a metre behind the old one's tail all the way (a long truck behind a long truck); tc: the old one's way across first
+  // (a wide one off the lift's column), T0 its time out; D and T the new one's way in and its time)
+  function lead(old, nw, acc, tc, T0, D, T) {
+    const xo = (t) => t < tc ? 0 : 0.5 * acc * Math.pow(Math.min(t - tc, T0), 2), xn = (t, ts) => -D * Math.pow(1 - clamp((t - ts) / T, 0, 1), 2.2);
+    for (let s = 0.3; s < T0; s += 0.05) { const ts = tc + s; let ok = true;
+      for (let t = ts; t <= tc + T0 && ok; t += 1 / 60) ok = xo(t) + old.bb.min.x - (xn(t, ts) + nw.bb.max.x) >= 1;
+      if (ok) return ts; }
+    return tc + T0;   // (never so close: one after the other)
+  }
+  // (a show's part cut short the moment stop() is true)
+  function* unless(stop, g) { let dt = 0; for (;;) { if (stop() || g.next(dt).done) return; dt = yield; } }
   // a new car: the one on the table starts, drives out to the right; the new one comes in through the left door and stops on the table
   let swapNext = null, swapP = null;
   function swap(spec) {
@@ -5576,40 +5588,52 @@ const Garage3D = (function () {
       if (lift > 1e-3 || LIFT.on || LIFT.s > 1e-3) yield* liftDown(old, false);
       // (a wide car's way round the lane's fixtures (none: straight), the stands it cannot go round stepped aside while it passes)
       const wOut = laneWay(old, 1), aside = (w, on) => { if (w) for (const k of w.fade) FREE[k].away = on; }; if (wIn === undefined) wIn = laneWay(nw, -1);
-      if (old) {
-        engStart(old.M); lamps(old, 1, 0.3); old.shake = 0.6; eng.locked = false; eng.thr = 1;
+      // (uporabnik 15. 12.: »takoj ko klikneš na naslednji avto, avto prižge luči in tako spelje; že takoj ko je speljal, od zadaj prihaja
+      // nov avto«: the lamps lit and the car off the instant the arrow is tapped, the new one coming in through the left door behind it while
+      // it drives out (lead: never closer than a metre), not after it)
+      const D = 15, T = 2.0, T0 = 1.25, acc = old ? 7 + (old.M.kw || 250) / 110 : 0;
+      const dOut = old && wOut ? laneAt(wOut, 0) : 0, tc = Math.abs(dOut) < 0.005 ? 0 : 0.95 + Math.abs(dOut) * 1.5;   // (a wide one across first: crab's time)
+      const ts = old ? lead(old, nw, acc, tc, T0, D, T) : 0;
+      const out = old && (function* () {   // out: to the right, flat out, the brake lamps lit as it pulls away
+        engStart(old.M); lamps(old, 1, 1); old.shake = 0.6; eng.locked = false; eng.thr = 1;
         puffSmoke(old, 3, old.spec.cond.engine < 0.5);
-        const acc = 7 + (old.M.kw || 250) / 110, T0 = 1.25;
-        aside(wOut, true); if (wOut) yield* crab(old, 0, laneAt(wOut, 0));   // (first across, off the lift's column)
-        yield* par(home(0.6), (function* () {
-          yield* tween(T0, (k, u) => {
-            const t = u * T0, vel = acc * t, x = 0.5 * acc * t * t; if (wOut) laneStep(old, wOut, x); else old.spin += (x - old.root.position.x) / old.M.rw; old.root.position.x = x;
-            old.pitch = 0.035 * Math.exp(-u * 3) * (1 - Math.exp(-u * 20)); eng.speed = vel; eng.rpm = old.M.idle + (old.M.redline - old.M.idle) * clamp(0.35 + vel / 30, 0, 0.95);
-            if (Math.random() < 0.35 && u < 0.5) puffSmoke(old, 1, false);
-          });
-        })());
-        lamps(old, 0, 0); old.root.visible = false; old.steer = 0; aside(wOut, false);
-      } else yield* home(0.6);
-      engStop();
+        aside(wOut, true); if (wOut) yield* crab(old, 0, dOut);   // (first across, off the lift's column)
+        yield* tween(T0, (k, u) => {
+          const t = u * T0, vel = acc * t, x = 0.5 * acc * t * t; if (wOut) laneStep(old, wOut, x); else old.spin += (x - old.root.position.x) / old.M.rw; old.root.position.x = x;
+          old.pitch = 0.035 * Math.exp(-u * 3) * (1 - Math.exp(-u * 20)); if (u > 0.2) lamps(old, 1, 0.5);
+          if (cur === old) { eng.speed = vel; eng.rpm = old.M.idle + (old.M.redline - old.M.idle) * clamp(0.35 + vel / 30, 0, 0.95); }   // (its sound till the new one's starts)
+          if (Math.random() < 0.35 && u < 0.5) puffSmoke(old, 1, false);
+        });
+        lamps(old, 0, 0); old.root.visible = false; old.steer = 0;
+      })();
       // in: from the left door, braking hard onto the table, the nose diving, the brake lamps on
-      cur = nw; svcForget(); camFit(nw); engStart(nw.M); eng.locked = false; lamps(nw, 1, 0.5);
-      const D = 15, T = 2.0, tx0 = rig.tx;
-      aside(wIn, true); if (wIn) nw.root.position.z = laneAt(wIn, -D);
-      yield* tween(T, (k, u) => {
-        const e = 1 - Math.pow(1 - u, 2.2), x = -D * (1 - e);
-        const vel = 2.2 * D / T * Math.pow(1 - u, 1.2);
-        if (wIn) laneStep(nw, wIn, x); else nw.spin += (x - nw.root.position.x) / nw.M.rw; nw.root.position.x = x;
-        eng.speed = vel; eng.thr = u < 0.25 ? 0.4 : 0; eng.rpm = nw.M.idle + (nw.M.redline - nw.M.idle) * clamp(vel / 30, 0.05, 0.8);
-        nw.pitch = u > 0.45 ? -0.03 * Math.sin((u - 0.45) / 0.55 * Math.PI) : 0;
-        lamps(nw, 1, u > 0.4 ? 1 : 0.5);
-        rig.tx = lerp(tx0, HV.tx, EZ.io(u)) - 0.5 * Math.sin(u * Math.PI) * (1 - u);
-      });
-      nw.root.position.x = 0; if (wIn) { nw.steer = 0; yield* crab(nw, nw.root.position.z, 0); } aside(wIn, false); hud('arrived', nw.spec);   // (then across onto the table)
-      yield* settle(nw, 0.025);
-      eng.locked = true; eng.speed = 0; eng.rev = 0;
-      yield* revs(nw, 1, false);
-      lamps(nw, 1, 0.4); yield* wait(0.5);
-      yield* tween(0.4, (k) => { lamps(nw, 1, 0.4 - 0.05 * k); nw.shake = 1 - 0.65 * k; });
+      const tin = (function* () {
+        yield* wait(ts);
+        cur = nw; svcForget(); camFit(nw); engStart(nw.M); eng.locked = false; lamps(nw, 1, 0.5);
+        const tx0 = rig.tx;
+        aside(wIn, true); if (wIn) nw.root.position.z = laneAt(wIn, -D);
+        yield* tween(T, (k, u) => {
+          const e = 1 - Math.pow(1 - u, 2.2), x = -D * (1 - e);
+          const vel = 2.2 * D / T * Math.pow(1 - u, 1.2);
+          if (wIn) laneStep(nw, wIn, x); else nw.spin += (x - nw.root.position.x) / nw.M.rw; nw.root.position.x = x;
+          eng.speed = vel; eng.thr = u < 0.25 ? 0.4 : 0; eng.rpm = nw.M.idle + (nw.M.redline - nw.M.idle) * clamp(vel / 30, 0.05, 0.8);
+          nw.pitch = u > 0.45 ? -0.03 * Math.sin((u - 0.45) / 0.55 * Math.PI) : 0;
+          lamps(nw, 1, u > 0.4 ? 1 : 0.5);
+          rig.tx = lerp(tx0, HV.tx, EZ.io(u)) - 0.5 * Math.sin(u * Math.PI) * (1 - u);
+        });
+        nw.root.position.x = 0; if (wIn) { nw.steer = 0; yield* crab(nw, nw.root.position.z, 0); }   // (then across onto the table)
+      })();
+      yield* par(home(0.6), out, tin);
+      aside(wOut, false); aside(wIn, false); hud('arrived', nw.spec);
+      // (another car asked for meanwhile: its swap starts at once, this one's settling and its blip cut short)
+      yield* unless(() => swapNext !== null, (function* () {
+        yield* settle(nw, 0.025);
+        eng.locked = true; eng.speed = 0; eng.rev = 0;
+        yield* revs(nw, 1, false);
+        lamps(nw, 1, 0.4); yield* wait(0.5);
+        yield* tween(0.4, (k) => { lamps(nw, 1, 0.4 - 0.05 * k); nw.shake = 1 - 0.65 * k; });
+      })());
+      nw.bounce = 0; nw.pitch = 0; nw.roll = 0; eng.locked = true; eng.speed = 0; eng.rev = 0;
       idleOn(nw);
       if (old) freeCar(old);
       rig.tx = HV.tx;
@@ -6719,6 +6743,14 @@ const Garage3D = (function () {
     const wide = innerWidth > innerHeight;   // (on a wide screen the menu stands at the side: the bay nearer, at the middle)
     const sx = wide ? 0.85 : 0;   // (and to the left of the middle, clear of it: the point looked at moved to the camera's right)
     spawn(camTo(view({ at: [P.x + Math.cos(yaw) * sx, P.y - (wide ? 0.1 : 0.45), P.z - Math.sin(yaw) * sx], yaw, pitch: 0.78, dist: wide ? 1.7 : 2.7, fov: 34 }), 0.8, null, () => tok !== CAMB.tok || busy)); return true;
+  }
+  // (the wing tapped on the car (the user's choice sp3, 15. 12.): the camera behind the car, from afar, the whole tail in sight; home
+  // again with the menu shut (bayCam(false)); a show's camera first: none then)
+  function wingCam() {
+    const cv = cur; if (busy || !cv) return false;
+    cv.root.updateMatrixWorld(true); const P = new V3().setFromMatrixPosition(cv.root.matrixWorld), d = new V3(-1, 0, 0).applyQuaternion(cv.v.grp.getWorldQuaternion(new THREE.Quaternion()));
+    const tok = ++CAMB.tok; CAMB.on = true; autoSpin = false; viewTok++;
+    spawn(camTo(view({ at: [P.x, P.y + 0.55, P.z], yaw: Math.atan2(d.x, d.z), pitch: 0.32, dist: HOME.dist * 1.15, fov: HOME.fov }), 0.8, null, () => tok !== CAMB.tok || busy)); return true;
   }
   function openStep(dt) {
     if (!OPN.L) return; if (OPN.cv !== cur) { openShut(); return; }
@@ -8253,7 +8285,7 @@ const Garage3D = (function () {
     // the marks; the parts seen through on the car; a thing's box on the screen ('car': the car on the table);
     // the things to tap; the cabinet's maquettes (cars: the three cars' specs, null none), its lamps (lit: the maquette 0..2, 3 none), its
     // locked maquettes, its tags' prices; the lift's plate)
-    shift(px, free) { SHIFT.y = px || 0; SHIFT.free = free > 0.2 ? free : 1; SHIFT.short = 0; SHIFT.zm = 1; }, fitShift, get shifted() { return Object.assign({}, SHIFT); }, pick, openPart, bayCam, get bayOn() { return !!(BAY.g && OPN.k > 0.5); }, get bayCamOn() { return CAMB.on; }, get opened() { return OPN.L ? { name: OPN.name, k: OPN.k, to: OPN.to } : null; }, mark: tapMark, markOff: tapMarkOff, ghost, ghostOff, preview, get previewed() { return PV.color; }, get ghosted() { return GH.kind; },
+    shift(px, free) { SHIFT.y = px || 0; SHIFT.free = free > 0.2 ? free : 1; SHIFT.short = 0; SHIFT.zm = 1; }, fitShift, get shifted() { return Object.assign({}, SHIFT); }, pick, openPart, bayCam, wingCam, get bayOn() { return !!(BAY.g && OPN.k > 0.5); }, get bayCamOn() { return CAMB.on; }, get opened() { return OPN.L ? { name: OPN.name, k: OPN.k, to: OPN.to } : null; }, mark: tapMark, markOff: tapMarkOff, ghost, ghostOff, preview, get previewed() { return PV.color; }, get ghosted() { return GH.kind; },
     box(key) { if (key === 'car') { const c = carBox(); return c ? screenBox({ box: new THREE.Box3(new V3(c.x0, c.bot, -c.hw), new V3(c.x1, c.top, c.hw)) }) : null; } const it = tapOf(key); return it ? screenBox(it) : null; },
     get items() { return tapAll().map(it => ({ key: it.key, kind: it.kind, name: it.name, i: it.i, hex: it.hex, el: it.el })); },
     // (a drawer of the cabinet out: its element's (DRW.els), the others in; null: all in)

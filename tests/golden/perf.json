@@ -565,9 +565,9 @@
  },
  "gneca-spa": {
   "cars": 101,
-  "calls": 204,
-  "maxCalls": 212,
-  "kverts": 467,
+  "calls": 203,
+  "maxCalls": 211,
+  "kverts": 466,
   "maxKverts": 572,
   "fill": 0.2,
   "maxFill": 0.8,
