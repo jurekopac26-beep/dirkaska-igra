@@ -194,5 +194,7 @@
  "livorno": {
   "sea": true,
   "ownFar": false
- }
+ },
+ "portomoniz": {"sea": true},
+ "lombok": {"sea": true}
 }
