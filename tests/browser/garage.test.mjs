@@ -596,7 +596,7 @@ try {
     await viewport(360, 560, 300);
     const D2 = await drawers(), bad2 = D2.tap.filter(q => q.el !== q.e || !q.out || !q.top || !q.under || !q.on);
     await viewport(412, 915, 300);
-    T.check('a low screen (360 x 560): the inner drawers still on it (the outer ones' inner ends show at this width, N15), each out under its menu (the picture lowered for the ones the menu would cover: ' + D2.tap.map(q => q.drop).join(', ') + ' px), raised again when closed',
+    T.check('a low screen (360 x 560): the inner drawers still on it (the inner ends of the outer ones show at this width, N15), each out under its menu (the picture lowered for the ones the menu would cover: ' + D2.tap.map(q => q.drop).join(', ') + ' px), raised again when closed',
       D2.whole && !bad2.length && D2.tap.some(q => q.drop > 0) && D2.back, JSON.stringify(D2));
   }
 
