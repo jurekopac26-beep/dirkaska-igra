@@ -945,7 +945,7 @@
     const S = __scout.shelf();
     if (S.signs) { S.signs.visible = true; S.signs.updateMatrixWorld(true); S.signs.geometry.setDrawRange(48, 6); moveLabel(S.signs); }
     GV.svc.build({ ang: 0.3 });
-    GV.wash.build({ v: 2, dsc: 1.66, labelS: 1.2, fx: 2.7077, fz: 3.6438, ext: 'a', label: '' });
+    GV.wash.build({ v: 2, dsc: 1.66, labelS: 1.2, fx: 2.7777, fz: 3.6218, ext: 'a', label: '' });
     requestAnimationFrame(() => { GV.fade = fade(); Garage3D.redraw(); });   // (after garage.js's resize(): the picture as it is placed)
     Garage3D.redraw();
     const urls = SCREENS();

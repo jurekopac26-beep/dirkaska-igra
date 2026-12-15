@@ -4200,6 +4200,7 @@ const Garage3D = (function () {
       const num = (k, d) => (ZQ.has(k) ? +ZQ.get(k) : d), K = num('zk', 1), KG = num('zg', K), RH = num('zh', 2.5) * PC.P, NR = 2, VY = num('zv', 0) * PC.P;   // (zg: the bezel's and glass's scale; zv: the band up from the row's middle, in rows)
       const FT = hexRgb(0x33529e), FB = hexRgb(0x1b2d68), GE = hexRgb(0xe9b93c), HB = hexRgb(0xffd25a), HBD = hexRgb(0xc99a2c);      // (N15: the fronts blue, lighter up; their top edge gold; the long bar pull yellow)
       const V = { hN: num('zn', 0.13 * K) * 1.2, hw: 0.3, hy: 0.76, rh: 0.034, rd: 0.016, zo: 0.016, ny: 0.34 };      // (the name's height; the pull: half its length (of the front's width), its height up the front, its half height, half depth, how far out; the name's height up the front)
+      const ZS = num('zs', 1), zrS = (x) => zr(x) + (zr(0) - zr(x)) * ZS;      // (N15: the fronts straight across the screen: flat, at the arc's middle; zs 0: along the arc)
       const front = (G, x0, x1, zfn, b, t, col) => { const pr = [[b, -PC.fT], [b, -0.002], [b + 0.002, 0], [t, 0], [t, -PC.fT]], n = Math.ceil((x1 - x0) / 0.15), ym = (b + t) / 2, cf = typeof col === 'function' ? col : null, cm = cf ? cf(ym) : col;      // (col: a colour, or (y) => the colour at that height)
         for (let i = 0; i < n; i++) { const xa = x0 + (x1 - x0) * i / n, xc = x0 + (x1 - x0) * (i + 1) / n, xm = (xa + xc) / 2, za = zfn(xa), zc = zfn(xc), ins = [xm, ym, zfn(xm) - PC.fT / 2];
           for (let k = 0; k < pr.length - 1; k++) { const [y0, d0] = pr[k], [y1, d1] = pr[k + 1]; G.quadO([xa, y0, za + d0], [xc, y0, zc + d0], [xc, y1, zc + d1], [xa, y1, za + d1], cm, ins, null, cf && [cf(y0), cf(y0), cf(y1), cf(y1)]); } }
@@ -4212,9 +4213,9 @@ const Garage3D = (function () {
       for (let j = 0; j < NR; j++) for (const C of C2) {
         if (!C.els) continue;
         const tF = PC.y0 - j * RH - 0.002, bF = PC.y0 - (j + 1) * RH + 0.002, x0 = C.xo0 + 0.003, x1 = C.xo1 - 0.003, el = C.els[j];
-        const p = PCK && PCK.open[el] != null ? PCK.open[el] : 0, zf = (x) => zr(x) + p, zfi = (x) => zf(x) - PC.fT, ym = (bF + tF - PC.pullH) / 2 + VY;
+        const p = PCK && PCK.open[el] != null ? PCK.open[el] : 0, zf = (x) => zrS(x) + p, zfi = (x) => zf(x) - PC.fT, ym = (bF + tF - PC.pullH) / 2 + VY;
         const r0 = [gD.P.length / 3, LD.P.length / 3, TD.P.length / 3, ID.P.length / 3];
-        glD(SATIN); front(gD, x0, x1, zf, bF, tF - PC.pullH, (y) => FB.map((v, k) => v + (FT[k] - v) * Math.max(0, Math.min(1, (y - bF) / (tF - bF))))); glD(METAL); pcBand(gD, x0, x1, zfi, (x) => zf(x) + PC.pullD, tF - PC.pullH, tF, GE, 'tbfle');
+        glD(SATIN); front(gD, x0, x1, zf, bF, tF - PC.pullH, (y) => FB.map((v, k) => v + (FT[k] - v) * Math.max(0, Math.min(1, (y - bF) / (tF - bF))))); glD(METAL); pcBand(gD, x0, x1, zfi, (x) => zf(x) + PC.pullD, tF - PC.pullH, tF, GE, 'tbfle'); if (!j && ZS) pcBand(gD, x0, x1, (x) => zr(x) + p - PC.fT - 0.03, zfi, tF - PC.pullH, tF, GE, 't');      // (the flat front's top back to the arc under the worktop)
         const G = D.geo[el] = { col: C.s, row: j, t: tF, b: bF, p, ytop: tF - PC.under, sx: [pcSx(x0, ym, zf(x0)), pcSx(x1, ym, zf(x1))], parts: [], zf, zLo: (x) => zf(x) - PC.fT };
         // N15: a long bar pull along the front's curve near its top (a capsule on two posts), under it the icon and the name (one cell of
         // the atlas, the pair in its middle), both in the middle of the front as the screen sees it
@@ -4249,7 +4250,7 @@ const Garage3D = (function () {
         D.ranges[el] = [[r0[0], gD.P.length / 3], [r0[1], LD.P.length / 3], [r0[2], TD.P.length / 3], [r0[3], ID.P.length / 3]]; its.push([el, r0[0], gD.P.length / 3]);
         C.occ.push({ z: zf, h: bF }, { z: (x) => zf(x) + PC.pullD, h: tF - PC.pullH });
       }
-      if (PC.y0 - NR * RH - 0.002 > PC.yBot + 0.006) { gl(SATIN); for (const C of C2) front(g, C.xo0 + 0.003, C.xo1 - 0.003, (x) => zr(x) + (PCK ? PCK.foot : 0) + 0.002, PC.yBot + 0.002, PC.y0 - NR * RH - 0.002, NV); }   // (only if the rows leave any face)
+      if (PC.y0 - NR * RH - 0.002 > PC.yBot + 0.006) { gl(SATIN); for (const C of C2) front(g, C.xo0 + 0.003, C.xo1 - 0.003, (x) => zrS(x) + (PCK ? PCK.foot : 0) + 0.002, PC.yBot + 0.002, PC.y0 - NR * RH - 0.002, NV); }   // (only if the rows leave any face)
     };
     if (ZP) zpBuild(); else for (let i = 0; i < PC.N; i++) for (const C of C2) {
       const t = PC.y0 - i * PC.P - 0.002, b = PC.y0 - (i + 1) * PC.P + 0.002, row = C.shut ? -1 : PC.open.indexOf(i), x0 = C.xo0 + 0.003, x1 = C.xo1 - 0.003;

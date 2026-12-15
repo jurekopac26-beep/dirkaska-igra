@@ -120,7 +120,7 @@ svg { display: block; }
 .g-low { position: relative; z-index: 3; margin-top: auto; padding: 0 14px calc(14px); pointer-events: none; transition: opacity .25s, transform .25s; }
 .g-low > * { pointer-events: auto; }
 /* (N15: under the drawers the cabinet's blue runs softly into the buttons' dark ground: no line, no flat band) */
-.g-low::before { content: ''; position: absolute; z-index: -1; left: 0; right: 0; top: -34px; bottom: 0; pointer-events: none; background: linear-gradient(180deg, rgba(15, 21, 43, 0), rgba(15, 21, 43, .9) 44px, #0f152b 70px); }
+.g-low::before { content: ''; position: absolute; z-index: -1; left: 0; right: 0; top: -28px; bottom: 0; pointer-events: none; background: linear-gradient(180deg, rgba(15, 21, 43, 0), rgba(15, 21, 43, .45) 16px, rgba(15, 21, 43, .92) 32px, #0f152b 52px); }
 .g-low.hide { opacity: 0; transform: translateY(30px); pointer-events: none; }
 .g-low.hide > * { pointer-events: none; }
 .g-namerow { display: flex; align-items: baseline; justify-content: center; gap: 10px; margin-bottom: 8px; pointer-events: none !important; }
@@ -134,8 +134,8 @@ svg { display: block; }
 /* (each car's button: « or », its picture, its name; the picture big, its foot in the button, a tall car's top over its edge (8. 11.),
    in the middle between the arrow and the name) */
 .g-cb { position: relative; flex: 1 1 0; min-width: 0; height: 64px; border-radius: 16px; overflow: visible; display: flex; align-items: center; gap: 2px; padding: 0 7px;
-  background: linear-gradient(180deg, #2c3b55, #1a2539); border: 0; box-shadow: inset 0 2px 0 rgba(170, 196, 240, .38), 0 5px 0 #0b111d, 0 8px 22px rgba(0, 0, 0, .45); }   /* (N15: the shape of the »Kupi« button (its thick foot, a light line on top, its shade, no thin frame), the colour its own) */
-.g-cb:active { transform: translateY(2px); box-shadow: inset 0 2px 0 rgba(170, 196, 240, .38), 0 2px 0 #0b111d; }
+  background: linear-gradient(180deg, #30405c, #1c273c); border: 0; box-shadow: inset 0 2px 0 #5b6f92, 0 5px 0 #0e1422, 0 8px 22px rgba(0, 0, 0, .45); }   /* (N15: the shape of the »Kupi« button (its thick foot, a light line on top, its shade, no thin frame), the colour its own) */
+.g-cb:active { transform: translateY(2px); box-shadow: inset 0 2px 0 #5b6f92, 0 2px 0 #0e1422; }
 .g-cb .th { position: relative; flex: 1 1 0; min-width: 0; align-self: stretch; display: block; pointer-events: none; container-type: inline-size; }
 .g-cb .th img { position: absolute; left: 50%; bottom: calc(9px - 48%); height: 152%; transform: translateX(-50%); }   /* (the car's wheels ~9 px over the foot: the car is 0.25..0.68 of its picture's height, 0.48 of its width) */
 /* (a narrow button: the picture smaller, the car (1.07 of the picture's height wide) ~2 px over its room's edges, clear of the arrow and
