@@ -140,5 +140,29 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   const Z = M.winter; check('winter medals: gold < silver < bronze, in winter and in the snow; slower than the summer\'s, the snow slowest', !!Z && asc(Z.cs) && asc(Z.wet.cs) && Z.cs[0] > M.cs[0] && Z.wet.cs[0] >= Z.cs[0] && Z.wet.cs[0] > M.wet.cs[0], Z ? `winter ${Z.cs.join('/')} s, snow ${Z.wet.cs.join('/')} s` : 'no winter medals');
 }
 
+// the engine's echo off the limestone walls (def.echo, js/sfx.js): only under rock in the public DEM (def.far), steeper than 0.6 within 48-240 m of the
+// road in at least 2 of 16 directions at every 50 m of each stretch; none on the open slope below 1000 m nor on the loop
+{
+  const F = def.far, b = Buffer.from(F.b64, 'base64'), fh = (x, z) => { const i = Math.round((x - F.x0) / F.cell), j = Math.round((z - F.z0) / F.cell); return i < 0 || j < 0 || i >= F.nx || j >= F.nz ? null : b[j * F.nx + i] * F.step + F.lo; };
+  const walls = (d) => { const i = T.idx(T.startS + d), x = T.px[i], z = T.pz[i], y = T.hy[i]; let w = 0;
+    for (let a = 0; a < 16; a++) { let up = -1e9; for (let r = 48; r <= 240; r += 48) { const h = fh(x + Math.cos(a / 16 * 2 * Math.PI) * r, z + Math.sin(a / 16 * 2 * Math.PI) * r); if (h != null) up = Math.max(up, (h - y) / r); } if (up > 0.6) w++; }
+    return w; };
+  const E = def.echo || [], bare = [];
+  for (const [d0, d1] of E) for (let d = Math.ceil(d0 / 50) * 50; d <= Math.min(d1, T.raceLen); d += 50) if (walls(d) < 2) bare.push(d);
+  const off = E.some(z => z[0] < 1000 || (z[1] > 2700 && z[0] < 3500)) || E.some(z => !(z[2] > 0 && z[2] <= 0.25));
+  check('echo: def.echo only under the rock walls of the DEM, none on the open slope below 1000 m nor on the loop', E.length >= 3 && !bare.length && !off, `${E.length} stretches${bare.length ? ', no walls at ' + bare.join(', ') + ' m' : ''}`);
+}
+
+// the course flyover before the time trial (def.fly, Render.pkFly): from the start to the finish in order, each place at its numbered bend (def.curves)
+// or the loop's bridge (def.loopBridge), only places named on the HUD (def.names); and the commentator's lines at 15 of those places (def.names[].say)
+{
+  const F = def.fly || [], mid = F.slice(1, -1), HUD = def.names.map(q => q.n.split(' · ')[0]);
+  const at = (p) => p[1] === 'Zanka' ? p[0] >= def.loopBridge[0] && p[0] <= def.loopBridge[1] : def.curves.some(c => 'Ovinek ' + c[3] === p[1] && Math.abs(c[0] - p[0]) < 5);
+  check('flyover: def.fly from START to CILJ in order, each place a numbered bend or the loop as on the HUD', F.length >= 5 && F[0][0] === 0 && F[0][1] === 'START' && F[F.length - 1][0] === -1 && F[F.length - 1][1] === 'CILJ'
+    && mid.every((p, k) => p[0] > 0 && p[0] < T.raceLen && (!k || p[0] > mid[k - 1][0]) && HUD.includes(p[1]) && at(p)), F.map(p => p[1]).join(', '));
+  const said = def.names.filter(q => q.say && q.say.length && q.say.every(l => typeof l === 'string' && l.length > 10));
+  check('commentator: at least 15 named places with lines of their own (as Pikes Peak)', said.length >= 15, `${said.length} of ${def.names.length}`);
+}
+
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exitCode = bad ? 1 : 0;
