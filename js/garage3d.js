@@ -4810,17 +4810,17 @@ const Garage3D = (function () {
   /* ---------------- input: drag left or right to go round the car (only that: the camera's height and distance stay, no zoom);
      a sideways scroll (a touchpad, shift and the wheel) turns it too; a tap speeds an animation up ---------------- */
   function bindInput(el) {
-    let id = null, lastX = 0, moved = 0, t0 = 0, tm = 0, pd = 0;   // (one finger turns it; two pinch it nearer or further)
+    let id = null, lastX = 0, lastY = 0, moved = 0, t0 = 0, tm = 0, pd = 0;   // (one finger turns it; two pinch it nearer or further)
     const pts = new Map(), k = () => 3.2 / Math.max(240, el.clientWidth), zoomBy = (f) => { user.zoom = clamp(user.zoom * f, ZOOM[0], ZOOM[1]); };
     const span = () => { const [a, b] = [...pts.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
     el.addEventListener('pointerdown', (e) => { pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (pts.size === 2) { pd = span(); moved += 10; return; }   // (a second finger: a pinch, no tap)
-      if (id !== null) return; id = e.pointerId; try { el.setPointerCapture(id); } catch (_) { } lastX = e.clientX; moved = 0; t0 = performance.now(); user.drag = true; user.vy = 0; });
+      if (id !== null) return; id = e.pointerId; try { el.setPointerCapture(id); } catch (_) { } lastX = e.clientX; lastY = e.clientY; moved = 0; t0 = performance.now(); user.drag = true; user.vy = 0; });
     el.addEventListener('pointermove', (e) => {
       const p = pts.get(e.pointerId); if (!p) return; p.x = e.clientX; p.y = e.clientY;
       if (pts.size >= 2) { const d = span(); if (pd > 0 && d > 0) zoomBy(pd / d); pd = d; user.vy = 0; return; }   // (fingers apart: nearer)
       if (e.pointerId !== id) return;
-      const dx = e.clientX - lastX; lastX = e.clientX; moved += Math.abs(dx);
+      const dx = e.clientX - lastX; lastX = e.clientX; moved += Math.abs(dx) + Math.abs(e.clientY - lastY); lastY = e.clientY;   // (a drag up or down is no tap either)
       user.yaw -= dx * k(); user.vy = -dx * k() * 60 * 0.5; tm = performance.now();
     });
     // (let go: it swings on as it was flicked; held still first (no moves for a while), it stays; a pinch over: the finger left turns on)
