@@ -5881,8 +5881,13 @@ const Garage3D = (function () {
       // (uporabnik 15. 12.: »takoj ko klikneš na naslednji avto, avto prižge luči in tako spelje; že takoj ko je speljal, od zadaj prihaja
       // nov avto«: the lamps lit and the car off the instant the arrow is tapped, the new one coming in through the left door behind it while
       // it drives out (lead: never closer than a metre), not after it)
-      // (N7, 15. 12.: quicker: the old one out in 0.9 s, the new one in in 1.1 s, started the same instant (lead: 0 s unless closer than 0.5 m))
-      const D = 15, T = 1.1, T0 = 0.9, acc = old ? 7 + (old.M.kw || 250) / 110 : 0;
+      // (N7, 15. 12.: quicker: the old one out in 0.9 s, the new one in in 1.1 s; N21 below: quicker still)
+      // (N21, 15. 12.: uporabnik: »avti naj se zamenjajo hitreje, tako ko klikneš na gumb za avto, se že pojavi avto iz leve, ki prihaja«:
+      // the new one in in 0.6 s, started the instant of the tap; so that it never comes closer than 0.5 m to the old one's tail, the old one
+      // pulls away harder (accN: the least that keeps the gap) over the same way out as before (X), so in a shorter time)
+      const D = 15, T = 0.6, acc0 = old ? 7 + (old.M.kw || 250) / 110 : 0, X = 0.5 * acc0 * 0.81;
+      let accN = 0; if (old) for (let t = 1 / 60; t <= T; t += 1 / 120) accN = Math.max(accN, (0.5 + nw.bb.max.x - old.bb.min.x - D * Math.pow(1 - t / T, 2.2)) / (0.5 * t * t));
+      const acc = Math.max(acc0, accN * 1.02), T0 = old ? Math.sqrt(2 * X / acc) : 0.9;
       const dOut = old && wOut ? laneAt(wOut, 0) : 0, tc = Math.abs(dOut) < 0.005 ? 0 : 0.95 + Math.abs(dOut) * 1.5;   // (a wide one across first: crab's time)
       const ts = old ? lead(old, nw, acc, tc, T0, D, T) : 0;
       const out = old && (function* () {   // out: to the right, flat out, the brake lamps lit as it pulls away
@@ -5902,7 +5907,6 @@ const Garage3D = (function () {
       const tin = (function* () {
         yield* wait(ts);
         PP.real = null; cur = nw; LT.id = null; svcForget(); camFit(nw); engStart(nw.M); eng.locked = false; lamps(nw, 1, 0.5);
-        const tx0 = rig.tx;
         aside(wIn, true); if (wIn) nw.root.position.z = laneAt(wIn, -D);
         yield* tween(T, (k, u) => {
           const e = 1 - Math.pow(1 - u, 2.2), x = -D * (1 - e);
@@ -5911,11 +5915,10 @@ const Garage3D = (function () {
           eng.speed = vel; eng.thr = u < 0.25 ? 0.4 : 0; eng.rpm = nw.M.idle + (nw.M.redline - nw.M.idle) * clamp(vel / 30, 0.05, 0.8);
           nw.pitch = u > 0.45 ? -0.03 * Math.sin((u - 0.45) / 0.55 * Math.PI) : 0;
           lamps(nw, 1, u > 0.4 ? 1 : 0.5);
-          rig.tx = lerp(tx0, HV.tx, EZ.io(u)) - 0.5 * Math.sin(u * Math.PI) * (1 - u);
         });
         nw.root.position.x = 0; if (wIn) { nw.steer = 0; yield* crab(nw, nw.root.position.z, 0); }   // (then across onto the table)
       })();
-      yield* par(home(0.6), out, tin);
+      yield* par(out, tin);   // (N21, 15. 12.: the car's button leaves the camera as it is: not sent home, no sway with the car coming in)
       aside(wOut, false); aside(wIn, false); hud('arrived', nw.spec);
       // (another car asked for meanwhile: its swap starts at once, this one's settling and its blip cut short)
       yield* unless(() => swapNext !== null, (function* () {
@@ -5926,7 +5929,6 @@ const Garage3D = (function () {
       nw.bounce = 0; nw.pitch = 0; nw.roll = 0; eng.locked = true; eng.speed = 0; eng.rev = 0;
       idleOn(nw);
       if (old) freeCar(old);
-      rig.tx = HV.tx;
       planAhead(nw);   // (where the lift's pads go under it, measured while it stands: its first lift starts at once)
     }));
   }
