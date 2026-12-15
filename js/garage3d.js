@@ -43,7 +43,7 @@ const Garage3D = (function () {
   // on the top this far toward the car from a bay's middle (the concept's 0.2 reached 0.3 m out over the top board's front: the far
   // robot's arm passes there reaching the far rear corner of a car)
   // PREDLOGI: ?omare=a|b|c|d|e shows a proposal of the back cabinets (and, d, of the front chest); without it the garage is as it was
-  const OM = (() => { try { return (/[?&]omare=([a-e])(&|$)/.exec(location.search) || [])[1] || ''; } catch (e) { return ''; } })();
+  const OM = (() => { try { return ((v) => ({ les: 'f', zelezo: 'g', mat3: 'h' }[v] || v))((/[?&]omare=([a-h]|les|zelezo|mat3)(&|$)/.exec(location.search) || [])[1] || ''); } catch (e) { return ''; } })();
   const RGL = { on: true, left: 'flat', L: 1.7034, D: 0.66, ty: 0.36, LV: [0.06, 0.705, 1.35, 1.995], TOP: 2.66, R: 4.75, A: 0.352, clear: [-4.94, 4.8, 4.25, 1.1], backK: 1.35, wz: 0.04, P: null, bays: [], body: [], names: [], col: -1, mesh: null, wall: null, atlas: null };
   const WIN = [3.45, 4.3], WW = 1.9, BACKW = RGL.on ? [] : [-5.9, -2.75, -0.35, 2.95, 6.1], FRONTW = [-6.2, -3.1, 0, 3.1, 6.2];
   const WASH_X = [-7.4, -4.2, 1.3, 4.6, 7.6], COLS = { backFront: [-4.75, 5.0], sides: [-2.8, 2.8, 6.5], corners: true };
@@ -3640,47 +3640,59 @@ const Garage3D = (function () {
     // backs' plane and the bays' outer size stay where they are, so every part, name, shadow, tap box and the robots' ways are the same ----
     const OMC = (() => { if (!OM) return null; const H = hexRgb, GE = H(0xe9b93c), GD = H(0xb98a22), HB = H(0xffd25a);
       const base = { FT: H(0x33529e), FB: H(0x1b2d68), IN: H(0x1c2c5e), CH: GE, CHD: GD, BT: [0.25, 0.31, 0.47], BS: [0.17, 0.21, 0.35], TOPC: [0.2, 0.27, 0.46], ch: 0.012, fh: 0.05, th: 0.075, cb: 0.18, frame: 0, arch: 0, back: 'smooth',
-        G0: [0.80, 0.95, 1.0], G1: [0.50, 0.72, 0.96], G2: [0.36, 0.55, 0.86], led: [0.85, 0.97, 1], up: 1, inlay: 0, riv: 0, pull: 0, band: 0, glow: 0, fgold: 0, HB, GE, GD, slat: 0, cap: 0 };
+        G0: [0.80, 0.95, 1.0], G1: [0.50, 0.72, 0.96], G2: [0.36, 0.55, 0.86], led: [0.85, 0.97, 1], up: 1, inlay: 0, riv: 0, pull: 0, band: 0, glow: 0, fgold: 0, HB, GE, GD, slat: 0, cap: 0, grain: 0, gw: 0.014, weld: 0, glowC: [0.45, 0.9, 1], PM: PAINT, rivC: null };
       const c = Object.assign(base, { a: { arch: 0.17, fh: 0.07 },
         b: { FT: H(0x4f74ad), FB: H(0x2b477e), IN: H(0x263c6b), CH: [0.62, 0.66, 0.72], CHD: [0.45, 0.49, 0.56], BT: [0.4, 0.43, 0.5], BS: [0.27, 0.3, 0.37], TOPC: [0.33, 0.4, 0.55], fh: 0.092, back: 'peg', riv: 1, pull: 1, led: [1, 0.95, 0.8], up: 0 },
         c: { FT: H(0x3a5fc4), FB: H(0x22398c), IN: H(0x2a418f), ch: 0.02, fh: 0.04, fgold: 1, frame: 1, cb: 0.17, G0: [1, 1, 1], G1: [0.86, 0.94, 1], G2: [0.66, 0.82, 1], band: 1, led: [1, 1, 1] },
         d: { arch: 0.1, inlay: 1, glow: 1, cap: 1, G0: [0.72, 0.93, 1], G1: [0.42, 0.66, 0.95], G2: [0.3, 0.48, 0.82] },
-        e: { arch: 0.14, fh: 0.066, th: 0.07, inlay: 1, glow: 1, cap: 1, slat: 1, riv: 2 } }[OM]); for (const q of ['FT', 'FB', 'IN']) c[q] = c[q].map(v => v * 1.8); for (const q of ['CH', 'CHD', 'GE', 'GD', 'HB']) c[q] = c[q].map(v => v * 1.35); return c; })();
+        e: { arch: 0.14, fh: 0.066, th: 0.07, inlay: 1, glow: 1, cap: 1, slat: 1, riv: 2 },
+        // (materials, the shape e's: f oak (its grain in strips, walnut edges and dowels, warm light), g brushed steel (rivets, weld beads), h pearl lacquer and gold)
+        f: { arch: 0.14, fh: 0.066, th: 0.07, inlay: 1, glow: 1, cap: 1, slat: 1, riv: 2, grain: 1.5, gw: 0.011, PM: MATTE, FT: [0.42, 0.29, 0.165], FB: [0.3, 0.195, 0.105], IN: [0.27, 0.175, 0.095], CH: [0.66, 0.5, 0.31], CHD: [0.3, 0.19, 0.1], GE: [0.3, 0.185, 0.1], GD: [0.22, 0.135, 0.07], HB: [0.4, 0.26, 0.14], BT: [0.62, 0.45, 0.27], BS: [0.42, 0.29, 0.16], TOPC: [0.5, 0.35, 0.2], G0: [1, 0.94, 0.8], G1: [0.88, 0.72, 0.5], G2: [0.62, 0.46, 0.3], led: [1, 0.93, 0.78], glowC: [1, 0.8, 0.5] },
+        g: { arch: 0.14, fh: 0.066, th: 0.07, inlay: 1, glow: 1, cap: 1, slat: 1, riv: 1, grain: 0.3, gw: 0.007, weld: 1, PM: METAL, FT: [0.39, 0.41, 0.45], FB: [0.25, 0.27, 0.31], IN: [0.23, 0.25, 0.29], CH: [0.66, 0.68, 0.72], CHD: [0.36, 0.38, 0.42], GE: [0.3, 0.32, 0.36], GD: [0.24, 0.26, 0.3], HB: [0.5, 0.52, 0.56], BT: [0.5, 0.52, 0.57], BS: [0.34, 0.36, 0.41], TOPC: [0.42, 0.45, 0.5], glowC: [0.8, 0.9, 1] },
+        h: { arch: 0.14, fh: 0.066, th: 0.07, inlay: 1, glow: 1, cap: 1, slat: 1, riv: 2, FT: [0.53, 0.525, 0.5], FB: [0.4, 0.405, 0.43], IN: [0.34, 0.355, 0.41], BT: [0.8, 0.8, 0.78], BS: [0.55, 0.56, 0.6], TOPC: [0.78, 0.78, 0.76] } }[OM]); for (const q of ['FT', 'FB', 'IN']) c[q] = c[q].map(v => v * 1.8); for (const q of ['CH', 'CHD', 'GE', 'GD', 'HB']) c[q] = c[q].map(v => v * 1.35); return c; })();
     const omFrame = (k) => { const o = OMC, xi = hw - o.th, xo = hw + 0.05, xm = (xi + xo) / 2, zf = D / 2 + 0.02, zF = D / 2 + 0.008, zb = -D / 2 - 0.01, zp = -D / 2 + 0.045, CB = TOP - o.cb, ch = o.ch;
       const mul = (a, f) => a.map(v => v * f), mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), wm = rglMid(at.white), WUV = [wm, wm, wm, wm];
       // (a convex outline pushed along an axis: each edge's face a colour, {a: [at a0, at a1]} a blend along the axis, {e: [..]} along the edge)
       const ex = (ax, pts, a0, a1, cols, cap, fan) => { const V = ax === 'x' ? (p, a) => [a, p[0], p[1]] : ax === 'y' ? (p, a) => [p[0], a, p[1]] : (p, a) => [p[0], p[1], a];
         const n = pts.length, c = [0, 0]; for (const p of pts) { c[0] += p[0] / n; c[1] += p[1] / n; } const ins = V(fan || c, (a0 + a1) / 2);
         pts.forEach((p, i) => { const q = pts[(i + 1) % n], cc = cols[i % cols.length]; if (!cc) return; const A0 = V(p, a0), A1 = V(p, a1), B1 = V(q, a1), B0 = V(q, a0);
-          if (cc.a) g.quadO(A0, A1, B1, B0, null, ins, null, [cc.a[0], cc.a[1], cc.a[1], cc.a[0]]); else if (cc.e) g.quadO(A0, A1, B1, B0, null, ins, null, [cc.e[0], cc.e[0], cc.e[1], cc.e[1]]); else g.quadO(A0, A1, B1, B0, cc, ins); });
+          const C = cc.a ? [cc.a[0], cc.a[1], cc.a[1], cc.a[0]] : cc.e ? [cc.e[0], cc.e[0], cc.e[1], cc.e[1]] : [cc, cc, cc, cc];
+          if (!o.grain) { g.quadO(A0, A1, B1, B0, null, ins, null, C); return; }
+          // (the material's grain: the face in strips along its length, each strip its own shade, now and then a dark line)
+          const la = Math.abs(a1 - a0), le = Math.hypot(q[0] - p[0], q[1] - p[1]), al = la >= le, nn = Math.max(1, Math.min(24, Math.ceil((al ? le : la) / o.gw))), L = (u, v, t) => u.map((w, d) => w + (v[d] - w) * t);
+          for (let j = 0; j < nn; j++) { const t0 = j / nn, t1 = (j + 1) / nn, r = (z) => { const h = Math.sin(j * 12.9898 + i * 78.233 + k * 37.719 + a0 * 5.1 + p[0] * 9.7 + z) * 43758.5453; return h - Math.floor(h); },
+              f = (1 + o.grain * 0.3 * (r(0) - 0.5)) * (r(1.7) < 0.16 * o.grain ? 0.8 : 1), Q = al ? [L(A0, B0, t0), L(A1, B1, t0), L(A1, B1, t1), L(A0, B0, t1)] : [L(A0, A1, t0), L(A0, A1, t1), L(B0, B1, t1), L(B0, B1, t0)],
+              K = (al ? [L(C[0], C[3], t0), L(C[1], C[2], t0), L(C[1], C[2], t1), L(C[0], C[3], t1)] : [L(C[0], C[1], t0), L(C[0], C[1], t1), L(C[3], C[2], t1), L(C[3], C[2], t0)]).map(c => c.map(v => v * f));
+            g.quadO(Q[0], Q[1], Q[2], Q[3], null, ins, null, K); } });
         if (cap) for (const a of [a0, a1]) { const ii = V(fan || c, a0 + a1 - a), cl = cap.a ? cap.a[a === a0 ? 0 : 1] : cap; for (let i = 1; i < n - 1; i++) g.triO(V(pts[0], a), V(pts[i], a), V(pts[i + 1], a), cl, ii, cl, cl); } };
       const lite = (a, b, c, d, col, ins, cols) => A.quadO(a, b, c, d, col, ins, WUV, cols);
       const rivet = (x, y, z, r, col) => { cone2(g, [x, y, z], [x, y, z + 0.005], r * 1.15, r, 8, mul(col, 0.8), true); discZ(g, x, y, z + 0.005, 0, r, 8, col, 1); };
       // the sides: thick panels, their front edges chamfered (the accent), a little proud of the boards' fronts; an end bay's outer face a raised panel
-      for (const s of [-1, 1]) { gl(PAINT); const X = (x) => s * x, body = { a: [o.FB, o.FT] }, inner = { a: [mul(o.IN, 0.72), o.IN] };
+      for (const s of [-1, 1]) { gl(o.PM); const X = (x) => s * x, body = { a: [o.FB, o.FT] }, inner = { a: [mul(o.IN, 0.72), o.IN] };
         ex('y', [[X(xi), zb], [X(xo), zb], [X(xo), zf - ch], [X(xo - ch), zf], [X(xi + ch), zf], [X(xi), zf - ch]], 0, CB, [o.FB, body, o.CHD, o.frame ? { a: [o.GD, o.GE] } : body, o.CH, inner]);
         if ((k === 0 && s < 0) || (k === 4 && s > 0)) { const x0 = X(xo), x1 = X(xo + 0.008); ex('x', [[0.16, -D / 2 + 0.07], [0.16, D / 2 - 0.07], [CB - 0.12, D / 2 - 0.07], [CB - 0.12, -D / 2 + 0.07]], Math.min(x0, x1), Math.max(x0, x1), [o.FB, mix(o.FB, o.FT, 0.5), o.CH, mix(o.FB, o.FT, 0.5)], { a: s < 0 ? [mix(o.FB, o.FT, 0.6), o.FB] : [o.FB, mix(o.FB, o.FT, 0.6)] }); }
         if (o.inlay) { gl(METAL); box(X(xm) - 0.008, X(xm) + 0.008, 0.2, CB - 0.1, zf - 0.002, zf + 0.004, o.GE, o.GE); }
         if (o.cap) { gl(METAL); for (const y of [0.15, CB - 0.045]) ex('x', [[y - 0.03, zf - 0.002], [y - 0.022, zf + 0.007], [y + 0.022, zf + 0.007], [y + 0.03, zf - 0.002]], Math.min(X(xi + ch), X(xo - ch)), Math.max(X(xi + ch), X(xo - ch)), [o.GD, o.GD, o.GE, o.HB], o.GD); }
-        if (o.riv) { gl(METAL); const big = o.riv === 2, rc = big ? o.GE : [0.74, 0.77, 0.82]; for (let y = big ? 0.72 : 0.2; y < CB - 0.1; y += big ? 0.645 : 0.215) rivet(X(xm), y, zf + (o.inlay ? 0.004 : 0), big ? 0.01 : 0.008, rc); }
+        if (o.riv) { gl(METAL); const big = o.riv === 2, rc = big ? mul(o.GE, o.PM === MATTE ? 0.8 : 1) : [0.74, 0.77, 0.82]; for (let y = big ? 0.72 : 0.2; y < CB - 0.1; y += big ? 0.645 : 0.215) rivet(X(xm), y, zf + (o.inlay ? 0.004 : 0), big ? 0.01 : 0.008, rc); }
       }
       // the foot: a set-back kick board (its glow line), the cornice on top (the top board where the wings stand at its old height)
-      gl(PAINT); box(-xi, xi, 0, 0.028, -D / 2, D / 2 - 0.03, mul(o.IN, 0.7), mul(o.IN, 0.7));
+      gl(o.PM); box(-xi, xi, 0, 0.028, -D / 2, D / 2 - 0.03, mul(o.IN, 0.7), mul(o.IN, 0.7));
       // (the plinth: a step out in front of the foot board, its top edge the accent, a glow line along its face)
       ex('x', [[0, D / 2 - 0.03], [0, zf + 0.04], [0.052, zf + 0.04], [0.0775, zf + 0.014], [0.0775, D / 2 - 0.03]], -xo, xo, [null, { e: [mul(o.FB, 0.8), o.FT] }, o.CH, o.BT, null], o.FB);
-      if (o.glow) lite([-xo + 0.05, 0.014, zf + 0.0405], [xo - 0.05, 0.014, zf + 0.0405], [xo - 0.05, 0.027, zf + 0.0405], [-xo + 0.05, 0.027, zf + 0.0405], [0.45, 0.9, 1], [0, 0.02, 0]);
-      gl(PAINT); ex('x', [[CB, zb], [CB, zf], [CB + 0.035, zf + 0.045], [top - 0.03, zf + 0.045], [top, zf + 0.02], [top, zb]], -xo, xo, [mul(o.IN, 0.75), o.CHD, { e: [o.FB, o.FT] }, o.CH, o.TOPC, o.FB], o.FB);
+      if (o.glow) lite([-xo + 0.05, 0.014, zf + 0.0405], [xo - 0.05, 0.014, zf + 0.0405], [xo - 0.05, 0.027, zf + 0.0405], [-xo + 0.05, 0.027, zf + 0.0405], o.glowC, [0, 0.02, 0]);
+      gl(o.PM); ex('x', [[CB, zb], [CB, zf], [CB + 0.035, zf + 0.045], [top - 0.03, zf + 0.045], [top, zf + 0.02], [top, zb]], -xo, xo, [mul(o.IN, 0.75), o.CHD, { e: [o.FB, o.FT] }, o.CH, o.TOPC, o.FB], o.FB);
       if (o.band) lite([-xi + 0.04, CB + 0.055, zf + 0.0462], [xi - 0.04, CB + 0.055, zf + 0.0462], [xi - 0.04, top - 0.05, zf + 0.0462], [-xi + 0.04, top - 0.05, zf + 0.0462], [0.75, 0.93, 1], [0, CB, 0]);
       // the boards (tops at their old height), their fronts (a drawer-like face under a gold top edge, as the front chest's), the light strips
       LV.forEach((y, i) => { const yT = y + 0.0175, fh = i ? o.fh : 0.045, y0 = yT - fh, yN = i < 3 ? LV[i + 1] + 0.0175 - o.fh : CB;
         gl(SATIN); box(-xi, xi, y - 0.0175, yT, -D / 2, D / 2 - 0.012, o.BS, o.BT);
-        gl(PAINT); const fc = o.fgold ? { e: [o.GD, o.GE] } : { e: [o.FB, o.FT] };
+        gl(o.PM); const fc = o.fgold ? { e: [o.GD, o.GE] } : { e: [o.FB, o.FT] };
         ex('x', [[y0, D / 2 - 0.02], [y0, zF], [yT - ch, zF], [yT, zF - ch], [yT, D / 2 - 0.02]], -xi, xi, [mul(o.IN, 0.6), fc, o.fgold ? o.HB : o.CH, o.BT, null]);
         if (o.pull && i) { gl(METAL); const yc = y0 + fh * 0.46, w = 0.5; cone2(g, [-w, yc, zF + 0.024], [w, yc, zF + 0.024], 0.0105, 0.0105, 8, o.HB); for (const x of [-w + 0.1, w - 0.1]) box(x - 0.012, x + 0.012, yc - 0.008, yc + 0.008, zF, zF + 0.022, o.GD, o.GD);
-          gl(PAINT); for (const x of [-xi + 0.03, xi - 0.03]) rivet(x, yc, zF, 0.007, [0.74, 0.77, 0.82]); }
+          gl(o.PM); for (const x of [-xi + 0.03, xi - 0.03]) rivet(x, yc, zF, 0.007, [0.74, 0.77, 0.82]); }
+        if (o.weld) { gl(METAL); for (const sx of [-1, 1]) for (let d = 0; d < 4; d++) rivet(sx * (xi - 0.006), y0 + fh * (0.14 + 0.24 * d), zF - 0.002, 0.0065, [0.62, 0.64, 0.68]); }   // (the weld beads where a board meets a side)
         // (the strip under the board above shines down, the one at the back of the board up the back)
         lite([-xi + 0.03, yN - 0.0005, D / 2 - 0.075], [xi - 0.03, yN - 0.0005, D / 2 - 0.075], [xi - 0.03, yN - 0.0005, D / 2 - 0.045], [-xi + 0.03, yN - 0.0005, D / 2 - 0.045], o.led, [0, yN + 1, 0]);
-        if (o.up) { gl(PAINT); ex('x', [[yT, zp], [yT, zp + 0.034], [yT + 0.012, zp + 0.034], [yT + 0.026, zp + 0.012], [yT + 0.026, zp]], -xi, xi, [null, o.IN, null, o.IN, null]);
+        if (o.up) { gl(o.PM); ex('x', [[yT, zp], [yT, zp + 0.034], [yT + 0.012, zp + 0.034], [yT + 0.026, zp + 0.012], [yT + 0.026, zp]], -xi, xi, [null, o.IN, null, o.IN, null]);
           lite([-xi, yT + 0.0125, zp + 0.0345], [xi, yT + 0.0125, zp + 0.0345], [xi, yT + 0.0265, zp + 0.0125], [-xi, yT + 0.0265, zp + 0.0125], o.led, [0, yT, zp]); }
         // the back: lit from below by its strip (smooth: bright by the strip, deeper above and by the sides; peg: the perforated sheet)
         const yB = i < 3 ? LV[i + 1] - 0.0175 : CB, ins = [0, yT, zp - 1];
@@ -3693,7 +3705,7 @@ const Garage3D = (function () {
         // (the corners' shade: on the board along both sides, soft)
         { const q = at.shB, vm = (q.v0 + q.v1) / 2, ue = q.u0, um = q.u0 + (q.u1 - q.u0) * 0.2; for (const s of [-1, 1]) SH.quadO([s * xi, yT + 0.001, D / 2 - 0.03], [s * (xi - 0.13), yT + 0.001, D / 2 - 0.03], [s * (xi - 0.13), yT + 0.001, zp], [s * xi, yT + 0.001, zp], [1, 1, 1], [0, yT - 1, 0], [[um, vm], [ue, vm], [ue, vm], [um, vm]]); }
         // the niche's head an arch: a valance under the board above, flat in the middle and sweeping down to the sides, its soffit the accent
-        if (o.arch) { gl(PAINT); const h = o.arch, n = 7, x0 = xi * 0.18, yc = (x) => yN - h * Math.pow((x - x0) / (xi - x0), 2.2), cf = mix(o.FB, o.FT, 0.3);
+        if (o.arch) { gl(o.PM); const h = o.arch, n = 7, x0 = xi * 0.18, yc = (x) => yN - h * Math.pow((x - x0) / (xi - x0), 2.2), cf = mix(o.FB, o.FT, 0.3);
           for (const s of [-1, 1]) for (let j = 0; j < n; j++) { const xa = x0 + (xi - x0) * j / n, xb = x0 + (xi - x0) * (j + 1) / n;
             ex('z', [[s * xa, yN + 0.002], [s * xa, yc(xa)], [s * xb, yc(xb)], [s * xb, yN + 0.002]], D / 2 - 0.02, zF, [null, o.CH, null, null], { a: [o.FB, cf] }); } }
       });
