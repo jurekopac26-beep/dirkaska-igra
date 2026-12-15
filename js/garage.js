@@ -11,11 +11,6 @@
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const num = (n) => Lang.thou(n);
   const eur = (n) => Lang.eur(n);   // (as the game's: the coins, 2.500 🪙 / 2,500 🪙, the coin not on its own line)
-  // »Avti | Kamioni«: only the icons, no words (user 15. 12. 2026); the word stays as the button's label for screen readers
-  const VRSTA_IKONA = {
-    avti: '<svg viewBox="0 0 32 16" width="30" height="15" aria-hidden="true"><path fill="currentColor" d="M3 11.5V9.2c0-.8.5-1.4 1.3-1.6L9 6.6l3.6-3.1c.5-.4 1.1-.6 1.7-.6h6.3c.7 0 1.3.3 1.8.8l2.9 3 2.9.7c1.1.3 1.8 1.2 1.8 2.3v2.3h-2.2a3.3 3.3 0 0 0-6.5 0H11.7a3.3 3.3 0 0 0-6.5 0zM13.1 6.5h4.6V4.3h-2.3zm6.3 0h4.3L21.6 4.3h-2.2z"/><circle fill="currentColor" cx="8.5" cy="12" r="2.4"/><circle fill="currentColor" cx="24" cy="12" r="2.4"/></svg>',
-    kamioni: '<svg viewBox="0 0 32 16" width="30" height="15" aria-hidden="true"><path fill="currentColor" d="M1.5 2.2h17.3v9.3h-5.3a3.2 3.2 0 0 0-6.3 0H1.5zM20 4.6h5.1c.6 0 1.2.3 1.5.8l2.7 3.9c.2.3.3.7.3 1.1v1.1h-1.1a3.2 3.2 0 0 0-6.3 0H20zm1.6 1.5v3.1h5.5l-2-3.1z"/><circle fill="currentColor" cx="10.4" cy="12.2" r="2.3"/><circle fill="currentColor" cx="25.3" cy="12.2" r="2.3"/></svg>',
-  };
   const L2 = (p) => p[Lang.cur === 'en' ? 1 : 0];   // (a [Slovenian, English] pair in the page's language)
   const MODELS = Core.MODELS, PRICE = Core.CAREER.car, EL = GarageShop.EL;
   // the game's colours (game.js PLAYER_COLORS), their names
@@ -25,13 +20,13 @@
   // the cars in the game's display order (game.js's car screen: by category in Core.CATS' order, in each the cheapest first (the career
   // price), then by id); a retired model never listed (a stored one is its heir's, Core.heirOf)
   const CAT_IDS = Core.CATS.map(c => c.id), catIx = (M) => { const i = CAT_IDS.indexOf(M.cat); return i < 0 ? CAT_IDS.length : i; };
-  const ORDER = MODELS.filter(M => !M.retired).sort((A, B) => catIx(A) - catIx(B) || (PRICE[A.id] || 0) - (PRICE[B.id] || 0) || (A.id < B.id ? -1 : A.id > B.id ? 1 : 0)).map(M => M.id);
+  const ORDER = MODELS.filter(M => !M.retired).sort((A, B) => (PRICE[A.id] || 0) - (PRICE[B.id] || 0) || catIx(A) - catIx(B) || (A.id < B.id ? -1 : A.id > B.id ? 1 : 0)).map(M => M.id);
   const model = (id) => MODELS.find(m => m.id === id);
   // »Kamioni«: the category tovornjaki (titan, kamen, cisterna, zrcalni) and three more by id (user 15. 12. 2026, decision 12: 7 vehicles,
   // GOZDAR and SUPERKOMBI stay under »Avti«); all the rest under »Avti«; change only here
   const KAMIONI = ['tovornjaki'], KAMIONI_ID = ['goljat', 'tur', 'truck'];
   const isTruck = (id) => { const M = model(id); return !!M && (KAMIONI.includes(M.cat) || KAMIONI_ID.includes(M.id)); };
-  const row = (id) => { const t = isTruck(id), r = ORDER.filter(x => isTruck(x) === t); return r.length ? r : ORDER; };   // the cars « » step through: only that half
+  const row = () => ORDER;   // the cars « » step through: only that half
   const heirId = (id) => { const M = model(id); return M ? Core.heirOf(M).id : id; };
   // each car's colour in a new profile (the 10 older ones as before; the others in turn round the colours by their place in the order)
   // the paint menu's four tabs of four (plate an_barvanje 2/6; the last two with V3's colours) and each colour's few words
@@ -333,7 +328,6 @@
     else { go.textContent = tr('Kupi · {0}', eur(PRICE[S.car] || 0)); go.className += ' buy'; go.dataset.act = 'buy'; }
     // the cars before and after it: their pictures (as they stand in their colour, half a metre further back), their names to the ear
     const R = row(S.car), i = R.indexOf(S.car), pv = R[(i - 1 + R.length) % R.length], nx = R[(i + 1) % R.length];
-    { const t = isTruck(S.car), v = $('g-vrsta'); v.dataset.v = t ? 'kamioni' : 'avti'; for (const b of v.children) { b.classList.toggle('on', (b.dataset.act === 'kamioni') === t); const w = tr(b.dataset.act === 'kamioni' ? 'Kamioni' : 'Avti'); b.setAttribute('aria-label', w); b.title = w; if (!b.firstElementChild) b.innerHTML = VRSTA_IKONA[b.dataset.act]; } }
     // (a button's picture missing: drawn now, no show playing (the tap's moment, the page opened); else first in the queue, drawn the
     // next frame even over a show; the car shown and the cars two before and after drawn ahead, when nothing moves: there at the next tap)
     const at = (d) => ORDER[(i + d + 2 * ORDER.length) % ORDER.length];
@@ -535,12 +529,6 @@
   // (another profile: its car on the table (the same car again: shown at once with its parts and colour, else it drives in))
   function carAgain() { if (G.cur && G.cur.M.id === S.car) G.reshow(spec(S.car)); else G.swap(spec(S.car)); }   // (queued: not over a show that plays)
   function step(d) { const R = row(S.car), i = R.indexOf(S.car); pickCar(R[(i + d + R.length) % R.length]); }
-  const vrLast = {};   // the car last seen in each half, to come back to it
-  function vrsta(t) {   // »Avti« (false) or »Kamioni« (true)
-    if (isTruck(S.car) === t) return;
-    vrLast[!t] = S.car; const r = ORDER.filter(x => isTruck(x) === t); if (!r.length) return;
-    pickCar(r.includes(vrLast[t]) ? vrLast[t] : r.find(id => S.cars[id] && (S.cars[id].own || S.rent === id)) || r[0]);
-  }
   // (what a service costs: the items it does (not those as new), their price (more than one: the full service's 15 % off))
   function svcCost(c, ids) { const list = SRV.filter(s => ids.includes(s.id) && srvPrice(s, c, S.car) > 0); return { list, p: fullPrice(list.map(s => srvPrice(s, c, S.car))) }; }
   const condPc = (c) => Math.round((c.cond.clean + c.cond.body + c.cond.engine) / 3 * 100);   // (the state: as the service's menu says it)
@@ -561,6 +549,11 @@
     if (!pay(paid ? paintPrice(S.car) : 0)) return;
     ppArm(); c.color = col; c.cond.clean = 1; c.cond.body = 1; save(); render(); queueThumbs([S.car]);
     G.paint(COLORS[col][0], stripeOf(c));
+  }
+  // (a colour circle on the shelf: the car at once in that colour, free, no menu and no chamber; N5, user 15. 12. 2026)
+  function paintNow(col) {
+    const c = C(); if (!c || !COLORS[col] || col === c.color) return;
+    ppOff(); c.color = col; save(); render(); queueThumbs([S.car]); G.reshow(spec(S.car));
   }
   // the stripes' colour (i: an index into COLORS, -1 auto, 'off' none) and the car's number (d: -1 or +1, 1..99 round): free, at once
   function doStripe(i) {
@@ -600,7 +593,7 @@
     if (h.lamp != null && EL.zarometi) m = { el: 'zarometi', key: null, car: true };   // (a lit head lamp: the lamps' menu, not the paint (Kolibri, A1, 15. 12.))
     else if (h.kind === 'service') m = { el: 'servis', key: h.key };
     else if (h.kind === 'drw' && EL[h.el]) m = { el: h.el, key: h.key, sel: has(C(), h.el) ? null : findOpt(h.el, DRAWER[h.el][0]) };   // (a drawer: the part on the car, else its drawer's first)
-    else if (h.kind === 'col') m = { el: 'barva', key: h.key, color: h.i, sel: [0, 0] };
+    else if (h.kind === 'col') { closeMenu(); paintNow(h.i); return; }   // (a colour circle: no menu, the car at once in that colour, free; N5, 15. 12.)
     else if (h.key === 'car:el' && EL[h.el]) m = { el: h.el, key: null, car: true, part: h.part || null, panel: !!h.part };   // (a part on the car the shop sells: its menu; under the open bonnet the bay's (the bonnet stays up, its menu at the foot as the bonnet's); garaza-klik-deli, 24. 11.)
     else if (h.key === 'car:win' && EL.zatemnitev) { G.win(h.part); m = { el: 'zatemnitev', key: null, car: true, lit: h.part || null }; }   // (a door's window: down if up, up if down; the windows' menu, A2 #382 15. 12.)
     else if (h.key === 'car:wheel') { if (menu && menu.car && menu.el === 'gume') { closeMenu(); return; } m = { el: 'gume', key: null, car: true }; }   // (the tyres again: their menu closed, the wheels back in; A4, 15. 12.)
@@ -660,8 +653,6 @@
       case 'skip': G.skip(); break;
       case 'pp': ppTap(); break;
       case 'coins': toast(tr('Imaš {0}.', eur(S.money))); break;
-      case 'avti': vrsta(false); break;
-      case 'kamioni': vrsta(true); break;
       case 'lang': S.lang = S.lang === 'en' ? 'sl' : 'en'; save(); setLang(); break;
       case 'reset': if (S.mode === 'game') break; { const g = S.guide, fl = S.flag; S = profile(S.mode); S.demo = true; S.guide = g; S.flag = fl; } save(); closeMenu(); render(); carAgain(); toast(tr('Profil je ponastavljen.')); break;
       case 'demo-off': $('g-demo').classList.add('off'); resize(); break;   // (the buttons at the top higher: the picture fitted again; hidden only till the garage is opened again, not saved: Matej 27. 11. 2026)
@@ -857,13 +848,8 @@
     const a = $('g-track').getBoundingClientRect(), b = $('g-prev').getBoundingClientRect();
     G.resize(r.width, r.height, Math.min(window.devicePixelRatio || 1, 2));
     let top = a.bottom - r.top; G.fitShift(top, b.top - r.top);
-    // (»Avti | Kamioni« under the coins: its foot over the top of the wings under it, their cells to tap free (user 14. 12. 2026, nova
-    // zahteva 6; 15. 12.: higher, clearly over the biggest wing on the right: the page's head 4 px higher, 10 px free under it): the
-    // picture's top lower till they clear it, a few times (the fit zooms with it))
-    const v = $('g-vrsta') && $('g-vrsta').getBoundingClientRect();
-    if (v && v.height) for (let i = 0; i < 4; i++) { let wt = 1e9;
-      for (const it of G.items) if (it.kind === 'wing') { const q = G.box(it.key); if (q && q.x < v.right - r.left && q.x + q.w > v.left - r.left) wt = Math.min(wt, q.y); }
-      const need = v.bottom - r.top + 10 - wt; if (!(need > 0.5) || wt > 1e8) break; top += need; G.fitShift(top, b.top - r.top); } }
+  }
+
 
   // opened from the game's car screen (a tap on its car: garaza.html?car=<id>&color=<rrggbb>): that car on the table in that colour (a
   // retired model's: its heir); the money and the cars stay the profile's (the real one: the career's). Without them: the profile's car

@@ -3438,6 +3438,16 @@ const Garage3D = (function () {
     ['ANTI-ROLL BARS', 'arb', -0.547, 0.057, 0.424, 0.015, 0.189], ['SPORT PADS', 'pads', 0.129, 0.571, 0.276, -0.072, 0.185], ['FUEL CAP', 'cap', -0.49, -0.12, 0.296, -0.213, 0.168],
     ['TYRE SMOKE', 'smoke', 0.07, 0.59, 0.454, -0.074, 0.074]];
   const RGL_WG = [['DUCKTAIL', 0, 0.9, 0.16], ['SHORT WING', 2, 1.0, 0.22], ['LOW WING', 1, 1.1, 0.28], ['GT WING', 3, 1.2, 0.34], ['DOUBLE WING', 4, 1.3, 0.4]];
+  // (N1, user 15. 12. 2026: every word on the shelves, the drawers and the front in Slovenian, English only when the page is in English;
+  // the names stay the plates' keys)
+  const NAPIS_SL = { SNOW: 'ZIMSKE', 'TRACK SLICK': 'DIRKALNE GLADKE', MOUNTAIN: 'GORSKE', SPORT: 'ŠPORT', RACE: 'DIRKA', TITANIUM: 'TITAN', CARBON: 'KARBON', TWIN: 'DVOJNI', STRAIGHT: 'RAVNI',
+    'CHROME 3-SPOKE': 'KROM 3 KRAKI', 'ORANGE 10-SPOKE': 'ORANŽNA 10 KRAKOV', 'GOLD 5-SPOKE': 'ZLATA 5 KRAKOV', 'BLACK MESH': 'ČRNA MREŽA', 'AIR FILTER': 'ZRAČNI FILTER', 'ECU CHIP': 'ČIP MOTORJA',
+    TURBO: 'TURBO', 'LIGHT BATTERY': 'LAHEK AKUMULATOR', SPRINGS: 'VZMETI', DAMPERS: 'AMORTIZERJI', 'ANTI-ROLL BARS': 'STABILIZATORJI', 'SPORT PADS': 'ŠPORTNE PLOŠČICE', 'FUEL CAP': 'ZAMAŠEK',
+    'TYRE SMOKE': 'DIM GUM', DUCKTAIL: 'RAČJI REP', 'SHORT WING': 'KRATKO KRILO', 'LOW WING': 'NIZKO KRILO', 'GT WING': 'GT KRILO', 'DOUBLE WING': 'DVOJNO KRILO',
+    LED: 'LED', YELLOW: 'RUMENA', SMOKED: 'ZATEMNJENE', 'BI-LED': 'BI-LED', BLUE: 'MODRA', TURQUOISE: 'TURKIZNA', PURPLE: 'VIJOLIČNA', RED: 'RDEČA', CLEAR: 'PROZORNE', ROUND: 'OKROGLE',
+    'LED STRIP': 'LED TRAK', SEQUENTIAL: 'TEKOČI', CHROME: 'KROM', HONEYCOMB: 'SATJE', MESH: 'MREŽA', GOLD: 'ZLATA', 'BODY COLOUR': 'BARVA AVTA', FLAMES: 'PLAMENI', CHEQUERS: 'ŠAHOVNICA',
+    STAR: 'ZVEZDA', 'BIG BOLT': 'STRELA', 'SPORT DISCS': 'ŠPORTNI DISKI', 'RACING DISCS': 'DIRKALNI DISKI', CERAMIC: 'KERAMIKA', 'YOUR CAR': 'TVOJ AVTO', 'RENT A CAR': 'NAJEM AVTA', 'FOR SALE': 'NAPRODAJ' };
+  const napis = (t) => typeof Lang !== 'undefined' && Lang.cur === 'en' ? t : NAPIS_SL[t] || t;
   const RGL_NP = { SNOW: 0.108, 'TRACK SLICK': 0.1011, MOUNTAIN: 0.0901, SPORT: 0.12, RACE: 0.12, TITANIUM: 0.12, CARBON: 0.12, TWIN: 0.12, STRAIGHT: 0.12, 'CHROME 3-SPOKE': 0.12,
     'ORANGE 10-SPOKE': 0.12, 'GOLD 5-SPOKE': 0.12, 'BLACK MESH': 0.12, 'AIR FILTER': 0.0529, 'ECU CHIP': 0.0536, TURBO: 0.0653, 'LIGHT BATTERY': 0.0282, SPRINGS: 0.0528, DAMPERS: 0.04,
     'ANTI-ROLL BARS': 0.0521, 'SPORT PADS': 0.0242, 'FUEL CAP': 0.0606, 'TYRE SMOKE': 0.0604, DUCKTAIL: 0.054, 'SHORT WING': 0.0491, 'LOW WING': 0.048, 'GT WING': 0.048, 'DOUBLE WING': 0.054 };
@@ -3477,10 +3487,13 @@ const Garage3D = (function () {
       at.back = U(0, 0, W, H); at.back.Wf = Wf; }
     // the names (white capitals on navy, a yellow line along the face's top and its foot), 48 px high in rows of 52
     { const H = 48, cap = 24; g.font = `900 ${Math.round(cap / 0.729)}px Roboto, Arial, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
-      let x = 0, y = 344; for (const t of Object.keys(RGL_NP)) { const w = Math.ceil(g.measureText(t).width + 0.36 * H); if (x + w > 1024) { x = 0; y += 52; }
-        g.fillStyle = '#16245a'; g.fillRect(x, y, w, H); g.fillStyle = '#ffd23f'; g.fillRect(x, y, w, 6); g.fillRect(x, y + H - 6, w, 6);
-        g.fillStyle = '#ffffff'; g.fillText(t, x + w / 2, y + 24 + cap / 2); at[t] = U(x, y, w, H); x += w + 6; }
-      if (y + H > 764) console.error('regal atlas: the names run over'); }
+      // (N1: a plate as wide as the longer of its two names (sl, en), so the page's language changed draws the names again in place)
+      const names = at.names = () => { g.font = `900 ${Math.round(cap / 0.729)}px Roboto, Arial, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+        let x = 0, y = 344; for (const t of Object.keys(RGL_NP)) { const w = Math.ceil(Math.max(g.measureText(t).width, g.measureText(NAPIS_SL[t] || t).width) + 0.36 * H); if (x + w > 1024) { x = 0; y += 52; }
+          g.fillStyle = '#16245a'; g.fillRect(x, y, w, H); g.fillStyle = '#ffd23f'; g.fillRect(x, y, w, 6); g.fillRect(x, y + H - 6, w, 6);
+          g.fillStyle = '#ffffff'; g.fillText(napis(t), x + w / 2, y + 24 + cap / 2); at[t] = at[t] || U(x, y, w, H); x += w + 6; }
+        if (y + H > 764) console.error('regal atlas: the names run over'); };
+      names(); }
     // the tyres' sides (a ring in the set's colour on the dark rubber, the dark hole) and their stickers (white, a band in the colour, a
     // navy frame, the kind's sign: a snowflake, a chequered flag, a mountain)
     RGL_TY.forEach((T, i) => { if (!T) return; const x = 8 + (i === 0 ? 0 : i - 2) * 136, y = 772, col = '#' + T[1].toString(16).padStart(6, '0'), cx = x + 64, cy = y + 64;
@@ -3970,16 +3983,16 @@ const Garage3D = (function () {
     const rr = (x, y, w, h, r) => { g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, h, r); else g.rect(x, y, w, h); };
     // YOUR CAR: a blue sign, a white edge; RENT A CAR: a green arrow to the right; FOR SALE: a dark LED panel, its words amber
     { const [x, y, w, h] = FRA.YOUR; g.fillStyle = '#2350c8'; rr(x + 3, y + 3, w - 6, h - 6, 7); g.fill(); g.strokeStyle = '#f4f6fa'; g.lineWidth = 3; g.stroke();
-      g.fillStyle = '#ffffff'; g.font = 'italic 900 34px Roboto, Arial, sans-serif'; g.fillText('YOUR CAR', x + w / 2, y + h / 2 + 1, w - 20); }
+      g.fillStyle = '#ffffff'; g.font = 'italic 900 34px Roboto, Arial, sans-serif'; g.fillText(napis('YOUR CAR'), x + w / 2, y + h / 2 + 1, w - 20); }
     { const [x, y, w, h] = FRA.RENT; g.fillStyle = '#22a04a'; g.beginPath(); g.moveTo(x + 4, y + 5); g.lineTo(x + w - 30, y + 5); g.lineTo(x + w - 4, y + h / 2); g.lineTo(x + w - 30, y + h - 5); g.lineTo(x + 4, y + h - 5); g.closePath(); g.fill();
-      g.strokeStyle = '#eafbe9'; g.lineWidth = 3; g.stroke(); g.fillStyle = '#ffffff'; g.font = 'italic 900 31px Roboto, Arial, sans-serif'; g.fillText('RENT A CAR', x + (w - 26) / 2 + 2, y + h / 2 + 1, w - 46); }
+      g.strokeStyle = '#eafbe9'; g.lineWidth = 3; g.stroke(); g.fillStyle = '#ffffff'; g.font = 'italic 900 31px Roboto, Arial, sans-serif'; g.fillText(napis('RENT A CAR'), x + (w - 26) / 2 + 2, y + h / 2 + 1, w - 46); }
     const led = (r, t, coin) => { const [x, y, w, h] = r; g.fillStyle = '#16150f'; g.fillRect(x + 2, y + 4, w - 4, h - 8); g.strokeStyle = '#5c6068'; g.lineWidth = 3; g.strokeRect(x + 3, y + 5, w - 6, h - 10);
       g.save(); g.shadowColor = '#ff9a1a'; g.shadowBlur = 6; g.fillStyle = '#ffb63a'; g.font = '900 30px "Courier New", monospace'; const s = coin ? t.slice(0, -2).trim() : t;
       if (!coin) g.fillText(t, x + w / 2, y + h / 2 + 1, w - 14);
       else { const cr = 9, tw = Math.min(g.measureText(s).width, w - 20 - 2 * cr), x0 = x + (w - tw - 6 - 2 * cr) / 2, cx = x0 + tw + 6 + cr, cy = y + h / 2 + 1; g.textAlign = 'left'; g.fillText(s, x0, cy, tw); g.textAlign = 'center';
         g.shadowBlur = 0; g.fillStyle = '#f0b92e'; g.beginPath(); g.arc(cx, cy, cr, 0, Math.PI * 2); g.fill(); g.strokeStyle = '#a87a14'; g.lineWidth = 2; g.stroke(); }
       g.restore(); g.fillStyle = 'rgba(0, 0, 0, 0.38)'; for (let yy = y + 6; yy < y + h - 6; yy += 3) g.fillRect(x + 4, yy, w - 8, 1); };
-    led(FRA.SALE, 'FOR SALE');
+    led(FRA.SALE, napis('FOR SALE'));
     // the rent: a red tag (a price in coins: the number and a gold coin drawn after it, not the emoji: not every phone's font has it)
     { const [x, y, w, h] = FRA.T0, t = FRONT.price[0]; g.fillStyle = '#d81f2a'; g.fillRect(x + 2, y + 2, w - 4, h - 4); g.strokeStyle = '#ffd9d6'; g.lineWidth = 2; g.strokeRect(x + 3, y + 3, w - 6, h - 6);
       g.fillStyle = '#fff'; g.font = '900 28px Roboto, Arial, sans-serif'; const cn = t.endsWith('\u{1FA99}'), s = cn ? t.slice(0, -2).trim() : t;
@@ -3992,7 +4005,7 @@ const Garage3D = (function () {
     const lab = (r, t) => { const [x, y, w, h] = r; g.fillStyle = '#d6dde8'; g.font = 'italic 800 22px Roboto, Arial, sans-serif'; g.fillText(t, x + w / 2, y + h / 2 + 1, w - 8); };
     [FRA.L0, FRA.L1, FRA.L2].forEach((r, i) => lab(r, FRONT.names[i] || '')); lab(FRA.SV, typeof Lang !== 'undefined' && Lang.cur === 'en' ? 'SERVICE' : 'SERVIS');   // (before each maquette its car's name)
     drwNames().forEach((t, i) => { const [x, y, w, h] = FRA['D' + i]; g.fillStyle = '#e9eef6'; g.font = 'italic 800 17px Roboto, Arial, sans-serif'; g.fillText(t, x + w / 2, y + h / 2 + 1, w - 12); });   // (the drawers' names)
-    DRW.tags.forEach((t, i) => { const [x, y, w, h] = FRA['G' + i]; g.fillStyle = '#15181e'; rr(x + 2, y + 2, w - 4, h - 4, 4); g.fill(); g.fillStyle = '#e4e9f0'; g.font = '800 14px Roboto, Arial, sans-serif'; g.fillText(t, x + w / 2, y + h / 2 + 1, w - 10); });   // (the parts' tags)
+    DRW.tags.forEach((t, i) => { const [x, y, w, h] = FRA['G' + i]; g.fillStyle = '#15181e'; rr(x + 2, y + 2, w - 4, h - 4, 4); g.fill(); g.fillStyle = '#e4e9f0'; g.font = '800 14px Roboto, Arial, sans-serif'; g.fillText(napis(t), x + w / 2, y + h / 2 + 1, w - 10); });   // (the parts' tags)
     if (FRONT.tex) FRONT.tex.needsUpdate = true;
   }
   // (a quad of the atlas' cell r: its middle c, its right and up ways (world), its size w x h)
@@ -4099,7 +4112,7 @@ const Garage3D = (function () {
       'HONEYCOMB', 'MESH', 'CHROME', 'CARBON', 'RED', 'YELLOW', 'GOLD', 'BODY COLOUR', 'FLAMES', 'CHEQUERS', 'STAR', 'BIG BOLT', 'SPORT PADS', 'SPORT DISCS', 'RACING DISCS', 'CERAMIC'],
     out: 0.12, k: new Float32Array(8), want: -1, meshes: [], ranges: [], base: [], dir: null, col: null, cal: null, geo: [], MR: MFC };
   const drwNames = () => typeof Lang !== 'undefined' && Lang.cur === 'en' ? DRW.names : DRW.sl;
-  function relang() { if (FRONT.cv) frontTex(); if (FRONT.dcv) drwTex(); }   // (the page's language changed: the names drawn again)
+  function relang() { if (FRONT.cv) frontTex(); if (FRONT.dcv) drwTex(); if (RGL.atlas && RGL.atlas.at.names) { RGL.atlas.at.names(); RGL.atlas.tex.needsUpdate = true; } }   // (the page's language changed: the names drawn again)
   // (a drawer's place: the column (0 left, 1 right) and the row (0 the top open one) of the element i: the left column the lights)
   const drwAt = (i) => [(i & 2) >> 1, (i >> 2) * 2 + (i & 1)];
 // (a quad facing +z at depth z; a vertical ring facing +z)
@@ -4468,6 +4481,12 @@ const Garage3D = (function () {
       g.setDrawRange(a, e - a); const m = new THREE.Mesh(g, b.material); m.frustumCulled = false; m.layers.set(DIM_L); b.add(m); DIM.own.push(m); out.push(m); }
     if (q.el === 'krilo' && cv.parts && cv.parts.aero) out.push(cv.parts.aero);
     if (q.el === 'platisca' || q.key === 'car:wheel') for (const w of cv.wheels || []) if (w.obj) out.push(w.obj);
+    if (q.el === 'zavore' || q.el === 'celjusti' || q.el === 'dim_gum') { const mx = (cv.kit.wfx + cv.kit.wrx) / 2; for (const w of cv.wheels || []) if (w.obj && (w.x > mx) === (q.el === 'zavore')) out.push(w.obj); }   // (N2: the brakes the front wheels, the calipers and the smoke the rear ones)
+    if (!out.length && q.el && !q.part && cv.kit) { const S = spotsOf(cv), ps = [1, -1].map(sd => S[sd][q.el]).filter(Boolean).map(v => b.worldToLocal(cv.v.grp.localToWorld(v.clone())));   // (N2: a part with no mesh of its own: the body's paint about its place, both sides)
+      if (ps.length) { const P = G.attributes.position.array, nt = Math.floor(P.length / 9), keep = [], r2 = 0.32 * 0.32;
+        for (let t = 0; t < nt; t++) { const i = t * 9, cx = (P[i] + P[i + 3] + P[i + 6]) / 3, cy = (P[i + 1] + P[i + 4] + P[i + 7]) / 3, cz = (P[i + 2] + P[i + 5] + P[i + 8]) / 3; for (const c of ps) if ((cx - c.x) ** 2 + (cy - c.y) ** 2 + (cz - c.z) ** 2 < r2) { keep.push(t); break; } }
+        if (keep.length) { const g = new THREE.BufferGeometry(); for (const k in G.attributes) { const a = G.attributes[k], n = a.itemSize * 3, arr = new a.array.constructor(keep.length * n); keep.forEach((t, j) => arr.set(a.array.subarray(t * n, t * n + n), j * n)); g.setAttribute(k, new THREE.BufferAttribute(arr, a.itemSize, a.normalized)); }
+          const m = new THREE.Mesh(g, DIM.mat || b.material); m.frustumCulled = false; m.layers.set(DIM_L); b.add(m); DIM.own.push(m); out.push(m); } } }
     return out.length ? out : null;
   }
   // the tyres tapped (A4, the user 15. 12. 2026: »gume naj gredo samo 15cm iz avta in naj bodo vse 4 osvetlene«): all four wheels (the
@@ -4546,15 +4565,40 @@ const Garage3D = (function () {
       else if (Math.abs(x - cx) <= Math.max(44, r.w) / 2 && Math.abs(y - cy) <= Math.max(44, r.h) / 2) { const e = Math.hypot(x - cx, y - cy); if (e < nd) { nd = e; near = it; } } }
     if (!best && near) { best = near; bd = screenBox(near).d; }
     const cv = cur; if (cv) { _rv2.set(x / W * 2 - 1, 1 - y / H * 2); _rc.setFromCamera(_rv2, camera); const hit = _rc.intersectObject(cv.v.grp, true).find(h => h.object.visible);
-      if (hit && hit.distance < bd - 0.3) { const p = hit.point, bq = bayHit(hit.object); if (bq) return { key: 'car:el', kind: 'car', el: bq, part: 'hood' };
+      if (hit && hit.distance < bd - 0.3) { const r0 = carHit(cv, hit, x, y); return r0.key === 'car:body' ? spotAt(cv, x, y) || hoodNear(cv, x, y) || r0 : r0; }
+      if (!best) { const sp = spotAt(cv, x, y); if (sp) return sp; } }
+    return best ? { key: best.key, kind: best.kind, name: best.name, i: best.i, hex: best.hex, el: best.el } : null; }
+  // (N2, the user 15. 12. 2026, »vsak zamenljiv del je klikljiv na avtu, na vseh avtih«: what of the car the ray met)
+  function carHit(cv, hit, x, y) { { const p = hit.point, bq = bayHit(hit.object); if (bq) return { key: 'car:el', kind: 'car', el: bq, part: 'hood' };
         const wd = winBox(cv, _rc.ray, hit.distance) || (hit.object === cv.v.body && hit.faceIndex != null && winOf(cv) ? winOf(cv).tri.get(hit.faceIndex) : null); if (wd) return { key: 'car:win', kind: 'car', part: wd };   // (a door's window: down or up, the windows' menu; A2, 15. 12.)   // (a part in the open bay: its menu, the bonnet stays up)
         const w = cv.wheels.find(w => cv.v.grp.localToWorld(_pk.set(w.x, w.y, w.z)).distanceTo(p) < w.r * 1.15);
-        if (w) { const q = cv.v.grp.worldToLocal(_pk.copy(p)); return Math.hypot(q.x - w.x, q.y - w.y) < w.r * 0.64 ? { key: 'car:el', kind: 'car', el: 'platisca' } : { key: 'car:wheel', kind: 'car' }; }   // (the rim's disc: the rims; its rubber: the tyres)
+        if (w) { const q = cv.v.grp.worldToLocal(_pk.copy(p)), rr = Math.hypot(q.x - w.x, q.y - w.y), fr = w.x > (cv.kit.wfx + cv.kit.wrx) / 2;   // (the hub: the front wheel's the brakes, the rear one's the calipers; N2)
+          return rr < w.r * 0.27 ? { key: 'car:el', kind: 'car', el: fr ? 'zavore' : 'celjusti' } : rr < w.r * 0.64 ? { key: 'car:el', kind: 'car', el: 'platisca' } : { key: 'car:wheel', kind: 'car' }; }   // (the rim's disc: the rims; its rubber: the tyres)
         const li = lampAt(cv, p, x, y); if (li >= 0) return { key: 'car:el', kind: 'car', el: 'zarometi', lamp: li };   // (a head lamp: that one on or off, garage.js)
         const pt = hit.object === cv.v.body && hit.faceIndex != null ? partAt(cv, hit.faceIndex * 3) || partGuess(cv, p) : null; if (pt) return pt[0] === 'car:el' ? { key: 'car:el', kind: 'car', el: pt[1] } : { key: pt[0], kind: 'car', part: pt[1] };
         const ge = grpEl(cv, hit.object, p); if (ge) return { key: 'car:el', kind: 'car', el: ge };
         return { key: 'car:body', kind: 'car' }; } }
-    return best ? { key: best.key, kind: best.kind, name: best.name, i: best.i, hex: best.hex, el: best.el } : null; }
+  // (the parts with no panel of their own, each at its place on the car's near side (the car's frame, kept with the car): a tap within
+  // its few px on the body's paint (or just under the sill, behind the rear tyre) is that part's; the nearest wins)
+  const SPOT_R = { vzmeti: 15, amortizerji: 16, nalepke: 17 };
+  function spotsOf(cv) {
+    if (cv._sp) return cv._sp; const K = cv.kit, G = cv.v.grp, hh = (f) => K.bottom + (K.top - K.bottom) * f, L = K.front - K.rear, S = cv._sp = {};
+    for (const sd of [1, -1]) { const o = S[sd] = {};
+      for (const el of ['maska', 'zmigavci', 'auspuh', 'zamasek', 'zadnje_luci']) { try { const q = partSpot(cv, el, sd); o[el] = G.worldToLocal(q.p.clone()); } catch (_) { } }
+      const z = K.hw * sd, ya = 2 * K.wr + 0.07; o.vzmeti = new V3(K.wfx, ya, z); o.amortizerji = new V3(K.wrx, ya, z); o.nalepke = new V3(K.rear + 0.24 * L, hh(0.45), z);
+      o.luc_pod_avtom = new V3((K.wfx + K.wrx) / 2, K.bottom, z); o.stabilizatorji = new V3(K.wfx - K.wr * 1.7, K.bottom, z); o.dim_gum = new V3(K.wrx - K.wr * 1.45, 0.04, z); }
+    return S; }
+  function spotAt(cv, x, y) {
+    if (!cv || !cv.kit || !cv.v || !cv.v.grp) return null; const S = spotsOf(cv), G = cv.v.grp; G.updateMatrixWorld(true);
+    const sd = G.localToWorld(_pk.set(0, 0.5, 1)).distanceTo(camera.position) < G.localToWorld(_pk.set(0, 0.5, -1)).distanceTo(camera.position) ? 1 : -1;
+    let be = null, bd = 1e9; for (const el in S[sd]) { const q = G.localToWorld(_pk.copy(S[sd][el])).project(camera); if (q.z > 1) continue;
+      const d = Math.hypot((q.x + 1) / 2 * W - x, (1 - q.y) / 2 * H - y); if (d <= (SPOT_R[el] || 20) && d < bd) { bd = d; be = el; } }
+    return be ? { key: 'car:el', kind: 'car', el: be } : null; }
+  // (N8: the bonnet's tap a little wider: a tap on the paint within 14 px of it is the bonnet's, not the paint's)
+  function hoodNear(cv, x, y) { for (const [dx, dy] of [[14, 0], [-14, 0], [0, 14], [0, -14], [10, 10], [-10, 10], [10, -10], [-10, -10]]) { _rv2.set((x + dx) / W * 2 - 1, 1 - (y + dy) / H * 2); _rc.setFromCamera(_rv2, camera);
+      const h = _rc.intersectObject(cv.v.grp, true).find(h => h.object.visible), b = h && bayHit(h.object); if (!h || b) continue;
+      const pt = h.object === cv.v.body && h.faceIndex != null ? partAt(cv, h.faceIndex * 3) || partGuess(cv, h.point) : null; if (pt && pt[0] === 'car:hood') return { key: 'car:hood', kind: 'car', part: pt[1] }; }
+    return null; }
   /* ---------------- the floor: epoxy with a mirror image (a planar reflection drawn every frame at half size), blurred and faded ---------------- */
   // REF.depth: the mirror image's depth kept (WebGL2, or WEBGL_depth_texture): a pass (REF.gm) then writes the image again into REF.gt
   // with each texel's gap in its alpha (how far over the floor the reflected point is), so the floor's taps read both, filtered
@@ -5686,7 +5730,7 @@ const Garage3D = (function () {
   // the exhaust's smoke while the engine runs: blue-grey and heavy when it is worn (its condition under half)
   // the car on the table always running (odlocitve 30. 10.): its engine idling (its sound, a light shake, a wisp from its exhaust now and
   // then: idleSmoke), its lamps on; after every show and when it is shown, and while it drives in and out
-  function idleOn(cv) { if (!cv || cv !== cur) return; if (!eng.on || eng.M !== cv.M) engStart(cv.M); eng.locked = true; eng.speed = 0; eng.thr = 0; eng.rev = 0; lamps(cv, 1, 0.35); cv.shake = 0.35; }
+  function idleOn(cv) { if (!cv || cv !== cur) return; if (!eng.on || eng.M !== cv.M) engStart(cv.M); eng.locked = true; eng.speed = 0; eng.thr = 0; eng.rev = 0; lamps(cv, 0, 0); cv.shake = 0.35; }   // (N6, 15. 12.: standing in the garage: the engine running, the lamps out)
   function idleSmoke(cv, dt) {
     if (!eng.on || cv !== cur || cv.M.ev) return;
     cv.smokeT = (cv.smokeT || 0) - dt; if (cv.smokeT > 0) return;
@@ -5804,8 +5848,8 @@ const Garage3D = (function () {
   // (a wide one off the lift's column), T0 its time out; D and T the new one's way in and its time)
   function lead(old, nw, acc, tc, T0, D, T) {
     const xo = (t) => t < tc ? 0 : 0.5 * acc * Math.pow(Math.min(t - tc, T0), 2), xn = (t, ts) => -D * Math.pow(1 - clamp((t - ts) / T, 0, 1), 2.2);
-    for (let s = 0.3; s < T0; s += 0.05) { const ts = tc + s; let ok = true;
-      for (let t = ts; t <= tc + T0 && ok; t += 1 / 60) ok = xo(t) + old.bb.min.x - (xn(t, ts) + nw.bb.max.x) >= 1;
+    for (let s = 0; s < T0; s += 0.05) { const ts = tc + s; let ok = true;
+      for (let t = ts; t <= tc + T0 && ok; t += 1 / 60) ok = xo(t) + old.bb.min.x - (xn(t, ts) + nw.bb.max.x) >= 0.5;
       if (ok) return ts; }
     return tc + T0;   // (never so close: one after the other)
   }
@@ -5832,11 +5876,13 @@ const Garage3D = (function () {
       // (uporabnik 15. 12.: »takoj ko klikneš na naslednji avto, avto prižge luči in tako spelje; že takoj ko je speljal, od zadaj prihaja
       // nov avto«: the lamps lit and the car off the instant the arrow is tapped, the new one coming in through the left door behind it while
       // it drives out (lead: never closer than a metre), not after it)
-      const D = 15, T = 2.0, T0 = 1.25, acc = old ? 7 + (old.M.kw || 250) / 110 : 0;
+      // (N7, 15. 12.: quicker: the old one out in 0.9 s, the new one in in 1.1 s, started the same instant (lead: 0 s unless closer than 0.5 m))
+      const D = 15, T = 1.1, T0 = 0.9, acc = old ? 7 + (old.M.kw || 250) / 110 : 0;
       const dOut = old && wOut ? laneAt(wOut, 0) : 0, tc = Math.abs(dOut) < 0.005 ? 0 : 0.95 + Math.abs(dOut) * 1.5;   // (a wide one across first: crab's time)
       const ts = old ? lead(old, nw, acc, tc, T0, D, T) : 0;
       const out = old && (function* () {   // out: to the right, flat out, the brake lamps lit as it pulls away
-        engStart(old.M); lamps(old, 1, 1); old.shake = 0.6; eng.locked = false; eng.thr = 1;
+        engStart(old.M); LT.id = null; lamps(old, 1, 1); old.shake = 0.6;   // (N6: its lamps lit as it pulls away, a tapped lamp's state forgotten)
+        eng.locked = false; eng.thr = 1;
         puffSmoke(old, 3, old.spec.cond.engine < 0.5);
         aside(wOut, true); if (wOut) yield* crab(old, 0, dOut);   // (first across, off the lift's column)
         yield* tween(T0, (k, u) => {
@@ -5850,7 +5896,7 @@ const Garage3D = (function () {
       // in: from the left door, braking hard onto the table, the nose diving, the brake lamps on
       const tin = (function* () {
         yield* wait(ts);
-        PP.real = null; cur = nw; if (!nw.M || nw.M.id !== LT.id) LT.id = null; svcForget(); camFit(nw); engStart(nw.M); eng.locked = false; lamps(nw, 1, 0.5);
+        PP.real = null; cur = nw; LT.id = null; svcForget(); camFit(nw); engStart(nw.M); eng.locked = false; lamps(nw, 1, 0.5);
         const tx0 = rig.tx;
         aside(wIn, true); if (wIn) nw.root.position.z = laneAt(wIn, -D);
         yield* tween(T, (k, u) => {
@@ -5868,11 +5914,9 @@ const Garage3D = (function () {
       aside(wOut, false); aside(wIn, false); hud('arrived', nw.spec);
       // (another car asked for meanwhile: its swap starts at once, this one's settling and its blip cut short)
       yield* unless(() => swapNext !== null, (function* () {
-        yield* settle(nw, 0.025);
+        // (N6/N7, 15. 12.: stopped: the lamps go out at once while it settles (short), the engine stays running)
         eng.locked = true; eng.speed = 0; eng.rev = 0;
-        yield* revs(nw, 1, false);
-        lamps(nw, 1, 0.4); yield* wait(0.5);
-        yield* tween(0.4, (k) => { lamps(nw, 1, 0.4 - 0.05 * k); nw.shake = 1 - 0.65 * k; });
+        yield* par(settle(nw, 0.025, 0.45), tween(0.35, (k) => { lamps(nw, 1 - k, 0.5 * (1 - k)); nw.shake = 1 - 0.65 * k; }));
       })());
       nw.bounce = 0; nw.pitch = 0; nw.roll = 0; eng.locked = true; eng.speed = 0; eng.rev = 0;
       idleOn(nw);
