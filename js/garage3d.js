@@ -4562,7 +4562,7 @@ const Garage3D = (function () {
           '#endif',
           'float svw = 0.0;',
           '#ifdef SVWET',   // (the service's wet patch: its rounded rectangle's edge frayed by the floor's own flecks)
-          'if (uSvWet.x > 0.001) { vec2 q = abs(vRp.xz - vec2(uSvWet.w, 0.0)) - vec2(uSvWet.y, uSvWet.z) * uSvWet.x + 0.5 * uSvWet.x;',
+          'if (uSvWet.x > 0.001) { vec2 q = abs(vRp.xz - vec2(uSvWet.w, ' + TTD.z.toFixed(4) + ')) - vec2(uSvWet.y, uSvWet.z) * uSvWet.x + 0.5 * uSvWet.x;',
           '  float sd = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - 0.5 * uSvWet.x; svw = 1.0 - smoothstep(-0.12, 0.08, sd + (texelColor.r - 0.5) * 0.15);',
           '  wet = max(wet, svw); rWet = 1.0 - 0.9 * wet; outgoingLight *= 1.0 - 0.3 * svw; }',
           '#endif',
@@ -4712,6 +4712,8 @@ const Garage3D = (function () {
     const p = o.at || [0, 0.6, 0];
     return { yaw: (o.yaw != null ? o.yaw : HOME.yaw) - (rel || 0), pitch: o.pitch != null ? o.pitch : HOME.pitch, dist: o.dist || HOME.dist, tx: p[0], ty: p[1] + (lf || 0), tz: p[2], fov: o.fov || HOME.fov };
   }
+  // (a view round a point given in the car's own space, the car on its table)
+  function viewC(o, rel, lf) { const p = o.at || [0, 0.6, 0]; return view(Object.assign({}, o, { at: [TTD.x + p[0], p[1], TTD.z + p[2]] }), rel, lf); }
   function* camTo(to, s, ez, stop) {
     const from = Object.assign({}, rig), u0 = Object.assign({}, user);
     let dy = to.yaw - (from.yaw + u0.yaw); dy = Math.atan2(Math.sin(dy), Math.cos(dy));
@@ -5390,6 +5392,7 @@ const Garage3D = (function () {
     MK.pts = new THREE.Points(g, m); MK.pts.frustumCulled = false; MK.pts.renderOrder = 12; MK.pts.visible = false; scene.add(mainOnly(MK.pts));
   }
   // a glint over the body (a fresh polish, new paint; col: its colour, white): a star
+  const TTV = new V3(TTD.x, 0, TTD.z); function glintC(p, s, col) { glint(p.add(TTV), s, col); }   // (a glint at the car's own point, the car on its table)
   function glint(p, s, col) { const c = col == null ? 0xffffff : col; mark(0, p.x, p.y, p.z, (s || 0.35) * 1.3, ((c >> 16) & 255) / 255 * 1.4, ((c >> 8) & 255) / 255 * 1.4, (c & 255) / 255 * 1.4, 0.55 + Math.random() * 0.3); }
   function surfacePoints(cv, n) {   // points on the car's skin (seen from above and from the sides), in car space (the car at the room's middle, on the floor)
     const K = cv.kit, out = [];
@@ -5433,7 +5436,7 @@ const Garage3D = (function () {
     gl(SATIN); for (let i = 0; i < n; i++) { const a = i / n * TAU, b = (i + 1) / n * TAU, m = (a + b) / 2;
       g.quadO(P(a, R0, 0), P(b, R0, 0), P(b, R1, H), P(a, R1, H), DK, [0, H / 2, 0]); g.quadO(P(a, R0 - 0.012, 0.012), P(b, R0 - 0.012, 0.012), P(b, R1 - 0.012, H), P(a, R1 - 0.012, H), IN, P(m, 2, H / 2)); }
     annulus(g, 0, 0.012, 0, 0, R0 - 0.012, n, IN); gl(PAINT); annulus(g, 0, H + 0.002, 0, R1 - 0.02, R1 + 0.012, n, [0.95, 0.7, 0.1]);
-    SVX.pan = new THREE.Mesh(withGloss(g.geometry(), gls), fxMat()); SVX.pan.position.set(PAN.x, PAN.y0, PAN.z); SVX.pan.visible = false; scene.add(mainOnly(SVX.pan));
+    SVX.pan = new THREE.Mesh(withGloss(g.geometry(), gls), fxMat()); SVX.pan.position.set(TTD.x + PAN.x, PAN.y0, TTD.z + PAN.z); SVX.pan.visible = false; scene.add(mainOnly(SVX.pan));
     const om = new THREE.MeshPhongMaterial({ color: 0x1a1006, specular: 0x886644, shininess: 120 }); SVX.panOil = new THREE.Mesh(new THREE.CircleGeometry(0.29, 24).rotateX(-Math.PI / 2), om); SVX.panOil.visible = false; SVX.pan.add(SVX.panOil);
   }
   // (particles to send this frame at rate a second of the show's time: a little left over kept, 24 at the most)
@@ -5466,7 +5469,7 @@ const Garage3D = (function () {
   // (the service begins on this car: its layer on, its bands split where its side turns into its top (under its bonnet's top: the brush
   // and the pad work on the top band), the floor's wet patch its size)
   function svcFxBegin(cv) { const K = cv.kit; svuOff(); SVU.uSvB.value.x = Math.min(K.bottom + 0.62 * (K.top - K.bottom), K.hoodY - 0.1); SVU.uSvZ.value.w = 1; SVU.uSvZ.value.z = cv.v.dirtU ? clamp(cv.v.dirtU.value / 0.75, 0, 1) : 0;   // (z: how dirty the car is: its foam's mud)
-    SVWU.value.set(SVX.wet = 0, (K.front - K.rear) / 2 + 0.45, K.hw + 0.45, (K.front + K.rear) / 2 + cv.root.position.x); SVX.wa = SVX.gloss = SVX.fill = SVX.lit = 0; SVX.snaps.length = 0; SVX.ret.length = 0;
+    SVWU.value.set(SVX.wet = 0, (K.front - K.rear) / 2 + 0.45, K.hw + 0.45, (K.front + K.rear) / 2 + TTD.x + cv.root.position.x); SVX.wa = SVX.gloss = SVX.fill = SVX.lit = 0; SVX.snaps.length = 0; SVX.ret.length = 0;
     SVX.wd = 1; SVX.wd0 = cv.v.dirtU ? cv.v.dirtU.value : 0; SVX.wdOn = false; SVX.lst = SVX.scn = null; SVX.wr = 0; SVX.bw = 0; SVX.pv = SVX.bv = -1; SVX.oil = 0; for (const k in SVX.acc) SVX.acc[k] = 0; }
   // the turning tools: the brush and the polisher's pad drawn from the flange turned round their axis (only the tool's matrix: the arm is
   // not posed again, its shadow not drawn again); the pad on a centimetre's orbit too; back to as built when they stop
@@ -5502,7 +5505,7 @@ const Garage3D = (function () {
     SVX.panOil.visible = SVX.fill > 0.01; if (SVX.panOil.visible) { SVX.panOil.position.y = 0.03 + 0.03 * SVX.fill; const s = 0.4 + 0.6 * SVX.fill; SVX.panOil.scale.set(s, 1, s); }
     const B0 = SVX.beam[0], B1 = SVX.beam[1], A0 = RB[0], A1 = RB[1], J0 = A0.J, J1 = A1.J;
     if (!on) { B0.visible = B1.visible = SVX.oilB.visible = false; return; }
-    const K = cv.kit, rx = cv.root.position.x, W = svcPts(cv); SVU.uSvB.value.w = time;
+    const K = cv.kit, rx = TTD.x + cv.root.position.x, rz = TTD.z, W = svcPts(cv); SVU.uSvB.value.w = time;   // (rx, rz: the car's own middle in the room)
     // THE LANCE (the near robot's nozzle): its pass's stage grows where the jet hits the near side; the jet, its glow, its spray
     const st = A0.tool === 'nozzle' ? f.lance : null;
     if (st !== SVX.lst) { SVX.lst = st; SVX.hx = null;
@@ -5510,7 +5513,7 @@ const Garage3D = (function () {
       if (st) { const L = LANCE[st]; beamLook(B0, L[3], L[4], L[5], false); if (SVX.mj < 0) SVX.mj = markOn(2, 0.45, 0.6, 0.75, 0.9); if (st === 'foam') markCol(SVX.mj, 0.8, 0.8, 0.8); else markCol(SVX.mj, 0.6, 0.75, 0.9);
         SVX.kick[0] = 0.08; if (st === 'rinse0') { f.wet = 1; SVX.wa = 1; } if (st === 'air') f.wet = 0; }
       else { SVX.mj = markOff(SVX.mj); B0.visible = false; } }
-    if (st) { const L = LANCE[st], d = J0.d, tip = J0.tipA, k = Math.abs(d.z) > 1e-3 ? (W.zS + cv.root.position.z - tip.z) / d.z : -1;
+    if (st) { const L = LANCE[st], d = J0.d, tip = J0.tipA, k = Math.abs(d.z) > 1e-3 ? (W.zS + rz + cv.root.position.z - tip.z) / d.z : -1;
       if (SVX.kick[0] > 0) kickTool(A0, dts, -0.015);
       if (k > 0) { _sh.copy(tip).addScaledVector(d, k); const cx = _sh.x - rx, w = SVW[L[0]]; w.x = Math.min(w.x, cx); w.y = Math.max(w.y, cx); w.z = Math.min(w.z, cx); w.w = Math.max(w.w, cx);
         beamOn(B0, STN[0].tools.nozzle, TL.nozzle, L[1], k + 0.05, L[2]); markAt(SVX.mj, _sh.x, _sh.y, _sh.z, 1);
@@ -5523,7 +5526,7 @@ const Garage3D = (function () {
           else { puffs.emit(x, y, z, rnd(-1.1, 1.1), rnd(0.6, 2.4), rnd(0.8, 2.2), rnd(0.4, 0.7), 0.025, 0.02, st === 'rinse0' && Math.random() < 0.4 ? MUD : WATER, 0.75, 7, 0.4, 0.02);
             if (j % 3 === 0) puffs.emit(x, y, z, rnd(-0.3, 0.3), rnd(0.05, 0.35), rnd(0.35, 0.65), rnd(1.0, 1.6), 0.12, 0.7, MIST, 0.14, -0.1, 1.2, 0.02); } } } }
     if (SVX.wdOn && SVX.wd > 0) { SVX.wd = Math.max(0, SVX.wd - dts / 0.5); wheelDirt(cv, SVX.wd0 * SVX.wd, true); }
-    if (f.drip > 0) { f.drip = Math.max(0, f.drip - dts); const n = emitN('d', 20, dts); for (let j = 0; j < n; j++) { const x = rx + rnd(K.rear + 0.2, K.front - 0.2); puffs.emit(x, K.bottom + 0.1 + lift, W.zS * 0.96, 0, -0.3, 0, 0.6, 0.02, 0.02, WATER, 0.7, 7, 0, 0.02); } }
+    if (f.drip > 0) { f.drip = Math.max(0, f.drip - dts); const n = emitN('d', 20, dts); for (let j = 0; j < n; j++) { const x = rx + rnd(K.rear + 0.2, K.front - 0.2); puffs.emit(x, K.bottom + 0.1 + lift, rz + W.zS * 0.96, 0, -0.3, 0, 0.6, 0.02, 0.02, WATER, 0.7, 7, 0, 0.02); } }
     // THE BRUSH (the far robot's): turning over the bonnet, the scrub and the foam where it has been, drops flung off its rim, a ring of
     // drops as it lifts off; its sound with its speed
     if (A1.tool === 'brush') { const tip = J1.tipA, d = J1.d;
@@ -5547,13 +5550,13 @@ const Garage3D = (function () {
     // THE SCANNER (the near robot's): its window lit while it works; its sheet sweeping the near side, a line where it cuts the paint,
     // what it has passed (the scan: the red marks on the lane, the reticles popping as it reaches them; the check: green, none left)
     const sc = A0.tool === 'scanner' ? f.scan : null;
-    if (sc) { const tip = J0.tipA, d = J0.d, c = sc === 'verify' || sc === 'done' ? GREEN : CYAN, tx = tip.x - rx, tz = tip.z;
+    if (sc) { const tip = J0.tipA, d = J0.d, c = sc === 'verify' || sc === 'done' ? GREEN : CYAN, tx = tip.x - rx, tz = tip.z - rz;
       if (SVX.mw < 0) SVX.mw = markOn(2, 0.3, 0.3, 1.5, 2.2, 1); markCol(SVX.mw, c[0], c[1], c[2]); markAt(SVX.mw, tip.x, tip.y, tip.z);
       if (sc === 'scan' || sc === 'verify') { const th = Math.atan2(d.z, d.x), R = sc === 'scan' ? SVU.uScA.value : SVU.uVeA.value, l = Math.hypot(d.x, d.z) || 1, nx = -d.z / l, nz = d.x / l;
         if (SVX.scn !== sc) { SVX.scn = sc; R.set(tx, tz, th, th); if (sc === 'scan') sTone('sine', 900, 1700, 1.3 / showRate(), 0.05); else sTone('sine', 1700, 1100, 1.5 / showRate(), 0.04); }
         else { R.x = tx; R.y = tz; R.z = Math.min(R.z, th); R.w = Math.max(R.w, th); }
         SVU.uScN.value.set(nx, 0, nz, -(nx * tx + nz * tz)); SVU.uScD.value.set(1, sc === 'verify' ? 1 : 0, 0, 0);
-        beamLook(B0, c, 0.35, 1, true); beamOn(B0, STN[0].tools.scanner, TL.scanner, (K.top - K.bottom + 0.3) / 2, Math.abs((W.zS - tip.z) / (d.z || -1)) + 0.1, 0.004);
+        beamLook(B0, c, 0.35, 1, true); beamOn(B0, STN[0].tools.scanner, TL.scanner, (K.top - K.bottom + 0.3) / 2, Math.abs((W.zS + rz - tip.z) / (d.z || -1)) + 0.1, 0.004);
       }
       else if (SVX.scn) { SVX.scn = null; SVU.uScD.value.x = 0; B0.visible = false; } }
     else { if (SVX.mw >= 0) SVX.mw = markOff(SVX.mw); if (SVX.scn) { SVX.scn = null; SVU.uScD.value.x = 0; B0.visible = false; } }
@@ -5561,12 +5564,12 @@ const Garage3D = (function () {
     // while the pad or its arm is in front of one or next to it in the picture (none drawn over it); the pad gone over one: polished, a
     // green tick there as soon as nothing hides it
     if (SVX.ret.length) { SVX.rp = Math.max(0, SVX.rp - dt); const SA = SVU.uScA.value, cam = camera.position;
-      for (let k = 0; k < SVX.ret.length; k++) { const r = SVX.ret[k], x = r.x + rx, y = r.y + lift;
+      for (let k = 0; k < SVX.ret.length; k++) { const r = SVX.ret[k], x = r.x + rx, y = r.y + lift, z = r.z + rz;
         if (!r.pop) { if (SVX.rp > 0 || SA.z > SA.w) continue; const a = Math.atan2(r.z - SA.y, r.x - SA.x); if (a < SA.z - 0.02 || a > SA.w + 0.02) continue; r.pop = true; SVX.rp = 0.25; SFX.ping([1568, 1760, 1976][k % 3]); }
-        const hid = A1.tool === 'polisher' && padHides(J1, cam, x, y, r.z);
+        const hid = A1.tool === 'polisher' && padHides(J1, cam, x, y, z);
         if (!r.ok && f.pad === 2 && A1.tool === 'polisher' && J1.tipA.x - rx < r.x - 0.05) r.ok = true;
-        if (!r.ok) { if (hid && r.j >= 0) r.j = markOff(r.j); else if (!hid && r.j < 0) { r.j = mark(1, x, y, r.z, RET, 2.4, 0.25, 0.15, Infinity, r.g ? 1 : 3); r.g = true; } }
-        else { if (r.j >= 0) r.j = markOff(r.j); if (!r.tk && !hid) { r.tk = true; mark(3, x, y, r.z, RET * 1.15, 0.3, 2.0, 0.6, 0.7, 2); sTone('sine', 2637, 2660, 0.3, 0.03); } } } }
+        if (!r.ok) { if (hid && r.j >= 0) r.j = markOff(r.j); else if (!hid && r.j < 0) { r.j = mark(1, x, y, z, RET, 2.4, 0.25, 0.15, Infinity, r.g ? 1 : 3); r.g = true; } }
+        else { if (r.j >= 0) r.j = markOff(r.j); if (!r.tk && !hid) { r.tk = true; mark(3, x, y, z, RET * 1.15, 0.3, 2.0, 0.6, 0.7, 2); sTone('sine', 2637, 2660, 0.3, 0.03); } } } }
     // THE WRENCH (the near robot's): a burst at the plug: sparks only at its socket, a hot flash, the tool's kick
     if (f.wrench !== SVX.wr) { SVX.wr = f.wrench; if (A0.tool === 'wrench' && f.wrench > 0) { const p = J0.tipA, ev = cv.M.ev;
       for (let j = 0; j < 16; j++) sparks.emit(p.x, p.y - 0.02, p.z, rnd(-2, 2), rnd(-1.8, 0.3), rnd(-2, 2), rnd(0.3, 0.6), 0.06, 0.015, ev ? SPKE : SPK, 1, 9, 0.4, 0);
@@ -5890,7 +5893,7 @@ const Garage3D = (function () {
         // the pads and the arms holding the car in sight (a truck's behind its arches, a racer's under its side pods)
         const low = (pl, h) => { const ty = rig.ty + h - lift, d = camera.position.distanceTo(new V3(rig.tx, rig.ty, rig.tz)), yc = Math.min(...pl.pads.map(q => q[2])) + h - 0.15;
           return { ty, pitch: clamp(Math.asin(clamp((yc - ty) / d, -1, 1)), -0.12, rig.pitch) }; };
-        yield* par(camTo(view(WHEEL_VIEW(cv), 0.3, lift), 1.2), liftUp(cv, 0.55, low));
+        yield* par(camTo(viewC(WHEEL_VIEW(cv), 0.3, lift), 1.2), liftUp(cv, 0.55, low));
         let sp = 0;
         const spinT = function* (s, v) { yield* tween(s, (k) => { sp = v * Math.sin(Math.PI * Math.min(1, k * 1.3)); }); };
         const spinner = { done: false };
@@ -6362,11 +6365,11 @@ const Garage3D = (function () {
     const cams = function* () { const c1 = Js[1].c0, c2 = Js[2].c0;
       yield* camTo(view({ at: [c.x - 0.4, c.y + 0.55, c.z - 0.2], yaw: 0.35, pitch: 0.12, dist: 3.6, fov: 36 }), 1.0);   // (4, 5: the first wheel)
       yield* waitFor(() => J0.off1, 9); yield* camTo(rglView(J0.grab, bay), 0.45);   // (6: the regal's place)
-      yield* waitFor(() => J0.loaded, 9); yield* camTo(view({ at: [0, 2.2, 0], yaw: 0, pitch: 0.14, dist: 6.2, fov: 40 }), 0.45); yield* wait(0.05);   // (7: wide, the bridge turned)
+      yield* waitFor(() => J0.loaded, 9); yield* camTo(viewC({ at: [0, 2.2, 0], yaw: 0, pitch: 0.14, dist: 6.2, fov: 40 }), 0.45); yield* wait(0.05);   // (7: wide, the bridge turned)
       yield* camTo(near, 0.38);   // (8: the fit close)
       yield* waitFor(() => J0.fitted, 9); yield* wait(0.05); yield* camTo(rglView(J0.grab, bay), 0.4);   // (9: the old one stood in)
       yield* waitFor(() => J0.done, 9); yield* camTo(view({ at: [c1.x + 0.6, c1.y + 0.9, c1.z], yaw: 0.15, pitch: -0.12, dist: 3.8, fov: 40 }), 0.5);   // (10: the rear one)
-      yield* waitFor(() => Js[1].done, 12); yield* camTo(view({ at: [0.2, c2.y + 0.4, -0.9], yaw: -2.3, pitch: 0.16, dist: 4.4, fov: 38 }), 0.6);   // (11: the far side from behind)
+      yield* waitFor(() => Js[1].done, 12); yield* camTo(viewC({ at: [0.2, c2.y + 0.4, -0.9], yaw: -2.3, pitch: 0.16, dist: 4.4, fov: 38 }), 0.6);   // (11: the far side from behind)
     };
     yield* par(arms(), cams(), (function* () { fitLog('lift'); yield* liftUp(cv, FIT.lift, false, 0.35); F.up = true; })(), look());
     for (const o of added) { if (o.userData.share) { if (o.parent) o.parent.remove(o); } else disposeTree(o); }
@@ -6529,7 +6532,7 @@ const Garage3D = (function () {
       yield* waitFor(() => J0.laid, 9); yield* camTo(view({ at: [cL.x, 0.35, cL.z], yaw: 0.3, pitch: 0.42, dist: 2.7, fov: 40 }), 0.45);
       yield* waitFor(() => J0.pressed, 9); yield* camTo(near, 0.45);
       yield* waitFor(() => J0.done, 9); yield* camTo(view({ at: [c1.x + 0.6, c1.y + 0.7, c1.z + 0.3], yaw: 0.15, pitch: 0.02, dist: 4.0, fov: 40 }), 0.5);
-      yield* waitFor(() => Js[1].done, 14); yield* camTo(view({ at: [0.2, c2.y + 0.4, -0.9], yaw: -2.3, pitch: 0.16, dist: 4.4, fov: 38 }), 0.6);
+      yield* waitFor(() => Js[1].done, 14); yield* camTo(viewC({ at: [0.2, c2.y + 0.4, -0.9], yaw: -2.3, pitch: 0.16, dist: 4.4, fov: 38 }), 0.6);
     };
     yield* par(arms(), cams(), (function* () { fitLog('lift'); yield* liftUp(cv, FIT.lift, false, 0.35); F.up = true; })(), look());
     if (!F.rs) yield* waitFor(() => F.rs, 4);
@@ -7264,8 +7267,8 @@ const Garage3D = (function () {
     rot: (el, R) => el === 'zavore' ? new THREE.Matrix4().makeRotationX(-Math.PI / 2) : el === 'nalepke' ? (stkTop ? new THREE.Matrix4() : new THREE.Matrix4().makeRotationX(-Math.PI / 2)) : GLW.on(el) || el === 'celjusti' ? new THREE.Matrix4() : R,   // (a sheet of decals flat, its face up)   // (a strip lies as it sits on the car; a lamp on its back, lens up)
     hv: (el, q) => el === 'zavore' ? q.hs.z : el === 'nalepke' ? Math.min(q.hs.y, q.hs.z) : GLW.on(el) || el === 'celjusti' ? q.hs.y : q.hs.x,   // (its half height lying so)
     view: (el, S, K, sd) => GLW.on(el) || el === 'nalepke' ? { at: [TTD.x + (K.front + K.rear) / 2, S.p.y + 0.05, TTD.z], yaw: Math.atan2(0.45, 0.89 * sd), pitch: el === 'nalepke' && stkTop ? 0.48 : 0.2, dist: clamp(4.2 + K.hw * 1.5, 4.9, 6.4), fov: 40 } : null,
-    near: (el, PL, sd) => el === 'nalepke' && stkTop ? { at: [PL.x, PL.y, PL.z * 0.5], yaw: Math.atan2(0.4, 0.92 * sd), pitch: 0.62, dist: 3.4, fov: 38 }   // (a bonnet's decal: from above, its top in view)
-      : GLW.on(el) || el === 'celjusti' || el === 'nalepke' || el === 'zavore' ? { at: [PL.x, PL.y + 0.12, PL.z * 0.8], yaw: Math.atan2(0.4, 0.92 * sd), pitch: 0.14, dist: 3.2, fov: 38 } : null,
+    near: (el, PL, sd) => el === 'nalepke' && stkTop ? { at: [PL.x, PL.y, TTD.z + (PL.z - TTD.z) * 0.5], yaw: Math.atan2(0.4, 0.92 * sd), pitch: 0.62, dist: 3.4, fov: 38 }   // (a bonnet's decal: from above, its top in view)
+      : GLW.on(el) || el === 'celjusti' || el === 'nalepke' || el === 'zavore' ? { at: [PL.x, PL.y + 0.12, TTD.z + (PL.z - TTD.z) * 0.8], yaw: Math.atan2(0.4, 0.92 * sd), pitch: 0.14, dist: 3.2, fov: 38 } : null,
     *show(el, cv) { const g = cv && cv.root && cv.root.getObjectByName('deli:luc_pod_avtom');
       const C = g && g.geometry.attributes.color, A0 = C && C.array.slice(), lit = (k) => { if (!C) return; for (let i = 0; i < A0.length; i++) C.array[i] = A0[i] * k; C.needsUpdate = true; };
       if (g) for (const k of [0, 1, 0, 1]) { g.visible = !!k; lit(k ? 2.6 : 1); SFX.click(); yield* wait(k ? 0.4 : 0.22); }   // (brighter while it blinks: the showroom's own glow is faint under the lamps)
@@ -7687,7 +7690,7 @@ const Garage3D = (function () {
       const hx = TAIL.hoodX(el, PL, lampO.hs.x), hz = PL.z * 0.55, yb = cv.probe && cv.probe.top ? cv.probe.top(hx, hz) : null, yl = yb != null && isFinite(yb) && yb > 0.2 ? yb : PL.y + lampO.hs.y + 0.12;
       const HOOD = Tm(new V3(hx, yl + GLW.hv(el, lampO) + 0.004, hz)).multiply(new THREE.Matrix4().extractRotation(BW)).multiply(GLW.rot(el, RZ0)).multiply(Msc);
       const tH = at(HOOD).addScaledVector(UP, GLW.hv(el, lampO) + 0.006), PH = poseAt(0, 'gripper', tH, new V3(0, -1, 0), plan.s.yaw), P2B = poseAt(1, 'reach', tH, new V3(0, -1, 0));
-      const VC = view(GLW.near(el, PL, sd) || (TAIL.on(el) ? { at: [PL.x + 0.1, PL.y + 0.1, PL.z * 0.6], yaw: Math.atan2(-0.68, 0.73 * sd), pitch: 0.28, dist: 3.4, fov: 36 } : { at: [PL.x - 0.1, PL.y + 0.1, PL.z * 0.6], yaw: 0.75 * sd, pitch: 0.28, dist: 3.4, fov: 36 }));
+      const VC = view(GLW.near(el, PL, sd) || (TAIL.on(el) ? { at: [PL.x + 0.1, PL.y + 0.1, TTD.z + (PL.z - TTD.z) * 0.6], yaw: Math.atan2(-0.68, 0.73 * sd), pitch: 0.28, dist: 3.4, fov: 36 } : { at: [PL.x - 0.1, PL.y + 0.1, TTD.z + (PL.z - TTD.z) * 0.6], yaw: 0.75 * sd, pitch: 0.28, dist: 3.4, fov: 36 }));
       const VD = view({ at: [(DN.p.x + PL.x) / 2, 0.95, (DN.p.z + PL.z) / 2], yaw: 0.35, pitch: 0.42, dist: 5.6, fov: 42 });
       const tipOf = (i, s, e) => at(tipM(s, TL[RB[i].tool] + (RB[i].tool === 'reach' ? e || 0 : 0)));
       // 1. the arms down: roka 1 before the old lamp, roka 2 (its reach) over the drawer; the drawer out (its cell 35 cm)
@@ -7838,7 +7841,7 @@ const Garage3D = (function () {
       if (o.up) levelNow(o.up[0], o.up[1]);
       if (wingA) { const Gp = cur.parts.aero, k = Gp ? Gp.userData.items.findIndex(q => q.from === 'drop') : -1; if (k >= 0) { disposeTree(Gp.userData.items[k].o); Gp.userData.items.splice(k, 1); }
         if (wingO) { wingO.o.position.copy(wingO.c); cur.v.bodyG.add(wingO.o); } }   // (the old level's wing stays on its lid till its show)
-      for (let k = 0; k < 5; k++) glint(kd === 'rear' ? new V3(K.rear - 0.03, K.bottom + G.position.y + 0.08, lerp(-K.hw, K.hw, (k + 0.5) / 5) * 0.8) : new V3(lerp(K.wrx + K.wr, K.wfx - K.wr, (k + 0.5) / 5), K.bottom + G.position.y + 0.06, sd * (K.hw + 0.03)), 0.28, 0xffffff); }
+      for (let k = 0; k < 5; k++) glintC(kd === 'rear' ? new V3(K.rear - 0.03, K.bottom + G.position.y + 0.08, lerp(-K.hw, K.hw, (k + 0.5) / 5) * 0.8) : new V3(lerp(K.wrx + K.wr, K.wfx - K.wr, (k + 0.5) / 5), K.bottom + G.position.y + 0.06, sd * (K.hw + 0.03)), 0.28, 0xffffff); }
     if (wing) { if (o.up) levelNow(o.up[0], o.up[1]); if (!toss) spawn(settle(cur, 0.01)); }   // (the wing's level's parts on with it: on a car that draws no wing of its own the level's wing is the one snapped on)
     yield* wait(LG ? 0.1 : 0.15); SFX.wrench();
     if (tb) yield* turboFix();
@@ -7875,7 +7878,7 @@ const Garage3D = (function () {
     if (o.sill && o.more) { yield* wait(0.3); return; }   // (the sill on: the wing's show next, the trolley with it)
     if (wingA) { yield* fitPart('krilo', spec, { np: wingA, op: wingO, from: 0, to: 0, up: o.up, cartAt: true }); return; }
     if (lvA || o.sill) { const kd = np.kind || 'lip', lookA = function* () { yield* camTo(zoneView(cur, 'aero', kd === 'skirt' ? 'side' : kd === 'rear' ? 'rear' : 'front'), 1.1); SFX.ping(1760); hud('done', { kind: el });
-        for (let k = 0; k < 5; k++) { const gy = G.position.y; glint(kd === 'skirt' ? new V3(lerp(K.wrx + K.wr, K.wfx - K.wr, rnd(0.05, 0.95)), K.bottom + gy + rnd(0.02, 0.08), sd * (K.hw + 0.03)) : kd === 'rear' ? new V3(K.rear - rnd(-0.05, 0.08), K.bottom + gy + rnd(0.04, 0.12), rnd(-1, 1) * K.hw * 0.7)
+        for (let k = 0; k < 5; k++) { const gy = G.position.y; glintC(kd === 'skirt' ? new V3(lerp(K.wrx + K.wr, K.wfx - K.wr, rnd(0.05, 0.95)), K.bottom + gy + rnd(0.02, 0.08), sd * (K.hw + 0.03)) : kd === 'rear' ? new V3(K.rear - rnd(-0.05, 0.08), K.bottom + gy + rnd(0.04, 0.12), rnd(-1, 1) * K.hw * 0.7)
           : new V3(K.front + rnd(-0.05, 0.08), K.frontLow + gy + rnd(-0.02, 0.06), rnd(-1, 1) * K.hw * 0.8), 0.3, 0xffffff); yield* wait(0.12); }
         yield* wait(0.2); yield* home(1.4); };
       yield* par(lookA(), armRest(i, 1.2), cartOut); return; }
@@ -7923,7 +7926,7 @@ const Garage3D = (function () {
       'aero.side': [0.55, { at: [0, K.bottom + 0.3, 0], pitch: 0.12, dist: 6.8 }],
       'aero.tunnel': [0.55, { at: [0, mid + 0.1, 0], pitch: 0.2, dist: 8.2 }],
     }[kind + '.' + zone];
-    return view(Object.assign({ yaw: HOME.yaw, fov: 33 }, V[1]), V[0], lift);
+    return viewC(Object.assign({ yaw: HOME.yaw, fov: 33 }, V[1]), V[0], lift);
   }
   function* goZone(cv, kind, zone, s) { yield* camTo(zoneView(cv, kind, zone), (s || 1.1) + 0.1); }
   function* weld(cv, grp, zone) {   // a welder's flicker and sparks where the new parts go
@@ -7962,8 +7965,8 @@ const Garage3D = (function () {
   // the views: S2 the stands (both of them, their nests: the tools taken and put back; the car between them), S the work (the near side
   // from the front: the wash, the scan), POL a slow drift to the pad on the bonnet, E low and head-on under the car up on the lift; the
   // camera to one by its name unless it is there (in E the paint's glint fades: the light from the door washed the nose it looks at pale)
-  const V_S2 = () => view({ yaw: 1.28, pitch: 0.24, dist: 10.4, at: [0.9, 0.7, -0.3] }), V_S = () => view({ yaw: 1.2, pitch: 0.24, dist: 8.6, at: [0.15, 0.72, 0] });
-  const V_POL = () => view({ yaw: 1.16, pitch: 0.3, dist: 8.4, at: [0.3, 0.75, -0.1] }), V_E = (cv) => { const K = cv.kit; return view({ yaw: 1.5, pitch: -0.02, dist: 8.0 + 2 * Math.max(0, K.top - 1.5), at: [0.4, K.bottom - 0.45, -0.2] }, 0, 1.35); };
+  const V_S2 = () => viewC({ yaw: 1.28, pitch: 0.24, dist: 10.4, at: [0.9, 0.7, -0.3] }), V_S = () => viewC({ yaw: 1.2, pitch: 0.24, dist: 8.6, at: [0.15, 0.72, 0] });
+  const V_POL = () => viewC({ yaw: 1.16, pitch: 0.3, dist: 8.4, at: [0.3, 0.75, -0.1] }), V_E = (cv) => { const K = cv.kit; return viewC({ yaw: 1.5, pitch: -0.02, dist: 8.0 + 2 * Math.max(0, K.top - 1.5), at: [0.4, K.bottom - 0.45, -0.2] }, 0, 1.35); };
   function* svcCam(n, s, ez) { if (SV.cam === n) return; SV.cam = n; GLK.want = n === 'E' ? 0.06 : 0.3; yield* camTo(n === 'S2' ? V_S2() : n === 'S' ? V_S() : n === 'POL' ? V_POL() : n === 'E' ? V_E(SV.cv) : HV, s, ez); }
   // (the paint's glint: its strength now and the one it eases to (the garage's 0.3))
   const GLK = { k: 0.3, want: 0.3 }, GLD = new V3(1, 0.35, 0.1).normalize();
@@ -8061,9 +8064,9 @@ const Garage3D = (function () {
   // under the far one aimed at it
   const LIFT_H = 1.35;
   function svcPlan(cv, it) {
-    const W = svcPts(cv), K = cv.kit, rx = cv.root.position.x, P = SV.P[it] = { it, W }, zW = Math.max(W.zS, K.hw * 0.96), at = (x, y, z) => new V3(rx + x, y, z);
+    const W = svcPts(cv), K = cv.kit, rx = TTD.x + cv.root.position.x, P = SV.P[it] = { it, W }, zW = Math.max(W.zS, K.hw * 0.96), at = (x, y, z) => new V3(rx + x, y, TTD.z + z);   // (at: the car's own point in the room, the car on its table)
     const aim = (i, tool, w, t) => { const d = t.clone().sub(w), n = d.length(), L = ARM.FA + TL[tool]; d.divideScalar(n || 1); return armFor(i, tool, n > L ? w.clone().addScaledVector(d, L) : t.clone(), d); };
-    const lane = (tool, z) => { const R = TR[tool], press = FACE[tool].press, xa = Math.min(K.front - 0.3, ARM.x1 - 0.1), xb = Math.max(K.front - 1.4, K.rear + 0.4), Q = [];
+    const lane = (tool, z) => { const R = TR[tool], press = FACE[tool].press, xa = Math.min(K.front - 0.3, ARM.x1 - rx - 0.1), xb = Math.max(K.front - 1.4, K.rear + 0.4), Q = [];
       for (let x = xa; x >= xb - 1e-6; x -= 0.1) { const f = W.face(x, z, R, press) || null; if (!f || (Q.length && Math.abs(f.y - Q[Q.length - 1].f.y) > 0.06)) { if (Q.length >= 3) break; Q.length = 0; continue; } const q = W.pose(f); Q.push({ f, s: armFor(1, tool, at(q.tip.x, q.tip.y, q.tip.z), q.dir) }); }
       if (Q.length < 3) { Q.length = 0; for (let x = xa; x >= xb - 1e-6; x -= 0.1) Q.push({ f: { x, y: W.topAt(x, z, R) + 0.02 }, s: armFor(1, tool, at(x, W.topAt(x, z, R) + 0.02, z), [0, -1, 0]) }); }
       const up = (s, h) => Object.assign({}, s, { y: Math.min(ARM.Y0, s.y + h) });
@@ -8073,16 +8076,16 @@ const Garage3D = (function () {
       P.at = (x) => armFor(0, 'nozzle', at(x, W.yA + 0.08, zW + 0.24), dL);
       P.brush = lane('brush', -Math.min(0.3, Math.max(0.1, K.hw - 0.35))); SVU.uSvZ.value.y = P.brush.z;
     } else if (it === 'body') {
-      const S = at(W.xm, W.yA + 0.55, Math.min(ARM.z1[0] - 0.05, zW + 1.05)), T = (x) => at(x, W.yA, W.zS);
+      const S = at(W.xm, W.yA + 0.55, Math.min(ARM.z1[0] - TTD.z - 0.05, zW + 1.05)), T = (x) => at(x, W.yA, W.zS);
       P.scanF = aim(0, 'scanner', S, T(W.xF)); P.scanR = aim(0, 'scanner', S, T(W.xR));
       P.pol = lane('polisher', -Math.min(0.28, Math.max(0.1, K.hw - 0.4)));
       const U = SVU.uPol.value; SVU.uSvZ.value.x = P.pol.z; U.z = Math.min(P.pol.a, P.pol.b) - 0.2; U.w = Math.max(P.pol.a, P.pol.b) + 0.2;
     } else {
       const h = LIFT_H, D = P.D = at(PAN.x, W.under(PAN.x, PAN.z, TR.wrench) + h - 0.01, PAN.z);
-      const w0 = new V3(D.x + 0.05, D.y - 0.42, Math.max(ARM.z0[0], zW + 0.14));
+      const w0 = new V3(D.x + 0.05, D.y - 0.42, Math.max(ARM.z0[0], TTD.z + zW + 0.14));
       P.wr = aim(0, 'wrench', w0, D); P.stN = Object.assign({}, P.wr, { pitch: 0.02, z: Math.min(ARM.z1[0], P.wr.z + 0.3) });   // (staged beside the sill, its wrench down, while the car goes up)
       P.near = aim(0, 'wrench', w0, D.clone().add(new V3(0, -0.12, 0.12)));   // (backed off from the plug)
-      const l0 = new V3(D.x + 0.9, D.y - 0.4, -Math.max(-ARM.z1[1] + 0.3, zW + 0.14));
+      const l0 = new V3(D.x + 0.9, D.y - 0.4, TTD.z - Math.max(TTD.z - ARM.z1[1] + 0.3, zW + 0.14));
       P.lamp = aim(1, 'camera', l0, D); P.stF = Object.assign({}, P.lamp, { pitch: 0.02, z: Math.max(ARM.z0[1], P.lamp.z - 0.3) });
     }
     cue('plans.' + it); return P;
@@ -8205,8 +8208,8 @@ const Garage3D = (function () {
       // (the camera, its plan's plate: the first view, a little nearer, as the glass comes down; drifting along the car's side as the
       // paint runs down; the first view again, a little to the right, the column by the nose in the picture as it dries)
       const dC = clamp(5.6 + (K.front - K.rear) * 0.52 + Math.max(0, K.top - 1.5) * 0.6, 7.2, 9.6), yC = 0.5 + K.top * 0.3;   // (farther for a long or a tall one)
-      const VP0 = view({ at: [x0 * 0.12, yC, 0], yaw: HOME.yaw + 0.1, pitch: 0.24, dist: dC }), VP1 = view({ at: [x1 * 0.12, yC, 0], yaw: HOME.yaw - 0.08, pitch: 0.24, dist: dC });
-      const VPD = view({ at: [(K.front + DRY.x) * 0.22, 0.85 + K.top * 0.15, 0], yaw: HOME.yaw + 0.12, pitch: 0.25, dist: dC + 0.8 });
+      const VP0 = viewC({ at: [x0 * 0.12, yC, 0], yaw: HOME.yaw + 0.1, pitch: 0.24, dist: dC }), VP1 = viewC({ at: [x1 * 0.12, yC, 0], yaw: HOME.yaw - 0.08, pitch: 0.24, dist: dC });
+      const VPD = viewC({ at: [(K.front + DRY.x) * 0.22, 0.85 + K.top * 0.15, 0], yaw: HOME.yaw + 0.12, pitch: 0.25, dist: dC + 0.8 });
       chamberColor(color);
       yield* par(chamberTo(1, 1.2), armsPark(1.2), camTo(VP0, 1.2));
       const col = hexRgb(color);
