@@ -1,7 +1,7 @@
 # Kågeröd, Švedska: the game's track file from the track data (tools/kagerod/kagerod.json and its PNG grids, made by tools/proga-podatki.py).
 #   python3 -I tools/kagerod/build.py   -> js/tracks/kagerod.js (centre line, heights, names, pits, stands, terrain, land cover, scenery data)
 # Edit the names, the pits, the stands and the text here, not in the generated file. Plan: docs/nove-proge-1-0.md (A2), the track: docs/proge/kagerod.md.
-import base64, json, math, os
+import base64, json, math, os, struct
 import numpy as np
 from PIL import Image
 from scipy import ndimage
@@ -151,7 +151,12 @@ def scenery():
     for i, f in enumerate(json.load(open(KM))['farms'] if os.path.exists(KM) else []):
         kind = 0 if f['area'] < 50 else 2 if f['area'] > 320 else 1
         for x, z, l, w, deg in f['wings']: farm += [x, z, l, w, deg, kind, i]
-    return D, LC, dict(river=river, bld=bld, farm=farm)
+    # the trees within 300 m of the road where they stand and as tall as they are (tools/kagerod/drevesa.json: the 1 m canopy height map, its
+    # crowns' tops and the trees under its closed canopy): base64 of little-endian [int16 x*10, int16 z*10, uint8 height*5, uint8 crown radius*10]
+    TR = os.path.join(HERE, 'drevesa.json'); t = json.load(open(TR))['trees'] if os.path.exists(TR) else []
+    tree = base64.b64encode(b''.join(struct.pack('<hhBB', round(t[k] * 10), round(t[k + 1] * 10), min(255, round(t[k + 2] * 5)), min(255, round(t[k + 3] * 10)))
+                                     for k in range(0, len(t), 4))).decode()
+    return D, LC, dict(river=river, bld=bld, farm=farm, tree=tree)
 
 def build_track():
     hk = H[::2]; kgh = ','.join(str(int(round((v - H0) * 10))) for v in hk)   # every 10 m from the start line, decimetres above it
@@ -179,7 +184,8 @@ var TRACK_DEFS = TRACK_DEFS || [];
   // start line in 0.25 m steps), land cover (lc, 16 m cells: 0 meadows and grass, 1 the woods, 2 fields, 3 the paddock and the car parks:
   // OSM, ESA WorldCover, the canopy), and sk: the river Vege å from upstream to downstream ([x, z, ...]: OSM waterway=river; it goes under the
   // circuit twice, in culverts), the buildings by the circuit ([x, z, length, width, angle (deg), height]: OSM outlines as boxes), the farms and
-  // houses 60-470 m out (farm: [x, z, length, width, angle (deg), kind, building]: OSM outlines, by tools/kagerod/kmetije.py).
+  // houses 60-470 m out (farm: [x, z, length, width, angle (deg), kind, building]: OSM outlines, by tools/kagerod/kmetije.py), the trees within
+  // 300 m of the road (tree: base64 of [int16 x*10, int16 z*10, uint8 height*5, uint8 crown radius*10], by tools/kagerod/drevesa.py from the canopy).
   // The names: plain descriptions only (no names of people, firms, events or the circuit, nor of the castle it is named after).
   // Data: the OSM-derived data in this file under the ODbL 1.0; the heights: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and
   // © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved; the land cover:
@@ -225,7 +231,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
            sectors=json.dumps(SECTORS), dem=js(D), lc=js(LC), sk=js(SK), pts=pts)
     path = os.path.join(ROOT, 'js', 'tracks', 'kagerod.js'); open(path, 'w').write(src)
     print('wrote', path, len(src.encode()) // 1024, 'KB;', NP, 'points, %.1f m;' % LEN, len(hk), 'heights; dem', D['nx'], 'x', D['nz'], '; lc', LC['nx'], 'x', LC['nz'],
-          len(LC['rle']), 'chars; river', len(SK['river']) // 2, 'points; buildings', len(SK['bld']) // 6, '; farm wings', len(SK['farm']) // 7)
+          len(LC['rle']), 'chars; river', len(SK['river']) // 2, 'points; buildings', len(SK['bld']) // 6, '; farm wings', len(SK['farm']) // 7, '; trees', len(SK['tree']) * 3 // 4 // 6)
     for k in ('dem', 'lc', 'sk'): print('  %-4s %5d KB' % (k, len(js({'dem': D, 'lc': LC, 'sk': SK}[k]).encode()) // 1024))
 
 if __name__ == '__main__':

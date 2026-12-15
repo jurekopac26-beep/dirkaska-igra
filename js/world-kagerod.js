@@ -30,7 +30,7 @@
   // blocks of their own (the noise), birch at their edges and here and there; lone beeches and birches on the open land and by the buildings
   const KG_WOODS = {
     n: 3, geo: (k) => { const sp = k % 3, far = k >= 3; return sp === 0 ? API.nrTreeGeo(far ? 3 : 1) : API.hjTreeGeo(sp === 1 ? 0 : 2, far); },
-    cr: [0.33, 0.26, 0.3], p: [0.014, 0.9, 0.004, 0.025],
+    cr: [0.33, 0.26, 0.3], p: [0, 0, 0, 0],   // (p: the builder places none at random: kgTrees places them where they stand)
     pick(cl, R, far, x, z) {
       const P = API.NR, r = R(), r2 = R(); let sp, h;
       if (cl === 1) { const blk = P.n1(x * 0.6 - 310, z * 0.6 + 140); sp = r < 0.1 ? 2 : blk < 0.34 ? 1 : 0; h = sp === 0 ? 18 + r2 * 8 : sp === 1 ? 17 + r2 * 7 : 12 + r2 * 5; }
@@ -119,18 +119,7 @@
     }
     out.dyn.brook = { uT: { value: 0 } }; wg.addTo(root, kgWaterMat(out.dyn.brook), false, true);   // (World.update makes it flow)
     st.river = Math.round(st.river);
-    // alders along its banks where the land is open (the woods have their own trees), in clumps with gaps; within 80 m of the road, not
-    // inside its barriers (js/world.js's beech, darker)
-    const al = new IChunks(KGS === 'winter' ? kgBareGeo('alder') : API.nrTreeGeo(1), new THREE.MeshLambertMaterial({ vertexColors: true }), 512), RA = rng(5629);   // (bare in winter)
-    for (let k = 2; k < n - 2; k += 3) {
-      if (RA() < 0.35) continue;
-      const sd = RA() < 0.5 ? -1 : 1, o = sd * (BW + 1.2 + RA() * 2.2), x = pts[k][0] + nrm[k][0] * o, z = pts[k][1] + nrm[k][1] * o, q = nrNear(x, z);
-      if (nrDist(x, z) > 80 || nrLC(x, z) === 1 || (q.i >= 0 && q.dd < 4) || excluded(x, z)) continue;
-      const h = 9 + RA() * 6, cv = 0.78 + RA() * 0.12;
-      al.add(x, nrGround(x, z) - 0.1, z, RA() * TAU, h * (0.72 + RA() * 0.2), h, [cv * 0.92, cv, cv * 0.9]);
-      exclPush(x, z, 2.5); CR.avoid(x, z, 2); st.alders++;
-    }
-    al.addTo(root, true);
+    // (the alders on its banks: kgTrees, where the canopy map has them)
   }
 
   // LK.extra: the river, the buildings round the paddock (OSM outlines as boxes: the small ones as Skåne builds, a white limewashed render,
@@ -163,7 +152,44 @@
       gable(g, x, y + eave, z, L + 0.5, W + 0.6, rise, rot, rc, wc);   // (the roof a little over the walls: the eaves and the verges)
       exclPush(x, z, Math.hypot(L, W) / 2 + 3); CR.avoid(x, z, Math.hypot(L, W) / 2 + 2); st.farms = (st.farms || 0) + 1;
     }
+    kgTrees(o, st);
     return st;
+  }
+
+  // the trees round the circuit one by one, where they stand and as tall as they are (sk.tree: tools/kagerod/drevesa.py, from the 1 m
+  // canopy height map of Meta and WRI: each crown's top, the closed canopy between them filled 6-9 m apart), in place of the shared
+  // builder's trees at random by the 16 m land cover (KG_WOODS.p: none): the woods' edges, the rows along the lanes, the lone trees and the
+  // clearings as they are. The map has no species: the woods' rule picks them (LK.woods.pick: beech, spruce in blocks, birch), the ones by
+  // the river alders; the crown as wide as it is measured (a spruce's narrower). The builder's rules kept (js/world-rbring.js): within
+  // LOD.radius(260) of the road, every other one farther than LOD.radius(70) on the lower tiers, none within 3.5 m past the barriers (a few
+  // within 8 m), on the pads or a side road; near the road casting shadows, the cheaper ones past 70 m. The crowds keep clear of them
+  function kgTrees({ root, exclPush, excluded, CR, naCesti }, st) {
+    const b64 = (API.T.def.sk || {}).tree; if (!b64) return;
+    const bin = atob(b64), u = new Uint8Array(bin.length); for (let k = 0; k < u.length; k++) u[k] = bin.charCodeAt(k);
+    const dv = new DataView(u.buffer), WD = API.rbLook.kagerod.woods, N = WD.n, LOD = API.LOD, P = API.NR, R = rng(5741), mat = new THREE.MeshLambertMaterial({ vertexColors: true });
+    const tk = [...Array(N)].map((q, k) => new IChunks(WD.geo(k), mat, 128)), tf = [...Array(N)].map((q, k) => new IChunks(WD.geo(k + N), mat, 192));
+    const W = KGS === 'winter', al = [new IChunks(W ? kgBareGeo('alder') : API.nrTreeGeo(1), mat, 128), new IChunks(W ? kgBareGeo('alder', true) : API.nrTreeGeo(3), mat, 192)];
+    const rN = LOD.radius(70), rF = LOD.radius(260); let n = 0, na = 0;
+    for (let k = 0; k + 5 < u.length; k += 6) {
+      const x = dv.getInt16(k, true) / 10, z = dv.getInt16(k + 2, true) / 10, h = u[k + 4] / 5, r = u[k + 5] / 10, r1 = R(), r2 = R(), rot = R() * TAU, cv = 0.86 + R() * 0.28, ca = cv * (0.95 + R() * 0.1), cb = cv * (0.95 + R() * 0.1);
+      const rd = nrDist(x, z); if (rd > rF || (rd > rN && (k / 6) & 1)) continue;
+      if (rd < 48) { const nn = nrNear(x, z); if (nn.i >= 0 && nn.dd < 3.5) continue; if (nn.i >= 0 && nn.dd < 8 && r1 < 0.4) continue; }
+      if (excluded(x, z) || P.pad(x, z, 0) !== 0 || naCesti(x, z, 0)) continue;
+      const y = nrGround(x, z) - 0.1, far = rd > 70, wmax = 2.2 * r + 1;
+      if (kgRiv && kgRiv.size && kgRivDist(x, z) < 8) {   // by the river: an alder (its crown as measured)
+        const hgt = h, wid = Math.min(hgt * (0.72 + r2 * 0.2), wmax); al[far ? 1 : 0].add(x, y, z, rot, wid, hgt, W ? [ca, cv, cb] : [cv * 0.92, cv, cv * 0.9]);
+        API.nrShade(x, z, wid * 0.3, 1); na++;
+      } else {
+        const t = WD.pick(nrLC(x, z), R, far, x, z), sp = t[0];
+        const hgt = sp === 4 ? h * 0.55 : h, wid = Math.min(sp === 4 ? hgt * 0.9 : hgt * t[2] / t[1], sp === 4 ? 99 : wmax);   // (the young beech under the old ones' crowns)
+        (far ? tf : tk)[sp].add(x, y, z, rot, wid, hgt, [ca, cv, cb]); API.nrShade(x, z, wid * WD.cr[sp], 1);
+      }
+      if (rd < 40) { exclPush(x, z, 1.2); CR.avoid(x, z, Math.max(1, Math.min(r * 0.5, 3))); }   // (the crowds by the road keep out from under them)
+      n++;
+    }
+    for (const t of tk.concat(al[0])) t.addTo(root, true);
+    for (const t of tf.concat(al[1])) t.addTo(root, false);
+    st.trees = n; st.alders = na;
   }
 
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
