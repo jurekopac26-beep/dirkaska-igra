@@ -50,6 +50,12 @@
     }
     return o;
   }
-  const api = { IDS, KINDS, NIGHT, DAWN, DUSK, has, urnik, sunShare, day, at };
+  // the share of the grip that snow and hail on the road leave (on top of the rain's own): thin snow 0.7, deeper 0.58, deep 0.46 (a road
+  // packed with snow: Core's COLD.snow 0.45); hail on a wet road 0.8. Exactly 1 without them
+  function grip(w) {
+    const sn = w ? clamp(w.snow || 0, 0, 3) : 0, h = w ? clamp(w.hail || 0, 0, 1) : 0;
+    return (1 - 0.3 * Math.min(1, sn) - 0.12 * Math.max(0, sn - 1)) * (1 - 0.2 * h);
+  }
+  const api = { IDS, KINDS, NIGHT, DAWN, DUSK, has, urnik, sunShare, day, at, grip };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.VremeUrnik = api;
 })(typeof window !== 'undefined' ? window : this);

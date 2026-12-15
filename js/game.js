@@ -4622,7 +4622,8 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     }
     const st = !!w.storm; if (st !== V.storm) { V.storm = st; race.storm = st; Render.setStorm(st); }
     const bw = !!w.bow; if (bw !== V.bow) { V.bow = bw; Render.rainbow(bw); }
-    V.k = w.k; V.w = w;   // (the piece under way and its strength, prep, hail, snow: for the effects to come and the tests)
+    if (race.wst) race.wst.vg = VremeUrnik.grip(w);   // (snow and hail on the road: less grip, Core _weather; the only change of the driving)
+    V.k = w.k; V.w = w; Render.setVreme(w);   // (the piece under way and its strength, prep, hail, snow: for the effects to come and the tests)
   }
   // sector times on the HUD (Race._sectors: a circuit's TV sectors; Race._thirds elsewhere): the cells of the lap under way; purple: the
   // fastest of anyone (in qualifying: faster than every rival's lap so far), green: the player's best of this race, yellow: slower. The time
