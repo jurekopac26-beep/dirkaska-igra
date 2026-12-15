@@ -572,7 +572,7 @@
     const h = G.pick(x, y); G.sound(S.sound);
     if (!h) { closeMenu(); return; }
     if (h.kind === 'lift') { const m0 = !!menu; closeMenu(); if (!(m0 && G.under)) G.lift(); return; }   // (under the car with a menu open: the tap closes the menu first)
-    if (h.kind === 'und') { closeMenu(); undWh = h.key === 'und:kolesa'; return; }   // (under the car: a wheel shows the two of »Kolesa«)
+    if (h.kind === 'und') { if (h.key === 'und:kolesa' && !UND_TAGS && EL.gume) { openMenu({ el: 'gume', key: null, car: true }); return; } closeMenu(); undWh = h.key === 'und:kolesa'; return; }   // (under the car: a wheel shows the two of »Kolesa«)
     // (a head lamp on the car (Kolibri, 15. 12.: each lamp on its own): the first tap lights it and opens the lamps' menu, the second puts
     // it out and closes the menu, a third lights it again; kept for the car till another comes, Garage3D.lamp)
     if (h.lamp != null && G.lamp) { const on = !G.lampT(h.lamp); G.lamp(h.lamp, on); if (!on) { closeMenu(); return; } }
@@ -857,9 +857,11 @@
   /* the tags of the view from under the car (N18, 15. 12.): with the car up on the lift and the camera under it every part seen from below
      that can be changed has its tag at the screen's edge, in the bay's style, a line to the part; a tag tapped opens the part's menu,
      »Kolesa« is one tag for the rims and the tyres (tapped: the two to choose from). Down each edge in the parts' order: no line crosses. */
+  const UND_TAGS = false;
   const UFREE = { top: 122, bot: 0 }; let undBox = null, undSig = '', undWh = false;
   function underTags() {
-    const ms = (G.underMarks ? G.underMarks() : []).filter((q) => q.el === 'kolesa' ? EL.platisca && EL.gume : EL[q.el]);
+    // (the user, 15. 12. late: under the car no tags and no lines, as under the bonnet; the parts themselves are tapped. UND_TAGS keeps the tags' code for a later say)
+    const ms = (UND_TAGS && G.underMarks ? G.underMarks() : []).filter((q) => q.el === 'kolesa' ? EL.platisca && EL.gume : EL[q.el]);
     if (!ms.length) { undWh = false; if (undBox && undSig) { undBox.innerHTML = ''; undSig = ''; } return; }
     if (!undBox) { undBox = document.createElement('div'); undBox.className = 'g-bay g-und'; $('g-menu').parentNode.insertBefore(undBox, $('g-menu'));
       for (const ev of ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'mousedown', 'mouseup']) undBox.addEventListener(ev, (e) => { if (e.target.closest('[data-und]')) e.stopPropagation(); });
