@@ -460,6 +460,7 @@
   }
   // a part's preview (decision 9, 14. 12. 2026, »Ko uporabnik klikne jeklena naj se vrata spremenijo v jeklena«): the five parts of the car
   // shown with the chosen tile at once; NAZAJ, another car or KUPI: the car as it is back first (KUPI's arms then fit it)
+  const LONG_FIT = { on: false };   // (D, mašina B 15. 12.: ob »Kupi« vedno kratko; dolge predstave samo za teste)
   const PV_EL = ['vrata', 'zarometi', 'krilo', 'platisca', 'ogledala', 'zatemnitev', 'auspuh', 'aero', 'zadnje_luci', 'maska', 'nalepke', 'celjusti', 'zmigavci', 'luc_pod_avtom', 'gume'];   // (A7, pregled 15. 12.: vsak viden del takoj na avtu)   // (zatemnitev: the windows' tint, A2 15. 12.)
   let pvK = null;
   function pvOn(el, v) {
@@ -489,7 +490,11 @@
     lastFit = name;
     // (a tyre or a rim: an arm puts it on, from the regal when it stands there, else off the trolley; KONČANO when it is on)
     // (D, mašina B: vsak del kratko, ≈ 2 s; dolge predstave z rokami ostanejo v garage3d za kasneje)
-    G.fitQuick(el, spec(S.car));
+    if (!LONG_FIT.on) { G.fitQuick(el, spec(S.car)); return; }
+    // (the long shows by the ring's arms: kept, only for the tests now — __garage.longFit = true)
+    if (el === 'gume' || el === 'platisca') { const key = v ? keyOfOpt(el, v[0], v[1]) : null; G.fit(el, spec(S.car), { src: key && key.startsWith('rgl:') ? key : null }); return; }
+    const key = v ? keyOfOpt(el, v[0], v[1], from) : null, lvc = !!k && L1[k] !== L0[k], sp = spec(S.car), real = (w) => w && !isStock(el, w) ? w : null; if (lvc) sp.upg = L0;
+    G.fitPart(el, sp, { src: key, from: real(was) ? optN(was) : 0, to: real(v) ? optN(v) : 0, fromK: slotOf(el, real(was)), toK: slotOf(el, real(v)), up: lvc ? [k, L1[k]] : null });
   }
   let lastFit = null, lastCost = 0;
   // PREJ/POTEM (the plates' common end): when the show is over, a button shows the car as it was before the part or the paint and
@@ -910,7 +915,7 @@
       run = false; G.frame(0.016);
       setTimeout(() => { $('g-load').classList.add('done'); try { parent.__garageReady(); } catch (_) { } warm(12); }, 0);
     } else { looping = true; requestAnimationFrame((t) => { last = t; loop(t); setTimeout(() => { $('g-load').classList.add('done'); if (!S.guide && !hold) guide(0); }, 400); }); }
-    window.__garage = { get chip() { return lastChip; }, get S() { return S; }, get gameCar() { return GAME_CAR; }, ORDER, G, vetMoney, onAct, onTap, pickCar, zaProgo, doService, doPaint, buy, rent, rentOf, paintPrice, cabinet, fit, levels, price, findOpt, openMenu, closeMenu, tile, buyMenu, guide, get menu() { return menu; }, thumbs: () => thumbs, render, REGAL, DRAWER,
+    window.__garage = { get longFit() { return LONG_FIT.on; }, set longFit(b) { LONG_FIT.on = !!b; }, get chip() { return lastChip; }, get S() { return S; }, get gameCar() { return GAME_CAR; }, ORDER, G, vetMoney, onAct, onTap, pickCar, zaProgo, doService, doPaint, buy, rent, rentOf, paintPrice, cabinet, fit, levels, price, findOpt, openMenu, closeMenu, tile, buyMenu, guide, get menu() { return menu; }, thumbs: () => thumbs, render, REGAL, DRAWER,
       set hold(v) { hold = !!v; }, advance(sec) { for (let t = 0; t < sec; t += 1 / 30) G.frame(1 / 30, true); G.frame(0.0001); } };
   }
 

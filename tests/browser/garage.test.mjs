@@ -26,6 +26,7 @@ try {
   page.on('requestfailed', r => errors.push('request failed: ' + r.url()));
   await page.goto(srv.base + '/garaza.html');
   await page.waitForFunction(() => window.__garage && Garage3D.ready, null, { timeout: 180000 });
+  await page.evaluate(() => { __garage.longFit = true; });   // (the long shows by the arms below; the user's »Kupi« is short, D 15. 12.: checked at the end)
   // the buttons of the cars before and after: their pictures there at once, the page opened (drawn with the page, not waited for)
   const btnPics = () => page.evaluate(() => { const O = __garage.ORDER, i = O.indexOf(__garage.S.car), t = __garage.thumbs();
     return [[O[(i - 1 + O.length) % O.length], 'g-prev'], [O[(i + 1) % O.length], 'g-next']].map(([id, el]) => { const m = document.querySelector('#' + el + ' .th img'), c = __garage.S.cars[id].color;
@@ -794,6 +795,39 @@ try {
     await page.waitForFunction(() => window.__game && __game.screen === 'track', null, { timeout: 180000 });
     const t = await page.evaluate(() => ({ screen: __game.screen, car: Core.MODELS[__game.S.car].id, url: location.search }));
     T.check(`the garage's Izberi progo on the player's car (${g0.mine}): the game's track screen with it (the address plain again)`, t.screen === 'track' && t.car === g0.mine && t.url === '', JSON.stringify(t));
+  }
+  // #382 A1–A7 (the spec checked in the browser 15. 12.): a tap lights only its part, its menu; the user's »Kupi« short (D, mašina B)
+  {
+    const pa = await ctx.newPage(); const errA = []; pa.on('pageerror', e => errA.push(e.message));
+    await pa.setViewportSize({ width: 390, height: 845 }); await pa.goto(srv.base + '/garaza.html');
+    await pa.waitForFunction(() => window.__garage && Garage3D.ready, null, { timeout: 180000 });
+    const A = await pa.evaluate(async () => { const g = __garage; document.querySelector('#g-guide').className = 'g-guide'; g.closeMenu(); g.hold = true; g.pickCar('kolibri');
+      const adv = async (s) => { let t = 0; do { g.advance(0.25); t += 0.25; await new Promise(r => setTimeout(r, 0)); } while ((t < s || Garage3D.busy) && t < 200); return t; };
+      const find = (f) => { for (let y = 150; y < 600; y += 4) for (let x = 10; x < 385; x += 4) { const h = Garage3D.pick(x, y); if (h && f(h)) return [x, y]; } return null; };
+      const st = () => ({ menu: g.menu && g.menu.el, tap: Garage3D.tapState, toast: (document.querySelector('.g-toast.on, #g-toast.on') || {}).textContent || '' });
+      const tap = async (f, s = 1.5) => { g.closeMenu(); await adv(0.75); const p = find(f); if (!p) return null; const h = Garage3D.pick(...p); g.onTap(...p); await adv(s); return Object.assign({ h }, st()); };
+      const R = {}; await adv(2);
+      R.a1 = await tap(h => h.lamp != null, 1); if (R.a1) { R.a1.on = Garage3D.lampT(R.a1.h.lamp); const p = find(h => h.lamp === R.a1.h.lamp); g.onTap(...p); await adv(1); R.a1b = Object.assign({ on: Garage3D.lampT(R.a1.h.lamp) }, st()); }
+      const w0 = JSON.stringify(Garage3D.winState); R.a2 = await tap(h => h.key === 'car:win'); if (R.a2) R.a2.win = w0 !== JSON.stringify(Garage3D.winState);
+      R.a3 = await tap(h => h.key === 'car:door'); if (R.a3) R.a3.opened = !!Garage3D.opened;
+      R.a4 = await tap(h => h.key === 'car:wheel'); if (R.a4) { g.onTap(5, 840); await adv(1.5); R.a4b = st(); }
+      R.a5 = await tap(h => h.el === 'krilo' || h.part === 'wing', 2);
+      R.a6 = await tap(h => h.key === 'car:el' && h.el === 'ogledala', 1) || await tap(h => h.key === 'car:el' && h.el !== 'krilo', 1);
+      R.a6d = await tap(h => h.kind === 'drw', 1);
+      const m = g.menu; if (m) { const s0 = JSON.stringify(m.sel); g.tile(m.sel && m.sel[0] || 0, ((m.sel && m.sel[1]) || 0) + 1 & 3); await adv(0.5); R.a7 = { s0, s1: JSON.stringify(g.menu && g.menu.sel), prev: Garage3D.previewed };
+        const c = g.S.cars[g.S.car]; c.own = true; g.S.money = 1e7; g.longFit = false; g.buyMenu(); let t = 0; while (Garage3D.busy && t < 30) { g.advance(0.1); t += 0.1; await new Promise(r => setTimeout(r, 0)); } R.a7.busyT = +t.toFixed(1); R.a7.chip = g.chip ? JSON.stringify(g.chip) : ''; g.longFit = true; }
+      for (const k in R) if (R[k] && R[k].h) R[k].h = { kind: R[k].h.kind, key: R[k].h.key, el: R[k].h.el };
+      return R; });
+    const J = (o) => JSON.stringify(o);
+    const a1 = A.a1, a1b = A.a1b; T.check('A1 a lamp tapped: on, the lamps\' menu, the car dark and only the lamp lit; tapped again: off, the menu shut', !!a1 && a1.on && /^(zarometi|zadnje_luci)$/.test(a1.menu) && a1.tap.dim && !a1.tap.lit && a1.tap.own > 0 && !!a1b && !a1b.on && !a1b.menu, J({ a1, a1b }));
+    T.check('A2 a door\'s window tapped: down or up, the windows\' menu, only the window lit', !!A.a2 && A.a2.win && A.a2.menu === 'zatemnitev' && A.a2.tap.dim && !A.a2.tap.lit && A.a2.tap.own > 0, J(A.a2));
+    T.check('A3 a door tapped: open, the doors\' menu', !!A.a3 && A.a3.opened && A.a3.menu === 'vrata', J(A.a3));
+    T.check('A4 a wheel tapped: the tyres\' menu, the 4 wheels out and lit; a tap elsewhere: the menu shut, the wheels back', !!A.a4 && A.a4.menu === 'gume' && A.a4.tap.wheels > 0.9 && !!A.a4b && !A.a4b.menu && A.a4b.tap.wheels < 0.1, J({ a4: A.a4, a4b: A.a4b }));
+    T.check('A5 the wing tapped: the wing\'s menu, the car dark and only the wing lit', !!A.a5 && A.a5.menu === 'krilo' && A.a5.tap.dim && !A.a5.tap.lit && A.a5.tap.own > 0, J(A.a5));
+    T.check('A6 a mirror (or another part) tapped: only it lit and its menu; a drawer tapped: its menu, the drawer lit, no word to buy the car first', !!A.a6 && !!A.a6.menu && A.a6.tap.own > 0 && !A.a6.tap.lit && !!A.a6d && !!A.a6d.menu && A.a6d.tap.drw > 0 && !/Najprej kupi avto/.test(A.a6d.toast), J({ a6: A.a6, a6d: A.a6d }));
+    T.check('A7 another tile: chosen and seen on the car at once; »Kupi«: the short machine (≈ 2 s, at most 3 s), KONČANO', !!A.a7 && A.a7.s0 !== A.a7.s1 && !!A.a7.prev && A.a7.busyT > 0.5 && A.a7.busyT <= 3, J(A.a7));
+    T.check('A: no page errors', !errA.length, errA.slice(0, 3).join(' | '));
+    await pa.close();
   }
   T.check('no page errors in the game and back', !errors.length, errors.slice(0, 5).join(' | '));
   await ctx.close();
