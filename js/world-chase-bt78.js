@@ -104,8 +104,8 @@
      pasture and the mown silage, bare sand now and then, the pines' needles where the woods come up (land cover 1), tufts of the coastal
      grass and the rushes in the damp patches. ---- */
   const PB = {
-    sand: [[0.74, 0.68, 0.52], [0.78, 0.71, 0.55]], worn: [[0.56, 0.52, 0.4], [0.6, 0.55, 0.42]],
-    grass: [[0.38, 0.51, 0.22], [0.41, 0.53, 0.24]], grassD: [[0.29, 0.42, 0.17], [0.32, 0.45, 0.18]], dry: [[0.54, 0.54, 0.31], [0.58, 0.56, 0.34]],
+    sand: [[0.58, 0.55, 0.4], [0.62, 0.58, 0.43]], worn: [[0.56, 0.52, 0.4], [0.6, 0.55, 0.42]],
+    grass: [[0.38, 0.51, 0.22], [0.41, 0.53, 0.24]], grassD: [[0.29, 0.42, 0.17], [0.32, 0.45, 0.18]], dry: [[0.42, 0.48, 0.24], [0.45, 0.5, 0.26]],
     silage: [[0.47, 0.53, 0.27], [0.5, 0.55, 0.29]], coast: [[0.44, 0.53, 0.26], [0.66, 0.63, 0.4]], rush: [[0.3, 0.42, 0.19], [0.36, 0.46, 0.22]],
     needle: [[0.46, 0.35, 0.22], [0.5, 0.38, 0.24]],
   };
@@ -117,7 +117,7 @@
       if (r < 0.22) return { k: 'p', r: (1.3 + R() * 1.7) * w, col: C3(R, PB.dry[0], PB.dry[1]) };   // (the coastal grass, dry)
       if (r < 0.42) return { k: 'p', r: (1.3 + R() * 1.7) * w, col: C3(R, PB.grassD[0], PB.grassD[1]) };   // (the coastal grass, damp)
       if (r < 0.56) return { k: 'p', r: (1.4 + R() * 1.8) * w, col: C3(R, r < 0.49 ? PB.silage[0] : PB.grass[0], r < 0.49 ? PB.silage[1] : PB.grass[1]) };   // (pasture, silage)
-      if (r < 0.62) return { k: 'p', r: (0.8 + R() * 1.0) * w, col: C3(R, PB.sand[0], PB.sand[1]) };   // (bare sand)
+      if (r < 0.59) return { k: 'p', r: (0.8 + R() * 1.0) * w, col: C3(R, PB.sand[0], PB.sand[1]) };   // (bare sand, now and then)
       if (r < 0.9) return { k: 't', w: 0.3, h: 0.4, col: TC(R, PB.coast[0], PB.coast[1]) };   // (coastal grass tufts)
       return { k: 't', w: 0.26, h: 0.6, col: TC(R, PB.rush[0], PB.rush[1]) }; } };   // (rushes)
   const pembrey = (ctx) => {

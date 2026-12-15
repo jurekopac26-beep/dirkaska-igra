@@ -53,8 +53,8 @@
 
   /* ---- Pembrey (the shared circuit builder, js/world-rbring.js: its look's extra chained) ---- */
   const PB = {
-    grass: [[0.38, 0.51, 0.22], [0.41, 0.53, 0.24]], grassD: [[0.29, 0.42, 0.17], [0.32, 0.45, 0.18]], dry: [[0.54, 0.54, 0.31], [0.58, 0.56, 0.34]],
-    sand: [[0.74, 0.68, 0.52], [0.78, 0.71, 0.55]], damp: [[0.6, 0.55, 0.43], [0.64, 0.58, 0.45]], pale: [[0.82, 0.77, 0.62], [0.85, 0.8, 0.66]],
+    grass: [[0.38, 0.51, 0.22], [0.41, 0.53, 0.24]], grassD: [[0.29, 0.42, 0.17], [0.32, 0.45, 0.18]], dry: [[0.42, 0.48, 0.24], [0.45, 0.5, 0.26]],
+    sand: [[0.58, 0.55, 0.4], [0.62, 0.58, 0.43]], damp: [[0.6, 0.55, 0.43], [0.64, 0.58, 0.45]], pale: [[0.82, 0.77, 0.62], [0.85, 0.8, 0.66]],
     coast: [[0.44, 0.53, 0.26], [0.66, 0.63, 0.4]], rush: [[0.3, 0.42, 0.19], [0.36, 0.46, 0.22]], needle: [[0.46, 0.35, 0.22], [0.5, 0.38, 0.24]],
   };
   const pembrey = (ctx) => {
@@ -113,7 +113,7 @@
     const pas = outer(root, matV, nrGround, nrNear, nrLC, badP, 39103, { loop: true, step: 6, n: 1, share: 0.5, from: 10, to: 55, drop: 4, maxSl: 1.1, skipLC,
       put: (soft, gT, x, y, z, o, R, c) => { const u = R(), k = 1 + 0.5 * Math.min(1, (o - 10) / 45);
         const Pp = c === 1 ? P(R, PB.needle[0], PB.needle[1], 1.6 * k, 1.4 * k) : u < 0.4 ? P(R, PB.dry[0], PB.dry[1], 1.6 * k, 1.6 * k)
-          : u < 0.8 ? P(R, PB.grassD[0], PB.grassD[1], 1.6 * k, 1.6 * k) : P(R, PB.sand[0], PB.sand[1], 1.2 * k, 1.0 * k);
+          : u < 0.9 ? P(R, PB.grassD[0], PB.grassD[1], 1.6 * k, 1.6 * k) : P(R, PB.sand[0], PB.sand[1], 1.2 * k, 1.0 * k);   // (bare sand one in ten)
         soil(soft, gT, x, z, Pp.r, Pp.col, R, 0.06); return 'pas'; } }, {});
     if (ctx.out) { ctx.out.robBt39 = st; ctx.out.bregBt39 = breg; ctx.out.pasBt39 = pas; }
   };
