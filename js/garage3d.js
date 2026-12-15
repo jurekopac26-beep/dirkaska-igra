@@ -8499,8 +8499,7 @@ const Garage3D = (function () {
     drawer(el) { DRW.want = el ? DRW.els.indexOf(el) : -1; },
     // (the confirmed look, 14. 12. 2026: the cabinet's top without the maquettes, their lamps and the padlock (js/garage-videz.js puts the
     // monitors there); they stay things to tap)
-    redraw() { shadowDirty = 2; },
-    monitorTex() { return monTexObj || monitorTex(); },   // (the game's own screen picture, the telemetry: js/garage-videz.js's »classic« screens)   // (a thing added to the scene from outside, js/garage-videz.js: its shadow and the picture drawn again)
+    redraw() { shadowDirty = 2; },   // (a thing added to the scene from outside, js/garage-videz.js: its shadow and the picture drawn again)
     hideFront(v) { const F = FRONT; F.hide = !!v; for (const sp of F.sprites) { sp.visible = sp.visible && !F.hide; } if (F.lockM) F.lockM.visible = !!F.lock[2] && !F.hide; },
     // (the picture lowered by px (eased): a drawer's menu at the top, the drawer seen under it; 0 back)
     drop(px) { SHIFT.dw = Math.max(0, px || 0); }, get dropped() { return SHIFT.dn; },

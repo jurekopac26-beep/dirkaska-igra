@@ -19,6 +19,7 @@
     Dr: 0.04444396210421689, sh_bv: 0.019752872046318617, base_w: 0.2978980015485427, base_d: 0.21073845364416174, base_h: 0.012,
     base_z: -0.0521722213158588, base_r: 0.0370366350868474 }, m));
   const SCREENS = ['assets/garaza/zaslon-levo.webp', 'assets/garaza/zaslon-desno.webp'];
+  const CLASSIC = ['assets/garaza/zaslon-levo-klasicno.webp', 'assets/garaza/zaslon-desno-klasicno.webp'];   // (the classic style, koordinacija 15. 12.)
   const GV = { ready: false };
   const __scout = (function () {
     const H = 0.9715;                                   // višina vrha omare (PC.H)
@@ -168,11 +169,24 @@
     }
     function lit() { for (const [m, k] of st.keep) m.material = k; st.keep.clear(); }
     function show(v) { for (const r of st.roots) r.visible = v; for (const d of st.decals) d.visible = v; }
-    // the screens' style: 3D (the pictures, as built) or »classic« (the game's own screen picture, Garage3D.monitorTex: the telemetry); both
-    // screens together (koordinacija 15. 12.: a tap anywhere on the left or the right screen switches both, a second tap back)
+    // the screens' style: 3D (the pictures, as built) or »classic« (the chosen classic pictures, CLASSIC: left, right in st.screens' order,
+    // loaded once, their sampling as the 3D picture's); both screens together (koordinacija 15. 12.: a tap anywhere on the left or the
+    // right screen switches both, a second tap back)
+    let clTex = null;
+    function classicTex(i, t3) {
+      if (!clTex) clTex = CLASSIC.map((u) => { const t = new THREE.Texture(), im = new Image(); t.image = im;
+        im.onload = () => { t.needsUpdate = true; Garage3D.redraw(); }; im.src = u; return t; });
+      const t = clTex[i % clTex.length];
+      if (t3 && !t.__ok) { t.__ok = true;   // (r128: a texture has no userData)
+        for (const k of ['flipY', 'anisotropy', 'wrapS', 'wrapT', 'minFilter', 'magFilter', 'generateMipmaps']) t[k] = t3[k];
+        if ('colorSpace' in t3) t.colorSpace = t3.colorSpace; if ('encoding' in t3) t.encoding = t3.encoding;
+        t.repeat.copy(t3.repeat); t.offset.copy(t3.offset); if (t.image.complete && t.image.naturalWidth) t.needsUpdate = true; }
+      return t;
+    }
     function setClassic(v) {
-      st.classic = !!v; const ct = v && Garage3D.monitorTex ? Garage3D.monitorTex() : null;
-      for (const pm of st.screens) { if (!pm.userData.map3d) pm.userData.map3d = pm.material.map; pm.material.map = ct || pm.userData.map3d; pm.material.needsUpdate = true; }
+      st.classic = !!v;
+      st.screens.forEach((pm, i) => { if (!pm.userData.map3d) pm.userData.map3d = pm.material.map;
+        pm.material.map = v ? classicTex(i, pm.userData.map3d) : pm.userData.map3d; pm.material.needsUpdate = true; });
       Garage3D.redraw(); return st.classic;
     }
     const _rc = new THREE.Raycaster(), _v2 = new THREE.Vector2();
@@ -203,7 +217,8 @@
       if (d.glow) mk(f32(d.glow), THREE.AdditiveBlending, 6);
       return st.decals.length;
     }
-    return { build, clear, matte, lit, show, decals, setClassic, hit, st };
+    const preload = () => st.screens.forEach((pm, i) => classicTex(i, pm.material.map));   // (the classic pictures loaded with the 3D ones)
+    return { build, clear, matte, lit, show, decals, setClassic, hit, preload, st };
   })();
 
   ((out) => {
@@ -879,7 +894,7 @@
     requestAnimationFrame(() => { GV.fade = fade(); Garage3D.redraw(); });   // (after garage.js's resize(): the picture as it is placed)
     Garage3D.redraw();
     Promise.all(SCREENS.map((u) => { const im = new Image(); im.src = u; return im.decode().then(() => im); }))
-      .then((imgs) => { __mon.build(MONS, imgs, { shellRefl: 0.24, neck_w: 0.0805 }); if (__mon.st.classic) __mon.setClassic(true); Garage3D.redraw(); })
+      .then((imgs) => { __mon.build(MONS, imgs, { shellRefl: 0.24, neck_w: 0.0805 }); __mon.preload(); if (__mon.st.classic) __mon.setClassic(true); Garage3D.redraw(); })
       .catch(() => { });
   }
   GV.mon = __mon; GV.scout = __scout;
@@ -887,7 +902,9 @@
   GV.classic = () => !!__mon.st.classic;
   const pick0 = Garage3D.pick;
   Garage3D.pick = function (x, y) {
-    const h = pick0.apply(this, arguments); if (h && h.kind === 'car') return h;
+    const h = pick0.apply(this, arguments); if (h && h.kind === 'car') return h;   // (the car in front first)
+    if (h && h.kind === 'mq') { const b = Garage3D.box(h.key);   // a maquette (hidden, still a thing to tap) over a screen: only the middle third of its box is its own
+      if (!b || (Math.abs(x - b.x - b.w / 2) < b.w / 6 && Math.abs(y - b.y - b.h / 2) < b.h / 6)) return h; }
     if (__mon.hit(x, y)) { __mon.setClassic(!__mon.st.classic); return { key: 'zaslon', kind: 'zaslon' }; }
     return h;
   };

@@ -66,15 +66,15 @@ try {
     await page.waitForFunction(() => { const c = document.getElementById('g-gl'), r = document.getElementById('g-stage').getBoundingClientRect(), pr = Math.min(window.devicePixelRatio || 1, 2);
       return c.width === Math.floor(Math.max(2, r.width) * pr) && c.height === Math.floor(Math.max(2, r.height) * pr); }, null, { polling: 100, timeout: 60000 });
     await page.waitForTimeout(ms); };
-  // the screens (koordinacija 15. 12.): a tap on the left screen switches both from 3D to the classic picture (the game's own), a tap on
+  // the screens (koordinacija 15. 12.): a tap on the left screen switches both from 3D to the classic pictures (the chosen ones, assets/garaza/zaslon-*-klasicno.webp), a tap on
   // the right one back; no menu opens
   { await page.waitForFunction(() => window.GarageVidez && GarageVidez.mon.st.screens.length === 2, null, { timeout: 60000 });
     const z = await page.evaluate(async () => { const M = GarageVidez.mon.st, c = Garage3D.camera, el = Garage3D.renderer.domElement, v = new THREE.Vector3(), fr = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
       const at = (m) => { m.getWorldPosition(v); v.project(c); return [(v.x + 1) / 2 * el.clientWidth, (1 - v.y) / 2 * el.clientHeight]; }, maps = () => M.screens.map(m => m.material.map);
       const a = maps(), out = { d3: GarageVidez.classic() }; __garage.closeMenu(); __garage.onTap(...at(M.screens[0])); await fr();
-      const b = maps(); out.cl = GarageVidez.classic(); out.both = b[0] === b[1] && b[0] !== a[0] && b[1] !== a[1]; out.menu = !!__garage.menu;
+      const b = maps(); out.cl = GarageVidez.classic(); out.both = b[0] !== a[0] && b[1] !== a[1] && b[0] !== b[1] && b.every(t => /klasicno/.test(t.image && t.image.src)); out.menu = !!__garage.menu;
       __garage.onTap(...at(M.screens[1])); await fr(); const d = maps(); out.back = !GarageVidez.classic() && d[0] === a[0] && d[1] === a[1]; return out; });
-    T.check('the screens: a tap on the left one switches both from 3D to classic (the game\'s own picture), no menu; a tap on the right one both back to 3D', z.d3 === false && z.cl && z.both && !z.menu && z.back, JSON.stringify(z)); }
+    T.check('the screens: a tap on the left one switches both from 3D to classic (the chosen pictures, left and right), no menu; a tap on the right one both back to 3D', z.d3 === false && z.cl && z.both && !z.menu && z.back, JSON.stringify(z)); }
   const menuDom = () => page.evaluate(() => { const m = document.getElementById('g-menu'); return { on: m.classList.contains('on'), bot: m.classList.contains('bot'), tabs: [...m.querySelectorAll('.g-mt button')].map(b => [b.querySelector('b').textContent, b.querySelector('small').textContent.replace(/\u00a0/g, ' '), b.classList.contains('sel')]),
     tiles: [...m.querySelectorAll('.g-tl')].map(b => ({ n: b.querySelector('b') ? b.querySelector('b').textContent : b.getAttribute('aria-label'), p: b.querySelector('i') ? b.querySelector('i').textContent.replace(/\u00a0/g, ' ') : '', sel: b.classList.contains('sel'), fit: b.classList.contains('fit'), old: !!b.querySelector('s') })),
     buy: m.querySelector('.buy') && m.querySelector('.buy').textContent.replace(/\u00a0/g, ' '), can: m.querySelector('.buy') && !m.querySelector('.buy').disabled, stock: !!m.querySelector('[data-mact="stock"]'), rect: m.getBoundingClientRect().toJSON() }; });
