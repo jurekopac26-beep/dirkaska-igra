@@ -118,6 +118,22 @@
     x.putImageData(img, 0, 0);
     const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
   }
+  // ---- the flat roofs' covering (128 px a repeat at 8 m, tileable; near white, tinted by the vertex colours): its grain (2 px pebbles,
+  // ~12 cm), the puddles' and the moss's patches of ~1 m and of ~4 m, a shade apart. OSM tags no flat roof's roof:material along the route,
+  // so the same grain under the gravel, the sedum of the green roofs and the foil (docs/proge/zurich.md, Približki) ----
+  function zhGravelTex() {
+    const S = 128, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), img = x.createImageData(S, S), d = img.data, r = rng(1241);
+    const sm = (t) => t * t * (3 - 2 * t), pn = (i, j, n, sd) => {   // (periodic value noise: n cells a repeat)
+      const u = i * n / S, v = j * n / S, a = Math.floor(u), b = Math.floor(v), fu = sm(u - a), fv = sm(v - b), h = (p, q) => crH(((p % n) + n) % n, ((q % n) + n) % n, sd);
+      return (h(a, b) * (1 - fu) + h(a + 1, b) * fu) * (1 - fv) + (h(a, b + 1) * (1 - fu) + h(a + 1, b + 1) * fu) * fv; };
+    const peb = new Float32Array((S / 2) * (S / 2)); for (let k = 0; k < peb.length; k++) peb[k] = r();
+    for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) {
+      const o = (j * S + i) * 4, k = 0.78 + 0.1 * pn(i, j, 8, 51) + 0.08 * pn(i, j, 2, 52) + (peb[(j >> 1) * (S / 2) + (i >> 1)] - 0.5) * 0.16 + (r() - 0.5) * 0.04;
+      const v = Math.max(0, Math.min(255, Math.round(255 * k))); d[o] = v; d[o + 1] = v; d[o + 2] = v; d[o + 3] = 255;
+    }
+    x.putImageData(img, 0, 0);
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
+  }
   const RUV = [(u, v) => [u / 1.6, v / 1.6], (u, v) => [u, v], (u) => [u / 4, ZRS]];   // (the tiles, the slate, the seams: metres along the eave and up the slope to the texture)
   const flat2 = (fl) => { const p = []; for (let k = 0; k + 1 < fl.length; k += 2) p.push([fl[k], fl[k + 1]]); return p; };
   function obb(pts) {   // the oriented box of a footprint along its longest wall
@@ -430,7 +446,7 @@
       }
     });
 
-    const facC = new Chunks(256, true), roofs = new Chunks(256, true), rget = (x, z) => { const g = roofs.get(x, z); g.dUV = ZRW; return g; };   // (the walls with windows: tex.facade's, with shutters; the roofs)
+    const flC = new Chunks(256, true), facC = new Chunks(256, true), roofs = new Chunks(256, true), rget = (x, z) => { const g = roofs.get(x, z); g.dUV = ZRW; return g; };   // (the walls with windows: tex.facade's, with shutters; the roofs)
     const FA = new Chunks(256, true), FH = new Chunks(256, true), FM = new Chunks(256, true), gfl = new Chunks(256, true), ZF = zhFacadeTex();   // (zhFacadeTex's alt, hist, com, gnd)
     // the arcades along the walls (ZD.fac.arc: OSM's covered=arcade and the covered sidewalks), as segments
     const ARC = []; for (const fl of (ZD.fac && ZD.fac.arc) || []) { const p = flat2(fl); for (let k = 0; k + 1 < p.length; k++) ARC.push([p[k], p[k + 1]]); }
@@ -451,8 +467,8 @@
       for (let k = 0; k < n; k++) { const a = P[k], b = P[(k + 1) % n], c = o[k], e = o[(k + 1) % n]; if ((b[0] - a[0]) * (e[0] - c[0]) + (b[1] - a[1]) * (e[1] - c[1]) <= 0) return null; }
       return o;
     }
-    const capP = (g, P, y, col, below) => { const ix = THREE.ShapeUtils.triangulateShape(P.map(p => new THREE.Vector2(p[0], p[1])), []), inn = [0, y - 5, 0];
-      for (const [a, b, c] of ix) { inn[0] = (P[a][0] + P[b][0] + P[c][0]) / 3; inn[2] = (P[a][1] + P[b][1] + P[c][1]) / 3; if (below) inn[1] = y + 5; g.triO([P[a][0], y, P[a][1]], [P[b][0], y, P[b][1]], [P[c][0], y, P[c][1]], col, inn); } };
+    const capP = (g, P, y, col, below, us) => { const ix = THREE.ShapeUtils.triangulateShape(P.map(p => new THREE.Vector2(p[0], p[1])), []), inn = [0, y - 5, 0], uv = (p) => us ? [p[0] / us, p[1] / us] : undefined;   // (us: metres a repeat of the texture, laid on the plan)
+      for (const [a, b, c] of ix) { inn[0] = (P[a][0] + P[b][0] + P[c][0]) / 3; inn[2] = (P[a][1] + P[b][1] + P[c][1]) / 3; if (below) inn[1] = y + 5; g.triO([P[a][0], y, P[a][1]], [P[b][0], y, P[b][1]], [P[c][0], y, P[c][1]], col, inn, col, col, uv(P[a]), uv(P[b]), uv(P[c])); } };
     /* ---- the landmarks: built from their OSM outlines (the town's own houses inside them left out) ---- */
     const marks = ZD.marks.map(([lab, kind, s, d, fl], k) => ({ lab, kind, s, d, k, pts: flat2(fl) })).filter(m => m.pts.length > 2);
     const partOf = new Set((ZD.parts || []).map(p => p[0]));   // (the landmarks OSM draws in parts: built from them, below)
@@ -647,16 +663,25 @@
     }
     // a flat roof over the footprint itself (not its box): a parapet round the edge, the gravel inside it, on the bigger blocks now and then
     // a setback top storey (Attikageschoss, 2.6 m in from the walls, windows all round) and a plant room or two
-    function flatR(g, fg, pts, y, col, bx, bz) {
+    // Its covering (flC, zhGravelTex's grain at 8 m a repeat): OSM's roof:colour where tagged (as gravel); untagged (OSM tags no flat roof's
+    // roof:material along the route) gravel, a green roof (sedum; a strip of gravel 0.5 m wide along the parapet) or light grey foil, by the house
+    // (st: its style; the old town's and the 19th century's flat roofs mostly gravel, the 20th century's offices and the hill's houses greener)
+    function flatR(g, fg, pts, y, col, bx, bz, oc, st) {
       const P = cleanP(pts); if (P.length < 3) return false;
       const I = insetP(P, 0.35); if (!I) return false;
-      const sg = areaP(P) > 0 ? 1 : -1, cop = [0.66, 0.65, 0.62], grv = vary([0.52, 0.51, 0.48], rng((Math.round(bx * 10) * 73856093) ^ (Math.round(bz * 10) * 19349663)), 0.05), cw = col.map(v => v * 0.92), ci = col.map(v => v * 0.8);
+      const R2 = rng((Math.round(bx * 10) * 73856093) ^ (Math.round(bz * 10) * 19349663)), fh = crH(bx, bz, 35), gs = st === 3 ? 0.45 : st === 0 ? 0.35 : 0.15, fk = oc ? 0 : fh < gs ? 1 : fh < gs + (st === 3 ? 0.2 : 0.12) ? 2 : 0, fr = flC.get(bx, bz);
+      const sg = areaP(P) > 0 ? 1 : -1, cop = [0.66, 0.65, 0.62], grv = oc || vary([0.61, 0.6, 0.56], R2, 0.05), cov = fk === 1 ? vary([0.53, 0.56, 0.4], R2, 0.06) : fk === 2 ? vary([0.76, 0.77, 0.77], R2, 0.03) : grv, cw = col.map(v => v * 0.92), ci = col.map(v => v * 0.8);
+      nFlatK[fk]++;
       for (let k = 0; k < P.length; k++) { const a = P[k], b = P[(k + 1) % P.length], a1 = I[k], b1 = I[(k + 1) % P.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]);
         const nx = -(b[1] - a[1]) / l * sg, nz = (b[0] - a[0]) / l * sg, mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2, inIn = [mx + nx, y, mz + nz], inOut = [mx - nx, y + 0.4, mz - nz];
         g.quadO([a[0], y, a[1]], [b[0], y, b[1]], [b[0], y + 0.7, b[1]], [a[0], y + 0.7, a[1]], cw, inIn);
         g.quadO([a[0], y + 0.7, a[1]], [b[0], y + 0.7, b[1]], [b1[0], y + 0.7, b1[1]], [a1[0], y + 0.7, a1[1]], cop, [mx, y, mz]);
         g.quadO([a1[0], y + 0.7, a1[1]], [b1[0], y + 0.7, b1[1]], [b1[0], y + 0.15, b1[1]], [a1[0], y + 0.15, a1[1]], ci, inOut); }
-      capP(g, I, y + 0.15, grv);
+      const I3 = fk === 1 ? insetP(I, 0.5) : null;
+      if (I3) { for (let k = 0; k < I.length; k++) { const a = I[k], b = I[(k + 1) % I.length], c = I3[(k + 1) % I.length], e = I3[k];   // (the green roof's strip of gravel)
+          fr.quadO([a[0], y + 0.15, a[1]], [b[0], y + 0.15, b[1]], [c[0], y + 0.15, c[1]], [e[0], y + 0.15, e[1]], grv, [(a[0] + c[0]) / 2, y - 5, (a[1] + c[1]) / 2], [a, b, c, e].map(p => [p[0] / 8, p[1] / 8])); }
+        capP(fr, I3, y + 0.15, cov, false, 8); }
+      else capP(fr, I, y + 0.15, fk === 1 ? grv : cov, false, 8);
       const A = Math.abs(areaP(P)), h = crH(bx, bz, 17); let top = y + 0.15, Q = I;
       if (A > 450 && h < 0.55) {   // the setback top storey
         const I2 = insetP(P, 2.6);
@@ -666,7 +691,7 @@
             const nx = -(b[1] - a[1]) / l * sg, nz = (b[0] - a[0]) / l * sg, bays = Math.max(1, Math.round(l / 3.4)), inIn = [(a[0] + b[0]) / 2 + nx, y + 1, (a[1] + b[1]) / 2 + nz];
             fg.quadO([a[0], y + 0.15, a[1]], [b[0], y + 0.15, b[1]], [b[0], y + 3.1, b[1]], [a[0], y + 3.1, a[1]], wc, inIn, [[0, 0.05], [bays, 0.05], [bays, 0.95], [0, 0.95]]);
             g.quadO([a[0], y + 3.1, a[1]], [b[0], y + 3.1, b[1]], [b[0], y + 3.4, b[1]], [a[0], y + 3.4, a[1]], cop, inIn); }
-          capP(g, I2, y + 3.4, grv.map(v => v * 0.95)); top = y + 3.4; Q = I2;
+          capP(fr, I2, y + 3.4, cov.map(v => v * 0.95), false, 8); top = y + 3.4; Q = I2;
         }
       }
       // a plant room or two (lift and ventilation), where they fit on the roof
@@ -724,7 +749,7 @@
     // the roof's shape: OSM's roof:shape where it is tagged (ZD.roof, one digit a house: 1 gabled, 2 hipped, 3 mansard, 4 flat, 5 pyramidal;
     // tools/zurich/roof.py); an untagged house draws from its tagged neighbours within 60 m (three of them at least), else from the mix
     // that OSM tags within 400 m of the route (pitched: gabled 36 %, mansard 30 %, hipped 24 %; flat 10 %); the big blocks flat as before
-    const RS = ZD.roof || '', RK = new Map(), nRoof = [0, 0, 0, 0, 0, 0]; let nFlatP = 0;
+    const RS = ZD.roof || '', RK = new Map(), nRoof = [0, 0, 0, 0, 0, 0], nFlatK = [0, 0, 0]; let nFlatP = 0;
     ZD.bld.forEach(([bx, bz], n) => { const c = +RS[n] || 0; if (!c) return; const k = Math.floor(bx / KHC) + ',' + Math.floor(bz / KHC); let Lc = RK.get(k); if (!Lc) RK.set(k, Lc = []); Lc.push(bx, bz, c); });
     const roofOf = (n, x, z, big, small, kind) => {
       const c = +RS[n] || 0; if (c) return c;
@@ -773,7 +798,7 @@
       y0 -= 0.2; wallsOf(fg, pts, y0, H, col, kind === 5 || st === 3 ? 4.2 : st === 2 ? 3.8 : 3.4, gf, lv);
       const o = outOf.has(n) || cut ? obb(pts) : { x: bx, z: bz, L: Lb, W: Wb, ang };
       const big = area > 900 || kind === 5 && area > 500, rg = rget(bx, bz), rs = roofOf(n, bx, bz, big, small, kind);
-      if (rs === 4 && flatR(rg, fg, pts, y0 + H, col, bx, bz)) nFlatP++;
+      if (rs === 4 && flatR(rg, fg, pts, y0 + H, col, bx, bz, hexC(FRC[n]), st)) { nFlatP++; if (FRC[n]) nRc++; }
       else if (rs === 4) { const rc = [0.5, 0.5, 0.5]; box(rg, o.x, y0 + H - 0.2, o.z, o.L * 0.98, 0.8, o.W * 0.98, o.ang, col.map(v => v * 0.9), rc); if (area > 150) box(rg, o.x, y0 + H + 0.6, o.z, o.L * 0.7, 2.6, o.W * 0.7, o.ang, [0.44, 0.45, 0.46], [0.4, 0.4, 0.42]); }
       else { const orc = hexC(FRC[n]), slM = !orc && st === 2 && rs === 3 && crH(bx, bz, 33) < 0.7, ri = orc || slM ? -1 : Math.floor(crH(bx, bz, 14) * (crH(bx, bz, 15) < 0.85 ? 4 : RF.length));
         let rc = orc ? orc.map((v, i) => (v + RF[0][i]) / 2) : slM ? vary(RF[4], R, 0.03) : RF[ri], rh = Math.min(8, Math.min(o.L, o.W) * (0.38 + hk * 0.12)), gh = Math.min(8, o.W * (0.38 + hk * 0.12));
@@ -809,7 +834,7 @@
     const fMat = (t) => hjCutMat(new THREE.MeshLambertMaterial({ map: t, vertexColors: true }), cut), matB = hjCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut);
     for (const t of [ZF.alt, ZF.hist, ZF.com, ZF.gnd]) { ownTex(t); out.winMaps.push(t); }   // (their windows lit at night: Render's litWindows)
     facC.addTo(root, fMat(tex.facade), true, true); FA.addTo(root, fMat(ZF.alt), true, true); FH.addTo(root, fMat(ZF.hist), true, true); FM.addTo(root, fMat(ZF.com), true, true);
-    gfl.addTo(root, fMat(ZF.gnd), true, true); roofs.addTo(root, fMat(ownTex(zhRoofTex())), true, true);
+    gfl.addTo(root, fMat(ZF.gnd), true, true); roofs.addTo(root, fMat(ownTex(zhRoofTex())), true, true); flC.addTo(root, fMat(ownTex(zhGravelTex())), false, true);
 
     /* ---- the side streets: OSM's whole (tools/zurich/side.py, ZD.side: within 230 m of the line, each on to 250 m, so none ends in the open
        where the chase camera sees it; user 15. 12.), drawn as the race's road is: the race's asphalt (its material, its colour), OSM's setts and
@@ -1392,7 +1417,7 @@
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
     scen.addTo(sceneryGroup, matV, true, true); scenN.addTo(sceneryGroup, matV, false, true);
     crowdFinish(CR, root, out);
-    out.stats = { bridgeS: BR.map(([a, b]) => [Math.round(a), Math.round(b)]), deckMerged: merged.size, deckW: Math.round(nDeckW), tiles: nTiles, pavement: nVs, trees: nTrees, treeKinds: nTrK, osmCrowns: nOsmCrown, lcTrees: nLcT, streetTrees: nStreetT, buildings: nBld, canopies: nCan, nbHeights: nNbH, roofs: nRoof.slice(1), flatOutline: nFlatP, landmarks: nMark, markParts: nPart, gableWindows: nEnd, benches: nBench, fountains: nFount, hungLamps: nHang, signals: nSig, bollards: nBoll, bikeStands: nBike, platforms: nPlat, bins: nBin, postBoxes: nPost, signs: nSign, barriers: nBarr, quays: nQuay, streets: nStreet, tramRails: nTramS, sideCross: nCrossS, portals: nPortal, footways: nFoot, pedAreas: nPed, sideWires: nWireS, sideLines: nLineS, sideKerbs: nKerbS, sideLamps: SDL.length, sideTrees: nSideT, boats: nBoat, poles: nPole, fans: nFans, facades: { styles: nSty, osmColour: nCol, osmLevels: nLv, osmRoofColour: nRc, osmRoofLevels: nRl, osmRoofMaterial: nRm, roofCover: nTk, dormers: nDorm, arcadeWalls: nArc } };   // (read by the tests)
+    out.stats = { bridgeS: BR.map(([a, b]) => [Math.round(a), Math.round(b)]), deckMerged: merged.size, deckW: Math.round(nDeckW), tiles: nTiles, pavement: nVs, trees: nTrees, treeKinds: nTrK, osmCrowns: nOsmCrown, lcTrees: nLcT, streetTrees: nStreetT, buildings: nBld, canopies: nCan, nbHeights: nNbH, roofs: nRoof.slice(1), flatOutline: nFlatP, flatCover: nFlatK, landmarks: nMark, markParts: nPart, gableWindows: nEnd, benches: nBench, fountains: nFount, hungLamps: nHang, signals: nSig, bollards: nBoll, bikeStands: nBike, platforms: nPlat, bins: nBin, postBoxes: nPost, signs: nSign, barriers: nBarr, quays: nQuay, streets: nStreet, tramRails: nTramS, sideCross: nCrossS, portals: nPortal, footways: nFoot, pedAreas: nPed, sideWires: nWireS, sideLines: nLineS, sideKerbs: nKerbS, sideLamps: SDL.length, sideTrees: nSideT, boats: nBoat, poles: nPole, fans: nFans, facades: { styles: nSty, osmColour: nCol, osmLevels: nLv, osmRoofColour: nRc, osmRoofLevels: nRl, osmRoofMaterial: nRm, roofCover: nTk, dormers: nDorm, arcadeWalls: nArc } };   // (read by the tests)
     return out;
   }
 
