@@ -71,7 +71,7 @@ try {
   // the right one back; no menu opens
   { await page.waitForFunction(() => window.GarageVidez && GarageVidez.mon.st.screens.length === 2, null, { timeout: 60000 });
     const z = await page.evaluate(async () => { const M = GarageVidez.mon.st, c = Garage3D.camera, el = Garage3D.renderer.domElement, v = new THREE.Vector3(), fr = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-      const at = (m) => { m.getWorldPosition(v); v.project(c); return [(v.x + 1) / 2 * el.clientWidth, (1 - v.y) / 2 * el.clientHeight]; }, maps = () => M.screens.map(m => m.material.map);
+      const at = (m) => { m.getWorldPosition(v); v.project(c); return [(v.x + 1) / 2 * el.clientWidth, (1 - v.y) / 2 * el.clientHeight]; }, maps = () => M.screens.map(m => m.material.map.src || m.material.map);
       const a = maps(), out = { d3: GarageVidez.classic() }; __garage.closeMenu(); __garage.onTap(...at(M.screens[0])); await fr();
       const b = maps(); out.cl = GarageVidez.classic(); out.both = b[0] !== a[0] && b[1] !== a[1] && b[0] !== b[1] && b.every(t => /klasicno/.test(t.image && t.image.src)); out.menu = !!__garage.menu;
       __garage.onTap(...at(M.screens[1])); await fr(); const d = maps(); out.back = !GarageVidez.classic() && d[0] === a[0] && d[1] === a[1]; return out; });

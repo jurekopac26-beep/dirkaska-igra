@@ -233,7 +233,7 @@
           for (const k of ['flipY', 'anisotropy', 'wrapS', 'wrapT', 'minFilter', 'magFilter', 'generateMipmaps']) ct[k] = t3[k];
           if ('colorSpace' in t3) ct.colorSpace = t3.colorSpace; if ('encoding' in t3) ct.encoding = t3.encoding;
           ct.repeat.copy(t3.repeat); ct.offset.copy(t3.offset);
-          ct.image = paint(i, t.image, nums); ct.needsUpdate = true; m = ct;
+          ct.image = paint(i, t.image, nums); ct.needsUpdate = true; ct.src = t; m = ct;   // (src: the picture under the numbers, for the test)
         } else if (nums && t.image && t.image.addEventListener && !ready(t.image)) t.image.addEventListener('load', () => apply(), { once: true });
         if (pm.material.map !== m) { pm.material.map = m; pm.material.needsUpdate = true; } });
       Garage3D.redraw();
