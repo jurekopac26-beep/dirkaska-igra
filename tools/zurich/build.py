@@ -229,7 +229,8 @@ HEAD = """/* Zürich (theme 'zurich'): the scenery data for js/world-zurich.js (
    house, 1 church, 2 tower, 3 castle, 4 shed, 5 commercial, 6 public, 7 greenhouse, 8 ruin, 9 flats, s, d]; out: outlines [index into bld, [x, z, ...]];
    water: the Limmat and the lake [name, [x, z, ...] closed ring]; walls [0 wall, 1 retaining, 2 hedge, 3 fence, 4 guard rail, [x, z, ...]];
    roads: the other streets and bridges within 60 m [highway, lanes, width, 1 bridge, [x, z, ...]]; marks [label, kind, s, d, outline]; trees [x, z, kind];
-   lamps [x, z]; bridges [s0, s1] (the road on a bridge); tram [s0, s1] (the tram's rails in the road). Data: © OpenStreetMap contributors (ODbL 1.0: the derived data here under the ODbL 1.0);
+   lamps [x, z]; bridges [s0, s1] (the road on a bridge); tram [s0, s1] (the tram's rails in the road); roof: OSM's roof:shape, a digit a bld row (0
+   untagged, 1 gabled, 2 hipped, 3 mansard, 4 flat, 5 pyramidal; tools/zurich/roof.py). Data: © OpenStreetMap contributors (ODbL 1.0: the derived data here under the ODbL 1.0);
    Copernicus DEM GLO-30 (produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under
    COPERNICUS by the European Union and ESA; all rights reserved); ESA WorldCover 2021 (CC BY 4.0); Meta and World Resources Institute, High
    Resolution Canopy Height Maps (CC BY 4.0). Only geographic and descriptive labels. */
@@ -267,6 +268,8 @@ def build_world():
     KIND_W = {'wall': 0, 'city_wall': 0, 'retaining_wall': 1, 'hedge': 2, 'fence': 3, 'railing': 3, 'handrail': 3, 'guard_rail': 4, 'jersey_barrier': 4}
     SURF = {'sett': 1, 'cobblestone': 1, 'unhewn_cobblestone': 1, 'stone': 1, 'paving_stones': 2, 'concrete:plates': 2, 'concrete': 3, 'fine_gravel': 4, 'compacted': 4, 'gravel': 4}   # (0 asphalt)
     tp = os.path.join(HERE, 'zurich-tram.json'); TRAMS = json.load(open(tp)) if os.path.exists(tp) else []   # (tools/zurich/tram.py: the side streets' tram tracks)
+    rp = os.path.join(HERE, 'zurich-roof.json'); ROOF = json.load(open(rp)) if os.path.exists(rp) else ''   # (tools/zurich/roof.py: the roofs' shapes)
+    if len(ROOF) != len(J['bld']): ROOF = ''
     oidx = {}
     for k, o in enumerate(J.get('bldOutline', [])): oidx[o[0]] = pl(o[1])
     data = {
@@ -282,6 +285,7 @@ def build_world():
         'lamps': J['lamps'],
         'bridges': [[round(a_ * sc, 1), round(b_ * sc, 1)] for a_, b_ in BRIDGES],
         'tram': [[round(a_ * sc, 1), round(b_ * sc, 1)] for a_, b_ in TRAM],
+        'roof': ROOF,
     }
     src = HEAD + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n'
     path = os.path.join(ROOT, 'js', 'data', 'zurich.js'); open(path, 'w').write(src)

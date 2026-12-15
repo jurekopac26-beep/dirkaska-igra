@@ -325,6 +325,42 @@
         g.quadO([a[0], y0 + G0, a[1]], [b[0], y0 + G0, b[1]], [b[0], y0 + H, b[1]], [a[0], y0 + H, a[1]], col, inside, [[0, 0], [bays, 0], [bays, Math.max(1, Math.round(fl))], [0, Math.max(1, Math.round(fl))]]);
       }
     }
+    // a hipped roof (Walmdach: the ridge along the longer side, the ends sloped as steeply as the sides; a square one is a pyramid), in
+    // courses of tiles from the eave to the ridge as gable()'s; the far slope and the ends a shade apart
+    function hipR(g, cx, cy, cz, L, D, h, rot, col) {
+      if (D > L) { [L, D] = [D, L]; rot += Math.PI / 2; }
+      const c = Math.cos(rot), s = Math.sin(rot), P = (lx, ly, lz) => [cx + lx * c - lz * s, cy + ly, cz + lx * s + lz * c], inn = [cx, cy + h * 0.3, cz];
+      const col2 = vary(col, rng((Math.round(cx * 10) * 73856093) ^ (Math.round(cz * 10) * 19349663)), 0.08), ce = col.map(v => v * 0.95), ce2 = col2.map(v => v * 0.95);
+      const n = Math.max(2, Math.min(4, Math.round(Math.hypot(D / 2, h) / 1.4))), hx = (t) => L / 2 - t * D / 2, hz = (t) => D / 2 * (1 - t);
+      for (let k = 0; k < n; k++) {
+        const t0 = k / n, t1 = (k + 1) / n, f = k === 0 ? 0.84 : k === n - 1 ? 0.9 : k % 2 ? 0.94 : 1.03, sh = (cc) => cc.map(v => v * f);
+        const a0 = hx(t0), a1 = hx(t1), b0 = hz(t0), b1 = hz(t1), y0 = h * t0, y1 = h * t1;
+        g.quadO(P(-a0, y0, -b0), P(a0, y0, -b0), P(a1, y1, -b1), P(-a1, y1, -b1), sh(col), inn);
+        g.quadO(P(-a0, y0, b0), P(a0, y0, b0), P(a1, y1, b1), P(-a1, y1, b1), sh(col2), inn);
+        if (k === n - 1) { g.triO(P(a0, y0, -b0), P(a0, y0, b0), P(a1, y1, 0), sh(ce), inn); g.triO(P(-a0, y0, -b0), P(-a0, y0, b0), P(-a1, y1, 0), sh(ce2), inn); }
+        else { g.quadO(P(a0, y0, -b0), P(a0, y0, b0), P(a1, y1, b1), P(a1, y1, -b1), sh(ce), inn); g.quadO(P(-a0, y0, -b0), P(-a0, y0, b0), P(-a1, y1, b1), P(-a1, y1, -b1), sh(ce2), inn); }
+      }
+    }
+    // a mansard roof (the town's blocks of the 19th century): a steep lower slope (the attic storey, ~2.8 m) with a row of dormers on the
+    // long sides (their fronts plaster with a window, fg: the facades' chunk), and a low hipped roof over it
+    function mansR(g, fg, cx, cy, cz, L, D, rot, col, wall) {
+      if (D > L) { [L, D] = [D, L]; rot += Math.PI / 2; }
+      const c = Math.cos(rot), s = Math.sin(rot), P = (lx, ly, lz) => [cx + lx * c - lz * s, cy + ly, cz + lx * s + lz * c], inn = [cx, cy + 1, cz];
+      const m = Math.min(1.1, D * 0.12), h1 = 2.8, lo = col.map(v => v * 0.96), lo2 = col.map(v => v * 0.9), lx = L / 2, lz = D / 2;
+      g.quadO(P(-lx, 0, -lz), P(lx, 0, -lz), P(lx - m, h1, -lz + m), P(-lx + m, h1, -lz + m), lo, inn);
+      g.quadO(P(-lx, 0, lz), P(lx, 0, lz), P(lx - m, h1, lz - m), P(-lx + m, h1, lz - m), lo2, inn);
+      g.quadO(P(lx, 0, -lz), P(lx, 0, lz), P(lx - m, h1, lz - m), P(lx - m, h1, -lz + m), lo2, inn);
+      g.quadO(P(-lx, 0, -lz), P(-lx, 0, lz), P(-lx + m, h1, lz - m), P(-lx + m, h1, -lz + m), lo, inn);
+      hipR(g, cx, cy + h1, cz, L - 2 * m, D - 2 * m, Math.min(2.2, (D / 2 - m) * 0.4), rot, col);
+      const nd = Math.min(6, Math.floor((L - 2 * m - 1) / 3.4)), y0 = 0.45, y1 = 2.15, zf = lz - m * y0 / h1 + 0.02, zb = lz - m * y1 / h1, w = 0.75;
+      if (nd < 1 || m < 0.5) return;
+      for (const sd of [-1, 1]) for (let k = 0; k < nd; k++) {
+        const x = (k - (nd - 1) / 2) * (L - 2 * m) / nd, ci = P(x, 1, 0);
+        fg.quadO(P(x - w, y0, sd * zf), P(x + w, y0, sd * zf), P(x + w, y1, sd * zf), P(x - w, y1, sd * zf), wall, ci, [[0.1, 0.08], [0.9, 0.08], [0.9, 0.92], [0.1, 0.92]]);
+        g.quadO(P(x - w - 0.1, y1, sd * (zf + 0.12)), P(x + w + 0.1, y1, sd * (zf + 0.12)), P(x + w + 0.1, y1 + 0.12, sd * zb), P(x - w - 0.1, y1 + 0.12, sd * zb), lo, ci);
+        for (const e of [-w, w]) g.triO(P(x + e, y0, sd * zf), P(x + e, y1, sd * zf), P(x + e, y1, sd * zb), lo2, ci);
+      }
+    }
     const PAL = [[0.96, 0.92, 0.84], [0.94, 0.88, 0.76], [0.92, 0.84, 0.74], [0.9, 0.9, 0.86], [0.86, 0.88, 0.84], [0.96, 0.86, 0.8], [0.88, 0.84, 0.8], [0.95, 0.94, 0.9], [0.84, 0.86, 0.9], [0.92, 0.8, 0.66]];
     const RF = [[0.48, 0.27, 0.2], [0.42, 0.24, 0.19], [0.54, 0.32, 0.24], [0.46, 0.3, 0.26], [0.35, 0.36, 0.38], [0.38, 0.56, 0.48]];
     const outOf = new Map(ZD.out.map(([k, fl]) => [k, flat2(fl)]));
@@ -341,6 +377,18 @@
       for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const Lc = KH.get((cx + a) + ',' + (cz + b)); if (Lc) for (let q = 0; q < Lc.length; q += 3) if ((Lc[q] - x) ** 2 + (Lc[q + 1] - z) ** 2 < KHC * KHC) hs.push(Lc[q + 2]); }
       if (hs.length < 3) return 0; hs.sort((p, q) => p - q); return hs[hs.length >> 1]; };
     let nNbH = 0;
+    // the roof's shape: OSM's roof:shape where it is tagged (ZD.roof, one digit a house: 1 gabled, 2 hipped, 3 mansard, 4 flat, 5 pyramidal;
+    // tools/zurich/roof.py); an untagged house draws from its tagged neighbours within 60 m (three of them at least), else from the mix
+    // that OSM tags within 400 m of the route (pitched: gabled 36 %, mansard 30 %, hipped 24 %; flat 10 %); the big blocks flat as before
+    const RS = ZD.roof || '', RK = new Map(), nRoof = [0, 0, 0, 0, 0, 0];
+    ZD.bld.forEach(([bx, bz], n) => { const c = +RS[n] || 0; if (!c) return; const k = Math.floor(bx / KHC) + ',' + Math.floor(bz / KHC); let Lc = RK.get(k); if (!Lc) RK.set(k, Lc = []); Lc.push(bx, bz, c); });
+    const roofOf = (n, x, z, big, small, kind) => {
+      const c = +RS[n] || 0; if (c) return c;
+      if (big) return 4; if (small || !homeK(kind)) return 1;
+      const cs = [], cx = Math.floor(x / KHC), cz = Math.floor(z / KHC), h = crH(x, z, 16);
+      for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const Lc = RK.get((cx + a) + ',' + (cz + b)); if (Lc) for (let q = 0; q < Lc.length; q += 3) if (Lc[q + 2] < 5 && (Lc[q] - x) ** 2 + (Lc[q + 1] - z) ** 2 < KHC * KHC) cs.push(Lc[q + 2]); }
+      if (cs.length >= 3) return cs[Math.floor(h * cs.length)];
+      return h < 0.36 ? 1 : h < 0.66 ? 3 : h < 0.9 ? 2 : 4; };
     ZD.bld.forEach(([bx, bz, Lb, Wb, ang, Hb, kind], n) => {
       if (inMark(bx, bz) || isWater(bx, bz)) return;
       const ca = Math.cos(ang), sa = Math.sin(ang);
@@ -366,9 +414,13 @@
       const col = vary(PAL[Math.floor(crH(bx, bz, 12) * PAL.length)], R, 0.04), shop = !small && (kind === 5 || nrDist(bx, bz) < 30);
       y0 -= 0.2; wallsOf(facC.get(bx, bz), pts, y0, H, col, kind === 5 ? 4.2 : 3.4, shop);
       const o = outOf.has(n) || cut ? obb(pts) : { x: bx, z: bz, L: Lb, W: Wb, ang };
-      const big = area > 900 || kind === 5 && area > 500, rg = roofs.get(bx, bz);
-      if (big) { const rc = [0.5, 0.5, 0.5]; box(rg, o.x, y0 + H - 0.2, o.z, o.L * 0.98, 0.8, o.W * 0.98, o.ang, col.map(v => v * 0.9), rc); box(rg, o.x, y0 + H + 0.6, o.z, o.L * 0.7, 2.6, o.W * 0.7, o.ang, [0.44, 0.45, 0.46], [0.4, 0.4, 0.42]); }
-      else { const rc = RF[Math.floor(crH(bx, bz, 14) * (crH(bx, bz, 15) < 0.85 ? 4 : RF.length))]; gable(rg, o.x, y0 + H, o.z, o.L + 0.5, o.W + 0.5, Math.min(8, o.W * (0.38 + hk * 0.12)), o.ang, rc, col); }
+      const big = area > 900 || kind === 5 && area > 500, rg = roofs.get(bx, bz), rs = roofOf(n, bx, bz, big, small, kind);
+      if (rs === 4) { const rc = [0.5, 0.5, 0.5]; box(rg, o.x, y0 + H - 0.2, o.z, o.L * 0.98, 0.8, o.W * 0.98, o.ang, col.map(v => v * 0.9), rc); if (area > 150) box(rg, o.x, y0 + H + 0.6, o.z, o.L * 0.7, 2.6, o.W * 0.7, o.ang, [0.44, 0.45, 0.46], [0.4, 0.4, 0.42]); }
+      else { const rc = RF[Math.floor(crH(bx, bz, 14) * (crH(bx, bz, 15) < 0.85 ? 4 : RF.length))], rh = Math.min(8, Math.min(o.L, o.W) * (0.38 + hk * 0.12));
+        if (rs === 2 || rs === 5) hipR(rg, o.x, y0 + H, o.z, o.L + 0.5, o.W + 0.5, rh, o.ang, rc);
+        else if (rs === 3) mansR(rg, facC.get(bx, bz), o.x, y0 + H, o.z, o.L + 0.4, o.W + 0.4, o.ang, rc, col);
+        else gable(rg, o.x, y0 + H, o.z, o.L + 0.5, o.W + 0.5, Math.min(8, o.W * (0.38 + hk * 0.12)), o.ang, rc, col); }
+      nRoof[rs]++;
       bhPush(pts); CR.block(o.x, o.z, o.L, o.W, o.ang); exclPush(o.x, o.z, Math.max(o.L, o.W) / 2 + 1.5); nBld++;
     });
     const facMat = hjCutMat(new THREE.MeshLambertMaterial({ map: tex.facade, vertexColors: true }), cut), matB = hjCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut);
@@ -647,7 +699,7 @@
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
     scen.addTo(sceneryGroup, matV, true, true);
     crowdFinish(CR, root, out);
-    out.stats = { bridgeS: BR.map(([a, b]) => [Math.round(a), Math.round(b)]), deckMerged: merged.size, deckW: Math.round(nDeckW), tiles: nTiles, trees: nTrees, streetTrees: nStreetT, buildings: nBld, nbHeights: nNbH, landmarks: nMark, quays: nQuay, streets: nStreet, tramRails: nTramS, boats: nBoat, poles: nPole, fans: nFans };   // (read by the tests)
+    out.stats = { bridgeS: BR.map(([a, b]) => [Math.round(a), Math.round(b)]), deckMerged: merged.size, deckW: Math.round(nDeckW), tiles: nTiles, trees: nTrees, streetTrees: nStreetT, buildings: nBld, nbHeights: nNbH, roofs: nRoof.slice(1), landmarks: nMark, quays: nQuay, streets: nStreet, tramRails: nTramS, boats: nBoat, poles: nPole, fans: nFans };   // (read by the tests)
     return out;
   }
 
