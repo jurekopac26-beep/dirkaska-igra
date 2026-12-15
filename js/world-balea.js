@@ -181,7 +181,7 @@
     for (const [x, z] of MASTS) exclPush(x, z, 4);
     for (const [x, z] of TABLES) exclPush(x, z, 3);
     exclPush(KIOSK[0], KIOSK[1], 11); exclPush((BRIDGE[0][0] + BRIDGE[1][0]) / 2, (BRIDGE[0][1] + BRIDGE[1][1]) / 2, 8);
-    st = { spruce: 0, mugo: 0, juniper: 0, rose: 0, huts: 0, stalls: 0, big: 0, station: 0, chalets: 0, balconies: 0, kiosk: 0, parapet: 0, bridge: 0, boulders: 0,
+    st = { culverts: 0, spruce: 0, mugo: 0, juniper: 0, rose: 0, huts: 0, stalls: 0, big: 0, station: 0, chalets: 0, balconies: 0, kiosk: 0, parapet: 0, bridge: 0, boulders: 0,
       meteo: 0, fencePosts: 0, masts: 0, tables: 0, brook: 0, cascade: 0, decks: 0, piers: 0,
       crags: 0, cragsRock: 0, cragsWall: 0, lcRock: 0, lcScree: 0, farRock: 0 };
     BEDS = []; P.gul = P.gul.filter(g => { const B = bedOf(g); if (B) BEDS.push(B); return !B; });
@@ -421,7 +421,7 @@
           rock(scen.get(x, z), x, G(x, z) + ry * 0.15, z, rx, ry, rz, rot, vary(col, RB, 0.04), RB, 0.25); st.boulders++; }
         carry = (carry - len) % 11; if (carry < 0) carry += 11; } }
     decks(scen);
-    brook(root, out);
+    brook(root, out, scen);
     outcrops(scen, T, excluded, inLake, onSide);
     out.balea = st;   // (what was planted and built: the tests)
   };
@@ -516,13 +516,29 @@
     }
   }
 
+  /* ---- a culvert where a stream of def.streams passes under the road (OpenStreetMap: its line crosses the DN7C's, no bridge there; a culvert
+     is how a mountain road takes a brook under it, mapped or not, as the one tunnel=culvert by the lake's outflow): a concrete headwall
+     across the stream's end ~2.8 m wide and 0.35 m thick, from below the ground up to the road's level or ~0.9 m above the bank (at most
+     3.5 m), the pipe's dark round mouth (~1 m, OpenStreetMap gives no size: an assumption) at its foot facing down (or up) the stream.
+     In the scenery's batches: no draw calls of their own ---- */
+  function culvert(scen, x, z, ux, uz) {
+    const g = scen.get(x, z), yg = caGround(x, z), n = vrNear(x, z), yr = n.i >= 0 ? T.hy[n.i] - 0.35 : yg + 0.9;
+    const top = Math.min(yg + 3.5, Math.max(yg + 0.9, yr)), ang = Math.atan2(uz, ux), CON = [0.64, 0.63, 0.6], DARK = [0.1, 0.11, 0.11];
+    const cx = x - ux * 0.5, cz = z - uz * 0.5;   // (the wall a little back towards the road, the ribbon's end at its face)
+    box(g, cx, yg - 0.6, cz, 0.35, top - yg + 0.6, 2.8, ang, CON, [0.7, 0.69, 0.66], true);
+    const mx = cx + ux * 0.19, mz = cz + uz * 0.19, R = 0.5, sd = 10, ca = Math.cos(ang + Math.PI / 2), sa = Math.sin(ang + Math.PI / 2), P = [];
+    for (let k = 0; k <= sd; k++) { const a = Math.PI * k / sd; P.push([mx + ca * Math.cos(a) * R, yg + 0.05 + Math.sin(a) * R, mz + sa * Math.cos(a) * R]); }
+    const c0 = [mx, yg + 0.05, mz]; for (let k = 0; k < sd; k++) g.triO(c0, P[k], P[k + 1], DARK, [cx - ux, yg + 0.3, cz - uz]);
+    st.culverts++;
+  }
+
   /* ---- the brook: the Pârâul Bâlea out of the lake down the valley and the rills into it (OpenStreetMap's waterway=stream, def.streams):
      a ribbon of water ~2.2 m wide on the ground (a stream in OpenStreetMap is one a man can jump over: its width an assumption within that),
      each edge on its own ground, in the water's texture; one mesh named 'brook': the sounds by the road hear a brook all along it
      (js/sfx-okolje.js), whatever its tilt across a slope (the line crosses the elevation model's slopes, its gully finer than the grid:
      its shape alone would tell a waterfall there; OpenStreetMap maps no waterfall by the road). Not on the road (its culverts), not in the
      lake, only within 600 m of the road (the near terrain); clear grey-green over the schist, whiter where it falls steeply ---- */
-  function brook(root, out) {
+  function brook(root, out, scen) {
     if (!TEX || !TEX.water || !(T.def.streams || []).length) return;
     const lakes = (T.def.lakes || []).map(l => { const p = []; for (let k = 1; k + 1 < l.length; k += 2) p.push([l[k], l[k + 1]]); return p; });
     const inLake = (x, z) => lakes.some(p => { let c = false;
@@ -535,10 +551,15 @@
       for (let k = 0; k + 3 < q.length; k += 2) { const ax = q[k], az = q[k + 1], bx = q[k + 2], bz = q[k + 3], n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / STEP));
         for (let i = k ? 1 : 0; i <= n; i++) pts.push([ax + (bx - ax) * i / n, az + (bz - az) * i / n]); }
       const y = pts.map(([x, z]) => caGround(x, z));
-      let prev = -1;
+      let prev = -1, last = -1, cut = false;
+      const mouth = (i, j) => { const [x, z] = pts[i], [ox, oz] = pts[j], l = Math.hypot(ox - x, oz - z) || 1; culvert(scen, x, z, (ox - x) / l, (oz - z) / l); };
       for (let i = 0; i < pts.length; i++) {
-        const [x, z] = pts[i], d = vrDist(x, z);
-        if ((d < 7 && !BEDS.some(B => Math.hypot(x - B.cx, z - B.cz) < B.half + 4)) || d > 600 || inLake(x, z)) { prev = -1; continue; }   // (under a bridge it goes on)
+        const [x, z] = pts[i], d = vrDist(x, z), road = d < 7 || (d < 40 && vrNear(x, z).dd < 3.6);   // (the road, its verge and barrier: 1.9 m past the barrier line, the ribbon's half width beyond)
+        if ((road && !BEDS.some(B => Math.hypot(x - B.cx, z - B.cz) < B.half + 4)) || d > 600 || inLake(x, z)) {   // (under a bridge it goes on)
+          if (road && prev >= 0 && last > 0) mouth(last, last - 1);   // (the run ends at the road: a culvert's inlet)
+          cut = road; prev = -1; continue; }
+        if (prev < 0 && cut && i + 1 < pts.length) mouth(i, i + 1);   // (it comes out from under the road: the outlet)
+        cut = false; last = i;
         const a = Math.max(0, i - 3), b = Math.min(pts.length - 1, i + 3), dl = Math.hypot(pts[b][0] - pts[a][0], pts[b][1] - pts[a][1]) || 1;   // (the fall over ~18 m)
         const e = pts[Math.min(pts.length - 1, i + 1)], w = pts[Math.max(0, i - 1)], el = Math.hypot(e[0] - w[0], e[1] - w[1]) || 1, nx = -(e[1] - w[1]) / el, nz = (e[0] - w[0]) / el;
         const f = Math.min(1, Math.max(0, (Math.abs(y[b] - y[a]) / dl - 0.25) / 0.3)), c = [0, 1, 2].map(k => CLEAR[k] + (FOAM[k] - CLEAR[k]) * f);
