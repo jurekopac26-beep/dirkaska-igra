@@ -9,10 +9,10 @@ The race's own ways are left out (those OSM ways that are not among zurich.json'
 {"ways": [[highway, lanes, width, surface, flags, backward lanes (-1: none), [x, z, ...], [crossings: metres along the way, ...]], ...],
  "foot": [[kind 0 footway / path / pavement, 1 cycle track, 2 steps, width (0: by kind), surface, [x, z, ...]], ...],
  "ped": [[surface, [x, z, ...]], ...], "portal": [[x, z, dx, dz, half width], ...], "trams": [[x, z, ...], ...],
- "lamps": [[x, z], ...], "trees": [[x, z, kind], ...]}
+ "lamps": [[x, z], ...], "trees": [[x, z, kind, crown], ...]}
 (metres, the route's frame; surface 0 asphalt, 1 setts, 2 paving slabs, 3 concrete, 4 gravel; flags 1 one way, 2 bridge, 4 a cycle lane on
 the left, 8 on the right, 16 a bus lane, 32 a parking aisle or a drive (no markings); a portal's dx, dz: into the tunnel; a tree's kind
-l lime, p plane, c conifer, b other broadleaved, '' unknown). Data: © OpenStreetMap contributors (ODbL 1.0)."""
+l lime, p plane, c conifer, b other broadleaved, '' unknown; its crown: diameter_crown in m, 0 untagged). Data: © OpenStreetMap contributors (ODbL 1.0)."""
 import json, math, os, sys
 import xml.etree.ElementTree as ET
 import numpy as np
@@ -200,7 +200,9 @@ def main(raw):
         elif t.get('natural') == 'tree' and dn(n) <= OREACH:
             g = (t.get('genus', '') + ' ' + t.get('species', '') + ' ' + t.get('taxon', '')).lower()
             kd = 'l' if 'tilia' in g else 'p' if 'platanus' in g else 'c' if t.get('leaf_type') == 'needleleaved' else 'b' if t.get('leaf_type') == 'broadleaved' or g.strip() else ''
-            out['trees'].append([round(x, 1), round(z, 1), kd])
+            try: dc = min(30.0, max(0.0, float(t.get('diameter_crown', '0').replace('m', '').strip())))   # (the crown's width, m: 0 untagged)
+            except ValueError: dc = 0.0
+            out['trees'].append([round(x, 1), round(z, 1), kd, round(dc, 1)])
     path = os.path.join(HERE, 'zurich-side.json'); json.dump(out, open(path, 'w'), separators=(',', ':'))
     tot = lambda rows, k: round(sum(sum(math.hypot(r[k][i + 2] - r[k][i], r[k][i + 3] - r[k][i + 1]) for i in range(0, len(r[k]) - 3, 2)) for r in rows))
     print('wrote', path, os.path.getsize(path) // 1024, 'KB;', len(out['ways']), 'street pieces', tot(out['ways'], 6), 'm (the race\'s own', nOwn, 'left out),',

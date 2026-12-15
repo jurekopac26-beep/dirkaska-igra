@@ -23,12 +23,17 @@
   API.sync.push(() => { ({ T } = API); });
   const LAKE = 0;   // the lake's and the Limmat's level: the track's heights are metres above the lake (405.9 m)
 
-  // ---- the trees (unit height 1, instanced): 0 a lime (a round crown on a clear trunk), 1 a plane or chestnut (wider, flatter) ----
+  // ---- the trees (unit height 1, instanced; OSM's leaf_type, genus / species: tools/zurich/side.py's kinds): 0 a broadleaved tree (a lime's,
+  // a maple's crown: a main mass and three lobes on a clear trunk), 1 a plane (wider and flatter, lighter leaves, a pale mottled trunk),
+  // 2 a conifer (three stacked cones) ----
   function zhTreeGeo(kind) {
     const g = new GB(), R = rng(1218 + kind), rs = API.ROCK_SMOOTH; API.ROCK_SMOOTH = true;
-    const bark = [0.38, 0.33, 0.28];
-    if (kind === 0) { cyl(g, 0, -0.02, 0, 0.03, 0.4, 4, bark, null, 0.024); ico(g, 0, 0.64, 0, 0.36, 0.95, [0.3, 0.42, 0.2], R, 0.2); }
-    else { cyl(g, 0, -0.02, 0, 0.035, 0.36, 4, bark, null, 0.028); ico(g, 0, 0.62, 0, 0.46, 0.7, [0.27, 0.39, 0.19], R, 0.22); }
+    const lobes = (c, y, r, sy, n, o, lr, ly, lsy) => { ico(g, 0, y, 0, r, sy, c, R, 0.16);
+      for (let q = 0; q < n; q++) { const a = (q + R() * 0.4) / n * TAU, k = 0.9 + R() * 0.2; ico(g, Math.cos(a) * o * k, ly + (R() - 0.5) * 0.06, Math.sin(a) * o * k, lr * k, lsy, [c[0] * (0.92 + R() * 0.12), c[1] * (0.92 + R() * 0.12), c[2] * 0.95], R, 0.16); } };
+    if (kind === 0) { cyl(g, 0, -0.02, 0, 0.032, 0.42, 4, [0.36, 0.31, 0.26], null, 0.022); lobes([0.29, 0.41, 0.19], 0.7, 0.3, 0.95, 3, 0.19, 0.23, 0.6, 0.9); }
+    else if (kind === 1) { cyl(g, 0, -0.02, 0, 0.036, 0.4, 4, [0.56, 0.53, 0.44], null, 0.026); lobes([0.31, 0.43, 0.2], 0.66, 0.33, 0.72, 3, 0.25, 0.24, 0.58, 0.72); }
+    else { cyl(g, 0, -0.02, 0, 0.03, 0.2, 4, [0.33, 0.27, 0.22], null, 0.02); const c = [0.16, 0.29, 0.17];
+      for (const [y, r, h] of [[0.14, 0.3, 0.42], [0.4, 0.23, 0.36], [0.64, 0.14, 0.38]]) cyl(g, 0, y, 0, r, h, 6, [c[0] * (0.8 + y * 0.4), c[1] * (0.8 + y * 0.4), c[2] * (0.8 + y * 0.4)], null, 0); }
     API.ROCK_SMOOTH = rs;
     const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
   }
@@ -1191,16 +1196,31 @@
         'float wK = position.y * position.y * 0.014;\ntransformed.x += wK * sin( uWind * 1.1 + wPh );\ntransformed.z += wK * 0.6 * sin( uWind * 0.83 + wPh * 1.7 );');
     };
     tMat.customProgramCacheKey = () => 'zhTreeWind';
-    const TK = [new IChunks(zhTreeGeo(0), tMat, 256), new IChunks(zhTreeGeo(1), tMat, 256)];
+    const TK = [0, 1, 2].map(k => new IChunks(zhTreeGeo(k), tMat, 256));
+    // OSM's kinds and crowns (tools/zurich/side.py: every tree within 150 m, the near ones' too): a plane's shape for genus Platanus, a conifer's
+    // for leaf_type=needleleaved, else a broadleaved crown; diameter_crown (64 trees) sets the crown's width and, by it, the height
+    const OSMT = new Map(), okey = (x, z) => Math.round(x) + ',' + Math.round(z);
+    for (const t of (ZD.side && ZD.side.trees) || []) OSMT.set(okey(t[0], t[1]), t);
+    const osmT = (x, z) => { for (const [a, b] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) { const t = OSMT.get(okey(x + a, z + b)); if (t) return t; } return null; };
+    const CROWN = [0.84, 0.98, 0.6];   // (the unit trees' crown widths)
+    const treeSz = (sp, x, z, dc) => { const hq = crH(x, z, 28);
+      if (dc > 0 && sp < 2) { const h = Math.min(26, Math.max(7, dc * 1.2 + 3)); return [h, dc / CROWN[sp], 1]; }
+      const h = sp === 2 ? 11 + hq * 7 : 10 + hq * 6; return [h, h * (sp === 2 ? 0.6 : 0.67 / CROWN[sp]), 0]; };   // (untagged: a crown ~0.67 of the height across, as the tagged ones' (median ~10 m across, 15 m high))
+    const spOf = (kd) => (kd === 'p' ? 1 : kd === 'c' ? 2 : 0);
+    let nOsmCrown = 0; const nTrK = [0, 0, 0];
     let nTrees = 0;
-    const TG = new Set(), tgK = (x, z) => Math.floor(x / 5) + ',' + Math.floor(z / 5);
+    const TG = new Set(), tgK = (x, z) => Math.floor(x / 5) + ',' + Math.floor(z / 5), OT = new Map(), otK = (x, z) => Math.floor(x / 6) + ',' + Math.floor(z / 6);
     const nearTree = (x, z) => { for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) if (TG.has(tgK(x + a * 5, z + b * 5))) return true; return false; };
-    const plant = (sp, x, z, hgt, wid, c) => { TG.add(tgK(x, z)); const y = nrGround(x, z) - 0.1; TK[sp].add(x, y, z, crH(x, z, 21) * TAU, wid, hgt, c); nrShade(x, z, wid * 0.42, 1); nTrees++; };
+    const nearOsmT = (x, z) => { for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const L = OT.get(otK(x + a * 6, z + b * 6)); if (L) for (const [p, q] of L) if ((x - p) ** 2 + (z - q) ** 2 < 36) return true; } return false; };   // (an OSM tree within 6 m)
+    const osmAt = (x, z) => { const k = otK(x, z); (OT.get(k) || OT.set(k, []).get(k)).push([x, z]); };
+    const plant = (sp, x, z, hgt, wid, c) => { TG.add(tgK(x, z)); nTrK[sp]++; const y = nrGround(x, z) - 0.1; TK[sp].add(x, y, z, crH(x, z, 21) * TAU, wid, hgt, c); nrShade(x, z, wid * 0.42, 1); nTrees++; };
     let nStreetT = 0;
     const crowdNear = (x, z) => { const cx = Math.floor(x / 0.8), cz = Math.floor(z / 0.8);   // (a spectator within 1.2 m: the crowds stand before the trees are planted)
       for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) { const Lc = CR.sp.get((cx + a) + ',' + (cz + b)); if (Lc) for (let q = 0; q < Lc.length; q += 2) if ((x - Lc[q]) ** 2 + (z - Lc[q + 1]) ** 2 < 1.44) return true; }
       return false; };
-    for (let [x, z] of ZD.trees) {
+    const ZT = new Set(); for (const [x, z] of ZD.trees) ZT.add(okey(x, z));
+    for (let [x, z, kd0] of ZD.trees) {
+      const ot = osmT(x, z), sp = spOf((ot && ot[2]) || kd0), dc = ot ? ot[3] || 0 : 0;
       if (nrDist(x, z) > 70 || isWater(x, z) || inMark(x, z)) continue; const nn = nrNear(x, z);
       if (nn.i >= 0 && nn.dd < 1.0) {   // a street tree on the pavement (the Bahnhofstrasse's limes, 6-6.7 m from the middle, inside the race's barriers at 7.6 m): 1.1 m behind the barrier
         const i = nn.i, sg = nn.lat > 0 ? 1 : -1, bar = sg > 0 ? T.br[i] : T.bl[i]; if (Math.abs(nn.lat) < T.wAt(i) - 1 || bar + 1.1 - Math.abs(nn.lat) > 4 || inDeck(nn)) continue;   // (not off the carriageway, nor more than 4 m)
@@ -1208,24 +1228,25 @@
         if (qn.i >= 0 && qn.dd < 0.9 || !freeAt(qx, qz, 0.6) || CR.avoidL.some(([ax, az]) => (qx - ax) ** 2 + (qz - az) ** 2 < 2.25)) continue; x = qx; z = qz; nStreetT++;
       }
       if (crowdNear(x, z)) continue;
-      const hq = crH(x, z, 28), hgt = 9 + hq * 6; plant(0, x, z, hgt, hgt * 0.62, [0.95, 1, 0.95]); exclPush(x, z, 3);
+      const [hgt, wid, o] = treeSz(sp, x, z, dc); plant(sp, x, z, hgt, wid, [0.95, 1, 0.95]); exclPush(x, z, 3); osmAt(x, z); nOsmCrown += o;
     }
     let nSideT = 0;
-    for (const [x, z, kd] of (ZD.side && ZD.side.trees) || []) {   // the side streets' and the squares' trees of OSM on to 150 m (tools/zurich/side.py), at their places
-      const d = nrDist(x, z); if (d <= 70 || d > 150 || isWater(x, z) || inMark(x, z) || !freeAt(x, z, 0.5) || onSideSt(x, z)) continue;
-      const hq = crH(x, z, 28), sp = kd === 'c' ? 1 : 0, hgt = sp ? 11 + hq * 7 : 9 + hq * 6; plant(sp, x, z, hgt, hgt * (sp ? 0.85 : 0.62), [0.95, 1, 0.95]); exclPush(x, z, 3); nSideT++;
+    for (const [x, z, kd, dc] of (ZD.side && ZD.side.trees) || []) {   // the side streets' and the squares' trees of OSM on to 150 m (tools/zurich/side.py), at their places
+      const d = nrDist(x, z); if (d <= 58 || ZT.has(okey(x, z)) || d > 150 || isWater(x, z) || inMark(x, z) || !freeAt(x, z, 0.5) || onSideSt(x, z)) continue;
+      const sp = spOf(kd), [hgt, wid, o] = treeSz(sp, x, z, dc); plant(sp, x, z, hgt, wid, [0.95, 1, 0.95]); exclPush(x, z, 3); osmAt(x, z); nSideT++; nOsmCrown += o;
     }
+    let nLcT = 0; const LCR = 100;   // (the land cover's woods and parks on to 100 m, where OSM maps no tree within 6 m: OSM's trees at their places)
     {
       const Lt = NRC * 32;
       for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) {
         if (!G.on[tj * G.ntx + ti]) continue;
         const xa = G.x0 + ti * Lt, za = G.z0 + tj * Lt;
         for (let zz = za; zz < za + Lt; zz += 7) for (let xx = xa; xx < xa + Lt; xx += 7) {
-          const x = xx + (crH(xx, zz, 22) - 0.5) * 5, z = zz + (crH(xx, zz, 23) - 0.5) * 5; if (nrDist(x, z) > 60) continue;
+          const x = xx + (crH(xx, zz, 22) - 0.5) * 5, z = zz + (crH(xx, zz, 23) - 0.5) * 5; if (nrDist(x, z) > LCR) continue;
           const cl = nrLC(x, z), p = cl === 1 ? 0.7 : cl === 2 ? 0.22 : 0; if (crH(x, z, 24) > p) continue;
-          const nn = nrNear(x, z); if (nn.i >= 0 && nn.dd < 2.5) continue; if (excluded(x, z) || isWater(x, z) || seaD(x, z) > -3 || inMark(x, z)) continue;
+          const nn = nrNear(x, z); if (nn.i >= 0 && nn.dd < 2.5) continue; if (excluded(x, z) || isWater(x, z) || seaD(x, z) > -3 || inMark(x, z) || nearOsmT(x, z)) continue;
           const hq = crH(x, z, 25), cv = 0.86 + crH(x, z, 27) * 0.26, sp = crH(x, z, 26) < 0.7 ? 0 : 1, hgt = sp ? 11 + hq * 7 : 10 + hq * 6;
-          plant(sp, x, z, hgt, hgt * (sp ? 0.85 : 0.62), [cv, cv, cv * 0.96]);
+          plant(sp, x, z, hgt, hgt * (sp ? 0.72 : 0.62), [cv, cv, cv * 0.96]); nLcT++;
         }
       }
     }
@@ -1341,7 +1362,7 @@
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
     scen.addTo(sceneryGroup, matV, true, true);
     crowdFinish(CR, root, out);
-    out.stats = { bridgeS: BR.map(([a, b]) => [Math.round(a), Math.round(b)]), deckMerged: merged.size, deckW: Math.round(nDeckW), tiles: nTiles, pavement: nVs, trees: nTrees, streetTrees: nStreetT, buildings: nBld, canopies: nCan, nbHeights: nNbH, roofs: nRoof.slice(1), flatOutline: nFlatP, landmarks: nMark, markParts: nPart, benches: nBench, fountains: nFount, hungLamps: nHang, signals: nSig, bollards: nBoll, bikeStands: nBike, platforms: nPlat, quays: nQuay, streets: nStreet, tramRails: nTramS, sideCross: nCrossS, portals: nPortal, footways: nFoot, pedAreas: nPed, sideWires: nWireS, sideLines: nLineS, sideKerbs: nKerbS, sideLamps: SDL.length, sideTrees: nSideT, boats: nBoat, poles: nPole, fans: nFans, facades: { styles: nSty, osmColour: nCol, osmLevels: nLv, osmRoofColour: nRc, osmRoofLevels: nRl, osmRoofMaterial: nRm, roofCover: nTk, dormers: nDorm, arcadeWalls: nArc } };   // (read by the tests)
+    out.stats = { bridgeS: BR.map(([a, b]) => [Math.round(a), Math.round(b)]), deckMerged: merged.size, deckW: Math.round(nDeckW), tiles: nTiles, pavement: nVs, trees: nTrees, treeKinds: nTrK, osmCrowns: nOsmCrown, lcTrees: nLcT, streetTrees: nStreetT, buildings: nBld, canopies: nCan, nbHeights: nNbH, roofs: nRoof.slice(1), flatOutline: nFlatP, landmarks: nMark, markParts: nPart, benches: nBench, fountains: nFount, hungLamps: nHang, signals: nSig, bollards: nBoll, bikeStands: nBike, platforms: nPlat, quays: nQuay, streets: nStreet, tramRails: nTramS, sideCross: nCrossS, portals: nPortal, footways: nFoot, pedAreas: nPed, sideWires: nWireS, sideLines: nLineS, sideKerbs: nKerbS, sideLamps: SDL.length, sideTrees: nSideT, boats: nBoat, poles: nPole, fans: nFans, facades: { styles: nSty, osmColour: nCol, osmLevels: nLv, osmRoofColour: nRc, osmRoofLevels: nRl, osmRoofMaterial: nRm, roofCover: nTk, dormers: nDorm, arcadeWalls: nArc } };   // (read by the tests)
     return out;
   }
 
