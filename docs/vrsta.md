@@ -7,9 +7,10 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
+| Kariera Atlas: zemljevid kot načrt (gozd, teksture, sence; podrobna mesta; bližnji pogled) | biketraveler | `kariera/atlas-podrobno` | #1744 | v delu 14. 12. (prevzem od jure.kopac26): `main` spojen; meja 250 tisoč oglišč, test telefona za zemljevid teče sam (`ALONE`). |
 | Meni kamere (PR #1643): spoj z `main` | biketraveler | `meni/kamere-cd-2` | #1643 | v delu 11. 12. (prej croatiadata) |
 | Kamera pred štartom: brez uvoda tri oranžne lučke, kamera za avtom od daleč do običajne ob zeleni (uporabnik, 13. 12.) | jure.kopac26 | `claude/kamera-start-13-12` | #1747 | prevzem 14. 12., spori razrešeni |
-| Formuli HUDOURNIK 26 in SRŠEN 3 na `main` (odločitev 14. 12., 24 vozil); KRAGULJ 18 odstranjen (id ima reli KRAGULJ 98) | jure.kopac26 | `novi-avti-5-slike` | #1302 | 14. 12.: testi zeleni, Ready for review |
+| Formuli HUDOURNIK 26 in SRŠEN 3 na `main` (odločitev 14. 12., 24 vozil); KRAGULJ 18 odstranjen (id ima reli KRAGULJ 98) | biketraveler | `novi-avti-5-slike` | #1302 | 14. 12.: testi zeleni, Ready for review Prevzem biketraveler 15. 12. |
 | Popravek rdečega `main` e2fa8a5: `testne-proge.test.js` (#1746 je spremenil zamrznjeni `greatalpine.test.js`); promet vozila ne na proge `test: true` | partyslo | `claude/popravek-main-greatalpine-12-13` | #1748 | v delu 13. 12. |
 | Popravek rdečega `main` 78a75f7: `greatalpine.test.js` policija (promet vozila #1649 zadržijo patrulje) | partyslo | `popravek/greatalpine-promet-12-12` | #1746 | v delu 12. 12. |
 | Popravek rdečega `main` 31063c3: `police.test.js` (promet vozila #1649 zadržijo patrulje) | partyslo | `popravek/rdec-main-12-12` | #1745 | v delu 12. 12. |
@@ -18,6 +19,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Popravek rdečega `main` 65ad11e: hitri krog v 8 delih (pod 30 min), referenca world za medeu (#1624) | biketraveler | `claude/rdec-main-hitri-krog` | #1738 | v delu 11. 12. |
 | Ella: dan dirke (UKAZ 15.55), v PR croatiadata | jure.kopac26 | `dodelava/ella` | #1631 | v delu 9. 12. |
 | Spa, Belgija: dan dirke (UKAZ 15.55) | croatiadata | `dodelava/spa-dan-dirke` | #1721 | croatiadata od 9. 12. 19.48 (Matej, Fable; partyslo sprostil): dopolnjeno po virih. Čaka kartici `spa-dan-dirke` in `spa-dan-dirke-vozila` ter Združevanje. |
+| Dodelava: Gudauri, Gruzija (`gudauri`) | biketraveler | `dodelava/gudauri` | #1259 | Ready; biketraveler od 11. 12. (prej partyslo); 14. 12. spojen `main` 3fd12e8, povezani testi zeleni; čaka golden (world) in Združevanje. |
 | Popravek rdečega `main`: `kariera-pot` (s1-cesta), `keepOut` v world-gore, reference world/perf (Matej 7570662366) | biketraveler | `popravek/rdec-main-10-12` | ob vpisu | v delu 10. 12. |
 | Menijski test razdeljen na tri dele (`menu`, `menu-2`, `menu-3`) | biketraveler | `test/menu-razdelitev` | #1613 | v delu 11. 12. (spoj z main) |
 | Sakhir, Bahrajn: dodelava po merilu (P1006; prelet pred startom odstranjen, 2.0) | biketraveler | `dodelava/sakhir-merilo` | #1725 | od 9. 12. |
@@ -27,6 +29,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Dodelava Bathurst (P935): 6 zanimivosti OSM z vrsticami (16 skupaj); daljni razgled opuščen, ni viden iz kamere | biketraveler | `dodelava/bathurst-p935` | #1700 | v pregledu 9. 12. |
 | Bathurst: dan dirke (UKAZ 15.55), graditelj `js/world-bathurst-dan.js` v #1700 | jure.kopac26 | `dodelava/bathurst-p935` | #1700 | narejeno 9. 12. (59dfbaf), čaka kartico `bathurst-dan-dirke` in združitev #1700 |
 | Dodelava proge Seul po merilu (obzorje iz DEM, 13 krajev; P1011, O-28-6) | biketraveler | `dodelava/seoul-merilo` | #1731 | v delu 9. 12. |
+| Seul: popravek vožnje (spoj z main) | biketraveler | `popravek-voznje/seoul` | #1337 | v delu 14. 12. (tema 2): spoj z main po #1731, popravek preverjen; golden prek golden.yml |
 | Lusail: nočna razsvetljava; drogovi čakajo natančnejši vir (d8-lusail-drogovi) | biketraveler | dodelava/lusail-noc | #1653 | Ready for review 9. 12. |
 | Optimizacija po progah, nato izletna cona (8.–9. 12.) | partyslo | ob vpisu | ob vpisu | od 6. 12. |
 | Tapini: dodelava po merilu (zvoki okolja: podnebje, ptici kraja; P1001) | biketraveler | dodelava/tapini-merilo | #1727 | v delu 9. 12. |
