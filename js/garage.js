@@ -846,7 +846,13 @@
   function resize() { const st = $('g-stage'), r = st.getBoundingClientRect(); fitNames();
     const a = $('g-track').getBoundingClientRect(), b = $('g-prev').getBoundingClientRect();
     G.resize(r.width, r.height, Math.min(window.devicePixelRatio || 1, 2));
-    G.fitShift(a.bottom - r.top, b.top - r.top); }
+    let top = a.bottom - r.top; G.fitShift(top, b.top - r.top);
+    // (»Avti | Kamioni« under the coins: its foot over the top of the wings under it, their cells to tap free (user 14. 12. 2026, nova
+    // zahteva 6): the picture's top lower till they clear it, a few times (the fit zooms with it))
+    const v = $('g-vrsta') && $('g-vrsta').getBoundingClientRect();
+    if (v && v.height) for (let i = 0; i < 4; i++) { let wt = 1e9;
+      for (const it of G.items) if (it.kind === 'wing') { const q = G.box(it.key); if (q && q.x < v.right - r.left && q.x + q.w > v.left - r.left) wt = Math.min(wt, q.y); }
+      const need = v.bottom - r.top + 3 - wt; if (!(need > 0.5) || wt > 1e8) break; top += need; G.fitShift(top, b.top - r.top); } }
 
   // opened from the game's car screen (a tap on its car: garaza.html?car=<id>&color=<rrggbb>): that car on the table in that colour (a
   // retired model's: its heir); the money and the cars stay the profile's (the real one: the career's). Without them: the profile's car

@@ -59,7 +59,6 @@ svg { display: block; }
 .g-tag { position: absolute; transform: translate(-50%, calc(-100% - 6px)); padding: 3px 8px; border-radius: 6px; background: rgba(10, 18, 30, .88); border: 1px solid #3fd6d0; color: #fff; font: 700 11px/1.2 system-ui, sans-serif; letter-spacing: .04em; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .15s; z-index: 3; }
 .g-tag.on { opacity: 1; }
 .g-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.g-vig { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(13, 22, 38, .55), rgba(13, 22, 38, 0) 16%, rgba(13, 22, 38, 0) 72%, rgba(13, 22, 38, .75)); }
 .g-chip { position: absolute; left: 50%; top: calc(150px + var(--st)); transform: translate(-50%, -50%) scale(.9); opacity: 0; pointer-events: none; padding: 10px 18px; border-radius: 14px; text-align: center;
   background: rgba(10, 16, 26, .82); border: 2px solid var(--cyan); box-shadow: 0 0 26px rgba(108, 200, 247, .35); transition: opacity .3s, transform .3s; white-space: nowrap; }
 .g-chip.on { opacity: 1; transform: translate(-50%, -50%) scale(1); }
@@ -117,10 +116,10 @@ svg { display: block; }
 .g-coin { flex: 0 0 auto; width: 26px; height: 26px; border-radius: 50%; display: block;
   background: radial-gradient(circle at 40% 35%, #ffe28a, #f0b92e 55%, #b98419); box-shadow: inset 0 0 0 2px #d79f22, inset 0 0 0 4px #f7cf5a, 0 1px 2px rgba(0, 0, 0, .4); }
 .g-cr b { min-width: 0; overflow: hidden; text-overflow: ellipsis; font: italic 900 clamp(16px, 4.6vw, 21px)/1 var(--f); color: #fff; text-shadow: 0 2px 0 rgba(0, 0, 0, .3); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.g-hr { flex: 0 0 auto; display: flex; flex-direction: column; gap: 4px; min-width: 33%; max-width: 46%; }
+.g-hr { flex: 0 0 auto; display: flex; flex-direction: column; gap: 2px; min-width: 33%; max-width: 46%; }
 .g-hr .g-cr { height: 28px; min-width: 0; max-width: none; border-radius: 11px; box-shadow: 0 3px 0 #262a31; }
 .g-hr .g-coin { width: 20px; height: 20px; }
-.g-vrsta { height: 26px; display: flex; align-items: stretch; gap: 2px; padding: 2px; box-sizing: border-box; border-radius: 13px; background: rgba(12, 14, 19, .62); border: 1.5px solid rgba(255, 255, 255, .35); }   /* »Avti | Kamioni« under the coins (user 15. 12. 2026: over the shelves' biggest wing) */
+.g-vrsta { align-self: flex-end; width: 72%; height: 26px; display: flex; align-items: stretch; gap: 2px; padding: 2px; box-sizing: border-box; border-radius: 13px; background: rgba(12, 14, 19, .62); border: 1.5px solid rgba(255, 255, 255, .35); }   /* »Avti | Kamioni« under the coins (user 15. 12. 2026: over the shelves' biggest wing) */
 .g-vrsta button { all: unset; position: relative; isolation: isolate; display: grid; place-items: center; flex: 1 1 0; padding: 0 6px; border-radius: 10px; font: italic 900 11.5px/1 var(--f); letter-spacing: .06em; color: #e9eef7; text-transform: uppercase; white-space: nowrap; cursor: pointer; }
 .g-vrsta button.on { background: #e9eef7; color: #142033; }
 .g-vrsta button svg { display: block; height: 78%; width: auto; }

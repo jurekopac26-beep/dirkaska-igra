@@ -21,6 +21,10 @@ const Garage3D = (function () {
 
   let renderer = null, scene = null, camera = null, W = 2, H = 1, time = 0, ready = false;
   let tt = null, ttTop = null, lift = 0, env = null, cubeRT = null;   // (lift: the car's height on the lift)
+  // the confirmed look (user, 14. 12. 2026; the mockup's settings, now fixed, no URL parameters): the cabinet 0.5 m nearer, four drawer
+  // columns, the disc 1.4 m toward the cabinet, the back shelves on a 4.1 m circle at 1.1, the shut drawers in two rows tilted 20.63 deg
+  const GQ = () => new URLSearchParams('pcm=-0.5&ttd=1.4&cl=arc&c4=1&dm=a&rr=4.1&rs=1.1&pcz=1&zp=1&zh=6&zk=0.8&zg=1.3&zn=0.132&zm=0.055&zi=0.14&zt=20.63&ztc=0,3.7943245660988767,8.109723736048965');
+  const TTD = (() => { try { const q = GQ(), d = +(q.get('ttd') || 0); return { d, x: Math.sin(0.3) * d, z: Math.cos(0.3) * d, lay: q.get('cl') || '', r: +(q.get('cr') || 0), s: +(q.get('cs') || 0), k: +(q.get('ck') || 1), zz: +(q.get('cz') || 0) }; } catch (e) { return { d: 0, x: 0, z: 0, lay: '', r: 0, s: 0, k: 1, zz: 0 }; } })();   // (the confirmed look, by default from GQ(): the turntable moved, the wells on it)
   let floorMat = null, refl = null, keyLight = null;
   let cur = null;   // the car on the turntable: { M, spec, v (Render's view), root, kit, parts, ... }
   let hud = () => {};   // (the page's overlay: hud(kind, data))
@@ -94,7 +98,7 @@ const Garage3D = (function () {
       // the lanes the cars take: from each door to the table and round it, scuffed (duller, a little darker), most at the doors
       for (const sd of [-1, 1]) for (let x = 3.1; x < x1; x += 0.1) { const a = 0.08 + 0.2 * smooth(3.1, x1, x), gr = g.createLinearGradient(0, -1.9, 0, 1.9);
         gr.addColorStop(0, 'rgba(140,120,0,0)'); gr.addColorStop(0.18, 'rgba(140,120,0,' + a + ')'); gr.addColorStop(0.82, 'rgba(140,120,0,' + a + ')'); gr.addColorStop(1, 'rgba(140,120,0,0)'); g.fillStyle = gr; g.fillRect(sd > 0 ? x : -x - 0.1, -1.9, 0.1, 3.8); }
-      g.lineWidth = 0.5; g.strokeStyle = 'rgba(140,125,0,0.12)'; g.beginPath(); g.arc(0, 0, 3.45, 0, TAU); g.stroke(); g.lineWidth = 0.25; g.stroke();
+      g.translate(TTD.x, TTD.z); g.lineWidth = 0.5; g.strokeStyle = 'rgba(140,125,0,0.12)'; g.beginPath(); g.arc(0, 0, 3.45, 0, TAU); g.stroke(); g.lineWidth = 0.25; g.stroke(); g.translate(-TTD.x, -TTD.z);
       // the doorways: grit walked and driven in from outside (lighter, matt), fading into the room
       for (const sd of [-1, 1]) { g.save(); g.translate(sd * x1, 0); g.scale(1, 1.6); rad(0, 0, 0, 1.9, '200,110,0', 0.35); g.restore(); }
       // the tyres' tracks: each wheel's line a few times over (other cars, other widths), darker and duller; most at the doors, fading
@@ -107,11 +111,11 @@ const Garage3D = (function () {
       g.lineWidth = 0.14; for (const [x, z, r, a] of [[-1.2, 6.4, 3.1, 4.1], [2.6, 6.9, 2.7, 3.3], [-6.4, -0.2, 2.4, -0.4]]) { g.strokeStyle = 'rgba(8,6,4,0.06)'; g.beginPath(); g.arc(x, z, r, a, a + 1.1); g.stroke(); }   // (a few arcs where one was turned)
       // rubber where the cars brake onto the table and pull off it: short dark smears on each wheel line from the table's edge (a tyre's
       // width, darkest at the edge), a scuffed crescent round the edge where the drive line crosses it
-      { const Rm = Core.rng(4248);
+      { const Rm = Core.rng(4248); g.translate(TTD.x, TTD.z);
         for (const sd of [-1, 1]) for (const sz of [-1, 1]) for (let k = 0; k < 3; k++) { const z = sz * (0.68 + Rm() * 0.2), xa = sd * (3.15 + Rm() * 0.1), xb = sd * (4.2 + Rm() * 1.2), a = 0.1 + Rm() * 0.08, s = g.createLinearGradient(xa, 0, xb, 0);
           s.addColorStop(0, 'rgba(6,5,4,' + a.toFixed(3) + ')'); s.addColorStop(1, 'rgba(6,5,4,0)'); g.strokeStyle = s; g.lineWidth = 0.2 + Rm() * 0.06; g.lineCap = 'butt'; g.beginPath(); g.moveTo(xa, z); g.lineTo(xb, z + (Rm() - 0.5) * 0.12); g.stroke(); }
         g.lineWidth = 0.35; g.strokeStyle = 'rgba(10,8,5,0.07)'; for (const sd of [-1, 1]) { const a = sd > 0 ? 0 : Math.PI; g.beginPath(); g.arc(0, 0, 3.32, a - 0.4, a + 0.4); g.stroke(); }
-        g.lineCap = 'round'; }
+        g.lineCap = 'round'; g.translate(-TTD.x, -TTD.z); }
       // the dust along the walls (not in the doorways) and in the corners
       const foot = (ax, az, bx, bz, nx, nz) => { const gr = g.createLinearGradient(ax, az, ax + nx * 0.6, az + nz * 0.6); gr.addColorStop(0, 'rgba(70,95,0,0.32)'); gr.addColorStop(1, 'rgba(70,95,0,0)'); g.fillStyle = gr;
         g.fillRect(Math.min(ax, bx, ax + nx * 0.6), Math.min(az, bz, az + nz * 0.6), Math.abs(bx - ax) + Math.abs(nx) * 0.6, Math.abs(bz - az) + Math.abs(nz) * 0.6); };
@@ -937,13 +941,13 @@ const Garage3D = (function () {
     // the turntable's lit ring in the floor between two dark steel channels (the inner one over the table's gap), its glow
     const rg = new World.GB(), band = (r0, r1, c) => { for (let i = 0; i < 128; i++) { const a0 = i / 128 * TAU, a1 = (i + 1) / 128 * TAU, P = (a, r) => [Math.cos(a) * r, 0.004, Math.sin(a) * r]; rg.quadUp(P(a0, r0), P(a0, r1), P(a1, r1), P(a1, r0), [c, c, c, c]); } };
     band(R, R + 0.015, [0.06 / EMI.led, 0.065 / EMI.led, 0.07 / EMI.led]); band(R + 0.015, R + 0.065, hexRgb(0x55c4ff)); band(R + 0.065, R + 0.09, [0.27 / EMI.led, 0.28 / EMI.led, 0.3 / EMI.led]);
-    ringMat = new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color().setScalar(EMI.led) }); scene.add(mainOnly(new THREE.Mesh(rg.geometry(), ringMat)));
+    ringMat = new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color().setScalar(EMI.led) }); { const rm = new THREE.Mesh(rg.geometry(), ringMat); rm.position.set(TTD.x, 0, TTD.z); scene.add(mainOnly(rm)); }
     ringGlow = new THREE.Mesh(new THREE.RingGeometry(R - 0.5, R + 0.65, 128, 1), new THREE.ShaderMaterial({
       uniforms: { uC: { value: new THREE.Color(0x3aa8ff) }, uK: { value: 0.16 * GLOW.ring } },
       vertexShader: 'varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
       fragmentShader: 'uniform vec3 uC; uniform float uK; varying vec2 vP; void main(){ float d = length(vP) - ' + (R + 0.04).toFixed(2) + '; float a = exp(-d * d * (d < 0.0 ? 60.0 : 9.0)); gl_FragColor = vec4(uC * a * uK, 1.0); }',
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
-    ringGlow.rotation.x = -Math.PI / 2; ringGlow.position.y = 0.008; ringGlow.renderOrder = -1; scene.add(mainOnly(ringGlow));
+    ringGlow.rotation.x = -Math.PI / 2; ringGlow.position.y = 0.008; ringGlow.position.x = TTD.x; ringGlow.position.z = TTD.z; ringGlow.renderOrder = -1; scene.add(mainOnly(ringGlow));
     // painted lines (worn: in half-metre lengths a shade apart, chipped here and there; the layout map makes them duller and darker where
     // the tyres run): the bay's lane edges from the doors, the arrows of the way through, the bay's corners, a keep-clear hatch before
     // the main board on the left wall; a gully back right of the table (its steel edges, the dark sump, the bars)
@@ -2664,7 +2668,7 @@ const Garage3D = (function () {
      lift behind it raises it) ---------------- */
   function buildTurntable() {
     const R = ROOM.R;
-    tt = new THREE.Group(); scene.add(tt);
+    tt = new THREE.Group(); tt.position.set(TTD.x, 0, TTD.z); scene.add(tt);
     ttTop = new THREE.Group(); tt.add(ttTop);
     const discTop = new THREE.Mesh(new THREE.CircleGeometry(R, 96), floorMaterial(TX.disc, 0.8, { rough: 1.6, metal: 0.75, wet: true }));   // (brushed steel: the car soft in it, not a chrome mirror)
     discTop.rotation.x = -Math.PI / 2; discTop.position.y = 0.002; discTop.receiveShadow = true; ttTop.add(discTop);
@@ -2745,7 +2749,7 @@ const Garage3D = (function () {
     gl(PAINT); cylA(g, [X - 0.03, 1.21, zb - 0.075], 'y', 0.075, 0.22, 12, [0.2, 0.21, 0.23]); cylA(g, [X - 0.03, 1.335, zb - 0.075], 'y', 0.07, 0.03, 12, BLK);
     gl(MATTE); tube(g, [[X + 0.055, 1.06, zb - 0.075], [X + 0.11, 1.0, zb - 0.06], [X + 0.12, 0.86, zb - 0.02], [X + 0.12, 0.74, zb + 0.004]], 0.014, BLK, 10, 6);
     tube(g, [[X - 0.03, 1.33, zb - 0.15], [X + 0.1, 1.2, zb - 0.17], [X + 0.13, 0.5, zb - 0.06], [X + 0.12, 0.08, zb - 0.03], [X + 0.12, 0.016, zb - 0.14]], 0.009, BLK, 16, 5);
-    BLOBS.push([X, -1.92, 1.7, 1.1, 0.75, 0, P]);
+    BLOBS.push([X + TTD.x, -1.92 + TTD.z, 1.7, 1.1, 0.75, 0, P]);
     // the carriage and the arms: built once (liftGeo), their vertices moved to where they are (poseLift); the carriage in the column's
     // piece (it goes with it: finishPieces gives it the piece's dissolve), the arms a mesh of their own (stowed they go with the column;
     // out under the car they stay, they carry it: stepPieces)
@@ -2757,6 +2761,7 @@ const Garage3D = (function () {
     const cm = new THREE.MeshPhongMaterial({ vertexColors: true, specular: 0x5a5a5a, shininess: 50 }); cm.userData.gl = true; LIFT.cmesh = mk(0, n0, cm); P.root.add(LIFT.cmesh);
     const am = new THREE.MeshPhongMaterial({ vertexColors: true, specular: 0x5a5a5a, shininess: 50 }); hideMat(am, LIFT.u, true); LIFT.mesh = mk(n0, n, am); scene.add(LIFT.mesh);
     LIFT.q = LIFT.arms.map(() => ({})); LIFT.n0 = n0; poseLift();
+    if (TTD.d) { P.root.position.x += TTD.x; P.root.position.z += TTD.z; LIFT.mesh.position.x += TTD.x; LIFT.mesh.position.z += TTD.z; if (P.boxIn) P.boxIn.translate(new V3(TTD.x, 0, TTD.z)); }   // (the confirmed look, by default from GQ(): the lift with the table)
   }
   // where an arm is at s (0 stowed .. 1 at the pads) on the way plan (none: stowed): the front pair swings and runs out, then the rear
   // pair; the screws turn up last
@@ -3443,11 +3448,13 @@ const Garage3D = (function () {
   // bay k stands on the arc at (k - 2) A; RGL.left 'flat': bay 1 straight on from bay 2 (their posts side by side; 5 cm further back: its
   // lip 6 cm clear of the far rail's chain trough), bay 0 turned from bay 1 as the concept's bay 1 is from its bay 2
   function rglBays() {
-    const { R, A, L } = RGL, out = [], arc = (a) => { const [x, z] = CFR(R * Math.sin(a), -R * Math.cos(a)); return { x, z, ry: 0.3 - a }; };
+    const { R: R0, A: A0, L } = RGL, out = [], Q = (() => { try { const q = GQ(); return [+(q.get('rr') || 0), +(q.get('rs') || 0)]; } catch (e) { return [0, 0]; } })(), s = RGL.s = Q[1] || 1, R = Q[0] || R0, A = 2 * Math.asin(Math.min(1, s * R0 * Math.sin(A0 / 2) / R)), arc = (a) => { const [x, z] = CFR(R * Math.sin(a), -R * Math.cos(a)); return { x, z, ry: 0.3 - a }; };
     const off = (b, lx, lz, dry) => ({ x: b.x + lx * Math.cos(b.ry) + lz * Math.sin(b.ry), z: b.z - lx * Math.sin(b.ry) + lz * Math.cos(b.ry), ry: b.ry + dry });
     for (let k = 0; k < 5; k++) out.push(arc((k - 2) * A));
-    if (RGL.left === 'flat') { out[1] = off(out[2], -(L + 0.065), -0.05, 0); out[0] = off(out[1], -R * Math.sin(A), R * (1 - Math.cos(A)), A); }
-    return out.map((b, k) => Object.assign(b, { k, M: M4(b.x, 0, b.z, 0, b.ry, 0) }));
+    if (RGL.left === 'flat') { out[1] = off(out[2], -(L + 0.065) * s, -0.05 * s, 0); out[0] = off(out[1], -R * Math.sin(A), R * (1 - Math.cos(A)), A); }
+    { const QA = (() => { try { const q = GQ(); if (!q.has('ra')) return null; const a = q.get('ra').split(',').map((v) => +v * Math.PI / 180); return [a[0], a.length > 1 ? a[1] : a[0]]; } catch (e) { return null; } })();      // (ZT33: ?ra= the turn of each end bay from its neighbour, degrees; 0 = one straight row)
+      if (QA) { const c = 2 * R * Math.sin(A / 2), nx = (b, sg, a) => off(b, sg * c * Math.cos(a / 2), c * Math.sin(a / 2), -sg * a); out[0] = nx(out[1], -1, QA[0]); out[3] = nx(out[2], 1, QA[0]); out[4] = nx(out[3], 1, QA[1]); } }
+    return out.map((b, k) => Object.assign(b, { k, M: M4(b.x, 0, b.z, 0, b.ry, 0, s) }));   // (M25: ?rr= ?rs=)
   }
   // the regal's atlas (1024 x 1024): the backs' sheet, the names, the tyres' sides and stickers, the soft shadows, plain cells; at: each
   // cell's uv box (u0 u1 v0 v1, its size in px)
@@ -3659,7 +3666,7 @@ const Garage3D = (function () {
         // least height that is 40 px on the phone (the plate's 0.75 m 38.5 px in today's view: 0.8 m), in the bay (its corners turned with it:
         // pts); clear of the parts under it, the next wing's cell cut off where they overlap (screenBox))
         b.cell = new THREE.Box3(new V3(b.wing.min.x - 0.04, top, b.wing.min.z), new V3(b.wing.max.x + 0.04, top + 0.8, b.wing.max.z)); }
-      placeGB(g, v0, b.M); placeGB(A, a0, b.M); placeGB(SH, s0, b.M);
+      placeGBR(g, v0, null, b.M); placeGBR(A, a0, null, b.M); placeGBR(SH, s0, null, b.M);
       for (const key in RGL.pcs) for (const q of RGL.pcs[key]) if (q.bay === k && !q.w0) { q.M.premultiply(b.M); q.w0 = true; }   // (the parts' frames in the room)
       // (each part a thing to tap: its outline as it stands now, in the world)
       for (const [nm, kind, a, z] of its) { const P = Float32Array.from(g.P.slice(a * 3, z * 3)), N = Float32Array.from(g.N.slice(a * 3, z * 3)), bb = new THREE.Box3(); for (let i = 0; i < P.length; i += 3) bb.expandByPoint(_rv.set(P[i], P[i + 1], P[i + 2]));
@@ -3680,7 +3687,7 @@ const Garage3D = (function () {
     P.obst = []; for (const b of RGL.bays) for (const [x0, x1, y0, y1, z0, z1] of [[-hw - 0.035, hw + 0.035, 0, TOP + 0.01, -D / 2 - 0.015, D / 2 + 0.02], ...[b.stands, b.wing].map(q => [q.min.x, q.max.x, q.min.y, q.max.y, q.min.z, q.max.z])]) {
       const bb = new THREE.Box3(); for (const x of [x0, x1]) for (const z of [z0, z1]) bb.expandByPoint(new V3(x, 0, z).applyMatrix4(b.M)); bb.min.y = y0; bb.max.y = y1;
       bb.ob = { x: b.x + (x0 + x1) / 2 * Math.cos(b.ry), z: b.z - (x0 + x1) / 2 * Math.sin(b.ry), c: Math.cos(b.ry), s: Math.sin(b.ry), hx: (x1 - x0) / 2, z0, z1 }; P.obst.push(bb); }
-    for (const b of RGL.bays) BLOBS.push([b.x, b.z, L + 0.3, D + 0.35, 0.7, b.ry, P]);
+    for (const b of RGL.bays) BLOBS.push([b.x, b.z, (L + 0.3) * (RGL.s || 1), (D + 0.35) * (RGL.s || 1), 0.7, b.ry, P]);
     rglWall();
   }
   // (the wings' paint in the car's colour: the car on the table's, written again when it changes)
@@ -3911,8 +3918,11 @@ const Garage3D = (function () {
     topT: 0.022, over: 0.012, gap: 0.012, bE: 0.185, st: 0.018, wc: -4.2992, fT: 0.018, pullH: 0.01, pullD: 0.005, wall: 0.008, inset: 0.034, dd: 0.6105, under: 0.012,
     clr: 0.014, tagD: 0.026, sMax: 1.6, slot: 9.737, slots: [-0.1074, -0.0531, 0, 0.0531, 0.1074], cam: [0, 3.7909, 8.6103], fw: [-0.35227, -0.9359], ht: 0.327111 };
   PC.rB = PC.R - PC.D; PC.y0 = PC.H - PC.topT - PC.gap; PC.face = PC.wc + PC.R; PC.yBot = PC.y0 - PC.N * PC.P;
+  const PCK = (() => { try { const q = GQ(); if (!q.has('pcz')) return null; const o = {}; (q.get('pco') || '').split(',').filter(Boolean).forEach(v => { const [e, w] = v.split(':'); o[+e] = +w; }); return { open: o, foot: +(q.get('pcf') || 0) }; } catch (e) { return null; } })();   // (the confirmed look, by default from GQ())
   // (F: the room turned 0.3 about its middle, 0.2 m toward the camera; the plans' camera in the room)
   const MF = M4(0, 0, 0.2, 0, 0.3, 0), PLANCAM = new V3(2.5445, 3.7909, 8.4257);
+  const PCMd = (() => { try { return +(GQ().get('pcm') || 0); } catch (e) { return 0; } })(), MFC = M4(-Math.sin(0.3) * PCMd, 0, 0.2 - Math.cos(0.3) * PCMd, 0, 0.3, 0);   // (the confirmed look, by default from GQ())
+  PC.cam[2] += PCMd; const PC4 = (() => { try { const q = GQ(); return { n: q.get('c4') ? 4 : 2, dm: q.get('dm') || 'a', bm: +(q.get('bm') || 0.115), be: +(q.get('be') || 0.23) }; } catch (e) { return { n: 2, dm: 'a', bm: 0.115, be: 0.23 }; } })(); if (PC4.n === 4) { PC.open = [0, 3]; PC.bE = PC4.be; }   // (M25)
   // (a point of the arc in F: radius r, angle b from F's +z; the arc of radius r: its z at x; the plans' camera: the depth of a point (y,
   // z) of F's x 0 plane, the x seen at the picture's x sx (-1 .. 1) at (y, z) (the same on every upright screen: as wide a view across);
   // the camera's ray over an edge (z we, height he) down to the height hf: its z there)
@@ -3992,6 +4002,91 @@ const Garage3D = (function () {
   function bowQuad(G, r, x0, x1, y0, y1, zfn, n) { const [cx, cy, cw, ch] = r, u0 = cx / 512, u1 = (cx + cw) / 512, v1 = 1 - cy / FAH, v0 = 1 - (cy + ch) / FAH;
     for (let i = 0; i < n; i++) { const a = x0 + (x1 - x0) * i / n, c = x0 + (x1 - x0) * (i + 1) / n, ua = u0 + (u1 - u0) * i / n, uc = u0 + (u1 - u0) * (i + 1) / n, za = zfn(a) + 0.0015, zc = zfn(c) + 0.0015;
       G.quadO([a, y0, za], [c, y0, zc], [c, y1, zc], [a, y1, za], [1, 1, 1], [(a + c) / 2, (y0 + y1) / 2, (za + zc) / 2 - 1], [[ua, v0], [uc, v0], [uc, v1], [ua, v1]]); } }
+  // V2 »Ikone«: the drawers' own atlas (FRONT.dcv, 2048 x 1024): each element's pictogram, backlit line art in a dark glass (DIC: 320 x
+  // 160, the glass's crop of it as wide as it is seen), its name (DNM: 1024 x 128, in its middle: the quad in the middle between the bezel
+  // and the pull), the pull's soft shadow on the front (DSH: the key light high over the room's front)
+  const DIC = (i) => [(i & 3) * 320, (i >> 2) * 160, 320, 160], DNM = (i) => [(i & 1) * 1024, 352 + (i >> 1) * 128, 1024, 128], DSH = [1344, 0, 512, 192];
+  function drwTex() {
+    const c = FRONT.dcv || (FRONT.dcv = document.createElement('canvas')); c.width = 2048; c.height = 1024; const g = c.getContext('2d'); g.clearRect(0, 0, 2048, 1024);
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    const P = (pts, close) => { g.beginPath(); pts.forEach(([x, y], j) => j ? g.lineTo(x, y) : g.moveTo(x, y)); if (close) g.closePath(); };
+    const circ = (x, y, r) => { g.beginPath(); g.arc(x, y, r, 0, TAU); };
+    // (the line art twice: its glow (wide, blurred, in the light's colour), its core (crisp, near white))
+    const glow = (draw, core, halo, w, blur) => { g.save(); g.shadowColor = halo; g.shadowBlur = blur || 22; g.strokeStyle = halo; g.fillStyle = halo; g.lineWidth = w * 1.7; g.globalAlpha = 0.85; draw(true); g.restore();
+      g.save(); g.shadowColor = halo; g.shadowBlur = 7; g.strokeStyle = core; g.fillStyle = core; g.lineWidth = w; draw(false); g.restore(); };
+    const ICO = [
+      // HEADLAMPS: a lamp (its lens flat toward the beam), its beam's five lines
+      [(h) => { P([[-14, -46], [-14, 46]]); g.stroke(); g.beginPath(); g.moveTo(-14, -46); g.bezierCurveTo(-92, -46, -92, 46, -14, 46); g.stroke(); for (let k = -2; k <= 2; k++) { P([[10, k * 21], [88, k * 21 + k * 4]]); g.stroke(); } }, '#f2f8ff', '#6fb8ff', 12],
+      // UNDERGLOW: the car from the side, its wheels, the strip of light under it on the ground
+      [(h) => { P([[-100, 14], [-100, -6], [-70, -14], [-40, -42], [26, -42], [56, -14], [96, -6], [100, 14]]); g.stroke(); circ(-56, 20, 16); g.stroke(); circ(56, 20, 16); g.stroke();
+        if (h) { g.save(); g.shadowBlur = 30; g.shadowColor = '#2f7dff'; g.strokeStyle = '#3d86ff'; g.lineWidth = 22; P([[-78, 52], [78, 52]]); g.stroke(); g.restore(); }
+        else { g.save(); g.strokeStyle = '#a9d2ff'; g.shadowColor = '#4f9bff'; g.shadowBlur = 14; g.lineWidth = 11; P([[-78, 52], [78, 52]]); g.stroke(); g.restore(); } }, '#d8ecff', '#4f8fe8', 9],
+      // TAIL LAMPS: a wrap-around cluster from behind: its angular housing (dark red), the light's bright red C bar in it, the white reverse
+      // lamp in the C
+      [(h) => { const C = [[-88, -20], [62, -24], [82, -12], [80, 18], [60, 28], [-10, 22]];
+        if (h) { P(C); g.stroke(); return; }
+        g.save(); g.shadowBlur = 0; P([[-104, -32], [70, -36], [102, -20], [98, 32], [62, 44], [-98, 26]], true); g.fillStyle = '#2a0806'; g.fill(); g.lineWidth = 5; g.strokeStyle = '#8a2a22'; g.stroke(); g.restore();
+        g.save(); g.shadowColor = '#ff2a1c'; g.shadowBlur = 16; g.strokeStyle = '#ff3424'; g.lineWidth = 18; P(C); g.stroke(); g.shadowBlur = 4; g.strokeStyle = '#ffd6cc'; g.lineWidth = 6; P(C); g.stroke(); g.restore();
+        g.save(); g.shadowColor = '#ffffff'; g.shadowBlur = 10; g.fillStyle = '#f4f6ff'; g.fillRect(14, -6, 38, 14); g.restore(); }, '#ffb4a8', '#ff2a1c', 18],
+      // INDICATORS: three chevrons, the farthest the brightest (»›››«)
+      [(h) => { [-56, -4, 48].forEach((x, k) => { g.globalAlpha = (h ? 0.85 : 1) * [0.42, 0.7, 1][k]; P([[x - 22, -44], [x + 18, 0], [x - 22, 44]]); g.stroke(); }); g.globalAlpha = 1; }, '#ffe2a0', '#ff8a00', 16],
+      // GRILLES: the car's nose head on, its body dim (roof and windscreen, the body, its wheels), its two lamps, its grille the brightest:
+      // a dark opening between the lamps, two chrome bars across it, a chrome surround
+      [(h) => { const Gr = () => P([[-58, -2], [58, -2], [48, 32], [-48, 32]], true), Lm = () => { for (const s of [-1, 1]) { P([[s * 66, -2], [s * 104, -8], [s * 108, 4], [s * 70, 10]], true); g.fill(); } };
+        if (h) { Gr(); g.stroke(); Lm(); return; }
+        g.save(); g.shadowColor = '#5a7aa6'; g.shadowBlur = 4; g.strokeStyle = '#8ea4c2'; g.lineWidth = 7;
+        P([[-68, -16], [-46, -50], [46, -50], [68, -16]]); g.stroke(); P([[-68, -16], [-110, -12], [-118, 24], [-106, 38], [106, 38], [118, 24], [110, -12], [68, -16]], true); g.stroke();
+        g.fillStyle = '#8ea4c2'; for (const s of [-1, 1]) { g.beginPath(); if (g.roundRect) g.roundRect(s > 0 ? 76 : -104, 38, 28, 17, 5); else g.rect(s > 0 ? 76 : -104, 38, 28, 17); g.fill(); }
+        g.fillStyle = '#eaf4ff'; g.shadowColor = '#9fc4ff'; g.shadowBlur = 10; Lm(); g.restore();
+        g.save(); g.shadowBlur = 0; Gr(); g.fillStyle = '#04070c'; g.fill(); g.clip(); g.strokeStyle = '#e8f0fa'; g.lineWidth = 7; g.shadowColor = '#c8d8ee'; g.shadowBlur = 5;
+        for (const y of [9, 21]) { P([[-64, y], [64, y]]); g.stroke(); } g.restore();
+        g.save(); g.strokeStyle = '#ffffff'; g.lineWidth = 8; g.shadowColor = '#c8d6e8'; g.shadowBlur = 8; Gr(); g.stroke(); g.restore(); }, '#f4f8fc', '#9fb6d2', 12],
+      // CALIPERS: the disc, its hub, a red caliper over its edge
+      [(h) => { const sv = g.strokeStyle; circ(-6, 4, 52); g.stroke(); circ(-6, 4, 19); g.stroke();
+        g.save(); g.fillStyle = h ? '#ff2a1a' : '#ff6a56'; g.strokeStyle = h ? '#ff2a1a' : '#ffd0c8'; g.lineWidth = h ? 10 : 5; g.beginPath(); g.arc(-6, 4, 64, -Math.PI * 0.62, -Math.PI * 0.05); g.arc(-6, 4, 36, -Math.PI * 0.05, -Math.PI * 0.62, true); g.closePath(); g.fill(); g.stroke(); g.restore();
+        g.strokeStyle = sv; }, '#e8eef6', '#8fa6c6', 8],
+      // DECALS: a flame, a star
+      [(h) => { g.beginPath(); g.moveTo(-100, 30); g.bezierCurveTo(-70, 30, -40, 28, -10, 20); g.quadraticCurveTo(-30, 4, -14, -18); g.quadraticCurveTo(-6, 0, 8, 6); g.quadraticCurveTo(0, -18, 22, -40); g.quadraticCurveTo(22, -8, 40, 8);
+        g.quadraticCurveTo(46, 26, 26, 40); g.bezierCurveTo(-10, 44, -60, 42, -100, 30); g.closePath(); if (h) { g.fill(); } else { g.save(); g.fillStyle = '#ff9a2a'; g.fill(); g.strokeStyle = '#ffe0a0'; g.lineWidth = 6; g.stroke(); g.restore(); }
+        g.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, r = k & 1 ? 15 : 36; k ? g.lineTo(76 + r * Math.cos(a), -6 + r * Math.sin(a)) : g.moveTo(76 + r * Math.cos(a), -6 + r * Math.sin(a)); } g.closePath();
+        if (h) g.fill(); else { g.save(); g.fillStyle = '#ffd84a'; g.fill(); g.strokeStyle = '#fff4c0'; g.lineWidth = 4; g.stroke(); g.restore(); } }, '#ffd27a', '#ff7a10', 8],
+      // BRAKES: a slotted and drilled disc glowing hot toward its rim (its rim smooth), its hat and its bolts (no caliper)
+      [(h) => { if (h) { g.save(); g.strokeStyle = '#ff6a10'; g.lineWidth = 24; circ(0, 2, 52); g.stroke(); g.restore(); return; }
+        g.save(); g.shadowBlur = 0; const dg = g.createRadialGradient(0, 2, 24, 0, 2, 59); dg.addColorStop(0, '#a8b2be'); dg.addColorStop(0.5, '#c8906a'); dg.addColorStop(0.8, '#ff7a20'); dg.addColorStop(1, '#ffc060');
+        g.beginPath(); g.arc(0, 2, 58, 0, TAU); g.arc(0, 2, 24, 0, TAU, true); g.fillStyle = dg; g.fill('evenodd');
+        g.strokeStyle = '#2a1408'; g.lineWidth = 5; for (let k = 0; k < 6; k++) { g.beginPath(); for (let q = 0; q <= 8; q++) { const t = q / 8, a = k * TAU / 6 + 0.55 * t, r = 35 + 11 * t; q ? g.lineTo(r * Math.cos(a), 2 + r * Math.sin(a)) : g.moveTo(r * Math.cos(a), 2 + r * Math.sin(a)); } g.stroke(); }
+        g.fillStyle = '#2a1408'; for (let k = 0; k < 6; k++) { const a = (k + 0.62) * TAU / 6; circ(43 * Math.cos(a), 2 + 43 * Math.sin(a), 3.4); g.fill(); }
+        g.shadowColor = '#ff8a20'; g.shadowBlur = 10; g.strokeStyle = '#ffd890'; g.lineWidth = 3; circ(0, 2, 57); g.stroke(); g.shadowBlur = 0;
+        circ(0, 2, 24); g.fillStyle = '#8a94a0'; g.fill(); g.strokeStyle = '#e6ecf2'; g.lineWidth = 3; g.stroke();
+        g.fillStyle = '#1a1e24'; for (let k = 0; k < 5; k++) { const a = k * TAU / 5 - Math.PI / 2; circ(14 * Math.cos(a), 2 + 14 * Math.sin(a), 3.2); g.fill(); } circ(0, 2, 7); g.fillStyle = '#0a0c10'; g.fill(); g.restore(); }, '#ffe0b0', '#ff7a1a', 8]];
+    for (let i = 0; i < 8; i++) { const [x, y, w, h] = DIC(i), [draw, core, halo, lw] = ICO[i]; g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.translate(x + w / 2, y + h / 2);
+      // the glass: dark, a little lighter at its top, the light behind the pictogram, the bezel's shadow along its top, a faint sheen
+      let gr = g.createLinearGradient(0, -h / 2, 0, h / 2); gr.addColorStop(0, '#121a2a'); gr.addColorStop(0.5, '#0a0f1a'); gr.addColorStop(1, '#06090f'); g.fillStyle = gr; g.fillRect(-w / 2, -h / 2, w, h);
+      gr = g.createRadialGradient(0, 0, 6, 0, 0, 120); gr.addColorStop(0, halo); gr.addColorStop(1, 'rgba(0, 0, 0, 0)'); g.globalAlpha = 0.2; g.fillStyle = gr; g.fillRect(-w / 2, -h / 2, w, h); g.globalAlpha = 1;
+      gr = g.createLinearGradient(0, -h / 2, 0, -h / 2 + 14); gr.addColorStop(0, 'rgba(0, 0, 0, 0.55)'); gr.addColorStop(1, 'rgba(0, 0, 0, 0)'); g.fillStyle = gr; g.fillRect(-w / 2, -h / 2, w, 14);
+      g.lineWidth = lw; g.strokeStyle = core; glow(draw, core, halo, lw);
+      g.globalCompositeOperation = 'lighter'; gr = g.createLinearGradient(-60, -h / 2, 30, 30); gr.addColorStop(0, 'rgba(255, 255, 255, 0.07)'); gr.addColorStop(0.5, 'rgba(255, 255, 255, 0.025)'); gr.addColorStop(0.51, 'rgba(255, 255, 255, 0)');
+      g.fillStyle = gr; g.fillRect(-w / 2, -h / 2, w, h); g.restore(); }
+    // the names: italic, near white, a soft dark shadow under them, in their cells' middle (each in the middle between its bezel and its pull)
+    g.font = 'italic 800 112px Roboto, Arial, sans-serif'; g.textBaseline = 'alphabetic';
+    DRW.names.forEach((t, i) => { const [x, y, w, h] = DNM(i); g.save(); g.textAlign = 'center'; g.shadowColor = 'rgba(3, 6, 16, 0.7)'; g.shadowBlur = 7; g.shadowOffsetX = 3; g.shadowOffsetY = 5;
+      g.fillStyle = '#e9eef6'; g.fillText(t, x + w / 2, y + h / 2 + 40, w - 28); g.restore(); });
+    // the pull's shadow: its bar's (stretched down: the light high) and its two legs' (from where they meet the front down to it)
+    { const [x, y, w, h] = DSH, ku = w / 0.3, kv = h / 0.11275, u0 = x + w / 2, vB = y + 0.016 * kv, dv = 0.0666 * kv, du = 0.0073 * ku, lg = 0.098 * ku;
+      g.save(); g.filter = 'blur(9px)'; g.fillStyle = 'rgba(0, 0, 0, 0.42)';
+      const bar = (hw, th) => { g.beginPath(); if (g.roundRect) g.roundRect(u0 - du - hw, vB + dv - th / 2, 2 * hw, th, th / 2); else g.rect(u0 - du - hw, vB + dv - th / 2, 2 * hw, th); g.fill(); };
+      bar(lg, 0.044 * kv); bar(0.065 * ku, 0.06 * kv);
+      g.fillStyle = 'rgba(0, 0, 0, 0.3)'; for (const s of [-1, 1]) { g.beginPath(); const xa = u0 + s * lg, wl = 0.0085 * ku; g.moveTo(xa - wl, vB); g.lineTo(xa + wl, vB); g.lineTo(xa + wl - du, vB + dv); g.lineTo(xa - wl - du, vB + dv); g.closePath(); g.fill(); }
+      g.restore(); }
+    if (FRONT.dtex) FRONT.dtex.needsUpdate = true;
+  }
+  // (the atlas FRONT.dcv's cell r on the front z = zfn(x) + dz, x0 .. x1, y0 .. y1, in n pieces; u0 .. u1: the part of the cell across;
+  // up (the drawers' fix): its pieces' edges upright on the screen, as at its middle (the names' italic leaning the same in both columns))
+  function idQuad(G, r, x0, x1, y0, y1, zfn, n, dz, ua, ub, up) { const [cx, cy, cw, ch] = r, u0 = (ua != null ? ua : cx) / 2048, u1 = (ub != null ? ub : cx + cw) / 2048, v1 = 1 - cy / 1024, v0 = 1 - (cy + ch) / 1024;
+    const ym = (y0 + y1) / 2, X = (x, y) => up ? up(pcSx(x, ym, zfn(x)), y, zfn) : x;
+    for (let i = 0; i < n; i++) { const a = x0 + (x1 - x0) * i / n, c = x0 + (x1 - x0) * (i + 1) / n, pa = u0 + (u1 - u0) * i / n, pc = u0 + (u1 - u0) * (i + 1) / n;
+      const a0 = X(a, y0), c0 = X(c, y0), c1 = X(c, y1), a1 = X(a, y1), P = (x, y) => [x, y, zfn(x) + dz];
+      G.quadO(P(a0, y0), P(c0, y0), P(c1, y1), P(a1, y1), [1, 1, 1], [(a + c) / 2, ym, zfn((a + c) / 2) + dz - 1], [[pa, v0], [pc, v0], [pc, v1], [pa, v1]]); } }
   /* ---------------- the chest's drawers (sklop 6d; the concept's mn/predali_pred_po, »vsaka vrsta predalov en meni s štirimi deli«, in
      the plan chest of the plans): the eight open drawers, each its element's four parts the garage keeps (as js/garage.js DRAWER: the
      menu's). A tap on one (drw:<element>) opens its element's menu and pulls it out (drawer()), it slides back when the menu closes. The
@@ -4001,7 +4096,7 @@ const Garage3D = (function () {
     names: ['HEADLAMPS', 'UNDERGLOW', 'TAIL LAMPS', 'INDICATORS', 'GRILLES', 'CALIPERS', 'DECALS', 'BRAKES'],
     tags: ['LED', 'YELLOW', 'SMOKED', 'BI-LED', 'BLUE', 'TURQUOISE', 'PURPLE', 'RED', 'SMOKED', 'CLEAR', 'ROUND', 'LED STRIP', 'CLEAR', 'SMOKED', 'SEQUENTIAL', 'CHROME',
       'HONEYCOMB', 'MESH', 'CHROME', 'CARBON', 'RED', 'YELLOW', 'GOLD', 'BODY COLOUR', 'FLAMES', 'CHEQUERS', 'STAR', 'BIG BOLT', 'SPORT PADS', 'SPORT DISCS', 'RACING DISCS', 'CERAMIC'],
-    out: 0.12, k: new Float32Array(8), want: -1, meshes: [], ranges: [], base: [], dir: null, col: null, cal: null, geo: [], MR: MF };
+    out: 0.12, k: new Float32Array(8), want: -1, meshes: [], ranges: [], base: [], dir: null, col: null, cal: null, geo: [], MR: MFC };
   // (a drawer's place: the column (0 left, 1 right) and the row (0 the top open one) of the element i: the left column the lights)
   const drwAt = (i) => [(i & 2) >> 1, (i >> 2) * 2 + (i & 1)];
 // (a quad facing +z at depth z; a vertical ring facing +z)
@@ -4054,7 +4149,7 @@ const Garage3D = (function () {
   }
   // the chest's columns and drawers: the carcass (into g), the shut drawers (g), the open ones (gD, LD, TD: their own meshes)
   function buildChest(g, gl) {
-    const D = DRW, R = PC.R, rB = PC.rB, H = PC.H, bE = PC.bE, et = 0.02 / R, sb = PC.st / R;
+    const D = DRW, R = PC.R, rB = PC.rB, H = PC.H, bE = PC.bE, et = 0.02 / R, sb = PC.st / R, bM = PC4.bm, n4 = PC4.n === 4;
     const NV = hexRgb(0x1c2c5e), NVE = hexRgb(0x15214a), YL = hexRgb(0xf2c230), AL = hexRgb(0x949eaa), ALD = hexRgb(0x7f8893), CAV = hexRgb(0x05070c), TOP2 = hexRgb(0x13286e),
       BOX = hexRgb(0x252c3a), FELT = hexRgb(0x272c37), FELTD = hexRgb(0x0c0e12), SEAM = hexRgb(0x14171c), CUT = hexRgb(0x15181e), MAT = hexRgb(0x0b0f1d), CARD = hexRgb(0xf2f4f6);
     // the carcass: the top (a steel edge under its front, the yellow line along it), the ends (dark inside), the back (dark inside), the
@@ -4069,94 +4164,167 @@ const Garage3D = (function () {
     gl(SATIN); pcSlab(g, R - 0.02, R, -bE + et, bE - et, PC.y0, H - PC.topT, NV, 'ob'); pcSlab(g, R - 0.02, R, -bE + et, bE - et, PC.plinth, PC.yBot, NV, 'ot');
     pcSlab(g, rB + 0.03, R - 0.05, -bE + 0.03 / R, bE - 0.03 / R, 0, PC.plinth, NVE, 'olr'); gl(MATTE); pcSlab(g, rB, R, -bE, bE, 0, 0.003, CAV, 't');
     gl(SATIN); pcSlab(g, rB + 0.012, R, -sb, sb, PC.plinth, PC.y0, NV, 'olr');
+    if (n4) { pcSlab(g, rB + 0.012, R, -bM - sb, -bM + sb, PC.plinth, PC.y0, NV, 'olr'); pcSlab(g, rB + 0.012, R, bM - sb, bM + sb, PC.plinth, PC.y0, NV, 'olr'); }   // (M25: the two more stiles)
     // the columns: their openings at the front (xo0 .. xo1), their boxes' ends at the back (xb0 .. xb1: the outer one radial, the middle one
     // straight); the label holders on the shut drawers at x -0.8 and 0.8
-    const zr = (x) => pcZ(x, R), C2 = [0, 1].map(s => { const b0 = s ? sb : -bE + et, b1 = s ? bE - et : -sb, rb = rB + 0.02;
-      return { s, xo0: R * Math.sin(b0), xo1: R * Math.sin(b1), xb0: s ? R * Math.sin(b0) : rb * Math.sin(b0), xb1: s ? rb * Math.sin(b1) : R * Math.sin(b1), hold: s ? 0.8 : -0.8, occ: [{ z: (x) => pcZ(x, R + PC.over), h: H - PC.topT - 0.004 }] }; });
+    const zr = (x) => pcZ(x, R), CL = n4 ? [[0, -bE + et, -bM - sb, 1], [0, -bM + sb, -sb, 0], [1, sb, bM - sb, 0], [1, bM + sb, bE - et, 1]] : [[0, -bE + et, -sb, 0], [1, sb, bE - et, 0]],
+      ELA = PC4.dm === 'b' ? [null, [[0, 1], [4, 5]], [[2, 3], [6, 7]], null] : [[4, 5], [0, 1], [2, 3], [6, 7]],
+      C2 = CL.map(([s, b0, b1, out], c) => { const rb = rB + 0.02;
+      return { s, c, out, bo: s ? b1 : b0, els: n4 ? ELA[c] : null, shut: n4 && !ELA[c], xo0: R * Math.sin(b0), xo1: R * Math.sin(b1), xb0: s ? R * Math.sin(b0) : rb * Math.sin(b0), xb1: s ? rb * Math.sin(b1) : R * Math.sin(b1), hold: n4 ? R * Math.sin((b0 + b1) / 2) : (s ? 0.8 : -0.8), occ: [{ z: (x) => pcZ(x, R + PC.over), h: H - PC.topT - 0.004 }] }; });
     const gD = new World.GB(), LD = new World.GB(), TD = new World.GB(true), glsD = [], glD = (k) => glsD.push([gD.P.length / 3, k]), its = [];
-    for (let i = 0; i < PC.N; i++) for (const C of C2) {
-      const t = PC.y0 - i * PC.P - 0.002, b = PC.y0 - (i + 1) * PC.P + 0.002, row = PC.open.indexOf(i), x0 = C.xo0 + 0.003, x1 = C.xo1 - 0.003;
+    // (ZP28, ?zp=1: message 28: the eight drawers shut, two rows a column (row j of a column: its element C.els[j]), each its front
+    // in the m24 »2 Ikone« style: its bezel and glass with the pictogram at the column's outer end, its name, its D pull near its inner end;
+    // the face under the two rows navy, flush with the fronts)
+    const ID = new World.GB(true), ZQ = (() => { try { return GQ(); } catch (e) { return new URLSearchParams(''); } })(), ZP = n4 && ZQ.get('zp') === '1';
+    const zpBuild = () => {
+      const ZT = (() => { const v = ZQ.get('zt'); if (!v) return null; const a = v.split(',').map((d) => +d * Math.PI / 180); return [a[0], a.length > 1 ? a[1] : a[0]]; })();      // (ZT33: ?zt= each row's fronts tilted back, degrees)
+      const ZC = ZQ.get('ztc') ? ZQ.get('ztc').split(',').map(Number) : PC.cam;
+      const num = (k, d) => (ZQ.has(k) ? +ZQ.get(k) : d), K = num('zk', 1), KG = num('zg', K), RH = num('zh', 2.5) * PC.P, NR = 2, VY = num('zv', 0) * PC.P;   // (zg: the bezel's and glass's scale; zv: the band up from the row's middle, in rows)
+      const HA = [0.55, 0.58, 0.625], HY = [0.57, 0.414, 0.055], HUE = [0x6fb8ff, 0x4f8fe8, 0xff2a1c, 0xff8a00, 0x9fb6d2, 0xff3a2a, 0xff7a10, 0xff7a1a];
+      const V = { hg: 0.066 * KG, st: 0.007 * KG, bz: 0.004 * KG, hN: num('zn', 0.13 * K), dyH: 0.016 * K, leg: 0.098 * K, S: 0.028 * K, rb: 0.012 * K, rt: 0.0072 * K, rr: 0.0115 * K, mg: num('zm', 0.035), hi: num('zi', 0.19 * K) };
+      const front = (G, x0, x1, zfn, b, t, col) => { const pr = [[b, -PC.fT], [b, -0.002], [b + 0.002, 0], [t, 0], [t, -PC.fT]], n = Math.ceil((x1 - x0) / 0.15), ym = (b + t) / 2;
+        for (let i = 0; i < n; i++) { const xa = x0 + (x1 - x0) * i / n, xc = x0 + (x1 - x0) * (i + 1) / n, xm = (xa + xc) / 2, za = zfn(xa), zc = zfn(xc), ins = [xm, ym, zfn(xm) - PC.fT / 2];
+          for (let k = 0; k < pr.length - 1; k++) { const [y0, d0] = pr[k], [y1, d1] = pr[k + 1]; G.quadO([xa, y0, za + d0], [xc, y0, zc + d0], [xc, y1, zc + d1], [xa, y1, za + d1], col, ins); } }
+        for (const [x, s] of [[x0, 1], [x1, -1]]) { const z = zfn(x), c = [x, ym, z - PC.fT / 2];
+          for (let k = 0; k < pr.length; k++) { const [y0, d0] = pr[k], [y1, d1] = pr[(k + 1) % pr.length]; G.triO(c, [x, y0, z + d0], [x, y1, z + d1], col, [x + s, ym, z - PC.fT / 2]); } } };
+      const vf = (y, z) => { const dy = y - PC.cam[1], dz = z - PC.cam[2], d = dy * PC.fw[0] + dz * PC.fw[1], u = -dy * PC.fw[1] + dz * PC.fw[0]; return (-PC.fw[1] * d - PC.fw[0] * u) / d; };
+      const fix = (sx, y, zfn) => { let x = pcX(sx, y, zfn(0)); for (let q = 0; q < 4; q++) x = pcX(sx, y, zfn(x)); return x; };
+      const dbg = window.__zp = { RH, K, V, NR, PC, MFC, pcZ, R, zr, rows: [],      // (proj: a point of the chest's frame on the screen, NDC)
+        proj: (x, y, z) => { camera.updateMatrixWorld(); const v = new V3(x, y, z).applyMatrix4(MFC).project(camera); return [v.x, v.y]; } };   // (normalised device coordinates: in buildChest H is the chest's height)
+      for (let j = 0; j < NR; j++) for (const C of C2) {
+        if (!C.els) continue;
+        const tF = PC.y0 - j * RH - 0.002, bF = PC.y0 - (j + 1) * RH + 0.002, x0 = C.xo0 + 0.003, x1 = C.xo1 - 0.003, el = C.els[j];
+        const p = PCK && PCK.open[el] != null ? PCK.open[el] : 0, zf = (x) => zr(x) + p, zfi = (x) => zf(x) - PC.fT, ym = (bF + tF - PC.pullH) / 2 + VY;
+        const r0 = [gD.P.length / 3, LD.P.length / 3, TD.P.length / 3, ID.P.length / 3];
+        glD(SATIN); front(gD, x0, x1, zf, bF, tF - PC.pullH, NV); glD(METAL); pcBand(gD, x0, x1, zfi, (x) => zf(x) + PC.pullD, tF - PC.pullH, tF, AL, 'tbfle');
+        const G = D.geo[el] = { col: C.s, row: j, t: tF, b: bF, p, ytop: tF - PC.under, sx: [pcSx(x0, ym, zf(x0)), pcSx(x1, ym, zf(x1))], parts: [], zf, zLo: (x) => zf(x) - PC.fT };
+        const sg = C.s ? -1 : 1, xO = C.s ? x1 : x0, xI = C.s ? x0 : x1, xo = xO + sg * V.mg, wG = 4 * V.hg * vf(ym, zf(xo)), xi = xo + sg * (2 * V.st + wG);
+        const xa = Math.min(xo, xi), xb = Math.max(xo, xi), g0 = ym - V.hg, g1 = ym + V.hg, zi = (x) => zf(x) - 0.001, zo = (x) => zf(x) + V.bz;
+        glD(METAL); pcBand(gD, xa, xb, zi, zo, g1, g1 + V.st, AL, 'tbfle'); pcBand(gD, xa, xb, zi, zo, g0 - V.st, g0, AL, 'tbfle');
+        pcBand(gD, xa, xa + V.st, zi, zo, g0, g1, AL, 'fle'); pcBand(gD, xb - V.st, xb, zi, zo, g0, g1, AL, 'fle');
+        glD(MATTE); pcBand(gD, xa + V.st, xb - V.st, zi, (x) => zf(x) + 0.0008, g0, g1, CAV.map((v, k) => v * 0.72 + hexRgb(HUE[el])[k] * 0.28), 'f');
+        idQuad(ID, DIC(el), xa + V.st, xb - V.st, g0, g1, zf, 3, 0.0015);
+        const xH = xI - sg * V.hi, xq = xH - sg * (V.leg + V.rr), sc = (pcSx(xi, ym, zf(xi)) + pcSx(xq, ym, zf(xq))) / 2, xc = fix(sc, ym, zf), wN = 8 * V.hN * vf(ym, zf(xc)), n0 = xc - wN / 2;
+        const zn0 = ID.P.length / 3; idQuad(ID, DNM(el), n0, n0 + wN, ym - V.hN / 2, ym + V.hN / 2, zf, 8, 0.0012, null, null, ZT && ZT[j] ? null : fix); const zn1 = ID.P.length / 3;
+        const yh = ym + V.dyH, M = M4(xH, yh, zf(xH) - 0.0005, 0, Math.asin(xH / R), 0), L = V.leg, S = V.S, rb = V.rb, v3 = (x, z) => new V3(x, 0, z);
+        idQuad(ID, DSH, xH - 0.15 * K, xH + 0.15 * K, yh + (0.016 - 0.11275) * K, yh + 0.016 * K, zf, 3, 0.0006);
+        const path = new THREE.CurvePath(); path.add(new THREE.LineCurve3(v3(-L, -0.002 * K), v3(-L, S - rb))); path.add(new THREE.QuadraticBezierCurve3(v3(-L, S - rb), v3(-L, S), v3(-L + rb, S)));
+        path.add(new THREE.LineCurve3(v3(-L + rb, S), v3(L - rb, S))); path.add(new THREE.QuadraticBezierCurve3(v3(L - rb, S), v3(L, S), v3(L, S - rb))); path.add(new THREE.LineCurve3(v3(L, S - rb), v3(L, -0.002 * K)));
+        const zt0 = gD.P.length / 3; glD(SATIN); gAdd(gD, new THREE.TubeGeometry(path, 72, V.rt, 12, false), M, HA);
+        glD(SATIN); for (const e of [-1, 1]) gAdd(gD, new THREE.CylinderGeometry(V.rr, V.rr, 0.003 * K, 20).rotateX(Math.PI / 2), M.clone().multiply(M4(e * L, 0, 0.0015 * K)), ALD);
+        const gp = [[0.0001, -0.056], [0.005, -0.0555], [0.0085, -0.0535], [0.0108, -0.05], [0.0118, -0.045], [0.012, -0.04], [0.012, 0.04], [0.0118, 0.045], [0.0108, 0.05], [0.0085, 0.0535], [0.005, 0.0555], [0.0001, 0.056]];
+        glD(SATIN); gAdd(gD, new THREE.LatheGeometry(gp.map(([r, y]) => new THREE.Vector2(r * K, y * K)), 16).rotateZ(-Math.PI / 2), M.clone().multiply(M4(0, 0, S)), HY); const zt1 = gD.P.length / 3;
+        const xl = (x0 + x1) / 2; G.lab = [xl, ym, zf(xl)]; G.tF = tF; G.bF = bF; G.xF = [x0, x1];
+        dbg.rows.push({ el, col: C.c, j, x: [x0, x1], tF, bF, glass: [xa, xb, g0, g1], name: [n0, n0 + wN, ym - V.hN / 2, ym + V.hN / 2], gap: [Math.min(xi, xq), Math.max(xi, xq)], pull: [xH - L - V.rr, xH + L + V.rr] });
+        if (ZT && ZT[j]) {      // (ZT33: the front tilted back about its bottom front edge; its top stays on the sightline of the untilted top edge, flat content scaled along the face, the top band and the pull rigid)
+          const t = ZT[j], ct = Math.cos(t), st = Math.sin(t), tt = st / ct, hf = tF - PC.pullH - bF;
+          const Lx = (x) => { let a = 1, b = 2; for (let q = 0; q < 50; q++) { const v = (a + b) / 2, xe = ZC[0] + (x - ZC[0]) / v; if (ZC[2] + v * (zf(xe) - ZC[2]) - zf(x) + (ZC[1] + v * (tF - ZC[1]) - bF) * tt > 0) a = v; else b = v; } return (ZC[1] + a * (tF - ZC[1]) - bF) / ct; };
+          const tp = (x, y, z) => { const L = Lx(x), zb = zf(x), sv = y - bF, rho = z - zb, s2 = sv > hf + 1e-7 ? L - PC.pullH + (sv - hf) : (L - PC.pullH) / hf * sv; return [bF + s2 * ct + rho * st, zb - s2 * st + rho * ct]; };
+          const DP = (y, z) => (y - ZC[1]) * PC.fw[0] + (z - ZC[2]) * PC.fw[1], kH = (Lx(xH) - PC.pullH) / hf, zH = zf(xH), sH = yh - bF;
+          [gD, LD, TD, ID].forEach((B, k) => { const P = B.P, N = B.N;
+            for (let v = r0[k] * 3; v < P.length; v += 3) { const i = v / 3; let x = P[v], y, z;
+              if (k === 0 && i >= zt0 && i < zt1) { const s2 = kH * sH + (P[v + 1] - bF - sH), rho = P[v + 2] - zH; y = bF + s2 * ct + rho * st; z = zH - s2 * st + rho * ct; }
+              else if (k === 3 && i >= zn0 && i < zn1) { const dz = P[v + 2] - zf(x), m = tp(x, ym, zf(x) + dz), sm = (x - ZC[0]) / DP(m[0], m[1]); let xn = x, q = null; for (let it = 0; it < 5; it++) { q = tp(xn, P[v + 1], zf(xn) + dz); xn = ZC[0] + sm * DP(q[0], q[1]); } q = tp(xn, P[v + 1], zf(xn) + dz); x = xn; y = q[0]; z = q[1]; }
+              else { const q = tp(x, P[v + 1], P[v + 2]); y = q[0]; z = q[1]; }
+              P[v] = x; P[v + 1] = y; P[v + 2] = z;
+              const ny = N[v + 1], nz = N[v + 2]; N[v + 1] = ny * ct + nz * st; N[v + 2] = -ny * st + nz * ct; } });
+          G.zt = { t, ct, st, L: Lx, dir: null };
+          dbg.rows[dbg.rows.length - 1].zt = { t, L0: Lx(x0), L1: Lx(x1), kH };
+        }
+        D.ranges[el] = [[r0[0], gD.P.length / 3], [r0[1], LD.P.length / 3], [r0[2], TD.P.length / 3], [r0[3], ID.P.length / 3]]; its.push([el, r0[0], gD.P.length / 3]);
+        C.occ.push({ z: zf, h: bF }, { z: (x) => zf(x) + PC.pullD, h: tF - PC.pullH });
+      }
+      if (PC.y0 - NR * RH - 0.002 > PC.yBot + 0.006) { gl(SATIN); for (const C of C2) front(g, C.xo0 + 0.003, C.xo1 - 0.003, (x) => zr(x) + (PCK ? PCK.foot : 0) + 0.002, PC.yBot + 0.002, PC.y0 - NR * RH - 0.002, NV); }   // (only if the rows leave any face)
+    };
+    if (ZP) zpBuild(); else for (let i = 0; i < PC.N; i++) for (const C of C2) {
+      const t = PC.y0 - i * PC.P - 0.002, b = PC.y0 - (i + 1) * PC.P + 0.002, row = C.shut ? -1 : PC.open.indexOf(i), x0 = C.xo0 + 0.003, x1 = C.xo1 - 0.003;
       if (row < 0) {   // a shut drawer: its bowed front, its lip pull, a small aluminium holder with a blank card (the lowest on the foot)
-        const zq = i === PC.N - 1 ? (x) => zr(x) + PC.pulls[3] : zr;
+        const zq = i === PC.N - 1 && !n4 ? (x) => zr(x) + (PCK ? PCK.foot : PC.pulls[3]) : zr;
         gl(SATIN); pcBand(g, x0, x1, (x) => zq(x) - PC.fT, zq, b, t - PC.pullH, NV, 'tfle'); gl(METAL); pcBand(g, x0, x1, (x) => zq(x) - PC.fT, (x) => zq(x) + PC.pullD, t - PC.pullH, t, AL, 'tbfle');
         const xm = C.hold, h = Math.min(0.03, t - b - PC.pullH - 0.008), yc = (b + t - PC.pullH) / 2, rot = Math.asin(xm / R), z = zq(xm);
         gl(METAL); World.box(g, xm, yc - h / 2, z + 0.002, 0.12, h, 0.004, -rot, AL); gl(SATIN); World.box(g, xm, yc - h / 2 + 0.004, z + 0.004, 0.104, h - 0.008, 0.002, -rot, CARD); continue; }
       // an open one: its box (the floor, the walls (the inner one double, to the opening's edge), the back), its insert (dark felt, its top
       // under the drawer's), its front, its pull; its cells: as wide on the screen, their seams upright on it; in each a part, its tile
       // under it, its tag before it; the element's name on the front
-      const el = 2 * C.s + (row & 1) + (row >> 1) * 4, p = PC.pulls[row], ytop = t - PC.under, zf = (x) => zr(x) + p, zfi = (x) => zf(x) - PC.fT, zbk = PC.face + p - PC.dd, zbi = zbk + PC.wall;
+      const el = C.els ? C.els[row] : 2 * C.s + (row & 1) + (row >> 1) * 4, ELS = Array.isArray(el) ? el : [el], nC = 4 * ELS.length, p = PCK ? (PCK.open[ELS[0]] != null ? PCK.open[ELS[0]] : 0) : PC.pulls[row], ytop = t - PC.under, zf = (x) => zr(x) + p, zfi = (x) => zf(x) - PC.fT, zbk = PC.face + p - PC.dd, zbi = zbk + PC.wall;
       const uli = C.xb0 + PC.inset, uri = C.xb1 - PC.inset, occ = C.occ.slice(), zHi = (x, y) => pcRay(zfi(x), t, y), zLo = (x, y) => Math.max(zbi, ...occ.filter(e => e.h > y + 1e-4).map(e => pcRay(e.z(x), e.h, y)));
       const r0 = [gD.P.length / 3, LD.P.length / 3, TD.P.length / 3], w0 = C.s ? uli : x0, w1 = C.s ? x1 : uri;
       // (the box's walls from the opening's edges to the insert: the outer one's back along the chest's end (inside it), the inner one
       // straight by the stile; its back wall)
-      const xe = (zbk - PC.wc) * Math.tan(C.s ? bE - et : -bE + et) + (C.s ? -0.003 : 0.003), xa = x0 + 0.001, xz = x1 - 0.001; glD(SATIN);
+      const xe = (zbk - PC.wc) * Math.tan(C.bo) + (C.s ? -0.003 : 0.003), xa = x0 + 0.001, xz = x1 - 0.001; glD(SATIN);
       if (C.s) { pcBand(gD, xa, uli, () => zbk, zfi, b + 0.004, ytop, BOX, 'tkle'); pcPrism(gD, [[uri, zfi(uri)], [xz, zfi(xz)], [xe, zbk], [uri, zbk]], b + 0.004, ytop, BOX); }
       else { pcPrism(gD, [[xa, zfi(xa)], [uli, zfi(uli)], [uli, zbk], [xe, zbk]], b + 0.004, ytop, BOX); pcBand(gD, uri, xz, () => zbk, zfi, b + 0.004, ytop, BOX, 'tkle'); }
       pcBand(gD, uli, uri, () => zbk, () => zbi, b + 0.004, ytop, BOX, 'tfk');
-      const xmC = (uli + uri) / 2, zm0 = (zLo(xmC, ytop) + zHi(xmC, ytop)) / 2, sxa = C.s ? pcSx(uli, ytop, zm0) : -1 + 3 / 412, sxb = C.s ? 1 - 3 / 412 : pcSx(uri, ytop, zm0);
+      const xmC = (uli + uri) / 2, zm0 = (zLo(xmC, ytop) + zHi(xmC, ytop)) / 2, sxa = (C.s || C.out) ? pcSx(uli, ytop, zm0) : Math.max(-1 + 3 / 412, pcSx(uli, ytop, zm0)), sxb = (C.s && !C.out) ? Math.min(1 - 3 / 412, pcSx(uri, ytop, zm0)) : pcSx(uri, ytop, zm0);
       const shZ = (x) => Math.max(zbi, zLo(x, ytop) - 0.02), shZ1 = (x) => Math.min(zfi(x) - 0.002, shZ(x) + 0.09);
       glD(MATTE); pcBand(gD, uli, uri, () => zbi, shZ, b + 0.012, ytop, FELT, 't', FELTD); pcBand(gD, uli, uri, shZ, shZ1, b + 0.012, ytop, FELT, 't', null, [FELTD, FELT]); pcBand(gD, uli, uri, shZ1, zfi, b + 0.012, ytop, FELT, 't');
       glD(SATIN); pcBand(gD, x0, x1, zfi, (x) => zf(x), b, t - PC.pullH, NV, 'bfle'); glD(METAL); pcBand(gD, x0, x1, zfi, (x) => zf(x) + PC.pullD, t - PC.pullH, t, AL, 'tbfle');
       // (a seam upright on the screen at the picture's x sx, at the height y on the curve zfn: its x)
-      const fix = (sx, y, zfn) => { let x = pcX(sx, y, zfn(0)); for (let q = 0; q < 4; q++) x = pcX(sx, y, zfn(x)); return x; }, cx = (j) => sxa + (sxb - sxa) * j / 4;
-      glD(MATTE); for (let j = 1; j < 4; j++) { const zs = [0, 1, 2, 3].map(q => { const xa = fix(cx(j), ytop, () => zm0), z0 = shZ(xa), z1 = zfi(xa); return z0 + (z1 - z0) * q / 3; });
-        for (let q = 0; q < 3; q++) { const xa = pcX(cx(j), ytop, zs[q]), xb = pcX(cx(j), ytop, zs[q + 1]), y = ytop + 0.0006; gD.quadO([xa - 0.0025, y, zs[q]], [xa + 0.0025, y, zs[q]], [xb + 0.0025, y, zs[q + 1]], [xb - 0.0025, y, zs[q + 1]], SEAM, [xa, y - 1, zs[q]]); } }
-      const G = D.geo[el] = { col: C.s, row, t, b, p, ytop, sx: [sxa, sxb], parts: [], zf, zLo: (x) => zLo(x, t) };
+      const fix = (sx, y, zfn) => { let x = pcX(sx, y, zfn(0)); for (let q = 0; q < 4; q++) x = pcX(sx, y, zfn(x)); return x; }, cx = (j) => sxa + (sxb - sxa) * j / nC;
+      glD(MATTE); for (let j = 1; j < nC; j++) { const zs = [0, 1, 2, 3].map(q => { const xa = fix(cx(j), ytop, () => zm0), z0 = shZ(xa), z1 = zfi(xa); return z0 + (z1 - z0) * q / 3; });
+        for (let q = 0; q < 3; q++) { const xa = pcX(cx(j), ytop, zs[q]), xb = pcX(cx(j), ytop, zs[q + 1]), y = ytop + 0.0006, hw = (nC === 8 && j === 4) ? 0.006 : 0.0025; gD.quadO([xa - hw, y, zs[q]], [xa + hw, y, zs[q]], [xb + hw, y, zs[q + 1]], [xb - hw, y, zs[q + 1]], SEAM, [xa, y - 1, zs[q]]); } }
+      const geos = ELS.map((e, h) => (D.geo[e] = { col: C.s, row, t, b, p, ytop, sx: [cx(4 * h), cx(4 * h + 4)], parts: [], zf, zLo: (x) => zLo(x, t) }));
       // the four parts: each laid flat in its cell (the underglow's strip upright: its light up), on the felt (2 mm in it), as thick as lets
       // its top 2 cm over it (yT), as large as its cell and the window it is seen in (at yT) let it: one scale a drawer, its least
-      const lay = D.els[el] === 'luc_pod_avtom' ? new THREE.Matrix4() : new THREE.Matrix4().makeRotationX(-Math.PI / 2), yT = ytop + 0.02, P4 = [];
-      for (let k = 0; k < 4; k++) { const a = gD.P.length / 3, la = LD.P.length / 3; drwPart(gD, LD, glD, D.els[el], k); const ae = gD.P.length / 3, le = LD.P.length / 3;
+      const layOf = (e) => D.els[e] === 'luc_pod_avtom' ? new THREE.Matrix4() : new THREE.Matrix4().makeRotationX(-Math.PI / 2), yT = ytop + 0.02, P4 = [];
+      for (let k = 0; k < nC; k++) { const lay = layOf(ELS[k >> 2]), a = gD.P.length / 3, la = LD.P.length / 3; drwPart(gD, LD, glD, D.els[ELS[k >> 2]], k & 3); const ae = gD.P.length / 3, le = LD.P.length / 3;
         const bb = new THREE.Box3(); for (let v = a * 3; v < ae * 3; v += 3) bb.expandByPoint(_tv.set(gD.P[v], gD.P[v + 1], gD.P[v + 2]).applyMatrix4(lay));
         const xm = fix((cx(k) + cx(k + 1)) / 2, ytop, () => zm0), zh = zHi(xm, ytop) - 0.006, zt0 = zh - PC.tagD, zf0 = zt0 - 0.008, zb0 = zLo(xm, yT) + 0.006, zm = (zb0 + zf0) / 2;
         const cw = Math.abs(pcX(cx(k + 1), yT, zm) - pcX(cx(k), yT, zm)), s = Math.min(PC.sMax, (cw - 2 * PC.clr - 0.02) / (bb.max.x - bb.min.x), (zf0 - zb0 - 2 * PC.clr) / (bb.max.z - bb.min.z));
-        P4.push({ k, a, ae, la, le, bb, zh, zt0, zb0, zf0, cw, s }); }
-      const s = G.s = Math.max(0.3, Math.min(...P4.map(q => q.s)));
+        P4.push({ k, a, ae, la, le, bb, zh, zt0, zb0, zf0, cw, s, lay }); }
+      const s = Math.max(0.3, Math.min(...P4.map(q => q.s))); for (const G2 of geos) G2.s = s;
       for (const q of P4) { const bb = q.bb, fh = bb.max.y - bb.min.y, sy = Math.min(s, (yT - ytop + 0.002) / fh), zc = (q.zb0 + q.zf0) / 2, x = fix((cx(q.k) + cx(q.k + 1)) / 2, yT, () => zc), rot = Math.asin(x / R);
         const M = new THREE.Matrix4().makeTranslation(x, ytop - 0.002, zc).multiply(new THREE.Matrix4().makeRotationY(rot)).multiply(new THREE.Matrix4().makeScale(s, sy, s))
-          .multiply(new THREE.Matrix4().makeTranslation(-(bb.min.x + bb.max.x) / 2, -bb.min.y, -(bb.min.z + bb.max.z) / 2)).multiply(lay);
-        placeGBR(gD, q.a, q.ae, M); placeGBR(LD, q.la, q.le, M); G.parts.push([x, ytop - 0.002 + fh * sy, zc]);
+          .multiply(new THREE.Matrix4().makeTranslation(-(bb.min.x + bb.max.x) / 2, -bb.min.y, -(bb.min.z + bb.max.z) / 2)).multiply(q.lay);
+        placeGBR(gD, q.a, q.ae, M); placeGBR(LD, q.la, q.le, M); geos[q.k >> 2].parts.push([x, ytop - 0.002 + fh * sy, zc]);
         // its cut-out (a dark rim round it on the felt), its tag before it (the cell's middle, as wide as the cell lets it)
         glD(MATTE); const tw = (bb.max.x - bb.min.x) * s + PC.clr, td = (bb.max.z - bb.min.z) * s + PC.clr, c = Math.cos(rot), sn = Math.sin(rot), y = ytop + 0.0004;
         const TP = (u, v) => [x + u * c + v * sn, y, zc - u * sn + v * c], rr = Math.min(tw, td) * 0.25, RP = [];
         [[1, 1], [-1, 1], [-1, -1], [1, -1]].forEach(([iu, iv], j) => { for (let w = 0; w <= 3; w++) { const a = (j + w / 3) * Math.PI / 2; RP.push(TP(iu * (tw / 2 - rr) + rr * Math.cos(a), iv * (td / 2 - rr) + rr * Math.sin(a))); } });
         for (let j = 0; j < RP.length; j++) gD.triO(TP(0, 0), RP[j], RP[(j + 1) % RP.length], CUT, [x, y - 1, zc]);
         const zt = (q.zt0 + q.zh) / 2, xt = fix((cx(q.k) + cx(q.k + 1)) / 2, ytop, () => zt), th = Math.min(PC.tagD * 0.92, Math.min(0.2, q.cw * 0.78) * 22 / 128), rt = Math.asin(xt / R);
-        atlasQuad(TD, FRA['G' + (el * 4 + q.k)], new V3(xt, ytop + 0.0012, zt), new V3(Math.cos(rt), 0, -Math.sin(rt)), new V3(-Math.sin(rt), 0, -Math.cos(rt)), th * 128 / 22, th); }
+        atlasQuad(TD, FRA['G' + (ELS[q.k >> 2] * 4 + (q.k & 3))], new V3(xt, ytop + 0.0012, zt), new V3(Math.cos(rt), 0, -Math.sin(rt)), new V3(-Math.sin(rt), 0, -Math.cos(rt)), th * 128 / 22, th); }
       // the element's name on the front, across the column's cells' middle
-      { const xl = fix((sxa + sxb) / 2, (b + t) / 2, zf), lw = 0.6, lh = lw * 20 / 256, yl = (b + t - PC.pullH) / 2; bowQuad(TD, FRA['D' + el], xl - lw / 2, xl + lw / 2, yl - lh / 2, yl + lh / 2, zf, 6); G.lab = [xl, yl, zf(xl)]; }
-      D.ranges[el] = [[r0[0], gD.P.length / 3], [r0[1], LD.P.length / 3], [r0[2], TD.P.length / 3]]; its.push([el, r0[0], gD.P.length / 3]);
+      geos.forEach((G2, h) => { const xl = fix((cx(4 * h) + cx(4 * h + 4)) / 2, (b + t) / 2, zf), lw = ELS.length > 1 ? 0.45 : 0.6, lh = lw * 20 / 256, yl = (b + t - PC.pullH) / 2; bowQuad(TD, FRA['D' + ELS[h]], xl - lw / 2, xl + lw / 2, yl - lh / 2, yl + lh / 2, zf, 6); G2.lab = [xl, yl, zf(xl)]; });
+      for (const e of ELS) { D.ranges[e] = [[r0[0], gD.P.length / 3], [r0[1], LD.P.length / 3], [r0[2], TD.P.length / 3]]; its.push([e, r0[0], gD.P.length / 3]); }
       C.occ.push({ z: zf, h: b }, { z: (x) => zf(x) + PC.pullD, h: t - PC.pullH });
     }
     // the chest's foot, out under the lowest open drawer as far as its front (the screen's chest down to the buttons under it): its ends,
     // its top, the stile, the rail, the dark behind the lowest drawer's fronts, the plinth (flush: dark), a dark mat on the floor before it
-    { const zq = (x) => zr(x) + PC.pulls[3], xo = R * Math.sin(bE), xi = R * Math.sin(bE - et), xs = R * Math.sin(sb), tB = PC.y0 - (PC.N - 1) * PC.P - 0.002;
+    if (!n4) { const zq = (x) => zr(x) + (PCK ? PCK.foot : PC.pulls[3]), xo = R * Math.sin(bE), xi = R * Math.sin(bE - et), xs = R * Math.sin(sb), tB = PC.y0 - (PC.N - 1) * PC.P - 0.002;
       gl(SATIN); pcBand(g, -xo, -xi, zr, zq, 0, tB, NV, 'tfl'); pcBand(g, xi, xo, zr, zq, 0, tB, NV, 'tfe'); pcBand(g, -xi, xi, zr, (x) => zq(x) - PC.fT - 0.004, tB - 0.003, tB - 0.001, NV, 't');
       pcBand(g, -xs, xs, (x) => zq(x) - 0.03, zq, PC.plinth, tB, NV, 'tf'); pcBand(g, -xi, xi, (x) => zq(x) - 0.03, zq, PC.plinth, PC.yBot + 0.002, NV, 'f');
       gl(MATTE); pcBand(g, -xi, xi, (x) => zq(x) - PC.fT - 0.006, (x) => zq(x) - PC.fT - 0.004, PC.yBot, tB, CAV, 'f');
       gl(SATIN); pcBand(g, -xi, xi, (x) => zq(x) - 0.03, zq, 0, PC.plinth, NVE, 'f'); gl(MATTE); pcBand(g, -xo - 0.04, xo + 0.04, zq, (x) => zq(x) + 0.16, 0, 0.004, MAT, 'tfle'); }
-    return { gD, LD, TD, glsD, its };
+    return { gD, LD, TD, ID, glsD, its, ZP };
   }
   function buildDrawers(parts) {
-    const D = DRW, F = FRONT, { gD, LD, TD, glsD, its } = parts;
-    for (const G of [gD, LD, TD]) placeGB(G, 0, MF);
-    D.dir = new V3(Math.sin(F.ry), 0, Math.cos(F.ry));
+    const D = DRW, F = FRONT, { gD, LD, TD, ID, glsD, its, ZP } = parts;
+    for (const G of [gD, LD, TD, ID]) placeGB(G, 0, MFC);
+    D.dir = new V3(Math.sin(F.ry), 0, Math.cos(F.ry)); for (const Gz of Object.values(D.geo)) if (Gz && Gz.zt) Gz.zt.dir = new V3(Math.sin(F.ry) * Gz.zt.ct, Gz.zt.st, Math.cos(F.ry) * Gz.zt.ct);      // (ZT33: a tilted front opens along its own normal)
     D.items = []; for (const [i, a, z] of its) { const [P, N] = gbSlice(gD, a, z), it = tapItem('drw:' + D.els[i], 'drw', P, N, { el: D.els[i], drw: i }); D.items[i] = it; drwBox(it, 0); }
     const mk = (geo, mat, main) => { geo.attributes.position.setUsage(THREE.DynamicDrawUsage); const m = new THREE.Mesh(geo, mat); m.frustumCulled = false; scene.add(main ? mainOnly(m) : m); D.meshes.push(m); D.base.push(Float32Array.from(geo.attributes.position.array)); return m; };
     const dm = mk(withGloss(gD.geometry(), glsD), fxMat()); dm.receiveShadow = true; dm.geometry.attributes.color.setUsage(THREE.DynamicDrawUsage);
     mk(LD.geometry(), new THREE.MeshBasicMaterial({ vertexColors: true }), true);
     const tm = mk(TD.geometry(), new THREE.MeshBasicMaterial({ map: F.tex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1 }), true); tm.renderOrder = 2;
+    if (ZP) { drwTex(); F.dtex = new THREE.CanvasTexture(F.dcv); F.dtex.anisotropy = 8;      // (ZP28: the shut fronts' atlas)
+      if (document.fonts && !F.dfo) { F.dfo = 1; document.fonts.addEventListener('loadingdone', () => drwTex()); }
+      const im = mk(ID.geometry(), new THREE.MeshBasicMaterial({ map: F.dtex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 }), true); im.renderOrder = 2; }
   }
   // (a drawer's box to tap: its cells' part of it on the screen (their seams upright: the same x on every upright screen), from the back
   // of what is seen of it to its front s metres further out, from its bottom to its top; its eight corners in the room)
-  function drwBox(it, s) { const G = DRW.geo[it.drw], xm = G.lab[0], z0 = G.zLo(xm), z1 = G.zf(xm) + PC.pullD + s;
-    it.pts = []; for (let i = 0; i < 8; i++) { const y = i & 2 ? G.t : G.b, z = i & 4 ? z1 : z0; it.pts.push(new V3(pcX(G.sx[i & 1], y, z), y, z).applyMatrix4(MF)); }
+  function drwBox(it, s) { const G = DRW.geo[it.drw];
+    if (G.zt) { const Z = G.zt; it.pts = []; for (let i = 0; i < 8; i++) { const x = i & 1 ? G.xF[1] : G.xF[0], L = i & 2 ? Z.L(x) : 0, o = i & 4 ? s + PC.pullD : 0; it.pts.push(new V3(x, G.bF + L * Z.ct + o * Z.st, G.zf(x) - L * Z.st + o * Z.ct).applyMatrix4(MFC)); } it.box.setFromPoints(it.pts); return; }   // (ZT33)
+    if (G.xF) { it.pts = []; for (let i = 0; i < 8; i++) { const x = i & 1 ? G.xF[1] : G.xF[0], y = i & 2 ? G.tF : G.bF, z = G.zf(x) + (i & 4 ? s + PC.pullD : 0); it.pts.push(new V3(x, y, z).applyMatrix4(MFC)); } it.box.setFromPoints(it.pts); return; }   // (ZP28)
+    const xm = G.lab[0], z0 = G.zLo(xm), z1 = G.zf(xm) + PC.pullD + s;
+    it.pts = []; for (let i = 0; i < 8; i++) { const y = i & 2 ? G.t : G.b, z = i & 4 ? z1 : z0; it.pts.push(new V3(pcX(G.sx[i & 1], y, z), y, z).applyMatrix4(MFC)); }
     it.box.setFromPoints(it.pts); }
   // (the body-colour caliper in the car's colour; a drawer at s metres out, its marks with it)
   function drwColor(hex) { const D = DRW; D.col = hex; if (!D.cal) return; const a = D.meshes[0].geometry.attributes.color, c = hexRgb(hex); for (let v = D.cal[0]; v < D.cal[1]; v++) a.array.set(c, v * 3); sendRange(a, D.cal[0], D.cal[1]); }
-  function drwPlace(i, s) { const D = DRW, dx = D.dir.x * s, dz = D.dir.z * s;
+  function drwPlace(i, s) { const D = DRW, dv = (D.geo[i] && D.geo[i].zt && D.geo[i].zt.dir) || D.dir, dx = dv.x * s, dy = dv.y * s, dz = dv.z * s;      // (ZT33: dy)
     D.meshes.forEach((m, j) => { const [v0, v1] = D.ranges[i][j]; if (v1 <= v0) return; const a = m.geometry.attributes.position, P = a.array, B = D.base[j];
-      for (let v = v0 * 3; v < v1 * 3; v += 3) { P[v] = B[v] + dx; P[v + 1] = B[v + 1]; P[v + 2] = B[v + 2] + dz; } sendRange(a, v0, v1); });
-    for (const o of TAPM.list) if (o.userData.drw === i) o.position.set(dx, 0, dz);
+      for (let v = v0 * 3; v < v1 * 3; v += 3) { P[v] = B[v] + dx; P[v + 1] = B[v + 1] + dy; P[v + 2] = B[v + 2] + dz; } sendRange(a, v0, v1); });
+    for (const o of TAPM.list) if (o.userData.drw === i) o.position.set(dx, dy, dz);
     drwBox(D.items[i], s); }
   // each frame: the wanted drawer out (0.35 s), the others in (0.3 s); true while one moves
   function stepDrawers(dt) { const D = DRW; let mv = false;
@@ -4180,7 +4348,7 @@ const Garage3D = (function () {
       gAdd(g, new THREE.ExtrudeGeometry(sh, { depth: 0.012, bevelEnabled: false, curveSegments: 8 }).rotateX(-Math.PI / 2).rotateY(0.35).scale(0.7, 0.7, 0.7), M4(c.x, H + 0.144, c.z), [0.98, 0.98, 0.98]);
       F.svR = [v0, g.P.length / 3]; }
     // (all of it in F: placed in the room)
-    placeGB(g, 0, MF); const turn = (o) => o.applyMatrix4(MF), turnD = (o) => o.transformDirection(MF);
+    placeGB(g, 0, MFC); const turn = (o) => o.applyMatrix4(MFC), turnD = (o) => o.transformDirection(MFC);
     { const [P, N] = gbSlice(g, F.svR[0], F.svR[1]); tapItem('service', 'service', P, N); }
     const geo = withGloss(g.geometry(), gls); const m = F.mesh = new THREE.Mesh(geo, fxMat()); m.receiveShadow = true; m.castShadow = true; scene.add(m);
     // the signs, the tags and the labels: the atlas on quads facing the plans' camera (tilted back), unlit (the drawers' names and tags too)
@@ -4200,10 +4368,10 @@ const Garage3D = (function () {
     F.ring = [L.P.length / 3]; { const p = turn(slot(0, 0, 0, 0.0375)); annulus(L, p.x, p.y, p.z, 0.13, 0.15, 32, [1, 1, 1]); } F.ring.push(L.P.length / 3);
     // the colour wells: in a zigzag across the floor before the turntable (F: the angles -0.53 .. 0.53 from its +z, 3.24 m and 3.6 m out by
     // turns), the colours in the plans' order (white, black, yellow, orange, red, purple, blue, green), each a steel rim round a glowing disc
-    { const C = new World.GB(), ORD = [1, 4, 3, 6, 0, 7, 2, 5]; ORD.forEach((ci, i) => { const a = -0.53 + 1.06 * i / 7, r = i & 1 ? 3.6 : 3.24, p = turn(new V3(Math.sin(a) * r, 0, Math.cos(a) * r)), v0 = C.P.length / 3, col = hexRgb(CIRC_COLS[ci]);
-        gAdd(C, new THREE.TorusGeometry(0.189, 0.022, 8, 36).rotateX(Math.PI / 2), M4(p.x, 0.008, p.z), [0.8, 0.82, 0.86]);
+    { const C = new World.GB(), ORD = [1, 4, 3, 6, 0, 7, 2, 5], WK = TTD.lay ? TTD.k : 1, wellP = (i, a, r) => { if (!TTD.lay) return new V3(Math.sin(a) * r, 0, Math.cos(a) * r).applyMatrix4(MF); let u, v; if (TTD.lay === 'row') { u = (i - 3.5) * (TTD.s || 0.457); v = TTD.zz || 1.97; } else if (TTD.lay === 'grid') { u = ((i % 4) - 1.5) * (TTD.s || 0.5); v = (TTD.zz || 1.6) + (i < 4 ? 0 : (TTD.r || 0.5)); } else { const t = (i - 3.5) * (TTD.s || 0.198), Rr = TTD.r || 2.52; u = Math.sin(t) * Rr; v = Math.cos(t) * Rr; } return new V3(u, 0, v).applyMatrix4(M4(TTD.x, 0, TTD.z, 0, 0.3, 0)); }; ORD.forEach((ci, i) => { const a = -0.53 + 1.06 * i / 7, r = 3.24 /* (mirror: one row at the back) */, p = wellP(i, a, r), v0 = C.P.length / 3, col = hexRgb(CIRC_COLS[ci]);
+        gAdd(C, new THREE.TorusGeometry(0.189 * WK, 0.022 * WK, 8, 36).rotateX(Math.PI / 2), M4(p.x, 0.008, p.z), [0.8, 0.82, 0.86]);
         const [P, N] = gbSlice(C, v0, C.P.length / 3); tapItem('col' + ci, 'col', P, N, { i: ci, hex: CIRC_COLS[ci] });
-        annulus(L, p.x, 0.006, p.z, 0, 0.176, 32, col.map(v => v * 0.92)); annulus(L, p.x, 0.0065, p.z, 0.098, 0.116, 32, col.map(v => Math.min(1.25, v * 0.6 + 0.5))); });
+        annulus(L, p.x, 0.006, p.z, 0, 0.176 * WK, 32, col.map(v => v * 0.92)); annulus(L, p.x, 0.0065, p.z, 0.098 * WK, 0.116 * WK, 32, col.map(v => Math.min(1.25, v * 0.6 + 0.5))); });
       const cm = F.cc = new THREE.Mesh(C.geometry(), new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 80, specular: 0x8a8a8a })); cm.receiveShadow = true; scene.add(cm); }
     const lg = L.geometry(); lg.attributes.color.setUsage(THREE.DynamicDrawUsage); F.glow = new THREE.Mesh(lg, new THREE.MeshBasicMaterial({ vertexColors: true })); scene.add(mainOnly(F.glow));
     // the maquettes: sprites of the three cars drawn small (frontCars), their plinths' boxes the things to tap (their signs too)
@@ -4213,11 +4381,11 @@ const Garage3D = (function () {
     // a padlock before the locked maquette (a gold body, a steel shackle), front left of its plinth
     { const pl = new World.GB(), c = slot(2, 0.14, -0.012), x = c.x, z = c.z, y1 = H; World.box(pl, x, y1, z, 0.07, 0.055, 0.025, -PC.slots[2], [0.95, 0.72, 0.15]);
       for (const s of [-1, 1]) cone2(pl, [x + s * 0.021, y1 + 0.055, z], [x + s * 0.021, y1 + 0.078, z], 0.006, 0.006, 6, ST); cone2(pl, [x - 0.021, y1 + 0.078, z], [x + 0.021, y1 + 0.078, z], 0.006, 0.006, 6, ST);
-      placeGB(pl, 0, MF); F.lockM = new THREE.Mesh(pl.geometry(), new THREE.MeshLambertMaterial({ vertexColors: true })); scene.add(mainOnly(F.lockM)); }
+      placeGB(pl, 0, MFC); F.lockM = new THREE.Mesh(pl.geometry(), new THREE.MeshLambertMaterial({ vertexColors: true })); scene.add(mainOnly(F.lockM)); }
     // the lift's head: an orange plate with a white arrow up (both ways: a tap lifts the car or lets it down), on the carriage
     { const c = document.createElement('canvas'); c.width = c.height = 64; const x2 = c.getContext('2d'); x2.fillStyle = '#f07a1a'; x2.fillRect(0, 0, 64, 64); x2.strokeStyle = '#fff3e0'; x2.lineWidth = 4; x2.strokeRect(3, 3, 58, 58);
       x2.fillStyle = '#fff'; x2.beginPath(); x2.moveTo(32, 10); x2.lineTo(50, 30); x2.lineTo(39, 30); x2.lineTo(39, 54); x2.lineTo(25, 54); x2.lineTo(25, 30); x2.lineTo(14, 30); x2.closePath(); x2.fill();
-      const t = new THREE.CanvasTexture(c), pm = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.34), new THREE.MeshBasicMaterial({ map: t })); pm.position.set(0.02, 1.3, -1.5); const [ri] = toCam(pm.position); pm.rotation.y = Math.atan2(-ri.z, ri.x); scene.add(mainOnly(pm)); F.plate = pm;
+      const t = new THREE.CanvasTexture(c), pm = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.34), new THREE.MeshBasicMaterial({ map: t })); pm.position.set(0.02 + TTD.x, 1.3, -1.5 + TTD.z) /* (the confirmed look, by default from GQ(): the plate with the lift) */; const [ri] = toCam(pm.position); pm.rotation.y = Math.atan2(-ri.z, ri.x); scene.add(mainOnly(pm)); F.plate = pm;
       const P = [], N = []; for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]) { P.push(a * 0.17, b * 0.17, 0); N.push(0, 0, 1); } F.plateIt = tapItem('lift', 'lift', new Float32Array(P), new Float32Array(N)); }
     frontLamps();
   }
@@ -4228,7 +4396,7 @@ const Garage3D = (function () {
   function frontLamps() { const F = FRONT, a = F.glow.geometry.attributes.color, C = a.array;
     for (let i = 0; i < 3; i++) { const [v0, v1] = F.lamps[i], c = i === F.lit ? [2.7, 2.55, 2.2] : [0.3, 0.32, 0.36]; for (let v = v0; v < v1; v++) C.set(c, v * 3); }
     for (let v = F.ring[0]; v < F.ring[1]; v++) { C[v * 3] = 0.4; C[v * 3 + 1] = 2.6; C[v * 3 + 2] = 0.9; }
-    a.needsUpdate = true; F.lockM.visible = !!F.lock[2]; }
+    a.needsUpdate = true; F.lockM.visible = !!F.lock[2] && !F.hide; }
   // the maquettes: three cars drawn small (FRONT.cars: YOUR CAR the player's, RENT A CAR one to rent, FOR SALE one to buy; none: no
   // maquette), from the camera's first view's side (YOUR CAR's with its lamps on); again when a car, its colour, its parts or its state
   // change: one a frame, none in a frame another picture of a car was drawn in (each a whole car built and drawn: on a phone a stutter
@@ -4244,7 +4412,7 @@ const Garage3D = (function () {
       const k = carKey(spec) + '|' + (i === 0 ? 'lit' : ''); if (F.keys[i] === k) continue;
       let c = F.cache.get(k); if (!c) { if (THB.at === THB.n) return; c = thumbCanvas(spec, 200, 100, { yaw: 0.62, lit: i === 0 }); }
       F.cache.delete(k); F.cache.set(k, c); if (F.cache.size > 9) F.cache.delete(F.cache.keys().next().value);
-      F.keys[i] = k; if (sp.material.map) sp.material.map.dispose(); sp.material.map = new THREE.CanvasTexture(c); sp.material.needsUpdate = true; sp.visible = true; } }
+      F.keys[i] = k; if (sp.material.map) sp.material.map.dispose(); sp.material.map = new THREE.CanvasTexture(c); sp.material.needsUpdate = true; sp.visible = !F.hide; } }
   // each frame: the YOUR CAR maquette shakes a little (a running engine) and puffs a wisp now and then; the lift's plate
   function stepFront(dt) { const F = FRONT, sp = F.sprites[0]; if (sp && sp.visible) { const p0 = sp.userData.p0; sp.position.set(p0.x + Math.sin(time * 41) * 0.0014, p0.y + Math.abs(Math.sin(time * 33)) * 0.0011, p0.z);
       if ((F.puff = (F.puff || 0) - dt) < 0) { F.puff = 0.35 + Math.random() * 0.4; puffs.emit(p0.x - 0.18, p0.y + 0.033, p0.z + 0.044, -0.07, 0.045, 0.011, 1.2, 0.017, 0.066, [0.75, 0.77, 0.8], 0.3, -0.05, 1.0, 0.011); } }
@@ -4324,7 +4492,7 @@ const Garage3D = (function () {
     for (const k of new Set([blue, ...(orange || [])])) { const q = k && tapOf(k); if (q) { const o = new THREE.Mesh(tapGeo(q), TAPM.mats.orange); o.layers.set(DIM_L); o.frustumCulled = false; o.userData.rgl = q.bay != null; drwMark(o, q.drw); scene.add(o); TAPM.list.push(o); } }   // (the marked things in the veil's mask)
     dimSet(true, car); }
   // (a drawer's mark: with the drawer, as far out as it is now)
-  function drwMark(o, i) { if (i == null) return; o.userData.drw = i; const s = EZ.sine(DRW.k[i]) * DRW.out; o.position.set(DRW.dir.x * s, 0, DRW.dir.z * s); }
+  function drwMark(o, i) { if (i == null) return; o.userData.drw = i; const s = EZ.sine(DRW.k[i]) * DRW.out; const dv = (DRW.geo[i] && DRW.geo[i].zt && DRW.geo[i].zt.dir) || DRW.dir; o.position.set(dv.x * s, dv.y * s, dv.z * s); }      // (ZT33)
   function ghostOff() { if (GH.grp) { dropParts(GH.grp); GH.grp = null; } if (GH.hid) { GH.hid.visible = true; GH.hid = null; } for (const e of GH.hidX) e.visible = true; GH.hidX = []; GH.kind = null; shadowDirty = 2; }
   function ghost(kind, lv) { ghostOff(); const cv = cur; if (!cv || !kind || busy) return; const g = partsFor(cv, kind, lv); partsK(g, 1);
     const see = (o) => { if (!o.isMesh || !o.material) return; const m = (Array.isArray(o.material) ? o.material[0] : o.material).clone(); m.transparent = true; m.opacity = 0.5; m.depthWrite = false;
@@ -4427,7 +4595,7 @@ const Garage3D = (function () {
   function buildFloor() {
     const { x0, x1, z0, z1 } = ROOM, sh = new THREE.Shape();
     sh.moveTo(x0, -z1); sh.lineTo(x1, -z1); sh.lineTo(x1, -z0); sh.lineTo(x0, -z0); sh.lineTo(x0, -z1);
-    const hole = new THREE.Path(); hole.absarc(0, 0, ROOM.R + 0.07, 0, TAU, true); sh.holes.push(hole);
+    const hole = new THREE.Path(); hole.absarc(TTD.x, -TTD.z, ROOM.R + 0.07, 0, TAU, true); sh.holes.push(hole);
     const geo = new THREE.ShapeGeometry(sh, 48); geo.rotateX(-Math.PI / 2);
     const uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 4, uv.getY(i) / 4);
     floorMat = floorMaterial(TX.floor, 1, { rough: 1.0, lay: TX.floorL || TX.layN, wet: true });
@@ -4514,7 +4682,7 @@ const Garage3D = (function () {
     SHIFT.zm = 1; SHIFT.free = 1; const V = HV, wide = W / H > AWIDE, c = new THREE.PerspectiveCamera(tallFov(V.fov), W / H, 0.1, 200); camAt(V, c.position); c.lookAt(V.tx, V.ty + CAM.dyw, V.tz); c.updateMatrixWorld(); c.updateProjectionMatrix();
     const y = (p) => (1 - _pk.copy(p).project(c).y) / 2 * H, rt = Math.min(...RGL.bays.map(b => y(_tv.set(b.x, RGL.TOP, b.z)))), lo = y(_tv.set(0, PC.y0 - 11 * PC.P, PC.face + PC.pulls[3]).applyMatrix4(MF));
     const rl = wide ? rt - FIT_WIDE * H : rt - FIT_RGL * W, zm = SHIFT.zm = clamp((lo - rl) / Math.max(1, bottom - top), 1, wide ? 2.2 : 1.8), Y = (v) => H / 2 + (v - H / 2) / zm;
-    SHIFT.y = Math.round(Math.max(0, Y(rl) - top, Y(lo) - bottom)); SHIFT.short = Math.max(0, Math.round(Y(lo) - SHIFT.y - bottom)); fxScale();
+    SHIFT.y = Math.round(Math.max(0, Y(rl) - top, Y(lo) - bottom)); SHIFT.short = Math.max(0, Math.round(Y(lo) - SHIFT.y - bottom)); fxScale();   /* (M25) */
     placeCamera(0);   // (the camera at once by the new screen and fit: what is tapped or measured before the next frame (a drawer's menu, the guide's rings) where it is seen)
   }
   // (odlocitve 30. 10.: the camera always as far by default, a lorry's too (the user zooms out for it): no car framed from further off)
@@ -7059,7 +7227,7 @@ const Garage3D = (function () {
   // (a drawer's front (its middle, the drawer in), a part of its four in the tray (k; -1: the tray's middle) with the drawer out, where the
   // trolley stops before it)
   function drwSpot(i, k) { const D = DRW, G = D.geo[i], x = G.lab[0], q = k >= 0 && G.parts[k] ? G.parts[k] : [x, G.ytop + 0.03, (G.zLo(x) + G.zf(x)) / 2];
-    const m = new V3(x, (G.b + G.t) / 2, G.zf(x)).applyMatrix4(MF), p = new V3(q[0], q[1], q[2]).applyMatrix4(MF).addScaledVector(D.dir, D.out);
+    const m = new V3(x, (G.b + G.t) / 2, G.zf(x)).applyMatrix4(MFC), p = new V3(q[0], q[1], q[2]).applyMatrix4(MFC).addScaledVector(D.dir, D.out);
     return { m, p, stop: [m.x + D.dir.x * (D.out + 0.42), m.z + D.dir.z * (D.out + 0.42)] }; }
 
   // the show: el an element (not the wheels' two, not the paint), spec the car with its new part (spec.upg: the levels before, when the
@@ -8146,7 +8314,7 @@ const Garage3D = (function () {
       'uniform sampler2D tD; uniform sampler2D tB; uniform sampler2D tM; uniform float uDim; uniform float uExpo; uniform float uBloom; uniform vec2 uPx; varying vec2 vUv;',
       'float lum(vec3 c){ return dot(c, vec3(0.2126, 0.7152, 0.0722)); }',
       'const float K = 0.72; vec3 sh(vec3 x){ return mix(x, K + (1.0 - K) * (1.0 - exp((K - x) / (1.0 - K))), step(K, x)); }',   // (a soft shoulder over 0.72; under it nothing changes)
-      'void main(){ vec3 c = texture2D(tD, vUv).rgb;',
+      'void main(){ vec4 c0 = texture2D(tD, vUv); vec3 c = c0.rgb;',
       HDR ? '' : [   // (no MSAA: the edges softened along themselves where the light changes sharply)
         '  float lC = lum(c), lN = lum(texture2D(tD, vUv + vec2(0.0, uPx.y)).rgb), lS = lum(texture2D(tD, vUv - vec2(0.0, uPx.y)).rgb), lE = lum(texture2D(tD, vUv + vec2(uPx.x, 0.0)).rgb), lW = lum(texture2D(tD, vUv - vec2(uPx.x, 0.0)).rgb);',
         '  if (max(max(lN, lS), max(max(lE, lW), lC)) - min(min(lN, lS), min(min(lE, lW), lC)) > 0.08) { vec2 d = vec2(lS - lN, lE - lW); d = d / (length(d) + 1e-4) * uPx * 0.9; c = mix(c, 0.5 * (texture2D(tD, vUv + d).rgb + texture2D(tD, vUv - d).rgb), 0.55); }'].join('\n'),
@@ -8158,8 +8326,9 @@ const Garage3D = (function () {
       // (cool shade, warm light, but only on the greys: the colours keep their hue, the whites stay white)
       '  float s = (max(max(c.r, c.g), max(c.b, 1e-4)) - min(min(c.r, c.g), c.b)) / max(max(c.r, c.g), max(c.b, 1e-4));',
       '  c *= 1.0 + (mix(vec3(0.995, 1.0, 1.01), vec3(1.02, 1.0, 0.98), smoothstep(0.15, 0.6, l)) - 1.0) * (1.0 - s) * (1.0 - smoothstep(0.7, 0.95, l));',
+      '  c = mix(c0.rgb, c, clamp(c0.a, 0.0, 1.0));',   // (where the room's alpha is under 1 (a flat backdrop drawn with opacity 0, js/garage-videz.js): its colour exactly as drawn)
       '  c *= 1.0 - uDim * (1.0 - texture2D(tM, vUv).r);',   // (the veil over the rest while a menu's things are marked: DIM)
-      '  vec2 q = vUv - 0.5; c *= 1.0 - 0.44 * dot(q, q);',   // (the vignette)
+      '  vec2 q = vUv - 0.5; c *= 1.0 - 0.44 * dot(q, q) * clamp(c0.a, 0.0, 1.0);',   // (the vignette)
       '  c += (fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) - 0.5) / 255.0;',   // (a still dither: no bands in the dark gradients)
       '  gl_FragColor = vec4(c, 1.0); }'].join('\n'));
   }
@@ -8328,6 +8497,11 @@ const Garage3D = (function () {
     get items() { return tapAll().map(it => ({ key: it.key, kind: it.kind, name: it.name, i: it.i, hex: it.hex, el: it.el })); },
     // (a drawer of the cabinet out: its element's (DRW.els), the others in; null: all in)
     drawer(el) { DRW.want = el ? DRW.els.indexOf(el) : -1; },
+    // (the confirmed look, 14. 12. 2026: the cabinet's top without the maquettes, their lamps and the padlock (js/garage-videz.js puts the
+    // monitors there); they stay things to tap)
+    redraw() { shadowDirty = 2; },
+    monitorTex() { return monTexObj || monitorTex(); },   // (the game's own screen picture, the telemetry: js/garage-videz.js's »classic« screens)   // (a thing added to the scene from outside, js/garage-videz.js: its shadow and the picture drawn again)
+    hideFront(v) { const F = FRONT; F.hide = !!v; for (const sp of F.sprites) { sp.visible = sp.visible && !F.hide; } if (F.lockM) F.lockM.visible = !!F.lock[2] && !F.hide; },
     // (the picture lowered by px (eased): a drawer's menu at the top, the drawer seen under it; 0 back)
     drop(px) { SHIFT.dw = Math.max(0, px || 0); }, get dropped() { return SHIFT.dn; },
     // (a drawer's box on the screen when it is out, as the picture stands without drop())
@@ -8389,7 +8563,7 @@ const Garage3D = (function () {
         if (kind === 'chamber') { yield* chamberTo(1); L.push({ k: CH.k, low: Math.min(...CH.bot), bands: CH.bot.slice(), tools: RB.map(A => A.tool) }); yield* wait(0.5); yield* chamberTo(0); L.push({ k: CH.k }); }
         else if (kind === 'tool') { yield* armTool(i, o.tool || ARM.tools[i][0]); L.push({ tool: A.tool, visible: FX.tools.filter(m => m.visible).length }); yield* armRest(i); L.push({ tool: A.tool, parked: fxParked() }); }
         else if (kind === 'go') { yield* armTool(i, o.tool || ARM.tools[i][0]); const q = armFor(i, A.tool, v3(o.tip), o.dir || [0, -1, 0]); yield* armGo(i, q); L.push({ s: Object.assign({}, A.s), tip: A.J.tipA.toArray() }); yield* armRest(i); } }); },
-      fxLog: [], RB, STN, ARM, TL, TR, armFor, carBox, get dim() { return DIM.on; }, get zoom() { return user.zoom; }, set zoom(v) { user.zoom = v; }, ZOOM, bodyGrid, carPen, get marks() { return TAPM.list.length; }, get front() { return { lit: FRONT.lit, lock: FRONT.lock.slice(), price: FRONT.price.slice(), names: FRONT.names.slice(), shown: FRONT.sprites.map(q => q.visible) }; },
+      fxLog: [], RB, STN, ARM, TL, TR, armFor, carBox, get dim() { return DIM.on; }, get zoom() { return user.zoom; }, set zoom(v) { user.zoom = v; }, ZOOM, bodyGrid, carPen, get marks() { return TAPM.list.length; }, get front() { return { lit: FRONT.lit, lock: FRONT.lock.slice(), price: FRONT.price.slice(), names: FRONT.names.slice(), shown: FRONT.sprites.map((q, i) => q.visible || (!!FRONT.hide && !!FRONT.keys[i])) }; },
       carProbe(cv) { cv = cv || cur; cv.v.grp.updateMatrixWorld(true); return probeOf(carMeshes(cv), true); },   // (the car's top, its sides: with its parts and its wheels)
       CH, FREE, RGL, get fxObst() { return FX.obst; }, setChamber, chamberColor,
       // (the service by the arms: where it is (its item, its step, its show time, the cues met, its log, the items done), each arm's tool,
