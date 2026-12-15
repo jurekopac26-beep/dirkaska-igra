@@ -435,7 +435,7 @@
     box.innerHTML = html; void en;
     // the marks: the thing of the chosen tile blue (else the one tapped), the others of this menu orange; the new part seen on the car
     const kb = (el === 'barva' ? 'col' + (m.color != null ? m.color : c.color) : keyOfOpt(el, m.sel[0], m.sel[1], m.key)) || m.key;
-    G.mark(kb, keysOf(el), !!m.car);   // (the car bright in the veil only when it was tapped)   // (the car bright in the veil only when it was tapped)
+    G.mark(kb, keysOf(el), !!m.car, m.car && (m.part || el === 'krilo' || el === 'platisca' || el === 'gume') ? { el: el === 'gume' ? 'platisca' : el, part: m.part || null } : null);   // (only that part bright, 15. 12.)   // (the car bright in the veil only when it was tapped)
     G.drawer(kb && kb.startsWith('drw:') ? el : null);   // (the chosen part's drawer out)
     colTag(el === 'barva' && kb && kb.startsWith('col') ? kb : null, el === 'barva' ? m.color != null ? m.color : c.color : 0);
     pvOn(el, m.sel);   // (the chosen option of a part on the car at once, before it is bought: decision 9, 14. 12. 2026)
