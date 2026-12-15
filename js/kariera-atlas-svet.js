@@ -257,12 +257,12 @@
     for (let j = 0; j < NV; j++) for (let i = 0; i < NU; i++) { const a = j * cols + i, b = a + 1, c = a + cols, d = c + 1; idx.push(a, c, b, b, c, d); }
     const g = new T3.BufferGeometry(); g.setAttribute('position', new T3.BufferAttribute(pos, 3)); g.setIndex(idx);
     const fog = scene.fog || { color: new T3.Color(0x3d4a5a), near: 250, far: 600 }, G = (x) => Number(x).toFixed(6);
-    const gtx = groundTex(T3);   // (the soft shadows of the trees and the buildings: baked into it at the end of the build (shadowTex), one picture looked up, not two: the phone's limit, 14. 12.)
+    const gtx = groundTex(T3);   // (the soft shadows of the trees and the buildings: baked into it at the end of the build (shadowTex), one picture looked up, not two: the phone's limit, 14. 12.; no noise per pixel either: the phone's limit, 15. 12.)
     add(new T3.Mesh(g, new T3.ShaderMaterial({
       uniforms: { map: { value: gtx }, fogC: { value: fog.color }, fogN: { value: fog.near }, fogF: { value: fog.far } },
       vertexShader: 'varying vec2 vP; varying float vD, vY; varying vec3 vH; void main() { vP = position.xz; vY = position.y; float rz = position.z - ' + G(CZ) + ', ry = position.y - ' + G(CY) + '; vH = vec3(position.x, ry * ' + G(CS) + ' - rz * ' + G(SN) + ', -ry * ' + G(SN) + ' - rz * ' + G(CS) + '); vec4 mv = modelViewMatrix * vec4(position, 1.); vD = -mv.z; gl_Position = projectionMatrix * mv; }',
-      fragmentShader: 'uniform sampler2D map; uniform vec3 fogC; uniform float fogN, fogF; varying vec2 vP; varying float vD, vY; varying vec3 vH; float hs(vec2 p) { vec3 q = fract(p.xyx * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); } float ns(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hs(i), hs(i + vec2(1., 0.)), f.x), mix(hs(i + vec2(0., 1.)), hs(i + vec2(1., 1.)), f.x), f.y); } void main() { float cy = vH.y, cz = vH.z' +
-        '; vec2 p = vec2((vH.x / (cz * ' + G(TY * AS) + ') + 1.) * 960., (1. - cy / (cz * ' + G(TY) + ')) * 540.); vec2 tq = vec2((p.x - ' + G(U0) + ') / ' + G(U1 - U0) + ', (p.y - ' + G(V0) + ') / ' + G(V1 - V0) + '); vec3 c = texture2D(map, tq).rgb; float dt = ns(vec2(vP.x * .9 + vP.y * .4, vY * 1.6 - vP.y * .5)) * .6 + ns(vec2(vP.x * 2.6, vY * 3.4 + vP.y * 2.1)) * .4; c *= 1. + (dt - .5) * .05 * smoothstep(3., 9., vY);\n#ifdef TONE_MAPPING\nc = toneMapping(c);\n#endif\ngl_FragColor = vec4(mix(c, fogC, smoothstep(fogN, fogF, vD)), 1.); }',
+      fragmentShader: 'uniform sampler2D map; uniform vec3 fogC; uniform float fogN, fogF; varying vec2 vP; varying float vD, vY; varying vec3 vH; void main() { float cy = vH.y, cz = vH.z' +
+        '; vec2 p = vec2((vH.x / (cz * ' + G(TY * AS) + ') + 1.) * 960., (1. - cy / (cz * ' + G(TY) + ')) * 540.); vec2 tq = vec2((p.x - ' + G(U0) + ') / ' + G(U1 - U0) + ', (p.y - ' + G(V0) + ') / ' + G(V1 - V0) + '); vec3 c = texture2D(map, tq).rgb; \n#ifdef TONE_MAPPING\nc = toneMapping(c);\n#endif\ngl_FragColor = vec4(mix(c, fogC, smoothstep(fogN, fogF, vD)), 1.); }',
     })), null, 1);
     // the mesh's own height at a world point (the roads lie on the mesh, not on the finer grid)
     const Hm = (x, z) => {
