@@ -1,9 +1,14 @@
 """Zürich: the street furniture OSM maps along the route (within 62 m of tools/zurich/zurich.json's line): the benches (amenity=bench)
-and the drinking fountains (amenity=drinking_water; the town's many troughs with a column).
+and the drinking fountains (amenity=drinking_water; the town's many troughs with a column), the lamps hung on wires across the street
+(highway=street_lamp with lamp_mount=suspended or support=wire), the traffic signals (highway=traffic_signals), the bollards
+(barrier=bollard, the nodes and the rows of them), the bicycle stands (amenity=bicycle_parking) and the tram stops' platforms
+(public_transport=platform or railway=platform, the areas and the lines).
     python3 -I tools/zurich/street.py <folder with OSM .osm/.xml extracts of the route>   ->   tools/zurich/zurich-street.json
-{"bench": [[x, z, a], ...], "fount": [[x, z, a], ...], "canopy": [bld index, ...]} (metres, the route's frame; a: the angle of the bench's long side (x toward z), the
-seat facing +90° of it; OSM's direction tag where it has one, else along the nearest path or street within 8 m, facing it; a fountain's
-trough along the nearest way). Data: © OpenStreetMap contributors (ODbL 1.0)."""
+{"bench": [[x, z, a], ...], "fount": [[x, z, a], ...], "canopy": [bld index, ...], "hang": [[x, z, a], ...], "sig": [[x, z, a], ...],
+"boll": [x, z, x, z, ...], "bike": [[x, z, a, stands], ...], "plat": [[closed 1 / 0, x, z, x, z, ...], ...]} (metres, the route's frame; a: the
+angle of the bench's long side (x toward z), the seat facing +90° of it; OSM's direction tag where it has one, else along the nearest path or
+street within 8 m, facing it; a fountain's trough, a hung lamp's street, a signal's street and a row of bicycle stands along the nearest way;
+the stands: OSM's capacity / 2, 2-8, else 4; the signals within 8 m of each other one). Data: © OpenStreetMap contributors (ODbL 1.0)."""
 import json, math, os, sys
 import xml.etree.ElementTree as ET
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # (roof.py's helpers, beside it; -I leaves its folder off the path)
@@ -12,28 +17,30 @@ from roof import HERE, radii
 WAYS = ('footway', 'path', 'pedestrian', 'living_street', 'residential', 'service', 'unclassified', 'tertiary', 'secondary', 'primary', 'cycleway', 'steps')
 
 def read(raw):
-    nodes, tagged, ways, roofs = {}, {}, [], []
+    nodes, tagged, ways, roofs, other = {}, {}, [], [], []
     for f in sorted(os.listdir(raw)):
         if not f.endswith(('.osm', '.xml')): continue
         for _, el in ET.iterparse(os.path.join(raw, f), events=('end',)):
             if el.tag == 'node':
                 nid = int(el.get('id')); nodes[nid] = (float(el.get('lat')), float(el.get('lon')))
                 t = {c.get('k'): c.get('v') for c in el if c.tag == 'tag'}
-                if t.get('amenity') in ('bench', 'drinking_water'): tagged[nid] = t
+                if t.get('amenity') in ('bench', 'drinking_water', 'bicycle_parking') or t.get('highway') in ('street_lamp', 'traffic_signals') or t.get('barrier') == 'bollard': tagged[nid] = t
                 el.clear()
             elif el.tag == 'way':
                 t = {c.get('k'): c.get('v') for c in el if c.tag == 'tag'}
                 if t.get('highway') in WAYS: ways.append([int(c.get('ref')) for c in el if c.tag == 'nd'])
                 if t.get('building') == 'roof': roofs.append([int(c.get('ref')) for c in el if c.tag == 'nd'])
+                if t.get('barrier') == 'bollard' or t.get('amenity') == 'bicycle_parking' or t.get('public_transport') == 'platform' or t.get('railway') == 'platform':
+                    other.append((t, [int(c.get('ref')) for c in el if c.tag == 'nd']))
                 el.clear()
             elif el.tag == 'relation': el.clear()
-    return nodes, tagged, ways, roofs
+    return nodes, tagged, ways, roofs, other
 
 def main(raw):
     J = json.load(open(os.path.join(HERE, 'zurich.json')))
     lat0, lon0 = J['lat0'], J['lon0']; M, N = radii(lat0); c = math.cos(math.radians(lat0))
     xy = lambda ll: (math.radians(ll[1] - lon0) * N * c, -math.radians(ll[0] - lat0) * M)
-    nodes, tagged, ways, roofs = read(raw)
+    nodes, tagged, ways, roofs, other = read(raw)
     L = J['line']; line = [(L[k], L[k + 1]) for k in range(0, len(L), 2)]
     G = {}   # (the route's points every ~2 m, in 50 m cells)
     for (ax, az), (bx, bz) in zip(line, line[1:] + line[:1]):
@@ -55,16 +62,42 @@ def main(raw):
                     t = max(0.0, min(1.0, ((x - ax) * dx + (z - az) * dz) / l2)); qx, qz = ax + dx * t - x, az + dz * t - z; d = math.hypot(qx, qz)
                     if d < 8 and (best is None or d < best[0]): best = (d, math.atan2(dz, dx), 1 if (-dz * qx + dx * qz) > 0 else -1)
         return best
-    out = {'bench': [], 'fount': []}
+    out = {'bench': [], 'fount': [], 'hang': [], 'sig': [], 'boll': [], 'bike': [], 'plat': []}
+    r1, r2 = (lambda v: round(v, 1)), (lambda a: round(math.atan2(math.sin(a), math.cos(a)), 2))
+    cap = lambda t: max(2, min(8, round(int(t['capacity']) / 2))) if t.get('capacity', '').isdigit() else 4
     for nid, t in sorted(tagged.items()):
         x, z = xy(nodes[nid])
         if near(x, z) > 62: continue
         sg = seg(x, z); a = 0.0
+        if t.get('highway') == 'street_lamp':
+            if (t.get('lamp_mount') == 'suspended' or t.get('support') in ('wire', 'suspended')) and sg: out['hang'].append([r1(x), r1(z), r2(sg[1])])
+            continue
+        if t.get('highway') == 'traffic_signals':
+            if sg and all(math.hypot(x - q[0], z - q[1]) > 8 for q in out['sig']): out['sig'].append([r1(x), r1(z), r2(sg[1])])
+            continue
+        if t.get('barrier') == 'bollard': out['boll'] += [r1(x), r1(z)]; continue
+        if t.get('amenity') == 'bicycle_parking': out['bike'].append([r1(x), r1(z), r2(sg[1] if sg else 0), cap(t)]); continue
         if t['amenity'] == 'bench' and t.get('direction', '').replace('.', '', 1).isdigit():
             # OSM's direction: the way the sitter looks, in degrees from north (z grows southwards in the route's frame)
             d = math.radians(float(t['direction'])); a = math.atan2(-math.cos(d), math.sin(d)) - math.pi / 2
         elif sg: a = sg[1] if sg[2] > 0 else sg[1] + math.pi
         out['bench' if t['amenity'] == 'bench' else 'fount'].append([round(x, 1), round(z, 1), round(math.atan2(math.sin(a), math.cos(a)), 2)])
+    # the rows of bollards (every 1.6 m along the line), the bicycle parkings mapped as areas (their stands along the longest side, at the
+    # centre), the platforms (an area's outline; a line's points, the game gives it its width)
+    for t, refs in other:
+        P = [xy(nodes[r]) for r in refs if r in nodes]
+        if len(P) < 2 or min(near(x, z) for x, z in P) > 62: continue
+        closed = refs[0] == refs[-1] and len(P) > 3
+        if t.get('barrier') == 'bollard':
+            for (ax, az), (bx, bz) in zip(P, P[1:]):
+                n = max(1, round(math.hypot(bx - ax, bz - az) / 1.6))
+                for q in range(n + 1): out['boll'] += [r1(ax + (bx - ax) * q / n), r1(az + (bz - az) * q / n)]
+        elif t.get('amenity') == 'bicycle_parking':
+            Q = P[:-1] if closed else P; cx, cz = sum(p[0] for p in Q) / len(Q), sum(p[1] for p in Q) / len(Q)
+            a = max(((math.hypot(b[0] - a_[0], b[1] - a_[1]), math.atan2(b[1] - a_[1], b[0] - a_[0])) for a_, b in zip(P, P[1:])))[1]
+            out['bike'].append([r1(cx), r1(cz), r2(a), cap(t)])
+        else:
+            out['plat'].append([1 if closed else 0] + [v for p in (P[:-1] if closed else P) for v in (r1(p[0]), r1(p[1]))])
     # the open roofs (building=roof: the tram stops' shelters, the bicycle stands' roofs): their index into zurich.json's bld (the nearest
     # centre within 3 m), the game draws them as a roof on posts instead of a house
     B = J['bld']; out['canopy'] = []
@@ -78,7 +111,8 @@ def main(raw):
     out['canopy'].sort()
     dst = os.path.join(HERE, 'zurich-street.json')
     json.dump(out, open(dst, 'w'), separators=(',', ':'))
-    print('wrote', dst, ';', len(out['bench']), 'benches,', len(out['fount']), 'drinking fountains,', len(out['canopy']), 'open roofs')
+    print('wrote', dst, ';', len(out['bench']), 'benches,', len(out['fount']), 'drinking fountains,', len(out['canopy']), 'open roofs,', len(out['hang']), 'hung lamps,',
+          len(out['sig']), 'signals,', len(out['boll']) // 2, 'bollards,', len(out['bike']), 'bicycle parkings,', len(out['plat']), 'platforms')
 
 if __name__ == '__main__':
     main(sys.argv[1])

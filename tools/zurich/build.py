@@ -268,7 +268,7 @@ HEAD = """/* Zürich (theme 'zurich'): the scenery data for js/world-zurich.js (
    the road); lanes [s0, s1, lanes left, right, flags: 1 cycle lane left, 2 right, 4 bus lane left, 16 divided]; cross [s] (the marked crossings); roof: OSM's roof:shape, a digit a bld row (0
    untagged, 1 gabled, 2 hipped, 3 mansard, 4 flat, 5 pyramidal; tools/zurich/roof.py); parts: the landmarks' OSM building:parts [index into marks,
    min_height, height, roof code as roof's, roof:height, [x, z, ...]] (tools/zurich/parts.py); street: OSM's benches and drinking fountains
-   within 62 m {bench: [[x, z, angle]], fount: [[x, z, angle]]} (tools/zurich/street.py); fac: what OSM says of the facades {q: the quarter a
+   within 62 m {bench: [[x, z, angle]], fount: [[x, z, angle]], canopy, hang: the lamps on span wires [[x, z, the street's angle]], sig, boll, bike, plat} (tools/zurich/street.py); fac: what OSM says of the facades {q: the quarter a
    digit a bld row, lv: building:levels a character a bld row (0 untagged, a = 10), yr: {bld: start_date}, col: {bld:
    building:colour}, rcol: {bld: roof:colour}, mat: {bld: building:material code}, arc: [[x, z, ...] the arcades]} (tools/zurich/facade.py). Data: © OpenStreetMap contributors (ODbL 1.0: the derived data here under the ODbL 1.0);
    Copernicus DEM GLO-30 (produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under
@@ -311,7 +311,7 @@ def build_world():
     rp = os.path.join(HERE, 'zurich-roof.json'); ROOF = json.load(open(rp)) if os.path.exists(rp) else ''   # (tools/zurich/roof.py: the roofs' shapes)
     if len(ROOF) != len(J['bld']): ROOF = ''
     pp = os.path.join(HERE, 'zurich-parts.json'); PARTS = json.load(open(pp)) if os.path.exists(pp) else []   # (tools/zurich/parts.py: the landmarks' parts)
-    sp = os.path.join(HERE, 'zurich-street.json'); STREET = json.load(open(sp)) if os.path.exists(sp) else {}   # (tools/zurich/street.py: benches, drinking fountains)
+    sp = os.path.join(HERE, 'zurich-street.json'); STREET = json.load(open(sp)) if os.path.exists(sp) else {}   # (tools/zurich/street.py: benches, drinking fountains, open roofs, hung lamps, signals, bollards, bicycle stands, platforms)
     fp = os.path.join(HERE, 'zurich-facade.json'); FAC = json.load(open(fp)) if os.path.exists(fp) else {}   # (tools/zurich/facade.py: the facades' tags, quarters, arcades)
     if len(FAC.get('q', '')) != len(J['bld']): FAC = {}
     FAC.pop('rl', None)   # (roof:levels: the mansards' attic is drawn anyway)

@@ -666,9 +666,13 @@
       let ar = 0; for (let k = 0; k < pts.length; k++) { const a = pts[k], b = pts[(k + 1) % pts.length]; ar += a[0] * b[1] - b[0] * a[1]; }
       if (pts.length < 3 || Math.abs(ar) / 2 < 20 || Lb < 2.5 || Wb < 2.5) return;
       let y0 = 1e9; for (const [cx, cz] of pts) y0 = Math.min(y0, nrGround(cx, cz));
-      if (CAN.has(n)) {   // an open roof (OSM building=roof: the tram stops' shelters, the bicycle stands): a thin slab on a row of posts (two on a wide one)
-        const o = outOf.has(n) || cut ? obb(pts) : { x: bx, z: bz, L: Lb, W: Wb, ang }, g = facC.get(bx, bz), H = Hb > 2 ? Hb : 3.3, ca2 = Math.cos(o.ang), sa2 = Math.sin(o.ang);
-        box(g, o.x, y0 + H - 0.28, o.z, o.L, 0.28, o.W, o.ang, [0.74, 0.75, 0.76], [0.5, 0.52, 0.54]);
+      if (CAN.has(n)) {   // an open roof (OSM building=roof: the tram stops' shelters, the bicycle stands): a thin slab in OSM's outline (Bellevue's with its
+        // rounded ends) on a row of posts (two on a wide one); OSM maps no walls under it (Bellevue's: a footway, a ticket machine, open sides)
+        const o = outOf.has(n) || cut ? obb(pts) : { x: bx, z: bz, L: Lb, W: Wb, ang }, g = facC.get(bx, bz), H = Hb > 2 ? Hb : 3.3, ca2 = Math.cos(o.ang), sa2 = Math.sin(o.ang), P = cleanP(pts);
+        if (P.length < 3) box(g, o.x, y0 + H - 0.28, o.z, o.L, 0.28, o.W, o.ang, [0.74, 0.75, 0.76], [0.5, 0.52, 0.54]);
+        else { const yt = y0 + H, yb = yt - 0.28, SC = [0.74, 0.75, 0.76], cx = P.reduce((a, p) => a + p[0], 0) / P.length, cz = P.reduce((a, p) => a + p[1], 0) / P.length;
+          capP(g, P, yt, [0.5, 0.52, 0.54]); capP(g, P, yb, [0.62, 0.63, 0.64], true);
+          for (let k = 0; k < P.length; k++) { const a = P[k], b = P[(k + 1) % P.length]; g.quadO([a[0], yb, a[1]], [b[0], yb, b[1]], [b[0], yt, b[1]], [a[0], yt, a[1]], SC, [cx, (yt + yb) / 2, cz]); } }
         const np = Math.max(2, Math.round(o.L / 5)), rows = o.W > 6 ? [-o.W / 2 + 0.9, o.W / 2 - 0.9] : [0];
         for (let q = 0; q < np; q++) { const u = (q + 0.5) / np * o.L - o.L / 2;
           for (const v of rows) { const px = o.x + ca2 * u - sa2 * v, pz = o.z + sa2 * u + ca2 * v; box(g, px, y0 - 0.1, pz, 0.2, H - 0.18, 0.2, o.ang, [0.36, 0.38, 0.4], [0.36, 0.38, 0.4]); } }
@@ -830,9 +834,31 @@
         nFans += crowdRun(CR, sAt(s0), sAt(s0) + (s1 - s0), side, { rows, dens, first: 1.0, excluded }); }
     }
 
-    /* ---- the lamps of OSM within 60 m: dark green posts with a lantern ---- */
-    for (const [x, z] of ZD.lamps) { if (nrDist(x, z) > 60 || isWater(x, z)) continue; const nn = nrNear(x, z); if (nn.i >= 0 && nn.dd < 0.8) continue;
+    /* ---- the lamps of OSM within 60 m: dark green posts with a lantern; those OSM hangs on a wire across the street (ZD.street.hang:
+       lamp_mount=suspended, support=wire; the hill's, over the road) at their place: a flat round luminaire under the span wire, the wire to
+       the nearest wall within 13 m (its anchor at 7.6 m), else to a slim grey pole behind the barrier or at the street's edge ---- */
+    const HANG = (ZD.street && ZD.street.hang) || []; let nHang = 0;
+    for (const [x, z] of ZD.lamps) { if (nrDist(x, z) > 60 || isWater(x, z) || HANG.some(h => Math.hypot(h[0] - x, h[1] - z) < 1)) continue; const nn = nrNear(x, z); if (nn.i >= 0 && nn.dd < 0.8) continue;
       const y = nrGround(x, z), g = scen.get(x, z); cyl(g, x, y, z, 0.09, 5, 5, [0.2, 0.26, 0.22]); box(g, x, y + 5, z, 0.4, 0.6, 0.4, 0, [0.9, 0.88, 0.76], [0.2, 0.26, 0.22]); CR.avoid(x, z, 0.4); }
+    { const wc = [0.16, 0.16, 0.17], pc = [0.42, 0.44, 0.45], LB = [0.58, 0.6, 0.62], GLW = [0.96, 0.93, 0.8];
+      const wire = (g, a, b, r) => { const dx = b[0] - a[0], dz = b[2] - a[2], l = Math.hypot(dx, dz) || 1, ux = -dz / l * r, uz = dx / l * r, inn = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
+        const P = (p, su, sv) => [p[0] + ux * su, p[1] + r * sv, p[2] + uz * su];
+        for (const [s1, v1, s2, v2] of [[1, 1, 1, -1], [1, -1, -1, -1], [-1, -1, -1, 1], [-1, 1, 1, 1]]) g.quadO(P(a, s1, v1), P(b, s1, v1), P(b, s2, v2), P(a, s2, v2), wc, inn); };
+      for (const [x, z, a] of HANG) { if (nrDist(x, z) > 62 || isWater(x, z)) continue;
+        const n0 = nrNear(x, z), onR = n0.i >= 0 && n0.dd < 0.8, i = n0.i, lat = n0.lat, y = onR ? n0.hn : nrGround(x, z), g = scen.get(x, z);
+        const dx = onR ? T.nx[i] : -Math.sin(a), dz = onR ? T.nz[i] : Math.cos(a), yl = y + 6.7, ends = [];
+        for (const sd of [-1, 1]) { const o0 = onR ? (sd > 0 ? T.br[i] - lat : T.bl[i] + lat) + 1.3 : 3.6; let e = null;   // (o0: the barrier's, or the street's edge, along the wire)
+          for (let o = Math.max(1.5, o0 - 1); o <= 13; o += 0.25) { const px = x + dx * sd * o, pz = z + dz * sd * o; if (inBld(px, pz)) { e = [px - dx * sd * 0.05, nrGround(px, pz) + 7.6, pz - dz * sd * 0.05, 1]; break; } }
+          if (!e) for (const o of [o0, o0 + 0.8, o0 + 1.6]) { const px = x + dx * sd * o, pz = z + dz * sd * o, q = nrNear(px, pz); if (freeAt(px, pz, 0.4) && !(q.i >= 0 && q.dd < 0.6)) { e = [px, nrGround(px, pz) + 7.6, pz, 0]; break; } }
+          if (!e) break; ends.push(e); }
+        if (ends.length < 2) continue;
+        for (const e of ends) { if (e[3]) box(g, e[0], e[1] - 0.12, e[2], 0.16, 0.24, 0.16, Math.atan2(dz, dx), wc, wc); else { cyl(g, e[0], e[1] - 7.8, e[2], 0.1, 7.95, 6, pc, pc, 0.07); CR.avoid(e[0], e[2], 0.5); exclPush(e[0], e[2], 1.1); }
+          wire(g, [e[0], e[1] - 0.1, e[2]], [x, yl + 0.55, z], 0.025); }
+        cyl(g, x, yl + 0.22, z, 0.03, 0.35, 4, wc);   // (the drop from the wire, the luminaire's flat dome and its glowing underside)
+        cyl(g, x, yl, z, 0.42, 0.24, 10, LB, LB, 0.16);
+        for (let k = 0; k < 10; k++) { const a0 = k / 10 * TAU, a1 = (k + 1) / 10 * TAU; g.triO([x, yl - 0.01, z], [x + Math.cos(a0) * 0.4, yl - 0.01, z + Math.sin(a0) * 0.4], [x + Math.cos(a1) * 0.4, yl - 0.01, z + Math.sin(a1) * 0.4], GLW, [x, yl + 1, z]); }
+        nHang++; }
+    }
 
     /* ---- the benches and the drinking fountains of OSM within 60 m (ZD.street): wooden slats on dark iron legs with a back, along the nearest
        path and facing it (OSM's direction where it has one); the town's stone troughs with a column and a spout at one end ---- */
@@ -851,6 +877,47 @@
         const [cx, cz] = at(-0.66, 0); box(g, cx, y - 0.2, cz, 0.36, 1.85, 0.36, a, SN, SNt, true);
         const [sx, sz] = at(-0.4, 0); box(g, sx, y + 1.2, sz, 0.2, 0.06, 0.06, a, FE, FE, true);
         CR.avoid(x, z, 1.2); nFount++; }
+    }
+
+    /* ---- the street furniture OSM maps within 62 m (ZD.street; nothing of it inside the race's barriers): the traffic signals (a grey pole
+       behind the barrier on each side of the road, or at the side street's edges, a dark head with its three lenses unlit, back to back), the
+       bollards (grey steel posts, OSM's rows of them every 1.6 m), the bicycle stands (galvanised hoops in a row along the nearest way, OSM's
+       capacity / 2 of them), the tram and bus stops' platforms (OSM's outline raised 0.27 m, a line of them 2.6 m wide; light concrete) ---- */
+    let nSig = 0, nBoll = 0, nBike = 0, nPlat = 0;
+    { const SD = ZD.street || {}, PG = [0.42, 0.44, 0.45], HD = [0.13, 0.13, 0.14], LN = [[0.36, 0.1, 0.08], [0.42, 0.31, 0.08], [0.1, 0.3, 0.22]], BO = [0.36, 0.37, 0.38], BOt = [0.55, 0.55, 0.54],
+        GV = [0.6, 0.61, 0.62], PC = [0.6, 0.6, 0.58], PCt = [0.68, 0.68, 0.66];
+      const off = (x, z, m) => { if (nrDist(x, z) > 62 || isWater(x, z) || inBld(x, z)) return false; const nn = nrNear(x, z); return !(nn.i >= 0 && nn.dd < m) && !inDeck(nn); };
+      const sigAt = (x, z, ux, uz) => { const y = nrGround(x, z), g = scen.get(x, z), a = Math.atan2(uz, ux);   // (ux, uz: along the street; the head's faces across it)
+        cyl(g, x, y - 0.1, z, 0.07, 3.55, 6, PG, PG); box(g, x, y + 2.35, z, 0.26, 0.95, 0.32, a, HD, HD);
+        for (const sd of [-1, 1]) for (let k = 0; k < 3; k++) { const yy = y + 3.0 - k * 0.3, fx = x + ux * sd * 0.135, fz = z + uz * sd * 0.135, vx = -uz * 0.09, vz = ux * 0.09;
+          g.quadO([fx - vx, yy + 0.09, fz - vz], [fx + vx, yy + 0.09, fz + vz], [fx + vx, yy - 0.09, fz + vz], [fx - vx, yy - 0.09, fz - vz], LN[k], [x, yy, z]); }
+        CR.avoid(x, z, 0.5); exclPush(x, z, 0.9); nSig++; };
+      for (const [x, z, a] of SD.sig || []) { if (nrDist(x, z) > 62 || isWater(x, z)) continue;
+        const n0 = nrNear(x, z), i = n0.i, lat = n0.lat;
+        if (i >= 0 && n0.dd < 0.8) { for (const sd of [-1, 1]) { const o = sd > 0 ? T.br[i] + 0.9 : -(T.bl[i] + 0.9), px = T.px[i] + T.nx[i] * o, pz = T.pz[i] + T.nz[i] * o; if (Math.abs(o - lat) < 14 && freeAt(px, pz, 0.3) && off(px, pz, 0.5)) sigAt(px, pz, T.tx[i], T.tz[i]); } continue; }
+        const ux = Math.cos(a), uz = Math.sin(a); for (const sd of [-1, 1]) { const px = x - uz * sd * 3.6, pz = z + ux * sd * 3.6; if (freeAt(px, pz, 0.3) && off(px, pz, 0.9)) sigAt(px, pz, ux, uz); } }
+      const B = SD.boll || []; for (let k = 0; k + 1 < B.length; k += 2) { const x = B[k], z = B[k + 1]; if (!off(x, z, 0.9)) continue;
+        cyl(scen.get(x, z), x, nrGround(x, z) - 0.1, z, 0.1, 0.95, 6, BO, BOt); CR.avoid(x, z, 0.3); nBoll++; }
+      for (const [x, z, a, n] of SD.bike || []) { const c = Math.cos(a), s = Math.sin(a), L = (n - 1) * 0.9; if (!off(x, z, 0.9) || !off(x + c * L / 2, z + s * L / 2, 0.9) || !off(x - c * L / 2, z - s * L / 2, 0.9)) continue;
+        const g = scen.get(x, z);
+        for (let q = 0; q < n; q++) { const u = q * 0.9 - L / 2, px = x + c * u, pz = z + s * u, y = nrGround(px, pz);   // (a hoop across the row: its two legs, its top)
+          for (const v of [-0.33, 0.33]) box(g, px - s * v, y - 0.05, pz + c * v, 0.05, 0.85, 0.05, a, GV, GV, true);
+          box(g, px, y + 0.76, pz, 0.05, 0.05, 0.71, a, GV, GV, true); }
+        CR.avoid(x, z, Math.max(1, L / 2 + 0.5)); nBike++; }
+      const PA = (SD.plat || []).filter(p => p[0] === 1).map(p => cleanP(flat2(p.slice(1)))).filter(P => P.length > 2);
+      for (const P of PA) { if (!P.every(([x, z]) => off(x, z, 1.2))) continue;
+        let y = 1e9; for (const [x, z] of P) y = Math.min(y, nrGround(x, z)); const cx = P.reduce((a, p) => a + p[0], 0) / P.length, cz = P.reduce((a, p) => a + p[1], 0) / P.length, g = scen.get(cx, cz);
+        capP(g, P, y + 0.27, PCt);
+        for (let k = 0; k < P.length; k++) { const a = P[k], b = P[(k + 1) % P.length]; g.quadO([a[0], y - 0.15, a[1]], [b[0], y - 0.15, b[1]], [b[0], y + 0.27, b[1]], [a[0], y + 0.27, a[1]], PC, [cx, y, cz]); }
+        nPlat++; }
+      for (const p of SD.plat || []) { if (p[0] === 1) continue; const P = flat2(p.slice(1)); let drew = false;
+        for (let k = 0; k + 1 < P.length; k++) { const [ax, az] = P[k], [bx, bz] = P[k + 1], l = Math.hypot(bx - ax, bz - az), m = Math.max(1, Math.ceil(l / 2)); let t0 = -1;
+          for (let q = 0; q <= m; q++) { const t = q / m, x = ax + (bx - ax) * t, z = az + (bz - az) * t, ok = off(x, z, 1.2) && !PA.some(Q => inPoly(Q, x, z)) && freeAt(x, z, 1.3);
+            if (ok && t0 < 0) t0 = t; if ((!ok || q === m) && t0 >= 0) { const t1 = ok ? t : (q - 1) / m; if ((t1 - t0) * l >= 3) {
+              const x0 = ax + (bx - ax) * t0, z0 = az + (bz - az) * t0, x1 = ax + (bx - ax) * t1, z1 = az + (bz - az) * t1, y = Math.min(nrGround(x0, z0), nrGround(x1, z1));
+              box(scen.get((x0 + x1) / 2, (z0 + z1) / 2), (x0 + x1) / 2, y - 0.15, (z0 + z1) / 2, (t1 - t0) * l, 0.42, 2.6, Math.atan2(bz - az, bx - ax), PC, PCt, true); drew = true; }
+              t0 = -1; } } }
+        if (drew) nPlat++; }
     }
 
     /* ---- the trams' overhead line: a pair of grey poles every ~34 m behind the fences, the span wire across the road and the two contact wires
@@ -1002,7 +1069,7 @@
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
     scen.addTo(sceneryGroup, matV, true, true);
     crowdFinish(CR, root, out);
-    out.stats = { bridgeS: BR.map(([a, b]) => [Math.round(a), Math.round(b)]), deckMerged: merged.size, deckW: Math.round(nDeckW), tiles: nTiles, trees: nTrees, streetTrees: nStreetT, buildings: nBld, canopies: nCan, nbHeights: nNbH, roofs: nRoof.slice(1), flatOutline: nFlatP, landmarks: nMark, markParts: nPart, benches: nBench, fountains: nFount, quays: nQuay, streets: nStreet, tramRails: nTramS, boats: nBoat, poles: nPole, fans: nFans, facades: { styles: nSty, osmColour: nCol, osmLevels: nLv, osmRoofColour: nRc, arcadeWalls: nArc } };   // (read by the tests)
+    out.stats = { bridgeS: BR.map(([a, b]) => [Math.round(a), Math.round(b)]), deckMerged: merged.size, deckW: Math.round(nDeckW), tiles: nTiles, trees: nTrees, streetTrees: nStreetT, buildings: nBld, canopies: nCan, nbHeights: nNbH, roofs: nRoof.slice(1), flatOutline: nFlatP, landmarks: nMark, markParts: nPart, benches: nBench, fountains: nFount, hungLamps: nHang, signals: nSig, bollards: nBoll, bikeStands: nBike, platforms: nPlat, quays: nQuay, streets: nStreet, tramRails: nTramS, boats: nBoat, poles: nPole, fans: nFans, facades: { styles: nSty, osmColour: nCol, osmLevels: nLv, osmRoofColour: nRc, arcadeWalls: nArc } };   // (read by the tests)
     return out;
   }
 
