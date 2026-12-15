@@ -641,7 +641,7 @@
     'V polni igri': 'In the full game', 'POLNA IGRA': 'FULL GAME', 'Servis': 'Service', 'Popoln servis': 'Full service', 'Stanje {0} %': 'Condition {0} %',
     'Povleci po sliki levo ali desno, da zavrtiš kamero okoli avta. Tapni med animacijo, da jo pospešiš.': 'Drag the picture left or right to turn the camera round the car. Tap during an animation to speed it up.',
     '{0} je na voljo v polni igri.': '{0} comes with the full game.', '{0} še ni tvoj: kupiš ga z gumbom spodaj.': '{0} is not yours yet: buy it with the button below.',
-    '{0} od {1}': '{0} of {1}', 'V GARAŽI': 'IN GARAGE', 'NOV AVTO V GARAŽI': 'NEW CAR IN THE GARAGE', 'Najprej kupi avto.': 'Buy the car first.',
+    '{0} od {1}': '{0} of {1}', 'V GARAŽI': 'IN GARAGE', 'NOV AVTO V GARAŽI': 'NEW CAR IN THE GARAGE', 'Kolesa': 'Wheels', 'Izpuh': 'Exhaust', 'Stabilizator': 'Anti-roll bar', 'Čeljusti': 'Calipers', 'Najprej kupi avto.': 'Buy the car first.',
     'S = serijsko. Rumena pika: še ni kupljeno. Cena stopnje 1, 2, 3: {0}, {1}, {2}.': 'S = stock. Yellow dot: not bought yet. Levels 1, 2, 3 cost {0}, {1}, {2}.',
     'Barvanje {0}': 'Paint job {0}', 'Dirkalne črte': 'Racing stripes', 'Druga barva na pokrovu in bokih · {0}': 'A second colour on the bonnet and the sides · {0}', 'Da': 'Yes',
     'Premalo kovančkov: potrebuješ {0}, imaš {1}.': 'Not enough coins: you need {0}, you have {1}.', '{0} je izbran za naslednjo dirko.': '{0} is selected for the next race.',

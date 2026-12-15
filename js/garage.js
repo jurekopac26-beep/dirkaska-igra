@@ -571,7 +571,8 @@
   function onTap(x, y) {
     const h = G.pick(x, y); G.sound(S.sound);
     if (!h) { closeMenu(); return; }
-    if (h.kind === 'lift') { closeMenu(); G.lift(); return; }
+    if (h.kind === 'lift') { const m0 = !!menu; closeMenu(); if (!(m0 && G.under)) G.lift(); return; }   // (under the car with a menu open: the tap closes the menu first)
+    if (h.kind === 'und') { closeMenu(); undWh = h.key === 'und:kolesa'; return; }   // (under the car: a wheel shows the two of »Kolesa«)
     // (a head lamp on the car (Kolibri, 15. 12.: each lamp on its own): the first tap lights it and opens the lamps' menu, the second puts
     // it out and closes the menu, a third lights it again; kept for the car till another comes, Garage3D.lamp)
     if (h.lamp != null && G.lamp) { const on = !G.lampT(h.lamp); G.lamp(h.lamp, on); if (!on) { closeMenu(); return; } }
@@ -829,7 +830,7 @@
   function resize() { const st = $('g-stage'), r = st.getBoundingClientRect(); fitNames();
     const a = $('g-track').getBoundingClientRect(), b = $('g-prev').getBoundingClientRect();
     G.resize(r.width, r.height, Math.min(window.devicePixelRatio || 1, 2));
-    let top = a.bottom - r.top; G.fitShift(top, b.top - r.top);
+    let top = a.bottom - r.top; G.fitShift(top, b.top - r.top); UFREE.top = top; UFREE.bot = b.top - r.top;
   }
 
 
@@ -853,6 +854,38 @@
   let run = true, looping = false;   // (run: the loop goes on; in the game's frame only while the garage is shown)
   /* the engine bay's tags (the user's choice, 15. 12.): with the bonnet up every part that can be changed has its numbered tag in its own
      colour at the screen's edge and a thin line to the part; a part tapped: its tag alone. Only read, never tapped (the taps go to the car). */
+  /* the tags of the view from under the car (N18, 15. 12.): with the car up on the lift and the camera under it every part seen from below
+     that can be changed has its tag at the screen's edge, in the bay's style, a line to the part; a tag tapped opens the part's menu,
+     »Kolesa« is one tag for the rims and the tyres (tapped: the two to choose from). Down each edge in the parts' order: no line crosses. */
+  const UFREE = { top: 122, bot: 0 }; let undBox = null, undSig = '', undWh = false;
+  function underTags() {
+    const ms = (G.underMarks ? G.underMarks() : []).filter((q) => q.el === 'kolesa' ? EL.platisca && EL.gume : EL[q.el]);
+    if (!ms.length) { undWh = false; if (undBox && undSig) { undBox.innerHTML = ''; undSig = ''; } return; }
+    if (!undBox) { undBox = document.createElement('div'); undBox.className = 'g-bay g-und'; $('g-menu').parentNode.insertBefore(undBox, $('g-menu'));
+      for (const ev of ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'mousedown', 'mouseup']) undBox.addEventListener(ev, (e) => { if (e.target.closest('[data-und]')) e.stopPropagation(); });
+      undBox.addEventListener('click', (e) => { const b = e.target.closest('[data-und]'); if (!b) return; e.stopPropagation(); e.preventDefault(); const el = b.dataset.und; G.sound(S.sound);
+        if (el === 'kolesa') { undWh = !undWh; return; } undWh = false; if (EL[el]) openMenu({ el, key: null, car: true }); }); }
+    const W = innerWidth, H = innerHeight, lo = (menu ? 96 : UFREE.top) + 4, hi = (UFREE.bot > lo + 60 ? UFREE.bot : H - 150) - 28;
+    const sig = ms.map((q) => q.el + Math.round(q.x) + ':' + Math.round(q.y)).join('|') + Lang.cur + (undWh ? 'w' : '') + (menu ? menu.el : '') + lo + ':' + hi;
+    if (sig === undSig) return; undSig = sig;
+    const UN = { kolesa: 'Kolesa', auspuh: 'Izpuh', stabilizatorji: 'Stabilizator', celjusti: 'Čeljusti' }, txt = (q) => UN[q.el] ? esc(tr(UN[q.el])) : esc(L2(EL[q.el].n));
+    const tag = (q) => '<button type="button" class="g-bt" data-und="' + q.el + '" style="' + (q.left ? 'left:6px' : 'right:6px') + ';border-color:' + q.col + ';color:' + q.col + '"><b style="background:' + q.col + '">' + q.n + '</b>' + txt(q) + '</button>' +
+      (q.el === 'kolesa' && undWh ? ['platisca', 'gume'].map((el, i) => '<button type="button" class="g-bt g-ut2" data-und="' + el + '" data-i="' + i + '" style="' + (q.left ? 'left:6px' : 'right:6px') + ';border-color:' + q.col + ';color:' + q.col + '">' + esc(L2(EL[el].n)) + '</button>').join('') : '');
+    undBox.innerHTML = '<svg width="' + W + '" height="' + H + '"></svg>' + ms.map(tag).join('');
+    const divs = {}; undBox.querySelectorAll('.g-bt').forEach((d) => { divs[d.dataset.und] = d; });
+    let ln = '';
+    for (const sd of [true, false]) {
+      const col = ms.filter((q) => q.left === sd).sort((a, b) => a.y - b.y), n = col.length; if (!n) continue;
+      const hgt = (q) => q.el === 'kolesa' && undWh ? 86 : 30, ty = col.map((q) => q.y - 12);
+      ty[0] = Math.max(lo, ty[0]); for (let i = 1; i < n; i++) ty[i] = Math.max(ty[i], ty[i - 1] + hgt(col[i - 1]));
+      const end = hi - (hgt(col[n - 1]) - 30); if (ty[n - 1] > end) { ty[n - 1] = end; for (let i = n - 2; i >= 0; i--) ty[i] = Math.min(ty[i], ty[i + 1] - hgt(col[i])); }
+      col.forEach((q, i) => { const d = divs[q.el], w = d.offsetWidth || 37 + txt(q).length * 6.1; d.style.top = ty[i] + 'px';
+        if (q.el === 'kolesa' && undWh) ['platisca', 'gume'].forEach((el, k) => { if (divs[el]) divs[el].style.top = ty[i] + 28 * (k + 1) + 'px'; });
+        const ax = sd ? 7 + w : W - 7 - w, ay = ty[i] + 12;
+        ln += '<line x1="' + ax.toFixed(1) + '" y1="' + ay.toFixed(1) + '" x2="' + q.x.toFixed(1) + '" y2="' + q.y.toFixed(1) + '" stroke="' + q.col + '"/><circle cx="' + q.x.toFixed(1) + '" cy="' + q.y.toFixed(1) + '" r="2.6" fill="' + q.col + '"/>'; });
+    }
+    undBox.firstChild.innerHTML = ln;
+  }
   let bayBox = null, baySig = '';
   function bayTags() {
     const on = !!(menu && menu.part === 'hood'), ms = on ? G.bayMarks() : [];
@@ -901,7 +934,7 @@
     if (G.idle && !thumbQ.length && !pthQ.length && (skip += dt) < 1 / 31) { requestAnimationFrame(loop); return; }
     const step = Math.max(dt, skip); skip = 0;
     if (!hold) G.frame(step);
-    bayTags();
+    bayTags(); underTags();
     if (thumbQ.length) thumbStep();
     if (pthQ.length) partStep();
     requestAnimationFrame(loop);
