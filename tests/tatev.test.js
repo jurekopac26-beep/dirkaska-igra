@@ -150,7 +150,7 @@ check('track: the run-up for the grid behind the start (~200 m) and the room for
 {
   const ctx = { navigator: { language: 'en' }, localStorage: { getItem() { return null; }, setItem() {} }, document: { documentElement: {}, querySelectorAll() { return []; }, addEventListener() {} } };
   ctx.window = ctx; vm.createContext(ctx);
-  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js', 'lang.js'), 'utf8'), ctx);
+  vm.runInContext(require('./lib/lang-vir.js')(), ctx);
   ctx.Lang.set('en');
   const en = T.names.map(q => ctx.Lang.place(q.n)), still = en.filter(e => /[čšž]|Serpentina|Reka |Zadnja/.test(e));
   check('names: the HUD\'s places in English (Devil\'s Bridge · 1,016 m, Hairpin 3 · 1,042 m, Last Hairpin · 1,379 m), none left in Slovenian, the escape\'s goal',
