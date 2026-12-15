@@ -4083,7 +4083,9 @@ const Garage3D = (function () {
     // the names: italic, near white, a soft dark shadow under them, in their cells' middle (each in the middle between its bezel and its pull)
     g.font = 'italic 800 112px Roboto, Arial, sans-serif'; g.textBaseline = 'alphabetic';
     drwNames().forEach((t, i) => { const [x, y, w, h] = DNM(i); g.save(); g.textAlign = 'center'; g.shadowColor = 'rgba(3, 6, 16, 0.7)'; g.shadowBlur = 7; g.shadowOffsetX = 3; g.shadowOffsetY = 5;
-      g.fillStyle = '#e9eef6'; g.fillText(t, x + w / 2, y + h / 2 + 40, w - 28); g.restore(); });
+      const [draw, core, halo, lw] = ICO[i], ks = 0.56, iw = 230 * ks, gp = 26, tw = Math.min(g.measureText(t).width, w - 28 - iw - gp), xs = x + (w - iw - gp - tw) / 2;      // (N15: the icon before the name, the pair in the cell's middle)
+      g.save(); g.shadowColor = 'transparent'; g.beginPath(); g.rect(x, y, w, h); g.clip(); g.translate(xs + iw / 2, y + h / 2); g.scale(ks, ks); g.lineWidth = lw * 1.25; g.strokeStyle = core; glow(draw, core, halo, lw * 1.25, 12); g.restore();
+      g.textAlign = 'left'; g.fillStyle = '#ffffff'; g.fillText(t, xs + iw + gp, y + h / 2 + 40, tw); g.restore(); });
     // the pull's shadow: its bar's (stretched down: the light high) and its two legs' (from where they meet the front down to it)
     { const [x, y, w, h] = DSH, ku = w / 0.3, kv = h / 0.11275, u0 = x + w / 2, vB = y + 0.016 * kv, dv = 0.0666 * kv, du = 0.0073 * ku, lg = 0.098 * ku;
       g.save(); g.filter = 'blur(9px)'; g.fillStyle = 'rgba(0, 0, 0, 0.42)';
@@ -4196,13 +4198,13 @@ const Garage3D = (function () {
       const ZT = (() => { const v = ZQ.get('zt'); if (!v) return null; const a = v.split(',').map((d) => +d * Math.PI / 180); return [a[0], a.length > 1 ? a[1] : a[0]]; })();      // (ZT33: ?zt= each row's fronts tilted back, degrees)
       const ZC = ZQ.get('ztc') ? ZQ.get('ztc').split(',').map(Number) : PC.cam;
       const num = (k, d) => (ZQ.has(k) ? +ZQ.get(k) : d), K = num('zk', 1), KG = num('zg', K), RH = num('zh', 2.5) * PC.P, NR = 2, VY = num('zv', 0) * PC.P;   // (zg: the bezel's and glass's scale; zv: the band up from the row's middle, in rows)
-      const HA = [0.55, 0.58, 0.625], HY = [0.57, 0.414, 0.055], HUE = [0x6fb8ff, 0x4f8fe8, 0xff2a1c, 0xff8a00, 0x9fb6d2, 0xff3a2a, 0xff7a10, 0xff7a1a];
-      const V = { hg: 0.066 * KG, st: 0.007 * KG, bz: 0.004 * KG, hN: num('zn', 0.13 * K), dyH: 0.016 * K, leg: 0.098 * K, S: 0.028 * K, rb: 0.012 * K, rt: 0.0072 * K, rr: 0.0115 * K, mg: num('zm', 0.035), hi: num('zi', 0.19 * K) };
-      const front = (G, x0, x1, zfn, b, t, col) => { const pr = [[b, -PC.fT], [b, -0.002], [b + 0.002, 0], [t, 0], [t, -PC.fT]], n = Math.ceil((x1 - x0) / 0.15), ym = (b + t) / 2;
+      const FT = hexRgb(0x33529e), FB = hexRgb(0x1b2d68), GE = hexRgb(0xe9b93c), HB = hexRgb(0xffd25a), HBD = hexRgb(0xc99a2c);      // (N15: the fronts blue, lighter up; their top edge gold; the long bar pull yellow)
+      const V = { hN: num('zn', 0.13 * K), hw: 0.3, hy: 0.76, rh: 0.034, rd: 0.016, zo: 0.016, ny: 0.34 };      // (the name's height; the pull: half its length (of the front's width), its height up the front, its half height, half depth, how far out; the name's height up the front)
+      const front = (G, x0, x1, zfn, b, t, col) => { const pr = [[b, -PC.fT], [b, -0.002], [b + 0.002, 0], [t, 0], [t, -PC.fT]], n = Math.ceil((x1 - x0) / 0.15), ym = (b + t) / 2, cf = typeof col === 'function' ? col : null, cm = cf ? cf(ym) : col;      // (col: a colour, or (y) => the colour at that height)
         for (let i = 0; i < n; i++) { const xa = x0 + (x1 - x0) * i / n, xc = x0 + (x1 - x0) * (i + 1) / n, xm = (xa + xc) / 2, za = zfn(xa), zc = zfn(xc), ins = [xm, ym, zfn(xm) - PC.fT / 2];
-          for (let k = 0; k < pr.length - 1; k++) { const [y0, d0] = pr[k], [y1, d1] = pr[k + 1]; G.quadO([xa, y0, za + d0], [xc, y0, zc + d0], [xc, y1, zc + d1], [xa, y1, za + d1], col, ins); } }
+          for (let k = 0; k < pr.length - 1; k++) { const [y0, d0] = pr[k], [y1, d1] = pr[k + 1]; G.quadO([xa, y0, za + d0], [xc, y0, zc + d0], [xc, y1, zc + d1], [xa, y1, za + d1], cm, ins, null, cf && [cf(y0), cf(y0), cf(y1), cf(y1)]); } }
         for (const [x, s] of [[x0, 1], [x1, -1]]) { const z = zfn(x), c = [x, ym, z - PC.fT / 2];
-          for (let k = 0; k < pr.length; k++) { const [y0, d0] = pr[k], [y1, d1] = pr[(k + 1) % pr.length]; G.triO(c, [x, y0, z + d0], [x, y1, z + d1], col, [x + s, ym, z - PC.fT / 2]); } } };
+          for (let k = 0; k < pr.length; k++) { const [y0, d0] = pr[k], [y1, d1] = pr[(k + 1) % pr.length]; G.triO(c, [x, y0, z + d0], [x, y1, z + d1], cm, [x + s, ym, z - PC.fT / 2]); } } };
       const vf = (y, z) => { const dy = y - PC.cam[1], dz = z - PC.cam[2], d = dy * PC.fw[0] + dz * PC.fw[1], u = -dy * PC.fw[1] + dz * PC.fw[0]; return (-PC.fw[1] * d - PC.fw[0] * u) / d; };
       const fix = (sx, y, zfn) => { let x = pcX(sx, y, zfn(0)); for (let q = 0; q < 4; q++) x = pcX(sx, y, zfn(x)); return x; };
       const dbg = window.__zp = { RH, K, V, NR, PC, MFC, pcZ, R, zr, rows: [],      // (proj: a point of the chest's frame on the screen, NDC)
@@ -4212,40 +4214,37 @@ const Garage3D = (function () {
         const tF = PC.y0 - j * RH - 0.002, bF = PC.y0 - (j + 1) * RH + 0.002, x0 = C.xo0 + 0.003, x1 = C.xo1 - 0.003, el = C.els[j];
         const p = PCK && PCK.open[el] != null ? PCK.open[el] : 0, zf = (x) => zr(x) + p, zfi = (x) => zf(x) - PC.fT, ym = (bF + tF - PC.pullH) / 2 + VY;
         const r0 = [gD.P.length / 3, LD.P.length / 3, TD.P.length / 3, ID.P.length / 3];
-        glD(SATIN); front(gD, x0, x1, zf, bF, tF - PC.pullH, NV); glD(METAL); pcBand(gD, x0, x1, zfi, (x) => zf(x) + PC.pullD, tF - PC.pullH, tF, AL, 'tbfle');
+        glD(SATIN); front(gD, x0, x1, zf, bF, tF - PC.pullH, (y) => FB.map((v, k) => v + (FT[k] - v) * Math.max(0, Math.min(1, (y - bF) / (tF - bF))))); glD(METAL); pcBand(gD, x0, x1, zfi, (x) => zf(x) + PC.pullD, tF - PC.pullH, tF, GE, 'tbfle');
         const G = D.geo[el] = { col: C.s, row: j, t: tF, b: bF, p, ytop: tF - PC.under, sx: [pcSx(x0, ym, zf(x0)), pcSx(x1, ym, zf(x1))], parts: [], zf, zLo: (x) => zf(x) - PC.fT };
-        const sg = C.s ? -1 : 1, xO = C.s ? x1 : x0, xI = C.s ? x0 : x1, xo = xO + sg * V.mg, wG = 4 * V.hg * vf(ym, zf(xo)), xi = xo + sg * (2 * V.st + wG);
-        const xa = Math.min(xo, xi), xb = Math.max(xo, xi), g0 = ym - V.hg, g1 = ym + V.hg, zi = (x) => zf(x) - 0.001, zo = (x) => zf(x) + V.bz;
-        glD(METAL); pcBand(gD, xa, xb, zi, zo, g1, g1 + V.st, AL, 'tbfle'); pcBand(gD, xa, xb, zi, zo, g0 - V.st, g0, AL, 'tbfle');
-        pcBand(gD, xa, xa + V.st, zi, zo, g0, g1, AL, 'fle'); pcBand(gD, xb - V.st, xb, zi, zo, g0, g1, AL, 'fle');
-        glD(MATTE); pcBand(gD, xa + V.st, xb - V.st, zi, (x) => zf(x) + 0.0008, g0, g1, CAV.map((v, k) => v * 0.72 + hexRgb(HUE[el])[k] * 0.28), 'f');
-        idQuad(ID, DIC(el), xa + V.st, xb - V.st, g0, g1, zf, 3, 0.0015);
-        const xH = xI - sg * V.hi, xq = xH - sg * (V.leg + V.rr), sc = (pcSx(xi, ym, zf(xi)) + pcSx(xq, ym, zf(xq))) / 2, xc = fix(sc, ym, zf), wN = 8 * V.hN * vf(ym, zf(xc)), n0 = xc - wN / 2;
-        const zn0 = ID.P.length / 3; idQuad(ID, DNM(el), n0, n0 + wN, ym - V.hN / 2, ym + V.hN / 2, zf, 8, 0.0012, null, null, ZT && ZT[j] ? null : fix); const zn1 = ID.P.length / 3;
-        const yh = ym + V.dyH, M = M4(xH, yh, zf(xH) - 0.0005, 0, Math.asin(xH / R), 0), L = V.leg, S = V.S, rb = V.rb, v3 = (x, z) => new V3(x, 0, z);
-        idQuad(ID, DSH, xH - 0.15 * K, xH + 0.15 * K, yh + (0.016 - 0.11275) * K, yh + 0.016 * K, zf, 3, 0.0006);
-        const path = new THREE.CurvePath(); path.add(new THREE.LineCurve3(v3(-L, -0.002 * K), v3(-L, S - rb))); path.add(new THREE.QuadraticBezierCurve3(v3(-L, S - rb), v3(-L, S), v3(-L + rb, S)));
-        path.add(new THREE.LineCurve3(v3(-L + rb, S), v3(L - rb, S))); path.add(new THREE.QuadraticBezierCurve3(v3(L - rb, S), v3(L, S), v3(L, S - rb))); path.add(new THREE.LineCurve3(v3(L, S - rb), v3(L, -0.002 * K)));
-        const zt0 = gD.P.length / 3; glD(SATIN); gAdd(gD, new THREE.TubeGeometry(path, 72, V.rt, 12, false), M, HA);
-        glD(SATIN); for (const e of [-1, 1]) gAdd(gD, new THREE.CylinderGeometry(V.rr, V.rr, 0.003 * K, 20).rotateX(Math.PI / 2), M.clone().multiply(M4(e * L, 0, 0.0015 * K)), ALD);
-        const gp = [[0.0001, -0.056], [0.005, -0.0555], [0.0085, -0.0535], [0.0108, -0.05], [0.0118, -0.045], [0.012, -0.04], [0.012, 0.04], [0.0118, 0.045], [0.0108, 0.05], [0.0085, 0.0535], [0.005, 0.0555], [0.0001, 0.056]];
-        glD(SATIN); gAdd(gD, new THREE.LatheGeometry(gp.map(([r, y]) => new THREE.Vector2(r * K, y * K)), 16).rotateZ(-Math.PI / 2), M.clone().multiply(M4(0, 0, S)), HY); const zt1 = gD.P.length / 3;
+        // N15: a long bar pull along the front's curve near its top (a capsule on two posts), under it the icon and the name (one cell of
+        // the atlas, the pair in its middle), both in the middle of the front as the screen sees it
+        const hF = tF - PC.pullH - bF, xc = fix((G.sx[0] + G.sx[1]) / 2, ym, zf), hw = V.hw * (x1 - x0), yh = bF + V.hy * hF, rh = V.rh, rd = V.rd, zo = V.zo, yN = bF + V.ny * hF;
+        { const xa = xc - hw, xb = xc + hw, sec = [], NC = 5, M = 10, zc = (x) => zf(x) + zo;
+          for (let q = 0; q <= NC; q++) { const a = 0.35 + (Math.PI / 2 - 0.35) * q / NC; sec.push([xa + rh * (1 - Math.cos(a)), Math.sin(a)]); }
+          const nm = Math.ceil((xb - xa - 2 * rh) / 0.06); for (let q = 1; q < nm; q++) sec.push([xa + rh + (xb - xa - 2 * rh) * q / nm, 1]);
+          for (let q = NC; q >= 0; q--) { const a = 0.35 + (Math.PI / 2 - 0.35) * q / NC; sec.push([xb - rh * (1 - Math.cos(a)), Math.sin(a)]); }
+          const pt = ([x, s], k) => { const a = k / M * TAU; return [x, yh + rh * s * Math.cos(a), zc(x) + rd * s * Math.sin(a)]; };
+          glD(SATIN); for (const xp of [xc - hw * 0.72, xc + hw * 0.72]) pcBand(gD, xp - 0.009, xp + 0.009, zf, zc, yh - 0.007, yh + 0.007, HBD, 'tble');
+          for (let i = 0; i < sec.length - 1; i++) { const A = sec[i], B = sec[i + 1], xm = (A[0] + B[0]) / 2, ins = [xm, yh, zc(xm)];
+            for (let k = 0; k < M; k++) gD.quadO(pt(A, k), pt(B, k), pt(B, k + 1), pt(A, k + 1), HB, ins); }
+          for (const [S, d] of [[sec[0], 1], [sec[sec.length - 1], -1]]) { const c = [S[0], yh, zc(S[0])]; for (let k = 0; k < M; k++) gD.triO(c, pt(S, k), pt(S, k + 1), HB, [S[0] + d, yh, zc(S[0])]); } }
+        const wN = 8 * V.hN * vf(yN, zf(xc)), n0 = xc - wN / 2;
+        const zn0 = ID.P.length / 3; idQuad(ID, DNM(el), n0, n0 + wN, yN - V.hN / 2, yN + V.hN / 2, zf, 8, 0.0012, null, null, ZT && ZT[j] ? null : fix); const zn1 = ID.P.length / 3;
         const xl = (x0 + x1) / 2; G.lab = [xl, ym, zf(xl)]; G.tF = tF; G.bF = bF; G.xF = [x0, x1];
-        dbg.rows.push({ el, col: C.c, j, x: [x0, x1], tF, bF, glass: [xa, xb, g0, g1], name: [n0, n0 + wN, ym - V.hN / 2, ym + V.hN / 2], gap: [Math.min(xi, xq), Math.max(xi, xq)], pull: [xH - L - V.rr, xH + L + V.rr] });
+        dbg.rows.push({ el, col: C.c, j, x: [x0, x1], tF, bF, name: [n0, n0 + wN, yN - V.hN / 2, yN + V.hN / 2], pull: [xc - hw, xc + hw, yh - rh, yh + rh] });
         if (ZT && ZT[j]) {      // (ZT33: the front tilted back about its bottom front edge; its top stays on the sightline of the untilted top edge, flat content scaled along the face, the top band and the pull rigid)
           const t = ZT[j], ct = Math.cos(t), st = Math.sin(t), tt = st / ct, hf = tF - PC.pullH - bF;
           const Lx = (x) => { let a = 1, b = 2; for (let q = 0; q < 50; q++) { const v = (a + b) / 2, xe = ZC[0] + (x - ZC[0]) / v; if (ZC[2] + v * (zf(xe) - ZC[2]) - zf(x) + (ZC[1] + v * (tF - ZC[1]) - bF) * tt > 0) a = v; else b = v; } return (ZC[1] + a * (tF - ZC[1]) - bF) / ct; };
           const tp = (x, y, z) => { const L = Lx(x), zb = zf(x), sv = y - bF, rho = z - zb, s2 = sv > hf + 1e-7 ? L - PC.pullH + (sv - hf) : (L - PC.pullH) / hf * sv; return [bF + s2 * ct + rho * st, zb - s2 * st + rho * ct]; };
-          const DP = (y, z) => (y - ZC[1]) * PC.fw[0] + (z - ZC[2]) * PC.fw[1], kH = (Lx(xH) - PC.pullH) / hf, zH = zf(xH), sH = yh - bF;
+          const DP = (y, z) => (y - ZC[1]) * PC.fw[0] + (z - ZC[2]) * PC.fw[1];
           [gD, LD, TD, ID].forEach((B, k) => { const P = B.P, N = B.N;
             for (let v = r0[k] * 3; v < P.length; v += 3) { const i = v / 3; let x = P[v], y, z;
-              if (k === 0 && i >= zt0 && i < zt1) { const s2 = kH * sH + (P[v + 1] - bF - sH), rho = P[v + 2] - zH; y = bF + s2 * ct + rho * st; z = zH - s2 * st + rho * ct; }
-              else if (k === 3 && i >= zn0 && i < zn1) { const dz = P[v + 2] - zf(x), m = tp(x, ym, zf(x) + dz), sm = (x - ZC[0]) / DP(m[0], m[1]); let xn = x, q = null; for (let it = 0; it < 5; it++) { q = tp(xn, P[v + 1], zf(xn) + dz); xn = ZC[0] + sm * DP(q[0], q[1]); } q = tp(xn, P[v + 1], zf(xn) + dz); x = xn; y = q[0]; z = q[1]; }
+              if (k === 3 && i >= zn0 && i < zn1) { const dz = P[v + 2] - zf(x), m = tp(x, yN, zf(x) + dz), sm = (x - ZC[0]) / DP(m[0], m[1]); let xn = x, q = null; for (let it = 0; it < 5; it++) { q = tp(xn, P[v + 1], zf(xn) + dz); xn = ZC[0] + sm * DP(q[0], q[1]); } q = tp(xn, P[v + 1], zf(xn) + dz); x = xn; y = q[0]; z = q[1]; }
               else { const q = tp(x, P[v + 1], P[v + 2]); y = q[0]; z = q[1]; }
               P[v] = x; P[v + 1] = y; P[v + 2] = z;
               const ny = N[v + 1], nz = N[v + 2]; N[v + 1] = ny * ct + nz * st; N[v + 2] = -ny * st + nz * ct; } });
           G.zt = { t, ct, st, L: Lx, dir: null };
-          dbg.rows[dbg.rows.length - 1].zt = { t, L0: Lx(x0), L1: Lx(x1), kH };
+          dbg.rows[dbg.rows.length - 1].zt = { t, L0: Lx(x0), L1: Lx(x1) };
         }
         D.ranges[el] = [[r0[0], gD.P.length / 3], [r0[1], LD.P.length / 3], [r0[2], TD.P.length / 3], [r0[3], ID.P.length / 3]]; its.push([el, r0[0], gD.P.length / 3]);
         C.occ.push({ z: zf, h: bF }, { z: (x) => zf(x) + PC.pullD, h: tF - PC.pullH });

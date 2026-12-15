@@ -926,8 +926,9 @@
     const fl = grid(rs.length, (i, b) => [ARC.cx + rs[i] * Math.sin(b), 0.003, ARC.cz + rs[i] * Math.cos(b)],
       (i, p) => col(FADE, FLOOR, y0 < 1 ? (ys(p[0], p[2]) - y0) / (1 - y0) : 0));
     const fm = new THREE.Mesh(fl, new THREE.MeshBasicMaterial({ vertexColors: true, opacity: 0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
-    // the strip on the cabinet's foot: opaque at the floor, clear at 0.3 m
-    const hs = [0, 0.12, 0.3], st = grid(hs.length, (i, b) => [ARC.cx + (FR + 0.004) * Math.sin(b), hs[i], ARC.cz + (FR + 0.004) * Math.cos(b)],
+    // the strip on the cabinet's foot: opaque at the floor, clear at the plinth's top (N15: the drawers' fronts over it stay clear, the
+    // dark under them ends on the cabinet's own curved foot, no flat band over the lower row)
+    const hs = [0, 0.03, 0.075], st = grid(hs.length, (i, b) => [ARC.cx + (FR + 0.004) * Math.sin(b), hs[i], ARC.cz + (FR + 0.004) * Math.cos(b)],
       (i) => FADE.map((v) => v / 255).concat(i < 2 ? 1 : 0), true);
     const sm = new THREE.Mesh(st, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide,
       blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor }));   // (its alpha takes the target's down: no grading where it is solid)
