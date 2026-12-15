@@ -1179,7 +1179,7 @@
     /* ---- marshal posts, turn numbers, braking boards ---- */
     const mPosts = [];   // (the posts' places: js/world-rbring-dan.js puts the race day's marshals at them)
     const roomSide = (s) => { let l = 0, r = 0; for (let d = -30; d <= 30; d += 6) { const i = T.idx(s + d); l += T.bl[i]; r += T.br[i]; } return r > l ? 1 : -1; };
-    for (let d = 200, k = 0; !PER && d < L - 480; d += 360, k++) {   // marshal post: a white hut with an orange roof and a flag pole
+    for (let d = 200, k = 0; !PER && !LK.noPosts && d < L - 480; d += 360, k++) {   // (LK.noPosts: a track's own huts where the map has them, LK.extra: Pembrey) marshal post: a white hut with an orange roof and a flag pole
       const s = sAt(d), side = k % 2 ? roomSide(s) : -roomSide(s), [x, z, i] = onSide(s, side, 2.4), y = nrGround(x, z), g = scen.get(x, z);
       if (excluded(x, z) || (side === PSD && PD && T.pitAt(s))) continue;
       box(g, x, y - 0.2, z, 2.4, 2.5, 2.2, T.hd[i], [0.94, 0.94, 0.92], [0.95, 0.45, 0.1], true);
