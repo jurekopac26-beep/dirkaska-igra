@@ -4752,7 +4752,7 @@ const Garage3D = (function () {
   // smaller), beyond that the regal's top cut (SHIFT.short: the chest's px still under the bottom ones)
   // (lying down (WIDE): the regal whole, its top a little under the top buttons (FIT_WIDE: so much of the screen's height), the view
   // wider up to 2.2 times)
-  const FIT_RGL = 0.0801, FIT_WIDE = 0.012;   // (the regal's top under the top buttons: so much of the screen's width (the plans' 412 x 915: raised 180 px))
+  const FIT_RGL = 0.17, FIT_WIDE = 0.012;   // (0.17: the wings on the regal whole under the top buttons, each to tap; user 15. 12.)   // (the regal's top under the top buttons: so much of the screen's width (the plans' 412 x 915: raised 180 px))
   function fitShift(top, bottom) {
     SHIFT.zm = 1; SHIFT.free = 1; const V = HV, wide = W / H > AWIDE, c = new THREE.PerspectiveCamera(tallFov(V.fov), W / H, 0.1, 200); camAt(V, c.position); c.lookAt(V.tx, V.ty + CAM.dyw, V.tz); c.updateMatrixWorld(); c.updateProjectionMatrix();
     const y = (p) => (1 - _pk.copy(p).project(c).y) / 2 * H, rt = Math.min(...RGL.bays.map(b => y(_tv.set(b.x, RGL.TOP, b.z)))), lo = y(_tv.set(0, PC.y0 - 11 * PC.P, PC.face + PC.pulls[3]).applyMatrix4(MF));
