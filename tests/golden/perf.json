@@ -526,8 +526,8 @@
  },
  "london": {
   "calls": 169,
-  "maxCalls": 206,
-  "kverts": 322,
+  "maxCalls": 205,
+  "kverts": 321,
   "maxKverts": 359,
   "jsMs": 0.36
  },

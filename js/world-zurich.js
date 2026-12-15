@@ -1,11 +1,12 @@
 /* =========================================================================
-   WORLD — Zürich (theme 'zurich'): a city race from the lake of Zürich up the hill (docs/proge/zurich.md). Its own builder (World.ext.zurich) in a
+   WORLD — Zürich (theme 'zurich'): a city race from the lake of Zürich up the hill and through the town over the Limmat (docs/proge/zurich.md). Its own builder (World.ext.zurich) in a
    file of its own, on World's shared corridor helpers (World.api: nrPrep's terrain from the track's dem and land cover, as Livorno) and the
    scenery data of js/data/zurich.js (OpenStreetMap, Copernicus DEM, ESA WorldCover, Meta / WRI canopy).
    The 60 m rule: the detailed things only within ~60 m of the road, as far as the chase camera sees them: the town's tall houses in their OSM
    footprints (pastel plaster, window rows, steep brown roofs) from the lake up the hill, the church with the slim spire, a small church, the
    opera house, the art museum and the theatre, the stone quay of the lake, the lime trees, the lamps, the tram's rails and overhead line where
-   OSM's trams run, the concrete blocks and catch fences of a street race, boats along the quay. Farther out only the terrain, the lake to the horizon and
+   OSM's trams run, the concrete blocks and catch fences of a street race, boats along the quay; the side streets out to 150 m as in OSM (their course,
+   width, surface, kerbs, centre lines, tram rails), on to the race's asphalt under the barriers. Farther out only the terrain, the lake to the horizon and
    the far hills. Only geographic and plain names (no people, events, firms or brands).
    ========================================================================= */
 (function () {
@@ -91,7 +92,7 @@
         for (const k of Lc) { const [ax, az, bx, bz] = ED[k], vx = bx - ax, vz = bz - az, t = clamp(((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz || 1), 0, 1), d = Math.hypot(x - ax - vx * t, z - az - vz * t); if (d < bd) bd = d; } }
       return Math.min(bd, 120); };
     const seaD = (x, z) => edgeD(x, z) * (isWater(x, z) ? 1 : -1);
-    // the road on its bridges (none on this lap: kept for the data's bridges): the ground under them the water's floor
+    // the road on its bridges (the Walchebrücke over the Limmat, the Quaibrücke where it leaves the lake): the ground under them the water's floor
     const BR = (ZD.bridges || []).filter(([a, b]) => b - a > 20).map(([a, b]) => [sAt(a), sAt(b)]);
     const BRC = BR.map(([a, b]) => { const i = T.idx((a + b) / 2); return [T.px[i], T.pz[i], ((b - a) / 2 + 40) ** 2]; });
     const onBridgeS = (s) => { for (const [a, b] of BR) if (s > a - 6 && s < b + 6) return true; return false; };
@@ -240,7 +241,14 @@
       if (/vitkim zvonikom/.test(lab)) {   // the church with the slim spire: a pale nave, a tall square tower, a green copper spire
         box(g, o.x, y, o.z, o.L, 17, o.W, o.ang, [0.88, 0.86, 0.8], null, true); gable(g, o.x, y + 17, o.z, o.L + 0.4, o.W + 0.4, Math.min(8, o.W * 0.4), o.ang, SLATE, [0.88, 0.86, 0.8]);
         const [tx, tz] = end(nE * 0.86); tower(g, tx, y, tz, 6.5, 38, o.ang, [0.86, 0.84, 0.78]); cone(g, tx, y + 38, tz, 4.4, 24, 4, COPPER, COPPER, o.ang + Math.PI / 4);
-      } else if (/ob reki|Majhna cerkev/.test(lab)) {   // a small church: a late-Gothic hall, a ridge turret
+      } else if (/^Gotska cerkev/.test(lab)) {   // a Gothic church by the river (OSM: 30 m high): a long pale stone hall, a steep slate roof
+        box(g, o.x, y, o.z, o.L, 19, o.W, o.ang, [0.84, 0.82, 0.76], null, true); gable(g, o.x, y + 19, o.z, o.L + 0.4, o.W + 0.4, Math.min(11, o.W * 0.55), o.ang, SLATE, [0.84, 0.82, 0.76]);
+      } else if (/^Zvonik/.test(lab)) {   // its bell tower (OSM: 80 m, 40 of them a four-sided pyramid roof in pale green copper)
+        const sz = Math.min(o.L, o.W), GC = [0.3, 0.66, 0.62]; tower(g, o.x, y, o.z, sz, 40, o.ang, [0.84, 0.82, 0.76]); cone(g, o.x, y + 40, o.z, sz / 2 * Math.SQRT2, 40, 4, GC, GC, o.ang + Math.PI / 4);
+      } else if (/uradna hiša/.test(lab)) {   // the town's office buildings (OSM, public): pale plaster, rows of windows, a steep tile roof
+        const fac = facC.get(o.x, o.z); wallsOf(fac, m.pts, y, 17, [0.9, 0.87, 0.8], 3.6, false);
+        gable(g, o.x, y + 17, o.z, o.L + 0.4, o.W + 0.4, Math.min(8, o.W * 0.4), o.ang, TILEB, [0.9, 0.87, 0.8]);
+      } else if (/ob reki|Majhna cerkev|Cerkev na trgu/.test(lab)) {   // a small church: a late-Gothic hall, a ridge turret
         box(g, o.x, y, o.z, o.L, 12, o.W, o.ang, [0.86, 0.82, 0.74], null, true); gable(g, o.x, y + 12, o.z, o.L + 0.4, o.W + 0.4, Math.min(7, o.W * 0.5), o.ang, TILEB, [0.86, 0.82, 0.74]);
         cone(g, o.x, y + 12 + Math.min(7, o.W * 0.5) - 0.5, o.z, 1.2, 7, 6, COPPER, COPPER, 0);
       } else {   // the opera house, the art museum, the theatre: a pale block with a shallow roof
@@ -301,20 +309,103 @@
     const facMat = hjCutMat(new THREE.MeshLambertMaterial({ map: tex.facade, vertexColors: true }), cut), matB = hjCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut);
     facC.addTo(root, facMat, true, true); gplain.addTo(root, matB, true, true); roofs.addTo(root, matB, true, true);
 
-    /* ---- the other streets within 60 m: asphalt ribbons on the paving (cut away inside the race's barriers) ---- */
+    /* ---- the other streets within 150 m, as OSM has them (everything the chase camera sees between the houses): each at its width (OSM's
+       width, else its lanes × 3.2 m, else by its class), in its surface (asphalt; setts, slabs, concrete, gravel), a kerb each side where
+       no other street meets it, the dashed centre line on the wider two-way streets, the trams' rails (two per track, metre gauge) where
+       OSM's trams run; on to the race's asphalt, over its verge (only the barrier across the mouth) ---- */
+    let nStreet = 0, nTramS = 0;
     {
-      const gs = new Chunks(256), asp = [0.44, 0.44, 0.45];
-      for (const [hw, lanes, wd, brg, fl] of ZD.roads) {
-        if (brg || /foot|path|cycle|steps|pedestrian|track/.test(hw)) continue;
-        const pts = flat2(fl), W = (parseFloat(wd) || (hw === 'service' ? 4 : hw === 'residential' ? 6 : 8.5)) / 2, lift = 0.05 + (crH(pts[0][0], pts[0][1], 4)) * 0.02;
+      const gs = new Chunks(256), SC = [[0.3, 0.3, 0.31], [0.42, 0.39, 0.35], [0.52, 0.5, 0.47], [0.5, 0.5, 0.48], [0.58, 0.53, 0.44]];
+      const CLW = { primary: 12, primary_link: 7, secondary: 10, secondary_link: 6.5, tertiary: 8, tertiary_link: 6, unclassified: 6, residential: 6.5, living_street: 5, service: 3.6, pedestrian: 6, track: 3 };
+      const KERB = [0.68, 0.67, 0.64], LINE = [0.86, 0.86, 0.84], RAILC = [0.56, 0.55, 0.53], REACH = 150;
+      const st = [];
+      for (const [hw, lanes, wd, brg, fl, sf] of ZD.roads) {
+        if (brg || /foot|path|cycle|steps|bridleway/.test(hw)) continue;
+        const pts = flat2(fl); if (pts.length < 2) continue;
+        const ln = parseInt(lanes) || 0, W = (parseFloat(wd) || (ln ? ln * 3.2 + (ln > 1 ? 0.4 : 0.6) : CLW[hw] || 6)) / 2;
+        st.push({ hw, ln, W, sf: hw === 'pedestrian' && !sf ? 2 : sf || 0, pts, lift: 0.05 + crH(pts[0][0], pts[0][1], 4) * 0.02 });
+      }
+      // a street whose end node is left on the race's verge (the race's line rounds OSM's corners) carried on straight to the race's asphalt
+      for (const r of st) for (const e of [0, 1]) {
+        const P = r.pts, p = e ? P[P.length - 1] : P[0], q = e ? P[P.length - 2] : P[1], l = Math.hypot(p[0] - q[0], p[1] - q[1]); if (l < 0.2) continue;
+        const dx = (p[0] - q[0]) / l, dz = (p[1] - q[1]) / l, n0 = nrNear(p[0], p[1]); if (n0.i < 0 || n0.dd > 1.5 || Math.abs(n0.lat) < T.wAt(n0.i) - 0.5) continue;
+        let a = Math.abs(n0.lat);
+        for (let t = 0.5; t <= 15; t += 0.5) { const x = p[0] + dx * t, z = p[1] + dz * t, nn = nrNear(x, z), o = Math.abs(nn.lat); if (nn.i < 0 || o >= a) break; a = o;
+          if (o < T.wAt(nn.i) - 0.5) { if (e) P.push([x, z]); else P.unshift([x, z]); break; } }
+      }
+      // a 16 m grid of the streets' segments: is a point on some other street (its kerb not drawn there: the street meets it)
+      const GC = 16, grid = new Map(), key = (i, j) => i * 100003 + j;
+      st.forEach((r, n) => { for (let k = 0; k + 1 < r.pts.length; k++) { const [ax, az] = r.pts[k], [bx, bz] = r.pts[k + 1], m = r.W + 1;
+        for (let i = Math.floor((Math.min(ax, bx) - m) / GC); i <= Math.floor((Math.max(ax, bx) + m) / GC); i++) for (let j = Math.floor((Math.min(az, bz) - m) / GC); j <= Math.floor((Math.max(az, bz) + m) / GC); j++) {
+          const q = key(i, j); let a = grid.get(q); if (!a) grid.set(q, a = []); a.push(n, k); } } });
+      const onOther = (x, z, self) => { const a = grid.get(key(Math.floor(x / GC), Math.floor(z / GC))); if (!a) return false;
+        for (let q = 0; q < a.length; q += 2) { if (a[q] === self) continue; const r = st[a[q]], [ax, az] = r.pts[a[q + 1]], [bx, bz] = r.pts[a[q + 1] + 1], ux = bx - ax, uz = bz - az, l2 = ux * ux + uz * uz || 1,
+          t = clamp(((x - ax) * ux + (z - az) * uz) / l2, 0, 1); if (Math.hypot(x - ax - ux * t, z - az - uz * t) < r.W - 0.2) return true; }
+        return false; };
+      // the side streets run on to the race's asphalt (user 14. 12.: only the barrier stands across a street's mouth, not the paving): kept
+      // wherever the point is off the asphalt; on the race's verge (paving out to 3 m behind the barrier, at road height) laid on top of it
+      // (a street along the race, not into it: its OSM line beside the race's widened asphalt, kept only beyond the verge's paving)
+      const keep = (x, z, tx, tz) => { if (isWater(x, z)) return false; const nn = nrNear(x, z); if (nn.i < 0 || nn.dd >= 3.0) return true;
+        return Math.abs(nn.lat) > T.wAt(nn.i) + 0.05 && Math.abs(tx * T.tx[nn.i] + tz * T.tz[nn.i]) < 0.8; };
+      const DSV = T.len / T.N * 0.6 + 0.05;   // (half a sample's step along the race: the verge's row a point lies on)
+      const surfY = (x, z, y) => { const gy = nrGround(x, z) + y, nn = nrNear(x, z); if (nn.i < 0) return gy;
+        const i = nn.i, o = Math.abs(nn.lat), bar = nn.lat > 0 ? T.br[i] : T.bl[i], hn = nn.hn; if (o > bar + 3.0) return gy;
+        if (o < T.wAt(i)) return hn - 0.25;   // (a corner over the race's asphalt: tucked under it)
+        let vy = Math.max(hn + (o <= bar + 0.8 ? 0 : -0.12 * (o - bar - 0.8) / 2.2), nrGround(x, z) + 0.06);   // (the verge's height, as vergeRow)
+        // (inside a tight bend the verge's rows fold over each other: the street on the highest row that covers it)
+        for (let d = -40; d <= 40; d++) { const j = ((i + d) % T.N + T.N) % T.N, dx = x - T.px[j], dz = z - T.pz[j]; if (Math.abs(dx * T.tx[j] + dz * T.tz[j]) > DSV) continue;
+          const oj = dx * T.nx[j] + dz * T.nz[j], ao = Math.abs(oj), bj = oj > 0 ? T.br[j] : T.bl[j]; if (ao < T.wAt(j) || ao > bj + 3.0) continue;
+          vy = Math.max(vy, T.hy[j] + (ao <= bj + 0.8 ? 0 : -0.12 * (ao - bj - 0.8) / 2.2)); }
+        return Math.max(gy, vy + 0.03 + y - 0.05); };
+      // a strip along the piece (x0, z0)-(x1, z1) between the lateral offsets o0 and o1 (left +), at y above the ground (or the verge)
+      // (N: the way's normals at the two ends [x, z, x, z], mitred at its bends, so the edges run on without teeth)
+      const strip = (g, x0, z0, x1, z1, N, o0, o1, y, c) => {
+        const P = [[x0 + N[0] * o0, z0 + N[1] * o0], [x0 + N[0] * o1, z0 + N[1] * o1], [x1 + N[2] * o1, z1 + N[3] * o1], [x1 + N[2] * o0, z1 + N[3] * o0]].map(([x, z]) => [x, surfY(x, z, y), z]);
+        g.quadUp(P[0], P[1], P[2], P[3], [c, c, c, c]); };
+      // the same strip cut at the race's asphalt edge (sample i, side sd): on the verge it meets the race's asphalt exactly, none of it over the race
+      const stripCut = (g, x0, z0, x1, z1, N, o0, o1, y, c, i, sd) => {
+        const w = T.wAt(i) + 0.02, f = ([x, z]) => ((x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i]) * sd - w;
+        const Q = [[x0 + N[0] * o0, z0 + N[1] * o0], [x0 + N[0] * o1, z0 + N[1] * o1], [x1 + N[2] * o1, z1 + N[3] * o1], [x1 + N[2] * o0, z1 + N[3] * o0]], R = [];
+        for (let k = 0; k < 4; k++) { const a = Q[k], b = Q[(k + 1) % 4], fa = f(a), fb = f(b); if (fa >= 0) R.push(a);
+          if ((fa >= 0) !== (fb >= 0)) { const u = fa / (fa - fb); R.push([a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]); } }
+        if (R.length < 3) return; const P = R.map(([x, z]) => [x, surfY(x, z, y), z]);
+        for (let k = 1; k + 1 < P.length; k++) g.triUp(P[0], P[k], P[k + 1], [c, c, c]); };
+      // the mitred normals at a way's points (left +; at most twice as long at a sharp bend)
+      const vnorm = (pts) => pts.map((p, k) => { const a = pts[Math.max(0, k - 1)], b = pts[Math.min(pts.length - 1, k + 1)];
+        const n1 = k > 0 ? nrm(p[0] - a[0], p[1] - a[1]) : null, n2 = k + 1 < pts.length ? nrm(b[0] - p[0], b[1] - p[1]) : null, u = n1 || n2, v = n2 || n1;
+        if (!u) return [0, 0]; let mx = u[0] + v[0], mz = u[1] + v[1]; const ml = Math.hypot(mx, mz); if (ml < 1e-6) return u; mx /= ml; mz /= ml;
+        const sc = Math.min(2, 1 / Math.max(0.5, mx * u[0] + mz * u[1])); return [mx * sc, mz * sc]; });
+      const nrm = (dx, dz) => { const l = Math.hypot(dx, dz); return l < 1e-6 ? null : [-dz / l, dx / l]; };
+      const lerpN = (A, B, f) => [A[0] + (B[0] - A[0]) * f, A[1] + (B[1] - A[1]) * f];
+      const stepAt = (x, z) => (nrNear(x, z).dd < 6 ? 1 : 3);   // (short pieces by the race's edge, so they end close to it)
+      st.forEach((r, n) => {
+        const col = SC[r.sf], cl = r.ln >= 2 && r.W >= 3.4 && /primary|secondary|tertiary|unclassified/.test(r.hw), VN = vnorm(r.pts); let dash = 0;
+        for (let k = 0; k + 1 < r.pts.length; k++) {
+          const [ax, az] = r.pts[k], [bx, bz] = r.pts[k + 1], len = Math.hypot(bx - ax, bz - az); if (len < 0.2) continue;
+          const tx = (bx - ax) / len, tz = (bz - az) / len, px = -tz, pz = tx;
+          for (let t = 0, h = 3; t < len; t += h) { h = stepAt(ax + tx * t, az + tz * t); const t1 = Math.min(len, t + h + 0.1), x0 = ax + tx * t, z0 = az + tz * t, x1 = ax + tx * t1, z1 = az + tz * t1, mx = (x0 + x1) / 2, mz = (z0 + z1) / 2;
+            const na = lerpN(VN[k], VN[k + 1], t / len), nb = lerpN(VN[k], VN[k + 1], t1 / len), NN = [na[0], na[1], nb[0], nb[1]];
+            dash += t1 - t - 0.1; if (nrDist(mx, mz) > REACH || isWater(mx, mz)) continue;
+            const nn = nrNear(mx, mz), g = gs.get(mx, mz);
+            if (nn.i >= 0 && nn.dd < 3.5) {   // on the race's verge: the whole width laid over the paving in 1 m strips, cut at the race's asphalt edge
+              if (Math.abs(nn.lat) + Math.hypot(r.W, h / 2) < T.wAt(nn.i) - 0.2) continue;   // (wholly on the race's asphalt)
+              const m = Math.ceil(r.W * 2), sd = nn.lat >= 0 ? 1 : -1; for (let q = 0; q < m; q++) stripCut(g, x0, z0, x1, z1, NN, r.W - q * 2 * r.W / m, r.W - (q + 1) * 2 * r.W / m, r.lift, col, nn.i, sd);
+            } else strip(g, x0, z0, x1, z1, NN, r.W, -r.W, r.lift, col);
+            nStreet++;
+            for (const sd of [1, -1]) { const ex = mx + px * sd * r.W, ez = mz + pz * sd * r.W; if (keep(ex, ez, tx, tz) && !onOther(ex, ez, n)) strip(g, x0, z0, x1, z1, NN, sd * (r.W + 0.3), sd * (r.W - 0.05), r.lift + 0.1, KERB); }
+            if (cl && dash % 9 < 3.2 && !onOther(mx, mz, n) && nrNear(mx, mz).dd > 0.5) strip(g, x0, z0, x1, z1, NN, 0.07, -0.07, r.lift + 0.012, LINE);   // (the centre line stops short of the junction)
+          }
+        }
+      });
+      // the trams' tracks in the side streets (tools/zurich/tram.py): two rails 1 m apart, a little above the street
+      for (const fl of ZD.trams || []) { const pts = flat2(fl), VN = vnorm(pts);
         for (let k = 0; k + 1 < pts.length; k++) {
           const [ax, az] = pts[k], [bx, bz] = pts[k + 1], len = Math.hypot(bx - ax, bz - az); if (len < 0.2) continue;
-          const tx = (bx - ax) / len, tz = (bz - az) / len, nx = -tz * W, nz = tx * W;
-          for (let t = 0; t < len; t += 3) { const t1 = Math.min(len, t + 3.2), x0 = ax + tx * t, z0 = az + tz * t, x1 = ax + tx * t1, z1 = az + tz * t1, mx = (x0 + x1) / 2, mz = (z0 + z1) / 2;
-            if (nrDist(mx, mz) > 70 || isWater(mx, mz)) continue; const nn = nrNear(mx, mz); if (nn.i >= 0 && nn.dd < W + 0.5) continue;
-            const y = (x, z) => nrGround(x, z) + lift, A = [x0 + nx, 0, z0 + nz], B2 = [x0 - nx, 0, z0 - nz], C = [x1 - nx, 0, z1 - nz], D = [x1 + nx, 0, z1 + nz];
-            for (const p of [A, B2, C, D]) p[1] = y(p[0], p[2]);
-            gs.get(mx, mz).quadUp(A, B2, C, D, [asp, asp, asp, asp]); }
+          const tx = (bx - ax) / len, tz = (bz - az) / len, px = -tz, pz = tx;
+          for (let t = 0, h = 4; t < len; t += h) { h = stepAt(ax + tx * t, az + tz * t) > 1 ? 4 : 1; const t1 = Math.min(len, t + h + 0.05), x0 = ax + tx * t, z0 = az + tz * t, x1 = ax + tx * t1, z1 = az + tz * t1, mx = (x0 + x1) / 2, mz = (z0 + z1) / 2;
+            const na = lerpN(VN[k], VN[k + 1], t / len), nb = lerpN(VN[k], VN[k + 1], t1 / len), NN = [na[0], na[1], nb[0], nb[1]];
+            if (nrDist(mx, mz) > REACH || !keep(mx, mz, tx, tz)) continue; const g = gs.get(mx, mz);
+            for (const o of [-0.5, 0.5]) strip(g, x0, z0, x1, z1, NN, o + 0.04, o - 0.04, 0.1, RAILC); nTramS++; }
         }
       }
       gs.addTo(root, matV, false, true);
@@ -434,7 +525,7 @@
         if (!near) continue;
         const i0 = Math.max(1, Math.floor((x - G.x0) / NRC)), j0 = Math.max(1, Math.floor((z - G.z0) / NRC)), i1 = Math.min(G.nx - 2, i0 + 64), j1 = Math.min(G.nz - 2, j0 + 64);
         const band = shoreBand(G.x0 + i0 * NRC, G.z0 + j0 * NRC, G.x0 + i1 * NRC, G.z0 + j1 * NRC, LAKE + 0.015, waterline(nrGH, G.x0, G.z0, NRC, i0, i1, j0, j1, LAKE), 18, { F: 4 });
-        if (band && band.attributes.shore.array.some(v => v <= -1.99)) addShore(root, band, sea.material, WB);
+        if (band && band.attributes.shore.array.some(v => v <= -1.99) && band.attributes.shore.array.some(v => v >= 9.99)) addShore(root, band, sea.material, WB);
       }
     }
 
@@ -481,7 +572,7 @@
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
     scen.addTo(sceneryGroup, matV, true, true);
     crowdFinish(CR, root, out);
-    out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, landmarks: nMark, quays: nQuay, boats: nBoat, poles: nPole, fans: nFans };   // (read by the tests)
+    out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, landmarks: nMark, quays: nQuay, streets: nStreet, tramRails: nTramS, boats: nBoat, poles: nPole, fans: nFans };   // (read by the tests)
     return out;
   }
 
