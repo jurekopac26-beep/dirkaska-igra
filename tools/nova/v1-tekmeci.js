@@ -37,7 +37,8 @@
 //
 // the edits (in this process' copy of the game's code only; the files stay as they are):
 //   brez     the rivals on the race's profile (Race._prof without the rivals' own profiles: the branch before the user's approval)
-//   igr      the player's car (and so the autopilot) on a profile of its own too
+//   igr      the player's car on its own profile in a flying start's column too (the game gives it its own only once over the line)
+//   brezIgr  the player's car on the race's profile (the branch before the player's own profile, 15. 12.)
 //   lat=x    NV1.aiLat = x (0.9); brk=x: NV1.aiBrk = x (0.74); side=x: NVK.aiSide = x (0.35)
 // GAME_ROOT=<a copy of the game> measures that copy (on main the edits that need the rivals' profile are refused).
 
@@ -100,7 +101,8 @@ const FV = (f) => f === 'cs' ? ['-'] : VARIANTE;
 // ---- the game's code, as it is or edited (each edit's text must be in the code exactly once)
 const EDITS = {
   brez: { a: '      if (dry || this._nv1V) {', b: () => '      if (false) {', prof: true },
-  igr: { a: 'if (c.net || c.isPlayer) continue;', b: () => 'if (c.net) continue;', prof: true },
+  igr: { a: 'if (c.isPlayer && fly) this._nv1H = v; else {', b: () => 'if (c.isPlayer && false) this._nv1H = v; else {', prof: true },
+  brezIgr: { a: '          if (c.net) continue;\n          const N = c.nv1, X = c.wx;', b: () => '          if (c.net || c.isPlayer) continue;\n          const N = c.nv1, X = c.wx;', prof: true },
   lat: { a: 'aiLat: 0.9, aiBrk: ', b: (x) => 'aiLat: ' + x + ', aiBrk: ', prof: true, x: true },
   brk: { a: 'aiBrk: 0.74', b: (x) => 'aiBrk: ' + x, prof: true, x: true },
   side: { a: 'aiKerb: 1.2, aiSide: 0.35,', b: (x) => 'aiKerb: 1.2, aiSide: ' + x + ',', x: true },
