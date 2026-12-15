@@ -143,8 +143,11 @@ try {
       const keys = ['mq0', 'mq1', 'mq2', 'service', 'lift', ...[0, 1, 2, 3, 4, 5, 6, 7].map(i => 'col' + i), 'rgl:TURBO', 'rgl:SNOW', 'rgl:GT WING', ...G.drawers.els.map(e => 'drw:' + e)], out = {};
       for (const k of keys) { const b = G.box(k), cx = b.x + b.w / 2, cy = b.y + b.h / 2, h = G.pick(cx, cy); out[k] = { on: cx > 0 && cx < st.width && cy > head.bottom - st.top && cy < low.top - st.top, hit: h && h.key === k, w: Math.round(b.w), h: Math.round(b.h) }; }
       return out; });
-    const bad = Object.entries(FR).filter(([k, q]) => !q.on || !q.hit);
-    T.check('the first view: the 3 maquettes, the SERVICE button, the lift\'s plate, the 8 colour circles, the regal\'s parts and the cabinet\'s 8 drawers on the screen between the page\'s buttons, each tapped at its middle picked', !bad.length, JSON.stringify(bad.length ? bad : FR));
+    // (the user's decision 15. 12., N15: the cabinet's drawers flat across the screen, the four inner ones on it, the four outer ones
+    // (maska, celjusti, nalepke, zavore) hidden past its sides as on the user's picture: these must be off the screen and still picked)
+    const OUTER = ['drw:maska', 'drw:celjusti', 'drw:nalepke', 'drw:zavore'];
+    const bad = Object.entries(FR).filter(([k, q]) => !q.hit || (OUTER.includes(k) ? q.on : !q.on));
+    T.check('the first view: the 3 maquettes, the SERVICE button, the lift\'s plate, the 8 colour circles, the regal\'s parts and the cabinet\'s 4 inner drawers on the screen between the page\'s buttons, its 4 outer ones hidden past the sides (N15), each tapped at its middle picked', !bad.length, JSON.stringify(bad.length ? bad : FR));
     // the regal's wings: a cell over each to tap (an_spojler/tap_krila: the wing's width and 4 cm each side, its depth, from the top board
     // up the least height that is 40 px on the phone), clear of the next wings' cells and of every other thing to tap (the parts under them keep theirs)
     const WC = await page.evaluate(() => { const G = Garage3D, R = G._dbg.RGL, ws = R.items.filter(it => it.kind === 'wing');
@@ -580,18 +583,20 @@ try {
   {
     const drawers = () => page.evaluate(() => { const G = Garage3D, W = document.getElementById('g-stage').clientWidth, H = document.getElementById('g-stage').clientHeight, mn = document.getElementById('g-menu'), out = { tap: [] };
       const fr = (n) => { for (let i = 0; i < n; i++) __garage.advance(0.5); };
-      out.whole = G.drawers.els.every(e => { const b = G.box('drw:' + e); return b && b.x >= 0 && b.x + b.w <= W && b.y + b.h <= H; });
+      // (N15, the user's picture: the four inner drawers on the screen (their middles; their outer ends run under its edges), the four outer ones hidden past its sides)
+      const OUT = ['maska', 'celjusti', 'nalepke', 'zavore'];
+      out.whole = G.drawers.els.every(e => { const b = G.box('drw:' + e), cx = b && b.x + b.w / 2; return b && b.y + b.h <= H && (OUT.includes(e) ? (cx < 0 || cx > W) : (cx > 0 && cx < W)); });
       for (const e of G.drawers.els) { const b = G.box('drw:' + e); __garage.onTap(b.x + b.w / 2, b.y + b.h / 2); fr(3); const m = __garage.menu, o = G.box('drw:' + e), k = G.drawers.k;
         out.tap.push({ e, el: m && m.el, out: k[G.drawers.els.indexOf(e)] === 1 && k.filter(v => v > 0).length === 1, top: !mn.classList.contains('bot'), under: o.y >= mn.offsetTop + mn.offsetHeight, on: o.y + o.h <= H, drop: Math.round(G.dropped),
           opts: __garage.DRAWER[e].length === 4 && __garage.DRAWER[e].every(n => !!__garage.findOpt(e, n)) });
         __garage.closeMenu(); fr(2); }
       out.back = G.drawers.k.every(v => v === 0) && G.dropped === 0; out.col = G.drawers.col === G.info.color; return out; });
     const D1 = await drawers(), bad1 = D1.tap.filter(q => q.el !== q.e || !q.out || !q.top || !q.under || !q.on || !q.opts);
-    T.check('the cabinet whole on the screen, its 8 drawers each tapped: its element\'s menu (its 4 parts the game\'s options), it alone out, under the menu at the top; closed: all back in', D1.whole && D1.tap.length === 8 && !bad1.length && D1.back && D1.col, JSON.stringify(D1));
+    T.check('the cabinet\'s 4 inner drawers on the screen, its 4 outer ones past the sides (N15), all 8 each tapped: its element\'s menu (its 4 parts the game\'s options), it alone out, under the menu at the top; closed: all back in', D1.whole && D1.tap.length === 8 && !bad1.length && D1.back && D1.col, JSON.stringify(D1));
     await viewport(360, 560, 300);
     const D2 = await drawers(), bad2 = D2.tap.filter(q => q.el !== q.e || !q.out || !q.top || !q.under || !q.on);
     await viewport(412, 915, 300);
-    T.check('a low screen (360 x 560): every drawer still on it, out under its menu (the picture lowered for the ones the menu would cover: ' + D2.tap.map(q => q.drop).join(', ') + ' px), raised again when closed',
+    T.check('a low screen (360 x 560): the inner drawers still on it, the outer ones past its sides (N15), each out under its menu (the picture lowered for the ones the menu would cover: ' + D2.tap.map(q => q.drop).join(', ') + ' px), raised again when closed',
       D2.whole && !bad2.length && D2.tap.some(q => q.drop > 0) && D2.back, JSON.stringify(D2));
   }
 
@@ -835,6 +840,20 @@ try {
     T.check('B11 the ring (bridge, arms, chamber) hidden at rest, seen only while the machine works', !!A.a7 && A.a7.ring0 === false && A.a7.ringOn === true && A.a7.ring1 === false, J(A.a7));
     T.check('A7 another tile: chosen and seen on the car at once; »Kupi«: the short machine (≈ 2 s, at most 3 s), KONČANO', !!A.a7 && A.a7.s0 !== A.a7.s1 && !!A.a7.prev && A.a7.busyT > 0.5 && A.a7.busyT <= 3, J(A.a7));
     T.check('C15 the screens\' numbers the car\'s own (KOLIBRI and GOLJAT differ), drawn on the pictures', !!A.c15 && A.c15.n0 !== A.c15.n1 && A.c15.n0.length > 10 && A.c15.canvas, J(A.c15));
+    // N14 (the user's decision 15. 12.): the stripes' colour and the car's number in the decals' drawer (out of the paint's menu, gone with N13):
+    // a kit body: the stripes' row (auto, the garage's colours, none), a tap at once on the car and saved; the number by + and −, saved; a
+    // car with no kit body: no stripes' row, the number's still
+    const N14 = await pa.evaluate(async () => { const g = __garage, tick = () => new Promise(r => setTimeout(r, 0)), q = (s) => document.querySelector('#g-menu ' + s), saved = (id) => (g.S.mode === 'game' ? JSON.parse(localStorage.getItem('tdgp-career')).garage.cars[id] : JSON.parse(localStorage.getItem('apex-garage')).cars[id]) || {};
+      const kit = Core.MODELS.find(M => M.kit && g.ORDER.includes(M.id)).id, plain = Core.MODELS.find(M => !M.kit && g.ORDER.includes(M.id)).id, o = { kit, plain };
+      const open = async (id) => { g.closeMenu(); g.pickCar(id); for (let i = 0; i < 80 && (i < 4 || Garage3D.busy); i++) { g.advance(0.25); await tick(); } g.S.cars[id].own = true; g.openMenu({ el: 'nalepke', key: 'drw:nalepke' }); await tick(); };
+      await open(kit); o.rows = document.querySelectorAll('#g-menu .g-vr').length; o.sw = document.querySelectorAll('#g-menu .g-sw').length; o.auto = !!q('[data-sc="-1"].sel'); o.s0 = String(Garage3D.cur.spec.stripe);
+      q('[data-sc="2"]').click(); await tick(); g.advance(0.25); await tick(); o.sel = !!q('[data-sc="2"].sel'); o.sc = saved(kit).sc; o.s1 = String(Garage3D.cur.spec.stripe); o.menu = g.menu && g.menu.el;
+      q('[data-sc="off"]').click(); await tick(); g.advance(0.25); await tick(); o.off = saved(kit).stripe === false && Garage3D.cur.spec.stripe === false;
+      q('[data-sc="-1"]').click(); await tick(); g.advance(0.25); await tick(); o.back = Garage3D.cur.spec.stripe === true && g.S.cars[kit].sc === -1;
+      const n0 = +q('.g-nm').textContent; q('[data-num="1"]').click(); o.n0 = n0; o.n = +q('.g-nm').textContent; o.num = saved(kit).num; q('[data-num="-1"]').click(); o.n2 = +q('.g-nm').textContent; g.S.cars[kit].num = 0;
+      await open(plain); o.prow = document.querySelectorAll('#g-menu .g-vr').length; o.psc = !!q('[data-sc]'); o.pnm = !!q('.g-nm'); g.closeMenu(); return o; });
+    T.check('N14 the stripes\' colour and the number in the decals\' drawer: a kit body its stripes\' row (auto, ' + (N14.sw || 0) + ' colours, none), a tap at once on the car and saved, the menu kept; the number + and −, saved; no stripes\' row on a car with no kit body',
+      N14.rows === 2 && N14.sw >= 8 && N14.auto && N14.sel && N14.sc === 2 && N14.s1 !== N14.s0 && N14.menu === 'nalepke' && N14.off && N14.back && N14.n === N14.n0 % 99 + 1 && N14.num === N14.n && N14.n2 === N14.n0 && N14.prow === 1 && !N14.psc && N14.pnm, JSON.stringify(N14));
     T.check('A: no page errors', !errA.length, errA.slice(0, 3).join(' | '));
     await pa.close();
   }
