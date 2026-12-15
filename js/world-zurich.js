@@ -353,14 +353,68 @@
     });
 
     const facC = new Chunks(256, true), gplain = new Chunks(256), roofs = new Chunks(256);   // (the walls with windows, the plain ground floors, the roofs)
+    // the outlines' helpers (the landmarks' and the flat roofs'): the outline without its doubled points, its signed area, moved inwards, a cap on it
+    const cleanP = (pts) => { const o = []; for (const p of pts) if (!o.length || Math.hypot(p[0] - o[o.length - 1][0], p[1] - o[o.length - 1][1]) > 0.4) o.push(p);
+      while (o.length > 3 && Math.hypot(o[0][0] - o[o.length - 1][0], o[0][1] - o[o.length - 1][1]) < 0.4) o.pop(); return o; };
+    const areaP = (P) => { let a = 0; for (let k = 0; k < P.length; k++) { const p = P[k], q = P[(k + 1) % P.length]; a += p[0] * q[1] - q[0] * p[1]; } return a / 2; };
+    function insetP(P, d) {   // the outline moved d inwards (mitred, the mitre at most 3 d); null where an edge would turn round
+      const n = P.length, sg = areaP(P) > 0 ? 1 : -1, N = [];
+      for (let k = 0; k < n; k++) { const a = P[k], b = P[(k + 1) % n], l = Math.hypot(b[0] - a[0], b[1] - a[1]); N.push([-(b[1] - a[1]) / l * sg, (b[0] - a[0]) / l * sg]); }
+      const o = [];
+      for (let k = 0; k < n; k++) { const n1 = N[(k + n - 1) % n], n2 = N[k], dt = n1[0] * n2[0] + n1[1] * n2[1]; let mx = (n1[0] + n2[0]) / Math.max(0.05, 1 + dt), mz = (n1[1] + n2[1]) / Math.max(0.05, 1 + dt); const ml = Math.hypot(mx, mz); if (ml > 3) { mx *= 3 / ml; mz *= 3 / ml; } o.push([P[k][0] + mx * d, P[k][1] + mz * d]); }
+      for (let k = 0; k < n; k++) { const a = P[k], b = P[(k + 1) % n], c = o[k], e = o[(k + 1) % n]; if ((b[0] - a[0]) * (e[0] - c[0]) + (b[1] - a[1]) * (e[1] - c[1]) <= 0) return null; }
+      return o;
+    }
+    const capP = (g, P, y, col, below) => { const ix = THREE.ShapeUtils.triangulateShape(P.map(p => new THREE.Vector2(p[0], p[1])), []), inn = [0, y - 5, 0];
+      for (const [a, b, c] of ix) { inn[0] = (P[a][0] + P[b][0] + P[c][0]) / 3; inn[2] = (P[a][1] + P[b][1] + P[c][1]) / 3; if (below) inn[1] = y + 5; g.triO([P[a][0], y, P[a][1]], [P[b][0], y, P[b][1]], [P[c][0], y, P[c][1]], col, inn); } };
     /* ---- the landmarks: built from their OSM outlines (the town's own houses inside them left out) ---- */
-    const marks = ZD.marks.map(([lab, kind, s, d, fl]) => ({ lab, kind, s, d, pts: flat2(fl) })).filter(m => m.pts.length > 2);
+    const marks = ZD.marks.map(([lab, kind, s, d, fl], k) => ({ lab, kind, s, d, k, pts: flat2(fl) })).filter(m => m.pts.length > 2);
+    const partOf = new Set((ZD.parts || []).map(p => p[0]));   // (the landmarks OSM draws in parts: built from them, below)
     const inMark = (x, z) => marks.some(m => m.kind !== 'park' && inPoly(m.pts, x, z));
     const COPPER = [0.38, 0.6, 0.5], TILEB = [0.5, 0.3, 0.22], SLATE = [0.32, 0.33, 0.36];
     const tower = (g, x, y, z, sz, h, ang, col) => box(g, x, y - 1, z, sz, h + 1, sz, ang, col, null, true);
+    // a Gothic basilica on its OSM outline (H: OSM's height): the aisles' walls on the outline itself, 12 m (pale stone, a darker plinth, tall
+    // pointed windows of dark glass every ~4.2 m), lean-to roofs from them up to the nave; the nave down the middle of the main body (where
+    // the outline is at least 60 % full along its length: the annexes left out), 0.46 of its width, its clerestory with a row of small
+    // pointed windows, its steep slate roof (~60°) in courses of ~1 m to H; the outline's annexes capped flat at the aisles' eaves
+    function gothic(g, pts, y, o, H) {
+      const P = cleanP(pts), sg = areaP(P) > 0 ? 1 : -1, ST = [0.84, 0.82, 0.76], STp = [0.66, 0.64, 0.6], GL = [0.16, 0.18, 0.22], HA = 12, n = P.length;
+      const W = (u, v) => [o.x + o.c * u - o.s * v, o.z + o.s * u + o.c * v], ctr = [o.x, y + 6, o.z];
+      const win = (a, b, nx, nz, l, h0, h1, wd, step) => {   // the pointed windows along a wall a-b (its outward normal nx, nz), spaced ~step
+        const k = Math.floor((l - 1.2) / step); if (k < 1) return; const ex = (b[0] - a[0]) / l, ez = (b[1] - a[1]) / l, inn = [(a[0] + b[0]) / 2 - nx, y + h0, (a[1] + b[1]) / 2 - nz];
+        for (let q = 0; q < k; q++) { const t = (q + 0.5) * l / k, at = (dt, h) => [a[0] + ex * (t + dt) + nx * 0.06, y + h, a[1] + ez * (t + dt) + nz * 0.06];
+          g.quadO(at(-wd / 2, h0), at(wd / 2, h0), at(wd / 2, h1), at(-wd / 2, h1), GL, inn); g.triO(at(-wd / 2, h1), at(wd / 2, h1), at(0, h1 + wd * 0.75), GL, inn); } };
+      for (let k = 0; k < n; k++) { const a = P[k], b = P[(k + 1) % n], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l < 0.3) continue;
+        const nx = (b[1] - a[1]) / l * sg, nz = -(b[0] - a[0]) / l * sg, inn = [(a[0] + b[0]) / 2 - nx, y + 5, (a[1] + b[1]) / 2 - nz];   // (n: outwards)
+        g.quadO([a[0], y - 0.5, a[1]], [b[0], y - 0.5, b[1]], [b[0], y + 1.3, b[1]], [a[0], y + 1.3, a[1]], STp, inn);
+        g.quadO([a[0], y + 1.3, a[1]], [b[0], y + 1.3, b[1]], [b[0], y + HA, b[1]], [a[0], y + HA, a[1]], ST, inn);
+        if (l > 2.6) win(a, b, nx, nz, l, 3.2, 8.4, 1.35, 4.2); }
+      capP(g, P, y + HA, [0.5, 0.5, 0.5]);
+      // the main body's band across (v), where the outline is at least 60 % full along the axis (u), and its length
+      let v0 = 1e9, v1 = -1e9, u0 = 1e9, u1 = -1e9;
+      for (let v = -o.W / 2; v <= o.W / 2; v += 0.5) { let f = 0, c = 0; for (let u = -o.L / 2; u <= o.L / 2; u += 1) { c++; if (inPoly(P, ...W(u, v))) f++; } if (f >= c * 0.6) { v0 = Math.min(v0, v); v1 = Math.max(v1, v); } }
+      if (!(v1 - v0 > 6)) return;
+      const vm = (v0 + v1) / 2, wn = (v1 - v0) * 0.46, rh = Math.min(H - HA - 5, wn / 2 * 1.7), hn = H - rh;
+      for (let u = -o.L / 2; u <= o.L / 2; u += 0.5) if (inPoly(P, ...W(u, vm))) { u0 = Math.min(u0, u); u1 = Math.max(u1, u); }
+      const ln = u1 - u0 - 1, um = (u0 + u1) / 2, Q = (u, h, v) => { const [x, z] = W(um + u, vm + v); return [x, y + h, z]; }, SL = [0.32, 0.33, 0.36];
+      // the aisles' lean-to roofs (slate) from their eaves (the band's edges) up to the nave's walls, 3.2 m higher
+      for (const sd of [-1, 1]) { const e = sd < 0 ? v0 - vm - 0.3 : v1 - vm + 0.3, f = sd * wn / 2;
+        g.quadO(Q(-ln / 2, HA, e), Q(ln / 2, HA, e), Q(ln / 2, HA + 3.2, f), Q(-ln / 2, HA + 3.2, f), SL.map(c => c * 0.92), Q(0, HA - 2, 0)); }
+      // the nave: its walls (the clerestory's windows on the long sides), its gable ends in stone, its roof in courses
+      for (const [a, b, l, sd] of [[[-ln / 2, -wn / 2], [ln / 2, -wn / 2], ln, -1], [[ln / 2, wn / 2], [-ln / 2, wn / 2], ln, 1], [[ln / 2, -wn / 2], [ln / 2, wn / 2], wn, 0], [[-ln / 2, wn / 2], [-ln / 2, -wn / 2], wn, 0]]) {
+        const A = Q(a[0], 0, a[1]), B = Q(b[0], 0, b[1]), aw = [A[0], A[2]], bw = [B[0], B[2]], ll = Math.hypot(bw[0] - aw[0], bw[1] - aw[1]), nx = (bw[1] - aw[1]) / ll, nz = -(bw[0] - aw[0]) / ll, inn = Q(0, hn - 3, 0);
+        const ox = (aw[0] + bw[0]) / 2 - Q(0, 0, 0)[0], oz = (aw[1] + bw[1]) / 2 - Q(0, 0, 0)[2], fl = ox * nx + oz * nz < 0 ? -1 : 1;   // (outwards, whichever way round)
+        g.quadO([aw[0], y + HA, aw[1]], [bw[0], y + HA, bw[1]], [bw[0], y + hn, bw[1]], [aw[0], y + hn, aw[1]], ST, inn);
+        if (sd) win(aw, bw, nx * fl, nz * fl, ll, HA + 4.2, hn - 2.2, 1.0, 4.2);
+        else { const m = Q(a[0], rh, 0); g.triO([aw[0], y + hn, aw[1]], [bw[0], y + hn, bw[1]], [m[0], y + hn + rh, m[2]], ST, inn); } }
+      const nc = Math.max(6, Math.round(Math.hypot(wn / 2, rh) / 1.05)), hr = rng((Math.round(o.x * 10) * 73856093) ^ (Math.round(o.z * 10) * 19349663)), SL2 = vary(SL, hr, 0.06), inR = Q(0, hn + rh * 0.3, 0);
+      for (const [sd, cc] of [[-1, SL], [1, SL2]]) for (let k = 0; k < nc; k++) {
+        const t0 = k / nc, t1 = (k + 1) / nc, f = k === 0 ? 0.82 : k === nc - 1 ? 0.88 : k % 2 ? 0.93 : 1.04, cb = cc.map(c => c * f), e0 = sd * (wn / 2 + 0.35) * (1 - t0), e1 = sd * (wn / 2 + 0.35) * (1 - t1);
+        g.quadO(Q(-ln / 2 - 0.3, hn + rh * t0, e0), Q(-ln / 2 - 0.3, hn + rh * t1, e1), Q(ln / 2 + 0.3, hn + rh * t1, e1), Q(ln / 2 + 0.3, hn + rh * t0, e0), cb, inR); }
+    }
     for (const m of marks) {
       if (m.kind === 'park') continue;
-      const o = obb(m.pts), g = scen.get(o.x, o.z), y = Math.min(...m.pts.map(([x, z]) => isWater(x, z) ? -2 : nrGround(x, z))) - 0.3, lab = m.lab;
+      const o = obb(m.pts), g = scen.get(o.x, o.z), y = m.y0 = Math.min(...m.pts.map(([x, z]) => isWater(x, z) ? -2 : nrGround(x, z))) - 0.3, lab = m.lab;
       const end = (t) => [o.x + o.c * o.L / 2 * t, o.z + o.s * o.L / 2 * t];   // (t = ±1: either end along the long axis)
       // the tower stands at the end nearer the road
       const nE = nrDist(...end(1)) < nrDist(...end(-1)) ? 1 : -1;
@@ -368,17 +422,25 @@
       if (/vitkim zvonikom/.test(lab)) {   // the church with the slim spire: a pale nave, a tall square tower, a green copper spire
         box(g, o.x, y, o.z, o.L, 17, o.W, o.ang, [0.88, 0.86, 0.8], null, true); gable(g, o.x, y + 17, o.z, o.L + 0.4, o.W + 0.4, Math.min(8, o.W * 0.4), o.ang, SLATE, [0.88, 0.86, 0.8]);
         const [tx, tz] = end(nE * 0.86); tower(g, tx, y, tz, 6.5, 38, o.ang, [0.86, 0.84, 0.78]); cone(g, tx, y + 38, tz, 4.4, 24, 4, COPPER, COPPER, o.ang + Math.PI / 4);
-      } else if (/^Gotska cerkev/.test(lab)) {   // a Gothic church by the river (OSM: 30 m high): a long pale stone hall, a steep slate roof
-        box(g, o.x, y, o.z, o.L, 19, o.W, o.ang, [0.84, 0.82, 0.76], null, true); gable(g, o.x, y + 19, o.z, o.L + 0.4, o.W + 0.4, Math.min(11, o.W * 0.55), o.ang, SLATE, [0.84, 0.82, 0.76]);
-      } else if (/^Zvonik/.test(lab)) {   // its bell tower (OSM: 80 m, 40 of them a four-sided pyramid roof in pale green copper)
-        const sz = Math.min(o.L, o.W), GC = [0.3, 0.66, 0.62]; tower(g, o.x, y, o.z, sz, 40, o.ang, [0.84, 0.82, 0.76]); cone(g, o.x, y + 40, o.z, sz / 2 * Math.SQRT2, 40, 4, GC, GC, o.ang + Math.PI / 4);
+      } else if (/^Gotska cerkev/.test(lab)) {   // a Gothic church by the river (OSM: 30 m high): a basilica in pale stone on OSM's outline
+        gothic(g, m.pts, y, o, 30);
+      } else if (/^Zvonik/.test(lab)) {   // its bell tower (OSM: 80 m, 40 of them a four-sided pyramid roof in pale green copper, #43b3ae)
+        const sz = Math.min(o.L, o.W), GC = [0.3, 0.66, 0.62], ST = [0.84, 0.82, 0.76], STd = [0.74, 0.72, 0.67], GL = [0.15, 0.16, 0.19];
+        tower(g, o.x, y, o.z, sz, 40, o.ang, ST); cone(g, o.x, y + 40, o.z, sz / 2 * Math.SQRT2, 40, 4, GC, GC, o.ang + Math.PI / 4);
+        // its storeys' string courses and the cornice under the spire, the belfry's two tall pointed openings a face, the finial
+        for (const [h, e, t] of [[13, 0.3, 0.4], [26, 0.3, 0.4], [39.4, 0.7, 0.6]]) box(g, o.x, y + h, o.z, sz + e, t, sz + e, o.ang, STd, STd);
+        const P = (u, h, v) => [o.x + o.c * u - o.s * v, y + h, o.z + o.s * u + o.c * v], hs = sz / 2 + 0.04;
+        for (const [fu, fv] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) for (const q of [-1, 1]) {
+          const at = (t, h) => P(fu * hs - fv * t, h, fv * hs + fu * t), a = q * sz * 0.19 - 0.42, b = q * sz * 0.19 + 0.42, inn = P(0, 33, 0);
+          g.quadO(at(a, 30.5), at(b, 30.5), at(b, 36), at(a, 36), GL, inn); g.triO(at(a, 36), at(b, 36), at((a + b) / 2, 37.2), GL, inn); }
+        box(g, o.x, y + 79.6, o.z, 0.16, 3.2, 0.16, o.ang, [0.3, 0.32, 0.3], [0.3, 0.32, 0.3]);
       } else if (/uradna hiša/.test(lab)) {   // the town's office buildings (OSM, public): pale plaster, rows of windows, a steep tile roof
         const fac = facC.get(o.x, o.z); wallsOf(fac, m.pts, y, 17, [0.9, 0.87, 0.8], 3.6, false);
         gable(g, o.x, y + 17, o.z, o.L + 0.4, o.W + 0.4, Math.min(8, o.W * 0.4), o.ang, TILEB, [0.9, 0.87, 0.8]);
       } else if (/ob reki|Majhna cerkev|Cerkev na trgu/.test(lab)) {   // a small church: a late-Gothic hall, a ridge turret
         box(g, o.x, y, o.z, o.L, 12, o.W, o.ang, [0.86, 0.82, 0.74], null, true); gable(g, o.x, y + 12, o.z, o.L + 0.4, o.W + 0.4, Math.min(7, o.W * 0.5), o.ang, TILEB, [0.86, 0.82, 0.74]);
         cone(g, o.x, y + 12 + Math.min(7, o.W * 0.5) - 0.5, o.z, 1.2, 7, 6, COPPER, COPPER, 0);
-      } else {   // the opera house, the art museum, the theatre: a pale block with a shallow roof
+      } else if (!partOf.has(m.k)) {   // the art museum, the theatre (and the opera house, but OSM draws it in parts: below): a pale block with a shallow roof
         const fac = facC.get(o.x, o.z); wallsOf(fac, m.pts, y, 20, [0.94, 0.92, 0.86], 4.6, false);
         box(g, o.x, y + 20, o.z, o.L * 0.96, 2.5, o.W * 0.96, o.ang, [0.5, 0.56, 0.54], [0.45, 0.52, 0.5]);
       }
@@ -434,19 +496,6 @@
     }
     // a flat roof over the footprint itself (not its box): a parapet round the edge, the gravel inside it, on the bigger blocks now and then
     // a setback top storey (Attikageschoss, 2.6 m in from the walls, windows all round) and a plant room or two
-    const cleanP = (pts) => { const o = []; for (const p of pts) if (!o.length || Math.hypot(p[0] - o[o.length - 1][0], p[1] - o[o.length - 1][1]) > 0.4) o.push(p);
-      while (o.length > 3 && Math.hypot(o[0][0] - o[o.length - 1][0], o[0][1] - o[o.length - 1][1]) < 0.4) o.pop(); return o; };
-    const areaP = (P) => { let a = 0; for (let k = 0; k < P.length; k++) { const p = P[k], q = P[(k + 1) % P.length]; a += p[0] * q[1] - q[0] * p[1]; } return a / 2; };
-    function insetP(P, d) {   // the outline moved d inwards (mitred, the mitre at most 3 d); null where an edge would turn round
-      const n = P.length, sg = areaP(P) > 0 ? 1 : -1, N = [];
-      for (let k = 0; k < n; k++) { const a = P[k], b = P[(k + 1) % n], l = Math.hypot(b[0] - a[0], b[1] - a[1]); N.push([-(b[1] - a[1]) / l * sg, (b[0] - a[0]) / l * sg]); }
-      const o = [];
-      for (let k = 0; k < n; k++) { const n1 = N[(k + n - 1) % n], n2 = N[k], dt = n1[0] * n2[0] + n1[1] * n2[1]; let mx = (n1[0] + n2[0]) / Math.max(0.05, 1 + dt), mz = (n1[1] + n2[1]) / Math.max(0.05, 1 + dt); const ml = Math.hypot(mx, mz); if (ml > 3) { mx *= 3 / ml; mz *= 3 / ml; } o.push([P[k][0] + mx * d, P[k][1] + mz * d]); }
-      for (let k = 0; k < n; k++) { const a = P[k], b = P[(k + 1) % n], c = o[k], e = o[(k + 1) % n]; if ((b[0] - a[0]) * (e[0] - c[0]) + (b[1] - a[1]) * (e[1] - c[1]) <= 0) return null; }
-      return o;
-    }
-    const capP = (g, P, y, col, below) => { const ix = THREE.ShapeUtils.triangulateShape(P.map(p => new THREE.Vector2(p[0], p[1])), []), inn = [0, y - 5, 0];
-      for (const [a, b, c] of ix) { inn[0] = (P[a][0] + P[b][0] + P[c][0]) / 3; inn[2] = (P[a][1] + P[b][1] + P[c][1]) / 3; if (below) inn[1] = y + 5; g.triO([P[a][0], y, P[a][1]], [P[b][0], y, P[b][1]], [P[c][0], y, P[c][1]], col, inn); } };
     function flatR(g, fg, pts, y, col, bx, bz) {
       const P = cleanP(pts); if (P.length < 3) return false;
       const I = insetP(P, 0.35); if (!I) return false;
@@ -539,6 +588,19 @@
       nRoof[rs]++;
       bhPush(pts); CR.block(o.x, o.z, o.L, o.W, o.ang); exclPush(o.x, o.z, Math.max(o.L, o.W) / 2 + 1.5); nBld++;
     });
+    /* ---- the landmarks OSM draws in parts (ZD.parts; the opera house: its wings, the stage house with the mansard roof, the corner pavilions'
+       domes): each part's walls from its min_height up to its eaves (OSM's beige plaster, tall windows), its roof by roof:shape (none: flat) ---- */
+    let nPart = 0;
+    for (const [k, h0, h1, rs, rh, fl] of ZD.parts || []) {
+      const m = marks.find(q => q.k === k), P = cleanP(flat2(fl)); if (!m || m.y0 == null || P.length < 3) continue;
+      const o = obb(P), y = m.y0, eave = h1 - (rs && rs !== 4 ? rh : 0), col = [0.92, 0.88, 0.77], RC = [0.42, 0.44, 0.47], rg = roofs.get(o.x, o.z);
+      if (eave - h0 > 0.25) wallsOf(facC.get(o.x, o.z), P, y + h0, eave - h0, col, 4.6, false);
+      if (rs === 3) mansR(rg, facC.get(o.x, o.z), o.x, y + eave, o.z, o.L + 0.3, o.W + 0.3, o.ang, RC, col);
+      else if (rs === 2 || rs === 5) hipR(rg, o.x, y + eave, o.z, o.L + 0.3, o.W + 0.3, rh, o.ang, RC);
+      else if (rs === 1) gable(rg, o.x, y + eave, o.z, o.L + 0.3, o.W + 0.3, rh, o.ang, RC, col);
+      else capP(rg, P, y + h1, [0.62, 0.61, 0.58]);
+      nPart++;
+    }
     const facMat = hjCutMat(new THREE.MeshLambertMaterial({ map: tex.facade, vertexColors: true }), cut), matB = hjCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut);
     facC.addTo(root, facMat, true, true); gplain.addTo(root, matB, true, true); roofs.addTo(root, matB, true, true);
 
@@ -814,7 +876,7 @@
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
     scen.addTo(sceneryGroup, matV, true, true);
     crowdFinish(CR, root, out);
-    out.stats = { bridgeS: BR.map(([a, b]) => [Math.round(a), Math.round(b)]), deckMerged: merged.size, deckW: Math.round(nDeckW), tiles: nTiles, trees: nTrees, streetTrees: nStreetT, buildings: nBld, nbHeights: nNbH, roofs: nRoof.slice(1), flatOutline: nFlatP, landmarks: nMark, quays: nQuay, streets: nStreet, tramRails: nTramS, boats: nBoat, poles: nPole, fans: nFans };   // (read by the tests)
+    out.stats = { bridgeS: BR.map(([a, b]) => [Math.round(a), Math.round(b)]), deckMerged: merged.size, deckW: Math.round(nDeckW), tiles: nTiles, trees: nTrees, streetTrees: nStreetT, buildings: nBld, nbHeights: nNbH, roofs: nRoof.slice(1), flatOutline: nFlatP, landmarks: nMark, markParts: nPart, quays: nQuay, streets: nStreet, tramRails: nTramS, boats: nBoat, poles: nPole, fans: nFans };   // (read by the tests)
     return out;
   }
 

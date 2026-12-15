@@ -266,7 +266,8 @@ HEAD = """/* Zürich (theme 'zurich'): the scenery data for js/world-zurich.js (
    roads: the other streets and bridges within 60 m [highway, lanes, width, 1 bridge, [x, z, ...]]; marks [label, kind, s, d, outline]; trees [x, z, kind];
    lamps [x, z]; bridges [s0, s1] (the road on a bridge); tram [s0, s1, the tracks' centres off the line, m (+ right; none: +-1.5)] (the tram's rails in
    the road); lanes [s0, s1, lanes left, right, flags: 1 cycle lane left, 2 right, 4 bus lane left, 16 divided]; cross [s] (the marked crossings); roof: OSM's roof:shape, a digit a bld row (0
-   untagged, 1 gabled, 2 hipped, 3 mansard, 4 flat, 5 pyramidal; tools/zurich/roof.py). Data: © OpenStreetMap contributors (ODbL 1.0: the derived data here under the ODbL 1.0);
+   untagged, 1 gabled, 2 hipped, 3 mansard, 4 flat, 5 pyramidal; tools/zurich/roof.py); parts: the landmarks' OSM building:parts [index into marks,
+   min_height, height, roof code as roof's, roof:height, [x, z, ...]] (tools/zurich/parts.py). Data: © OpenStreetMap contributors (ODbL 1.0: the derived data here under the ODbL 1.0);
    Copernicus DEM GLO-30 (produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under
    COPERNICUS by the European Union and ESA; all rights reserved); ESA WorldCover 2021 (CC BY 4.0); Meta and World Resources Institute, High
    Resolution Canopy Height Maps (CC BY 4.0). Only geographic and descriptive labels. */
@@ -306,6 +307,7 @@ def build_world():
     tp = os.path.join(HERE, 'zurich-tram.json'); TRAMS = json.load(open(tp)) if os.path.exists(tp) else []   # (tools/zurich/tram.py: the side streets' tram tracks)
     rp = os.path.join(HERE, 'zurich-roof.json'); ROOF = json.load(open(rp)) if os.path.exists(rp) else ''   # (tools/zurich/roof.py: the roofs' shapes)
     if len(ROOF) != len(J['bld']): ROOF = ''
+    pp = os.path.join(HERE, 'zurich-parts.json'); PARTS = json.load(open(pp)) if os.path.exists(pp) else []   # (tools/zurich/parts.py: the landmarks' parts)
     oidx = {}
     for k, o in enumerate(J.get('bldOutline', [])): oidx[o[0]] = pl(o[1])
     data = {
@@ -323,6 +325,7 @@ def build_world():
         'tram': [[round(t[0] * sc, 1), round(t[1] * sc, 1)] + list(t[2:]) for t in TRAM],
         'lanes': [[round(a_ * sc, 1), round(min(b_, L) * sc, 1), nl, nr, sum(LFLAG[c] for c in fl)] for a_, b_, nl, nr, fl in LANES],
         'cross': [round(c_ * sc, 1) for c_ in CROSS],
+        'parts': [p[:5] + [p[5:]] for p in PARTS if p[0] < len(J['landmarks'])],
         'roof': ROOF,
     }
     src = HEAD + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n'
