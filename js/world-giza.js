@@ -57,6 +57,14 @@
     const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
   }
 
+  // ---- the plateau's loose limestone (unit size, instanced): a faceted block, flat-bottomed, and a smaller chip leaning on it ----
+  function gzRockGeo() {
+    const g = new GB(), R = rng(2911), rs = API.ROCK_SMOOTH; API.ROCK_SMOOTH = false;
+    ico(g, 0, 0.18, 0, 0.55, 0.62, [0.9, 0.86, 0.76], R, 0.45); ico(g, 0.42, 0.06, 0.18, 0.26, 0.7, [0.8, 0.75, 0.66], R, 0.5);
+    API.ROCK_SMOOTH = rs;
+    const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
+  }
+
   function buildGiza(scene, tex, opts) {
     const R = rng(2895), N = T.N, ds = T.ds, sStart = T.startS, sFin = T.finishS, iE = N - 1, def = T.def, L = T.len, LD = GZ_DATA;
     if (!def.dem) { def.dem = LD.dem; def.lc = LD.lc; }   // (nrPrep reads the corridor's terrain and land cover from the track)
@@ -308,6 +316,33 @@
     }
     for (const t of TK) t.addTo(root, true);
 
+    /* ---- the loose limestone of the plateau: the rubble and the blocks strewn over the bare rock round the monuments (the old quarries, the
+       spoil of the digs) and thinner out in the desert; on the bare land cover only, never on the road's sand strip: past the invisible
+       barriers (14 m from the centre line), so no car runs through a stone ---- */
+    let nRocks = 0;
+    {
+      const RK = new IChunks(gzRockGeo(), matV, 256), Lt = NRC * 32, maxR = Math.round(5000 * (opts.density || 1));
+      const monC = marks.filter(m => m.kind !== 'ruins').map(m => m.c);
+      for (let tj = 0; tj < G.ntz && nRocks < maxR; tj++) for (let ti = 0; ti < G.ntx && nRocks < maxR; ti++) {
+        if (!G.on[tj * G.ntx + ti]) continue;
+        const xa = G.x0 + ti * Lt, za = G.z0 + tj * Lt;
+        for (let zz = za; zz < za + Lt; zz += 3.5) for (let xx = xa; xx < xa + Lt; xx += 3.5) {
+          const x = xx + (crH(xx, zz, 31) - 0.5) * 3.2, z = zz + (crH(xx, zz, 32) - 0.5) * 3.2, rd = nrDist(x, z);
+          if (rd > 55 || rd < 14) continue;
+          if (nrLC(x, z) !== 0) continue;   // (bare land only: not the fields, the scrub or the town)
+          let near = 0; for (const c of monC) near = Math.max(near, sstep(260, 90, Math.hypot(x - c[0], z - c[1])));
+          const patch = sstep(0.5, 0.85, P.n2(x * 1.7, z * 1.7)), p = 0.012 + patch * 0.1 + near * 0.12;
+          if (crH(x, z, 33) > p) continue;
+          const nn = nrNear(x, z); if (nn.i >= 0 && nn.dd < 1.5) continue;
+          if (excluded(x, z) || inMon(x, z, 3)) continue;
+          const hq = crH(x, z, 34), sz = (0.35 + hq * hq * 1.5) * (1 + near * 0.5), cv = 0.82 + crH(x, z, 35) * 0.22, br = crH(x, z, 36) < 0.25;
+          RK.add(x, nrGround(x, z) - 0.12 * sz, z, crH(x, z, 37) * TAU, sz * (0.9 + crH(x, z, 38) * 0.5), sz, br ? [cv * 0.86, cv * 0.78, cv * 0.68] : [cv, cv * 0.98, cv * 0.94]);
+          nRocks++;
+        }
+      }
+      RK.addTo(root, true);
+    }
+
     /* ---- the walls of OSM by the road (within 30 m; the fences are left out): a wall of pale stone along each line ---- */
     for (const [k, fl] of LD.walls) {
       if (k > 2) continue;
@@ -361,7 +396,7 @@
     const rob = null;
     scen.addTo(sceneryGroup, matV, true, true);
     crowdFinish(CR, root, out);
-    out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, stone: nStone, fans: nFans, rocks: 0, rob };   // (read by the tests)
+    out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, stone: nStone, fans: nFans, rocks: nRocks, rob };   // (read by the tests)
     return out;
   }
 
