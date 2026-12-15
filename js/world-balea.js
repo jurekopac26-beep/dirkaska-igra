@@ -36,6 +36,7 @@
     centre: [0.95, 0.95, 0.92], dash: [3, 6], solidNear: 70,   // (white centre line: dashed 3 m / 6 m, solid through the hairpins)
     // edgeL: the left edge line's colour when it is not white (a divided road's median edge: yellow in the Emirates; Jebel Hafeet)
     chev: ['#d8261c', '#ffffff'], warn: 'tri', rail: 'steel', shoulder: [0.5, 0.51, 0.49],
+    cragFar: -1,   // (the shared builder's flat slabs off: the schist's own outcrops here, outcrops())
     mostovi: 1,   // (the road's bridges, def.bridges: their decks drawn here, js/world-prelaz.js leaves out its retaining walls there)
     fans: [[0.84, 0.14, 0.14], [0.95, 0.95, 0.95], [0.12, 0.24, 0.62], [0.98, 0.82, 0.12], [0.2, 0.5, 0.32], [0.95, 0.5, 0.14], [0.12, 0.14, 0.2], [0.55, 0.62, 0.7]],
     cars: [[0.85, 0.85, 0.83], [0.62, 0.12, 0.1], [0.14, 0.26, 0.5], [0.16, 0.16, 0.18], [0.5, 0.52, 0.55], [0.72, 0.7, 0.66]],
@@ -119,6 +120,60 @@
     return h;
   }
 
+  /* ---- the rock of the cirque from OpenStreetMap (ODbL, 15. 12. 2026; tools/balea/skale.py): the scree and the bare rock (natural=scree,
+     bare_rock: the cirque's headwall under the ridge, the slopes over the valley; OpenStreetMap's polygons from the CORINE land cover) and the
+     walls (natural=cliff, arete: the ridge from the Paltinu to the Iezerul's saddle, the crags over the lake). Game metres; the polygons'
+     outlines, the walls' lines, [kind (0 cliff, 1 arete), x, z, ...] ---- */
+  const SCREE = [
+    [-2174, 2481, -2190, 2451, -2155, 2464, -2096, 2433, -2151, 2480, -2162, 2517, -2119, 2541, -2074, 2501, -2138, 2479, -2090, 2439, -1988, 2396, -1954, 2500, -1973, 2541, -1892, 2548, -1878, 2490, -1905, 2442, -1898, 2395, -1868, 2361, -1910, 2312, -1879, 2279, -1970, 2337, -1964, 2361, -2039, 2379, -2150, 2454, -2246, 2426, -2213, 2467],
+    [-1515, 1348, -1480, 1344, -1524, 1199, -1471, 1009, -1312, 854, -1209, 825, -1118, 710, -1076, 705, -1028, 741, -1130, 881, -1128, 944, -1024, 982, -947, 906, -966, 821, -925, 800, -830, 897, -806, 1018, -713, 1061, -587, 1047, -462, 1125, -495, 1178, -638, 1233, -685, 1304, -655, 1406, -657, 1500, -692, 1605, -742, 1644, -758, 1688, -852, 1711, -963, 1774, -1202, 1770, -1235, 1752, -1230, 1721, -1269, 1717, -1120, 1421, -1106, 1310, -1121, 1269, -1160, 1251, -1207, 1271, -1385, 1506, -1417, 1653, -1573, 1756, -1633, 1886, -1747, 2026, -1848, 2107, -1846, 2139, -1876, 2142, -1852, 2182, -1864, 2220, -1922, 2205, -1875, 2251, -1879, 2279, -1970, 2337, -1964, 2361, -2039, 2379, -2150, 2454, -2246, 2426, -2381, 2227, -2338, 2206, -2236, 2277, -2175, 2232, -2153, 2155, -2303, 1930, -2348, 1817, -2385, 1564, -2311, 1431, -2253, 1410, -2186, 1467, -2062, 1469, -1987, 1395, -1883, 1399, -1797, 1350, -1775, 1274, -1784, 1188, -1722, 1101, -1683, 1093, -1592, 1141, -1573, 1184, -1598, 1272, -1698, 1275, -1705, 1333, -1638, 1355],
+    [-210, 1026, -172, 999, -148, 1022, -147, 1102, -121, 1118, -83, 1117, -15, 1067, 109, 1051, 219, 1136, 297, 1151, 408, 1081, 464, 933, 561, 918, 620, 956, 532, 1016, 530, 1053, 583, 1211, 572, 1250, 398, 1245, 296, 1335, -152, 1420, -275, 1424, -366, 1388, -371, 1281, -455, 1203, -362, 1172, -373, 1114, -252, 1068],
+    [1628, 1255, 1589, 1283, 1528, 1268, 1415, 1156, 1408, 1090, 1450, 1023, 1565, 1003, 1747, 1019, 1773, 969, 1676, 879, 1641, 792, 1666, 714, 1653, 659, 1614, 633, 1619, 598, 1589, 524, 1489, 505, 1466, 456, 1492, 406, 1518, 383, 1650, 385, 1779, 279, 1803, 300, 1820, 532, 1836, 551, 1868, 525, 1977, 236, 2030, 258, 2033, 399, 2073, 422, 2117, 347, 2153, 359, 2247, 315, 2270, 290, 2252, 247, 2283, 162, 2342, 133, 2389, 134, 2462, 175, 2444, 394, 2411, 422, 2431, 537, 2411, 599, 2260, 704, 2097, 681, 2082, 698, 2121, 755, 2114, 783, 1957, 892, 1848, 928, 1850, 972, 1879, 1043, 2294, 1012, 2298, 1077, 2199, 1146, 2016, 1178, 1894, 1133, 1714, 1173, 1649, 1215],
+    [1721, 1306, 1816, 1340, 2019, 1309, 2101, 1399, 2174, 1566, 2138, 1613, 1990, 1617, 1916, 1578, 1761, 1662, 1642, 1672, 1611, 1640, 1608, 1535, 1661, 1473, 1631, 1391]];
+  const CLIFFS = [
+    [0, [-869, 628, -915, 635, -928, 659, -908, 678, -911, 708, -957, 694, -930, 727, -954, 737]],
+    [0, [-1425, 1504, -1480, 1649, -1606, 1753, -1735, 1910, -1855, 2006, -1920, 2266, -2091, 2411, -2261, 2506, -2386, 2517, -2571, 2562, -2755, 2682, -2846, 2771, -2930, 2920, -3004, 2982, -3329, 3067, -3392, 3133, -3488, 3179]],
+    [0, [27, 1345, -192, 1396, -288, 1374, -345, 1376, -377, 1367, -400, 1376]],
+    [1, [1464, 854, 1491, 876, 1572, 887, 1618, 903, 1692, 947, 1713, 979, 1741, 986]],
+    [0, [425, 1116, 336, 1161, 328, 1191, 304, 1224, 324, 1290, 305, 1287, 275, 1304, 206, 1291, 163, 1316, 136, 1306, 101, 1324, 80, 1324, 29, 1285, -39, 1297, -89, 1271, -139, 1309, -293, 1308, -334, 1316]],
+    [0, [-353, 1295, -356, 1267, -389, 1235, -413, 1187, -435, 1176]]];
+  const SCREE_BB = SCREE.map(p => { let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (let k = 0; k < p.length; k += 2) { x0 = Math.min(x0, p[k]); x1 = Math.max(x1, p[k]); z0 = Math.min(z0, p[k + 1]); z1 = Math.max(z1, p[k + 1]); } return [x0, x1, z0, z1]; });
+  function inScree(x, z) {   // inside one of the scree polygons (even-odd)
+    for (let q = 0; q < SCREE.length; q++) { const b = SCREE_BB[q]; if (x < b[0] || x > b[1] || z < b[2] || z > b[3]) continue;
+      const p = SCREE[q], n = p.length; let ins = false;
+      for (let a = 0, c = n - 2; a < n; c = a, a += 2) { const xa = p[a], za = p[a + 1], xc = p[c], zc = p[c + 1]; if ((za > z) !== (zc > z) && x < xa + (z - za) / (zc - za) * (xc - xa)) ins = !ins; }
+      if (ins) return true; }
+    return false;
+  }
+  const CL = { d: 0, x: 0, z: 0, ux: 1, uz: 0 };
+  function cliffAt(x, z) {   // the nearest wall: its distance, the nearest point on it, its direction there (CL, reused)
+    let best = 1e9;
+    for (const [, p] of CLIFFS) for (let a = 0; a + 3 < p.length; a += 2) { const ax = p[a], az = p[a + 1], dx = p[a + 2] - ax, dz = p[a + 3] - az, l2 = dx * dx + dz * dz || 1;
+      const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / l2)), qx = ax + dx * t, qz = az + dz * t, d = Math.hypot(x - qx, z - qz);
+      if (d < best) { best = d; const l = Math.sqrt(l2); CL.x = qx; CL.z = qz; CL.ux = dx / l; CL.uz = dz / l; } }
+    CL.d = best; return CL;
+  }
+  const hash2 = (i, j) => { let h = (i * 374761393 + j * 668265263) ^ 0x5bd1e995; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+  function demSlope(x, z) { const D = API.vrDem; return Math.hypot(D(x + 16, z) - D(x - 16, z), D(x, z + 16) - D(x, z - 16)) / 32; }
+  // the land cover (16 m cells: the shared builder's ground colours, plants and stones read it) under OpenStreetMap's rock: its grass, where
+  // the slope is steep, bare rock (4); less steep, scree (7, in patches); under the walls the rock, below them the scree fanning out; the
+  // flat floors of the cirque stay pasture, the road's own 25 m too
+  function rockCover(P) {
+    const L = P.L, lc = P.lc; let nR = 0, nS = 0;
+    for (let j = 0; j < L.nz; j++) for (let i = 0; i < L.nx; i++) {
+      const k = j * L.nx + i; if (lc[k] !== 0) continue;
+      const x = L.x0 + (i + 0.5) * L.cell, z = L.z0 + (j + 0.5) * L.cell; if (vrDist(x, z) < 25) continue;
+      const sc = inScree(x, z), cl = cliffAt(x, z); if (!sc && cl.d > 40) continue;
+      const sl = demSlope(x, z), r = hash2(i, j); let c = 0;
+      if (cl.d < 12 && sl > 0.35) c = 4;
+      else if (cl.d < 40 && API.vrDem(x, z) < API.vrDem(cl.x, cl.z) - 3 && r < 0.75) c = 7;
+      else if (sc && sl > 0.75) c = 4;
+      else if (sc && sl > 0.4 && r < 0.7) c = 7;
+      if (c) { lc[k] = c; if (c === 4) nR++; else nS++; }
+    }
+    st.lcRock = nR; st.lcScree = nS;
+  }
+
   /* ---- before the terrain: out of the shared builder's buildings the ones drawn here (all of them); the room of the small things ---- */
   LOOK.pre = ({ P, exclPush, blds }) => {
     PP = P; own = blds.splice(0, blds.length);
@@ -127,13 +182,15 @@
     for (const [x, z] of TABLES) exclPush(x, z, 3);
     exclPush(KIOSK[0], KIOSK[1], 11); exclPush((BRIDGE[0][0] + BRIDGE[1][0]) / 2, (BRIDGE[0][1] + BRIDGE[1][1]) / 2, 8);
     st = { spruce: 0, mugo: 0, juniper: 0, rose: 0, huts: 0, stalls: 0, big: 0, station: 0, chalets: 0, balconies: 0, kiosk: 0, parapet: 0, bridge: 0, boulders: 0,
-      meteo: 0, fencePosts: 0, masts: 0, tables: 0, brook: 0, cascade: 0, decks: 0, piers: 0 };
+      meteo: 0, fencePosts: 0, masts: 0, tables: 0, brook: 0, cascade: 0, decks: 0, piers: 0,
+      crags: 0, cragsRock: 0, cragsWall: 0, lcRock: 0, lcScree: 0, farRock: 0 };
     BEDS = []; P.gul = P.gul.filter(g => { const B = bedOf(g); if (B) BEDS.push(B); return !B; });
     if (BEDS.length) { const was = P.hfix; P.hfix = was ? (x, z, h, dd) => bedFix(x, z, was(x, z, h, dd), dd) : bedFix; }
     // (the terrain grid is filled lazily and the shared builder has read some of it already: those cells around the beds are read again)
     const G = P.G, C = API.VRC;
     for (const B of BEDS) for (let j = Math.max(0, Math.floor((B.z0 - G.z0) / C)); j <= Math.min(G.nz - 1, Math.ceil((B.z1 - G.z0) / C)); j++)
       for (let i = Math.max(0, Math.floor((B.x0 - G.x0) / C)); i <= Math.min(G.nx - 1, Math.ceil((B.x1 - G.x0) / C)); i++) G.h[j * G.nx + i] = NaN;
+    rockCover(P);   // (the cirque's rock and scree of OpenStreetMap in the land cover, before the terrain's colours)
   };
   // the cable's top station is drawn here: the shared builder leaves out its plain box there (js/world-prelaz.js, the cable car's ends)
   LOOK.ownSt = (x, z) => Math.hypot(x - STN.end[0], z - STN.end[1]) < 15;
@@ -233,7 +290,7 @@
     st.station++;
   }
 
-  LOOK.extra = ({ scen, root, out }) => {
+  LOOK.extra = ({ scen, root, out, excluded, inLake, onSide }) => {
     const RL = rng(LOOK.seed + 71), G = (x, z) => caGround(x, z), lake = lakeOf();
     let lc = [STN.c[0], STN.c[1] + 150];   // (the lake's middle: the balconies' side)
     if (lake) { let sx = 0, sz = 0, n = 0; for (let k = 1; k + 1 < lake.length; k += 2) { sx += lake[k]; sz += lake[k + 1]; n++; } lc = [sx / n, sz / n]; }
@@ -365,8 +422,76 @@
         carry = (carry - len) % 11; if (carry < 0) carry += 11; } }
     decks(scen);
     brook(root, out);
+    outcrops(scen, T, excluded, inLake, onSide);
     out.balea = st;   // (what was planted and built: the tests)
   };
+
+  /* ---- the far view (def.farDem, 250 m): its nodes on OpenStreetMap's scree and bare rock and by its walls the schist's grey (the snow stays) ---- */
+  LOOK.farPost = (F) => {
+    const a = F.mesh.geometry.attributes.color, P0 = F.P0, n = Math.min(a.count, P0.length / 3), R = [0.46, 0.45, 0.42];   // (the schist, a little darker than the far view's high ground: the haze lightens it)
+    let m = 0;
+    for (let k = 0; k < n; k++) {
+      const x = P0[k * 3], z = P0[k * 3 + 2], sc = inScree(x, z), d = sc ? 0 : cliffAt(x, z).d; if (!sc && d > 160) continue;
+      const r = a.getX(k), gg = a.getY(k), b = a.getZ(k); if (r > 0.8 && b > 0.8) continue;
+      const w = sc ? 0.72 : 0.8 * (1 - d / 160), q = (hash2(k, 7) - 0.5) * 0.07;
+      a.setXYZ(k, r + (R[0] + q - r) * w, gg + (R[1] + q - gg) * w, b + (R[2] + q - b) * w); m++;
+    }
+    a.needsUpdate = true; if (st) st.farRock = m;
+  };
+
+  /* ---- the schist's outcrops: not boulders lying on the slope but the rock coming out of it, long along the contour, the downhill face high,
+     the uphill side under the turf (the foliation of the crystalline schist; js/world-prelaz.js's flat slabs are off here, LOOK.cragFar -1).
+     By the road where the slope is steep (as the shared ones), on the terrain's tiles over OpenStreetMap's rock and scree, in rows along
+     its walls. In the scenery's batches: no draw calls of their own ---- */
+  function crag(g, x, z, len, wid, hgt, ang, col, R) {
+    const G = caGround, c = Math.cos(ang), s = Math.sin(ang), vx = -s, vz = c, down = G(x + vx * 4, z + vz * 4) < G(x - vx * 4, z - vz * 4) ? 1 : -1;
+    const n = 7, B = [], U = [], ph = R() * 6.2832; let ym = 0, cx = 0, cy = 0, cz = 0;
+    for (let k = 0; k < n; k++) {
+      const a = ph + k / n * 6.2832 + (R() - 0.5) * 0.5, ca = Math.cos(a), sa = Math.sin(a), f = 0.85 + R() * 0.3;
+      const u = ca * len * f, v = sa * wid * f, bx = x + c * u + vx * v, bz = z + s * u + vz * v, by = G(bx, bz) - 0.6;
+      const dn = (down * sa + 1) / 2, tu = u * 0.8, tv = v * 0.8 - down * wid * 0.12, tx = x + c * tu + vx * tv, tz = z + s * tu + vz * tv;
+      const ty = Math.max(G(tx, tz) + hgt * (0.25 + 0.75 * dn) * (0.9 + R() * 0.2), by + 0.7);
+      B.push([bx, by, bz]); U.push([tx, ty, tz]); ym += ty; cx += bx + tx; cy += by + ty; cz += bz + tz;
+    }
+    const top = [x, ym / n, z], cen = [cx / (2 * n), cy / (2 * n), cz / (2 * n)];
+    for (let k = 0; k < n; k++) { const m = (k + 1) % n, f = 0.76 + R() * 0.12, tf = 1 + R() * 0.08;
+      g.quadO(B[k], B[m], U[m], U[k], null, cen, null, [[col[0] * f, col[1] * f, col[2] * f], [col[0] * f, col[1] * f, col[2] * f], [col[0] * tf, col[1] * tf, col[2] * tf], [col[0] * tf, col[1] * tf, col[2] * tf]]);
+      g.triO(top, U[k], U[m], [col[0] * 1.05, col[1] * 1.05, col[2] * 1.03], cen, [col[0] * tf, col[1] * tf, col[2] * tf], [col[0] * tf, col[1] * tf, col[2] * tf]); }
+  }
+  function outcrops(scen, T, excluded, inLake, onSide) {
+    const R = rng(LOOK.seed + 131), G = caGround, rc = LOOK.rockCols, P = PP, LOD = API.LOD;
+    const grad = (x, z) => [G(x + 3, z) - G(x - 3, z), G(x, z + 3) - G(x, z - 3)];
+    const ok = (x, z, r) => !(excluded(x, z, 1) || inLake(x, z) || vrNear(x, z).dd < r + 3);
+    const put = (x, z, len, wid, hgt, ang) => {   // (no taller than half their length: the schist's outcrops low, layered)
+      if (!ok(x, z, len)) return false; crag(scen.get(x, z), x, z, len, wid, Math.min(hgt, len * 0.5), ang, vary(rc[Math.floor(R() * rc.length)], R, 0.05), R); return true; };
+    const contour = (x, z) => { const [gx, gz] = grad(x, z); return Math.atan2(gx, -gz) + (R() - 0.5) * 0.6; };
+    // by the road: where the slope is steep or the land cover rock (as the shared crags, 8-88 m off the road)
+    for (let s = 16; s < T.len - 16; s += 14) for (const side of [-1, 1]) {
+      if (R() < 0.4) continue;
+      const [x, z] = onSide(s, side, 8 + R() * 80); if (vrDist(x, z) > LOD.cap(130)) continue;
+      const [gx, gz] = grad(x, z), sl = Math.hypot(gx, gz) / 6; if (sl < 0.6 && API.vrLC(x, z) !== 4) continue;
+      const n = 1 + Math.floor(R() * 3);
+      for (let q = 0; q < n; q++) { const qx = x + (R() - 0.5) * 12, qz = z + (R() - 0.5) * 12, len = 2.5 + R() * 4.5;
+        if (put(qx, qz, len, len * (0.4 + R() * 0.25), 0.7 + R() * 1.3 + Math.min(1.2, sl * 0.8), contour(qx, qz))) st.crags++; }
+    }
+    // the terrain's tiles over OpenStreetMap's rock and scree
+    const Gt = P.G, Lt = API.VRC * API.VRT;
+    for (let tj = 0; tj < Gt.ntz; tj++) for (let ti = 0; ti < Gt.ntx; ti++) {
+      const on = API.vrTileOn(ti, tj); if (!on) continue;
+      const M = LOD.count(on === 1 ? 40 : 16);
+      for (let q = 0; q < M; q++) { const x = Gt.x0 + (ti + R()) * Lt, z = Gt.z0 + (tj + R()) * Lt, c = API.vrLC(x, z), r = R();
+        if (!(c === 4 && r < 0.7) && !(c === 7 && r < 0.18)) continue;
+        const [gx, gz] = grad(x, z), sl = Math.hypot(gx, gz) / 6, big = on === 1 ? 1 : 1.5, len = (3 + R() * 5) * big;
+        if (put(x, z, len, len * (0.3 + R() * 0.25), (0.9 + R() * 1.5 + Math.min(1.5, sl)) * big, contour(x, z))) st.cragsRock++; }
+    }
+    // in rows along the walls (on the terrain's tiles: beyond them the far view's grey)
+    for (const [, p] of CLIFFS) for (let a = 0; a + 3 < p.length; a += 2) {
+      const ax = p[a], az = p[a + 1], dx = p[a + 2] - ax, dz = p[a + 3] - az, l = Math.hypot(dx, dz), ang = Math.atan2(dz, dx);
+      for (let t = R() * 9; t < l; t += 7 + R() * 5) { const x = ax + dx * t / l, z = az + dz * t / l;
+        if (!API.vrTileOn(Math.floor((x - Gt.x0) / Lt), Math.floor((z - Gt.z0) / Lt))) continue;
+        const len = 4 + R() * 5; if (put(x, z, len, len * (0.4 + R() * 0.2), 2.5 + R() * 3.5, ang + (R() - 0.5) * 0.3)) st.cragsWall++; }
+    }
+  }
 
   /* ---- the road's bridges (def.bridges, OpenStreetMap: bridge=yes, layer 1; the DN7C's over the streams of the cirque): a reinforced
      concrete slab, its edge beams' faces ~1.1 m deep along both sides from the paved verge's edge (js/world-prelaz.js: the verge ends there,
