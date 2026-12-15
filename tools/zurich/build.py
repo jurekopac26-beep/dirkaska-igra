@@ -273,7 +273,8 @@ HEAD = """/* Zürich (theme 'zurich'): the scenery data for js/world-zurich.js (
    building:colour}, rcol: {bld: roof:colour}, mat: {bld: building:material code}, arc: [[x, z, ...] the arcades]} (tools/zurich/facade.py); side: the side streets whole from OSM within 230 m, each on to 250 m (tools/zurich/side.py) {ways: [highway,
    lanes, width, surface code as roads', flags: 1 one way, 2 bridge, 4 cycle lane left, 8 right, 16 bus lane, 32 service aisle or driveway, lanes
    backward (-1 untagged), [x, z, ...], [the marked crossings, m along]], foot: [0 footway or path, 1 cycleway, 2 steps, width (0 untagged), surface,
-   [x, z, ...]] (within 160 m), ped: [surface, [x, z, ...] ring] (the pedestrian areas), portal: [x, z, dx, dz into the tunnel, half width]}; trams:
+   [x, z, ...]] (within 160 m), ped: [surface, [x, z, ...] ring] (the pedestrian areas), portal: [x, z, dx, dz into the tunnel, half width], lamps: [x, z] (within 150 m), trees: [x, z,
+   kind: l lime, p plane, c conifer, b broadleaved, '' untagged]}; trams:
    the trams' tracks off the line [[x, z, ...]] (side.py, else tram.py). Data: © OpenStreetMap contributors (ODbL 1.0: the derived data here under the ODbL 1.0);
    Copernicus DEM GLO-30 (produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under
    COPERNICUS by the European Union and ESA; all rights reserved); ESA WorldCover 2021 (CC BY 4.0); Meta and World Resources Institute, High
@@ -320,7 +321,6 @@ def build_world():
     if len(FAC.get('q', '')) != len(J['bld']): FAC = {}
     dp = os.path.join(HERE, 'zurich-side.json'); SIDE = json.load(open(dp)) if os.path.exists(dp) else {}   # (tools/zurich/side.py: the side streets whole, to 230 m)
     if SIDE.get('trams'): TRAMS = SIDE.pop('trams')
-    for k_ in ('lamps', 'trees'): SIDE.pop(k_, None)   # (not drawn yet)
     FAC.pop('rl', None)   # (roof:levels: the mansards' attic is drawn anyway)
     oidx = {}
     for k, o in enumerate(J.get('bldOutline', [])): oidx[o[0]] = pl(o[1])

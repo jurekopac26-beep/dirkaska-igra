@@ -723,7 +723,7 @@
        and their overhead line, the bridges on their decks, the tunnels' mouths (the ramp's walls, the dark of the tunnel); the footways, the
        pavements, the cycle tracks and the steps (within 160 m) and the pedestrian areas in their surfaces; beyond 165 m (the fog, behind the
        houses) the surfaces alone ---- */
-    let nStreet = 0, nTramS = 0, nCrossS = 0, nPortal = 0, nFoot = 0, nPed = 0, nWireS = 0, nLineS = 0, nKerbS = 0;
+    let nStreet = 0, nTramS = 0, nCrossS = 0, nPortal = 0, nFoot = 0, nPed = 0, nWireS = 0, nLineS = 0, nKerbS = 0, onSideSt = () => false;
     {
       const SD = ZD.side || { ways: [], foot: [], ped: [], portal: [], trams: [] };
       const ga = new Chunks(256, true), gp = new Chunks(256, true), gk = new Chunks(256);   // (the asphalt: aMat; setts, slabs: the ground's paving, gMat; the markings, kerbs, rails: lMat)
@@ -783,6 +783,7 @@
           t = clamp(((x - ax) * ux + (z - az) * uz) / l2, 0, 1), d = Math.hypot(x - ax - ux * t, z - az - uz * t); if (d < r.W + slack && d < bd) { bd = d; const l = Math.sqrt(l2); best = [r, [ax + ux * t, az + uz * t], [-uz / l, ux / l]]; } }
         return best; };
       const onOther = (x, z, self) => !!streetAt(x, z, self, -0.2);
+      onSideSt = (x, z) => !!streetAt(x, z, -1, -0.3);   // (a side street's carriageway: no lamp, no tree on it)
       // the trams' tracks hashed (no lane line on them)
       const TR = (SD.trams && SD.trams.length ? SD.trams : ZD.trams || []).map(flat2), tgrid = new Map();
       TR.forEach((pts, n) => pts.forEach(([x, z], k) => { const q = key(Math.floor(x / GC), Math.floor(z / GC)); let a = tgrid.get(q); if (!a) tgrid.set(q, a = []); a.push(n, k); }));
@@ -969,7 +970,8 @@
        lamp_mount=suspended, support=wire; the hill's, over the road) at their place: a flat round luminaire under the span wire, the wire to
        the nearest wall within 13 m (its anchor at 7.6 m), else to a slim grey pole behind the barrier or at the street's edge ---- */
     const HANG = (ZD.street && ZD.street.hang) || []; let nHang = 0;
-    for (const [x, z] of ZD.lamps) { if (nrDist(x, z) > 60 || isWater(x, z) || HANG.some(h => Math.hypot(h[0] - x, h[1] - z) < 1)) continue; const nn = nrNear(x, z); if (nn.i >= 0 && nn.dd < 0.8) continue;
+    const SDL = ((ZD.side && ZD.side.lamps) || []).filter(([x, z]) => nrDist(x, z) > 60 && !inBld(x, z) && !onSideSt(x, z));   // (the side streets' lamps on to 150 m, as OSM has them: tools/zurich/side.py)
+    for (const [x, z] of ZD.lamps.concat(SDL)) { if (nrDist(x, z) > 150 || isWater(x, z) || HANG.some(h => Math.hypot(h[0] - x, h[1] - z) < 1)) continue; const nn = nrNear(x, z); if (nn.i >= 0 && nn.dd < 0.8) continue;
       const y = nrGround(x, z), g = scen.get(x, z); cyl(g, x, y, z, 0.09, 5, 5, [0.2, 0.26, 0.22]); box(g, x, y + 5, z, 0.4, 0.6, 0.4, 0, [0.9, 0.88, 0.76], [0.2, 0.26, 0.22]); CR.avoid(x, z, 0.4); }
     { const wc = [0.16, 0.16, 0.17], pc = [0.42, 0.44, 0.45], LB = [0.58, 0.6, 0.62], GLW = [0.96, 0.93, 0.8];
       const wire = (g, a, b, r) => { const dx = b[0] - a[0], dz = b[2] - a[2], l = Math.hypot(dx, dz) || 1, ux = -dz / l * r, uz = dx / l * r, inn = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
@@ -1099,6 +1101,11 @@
       if (crowdNear(x, z)) continue;
       const hq = crH(x, z, 28), hgt = 9 + hq * 6; plant(0, x, z, hgt, hgt * 0.62, [0.95, 1, 0.95]); exclPush(x, z, 3);
     }
+    let nSideT = 0;
+    for (const [x, z, kd] of (ZD.side && ZD.side.trees) || []) {   // the side streets' and the squares' trees of OSM on to 150 m (tools/zurich/side.py), at their places
+      const d = nrDist(x, z); if (d <= 70 || d > 150 || isWater(x, z) || inMark(x, z) || !freeAt(x, z, 0.5) || onSideSt(x, z)) continue;
+      const hq = crH(x, z, 28), sp = kd === 'c' ? 1 : 0, hgt = sp ? 11 + hq * 7 : 9 + hq * 6; plant(sp, x, z, hgt, hgt * (sp ? 0.85 : 0.62), [0.95, 1, 0.95]); exclPush(x, z, 3); nSideT++;
+    }
     {
       const Lt = NRC * 32;
       for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) {
@@ -1200,7 +1207,7 @@
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
     scen.addTo(sceneryGroup, matV, true, true);
     crowdFinish(CR, root, out);
-    out.stats = { bridgeS: BR.map(([a, b]) => [Math.round(a), Math.round(b)]), deckMerged: merged.size, deckW: Math.round(nDeckW), tiles: nTiles, trees: nTrees, streetTrees: nStreetT, buildings: nBld, canopies: nCan, nbHeights: nNbH, roofs: nRoof.slice(1), flatOutline: nFlatP, landmarks: nMark, markParts: nPart, benches: nBench, fountains: nFount, hungLamps: nHang, signals: nSig, bollards: nBoll, bikeStands: nBike, platforms: nPlat, quays: nQuay, streets: nStreet, tramRails: nTramS, sideCross: nCrossS, portals: nPortal, footways: nFoot, pedAreas: nPed, sideWires: nWireS, sideLines: nLineS, sideKerbs: nKerbS, boats: nBoat, poles: nPole, fans: nFans, facades: { styles: nSty, osmColour: nCol, osmLevels: nLv, osmRoofColour: nRc, arcadeWalls: nArc } };   // (read by the tests)
+    out.stats = { bridgeS: BR.map(([a, b]) => [Math.round(a), Math.round(b)]), deckMerged: merged.size, deckW: Math.round(nDeckW), tiles: nTiles, trees: nTrees, streetTrees: nStreetT, buildings: nBld, canopies: nCan, nbHeights: nNbH, roofs: nRoof.slice(1), flatOutline: nFlatP, landmarks: nMark, markParts: nPart, benches: nBench, fountains: nFount, hungLamps: nHang, signals: nSig, bollards: nBoll, bikeStands: nBike, platforms: nPlat, quays: nQuay, streets: nStreet, tramRails: nTramS, sideCross: nCrossS, portals: nPortal, footways: nFoot, pedAreas: nPed, sideWires: nWireS, sideLines: nLineS, sideKerbs: nKerbS, sideLamps: SDL.length, sideTrees: nSideT, boats: nBoat, poles: nPole, fans: nFans, facades: { styles: nSty, osmColour: nCol, osmLevels: nLv, osmRoofColour: nRc, arcadeWalls: nArc } };   // (read by the tests)
     return out;
   }
 
