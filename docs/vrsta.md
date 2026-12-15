@@ -9,7 +9,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 |---|---|---|---|---|
 | Kariera Atlas: zemljevid kot načrt (gozd, teksture, sence; podrobna mesta; bližnji pogled) | biketraveler | `kariera/atlas-podrobno` | #1744 | v delu 14. 12. (prevzem od jure.kopac26): `main` spojen; meja 250 tisoč oglišč, test telefona za zemljevid teče sam (`ALONE`). |
 | Meni kamere (PR #1643): spoj z `main` | biketraveler | `meni/kamere-cd-2` | #1643 | v delu 11. 12. (prej croatiadata) |
-| Terenci 4x4: LOS 4x4, MAMUT, NOSOROG MT, SLON MT (dokončanje, odločitev uporabnika 14. 12.) | jure.kopac26 | `novi-avti-4-slike` | #1762 | v delu 14. 12.; KRAGULJ in SOVA ločeno |
+| Terenci 4x4: LOS 4x4, MAMUT, NOSOROG MT, SLON MT (dokončanje, odločitev uporabnika 14. 12.) | biketraveler | `novi-avti-4-slike` | #1762 | v delu 14. 12.; KRAGULJ in SOVA ločeno Prevzem biketraveler 15. 12. |
 | Kamera pred štartom: brez uvoda tri oranžne lučke, kamera za avtom od daleč do običajne ob zeleni (uporabnik, 13. 12.) | jure.kopac26 | `claude/kamera-start-13-12` | #1747 | prevzem 14. 12., spori razrešeni |
 | Popravek rdečega `main` e2fa8a5: `testne-proge.test.js` (#1746 je spremenil zamrznjeni `greatalpine.test.js`); promet vozila ne na proge `test: true` | partyslo | `claude/popravek-main-greatalpine-12-13` | #1748 | v delu 13. 12. |
 | Popravek rdečega `main` 78a75f7: `greatalpine.test.js` policija (promet vozila #1649 zadržijo patrulje) | partyslo | `popravek/greatalpine-promet-12-12` | #1746 | v delu 12. 12. |
