@@ -38,7 +38,7 @@ try {
     const g = await page.evaluate(async () => { const el = document.getElementById('g-guide'), out = { on: el.classList.contains('on'), steps: [] };
       for (let i = 0; i < 8 && el.classList.contains('on'); i++) { out.steps.push({ ring: el.querySelectorAll('.ring').length, t: el.querySelector('.bub b').textContent }); el.querySelector('[data-guide]').click(); }
       out.after = el.classList.contains('on'); out.saved = JSON.parse(localStorage.getItem('apex-garage')).guide; return out; });
-    T.check('the guide on the first visit: 6 steps (the regal, the cars on the cabinet, its drawers, the service, the paint, the other cars), the regal's parts lit (no frame), every other target its own tight frame (user 15. 12.: 3 maquettes, 2 drawers, the service, the paint, the buttons before and after); then gone, remembered', g.on && g.steps.length === 6 && g.steps.map(s => s.ring).join() === '0,3,2,1,1,2' && g.steps[0].t === 'Deli na regalu' && g.steps[2].t === 'Predali' && !g.after && g.saved === 1, JSON.stringify(g));
+    T.check('the guide on the first visit: 6 steps (the regal, the cars on the cabinet, its drawers, the service, the paint, the other cars), the regal\'s parts lit (no frame), every other target its own tight frame (user 15. 12.: 3 maquettes, 2 drawers, the service, the paint, the buttons before and after); then gone, remembered', g.on && g.steps.length === 6 && g.steps.map(s => s.ring).join() === '0,3,2,1,1,2' && g.steps[0].t === 'Deli na regalu' && g.steps[2].t === 'Predali' && !g.after && g.saved === 1, JSON.stringify(g));
   }
   await page.evaluate(() => { __garage.hold = true; });
   // the animations to their end (the clock stepped half a second at a time while a show plays or waits); returns the seconds it took
