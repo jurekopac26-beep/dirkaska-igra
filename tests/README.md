@@ -13,6 +13,7 @@ nov Playwright, ga dvigni v `package.json` (`npm install --save-dev --save-exact
 (`world.test.mjs --update`, `perf.test.mjs --update`).
 Meja telefona na pull requestu z grafiko: `PERF_TEZKE=2 node tests/browser/perf.test.mjs` meri samo pravi progi z največ oglišči v
 `golden/perf.json` (delovni tok `.github/workflows/meja-telefona.yml`, `docs/krog-testov.md`); presežena meja je izpisana tudi slovensko.
+V istem poslu `tests/browser/atlas-telefon.test.mjs`: zemljevid Atlas na telefonu (≤ 25 klicev, ≤ 250 tisoč oglišč, sličica ne počasnejša od najtežje dirke).
 Opisi prog, ki jih testi preverjajo, so v `docs/proge/<id>.md`, opis igre po temah v `docs/igra.md` (prej oboje v `README.md`).
 
 ```sh
