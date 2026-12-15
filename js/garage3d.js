@@ -3866,7 +3866,7 @@ const Garage3D = (function () {
     if (cur && DRW.meshes.length && cur.spec.color !== DRW.col) drwColor(cur.spec.color);
   }
   // the ring under the ceiling and its arms: hidden while nothing plays (the shelves up behind them free), out for a part's show
-  function ringShow(on) { if (FX.rails) FX.rails.visible = on; if (FX.arms && FX.arms.mesh) FX.arms.mesh.visible = on; }
+  function ringShow(on) { if (FX.rails) FX.rails.visible = on; if (FX.arms && FX.arms.mesh) FX.arms.mesh.visible = on; if (CH.glass) CH.glass.visible = CH.frame.visible = on; shadowDirty = 2; }   // (B11: the ring, the arms with their bridge and the chamber only while the machine works)
   function buildFixtures() {
     const g = new World.GB(), gls = [], gl = (k) => gls.push([g.P.length / 3, k]); buildRing(g, gl);
     const geo = withGloss(g.geometry(), gls); geo.attributes.color.setUsage(THREE.DynamicDrawUsage); const m = FX.rails = new THREE.Mesh(geo, fxMat()); m.receiveShadow = true; scene.add(mainOnly(m));
