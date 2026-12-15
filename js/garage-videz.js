@@ -11,9 +11,9 @@
 (function () {
   'use strict';
   if (typeof Garage3D === 'undefined' || typeof THREE === 'undefined') return;
-  const PCM_ = -0.5, SVCB = 0.08756, TTD = 1.4;             // (the cabinet's offset toward the car, the button's angle on the arc, the turntable's offset: as GQ() in js/garage3d.js)
+  const PCM_ = -0.5, SVCB = 0.09739, SVCR = -0.0756, TTD = 1.4;             // (the cabinet's offset toward the car, the button's angle on the arc, the turntable's offset: as GQ() in js/garage3d.js)
   const ARC = { cx: -1.12274, cz: -3.42952 };               // (the cabinet top's arc centre, for the word SERVICE)
-  const MONS = [{ O: [1.0935786503218754, 0.9715, 6.1715728963859515] }, { O: [1.888504337448944, 0.9715, 5.925673565611712] }].map((m) => Object.assign({
+  const MONS = [{ O: [1.0299986503218754, 0.9715, 6.1912428963859515] }, { O: [1.824924337448944, 0.9715, 5.945343565611712] }].map((m) => Object.assign({
     yaw: 0.3, Wd: 0.7827075548353752, H: 0.4412297793346422, gap: 0.09870789963323279, tilt: 20.6, Ds: 0.022221981052108444, bezel: 0.014814654034738963,
     bezel_b: 0.019752872046318617, asp: 1.8518518518518519, sh_side: 0.04320940760132198, sh_top: 0.007407327017369482, sh_bot: 0.06172772514474568,
     Dr: 0.04444396210421689, sh_bv: 0.019752872046318617, base_w: 0.2978980015485427, base_d: 0.21073845364416174, base_h: 0.012,
@@ -281,7 +281,7 @@
     const PCG = { slot: 9.737, a4: SVCB, wc: -4.2992, H: 0.9715, R: 10 }, MFA = 0.3, MFZ = 0.2;   // (the button's place along the shelf)
     const PCM = PCM_; //   // message 18: the cabinet moved PCM metres toward the car (the game: MFC = M4(-sin(0.3) PCM, 0, 0.2 - cos(0.3) PCM, 0, 0.3, 0))
     const shelfPt = (r, b, y = 0) => new T.Vector3(-Math.sin(MFA) * PCM + PCG.wc * Math.sin(MFA) + r * Math.sin(b + MFA), PCG.H + y, PCG.wc * Math.cos(MFA) + MFZ - Math.cos(MFA) * PCM + r * Math.cos(b + MFA));
-    const CEN = shelfPt(PCG.slot, PCG.a4);                                                   // the game's button centre on the shelf top: slot(4)
+    const CEN = shelfPt(PCG.slot + SVCR, PCG.a4);                                                   // the game's button centre on the shelf top: slot(4)
     const RAD = new T.Vector3(Math.sin(PCG.a4 + MFA), 0, Math.cos(PCG.a4 + MFA));            // out of the wall, toward the shelf's front edge
     const TNG = new T.Vector3(Math.cos(PCG.a4 + MFA), 0, -Math.sin(PCG.a4 + MFA));           // along the shelf (to the right on the screen)
     const GAME_R = 0.2;                 // the radius of the game's foot (cylA(..., 0.2, 0.04, ...))
@@ -877,9 +877,9 @@
   // the word SERVICE (the signs' last quad, vertices 48..53) turned about the arc's centre with the button: by SVCB - 0.1074
   function moveLabel(signs) {
     const g = signs.geometry, P = g.attributes.position, M = signs.matrixWorld, Mi = M.clone().invert(), V = new THREE.Vector3();
-    const db = SVCB - 0.1074, c = Math.cos(db), s = Math.sin(db);
+    const db = SVCB - 0.1074, c = Math.cos(db), s = Math.sin(db); const ru = [Math.sin(SVCB + 0.3), Math.cos(SVCB + 0.3)];   // (and SVCR along the button's radius, as the button)
     for (let i = 48; i < 54; i++) { V.fromBufferAttribute(P, i).applyMatrix4(M); const dx = V.x - ARC.cx, dz = V.z - ARC.cz;
-      V.x = ARC.cx + dx * c + dz * s; V.z = ARC.cz - dx * s + dz * c; V.applyMatrix4(Mi); P.setXYZ(i, V.x, V.y, V.z); }
+      V.x = ARC.cx + dx * c + dz * s + ru[0] * SVCR; V.z = ARC.cz - dx * s + dz * c + ru[1] * SVCR; V.applyMatrix4(Mi); P.setXYZ(i, V.x, V.y, V.z); }
     P.needsUpdate = true; g.computeBoundingSphere();
   }
   // Base A: what is behind and above the back shelves (walls, ceiling, beams, lamps, sky, the buildings outside) one flat, unlit colour (17,25,50);
@@ -945,7 +945,7 @@
     const S = __scout.shelf();
     if (S.signs) { S.signs.visible = true; S.signs.updateMatrixWorld(true); S.signs.geometry.setDrawRange(48, 6); moveLabel(S.signs); }
     GV.svc.build({ ang: 0.3 });
-    GV.wash.build({ v: 2, labelS: 1.2, fx: 2.6735, fz: 3.77947, ext: 'a', label: '' });
+    GV.wash.build({ v: 2, dsc: 1.66, labelS: 1.2, fx: 2.7077, fz: 3.6438, ext: 'a', label: '' });
     requestAnimationFrame(() => { GV.fade = fade(); Garage3D.redraw(); });   // (after garage.js's resize(): the picture as it is placed)
     Garage3D.redraw();
     const urls = SCREENS();

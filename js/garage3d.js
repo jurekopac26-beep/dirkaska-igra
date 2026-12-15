@@ -23,7 +23,7 @@ const Garage3D = (function () {
   let tt = null, ttTop = null, lift = 0, env = null, cubeRT = null;   // (lift: the car's height on the lift)
   // the confirmed look (user, 14. 12. 2026; the mockup's settings, now fixed, no URL parameters): the cabinet 0.5 m nearer, four drawer
   // columns, the disc 1.4 m toward the cabinet, the back shelves on a 4.1 m circle at 1.1, the shut drawers in two rows tilted 20.63 deg
-  const GQ = () => new URLSearchParams('pcm=-0.5&ttd=1.4&cl=arc&c4=1&dm=a&rr=4.1&rs=1.1&pcz=1&zp=1&zh=6&zk=0.8&zg=1.3&zn=0.132&zm=0.055&zi=0.14&zt=20.63&ztc=0,3.7943245660988767,8.109723736048965');
+  const GQ = () => new URLSearchParams('pcm=-0.5&ttd=1.4&cl=arc&c4=1&bm=0.142&dm=a&rr=4.1&rs=1.1&pcz=1&zp=1&zh=6&zk=0.8&zg=1.3&zn=0.132&zm=0.055&zi=0.14&zt=20.63&ztc=0,3.7943245660988767,8.109723736048965');
   const TTD = (() => { try { const q = GQ(), d = +(q.get('ttd') || 0); return { d, x: Math.sin(0.3) * d, z: Math.cos(0.3) * d, lay: q.get('cl') || '', r: +(q.get('cr') || 0), s: +(q.get('cs') || 0), k: +(q.get('ck') || 1), zz: +(q.get('cz') || 0) }; } catch (e) { return { d: 0, x: 0, z: 0, lay: '', r: 0, s: 0, k: 1, zz: 0 }; } })();   // (the confirmed look, by default from GQ(): the turntable moved, the wells on it)
   let floorMat = null, refl = null, keyLight = null;
   let cur = null;   // the car on the turntable: { M, spec, v (Render's view), root, kit, parts, ... }
@@ -4199,7 +4199,7 @@ const Garage3D = (function () {
       const ZC = ZQ.get('ztc') ? ZQ.get('ztc').split(',').map(Number) : PC.cam;
       const num = (k, d) => (ZQ.has(k) ? +ZQ.get(k) : d), K = num('zk', 1), KG = num('zg', K), RH = num('zh', 2.5) * PC.P, NR = 2, VY = num('zv', 0) * PC.P;   // (zg: the bezel's and glass's scale; zv: the band up from the row's middle, in rows)
       const FT = hexRgb(0x33529e), FB = hexRgb(0x1b2d68), GE = hexRgb(0xe9b93c), HB = hexRgb(0xffd25a), HBD = hexRgb(0xc99a2c);      // (N15: the fronts blue, lighter up; their top edge gold; the long bar pull yellow)
-      const V = { hN: num('zn', 0.13 * K), hw: 0.3, hy: 0.76, rh: 0.034, rd: 0.016, zo: 0.016, ny: 0.34 };      // (the name's height; the pull: half its length (of the front's width), its height up the front, its half height, half depth, how far out; the name's height up the front)
+      const V = { hN: num('zn', 0.13 * K) * 1.2, hw: 0.3, hy: 0.76, rh: 0.034, rd: 0.016, zo: 0.016, ny: 0.34 };      // (the name's height; the pull: half its length (of the front's width), its height up the front, its half height, half depth, how far out; the name's height up the front)
       const front = (G, x0, x1, zfn, b, t, col) => { const pr = [[b, -PC.fT], [b, -0.002], [b + 0.002, 0], [t, 0], [t, -PC.fT]], n = Math.ceil((x1 - x0) / 0.15), ym = (b + t) / 2, cf = typeof col === 'function' ? col : null, cm = cf ? cf(ym) : col;      // (col: a colour, or (y) => the colour at that height)
         for (let i = 0; i < n; i++) { const xa = x0 + (x1 - x0) * i / n, xc = x0 + (x1 - x0) * (i + 1) / n, xm = (xa + xc) / 2, za = zfn(xa), zc = zfn(xc), ins = [xm, ym, zfn(xm) - PC.fT / 2];
           for (let k = 0; k < pr.length - 1; k++) { const [y0, d0] = pr[k], [y1, d1] = pr[k + 1]; G.quadO([xa, y0, za + d0], [xc, y0, zc + d0], [xc, y1, zc + d1], [xa, y1, za + d1], cm, ins, null, cf && [cf(y0), cf(y0), cf(y1), cf(y1)]); } }
