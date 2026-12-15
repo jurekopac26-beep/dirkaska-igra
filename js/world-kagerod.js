@@ -190,13 +190,14 @@
   // the bare beech's twigs (purple-grey, under 0.25 lightness: seasonWorld leaves them), the birch's red-brown (a hue under the soil's), the
   // young beech's dry leaves (russet, the same)
   const KG_TWIG = [0.24, 0.21, 0.22], KG_BIRCH = [0.27, 0.215, 0.205], KG_RUSSET = [0.46, 0.2, 0.125];
-  const KG_WOODS_W = {   // the woods in winter: 0 the bare beech, 1 the spruce, 2 the bare birch, 3 the young beech in its dry leaves; 4-7 the far ones
-    n: 4, geo: (k) => { const sp = k % 4, far = k >= 4;
-      return sp === 1 ? API.hjTreeGeo(0, far) : sp === 2 ? kgBare(API.hjTreeGeo(2, far), KG_BIRCH) : kgBare(API.nrTreeGeo(far ? 3 : 1), sp === 3 ? KG_RUSSET : KG_TWIG); },
-    cr: [0.2, 0.26, 0.2, 0.3], p: KG_WOODS.p,   // (the forest floor under the bare crowns less shaded)
+  const KG_WOODS_W = {   // the woods in winter: 0 the bare beech, 1 the spruce, 2 the bare birch, 4 the young beech in its dry leaves (3 is never
+    // drawn: world-rbring.js keeps species 3 for Rio's trees in bloom); 5-9 the far ones
+    n: 5, geo: (k) => { const sp = k % 5, far = k >= 5;
+      return sp === 1 ? API.hjTreeGeo(0, far) : sp === 2 || sp === 3 ? kgBare(API.hjTreeGeo(2, far), KG_BIRCH) : kgBare(API.nrTreeGeo(far ? 3 : 1), sp === 4 ? KG_RUSSET : KG_TWIG); },
+    cr: [0.2, 0.26, 0.2, 0.2, 0.3], p: KG_WOODS.p,   // (the forest floor under the bare crowns less shaded)
     pick(cl, R, far, x, z) {   // the summer's draws (the woods stay where they were): the beeches under 21 m of the woods, a third of them, the young ones in their leaves
       const t = KG_WOODS.pick(cl, R, far, x, z);
-      if (t[0] === 0 && cl === 1 && t[1] < 21 * (far ? 1.08 : 1) && API.NR.n3(x * 0.8 + 61, z * 0.8 - 23) < 0.4) { t[0] = 3; t[1] *= 0.55; t[2] = t[1] * 0.9; }
+      if (t[0] === 0 && cl === 1 && t[1] < 21 * (far ? 1.08 : 1) && API.NR.n3(x * 0.8 + 61, z * 0.8 - 23) < 0.4) { t[0] = 4; t[1] *= 0.55; t[2] = t[1] * 0.9; }
       return t;
     },
   };
