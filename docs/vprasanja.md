@@ -444,7 +444,9 @@ Pregled 3. 12. 2026 (seja P40, biketraveler, samo branje): zakaj sta Trki M1 (#1
 2. Klik na gume: vsa 4 kolesa (platišče in guma) se zapeljejo 15 cm bočno navzven in se osvetlijo; vrnejo se ob drugem kliku na gume ali ob izbiri drugega dela. Spojler in luči se ob kliku samo osvetlijo.
 3. Loputa sušilnika se premakne skupaj z avtom: ok.
 
-### `garaza-d` (15. 12. 2026, PR #1766, biketraveler) — odprto, en »ok«
+### `garaza-d` (15. 12. 2026, PR #1766, biketraveler) — **odločeno 15. 12.**
+
+**Izbira uporabnika:** šipe **A** (kot zdaj, 4×4); mašina **B** (vedno kratka, ≈ 2 s); predali **5** (predal izbranega dela zasveti); ikoni **A** (polni, kot zdaj); drugi dotik luči **A** (luč ugasne, meni se zapre). Izvedba: #1766.
 
 Slike 1080×2340, Kolibri, mapa `docs/slike/garaza/odlocitve/`. Šipa A2 je narejena (pred/po: `docs/slike/garaza/sipa-kolibri-pred.webp`, `-po.webp`).
 
