@@ -255,6 +255,7 @@
   const KG_SUMMER = {};   // the summer's look, kept while the winter's is on (API.rbLook.kagerod's own fields changed)
   function kgSeason(LK, winter) {
     if (!KG_SUMMER.woods) for (const k of ['woods', 'colMod', 'farm', 'mow', 'shirts']) KG_SUMMER[k] = LK[k];
+    LK.winter = !!winter;   // (js/world-realizem-bt.js: the meadows' flowers and tussocks)
     if (!winter) { Object.assign(LK, KG_SUMMER); return; }
     LK.woods = KG_WOODS_W; LK.mow = 1e-3;   // (no mowing stripes on the snow)
     LK.farm = Object.assign({}, KG_SUMMER.farm, { roof: [0.93, 0.94, 0.97], barnRoof: [0.92, 0.93, 0.96] });   // (the snow on the tiles: the gable ends as built)
@@ -288,6 +289,21 @@
       const ca = o.geometry && o.geometry.attributes.color, r = ca ? ca.getX(0) : 1, g = ca ? ca.getY(0) : 1, b = ca ? ca.getZ(0) : 1;   // (the run-offs' beige vertex colours made white again: the snow over the gravel)
       m.map = t; m.color.setRGB(0.96 / Math.max(0.5, r), 0.97 / Math.max(0.5, g), 1.0 / Math.max(0.5, b)); m.needsUpdate = true; } });
     if (out.asphaltMat && out.asphaltMat.color) out.asphaltMat.color.multiply(new THREE.Color(1.05, 1.06, 1.09));
+    // the roadside's tufts and patches (userData.rob: js/world-chase-bt40.js, js/world-chase-bt65.js), built in the summer's green, the
+    // buttercup's yellow and the fields' colours: render.js only half-whitens a plant's upright blades, so they stood pale yellow-green on
+    // the snow. In a Skåne December the meadow's grass is dead: the tussocks stand straw and grey-brown out of a thin snow (SMHI: a few cm,
+    // for short spells), the flat patches (the litter, the fields' soil and crops) are under it. Their colours set here, as built, the season left off them.
+    const KG_DRY = [[0.74, 0.66, 0.5], [0.64, 0.56, 0.43], [0.56, 0.5, 0.42], [0.68, 0.65, 0.58]];   // (straw, tawny, grey-brown, bleached grey)
+    out.root.traverse(o => {
+      if (!o.isMesh || !o.userData.rob || !o.geometry) return; const ca = o.geometry.attributes.color, N = o.geometry.attributes.normal; if (!ca || ca.noSeason) return;
+      for (let v = 0; v < ca.count; v++) {
+        const r = ca.getX(v), g = ca.getY(v), b = ca.getZ(v), up = N ? N.getY(v) : 0, u = Math.abs(Math.sin(v * 12.9898 + r * 78.233) * 43758.5453) % 1;
+        if (up > 0.8) { const w = 0.95 + u * 0.04; ca.setXYZ(v, 0.92 * w, 0.945 * w, 0.985 * w); continue; }   // (facing up: under the snow)
+        const L = (r + g + b) / 3, d = KG_DRY[Math.floor(u * 4) % 4], k = Math.min(1.12, Math.max(0.8, 0.7 + L * 0.8)), s = sstep(0.55, 1, up) * 0.6;   // (lighter as built: lighter straw; their tops a little snowed)
+        ca.setXYZ(v, lerp(d[0] * k, 0.92, s), lerp(d[1] * k, 0.95, s), lerp(d[2] * k, 0.99, s));
+      }
+      ca.noSeason = true; ca.needsUpdate = true;
+    });
   }
 
   World.keep('NR', 'kagerod');   // (its grids kept between its builds; World.build frees the others')
