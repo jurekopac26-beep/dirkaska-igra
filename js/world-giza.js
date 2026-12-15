@@ -49,9 +49,11 @@
     const S = 256, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), r = rng(2896), img = x.createImageData(S, S), d = img.data;
     const n1 = valueNoise2(2897, 40), n2 = valueNoise2(2898, 9), wr = (f, i, j) => { const u = i / S, v = j / S; return f(i, j) * (1 - u) * (1 - v) + f(i - S, j) * u * (1 - v) + f(i, j - S) * (1 - u) * v + f(i - S, j - S) * u * v; };
     for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const o = (j * S + i) * 4, k = 0.78 + wr(n1, i, j) * 0.16 + wr(n2, i, j) * 0.1 + (r() - 0.5) * 0.12;
-      d[o] = Math.min(255, 210 * k); d[o + 1] = Math.min(255, 190 * k); d[o + 2] = Math.min(255, 165 * k); d[o + 3] = 255; }
+      d[o] = Math.min(255, 214 * k); d[o + 1] = Math.min(255, 205 * k); d[o + 2] = Math.min(255, 188 * k); d[o + 3] = 255; }
     x.putImageData(img, 0, 0);
     for (let k = 0; k < 500; k++) { const px = r() * S, py = r() * S, g = 80 + r() * 60; x.fillStyle = `rgba(${g + 14},${g},${g - 16},0.35)`; x.fillRect(px, py, 1 + r() * 2, 1 + r() * 2); }
+    // (the plateau's grit: chips of white limestone and the brown and grey flint of the desert pavement)
+    for (let k = 0; k < 700; k++) { const px = r() * S, py = r() * S, w = r() < 0.5; x.fillStyle = w ? `rgba(244,240,228,${0.35 + r() * 0.3})` : `rgba(${96 + r() * 40},${84 + r() * 30},${70 + r() * 24},0.45)`; x.fillRect(px, py, 1 + r() * 2.5, 1 + r() * 2); }
     const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
   }
 
@@ -96,16 +98,16 @@
     // land cover's crops and trees), the grey dust of the town, the bare rock of the steep banks, a lighter dust by the asphalt
     P.colFn = (x, z, ny, dd, cov, o) => {
       const m = P.n3(x, z), q = P.n4(x, z), fo = nrLCf(x, z, 1), sc = nrLCf(x, z, 2), se = nrLCf(x, z, 3);
-      let r = 0.9 + (m - 0.5) * 0.1, g = 0.77 + (m - 0.5) * 0.08 + (q - 0.5) * 0.04, b = 0.56 + (q - 0.5) * 0.06;
-      const gt = sstep(0.55, 0.9, P.n2(x, z)) * 0.35; r = lerp(r, 0.8, gt); g = lerp(g, 0.7, gt); b = lerp(b, 0.54, gt);   // (the grit)
+      let r = 0.87 + (m - 0.5) * 0.08, g = 0.8 + (m - 0.5) * 0.07 + (q - 0.5) * 0.04, b = 0.67 + (q - 0.5) * 0.06;   // (a pale buff: the plateau's Eocene limestone and its sand)
+      const gt = sstep(0.55, 0.9, P.n2(x, z)) * 0.45; r = lerp(r, 0.7, gt); g = lerp(g, 0.64, gt); b = lerp(b, 0.56, gt);   // (the grit: patches of the darker flint gravel of the desert pavement)
       r = lerp(r, 0.7, sc * 0.5); g = lerp(g, 0.64, sc * 0.5); b = lerp(b, 0.42, sc * 0.5);
       const cv = clamp(cov, 0, 1), can = fo * (1 - cv);
       r = lerp(r, 0.4 + m * 0.06, can * 0.8); g = lerp(g, 0.5 + m * 0.05, can * 0.8); b = lerp(b, 0.26, can * 0.8);
       r = lerp(r, 0.62, cv * 0.8); g = lerp(g, 0.52, cv * 0.8); b = lerp(b, 0.38, cv * 0.8);
       const k = 0.96 + (q - 0.5) * 0.12; r = lerp(r, 0.78 * k, se * 0.6); g = lerp(g, 0.7 * k, se * 0.6); b = lerp(b, 0.6 * k, se * 0.6);
       const rk = sstep(0.9, 0.66, ny) * 0.9;
-      r = lerp(r, 0.82 + q * 0.06, rk); g = lerp(g, 0.7 + q * 0.05, rk); b = lerp(b, 0.52 + q * 0.04, rk);
-      if (dd < 4) { const t = sstep(4, 0.5, dd); r = lerp(r, 0.9, t); g = lerp(g, 0.82, t); b = lerp(b, 0.66, t); }
+      r = lerp(r, 0.88 + q * 0.06, rk); g = lerp(g, 0.83 + q * 0.05, rk); b = lerp(b, 0.72 + q * 0.04, rk);   // (the bare limestone of the banks, whiter)
+      if (dd < 4) { const t = sstep(4, 0.5, dd); r = lerp(r, 0.85, t); g = lerp(g, 0.8, t); b = lerp(b, 0.7, t); }   // (the dust the traffic throws off the asphalt)
       o[0] = r; o[1] = g; o[2] = b; return o; };
     const gMat = new THREE.MeshLambertMaterial({ map: ownTex(gzGroundTex()), vertexColors: true });
     const tiles = [];
@@ -321,7 +323,7 @@
     /* ---- the far land beyond the corridor (200 m cells): the desert and the town, a little lower so its edge hides under the near tiles ---- */
     {
       const F = LD.far, bin = atob(F.b64), n = F.n, H = (i, j) => F.lo + bin.charCodeAt(clamp(j, 0, n - 1) * n + clamp(i, 0, n - 1)) * F.step, gf = new GB();
-      const colF = (h, x, z) => { const t = clamp(h / 120, 0, 1), k = 0.9 + crH(Math.floor(x / 200), Math.floor(z / 200), 3) * 0.15; return [lerp(0.86, 0.8, t) * k, lerp(0.74, 0.68, t) * k, lerp(0.54, 0.5, t) * k]; };
+      const colF = (h, x, z) => { const t = clamp(h / 120, 0, 1), k = 0.9 + crH(Math.floor(x / 200), Math.floor(z / 200), 3) * 0.15; return [lerp(0.84, 0.8, t) * k, lerp(0.78, 0.74, t) * k, lerp(0.66, 0.62, t) * k]; };   // (the same pale buff as the near sand)
       const inner = (x, z) => x > P.x0 + 200 && x < P.x1 - 200 && z > P.z0 + 200 && z < P.z1 - 200 && nrDist(x, z) < 560;
       for (let j = 0; j + 1 < n; j++) for (let i = 0; i + 1 < n; i++) {
         const x = F.x0 + (i + 1) * F.cell, z = F.z0 + (j + 1) * F.cell; if (inner(x, z)) continue;

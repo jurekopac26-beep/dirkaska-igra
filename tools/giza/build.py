@@ -84,7 +84,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
   // World Resources Institute, High Resolution Canopy Height Maps (CC BY 4.0).
   const GZ_H = [%(luh)s];
   TRACK_DEFS.push({
-    look: { fog: 0xe8dcc2, sun: 0xfff2d6, sunI: 1.32, sky: 0xa9c6df, gnd: 0xb09268, hemiI: 0.62, tint: [1.06, 1.0, 0.92], sat: 1.0, sunOff: [-60, 80, 50], split: [[0.97, 1.0, 1.05], [1.06, 1.0, 0.92]] },   // Giza: a clear dry afternoon over the desert, a pale dusty haze, the sun in the south-west
+    look: { fog: 0xe3dccd, sun: 0xfff4e0, sunI: 1.3, sky: 0xb6c9da, gnd: 0xb9a786, hemiI: 0.64, tint: [1.02, 1.0, 0.96], sat: 0.94, sunOff: [-60, 80, 50], split: [[0.98, 1.0, 1.03], [1.03, 1.0, 0.96]] },   // Giza: a clear dry afternoon over the desert, a pale dusty haze, the sun in the south-west
     say: 'Giza', rainP: 0.02,   // the desert edge of Cairo: about 25 mm of rain a year on 3-4 days (WMO normals for Cairo), less than Lusail (0.04)
     cloudTh: 0.08,   // clear skies nearly all year: a rare thin cloud darkens the sand only a little
     zivali: { a: ['camel', 'donkey'], t: [], city: true },
