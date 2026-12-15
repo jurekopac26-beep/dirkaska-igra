@@ -1113,7 +1113,27 @@
        the nearest wall within 13 m (its anchor at 7.6 m), else to a slim grey pole behind the barrier or at the street's edge ---- */
     const HANG = (ZD.street && ZD.street.hang) || []; let nHang = 0;
     const SDL = ((ZD.side && ZD.side.lamps) || []).filter(([x, z]) => nrDist(x, z) > 60 && !inBld(x, z) && !onSideSt(x, z));   // (the side streets' lamps on to 150 m, as OSM has them: tools/zurich/side.py)
-    for (const [x, z] of ZD.lamps.concat(SDL)) { if (nrDist(x, z) > 150 || isWater(x, z) || HANG.some(h => Math.hypot(h[0] - x, h[1] - z) < 1)) continue; const nn = nrNear(x, z); if (nn.i >= 0 && nn.dd < 0.8) continue;
+    // the lamps OSM puts on a wall (ZD.street.wall: lamp_mount=wall): on the nearest facade within 4 m (OSM's point on it or just off it), a
+    // wall plate 4.8 m up, a bracket 0.9 m out from the wall and a lantern under its end (dark green as the posts; no post)
+    const WL = []; let nWallL = 0;
+    { const LG = [0.2, 0.26, 0.22], GL = [0.9, 0.88, 0.76];
+      for (const [x, z] of (ZD.street && ZD.street.wall) || []) { if (nrDist(x, z) > 150 || isWater(x, z)) continue;
+        let b = null;   // (the nearest edge of a footprint built: its point, the normal out of the house)
+        for (let i = Math.floor((x - 4) / BHC); i <= Math.floor((x + 4) / BHC); i++) for (let j = Math.floor((z - 4) / BHC); j <= Math.floor((z + 4) / BHC); j++) for (const P of BH.get(i + ',' + j) || []) {
+          const sg = areaP(P) > 0 ? 1 : -1;
+          for (let k = 0; k < P.length; k++) { const p = P[k], q = P[(k + 1) % P.length], dx = q[0] - p[0], dz = q[1] - p[1], l2 = dx * dx + dz * dz; if (l2 < 0.25) continue;
+            const t = Math.max(0.05, Math.min(0.95, ((x - p[0]) * dx + (z - p[1]) * dz) / l2)), wx = p[0] + dx * t, wz = p[1] + dz * t, d = Math.hypot(wx - x, wz - z), l = Math.sqrt(l2);
+            if (d < 4 && (!b || d < b[0])) b = [d, wx, wz, dz / l * sg, -dx / l * sg]; } }
+        if (!b) continue;
+        const [, wx, wz, nx, nz] = b, lx = wx + nx * 0.9, lz = wz + nz * 0.9; if (inBld(wx + nx * 0.3, wz + nz * 0.3) || inBld(lx, lz)) continue;
+        const y = nrGround(lx, lz) + 4.8, a = Math.atan2(nz, nx), g = scen.get(lx, lz);
+        box(g, wx + nx * 0.04, y - 0.3, wz + nz * 0.04, 0.08, 0.55, 0.22, a, LG, LG);   // (the plate, the bracket, its strut, the lantern and its roof)
+        box(g, wx + nx * 0.47, y + 0.02, wz + nz * 0.47, 0.94, 0.06, 0.06, a, LG, LG);
+        for (const sd of [-1, 1]) { const tx = -nz * 0.025, tz = nx * 0.025, A = [wx + nx * 0.06, y - 0.5, wz + nz * 0.06], B = [wx + nx * 0.6, y, wz + nz * 0.6];
+          g.quadO([A[0] - tx, A[1], A[2] - tz], [B[0] - tx, B[1], B[2] - tz], [B[0] + tx, B[1], B[2] + tz], [A[0] + tx, A[1], A[2] + tz], LG, [wx + nx * 0.33 - sd * nx * 0.2, y - 0.25 + sd * 0.2, wz + nz * 0.33 - sd * nz * 0.2]); }
+        box(g, lx, y - 0.62, lz, 0.28, 0.46, 0.28, a, GL, LG, true); cyl(g, lx, y - 0.16, lz, 0.22, 0.14, 4, LG, LG, 0.04);
+        WL.push([x, z]); nWallL++; } }
+    for (const [x, z] of ZD.lamps.concat(SDL)) { if (nrDist(x, z) > 150 || isWater(x, z) || HANG.some(h => Math.hypot(h[0] - x, h[1] - z) < 1) || WL.some(h => Math.hypot(h[0] - x, h[1] - z) < 1)) continue; const nn = nrNear(x, z); if (nn.i >= 0 && nn.dd < 0.8) continue;
       const y = nrGround(x, z), g = scen.get(x, z); cyl(g, x, y, z, 0.09, 5, 5, [0.2, 0.26, 0.22]); box(g, x, y + 5, z, 0.4, 0.6, 0.4, 0, [0.9, 0.88, 0.76], [0.2, 0.26, 0.22]); CR.avoid(x, z, 0.4); }
     { const wc = [0.16, 0.16, 0.17], pc = [0.42, 0.44, 0.45], LB = [0.58, 0.6, 0.62], GLW = [0.96, 0.93, 0.8];
       const wire = (g, a, b, r) => { const dx = b[0] - a[0], dz = b[2] - a[2], l = Math.hypot(dx, dz) || 1, ux = -dz / l * r, uz = dx / l * r, inn = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
@@ -1424,7 +1444,7 @@
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
     scen.addTo(sceneryGroup, matV, true, true); scenN.addTo(sceneryGroup, matV, false, true);
     crowdFinish(CR, root, out);
-    out.stats = { bridgeS: BR.map(([a, b]) => [Math.round(a), Math.round(b)]), deckMerged: merged.size, deckW: Math.round(nDeckW), tiles: nTiles, pavement: nVs, trees: nTrees, treeKinds: nTrK, osmCrowns: nOsmCrown, lcTrees: nLcT, streetTrees: nStreetT, buildings: nBld, canopies: nCan, nbHeights: nNbH, roofs: nRoof.slice(1), flatOutline: nFlatP, flatCover: nFlatK, landmarks: nMark, markParts: nPart, gableWindows: nEnd, benches: nBench, fountains: nFount, hungLamps: nHang, signals: nSig, bollards: nBoll, bikeStands: nBike, platforms: nPlat, bins: nBin, postBoxes: nPost, signs: nSign, hydrants: nHyd, barriers: nBarr, quays: nQuay, streets: nStreet, tramRails: nTramS, sideCross: nCrossS, portals: nPortal, footways: nFoot, pedAreas: nPed, sideWires: nWireS, sideLines: nLineS, sideKerbs: nKerbS, sideLamps: SDL.length, sideTrees: nSideT, boats: nBoat, poles: nPole, fans: nFans, facades: { styles: nSty, osmColour: nCol, osmLevels: nLv, osmRoofColour: nRc, osmRoofLevels: nRl, osmRoofMaterial: nRm, roofCover: nTk, dormers: nDorm, arcadeWalls: nArc } };   // (read by the tests)
+    out.stats = { bridgeS: BR.map(([a, b]) => [Math.round(a), Math.round(b)]), deckMerged: merged.size, deckW: Math.round(nDeckW), tiles: nTiles, pavement: nVs, trees: nTrees, treeKinds: nTrK, osmCrowns: nOsmCrown, lcTrees: nLcT, streetTrees: nStreetT, buildings: nBld, canopies: nCan, nbHeights: nNbH, roofs: nRoof.slice(1), flatOutline: nFlatP, flatCover: nFlatK, landmarks: nMark, markParts: nPart, gableWindows: nEnd, benches: nBench, fountains: nFount, hungLamps: nHang, wallLamps: nWallL, signals: nSig, bollards: nBoll, bikeStands: nBike, platforms: nPlat, bins: nBin, postBoxes: nPost, signs: nSign, hydrants: nHyd, barriers: nBarr, quays: nQuay, streets: nStreet, tramRails: nTramS, sideCross: nCrossS, portals: nPortal, footways: nFoot, pedAreas: nPed, sideWires: nWireS, sideLines: nLineS, sideKerbs: nKerbS, sideLamps: SDL.length, sideTrees: nSideT, boats: nBoat, poles: nPole, fans: nFans, facades: { styles: nSty, osmColour: nCol, osmLevels: nLv, osmRoofColour: nRc, osmRoofLevels: nRl, osmRoofMaterial: nRm, roofCover: nTk, dormers: nDorm, arcadeWalls: nArc } };   // (read by the tests)
     return out;
   }
 

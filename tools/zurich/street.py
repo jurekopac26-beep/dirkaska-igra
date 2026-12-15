@@ -7,12 +7,13 @@ and the drinking fountains (amenity=drinking_water; the town's many troughs with
 (amenity=waste_basket), the post boxes (amenity=post_box), the give way and stop signs (highway=give_way, highway=stop: the way the traffic
 they face goes, by OSM's direction=forward/backward on the way, else toward the junction next to them) and the walls, hedges, fences and
 railings (barrier=wall, city_wall, retaining_wall, hedge, fence, railing, handrail: the parts of them within REACH, OSM's height where it has one);
-since the sixth round the fire hydrants (emergency=fire_hydrant; the pillar ones, fire_hydrant:type=underground left out: only a lid).
+since the sixth round the fire hydrants (emergency=fire_hydrant; the pillar ones, fire_hydrant:type=underground left out: only a lid) and the
+lamps on the walls of the houses (highway=street_lamp with lamp_mount=wall or support=wall_mounted).
     python3 -I tools/zurich/street.py <folder with OSM .osm/.xml extracts of the route>   ->   tools/zurich/zurich-street.json
 {"bench": [[x, z, a], ...], "fount": [[x, z, a], ...], "canopy": [bld index, ...], "hang": [[x, z, a], ...], "sig": [[x, z, a], ...],
 "boll": [x, z, x, z, ...], "bike": [[x, z, a, stands], ...], "plat": [[closed 1 / 0, x, z, x, z, ...], ...], "bin": [x, z, x, z, ...],
 "post": [[x, z, a], ...], "sign": [[x, z, 0 give way / 1 stop, the traffic's angle], ...], "barr": [[0 wall, 1 retaining wall, 2 hedge, 3 fence,
-5 railing, OSM's height or 0, x, z, x, z, ...], ...], "hyd": [[x, z, a, 0 grey / 1 light grey], ...]} (metres, the route's frame; a: the
+5 railing, OSM's height or 0, x, z, x, z, ...], ...], "hyd": [[x, z, a, 0 grey / 1 light grey], ...], "wall": [[x, z], ...] the lamps on a wall} (metres, the route's frame; a: the
 angle of the bench's long side (x toward z), the seat facing +90° of it; OSM's direction tag where it has one, else along the nearest path or
 street within 8 m, facing it; a fountain's trough, a hung lamp's street, a signal's street and a row of bicycle stands along the nearest way;
 the stands: OSM's capacity / 2, 2-8, else 4; the signals within 8 m of each other one; a hydrant's outlets along the nearest way; its colour
@@ -75,7 +76,7 @@ def main(raw):
                     t = max(0.0, min(1.0, ((x - ax) * dx + (z - az) * dz) / l2)); qx, qz = ax + dx * t - x, az + dz * t - z; d = math.hypot(qx, qz)
                     if d < 8 and (best is None or d < best[0]): best = (d, math.atan2(dz, dx), 1 if (-dz * qx + dx * qz) > 0 else -1)
         return best
-    out = {'bench': [], 'fount': [], 'hang': [], 'sig': [], 'boll': [], 'bike': [], 'plat': [], 'bin': [], 'post': [], 'sign': [], 'barr': [], 'hyd': []}
+    out = {'bench': [], 'fount': [], 'hang': [], 'sig': [], 'boll': [], 'bike': [], 'plat': [], 'bin': [], 'post': [], 'sign': [], 'barr': [], 'hyd': [], 'wall': []}
     W = {}   # (the ways each node is on: a sign's way, the junctions)
     for w, refs in enumerate(ways):
         for r in refs: W.setdefault(r, set()).add(w)
@@ -99,6 +100,7 @@ def main(raw):
         sg = seg(x, z); a = 0.0
         if t.get('highway') == 'street_lamp':
             if (t.get('lamp_mount') == 'suspended' or t.get('support') in ('wire', 'suspended')) and sg: out['hang'].append([r1(x), r1(z), r2(sg[1])])
+            elif t.get('lamp_mount') == 'wall' or t.get('support') == 'wall_mounted': out['wall'].append([r1(x), r1(z)])
             continue
         if t.get('highway') == 'traffic_signals':
             if sg and all(math.hypot(x - q[0], z - q[1]) > 8 for q in out['sig']): out['sig'].append([r1(x), r1(z), r2(sg[1])])
@@ -158,7 +160,7 @@ def main(raw):
     out['canopy'].sort()
     dst = os.path.join(HERE, 'zurich-street.json')
     json.dump(out, open(dst, 'w'), separators=(',', ':'))
-    print('wrote', dst, ';', len(out['bench']), 'benches,', len(out['fount']), 'drinking fountains,', len(out['canopy']), 'open roofs,', len(out['hang']), 'hung lamps,',
+    print('wrote', dst, ';', len(out['bench']), 'benches,', len(out['fount']), 'drinking fountains,', len(out['canopy']), 'open roofs,', len(out['hang']), 'hung lamps,', len(out['wall']), 'wall lamps,',
           len(out['sig']), 'signals,', len(out['boll']) // 2, 'bollards,', len(out['bike']), 'bicycle parkings,', len(out['plat']), 'platforms,',
           len(out['bin']) // 2, 'waste baskets,', len(out['post']), 'post boxes,', len(out['sign']), 'signs,', len(out['hyd']), 'hydrants,', len(out['barr']), 'walls and fences (',
           sum(len(b) // 2 - 2 for b in out['barr']), 'points)')
