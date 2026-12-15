@@ -4,12 +4,20 @@
 //    before: two grey bands of packed snow on the racing line (the wheels of the left and right side), the snow light between them and
 //    beside them, thinner at the edges. One mesh over the race's road (one draw call), built the first time snow or hail falls; its
 //    opacity follows the depth and the piece's strength (it comes and goes with the snow). Hail lies on the road thinly (no tracks).
+//    A layer and deep snow hide the road's centre line (a strip of the mesh over it, its alpha raised by the depth: COVER); a dusting
+//    and hail leave it showing through, as the road.
 //  - hail: a crack in the top-left of the screen at the first hail that stays to the end of the race (a canvas over the game, drawn once).
 // The grip of it: VremeUrnik.grip (game.js, Race.cold.gk)
 (function (root) {
   'use strict';
   const DEPTH = [0, 0.42, 0.74, 0.94], HAIL = 0.22;   // the mesh's opacity by the snow's depth, the hail's
-  let mesh = null, crack = null, cracked = false;
+  const COVER = [0, 0.42, 0.97, 1], MID = 0.4;   // the snow's opacity over the centre line by its depth; the strip's half width, m
+  let mesh = null, crack = null, cracked = false, covered = -1;
+  function cover(M, d) {   // the strip's alpha for the depth d (times the mesh's opacity: COVER[d], never over 1)
+    const c = M.geometry.attributes.color, k = d > 0 ? COVER[d] / DEPTH[d] : 1;
+    for (const v of M.userData.mid) c.setW(v, k);
+    c.needsUpdate = true; covered = d;
+  }
   function reset() {
     cracked = false; if (crack) crack.style.display = 'none';
     if (mesh) mesh.visible = false;
@@ -17,13 +25,14 @@
   function build(T, world, scene) {
     const THREE = root.THREE, N = T.N, st = Math.max(1, Math.ceil(N / 6000)), n = Math.ceil(N / st) + (T.open ? 0 : 1);
     const S = [1, 0.97, 1.0], R = [0.56, 0.58, 0.62];   // the snow (a little blue in it), the tracks' packed snow
-    const pos = [], col = [], idx = [], bk = { dy: 0, sl: 0 };
+    const pos = [], col = [], idx = [], mid = [], bk = { dy: 0, sl: 0 };
     for (let j = 0; j < n; j++) {
       const i = Math.min(N - 1, (j * st) % N), w = T.wAt(i), rl = T.rl ? Math.max(-w + 1.3, Math.min(w - 1.3, T.rl[i])) : 0;
       // across the road: [offset, alpha, track?]: the edge thin, the snow, a track (0.55 m wide) at ±0.8 m from the line, between them snow
-      const C = [[-w - 0.25, 0], [-w + 0.35, 0.8], [rl - 1.15, 1], [rl - 0.8, 0.9, 1], [rl - 0.45, 1], [rl + 0.45, 1], [rl + 0.8, 0.9, 1], [rl + 1.15, 1], [w - 0.35, 0.8], [w + 0.25, 0]];
+      const C = [[-w - 0.25, 0], [-w + 0.35, 0.8], [rl - 1.15, 1], [rl - 0.8, 0.9, 1], [rl - 0.45, 1], [rl + 0.45, 1], [rl + 0.8, 0.9, 1], [rl + 1.15, 1], [w - 0.35, 0.8], [w + 0.25, 0], [-MID, 1, 0, 1], [MID, 1, 0, 1]];
       C.sort((a, b) => a[0] - b[0]);
-      for (const [o, a, t] of C) {
+      for (const [o, a, t, m] of C) {
+        if (m) mid.push(pos.length / 3);
         let y = (T.hasElev && T.hy ? T.hy[i] : 0) + 0.04;
         if (T.bank) y += T.bankAt(i * T.ds, o, bk).dy;
         pos.push(T.px[i] + T.nx[i] * o, y, T.pz[i] + T.nz[i] * o);
@@ -35,7 +44,7 @@
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 4)); g.setIndex(idx);
     g.computeVertexNormals();
     const m = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
-    const M = new THREE.Mesh(g, m); M.name = 'vreme-sneg'; M.receiveShadow = true; M.renderOrder = 2.5; M.matrixAutoUpdate = false; M.userData = { T, world };
+    const M = new THREE.Mesh(g, m); M.name = 'vreme-sneg'; M.receiveShadow = true; M.renderOrder = 2.5; M.matrixAutoUpdate = false; M.userData = { T, world, mid };
     scene.add(M); return M;
   }
   function drawCrack() {   // a stone's hit: a small star of short cracks and longer ones running out of it, branching, rings between them
@@ -64,10 +73,11 @@
     if (!T || !scene || !w) return;
     const s = Math.max(0, Math.min(1, +w.s || 0)), op = w.snow ? DEPTH[w.snow] * s : w.hail ? HAIL * s : 0;
     if (mesh && (mesh.userData.T !== T || mesh.userData.world !== world)) { scene.remove(mesh); mesh.geometry.dispose(); mesh.material.dispose(); mesh = null; }
-    if (op > 0.01 && !mesh && root.THREE) mesh = build(T, world, scene);
+    if (op > 0.01 && !mesh && root.THREE) { mesh = build(T, world, scene); covered = -1; }
+    if (mesh && op > 0.01 && covered !== (w.snow | 0)) cover(mesh, w.snow | 0);
     if (mesh) { mesh.visible = op > 0.01; mesh.material.opacity = op; }
     if (w.hail && s > 0.3 && !cracked && typeof document !== 'undefined') { cracked = true; if (!crack) crack = drawCrack(); crack.style.display = 'block'; }
   }
-  const api = { DEPTH, HAIL, reset, step, get info() { return { snow: !!mesh && mesh.visible, opacity: mesh ? +mesh.material.opacity.toFixed(3) : 0, verts: mesh ? mesh.geometry.attributes.position.count : 0, crack: cracked }; } };
+  const api = { DEPTH, HAIL, COVER, reset, step, get info() { return { snow: !!mesh && mesh.visible, opacity: mesh ? +mesh.material.opacity.toFixed(3) : 0, mid: mesh && covered > 0 ? +(COVER[covered] / DEPTH[covered] * mesh.material.opacity).toFixed(3) : 0, verts: mesh ? mesh.geometry.attributes.position.count : 0, crack: cracked }; } };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.VremeUcinki = api;
 })(typeof window !== 'undefined' ? window : this);
