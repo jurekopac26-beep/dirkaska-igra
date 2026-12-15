@@ -82,7 +82,16 @@
     M.b = d; return M; }
   let MB = null, MG = null, MF = null;
   const SAND = [0.56, 0.5, 0.42], WET = [0.36, 0.33, 0.29], MOWN = [0.36, 0.52, 0.18], WORN = [0.55, 0.47, 0.33];
-  LOOK.gcol = (x, z, A, c) => {
+  // the band between the asphalt and the barrier (dd 0) and the first metre past it: not a lawn but the floor under the band's grass and bushes
+  // (OSM natural=wood up to the road): shaded olive, leaf litter and patches of the island's red-brown clay (an assumption: no source
+  // gives the soil's colour by the road; docs/proge/canaries-raziskava.md), in patches of a few metres
+  const LITTER = [0.25, 0.35, 0.13], CLAY = [0.45, 0.33, 0.22];
+  const vh = (i, j, c) => { let h = Math.imul(i | 0, 73856093) ^ Math.imul(j | 0, 19349663) ^ Math.imul(c, 83492791); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+  const vn = (x, z, c) => { const i = Math.floor(x), j = Math.floor(z), u = x - i, v = z - j, su = u * u * (3 - 2 * u), sv = v * v * (3 - 2 * v);
+    return (vh(i, j, c) * (1 - su) + vh(i + 1, j, c) * su) * (1 - sv) + (vh(i, j + 1, c) * (1 - su) + vh(i + 1, j + 1, c) * su) * sv; };
+  LOOK.gcol = (x, z, A, c, dd) => {
+    if (dd != null && dd < 1.5 && A > 2) { const k = (dd <= 0 ? 1 : 1 - dd / 1.5) * Math.min(1, (A - 2) / 1.5), n = vn(x / 4.5, z / 4.5, 3), e = Math.max(0, Math.min(1, (vn(x / 3, z / 3, 7) - 0.66) / 0.14));
+      for (let q = 0; q < 3; q++) c[q] += ((LITTER[q] + (CLAY[q] - LITTER[q]) * e) * (0.88 + 0.24 * n) - c[q]) * k * 0.7; }
     if (!MB) { MB = mask(BEACH, 5); MF = dmask(BEACH, 30); MG = GREENS.map(g => { const R = g.R; let cx = 0, cz = 0, ex = 1, ez = 0, best = 0, el = 0;
       for (const [px, pz] of R) { cx += px; cz += pz; } cx /= R.length; cz /= R.length;
       for (let i = 0; i < R.length; i++) { const [ax, az] = R[i], [bx, bz] = R[(i + 1) % R.length], l = Math.hypot(bx - ax, bz - az); if (l > best) { best = l; ex = (bx - ax) / l; ez = (bz - az) / l; } }
