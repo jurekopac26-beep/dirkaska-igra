@@ -41,6 +41,57 @@
     x.putImageData(img, 0, 0);
     const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
   }
+  // ---- the facades (64 px = one window bay by one storey, tileable; near white, tinted by the walls' vertex colours; the glass bluish, so that
+  // Render's litWindows lights some of it at night: out.winMaps): alt the old town's plaster with sandstone window surrounds and white
+  // casements (no shutters), hist the 19th century's blocks (ashlar lines, tall windows under a cornice, sills on brackets), com the shops' and
+  // offices' stone piers between wide windows; gnd the ground floors, four rows of 64 px (clamped: one storey): 0 a shop front (a stone
+  // fascia and piers, a wide window), 1 an arcade's arch (the shop's window inside it in the shade), 2 rusticated stone with an arched
+  // window, 3 a house's ground floor (a stone plinth, a smaller window) ----
+  function zhFacadeTex() {
+    const mk = (w, h, draw, rep) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'), r = rng(1230 + h + w);
+      const f = (col, a, b, ww, hh) => { x.fillStyle = col; x.fillRect(a, b, ww, hh); };
+      draw(x, f, r); const t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.wrapT = rep ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping; t.anisotropy = 4; return t; };
+    const speck = (f, r, n, a, oy, h) => { for (let q = 0; q < n; q++) f(r() < 0.5 ? 'rgba(0,0,0,' + a + ')' : 'rgba(255,255,255,' + a + ')', r() * 64, (oy || 0) + r() * (h || 64), 1 + r() * 3, 1 + r() * 2); };
+    const glass = (x, f, a, b, w, h) => { const g = x.createLinearGradient(a, b, a + w * 0.6, b + h); g.addColorStop(0, '#7f97b0'); g.addColorStop(0.45, '#5d748e'); g.addColorStop(1, '#4a5f78'); x.fillStyle = g; x.fillRect(a, b, w, h); f('rgba(0,0,0,0.22)', a, b, w, 2); };
+    const alt = mk(64, 64, (x, f, r) => {
+      f('#f3f0e9', 0, 0, 64, 64); speck(f, r, 160, 0.035);
+      f('#d3ccbd', 20, 11, 24, 42); f('rgba(0,0,0,0.12)', 43, 12, 2, 41);           // the sandstone surround
+      glass(x, f, 23, 14, 18, 36); f('#eeebe3', 31, 14, 2, 36); f('#eeebe3', 23, 25, 18, 2); f('#eeebe3', 23, 14, 1, 36); f('#eeebe3', 40, 14, 1, 36);   // white casements, a transom
+      f('#c8c0ae', 18, 50, 28, 3); f('rgba(0,0,0,0.2)', 19, 53, 26, 2);              // the sill
+    }, true);
+    const hist = mk(64, 64, (x, f, r) => {
+      f('#f1ede4', 0, 0, 64, 64); speck(f, r, 120, 0.03);
+      for (let y = 0, k = 0; y < 64; y += 8, k++) { f('rgba(0,0,0,0.07)', 0, y, 64, 1); for (let a = (k % 2) * 16; a < 64; a += 32) f('rgba(0,0,0,0.05)', a, y, 1, 8); }   // ashlar lines
+      f('#e7e1d4', 19, 13, 26, 43); f('rgba(0,0,0,0.1)', 44, 14, 2, 42);
+      glass(x, f, 22, 16, 20, 38); f('#ebe7de', 31, 16, 2, 38); f('#ebe7de', 22, 28, 20, 2);
+      f('#efebe2', 15, 6, 34, 5); f('rgba(0,0,0,0.3)', 15, 11, 34, 2);              // the cornice over the window
+      x.fillStyle = '#ece8df'; x.beginPath(); x.moveTo(16, 6); x.lineTo(32, 1); x.lineTo(48, 6); x.closePath(); x.fill();   // its low pediment
+      f('#ddd6c7', 18, 54, 28, 3); f('#cfc8b8', 20, 57, 3, 3); f('#cfc8b8', 41, 57, 3, 3); f('rgba(0,0,0,0.18)', 18, 60, 28, 1);   // sill on brackets
+    }, true);
+    const com = mk(64, 64, (x, f, r) => {
+      f('#eeeae2', 0, 0, 64, 64); speck(f, r, 120, 0.03);
+      glass(x, f, 7, 9, 50, 40); f('#55565a', 7, 9, 50, 1); for (const a of [23, 39]) f('#5a5b5e', a, 9, 2, 40); f('#5a5b5e', 7, 21, 50, 1);   // the wide window, thin dark frames
+      f('rgba(0,0,0,0.07)', 7, 51, 50, 10); f('rgba(0,0,0,0.18)', 6, 49, 52, 2);   // the spandrel, the sill
+      f('rgba(0,0,0,0.06)', 0, 0, 3, 64); f('rgba(255,255,255,0.18)', 61, 0, 3, 64);   // the piers' edges
+    }, true);
+    const gnd = mk(64, 256, (x, f, r) => {
+      // 0: a shop front
+      f('#dad4c7', 0, 0, 64, 64); f('#3d3f43', 5, 10, 54, 50); glass(x, f, 8, 13, 48, 44); f('#3d3f43', 31, 13, 2, 44);
+      f('rgba(0,0,0,0.25)', 0, 9, 64, 2); f('#8e8a83', 0, 58, 64, 6);
+      // 1: an arcade's arch
+      f('#ddd6c8', 0, 64, 64, 64); x.fillStyle = '#2b2a28'; x.beginPath(); x.moveTo(9, 128); x.lineTo(9, 64 + 30); x.arc(32, 64 + 30, 23, Math.PI, 0); x.lineTo(55, 128); x.closePath(); x.fill();
+      glass(x, f, 15, 64 + 34, 34, 26); f('#2b2a28', 31, 64 + 34, 2, 26);
+      x.strokeStyle = '#efe9dd'; x.lineWidth = 2; x.beginPath(); x.arc(32, 64 + 30, 24, Math.PI, 0); x.stroke(); f('#c9c2b3', 0, 64 + 60, 9, 4); f('#c9c2b3', 55, 64 + 60, 9, 4);
+      // 2: rusticated stone, an arched window
+      f('#e8e3d8', 0, 128, 64, 64); for (let y = 128 + 6; y < 192; y += 8) f('rgba(0,0,0,0.2)', 0, y, 64, 2);
+      x.fillStyle = '#e8e3d8'; x.fillRect(17, 128 + 14, 30, 44); glass(x, f, 19, 128 + 22, 26, 32); x.fillStyle = '#5d748e'; x.beginPath(); x.arc(32, 128 + 22, 13, Math.PI, 0); x.fill();
+      f('#f3efe7', 29, 128 + 6, 6, 7); f('#bdb6a8', 0, 128 + 58, 64, 6);
+      // 3: a house's ground floor
+      f('#f2efe8', 0, 192, 64, 64); speck(f, r, 80, 0.035, 192, 64); f('#d3ccbd', 21, 192 + 12, 22, 30); glass(x, f, 24, 192 + 15, 16, 24); f('#eeebe3', 31, 192 + 15, 2, 24);
+      f('#c8c0ae', 19, 192 + 42, 26, 3); f('#b5aea0', 0, 192 + 50, 64, 14); f('rgba(0,0,0,0.2)', 0, 192 + 50, 64, 2);
+    }, false);
+    return { alt, hist, com, gnd };
+  }
   const flat2 = (fl) => { const p = []; for (let k = 0; k + 1 < fl.length; k += 2) p.push([fl[k], fl[k + 1]]); return p; };
   function obb(pts) {   // the oriented box of a footprint along its longest wall
     let bl = 0, ba = 0, cx = 0, cz = 0; for (const p of pts) { cx += p[0]; cz += p[1]; } cx /= pts.length; cz /= pts.length;
@@ -54,7 +105,7 @@
     const R = rng(1218), N = T.N, ds = T.ds, sStart = T.startS, def = T.def, L = T.len, ZD = ZH_DATA;
     if (!def.dem) { def.dem = ZD.dem; def.lc = ZD.lc; }   // (nrPrep reads the corridor's terrain and land cover from the track)
     const root = new THREE.Group(); scene.add(root);
-    const out = { root, dyn: {}, groundH: nrGround, camFloor: (x, z) => Math.max(nrGround(x, z), LAKE), props: [], farClip: true, ownTex: [] };
+    const out = { root, dyn: {}, groundH: nrGround, camFloor: (x, z) => Math.max(nrGround(x, z), LAKE), props: [], farClip: true, ownTex: [], winMaps: [] };
     const ownTex = (t) => { out.ownTex.push(t); return t; };
     const dS = (s) => ((s - sStart) % L + L) % L, sAt = (d) => ((sStart + d) % L + L) % L;
     nrPrep();
@@ -352,7 +403,15 @@
       }
     });
 
-    const facC = new Chunks(256, true), gplain = new Chunks(256), roofs = new Chunks(256);   // (the walls with windows, the plain ground floors, the roofs)
+    const facC = new Chunks(256, true), roofs = new Chunks(256);   // (the walls with windows: tex.facade's, with shutters; the roofs)
+    const FA = new Chunks(256, true), FH = new Chunks(256, true), FM = new Chunks(256, true), gfl = new Chunks(256, true), ZF = zhFacadeTex();   // (zhFacadeTex's alt, hist, com, gnd)
+    // the arcades along the walls (ZD.fac.arc: OSM's covered=arcade and the covered sidewalks), as segments
+    const ARC = []; for (const fl of (ZD.fac && ZD.fac.arc) || []) { const p = flat2(fl); for (let k = 0; k + 1 < p.length; k++) ARC.push([p[k], p[k + 1]]); }
+    const arcAt = (a, b) => { const mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2, ex = b[0] - a[0], ez = b[1] - a[1], el = Math.hypot(ex, ez) || 1;
+      for (const [p, q] of ARC) { const sx = q[0] - p[0], sz = q[1] - p[1], sl = Math.hypot(sx, sz) || 1; if (Math.abs(ex * sx + ez * sz) / (el * sl) < 0.85) continue;
+        const t = clamp(((mx - p[0]) * sx + (mz - p[1]) * sz) / (sl * sl), 0, 1); if (Math.hypot(mx - p[0] - sx * t, mz - p[1] - sz * t) < 4.5) return true; }
+      return false; };
+    let nArc = 0;
     // the outlines' helpers (the landmarks' and the flat roofs'): the outline without its doubled points, its signed area, moved inwards, a cap on it
     const cleanP = (pts) => { const o = []; for (const p of pts) if (!o.length || Math.hypot(p[0] - o[o.length - 1][0], p[1] - o[o.length - 1][1]) > 0.4) o.push(p);
       while (o.length > 3 && Math.hypot(o[0][0] - o[o.length - 1][0], o[0][1] - o[o.length - 1][1]) < 0.4) o.pop(); return o; };
@@ -435,27 +494,36 @@
           g.quadO(at(a, 30.5), at(b, 30.5), at(b, 36), at(a, 36), GL, inn); g.triO(at(a, 36), at(b, 36), at((a + b) / 2, 37.2), GL, inn); }
         box(g, o.x, y + 79.6, o.z, 0.16, 3.2, 0.16, o.ang, [0.3, 0.32, 0.3], [0.3, 0.32, 0.3]);
       } else if (/uradna hiša/.test(lab)) {   // the town's office buildings (OSM, public): pale plaster, rows of windows, a steep tile roof
-        const fac = facC.get(o.x, o.z); wallsOf(fac, m.pts, y, 17, [0.9, 0.87, 0.8], 3.6, false);
+        const fac = FH.get(o.x, o.z); wallsOf(fac, m.pts, y, 17, [0.9, 0.87, 0.8], 3.6, 2);
         gable(g, o.x, y + 17, o.z, o.L + 0.4, o.W + 0.4, Math.min(8, o.W * 0.4), o.ang, TILEB, [0.9, 0.87, 0.8]);
       } else if (/ob reki|Majhna cerkev|Cerkev na trgu/.test(lab)) {   // a small church: a late-Gothic hall, a ridge turret
         box(g, o.x, y, o.z, o.L, 12, o.W, o.ang, [0.86, 0.82, 0.74], null, true); gable(g, o.x, y + 12, o.z, o.L + 0.4, o.W + 0.4, Math.min(7, o.W * 0.5), o.ang, TILEB, [0.86, 0.82, 0.74]);
         cone(g, o.x, y + 12 + Math.min(7, o.W * 0.5) - 0.5, o.z, 1.2, 7, 6, COPPER, COPPER, 0);
       } else if (!partOf.has(m.k)) {   // the art museum, the theatre (and the opera house, but OSM draws it in parts: below): a pale block with a shallow roof
-        const fac = facC.get(o.x, o.z); wallsOf(fac, m.pts, y, 20, [0.94, 0.92, 0.86], 4.6, false);
+        const fac = FH.get(o.x, o.z); wallsOf(fac, m.pts, y, 20, [0.94, 0.92, 0.86], 4.6, 2);
         box(g, o.x, y + 20, o.z, o.L * 0.96, 2.5, o.W * 0.96, o.ang, [0.5, 0.56, 0.54], [0.45, 0.52, 0.5]);
       }
     }
 
-    /* ---- the buildings (OSM within 140 m): the town's tall houses and the shops, plaster in pastels with rows of windows
-       (tex.facade), a stone-coloured ground floor, steep brown tile roofs (copper or slate now and then); the big blocks flat roofed ---- */
-    function wallsOf(g, pts, y0, H, col, bay, shop) {
-      const cx = pts.reduce((a, p) => a + p[0], 0) / pts.length, cz = pts.reduce((a, p) => a + p[1], 0) / pts.length, inside = [cx, y0 + H / 2, cz], G0 = shop ? 4.2 : 0;
-      const base = col.map(v => v * 0.78), fl = (H - G0) / 3.3;
+    /* ---- the buildings (OSM within 140 m): the town's tall houses and the shops in their quarters' facades (zhFacadeTex: the old town's
+       plaster, the 19th century's blocks, the shops' and offices' piers; tex.facade's shutters on the hill), the ground floors' shop fronts,
+       arcades, rusticated stone or plinths, steep brown tile roofs (slate on the 19th century's mansards, copper now and then); the big blocks
+       flat roofed ---- */
+    // a house's walls: its ground floor (gf: a row of ZF.gnd, 0 a shop front, 2 rusticated, 3 a plinth; -1 none, the windows down to the
+    // street; an arcade's arches where one runs along the wall) and its storeys above in rows of windows (lv: OSM's building:levels, the
+    // ground floor among them; 0 or a storey under 2.4 m or over 5.5 m: the height / 3.3 m)
+    function wallsOf(g, pts, y0, H, col, bay, gf, lv) {
+      if (gf === true) gf = 0; else if (gf === false || gf == null) gf = -1;
+      let G0 = gf < 0 ? 0 : gf === 3 ? 3.6 : 4.2; if (H - G0 < 2.6) { gf = -1; G0 = 0; }
+      const cx = pts.reduce((a, p) => a + p[0], 0) / pts.length, cz = pts.reduce((a, p) => a + p[1], 0) / pts.length, inside = [cx, y0 + H / 2, cz];
+      const nf = lv > 0 ? lv - (G0 > 0 ? 1 : 0) : 0, fl = nf > 0 && (H - G0) / nf > 2.4 && (H - G0) / nf < 5.5 ? nf : Math.max(1, Math.round((H - G0) / 3.3)), gc = gf === 0 ? col.map(v => Math.min(1, v * 0.97)) : col;
       for (let k = 0; k < pts.length; k++) {
         const a = pts[k], b = pts[(k + 1) % pts.length], len = Math.hypot(b[0] - a[0], b[1] - a[1]); if (len < 0.4) continue;
         const bays = Math.max(1, Math.round(len / bay));
-        if (shop) gplain.get(cx, cz).quadO([a[0], y0 - 0.5, a[1]], [b[0], y0 - 0.5, b[1]], [b[0], y0 + G0, b[1]], [a[0], y0 + G0, a[1]], base, inside);
-        g.quadO([a[0], y0 + G0, a[1]], [b[0], y0 + G0, b[1]], [b[0], y0 + H, b[1]], [a[0], y0 + H, a[1]], col, inside, [[0, 0], [bays, 0], [bays, Math.max(1, Math.round(fl))], [0, Math.max(1, Math.round(fl))]]);
+        if (gf >= 0) { const row = ARC.length && len > 3 && arcAt(a, b) ? 1 : gf, v0 = 1 - (row + 1) / 4 + 0.004, v1 = 1 - row / 4 - 0.004, gb = Math.max(1, Math.round(len / (row === 1 ? 3.8 : bay)));
+          if (row === 1) nArc++;
+          gfl.get(cx, cz).quadO([a[0], y0 - 0.5, a[1]], [b[0], y0 - 0.5, b[1]], [b[0], y0 + G0, b[1]], [a[0], y0 + G0, a[1]], gc, inside, [[0, v0], [gb, v0], [gb, v1], [0, v1]]); }
+        g.quadO([a[0], y0 + G0, a[1]], [b[0], y0 + G0, b[1]], [b[0], y0 + H, b[1]], [a[0], y0 + H, a[1]], col, inside, [[0, 0], [bays, 0], [bays, fl], [0, fl]]);
       }
     }
     // a hipped roof (Walmdach: the ridge along the longer side, the ends sloped as steeply as the sides; a square one is a pyramid), in
@@ -525,8 +593,34 @@
         if (inPoly(Q, x, z) && inPoly(Q, x + 1.6, z) && inPoly(Q, x - 1.6, z) && inPoly(Q, x, z + 1.6) && inPoly(Q, x, z - 1.6)) box(g, x, top, z, 3 + 2 * crH(bx, bz, 22 + q), 2.2, 2.4, ang, [0.6, 0.6, 0.58], [0.48, 0.48, 0.47]); }
       return true;
     }
-    const PAL = [[0.96, 0.92, 0.84], [0.94, 0.88, 0.76], [0.92, 0.84, 0.74], [0.9, 0.9, 0.86], [0.86, 0.88, 0.84], [0.96, 0.86, 0.8], [0.88, 0.84, 0.8], [0.95, 0.94, 0.9], [0.84, 0.86, 0.9], [0.92, 0.8, 0.66]];
     const RF = [[0.48, 0.27, 0.2], [0.42, 0.24, 0.19], [0.54, 0.32, 0.24], [0.46, 0.3, 0.26], [0.35, 0.36, 0.38], [0.38, 0.56, 0.48]];
+    // the facades by OSM (ZD.fac, tools/zurich/facade.py): building:colour, building:material, roof:colour, building:levels and start_date
+    // where they are tagged (along the route the colour of 7 houses, the levels of 541), the quarter (OSM's admin_level 10) for the rest.
+    // Untagged, a house takes its quarter's and its age's look (docs/proge/zurich.md, Približki): the style, 0 tex.facade (shutters: the
+    // hill's houses and villas), 1 alt (the old town's plaster, sandstone surrounds), 2 hist (the 19th century's sandstone blocks), 3 com
+    // (the 20th century's shops and offices); the colour from the style's palette; the ground floor a shop front, an arcade, rusticated
+    // stone or a plinth
+    const FAC = ZD.fac || {}, FQ = FAC.q || '', FLV = FAC.lv || '', FY = FAC.yr || {}, FCOL = FAC.col || {}, FRC = FAC.rcol || {}, FMAT = FAC.mat || {};
+    const hexC = (h) => /^[0-9a-f]{6}$/i.test(h || '') ? [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16) / 255) : null;
+    const lvOf = (n) => { const c = FLV[n] || '0'; return c >= 'a' ? c.charCodeAt(0) - 87 : +c; };
+    const PALS = [
+      [[0.96, 0.95, 0.9], [0.96, 0.92, 0.8], [0.95, 0.9, 0.74], [0.92, 0.88, 0.82], [0.9, 0.9, 0.86], [0.94, 0.86, 0.78]],   // the hill: white, cream, light yellow, light grey, a pale salmon
+      [[0.92, 0.78, 0.52], [0.95, 0.86, 0.66], [0.94, 0.75, 0.62], [0.95, 0.84, 0.8], [0.8, 0.86, 0.74], [0.86, 0.86, 0.84], [0.96, 0.95, 0.92],
+        [0.96, 0.92, 0.8], [0.78, 0.83, 0.88], [0.86, 0.62, 0.5]],   // the old town: ochre, light ochre, salmon, pale pink, pale green, light grey, white, cream, grey-blue, terracotta
+      [[0.8, 0.8, 0.72], [0.84, 0.82, 0.72], [0.86, 0.8, 0.68], [0.93, 0.89, 0.8], [0.86, 0.85, 0.82], [0.9, 0.84, 0.72]],   // the 19th century: grey-green and warm sandstone, cream, light grey, buff
+      [[0.9, 0.88, 0.83], [0.8, 0.8, 0.79], [0.93, 0.92, 0.89], [0.84, 0.82, 0.78], [0.86, 0.84, 0.8]]];   // the shops and offices: light stone, greys
+    const styleOf = (n, x, z, kind) => {
+      const m = FMAT[n]; if (m === 3 || m === 5 || m === 7) return 3; if (m === 2) return 2;
+      if (kind === 1 || kind === 2 || kind === 3) return 2;
+      const y = parseInt(FY[n]) || 0, q = +FQ[n] || 0, h = crH(x, z, 31);
+      if (y >= 1935) return 3; if (y && y < 1840) return q === 5 ? 0 : 1; if (y) return q === 1 && h < 0.3 ? 1 : 2;
+      if (q === 1) return kind === 5 || kind === 6 ? (h < 0.5 ? 2 : 1) : h < 0.68 ? 1 : 0;   // the old town (Rathaus, Lindenhof)
+      if (q === 2) return h < 0.6 ? 2 : 3;   // the City (Bahnhofstrasse)
+      if (q === 3) return kind === 6 || h < 0.6 ? 2 : 0;   // the Hochschulen
+      if (q === 4) return kind === 5 ? 3 : h < 0.75 ? 2 : 0;   // the lake (Mühlebach, Seefeld: Utoquai's blocks)
+      return h < 0.65 ? 0 : 1;   // the hill (Hottingen, Fluntern, Hirslanden, Oberstrass)
+    };
+    const FS = [facC, FA, FH, FM], nSty = [0, 0, 0, 0]; let nCol = 0, nLv = 0, nRc = 0;
     const outOf = new Map(ZD.out.map(([k, fl]) => [k, flat2(fl)]));
     const BH = new Map(), BHC = 24;   // the footprints built, hashed (where the street trees and the poles may not stand)
     const bhPush = (pts) => { let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const [x, z] of pts) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
@@ -582,15 +676,19 @@
       const hk = crH(bx, bz, 11), area = Lb * Wb, small = kind === 4 || area < 30;
       const hN = Hb > 3 || small || !homeK(kind) ? 0 : nbH(bx, bz); if (hN) nNbH++;
       const H = Hb > 3 ? Hb : hN ? hN * (0.92 + hk * 0.16) : small ? 3.5 + hk * 2 : kind === 5 ? 18 + hk * 6 : kind === 6 ? 16 + hk * 6 : kind === 1 ? 14 : 13 + hk * 6;
-      const col = vary(PAL[Math.floor(crH(bx, bz, 12) * PAL.length)], R, 0.04), shop = !small && (kind === 5 || nrDist(bx, bz) < 30);
-      y0 -= 0.2; wallsOf(facC.get(bx, bz), pts, y0, H, col, kind === 5 ? 4.2 : 3.4, shop);
+      const st = styleOf(n, bx, bz, kind), oc = hexC(FCOL[n]), mt = FMAT[n], q = +FQ[n] || 0, PS = PALS[st], lv = lvOf(n), hg = crH(bx, bz, 32);
+      const col = oc ? oc : mt === 4 ? vary([0.7, 0.44, 0.34], R, 0.04) : vary(PS[Math.floor(crH(bx, bz, 12) * PS.length)], R, 0.03), fg = FS[st].get(bx, bz);
+      const gf = small ? -1 : kind === 5 ? 0 : nrDist(bx, bz) < 30 && q !== 5 ? (st === 2 && hg < 0.4 ? 2 : 0) : st === 2 ? 2 : st === 3 ? 0 : 3;
+      if (oc) nCol++; if (lv) nLv++; nSty[st]++;
+      y0 -= 0.2; wallsOf(fg, pts, y0, H, col, kind === 5 || st === 3 ? 4.2 : st === 2 ? 3.8 : 3.4, gf, lv);
       const o = outOf.has(n) || cut ? obb(pts) : { x: bx, z: bz, L: Lb, W: Wb, ang };
       const big = area > 900 || kind === 5 && area > 500, rg = roofs.get(bx, bz), rs = roofOf(n, bx, bz, big, small, kind);
-      if (rs === 4 && flatR(rg, facC.get(bx, bz), pts, y0 + H, col, bx, bz)) nFlatP++;
+      if (rs === 4 && flatR(rg, fg, pts, y0 + H, col, bx, bz)) nFlatP++;
       else if (rs === 4) { const rc = [0.5, 0.5, 0.5]; box(rg, o.x, y0 + H - 0.2, o.z, o.L * 0.98, 0.8, o.W * 0.98, o.ang, col.map(v => v * 0.9), rc); if (area > 150) box(rg, o.x, y0 + H + 0.6, o.z, o.L * 0.7, 2.6, o.W * 0.7, o.ang, [0.44, 0.45, 0.46], [0.4, 0.4, 0.42]); }
-      else { const rc = RF[Math.floor(crH(bx, bz, 14) * (crH(bx, bz, 15) < 0.85 ? 4 : RF.length))], rh = Math.min(8, Math.min(o.L, o.W) * (0.38 + hk * 0.12));
+      else { const orc = hexC(FRC[n]), rc = orc ? orc.map((v, i) => (v + RF[0][i]) / 2) : st === 2 && rs === 3 && crH(bx, bz, 33) < 0.7 ? vary(RF[4], R, 0.03) : RF[Math.floor(crH(bx, bz, 14) * (crH(bx, bz, 15) < 0.85 ? 4 : RF.length))], rh = Math.min(8, Math.min(o.L, o.W) * (0.38 + hk * 0.12));
+        if (orc) nRc++;   // (OSM's roof:colour: its 'maroon' halfway to the tiles' red brown, the plain name's colour too bright for a tile)
         if (rs === 2 || rs === 5) hipR(rg, o.x, y0 + H, o.z, o.L + 0.5, o.W + 0.5, rh, o.ang, rc);
-        else if (rs === 3) mansR(rg, facC.get(bx, bz), o.x, y0 + H, o.z, o.L + 0.4, o.W + 0.4, o.ang, rc, col);
+        else if (rs === 3) mansR(rg, fg, o.x, y0 + H, o.z, o.L + 0.4, o.W + 0.4, o.ang, rc, col);
         else gable(rg, o.x, y0 + H, o.z, o.L + 0.5, o.W + 0.5, Math.min(8, o.W * (0.38 + hk * 0.12)), o.ang, rc, col); }
       nRoof[rs]++;
       bhPush(pts); CR.block(o.x, o.z, o.L, o.W, o.ang); exclPush(o.x, o.z, Math.max(o.L, o.W) / 2 + 1.5); nBld++;
@@ -601,15 +699,17 @@
     for (const [k, h0, h1, rs, rh, fl] of ZD.parts || []) {
       const m = marks.find(q => q.k === k), P = cleanP(flat2(fl)); if (!m || m.y0 == null || P.length < 3) continue;
       const o = obb(P), y = m.y0, eave = h1 - (rs && rs !== 4 ? rh : 0), col = [0.92, 0.88, 0.77], RC = [0.42, 0.44, 0.47], rg = roofs.get(o.x, o.z);
-      if (eave - h0 > 0.25) wallsOf(facC.get(o.x, o.z), P, y + h0, eave - h0, col, 4.6, false);
-      if (rs === 3) mansR(rg, facC.get(o.x, o.z), o.x, y + eave, o.z, o.L + 0.3, o.W + 0.3, o.ang, RC, col);
+      if (eave - h0 > 0.25) wallsOf(FH.get(o.x, o.z), P, y + h0, eave - h0, col, 4.6, h0 < 0.5 ? 2 : -1, 0);
+      if (rs === 3) mansR(rg, FH.get(o.x, o.z), o.x, y + eave, o.z, o.L + 0.3, o.W + 0.3, o.ang, RC, col);
       else if (rs === 2 || rs === 5) hipR(rg, o.x, y + eave, o.z, o.L + 0.3, o.W + 0.3, rh, o.ang, RC);
       else if (rs === 1) gable(rg, o.x, y + eave, o.z, o.L + 0.3, o.W + 0.3, rh, o.ang, RC, col);
       else capP(rg, P, y + h1, [0.62, 0.61, 0.58]);
       nPart++;
     }
-    const facMat = hjCutMat(new THREE.MeshLambertMaterial({ map: tex.facade, vertexColors: true }), cut), matB = hjCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut);
-    facC.addTo(root, facMat, true, true); gplain.addTo(root, matB, true, true); roofs.addTo(root, matB, true, true);
+    const fMat = (t) => hjCutMat(new THREE.MeshLambertMaterial({ map: t, vertexColors: true }), cut), matB = hjCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut);
+    for (const t of [ZF.alt, ZF.hist, ZF.com, ZF.gnd]) { ownTex(t); out.winMaps.push(t); }   // (their windows lit at night: Render's litWindows)
+    facC.addTo(root, fMat(tex.facade), true, true); FA.addTo(root, fMat(ZF.alt), true, true); FH.addTo(root, fMat(ZF.hist), true, true); FM.addTo(root, fMat(ZF.com), true, true);
+    gfl.addTo(root, fMat(ZF.gnd), true, true); roofs.addTo(root, matB, true, true);
 
     /* ---- the other streets within 150 m, as OSM has them (everything the chase camera sees between the houses): each at its width (OSM's
        width, else its lanes × 3.2 m, else by its class), in its surface (asphalt; setts, slabs, concrete, gravel), a kerb each side where
@@ -902,7 +1002,7 @@
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
     scen.addTo(sceneryGroup, matV, true, true);
     crowdFinish(CR, root, out);
-    out.stats = { bridgeS: BR.map(([a, b]) => [Math.round(a), Math.round(b)]), deckMerged: merged.size, deckW: Math.round(nDeckW), tiles: nTiles, trees: nTrees, streetTrees: nStreetT, buildings: nBld, canopies: nCan, nbHeights: nNbH, roofs: nRoof.slice(1), flatOutline: nFlatP, landmarks: nMark, markParts: nPart, benches: nBench, fountains: nFount, quays: nQuay, streets: nStreet, tramRails: nTramS, boats: nBoat, poles: nPole, fans: nFans };   // (read by the tests)
+    out.stats = { bridgeS: BR.map(([a, b]) => [Math.round(a), Math.round(b)]), deckMerged: merged.size, deckW: Math.round(nDeckW), tiles: nTiles, trees: nTrees, streetTrees: nStreetT, buildings: nBld, canopies: nCan, nbHeights: nNbH, roofs: nRoof.slice(1), flatOutline: nFlatP, landmarks: nMark, markParts: nPart, benches: nBench, fountains: nFount, quays: nQuay, streets: nStreet, tramRails: nTramS, boats: nBoat, poles: nPole, fans: nFans, facades: { styles: nSty, osmColour: nCol, osmLevels: nLv, osmRoofColour: nRc, arcadeWalls: nArc } };   // (read by the tests)
     return out;
   }
 

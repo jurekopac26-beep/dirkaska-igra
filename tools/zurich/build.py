@@ -268,7 +268,9 @@ HEAD = """/* Zürich (theme 'zurich'): the scenery data for js/world-zurich.js (
    the road); lanes [s0, s1, lanes left, right, flags: 1 cycle lane left, 2 right, 4 bus lane left, 16 divided]; cross [s] (the marked crossings); roof: OSM's roof:shape, a digit a bld row (0
    untagged, 1 gabled, 2 hipped, 3 mansard, 4 flat, 5 pyramidal; tools/zurich/roof.py); parts: the landmarks' OSM building:parts [index into marks,
    min_height, height, roof code as roof's, roof:height, [x, z, ...]] (tools/zurich/parts.py); street: OSM's benches and drinking fountains
-   within 62 m {bench: [[x, z, angle]], fount: [[x, z, angle]]} (tools/zurich/street.py). Data: © OpenStreetMap contributors (ODbL 1.0: the derived data here under the ODbL 1.0);
+   within 62 m {bench: [[x, z, angle]], fount: [[x, z, angle]]} (tools/zurich/street.py); fac: what OSM says of the facades {q: the quarter a
+   digit a bld row, lv: building:levels a character a bld row (0 untagged, a = 10), yr: {bld: start_date}, col: {bld:
+   building:colour}, rcol: {bld: roof:colour}, mat: {bld: building:material code}, arc: [[x, z, ...] the arcades]} (tools/zurich/facade.py). Data: © OpenStreetMap contributors (ODbL 1.0: the derived data here under the ODbL 1.0);
    Copernicus DEM GLO-30 (produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under
    COPERNICUS by the European Union and ESA; all rights reserved); ESA WorldCover 2021 (CC BY 4.0); Meta and World Resources Institute, High
    Resolution Canopy Height Maps (CC BY 4.0). Only geographic and descriptive labels. */
@@ -310,6 +312,9 @@ def build_world():
     if len(ROOF) != len(J['bld']): ROOF = ''
     pp = os.path.join(HERE, 'zurich-parts.json'); PARTS = json.load(open(pp)) if os.path.exists(pp) else []   # (tools/zurich/parts.py: the landmarks' parts)
     sp = os.path.join(HERE, 'zurich-street.json'); STREET = json.load(open(sp)) if os.path.exists(sp) else {}   # (tools/zurich/street.py: benches, drinking fountains)
+    fp = os.path.join(HERE, 'zurich-facade.json'); FAC = json.load(open(fp)) if os.path.exists(fp) else {}   # (tools/zurich/facade.py: the facades' tags, quarters, arcades)
+    if len(FAC.get('q', '')) != len(J['bld']): FAC = {}
+    FAC.pop('rl', None)   # (roof:levels: the mansards' attic is drawn anyway)
     oidx = {}
     for k, o in enumerate(J.get('bldOutline', [])): oidx[o[0]] = pl(o[1])
     data = {
@@ -330,6 +335,7 @@ def build_world():
         'parts': [p[:5] + [p[5:]] for p in PARTS if p[0] < len(J['landmarks'])],
         'street': STREET,
         'roof': ROOF,
+        'fac': FAC,
     }
     src = HEAD + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n'
     path = os.path.join(ROOT, 'js', 'data', 'zurich.js'); open(path, 'w').write(src)
