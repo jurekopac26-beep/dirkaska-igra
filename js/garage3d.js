@@ -3991,7 +3991,7 @@ const Garage3D = (function () {
     { const t = FRONT.price[1] || ''; led(FRA.T1, t, t.endsWith('\u{1FA99}')); }
     const lab = (r, t) => { const [x, y, w, h] = r; g.fillStyle = '#d6dde8'; g.font = 'italic 800 22px Roboto, Arial, sans-serif'; g.fillText(t, x + w / 2, y + h / 2 + 1, w - 8); };
     [FRA.L0, FRA.L1, FRA.L2].forEach((r, i) => lab(r, FRONT.names[i] || '')); lab(FRA.SV, 'SERVICE');   // (before each maquette its car's name)
-    DRW.names.forEach((t, i) => { const [x, y, w, h] = FRA['D' + i]; g.fillStyle = '#e9eef6'; g.font = 'italic 800 17px Roboto, Arial, sans-serif'; g.fillText(t, x + w / 2, y + h / 2 + 1, w - 12); });   // (the drawers' names)
+    drwNames().forEach((t, i) => { const [x, y, w, h] = FRA['D' + i]; g.fillStyle = '#e9eef6'; g.font = 'italic 800 17px Roboto, Arial, sans-serif'; g.fillText(t, x + w / 2, y + h / 2 + 1, w - 12); });   // (the drawers' names)
     DRW.tags.forEach((t, i) => { const [x, y, w, h] = FRA['G' + i]; g.fillStyle = '#15181e'; rr(x + 2, y + 2, w - 4, h - 4, 4); g.fill(); g.fillStyle = '#e4e9f0'; g.font = '800 14px Roboto, Arial, sans-serif'; g.fillText(t, x + w / 2, y + h / 2 + 1, w - 10); });   // (the parts' tags)
     if (FRONT.tex) FRONT.tex.needsUpdate = true;
   }
@@ -4069,7 +4069,7 @@ const Garage3D = (function () {
       g.fillStyle = gr; g.fillRect(-w / 2, -h / 2, w, h); g.restore(); }
     // the names: italic, near white, a soft dark shadow under them, in their cells' middle (each in the middle between its bezel and its pull)
     g.font = 'italic 800 112px Roboto, Arial, sans-serif'; g.textBaseline = 'alphabetic';
-    DRW.names.forEach((t, i) => { const [x, y, w, h] = DNM(i); g.save(); g.textAlign = 'center'; g.shadowColor = 'rgba(3, 6, 16, 0.7)'; g.shadowBlur = 7; g.shadowOffsetX = 3; g.shadowOffsetY = 5;
+    drwNames().forEach((t, i) => { const [x, y, w, h] = DNM(i); g.save(); g.textAlign = 'center'; g.shadowColor = 'rgba(3, 6, 16, 0.7)'; g.shadowBlur = 7; g.shadowOffsetX = 3; g.shadowOffsetY = 5;
       g.fillStyle = '#e9eef6'; g.fillText(t, x + w / 2, y + h / 2 + 40, w - 28); g.restore(); });
     // the pull's shadow: its bar's (stretched down: the light high) and its two legs' (from where they meet the front down to it)
     { const [x, y, w, h] = DSH, ku = w / 0.3, kv = h / 0.11275, u0 = x + w / 2, vB = y + 0.016 * kv, dv = 0.0666 * kv, du = 0.0073 * ku, lg = 0.098 * ku;
@@ -4094,9 +4094,12 @@ const Garage3D = (function () {
      tags (the front's atlas); a drawer moved by writing its vertices again (base + its way out, F's +z) ---------------- */
   const DRW = { els: ['zarometi', 'luc_pod_avtom', 'zadnje_luci', 'zmigavci', 'maska', 'celjusti', 'nalepke', 'zavore'],
     names: ['HEADLAMPS', 'UNDERGLOW', 'TAIL LAMPS', 'INDICATORS', 'GRILLES', 'CALIPERS', 'DECALS', 'BRAKES'],
+    sl: ['ŽAROMETI', 'SPODNJA LUČ', 'ZADNJE LUČI', 'SMERNIKI', 'MASKE', 'ČELJUSTI', 'NALEPKE', 'ZAVORE'],   // (the page in Slovenian: the drawers' names too; the coordination 15. 12.)
     tags: ['LED', 'YELLOW', 'SMOKED', 'BI-LED', 'BLUE', 'TURQUOISE', 'PURPLE', 'RED', 'SMOKED', 'CLEAR', 'ROUND', 'LED STRIP', 'CLEAR', 'SMOKED', 'SEQUENTIAL', 'CHROME',
       'HONEYCOMB', 'MESH', 'CHROME', 'CARBON', 'RED', 'YELLOW', 'GOLD', 'BODY COLOUR', 'FLAMES', 'CHEQUERS', 'STAR', 'BIG BOLT', 'SPORT PADS', 'SPORT DISCS', 'RACING DISCS', 'CERAMIC'],
     out: 0.12, k: new Float32Array(8), want: -1, meshes: [], ranges: [], base: [], dir: null, col: null, cal: null, geo: [], MR: MFC };
+  const drwNames = () => typeof Lang !== 'undefined' && Lang.cur === 'en' ? DRW.names : DRW.sl;
+  function relang() { if (FRONT.cv) frontTex(); if (FRONT.dcv) drwTex(); }   // (the page's language changed: the names drawn again)
   // (a drawer's place: the column (0 left, 1 right) and the row (0 the top open one) of the element i: the left column the lights)
   const drwAt = (i) => [(i & 2) >> 1, (i >> 2) * 2 + (i & 1)];
 // (a quad facing +z at depth z; a vertical ring facing +z)
@@ -7000,12 +7003,18 @@ const Garage3D = (function () {
     cv.root.updateMatrixWorld(true); const P = new V3().setFromMatrixPosition(cv.root.matrixWorld), d = new V3(-1, 0, 0).applyQuaternion(cv.v.grp.getWorldQuaternion(new THREE.Quaternion()));
     // (near, the coordination 15. 12.: »kamera naravnost od zadaj in blizu, krilo zapolni dobršen del slike«: the wing's own box at the
     // middle, a little over it (the menu below); no wing: the tail)
-    const B = cv.parts && cv.parts.aero ? new THREE.Box3().setFromObject(cv.parts.aero) : null, ok = B && !B.isEmpty() && isFinite(B.min.x);
+    // (the wing of the parts' group: its meshes behind the car's middle only (the group holds the front lip too); none: the body's own
+    // spoiler (its ranges), seen from higher: a lip on the roof's edge shows its top, not its edge)
+    const B = new THREE.Box3(), bb = new THREE.Box3(), cc = new V3(); let own = false;
+    if (cv.parts && cv.parts.aero) cv.parts.aero.traverse(o => { if (o.isMesh && o.visible) { bb.setFromObject(o); if (!bb.isEmpty() && bb.getCenter(cc).sub(P).dot(d) > 0.3) B.union(bb); } });
+    if (B.isEmpty()) { const b = cv.v.body, G = b.geometry, R = G.userData && G.userData.ranges || {}, A = G.attributes.position;
+      if (!G.index) for (const n in R) if (rangeEl(n) === 'krilo') { const r = R[n].o; if (r) for (let i = r[0]; i < r[1]; i++) B.expandByPoint(cc.fromBufferAttribute(A, i).applyMatrix4(b.matrixWorld)); } own = !B.isEmpty(); }
+    const ok = !B.isEmpty() && isFinite(B.min.x);
     const C = ok ? B.getCenter(new V3()) : new V3(P.x, P.y + 0.9, P.z).addScaledVector(d, 1.6), S = ok ? B.getSize(new V3()) : new V3(1.6, 0.3, 1.6);
     const w = Math.max(1.2, Math.abs(d.z) * S.x + Math.abs(d.x) * S.z), fov = HOME.fov, tv = Math.tan(fov * Math.PI / 360), asp = camera.aspect || 1;
     const dist = Math.max(2.2, w * (asp < 1 ? 1.8 : 1.5));   // (measured on the page: the wing some 0.6 of an upright picture's width)
     const tok = ++CAMB.tok; CAMB.on = true; autoSpin = false; viewTok++;
-    spawn(camTo(view({ at: [C.x, C.y - dist * tv * 0.16, C.z], yaw: Math.atan2(d.x, d.z), pitch: 0.2, dist, fov }), 0.8, null, () => tok !== CAMB.tok || busy)); return true;
+    spawn(camTo(view({ at: [C.x, C.y - dist * tv * 0.16, C.z], yaw: Math.atan2(d.x, d.z), pitch: own ? 0.5 : 0.2, dist, fov }), 0.8, null, () => tok !== CAMB.tok || busy)); return true;
   }
   function openStep(dt) {
     if (!OPN.L) return; if (OPN.cv !== cur) { openShut(); return; }
@@ -8626,6 +8635,7 @@ const Garage3D = (function () {
     // (a drawer's box on the screen when it is out, as the picture stands without drop())
     drawerBox(el) { const i = DRW.els.indexOf(el), it = DRW.items && DRW.items[i]; if (!it) return null; drwBox(it, DRW.out); const r = screenBox(it); drwBox(it, EZ.sine(DRW.k[i]) * DRW.out);
       if (r) r.y -= SHIFT.dn; return r; }, get drawers() { return { col: DRW.col, els: DRW.els.slice(), names: DRW.names.slice(), want: DRW.want, k: Array.from(DRW.k, v => +v.toFixed(3)) }; },
+    relang,
     front(o) { if (o.cars) { FRONT.cars = o.cars.slice(); FRONT.names = o.cars.map(c => c ? c.M.name : ''); } if (o.lit != null) FRONT.lit = o.lit; if (o.lock) FRONT.lock = o.lock.slice(); if (o.price) FRONT.price = o.price.slice(); frontTex(); frontLamps(); },
     lift() { return play(function* () { const cv = cur; if (!cv) return; if (lift > 0.01 || LIFT.on) yield* liftDown(cv, false); else { yield* liftUp(cv, LIFT_H, false); yield* wait(0.4); } }); },
     set fast(k) { fast = k > 0 ? k : 1; },

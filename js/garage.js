@@ -456,7 +456,7 @@
     G.drop(drop); box.classList.toggle('bot', !dw && !!b && b.y < top + h + 8 && b.y + b.h > top);   // (measured where it stands at the top)
     // (a panel of the car tapped (the hood, a door, the boot lid): standing, the menu at the bottom; lying, small at the bottom right, the
     // open panel in sight)
-    const side = (!!m.panel || onCar) && innerWidth > innerHeight; box.classList.toggle('side', side); if ((m.panel || onCar) && !side) box.classList.add('bot');   // (every part of the car tapped as the door's: the menu never over the car; #382 A, 15. 12.)
+    const side = !!m.panel || onCar; box.classList.toggle('side', side); if (side) box.classList.remove('bot');   // (upright too: small at the bottom right; the coordination 15. 12.; every part of the car tapped as the door's: the menu never over the car; #382 A, 15. 12.)
   }
   // a part's preview (decision 9, 14. 12. 2026, »Ko uporabnik klikne jeklena naj se vrata spremenijo v jeklena«): the five parts of the car
   // shown with the chosen tile at once; NAZAJ, another car or KUPI: the car as it is back first (KUPI's arms then fit it)
@@ -667,7 +667,7 @@
       case 'demo-off': $('g-demo').classList.add('off'); resize(); break;   // (the buttons at the top higher: the picture fitted again; hidden only till the garage is opened again, not saved: Matej 27. 11. 2026)
     }
   }
-  function setLang() { Lang.set(S.lang); Lang.apply(document.body); $('g-lang').textContent = S.lang === 'en' ? 'SL' : 'EN'; render(); }
+  function setLang() { Lang.set(S.lang); Lang.apply(document.body); $('g-lang').textContent = S.lang === 'en' ? 'SL' : 'EN'; if (G.relang) G.relang(); render(); }
 
   /* ---------------- the guide on the first visit: what can be tapped, one thing at a time ---------------- */
   const GUIDE_AT = ['rgl:TURBO', 'mq0,mq1,mq2', 'drw:zarometi,drw:zavore', 'service', 'col0', '#g-prev,#g-next'];   // (what each step rings: things in the picture (one ring round them), or the page's elements, each its own ring)
