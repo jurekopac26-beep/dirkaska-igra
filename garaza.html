@@ -39,9 +39,11 @@
 
   <header class="g-head">
     <button class="g-track" data-act="track" id="g-track">Izberi progo</button>
-    <button class="g-cr" id="g-cr" data-act="coins" aria-label="Kovanci"><i class="g-coin"></i><b id="g-money">0</b></button>
+    <div class="g-hr">   <!-- (the coins, under them »Avti | Kamioni«: up in the top row, over the shelves' wings; user 15. 12. 2026) -->
+      <button class="g-cr" id="g-cr" data-act="coins" aria-label="Kovanci"><i class="g-coin"></i><b id="g-money">0</b></button>
+      <div class="g-vrsta" id="g-vrsta" role="group"><button data-act="avti" class="on">Avti</button><button data-act="kamioni">Kamioni</button></div>
+    </div>
   </header>
-  <div class="g-vrsta" id="g-vrsta" role="group"><button data-act="avti" class="on">Avti</button><button data-act="kamioni">Kamioni</button></div>
 
   <div class="g-low" id="g-low">
     <div class="g-namerow"><h2 id="g-name">PICO TURBO</h2><small id="g-sub"></small></div>
@@ -57,7 +59,6 @@
     </footer>
   </div>
   <div class="g-menu" id="g-menu" aria-live="polite"></div>
-  <div class="g-cmp" id="g-cmp" role="dialog" aria-label="Primerjava"></div>
   <div class="g-guide" id="g-guide"></div>
   <div class="g-toast" id="g-toast"></div>
 </div>

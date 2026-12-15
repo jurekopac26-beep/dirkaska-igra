@@ -63,7 +63,7 @@ const Garage3D = (function () {
   // one show at a time: a change asked for while another plays waits for it
   let queue = Promise.resolve(), busy = 0;
   const showRate = () => Math.max(speed, busy > 1 ? 1.8 : 1) * fast;   // (how much faster than real time the shows run now: a tap, a show waiting, the tests' fast; a sound timed in real seconds is divided by it)
-  function play(mk) { busy++; viewTok++; autoSpin = false; if (busy === 1) hud('busy', true); const p = queue.then(() => spawn(mk())).finally(() => { busy--; if (!busy) { speed = 1; hud('busy', false); } }); queue = p.catch(() => {}); return p; }
+  function play(mk) { busy++; viewTok++; autoSpin = false; if (busy === 1) { hud('busy', true); ringShow(true); } const p = queue.then(() => spawn(mk())).finally(() => { busy--; if (!busy) { speed = 1; hud('busy', false); ringShow(false); } }); queue = p.catch(() => {}); return p; }
 
   /* ---------------- textures (drawn once, no image files) ---------------- */
   function canvasTex(w, h, draw, rep) {
@@ -3858,10 +3858,15 @@ const Garage3D = (function () {
     if (cur && RGL.mesh && cur.spec.color !== RGL.col) rglColor(cur.spec.color);
     if (cur && DRW.meshes.length && cur.spec.color !== DRW.col) drwColor(cur.spec.color);
   }
+  // the ring under the ceiling and its arms: hidden while nothing plays (the shelves up behind them free), out for a part's show
+  function ringShow(on) { if (FX.rails) FX.rails.visible = on; if (FX.arms && FX.arms.mesh) FX.arms.mesh.visible = on; }
   function buildFixtures() {
-    const g = new World.GB(), gls = [], gl = (k) => gls.push([g.P.length / 3, k]); buildRing(g, gl); buildHatch(g, gl);
+    const g = new World.GB(), gls = [], gl = (k) => gls.push([g.P.length / 3, k]); buildRing(g, gl);
     const geo = withGloss(g.geometry(), gls); geo.attributes.color.setUsage(THREE.DynamicDrawUsage); const m = FX.rails = new THREE.Mesh(geo, fxMat()); m.receiveShadow = true; scene.add(mainOnly(m));
-    buildChamber(); buildDryer(); buildArms(); buildFront();
+    // (the hatch in the floor its own mesh: the ring above goes with the shows, the hatch stays)
+    const h = new World.GB(), hls = [], hl = (k) => hls.push([h.P.length / 3, k]); buildHatch(h, hl);
+    const hm = FX.hatch = new THREE.Mesh(withGloss(h.geometry(), hls), fxMat()); hm.receiveShadow = true; scene.add(mainOnly(hm));
+    buildChamber(); buildDryer(); buildArms(); buildFront(); ringShow(false);
     if (RGL.on) { buildRegal(); WALLS.back.keep = (x, y, z) => !rglClear(x, y, z); }
   }
   // (after the pieces are finished: the regal's mesh (the car's colour), the obstacles round the car; the arms posed)
