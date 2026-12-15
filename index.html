@@ -102,6 +102,7 @@
     <div id="h-pit" aria-hidden="true"><b></b><span></span><i><em></em></i></div><!-- the pit stop on the autopilot, once the stop is decided: the time to the hand-back and its bar (game.js pitBar) -->
     <div id="h-stop" role="group" aria-label="Postanek po meri" aria-hidden="true"></div><!-- the custom stop: the tyres, the fuel, the repairs and POTRDI while the autopilot drives to the box (game.js stopOpen) -->
     <div id="h-react" aria-live="polite"><span></span> <b></b></div><!-- the start's reaction, in the column under the map (upright under the tower) above the big message (game.js reactHUD, hudCol) -->
+    <div id="h-rx" aria-hidden="true"></div><!-- the same reaction in big figures over the player's car for a moment: green when quick, red when slow (game.js rxBig) -->
     <div id="h-msg"></div>
     <div id="h-teamradio" aria-live="polite"><b>RADIO</b><span></span></div><!-- the team radio: the engineer (#47) -->
     <div id="h-radio" aria-live="polite"></div><!-- the run from the police: the police radio -->
@@ -627,7 +628,6 @@
 <script src="js/lang/eljem.js"></script>
 <script src="js/lang/ella.js"></script>
 <script src="js/lang/envalira.js"></script>
-<script src="js/lang/furka.js"></script>
 <script src="js/lang/ghoufi.js"></script>
 <script src="js/lang/giza.js"></script>
 <script src="js/lang/gudauri.js"></script>
@@ -762,6 +762,7 @@
 <link rel="x-lazy-script" data-lazy="nvboat" href="js/nvboat.js">
 <link rel="x-lazy-script" data-lazy="nvmenu" href="js/nvmenu.js">
 <link rel="x-lazy-script" data-lazy="nvschool" href="js/nvschool.js">
+<link rel="x-lazy-script" data-lazy="atlas-blizu" href="js/kariera-atlas-blizu.js">
 <link rel="x-lazy-script" data-lazy="nvbake" href="js/nvbake.js">
 <link rel="x-lazy-script" data-lazy="nvwalls" href="js/nvwalls.js">
 <link rel="x-lazy-script" data-lazy="nvheli" href="js/nvheli.js">
@@ -1102,6 +1103,7 @@
 <script src="js/world-batangas.js"></script>
 <script src="js/world-realizem15-batangas.js"></script>
 <script src="js/world-kildare-obcestje.js"></script>
+<script src="js/world-kildare-meje.js"></script>
 <script src="js/world-kildare-dan.js"></script>
 <script src="js/world-batangas-obcestje.js"></script>
 <script src="js/world-quezaltepeque.js"></script>
@@ -1151,11 +1153,13 @@
 <script src="js/world-balea.js"></script>
 <script src="js/world-realizem4.js"></script>
 <script src="js/world-realizem15-kotor.js"></script>
+<script src="js/world-kotor-dan.js"></script>
 <script src="js/world-realizem15-canaries.js"></script>
 <script src="js/world-realizem15-savusavu.js"></script>
 <script src="js/world-realizem15-koror.js"></script>
 <script src="js/world-realizem15-kanaba.js"></script>
 <script src="js/world-gudauri-obcestje.js"></script>
+<script src="js/world-gudauri.js"></script>
 <script src="js/world-koror.js"></script>
 <script src="js/world-koror-dan.js"></script>
 <script src="js/world-medeu.js"></script>
@@ -1361,6 +1365,7 @@
 <script src="js/kariera-mesta-ui.js"></script>
 <script src="js/kariera-mesta-priklop.js"></script>
 <script src="js/menu-vreme.js"></script>
+<script src="js/izdelava.js"></script>
 <script src="js/menu.js"></script>
 <script src="js/napake.js"></script>
 <script src="js/najboljse.js"></script>
