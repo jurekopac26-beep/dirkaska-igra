@@ -43,9 +43,10 @@ const Garage3D = (function () {
   const WASH_X = [-7.4, -4.2, 1.3, 4.6, 7.6], COLS = { backFront: [-4.75, 5.0], sides: [-2.8, 2.8, 6.5], corners: true };
   // the light (init sets it from the renderer): HDR (a half-float target), how bright the luminous things glow (EMI), the outside's
   // exposure (OUTK); NOREFL: the layer only the main camera draws (not the floor's mirror, not the cube map); GLOW: the glows painted
-  // round the lights (less of them where the post pass's bloom glows too); lampMat: the ceiling's lamps (one material)
+  // round the lights (less of them where the post pass's bloom glows too; near: how far a lamp's glow comes towards the camera, glowNear());
+  // lampMat: the ceiling's lamps (one material)
   let HDR = false, OUTK = 1, lampMat = null; const EMI = { hex: 1, led: 1, sign: 1, screen: 1, tail: 1, spark: 1 }, NOREFL = 1;
-  const GLOW = { sign: 0.18, ring: 1, lamp: 1, blur: 28 };
+  const GLOW = { sign: 0.18, ring: 1, lamp: 1, blur: 28, near: 0.25 };
   const emi = (hex, k) => new THREE.Color(hex).multiplyScalar(k);   // (a colour over 1: it glows in the HDR picture)
 
   /* ---------------- coroutines: every animation is a generator stepped once a frame with the frame's dt ---------------- */
@@ -4831,7 +4832,7 @@ const Garage3D = (function () {
     const hc = LAMP_C[(spec.deli && +spec.deli.zarometi) || 0] || LAMP_C[0];
     cv.head = v.noHead ? [] : [gl(v.lights[0], hc, 0.9), gl(v.lights[1], hc, 0.9)];
     cv.tailG = [gl(v.lights[2], 0xff2a14, 0.6), gl(v.lights[3], 0xff2a14, 0.6)];
-    for (const s of cv.head) s.position.x += 0.04; for (const s of cv.tailG) s.position.x -= 0.04;
+    for (const s of cv.head) { s.position.x += 0.04; glowNear(s, 1); } for (const s of cv.tailG) { s.position.x -= 0.04; glowNear(s, -1); }
     cv.kit = kitOf(cv);
     { const P = surfacePoints(cv, 32).sort((a, b) => a.x - b.x); cv.svPts = new Float32Array(P.length * 3); P.forEach((q, j) => q.toArray(cv.svPts, j * 3)); }   // (its glints' places, rear to front: sparkle)
     // the underside: a dark plate under the body, seen only from below (in the floor's mirror the car stands on its own shadow)
@@ -4857,6 +4858,23 @@ const Garage3D = (function () {
     if (v.dirtU) v.dirtU.value = (1 - clamp(cc.clean, 0, 1)) * 0.75;
     if (v.scrU) v.scrU.value = (1 - clamp(cc.body, 0, 1)) * 1.0;
     wheelDirt(cv, v.dirtU ? v.dirtU.value : 0);   // (the wheels of their own get the mud the body's rear ones have)
+  }
+  // (the user, 15. 12.: the whole head lamp alight, not half of it) a lamp's glow (gl()) is a flat sprite 4 cm before the lamp's middle: seen
+  // at a slant, the body's edge hides it over the lamp's outer half. Each draw brings it GLOW.near (m) nearer the camera and as much smaller
+  // (x (d - k) / d): on the screen in the same place and as big, but before the whole lamp. Only a lamp that faces the camera (sg: the head
+  // lamps +x, the tail lamps -x; the step x min(1, facing / 0.3)): a tail lamp seen from the front stays hidden behind the car. In the veil's
+  // mask (the camera on DIM_L only) a glow is no surface and draws nothing (a flat square there would clear a patch of the floor). The
+  // floor's mirror: towards its camera. After each draw its own place and size back (lit() grows the head lamps' glows).
+  function glowNear(s, sg) {
+    const p = new V3(), sc = new V3(), w = new V3(), e = new V3(), ax = new V3();
+    s.onBeforeRender = function (r, sn, cam) {
+      p.copy(s.position); sc.copy(s.scale);
+      if (cam.layers.mask === 1 << DIM_L) { s.scale.setScalar(1e-6); s.updateMatrixWorld(); return; }
+      w.setFromMatrixPosition(s.matrixWorld); e.setFromMatrixPosition(cam.matrixWorld).sub(w); const d = e.length(), n = GLOW.near;
+      const k = d > n * 2 ? n * clamp(ax.setFromMatrixColumn(s.parent.matrixWorld, 0).normalize().dot(e) * sg / d / 0.3, 0, 1) : 0;
+      if (k > 0) { s.position.copy(s.parent.worldToLocal(w.addScaledVector(e, k / d))); s.scale.multiplyScalar((d - k) / d); s.updateMatrixWorld(); }
+    };
+    s.onAfterRender = function () { s.position.copy(p); s.scale.copy(sc); s.updateMatrixWorld(); };
   }
   function lamps(cv, head, tail) {   // (a glow that is off is not drawn)
     for (const s of cv.head) { s.material.opacity = head * 0.9 * GLOW.lamp; s.visible = s.material.opacity > 0.01; }
