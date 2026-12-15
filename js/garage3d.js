@@ -3825,7 +3825,7 @@ const Garage3D = (function () {
   // (how deep a ball (the world's x, y, z, its radius r) goes into the car (C: its field and where the car is now): one look at the cell
   // under its middle in the field spread as far as its radius says whether any is near; then each cell under it, a box from the
   // lowest to the highest of the body there)
-  function carPen(C, x, y, z, r) { const G = C.G, st = G.st, u = (x - C.cx - G.ox) / st, w = (z - G.oz) / st, a = Math.round(u), b = Math.round(w); if (a < 0 || b < 0 || a >= G.nx || b >= G.nz) return 0;
+  function carPen(C, x, y, z, r) { const G = C.G, st = G.st, u = (x - TTD.x - C.cx - G.ox) / st, w = (z - TTD.z - G.oz) / st, a = Math.round(u), b = Math.round(w); if (a < 0 || b < 0 || a >= G.nx || b >= G.nz) return 0;
     const k = Math.min(CF.K, Math.ceil(r / st)), c = a * G.nz + b, t = G.T[k][c], yy = y - C.ly; if (t < -8 || yy - r > t || yy + r < G.B[k][c]) return 0;
     const T0 = G.T[0], B0 = G.B[0], m = Math.ceil(r / st + 0.5), h = st / 2; let pen = 0;
     for (let i = Math.max(0, a - m), i1 = Math.min(G.nx - 1, a + m); i <= i1; i++) { const ex = Math.abs(u - i) * st, dx = Math.max(0, ex - h); if (dx >= r) continue;
@@ -6578,10 +6578,10 @@ const Garage3D = (function () {
     // between the far wheels))
     const viaCart = (Js, i, tool, k) => {
       if (!Js.length || (k && !Js[0].w.front)) { Js.forEach(drop); return null; }
-      const n = Js.length, tz = Js[0].tz, pz = tz * clamp(K.hw + 0.62, 0.64, 2.06);
+      const n = Js.length, tz = Js[0].tz, pz = TTD.z + tz * clamp(K.hw + 0.62, 0.64, 2.06);
       const p = tyre ? Math.max(...Js.map(J => Math.max(J.oldP.zf - J.oldP.zb, J.newT.zf - J.newT.zb))) + 0.07 : 2 * Math.max(...Js.map(J => Math.max(J.oldP.r, J.newT.r))) + 0.05;
       const ns = tyre ? n + 1 : n, xm = ARM.x1 - 0.06 - ns * p / 2;   // (xm: its end places still under the arm's bridge)
-      const px = clamp(k ? Js[0].w.x + 0.75 : n > 1 ? (Js[0].w.x + Js[1].w.x) / 2 : Js[0].w.x - Js[0].sx * 0.95, -xm, xm);
+      const px = clamp(TTD.x + (k ? Js[0].w.x + 0.75 : n > 1 ? (Js[0].w.x + Js[1].w.x) / 2 : Js[0].w.x - Js[0].sx * 0.95), ARM.x0 + 0.06 + ns * p / 2, xm);
       const C = { k, cart: cartOf(k), pk: [px, pz], parked: false, Js: [], sx: (j) => (j - (ns - 1) / 2) * p }, P0 = new THREE.Matrix4().makeTranslation(px, 0, pz);
       Js.forEach((J, q) => {
         const j = q ? 0 : ns - 1, f = q ? -1 : 1, T = J.newT; let L, tip, yG;
@@ -6708,14 +6708,14 @@ const Garage3D = (function () {
     // the trolleys: in through the right door along the lane (the twin behind the first), before the car's nose each to its side; off
     // with the old parts the same way
     const cartIn = function* (C) { if (!C) return; fitLog('cart.in', { k: C.k }); if (!C.k) SFX.click();
-      yield* cartGo([[K.front + 0.95, 0], [K.front + 0.95, C.pk[1]], C.pk], 4.2, C.cart); if (!C.k) SFX.ping(1320); C.parked = true; fitLog('cart.parked', { k: C.k }); };
+      yield* cartGo([[TTD.x + K.front + 0.95, 0], [TTD.x + K.front + 0.95, C.pk[1]], C.pk], 4.2, C.cart); if (!C.k) SFX.ping(1320); C.parked = true; fitLog('cart.parked', { k: C.k }); };
     const cartOut = function* (C) { if (!C) return;
-      yield* cartGo([[cur.kit.front + 0.95, C.pk[1]], [cur.kit.front + 0.95, 0], [CART.out, 0]], 4.6, C.cart); C.cart.visible = false; for (const q of C.cart.children.slice(1)) disposeTree(q); fitLog('cart.out', { k: C.k }); };
+      yield* cartGo([[TTD.x + cur.kit.front + 0.95, C.pk[1]], [TTD.x + cur.kit.front + 0.95, 0], [CART.out, 0]], 4.6, C.cart); C.cart.visible = false; for (const q of C.cart.children.slice(1)) disposeTree(q); fitLog('cart.out', { k: C.k }); };
     // the camera: at the regal from the side the arm comes in on (its tool in the bay, the part on it), the far wheel from beyond the
     // car's end on the far side as the part goes on; then the near side: each near wheel and the trolley from beyond the car's end
     // (close, as the plans' plates: the wheel, the arm over it and the trolley fill the picture between the page's buttons; the
     // picture is raised (SHIFT), so the views aim above the wheel)
-    const nearV = (J) => { const dx = J.C.pk[0] - J.w.x; return view({ at: [J.w.x + dx * 0.45, J.WF.c.y + 0.6, J.w.z + 0.45], yaw: -Math.sign(dx || -1) * 0.62, pitch: 0.09, dist: 3.25 + Math.max(0, Math.abs(dx) - 0.95) * 0.9, fov: 33 }); };
+    const nearV = (J) => { const wx = TTD.x + J.w.x, dx = J.C.pk[0] - wx; return view({ at: [wx + dx * 0.45, J.WF.c.y + 0.6, TTD.z + J.w.z + 0.45], yaw: -Math.sign(dx || -1) * 0.62, pitch: 0.09, dist: 3.25 + Math.max(0, Math.abs(dx) - 0.95) * 0.9, fov: 33 }); };
     const cams = function* () {
       if (far1) { const c = first.WF.c;
         yield* camTo(rglView(first.grab, bay), 1.3); yield* waitFor(() => E.grab && E.up, 9);
