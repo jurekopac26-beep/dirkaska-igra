@@ -40,5 +40,9 @@ check('pred nevihto priprava', p.prep > 0 && p.prep <= 1, p.prep.toFixed(2));
 check('nevihta brez dežja', s.k === 'nevihta' && s.rain === 0 && s.storm === 1);
 check('vsakič enako', JSON.stringify(V.at(U, 0.553)) === JSON.stringify(V.at(V.urnik({ vremeUrnik: U }), 0.553)));
 
+// Pikes Peak (pikes, pikesg): the afternoon storm with hail, the summit's evening snow, ~75 % sun
+const PK = V.urnik(C.TRACKS.find(d => d.id === 'pikes')), PG = V.urnik(C.TRACKS.find(d => d.id === 'pikesg'));
+check('Pikes Peak: popoldanska nevihta s točo, sneg zvečer, ~75 % sonca', V.at(PK, 0.46).k === 'toca' && V.at(PK, 0.88).snow > 0 && Math.abs(V.sunShare(PK) - 0.75) < 0.02 && JSON.stringify(PK) === JSON.stringify(PG), V.sunShare(PK).toFixed(2));
+
 console.log(`\n${n - bad}/${n} OK`);
 process.exit(bad ? 1 : 0);
