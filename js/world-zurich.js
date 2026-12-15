@@ -727,6 +727,25 @@
     for (const [x, z] of ZD.lamps) { if (nrDist(x, z) > 60 || isWater(x, z)) continue; const nn = nrNear(x, z); if (nn.i >= 0 && nn.dd < 0.8) continue;
       const y = nrGround(x, z), g = scen.get(x, z); cyl(g, x, y, z, 0.09, 5, 5, [0.2, 0.26, 0.22]); box(g, x, y + 5, z, 0.4, 0.6, 0.4, 0, [0.9, 0.88, 0.76], [0.2, 0.26, 0.22]); CR.avoid(x, z, 0.4); }
 
+    /* ---- the benches and the drinking fountains of OSM within 60 m (ZD.street): wooden slats on dark iron legs with a back, along the nearest
+       path and facing it (OSM's direction where it has one); the town's stone troughs with a column and a spout at one end ---- */
+    let nBench = 0, nFount = 0;
+    { const SD = ZD.street || {}, WD = [0.6, 0.44, 0.28], WDt = [0.68, 0.51, 0.33], FE = [0.26, 0.3, 0.28], SN = [0.6, 0.6, 0.57], SNt = [0.68, 0.67, 0.64], WA = [0.3, 0.42, 0.48];
+      const ok = (x, z) => { if (nrDist(x, z) > 60 || isWater(x, z) || inBld(x, z)) return false; const nn = nrNear(x, z); return !(nn.i >= 0 && nn.dd < 0.8) && !inDeck(nn); };
+      for (const [x, z, a] of SD.bench || []) { if (!ok(x, z)) continue;
+        const y = nrGround(x, z), g = scen.get(x, z), c = Math.cos(a), s = Math.sin(a), at = (u, v) => [x + c * u - s * v, z + s * u + c * v];
+        for (const u of [-0.75, 0.75]) { const [px, pz] = at(u, -0.04); box(g, px, y, pz, 0.07, 0.42, 0.5, a, FE, FE, true); }
+        box(g, x, y + 0.42, z, 1.8, 0.06, 0.46, a, WD, WDt);
+        const [bx, bz] = at(0, -0.26); box(g, bx, y + 0.52, bz, 1.8, 0.36, 0.05, a, WD, WD, true);
+        CR.avoid(x, z, 1); nBench++; }
+      for (const [x, z, a] of SD.fount || []) { if (!ok(x, z)) continue;
+        const y = nrGround(x, z), g = scen.get(x, z), c = Math.cos(a), s = Math.sin(a), at = (u, v) => [x + c * u - s * v, z + s * u + c * v];
+        box(g, x, y - 0.2, z, 1.7, 0.85, 0.8, a, SN, WA, true);   // (the trough, full to the brim)
+        const [cx, cz] = at(-0.66, 0); box(g, cx, y - 0.2, cz, 0.36, 1.85, 0.36, a, SN, SNt, true);
+        const [sx, sz] = at(-0.4, 0); box(g, sx, y + 1.2, sz, 0.2, 0.06, 0.06, a, FE, FE, true);
+        CR.avoid(x, z, 1.2); nFount++; }
+    }
+
     /* ---- the trams' overhead line: a pair of grey poles every ~34 m behind the fences, the span wire across the road and the two contact wires
        along it (thin: seen against the sky from the chase camera) ---- */
     let nPole = 0;
@@ -876,7 +895,7 @@
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
     scen.addTo(sceneryGroup, matV, true, true);
     crowdFinish(CR, root, out);
-    out.stats = { bridgeS: BR.map(([a, b]) => [Math.round(a), Math.round(b)]), deckMerged: merged.size, deckW: Math.round(nDeckW), tiles: nTiles, trees: nTrees, streetTrees: nStreetT, buildings: nBld, nbHeights: nNbH, roofs: nRoof.slice(1), flatOutline: nFlatP, landmarks: nMark, markParts: nPart, quays: nQuay, streets: nStreet, tramRails: nTramS, boats: nBoat, poles: nPole, fans: nFans };   // (read by the tests)
+    out.stats = { bridgeS: BR.map(([a, b]) => [Math.round(a), Math.round(b)]), deckMerged: merged.size, deckW: Math.round(nDeckW), tiles: nTiles, trees: nTrees, streetTrees: nStreetT, buildings: nBld, nbHeights: nNbH, roofs: nRoof.slice(1), flatOutline: nFlatP, landmarks: nMark, markParts: nPart, benches: nBench, fountains: nFount, quays: nQuay, streets: nStreet, tramRails: nTramS, boats: nBoat, poles: nPole, fans: nFans };   // (read by the tests)
     return out;
   }
 
