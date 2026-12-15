@@ -209,6 +209,12 @@
       const st = [0.7, 0.67, 0.6], stD = [0.56, 0.53, 0.48], cop = [0.8, 0.78, 0.74], gq = new Chunks(256);
       // (near a bridge the edges are cut into pieces of ~4 m: those under its deck only up to the deck)
       const nearBr = (x, z) => BRC.some(([cx, cz, r2]) => (x - cx) ** 2 + (z - cz) ** 2 < r2);
+      // (at a joint of two edges the paving and the wall's foot turn along the mean of their normals: no wedge of water between the strips of a curved quay)
+      const jN = new Map(), jK = (x, z) => Math.round(x * 10) + ',' + Math.round(z * 10);
+      for (const [ex, ez, fx, fz, ls] of ED) { const l = Math.hypot(fx - ex, fz - ez); if (l < 1e-6) continue; const nx = -(fz - ez) / l * ls, nz = (fx - ex) / l * ls;
+        for (const k of [jK(ex, ez), jK(fx, fz)]) { const v = jN.get(k); if (v) { v[0] += nx; v[1] += nz; } else jN.set(k, [nx, nz]); } }
+      const jn = (x, z, nx, nz) => { const v = jN.get(jK(x, z)), l = v ? Math.hypot(v[0], v[1]) : 0; if (l < 0.3) return [nx, nz];
+        const ux = v[0] / l, uz = v[1] / l, c = Math.max(0.6, ux * nx + uz * nz); return [ux / c, uz / c]; };
       for (const [ex, ez, fx, fz, ls] of ED) {
         if (nrDist((ex + fx) / 2, (ez + fz) / 2) > 90 + Math.hypot(fx - ex, fz - ez) / 2) continue;
         const np = nearBr(ex, ez) || nearBr(fx, fz) || nearBr((ex + fx) / 2, (ez + fz) / 2) ? Math.max(1, Math.ceil(Math.hypot(fx - ex, fz - ez) / 4)) : 1;
@@ -221,11 +227,12 @@
         const under = inDeck(nm), cap = under ? T.hy[nm.i] - 1.45 : 1e9;
         const yl = (x, z) => Math.min(cap, Math.max(1.0, nrGround(x + nx * 9, z + nz * 9)) + 0.04);
         const ya = yl(ax, az), yb = yl(bx, bz), g = gq.get(mx, mz);
-        const ia = [ax - nx * 0.4, az - nz * 0.4], ib = [bx - nx * 0.4, bz - nz * 0.4], inside = [mx + nx * 4, -5, mz + nz * 4];
+        const [nax, naz] = q === 0 ? jn(ax, az, nx, nz) : [nx, nz], [nbx, nbz] = q === np - 1 ? jn(bx, bz, nx, nz) : [nx, nz];
+        const ia = [ax - nax * 0.4, az - naz * 0.4], ib = [bx - nbx * 0.4, bz - nbz * 0.4], inside = [mx + nx * 4, -5, mz + nz * 4];
         g.quadO([ia[0], -2.2, ia[1]], [ib[0], -2.2, ib[1]], [ib[0], yb, ib[1]], [ia[0], ya, ia[1]], vary(stD, R, 0.04), inside, null, [stD, stD, st, st]);
         const nA = nrNear(ax, az), nB = nrNear(bx, bz), wA = clamp(Math.min(9, nA.dd - 0.8), 0, 9), wB = clamp(Math.min(9, nB.dd - 0.8), 0, 9);
         if (under) { nQuay++; continue; }
-        if (wA > 0.5 || wB > 0.5) { const q4 = [[ia[0], ya, ia[1]], [ia[0] + nx * wA, ya, ia[1] + nz * wA], [ib[0] + nx * wB, yb, ib[1] + nz * wB], [ib[0], yb, ib[1]]];   // (in the ground's own paving and colour)
+        if (wA > 0.5 || wB > 0.5) { const q4 = [[ia[0], ya, ia[1]], [ia[0] + nax * wA, ya, ia[1] + naz * wA], [ib[0] + nbx * wB, yb, ib[1] + nbz * wB], [ib[0], yb, ib[1]]];   // (in the ground's own paving and colour)
           quayStrips.push(q4); }
         box(g, mx - nx * 0.2, Math.min(ya, yb) - 0.05, mz - nz * 0.2, len + 0.1, 0.75 + Math.abs(ya - yb), 0.5, Math.atan2(bz - az, bx - ax), stD, cop);   // (a low parapet)
         nQuay++;
