@@ -303,3 +303,10 @@ svg { display: block; }
 .g-zp span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .g-zp.on { background: rgba(60, 46, 10, .82); box-shadow: 0 0 0 2px rgba(245, 200, 76, .35); }
 .g-zp[hidden] { display: none; }   /* (hidden: really gone; its display above kept the empty button showing as a gold circle between the drawers, user 15. 12.) */
+
+/* the engine bay's tags (15. 12.): a numbered tag in the part's colour at the edge, a thin line to the part; only read */
+.g-bay { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.g-bay svg { position: absolute; left: 0; top: 0; }
+.g-bay line { stroke-width: 1.2; opacity: .85; }
+.g-bt { position: absolute; display: flex; align-items: center; gap: 5px; height: 24px; padding: 0 8px 0 2px; border: 1.5px solid; border-radius: 13px; background: rgba(8, 11, 18, .82); font: 700 11px/1 system-ui, sans-serif; white-space: nowrap; text-shadow: 0 0 6px currentColor; }
+.g-bt b { display: inline-grid; place-items: center; width: 19px; height: 19px; border-radius: 50%; color: #0a0d14; font-size: 11px; text-shadow: none; }

@@ -883,6 +883,23 @@
 
   let last = 0, hold = false, skip = 0;   // (hold: the tests step the clock themselves, advance)
   let run = true, looping = false;   // (run: the loop goes on; in the game's frame only while the garage is shown)
+  /* the engine bay's tags (the user's choice, 15. 12.): with the bonnet up every part that can be changed has its numbered tag in its own
+     colour at the screen's edge and a thin line to the part; a part tapped: its tag alone. Only read, never tapped (the taps go to the car). */
+  let bayBox = null, baySig = '';
+  function bayTags() {
+    const on = !!(menu && menu.part === 'hood'), ms = on ? G.bayMarks() : [];
+    if (!ms.length) { if (bayBox && baySig) { bayBox.innerHTML = ''; baySig = ''; } return; }
+    if (!bayBox) { bayBox = document.createElement('div'); bayBox.className = 'g-bay'; bayBox.setAttribute('aria-hidden', 'true'); $('g-menu').parentNode.insertBefore(bayBox, $('g-menu')); }
+    const one = menu.el !== 'hauba' ? menu.el : null, W = innerWidth, by = {}, tags = [];
+    for (const q of ms) { if (!EL[q.el] || (one && q.el !== one)) continue; if (!by[q.el]) tags.push(by[q.el] = { el: q.el, n: q.n, col: q.col, pts: [] }); by[q.el].pts.push(q); }
+    for (const t of tags) { t.x = t.pts.reduce((a, q) => a + q.x, 0) / t.pts.length; t.y = Math.min(...t.pts.map((q) => q.y)); t.left = t.x < W / 2; }
+    const top = innerHeight > W ? 122 : 64;   // (the tags in two columns over the bay, clear of the parts: under the page's head)
+    for (const sd of [true, false]) tags.filter((q) => q.left === sd).sort((a, b) => a.x - b.x || a.y - b.y).forEach((t, i) => { t.ty = top + i * 30; });
+    const sig = tags.map((t) => t.el + Math.round(t.ty) + t.pts.map((q) => Math.round(q.x) + ':' + Math.round(q.y)).join()).join('|') + Lang.cur;
+    if (sig === baySig) return; baySig = sig;
+    bayBox.innerHTML = '<svg width="' + W + '" height="' + innerHeight + '">' + tags.map((t) => t.pts.map((q) => '<line x1="' + (t.left ? 19 : W - 19) + '" y1="' + (t.ty + 24).toFixed(1) + '" x2="' + q.x.toFixed(1) + '" y2="' + q.y.toFixed(1) + '" stroke="' + t.col + '"/>').join('')).join('') + '</svg>' +
+      tags.map((t) => '<div class="g-bt" style="top:' + t.ty.toFixed(1) + 'px;' + (t.left ? 'left:6px' : 'right:6px') + ';border-color:' + t.col + ';color:' + t.col + '"><b style="background:' + t.col + '">' + t.n + '</b>' + esc(L2(EL[t.el].n)) + '</div>').join('');
+  }
   function kick() { if (looping) return; looping = true; last = 0; requestAnimationFrame(loop); }
   function loop(t) {
     if (!run) { looping = false; return; }
@@ -891,6 +908,7 @@
     if (G.idle && !thumbQ.length && (skip += dt) < 1 / 31) { requestAnimationFrame(loop); return; }
     const step = Math.max(dt, skip); skip = 0;
     if (!hold) G.frame(step);
+    bayTags();
     if (thumbQ.length) thumbStep();
     requestAnimationFrame(loop);
   }

@@ -4459,7 +4459,9 @@ const Garage3D = (function () {
     const b = cv && cv.v && cv.v.body, G = b && b.geometry, U = G && G.userData; if (!U || G.index) return null;
     const out = [], R = U.ranges || {}, PT = typeof Core !== 'undefined' && Core.partsOf ? Core.partsOf(cv.M) : {};
     const want = (n) => q.part ? n === q.part : (q.key && OPEN_KEY[n] === q.key) || (q.el && rangeEl(n) === q.el);
-    const names = Object.keys(R).filter(n => want(n) || (PT[n] && PT[n].on && want(PT[n].on)));
+    const inBay = q.part === 'hood' && q.el && q.el !== 'hauba';   // (a part in the bay: it alone, the bonnet over it dark)
+    const names = inBay ? [] : Object.keys(R).filter(n => want(n) || (PT[n] && PT[n].on && want(PT[n].on)));
+    if (BAY.g && q.part === 'hood') for (const c of BAY.g.children) if (!inBay || c.userData.bayEl === q.el) out.push(c);   // (the bonnet: the whole bay bright under it, each part in its own colour's outline)
     for (const n of names) for (const r of [R[n].o, R[n].i]) if (r && r[1] > r[0]) { const g = new THREE.BufferGeometry(); for (const a in G.attributes) g.setAttribute(a, G.attributes[a]);
       g.setDrawRange(r[0], r[1] - r[0]); g.boundingSphere = G.boundingSphere; const m = new THREE.Mesh(g, DIM.mat || b.material); m.frustumCulled = false; m.layers.set(DIM_L); m.userData.lit = n; b.add(m); DIM.own.push(m); out.push(m); }
     const D = U.deli && q.el && (U.deli[q.el] || []).concat(U.deli[q.el + '+'] || []); if (D) for (const [a, e] of D) { const g = new THREE.BufferGeometry(); for (const k in G.attributes) g.setAttribute(k, G.attributes[k]);
@@ -6967,7 +6969,29 @@ const Garage3D = (function () {
   // THE OPEN BAY'S PARTS (razširitev garaza-klik-deli, 24. 11.): with the bonnet up its air filter, battery, chip, turbo and the two springs'
   // tops (the struts by the front wheels) stand in the bay (bayObj's, a spring a coil on its mount), each tapped: its element's menu (pick);
   // seen once the bonnet is half up, gone with it. Their places across the bay: t along it from the hinge to the free edge, z across (of its half width)
-  const BAY = { g: null, spots: [['turbo', 0.55, 0.15], ['filter_zraka', 0.74, -0.42], ['akumulator', 0.3, -0.6], ['cip', 0.28, 0.58], ['vzmeti', 0.66, 0.74], ['vzmeti', 0.66, -0.74]] };
+  // The bay's view (the user 15. 12.): every part there in its own colour's glowing outline, a numbered tag of that colour beside it
+  // (garage.js bayTags), so what can be tapped is seen; a part tapped: it alone bright. Each kind of car its own bay (the parts and
+  // their places): the small ones a turbo four across, the sports cars two turbos by a long engine, the big ones two batteries, the electric none of the engine's
+  const BAY = { g: null, spots: [['turbo', 0.55, 0.15], ['filter_zraka', 0.74, -0.42], ['akumulator', 0.3, -0.6], ['cip', 0.28, 0.58], ['vzmeti', 0.66, 0.74], ['vzmeti', 0.66, -0.74]],
+    lay: { sport: [['turbo', 0.6, 0.34], ['turbo', 0.6, -0.34], ['filter_zraka', 0.84, 0], ['akumulator', 0.24, 0.62], ['cip', 0.24, -0.6], ['vzmeti', 0.52, 0.78], ['vzmeti', 0.52, -0.78]],
+      big: [['turbo', 0.5, -0.3], ['filter_zraka', 0.3, 0.5], ['akumulator', 0.8, -0.56], ['akumulator', 0.8, -0.2], ['cip', 0.3, -0.6], ['vzmeti', 0.62, 0.78], ['vzmeti', 0.62, -0.78]],
+      ev: [['akumulator', 0.5, 0], ['cip', 0.3, 0.5], ['vzmeti', 0.66, 0.74], ['vzmeti', 0.66, -0.74]] },
+    cat: { sportni: 'sport', super: 'sport', dirkalni: 'sport', teren: 'big', tovornjaki: 'big', posebni: 'big', elektricni: 'ev' },
+    col: { hauba: 0xff3b30, filter_zraka: 0xffd60a, cip: 0xbf5af2, turbo: 0x5ac8fa, akumulator: 0x30d158, vzmeti: 0xff6eb4 }, order: ['hauba', 'filter_zraka', 'cip', 'turbo', 'akumulator', 'vzmeti'], hull: {} };
+  function baySpots(cv) { const M = cv.M || {}, k = M.snd && M.snd.kind === 'ev' ? 'ev' : BAY.cat[M.cat]; return (k && BAY.lay[k]) || BAY.spots; }
+  // (a part's outline: its shapes once more, a little bigger, their back faces only in the part's colour, unlit)
+  function bayHull(q, el) { const m = BAY.hull[el] || (BAY.hull[el] = new THREE.MeshBasicMaterial({ color: BAY.col[el] || 0xffffff, side: THREE.BackSide, toneMapped: false, fog: false }));
+    const h = new THREE.Group(), t = 0.014; h.scale.set((q.hs.x + t) / q.hs.x, (q.hs.y + t) / q.hs.y, (q.hs.z + t) / q.hs.z);
+    for (const c of q.o.children.slice()) if (c.isMesh) { const k = new THREE.Mesh(c.geometry, m); k.position.copy(c.position); k.quaternion.copy(c.quaternion); k.scale.copy(c.scale); k.userData.hull = true; h.add(k); } q.o.add(h); }
+  // (the tags' places on the screen (css px of the canvas): the bonnet's middle and each part's in the bay, with its colour and number)
+  function bayMarks() {
+    const cv = cur; if (!BAY.g || !cv || OPN.name !== 'hood' || OPN.k < 0.5 || !renderer) return [];
+    const r = renderer.domElement.getBoundingClientRect(), out = [], P = new V3(), pr = (el, i) => { P.project(camera); out.push({ el, i, n: BAY.order.indexOf(el) + 1, col: '#' + (BAY.col[el] || 0xffffff).toString(16).padStart(6, '0'), x: r.left + (P.x + 1) / 2 * r.width, y: r.top + (1 - P.y) / 2 * r.height }); };
+    const b = cv.v.body, G = b.geometry, R = G.userData.ranges && G.userData.ranges.hood, rr = R && R.o, pa = G.attributes.position;
+    if (rr && rr[1] > rr[0]) { const c = new V3(), v = new V3(); let n = 0; for (let i = rr[0]; i < rr[1]; i += 3) { c.add(v.fromBufferAttribute(pa, i)); n++; } b.updateMatrixWorld(); P.copy(c.multiplyScalar(1 / n)).applyMatrix4(b.matrixWorld); pr('hauba', 0); }
+    BAY.g.updateMatrixWorld(true); BAY.g.children.forEach((c, i) => { P.setFromMatrixPosition(c.matrixWorld); pr(c.userData.bayEl, i + 1); });
+    return out;
+  }
   function springObj() {
     const w = new THREE.Group(), add = (g, m, y) => { const q = new THREE.Mesh(g, m); q.position.y = y; q.castShadow = true; w.add(q); return q; };
     for (let i = 0; i < 5; i++) add(new THREE.TorusGeometry(0.058, 0.012, 6, 18).rotateX(Math.PI / 2), PM.red, -0.07 + i * 0.03);
@@ -6978,9 +7002,9 @@ const Garage3D = (function () {
     bayDrop(); const b = cv.v.body, G = b.geometry, U = G.userData, pa = G.attributes.position.array; if (!L || !L.loc || !b.parent) return;
     const top = (x, z) => { let y = -1e9; for (let i = U.outerN; i < U.outerN + U.engN; i++) if (Math.abs(pa[i * 3] - x) < 0.12 && Math.abs(pa[i * 3 + 2] - z) < 0.12 && pa[i * 3 + 1] > y && pa[i * 3 + 1] < L.ye - 0.05) y = pa[i * 3 + 1]; return y > -1e8 ? y : L.yb; };
     const g = new THREE.Group(); g.matrixAutoUpdate = false; g.matrix.copy(L.Mb); g.matrixWorldNeedsUpdate = true;
-    for (const [el, t, zf] of BAY.spots) { const q = el === 'vzmeti' ? springObj() : bayObj(el), x = L.hx + (L.fx - L.hx) * t, z = el === 'turbo' ? zf : zf * L.z * 0.9;
-      q.o.position.set(x, Math.min(top(x, z), L.ye - 0.05 - 2 * q.hs.y) + q.hs.y, z); q.o.traverse(m => { if (m.isMesh) { m.userData.bayEl = el; m.visible = false; } }); g.add(q.o); }
-    b.parent.add(g); BAY.g = g;
+    for (const [el, t, zf] of baySpots(cv)) { const q = el === 'vzmeti' ? springObj() : bayObj(el), x = L.hx + (L.fx - L.hx) * t, z = el === 'turbo' ? zf : zf * L.z * 0.9;
+      q.o.position.set(x, Math.min(top(x, z), L.ye - 0.05 - 2 * q.hs.y) + q.hs.y, z); bayHull(q, el); q.o.userData.bayEl = el; q.o.traverse(m => { if (m.isMesh) { m.userData.bayEl = el; m.visible = false; if (m.userData.hull) m.castShadow = false; } }); g.add(q.o); }
+    b.parent.add(g); BAY.g = g; if (DIM.on && DIM.only) dimSet(true);
   }
   function bayDrop() { if (!BAY.g) return; if (BAY.g.parent) BAY.g.parent.remove(BAY.g); disposeTree(BAY.g); BAY.g = null; }
   function bayHit(o) { if (!BAY.g) return null; for (let q = o; q; q = q.parent) if (q.userData && q.userData.bayEl) return q.visible ? q.userData.bayEl : null; return null; }
@@ -6994,7 +7018,7 @@ const Garage3D = (function () {
     const yaw = Math.atan2(d.x, d.z) - Math.sign(d.x || 1) * 0.45, tok = ++CAMB.tok; CAMB.on = true; autoSpin = false; viewTok++;
     const wide = innerWidth > innerHeight;   // (on a wide screen the menu stands at the side: the bay nearer, at the middle)
     const sx = wide ? 0.85 : 0;   // (and to the left of the middle, clear of it: the point looked at moved to the camera's right)
-    spawn(camTo(view({ at: [P.x + Math.cos(yaw) * sx, P.y - (wide ? 0.1 : 0.45), P.z - Math.sin(yaw) * sx], yaw, pitch: 0.78, dist: wide ? 1.7 : 2.7, fov: 34 }), 0.8, null, () => tok !== CAMB.tok || busy)); return true;
+    spawn(camTo(view({ at: [P.x + Math.cos(yaw) * sx, P.y - (wide ? 0.1 : 0.02), P.z - Math.sin(yaw) * sx], yaw, pitch: wide ? 0.78 : 0.95, dist: wide ? 1.7 : 2.25, fov: 34 }), 0.8, null, () => tok !== CAMB.tok || busy)); return true;
   }
   // (the wing tapped on the car (the user's choice sp3, 15. 12.): the camera behind the car, from afar, the whole tail in sight; home
   // again with the menu shut (bayCam(false)); a show's camera first: none then)
@@ -8621,7 +8645,7 @@ const Garage3D = (function () {
     // the marks; the parts seen through on the car; a thing's box on the screen ('car': the car on the table);
     // the things to tap; the cabinet's maquettes (cars: the three cars' specs, null none), its lamps (lit: the maquette 0..2, 3 none), its
     // locked maquettes, its tags' prices; the lift's plate)
-    shift(px, free) { SHIFT.y = px || 0; SHIFT.free = free > 0.2 ? free : 1; SHIFT.short = 0; SHIFT.zm = 1; }, fitShift, get shifted() { return Object.assign({}, SHIFT); }, pick, openPart, bayCam, win(sd) { return winTap(sd); }, get winState() { const W = cur && winOf(cur); return W ? Object.keys(W.s).reduce((o, k) => (o[k] = +W.s[k].a.toFixed(3), o), { tint: cur.winTint || 0 }) : null; }, wingCam, get bayOn() { return !!(BAY.g && OPN.k > 0.5); }, get bayCamOn() { return CAMB.on; }, get opened() { return OPN.L ? { name: OPN.name, k: OPN.k, to: OPN.to } : null; }, mark: tapMark, markOff: tapMarkOff, ghost, ghostOff, preview, get previewed() { return PV.color; }, get ghosted() { return GH.kind; },
+    shift(px, free) { SHIFT.y = px || 0; SHIFT.free = free > 0.2 ? free : 1; SHIFT.short = 0; SHIFT.zm = 1; }, fitShift, get shifted() { return Object.assign({}, SHIFT); }, pick, openPart, bayMarks, bayCam, win(sd) { return winTap(sd); }, get winState() { const W = cur && winOf(cur); return W ? Object.keys(W.s).reduce((o, k) => (o[k] = +W.s[k].a.toFixed(3), o), { tint: cur.winTint || 0 }) : null; }, wingCam, get bayOn() { return !!(BAY.g && OPN.k > 0.5); }, get bayCamOn() { return CAMB.on; }, get opened() { return OPN.L ? { name: OPN.name, k: OPN.k, to: OPN.to } : null; }, mark: tapMark, markOff: tapMarkOff, ghost, ghostOff, preview, get previewed() { return PV.color; }, get ghosted() { return GH.kind; },
     box(key) { if (key === 'car') { const c = carBox(); return c ? screenBox({ box: new THREE.Box3(new V3(c.x0, c.bot, -c.hw), new V3(c.x1, c.top, c.hw)) }) : null; } const it = tapOf(key); return it ? screenBox(it) : null; },
     get items() { return tapAll().map(it => ({ key: it.key, kind: it.kind, name: it.name, i: it.i, hex: it.hex, el: it.el })); },
     // (a drawer of the cabinet out: its element's (DRW.els), the others in; null: all in)
