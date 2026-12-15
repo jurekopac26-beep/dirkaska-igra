@@ -139,19 +139,25 @@
       let pr = -1; for (const s of S) { const r = gl.row([PtS(s, o0, 0.034), PtS(s, o1, 0.034)], [wx, wx]); if (pr >= 0) gl.link(pr, r, 0, 1); pr = r; }
     };
     for (let i0 = 0, k = 0; i0 < N; k++) { const n = 50 + Math.floor(crH(k, 3, 37) * 70), t = 0.9 + crH(k, 5, 37) * 0.15; for (let i = i0; i < Math.min(N, i0 + n); i++) secT[i] = t; i0 += n; }
-    const shade = (i, o, w) => { const rl = T.rl[i]; let k = (0.84 - 0.12 * Math.exp(-((o - rl) * (o - rl)) / 5)) * secT[i]; if (Math.abs(o) > w * 0.9) k -= 0.04; return [k, k, k * 1.02]; };
+    // the asphalt bleached by the sun to a warm grey; the sand the wind lays along its edges (drawn below as its own strip): in drifts,
+    // up to a metre and a half onto the asphalt, heavier in some stretches than in others, each side on its own
+    const drift = (i, sd) => { const f = i / 9, a = Math.floor(f), t = f - a, h0 = crH(a, sd, 41), h1 = crH(a + 1, sd, 41); return sstep(0.3, 0.95, lerp(h0, h1, t * t * (3 - 2 * t))); };
+    const shade = (i, o, w) => { const rl = T.rl[i]; let k = (0.92 - 0.11 * Math.exp(-((o - rl) * (o - rl)) / 5)) * secT[i]; if (Math.abs(o) > w * 0.9) k -= 0.03; return [k * 1.03, k, k * 0.94]; };
+    const SAND = [0.66, 0.6, 0.5], SANDI = [0.62, 0.57, 0.48], ASH = [0.42, 0.4, 0.37];
     for (let c0 = 0; c0 < N - 1; c0 += RC) {
-      const gr = new RB(true), gl = new RB(); let pr = -1, pl = -1, pc = 0;
+      const gr = new RB(true), gl = new RB(), gs = new RB(); let pr = -1, pl = -1, pc = 0, ps = -1;
       for (let i = c0; i <= Math.min(c0 + RC, N - 1); i++) {
         const w = T.wAt(i), offs = [-w, -w / 2, 0, w / 2, w], v = i * ds / tileL;
         const r = gr.row(offs.map(o => Pt(i, o, 0.02)), offs.map(o => shade(i, o, w)), offs.map(o => [(o + w) / tileL, v])); if (pr >= 0) gr.link(pr, r, 0, 4); pr = r;
+        const dL = 0.15 + drift(i, 1) * 1.4, dR = 0.15 + drift(i, 2) * 1.4, sp = [Pt(i, -w - 0.3, 0.028), Pt(i, -w + dL * 0.55, 0.028), Pt(i, -w + dL, 0.028), Pt(i, w - dR, 0.028), Pt(i, w - dR * 0.55, 0.028), Pt(i, w + 0.3, 0.028)];
+        const sr = gs.row(sp, [SAND, SANDI, ASH, ASH, SANDI, SAND]); if (ps >= 0) { gs.link(ps, sr, 0, 2); gs.link(ps, sr, 3, 5); } ps = sr;   // (the drifts, under the lines)
         const wl = [0.9, 0.9, 0.86], cl = CL ? CL[i] : 0, lp = [Pt(i, -w + 0.22, 0.034), Pt(i, -w + 0.38, 0.034), Pt(i, w - 0.38, 0.034), Pt(i, w - 0.22, 0.034)];
         if (cl) lp.push(Pt(i, -0.08, 0.034), Pt(i, 0.08, 0.034));
         const l = gl.row(lp, lp.map(() => wl));
         if (pl >= 0) { if (!(GAP && GAP[i] & 1)) gl.link(pl, l, 0, 1); if (!(GAP && GAP[i] & 2)) gl.link(pl, l, 2, 3); if (cl && pc) gl.link(pl, l, 4, 5); } pl = l; pc = cl;
       }
       for (const q of xk.get(c0 / RC) || []) layX(gl, q);
-      addM(gr, aMat); addM(gl, lMat);
+      addM(gr, aMat); addM(gs, lMat); addM(gl, lMat);
     }
     {   // the chequered lines: the start, the finish
       const gq = new GB(true), HYp = (p) => T.hy[p[3]];
