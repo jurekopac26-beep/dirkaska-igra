@@ -1,4 +1,4 @@
-From 681ced2d3d8e98ca1501a2baa55c4c0294f05b0c Mon Sep 17 00:00:00 2001
+From 997d991790db6bcca36c2814dbab64b11e37319a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 14 Dec 2026 23:41:05 +0000
 Subject: [PATCH] =?UTF-8?q?Gara=C5=BEa:=20menjava=20avta=20hitrej=C5=A1a?=
@@ -21,10 +21,10 @@ Claude-Session: https://claude.ai/code/session_01Ck3D3SgA9Bt8sERYBWE2WC
  1 file changed, 56 insertions(+), 32 deletions(-)
 
 diff --git a/js/garage3d.js b/js/garage3d.js
-index c81a8a8..67c9a2b 100644
+index 32b7d87..0228169 100644
 --- a/js/garage3d.js
 +++ b/js/garage3d.js
-@@ -5538,6 +5538,18 @@ const Garage3D = (function () {
+@@ -5556,6 +5556,18 @@ const Garage3D = (function () {
      yield* tween(0.35 + Math.abs(d) * 1.5, (k) => { const z = z0 + d * k; cv.spin += Math.abs(z - p.z) / cv.M.rw; p.z = z; }, EZ.io);
      yield* tween(0.3, (k) => { cv.steer = a * (1 - k); }, EZ.io); }
  
@@ -43,7 +43,7 @@ index c81a8a8..67c9a2b 100644
    // a new car: the one on the table starts, drives out to the right; the new one comes in through the left door and stops on the table
    let swapNext = null, swapP = null;
    function swap(spec) {
-@@ -5556,40 +5568,52 @@ const Garage3D = (function () {
+@@ -5574,40 +5586,52 @@ const Garage3D = (function () {
        if (lift > 1e-3 || LIFT.on || LIFT.s > 1e-3) yield* liftDown(old, false);
        // (a wide car's way round the lane's fixtures (none: straight), the stands it cannot go round stepped aside while it passes)
        const wOut = laneWay(old, 1), aside = (w, on) => { if (w) for (const k of w.fade) FREE[k].away = on; }; if (wIn === undefined) wIn = laneWay(nw, -1);
