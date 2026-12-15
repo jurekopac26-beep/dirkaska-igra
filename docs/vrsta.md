@@ -7,7 +7,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
-| Zürich, Švica: zelena trasa (odločitev 14. 12., `docs/proge/zurich-zelena.webp`) čez Walchebrücke in Quaibrücke, 7,0 km; proga odmrznjena; stranske ulice do 150 m po OSM | jure.kopac26 | `dodelava/zurich-limmat` | #1757 pripravljen | narejeno, CI zelen razen world2 (referenca prek golden.yml), čaka Združevanje |
+| Zürich, Švica: zelena trasa (odločitev 14. 12., `docs/proge/zurich-zelena.webp`) čez Walchebrücke in Quaibrücke, 7,0 km; proga odmrznjena; stranske ulice do 150 m po OSM; 15. 12. mostova, lipe, višine in strehe po OSM | jure.kopac26 | `dodelava/zurich-limmat` | #1757 pripravljen | dodelava okolice 15. 12. potisnjena (povezani testi zeleni); čaka CI, slike golden prek golden.yml in Združevanje |
 | Meni kamere (PR #1643): spoj z `main` | biketraveler | `meni/kamere-cd-2` | #1643 | v delu 11. 12. (prej croatiadata) |
 | Kamera pred štartom: brez uvoda tri oranžne lučke, kamera za avtom od daleč do običajne ob zeleni (uporabnik, 13. 12.) | jure.kopac26 | `claude/kamera-start-13-12` | #1747 | prevzem 14. 12., spori razrešeni |
 | Popravek rdečega `main` e2fa8a5: `testne-proge.test.js` (#1746 je spremenil zamrznjeni `greatalpine.test.js`); promet vozila ne na proge `test: true` | partyslo | `claude/popravek-main-greatalpine-12-13` | #1748 | v delu 13. 12. |
