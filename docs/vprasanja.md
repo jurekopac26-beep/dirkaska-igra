@@ -461,4 +461,4 @@ Vreme na progah nad 10 km (Hakone, Nordschleife, Livorno, Caracoles, Pikes Peak)
   - A (priporočeno): listje in iglice, samo vidno, skozi avto; slika `veter-a-listje`
   - B: tudi manjše veje, ki se odbijejo od avta (brez vpliva na vožnjo); slika `veter-b-veje`
   - C: samo prah in malo listja; slika `veter-c-prah`
-- **Odgovor:** odprto.
+- **Odgovor (15. 12., uporabnik v seji vremena: »Ok«):** povsod A: trije dežji (rahel z mavrico, zmeren, naliv s strelami), nevihta s pripravo in strelami v daljavi, razpoka v zgornjem levem kotu, sneg v treh debelinah s sledmi koles, listje in iglice samo vidni.
