@@ -810,12 +810,26 @@
       const band = (g, x0, z0, x1, z1, N, O, y, cols, us, hf) => {
         const A = O.map(o => { const x = x0 + N[0] * o, z = z0 + N[1] * o; return [x, hf(x, z, y), z]; }), B = O.map(o => { const x = x1 + N[2] * o, z = z1 + N[3] * o; return [x, hf(x, z, y), z]; });
         for (let k = 0; k + 1 < O.length; k++) if (cols[k]) qUp(g, [A[k], A[k + 1], B[k + 1], B[k]], cols[k], us); };
-      // the same strip cut at the race's asphalt edge (sample i, side sd): on the verge it meets the race's asphalt exactly, none of it over the race
-      const stripCut = (g, x0, z0, x1, z1, N, o0, o1, y, c, i, sd, us) => {
-        const w = T.wAt(i) + 0.02, f = ([x, z]) => ((x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i]) * sd - w;
-        const Q = [[x0 + N[0] * o0, z0 + N[1] * o0], [x0 + N[0] * o1, z0 + N[1] * o1], [x1 + N[2] * o1, z1 + N[3] * o1], [x1 + N[2] * o0, z1 + N[3] * o0]], R = [];
-        for (let k = 0; k < 4; k++) { const a = Q[k], b = Q[(k + 1) % 4], fa = f(a), fb = f(b); if (fa >= 0) R.push(a);
+      // a polygon [[x, z], ...] cut to where f >= 0 (f along its edges taken as straight)
+      const clipBy = (Q, f) => { const R = [], F = Q.map(f);
+        for (let k = 0; k < Q.length; k++) { const a = Q[k], b = Q[(k + 1) % Q.length], fa = F[k], fb = F[(k + 1) % Q.length]; if (fa >= 0) R.push(a);
           if ((fa >= 0) !== (fb >= 0)) { const u = fa / (fa - fb); R.push([a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]); } }
+        return R; };
+      // the race's bridge deck's own asphalt (the carriageways merged into it, OSM's ways beside the race's on the bridge: the deck's rows every
+      // 2 m from a - 3 to b + 3, from the race's asphalt out to cwL / cwR where that lies 2 m past the barrier): a side street that meets the
+      // bridge (the Walchebrücke's ends) stops at its edge, so the two asphalts do not lie one over the other (user 15. 12.: the grey slab)
+      const DK = BR.map(([a, b]) => [a - 3, a - 3 + 2 * Math.floor((b - a + 6.01) / 2)]);
+      const nearDk = (x, z) => { for (const [bx, bz, r2] of BRC) if ((x - bx) ** 2 + (z - bz) ** 2 < r2) return true; return false; };
+      const deckOut = ([x, z]) => { const n = nrNear(x, z); if (n.i < 0) return 1; const i = n.i, lat = n.lat, al = Math.abs(lat), s = i * ds + (x - T.px[i]) * T.tx[i] + (z - T.pz[i]) * T.tz[i];
+        for (const [s0, s1] of DK) { if (s < s0 - 4 || s > s1 + 4) continue; const cw = lat > 0 ? cwR[i] : cwL[i]; if (cw - (lat > 0 ? T.br[i] : T.bl[i]) <= 2) return 1;
+          return Math.max(s0 - s, s - s1, T.wAt(i) - 0.02 - al, al - cw); }
+        return 1; };
+      // the same strip cut at the race's asphalt edge (sample i, side sd): on the verge it meets the race's asphalt exactly, none of it over the race
+      // (dk: cut at the bridge deck's asphalt too)
+      const stripCut = (g, x0, z0, x1, z1, N, o0, o1, y, c, i, sd, us, dk) => {
+        const w = T.wAt(i) + 0.02, f = ([x, z]) => ((x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i]) * sd - w;
+        let R = clipBy([[x0 + N[0] * o0, z0 + N[1] * o0], [x0 + N[0] * o1, z0 + N[1] * o1], [x1 + N[2] * o1, z1 + N[3] * o1], [x1 + N[2] * o0, z1 + N[3] * o0]], f);
+        if (dk && R.length >= 3) R = clipBy(R, deckOut);
         if (R.length < 3) return; const P = R.map(([x, z]) => [x, surfY(x, z, y), z]);
         for (let k = 1; k + 1 < P.length; k++) tUp(g, P[0], P[k], P[k + 1], c, c, c, us); };
       // the mitred normals at a way's points (at most twice as long at a sharp bend)
@@ -849,14 +863,20 @@
           for (let t = 0, h = 4; t < len; t += h) { h = stepAt(ax + tx * t, az + tz * t); const t1 = Math.min(len, t + h + 0.1), x0 = ax + tx * t, z0 = az + tz * t, x1 = ax + tx * t1, z1 = az + tz * t1, mx = (x0 + x1) / 2, mz = (z0 + z1) / 2;
             const na = lerpN(VN[k], VN[k + 1], t / len), nb = lerpN(VN[k], VN[k + 1], t1 / len), NN = [na[0], na[1], nb[0], nb[1]], dl = nrDist(mx, mz);
             if (dl > REACH || (isWater(mx, mz) && !r.deckY)) continue;
-            const nn = nrNear(mx, mz), ni = nn.i, nlat = nn.lat, g = gS.get(mx, mz);   // (nrNear's answer is shared: kept before the next call)
-            if (ni >= 0 && nn.dd < 3.5 && !r.deckY) {   // on the race's verge: the whole width laid over the paving in 1 m strips, cut at the race's asphalt edge
+            const nn = nrNear(mx, mz), ni = nn.i, nlat = nn.lat, ndd = nn.dd, g = gS.get(mx, mz);   // (nrNear's answer is shared: kept before the next call)
+            let dk = 0;   // (by a bridge of the race: 2 wholly on its deck's asphalt, 1 partly)
+            if (BR.length && !r.deckY && nearDk(mx, mz)) { const C = [[x0 + NN[0] * r.W, z0 + NN[1] * r.W], [x0 - NN[0] * r.W, z0 - NN[1] * r.W], [x1 - NN[2] * r.W, z1 - NN[3] * r.W], [x1 + NN[2] * r.W, z1 + NN[3] * r.W]].map(deckOut);
+              dk = C.every(v => v < 0) ? 2 : C.some(v => v < 0) ? 1 : 0; }
+            if (dk === 2) continue;
+            if (ni >= 0 && ndd < 3.5 && !r.deckY) {   // on the race's verge: the whole width laid over the paving in 1 m strips, cut at the race's asphalt edge
               if (Math.abs(nlat) + Math.hypot(r.W, h / 2) < T.wAt(ni) - 0.2) continue;   // (wholly on the race's asphalt)
-              const m = Math.ceil(r.W * 2), sd = nlat >= 0 ? 1 : -1; for (let q = 0; q < m; q++) stripCut(g, x0, z0, x1, z1, NN, r.W - q * 2 * r.W / m, r.W - (q + 1) * 2 * r.W / m, r.lift, col, ni, sd, us);
+              const m = Math.ceil(r.W * 2), sd = nlat >= 0 ? 1 : -1; for (let q = 0; q < m; q++) stripCut(g, x0, z0, x1, z1, NN, r.W - q * 2 * r.W / m, r.W - (q + 1) * 2 * r.W / m, r.lift, col, ni, sd, us, dk);
+            } else if (dk) { const R = clipBy([[x0 + NN[0] * r.W, z0 + NN[1] * r.W], [x0 - NN[0] * r.W, z0 - NN[1] * r.W], [x1 - NN[2] * r.W, z1 - NN[3] * r.W], [x1 + NN[2] * r.W, z1 + NN[3] * r.W]], deckOut);
+              if (R.length >= 3) { const P = R.map(([x, z]) => [x, hf(x, z, r.lift), z]); for (let q = 1; q + 1 < P.length; q++) tUp(g, P[0], P[q], P[q + 1], col, col, col, us); }
             } else band(g, x0, z0, x1, z1, NN, [r.W, -r.W], r.lift, [col], us, hf);
             nStreet++;
             if (!r.kerb || dl > FD) continue;
-            for (const sd of [1, -1]) { const ex = mx + px * sd * r.W, ez = mz + pz * sd * r.W; if (!keep(ex, ez, tx, tz) || onOther(ex, ez, n)) continue;   // the race's kerb, from the edge in
+            for (const sd of [1, -1]) { const ex = mx + px * sd * r.W, ez = mz + pz * sd * r.W; if (!keep(ex, ez, tx, tz) || onOther(ex, ez, n) || (dk && deckOut([ex, ez]) < 0.5)) continue;   // the race's kerb, from the edge in
               band(gk.get(mx, mz), x0, z0, x1, z1, NN, [sd * (r.W + 0.1), sd * (r.W - 0.12), sd * (r.W - 0.16), sd * (r.W - 0.46)], r.lift + 0.014, [GRAN, FACE, SETT], 0, hf); nKerbS++; }
           }
         }
@@ -867,9 +887,9 @@
           qUp(gk.get(mx, mz), P.map(([x, z]) => [x, hf(x, z, y), z]), c); };
         for (const [o, kd] of LO) { const dsh = LDS[kd] || [4, 4];
           for (let x = 0; x < tot; x += dsh[0]) { const e1 = Math.min(x + dsh[1], tot), m = at((x + e1) / 2, o), mx = m[0], mz = m[1];
-            if (e1 - x < 0.5 || nrDist(mx, mz) > FD || (isWater(mx, mz) && !r.deckY) || nrNear(mx, mz).dd < 3.5 || onOther(mx, mz, n) || nearTram(mx, mz, 1.6) || r.cr.some(c => Math.abs(c - (x + e1) / 2) < 3.5 + dsh[1] / 2)) continue;
+            if (e1 - x < 0.5 || nrDist(mx, mz) > FD || (isWater(mx, mz) && !r.deckY) || nrNear(mx, mz).dd < 3.5 || (nearDk(mx, mz) && deckOut([mx, mz]) < 0.3) || onOther(mx, mz, n) || nearTram(mx, mz, 1.6) || r.cr.some(c => Math.abs(c - (x + e1) / 2) < 3.5 + dsh[1] / 2)) continue;
             quadS(x, e1, o - 0.06, o + 0.06, r.lift + 0.02, kd === 2 ? YEL : WHITE); nLineS++; } }
-        for (const c of r.cr) { const p = at(c, 0); if (nrDist(p[0], p[1]) > FD || nrNear(p[0], p[1]).dd < 4) continue;   // the crossings: the race's bars of 0.5 m, 0.5 m apart, across the street
+        for (const c of r.cr) { const p = at(c, 0); if (nrDist(p[0], p[1]) > FD || nrNear(p[0], p[1]).dd < 4 || (nearDk(p[0], p[1]) && deckOut(p) < 0.3)) continue;   // the crossings: the race's bars of 0.5 m, 0.5 m apart, across the street
           const D = r.ln >= 4 ? 4 : 3, nbar = Math.floor(2 * r.W - 0.5);
           for (let q = 0; q < nbar; q++) { const o = -(nbar - 0.5) / 2 + q; quadS(c - D / 2, c + D / 2, o, o + 0.5, r.lift + 0.02, YEL); }
           nCrossS++; }
