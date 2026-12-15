@@ -293,3 +293,8 @@ svg { display: block; }
 .g-und .g-bt { pointer-events: auto; cursor: pointer; margin: 0; -webkit-tap-highlight-color: transparent; }
 .g-und .g-ut2 { padding: 0 9px; height: 24px; }
 .g-bt b { display: inline-grid; place-items: center; width: 19px; height: 19px; border-radius: 50%; color: #0a0d14; font-size: 11px; text-shadow: none; }
+
+/* ---- N23 (15. 12., uporabnik: »menu spodaj naj bo od levega do desnega roba«): the menu at the foot (bot; lying: side) from the screen's
+   left edge to its right one at every size of the window, flush with the foot; what it holds and its colours as they were ---- */
+.g-menu.bot, .g-menu.side { left: 0 !important; right: 0 !important; width: auto !important; top: auto !important; bottom: 0 !important; padding-bottom: calc(10px + var(--sb)); border-radius: 18px 18px 0 0; transform-origin: center bottom; transform: translateY(14px); }
+.g-menu.bot.on, .g-menu.side.on { transform: none; }
