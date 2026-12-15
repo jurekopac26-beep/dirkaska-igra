@@ -42,6 +42,9 @@
 //   jump of the side acceleration from one step to the next over 0.1 g (each wheel's grip changes smoothly)
 // - the recovery: a knock of 2.5 rad/s of yaw at 100 km/h on the low assist (no stability aid), a calm driver (2 x the slide he sees
 //   0.15 s late, off the throttle): no spin, the slide back within 2 deg for good within 4 s, at most 3 swings from side to side
+// - the rivals' speed profile (Race._prof): in a nova race on a dry road each rival drives a profile of its own car's grip and brakes,
+//   slower than the one the same rival has in a cs race (that one asks for more grip than the new model gives); in the rain they are back
+//   on a cs race's profile in the same rain, and a race that starts in the rain never gives them one
 'use strict';
 const { loadCore } = require('./lib/core.js');
 
@@ -322,6 +325,32 @@ const TOP = {};
   const rows = SIX.map(id => [id, knock(id)]);
   ok('recovery: a 2.5 rad/s knock at 100 km/h, the low assist, a calm driver: no spin, calm within 4 s, at most 3 swings', rows.every(([, r]) => !r.spun && r.rec != null && r.rec <= 4 && r.cross <= 3),
     rows.map(([id, r]) => `${id} ${f(r.bPk, 1)} deg ${r.rec == null ? '-' : f(r.rec, 2)} s ${r.cross}`).join(', '));
+}
+
+// ---- the rivals' speed profile on a dry road (Race._prof) ----
+{
+  const seeded = (s) => () => { s = (s * 16807) % 2147483647; return s / 2147483647; }, rnd = Math.random;
+  const T = new C.Track(C.TRACKS.find(d => d.id === 'jezero'));
+  const race = (id, phys, o) => { Math.random = seeded(64); return new C.Race(T, Object.assign({ numAI: 7, playerGrid: 8, laps: 3, playerModel: model(id), assist: 2, seed: 9, difficulty: 1, damage: 2, phys }, o || {})); };
+  const rivals = (r) => r.cars.filter(c => !c.isPlayer && !c.net);
+  const kmh = (a) => { let s = 0; for (let i = 0; i < a.length; i++) s += a[i]; return s / a.length * 3.6; };
+  const same = (a, b) => a === b || (!!a && !!b && a.length === b.length && a.every((x, i) => x === b[i]));
+  const dry = [], wet = [];
+  for (const id of SIX) {
+    const n = race(id, 'nova'), k = race(id, 'cs'), an = rivals(n), ak = rivals(k);
+    const own = an.filter((c, i) => n._nv1V && n._nv1V.has(c) && c.vprof instanceof Float32Array && c.vprof !== n.vprof && ak[i].m === c.m);
+    const slow = own.filter(c => { const i = an.indexOf(c); return kmh(c.vprof) < kmh(ak[i].vprof || k.vprof); });
+    dry.push({ id, n: an.length, own: own.length, slow: slow.length, cs: !k._nv1V, v: own.length ? kmh(own[0].vprof) : NaN, v0: kmh(ak[0].vprof || k.vprof) });
+    n.setRain(0.5); k.setRain(0.5);
+    const back = an.filter((c, i) => same(c.vprof, ak[i].vprof)).length;
+    const n0 = race(id, 'nova', { rain: 0.5 }), k0 = race(id, 'cs', { rain: 0.5 }), a0 = rivals(n0), b0 = rivals(k0);
+    wet.push({ id, n: an.length, back, set: n._nv1V, start: a0.filter((c, i) => same(c.vprof, b0[i].vprof)).length, set0: n0._nv1V });
+  }
+  Math.random = rnd;
+  ok('the rivals on a dry road: in a nova race each drives a speed profile of its own car, slower than the profile it has in a cs race (that one asks for more grip than the new model gives); a cs race gives none',
+    dry.every(x => x.own === x.n && x.slow === x.n && x.n === 7 && x.cs), dry.map(x => `${x.id} ${x.own}/${x.n} own, ${x.slow} slower (the first ${f(x.v, 1)} km/h, in cs ${f(x.v0, 1)})${x.cs ? '' : ' cs has own'}`).join(', '));
+  ok('the rivals in the rain: back on the profile of a cs race in the same rain, and none of their own when the race starts in the rain',
+    wet.every(x => x.back === x.n && !x.set && x.start === x.n && !x.set0), wet.map(x => `${x.id} ${x.back}/${x.n} back, ${x.start}/${x.n} from the start`).join(', '));
 }
 
 let bad = 0;

@@ -2548,10 +2548,15 @@ const Core = (function () {
     mwD: 0.05,         // the engine's and driveline's inertia at the driven wheels in the middle gears, shared by them (a share of the car's mass)
     biasF: 0.03,       // the brakes' front share above the ideal one at the limit (the load's share there): the fronts lock first, the car stays straight
     hRoll: 0.85,       // at the limit at most this share of a side's load moves across (a car with no data on a narrow track: it slides before it lifts its wheels)
+    // the rivals' speed profile on a dry summer road (Race._prof, nv1Prof): the corners at aiLat of the car's own grip (mu) in the old
+    // profile's measure, the brakes at aiBrk of what its axles hold (nv1Brk). Measured on every model the AI drives, against this model's
+    // limit at 100 km/h and its stop from 100 km/h: the corners ask for about 0.81 of the limit, the brakes for about 0.78 of the stop,
+    // the shares the old profile leaves the cars on _nova (0.82 and 0.78)
+    aiLat: 0.9, aiBrk: 0.74,
     // the share of the game's air drag that a body of the car's kind really has. The game's drag is sized for its top speeds with engines
-    // of PWR_MULT their power: by SW_DRAG a car's drag area comes to 2.2 to 3.9 m^2 and the racing lorry's to 22, where bodies of those
-    // kinds have about 0.6 to 1.3 and 5 to 6 (typical drag areas, an estimate): about a quarter. Neither the drag nor the power is changed
-    // here; only the engine's force that balances the rest of that air does not go through the tyres (Car._nova1: the drive)
+    // of PWR_MULT their power: by the game's drag constant a car's drag area comes to 2.2 to 3.9 m^2 and the racing lorry's to 22, where
+    // bodies of those kinds have about 0.6 to 1.3 and 5 to 6 (typical drag areas, an estimate): about a quarter. Neither the drag nor the
+    // power is changed here; only the engine's force that balances the rest of that air does not go through the tyres (Car._nova1: the drive)
     airK: 0.27,
     kG0: 1.5707963267948966,   // the slope of the tyre's curve at no slip (nv1G: pi / 2 per peak slip): how fast the body's slip follows the steer (Car._nova1: bRef)
     // the hands of the lower levels of the drift assist and of the sliding style (NV1A, slide below; Car._nova1: the demand): tHd the time
@@ -2629,6 +2634,25 @@ const Core = (function () {
       tU: WT ? WT.trac / WT.grip : 1, bU: WT ? WT.brk / WT.grip : 1, kD: mu / (NVK.aL * P.amax),
       qF: (Math.pow(zF + dFq, e) + Math.pow(zF - dFq, e)) / (2 * Math.pow(zF, e)), qR: (Math.pow(zR + dRq, e) + Math.pow(zR - dRq, e)) / (2 * Math.pow(zR, e)),
     };
+  }
+  // the most a car of step 1 brakes with on a dry road (g; the rivals' profile, nv1Prof): each axle by its brakes' share (C.bias) of
+  // their force (CSK.brk x the car's brakes, as _nova1's) or by its tyres' grip along (mu x kx and the weight class's share at a quarter
+  // of the weight, growing as the load to the 1 - n), whichever is less, under the load the braking moves forward (a x h / L); a is
+  // where that settles (each pass goes half the way)
+  function nv1Brk(c, C) {
+    const M = c.m, L = M.a + M.b, fF = M.b / L, fR = M.a / L, mk = C.mu * C.kx * C.bU, e = 1 - C.n, cap = CSK.brk * c.brakeG;
+    const gr = (z) => z > 0 ? 0.5 * mk * Math.pow(2 * z, e) : 0;   // (an axle's two tyres under z of the car's weight)
+    let a = mk;
+    for (let i = 0; i < 60; i++) { const dz = a * C.h / L; a = 0.5 * (a + Math.min(C.bias * cap, gr(fF + dz)) + Math.min((1 - C.bias) * cap, gr(fR - dz))); }
+    return a;
+  }
+  // a rival's corners (lat) and brakes (br) for its speed profile on step 1 (m/s^2; Race._prof, a dry summer road): from the car's own
+  // numbers (nv1Class: worked out here and not kept, _nova1 keeps its own); lat0 the race's side grip of the old profile's measure
+  // (CSK.aiLatA is 1.8 x NVK.aL of a car's ARC grip number), brK the race's share of the old profile's brakes (opts.aiBrakeA)
+  function nv1Prof(c, lat0, brK) {
+    const P = c.arc || ARC[c.m.id] || ARC.kaze, N = c.nv1; let C = N && N.c;
+    if (!C || C.am !== P.amax || C.m !== c.m) C = nv1Class(c, P);
+    return { lat: lat0 * NV1.aiLat * C.mu / (1.8 * NVK.aL), br: brK * NV1.aiBrk * G * nv1Brk(c, C) };
   }
   /* one wheel's turning over a step (Car._nova1), solved backward in time so that a light wheel under a hard brake or a strong engine
      stays stable at 1/120 s: the rim speed u (m/s) at the step's end balances the wheel's inertia, the tyre's force along, the drive and
@@ -8282,6 +8306,24 @@ const Core = (function () {
         const P = this.player;   // (upgraded brakes: its own model's profile, braking later by as much)
         if (P) { const Mp = P.m, bP = WT ? BRAKE_G * (Mp.brakeK || 1) * kB : BRAKE_G * (Mp.brakeK || 1); P.vprof = P.upg && P.brakeG !== bP ? track.speedProfile(latA0 * (ARC[Mp.id] || ARC.kaze).amax / 1.8, brA0 * (Mp.brakeK || 1) * P.brakeG / bP, 85, wM0 * (CSP[Mp.id] || CSP.kaze).w, Mp.aero || 0, sM, snG, snB) : of(Mp); }
       } else if (this.player && this.player.upg && this.player.brakeG !== bG) this.player.vprof = track.speedProfile(lat, br * this.player.brakeG / bG, 85, wM, aero, sM, snG, snB);
+      // the new model on a dry summer road (Car.stepNova's _nova1): every rival on a profile of its own car's tyres and brakes (nv1Prof),
+      // the share of them the old profile left the cars on _nova. The race's own (this.vprof: the player's aids, the pit lane, the flags,
+      // the police) and the player's stay as above; so does a car that has met water or winter (it drives _nova to the end), and every
+      // car once the road is wet or in winter
+      const dry = opts.phys === 'nova' && w === 1 && !mk && cg === 1 && !((this.wst && this.wst.on ? this.wst.water : this.rain) > 0);
+      if (dry || this._nv1V) {
+        const own = new Map(), mine = new Set(), lat0 = opts.aiLatA || CSK.aiLatA, brK = (opts.aiBrakeA || CSK.aiBrakeA) / CSK.aiBrakeA;
+        for (const c of this.cars) {
+          if (c.net || c.isPlayer) continue;
+          const N = c.nv1, X = c.wx;
+          if (dry && c.phys === 'nova' && N && !N.lat && X && X.w === 0 && X.k === 1 && X.b === 1) {
+            const M = c.m, p = nv1Prof(c, lat0, brK), key = M.id + '|' + p.lat + '|' + p.br;
+            let v = own.get(key); if (!v) { v = track.speedProfile(p.lat, p.br, 85, wM0 * (CSP[M.id] || CSP.kaze).w, M.aero || 0, sM, snG, snB); own.set(key, v); }
+            c.vprof = v; mine.add(c);
+          } else if (!this.field && this._nv1V && this._nv1V.has(c)) c.vprof = undefined;   // (back on the race's own, as Car left it; a field's cars got theirs above)
+        }
+        this._nv1V = mine.size ? mine : null;   // (the cars on a profile of their own: a Set, out of the golden references' plain fields)
+      }
       this._voznja();
     }
 
