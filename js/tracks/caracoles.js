@@ -29,6 +29,10 @@ var TRACK_DEFS = TRACK_DEFS || [];
     desc: 'Cesta Ruta 60 v čilskih Andih proti meji z Argentino: od reke Juncalillo na 2.200 m po 29 oštevilčenih ovinkih (dvajset jih je naloženih eden nad drugim kot lestev), mimo galerij proti plazovom, do Portilla in jezera Laguna del Inca na 2.866 m. Dirka s tekmeci, vzpon proti uri, dvoboj med tovornjaki ali beg pred policijo.',
     en: { name: 'Los Caracoles, Chile', desc: 'Route 60 in the Chilean Andes towards the border with Argentina: from the Juncalillo river at 2,200 m up 29 numbered curves (twenty of them stacked one above the other like a ladder), past the avalanche galleries, to Portillo and the Laguna del Inca at 2,866 m. A race against rivals, a climb against the clock, a duel among the trucks or an escape from the police.', escTo: 'To Portillo' },   // (the English page: Jezik · Language)
     realKm: 10.8, alt: [2200,2866],
+    // »Changing« weather (js/vreme-urnik.js): the central Andes' dry summer (most of ~700 mm a year falls as snow May–September, January the
+    // driest; Laguna del Inca: Köppen ET): a clear morning, the afternoon's cumulus over the peaks, a dry thunderstorm (the build-up first),
+    // a short hail and a light shower with a rainbow as the cell passes, clear again, then near Portillo at dusk a thin flurry; ~77 % sun
+    vremeUrnik: [{ od: 0.37, do: 0.44, k: 'nevihta' }, { od: 0.46, do: 0.49, k: 'toca' }, { od: 0.49, do: 0.55, k: 'dez1' }, { od: 0.81, do: 0.88, k: 'sneg1' }],
     start: [0, 0], finish: [2399.3,-3116.1], cps: [[953.1,-526.8],[1127.3,-943.3],[1874.7,-1858.1],[1787.5,-2124.9]],
     runoff: 0.55, inner: 3.0, side: 3.4, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 20,
     elev: CARACOLES_H.map((h, i) => [i / (CARACOLES_H.length - 1), h / 10]),
