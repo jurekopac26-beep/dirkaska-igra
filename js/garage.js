@@ -582,7 +582,8 @@
     if (m.sel) m.tab = m.sel[0];
     G.markOff(); G.ghostOff(); menu = null; G.openPart(null); openMenu(m);
     if (menu && m.part) G.openPart(m.part);
-    G.bayCam(!!(menu && m.part === 'hood'));   // (into the bay with the bonnet up, home again otherwise)
+    if (menu && m.car && m.el === 'krilo') G.wingCam();   // (the wing: the camera behind the car, from afar; sp3, 15. 12.)
+    else G.bayCam(!!(menu && m.part === 'hood'));   // (into the bay with the bonnet up, home again otherwise)
   }
   /* ---------------- e1 and f1 (Matej 27. 11. 2026, #1068): two cars side by side, and the car »Za to progo« ----------------
      Only the game's own car data (Core.MODELS: kW, kg, the drive, the category, the grip on loose ground; the parts' upgrade levels for
