@@ -7,6 +7,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
+| Popravek rdečega `main` bae430a: `perf.test.mjs` v hitrem krogu čez vse proge (~44 min) preseže 45 min dela 1/8 | biketraveler | `popravek/perf-hitri-krog` | (osnutek) | v delu 15. 12. |
 | Meni kamere (PR #1643): spoj z `main` | biketraveler | `meni/kamere-cd-2` | #1643 | v delu 11. 12. (prej croatiadata) |
 | Kamera pred štartom: brez uvoda tri oranžne lučke, kamera za avtom od daleč do običajne ob zeleni (uporabnik, 13. 12.) | jure.kopac26 | `claude/kamera-start-13-12` | #1747 | prevzem 14. 12., spori razrešeni |
 | Popravek rdečega `main` e2fa8a5: `testne-proge.test.js` (#1746 je spremenil zamrznjeni `greatalpine.test.js`); promet vozila ne na proge `test: true` | partyslo | `claude/popravek-main-greatalpine-12-13` | #1748 | v delu 13. 12. |
