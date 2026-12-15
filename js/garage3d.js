@@ -23,7 +23,7 @@ const Garage3D = (function () {
   let tt = null, ttTop = null, lift = 0, env = null, cubeRT = null;   // (lift: the car's height on the lift)
   // the confirmed look (user, 14. 12. 2026; the mockup's settings, now fixed, no URL parameters): the cabinet 0.5 m nearer, four drawer
   // columns, the disc 1.4 m toward the cabinet, the back shelves on a 4.1 m circle at 1.1, the shut drawers in two rows tilted 20.63 deg
-  const GQ = () => new URLSearchParams('pcm=-0.5&ttd=1.4&cl=arc&c4=1&dm=a&rr=4.1&rs=1.1&pcz=1&zp=1&zh=6&zk=0.8&zg=1.3&zn=0.132&zm=0.055&zi=0.14&zt=20.63&ztc=0,3.7943245660988767,8.109723736048965');
+  const GQ = () => new URLSearchParams('pcm=-0.5&ttd=1.4&cl=arc&c4=1&bm=0.142&dm=a&rr=4.1&rs=1.1&pcz=1&zp=1&zh=6&zk=0.8&zg=1.3&zn=0.132&zm=0.055&zi=0.14&zt=20.63&ztc=0,3.7943245660988767,8.109723736048965');
   const TTD = (() => { try { const q = GQ(), d = +(q.get('ttd') || 0); return { d, x: Math.sin(0.3) * d, z: Math.cos(0.3) * d, lay: q.get('cl') || '', r: +(q.get('cr') || 0), s: +(q.get('cs') || 0), k: +(q.get('ck') || 1), zz: +(q.get('cz') || 0) }; } catch (e) { return { d: 0, x: 0, z: 0, lay: '', r: 0, s: 0, k: 1, zz: 0 }; } })();   // (the confirmed look, by default from GQ(): the turntable moved, the wells on it)
   let floorMat = null, refl = null, keyLight = null;
   let cur = null;   // the car on the turntable: { M, spec, v (Render's view), root, kit, parts, ... }

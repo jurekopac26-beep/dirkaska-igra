@@ -132,15 +132,15 @@ svg { display: block; }
 /* (each car's button: « or », its picture, its name; the picture big, its foot in the button, a tall car's top over its edge (8. 11.),
    in the middle between the arrow and the name) */
 .g-cb { position: relative; flex: 1 1 0; min-width: 0; height: 64px; border-radius: 16px; overflow: visible; display: flex; align-items: center; gap: 2px; padding: 0 7px;
-  background: linear-gradient(180deg, #2c3b55, #1a2539); border: 2px solid #5b6f92; box-shadow: 0 4px 0 #0e1522, 0 6px 16px rgba(0, 0, 0, .4); }
-.g-cb:active { transform: translateY(2px); box-shadow: 0 2px 0 #0e1522; }
+  background: linear-gradient(180deg, #ffd25a, #e8a91e); border: 2px solid #ffe7a0; box-shadow: 0 5px 0 #97690e, 0 8px 22px rgba(245, 200, 76, .3); }   /* (N15: the look of the »Kupi« button) */
+.g-cb:active { transform: translateY(2px); box-shadow: 0 2px 0 #97690e; }
 .g-cb .th { position: relative; flex: 1 1 0; min-width: 0; align-self: stretch; display: block; pointer-events: none; container-type: inline-size; }
 .g-cb .th img { position: absolute; left: 50%; bottom: calc(9px - 48%); height: 152%; transform: translateX(-50%); }   /* (the car's wheels ~9 px over the foot: the car is 0.25..0.68 of its picture's height, 0.48 of its width) */
 /* (a narrow button: the picture smaller, the car (1.07 of the picture's height wide) ~2 px over its room's edges, clear of the arrow and
    the name) */
 @supports (width: 1cqw) { .g-cb .th img { bottom: calc(9px - min(48%, 30cqw + 1px)); height: min(152%, 94cqw + 4px); } }
-.g-cb b { flex: none; font: italic 900 24px/1 var(--f); color: #fff; text-shadow: 0 2px 0 rgba(0, 0, 0, .55), 0 0 8px rgba(0, 0, 0, .6); transform: translateY(-2px); }
-.g-cb .nm { flex: none; max-width: 36%; font: italic 900 12px/1.05 var(--f); letter-spacing: .02em; color: #fff; text-shadow: 0 2px 0 rgba(0, 0, 0, .6), 0 0 8px rgba(0, 0, 0, .7);
+.g-cb b { flex: none; font: italic 900 24px/1 var(--f); color: #2a1a00; text-shadow: none; transform: translateY(-2px); }
+.g-cb .nm { flex: none; max-width: 36%; font: italic 900 12px/1.05 var(--f); letter-spacing: .02em; color: #2a1a00; text-shadow: none;
   text-transform: uppercase; overflow-wrap: normal; pointer-events: none; }
 .g-cb.prev .nm { text-align: right; }
 .g-cb.next .nm { text-align: left; }
