@@ -43,8 +43,8 @@ const Garage3D = (function () {
   // on the top this far toward the car from a bay's middle (the concept's 0.2 reached 0.3 m out over the top board's front: the far
   // robot's arm passes there reaching the far rear corner of a car)
   // PREDLOGI: ?omare=a|b|c|d|e shows a proposal of the back cabinets (and, d, of the front chest); without it the garage is as it was
-  const OM = (() => { try { return ((v) => ({ les: 'f', zelezo: 'g', mat3: 'h', b1: 'i', b2: 'j', b3: 'k', c1: 'l', c2: 'm', c3: 'n', les1: 'o', les2: 'p', les3: 'q', c2a: 'r', c2b: 's', c2c: 't' }[v] || v))((/[?&]omare=(c2[abc]|les[1-3]|[bc][1-3]|[a-h]|les|zelezo|mat3)(&|$)/.exec(location.search) || [])[1] || ''); } catch (e) { return ''; } })();
-  const OMW = !!OM && 'fopqrst'.includes(OM);   // (the wooden proposals: warm shadows and slats)
+  const OM = (() => { try { return ((v) => ({ les: 'f', zelezo: 'g', mat3: 'h', b1: 'i', b2: 'j', b3: 'k', c1: 'l', c2: 'm', c3: 'n', les1: 'o', les2: 'p', les3: 'q', c2a: 'r', c2b: 's', c2c: 't', les3a: 'u', les3b: 'v', les3c: 'w' }[v] || v))((/[?&]omare=(c2[abc]|les3[abc]|les[1-3]|[bc][1-3]|[a-h]|les|zelezo|mat3)(&|$)/.exec(location.search) || [])[1] || ''); } catch (e) { return ''; } })();
+  const OMW = !!OM && 'fopqrstuvw'.includes(OM);   // (the wooden proposals: warm shadows and slats)
   const RGL = { on: true, left: 'flat', L: 1.7034, D: 0.66, ty: 0.36, LV: [0.06, 0.705, 1.35, 1.995], TOP: 2.66, R: 4.75, A: 0.352, clear: [-4.94, 4.8, 4.25, 1.1], backK: 1.35, wz: 0.04, P: null, bays: [], body: [], names: [], col: -1, mesh: null, wall: null, atlas: null };
   const WIN = [3.45, 4.3], WW = 1.9, BACKW = RGL.on ? [] : [-5.9, -2.75, -0.35, 2.95, 6.1], FRONTW = [-6.2, -3.1, 0, 3.1, 6.2];
   const WASH_X = [-7.4, -4.2, 1.3, 4.6, 7.6], COLS = { backFront: [-4.75, 5.0], sides: [-2.8, 2.8, 6.5], corners: true };
@@ -3511,7 +3511,7 @@ const Garage3D = (function () {
     // the soft shadows (navy, their strength in the alpha: a box, a round one), plain navy, white
     { const id = g.createImageData(64, 64), D = id.data, s = (t) => smooth(0, 1, t);
       for (let k = 0; k < 2; k++) { for (let j = 0; j < 64; j++) for (let i = 0; i < 64; i++) { const u = (i + 0.5) / 32 - 1, v = (j + 0.5) / 32 - 1, a = k ? 1 - smooth(0.25, 1, Math.hypot(u, v)) : s((1 - Math.abs(u)) / 0.44) * s((1 - Math.abs(v)) / 0.44), o = (j * 64 + i) * 4;
-          D[o] = OMW ? 62 : 8; D[o + 1] = OMW ? 38 : 26; D[o + 2] = OMW ? 20 : 52; D[o + 3] = Math.round(255 * a * (OMW ? 0.62 : 1)); }   // (OMW: a wooden cabinet's shadows warm and lighter, no navy on its boards)
+          D[o] = OMW ? 62 : 8; D[o + 1] = OMW ? 38 : 26; D[o + 2] = OMW ? 20 : 52; D[o + 3] = Math.round(255 * a * (OM === 'v' ? 0.92 : OMW ? 0.62 : 1)); }   // (OMW: a wooden cabinet's shadows warm and lighter, no navy on its boards)
         g.putImageData(id, 696 + k * 72, 772); at[k ? 'shR' : 'shB'] = U(696 + k * 72, 772, 64, 64); } }
     g.fillStyle = '#16245a'; g.fillRect(848, 772, 48, 48); at.navy = U(856, 780, 32, 32); g.fillStyle = '#ffffff'; g.fillRect(912, 772, 48, 48); at.white = U(920, 780, 32, 32);
     if (OM) { g.fillStyle = '#ffffff'; g.fillRect(4, 900, 72, 104); for (let y = 0; y < 96; y += 12) { g.fillStyle = OMW ? '#d6c4a6' : '#b9c6dc'; g.fillRect(4, 904 + y, 72, 2); g.fillStyle = OMW ? '#f1e7d4' : '#e3ebf7'; g.fillRect(4, 906 + y, 72, 2); } at.slat = U(12, 904, 56, 96); }   // (PREDLOGI: a slatted back)
@@ -3531,7 +3531,12 @@ const Garage3D = (function () {
     const aq = (a, b, c, d, q, col, ins, lit, uvs) => { const v0 = A.P.length / 3; A.quadO(a, b, c, d, col, ins, uvs || [[q.u0, q.v0], [q.u1, q.v0], [q.u1, q.v1], [q.u0, q.v1]]); if (lit) bake.push([v0, A.P.length / 3]); };
     const sq = (a, b, c, d, q, ins) => SH.quadO(a, b, c, d, [1, 1, 1], ins, [[q.u0, q.v0], [q.u1, q.v0], [q.u1, q.v1], [q.u0, q.v1]]);
     // a soft shadow: on the back (z) or flat on a board (y), its core w x h (the cell's picture has a margin: the quad bigger), centred
-    const shBack = (x, y, w, h, round) => { const k = round ? 1.35 : 1.7, a = w * k / 2, b = h * k / 2, z = -D / 2 + 0.05; sq([x - a, y - b, z], [x + a, y - b, z], [x + a, y + b, z], [x - a, y + b, z], round ? at.shR : at.shB, [x, y, z - 1]); };
+    const shBack = (x, y, w, h, round) => { const k = OM === 'w' ? (round ? 1.2 : 1.45) : round ? 1.35 : 1.7, a = w * k / 2, b = h * k / 2, z = -D / 2 + (OM === 'w' ? 0.058 : 0.05); sq([x - a, y - b, z], [x + a, y - b, z], [x + a, y + b, z], [x - a, y + b, z], round ? at.shR : at.shB, [x, y, z - 1]); };
+    // (PREDLOGI les3c: a painted board on the back behind a part, a pale frame round it, a screw in each corner)
+    const plq = (x, y, w, h) => { if (OM !== 'w') return; const z = -D / 2 + 0.052, f = 0.02, m = rglMid(at.white), uv = [m, m, m, m], ins = [x, y, z - 1], x0 = x - w / 2, x1 = x + w / 2, y0 = y - h / 2, y1 = y + h / 2,
+      r = (a, b, c, d, lo, hi) => A.quadO([a, c, z], [b, c, z], [b, d, z], [a, d, z], null, ins, uv, [lo, lo, hi, hi]), C0 = [0.2, 0.5, 0.44], C1 = [0.27, 0.6, 0.52], F0 = [0.78, 0.66, 0.46], F1 = [0.95, 0.85, 0.66], sc = [0.55, 0.47, 0.34];
+      r(x0 + f, x1 - f, y0 + f, y1 - f, C0, C1); r(x0, x1, y0, y0 + f, F0, F0); r(x0, x1, y1 - f, y1, F1, F1); r(x0, x0 + f, y0 + f, y1 - f, F0, F1); r(x1 - f, x1, y0 + f, y1 - f, F0, F1);
+      for (const sx of [x0 + f / 2, x1 - f / 2]) for (const sy of [y0 + f / 2, y1 - f / 2]) A.quadO([sx - 0.006, sy - 0.006, z + 0.001], [sx + 0.006, sy - 0.006, z + 0.001], [sx + 0.006, sy + 0.006, z + 0.001], [sx - 0.006, sy + 0.006, z + 0.001], sc, ins, uv); };
     const shFlat = (x, y, z, w, h, round) => { const k = round ? 1.35 : 1.7, a = w * k / 2, b = h * k / 2; sq([x - a, y, z + b], [x + a, y, z + b], [x + a, y, z - b], [x - a, y, z - b], round ? at.shR : at.shB, [x, y - 1, z]); };
     RGL.body = []; const body = (f) => { const v0 = g.P.length / 3; f(); RGL.body.push([v0, g.P.length / 3]); };
     // (a stand of the concept: a foot plate, a post, a saddle (two cheeks) on top or nothing)
@@ -3667,7 +3672,9 @@ const Garage3D = (function () {
         r: { ch: 0.02, fh: 0.056, fgold: 1, frame: 1, cb: 0.17, riv: 1, old: 1, grain: 1.7, gw: 0.012, PM: MATTE, up: 0, brace: 2, slat: 1, FT: [0.5, 0.39, 0.22], FB: [0.4, 0.3, 0.16], IN: [0.36, 0.27, 0.15], GE: [0.31, 0.43, 0.31], GD: [0.22, 0.32, 0.23], HB: [0.38, 0.5, 0.37], CH: [0.36, 0.48, 0.35], CHD: [0.24, 0.34, 0.25], BT: [0.78, 0.62, 0.38], BS: [0.5, 0.38, 0.22], TOPC: [0.62, 0.48, 0.28], wood: [0.84, 0.66, 0.4], G0: [1, 0.93, 0.78], G1: [0.86, 0.7, 0.48], G2: [0.6, 0.45, 0.29], led: [1, 0.9, 0.7] },
         s: { ch: 0.02, fh: 0.056, fgold: 1, frame: 1, cb: 0.17, riv: 1, old: 1, grain: 1.7, gw: 0.012, PM: MATTE, up: 0, brace: 1, FT: [0.43, 0.41, 0.37], FB: [0.34, 0.32, 0.29], IN: [0.32, 0.3, 0.27], GE: [0.5, 0.22, 0.165], GD: [0.37, 0.15, 0.11], HB: [0.56, 0.28, 0.2], CH: [0.54, 0.26, 0.19], CHD: [0.37, 0.15, 0.11], BT: [0.7, 0.68, 0.62], BS: [0.46, 0.44, 0.4], TOPC: [0.58, 0.56, 0.51], wood: [0.74, 0.71, 0.65], G0: [1, 1, 0.97], G1: [0.9, 0.9, 0.86], G2: [0.7, 0.7, 0.67], led: [1, 0.98, 0.92] },
         t: { ch: 0.02, fh: 0.056, fgold: 1, frame: 1, cb: 0.17, riv: 1, old: 1, grain: 1.7, gw: 0.012, PM: MATTE, up: 0, brace: 0, back: 'peg', FT: [0.38, 0.26, 0.15], FB: [0.29, 0.19, 0.105], IN: [0.28, 0.19, 0.11], GE: [0.3, 0.415, 0.555], GD: [0.2, 0.3, 0.43], HB: [0.36, 0.47, 0.6], CH: [0.34, 0.45, 0.58], CHD: [0.22, 0.32, 0.45], BT: [0.6, 0.42, 0.25], BS: [0.4, 0.27, 0.15], TOPC: [0.5, 0.34, 0.2], wood: [0.66, 0.46, 0.27], pegC: [0.98, 0.9, 0.76], G1: [0.8, 0.62, 0.4], G2: [0.55, 0.4, 0.25], led: [1, 0.92, 0.75] },
-        h: { arch: 0.14, fh: 0.066, th: 0.07, inlay: 1, glow: 1, cap: 1, slat: 1, riv: 2, FT: [0.53, 0.525, 0.5], FB: [0.4, 0.405, 0.43], IN: [0.34, 0.355, 0.41], BT: [0.8, 0.8, 0.78], BS: [0.55, 0.56, 0.6], TOPC: [0.78, 0.78, 0.76] } }[OM]); for (const q of ['FT', 'FB', 'IN']) c[q] = c[q].map(v => v * 1.8); for (const q of ['CH', 'CHD', 'GE', 'GD', 'HB']) c[q] = c[q].map(v => v * 1.35); return c; })();
+        h: { arch: 0.14, fh: 0.066, th: 0.07, inlay: 1, glow: 1, cap: 1, slat: 1, riv: 2, FT: [0.53, 0.525, 0.5], FB: [0.4, 0.405, 0.43], IN: [0.34, 0.355, 0.41], BT: [0.8, 0.8, 0.78], BS: [0.55, 0.56, 0.6], TOPC: [0.78, 0.78, 0.76] } }['uvw'.includes(OM) ? 'q' : OM],
+        // (les3a-c: the birch cabinet as it is, its parts easier to see: u a dark stained plank back, v a strip's warm light up a deeper back, w a painted board behind each part)
+        { u: { back: 'wood', slat: 1, G0: [0.5, 0.33, 0.2], G1: [0.43, 0.28, 0.17], G2: [0.34, 0.22, 0.13] }, v: { back: 'wood', up: 1, led: [1, 0.9, 0.68], G0: [1, 0.86, 0.58], G1: [0.52, 0.38, 0.24], G2: [0.35, 0.25, 0.16] }, w: {} }[OM] || {}); for (const q of ['FT', 'FB', 'IN']) c[q] = c[q].map(v => v * 1.8); for (const q of ['CH', 'CHD', 'GE', 'GD', 'HB']) c[q] = c[q].map(v => v * 1.35); return c; })();
     const omFrame = (k) => { const o = OMC, xi = hw - o.th, xo = hw + 0.05, xm = (xi + xo) / 2, zf = D / 2 + 0.02, zF = D / 2 + 0.008, zb = -D / 2 - 0.01, zp = -D / 2 + 0.045, CB = TOP - o.cb, ch = o.ch;
       const mul = (a, f) => a.map(v => v * f), mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), wm = rglMid(at.white), WUV = [wm, wm, wm, wm];
       // (a convex outline pushed along an axis: each edge's face a colour, {a: [at a0, at a1]} a blend along the axis, {e: [..]} along the edge)
@@ -3774,21 +3781,21 @@ const Garage3D = (function () {
         const Mt = M4(0, yA + 0.0005, 0.04, 0, 0, 0, s); placeGB(g, vt, Mt); placeGB(A, at0, Mt); its.push([T[0], 'tyre', vt, g.P.length / 3]);
         // (each tyre a part the far arm takes: its frame (its middle, its axis across the bay as its z), its size)
         RGL.pcs['rgl:' + T[0]] = pcs.map(q => ({ kind: 'tyre', g: q.g, a: q.a, s, r: T[3] * s, w: T[4] * s, bx: q.x * s, M: new THREE.Matrix4().makeRotationY(Math.PI / 2).setPosition(new V3(q.x * s, yA + 0.0005 + T[3] * s, 0.04)), bay: k }));
-        shBack(0.1, yA + 0.26, 1.38, 0.66); shFlat(0.05, yA + 0.002, 0, 1.34, 0.42); plate(T[0], 0, yA, Math.min(WMAX, 1.05 * s + 0.04)); }
+        plq(0, yA + 0.31, 1.42, 0.5); shBack(0.1, yA + 0.26, 1.38, 0.66); shFlat(0.05, yA + 0.002, 0, 1.34, 0.42); plate(T[0], 0, yA, Math.min(WMAX, 1.05 * s + 0.04)); }
       // B and C: the exhausts on their stands (bays 0-2), the rims on theirs (bays 3, 4)
       [yB, yC].forEach((y, li) => {
         if (k < 3) { const ex = li * 3 + k, ve = g.P.length / 3; exhaust(ex); placeGB(g, ve, M4(0, y + 0.13, 0.02, 0, 0.08, 0, 1.22)); its.push([RGL_EX[k][li], 'exhaust', ve, g.P.length / 3]); const vs = g.P.length / 3; for (const x of [-0.244, 0.244]) stand(x, 0.02, 0.13, true); placeGB(g, vs, M4(0, y, 0));
-          shBack(0.11, y + 0.2, 1.3, 0.42); shFlat(0.06, y + 0.002, 0, 1.2, 0.34); plate(RGL_EX[k][li], 0.03, y, WMAX); }
+          plq(0, y + 0.27, 1.4, 0.44); shBack(0.11, y + 0.2, 1.3, 0.42); shFlat(0.06, y + 0.002, 0, 1.2, 0.34); plate(RGL_EX[k][li], 0.03, y, WMAX); }
         else { const [nm, n, hex] = RGL_RIM[k][li], s = 0.92, h = 0.03, ry = h + 0.255 * s, vr = g.P.length / 3, pcs = RGL.pcs['rgl:' + nm] = [];
           for (const x of [-(L / 4 - 0.04), L / 4 - 0.04]) { const g0 = g.P.length / 3; rim(x, ry, 0.04, n, hex, s); pcs.push({ kind: 'rim', g: [g0, g.P.length / 3], a: null, s: 1, r: 0.247 * s, w: 0.2 * s, M: new THREE.Matrix4().setPosition(new V3(x, y + ry, 0.04)), bay: k });
             stand(x, -0.12, ry, false); gl(METAL); cylA(g, [x, ry, -0.05], 'z', 0.02, 0.2, 8, CHR);
-            shBack(x + 0.11, y + ry - 0.08, 0.84 * s / 1.2, 0.8 * s / 1.2, true); shFlat(x + 0.05, y + 0.002, -0.02, 0.7, 0.4, true); }
+            plq(x, y + 0.3, 0.64, 0.5); shBack(x + 0.11, y + ry - 0.08, 0.84 * s / 1.2, 0.8 * s / 1.2, true); shFlat(x + 0.05, y + 0.002, -0.02, 0.7, 0.4, true); }
           placeGB(g, vr, M4(0, y, 0)); its.push([nm, 'rim', vr, g.P.length / 3]); plate(nm, 0, y, WMAX); } });
       // D: the two tuning parts, each as big as its place in the concept lets it (its foot on the board), a soft shadow under and behind it
       RGL_PT.slice(2 * k, 2 * k + 2).forEach(([nm, kind, x0, x1, ph, z0, z1], j) => { const vp = g.P.length / 3; PART[kind](); const bb = new THREE.Box3(), Pp = g.P;
         for (let v = vp * 3; v < Pp.length; v += 3) bb.expandByPoint(_rv.set(Pp[v], Pp[v + 1], Pp[v + 2])); const s = Math.min((x1 - x0) / (bb.max.x - bb.min.x), ph / bb.max.y, (z1 - z0) / (bb.max.z - bb.min.z)) * 0.97, x = (x0 + x1) / 2, z = (z0 + z1) / 2;
         placeGB(g, vp, M4(x - (bb.min.x + bb.max.x) / 2 * s, yD, z - (bb.min.z + bb.max.z) / 2 * s, 0, 0, 0, s)); its.push([nm, 'part', vp, g.P.length / 3]);
-        shFlat(x, yD + 0.002, z, (x1 - x0) * 0.8, (z1 - z0) * 0.6); shBack(x, yD + ph * 0.45, (x1 - x0) * 0.85, ph * 0.75); plate(nm, j ? Math.max(0.105, x) : Math.min(-0.105, x), yD, (hw - 0.08) * 0.98); });
+        shFlat(x, yD + 0.002, z, (x1 - x0) * 0.8, (z1 - z0) * 0.6); plq(x, yD + 0.045 + Math.min(0.54, ph + 0.07) / 2, (x1 - x0) * 1.04, Math.min(0.54, ph + 0.07)); shBack(x, yD + ph * 0.45, (x1 - x0) * 0.85, ph * 0.75); plate(nm, j ? Math.max(0.105, x) : Math.min(-0.105, x), yD, (hw - 0.08) * 0.98); });
       // the top: the wing (its stands' feet on the top board, set back from the concept's 0.2 m: it does not reach out over the board's
       // front much, the far robot's arm passes there), its name before it; b.wing: its box in the bay (x0 x1, y1, z0 z1)
       { const [nm, kind, sc, ph] = RGL_WG[k], vw = g.P.length / 3, W = wing(kind, sc, ph); placeGB(g, vw, M4(0, top + 0.0005, RGL.wz)); its.push([nm, 'wing', vw, g.P.length / 3]); shFlat(0.04, top + 0.002, RGL.wz - 0.02, 1.3 * sc * 0.9, 0.36); plate(nm, 0, top, Math.min(WMAX, W.w * 0.6), 0.32);
