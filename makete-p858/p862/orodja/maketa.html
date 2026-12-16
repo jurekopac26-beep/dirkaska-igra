@@ -1,0 +1,224 @@
+<title>Kariera circuit maketa</title>
+<meta name="claude:search" content="Clickable phone mock-up of a racing game career menu for the Circuit element. A drawn race circuit with pit garages sits on top, below it event cards stacked by stage with flags, distance, race count and car class. Tapping a card opens its tracks, laps and kilometres.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,600;0,800;0,900;1,600;1,800;1,900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1626;--card:#0d1b2e;--ink:#fff;--mut:#b9c6d8;--gold:#ffc928}
+*{box-sizing:border-box;min-width:0;margin:0}
+html,body{background:#050b14}
+body{color:var(--ink);font:16px/1.4 Inter,system-ui,sans-serif;overflow-x:clip}
+.ph{max-width:430px;margin:0 auto;background:var(--bg);min-height:100vh;position:relative;padding-bottom:28px}
+.hero{position:relative;height:300px;overflow:hidden}
+.hero>svg{position:absolute;inset:0;width:100%;height:100%}
+.bar{position:absolute;left:0;right:0;top:0;display:flex;gap:10px;align-items:center;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 0}
+.back{width:44px;height:44px;border-radius:50%;background:rgba(8,18,34,.8);border:1.5px solid rgba(255,255,255,.25);display:grid;place-items:center;color:#fff}
+.pill{height:40px;padding:0 14px;border-radius:12px;background:rgba(8,18,34,.82);display:flex;align-items:center;gap:8px;font-weight:800;font-style:italic;font-size:17px}
+.pill b{color:var(--gold)}
+.coins{margin-left:auto}
+.htitle{position:absolute;left:16px;bottom:56px;font-weight:900;font-style:italic;font-size:36px;line-height:1;text-shadow:0 3px 10px rgba(0,0,0,.6)}
+.hsub{position:absolute;left:18px;bottom:30px;font-weight:600;font-style:italic;font-size:15px;color:#dfe8f4;text-shadow:0 2px 6px rgba(0,0,0,.7)}
+.els{display:flex;gap:8px;overflow-x:auto;padding:12px 16px 4px;scrollbar-width:none}
+.els button{flex:none;height:40px;padding:0 14px;border-radius:12px;border:1.5px solid rgba(255,255,255,.12);background:#13233a;color:#6f8098;font:800 italic 14px Inter,sans-serif;display:flex;align-items:center;gap:6px}
+.els button.on{background:linear-gradient(#ffe066,#ffc21a 55%,#f0a800);color:#1a1300;border-color:#fff1a8}
+.els button:disabled svg{opacity:.7}
+.stg{display:flex;align-items:center;gap:10px;margin:20px 16px 10px;font-weight:900;font-style:italic;font-size:19px}
+.stg span{font-weight:600;font-size:14px;color:var(--mut)}
+.stg i{flex:1;height:2px;background:linear-gradient(to right,rgba(255,255,255,.25),transparent)}
+.card{--c:#3fe07a;position:relative;display:block;width:calc(100% - 32px);margin:0 16px 14px;height:232px;border-radius:20px;overflow:hidden;border:2px solid var(--c);
+ box-shadow:0 0 14px color-mix(in srgb,var(--c) 55%,transparent);background:var(--card);cursor:pointer;text-align:left;color:#fff;font:inherit;padding:0}
+.card:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.art{position:absolute;inset:0 0 50px 0;background:linear-gradient(to bottom,var(--s1),var(--s2))}
+.art img{position:absolute;filter:drop-shadow(0 8px 8px rgba(0,0,0,.4))}
+.art .a1{width:66%;right:-6%;top:22%}
+.art .a2{width:46%;left:-4%;top:34%;opacity:.95}
+.art .a3{width:36%;left:36%;top:50%}
+.fade{position:absolute;left:0;right:0;bottom:0;height:130px;background:linear-gradient(to bottom,rgba(13,27,46,0),rgba(13,27,46,.8) 35%,#0d1b2e 60%)}
+.chk{position:absolute;right:96px;bottom:0;width:150px;height:70px;opacity:.12;background:conic-gradient(#fff 25%,transparent 0 50%,#fff 0 75%,transparent 0) 0 0/22px 22px;transform:skewX(-28deg);-webkit-mask:linear-gradient(to right,transparent,#000 40%,#000 70%,transparent)}
+.top{position:absolute;left:12px;top:12px;right:12px;display:flex;align-items:flex-start;gap:6px;flex-wrap:wrap}
+.flag{width:36px;height:25px;border-radius:6px;overflow:hidden;border:1.5px solid rgba(255,255,255,.85);box-shadow:0 2px 5px rgba(0,0,0,.45);flex:none}
+.flag img{width:100%;height:100%;object-fit:cover;display:block}
+.badge{height:28px;padding:0 10px;border-radius:9px;background:rgba(8,18,34,.8);display:flex;align-items:center;gap:6px;font-weight:800;font-style:italic;font-size:14px;white-space:nowrap;margin-left:4px}
+.badge svg{width:16px;height:16px}
+.trophy{position:absolute;right:12px;top:12px;width:48px;height:42px;border-radius:12px;background:rgba(8,18,34,.85);display:grid;place-items:center}
+.btm{position:absolute;left:14px;bottom:14px;right:118px;display:flex;gap:10px}
+.btm .ln{width:4px;border-radius:2px;background:var(--c);transform:skewX(-12deg);box-shadow:0 0 6px var(--c);flex:none}
+.nm{font-weight:900;font-style:italic;font-size:21px;line-height:1.05;text-shadow:0 2px 6px rgba(0,0,0,.5)}
+.sb{color:#d5deea;font-style:italic;font-weight:600;font-size:13px;margin-top:4px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+.cls{padding:1px 7px;border-radius:6px;background:color-mix(in srgb,var(--c) 25%,transparent);color:#fff;font-style:normal;font-size:12px;font-weight:800}
+.st{color:#5b6b82;letter-spacing:2px}
+.open{position:absolute;right:12px;bottom:14px;width:96px;height:44px;border-radius:13px;background:linear-gradient(#ffe066,#ffc21a 55%,#f0a800);border:1.5px solid #fff1a8;box-shadow:0 0 10px rgba(255,200,40,.5),0 3px 0 #b77a00;
+ display:flex;align-items:center;justify-content:center;gap:8px;color:#1a1300;font-weight:900;font-style:italic;font-size:18px}
+/* podrobnosti */
+.sh{position:fixed;inset:0;z-index:5;display:flex;align-items:flex-end;justify-content:center;background:rgba(2,6,12,.6)}
+.pn{width:100%;max-width:430px;max-height:88vh;overflow:auto;background:#0f1e33;border-radius:24px 24px 0 0;border-top:2px solid var(--c);padding:0 0 calc(18px + env(safe-area-inset-bottom,0px))}
+.ph2{position:relative;height:150px;overflow:hidden}
+.ph2 .art{inset:0}
+.ph2 .fade{height:90px}
+.x{position:absolute;right:12px;top:12px;width:44px;height:44px;border-radius:12px;border:0;background:rgba(8,18,34,.85);color:#fff;font-size:22px;font-weight:800;cursor:pointer}
+.pt{position:absolute;left:16px;bottom:10px;right:16px}
+.pt .nm{font-size:24px}
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px 16px 4px}
+.sum div{background:#15284299;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:8px 10px}
+.sum b{display:block;font-size:20px;font-weight:900;font-style:italic}
+.sum span{font-size:13px;color:var(--mut)}
+.rows{list-style:none;padding:8px 16px 0}
+.rows li{display:grid;grid-template-columns:28px 40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+.rows .n{width:28px;height:28px;border-radius:8px;background:#1b3150;display:grid;place-items:center;font-weight:900;font-style:italic;font-size:14px}
+.rows .flag{width:40px;height:28px}
+.rows .tn{font-weight:800;font-size:15px;line-height:1.2}
+.rows .tl{font-size:13px;color:var(--mut)}
+.rows .km{font-weight:900;font-style:italic;font-size:16px;white-space:nowrap}
+.go{display:flex;margin:16px 16px 0;height:54px;width:calc(100% - 32px);border-radius:16px;border:2px solid #fff1a8;background:linear-gradient(#ffe066,#ffc21a 55%,#f0a800);box-shadow:0 0 14px rgba(255,200,40,.5),0 4px 0 #b77a00;
+ align-items:center;justify-content:center;gap:10px;color:#1a1300;font:900 italic 22px Inter,sans-serif;cursor:pointer}
+[hidden]{display:none!important}
+.note{font-size:13px;color:#6f8098;text-align:center;margin:16px}
+</style>
+
+<div class="ph">
+ <div class="hero">
+  <svg viewBox="0 0 390 300" preserveAspectRatio="xMidYMid slice" aria-label="Dirkališče z boksi">
+   <defs>
+    <linearGradient id="sky" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#3f7fd0"/><stop offset="1" stop-color="#a9d2f0"/></linearGradient>
+    <linearGradient id="gr" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#5aa548"/><stop offset="1" stop-color="#2f7a35"/></linearGradient>
+    <linearGradient id="asf" x1="0" x2="1"><stop offset="0" stop-color="#3a414c"/><stop offset="1" stop-color="#525b68"/></linearGradient>
+    <linearGradient id="roof" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f3f6fa"/><stop offset="1" stop-color="#c9d3de"/></linearGradient>
+    <linearGradient id="dim" x1="0" x2="0" y1="0" y2="1"><stop offset=".55" stop-color="#0b1626" stop-opacity="0"/><stop offset="1" stop-color="#0b1626"/></linearGradient>
+    <pattern id="ck" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#fff"/><rect width="4" height="4" fill="#1d232c"/><rect x="4" y="4" width="4" height="4" fill="#1d232c"/></pattern>
+   </defs>
+   <rect width="390" height="300" fill="url(#sky)"/>
+   <g fill="#fff" opacity=".85"><ellipse cx="70" cy="62" rx="34" ry="9"/><ellipse cx="92" cy="56" rx="20" ry="9"/><ellipse cx="300" cy="48" rx="30" ry="8"/><ellipse cx="318" cy="43" rx="17" ry="8"/></g>
+   <path d="M0 118 60 96 120 110 190 88 260 104 330 86 390 100V140H0z" fill="#8fb3c9"/>
+   <path d="M0 132 80 116 150 128 230 112 310 126 390 114V160H0z" fill="#6f9a7a"/>
+   <rect y="140" width="390" height="160" fill="url(#gr)"/>
+   <!-- drevesa v ozadju -->
+   <g fill="#2e6b3a"><circle cx="20" cy="142" r="11"/><circle cx="38" cy="140" r="9"/><circle cx="362" cy="140" r="10"/><circle cx="378" cy="143" r="9"/><circle cx="210" cy="138" r="7"/><circle cx="224" cy="139" r="6"/></g>
+   <!-- proga: ciljna ravnina in ovinek -->
+   <path d="M-20 300 L230 168 Q262 150 300 156 L420 176 L420 210 L310 196 Q280 192 262 204 L60 330z" fill="url(#asf)"/>
+   <path d="M230 168 Q262 150 300 156 L420 176" fill="none" stroke="#d93a32" stroke-width="5" stroke-dasharray="8 8"/>
+   <path d="M230 168 Q262 150 300 156 L420 176" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="8 8" stroke-dashoffset="8"/>
+   <path d="M262 204 Q280 192 310 196 L420 210" fill="none" stroke="#fff" stroke-width="2.5"/>
+   <!-- start-cilj -->
+   <path d="M124 230 L166 210 L178 222 L134 245z" fill="url(#ck)"/>
+   <!-- startne pozicije -->
+   <g stroke="#fff" stroke-width="2"><path d="M100 262l14-7M150 238l14-7M196 214l12-6M72 244l12-6M122 222l12-6M168 199l11-5"/></g>
+   <!-- boksarska steza in zid -->
+   <path d="M-20 252 L196 140 L226 140 L0 276z" fill="#5b6470"/>
+   <path d="M0 276 L226 140 L232 143 L6 280z" fill="#e8ecf1"/>
+   <g stroke="#ffc928" stroke-width="1.5" stroke-dasharray="5 6"><path d="M-10 262 L210 140"/></g>
+   <!-- stavba boksov -->
+   <path d="M-30 236 L188 118 L188 96 L-30 206z" fill="#dfe6ee"/>
+   <path d="M-30 206 L188 96 L176 88 L-40 196z" fill="url(#roof)"/>
+   <path d="M-30 236 L188 118 L188 112 L-30 230z" fill="#b8c2cd"/>
+   <g id="doors">
+    <path d="M2 216 L22 205 L22 186 L2 197z" fill="#d93a32"/>
+    <path d="M30 201 L50 190 L50 172 L30 183z" fill="#2a7de1"/>
+    <path d="M58 186 L77 176 L77 158 L58 168z" fill="#ffc928"/>
+    <path d="M85 171 L103 162 L103 145 L85 154z" fill="#e8742a"/>
+    <path d="M110 158 L127 149 L127 133 L110 142z" fill="#1fb6a6"/>
+    <path d="M134 145 L150 137 L150 122 L134 130z" fill="#9b5de5"/>
+    <path d="M157 133 L172 125 L172 111 L157 118z" fill="#2a7de1"/>
+   </g>
+   <g fill="#8a96a5"><path d="M2 197 L22 186 L22 188 L2 199z"/><path d="M30 183 L50 172 L50 174 L30 185z"/><path d="M58 168 L77 158 L77 160 L58 170z"/></g>
+   <!-- stolp nadzora -->
+   <path d="M190 118 L208 110 L208 70 L190 78z" fill="#cfd8e2"/><path d="M186 80 L212 68 L212 60 L186 72z" fill="#7fb4e6"/><path d="M184 72 L214 58 L206 54 L178 68z" fill="#f3f6fa"/>
+   <!-- avti v boksih in na stezi (brez črnih) -->
+   <g>
+    <path d="M60 236 l20-10 8 4 -20 10z" fill="#ffc928"/><path d="M64 232 l10-5 5 2 -10 5z" fill="#2b3e57"/>
+    <path d="M118 206 l20-10 8 4 -20 10z" fill="#d93a32"/><path d="M122 202 l10-5 5 2 -10 5z" fill="#2b3e57"/>
+    <path d="M236 186 l24-8 9 5 -24 8z" fill="#2a7de1"/><path d="M241 183 l12-4 5 2 -12 4z" fill="#dfe9f5"/>
+    <path d="M290 174 l24-4 8 5 -24 4z" fill="#e8742a"/><path d="M295 172 l12-2 5 2 -12 2z" fill="#dfe9f5"/>
+   </g>
+   <!-- ograja in grmi spredaj -->
+   <path d="M260 300 Q300 236 420 226 V300z" fill="#3c8a3c"/>
+   <g fill="#2e6b3a"><circle cx="330" cy="250" r="12"/><circle cx="352" cy="246" r="10"/><circle cx="372" cy="252" r="12"/></g>
+   <rect width="390" height="300" fill="url(#dim)"/>
+  </svg>
+  <div class="bar">
+   <button class="back" aria-label="Nazaj"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M12 3 5 9l7 6" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+   <div class="pill">★ <b id="stars">0/57</b></div>
+   <div class="pill coins"><svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="7" fill="none" stroke="#ffc928" stroke-width="3"/></svg>50,900</div>
+  </div>
+  <div class="htitle">CIRCUIT</div>
+  <div class="hsub">Dirkališče z boksi · 11 dogodkov · 5 stopenj</div>
+ </div>
+
+ <nav class="els" aria-label="Elementi zemljevida">
+  <button class="on" aria-pressed="true">CIRCUIT</button>
+  <button disabled>OPEN ROADS</button><button disabled>STREET RACE</button><button disabled>RALLY</button><button disabled>POLICE</button><button disabled>SCHOOL</button><button disabled>AIRFIELD</button>
+ </nav>
+
+ <main id="list"></main>
+ <p class="note">Maketa P862 · samo CIRCUIT je aktiven · krogi po #1775</p>
+</div>
+<div class="sh" id="sheet" hidden></div>
+
+<script>
+{
+const T={
+ silkeborg:['Silkeborg','Danska','denmark',2.3], kagerod:['Kågeröd','Švedska','sweden',2.1], sosnova:['Sosnová','Češka','czechia',1.7],
+ pembrey:['Pembrey','Wales','wales',2.3], kildare:['Kildare','Irska','ireland',1.2], aguascalientes:['Aguascalientes','Mehika','mexico',1.4],
+ lombok:['Lombok','Indonezija','indonesia',4.3], buriram:['Buriram','Tajska','thailand',4.5], hiva:['Hiva','Uzbekistan','uzbekistan',3.05],
+ batangas:['Batangas','Filipini','philippines',3.6], bikernieki:['Biķernieki','Latvija','latvia',3.65], zandvoort:['Zandvoort','Nizozemska','netherlands',4.3],
+ montreal:['Montréal','Kanada','canada',4.36], quezaltepeque:['Quezaltepeque','Salvador','el-salvador',3.2], sepang:['Sepang','Malezija','malaysia',5.5],
+ sakhir:['Sakhir','Bahrajn','bahrain',5.4], lusail:['Lusail','Katar','qatar',5.4], tuzla:['Tuzla','Turčija','turkey',5.3], envalira:['Envalira','Andora','andorra',0.72],
+ riohondo:['Termas de Río Hondo','Argentina','argentina',4.8], nring:['Nürburg','Nemčija','germany',20.8], spa:['Spa','Belgija','belgium',7.0],
+ rbring:['Spielberg','Avstrija','austria',4.3], livorno:['Livorno','Italija','italy',19.1], hakone:['Hakone','Japonska','japan',26.8], bathurst:['Bathurst','Avstralija','australia',6.2]};
+const C={Mali:['Small cars','#3fe07a','#5a8fd6','#b9daf2'],Športni:['Sports cars','#2fb8ff','#3b6fc2','#9ccbf0'],Klasika:['Classics','#ff9a3c','#6f6bc4','#f2c9a0'],
+ Električni:['Electric','#4ee6d8','#2d7f9e','#a8e6ef'],Superšportni:['Supercars','#ff5a6e','#4b4fa8','#f0a9b8'],Dirkalni:['Racing','#ffd23a','#3a3f8f','#f4b07a']};
+const E=[
+ {s:1,n:'European Circuit Cup',k:'Cup',c:'Mali',r:[['silkeborg',3],['kagerod',3],['sosnova',4],['pembrey',3],['kildare',4]]},
+ {s:1,n:'Aguascalientes',k:'Single race',c:'Mali',r:[['aguascalientes',4]]},
+ {s:2,n:'Asian Circuit Cup',k:'Cup',c:'Športni',r:[['lombok',3],['buriram',3],['hiva',4],['batangas',4]]},
+ {s:2,n:'Mini European Circuit Cup',k:'Mini cup',c:'Klasika',r:[['bikernieki',4],['zandvoort',3]]},
+ {s:2,n:'Mini American Circuit Cup',k:'Mini cup',c:'Električni',r:[['montreal',3],['quezaltepeque',4]]},
+ {s:3,n:'Mini Asian Circuit Cup',k:'Mini cup',c:'Superšportni',r:[['sepang',3],['sakhir',3],['lusail',3]]},
+ {s:3,n:'Mini European Circuit Cup II',k:'Mini cup',c:'Športni',r:[['tuzla',3],['envalira',6]]},
+ {s:3,n:'Termas de Río Hondo',k:'Single race',c:'Superšportni',r:[['riohondo',4]]},
+ {s:4,n:'European Circuit Cup II',k:'Cup',c:'Dirkalni',r:[['nring',1],['spa',3],['rbring',5],['livorno',1]]},
+ {s:4,n:'Mini Pacific Circuit Cup',k:'Mini cup',c:'Superšportni',r:[['hakone',1],['bathurst',4]]},
+ {s:5,n:'Final · Grand Championship',k:'Final',c:'Dirkalni',r:[['spa',4],['sepang',5],['montreal',6],['riohondo',5],['bathurst',5],['tuzla',5],['lusail',5],['quezaltepeque',7]]}
+];
+// Rio Hondo je v nalogi samo pri St.3 kot posamezna, Aguascalientes pri St.1.
+const pl=(n,a,b,c,d)=>{const m=n%100;return n+' '+(m===1?a:m===2?b:m===3||m===4?c:d)};
+const SN={1:'Stage 1',2:'Stage 2',3:'Stage 3',4:'Stage 4',5:'Final · Stage 5'};
+const km=e=>e.r.reduce((a,[t,l])=>a+T[t][3]*l,0);
+const fmt=x=>(x<10?x.toFixed(1):x.toFixed(1)).replace(/\.0$/,'');
+const races=e=>e.r.length===1?'1 race':e.r.length+' races';
+const flags=e=>[...new Set(e.r.map(([t])=>T[t][2]))];
+const ic=`<svg viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round"><path d="M9 28 15 4M23 28 17 4M16 10v3M16 17v4M16 24v3"/></svg>`;
+const fl=`<svg viewBox="0 0 32 32"><g fill="#fff"><path d="M5 5h22l-3 20H2z" opacity=".25"/><path d="M5 5h5.5l-.75 5H4.25zM16 5h5.5l-.75 5h-5.5zM9.75 10h5.5l-.75 5H9zM20.75 10h5.5l-.75 5H20zM4.25 15h5.5L9 20H3.5zM15.25 15h5.5l-.75 5h-5.5zM9 20h5.5l-.75 5h-5.5zM20 20h5.5l-.75 5H19.25z"/></g></svg>`;
+const tr=`<svg width="28" height="28" viewBox="0 0 64 64"><defs><linearGradient id="tg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset="1" stop-color="#f0a400"/></linearGradient></defs><g fill="none" stroke="url(#tg)" stroke-width="5"><path d="M18 12H8c0 12 6 18 13 18M46 12h10c0 12-6 18-13 18"/></g><path d="M17 6h30v16c0 10-7 17-15 17S17 32 17 22z" fill="url(#tg)"/><rect x="29" y="38" width="6" height="10" fill="url(#tg)"/><rect x="20" y="48" width="24" height="8" rx="2" fill="url(#tg)"/></svg>`;
+const art=e=>{const c=C[e.c];const ids=[...new Set(e.r.map(r=>r[0]))].slice(0,3);
+ return `<div class="art" style="--s1:${c[2]};--s2:${c[3]}">${ids.map((t,i)=>`<img class="a${i+1}" src="t/${t}.webp" alt="">`).reverse().join('')}</div><div class="fade"></div><div class="chk"></div>`};
+const fls=(e,max)=>{const f=flags(e);const sh=f.slice(0,max);return sh.map(x=>`<div class="flag"><img src="f/${x}.svg" alt=""></div>`).join('')+(f.length>max?`<div class="badge" style="margin-left:0">+${f.length-max}</div>`:'')};
+let h='',last=0;
+E.forEach((e,i)=>{const c=C[e.c];
+ if(e.s!==last){last=e.s;h+=`<div class="stg">${SN[e.s]} <span>${pl(E.filter(x=>x.s===e.s).length,'dogodek','dogodka','dogodki','dogodkov')}</span><i></i></div>`}
+ h+=`<button class="card" data-i="${i}" style="--c:${c[1]}">${art(e)}
+  <div class="top">${fls(e,5)}</div>
+  <div class="trophy">${tr}</div>
+  <div class="badge" style="position:absolute;left:12px;top:44px;margin:0">${ic}${fmt(km(e))} km <span style="opacity:.7">·</span>${fl}${races(e)}</div>
+  <div class="btm"><div class="ln"></div><div><div class="nm">${e.n}</div><div class="sb">${e.k} · ${SN[e.s].replace('Final · ','')} <span class="cls">${c[0]}</span><span class="st">★★★</span></div></div></div>
+  <div class="open">OPEN <svg width="12" height="18" viewBox="0 0 22 30"><path d="M5 4l11 11L5 26" fill="none" stroke="#1a1300" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+ </button>`});
+const L=document.getElementById('list');L.innerHTML=h;
+const S=document.getElementById('sheet');
+const show=i=>{const e=E[i],c=C[e.c];
+ S.innerHTML=`<div class="pn" style="--c:${c[1]}" role="dialog" aria-modal="true" aria-label="${e.n}">
+  <div class="ph2">${art(e)}<div class="top">${fls(e,8)}</div><button class="x" id="x" aria-label="Zapri">×</button>
+   <div class="pt"><div class="nm">${e.n}</div><div class="sb">${e.k} · ${SN[e.s]} <span class="cls" style="--c:${c[1]}">${c[0]}</span></div></div></div>
+  <div class="sum"><div><b>${fmt(km(e))}</b><span>km skupaj</span></div><div><b>${e.r.length}</b><span>${pl(e.r.length,'dirka','dirki','dirke','dirk').replace(/^\d+ /,'')}</span></div><div><b>${e.r.reduce((a,r)=>a+r[1],0)}</b><span>${pl(e.r.reduce((a,r)=>a+r[1],0),'krog','kroga','krogi','krogov').replace(/^\d+ /,'')}</span></div></div>
+  <ul class="rows">${e.r.map(([t,l],j)=>{const d=T[t];return `<li><div class="n">${j+1}</div><div class="flag"><img src="f/${d[2]}.svg" alt=""></div>
+   <div><div class="tn">${d[0]}, ${d[1]}</div><div class="tl">${pl(l,'krog','kroga','krogi','krogov')} × ${String(d[3]).replace('.',',')} km</div></div><div class="km">${fmt(d[3]*l)} km</div></li>`}).join('')}</ul>
+  <div class="sum" style="grid-template-columns:1fr"><div><span>Razred avtov</span><b style="font-size:18px;color:${c[1]}">${c[0]}</b></div></div>
+  <button class="go">START ${tr}</button></div>`;
+ S.hidden=false;document.getElementById('x').onclick=close;S.querySelector('.go').onclick=close};
+const close=()=>{S.hidden=true;S.innerHTML=''};
+L.addEventListener('click',ev=>{const b=ev.target.closest('.card');if(b)show(+b.dataset.i)});
+S.addEventListener('click',ev=>{if(ev.target===S)close()});
+addEventListener('keydown',ev=>{if(ev.key==='Escape')close()});
+const tot=E.length*3;document.getElementById('stars').textContent='0/'+tot;
+if(location.hash.startsWith('#d'))show(+location.hash.slice(2));
+}
+</script>
