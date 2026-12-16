@@ -43,6 +43,9 @@ const Garage3D = (function () {
   // on the top this far toward the car from a bay's middle (the concept's 0.2 reached 0.3 m out over the top board's front: the far
   // robot's arm passes there reaching the far rear corner of a car)
   const RGL = { on: true, left: 'flat', L: 1.7034, D: 0.66, ty: 0.36, LV: [0.06, 0.705, 1.35, 1.995], TOP: 2.66, R: 4.75, A: 0.352, clear: [-4.94, 4.8, 4.25, 1.1], backK: 1.35, wz: 0.04, P: null, bays: [], body: [], names: [], col: -1, mesh: null, wall: null, atlas: null };
+  // (N27, user 16. 12. 2026: the front wall (z1, behind the first view's camera) is not there: the meadow and the woods seen through it;
+  // its lockers, desk and the rest on the floor stay)
+  const OPENF = true, CUBEL = 3;
   const WIN = [3.45, 4.3], WW = 1.9, BACKW = RGL.on ? [] : [-5.9, -2.75, -0.35, 2.95, 6.1], FRONTW = [-6.2, -3.1, 0, 3.1, 6.2];
   const WASH_X = [-7.4, -4.2, 1.3, 4.6, 7.6], COLS = { backFront: [-4.75, 5.0], sides: [-2.8, 2.8, 6.5], corners: true };
   // the light (init sets it from the renderer): HDR (a half-float target), how bright the luminous things glow (EMI), the outside's
@@ -613,14 +616,15 @@ const Garage3D = (function () {
       const L = Math.abs(dx) ? x1 - x0 : z1 - z0; WF[k] = { P, L, T: (s, y, t) => [ox + dx * s - dz * t, y, oz + dz * s + dx * t], cols: cs.concat(dz || !COLS.corners ? [] : [0.12, L - 0.12]) }; }
     // walls: the cladding over a tread-plate dado 1 m high, a coved skirting where they meet the floor (a quarter round 9 cm, its lip); a
     // door in each side wall, a band of windows high in the back and the front wall
-    const wq = new QB(), pq = new QB(), WY = 1.0, COVE = [0.4, 0.42, 0.45], LIP = [0.46, 0.48, 0.52];
-    const wallRun = (w, holes) => {   // a wall from its start to its end; its openings [from, to, bottom, top] along it (a door, a window)
+    let wq = new QB(), pq = new QB(); const WY = 1.0, COVE = [0.4, 0.42, 0.45], LIP = [0.46, 0.48, 0.52];
+    const wallRun = (w, holes, bare) => {   // a wall from its start to its end; its openings [from, to, bottom, top] along it (a door, a window)
       const { T, P, L } = WF[w], o0 = T(0, 0, 0), o1 = T(0, 0, 1), n = [o1[0] - o0[0], 0, o1[2] - o0[2]], cuts = [0, L];
       for (const o of holes) cuts.push(o[0], o[1]); cuts.sort((p, q) => p - q); g = P.g;
       for (let i = 0; i + 1 < cuts.length; i++) {
         const s0 = cuts[i], s1 = cuts[i + 1]; if (s1 - s0 < 1e-4) continue;
         const p = T(s0, 0, 0), q = T(s1, 0, 0), o = holes.find(o => o[0] <= s0 + 1e-4 && o[1] >= s1 - 1e-4), y0 = o ? o[2] : h, y1 = o ? o[3] : h, sm = (s0 + s1) / 2;   // (the gap y0..y1)
-        if (y0 > 0) { pq.wall(p[0], p[2], q[0], q[2], 0, Math.min(WY, y0), n, 1.5, 1, s0);
+        if (y0 > 0) pq.wall(p[0], p[2], q[0], q[2], 0, Math.min(WY, y0), n, 1.5, 1, s0);
+        if (y0 > 0 && !bare) {
           const cv = (a) => [0.09 - 0.09 * Math.cos(a), 0.094 - 0.09 * Math.sin(a)];   // (y, t)
           for (let k = 0; k < 3; k++) { const A = cv(k / 3 * Math.PI / 2), B = cv((k + 1) / 3 * Math.PI / 2); g.quadO(T(s0, A[0], A[1]), T(s1, A[0], A[1]), T(s1, B[0], B[1]), T(s0, B[0], B[1]), COVE, T(sm, -1, -1)); }
           lbox(T, s0, s1, 0.09, 0.12, 0, 0.012, LIP, null, 'aAbd'); }
@@ -629,21 +633,27 @@ const Garage3D = (function () {
       }
     };
     wallRun('back', BACKW.map(x => [x - x0 - WW / 2, x - x0 + WW / 2, WIN[0], WIN[1]]));
-    wallRun('front', FRONTW.map(x => [x1 - x - WW / 2, x1 - x + WW / 2, WIN[0], WIN[1]]));
+    const wq0 = wq, pq0 = pq; if (OPENF) { wq = new QB(); pq = new QB(); }   // (the open front wall: its cladding a piece of its own, for the room's cube only: below)
+    wallRun('front', FRONTW.map(x => [x1 - x - WW / 2, x1 - x + WW / 2, WIN[0], WIN[1]]), OPENF);
+    const wqF = wq, pqF = pq; wq = wq0; pq = pq0;
     wallRun('left', [[z1 - door, z1 + door, 0, doorH]]); wallRun('right', [[-z0 - door, -z0 + door, 0, doorH]]);
     // (the cladding's panels each a shade apart: a row, 6 m along it; the hash's inputs small whole numbers)
     const tint = 'diffuseColor.rgb *= 0.94 + 0.12 * fract(sin(dot(floor(vec2(vUv.y + 0.1667, vUv.x * 0.5)), vec2(12.9898, 78.233))) * 43758.5453);';
     const wallM = wq.mesh(roomLit(lam({ map: TX.wall }), 'wallLG', { mapFrag: tint, grime: true })), plateM = pq.mesh(roomLit(new THREE.MeshPhongMaterial({ map: TX.plate, specular: 0x666666, shininess: 40 }), 'roomG', { grime: true }));
     wallM.receiveShadow = plateM.receiveShadow = true; scene.add(wallM, plateM);
+    // (the open front wall is still a wall to the room's cube map: what the cars' glass and paint mirror stays as it was; layer CUBEL is
+    // the cube camera's alone, so neither the eye nor the floor's mirror draws it)
+    if (OPENF) for (const m of [wqF.mesh(wallM.material), pqF.mesh(plateM.material)]) { m.layers.set(CUBEL); scene.add(m); }
     // the steel frame: I columns (a web, the flange to the room, a base plate; their feet darker), the eaves beams along the back and the
     // front wall (the rafters: the ceiling's); an aluminium cap on the dado where no light line runs
     const FLG = [0.6, 0.63, 0.68], WEB = [0.48, 0.51, 0.56], PLT = [0.3, 0.31, 0.34], dk = (c) => c.map(v => v * 0.7);
-    for (const w in WF) { const { T, P, L, cols } = WF[w]; g = P.g; gloss(P, 1);
-      for (const sc of cols) { lbox(T, Math.max(0, sc - 0.14), Math.min(L, sc + 0.14), 0, 0.02, 0, 0.36, PLT, null, 'b');
+    for (const w in WF) { const { T, P, L, cols } = WF[w], open = OPENF && w === 'front'; g = P.g; gloss(P, 1);
+      for (const sc of cols) { if (open && sc > 0.2 && sc < L - 0.2) continue;   // (the open wall: its corner columns only, the side walls' ends)
+        lbox(T, Math.max(0, sc - 0.14), Math.min(L, sc + 0.14), 0, 0.02, 0, 0.36, PLT, null, 'b');
         for (const [y0, y1, lo] of [[0.02, 0.7, 1], [0.7, h, 0]]) { lbox(T, sc - 0.006, sc + 0.006, y0, y1, 0, 0.25, WEB, lo && dk(WEB), 'bBtd'); lbox(T, sc - 0.12, sc + 0.12, y0, y1, 0.25, 0.272, FLG, lo && dk(FLG), 'td'); } }
-      if (w === 'back' || w === 'front') lbox(T, 0, L, 4.55, h, 0, 0.22, [0.5, 0.53, 0.58], null, 'bt');
+      if (w === 'back' || (w === 'front' && !open)) lbox(T, 0, L, 4.55, h, 0, 0.22, [0.5, 0.53, 0.58], null, 'bt');
     }
-    for (const [w, s0, s1] of [['front', 0, x1 - x0], ['left', 0, z1 - door - 0.4], ['right', door - z0 + 0.4, z1 - z0]]) { g = WF[w].P.g; lbox(WF[w].T, s0, s1, 0.99, 1.015, 0, 0.025, [0.62, 0.64, 0.68], null, 'b'); }
+    for (const [w, s0, s1] of [['front', 0, x1 - x0], ['left', 0, z1 - door - 0.4], ['right', door - z0 + 0.4, z1 - z0]]) { if (OPENF && w === 'front') continue; g = WF[w].P.g; lbox(WF[w].T, s0, s1, 0.99, 1.015, 0, 0.025, [0.62, 0.64, 0.68], null, 'b'); }
     // the kerb stripe round the walls at 2.0..2.16 m (the menu's red and white, 0.6 m a block from each wall's start), round the columns
     // it passes (the flange's face and edges, the web's sides), not across the doors
     // (each block painted a shade apart; one column in four knocked: a few chips through the paint to the grey primer, a dark rim
@@ -655,6 +665,7 @@ const Garage3D = (function () {
       for (const [k, d, col] of [[1.35, 0.0015, [0.2, 0.2, 0.21]], [1, 0.0025, [0.44, 0.45, 0.47]]]) { const a = j() * k, b = j() * k, c = j() * k, e = j() * k;
         g.quadO(P(s - a, y - b * 0.6, d), P(s + c, y - e * 0.6, d), P(s + a * 0.8, y + c * 0.6, d), P(s - e, y + b * 0.6, d), col, Q); } };
     for (const [w, s0, s1] of [['back', 0, x1 - x0], ['front', 0, x1 - x0], ['left', 0, z1 - door - 0.4], ['left', z1 + door + 0.4, z1 - z0], ['right', 0, -z0 - door - 0.4], ['right', door - z0 + 0.4, z1 - z0]]) {
+      if (OPENF && w === 'front') continue;
       kerb(w, s0, s1, 0.02); const { T, cols } = WF[w];
       for (const sc of cols) { if (sc < s0 - 0.2 || sc > s1 + 0.2) continue; const f = 0.125;
         kerb(w, sc - f, sc + f, 0.277);
@@ -677,7 +688,7 @@ const Garage3D = (function () {
         for (const [pa, pb] of [[a + 0.03, x - 0.025], [x + 0.025, b - 0.03]]) { const k = 0.93 + Rw() * 0.07;   // (both panes, either side of the mullion)
           gq.quadO([pa, y0 + 0.035, zg], [pb, y0 + 0.035, zg], [pb, y1 - 0.035, zg], [pa, y1 - 0.035, zg], [k, k, k], [x, ym, zg - nz], [[0, 0], [1, 0], [1, 1], [0, 1]]); } }
       const gm = new THREE.Mesh(gq.geometry(), glassM); gm.renderOrder = 2; P.root.add(mainOnly(gm)); };
-    windows(PB, z0, 1, BACKW); windows(PF, z1, -1, FRONTW);
+    windows(PB, z0, 1, BACKW); if (!OPENF) windows(PF, z1, -1, FRONTW);
     // the roll-up doors (each in a frame of its own: lx into the room, y up, lz along the wall; the right one the left one mirrored): the
     // opening's reveal (the wall's thickness) and its edge trims, the guide rails, the hood over the curtain, the coil on its brackets, the
     // motor with its hand chain, the push-buttons and their conduit, the curtain's bottom bar, a bollard either side, a drain's edges
@@ -1455,13 +1466,13 @@ const Garage3D = (function () {
         for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; gx.lineWidth = i % 3 ? 3 : 6; gx.beginPath(); gx.moveTo(c + Math.sin(a) * (c - 8), c - Math.cos(a) * (c - 8)); gx.lineTo(c + Math.sin(a) * (c - (i % 3 ? 16 : 22)), c - Math.cos(a) * (c - (i % 3 ? 16 : 22))); gx.stroke(); }
         const hand = (a, l, wd, col) => { gx.strokeStyle = col; gx.lineWidth = wd; gx.lineCap = 'round'; gx.beginPath(); gx.moveTo(c, c); gx.lineTo(c + Math.sin(a) * l, c - Math.cos(a) * l); gx.stroke(); };
         hand((now.getHours() % 12 + now.getMinutes() / 60) / 12 * TAU, c * 0.5, 7, '#1a1b1e'); hand(now.getMinutes() / 60 * TAU, c * 0.78, 5, '#1a1b1e'); hand(now.getSeconds() / 60 * TAU, c * 0.82, 2, '#d8302a'); });
-      const fc = new THREE.Mesh(new THREE.CircleGeometry(0.3, 32), new THREE.MeshLambertMaterial({ map: face })); fc.position.set(-1.45, 2.78, Zw - 0.03); fc.rotation.y = Math.PI; P.root.add(fc);
-      sm.add(new THREE.TorusGeometry(0.31, 0.03, 8, 32), M4(-1.45, 2.78, Zw - 0.03), [0.12, 0.12, 0.13]);
+      if (!OPENF) { const fc = new THREE.Mesh(new THREE.CircleGeometry(0.3, 32), new THREE.MeshLambertMaterial({ map: face })); fc.position.set(-1.45, 2.78, Zw - 0.03); fc.rotation.y = Math.PI; P.root.add(fc);
+      sm.add(new THREE.TorusGeometry(0.31, 0.03, 8, 32), M4(-1.45, 2.78, Zw - 0.03), [0.12, 0.12, 0.13]); }
       const wb = canvasTex(256, 144, (gx, w, h) => { const R = Core.rng(17); gx.fillStyle = '#f7f8f6'; gx.fillRect(0, 0, w, h);
         gx.strokeStyle = '#2058c8'; gx.lineWidth = 3; gx.beginPath(); for (let i = 0; i <= 40; i++) { const a = i / 40 * TAU, r = 34 + 10 * Math.sin(a * 3) + 6 * Math.cos(a * 5); const x = 70 + Math.cos(a) * r * 1.3, y = 72 + Math.sin(a) * r * 0.9; i ? gx.lineTo(x, y) : gx.moveTo(x, y); } gx.stroke();
         gx.strokeStyle = '#d8302a'; gx.lineWidth = 2; for (let k = 0; k < 6; k++) { const y = 28 + k * 18; gx.beginPath(); gx.moveTo(150, y); let x = 150; while (x < 240) { x += 4 + R() * 6; gx.lineTo(x, y + (R() - 0.5) * 6); } gx.stroke(); } });
-      const wbm = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.9), new THREE.MeshLambertMaterial({ map: wb })); wbm.position.set(3.4, 2.75, Zw - 0.02); wbm.rotation.y = Math.PI; P.root.add(wbm);
-      gl(METAL); box(3.4, 2.28, Zw - 0.01, 1.7, 0.04, 0.06, ALU); box(3.4, 3.2, Zw - 0.01, 1.7, 0.03, 0.04, ALU);
+      if (!OPENF) { const wbm = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.9), new THREE.MeshLambertMaterial({ map: wb })); wbm.position.set(3.4, 2.75, Zw - 0.02); wbm.rotation.y = Math.PI; P.root.add(wbm);
+      gl(METAL); box(3.4, 2.28, Zw - 0.01, 1.7, 0.04, 0.06, ALU); box(3.4, 3.2, Zw - 0.01, 1.7, 0.03, 0.04, ALU); }
       // the desk: a dark top with an aluminium edge, side and modesty panels, a pedestal of drawers
       const DX = 3.35, DZ = 8.525, PN = [0.17, 0.18, 0.2];
       gl(SATIN); box(DX, 0.76, DZ, 2.7, 0.04, 0.75, [0.2, 0.21, 0.24], [0.16, 0.17, 0.19]);
@@ -1477,11 +1488,11 @@ const Garage3D = (function () {
       // the TV over the sofa in the corner: its bezel close to the wall, its picture the telemetry too (the screens' material; a mesh of its
       // own: the desk's and the TV's in one would be one big sphere, in view, drawn, from the default view behind them); its lead in a duct
       // down the wall to a socket behind the sofa
-      box(-6.55, 2.25, 8.925, 1.44, 0.82, 0.05, [0.035, 0.035, 0.04], [0.05, 0.05, 0.055]);
-      gl(SATIN); box(-6.12, 1.12, 8.985, 0.06, 1.13, 0.03, [0.6, 0.61, 0.62]); box(-6.12, 1.05, 8.97, 0.09, 0.1, 0.04, [0.84, 0.85, 0.83]); gl(PAINT);
+      if (!OPENF) { box(-6.55, 2.25, 8.925, 1.44, 0.82, 0.05, [0.035, 0.035, 0.04], [0.05, 0.05, 0.055]); }
+      gl(SATIN); if (!OPENF) { box(-6.12, 1.12, 8.985, 0.06, 1.13, 0.03, [0.6, 0.61, 0.62]); box(-6.12, 1.05, 8.97, 0.09, 0.1, 0.04, [0.84, 0.85, 0.83]); } gl(PAINT);
       { const scm = new THREE.MeshBasicMaterial({ map: monTexObj || monitorTex(), color: emi(0xffffff, EMI.screen) }), TP = [], TU = [];
         for (const k of [0, 2, 1, 0, 3, 2]) { const [x, y, u, v] = [[-7.25, 2.27, 1, 0], [-5.85, 2.27, 0, 0], [-5.85, 3.05, 0, 1], [-7.25, 3.05, 1, 1]][k]; TP.push(x, y, 8.895); TU.push(u, v); }
-        for (const [A, B] of [[SP, SU], [TP, TU]]) { const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(A, 3)); sg.setAttribute('uv', new THREE.Float32BufferAttribute(B, 2)); sg.computeBoundingSphere(); P.root.add(new THREE.Mesh(sg, scm)); } }
+        for (const [A, B] of (OPENF ? [[SP, SU]] : [[SP, SU], [TP, TU]])) { const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(A, 3)); sg.setAttribute('uv', new THREE.Float32BufferAttribute(B, 2)); sg.computeBoundingSphere(); P.root.add(new THREE.Mesh(sg, scm)); } }
       // on the desk: two keyboards, a headset, the radios in their dock, papers and a clipboard, an architect lamp (lit: its warm pool on
       // the desk)
       gl(SATIN); for (const [x, z] of [[2.95, 8.32], [3.85, 8.34]]) { box(x, 0.8, z, 0.44, 0.02, 0.14, [0.09, 0.09, 0.1]); box(x, 0.82, z, 0.42, 0.004, 0.12, [0.16, 0.16, 0.17]); }
@@ -1502,10 +1513,10 @@ const Garage3D = (function () {
       // the wall; a data cable from under the desk across the floor under a striped cable ramp to an outlet by the lockers)
       const CV = (x, dx) => [[x, 0.008, 8.86], [x - dx * 0.2, 0.012, 8.93], [x - dx * 0.4, 0.04, 8.975], [x - dx * 0.7, 0.1, 8.982], [x - dx, 0.16, 8.982]];
       gl(MATTE); for (const e of [0, 0.03]) tube(g, [[2.12, 0.05, 8.7 + e], [2.04, 0.008, 8.68 + e], [1.86, 0.008, 8.72 + e]].concat(CV(1.78 - e, 0.015)), 0.008, x2c(DK), 9, 3);
-      gl(PAINT); box(1.75, 0.15, 8.97, 0.14, 0.18, 0.06, [0.5, 0.52, 0.55], [0.56, 0.58, 0.6]);
+      gl(PAINT); if (!OPENF) box(1.75, 0.15, 8.97, 0.14, 0.18, 0.06, [0.5, 0.52, 0.55], [0.56, 0.58, 0.6]);
       gl(MATTE); tube(g, [[2.6, 0.26, 8.82], [2.58, 0.008, 8.66], [2.57, 0.008, 8.1], [2.4, 0.008, 7.62], [2.2, 0.008, 7.55]], 0.007, x2c([0.3, 0.31, 0.34]), 7, 3);
       tube(g, [[1.0, 0.008, 7.55], [0.7, 0.008, 7.62], [0.52, 0.008, 7.9], [0.5, 0.008, 8.5]].concat(CV(0.5, 0)), 0.007, x2c([0.3, 0.31, 0.34]), 10, 3);
-      gl(PAINT); box(0.5, 0.1, 8.97, 0.1, 0.14, 0.06, [0.5, 0.52, 0.55], [0.56, 0.58, 0.6]);
+      gl(PAINT); if (!OPENF) box(0.5, 0.1, 8.97, 0.1, 0.14, 0.06, [0.5, 0.52, 0.55], [0.56, 0.58, 0.6]);
       { const YB = x2c([0.85, 0.66, 0.12]), KB = x2c([0.05, 0.05, 0.055]), xa = 1.0, xb = 2.2, zc = 7.55, h = 0.03, ta = 0.06, tb = 0.125, sk = 0.06, inn = [1.6, -1, zc];
         for (let i = 0, u = xa - 0.1; u < xb; i++, u += 0.1) { const c = (v) => clamp(v, xa, xb); g.quadO([c(u), h, zc - ta], [c(u + 0.1), h, zc - ta], [c(u + 0.1 + sk), h, zc + ta], [c(u + sk), h, zc + ta], i % 2 ? YB : KB, inn); }
         for (const s of [-1, 1]) g.quadO([xa, h, zc + s * ta], [xb, h, zc + s * ta], [xb, 0.002, zc + s * tb], [xa, 0.002, zc + s * tb], KB, inn);
@@ -2045,10 +2056,10 @@ const Garage3D = (function () {
       obox(g, [-7.62, 0.99, 8.81], [-7.62, 1.11, 8.81], 0.022, 0.022, DK); obox(g, [-7.62, 1.11, 8.81], [-7.62, 1.115, 8.76], 0.022, 0.018, DK); obox(g, [-7.62, 1.0, 8.648], [-7.62, 1.07, 8.62], 0.02, 0.02, [0.8, 0.81, 0.82]);
       cup(-7.86, 0.915, 8.48, 0.04, 0.095, WHITE); cup(-7.76, 0.915, 8.57, 0.04, 0.095, NAVYM);
       // (the shelf on two brackets: four mugs, a tin)
-      gl(SATIN); box(-7.95, 1.5, 8.875, 0.9, 0.025, 0.25, [0.55, 0.43, 0.29], [0.6, 0.47, 0.32]);
+      if (!OPENF) { gl(SATIN); box(-7.95, 1.5, 8.875, 0.9, 0.025, 0.25, [0.55, 0.43, 0.29], [0.6, 0.47, 0.32]);
       gl(PAINT); for (const x of [-8.3, -7.6]) obox(g, [x, 1.36, 8.985], [x, 1.495, 8.8], 0.02, 0.012, DK);
       [[-8.3, WHITE], [-8.19, NAVYM], [-8.08, WHITE], [-7.97, [0.78, 0.6, 0.2]]].forEach(([x, c]) => cup(x, 1.525, 8.86, 0.04, 0.095, c));
-      World.cyl(g, -7.7, 1.525, 8.86, 0.06, 0.15, 8, [0.16, 0.3, 0.22], [0.6, 0.62, 0.66]);
+      World.cyl(g, -7.7, 1.525, 8.86, 0.06, 0.15, 8, [0.16, 0.3, 0.22], [0.6, 0.62, 0.66]); }
       WALLAO.push(['f', -8.43, -7.44, 0, 0.92, 0.5, PK]); BLOBS.push([-7.935, 8.62, 1.25, 0.75, 0.75, 0, PK]); }
     // the sofa, its back to the wall (charcoal, its cushions a shade lighter on top; a navy and a gold cushion thrown on it; chrome feet);
     // a low table in front of it on a rug (magazines, two mugs)
@@ -2102,7 +2113,7 @@ const Garage3D = (function () {
       WALLAO.push(['f', -4.5, -3.3, 0, 0.8, 0.45, PK]); BLOBS.push([-3.97, 8.68, 1.3, 0.6, 0.6, 0, PK]); }
     // three maps of the game's tracks in black frames (a white mat, the navy field, the line in white, its start in gold, the north
     // arrow, the place's name): their pictures in one canvas, one mesh (the outlines: the tracks' OpenStreetMap centre lines, simplified)
-    { use(PF, SATIN); const SY = 320 / 274, MAPS = [['VRŠIČ', 0, [780, 0, 781, 52, 699, 105, 673, 147, 667, 213, 708, 215, 722, 231, 725, 297, 686, 379, 686, 469, 671, 455, 663, 470, 663, 596, 611, 704, 598, 769, 598, 754, 570, 788, 541, 786, 542, 798, 532, 788, 526, 806, 518, 783, 537, 766, 477, 788, 439, 878, 422, 836, 421, 862, 415, 837, 408, 865, 392, 845, 363, 863, 338, 855, 338, 819, 320, 859, 311, 834, 279, 844, 273, 883, 259, 863, 219, 945, 238, 1000]],
+    if (!OPENF) { use(PF, SATIN); const SY = 320 / 274, MAPS = [['VRŠIČ', 0, [780, 0, 781, 52, 699, 105, 673, 147, 667, 213, 708, 215, 722, 231, 725, 297, 686, 379, 686, 469, 671, 455, 663, 470, 663, 596, 611, 704, 598, 769, 598, 754, 570, 788, 541, 786, 542, 798, 532, 788, 526, 806, 518, 783, 537, 766, 477, 788, 439, 878, 422, 836, 421, 862, 415, 837, 408, 865, 392, 845, 363, 863, 338, 855, 338, 819, 320, 859, 311, 834, 279, 844, 273, 883, 259, 863, 219, 945, 238, 1000]],
         ['LJUBLJANA', 1, [534, 286, 711, 241, 871, 193, 952, 164, 990, 190, 1000, 230, 977, 259, 855, 294, 711, 334, 569, 370, 505, 415, 492, 487, 486, 568, 476, 672, 460, 772, 428, 830, 333, 839, 228, 833, 164, 801, 153, 691, 145, 616, 68, 592, 0, 553, 10, 415, 39, 270, 61, 177, 119, 161, 204, 195, 322, 235, 421, 262]],
         ['BATHURST', 1, [695, 17, 590, 0, 576, 10, 487, 506, 469, 519, 450, 519, 327, 456, 304, 456, 283, 464, 277, 471, 278, 484, 304, 516, 311, 533, 301, 597, 290, 612, 250, 635, 215, 672, 193, 727, 201, 763, 245, 833, 262, 849, 288, 859, 403, 862, 437, 877, 468, 877, 488, 902, 511, 904, 549, 938, 582, 954, 605, 994, 618, 1000, 626, 997, 637, 982, 676, 914, 753, 416, 807, 293, 785, 264, 779, 242, 807, 41, 796, 34]]];
       const art = canvasTex(512, 256, (gx, w, h) => { MAPS.forEach(([name, closed, T], i) => {   // (a poster 170 x 256: 0.62 x 0.8 m, its art drawn to the metre (SY))
@@ -2126,7 +2137,7 @@ const Garage3D = (function () {
       const pm = pq.mesh(new THREE.MeshLambertMaterial({ map: art })); pm.material.userData.noCube = true; pm.receiveShadow = true; PF.root.add(pm); }
     // under them, on a rail: two bucket seats hung by their shoulders (navy, black: the shell, its bolsters and wings, the pan, the
     // harness slots dark), two flat-bottomed steering wheels on pegs (an aluminium centre, coloured buttons, the quick-release boss)
-    { use(PF, METAL); obox(g, [5.45, 1.86, 8.93], [7.25, 1.86, 8.93], 0.03, 0.03, STEEL); for (const x of [5.55, 6.36, 7.15]) box(x, 1.845, 8.965, 0.03, 0.03, 0.07, STEEL);
+    if (!OPENF) { use(PF, METAL); obox(g, [5.45, 1.86, 8.93], [7.25, 1.86, 8.93], 0.03, 0.03, STEEL); for (const x of [5.55, 6.36, 7.15]) box(x, 1.845, 8.965, 0.03, 0.03, 0.07, STEEL);
       for (const [x, col] of [[5.8, [0.12, 0.16, 0.3]], [6.62, [0.07, 0.07, 0.08]]]) { const M = M4(x, 1.42, 8.86, 0.1, Math.PI, 0), S = (lx, ly, lz, sx, sy, sz, c) => gBox(g, M, lx, ly, lz, sx, sy, sz, c || col);
         gl(METAL); obox(g, [x, 1.86, 8.93], [x, 1.76, 8.9], 0.015, 0.03, STEEL);
         const IN = col[2] > 0.2 ? [0.045, 0.045, 0.05] : [0.15, 0.15, 0.16];   // (the padding: black in the navy shell, grey in the black one)
@@ -2532,7 +2543,24 @@ const Garage3D = (function () {
           for (let t = 0.1; t < L - 0.05; t += 0.1) bar(D(t, y0 + 0.06), D(t, H - 0.06), Math.cos(th), -Math.sin(th)); }
         slicks(-11.55, -3.02, 5, 0.27, 0.22, [0.95, 0.78, 0.15], y0); slicks(-10.93, -3.03, 4, 0.27, 0.22, null, y0); slicks(-11.24, -2.59, 4, 0.27, 0.22, [0.86, 0.16, 0.12], y0); }
       bakeOut(q, ql); }
-    bakeOut(og, unlit); og = null;   // (its arrays let go: the flags' closures below keep this scope)
+    // (N27: the meadow beyond the open front wall: a few beeches standing alone, spruce woods further out; their own dice and their own
+    // mesh. The confirmed look paints the sky and the woods one flat colour (js/garage-videz.js, Base A): what is seen THROUGH the open wall
+    // is drawn once more as it is (the new trees, the woods, the sky with its hills), each pixel only where the eye's ray leaves the room
+    // through the front wall's opening: the windows and doors of the other walls show what they showed)
+    let fgN = null; if (OPENF) { const og0 = og, Rf = Core.rng(2716); og = new World.GB();
+      for (let i = 0, nT = 0; i < 600 && nT < 46; i++) { const x = (Rf() - 0.5) * 130, z = 21 + Math.pow(Rf(), 0.8) * 74, far = z > 46, h = 7 + Rf() * 8, k = Rf();
+        if (z < 0.45 * Math.abs(x) + 3 || LM.some(([lx, lz, r]) => Math.hypot(x - lx, z - lz) < r + 3)) continue;
+        const wood = Math.sin(x * 0.07 + 0.6) * Math.sin(z * 0.06 + 1.1); if (far ? wood < 0.05 : k > 0.16) continue;
+        if (far && k < 0.72) spruce(x, z, h * 1.1, false, k < 0.1); else broad(x, z, far ? h : 6 + k * 20, far ? 2 : 3, !far); nT++; }  fgN = og; og = og0; }
+    const ogM = bakeOut(og, unlit); og = null;   // (its arrays let go: the flags' closures below keep this scope)
+    if (OPENF) { const FN = 'bool n27open(vec3 w){ vec3 d = w - cameraPosition; if (d.z <= 0.0 || cameraPosition.z >= ' + z1.toFixed(1) + ') return false; vec3 p = cameraPosition + d * ((' + z1.toFixed(1) + ' - cameraPosition.z) / d.z); return p.x > ' + x0.toFixed(1) + ' && p.x < ' + x1.toFixed(1) + ' && p.y < ' + ROOM.h.toFixed(1) + '; }\n';
+      const om = new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color().setScalar(OUTK) });
+      om.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <common>', 'varying vec3 vW;\n#include <common>').replace('#include <project_vertex>', '#include <project_vertex>\nvW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', 'varying vec3 vW;\n' + FN + '#include <common>').replace('void main() {', 'void main() {\nif (!n27open(vW)) discard;'); };
+      const f = bakeOut(fgN, []); f.material.dispose(); f.material = om; f.name = 'n27';
+      const o2 = new THREE.Mesh(ogM.geometry, om); o2.name = 'n27'; o2.renderOrder = 0.5; scene.add(mainOnly(o2));
+      const sm = sky.material.clone(); sm.fragmentShader = sm.fragmentShader.replace('void main(){', FN + 'void main(){ if (!n27open(vD)) discard;');
+      const s2 = new THREE.Mesh(sky.geometry, sm); s2.name = 'n27'; s2.renderOrder = 10.5; s2.frustumCulled = false; scene.add(mainOnly(s2)); }
     // the ground: meadows near the workshop, fields further out (strips of a grid turned 30 deg, their edges wandering: meadow, cut hay in
     // mowing stripes, lush grass, ripe hay, pasture; darker headlands), a gravel strip round the walls; the concrete apron by each door (its
     // joints, a drain, the bay's yellow lines carried out), the road narrowing and away round a bend (worn tracks, white edge lines, the
@@ -8834,6 +8862,7 @@ const Garage3D = (function () {
       else if (m.map === TX.deck) { dim.push([m, m.color.clone()]); m.color.multiplyScalar(0.5); } });
     if (signGlow && signGlow.visible) { signGlow.visible = false; hid.push(signGlow); }
     for (const o of [LIFT.piece.root, LIFT.mesh, ...FX.tools]) if (o.visible) { o.visible = false; hid.push(o); }   // (nor the lift, 1.7 m off: gone from the far side's view, its ghost would stay in the glass; nor the fixtures that move)
+    if (OPENF) cc.children.forEach(c => c.layers.enable(CUBEL));
     cc.update(renderer, scene); REF.k.value = rk; lampMat.color.copy(lc); scene.remove(cc);
     for (const o of hid) o.visible = true; for (const [m, c] of dim) m.color.copy(c);
     env = cubeRT.texture; ENVU.value = env;
