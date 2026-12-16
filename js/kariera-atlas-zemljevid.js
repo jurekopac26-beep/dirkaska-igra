@@ -105,7 +105,7 @@
     const pk = PK && innerWidth < innerHeight ? PK : '';
     if (pk) { e.classList.add('atl-pk-' + pk); if (pk === 'b') e.insertAdjacentHTML('beforeend', '<div class="atl-pkl">' + CAPS.map(c => '<button type="button" data-pk="' + c.id + '" style="--c:' + c.c + '"><b>' + c.name + '</b><span>' + (c.id === NEXT() ? 'NEXT' : '') + '</span></button>').join('') + '</div>'); }
     const cv = e.querySelector('canvas');
-    R = { cv, cx: 0, cz: 0, vx: 0, vz: 0, drag: null, over: null, near: null, raf: 0, last: 0, frames: 0, verts: 0, v3: new T3.Vector3(), pk };
+    R = { port: innerWidth < innerHeight, cv, cx: 0, cz: 0, vx: 0, vz: 0, drag: null, over: null, near: null, raf: 0, last: 0, frames: 0, verts: 0, v3: new T3.Vector3(), pk };
     // (no MSAA on a phone (a coarse pointer): there it cost a quarter of the map's frame and main's phone limit went red, 15. 12.; the computer keeps it)
     const fon = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
     const r = R.r = new T3.WebGLRenderer({ canvas: cv, antialias: !fon, alpha: true });
@@ -137,7 +137,7 @@
       setC(d.cx - (ev.clientX - d.x) * k, d.cz - (ev.clientY - d.y) * k * 1.4); kick();
     };
     R.onUp = () => { if (R && R.drag) { R.drag = null; if (calm()) R.vx = R.vz = 0; kick(); } };
-    R.onSize = () => { if (!el || !R) return; W = Math.max(1, el.clientWidth); H = Math.max(1, el.clientHeight * (R.pk === 'b' ? .5 : 1)); R.r.setSize(W, H, false); if ((R.pk === 'n' || R.pk === 'n2')) R.fitN = fitN(window.THREE); kick(); };
+    R.onSize = () => { if (!el || !R) return; W = Math.max(1, el.clientWidth); H = Math.max(1, el.clientHeight * (R.pk === 'b' ? .5 : 1)); R.r.setSize(W, H, false); if ((R.pk === 'n' || R.pk === 'n2')) R.fitN = fitN(window.THREE); kick(); if ((innerWidth < innerHeight) !== R.port) flip(); };
     R.onKey = (ev) => { if (ev.key === 'Escape') { ev.stopPropagation(); back(); } };
     addEventListener('pointermove', R.onMove); addEventListener('pointerup', R.onUp); addEventListener('pointercancel', R.onUp); addEventListener('resize', R.onSize);
     document.addEventListener('keydown', R.onKey, true);
@@ -403,6 +403,20 @@
     }
     return true;
   }
+  /* the phone turned (upright ↔ lying, 16. 12.): the map built anew, the world (AtlasSvet.renew) and the view, for the screen as it is now;
+     after the turn has settled, and not while a place is open (its window, its list, the close view): then when it is shut */
+  let flipT = 0;
+  function flip() {
+    clearTimeout(flipT);
+    flipT = setTimeout(() => {
+      if (!el || !R || (innerWidth < innerHeight) === R.port) return;
+      if (R.over || R.near || R.leave || R.nt || R.drag || el.querySelector('.km-ovoj')) return flip();
+      const oo = o, e = el, r = R; el = null; R = null; o = null;
+      try { teardown(e, r)(); } catch (_) { /* (the context already lost) */ }
+      if (window.AtlasSvet.renew) window.AtlasSvet.renew();
+      if (!open(oo) && oo && typeof oo.close === 'function') oo.close();
+    }, 300);
+  }
   function close(now) {
     if (!el) return;
     const e = el, r = R, oo = o; el = null; R = null; o = null;
@@ -454,7 +468,7 @@
     _R() {
       if (!R) return null;
       const i = R.r.info.render;
-      return { calls: R.calls != null ? R.calls : i.calls, tris: R.tris != null ? R.tris : i.triangles, nt: R.nt, verts: R.verts, geo: R.geo, cx: R.cx, cz: R.cz, caps: R.marks.length, over: R.over ? 1 : 0, near: R.near ? R.near.verts : 0, fitd: R.fitN ? +R.fitN.d.toFixed(1) : 0, moving: !!(R.raf || R.drag), frames: R.frames };
+      return { calls: R.calls != null ? R.calls : i.calls, tris: R.tris != null ? R.tris : i.triangles, nt: R.nt, verts: R.verts, geo: R.geo, cx: R.cx, cz: R.cz, caps: R.marks.length, over: R.over ? 1 : 0, near: R.near ? R.near.verts : 0, fitd: R.fitN ? +R.fitN.d.toFixed(1) : 0, moving: !!(R.raf || R.drag), frames: R.frames, port: R.port };
     },
   };
 })();

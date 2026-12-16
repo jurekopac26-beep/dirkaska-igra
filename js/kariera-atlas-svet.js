@@ -6,7 +6,7 @@
    No words in the world: the names are the capsules (js/kariera-atlas-zemljevid.js). window.AtlasSvet = { build(T3, scene), PLACES, at(id),
    CAM, toWorld, KAT, vrstaProge, kategorija, KRIZISCE }; 14 draw calls, ~176 thousand vertices drawn (10 thousand firs in 4 strips near/far, far ones 3-sided; shadows baked into the ground), ~45 thousand
    in the geometries (each once); the places stand on the land (no slabs). x across, z towards the camera, y up */
-(function () {
+(function mk() {   // (mk: AtlasSvet.renew builds this file's world anew for the screen as it is now, the phone turned: js/kariera-atlas-zemljevid.js flip)
   'use strict';
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v), lerp = (a, b, t) => a + (b - a) * t;
   const step = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -128,16 +128,17 @@
   }
   /* what covers a mountain's ground at a footprint pixel (the ground's picture and the firs read the same): fa the fir forest (up to the
      tree line, lower on the open roads' massif), al alpine grass above it, ra rock (the steep faces, the high ground), sa snow (the tops only) */
-  function cover(u, v, h, sl, m, ob, sb) {
-    const a = vnoise(u * NQ * .03 + 5, v * .04 - 2), c = vnoise(u * NQ * .009 - 1, v * .012 + 6), far = step(215, 120, v), mt = step(.06, .3, m);
-    const lf = (1 - step(.05, .4, ob)) * (1 - step(.25, .7, sb)), tg = lf ? (vnoise(u * NQ * .017 + 2, v * .026 - 5) - .5) * 15 + (1 - Math.abs(2 * vnoise(u * NQ * .05 - 3, v * .07 + 8) - 1)) * 5 : 0;   // (lf: the dark ranges on the left and at the back, as the plan: rock from low down, the firs in tongues up the hollows)
+  function cover(u, v, h, sl, m, ob, sb, vq = v) {
+    const a = vnoise(u * NQ * .03 + 5, vq * .04 - 2), c = vnoise(u * NQ * .009 - 1, vq * .012 + 6), far = step(215, 120, v), mt = step(.06, .3, m);
+    const lf = (1 - step(.05, .4, ob)) * (1 - step(.25, .7, sb)), tg = lf ? (vnoise(u * NQ * .017 + 2, vq * .026 - 5) - .5) * 15 + (1 - Math.abs(2 * vnoise(u * NQ * .05 - 3, vq * .07 + 8) - 1)) * 5 : 0;   // (lf: the dark ranges on the left and at the back, as the plan: rock from low down, the firs in tongues up the hollows)
     const tl = 27 + (c - .5) * 9 - ob * 13 + far * (40 - 22 * lf) - lf * (7 - tg), hh = h + (a - .5) * 3, steep = step(.5 - .1 * lf, .68 - .12 * lf, sl + (a - .5) * .1), top = step(tl - 2, tl + 2, hh);
     const sn = 29.5 + (N3AS ? 3.5 * ob : 0) + (c - .5) * 8 - sb * 6.5 - far * 5 - ob * 1 + lf * 1.5, hd = horn(u, v)[0], sa = Math.max(mt * step(sn - 1.5, sn + 3, h) * (1 - .8 * step(.46, .7, sl)), step(1, .7, hd) * (1 - .7 * step(.5, .62, a) * step(.72, .9, sl)));   // (the pointed peak: snow on its faces too, bare rock only in patches on the steepest)
     const lo = step(.3, .5, ob) * step(472, 440, v + (a - .5) * 26);   // (the open roads' lower slope: a dark fir forest down to the valley's floor, as the plan, 16. 12.)
-    const md = mass(u, v) + (a - .5) * .28, rk = step(.9, .7, md), ms = N3AS ? 0 : rk * step(.4, .24, md + (c - .5) * .3), gp = rk * (1 - ms) * step(.5, .66, vnoise(u * NQ * .04 + 7, v * .055 - 3) * .8 + a * .2);   // (gp: grass in patches on its rock; the open roads' massif, 16. 12.: grey rock from its forest up, snow on its level top, as the plan)
+    const md = mass(u, v) + (a - .5) * .28, rk = step(.9, .7, md), ms = N3AS ? 0 : rk * step(.4, .24, md + (c - .5) * .3), gp = rk * (1 - ms) * step(.5, .66, vnoise(u * NQ * .04 + 7, vq * .055 - 3) * .8 + a * .2);   // (gp: grass in patches on its rock; the open roads' massif, 16. 12.: grey rock from its forest up, snow on its level top, as the plan)
     return { fa: Math.max(mt, lo) * (1 - top) * (1 - steep) * (1 - rk), al: Math.max(mt * top * (1 - steep) * (1 - .8 * lf) * (1 - rk), gp), ra: Math.max(rk * (1 - ms) * (1 - gp), mt * clamp(Math.max(steep, top * Math.max(.8 * lf, step(tl + 3, tl + 11, hh) * .75)), 0, 1) * (1 - rk)), sa: Math.max(sa * (1 - rk), ms), rk, lf , hk: step(1, .7, hd) };
   }
   // the mountains' folds (the ground's picture): ridges, spurs and grain in the world's metres, 0 .. about 3.4
+  const HB = KN === 'n3' && /[?&]atlas-hrib=1/.test(location.search || '');   // (?atlas-hrib=1, a proposal: the steep faces' grain up the wall, not down it in streaks)
   function fold(x, z) { const a = 1 - Math.abs(2 * vnoise(x * .085 + 3, z * .11 - 7) - 1), b = 1 - Math.abs(2 * vnoise(x * .21 - 5, z * .26 + 2) - 1); const c = 1 - Math.abs(2 * vnoise(x * .47 + 11, z * .58 - 3) - 1); return a * a * a * 3 + b * b * .55 + c * .12 + vnoise(x * 1.3, z * 1.5) * .04; }
   const scr = (u, v, h) => { const fl = flat(u, v), ry = h - CY, rz = fl[1] - CZ, cy = ry * CS - rz * SN, cz = -ry * SN - rz * CS; return [(fl[0] / (cz * TY * AS) + UO) * 960, n3i((1 - cy / (cz * TY)) * 540)]; };
   // the ground's picture (2048 × 2048 over the grid's pixels): meadows, the mountains' forests, rock, snow, the sea with its beach, the lake; lit
@@ -170,6 +171,8 @@
     // the picture is laid over the land from the plan's camera (a texel = a plan pixel as the first view shows it, not its footprint): a face
     // is painted as it is seen, nothing stretches down a steep wall
     const below = (dd, t) => { const x = dd[0] * t, z = CZ + dd[2] * t, q = proj(x, z); return CY + dd[1] * t <= meshH(q[0], q[1]); };
+    if (HB && !f.slb) { f.slb = f.sl.map((_, q) => { const i = q % W; let t = 0, n = 0; for (let e = -3; e <= 3; e++) if (i + e >= 0 && i + e < W) { t += f.sl[q + e]; n++; } return t / n; }); }   // (HB: the slope smoothed across, no rock and fir in columns)
+    const PZ = HB ? Math.abs(proj(0, CZ + 10)[1] - proj(0, CZ)[1]) / 10 : 0;   // (HB: the plan's pixels in a metre down the land)
     for (let tx = 0; tx < TW; tx++) {
       const u = lerp(U0, U1, (tx + .5) / TW); let tp = 0;
       for (let ty = TH - 1; ty >= 0; ty--) {
@@ -181,7 +184,7 @@
         const wx = dd[0] * tb, wz = CZ + dd[2] * tb, fp = proj(wx, wz), fu = fp[0], fv = fp[1];   // (the land's point this texel shows; its footprint pixel)
         const x = clamp((fu - U0) / (U1 - U0) * GU, 0, GU - .001), i = x | 0, fx = x - i, y = clamp((fv - V0) / (V1 - V0) * GV, 0, GV - .001), j = y | 0, fy = y - j;
         k = j * W + i; w0 = (1 - fx) * (1 - fy); w1 = fx * (1 - fy); w2 = (1 - fx) * fy; w3 = fx * fy;
-        const h = B(f.h0 || f.h), s = B(f.sd), m = B(f.mm), sl = B(f.sl), sh = B(f.sh);
+        const h = B(f.h0 || f.h), s = B(f.sd), m = B(f.mm), sl = B(f.slb || f.sl), sh = B(f.sh);
         const n1 = vnoise(u * NQ * .045, v * .06), n2 = vnoise(u * NQ * .33, v * .41), n3 = vnoise(u * NQ * .012 + 9, v * .016), gr = n3 * .65 + n1 * .35;
         r = lerp(.35, .41, gr); g = lerp(.44, .5, gr); b = lerp(.27, .3, gr); { const t = .94 + .28 * vnoise(u * NQ * .0045 + 3, v * .007 - 5); r *= t; g *= t; b *= t; }   // (the meadows: muted)
         if (m < .3 && fv > 430 && s < -30) {   // (the fields among the meadows, as the plan: large soft patches, mown pale, a lighter or a darker crop)
@@ -204,10 +207,10 @@
         let sa = 0, lt = sh;
         { const wo = B(f.ob); if (wo > .02) { const a = .5 * Math.min(1, wo * 2), l = (r + g + b) / 3; r = lerp(r, l * .84, a); g = lerp(g, l * .93, a); b = lerp(b, l * .9, a); } }   // (the open roads' foot: a meadow darker and cooler than the valley's, green as the plan's)
         if (m > .02) {   // (the mountains, as the plan: folded pale rock with a lit and a shaded side, firs on the lower slopes, alpine grass, clean snow on the tops' flats)
-          const c = cover(fu, fv, h, sl, m, B(f.ob), B(f.sb)), st = vnoise(u * NQ * .05, v * .07) * .6 + n2 * .4, fc = .74 + .5 * cn, mt = step(.04, .3, m);
+          const zq = HB ? wz - h : wz, c = cover(fu, fv, h, sl, m, B(f.ob), B(f.sb), HB ? fv - h * PZ : fv), st = vnoise(u * NQ * .05, v * .07) * .6 + n2 * .4, fc = .74 + .5 * cn, mt = step(.04, .3, m);
           // the folds: a relief finer than the land's grid, in the world's metres (ridges some 10 across, spurs, grain); its slope turns the
           // land's normal, so a fold has a side to the sun and a side in the shade, as the plan's rock
-          const d0 = fold(wx, wz), gx = (fold(wx + .45, wz) - d0) / .45, gz = (fold(wx, wz + .45) - d0) / .45, kd = mt * (2.1 + 1.5 * c.ra + .7 * c.al - 1.4 * c.fa + 1.3 * c.lf * c.ra);
+          const d0 = fold(wx, zq), gx = (fold(wx + .45, zq) - d0) / .45, gz = (fold(wx, zq + .45) - d0) / .45, kd = mt * (2.1 + 1.5 * c.ra + .7 * c.al - 1.4 * c.fa + 1.3 * c.lf * c.ra);
           let nx = B(f.ex) - gx * kd, ny = 1 - sl, nz = B(f.ez) - gz * kd; const nl = Math.hypot(nx, ny, nz) || 1; nx /= nl; ny /= nl; nz /= nl;
           lt = lerp(sh, Math.max(0, nx * SUN[0] + ny * SUN[1] + nz * SUN[2]) * B(f.cs), mt);
           const stp = step(.4, .66, 1 - ny), cr = Math.min(1, c.ra + stp * (c.al * .8 + c.fa * .25));   // (a fold's steep side: bare rock)
@@ -690,5 +693,5 @@
     return KAT.reduce((a, k) => n[k] > n[a] ? k : a, 'circuit');
   }
 
-  window.AtlasSvet = { build, PLACES, at, CAM, toWorld, KAT, vrstaProge, kategorija, KRIZISCE };
+  window.AtlasSvet = { build, PLACES, at, CAM, toWorld, KAT, vrstaProge, kategorija, KRIZISCE, renew: mk };
 })();
