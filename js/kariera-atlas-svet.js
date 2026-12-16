@@ -31,14 +31,21 @@
   const KN = typeof location === 'object' && typeof innerWidth === 'number' && innerWidth < innerHeight && ((v) => /^n[23]$/.test(v) && v)((/[?&]atlas-pokoncno=(\w+)/.exec(location.search || '') || [0, 'n3'])[1]), KD = KN === 'n2' ? 3 : 1;
   /* proposal n3 (16. 12.): the camera exactly the upright one (the landscape view's position, pitch and direction, the fov of an upright screen);
      the plan laid into the world as that camera sees it, a little wider than the screen: the places, the roads and the hill stand upright */
-  const N3FOV = 2 * Math.atan(Math.tan(19 * Math.PI / 180) * 1.5) * 180 / Math.PI, N3AS = KN === 'n3' ? innerWidth / innerHeight / .74 : 0;
-  const N3HK = .6, NQ = KN === 'n3' ? 2.6 : 1;   /* (n3: the land narrower across; N3HK its heights lower as much, NQ its picture's grain as round as the landscape's) */
+  const N3D = 1.3;   /* (n3, 16. 12. pop.: the plan only a tenth wider than the screen, so the places at its edges stand whole in the picture) */
+  const N3FOV = 2 * Math.atan(Math.tan(19 * Math.PI / 180) * 1.5) * 180 / Math.PI, N3AS = KN === 'n3' ? innerWidth / innerHeight / N3D : 0;
+  const N3HK = .3, NQ = KN === 'n3' ? 1.6 : 1;   /* (n3: the land narrower across; N3HK its heights lower as much, NQ its picture's grain as round as the landscape's) */
+  /* (n3, 16. 12. pop.: the plan's rows laid onto the screen unevenly, by these knots [the plan's v, the screen's v]: the band of the mountains
+     (above the rally's row) and the slopes under it pressed together, the rows of the places drawn out down to the bottom, so the places fill
+     the screen evenly from the head to the bottom edge) */
+  const N3K = KN === 'n3' ? [[-600, -340], [185, 150], [355, 255], [918, 1000], [1800, 2170]] : null;
+  const pwl = (a, b) => (x) => { if (!N3K) return x; let i = 0; while (i < N3K.length - 2 && x > N3K[i + 1][a]) i++; const p = N3K[i], q = N3K[i + 1]; return p[b] + (x - p[a]) * (q[b] - p[b]) / (q[a] - p[a]); };
+  const n3v = pwl(0, 1), n3i = pwl(1, 0), UO = N3K ? .875 : 1;   // (UO: n3's plan a little to the right, its places in the screen's middle)
   const CAM = { pitch: 38, dist: 200 * KD, fov: KN === 'n3' ? N3FOV : 38, w: 1920, h: 1080, kd: KD, n3: KN === 'n3' };
   const PI = Math.PI, th = CAM.pitch * PI / 180, SN = Math.sin(th), CS = Math.cos(th), CY = CAM.dist * SN, CZ = CAM.dist * CS, TY = Math.tan(CAM.fov / 2 * PI / 180), AS = N3AS || CAM.w / CAM.h / KD;
-  function dirOf(u, v) { const X = (u / 960 - 1) * TY * AS, Y = (1 - v / 540) * TY; return [X, Y * CS - SN, -Y * SN - CS]; }
+  function dirOf(u, v) { const X = (u / 960 - UO) * TY * AS, Y = (1 - n3v(v) / 540) * TY; return [X, Y * CS - SN, -Y * SN - CS]; }
   function flat(u, v) { const d = dirOf(u, v), t = -CY / d[1]; return [t * d[0], CZ + t * d[2]]; }   // (the ground plane y = 0)
   const TL = Math.tan(19 * PI / 180), flatL = !N3AS ? flat : (u, v) => { const X = (u / 960 - 1) * TL * CAM.w / CAM.h, Y = (1 - v / 540) * TL, dy = Y * CS - SN, t = -CY / dy; return [t * X, CZ + t * (-Y * SN - CS)]; };   // (n3: the ground's light and slopes as in the landscape world, so the hills stay dark with snow on their tops only)
-  function proj(x, z) { const ry = -CY, rz = z - CZ, cy = ry * CS - rz * SN, cz = -ry * SN - rz * CS; return [(x / (cz * TY * AS) + 1) * 960, (1 - cy / (cz * TY)) * 540]; }
+  function proj(x, z) { const ry = -CY, rz = z - CZ, cy = ry * CS - rz * SN, cz = -ry * SN - rz * CS; return [(x / (cz * TY * AS) + UO) * 960, n3i((1 - cy / (cz * TY)) * 540)]; }
 
   /* ---- the land, in the plan's pixels of its footprint (the ground plane) ---- */
   const RIVER = [[1060, -200], [1050, 120], [1030, 240], [985, 330], [962, 430], [950, 500], [935, 560], [905, 620], [915, 680], [985, 740], [1080, 790], [1190, 835], [1260, 890], [1310, 960], [1340, 1060]];
@@ -132,7 +139,7 @@
   }
   // the mountains' folds (the ground's picture): ridges, spurs and grain in the world's metres, 0 .. about 3.4
   function fold(x, z) { const a = 1 - Math.abs(2 * vnoise(x * .085 + 3, z * .11 - 7) - 1), b = 1 - Math.abs(2 * vnoise(x * .21 - 5, z * .26 + 2) - 1); const c = 1 - Math.abs(2 * vnoise(x * .47 + 11, z * .58 - 3) - 1); return a * a * a * 3 + b * b * .55 + c * .12 + vnoise(x * 1.3, z * 1.5) * .04; }
-  const scr = (u, v, h) => { const fl = flat(u, v), ry = h - CY, rz = fl[1] - CZ, cy = ry * CS - rz * SN, cz = -ry * SN - rz * CS; return [(fl[0] / (cz * TY * AS) + 1) * 960, (1 - cy / (cz * TY)) * 540]; };
+  const scr = (u, v, h) => { const fl = flat(u, v), ry = h - CY, rz = fl[1] - CZ, cy = ry * CS - rz * SN, cz = -ry * SN - rz * CS; return [(fl[0] / (cz * TY * AS) + UO) * 960, n3i((1 - cy / (cz * TY)) * 540)]; };
   // the ground's picture (2048 × 2048 over the grid's pixels): meadows, the mountains' forests, rock, snow, the sea with its beach, the lake; lit
   function groundTex(T3) {
     if (TEX) return TEX;
@@ -352,8 +359,8 @@
     add(new T3.Mesh(g, new T3.ShaderMaterial({
       uniforms: { map: { value: gtx }, fogC: { value: fog.color }, fogN: { value: KN ? fog.near * (KN === 'n2' ? 4 : 2.5) : fog.near }, fogF: { value: KN ? fog.far * (KN === 'n2' ? 4 : 2.5) : fog.far } },   // (n2: the camera far, the fog behind the whole valley)
       vertexShader: 'varying vec2 vP; varying float vD, vY; varying vec3 vH; void main() { vP = position.xz; vY = position.y; float rz = position.z - ' + G(CZ) + ', ry = position.y - ' + G(CY) + '; vH = vec3(position.x, ry * ' + G(CS) + ' - rz * ' + G(SN) + ', -ry * ' + G(SN) + ' - rz * ' + G(CS) + '); vec4 mv = modelViewMatrix * vec4(position, 1.); vD = -mv.z; gl_Position = projectionMatrix * mv; }',
-      fragmentShader: 'uniform sampler2D map; uniform vec3 fogC; uniform float fogN, fogF; varying vec2 vP; varying float vD, vY; varying vec3 vH; void main() { float cy = vH.y, cz = vH.z' +
-        '; vec2 p = vec2((vH.x / (cz * ' + G(TY * AS) + ') + 1.) * 960., (1. - cy / (cz * ' + G(TY) + ')) * 540.); vec2 tq = vec2((p.x - ' + G(U0) + ') / ' + G(U1 - U0) + ', (p.y - ' + G(V0) + ') / ' + G(V1 - V0) + '); vec3 c = texture2D(map, tq).rgb; \n#ifdef TONE_MAPPING\nc = toneMapping(c);\n#endif\ngl_FragColor = vec4(mix(c, fogC, smoothstep(fogN, fogF, vD)), 1.); }',
+      fragmentShader: 'uniform sampler2D map; uniform vec3 fogC; uniform float fogN, fogF; varying vec2 vP; varying float vD, vY; varying vec3 vH; ' + (N3K ? 'float n3i(float s) { ' + N3K.slice(1, -1).map((q, i) => 'if (s < ' + G(q[1]) + ') return ' + G(N3K[i][0]) + ' + (s - ' + G(N3K[i][1]) + ') * ' + G((q[0] - N3K[i][0]) / (q[1] - N3K[i][1])) + '; ').join('') + 'return ' + G(N3K[N3K.length - 2][0]) + ' + (s - ' + G(N3K[N3K.length - 2][1]) + ') * ' + G((N3K[N3K.length - 1][0] - N3K[N3K.length - 2][0]) / (N3K[N3K.length - 1][1] - N3K[N3K.length - 2][1])) + '; } ' : '') + 'void main() { float cy = vH.y, cz = vH.z' +
+        '; vec2 p = vec2((vH.x / (cz * ' + G(TY * AS) + ') + ' + (N3K ? G(UO) : '1.') + ') * 960., ' + (N3K ? 'n3i(' : '(') + '(1. - cy / (cz * ' + G(TY) + ')) * 540.)); vec2 tq = vec2((p.x - ' + G(U0) + ') / ' + G(U1 - U0) + ', (p.y - ' + G(V0) + ') / ' + G(V1 - V0) + '); vec3 c = texture2D(map, tq).rgb; \n#ifdef TONE_MAPPING\nc = toneMapping(c);\n#endif\ngl_FragColor = vec4(mix(c, fogC, smoothstep(fogN, fogF, vD)), 1.); }',
     })), null, 1);
     // the mesh's own height at a world point (the roads lie on the mesh, not on the finer grid)
     const Hm = (x, z) => {
@@ -614,7 +621,7 @@
     const S = mk(), A = mk(), s = S.getContext('2d'), a = A.getContext('2d'); s.fillStyle = a.fillStyle = '#000';
     const SD = [-.8, .34, -.26];   // (the shadows' sun: lower than the shading's, from behind on the left: long shadows towards the viewer, to the right, as the plan)
     const sl = Math.hypot(SD[0], SD[2]), hx = -SD[0] / sl, hz = -SD[2] / sl, k = sl / SD[1];   // (the shadow's way on the ground; its length per metre of height)
-    const cv = (x, y, z) => { const ry = y - CY, rz = z - CZ, cy = ry * CS - rz * SN, cz = -ry * SN - rz * CS; return [((x / (cz * TY * AS) + 1) * 960 - U0) / (U1 - U0) * CW, ((1 - cy / (cz * TY)) * 540 - V0) / (V1 - V0) * CH]; };
+    const cv = (x, y, z) => { const ry = y - CY, rz = z - CZ, cy = ry * CS - rz * SN, cz = -ry * SN - rz * CS; return [((x / (cz * TY * AS) + UO) * 960 - U0) / (U1 - U0) * CW, (n3i((1 - cy / (cz * TY)) * 540) - V0) / (V1 - V0) * CH]; };
     const lay = (x, y, z) => { const g = Hf(x, z), t = Math.max(0, y - g) * k, X = x + hx * t, Z = z + hz * t; return cv(X, Hf(X, Z), Z); };
     const poly = (c, pts) => { c.beginPath(); c.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]); c.closePath(); c.fill(); };
     const m4 = new T3.Matrix4(), v = new T3.Vector3(), M = new T3.Matrix4();
