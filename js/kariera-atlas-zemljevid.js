@@ -46,7 +46,7 @@
   let el = null, R = null, o = null, W = 1, H = 1;
   const PIN = { rally: 21, openroads: 62, trophies: 24, atlascup: 112, elite: 40, guestcars: 44, train: 16, circuit: 67, raceweek: 138, national: 11, street: 16, school: 41, garage: 37, police: 44, club: 187, dealer: 61, truck: 27 };   // (the pins' lengths in the plan, px at 1080)
 
-  const OFS = { openroads: [-63, 71], street: [0, 21] };   // (the plan: these two pins stand on the road by the building, not on its roof; px at 1080)
+  const OFS = { openroads: [-63, 71], street: [0, 21], truck: [0, -18] };   // (the plan: these two pins stand on the road by the building, not on its roof; the depot's on its roof's far edge, its capsule clear of the hall; px at 1080)
   const DX = { rally: 9, openroads: -90, elite: -67, guestcars: -86, circuit: -74, raceweek: -75, national: -103, street: -91, police: -65, garage: 17, truck: -99, dealer: -18 };   // (the plan: this capsule's pin under its middle, clear of the head)
   function stages() { return (o.view.atlas.stopnje || []); }
   function prag(s) { return PRAGI ? (PRAGI[s.n - 1] | 0) : (s.prag | 0); }
