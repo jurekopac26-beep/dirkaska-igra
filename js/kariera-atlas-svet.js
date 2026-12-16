@@ -118,6 +118,25 @@
     let k = 0, w0 = 0, w1 = 0, w2 = 0, w3 = 0, r = 0, g = 0, b = 0;
     const LOTS = (window.AtlasElementi && AtlasElementi.lots ? AtlasElementi.lots() : []).map(l => { const p = at(l.id), w = p.x == null ? toWorld(p.u, p.v) : [p.x, 0, p.z]; return { x: w[0] + l.dx, z: w[2] + l.dz, hw: l.hw, hd: l.hd }; });   // (the places' lawns: no rectangles)
     const B = (A) => A[k] * w0 + A[k + 1] * w1 + A[k + W] * w2 + A[k + W + 1] * w3;
+    // the mountain roads as their strips lie, in the plan's pixels: their embankments are painted into the picture (no geometry)
+    const MR = ROADS.filter(q => q.c === 'gora' || q.c === 'sneg').map(q => {
+      const c3 = new T3.CatmullRomCurve3(q.p.map(([a, c]) => { const w = toWorld(a, c); return new T3.Vector3(w[0], w[1], w[2]); }), false, 'centripetal');
+      const pp = c3.getSpacedPoints(Math.max(2, Math.round(c3.getLength() / 1.4))).map(w => { const fp = proj(w.x, w.z), y = meshH(fp[0], fp[1]) + .14, sp = scr(fp[0], fp[1], y), e = scr(proj(w.x + q.w, w.z)[0], proj(w.x + q.w, w.z)[1], y); return [sp[0], sp[1], Math.abs(e[0] - sp[0])]; });
+      let u0 = 1e9, u1 = -1e9, v0 = 1e9, v1 = -1e9; for (const a of pp) { u0 = Math.min(u0, a[0]); u1 = Math.max(u1, a[0]); v0 = Math.min(v0, a[1]); v1 = Math.max(v1, a[1]); }
+      return { pp, u0: u0 - 16, u1: u1 + 16, v0: v0 - 16, v1: v1 + 16, sn: q.c === 'sneg' };
+    });
+    const bank = (u, v) => {   // [the distance to a mountain road's edge in the plan's pixels (negative: on it), below it (1) or above (-1), on snow]
+      let bd = 99, sd = 0, sn = false;
+      for (const R of MR) {
+        if (u < R.u0 || u > R.u1 || v < R.v0 || v > R.v1) continue;
+        for (let i = 0; i < R.pp.length - 1; i++) {
+          const a = R.pp[i], c = R.pp[i + 1], ex = c[0] - a[0], ey = c[1] - a[1], t = clamp(((u - a[0]) * ex + (v - a[1]) * ey) / (ex * ex + ey * ey || 1), 0, 1), px = a[0] + ex * t, py = a[1] + ey * t;
+          const dd = Math.hypot(u - px, v - py) - lerp(a[2], c[2], t);
+          if (dd < bd) { bd = dd; sd = v > py ? 1 : -1; sn = R.sn; }
+        }
+      }
+      return [bd, sd, sn];
+    };
     const mix = (cr, cg, cb, a) => { r += (cr - r) * a; g += (cg - g) * a; b += (cb - b) * a; };
     // the picture is laid over the land from the plan's camera (a texel = a plan pixel as the first view shows it, not its footprint): a face
     // is painted as it is seen, nothing stretches down a steep wall
@@ -170,6 +189,13 @@
           const sn = c.sa > .02 ? step(.27, .35, c.sa + (.5 - d0 / 3.2) * .3 + (vnoise(wx * .22 + 4, wz * .27 - 2) - .5) * .12) * (1 - step(.5, .66, 1 - ny)) : 0;
           sa = sn; mix(1.02, 1.03, 1.05, sa);
         }
+        if (MR.length) {   // (a mountain road's embankment, as the plan: a dark bank below the road, a pale cut above it, a thin shadow at its foot)
+          const bk = bank(u, v), bd = bk[0] + (n2 - .5) * 2.2;
+          if (bd < 17) {
+            if (bk[1] > 0) { const a = 1 - step(2, 13, bd), e = bk[2] ? .14 : 0, st = n1; mix(.3 + e + .06 * st, .255 + e + .05 * st, .19 + e + .04 * st, a * .92); mix(.09, .09, .1, (1 - step(-1, 3.2, bd)) * .8); sa *= 1 - a * .9; }
+            else { const a = 1 - step(.5, 6, bd); mix(.66 + .05 * n1, .61 + .04 * n1, .48, a * (bk[2] ? .25 : .7)); }
+          }
+        }
         { const a = sa * .4, mk = step(.04, .3, m), L = Math.min(1, lt * 1.25);   // (the soft light: the sun's side warm, the shade blue and never black; the meadows as they were)
           const q = (lo, hi, l2, h2) => lerp(lerp(lo + (hi - lo) * lt, l2 + (h2 - l2) * L, mk), 1, a);
           r *= q(.5, 1.22, .64, 1.3); g *= q(.53, 1.2, .69, 1.26); b *= q(.6, 1.14, .8, 1.2); if (sa > 0) { const s2 = sa * (1 - L) * .2; r *= 1 - s2; g *= 1 - s2 * .6; } }
@@ -200,7 +226,8 @@
     fill(5, '#8a7f70', 0, 32); for (let y = 0; y < 64; y += 16) fill(5, '#4f443a', 8, 24, y + 4, y + 11); fill(5, '#d6d6d6', 11, 12.6); fill(5, '#d6d6d6', 19.4, 21);   // 5 the railway
     { const gq = x.createLinearGradient(6 * 32, 0, 7 * 32, 0); gq.addColorStop(.19, '#33503a'); gq.addColorStop(.26, '#3f7391'); gq.addColorStop(.38, '#2f6288'); gq.addColorStop(.5, '#28587f'); gq.addColorStop(.62, '#2f6288'); gq.addColorStop(.74, '#3f7391'); gq.addColorStop(.81, '#33503a'); x.fillStyle = gq; x.fillRect(6 * 32, 0, 32, 64); }   // 6 the river
     fill(7, '#6b737b', 0, 32);                                                                                                   // 7 bare asphalt
-    fill(8, '#e4dcc0', 0, 32); fill(8, '#f7f0d8', 4.5, 8); fill(8, '#f7f0d8', 24, 27.5);                                       // 8 the mountain road: grey asphalt, thin pale edges, no centre line (the plan)
+    x.globalCompositeOperation = 'multiply'; x.fillStyle = 'rgb(189,201,204)'; x.fillRect(0, 0, 256, 64); x.globalCompositeOperation = 'source-over';   // (the asphalt as it was under the material's colour; the mountain road keeps its own)
+    fill(8, '#efe6c6', 0, 32); fill(8, '#fbf5dc', 9, 23); fill(8, '#5d5546', 4.5, 7.6); fill(8, '#5d5546', 24.4, 27.5);                                       // 8 the mountain road: grey asphalt, thin pale edges, no centre line (the plan)
     const t = new T3.CanvasTexture(c); t.wrapT = T3.RepeatWrapping; t.anisotropy = 4; return t;
   }
   // the world point a plan pixel shows: the ray from the camera to the land (the mountains' sides too)
@@ -324,7 +351,6 @@
     strip(lineW(RAIL), .5, 5, .42, 1.6, true);
     const rg = new T3.BufferGeometry(); rg.setAttribute('position', new T3.Float32BufferAttribute(rp, 3)); rg.setAttribute('uv', new T3.Float32BufferAttribute(ru, 2)); rg.setIndex(ri);
     const rm = add(new T3.Mesh(rg, new T3.MeshBasicMaterial({ map: roadTex(T3), polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 })), null, 1);
-    rm.material.color.setRGB(.74, .79, .8);   // (the roads darker, as the plan's asphalt)
 
     /* the buildings of the places (boxes: walls; prisms: roofs; half spheres: the domes), the farmhouses, the bridge, the tunnel */
     const m4 = new T3.Matrix4(), q = new T3.Quaternion(), p3 = new T3.Vector3(), sc = new T3.Vector3(), cl = new T3.Color(), up = new T3.Vector3(0, 1, 0), rnd = rng(11);
