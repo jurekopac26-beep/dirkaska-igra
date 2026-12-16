@@ -105,7 +105,7 @@
   function cover(u, v, h, sl, m, ob, sb) {
     const a = vnoise(u * .03 + 5, v * .04 - 2), c = vnoise(u * .009 - 1, v * .012 + 6), far = step(215, 120, v), mt = step(.06, .3, m);
     const tl = 27 + (c - .5) * 9 - ob * 21 + far * 40, hh = h + (a - .5) * 3, steep = step(.5, .68, sl + (a - .5) * .1), top = step(tl - 2, tl + 2, hh);
-    const sn = 29.5 + (c - .5) * 8 - sb * 6.5 - far * 5 - ob * 7, sa = mt * step(sn - 1.5, sn + 3, h) * (1 - .8 * step(.46, .7, sl));
+    const sn = 29.5 + (c - .5) * 8 - sb * 6.5 - far * 5 - ob * 1, sa = mt * step(sn - 1.5, sn + 3, h) * (1 - .8 * step(.46, .7, sl));
     return { fa: mt * (1 - top) * (1 - steep), al: mt * top * (1 - steep), ra: mt * clamp(Math.max(steep, top * step(tl + 3, tl + 11, hh) * .75), 0, 1), sa };
   }
   // the mountains' folds (the ground's picture): ridges, spurs and grain in the world's metres, 0 .. about 3.4
@@ -167,10 +167,10 @@
           const rc = (.66 + .58 * d0 / 3.2) * (.94 + .1 * st) * (.93 + .14 * vnoise(wx * .35 + h * 1.9, h * 2.6 + wz * .2));   // (strata: thin bands along the height)
            { const wo = B(f.ob); mix((.5 - .05 * wo) * rc, (.485 - .075 * wo) * rc, (.455 - .125 * wo) * rc, cr); }   // (the rock: pale, warm grey; the hollows a little darker)
           // the snow: whole on the tops, its edge sharp and uneven, off the steep sides, down the hollows near its line
-          const sn = c.sa > .02 ? step(.27, .35, c.sa + (.5 - d0 / 3.2) * .16 + (vnoise(wx * .22 + 4, wz * .27 - 2) - .5) * .12) * (1 - step(.64, .84, 1 - ny)) : 0;
+          const sn = c.sa > .02 ? step(.27, .35, c.sa + (.5 - d0 / 3.2) * .3 + (vnoise(wx * .22 + 4, wz * .27 - 2) - .5) * .12) * (1 - step(.5, .66, 1 - ny)) : 0;
           sa = sn; mix(1.02, 1.03, 1.05, sa);
         }
-        { const a = sa * .7, mk = step(.04, .3, m), L = Math.min(1, lt * 1.25);   // (the soft light: the sun's side warm, the shade blue and never black; the meadows as they were)
+        { const a = sa * .4, mk = step(.04, .3, m), L = Math.min(1, lt * 1.25);   // (the soft light: the sun's side warm, the shade blue and never black; the meadows as they were)
           const q = (lo, hi, l2, h2) => lerp(lerp(lo + (hi - lo) * lt, l2 + (h2 - l2) * L, mk), 1, a);
           r *= q(.5, 1.22, .64, 1.3); g *= q(.53, 1.2, .69, 1.26); b *= q(.6, 1.14, .8, 1.2); if (sa > 0) { const s2 = sa * (1 - L) * .2; r *= 1 - s2; g *= 1 - s2 * .6; } }
         const dr = B(f.rd); if (dr < 34) { mix(.18, .28, .19, step(9, 13, dr) * (1 - step(16, 24, dr)) * (.3 + .45 * n2)); mix(.36 + .05 * n2, .4 + .05 * n2, .33, (1 - step(7, 12, dr + (n1 - .5) * 4)) * .5); }   // (the river's banks)
