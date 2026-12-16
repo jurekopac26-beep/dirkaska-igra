@@ -4464,7 +4464,7 @@ const Garage3D = (function () {
   // the rest of the garage darkened while a menu's things are marked (odlocitve 31. 10., 58 %): the post pass darkens what a mask leaves
   // dark; the mask (half the picture's size, drawn after the main pass): the marked things' shapes (their mask meshes), the new parts
   // seen through on the car and the car itself only when it was tapped (car), in white on the layer DIM_L. Without the post pass no veil
-  const DIM_L = 6, DIM_O = 7, DIM = { on: false, k: 0.58, kOnly: 0.8, n: 0, rt: null, mat: null, car: [], lit: false, only: null, own: [] };
+  const DIM_L = 6, DIM_O = 7, DIM_H = 8, DIM = { hi: false, on: false, k: 0.58, kOnly: 0.8, n: 0, rt: null, mat: null, car: [], lit: false, only: null, own: [] };
   // (the tapped part alone in the veil's mask (the user, 15. 12. 2026: »Ko kliknes vrata bi se morala vrata odpreti in vse ostalo zatemniti. Ko
   // kliknes zadnji spojler se vse ostalo zatemni edino spojler je osvetlen«): its ranges of the body (the same buffers: an opening door
   // turns in the mask too), as a door the parts riding on it; the car's parts group of it (a wing); none found: null, the whole car)
@@ -4514,24 +4514,29 @@ const Garage3D = (function () {
   function dimSet(on, car) {
     { const out = !!on && !!car && !!(DIM.only && DIM.only.out) && !!cur && !busy; WOUT.want = out ? 1 : 0; if (out) WOUT.cv = cur; wheelsLit(out ? cur : null); }
     on = !!on && POST.on && !!POST.rt; if (car !== undefined) DIM.lit = !!car; if (on === DIM.on && !on) return; DIM.on = on;
-    for (const o of DIM.car) { o.layers.disable(DIM_L); o.layers.disable(DIM_O); } DIM.car = [];
+    for (const o of DIM.car) { o.layers.disable(DIM_L); o.layers.disable(DIM_O); o.layers.disable(DIM_H); } DIM.car = [];
     for (const o of DIM.own) { if (o.parent) o.parent.remove(o); o.geometry.dispose(); } DIM.own = [];
     const only = on && DIM.lit && DIM.only ? litOnly(cur, DIM.only) : null;   // (only the tapped part bright, the rest of the car in the veil too)
     if (only && cur) cur.root.traverse(o => { if (o.isMesh && (o.layers.mask & 1) && !o.userData.floor) { o.layers.enable(DIM_O); DIM.car.push(o); } });   // (the rest of the car hides the part's far side in the mask)
-    if (on) for (const g of [DIM.lit && !only && cur && cur.root, ...(only || []), GH.grp, ...((GH.grp && GH.grp.userData.extra) || [])]) if (g) g.traverse(o => { if ((o.isMesh || o.isSprite) && !o.userData.floor) { o.layers.enable(DIM_L); DIM.car.push(o); } });
+    const gh = on ? [GH.grp, ...((GH.grp && GH.grp.userData.extra) || [])].filter(Boolean) : [], hi = !only && DIM.lit && gh.length > 0; DIM.hi = hi;   // (N22: the whole car bright and a new part shown on it: that part in the outline, on its own layer of the mask)
+    if (on) for (const g of [DIM.lit && !only && cur && cur.root, ...(only || []), ...gh]) if (g) { const L = hi && gh.includes(g) ? DIM_H : DIM_L; g.traverse(o => { if ((o.isMesh || o.isSprite) && !o.userData.floor) { o.layers.enable(L); DIM.car.push(o); } }); }
     // (not the flat things on the floor (userData.floor: the car's shadow, the patches under its tyres, the glows on the floor): in the
     // mask each is a whole square, white to its corners, and that much floor round the car stayed bright in the veil)
     DIM.n = only ? only.length : 0;
+    if (POST.comp) { const U = POST.comp.uniforms, q = DIM.only, hc = only && q && q.part === 'hood' && BAY.col[q.el]; U.uOut.value = only || hi ? 1 : 0; if (hc) U.uOutC.value.setHex(hc).multiplyScalar(1.15); else U.uOutC.value.setRGB(0.25, 0.85, 1.15); }   // (N22: the part's outline; a part of the bay in its own colour)
     if (POST.comp) POST.comp.uniforms.uDim.value = on ? (only ? DIM.kOnly : DIM.k) : 0;   // (a part of the car alone bright: the rest and the floor clearly dark, #382 A)
   }
   function dimMask() {
-    if (!DIM.rt) { DIM.rt = new THREE.WebGLRenderTarget(2, 2, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, format: THREE.RGBAFormat }); DIM.rt.texture.generateMipmaps = false; DIM.mat = new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false, side: THREE.DoubleSide }); POST.comp.uniforms.tM.value = DIM.rt.texture; }
-    renderer.getDrawingBufferSize(_sz); const w = Math.max(2, _sz.x >> 1), h = Math.max(2, _sz.y >> 1); if (DIM.rt.width !== w || DIM.rt.height !== h) DIM.rt.setSize(w, h);
+    if (!DIM.rt) { DIM.rt = new THREE.WebGLRenderTarget(2, 2, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, format: THREE.RGBAFormat }); DIM.rt.texture.generateMipmaps = false; DIM.mat = new THREE.ShaderMaterial({ side: THREE.DoubleSide, fog: false, uniforms: { uK: { value: 1 } },   // (N22: the mask holds the shape too: r the mask, g b the face's normal to the eye, a its distance; the outline's inner edges are read from them)
+      vertexShader: 'varying vec3 vN; varying float vZ;\nvoid main(){\n#include <beginnormal_vertex>\n#include <defaultnormal_vertex>\n#include <begin_vertex>\n#include <project_vertex>\nvN = transformedNormal; vZ = -mvPosition.z; }',
+      fragmentShader: 'uniform float uK; varying vec3 vN; varying float vZ; void main(){ vec3 n = dot(vN, vN) > 1e-6 ? normalize(vN) : vec3(0.0, 0.0, 1.0); if (!gl_FrontFacing) n = -n; gl_FragColor = vec4(uK, n.xy * 0.5 + 0.5, clamp((vZ - 1.0) / 12.0, 0.0, 1.0)); }' }); POST.comp.uniforms.tM.value = DIM.rt.texture; }
+    renderer.getDrawingBufferSize(_sz); const w = Math.max(2, _sz.x >> 1), h = Math.max(2, _sz.y >> 1); if (DIM.rt.width !== w || DIM.rt.height !== h) DIM.rt.setSize(w, h); POST.comp.uniforms.uOutW.value = Math.max(1.5, _sz.y / 420);
     const bg = scene.background, ov = scene.overrideMaterial, ly = camera.layers.mask, sh = renderer.shadowMap.enabled, cc = renderer.getClearColor(new THREE.Color()), ca = renderer.getClearAlpha();
     scene.background = null; scene.overrideMaterial = DIM.mat; camera.layers.set(DIM_L); renderer.shadowMap.enabled = false; renderer.setClearColor(0x000000, 1);
     renderer.setRenderTarget(DIM.rt); renderer.clear();
     if (DIM.only) { if (!DIM.dmat) DIM.dmat = new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide }); scene.overrideMaterial = DIM.dmat; camera.layers.set(DIM_O); renderer.render(scene, camera); scene.overrideMaterial = DIM.mat; camera.layers.set(DIM_L); }
-    const ac = renderer.autoClear; renderer.autoClear = false; renderer.render(scene, camera); renderer.autoClear = ac;
+    const ac = renderer.autoClear; renderer.autoClear = false; DIM.mat.uniforms.uK.value = DIM.hi ? 0.5 : 1; renderer.render(scene, camera);
+    if (DIM.hi) { DIM.mat.uniforms.uK.value = 1; camera.layers.set(DIM_H); renderer.render(scene, camera); } renderer.autoClear = ac;   // (N22: r 0.5 bright, 1 bright and outlined)
     scene.background = bg; scene.overrideMaterial = ov; camera.layers.mask = ly; renderer.shadowMap.enabled = sh; renderer.setClearColor(cc, ca);
   }
   function tapMark(blue, orange, car, only) { tapMarkOff(); DIM.only = car && only || null; const M = tapMats(); let rg = false, dw = null; const add = (g, m, ro) => { const o = new THREE.Mesh(g, m); o.renderOrder = ro; o.frustumCulled = false; o.userData.rgl = rg; drwMark(o, dw); scene.add(mainOnly(o)); TAPM.list.push(o); };
@@ -8695,8 +8700,8 @@ const Garage3D = (function () {
     POST.blur = [[1, 0], [0, 1], [2.4, 0], [0, 2.4]].map(([x, y], i) => fsMat({ tD: { value: (i % 2 ? bB : bA).texture }, uDir: { value: new THREE.Vector2(x, y) }, uPx: { value: bpx } },
       'uniform sampler2D tD; uniform vec2 uDir; uniform vec2 uPx; varying vec2 vUv; void main(){ vec2 d = uDir * uPx;'
       + ' gl_FragColor = vec4(texture2D(tD, vUv).rgb * 0.227 + (texture2D(tD, vUv + d * 1.385).rgb + texture2D(tD, vUv - d * 1.385).rgb) * 0.316 + (texture2D(tD, vUv + d * 3.231).rgb + texture2D(tD, vUv - d * 3.231).rgb) * 0.07, 1.0); }'));
-    POST.comp = fsMat({ tD: { value: rt.texture }, tB: { value: bA.texture }, uExpo: { value: POST.expo }, uBloom: { value: 0.5 }, uPx: { value: px }, tM: { value: null }, uDim: { value: 0 } }, [
-      'uniform sampler2D tD; uniform sampler2D tB; uniform sampler2D tM; uniform float uDim; uniform float uExpo; uniform float uBloom; uniform vec2 uPx; varying vec2 vUv;',
+    POST.comp = fsMat({ tD: { value: rt.texture }, tB: { value: bA.texture }, uExpo: { value: POST.expo }, uBloom: { value: 0.5 }, uPx: { value: px }, tM: { value: null }, uDim: { value: 0 }, uOut: { value: 0 }, uOutW: { value: 2 }, uOutC: { value: new THREE.Color(0.25, 0.85, 1.15) } }, [
+      'uniform sampler2D tD; uniform sampler2D tB; uniform sampler2D tM; uniform float uDim; uniform float uOut; uniform float uOutW; uniform vec3 uOutC; uniform float uExpo; uniform float uBloom; uniform vec2 uPx; varying vec2 vUv;',
       'float lum(vec3 c){ return dot(c, vec3(0.2126, 0.7152, 0.0722)); }',
       'const float K = 0.72; vec3 sh(vec3 x){ return mix(x, K + (1.0 - K) * (1.0 - exp((K - x) / (1.0 - K))), step(K, x)); }',   // (a soft shoulder over 0.72; under it nothing changes)
       'void main(){ vec4 c0 = texture2D(tD, vUv); vec3 c = c0.rgb;',
@@ -8712,7 +8717,18 @@ const Garage3D = (function () {
       '  float s = (max(max(c.r, c.g), max(c.b, 1e-4)) - min(min(c.r, c.g), c.b)) / max(max(c.r, c.g), max(c.b, 1e-4));',
       '  c *= 1.0 + (mix(vec3(0.995, 1.0, 1.01), vec3(1.02, 1.0, 0.98), smoothstep(0.15, 0.6, l)) - 1.0) * (1.0 - s) * (1.0 - smoothstep(0.7, 0.95, l));',
       '  c = mix(c0.rgb, c, clamp(c0.a, 0.0, 1.0));',   // (where the room's alpha is under 1 (a flat backdrop drawn with opacity 0, js/garage-videz.js): its colour exactly as drawn)
-      '  c *= 1.0 - uDim * (1.0 - texture2D(tM, vUv).r);',   // (the veil over the rest while a menu's things are marked: DIM)
+      '  c *= 1.0 - uDim * (1.0 - min(1.0, texture2D(tM, vUv).r * 2.0));',   // (the veil over the rest while a menu's things are marked: DIM)
+      // (N22, the user 15. 12. 2026: »naj bo veliko bolj detajlen obris elementa saj dobi 3d globino«: the lit part's outline from the mask: its
+      // silhouette as seen (what the rest of the car hides is not drawn), inside it a line wherever two faces meet at an angle or one stands
+      // before another, round it a glow; in the part's colour, added like light)
+      '  if (uOut > 0.0) { vec2 o = uPx * uOutW; vec4 m0 = texture2D(tM, vUv), m1 = texture2D(tM, vUv + vec2(o.x, 0.0)), m2 = texture2D(tM, vUv - vec2(o.x, 0.0)), m3 = texture2D(tM, vUv + vec2(0.0, o.y)), m4 = texture2D(tM, vUv - vec2(0.0, o.y));',
+      '    m0.r = max(0.0, m0.r * 2.0 - 1.0); m1.r = max(0.0, m1.r * 2.0 - 1.0); m2.r = max(0.0, m2.r * 2.0 - 1.0); m3.r = max(0.0, m3.r * 2.0 - 1.0); m4.r = max(0.0, m4.r * 2.0 - 1.0);',
+      '    float hi = max(max(m1.r, m2.r), max(m3.r, m4.r)), lo = min(min(m1.r, m2.r), min(m3.r, m4.r)), sil = max(hi, m0.r) - min(lo, m0.r);',
+      '    float cr = max(max(length(m1.gb - m0.gb), length(m2.gb - m0.gb)), max(length(m3.gb - m0.gb), length(m4.gb - m0.gb)));',
+      '    float dz = max(max(abs(m1.a - m0.a), abs(m2.a - m0.a)), max(abs(m3.a - m0.a), abs(m4.a - m0.a)));',
+      '    float inn = step(0.99, lo) * step(0.99, m0.r) * max(smoothstep(0.1, 0.3, cr), smoothstep(0.012, 0.03, dz));',
+      '    float g = 0.0; for (int i = 0; i < 8; i++) { float a = float(i) * 0.7854; g += max(0.0, texture2D(tM, vUv + vec2(cos(a), sin(a)) * o * 3.5).r * 2.0 - 1.0); }',
+      '    g *= 0.125; c += uOutC * (max(sil, inn * 0.8) + g * (1.0 - m0.r) * 0.6) * uOut; }',
       '  vec2 q = vUv - 0.5; c *= 1.0 - 0.44 * dot(q, q) * clamp(c0.a, 0.0, 1.0);',   // (the vignette)
       '  c += (fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) - 0.5) / 255.0;',   // (a still dither: no bands in the dark gradients)
       '  gl_FragColor = vec4(c, 1.0); }'].join('\n'));
