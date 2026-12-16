@@ -108,7 +108,7 @@
     const r = R.r = new T3.WebGLRenderer({ canvas: cv, antialias: !fon, alpha: true });
     // (the phone limit, 14. 12.: the map at the race's own resolution, Render's pixel ratio by the player's quality (Normalna 1×, Visoka the screen's up to 2×);
     // at 2× on a phone it drew 4× the race's pixels and took as long as the heaviest race frame, tests/browser/atlas-telefon.test.mjs)
-    r.setPixelRatio(Math.min(2, (typeof Render !== 'undefined' && Render.pixelRatio) || window.devicePixelRatio || 1)); r.setClearColor(0x000000, 0);
+    r.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));   // (the map is drawn on demand, some 15 calls: the screen's own pixels, to 2, whatever the race's resolution) r.setClearColor(0x000000, 0);
     {   // the filmic tones: ACES, then the plan's deeper tones (the darks a little deeper, not more coloured; the middle's contrast and the colour ACES takes there given back)
       const SC = T3.ShaderChunk, K0 = 'vec3 CustomToneMapping( vec3 color ) { return color; }';
       SC.tonemapping_pars_fragment = SC.tonemapping_pars_fragment.replace(K0, 'vec3 CustomToneMapping( vec3 color ) { vec3 c = ACESFilmicToneMapping( color ); c = mix( c, c * c * ( 3. - 2. * c ), .2 ); float l = dot( c, vec3( .2126, .7152, .0722 ) ); return clamp( mix( vec3( l ), c, mix( .92, 1.2, smoothstep( .08, .32, l ) ) ), 0., 1. ); }');
