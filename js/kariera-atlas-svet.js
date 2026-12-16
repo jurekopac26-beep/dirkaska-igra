@@ -104,9 +104,10 @@
      tree line, lower on the open roads' massif), al alpine grass above it, ra rock (the steep faces, the high ground), sa snow (the tops only) */
   function cover(u, v, h, sl, m, ob, sb) {
     const a = vnoise(u * .03 + 5, v * .04 - 2), c = vnoise(u * .009 - 1, v * .012 + 6), far = step(215, 120, v), mt = step(.06, .3, m);
-    const tl = 27 + (c - .5) * 9 - ob * 21 + far * 40, hh = h + (a - .5) * 3, steep = step(.5, .68, sl + (a - .5) * .1), top = step(tl - 2, tl + 2, hh);
-    const sn = 29.5 + (c - .5) * 8 - sb * 6.5 - far * 5 - ob * 1, sa = mt * step(sn - 1.5, sn + 3, h) * (1 - .8 * step(.46, .7, sl));
-    return { fa: mt * (1 - top) * (1 - steep), al: mt * top * (1 - steep), ra: mt * clamp(Math.max(steep, top * step(tl + 3, tl + 11, hh) * .75), 0, 1), sa };
+    const lf = (1 - step(.05, .4, ob)) * (1 - step(.25, .7, sb)), tg = lf ? (vnoise(u * .017 + 2, v * .026 - 5) - .5) * 15 + (1 - Math.abs(2 * vnoise(u * .05 - 3, v * .07 + 8) - 1)) * 5 : 0;   // (lf: the dark ranges on the left and at the back, as the plan: rock from low down, the firs in tongues up the hollows)
+    const tl = 27 + (c - .5) * 9 - ob * 21 + far * (40 - 22 * lf) - lf * (7 - tg), hh = h + (a - .5) * 3, steep = step(.5 - .1 * lf, .68 - .12 * lf, sl + (a - .5) * .1), top = step(tl - 2, tl + 2, hh);
+    const sn = 29.5 + (c - .5) * 8 - sb * 6.5 - far * 5 - ob * 1 + lf * 1.5, sa = mt * step(sn - 1.5, sn + 3, h) * (1 - .8 * step(.46, .7, sl));
+    return { fa: mt * (1 - top) * (1 - steep), al: mt * top * (1 - steep) * (1 - .8 * lf), ra: mt * clamp(Math.max(steep, top * Math.max(.8 * lf, step(tl + 3, tl + 11, hh) * .75)), 0, 1), sa, lf };
   }
   // the mountains' folds (the ground's picture): ridges, spurs and grain in the world's metres, 0 .. about 3.4
   function fold(x, z) { const a = 1 - Math.abs(2 * vnoise(x * .085 + 3, z * .11 - 7) - 1), b = 1 - Math.abs(2 * vnoise(x * .21 - 5, z * .26 + 2) - 1); const c = 1 - Math.abs(2 * vnoise(x * .47 + 11, z * .58 - 3) - 1); return a * a * a * 3 + b * b * .55 + c * .12 + vnoise(x * 1.3, z * 1.5) * .04; }
@@ -177,17 +178,19 @@
           const c = cover(fu, fv, h, sl, m, B(f.ob), B(f.sb)), st = vnoise(u * .05, v * .07) * .6 + n2 * .4, fc = .74 + .5 * cn, mt = step(.04, .3, m);
           // the folds: a relief finer than the land's grid, in the world's metres (ridges some 10 across, spurs, grain); its slope turns the
           // land's normal, so a fold has a side to the sun and a side in the shade, as the plan's rock
-          const d0 = fold(wx, wz), gx = (fold(wx + .45, wz) - d0) / .45, gz = (fold(wx, wz + .45) - d0) / .45, kd = mt * (2.1 + 1.5 * c.ra + .7 * c.al - 1.4 * c.fa);
+          const d0 = fold(wx, wz), gx = (fold(wx + .45, wz) - d0) / .45, gz = (fold(wx, wz + .45) - d0) / .45, kd = mt * (2.1 + 1.5 * c.ra + .7 * c.al - 1.4 * c.fa + 1.3 * c.lf * c.ra);
           let nx = B(f.ex) - gx * kd, ny = 1 - sl, nz = B(f.ez) - gz * kd; const nl = Math.hypot(nx, ny, nz) || 1; nx /= nl; ny /= nl; nz /= nl;
           lt = lerp(sh, Math.max(0, nx * SUN[0] + ny * SUN[1] + nz * SUN[2]) * B(f.cs), mt);
           const stp = step(.4, .66, 1 - ny), cr = Math.min(1, c.ra + stp * (c.al * .8 + c.fa * .25));   // (a fold's steep side: bare rock)
           { const wo = B(f.ob); mix(.44 + .06 * st - .08 * wo, .46 + .05 * st - .02 * wo, .4 + .03 * st - .14 * wo, c.al); }   // (alpine grass: dry and pale)
           mix(.17 * fc, .235 * fc, .2 * fc, c.fa);
           const rc = (.66 + .58 * d0 / 3.2) * (.94 + .1 * st) * (.93 + .14 * vnoise(wx * .35 + h * 1.9, h * 2.6 + wz * .2));   // (strata: thin bands along the height)
-           { const wo = B(f.ob); mix((.5 - .05 * wo) * rc, (.485 - .075 * wo) * rc, (.455 - .125 * wo) * rc, cr); }   // (the rock: pale, warm grey; the hollows a little darker)
+           { const wo = B(f.ob), dk = c.lf; mix(lerp(.5 - .05 * wo, .385, dk) * rc, lerp(.485 - .075 * wo, .395, dk) * rc, lerp(.455 - .125 * wo, .385, dk) * rc, cr); }   // (the rock: pale, warm grey; the hollows a little darker)
           // the snow: whole on the tops, its edge sharp and uneven, off the steep sides, down the hollows near its line
           const sn = c.sa > .02 ? step(.27, .35, c.sa + (.5 - d0 / 3.2) * .3 + (vnoise(wx * .22 + 4, wz * .27 - 2) - .5) * .12) * (1 - step(.5, .66, 1 - ny)) : 0;
-          sa = sn; mix(1.02, 1.03, 1.05, sa);
+          // (the dark ranges: a little snow, in thin patches on the high ledges and down the gullies)
+          const s2 = c.lf > .3 && h > 19 ? c.lf * step(20, 27, h + (st - .5) * 5) * step(.6, .68, vnoise(wx * .1 + 9, wz * .34 - 4) * .7 + (1 - d0 / 3.2) * .3 + .1 * n2) * (1 - step(.42, .6, 1 - ny)) : 0;
+          sa = Math.max(sn, s2); mix(1.02, 1.03, 1.05, sa);
         }
         if (MR.length) {   // (a mountain road's embankment, as the plan: a dark bank below the road, a pale cut above it, a thin shadow at its foot)
           const bk = bank(u, v), bd = bk[0] + (n2 - .5) * 2.2;
