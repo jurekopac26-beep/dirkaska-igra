@@ -15,7 +15,7 @@
   const land = (id) => { const p = full(id).split(','); return p.length > 1 ? p.pop().trim() : ''; };
   const flag = (c) => 'assets/flags/' + c.toLowerCase().replace(/\s+/g, '-') + '.svg';
   const lenOf = (id, e) => { const t = track(id), K = window.Kariera; let L = 0; try { L = t && K && K.km ? K.km(t) * Math.max(1, (e && e.laps) || t.laps || 1) : 0; } catch (x) { L = 0; } return Number.isFinite(L) ? L : 0; };   // a race's distance, as js/kariera.js counts a cup's km
-  const OVINEK = ['spa', 'kotor', 'katu'];   // tracks with a picture of a corner (camera by the track, nature behind); the others keep the menu picture until theirs is taken
+  const OVINEK = ['spa', 'kotor', 'katu', 'hakone', 'trebevic'];   // tracks with a picture of a corner (camera by the track, nature behind); the others keep the menu picture until theirs is taken
   const img = (id) => 'assets/tracks/' + (OVINEK.includes(id) ? 'ovinek/' : '') + id + '.webp';
   const km = (n) => (Math.round(n * 10) / 10).toFixed(1) + ' km';
 
