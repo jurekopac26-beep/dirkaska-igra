@@ -1,7 +1,7 @@
 /* Career Atlas, the map (docs/kariera-atlas.md, PR #1554; O-27-4): the world of js/kariera-atlas-svet.js (AtlasSvet) seen from above, the
    18 places as capsules (an icon on the left, the name, one line under it; the F1 style of 26. 11.), the head: the stars to the next stage
    and the coins. A drag moves the view inside the world's bounds; a tap on a capsule: its events (a category or a stage), or its own action
-   (MenuAtlas.on(id, fn): the truck depot and the airfield, P520), else »In development«. Opened by MenuDolina.open (js/kariera-dolina.js)
+   (MenuAtlas.on(id, fn): the truck depot, P520), else »In development«. Opened by MenuDolina.open (js/kariera-dolina.js)
    with the same o; window.MenuAtlas = { open, close, back, isOpen, root, _R, on, blizu, PRAGI, PRVENSTVA }. A tap on a place with a diorama: its
    close view behind the list (js/kariera-atlas-blizu.js, loaded at the first such tap; step 3). 8 draw calls, ~210 thousand
    vertices drawn (_R().verts, every instance), ~45 thousand in the geometries (_R().geo, each once); drawn only while something moves */
@@ -25,7 +25,7 @@
     flag: P('M6 3h2v18H6zM9 4h10l-2.5 4L19 12H9z'), road: P('M10 3h4l5 18h-5l-.5-4h-3l-.5 4H5zm1 5v4h2V8z'), city: P('M3 21V9h5V4h7v7h6v10zm3-9v2h2v-2zm6-5v2h2V7zm0 4v2h2v-2zm5 2v2h2v-2z'),
     wheel: P('M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 4a6 6 0 1 1 0 12 6 6 0 0 1 0-12zm0 4a2 2 0 1 0 0 4 2 2 0 0 0 0-4z'), lock: P('M7 10V8a5 5 0 0 1 10 0v2h1v11H6V10zm2 0h6V8a3 3 0 0 0-6 0z'),
     star: P('M12 2l3 7 7 .6-5.3 4.7L18.3 22 12 18l-6.3 4 1.6-7.7L2 9.6 9 9z'), cup: P('M6 3h12v3h3v3a4 4 0 0 1-4 4 6 6 0 0 1-4 3v3h4v2H7v-2h4v-3a6 6 0 0 1-4-3 4 4 0 0 1-4-4V6h3zm12 5v3a2 2 0 0 0 1-2V8zM6 8H5v1a2 2 0 0 0 1 2z'),
-    shield: P('M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z'), cap: P('M12 4 1 9l11 5 9-4v6h2V9zM6 13v4c2 2 10 2 12 0v-4l-6 3z'), plane: P('M21 15v-2l-8-5V3a1 1 0 0 0-2 0v5l-8 5v2l8-2.5V18l-2 1.5V21l3-1 3 1v-1.5L13 18v-5.5z'),
+    shield: P('M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z'), cap: P('M12 4 1 9l11 5 9-4v6h2V9zM6 13v4c2 2 10 2 12 0v-4l-6 3z'),
     cal: P('M5 4h2V2h2v2h6V2h2v2h2v17H5zm2 6v9h10v-9z'), truck: P('M2 6h12v9h1V9h4l3 4v4h-2a2 2 0 0 1-4 0H9a2 2 0 0 1-4 0H2z'), train: P('M7 2h10a3 3 0 0 1 3 3v10a3 3 0 0 1-2 3l2 3h-2l-2-2H8l-2 2H4l2-3a3 3 0 0 1-2-3V5a3 3 0 0 1 3-3zm-1 4v5h12V6zm2 8a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm8 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z'),
     car: P('M5 11l2-5h10l2 5h2v6h-2a2 2 0 0 1-4 0H9a2 2 0 0 1-4 0H3v-6zm3-3-1 3h10l-1-3z'), home: P('M12 3l10 8h-3v10H5V11H2zm-2 12v4h4v-4z'), tag: P('M3 3h9l9 9-9 9-9-9zm4 3a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z'),
   };
@@ -36,7 +36,7 @@
     { id: 'club', name: 'CLUB', w: 'st', n: 2, i: 'star', c: '#3d7fd6' }, { id: 'national', name: 'NATIONAL', w: 'st', n: 3, i: 'star', c: '#3d7fd6' },
     { id: 'elite', name: 'ELITE', w: 'st', n: 4, i: 'star', c: '#3d7fd6' }, { id: 'atlascup', name: 'ATLAS CUP', w: 'st', n: 5, i: 'cup', c: '#3d7fd6' },
     { id: 'police', name: 'POLICE', i: 'shield', c: '#2a5ad0', sub: '★ 0/24' }, { id: 'school', name: 'SCHOOL', i: 'cap', c: '#1e9e8e', sub: '★ 0/12' },
-    { id: 'airfield', name: 'AIRFIELD', i: 'plane', c: '#2b8fd0', sub: 'Helicopter or plane' }, { id: 'raceweek', name: 'RACE OF THE WEEK', i: 'cal', c: '#7a4fd0' },
+    { id: 'raceweek', name: 'RACE OF THE WEEK', i: 'cal', c: '#7a4fd0' },
     { id: 'trophies', name: 'TROPHIES', i: 'cup', c: '#c9a21e' }, { id: 'truck', name: 'TRUCK DEPOT', i: 'truck', c: '#c4562a', sub: '★ 0/18' },
     { id: 'train', name: 'TRAIN', i: 'train', c: '#1f8fb0', sub: 'In development' }, { id: 'guestcars', name: 'GUEST CARS', i: 'car', c: '#4a6a8a' },
     { id: 'garage', name: 'GARAGE', i: 'home', c: '#4a6a8a' }, { id: 'dealer', name: 'DEALER', i: 'tag', c: '#3a6fb0', g: 1 },
@@ -44,7 +44,7 @@
   const acts = {};   // (MenuAtlas.on: a place's own action)
 
   let el = null, R = null, o = null, W = 1, H = 1;
-  const PIN = { rally: 21, openroads: 62, trophies: 24, atlascup: 112, elite: 40, guestcars: 44, train: 16, circuit: 67, raceweek: 138, national: 11, street: 16, airfield: 130, school: 41, garage: 37, police: 44, club: 187, dealer: 61, truck: 27 };   // (the pins' lengths in the plan, px at 1080)
+  const PIN = { rally: 21, openroads: 62, trophies: 24, atlascup: 112, elite: 40, guestcars: 44, train: 16, circuit: 67, raceweek: 138, national: 11, street: 16, school: 41, garage: 37, police: 44, club: 187, dealer: 61, truck: 27 };   // (the pins' lengths in the plan, px at 1080)
 
   const OFS = { openroads: [-63, 71], street: [0, 21] };   // (the plan: these two pins stand on the road by the building, not on its roof; px at 1080)
   const DX = { rally: 9, openroads: -90, elite: -67, guestcars: -86, circuit: -74, raceweek: -75, national: -103, street: -91, police: -65, garage: 17, truck: -99, dealer: -18 };   // (the plan: this capsule's pin under its middle, clear of the head)
@@ -187,7 +187,7 @@
     el.querySelector('.atl-ui').appendChild(d); R.over = d;
     return hasNear(c.id) ? near(c.id, d, '.atl-list') : Promise.resolve();
   }
-  // a capsule: its window if a PR hooked one (MenuAtlas.on: TRUCK DEPOT, AIRFIELD, #1573), the close view behind it; else the map's list
+  // a capsule: its window if a PR hooked one (MenuAtlas.on: TRUCK DEPOT, #1573), the close view behind it; else the map's list
   function openCap(c) {
     if (!acts[c.id]) return tap(c);
     shut(); acts[c.id]({ close: () => close(true), root: el, view: o.view });

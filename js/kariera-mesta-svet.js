@@ -1,8 +1,6 @@
-// Kariera Atlas: the TRUCK DEPOT and the AIRFIELD in the valley's 3D world, as in the plan's pictures (docs/kariera-atlas/truck-depot.webp,
-// airfield.webp; #1554). One mesh (one draw call, vertex colours, ~3 thousand vertices) for both; the world (js/kariera-atlas-svet.js) adds it
-// where its blocks 'skladisce' (truck) and 'stolp' (airfield) were: KarieraMesta.svet(T3, { depo: {x, z, rot}, letalisce: {x, z, rot} }, hAt).
+// Kariera Atlas: the TRUCK DEPOT in the valley's 3D world, as in the plan's picture (docs/kariera-atlas/truck-depot.webp; #1554). One mesh
+// (one draw call, vertex colours): KarieraMesta.svet(T3, { depo: {x, z, rot} }, hAt). Not loaded by index.html (the map draws the place).
 // Depot: a large light grey hall with a flat roof, an orange band, the dark doors, an office, an asphalt yard with parked trucks and trailers.
-// Airfield: a dark asphalt runway with white marks and thresholds, a taxiway, the helicopter's round pad, grass. Calm colours, no black.
 (function () {
   'use strict';
   const C = {   // (the calm colours of the plan; none black or very dark)
@@ -70,29 +68,11 @@
     for (let k = 0; k < 3; k++) Z.box(o, 8.4 + k * 1.6, y, 3, 1.2, .7, 2, C.kab[(k + 2) % 5]);   // (cars by the office)
   }
 
-  // the airfield as on the map (airfield.webp, zemljevid.webp): the runway of dark asphalt along the shore, the piano keys at both ends, the
-  // centre dashes, the taxiway with its zebra to the side, the round pad with the helicopter; around it grass. (No hangar, no tower.)
-  function letalisce(Z, o, y) {
-    const L = 50, W = 4.4;
-    Z.box(o, 0, y - 1.2, 2, L + 8, 1.24, 16, C.trava);                     // (the strip of grass, down into the slope)
-    Z.box(o, 0, y + .04, 0, L, .06, W, C.stp);                             // the runway
-    for (let k = -L / 2 + 7; k <= L / 2 - 7; k += 4.2) Z.box(o, k, y + .1, 0, 2.2, .02, .22, C.crta);   // its centre dashes
-    for (const s of [-1, 1]) for (let k = 0; k < 6; k++) Z.box(o, s * (L / 2 - 1.5), y + .1, -1.6 + k * .64, 2.2, .02, .34, C.crta);   // the piano keys
-    Z.box(o, -12, y + .04, 5.4, 2.6, .06, 6.6, C.stp);                     // the taxiway to the side
-    for (let k = 0; k < 5; k++) Z.box(o, -12.9 + k * .45, y + .1, 3.4, .22, .02, 1.4, C.crta);   // its zebra
-    Z.valj(o, 20, y, 5.6, 2.3, .14, C.rob, 16);                            // the round pad
-    Z.valj(o, 20, y + .14, 5.6, 1.6, .02, C.stp, 16);
-    // the helicopter on the pad (white and blue, as on the card)
-    Z.box(o, 20, y + .5, 5.6, 1.4, .8, .9, C.kab[2]); Z.box(o, 18.7, y + .75, 5.6, 1.4, .18, .18, C.kab[2]); Z.box(o, 20, y + 1.35, 5.6, 4, .05, .16, C.vrata);
-    Z.box(o, 20, y + .16, 5.6, 1.6, .1, .9, C.vrata);
-  }
-
-  // build both (either may be left out); hAt(x, z) the ground's height. Returns { mesh, verts }
+  // build it; hAt(x, z) the ground's height. Returns { mesh, verts }
   function svet(T3, opts, hAt) {
     const Z = zbiralnik(), h = typeof hAt === 'function' ? hAt : () => 0;
-    const D = opts && opts.depo, A = opts && opts.letalisce;
+    const D = opts && opts.depo;
     if (D) depo(Z, { x: D.x, z: D.z, r: D.rot || 0 }, h(D.x, D.z));
-    if (A) letalisce(Z, { x: A.x, z: A.z, r: A.rot || 0 }, h(A.x, A.z));
     const g = new T3.BufferGeometry();
     g.setAttribute('position', new T3.Float32BufferAttribute(Z.P, 3));
     g.setAttribute('normal', new T3.Float32BufferAttribute(Z.N, 3));

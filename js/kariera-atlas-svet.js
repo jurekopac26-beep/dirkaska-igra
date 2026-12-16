@@ -207,7 +207,7 @@
     { id: 'trophies', u: 484, v: 355, k: 'hisa' }, { id: 'atlascup', u: 817, v: 409, k: 'stadion' }, { id: 'elite', u: 345, v: 528, k: 'stolp' },
     { id: 'guestcars', u: 700, v: 522, k: 'hala' }, { id: 'train', u: 766, v: 584, k: 'postaja' }, { id: 'circuit', u: 1268, v: 535, k: 'tribuna' },
     { id: 'raceweek', u: 1402, v: 655, k: 'kupola' }, { id: 'national', u: 1212, v: 660, k: 'arena' }, { id: 'street', u: 1350, v: 767, k: 'mesto' },
-    { id: 'airfield', u: 1612, v: 755, k: 'letalisce' }, { id: 'school', u: 300, v: 672, k: 'sola' }, { id: 'garage', u: 441, v: 763, k: 'garaza' },
+    { id: 'school', u: 300, v: 672, k: 'sola' }, { id: 'garage', u: 441, v: 763, k: 'garaza' },
     { id: 'police', u: 882, v: 775, k: 'policija' }, { id: 'club', u: 953, v: 877, k: 'klub' }, { id: 'dealer', u: 709, v: 918, k: 'salon' }, { id: 'truck', u: 226, v: 868, k: 'skladisce' },
   ];
   const at = (id) => PLACES.find(p => p.id === id) || null;
@@ -331,7 +331,6 @@
       kupola: [[6, 2, 7, 3, 4, PK, 0], [11, 1, 2, 6, 2, WH, 0], [9, 6, 10, .15, 4, GR, 0]],
       arena: [[-1, 4, 11, 3.2, 6, [.86, .84, .95], 0]],
       mesto: [[-5, -1, 4, 5, 4, WH, NV2], [0, -2, 4, 3.5, 4, [.9, .82, .7], RD], [5, -1, 4, 6, 4, WH, NV2], [9, 2, 4, 3, 4, [.86, .86, .8], RD], [-9, 2, 4, 3, 4, WH, RD]],
-      letalisce: [],
       sola: [[2, 3, 10, 2.6, 5, WH, BL], [-8, 6, 9, .1, 7, [.4, .42, .44], 0]],
       garaza: [[0, 3, 8, 2.4, 5, [.9, .86, .78], NV2], [-6, 4, 4, 2, 4, WH, RD]],
       policija: [[-1, 4, 10, 3.2, 6, [.86, .9, .96], 0], [-1, 4, 10.4, .6, 6.4, BL, 0], [6, 8, 5, .1, 5, GR, 0]],
@@ -366,26 +365,6 @@
       for (let i = 0; i < 12; i++) for (const n of [-1.22, 1.22]) S((i + .5) / 12, n, L / 12, .16, .22, i % 2 ? WH : RD);
       for (const [t, n, c] of [[.16, -.45, BL], [.4, .45, [.92, .56, .2]], [.66, -.45, WH], [.88, .4, [.2, .62, .56]]]) { S(t, n, 1.35, .28, .62, c, .1); S(t - .012, n, .7, .22, .54, GL, .38); }
       for (const n of [-1.3, 1.3]) S(.52, n, .14, 1.7, .14, GR); S(.52, 0, .16, .26, 2.7, RD, 1.7);
-    }
-    { const a = W3(1495, 812), b = W3(1770, 722), cx = (a.x + b.x) / 2, cz = (a.z + b.z) / 2, L = Math.hypot(b.x - a.x, b.z - a.z), ang = Math.atan2(-(b.z - a.z), b.x - a.x);   // (the airfield as the plan: the runway, a short link, the helipad with a helicopter)
-      const ux = (b.x - a.x) / L, uz = (b.z - a.z) / L, y0 = Math.max(a.y, b.y), N = proj(cx - uz * 5, cz + ux * 5)[1] < proj(cx, cz)[1] ? 1 : -1, nx = -uz * N, nz = ux * N, RW = [.36, .37, .4], LN = [.93, .93, .9];
-      const R = (t, n, w, h, d, c, lift, land) => { const x = cx + ux * t + nx * n, z = cz + uz * t + nz * n; boxes.push([x, (land ? H(x, z) : y0) + (lift || 0), z, w, h, d, c, ang]); return [x, (land ? H(x, z) : y0) + (lift || 0) + h, z]; };
-      R(0, 0, L, .3, 4.4, RW, -.1);
-      for (let i = -4; i <= 4; i++) R(i * L * .085, 0, L * .045, .34, .22, LN, -.1);
-      for (const e of [-1, 1]) { for (let i = 0; i < 6; i++) R(e * L * .455, (i - 2.5) * .62, 2.2, .34, .3, LN, -.1); R(0, e * 2, L * .97, .34, .1, LN, -.1); }
-      R(-L * .23, 4.6, 2, .3, 5, RW, -.1); for (let i = 0; i < 4; i++) R(-L * .23 + (i - 1.5) * .42, 3, .16, .34, 1.3, LN, -.1);
-      R(-L * .08, 7.5, 7, 2.6, 4.5, [.86, .87, .89], -.1, 1); tops.push([...R(-L * .08, 7.5, .01, 0, .01, WH, 2.4, 1)].slice(0, 3).concat([7, 4.5, [.6, .63, .67], ang]));   // (the hangar)
-      R(L * .08, 6.5, 1.3, 5.2, 1.3, WH, -.1, 1); R(L * .08, 6.5, 2.2, 1.1, 2.2, GL, 5.1, 1); R(L * .08, 6.5, 2.5, .2, 2.5, WH, 6.2, 1);   // (the control tower)
-      { const t = L * .08 + 5.6, n = 5.4, AP = [.44, .45, .48];   // (the apron and a small aeroplane on it, as the plan: white, a blue band, the fin)
-        R(L * .08 + 3.2, 4.9, 11.5, .3, 5.6, AP, -.14, 1);
-        for (const [dt, dn, w, h, d, c, lf] of [[0, 0, 4.2, .62, .66, WH, .34], [2.24, 0, .3, .44, .5, BL, .42], [1.5, 0, .55, .22, .6, GL, .9], [.2, 0, 1, .1, 5.4, WH, .55], [0, 0, 4.22, .12, .68, BL, .66],
-          [-1.85, 0, .6, .9, .1, BL, .95], [-1.9, 0, .5, .08, 1.8, WH, .95], [.2, 0, .5, .32, 1.4, [.3, .32, .36], .02], [1.6, 0, .3, .34, .2, [.3, .32, .36], .02],
-          [-.6, 2.1, .13, .3, .1, [.27, .3, .4], .16], [-.6, 2.1, .17, .24, .12, [.92, .55, .25], .46], [-.6, 2.1, .1, .1, .1, [.86, .7, .56], .7], [3.2, -1.7, .13, .3, .1, [.27, .3, .4], .16], [3.2, -1.7, .17, .24, .12, WH, .46], [3.2, -1.7, .1, .1, .1, [.86, .7, .56], .7]])
-          R(t + dt, n + dn, w, h, d, c, lf, 1); }
-      const hp = W3(1767, 755), HB = [.84, .86, .9], HR = [.86, .3, .26]; domes.push([hp.x, hp.y, hp.z, 2.4, .1, [.9, .9, .88]]);   // (the helipad, its helicopter: the cabin, the boom, the rotor, the skids)
-      for (const [dx, dn, lf, w, h, d, c] of [[0, 0, .36, 1.7, .72, .78, HB], [.48, 0, .52, .62, .46, .66, GL], [-1.35, 0, .66, 1.5, .2, .2, HB], [-2.1, 0, .66, .2, .66, .12, HR], [0, 0, .32, 1.72, .14, .8, HR],
-        [0, 0, 1.18, 3.4, .06, .2, GR], [0, 0, 1.19, .2, .06, 3.4, GR], [0, 0, 1.08, .2, .12, .2, GR], [0, .5, .02, 1.6, .08, .1, GR], [0, -.5, .02, 1.6, .08, .1, GR]])
-        boxes.push([hp.x + ux * dx + nx * dn, hp.y + lf, hp.z + uz * dx + nz * dn, w, h, d, c, ang]);
     }
     for (const { r, pts } of all) {   // (the guardrails: the mountain roads' valley side, a pale low rail)
       if (!GUARDRAILS || (r.c !== 'gora' && r.c !== 'sneg')) continue;   // (the plan: the bends open, no rail; GUARDRAILS false)

@@ -6,7 +6,7 @@
 //   4. the categories: every real track one of the four, a rally track makes an event RALLY, each category has events on the path
 //   5. the roads (poti): the mountain roads end at their huts, the highways cross the picture, the roundabouts (krožišča, Matej 5. 12.)
 //   6. the build: no error, every position finite, the limits (at most 25 draw calls, 250 thousand vertices)
-//   7. the close view (step 3, js/kariera-atlas-blizu.js): each in NEAR (the lots and AIRFIELD, TRUCK DEPOT) built alone, finite, in its limits, the camera filling the free part
+//   7. the close view (step 3, js/kariera-atlas-blizu.js): each in NEAR (the lots and TRUCK DEPOT) built alone, finite, in its limits, the camera filling the free part
 //      of the screen; none for the huts
 // (the picture in a real page, its errors and the renderer's own count: tests/browser/kariera-atlas.test.mjs)
 'use strict';
@@ -47,14 +47,14 @@ check('the three modules load (AtlasSvet, AtlasElementi, MenuAtlas)', !!(T3 && S
 
 /* ---- 1. the places ---- */
 const ids = S.PLACES.map(p => p.id);
-check('19 places, each id once', ids.length === 19 && new Set(ids).size === 19, ids.join(','));
+check('18 places, each id once', ids.length === 18 && new Set(ids).size === 18, ids.join(','));
 check('every place inside the plan\'s picture (1920 × 1080)', S.PLACES.every(p => p.u >= 0 && p.u <= 1920 && p.v >= 0 && p.v <= 1080), S.PLACES.filter(p => !(p.u >= 0 && p.u <= 1920 && p.v >= 0 && p.v <= 1080)).map(p => p.id).join());
 check('every place has what is built there (k)', S.PLACES.every(p => typeof p.k === 'string' && p.k));
 const near = []; for (let i = 0; i < S.PLACES.length; i++) for (let j = i + 1; j < S.PLACES.length; j++) { const a = S.PLACES[i], b = S.PLACES[j]; if (Math.hypot(a.u - b.u, a.v - b.v) < 60) near.push(a.id + '/' + b.id); }
 check('no two places on top of each other (60 px apart in the plan)', !near.length, near.join());
 check('at(id): the place, null for an unknown one', S.at('circuit') && S.at('circuit').id === 'circuit' && S.at('nikjer') === null);
 const caps = Z.CAPS || [];
-check('18 capsules, each on a place of the world', caps.length === 18 && caps.every(c => S.at(c.id)), caps.filter(c => !S.at(c.id)).map(c => c.id).join());
+check('17 capsules, each on a place of the world (no AIRFIELD, 16. 12.)', caps.length === 17 && !caps.some(c => c.id === 'airfield') && !S.at('airfield') && caps.every(c => S.at(c.id)), caps.filter(c => !S.at(c.id)).map(c => c.id).join());
 check('each capsule once; a name, an icon and its colour', new Set(caps.map(c => c.id)).size === caps.length && caps.every(c => c.name && c.i && /^#[0-9a-f]{6}$/i.test(c.c)));
 check('the capsules\' names in English capitals, no comma (places only)', caps.every(c => c.name === c.name.toUpperCase() && !c.name.includes(',')));
 check('the dioramas (AtlasElementi.IDS) each on a place', E.IDS.length >= 10 && E.IDS.every(id => S.at(id)), E.IDS.filter(id => !S.at(id)).join(','));
@@ -175,7 +175,7 @@ check('the close view loads (AtlasBlizu.build)', !!(B && typeof B.build === 'fun
 if (B) {
   const huts = E.IDS.filter(id => !NEAR.includes(id)), only = NEAR.filter(id => !E.IDS.includes(id));
   check('no close view for the huts or an unknown place (null)', huts.length >= 1 && huts.every(id => B.build(T3, id) === null) && B.build(T3, 'nowhere') === null, huts.join());
-  check('the close views (NEAR): each lot on the map, and AIRFIELD and TRUCK DEPOT (behind their windows, #1573) not on the map', LOTS.every(id => NEAR.includes(id)) && ['airfield', 'truck'].every(id => only.includes(id)), only.join());
+  check('the close views (NEAR): each lot on the map, and TRUCK DEPOT (behind its window, #1573) not on the map', LOTS.every(id => NEAR.includes(id)) && ['truck'].every(id => only.includes(id)) && !NEAR.includes('airfield'), only.join());
   const W = 1920, H = 1080, box = { x0: 0, y0: 118, x1: 1450, y1: 1072 }, bw = box.x1 - box.x0, bh = box.y1 - box.y0, rows = [];
   for (const id of NEAR) {
     let nv = null, e = null;

@@ -1,22 +1,13 @@
-// Kariera Atlas: the places TRUCK DEPOT and AIRFIELD (docs/kariera-atlas.md, #1554; O-27-4). The rules (pure, node and the browser) and
-// their windows (DOM only, no 3D: no draw calls of their own). The map (js/kariera-dolina.js) opens them: KarieraMesta.ui.depo(...) and
-// KarieraMesta.ui.letalisce(...); the game starts the depot's race (its id) and the filming (helicopter or plane), and pays what
-// poDepoju / poSnemanju give, as it does Kariera.poPokalu's. The saves: career.pot.pokali[id] (the best place; filming: 4 − stars).
+// Kariera Atlas: the place TRUCK DEPOT (docs/kariera-atlas.md, #1554; O-27-4). The rules (pure, node and the browser) and its window
+// (DOM only, no 3D: no draw calls of its own). The map opens it: KarieraMesta.ui.depo(...); the game starts the depot's race (its id) and
+// pays what poDepoju gives, as it does Kariera.poPokalu's. The saves: career.pot.pokali[id] (the best place).
 (function () {
   'use strict';
   const K = (typeof window !== 'undefined' && window.Kariera) || (typeof require === 'function' ? require('./kariera.js') : null);
 
-  // the decisions: letalo, »does the plane bring its own 3 ★?« (decided 5. 12.: 'svoje'); 'skupne' would be one filming of 3 ★, either aircraft;
-  // 'svoje': 3 ★ each, 6 in all
-  const ODLOCITVE = { letalo: 'svoje' };
   const DEPO_N = 6;                          // the depot's races (26. 11.)
   const DEPO_STOPNJE = [1, 1, 2, 2, 3, 3];   // a race's stage: its money (Kariera's posamezna) and its rivals' pace
   const DEPO_CAT = 'tovornjaki';             // the depot lends its truck: no truck of the player's needed
-  const KADER = [45, 65, 85];                // filming: the % in frame for 1, 2, 3 ★ (the marks on the IN FRAME bar)
-  const SNEMANJE_S = 60;                     // a filming's length in seconds
-  const SNEMANJE_STOPNJA = 2;                // its money: a single event of this stage
-  const OKVIR = [0.36, 0.30];                // the frame: the player's car within these halves of the screen (x, y; 1 = the edge)
-
   const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
   const num = (x) => Number.isFinite(x) && x >= 0 ? Math.floor(x) : 0;
   const kraj = (s) => String(s || '').split(',')[0].trim();
@@ -65,46 +56,7 @@
     return { career: c, nagrade: placaj(c, 'depo:' + id, x, zPrej, zZdaj, P, 'Tovorni depo · ' + x.name + ' · ' + place + '. mesto', 'Truck depot · ' + x.en.name + ' · P' + place), zvezdice: { prej: zPrej, zdaj: zZdaj } };
   }
 
-  /* ---- AIRFIELD: TV filming from a helicopter (can hover) or a plane (cannot) ---- */
-  const LETALA = [
-    { id: 'heli', name: 'HELICOPTER', sl: 'HELIKOPTER', sub: 'Can hover', subSl: 'Lahko lebdi', lebdi: true },
-    { id: 'letalo', name: 'PLANE', sl: 'LETALO', sub: 'Cannot hover', subSl: 'Ne more lebdeti', lebdi: false },
-  ];
-  const snemanjeId = (v) => ODLOCITVE.letalo === 'svoje' ? 'af-' + v : 'af';
-  const snemanjeX = { kind: 'dirka', stopnja: SNEMANJE_STOPNJA };
-  // the frame: is the player's car (its screen point, -1..1 both ways; behind the camera: null) in it
-  const vKadru = (q) => !!q && Math.abs(q.x) <= OKVIR[0] && Math.abs(q.y) <= OKVIR[1];
-  // a filming counted: every frame's dt and whether the car was in it → the % in frame (0–100, whole)
-  function stevec() {
-    let vse = 0, notri = 0;
-    return { dodaj(dt, ok) { if (dt > 0 && dt < 1) { vse += dt; if (ok) notri += dt; } }, get odstotek() { return vse ? Math.floor(100 * notri / vse) : 0; }, get cas() { return vse; } };
-  }
-  // the % → the stars (KADER) and whether the TV buys it (0 %: no pay, no stars, 4 B)
-  function ocena(pct) {
-    const p = Math.max(0, Math.min(100, Math.floor(Number(pct) || 0)));
-    return { odstotek: p, zvezdice: KADER.filter(t => p >= t).length, kupljeno: p > 0 };
-  }
-  // the saved filming: pokali[id] = 4 − stars (a place: 1 = 3 ★), so Kariera.zvezdice reads it as a single race's ('dirka': 1st 3, 2nd 2, 4th 1)
-  const mestoZa = (z) => z >= 3 ? 1 : z === 2 ? 2 : z === 1 ? 4 : 0;
-  function letalisceView(car) {
-    const p = (isObj(car) && isObj(car.pot) && isObj(car.pot.pokali)) ? car.pot.pokali : {};
-    const zv = (v) => K.zvezdice(snemanjeX, num(p[snemanjeId(v)]));
-    const letala = LETALA.map(l => Object.assign({}, l, { zvezdice: zv(l.id) }));
-    const ids = [...new Set(LETALA.map(l => snemanjeId(l.id)))];
-    return { id: 'letalisce', name: 'AIRFIELD', letala, zvezdice: ids.reduce((a, id) => a + K.zvezdice(snemanjeX, num(p[id])), 0), max: ids.length * 3, kader: KADER.slice(), cas: SNEMANJE_S };
-  }
-  function poSnemanju(car, vozilo, pct, P) {
-    const c = Object.assign({}, car), pot = Object.assign({ pokali: {} }, c.pot), o = ocena(pct), id = snemanjeId(vozilo === 'letalo' ? 'letalo' : 'heli');
-    pot.pokali = Object.assign({}, pot.pokali); c.pot = pot;
-    const zPrej = K.zvezdice(snemanjeX, num(pot.pokali[id]));
-    if (!o.kupljeno) return { career: c, nagrade: [], ocena: o, zvezdice: { prej: zPrej, zdaj: zPrej } };
-    const m = mestoZa(o.zvezdice), before = num(pot.pokali[id]);
-    if (m && (!before || m < before)) pot.pokali[id] = m;
-    const zZdaj = K.zvezdice(snemanjeX, num(pot.pokali[id]));
-    return { career: c, nagrade: placaj(c, 'snemanje:' + id, snemanjeX, zPrej, zZdaj, P, 'Letališče · TV snemanje · ' + o.odstotek + ' %', 'Airfield · TV filming · ' + o.odstotek + ' %'), ocena: o, zvezdice: { prej: zPrej, zdaj: zZdaj } };
-  }
-
-  const api = { ODLOCITVE, DEPO_N, DEPO_STOPNJE, DEPO_CAT, KADER, SNEMANJE_S, OKVIR, LETALA, depo, depoView, poDepoju, vKadru, stevec, ocena, letalisceView, poSnemanju, snemanjeId };
+  const api = { DEPO_N, DEPO_STOPNJE, DEPO_CAT, depo, depoView, poDepoju };
   if (typeof window !== 'undefined') window.KarieraMesta = api;
   if (typeof module !== 'undefined') module.exports = api;
 })();

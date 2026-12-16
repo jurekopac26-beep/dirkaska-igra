@@ -1,5 +1,5 @@
-/* Career Atlas, the close view (docs/kariera-atlas.md, step 3, 12. 12.): a tap on a place with a diorama (AtlasElementi.NEAR; AIRFIELD
-   and TRUCK DEPOT behind their windows, #1573) shows it as its picture in docs/kariera-atlas/elementi/ does (the slab on the lawn, the
+/* Career Atlas, the close view (docs/kariera-atlas.md, step 3, 12. 12.): a tap on a place with a diorama (AtlasElementi.NEAR; TRUCK DEPOT
+   behind its window, #1573) shows it as its picture in docs/kariera-atlas/elementi/ does (the slab on the lawn, the
    picture's azimuth and pitch, every small thing and the people, soft shadows). Built only then: this file is loaded at the first tap
    (index.html: link rel="x-lazy-script" data-lazy="atlas-blizu"), the scene at each tap, and it is gone at its close. Drawn with the map's
    own renderer (no second WebGL context), light B: the sun and the sky's direction cast shadows, the picture averaged over up to 100 frames (6 draw calls a frame), then 1 draw call.

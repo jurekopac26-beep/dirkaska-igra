@@ -9,7 +9,7 @@ Slike so oblikovni prikazi načrta, ne posnetki igre. Stanje 9. 12.: Matej je ob
 - Štiri kategorije dirk: CIRCUIT, STREET RACE, OPEN ROADS in RALLY.
 - Ena garaža. RACE OF THE WEEK in GUEST CARS ostaneta.
 - TRUCK DEPOT ima 6 dirk, ki dajo zvezdice in denar.
-- AIRFIELD: izbereš helikopter ali letalo. Dotik kartice takoj začne snemanje, gumba START ni.
+- AIRFIELD: izbrisan 16. 12. (prej: izbereš helikopter ali letalo, dotik kartice začne snemanje).
 - Pokali stopenj gredo v Atlas (5. 12.).
 - 9. 12.: pragovi stopenj 9/20/33/46 ★, prvenstva po 5, 6 in 7 dirk. Križišče z avtocesto ostane krog do Matejeve odločitve.
 
@@ -38,12 +38,8 @@ Slike so oblikovni prikazi načrta, ne posnetki igre. Stanje 9. 12.: Matej je ob
 - 6 dirk, skupaj 18 zvezdic (na začetku ★ 0/18).
 - Prej so dirke dale samo zvezdice (1. mesto ★★★, 2. mesto ★★). Po odgovoru 5 B dajo zvezdice in denar, kot druge dirke.
 
-## AIRFIELD
-![AIRFIELD: izbira in snemanje](kariera-atlas/airfield.webp)
-
-- Dve kartici: helikopter (»Can hover«) in letalo (»Cannot hover«).
-- Dotik kartice takoj začne TV snemanje; gumba START ni (5. 12.).
-- Med snemanjem se kaže IN FRAME v odstotkih, z oznakami zvezdic na vrstici.
+## AIRFIELD (izbrisan 16. 12.)
+Kraj AIRFIELD je z zemljevida izbrisan (naročnik, 16. 12.; P838): kapsula, letališče na zemljevidu, okno z izbiro, TV snemanje in bližnji pogled. Njegove zvezdice (`af-heli`, `af-letalo`) niso štele v 132 ★ poti ne v pragove; stari zapisi v shrambi ostanejo brez učinka. Omembe AIRFIELD spodaj so zgodovina. Načrt `docs/slike/kariera-atlas/nacrt.webp` ga še kaže.
 
 ## Zaslon pri 0 %
 ![Zaslon pri 0 %](kariera-atlas/zaslon-0.webp)
