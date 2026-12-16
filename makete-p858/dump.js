@@ -1,0 +1,1 @@
+(() => { const T = {}; Core.TRACKS.forEach(t => T[t.id] = t); window.__dump = JSON.stringify(['silkeborg','lombok','lusail','buriram','koli'].map(id => [id, T[id] && T[id].name, T[id] && T[id].country, T[id] && T[id].en, window.GEO && GEO.tracks[id] && GEO.tracks[id].names, T[id] && T[id].km])); })()
