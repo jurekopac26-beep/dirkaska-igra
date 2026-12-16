@@ -391,7 +391,7 @@
     for (const n in REGAL) if (REGAL[n][0] === el) { const o = findOpt(el, REGAL[n][1]); if (o && o[0] === t && o[1] === j) return 'rgl:' + n; }
     return inDrawer(el, t, j) ? 'drw:' + el : null; }
   function openMenu(m) {
-    if (!m || m.el === 'barva') return;   // (the paint has no menu: a colour circle paints at once, paintNow; N13, 15. 12.)
+    if (!m || m.el === 'barva') return;   // (the paint has no menu: a colour circle paints, doPaint; N13, 15. 12.)
     ppOff();
     const c = C(); if (!c.own && (locked(S.car) || S.rent === S.car)) { toast(locked(S.car) ? tr('{0} je na voljo v polni igri.', M().name) : tr('Najet avto vozi tak, kot je.'), true); return; }   // (a car not bought: the menu opens too, as for one bought; its button says »Najprej kupi avto.« when pressed: user 14. 12. 2026)
     menu = m; if (!menu.sel) menu.sel = has(c, m.el) ? has(c, m.el).slice() : m.el === 'servis' ? [0, 3] : [0, 0]; if (menu.tab == null) menu.tab = menu.sel[0];
@@ -542,7 +542,14 @@
     save(); render();
     G.service(list.map(s => s.id), { clean: 1, body: 1, engine: 1 });
   }
-  // (a colour circle on the shelf: the car at once in that colour, free, no menu and no chamber; N5, user 15. 12. 2026)
+  // a colour circle: the car painted in the glass chamber (the paint's show, G.paint), free, no menu (N24, 16. 12. 2026)
+  function doPaint(col) {
+    const c = C(); if (!c || !COLORS[col] || col === c.color) return;
+    if (!c.own) { paintNow(col); return; }   // (a car not bought: shown in the colour at once, as till now)
+    lastCost = 0; ppArm(); c.color = col; c.cond.clean = 1; c.cond.body = 1; save(); render(); queueThumbs([S.car]);
+    G.paint(COLORS[col][0], stripeOf(c));
+  }
+  // (the car at once in that colour, no show: N5, 15. 12. 2026; the tests' and a car's not owned)
   // the stripes' colour (auto, one of the garage's colours, none) and the car's number (1..99): free, at once, no machine (the decals' drawer, N14)
   function doStripe(i) {
     const c = C(); if (!c.own) return;
@@ -588,7 +595,7 @@
     if (h.lamp != null && EL.zarometi) m = { el: 'zarometi', key: null, car: true };   // (a lit head lamp: the lamps' menu, not the paint (Kolibri, A1, 15. 12.))
     else if (h.kind === 'service') m = { el: 'servis', key: h.key };
     else if (h.kind === 'drw' && EL[h.el]) m = { el: h.el, key: h.key, sel: has(C(), h.el) ? null : findOpt(h.el, DRAWER[h.el][0]) };   // (a drawer: the part on the car, else its drawer's first)
-    else if (h.kind === 'col') { closeMenu(); paintNow(h.i); return; }   // (a colour circle: no menu, the car at once in that colour, free; N5, 15. 12.)
+    else if (h.kind === 'col') { closeMenu(); doPaint(h.i); return; }   // (a colour circle: no menu, the car painted in the chamber, free; N24, 16. 12.)
     else if (h.key === 'car:el' && EL[h.el]) m = { el: h.el, key: null, car: true, part: h.part || null, panel: !!h.part };   // (a part on the car the shop sells: its menu; under the open bonnet the bay's (the bonnet stays up, its menu at the foot as the bonnet's); garaza-klik-deli, 24. 11.)
     else if (h.key === 'car:win' && EL.zatemnitev) { G.win(h.part); m = { el: 'zatemnitev', key: null, car: true, lit: h.part || null }; }   // (a door's window: down if up, up if down; the windows' menu, A2 #382 15. 12.)
     else if (h.key === 'car:wheel') { if (menu && menu.car && menu.el === 'gume') { closeMenu(); return; } m = { el: 'gume', key: null, car: true }; }   // (the tyres again: their menu closed, the wheels back in; A4, 15. 12.)
@@ -662,7 +669,7 @@
     ['Avti na omarici', 'Na omarici so tvoj avto, avto za najem in avto naprodaj. Tapni maketo in avto se pripelje na ploščo.'],
     ['Predali', 'V predalih omarice so luči, maske, nalepke, čeljusti in zavore. Tapni predal in izvleče se.'],
     ['Servis', 'Rdeči gumb SERVICE: pranje, karoserija, motor in olje.'],
-    ['Barva', 'Tapni barvni krog: avto je takoj v tej barvi, brezplačno.'],
+    ['Barva', 'Tapni barvni krog: avto prebarvamo v stekleni komori.'],
     ['Drugi avti', 'Spodnja gumba pripeljeta prejšnji ali naslednji avto.'],
   ];
   let gStep = -1;
@@ -707,6 +714,7 @@
       if (k === 'fit') { const s = d.step.replace(/\./g, '_');   // (a show's step: its plan the show's start (the queued one's after the one before), the element's sentences)
         if (s === 'plan' || s === 'plain') { if (!B || B.fin) B = barNew(d.el === 'turbo' && d.lid === false ? 'turbo_c' : d.el); if (s === 'plan') { if (!B.P) B.pair = !!(d.jobs && d.jobs[0] && d.jobs[0].arm === '0+1'); B.P = d; } }
         if (!B) B = barNew(null); barSay(s, d); return; }
+      if (k === 'paint') { if (!B || B.fin || B.el !== 'barva') B = barNew('barva'); barSay(d.step, d); return; }
       if (k === 'step') { if (B && !B.pair) { B.cnt = d.i + '/' + d.n; bar(); } return; }   // (a wheel's count: not by the plate's pair, its sentences say it)
       if (k === 'power') { if (B && !B.fin) barSay('power', d); const kw = d.kw || M().kw, a = kw * [1, 1.08, 1.16, 1.25][d.from], b = kw * [1, 1.08, 1.16, 1.25][d.lv];   // (the upgraded car's: another may be chosen meanwhile)
         chip(tr('MOČ'), Math.round(a) + ' kW → <em>' + Math.round(b) + ' kW</em>', 'power'); }
@@ -724,7 +732,7 @@
   // the same end, only sooner). Shown from the show's first sentence till it is over
   const STG = { gume: ['Izberi', 'Dvig', 'Snemanje', 'Nove gume'], platisca: ['Izberi', 'Dvig', 'Snemanje', 'Nova platišča'], auspuh: ['Izberi', 'Snemanje', 'Montaža', 'Zvok'],
     krilo: ['Tapni', 'Izberi', 'Priprava', 'Menjava', 'Montaža'], turbo: ['Izberi', 'Hauba gor', 'Montaža', 'Preizkus moči'], zarometi: ['Izberi', 'Roki dol', 'Menjava', 'Preizkus luči'],
-    def: ['Izberi', 'Snemanje', 'Menjava', 'Montaža'], fin: ['Končano'] };
+    barva: ['Izberi barvo', 'Komora dol', 'Barvanje', 'Sušenje'], def: ['Izberi', 'Snemanje', 'Menjava', 'Montaža'], fin: ['Končano'] };
   STG.aero = STG.krilo; STG.turbo_c = ['Izberi', 'Montaža', 'Preizkus moči'];   // (a car without a bonnet of its own: the turbo on through the closed one)
   // (the step's sentence: [the stage it is in, the sentence, its words] or what gives it from the step's fields (d) and the show (B);
   // null: the sentence as it was. A word null: the arm's number; the other words through tr() too)
@@ -789,7 +797,8 @@
       swap: (d) => d.pod ? null : [2, 'Roka {0} potisne nov žaromet v ležišče', null], ring: [2, 'Roka {0} privije obroč', null],
       pod_out: [2, 'Predal se odpre · roka 2 iztegne podaljšek in vzame nov žaromet'], pass: [2, 'Roka 2 poda nov žaromet roki 1 nad avtom'],
       fit: [2, 'Roka 1 vstavi in privije nov žaromet, roka 2 ga drži'], far: [2, 'Enako še drugi žaromet'], pod_back: [2, 'Roka 2 se spet iztegne in odloži stari žaromet v predal'],
-      lights: [3, 'Obe luči zasvetita (preizkus luči)'], drawer_back: [3, 'Pladenj se vrne v predal'], cart_out: [3, 'Voziček odpelje'] }, };
+      lights: [3, 'Obe luči zasvetita (preizkus luči)'], drawer_back: [3, 'Pladenj se vrne v predal'], cart_out: [3, 'Voziček odpelje'] },
+    barva: { chamber: [1, 'Komora se spusti čez avto · roki počivata'], spray: [2, 'Barva teče po bokih navzdol, zgoraj je že nova barva'], dry: [3, 'Steber piha vroč zrak čez avto · barva se suši'] } };
   // (the rims by the plate (an_platisca): arm 1 the wheel off its hub and down on the floor, the old rim out of the tyre; arm 2 the new one
   // into the tyre, the wheel back on and its 5 nuts, the next wheels the same; without the plate's plan (pair false): the tyres' sentences)
   const byRim = (k, f) => (d, B) => { if (B.pair) return f(d, B); const g = SAY.gume[k]; return typeof g === 'function' ? g(d, B) : g || null; };
@@ -800,7 +809,7 @@
     grab: byRim('grab', () => null), pass: byRim('pass', () => null), press: (d) => d.j ? null : [3, 'Roka 2 vtisne novo platišče v gumo · roka 1 nese staro k regalu'],
     swap: byRim('swap', (d, B) => d.j ? null : [3, 'Roka 2 natakne kolo z novim platiščem, nato privije 5 matic · kolo {0}/{1}', 1, B.P && B.P.n || 4]),
     put: byRim('put', (d, B) => { const n = B.P && B.P.n || 4; return d.j === n - 1 ? [3, n === 4 ? 'Vsa 4 platišča zamenjana · roki gresta gor' : 'Vsa platišča zamenjana · roki gresta gor'] : null; }) };
-  const BAR_T = { gume: 9.9, platisca: 9.8, turbo: 6.3, turbo_c: 12.8, krilo: 7.2, aero: 13, auspuh: 8, zarometi: 9.3, def: 10 };   // (a show's seconds on its own clock: the line's length)
+  const BAR_T = { gume: 9.9, platisca: 9.8, turbo: 6.3, turbo_c: 12.8, krilo: 7.2, aero: 13, auspuh: 8, barva: 4.9, zarometi: 9.3, def: 10 };   // (a show's seconds on its own clock: the line's length)
   const WHEEL_K = new Set(['off', 'grab', 'swap', 'put', 'pass']);   // (a wheel's steps: its count stays)
   let B = null, barRaf = 0;
   const barNew = (el) => ({ el: el || 'def', t0: G.showTime, st: 0, lab: null, args: [], cnt: '', fin: false, P: null, pair: false, ws: null, seen: {} });
@@ -972,7 +981,7 @@
       run = false; G.frame(0.016);
       setTimeout(() => { $('g-load').classList.add('done'); try { parent.__garageReady(); } catch (_) { } warm(12); }, 0);
     } else { looping = true; requestAnimationFrame((t) => { last = t; loop(t); setTimeout(() => { $('g-load').classList.add('done'); if (!S.guide && !hold) guide(0); }, 400); }); }
-    window.__garage = { get partPics() { return { n: Object.keys(pthumbs).length, real: Object.values(pthumbs).filter(Boolean).length, q: pthQ.length }; }, partStep, get longFit() { return LONG_FIT.on; }, set longFit(b) { LONG_FIT.on = !!b; }, get chip() { return lastChip; }, get S() { return S; }, get gameCar() { return GAME_CAR; }, ORDER, G, vetMoney, onAct, onTap, pickCar, zaProgo, doService, paintNow, buy, rent, rentOf, paintPrice, cabinet, fit, levels, price, findOpt, openMenu, closeMenu, tile, buyMenu, guide, get menu() { return menu; }, thumbs: () => thumbs, render, REGAL, DRAWER,
+    window.__garage = { get partPics() { return { n: Object.keys(pthumbs).length, real: Object.values(pthumbs).filter(Boolean).length, q: pthQ.length }; }, partStep, get longFit() { return LONG_FIT.on; }, set longFit(b) { LONG_FIT.on = !!b; }, get chip() { return lastChip; }, get S() { return S; }, get gameCar() { return GAME_CAR; }, ORDER, G, vetMoney, onAct, onTap, pickCar, zaProgo, doService, doPaint, paintNow, buy, rent, rentOf, paintPrice, cabinet, fit, levels, price, findOpt, openMenu, closeMenu, tile, buyMenu, guide, get menu() { return menu; }, thumbs: () => thumbs, render, REGAL, DRAWER,
       set hold(v) { hold = !!v; }, advance(sec) { for (let t = 0; t < sec; t += 1 / 30) G.frame(1 / 30, true); G.frame(0.0001); } };
   }
 
