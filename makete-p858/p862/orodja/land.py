@@ -36,6 +36,7 @@ P = {
  'lusail': dict(sky=((90,150,210),(236,230,210)), cl=.1, mt=[], gr=(220,200,160), veg=[('date',.3)], sand=1, sea=(80,160,180)),
  'tuzla': dict(sky=((70,135,210),(222,228,232)), cl=.4, mt=[(.10,3,(120,140,160),0)], gr=(150,155,80), veg=[('stonepine',.4),('cypress',.3),('bush',.3)], sea=(60,120,170)),
  'envalira': dict(sky=((45,110,210),(205,222,240)), cl=.4, mt=[(.40,5,(130,140,165),1),(.30,6,(110,110,105),1)], gr=(110,135,70), veg=[('pine',.4)], alp=1),
+ 'cup': dict(sky=((70,140,210),(235,225,205)), cl=.4, mt=[(.08,3,(150,145,160),0)], gr=(170,155,80), veg=[('mesq',.4),('bush',.4)]),
  'riohondo': dict(sky=((70,140,210),(230,225,210)), cl=.35, mt=[(.10,3,(140,145,170),1)], gr=(160,150,80), veg=[('mesq',.5),('bush',.4)]),
  'nring': dict(sky=((85,130,190),(210,218,226)), cl=.7, mt=[(.12,3,(105,125,130),0),(.16,4,(58,90,60),0)], gr=(95,140,60), veg=[('conifer',.6),('decid',.3)]),
  'spa': dict(sky=((85,130,190),(212,220,228)), cl=.75, mt=[(.14,3,(100,125,125),0),(.18,4,(55,90,55),0)], gr=(95,145,60), veg=[('conifer',.5),('decid',.4)]),
@@ -44,6 +45,16 @@ P = {
  'hakone': dict(sky=((60,125,205),(220,228,236)), cl=.45, mt=[(.14,3,(70,110,80),0)], volc=(.34,(115,130,165),1), gr=(90,140,60), veg=[('cedar',.7),('decid',.3)], lake=1),
  'bathurst': dict(sky=((50,125,215),(222,230,236)), cl=.35, mt=[(.12,3,(110,135,130),0),(.10,4,(120,130,80),0)], gr=(190,170,95), veg=[('euc',.7)]),
 }
+
+def light_roof(cr):
+    # strehe in stekla: temno modro -> svetlo (brez temnih barv na avtu); kolesa in maska spodaj ostanejo
+    a = np.asarray(cr.convert('RGBA')).astype(np.float32); bb = cr.getbbox(); y0, y1 = bb[1], bb[3]
+    yy = np.arange(a.shape[0])[:, None]; top = (yy < y0 + (y1 - y0) * 0.42)
+    mx = a[..., :3].max(-1); m = top & (mx < 110) & (a[..., 3] > 0)
+    t = np.clip((mx - 15) / 80, 0, 1)[..., None]
+    nc = lerp(np.array([105, 145, 195], np.float32), np.array([235, 242, 252], np.float32), t ** 0.8)
+    a[..., :3] = np.where(m[..., None], nc, a[..., :3])
+    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
 
 def scene(t, car, out, seed=0):
     p = P[t]; rng = np.random.default_rng(sum(map(ord, t)) * 31 + seed)
@@ -177,11 +188,13 @@ def scene(t, car, out, seed=0):
     rarr[..., :3] *= 0.85 + 0.3 * an; rarr[..., :3] = lerp(rarr[..., :3], C(p['gr']) * 0.6, 0.06)
     im.alpha_composite(Image.fromarray(np.clip(rarr, 0, 255).astype(np.uint8)))
     # avto: senca + izris iz igre
-    cr = Image.open(car); bb = cr.getbbox(); cr = cr.crop(bb); cw = int(W * 0.38); ch = int(cr.height * cw / cr.width)
-    cr = cr.resize((cw, ch), Image.LANCZOS); cx, cy = int(W * 0.54 - cw / 2), int(H * 0.82 - ch)
-    sh = Image.new('L', (W, H), 0); ImageDraw.Draw(sh).ellipse([cx + cw * .02, cy + ch * .80, cx + cw * 1.0, cy + ch * 1.06], fill=170); sh = sh.filter(ImageFilter.GaussianBlur(16))
-    im.alpha_composite(Image.merge('RGBA', [Image.new('L', (W, H), 20)] * 3 + [sh]))
-    im.alpha_composite(cr, (cx, cy))
+    cars = car if isinstance(car, list) else [(car, 0.34, 0.82, 0.38)]
+    for path, fx, fy, fw in sorted(cars, key=lambda c: c[2]):
+        cr = light_roof(Image.open(path)); bb = cr.getbbox(); cr = cr.crop(bb); cw = int(W * fw); ch = int(cr.height * cw / cr.width)
+        cr = cr.resize((cw, ch), Image.LANCZOS); cx, cy = int(W * fx - cw / 2), int(H * fy - ch)
+        sh = Image.new('L', (W, H), 0); ImageDraw.Draw(sh).ellipse([cx + cw * .02, cy + ch * .80, cx + cw * 1.0, cy + ch * 1.06], fill=170); sh = sh.filter(ImageFilter.GaussianBlur(16))
+        im.alpha_composite(Image.merge('RGBA', [Image.new('L', (W, H), 20)] * 3 + [sh]))
+        im.alpha_composite(cr, (cx, cy))
     # zračna perspektiva: rahla svetloba z desne, vinjeta
     a = np.asarray(im.convert('RGB')).astype(np.float32)
     a *= (1 + 0.06 * (X / W - .5))[..., None]; a = lerp(a, a * 0.82, (((X / W - .5) ** 2 + (Y / H - .5) ** 2) * 1.2)[..., None])
@@ -189,4 +202,9 @@ def scene(t, car, out, seed=0):
 
 if __name__ == '__main__':
     car = sys.argv[1]; dst = sys.argv[2]; ids = sys.argv[3].split(',') if len(sys.argv) > 3 else list(P)
-    for t in ids: scene(t, car, f'{dst}/{t}.webp'); print(t)
+    if car == 'cup':
+        for nm, cols in (('cup', ['1f6ee0', '35c8e8', 'e8282c', 'f4c81a']), ('cup-ev', ['4ee6d8', '8fe07a', '7ab8ff', 'ff9a3c'])):
+            L = [(f'car/pico-{c}.png', fx, fy, fw) for c, fx, fy, fw in zip(cols, (.26, .43, .60, .76), (.86, .82, .78, .745), (.25, .22, .195, .17))]
+            scene('cup', L, f'{dst}/{nm}.webp')
+    else:
+        for t in ids: scene(t, car, f'{dst}/{t}.webp'); print(t)
