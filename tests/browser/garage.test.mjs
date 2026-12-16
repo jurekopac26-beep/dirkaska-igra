@@ -878,7 +878,12 @@ try {
       R.a6d = await tap(h => h.kind === 'drw', 1, 700);   // (the drawers by the confirmed layout: lower, y 604–692 at 390 × 845)
       const m = g.menu; if (m) { const s0 = JSON.stringify(m.sel); g.tile(m.sel && m.sel[0] || 0, ((m.sel && m.sel[1]) || 0) + 1 & 3); await adv(0.5); R.a7 = { s0, s1: JSON.stringify(g.menu && g.menu.sel), prev: Garage3D.previewing || !!Garage3D.previewed };
         const c = g.S.cars[g.S.car]; c.own = true; g.S.money = 1e7; g.longFit = false; R.a7.ring0 = Garage3D.ring.rails; g.buyMenu(); let t = 0; while (Garage3D.busy && t < 30) { g.advance(0.1); t += 0.1; if (t > 0.45 && t < 0.55) R.a7.ringOn = Object.values(Garage3D.ring).every(Boolean); await new Promise(r => setTimeout(r, 0)); } R.a7.ring1 = Object.values(Garage3D.ring).some(Boolean); R.a7.busyT = +t.toFixed(1); R.a7.chip = g.chip ? JSON.stringify(g.chip) : ''; g.longFit = true; }
-      const nm = () => JSON.stringify((GarageVidez.mon.st.nums || []).map(r => r.map(q => q.t))); g.closeMenu(); g.pickCar('kolibri'); await adv(1); const n0 = nm(); g.pickCar('goljat'); await adv(1);
+      const nm = () => JSON.stringify((GarageVidez.mon.st.nums || []).map(r => r.map(q => q.t))); g.closeMenu(); g.pickCar('kolibri'); await adv(1);
+      // (P847: each car its own picture on both screens: the rows over the number boxes another car's another picture, its wheels found)
+      const VS = GarageVidez.mon.st, own = async (id) => { for (let i = 0; i < 40 && !(VS.own && VS.carId === id && VS.carKey === Garage3D.carKey(Garage3D.cur.spec)); i++) await new Promise(r => requestAnimationFrame(r)); };
+      const sig = () => VS.screens.map(pm => { const c = pm.material.map.image, d = c.getContext('2d').getImageData(0, 0, c.width, Math.round(c.height * 0.6)).data; let h = 0; for (let i = 0; i < d.length; i += 4 * 97) h = (h * 31 + d[i] + d[i + 1] * 3 + d[i + 2] * 7) >>> 0; return h; });
+      await own('kolibri'); const n0 = nm(), s0 = sig(), k0 = VS.carKey; g.pickCar('goljat'); await adv(1); await own('goljat');
+      R.p847 = { own: VS.own, s0, s1: sig(), k0, k1: VS.carKey, meshes: VS.screens.length };
       R.c15 = { n0, n1: nm(), canvas: GarageVidez.mon.st.screens.every(pm => pm.material.map && pm.material.map.isCanvasTexture) };
       for (const k in R) if (R[k] && R[k].h) R[k].h = { kind: R[k].h.kind, key: R[k].h.key, el: R[k].h.el };
       return R; });
@@ -892,6 +897,7 @@ try {
     T.check('B11 the ring (bridge, arms, chamber) hidden at rest, seen only while the machine works', !!A.a7 && A.a7.ring0 === false && A.a7.ringOn === true && A.a7.ring1 === false, J(A.a7));
     T.check('A7 another tile: chosen and seen on the car at once; »Kupi«: the short machine (≈ 2 s, at most 3 s), KONČANO', !!A.a7 && A.a7.s0 !== A.a7.s1 && !!A.a7.prev && A.a7.busyT > 0.5 && A.a7.busyT <= 3, J(A.a7));
     T.check('C15 the screens\' numbers the car\'s own (KOLIBRI and GOLJAT differ), drawn on the pictures', !!A.c15 && A.c15.n0 !== A.c15.n1 && A.c15.n0.length > 10 && A.c15.canvas, J(A.c15));
+    T.check('P847 the screens\' pictures the car\'s own (KOLIBRI and GOLJAT: both screens differ), drawn in the screens\' canvases', !!A.p847 && A.p847.own && A.p847.k0 !== A.p847.k1 && A.p847.s0[0] !== A.p847.s1[0] && A.p847.s0[1] !== A.p847.s1[1] && A.p847.meshes === 2, J(A.p847));
     // N14 (the user's decision 15. 12.): the stripes' colour and the car's number in the decals' drawer (out of the paint's menu, gone with N13):
     // a kit body: the stripes' row (auto, the garage's colours, none), a tap at once on the car and saved; the number by + and −, saved; a
     // car with no kit body: no stripes' row, the number's still

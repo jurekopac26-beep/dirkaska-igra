@@ -9091,20 +9091,47 @@ const Garage3D = (function () {
   // a picture of a car for the menu (its side, three quarters from the front), on the room's floor
   // a car's picture (a canvas w x h, drawn twice as big): o.yaw the side it is seen from (0.55: the list's), o.back how much further
   // back it stands (m), o.lit its lamps on
+  // (P847, 16. 12.: the same car seen more than once in one go (o.more: a list of { w, h, ...o }, their canvases in c.more) for the
+  // garage's two screens. o.top: from straight above, its front to the right; o.fit: the car (its body and wheels, without the floor's
+  // shadow: o.bare) fills this share of the picture; o.pts: c.wheels its wheels' places in the canvas (px: x, y on the floor, r, front))
   function thumbCanvas(spec, w, h, o) {
     o = o || {}; THB.at = THB.n; const cv = makeCar(Object.assign({ cond: { clean: 1, body: 1, engine: 1 }, upg: {} }, spec)), sc = new THREE.Scene();
     sc.add(new THREE.HemisphereLight(0xe8efff, 0x40444c, 0.8)); const d = new THREE.DirectionalLight(0xffffff, 0.75); d.position.set(3, 6, 4); sc.add(d);
     const r = new THREE.DirectionalLight(0x9fc8ff, 0.4); r.position.set(-4, 2, -5); sc.add(r);
     sc.add(cv.root); cv.v.blob && (cv.v.blob.material.opacity = 0.85); if (o.lit) lamps(cv, 1, 1);
-    const cam = new THREE.PerspectiveCamera(24, w / h, 0.1, 60), L = Math.max(4, cv.M.len), g0 = GROUND.value, ya = o.yaw == null ? Math.atan2(0.95, 1.55) : o.yaw, R = L * 1.818 + (o.back || 0) * 1.82;
-    cam.position.set(Math.sin(ya) * R, L * 0.5 * R / (L * 1.818), Math.cos(ya) * R); cam.lookAt(0, 0.45, 0); cam.layers.enable(NOREFL); GROUND.value = 0;   // (its shadows too; on the floor)
+    const g0 = GROUND.value; GROUND.value = 0;   // (its shadows too; on the floor)
+    const c = carShot(cv, sc, w, h, o); if (o.more) c.more = o.more.map(m => carShot(cv, sc, m.w, m.h, m));
+    GROUND.value = g0; freeCar(cv);
+    return c;
+  }
+  function carShot(cv, sc, w, h, o) {
+    const L = Math.max(4, cv.M.len), ya = o.yaw == null ? Math.atan2(0.95, 1.55) : o.yaw, R = L * 1.818 + (o.back || 0) * 1.82;
+    let cam;
+    if (o.top) { cam = new THREE.OrthographicCamera(-L, L, L * h / w, -L * h / w, 0.1, 60); cam.up.set(0, 0, -1); cam.position.set(0, 20, 0); cam.lookAt(0, 0, 0); }
+    else { cam = new THREE.PerspectiveCamera(24, w / h, 0.1, 60); cam.position.set(Math.sin(ya) * R, (o.high == null ? 0.5 : o.high) * L * R / (L * 1.818), Math.cos(ya) * R); cam.lookAt(0, 0.45, 0); }
+    cam.layers.enable(NOREFL);
+    const fl = [cv.v.blob, cv.contact].filter(Boolean), fv = fl.map(m => m.visible); if (o.bare) for (const m of fl) m.visible = false;
+    sc.updateMatrixWorld(true);
+    if (o.fit) {   // (its box's corners on the picture: the camera aimed at their middle, then as near as they fit)
+      const bx = new THREE.Box3().setFromObject(cv.v.bodyG); for (const q of cv.wheels) if (q.obj) bx.expandByObject(q.obj);
+      const ext = () => { cam.updateMatrixWorld(true); const e = [1e9, -1e9, 1e9, -1e9], p = new V3();
+        for (let i = 0; i < 8; i++) { p.set(i & 1 ? bx.max.x : bx.min.x, i & 2 ? bx.max.y : bx.min.y, i & 4 ? bx.max.z : bx.min.z).project(cam); e[0] = Math.min(e[0], p.x); e[1] = Math.max(e[1], p.x); e[2] = Math.min(e[2], p.y); e[3] = Math.max(e[3], p.y); } return e; };
+      let e = ext(); cam.setViewOffset(w, h, (e[0] + e[1]) / 4 * w, -(e[2] + e[3]) / 4 * h, w, h); cam.updateProjectionMatrix();
+      e = ext(); cam.zoom = o.fit / Math.max(e[1], -e[0], e[3], -e[2], 0.01); cam.updateProjectionMatrix();
+      e = ext(); cam.setViewOffset(w, h, ((e[0] + e[1]) / 4 + (cam.view.offsetX / w)) * w, (-(e[2] + e[3]) / 4 + (cam.view.offsetY / h)) * h, w, h); cam.updateProjectionMatrix();
+    }
+    cam.updateMatrixWorld(true);
     const rt = new THREE.WebGLRenderTarget(w * 2, h * 2, { format: THREE.RGBAFormat }); const old = renderer.getClearColor(new THREE.Color()), oa = renderer.getClearAlpha();
     renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(sc, cam);
     const px = new Uint8Array(w * 2 * h * 2 * 4); renderer.readRenderTargetPixels(rt, 0, 0, w * 2, h * 2, px);
-    renderer.setRenderTarget(null); renderer.setClearColor(old, oa); GROUND.value = g0;
+    renderer.setRenderTarget(null); renderer.setClearColor(old, oa);
     const c = document.createElement('canvas'); c.width = w * 2; c.height = h * 2; const g = c.getContext('2d'), img = g.createImageData(w * 2, h * 2);
     for (let y = 0; y < h * 2; y++) img.data.set(px.subarray((h * 2 - 1 - y) * w * 2 * 4, (h * 2 - y) * w * 2 * 4), y * w * 2 * 4);
-    g.putImageData(img, 0, 0); rt.dispose(); freeCar(cv);
+    g.putImageData(img, 0, 0); rt.dispose();
+    if (o.pts) { const p = new V3(), q = new V3(), P = (v) => [(v.x + 1) * w, (1 - v.y) * h];
+      c.wheels = cv.wheels.map(k => { cv.v.grp.localToWorld(p.set(k.x, o.top ? k.y : 0, k.z)); const far = p.z; q.copy(p); q.x += k.r; p.project(cam); q.project(cam); const a = P(p), b = P(q);
+        return { x: a[0], y: a[1], r: Math.hypot(b[0] - a[0], b[1] - a[1]), wd: k.wd / k.r, front: !!k.front, z: far }; }); }
+    fl.forEach((m, i) => { m.visible = fv[i]; });
     return c;
   }
   const thumb = (spec, w, h, o) => thumbCanvas(spec, w, h, o).toDataURL('image/png');
@@ -9192,7 +9219,7 @@ const Garage3D = (function () {
     underMarks, get under() { return UND.on; },
     set fast(k) { fast = k > 0 ? k : 1; },
     get busy() { return busy > 0; }, get ring() { return { rails: !!(FX.rails && FX.rails.visible), arms: !!(FX.arms && FX.arms.mesh && FX.arms.mesh.visible), glass: !!(CH.glass && CH.glass.visible) }; }, get showTime() { return showT; },   // (the shows' clock, as fast as they run: the page's bar of steps)
-    partThumb,
+    partThumb, carCanvas: thumbCanvas, carKey,
     get thumbed() { return THB.at === THB.n; },   // (a car's picture drawn this frame already)
     reshow(spec) { if (swapQ.length) { const q = swapQ[swapQ.length - 1]; q.spec = Object.assign({}, spec, { again: true }); return q.p; } return play(function* () { show(spec); }); },   // (the car shown again at once (another profile), after the show that plays)
     get ready() { return ready; },

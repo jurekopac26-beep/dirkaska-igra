@@ -202,10 +202,82 @@
         [{ t: thou(M.kw || 0), u: 'kW', f: (M.kw || 0) / 600 }, { t: thou(M.mass || 0), u: 'kg', f: (M.mass || 0) / 6000 }]];
     }
     const cvs = [];
-    function paint(i, im, nums) {
+    // (P847, 16. 12.: each car its own picture on the screens. The pictures carry one car (a blue one); over their upper part (above the
+    // number boxes, PIC rows) the screen's own ground is drawn (dark, a grid), then the car on the table as the game draws it (its shape,
+    // its colour; Garage3D.carCanvas: once per car, both views in one go, kept for the last cars), left from its side with the wind over
+    // its own outline and the rings under its wheels, right from above with its driven wheels green. No new geometry: all in the screen's
+    // canvas. Classic: the same car as a blue outline picture)
+    const PIC = 540, CW = 1600, CARS = new Map();
+    function carPics() {
+      const c = Garage3D.cur; if (!c || !c.spec || !Garage3D.carCanvas) return null;
+      const key = Garage3D.carKey(c.spec); let e = CARS.get(key); if (e) return e;
+      if (Garage3D.thumbed) return null;   // (one car's picture a frame: the next frame, watch())
+      const side = Garage3D.carCanvas(c.spec, CW / 2, PIC / 2, { yaw: 0.42, high: 0.3, fit: 0.8, bare: true, pts: true, more: [{ w: CW / 2, h: PIC / 2, top: true, fit: 0.84, bare: true, pts: true }] });
+      e = { key, side, top: side.more[0] }; side.more = null; CARS.set(key, e);
+      while (CARS.size > 3) CARS.delete(CARS.keys().next().value);
+      return e;
+    }
+    // the car's outline from above along the picture: for each column the first row with the car in it (-1: none)
+    function ridge(c) {
+      const W = c.width, H = c.height, d = c.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, W, H).data, n = 100, out = [];
+      for (let k = 0; k <= n; k++) { const X = Math.min(W - 1, Math.round(k * (W - 1) / n)); let y = -1; for (let Y = 0; Y < H; Y += 2) if (d[(Y * W + X) * 4 + 3] > 90) { y = Y; break; } out.push(y); }
+      return out;
+    }
+    function tinted(c, col) { const t = document.createElement('canvas'); t.width = c.width; t.height = c.height; const g = t.getContext('2d'); g.drawImage(c, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = col; g.fillRect(0, 0, t.width, t.height); return t; }
+    function own(x, i, k, im, car) {
+      const L = document.createElement('canvas'); L.width = CW; L.height = PIC; const g = L.getContext('2d'), c = i ? car.top : car.side, drv = st.drv;
+      const bg = g.createLinearGradient(0, 0, 0, PIC); bg.addColorStop(0, k ? '#060b1a' : '#03060f'); bg.addColorStop(1, k ? '#0a1730' : '#0a1a38'); g.fillStyle = bg; g.fillRect(0, 0, CW, PIC);
+      g.strokeStyle = 'rgba(70,140,230,' + (i ? 0.34 : 0.2) + ')'; g.lineWidth = 2; g.beginPath();
+      if (i) { for (let X = 40; X < CW; X += 80) { g.moveTo(X, 0); g.lineTo(X, PIC); } for (let Y = 28; Y < PIC; Y += 80) { g.moveTo(0, Y); g.lineTo(CW, Y); } }
+      else { const hz = 150; for (let n = -14; n <= 14; n++) { g.moveTo(CW / 2 + n * 60, hz); g.lineTo(CW / 2 + n * 330, PIC); } for (let n = 0; n < 9; n++) { const Y = hz + (PIC - hz) * Math.pow(n / 8, 1.8); g.moveTo(0, Y); g.lineTo(CW, Y); } }
+      g.stroke();
+      const ring = (w, col, a) => { g.save(); g.translate(w.x, w.y); g.scale(1, i ? 1 : 0.3); g.shadowColor = col; g.shadowBlur = 26; g.strokeStyle = col; g.globalAlpha = a;
+        g.lineWidth = 9; g.beginPath(); g.arc(0, 0, w.r * 1.28, 0, 7); g.stroke(); g.lineWidth = 4; g.beginPath(); g.arc(0, 0, w.r * 0.92, 0, 7); g.stroke(); g.restore(); };
+      const GREEN = '#7dff3a', ws = c.wheels || [];
+      if (!i) for (const w of ws) ring(w, k ? '#3df0c0' : GREEN, 0.95);   // (the grip: under each wheel)
+      if (k) {   // (classic: an outline picture of this car)
+        const t = tinted(c, '#49b8ff'); g.save(); g.globalAlpha = 0.9; g.shadowColor = '#49c8ff'; g.shadowBlur = 10;
+        for (const [dx, dy] of [[-3, 0], [3, 0], [0, -3], [0, 3]]) g.drawImage(t, dx, dy, CW, PIC); g.restore();
+        g.save(); g.globalCompositeOperation = 'destination-out'; g.globalAlpha = 0.82; g.drawImage(t, 0, 0, CW, PIC); g.restore();
+        g.save(); g.globalCompositeOperation = 'destination-over'; g.fillStyle = bg; g.fillRect(0, 0, CW, PIC); g.restore();
+        g.save(); g.globalAlpha = 0.3; g.drawImage(c, 0, 0, CW, PIC); g.restore();
+      } else g.drawImage(c, 0, 0, CW, PIC);
+      if (i) {   // (from above: the driven wheels and what joins them)
+        const on = ws.filter(w => drv === 'vsi' || (drv === 'spredaj') === w.front);
+        g.save(); g.shadowColor = GREEN; g.shadowBlur = 22; g.fillStyle = 'rgba(125,255,58,0.38)'; g.strokeStyle = GREEN; g.lineWidth = 5;
+        for (const w of on) { const hw = w.r, hh = Math.max(9, w.r * w.wd / 2); g.beginPath(); g.rect(w.x - hw, w.y - hh, hw * 2, hh * 2); g.fill(); g.stroke(); }
+        const xs = Array.from(new Set(on.map(w => Math.round(w.x)))).sort((a, b) => a - b), my = PIC / 2;
+        g.globalAlpha = 0.9; g.lineWidth = 7; g.beginPath();
+        for (const X of xs) { const a = on.filter(w => Math.abs(w.x - X) < 2).map(w => w.y); g.moveTo(X, Math.min.apply(null, a)); g.lineTo(X, Math.max.apply(null, a)); }
+        if (xs.length > 1) { g.moveTo(xs[0], my); g.lineTo(xs[xs.length - 1], my); } g.stroke(); g.restore();
+        g.fillStyle = k ? '#e8f2ff' : '#b9d4ff'; g.font = 'italic 700 34px system-ui, sans-serif'; g.textBaseline = 'middle';
+        const lf = 'SPREDAJ', lb = 'ZADAJ';   // (as the pictures' own words: Slovenian)
+        g.textAlign = 'left'; g.fillText('\u25C0 ' + lb, 44, 56); g.textAlign = 'right'; g.fillText(lf + ' \u25B6', CW - 44, 56);
+      } else {   // (from its side: the wind over its own outline, from its front (right) to behind it)
+        const rd = ridge(c), n = rd.length - 1, sy = PIC / c.height, env = [];
+        for (let q = 0; q <= n; q++) env.push(rd[q] < 0 ? PIC : rd[q] * sy);
+        for (let q = n - 1; q >= 0; q--) env[q] = Math.min(env[q], env[q + 1] + 5);    // (behind it the air comes down slowly)
+        for (let q = 1; q <= n; q++) env[q] = Math.min(env[q], env[q - 1] + 16);       // (before it it rises quickly)
+        const avg = (a, h) => a.map((_, q) => { let t = 0, m = 0; for (let j = -h; j <= h; j++) { const wg = h + 1 - Math.abs(j); t += a[Math.max(0, Math.min(n, q + j))] * wg; m += wg; } return t / m; });
+        g.save(); g.lineCap = 'round'; g.lineJoin = 'round'; g.shadowColor = '#7fd0ff'; g.shadowBlur = 16;
+        for (let l = 0; l < 7; l++) { const off = 16 + l * 22, base = 300 - l * 38, wob = (l * 37 % 11) / 11, ys = [];
+          for (let q = 0; q <= n; q++) ys.push(Math.max(8, Math.min(base, env[q] - off) + Math.sin(q * 0.11 + l * 1.7) * (2 + wob * 4)));
+          const sm = avg(ys, 5 + l);
+          g.strokeStyle = 'rgba(' + (l % 3 ? '150,215,255' : '235,246,255') + ',' + (0.85 - l * 0.07) + ')'; g.lineWidth = l % 3 ? 4 : 6; g.beginPath();
+          for (let q = 0; q <= n; q++) { const X = q * CW / n; q ? g.lineTo(X, sm[q]) : g.moveTo(X, sm[q]); }
+          g.stroke(); }
+        g.restore();
+      }
+      // (the picture's own 3D mark stays; the lower edge runs into the picture's ground)
+      g.globalCompositeOperation = 'destination-out'; const fd = g.createLinearGradient(0, PIC - 8, 0, PIC); fd.addColorStop(0, 'rgba(0,0,0,0)'); fd.addColorStop(1, 'rgba(0,0,0,1)'); g.fillStyle = fd; g.fillRect(0, PIC - 8, CW, 8);
+      if (!i) { const bx = k ? 1498 : 1502, by = k ? 67 : 56, rg = g.createRadialGradient(bx, by, 60, bx, by, 110); rg.addColorStop(0, 'rgba(0,0,0,1)'); rg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = rg; g.fillRect(bx - 110, 0, 220, by + 110); }
+      x.drawImage(L, 0, 0);
+    }
+    function paint(i, im, nums, car) {
       const k = st.classic ? 1 : 0, B = NB[k], W = im.naturalWidth || im.width || 1600, H = im.naturalHeight || im.height || 864, sx = W / 1600, sy = H / 864;
       const cv = cvs[i] || (cvs[i] = document.createElement('canvas')); cv.width = W; cv.height = H;
       const x = cv.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0); x.save(); x.scale(sx, sy);
+      if (car) own(x, i, k, im, car);
       const px = (X, Y) => { const d = x.getImageData(Math.round(X * sx), Math.round(Y * sy), 1, 1).data; return 'rgb(' + d[0] + ',' + d[1] + ',' + d[2] + ')'; };
       nums[i].forEach((n, b) => {
         const [x0, x1] = B.bx[b], c0 = x0 + 14, lab = Math.min(x1 - 40, B.nx[b] + 400);
@@ -224,7 +296,8 @@
       x.restore(); return cv;
     }
     function apply() {
-      const d = st.drv = drvOf(), c = Garage3D.cur, M = c && c.M, nums = numsOf(M); st.carId = M ? M.id : null; st.nums = nums;
+      const d = st.drv = drvOf(), c = Garage3D.cur, M = c && c.M, nums = numsOf(M), car = M ? carPics() : null; st.carId = M ? M.id : null; st.nums = nums;
+      st.carKey = car ? car.key : null; st.own = !!car;
       st.screens.forEach((pm, i) => { const t3 = pm.userData.map3d, t = texAt(SCREEN(i, st.classic, d), t3);
         let m = t;
         const ready = (im) => !!im && (im.complete !== undefined ? im.complete && im.naturalWidth > 0 : im.width > 0);   // (a picture loaded, or the built one: a canvas or bitmap)
@@ -233,14 +306,15 @@
           for (const k of ['flipY', 'anisotropy', 'wrapS', 'wrapT', 'minFilter', 'magFilter', 'generateMipmaps']) ct[k] = t3[k];
           if ('colorSpace' in t3) ct.colorSpace = t3.colorSpace; if ('encoding' in t3) ct.encoding = t3.encoding;
           ct.repeat.copy(t3.repeat); ct.offset.copy(t3.offset);
-          ct.image = paint(i, t.image, nums); ct.needsUpdate = true; ct.src = t; m = ct;   // (src: the picture under the numbers, for the test)
+          ct.image = paint(i, t.image, nums, car); ct.needsUpdate = true; ct.src = t; m = ct;   // (src: the picture under the numbers, for the test)
         } else if (nums && t.image && t.image.addEventListener && !ready(t.image)) t.image.addEventListener('load', () => apply(), { once: true });
         if (pm.material.map !== m) { pm.material.map = m; pm.material.needsUpdate = true; } });
       Garage3D.redraw();
     }
     function setClassic(v) { st.classic = !!v; apply(); return st.classic; }
     // (the car changed: its drive and id checked every frame, the pictures changed or redrawn only when it is another)
-    function watch() { const c = Garage3D.cur, id = c && c.M ? c.M.id : null; if (st.screens.length && (drvOf() !== st.drv || id !== st.carId)) apply(); requestAnimationFrame(watch); }
+    function watch() { const c = Garage3D.cur, id = c && c.M ? c.M.id : null, key = c && c.spec && Garage3D.carKey ? Garage3D.carKey(c.spec) : null;
+      if (st.screens.length && (drvOf() !== st.drv || id !== st.carId || (key !== st.carKey && !Garage3D.thumbed))) apply(); requestAnimationFrame(watch); }
     const _rc = new THREE.Raycaster(), _v2 = new THREE.Vector2();
     // a tap at (x, y) css px on the canvas: on a monitor (its screen, bezel, housing, neck or base)?
     function hit(x, y) {
