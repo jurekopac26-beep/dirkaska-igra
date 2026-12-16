@@ -31,6 +31,10 @@
   const KN = typeof location === 'object' && typeof innerWidth === 'number' && innerWidth < innerHeight && ((v) => /^n[23]$/.test(v) && v)((/[?&]atlas-pokoncno=(\w+)/.exec(location.search || '') || [0, 'n3'])[1]), KD = KN === 'n2' ? 3 : 1;
   /* proposal n3 (16. 12.): the camera exactly the upright one (the landscape view's position, pitch and direction, the fov of an upright screen);
      the plan laid into the world as that camera sees it, a little wider than the screen: the places, the roads and the hill stand upright */
+  /* proposal ?atlas-narava=1 (n3 only, 16. 12.): the nature behind reshaped for the upright screen: the water away from every building (the river
+     out of the mountains bends east above the places' rows into the sea at the right edge; the sea only beyond the right column), one even
+     ridge of peaks along the top, the open roads' massif smaller and smooth; the steep faces' grain as ?atlas-hrib=1. Not the default */
+  const NAR = KN === 'n3' && /[?&]atlas-narava=1/.test(location.search || '');
   const N3D = 1.3;   /* (n3, 16. 12. pop.: the plan only a tenth wider than the screen, so the places at its edges stand whole in the picture) */
   const N3FOV = 2 * Math.atan(Math.tan(19 * Math.PI / 180) * 1.5) * 180 / Math.PI, N3AS = KN === 'n3' ? innerWidth / innerHeight / N3D : 0;
   const N3HK = .3, NQ = KN === 'n3' ? 1.6 : 1;   /* (n3: the land narrower across; N3HK its heights lower as much, NQ its picture's grain as round as the landscape's) */
@@ -48,13 +52,13 @@
   function proj(x, z) { const ry = -CY, rz = z - CZ, cy = ry * CS - rz * SN, cz = -ry * SN - rz * CS; return [(x / (cz * TY * AS) + UO) * 960, n3i((1 - cy / (cz * TY)) * 540)]; }
 
   /* ---- the land, in the plan's pixels of its footprint (the ground plane) ---- */
-  const RIVER = [[1060, -200], [1050, 120], [1030, 240], [985, 330], [962, 430], [950, 500], [935, 560], [905, 620], [915, 680], [985, 740], [1080, 790], [1190, 835], [1260, 890], [1310, 960], [1340, 1060]];
-  const SEA = [[2600, 515], [1680, 548], [1610, 600], [1640, 660], [1790, 712], [1890, 780], [1830, 850], [1650, 905], [1450, 962], [1350, 1030], [1320, 1500], [2600, 1500]];
+  const RIVER = NAR ? [[1060, -200], [1050, 120], [1030, 240], [1005, 330], [1015, 405], [1070, 462], [1250, 486], [1500, 492], [1720, 500], [1880, 545], [1990, 590], [2150, 610]] : [[1060, -200], [1050, 120], [1030, 240], [985, 330], [962, 430], [950, 500], [935, 560], [905, 620], [915, 680], [985, 740], [1080, 790], [1190, 835], [1260, 890], [1310, 960], [1340, 1060]];
+  const SEA = NAR ? [[2600, 430], [2140, 450], [2040, 540], [2050, 630], [2085, 710], [1910, 790], [1630, 822], [1430, 880], [1335, 960], [1300, 1100], [1300, 1500], [2600, 1500]] : [[2600, 515], [1680, 548], [1610, 600], [1640, 660], [1790, 712], [1890, 780], [1830, 850], [1650, 905], [1450, 962], [1350, 1030], [1320, 1500], [2600, 1500]];
   const LAKE = { u: 425, v: 455, ru: 122, rv: 26 };
-  const PEAKS = [[1290, 305, 320, 128, 20], [1250, 215, 150, 60, 8], [1640, 285, 185, 118, 18], [1690, 150, 160, 70, 12], [1990, 330, 200, 90, 15], [300, 290, 300, 90, 20], [40, 190, 220, 80, 14], [690, 300, 150, 80, 17], [900, 300, 110, 70, 18]];
-  const MASS = [1240, 360, 330, 140, 13];   // (the open roads' massif, 16. 12.: a broad hill of rock with a level, snowy top, as the plan: its footprint's centre, its half widths, its height)
+  const PEAKS = NAR ? [[-300, 110, 230, 70, 17], [40, 70, 230, 70, 21], [380, 100, 210, 60, 15], [760, 60, 220, 70, 19], [1290, 290, 250, 100, 14], [1250, 215, 150, 60, 8], [1660, 70, 230, 70, 18], [2000, 110, 230, 70, 20], [2330, 80, 220, 70, 16]] : [[1290, 305, 320, 128, 20], [1250, 215, 150, 60, 8], [1640, 285, 185, 118, 18], [1690, 150, 160, 70, 12], [1990, 330, 200, 90, 15], [300, 290, 300, 90, 20], [40, 190, 220, 80, 14], [690, 300, 150, 80, 17], [900, 300, 110, 70, 18]];
+  const MASS = NAR ? [1250, 330, 250, 105, 6] : [1240, 360, 330, 140, 13];   // (the open roads' massif, 16. 12.: a broad hill of rock with a level, snowy top, as the plan: its footprint's centre, its half widths, its height)
   function mass(u, v) { return Math.hypot((u - MASS[0]) / MASS[2], (v - MASS[1]) / MASS[3]) + (fbm(u * .018 + 4, v * .027 - 6) - .5) * .3; }   // (0 at the top, 1 at the foot; a little uneven)
-  const HORN = [1692, 352, 46, 110, 30, 12];   // (the pointed peak beside the snow hut: the footprint's centre, its half widths to the left and to the right and its half depth, its height over the massif)
+  const HORN = [1692, 352, 46, 110, 30, NAR ? 6 : 12];   // (the pointed peak beside the snow hut: the footprint's centre, its half widths to the left and to the right and its half depth, its height over the massif)
   function horn(u, v) { const du = (u - HORN[0]) / (u < HORN[0] ? HORN[2] : HORN[3]), dv = (v - HORN[1]) / HORN[4], a = Math.abs(du * .82 + dv * .57), b = Math.abs(dv * .82 - du * .57); return [a + b + (fbm(u * .03 + 8, v * .04 - 3) - .5) * .22, Math.min(a, b)]; }   // (the distance from the top, 1 at the foot; the distance from the nearest of the four ridges)
   function segD(px, py, L) {
     let best = 1e9;
@@ -66,7 +70,7 @@
   }
   function inPoly(x, y, P) { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > y) !== (P[j][1] > y) && x < (P[j][0] - P[i][0]) * (y - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; }
   const seaD = (u, v) => { const d = segD(u, v, SEA.concat([SEA[0]])); return inPoly(u, v, SEA) ? d : -d; };   // (> 0: in the sea)
-  const MTN = (v) => step(470, 235, v);
+  const MTN = NAR ? (v) => step(380, 90, v) : (v) => step(470, 235, v);   // (NAR: the slopes under the ridge low and green down to the places)
   let TERR = null;
   function terraces() { if (!TERR) { TERR = []; TERR = PLACES.filter(p => !/koca|vrh/.test(p.k)).map(p => p.id === 'trophies' ? { u: p.u, v: 377, h: 7, ru: 75, rv: 34 } : { u: p.u, v: p.v + 35, h: landH(p.u, p.v + 35, true).h, ru: 112, rv: 78 }); } return TERR; }
   function landH(u, v, raw) {   // (the height at a footprint pixel and what it is: m mountain, r river, s sea, lk lake; dr, e: the distances)
@@ -138,7 +142,7 @@
     return { fa: Math.max(mt, lo) * (1 - top) * (1 - steep) * (1 - rk), al: Math.max(mt * top * (1 - steep) * (1 - .8 * lf) * (1 - rk), gp), ra: Math.max(rk * (1 - ms) * (1 - gp), mt * clamp(Math.max(steep, top * Math.max(.8 * lf, step(tl + 3, tl + 11, hh) * .75)), 0, 1) * (1 - rk)), sa: Math.max(sa * (1 - rk), ms), rk, lf , hk: step(1, .7, hd) };
   }
   // the mountains' folds (the ground's picture): ridges, spurs and grain in the world's metres, 0 .. about 3.4
-  const HB = KN === 'n3' && /[?&]atlas-hrib=1/.test(location.search || '');   // (?atlas-hrib=1, a proposal: the steep faces' grain up the wall, not down it in streaks)
+  const HB = NAR || KN === 'n3' && /[?&]atlas-hrib=1/.test(location.search || '');   // (?atlas-hrib=1, a proposal: the steep faces' grain up the wall, not down it in streaks)
   function fold(x, z) { const a = 1 - Math.abs(2 * vnoise(x * .085 + 3, z * .11 - 7) - 1), b = 1 - Math.abs(2 * vnoise(x * .21 - 5, z * .26 + 2) - 1); const c = 1 - Math.abs(2 * vnoise(x * .47 + 11, z * .58 - 3) - 1); return a * a * a * 3 + b * b * .55 + c * .12 + vnoise(x * 1.3, z * 1.5) * .04; }
   const scr = (u, v, h) => { const fl = flat(u, v), ry = h - CY, rz = fl[1] - CZ, cy = ry * CS - rz * SN, cz = -ry * SN - rz * CS; return [(fl[0] / (cz * TY * AS) + UO) * 960, n3i((1 - cy / (cz * TY)) * 540)]; };
   // the ground's picture (2048 × 2048 over the grid's pixels): meadows, the mountains' forests, rock, snow, the sea with its beach, the lake; lit
@@ -551,7 +555,7 @@
        bounding sphere), and the far ones (beyond FAR from the camera's middle, the fog's own) as a 3-sided cone: on a phone a few pixels tall */
     const cg = new T3.ConeGeometry(1, 1, 5, 1, true); cg.translate(0, .5, 0); shadeY(T3, cg, 0, 1, .55, 1.25);   // (a fir: dark at its foot, its tip in the light)
     const cf = new T3.ConeGeometry(1, 1, 3, 1, true); cf.translate(0, .5, 0); shadeY(T3, cf, 0, 1, .55, 1.25);   // (a far fir)
-    const NP = 10000, KS = 4, FAR = 260, PIN = [];
+    const NP = NAR ? 4200 : 10000, KS = 4, FAR = 260, PIN = [];
     for (let t = 0; PIN.length < NP && t < 90000; t++) {
       const u = lerp(-420, 2340, rnd()), v = lerp(120, 480, rnd()), hh = bil(f.h, u, v), c = cover(u, v, f.h0 ? bil(f.h0, u, v) : hh, bil(f.sl, u, v), bil(f.mm, u, v), bil(f.ob, u, v), bil(f.sb, u, v));
       if (c.fa < .35 || rnd() > c.fa * 1.2 || bil(f.rd, u, v) < 20 || bil(f.sd, u, v) > -8 || bil(f.lk, u, v) < 1.2 || onDio(u, v)) continue;
@@ -693,5 +697,5 @@
     return KAT.reduce((a, k) => n[k] > n[a] ? k : a, 'circuit');
   }
 
-  window.AtlasSvet = { build, PLACES, at, CAM, toWorld, KAT, vrstaProge, kategorija, KRIZISCE, renew: mk };
+  window.AtlasSvet = { build, PLACES, at, CAM, toWorld, KAT, vrstaProge, kategorija, KRIZISCE, renew: mk, _land: (x, z) => { const p = proj(x, z); return Object.assign(landH(p[0], p[1]), { u: p[0], v: p[1] }); } };
 })();
