@@ -32,13 +32,14 @@
   const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   // a diorama's colour as the plan has it (the grass olive, the paving light grey, no pure white, less saturation): up a top face, keep a car's
   // (the cars stay light), far on the map (more light there: the paving lighter)
-  const UPN = [[0, 0], [.2, .2], [.3, .34], [.45, .38], [.95, .5]], UPF = [[0, 0], [.2, .2], [.3, .32], [.45, .42], [.95, .64]];
+  const UPN = [[0, 0], [.2, .2], [.3, .34], [.45, .38], [.95, .5]], UPF = [[0, 0], [.2, .2], [.3, .31], [.45, .4], [.95, .57]];   // (P838, 16. 12.: the map's buildings as the plan's, fuller in colour, the paving not washed out)
   function tone(r, g, b, up, keep, far) {
     let [h, s, v] = hsv(r, g, b);
     if (keep) { s *= .85; if (up && v > .5) v = .5 + (v - .5) * (far ? .4 : .12); }
     else if (s < .14) { const w = up ? pw(v, far ? UPF : UPN) : v > .74 ? .74 + (v - .74) * .55 : v, k = v > 0 ? w / v : 1; return up ? [r * k * .97, g * k, b * k * 1.04] : [r * k, g * k, b * k]; }
-    else if (h >= 60 && h < 140 && s > .2) { s *= .55; v *= .7; }
+    else if (h >= 60 && h < 140 && s > .2) { s *= far ? .68 : .55; v *= .7; }
     else if (h >= 140 && h <= 185 && s > .2) { s *= .7; v *= .7; }
+    else if (far) { s = Math.min(1, s * 1.02); if (v > .66) v = .66 + (v - .66) * .7; }   // (the map: the glass blue, the roofs and the stands in their colour)
     else { s *= .72; if (v > .6) v = .6 + (v - .6) * .55; }
     return rgb(h, s, v);
   }
