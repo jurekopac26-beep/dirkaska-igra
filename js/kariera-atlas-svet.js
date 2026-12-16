@@ -36,6 +36,8 @@
   const SEA = [[2600, 515], [1680, 548], [1610, 600], [1640, 660], [1790, 712], [1890, 780], [1830, 850], [1650, 905], [1450, 962], [1350, 1030], [1320, 1500], [2600, 1500]];
   const LAKE = { u: 425, v: 455, ru: 122, rv: 26 };
   const PEAKS = [[1290, 305, 320, 128, 20], [1250, 215, 150, 60, 8], [1640, 285, 185, 118, 18], [1690, 150, 160, 70, 12], [1990, 330, 200, 90, 15], [300, 290, 300, 90, 20], [40, 190, 220, 80, 14], [690, 300, 150, 80, 17], [900, 300, 110, 70, 18]];
+  const MASS = [1240, 360, 330, 140, 13];   // (the open roads' massif, 16. 12.: a broad hill of rock with a level, snowy top, as the plan: its footprint's centre, its half widths, its height)
+  function mass(u, v) { return Math.hypot((u - MASS[0]) / MASS[2], (v - MASS[1]) / MASS[3]) + (fbm(u * .018 + 4, v * .027 - 6) - .5) * .3; }   // (0 at the top, 1 at the foot; a little uneven)
   const HORN = [1692, 352, 46, 110, 30, 12];   // (the pointed peak beside the snow hut: the footprint's centre, its half widths to the left and to the right and its half depth, its height over the massif)
   function horn(u, v) { const du = (u - HORN[0]) / (u < HORN[0] ? HORN[2] : HORN[3]), dv = (v - HORN[1]) / HORN[4], a = Math.abs(du * .82 + dv * .57), b = Math.abs(dv * .82 - du * .57); return [a + b + (fbm(u * .03 + 8, v * .04 - 3) - .5) * .22, Math.min(a, b)]; }   // (the distance from the top, 1 at the foot; the distance from the nearest of the four ridges)
   function segD(px, py, L) {
@@ -60,6 +62,7 @@
     const dr = segD(u, v, RIVER); h = lerp(.3, h, step(22, 60 + 40 * step(.05, .5, m), dr));   // (the river's bed: flat; a valley through the mountains)
     const e = Math.hypot((u - LAKE.u) / LAKE.ru, (v - LAKE.v) / LAKE.rv) + (fbm(u * .017 + 11, v * .03 + 2) - .5) * .42; h = lerp(.2, h, step(.95, 1.5, e));
     h += 8 * Math.exp(-(((u - 1300) / 150) ** 2 + ((v - 125) / 40) ** 2)) * (1 - step(150, 168, v));   // (the open roads' top: a peak behind the hut, as the plan; the hut and its car park stay on their flat)
+    { const d = mass(u, v); if (d < 1) { const t = 1 - d * d; h += MASS[4] * Math.pow(Math.min(1, t * 1.7), 1.25) * (1 + .3 * (rg - .5)); } }   // (the massif: steep faces, a level top)
     { // (the plan's pointed peak beside the snow hut, 16. 12.: a pyramid with four ridges, a little uneven; right of the hut and its road)
       const [d, rd] = horn(u, v); if (d < 1) h += HORN[5] * Math.pow(1 - d, 1.15) * (1 + .5 * Math.max(0, 1 - 9 * rd) * d);   // (the ridges stand out of the faces lower down)
     }
@@ -114,7 +117,8 @@
     const tl = 27 + (c - .5) * 9 - ob * 13 + far * (40 - 22 * lf) - lf * (7 - tg), hh = h + (a - .5) * 3, steep = step(.5 - .1 * lf, .68 - .12 * lf, sl + (a - .5) * .1), top = step(tl - 2, tl + 2, hh);
     const sn = 29.5 + (c - .5) * 8 - sb * 6.5 - far * 5 - ob * 1 + lf * 1.5, hd = horn(u, v)[0], sa = Math.max(mt * step(sn - 1.5, sn + 3, h) * (1 - .8 * step(.46, .7, sl)), step(1, .7, hd) * (1 - .7 * step(.5, .62, a) * step(.72, .9, sl)));   // (the pointed peak: snow on its faces too, bare rock only in patches on the steepest)
     const lo = step(.3, .5, ob) * step(472, 440, v + (a - .5) * 26);   // (the open roads' lower slope: a dark fir forest down to the valley's floor, as the plan, 16. 12.)
-    return { fa: Math.max(mt, lo) * (1 - top) * (1 - steep), al: mt * top * (1 - steep) * (1 - .8 * lf), ra: mt * clamp(Math.max(steep, top * Math.max(.8 * lf, step(tl + 3, tl + 11, hh) * .75)), 0, 1), sa, lf , hk: step(1, .7, hd) };
+    const md = mass(u, v) + (a - .5) * .28, rk = step(.9, .7, md), ms = rk * step(.56, .36, md + (c - .5) * .3);   // (the open roads' massif, 16. 12.: grey rock from its forest up, snow on its level top, as the plan)
+    return { fa: Math.max(mt, lo) * (1 - top) * (1 - steep) * (1 - rk), al: mt * top * (1 - steep) * (1 - .8 * lf) * (1 - rk), ra: Math.max(rk * (1 - ms), mt * clamp(Math.max(steep, top * Math.max(.8 * lf, step(tl + 3, tl + 11, hh) * .75)), 0, 1) * (1 - rk)), sa: Math.max(sa * (1 - rk), ms), rk, lf , hk: step(1, .7, hd) };
   }
   // the mountains' folds (the ground's picture): ridges, spurs and grain in the world's metres, 0 .. about 3.4
   function fold(x, z) { const a = 1 - Math.abs(2 * vnoise(x * .085 + 3, z * .11 - 7) - 1), b = 1 - Math.abs(2 * vnoise(x * .21 - 5, z * .26 + 2) - 1); const c = 1 - Math.abs(2 * vnoise(x * .47 + 11, z * .58 - 3) - 1); return a * a * a * 3 + b * b * .55 + c * .12 + vnoise(x * 1.3, z * 1.5) * .04; }
@@ -193,7 +197,7 @@
           { const wo = B(f.ob); mix(.44 + .06 * st - .18 * wo, .46 + .05 * st - .13 * wo, .4 + .03 * st - .07 * wo, c.al); }   // (alpine grass: dry and pale; the open roads': a darker grey green, as the plan)
           { const wo = 1 - .34 * B(f.ob); mix(.35 * fc * wo, .405 * fc * wo, .385 * fc * wo, c.fa); }   // (the firs' ground: a lighter, cooler green, as the plan's forest in the haze)
           const rc = (.66 + .58 * d0 / 3.2) * (.94 + .1 * st) * (.93 + .14 * vnoise(wx * .35 + h * 1.9, h * 2.6 + wz * .2));   // (strata: thin bands along the height)
-           { const wo = B(f.ob), dk = c.lf; mix(lerp(.5 - .16 * wo, .385, dk) * rc, lerp(.485 - .13 * wo, .395, dk) * rc, lerp(.455 - .1 * wo, .385, dk) * rc, cr); }   // (the rock: pale, warm grey; the hollows a little darker)
+           { const wo = B(f.ob) * (1 - c.rk), dk = c.lf * (1 - c.rk); mix(lerp(.5 - .16 * wo, .385, dk) * rc, lerp(.485 - .13 * wo, .395, dk) * rc, lerp(.455 - .1 * wo, .385, dk) * rc, cr); }   // (the rock: pale, warm grey; the hollows a little darker)
           // the snow: whole on the tops, its edge sharp and uneven, off the steep sides, down the hollows near its line
           const sn = c.sa > .02 ? step(.27, .35, c.sa + (.5 - d0 / 3.2) * .3 + (vnoise(wx * .22 + 4, wz * .27 - 2) - .5) * .12) * (1 - step(.5, .66, 1 - ny) * (1 - .88 * c.hk)) : 0;   // (hk: the pointed peak keeps its snow on the steep faces)
           // (the dark ranges: a little snow, in thin patches on the high ledges and down the gullies)
