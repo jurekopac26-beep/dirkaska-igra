@@ -3544,7 +3544,7 @@ const Garage3D = (function () {
     // the soft shadows (navy, their strength in the alpha: a box, a round one), plain navy, white
     { const id = g.createImageData(64, 64), D = id.data, s = (t) => smooth(0, 1, t);
       for (let k = 0; k < 2; k++) { for (let j = 0; j < 64; j++) for (let i = 0; i < 64; i++) { const u = (i + 0.5) / 32 - 1, v = (j + 0.5) / 32 - 1, a = k ? 1 - smooth(0.25, 1, Math.hypot(u, v)) : s((1 - Math.abs(u)) / 0.44) * s((1 - Math.abs(v)) / 0.44), o = (j * 64 + i) * 4;
-          D[o] = 8; D[o + 1] = 26; D[o + 2] = 52; D[o + 3] = Math.round(255 * a); }
+          D[o] = 62; D[o + 1] = 38; D[o + 2] = 20; D[o + 3] = Math.round(255 * a * 0.92); }   // (N30: the wooden cabinet's shadows warm, no navy on its boards)
         g.putImageData(id, 696 + k * 72, 772); at[k ? 'shR' : 'shB'] = U(696 + k * 72, 772, 64, 64); } }
     g.fillStyle = '#16245a'; g.fillRect(848, 772, 48, 48); at.navy = U(856, 780, 32, 32); g.fillStyle = '#ffffff'; g.fillRect(912, 772, 48, 48); at.white = U(920, 780, 32, 32);
     const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return { tex: t, at };
@@ -3669,20 +3669,65 @@ const Garage3D = (function () {
         gl(METAL); discZ(g, 0, 0.15, 0.036, 0, 0.032, 14, CHR, 1); cbox(M4(0, 0.15, 0.04, 0, 0, 0.6), 0, 0, 0, 0.1, 0.016, 0.01, [0.9, 0.91, 0.93]); },
       smoke: () => { gl(PAINT); box(-0.15, 0.15, 0, 0.05, -0.05, 0.05, [0.06, 0.06, 0.07]); [[0.92, 0.92, 0.9], [0.11, 0.37, 0.84], [0.8, 0.12, 0.1], [0.93, 0.75, 0.1], [0.55, 0.3, 0.85]].forEach((c, i) => { const x = -0.12 + i * 0.06;
           gl(PAINT); cylA(g, [x, 0.15, 0], 'y', 0.024, 0.2, 10, c); gl(MATTE); cylA(g, [x, 0.26, 0], 'y', 0.017, 0.025, 8, [0.06, 0.06, 0.07]); box(x - 0.024, x + 0.024, 0.11, 0.125, -0.025, 0.025, [0.06, 0.06, 0.07]); }); } };
+    // ---- N30 (16. 12.): the back cabinets of pale birch (the confirmed proposal "les 3b") instead of the thin shelving: thick sides, a
+    // plinth and a cornice, deep drawer-like board fronts with steel pulls, a dark plank back lit warm from a strip at the back of each
+    // board; the boards' tops, the backs' plane and the bays' outer size are where they were, so every part, name, shadow, tap box and
+    // the robots' ways are the same ----
+    const OMC = (() => { const m = (a, f) => a.map(v => v * f);
+      return { FT: m([0.56, 0.48, 0.35], 1.8), FB: m([0.45, 0.375, 0.26], 1.8), IN: m([0.4, 0.33, 0.23], 1.8), CH: m([0.62, 0.66, 0.72], 1.35), CHD: m([0.45, 0.49, 0.56], 1.35), HB: m([0.63, 0.66, 0.7], 1.35), GD: m([0.4, 0.43, 0.48], 1.35),
+        BT: [0.8, 0.7, 0.52], BS: [0.55, 0.46, 0.33], TOPC: [0.7, 0.6, 0.44], ch: 0.012, fh: 0.092, th: 0.075, cb: 0.18, grain: 1.5, gw: 0.011, G0: [1, 0.86, 0.58], G1: [0.52, 0.38, 0.24], G2: [0.35, 0.25, 0.16], led: [1, 0.9, 0.68] }; })();
+    const omFrame = (k) => { const o = OMC, xi = hw - o.th, xo = hw + 0.05, xm = (xi + xo) / 2, zf = D / 2 + 0.02, zF = D / 2 + 0.008, zb = -D / 2 - 0.01, zp = -D / 2 + 0.045, CB = TOP - o.cb, ch = o.ch;
+      const mul = (a, f) => a.map(v => v * f), mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), wm = rglMid(at.white), WUV = [wm, wm, wm, wm];
+      // (a convex outline pushed along an axis: each edge's face a colour, {a: [at a0, at a1]} a blend along the axis, {e: [..]} along the edge)
+      const ex = (ax, pts, a0, a1, cols, cap) => { const V = ax === 'x' ? (p, a) => [a, p[0], p[1]] : (p, a) => [p[0], a, p[1]];
+        const n = pts.length, c = [0, 0]; for (const p of pts) { c[0] += p[0] / n; c[1] += p[1] / n; } const ins = V(c, (a0 + a1) / 2);
+        pts.forEach((p, i) => { const q = pts[(i + 1) % n], cc = cols[i % cols.length]; if (!cc) return; const A0 = V(p, a0), A1 = V(p, a1), B1 = V(q, a1), B0 = V(q, a0);
+          const C = cc.a ? [cc.a[0], cc.a[1], cc.a[1], cc.a[0]] : cc.e ? [cc.e[0], cc.e[0], cc.e[1], cc.e[1]] : [cc, cc, cc, cc];
+          // (the wood's grain: the face in strips along its length, each strip its own shade, now and then a dark line)
+          const la = Math.abs(a1 - a0), le = Math.hypot(q[0] - p[0], q[1] - p[1]), al = la >= le, nn = Math.max(1, Math.min(24, Math.ceil((al ? le : la) / o.gw))), L = (u, v, t) => u.map((w, d) => w + (v[d] - w) * t);
+          for (let j = 0; j < nn; j++) { const t0 = j / nn, t1 = (j + 1) / nn, r = (z) => { const h = Math.sin(j * 12.9898 + i * 78.233 + k * 37.719 + a0 * 5.1 + p[0] * 9.7 + z) * 43758.5453; return h - Math.floor(h); },
+              f = (1 + o.grain * 0.3 * (r(0) - 0.5)) * (r(1.7) < 0.16 * o.grain ? 0.8 : 1), Q = al ? [L(A0, B0, t0), L(A1, B1, t0), L(A1, B1, t1), L(A0, B0, t1)] : [L(A0, A1, t0), L(A0, A1, t1), L(B0, B1, t1), L(B0, B1, t0)],
+              K = (al ? [L(C[0], C[3], t0), L(C[1], C[2], t0), L(C[1], C[2], t1), L(C[0], C[3], t1)] : [L(C[0], C[1], t0), L(C[0], C[1], t1), L(C[3], C[2], t1), L(C[3], C[2], t0)]).map(c => c.map(v => v * f));
+            g.quadO(Q[0], Q[1], Q[2], Q[3], null, ins, null, K); } });
+        if (cap) for (const a of [a0, a1]) { const ii = V(c, a0 + a1 - a), cl = cap.a ? cap.a[a === a0 ? 0 : 1] : cap; for (let i = 1; i < n - 1; i++) g.triO(V(pts[0], a), V(pts[i], a), V(pts[i + 1], a), cl, ii, cl, cl); } };
+      const lite = (a, b, c, d, col, ins, cols) => A.quadO(a, b, c, d, col, ins, WUV, cols);
+      const rivet = (x, y, z, r, col) => { cone2(g, [x, y, z], [x, y, z + 0.005], r * 1.15, r, 8, mul(col, 0.8), true); discZ(g, x, y, z + 0.005, 0, r, 8, col, 1); };
+      // the sides: thick panels, their front edges chamfered, a little proud of the boards' fronts; an end bay's outer face a raised panel; steel rivets down the fronts
+      for (const s of [-1, 1]) { gl(MATTE); const X = (x) => s * x, body = { a: [o.FB, o.FT] }, inner = { a: [mul(o.IN, 0.72), o.IN] };
+        ex('y', [[X(xi), zb], [X(xo), zb], [X(xo), zf - ch], [X(xo - ch), zf], [X(xi + ch), zf], [X(xi), zf - ch]], 0, CB, [o.FB, body, o.CHD, body, o.CH, inner]);
+        if ((k === 0 && s < 0) || (k === 4 && s > 0)) { const x0 = X(xo), x1 = X(xo + 0.008); ex('x', [[0.16, -D / 2 + 0.07], [0.16, D / 2 - 0.07], [CB - 0.12, D / 2 - 0.07], [CB - 0.12, -D / 2 + 0.07]], Math.min(x0, x1), Math.max(x0, x1), [o.FB, mix(o.FB, o.FT, 0.5), o.CH, mix(o.FB, o.FT, 0.5)], { a: s < 0 ? [mix(o.FB, o.FT, 0.6), o.FB] : [o.FB, mix(o.FB, o.FT, 0.6)] }); }
+        gl(METAL); for (let y = 0.2; y < CB - 0.1; y += 0.215) rivet(X(xm), y, zf, 0.008, [0.74, 0.77, 0.82]);
+      }
+      // the foot: a set-back kick board, the plinth (a step out in front of it), the cornice on top (the top board where the wings stand at its old height)
+      gl(MATTE); box(-xi, xi, 0, 0.028, -D / 2, D / 2 - 0.03, mul(o.IN, 0.7), mul(o.IN, 0.7));
+      ex('x', [[0, D / 2 - 0.03], [0, zf + 0.04], [0.052, zf + 0.04], [0.0775, zf + 0.014], [0.0775, D / 2 - 0.03]], -xo, xo, [null, { e: [mul(o.FB, 0.8), o.FT] }, o.CH, o.BT, null], o.FB);
+      ex('x', [[CB, zb], [CB, zf], [CB + 0.035, zf + 0.045], [top - 0.03, zf + 0.045], [top, zf + 0.02], [top, zb]], -xo, xo, [mul(o.IN, 0.75), o.CHD, { e: [o.FB, o.FT] }, o.CH, o.TOPC, o.FB], o.FB);
+      // the boards (tops at their old height), their fronts (a drawer-like face, a steel pull), the light strips
+      LV.forEach((y, i) => { const yT = y + 0.0175, fh = i ? o.fh : 0.045, y0 = yT - fh, yN = i < 3 ? LV[i + 1] + 0.0175 - o.fh : CB;
+        gl(SATIN); box(-xi, xi, y - 0.0175, yT, -D / 2, D / 2 - 0.012, o.BS, o.BT);
+        gl(MATTE); ex('x', [[y0, D / 2 - 0.02], [y0, zF], [yT - ch, zF], [yT, zF - ch], [yT, D / 2 - 0.02]], -xi, xi, [mul(o.IN, 0.6), { e: [o.FB, o.FT] }, o.CH, o.BT, null]);
+        if (i) { gl(METAL); const yc = y0 + fh * 0.46, w = 0.5; cone2(g, [-w, yc, zF + 0.024], [w, yc, zF + 0.024], 0.0105, 0.0105, 8, o.HB); for (const x of [-w + 0.1, w - 0.1]) box(x - 0.012, x + 0.012, yc - 0.008, yc + 0.008, zF, zF + 0.022, o.GD, o.GD);
+          gl(MATTE); for (const x of [-xi + 0.03, xi - 0.03]) rivet(x, yc, zF, 0.007, [0.74, 0.77, 0.82]); }
+        // (the strip under the board above shines down, the one at the back of the board up the back)
+        lite([-xi + 0.03, yN - 0.0005, D / 2 - 0.075], [xi - 0.03, yN - 0.0005, D / 2 - 0.075], [xi - 0.03, yN - 0.0005, D / 2 - 0.045], [-xi + 0.03, yN - 0.0005, D / 2 - 0.045], o.led, [0, yN + 1, 0]);
+        gl(MATTE); ex('x', [[yT, zp], [yT, zp + 0.034], [yT + 0.012, zp + 0.034], [yT + 0.026, zp + 0.012], [yT + 0.026, zp]], -xi, xi, [null, o.IN, null, o.IN, null]);
+        lite([-xi, yT + 0.0125, zp + 0.0345], [xi, yT + 0.0125, zp + 0.0345], [xi, yT + 0.0265, zp + 0.0125], [-xi, yT + 0.0265, zp + 0.0125], o.led, [0, yT, zp]);
+        // the back: dark stained wood lit from below by its strip (bright by the strip, deeper above and by the sides); the niche's side walls in the strip's light
+        const yB = i < 3 ? LV[i + 1] - 0.0175 : CB, ins = [0, yT, zp - 1];
+        for (const s of [-1, 1]) { const x = s * (xi - 0.0006), cb = mul(o.G1, 0.6), cf = mul(o.G2, 0.4); lite([x, yT, zp], [x, yT, D / 2 - 0.02], [x, yB, D / 2 - 0.02], [x, yB, zp], null, [0, (yT + yB) / 2, 0], [cb, cf, mul(cf, 0.8), mul(cb, 0.8)]); }
+        { const xs = [-xi, -xi + 0.2, xi - 0.2, xi], ys = [yT, yT + 0.17, yB], cs = [o.G0, o.G1, o.G2];
+          for (let a = 0; a < 3; a++) for (let b = 0; b < 2; b++) { const f0 = a === 0 ? 0.74 : 1, f1 = a === 2 ? 0.74 : 1;
+            A.quadO([xs[a], ys[b], zp], [xs[a + 1], ys[b], zp], [xs[a + 1], ys[b + 1], zp], [xs[a], ys[b + 1], zp], null, ins, WUV, [mul(cs[b], f0), mul(cs[b], f1), mul(cs[b + 1], f1), mul(cs[b + 1], f0)]); } }
+        // (the corners' shade: on the board along both sides, soft)
+        { const q = at.shB, vm = (q.v0 + q.v1) / 2, ue = q.u0, um = q.u0 + (q.u1 - q.u0) * 0.2; for (const s of [-1, 1]) SH.quadO([s * xi, yT + 0.001, D / 2 - 0.03], [s * (xi - 0.13), yT + 0.001, D / 2 - 0.03], [s * (xi - 0.13), yT + 0.001, zp], [s * xi, yT + 0.001, zp], [1, 1, 1], [0, yT - 1, 0], [[um, vm], [ue, vm], [ue, vm], [um, vm]]); }
+      });
+    };
     // ---- the five bays ----
     RGL.bays = rglBays();
     RGL.pcs = {}; RGL.ret = [];
     RGL.items = []; RGL.bays.forEach((b, k) => { const v0 = g.P.length / 3, a0 = A.P.length / 3, s0 = SH.P.length / 3, its = []; RGL.cb = k;
-      // the frame: the boards and their lips, the top board, the back, the posts (the front ones' slots)
-      gl(SATIN); for (const y of LV.concat([TOP - 0.02])) box(-hw - 0.03, hw + 0.03, y - 0.0175, y + 0.0175, -D / 2, D / 2, BD, BDT);
-      gl(PAINT); for (const y of LV.concat([TOP - 0.04])) box(-hw - 0.03, hw + 0.03, y - 0.035, y + 0.015, D / 2 - 0.015, D / 2 + 0.015, NV);
-      box(-hw, hw, 0, BT, -D / 2 - 0.01, -D / 2 + 0.01, BK);
-      for (const x of [-hw, hw]) for (const z of [-D / 2 + 0.03, D / 2 - 0.03]) { box(x - 0.03, x + 0.03, 0, TOP - 0.0375, z - 0.025, z + 0.025, NV);
-        if (z > 0) for (let y = 0.15; y < TOP - 0.15; y += 0.12) g.quadO([x - 0.01, y - 0.025, z + 0.0255], [x + 0.01, y - 0.025, z + 0.0255], [x + 0.01, y + 0.025, z + 0.0255], [x - 0.01, y + 0.025, z + 0.0255], HOLE, [x, y, z]); }
-      // the backs (each storey's band: the bay's width and 5 cm behind its posts where a bay stands next to it), the storeys' shades
-      { const q = at.back, Wm = L - 0.01, eL = k > 0 ? 0.05 : 0, eR = k < 4 ? 0.05 : 0, xa = -Wm / 2 - eL, xb = Wm / 2 + eR, ua = q.u0 + (xa + q.Wf / 2) / q.Wf * (q.u1 - q.u0), ub = q.u0 + (xb + q.Wf / 2) / q.Wf * (q.u1 - q.u0), z = -D / 2 + 0.045, BL = hexRgb(0x8fd0f5);
-        [0.78, 0.86, 0.94, 0.98].forEach((f, i) => { const y0 = LV[i] + 0.02, y1 = (i < 3 ? LV[i + 1] - 0.01 : BT + 0.01) - 0.01, c = BL.map(v => v * f * RGL.backK);
-          aq([xa, y0, z], [xb, y0, z], [xb, y1, z], [xa, y1, z], q, c, [0, (y0 + y1) / 2, z - 1], false, [[ua, q.v0], [ub, q.v0], [ub, q.v1], [ua, q.v1]]); }); }
+      // the frame: the cabinet (N30)
+      omFrame(k);
       const yA = LV[0] + 0.0175, yB = LV[1] + 0.0175, yC = LV[2] + 0.0175, yD = LV[3] + 0.0175, WMAX = 2 * (hw - 0.08);
       // A: a tyre set (four standing in a row, the set a little smaller in its storey as the concept's; RGL.ty apart, so the far arm's
       // gripper fits between two of them with 5 cm to spare: the board takes the new tyres from places 3 and 2 too)
