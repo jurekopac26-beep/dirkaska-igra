@@ -262,7 +262,7 @@ try {
         const src = [...document.querySelectorAll('#g-menu [data-tile] .pi img.pt')].map(q => q.src), n0 = __garage.partPics.n; __garage.closeMenu(); __garage.openMenu({ el: 'zarometi', key: 'drw:zarometi' });
         const r = { tiles: document.querySelectorAll('#g-menu [data-tile]').length, pics: src.length, diff: new Set(src).size, again: document.querySelectorAll('#g-menu [data-tile] .pi img.pt').length, drawn: __garage.partPics.n - n0, q: __garage.partPics.q }; __garage.closeMenu(); return r; });
       T.check('N12 the lamps\' menu: every tile its own picture drawn from the 3D part (all different), kept (opened again: there at once, none drawn again)', pp.tiles >= 4 && pp.pics === pp.tiles && pp.diff === pp.tiles && pp.again === pp.tiles && pp.drawn === 0 && pp.q === 0, JSON.stringify(pp)); }
-    const lampBuy = async (n) => { await page.evaluate((n) => { __garage.openMenu({ el: 'zarometi', key: 'drw:zarometi', sel: n ? __garage.findOpt('zarometi', n) : null }); document.querySelector('#g-menu [data-mact="' + (n ? 'buy' : 'stock') + '"]').click(); }, n);
+    const lampBuy = async (n) => { await page.evaluate((n) => { __garage.openMenu({ el: 'zarometi', key: 'drw:zarometi', sel: n ? __garage.findOpt('zarometi', n) : null }); if (!n) document.querySelector('#g-menu [data-tile="0,-1"]').click(); document.querySelector('#g-menu [data-mact="' + (n ? 'buy' : 'stock') + '"]').click(); }, n);
       const r = await run(), f = await fitOf(), u = await ui(); return { r, f, u: { money: u.S.money, parts: u.S.cars.kozorog.parts } }; };
     const l1 = await lampBuy('LED');
     T.check('the LED head lamps on a car that draws its lamps as parts of their own (the KOZOROG), by their plan\'s last plate (podaljsek): roka 1 the old one out onto the bonnet, the drawer out, roka 2\'s podaljšek into it for the new one, handed to roka 1 over the car, pushed in and screwed while roka 2 holds it, the far lamp the same, the old one into the drawer, the lights tried, KONČANO',
@@ -272,6 +272,24 @@ try {
     const l3 = await lampBuy(null);
     T.check('↺ SERIJSKO: the stock ones out of the drawer (the cell next to the yellow ones\'), the yellow ones into their own; no lamp on the car\'s parts any more',
       lampOk(l3.f) && l3.f.lamp.kO === 1 && l3.f.lamp.kN === 2 && /serijsko/i.test(l3.f.chip) && l3.r.t <= 11.2 && !l3.u.parts.zarometi, JSON.stringify(l3));
+    // (P858, možnost A: predal z lučmi = pladenj iz predala s 4 vrstami dela, brez zavihkov: serijska »✓ imaš«, tri za nakup s sliko,
+    // imenom in ceno; že kupljeni (LED, Rally zgoraj) »✓ imaš«; Xenon: kupljen s kovanci, nameščen, shranjen pri tem avtu, ne pri drugih)
+    { const d4 = () => page.evaluate(() => { const m = document.getElementById('g-menu'); return { d4: m.classList.contains('d4'), on: m.classList.contains('on'), tabs: m.querySelectorAll('.g-mt button').length,
+        tiles: [...m.querySelectorAll('.g-tl')].map(b => ({ n: b.querySelector('b').textContent, p: b.querySelector('i').textContent.replace(/\u00a0/g, ' ').trim(), sel: b.classList.contains('sel'), fit: b.classList.contains('fit'), pic: !!b.querySelector('.pi').firstChild })),
+        buy: m.querySelector('.buy').textContent.replace(/\u00a0/g, ' '), tr: getComputedStyle(m).transitionDuration }; });
+      const names = async (el) => { await page.evaluate((el) => __garage.openMenu({ el, key: 'drw:' + el }), el); const r = await d4(); await page.evaluate(() => __garage.closeMenu()); return r.tiles.map(q => q.n + ' ' + q.p).join('|'); };
+      const others = [await names('luc_pod_avtom'), await names('zadnje_luci'), await names('zmigavci')];
+      await page.evaluate(() => __garage.openMenu({ el: 'zarometi', key: 'drw:zarometi' })); const a = await d4(), u0 = await ui();
+      await page.evaluate(() => document.querySelector('#g-menu [data-d4="1"]').click()); const b = await d4();
+      await page.evaluate(() => document.querySelector('#g-menu [data-mact="buy"]').click()); const r = await run(), u1 = await ui();
+      await page.evaluate(() => __garage.openMenu({ el: 'zarometi', key: 'drw:zarometi' })); const c = await d4(); await page.evaluate(() => __garage.closeMenu());
+      const xe = await page.evaluate(() => __garage.findOpt('zarometi', 'Bi-LED')), got = u1.S.cars.kozorog.parts.zarometi;
+      T.check('P858 the head lamps\' drawer: a tray of four kinds, no tabs (Halogen ✓ imaš and fitted, Xenon 4.000, LED and Rally bought above: ✓ imaš), each with a picture; Xenon chosen: KUPI IN NAMESTI · 4.000; bought with the coins, fitted, kept with this car only; the tray out in 0,35 s',
+        a.d4 && a.on && a.tabs === 0 && a.tiles.length === 4 && a.tiles.map(q => q.n).join() === 'Halogen,Xenon,LED,Rally' && /imaš/i.test(a.tiles[0].p) && a.tiles[0].sel && a.tiles[0].fit && /^4\.000/.test(a.tiles[1].p) && /imaš/i.test(a.tiles[2].p) && /imaš/i.test(a.tiles[3].p) && a.tiles.every(q => q.pic)
+        && /0\.35s/.test(a.tr) && b.tiles[1].sel && !b.tiles[0].sel && /KUPI IN NAMESTI · 4\.000/.test(b.buy) && u0.S.money - u1.S.money === 4000 && !!got && got[0] === xe[0] && got[1] === xe[1] && /KONČANO/.test((await fitOf()).chip)
+        && c.tiles[1].fit && /imaš/i.test(c.tiles[1].p) && /NAMEŠČENO/.test(c.buy) && Object.keys(u1.S.cars).every(id => id === 'kozorog' || !(u1.S.cars[id].parts || {}).zarometi), JSON.stringify({ a, b: b.buy, c: c.tiles[1], paid: u0.S.money - u1.S.money, got, t: r.t }));
+      T.check('P858 the other three drawers: four kinds each, the car\'s own first (✓ imaš), three to buy by their prices',
+        /^Brez ✓ imaš\|Enobarvna 2\.000[^|]*\|Barvna RGB 4\.000[^|]*\|Tekoča mavrica 6\.000/i.test(others[0]) && /^Žarnice ✓ imaš\|LED 3\.000[^|]*\|LED-trak 6\.000[^|]*\|OLED 9\.000/i.test(others[1]) && /^Oranžne žarnice ✓ imaš\|Prozorni 1\.500[^|]*\|LED 3\.000[^|]*\|Tekoči 5\.000/i.test(others[2]), JSON.stringify(others)); }
     // (the grille by the head lamps' template (podaljšek): the old one out onto the bonnet, the new one out of the drawer on roka 2's
     // podaljšek, handed over, pushed in and screwed; no far one (the grille: one part), no lights; or, on a car that does not draw it as
     // a part of its own, as before (the drawer, the trolley))

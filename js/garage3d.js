@@ -9246,11 +9246,11 @@ const Garage3D = (function () {
   // to draw alone, no bonnet to open): the car itself in its colour, the picture on the place the part goes (its nose, its tail, its
   // deck, a front wheel, its side), not the Kolibri's part)
   function partThumb(M, el, n, color, s) {
-    if (!Render.deliMesh || !n) return null; s = s || 88; let sc0 = null;
+    if (!Render.deliMesh || (!n && M.kit)) return null; s = s || 88;   // (n 0: the car's own part, P858) let sc0 = null;
     let g = null; if (M.kit) { try { g = Render.deliMesh(M, el, n, color); } catch (_) { g = null; } if (!g) return null; }
     let w = new THREE.Group(); const b = new THREE.Box3(), own = [], onWheel = PART_AT.wheels.includes(el) || PART_AT.wheel.includes(el), wheel = M.kit ? PART_AT.wheels.includes(el) : onWheel;
     if (!M.kit) {
-      let cv = null; try { cv = makeCar({ M, color, deli: { [el]: n }, cond: { clean: 1, body: 1, engine: 1 }, upg: {} }); } catch (_) { cv = null; } if (!cv) return null;
+      let cv = null; try { cv = makeCar({ M, color, deli: n ? { [el]: n } : {}, cond: { clean: 1, body: 1, engine: 1 }, upg: {} }); } catch (_) { cv = null; } if (!cv) return null;
       sc0 = cv; w = cv.root; w.position.set(0, 0, 0); w.rotation.set(0, 0, 0); w.updateMatrixWorld(true); if (cv.v.blob) cv.v.blob.visible = false;
       const B = new THREE.Box3().setFromObject(cv.v.body || w), L = B.max.x - B.min.x, H = B.max.y - B.min.y, rw = M.rw || 0.32;
       if (onWheel) { const xa = M.a != null ? M.a : B.max.x - L * 0.2, r = rw * 1.25; b.set(new V3(xa - r, 0, B.max.z - 0.3), new V3(xa + r, 2 * r, B.max.z)); }
