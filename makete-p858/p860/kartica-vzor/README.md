@@ -16,3 +16,8 @@
 - Avti so neposredni izrisi modelov iz igre (pico, miska, p206, kolibri), brez naknadnega barvanja; barve iz igre (paleta garaže in barve kariere: miska svetlo modra, kolibri rumen); emblem na maski kolibrija je zakrit.
 - Ozadje bližje vzorcu: nižje in širše daljne planote v modro-vijoličasti meglici, kopasti oblaki ob obzorju, grmovje in drevesa po ravnici, prašna rdeča tla.
 - Orodje: `orodja/slika3.py` (`python3 slika3.py c4/ pico,miska,p206,kolibri 0.54 izhod.png`).
+
+## v4 (16. 12.)
+- Avti: pravi modeli iz igre (pico, miska, p206, kolibri), izris s `orodja/shots4.mjs`: šibkejši zrcalni odsev laka (brez belih lis na strehah), topla okolica v odsevih, brez znaka na maski.
+- Mehke sence: široka mehka senca + temnejši stik pod kolesi; prah za avti; mehkejši sij žarometov.
+- Ozadje (`orodja/slika4.py`): popoldansko nebo z oblaki (svetli vrhovi, rožnate sence), mehke mizaste gore v modro-vijolični meglici, redkejše akacije in baobab, zlata savana, rdečkast makadam s kamenčki.
