@@ -55,6 +55,10 @@
   const ODKLEP = 2;                                     // kariera-3: in the first three of this many cups of a stage opens the next
   const RAZRED_N = 3;                                   // kariera-4: races in a class cup
   const RAZRED_KM = 100;                                // kariera-4: the class goal »drive 100 km«
+  // the laps of a circuit's race (the user 16. 12.): stage 1 1–4, stage 5 4–8, the stages between in even steps; within a stage the
+  // shortest circuit (KROGI_KM[0] km or less) the most, the longest (KROGI_KM[1] or more) the fewest. A road, a time trial, a long track
+  // (DOLGA: one lap) keep theirs
+  const KROGI = [[1, 4], [4, 8]], KROGI_KM = [1, 7];
 
   /* ---- the economy (kariera-5). Core's race prizes stay (Core.careerPrize: the place × the length × the difficulty × the car), and the prices
      of the cars, upgrades and rent; the path adds these, each paid once. 'hitro' (option 2, chosen 20. 11.): every car in ~120 wins (the
@@ -118,6 +122,12 @@
   const prava = (d) => !!d && !d.test && !d.pending;
   // the kind: 'tt' a time trial, 'cesta' an open road, 'krog' a circuit
   const vrsta = (d) => d.timeTrial ? 'tt' : d.open ? 'cesta' : 'krog';
+  // the laps of a circuit of `L` km in stage `s` (KROGI)
+  function krogov(L, s) {
+    const p = Math.min(1, Math.max(0, (s - 1) / (STOPNJE.length - 1))), lo = KROGI[0][0] + p * (KROGI[1][0] - KROGI[0][0]), hi = KROGI[0][1] + p * (KROGI[1][1] - KROGI[0][1]);
+    const t = Math.min(1, Math.max(0, (L - KROGI_KM[0]) / (KROGI_KM[1] - KROGI_KM[0])));
+    return Math.round(hi - t * (hi - lo));
+  }
   // a track's length in km: its real length (def.realKm), else the line through its points (a road: from the point nearest the start to the
   // one nearest the finish); within ~0.5 % of Core's Track.raceLen without building the track
   function km(d) {
@@ -265,6 +275,14 @@
       stopnje.push({ n: s, name: st.name, en: { name: st.en }, diff: st.diff, pokali: cups.map(p => p.id), dogodki: dog.map(x => x.id) });
     });
     const vse = pokali.concat(razredi, posamezne), max = vse.length * 3;
+    // a circuit's laps by the event's stage (KROGI): krogi { track: laps } (a single event: its laps too); a time trial and a cup of one lap keep theirs
+    vse.forEach(o => {
+      if (o.laps || o.vrsta === 'tt' || o.kind === 'kronometer') return;
+      const k = {}; o.tracks.forEach(id => { const d = byId.get(id); if (vrsta(d) === 'krog' && L.get(id) < DOLGA) k[id] = krogov(L.get(id), o.stopnja); });
+      if (!Object.keys(k).length) return;
+      o.krogi = k; if (o.tracks.length === 1) o.laps = k[o.tracks[0]];
+      o.km = Math.round(o.tracks.reduce((a, id) => a + L.get(id) * Math.max(1, k[id] || byId.get(id).laps || 1), 0) * 10) / 10;
+    });
     const dirk = vse.reduce((a, x) => a + x.tracks.length, 0), faktor = dirk && DIRK_REF ? Math.min(1, DIRK_REF / dirk) : 1;
     // a threshold at most the stars of the stages before without their class cups (a small or odd set of tracks: every stage can open)
     const pragovi = PRAG.map((x, i) => Math.min(x, zv.slice(0, i).reduce((a, b) => a + b, 0)));   // (Matej 9. 12.: 9/20/33/46, not scaled)
@@ -402,7 +420,7 @@
   function view(car, P, cats) {
     const c = isObj(car) ? car : {}, p = cistaPot(c.pot), s = odprta(p, P), own = cats || [];
     const cup = (x) => { const o = Object.assign({ id: x.id, name: x.name, en: x.en, stopnja: x.stopnja, vrsta: x.vrsta, kind: kindOf(x), tracks: x.tracks.slice(), km: x.km, diff: x.diff, kovanci: kovanci(x, P) },
-      stanjeS(p, x, s, own)); if (x.cat) o.cat = x.cat; if (x.n) o.n = x.n; if (x.laps) o.laps = x.laps; return o; };
+      stanjeS(p, x, s, own)); if (x.cat) o.cat = x.cat; if (x.n) o.n = x.n; if (x.laps) o.laps = x.laps; if (x.krogi) o.krogi = Object.assign({}, x.krogi); return o; };
     const z = vseZvezdice(p, P), pr = P.pragovi || [];
     const stopnje = P.stopnje.map(st => {
       const ev = (st.dogodki || st.pokali).map(id => cup(cupOf(P, id)));
@@ -419,7 +437,7 @@
     };
   }
 
-  const api = { ODLOCITVE, STOPNJE, MEJE, DOLGA, NAJVEC, PRVENSTVA, LEGENDE, FINALE_N, ODKLEP, RAZRED_N, RAZRED_KM, NAGRADE, AVTO_STOPNJE,
+  const api = { ODLOCITVE, STOPNJE, MEJE, DOLGA, KROGI, KROGI_KM, krogov, NAJVEC, PRVENSTVA, LEGENDE, FINALE_N, ODKLEP, RAZRED_N, RAZRED_KM, NAGRADE, AVTO_STOPNJE,
     VELIKOST, PRAG, ZVEZDICE, DIRK_REF, RAZRED_RED, VRSTE_POS, prava, vrsta, km, celina, stopnjaProge, pot, novo, novaPot, migrate, odprta, stanje, zvezdice, kovanci,
     poPokalu, poDogodku: poPokalu, poDirki, view };
   if (typeof window !== 'undefined') window.Kariera = api;
