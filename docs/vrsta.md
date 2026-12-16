@@ -8,7 +8,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
 | Popravek rdečega `main` bae430a: `perf.test.mjs` v hitrem krogu čez vse proge (~44 min) preseže 45 min dela 1/8 | biketraveler | `popravek/perf-hitri-krog` | #1767 | v delu 15. 12.; hitri krog: perf samo 2 najtežji (perf.json) + Jezero + spremenjene proge; lokalno 4 testi OK, perf 1 min |
-| Kariera Atlas: zemljevid po načrtu in bližnji pogled na zemljevidu (P839, prej P838); kraj Airfield izbrisan (naročnik 16. 12.) | biketraveler | `kariera/zemljevid-po-nacrtu` | brez (nad 100 odprtih) | v delu 16. 12.; samo veja, na `main` šele po »ok« naročnika prek Koordinacije. Nadomešča vrstico #1770 (na `main`). |
+| Kariera Atlas: zemljevid po načrtu in bližnji pogled na zemljevidu (P840, prej P838, P839); kraj Airfield izbrisan (naročnik 16. 12.) | biketraveler | `kariera/zemljevid-po-nacrtu` | brez (nad 100 odprtih) | v delu 16. 12.; samo veja, na `main` šele po »ok« naročnika prek Koordinacije. Nadomešča vrstico #1770 (na `main`). |
 | Meni kamere (PR #1643): spoj z `main` | biketraveler | `meni/kamere-cd-2` | #1643 | v delu 11. 12. (prej croatiadata) |
 | Kamera pred štartom: brez uvoda tri oranžne lučke, kamera za avtom od daleč do običajne ob zeleni (uporabnik, 13. 12.) | jure.kopac26 | `claude/kamera-start-13-12` | #1747 | prevzem 14. 12., spori razrešeni |
 | Popravek rdečega `main` e2fa8a5: `testne-proge.test.js` (#1746 je spremenil zamrznjeni `greatalpine.test.js`); promet vozila ne na proge `test: true` | partyslo | `claude/popravek-main-greatalpine-12-13` | #1748 | v delu 13. 12. |

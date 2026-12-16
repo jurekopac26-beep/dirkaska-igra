@@ -1763,23 +1763,23 @@
     } },
     // TRUCK DEPOT (13. 12., the close view only, as the plan's picture docs/kariera-atlas/truck-depot.webp, in CLUB's manner): the hall with
     // its doors, the office at its end, the car park, the barrier and the gatehouse, two rows of vehicles (see truckNear)
-    truck: { w: 66, d: 44, nw: 68, nd: 36, az: -3, pitch: 38, s: .4, near: 1, sun: [.85, .25, 1.1, 1.9, .95, 1.2, 1.5, 0xd8e4f6], th: .22, f: (K) => truckNear(K) },   // (the close view only; nw, nd, az, pitch, sun, th: as its picture)
+    truck: { w: 66, d: 44, nw: 68, nd: 36, az: -3, pitch: 38, s: .4, near: 1, sun: [.85, .25, 1.1, 1.9, .95, 1.2, 1.5, 0xd8e4f6], th: .22, mz: 2.5, f: (K) => truckNear(K) },   // (the close view only; nw, nd, az, pitch, sun, th: as its picture)
   };
   const ALL = Object.keys(EL), IDS = ALL.filter(id => !EL[id].near), NEAR = ALL.filter(id => !EL[id].hut);   // (near: the close view only, not on the map)
 
   // one mesh of all the dioramas; pl: the places (x, y, z in the world); hAt(x, z): the land
   function build(T3, places, hAt, opt) {
     const v = (opt && opt.v) || 1, K = kit(), top = {}, info = {}, bases = [];
-    for (const id of (opt && opt.all ? ALL : IDS)) {
+    for (const id of (opt && opt.all ? ALL : opt && opt.podrobno ? ALL : IDS)) {   // (podrobno: the map draws TRUCK DEPOT's model too, mz: its place by its window)
       const pl = places.find(p => p.id === id); if (!pl) continue;
-      const e = EL[id], k = e.s || .32, cx = pl.x + (e.dx || 0), cz = pl.z + (e.dz || 4.5), W = (v === 1 && e.nw) || e.w, D = (v === 1 && e.nd) || e.d;   // (nw, nd: the close view's own slab)
+      const e = EL[id], k = e.s || .32, cx = pl.x + (e.dx || 0), cz = pl.z + (e.dz || 4.5) + (opt && opt.podrobno && !opt.all && e.mz || 0), W = (v === 1 && e.nw) || e.w, D = (v === 1 && e.nd) || e.d;   // (nw, nd: the close view's own slab)
       let mx = -1e9, mn = 1e9;
       for (let i = -1; i <= 1; i += .5) for (let j = -1; j <= 1; j += .5) { const hh = hAt(cx + i * W / 2 * k, cz + j * D / 2 * k); mx = Math.max(mx, hh); mn = Math.min(mn, hh); }
       let base = v === 2 ? hAt(cx, cz) + .08 : mx + .25, o0 = K.P.length / 3;
       K.set({ x: cx, y: base, z: cz, c: 1, s: 0, k });
       if (e.hut) { base = mx + .05; K.set({ x: cx, y: base, z: cz, c: 1, s: 0, k }); }   // (the huts: on the land, their plinths reach down the slope)
       else if (v !== 2) K.slab(W, D, null, opt && opt.flat ? 0 : (base - mn) / k + 1.5, v === 1 && e.th);   // (flat: the close view's slab on a flat lawn, no earth under it)
-      K.lod(opt && opt.far && opt.far(pl)); e.f(K, v); K.lod(false);
+      K.lod(opt && opt.far && opt.far(pl)); e.f(K, v === 2 && opt && opt.podrobno && e.sun ? 1 : v); K.lod(false);   // (podrobno: the map's places as detailed as their close views, on the land, no slab)
       while (bases.length < K.P.length / 3) bases.push(base);
       let ty = base; for (let i = o0 * 3 + 1; i < K.P.length; i += 3) ty = Math.max(ty, K.P[i]);
       top[id] = { x: cx, y: ty, z: cz }; info[id] = { verts: K.P.length / 3 - o0, base, k, x: cx, z: cz, rise: mx - mn, w: W * k, d: D * k, az: e.az, pitch: e.pitch || 38, sun: e.sun, th: (v === 1 && e.th) || .6 };
