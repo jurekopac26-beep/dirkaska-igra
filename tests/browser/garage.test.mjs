@@ -764,7 +764,7 @@ try {
       await page.mouse.click(box[0] + m.x, box[1] + m.y); await page.waitForTimeout(250); await step(60); const a = await st(); a.el = await page.evaluate(() => __garage.menu && __garage.menu.el);
       await page.evaluate(() => __garage.closeMenu()); await step(30); const b = await st(); R.push({ el, open: a, shut: b }); }
     await page.evaluate(() => { if (Garage3D.under) Garage3D.lift(); }); await step(600);
-    await page.evaluate((w) => { __garage.S.cars.kolibri.own = w.own; if (w.car !== 'kolibri') __garage.pickCar(w.car); }, was); await step(600);
+    await page.evaluate((w) => { __garage.S.cars.kolibri.own = w.own; if (w.car !== 'kolibri') __garage.pickCar(w.car); }, was); await step(600); await step(240);   // (the camera home again and at rest before the next block's measures)
     T.check(`N29, under the car: the wheels with the parts' glowing outline (${H.calls} calls, ${H.tris} triangles)`,
       H.under && H.hull.length === 2 && H.hull.every(h => h.vis && h.back && h.n > 300 && h.col === 0x4cd964) && H.hull.some(h => h.ro === 3) && H.calls <= 300 && H.tris <= 900000, JSON.stringify({ hull: H.hull, calls: H.calls }));
     T.check('N28, under the car: a part tapped, its menu open, the camera still under the car (the parts shown on the car at once too)',
