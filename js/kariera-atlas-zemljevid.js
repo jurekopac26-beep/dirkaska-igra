@@ -214,6 +214,7 @@
     c.updateMatrixWorld();
     const v = R.v3;
     if (R.fitN && !(R.nt > 0)) return layN(c);
+    const n3L = [];
     for (const m of R.marks) {
       v.set(m.pl.top.x, m.pl.top.y, m.pl.top.z); v.project(c);
       const o = C.n3 ? null : OFS[m.c.id], sx = (v.x + 1) * .5 * W + (o ? o[0] * sc : 0), sy = (1 - v.y) * .5 * H + (o ? o[1] * sc : 0), off = v.z > 1 || sx < -60 || sx > W + 60 || sy < 40 || sy > H + 200;
@@ -221,6 +222,19 @@
       m.el.style.setProperty('--pin', pin.toFixed(1) + 'px'); m.el.style.setProperty('--dx', (C.n3 ? clamp(0, 4 + 14 * sc - sx, W - 4 - m.el.offsetWidth - sx) : (DX[m.c.id] || 0) * sc).toFixed(1) + 'px');   /* (n3: a capsule at the screen's edge slides in, its pin stays) */
       m.el.style.transform = 'translate3d(' + sx.toFixed(1) + 'px,' + sy.toFixed(1) + 'px,0)';
       m.el.style.opacity = off ? '0' : ''; m.el.style.pointerEvents = off ? 'none' : ''; m.el.style.zIndex = String(Math.round(sy));
+      if (C.n3 && !off) n3L.push({ m, sx, sy, pin });
+    }
+    if (n3L.length) {   // (n3: the larger capsules (16. 12.) must not cover each other: from the bottom up, a covering one's pin grows)
+      for (const a of n3L) { const r = a.m.el.getBoundingClientRect(), b = el.getBoundingClientRect(); a.l = r.left - b.left; a.w = r.width; a.t = r.top - b.top + a.pin; a.h = r.height; }
+      const box = (a) => ({ l: a.l, r: a.l + a.w, t: a.t - a.pin, b: a.t - a.pin + a.h });
+      n3L.sort((a, b) => b.sy - a.sy);
+      const done = [];
+      for (const a of n3L) {
+        const p0 = a.pin;
+        for (let i = 0; i < 30; i++) { const B = box(a); if (!done.some(o => { const D = box(o); return B.l < D.r && D.l < B.r && B.t < D.b && D.t < B.b; })) break; a.pin += 4; }
+        if (a.pin !== p0) a.m.el.style.setProperty('--pin', a.pin.toFixed(1) + 'px');
+        done.push(a);
+      }
     }
   }
 
