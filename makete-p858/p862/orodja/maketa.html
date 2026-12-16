@@ -172,6 +172,10 @@ body{color:var(--ink);font:16px/1.4 Inter,system-ui,sans-serif;overflow-x:clip}
 .lap{position:absolute;left:12px;top:42px;height:22px;padding:0 8px;border-radius:7px;background:rgba(8,18,34,.85);display:flex;align-items:center;font:800 italic 13px Inter,sans-serif;color:#fff;white-space:nowrap}
 .pitb{position:absolute;right:12px;top:88px;min-width:48px;box-sizing:border-box;height:20px;padding:0 6px;border-radius:7px;background:#ffc928;color:#2a1a00;display:flex;align-items:center;justify-content:center;font:900 italic 11px Inter,sans-serif;letter-spacing:.3px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.4)}
 .tmin.lo{top:114px}
+.card.tr .open{background:linear-gradient(180deg,#4aa8ff,#1f6fd6);border-color:#9cd0ff;box-shadow:0 5px 0 #154a94,0 8px 22px rgba(63,155,255,.35);color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+.card.tt .open{background:linear-gradient(180deg,#3fe6bf,#13a684);border-color:#a4f3de;box-shadow:0 5px 0 #0b6b55,0 8px 22px rgba(47,224,180,.32);color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.4)}
+.card.tr .open svg,.card.tt .open svg{filter:brightness(0) invert(1) drop-shadow(0 2px 0 rgba(0,0,0,.35));opacity:1}
+.card.tr .open .dt,.card.tt .open .dt{opacity:.7}
 </style>
 
 <div class="ph">
@@ -241,7 +245,7 @@ const kmf=x=>(Math.round(x*100)/100).toFixed(2).replace(/\.?0+$/,'').replace('.'
 const fmt=x=>(x<10?x.toFixed(1):x.toFixed(1)).replace(/\.0$/,'');
 const SPD={Mali:100,'Športni':120,Klasika:120,'Superšportni':140,Dirkalni:140,'Električni':120};const spd=e=>SPD[e.c]||120;const mn=(e,k)=>'~'+Math.max(1,Math.round(k/spd(e)*60))+' min';
 const pit=`<svg width="16" height="16" viewBox="0 0 32 32"><path d="M21 3a8 8 0 0 0-7.6 10.4L3.6 23.2a3 3 0 0 0 4.2 4.2l9.8-9.8A8 8 0 0 0 28.8 9.5l-4.6 4.6-4.4-1.2-1.2-4.4 4.6-4.6A8 8 0 0 0 21 3z" fill="#ffc928"/></svg>`;
-const races=e=>e.pick?'1 race':e.r.length+' races';
+const races=e=>e.pick?'1 dirka':pl(e.r.length,'dirka','dirki','dirke','dirk');
 const flags=e=>[...new Set(e.r.map(t=>T[t][2]))];
 const ic=`<svg viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round"><path d="M9 28 15 4M23 28 17 4M16 10v3M16 17v4M16 24v3"/></svg>`;
 const fl=`<svg viewBox="0 0 32 32"><g fill="#fff"><path d="M5 5h22l-3 20H2z" opacity=".25"/><path d="M5 5h5.5l-.75 5H4.25zM16 5h5.5l-.75 5h-5.5zM9.75 10h5.5l-.75 5H9zM20.75 10h5.5l-.75 5H20zM4.25 15h5.5L9 20H3.5zM15.25 15h5.5l-.75 5h-5.5zM9 20h5.5l-.75 5h-5.5zM20 20h5.5l-.75 5H19.25z"/></g></svg>`;
@@ -277,7 +281,7 @@ const CC=[];E.forEach((e,i)=>{const c=C[cc(e)];let h='';const lkC=CP[i]&&CP[i].l
 // v8: proge neposredno v meniju, ob vsaki »Dirka« (single race) in »Na čas« (time trial)
 const O={c:null};
 // v9b: dva ločena seznama pod pokali, vsaka kartica en gumb START
-const tcard=(t,m)=>{const d=T[t];const q=PL[t+m];const pitT=!m&&!NOPIT.has(t)&&LAPS[t]>=2;return `<div class="card tc" data-t="${t}" style="--c:${m?'#4fc3ff':'#ffc928'}"><div class="art" style="background:#2b5a9a url(g/${m?'y':'w'}/${t}.webp?b) -22px -84px/auto 270px no-repeat"></div><div class="fade"></div><div class="chk"></div>
+const tcard=(t,m)=>{const d=T[t];const q=PL[t+m];const pitT=!m&&!NOPIT.has(t)&&LAPS[t]>=2;return `<div class="card tc ${m?'tt':'tr'}" data-t="${t}" style="--c:${m?'#2fe0b4':'#3f9bff'}"><div class="art" style="background:#2b5a9a url(g/${m?'y':'w'}/${t}.webp?b) -22px -84px/auto 270px no-repeat"></div><div class="fade"></div><div class="chk"></div>
   <div class="top"><div class="flag"><img src="f/${d[2]}.svg" alt=""></div></div>
   <div class="trophy">${m?stop:zast}</div><div class="tmin${pitT?' lo':''}">${mn(O,d[3]*(m?1:LAPS[t]))}</div>${pitT?'<div class="pitb">PIT STOP</div>':''}
   <div class="lap">${m?(t==='pikes'?'1 vzpon':'1 krog'):pl(LAPS[t],'krog','kroga','krogi','krogov')}</div>${prz(przT(t,m),q&&(m?q.n===3:/^1\./.test(q.best)))}
@@ -315,7 +319,7 @@ const sez=(e,cp,n)=>{const res=cp&&cp.res||[];const tot=res.reduce((a,r)=>a+ptsO
 const CP_I=cp=>Object.keys(CP).find(k=>CP[k]===cp);
 let sel=0;
 const show=i=>{const e=E[i],c=C[cc(e)];const sky=`--s1:${c[2]};--s2:${c[3]}`;sel=0;
- const meta=e.pick?`<span class="badge">${fl}1 race · 26 prog</span>${e.k==='Time trial'?'Sam na čas':'Ena dirka'} ${st(0)}`:`<span class="badge">${ic}${kmf(km(e))} km <span style="opacity:.7">·</span>${fl}${races(e)}</span>Cup ${P30?cupSt(i,e):st(0)}<span class="badge">${mn(e,km(e))} skupaj</span>`;
+ const meta=e.pick?`<span class="badge">${fl}1 dirka · 26 prog</span>${e.k==='Time trial'?'Sam na čas':'Ena dirka'} ${st(0)}`:`<span class="badge">${ic}${kmf(km(e))} km <span style="opacity:.7">·</span>${fl}${races(e)}</span>Cup ${P30?cupSt(i,e):st(0)}<span class="badge">${mn(e,km(e))} skupaj</span>`;
  const P=plan(e);const cp=CP[i];const rows=()=>P.map((p,j)=>{const t=p.t,d=T[t];const pl0=cp&&cp.res&&cp.res[j];const nx=e.k==='Cup'&&(cp?(!cp.done&&!cp.lock&&(cp.n||0)===j):j===0);const cup=e.k==='Cup';const lk=false;const on=e.pick&&j===sel;return `<li class="${lk?'lk':''}${on?' sel':''}${nx?' nx':''}" data-t="${j}"><div class="th" style="${sky}"><img src="t/${t}.webp" alt=""><div class="n">${j+1}</div></div>
    <div><div class="tn"><div class="flag"><img src="f/${d[2]}.svg" alt=""></div><span>${d[0]}, ${d[1]}</span></div>
    <div class="tl"><b>${pl(p.l,'krog','kroga','krogi','krogov')}</b> × ${kmf(d[3])} km</div><div class="bx${p.pit?' on':''}">${p.pit?pit+'obvezen boks':p.no?'brez boksov':'boks po želji'}</div></div>
