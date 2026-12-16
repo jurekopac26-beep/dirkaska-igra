@@ -3,7 +3,11 @@
    picture's azimuth and pitch, every small thing and the people, soft shadows). Built only then: this file is loaded at the first tap
    (index.html: link rel="x-lazy-script" data-lazy="atlas-blizu"), the scene at each tap, and it is gone at its close. Drawn with the map's
    own renderer (no second WebGL context), light B: the sun and the sky's direction cast shadows, the picture averaged over up to 100 frames (6 draw calls a frame), then 1 draw call.
-   window.AtlasBlizu = { build(T3, id) → { scene, cam, verts, fit(W, H, box), dispose() } | null } */
+   window.AtlasBlizu = { build(T3, id, map) → { scene, cam, verts, fit(W, H, box), draw, dispose() } | null }
+   On the map (P838, 16. 12.): build(T3, id, map), map = { x, z, hAt, cam, sun }: the same diorama built at its place on the map's own land (its slab
+   with the earth under it), lit from the map's sun, no lawn; fit() gives the camera that looks at it there with the map's field of view; draw(r, W, H,
+   box, under, f) draws the map (under.scene) and the diorama over it with one camera into the averaged picture, and shows it mixed by f with the map
+   alone (the map's own small element, under.hide(false)): the dissolve between the two models, no jump. */
 (function () {
   'use strict';
   const RAD = Math.PI / 180;
@@ -32,15 +36,15 @@
     return { tex, T: new T3.Vector4(x0, z0, 1 / (2 * R), 1 / (2 * R)), P: new T3.Vector2(.25 * k, .85) };
   }
 
-  function build(T3, id) {
+  function build(T3, id, map) {
     const E = window.AtlasElementi;
     if (!E || !(E.NEAR || []).includes(id)) return null;   // (the huts and the places without a diorama: no close view)
-    const d = E.build(T3, [{ id, x: 0, z: 0 }], () => 0, { v: 1, flat: true, all: true }), inf = d.info[id], top = d.top[id];
+    const d = map ? E.build(T3, [{ id, x: map.x, z: map.z }], map.hAt, { v: 1, all: true }) : E.build(T3, [{ id, x: 0, z: 0 }], () => 0, { v: 1, flat: true, all: true }), inf = d.info[id], top = d.top[id];
     if (!inf || !top) { d.mesh.geometry.dispose(); d.mesh.material.dispose(); return null; }
     const k = inf.k, y0 = inf.base - (inf.th || .6) * k, hw = inf.w / 2 + .4 * k, hd = inf.d / 2 + .4 * k, R0 = Math.hypot(hw, hd, top.y - y0);
     const ao = bakeAo(T3, d, inf, hw, hd);
     const aoW = { value: .4 };   // (k11, B: the walls' darkening down to the ground, js/kariera-atlas-elementi.js; 0 with the sky's shadows)
-    { const m = d.mesh.material, ob = m.onBeforeCompile, f = ob.toString() + 'ao-k11b' + (m.userData.glow ? '-glow' : ''); m.userData.ao = ao; m.customProgramCacheKey = () => f;   // (its own program: the map's has no contact shadows)
+    { const m = d.mesh.material, ob = m.onBeforeCompile, f = ob.toString() + 'ao-k11b' + (map ? '-map' : '') + (m.userData.glow ? '-glow' : ''); m.userData.ao = ao; m.customProgramCacheKey = () => f;   // (its own program: the map's has no contact shadows)
       /* k11, B: each light its own shadow (r128's Lambert multiplies the sum of the lights by all the shadows): directionalLights[ 1 ], the sky's
          direction, apart in its own varying, times its own shadow */
       m.onBeforeCompile = (sh) => {
@@ -67,6 +71,7 @@
     const sun = new T3.DirectionalLight(0xfff0dc, sn[3] || 1);   // (low, ~32°: the shadows long, as the plan's; as bright on the tops)
     sun.position.set(inf.x + (fx * sn[0] - rx * sn[1]) * R0 * 2, y0 + R0 * sn[2], inf.z + (fz * sn[0] - rz * sn[1]) * R0 * 2);
     sun.target.position.set(inf.x, y0, inf.z); scene.add(sun, sun.target);
+    if (map && map.sun) { const q = new T3.Vector3(map.sun[0], map.sun[1], map.sun[2]).normalize(); sun.position.copy(sun.target.position).addScaledVector(q, R0 * 3); }   // (on the map: the map's own sun, its shadows the way the land's fall)
     sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0008; sun.shadow.normalBias = .02;
     sun.shadow.radius = sn[6] || 3;   // (softer edges; js/kariera-atlas-zemljevid.js: PCF, which reads the radius)
     const sc = sun.shadow.camera, S = R0 * 1.25; sc.left = -S; sc.right = S; sc.top = S; sc.bottom = -S; sc.near = R0 * .5; sc.far = R0 * 6; sc.updateProjectionMatrix();
@@ -92,23 +97,23 @@
         '}', '#pragma unroll_loop_end', '#endif',
         'gl_FragColor = vec4( color, 1. - (1. - aL * uS) * (1. - aoG * texture2D(aoM, (vXZ - aoT.xy) * aoT.zw).g) );'].join('\n'));
     };
-    lawn.rotation.x = -Math.PI / 2; lawn.position.set(inf.x, y0, inf.z); lawn.receiveShadow = true; scene.add(lawn);
+    lawn.rotation.x = -Math.PI / 2; lawn.position.set(inf.x, y0, inf.z); lawn.receiveShadow = true; if (!map) scene.add(lawn);   // (on the map the land itself is round the slab)
     const cam = new T3.PerspectiveCamera(30, 1, .1, 100), tgt = new T3.Vector3(inf.x, (y0 + top.y) / 2, inf.z), v = new T3.Vector3();
     const dir = new T3.Vector3(Math.sin(a) * Math.cos(th), Math.sin(th), Math.cos(a) * Math.cos(th));
-    const corners = [];
+    const corners = [], out = { D: 0 }, MAPK = [.74, .7];   // (on the map the place fills less of the free part: its land round it in the picture)
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) for (const yy of [y0, top.y]) corners.push(new T3.Vector3(inf.x + sx * hw, yy, inf.z + sz * hd));
     // the camera: the picture's view, the slab filling the free part of the screen (box: left of the list, or above it)
     function fit(W, H, box) {
-      const b = box || { x0: 0, y0: 0, x1: W, y1: H }, bw = Math.max(40, (b.x1 - b.x0) * .93), bh = Math.max(40, (b.y1 - b.y0) * .9);
-      cam.aspect = W / H; cam.clearViewOffset();
+      const b = box || { x0: 0, y0: 0, x1: W, y1: H }, bw = Math.max(40, (b.x1 - b.x0) * (map ? MAPK[0] : .93)), bh = Math.max(40, (b.y1 - b.y0) * (map ? MAPK[1] : .9));
+      cam.aspect = W / H; cam.clearViewOffset(); if (map && map.cam) cam.fov = map.cam.fov;
       let D = R0 / Math.tan(15 * RAD), x0 = 0, x1 = 0, ya = 0, yb = 0;
       const look = () => {
-        cam.position.copy(tgt).addScaledVector(dir, D); cam.near = D * .1; cam.far = D * 4; cam.lookAt(tgt); cam.updateMatrixWorld(); cam.updateProjectionMatrix();
+        cam.position.copy(tgt).addScaledVector(dir, D); cam.near = map ? Math.max(.5, D * .05) : D * .1; cam.far = map ? 900 : D * 4; cam.lookAt(tgt); cam.updateMatrixWorld(); cam.updateProjectionMatrix();
         x0 = ya = 1e9; x1 = yb = -1e9;
         for (const p of corners) { v.copy(p).project(cam); const px = (v.x + 1) * .5 * W, py = (1 - v.y) * .5 * H; x0 = Math.min(x0, px); x1 = Math.max(x1, px); ya = Math.min(ya, py); yb = Math.max(yb, py); }
       };
       for (let i = 0; i < 4; i++) { look(); D *= Math.max((x1 - x0) / bw, (yb - ya) / bh); }
-      look();
+      look(); out.D = D;
       cam.setViewOffset(W, H, (x0 + x1) / 2 - (b.x0 + b.x1) / 2, (ya + yb) / 2 - (b.y0 + b.y1) / 2, W, H);
     }
     /* the progressive picture (k11, B): opt.n frames, each with the sun somewhere in its disc (opt.sun degrees across), one sky direction
@@ -120,7 +125,7 @@
     const hal = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; };
     t1.crossVectors(sd, new T3.Vector3(0, 1, 0)).normalize(); t2.crossVectors(t1, sd).normalize();
     let acc = null, myY = .5;
-    function reset(r, bw, bh, key) {
+    function reset(r, bw, bh, key, W, H, box, under) {
       if (!acc) {
         const o = { type: T3.HalfFloatType, format: T3.RGBAFormat, minFilter: T3.NearestFilter, magFilter: T3.NearestFilter, generateMipmaps: false, stencilBuffer: false };
         const f = Object.assign({}, o, { type: r.capabilities.isWebGL2 ? T3.FloatType : T3.HalfFloatType, depthBuffer: false });
@@ -131,18 +136,24 @@
         acc.show = new T3.ShaderMaterial(Object.assign({ uniforms: { tA: { value: null } }, vertexShader: vs,   // (un-premultiplied, tone-mapped, premultiplied again: the canvas's alpha over the page's olive)
           fragmentShader: 'uniform sampler2D tA;\nvarying vec2 vUv;\nvoid main() { vec4 a = texture2D( tA, vUv ); float al = clamp( a.a, 0., 1. );\ngl_FragColor = vec4( a.a > 1e-4 ? a.rgb / a.a : vec3( 0. ), 1. );\n#include <tonemapping_fragment>\ngl_FragColor = vec4( gl_FragColor.rgb * al, al ); }' }, q));
         acc.q = new T3.Mesh(new T3.PlaneGeometry(2, 2), acc.mix); acc.q.frustumCulled = false; acc.qs.add(acc.q);
-      } else { acc.s.setSize(bw, bh); acc.a.setSize(bw, bh); acc.b.setSize(bw, bh); }
+        if (under) {   // (on the map: the map alone kept beside the averaged picture, the two mixed on the screen; both already tone-mapped)
+          acc.m = new T3.WebGLRenderTarget(bw, bh, o);
+          acc.showM = new T3.ShaderMaterial(Object.assign({ uniforms: { tA: { value: null }, tM: { value: null }, f: { value: 1 } }, vertexShader: vs, toneMapped: false,
+            fragmentShader: 'uniform sampler2D tA;\nuniform sampler2D tM;\nuniform float f;\nvarying vec2 vUv;\nvoid main() { gl_FragColor = mix( texture2D( tM, vUv ), texture2D( tA, vUv ), f ); }' }, q));
+        }
+      } else { acc.s.setSize(bw, bh); acc.a.setSize(bw, bh); acc.b.setSize(bw, bh); if (acc.m) acc.m.setSize(bw, bh); }
+      if (under) { fit(W, H, box); under.hide(false); r.setRenderTarget(acc.m); r.render(under.scene, cam); r.setRenderTarget(null); under.hide(true); }
       SKY.length = 0;
       for (let i = 0; i < opt.n; i++) { const y = (.5 + (i + 1) / G) % 1, p = 2 * Math.PI * ((.5 + (i + 1) / (G * G)) % 1), s = Math.sqrt(1 - y * y); SKY.push([s * Math.cos(p), y, s * Math.sin(p)]); }
       myY = SKY.reduce((s, x) => s + x[1], 0) / SKY.length;
       aoG.value = opt.ao ? 1 : 0; ao.P.y = opt.ao ? .85 : 0; aoW.value = opt.ao ? .4 : 0; hemi.color.setRGB(0, 0, 0);
       acc.n = 0; acc.key = key;
     }
-    function draw(r, W, H, box) {
+    function draw(r, W, H, box, under, f) {
       const pr = r.getPixelRatio(), bw = Math.floor(W * pr), bh = Math.floor(H * pr), b = box || { x0: 0, y0: 0, x1: W, y1: H };
       const key = [bw, bh, opt.n, opt.ao, b.x0, b.y0, b.x1, b.y1].map(String).join();
-      if (!acc || acc.key !== key) reset(r, bw, bh, key);
-      if (acc.n < SKY.length) {
+      if (!acc || acc.key !== key) reset(r, bw, bh, key, W, H, box, under);
+      for (let todo = under ? (acc.n ? 2 : 4) : 1; todo > 0 && acc.n < SKY.length; todo--) {   // (on the map two frames a tick, four at first: the picture calm sooner)
         const i = acc.n, vw = (fit(W, H, box), cam.view);
         cam.setViewOffset(vw.fullWidth, vw.fullHeight, vw.offsetX + (hal(i + 1, 5) - .5) / pr, vw.offsetY + (hal(i + 1, 7) - .5) / pr, vw.width, vw.height);
         const ra = Math.tan(opt.sun / 2 * RAD) * Math.sqrt(hal(i + 1, 2)), ph = 2 * Math.PI * hal(i + 1, 3);
@@ -150,23 +161,26 @@
         sun.position.copy(sun.target.position).addScaledVector(v, sunDist);
         const k = SKY[i]; sky.position.set(sky.target.position.x + k[0] * sunDist, sky.target.position.y + k[1] * sunDist, sky.target.position.z + k[2] * sunDist);
         sky.intensity = SK / myY; wL[0] = Esun * Math.max(0, v.y) / Etot; wL[1] = Esky * k[1] / myY / Etot;
-        const tm = r.toneMapping; r.toneMapping = T3.NoToneMapping;   // (r128 tone-maps into targets too: the frames stay linear)
-        r.setRenderTarget(acc.s); r.render(scene, cam);
+        const tm = r.toneMapping; if (!under) r.toneMapping = T3.NoToneMapping;   // (r128 tone-maps into targets too: the frames stay linear; on the map they are the map's own tones, averaged as shown)
+        r.setRenderTarget(acc.s);
+        if (under) { r.render(under.scene, cam); r.autoClear = false; r.render(scene, cam); r.autoClear = true; } else r.render(scene, cam);
         acc.q.material = acc.mix; acc.mix.uniforms.tS.value = acc.s.texture; acc.mix.uniforms.tA.value = acc.a.texture; acc.mix.uniforms.k.value = 1 / (i + 1);
         r.setRenderTarget(acc.b); r.render(acc.qs, acc.qc); r.setRenderTarget(null); r.toneMapping = tm;
         const t = acc.a; acc.a = acc.b; acc.b = t; acc.n++;
       }
-      acc.q.material = acc.show; acc.show.uniforms.tA.value = acc.a.texture; r.render(acc.qs, acc.qc);
+      if (under) { acc.q.material = acc.showM; acc.showM.uniforms.tA.value = acc.a.texture; acc.showM.uniforms.tM.value = acc.m.texture; acc.showM.uniforms.f.value = f == null ? 1 : f; }
+      else { acc.q.material = acc.show; acc.show.uniforms.tA.value = acc.a.texture; }
+      r.render(acc.qs, acc.qc);
       return acc.n < SKY.length;
     }
     function dispose() {
       d.mesh.geometry.dispose(); d.mesh.material.dispose(); lawn.geometry.dispose(); lawn.material.dispose();
       if (sun.shadow.map) sun.shadow.map.dispose();
       if (sky.shadow.map) sky.shadow.map.dispose();
-      if (acc) { acc.s.dispose(); acc.a.dispose(); acc.b.dispose(); acc.mix.dispose(); acc.show.dispose(); acc.q.geometry.dispose(); acc = null; }
+      if (acc) { acc.s.dispose(); acc.a.dispose(); acc.b.dispose(); acc.mix.dispose(); acc.show.dispose(); if (acc.m) { acc.m.dispose(); acc.showM.dispose(); } acc.q.geometry.dispose(); acc = null; }
       ao.tex.dispose();
     }
-    return { scene, cam, verts: d.verts, fit, draw, opt, frames: () => (acc ? acc.n : 0), dispose };
+    return Object.assign(out, { scene, cam, verts: d.verts, fit, draw, opt, frames: () => (acc ? acc.n : 0), dispose });
   }
 
   window.AtlasBlizu = { build };

@@ -117,12 +117,12 @@
     const scene = R.scene = new T3.Scene(); scene.fog = new T3.Fog(0x586a7c, 250, 640);
     scene.add(new T3.HemisphereLight(0xe6ecf4, 0x6c7566, .8));
     const sun = new T3.DirectionalLight(0xfff0dc, .68); sun.position.set(-78, 50, 37); scene.add(sun);
-    const w = window.AtlasSvet.build(T3, scene); R.verts = w.verts; R.geo = w.geo; R.bounds = w.bounds;
+    const w = window.AtlasSvet.build(T3, scene); R.verts = w.verts; R.geo = w.geo; R.bounds = w.bounds; R.dio = w.dio; R.hAt = w.hAt; R.nt = 0; R.pose = null; R.leave = null; R.sun = [sun.position.x, sun.position.y, sun.position.z];
     W = Math.max(1, e.clientWidth); H = Math.max(1, e.clientHeight); r.setSize(W, H, false);
     R.cam = new T3.PerspectiveCamera(window.AtlasSvet.CAM.fov, W / H, 1, 900);
     R.marks = CAPS.map(c => ({ c, pl: window.AtlasSvet.at(c.id), el: e.querySelector('[data-cap="' + c.id + '"]') })).filter(m => m.pl && m.el);
     e.addEventListener('click', onClick);
-    cv.addEventListener('pointerdown', (ev) => { R.drag = { x: ev.clientX, y: ev.clientY, cx: R.cx, cz: R.cz, t: performance.now(), px: ev.clientX, py: ev.clientY }; R.vx = R.vz = 0; });
+    cv.addEventListener('pointerdown', (ev) => { if (R.near || R.leave || R.nt) return; R.drag = { x: ev.clientX, y: ev.clientY, cx: R.cx, cz: R.cz, t: performance.now(), px: ev.clientX, py: ev.clientY }; R.vx = R.vz = 0; });
     R.onMove = (ev) => {
       const d = R && R.drag; if (!d) return;
       const C = window.AtlasSvet.CAM, k = 2 * C.dist * Math.tan(C.fov / 2 * Math.PI / 180) / H, now = performance.now(), dt = Math.max(16, now - d.t);   // (a frame at least: pointer moves 1 ms apart gave thousands of units a second)
@@ -144,25 +144,66 @@
   function frame(now) {
     if (!R) return;
     R.raf = 0;
+    const inf = R.r.info; inf.autoReset = false; inf.reset();   // (all a frame draws counted: the close view's frame is several renders)
+    step(now);
+    R.calls = inf.render.calls; R.tris = inf.render.triangles; inf.autoReset = true;
+  }
+  function step(now) {
     const dt = Math.min(.5, Math.max(0, (now - R.last) / 1000)); R.last = now;   // (the real time: on a slow machine the glide ends as soon, in fewer frames)
     let moving = false;
-    if (!R.drag && (Math.abs(R.vx) > .05 || Math.abs(R.vz) > .05)) {
+    if (!R.drag && !R.near && !R.nt && (Math.abs(R.vx) > .05 || Math.abs(R.vz) > .05)) {
       const f = Math.exp(-dt * 4.5), g = (1 - f) / 4.5;   // (the exact way of a speed fading by e^-4.5t)
       setC(R.cx + R.vx * g, R.cz + R.vz * g); R.vx *= f; R.vz *= f; moving = Math.abs(R.vx) > .05 || Math.abs(R.vz) > .05;
       if (!moving) R.vx = R.vz = 0;
     }
-    if (R.near) {   // (the close view instead of the map; k11, B: its frames averaged, a frame a tick until it has them all)
-      if (R.near.draw) { if (R.near.draw(R.r, W, H, nearBox())) kick(); } else { R.near.fit(W, H, nearBox()); R.r.render(R.near.scene, R.near.cam); }
-      R.frames++; return;
+    /* the close view, on the map itself (P838, 16. 12.): the camera goes to the place (R.nt 0 → 1, R.pose), there the place's diorama
+       (js/kariera-atlas-blizu.js, built at the tap) dissolves in over the map's own small element (n.f), averaged over its frames; at the close
+       it dissolves out (R.leave), is gone, and the camera returns */
+    const n = R.near, lv = R.leave, df = Math.min(dt, .05);
+    if (lv) {
+      lv.f -= df / .25;
+      if (lv.f > 0) { lv.draw(R.r, W, H, lv.box, lv.under, ease(lv.f)); R.frames++; kick(); return; }
+      dropLeave();
     }
+    if (n && R.nt < 1) { n.fit(W, H, nearBox()); R.pose = poseOf(n); }   // (the list beside it may still be laid out: the goal each frame)
+    const goal = n ? 1 : 0;
+    if (R.nt !== goal) { R.nt = clamp(R.nt + (goal ? dt : -dt) / ZOOM, 0, 1); moving = true; }
+    if (n && R.nt === 1) {
+      n.f = Math.min(1, n.f + df / .35); n.box = nearBox(); n.shown = true;
+      const more = n.draw(R.r, W, H, n.box, n.under, ease(n.f));
+      R.frames++; if (more || n.f < 1) kick();
+      return;
+    }
+    if (!n && R.nt === 0) R.pose = null;
     place();
     R.r.render(R.scene, R.cam); R.frames++;
     if (moving) kick();
   }
+  const ZOOM = .7, ease = (t) => t * t * (3 - 2 * t);
+  const poseOf = (n) => ({ pos: n.cam.position.clone(), quat: n.cam.quaternion.clone(), ox: n.cam.view ? n.cam.view.offsetX : 0, oy: n.cam.view ? n.cam.view.offsetY : 0, D: n.D });
+  function dropLeave() { if (!R || !R.leave) return; hideDio(null, false); R.leave.dispose(); R.leave = null; if (!R.near) R.r.shadowMap.enabled = false; }
+  /* the map's own element of a place out of the picture while its diorama stands there: the places are one mesh, each a run of its
+     indices (js/kariera-atlas-elementi.js builds them in a row); the mesh drawn as the two runs round it */
+  function hideDio(id, on) {
+    const d = R.dio; if (!d || !d.mesh) return;
+    const g = d.mesh.geometry;
+    if (R.dioMat) { g.clearGroups(); d.mesh.material = R.dioMat; R.dioMat = null; }
+    if (!on || !id || !d.info || !d.info[id]) return;
+    let v0 = 0; for (const k in d.info) { if (k === id) break; v0 += d.info[k].verts; }
+    const v1 = v0 + d.info[id].verts, I = g.index.array; let a = -1, b = -1, c = 0;
+    for (let p = 0; p < I.length; p++) { const v = I[p]; if (v >= v0 && v < v1) { if (a < 0) a = p; b = p; c++; } }
+    if (a < 0 || c !== b - a + 1) return;   // (not one run: it stays, under the diorama)
+    R.dioMat = d.mesh.material; if (a > 0) g.addGroup(0, a, 0); if (b + 1 < I.length) g.addGroup(b + 1, I.length - b - 1, 0); d.mesh.material = [R.dioMat];
+  }
   function place() {
     const c = R.cam, C = window.AtlasSvet.CAM, th = C.pitch * Math.PI / 180, narrow = W < H, sc = H / 1080;
     c.fov = narrow ? 2 * Math.atan(Math.tan(C.fov / 2 * Math.PI / 180) * 1.5) * 180 / Math.PI : C.fov; c.aspect = W / H; c.updateProjectionMatrix();
-    c.position.set(R.cx, C.dist * Math.sin(th), R.cz + C.dist * Math.cos(th)); c.rotation.set(-th, 0, 0); c.updateMatrixWorld();
+    c.position.set(R.cx, C.dist * Math.sin(th), R.cz + C.dist * Math.cos(th)); c.rotation.set(-th, 0, 0);
+    if (R.nt > 0 && R.pose) {   // (towards the place: the distance falls evenly to the eye (by its ratio), the turn and the shift into the free part with it)
+      const p = R.pose, e = ease(R.nt), q = clamp(p.D / C.dist, .01, .99), k = (1 - Math.pow(q, e)) / (1 - q);
+      c.position.lerp(p.pos, k); c.quaternion.slerp(p.quat, e); c.setViewOffset(W, H, p.ox * e, p.oy * e, W, H);
+    } else if (c.view && c.view.enabled) c.clearViewOffset();
+    c.updateMatrixWorld();
     const v = R.v3;
     for (const m of R.marks) {
       v.set(m.pl.top.x, m.pl.top.y, m.pl.top.z); v.project(c);
@@ -178,7 +219,12 @@
   function go(id) { const oo = o; if (!oo || typeof oo.start !== 'function') return; if (oo.start(id) && el && o === oo) close(true); }
   function shut() {
     if (R && R.mo) { R.mo.disconnect(); R.mo = null; }
-    if (R && R.near) { R.near.dispose(); R.near = null; R.r.shadowMap.enabled = false; if (el) el.classList.remove('near'); kick(); }
+    if (R && R.near) {
+      const n = R.near; R.near = null; if (el) el.classList.remove('near');
+      dropLeave();
+      if (n.shown) { R.pose = poseOf(n); R.leave = n; } else { n.dispose(); R.r.shadowMap.enabled = false; }   // (shown: it dissolves out first; else only the camera returns)
+      kick();
+    }
     if (R && R.over) { R.over.remove(); R.over = null; }
     if (R) R.owner = null;
   }
@@ -195,7 +241,7 @@
     return w && hasNear(c.id) ? near(c.id, w, '.km-okno') : Promise.resolve();
   }
 
-  /* ---- the close view (step 3, 12. 12.): a place with a diorama as its picture; js/kariera-atlas-blizu.js loaded at the first tap ---- */
+  /* ---- the close view (step 3, 12. 12.; on the map itself, P838, 16. 12.): the camera at a place, its diorama over the map's element; js/kariera-atlas-blizu.js loaded at the first tap ---- */
   let blizuP = null;
   const hasNear = (id) => !!(window.AtlasElementi && (window.AtlasElementi.NEAR || []).includes(id));
   function loadBlizu() {
@@ -213,8 +259,11 @@
     R.owner = d; R.nearSel = sel;
     return loadBlizu().then(() => {
       if (!R || R.owner !== d || !d.isConnected || !window.AtlasBlizu) return;   // (closed while it loaded)
-      const n = window.AtlasBlizu.build(window.THREE, id); if (!n) return;
-      R.near = n; R.vx = R.vz = 0; R.r.shadowMap.enabled = true;
+      const pl = window.AtlasSvet.at(id); if (!pl || !R.hAt) return;
+      const n = window.AtlasBlizu.build(window.THREE, id, { x: pl.x, z: pl.z, hAt: R.hAt, cam: R.cam, sun: R.sun }); if (!n) return;
+      dropLeave(); R.nt = 0; R.pose = null;
+      n.f = 0; n.under = { scene: R.scene, hide: (on) => hideDio(id, on) };
+      R.near = n; R.vx = R.vz = 0; R.drag = null; R.r.shadowMap.enabled = true;
       R.r.shadowMap.type = window.THREE.PCFShadowMap;   // (PCF reads the shadow's radius, js/kariera-atlas-blizu.js)
       el.classList.add('near'); d.classList.add('near'); kick();
       if (d !== R.over) { R.mo = new MutationObserver(() => { if (!d.isConnected) shut(); }); R.mo.observe(el, { childList: true }); }   // (the window closed: ✕, a tap beside it, a start)
@@ -250,7 +299,8 @@
     return () => {
       if (r && r.mo) r.mo.disconnect();
       if (r && r.near) r.near.dispose();
-      if (r && r.scene) r.scene.traverse((m) => { if (m.geometry) m.geometry.dispose(); if (m.material) m.material.dispose(); });
+      if (r && r.leave) r.leave.dispose();
+      if (r && r.scene) r.scene.traverse((m) => { if (m.geometry) m.geometry.dispose(); if (m.material) [].concat(m.material).forEach(x => x.dispose()); });
       if (r && r.r) { r.r.dispose(); r.r.forceContextLoss(); r.cv.width = r.cv.height = 1; }
       if (e) e.remove();
     };
@@ -318,7 +368,7 @@
     _R() {
       if (!R) return null;
       const i = R.r.info.render;
-      return { calls: i.calls, tris: i.triangles, verts: R.verts, geo: R.geo, cx: R.cx, cz: R.cz, caps: R.marks.length, over: R.over ? 1 : 0, near: R.near ? R.near.verts : 0, moving: !!(R.raf || R.drag), frames: R.frames };
+      return { calls: R.calls != null ? R.calls : i.calls, tris: R.tris != null ? R.tris : i.triangles, nt: R.nt, verts: R.verts, geo: R.geo, cx: R.cx, cz: R.cz, caps: R.marks.length, over: R.over ? 1 : 0, near: R.near ? R.near.verts : 0, moving: !!(R.raf || R.drag), frames: R.frames };
     },
   };
 })();
