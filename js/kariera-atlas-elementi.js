@@ -71,6 +71,7 @@
     function vtx(p, n, col) { P.push(...tp(p[0], p[1], p[2])); N.push(...tn(n[0], n[1], n[2])); C.push(col[0], col[1], col[2]); return P.length / 3 - 1; }
     // a box: centre x, z, bottom y; top: the roof's colour; ry: turned round its centre
     function bx(x, y, z, w, h, d, col, top, ry) {
+      if (S.far && w < .6 && h < .6 && d < .6) return;   // (the map: the smallest things are under a pixel there, LOD)
       rot(x, z, ry, () => {
         const a = x - w / 2, b = x + w / 2, f = z + d / 2, k = z - d / 2, t = y + h;
         face([[a, t, f], [b, t, f], [b, t, k], [a, t, k]], [0, 1, 0], top || col);
