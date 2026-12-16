@@ -44,7 +44,7 @@
   const acts = {};   // (MenuAtlas.on: a place's own action)
 
   let el = null, R = null, o = null, W = 1, H = 1;
-  const PK = (/[?&]atlas-pokoncno=([abc]|n[23]?)\b/.exec(typeof location === 'object' && location.search || '') || [])[1] || '';   // (proposals for the upright phone, only behind this URL parameter; without it nothing changes)
+  const PK = ((v) => /^([abc]|n[23]?)$/.test(v) ? v : '')((/[?&]atlas-pokoncno=(\w+)/.exec(typeof location === 'object' && location.search || '') || [0, 'n3'])[1]);   // (the upright phone: n3 by default (16. 12.); the other proposals behind this URL parameter, =0 the earlier upright view; lying nothing changes)
   const PIN = { rally: 21, openroads: 62, trophies: 24, atlascup: 112, elite: 40, guestcars: 44, train: 16, circuit: 67, raceweek: 138, national: 11, street: 16, school: 41, garage: 37, police: 44, club: 187, dealer: 61, truck: 27 };   // (the pins' lengths in the plan, px at 1080)
 
   const OFS = { openroads: [-63, 71], street: [0, 21], truck: [0, -18] };   // (the plan: these two pins stand on the road by the building, not on its roof; the depot's on its roof's far edge, its capsule clear of the hall; px at 1080)
