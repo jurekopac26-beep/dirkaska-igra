@@ -135,7 +135,7 @@
         k = j * W + i; w0 = (1 - fx) * (1 - fy); w1 = fx * (1 - fy); w2 = (1 - fx) * fy; w3 = fx * fy;
         const h = B(f.h), s = B(f.sd), m = B(f.mm), sl = B(f.sl), sh = B(f.sh);
         const n1 = vnoise(u * .045, v * .06), n2 = vnoise(u * .33, v * .41), n3 = vnoise(u * .012 + 9, v * .016), gr = n3 * .65 + n1 * .35;
-        r = lerp(.35, .41, gr); g = lerp(.44, .5, gr); b = lerp(.27, .3, gr); { const t = .86 + .28 * vnoise(u * .0045 + 3, v * .007 - 5); r *= t; g *= t; b *= t; }   // (the meadows: muted)
+        r = lerp(.35, .41, gr); g = lerp(.44, .5, gr); b = lerp(.27, .3, gr); { const t = .94 + .28 * vnoise(u * .0045 + 3, v * .007 - 5); r *= t; g *= t; b *= t; }   // (the meadows: muted)
         if (m < .3 && fv > 430 && s < -30) {   // (the fields among the meadows, as the plan: large soft patches, mown pale, a lighter or a darker crop)
           const qx = wx + (vnoise(wx * .06 + 3, wz * .07) - .5) * 11, qz = wz + (vnoise(wx * .07 - 7, wz * .06 + 5) - .5) * 11;   // (the fields' edges bent: no straight grid)
           const crop = (i, j) => hash(i + 40, j - 17) < .52 && vnoise(i * .37 + 2, j * .45 - 3) > .5;   // (the crops in a few groups, most of the valley one meadow: the plan)
@@ -162,10 +162,10 @@
           let nx = B(f.ex) - gx * kd, ny = 1 - sl, nz = B(f.ez) - gz * kd; const nl = Math.hypot(nx, ny, nz) || 1; nx /= nl; ny /= nl; nz /= nl;
           lt = lerp(sh, Math.max(0, nx * SUN[0] + ny * SUN[1] + nz * SUN[2]) * B(f.cs), mt);
           const stp = step(.4, .66, 1 - ny), cr = Math.min(1, c.ra + stp * (c.al * .8 + c.fa * .25));   // (a fold's steep side: bare rock)
-          mix(.44 + .06 * st, .46 + .05 * st, .4 + .03 * st, c.al);   // (alpine grass: dry and pale)
+          { const wo = B(f.ob); mix(.44 + .06 * st - .08 * wo, .46 + .05 * st - .02 * wo, .4 + .03 * st - .14 * wo, c.al); }   // (alpine grass: dry and pale)
           mix(.17 * fc, .235 * fc, .2 * fc, c.fa);
           const rc = (.66 + .58 * d0 / 3.2) * (.94 + .1 * st) * (.93 + .14 * vnoise(wx * .35 + h * 1.9, h * 2.6 + wz * .2));   // (strata: thin bands along the height)
-           mix(.5 * rc, .485 * rc, .455 * rc, cr);   // (the rock: pale, warm grey; the hollows a little darker)
+           { const wo = B(f.ob); mix((.5 - .05 * wo) * rc, (.485 - .075 * wo) * rc, (.455 - .125 * wo) * rc, cr); }   // (the rock: pale, warm grey; the hollows a little darker)
           // the snow: whole on the tops, its edge sharp and uneven, off the steep sides, down the hollows near its line
           const sn = c.sa > .02 ? step(.27, .35, c.sa + (.5 - d0 / 3.2) * .16 + (vnoise(wx * .22 + 4, wz * .27 - 2) - .5) * .12) * (1 - step(.64, .84, 1 - ny)) : 0;
           sa = sn; mix(1.02, 1.03, 1.05, sa);
