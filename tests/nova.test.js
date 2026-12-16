@@ -259,11 +259,12 @@ for (const tid of ['spa', 'bathurst']) {
     let w = 0, on = false;
     for (let k = 1; k <= 400 / DT && P.lapTimes.length < 2; k++) { Math.random = seeded(1000 + k); C.aiControl(P, race, DT); race.step(DT); const h = (P.hitWall || 0) > 0; if (h && !on) w++; on = h; P.hitWall = 0; }
     return { t: P.lapTimes[1], w }; };
-  // (the new model's grip is a road car's, under the classic physics': on its own profile, nv1Prof, the lap is clean and about 1.2x
-  // the classic one; the fastest clean lap found on any profile is 1.147x, tools/nova/v1-krog-iskanje.js. Till 15. 12. the check was
-  // within 4 % of cs's lap itself, on the race's profile and with the walls not counted; changed with the user's approval)
+  // (the new model's grip is under the classic physics': on its own profile, nv1Prof, the lap is clean and about 1.1x the classic
+  // one. Till 15. 12. the check was within 4 % of cs's lap itself, on the race's profile and with the walls not counted; from 15. 12.
+  // within 4 % of 1.2x (the grip then a road car's; the fastest clean lap found on any profile 1.147x, tools/nova/v1-krog-iskanje.js);
+  // since the side grip by tyre class of 16. 12. the lap is 1.106x and the check within 4 % of 1.1x. Each changed with the user's approval)
   const N = lap('nova'), S = lap('cs'), n = N.t, s = S.t;
-  ok('race bathurst: the autopilot\'s flying lap alone clean (no wall) and within 4 % of 1.2x cs\'s', n > 0 && N.w === 0 && Math.abs(n / (1.2 * s) - 1) < 0.04, `nova ${f(n, 1)} s, ${N.w} walls, cs ${f(s, 1)} s`);
+  ok('race bathurst: the autopilot\'s flying lap alone clean (no wall) and within 4 % of 1.1x cs\'s', n > 0 && N.w === 0 && Math.abs(n / (1.1 * s) - 1) < 0.04, `nova ${f(n, 1)} s, ${N.w} walls, cs ${f(s, 1)} s`);
 }
 
 let bad = 0;
