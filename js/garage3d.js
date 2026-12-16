@@ -67,7 +67,8 @@ const Garage3D = (function () {
   // one show at a time: a change asked for while another plays waits for it
   let queue = Promise.resolve(), busy = 0;
   const showRate = () => Math.max(speed, busy > 1 ? 1.8 : 1) * fast;   // (how much faster than real time the shows run now: a tap, a show waiting, the tests' fast; a sound timed in real seconds is divided by it)
-  function play(mk) { busy++; viewTok++; autoSpin = false; if (busy === 1) { hud('busy', true); ringShow(true); } const p = queue.then(() => spawn(mk())).finally(() => { busy--; if (!busy) { speed = 1; hud('busy', false); ringShow(false); } }); queue = p.catch(() => {}); return p; }
+  let playN = 0;   // (how many shows asked for so far: a swap knows the show right after it by it)
+  function play(mk) { playN++; busy++; viewTok++; autoSpin = false; if (busy === 1) { hud('busy', true); ringShow(true); } const p = queue.then(() => spawn(mk())).finally(() => { busy--; if (!busy) { speed = 1; hud('busy', false); ringShow(false); } }); queue = p.catch(() => {}); return p; }
 
   /* ---------------- textures (drawn once, no image files) ---------------- */
   function canvasTex(w, h, draw, rep) {
@@ -5854,89 +5855,125 @@ const Garage3D = (function () {
     yield* tween(0.35 + Math.abs(d) * 1.5, (k) => { const z = z0 + d * k; cv.spin += Math.abs(z - p.z) / cv.M.rw; p.z = z; }, EZ.io);
     yield* tween(0.3, (k) => { cv.steer = a * (1 - k); }, EZ.io); }
 
-  // (when the new car starts in behind the one driving out: 0.3 s after the old one pulls away, later only as far as the new one's nose
-  // needs to stay a metre behind the old one's tail all the way (a long truck behind a long truck); tc: the old one's way across first
-  // (a wide one off the lift's column), T0 its time out; D and T the new one's way in and its time)
-  function lead(old, nw, acc, tc, T0, D, T) {
-    const xo = (t) => t < tc ? 0 : 0.5 * acc * Math.pow(Math.min(t - tc, T0), 2), xn = (t, ts) => -D * Math.pow(1 - clamp((t - ts) / T, 0, 1), 2.2);
-    for (let s = 0; s < T0; s += 0.05) { const ts = tc + s; let ok = true;
-      for (let t = ts; t <= tc + T0 && ok; t += 1 / 60) ok = xo(t) + old.bb.min.x - (xn(t, ts) + nw.bb.max.x) >= 0.5;
+  // (when the new car starts in behind a wide one driving out (it goes across first, tc): as soon as its nose stays gap behind the old
+  // one's tail all the way in; acc: the old one's pull away, D and T the new one's way in and its time)
+  function lead(old, nw, acc, tc, gap, D, T) {
+    const xo = (t) => t < tc ? 0 : 0.5 * acc * Math.pow(t - tc, 2), xn = (t, ts) => -D * Math.pow(1 - clamp((t - ts) / T, 0, 1), 2.2);
+    for (let s = 0; s < 1.5; s += 0.05) { const ts = tc + s; let ok = true;
+      for (let t = ts; t <= ts + T && ok; t += 1 / 60) ok = xo(t) + old.bb.min.x - (xn(t, ts) + nw.bb.max.x) >= gap;
       if (ok) return ts; }
-    return tc + T0;   // (never so close: one after the other)
+    return tc + 1.5;   // (never so close: one after the other)
   }
   // (a show's part cut short the moment stop() is true)
   function* unless(stop, g) { let dt = 0; for (;;) { if (stop() || g.next(dt).done) return; dt = yield; } }
+  // (N25/N26, 15. 12.: uporabnik: »stari avto ne sme izginiti, dokler je še v vidnem polju kamere … pelje naprej ven po poti … če hitro
+  // zamenja 10 avtov, naj se ven pelje 10 avtov eden za drugim«: the cars driving out are no part of the swap's show any more. Each drives
+  // on along the road outside the right door (GONE, the first out first; its lamps lit), never nearer than 2 m to the one behind it
+  // (pushed on by it if need be), and is freed only once it is out of the camera's frame or behind the wall beside the door (goneSeen))
+  const GONE = [], _gb = new THREE.Box3(), _gf = new THREE.Frustum(), _gm = new THREE.Matrix4();
+  function goneSeen(cv) {
+    cv.root.updateMatrixWorld(); _gb.copy(cv.bb).applyMatrix4(cv.root.matrixWorld);
+    _gf.setFromProjectionMatrix(_gm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+    if (!_gf.intersectsBox(_gb)) return false;
+    const c = camera.position, X = ROOM.x1; if (c.x >= X - 0.3 || _gb.min.x < X + 0.3) return true;   // (the camera out there too, or the car still in the doorway)
+    // (from inside: seen only through the doorway: a line from the eye to any of its box's corners or its middle through the opening)
+    for (let i = 0; i < 9; i++) { const px = i === 8 ? (_gb.min.x + _gb.max.x) / 2 : i & 1 ? _gb.max.x : _gb.min.x, py = i === 8 ? (_gb.min.y + _gb.max.y) / 2 : i & 2 ? _gb.max.y : _gb.min.y,
+      pz = i === 8 ? (_gb.min.z + _gb.max.z) / 2 : i & 4 ? _gb.max.z : _gb.min.z, k = (X - c.x) / (px - c.x);
+      if (Math.abs(c.z + (pz - c.z) * k) < ROOM.door + 0.4 && c.y + (py - c.y) * k < ROOM.doorH + 0.4) return true; }
+    return false;
+  }
+  function goneStep(dt) {
+    if (!GONE.length || !(dt > 0)) return;
+    for (let i = GONE.length - 1; i >= 0; i--) { const g = GONE[i], cv = g.cv, p = cv.root.position, a = g.t < g.ta ? g.acc : 0; g.t += dt;
+      let x = p.x + g.v * dt + 0.5 * a * dt * dt; g.v += a * dt;
+      const f = i + 1 < GONE.length ? GONE[i + 1].cv : null;   // (the one behind it: never nearer than 2 m)
+      if (f) { const need = f.root.position.x + f.bb.max.x + 2 - cv.bb.min.x; if (x < need) { g.v = Math.min(120, Math.max(g.v, (need - p.x) / dt)); x = need; } }
+      if (g.w) laneStep(cv, g.w, x); else cv.spin += (x - p.x) / cv.M.rw; p.x = x;
+      cv.pitch = g.k * 0.035 * Math.exp(-g.t * 5) * (1 - Math.exp(-g.t * 33));
+      if (!g.lit && g.t > 0.08) { g.lit = true; lamps(cv, 1, 0.5); }
+      if (g.k && g.t < 0.25 && Math.random() < 0.35) puffSmoke(cv, 1, false);
+      // (out through the door: no shadow of it and none of it in the floor's mirror from there on: a queue of ten within the draw calls)
+      if (!g.out && x + cv.bb.min.x > ROOM.x1 + 1) { g.out = true; shadowDirty = 2; cv.root.traverse(o => { if (o.isMesh || o.isSprite) { o.castShadow = false; if (o.layers.mask & 1) o.layers.set(NOREFL); else o.visible = false; } }); } }   // (its small bits, the main camera's only, not drawn out there)
+    for (let i = GONE.length - 1; i >= 0; i--) { const cv = GONE[i].cv, x = cv.root.position.x;
+      if (x > 70 || (x + cv.bb.min.x > ROOM.x1 + 0.5 && !goneSeen(cv))) { GONE.splice(i, 1); lamps(cv, 0, 0); freeCar(cv); shadowDirty = 2; } }
+  }
   // a new car: the one on the table starts, drives out to the right; the new one comes in through the left door and stops on the table
-  let swapNext = null, swapP = null;
+  // (N26: every tap its own swap, one after the other (swapQ: those waiting); a car still rolling in when the next is asked for does not
+  // stop on the table: it drives on through and out (vx: its speed then), the next one in behind it)
+  const swapQ = [];
   function swap(spec) {
-    if (swapP) { swapNext = spec; return swapP; }   // (one waiting already: it drives in this car instead; quick taps through the cars play one swap)
-    swapNext = spec;
-    return (swapP = play(function* () {
-      const spec = swapNext; swapNext = null; swapP = null; svcStop(); openShut();
-      if (cur && cur.M === spec.M && cur.spec.color === spec.color && stripeK(cur.spec) === stripeK(spec) && deliKey(cur.spec) === deliKey(spec)) { if (spec.again) show(spec); return; }   // (again: shown as it is now)
-      const old = cur, nw = makeCar(spec);
+    const e = { spec, seq: 0, p: null }; swapQ.push(e);
+    e.p = play(function* () {
+      const spec = e.spec, more = () => swapQ.length > 0 && swapQ[0].seq === e.seq + 1; swapQ.splice(swapQ.indexOf(e), 1); svcStop(); openShut();
+      if (cur && cur.M === spec.M && cur.spec.color === spec.color && stripeK(cur.spec) === stripeK(spec) && deliKey(cur.spec) === deliKey(spec)) {   // (again: shown as it is now)
+        if (cur.vx) { const cv = cur, xa = cv.root.position.x, Tr = Math.max(0.15, 2.2 * -xa / cv.vx); cv.vx = 0;   // (still rolling in: it stops on the table after all)
+          yield* tween(Tr, (k, u) => { const x = xa * Math.pow(1 - u, 2.2); cv.spin += (x - cv.root.position.x) / cv.M.rw; cv.root.position.x = x; });
+          cv.pitch = 0; hud('arrived', cv.spec); idleOn(cv); planAhead(cv); }
+        if (spec.again) show(spec); return; }
+      const old = cur, nw = makeCar(spec), run = !!(old && old.vx);   // (run: the old one still rolling in)
       // (the new car's shaders are made now, while the old one still stands: no stutter when it rolls in)
       nw.root.position.set(-30, 0, 0); tt.add(nw.root); renderer.compile(scene, camera);
       let wIn = LN.obs ? laneWay(nw, -1) : undefined;   // (a wide one's way in: in the frame it is made in, when the lane's fixtures are measured)
       // away at once: the car pulls out the instant the arrow is tapped, the camera easing home (the lift is down and its arms stowed:
       // every show ends so; after one cut short the robots park first (what they hold back on the car), then the car comes down)
-      if (!fxParked()) yield* fxPark(0.8);   // (the robots parked: their tools in their nests, folded over their carriages)
-      if (lift > 1e-3 || LIFT.on || LIFT.s > 1e-3) yield* liftDown(old, false);
+      if (!run && !fxParked()) yield* fxPark(0.8);   // (the robots parked: their tools in their nests, folded over their carriages)
+      if (!run && (lift > 1e-3 || LIFT.on || LIFT.s > 1e-3)) yield* liftDown(old, false);
       // (a wide car's way round the lane's fixtures (none: straight), the stands it cannot go round stepped aside while it passes)
-      const wOut = laneWay(old, 1), aside = (w, on) => { if (w) for (const k of w.fade) FREE[k].away = on; }; if (wIn === undefined) wIn = laneWay(nw, -1);
+      const wOut = run ? null : laneWay(old, 1), aside = (w, on) => { if (w) for (const k of w.fade) FREE[k].away = on; }; if (wIn === undefined) wIn = laneWay(nw, -1);
       // (uporabnik 15. 12.: »takoj ko klikneš na naslednji avto, avto prižge luči in tako spelje; že takoj ko je speljal, od zadaj prihaja
       // nov avto«: the lamps lit and the car off the instant the arrow is tapped, the new one coming in through the left door behind it while
-      // it drives out (lead: never closer than a metre), not after it)
+      // it drives out, not after it)
       // (N7, 15. 12.: quicker: the old one out in 0.9 s, the new one in in 1.1 s; N21 below: quicker still)
       // (N21, 15. 12.: uporabnik: »avti naj se zamenjajo hitreje, tako ko klikneš na gumb za avto, se že pojavi avto iz leve, ki prihaja«:
-      // the new one in in 0.6 s, started the instant of the tap; so that it never comes closer than 0.5 m to the old one's tail, the old one
-      // pulls away harder (accN: the least that keeps the gap) over the same way out as before (X), so in a shorter time)
-      const D = 15, T = 0.6, acc0 = old ? 7 + (old.M.kw || 250) / 110 : 0, X = 0.5 * acc0 * 0.81;
-      let accN = 0; if (old) for (let t = 1 / 60; t <= T; t += 1 / 120) accN = Math.max(accN, (0.5 + nw.bb.max.x - old.bb.min.x - D * Math.pow(1 - t / T, 2.2)) / (0.5 * t * t));
-      const acc = Math.max(acc0, accN * 1.02), T0 = old ? Math.sqrt(2 * X / acc) : 0.9;
+      // the new one in in 0.6 s, started the instant of the tap)
+      // (N25, 15. 12.: uporabnik: »pri 0,3 s je novi avto tik za starim«: about a car's length (gap) stays between the old one's tail and
+      // the new one's nose all the way: the old one pulls away as hard as that takes (accN, from where it is and as fast as it goes now:
+      // xa, va) while the new one comes in, then rolls on at that speed; the new one from further back (D) only behind one still far back)
+      const T = 0.6, gap = old ? clamp(old.bb.max.x - old.bb.min.x, 3.4, 5) : 0, xa = old ? old.root.position.x : 0, va = run ? old.vx : 0;
+      const off = old ? gap + nw.bb.max.x - old.bb.min.x : 0, acc0 = old ? 7 + (old.M.kw || 250) / 110 : 0;
+      // (the new one from further back (D) while keeping ahead of it would take more than a car can pull away with: one still rolling in, slower than the new one comes)
+      const need = (D) => { let a = 0; for (let t = 1 / 60; t <= T; t += 1 / 120) a = Math.max(a, (off - D * Math.pow(1 - t / T, 2.2) - xa - va * t) / (0.5 * t * t)); return a; };
+      let D = Math.max(15, off - xa + 0.05), accN = old ? need(D) : 0; while (old && accN > 130 && D < 45) { D += 1; accN = need(D); }
+      const acc = Math.max(acc0, accN * 1.02);
       const dOut = old && wOut ? laneAt(wOut, 0) : 0, tc = Math.abs(dOut) < 0.005 ? 0 : 0.95 + Math.abs(dOut) * 1.5;   // (a wide one across first: crab's time)
-      const ts = old ? lead(old, nw, acc, tc, T0, D, T) : 0;
+      const ts = old && tc ? lead(old, nw, acc, tc, gap, D, T) : 0;
       const out = old && (function* () {   // out: to the right, flat out, the brake lamps lit as it pulls away
-        engStart(old.M); LT.id = null; lamps(old, 1, 1); old.shake = 0.6;   // (N6: its lamps lit as it pulls away, a tapped lamp's state forgotten)
-        eng.locked = false; eng.thr = 1;
-        puffSmoke(old, 3, old.spec.cond.engine < 0.5);
+        LT.id = null; lamps(old, 1, 1);   // (N6: its lamps lit as it pulls away, a tapped lamp's state forgotten)
+        if (!run) { engStart(old.M); old.shake = 0.6; eng.locked = false; eng.thr = 1; puffSmoke(old, 3, old.spec.cond.engine < 0.5); }
         aside(wOut, true); if (wOut) yield* crab(old, 0, dOut);   // (first across, off the lift's column)
-        yield* tween(T0, (k, u) => {
-          const t = u * T0, vel = acc * t, x = 0.5 * acc * t * t; if (wOut) laneStep(old, wOut, x); else old.spin += (x - old.root.position.x) / old.M.rw; old.root.position.x = x;
-          old.pitch = 0.035 * Math.exp(-u * 3) * (1 - Math.exp(-u * 20)); if (u > 0.2) lamps(old, 1, 0.5);
-          if (cur === old) { eng.speed = vel; eng.rpm = old.M.idle + (old.M.redline - old.M.idle) * clamp(0.35 + vel / 30, 0, 0.95); }   // (its sound till the new one's starts)
-          if (Math.random() < 0.35 && u < 0.5) puffSmoke(old, 1, false);
-        });
-        lamps(old, 0, 0); old.root.visible = false; old.steer = 0;
+        old.vx = 0; old.steer = 0; GONE.push({ cv: old, v: va, acc, ta: T, t: 0, w: wOut, k: run ? 0 : 1, lit: false });   // (from here on its own: goneStep)
       })();
       // in: from the left door, braking hard onto the table, the nose diving, the brake lamps on
+      const canThru = !wIn && !wideCar(nw); let thru = false;
       const tin = (function* () {
         yield* wait(ts);
         PP.real = null; cur = nw; LT.id = null; svcForget(); camFit(nw); engStart(nw.M); eng.locked = false; lamps(nw, 1, 0.5);
         aside(wIn, true); if (wIn) nw.root.position.z = laneAt(wIn, -D);
-        yield* tween(T, (k, u) => {
+        for (let t = 0; ;) { const u = Math.min(1, t / T);
           const e = 1 - Math.pow(1 - u, 2.2), x = -D * (1 - e);
           const vel = 2.2 * D / T * Math.pow(1 - u, 1.2);
           if (wIn) laneStep(nw, wIn, x); else nw.spin += (x - nw.root.position.x) / nw.M.rw; nw.root.position.x = x;
           eng.speed = vel; eng.thr = u < 0.25 ? 0.4 : 0; eng.rpm = nw.M.idle + (nw.M.redline - nw.M.idle) * clamp(vel / 30, 0.05, 0.8);
           nw.pitch = u > 0.45 ? -0.03 * Math.sin((u - 0.45) / 0.55 * Math.PI) : 0;
           lamps(nw, 1, u > 0.4 ? 1 : 0.5);
-        });
+          if (u >= 1) break;
+          if (canThru && t >= 0.2 && more()) { nw.vx = vel; nw.pitch = 0; thru = true; return; }   // (N26: the next one asked for: this one drives on through)
+          t += yield; }
         nw.root.position.x = 0; if (wIn) { nw.steer = 0; yield* crab(nw, nw.root.position.z, 0); }   // (then across onto the table)
       })();
       yield* par(out, tin);   // (N21, 15. 12.: the car's button leaves the camera as it is: not sent home, no sway with the car coming in)
-      aside(wOut, false); aside(wIn, false); hud('arrived', nw.spec);
+      aside(wOut, false); aside(wIn, false); if (thru) return;
+      hud('arrived', nw.spec);
       // (another car asked for meanwhile: its swap starts at once, this one's settling and its blip cut short)
-      yield* unless(() => swapNext !== null, (function* () {
+      yield* unless(() => swapQ.length > 0, (function* () {
         // (N6/N7, 15. 12.: stopped: the lamps go out at once while it settles (short), the engine stays running)
         eng.locked = true; eng.speed = 0; eng.rev = 0;
         yield* par(settle(nw, 0.025, 0.45), tween(0.35, (k) => { lamps(nw, 1 - k, 0.5 * (1 - k)); nw.shake = 1 - 0.65 * k; }));
       })());
       nw.bounce = 0; nw.pitch = 0; nw.roll = 0; eng.locked = true; eng.speed = 0; eng.rev = 0;
       idleOn(nw);
-      if (old) freeCar(old);
       planAhead(nw);   // (where the lift's pads go under it, measured while it stands: its first lift starts at once)
-    }));
+    }); e.seq = playN; return e.p;
   }
 
   // an upgrade fitted (or taken off): the camera goes round to the place (the tyres and the brakes: the car up on the lift), the old parts
@@ -8832,7 +8869,7 @@ const Garage3D = (function () {
     if (!ready) return;
     dt = Math.min(dt, 0.05); time += dt; THB.n++;
     const rate = showRate(), ns = speed > 3 ? Math.ceil(speed / 3) : 1, dts = dt * rate / ns; showT += dt * rate;   // (more shows waiting: this one hurries; PRESKOČI: in steps no longer than a tap's)
-    for (let k = 0; k < ns; k++) runTasks(dts);
+    for (let k = 0; k < ns; k++) { runTasks(dts); goneStep(dts); }
     if (cur) idleSmoke(cur, dt);
     for (const cv of liveCars()) poseCar(cv, dt);
     openStep(dt); wheelsOut(dt); winStep(dt);
@@ -8846,7 +8883,7 @@ const Garage3D = (function () {
     if (autoSpin && !busy && !user.drag) rig.yaw += dt * 0.32;
     placeCamera(dt); stepPieces(dt); adaptExposure(dt);
     if (noDraw) return;
-    const ri = renderer.info.render, post = POST.on && POST.rt, dirty = busy > 0 || moving() || shadowDirty > 0;   // (a show, a move, a piece gone or back)
+    const ri = renderer.info.render, post = POST.on && POST.rt, dirty = busy > 0 || moving() || shadowDirty > 0 || GONE.length > 0;   // (a show, a move, a piece gone or back)
     if (shadowDirty > 0) shadowDirty--;
     // the mirror first, with the last frame's shadow map; then the main pass draws the shadow map when it is due (with the main camera's
     // layers: what is kept out of the mirror still casts) and the room. From the second reset on: what the page's test counts
@@ -8968,7 +9005,7 @@ const Garage3D = (function () {
     get busy() { return busy > 0; }, get ring() { return { rails: !!(FX.rails && FX.rails.visible), arms: !!(FX.arms && FX.arms.mesh && FX.arms.mesh.visible), glass: !!(CH.glass && CH.glass.visible) }; }, get showTime() { return showT; },   // (the shows' clock, as fast as they run: the page's bar of steps)
     partThumb,
     get thumbed() { return THB.at === THB.n; },   // (a car's picture drawn this frame already)
-    reshow(spec) { if (swapP) { swapNext = Object.assign({}, spec, { again: true }); return swapP; } return play(function* () { show(spec); }); },   // (the car shown again at once (another profile), after the show that plays)
+    reshow(spec) { if (swapQ.length) { const q = swapQ[swapQ.length - 1]; q.spec = Object.assign({}, spec, { again: true }); return q.p; } return play(function* () { show(spec); }); },   // (the car shown again at once (another profile), after the show that plays)
     get ready() { return ready; },
     get idle() { return !busy && !moving() && !(OPN.L && OPN.k !== OPN.to) && !winMoving() && !drwMoving() && SHIFT.dn === SHIFT.dw && !user.drag && !autoSpin && Math.abs(user.vy) < 0.01 && !FLM.n && !MK.alive; },   // (nothing moving but the dust: the page draws less often)
     sound(on) { sndInit(); if (SND.out) SND.out.gain.value = on ? 0.7 : 0; SND.vol = on ? 0.7 : 0; if (typeof Sfx !== 'undefined') { Sfx.resume(); Sfx.setEnabled(on); } },
