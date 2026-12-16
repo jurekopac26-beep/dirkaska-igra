@@ -137,12 +137,14 @@
         const n1 = vnoise(u * .045, v * .06), n2 = vnoise(u * .33, v * .41), n3 = vnoise(u * .012 + 9, v * .016), gr = n3 * .65 + n1 * .35;
         r = lerp(.35, .41, gr); g = lerp(.44, .5, gr); b = lerp(.27, .3, gr); { const t = .86 + .28 * vnoise(u * .0045 + 3, v * .007 - 5); r *= t; g *= t; b *= t; }   // (the meadows: muted)
         if (m < .3 && fv > 430 && s < -30) {   // (the fields among the meadows, as the plan: large soft patches, mown pale, a lighter or a darker crop)
-          const cx = (wx * .8 + wz * .6) / 13, cz = (wz * .8 - wx * .6) / 8, ix = Math.floor(cx), iz = Math.floor(cz), hh = hash(ix + 40, iz - 17);
+          const qx = wx + (vnoise(wx * .06 + 3, wz * .07) - .5) * 11, qz = wz + (vnoise(wx * .07 - 7, wz * .06 + 5) - .5) * 11;   // (the fields' edges bent: no straight grid)
+          const crop = (i, j) => hash(i + 40, j - 17) < .52 && vnoise(i * .37 + 2, j * .45 - 3) > .5;   // (the crops in a few groups, most of the valley one meadow: the plan)
+          const cx = (qx * .8 + qz * .6) / 13, cz = (qz * .8 - qx * .6) / 8, ix = Math.floor(cx), iz = Math.floor(cz), hh = crop(ix, iz) ? hash(ix + 40, iz - 17) : 1;
           const ex = Math.min(cx - ix, 1 - cx + ix) * 13, ez = Math.min(cz - iz, 1 - cz + iz) * 8, ed = Math.min(ex, ez) + (n1 - .5) * .5, fl = 1 - step(.02, .3, m);
           if (hh < .52) { const a = step(.5, 1.2, ed) * fl * .6, fu = (Math.abs(((cz - iz) * 11) % 1 - .5) - .25) * .09;   // (a crop with its furrows)
             if (hh < .14) mix(.62 + fu, .58 + fu, .41, a); else if (hh < .27) mix(.47 + fu, .55 + fu, .31, a); else if (hh < .4) mix(.27 + fu, .38 + fu, .22, a); else mix(.5 + fu, .46 + fu, .33, a * .8); }
           // (the hedges: a dark, lumpy line between a field and its neighbour, where either is a crop; some with gaps)
-          if (ed < .75 && (hh < .52 || hash(ix + (cx - ix > .5 ? 41 : 39), iz - 17) < .52 || hash(ix + 40, iz + (cz - iz > .5 ? -16 : -18)) < .52) && hash(ix * 3 + 1, iz * 5 + (ex < ez ? 2 : 7)) < .42) {
+          if (ed < .75 && (hh < .52 || crop(ix + (cx - ix > .5 ? 1 : -1), iz) || crop(ix, iz + (cz - iz > .5 ? 1 : -1))) && hash(ix * 3 + 1, iz * 5 + (ex < ez ? 2 : 7)) < .34) {
             const hk = vnoise(wx * 1.7, wz * 1.9); mix(.12 + .06 * hk, .2 + .08 * hk, .11 + .03 * hk, (1 - step(.3, .75, ed + (hk - .5) * .5)) * fl * .7); }
         }
         const wd = B(f.wd) - .1 + (n1 - .5) * .3, cn = wd > 0 || m > .02 ? vnoise(u * .13, v * .17) * .35 + crown(u, v) * .85 : 0; if (wd > 0) { const c0 = crown(u, v), lt = clamp(.5 + (c0 - crown(u + 2.2, v + 1.8)) * 1.6, 0, 1), q = c0 * (.35 + .65 * lt) + vnoise(u * .13, v * .17) * .12; mix(.11 + .1 * q, .18 + .15 * q, .12 + .07 * q, step(0, .22, wd) * .95); }   // (the forests' floor: dark, the crowns)
