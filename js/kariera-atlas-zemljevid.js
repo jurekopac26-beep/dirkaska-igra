@@ -121,9 +121,10 @@
     scene.add(new T3.HemisphereLight(0xe6ecf4, 0x6c7566, .8));
     const sun = new T3.DirectionalLight(0xfff0dc, .68); sun.position.set(-78, 50, 37); scene.add(sun);
     const w = window.AtlasSvet.build(T3, scene); R.verts = w.verts + (w.sij ? w.sij(NEXT()) : 0); R.sij = w.sij; R.geo = w.geo; R.bounds = w.bounds; R.dio = w.dio; R.hAt = w.hAt; R.nt = 0; R.pose = null; R.leave = null; R.sun = [sun.position.x, sun.position.y, sun.position.z];
+    if (pk === 'n') warpN(T3, scene, w);
     W = Math.max(1, e.clientWidth); H = Math.max(1, e.clientHeight * (pk === 'b' ? .5 : 1)); r.setSize(W, H, false);
     R.cam = new T3.PerspectiveCamera(window.AtlasSvet.CAM.fov, W / H, 1, 900);
-    R.marks = CAPS.map(c => ({ c, pl: window.AtlasSvet.at(c.id), el: e.querySelector('[data-cap="' + c.id + '"]') })).filter(m => m.pl && m.el);
+    R.marks = CAPS.map(c => ({ c, pl: plOf(c.id), el: e.querySelector('[data-cap="' + c.id + '"]') })).filter(m => m.pl && m.el);
     if (pk === 'a') { const m = R.marks.find(m => m.c.id === NEXT()); if (m) setC(m.pl.top.x, m.pl.top.z + 8); }   // (proposal a: the view starts at NEXT)
     e.addEventListener('click', onClick);
     if (pk === 'n') { R.fitN = fitN(T3); scene.fog.near = R.fitN.d + 40; scene.fog.far = R.fitN.d + 420; R.cam.far = R.fitN.d + 700; if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (R && R.pk === 'n') kick(); }); }   // (proposal n: the whole world turned on its side, every place in the picture; no dragging)
@@ -222,13 +223,37 @@
     }
   }
 
-  /* proposal n (?atlas-pokoncno=n, the upright phone): the same world, steeper, farther and turned to the side, so that every
-     place is in the picture at once; the capsules spread evenly over the whole screen under the head, none covering another */
-  const NPITCH = 62, NFOV = 60, NYAW = -50, NY0 = -.9;   // (turned 50° to the side: the places lie longest along that diagonal, so they take the most of an upright screen)
+  /* proposal n (?atlas-pokoncno=n, the upright phone): the same world as on the landscape screen (the mountains at the top, the coast at the
+     bottom), steeper and farther, and drawn out in depth, so that the places fill the whole upright screen under the head; no dragging */
+  const NPITCH = 62, NFOV = 60, NYAW = 0, NY0 = -.9, NY1 = .66, NS = 2.9, NR = 4, NM = 1;   // (NS: how many times deeper the world is drawn; NR, NM: the soft edge and the margin of the unstretched land around a place)
+  /* the world drawn out in depth (the places lie wider than deep, an upright screen is the other way round): every point's z grows NS times,
+     but around each place the land only moves with it, unstretched, so the buildings and their yards keep their shape */
+  const plOf = (id) => (R && R.npl && R.npl[id]) || window.AtlasSvet.at(id);
+  function warpN(T3, scene, w) {
+    const inf = (w.dio && w.dio.info) || {}, P = window.AtlasSvet.PLACES.filter(p => p.x != null).map(p => { const i = inf[p.id]; return i ? { p, x: i.x, z: i.z, hw: i.w / 2 + NM, hd: i.d / 2 + NM } : p.id === 'truck' ? { p, x: p.x, z: p.z + 7, hw: 15 + NM, hd: 9 + NM } : { p, x: p.x, z: p.z, hw: 5, hd: 5 }; });
+    const sm = (t) => t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t);
+    const wz = (x, z) => { let s = 0, o = 0; for (const a of P) { const e = Math.max(Math.abs(x - a.x) - a.hw, Math.abs(z - a.z) - a.hd); if (e < NR) { const k = 1 - sm(e / NR); s += k; o += k * (z - a.z); } } return NS * z - (NS - 1) * o / Math.max(1, s); };
+    const inv = (x, z) => { let lo = z / NS - 40, hi = z / NS + 40; for (let i = 0; i < 26; i++) { const m = (lo + hi) / 2; if (wz(x, m) < z) lo = m; else hi = m; } return (lo + hi) / 2; };
+    const seen = new WeakSet(), v = new T3.Vector3(), m4 = new T3.Matrix4(), im = new T3.Matrix4();
+    const warp = () => scene.traverse(o => {
+      if (seen.has(o) || !o.geometry) return; seen.add(o); o.updateMatrixWorld(true);
+      if (o.isInstancedMesh) {
+        for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m4); v.setFromMatrixPosition(m4).applyMatrix4(o.matrixWorld); const dz = wz(v.x, v.z) - v.z; m4.elements[14] += dz; o.setMatrixAt(i, m4); }
+        o.instanceMatrix.needsUpdate = true; return;
+      }
+      const g = o.geometry, A = g.attributes.position; if (!A || seen.has(g)) return; seen.add(g); im.copy(o.matrixWorld).invert();
+      for (let i = 0; i < A.count; i++) { v.fromBufferAttribute(A, i).applyMatrix4(o.matrixWorld); v.z = wz(v.x, v.z); v.applyMatrix4(im); A.setXYZ(i, v.x, v.y, v.z); }
+      A.needsUpdate = true; g.computeBoundingSphere(); g.computeBoundingBox();
+    });
+    warp();
+    R.npl = {}; for (const a of P) { const p = a.p, dz = wz(p.x, p.z) - p.z; R.npl[p.id] = Object.assign({}, p, { z: p.z + dz, top: p.top ? { x: p.top.x, y: p.top.y, z: p.top.z + dz } : p.top }); }
+    R.hAt = (x, z) => w.hAt(x, inv(x, z));
+    if (w.sij) R.sij = (id) => { const n = w.sij(id); warp(); return n; };
+  }
   function fitN(T3) {
     const ps = R.marks.map(m => m.pl.top), cam = new T3.PerspectiveCamera(NFOV, W / H, 1, 1400), v = new T3.Vector3(), t = new T3.Vector3();
     const q = new T3.Quaternion().setFromEuler(new T3.Euler(-NPITCH * Math.PI / 180, NYAW * Math.PI / 180, 0, 'YXZ')), fw = new T3.Vector3(0, 0, -1).applyQuaternion(q), rt = new T3.Vector3(1, 0, 0).applyQuaternion(q), gf = new T3.Vector3(fw.x, 0, fw.z).normalize(), tn = Math.tan(NFOV / 2 * Math.PI / 180);
-    const Y0 = NY0, Y1 = .5, X0 = -.87, X1 = .8;   // (the room the anchors may take: the whole width; the capsules stand above them, spread up to the head by layN)
+    const Y0 = NY0, Y1 = NY1, X0 = -.87, X1 = .8;   // (the room the anchors may take: the whole width; the capsules stand above them, spread up to the head by layN)
     const look = (d) => { cam.position.copy(t).addScaledVector(fw, -d); cam.quaternion.copy(q); cam.updateMatrixWorld(); let x0 = 9, x1 = -9, y0 = 9, y1 = -9; for (const p of ps) { v.set(p.x, p.y, p.z).project(cam); x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); } return { x0, x1, y0, y1 }; };
     t.set(0, 0, 0); ps.forEach(p => { t.x += p.x / ps.length; t.z += p.z / ps.length; });
     for (let d = 80; d < 1200; d *= 1.015) {
@@ -247,12 +272,7 @@
       const w = m.el.offsetWidth, h = m.el.offsetHeight, ax = (v.x + 1) * .5 * W, ay = (1 - v.y) * .5 * H;
       L.push({ m, ax, ay, w, h, dx: 0, pin: 14 * k / .5 });
     }
-    // (the places take the lower part of an upright screen only, the world being wider than deep: the capsules are spread evenly
-    //  from the head to the bottom, in the order of their anchors, each on a pin as long as it needs)
-    const hd = el.querySelector('.atl-head'), top = (hd ? hd.offsetTop + hd.offsetHeight : 86 * k / .5) + 10 * k / .5, pin0 = 14 * k / .5;
-    let y0 = 1e9, y1 = -1e9, hm = 0; for (const a of L) { y0 = Math.min(y0, a.ay); y1 = Math.max(y1, a.ay); hm = Math.max(hm, a.h); }
-    const bT = top + hm + 22 * k, bB = y1 - pin0;
-    for (const a of L) a.pin = Math.max(pin0, a.ay - (bT + (a.ay - y0) / Math.max(1, y1 - y0) * (bB - bT)));
+    const hd = el.querySelector('.atl-head'), top = (hd ? hd.offsetTop + hd.offsetHeight : 86 * k / .5) + 10 * k / .5;   // (the world is drawn out in depth (warpN), so the anchors themselves fill the screen: each capsule just above its building, on a short pin)
     // (each capsule above its anchor, its circle over the pin; pushed up and sideways until it covers no other capsule, nor the head)
     const box = (a) => ({ l: a.ax + a.dx - 25 * k, r: a.ax + a.dx + a.w + 4, t: a.ay - a.pin - a.h - 3, b: a.ay - a.pin + 3 });
     L.sort((a, b) => b.ay - a.ay);
@@ -320,7 +340,7 @@
     R.owner = d; R.nearSel = sel;
     return loadBlizu().then(() => {
       if (!R || R.owner !== d || !d.isConnected || !window.AtlasBlizu) return;   // (closed while it loaded)
-      const pl = window.AtlasSvet.at(id); if (!pl || !R.hAt) return;
+      const pl = plOf(id); if (!pl || !R.hAt) return;
       const n = window.AtlasBlizu.build(window.THREE, id, { x: pl.x, z: pl.z + (id === 'truck' ? 2.5 : 0), hAt: R.hAt, cam: R.cam, sun: R.sun }); if (!n) return;
       dropLeave(); R.nt = 0; R.pose = null;   // (TRUCK DEPOT: the world draws its own, 7 behind its capsule; an element's place is 4.5 behind)
       n.f = 0; n.under = { scene: R.scene, hide: (on) => hideDio(id, on) };
