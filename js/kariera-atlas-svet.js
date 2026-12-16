@@ -194,8 +194,10 @@
           const s2 = c.lf > .3 && h > 19 ? c.lf * step(20, 27, h + (st - .5) * 5) * step(.6, .68, vnoise(wx * .1 + 9, wz * .34 - 4) * .7 + (1 - d0 / 3.2) * .3 + .1 * n2) * (1 - step(.42, .6, 1 - ny)) : 0;
           sa = Math.max(sn, s2); mix(1.02, 1.03, 1.05, sa);
         }
+        let gl = 0;   // (the open roads' serpentine: a warm golden glow along the road, as the plan's; painted, no geometry)
         if (MR.length) {   // (a mountain road's embankment, as the plan: a dark bank below the road, a pale cut above it, a thin shadow at its foot)
           const bk = bank(u, v), bd = bk[0] + (n2 - .5) * 2.2;
+          if (!bk[2] && bk[0] < 15) gl = (1 - step(-1, 15, bk[0])) * Math.min(1, B(f.ob) * 2.5);
           if (bd < 17) {
             if (bk[1] > 0) { const a = 1 - step(2, 8, bd), e = bk[2] ? .14 : 0, st = n1; mix(.29 + e + .05 * st, .285 + e + .05 * st, .235 + e + .04 * st, a * (bk[2] ? .92 : .6)); mix(.09, .09, .1, (1 - step(-1, 3.2, bd)) * .8); sa *= 1 - a * .9; }
             else { const a = 1 - step(.5, bk[2] ? 6 : 4, bd); mix(.57 + .05 * n1, .56 + .04 * n1, .49, a * (bk[2] ? .25 : .42)); }   // (the open roads' bank narrower and greyer: the plan's slope is rock and grass, no ochre band)
@@ -204,6 +206,7 @@
         { const a = sa * .4, mk = step(.04, .3, m), L = Math.min(1, lt * 1.25);   // (the soft light: the sun's side warm, the shade blue and never black; the meadows as they were)
           const q = (lo, hi, l2, h2) => lerp(lerp(lo + (hi - lo) * lt, l2 + (h2 - l2) * L, mk), 1, a);
           r *= q(.5, 1.22, .64, 1.3); g *= q(.53, 1.2, .69, 1.26); b *= q(.6, 1.14, .8, 1.2); if (sa > 0) { const s2 = sa * (1 - L) * .2; r *= 1 - s2; g *= 1 - s2 * .6; } }
+        if (gl > 0) { const a = gl * gl * .55; r += (.95 - r) * a * .5 + .1 * a; g += (.74 - g) * a * .5 + .055 * a; b += (.36 - b) * a * .35; }
         if (m < .3 && s < -6) {   // (the valley's hills, as the plan: painted relief; a side to the sun warm and yellow-green, a side away dark and cool, wide soft shade)
           const hl = (x, z) => vnoise(x * .021 + 1.3, z * .03 - 4.1) * 1.5 + vnoise(x * .052 - 6, z * .071 + 2.7) * .55 + vnoise(x * .0085 + 7, z * .011 - 3) * 2.2;
           const h0 = hl(wx, wz), li = clamp(.5 + ((hl(wx + 1.5, wz) - h0) * .8 + (hl(wx, wz + 1.5) - h0) * .5) * 8, 0, 1), a = (1 - step(.03, .3, m)) * (1 - step(-22, -6, s));
