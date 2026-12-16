@@ -1529,7 +1529,7 @@
     for (const [x, z] of [[-4.6, 3.2], [1.6, 3.4], [-1.2, 2.8], [4.2, 5], [-9.4, 9.6], [12.2, 13.2], [-2.6, 17.6]]) man(x, z);
   }
 
-  /* ---- the places, each as its picture ---- (w, d: the slab in metres; s: the scale into the world; cam: the picture's view, the azimuth) */
+  /* ---- the places, each as its picture ---- (w, d: the slab in metres; s: the scale into the world; ms: the map's own scale, as far as the plan's picture; cam: the picture's view, the azimuth) */
   const EL = {
     police: { w: 46, d: 36, nw: 50, nd: 44, az: 45, pitch: 36, sun: [.3, .85, 1.25, 1.9, .95, 1.2, 1.5, 0xd8e4f6], th: .22, f(K, v) {
       if (v === 1) return policeNear(K);   // (the close view: its own, as its plan's picture; nw, nd, az, pitch, sun, th: as the picture)
@@ -1658,7 +1658,7 @@
         for (const [x, z] of [[-2, 3.6], [4, 4.2], [12, 9.6], [-12, 4], [19.5, 3], [20, 9], [-14, 15], [3, 16]]) K.man(x, z); }
       K.fence(29, 19, 29, -19); K.fence(-29, 19, 29, 19); K.pn(28, -14, .8); K.pn(28, 2, .7); K.tr(-26, 8, .8); K.tr(4, 17, .8);
     } },
-    atlascup: { w: 46, d: 42, nw: 52, nd: 48, az: 45, pitch: 28, s: .37, sun: [.85, .25, 1.1, 1.9, .95, 1.2, 1.5, 0xd8e4f6], th: .22, f(K, v) {
+    atlascup: { w: 46, d: 42, nw: 52, nd: 48, az: 45, pitch: 28, s: .37, ms: .345, sun: [.85, .25, 1.1, 1.9, .95, 1.2, 1.5, 0xd8e4f6], th: .22, f(K, v) {
       if (v === 1) return atlasCupNear(K);   // (the close view: its own, as its plan's picture; nw, nd, az, pitch, sun, th: as the picture)
       K.ar(0, 0, 44, 40, LPAVE); K.ar(-14, 12, 14, 12, PAVE);
       K.cy(4, 0, -4, 11, 4.4, OFF, 20, WH); K.cy(4, 1.2, -4, 11.1, 2.8, GLS, 20, WH);
@@ -1682,7 +1682,7 @@
       K.fence(-15, 14, 15, 14, 1, WH); K.fence(-15, 14, -15, -14, 1, WH);
       for (const [x, z, s] of [[-13, -12, .9], [-9, -13, .8], [14, -8, .9], [14, 0, .8], [6, 13, .7], [11, -13, .9]]) K.tr(x, z, s); K.pn(15, -12, .8);
     } },
-    circuit: { w: 92, d: 34, az: 40, s: .42, nw: 114, nd: 36, pitch: 32, sun: [.85, .32, .8, 1.9, .95, 1.2, 1.5, 0xd8e4f6], th: .22, f(K, v) {   // (the plan: two blue grandstands under white cantilevered canopies, the long pit building with its tower, the pit lane, the grid, the paddock's tents behind; nw, nd, pitch, sun, th: the close view as its picture)
+    circuit: { w: 92, d: 34, az: 40, s: .42, ms: .36, nw: 114, nd: 36, pitch: 32, sun: [.85, .32, .8, 1.9, .95, 1.2, 1.5, 0xd8e4f6], th: .22, f(K, v) {   // (the plan: two blue grandstands under white cantilevered canopies, the long pit building with its tower, the pit lane, the grid, the paddock's tents behind; nw, nd, pitch, sun, th: the close view as its picture)
       if (v === 1) return circuitNear(K);
       K.ar(0, 3.5, 92, 10, ASPH); K.ar(2, -4.2, 44, 3.6, [.44, .45, .48]); K.ar(0, 11, 92, 4.4, LAWN); K.ar(2, -14.5, 56, 6, LPAVE);
       K.ar(0, 8.75, 92, .5, WH, .05); K.stripes(0, 8.75, 92, .5, 46, RED, true);   // (the kerb)
@@ -1764,7 +1764,7 @@
     } },
     // TRUCK DEPOT (13. 12., the close view only, as the plan's picture docs/kariera-atlas/truck-depot.webp, in CLUB's manner): the hall with
     // its doors, the office at its end, the car park, the barrier and the gatehouse, two rows of vehicles (see truckNear)
-    truck: { w: 66, d: 44, nw: 68, nd: 36, az: -3, pitch: 38, s: .4, near: 1, sun: [.85, .25, 1.1, 1.9, .95, 1.2, 1.5, 0xd8e4f6], th: .22, mz: 2.5, f: (K) => truckNear(K) },   // (the close view only; nw, nd, az, pitch, sun, th: as its picture)
+    truck: { w: 66, d: 44, nw: 68, nd: 36, az: -3, pitch: 38, s: .4, ms: .36, near: 1, sun: [.85, .25, 1.1, 1.9, .95, 1.2, 1.5, 0xd8e4f6], th: .22, mz: 2.5, f: (K) => truckNear(K) },   // (the close view only; nw, nd, az, pitch, sun, th: as its picture)
   };
   const ALL = Object.keys(EL), IDS = ALL.filter(id => !EL[id].near), NEAR = ALL.filter(id => !EL[id].hut);   // (near: the close view only, not on the map)
 
@@ -1773,7 +1773,7 @@
     const v = (opt && opt.v) || 1, K = kit(), top = {}, info = {}, bases = [];
     for (const id of (opt && opt.all ? ALL : opt && opt.podrobno ? ALL : IDS)) {   // (podrobno: the map draws TRUCK DEPOT's model too, mz: its place by its window)
       const pl = places.find(p => p.id === id); if (!pl) continue;
-      const e = EL[id], k = e.s || .32, cx = pl.x + (e.dx || 0), cz = pl.z + (e.dz || 4.5) + (opt && opt.podrobno && !opt.all && e.mz || 0), W = (v === 1 && e.nw) || e.w, D = (v === 1 && e.nd) || e.d;   // (nw, nd: the close view's own slab)
+      const e = EL[id], k = (opt && opt.podrobno && !opt.all && e.ms) || e.s || .32, cx = pl.x + (e.dx || 0), cz = pl.z + (e.dz || 4.5) + (opt && opt.podrobno && !opt.all && e.mz || 0), W = (v === 1 && e.nw) || e.w, D = (v === 1 && e.nd) || e.d;   // (nw, nd: the close view's own slab)
       let mx = -1e9, mn = 1e9;
       for (let i = -1; i <= 1; i += .5) for (let j = -1; j <= 1; j += .5) { const hh = hAt(cx + i * W / 2 * k, cz + j * D / 2 * k); mx = Math.max(mx, hh); mn = Math.min(mn, hh); }
       let base = v === 2 ? hAt(cx, cz) + .08 : mx + .25, o0 = K.P.length / 3;
@@ -1817,6 +1817,6 @@
   }
 
   // the places' lots on the land (the world's metres about a place: half sizes, the offset): the ground's picture paints their lawns, soft edged
-  const lots = () => IDS.filter(id => !EL[id].hut).map(id => { const e = EL[id], k = e.s || .32; return { id, hw: e.w * k / 2, hd: e.d * k / 2, dx: e.dx || 0, dz: e.dz || 4.5 }; });
+  const lots = () => IDS.filter(id => !EL[id].hut).map(id => { const e = EL[id], k = e.ms || e.s || .32; return { id, hw: e.w * k / 2, hd: e.d * k / 2, dx: e.dx || 0, dz: e.dz || 4.5 }; });
   window.AtlasElementi = { build, IDS, NEAR, lots, gnd, mapCol };
 })();
