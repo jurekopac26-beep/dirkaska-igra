@@ -6342,7 +6342,11 @@ const Garage3D = (function () {
   function fitSwap(cv, nw, same) {
     nw.root.position.copy(cv.root.position); nw.root.quaternion.copy(cv.root.quaternion); nw.v.grp.position.y = cv.v.grp.position.y;
     for (const k of ['spin', 'pitch', 'bounce', 'roll', 'shake', 'steer']) nw[k] = cv[k];
-    if (same) { nw.lp = cv.lp; nw.hgrid = cv.hgrid; } nw.way = cv.way; cur = nw; svcForget(); tt.remove(cv.root); poseCar(nw, 0); planAhead(nw); idleOn(nw); freeCar(cv);
+    if (same) { nw.lp = cv.lp; nw.hgrid = cv.hgrid; } nw.way = cv.way; cur = nw; svcForget(); tt.remove(cv.root); poseCar(nw, 0); planAhead(nw); idleOn(nw);
+    // (N28, 16. 12.: under the car with a part's menu open: the car built anew with the chosen option (partsPreview) stays up with the
+    // camera under it, its underside's parts built on the new one)
+    if (same && UND.on && UND.cv === cv && !busy && undOk(nw)) { const k = UND.k, t = UND.t; undBuild(nw); UND.k = k; UND.t = t; UND.on = true; }
+    freeCar(cv);
   }
   // a part's preview (decision 9, 14. 12. 2026): the chosen option on the car at once, before it is bought (the car built anew with it,
   // in the old one's place as it stands, no show); the car as it is back at once with null; refused (false) while a show plays
@@ -7347,6 +7351,13 @@ const Garage3D = (function () {
     end('zavore');
     for (const w of cv.wheels) { const q = corner(w), R = w.r * 0.58, a = q.f ? 0.5 : -0.5, cx = w.x + Math.sin(a) * R * 0.86 * (q.f ? -1 : 1), cy = w.y - Math.cos(a) * R * 0.86; box(UND.col.celjusti, cx, cy, q.zw - q.s * 0.04, 0.12, 0.07, 0.075); box(0xb3261d, cx, cy - 0.02, q.zw - q.s * 0.04, 0.07, 0.035, 0.085); }
     end('celjusti');
+    // --- N29 (16. 12.): the wheels (the car's own, not built here) with the same thick glowing outline as the parts: a drum a little
+    // bigger round each, its back faces in the wheels' colour, a wider one added to the picture; two meshes for the four, not tapped
+    // (a tap on a wheel: undPick's, as before)
+    { const hm = UND.hull.kolesa || (UND.hull.kolesa = new THREE.MeshBasicMaterial({ color: UND.col.kolesa, side: THREE.BackSide, toneMapped: false, fog: false })); hm.userData.keep = true;
+      for (const [t, mt, ro] of [[0.014, hm, 0], [0.04, glowMat(UND.col.kolesa), 3]]) { const hp = [];
+        for (const w of cv.wheels) { const c = new THREE.CylinderGeometry(w.r + t, w.r + t, (w.wd || 0.17) + 2 * t, 28).toNonIndexed(); c.rotateX(Math.PI / 2); c.translate(w.x, w.y, w.z); for (const v of c.attributes.position.array) hp.push(v); c.dispose(); }
+        const hg = new THREE.BufferGeometry(); hg.setAttribute('position', new THREE.Float32BufferAttribute(hp, 3)); hg.computeBoundingSphere(); const h = new THREE.Mesh(hg, mt); h.renderOrder = ro; h.userData.hull = true; h.userData.wheelHull = true; h.raycast = () => { }; g.add(h); } }
     // --- the light under the car: a strip under each sill, one across the nose and one across the tail
     const LC = UND.col.luc_pod_avtom;
     for (const s of [1, -1]) { box(0x16323a, (xa + xb) / 2, y0 - 0.024, s * (hw - 0.155), (xb - xa) * 0.86, 0.012, 0.034); box(LC, (xa + xb) / 2, y0 - 0.031, s * (hw - 0.155), (xb - xa) * 0.84, 0.006, 0.02); }

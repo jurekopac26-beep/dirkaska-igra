@@ -748,6 +748,29 @@ try {
       JSON.stringify(R));
   }
 
+  // 8b-3. N28, N29 (16. 12.): under the car on the lift (the Kolibri): the wheels with the parts' thick glowing outline (two meshes for
+  // the four, in the wheels' colour); a part tapped there (the exhaust, the light under the car: shown on the car at once, the car built
+  // anew): its menu open, the camera still under the car
+  {
+    const step = (n) => page.evaluate(async (n) => { for (let f = 0; f < n; f++) { Garage3D.frame(1 / 30, true); if (f % 20 === 0) await new Promise(r => setTimeout(r, 0)); if (f > 10 && !Garage3D.busy && n > 300) break; } }, n);
+    const st = () => page.evaluate(() => ({ under: Garage3D.under, busy: Garage3D.busy, cy: +Garage3D.camera.position.y.toFixed(2) }));
+    const was = await page.evaluate(() => { const c = __garage.S.cars.kolibri = __garage.S.cars.kolibri || {}, w = { car: __garage.S.car, own: c.own }; __garage.closeMenu(); c.own = true; if (w.car !== 'kolibri') __garage.pickCar('kolibri'); return w; });
+    await step(600); await page.evaluate(() => { Garage3D.lift(); }); await step(600); await step(40); await page.evaluate(() => Garage3D.frame(0));
+    const H = await page.evaluate(() => { const o = []; Garage3D.cur.v.grp.traverse(m => { if (m.userData && m.userData.wheelHull) o.push({ vis: m.visible, n: m.geometry.attributes.position.count, col: m.material.color.getHex(), back: m.material.side === THREE.BackSide, ro: m.renderOrder }); });
+      return { under: Garage3D.under, hull: o, calls: Garage3D._dbg.stats.main + Garage3D._dbg.stats.post, tris: Garage3D._dbg.stats.tris, marks: Garage3D.underMarks().map(m => ({ el: m.el, x: m.x, y: m.y })) }; });
+    const R = [];
+    for (const el of ['auspuh', 'luc_pod_avtom']) { const m = H.marks.find(q => q.el === el); if (!m) { R.push({ el, none: true }); continue; }
+      const box = await page.evaluate(() => { const r = Garage3D.renderer.domElement.getBoundingClientRect(); return [r.left, r.top]; });
+      await page.mouse.click(box[0] + m.x, box[1] + m.y); await page.waitForTimeout(250); await step(60); const a = await st(); a.el = await page.evaluate(() => __garage.menu && __garage.menu.el);
+      await page.evaluate(() => __garage.closeMenu()); await step(30); const b = await st(); R.push({ el, open: a, shut: b }); }
+    await page.evaluate(() => { if (Garage3D.under) Garage3D.lift(); }); await step(600);
+    await page.evaluate((w) => { __garage.S.cars.kolibri.own = w.own; if (w.car !== 'kolibri') __garage.pickCar(w.car); }, was); await step(600);
+    T.check(`N29, under the car: the wheels with the parts' glowing outline (${H.calls} calls, ${H.tris} triangles)`,
+      H.under && H.hull.length === 2 && H.hull.every(h => h.vis && h.back && h.n > 300 && h.col === 0x4cd964) && H.hull.some(h => h.ro === 3) && H.calls <= 300 && H.tris <= 900000, JSON.stringify({ hull: H.hull, calls: H.calls }));
+    T.check('N28, under the car: a part tapped, its menu open, the camera still under the car (the parts shown on the car at once too)',
+      R.length === 2 && R.every(r => r.open && r.open.under && r.open.cy < 1 && r.open.el === r.el && r.shut.under), JSON.stringify(R));
+  }
+
   // 8c. lying down (640 × 360, 915 × 412; odlocitve 8. 11.: »4«, the cars' buttons at the bottom as upright): the whole garage between
   // the page's buttons: the regal under the buttons at the top, the car whole, the maquettes, the SERVICE button, the colour circles and
   // the plan chest's drawers over the cars' buttons (their names in them, whole)
