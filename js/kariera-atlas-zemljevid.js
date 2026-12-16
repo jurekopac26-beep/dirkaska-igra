@@ -44,7 +44,7 @@
   const acts = {};   // (MenuAtlas.on: a place's own action)
 
   let el = null, R = null, o = null, W = 1, H = 1;
-  const PK = (/[?&]atlas-pokoncno=([abc]|n2?)\b/.exec(typeof location === 'object' && location.search || '') || [])[1] || '';   // (proposals for the upright phone, only behind this URL parameter; without it nothing changes)
+  const PK = (/[?&]atlas-pokoncno=([abc]|n[23]?)\b/.exec(typeof location === 'object' && location.search || '') || [])[1] || '';   // (proposals for the upright phone, only behind this URL parameter; without it nothing changes)
   const PIN = { rally: 21, openroads: 62, trophies: 24, atlascup: 112, elite: 40, guestcars: 44, train: 16, circuit: 67, raceweek: 138, national: 11, street: 16, school: 41, garage: 37, police: 44, club: 187, dealer: 61, truck: 27 };   // (the pins' lengths in the plan, px at 1080)
 
   const OFS = { openroads: [-63, 71], street: [0, 21], truck: [0, -18] };   // (the plan: these two pins stand on the road by the building, not on its roof; the depot's on its roof's far edge, its capsule clear of the hall; px at 1080)
@@ -127,7 +127,8 @@
     R.marks = CAPS.map(c => ({ c, pl: plOf(c.id), el: e.querySelector('[data-cap="' + c.id + '"]') })).filter(m => m.pl && m.el);
     if (pk === 'a') { const m = R.marks.find(m => m.c.id === NEXT()); if (m) setC(m.pl.top.x, m.pl.top.z + 8); }   // (proposal a: the view starts at NEXT)
     e.addEventListener('click', onClick);
-    if (pk[0] === 'n') { R.fitN = fitN(T3); const fg = pk === 'n2' ? [3, 6, 3] : [0, 0, 0]; scene.fog.near = R.fitN.d * (1 + fg[0]) + 40; scene.fog.far = R.fitN.d * (1 + fg[1]) + 420; R.cam.far = R.fitN.d * (1 + fg[2]) + 700;   /* (n2, shallow: the mountains at the back stay clear) */ if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (R && R.pk[0] === 'n') kick(); }); }   // (proposal n: the whole world turned on its side, every place in the picture; no dragging)
+    if (pk === 'n3') { scene.fog.near = 625; scene.fog.far = 1600; R.cam.far = 2000; }   /* (n3: the landscape camera on an upright screen sees deeper, the fog behind the whole valley) */
+    if (pk === 'n' || pk === 'n2') { R.fitN = fitN(T3); const fg = pk === 'n2' ? [3, 6, 3] : [0, 0, 0]; scene.fog.near = R.fitN.d * (1 + fg[0]) + 40; scene.fog.far = R.fitN.d * (1 + fg[1]) + 420; R.cam.far = R.fitN.d * (1 + fg[2]) + 700;   /* (n2, shallow: the mountains at the back stay clear) */ if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (R && R.pk[0] === 'n') kick(); }); }   // (proposal n: the whole world turned on its side, every place in the picture; no dragging)
     cv.addEventListener('pointerdown', (ev) => { if (R.pk[0] === 'n' || R.near || R.leave || R.nt) return; R.drag = { x: ev.clientX, y: ev.clientY, cx: R.cx, cz: R.cz, t: performance.now(), px: ev.clientX, py: ev.clientY }; R.vx = R.vz = 0; });
     R.onMove = (ev) => {
       const d = R && R.drag; if (!d) return;
@@ -136,7 +137,7 @@
       setC(d.cx - (ev.clientX - d.x) * k, d.cz - (ev.clientY - d.y) * k * 1.4); kick();
     };
     R.onUp = () => { if (R && R.drag) { R.drag = null; if (calm()) R.vx = R.vz = 0; kick(); } };
-    R.onSize = () => { if (!el || !R) return; W = Math.max(1, el.clientWidth); H = Math.max(1, el.clientHeight * (R.pk === 'b' ? .5 : 1)); R.r.setSize(W, H, false); if (R.pk[0] === 'n') R.fitN = fitN(window.THREE); kick(); };
+    R.onSize = () => { if (!el || !R) return; W = Math.max(1, el.clientWidth); H = Math.max(1, el.clientHeight * (R.pk === 'b' ? .5 : 1)); R.r.setSize(W, H, false); if ((R.pk === 'n' || R.pk === 'n2')) R.fitN = fitN(window.THREE); kick(); };
     R.onKey = (ev) => { if (ev.key === 'Escape') { ev.stopPropagation(); back(); } };
     addEventListener('pointermove', R.onMove); addEventListener('pointerup', R.onUp); addEventListener('pointercancel', R.onUp); addEventListener('resize', R.onSize);
     document.addEventListener('keydown', R.onKey, true);
@@ -203,7 +204,7 @@
   }
   function place() {
     const c = R.cam, C = window.AtlasSvet.CAM, th = C.pitch * Math.PI / 180, narrow = W < H, sc = H / 1080;
-    c.fov = narrow ? 2 * Math.atan(Math.tan(C.fov / 2 * Math.PI / 180) * (R.pk === 'a' ? 1.05 : 1.5)) * 180 / Math.PI : C.fov; c.aspect = W / H; c.updateProjectionMatrix();
+    c.fov = narrow && !C.n3 ? 2 * Math.atan(Math.tan(C.fov / 2 * Math.PI / 180) * (R.pk === 'a' ? 1.05 : 1.5)) * 180 / Math.PI : C.fov; c.aspect = W / H; c.updateProjectionMatrix();
     c.position.set(R.cx, C.dist * Math.sin(th), R.cz + C.dist * Math.cos(th)); c.rotation.set(-th, 0, 0);
     if (R.fitN) { const f = R.fitN; c.fov = f.fov; c.updateProjectionMatrix(); c.position.copy(f.pos); c.quaternion.copy(f.quat); }
     if (R.nt > 0 && R.pose) {   // (towards the place: the distance falls evenly to the eye (by its ratio), the turn and the shift into the free part with it)
@@ -215,9 +216,9 @@
     if (R.fitN && !(R.nt > 0)) return layN(c);
     for (const m of R.marks) {
       v.set(m.pl.top.x, m.pl.top.y, m.pl.top.z); v.project(c);
-      const o = OFS[m.c.id], sx = (v.x + 1) * .5 * W + (o ? o[0] * sc : 0), sy = (1 - v.y) * .5 * H + (o ? o[1] * sc : 0), off = v.z > 1 || sx < -60 || sx > W + 60 || sy < 40 || sy > H + 200;
-      const nx = m.el.classList.contains('nx'), pin = clamp((PIN[m.c.id] || 24) * sc, 10 * sc, Math.max(10 * sc, sy - (nx ? 86 : 64) * sc));   // (a capsule never over the picture's top edge: its pin shortens)
-      m.el.style.setProperty('--pin', pin.toFixed(1) + 'px'); m.el.style.setProperty('--dx', ((DX[m.c.id] || 0) * sc).toFixed(1) + 'px');
+      const o = C.n3 ? null : OFS[m.c.id], sx = (v.x + 1) * .5 * W + (o ? o[0] * sc : 0), sy = (1 - v.y) * .5 * H + (o ? o[1] * sc : 0), off = v.z > 1 || sx < -60 || sx > W + 60 || sy < 40 || sy > H + 200;
+      const nx = m.el.classList.contains('nx'), pin = clamp((C.n3 ? 16 : PIN[m.c.id] || 24) * sc, 10 * sc, Math.max(10 * sc, sy - (nx ? 86 : 64) * sc));   // (a capsule never over the picture's top edge: its pin shortens)
+      m.el.style.setProperty('--pin', pin.toFixed(1) + 'px'); m.el.style.setProperty('--dx', (C.n3 ? clamp(0, 4 + 14 * sc - sx, W - 4 - m.el.offsetWidth - sx) : (DX[m.c.id] || 0) * sc).toFixed(1) + 'px');   /* (n3: a capsule at the screen's edge slides in, its pin stays) */
       m.el.style.transform = 'translate3d(' + sx.toFixed(1) + 'px,' + sy.toFixed(1) + 'px,0)';
       m.el.style.opacity = off ? '0' : ''; m.el.style.pointerEvents = off ? 'none' : ''; m.el.style.zIndex = String(Math.round(sy));
     }

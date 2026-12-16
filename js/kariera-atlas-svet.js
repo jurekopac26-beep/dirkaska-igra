@@ -28,11 +28,15 @@
   /* proposal n2 for the upright phone (?atlas-pokoncno=n2, 16. 12.): the same plan laid deeper: the plan camera KD times farther and
      KD times narrower, so the world's places stand KD times farther apart in depth, as far apart across as before; the buildings, the trees
      and the heights keep their size. Without the parameter (and lying) nothing changes */
-  const KN = typeof location === 'object' && typeof innerWidth === 'number' && innerWidth < innerHeight && (/[?&]atlas-pokoncno=(n2)\b/.exec(location.search || '') || [])[1], KD = KN === 'n2' ? 3 : 1;
-  const CAM = { pitch: 38, dist: 200 * KD, fov: 38, w: 1920, h: 1080, kd: KD };
-  const PI = Math.PI, th = CAM.pitch * PI / 180, SN = Math.sin(th), CS = Math.cos(th), CY = CAM.dist * SN, CZ = CAM.dist * CS, TY = Math.tan(CAM.fov / 2 * PI / 180), AS = CAM.w / CAM.h / KD;
+  const KN = typeof location === 'object' && typeof innerWidth === 'number' && innerWidth < innerHeight && (/[?&]atlas-pokoncno=(n[23])\b/.exec(location.search || '') || [])[1], KD = KN === 'n2' ? 3 : 1;
+  /* proposal n3 (16. 12.): the camera exactly the upright one (the landscape view's position, pitch and direction, the fov of an upright screen);
+     the plan laid into the world as that camera sees it, a little wider than the screen: the places, the roads and the hill stand upright */
+  const N3FOV = 2 * Math.atan(Math.tan(19 * Math.PI / 180) * 1.5) * 180 / Math.PI, N3AS = KN === 'n3' ? innerWidth / innerHeight / .74 : 0;
+  const CAM = { pitch: 38, dist: 200 * KD, fov: KN === 'n3' ? N3FOV : 38, w: 1920, h: 1080, kd: KD, n3: KN === 'n3' };
+  const PI = Math.PI, th = CAM.pitch * PI / 180, SN = Math.sin(th), CS = Math.cos(th), CY = CAM.dist * SN, CZ = CAM.dist * CS, TY = Math.tan(CAM.fov / 2 * PI / 180), AS = N3AS || CAM.w / CAM.h / KD;
   function dirOf(u, v) { const X = (u / 960 - 1) * TY * AS, Y = (1 - v / 540) * TY; return [X, Y * CS - SN, -Y * SN - CS]; }
   function flat(u, v) { const d = dirOf(u, v), t = -CY / d[1]; return [t * d[0], CZ + t * d[2]]; }   // (the ground plane y = 0)
+  const TL = Math.tan(19 * PI / 180), flatL = !N3AS ? flat : (u, v) => { const X = (u / 960 - 1) * TL * CAM.w / CAM.h, Y = (1 - v / 540) * TL, dy = Y * CS - SN, t = -CY / dy; return [t * X, CZ + t * (-Y * SN - CS)]; };   // (n3: the ground's light and slopes as in the landscape world, so the hills stay dark with snow on their tops only)
   function proj(x, z) { const ry = -CY, rz = z - CZ, cy = ry * CS - rz * SN, cz = -ry * SN - rz * CS; return [(x / (cz * TY * AS) + 1) * 960, (1 - cy / (cz * TY)) * 540]; }
 
   /* ---- the land, in the plan's pixels of its footprint (the ground plane) ---- */
@@ -75,7 +79,7 @@
   }
   /* the land's fields on a grid of the plan's pixels (built once): the height, the sun's light with the mountains' shadows, the masks.
      H, the ground's mesh and its picture (groundTex) all read this grid */
-  const U0 = -560, U1 = 2480, V0 = -420, V1 = 1400, GU = 304, GV = 228, SUN = [-.78, .5, .37];
+  const U0 = -560, U1 = 2480, V0 = KN === 'n3' ? -200 : -420, V1 = 1400, GU = 304, GV = 228, SUN = [-.78, .5, .37];
   let F = null, TEX = null, TEX0 = null, MG = null;   // (TEX0: the ground's picture before the shadows, bake)
   // the ground mesh's own rows (the plan's pixels: the mountains' closer) and its height at a footprint pixel
   const MNU = 168, VS = []; for (let v = V0; v < 60; v += 32) VS.push(v); for (let v = 60; v < 500; v += 8) VS.push(v); for (let v = 500; v <= V1; v += 50) VS.push(v);
@@ -95,13 +99,13 @@
     if (F) return F;
     const W = GU + 1, n = W * (GV + 1), A = () => new Float32Array(n), h = A(), sh = A(), sl = A(), sd = A(), lk = A(), rd = A(), mm = A(), fo = A(), sb = A(), ob = A(), wd = A(), fx = A(), fz = A(), ex = A(), ez = A(), cs = A();
     for (let j = 0, k = 0; j <= GV; j++) for (let i = 0; i <= GU; i++, k++) {
-      const u = lerp(U0, U1, i / GU), v = lerp(V0, V1, j / GV), L = landH(u, v), f = flat(u, v);
+      const u = lerp(U0, U1, i / GU), v = lerp(V0, V1, j / GV), L = landH(u, v), f = flatL(u, v);
       h[k] = L.h; sd[k] = L.s; lk[k] = L.e; rd[k] = L.dr; mm[k] = L.m; fx[k] = f[0]; fz[k] = f[1];
       fo[k] = fbm(u * .008 - 4, v * .012 + 9); sb[k] = Math.exp(-(((u - 1670) / 230) ** 2 + ((v - 215) / 150) ** 2));   // (the snow lower on the right massif, as the plan)
       ob[k] = Math.max(Math.exp(-(((u - 1290) / 310) ** 2 + ((v - 385) / 135) ** 2)), .62 * Math.exp(-(((u - 1730) / 190) ** 2 + ((v - 345) / 95) ** 2)));   // (the open roads' massif: grass and rock, the firs below)
       for (const [cu, cv, cr] of WOODS.concat(FLOOR)) wd[k] = Math.max(wd[k], 1 - Math.hypot(u - cu, (v - cv) / .55) / (cr * 1.15));   // (the forests' floor)
     }
-    F = { h, sh, sl, sd, lk, rd, mm, fo, sb, ob, wd, ex, ez, cs };   // (ex, ez: the slope's way down, the normal's level part)
+    F = { h, sh, sl, sd, lk, rd, mm, fo, sb, ob, wd, ex, ez, cs };
     for (let j = 0, k = 0; j <= GV; j++) for (let i = 0; i <= GU; i++, k++) {   // (the light: the slope to the sun, a ray to the sun for the shadow)
       const a = k - (i > 0 ? 1 : 0), b = k + (i < GU ? 1 : 0), c = k - (j > 0 ? W : 0), d = k + (j < GV ? W : 0);
       const ax = fx[b] - fx[a], ay = h[b] - h[a], az = fz[b] - fz[a], bx = fx[d] - fx[c], by = h[d] - h[c], bz = fz[d] - fz[c];
@@ -119,9 +123,9 @@
     const a = vnoise(u * .03 + 5, v * .04 - 2), c = vnoise(u * .009 - 1, v * .012 + 6), far = step(215, 120, v), mt = step(.06, .3, m);
     const lf = (1 - step(.05, .4, ob)) * (1 - step(.25, .7, sb)), tg = lf ? (vnoise(u * .017 + 2, v * .026 - 5) - .5) * 15 + (1 - Math.abs(2 * vnoise(u * .05 - 3, v * .07 + 8) - 1)) * 5 : 0;   // (lf: the dark ranges on the left and at the back, as the plan: rock from low down, the firs in tongues up the hollows)
     const tl = 27 + (c - .5) * 9 - ob * 13 + far * (40 - 22 * lf) - lf * (7 - tg), hh = h + (a - .5) * 3, steep = step(.5 - .1 * lf, .68 - .12 * lf, sl + (a - .5) * .1), top = step(tl - 2, tl + 2, hh);
-    const sn = 29.5 + (c - .5) * 8 - sb * 6.5 - far * 5 - ob * 1 + lf * 1.5, hd = horn(u, v)[0], sa = Math.max(mt * step(sn - 1.5, sn + 3, h) * (1 - .8 * step(.46, .7, sl)), step(1, .7, hd) * (1 - .7 * step(.5, .62, a) * step(.72, .9, sl)));   // (the pointed peak: snow on its faces too, bare rock only in patches on the steepest)
+    const sn = 29.5 + (N3AS ? 3.5 * ob : 0) + (c - .5) * 8 - sb * 6.5 - far * 5 - ob * 1 + lf * 1.5, hd = horn(u, v)[0], sa = Math.max(mt * step(sn - 1.5, sn + 3, h) * (1 - .8 * step(.46, .7, sl)), step(1, .7, hd) * (1 - .7 * step(.5, .62, a) * step(.72, .9, sl)));   // (the pointed peak: snow on its faces too, bare rock only in patches on the steepest)
     const lo = step(.3, .5, ob) * step(472, 440, v + (a - .5) * 26);   // (the open roads' lower slope: a dark fir forest down to the valley's floor, as the plan, 16. 12.)
-    const md = mass(u, v) + (a - .5) * .28, rk = step(.9, .7, md), ms = rk * step(.4, .24, md + (c - .5) * .3), gp = rk * (1 - ms) * step(.5, .66, vnoise(u * .04 + 7, v * .055 - 3) * .8 + a * .2);   // (gp: grass in patches on its rock; the open roads' massif, 16. 12.: grey rock from its forest up, snow on its level top, as the plan)
+    const md = mass(u, v) + (a - .5) * .28, rk = step(.9, .7, md), ms = rk * (N3AS ? step(.2, .08, md + (c - .5) * .3) : step(.4, .24, md + (c - .5) * .3)), gp = rk * (1 - ms) * step(.5, .66, vnoise(u * .04 + 7, v * .055 - 3) * .8 + a * .2);   // (gp: grass in patches on its rock; the open roads' massif, 16. 12.: grey rock from its forest up, snow on its level top, as the plan)
     return { fa: Math.max(mt, lo) * (1 - top) * (1 - steep) * (1 - rk), al: Math.max(mt * top * (1 - steep) * (1 - .8 * lf) * (1 - rk), gp), ra: Math.max(rk * (1 - ms) * (1 - gp), mt * clamp(Math.max(steep, top * Math.max(.8 * lf, step(tl + 3, tl + 11, hh) * .75)), 0, 1) * (1 - rk)), sa: Math.max(sa * (1 - rk), ms), rk, lf , hk: step(1, .7, hd) };
   }
   // the mountains' folds (the ground's picture): ridges, spurs and grain in the world's metres, 0 .. about 3.4
@@ -162,7 +166,7 @@
       for (let ty = TH - 1; ty >= 0; ty--) {
         const o = (ty * TW + tx) * 4, v = lerp(V0, V1, (ty + .5) / TH), dd = dirOf(u, v);
         let ta = Math.max(0, tp - 4); while (ta > 0 && below(dd, ta)) ta = Math.max(0, ta - 6);
-        let tb = ta + 1.5; while (tb < 1300 && !below(dd, tb)) { ta = tb; tb += 1.5; }
+        let tb = ta + 1.5; while (tb < (N3AS ? 4000 : 1300) && !below(dd, tb)) { ta = tb; tb += 1.5; }
         for (let q = 0; q < 6; q++) { const c = (ta + tb) / 2; if (below(dd, c)) tb = c; else ta = c; }
         tp = tb;
         const wx = dd[0] * tb, wz = CZ + dd[2] * tb, fp = proj(wx, wz), fu = fp[0], fv = fp[1];   // (the land's point this texel shows; its footprint pixel)
@@ -229,7 +233,7 @@
           mix(.63 + .04 * n2, .61 + .04 * n2, .5, step(-19, -8, s + (n1 - .5) * 7)); mix(.5, .49, .4, step(-19, -12, s + (n2 - .5) * 6) * (1 - step(-12, -9, s)) * .35);   // (the dune's edge, darker)
           if (s > -3) { const t = step(0, 120, s), q = Math.pow(t, .5), wv = (n3 - .5) * .02; mix(lerp(.24, .08, q) + wv, lerp(.46, .19, q) + wv, lerp(.5, .28, q) + wv, step(-3, 2, s)); mix(.06, .12, .19, step(60, 300, s) * .85); mix(.82, .88, .88, (1 - step(1, 5, s + (n1 - .5) * 3)) * step(-2, 1, s) * (.35 + n2 * .4)); }
         }
-        const hz = step(270, 60, fv); mix(.27, .31, .38, Math.pow(hz, 1.5) * .72 * (1 - .4 * sa) * (KN === 'n2' ? .45 : 1));   // (the far ranges: dark and blue in the haze, as the plan)
+        const hz = step(270, 60, fv); mix(.27, .31, .38, Math.pow(hz, 1.5) * .72 * (1 - .4 * sa) * (KN ? .45 : 1));   // (the far ranges: dark and blue in the haze, as the plan)
         if (gnd) { const q = gnd(r, g, b); r = q[0]; g = q[1]; b = q[2]; }   // (the meadows and the woods olive and muted, as the plan)
         d[o] = clamp(r, 0, 1) * 255; d[o + 1] = clamp(g, 0, 1) * 255; d[o + 2] = clamp(b, 0, 1) * 255; d[o + 3] = 255;
       }
@@ -344,7 +348,7 @@
     const fog = scene.fog || { color: new T3.Color(0x3d4a5a), near: 250, far: 600 }, G = (x) => Number(x).toFixed(6);
     const gtx = groundTex(T3);   // (the soft shadows of the trees and the buildings: baked into it at the end of the build (shadowTex), one picture looked up, not two: the phone's limit, 14. 12.; no noise per pixel either: the phone's limit, 15. 12.)
     add(new T3.Mesh(g, new T3.ShaderMaterial({
-      uniforms: { map: { value: gtx }, fogC: { value: fog.color }, fogN: { value: KN === 'n2' ? fog.near * 4 : fog.near }, fogF: { value: KN === 'n2' ? fog.far * 4 : fog.far } },   // (n2: the camera far, the fog behind the whole valley)
+      uniforms: { map: { value: gtx }, fogC: { value: fog.color }, fogN: { value: KN ? fog.near * (KN === 'n2' ? 4 : 2.5) : fog.near }, fogF: { value: KN ? fog.far * (KN === 'n2' ? 4 : 2.5) : fog.far } },   // (n2: the camera far, the fog behind the whole valley)
       vertexShader: 'varying vec2 vP; varying float vD, vY; varying vec3 vH; void main() { vP = position.xz; vY = position.y; float rz = position.z - ' + G(CZ) + ', ry = position.y - ' + G(CY) + '; vH = vec3(position.x, ry * ' + G(CS) + ' - rz * ' + G(SN) + ', -ry * ' + G(SN) + ' - rz * ' + G(CS) + '); vec4 mv = modelViewMatrix * vec4(position, 1.); vD = -mv.z; gl_Position = projectionMatrix * mv; }',
       fragmentShader: 'uniform sampler2D map; uniform vec3 fogC; uniform float fogN, fogF; varying vec2 vP; varying float vD, vY; varying vec3 vH; void main() { float cy = vH.y, cz = vH.z' +
         '; vec2 p = vec2((vH.x / (cz * ' + G(TY * AS) + ') + 1.) * 960., (1. - cy / (cz * ' + G(TY) + ')) * 540.); vec2 tq = vec2((p.x - ' + G(U0) + ') / ' + G(U1 - U0) + ', (p.y - ' + G(V0) + ') / ' + G(V1 - V0) + '); vec3 c = texture2D(map, tq).rgb; \n#ifdef TONE_MAPPING\nc = toneMapping(c);\n#endif\ngl_FragColor = vec4(mix(c, fogC, smoothstep(fogN, fogF, vD)), 1.); }',
