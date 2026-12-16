@@ -158,14 +158,14 @@
           const stp = step(.4, .66, 1 - ny), cr = Math.min(1, c.ra + stp * (c.al * .8 + c.fa * .25));   // (a fold's steep side: bare rock)
           mix(.44 + .06 * st, .46 + .05 * st, .4 + .03 * st, c.al);   // (alpine grass: dry and pale)
           mix(.17 * fc, .235 * fc, .2 * fc, c.fa);
-          const rc = (.72 + .5 * d0 / 3.2) * (.94 + .1 * st); mix(.6 * rc, .57 * rc, .52 * rc, cr);   // (the rock: pale, warm grey; the hollows a little darker)
+          const rc = (.72 + .5 * d0 / 3.2) * (.94 + .1 * st); mix(.5 * rc, .485 * rc, .455 * rc, cr);   // (the rock: pale, warm grey; the hollows a little darker)
           // the snow: whole on the tops, its edge sharp and uneven, off the steep sides, down the hollows near its line
           const sn = c.sa > .02 ? step(.26, .36, c.sa + (.5 - d0 / 3.2) * .28 + (vnoise(wx * .5 + 4, wz * .6 - 2) - .5) * .16) * (1 - step(.5, .72, 1 - ny)) : 0;
-          sa = sn; mix(.93, .94, .96, sa);
+          sa = sn; mix(1.02, 1.03, 1.05, sa);
         }
-        { const a = sa * .55, mk = step(.04, .3, m), L = Math.min(1, lt * 1.25);   // (the soft light: the sun's side warm, the shade blue and never black; the meadows as they were)
+        { const a = sa * .7, mk = step(.04, .3, m), L = Math.min(1, lt * 1.25);   // (the soft light: the sun's side warm, the shade blue and never black; the meadows as they were)
           const q = (lo, hi, l2, h2) => lerp(lerp(lo + (hi - lo) * lt, l2 + (h2 - l2) * L, mk), 1, a);
-          r *= q(.55, 1.33, .64, 1.3); g *= q(.57, 1.29, .69, 1.26); b *= q(.64, 1.24, .8, 1.2); if (sa > 0) { const s2 = sa * (1 - L) * .2; r *= 1 - s2; g *= 1 - s2 * .6; } }
+          r *= q(.5, 1.22, .64, 1.3); g *= q(.53, 1.2, .69, 1.26); b *= q(.6, 1.14, .8, 1.2); if (sa > 0) { const s2 = sa * (1 - L) * .2; r *= 1 - s2; g *= 1 - s2 * .6; } }
         const dr = B(f.rd); if (dr < 34) { mix(.18, .28, .19, step(9, 13, dr) * (1 - step(16, 24, dr)) * (.3 + .45 * n2)); mix(.36 + .05 * n2, .4 + .05 * n2, .33, (1 - step(7, 12, dr + (n1 - .5) * 4)) * .5); }   // (the river's banks)
         const e = B(f.lk); if (e < 1.12) { mix(.36, .4, .34, 1 - step(1.04, 1.12, e)); mix(lerp(.24, .16, 1 - e), lerp(.41, .32, 1 - e), lerp(.45, .37, 1 - e), 1 - step(.98, 1.03, e)); }   // (the lake)
         if (s > -13) {   // (a thin pale beach, teal shallows, the sea dark blue with its depth)
@@ -507,7 +507,7 @@
       }
     }
     const c = mk(), x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, CW, CH);
-    x.filter = 'blur(3px)'; x.globalAlpha = .58; x.drawImage(S, 0, 0); x.filter = 'blur(7px)'; x.globalAlpha = .5; x.drawImage(A, 0, 0); x.filter = 'blur(2px)'; x.globalAlpha = .24; x.drawImage(A, 0, 0);
+    x.filter = 'blur(2.2px)'; x.globalAlpha = .8; x.drawImage(S, 0, 0); x.filter = 'blur(7px)'; x.globalAlpha = .55; x.drawImage(A, 0, 0); x.filter = 'blur(2px)'; x.globalAlpha = .24; x.drawImage(A, 0, 0);
     return c;
   }
   // the shadows (shadowTex's picture: 1 lit, 0 shade, over the same plan pixels) multiplied into the ground's picture, as the shader did:
