@@ -1,5 +1,5 @@
 diff --git a/js/kariera-atlas-svet.js b/js/kariera-atlas-svet.js
-index d4331a1..b4eb282 100644
+index d4331a1..98818c1 100644
 --- a/js/kariera-atlas-svet.js
 +++ b/js/kariera-atlas-svet.js
 @@ -12,7 +12,7 @@
@@ -16,7 +16,7 @@ index d4331a1..b4eb282 100644
       out of the mountains bends east above the places' rows into the sea at the right edge; the sea only beyond the right column), one even
       ridge of peaks along the top, the open roads' massif smaller and smooth; the steep faces' grain as ?atlas-hrib=1. Not the default */
 -  const NAR = KN === 'n3' && /[?&]atlas-narava=1/.test(location.search || '');
-+  const NV = KN === 'n3' ? +((/[?&]atlas-narava=(\d)/.exec(location.search || '') || [0, 0])[1]) : 0, NAR = NV >= 1, VQ = NV >= 2 ? 4 : 1, NV2 = NV >= 2;
++  const NV = KN === 'n3' ? +((/[?&]atlas-narava=(\d)/.exec(location.search || '') || [0, 0])[1]) : 0, NAR = NV >= 1, VQ = NV >= 2 ? 4 : 1, NV2 = NV >= 2, NV3 = NV >= 3;
    const N3D = 1.3;   /* (n3, 16. 12. pop.: the plan only a tenth wider than the screen, so the places at its edges stand whole in the picture) */
    const N3FOV = 2 * Math.atan(Math.tan(19 * Math.PI / 180) * 1.5) * 180 / Math.PI, N3AS = KN === 'n3' ? innerWidth / innerHeight / N3D : 0;
 -  const N3HK = .3, NQ = KN === 'n3' ? 1.6 : 1;   /* (n3: the land narrower across; N3HK its heights lower as much, NQ its picture's grain as round as the landscape's) */
@@ -27,7 +27,7 @@ index d4331a1..b4eb282 100644
    /* (NAR, 16. 12.: the mountains a narrower band at the top, every row of the places at an even step down to the bottom edge) */
    const N3KN = [[-600, -300], [185, 135], [355, 244], [409, 367], [530, 473], [584, 570], [665, 679], [770, 788], [872, 896], [918, 1005], [1800, 2150]];
 -  const N3K = KN === 'n3' ? (NAR ? N3KN : [[-600, -340], [185, 150], [355, 255], [918, 1000], [1800, 2170]]) : null;
-+  const N3K = KN === 'n3' ? (NV >= 3 ? [[-600, -300], [185, 105], [355, 212], [409, 326], [530, 440], [584, 553], [665, 666], [770, 779], [872, 892], [918, 1005], [1800, 2150]] : NAR ? N3KN : [[-600, -340], [185, 150], [355, 255], [918, 1000], [1800, 2170]]) : null;
++  const N3K = KN === 'n3' ? (NV >= 3 ? [[-600, -300], [185, 190], [355, 292], [409, 394], [530, 496], [584, 598], [665, 699], [770, 801], [872, 903], [918, 1005], [1800, 2150]] : NAR ? N3KN : [[-600, -340], [185, 150], [355, 255], [918, 1000], [1800, 2170]]) : null;
    const pwl = (a, b) => (x) => { if (!N3K) return x; let i = 0; while (i < N3K.length - 2 && x > N3K[i + 1][a]) i++; const p = N3K[i], q = N3K[i + 1]; return p[b] + (x - p[a]) * (q[b] - p[b]) / (q[a] - p[a]); };
    const n3v = pwl(0, 1), n3i = pwl(1, 0), UO = N3K ? .875 : 1;   // (UO: n3's plan a little to the right, its places in the screen's middle)
    const CAM = { pitch: 38, dist: 200 * KD, fov: KN === 'n3' ? N3FOV : 38, w: 1920, h: 1080, kd: KD, n3: KN === 'n3' };
@@ -144,7 +144,7 @@ index d4331a1..b4eb282 100644
      const cg = new T3.ConeGeometry(1, 1, 5, 1, true); cg.translate(0, .5, 0); shadeY(T3, cg, 0, 1, .55, 1.25);   // (a fir: dark at its foot, its tip in the light)
      const cf = new T3.ConeGeometry(1, 1, 3, 1, true); cf.translate(0, .5, 0); shadeY(T3, cf, 0, 1, .55, 1.25);   // (a far fir)
 -    const NP = NAR ? 4200 : 10000, KS = 4, FAR = 260, PIN = [];
-+    const NP = NV >= 3 ? 7000 : NAR ? 4200 : 10000, KS = 4, FAR = 260, PIN = [];
++    const NP = NV3 ? 7000 : NAR ? 4200 : 10000, KS = 4, FAR = 260, PIN = [];
      for (let t = 0; PIN.length < NP && t < 90000; t++) {
        const u = lerp(-420, 2340, rnd()), v = lerp(120, 480, rnd()), hh = bil(f.h, u, v), c = cover(u, v, f.h0 ? bil(f.h0, u, v) : hh, bil(f.sl, u, v), bil(f.mm, u, v), bil(f.ob, u, v), bil(f.sb, u, v));
        if (c.fa < .35 || rnd() > c.fa * 1.2 || bil(f.rd, u, v) < 20 || bil(f.sd, u, v) > -8 || bil(f.lk, u, v) < 1.2 || onDio(u, v)) continue;
