@@ -184,7 +184,7 @@
           let nx = B(f.ex) - gx * kd, ny = 1 - sl, nz = B(f.ez) - gz * kd; const nl = Math.hypot(nx, ny, nz) || 1; nx /= nl; ny /= nl; nz /= nl;
           lt = lerp(sh, Math.max(0, nx * SUN[0] + ny * SUN[1] + nz * SUN[2]) * B(f.cs), mt);
           const stp = step(.4, .66, 1 - ny), cr = Math.min(1, c.ra + stp * (c.al * .8 + c.fa * .25));   // (a fold's steep side: bare rock)
-          { const wo = B(f.ob); mix(.44 + .06 * st - .03 * wo, .46 + .05 * st - .06 * wo, .4 + .03 * st - .03 * wo, c.al); }   // (alpine grass: dry and pale; the open roads': warm brown grey, as the plan)
+          { const wo = B(f.ob); mix(.44 + .06 * st - .06 * wo, .46 + .05 * st - .04 * wo, .4 + .03 * st + .01 * wo, c.al); }   // (alpine grass: dry and pale; the open roads': a grey with little ochre, as the plan)
           mix(.27 * fc, .345 * fc, .32 * fc, c.fa);   // (the firs' ground: a lighter, cooler green, as the plan's forest in the haze)
           const rc = (.66 + .58 * d0 / 3.2) * (.94 + .1 * st) * (.93 + .14 * vnoise(wx * .35 + h * 1.9, h * 2.6 + wz * .2));   // (strata: thin bands along the height)
            { const wo = B(f.ob), dk = c.lf; mix(lerp(.5 - .03 * wo, .385, dk) * rc, lerp(.485 - .05 * wo, .395, dk) * rc, lerp(.455 - .05 * wo, .385, dk) * rc, cr); }   // (the rock: pale, warm grey; the hollows a little darker)
@@ -197,8 +197,8 @@
         if (MR.length) {   // (a mountain road's embankment, as the plan: a dark bank below the road, a pale cut above it, a thin shadow at its foot)
           const bk = bank(u, v), bd = bk[0] + (n2 - .5) * 2.2;
           if (bd < 17) {
-            if (bk[1] > 0) { const a = 1 - step(2, 13, bd), e = bk[2] ? .14 : 0, st = n1; mix(.3 + e + .06 * st, .255 + e + .05 * st, .19 + e + .04 * st, a * .92); mix(.09, .09, .1, (1 - step(-1, 3.2, bd)) * .8); sa *= 1 - a * .9; }
-            else { const a = 1 - step(.5, 6, bd); mix(.66 + .05 * n1, .61 + .04 * n1, .48, a * (bk[2] ? .25 : .7)); }
+            if (bk[1] > 0) { const a = 1 - step(2, 8, bd), e = bk[2] ? .14 : 0, st = n1; mix(.29 + e + .05 * st, .285 + e + .05 * st, .235 + e + .04 * st, a * (bk[2] ? .92 : .6)); mix(.09, .09, .1, (1 - step(-1, 3.2, bd)) * .8); sa *= 1 - a * .9; }
+            else { const a = 1 - step(.5, bk[2] ? 6 : 4, bd); mix(.57 + .05 * n1, .56 + .04 * n1, .49, a * (bk[2] ? .25 : .42)); }   // (the open roads' bank narrower and greyer: the plan's slope is rock and grass, no ochre band)
           }
         }
         { const a = sa * .4, mk = step(.04, .3, m), L = Math.min(1, lt * 1.25);   // (the soft light: the sun's side warm, the shade blue and never black; the meadows as they were)
