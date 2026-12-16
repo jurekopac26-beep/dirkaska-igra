@@ -186,11 +186,12 @@ const darilaOk = (g) => { const want = []; for (let s = g.igral ? 2 : g.o0 + 1; 
 }
 
 // a stage's events: VELIKOST, more when its cups and class cups leave no room for a race, a time trial and a duel, or for its leftovers
-// (PRVENSTVA: a single race each; one more when none of them has medals: the time trial another track)
+// (PRVENSTVA: a single race each; one more when none of them has medals: the time trial another track; with the ice track's race beside them)
 function velikost(Q, st, i) {
   const ob = Q.pokali.filter(c => c.stopnja === st.n).length + Q.razredi.filter(r => r.stopnja === st.n).length;
   const ost = Q.posamezne.filter(e => e.stopnja === st.n && !Q.pokali.some(c => c.vrsta !== 'finale' && c.tracks.includes(e.tracks[0])) && !Q.posamezne.some(x => x.stopnja < st.n && x.tracks[0] === e.tracks[0]) && !(byId.get(e.tracks[0]) || {}).ice);
-  return Math.max(K.VELIKOST[i], ob + K.VRSTE_POS.length, ob + ost.length + (ost.some(e => e.kind === 'kronometer') ? 0 : 1));
+  const led = Q.posamezne.filter(e => e.stopnja === st.n && (byId.get(e.tracks[0]) || {}).ice).length;   // (an ice track takes a turn: the leftovers a race each all the same)
+  return Math.max(K.VELIKOST[i], ob + K.VRSTE_POS.length, ob + ost.length + (ost.some(e => e.kind === 'kronometer') ? 0 : 1), ob + led + ost.length);
 }
 
 /* ---- the real path ---- */
