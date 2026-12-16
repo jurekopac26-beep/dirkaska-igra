@@ -185,7 +185,7 @@
           lt = lerp(sh, Math.max(0, nx * SUN[0] + ny * SUN[1] + nz * SUN[2]) * B(f.cs), mt);
           const stp = step(.4, .66, 1 - ny), cr = Math.min(1, c.ra + stp * (c.al * .8 + c.fa * .25));   // (a fold's steep side: bare rock)
           { const wo = B(f.ob); mix(.44 + .06 * st - .03 * wo, .46 + .05 * st - .06 * wo, .4 + .03 * st - .03 * wo, c.al); }   // (alpine grass: dry and pale; the open roads': warm brown grey, as the plan)
-          mix(.17 * fc, .235 * fc, .2 * fc, c.fa);
+          mix(.27 * fc, .345 * fc, .32 * fc, c.fa);   // (the firs' ground: a lighter, cooler green, as the plan's forest in the haze)
           const rc = (.66 + .58 * d0 / 3.2) * (.94 + .1 * st) * (.93 + .14 * vnoise(wx * .35 + h * 1.9, h * 2.6 + wz * .2));   // (strata: thin bands along the height)
            { const wo = B(f.ob), dk = c.lf; mix(lerp(.5 - .03 * wo, .385, dk) * rc, lerp(.485 - .05 * wo, .395, dk) * rc, lerp(.455 - .05 * wo, .385, dk) * rc, cr); }   // (the rock: pale, warm grey; the hollows a little darker)
           // the snow: whole on the tops, its edge sharp and uneven, off the steep sides, down the hollows near its line
@@ -491,7 +491,7 @@
         const pines = new T3.InstancedMesh(g, lam({ color: 0xffffff, vertexColors: true }), L.length), bb = new T3.Box3();
         L.forEach((p, i) => {
           pines.setMatrixAt(i, m4.compose(p3.set(p[0], p[1], p[2]), q.setFromAxisAngle(up, p[3]), sc.set(p[4] * .3, p[4], p[4] * .3)));
-          pines.setColorAt(i, tc(cl.setRGB(lerp(.075, .12, p[5]), lerp(.15, .215, p[5]), lerp(.13, .17, p[5]))));
+          pines.setColorAt(i, cl.setRGB(lerp(.16, .23, p[5]), lerp(.25, .33, p[5]), lerp(.265, .33, p[5])));   // (lighter and cooler, as the plan's forest in the haze; its own colour, not the valley trees' olive (mapCol))
           bb.expandByPoint(p3.set(p[0], p[1], p[2])); bb.expandByPoint(p3.set(p[0], p[1] + p[4], p[2]));
         });
         bb.expandByScalar(1.2); g.boundingSphere = bb.getBoundingSphere(new T3.Sphere()); g.boundingBox = bb;
