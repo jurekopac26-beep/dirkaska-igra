@@ -26,3 +26,9 @@
 - Slika v dvojni ločljivosti (3200×1800), zato so podrobnosti avtov na kartici ostre.
 - Avti (pravi modeli iz igre) z `orodja/shots5.mjs`: topla stranska in zadnja luč ter mehka svetloba neba; lak brez svetlih lis na strehah.
 - Ozadje: `orodja/slika5bg.py` (plasti: nebo, gore, nizki griči, savana) in `orodja/slika5.py` (bilke trave s protisvetlobo, zrnata prst, kamenčki s senco, suha trava ob poti, bližnja trava ob robovih, mehke sence in prah, barvno uravnavanje).
+
+## v6 (po vzorcu)
+- Postavitev kot vzorec: štirje avti iz igre (pico, miska, p206, kolibri) v vrsti, enako veliki, bolj prekrivajoči, nizko v sliki.
+- Avti: zatemnjena stekla, bolj nasičen lak, močnejši žarometi z mehkim sijem; brez emblemov, spojlerjev in luči na strehi.
+- Ozadje: bolj nasičeno modro nebo z veliko drobnimi toplo osvetljenimi oblaki ob obzorju, višje rdečerjave mizaste gore z modrimi senčnimi stranmi, temnozelene akacije, bolj zlata savana, rdeča prst.
+- Orodja: `orodja/shots6.mjs`, `orodja/slika6bg.py`, `orodja/slika6.py`.
