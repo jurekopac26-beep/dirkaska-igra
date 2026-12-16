@@ -117,8 +117,8 @@
     const tl = 27 + (c - .5) * 9 - ob * 13 + far * (40 - 22 * lf) - lf * (7 - tg), hh = h + (a - .5) * 3, steep = step(.5 - .1 * lf, .68 - .12 * lf, sl + (a - .5) * .1), top = step(tl - 2, tl + 2, hh);
     const sn = 29.5 + (c - .5) * 8 - sb * 6.5 - far * 5 - ob * 1 + lf * 1.5, hd = horn(u, v)[0], sa = Math.max(mt * step(sn - 1.5, sn + 3, h) * (1 - .8 * step(.46, .7, sl)), step(1, .7, hd) * (1 - .7 * step(.5, .62, a) * step(.72, .9, sl)));   // (the pointed peak: snow on its faces too, bare rock only in patches on the steepest)
     const lo = step(.3, .5, ob) * step(472, 440, v + (a - .5) * 26);   // (the open roads' lower slope: a dark fir forest down to the valley's floor, as the plan, 16. 12.)
-    const md = mass(u, v) + (a - .5) * .28, rk = step(.9, .7, md), ms = rk * step(.56, .36, md + (c - .5) * .3);   // (the open roads' massif, 16. 12.: grey rock from its forest up, snow on its level top, as the plan)
-    return { fa: Math.max(mt, lo) * (1 - top) * (1 - steep) * (1 - rk), al: mt * top * (1 - steep) * (1 - .8 * lf) * (1 - rk), ra: Math.max(rk * (1 - ms), mt * clamp(Math.max(steep, top * Math.max(.8 * lf, step(tl + 3, tl + 11, hh) * .75)), 0, 1) * (1 - rk)), sa: Math.max(sa * (1 - rk), ms), rk, lf , hk: step(1, .7, hd) };
+    const md = mass(u, v) + (a - .5) * .28, rk = step(.9, .7, md), ms = rk * step(.4, .24, md + (c - .5) * .3), gp = rk * (1 - ms) * step(.5, .66, vnoise(u * .04 + 7, v * .055 - 3) * .8 + a * .2);   // (gp: grass in patches on its rock; the open roads' massif, 16. 12.: grey rock from its forest up, snow on its level top, as the plan)
+    return { fa: Math.max(mt, lo) * (1 - top) * (1 - steep) * (1 - rk), al: Math.max(mt * top * (1 - steep) * (1 - .8 * lf) * (1 - rk), gp), ra: Math.max(rk * (1 - ms) * (1 - gp), mt * clamp(Math.max(steep, top * Math.max(.8 * lf, step(tl + 3, tl + 11, hh) * .75)), 0, 1) * (1 - rk)), sa: Math.max(sa * (1 - rk), ms), rk, lf , hk: step(1, .7, hd) };
   }
   // the mountains' folds (the ground's picture): ridges, spurs and grain in the world's metres, 0 .. about 3.4
   function fold(x, z) { const a = 1 - Math.abs(2 * vnoise(x * .085 + 3, z * .11 - 7) - 1), b = 1 - Math.abs(2 * vnoise(x * .21 - 5, z * .26 + 2) - 1); const c = 1 - Math.abs(2 * vnoise(x * .47 + 11, z * .58 - 3) - 1); return a * a * a * 3 + b * b * .55 + c * .12 + vnoise(x * 1.3, z * 1.5) * .04; }
@@ -197,7 +197,7 @@
           { const wo = B(f.ob); mix(.44 + .06 * st - .18 * wo, .46 + .05 * st - .13 * wo, .4 + .03 * st - .07 * wo, c.al); }   // (alpine grass: dry and pale; the open roads': a darker grey green, as the plan)
           { const wo = 1 - .34 * B(f.ob); mix(.35 * fc * wo, .405 * fc * wo, .385 * fc * wo, c.fa); }   // (the firs' ground: a lighter, cooler green, as the plan's forest in the haze)
           const rc = (.66 + .58 * d0 / 3.2) * (.94 + .1 * st) * (.93 + .14 * vnoise(wx * .35 + h * 1.9, h * 2.6 + wz * .2));   // (strata: thin bands along the height)
-           { const wo = B(f.ob) * (1 - c.rk), dk = c.lf * (1 - c.rk); mix(lerp(.5 - .16 * wo, .385, dk) * rc, lerp(.485 - .13 * wo, .395, dk) * rc, lerp(.455 - .1 * wo, .385, dk) * rc, cr); }   // (the rock: pale, warm grey; the hollows a little darker)
+           { const wo = B(f.ob) * (1 - c.rk), dk = c.lf * (1 - c.rk); mix(lerp(lerp(.5 - .16 * wo, .385, dk), .34, c.rk) * rc, lerp(lerp(.485 - .13 * wo, .395, dk), .35, c.rk) * rc, lerp(lerp(.455 - .1 * wo, .385, dk), .365, c.rk) * rc, cr); }   // (the open roads' massif: a darker, cooler grey)   // (the rock: pale, warm grey; the hollows a little darker)
           // the snow: whole on the tops, its edge sharp and uneven, off the steep sides, down the hollows near its line
           const sn = c.sa > .02 ? step(.27, .35, c.sa + (.5 - d0 / 3.2) * .3 + (vnoise(wx * .22 + 4, wz * .27 - 2) - .5) * .12) * (1 - step(.5, .66, 1 - ny) * (1 - .88 * c.hk)) : 0;   // (hk: the pointed peak keeps its snow on the steep faces)
           // (the dark ranges: a little snow, in thin patches on the high ledges and down the gullies)
@@ -291,19 +291,19 @@
     GORA = null;
     const T = typeof TRACK_DEFS !== 'undefined' && TRACK_DEFS.find && TRACK_DEFS.find(t => t.id === 'pikes'), P = T && T.points, r = ROADS.find(q => q.c === 'gora');
     if (!P || P.length < 50 || !r) return null;
-    const n = P.length, hd = [], F = P[n - 1], e = toWorld(1225, 188), b = toWorld(1300, 512), Z0 = -6, SX = .05, KB = 16;
-    for (let i = 0; i < n - 1; i++) hd.push(Math.atan2(P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1]));
-    const zs = [0];
-    for (let i = 1; i < n; i++) {
-      let s = 0; for (let j = Math.max(1, i - 5); j <= Math.min(hd.length - 1, i + 3); j++) { const d = hd[j] - hd[j - 1]; s += Math.abs(Math.atan2(Math.sin(d), Math.cos(d))); }
-      zs.push(zs[i - 1] + (P[i][1] - P[i - 1][1]) * (1 + KB * Math.min(1, s / Math.PI)));
-    }
-    const W = P.map(([x], i) => new T3.Vector3(e[0] + (x - F[0]) * SX, 0, Z0 + zs[i] / zs[n - 1] * (e[2] - Z0)));
+    // (its twisty part, 16. 12. (13c): from the first S-bends to Boulder Park; the hairpins' ladders drawn apart up the hill, the straights between them short)
+    const A = 140, Bn = Math.min(P.length - 1, 560), Q = P.slice(A, Bn + 1), e = toWorld(1225, 188), b = toWorld(1300, 512), Z0 = -9, Z1 = e[2] + 3, SX = .085;
+    const BANDS = [[-1290, -1395, 7], [-1745, -1965, 10], [-3280, -3440, 10]], dn = (z) => { let d = 1; for (const [z0, z1, k] of BANDS) d += (k - 1) * step(z0 + 25, z0 - 5, z) * step(z1 - 25, z1 + 5, z); return d; };
+    const zt = Q[0][1], zb = Q[Q.length - 1][1], NZ = 400, G = [0]; for (let i = 1; i <= NZ; i++) G.push(G[i - 1] + dn(zt + (zb - zt) * (i - .5) / NZ));
+    const gz = (z) => { const t = clamp((z - zt) / (zb - zt), 0, 1) * NZ, i = Math.min(NZ - 1, t | 0); return lerp(G[i], G[i + 1], t - i) / G[NZ]; };
+    let xa = 1e9, xb = -1e9; for (const q of Q) { xa = Math.min(xa, q[0]); xb = Math.max(xb, q[0]); }
+    const W = Q.map(([x, z]) => new T3.Vector3(37 + (x - (xa + xb) / 2) * SX, 0, Z0 + gz(z) * (Z1 - Z0)));
+    W.push(new T3.Vector3(lerp(W[W.length - 1].x, e[0], .5), 0, lerp(W[W.length - 1].z, e[2], .5)), new T3.Vector3(e[0], 0, e[2]));   // (up to the hut)
     W.unshift(new T3.Vector3(b[0], 0, b[2]), new T3.Vector3(lerp(b[0], W[0].x, .5), 0, lerp(b[2], W[0].z, .5) - .3));   // (from the valley's road along the foot)
     const c = new T3.CatmullRomCurve3(W, false, 'centripetal'), pts = c.getSpacedPoints(Math.round(c.getLength() / .42));
     const L = []; for (let i = 0; i < pts.length; i += 3) { const q = pts[i], fp = proj(q.x, q.z); L.push(scr(fp[0], fp[1], H(q.x, q.z))); }
     { const q = pts[pts.length - 1], fp = proj(q.x, q.z); L.push(scr(fp[0], fp[1], H(q.x, q.z))); }
-    r.p = L; r.fp = pts.filter((q, i) => i % 3 === 0).map(q => proj(q.x, q.z)); r.w = .3;
+    r.p = L; r.fp = pts.filter((q, i) => i % 3 === 0).map(q => proj(q.x, q.z)); r.w = .46;
     return (GORA = { r, pts });
   }
   // the circuit round the national arena (a loop in the plan's pixels), the railway and its bridge
@@ -386,10 +386,10 @@
       const n = pts.length, o = rp.length / 3, S = [], raw = []; let len = 0;
       for (let i = 0; i < n; i++) {
         const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)], p = pts[i], tx = b.x - a.x, tz = b.z - a.z, l = Math.hypot(tx, tz) || 1, sx = -tz / l * w, sz = tx / l * w;
-        S.push([sx, sz]); raw.push(Math.max(Hm(p.x, p.z), Hm(p.x + sx, p.z + sz), Hm(p.x - sx, p.z - sz), Hm(p.x + sx * 1.6, p.z + sz * 1.6), Hm(p.x - sx * 1.6, p.z - sz * 1.6)) + .1);
+        S.push([sx, sz]); { const hl = Hm(p.x + sx, p.z + sz), hr = Hm(p.x - sx, p.z - sz); raw.push(Math.max(Hm(p.x, p.z), (hl + hr) / 2, Math.max(hl, hr) - .22) + .1); }   // (cut a little into the slope's upper side, the lower on a low bank)
       }
       for (let i = 0; i < n; i++) {
-        let m = 0, k = 0; for (let j = Math.max(0, i - 3); j <= Math.min(n - 1, i + 3); j++) { m += raw[j]; k++; }
+        let m = 0, k = 0; for (let j = Math.max(0, i - 2); j <= Math.min(n - 1, i + 2); j++) { m += raw[j]; k++; }
         const p = pts[i], [sx, sz] = S[i], y = Math.max(raw[i], m / k); RY.push(y);
         if (i) len += Math.hypot(p.x - pts[i - 1].x, p.z - pts[i - 1].z);
         const v = len / 2.4, ue = (8 * 32 + 6) / 512, u1 = (8 * 32 + 26) / 512;
@@ -564,9 +564,9 @@
     const sij = (id) => {
       if (glow) { scene.remove(glow); glow.geometry.dispose(); glow.material.dispose(); glow = null; }
       const pl = id && at(id); if (!pl) return 0;
-      const P = [], C = [], I = [], K = [-1, -.55, 0, .55, 1], GW = 1.9, col = (a) => C.push(.17 * a, .1 * a, .025 * a);
+      const P = [], C = [], I = [], K = [-1, -.55, 0, .55, 1], col = (a) => C.push(.17 * a, .1 * a, .025 * a);
       const rd = all.find(a => { const e = a.r.p[a.r.p.length - 1]; return Math.hypot(e[0] - pl.u, e[1] - pl.v) < 16; });
-      if (!rd) return 0;   // (a place in the valley, no road of its own: no glow, the yellow capsule alone)
+      if (!rd) return 0; const GW = rd.ry ? 1.25 : 1.9;   // (a place in the valley, no road of its own: no glow, the yellow capsule alone)
       {
         const pts = rd.pts, n = pts.length;
         for (let i = 0; i < n; i++) {
