@@ -2601,7 +2601,7 @@ const Core = (function () {
   // keys' and the touch pedals' brake is all or nothing, with no ABS at all every stop would be four locked wheels)
   const NV1A = [
     { bal: 1, x0: 0.03, G: 0.2,  Gf: 0.6, tg: 0.9, fo: 1.05, yo: 0.12, yf: 0.3, rr: 1.30, fx: 2.6,  att: 0.55, k: 25, kM: 2.0, tc: 2.6,  tcB: 0.6,  tc0: 1.2,  tcB0: 0.3, ty: 0.2, absR: 2.4,  absA: 1.2, absDn: 14, absUp: 7, absMin: 0.25 },    // nizka
-    { bal: 1, x0: 0.02, G: 0.45, Gf: 0.8, tg: 0.5, fo: 1.05, yo: 0.12, yf: 0.6, rr: 1.12, fx: 1.5,  att: 0.28, k: 45, kM: 4.0, tc: 1.35, tcB: 0.3,  tc0: 1.05, tcB0: 0.2, ty: 0.6, absR: 1.35, absA: 0.9, absDn: 25, absUp: 9, absMin: 0.15 },   // srednja
+    { bal: 1, x0: 0.02, G: 0.45, Gf: 0.8, tg: 0.5, fo: 1.05, yo: 0.12, yf: 0.6, rr: 1.12, fx: 1.5,  att: 0.28, k: 45, kM: 4.0, tc: 1.35, tcB: 0.3,  tc0: 1.05, tcB0: 0.2, ty: 0.6, absR: 1.35, absA: 0.9, absDn: 25, absUp: 9, absMin: 0.15, absY: 1.4, absYm: 1.0, absYr: 1.4 },   // srednja
     { cs: 0.90, yf: 1.0, rr: 1.00, fx: 1.15, att: 0.05, k: 60, kM: 6.0, tc: 0.95, tcB: 0.15, ty: 1.0, absR: 1.35, absA: 0.9, absDn: 25, absUp: 9, absMin: 0.1 },    // visoka (the AI's)
   ];
   // a tyre's force at combined slip r (in peak slips; the share of the peak force): a quarter sine up to the peak, then an exponential
@@ -4155,8 +4155,11 @@ const Core = (function () {
           let p = 1;
           if (braking && avx > T.absV) {   // the ABS: a wheel slipping past NA.absR peak slips has its brake let off, below NA.absA put back on (the pulsing)
             p = f[16 + k]; const sn = -f[8 + k] / kp;
-            if (sn > NA.absR) { if (p > NA.absMin) { p = Math.max(NA.absMin, p - NA.absDn * dt); N.abs++; } }
-            else if (sn < NA.absA) p = Math.min(1, p + NA.absUp * dt);
+            let aR = NA.absR, aA = NA.absA;   // (srednja only: a wheel that is also slipping sideways is let off sooner, by NA.absY at the front and NA.absYr at the rear, down to NA.absYm: room for side grip while braking in a turn; straight ahead sy = 0, the thresholds are as they were)
+            const aY = front ? NA.absY : NA.absYr;
+            if (aY) { const q = aY * Math.abs(sy); aR = Math.sqrt(Math.max(NA.absYm * NA.absYm, aR * aR - q * q)); aA = NA.absA * aR / NA.absR; }
+            if (sn > aR) { if (p > NA.absMin) { p = Math.max(NA.absMin, p - NA.absDn * dt); N.abs++; } }
+            else if (sn < aA) p = Math.min(1, p + NA.absUp * dt);
           }
           f[16 + k] = p;
           const share = (front ? C.dF : 1 - C.dF) * 0.5;   // this wheel's share of the engine
