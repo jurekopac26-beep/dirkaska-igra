@@ -902,7 +902,10 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   // (a weak phone, navigator.deviceMemory 2 GB or less, or the graphics on Retro: only the garage's scripts beforehand, its scene on the
   // tap; in a race (screen none) no scene is built: the frame waits, garSoon builds it back on the menus, js/garage.js __garageMay)
   const garLite = () => !!(navigator.deviceMemory && navigator.deviceMemory <= 2) || S.quality === 'retro';
-  window.__garageMay = () => screen !== 'none' && !garLite();
+  // (the demo behind the menus seen and moving: the scene not built then, its one long step, seconds on a phone, froze the picture
+  // right after the menu came up, prijava 16. 12. 2026; built once a menu covers the demo (frame(), demoRest) or on the tap)
+  const demoMoves = () => bg === 'demo' && !(menuOn && (screen === 'title' || screen === 'track') && Menu.covers());
+  window.__garageMay = () => screen !== 'none' && !garLite() && !demoMoves();
   const garWanted = () => { clearTimeout(garT); if (garWant && garOn) { const p = garWant; garWant = null; garF.contentWindow.__garageEmbed.open(p); } };   // (tapped while it loaded: the same load, opened now)
   window.__garageReady = () => { garReady = true; garWanted(); };
   window.__garageLoaded = () => { garLoaded = true; garWanted(); };   // (its scripts there, its scene not built: __garageMay)
@@ -918,7 +921,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   function garSoon() {
     if (garSoonT || garReady || (garF && (!garLoaded || garLite()))) return;
     garSoonT = 1;
-    const go = () => { garSoonT = 0; if (screen === 'none') return; if (!garF) garPre(); else if (garLoaded && !garReady && !garOn && !garLite()) try { garF.contentWindow.__garageEmbed.build(); } catch (_) { } };
+    const go = () => { garSoonT = 0; if (screen === 'none') return; if (!garF) garPre(); else if (garLoaded && !garReady && !garOn && !garLite() && !demoMoves()) try { garF.contentWindow.__garageEmbed.build(); } catch (_) { } };
     requestAnimationFrame(() => setTimeout(() => { if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 1000 }); else setTimeout(go, 300); }, 0));
   }
   // (what the garage opens on: the game's car in its colour, the selected track's country; the track itself from its screen)
@@ -6845,7 +6848,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       // the new menu's track step over the whole screen (a phone, either way up: Menu.covers; the title is see-through, the demo its
       // background): the demo behind it unseen, so neither stepped nor drawn but one frame a second (the loaded track's pictures stay on
       // the GPU for the race to come); a tablet held upright, the menu a column in the middle: the demo at its sides as ever
-      if (menuOn && (screen === 'title' || screen === 'track') && Menu.covers()) { demoRest += dt; if (demoRest < 1) return; demoRest = 0; } else demoRest = 0;
+      if (menuOn && (screen === 'title' || screen === 'track') && Menu.covers()) { demoRest += dt; if (demoRest < 1) return; demoRest = 0; garSoon(); } else demoRest = 0;   // (garSoon: the garage's scene built while the demo rests)
       acc += dt; let n = 0;
       while (acc >= STEP && n < 8) { demo.step(STEP); for (const c of demo.cars) { c.hitWall = 0; c.hitCar = 0; } acc -= STEP; n++; }
       if (n >= 8) acc = 0;
