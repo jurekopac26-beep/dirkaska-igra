@@ -175,7 +175,7 @@
           if (dl < 3) mix(.31 + .04 * n2, .41 + .04 * n2, .23, 1 - step(.2, 1.9, dl + (n1 - .5) * 1.4));
         }
         let sa = 0, lt = sh;
-        { const wo = B(f.ob); if (wo > .02) { const a = .85 * Math.min(1, wo * 2), l = (r + g + b) / 3; r = lerp(r, l * 1.1, a); g = lerp(g, l * 1.03, a); b = lerp(b, l * .93, a); } }   // (the open roads' foot: dry, brown grey grass, as the plan, not the valley's green)
+        { const wo = B(f.ob); if (wo > .02) { const a = .5 * Math.min(1, wo * 2), l = (r + g + b) / 3; r = lerp(r, l * .84, a); g = lerp(g, l * .93, a); b = lerp(b, l * .9, a); } }   // (the open roads' foot: a meadow darker and cooler than the valley's, green as the plan's)
         if (m > .02) {   // (the mountains, as the plan: folded pale rock with a lit and a shaded side, firs on the lower slopes, alpine grass, clean snow on the tops' flats)
           const c = cover(fu, fv, h, sl, m, B(f.ob), B(f.sb)), st = vnoise(u * .05, v * .07) * .6 + n2 * .4, fc = .74 + .5 * cn, mt = step(.04, .3, m);
           // the folds: a relief finer than the land's grid, in the world's metres (ridges some 10 across, spurs, grain); its slope turns the
