@@ -65,7 +65,7 @@
   // (the stock part among the options (the tyres': Touring, docs/deli.md); what is on a car: its own part, else that one)
   const STOCK = { gume: findOpt('gume', 'Touring') }, has = (c, el) => c.parts[el] || STOCK[el] || null, isStock = (el, v) => !!v && !!STOCK[el] && STOCK[el][0] === v[0] && STOCK[el][1] === v[1];
   const opt = (el, t, j) => EL[el].c[t][1][j];
-  // (P858, the user's choice A 16. 12. 2026: the four light drawers, each four kinds of its part: the car's own (»✓ imaš«) and three to
+  // (P861, the user's choice A 16. 12. 2026: the four light drawers, each four kinds of its part: the car's own (»✓ imaš«) and three to
   // buy, each an option of the game's list (its look on the car, its cell in the drawer) under the drawer's own name and price; kinds as
   // sold everywhere (halogen, xenon, LED lamps, yellow rally lamps; one-colour, RGB and running underglow strips; bulb, LED, OLED tail
   // lamps; amber bulbs, clear glass, LED, sequential indicators), no makes)
@@ -423,7 +423,7 @@
         GarageShop.SERVICE.map((q, i) => { const p = i < 3 ? ps[i] : all, done = !p; return '<button class="g-tl' + (m.sel[1] === i ? ' sel' : '') + (done ? ' fit' : '') + '" data-tile="0,' + i + '"><span class="pi">' + ICON.servis(i) + '</span><div><b>' + esc(L2(q[0])) + '</b><small>' + esc(i < 3 ? tr('Stanje {0} %', Math.round(c.cond[SRV[i].id] * 100)) : L2(q[1])) + '</small><i>' + (done ? '✓' : eur(p)) + '</i></div></button>'; }).join('') + '</div>';
       const p = m.sel[1] < 3 ? ps[m.sel[1]] : all; ok = !p; buy = ok ? tr('KOT NOV ✓') : tr('SERVIS · {0}', eur(p)); can = !ok;
       if (!ok && p > S.money) note = tr('premalo denarja · imaš {0}', eur(S.money));
-    } else if (D4[el]) {   // (P858: a light drawer's four kinds, no tabs; the tray out of the drawer)
+    } else if (D4[el]) {   // (P861: a light drawer's four kinds, no tabs; the tray out of the drawer)
       const E = EL[el], cur = c.parts[el] || null;
       html += '<div class="g-mh"><h3>' + esc(L2(E.n)) + '</h3></div><div class="g-mg">' + D4[el].map((q, k) => { const v = q[3] || null, st = !k;
         const fit = st ? !cur : !!cur && !!v && cur[0] === v[0] && cur[1] === v[1], sel = st ? m.stk : !m.stk && !!v && m.sel[0] === v[0] && m.sel[1] === v[1], mine = st || (!!v && haveIt(c, el, v));
@@ -469,7 +469,7 @@
     // regal had no box: the menu stayed at the top over the car); its paint not: the chosen colour's circle on the floor is named
     box.classList.remove('bot'); const onCar = !!m.car, b = onCar ? G.box('car') : kb && G.box(kb), top = box.offsetTop, h = box.offsetHeight || 330, dw = !onCar && !!kb && kb.startsWith('drw:') && G.drawerBox(kb.slice(4));
     let drop = 0; if (dw) { const need = Math.ceil(top + h + 8 - dw.y); if (need > 0 && dw.y + dw.h + need <= $('g-stage').clientHeight - 4) drop = need; }
-    // (P858: a light drawer's menu its tray: out of the drawer, its foot on the drawer's top, when it fits under the page's head)
+    // (P861: a light drawer's menu its tray: out of the drawer, its foot on the drawer's top, when it fits under the page's head)
     const d4 = !!D4[el] && !!dw && dw.y - h - 4 > 60; box.classList.toggle('d4', d4); box.style.bottom = d4 ? Math.round($('g-stage').clientHeight - dw.y + 4) + 'px' : ''; if (d4) drop = 0;
     G.drop(drop); box.classList.toggle('bot', !d4 && !dw && !!b && b.y < top + h + 8 && b.y + b.h > top);   // (measured where it stands at the top)
     // (a panel of the car tapped (the hood, a door, the boot lid): standing, the menu at the bottom; lying, small at the bottom right, the

@@ -172,7 +172,7 @@ svg { display: block; }
 .g-demo.off ~ .g-menu { top: calc(76px + var(--st)); }
 .g-menu.bot { top: auto !important; bottom: calc(10px + var(--sb)); transform: translateY(14px) scale(.98); }
 .g-menu.on { opacity: 1; transform: none; pointer-events: auto; }
-/* (P858: a light drawer's tray: out of the drawer under it, navy as the drawer, its yellow pull across its foot; 0.35 s as the drawer) */
+/* (P861: a light drawer's tray: out of the drawer under it, navy as the drawer, its yellow pull across its foot; 0.35 s as the drawer) */
 .g-menu.d4 { top: auto !important; padding: 2px 8px 22px; border-radius: 16px 16px 46% 46% / 16px 16px 14px 14px; background: linear-gradient(180deg, #2c3f86, #1b2757); color: #fff; border: 2px solid #4a5fb0;
   transform-origin: 50% 100%; transform: translateY(46px) scaleY(.35); transition: opacity .2s, transform .35s cubic-bezier(.3, .9, .4, 1); }
 .g-menu.d4.on { transform: none; }

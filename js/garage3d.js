@@ -9246,7 +9246,7 @@ const Garage3D = (function () {
   // to draw alone, no bonnet to open): the car itself in its colour, the picture on the place the part goes (its nose, its tail, its
   // deck, a front wheel, its side), not the Kolibri's part)
   function partThumb(M, el, n, color, s) {
-    if (!Render.deliMesh || (!n && M.kit)) return null; s = s || 88;   // (n 0: the car's own part, P858) let sc0 = null;
+    if (!Render.deliMesh || (!n && M.kit)) return null; s = s || 88; let sc0 = null;   // (n 0: the car's own part, P861)
     let g = null; if (M.kit) { try { g = Render.deliMesh(M, el, n, color); } catch (_) { g = null; } if (!g) return null; }
     let w = new THREE.Group(); const b = new THREE.Box3(), own = [], onWheel = PART_AT.wheels.includes(el) || PART_AT.wheel.includes(el), wheel = M.kit ? PART_AT.wheels.includes(el) : onWheel;
     if (!M.kit) {
