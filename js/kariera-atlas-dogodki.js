@@ -15,7 +15,8 @@
   const land = (id) => { const p = full(id).split(','); return p.length > 1 ? p.pop().trim() : ''; };
   const flag = (c) => 'assets/flags/' + c.toLowerCase().replace(/\s+/g, '-') + '.svg';
   const lenOf = (id, e) => { const t = track(id), K = window.Kariera; let L = 0; try { L = t && K && K.km ? K.km(t) * Math.max(1, (e && e.laps) || t.laps || 1) : 0; } catch (x) { L = 0; } return Number.isFinite(L) ? L : 0; };   // a race's distance, as js/kariera.js counts a cup's km
-  const img = (id) => 'assets/tracks/' + id + '.webp';
+  const OVINEK = ['spa', 'kotor', 'katu'];   // tracks with a picture of a corner (camera by the track, nature behind); the others keep the menu picture until theirs is taken
+  const img = (id) => 'assets/tracks/' + (OVINEK.includes(id) ? 'ovinek/' : '') + id + '.webp';
   const km = (n) => (Math.round(n * 10) / 10).toFixed(1) + ' km';
 
   /* ---- the continents (shown names only): E Europe, F Africa, A Asia, M the Americas, P the Pacific ---- */
@@ -53,7 +54,7 @@
     return b + (ROM[k] != null ? ROM[k] : ' ' + (k + 1));
   }
   // a cup's picture: a track on the continent it is named after
-  const heroOf = (e) => { const c = cels(e); return (e.tracks || []).find(id => celOf(land(id)) === c.top) || (e.tracks || [])[0]; };
+  const heroOf = (e) => { const c = cels(e); const t = e.tracks || [], top = t.filter(id => celOf(land(id)) === c.top); return top.find(id => OVINEK.includes(id)) || t.find(id => OVINEK.includes(id)) || top[0] || t[0]; };
 
   /* ---- the cars: a model's own picture (six have one), else its class's ---- */
   const CI = { pico: 2, formula: 1, kaze: 3, strega: 0, rally: 4, vortex: 5 }, CATM = { mali: 'pico', dirkalni: 'formula', sportni: 'kaze', super: 'strega', reli: 'rally' };
@@ -94,9 +95,10 @@
 
   function card(e, all) {
     const lk = e.stanje === 'zaklenjen', cup = isCup(e), nm = name(e, all), fl = flags(e).slice(0, 3), n = (e.tracks || []).length;
-    return '<li class="ad-card' + (lk ? ' off' : '') + '"><div class="ad-im" style="background-image:url(' + img(cup ? heroOf(e) : (e.tracks || [])[0]) + ')"></div>' +
+    const pid = cup ? heroOf(e) : (e.tracks || [])[0], own = OVINEK.includes(pid);   // a corner picture already has a car in it: no car drawn over it
+    return '<li class="ad-card' + (lk ? ' off' : '') + '"><div class="ad-im" style="background-image:url(' + img(pid) + ')"></div>' +
       '<div class="ad-fl">' + fl.map(c => '<i style="background-image:url(' + flag(c) + ')" title="' + esc(c) + '"></i>').join('') + '</div>' +
-      '<span class="ad-km">' + km(total(e)) + (cup ? ' · ' + n + ' races' : '') + '</span><span class="ad-ki" title="' + esc(KIND[e.kind] || '') + '">' + (KI[e.kind] || KI.dirka) + '</span>' + carOf(e) +
+      '<span class="ad-km">' + km(total(e)) + (cup ? ' · ' + n + ' races' : '') + '</span><span class="ad-ki" title="' + esc(KIND[e.kind] || '') + '">' + (KI[e.kind] || KI.dirka) + '</span>' + (own ? '' : carOf(e)) +
       '<div class="ad-bt"><div><b>' + esc(nm) + '</b><small>' + esc(KIND[e.kind] || '') + ' · Stage ' + (e.stopnja | 0) + ' ' + stars(e) + '</small></div>' +
       (lk ? '<em>' + LOCK + '</em>' : cup ? '<button type="button" class="go gold" data-cup="' + esc(e.id) + '" aria-label="' + esc(nm) + ': races and cars">OPEN</button>' : '<button type="button" class="go gold" data-go="' + esc(e.id) + '">RACE</button>') + '</div></li>';
   }
