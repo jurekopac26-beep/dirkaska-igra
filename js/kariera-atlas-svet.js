@@ -25,8 +25,12 @@
   function rng(seed) { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = t + Math.imul(t ^ (t >>> 7), 61 | t) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
   /* ---- the camera of the plan: the plan's pixel (u, v) ↔ the world ---- */
-  const CAM = { pitch: 38, dist: 200, fov: 38, w: 1920, h: 1080 };
-  const PI = Math.PI, th = CAM.pitch * PI / 180, SN = Math.sin(th), CS = Math.cos(th), CY = CAM.dist * SN, CZ = CAM.dist * CS, TY = Math.tan(CAM.fov / 2 * PI / 180), AS = CAM.w / CAM.h;
+  /* proposals n1 and n2 for the upright phone (?atlas-pokoncno=n1|n2, 16. 12.): the same plan laid deeper: the plan camera KD times farther and
+     KD times narrower, so the world's places stand KD times farther apart in depth, as far apart across as before; the buildings, the trees
+     and the heights keep their size. Without the parameter (and lying) nothing changes */
+  const KN = typeof location === 'object' && typeof innerWidth === 'number' && innerWidth < innerHeight && (/[?&]atlas-pokoncno=(n[12])\b/.exec(location.search || '') || [])[1], KD = KN === 'n2' ? 2.2 : KN === 'n1' ? 1.5 : 1;   // (n1 turned 50°: its diagonal already longer, less depth)
+  const CAM = { pitch: 38, dist: 200 * KD, fov: 38, w: 1920, h: 1080, kd: KD };
+  const PI = Math.PI, th = CAM.pitch * PI / 180, SN = Math.sin(th), CS = Math.cos(th), CY = CAM.dist * SN, CZ = CAM.dist * CS, TY = Math.tan(CAM.fov / 2 * PI / 180), AS = CAM.w / CAM.h / KD;
   function dirOf(u, v) { const X = (u / 960 - 1) * TY * AS, Y = (1 - v / 540) * TY; return [X, Y * CS - SN, -Y * SN - CS]; }
   function flat(u, v) { const d = dirOf(u, v), t = -CY / d[1]; return [t * d[0], CZ + t * d[2]]; }   // (the ground plane y = 0)
   function proj(x, z) { const ry = -CY, rz = z - CZ, cy = ry * CS - rz * SN, cz = -ry * SN - rz * CS; return [(x / (cz * TY * AS) + 1) * 960, (1 - cy / (cz * TY)) * 540]; }
