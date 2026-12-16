@@ -34,6 +34,7 @@ def region_pal(r):
 
 if 'l1' in ONLY:
     for r, L in P['l1'].items():
+        if os.environ.get('L1ONLY') and r not in os.environ['L1ONLY'].split(','): continue   # (L1ONLY=a,b: only these regions)
         if IDS and r in G['l1']: continue   # (with a list of tracks: only the regions not painted yet)
         b = box_km(L['lat'], L['lon'], L['km']); pal = {k: tuple(min(255, c * 1.08) for c in v) for k, v in region_pal(r).items()}
         img, h, lc = paint(b, 2048, pal, 8, zfac=3.2, detail=0.0, lc_res=2048, water_fix=False)
