@@ -467,7 +467,7 @@
     // till the drawer is under it (when it fits on the screen; measured as the picture stands without it). The car tapped (a wheel, a rim,
     // a lamp ...): what was tapped is the car, kept in sight whatever tile is chosen, no drawer lowering the picture (a rim not on a
     // regal had no box: the menu stayed at the top over the car); its paint not: the chosen colour's circle on the floor is named
-    box.classList.remove('bot'); const onCar = !!m.car, b = onCar ? G.box('car') : kb && G.box(kb), top = box.offsetTop, h = box.offsetHeight || 330, dw = !onCar && !!kb && kb.startsWith('drw:') && G.drawerBox(kb.slice(4));
+    box.classList.remove('bot', 'd4'); box.style.bottom = ''; const onCar = !!m.car, b = onCar ? G.box('car') : kb && G.box(kb), top = box.offsetTop, h = box.offsetHeight || 330, dw = !onCar && !!kb && kb.startsWith('drw:') && G.drawerBox(kb.slice(4));
     let drop = 0; if (dw) { const need = Math.ceil(top + h + 8 - dw.y); if (need > 0 && dw.y + dw.h + need <= $('g-stage').clientHeight - 4) drop = need; }
     // (P861: a light drawer's menu its tray: out of the drawer, its foot on the drawer's top, when it fits under the page's head)
     const d4 = !!D4[el] && !!dw && dw.y - h - 4 > 60; box.classList.toggle('d4', d4); box.style.bottom = d4 ? Math.round($('g-stage').clientHeight - dw.y + 4) + 'px' : ''; if (d4) drop = 0;
