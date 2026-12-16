@@ -6,16 +6,20 @@
 // car (kaze), a four-wheel-drive sports car (vortex), a GT race car (tiger), a formula (formula) and a truck (titan):
 // - the gate: a dry car drives the new model; rain on the car (Car.wx), a track in the rain or with snow latch it to the old model for good,
 //   back on the dry too (the old model's numbers there are main's); a cs car never runs it
-// - the tyres' grip, the peak side acceleration (the best of the three assist levels, full lock at 60 km/h, downforce taken out), by class
-//   from published skidpad figures: road car 0.95-1.05 g, sports car 1.05-1.2 g, GT on slicks 1.3-1.6 g, formula 1.6-1.8 g (mechanical),
-//   truck 0.7-0.85 g; the rest of the fleet within 0.05 g of its class's band (semi-slicks 1.2-1.3 g, classic cars on period tyres
-//   0.8-0.95 g, off-roaders on all-terrain tyres 0.7-0.85 g; the semi-trailer rigs apart: an articulated rig's corner is the trailer's,
+// - the tyres' grip across, the peak side acceleration (the best of the three assist levels, full lock at 60 km/h, the GT and the formula
+//   at 90 km/h: below that cs's top turn rate, not the tyre, bounds their corner; downforce taken out), by class: the game's own targets
+//   of 16. 12. (the side grip raised towards the old model's cornering, the four-wheel-drive rally car at about 1.6 g; every class's
+//   published skidpad band x 1.6 / 1.12, so the classes keep their order and their ratios): road car 1.36-1.5 g, sports car 1.5-1.72 g,
+//   GT on slicks 1.86-2.29 g, formula 2.29-2.57 g (mechanical), truck 1.0-1.21 g; the rest of the fleet within 0.05 g of its class's
+//   band (semi-slicks 1.71-1.86 g, classic cars on period tyres 1.14-1.36 g, off-roaders on all-terrain tyres 1.0-1.21 g; the grip
+//   along, the brakes and the launch, stays at the published figures; the semi-trailer rigs apart: an articulated rig's corner is the trailer's,
 //   cisterna.test.js); the high assist keeps 93 % of the peak or more (it holds the front tyres just short of their peak slip angle)
 // - the engine: the same top speed as cs (within 1 %); from a standstill no car pulls harder than its driven tyres can (the driven axle's
 //   load with the transfer, x its friction along; 6 % for the load sensitivity)
 // - the brakes from 100 km/h: the distance in the class's published range (road car 33-42 m, sports car 31-38 m, GT on slicks 24-32 m,
-//   formula 17-26 m, truck 40-60 m); the deceleration 0.9-1.25 x the side grip (a tyre's peak along is 5-10 % above its peak across,
-//   ABS gets 90-95 % of it, the formula's downforce and drag add a little at 100 km/h); the ABS keeps the wheels turning on the high and
+//   formula 17-26 m, truck 40-60 m); the deceleration 0.63-0.88 x the side grip (0.9-1.25 x the published side grip: a tyre's peak along
+//   is 5-10 % above its peak across, ABS gets 90-95 % of it, the formula's downforce and drag add a little at 100 km/h; the side grip is
+//   the raised one, x 1.6 / 1.12); the ABS keeps the wheels turning on the high and
 //   the middle assist (no lock), pulses 3-20 times a second (real systems: about 4-15) and holds the front tyres' slip near their peak
 //   (0.7-1.5 x it; the peak 6-20 %); the low assist's looser ABS stops 1-15 % longer
 // - the weight on the four wheels: their loads add up to the weight (and the downforce) within 1 %; braking moves m a h / L onto the front
@@ -27,7 +31,8 @@
 // - a steady corner (0.6 of the lock): the body's slide under 3 deg, the slide per path rate 0-0.2 s (a real car's body slip at the
 //   centre of gravity grows to a few degrees nose-in with the side acceleration: about 0.05-0.1 s x the path rate)
 // - the turn-in and release on the buttons at 80 and 120 km/h (handling.js turnExit): the path rate rises in 0.15-0.5 s, overshoots at
-//   most 1.6 x, the car straightens itself without a swing past the straight (cross 0), the path rate's undershoot under 6 deg/s
+//   most 1.6 x, the car straightens itself without a swing past the straight (cross 0), the path rate's undershoot under 8.6 deg/s (6 x 1.6 / 1.12: the
+//   swing back grows with the side grip)
 // - a sine with dwell (0.7 Hz, 5 and 6.5 x the lock for 0.3 g at 80 km/h, at most full lock; the light cars, under 3.5 t): 1 s after the
 //   steering ends the yaw rate under 35 % of its peak, 1.75 s after under 20 % (the electronic stability test's limits for road cars)
 // - the sliding style (Car.nvSl, Nastavitve → Slog nove fizike: Drseč), full lock on the buttons at 110 km/h, the speed held: the three
@@ -36,7 +41,7 @@
 //   one: low at least 8 deg past the middle), all under 45 deg, no spin; the normal style, a rear-driven car's tail on the throttle in a
 //   full-lock corner at 70 km/h: the low assist at least 4 deg past the middle, the middle at least 4 deg past the high
 // - the surfaces (the existing relative grip: cs's shares, CSSURF, the kerb's and the loose ground's own numbers, NVK, scaled to the new
-//   grip): full lock at 60 km/h on a kerb at least 0.9 x the asphalt's, on the grass and the gravel under 0.75 x, each surface within
+//   grip): full lock at 60 km/h (the GT and the formula 90) on a kerb at least 0.9 x the asphalt's, on the grass and the gravel under 0.75 x, each surface within
 //   0.08 of the share those numbers give (the whole fleet: within 0.12, the grass and the gravel under 0.9 x); two wheels on the grass at 100 km/h, coasting: more
 //   slowing than on the asphalt (0.02 g or more), the car fidgets, no spin; across a grass strip set at an angle at 80 km/h: no spin, no
 //   jump of the side acceleration from one step to the next over 0.1 g (each wheel's grip changes smoothly)
@@ -55,7 +60,8 @@ const CL = Object.assign({}, C, { Car: class extends C.Car { constructor(M, o) {
 const HL = require('./lib/handling.js')(CL, 'nova');
 const { DT, G } = HN, D = 180 / Math.PI;
 const SIX = ['pico', 'kaze', 'vortex', 'tiger', 'formula', 'titan'];
-const BAND = { road: [0.95, 1.05], sport: [1.05, 1.2], semi: [1.2, 1.3], gt: [1.3, 1.6], formula: [1.6, 1.8], classic: [0.8, 0.95], offroad: [0.7, 0.85], truck: [0.7, 0.85] };
+const BAND = { road: [1.36, 1.5], sport: [1.5, 1.72], semi: [1.71, 1.86], gt: [1.86, 2.29], formula: [2.29, 2.57], classic: [1.14, 1.36], offroad: [1.0, 1.21], truck: [1.0, 1.21] };
+const VG = (key) => key === 'gt' || key === 'formula' ? 90 : 60;   // (km/h: below it cs's own most turning rate, CSK.wMax, holds these two classes back, not their tyres)
 const STOP = { road: [33, 42], sport: [31, 38], gt: [24, 32], formula: [17, 26], truck: [40, 60] };
 const CG = { road: [0.45, 0.6], sport: [0.42, 0.52], gt: [0.35, 0.45], formula: [0.25, 0.35], truck: [0.8, 1.3] };
 
@@ -104,12 +110,13 @@ const LIM = {};
 {
   for (const M of C.MODELS) {
     if (M.trailer) continue;
-    const r = [0, 1, 2].map(a => hold(HN, M.id, 60, 1.0, { assist: a })), dk = down(r[2].c, 60), g = r.map(x => x.ay / dk);
+    const c0 = HN.mkCar(M.id, { v: 60 }); HN.step(c0, { thr: 'hold' });
+    const vg = VG(cls(c0).key), r = [0, 1, 2].map(a => hold(HN, M.id, vg, 1.0, { assist: a })), dk = down(r[2].c, vg), g = r.map(x => x.ay / dk);
     LIM[M.id] = { key: cls(r[2].c).key, g: Math.max(...g), gV: g[2], spun: r.some(x => x.spun || !x.ok) };
   }
   for (const id of SIX) {
     const L = LIM[id], B = BAND[L.key];
-    ok(`grip ${id} (${L.key}): the peak side acceleration ${B[0]}-${B[1]} g (full lock at 60 km/h, the best level; downforce out)`, L.g >= B[0] && L.g <= B[1] && !L.spun, `${f(L.g, 3)} g`);
+    ok(`grip ${id} (${L.key}): the peak side acceleration ${B[0]}-${B[1]} g (full lock at ${VG(L.key)} km/h, the best level; downforce out)`, L.g >= B[0] && L.g <= B[1] && !L.spun, `${f(L.g, 3)} g`);
   }
   const out = Object.entries(LIM).filter(([, L]) => !(L.g >= BAND[L.key][0] - 0.05 && L.g <= BAND[L.key][1] + 0.05) || L.spun);
   const span = {}; for (const [id, L] of Object.entries(LIM)) { const s = span[L.key] || (span[L.key] = [9, 0, '', '']); if (L.g < s[0]) { s[0] = L.g; s[2] = id; } if (L.g > s[1]) { s[1] = L.g; s[3] = id; } }
@@ -156,7 +163,7 @@ const TOP = {};
   const R = SIX.map(id => [id, [2, 1, 0].map(a => stop(id, a))]);
   ok('brakes: 100-0 km/h in the class\'s published range (road 33-42 m, sports 31-38, GT 24-32, formula 17-26, truck 40-60)', R.every(([, s]) => s[0].d >= STOP[s[0].key][0] && s[0].d <= STOP[s[0].key][1]),
     R.map(([id, s]) => `${id} ${f(s[0].d, 1)} m`).join(', '));
-  ok('brakes: the deceleration 0.9-1.25 x the side grip', R.every(([id, s]) => s[0].g / LIM[id].g >= 0.9 && s[0].g / LIM[id].g <= 1.25),
+  ok('brakes: the deceleration 0.63-0.88 x the side grip', R.every(([id, s]) => s[0].g / LIM[id].g >= 0.63 && s[0].g / LIM[id].g <= 0.88),
     R.map(([id, s]) => `${id} ${f(s[0].g, 3)} g (${f(s[0].g / LIM[id].g)} x)`).join(', '));
   ok('brakes: ABS on the high and the middle assist (no wheel locks; it acts)', R.every(([, s]) => s[0].lock === 0 && s[1].lock === 0 && s[0].abs > 0),
     R.map(([id, s]) => `${id} lock ${f(s[0].lock)}/${f(s[1].lock)} s, ABS steps ${s[0].abs}`).join(', '));
@@ -183,7 +190,7 @@ const TOP = {};
     // a steady corner: the outer wheels' load above the inner's, half of it, against m a h / track; the front axle's share of it
     const k = HN.mkCar(id, { v: 60 }); let side = 0, front = 0, ay = 0, q = 0;
     for (let i = 0; i < 4 / DT; i++) { HN.step(k, { st: 0.6, thr: 'hold' }); if (i >= 2.5 / DT) { const Z = k.nv1.f; side += (Z[12] + Z[14] - Z[13] - Z[15]) / 2; front += (Z[12] - Z[13]) / 2; ay += Math.abs(k._om) * k._v; q++; } }
-    const lat = Math.abs(side / q) / (m * (ay / q) * K.h / (2 * k.tw)), fr = (front / q) / (side / q);
+    const lat = Math.abs(side / q) / (m * (ay / q) * K.hY / (2 * k.tw)), fr = (front / q) / (side / q);
     return { id, key: K.key, h: K.h, sum: sum / want, lon, ax, lat, ay: ay / q, fr };
   });
   ok('loads: the four add up to the weight and the downforce (within 1 %)', rows.every(r => Math.abs(r.sum - 1) < 0.01), rows.map(r => `${r.id} ${f(r.sum, 4)}`).join(', '));
@@ -214,8 +221,8 @@ const TOP = {};
   ok('steady corner (0.6 of the lock): the body\'s slide under 3 deg, 0-0.2 s x the path rate', st.every(([, s]) => Math.abs(s.slip) < 3 && s.tau >= 0 && s.tau <= 0.2),
     st.map(([id, s]) => `${id} ${V[id]} km/h ${f(s.ay)} g ${f(s.slip, 2)} deg ${f(s.tau, 3)} s`).join(', '));
   const te = []; for (const id of SIX) for (const kmh of [80, 120]) if (kmh <= 0.9 * TOP[id]) te.push([id, kmh, HN.turnExit(id, kmh)]);
-  ok('turn-in and release on the buttons (80, 120 km/h): the path rate rises in 0.15-0.5 s, overshoots at most 1.6 x, no swing past the straight, undershoot under 6 deg/s',
-    te.every(([, , t]) => t.rRise >= 0.15 && t.rRise <= 0.5 && t.over <= 1.6 && t.cross === 0 && t.rMin > -6),
+  ok('turn-in and release on the buttons (80, 120 km/h): the path rate rises in 0.15-0.5 s, overshoots at most 1.6 x, no swing past the straight, undershoot under 8.6 deg/s',
+    te.every(([, , t]) => t.rRise >= 0.15 && t.rRise <= 0.5 && t.over <= 1.6 && t.cross === 0 && t.rMin > -8.6),
     te.map(([id, kmh, t]) => `${id} ${kmh} ${f(t.rRise, 3)} s ${f(t.over)} x ${f(t.rMin, 1)}`).join(', '));
   const sine = (id, amp) => {
     const c = HN.mkCar(id, { v: 80 }), fq = 0.7, T1 = 0.75 / fq, T2 = T1 + 0.5, T3 = T2 + 0.25 / fq;
@@ -267,10 +274,10 @@ const TOP = {};
   // bumps cost it up to 0.2 of the numbers' share on the grass
   const SF = [1, 2, 3, 5], SN = ['kerb', 'grass', 'gravel', 'makadam'];
   const coef = (M, sf) => sf === 1 ? C.CSSURF[1].lat * C.NVK.kerbLat : C.CSSURF[sf].lat * (M.loose ? 1 - (1 - M.loose) * C.NVK.slick : 1);
-  const share = (H, id) => { H.surf(0); const a0 = H.steady(id, 60, 1.0).ay, s = SF.map(k => { H.surf(k); return H.steady(id, 60, 1.0).ay / a0; }); H.surf(0); return s; };
+  const share = (H, id) => { const v = VG(LIM[id].key); H.surf(0); const a0 = H.steady(id, v, 1.0).ay, s = SF.map(k => { H.surf(k); return H.steady(id, v, 1.0).ay / a0; }); H.surf(0); return s; };
   const fleet = C.MODELS.filter(M => !M.trailer).map(M => { const n = share(HN, M.id), c = SF.map(k => coef(M, k)); return { id: M.id, n, c, e: Math.max(...n.map((x, i) => Math.abs(x - c[i]))) }; });
   const six = SIX.map(id => fleet.find(r => r.id === id)), worst = fleet.reduce((w, r) => r.e > w.e ? r : w);
-  ok('surfaces, full lock at 60 km/h (kerb/grass/gravel/makadam): a kerb 0.9 x the asphalt or more, the grass and the gravel under 0.75 x, each within 0.08 of the share the surfaces\' numbers give',
+  ok('surfaces, full lock at 60 km/h (GT and formula 90; kerb/grass/gravel/makadam): a kerb 0.9 x the asphalt or more, the grass and the gravel under 0.75 x, each within 0.08 of the share the surfaces\' numbers give',
     six.every(r => r.n[0] >= 0.9 && r.n[1] < 0.75 && r.n[2] < 0.75 && r.e <= 0.08),
     six.map(r => `${r.id} ${r.n.map(x => f(x)).join('/')} (numbers ${r.c.map(x => f(x)).join('/')}; cs ${share(HC, r.id).map(x => f(x)).join('/')}, old model ${share(HL, r.id).map(x => f(x)).join('/')})`).join(', '));
   ok('surfaces, the whole fleet (no semi-trailer rigs): the grass and the gravel under 0.9 x the asphalt, each surface within 0.12 of the share its numbers give',

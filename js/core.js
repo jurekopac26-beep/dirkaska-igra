@@ -2508,17 +2508,19 @@ const Core = (function () {
     // load the grip grows (grip ~ load^(1-n); measured tyres 0.10 to 0.15); h: the height of the centre of gravity where the car's own
     // data give none (m); tau: the time the body takes to lean on its springs (s; 2 x damping / (2 pi x the body's frequency): a road car
     // sways at about 2 Hz, a racing car at 3 to 5 Hz, a lorry at 1 Hz); sig: the tyre's relaxation length (m; 0.3 to 0.6 measured: the
-    // way a tyre rolls before its side force is there); kx: grip along against grip across (5 to 10 % more); balR, rs: a lorry's own
-    // (else per drive below)
+    // way a tyre rolls before its side force is there); kx: grip along against grip across (5 to 10 % more); lat: the grip across raised
+    // over the measured tyre's (mu x lat; the grip along stays mu x kx, the brakes, the launch and the weight transfer along as they were:
+    // the approved targets of 16. 12., the rally car about 1.6 g, every class x 1.6 / 1.12 of its measured side grip, set per class);
+    // balR, rs: a lorry's own (else per drive below)
     cls: {
-      road:    { am: [1.50, 1.86], mu: [1.04, 1.14], aF: 7.5, aR: 6.5, tail: 0.78, n: 0.12, h: 0.52, tau: 0.10, sig: 0.45, kx: 1.07 },
-      sport:   { am: [1.72, 1.88], mu: [1.16, 1.29], aF: 6.5, aR: 5.8, tail: 0.78, n: 0.12, h: 0.46, tau: 0.08, sig: 0.40, kx: 1.07 },
-      semi:    { am: [1.76, 1.90], mu: [1.26, 1.42], aF: 5.8, aR: 5.2, tail: 0.76, n: 0.13, h: 0.44, tau: 0.07, sig: 0.36, kx: 1.08 },   // slick-like tyres on a car that is not a racing car
-      gt:      { am: [1.62, 1.95], mu: [1.44, 1.74], aF: 5.2, aR: 4.8, tail: 0.74, n: 0.13, h: 0.40, tau: 0.06, sig: 0.32, kx: 1.10 },   // racing cars on slicks
-      formula: { am: [1.90, 1.98], mu: [1.80, 1.98], aF: 4.5, aR: 4.2, tail: 0.72, n: 0.14, h: 0.30, tau: 0.04, sig: 0.28, kx: 1.10 },   // slicks and big wings: single-seaters, prototypes
-      classic: { am: [1.48, 1.63], mu: [0.88, 1.00], aF: 8.5, aR: 7.5, tail: 0.80, n: 0.12, h: 0.54, tau: 0.12, sig: 0.50, kx: 1.05 },
-      offroad: { am: [1.55, 1.70], mu: [0.80, 0.92], aF: 9.0, aR: 8.0, tail: 0.82, n: 0.10, h: 0.70, tau: 0.14, sig: 0.55, kx: 1.05 },
-      truck:   { am: [1.00, 1.50], mu: [0.76, 0.90], aF: 8.0, aR: 7.0, tail: 0.80, n: 0.10, h: 0.95, tau: 0.18, sig: 0.60, kx: 1.05, balR: 1.12, balS: 1.08, rs: 0.55 },
+      road:    { am: [1.50, 1.86], mu: [1.04, 1.14], lat: 1.47, aF: 7.5, aR: 6.5, tail: 0.78, n: 0.12, h: 0.52, tau: 0.10, sig: 0.45, kx: 1.07 },
+      sport:   { am: [1.72, 1.88], mu: [1.16, 1.29], lat: 1.485, aF: 6.5, aR: 5.8, tail: 0.78, n: 0.12, h: 0.46, tau: 0.08, sig: 0.40, kx: 1.07 },
+      semi:    { am: [1.76, 1.90], mu: [1.26, 1.42], lat: 1.495, aF: 5.8, aR: 5.2, tail: 0.76, n: 0.13, h: 0.44, tau: 0.07, sig: 0.36, kx: 1.08 },   // slick-like tyres on a car that is not a racing car
+      gt:      { am: [1.62, 1.95], mu: [1.44, 1.74], lat: 1.452, aF: 5.2, aR: 4.8, tail: 0.74, n: 0.13, h: 0.40, tau: 0.06, sig: 0.32, kx: 1.10 },   // racing cars on slicks
+      formula: { am: [1.90, 1.98], mu: [1.80, 1.98], lat: 1.455, aF: 4.5, aR: 4.2, tail: 0.72, n: 0.14, h: 0.30, tau: 0.04, sig: 0.28, kx: 1.10 },   // slicks and big wings: single-seaters, prototypes
+      classic: { am: [1.48, 1.63], mu: [0.88, 1.00], lat: 1.49, aF: 8.5, aR: 7.5, tail: 0.80, n: 0.12, h: 0.54, tau: 0.12, sig: 0.50, kx: 1.05 },
+      offroad: { am: [1.55, 1.70], mu: [0.80, 0.92], lat: 1.515, aF: 9.0, aR: 8.0, tail: 0.82, n: 0.10, h: 0.70, tau: 0.14, sig: 0.55, kx: 1.05 },
+      truck:   { am: [1.00, 1.50], mu: [0.76, 0.90], lat: 1.5, aF: 8.0, aR: 7.0, tail: 0.80, n: 0.10, h: 0.95, tau: 0.18, sig: 0.60, kx: 1.05, balR: 1.12, balS: 1.08, rs: 0.55 },
     },
     // per drive: balR the rear tyres' side grip against the fronts' (the more of the weight and of the drive the rear carries, the wider
     // its tyres), rs the front's share of the roll stiffness (the stiffer end takes more of the load moved across and gives first: the
@@ -2621,19 +2623,19 @@ const Core = (function () {
     const key = M.cat === 'tovornjaki' ? 'truck' : M.cat === 'teren' || (M.cat === 'posebni' && M.loose > 1.1) ? 'offroad' : sl && (M.aero || 0) >= 1e-4 ? 'formula'
       : sl && M.cat === 'dirkalni' ? 'gt' : sl ? 'semi' : M.cat === 'sportni' || M.cat === 'super' || M.cat === 'reli' ? 'sport' : M.cat === 'klasika' ? 'classic' : 'road';
     const S = T.cls[key], D = T.drv[M.drive] || T.drv.FR, A0 = (ARC[M.id] || ARC.kaze).amax, R = Math.PI / 180;
-    const mu = (S.mu[0] + (S.mu[1] - S.mu[0]) * clamp((A0 - S.am[0]) / (S.am[1] - S.am[0]), 0, 1)) * (P.amax / A0);
-    const h = Math.min(M.hcg || S.h, T.hRoll * c.tw / mu), rs = S.rs || D.rs;
+    const mu0 = (S.mu[0] + (S.mu[1] - S.mu[0]) * clamp((A0 - S.am[0]) / (S.am[1] - S.am[0]), 0, 1)) * (P.amax / A0), mu = mu0 * S.lat;   // (mu0: the grip along, mu: across)
+    const h = Math.min(M.hcg || S.h, T.hRoll * c.tw / mu0), hY = Math.min(h, T.hRoll * c.tw / mu), rs = S.rs || D.rs;
     const WT = P.tz ? TEZA.find((w) => w && w.turn === P.tz) : null;
-    const kL = M.mass * mu * G * h / (2 * c.tw), zF = 0.5 * G * M.mass * M.b / L, zR = 0.5 * G * M.mass * M.a / L, e = 1 - S.n;
+    const kL = M.mass * mu * G * hY / (2 * c.tw), zF = 0.5 * G * M.mass * M.b / L, zR = 0.5 * G * M.mass * M.a / L, e = 1 - S.n;
     const dFq = Math.min(rs * kL, zF), dRq = Math.min(kL - dFq, zR);
     return {
-      key, am: P.amax, m: M, mu, kx: S.kx, tail: S.tail, n: S.n, tau: S.tau, sig: S.sig, h,
+      key, am: P.amax, m: M, mu, kx: S.kx / S.lat, tail: S.tail, n: S.n, tau: S.tau, sig: S.sig, h, hY,
       aF: S.aF * R, aR: S.aR * R, tF: Math.tan(S.aF * R), tR: Math.tan(S.aR * R), balR: S.balR || D.balR, balS: S.balS || D.balS, rs,
-      bias: clamp(M.b / L + mu * S.kx * h / L + T.biasF, 0.55, 0.85),
+      bias: clamp(M.b / L + mu0 * S.kx * h / L + T.biasF, 0.55, 0.85),
       mwU: T.mwU * M.mass, mwD: T.mwU * M.mass + T.mwD * M.mass / (M.drive === 'AWD' ? 4 : 2),
       vC: Math.max(4, (M.ev ? 0.4 : 0.7) * M.redline / (M.gears[0] * M.final * 9.5493) * M.rw),
       dF: M.drive === 'FF' ? 1 : M.drive === 'AWD' ? 0.4 : 0,
-      tU: WT ? WT.trac / WT.grip : 1, bU: WT ? WT.brk / WT.grip : 1, kD: mu / (NVK.aL * P.amax),
+      tU: WT ? WT.trac / WT.grip : 1, bU: WT ? WT.brk / WT.grip : 1, kD: mu0 / (NVK.aL * P.amax),
       qF: (Math.pow(zF + dFq, e) + Math.pow(zF - dFq, e)) / (2 * Math.pow(zF, e)), qR: (Math.pow(zR + dRq, e) + Math.pow(zR - dRq, e)) / (2 * Math.pow(zR, e)),
     };
   }
@@ -4065,7 +4067,7 @@ const Core = (function () {
       f[25] += (clamp((beta - f[23]) / dt, -T.bdMax, T.bdMax) - f[25]) * Math.min(1, dt / T.tHd); f[23] = beta;
       f[26] += clamp(Math.max(thr, bF) - f[26], -dt / (HN.tg || 1), dt / T.tPd);
       const dLon = clamp(0.5 * m * f[20] * C.h / L, -0.95 * zR, 0.95 * zF), zFd = zF - dLon, zRd = zR + dLon;   // along: m ax h / L from the front axle to the rear under power, forward on the brakes (an axle keeps a twentieth)
-      const kLat = m * f[21] * C.h / (2 * tw), dFl = clamp(C.rs * kLat, -zFd, zFd), dRl = clamp(kLat - dFl, -zRd, zRd);   // across: m ay h / track to the outer wheels, the front axle's share C.rs (its share of the roll stiffness); what a lifted wheel cannot give goes to the other axle
+      const kLat = m * f[21] * C.hY / (2 * tw), dFl = clamp(C.rs * kLat, -zFd, zFd), dRl = clamp(kLat - dFl, -zRd, zRd);   // across: m ay h / track to the outer wheels, the front axle's share C.rs (its share of the roll stiffness); what a lifted wheel cannot give goes to the other axle
       const CX = _n1cx, CY = _n1cy, ZL = _n1z;
       ZL[0] = zFd + dFl; ZL[1] = zFd - dFl; ZL[2] = zRd + dRl; ZL[3] = zRd - dRl;
       let sCX = 0, sCY = 0;

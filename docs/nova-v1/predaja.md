@@ -2,11 +2,11 @@
 
 15. 12. 2026 zvečer: seja na računu biketraveler (prevzem od jure.kopac26); stanje za nadaljevanje iste teme.
 
-1. Veja: `physics-test-v1` (testna stran https://physics-test-v1.dirkaska-test.workers.dev, nova fizika z `/nova`; objavljena koda: commit »Zavijanje in drift« z dne 16. 12.)
+1. Veja: `physics-test-v1` (testna stran https://physics-test-v1.dirkaska-test.workers.dev, nova fizika z `/nova`; objavljena koda: še commit »Zavijanje in drift« 21d0e81, brez dviga bočnega oprijema)
 2. PR: ni (osnutek samo na izrecno zahtevo uporabnika; nikoli »Ready for review« ali združitev v `main`)
-3. Narejeno: tretja odobritev (15. 12.): lasten profil igralca tudi v koloni letečega starta (9a17689) in novo merilo kroga avtopilota na Bathurstu v `tests/nova.test.js` (9dcaf50); meritve, vsi testi ponovljeni, poročilo 9.6
-4. Naslednje: uporabnik preizkusi vožnjo na Hakone s Srednjo in Nizko pomočjo (spodaj »Zavijanje in drift«); po njegovem odzivu morebitna nadaljnja nastavitev `balS` po pogonih, vedno z meritvami prej/potem in vsemi testi brez `--update`
-5. Odprte odločitve: ali naj se več zasuka občuti tudi na Visoki pomoči (potrebna bi bila ločitev igralčeve Visoke od AI in sprememba pragov v `tests/nova1.test.js`, kar je odločitev uporabnika); predlogi iz razdelka 14 poročila
+3. Narejeno: odobrena možnost B (16. 12.): bočni oprijem po razredih gum (`lat` v `NV1.cls`, `rally` 1,12 → 1,61 g), meritve pred/po, dirke s tekmeci, vsi testi, poročilo 7.5 (spodaj »Bočni oprijem po razredih«)
+4. Naslednje: uporabnik odloči o merilu kroga na Bathurstu v `tests/nova.test.js` (edina rdeča preverba, `nova` 40/41); po odobritvi popravek merila, `nova` in `npm run test:related` znova, objava testne strani (`objavi.sh`, `smoke.js`, `sw-check.js`), nato vožnja uporabnika
+5. Odprte odločitve: merilo kroga na Bathurstu (predlog: v 4 % od 1,1-kratnika klasičnega; izmerjeno 1,106); ali dvigniti tudi vzdolžni oprijem (zahteva poseg v zaščiten zavorni sistem); ali naj več zasuka velja tudi na Visoki pomoči samo za igralca; predlogi iz razdelka 14 poročila
 
 ## Stanje
 - Koda igre (9a17689): v `Race._prof` dobi z novo fiziko na suhem lasten profil (`nv1Prof`) tudi igralčev avto, od 9a17689 tudi v koloni letečega starta (zadržanja `_nv1H` ni več). V `tools/nova/v1-tekmeci.js` sta različici `brezIgr` (igralec na profilu dirke) in `brez`; različice `igr` ni več.
@@ -25,7 +25,7 @@
 - Nobene izmišljene ali ocenjene meritve kot rezultat: vsako število iz izvozov; česar nisem izmeril, napišem.
 
 ## Odprto vprašanje
-Ni odprtega vprašanja.
+Ali smem v `tests/nova.test.js` merilo kroga avtopilota na Bathurstu spremeniti z »v 4 % od 1,2-kratnika klasičnega« na »v 4 % od 1,1-kratnika klasičnega« in nato objaviti testno stran (vprašano 16. 12., čaka na odgovor).
 
 
 ## Zavijanje in drift (16. 12.; izvedeno za Srednjo in Nizko pomoč)
@@ -37,3 +37,16 @@ Ni odprtega vprašanja.
 - Poskus A (zahteva volana po trenutni obremenitvi osi naprej/nazaj): zavrnjen; krivina po spustu plina ×1,216 → ×1,226, drsenje na plinu v slogu Drseč 11,9 → 9,0°. Umaknjeno.
 - Poskus B (začasno, umaknjeno): `NV1.drv.AWD.balR` 1,04 → 0,96: Nizka spust 4,0 → 10,6°, plin 10,1 → 14,3° (bočni 0,88 → 1,02 g), zamah 2,3 → 3,2°; Srednja spust 3,5 → 6,2°, plin 5,3 → 8,1°; Visoka spust 3,4 → 4,3°, največji bočni 1,102 → 1,090 g, ravnotežje +1,76 → +1,19°; brez zavrtitve. Pri 1,00 približno polovica učinka. Vzrok: zadnja os ima pri `rally` okoli 11 % rezerve (`balR` 1,04 × razmerje oprijema osi), prenos obremenitve ob spustu plina premakne okoli 4 %.
 - Še neizmerjeno: drugi pogoni in razredi (FR, MR, RR, FF, GT, formula, tovornjak), krogi AI in profili tekmecev po spremembi ravnotežja, testi. Surovi izpisi poskusov so samo v delovni mapi seje (niso v repozitoriju).
+
+## Bočni oprijem po razredih (16. 12., odobrena možnost B; poročilo 7.5)
+- Povod: posnetek uporabnika z vrha Pikes (suho, avto `rally`, Nizka pomoč; ni v repozitoriju): bočni pospešek p90 1,11 g, trije izleti s ceste; avto je bil na meji oprijema gum. Polni volan pri 100 km/h: klasična fizika 2,38 g (polmer 33 m), nova 1,12 g (71 m).
+- Izvedeno: `NV1.cls` ima po razredih faktor `lat` (road 1,47, sport 1,485, semi 1,495, gt 1,452, formula 1,455, classic 1,49, offroad 1,515, truck 1,50); bočni oprijem `mu × lat`, vzdolžni ostane `mu × kx`; v `nv1Class` vzdolžne veličine (`bias`, `kD`, `h`) iz prvotnega `mu`, prečno lastna višina `hY`. Velja za vse avte z novo fiziko na suhem, tudi AI (profil `nv1Prof` bere bočni `mu`).
+- Cilj: izmerjeni bočni oprijem razreda × 1,6 / 1,12 (`rally` okoli 1,6 g). Flota 68 avtov, povprečje pri 100 km/h, prej → potem (cilj): road 0,968 → 1,387 (1,383), sport 1,109 → 1,587 (1,584), semi 1,271 → 1,820 (1,816), gt 1,478 → 2,113 (2,111), formula 1,876 → 2,655 (2,680), classic 0,863 → 1,236 (1,233), offroad 0,772 → 1,106 (1,103), truck 0,740 → 1,062 (1,057). Zavorna pot s 100 km/h in pospešek do 100 km/h: razlika 0 pri vseh 68 avtih.
+- Zavrnjeno (izmerjeno): dvig celotnega `mu`. Gume postanejo močnejše od zaščitenih zavor (`CSK.brk × brakeG`), ABS pri `tiger`, `formula`, `vortex` ne poseže več, `rally` 0–100 km/h v 1,71 s (klasična 2,87 s), `nova1` 18/36.
+- Polni volan pri 100 km/h, Srednja (klasična / prej / potem): `rally` 2,38 / 1,12 / 1,63 g; `pico` 2,33 / 1,01 / 1,46; `kaze` 2,25 / 1,06 / 1,54; `tiger` 2,61 / 1,60 / 2,28; `formula` 2,86 / 1,97 / 2,79; `titan` 1,87 / 0,80 / 1,18. Nobene zavrtitve v manevrih; slabše: Nizka pomoč v ustaljenem ovinku `kaze` 4,1 → 10,0° in `titan` 4,8 → 18,7° zasuka.
+- Krogi avtopilota (Jezero, Toskana; vsi čisti): 8,3 do 12,0 % hitrejši. Dirke (96 dirk, sedem semen): tekmeci na cilju 672/672 obakrat, stiki z zidom 22 → 2, dotiki 1090 → 917, škoda povprečno 3,37 → 1,99 %; dotiki na dirko Spa 32,4 → 13,4 (klasična 16,0), Bathurst 16,3 → 10,3 (10,9).
+- Prilagojene preverbe v `tests/nova1.test.js` (dovoljeno z odobritvijo B; staro → novo): pasovi oprijema × 1,429 (road 0,95–1,05 → 1,36–1,5; sport 1,05–1,2 → 1,5–1,72; semi 1,2–1,3 → 1,71–1,86; gt 1,3–1,6 → 1,86–2,29; formula 1,6–1,8 → 2,29–2,57; classic 0,8–0,95 → 1,14–1,36; offroad in truck 0,7–0,85 → 1,0–1,21); gt in formula merjena pri 90 namesto 60 km/h; pojemek proti bočnemu 0,9–1,25 → 0,63–0,88; obremenitve koles z `hY` namesto `h`; nihaj nazaj 6 → 8,6 °/s.
+- Testi (16. 12., nič z `--update`): `nova1` 36/36, varovalo 13/13, golden 546/546, `races` v redu, `cisterna` 21/21, `zrcalni` 22/22, `shards` 18/18, `oblika-avta` 12/12, `stamp --check` v redu, dokumenti v redu; brskalniški `nova` 30/30, `cisterna` 16/16, `zrcalni` 17/17, `repro` 6/6, `padec` 34/34; zmogljivost 88/89 (rdeča samo znana gneča na Spa, 243 > 238, enako na `main`).
+- **Rdeče: `nova` 40/41** (in zato `npm run test:related` 38 od 39): krog avtopilota na Bathurstu je čist, a hitrejši od merila (147,3 s proti 133,2 s klasične, razmerje 1,106; merilo zahteva 1,2 ± 4 %). `tests/nova.test.js` ni v obsegu dovoljenja, zato ni spremenjen; testna stran ni ponovno objavljena.
+- Orodji: `tools/nova/v1-polni-volan.js` (polni volan, klasična ob novi) in `tools/nova/v1-razredi.js` (flota po razredih gum). Surovo: `surovo/L-*`, `surovo/L7-potem.json.gz`, izhodišče za sedem vozil `surovo/Z-potem.json.gz`; `tekmeci/L-prej-*`, `tekmeci/L-potem-*`.
+- Ni izvedeno: vožnja človeka po spremembi; zmogljivost z novo fiziko; spletna dirka.
