@@ -37,3 +37,9 @@
 - Avti iz igre večji in bolj spredaj (3/4 od spredaj), bolj prekrivajoči, zapolnijo spodnji del slike.
 - Gore nižje in bolj oddaljene (v meglici), obzorje nižje, nebo z redkimi oblaki.
 - Orodja: `orodja/slika7bg.py`, `orodja/slika7.py` (avti iz `shots6.mjs`).
+
+## v8 (»Popravi robove in strehe«)
+- Vsi štirje avti v celoti v sliki: merilo se izračuna samo (`slika8.py`), skupna širina ~2640 px v vidnem delu.
+- Strehe gladke: odsevi neba in zatemnitev stekla zdaj v senčilniku pri izrisu (`shots8.mjs`), brez maske na pikah, ki je delala lise.
+- Svetlo modri avto bolj viden: manjše prekrivanje z rdečim (0,08 namesto 0,33).
+- Ostalo kot v7.
