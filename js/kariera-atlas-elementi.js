@@ -744,7 +744,7 @@
   function truckNear(K) {
     const { bx, ar, face, cy, lathe, man, keep, rot, glow } = K, { seg, wb, car, tube } = nearKit(K);
     const LN = [.38, .54, .3], AS = [.4, .415, .45], AL = [.46, .475, .51], KB = [.72, .73, .75], WL = [.84, .85, .87], PR = [.88, .89, .9], DR = [.36, .39, .44],
-      SL = [.29, .32, .37], ORA = [.84, .5, .3], RF = [.76, .77, .8], SK = [.88, .9, .93], IN = [.2, .22, .25], WW = [.92, .93, .94], WR = [.74, .76, .78],
+      SL = [.29, .32, .37], ORA = [.84, .5, .3], RF = [.86, .87, .9], SK = [.88, .9, .93], IN = [.2, .22, .25], WW = [.92, .93, .94], WR = [.74, .76, .78],
       NV = [.1, .14, .28], NR = [.14, .19, .34], WG = [.62, .7, .8], RB = [.78, .32, .3], GW = [.12, .15, .2], DK = [.15, .17, .2], TY = [.14, .16, .19],
       CH = [.4, .41, .44], ST = [.72, .74, .77], GRN = [.24, .6, .42], RED2 = [.84, .24, .22], YW = [.94, .76, .25], OR2 = [.96, .62, .18], CBL = [.32, .52, .84],
       TEc = [.2, .62, .62], BOX = [.78, .66, .5], WOOD2 = [.6, .46, .32], BG = [.88, .82, .7], SKP = [[.9, .55, .28], [.36, .64, .44]], TD = [.12, .2, .16], TRK = [.32, .25, .2], RIM = [.4, .585, .33];
@@ -792,7 +792,7 @@
       else { face([[a, 0, f + .01], [b, 0, f + .01], [b, DH, f + .01], [a, DH, f + .01]], NU, DR); for (let y = .55; y < DH; y += .55) face([[a, y - .05, f + .02], [b, y - .05, f + .02], [b, y + .05, f + .02], [a, y + .05, f + .02]], NU, SL); }
       for (const s of [a - .25, b + .25]) bx(s, 0, f + .2, .3, .5, .4, DK); }
     bx((HX0 + HX1) / 2, HH - .55, HZ0 + .06, HX1 - HX0 + .1, .5, .1, ORA);
-    K.gb((HX0 + HX1) / 2, HH, (HZ0 + HZ1) / 2, HX1 - HX0 + .7, HZ0 - HZ1 + .9, HR, RF, 0, WL);
+    keep(() => K.gb((HX0 + HX1) / 2, HH, (HZ0 + HZ1) / 2, HX1 - HX0 + .7, HZ0 - HZ1 + .9, HR, RF, 0, WL));   // (the roof light, as the plan: kept by the palette, as the cars)
     { const zf = HZ0 + .45, zc = (HZ0 + HZ1) / 2, sl = Math.hypot(HR, zf - zc), n = [0, (zf - zc) / sl, HR / sl], P = (x, t) => [x, HH + HR * t + n[1] * .03, zf + (zc - zf) * t + n[2] * .03];
       for (let i = 0; i < 6; i++) { const x = HX0 + 3.4 + i * 6.4; face([P(x, .12), P(x + 1.1, .12), P(x + 1.1, .9), P(x, .9)], n, SK); } }
     // the office: white, two storeys of windows with the red band between them, the navy roof and its parapet, the units; the stair tower
