@@ -117,7 +117,7 @@
     const scene = R.scene = new T3.Scene(); scene.fog = new T3.Fog(0x586a7c, 250, 640);
     scene.add(new T3.HemisphereLight(0xe6ecf4, 0x6c7566, .8));
     const sun = new T3.DirectionalLight(0xfff0dc, .68); sun.position.set(-78, 50, 37); scene.add(sun);
-    const w = window.AtlasSvet.build(T3, scene); R.verts = w.verts; R.geo = w.geo; R.bounds = w.bounds; R.dio = w.dio; R.hAt = w.hAt; R.nt = 0; R.pose = null; R.leave = null; R.sun = [sun.position.x, sun.position.y, sun.position.z];
+    const w = window.AtlasSvet.build(T3, scene); R.verts = w.verts + (w.sij ? w.sij(NEXT()) : 0); R.sij = w.sij; R.geo = w.geo; R.bounds = w.bounds; R.dio = w.dio; R.hAt = w.hAt; R.nt = 0; R.pose = null; R.leave = null; R.sun = [sun.position.x, sun.position.y, sun.position.z];
     W = Math.max(1, e.clientWidth); H = Math.max(1, e.clientHeight); r.setSize(W, H, false);
     R.cam = new T3.PerspectiveCamera(window.AtlasSvet.CAM.fov, W / H, 1, 900);
     R.marks = CAPS.map(c => ({ c, pl: window.AtlasSvet.at(c.id), el: e.querySelector('[data-cap="' + c.id + '"]') })).filter(m => m.pl && m.el);
@@ -367,6 +367,7 @@
       ch.forEach((c, i) => { c.visible = vis[i]; }); kick();
       return { all: +all.toFixed(1), none: +none.toFixed(1), parts: out };
     },
+    _sij(id) { if (R && R.sij) { R.sij(id); kick(); } },   // (the NEXT glow at another place: tools/atlas-posnetek.mjs --sij)
     _R() {
       if (!R) return null;
       const i = R.r.info.render;

@@ -3,7 +3,7 @@
 // the plan's picture (7 ★, CLUB next) or a new career; prints the renderer's count (draw calls, triangles, the world's vertices) and saves
 // the picture (.png, or .webp through PIL). --mesto <id>: the close view of a place (js/kariera-atlas-blizu.js), when there is one.
 // --primerjava <plan.webp>: the plan on the left, the picture on the right, each 960 × 540 (as docs/kariera-atlas/primerjava/nacrt-zdaj.webp).
-// Run: node tools/atlas-posnetek.mjs <out.webp> [--novo] [--mesto club] [--primerjava docs/kariera-atlas/zemljevid.webp]
+// Run: node tools/atlas-posnetek.mjs <out.webp> [--novo] [--mesto club] [--sij circuit] [--primerjava docs/kariera-atlas/zemljevid.webp]
 import { serve, launch, openGame } from '../tests/browser/lib.mjs';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -26,15 +26,16 @@ try {
     await reload(save);
   }
   const t0 = Date.now();
-  const r = await page.evaluate(async (mesto) => {
+  const r = await page.evaluate(async ([mesto, sij]) => {
     const v = window.__game.kariera(), h = document.getElementById('menu-host'), root = h && h.shadowRoot && h.shadowRoot.getElementById('mn');
     if (!v || !v.atlas || !window.MenuDolina) return { err: 'no view or no valley' };
     MenuDolina.open({ root, view: v, izid: null, start: () => false, close: () => {} });
     const wait = async () => { const t = performance.now(); while (performance.now() - t < 20000) { const R = window.MenuAtlas && MenuAtlas._R(); if (R && R.frames >= 1 && !R.moving) { await new Promise(q => setTimeout(q, 300)); return MenuAtlas._R(); } await new Promise(q => setTimeout(q, 100)); } return window.MenuAtlas && MenuAtlas._R(); };
     let R = await wait();
+    if (sij && MenuAtlas._sij) { MenuAtlas._sij(sij); await new Promise(q => setTimeout(q, 400)); R = await wait(); }   // (--sij <id>: the NEXT glow at another place)
     if (mesto) { if (!MenuAtlas.blizu) return { err: 'no close view (MenuAtlas.blizu)' }; await MenuAtlas.blizu(mesto); await new Promise(q => setTimeout(q, 400)); R = await wait(); }
     return R;
-  }, opt('--mesto'));
+  }, [opt('--mesto'), opt('--sij')]);
   if (r.err) throw new Error(r.err);
   const png = path.join(os.tmpdir(), 'atlas-' + process.pid + '.png');
   await page.screenshot({ path: png });

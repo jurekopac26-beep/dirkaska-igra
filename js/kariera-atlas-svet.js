@@ -194,10 +194,8 @@
           const s2 = c.lf > .3 && h > 19 ? c.lf * step(20, 27, h + (st - .5) * 5) * step(.6, .68, vnoise(wx * .1 + 9, wz * .34 - 4) * .7 + (1 - d0 / 3.2) * .3 + .1 * n2) * (1 - step(.42, .6, 1 - ny)) : 0;
           sa = Math.max(sn, s2); mix(1.02, 1.03, 1.05, sa);
         }
-        let gl = 0;   // (the open roads' serpentine: a warm golden glow along the road, as the plan's; painted, no geometry)
         if (MR.length) {   // (a mountain road's embankment, as the plan: a dark bank below the road, a pale cut above it, a thin shadow at its foot)
           const bk = bank(u, v), bd = bk[0] + (n2 - .5) * 2.2;
-          if (!bk[2] && bk[0] < 15) gl = (1 - step(-1, 15, bk[0])) * Math.min(1, B(f.ob) * 2.5);
           if (bd < 17) {
             if (bk[1] > 0) { const a = 1 - step(2, 8, bd), e = bk[2] ? .14 : 0, st = n1; mix(.29 + e + .05 * st, .285 + e + .05 * st, .235 + e + .04 * st, a * (bk[2] ? .92 : .6)); mix(.09, .09, .1, (1 - step(-1, 3.2, bd)) * .8); sa *= 1 - a * .9; }
             else { const a = 1 - step(.5, bk[2] ? 6 : 4, bd); mix(.57 + .05 * n1, .56 + .04 * n1, .49, a * (bk[2] ? .25 : .42)); }   // (the open roads' bank narrower and greyer: the plan's slope is rock and grass, no ochre band)
@@ -206,7 +204,6 @@
         { const a = sa * .4, mk = step(.04, .3, m), L = Math.min(1, lt * 1.25);   // (the soft light: the sun's side warm, the shade blue and never black; the meadows as they were)
           const q = (lo, hi, l2, h2) => lerp(lerp(lo + (hi - lo) * lt, l2 + (h2 - l2) * L, mk), 1, a);
           r *= q(.5, 1.22, .64, 1.3); g *= q(.53, 1.2, .69, 1.26); b *= q(.6, 1.14, .8, 1.2); if (sa > 0) { const s2 = sa * (1 - L) * .2; r *= 1 - s2; g *= 1 - s2 * .6; } }
-        if (gl > 0) { const a = gl * gl * .55; r += (.95 - r) * a * .5 + .1 * a; g += (.74 - g) * a * .5 + .055 * a; b += (.36 - b) * a * .35; }
         if (m < .3 && s < -6) {   // (the valley's hills, as the plan: painted relief; a side to the sun warm and yellow-green, a side away dark and cool, wide soft shade)
           const hl = (x, z) => vnoise(x * .021 + 1.3, z * .03 - 4.1) * 1.5 + vnoise(x * .052 - 6, z * .071 + 2.7) * .55 + vnoise(x * .0085 + 7, z * .011 - 3) * 2.2;
           const h0 = hl(wx, wz), li = clamp(.5 + ((hl(wx + 1.5, wz) - h0) * .8 + (hl(wx, wz + 1.5) - h0) * .5) * 8, 0, 1), a = (1 - step(.03, .3, m)) * (1 - step(-22, -6, s));
@@ -503,7 +500,31 @@
     }
     bake(gtx, shadowTex(T3, casts, H));
     const fb = flat(-200, 1300), fe = flat(2100, -100);
-    return { verts, geo, dio, hAt: H, bounds: { x0: -30, x1: 30, z0: -22, z1: 14 }, far: [fb, fe] };
+    /* the NEXT place's golden glow (16. 12.): a warm light along the road that ends at the place the yellow NEXT capsule marks (the open
+       roads' serpentine in the plan; the rally's gravel road, the snow road); none when no road ends there; one additive mesh (a draw call more), no light, no shadow.
+       sij(id) puts it there, takes the one before away and returns its vertices (0: no such place) */
+    let glow = null;
+    const sij = (id) => {
+      if (glow) { scene.remove(glow); glow.geometry.dispose(); glow.material.dispose(); glow = null; }
+      const pl = id && at(id); if (!pl) return 0;
+      const P = [], C = [], I = [], K = [-1, -.55, 0, .55, 1], GW = 1.9, col = (a) => C.push(.17 * a, .1 * a, .025 * a);
+      const rd = all.find(a => { const e = a.r.p[a.r.p.length - 1]; return Math.hypot(e[0] - pl.u, e[1] - pl.v) < 16; });
+      if (!rd) return 0;   // (a place in the valley, no road of its own: no glow, the yellow capsule alone)
+      {
+        const pts = rd.pts, n = pts.length;
+        for (let i = 0; i < n; i++) {
+          const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)], p = pts[i], tx = b.x - a.x, tz = b.z - a.z, l = Math.hypot(tx, tz) || 1, sx = -tz / l * GW, sz = tx / l * GW;
+          const fd = step(0, .16, i / (n - 1)) * (1 - step(.97, 1, i / (n - 1)));   // (out of the valley softly)
+          for (const k of K) { const x = p.x + sx * k, z = p.z + sz * k; P.push(x, Hm(x, z) + .32, z); col((1 - Math.abs(k)) ** 2 * fd); }
+        }
+        for (let i = 0; i < n - 1; i++) for (let k = 0; k < 4; k++) { const a = i * 5 + k; I.push(a, a + 5, a + 1, a + 1, a + 5, a + 6); }
+      }
+      const g = new T3.BufferGeometry(); g.setAttribute('position', new T3.Float32BufferAttribute(P, 3)); g.setAttribute('color', new T3.Float32BufferAttribute(C, 3)); g.setIndex(I);
+      glow = new T3.Mesh(g, new T3.MeshBasicMaterial({ vertexColors: true, blending: T3.AdditiveBlending, transparent: true, depthWrite: false, fog: false, side: T3.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
+      glow.renderOrder = 2; glow.name = 'sij'; scene.add(glow);
+      return P.length / 3;
+    };
+    return { verts, geo, dio, hAt: H, bounds: { x0: -30, x1: 30, z0: -22, z1: 14 }, far: [fb, fe], sij };
   }
   // a vertex colour by the height (y0..y1 → c0..c1): the crowns' and the firs' own light and shade, multiplied by the instance's colour
   function shadeY(T3, g, y0, y1, c0, c1) {
