@@ -3857,11 +3857,11 @@ const Garage3D = (function () {
     if (cur && RGL.mesh && cur.spec.color !== RGL.col) rglColor(cur.spec.color);
     if (cur && DRW.meshes.length && cur.spec.color !== DRW.col) drwColor(cur.spec.color);
   }
-  function buildFixtures() {
-    const g = new World.GB(), gls = [], gl = (k) => gls.push([g.P.length / 3, k]); buildRing(g, gl); buildHatch(g, gl);
+  function* buildFixturesG() {
+    yield; const g = new World.GB(), gls = [], gl = (k) => gls.push([g.P.length / 3, k]); buildRing(g, gl); buildHatch(g, gl);
     const geo = withGloss(g.geometry(), gls); geo.attributes.color.setUsage(THREE.DynamicDrawUsage); const m = FX.rails = new THREE.Mesh(geo, fxMat()); m.receiveShadow = true; scene.add(mainOnly(m));
-    buildChamber(); buildDryer(); buildArms(); buildFront();
-    if (RGL.on) { buildRegal(); WALLS.back.keep = (x, y, z) => !rglClear(x, y, z); }
+    yield; buildChamber(); buildDryer(); yield; buildArms(); yield; buildFront();
+    yield; if (RGL.on) { buildRegal(); WALLS.back.keep = (x, y, z) => !rglClear(x, y, z); }
   }
   // (after the pieces are finished: the regal's mesh (the car's colour), the obstacles round the car; the arms posed)
   function finishFixtures() {
@@ -8103,7 +8103,10 @@ const Garage3D = (function () {
   }
 
   /* ---------------- set-up, size, the frame ---------------- */
-  function init(canvas) {
+  // (in steps, a yield between them: the game's frame builds the scene in the device's idle time, a step at a time, the game's picture
+  // behind its menus not frozen by one long step, prijava 16. 12. 2026; init: all the steps at once, as ever)
+  function init(canvas) { for (const _ of initG(canvas)); }
+  function* initG(canvas) {
     // the post pass (unless ?gfx=low), HDR where half-float targets can be drawn to: the luminous things over 1, the daylight brighter
     POST.on = !(typeof location !== 'undefined' && /[?&]gfx=low\b/.test(location.search));
     // (with it the room is drawn into a target with MSAA of its own and the canvas gets one quad: its context made here without MSAA,
@@ -8122,8 +8125,9 @@ const Garage3D = (function () {
     renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;   // (drawn only when something moves: frame())
     scene = new THREE.Scene(); scene.background = new THREE.Color(0x0d1420);
     camera = new THREE.PerspectiveCamera(HOME.fov, 1.6, 0.25, 700); camera.layers.enable(NOREFL);
-    makeTextures(); makeLightTextures();
-    buildLights(); buildFloor(); buildRoom(); buildTurntable(); buildFixtures(); buildDecor(); finishFixtures(); buildOutside(); buildPost();
+    yield; makeTextures(); yield; makeLightTextures();
+    yield; buildLights(); buildFloor(); yield; buildRoom(); yield; buildTurntable(); yield* buildFixturesG(); yield; buildDecor(); yield; finishFixtures(); yield; buildOutside(); yield; buildPost();
+    yield 1;   // (1: from here on steps on the graphics card, shaders made, not to be cut smaller: js/garage.js startSoon)
     // the room in the cars' paint and glass: a cube map of it, made once from where a car's middle is (HDR: half-float, the lamps
     // just over 1 in it while it is made: brighter, the paint's highlights would glow and the glass go white; the cube's depth is 16-bit:
     // near 0.5)
@@ -8141,6 +8145,7 @@ const Garage3D = (function () {
     cc.update(renderer, scene); REF.k.value = rk; lampMat.color.copy(lc); scene.remove(cc);
     for (const o of hid) o.visible = true; for (const [m, c] of dim) m.color.copy(c);
     env = cubeRT.texture; ENVU.value = env;
+    yield 1;
     for (const m of decorEnv) { m.envMap = env; m.needsUpdate = true; }
     makePartMats();
     puffs = new Puffs(1400, false); sparks = new Puffs(900, true); scene.add(puffs.pts, sparks.pts); buildSvc(); buildFlames();
@@ -8225,7 +8230,7 @@ const Garage3D = (function () {
   const thumb = (spec, w, h, o) => thumbCanvas(spec, w, h, o).toDataURL('image/png');
 
   return {
-    init, resize, frame, show, swap, upgrade, service, paint, fit(el, spec, o) { return play(function* () { yield* fitWheels(el, spec, o || {}); }); },
+    init, initG, resize, frame, show, swap, upgrade, service, paint, fit(el, spec, o) { return play(function* () { yield* fitWheels(el, spec, o || {}); }); },
     fitPart(el, spec, o) { return play(function* () { yield* fitPart(el, spec, o || {}); }); }, thumb, view: setView, sfx: (k) => { if (SFX[k]) SFX[k](); },
     set onHud(f) { hud = f || (() => {}); }, set onTap(f) { onTap = f || (() => {}); },
     skip() { if (busy) speed = 14; },   // (PRESKOČI: the show runs to its end at once, the same end)
