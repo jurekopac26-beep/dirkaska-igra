@@ -3227,17 +3227,17 @@
   "walls": 2,
   "rescues": 0,
   "nan": false,
-  "digest": "60c66efb39531dd4a76a46e6"
+  "digest": "828bb2912b87f1fbd56bfb12"
  },
  "koli/cs/lm": {
   "finished": 13,
   "cars": 13,
-  "winner": 80.39,
+  "winner": 80.62,
   "spins": 0,
-  "walls": 2,
+  "walls": 4,
   "rescues": 0,
   "nan": false,
-  "digest": "2d8af888b119d16333f59f8e"
+  "digest": "139aa96ee6578b60e101b1ce"
  },
  "koli/cs/car": {
   "finished": 13,
@@ -3247,7 +3247,7 @@
   "walls": 2,
   "rescues": 0,
   "nan": false,
-  "digest": "a9000f0bb6e917a02ed0c577"
+  "digest": "8a72f4a6139189e8118f09a1"
  },
  "kanaba/cs": {
   "finished": 13,
