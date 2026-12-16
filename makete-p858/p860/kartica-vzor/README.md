@@ -11,3 +11,8 @@
 - Avti: gladek, čist lak brez lis odseva (glajenje svetlosti po laku, mehak odsev), stekla gladka temna.
 - Ozadje: mizaste planote z robom, točilom in jarki ter meglico; akacije s polnimi ploščatimi krošnjami; večerno nebo s kopastimi oblaki; tla s prahom, kolesnicami in globino.
 - Orodje: `orodja/slika2.py` (`python3 slika2.py c3/ pico,miska,p206,kolibri 0.68 izhod.png`).
+
+## Različica 3
+- Avti so neposredni izrisi modelov iz igre (pico, miska, p206, kolibri), brez naknadnega barvanja; barve iz igre (paleta garaže in barve kariere: miska svetlo modra, kolibri rumen); emblem na maski kolibrija je zakrit.
+- Ozadje bližje vzorcu: nižje in širše daljne planote v modro-vijoličasti meglici, kopasti oblaki ob obzorju, grmovje in drevesa po ravnici, prašna rdeča tla.
+- Orodje: `orodja/slika3.py` (`python3 slika3.py c4/ pico,miska,p206,kolibri 0.54 izhod.png`).
