@@ -17,7 +17,6 @@
   const VMAX = 60;   // (the fastest glide after a drag: the map's width, 60 units, in a second)
   const fmt = (n) => Number(n || 0).toLocaleString('en-US');
   const enName = (x) => (x && x.en && (x.en.name || (typeof x.en === 'string' ? x.en : ''))) || (x && x.name) || '';
-  const KIND = { pokal: 'Cup', finale: 'Final', razred: 'Class cup', dirka: 'Race', dvoboj: 'Duel', kronometer: 'Time trial' };
 
   /* ---- the icons (white on the capsule's coloured circle) ---- */
   const P = (d) => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '" fill="#fff"/></svg>';
@@ -89,12 +88,17 @@
     return '<button type="button" class="atl-cap' + (lk ? ' lk' : '') + (nx ? ' nx' : '') + (c.g ? ' gr' : '') + '" style="--c:' + c.c + '" data-cap="' + c.id + '" aria-label="' + esc(c.name + ', ' + subOf(c)) + '"><em style="background:' + (lk ? '#5b6678' : c.c) + '">' + IC[lk ? 'lock' : c.i] + '</em>' +
       '<span><b>' + esc(c.name) + '</b><small>' + esc(subOf(c)) + '</small></span>' + (nx ? '<i class="atl-nx">NEXT</i>' : '') + '</button>';
   }
+  // the window of a place's events: the cards, a cup's own view (js/kariera-atlas-dogodki.js; 16. 12.)
+  const allEv = () => { const all = []; stages().forEach(s => (s.dogodki || s.pokali || []).forEach(e => all.push(e))); return all; };
+  const capD = (c) => ({ id: c.id, name: c.name, c: c.c, icon: IC[c.i] });
   function listHtml(c) {
-    const ev = evsOf(c);
-    const rows = ev.map(e => { const lk = e.stanje === 'zaklenjen'; return '<li class="' + (lk ? 'off' : '') + '"><div><b>' + esc(enName(e)) + '</b><small>' + esc(KIND[e.kind] || '') + ' · Stage ' + (e.stopnja | 0) + ' · ' + (e.zvezdice | 0) + '/3 ★</small></div>' +
-      (lk ? '<em>' + IC.lock + '</em>' : '<button type="button" class="go gold" data-go="' + esc(e.id) + '">RACE</button>') + '</li>'; }).join('');
-    return '<div class="atl-list" role="dialog" aria-label="' + esc(c.name) + '"><header><em style="background:' + c.c + '">' + IC[c.i] + '</em><b>' + esc(c.name) + '</b><small>' + esc(subOf(c)) + '</small>' +
-      '<button type="button" class="atl-x" data-x aria-label="Close">×</button></header>' + (rows ? '<ol>' + rows + '</ol>' : '<p>' + (c.w === 'st' ? 'Opens at ' + prag(stages()[c.n - 1] || {}) + ' ★' : 'In development') + '</p>') + '</div>';
+    return window.AtlasDogodki.html(capD(c), evsOf(c), allEv(), subOf(c), c.w === 'st' ? 'Opens at ' + prag(stages()[c.n - 1] || {}) + ' ★' : 'In development');
+  }
+  function cupView(id) {   // (a cup's card: its races and cars in the same window; back: the place's cards again)
+    const l = R && R.over && R.over.querySelector('.atl-list'), c = R && R.cap, all = allEv(), e = all.find(x => x.id === id);
+    if (!l || !c) return;
+    if (e) { l.classList.add('cup'); l.innerHTML = window.AtlasDogodki.cup(e, all, capD(c)); l.scrollTop = 0; }
+    else { const d = document.createElement('div'); d.innerHTML = listHtml(c); l.classList.remove('cup'); l.innerHTML = d.firstChild.innerHTML; }
   }
 
   function build(T3) {
@@ -327,7 +331,7 @@
   }
   function tap(c) {
     shut(); const d = document.createElement('div'); d.className = 'atl-over'; d.innerHTML = c.w ? listHtml(c) : listHtml(Object.assign({}, c, { w: 'x' }));
-    el.querySelector('.atl-ui').appendChild(d); R.over = d;
+    el.querySelector('.atl-ui').appendChild(d); R.over = d; R.cap = c;
     return hasNear(c.id) ? near(c.id, d, '.atl-list') : Promise.resolve();
   }
   // a capsule: its window if a PR hooked one (MenuAtlas.on: TRUCK DEPOT, #1573), the close view behind it; else the map's list
@@ -381,6 +385,8 @@
     if (q('[data-close]')) return close(false);
     if ((b = q('[data-go]'))) return go(b.dataset.go);
     if (q('[data-x]')) return shut();
+    if ((b = q('[data-cup]'))) return cupView(b.dataset.cup);
+    if (q('[data-cupback]')) return cupView(null);
     if ((b = q('[data-cap]'))) {
       const c = CAPS.find(x => x.id === b.dataset.cap); if (!c) return;
       openCap(c); return;
@@ -407,7 +413,7 @@
   function open(opts) {
     if (el) close(true);
     const T3 = window.THREE, v = opts && opts.view;
-    if (!T3 || !window.AtlasSvet || !v || !v.atlas || !opts.root) return false;
+    if (!T3 || !window.AtlasSvet || !window.AtlasDogodki || !v || !v.atlas || !opts.root) return false;
     o = opts;
     try { build(T3); } catch (err) {
       if (window.console) console.warn('[atlas]', err);

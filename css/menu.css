@@ -1806,3 +1806,48 @@ path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; 
 .atl-list li em svg { width: 18px; height: 18px; }
 .atl-list .go { min-width: 0; height: 36px; padding: 0 14px; font-size: 14px; }
 .atl-list p { margin: 0; padding: 4px 14px 16px; font: 700 13px/1.3 var(--f-ui); color: #c9d4e6; }
+/* the window of a place's events, the large cards (js/kariera-atlas-dogodki.js; 16. 12., the choice D): two thirds of the screen; a cup's own view in it */
+.atl-over .atl-list.ad { display: flex; flex-direction: column; overflow: hidden; width: min(600px, 64%); height: calc(100% - 68px); max-height: none; align-self: end; margin-bottom: 8px; }
+.atl-list.ad header { position: static; flex: 0 0 auto; }
+.atl-list.ad > ol, .ad-cup { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; }
+.atl-list.ad > ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; align-content: start; }
+.atl-list .ad-card { display: block; position: relative; height: 158px; padding: 0; overflow: hidden; border-radius: 12px; background: #0a1326; }
+.atl-list .ad-card.off { opacity: 1; } .ad-card.off .ad-im, .ad-card.off .ad-cr { filter: grayscale(.7) brightness(.6); }
+.atl-list .ad-card > .ad-im { position: absolute; inset: 0 0 40px; display: block; background: #0a1326 center/cover; }
+.ad-im::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8, 14, 28, 0) 55%, rgba(8, 14, 28, .9) 100%); }
+.atl-list .ad-card > .ad-fl { position: absolute; left: 8px; top: 8px; display: flex; flex-direction: row; gap: 0; }
+.ad-fl i, .ad-f { width: 36px; height: 24px; border-radius: 4px; background: #24324c center/cover; box-shadow: 0 0 0 2px rgba(255, 255, 255, .85), 0 2px 6px rgba(0, 0, 0, .6); }
+.ad-fl i + i { margin-left: -10px; }
+.ad-km { position: absolute; left: 8px; top: 40px; font: 900 italic 14px/1 var(--f-ui); color: #fff; background: rgba(8, 14, 28, .82); padding: 4px 7px; border-radius: 6px; }
+.ad-ki { position: absolute; right: 8px; top: 8px; width: 48px; height: 42px; padding: 4px; border-radius: 11px; background: rgba(8, 14, 28, .82); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .3); }
+.ad-ki svg, .ad-cr svg { width: 100%; height: 100%; display: block; }
+.ad-cr { display: block; background: center/contain no-repeat; filter: drop-shadow(0 5px 5px rgba(0, 0, 0, .7)); }
+.ad-card .ad-cr { position: absolute; left: 50%; bottom: 30px; width: 150px; height: 76px; transform: translateX(-50%); }
+.ad-card .ad-cr.sv { width: 128px; height: 54px; bottom: 40px; }
+.atl-list .ad-card > .ad-bt { position: absolute; left: 0; right: 0; bottom: 0; height: 40px; display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; padding: 0 8px; background: rgba(8, 14, 28, .92); }
+.ad-bt > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.atl-list .ad-bt b { font: 800 13px/1.1 var(--f-ui); } .atl-list .ad-bt small { font: 700 10px/1 var(--f-ui); }
+.ad-st { color: #ffd23c; letter-spacing: 1px; } .ad-st s { color: rgba(255, 255, 255, .28); text-decoration: none; }
+.atl-list .ad-bt .go { height: 30px; padding: 0 12px; font-size: 13px; }
+.ad-bt em svg, .atl-list.ad footer em svg { width: 18px; height: 18px; display: block; }
+.ad-bk { flex: 0 0 auto; width: 30px; height: 30px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .14); color: #fff; font: 900 22px/1 var(--f-ui); cursor: pointer; }
+.ad-cup { padding: 0 12px 10px; }
+.ad-hero { position: relative; height: 112px; border-radius: 12px; overflow: hidden; background: #0a1326 center/cover; display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; padding: 10px; }
+.ad-hero::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8, 14, 28, 0) 30%, rgba(8, 14, 28, .88) 100%); }
+.ad-hero b { position: relative; font: 900 italic 20px/1 var(--f-ui); } .ad-hero small { position: relative; font: 700 11px/1 var(--f-ui); color: #c9d4e6; }
+.atl-list.ad .ad-races { padding: 8px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px; }
+.atl-list .ad-races li { padding: 5px 10px 5px 5px; gap: 8px; }
+.ad-th { flex: 0 0 auto; width: 66px; height: 40px; border-radius: 6px; background: #0a1326 center/cover; }
+.ad-f { flex: 0 0 auto; width: 27px; height: 18px; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .85); }
+.ad-races span { font: 900 italic 13px/1 var(--f-ui); white-space: nowrap; }
+.ad-cup h4 { margin: 12px 0 6px; font: 800 12px/1 var(--f-ui); color: #c9d4e6; text-transform: uppercase; letter-spacing: .04em; }
+.ad-cars { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; overscroll-behavior: contain; }
+.ad-cars figure { flex: 0 0 auto; width: 104px; margin: 0; padding: 6px 6px 7px; border-radius: 9px; background: rgba(255, 255, 255, .06); display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.ad-cars .ad-cr { width: 92px; height: 46px; } .ad-cars .ad-cr.sv { height: 38px; margin: 4px 0; }
+.ad-cars figcaption { max-width: 100%; font: 700 10px/1.1 var(--f-ui); color: #e9eef7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.atl-list.ad footer { flex: 0 0 auto; display: flex; justify-content: center; padding: 8px 12px 10px; border-top: 1px solid rgba(255, 255, 255, .12); }
+.atl-list.ad footer .go { width: min(260px, 100%); height: 40px; font-size: 16px; }
+@media (max-aspect-ratio: 1/1) {
+  .atl-over .atl-list.ad { width: min(600px, calc(100% - 16px)); height: 67%; }
+  .atl-list.ad > ol { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+}
