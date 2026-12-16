@@ -2,7 +2,7 @@
 
 Veja `physics-test-v1` (narejena iz `main` 38626f2), 14.–15. 12. 2026. **Nič ni združeno v `main` in nič ni v produkciji; vse čaka na vašo odobritev.**
 
-- **Testna stran (igralna):** https://physics-test-v1.rra-test.workers.dev – ločen izvor z lastnimi shranjenimi podatki; napredek in nastavitve na glavni strani ostanejo nedotaknjeni.
+- **Testna stran (igralna):** https://physics-test-v1.dirkaska-test.workers.dev (objavljena 16. 12. s kodo f1b29d3 v račun biketraveler; na starem naslovu https://physics-test-v1.rra-test.workers.dev ostaja stara koda cca8fb3, ker do tistega računa Cloudflare nimam dostopa) – ločen izvor z lastnimi shranjenimi podatki; napredek in nastavitve na glavni strani ostanejo nedotaknjeni.
 - **Za primerjavo (izvirna igra):** https://jurekopac26-beep.github.io/dirkaska-igra/
 - **Vklop nove fizike:** Nastavitve → »Fizika vožnje« → **Nova** (velja od naslednje dirke; nova namestitev začne v načinu Klasična). Nato po želji »Slog nove fizike« (Običajen / Drseč) in »Pomoč pri driftu« (Nizka / Srednja / Visoka; privzeta je Visoka).
 
@@ -1640,7 +1640,7 @@ Ponovitvi se razlikujeta za največ 6 %. Novi model je na avto v obeh ponovitvah
 
 ## 12. Ročni preizkus (navodila za primerjavo)
 
-Testna stran: https://physics-test-v1.rra-test.workers.dev (ločen izvor z lastnimi shranjenimi podatki: napredek in nastavitve na glavni strani ostanejo nedotaknjeni). Za primerjavo: https://jurekopac26-beep.github.io/dirkaska-igra/ ali ista testna stran s fiziko Klasična.
+Testna stran: https://physics-test-v1.dirkaska-test.workers.dev (ločen izvor z lastnimi shranjenimi podatki: napredek in nastavitve na glavni strani ostanejo nedotaknjeni). Za primerjavo: https://jurekopac26-beep.github.io/dirkaska-igra/ ali ista testna stran s fiziko Klasična.
 
 1. **Nastavitve:** »Fizika vožnje« → Nova (velja od naslednje dirke). »Slog nove fizike« Običajen, »Pomoč pri driftu« Visoka (privzeto). Upravljanje naj bo pri vseh vožnjah enako (tipke ali krmilnik).
 2. **Proga:** na naslovnem zaslonu gumb NEUPORABNO odpre testne proge; izberite Jezero, pozneje Toskano. Suho poletno vreme (v dežju, snegu ali na ledu vozi stari model).
