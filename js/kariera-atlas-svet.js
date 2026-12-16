@@ -207,7 +207,7 @@
         if (m < .3 && s < -6) {   // (the valley's hills, as the plan: painted relief; a side to the sun warm and yellow-green, a side away dark and cool, wide soft shade)
           const hl = (x, z) => vnoise(x * .021 + 1.3, z * .03 - 4.1) * 1.5 + vnoise(x * .052 - 6, z * .071 + 2.7) * .55 + vnoise(x * .0085 + 7, z * .011 - 3) * 2.2;
           const h0 = hl(wx, wz), li = clamp(.5 + ((hl(wx + 1.5, wz) - h0) * .8 + (hl(wx, wz + 1.5) - h0) * .5) * 8, 0, 1), a = (1 - step(.03, .3, m)) * (1 - step(-22, -6, s));
-          const t = li * li * (3 - 2 * li); r *= lerp(1, lerp(.52, 1.6, t), a); g *= lerp(1, lerp(.6, 1.46, t), a); b *= lerp(1, lerp(.76, 1.1, t), a);
+          const t = li * li * (3 - 2 * li); r *= lerp(1, lerp(.82, 1.56, t), a); g *= lerp(1, lerp(.83, 1.45, t), a); b *= lerp(1, lerp(.8, 1.05, t), a);   // (the shade's side lighter and warmer, the sun's a little less yellow: the plan's valley)
         }
         const dr = B(f.rd); if (dr < 34) { mix(.18, .28, .19, step(9, 13, dr) * (1 - step(16, 24, dr)) * (.3 + .45 * n2)); mix(.36 + .05 * n2, .4 + .05 * n2, .33, (1 - step(7, 12, dr + (n1 - .5) * 4)) * .5); }   // (the river's banks)
         const e = B(f.lk); if (e < 1.12) { mix(.36, .4, .34, 1 - step(1.04, 1.12, e)); mix(lerp(.24, .16, 1 - e), lerp(.41, .32, 1 - e), lerp(.45, .37, 1 - e), 1 - step(.98, 1.03, e)); }   // (the lake)
