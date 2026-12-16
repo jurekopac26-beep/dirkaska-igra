@@ -1,0 +1,12 @@
+<!doctype html><html><body style="margin:0;background:transparent">
+<canvas id="c" width="780" height="600" style="width:390px;height:300px"></canvas>
+<script src="file:///workspace/dirkaska-igra/js/vendor/three.r128.min.js"></script>
+<script src="file:///workspace/dirkaska-igra/js/kariera-atlas-elementi.js"></script>
+<script src="file:///workspace/dirkaska-igra/js/kariera-atlas-blizu.js"></script>
+<script>
+window.go=async(id)=>{const T3=THREE,c=document.getElementById('c');
+const r=new T3.WebGLRenderer({canvas:c,alpha:true,antialias:true,preserveDrawingBuffer:true});r.setPixelRatio(2);r.setSize(390,300,false);
+r.shadowMap.enabled=true;r.shadowMap.type=T3.PCFShadowMap;r.toneMapping=T3.ACESFilmicToneMapping;r.outputEncoding=T3.sRGBEncoding;r.setClearColor(0,0);
+const B=AtlasBlizu.build(T3,id);if(!B)return 'null';let n=0;while(B.draw(r,390,300,{x0:6,y0:58,x1:384,y1:296})&&n<200){n++;await new Promise(q=>setTimeout(q,5))}
+return 'ok '+n};
+</script></body></html>
