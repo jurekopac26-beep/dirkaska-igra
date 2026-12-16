@@ -98,7 +98,7 @@ svg { display: block; }
   text-shadow: 0 2px 0 rgba(0, 0, 0, .3); background: linear-gradient(180deg, #6fd0ff, #2f9ee0); border: 2px solid #b5e8ff; box-shadow: 0 5px 0 #1b6aa0, 0 8px 20px rgba(47, 158, 224, .35); white-space: nowrap; }
 .g-track:active { transform: translateY(2px); box-shadow: 0 2px 0 #1b6aa0; }
 /* (a flag, no words: the selected track's country) */
-.g-track.flag { position: relative; overflow: hidden; padding: 0; background: #fff; border-color: rgba(255, 255, 255, .85); box-shadow: 0 5px 0 rgba(0, 0, 0, .35), 0 8px 20px rgba(0, 0, 0, .3); }
+.g-track.flag { position: relative; overflow: hidden; padding: 0; background: #fff; border: 0; box-shadow: none; }   /* (no dark frame or plate round the flag, Matej 16. 12.) */
 .g-track .fl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
 /* (a car not the player's: grey, words in place of the flag: buy or rent it first) */
 .g-track.not { padding: 0 10px; font-size: clamp(13px, 3.9vw, 18px); line-height: 1.05; white-space: normal; color: #c9d2e0; text-shadow: none; background: linear-gradient(180deg, #59627a, #424a5e);
@@ -274,16 +274,8 @@ svg { display: block; }
   .g-menu.side .g-tl .pi, .g-menu.side .g-tl .pi svg { width: 28px; height: 28px; }
   .g-menu.side .g-mb .buy { white-space: normal; overflow: visible; text-overflow: clip; height: auto; min-height: 44px; padding: 4px 8px; }
 }
-/* e1 and f1 (#1068, maketi primerjava-1 and priporocen-1): above the cars' buttons the car »Za to progo« (gold) and »Primerjaj«; the
+/* e1 and f1 (#1068, maketi primerjava-1 and priporocen-1): the
    comparison of two cars over the garage (the car on the table cyan, the other red, the bars mirrored from the middle) */
-.g-tools { position: absolute; left: 14px; right: 14px; bottom: calc(100% + 6px); display: flex; justify-content: center; align-items: center; gap: 8px; flex-wrap: wrap; pointer-events: none !important; }
-.g-tools > button { pointer-events: auto; }
-.g-zp { min-height: 34px; padding: 6px 12px; border-radius: 999px; font: 800 12.5px/1.15 var(--f); color: #e9eef7; background: rgba(12, 14, 19, .72); border: 1.5px solid rgba(255, 255, 255, .35); }
-.g-zp { display: inline-flex; align-items: center; gap: 7px; max-width: 100%; border-color: var(--gold); color: #fff; }
-.g-zp b { flex: none; padding: 3px 7px; border-radius: 999px; background: var(--gold); color: #1d1606; font: 900 10.5px/1 var(--f); letter-spacing: .06em; }
-.g-zp span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.g-zp.on { background: rgba(60, 46, 10, .82); box-shadow: 0 0 0 2px rgba(245, 200, 76, .35); }
-.g-zp[hidden] { display: none; }   /* (hidden: really gone; its display above kept the empty button showing as a gold circle between the drawers, user 15. 12.) */
 
 /* the engine bay's tags (15. 12.): a numbered tag in the part's colour at the edge, a thin line to the part; only read */
 .g-bay { position: absolute; inset: 0; z-index: 4; pointer-events: none; }

@@ -886,8 +886,8 @@ try {
       R.p847 = { own: VS.own, s0, s1: sig(), k0, k1: VS.carKey, meshes: VS.screens.length };
       R.c15 = { n0, n1: nm(), canvas: GarageVidez.mon.st.screens.every(pm => pm.material.map && pm.material.map.isCanvasTexture) };
       // (P847: the wings' colour passes slowly from the tap to the car's stop: no jump, never back, done exactly when the show ends)
-      { const go = (id) => { g.pickCar(id); const ps = []; let jump = 0, last = null, lateP = 1; for (let t = 0; t < 30; t += 0.1) { g.advance(0.1); const f = Garage3D.wingFade; if (f.now) { if (last) jump = Math.max(jump, ...f.now.map((v, i) => Math.abs(v - last[i]))); last = f.now.slice(); } ps.push(f.p); if (Garage3D.busy) lateP = f.p; if (!Garage3D.busy && !f.on) break; } return { ps, jump, lateP }; };
-        await adv(6); const c0 = Garage3D.wingFade.col, w = go('kondor'), f = Garage3D.wingFade;
+      { const go = async (id) => { g.pickCar(id); const ps = []; let jump = 0, last = null, lateP = 1; for (let t = 0; t < 30; t += 0.1) { g.advance(0.1); await new Promise(r => setTimeout(r, 0)); const f = Garage3D.wingFade; if (f.now) { if (last) jump = Math.max(jump, ...f.now.map((v, i) => Math.abs(v - last[i]))); last = f.now.slice(); } ps.push(f.p); if (Garage3D.busy) lateP = f.p; if (!Garage3D.busy && !f.on) break; } return { ps, jump, lateP }; };
+        await adv(6); const c0 = Garage3D.wingFade.col, w = await go('kondor'), f = Garage3D.wingFade;
         R.wing = { c0, c1: f.col, want: Garage3D.cur.spec.color, on: f.on, n: w.ps.length, first: w.ps[0], mid: w.ps[w.ps.length >> 1], mono: w.ps.every((p, i) => !i || p >= w.ps[i - 1] - 1e-9), jump: +w.jump.toFixed(3), lateP: w.lateP };
         g.pickCar('goljat'); await adv(10); await own('goljat'); }
       for (const k in R) if (R[k] && R[k].h) R[k].h = { kind: R[k].h.kind, key: R[k].h.key, el: R[k].h.el };

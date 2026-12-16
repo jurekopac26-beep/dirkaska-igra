@@ -343,7 +343,7 @@
     const on = cab.indexOf(S.car);
     G.front({ cars: cab.map(id => id && spec(id)), lit: on >= 0 ? on : 3, lock: [false, false, !!cab[2]], price: [cab[1] ? eur(rentOf(cab[1])) : '', cab[2] ? eur(PRICE[cab[2]] || 0) : ''] });
   }
-  function render() { head(); zpDraw(); if (menu) drawMenu(); }
+  function render() { head(); if (menu) drawMenu(); }
 
   /* ---------------- the car pictures for the buttons (drawn by Garage3D one at a time, between frames) ---------------- */
   // thumbs[id][colour]: a car's picture in that colour; thumbs[id].sig its stripe and upgrades (others: drawn again). Kept over a reset
@@ -609,41 +609,13 @@
     else G.bayCam(!!(menu && m.part === 'hood'));
     hoodView = !!(menu && m.part === 'hood');   // (into the bay with the bonnet up, home again otherwise)
   }
-  /* ---------------- e1 and f1 (Matej 27. 11. 2026, #1068): two cars side by side, and the car »Za to progo« ----------------
+  /* ---------------- e1 and f1 (Matej 27. 11. 2026, #1068): two cars side by side (the car »Za to progo« went, Matej 16. 12.) ----------------
      Only the game's own car data (Core.MODELS: kW, kg, the drive, the category, the grip on loose ground; the parts' upgrade levels for
      the power); the driving does not change. */
   const DRV = { AWD: ['AWD', 'vsa štiri kolesa'], FR: ['FR', 'zadaj, motor spredaj'], FF: ['FF', 'spredaj'], MR: ['MR', 'zadaj, motor v sredini'], RR: ['RR', 'zadaj, motor zadaj'] };
-  const kwOf = (id) => Math.round(Core.upgStats(model(id), levels(S.cars[id].parts)).kw);
-  const kwt = (id) => Math.round(kwOf(id) / model(id).mass * 1000);
-  // the car for the track chosen in the game (ZP: its name and whether it is makadam, from the game's address or garageOpen): of the cars
-  // the player has (none: of all). Makadam: the grip on loose ground (a road car 1), all four wheels driven, a rally car, a light one;
-  // asphalt: the power per tonne and the grip (stats). Its reasons in a few words
-  let ZP = null;
-  function zaProgo(gravel, ids) {
-    let best = null, bs = -1e9;
-    for (const id of ids) { const Mm = model(id), loose = Mm.loose || 1, pt = Math.min(kwt(id), 450) / 450, g = (Mm.stats ? Mm.stats.grip : 5) / 10;
-      const s = gravel ? loose * (Mm.drive === 'AWD' ? 1.2 : 1) * (Mm.cat === 'reli' ? 1.3 : 1) + 0.3 * pt - (Mm.mass > 2000 ? 0.3 : 0) : 0.55 * pt + 0.45 * g;
-      if (s > bs + 1e-9) { bs = s; best = id; } }
-    if (!best) return null;
-    const Mm = model(best), why = [];
-    if (gravel) { if (Mm.drive === 'AWD') why.push('pogon na vsa štiri kolesa'); if (Mm.cat === 'reli') why.push('reli avto'); if ((Mm.loose || 1) > 1) why.push('dober oprijem na makadamu'); if (!why.length) why.push('največ oprijema na makadamu od tvojih avtov'); }
-    else { why.push('{0} kW na tono'); if (Mm.stats && Mm.stats.grip >= 8) why.push('dober oprijem'); }
-    return { id: best, why };
-  }
-  const zpIds = () => { const o = ORDER.filter(id => S.cars[id].own || S.rent === id); return o.length ? o : ORDER; };
-  function zpDraw() {
-    const el = $('g-zp'); if (!ZP) { el.hidden = true; return; }
-    const r = zaProgo(ZP.gravel, zpIds()); if (!r) { el.hidden = true; return; }
-    const why = r.why.map(w => tr(w, kwt(r.id))).join(', ');
-    el.hidden = false; el.dataset.car = r.id; el.classList.toggle('on', r.id === S.car);
-    el.innerHTML = r.id === S.car ? '<b>' + esc(tr('ZA TO PROGO')) + '</b><span>' + esc(ZP.proga) + ' · ' + esc(why) + '</span>'
-      : '<b>' + esc(tr('ZA TO PROGO')) + '</b><span>' + esc(model(r.id).name) + ' · ' + esc(why) + ' ›</span>';
-    el.setAttribute('aria-label', tr('Za to progo ({0}): {1}', ZP.proga, model(r.id).name) + ', ' + why);
-  }
   function onAct(act) {
     G.sound(S.sound);
     switch (act) {
-      case 'zp': { const id = $('g-zp').dataset.car; if (id && id !== S.car && ORDER.includes(id)) pickCar(id); break; }
       case 'prev': step(-1); break;
       case 'next': step(1); break;
       case 'buy': buy(); break;
@@ -858,7 +830,6 @@
   function posterShow() { const q = POSTER; G.poster(q && q.id ? { id: q.id, name: (S.lang === 'en' && q.en) || q.ime, rain: !!q.dez } : null); }
   function fromGame(P) {
     if (!P) try { P = new URLSearchParams(location.search); } catch (_) { return; }
-    const pg = (P.get('proga') || '').trim().slice(0, 48); ZP = pg ? { proga: pg, gravel: P.get('podlaga') === 'makadam' } : null;   // (f1: the track chosen in the game)
     // (P848: the selected track's poster on the back wall: its id, its name »Kraj, Država« (in English too), the rain; kept for the page opened alone)
     { const pid = (P.get('progaId') || '').trim(); if (/^[a-z0-9_-]{1,40}$/.test(pid)) { POSTER = { id: pid, ime: (P.get('progaIme') || '').trim().slice(0, 60), en: (P.get('progaEn') || '').trim().slice(0, 60), dez: P.get('dez') === '1' }; try { localStorage.setItem(PKEY, JSON.stringify(POSTER)); } catch (_) { } } posterShow(); }
     const id = heirId((P.get('car') || '').trim().toLowerCase()); if (!ORDER.includes(id)) return;
@@ -985,7 +956,7 @@
       run = false; G.frame(0.016);
       setTimeout(() => { $('g-load').classList.add('done'); try { parent.__garageReady(); } catch (_) { } warm(12); }, 0);
     } else { looping = true; requestAnimationFrame((t) => { last = t; loop(t); setTimeout(() => { $('g-load').classList.add('done'); if (!S.guide && !hold) guide(0); }, 400); }); }
-    window.__garage = { get partPics() { return { n: Object.keys(pthumbs).length, real: Object.values(pthumbs).filter(Boolean).length, q: pthQ.length }; }, partStep, get longFit() { return LONG_FIT.on; }, set longFit(b) { LONG_FIT.on = !!b; }, get chip() { return lastChip; }, get S() { return S; }, get gameCar() { return GAME_CAR; }, ORDER, G, vetMoney, onAct, onTap, pickCar, zaProgo, doService, doPaint, paintNow, buy, rent, rentOf, paintPrice, cabinet, fit, levels, price, findOpt, openMenu, closeMenu, tile, buyMenu, guide, get menu() { return menu; }, thumbs: () => thumbs, render, REGAL, DRAWER,
+    window.__garage = { get partPics() { return { n: Object.keys(pthumbs).length, real: Object.values(pthumbs).filter(Boolean).length, q: pthQ.length }; }, partStep, get longFit() { return LONG_FIT.on; }, set longFit(b) { LONG_FIT.on = !!b; }, get chip() { return lastChip; }, get S() { return S; }, get gameCar() { return GAME_CAR; }, ORDER, G, vetMoney, onAct, onTap, pickCar, doService, doPaint, paintNow, buy, rent, rentOf, paintPrice, cabinet, fit, levels, price, findOpt, openMenu, closeMenu, tile, buyMenu, guide, get menu() { return menu; }, thumbs: () => thumbs, render, REGAL, DRAWER,
       set hold(v) { hold = !!v; }, advance(sec) { for (let t = 0; t < sec; t += 1 / 30) G.frame(1 / 30, true); G.frame(0.0001); } };
   }
 
