@@ -126,7 +126,7 @@
     R.marks = CAPS.map(c => ({ c, pl: window.AtlasSvet.at(c.id), el: e.querySelector('[data-cap="' + c.id + '"]') })).filter(m => m.pl && m.el);
     if (pk === 'a') { const m = R.marks.find(m => m.c.id === NEXT()); if (m) setC(m.pl.top.x, m.pl.top.z + 8); }   // (proposal a: the view starts at NEXT)
     e.addEventListener('click', onClick);
-    if (pk === 'n') { R.fitN = fitN(T3); scene.fog.near = R.fitN.d + 40; scene.fog.far = R.fitN.d + 420; R.cam.far = R.fitN.d + 700; }   // (proposal n: the whole world turned on its side, every place in the picture; no dragging)
+    if (pk === 'n') { R.fitN = fitN(T3); scene.fog.near = R.fitN.d + 40; scene.fog.far = R.fitN.d + 420; R.cam.far = R.fitN.d + 700; if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (R && R.pk === 'n') kick(); }); }   // (proposal n: the whole world turned on its side, every place in the picture; no dragging)
     cv.addEventListener('pointerdown', (ev) => { if (R.pk === 'n' || R.near || R.leave || R.nt) return; R.drag = { x: ev.clientX, y: ev.clientY, cx: R.cx, cz: R.cz, t: performance.now(), px: ev.clientX, py: ev.clientY }; R.vx = R.vz = 0; });
     R.onMove = (ev) => {
       const d = R && R.drag; if (!d) return;
@@ -222,19 +222,19 @@
     }
   }
 
-  /* proposal n (?atlas-pokoncno=n, the upright phone): the same world, the mountains above and the sea below as in
-     the plan, steeper and farther, so that every place is in the picture at once; the capsules laid out so none covers another */
-  const NPITCH = 62, NFOV = 46;
+  /* proposal n (?atlas-pokoncno=n, the upright phone): the same world, steeper, farther and turned to the side, so that every
+     place is in the picture at once; the capsules spread evenly over the whole screen under the head, none covering another */
+  const NPITCH = 62, NFOV = 60, NYAW = -50, NY0 = -.9;   // (turned 50° to the side: the places lie longest along that diagonal, so they take the most of an upright screen)
   function fitN(T3) {
     const ps = R.marks.map(m => m.pl.top), cam = new T3.PerspectiveCamera(NFOV, W / H, 1, 1400), v = new T3.Vector3(), t = new T3.Vector3();
-    const q = new T3.Quaternion().setFromEuler(new T3.Euler(-NPITCH * Math.PI / 180, 0, 0, 'YXZ')), fw = new T3.Vector3(0, 0, -1).applyQuaternion(q), tn = Math.tan(NFOV / 2 * Math.PI / 180);
-    const Y0 = -.74, Y1 = .5, X0 = -.86, X1 = .86;   // (the room the anchors may take: the capsules stand above them, to the right of their pins)
+    const q = new T3.Quaternion().setFromEuler(new T3.Euler(-NPITCH * Math.PI / 180, NYAW * Math.PI / 180, 0, 'YXZ')), fw = new T3.Vector3(0, 0, -1).applyQuaternion(q), rt = new T3.Vector3(1, 0, 0).applyQuaternion(q), gf = new T3.Vector3(fw.x, 0, fw.z).normalize(), tn = Math.tan(NFOV / 2 * Math.PI / 180);
+    const Y0 = NY0, Y1 = .5, X0 = -.87, X1 = .8;   // (the room the anchors may take: the whole width; the capsules stand above them, spread up to the head by layN)
     const look = (d) => { cam.position.copy(t).addScaledVector(fw, -d); cam.quaternion.copy(q); cam.updateMatrixWorld(); let x0 = 9, x1 = -9, y0 = 9, y1 = -9; for (const p of ps) { v.set(p.x, p.y, p.z).project(cam); x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); } return { x0, x1, y0, y1 }; };
     t.set(0, 0, 0); ps.forEach(p => { t.x += p.x / ps.length; t.z += p.z / ps.length; });
     for (let d = 80; d < 1200; d *= 1.015) {
       for (let it = 0; it < 4; it++) {   // (the anchors' box: across the middle, its lowest anchor at the bottom)
         const b = look(d), ex = (b.x0 + b.x1 - X0 - X1) / 2, ey = b.y0 - Y0;   // (the lowest anchor near the bottom: below it the world ends)
-        t.x += ex * d * tn * W / H; t.z -= ey * d * tn / Math.sin(NPITCH * Math.PI / 180);
+        t.addScaledVector(rt, ex * d * tn * W / H).addScaledVector(gf, ey * d * tn / Math.sin(NPITCH * Math.PI / 180));
       }
       const b = look(d); if (b.x0 >= X0 && b.x1 <= X1 && b.y0 >= Y0 - .01 && b.y1 <= Y1) return { pos: cam.position.clone(), quat: q, fov: NFOV, d };
     }
@@ -247,18 +247,24 @@
       const w = m.el.offsetWidth, h = m.el.offsetHeight, ax = (v.x + 1) * .5 * W, ay = (1 - v.y) * .5 * H;
       L.push({ m, ax, ay, w, h, dx: 0, pin: 14 * k / .5 });
     }
+    // (the places take the lower part of an upright screen only, the world being wider than deep: the capsules are spread evenly
+    //  from the head to the bottom, in the order of their anchors, each on a pin as long as it needs)
+    const hd = el.querySelector('.atl-head'), top = (hd ? hd.offsetTop + hd.offsetHeight : 86 * k / .5) + 10 * k / .5, pin0 = 14 * k / .5;
+    let y0 = 1e9, y1 = -1e9, hm = 0; for (const a of L) { y0 = Math.min(y0, a.ay); y1 = Math.max(y1, a.ay); hm = Math.max(hm, a.h); }
+    const bT = top + hm + 22 * k, bB = y1 - pin0;
+    for (const a of L) a.pin = Math.max(pin0, a.ay - (bT + (a.ay - y0) / Math.max(1, y1 - y0) * (bB - bT)));
     // (each capsule above its anchor, its circle over the pin; pushed up and sideways until it covers no other capsule, nor the head)
-    const top = 86 * k / .5 + 6, box = (a) => ({ l: a.ax + a.dx - 25 * k, r: a.ax + a.dx - 25 * k + a.w + 4, t: a.ay - a.pin - a.h - 3, b: a.ay - a.pin + 3 });
+    const box = (a) => ({ l: a.ax + a.dx - 25 * k, r: a.ax + a.dx + a.w + 4, t: a.ay - a.pin - a.h - 3, b: a.ay - a.pin + 3 });
     L.sort((a, b) => b.ay - a.ay);
     const done = [];
     for (const a of L) {
-      a.dx = clamp(0, 25 * k + 4 - a.ax, W - 4 - a.ax - a.w + 25 * k);
+      a.dx = clamp(0, 25 * k + 4 - a.ax, W - 5 - a.ax - a.w);
       let tries = 0;
       for (;;) {
         const B = box(a), hit = done.find(o => { const D = box(o); return B.l < D.r && D.l < B.r && B.t < D.b && D.t < B.b; });
         if (!hit && B.t >= top) break;
         if (++tries > 80) break;
-        if (B.t < top) { a.pin = Math.max(8, a.pin - 6); const s = a.ax > W / 2 ? -1 : 1; a.dx = clamp(a.dx + s * 8, 25 * k + 4 - a.ax, W - 4 - a.ax - a.w + 25 * k); continue; }
+        if (B.t < top) { a.pin = Math.max(8, a.pin - 6); const s = a.ax > W / 2 ? -1 : 1; a.dx = clamp(a.dx + s * 8, 25 * k + 4 - a.ax, W - 5 - a.ax - a.w); continue; }
         a.pin += 4;
       }
       done.push(a);
