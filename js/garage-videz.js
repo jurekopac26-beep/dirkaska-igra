@@ -207,13 +207,16 @@
     // its colour; Garage3D.carCanvas: once per car, both views in one go, kept for the last cars), left from its side with the wind over
     // its own outline and the rings under its wheels, right from above with its driven wheels green. No new geometry: all in the screen's
     // canvas. Classic: the same car as a blue outline picture)
-    const PIC = 540, CW = 1600, CARS = new Map();
+    const PIC = 540, CW = 1600, UW = 600, CARS = new Map(), LV = { yaw: 0.8, high: 0.62, dist: 0.7, fit: 0.8 };
+    const carKeyOf = (c) => Garage3D.carKey(c.spec) + '|' + drvOf();
     function carPics() {
       const c = Garage3D.cur; if (!c || !c.spec || !Garage3D.carCanvas) return null;
-      const key = Garage3D.carKey(c.spec); let e = CARS.get(key); if (e) return e;
+      const key = carKeyOf(c); let e = CARS.get(key); if (e) return e;
       if (Garage3D.thumbed) return null;   // (one car's picture a frame: the next frame, watch())
-      const side = Garage3D.carCanvas(c.spec, CW / 2, PIC / 2, { yaw: 0.42, high: 0.3, fit: 0.8, bare: true, pts: true, more: [{ w: CW / 2, h: PIC / 2, top: true, fit: 0.84, bare: true, pts: true }] });
-      e = { key, side, top: side.more[0] }; side.more = null; CARS.set(key, e);
+      // (P848, 16. 12.: by the plan. Left: from before its nose and above (yaw, high), near (dist: the nose bigger), as big as the picture
+      // takes. Right: its underbody from straight below, the nose up, what drives it green (under: the car's drive))
+      const side = Garage3D.carCanvas(c.spec, CW / 2, PIC / 2, { yaw: LV.yaw, high: LV.high, dist: LV.dist, fit: LV.fit, bare: true, pts: true, more: [{ w: UW / 2, h: PIC / 2, under: drvOf(), fit: 0.9, bare: true, pts: true }] });
+      e = { key: Garage3D.carKey(c.spec), side, top: side.more[0] }; side.more = null; CARS.set(key, e);
       while (CARS.size > 3) CARS.delete(CARS.keys().next().value);
       return e;
     }
@@ -227,32 +230,31 @@
     function own(x, i, k, im, car) {
       const L = document.createElement('canvas'); L.width = CW; L.height = PIC; const g = L.getContext('2d'), c = i ? car.top : car.side, drv = st.drv;
       const bg = g.createLinearGradient(0, 0, 0, PIC); bg.addColorStop(0, k ? '#060b1a' : '#03060f'); bg.addColorStop(1, k ? '#0a1730' : '#0a1a38'); g.fillStyle = bg; g.fillRect(0, 0, CW, PIC);
-      g.strokeStyle = 'rgba(70,140,230,' + (i ? 0.34 : 0.2) + ')'; g.lineWidth = 2; g.beginPath();
-      if (i) { for (let X = 40; X < CW; X += 80) { g.moveTo(X, 0); g.lineTo(X, PIC); } for (let Y = 28; Y < PIC; Y += 80) { g.moveTo(0, Y); g.lineTo(CW, Y); } }
+      // (P848: by the plan. Right: a bright grid running away up the picture, the car's underbody upright in the middle; left: the floor's
+      // grid to the horizon, the rings on the floor round each wheel as the picture sees them (the car's own shot gives them))
+      const ox = i ? (CW - c.width) / 2 : 0, cw = c.width, ch = c.height;
+      g.strokeStyle = 'rgba(70,150,240,' + (i ? 0.5 : 0.2) + ')'; g.lineWidth = 2; g.beginPath();
+      if (i) { for (let n = -12; n <= 12; n++) { g.moveTo(CW / 2 + n * 74, 0); g.lineTo(CW / 2 + n * 92, PIC); } for (let n = 0; n < 9; n++) { const Y = 14 + (PIC - 14) * Math.pow(n / 8, 1.12); g.moveTo(0, Y); g.lineTo(CW, Y); } }
       else { const hz = 150; for (let n = -14; n <= 14; n++) { g.moveTo(CW / 2 + n * 60, hz); g.lineTo(CW / 2 + n * 330, PIC); } for (let n = 0; n < 9; n++) { const Y = hz + (PIC - hz) * Math.pow(n / 8, 1.8); g.moveTo(0, Y); g.lineTo(CW, Y); } }
       g.stroke();
-      const ring = (w, col, a) => { g.save(); g.translate(w.x, w.y); g.scale(1, i ? 1 : 0.3); g.shadowColor = col; g.shadowBlur = 26; g.strokeStyle = col; g.globalAlpha = a;
-        g.lineWidth = 9; g.beginPath(); g.arc(0, 0, w.r * 1.28, 0, 7); g.stroke(); g.lineWidth = 4; g.beginPath(); g.arc(0, 0, w.r * 0.92, 0, 7); g.stroke(); g.restore(); };
       const GREEN = '#7dff3a', ws = c.wheels || [];
+      const ring = (w, col, a) => { if (!w.ring) return; g.save(); g.shadowColor = col; g.shadowBlur = 26; g.strokeStyle = col; g.fillStyle = col; g.lineJoin = 'round';
+        const path = (m) => { g.beginPath(); w.ring.forEach((q, n) => { const X = w.x + (q[0] - w.x) * m, Y = w.y + (q[1] - w.y) * m; n ? g.lineTo(X, Y) : g.moveTo(X, Y); }); g.closePath(); };
+        g.globalAlpha = a * 0.16; path(1.5); g.fill(); g.globalAlpha = a; g.lineWidth = 9; path(1.5); g.stroke(); g.lineWidth = 4; g.globalAlpha = a * 0.8; path(1.1); g.stroke(); g.restore(); };
       if (!i) for (const w of ws) ring(w, k ? '#3df0c0' : GREEN, 0.95);   // (the grip: under each wheel)
+      if (i) {   // (from below: the light of what drives it on the ground round it)
+        const on = ws.filter(w => drv === 'vsi' || (drv === 'spredaj') === w.front); g.save(); g.fillStyle = GREEN; g.shadowColor = GREEN; g.shadowBlur = 44; g.globalAlpha = 0.6;
+        for (const w of on) { const hh = w.r, hw = Math.max(9, w.r * w.wd / 2); g.fillRect(ox + w.x - hw, w.y - hh, hw * 2, hh * 2); }
+        g.restore(); }
       if (k) {   // (classic: an outline picture of this car)
         const t = tinted(c, '#49b8ff'); g.save(); g.globalAlpha = 0.9; g.shadowColor = '#49c8ff'; g.shadowBlur = 10;
-        for (const [dx, dy] of [[-3, 0], [3, 0], [0, -3], [0, 3]]) g.drawImage(t, dx, dy, CW, PIC); g.restore();
-        g.save(); g.globalCompositeOperation = 'destination-out'; g.globalAlpha = 0.82; g.drawImage(t, 0, 0, CW, PIC); g.restore();
+        for (const [dx, dy] of [[-3, 0], [3, 0], [0, -3], [0, 3]]) g.drawImage(t, ox + dx, dy, cw, ch); g.restore();
+        g.save(); g.globalCompositeOperation = 'destination-out'; g.globalAlpha = 0.82; g.drawImage(t, ox, 0, cw, ch); g.restore();
         g.save(); g.globalCompositeOperation = 'destination-over'; g.fillStyle = bg; g.fillRect(0, 0, CW, PIC); g.restore();
-        g.save(); g.globalAlpha = 0.3; g.drawImage(c, 0, 0, CW, PIC); g.restore();
-      } else g.drawImage(c, 0, 0, CW, PIC);
-      if (i) {   // (from above: the driven wheels and what joins them)
-        const on = ws.filter(w => drv === 'vsi' || (drv === 'spredaj') === w.front);
-        g.save(); g.shadowColor = GREEN; g.shadowBlur = 22; g.fillStyle = 'rgba(125,255,58,0.38)'; g.strokeStyle = GREEN; g.lineWidth = 5;
-        for (const w of on) { const hw = w.r, hh = Math.max(9, w.r * w.wd / 2); g.beginPath(); g.rect(w.x - hw, w.y - hh, hw * 2, hh * 2); g.fill(); g.stroke(); }
-        const xs = Array.from(new Set(on.map(w => Math.round(w.x)))).sort((a, b) => a - b), my = PIC / 2;
-        g.globalAlpha = 0.9; g.lineWidth = 7; g.beginPath();
-        for (const X of xs) { const a = on.filter(w => Math.abs(w.x - X) < 2).map(w => w.y); g.moveTo(X, Math.min.apply(null, a)); g.lineTo(X, Math.max.apply(null, a)); }
-        if (xs.length > 1) { g.moveTo(xs[0], my); g.lineTo(xs[xs.length - 1], my); } g.stroke(); g.restore();
-        g.fillStyle = k ? '#e8f2ff' : '#b9d4ff'; g.font = 'italic 700 34px system-ui, sans-serif'; g.textBaseline = 'middle';
-        const lf = 'SPREDAJ', lb = 'ZADAJ';   // (as the pictures' own words: Slovenian)
-        g.textAlign = 'left'; g.fillText('\u25C0 ' + lb, 44, 56); g.textAlign = 'right'; g.fillText(lf + ' \u25B6', CW - 44, 56);
+        g.save(); g.globalAlpha = i ? 0.55 : 0.3; g.drawImage(c, ox, 0, cw, ch); g.restore();
+      } else g.drawImage(c, ox, 0, cw, ch);
+      if (i) {   // (the green once more over it, soft: it glows)
+        g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.28; g.filter = 'blur(7px)'; g.drawImage(c, ox, 0, cw, ch); g.restore();
       } else {   // (from its side: the wind over its own outline, from its front (right) to behind it)
         const rd = ridge(c), n = rd.length - 1, sy = PIC / c.height, env = [];
         for (let q = 0; q <= n; q++) env.push(rd[q] < 0 ? PIC : rd[q] * sy);
@@ -987,7 +989,7 @@
       if (dy < 0.05 && B.max.y < 0.05) return;                                      // (the floor and the ground outside)
       const high = B.min.y >= 1.0 && Math.max(dx, dz) > 2, big = Math.max(dx, dz) > 20, wall = dy > 3.5 && (B.min.z < -4.8 || B.max.z > 7 || B.min.x < -8.5 || B.max.x > 8.5);
       if (!(high || big || wall)) return;
-      c.traverse((o) => { if (!(o.isMesh || o.isPoints || o.isSprite) || !o.material) return;
+      c.traverse((o) => { if (!(o.isMesh || o.isPoints || o.isSprite) || !o.material || o.userData.poster) return;   // (P848: the track's poster on the back wall stays a picture)
         const m0 = Array.isArray(o.material) ? o.material[0] : o.material;
         if (o.isMesh) { if (!m0.transparent) o.material = mat; } else o.visible = false; });   // (see-through ones (the chamber's glass): as they are; opaque they would hide the wings behind them)
       out.push(i);
