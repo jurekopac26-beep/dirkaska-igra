@@ -91,7 +91,9 @@ if (ok) {
 }
 T.check(`klici risanja največ ${MAX_CALLS} na vseh 5 točkah`, ok && maxCalls <= MAX_CALLS, `${maxCalls}`);
 T.check(`oglišča največ ${MAX_VERTS / 1000} tisoč`, ok && map.verts <= MAX_VERTS, `${ok ? map.verts : '-'}`);
-T.check('zemljevid v ločljivosti dirke', ok && map.w === map.race.w && map.h === map.race.h, ok ? `${map.w}×${map.h}, dirka ${map.race.w}×${map.race.h}` : '');
+// (P838, 16. 12.: the map, drawn only on demand, at the screen's own pixels, to 2×: sharp as its plan; never under the race's resolution.
+//  The frame's time against the race's stays the limit, above. An open decision of the user's: back to the race's resolution if he says so.)
+T.check('zemljevid v ločljivosti zaslona (do 2×), ne pod ločljivostjo dirke', ok && map.w >= map.race.w && map.h >= map.race.h && map.w <= 844 * 2 && map.h <= 390 * 2, ok ? `${map.w}×${map.h}, dirka ${map.race.w}×${map.race.h}` : '');
 T.check(`sličica zemljevida ne počasnejša od dirke (${REF}): 30 sličic/s`, ok && race && k <= MAX_K, `mediana 5 krogov: ${mapMs.toFixed(1)} ms / ${race && race.ms ? race.ms.toFixed(1) : '-'} ms, razmerje ${k.toFixed(2)}; krogi ${rounds.map(r => r.k.toFixed(2)).join(' ')}`);
 if (map && map.razcep) console.log(`razčlenitev sličice zemljevida (sredina, ms): vse ${map.razcep.all}, prazna ${map.razcep.none}; ` + map.razcep.parts.map(p => p.ime + ' ' + p.ms).join(', '));
 T.check('brez napak v konzoli', errs.length === 0, errs.slice(0, 3).join(' | '));
