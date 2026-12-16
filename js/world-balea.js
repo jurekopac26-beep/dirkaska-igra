@@ -138,9 +138,9 @@
     [0, [425, 1116, 336, 1161, 328, 1191, 304, 1224, 324, 1290, 305, 1287, 275, 1304, 206, 1291, 163, 1316, 136, 1306, 101, 1324, 80, 1324, 29, 1285, -39, 1297, -89, 1271, -139, 1309, -293, 1308, -334, 1316]],
     [0, [-353, 1295, -356, 1267, -389, 1235, -413, 1187, -435, 1176]]];
 
-  /* ---- the paths from OpenStreetMap (ODbL, 15. 12. 2026; tools/balea/poti.py): highway=path, footway, steps, track within ~480 m of the road
+  /* ---- the paths from OpenStreetMap (ODbL, 15. 12. 2026; tools/balea/poti.py): highway=path, footway, steps, track, service (not the parking aisles) within ~480 m of the road
      (the hikers' paths up to the ridge and round the lake, the old works' tracks), without the tunnel's and the bridges' pieces; Douglas-Peucker
-     1.5 m. [kind (0 path, 1 faint path: trail_visibility or informal, 2 track, 3 paved footway), x, z, ...] in game metres ---- */
+     1.5 m. [kind (0 path, 1 faint path: trail_visibility or informal, 2 track, 3 paved footway, 4 asphalt service lane, 5 gravel driveway), x, z, ...] in game metres ---- */
   const PATHS = [
     [0, -443.2, 1165.7, -439.8, 1163.3, -428.6, 1165.1, -421.9, 1170.6, -416.0, 1171.6, -413.9, 1169.5, -421.4, 1159.5, -428.5, 1155.8, -428.9, 1149.5, -403.9, 1151.9, -389.2, 1155.9, -383.7, 1153.7, -404.9, 1119.3, -414.1, 1094.6, -410.8, 1085.3, -414.1, 1071.3, -411.9, 1048.2, -400.9, 1040.9],
     [0, 375.4, 690.6, 382.4, 683.5, 403.0, 682.0, 423.6, 671.7, 419.5, 686.5, 430.2, 683.2, 429.0, 691.2, 434.4, 689.4, 438.7, 693.1, 433.9, 698.8, 438.7, 699.0, 438.3, 705.2, 453.7, 696.3, 456.4, 728.1, 453.3, 732.1, 458.6, 734.0, 458.3, 743.1, 464.2, 747.3, 464.8, 758.6, 461.4, 766.0, 469.1, 771.7, 467.6, 776.9, 475.3, 778.5, 471.2, 782.4, 465.6, 797.6, 479.0, 804.8, 502.2, 801.4, 501.3, 809.3, 504.7, 812.2, 528.1, 816.2, 530.6, 820.8, 528.7, 828.1, 516.5, 837.6, 513.8, 842.3, 513.9, 850.6, 516.7, 856.2, 539.7, 854.5, 554.0, 851.0, 557.3, 852.7, 557.3, 875.4, 560.0, 880.8, 563.8, 882.3, 566.7, 880.5, 571.4, 873.1, 590.3, 855.7, 597.2, 850.4, 601.9, 850.5, 605.4, 865.4, 612.8, 875.4, 620.4, 895.3, 620.8, 914.6, 625.5, 938.5],
@@ -157,7 +157,11 @@
     [1, 795.0, 137.7, 802.1, 125.7, 812.3, 117.1, 826.8, 111.1, 856.5, 83.2],
     [0, 795.0, 137.7, 773.4, 140.7, 764.7, 147.0, 737.0, 154.6, 728.5, 164.5, 700.3, 187.9, 686.0, 229.5, 675.9, 238.5, 660.8, 267.8, 654.0, 291.2, 634.2, 315.3, 630.0, 328.8, 627.8, 357.2, 632.3, 368.2, 630.1, 388.2, 625.2, 402.1, 628.1, 440.5, 621.9, 452.8, 602.5, 471.5, 563.4, 494.0, 541.9, 517.3, 535.6, 532.3, 528.9, 541.3, 512.4, 549.5, 499.8, 558.9, 478.6, 568.0, 462.8, 581.3, 444.6, 605.5, 420.7, 628.0, 410.5, 648.3, 385.6, 669.7, 375.4, 690.6],
     [0, -202.6, 813.1, -205.1, 806.1, -244.9, 773.1, -272.9, 739.7, -274.2, 706.8, -250.7, 657.6, -242.8, 651.3, -236.1, 632.5, -206.4, 590.4, -196.3, 558.3, -194.7, 531.4, -173.9, 537.0, -157.0, 534.7, -159.5, 517.4, -151.1, 503.9],
+    [4, -55.8, 817.7, -43.3, 814.8, -37.8, 810.7, -17.6, 775.9, -12.7, 771.5, -7.2, 768.6, 3.4, 767.9, 34.5, 776.4, 60.0, 758.5, 129.5, 723.8, 163.5, 683.1, 172.2, 676.1, 198.2, 664.4, 233.5, 658.5],
     [0, 346.4, 700.7, 375.4, 690.6],
+    [4, 233.5, 658.5, 261.9, 656.4, 294.1, 660.2],
+    [4, 306.4, 663.1, 329.0, 666.6],
+    [4, -23.4, 680.6, -22.0, 761.2, -17.6, 775.9],
     [0, 282.1, 591.1, 271.4, 594.7, 266.3, 599.2, 258.8, 614.9, 246.6, 631.8, 212.7, 654.8, 206.8, 662.4],
     [0, -400.9, 1040.9, -393.6, 1043.3, -387.9, 1050.6, -386.2, 1066.6, -379.9, 1066.8, -375.8, 1076.0, -358.0, 1077.1, -352.0, 1068.2, -352.2, 1057.4, -343.6, 1041.6, -339.4, 1019.7, -330.3, 1013.3, -295.2, 1019.6, -284.8, 1018.8, -272.7, 1009.6, -245.9, 1016.2, -232.9, 1015.0, -223.9, 1010.8, -216.4, 1000.0, -226.2, 968.9, -225.4, 962.8, -220.8, 958.7, -196.3, 951.8, -196.2, 938.7, -175.3, 919.1, -163.0, 919.9],
     [0, 38.3, 1390.5, 7.0, 1378.2, -31.9, 1381.9, -84.5, 1392.0],
@@ -179,14 +183,19 @@
     [0, 211.9, 308.8, 219.4, 306.7, 235.0, 324.8, 255.4, 327.8, 276.4, 327.3, 292.9, 322.3, 332.7, 318.2, 337.4, 328.9, 368.0, 352.0, 381.3, 354.8, 382.1, 378.7, 388.3, 385.0],
     [0, 420.6, 429.8, 419.7, 454.5, 426.2, 463.1, 442.8, 473.1, 435.9, 486.8],
     [0, 342.5, 657.9, 353.9, 650.4, 364.5, 631.4, 369.7, 613.6, 369.1, 602.9, 371.0, 599.3],
+    [4, 329.0, 666.6, 336.5, 669.9, 342.4, 678.1, 346.4, 700.7],
+    [4, 346.4, 700.7, 339.4, 716.0],
     [0, 435.9, 486.8, 463.5, 488.8, 466.3, 490.9, 456.3, 505.0, 449.7, 521.2, 407.7, 569.6, 403.7, 570.0, 400.7, 565.9],
     [2, -138.7, 834.9, -127.4, 832.1, -118.7, 837.0],
     [0, -221.0, 984.9, -229.8, 982.9, -244.9, 959.5, -235.2, 869.9, -223.1, 833.6, -218.1, 828.6, -210.5, 830.2],
+    [5, -138.5, 910.3, -139.1, 896.4, -134.4, 869.6, -138.7, 834.9, -152.3, 829.4, -162.0, 829.4, -173.5, 835.1, -180.2, 835.3, -186.1, 831.5, -188.8, 825.1, -186.5, 810.5, -187.0, 808.0, -191.4, 806.6, -202.6, 813.1, -210.5, 830.2],
+    [5, -163.0, 919.9, -158.1, 914.9, -138.5, 910.3, -118.0, 917.8, -93.9, 918.2, -86.4, 916.1, -70.0, 905.4],
     [0, 123.2, 620.5, 161.5, 638.2, 173.0, 638.3, 204.6, 651.5],
     [0, 342.5, 657.9, 355.9, 660.6, 361.8, 664.8, 366.4, 664.3, 380.4, 647.2, 385.1, 630.8, 383.3, 621.2, 371.0, 599.3],
     [0, 329.0, 666.6, 342.5, 657.9],
     [1, 339.4, 716.0, 352.9, 731.1, 354.1, 739.7, 345.9, 761.6, 339.7, 771.2, 330.4, 776.5, 326.6, 792.7, 327.3, 808.5, 318.4, 840.7, 305.0, 874.2, 303.1, 888.4, 284.0, 907.8, 260.0, 922.5, 227.3, 962.3, 198.9, 978.1, 191.3, 998.7],
     [0, 180.6, 594.5, 177.9, 599.7, 178.3, 607.0, 188.0, 629.7, 189.2, 645.3],
+    [5, -70.0, 905.4, -56.0, 896.8, -48.0, 885.0],
     [1, 888.9, 336.2, 893.1, 345.9, 890.2, 376.3, 894.5, 382.3, 897.9, 426.4, 895.5, 435.7, 881.5, 449.2, 879.8, 454.4, 887.9, 477.5, 889.6, 495.4, 886.7, 504.6, 897.0, 524.4, 909.1, 557.8],
     [0, 151.4, 698.7, 171.8, 702.8, 183.2, 710.5],
     [0, 764.7, 147.0, 772.1, 159.6, 779.5, 180.1, 793.9, 237.9, 800.5, 244.2, 811.3, 240.7, 816.1, 233.9],
@@ -527,7 +536,7 @@
   function outcrops(scen, T, excluded, inLake, onSide) {
     const R = rng(LOOK.seed + 131), G = caGround, rc = LOOK.rockCols, P = PP, LOD = API.LOD;
     const grad = (x, z) => [G(x + 3, z) - G(x - 3, z), G(x, z + 3) - G(x, z - 3)];
-    const ok = (x, z, r) => !(excluded(x, z, 1) || inLake(x, z) || vrNear(x, z).dd < r + 3);
+    const ok = (x, z, r) => !(excluded(x, z, 1) || inLake(x, z) || vrNear(x, z).dd < r + 3 || pathNear(x, z) < r * 0.6 + 1);
     const put = (x, z, len, wid, hgt, ang) => {   // (no taller than half their length: the schist's outcrops low, layered)
       if (!ok(x, z, len)) return false; crag(scen.get(x, z), x, z, len, wid, Math.min(hgt, len * 0.5), ang, vary(rc[Math.floor(R() * rc.length)], R, 0.05), R); return true; };
     const contour = (x, z) => { const [gx, gz] = grad(x, z); return Math.atan2(gx, -gz) + (R() - 0.5) * 0.6; };
@@ -646,36 +655,83 @@
 
   /* ---- the paths and tracks (PATHS): an earth ribbon on the ground, its width and colour by the kind (OSM gives no width: a path ~0.9 m,
      a faint one ~0.6 m, a track ~2.8 m with its grassy middle, the paved footway ~1.6 m); one mesh, off the road, the lake and the buildings ---- */
+  // the distance from a point to the nearest path's or lane's edge (its half width by the kind as paths() draws it), hashed: no rock on them
+  const PHW = [0.45, 0.3, 1.4, 0.8, 1.6, 1.3];
+  let PH = null;
+  function pathNear(x, z) {
+    const C = 24;
+    if (!PH) { PH = new Map();
+      for (const q of PATHS) for (let k = 1; k + 3 < q.length; k += 2) { const sg = [q[k], q[k + 1], q[k + 2], q[k + 3], PHW[q[0]]];
+        for (let a = Math.floor((Math.min(sg[0], sg[2]) - 2) / C); a <= Math.floor((Math.max(sg[0], sg[2]) + 2) / C); a++)
+          for (let b = Math.floor((Math.min(sg[1], sg[3]) - 2) / C); b <= Math.floor((Math.max(sg[1], sg[3]) + 2) / C); b++) { const key = a + ',' + b; let L = PH.get(key); if (!L) PH.set(key, L = []); L.push(sg); } } }
+    let best = 1e9;
+    for (let a = Math.floor(x / C) - 1; a <= Math.floor(x / C) + 1; a++) for (let b = Math.floor(z / C) - 1; b <= Math.floor(z / C) + 1; b++) {
+      const L = PH.get(a + ',' + b); if (!L) continue;
+      for (const [ax, az, bx, bz, hw] of L) { const dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz || 1e-9, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / l2));
+        best = Math.min(best, Math.hypot(x - ax - dx * t, z - az - dz * t) - hw); } }
+    return best;
+  }
+
   function paths(root, out, excluded, inLake) {
     if (!TEX || !TEX.makadam || !PATHS.length) return;
-    const STEP = 3, DIRT = [0.62, 0.62, 0.58], FAINT = [0.56, 0.58, 0.48], RUT = [0.68, 0.68, 0.64], MID = [0.5, 0.55, 0.36], PAVE = [0.7, 0.69, 0.66];
-    const PROF = [   // (the cross-sections: few vertices, the phone's budget)
+    const STEP = 3, TAPER = 12, DIRT = [0.62, 0.62, 0.58], FAINT = [0.56, 0.58, 0.48], RUT = [0.68, 0.68, 0.64], MID = [0.5, 0.55, 0.36], PAVE = [0.7, 0.69, 0.66], LANE = [0.78, 0.78, 0.78], GRIT = [0.7, 0.68, 0.62];
+    const PROF = [   // (the cross-sections: few vertices, the phone's budget; a: on the asphalt's own mesh; y: the lift, the lanes over the paths that cross them)
       { o: [-0.45, 0.45], c: [DIRT, DIRT] },
       { o: [-0.3, 0.3], c: [FAINT, FAINT] },
       { o: [-1.4, -0.3, 0.3, 1.4], c: [RUT, MID, MID, RUT] },
-      { o: [-0.8, 0.8], c: [PAVE, PAVE] }];
-    const pos = [], col = [], uv = [], idx = [];
+      { o: [-0.8, 0.8], c: [PAVE, PAVE] },
+      { o: [-1.6, 0, 1.6], c: [LANE, LANE, LANE], a: 1, y: 0.12 },
+      { o: [-1.3, 0, 1.3], c: [GRIT, GRIT, GRIT], y: 0.1 }];
+    const segD = (x, z, skip) => {   // (the distance to the nearest other line: where a path ends on another one, it goes on)
+      let best = 1e9;
+      for (const q of PATHS) { if (q === skip) continue;
+        for (let k = 1; k + 3 < q.length; k += 2) { const ax = q[k], az = q[k + 1], dx = q[k + 2] - ax, dz = q[k + 3] - az, l2 = dx * dx + dz * dz || 1e-9, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / l2));
+          best = Math.min(best, Math.hypot(x - ax - dx * t, z - az - dz * t)); } }
+      return best;
+    };
+    // (what a path stops at: the asphalt of a side road to its edge, the buildings' own footprints (not the plants' round room about
+    // them: a lane runs by a house's wall, a path up to its door), the weather station's fence and the kiosk; the bridge's deck lies on it)
+    const onStub = (x, z) => { const r = API.vrStubAt && API.vrStubAt(x, z, 0.3); return !!r && Math.abs(r.u) < r.hw + 0.2; };
+    const solid = (x, z) => Math.hypot(x - METEO[0], z - METEO[1]) < 5.5 || Math.hypot(x - KIOSK[0], z - KIOSK[1]) < 4.5 ||
+      own.some(b => { const dx = x - b.x, dz = z - b.z, c = Math.cos(b.ang), s = Math.sin(b.ang);
+        return Math.abs(c * dx + s * dz) < b.L / 2 + 0.6 && Math.abs(-s * dx + c * dz) < b.W / 2 + 0.6; });
+    const G = [{ pos: [], col: [], uv: [], idx: [] }, { pos: [], col: [], uv: [], idx: [] }];
     for (const q of PATHS) {
-      const pr = PROF[q[0]], n = pr.o.length, pts = [];
+      const pr = PROF[q[0]], n = pr.o.length, pts = [], B = G[pr.a && TEX.asphalt ? 1 : 0];
       for (let k = 1; k + 3 < q.length; k += 2) { const ax = q[k], az = q[k + 1], bx = q[k + 2], bz = q[k + 3], m = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / STEP));
         for (let i = k > 1 ? 1 : 0; i <= m; i++) pts.push([ax + (bx - ax) * i / m, az + (bz - az) * i / m]); }
-      let prev = -1;
-      for (let i = 0; i < pts.length; i++) {
-        const [x, z] = pts[i], d = vrDist(x, z);
-        if (d < 7 || d > 380 || (d < 40 && vrNear(x, z).dd < 2.2) || inLake(x, z) || excluded(x, z, 1)) { prev = -1; continue; }   // (the road and its verge, the far ground, the water, the buildings)
-        const e = pts[Math.min(pts.length - 1, i + 1)], w = pts[Math.max(0, i - 1)], el = Math.hypot(e[0] - w[0], e[1] - w[1]) || 1, nx = -(e[1] - w[1]) / el, nz = (e[0] - w[0]) / el;
-        const v0 = pos.length / 3;
-        for (let j = 0; j < n; j++) { const ex = x + nx * pr.o[j], ez = z + nz * pr.o[j]; pos.push(ex, caGround(ex, ez) + 0.07, ez); col.push(...pr.c[j]); uv.push(ex / 4, -ez / 4); }
-        if (prev >= 0) { for (let j = 0; j + 1 < n; j++) idx.push(prev + j, prev + j + 1, v0 + j + 1, prev + j, v0 + j + 1, v0 + j); st.paths += STEP; }
-        prev = v0;
+      // why each point is out: 0 in, 1 it meets something (the asphalt's edge, the side road, the water, a building or the bridge), 2 the far ground
+      const why = pts.map(([x, z]) => { const d = vrDist(x, z);
+        if (d > 380) return 2;
+        if ((d < 30 && vrNear(x, z).d < T.w + 0.25) || onStub(x, z) || inLake(x, z) || solid(x, z)) return 1;
+        return 0; });
+      for (let i0 = 0; i0 < pts.length; i0++) {
+        if (why[i0]) continue;
+        let i1 = i0; while (i1 + 1 < pts.length && !why[i1 + 1]) i1++;
+        if (i1 > i0) {   // (a run: its ends go on where they meet the road, a lane, the water, a building or another path; else the path fades out in the grass, as the real ones do)
+          const open = (i, o) => { const j = i + o; if (j >= 0 && j < pts.length) return why[j] !== 1; return segD(pts[i][0], pts[i][1], q) > 2.5; };
+          const o0 = open(i0, -1), o1 = open(i1, 1), len = (i1 - i0) * STEP;
+          let prev = -1;
+          for (let i = i0; i <= i1; i++) {
+            const [x, z] = pts[i], e = pts[Math.min(pts.length - 1, i + 1)], w = pts[Math.max(0, i - 1)], el = Math.hypot(e[0] - w[0], e[1] - w[1]) || 1, nx = -(e[1] - w[1]) / el, nz = (e[0] - w[0]) / el;
+            const fa = o0 ? Math.min(1, (i - i0) * STEP / Math.min(TAPER, len / 2)) : 1, fb = o1 ? Math.min(1, (i1 - i) * STEP / Math.min(TAPER, len / 2)) : 1, f = 0.2 + 0.8 * Math.min(fa, fb);
+            const v0 = B.pos.length / 3;
+            for (let j = 0; j < n; j++) { const ex = x + nx * pr.o[j] * f, ez = z + nz * pr.o[j] * f; B.pos.push(ex, caGround(ex, ez) + (pr.y || 0.07), ez); B.col.push(...pr.c[j]); B.uv.push(ex / 4, -ez / 4); }
+            if (prev >= 0) { for (let j = 0; j + 1 < n; j++) B.idx.push(prev + j, prev + j + 1, v0 + j + 1, prev + j, v0 + j + 1, v0 + j); st.paths += STEP; }
+            prev = v0;
+          }
+        }
+        i0 = i1;
       }
     }
-    if (!idx.length) return;
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-    geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
-    const mat = new THREE.MeshPhongMaterial({ map: TEX.makadam, vertexColors: true, shininess: 4, specular: 0x0d0c0a, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 });
-    const m = new THREE.Mesh(geo, mat); m.name = 'paths'; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); root.add(m);
+    G.forEach((B, a) => {
+      if (!B.idx.length) return;
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(B.pos, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(B.col, 3));
+      geo.setAttribute('uv', new THREE.Float32BufferAttribute(B.uv, 2)); geo.setIndex(B.idx); geo.computeVertexNormals();
+      const mat = new THREE.MeshPhongMaterial({ map: a ? TEX.asphalt : TEX.makadam, vertexColors: true, shininess: 4, specular: 0x0d0c0a, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 });
+      const m = new THREE.Mesh(geo, mat); m.name = a ? 'lanes' : 'paths'; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); root.add(m);
+    });
   }
 
   let TEX = null;   // (the build's textures: the brook's water)

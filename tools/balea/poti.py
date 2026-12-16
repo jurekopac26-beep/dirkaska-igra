@@ -5,12 +5,14 @@ Input: OSM API `map` extracts (XML) round the road (lon 24.596–24.630, lat 45.
   curl -o map_24.600,45.605,24.625,45.615.osm 'https://api.openstreetmap.org/api/0.6/map?bbox=24.600,45.6050,24.6250,45.6150'
 Usage: python3 tools/balea/poti.py <dir with map_*.osm>   (prints the JS constant)
 
-What it takes: highway=path, footway, steps and track (not in a tunnel, not on a bridge), only their parts within 480 m of the road's
+What it takes: highway=path, footway, steps, track and service (not parking aisles; not in a tunnel, not on a bridge), only their parts within 480 m of the road's
 centre line (js/tracks/balea.js, points: the near terrain; the rest is the far view's). The kind from the tags, nothing else out (no names):
   0 a path of earth (surface=ground or none: the cirque's paths are worn into the turf and the schist's grit),
   1 a faint path (trail_visibility intermediate, bad, horrible, or informal=yes: a trace in the grass),
   2 a track (highway=track: the gravel of the cirque's old works' roads, grade3-5, two ruts),
-  3 a paved footway (surface=paving_stones: by the lake's chalets).
+  3 a paved footway (surface=paving_stones: by the lake's chalets),
+  4 a service road of asphalt (the lake's access lanes: where the paths begin and end),
+  5 a service road of gravel (the chalets' driveways).
 Game metres: x east, z south from the track's origin (45.6107785 N, 24.6144425 E), to 0.1 m; the lines simplified (Douglas-Peucker) to 1.5 m.
 """
 import sys, glob, json, math, re, os, xml.etree.ElementTree as ET
@@ -37,6 +39,7 @@ def dp(p, eps):
 
 
 def kind(t):
+    if t.get('highway') == 'service': return 4 if t.get('surface', 'asphalt') in ('asphalt', 'concrete', 'paved') else 5
     if t.get('highway') == 'track': return 2
     if t.get('surface') in ('paving_stones', 'sett', 'concrete', 'asphalt'): return 3
     if t.get('trail_visibility') in ('intermediate', 'bad', 'horrible') or t.get('informal') == 'yes': return 1
@@ -54,7 +57,7 @@ def main(d):
             elif e.tag == 'way': ways[e.get('id')] = ([n.get('ref') for n in e.findall('nd')], {x.get('k'): x.get('v') for x in e.findall('tag')})
     out = []
     for wid, (nds, t) in sorted(ways.items(), key=lambda w: int(w[0])):
-        if t.get('highway') not in ('path', 'footway', 'steps', 'track') or t.get('tunnel', 'no') != 'no' or t.get('bridge', 'no') != 'no': continue
+        if t.get('highway') not in ('path', 'footway', 'steps', 'track', 'service') or t.get('service') == 'parking_aisle' or t.get('tunnel', 'no') != 'no' or t.get('bridge', 'no') != 'no': continue
         p = [xz(*nodes[n]) for n in nds if n in nodes]
         k, run = kind(t), []
         for a, b in zip(p, p[1:] + [None]):   # (the runs within NEAR, each segment cut in 10 m steps to find where it leaves)
