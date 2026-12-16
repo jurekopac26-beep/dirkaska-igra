@@ -940,13 +940,14 @@ const Garage3D = (function () {
     // changing bench in front of them
     use(PF, PAINT); box(-1.45, 0, z1 - 0.3, 3.68, 0.1, 0.5, [0.05, 0.05, 0.06]);
     for (let i = 0; i < 6; i++) { const x = -3 + i * 0.62, zf = z1 - 0.6;
-      box(x, 0.1, z1 - 0.32, 0.6, 1.8, 0.55, [0.09, 0.11, 0.16], [0.08, 0.1, 0.14]); box(x, 0.13, zf - 0.002, 0.55, 1.74, 0.01, [0.13, 0.17, 0.25]);
-      for (const y of [0.22, 1.66]) for (let k = 0; k < 3; k++) box(x, y + k * 0.04, zf - 0.008, 0.3, 0.012, 0.006, [0.05, 0.06, 0.08]);
-      box(x, 1.5, zf - 0.008, 0.08, 0.05, 0.006, [0.86, 0.86, 0.83]); }
-    gl(METAL); for (let i = 0; i < 6; i++) box(-3 + i * 0.62 + 0.21, 0.92, z1 - 0.618, 0.03, 0.12, 0.02, STEEL);
+      // (P847, user 16. 12. 2026: only their lower part stays, as high as the desk: the meadow is seen over them)
+      box(x, 0.1, z1 - 0.32, 0.6, 0.8, 0.55, [0.09, 0.11, 0.16], [0.08, 0.1, 0.14]); box(x, 0.13, zf - 0.002, 0.55, 0.74, 0.01, [0.13, 0.17, 0.25]);
+      for (let k = 0; k < 3; k++) box(x, 0.22 + k * 0.04, zf - 0.008, 0.3, 0.012, 0.006, [0.05, 0.06, 0.08]);
+      box(x, 0.72, zf - 0.008, 0.08, 0.05, 0.006, [0.86, 0.86, 0.83]); }
+    gl(METAL); for (let i = 0; i < 6; i++) box(-3 + i * 0.62 + 0.21, 0.5, z1 - 0.618, 0.03, 0.12, 0.02, STEEL);
     for (const x of [-3.1, -1.45, 0.2]) box(x, 0, z1 - 0.9, 0.04, 0.43, 0.26, STEEL);
     gl(SATIN); box(-1.45, 0.43, z1 - 0.9, 3.6, 0.04, 0.32, WOOD, [0.5, 0.36, 0.22]);
-    BLOBS.push([-1.45, z1 - 0.4, 4.0, 1.2, 0.8, 0, PF]); PF.solid.push(new THREE.Box3(new V3(-3.32, 0, z1 - 0.95), new V3(0.42, 1.95, z1)));   // (its piece steps aside with the camera in them)
+    BLOBS.push([-1.45, z1 - 0.4, 4.0, 1.2, 0.8, 0, PF]); PF.solid.push(new THREE.Box3(new V3(-3.32, 0, z1 - 0.95), new V3(0.42, 0.95, z1)));   // (its piece steps aside with the camera in them)
     // oil drums: two blue ones in the back left corner (a hand pump on one), a red one in the front right
     const Rd = Core.rng(8);
     { const P = FREE.drumsL = piece(); drum(P, -8.39, -4.35, [0.14, 0.24, 0.36], Rd); drum(P, -7.8, -4.6, [0.12, 0.21, 0.32], Rd);
@@ -2554,11 +2555,39 @@ const Garage3D = (function () {
     // mesh. The confirmed look paints the sky and the woods one flat colour (js/garage-videz.js, Base A): what is seen THROUGH the open wall
     // is drawn once more as it is (the new trees, the woods, the sky with its hills), each pixel only where the eye's ray leaves the room
     // through the front wall's opening: the windows and doors of the other walls show what they showed)
-    let fgN = null; if (OPENF) { const og0 = og, Rf = Core.rng(2716); og = new World.GB();
+    // (P847, user 16. 12. 2026: »narava zadaj bolj podrobna in 3D: drevesa z več ravnmi krošenj in debli, grmovje, rahlo valovit teren,
+    // hribi v daljavi, globina«: the land beyond the meadow rolls (soft swells from 35 m, wooded hills from 90 m; flat where the road
+    // runs and outside the opening's wedge), the trees stand on it; beeches with their crowns in three levels, bushes in groups along the
+    // meadow, more woods on the swells, spruce on the hills. All in the one mesh of the meadow's trees: no draw call more)
+    let fgN = null; if (OPENF) { const og0 = og, Rf = Core.rng(2716), put0 = []; og = new World.GB();
+      const gH = (x, z) => { const w = smooth(0.45 * Math.abs(x) + 4, 0.45 * Math.abs(x) + 30, z), k = smooth(34, 78, z) * (1 - smooth(52, 84, x)), k2 = smooth(88, 215, z) * (1 - smooth(90, 118, x));
+        return w * (k * (2.3 + 1.5 * Math.sin(x * 0.045 + 1.3) * Math.cos(z * 0.05 + 0.4) + 0.7 * Math.sin(x * 0.11 + z * 0.07)) + k2 * (11 + 7 * Math.sin(x * 0.021 + 0.8) + 4 * Math.cos(x * 0.05 + z * 0.02))) - 0.3; };
+      const free = (x, z, d) => !(z < 0.45 * Math.abs(x) + 3 || LM.some(([lx, lz, r]) => Math.hypot(x - lx, z - lz) < r + 3)) && Math.abs(z - 0.011 * Math.pow(Math.max(x - 36, 0), 2)) > 9 && !put0.some(q => Math.hypot(q[0] - x, q[1] - z) < d);
+      const put = (x, z, f) => { const n0 = og.P.length; f(); put0.push([x, z]); const y = gH(x, z) - 0.1; if (y > 0.05) for (let i = n0 + 1; i < og.P.length; i += 3) og.P[i] += y; };
+      { const XS = [], ZS = [34, 40, 47, 55, 64, 74, 86, 100, 116, 134, 154, 176, 200, 226, 254]; for (let x = -168; x <= 132; x += 12) XS.push(x);
+        const col = (x, z) => { const f = Math.sin(x * 0.031 + z * 0.043 + 0.5) * Math.cos(x * 0.052 - z * 0.027), wd = clamp(smooth(105, 185, z) * (0.65 + 0.35 * Math.sin(x * 0.04 + 1.7)), 0, 1), m = f > 0.35 ? [0.47, 0.47, 0.2] : f < -0.4 ? [0.2, 0.36, 0.12] : [0.27, 0.42, 0.15], w = [0.1, 0.2, 0.11]; return m.map((v, i) => lerp(v, w[i], wd)); };
+        const V = (x, z) => { const e = 1.5, n = new V3(gH(x - e, z) - gH(x + e, z), 2 * e, gH(x, z - e) - gH(x, z + e)).normalize(); return { p: [x, gH(x, z), z], n: [n.x, n.y, n.z], c: col(x, z) }; };
+        for (let i = 0; i + 1 < XS.length; i++) for (let j = 0; j + 1 < ZS.length; j++) { const a = V(XS[i], ZS[j]), b = V(XS[i + 1], ZS[j]), c = V(XS[i + 1], ZS[j + 1]), d = V(XS[i], ZS[j + 1]), q = [a.p[0] + 6, -300, a.p[2]];
+          if (Math.max(a.p[1], b.p[1], c.p[1], d.p[1]) < -0.2) continue;
+          og.triON(a.p, b.p, c.p, a.n, b.n, c.n, q, a.c, b.c, c.c); og.triON(a.p, c.p, d.p, a.n, c.n, d.n, q, a.c, c.c, d.c); } }
+      // (a beech, its crown in three levels: four boughs' clumps low and wide, three over them, two, the top; each level a shade apart)
+      const tree3 = (x, z, h, near) => { const dk = 0.86 + Rf() * 0.26, hue = Rf(), base = (hue < 0.22 ? [0.3, 0.4, 0.13] : hue < 0.42 ? [0.17, 0.3, 0.13] : [0.23, 0.37, 0.14]).map(v => v * dk), r = h * 0.2;
+        trunk(x, z, h * 0.035, h * 0.62, [0.36, 0.3, 0.24]);
+        for (let L = 0; L < 3; L++) { const n = 4 - L, y = h * (0.46 + 0.19 * L), rr = r * (1.25 - 0.3 * L), a0 = Rf() * TAU, lv = base.map(v => v * (0.9 + 0.08 * L));
+          for (let b = 0; b < n; b++) { const a = a0 + b / n * TAU; clump(x + Math.cos(a) * rr * 0.8, y + (Rf() - 0.5) * h * 0.05, z + Math.sin(a) * rr * 0.8, rr * (0.62 + Rf() * 0.16), lv, L === 0, near); } }
+        clump(x, h * 0.93, z, r * 0.6, base.map(v => v * 1.12), false, near); TS.push([x, z, h, r * 1.6, 0]); };
+      const bush = (x, z, r) => { const k = 0.8 + Rf() * 0.4, c = Rf() < 0.3 ? [0.24 * k, 0.36 * k, 0.12 * k] : [0.16 * k, 0.3 * k, 0.11 * k], a = Rf() * TAU;
+        clump(x, r * 0.55, z, r, c, false, false); clump(x + Math.cos(a) * r * 0.85, r * 0.4, z + Math.sin(a) * r * 0.85, r * 0.7, c, true, false); if (r > 0.9) TS.push([x, z, r * 1.5, r, 0]); };
       for (let i = 0, nT = 0; i < 600 && nT < 46; i++) { const x = (Rf() - 0.5) * 130, z = 21 + Math.pow(Rf(), 0.8) * 74, far = z > 46, h = 7 + Rf() * 8, k = Rf();
         if (z < 0.45 * Math.abs(x) + 3 || LM.some(([lx, lz, r]) => Math.hypot(x - lx, z - lz) < r + 3)) continue;
         const wood = Math.sin(x * 0.07 + 0.6) * Math.sin(z * 0.06 + 1.1); if (far ? wood < 0.05 : k > 0.16) continue;
-        if (far && k < 0.72) spruce(x, z, h * 1.1, false, k < 0.1); else broad(x, z, far ? h : 6 + k * 20, far ? 2 : 3, !far); nT++; }  fgN = og; og = og0; }
+        put(x, z, () => { if (far && k < 0.72) spruce(x, z, h * 1.1, false, k < 0.1); else if (far) broad(x, z, h, 2, false); else tree3(x, z, 6 + k * 20, true); }); nT++; }
+      for (let i = 0, n = 0; i < 900 && n < 12; i++) { const x = (Rf() - 0.5) * 110, z = 24 + Rf() * 34; if (free(x, z, 7)) { put(x, z, () => tree3(x, z, 6.5 + Rf() * 6, true)); n++; } }   // (beeches on the meadow)
+      for (let i = 0, n = 0; i < 2000 && n < 70; i++) { const x = (Rf() - 0.5) * 190, z = 46 + Rf() * 70, k = Rf(); if (Math.sin(x * 0.07 + 0.6) * Math.sin(z * 0.06 + 1.1) < -0.05 || !free(x, z, 3.5)) continue;   // (the woods on the swells)
+        put(x, z, () => { if (k < 0.62) spruce(x, z, 9 + Rf() * 8, false, k < 0.08); else tree3(x, z, 8 + Rf() * 6, false); }); n++; }
+      for (let i = 0, n = 0; i < 3000 && n < 150; i++) { const x = -165 + Rf() * 275, z = 116 + Rf() * 125; if (Math.sin(x * 0.04 + 1.7) < -0.35 * Rf() || !free(x, z, 4)) continue; put(x, z, () => spruce(x, z, 10 + Rf() * 9, false, false)); n++; }   // (spruce on the hills)
+      for (let i = 0, n = 0; i < 3000 && n < 64; i++) { const x = (Rf() - 0.5) * 150, z = 18.5 + Math.pow(Rf(), 1.4) * 60; if (Math.sin(x * 0.13 + 2) * Math.sin(z * 0.11 + 0.4) < 0.15 || !free(x, z, 1.6)) continue; put(x, z, () => bush(x, z, 0.55 + Rf() * 0.9)); n++; }   // (bushes: in groups, hedges where the groups run on)
+      fgN = og; og = og0; }
     const ogM = bakeOut(og, unlit); og = null;   // (its arrays let go: the flags' closures below keep this scope)
     if (OPENF) { const FN = 'bool n27open(vec3 w){ vec3 d = w - cameraPosition; if (d.z <= 0.0 || cameraPosition.z >= ' + z1.toFixed(1) + ') return false; vec3 p = cameraPosition + d * ((' + z1.toFixed(1) + ' - cameraPosition.z) / d.z); return p.x > ' + x0.toFixed(1) + ' && p.x < ' + x1.toFixed(1) + ' && p.y < ' + ROOM.h.toFixed(1) + '; }\n';
       const om = new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color().setScalar(OUTK) });
@@ -3785,7 +3814,7 @@ const Garage3D = (function () {
     rglWall();
   }
   // (the wings' paint in the car's colour: the car on the table's, written again when it changes)
-  function rglColor(hex) { RGL.col = hex; const A = RGL.mesh.geometry.attributes, C = A.color.array, Y = A.position.array, c = hexRgb(hex);
+  function rglColor(hex, rgb) { RGL.col = hex; const A = RGL.mesh.geometry.attributes, C = A.color.array, Y = A.position.array, c = rgb || hexRgb(hex);
     for (const [v0, v1] of RGL.body) for (let v = v0; v < v1; v++) { const f = aoK(Y[v * 3 + 1]); C[v * 3] = c[0] * f; C[v * 3 + 1] = c[1] * f; C[v * 3 + 2] = c[2] * f; }
     sendRange(A.color, RGL.body[0][0], RGL.body[RGL.body.length - 1][1]); }
   // THE OLD WALL behind the regal (the concept's version 3: grey concrete blocks with old steel conduits): the blocks (one set again,
@@ -3956,9 +3985,22 @@ const Garage3D = (function () {
     for (const A of RB) if (A.dirty) poseArm(A.i);
     if (CH.dirty) poseChamber(); stepDryer(dts == null ? dt : dts);
     stepFront(dt); stepDrawers(dt);
-    if (cur && RGL.mesh && cur.spec.color !== RGL.col) rglColor(cur.spec.color);
-    if (cur && DRW.meshes.length && cur.spec.color !== DRW.col) drwColor(cur.spec.color);
+    if (WC.on) {   // (P847: the wings and the drawer's caliper turn to the next car's colour from the tap till it stands)
+      if (WC.u >= 0) { if (WC.p0 < 0) WC.p0 = WC.p; WC.p = Math.max(WC.p, WC.p0 + (1 - WC.p0) * WC.u); }
+      else WC.p = busy ? Math.min(0.5, WC.p + (dts == null ? dt : dts) / 2.4) : 1;   // (till it starts in: slowly, half way at most; no show running: done)
+      const k = WC.p, c = WC.from.map((a, i) => a + (WC.to[i] - a) * k), end = k >= 1; WC.now = c; if (end) WC.on = false;
+      if (RGL.mesh) rglColor(end ? WC.hex : -2, c); if (DRW.meshes.length) drwColor(end ? WC.hex : -2, c);
+    } else {
+      if (cur && RGL.mesh && cur.spec.color !== RGL.col) rglColor(cur.spec.color);
+      if (cur && DRW.meshes.length && cur.spec.color !== DRW.col) drwColor(cur.spec.color);
+    }
   }
+  // (P847, uporabnik 16. 12.: »prehod barve spojlerjev naj bo počasen in tekoč: začne se takoj ob kliku na naslednji avto in se konča točno
+  // takrat, ko se novi avto ustavi«: from: the colour shown at the tap; u: how far in the car of that colour is (-1: not started))
+  const WC = { on: false, hex: -1, from: null, to: null, now: null, p: 0, p0: -1, u: -1 };
+  function wingTo(hex) { const have = WC.on ? WC.hex : (cur ? cur.spec.color : -1); if (hex === have || !RGL.mesh) return;
+    WC.from = (WC.on && WC.now ? WC.now : hexRgb(RGL.col >= 0 ? RGL.col : hex)).slice(); WC.to = hexRgb(hex); WC.hex = hex; WC.p = 0; WC.p0 = -1; WC.u = -1; WC.on = true; }
+  function wingIn(hex, u) { if (WC.on && WC.hex === hex) WC.u = Math.max(WC.u, u); }
   // the ring under the ceiling and its arms: hidden while nothing plays (the shelves up behind them free), out for a part's show
   function ringShow(on) { if (FX.rails) FX.rails.visible = on; if (FX.arms && FX.arms.mesh) FX.arms.mesh.visible = on; if (CH.glass) CH.glass.visible = CH.frame.visible = on; shadowDirty = 2; }   // (B11: the ring, the arms with their bridge and the chamber only while the machine works)
   function buildFixtures() {
@@ -4417,7 +4459,7 @@ const Garage3D = (function () {
     it.pts = []; for (let i = 0; i < 8; i++) { const y = i & 2 ? G.t : G.b, z = i & 4 ? z1 : z0; it.pts.push(new V3(pcX(G.sx[i & 1], y, z), y, z).applyMatrix4(MFC)); }
     it.box.setFromPoints(it.pts); }
   // (the body-colour caliper in the car's colour; a drawer at s metres out, its marks with it)
-  function drwColor(hex) { const D = DRW; D.col = hex; if (!D.cal) return; const a = D.meshes[0].geometry.attributes.color, c = hexRgb(hex); for (let v = D.cal[0]; v < D.cal[1]; v++) a.array.set(c, v * 3); sendRange(a, D.cal[0], D.cal[1]); }
+  function drwColor(hex, rgb) { const D = DRW; D.col = hex; if (!D.cal) return; const a = D.meshes[0].geometry.attributes.color, c = rgb || hexRgb(hex); for (let v = D.cal[0]; v < D.cal[1]; v++) a.array.set(c, v * 3); sendRange(a, D.cal[0], D.cal[1]); }
   function drwPlace(i, s) { const D = DRW, dv = (D.geo[i] && D.geo[i].zt && D.geo[i].zt.dir) || D.dir, dx = dv.x * s, dy = dv.y * s, dz = dv.z * s;      // (ZT33: dy)
     D.meshes.forEach((m, j) => { const [v0, v1] = D.ranges[i][j]; if (v1 <= v0) return; const a = m.geometry.attributes.position, P = a.array, B = D.base[j];
       for (let v = v0 * 3; v < v1 * 3; v += 3) { P[v] = B[v] + dx; P[v + 1] = B[v + 1] + dy; P[v + 2] = B[v + 2] + dz; } sendRange(a, v0, v1); });
@@ -6015,7 +6057,7 @@ const Garage3D = (function () {
   // stop on the table: it drives on through and out (vx: its speed then), the next one in behind it)
   const swapQ = [];
   function swap(spec) {
-    const e = { spec, seq: 0, p: null }; swapQ.push(e);
+    const e = { spec, seq: 0, p: null }; swapQ.push(e); wingTo(spec.color);
     e.p = play(function* () {
       const spec = e.spec, more = () => swapQ.length > 0 && swapQ[0].seq === e.seq + 1; swapQ.splice(swapQ.indexOf(e), 1); svcStop(); openShut();
       if (cur && cur.M === spec.M && cur.spec.color === spec.color && stripeK(cur.spec) === stripeK(spec) && deliKey(cur.spec) === deliKey(spec)) {   // (again: shown as it is now)
@@ -6068,15 +6110,16 @@ const Garage3D = (function () {
           if (wIn) laneStep(nw, wIn, x); else nw.spin += (x - nw.root.position.x) / nw.M.rw; nw.root.position.x = x;
           eng.speed = vel; eng.thr = u < 0.25 ? 0.4 : 0; eng.rpm = nw.M.idle + (nw.M.redline - nw.M.idle) * clamp(vel / 30, 0.05, 0.8);
           nw.pitch = u > 0.45 ? -0.03 * Math.sin((u - 0.45) / 0.55 * Math.PI) : 0;
-          lamps(nw, 1, u > 0.4 ? 1 : 0.5);
+          lamps(nw, 1, u > 0.4 ? 1 : 0.5); wingIn(spec.color, wIn ? u * 0.7 : u);
           if (u >= 1) break;
           if (canThru && t >= 0.2 && more()) { nw.vx = vel; nw.pitch = 0; thru = true; return; }   // (N26: the next one asked for: this one drives on through)
           t += yield; }
-        nw.root.position.x = 0; if (wIn) { nw.steer = 0; yield* crab(nw, nw.root.position.z, 0); }   // (then across onto the table)
+        nw.root.position.x = 0; if (wIn) { nw.steer = 0; const z0 = nw.root.position.z, cg = crab(nw, z0, 0);   // (P847: the wings' colour on with it, by how far across it is)
+          for (let d = 0; !cg.next(d).done; d = yield) wingIn(spec.color, 0.7 + 0.3 * (1 - Math.min(1, Math.abs(nw.root.position.z) / Math.max(1e-3, Math.abs(z0))))); }   // (then across onto the table)
       })();
       yield* par(out, tin);   // (N21, 15. 12.: the car's button leaves the camera as it is: not sent home, no sway with the car coming in)
       aside(wOut, false); aside(wIn, false); if (thru) return;
-      hud('arrived', nw.spec);
+      wingIn(spec.color, 1); hud('arrived', nw.spec);
       // (another car asked for meanwhile: its swap starts at once, this one's settling and its blip cut short)
       yield* unless(() => swapQ.length > 0, (function* () {
         // (N6/N7, 15. 12.: stopped: the lamps go out at once while it settles (short), the engine stays running)
@@ -9219,7 +9262,7 @@ const Garage3D = (function () {
     underMarks, get under() { return UND.on; },
     set fast(k) { fast = k > 0 ? k : 1; },
     get busy() { return busy > 0; }, get ring() { return { rails: !!(FX.rails && FX.rails.visible), arms: !!(FX.arms && FX.arms.mesh && FX.arms.mesh.visible), glass: !!(CH.glass && CH.glass.visible) }; }, get showTime() { return showT; },   // (the shows' clock, as fast as they run: the page's bar of steps)
-    partThumb, carCanvas: thumbCanvas, carKey,
+    partThumb, carCanvas: thumbCanvas, carKey, get wingFade() { return { on: WC.on, p: WC.p, hex: WC.hex, now: WC.now, col: RGL.col }; },
     get thumbed() { return THB.at === THB.n; },   // (a car's picture drawn this frame already)
     reshow(spec) { if (swapQ.length) { const q = swapQ[swapQ.length - 1]; q.spec = Object.assign({}, spec, { again: true }); return q.p; } return play(function* () { show(spec); }); },   // (the car shown again at once (another profile), after the show that plays)
     get ready() { return ready; },

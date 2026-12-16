@@ -885,6 +885,11 @@ try {
       await own('kolibri'); const n0 = nm(), s0 = sig(), k0 = VS.carKey; g.pickCar('goljat'); await adv(1); await own('goljat');
       R.p847 = { own: VS.own, s0, s1: sig(), k0, k1: VS.carKey, meshes: VS.screens.length };
       R.c15 = { n0, n1: nm(), canvas: GarageVidez.mon.st.screens.every(pm => pm.material.map && pm.material.map.isCanvasTexture) };
+      // (P847: the wings' colour passes slowly from the tap to the car's stop: no jump, never back, done exactly when the show ends)
+      { const go = (id) => { g.pickCar(id); const ps = []; let jump = 0, last = null, lateP = 1; for (let t = 0; t < 30; t += 0.1) { g.advance(0.1); const f = Garage3D.wingFade; if (f.now) { if (last) jump = Math.max(jump, ...f.now.map((v, i) => Math.abs(v - last[i]))); last = f.now.slice(); } ps.push(f.p); if (Garage3D.busy) lateP = f.p; if (!Garage3D.busy && !f.on) break; } return { ps, jump, lateP }; };
+        await adv(6); const c0 = Garage3D.wingFade.col, w = go('kondor'), f = Garage3D.wingFade;
+        R.wing = { c0, c1: f.col, want: Garage3D.cur.spec.color, on: f.on, n: w.ps.length, first: w.ps[0], mid: w.ps[w.ps.length >> 1], mono: w.ps.every((p, i) => !i || p >= w.ps[i - 1] - 1e-9), jump: +w.jump.toFixed(3), lateP: w.lateP };
+        g.pickCar('goljat'); await adv(10); await own('goljat'); }
       for (const k in R) if (R[k] && R[k].h) R[k].h = { kind: R[k].h.kind, key: R[k].h.key, el: R[k].h.el };
       return R; });
     const J = (o) => JSON.stringify(o);
@@ -897,6 +902,7 @@ try {
     T.check('B11 the ring (bridge, arms, chamber) hidden at rest, seen only while the machine works', !!A.a7 && A.a7.ring0 === false && A.a7.ringOn === true && A.a7.ring1 === false, J(A.a7));
     T.check('A7 another tile: chosen and seen on the car at once; »Kupi«: the short machine (≈ 2 s, at most 3 s), KONČANO', !!A.a7 && A.a7.s0 !== A.a7.s1 && !!A.a7.prev && A.a7.busyT > 0.5 && A.a7.busyT <= 3, J(A.a7));
     T.check('C15 the screens\' numbers the car\'s own (KOLIBRI and GOLJAT differ), drawn on the pictures', !!A.c15 && A.c15.n0 !== A.c15.n1 && A.c15.n0.length > 10 && A.c15.canvas, J(A.c15));
+    T.check('P847 the wings\' colour passes slowly with the car\'s arrival (starts at the tap, never back, no jump, the car\'s colour when it stands)', !!A.wing && A.wing.c0 !== A.wing.c1 && A.wing.c1 === A.wing.want && !A.wing.on && A.wing.n > 15 && A.wing.first < 0.2 && A.wing.mid > 0.05 && A.wing.mid < 1 && A.wing.mono && A.wing.jump < 0.12 && A.wing.lateP > 0.85, J(A.wing));
     T.check('P847 the screens\' pictures the car\'s own (KOLIBRI and GOLJAT: both screens differ), drawn in the screens\' canvases', !!A.p847 && A.p847.own && A.p847.k0 !== A.p847.k1 && A.p847.s0[0] !== A.p847.s1[0] && A.p847.s0[1] !== A.p847.s1[1] && A.p847.meshes === 2, J(A.p847));
     // N14 (the user's decision 15. 12.): the stripes' colour and the car's number in the decals' drawer (out of the paint's menu, gone with N13):
     // a kit body: the stripes' row (auto, the garage's colours, none), a tap at once on the car and saved; the number by + and −, saved; a
