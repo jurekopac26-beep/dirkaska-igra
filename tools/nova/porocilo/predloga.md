@@ -534,6 +534,32 @@ Zahteva: vsaka stopnja naj ima jasno drugačen občutek, drift naj bo naraven in
 
 <!--P:Pomoč pri driftu: povzetek po stopnjah (na tipkah, ravna ploskev)-->
 
+### 7.4 Zavijanje in nadzorovan drift (16. 12.)
+
+Uporabnik je po vožnji na Hakone (suho, avto `rally`, dva posnetka, ki nista v repozitoriju) sporočil, da avto premalo zavija in premalo drsi. Posnetka kažeta, da je avto vozil na meji oprijema gum (Visoka pomoč: bočni pospešek p90 1,09 g, največji zdrs karoserije 10,4°; nad 0,95 g je drsela bolj sprednja os, p50 5,2° proti 4,2° zadaj). Več oprijema zato ni rešitev. Vzrok je v ravnotežju osi: zadnje gume so imele pri vseh pogonih rezervo prečnega oprijema pred sprednjimi (`NV1.drv` `balR`), spust plina pa prenese naprej le okoli 4 % obremenitve, zato zadnja os ni popustila in avto se je ob spustu plina, zavori v ovinek ali plinu premalo zasukal.
+
+**Sprememba (samo nova fizika na suhem, `js/core.js`):** vsak pogon in tovornjak dobi drugo, lastno ravnotežje `balS` (delež zadnjih gum brez stabilizacijske pomoči): FF 1,00 → 0,97, FR 1,04 → 1,00, AWD 1,04 → 0,97, MR 1,06 → 1,03, RR 1,08 → 1,05, tovornjak 1,12 → 1,08. Velja za Srednjo in Nizko pomoč (`NV1A` `bal`); Visoka pomoč, ki jo uporabljajo tudi vsi avti AI, drži avto na prejšnjem `balR` in je nespremenjena. Ravnotežje velja prečno; vzdolžno ga zadnje gume dobijo šele z zasukom volana ali bočnim drsenjem kolesa (isti mehanizem kot v slogu Drseč), zato sta pospešek in zavorna pot v ravni črti enaka kot prej. Ni skupnega množilnika: vsak pogon ima svojo vrednost, razredi gum in avti ohranijo svoj oprijem.
+
+Rep ven v stopinjah, slog Običajen, 110 km/h, ravna ploskev, Visoka/Srednja/Nizka, prej → potem (`tools/nova/v1-meritve.js --del ravnina,drsenje,flota`; surovo `surovo/Z-prej.json.gz` in `surovo/Z-potem.json.gz`):
+
+| Avto | Pogon | Spust plina | Plin v ovinku | Zavora v ovinek | Največji bočni (g) |
+|---|---|---|---|---|---|
+| `pico` | FF | 4,2/4,3/5,2 → 4,2/4,8/10,9 | 3,8/3,4/3,2 → 3,8/3,6/3,4 | 3,8/3,5/3,0 → 3,8/3,7/3,4 | 0,987/0,997/1,008 → 0,987/0,996/1,008 |
+| `kaze` | FR | 3,5/3,6/4,1 → 3,5/4,1/9,2 | 4,5/8,8/21,4 → 4,5/9,5/22,8 | 3,7/8,5/21,0 → 3,7/9,2/22,2 | 1,042/1,061/1,079 → 1,042/1,061/1,080 |
+| `vortex` | AWD | 3,3/3,4/3,9 → 3,3/4,4/10,3 | 3,7/4,1/7,3 → 3,7/6,3/12,5 | 3,4/6,7/13,4 → 3,4/7,9/15,8 | 1,102/1,121/1,137 → 1,102/1,121/1,137 |
+| `rally` | AWD | 3,4/3,5/4,0 → 3,4/4,5/10,4 | 4,2/5,3/10,1 → 4,2/7,9/13,9 | 4,0/6,4/11,0 → 4,0/7,9/11,7 | 1,102/1,121/1,137 → 1,102/1,120/1,137 |
+| `tiger` | FR | 2,0/2,1/2,4 → 2,0/2,4/2,9 | 2,9/7,1/18,4 → 2,9/7,8/19,6 | 1,8/6,5/18,3 → 1,8/7,1/19,5 | 1,579/1,604/1,621 → 1,579/1,604/1,624 |
+| `formula` | MR | 0,7/0,8/0,8 → 0,7/0,9/1,0 | 2,6/6,5/17,4 → 2,6/6,9/18,1 | 0,0/3,8/18,4 → 0,0/5,4/19,5 | 1,962/1,991/1,996 → 1,962/1,991/1,998 |
+| `titan` | FR, tovornjak | 3,5/3,6/4,0 → 3,5/4,0/4,5 | 4,9/9,0/22,0 → 4,9/9,6/23,1 | 5,2/8,7/21,6 → 5,2/9,3/22,5 | 0,783/0,797/0,812 → 0,783/0,798/0,816 |
+
+- Podkrmarjenje na meji (razlika drsnih kotov spredaj minus zadaj, Srednja/Nizka): `rally` 2,03/2,69° → 1,59/2,19°, `kaze` 1,87/2,50° → 1,59/2,11°, `pico` 2,39/3,07° → 2,19/2,78°, `formula` 1,16/1,59° → 1,01/1,43°. Vsi avti ostanejo rahlo podkrmarjeni (vrednost nad 0), nobeden se v teh manevrih ni zavrtel.
+- Razlike med vozili ostanejo: avta s pogonom na vsa kolesa se ob spustu plina zasukata najbolj in na plinu zmerno, zadnji pogon drsi predvsem na plinu, sprednji samo ob spustu plina, dirkalna avta z velikim oprijemom in tovornjak se ob spustu plina zasukajo malo (2,9°, 1,0° in 4,5° na Nizki).
+- Flota (68 avtov, pomoč Srednja): zavorna pot s 100 km/h in pospešek do 100 km/h enaka kot prej pri vseh; največji bočni pospešek pri 100 km/h se spremeni za največ 0,015 g.
+- Zavrnjeni poskusi (vsi izmerjeni): zahteva volana po trenutni obremenitvi osi (krivina po spustu plina ×1,216 → ×1,226, drsenje na plinu v slogu Drseč 11,9 → 9,0°); isto ravnotežje za vse stopnje, torej tudi za AI (`surovo/Z-vse-stopnje.json.gz`: `tests/nova1.test.js` 34/36, razlika med Srednjo in Visoko pri plinu v ovinku premajhna in podlage `gozdar` 0,131 > 0,12; `tests/nova.test.js` 40/41, dirka z 30 dotiki ob pragu 29); polovica novega ravnotežja za igralca na Visoki (`surovo/Z-visoka-pol.json.gz`: samo +0,3 do +0,4° zasuka in podlage `gozdar` 0,125 > 0,12). Prva izvedba za Srednjo in Nizko je zmanjšala tudi vzdolžni oprijem v ravni črti (pospešek do 100 km/h pri zadnjem pogonu povprečno +0,20 s); to sem odpravil pred potrditvijo.
+- Omejitev: igralec z Visoko pomočjo razlike ne občuti; za več zasuka in drsenja izbere Srednjo ali Nizko pomoč ali slog Drseč. Vožnje človeka po spremembi še ni; posnetka sta nastala pred njo.
+- Testi po spremembi (16. 12., nič z `--update`): `nova1` 36/36, varovalo 13/13, golden 546/546, `races` v redu, `nova` 41/41 (dirki z enakim številom dotikov kot pred spremembo: 30 in 20), `cisterna` 21/21, `zrcalni` 22/22, `shards` 18/18, `oblika-avta` 12/12, `stamp --check` v redu, `npm run test:related` 39 od 39; brskalniški `nova` 30/30, `cisterna` 16/16, `zrcalni` 17/17, `repro` 6/6, `padec` 34/34; zmogljivost 88/89 (rdeča `gneca-spa`, 243 > 238 klicev risanja, enako kot pred spremembo in na `main`).
+- Ni ponovljeno: dirke s tekmeci (`tools/nova/v1-tekmeci.js`), ker Visoka pomoč, ki jo vozijo avti AI, ostane na isti poti kode (golden enak, dotiki v dirkah `tests/nova.test.js` enaki); ročna vožnja po spremembi.
+
 ## 8. Podlage
 
 Oprijem se računa za vsako kolo posebej po podlagi pod njim; ob prehodu sledi novi podlagi zvezno, na relaksacijski dolžini gume (1.6). Razmerja podlag so obstoječa in nespremenjena (`CSSURF`): bočni oprijem robnika je {{SURF(1, 'lat')}} × {{f(C.NVK.kerbLat)}}, trave {{SURF(2, 'lat')}} in peska {{SURF(3, 'lat')}} asfaltnega, vzdolžni pa {{SURF(1, 'tr')}}, {{SURF(2, 'tr')}} in {{SURF(3, 'tr')}}. Avta s slick gumami (TIGER GT, FORMULA ORKAN) imata na travi in pesku še manj oprijema (pravilo v 1.6), zato je delež asfalta po tabeli pri šestih avtih: robnik {{f(COEFn('pico', 1))}}, trava {{COR(2)}}, pesek {{COR(3)}}.

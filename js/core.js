@@ -2518,12 +2518,14 @@ const Core = (function () {
       formula: { am: [1.90, 1.98], mu: [1.80, 1.98], aF: 4.5, aR: 4.2, tail: 0.72, n: 0.14, h: 0.30, tau: 0.04, sig: 0.28, kx: 1.10 },   // slicks and big wings: single-seaters, prototypes
       classic: { am: [1.48, 1.63], mu: [0.88, 1.00], aF: 8.5, aR: 7.5, tail: 0.80, n: 0.12, h: 0.54, tau: 0.12, sig: 0.50, kx: 1.05 },
       offroad: { am: [1.55, 1.70], mu: [0.80, 0.92], aF: 9.0, aR: 8.0, tail: 0.82, n: 0.10, h: 0.70, tau: 0.14, sig: 0.55, kx: 1.05 },
-      truck:   { am: [1.00, 1.50], mu: [0.76, 0.90], aF: 8.0, aR: 7.0, tail: 0.80, n: 0.10, h: 0.95, tau: 0.18, sig: 0.60, kx: 1.05, balR: 1.12, rs: 0.55 },
+      truck:   { am: [1.00, 1.50], mu: [0.76, 0.90], aF: 8.0, aR: 7.0, tail: 0.80, n: 0.10, h: 0.95, tau: 0.18, sig: 0.60, kx: 1.05, balR: 1.12, balS: 1.08, rs: 0.55 },
     },
     // per drive: balR the rear tyres' side grip against the fronts' (the more of the weight and of the drive the rear carries, the wider
     // its tyres), rs the front's share of the roll stiffness (the stiffer end takes more of the load moved across and gives first: the
     // usual 55 to 60 %, a front-driven car more)
-    drv: { FF: { balR: 1.0, rs: 0.62 }, FR: { balR: 1.04, rs: 0.57 }, AWD: { balR: 1.04, rs: 0.58 }, MR: { balR: 1.06, rs: 0.55 }, RR: { balR: 1.08, rs: 0.54 } },
+    drv: { FF: { balR: 1.0, balS: 0.97, rs: 0.62 }, FR: { balR: 1.04, balS: 1.0, rs: 0.57 }, AWD: { balR: 1.04, balS: 0.97, rs: 0.58 }, MR: { balR: 1.06, balS: 1.03, rs: 0.55 }, RR: { balR: 1.08, balS: 1.05, rs: 0.54 } },
+    // (balS: the rear tyres' share with the stability aid off, the middle and low levels of the aids, NV1A bal: the rear axle keeps less in
+    // hand, so a lift off the throttle, a brake into the corner or the power turn the car in; balR is what the high level's aid holds it at)
     vRef: 4,           // below this speed along the wheel (m/s) the slip counts against this speed: the tyre's stiffness stays finite at a crawl
     vMinA: 2,          // the same for the slip angle (m/s)
     tMax: 3,           // the largest side slip the tyre's lag follows (the tangent of the slip angle: a tyre almost fully sideways)
@@ -2596,8 +2598,8 @@ const Core = (function () {
   // absMin the least share of the pressure (nizka: a coarse ABS that lets a wheel lock for a moment and only ends a long lock-up: the
   // keys' and the touch pedals' brake is all or nothing, with no ABS at all every stop would be four locked wheels)
   const NV1A = [
-    { x0: 0.03, G: 0.2,  Gf: 0.6, tg: 0.9, fo: 1.05, yo: 0.12, yf: 0.3, rr: 1.30, fx: 2.6,  att: 0.55, k: 25, kM: 2.0, tc: 2.6,  tcB: 0.6,  tc0: 1.2,  tcB0: 0.3, ty: 0.2, absR: 2.4,  absA: 1.2, absDn: 14, absUp: 7, absMin: 0.25 },    // nizka
-    { x0: 0.02, G: 0.45, Gf: 0.8, tg: 0.5, fo: 1.05, yo: 0.12, yf: 0.6, rr: 1.12, fx: 1.5,  att: 0.28, k: 45, kM: 4.0, tc: 1.35, tcB: 0.3,  tc0: 1.05, tcB0: 0.2, ty: 0.6, absR: 1.35, absA: 0.9, absDn: 25, absUp: 9, absMin: 0.15 },   // srednja
+    { bal: 1, x0: 0.03, G: 0.2,  Gf: 0.6, tg: 0.9, fo: 1.05, yo: 0.12, yf: 0.3, rr: 1.30, fx: 2.6,  att: 0.55, k: 25, kM: 2.0, tc: 2.6,  tcB: 0.6,  tc0: 1.2,  tcB0: 0.3, ty: 0.2, absR: 2.4,  absA: 1.2, absDn: 14, absUp: 7, absMin: 0.25 },    // nizka
+    { bal: 1, x0: 0.02, G: 0.45, Gf: 0.8, tg: 0.5, fo: 1.05, yo: 0.12, yf: 0.6, rr: 1.12, fx: 1.5,  att: 0.28, k: 45, kM: 4.0, tc: 1.35, tcB: 0.3,  tc0: 1.05, tcB0: 0.2, ty: 0.6, absR: 1.35, absA: 0.9, absDn: 25, absUp: 9, absMin: 0.15 },   // srednja
     { cs: 0.90, yf: 1.0, rr: 1.00, fx: 1.15, att: 0.05, k: 60, kM: 6.0, tc: 0.95, tcB: 0.15, ty: 1.0, absR: 1.35, absA: 0.9, absDn: 25, absUp: 9, absMin: 0.1 },    // visoka (the AI's)
   ];
   // a tyre's force at combined slip r (in peak slips; the share of the peak force): a quarter sine up to the peak, then an exponential
@@ -2626,7 +2628,7 @@ const Core = (function () {
     const dFq = Math.min(rs * kL, zF), dRq = Math.min(kL - dFq, zR);
     return {
       key, am: P.amax, m: M, mu, kx: S.kx, tail: S.tail, n: S.n, tau: S.tau, sig: S.sig, h,
-      aF: S.aF * R, aR: S.aR * R, tF: Math.tan(S.aF * R), tR: Math.tan(S.aR * R), balR: S.balR || D.balR, rs,
+      aF: S.aF * R, aR: S.aR * R, tF: Math.tan(S.aF * R), tR: Math.tan(S.aR * R), balR: S.balR || D.balR, balS: S.balS || D.balS, rs,
       bias: clamp(M.b / L + mu * S.kx * h / L + T.biasF, 0.55, 0.85),
       mwU: T.mwU * M.mass, mwD: T.mwU * M.mass + T.mwD * M.mass / (M.drive === 'AWD' ? 4 : 2),
       vC: Math.max(4, (M.ev ? 0.4 : 0.7) * M.redline / (M.gears[0] * M.final * 9.5493) * M.rw),
@@ -4056,7 +4058,7 @@ const Core = (function () {
       const kq = this.tl ? tlKing(this) : 0, xk = kq ? this.tl.D.kp[0] : 0;   // (a semi-trailer's kingpin presses its tractor's axles down, the rear most: tlKing, as in _nova; the front axle keeps a tenth of its own at least)
       const zF = 0.5 * G * gA * Math.max(0.1 * m * b, m * b + kq * (xk + b)) / L, zR = 0.5 * G * gA * (m * a + kq * (a - xk)) / L, zN = 0.25 * G * (m + kq);   // a front and a rear wheel's load at rest (with the wings' press), and the load the tyres' numbers are given at: a quarter of the weight
       const lsF = Math.min(T.lsMax, Math.pow(zF / zN, -C.n)), lsR = Math.min(T.lsMax, Math.pow(zR / zN, -C.n));
-      const balR = sld ? Math.min(C.balR, sld.rho * lsF * C.qF / (lsR * C.qR)) : C.balR;   // the rear tyres' share of the grip: the car's own, in the sliding style no more than sld.rho of what the front axle holds in a steady corner
+      const bal0 = NA.bal ? C.balR + (C.balS - C.balR) * NA.bal : C.balR, balR = sld ? Math.min(bal0, sld.rho * lsF * C.qF / (lsR * C.qR)) : bal0;   // the rear tyres' share of the grip: the car's own, in the sliding style no more than sld.rho of what the front axle holds in a steady corner
       if (!N.on) { f[20] = 0; f[21] = 0; f[24] = 0; f[23] = beta; f[25] = 0; f[26] = Math.max(thr, bF); }
       // (what the hands go by: how fast the body's slip grows, lagged over T.tHd, and whether a pedal feeds the slide: up at once, T.tPd,
       // down over the level's own time, tg)
@@ -4070,10 +4072,10 @@ const Core = (function () {
       // (the sliding style's rear tyres hold less, balR: across always, along only once the car is steered or the wheel slides sideways,
       // taken in the wheels' loop below; here, and so on a straight, they hold the car's own along: the style costs nothing at the start
       // or on the brakes. kxS: the car's own rear grip over the style's)
-      const kxS = sld ? C.balR / balR : 1;
+      const kxS = C.balR / balR, kxO = kxS !== 1;   // (kxO: the same for the level's own share, NV1A bal)
       for (let k = 0; k < 4; k++) {   // each tyre's peak force along and across (N): its grip falls gently as its load grows (C.n), a lightly loaded one gains T.lsMax at most
         const z = ZL[k], q = C.mu * wg * Math.min(T.lsMax, Math.pow(Math.max(z, 1) / zN, -C.n)) * z * (k > 1 ? balR : 1);
-        CY[k] = q * LT[k]; CX[k] = (sld && k > 1 ? q * kxS : q) * C.kx * TR[k]; f[12 + k] = z; sCX += CX[k]; sCY += CY[k];
+        CY[k] = q * LT[k]; CX[k] = (kxO && k > 1 ? q * kxS : q) * C.kx * TR[k]; f[12 + k] = z; sCX += CX[k]; sCY += CY[k];
       }
       // ---- the demand: a path rate (the steer x its cap, as cs), and the wheels turned as far as the car's steady model needs for it ----
       const v = Math.max(spd, 0.5);
@@ -4164,7 +4166,7 @@ const Core = (function () {
           else {   // (the same, its limit from the straight's, tc0 and tcB0, to the level's own as the steer or this wheel's side slip grows)
             const mT = Math.max(tcM, Math.min(1, Math.abs(sy) / T.tcY)), tW = nv1Tc(NA, sld && !front ? sld.tc : 1, mT);
             W[11] = Math.sqrt(Math.max(T.tcMin * T.tcMin, tW * tW - (NA.ty * sy) * (NA.ty * sy))); W[12] = NA.tc0 ? NA.tcB0 + (NA.tcB - NA.tcB0) * mT : NA.tcB;
-            if (sld && !front) { const cq = 1 + (1 / kxS - 1) * mT; W[3] *= cq; W[4] *= cq; }   // (the sliding style's rear tyres: along too they hold the style's share by the same measure, the steer or this wheel's side slip)
+            if (kxO && !front) { const cq = 1 + (1 / kxS - 1) * mT; W[3] *= cq; W[4] *= cq; }   // (the sliding style's rear tyres: along too they hold the style's share by the same measure, the steer or this wheel's side slip)
           }
           W[13] = C.tail;
           if (sld && !front) { const sk = HN.kd * Math.abs(sy); if (sk > W[11]) W[11] = sk; }   // (the sliding style: a rear wheel already sliding sideways keeps its spin, the throttle holds the slide; front driven wheels would only push wide)
