@@ -59,10 +59,17 @@ try {
   // 2. the foam at the shore: Livorno's shore of the Ligurian Sea seen from above (the shore band drawn, then hidden: the band adds the white of the foam and the surf)
   await startTrack(page, 'livorno');
   await page.evaluate(() => window.__game.pause());
-  const white = (band) => page.evaluate((band) => {
-    let B = null; Render.world.root.traverse(o => { if (o.isMesh && o.geometry.attributes.shore) B = o; });
-    const a = B.geometry.attributes.shore, p = B.geometry.attributes.position, P = window.__game.race.player; let best = null;
-    for (let i = 0; i < a.count; i++) if (Math.abs(a.getX(i)) < 2.5) { const d = Math.hypot(p.getX(i) - P.x, p.getZ(i) - P.z); if (!best || d < best.d) best = { d, x: p.getX(i), y: p.getY(i), z: p.getZ(i) }; }
+  // (points along the waterline of every shore band, the nearest first: Livorno has many bands, along the sea and the ponds, the last one built
+  // km away, and where the shore is armoured with rocks or walled the band lies under them: the first of the nearest sixteen where the foam shows)
+  const spots = await page.evaluate(() => {
+    const P = window.__game.race.player, out = [];
+    Render.world.root.traverse(o => { if (!o.isMesh || !o.geometry.attributes.shore) return; const a = o.geometry.attributes.shore, p = o.geometry.attributes.position, c = [];
+      for (let i = 0; i < a.count; i++) if (Math.abs(a.getX(i)) < 1.5) c.push({ d: Math.hypot(p.getX(i) - P.x, p.getZ(i) - P.z), x: p.getX(i), y: p.getY(i), z: p.getZ(i), uuid: o.uuid });
+      c.sort((u, v) => u.d - v.d); for (let k = 0; k < c.length && k < 400; k += 40) out.push(c[k]); });   // (every 40th of a band's nearest 400)
+    return out.sort((a, b) => a.d - b.d).slice(0, 16);
+  });
+  const white = (band, best) => page.evaluate(([band, best]) => {
+    const B = Render.world.root.getObjectByProperty('uuid', best.uuid), P = window.__game.race.player;
     B.visible = band;
     // (the foam comes and goes with the waves, and the water's clock runs on through every track loaded before: the mean of four phases of a wave cycle)
     const dy = Render.world.dyn, wt = dy.water; if (wt) dy.water = null;
@@ -76,9 +83,10 @@ try {
     }
     Render.setShot(null); B.visible = true; if (wt) dy.water = wt;
     return +(n / px).toFixed(4);
-  }, band);
-  const w1 = await white(true), w0 = await white(false);
-  T.check('Livorno: the foam and the surf white at the shore (the shore band drawn vs hidden)', w1 > w0 + 0.01, JSON.stringify({ with: w1, without: w0 }));
+  }, [band, best]);
+  const foam = [];
+  for (const sp of spots) { const w1 = await white(true, sp), w0 = await white(false, sp); foam.push({ d: Math.round(sp.d), with: w1, without: w0 }); if (w1 > w0 + 0.01) break; }
+  T.check('Livorno: the foam and the surf white at the shore (the shore band drawn vs hidden, at the nearest open shore)', foam.some(f => f.with > f.without + 0.01), JSON.stringify(foam));
 
   // 3. the water mirrors the race's sky: at night a dark one
   const sky = () => page.evaluate(() => { const c = World.waterSky.top.value; return +((c.r + c.g + c.b) / 3).toFixed(3); });
