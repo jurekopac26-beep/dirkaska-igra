@@ -5,8 +5,8 @@
 1. Veja: `physics-test-v1` (testna stran https://physics-test-v1.dirkaska-test.workers.dev, nova fizika z `/nova`; objavljena koda f1b29d3)
 2. PR: ni (osnutek samo na izrecno zahtevo uporabnika; nikoli »Ready for review« ali združitev v `main`)
 3. Narejeno: tretja odobritev (15. 12.): lasten profil igralca tudi v koloni letečega starta (9a17689) in novo merilo kroga avtopilota na Bathurstu v `tests/nova.test.js` (9dcaf50); meritve, vsi testi ponovljeni, poročilo 9.6
-4. Naslednje: nič odprtega; po vsaki spremembi kode ponovna objava (`tools/nova/testna-stran/objavi.sh --objavi`, nato `smoke.js <naslov>` in `sw-check.js <naslov> <mapa>/site`; skripti imata privzeti stari naslov, zato naslov vedno podaj)
-5. Odprte odločitve: predlogi iz razdelka 14 poročila (novo merilo kroga na Bathurstu je uporabnik potrdil 16. 12.)
+4. Naslednje: naloga 16. 12. »avto na Hakone premalo zavija in premalo drifta« (analiza spodaj, razdelek »Zavijanje in drift«); koda igre še nespremenjena, čaka odločitev o ravnotežju osi; po vsaki spremembi kode ponovna objava (`tools/nova/testna-stran/objavi.sh --objavi`, nato `smoke.js <naslov>` in `sw-check.js <naslov> <mapa>/site`; naslov vedno podaj)
+5. Odprte odločitve: ali smem zmanjšati rezervo oprijema zadnje osi po pogonih (`NV1.drv` `balR`), kar spremeni tudi avte AI; predlogi iz razdelka 14 poročila
 
 ## Stanje
 - Koda igre (9a17689): v `Race._prof` dobi z novo fiziko na suhem lasten profil (`nv1Prof`) tudi igralčev avto, od 9a17689 tudi v koloni letečega starta (zadržanja `_nv1H` ni več). V `tools/nova/v1-tekmeci.js` sta različici `brezIgr` (igralec na profilu dirke) in `brez`; različice `igr` ni več.
@@ -26,3 +26,11 @@
 
 ## Odprto vprašanje
 Ni odprtega vprašanja.
+
+
+## Zavijanje in drift (16. 12., analiza; koda nespremenjena)
+- Posnetka uporabnika (Hakone, suho, avto `rally`, nista v repozitoriju): z Visoko pomočjo največji zdrs karoserije 10,4°, bočni pospešek p90 1,09 g, nad 0,95 g drs spredaj p50 5,2° in zadaj 4,2°, 9 izletov s ceste, zaviral v 43 od 326 vzorcev v ovinku; z Nizko zdrs do 30,3°, drs zadaj p50 12,5°, bočni p90 0,94 g, 11 izletov. Avto vozi na meji oprijema gum (model: 1,10–1,12 g pri 60–160 km/h), vstopne hitrosti 110–125 km/h.
+- Izhodišče modela za `rally` (`v1-meritve.js --del ravnina,drsenje`, 528fec9): slog Običajen, rep ven pri spustu plina 3,4/3,5/4,0° (Visoka/Srednja/Nizka, 110 km/h), zamah volana 2,8/2,5/2,3°, plin 4,2/5,3/10,1°, zavora v ovinek 4,0/6,4/11,0°; ravnotežje na meji +1,76/+2,03/+2,69° (sprednja os popusti prva); zahteva volana je omejena s sprednjo osjo, zato `rr` pri teh avtih ne deluje.
+- Poskus A (zahteva volana po trenutni obremenitvi osi naprej/nazaj): zavrnjen; krivina po spustu plina ×1,216 → ×1,226, drsenje na plinu v slogu Drseč 11,9 → 9,0°. Umaknjeno.
+- Poskus B (začasno, umaknjeno): `NV1.drv.AWD.balR` 1,04 → 0,96: Nizka spust 4,0 → 10,6°, plin 10,1 → 14,3° (bočni 0,88 → 1,02 g), zamah 2,3 → 3,2°; Srednja spust 3,5 → 6,2°, plin 5,3 → 8,1°; Visoka spust 3,4 → 4,3°, največji bočni 1,102 → 1,090 g, ravnotežje +1,76 → +1,19°; brez zavrtitve. Pri 1,00 približno polovica učinka. Vzrok: zadnja os ima pri `rally` okoli 11 % rezerve (`balR` 1,04 × razmerje oprijema osi), prenos obremenitve ob spustu plina premakne okoli 4 %.
+- Še neizmerjeno: drugi pogoni in razredi (FR, MR, RR, FF, GT, formula, tovornjak), krogi AI in profili tekmecev po spremembi ravnotežja, testi. Surovi izpisi poskusov so samo v delovni mapi seje (niso v repozitoriju).
