@@ -16,7 +16,7 @@ if (!out) { console.log('node tools/atlas-posnetek.mjs <out.webp> [--novo] [--me
 const srv = await serve(), browser = await launch();
 const U = { motor: 0, gume: 0, zavore: 0, aero: 0 };
 try {
-  const { page, errors } = await openGame(browser, srv.base + '/index.html' + (opt('--pokoncno') ? '?atlas-pokoncno=' + opt('--pokoncno') : ''), { quality: 'normal', shadows: 0, camera: 'chase', track: 'jezero', car: 0 }, args.includes('--telefon') ? { width: 390, height: 845 } : { width: 1920, height: 1080 }, { menu: true });   // (--telefon: an upright phone; --pokoncno <a|b|c>: a proposed upright layout)
+  const { page, errors } = await openGame(browser, srv.base + '/index.html' + (opt('--pokoncno') ? '?atlas-pokoncno=' + opt('--pokoncno') : ''), { quality: 'normal', shadows: 0, camera: 'chase', track: 'jezero', car: 0 }, args.includes('--telefon') ? { width: 390, height: 845 } : { width: 1920, height: 1080 }, { menu: true });   // (--telefon: an upright phone; --pokoncno <a|b|c|n>: a proposed upright layout)
   const reload = async (save) => { await page.evaluate((j) => localStorage.setItem('tdgp-career', JSON.stringify(j)), save); await page.reload(); await page.waitForFunction(() => window.__game && window.Menu && Menu.ready && document.getElementById('menu-host').shadowRoot, null, { timeout: 120000 }); };
   let save = { v: 2, on: true, money: 50900, earned: 0, races: 0, wins: 0, cars: ['pico'], upg: { pico: U }, pot: { stopnja: 1, pokali: {}, cilji: {}, prve: [], km: {} } };
   await reload(save);
@@ -45,7 +45,7 @@ try {
     : `from PIL import Image\nImage.open(${JSON.stringify(png)}).convert('RGB').save(${JSON.stringify(path.resolve(out))},quality=84)`;
   execFileSync('python3', ['-I', '-c', py]);
   fs.rmSync(png, { force: true });
-  console.log(JSON.stringify({ out, calls: r.calls, tris: r.tris, verts: r.verts, geo: r.geo, frames: r.frames, ms: Date.now() - t0, errors: errors.slice(0, 3) }));
+  console.log(JSON.stringify({ out, calls: r.calls, tris: r.tris, verts: r.verts, geo: r.geo, fitd: r.fitd, frames: r.frames, ms: Date.now() - t0, errors: errors.slice(0, 3) }));
 } finally {
   await browser.close();
   await srv.close();
