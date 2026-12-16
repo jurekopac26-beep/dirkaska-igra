@@ -49,27 +49,49 @@ body{color:var(--ink);font:16px/1.4 Inter,system-ui,sans-serif;overflow-x:clip}
 .st{color:#5b6b82;letter-spacing:2px}
 .open{position:absolute;right:12px;bottom:14px;width:96px;height:44px;border-radius:13px;background:linear-gradient(#ffe066,#ffc21a 55%,#f0a800);border:1.5px solid #fff1a8;box-shadow:0 0 10px rgba(255,200,40,.5),0 3px 0 #b77a00;
  display:flex;align-items:center;justify-content:center;gap:8px;color:#1a1300;font-weight:900;font-style:italic;font-size:18px}
-/* podrobnosti */
-.sh{position:fixed;inset:0;z-index:5;display:flex;align-items:flex-end;justify-content:center;background:rgba(2,6,12,.6)}
-.pn{width:100%;max-width:430px;max-height:88vh;overflow:auto;background:#0f1e33;border-radius:24px 24px 0 0;border-top:2px solid var(--c);padding:0 0 calc(18px + env(safe-area-inset-bottom,0px))}
-.ph2{position:relative;height:150px;overflow:hidden}
+/* podrobnosti: celozaslonski pogled pokala */
+.sh{position:fixed;inset:0;z-index:5;display:flex;justify-content:center;background:#050b14}
+.pn{width:100%;max-width:430px;height:100%;overflow:auto;background:var(--bg);display:flex;flex-direction:column;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+.ph2{position:relative;height:178px;flex:none;overflow:hidden;border-bottom:2px solid var(--c);box-shadow:0 2px 14px color-mix(in srgb,var(--c) 45%,transparent)}
 .ph2 .art{inset:0}
-.ph2 .fade{height:90px}
-.x{position:absolute;right:12px;top:12px;width:44px;height:44px;border-radius:12px;border:0;background:rgba(8,18,34,.85);color:#fff;font-size:22px;font-weight:800;cursor:pointer}
-.pt{position:absolute;left:16px;bottom:10px;right:16px}
-.pt .nm{font-size:24px}
-.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px 16px 4px}
-.sum div{background:#15284299;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:8px 10px}
-.sum b{display:block;font-size:20px;font-weight:900;font-style:italic}
-.sum span{font-size:13px;color:var(--mut)}
-.rows{list-style:none;padding:8px 16px 0}
-.rows li{display:grid;grid-template-columns:28px 40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.08)}
-.rows .n{width:28px;height:28px;border-radius:8px;background:#1b3150;display:grid;place-items:center;font-weight:900;font-style:italic;font-size:14px}
-.rows .flag{width:40px;height:28px}
-.rows .tn{font-weight:800;font-size:15px;line-height:1.2}
-.rows .tl{font-size:13px;color:var(--mut)}
-.rows .km{font-weight:900;font-style:italic;font-size:16px;white-space:nowrap}
-.go{display:flex;margin:16px 16px 0;height:54px;width:calc(100% - 32px);border-radius:16px;border:2px solid #fff1a8;background:linear-gradient(#ffe066,#ffc21a 55%,#f0a800);box-shadow:0 0 14px rgba(255,200,40,.5),0 4px 0 #b77a00;
+.ph2 .art .a1{width:52%;top:14%}.ph2 .art .a2{width:38%;top:26%}.ph2 .art .a3{width:30%;top:40%;left:40%}
+.ph2 .fade{height:110px}
+.ph2 .top{right:64px;top:14px}
+.x{position:absolute;right:12px;top:12px;width:44px;height:44px;border-radius:12px;border:1.5px solid rgba(255,255,255,.25);background:rgba(8,18,34,.85);color:#fff;font-size:24px;font-weight:800;cursor:pointer}
+.pt{position:absolute;left:16px;bottom:12px;right:16px;display:flex;gap:10px}
+.pt .nm{font-size:25px}
+.pt .ln{width:4px;border-radius:2px;background:var(--c);transform:skewX(-12deg);box-shadow:0 0 6px var(--c);flex:none}
+.meta{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-top:6px;font-style:italic;font-weight:600;font-size:13px;color:#d5deea}
+.meta .badge{margin:0;height:26px;font-size:13px}
+.stars{color:var(--gold);letter-spacing:1px;font-style:normal;font-size:15px}
+.stars .o{color:#4a5a72}
+.rows{list-style:none;padding:6px 16px 0;margin:0}
+.rows li{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+.th{position:relative;width:62px;height:46px;border-radius:10px;overflow:hidden;background:linear-gradient(var(--s1),var(--s2));border:1.5px solid rgba(255,255,255,.18)}
+.th img{position:absolute;width:120%;left:-10%;top:-4%}
+.th .n{position:absolute;left:3px;top:3px;min-width:18px;height:18px;border-radius:6px;background:rgba(8,18,34,.85);font-weight:900;font-style:italic;font-size:12px;display:grid;place-items:center;padding:0 3px}
+.rows li.lk .th img{filter:grayscale(.7) brightness(.6)}
+.tn{display:flex;align-items:center;gap:7px;font-weight:800;font-size:15px;line-height:1.2}
+.tn .flag{width:26px;height:18px;border-radius:4px;border-width:1px}
+.tn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tl{font-size:13px;color:var(--mut);margin-top:3px;font-style:italic;font-weight:600}
+.tl b{color:#fff;font-weight:800}
+.rs{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.lock{width:30px;height:30px;border-radius:9px;background:#15284a;display:grid;place-items:center;border:1px solid rgba(255,255,255,.12)}
+.car{margin:12px 16px 0;border-radius:16px;background:#12233b;border:1.5px solid rgba(255,255,255,.1);padding:10px 12px 10px}
+.car .hd{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px;color:var(--mut)}
+.car .hd .cls{font-size:13px;padding:2px 8px}
+.car .hd .own{margin-left:auto;font-size:12px;font-weight:600;font-style:italic}
+.pick{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:6px;margin-top:2px}
+.ar{width:44px;height:44px;border-radius:12px;border:1.5px solid rgba(255,255,255,.2);background:#1b3150;display:grid;place-items:center;cursor:pointer}
+.cv{text-align:center}
+.cv .im{height:84px;display:grid;place-items:center}
+.cv img{height:84px;filter:drop-shadow(0 6px 6px rgba(0,0,0,.45))}
+.cv .mn{font-weight:900;font-style:italic;font-size:18px;line-height:1}
+.dots{display:flex;justify-content:center;gap:7px;margin-top:7px}
+.dots button{width:18px;height:18px;border-radius:50%;border:2px solid rgba(255,255,255,.25);padding:0;cursor:pointer}
+.dots button.on{border-color:#fff;box-shadow:0 0 0 2px var(--c)}
+.go{display:flex;margin:12px 16px 0;height:54px;width:calc(100% - 32px);flex:none;border-radius:16px;border:2px solid #fff1a8;background:linear-gradient(#ffe066,#ffc21a 55%,#f0a800);box-shadow:0 0 14px rgba(255,200,40,.5),0 4px 0 #b77a00;
  align-items:center;justify-content:center;gap:10px;color:#1a1300;font:900 italic 22px Inter,sans-serif;cursor:pointer}
 [hidden]{display:none!important}
 .note{font-size:13px;color:#6f8098;text-align:center;margin:16px}
@@ -179,6 +201,9 @@ const E=[
  {s:4,n:'Mini Pacific Circuit Cup',k:'Mini cup',c:'Superšportni',r:[['hakone',1],['bathurst',4]]},
  {s:5,n:'Final · Grand Championship',k:'Final',c:'Dirkalni',r:[['spa',4],['sepang',5],['montreal',6],['riohondo',5],['bathurst',5],['tuzla',5],['lusail',5],['quezaltepeque',7]]}
 ];
+// avti razreda (imena iz Core.MODELS in js/cars; slike samo za PICO, barve brez črne)
+const CARS={Mali:['PICO TURBO','KOLIBRI','KUNA S','LEV KABRIO','LEV S','MIŠKA','OSA R','RAKETA 16V']};
+const PICO=[0,1,2,3,5,6,7],PC=['#e8282c','#f2f4f7','#1f6ee0','#f4c81a','#2fbf4a','#f58a12','#9b3fd6'];
 // Rio Hondo je v nalogi samo pri St.3 kot posamezna, Aguascalientes pri St.1.
 const pl=(n,a,b,c,d)=>{const m=n%100;return n+' '+(m===1?a:m===2?b:m===3||m===4?c:d)};
 const SN={1:'Stage 1',2:'Stage 2',3:'Stage 3',4:'Stage 4',5:'Final · Stage 5'};
@@ -204,16 +229,28 @@ E.forEach((e,i)=>{const c=C[e.c];
  </button>`});
 const L=document.getElementById('list');L.innerHTML=h;
 const S=document.getElementById('sheet');
-const show=i=>{const e=E[i],c=C[e.c];
+const lock=`<svg width="16" height="18" viewBox="0 0 16 18"><rect x="1.5" y="7.5" width="13" height="9.5" rx="2.5" fill="#7f92ad"/><path d="M4.5 8V5.5a3.5 3.5 0 0 1 7 0V8" fill="none" stroke="#7f92ad" stroke-width="2.2"/></svg>`;
+const st=n=>`<span class="stars">${'★'.repeat(n)}<span class="o">${'★'.repeat(3-n)}</span></span>`;
+const arw=d=>`<svg width="14" height="20" viewBox="0 0 22 30"><path d="${d?'M6 4l11 11L6 26':'M16 4 5 15l11 11'}" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+let car=0,col=0;
+const carView=c=>{const L=CARS[c]||[C[c][0]];const nm=L[car%L.length];const pic=nm==='PICO TURBO';
+ return `<div class="im">${pic?`<img src="c/pico-${PICO[col]}.webp" alt="">`:`<svg width="200" height="80" viewBox="0 0 200 80"><path d="M14 56c0-10 8-14 20-16l26-14c10-5 22-6 40-6 20 0 30 4 40 14l22 6c12 3 20 8 20 16v6H14z" fill="${PC[col]}"/><path d="M62 30l12-8h36c8 0 14 3 20 10z" fill="#bcd3ea" opacity=".9"/><circle cx="50" cy="62" r="12" fill="#2a3442"/><circle cx="150" cy="62" r="12" fill="#2a3442"/><circle cx="50" cy="62" r="5" fill="#c9d3df"/><circle cx="150" cy="62" r="5" fill="#c9d3df"/></svg>`}</div>
+ <div class="mn">${nm}</div><div class="dots">${PC.map((x,j)=>`<button data-col="${j}" class="${j===col?'on':''}" style="background:${x}" aria-label="Barva ${j+1}"></button>`).join('')}</div>`};
+const show=i=>{const e=E[i],c=C[e.c];const sky=`--s1:${c[2]};--s2:${c[3]}`;
  S.innerHTML=`<div class="pn" style="--c:${c[1]}" role="dialog" aria-modal="true" aria-label="${e.n}">
   <div class="ph2">${art(e)}<div class="top">${fls(e,8)}</div><button class="x" id="x" aria-label="Zapri">×</button>
-   <div class="pt"><div class="nm">${e.n}</div><div class="sb">${e.k} · ${SN[e.s]} <span class="cls" style="--c:${c[1]}">${c[0]}</span></div></div></div>
-  <div class="sum"><div><b>${fmt(km(e))}</b><span>km skupaj</span></div><div><b>${e.r.length}</b><span>${pl(e.r.length,'dirka','dirki','dirke','dirk').replace(/^\d+ /,'')}</span></div><div><b>${e.r.reduce((a,r)=>a+r[1],0)}</b><span>${pl(e.r.reduce((a,r)=>a+r[1],0),'krog','kroga','krogi','krogov').replace(/^\d+ /,'')}</span></div></div>
-  <ul class="rows">${e.r.map(([t,l],j)=>{const d=T[t];return `<li><div class="n">${j+1}</div><div class="flag"><img src="f/${d[2]}.svg" alt=""></div>
-   <div><div class="tn">${d[0]}, ${d[1]}</div><div class="tl">${pl(l,'krog','kroga','krogi','krogov')} × ${String(d[3]).replace('.',',')} km</div></div><div class="km">${fmt(d[3]*l)} km</div></li>`}).join('')}</ul>
-  <div class="sum" style="grid-template-columns:1fr"><div><span>Razred avtov</span><b style="font-size:18px;color:${c[1]}">${c[0]}</b></div></div>
+   <div class="pt"><div class="ln"></div><div><div class="nm">${e.n}</div>
+    <div class="meta"><span class="badge">${ic}${fmt(km(e))} km <span style="opacity:.7">·</span>${fl}${races(e)}</span>${e.k} · ${SN[e.s]} ${st(0)}</div></div></div></div>
+  <ul class="rows">${e.r.map(([t,l],j)=>{const d=T[t];const lk=j>0;return `<li class="${lk?'lk':''}"><div class="th" style="${sky}"><img src="t/${t}.webp" alt=""><div class="n">${j+1}</div></div>
+   <div><div class="tn"><div class="flag"><img src="f/${d[2]}.svg" alt=""></div><span>${d[0]}, ${d[1]}</span></div>
+   <div class="tl"><b>${String(d[3]).replace('.',',')} km</b> × ${pl(l,'krog','kroga','krogi','krogov')} · ${String(fmt(d[3]*l)).replace('.',',')} km</div></div>
+   <div class="rs">${lk?`<div class="lock" aria-label="Zaklenjeno">${lock}</div>`:st(0)}</div></li>`}).join('')}</ul>
+  <div class="car"><div class="hd">Avti: samo <span class="cls" style="--c:${c[1]}">${e.c}</span><span class="own">tvoj avto</span></div>
+   <div class="pick"><button class="ar" data-d="-1" aria-label="Prejšnji avto">${arw(0)}</button><div class="cv" id="cv">${carView(e.c)}</div><button class="ar" data-d="1" aria-label="Naslednji avto">${arw(1)}</button></div></div>
   <button class="go">START ${tr}</button></div>`;
- S.hidden=false;document.getElementById('x').onclick=close;S.querySelector('.go').onclick=close};
+ S.hidden=false;document.getElementById('x').onclick=close;S.querySelector('.go').onclick=close;
+ S.querySelector('.car').onclick=ev=>{const a=ev.target.closest('[data-d]'),d=ev.target.closest('[data-col]');const L=(CARS[e.c]||[1]).length;
+  if(a)car=(car+ +a.dataset.d+L)%L;else if(d)col=+d.dataset.col;else return;document.getElementById('cv').innerHTML=carView(e.c)}};
 const close=()=>{S.hidden=true;S.innerHTML=''};
 L.addEventListener('click',ev=>{const b=ev.target.closest('.card');if(b)show(+b.dataset.i)});
 S.addEventListener('click',ev=>{if(ev.target===S)close()});
