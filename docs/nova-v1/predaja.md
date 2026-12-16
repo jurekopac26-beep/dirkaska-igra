@@ -5,8 +5,14 @@
 1. Veja: `physics-test-v1` (testna stran https://physics-test-v1.dirkaska-test.workers.dev, nova fizika z `/nova`; objavljena koda: commit »Merilo kroga na Bathurstu« z dne 16. 12., z dvigom bočnega oprijema)
 2. PR: ni (osnutek samo na izrecno zahtevo uporabnika; nikoli »Ready for review« ali združitev v `main`)
 3. Narejeno: odobrena možnost B (16. 12.): bočni oprijem po razredih gum (`lat` v `NV1.cls`, `rally` 1,12 → 1,63 g), meritve pred/po, dirke s tekmeci, vsi testi, poročilo 7.5; nato z odobritvijo novo merilo kroga na Bathurstu v `tests/nova.test.js` (1,2-kratnik → 1,1-kratnik klasičnega, ± 4 %), `nova` 41/41, `npm run test:related` 39 od 39, testna stran objavljena
-4. Naslednje: uporabnik vozi `rally` na vrhu Pikes in na Hakone s Srednjo in Nizko pomočjo ter pošlje posnetke `.rrp`; fizike ne spreminjam brez analize posnetkov in nove odobritve
-5. Odprte odločitve (ne izvajam brez odobritve): ali dvigniti tudi vzdolžni oprijem (zahteva poseg v zaščiten zavorni sistem); ali naj več zasuka velja tudi na Visoki pomoči samo za igralca; predlogi iz razdelka 14 poročila
+4. Naslednje: čakam odločitev uporabnika o možnostih A/B/C iz analize posnetkov s Pikes z dne 16. 12. (13.42 Nizka, 13.43 Visoka pomoč; razdelek »Analiza posnetkov s Pikes« spodaj); fizike ne spreminjam brez odobritve
+5. Odprte odločitve (ne izvajam brez odobritve): A dvig `lat` v `NV1.cls` na raven klasične fizike (`rally` približno 2,3–2,4 g) s prilagoditvijo pragov v `tests/nova1.test.js` in po potrebi merila kroga na Bathurstu; B več zavijanja med zaviranjem (poseg v zaščiten zavorni del in vzdolžni oprijem: najprej samo meritve in predlog); C oboje; Visoka pomoč samo za igralca; predlogi iz razdelka 14 poročila
+
+## Analiza posnetkov s Pikes (16. 12., po dvigu bočnega oprijema; koda nespremenjena)
+- Obe vožnji `rally`, suho, sam na progi; ponovljeni iz zapisa vnosa (`tools/lestvica-preveri.mjs`, pot brez odstopanja od posnetka). Posnetkov ni v repozitoriju.
+- 13.42 (Nizka): polni volan 65 % časa, zavora 12 %; meja polnega volana na asfaltu 1,74 g; doseženo (mediana) brez pedal 1,50 g, s plinom 1,26 g, z zavoro 0,77 g; 7 izletov z asfalta. 13.43 (Visoka): 57 %, 12 %; meja 1,64 g; 1,62 / 1,51 / 1,21 g; 1 izlet.
+- Nadzorovan preizkus `rally` pri 130 km/h, polni volan s tipkami, klasična ob novi: držan plin 2,39 g ob 1,59 g; spust plina, zasuk smeri po 2 s 74° ob 50°; polna zavora 1,98 g ob 1,07 g, zasuk po 1,5 s 84° ob 30°, hitrost po 1 s 55 ob 93 km/h. Odziv v prve 0,25 s podoben (0,9 ob 0,8 g).
+- Sklep: volan ni ozko grlo; vzroka sta bočna meja (1,6–1,7 g ob 2,4 g) in delitev oprijema med zaviranjem in zavijanjem. Pomožne skripte analize so bile samo v začasni mapi seje (niso shranjene).
 
 ## Stanje
 - Koda igre (9a17689): v `Race._prof` dobi z novo fiziko na suhem lasten profil (`nv1Prof`) tudi igralčev avto, od 9a17689 tudi v koloni letečega starta (zadržanja `_nv1H` ni več). V `tools/nova/v1-tekmeci.js` sta različici `brezIgr` (igralec na profilu dirke) in `brez`; različice `igr` ni več.
