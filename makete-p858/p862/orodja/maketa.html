@@ -12,49 +12,52 @@ body{color:var(--ink);font:16px/1.4 Inter,system-ui,sans-serif;overflow-x:clip}
 .hero{position:relative;height:300px;overflow:hidden}
 .hero>svg{position:absolute;inset:0;width:100%;height:100%}
 .bar{justify-content:space-between;position:absolute;left:0;right:0;top:0;display:flex;gap:10px;align-items:center;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 0}
-.back{width:44px;height:44px;border-radius:50%;background:rgba(8,18,34,.8);border:1.5px solid rgba(255,255,255,.25);display:grid;place-items:center;color:#fff}
+/* enako kot gumb nazaj v garaži igre (css/garage.css .g-btn-back, .g-foot.two) */
+.back{width:58px;height:62px;border-radius:16px;display:grid;place-items:center;color:#fff;background:linear-gradient(180deg,#5d636d,#454a53);border:2px solid #8d939d;box-shadow:0 5px 0 #262a31;padding:0}
+.back:active{transform:translateY(2px);box-shadow:0 2px 0 #23272e}
+.back svg{width:28px;height:28px}
 .pill{height:40px;padding:0 14px;border-radius:12px;background:rgba(8,18,34,.82);display:flex;align-items:center;gap:8px;font-weight:800;font-style:italic;font-size:17px}
 .pill b{color:var(--gold)}
 .coins{margin-left:auto}
 .htitle{position:absolute;left:16px;bottom:56px;font-weight:900;font-style:italic;font-size:36px;line-height:1;text-shadow:0 3px 10px rgba(0,0,0,.6)}
 .hsub{position:absolute;left:18px;bottom:30px;font-weight:600;font-style:italic;font-size:15px;color:#dfe8f4;text-shadow:0 2px 6px rgba(0,0,0,.7)}
-.els{display:flex;gap:8px;overflow-x:auto;padding:12px 16px 4px;scrollbar-width:none}
-.els button{flex:none;height:40px;padding:0 14px;border-radius:12px;border:1.5px solid rgba(255,255,255,.12);background:#13233a;color:#6f8098;font:800 italic 14px Inter,sans-serif;display:flex;align-items:center;gap:6px}
-.els button.on{background:linear-gradient(#ffe066,#ffc21a 55%,#f0a800);color:#1a1300;border-color:#fff1a8}
-.els button:disabled svg{opacity:.7}
 .stg{display:flex;align-items:center;gap:10px;margin:20px 16px 10px;font-weight:900;font-style:italic;font-size:19px}
 .stg span{font-weight:600;font-size:14px;color:var(--mut)}
 .stg i{flex:1;height:2px;background:linear-gradient(to right,rgba(255,255,255,.25),transparent)}
-.card{--c:#3fe07a;position:relative;display:block;width:calc(100% - 32px);margin:0 16px 14px;height:232px;border-radius:20px;overflow:hidden;border:2px solid var(--c);
+.card{--c:#3fe07a;position:relative;display:block;width:calc(100% - 32px);margin:0 16px 14px;height:268px;border-radius:20px;overflow:hidden;border:2px solid var(--c);
  box-shadow:0 0 14px color-mix(in srgb,var(--c) 55%,transparent);background:var(--card);cursor:pointer;text-align:left;color:#fff;font:inherit;padding:0}
 .card:focus-visible{outline:3px solid #fff;outline-offset:3px}
-.art{position:absolute;inset:0;background:#2b5a9a url(v8.webp) center -192px/auto 330px no-repeat}
-.art.m{transform:scaleX(-1)}
+.art{position:absolute;inset:0;background:#2b5a9a url(g/cup.webp?b) center -84px/auto 270px no-repeat}
+.art.ev{background-image:url(g/cup-ev.webp?b)}
 .art img{position:absolute;filter:drop-shadow(0 8px 8px rgba(0,0,0,.4))}
 .art .a1{width:66%;right:-6%;top:22%}
 .art .a2{width:46%;left:-4%;top:34%;opacity:.95}
 .art .a3{width:36%;left:36%;top:50%}
-.fade{position:absolute;left:0;right:0;bottom:0;height:130px;background:linear-gradient(to bottom,rgba(13,27,46,0),rgba(13,27,46,.8) 35%,#0d1b2e 60%)}
-.chk{position:absolute;right:96px;bottom:0;width:150px;height:70px;opacity:.12;background:conic-gradient(#fff 25%,transparent 0 50%,#fff 0 75%,transparent 0) 0 0/22px 22px;transform:skewX(-28deg);-webkit-mask:linear-gradient(to right,transparent,#000 40%,#000 70%,transparent)}
+.cupi{white-space:nowrap}.cupi svg{width:1em;height:1em;vertical-align:-.12em;margin-right:.22em;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
+.fade{position:absolute;left:0;right:0;bottom:0;height:190px;background:linear-gradient(to bottom,rgba(13,27,46,0),rgba(13,27,46,.8) 35%,#0d1b2e 60%)}
+.chk{position:absolute;right:40px;bottom:78px;width:150px;height:70px;opacity:.12;background:conic-gradient(#fff 25%,transparent 0 50%,#fff 0 75%,transparent 0) 0 0/22px 22px;transform:skewX(-28deg);-webkit-mask:linear-gradient(to right,transparent,#000 40%,#000 70%,transparent)}
 .top{position:absolute;left:12px;top:12px;right:12px;display:flex;align-items:flex-start;gap:6px;flex-wrap:wrap}
 .flag{width:36px;height:25px;border-radius:6px;overflow:hidden;border:1.5px solid rgba(255,255,255,.85);box-shadow:0 2px 5px rgba(0,0,0,.45);flex:none}
 .flag img{width:100%;height:100%;object-fit:cover;display:block}
 .badge{height:28px;padding:0 10px;border-radius:9px;background:rgba(8,18,34,.8);display:flex;align-items:center;gap:6px;font-weight:800;font-style:italic;font-size:14px;white-space:nowrap;margin-left:4px}
 .badge svg{width:16px;height:16px}
+.tmin{position:absolute;right:12px;top:88px;min-width:48px;box-sizing:border-box;text-align:center;font:800 italic 12px Inter,sans-serif;color:#fff;background:rgba(8,18,34,.85);border-radius:8px;padding:3px 6px;white-space:nowrap}
+.card[data-i]{border-width:3.5px}
 .trophy{position:absolute;right:12px;top:12px;width:48px;height:42px;border-radius:12px;background:rgba(8,18,34,.85);display:grid;place-items:center}
-.btm{position:absolute;left:14px;bottom:14px;right:118px;display:flex;gap:10px}
+.btm{position:absolute;left:14px;bottom:88px;right:76px;display:flex;gap:10px}
 .btm .ln{width:4px;border-radius:2px;background:var(--c);transform:skewX(-12deg);box-shadow:0 0 6px var(--c);flex:none}
 .nm{font-weight:900;font-style:italic;font-size:21px;line-height:1.05;text-shadow:0 2px 6px rgba(0,0,0,.5)}
 .sb{color:#d5deea;font-style:italic;font-weight:600;font-size:13px;margin-top:4px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
 .cls{padding:1px 7px;border-radius:6px;background:color-mix(in srgb,var(--c) 25%,transparent);color:#fff;font-style:normal;font-size:12px;font-weight:800}
 .st{color:#5b6b82;letter-spacing:2px}
-.open{position:absolute;right:12px;bottom:14px;width:96px;height:44px;border-radius:13px;background:linear-gradient(#ffe066,#ffc21a 55%,#f0a800);border:1.5px solid #fff1a8;box-shadow:0 0 10px rgba(255,200,40,.5),0 3px 0 #b77a00;
- display:flex;align-items:center;justify-content:center;gap:8px;color:#1a1300;font-weight:900;font-style:italic;font-size:18px}
+.open{position:absolute;left:12px;right:12px;bottom:14px;height:62px;border-radius:16px;box-sizing:border-box;padding:0;background:linear-gradient(180deg,#ffd25a,#e8a91e);border:2px solid #ffe7a0;box-shadow:0 5px 0 #97690e,0 8px 22px rgba(245,200,76,.3);
+ display:flex;align-items:center;justify-content:center;gap:10px;color:#2a1a00;font-weight:900;font-style:italic;font-size:24px;line-height:1}
+.open .km{font-weight:800;opacity:.9}.open .dt{opacity:.55}
 /* podrobnosti: celozaslonski pogled pokala */
 .sh{position:fixed;inset:0;z-index:5;display:flex;justify-content:center;background:#050b14}
 .pn{width:100%;max-width:430px;height:100%;overflow:auto;background:var(--bg);display:flex;flex-direction:column;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
 .ph2{position:relative;height:178px;flex:none;overflow:hidden;border-bottom:2px solid var(--c);box-shadow:0 2px 14px color-mix(in srgb,var(--c) 45%,transparent)}
-.ph2 .art{inset:0;background-position:center -172px;background-size:auto 260px}
+.ph2 .art{inset:0;background-position:center -70px;background-size:auto 250px}
 .ph2 .art .a1{width:52%;top:14%}.ph2 .art .a2{width:38%;top:26%}.ph2 .art .a3{width:30%;top:40%;left:40%}
 .ph2 .fade{height:110px}
 .ph2 .top{right:64px;top:14px}
@@ -77,6 +80,7 @@ body{color:var(--ink);font:16px/1.4 Inter,system-ui,sans-serif;overflow-x:clip}
 .tn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tl{font-size:13px;color:var(--mut);margin-top:3px;font-style:italic;font-weight:600}
 .tl b{color:#fff;font-weight:800}
+.rs .mn{font-size:12px;font-weight:700;color:#c9d6e6;white-space:nowrap}
 .rs{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
 .lock{width:30px;height:30px;border-radius:9px;background:#15284a;display:grid;place-items:center;border:1px solid rgba(255,255,255,.12)}
 .car{margin:12px 16px 0;border-radius:16px;background:#12233b;border:1.5px solid rgba(255,255,255,.1);padding:10px 12px 10px}
@@ -86,7 +90,7 @@ body{color:var(--ink);font:16px/1.4 Inter,system-ui,sans-serif;overflow-x:clip}
 .pick{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:6px;margin-top:2px}
 .ar{width:44px;height:44px;border-radius:12px;border:1.5px solid rgba(255,255,255,.2);background:#1b3150;display:grid;place-items:center;cursor:pointer}
 .cv{text-align:center}
-.cv .im{height:84px;display:grid;place-items:center}
+.cv .im{position:relative;height:84px;display:grid;place-items:center}
 .cv img{height:84px;filter:drop-shadow(0 6px 6px rgba(0,0,0,.45))}
 .cv .mn{font-weight:900;font-style:italic;font-size:18px;line-height:1}
 .dots{display:flex;justify-content:center;gap:7px;margin-top:7px}
@@ -105,32 +109,83 @@ body{color:var(--ink);font:16px/1.4 Inter,system-ui,sans-serif;overflow-x:clip}
 .est{background:#13233a;height:36px;font-size:15px;padding:0 10px}
 .ex{position:static;flex:none}
 .rows{flex:1;min-height:0;overflow:auto}
+.sec{display:flex;align-items:baseline;gap:10px;padding:18px 18px 2px;font:900 italic 20px Inter,sans-serif}
+.sec small{font-size:13px;font-weight:600;color:var(--mut)}
+.rows.tr{padding:4px 12px 8px}
+.rows.tr li{grid-template-columns:56px minmax(0,1fr) auto;gap:9px;padding:8px 4px}
+.rows.tr .th{width:56px;height:42px}
+.rows.tr .tn{font-size:14px}.rows.tr .tl{font-size:12px}
+.bt{display:flex;gap:6px}
+.tc{cursor:default}.tc .nm{font-size:19px}
+.st2{font:900 italic 17px Inter,sans-serif;color:#2a1a00;gap:6px;cursor:pointer}.st2 svg{width:18px;height:18px;filter:brightness(0);opacity:.85}
+.tc .bt{position:absolute;right:12px;bottom:14px}
+.tc .bt button{width:64px;height:48px;font-size:12px;border-radius:13px}
+.tc.sel{box-shadow:0 0 0 2px #fff,0 0 18px rgba(255,201,40,.45)}
+.bx{font-size:11.5px;font-weight:700;color:#8fa3bf;display:flex;align-items:center;gap:4px;margin-top:2px}.bx.on{color:#ffc928}.bx svg{width:13px;height:13px}
+.rs .kt{font-size:13px;font-weight:900;font-style:italic;white-space:nowrap}
+.bt button{width:56px;height:44px;border-radius:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font:800 italic 11px Inter,sans-serif;padding:0;cursor:pointer}
+.bt svg{width:18px;height:18px}
+.bt .b1{background:linear-gradient(#ffe066,#ffc21a 55%,#f0a800);color:#1a1300;border:1.5px solid #fff1a8;box-shadow:0 3px 0 #9a6a00}
+.bt .b1 svg path[fill="#fff"]{fill:#1a1300}
+.bt .b2{background:#1b3150;color:#fff;border:1.5px solid rgba(255,255,255,.25);box-shadow:0 3px 0 #0a1628}
+.bt button.on{outline:2px solid #fff;outline-offset:1px}
 .rows li.sel{background:rgba(255,201,40,.12);border-radius:12px}
 .rad{width:22px;height:22px;border-radius:50%;border:2.5px solid #7f92ad}.rad.on{border-color:#ffc928;box-shadow:inset 0 0 0 4px #0d1b2e,inset 0 0 0 12px #ffc928}
 .hint{font-weight:800;font-style:italic;font-size:13px;color:var(--mut);padding:8px 16px 0}
 [hidden]{display:none!important}
 .note{font-size:13px;color:#6f8098;text-align:center;margin:16px}
+/* v13: napredek 30 % (maketa) */
+.kar{height:34px;padding:0 12px;border-radius:11px;background:#ffc928;color:#1a1300;border:1.5px solid #fff1a8;font:900 italic 13px Inter,sans-serif;cursor:pointer;white-space:nowrap;margin-left:auto;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.kar.nova{background:#13233a;color:#fff;border-color:rgba(255,255,255,.3)}.kar+.coins{margin-left:8px}
+.prz{position:absolute;right:12px;top:58px;height:24px;min-width:48px;box-sizing:border-box;justify-content:center;padding:0 7px;border-radius:8px;background:rgba(8,18,34,.85);display:flex;align-items:center;gap:5px;font:800 italic 13px Inter,sans-serif;color:#ffd75a;white-space:nowrap}
+.prz svg{width:14px;height:14px}.prz small{font-size:11px;color:#cfe0f5;font-weight:700}.prz.ok{background:rgba(22,90,48,.9);color:#d8ffe4}
+.mk{display:flex;align-items:center;gap:6px;margin:2px 16px 6px;font:700 italic 12px Inter,sans-serif;color:var(--mut)}
+.mk button{height:28px;padding:0 12px;border-radius:9px;background:#13233a;color:#fff;border:1.5px solid rgba(255,255,255,.18);font:800 italic 13px Inter,sans-serif;cursor:pointer}
+.mk button.on{background:#ffc928;color:#1a1300;border-color:#fff1a8}
+.sb .stars{font-size:14px;letter-spacing:1px}
+.best{padding:1px 7px;border-radius:6px;background:rgba(8,18,34,.75);font-style:normal;font-size:12px;font-weight:800;color:#fff;white-space:nowrap}
+.pg{display:inline-flex;align-items:center;gap:6px;font-style:normal;font-weight:800;font-size:12px;color:#fff}
+.pg i{display:block;width:54px;height:6px;border-radius:3px;background:rgba(255,255,255,.2);overflow:hidden}.pg i b{display:block;height:100%;background:#ffc928}
+.done{padding:1px 7px;border-radius:6px;background:linear-gradient(#ffe066,#f0a800);color:#1a1300;font-style:normal;font-size:12px;font-weight:900}
+.card.lkd .art{filter:grayscale(.9) brightness(.5)}.card.lkd .trophy svg{filter:grayscale(1);opacity:.5}
+.card.lkd .open{background:linear-gradient(180deg,#3a4456,#2a3242);border-color:#56627a;box-shadow:0 5px 0 #161b25;color:#b9c4d8}
+.card.lkd .open svg{filter:none;opacity:1}
+.bigl{position:absolute;left:50%;top:38px;transform:translateX(-50%);width:44px;height:44px;border-radius:50%;background:rgba(8,18,34,.85);border:2px solid rgba(255,255,255,.3);display:grid;place-items:center}
+.bigl svg{width:19px;height:21px}
+.cond{color:#ffd85a;font-style:normal;font-size:12px;font-weight:800}
+.rows li.nx{background:rgba(255,201,40,.10);border-radius:12px}
+.rs .best{display:inline-block;margin-bottom:2px}
+.go.off{background:#2a3a52;color:#c9d6e6;border-color:rgba(255,255,255,.25);box-shadow:none}
+.cv .lkc{position:absolute;inset:0;display:grid;place-items:center}
+.cv .lkc div{background:rgba(8,18,34,.85);border-radius:12px;padding:6px 10px;font:800 italic 13px Inter,sans-serif;display:flex;gap:6px;align-items:center}
+.sez{margin:8px 16px 0;padding:8px 10px;border-radius:14px;background:#0f1f38;border:1.5px solid rgba(255,255,255,.12);font:700 italic 12px Inter,sans-serif;color:#c9d6e6}
+.sez h3{margin:0 0 7px;font:900 italic 14px Inter,sans-serif;color:#fff;display:flex;justify-content:space-between;gap:8px}
+.sez h3 small{font-size:12px;color:var(--mut);font-weight:800}
+.sez .tot{display:flex;gap:6px;margin-bottom:8px}.sez .tot div{flex:1;background:#15284a;border-radius:10px;padding:5px 6px;text-align:center}
+.sez .tot b{display:inline;margin-right:4px;font:900 italic 16px Inter,sans-serif;color:#ffc928}.sez .tot div:nth-child(2) b{color:#fff}
+.sez .zv{display:flex;flex-wrap:wrap;gap:3px;margin:3px 0 5px}
+.sez .zv span{padding:1px 5px;font-size:11px;border-radius:7px;background:#15284a;font-style:normal;font-weight:800;color:#fff;white-space:nowrap}
+.sez .zv span i{font-style:normal;color:#ffc928}.sez .zv span.me{background:#ffc928;color:#1a1300}.sez .zv span.me i{color:#7a4a00}
+.sez .tp{color:var(--mut);font-size:11px;line-height:1.4}
+.pts{font:900 italic 15px Inter,sans-serif;color:#ffc928;white-space:nowrap}.pts.no{color:#7f92ad}
+.nxt{padding:1px 7px;border-radius:6px;background:#ffc928;color:#1a1300;font-style:normal;font-size:11px;font-weight:900}
 </style>
 
 <div class="ph">
  <div class="hero">
   <img class="m3d" src="circuit-3d.webp" alt="3D model: dirkališče z boksi">
   <div class="bar">
-   <button class="back" aria-label="Nazaj"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M12 3 5 9l7 6" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+   <button class="back" aria-label="Nazaj"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+   <button class="kar" id="kar">Nadaljuj kariero · 30 %</button>
    <div class="pill coins"><svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="7" fill="none" stroke="#ffc928" stroke-width="3"/></svg>50,900</div>
   </div>
  </div>
  <div class="eh">
   <div class="ei"><svg width="26" height="26" viewBox="0 0 32 32"><g fill="#1a1300"><path d="M6 4h3v25H6z"/><path d="M9 5h18l-3 6 3 6H9z" opacity=".35"/><path d="M9 5h4.5v4H9zM18 5h4.5v4H18zM13.5 9H18v4h-4.5zM22.5 9H26l-1 4h-2.5zM9 13h4.5v4H9zM18 13h4.5v4H18z"/></g></svg></div>
-  <div class="et"><div class="en">CIRCUIT</div><div class="es">7 dogodkov · 26 prog</div></div>
+  <div class="et"><div class="en">CIRCUIT</div><div class="es">5 pokalov · 27 prog</div></div>
   <div class="pill est">★ <b id="stars2">0/21</b></div>
   <button class="x ex" aria-label="Zapri">×</button>
  </div>
-
- <nav class="els" aria-label="Elementi zemljevida">
-  <button class="on" aria-pressed="true">CIRCUIT</button>
-  <button disabled>OPEN ROADS</button><button disabled>STREET RACE</button><button disabled>RALLY</button><button disabled>POLICE</button><button disabled>SCHOOL</button><button disabled>AIRFIELD</button>
- </nav>
 
  <main id="list"></main>
  <p class="note">Maketa P862 · samo CIRCUIT je aktiven · krogi in razredi: odprto</p>
@@ -147,21 +202,26 @@ const T={
  montreal:['Montréal','Kanada','canada',4.36], quezaltepeque:['Quezaltepeque','Salvador','el-salvador',3.2], sepang:['Sepang','Malezija','malaysia',5.5],
  sakhir:['Sakhir','Bahrajn','bahrain',5.4], lusail:['Lusail','Katar','qatar',5.4], tuzla:['Tuzla','Turčija','turkey',5.3], envalira:['Envalira','Andora','andorra',0.72],
  riohondo:['Termas de Río Hondo','Argentina','argentina',4.8], nring:['Nürburg','Nemčija','germany',20.8], spa:['Spa','Belgija','belgium',7.0],
- rbring:['Spielberg','Avstrija','austria',4.3], livorno:['Livorno','Italija','italy',19.1], hakone:['Hakone','Japonska','japan',26.8], bathurst:['Bathurst','Avstralija','australia',6.2]};
+ rbring:['Spielberg','Avstrija','austria',4.3], livorno:['Livorno','Italija','italy',19.1], hakone:['Hakone','Japonska','japan',26.8], bathurst:['Bathurst','Avstralija','australia',6.2], pikes:['Pikes Peak','ZDA','usa',6.2]};
 const C={Mali:['Small cars','#3fe07a','#5a8fd6','#b9daf2'],Športni:['Sports cars','#2fb8ff','#3b6fc2','#9ccbf0'],Klasika:['Classics','#ff9a3c','#6f6bc4','#f2c9a0'],
  Električni:['Electric','#4ee6d8','#2d7f9e','#a8e6ef'],Superšportni:['Supercars','#ff5a6e','#4b4fa8','#f0a9b8'],Dirkalni:['Racing','#ffd23a','#3a3f8f','#f4b07a']};
 const ALL=['silkeborg','kagerod','sosnova','pembrey','kildare','bikernieki','zandvoort','tuzla','envalira','nring','spa','rbring','livorno',
  'lombok','buriram','hiva','batangas','sepang','sakhir','lusail','hakone','aguascalientes','montreal','quezaltepeque','riohondo','bathurst'];
 // nov nabor (16. 12.): brez stopenj; krogi in razredi so odprti (c:null = razred odprto)
 const E=[
- {n:'Single race',k:'Single race',c:null,pick:1,r:ALL},
- {n:'Time trial',k:'Time trial',c:null,pick:1,r:ALL},
  {n:'Asia Cup',k:'Cup',c:null,r:['lombok','buriram','hiva','batangas','sepang','sakhir','lusail','hakone']},
  {n:'America Cup',k:'Cup',c:null,r:['aguascalientes','montreal','quezaltepeque','riohondo']},
  {n:'Europe Cup',k:'Cup',c:null,r:['silkeborg','kagerod','sosnova','pembrey','kildare','bikernieki','zandvoort','tuzla','envalira','nring','spa','rbring','livorno']},
  {n:'World Cup',k:'Cup',c:null,r:ALL},
  {n:'Electric Cup',k:'Cup',c:'Električni',r:['zandvoort','sepang','montreal','bathurst']}
 ];
+// v13: maketa »napredek 30 %« (#p30); 0 % ostane privzeto
+let LS=null;try{LS=localStorage.getItem('p862-kariera')}catch(e){}
+const P30=location.hash.includes('p30')||(LS==='30'&&!location.hash.includes('p0'));
+const CP=P30?{0:{n:3,res:[[1,3],[3,2],[2,2]]},1:{n:4,done:1,res:[[1,3],[2,2],[1,3],[1,3]]},3:{lock:1}}:{};
+const PTS=[25,18,15,12,10,8,6,4,2,1],ZV=[10,8,7,6,5,4,3,2,1],NTEK=22,LEAD={0:61,1:null};
+const ptsOf=m=>PTS[m-1]||0;
+const UNL=new Set(['PICO TURBO','KOLIBRI','KUNA S','LEV S','STRELA EV']);
 // avti razreda (imena iz Core.MODELS in js/cars; slike samo za PICO, barve brez črne)
 const CARS={Mali:['PICO TURBO','KOLIBRI','KUNA S','LEV KABRIO','LEV S','MIŠKA','OSA R','RAKETA 16V'],Električni:['STRELA EV','JEŽEK E','VIDRA E']};
 C.odprto=['razred: odprto','#ffc928','#5a8fd6','#b9daf2'];const cc=e=>e.c||'odprto';
@@ -169,60 +229,116 @@ const PICO=[0,1,2,3,5,6,7],PC=['#e8282c','#f2f4f7','#1f6ee0','#f4c81a','#2fbf4a'
 // Rio Hondo je v nalogi samo pri St.3 kot posamezna, Aguascalientes pri St.1.
 const pl=(n,a,b,c,d)=>{const m=n%100;return n+' '+(m===1?a:m===2?b:m===3||m===4?c:d)};
 const SN={1:'Stage 1',2:'Stage 2',3:'Stage 3',4:'Stage 4',5:'Final · Stage 5'};
-const km=e=>e.r.reduce((a,t)=>a+T[t][3],0);
+// v9: proge v pokalu od najdaljše do najkrajše; pokali 2→6 krogov (dolge proge z 2–3 krogi: obvezen boks), World Cup 3→8 (obvezen boks povsod, kjer so boksi)
+const NOPIT=new Set(['pikes','sosnova','kildare','envalira','nring','livorno','hiva','hakone']);
+const plan=e=>{const s=[...e.r].sort((a,b)=>T[b][3]-T[a][3]),n=s.length,W=e.n==='World Cup';
+ return s.map((t,j)=>{const f=n>1?j/(n-1):0,l=W?Math.round(3+5*f):Math.round(2+4*f),no=NOPIT.has(t);return {t,l,no,pit:!no&&(W||l<=3),k:l*T[t][3]}})};
+const km=e=>plan(e).reduce((a,p)=>a+p.k,0);
+const kmf=x=>(Math.round(x*100)/100).toFixed(2).replace(/\.?0+$/,'').replace('.',',');
 const fmt=x=>(x<10?x.toFixed(1):x.toFixed(1)).replace(/\.0$/,'');
+const SPD={Mali:100,'Športni':120,Klasika:120,'Superšportni':140,Dirkalni:140,'Električni':120};const spd=e=>SPD[e.c]||120;const mn=(e,k)=>'~'+Math.max(1,Math.round(k/spd(e)*60))+' min';
+const pit=`<svg width="16" height="16" viewBox="0 0 32 32"><path d="M21 3a8 8 0 0 0-7.6 10.4L3.6 23.2a3 3 0 0 0 4.2 4.2l9.8-9.8A8 8 0 0 0 28.8 9.5l-4.6 4.6-4.4-1.2-1.2-4.4 4.6-4.6A8 8 0 0 0 21 3z" fill="#ffc928"/></svg>`;
 const races=e=>e.pick?'1 race':e.r.length+' races';
 const flags=e=>[...new Set(e.r.map(t=>T[t][2]))];
 const ic=`<svg viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round"><path d="M9 28 15 4M23 28 17 4M16 10v3M16 17v4M16 24v3"/></svg>`;
 const fl=`<svg viewBox="0 0 32 32"><g fill="#fff"><path d="M5 5h22l-3 20H2z" opacity=".25"/><path d="M5 5h5.5l-.75 5H4.25zM16 5h5.5l-.75 5h-5.5zM9.75 10h5.5l-.75 5H9zM20.75 10h5.5l-.75 5H20zM4.25 15h5.5L9 20H3.5zM15.25 15h5.5l-.75 5h-5.5zM9 20h5.5l-.75 5h-5.5zM20 20h5.5l-.75 5H19.25z"/></g></svg>`;
 const tr=`<svg width="28" height="28" viewBox="0 0 64 64"><defs><linearGradient id="tg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset="1" stop-color="#f0a400"/></linearGradient></defs><g fill="none" stroke="url(#tg)" stroke-width="5"><path d="M18 12H8c0 12 6 18 13 18M46 12h10c0 12-6 18-13 18"/></g><path d="M17 6h30v16c0 10-7 17-15 17S17 32 17 22z" fill="url(#tg)"/><rect x="29" y="38" width="6" height="10" fill="url(#tg)"/><rect x="20" y="48" width="24" height="8" rx="2" fill="url(#tg)"/></svg>`;
-let ai=0;const art=e=>{return `<div class="art${(ai++)%2?' m':''}"></div><div class="fade"></div><div class="chk"></div>`};
-const fls=(e,max)=>{const f=flags(e);const sh=f.slice(0,max);return sh.map(x=>`<div class="flag"><img src="f/${x}.svg" alt=""></div>`).join('')+(f.length>max?`<div class="badge" style="margin-left:0">+${f.length-max}</div>`:'')};
-let h='<div style="height:10px"></div>';
-E.forEach((e,i)=>{const c=C[cc(e)];
- const bd=e.pick?`${fl}1 race <span style="opacity:.7">·</span> izbira: 26 prog`:`${ic}${fmt(km(e))} km <span style="opacity:.7">·</span>${fl}${races(e)}`;
- h+=`<button class="card" data-i="${i}" style="--c:${c[1]}">${art(e)}
-  <div class="top">${fls(e,5)}</div>
-  <div class="trophy">${tr}</div>
-  <div class="badge" style="position:absolute;left:12px;top:44px;margin:0">${bd}</div>
-  <div class="btm"><div class="ln"></div><div><div class="nm">${e.n}</div><div class="sb">${e.k==='Cup'?'Cup':e.pick&&e.k==='Time trial'?'Sam na čas':'Ena dirka'} <span class="cls">${c[0]}</span><span class="st">★★★</span></div></div></div>
-  <div class="open">OPEN <svg width="12" height="18" viewBox="0 0 22 30"><path d="M5 4l11 11L5 26" fill="none" stroke="#1a1300" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
- </button>`});
-const L=document.getElementById('list');L.innerHTML=h;
-const S=document.getElementById('sheet');
+const G='<defs><linearGradient id="tg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset="1" stop-color="#f0a400"/></linearGradient></defs>';
+const zast=`<svg width="28" height="28" viewBox="0 0 64 64">${G}<rect x="10" y="6" width="5" height="54" rx="2" fill="url(#tg)"/><path d="M15 8h40v28H15z" fill="#fff"/><path d="M15 8h10v7H15zM35 8h10v7H35zM25 15h10v7H25zM45 15h10v7H45zM15 22h10v7H15zM35 22h10v7H35zM25 29h10v7H25zM45 29h10v7H45z" fill="url(#tg)"/></svg>`;
+const stop=`<svg width="28" height="28" viewBox="0 0 64 64">${G}<rect x="26" y="3" width="12" height="7" rx="2" fill="url(#tg)"/><rect x="30" y="9" width="4" height="6" fill="url(#tg)"/><path d="M48 14l5 5" stroke="url(#tg)" stroke-width="5" stroke-linecap="round"/><circle cx="32" cy="37" r="22" fill="none" stroke="url(#tg)" stroke-width="6"/><path d="M32 37V24" stroke="url(#tg)" stroke-width="5" stroke-linecap="round"/><circle cx="32" cy="37" r="4" fill="url(#tg)"/></svg>`;
+const ico=e=>e.k==='Time trial'?stop:e.pick?zast:tr;
 const lock=`<svg width="16" height="18" viewBox="0 0 16 18"><rect x="1.5" y="7.5" width="13" height="9.5" rx="2.5" fill="#7f92ad"/><path d="M4.5 8V5.5a3.5 3.5 0 0 1 7 0V8" fill="none" stroke="#7f92ad" stroke-width="2.2"/></svg>`;
 const st=n=>`<span class="stars">${'★'.repeat(n)}<span class="o">${'★'.repeat(3-n)}</span></span>`;
+const cupSt=(i,e)=>{if(!P30)return '<span class="st">★★★</span>';const p=CP[i]||{},n=e.r.length;
+ if(p.done)return `${st(3)}<span class="done">KONČANO · 1. mesto</span>`;
+ if(p.lock)return `<span class="cond">Odklep: končaj Asia, America in Europe Cup (1/3)</span>`;
+ if(p.n)return `${st(0)}<span class="pg"><i><b style="width:${p.n/n*100}%"></b></i>${p.n}/${n} dirk</span>`;return st(0)};
+// v13c: nagrada zmagovalca (kovanci) – daljše dirke in pokali več, World Cup največ
+const coin=`<svg viewBox="0 0 18 18"><circle cx="9" cy="9" r="7" fill="none" stroke="#ffc928" stroke-width="3"/></svg>`;
+const r50=x=>Math.round(x/50)*50,fmtc=x=>x.toLocaleString('en-US');
+const przT=(t,m)=>r50(m?300+110*T[t][3]:400+130*T[t][3]*LAPS[t]);
+const przC=e=>Math.round((6000+55*km(e))*(e.n==='World Cup'?1.6:1)/500)*500;
+const prz=(v,ok)=>`<div class="prz${ok?' ok':''}">${ok?'✓':coin} ${fmtc(v)}</div>`;
+let ai=0;const art=e=>{if(e.c==='Električni')return `<div class="art ev"></div><div class="fade"></div><div class="chk"></div>`;return `<div class="art"></div><div class="fade"></div><div class="chk"></div>`};
+const fls=(e,max)=>{const f=flags(e);const sh=f.slice(0,max);return sh.map(x=>`<div class="flag"><img src="f/${x}.svg" alt=""></div>`).join('')+(f.length>max?`<div class="badge" style="margin-left:0">+${f.length-max}</div>`:'')};
+let h='<div style="height:10px"></div>';
+const CC=[];E.forEach((e,i)=>{const c=C[cc(e)];let h='';const lkC=CP[i]&&CP[i].lock;
+ const bd=e.pick?`${fl}1 race <span style="opacity:.7">·</span> izbira: 26 prog`:`${fl}${races(e)}`;
+ h+=`<button class="card${lkC?' lkd':''}" data-i="${i}" style="--c:${c[1]}">${art(e)}
+  <div class="top">${fls(e,5)}</div>
+  <div class="trophy">${ico(e)}</div>${e.pick?'':`<div class="tmin">${mn(e,km(e))}</div>`}
+  <div class="badge" style="position:absolute;left:12px;top:44px;margin:0">${bd}</div>${e.pick?'':prz(przC(e),P30&&CP[i]&&CP[i].done)}
+  <div class="btm"><div class="ln"></div><div><div class="nm">${e.k==='Cup'?`<span class="cupi">${tr}</span>`:''}${e.n}</div><div class="sb">${e.k==='Cup'?'Cup':e.pick&&e.k==='Time trial'?'Sam na čas':'Ena dirka'} <span class="cls">${c[0]}</span>${cupSt(i,e)}</div></div></div>
+  ${lkC?`<div class="bigl">${lock}</div>`:''}<div class="open st2">${lkC?`${lock} 1/3`:`${tr}START${e.pick?'':` <span class="dt">·</span> <span class="km">${kmf(km(e))} km</span>`}`}</div>
+ </button>`;CC[i]=h});
+// v8: proge neposredno v meniju, ob vsaki »Dirka« (single race) in »Na čas« (time trial)
+const O={c:null};
+// v9b: dva ločena seznama pod pokali, vsaka kartica en gumb START
+const tcard=(t,m)=>{const d=T[t];const q=PL[t+m];return `<div class="card tc" data-t="${t}" style="--c:${m?'#4fc3ff':'#ffc928'}"><div class="art" style="background:#2b5a9a url(g/${m?'y':'w'}/${t}.webp?b) -22px -84px/auto 270px no-repeat"></div><div class="fade"></div><div class="chk"></div>
+  <div class="top"><div class="flag"><img src="f/${d[2]}.svg" alt=""></div></div>
+  <div class="trophy">${m?stop:zast}</div><div class="tmin">${mn(O,d[3]*(m?1:LAPS[t]))}</div>
+  <div class="badge" style="position:absolute;left:12px;top:44px;margin:0">${ic}${m?(t==='pikes'?'1 vzpon':'1 krog'):pl(LAPS[t],'krog','kroga','krogi','krogov')}</div>${prz(przT(t,m),q&&(m?q.n===3:/^1\./.test(q.best)))}
+  <div class="btm"><div class="ln"></div><div><div class="nm">${d[0]}, ${d[1]}</div><div class="sb">${m?'Na čas':'Dirka'} <span class="cls">${C.odprto[0]}</span>${NOPIT.has(t)?'<span>brez boksov</span>':''}${P30?st(q?q.n:0)+(q?`<span class="best">${q.best}</span>`:''):''}</div></div></div>
+  <button class="open st2" data-m="${m?'Na čas':'Dirka'}">${m?stop:fl}START <span class="dt">·</span> <span class="km">${kmf(d[3]*(m?1:LAPS[t]))} km</span></button>
+ </div>`};
+// v10: en mešan seznam (pokali + kartice prog Dirka/Na čas), World Cup čisto zadnji
+let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+// v13b: 8 Na čas (proge, kjer v resnici vozijo proti uri) + 18 Dirka z 1–4 krogi po dolžini (najdaljše 1, najkrajše 4)
+const TT=new Set(['bathurst','nring','pembrey','zandvoort','kagerod','sepang','hakone','envalira','pikes']);
+const RC=ALL.filter(t=>!TT.has(t)).sort((a,b)=>T[b][3]-T[a][3]);const LAPS={};RC.forEach((t,j)=>LAPS[t]=1+Math.floor(j*4/RC.length));
+const TK=[...ALL,'pikes'].map(t=>[t,TT.has(t)?1:0]);for(let i=TK.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[TK[i],TK[j]]=[TK[j],TK[i]]}
+let s2=11;const r2=()=>(s2=(s2*16807)%2147483647)/2147483647;const PL={};
+if(P30)TK.forEach(([t,m],j)=>{const a=r2(),b=r2();if(a<0.44){const n=b<.3?3:b<.75?2:1;const d=T[t];
+ let best;if(m){const v=88+n*9,sec=d[3]/v*3600;const mm=Math.floor(sec/60),ss=(sec-mm*60);best='rekord '+mm+':'+(ss<10?'0':'')+ss.toFixed(1).replace('.',',')}else best=(n===3?1:n===2?2+Math.floor(a*20)%2:4+Math.floor(a*40)%3)+'. mesto';
+ PL[t+m]={n,best}}});
+const CUPS=[0,2,1,4],AT={1:0,7:1,14:2,20:3};let ci=0;
+TK.forEach(([t,m],j)=>{if(AT[j]!==undefined)h+=CC[CUPS[AT[j]]];h+=tcard(t,m)});
+h+=`<div id="world">${CC[3]}</div>`;
+const L=document.getElementById('list');L.innerHTML=h;
+L.addEventListener('click',ev=>{const b=ev.target.closest('button[data-m]');if(!b)return;document.querySelectorAll('.tc.sel').forEach(x=>x.classList.remove('sel'));b.closest('.card').classList.add('sel')});
+const S=document.getElementById('sheet');
+const lock0=`<svg width="16" height="18" viewBox="0 0 16 18"><rect x="1.5" y="7.5" width="13" height="9.5" rx="2.5" fill="#7f92ad"/><path d="M4.5 8V5.5a3.5 3.5 0 0 1 7 0V8" fill="none" stroke="#7f92ad" stroke-width="2.2"/></svg>`;
 const arw=d=>`<svg width="14" height="20" viewBox="0 0 22 30"><path d="${d?'M6 4l11 11L6 26':'M16 4 5 15l11 11'}" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 let car=0,col=0;
 const carView=c=>{const L=CARS[c]||[C[c][0]];const nm=L[car%L.length];const pic=nm==='PICO TURBO';
- return `<div class="im">${pic?`<img src="c/pico-${PICO[col]}.webp" alt="">`:`<svg width="200" height="80" viewBox="0 0 200 80"><path d="M14 56c0-10 8-14 20-16l26-14c10-5 22-6 40-6 20 0 30 4 40 14l22 6c12 3 20 8 20 16v6H14z" fill="${PC[col]}"/><path d="M62 30l12-8h36c8 0 14 3 20 10z" fill="#bcd3ea" opacity=".9"/><circle cx="50" cy="62" r="12" fill="#2a3442"/><circle cx="150" cy="62" r="12" fill="#2a3442"/><circle cx="50" cy="62" r="5" fill="#c9d3df"/><circle cx="150" cy="62" r="5" fill="#c9d3df"/></svg>`}</div>
+ return `<div class="im">${pic?`<img src="c/pico-${PICO[col]}.webp" alt="">`:`<svg width="200" height="80" viewBox="0 0 200 80"><path d="M14 56c0-10 8-14 20-16l26-14c10-5 22-6 40-6 20 0 30 4 40 14l22 6c12 3 20 8 20 16v6H14z" fill="${PC[col]}"/><path d="M62 30l12-8h36c8 0 14 3 20 10z" fill="#bcd3ea" opacity=".9"/><circle cx="50" cy="62" r="12" fill="#2a3442"/><circle cx="150" cy="62" r="12" fill="#2a3442"/><circle cx="50" cy="62" r="5" fill="#c9d3df"/><circle cx="150" cy="62" r="5" fill="#c9d3df"/></svg>`}${P30&&!UNL.has(nm)?`<div class="lkc"><div>${lock} 25,000</div></div>`:''}</div>
  <div class="mn">${nm}</div><div class="dots">${PC.map((x,j)=>`<button data-col="${j}" class="${j===col?'on':''}" style="background:${x}" aria-label="Barva ${j+1}"></button>`).join('')}</div>`};
+const sez=(e,cp,n)=>{const res=cp&&cp.res||[];const tot=res.reduce((a,r)=>a+ptsOf(r[0]),0);
+ const odig=res.length;let mesto=0;if(odig){const ld=LEAD[CP_I(cp)];mesto=cp.done?1:(ld&&ld>tot?2:1)}
+ return `<div class="sez"><h3>Prvenstvo · ${NTEK} tekmovalcev<small>dirka ${cp&&cp.done?n:Math.min(odig+1,n)}/${n}</small></h3>
+ <div class="tot"><div><b>${tot}</b>točk skupaj</div><div><b>${mesto?mesto+'.':'—'}</b>mesto / ${NTEK}</div><div><b>${odig}/${n}</b>dirk</div></div>
+ Nagrada za skupni seštevek:<div class="zv">${ZV.map((z,k)=>`<span class="${mesto===k+1?'me':''}">${k+1}. <i>${z}★</i></span>`).join('')}<span>10.–${NTEK}. <i>0★</i></span></div>
+ <div class="tp">Dirke gredo po vrsti od 1. naprej, proge ne izbiraš. Točke na dirko za 1.–10. mesto: ${PTS.join('-')}, 11.–${NTEK}. 0. Pri enakih točkah odločajo zmage, nato druga mesta.</div></div>`};
+const CP_I=cp=>Object.keys(CP).find(k=>CP[k]===cp);
 let sel=0;
 const show=i=>{const e=E[i],c=C[cc(e)];const sky=`--s1:${c[2]};--s2:${c[3]}`;sel=0;
- const meta=e.pick?`<span class="badge">${fl}1 race · 26 prog</span>${e.k==='Time trial'?'Sam na čas':'Ena dirka'}`:`<span class="badge">${ic}${fmt(km(e))} km <span style="opacity:.7">·</span>${fl}${races(e)}</span>Cup`;
- const rows=()=>e.r.map((t,j)=>{const d=T[t];const lk=!e.pick&&j>0;const on=e.pick&&j===sel;return `<li class="${lk?'lk':''}${on?' sel':''}" data-t="${j}"><div class="th" style="${sky}"><img src="t/${t}.webp" alt=""><div class="n">${j+1}</div></div>
+ const meta=e.pick?`<span class="badge">${fl}1 race · 26 prog</span>${e.k==='Time trial'?'Sam na čas':'Ena dirka'} ${st(0)}`:`<span class="badge">${ic}${kmf(km(e))} km <span style="opacity:.7">·</span>${fl}${races(e)}</span>Cup ${P30?cupSt(i,e):st(0)}<span class="badge">${mn(e,km(e))} skupaj</span>`;
+ const P=plan(e);const cp=CP[i];const rows=()=>P.map((p,j)=>{const t=p.t,d=T[t];const pl0=cp&&cp.res&&cp.res[j];const nx=e.k==='Cup'&&(cp?(!cp.done&&!cp.lock&&(cp.n||0)===j):j===0);const cup=e.k==='Cup';const lk=false;const on=e.pick&&j===sel;return `<li class="${lk?'lk':''}${on?' sel':''}${nx?' nx':''}" data-t="${j}"><div class="th" style="${sky}"><img src="t/${t}.webp" alt=""><div class="n">${j+1}</div></div>
    <div><div class="tn"><div class="flag"><img src="f/${d[2]}.svg" alt=""></div><span>${d[0]}, ${d[1]}</span></div>
-   <div class="tl"><b>${String(d[3]).replace('.',',')} km</b> en krog · krogi: odprto</div></div>
-   <div class="rs">${lk?`<div class="lock" aria-label="Zaklenjeno">${lock}</div>`:e.pick?`<div class="rad${on?' on':''}"></div>`:st(0)}</div></li>`}).join('');
+   <div class="tl"><b>${pl(p.l,'krog','kroga','krogi','krogov')}</b> × ${kmf(d[3])} km</div><div class="bx${p.pit?' on':''}">${p.pit?pit+'obvezen boks':p.no?'brez boksov':'boks po želji'}</div></div>
+   <div class="rs">${lk?`<div class="lock" aria-label="Zaklenjeno">${lock}</div>`:e.pick?`<div class="rad${on?' on':''}"></div>`:pl0?`<div class="best">${pl0[0]}. mesto</div><div class="pts">${ptsOf(pl0[0])} t</div>`:nx?`<div class="nxt">na vrsti</div><div class="pts no">—</div>`:`<div class="pts no">—</div>`}<div class="kt">${kmf(p.k)} km</div><div class="mn">${mn(e,p.k)}</div></div></li>`}).join('');
  const hd=e.c?`Avti: samo <span class="cls" style="--c:${c[1]}">${e.c}</span>`:`Avti: <span class="cls" style="--c:${c[1]}">razred: odprto</span>`;
  S.innerHTML=`<div class="pn" style="--c:${c[1]}" role="dialog" aria-modal="true" aria-label="${e.n}">
   <div class="ph2">${art(e)}<div class="top">${fls(e,6)}</div><button class="x" id="x" aria-label="Zapri">×</button>
-   <div class="pt"><div class="ln"></div><div><div class="nm">${e.n}</div>
-    <div class="meta">${meta} ${st(0)}</div></div></div></div>
-  ${e.pick?'<div class="hint">Izberi progo</div>':''}<ul class="rows" id="rows">${rows()}</ul>
-  <div class="car"><div class="hd">${hd}<span class="own">tvoj avto</span></div>
+   <div class="pt"><div class="ln"></div><div><div class="nm">${e.k==='Cup'?`<span class="cupi">${tr}</span>`:''}${e.n}</div>
+    <div class="meta">${meta}</div></div></div></div>
+  ${e.pick?'<div class="hint">Izberi progo</div>':sez(e,cp,P.length)}<ul class="rows" id="rows">${rows()}</ul>
+  <div class="car"><div class="hd">${hd}<span class="own">${P30?`odklenjeni ${(CARS[e.c||'Mali']||[]).filter(x=>UNL.has(x)).length}/${(CARS[e.c||'Mali']||[]).length}`:'tvoj avto'}</span></div>
    <div class="pick"><button class="ar" data-d="-1" aria-label="Prejšnji avto">${arw(0)}</button><div class="cv" id="cv">${carView(e.c||'Mali')}</div><button class="ar" data-d="1" aria-label="Naslednji avto">${arw(1)}</button></div></div>
-  <button class="go">START ${tr}</button></div>`;
+  ${cp&&cp.lock?`<button class="go off">${lock} ZAKLENJENO · 1/3 pokalov</button>`:`<button class="go">${cp&&cp.n&&!cp.done?'NADALJUJ · dirka '+(cp.n+1):'START'} ${ico(e)}</button>`}</div>`;
  S.hidden=false;document.getElementById('x').onclick=close;S.querySelector('.go').onclick=close;
  const R=document.getElementById('rows');if(e.pick)R.onclick=ev=>{const li=ev.target.closest('[data-t]');if(!li)return;sel=+li.dataset.t;R.innerHTML=rows()};
  const k=e.c||'Mali';car=0;
  S.querySelector('.car').onclick=ev=>{const a=ev.target.closest('[data-d]'),d=ev.target.closest('[data-col]');const L=CARS[k].length;
   if(a)car=(car+ +a.dataset.d+L)%L;else if(d)col=+d.dataset.col;else return;document.getElementById('cv').innerHTML=carView(k)}};
 const close=()=>{S.hidden=true;S.innerHTML=''};
-L.addEventListener('click',ev=>{const b=ev.target.closest('.card');if(b)show(+b.dataset.i)});
+L.addEventListener('click',ev=>{const b=ev.target.closest('.card[data-i]');if(b)show(+b.dataset.i)});
 S.addEventListener('click',ev=>{if(ev.target===S)close()});
 addEventListener('keydown',ev=>{if(ev.key==='Escape')close()});
-const tot=E.length*3;document.getElementById('stars2').textContent='0/'+tot;
-if(location.hash.startsWith('#d'))show(+location.hash.slice(2));
+const tot=(TK.length+E.length)*3;const got=Object.values(PL).reduce((a,p)=>a+p.n,0)+Object.values(CP).reduce((a,p)=>a+(p.done?3:0),0);
+document.getElementById('stars2').textContent=got+'/'+tot;
+if(P30){document.querySelector('.coins').lastChild.textContent='184,350';document.querySelector('.es').textContent='5 pokalov · 27 prog · napredek '+Math.round(got/tot*100)+' %'}
+{const k=document.getElementById('kar');k.textContent=P30?'Nova kariera · 0 %':'Nadaljuj kariero · 30 %';k.classList.toggle('nova',P30);k.onclick=()=>{try{localStorage.setItem('p862-kariera',P30?'0':'30')}catch(e){}location.hash=P30?'p0':'p30';location.reload()}}
+const dm=location.hash.match(/d(\d+)/);if(dm)show(+dm[1]);
 }
 </script>
