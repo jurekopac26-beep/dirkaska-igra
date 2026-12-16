@@ -44,6 +44,7 @@
   const acts = {};   // (MenuAtlas.on: a place's own action)
 
   let el = null, R = null, o = null, W = 1, H = 1;
+  const PK = (/[?&]atlas-pokoncno=([abc])/.exec(typeof location === 'object' && location.search || '') || [])[1] || '';   // (proposals for the upright phone, only behind this URL parameter; without it nothing changes)
   const PIN = { rally: 21, openroads: 62, trophies: 24, atlascup: 112, elite: 40, guestcars: 44, train: 16, circuit: 67, raceweek: 138, national: 11, street: 16, school: 41, garage: 37, police: 44, club: 187, dealer: 61, truck: 27 };   // (the pins' lengths in the plan, px at 1080)
 
   const OFS = { openroads: [-63, 71], street: [0, 21], truck: [0, -18] };   // (the plan: these two pins stand on the road by the building, not on its roof; the depot's on its roof's far edge, its capsule clear of the hall; px at 1080)
@@ -101,8 +102,10 @@
     e.className = 'dol atl'; e.setAttribute('role', 'dialog'); e.setAttribute('aria-modal', 'true'); e.setAttribute('aria-label', 'Career: the map');
     e.innerHTML = '<canvas aria-hidden="true"></canvas><div class="atl-caps">' + CAPS.map(capHtml).join('') + '</div><div class="atl-ui">' + headHtml() + '</div>';
     o.root.appendChild(e);
+    const pk = PK && innerWidth < innerHeight ? PK : '';
+    if (pk) { e.classList.add('atl-pk-' + pk); if (pk === 'b') e.insertAdjacentHTML('beforeend', '<div class="atl-pkl">' + CAPS.map(c => '<button type="button" data-pk="' + c.id + '" style="--c:' + c.c + '"><b>' + c.name + '</b><span>' + (c.id === NEXT() ? 'NEXT' : '') + '</span></button>').join('') + '</div>'); }
     const cv = e.querySelector('canvas');
-    R = { cv, cx: 0, cz: 0, vx: 0, vz: 0, drag: null, over: null, near: null, raf: 0, last: 0, frames: 0, verts: 0, v3: new T3.Vector3() };
+    R = { cv, cx: 0, cz: 0, vx: 0, vz: 0, drag: null, over: null, near: null, raf: 0, last: 0, frames: 0, verts: 0, v3: new T3.Vector3(), pk };
     // (no MSAA on a phone (a coarse pointer): there it cost a quarter of the map's frame and main's phone limit went red, 15. 12.; the computer keeps it)
     const fon = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
     const r = R.r = new T3.WebGLRenderer({ canvas: cv, antialias: !fon, alpha: true });
@@ -118,9 +121,10 @@
     scene.add(new T3.HemisphereLight(0xe6ecf4, 0x6c7566, .8));
     const sun = new T3.DirectionalLight(0xfff0dc, .68); sun.position.set(-78, 50, 37); scene.add(sun);
     const w = window.AtlasSvet.build(T3, scene); R.verts = w.verts + (w.sij ? w.sij(NEXT()) : 0); R.sij = w.sij; R.geo = w.geo; R.bounds = w.bounds; R.dio = w.dio; R.hAt = w.hAt; R.nt = 0; R.pose = null; R.leave = null; R.sun = [sun.position.x, sun.position.y, sun.position.z];
-    W = Math.max(1, e.clientWidth); H = Math.max(1, e.clientHeight); r.setSize(W, H, false);
+    W = Math.max(1, e.clientWidth); H = Math.max(1, e.clientHeight * (pk === 'b' ? .5 : 1)); r.setSize(W, H, false);
     R.cam = new T3.PerspectiveCamera(window.AtlasSvet.CAM.fov, W / H, 1, 900);
     R.marks = CAPS.map(c => ({ c, pl: window.AtlasSvet.at(c.id), el: e.querySelector('[data-cap="' + c.id + '"]') })).filter(m => m.pl && m.el);
+    if (pk === 'a') { const m = R.marks.find(m => m.c.id === NEXT()); if (m) setC(m.pl.top.x, m.pl.top.z + 8); }   // (proposal a: the view starts at NEXT)
     e.addEventListener('click', onClick);
     cv.addEventListener('pointerdown', (ev) => { if (R.near || R.leave || R.nt) return; R.drag = { x: ev.clientX, y: ev.clientY, cx: R.cx, cz: R.cz, t: performance.now(), px: ev.clientX, py: ev.clientY }; R.vx = R.vz = 0; });
     R.onMove = (ev) => {
@@ -130,7 +134,7 @@
       setC(d.cx - (ev.clientX - d.x) * k, d.cz - (ev.clientY - d.y) * k * 1.4); kick();
     };
     R.onUp = () => { if (R && R.drag) { R.drag = null; if (calm()) R.vx = R.vz = 0; kick(); } };
-    R.onSize = () => { if (!el || !R) return; W = Math.max(1, el.clientWidth); H = Math.max(1, el.clientHeight); R.r.setSize(W, H, false); kick(); };
+    R.onSize = () => { if (!el || !R) return; W = Math.max(1, el.clientWidth); H = Math.max(1, el.clientHeight * (R.pk === 'b' ? .5 : 1)); R.r.setSize(W, H, false); kick(); };
     R.onKey = (ev) => { if (ev.key === 'Escape') { ev.stopPropagation(); back(); } };
     addEventListener('pointermove', R.onMove); addEventListener('pointerup', R.onUp); addEventListener('pointercancel', R.onUp); addEventListener('resize', R.onSize);
     document.addEventListener('keydown', R.onKey, true);
@@ -197,7 +201,7 @@
   }
   function place() {
     const c = R.cam, C = window.AtlasSvet.CAM, th = C.pitch * Math.PI / 180, narrow = W < H, sc = H / 1080;
-    c.fov = narrow ? 2 * Math.atan(Math.tan(C.fov / 2 * Math.PI / 180) * 1.5) * 180 / Math.PI : C.fov; c.aspect = W / H; c.updateProjectionMatrix();
+    c.fov = narrow ? 2 * Math.atan(Math.tan(C.fov / 2 * Math.PI / 180) * (R.pk === 'a' ? 1.05 : 1.5)) * 180 / Math.PI : C.fov; c.aspect = W / H; c.updateProjectionMatrix();
     c.position.set(R.cx, C.dist * Math.sin(th), R.cz + C.dist * Math.cos(th)); c.rotation.set(-th, 0, 0);
     if (R.nt > 0 && R.pose) {   // (towards the place: the distance falls evenly to the eye (by its ratio), the turn and the shift into the free part with it)
       const p = R.pose, e = ease(R.nt), q = clamp(p.D / C.dist, .01, .99), k = (1 - Math.pow(q, e)) / (1 - q);

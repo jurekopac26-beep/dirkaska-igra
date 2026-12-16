@@ -1727,6 +1727,15 @@ path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; 
    the head: the stars to the next stage, the coins; a place's list of events */
 .atl { --k: calc(min(100vh, 56.25vw) / 1080); clip-path: none; opacity: 0; transition: opacity .35s ease; background: #7d9470; }
 .atl.on { clip-path: none; opacity: 1; }
+/* (proposals for the upright phone, only behind ?atlas-pokoncno=a|b|c) */
+.atl-pk-a { --k: calc(100vw / 880); }
+.atl-pk-b { --k: calc(100vw / 1250); background: #0d1626; }
+.atl-pk-b canvas, .atl-pk-b .atl-caps { height: 50%; overflow: hidden; }
+.atl-pk-b .atl-cap > :not(em) { display: none; } .atl-pk-b .atl-cap { padding: 0; background: none; border: 0; box-shadow: none; }
+.atl-pkl { position: absolute; left: 0; right: 0; top: 50%; bottom: 0; z-index: 3; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 10px; overflow: auto; background: #0d1626; touch-action: pan-y; }
+.atl-pkl button { display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 0 10px; border: 0; border-left: 4px solid var(--c); border-radius: 4px; background: #1a2740; color: #fff; font: 700 13px var(--f-ui); text-align: left; }
+.atl-pkl span { color: #ffc928; font-size: 10px; }
+.atl-pk-c { inset: auto; left: 0; top: 0; width: 100vh; height: 100vw; transform-origin: 0 0; transform: rotate(90deg) translateY(-100%); --k: calc(100vw / 1080); }
 .atl::after { content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(ellipse 75% 70% at 50% 55%, transparent 52%, rgba(6, 14, 26, .22) 100%), linear-gradient(180deg, rgba(8, 16, 30, .22), rgba(8, 16, 30, .06) 12%, transparent 24%); }
 .atl-caps { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(to top, rgba(6,12,20,.5) 0, rgba(6,12,20,.28) 7%, rgba(6,12,20,.1) 17%, rgba(6,12,20,0) 30%), radial-gradient(ellipse 78% 82% at 52% 46%, rgba(8,14,22,0) 52%, rgba(8,14,22,.12) 82%, rgba(8,14,22,.26) 100%); }   /* (the plan's dark corners) */
 .atl-cap { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: calc(8 * var(--k)); padding: calc(3 * var(--k)) calc(14 * var(--k)) calc(3 * var(--k)) 0; border-radius: calc(4 * var(--k)); border: 0; border-bottom: calc(3 * var(--k)) solid var(--c, #ffc928);
