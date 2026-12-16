@@ -740,7 +740,7 @@ try {
     }
     // (a menu at the bottom lying down: where it opens, not left low and small)
     R.push(await page.evaluate(async () => { __garage.openMenu({ el: 'turbo', key: 'rgl:TURBO' }); const el = document.getElementById('g-menu'); el.classList.add('bot'); await new Promise(r => setTimeout(r, 450));
-      const t = new DOMMatrix(getComputedStyle(el).transform), b = el.getBoundingClientRect(); __garage.closeMenu(); return { menu: [t.a, t.f, Math.round(b.bottom), innerHeight], ok: t.a === 1 && t.f === 0 && b.bottom <= innerHeight - 9 }; }));
+      const t = new DOMMatrix(getComputedStyle(el).transform), b = el.getBoundingClientRect(); __garage.closeMenu(); return { menu: [t.a, t.f, Math.round(b.bottom), innerHeight], ok: t.a === 1 && t.f === 0 && b.bottom <= innerHeight && b.left === 0 && Math.round(b.right) === innerWidth }; }));   // (N23: from edge to edge, its foot on the window's lower edge, never under it)
     await viewport(412, 915, 600);
     T.check('lying down (640 × 360, 915 × 412): the regal under the buttons at the top, the car whole, the maquettes, SERVICE, the colour circles and the drawers over the cars\' buttons (their names in them); the guide\'s rings round the buttons for the other cars, its bubble beside them; a menu at the bottom where it opens', R.every(x => x.ok), JSON.stringify(R));
   }

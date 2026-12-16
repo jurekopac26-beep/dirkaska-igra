@@ -46,6 +46,13 @@ const Garage3D = (function () {
   // (N27, user 16. 12. 2026: the front wall (z1, behind the first view's camera) is not there: the meadow and the woods seen through it;
   // its lockers, desk and the rest on the floor stay)
   const OPENF = true, CUBEL = 3;
+  // (N27: the outside through the open front is drawn only while the opening is in the camera's view: the first view pays nothing for it)
+  const N27M = [], N27F = new THREE.Frustum(), N27X = new THREE.Matrix4();
+  // (the opening's rectangle cut by the frustum's six planes: something of it left = seen. A box test says yes far too often here)
+  function n27seen() { let P = [[ROOM.x0, 0], [ROOM.x1, 0], [ROOM.x1, ROOM.h], [ROOM.x0, ROOM.h]].map(q => new THREE.Vector3(q[0], q[1], ROOM.z1));
+    for (const pl of N27F.planes) { const Q = []; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], da = pl.distanceToPoint(a), db = pl.distanceToPoint(b);
+        if (da >= 0) Q.push(a); if ((da >= 0) !== (db >= 0)) Q.push(a.clone().lerp(b, da / (da - db))); } P = Q; if (P.length < 3) return false; }
+    return true; }
   const WIN = [3.45, 4.3], WW = 1.9, BACKW = RGL.on ? [] : [-5.9, -2.75, -0.35, 2.95, 6.1], FRONTW = [-6.2, -3.1, 0, 3.1, 6.2];
   const WASH_X = [-7.4, -4.2, 1.3, 4.6, 7.6], COLS = { backFront: [-4.75, 5.0], sides: [-2.8, 2.8, 6.5], corners: true };
   // the light (init sets it from the renderer): HDR (a half-float target), how bright the luminous things glow (EMI), the outside's
@@ -2560,7 +2567,7 @@ const Garage3D = (function () {
       const f = bakeOut(fgN, []); f.material.dispose(); f.material = om; f.name = 'n27';
       const o2 = new THREE.Mesh(ogM.geometry, om); o2.name = 'n27'; o2.renderOrder = 0.5; scene.add(mainOnly(o2));
       const sm = sky.material.clone(); sm.fragmentShader = sm.fragmentShader.replace('void main(){', FN + 'void main(){ if (!n27open(vD)) discard;');
-      const s2 = new THREE.Mesh(sky.geometry, sm); s2.name = 'n27'; s2.renderOrder = 10.5; s2.frustumCulled = false; scene.add(mainOnly(s2)); }
+      const s2 = new THREE.Mesh(sky.geometry, sm); s2.name = 'n27'; s2.renderOrder = 10.5; s2.frustumCulled = false; scene.add(mainOnly(s2)); N27M.push(f, o2, s2); }
     // the ground: meadows near the workshop, fields further out (strips of a grid turned 30 deg, their edges wandering: meadow, cut hay in
     // mowing stripes, lush grass, ripe hay, pasture; darker headlands), a gravel strip round the walls; the concrete apron by each door (its
     // joints, a drain, the bay's yellow lines carried out), the road narrowing and away round a bend (worn tracks, white edge lines, the
@@ -8918,6 +8925,7 @@ const Garage3D = (function () {
     // layers: what is kept out of the mirror still casts) and the room. From the second reset on: what the page's test counts
     STATS.shadow = shT = 0; renderer.info.reset(); renderer.shadowMap.needsUpdate = false; drawReflection(); STATS.refl = ri.calls;
     renderer.info.reset(); renderer.shadowMap.needsUpdate = dirty;
+    if (N27M.length) { camera.updateMatrixWorld(); N27F.setFromProjectionMatrix(N27X.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); const v = n27seen(); for (const m of N27M) m.visible = v; }
     renderer.setRenderTarget(post ? POST.rt : null); renderer.render(scene, camera);
     STATS.main = ri.calls - STATS.shadow; STATS.tris = ri.triangles - shT;
     if (post && DIM.on) dimMask();
