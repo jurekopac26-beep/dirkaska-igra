@@ -237,7 +237,7 @@
     { const gq = x.createLinearGradient(6 * 32, 0, 7 * 32, 0); gq.addColorStop(.19, '#33503a'); gq.addColorStop(.26, '#3f7391'); gq.addColorStop(.38, '#2f6288'); gq.addColorStop(.5, '#28587f'); gq.addColorStop(.62, '#2f6288'); gq.addColorStop(.74, '#3f7391'); gq.addColorStop(.81, '#33503a'); x.fillStyle = gq; x.fillRect(6 * 32, 0, 32, 64); }   // 6 the river
     fill(7, '#6b737b', 0, 32);                                                                                                   // 7 bare asphalt
     x.globalCompositeOperation = 'multiply'; x.fillStyle = 'rgb(189,201,204)'; x.fillRect(0, 0, 256, 64); x.globalCompositeOperation = 'source-over';   // (the asphalt as it was under the material's colour; the mountain road keeps its own)
-    fill(8, '#efe6c6', 0, 32); fill(8, '#fbf5dc', 9, 23); fill(8, '#5d5546', 4.5, 7.6); fill(8, '#5d5546', 24.4, 27.5);                                       // 8 the mountain road: grey asphalt, thin pale edges, no centre line (the plan)
+    fill(8, '#c6c1b0', 0, 32); fill(8, '#d3cebd', 9, 23); fill(8, '#5d5546', 4.5, 7.6); fill(8, '#5d5546', 24.4, 27.5);                                       // 8 the mountain road: grey asphalt, thin pale edges, no centre line (the plan)
     const t = new T3.CanvasTexture(c); t.wrapT = T3.RepeatWrapping; t.anisotropy = 4; return t;
   }
   // the world point a plan pixel shows: the ray from the camera to the land (the mountains' sides too)
@@ -269,7 +269,7 @@
     { w: .52, p: [[1060, 862], [1030, 800], [1010, 760]] },
     { w: .38, c: 'gramoz', p: [[700, 497], [690, 440], [705, 400], [610, 360], [700, 330], [540, 300], [640, 272], [560, 240], [690, 228], [655, 197]] },
     { w: .38, c: 'gramoz', p: [[484, 361], [530, 385], [600, 372]] },
-    { w: .66, c: 'gora', p: [[1300, 512], [1360, 498], [1430, 470], [1440, 440], [1300, 420], [1145, 402], [1150, 380], [1430, 368], [1420, 338], [1200, 330], [1160, 302], [1260, 282], [1420, 292], [1400, 252], [1250, 226], [1170, 202], [1225, 188]] },
+    { w: .48, c: 'gora', p: [[1300, 512], [1360, 498], [1430, 470], [1440, 440], [1300, 420], [1145, 402], [1150, 380], [1430, 368], [1420, 338], [1200, 330], [1160, 302], [1260, 282], [1420, 292], [1400, 252], [1250, 226], [1170, 202], [1225, 188]] },
     { w: .46, c: 'sneg', p: [[1620, 520], [1632, 420], [1610, 330], [1510, 262], [1670, 232], [1540, 212], [1670, 192], [1560, 172], [1600, 153]] },
   ];
   // the circuit round the national arena (a loop in the plan's pixels), the railway and its bridge
