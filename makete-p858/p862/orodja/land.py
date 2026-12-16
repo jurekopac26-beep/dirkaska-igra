@@ -190,7 +190,7 @@ def scene(t, car, out, seed=0):
     # avto: senca + izris iz igre
     cars = car if isinstance(car, list) else [(car, 0.34, 0.82, 0.38)]
     for path, fx, fy, fw in sorted(cars, key=lambda c: c[2]):
-        cr = light_roof(Image.open(path)); bb = cr.getbbox(); cr = cr.crop(bb); cw = int(W * fw); ch = int(cr.height * cw / cr.width)
+        cr = light_roof(Image.open(path)); bb = cr.getbbox(); cr = cr.crop(bb).transpose(Image.FLIP_LEFT_RIGHT); cw = int(W * fw); ch = int(cr.height * cw / cr.width)
         cr = cr.resize((cw, ch), Image.LANCZOS); cx, cy = int(W * fx - cw / 2), int(H * fy - ch)
         sh = Image.new('L', (W, H), 0); ImageDraw.Draw(sh).ellipse([cx + cw * .02, cy + ch * .80, cx + cw * 1.0, cy + ch * 1.06], fill=170); sh = sh.filter(ImageFilter.GaussianBlur(16))
         im.alpha_composite(Image.merge('RGBA', [Image.new('L', (W, H), 20)] * 3 + [sh]))
