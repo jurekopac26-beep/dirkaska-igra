@@ -813,9 +813,9 @@ try {
     await pa.waitForFunction(() => window.__garage && Garage3D.ready, null, { timeout: 180000 });
     const A = await pa.evaluate(async () => { const g = __garage; document.querySelector('#g-guide').className = 'g-guide'; g.closeMenu(); g.hold = true; g.pickCar('kolibri');
       const adv = async (s) => { let t = 0; do { g.advance(0.25); t += 0.25; await new Promise(r => setTimeout(r, 0)); } while ((t < s || Garage3D.busy) && t < 200); return t; };
-      const find = (f) => { for (let y = 150; y < 600; y += 4) for (let x = 10; x < 385; x += 4) { const h = Garage3D.pick(x, y); if (h && f(h)) return [x, y]; } return null; };
+      const find = (f, y1 = 600) => { for (let y = 150; y < y1; y += 4) for (let x = 10; x < 385; x += 4) { const h = Garage3D.pick(x, y); if (h && f(h)) return [x, y]; } return null; };
       const st = () => ({ menu: g.menu && g.menu.el, tap: Garage3D.tapState, toast: (document.querySelector('.g-toast.on, #g-toast.on') || {}).textContent || '' });
-      const tap = async (f, s = 1.5) => { g.closeMenu(); await adv(0.75); const p = find(f); if (!p) return null; const h = Garage3D.pick(...p); g.onTap(...p); await adv(s); return Object.assign({ h }, st()); };
+      const tap = async (f, s = 1.5, y1) => { g.closeMenu(); await adv(0.75); const p = find(f, y1); if (!p) return null; const h = Garage3D.pick(...p); g.onTap(...p); await adv(s); return Object.assign({ h }, st()); };
       const R = {}; await adv(2);
       R.a1 = await tap(h => h.lamp != null, 1); if (R.a1) { R.a1.on = Garage3D.lampT(R.a1.h.lamp); const p = find(h => h.lamp === R.a1.h.lamp); g.onTap(...p); await adv(1); R.a1b = Object.assign({ on: Garage3D.lampT(R.a1.h.lamp) }, st()); }
       const w0 = JSON.stringify(Garage3D.winState); R.a2 = await tap(h => h.key === 'car:win'); if (R.a2) R.a2.win = w0 !== JSON.stringify(Garage3D.winState);
@@ -823,7 +823,7 @@ try {
       R.a4 = await tap(h => h.key === 'car:wheel'); if (R.a4) { g.onTap(5, 840); await adv(1.5); R.a4b = st(); }
       R.a5 = await tap(h => h.el === 'krilo' || h.part === 'wing', 2);
       R.a6 = await tap(h => h.key === 'car:el' && h.el === 'ogledala', 1) || await tap(h => h.key === 'car:el' && h.el !== 'krilo', 1);
-      R.a6d = await tap(h => h.kind === 'drw', 1);
+      R.a6d = await tap(h => h.kind === 'drw', 1, 700);   // (the drawers by the confirmed layout: lower, y 604–692 at 390 × 845)
       const m = g.menu; if (m) { const s0 = JSON.stringify(m.sel); g.tile(m.sel && m.sel[0] || 0, ((m.sel && m.sel[1]) || 0) + 1 & 3); await adv(0.5); R.a7 = { s0, s1: JSON.stringify(g.menu && g.menu.sel), prev: Garage3D.previewing || !!Garage3D.previewed };
         const c = g.S.cars[g.S.car]; c.own = true; g.S.money = 1e7; g.longFit = false; R.a7.ring0 = Garage3D.ring.rails; g.buyMenu(); let t = 0; while (Garage3D.busy && t < 30) { g.advance(0.1); t += 0.1; if (t > 0.45 && t < 0.55) R.a7.ringOn = Object.values(Garage3D.ring).every(Boolean); await new Promise(r => setTimeout(r, 0)); } R.a7.ring1 = Object.values(Garage3D.ring).some(Boolean); R.a7.busyT = +t.toFixed(1); R.a7.chip = g.chip ? JSON.stringify(g.chip) : ''; g.longFit = true; }
       const nm = () => JSON.stringify((GarageVidez.mon.st.nums || []).map(r => r.map(q => q.t))); g.closeMenu(); g.pickCar('kolibri'); await adv(1); const n0 = nm(); g.pickCar('goljat'); await adv(1);
