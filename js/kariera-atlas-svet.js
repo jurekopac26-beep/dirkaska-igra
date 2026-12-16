@@ -131,7 +131,7 @@
     const LOTS = (window.AtlasElementi && AtlasElementi.lots ? AtlasElementi.lots() : []).map(l => { const p = at(l.id), w = p.x == null ? toWorld(p.u, p.v) : [p.x, 0, p.z]; return { x: w[0] + l.dx, z: w[2] + l.dz, hw: l.hw, hd: l.hd }; });   // (the places' lawns: no rectangles)
     const B = (A) => A[k] * w0 + A[k + 1] * w1 + A[k + W] * w2 + A[k + W + 1] * w3;
     // the mountain roads as their strips lie, in the plan's pixels: their embankments are painted into the picture (no geometry)
-    const MR = ROADS.filter(q => q.c === 'gora' || q.c === 'sneg').map(q => {
+    const MR = ROADS.filter(q => q.c === 'sneg' || (q.c === 'gora' && !goraCesta(T3))).map(q => {
       const c3 = new T3.CatmullRomCurve3(q.p.map(([a, c]) => { const w = toWorld(a, c); return new T3.Vector3(w[0], w[1], w[2]); }), false, 'centripetal');
       const pp = c3.getSpacedPoints(Math.max(2, Math.round(c3.getLength() / 1.4))).map(w => { const fp = proj(w.x, w.z), y = meshH(fp[0], fp[1]) + .14, sp = scr(fp[0], fp[1], y), e = scr(proj(w.x + q.w, w.z)[0], proj(w.x + q.w, w.z)[1], y); return [sp[0], sp[1], Math.abs(e[0] - sp[0])]; });
       let u0 = 1e9, u1 = -1e9, v0 = 1e9, v1 = -1e9; for (const a of pp) { u0 = Math.min(u0, a[0]); u1 = Math.max(u1, a[0]); v0 = Math.min(v0, a[1]); v1 = Math.max(v1, a[1]); }
@@ -282,6 +282,30 @@
     { w: .48, c: 'gora', p: [[1300, 512], [1360, 498], [1430, 470], [1440, 440], [1300, 420], [1145, 402], [1150, 380], [1430, 368], [1420, 338], [1200, 330], [1160, 302], [1260, 282], [1420, 292], [1400, 252], [1250, 226], [1170, 202], [1225, 188]] },
     { w: .46, c: 'sneg', p: [[1620, 520], [1632, 420], [1610, 330], [1510, 262], [1670, 232], [1540, 212], [1670, 192], [1560, 172], [1600, 153]] },
   ];
+  /* the open roads' hill road (16. 12.): the Pikes Peak track's own shape (js/tracks/pikes.js), small and turned up the hill as the plan's
+     serpentine, laid in the world as a strip with a width and an edge (build); its ladders of hairpins drawn apart up the slope (the bends weigh
+     more than the straights). r.p becomes its line in the plan's pixels (the trees keep off it, the NEXT glow finds it); none without the track */
+  let GORA;
+  function goraCesta(T3) {
+    if (GORA !== undefined) return GORA;
+    GORA = null;
+    const T = typeof TRACK_DEFS !== 'undefined' && TRACK_DEFS.find && TRACK_DEFS.find(t => t.id === 'pikes'), P = T && T.points, r = ROADS.find(q => q.c === 'gora');
+    if (!P || P.length < 50 || !r) return null;
+    const n = P.length, hd = [], F = P[n - 1], e = toWorld(1225, 188), b = toWorld(1300, 512), Z0 = -6, SX = .05, KB = 16;
+    for (let i = 0; i < n - 1; i++) hd.push(Math.atan2(P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1]));
+    const zs = [0];
+    for (let i = 1; i < n; i++) {
+      let s = 0; for (let j = Math.max(1, i - 5); j <= Math.min(hd.length - 1, i + 3); j++) { const d = hd[j] - hd[j - 1]; s += Math.abs(Math.atan2(Math.sin(d), Math.cos(d))); }
+      zs.push(zs[i - 1] + (P[i][1] - P[i - 1][1]) * (1 + KB * Math.min(1, s / Math.PI)));
+    }
+    const W = P.map(([x], i) => new T3.Vector3(e[0] + (x - F[0]) * SX, 0, Z0 + zs[i] / zs[n - 1] * (e[2] - Z0)));
+    W.unshift(new T3.Vector3(b[0], 0, b[2]), new T3.Vector3(lerp(b[0], W[0].x, .5), 0, lerp(b[2], W[0].z, .5) - .3));   // (from the valley's road along the foot)
+    const c = new T3.CatmullRomCurve3(W, false, 'centripetal'), pts = c.getSpacedPoints(Math.round(c.getLength() / .42));
+    const L = []; for (let i = 0; i < pts.length; i += 3) { const q = pts[i], fp = proj(q.x, q.z); L.push(scr(fp[0], fp[1], H(q.x, q.z))); }
+    { const q = pts[pts.length - 1], fp = proj(q.x, q.z); L.push(scr(fp[0], fp[1], H(q.x, q.z))); }
+    r.p = L; r.fp = pts.filter((q, i) => i % 3 === 0).map(q => proj(q.x, q.z)); r.w = .3;
+    return (GORA = { r, pts });
+  }
   // the circuit round the national arena (a loop in the plan's pixels), the railway and its bridge
   const LOOP = [[1065, 600], [1090, 578], [1200, 566], [1380, 570], [1495, 578], [1525, 600], [1500, 624], [1400, 620], [1310, 612], [1262, 632], [1150, 642], [1085, 628]];
   const RAIL = [[-500, 606], [200, 606], [480, 602], [700, 592], [880, 566], [1000, 548], [1075, 528], [1130, 500], [1200, 482], [1400, 478], [1700, 490], [2500, 500]];
@@ -355,7 +379,30 @@
     const lineW = (pp, st) => smooth(pp.map(([u, v]) => W3(u, v)), st || 1.4);
     strip(lineW(RIVER, 2.2), .85, 6, .1, 12);
     const BAND = { hw: 0, gramoz: 2, sneg: 3, gora: 8 }, all = [];
-    for (const r of ROADS) { const pts = lineW(r.p); all.push({ r, pts }); strip(pts, r.w, BAND[r.c] == null ? 1 : BAND[r.c], r.c === 'hw' ? .34 : .3, r.c === 'hw' ? 3.2 : 2.4, true); }
+    /* the hill road (goraCesta): level across, a hand above the slope's higher edge, its walls down to the land on both sides (the plan's
+       dark bank under the road: the band's dark edge); its height smoothed along it, never under the land */
+    const gora = goraCesta(T3), RY = [];
+    const strip3 = (pts, w) => {
+      const n = pts.length, o = rp.length / 3, S = [], raw = []; let len = 0;
+      for (let i = 0; i < n; i++) {
+        const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)], p = pts[i], tx = b.x - a.x, tz = b.z - a.z, l = Math.hypot(tx, tz) || 1, sx = -tz / l * w, sz = tx / l * w;
+        S.push([sx, sz]); raw.push(Math.max(Hm(p.x, p.z), Hm(p.x + sx, p.z + sz), Hm(p.x - sx, p.z - sz), Hm(p.x + sx * 1.6, p.z + sz * 1.6), Hm(p.x - sx * 1.6, p.z - sz * 1.6)) + .1);
+      }
+      for (let i = 0; i < n; i++) {
+        let m = 0, k = 0; for (let j = Math.max(0, i - 3); j <= Math.min(n - 1, i + 3); j++) { m += raw[j]; k++; }
+        const p = pts[i], [sx, sz] = S[i], y = Math.max(raw[i], m / k); RY.push(y);
+        if (i) len += Math.hypot(p.x - pts[i - 1].x, p.z - pts[i - 1].z);
+        const v = len / 2.4, ue = (8 * 32 + 6) / 512, u1 = (8 * 32 + 26) / 512;
+        rp.push(p.x + sx, Hm(p.x + sx, p.z + sz) - .3, p.z + sz, p.x + sx, y, p.z + sz, p.x + sx, y, p.z + sz, p.x - sx, y, p.z - sz, p.x - sx, y, p.z - sz, p.x - sx, Hm(p.x - sx, p.z - sz) - .3, p.z - sz);
+        ru.push(ue, v, ue, v, ue, v, u1, v, u1 - .002, v, u1 - .002, v);
+      }
+      for (let i = 0; i < n - 1; i++) {
+        const a = o + i * 6, c = a + 6;
+        ri.push(a + 2, c + 2, a + 3, a + 3, c + 2, c + 3);   // (the road, as strip's)
+        for (const [p0, p1] of [[0, 1], [4, 5]]) ri.push(a + p0, c + p0, a + p1, a + p1, c + p0, c + p1, a + p0, a + p1, c + p0, a + p1, c + p1, c + p0);   // (the walls: both faces)
+      }
+    };
+    for (const r of ROADS) { if (gora && r === gora.r) { all.push({ r, pts: gora.pts, ry: RY }); strip3(gora.pts, r.w); continue; } const pts = lineW(r.p); all.push({ r, pts }); strip(pts, r.w, BAND[r.c] == null ? 1 : BAND[r.c], r.c === 'hw' ? .34 : .3, r.c === 'hw' ? 3.2 : 2.4, true); }
     strip(smooth(LOOP.concat([LOOP[0]]).map(([u, v]) => W3(u, v)), 1.2), 1.45, 4, .32, 1.6);
     if (KRIZISCE === 'krog') {   // (a ring where a road leaves a highway)
       const hws = all.filter(a => a.r.c === 'hw').map(a => a.pts);
@@ -468,7 +515,7 @@
     /* the trees: round ones in groups on the plain, pines on the mountains' edges */
     const rg2 = crownGeo(T3); rg2.translate(0, 1, 0);
     const NR = 820, round = new T3.InstancedMesh(rg2, lam({ color: 0xffffff, vertexColors: true }), NR); round.frustumCulled = false;
-    const free = (u, v) => { const L = landH(u, v); if (onDio(u, v)) return null; return L.s < -8 && L.lk < .01 && L.r < .01 && segD(u, v, RIVER) > 16 && !PLACES.some(p => Math.abs(p.u - u) < 70 && Math.abs(p.v - v + -30) < 50) && !ROADS.some(r => segD(u, v, r.p) < 14) && segD(u, v, LOOP.concat([LOOP[0]])) > 18 ? L : null; };
+    const free = (u, v) => { const L = landH(u, v); if (onDio(u, v)) return null; return L.s < -8 && L.lk < .01 && L.r < .01 && segD(u, v, RIVER) > 16 && !PLACES.some(p => Math.abs(p.u - u) < 70 && Math.abs(p.v - v + -30) < 50) && !ROADS.some(r => segD(u, v, r.fp || r.p) < 14) && segD(u, v, LOOP.concat([LOOP[0]])) > 18 ? L : null; };
     let n = 0;
     const tree = (u, v, big) => {
       if (n >= NR || !free(u, v)) return;
@@ -525,7 +572,7 @@
         for (let i = 0; i < n; i++) {
           const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)], p = pts[i], tx = b.x - a.x, tz = b.z - a.z, l = Math.hypot(tx, tz) || 1, sx = -tz / l * GW, sz = tx / l * GW;
           const fd = step(0, .16, i / (n - 1)) * (1 - step(.97, 1, i / (n - 1)));   // (out of the valley softly)
-          for (const k of K) { const x = p.x + sx * k, z = p.z + sz * k; P.push(x, Hm(x, z) + .32, z); col((1 - Math.abs(k)) ** 2 * fd); }
+          for (const k of K) { const x = p.x + sx * k, z = p.z + sz * k; P.push(x, Math.max(Hm(x, z) + .32, rd.ry ? rd.ry[i] + .12 : -99), z); col((1 - Math.abs(k)) ** 2 * fd); }
         }
         for (let i = 0; i < n - 1; i++) for (let k = 0; k < 4; k++) { const a = i * 5 + k; I.push(a, a + 5, a + 1, a + 1, a + 5, a + 6); }
       }
