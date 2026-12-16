@@ -44,7 +44,7 @@
   const acts = {};   // (MenuAtlas.on: a place's own action)
 
   let el = null, R = null, o = null, W = 1, H = 1;
-  const PK = (/[?&]atlas-pokoncno=([abc]|n[12]?)\b/.exec(typeof location === 'object' && location.search || '') || [])[1] || '';   // (proposals for the upright phone, only behind this URL parameter; without it nothing changes)
+  const PK = (/[?&]atlas-pokoncno=([abc]|n2?)\b/.exec(typeof location === 'object' && location.search || '') || [])[1] || '';   // (proposals for the upright phone, only behind this URL parameter; without it nothing changes)
   const PIN = { rally: 21, openroads: 62, trophies: 24, atlascup: 112, elite: 40, guestcars: 44, train: 16, circuit: 67, raceweek: 138, national: 11, street: 16, school: 41, garage: 37, police: 44, club: 187, dealer: 61, truck: 27 };   // (the pins' lengths in the plan, px at 1080)
 
   const OFS = { openroads: [-63, 71], street: [0, 21], truck: [0, -18] };   // (the plan: these two pins stand on the road by the building, not on its roof; the depot's on its roof's far edge, its capsule clear of the hall; px at 1080)
@@ -126,7 +126,7 @@
     R.marks = CAPS.map(c => ({ c, pl: window.AtlasSvet.at(c.id), el: e.querySelector('[data-cap="' + c.id + '"]') })).filter(m => m.pl && m.el);
     if (pk === 'a') { const m = R.marks.find(m => m.c.id === NEXT()); if (m) setC(m.pl.top.x, m.pl.top.z + 8); }   // (proposal a: the view starts at NEXT)
     e.addEventListener('click', onClick);
-    if (pk[0] === 'n') { R.fitN = fitN(T3); scene.fog.near = R.fitN.d + 40; scene.fog.far = R.fitN.d + 420; R.cam.far = R.fitN.d + 700; if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (R && R.pk[0] === 'n') kick(); }); }   // (proposal n: the whole world turned on its side, every place in the picture; no dragging)
+    if (pk[0] === 'n') { R.fitN = fitN(T3); const fg = pk === 'n2' ? [3, 6, 3] : [0, 0, 0]; scene.fog.near = R.fitN.d * (1 + fg[0]) + 40; scene.fog.far = R.fitN.d * (1 + fg[1]) + 420; R.cam.far = R.fitN.d * (1 + fg[2]) + 700;   /* (n2, shallow: the mountains at the back stay clear) */ if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (R && R.pk[0] === 'n') kick(); }); }   // (proposal n: the whole world turned on its side, every place in the picture; no dragging)
     cv.addEventListener('pointerdown', (ev) => { if (R.pk[0] === 'n' || R.near || R.leave || R.nt) return; R.drag = { x: ev.clientX, y: ev.clientY, cx: R.cx, cz: R.cz, t: performance.now(), px: ev.clientX, py: ev.clientY }; R.vx = R.vz = 0; });
     R.onMove = (ev) => {
       const d = R && R.drag; if (!d) return;
@@ -224,21 +224,22 @@
 
   /* proposal n (?atlas-pokoncno=n, the upright phone): the same world, steeper, farther and turned to the side, so that every
      place is in the picture at once; the capsules spread evenly over the whole screen under the head, none covering another */
-  const NPITCH = 62, NFOV = 60, NYAW = -50, NY0 = -.9;   // (turned 50° to the side: the places lie longest along that diagonal, so they take the most of an upright screen)
+  const NPITCH = 62, NFOV = 60, NYAW = -50, NY0 = -.9, N2FOV = 50;   // (turned 50° to the side: the places lie longest along that diagonal, so they take the most of an upright screen)
   function fitN(T3) {
-    const ps = R.marks.map(m => m.pl.top), cam = new T3.PerspectiveCamera(NFOV, W / H, 1, 1400), v = new T3.Vector3(), t = new T3.Vector3();
-    const q = new T3.Quaternion().setFromEuler(new T3.Euler(-NPITCH * Math.PI / 180, (R.pk === 'n2' ? 0 : NYAW) * Math.PI / 180, 0, 'YXZ')), fw = new T3.Vector3(0, 0, -1).applyQuaternion(q), rt = new T3.Vector3(1, 0, 0).applyQuaternion(q), gf = new T3.Vector3(fw.x, 0, fw.z).normalize(), tn = Math.tan(NFOV / 2 * Math.PI / 180);
-    const Y0 = NY0, Y1 = R.pk === 'n' ? .5 : .62, X0 = -.87, X1 = .8;   // (n1, n2: the places already lie deep, the capsules on short pins over them)   // (the room the anchors may take: the whole width; the capsules stand above them, spread up to the head by layN)
+    const ps = R.marks.map(m => m.pl.top), cam = new T3.PerspectiveCamera(R.pk === 'n2' ? N2FOV : NFOV, W / H, 1, 1400), v = new T3.Vector3(), t = new T3.Vector3();
+    const PIT = R.pk === 'n2' ? window.AtlasSvet.CAM.pitch : NPITCH, FOV = R.pk === 'n2' ? N2FOV : NFOV;   // (n2: from the landscape view's direction and angle, only farther)
+    const q = new T3.Quaternion().setFromEuler(new T3.Euler(-PIT * Math.PI / 180, (R.pk === 'n2' ? 0 : NYAW) * Math.PI / 180, 0, 'YXZ')), fw = new T3.Vector3(0, 0, -1).applyQuaternion(q), rt = new T3.Vector3(1, 0, 0).applyQuaternion(q), gf = new T3.Vector3(fw.x, 0, fw.z).normalize(), tn = Math.tan(FOV / 2 * Math.PI / 180);
+    const Y0 = NY0, Y1 = R.pk === 'n' ? .5 : .62, X0 = -.87, X1 = .8;   // (n2: the places already lie deep, the capsules on short pins over them)   // (the room the anchors may take: the whole width; the capsules stand above them, spread up to the head by layN)
     const look = (d) => { cam.position.copy(t).addScaledVector(fw, -d); cam.quaternion.copy(q); cam.updateMatrixWorld(); let x0 = 9, x1 = -9, y0 = 9, y1 = -9; for (const p of ps) { v.set(p.x, p.y, p.z).project(cam); x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); } return { x0, x1, y0, y1 }; };
     t.set(0, 0, 0); ps.forEach(p => { t.x += p.x / ps.length; t.z += p.z / ps.length; });
     for (let d = 80; d < 1200; d *= 1.015) {
-      for (let it = 0; it < 4; it++) {   // (the anchors' box: across the middle, its lowest anchor at the bottom)
+      for (let it = 0, nI = R.pk === 'n2' ? 16 : 4, dm = R.pk === 'n2' ? .6 : 1; it < nI; it++) {   // (n2, shallower: more steps, damped)   // (the anchors' box: across the middle, its lowest anchor at the bottom)
         const b = look(d), ex = (b.x0 + b.x1 - X0 - X1) / 2, ey = b.y0 - Y0;   // (the lowest anchor near the bottom: below it the world ends)
-        t.addScaledVector(rt, ex * d * tn * W / H).addScaledVector(gf, ey * d * tn / Math.sin(NPITCH * Math.PI / 180));
+        t.addScaledVector(rt, dm * ex * d * tn * W / H).addScaledVector(gf, dm * ey * d * tn / Math.sin(PIT * Math.PI / 180));
       }
-      const b = look(d); if (b.x0 >= X0 && b.x1 <= X1 && b.y0 >= Y0 - .01 && b.y1 <= Y1) return { pos: cam.position.clone(), quat: q, fov: NFOV, d };
+      const b = look(d); if (b.x0 >= X0 && b.x1 <= X1 && b.y0 >= Y0 - .01 && b.y1 <= Y1) return { pos: cam.position.clone(), quat: q, fov: FOV, d };
     }
-    return { pos: cam.position.clone(), quat: q, fov: NFOV, d: 1200 };
+    return { pos: cam.position.clone(), quat: q, fov: FOV, d: 1200 };
   }
   function layN(c) {
     const v = R.v3, k = parseFloat(getComputedStyle(el).getPropertyValue('--k')) || W / 700, L = [];

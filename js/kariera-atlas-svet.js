@@ -25,10 +25,10 @@
   function rng(seed) { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = t + Math.imul(t ^ (t >>> 7), 61 | t) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
   /* ---- the camera of the plan: the plan's pixel (u, v) ↔ the world ---- */
-  /* proposals n1 and n2 for the upright phone (?atlas-pokoncno=n1|n2, 16. 12.): the same plan laid deeper: the plan camera KD times farther and
+  /* proposal n2 for the upright phone (?atlas-pokoncno=n2, 16. 12.): the same plan laid deeper: the plan camera KD times farther and
      KD times narrower, so the world's places stand KD times farther apart in depth, as far apart across as before; the buildings, the trees
      and the heights keep their size. Without the parameter (and lying) nothing changes */
-  const KN = typeof location === 'object' && typeof innerWidth === 'number' && innerWidth < innerHeight && (/[?&]atlas-pokoncno=(n[12])\b/.exec(location.search || '') || [])[1], KD = KN === 'n2' ? 2.2 : KN === 'n1' ? 1.5 : 1;   // (n1 turned 50°: its diagonal already longer, less depth)
+  const KN = typeof location === 'object' && typeof innerWidth === 'number' && innerWidth < innerHeight && (/[?&]atlas-pokoncno=(n2)\b/.exec(location.search || '') || [])[1], KD = KN === 'n2' ? 3 : 1;
   const CAM = { pitch: 38, dist: 200 * KD, fov: 38, w: 1920, h: 1080, kd: KD };
   const PI = Math.PI, th = CAM.pitch * PI / 180, SN = Math.sin(th), CS = Math.cos(th), CY = CAM.dist * SN, CZ = CAM.dist * CS, TY = Math.tan(CAM.fov / 2 * PI / 180), AS = CAM.w / CAM.h / KD;
   function dirOf(u, v) { const X = (u / 960 - 1) * TY * AS, Y = (1 - v / 540) * TY; return [X, Y * CS - SN, -Y * SN - CS]; }
@@ -229,7 +229,7 @@
           mix(.63 + .04 * n2, .61 + .04 * n2, .5, step(-19, -8, s + (n1 - .5) * 7)); mix(.5, .49, .4, step(-19, -12, s + (n2 - .5) * 6) * (1 - step(-12, -9, s)) * .35);   // (the dune's edge, darker)
           if (s > -3) { const t = step(0, 120, s), q = Math.pow(t, .5), wv = (n3 - .5) * .02; mix(lerp(.24, .08, q) + wv, lerp(.46, .19, q) + wv, lerp(.5, .28, q) + wv, step(-3, 2, s)); mix(.06, .12, .19, step(60, 300, s) * .85); mix(.82, .88, .88, (1 - step(1, 5, s + (n1 - .5) * 3)) * step(-2, 1, s) * (.35 + n2 * .4)); }
         }
-        const hz = step(270, 60, fv); mix(.27, .31, .38, Math.pow(hz, 1.5) * .72 * (1 - .4 * sa));   // (the far ranges: dark and blue in the haze, as the plan)
+        const hz = step(270, 60, fv); mix(.27, .31, .38, Math.pow(hz, 1.5) * .72 * (1 - .4 * sa) * (KN === 'n2' ? .45 : 1));   // (the far ranges: dark and blue in the haze, as the plan)
         if (gnd) { const q = gnd(r, g, b); r = q[0]; g = q[1]; b = q[2]; }   // (the meadows and the woods olive and muted, as the plan)
         d[o] = clamp(r, 0, 1) * 255; d[o + 1] = clamp(g, 0, 1) * 255; d[o + 2] = clamp(b, 0, 1) * 255; d[o + 3] = 255;
       }
@@ -344,7 +344,7 @@
     const fog = scene.fog || { color: new T3.Color(0x3d4a5a), near: 250, far: 600 }, G = (x) => Number(x).toFixed(6);
     const gtx = groundTex(T3);   // (the soft shadows of the trees and the buildings: baked into it at the end of the build (shadowTex), one picture looked up, not two: the phone's limit, 14. 12.; no noise per pixel either: the phone's limit, 15. 12.)
     add(new T3.Mesh(g, new T3.ShaderMaterial({
-      uniforms: { map: { value: gtx }, fogC: { value: fog.color }, fogN: { value: fog.near }, fogF: { value: fog.far } },
+      uniforms: { map: { value: gtx }, fogC: { value: fog.color }, fogN: { value: KN === 'n2' ? fog.near * 4 : fog.near }, fogF: { value: KN === 'n2' ? fog.far * 4 : fog.far } },   // (n2: the camera far, the fog behind the whole valley)
       vertexShader: 'varying vec2 vP; varying float vD, vY; varying vec3 vH; void main() { vP = position.xz; vY = position.y; float rz = position.z - ' + G(CZ) + ', ry = position.y - ' + G(CY) + '; vH = vec3(position.x, ry * ' + G(CS) + ' - rz * ' + G(SN) + ', -ry * ' + G(SN) + ' - rz * ' + G(CS) + '); vec4 mv = modelViewMatrix * vec4(position, 1.); vD = -mv.z; gl_Position = projectionMatrix * mv; }',
       fragmentShader: 'uniform sampler2D map; uniform vec3 fogC; uniform float fogN, fogF; varying vec2 vP; varying float vD, vY; varying vec3 vH; void main() { float cy = vH.y, cz = vH.z' +
         '; vec2 p = vec2((vH.x / (cz * ' + G(TY * AS) + ') + 1.) * 960., (1. - cy / (cz * ' + G(TY) + ')) * 540.); vec2 tq = vec2((p.x - ' + G(U0) + ') / ' + G(U1 - U0) + ', (p.y - ' + G(V0) + ') / ' + G(V1 - V0) + '); vec3 c = texture2D(map, tq).rgb; \n#ifdef TONE_MAPPING\nc = toneMapping(c);\n#endif\ngl_FragColor = vec4(mix(c, fogC, smoothstep(fogN, fogF, vD)), 1.); }',
