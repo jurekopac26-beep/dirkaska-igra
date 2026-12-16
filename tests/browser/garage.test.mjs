@@ -722,6 +722,29 @@ try {
       ok, JSON.stringify(R));
   }
 
+  // 8b-2. N31: the cars that left drive on along the road outside, flat out at their own top speed, round the bend to the right,
+  // the faster past the slower; with quick swaps ten or more at once, inside the drawing budget
+  {
+    const R = await page.evaluate(async () => { const G = Garage3D, D = G._dbg, O = __garage.ORDER, zR = (x) => 0.011 * Math.pow(Math.max(x - 36, 0), 2), px = (g) => { const sl = 0.022 * Math.max(g.x - 36, 0); return g.x - g.o * sl / Math.hypot(1, sl); };   // (x: along the road's axis; the car itself stands o to its side)
+      __garage.closeMenu(); D.goneKeep = true; const last = __garage.S.car;
+      const out = { max: 0, calls: 0, tris: 0, off: 0, close: 99, over: 0, pass: 0, bend: 0, left: 0, tops: {}, err: [] }, ord = {};
+      const look = () => { const L = D.gone.filter(g => g.x > 16), I = G.renderer.info.render;
+        if (D.gone.length > out.max || (D.gone.length === out.max && I.calls > out.calls)) { out.max = D.gone.length; out.calls = I.calls; out.tris = I.triangles; }
+        for (const g of L) { out.off = Math.max(out.off, Math.abs(g.z - zR(g.x))); if (g.x > 60) { out.bend++; if (!(g.yaw < -0.2)) out.err.push('straight ' + g.id + ' x' + g.x.toFixed(0) + ' yaw' + g.yaw); }
+          if (g.o < -0.7) out.left++; if (g.x > 100) { out.over = Math.max(out.over, g.v / g.top); (out.tops[g.id] = out.tops[g.id] || []).push(+(g.v / g.top).toFixed(2)); } }
+        for (let a = 0; a < L.length; a++) for (let b = a + 1; b < L.length; b++) { const p = L[a], q = L[b], d = Math.hypot(px(p) - px(q), p.z - q.z); if (d < out.close) { out.close = d; out.pair = [p, q].map(g => g.id + ' x' + g.x.toFixed(1) + ' z' + g.z.toFixed(1) + ' o' + g.o.toFixed(2) + ' ln' + g.ln + ' v' + g.v.toFixed(0) + '/' + g.top.toFixed(0)).join(' ~ '); }
+          const k = p.id < q.id ? p.id + '>' + q.id : q.id + '>' + p.id, sg = Math.sign((p.id < q.id ? 1 : -1) * (p.s - q.s)); if (ord[k] && sg && ord[k] !== sg && Math.abs(p.o - q.o) > 1.5) out.pass++; if (sg) ord[k] = sg; } };
+      let i = O.indexOf(last);
+      for (let k = 0; k < 16; k++) { i = (i + 1) % O.length; __garage.pickCar(O[i]); await new Promise(r => setTimeout(r, 0)); for (let f = 0; f < 10; f++) { G.frame(1 / 30, true); look(); } }
+      for (let f = 0; f < 240 && D.gone.length; f++) { G.frame(1 / 30, true); look(); if (f % 20 === 0) await new Promise(r => setTimeout(r, 0)); }
+      out.after = D.gone.length; D.goneKeep = false; __garage.pickCar(last); await new Promise(r => setTimeout(r, 0));
+      for (let f = 0; f < 600; f++) { G.frame(1 / 30, true); if (!G.busy && f > 10) break; if (f % 20 === 0) await new Promise(r => setTimeout(r, 0)); }
+      out.slow = Object.entries(out.tops).filter(([, a]) => Math.max(...a) < 0.75).map(([id, a]) => id + ':' + Math.max(...a)); out.n = Object.keys(out.tops).length; delete out.tops; return out; });
+    T.check(`N31, the cars that left (${R.max} at once, ${R.calls} calls, ${R.tris} triangles): on the road round the bend to the right, flat out up to their own top speed, the faster past the slower, none through another`,
+      R.max >= 10 && R.calls <= 300 && R.tris <= 900000 && R.off < 3.4 && R.bend > 50 && !R.err.length && R.n >= 10 && !R.slow.length && R.over < 1.6 && R.pass >= 1 && R.left > 0 && R.close > 1.7 && R.after === 0,
+      JSON.stringify(R));
+  }
+
   // 8c. lying down (640 × 360, 915 × 412; odlocitve 8. 11.: »4«, the cars' buttons at the bottom as upright): the whole garage between
   // the page's buttons: the regal under the buttons at the top, the car whole, the maquettes, the SERVICE button, the colour circles and
   // the plan chest's drawers over the cars' buttons (their names in them, whole)
