@@ -135,8 +135,8 @@ try {
     T.check('the regal behind the car: five bays, at least four of them on the stage in the home view, not stepped aside, the wings in the car\'s colour', RG.bays === 5 && RG.onStage.filter(Boolean).length >= 4 && RG.gone === 0 && RG.visible && RG.col, JSON.stringify(RG));
     T.check('the regal\'s labels: a prism before each of its 28 elements (each a thing to tap), the names in British English (TRACK SLICK, TYRE SMOKE, no Slovenian letters), each once',
       RG.names.length === NAMES.length && RG.items === NAMES.length && NAMES.every(n => RG.names.includes(n)) && RG.names.every(n => /^[A-Z0-9 -]+$/.test(n)), JSON.stringify(RG.names));
-    T.check('the regal\'s cost: 3 meshes (the frame and parts, the atlas, the shadows) under 60k vertices, the old wall one more; the first view\'s main pass under 90 draws and 150k triangles (' + RG.main + ', ' + RG.tris + ')',
-      RG.meshes === 3 && RG.verts < 60000 && RG.wall > 0 && RG.wall < 2000 && RG.main < 90 && RG.tris < 150000, JSON.stringify({ meshes: RG.meshes, verts: RG.verts, wall: RG.wall, main: RG.main, tris: RG.tris }));
+    T.check('the regal\'s cost: 3 meshes (the frame and parts, the atlas, the shadows) under 70k vertices (the wooden cabinet, N30), the old wall one more; the first view\'s main pass under 90 draws and 160k triangles (' + RG.main + ', ' + RG.tris + ')',
+      RG.meshes === 3 && RG.verts < 70000 && RG.wall > 0 && RG.wall < 2000 && RG.main < 90 && RG.tris < 160000, JSON.stringify({ meshes: RG.meshes, verts: RG.verts, wall: RG.wall, main: RG.main, tris: RG.tris }));
     // the cabinet before the car and the colour circles: every thing to tap on the screen in the first view, clear of the page's buttons,
     // at least 40 x 40 px to a tap (the small ones' places grown round their middles: pick)
     const FR = await page.evaluate(() => { const G = Garage3D, st = document.getElementById('g-stage').getBoundingClientRect(), low = document.getElementById('g-low').getBoundingClientRect(), head = document.querySelector('.g-head').getBoundingClientRect();
