@@ -206,6 +206,28 @@
     if (a < 0 || c !== b - a + 1) return;   // (not one run: it stays, under the diorama)
     R.dioMat = d.mesh.material; if (a > 0) g.addGroup(0, a, 0); if (b + 1 < I.length) g.addGroup(b + 1, I.length - b - 1, 0); d.mesh.material = [R.dioMat];
   }
+  /* the first opening of the career (no star yet): the SCHOOL alone lit and the rest of the map dimmed, a sharp outline round the place's own
+     element (its silhouette on the screen: the hull of its points), no glow and no lit ring round it; nothing is locked and NEXT stays; gone at
+     the first tap (16. 12.) */
+  const PRVIC = 'school';
+  function prvicOff() { if (!R || R.prvOff) return; R.prvOff = true; if (R.prv) { R.prv.remove(); R.prv = null; } if (el) el.classList.remove('atl-prvic'); }
+  function prvic() {
+    if (!R || R.prvOff || !el || !R.cam) return;
+    const d = R.dio, inf = d && d.info, caps = el.querySelector('.atl-caps');
+    if (((o.view.atlas || {}).zvezdice | 0) > 0 || !d || !d.mesh || !inf || !inf[PRVIC] || !caps) { R.prvOff = true; return; }
+    if (!R.prv) { caps.insertAdjacentHTML('beforebegin', '<svg class="atl-prv" aria-hidden="true"><path class="d" fill-rule="evenodd"/><path class="o"/></svg>'); R.prv = caps.previousSibling; el.classList.add('atl-prvic'); }
+    let v0 = 0; for (const k in inf) { if (k === PRVIC) break; v0 += inf[k].verts; }
+    const pos = d.mesh.geometry.attributes.position, v1 = Math.min(pos.count, v0 + inf[PRVIC].verts), v = R.v3, P = [];
+    d.mesh.updateMatrixWorld();
+    for (let i = v0; i < v1; i++) { v.fromBufferAttribute(pos, i).applyMatrix4(d.mesh.matrixWorld).project(R.cam); if (v.z < 1) P.push([(v.x + 1) * .5 * W, (1 - v.y) * .5 * H]); }
+    P.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const cr = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]), lo = [], up = [];
+    for (const q of P) { while (lo.length > 1 && cr(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); }
+    for (let i = P.length - 1; i >= 0; i--) { const q = P[i]; while (up.length > 1 && cr(up[up.length - 2], up[up.length - 1], q) <= 0) up.pop(); up.push(q); }
+    const h = lo.slice(0, -1).concat(up.slice(0, -1)), path = h.length > 2 ? 'M' + h.map(q => q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('L') + 'Z' : '';
+    R.prv.setAttribute('viewBox', '0 0 ' + W + ' ' + H); R.prv.style.height = H + 'px';
+    R.prv.firstChild.setAttribute('d', 'M0 0H' + W + 'V' + H + 'H0Z' + path); R.prv.lastChild.setAttribute('d', path);
+  }
   function place() {
     const c = R.cam, C = window.AtlasSvet.CAM, th = C.pitch * Math.PI / 180, narrow = W < H, sc = H / 1080;
     c.fov = narrow && !C.n3 ? 2 * Math.atan(Math.tan(C.fov / 2 * Math.PI / 180) * (R.pk === 'a' ? 1.05 : 1.5)) * 180 / Math.PI : C.fov; c.aspect = W / H; c.updateProjectionMatrix();
@@ -217,7 +239,7 @@
     } else if (c.view && c.view.enabled) c.clearViewOffset();
     c.updateMatrixWorld();
     const v = R.v3;
-    if (R.fitN && !(R.nt > 0)) return layN(c);
+    if (R.fitN && !(R.nt > 0)) { layN(c); return prvic(); }
     const n3L = [];
     for (const m of R.marks) {
       v.set(m.pl.top.x, m.pl.top.y, m.pl.top.z); v.project(c);
@@ -240,6 +262,7 @@
         done.push(a);
       }
     }
+    prvic();
   }
 
   /* proposal n (?atlas-pokoncno=n, the upright phone): the same world as on the landscape screen (the mountains at the top, the coast at the
@@ -330,7 +353,7 @@
     if (R) R.owner = null;
   }
   function tap(c) {
-    shut(); const d = document.createElement('div'); d.className = 'atl-over'; d.innerHTML = c.w ? listHtml(c) : listHtml(Object.assign({}, c, { w: 'x' }));
+    prvicOff(); shut(); const d = document.createElement('div'); d.className = 'atl-over'; d.innerHTML = c.w ? listHtml(c) : listHtml(Object.assign({}, c, { w: 'x' }));
     el.querySelector('.atl-ui').appendChild(d); R.over = d; R.cap = c;
     return hasNear(c.id) ? near(c.id, d, '.atl-list') : Promise.resolve();
   }
