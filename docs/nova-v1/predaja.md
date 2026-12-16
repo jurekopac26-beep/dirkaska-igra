@@ -1,12 +1,12 @@
 # Predaja: Fizika Test V1 (veja `physics-test-v1`)
 
-15. 12. 2026 zvečer: seja na računu biketraveler (prevzem od jure.kopac26); stanje za nadaljevanje iste teme.
+16. 12. 2026 ob 22.51: seja na računu biketraveler (prevzem od jure.kopac26); stanje za nadaljevanje iste teme.
 
-1. Veja: `physics-test-v1` (testna stran https://physics-test-v1.dirkaska-test.workers.dev, nova fizika z `/nova`; objavljena koda: commit »Merilo kroga na Bathurstu« z dne 16. 12., z dvigom bočnega oprijema)
+1. Veja: `physics-test-v1` (testna stran https://physics-test-v1.dirkaska-test.workers.dev, nova fizika z `/nova`; objavljena koda: commit e7e1b5c, uvedba E2, 16. 12. zvečer)
 2. PR: ni (osnutek samo na izrecno zahtevo uporabnika; nikoli »Ready for review« ali združitev v `main`)
-3. Narejeno: odobrena nastavitev B (16. 12.): pri Srednji pomoči nove fizike ABS kolesu, ki drsi tudi bočno, zavoro popusti prej (`absY` 1,4, `absYm` 1,0, `absYr` 1,4 v `NV1A`; razdelek »Zavijanje med zaviranjem« spodaj); meritve pred/po, delno zaviranje, klanec navzdol, krog na Bathurstu in testi; testna stran po tej spremembi NI objavljena
-4. Naslednje: uporabnik pregleda rezultate in odloči o naslednjem koraku (objava testne strani samo na izrecno zahtevo)
-5. Odprte odločitve (ne izvajam brez odobritve): objava testne strani s to spremembo; dvig `lat` v `NV1.cls` na raven klasične fizike (`rally` približno 2,3–2,4 g) s prilagoditvijo pragov testov; Visoka pomoč samo za igralca; predlogi iz razdelka 14 poročila
+3. Narejeno: uvedba E2 (16. 12., commit e7e1b5c): nov bočni oprijem `lat` v `NV1.cls` (M2) in reli avti (`rally`, `zmaj`, `lev`, `gams`) iz razreda `road` v `semi`; razdelek »Uvedba E2« spodaj; testna stran objavljena s to kodo
+4. Naslednje: uporabnik testno stran preizkusi in pošlje posnetke vožnje; do takrat ne spreminjam fizike, nastavitev in ne objavljam
+5. Odprte odločitve (ne izvajam brez odobritve): `pico`, `muscle`, `medved` na Bathurstu nad 1,144-kratnikom klasične; Visoka pomoč samo za igralca; predlogi iz razdelka 14 poročila
 
 ## Analiza posnetkov s Pikes (16. 12., po dvigu bočnega oprijema; koda nespremenjena)
 - Obe vožnji `rally`, suho, sam na progi; ponovljeni iz zapisa vnosa (`tools/lestvica-preveri.mjs`, pot brez odstopanja od posnetka). Posnetkov ni v repozitoriju.
@@ -21,7 +21,7 @@
 - Testi na 9a17689 (15. 12., 20.25 do 21.21, nič z `--update`): `nova1` 36/36, varovalo 13/13, golden 546/546, `races` v redu, `nova` 41/41, `cisterna` 21/21, `zrcalni` 22/22, `shards` 18/18, `oblika-avta` 12/12, `stamp --check` v redu, `npm run test:related` 39 od 39; brskalniški `nova` 30/30, `padec` 34/34, `repro` 6/6, `cisterna` 16/16, `zrcalni` 17/17. Rdeče: zmogljivost 88/89 (gneča `gneca-spa`, 243 klicev risanja pri meji 238; enako na `main`).
 - Meritve iz razdelkov 4 do 9 poročila so s kode f3bee1f (surovo `A-potem`, `B-potem`, `tekmeci-*`); po 9a17689 niso ponovljene, prav tako ne stari model proti `main` in zmogljivost z novo fiziko (sprememba deluje samo v letečem startu; to je sklep iz kode).
 - Poročilo: `porocilo.md` se sestavi iz `tools/nova/porocilo/predloga.md` s `sestavi.js`; novi pomožni izrazi `LET`, `LETR`, `KI`.
-- Testna stran: objavljena 16. 12. (koda f1b29d3) v račun Cloudflare računa biketraveler, nova poddomena `dirkaska-test` (izrecna odločitev uporabnika, ker žeton ne doseže računa s poddomeno `rra-test`; tam ostaja stara koda cca8fb3, Worker `stevec` in baza nedotaknjeni). Preverba: `smoke.js` brez napak (Jezero in Toskana z novo fiziko, vse zahteve 200); `sw-check.js` prvič 855 od 857 shranjenih po 15 s (manjkala ena pisava, ki jo strežnik sicer vrne z 200), ob ponovitvi 857 od 857, `missing 0`, zagon brez povezave uspe. Novi gostitelj je dovoljen v okolju »Koordinacija«.
+- Testna stran: zadnja objava 16. 12. zvečer (commit e7e1b5c, uvedba E2), z obstoječim žetonom in `objavi.sh`, poddomena `dirkaska-test` računa biketraveler (prej 16. 12. koda f1b29d3; na poddomeni `rra-test` ostaja stara koda cca8fb3, Worker `stevec` in baza nedotaknjeni). Preverba po objavi: glava `x-test-build` in `razlicica.json` kažeta e7e1b5c; `smoke.js` brez napak (Jezero in Toskana z novo fiziko, `rivalOwnProf` 111, vse zahteve 200); `sw-check.js` prvič 856 od 857 shranjenih (`missing 0`), drugič 855 od 857 (`missing 1`, ena pisava, ki jo strežnik vrne z 200), tretjič 857 od 857, `missing 0`; zagon brez povezave uspe vse trikrat.
 - Neizvedeno (označeno v poročilu, 4.4 in 10): ročna vožnja, spletna dirka, Samodejno zaviranje in boksni avtopilot posebej, zmogljivost z novo fiziko, ponovitev meritev po 9a17689.
 
 ## Pravila veje
@@ -71,3 +71,12 @@ Ni odprtega vprašanja.
 - Testi po spremembi (16. 12., 18.12 do 19.00, nič z `--update`, nobene napake): `nova1` 36/36, varovalo 13/13, golden 546/546, `races` v redu, `nova` 41/41, `cisterna` 21/21, `zrcalni` 22/22, `shards` 18/18, `oblika-avta` 12/12, `stamp --check` v redu, `npm run test:related` 39 od 39; brskalniški `nova` 30/30, `cisterna` 16/16, `zrcalni` 17/17, `repro` 6/6, `padec` 34/34. Zmogljivost (perf) ni bila pognana.
 - Surovi podatki in orodja meritev so samo v začasni mapi seje (niso v repozitoriju).
 - Ni izvedeno: vožnja človeka po spremembi; mokro, sneg in led (tam velja varovalo, ki je enako); krmilnik; dirke s tekmeci z orodjem `tools/nova/v1-tekmeci.js` (AI vozi Visoko pomoč, golden enak); objava testne strani.
+
+## Uvedba E2 (16. 12., commit e7e1b5c; odobrena možnost E2)
+- `NV1.cls` `lat` (staro → novo): road 1,47 → 1,51157, sport 1,485 → 1,53440, semi 1,495 → 1,55085, gt 1,452 → 1,50832, formula 1,455 (nespremenjen), classic 1,49 → 1,58108, offroad 1,515 → 1,56226, truck 1,5 → 1,51551 (M2: vsak razred dvignjen do meje pasov testov in deleža zavor v bočnem oprijemu).
+- `nv1Class`: kategorija `reli` gre v razred `semi` (prej `road`): `rally`, `zmaj`, `lev`, `gams`. Posledica: vzdolžni oprijem samo pri teh štirih okoli +8 % (`rally` muX 1,328 → 1,435); pri drugih avtih vzdolžni nespremenjen. `rally` zavorna pot naravnost s 130 km/h, Srednja: 55,1 → 53,3 m.
+- Ujemanje s poskusom E2 (izmerjeno na trajni kodi): flota 67 od 67 avtov enaka (razred, g, muX); meritve vožnje 415 493 vrednosti, 0 razlik; krogi enaki. Reli: `rally` 1,824 g, `zmaj` 1,758, `lev` 1,817, `gams` 1,856.
+- Zavrtitve 0 od 255 pri vseh 9 vozilih in pomočeh. Nihanje: 163 celic, 12 nad N1; merilo, ki ga je odobril uporabnik: »ne večje od N1 in od dosedanjega stanja na veji (a569f39), dopustno ±0,1 °/s«; edina celica nad obema `kaze`, Srednja, 160 km/h: 2,6 ob 2,5 °/s (v toleranci).
+- Krog proti klasični fiziki (Bathurst): `rally` 1,075, `pico` 1,170, `kaze` 1,124, `skorpijon` 1,094, `tiger` 1,035, `muscle` 1,190, `medved` 1,184, `titan` 1,065; vsi krogi brez zidu, izleta in zdrsa. Odprto: `pico`, `muscle`, `medved` nad 1,144-kratnikom.
+- Testi na kodi e7e1b5c (16. 12., nič z `--update`): `npm run test:related` 39 od 39; `nova1` 36/36, varovalo 13/13, `nova` 41/41, golden 546/546, `trki` 18/18, `zrcalni` 22/22, `krog` 21/21, `cisterna` 21/21, `oblika-avta` 12/12, `shards` 18/18, `teza` 15/15. Zmogljivost in brskalniški testi niso bili pognani.
+- Ni izvedeno: vožnja človeka po spremembi. Surovi podatki meritev so samo v začasni mapi seje.
