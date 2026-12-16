@@ -41,7 +41,9 @@
   /* (n3, 16. 12. pop.: the plan's rows laid onto the screen unevenly, by these knots [the plan's v, the screen's v]: the band of the mountains
      (above the rally's row) and the slopes under it pressed together, the rows of the places drawn out down to the bottom, so the places fill
      the screen evenly from the head to the bottom edge) */
-  const N3K = KN === 'n3' ? [[-600, -340], [185, 150], [355, 255], [918, 1000], [1800, 2170]] : null;
+  /* (NAR, 16. 12.: the mountains a narrower band at the top, every row of the places at an even step down to the bottom edge) */
+  const N3KN = [[-600, -300], [185, 135], [355, 244], [409, 367], [530, 473], [584, 570], [665, 679], [770, 788], [872, 896], [918, 1005], [1800, 2150]];
+  const N3K = KN === 'n3' ? (NAR ? N3KN : [[-600, -340], [185, 150], [355, 255], [918, 1000], [1800, 2170]]) : null;
   const pwl = (a, b) => (x) => { if (!N3K) return x; let i = 0; while (i < N3K.length - 2 && x > N3K[i + 1][a]) i++; const p = N3K[i], q = N3K[i + 1]; return p[b] + (x - p[a]) * (q[b] - p[b]) / (q[a] - p[a]); };
   const n3v = pwl(0, 1), n3i = pwl(1, 0), UO = N3K ? .875 : 1;   // (UO: n3's plan a little to the right, its places in the screen's middle)
   const CAM = { pitch: 38, dist: 200 * KD, fov: KN === 'n3' ? N3FOV : 38, w: 1920, h: 1080, kd: KD, n3: KN === 'n3' };
