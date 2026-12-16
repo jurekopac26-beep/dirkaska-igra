@@ -184,10 +184,10 @@
           let nx = B(f.ex) - gx * kd, ny = 1 - sl, nz = B(f.ez) - gz * kd; const nl = Math.hypot(nx, ny, nz) || 1; nx /= nl; ny /= nl; nz /= nl;
           lt = lerp(sh, Math.max(0, nx * SUN[0] + ny * SUN[1] + nz * SUN[2]) * B(f.cs), mt);
           const stp = step(.4, .66, 1 - ny), cr = Math.min(1, c.ra + stp * (c.al * .8 + c.fa * .25));   // (a fold's steep side: bare rock)
-          { const wo = B(f.ob); mix(.44 + .06 * st - .06 * wo, .46 + .05 * st - .04 * wo, .4 + .03 * st + .01 * wo, c.al); }   // (alpine grass: dry and pale; the open roads': a grey with little ochre, as the plan)
+          { const wo = B(f.ob); mix(.44 + .06 * st - .18 * wo, .46 + .05 * st - .13 * wo, .4 + .03 * st - .07 * wo, c.al); }   // (alpine grass: dry and pale; the open roads': a darker grey green, as the plan)
           mix(.27 * fc, .345 * fc, .32 * fc, c.fa);   // (the firs' ground: a lighter, cooler green, as the plan's forest in the haze)
           const rc = (.66 + .58 * d0 / 3.2) * (.94 + .1 * st) * (.93 + .14 * vnoise(wx * .35 + h * 1.9, h * 2.6 + wz * .2));   // (strata: thin bands along the height)
-           { const wo = B(f.ob), dk = c.lf; mix(lerp(.5 - .03 * wo, .385, dk) * rc, lerp(.485 - .05 * wo, .395, dk) * rc, lerp(.455 - .05 * wo, .385, dk) * rc, cr); }   // (the rock: pale, warm grey; the hollows a little darker)
+           { const wo = B(f.ob), dk = c.lf; mix(lerp(.5 - .16 * wo, .385, dk) * rc, lerp(.485 - .13 * wo, .395, dk) * rc, lerp(.455 - .1 * wo, .385, dk) * rc, cr); }   // (the rock: pale, warm grey; the hollows a little darker)
           // the snow: whole on the tops, its edge sharp and uneven, off the steep sides, down the hollows near its line
           const sn = c.sa > .02 ? step(.27, .35, c.sa + (.5 - d0 / 3.2) * .3 + (vnoise(wx * .22 + 4, wz * .27 - 2) - .5) * .12) * (1 - step(.5, .66, 1 - ny)) : 0;
           // (the dark ranges: a little snow, in thin patches on the high ledges and down the gullies)
