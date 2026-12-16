@@ -5932,7 +5932,7 @@ const Garage3D = (function () {
     return { pw, kD, top: Math.min(Math.cbrt(pw / kD), vG), at: 9.81 * gr * (M.drive === 'AWD' ? 1 : 0.82), hw: Math.max(0.7, (cv.bb.max.z - cv.bb.min.z) / 2) }; }
   function goneStep(dt) {
     if (!GONE.length || !(dt > 0)) return;
-    const n = GONE.length, hall = (g) => g.x < GX0 || g.t < g.ta, front = (g) => g.s + g.cv.bb.max.x, rear = (g) => g.s + g.cv.bb.min.x;
+    const n = GONE.length, hall = (g) => g.x < GX0, front = (g) => g.s + g.cv.bb.max.x, rear = (g) => g.s + g.cv.bb.min.x;
     for (const g of GONE) if (g.x == null) { const p = g.cv.root.position; g.x = g.s = p.x; g.o = p.z; g.ln = 1; g.P = gonePerf(g.cv); }
     // (the lanes: out to the left behind a slower one once the left is free beside and ahead, back in once the right is free)
     const slow = (g) => { let b = null; for (const d of GONE) if (d !== g && d.s > g.s && Math.abs(d.o - GLANE) < 1.3 && d.v < g.P.top - 1 && d.v <= g.v + 0.5 && rear(d) - front(g) < 6 + Math.max(0, g.v - d.v) * 1.2 && (!b || d.s < b.s)) b = d; return b; };
@@ -5942,9 +5942,9 @@ const Garage3D = (function () {
       else if (!slow(g) && free(g, GLANE, 3, 3)) g.ln = 1; }
     for (let i = n - 1; i >= 0; i--) { const g = GONE[i], cv = g.cv, p = cv.root.position, P = g.P, x0 = g.x; g.t += dt;
       const kap = g.x > ROADX ? 2 * ROADK / Math.pow(1 + Math.pow(slRoad(g.x), 2), 1.5) : 0;
-      let a = g.t < g.ta ? g.acc : g.v >= P.top ? Math.max(-60, (P.top - g.v) * 6) :   // (out of the hall faster than it goes (N25: pulled away as hard as the swap took): down to its own top speed
+      let a = g.t < g.ta && hall(g) ? g.acc : g.v >= P.top ? Math.max(-60, (P.top - g.v) * 6) :   // (out of the hall faster than it goes (N25: pulled away as hard as the swap took): down to its own top speed
          Math.min(P.at, P.pw / Math.max(g.v, 3)) - P.kD * g.v * g.v;
-      if (g.t >= g.ta) {   // (behind one in its way: its gap)
+      {   // (behind one in its way: its gap)
         if (!hall(g)) for (const d of GONE) { if (d === g || d.s <= g.s || Math.abs(d.o - g.o) > P.hw + d.P.hw + 0.3) continue;
           const gap = rear(d) - front(g), lim = d.v + (gap - 2) * 1.5; if (g.v + a * dt > lim) a = Math.max(-45, (lim - g.v) / dt); } }
       let ds = Math.max(0, g.v * dt + 0.5 * a * dt * dt); g.v = Math.max(0, g.v + a * dt);
