@@ -32,3 +32,8 @@
 - Avti: zatemnjena stekla, bolj nasičen lak, močnejši žarometi z mehkim sijem; brez emblemov, spojlerjev in luči na strehi.
 - Ozadje: bolj nasičeno modro nebo z veliko drobnimi toplo osvetljenimi oblaki ob obzorju, višje rdečerjave mizaste gore z modrimi senčnimi stranmi, temnozelene akacije, bolj zlata savana, rdeča prst.
 - Orodja: `orodja/shots6.mjs`, `orodja/slika6bg.py`, `orodja/slika6.py`.
+
+## v7 (večji avti, nižje gore)
+- Avti iz igre večji in bolj spredaj (3/4 od spredaj), bolj prekrivajoči, zapolnijo spodnji del slike.
+- Gore nižje in bolj oddaljene (v meglici), obzorje nižje, nebo z redkimi oblaki.
+- Orodja: `orodja/slika7bg.py`, `orodja/slika7.py` (avti iz `shots6.mjs`).
