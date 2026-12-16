@@ -260,8 +260,8 @@
     return loadBlizu().then(() => {
       if (!R || R.owner !== d || !d.isConnected || !window.AtlasBlizu) return;   // (closed while it loaded)
       const pl = window.AtlasSvet.at(id); if (!pl || !R.hAt) return;
-      const n = window.AtlasBlizu.build(window.THREE, id, { x: pl.x, z: pl.z, hAt: R.hAt, cam: R.cam, sun: R.sun }); if (!n) return;
-      dropLeave(); R.nt = 0; R.pose = null;
+      const n = window.AtlasBlizu.build(window.THREE, id, { x: pl.x, z: pl.z + (id === 'truck' ? 2.5 : 0), hAt: R.hAt, cam: R.cam, sun: R.sun }); if (!n) return;
+      dropLeave(); R.nt = 0; R.pose = null;   // (TRUCK DEPOT: the world draws its own, 7 behind its capsule; an element's place is 4.5 behind)
       n.f = 0; n.under = { scene: R.scene, hide: (on) => hideDio(id, on) };
       R.near = n; R.vx = R.vz = 0; R.drag = null; R.r.shadowMap.enabled = true;
       R.r.shadowMap.type = window.THREE.PCFShadowMap;   // (PCF reads the shadow's radius, js/kariera-atlas-blizu.js)
@@ -273,7 +273,9 @@
     const l = R.owner && R.owner.querySelector(R.nearSel || '.atl-list'), top = H * .11;
     if (!l) return { x0: 0, y0: top, x1: W, y1: H };
     const r = l.getBoundingClientRect(), o = el.getBoundingClientRect(), L = r.left - o.left, T = r.top - o.top;
-    return L > W * .3 ? { x0: 0, y0: top, x1: L - 12, y1: H - 8 } : { x0: 0, y0: top, x1: W, y1: Math.max(top + 80, T - 8) };
+    if (L > W * .3) return { x0: 0, y0: top, x1: L - 12, y1: H - 8 };
+    if (T - 8 - top < H * .3) return { x0: 0, y0: top, x1: W, y1: H };   // (a window over nearly all of it: the place behind it, in the middle, not a small one far off above it)
+    return { x0: 0, y0: top, x1: W, y1: T - 8 };
   }
   function onClick(ev) {
     if (!R) return;

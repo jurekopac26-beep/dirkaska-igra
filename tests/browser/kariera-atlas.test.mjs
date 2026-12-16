@@ -3,7 +3,7 @@
 //   1. it opens (MenuAtlas, not the old valley), no error in the console, a picture drawn
 //   2. the limits of the renderer's own count: at most 25 draw calls, at most 250 thousand vertices
 //   3. the 17 capsules; new: the stage capsules locked ('Opens at N ★', the lock), one NEXT; 9 ★: CLUB open, the rest still locked
-//   4. a capsule tapped: its list over the map and the close view (step 3: js/kariera-atlas-blizu.js loaded then, its few draw calls);
+//   4. a capsule tapped: its list over the map and the close view (step 3: js/kariera-atlas-blizu.js loaded then; on the map itself (P838), the map and the diorama a frame: at most 60 draw calls);
 //      Back closes the list and the close view first, then the map; TRUCK DEPOT (#1573): the place's window on the right,
 //      the close view behind it on the left; ✕ closes both, Back closes both, Back again the map
 //   5. the picture as the plan (1280 × 720): each capsule its name and icon, all on the screen and none under the head; the head (CAREER
@@ -88,7 +88,7 @@ try {
     const el = MenuAtlas.root(), b = el.querySelector('.atl-cap[data-cap="club"]');
     b.click(); const t0 = performance.now();
     // (the close view loaded and its frames drawn: on a slow machine (CI) the map's last frame can still be the one counted)
-    while (!(MenuAtlas._R().near > 0 && !MenuAtlas._R().moving && MenuAtlas._R().calls <= 4) && performance.now() - t0 < 8000) await new Promise(q => setTimeout(q, 100));
+    while (!(MenuAtlas._R().near > 0 && MenuAtlas._R().nt === 1 && MenuAtlas._R().calls >= 1) && performance.now() - t0 < 8000) await new Promise(q => setTimeout(q, 100));
     await new Promise(q => setTimeout(q, 400));
     const over = !!el.querySelector('.atl-over'), txt = (el.querySelector('.atl-over') || {}).textContent || '', r = MenuAtlas._R();
     const near = { verts: r.near, calls: r.calls, cls: el.classList.contains('near'), lazy: !!window.AtlasBlizu };
@@ -98,7 +98,7 @@ try {
     return { over, txt: txt.slice(0, 80), near, after1, after2: MenuAtlas.isOpen() };
   });
   T.check('CLUB tapped: its list over the map (still locked: \'Opens at 9 ★\')', tap.over && /Opens at 9 ★/.test(tap.txt), JSON.stringify(tap));
-  T.check('CLUB tapped: the close view (its file loaded only then, its vertices, at most 4 draw calls)', !a.blizu && tap.near.lazy && tap.near.verts > 500 && tap.near.calls >= 1 && tap.near.calls <= 4 && tap.near.cls, JSON.stringify(Object.assign({ atOpen: a.blizu }, tap.near)));
+  T.check('CLUB tapped: the close view (its file loaded only then, its vertices; the camera at the place on the map itself, the map and the diorama a frame: at most 60 draw calls)', !a.blizu && tap.near.lazy && tap.near.verts > 500 && tap.near.calls >= 1 && tap.near.calls <= 60 && tap.near.cls, JSON.stringify(Object.assign({ atOpen: a.blizu }, tap.near)));
   T.check('Back: the list and the close view closed, the map still open; Back again: the map closed', tap.after1.open && !tap.after1.over && !tap.after1.near && !tap.after1.cls && tap.after2 === false, JSON.stringify(tap));
 
   // 3. the stars of stage 2's threshold (three stage 1 events won: 3 ★ each)
@@ -114,7 +114,7 @@ try {
   const win = await page.evaluate(async () => {
     const el = MenuAtlas.root(), R = () => MenuAtlas._R() || {}, pause = (ms) => new Promise(q => setTimeout(q, ms));
     // (the close view loaded and its frames drawn: on a slow machine (CI) the map's last frame can still be the one counted)
-    const wait = async () => { const t0 = performance.now(); while (!(R().near > 0 && !R().moving && R().calls <= 4) && performance.now() - t0 < 8000) await pause(100); await pause(300); };
+    const wait = async () => { const t0 = performance.now(); while (!(R().near > 0 && R().nt === 1 && R().calls >= 1) && performance.now() - t0 < 8000) await pause(100); await pause(300); };
     const st = () => { const w = el.querySelector('.km-ovoj .km-okno'), r = w && w.getBoundingClientRect();
       return { win: !!w, left: r ? Math.round(r.left) : null, near: R().near || 0, calls: R().calls, cls: el.classList.contains('near'), open: MenuAtlas.isOpen() }; };
     el.querySelector('.atl-cap[data-cap="truck"]').click(); await wait(); const truck = st();
@@ -124,8 +124,8 @@ try {
     MenuAtlas.back(); await pause(600);
     return { W: innerWidth, truck, shut, air, noAir: !el.querySelector('.atl-cap[data-cap="airfield"]'), back1, back2: MenuAtlas.isOpen() };
   });
-  const both = (s) => s.win && s.near > 500 && s.calls >= 1 && s.calls <= 4 && s.cls && s.left > win.W * .3;
-  T.check('TRUCK DEPOT tapped (and again after ✕; no AIRFIELD capsule): the place\'s window on the right, its close view behind it (at most 4 draw calls)', both(win.truck) && both(win.air) && win.noAir, JSON.stringify(win));
+  const both = (s) => s.win && s.near > 500 && s.calls >= 1 && s.calls <= 60 && s.cls && s.left > win.W * .3;
+  T.check('TRUCK DEPOT tapped (and again after ✕; no AIRFIELD capsule): the place\'s window on the right, its close view behind it (at most 60 draw calls)', both(win.truck) && both(win.air) && win.noAir, JSON.stringify(win));
   T.check('the window\'s ✕: the window and the close view closed, the map still open', !win.shut.win && !win.shut.near && !win.shut.cls && win.shut.open, JSON.stringify(win.shut));
   T.check('Back: the window and the close view closed, the map still open; Back again: the map closed', !win.back1.win && !win.back1.near && !win.back1.cls && win.back1.open && win.back2 === false, JSON.stringify({ back1: win.back1, back2: win.back2 }));
   await page.evaluate(() => MenuAtlas.close(true));
