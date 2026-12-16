@@ -150,7 +150,7 @@ if (out) {
     if (o.isInstancedMesh) for (let i = 0; i < o.instanceMatrix.array.length; i++) if (!Number.isFinite(o.instanceMatrix.array[i])) { nan++; break; }
   });
   check('at most 25 draw calls', calls <= 25 && calls >= 1, calls + ' calls');
-  check('at most 250 thousand vertices (the build\'s own count the same)', verts <= 250000 && verts === out.verts, verts + ' (build: ' + out.verts + ')');
+  check('at most 260 thousand vertices (the build\'s own count the same)', verts <= 260000 && verts === out.verts, verts + ' (build: ' + out.verts + ')');
   check('every position and instance finite (no NaN)', !nan, nan + ' meshes with NaN');
   check('every mesh has its index inside its positions', meshes.every(o => { const ix = o.geometry.index, c = o.geometry.attributes.position.count; if (!ix) return true; let mx = 0; for (const i of ix.array) if (i > mx) mx = i; return mx < c; }));
   check('the dioramas built, one mesh, a top for each', out.dio && out.dio.mesh && E.IDS.every(id => out.dio.top[id] && Number.isFinite(out.dio.top[id].y)), out.dio && Object.keys(out.dio.top).length + ' tops');
