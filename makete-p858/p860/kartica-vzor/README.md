@@ -21,3 +21,8 @@
 - Avti: pravi modeli iz igre (pico, miska, p206, kolibri), izris s `orodja/shots4.mjs`: šibkejši zrcalni odsev laka (brez belih lis na strehah), topla okolica v odsevih, brez znaka na maski.
 - Mehke sence: široka mehka senca + temnejši stik pod kolesi; prah za avti; mehkejši sij žarometov.
 - Ozadje (`orodja/slika4.py`): popoldansko nebo z oblaki (svetli vrhovi, rožnate sence), mehke mizaste gore v modro-vijolični meglici, redkejše akacije in baobab, zlata savana, rdečkast makadam s kamenčki.
+
+## v5 (16. 12.)
+- Slika v dvojni ločljivosti (3200×1800), zato so podrobnosti avtov na kartici ostre.
+- Avti (pravi modeli iz igre) z `orodja/shots5.mjs`: topla stranska in zadnja luč ter mehka svetloba neba; lak brez svetlih lis na strehah.
+- Ozadje: `orodja/slika5bg.py` (plasti: nebo, gore, nizki griči, savana) in `orodja/slika5.py` (bilke trave s protisvetlobo, zrnata prst, kamenčki s senco, suha trava ob poti, bližnja trava ob robovih, mehke sence in prah, barvno uravnavanje).
