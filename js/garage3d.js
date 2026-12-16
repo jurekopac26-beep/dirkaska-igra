@@ -6041,7 +6041,7 @@ const Garage3D = (function () {
       // (out through the door: no shadow of it and none of it in the floor's mirror from there on: a queue of ten within the draw calls)
       if (!g.out && x0 + cv.bb.min.x > ROOM.x1 + 1) { g.out = true; shadowDirty = 2; cv.root.traverse(o => { if (o.isMesh || o.isSprite) { o.castShadow = false; if (o.layers.mask & 1) o.layers.set(NOREFL); else o.visible = false; } }); } }   // (its small bits, the main camera's only, not drawn out there)
     for (let i = GONE.length - 1; i >= 0; i--) { const g = GONE[i], cv = g.cv;
-      if (g.x > 150 || (cv.root.position.x + cv.bb.min.x > ROOM.x1 + 0.5 && !GONE.keep && !goneSeen(cv))) { GONE.splice(i, 1); lamps(cv, 0, 0); freeCar(cv); shadowDirty = 2; } }
+      if (g.x > 150 || (cv.root.position.x + cv.bb.min.x > ROOM.x1 + 0.5 && !GONE.keep && cv !== cur && !goneSeen(cv))) { GONE.splice(i, 1); lamps(cv, 0, 0); freeCar(cv); shadowDirty = 2; } }
   }
   // a new car: the one on the table starts, drives out to the right; the new one comes in through the left door and stops on the table
   // (N26: every tap its own swap, one after the other (swapQ: those waiting); a car still rolling in when the next is asked for does not
@@ -6096,7 +6096,8 @@ const Garage3D = (function () {
       const canThru = !wIn && !wideCar(nw); let thru = false;
       const tin = (function* () {
         // (till then the engine heard is the leaving car's: its revs up with its speed, as on main)
-        for (let t = 0; t < ts; t += yield) { const g = GONE.find(q => q.cv === old); if (g) { eng.speed = g.v; eng.rpm = old.M.idle + (old.M.redline - old.M.idle) * clamp(0.35 + g.v / 30, 0, 0.95); } }
+        for (let t = 0; t < ts; t += yield) { const g = GONE.find(q => q.cv === old); if (g && old.root.position.x + old.bb.min.x > ROOM.x1 + 0.5) break;   // (out of the hall sooner: the next one in at once; till cur is the new one the old one is not freed, goneStep)
+          if (g) { eng.speed = g.v; eng.rpm = old.M.idle + (old.M.redline - old.M.idle) * clamp(0.35 + g.v / 30, 0, 0.95); } }
         PP.real = null; cur = nw; LT.id = null; svcForget(); camFit(nw); engStart(nw.M); eng.locked = false; lamps(nw, 1, 0.5);
         aside(wIn, true); if (wIn) nw.root.position.z = laneAt(wIn, -D);
         for (let t = 0; ;) { const u = Math.min(1, t / T);
