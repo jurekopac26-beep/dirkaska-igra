@@ -138,7 +138,7 @@ if os.environ.get('DET'):
   open(p,'w').write(s)
 # 17. 12. (v4): DET=2 še več: vasi s cerkvijo, kozolci, dim, barvna polja, ograje mostov, parkirišča in zastave pri kapsulah,
 #   gledalci in šotori (CIRCUIT), tovornjaki (TRUCK DEPOT), avti na ploščadi (DEALER), stožci (SCHOOL), več kmetij in dreves v pokončni
-if os.environ.get('DET') in ('2','3','4'):
+if os.environ.get('DET') in ('2','3','4','5'):
   p='js/kariera-atlas-svet.js';s=open(p).read()
   def R(o,n):
     global s
@@ -195,7 +195,7 @@ if os.environ.get('DET') in ('2','3','4'):
   open(p,'w').write(s)
 # 17. 12. (v5): DET=3 manj hišk (vasi in kmetije ~ v3), več narave: drevesa raznih vrst in barv, skupine in samotna, iglavci v nižini,
 #   jase in gozdne poti, rože in šopi, snežišča, potoki in slapovi, prodišča in trsje, mejice med polji, plaža in skale ob obali
-if os.environ.get('DET') in ('3','4'):
+if os.environ.get('DET') in ('3','4','5'):
   p='js/kariera-atlas-svet.js';s=open(p).read()
   def R(o,n):
     global s
@@ -251,7 +251,7 @@ if os.environ.get('DET') in ('3','4'):
     const MC = window.AtlasElementi && AtlasElementi.mapCol""")
   open(p,'w').write(s)
 # 17. 12. (v6): DET=4 = v5, a manj dreves na ravnini in še manj hiš (vasi 2×3, manj kmetij); gozd na pobočjih ostane
-if os.environ.get('DET')=='4':
+if os.environ.get('DET') in ('4','5'):
   p='js/kariera-atlas-svet.js';s=open(p).read()
   def R(o,n):
     global s
@@ -262,4 +262,20 @@ if os.environ.get('DET')=='4':
   R("g < 170 && t < 3000","g < 28 && t < 3000"); R("k < 260 && t < 4000","k < 30 && t < 4000")
   R("for (let g = 0; g < 45; g++)","for (let g = 0; g < 18; g++)")
   R("i < k * 3.4 && t < k * 14","i < k * 1.5 && t < k * 14"); R("i < k * .9; i++","i < k * .45; i++")
+  open(p,'w').write(s)
+
+# 17. 12. (v7): DET=5 = v6, izrazito: kmetij 8 (stran od cest), vasi 2×2, drevesa na ravnini še na pol / 1/3
+if os.environ.get('DET')=='5':
+  p='js/kariera-atlas-svet.js';s=open(p).read()
+  def R(o,n):
+    global s
+    assert s.count(o)==1,o;s=s.replace(o,n)
+  R("n < 24 && t < 6000","n < 8 && t < 6000")
+  R("segD(u, v, RIVER) < 30 || onDio(u, v)","segD(u, v, RIVER) < 30 || ROADS.some(r => segD(u, v, r.p) < 45) || onDio(u, v)")
+  R("k < 3 && t < 300","k < 2 && t < 300")
+  R("if (!okUV(u, v, 95) ||","if (!okUV(u, v, 95) || ROADS.some(r => segD(u, v, r.p) < 40) ||")
+  R("i < k * 1.5 && t < k * 14","i < k * .75 && t < k * 14"); R("i < k * .45; i++","i < k * .22; i++")
+  R("if (rnd() < .2) tree(","if (rnd() < .07) tree(")
+  R("k < 30 && t < 5000","k < 10 && t < 5000"); R("k < 30 && t < 4000","k < 10 && t < 4000")
+  R("g < 28 && t < 3000","g < 14 && t < 3000"); R("for (let g = 0; g < 18; g++)","for (let g = 0; g < 9; g++)")
   open(p,'w').write(s)

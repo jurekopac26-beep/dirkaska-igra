@@ -46,3 +46,9 @@ Postopek: na veji `kariera/meni-po-maketi` zaženi `python3 var.py A|B|C`. Skrip
 - Narava iz v5 ostane (potoki s slapovi, snežišča, mejice, jase, prodišča, trsje, plaža s skalami).
 - Klici risanja 15 / 12 (kot v5), oglišča ~0,34 M (v5 ~0,41 M); vseh 10 kapsul, krog SCHOOL v celoti pri 360/390/430.
 - Posnetki: `C-lez-v6.png`, `C-pok-v6.png`, `C-pok-v6-360.png`, `C-pok-v6-430.png`; ukaz `DET=4 python3 var.py Cl|Cp`.
+
+## C v7 (17. 12.): izrazito manj dreves in dodatnih hišk
+- Hiše: kmetij 8 (najmanj 45 od cest), vasi 2×2 (središče najmanj 40 od cest); ostanejo samo stavbe pri kapsulah.
+- Ravnina: gozdički in skupine še na pol od v6, posamezna drevesa ~1/3 od v6; gozd na pobočjih ostane.
+- Ostala narava ostane. Klici risanja 15 / 12, oglišča ~0,30 M; vseh 10 kapsul, krog SCHOOL v celoti pri 360/390/430.
+- Posnetki: `C-lez-v7.png`, `C-pok-v7.png`, `C-pok-v7-360.png`, `C-pok-v7-430.png`; ukaz `DET=5 python3 var.py Cl|Cp`.
