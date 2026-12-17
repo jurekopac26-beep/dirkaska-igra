@@ -1987,6 +1987,7 @@ path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; 
 .kv-card.tt { --c: #2fe0b4; }
 .kv-card.cup { --c: #ffc928; border-width: 3.5px; }
 .kv-art { position: absolute; inset: 0; background: #0d1b2e center -52px / auto 262px no-repeat; }
+.kv-card.hi .kv-art { background-position: center 0; background-size: auto 300px; }
 .kv-fade { position: absolute; left: 0; right: 0; bottom: 0; height: 190px; background: linear-gradient(to bottom, rgba(13, 27, 46, 0), rgba(13, 27, 46, .8) 35%, #0d1b2e 60%); }
 .kv-chk { position: absolute; right: 40px; bottom: 78px; width: 150px; height: 70px; opacity: .12; background: conic-gradient(#fff 25%, transparent 0 50%, #fff 0 75%, transparent 0) 0 0 / 22px 22px; transform: skewX(-28deg); -webkit-mask: linear-gradient(to right, transparent, #000 40%, #000 70%, transparent); mask: linear-gradient(to right, transparent, #000 40%, #000 70%, transparent); }
 .kv-hit { position: absolute; inset: 0; z-index: 1; border: 0; background: none; padding: 0; cursor: pointer; }

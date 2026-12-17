@@ -1687,9 +1687,11 @@
   const kkBan = () => '<div class="kk-ban" role="note"><span>' + I.lock('currentColor') + 'Opens after SCHOOL ' + kkSt() + '</span><button class="go gold" data-act="kksola">TO SCHOOL</button></div>';
   /* v25 (17. 12., the user: CIRCUIT as maketa P862 v19u, 08-circuit): upright, the 3D circuit on top, the bar (‹, Kariera · % · nadaljuj,
      coins), the gold flag with CIRCUIT and the plan's stars (a card 3, a cup 3, World 20: 98), tall cards with the track's picture and its car,
-     blue races, turquoise time trials, gold cups, World last; locked: the lock and a grey button. OPEN ROADS and lying keep v24 */
-  const KV = 'assets/menu/kariera/', KV_CUP = { 'k-asia': 'asia', 'k-america': 'america', 'k-europe': 'europe', 'k-world': 'world', 'k-electric': 'electric' };
-  const kvMax = (e) => e.kind === 'pokal' ? (e.id === 'k-world' ? 20 : 3) : 3;
+     blue races, turquoise time trials, gold cups, World last; locked: the lock and a grey button. Lying keeps v24.
+     OPEN ROADS (17. 12., maketa »Kariera open roads«): the hut in 3D, the mountain road's icon, its six cups' pictures, World last */
+  const KV = 'assets/menu/kariera/', KV_CUP = { 'k-asia': 'asia', 'k-america': 'america', 'k-europe': 'europe', 'k-world': 'world', 'k-electric': 'electric',
+    'o-europe': 'o-europe', 'o-asia': 'o-asia', 'o-oceania': 'o-oceania', 'o-america': 'o-americas', 'o-africa': 'o-africa', 'o-world': 'o-world' };
+  const kvMax = (e) => e.kind === 'pokal' ? (e.id === 'k-world' || e.id === 'o-world' ? 20 : 3) : 3;
   const kvZv = (e) => Math.min(kvMax(e), Math.round((e.zvezdice || 0) / (e.max || 1) * kvMax(e)));
   const KVG = '<defs><linearGradient id="kvg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset="1" stop-color="#f0a400"/></linearGradient></defs>';
   const KVI = {
@@ -1702,6 +1704,7 @@
     lap: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8.5a5 5 0 1 1-1.6-3.9" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><path d="M12.6 1.6v3.4H9.2" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     coin: '<svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7" fill="none" stroke="#ffc928" stroke-width="3"/></svg>',
     back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    eo: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 27 11 9l5 8 4-5 10 15z" fill="#1a1300" opacity=".35"/><path d="M13 29c0-5 9-6 9-11s-6-5-6-9" fill="none" stroke="#1a1300" stroke-width="3.4" stroke-linecap="round"/><path d="M13 29c0-5 9-6 9-11s-6-5-6-9" fill="none" stroke="#ffe066" stroke-width="1" stroke-dasharray="2 2.4" stroke-linecap="round"/></svg>',
     ei: '<svg viewBox="0 0 32 32" aria-hidden="true"><g fill="#1a1300"><path d="M6 4h3v25H6z"/><path d="M9 5h18l-3 6 3 6H9z" opacity=".35"/><path d="M9 5h4.5v4H9zM18 5h4.5v4H18zM13.5 9H18v4h-4.5zM22.5 9H26l-1 4h-2.5zM9 13h4.5v4H9zM18 13h4.5v4H18z"/></g></svg>',
   };
   const kvKm = (x) => (Math.round(x * 100) / 100).toFixed(2).replace(/\.?0+$/, '').replace('.', ',');
@@ -1721,7 +1724,7 @@
     const lab = g.tip === 'nadaljuj' ? 'NADALJUJ' : g.tip === 'znova' ? 'ZNOVA' : 'START';
     const btn = lk ? '<i class="kv-bigl">' + KVI.lock + '</i><div class="kv-go need" aria-disabled="true">' + KVI.lock + (e.zs ? 'ZAKLENJENO' : e.odklep ? e.odklep.done + '/' + e.odklep.of : e.prag ? 'potrebuješ ' + e.prag + ' ★' : 'ZAKLENJENO') + '</div>'
       : '<button class="kv-go" data-act="kkgo:' + esc(e.id) + '">' + (cup ? KVI.cup : tt ? KVI.stop : KVI.go) + lab + ' <span class="dt">·</span> <span class="km">' + kvKm(e.km) + ' km</span></button>';
-    return '<div class="kv-card ' + (cup ? 'cup' : tt ? 'tt' : 'tr') + (lk ? ' lkd' : '') + (e.id === 'k-world' ? ' world' : '') + '" data-id="' + esc(e.id) + '">' +
+    return '<div class="kv-card ' + (cup ? 'cup' : tt ? 'tt' : 'tr') + (lk ? ' lkd' : '') + (e.id === 'k-world' || e.id === 'o-world' ? ' world' : '') + (/^o-(oceania|africa)$/.test(e.id) ? ' hi' : '') + '" data-id="' + esc(e.id) + '">' +
       '<i class="kv-art" style="background-image:url(' + art + ')"></i><i class="kv-fade"></i><i class="kv-chk"></i>' +
       '<button class="kv-hit" data-act="kkev:' + esc(e.id) + '" aria-label="' + nm + '"></button>' +
       '<span class="kv-top">' + fl + '</span><span class="kv-tro">' + (lk ? KVI.lock : cup ? KVI.cup : tt ? KVI.stop : KVI.flag) + '</span>' +
@@ -1732,16 +1735,17 @@
     const done = k.dogodki.reduce((a, e) => a + kvZv(e), 0), max = k.dogodki.reduce((a, e) => a + kvMax(e), 0), pc = max ? Math.round(done / max * 100) : 0;
     const nx = k.dogodki.find(e => e.stanje !== 'zaklenjen' && (e.zvezdice | 0) < e.max);
     const act = zap ? 'kksola' : nx ? 'kkgo:' + esc(nx.id) : 'kkatlas';
-    return '<div class="kv-hero"><img class="kv-3d" src="' + KV + 'circuit-3d.webp" alt=""><div class="kv-bar"><button class="kv-back" data-act="kkatlas" aria-label="Nazaj na zemljevid kariere">' + KVI.back + '</button>' +
+    const o = kkKat === 'cesta';
+    return '<div class="kv-hero"><img class="kv-3d" src="' + KV + (o ? 'openroads' : 'circuit') + '-3d.webp" alt=""><div class="kv-bar"><button class="kv-back" data-act="kkatlas" aria-label="Nazaj na zemljevid kariere">' + KVI.back + '</button>' +
       '<button class="kv-kar" data-act="' + act + '">Kariera · ' + pc + ' % · nadaljuj</button>' + moneyPill() + '</div></div>' +
-      '<div class="kv-eh"><i class="kv-ei">' + KVI.ei + '</i><span class="kv-et"><b class="kv-en">CIRCUIT</b><small class="kv-es">' + k.pokali + ' pokalov · ' + k.proge + ' prog</small></span>' +
+      '<div class="kv-eh"><i class="kv-ei">' + (o ? KVI.eo : KVI.ei) + '</i><span class="kv-et"><b class="kv-en">' + (o ? 'OPEN ROADS' : 'CIRCUIT') + '</b><small class="kv-es">' + k.pokali + ' pokalov · ' + k.proge + ' prog</small></span>' +
       '<span class="kv-est">★ <b>' + done + '/' + max + '</b></span><button class="kv-x" data-act="close-sheet" aria-label="Zapri">×</button></div>';
   }
   function krogSheet() {
     const k0 = kkV(); if (!k0) return '';
     const zap = kkZap(), k = zap ? Object.assign({}, k0, { dogodki: k0.dogodki.map(kkE) }) : k0;
     const e = kkSel && k.dogodki.find(x => x.id === kkSel), ttl = kkKat === 'cesta' ? 'OPEN ROADS' : 'CIRCUIT';
-    const v25 = !e && kkKat === 'krog';
+    const v25 = !e && (kkKat === 'krog' || kkKat === 'cesta');
     let h = '<div class="sheet-bg kk-bg' + (e ? '' : ' lie') + '" data-act="close-sheet">' + (e ? '' : '<i class="kk-3d" aria-hidden="true"></i>') + '<div class="sheet kpot krog' + (kkKat === 'cesta' ? ' cesta' : '') + (e ? '' : ' car') + (v25 ? ' v25' : '') + '" role="dialog" aria-label="' + ttl + '">';
     if (v25) h += '<div class="kv">' + kvHead(k, zap) + (zap ? kkBan() : '') + '<div class="kv-list">' + k.dogodki.map(kvCard).join('') + '</div></div>';
     if (!e) {   // (its ‹: back to the career's map, 17. 12.)
