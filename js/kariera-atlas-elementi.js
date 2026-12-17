@@ -944,15 +944,15 @@
       K.bx(-12, 0, 13, 3, 2.6, 2.6, WH, STEEL); K.bx(-8, 1, 13, 5, .2, .2, RED);
       K.flag(-20, -6, 7, SBLUE); K.flag(-19, -4, 7, SBLUE);
       if (v !== 3) { K.car(-6, 11, .2, CAR[0]); K.car(5, 9, .2, CAR[0]); K.car(-9, -1, .3, CAR[1]); K.car(9, 13, .3, CAR[3]); K.van(0, 15, .25, WH); K.lamp(-20, 2); K.lamp(-1, 2, 7); }
-      K.fence(-23, 18, 23, 18); K.fence(23, 18, 23, -18); K.tr(-21, -12, 1.1); K.tr(16, 16, .9); K.tr(-21, 16, .7);
+      K.cy(-8, 11.5, -6, 3, .1, [.45, .47, .5], 16); K.ring(-8, 11.62, -6, 2.4, 2.8, 16, () => YEL); K.bx(-8, 11.62, -6, .4, .05, 2.4, WH); K.bx(-8.9, 11.62, -6, .4, .05, 2.4, WH); K.bx(-7.1, 11.62, -6, .4, .05, 2.4, WH); for (let i = 0; i < 4; i++) K.tr(-22 + i * 4, 21, .8); K.fence(-23, 18, 23, 18); K.fence(23, 18, 23, -18); K.tr(-21, -12, 1.1); K.tr(16, 16, .9); K.tr(-21, 16, .7);
     } },
     dealer: { s: .4, w: 46, d: 30, nw: 40, nd: 30, az: 0, pitch: 30, sun: [-.3, .7, 1.6, 1.9, .95, 1.2, 1.5, 0xd8e4f6], th: .22, f(K, v) {
       if (v === 1) return dealerNear(K);   // (the close view: its own, as its plan's picture; nw, nd, az, pitch, sun, th: as the picture)
       K.ar(0, 6, 46, 18, LPAVE); for (let i = 0; i < 8; i++) K.ar(-20 + i * 6, 6, .1, 18, PAVE, .05);
-      K.bx(-2, 0, -7, 36, 7, 14, LGLS, LPAVE); K.bx(-2, 7, -7, 36.4, 1.2, 14.4, WH, LPAVE); K.bx(-2, 6.2, -7, 36.5, 1, 14.5, TEAL, LPAVE);
-      for (let i = 0; i < 9; i++) K.bx(-19.5 + i * 4.4, 0, -.05, .2, 6.2, .2, WH);
+      K.bx(-2, 0, -9, 36, 7, 10, LGLS, WH); K.bx(-2, 7, -9, 36.4, 1.2, 10.4, WH, WH); K.bx(-2, 6.2, -9, 36.5, 1, 10.5, TEAL, WH); K.ar(-2, -9, 30, 3, LGLS, 8.25, 0); for (let i = 0; i < 4; i++) K.car(-16 + i * 7, -8, PI / 2, CAR[(i + 1) % 5], 4); 
+      for (let i = 0; i < 9; i++) K.bx(-19.5 + i * 4.4, 0, -4.05, .2, 6.2, .2, WH);
       K.bx(14, 0, -.2, 2.2, 10, 2.2, TEAL); K.bx(22, 0, -.2, 2.2, 10, 2.2, TEAL); K.bx(18, 8.8, -.2, 10, 2.2, 2.2, TEAL); K.bx(20, 0, -4, 6, 6.8, 6, OFF);
-      for (let i = 0; i < 3; i++) { K.disc(-12 + i * 10, .3, -5, 2.4, WH, 12); K.car(-12 + i * 10, -5, .3, CAR[[0, 2, 1][i]]); K.cy(-12 + i * 10, 8.2, -7, 1.3, .3, WH, 10); }
+      for (let i = 0; i < 3; i++) { K.disc(-12 + i * 10, .3, 1.4, 2.6, WH, 12); K.ring(-12 + i * 10, .32, 1.4, 2.6, 2.9, 12, () => TEAL); K.car(-12 + i * 10, 1.4, .5, CAR[[0, 2, 1][i]]); }
       for (let i = 0; i < 5; i++) { K.ar(-16 + i * 7.5, 9, 5, 3, DASPH, .07, -.15); K.car(-16 + i * 7.5, 9, -.15, CAR[[0, 1, 2, 4, 3][i]]); }
       for (let i = 0; i < 3; i++) K.bx(-10 + i * 10, 0, 15, 8, 1, 1, HEDGE);
       if (v !== 3) { K.bx(-12, 0, 3, 2.4, .5, .5, WOOD); K.bx(-2, 0, 3, 2.4, .5, .5, WOOD); for (let i = 0; i < 3; i++) K.lamp(-6 + i * 9, 13, 7); }
@@ -960,25 +960,30 @@
     } },
     school: { s: .4, w: 52, d: 38, nw: 52, nd: 48, az: 45, pitch: 30, sun: [.3, .85, 1.25, 1.9, .95, 1.2, 1.5, 0xd8e4f6], th: .22, f(K, v) {
       if (v === 1) return schoolNear(K);   // (the close view: its own, as its plan's picture; nw, nd, az, pitch, sun, th: as the picture)
-      K.ar(-4, 0, 44, 30, ASPH); K.ar(-18, 2, 14, 8, PAVE); K.ar(4, 12, 30, 14, LAWN);
-      K.cy(4, 0, 10, 9, .08, DASPH, 20); K.ring(4, .1, 10, 9, 10, 20, (i) => i % 2 ? PURP : WH); for (let i = 0; i < 10; i++) { const a = i / 10 * PI * 2; K.lathe(4 + Math.cos(a) * 5, .1, 10 + Math.sin(a) * 4, [[.3, 0], [0, .8]], 4, [.95, .5, .2]); }
-      K.lathe(-12, 0, -5, [[0, 0], [4, 0], [4, 1.8], [0, 2.6]], 4, PAVE); K.ar(-20, 2, 8, 6, LPAVE, .08);
-      K.bx(12, 0, -8, 18, 4.4, 10, WH); K.bx(12, 1.4, -8, 18.2, 1.4, 10.2, GLS); K.hp(12, 4.4, -8, 19.6, 11.6, 3.2, PURP); for (let i = 0; i < 4; i++) K.ar(14 + i * 2.2, -6.5, 2, 3, PANEL, 6.6, 0);
-      K.lathe(1, 0, -14, [[2.2, 0], [1.4, 9]], 4, STEEL); K.bx(1, 9, -14, 3.6, 2, 3.6, WH); K.lathe(1, 11, -14, [[3, 0], [0, 1.6]], 4, PURP);
-      K.bx(-14, 0, 12, 4, 2.6, 3, WH, PURP); K.stripes(4, -1, 6, 3, 6, WH, true);
-      if (v !== 3) { K.van(-14, -13, .2, WH); K.car(-8, -11, .2, CAR[0]); K.car(-3, -10, .2, CAR[3]); K.car(-20, 2, .3, SBLUE); K.car(3, 9, .5, WH); K.car(18, 4, 0, CAR[1]); K.lamp(-6, -4); K.lamp(-6, 6); }
-      K.fence(-26, 19, 26, 19); K.fence(-26, 19, -26, -19); K.tr(-6, -18, 1.2); K.tr(-1, -18, 1); K.tr(22, 2, 1.1); K.tr(24, -5, 1); K.tr(14, 16, .9);
+      // (v20: the plan's school: the white building with the purple roof and the tower by it, the car park in front, the practice pads with marks and cones on the left, the practice circle on the lawn on the right, the trees behind)
+      K.ar(0, 0, 50, 34, LAWN); K.ar(-2, -2, 46, 10, ASPH, .04); K.ar(-12, 9, 22, 13, ASPH, .04); K.ar(11, 9, 22, 13, DLAWN, .05);
+      K.bx(8, 0, -11, 22, 4.6, 8, WH); K.bx(8, 1.5, -6.96, 20, 1.4, .1, GLS); K.bx(8, 3.3, -6.96, 20, .9, .1, LGLS); K.hp(8, 4.6, -11, 23.4, 9.4, 2.6, PURP); for (let i = 0; i < 4; i++) K.ar(10 + i * 2.6, -12, 2.2, 2.6, PANEL, 6.2, 0);
+      K.bx(8, 0, -6.4, 4, 3, 1.2, PURP); K.bx(8, 0, -5.7, 2.4, 2.4, .1, GLS);
+      K.bx(-6, 0, -11, 4.4, 9, 4.4, [.88, .88, .9]); for (let i = 0; i < 4; i++) K.bx(-6, 1.6 + i * 1.9, -8.76, 3, .8, .1, GLS); K.bx(-6, 9, -11, 5.4, 1.6, 5.4, GLS, WH); K.cy(-6, 10.6, -11, 3.4, .5, PURP, 12);
+      K.stripes(-2, -2.5, 40, 3.6, 14, WH, true);
+      if (v !== 3) for (let i = 0; i < 9; i++) K.car(-20 + i * 4.4 + (i > 4 ? 4 : 0), -2.5, PI / 2, [CAR[0], WH, SBLUE, CAR[2], CAR[3], WH, CAR[1], YEL, SBLUE][i], 3.6);
+      K.ar(-12, 5.8, 20, 4.2, LPAVE, .08); for (let i = 0; i < 7; i++) K.ar(-21 + i * 3, 5.8, .25, 3.6, WH, .1); K.ar(-12, 11.6, 20, 4.6, [.8, .8, .84], .08); K.ar(-12, 11.6, 18, .25, PURP, .1);
+      for (let i = 0; i < 12; i++) K.lathe(-21 + i * 1.6, .1, 9 + (i % 2) * .5, [[.25, 0], [0, .7]], 4, [.95, .5, .2]);
+      if (v !== 3) { K.car(-15, 11.6, PI / 2, PURP, 3.6); K.car(-6, 5.8, PI / 2, SBLUE, 3.6); }
+      K.cy(11, 0, 9, 6, .1, DASPH, 24); K.ring(11, .14, 9, 5.6, 6.2, 24, (i) => i % 2 ? PURP : WH); K.ring(11, .14, 9, 2.6, 3, 16, (i) => i % 2 ? WH : PURP); for (let i = 0; i < 8; i++) { const a2 = i / 8 * PI * 2; K.lathe(11 + Math.cos(a2) * 4.3, .1, 9 + Math.sin(a2) * 4.3, [[.25, 0], [0, .7]], 4, [.95, .5, .2]); }
+      if (v !== 3) { K.car(11, 4.6, PI / 2, WH, 3.4); K.lamp(-1, 2); K.lamp(-1, 14); }
+      K.hedge(-25, 16.5, 25, 16.5); for (let i = 0; i < 9; i++) K.tr(-22 + i * 5.4, -17 - (i % 2), .9 + (i % 3) * .1); K.tr(23, -4, 1); K.tr(23, 6, .9); K.tr(-24, 2, .9);
     } },
     raceweek: { w: 60, d: 38, az: 43, dx: 6.5, s: .44, nw: 60, nd: 44, pitch: 25, sun: [.85, .25, 1.1, 1.9, .95, 1.2, 1.5, 0xd8e4f6], th: .22, f(K, v) {   // (the plan: a white vaulted hall end on, the paddock, the screen, a tower on the right; nw, nd, pitch, sun, th: the close view as its picture)
       if (v === 1) return raceWeekNear(K);
       K.ar(0, 0, 58, 36, LPAVE); K.ar(-2, 6, 20, 8, ASPH); K.ar(-20, 12, 14, 10, LAWN); K.ar(14, 14, 14, 8, DLAWN);
       K.rot(-19, -7, PI / 2, () => K.vault(-19, 0, -7, 18, 7.5, WH, 10, [.9, .91, .93], (i) => i % 3 ? WH : [.84, .86, .9]));
-      K.bx(-19, 0, 2.1, 7, 4.8, .2, [.3, .32, .38]); for (let i = 0; i <= 14; i++) { const a = i / 14 * PI; K.bx(-19 + Math.cos(a) * 7.7, Math.sin(a) * 7.7 - .4, 2.25, 1.1, 1.1, .35, MAG); } K.bx(-19, 4.8, 2.1, 7.6, .5, .3, MAG);
-      K.bx(6, 0, -7, 8, 3, 5, WH, PINK); K.bx(6, 1.2, -4.45, 6.6, 1.2, .1, GLS); K.bx(-4, 0, -9, 7, 2.6, 4, PINK, WH);
+      K.bx(-19, 0, 2.1, 7, 4.8, .2, [.5, .52, .58]); for (const z of [-12, -7, -2]) for (let i = 0; i <= 10; i++) { const a = i / 10 * PI; K.bx(-19 + Math.cos(a) * 7.6, Math.sin(a) * 7.6 - .3, z, .9, .9, .35, [.8, .82, .87]); } for (let i = 0; i < 3; i++) K.car(-21.4 + i * 2.4, 3.4, PI / 2, [PINK, TEAL, YEL][i], 3.4); for (let i = 0; i <= 14; i++) { const a = i / 14 * PI; K.bx(-19 + Math.cos(a) * 7.7, Math.sin(a) * 7.7 - .4, 2.25, 1.1, 1.1, .35, MAG); } K.bx(-19, 4.8, 2.1, 7.6, .5, .3, MAG);
+      K.bx(6, 0, -7, 8, 3, 5, WH, PINK); K.bx(6, 1.2, -4.45, 6.6, 1.2, .1, GLS); K.bx(-4, 0, -9, 7, 2.6, 4, WH, PINK); K.bx(-4, 2.2, -6.95, 7, .4, .1, MAG);
       K.bx(12, 0, -14, .5, 6, .5, DSTEEL); K.bx(12, 6, -14, 12, 7, .5, [.16, .17, .2]); K.bx(10, 7, -13.7, 5, 5, .1, PINK); K.bx(15, 7.4, -13.7, 3.6, 1, .1, PINK); K.bx(15, 9, -13.7, 3.6, 1, .1, WH); K.bx(15, 10.6, -13.7, 3.6, 1, .1, PINK);
       for (const x of [4, 20]) { K.bx(x, 0, -14, .15, 12, .15, STEEL); for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) K.bx(x + .3 + i * .7, 9 + j * .8, -14, .7, .8, .05, (i + j) % 2 ? WH : [.1, .1, .12]); }
-      K.cy(25, 0, -6, 2, 11, OFF, 8); K.cy(25, 11, -6, 3, 2.2, LGLS, 8, WH); K.cy(25, 13.2, -6, .15, 2, STEEL, 4); K.bx(14, 0, -5, 7, 3.6, 5, OFF, STEEL); K.bx(14, 3.2, -2.45, 7, .5, .1, MAG);
-      for (const s of [-1, 1]) K.bx(1 + s * 4, 0, 2, 1.2, 6.5, 1.2, MAG); K.bx(1, 6.5, 2, 9.2, 1.4, 1.4, MAG, WH);
+      K.cy(25, 0, -6, 2, 11, OFF, 8); K.cy(25, 11, -6, 3, 2.2, LGLS, 8, WH); K.cy(25, 9.6, -6, 2.25, 1, MAG, 8); K.cy(25, 13.2, -6, .15, 2, STEEL, 4); K.bx(14, 0, -5, 7, 3.6, 5, OFF, STEEL); K.bx(14, 3.2, -2.45, 7, .5, .1, MAG);
+      for (const s of [-1, 1]) K.cy(1 + s * 4, 0, 2, .7, 5, MAG, 8); for (let i = 0; i <= 10; i++) { const a = i / 10 * PI; K.bx(1 + Math.cos(a) * 4, 5 + Math.sin(a) * 1.8, 2, 1, 1, 1, MAG); } for (let i = 0; i < 10; i++) for (let j = 0; j < 2; j++) K.bx(-2.15 + i * .7, 4.2 + j * .5, 2.55, .7, .5, .06, (i + j) % 2 ? WH : [.14, .14, .16]);
       K.stripes(0, 9.5, 18, 1.2, 12, MAG, true); K.stripes(-2, 2.4, 18, 1.2, 12, WH, true);
       K.bx(10, 0, 6, 8, 1.2, 4, WH, PINK); K.bx(10, 1.2, 6, 8, .2, 4, MAG);
       for (const [x, z] of [[-6, 13], [0, 14]]) { K.bx(x, 2.6, z, 4.2, .4, 4.2, MAG); for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) K.bx(x + a * 1.9, 0, z + b * 1.9, .15, 2.6, .15, STEEL); }
@@ -995,9 +1000,9 @@
       K.ar(0, 8.75, 92, .5, WH, .05); K.stripes(0, 8.75, 92, .5, 46, RED, true);   // (the kerb)
       K.bx(2, 0, -2.3, 44, .9, .3, WH);   // (the pit wall)
       K.bx(2, 0, -9, 42, 3.4, 6, WH, STEEL); for (let i = 0; i < 9; i++) K.bx(-16 + i * 4.5, .1, -5.95, 3.4, 2.7, .1, [.34, .36, .42]);   // (the garages)
-      K.bx(2, 3.4, -9.4, 42.2, 2.2, 5.2, GLS, WH); K.bx(2, 5.6, -9.4, 42.4, .35, 5.4, WH);   // (the glazed floor above, its roof)
-      K.bx(2, 5.95, -9.8, 5.6, 7.2, 4.4, OFF); K.bx(2, 13.15, -9.8, 6.4, 2.2, 5, GLS); K.bx(2, 15.35, -9.8, 7.6, .5, 6.2, WH); K.bx(2, 15.85, -9.8, 2, 1.2, 2, BLUE);   // (the tower, the race control)
-      K.stand(-33, -1.2, 22, 7, BLUE, SBLUE, BLUE); K.stand(35, -1.2, 22, 7, BLUE, SBLUE, BLUE);
+      K.bx(2, 3.4, -9.4, 42.2, 2.2, 5.2, GLS, WH); for (let i = 0; i < 7; i++) K.bx(-14 + i * 5.3, 3.9, -6.76, 2.2, .9, .06, [.98, .72, .32]); K.bx(2, 5.6, -9.4, 42.4, .35, 5.4, WH);   // (the glazed floor above, its roof)
+      K.bx(2, 5.95, -9.8, 5.6, 7.2, 4.4, OFF); K.bx(2, 13.15, -9.8, 6.4, 2.2, 5, GLS); K.bx(2, 9, -7.56, 3, 2.4, .06, GLS); K.bx(2, 15.35, -9.8, 7.6, .5, 6.2, WH); K.bx(2, 15.85, -9.8, 2, 1.2, 2, BLUE);   // (the tower, the race control)
+      for (const sx of [-31, 33]) { K.stand(sx, -1.2, 18, 5, BLUE, SBLUE, TEAL); for (let i = 0; i < 5; i++) for (const k of [-6, -2, 2, 6]) K.bx(sx + k, (i + 1) * .75, -1.2 - (i + .5) * 1.3, .45, .04, 1.3, WH); }
       K.bx(-8, 0, .3, .4, 5, .4, STEEL); K.bx(-8, 0, 7, .4, 5, .4, STEEL); K.bx(-8, 4.6, 3.65, .6, .7, 7.1, WH); for (let i = 0; i < 5; i++) K.bx(-7.68, 4.72, 1.4 + i * 1.12, .1, .44, .44, RED);   // (the start's gantry, its lights)
       K.stripes(-8, 3.5, 1.4, 9.6, 10, WH);
       for (let i = 0; i < 6; i++) K.ar(-4.4 + Math.floor(i / 2) * 7 + (i % 2) * 2.6, 1.6 + (i % 2) * 3.6, .3, 2.2, WH, .06);   // (the grid's marks)
@@ -1018,7 +1023,7 @@
       K.ar(-8, -9, 3, 2, LGLS, 4.46); K.ar(-3, -9, 3, 2, LGLS, 4.46);
       K.bx(10, 0, -6, 12, 6.6, 9, WH); K.bx(10, 3.6, -1.45, 10, 2, .1, GLS); K.bx(10, .6, -1.45, 8, 2.2, .1, WARM); K.bx(5, 0, -6, 2, 6.6, 9.1, [.55, .4, .3]);
       K.rot(10, -6, 0, () => { K.face([[3.5, 6.6, -1], [16.5, 6.6, -1], [16.5, 8.6, -11], [3.5, 8.6, -11]], [0, .98, .2], [.42, .44, .47]); }); for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) K.ar(8 + i * 2.6, -7 + j * 2.4, 2.4, 2.2, PANEL, 8.2 - j * .5 + i * 0, 0);
-      K.ar(12, 2, 7, 5, WOOD, .1);
+      K.ar(12, 2, 7, 5, WOOD, .1); K.bx(-9, 0, -7.6, .3, 1.6, 2, [.9, .7, .2]); K.car(-9, -7.6, 0, SBLUE, 3.6); for (let i = 0; i < 4; i++) K.ar(-15 + i * 3, 4, .12, 4, WH, .08); K.car(-10.5, 4.2, PI / 2, PINK, 3.6);
       if (v !== 3) { K.car(-10, 2, .5, YEL, 3.6); K.car(-6, -7, 0, RED, 3.6); K.car(0, 3, .2, CAR[2], 3.8); K.cy(12, 0, 2, .08, 2.2, WH, 4); K.cy(12, 2.2, 2, 1.2, .15, WH, 8); K.lamp(-16, -14, 5);
         K.bx(-1.5, 0, -4.6, .9, 1, .5, RED); for (const [x, z] of [[-3.4, -3.6], [-8.5, -3.8], [13.6, 3.6], [10.6, 3.2], [-13, 5]]) K.man(x, z); }
       K.hedge(-20, -16, 8, -16); K.fence(-21, -6, -21, 16, 1.2, WH); K.fence(-21, 16, 21, 16, 1.2, WH); K.bx(-12, 0, -2, 7, 1, 1, HEDGE);
@@ -1044,7 +1049,7 @@
       K.bx(-3, 8.6, -4, 1, 1.6, 1, ST); K.cy(-10, 6.6, -4, .1, 6, DSTEEL, 4); K.bx(-10, 11, -4, 1.4, .1, .1, DSTEEL);
       K.bx(-6, 0, 4.2, 10, 3, 3.4, [.25, .28, .3]); K.bx(-6, .4, 5.95, 9, 2.2, .1, GLS);
       K.bx(-6, 3, 4.2, 10.4, .3, 3.8, WOOD); K.fence(-11.2, 6.1, -.8, 6.1, 1, WOOD); K.fence(-11.2, 2.4, -11.2, 6.1, 1, WOOD); K.fence(-.8, 2.4, -.8, 6.1, 1, WOOD);
-      for (const x of [-10, -7, -4, -1.5]) K.bx(x, 4.2, 2.75, 1.1, 1.2, .1, GLS);
+      for (const x of [-10, -7, -4, -1.5]) { K.bx(x, 4.2, 2.75, 1.1, 1.2, .1, GLS); K.bx(x - .8, 4.2, 2.75, .45, 1.2, .1, [.3, .5, .3]); K.bx(x + .8, 4.2, 2.75, .45, 1.2, .1, [.3, .5, .3]); K.bx(x, 3.95, 3.7, 1.3, .3, .3, [.86, .36, .5]); } K.bx(-6, 6.3, 3.4, 12.6, .22, 1.4, WOOD); K.bx(-6, 6.52, 4.05, 12.6, .9, .1, WOOD); for (const x of [-9, -6, -3]) K.bx(x, 7.4, 2.75, 1.1, 1, .1, GLS); K.bx(-13.4, 0, -2, 1, 1.6, 6, LOG);
       K.ar(8, 0, 13, 11, ASPH, .05); for (const x of [4, 7, 10, 13]) K.ar(x - 1.5, 0, .15, 9, WH, .07);
       K.ar(8, -6, 14, 1, [.88, .88, .86], .1); K.ar(8, 6, 14, 1, [.88, .88, .86], .1);
       if (v !== 3) { K.car(4, -2.5, Math.PI / 2, RED, 3.8); K.car(7, -2.5, Math.PI / 2, SBLUE, 3.8); K.car(10, -2.5, Math.PI / 2, YEL, 3.8); K.car(7, 2.5, Math.PI / 2, CAR[0], 3.8); K.car(10, 2.5, Math.PI / 2, SBLUE, 3.8);
@@ -1064,26 +1069,39 @@
       K.pn(-10, -7, .9); K.pn(9, -8, .7); K.pn(10, 6, .6);
     } },
     // STREET RACE (8. 12., the plan): no complex of its own: the road with its kerbs and cars (the world draws them), the lamps and a small house at the start
-    street: { w: 30, d: 22, az: 20, dz: -1.2, s: .62, f(K, v) {   // (v17: the plan's round white plaza with a blue fountain, the lamps round it, the trees)
+    street: { w: 30, d: 22, az: 20, dz: -1.2, s: .62, f(K, v) { if (v !== 1) return;   // (v17: the plan's round white plaza with a blue fountain, the lamps round it, the trees)
       K.cy(0, 0, 0, 10, .25, LPAVE, 24); K.ring(0, .26, 0, 9.4, 10, 24, () => WH);
       K.cy(0, 0, 0, 5.4, .7, WH, 20); K.disc(0, .72, 0, 4.9, [.3, .62, .9], 20); K.ring(0, .74, 0, 2.6, 3, 16, () => [.55, .8, .95]);
       K.lathe(0, .7, 0, [[1, 0], [.4, .6], [.3, 1.8], [1.2, 2.1], [0, 2.3]], 10, WH); K.disc(0, 2.35, 0, .9, [.45, .72, .95], 10);
       if (v !== 3) for (let i = 0; i < 8; i++) { const a = i / 8 * PI * 2 + .2; K.lamp(Math.cos(a) * 8.4, Math.sin(a) * 8.4, 4.2); }
-      for (const [x, z, k] of [[-13, -6, 1], [-12, 6, .9], [13, -5, 1], [12, 7, .9], [0, -11, .8]]) K.tr(x, z, k);
+      for (const [x, z, k] of [[-13, -6, 1], [-12, 6, .9], [13, -5, 1], [12, 7, .9], [0, -11, .8], [-6, -12, .8], [7, -11, .9], [-15, 0, .8], [15, 1, .8]]) K.tr(x, z, k); for (let i = 0; i < 4; i++) { const a = i / 4 * PI * 2 + .6; K.bx(Math.cos(a) * 7, 0, Math.sin(a) * 7, 2, .5, .6, WOOD, null, -a); K.cy(Math.cos(a + .4) * 7.2, 0, Math.sin(a + .4) * 7.2, .9, .5, [.86, .4, .55], 8); }
     } },
     // TRUCK DEPOT (13. 12., the close view only, as the plan's picture docs/kariera-atlas/truck-depot.webp, in CLUB's manner): the hall with
     // its doors, the office at its end, the car park, the barrier and the gatehouse, two rows of vehicles (see truckNear)
-    truck: { w: 66, d: 44, nw: 68, nd: 36, az: -3, pitch: 38, s: .4, sun: [.85, .25, 1.1, 1.9, .95, 1.2, 1.5, 0xd8e4f6], th: .22, f(K, v) {
+    truck: { w: 66, d: 44, nw: 68, nd: 36, az: -3, pitch: 38, s: .4, sun: [.85, .25, 1.1, 1.9, .95, 1.2, 1.5, 0xd8e4f6], th: .22, f(K, v) {   // (v19: the plan's long grey hall, its doors, the office, two rows of lorries side on)
       if (v === 1) return truckNear(K);
-      K.ar(0, 4, 64, 34, LPAVE); K.ar(-4, 11, 50, 12, ASPH, .05); K.ar(22, 13, 16, 10, PAVE, .06); K.ar(0, -17, 64, 8, LAWN, .04);
-      K.bx(-6, 0, -8, 42, 6, 16, OFF, STEEL); K.gb(-6, 6, -8, 43.4, 17.4, 5.5, [.84, .85, .87], 0, OFF); K.bx(-6, 5.2, .02, 42, .6, .12, [.92, .6, .2]);
-      for (let i = 0; i < 5; i++) K.bx(-22 + i * 8, .1, .05, 5.6, 4.6, .12, [.4, .42, .47]);
-      K.bx(22, 0, -6, 12, 6.4, 11, WH, STEEL); K.bx(22, 1.6, -.45, 11, 1.2, .1, GLS); K.bx(22, 4, -.45, 11, 1.2, .1, GLS); K.bx(22, 6.4, -6, 12.4, .5, 11.4, STEEL);
-      const TC = [[.85, .3, .26], [.3, .5, .85], [.92, .74, .2], [.93, .93, .93], [.2, .62, .52]];
-      for (let i = 0; i < 5; i++) K.truck(-22 + i * 8, 9, -PI / 2, TC[i], 10);
-      if (v !== 3) { for (let i = 0; i < 4; i++) K.car(17 + i * 3.4, 13, PI / 2, CAR[i], 3.8); K.bx(-30, 0, 18, 3, 2.6, 3, WH, STEEL); K.bx(-27, 1, 18, 5, .2, .2, RED);
-        K.bx(4, 0, 15, 1.6, 1.4, 1.2, YEL); K.bx(4.6, 0, 15, .2, 3.6, .2, DSTEEL); K.lamp(-28, 4, 6); K.lamp(12, 4, 6); }
-      K.tr(-30, -16, 1); K.tr(30, -16, .9); K.pn(29, 18, .8);
+      const DG = [.34, .35, .39], RF = [.8, .81, .84];
+      K.ar(0, 4, 64, 34, [.5, .51, .54]); K.ar(-6, 9, 52, 14, DASPH, .05); K.ar(0, -17, 64, 8, LAWN, .04); K.stripes(-6, 16.4, 50, .25, 12, WH, true);
+      K.bx(-8, 0, -8, 44, 6.4, 15, OFF, RF); K.hp(-8, 6.4, -8, 45.4, 16.4, 3, RF); K.bx(-8, 6.2, -.45, 45.4, .25, .3, [.6, .62, .66]);
+      for (let i = 0; i < 6; i++) { const x = -26.5 + i * 7.4; K.bx(x, .05, .02, 5, 4.4, .12, DG); K.bx(x, 4.7, .06, 1.2, .3, .1, WH); }
+      for (let i = 0; i < 7; i++) K.bx(-30.2 + i * 7.4, 0, .1, 1.2, 6.4, .3, [.76, .77, .8]);
+      K.bx(20.5, 0, -5, 11, 7.2, 12, [.86, .87, .89], [.4, .43, .5]); for (const y of [1.4, 4.4]) { K.bx(20.5, y, 1.04, 10, 1.4, .1, GLS); K.bx(26.04, y, -5, .1, 1.4, 10, GLS); }
+      K.bx(20.5, 7.2, -5, 11.4, .4, 12.4, [.62, .64, .68]);
+      function trk(x, z, col, L, kind) { K.keep(() => {
+        K.bx(x, .3, z, L, .5, 2.2, [.36, .37, .41]);
+        if (kind === 1) { K.bx(x - 1.7, .8, z, L - 3.8, .6, 2.1, col); K.vault(x - 1.7, 1.4, z, L - 3.8, 1.1, col, 8, col); }
+        else if (kind === 2) { K.bx(x - 1.7, .8, z, L - 4, 1.9, 2.4, col, [.6, .5, .3]); }
+        else { K.bx(x - 1.6, .8, z, L - 3.6, 3, 2.5, WH, [.9, .9, .92]); K.bx(x - 1.6, 1.3, z + 1.27, L - 3.8, .55, .05, col); }
+        K.bx(x + L / 2 - 1.2, .5, z, 2.4, 3, 2.5, col, col); K.bx(x + L / 2 + .02, 2, z, .1, 1, 2.2, GLS); K.bx(x + L / 2 - 1.1, 2.1, z + 1.27, 1.2, .8, .05, GLS);
+        for (const w of [L / 2 - 1.4, -L / 2 + 1.2, -L / 2 + 2.4]) K.bx(x + w, 0, z + 1.12, .9, .9, .25, [.22, .22, .25]);
+      }); }
+      const C1 = [[.86, .28, .24], [.2, .6, .52], [.3, .52, .86], [.93, .66, .18], [.93, .93, .93], [.85, .4, .62]];
+      trk(-22, 5.6, C1[1], 12, 1); trk(-8, 5.6, C1[3], 11, 2); trk(6, 5.6, C1[4], 12, 0);
+      trk(-24, 11.6, C1[0], 13, 1); trk(-9, 11.6, C1[2], 12, 0); trk(5, 11.6, C1[5], 12, 0);
+      if (v !== 3) { K.ar(24, 8, 12, 8, ASPH, .06); for (let i = 0; i < 4; i++) K.ar(19.6 + i * 3, 8, .15, 6, WH, .08); for (let i = 0; i < 3; i++) K.car(21 + i * 3, 8, PI / 2, CAR[(i + 1) % 5], 3.8);
+        K.bx(21, 0, 15.5, 8, 3, 4.4, WH, [.84, .85, .87]); K.bx(21, 1.2, 17.75, 6, 1, .08, GLS); K.bx(14, 1, 17, 5, .2, .2, RED); K.bx(11.6, 0, 17, .3, 1.2, .3, DSTEEL);
+        K.bx(16, 0, 3, 2.6, 1.2, 1.4, YEL); K.bx(17.2, 0, 3, .2, 3.2, .2, DSTEEL); K.lamp(-30, 3, 6); K.lamp(10, 3, 6); }
+      K.fence(-32, 19.5, 8, 19.5, 1.2, WH); K.tr(-30, 21, 1); K.tr(30, -16, .9); K.pn(29, 21, .8); K.tr(10, -19, .9); K.tr(16, -19, 1); K.tr(-20, -19, .9);
     } },   // (the close view only; nw, nd, az, pitch, sun, th: as its picture)
   };
   const ALL = Object.keys(EL), IDS = ALL.filter(id => !EL[id].near), NEAR = ALL.filter(id => !EL[id].hut);   // (near: the close view only, not on the map)

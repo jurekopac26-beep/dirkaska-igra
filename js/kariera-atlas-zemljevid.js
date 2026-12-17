@@ -42,7 +42,7 @@
   let el = null, R = null, o = null, W = 1, H = 1;
   const PIN = { rally: 21, openroads: 62, circuit: 67, raceweek: 138, street: 16, school: 41, garage: 37, police: 44, dealer: 61, truck: 27 };   // (the pins' lengths in the plan, px at 1080)
 
-  const OFS = { openroads: [-63, 71], street: [0, 21] };   // (the plan: these two pins stand on the road by the building, not on its roof; px at 1080)
+  const OFS = { openroads: [-25, 23] };   // (v21b: every pin on its own element; OPEN ROADS on the hut's roof)
   const DX = { rally: 9, openroads: -90, circuit: -74, raceweek: -75, street: -91, police: -65, garage: 17, truck: -99, dealer: -18 };   // (the plan: this capsule's pin under its middle, clear of the head)
   function stages() { return (o.view.atlas.stopnje || []); }
   function prag(s) { return PRAGI ? (PRAGI[s.n - 1] | 0) : (s.prag | 0); }
@@ -204,7 +204,7 @@
       v.set(m.pl.top.x, m.pl.top.y, m.pl.top.z); v.project(c);
       const o = OFS[m.c.id], sx = (v.x + 1) * .5 * W + (o ? o[0] * sc : 0), sy = (1 - v.y) * .5 * H + (o ? o[1] * sc : 0), off = v.z > 1 || sx < -60 || sx > W + 60 || sy < 40 || sy > H + 200;
       const nx = m.el.classList.contains('nx'), pin = clamp((PIN[m.c.id] || 24) * sc * (narrow ? .55 : 1), 10 * sc, Math.max(10 * sc, sy - (nx ? 86 : 64) * sc));   // (a capsule never over the picture's top edge: its pin shortens)
-      m.el.style.setProperty('--pin', pin.toFixed(1) + 'px'); m.el.style.setProperty('--dx', ((DX[m.c.id] || 0) * sc).toFixed(1) + 'px');
+      m.el.style.setProperty('--pin', pin.toFixed(1) + 'px'); if (m.sc !== sc) { const e0 = m.el.querySelector('em'); m.sc = sc; m.w = m.el.offsetWidth; m.e2 = e0 ? e0.offsetWidth / 2 : 0; } m.el.style.setProperty('--dx', (-(m.w - m.e2) / 2).toFixed(1) + 'px');   // (v21b: the capsule's middle over its pin)
       m.el.style.transform = 'translate3d(' + sx.toFixed(1) + 'px,' + sy.toFixed(1) + 'px,0)';
       m.el.style.opacity = off ? '0' : ''; m.el.style.pointerEvents = off ? 'none' : ''; m.el.style.zIndex = String(Math.round(sy));
     }

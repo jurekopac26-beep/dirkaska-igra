@@ -5,7 +5,7 @@
 //   3. unlocking (odklepanje): new: stage 1 open, the rest locked; the stars of stage 2's threshold open it, one star less does not
 //   4. the categories: every real track one of the four, a rally track makes an event RALLY, each category has events on the path
 //   5. the roads (poti): the mountain roads end at their huts, the highways cross the picture, the roundabouts (krožišča, Matej 5. 12.)
-//   6. the build: no error, every position finite, the limits (at most 25 draw calls, 250 thousand vertices)
+//   6. the build: no error, every position finite, the limits (at most 25 draw calls, 900 thousand vertices)
 //   7. the close view (step 3, js/kariera-atlas-blizu.js): each in NEAR (the lots and AIRFIELD, TRUCK DEPOT) built alone, finite, in its limits, the camera filling the free part
 //      of the screen; none for the huts
 // (the picture in a real page, its errors and the renderer's own count: tests/browser/kariera-atlas.test.mjs)
@@ -133,7 +133,7 @@ const ser = R.find(r => r.c !== 'hw' && pl2(r, 'openroads'));   // (by where it 
 function pl2(r, id) { const pl = S.at(id); return pl && d2(end(r), [pl.u, pl.v]) < 20; }
 check('the serpentine ends at OPEN ROADS\' top, with hairpins (≥ 4 turns)', ser && turns(ser.p) >= 4, ser && turns(ser.p) + ' turns');
 function turns(p) { let t = 0, sg = 0; for (let i = 1; i < p.length; i++) { const du = p[i][0] - p[i - 1][0]; if (Math.abs(du) < .5) continue; const s = Math.sign(du); if (sg && s !== sg) t++; sg = s; } return t; }   // (hairpins: the road turning back across, the points dense)
-check('the loop: a closed track by SCHOOL (v17b)', own.LOOP && own.LOOP.length >= 8 && (() => { const u = own.LOOP.map(q => q[0]), a = S.at('school'); return Math.min(...u) < a.u && Math.max(...u) > a.u; })());
+check('the loop: a closed track in front of CIRCUIT\'s stands (v21b)', own.LOOP && own.LOOP.length >= 8 && (() => { const u = own.LOOP.map(q => q[0]), v = own.LOOP.map(q => q[1]), a = S.at('circuit'); return Math.min(...u) < a.u && Math.max(...u) > a.u && Math.min(...v) > a.v && Math.min(...v) - a.v < 100; })());
 check('roundabouts chosen (KRIZISCE \'krog\', Matej 5. 12.)', S.KRIZISCE === 'krog', S.KRIZISCE);
 
 /* ---- 6. the build ---- */
@@ -153,7 +153,7 @@ if (out) {
     if (o.isInstancedMesh) for (let i = 0; i < o.instanceMatrix.array.length; i++) if (!Number.isFinite(o.instanceMatrix.array[i])) { nan++; break; }
   });
   check('at most 25 draw calls', calls <= 25 && calls >= 1, calls + ' calls');
-  check('at most 250 thousand vertices (the build\'s own count the same)', verts <= 250000 && verts === out.verts, verts + ' (build: ' + out.verts + ')');
+  check('at most 900 thousand vertices (v21: the roads cut into a denser land; the build\'s own count the same)', verts <= 900000 && verts === out.verts, verts + ' (build: ' + out.verts + ')');
   check('every position and instance finite (no NaN)', !nan, nan + ' meshes with NaN');
   check('every mesh has its index inside its positions', meshes.every(o => { const ix = o.geometry.index, c = o.geometry.attributes.position.count; if (!ix) return true; let mx = 0; for (const i of ix.array) if (i > mx) mx = i; return mx < c; }));
   check('the dioramas built, one mesh, a top for each on the map', out.dio && out.dio.mesh && ON.every(id => out.dio.top[id] && Number.isFinite(out.dio.top[id].y)), out.dio && Object.keys(out.dio.top).length + ' tops');
