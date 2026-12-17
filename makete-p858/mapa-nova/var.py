@@ -44,7 +44,7 @@ if len(sys.argv)>1 and sys.argv[1]=='Cp':
     s,n=re.subn(r"(c: '"+c+r"', p: )(\[\[.*?\]\])",rep,s);assert n>=1,c
   tr('gramoz',880,655,.6);tr('gora',1170,1225,.28);
   # 17. 12. (v4): krog SCHOOL stisnjen proti zahodu (f=LOOPF, privzeto .6), da je pri 360 ves v sliki
-  f=float(os.environ.get('LOOPF','.6'));a=s.index('const LOOP = ');b=s.index(';',a)
+  f=float(os.environ.get('LOOPF','.45'));a=s.index('const LOOP = ');b=s.index(';',a)
   s=s[:a]+re.sub(r'\[(\d+), (\d+)\]',lambda q:'[%d, %s]'%(round(1065+(int(q.group(1))-1065)*f),q.group(2)),s[a:b])+s[b:]
   open(p,'w').write(s)
 # pokončno: strmejša kamera (PITCH) in premik pogleda (DZ, svetovne enote proti jugu)
@@ -138,7 +138,7 @@ if os.environ.get('DET'):
   open(p,'w').write(s)
 # 17. 12. (v4): DET=2 še več: vasi s cerkvijo, kozolci, dim, barvna polja, ograje mostov, parkirišča in zastave pri kapsulah,
 #   gledalci in šotori (CIRCUIT), tovornjaki (TRUCK DEPOT), avti na ploščadi (DEALER), stožci (SCHOOL), več kmetij in dreves v pokončni
-if os.environ.get('DET')=='2':
+if os.environ.get('DET') in ('2','3'):
   p='js/kariera-atlas-svet.js';s=open(p).read()
   def R(o,n):
     global s
@@ -192,4 +192,61 @@ if os.environ.get('DET')=='2':
     const MC = window.AtlasElementi && AtlasElementi.mapCol""")
   R("    round.count = n; add(round, n);","""    for (let t = 0, k = 0; k < 300 && t < 5000; t++) { const before = n; tree(lerp(620, 1380, rnd()), lerp(620, 1160, rnd()), lerp(.75, 1.1, rnd())); if (n > before) k++; }   // (DET2: več dreves v pokončnem pasu)
     round.count = n; add(round, n);""")
+  open(p,'w').write(s)
+# 17. 12. (v5): DET=3 manj hišk (vasi in kmetije ~ v3), več narave: drevesa raznih vrst in barv, skupine in samotna, iglavci v nižini,
+#   jase in gozdne poti, rože in šopi, snežišča, potoki in slapovi, prodišča in trsje, mejice med polji, plaža in skale ob obali
+if os.environ.get('DET')=='3':
+  p='js/kariera-atlas-svet.js';s=open(p).read()
+  def R(o,n):
+    global s
+    assert s.count(o)==1,o;s=s.replace(o,n)
+  R("VC.length < 10","VC.length < 2"); R("k < 10 && t < 300","k < 4 && t < 300"); R("n < 110 && t < 6000","n < 40 && t < 6000")
+  R("  const RIVER = [","""  const PTHd = (u, v) => Math.abs(vnoise(u * .0065 + 21, v * .0095 - 8) - .5), CLRn = (u, v) => vnoise(u * .021 + 7, v * .03 - 3);   // (DET3: gozdne poti, jase)
+  const STREAMS = [[[780, 230], [810, 300], [860, 370], [910, 410], [958, 440]], [[1290, 190], [1230, 260], [1140, 300], [1060, 300], [1000, 315]], [[560, 260], [590, 330], [660, 390], [770, 440], [880, 480], [950, 505]]].map(p => ({ p, b: [Math.min(...p.map(q => q[0])) - 12, Math.max(...p.map(q => q[0])) + 12, Math.min(...p.map(q => q[1])) - 12, Math.max(...p.map(q => q[1])) + 12] }));   // (DET3: potoki)
+  const RIVER = [""")
+  R("   // (the forests' floor: dark, the crowns)","""   // (the forests' floor: dark, the crowns)
+        const clr = step(.72, .8, CLRn(fu, fv)), pth = 1 - step(.004, .009, PTHd(fu, fv));
+        if (wd > 0) { const a = step(0, .22, wd); mix(.37 + .05 * n2, .47 + .05 * n2, .25, a * clr * .9); mix(.84, .8, .5, a * clr * step(.8, .9, n2) * .5); mix(.47, .41, .3, a * pth * .85); }   // (DET3: jase, gozdne poti)""")
+  R("if (hf > .975) mix(hf > .99 ? .86 : .82, hf > .99 ? .84 : .74, hf > .99 ? .7 : .42, .55 * mw);","""{ const fp2 = step(.45, .62, vnoise(u * .03 + 5, v * .04)); if (hf > .985 - fp2 * .055) { const h2 = hash(Math.floor(u * 1.4) + 7, Math.floor(v * 1.8) - 3), FC = h2 < .3 ? [.92, .9, .82] : h2 < .55 ? [.9, .8, .3] : h2 < .75 ? [.62, .48, .8] : h2 < .9 ? [.85, .3, .26] : [.93, .62, .76]; mix(FC[0], FC[1], FC[2], .62 * mw); } }   // (DET3: rože v zaplatah, bele, rumene, vijolične, rdeče)
+          mix(.21, .31, .15, step(.74, .88, n5) * .35 * mw); mix(.55, .56, .36, step(.8, .92, n4) * .2 * mw);   // (DET3: šopi trave, suhe bilke)""")
+  R("          mix(.17 * fc, .235 * fc, .2 * fc, c.fa);","""          mix(.17 * fc, .235 * fc, .2 * fc, c.fa); mix(.36 + .04 * st, .44 + .04 * st, .26, c.fa * clr * .8); mix(.46, .41, .31, c.fa * pth * .8);   // (DET3: jase, poti v gorskem gozdu)""")
+  R("mix(.9, .92, .95, sa);","""mix(.9, .92, .95, sa);
+          { const sf = step(.72, .8, vnoise(wx * .09 + 13, wz * .12 - 6) * .7 + n2 * .3) * step(.02, .12, c.sa + c.ra * .25) * clamp(c.ra + c.al, 0, 1) * .7; mix(.9, .92, .95, sf); sa = Math.max(sa, sf); }   // (DET3: snežišča)""")
+  R("        { const a = sa * .45; r *= lerp(","""        { let ds = 99; for (const S of STREAMS) if (fu > S.b[0] && fu < S.b[1] && fv > S.b[2] && fv < S.b[3]) ds = Math.min(ds, segD(fu, fv, S.p));   // (DET3: potoki, slapovi na strmem)
+          if (ds < 9) { const wv = ds + (n1 - .5) * 2.2; mix(.52, .51, .47, (1 - step(3.5, 7, wv)) * .6); mix(.2, .36, .43, 1 - step(1.9, 3.4, wv)); mix(.88, .92, .94, (1 - step(1, 3.4, wv)) * step(.25, .55, sl) * (.45 + .5 * n2)); } }
+        { const a = sa * .45; r *= lerp(""")
+  R("   // (the river's banks)","""   // (the river's banks)
+        if (dr < 34) { mix(.68, .65, .57, (1 - step(4, 7.5, dr)) * step(.5, .6, vnoise(u * .03 + 9, v * .04 - 2)) * .75); { const rd2 = vnoise(u * 1.6 + 2, v * 2.1); mix(.36, .44, .2, step(.58, .7, rd2) * step(5, 7, dr) * (1 - step(9, 13, dr)) * .8); mix(.6, .55, .35, step(.8, .88, rd2) * step(6, 8, dr) * (1 - step(10, 13, dr)) * .6); } }   // (DET3: prodišča, trsje)""")
+  R("""        if (s > -13) {   // (a thin pale beach, teal shallows, the sea dark blue with its depth)
+          mix(.63 + .04 * n2, .61 + .04 * n2, .5, step(-13, -6, s + (n1 - .5) * 4));""","""        if (s > -24) {   // (a thin pale beach, teal shallows, the sea dark blue with its depth; DET3: širša plaža, skale)
+          mix(.66 + .04 * n2, .63 + .04 * n2, .5, step(-22, -9, s + (n1 - .5) * 5)); { const rk = vnoise(wx * .45 + 3, wz * .55 - 7); mix(.5 + .06 * n2, .5 + .06 * n2, .49, step(.66, .74, rk) * step(-14, -5, s) * (1 - step(-1, 1.5, s)) * step(.45, .6, n3) * .9); mix(.3, .3, .3, step(.78, .84, rk) * step(-10, -4, s) * (1 - step(-1, 1, s)) * step(.45, .6, n3) * .6); }""")
+  R("      if (n >= NR || !free(u, v)) return;","""      if (n >= NR) return; { const L0 = free(u, v); if (!L0 || L0.s > -18 || CLRn(u, v) > .76 || PTHd(u, v) < .009 || STREAMS.some(S => segD(u, v, S.p) < 6)) return; }""")
+  R("{ const k = rnd(), y = rnd() < .18 ? .04 : 0; round.setColorAt(n, tc(cl.setRGB(lerp(.11, .19, k) + y, lerp(.21, .31, k) + y * .6, lerp(.1, .15, k)))); } n++;",
+    "{ const k = rnd(), y = rnd() < .18 ? .04 : 0, z = rnd(); if (z < .05) cl.setRGB(lerp(.5, .6, k), lerp(.28, .36, k), .1); else if (z < .08) cl.setRGB(lerp(.55, .64, k), lerp(.48, .56, k), .15); else if (z < .1) cl.setRGB(lerp(.45, .52, k), lerp(.18, .24, k), .11); else if (z < .22) cl.setRGB(lerp(.26, .32, k), lerp(.38, .45, k), .17); else cl.setRGB(lerp(.11, .19, k) + y, lerp(.21, .31, k) + y * .6, lerp(.1, .15, k)); round.setColorAt(n, tc(cl)); } n++;")
+  R("const NR = 3400,","const NR = 5200,")
+  R("    round.count = n; add(round, n);","""    {   // (DET3: skupine dreves, samotna drevesa, mejice med polji, grmovje)
+      for (let g = 0, t = 0; g < 170 && t < 3000; t++) { const cu = lerp(-300, 2200, rnd()), cv = lerp(360, 1300, rnd()); if (!free(cu, cv)) continue; g++; const m = 3 + (rnd() * 5 | 0), bg = lerp(.85, 1.2, rnd()); for (let i = 0; i < m; i++) tree(cu + (rnd() - .5) * 16, cv + (rnd() - .5) * 10, bg * lerp(.8, 1.1, rnd())); }
+      for (let t = 0, k = 0; k < 260 && t < 4000; t++) { const b = n; tree(lerp(-300, 2200, rnd()), lerp(420, 1300, rnd()), lerp(1.25, 1.6, rnd())); if (n > b) k++; }
+      const bush = (x, z, s) => { if (n >= NR) return; const qq = proj(x, z), L = landH(qq[0], qq[1]); if (onDio(qq[0], qq[1]) || L.s > -30 || L.m > .25 || L.lk > .01 || L.r > .01 || segD(qq[0], qq[1], RIVER) < 14 || ROADS.some(r => segD(qq[0], qq[1], r.p) < 9) || segD(qq[0], qq[1], RAIL) < 9 || segD(qq[0], qq[1], LOOP.concat([LOOP[0]])) < 14 || PLACES.some(p => Math.abs(p.u - qq[0]) < 60 && Math.abs(p.v - qq[1] + 30) < 45)) return;
+        round.setMatrixAt(n, m4.compose(p3.set(x, H(x, z) - .2, z), q.identity(), sc.set(s, s * .7, s))); const k = rnd(); round.setColorAt(n, tc(cl.setRGB(lerp(.14, .22, k), lerp(.25, .34, k), lerp(.1, .14, k)))); n++; };
+      for (let t = 0, e = 0; e < 140 && t < 3000; t++) { const ix = Math.floor(lerp(-60, 60, rnd())), iz = Math.floor(lerp(-60, 120, rnd())); if (hash(ix + 40, iz - 17) >= .5) continue;
+        const W = (cx, cz) => [.8 * 13 * cx - .6 * 8 * cz, .6 * 13 * cx + .8 * 8 * cz], al = rnd() < .5, a = W(ix, iz), b = al ? W(ix + 1, iz) : W(ix, iz + 1), pa = proj(a[0], a[1]);
+        if (pa[1] < 440 || pa[1] > 1300) continue; e++; const m = al ? 9 : 6; for (let i = 0; i < m; i++) if (rnd() < .8) { const f2 = (i + .5) / m; bush(lerp(a[0], b[0], f2), lerp(a[1], b[1], f2), lerp(.35, .6, rnd())); } }
+    }
+    round.count = n; add(round, n);""")
+  R("    const NP = 15000, KS = 4, FAR = 260, PIN = [];","""    {   // (DET3: iglavci v nižini, ob robovih gozdov in v skupinah)
+      const PL = []; const pine = (u, v) => { const L = free(u, v); if (!L || L.s > -18 || CLRn(u, v) > .76 || PTHd(u, v) < .009) return; const w = toWorld(u, v); PL.push([w[0], w[1] - .25, w[2], lerp(2.3, 3.8, rnd()), rnd()]); };
+      for (const [cu, cv, r, k] of WOODS) for (let i = 0; i < k * .9; i++) { const a = rnd() * PI * 2, d = lerp(.6, 1.05, rnd()) * r; pine(cu + Math.cos(a) * d, cv + Math.sin(a) * d * .55); }
+      for (let g = 0; g < 45; g++) { const cu = lerp(-300, 2200, rnd()), cv = lerp(380, 900, rnd()); for (let i = 0; i < 5; i++) pine(cu + (rnd() - .5) * 14, cv + (rnd() - .5) * 9); }
+      if (PL.length) { const pm = new T3.InstancedMesh(cg, lam({ color: 0xffffff, vertexColors: true }), PL.length); pm.frustumCulled = false;
+        PL.forEach((p, i) => { pm.setMatrixAt(i, m4.compose(p3.set(p[0], p[1], p[2]), q.identity(), sc.set(p[3] * .32, p[3], p[3] * .32))); pm.setColorAt(i, tc(cl.setRGB(lerp(.08, .13, p[4]), lerp(.17, .23, p[4]), lerp(.13, .17, p[4])))); }); add(pm, PL.length); }
+    }
+    const NP = 15000, KS = 4, FAR = 260, PIN = [];""")
+  R("      if (c.fa < .35 || rnd() > c.fa * 1.2 ||","      if (c.fa < .35 || rnd() > c.fa * 1.2 || PTHd(u, v) < .009 || CLRn(u, v) > .78 || STREAMS.some(S => segD(u, v, S.p) < 8) ||")
+  R("    const MC = window.AtlasElementi && AtlasElementi.mapCol","""    {   // (DET3: skale ob obali, kamni ob reki in potokih)
+      for (let t = 0, k = 0; k < 150 && t < 9000; t++) { const u = lerp(-300, 2200, rnd()), v = lerp(380, 1350, rnd()), L = landH(u, v); if (L.s < -12 || L.s > -2 || onDio(u, v) || ROADS.some(r => segD(u, v, r.p) < 8)) continue; const w = toWorld(u, v), rr = lerp(.35, 1.1, rnd()), gg = lerp(.48, .6, rnd()); domes.push([w[0], w[1] - .1, w[2], rr, rr * lerp(.55, .9, rnd()), [gg, gg, gg * .97]]); if (rnd() < .5) domes.push([w[0] + rr * 1.1, w[1] - .1, w[2] + rr * .4, rr * .55, rr * .45, [gg - .05, gg - .05, gg - .06]]); k++; }
+      for (const S of STREAMS.map(S => S.p).concat([RIVER])) for (let i = 1; i < S.length; i++) for (let j = 0; j < (S === RIVER ? 5 : 3); j++) { const f2 = rnd(), u0 = lerp(S[i - 1][0], S[i][0], f2), v0 = lerp(S[i - 1][1], S[i][1], f2), sd = rnd() < .5 ? -1 : 1, u = u0 + sd * (S === RIVER ? lerp(7, 10, rnd()) : lerp(2.5, 4, rnd())), v = v0 + (rnd() - .5) * 4, L = landH(u, v);
+        if (v < 150 || v > 1350 || L.s > -10 || L.lk > .01 || onDio(u, v) || ROADS.some(r => segD(u, v, r.p) < 8)) continue; const w = toWorld(u, v), rr = lerp(.2, .5, rnd()), gg = lerp(.55, .68, rnd()); domes.push([w[0], w[1] - .05, w[2], rr, rr * .6, [gg, gg * .98, gg * .94]]); }
+    }
+    const MC = window.AtlasElementi && AtlasElementi.mapCol""")
   open(p,'w').write(s)

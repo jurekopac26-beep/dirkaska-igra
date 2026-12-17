@@ -32,3 +32,10 @@ Postopek: na veji `kariera/meni-po-maketi` zaženi `python3 var.py A|B|C`. Skrip
 - Slike: `C-lez-v4.png` (845×390), `C-pok-v4.png` (390×845), `C-pok-v4-360.png`, `C-pok-v4-430.png`. Klici risanja: 15 v ležeči in 11 v pokončni; oglišča: ~383 tisoč v ležeči in ~380 tisoč v pokončni; napak ni.
 - Ukaza: `DET=2 python3 mk/var.py Cl` (ležeča) in `DET=2 PITCH=55 FOVK=1.5 python3 mk/var.py Cp` (pokončna).
 - Popravek v4: v pokončni postavitvi je krog SCHOOL stisnjen proti zahodu (`LOOPF=.6`, samo `Cp`), da je pri 360, 390 in 430 ves v sliki. Pokončne slike so zamenjane.
+
+## C v5 (17. 12.): manj hišk, več narave
+- `C-lez-v5.png` (845×390), `C-pok-v5.png` (390×845), `C-pok-v5-360.png`, `C-pok-v5-430.png`.
+- Vasi 2 s po 4 hišami, kmetij 40 (pod v3); ostanejo stavbe pri kapsulah, parkirišča, tribune, tovornjaki, stožci.
+- Narava: listavci v več odtenkih (malo jesenskih), skupine in samotna drevesa, iglavci v nižini, mejice med polji; jase in gozdne poti; rože v zaplatah, šopi trave; snežišča; 3 potoki s slapovi na strmem; prodišča in trsje ob reki, kamni ob vodi; širša plaža, skale ob obali.
+- Krog SCHOOL v pokončni še bolj stisnjen (LOOPF .45): pri 360 ves v sliki.
+- Ukaz: `DET=3 python3 mk/var.py Cl` oz. `DET=3 PITCH=55 FOVK=1.5 python3 mk/var.py Cp`. Klici risanja 15 (ležeče) in 12 (pokončno), ~0,41 mio oglišč, brez napak.
