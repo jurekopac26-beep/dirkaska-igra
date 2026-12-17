@@ -148,3 +148,10 @@ Slike: `C-lez-v15.png`, `C-pok-v15.png` (390), `C-pok-v15-360.png`, `C-pok-v15-4
 - STREET RACE brez elementa (travnik); kapsula nad glavno cesto ob mostu čez reko (cesta je element).
 - Ležeče 13 klicev / 208.463 oglišč, pokončno 10 / 204.385; brez napak; kapsule se ne prekrivajo (ležeče, 360/390/430 pregledane).
 - Slike: `C-lez-v20.png`, `C-pok-v20.png`, `C-pok-v20-360.png`, `C-pok-v20-430.png`, mreža `C-v20-elementi.png` (stari načrt | v20).
+
+## C v21 (17. 12.) — ceste vkopane v teren
+- Osnova v20, postavitev ista. Vse ceste (RALLY, OPEN ROADS, POLICE, cesta h CIRCUIT, glavne ceste, krožišča, železnica) so zdaj vkopane v teren: pod cesto je teren spuščen na raven cestišča, prečni nagib zmanjšan na 45 %, ob robu pa sledita usek in nasip, ki se zlijeta s pobočjem. Ceste ne lebdijo več in nimajo temne sence pod sabo.
+- Robovi: bankina iz gramoza, nato zemlja, ki se zlije v travo ali skalo. V tesnih ovinkih (serpentine) je notranji rob omejen, zato ni zvijanja ali špranj.
+- Mreža terena je gostejša (1008 stolpcev, korak 2 v pasu z gorami): 13 klicev in 460 tisoč oglišč v ležečem pogledu, 10 klicev v pokončnem (meja je okrog 300 klicev in 900 tisoč oglišč).
+- Slike: `C-lez-v21.png`, `C-pok-v21.png` (-360, -430), `C-v21-elementi.png`, `C-v21-ceste.png` (približani izrezi ovinkov, stikov, mostov in krožišč; levo v20, desno v21).
+- Odprto: v najostrejših gorskih ovinkih OPEN ROADS je cesta z nizkega pogleda nekoliko tanjša (vodoravna polica na strmem pobočju). Če jo želite bolj vidno, lahko cesto rahlo razširim.

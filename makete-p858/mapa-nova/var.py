@@ -702,3 +702,79 @@ if os.environ.get('DET')=='16':
       K.hedge(-25, 16.5, 25, 16.5); for (let i = 0; i < 9; i++) K.tr(-22 + i * 5.4, -17 - (i % 2), .9 + (i % 3) * .1); K.tr(23, -4, 1); K.tr(23, 6, .9); K.tr(-24, 2, .9);
 """+s[b:]
   open(p,'w').write(s)
+# 17. 12. (v21): ceste vkopane v naravo: gostejša mreža terena, teren pod cesto poravnan (usek, nasip), cesta rahlo
+# poglobljena, ob robu bankina in brežina (pas 11), ki preide v travo; v ostrih ovinkih notranji rob omejen
+if os.environ.get('DET')=='16' and os.environ.get('V20')!='1':
+  p='js/kariera-atlas-svet.js';s=open(p).read()
+  def R(o,n,c=1):
+    global s
+    assert s.count(o)==c,(s.count(o),o); s=s.replace(o,n)
+  R("const MNU = 168, VS = []; for (let v = V0; v < 60; v += 32) VS.push(v); for (let v = 60; v < 500; v += 8) VS.push(v);",
+    "const MNU = 1008, VS = []; for (let v = V0; v < 60; v += 32) VS.push(v); for (let v = 60; v < 500; v += 2) VS.push(v);")
+  R("v < 500 ? 15 + Math.floor((v - 60) / 8) : 70 + Math.floor((v - 500) / 50)","v < 500 ? 15 + Math.floor((v - 60) / 2) : 235 + Math.floor((v - 500) / 50)")
+  R("""    const idx = [];
+    for (let j = 0; j < NV; j++)""","""    {   // (v21: the roads cut into the land: the bed level across, the ground under it a touch lower, the cut and the fill to it)
+      const KT = +(window.__KT ?? .45), SG = [], CS = 3, GR = new Map(), key = (a, b) => a * 4096 + b, lw0 = (pp, st) => smooth(pp.map(([u, v]) => W3(u, v)), st || 1.4);
+      const bed = (pts, w, sh, sm) => { const n = pts.length, y0 = pts.map(p => H(p.x, p.z)), yb = y0.map((_, i) => { let a = 0, c = 0; for (let k = -sm; k <= sm; k++) { a += y0[clamp(i + k, 0, n - 1)]; c++; } return a / c; });
+        for (let i = 0; i < n - 1; i++) { const sgm = [pts[i].x, pts[i].z, pts[i + 1].x, pts[i + 1].z, yb[i], yb[i + 1], w + sh], R8 = w + sh + 7;
+          for (let gx = Math.floor((Math.min(sgm[0], sgm[2]) - R8) / CS); gx <= Math.floor((Math.max(sgm[0], sgm[2]) + R8) / CS); gx++) for (let gz = Math.floor((Math.min(sgm[1], sgm[3]) - R8) / CS); gz <= Math.floor((Math.max(sgm[1], sgm[3]) + R8) / CS); gz++) { const kk = key(gx, gz); let c = GR.get(kk); if (!c) GR.set(kk, c = []); c.push(SG.length); }
+          SG.push(sgm); } };
+      for (const r of ROADS) { const mt = r.c === 'gramoz' || r.c === 'gora' || r.c === 'sneg'; bed(lw0(r.p, mt ? .55 : 0), r.w, mt ? .42 : .34, mt ? 5 : 2); }
+      bed(smooth(LOOP.concat([LOOP[0]]).map(([u, v]) => W3(u, v)), 1.2), 1.45, .4, 3); bed(lw0(RAIL), .5, .3, 2);
+      for (let k = 0; k < nv; k++) {
+        const x = pos[k * 3], z = pos[k * 3 + 2], c = GR.get(key(Math.floor(x / CS), Math.floor(z / CS))); if (!c) continue;
+        let bd = 1e9, by = 0, bw = 0;
+        for (const si of c) { const q = SG[si], dx = q[2] - q[0], dz = q[3] - q[1], L2 = dx * dx + dz * dz || 1e-9, t = clamp(((x - q[0]) * dx + (z - q[1]) * dz) / L2, 0, 1), ex = q[0] + dx * t - x, ez = q[1] + dz * t - z, d = Math.hypot(ex, ez) - q[6];
+          if (d < bd) { bd = d; by = q[4] + (q[5] - q[4]) * t; bw = q[6]; } }
+        if (bd > 7) continue;
+        const pq = proj(x, z), fr = step(16, 26, segD(pq[0], pq[1], RIVER)); if (fr <= 0) continue;
+        const yb = by - .05, t = Math.max(0, bd), h = gh[k], dh = h - yb, y = h - (1 - KT) * dh * (1 - step(0, .5 + .9 * Math.abs(dh), t));
+        gh[k] = lerp(h, y, fr); pos[k * 3 + 1] = gh[k];
+      }
+      MG = Float32Array.from(gh);
+    }
+    const idx = [];
+    for (let j = 0; j < NV; j++)""")
+  # (the inner edge in a sharp bend: at most .85 of the bend's radius, no folds)
+  R("""    const lineW = (pp, st) => smooth(pp.map(([u, v]) => W3(u, v)), st || 1.4);
+    strip(lineW(RIVER, 2.2), .85, 6, .1, 12);""","""    const lineW = (pp, st) => smooth(pp.map(([u, v]) => W3(u, v)), st || 1.4);
+    const inner = (pts, i) => { const a = pts[Math.max(0, i - 3)], b = pts[i], c = pts[Math.min(pts.length - 1, i + 3)], ux = b.x - a.x, uz = b.z - a.z, vx = c.x - b.x, vz = c.z - b.z, cr = ux * vz - uz * vx;
+      const ab = Math.hypot(ux, uz), bc = Math.hypot(vx, vz), ca = Math.hypot(c.x - a.x, c.z - a.z), R = Math.abs(cr) > 1e-6 ? ab * bc * ca / (2 * Math.abs(cr)) : 1e9; return [cr > 0 ? -1 : 1, R]; };
+    const off = (o, sd, IR) => sd === IR[0] ? Math.min(o, IR[1] * .85) : o;
+    strip5 = (pts, w, bi, lift, per) => {
+      const o = rp.length / 3, N = 5; let len = 0;
+      for (let i = 0; i < pts.length; i++) {
+        const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], p = pts[i], tx = b.x - a.x, tz = b.z - a.z, l = Math.hypot(tx, tz) || 1, nx = -tz / l, nz = tx / l, IR = inner(pts, i);
+        if (i) len += Math.hypot(p.x - pts[i - 1].x, p.z - pts[i - 1].z);
+        for (let k = 0; k < N; k++) { const t = 1 - 2 * k / (N - 1), sd = t < 0 ? -1 : 1, d = off(w * Math.abs(t), sd, IR) * sd, x = p.x + nx * d, z = p.z + nz * d; rp.push(x, Hm(x, z) + lift, z); ru.push((bi * 32 + 6 + 20 * k / (N - 1)) / 512, len / per); }
+      }
+      for (let i = 0; i < pts.length - 1; i++) for (let k = 0; k < N - 1; k++) { const a = o + i * N + k; ri.push(a, a + N, a + 1, a + 1, a + N, a + N + 1); }
+    };
+    // (v21: the road's sides: the shoulder (gravel), the bank cut or filled to the land (earth), fading to the grass; draped on the cut mesh)
+    const skirt = (pts, w, lift, sh, sw) => {
+      for (const sd of [-1, 1]) {
+        const o = rp.length / 3, O = [w - .1, w + sh, w + sh + sw * .5, w + sh + sw], UU = [6, 11, 18, 26]; let len = 0;
+        for (let i = 0; i < pts.length; i++) {
+          const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], p = pts[i], tx = b.x - a.x, tz = b.z - a.z, l = Math.hypot(tx, tz) || 1, nx = -tz / l, nz = tx / l, IR = inner(pts, i);
+          if (i) len += Math.hypot(p.x - pts[i - 1].x, p.z - pts[i - 1].z);
+          for (let k = 0; k < 4; k++) { const d = off(O[k], sd, IR) * sd, x = p.x + nx * d, z = p.z + nz * d; rp.push(x, Hm(x, z) + lift - k * .012, z); ru.push((352 + UU[k]) / 512, len / 2.4); }
+        }
+        for (let i = 0; i < pts.length - 1; i++) for (let k = 0; k < 3; k++) { const a = o + i * 4 + k; if (sd > 0) ri.push(a, a + 4, a + 1, a + 1, a + 4, a + 5); else ri.push(a, a + 1, a + 4, a + 1, a + 5, a + 4); }
+      }
+    };
+    strip(lineW(RIVER, 2.2), .85, 6, .1, 12);""")
+  R("const strip5 = (pts, w, bi, lift, per) => {","let strip5 = (pts, w, bi, lift, per) => {")
+  R("pts = lineW(r.p, mt5 ? .55 : 0); all.push({ r, pts }); if (mt5) { if (r.c !== 'sneg') shade5(pts, r.w, .2); strip5(pts, r.w, BAND[r.c], .26, 2.4); continue; } strip(pts, r.w, BAND[r.c] == null ? 1 : BAND[r.c], r.c === 'hw' ? .34 : .3,",
+    "pts = lineW(r.p, mt5 ? .55 : 0); all.push({ r, pts }); if (mt5) { skirt(pts, r.w, .07, .32, 1.5); strip5(pts, r.w, BAND[r.c], .1, 2.4); continue; } skirt(pts, r.w, .06, .26, 1.1); strip(pts, r.w, BAND[r.c] == null ? 1 : BAND[r.c], r.c === 'hw' ? .14 : .12,")
+  R("strip(smooth(LOOP.concat([LOOP[0]]).map(([u, v]) => W3(u, v)), 1.2), 1.45, 4, .32, 1.6);",
+    "{ const lp0 = smooth(LOOP.concat([LOOP[0]]).map(([u, v]) => W3(u, v)), 1.2); skirt(lp0, 1.45, .06, .3, 1.2); strip(lp0, 1.45, 4, .12, 1.6); }")
+  R("strip(ring, .48, 7, .38, 3);","strip(ring, .48, 7, .16, 3);")
+  R("strip(lineW(RAIL), .5, 5, .42, 1.6, true);","{ const rl0 = lineW(RAIL); skirt(rl0, .5, .06, .22, .8); strip(rl0, .5, 5, .18, 1.6, true); }")
+  R("boxes.push([x, Math.max(Hm(x, z), Hm(b.x, b.z), Hm(b.x + nx * 1.45, b.z + nz * 1.45), Hm(b.x - nx * 1.45, b.z - nz * 1.45)) + .34, z, 1.25","boxes.push([x, Math.max(Hm(x, z), Hm(b.x, b.z), Hm(b.x + nx * 1.45, b.z + nz * 1.45), Hm(b.x - nx * 1.45, b.z - nz * 1.45)) + .14, z, 1.25")
+  R("boxes.push([a.x, Hm(a.x, a.z) + .33, a.z, .22, .04, 2.9","boxes.push([a.x, Hm(a.x, a.z) + .13, a.z, .22, .04, 2.9")
+  R("y = Hm(x, z) + .32, an = Math.atan2(-dz, dx), col","y = Hm(x, z) + .12, an = Math.atan2(-dz, dx), col")
+  R("    const t = new T3.CanvasTexture(c); t.wrapT","""    { const X0 = 352, g1 = x.createLinearGradient(X0 + 6, 0, X0 + 26, 0);   // (v21: 11 the road's side: shoulder gravel, the bank's earth with a soft shade, into the grass)
+      g1.addColorStop(0, 'rgba(176,166,142,1)'); g1.addColorStop(.22, 'rgba(160,148,122,.96)'); g1.addColorStop(.3, 'rgba(118,104,82,.8)'); g1.addColorStop(.62, 'rgba(96,92,70,.42)'); g1.addColorStop(1, 'rgba(84,96,64,0)');
+      x.fillStyle = g1; x.fillRect(X0, 0, 26, 64); for (let i = 0; i < 120; i++) { x.fillStyle = i % 2 ? 'rgba(130,120,98,.6)' : 'rgba(196,188,166,.6)'; x.fillRect(X0 + 6 + hash(i, 13) * 6, hash(i, 17) * 62, 1.2, 1.2); } }
+    const t = new T3.CanvasTexture(c); t.wrapT""")
+  open(p,'w').write(s)
