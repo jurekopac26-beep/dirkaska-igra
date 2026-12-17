@@ -59,3 +59,9 @@ Postopek: na veji `kariera/meni-po-maketi` zaženi `python3 var.py A|B|C`. Skrip
 - Brez kmetij in vasi; ostanejo samo stavbe pri kapsulah.
 - Klici risanja 14 / 11, oglišča ~0,27 M; vseh 10 kapsul, krog SCHOOL v celoti pri 360/390/430.
 - Posnetki: `C-lez-v8.png`, `C-pok-v8.png`, `C-pok-v8-360.png`, `C-pok-v8-430.png`; ukaz `DET=6 python3 var.py Cl|Cp`.
+
+## C v9 (17. 12.): en sam travnik, brez »kock«
+- `DET=7`: brez njiv in obrob parcel (pravokotne zaplate), brez mejic med polji in ob cestah; grmovje ob reki ostane.
+- Ravnina: enotna trava z mehkimi sencami terena, nežnimi svetlejšimi pasovi in redkimi rožami (rumene, rahlo lila).
+- Vse drugo iz v8. Klici 14 / 11, ~0,22 M oglišč (v8 ~0,27 M).
+- Slike: `C-lez-v9.png`, `C-pok-v9.png`, `C-pok-v9-360.png`, `C-pok-v9-430.png`.
