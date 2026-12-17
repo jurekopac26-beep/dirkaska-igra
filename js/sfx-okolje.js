@@ -61,7 +61,7 @@
     // (Kanaba: the trading centre at the gap, its kiosks and 37 houses of def.bld; no church within 600 m of the road in OSM, so 0.7: no
     // bells; the hamlets of def.bld at 2.74, 3.99 and 4.67 km; docs/proge/kanaba.md »Zvok«)
     kanaba: [[2370, 2485, 0.7], [2735, 2795, 0.5], [3990, 4020, 0.5], [4665, 4715, 0.5]],
-    ghoufi: [[115, 385, 0.5]],   // (the old village on the canyon's wall below the road, 20–67 % of the track: mostly ruins, a hamlet, no bells)
+    ghoufi: [[465, 735, 0.5]],   // (the old village on the canyon's wall below the road, 17–26 % of the track, as js/world-ghoufi.js: mostly ruins, a hamlet, no bells)
     giza: [[-300, 150, 0.5], [7900, 9750, 0.7]],   // (the houses below the Sphinx, the town's streets to the main road; OSM; no church bells: under 0.75)
     mapileng: [[-60, 110, 0.5]],   // (the hamlet below the road at the start: OSM landuse=residential ~110 m off it, its lane off the road at 30–56 m; a hamlet, no bells)
     chamarel: [[-80, 320, 0.5], [3450, 3790, 1]],   // (Case Noyale above the coast, the village of Chamarel round the junction for Plaine Champagne; docs/proge/chamarel-raziskava.md)
