@@ -52,3 +52,10 @@ Postopek: na veji `kariera/meni-po-maketi` zaženi `python3 var.py A|B|C`. Skrip
 - Ravnina: gozdički in skupine še na pol od v6, posamezna drevesa ~1/3 od v6; gozd na pobočjih ostane.
 - Ostala narava ostane. Klici risanja 15 / 12, oglišča ~0,30 M; vseh 10 kapsul, krog SCHOOL v celoti pri 360/390/430.
 - Posnetki: `C-lez-v7.png`, `C-pok-v7.png`, `C-pok-v7-360.png`, `C-pok-v7-430.png`; ukaz `DET=5 python3 var.py Cl|Cp`.
+
+## C v8 (17. 12.): travniki brez dreves in brez dodatnih hiš
+- Ravnina: brez listavcev, gozdičkov, posameznih dreves in iglavcev v nižini; temna gozdna tla pod nekdanjimi gozdički odstranjena (ostanejo samo ob vznožju, v < 500).
+- Smreke na pobočjih in ob vznožju ostanejo; nizke mejice in grmovje ob reki ostanejo.
+- Brez kmetij in vasi; ostanejo samo stavbe pri kapsulah.
+- Klici risanja 14 / 11, oglišča ~0,27 M; vseh 10 kapsul, krog SCHOOL v celoti pri 360/390/430.
+- Posnetki: `C-lez-v8.png`, `C-pok-v8.png`, `C-pok-v8-360.png`, `C-pok-v8-430.png`; ukaz `DET=6 python3 var.py Cl|Cp`.

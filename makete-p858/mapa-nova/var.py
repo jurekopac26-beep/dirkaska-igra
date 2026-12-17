@@ -138,7 +138,7 @@ if os.environ.get('DET'):
   open(p,'w').write(s)
 # 17. 12. (v4): DET=2 še več: vasi s cerkvijo, kozolci, dim, barvna polja, ograje mostov, parkirišča in zastave pri kapsulah,
 #   gledalci in šotori (CIRCUIT), tovornjaki (TRUCK DEPOT), avti na ploščadi (DEALER), stožci (SCHOOL), več kmetij in dreves v pokončni
-if os.environ.get('DET') in ('2','3','4','5'):
+if os.environ.get('DET') in ('2','3','4','5','6'):
   p='js/kariera-atlas-svet.js';s=open(p).read()
   def R(o,n):
     global s
@@ -195,7 +195,7 @@ if os.environ.get('DET') in ('2','3','4','5'):
   open(p,'w').write(s)
 # 17. 12. (v5): DET=3 manj hišk (vasi in kmetije ~ v3), več narave: drevesa raznih vrst in barv, skupine in samotna, iglavci v nižini,
 #   jase in gozdne poti, rože in šopi, snežišča, potoki in slapovi, prodišča in trsje, mejice med polji, plaža in skale ob obali
-if os.environ.get('DET') in ('3','4','5'):
+if os.environ.get('DET') in ('3','4','5','6'):
   p='js/kariera-atlas-svet.js';s=open(p).read()
   def R(o,n):
     global s
@@ -251,7 +251,7 @@ if os.environ.get('DET') in ('3','4','5'):
     const MC = window.AtlasElementi && AtlasElementi.mapCol""")
   open(p,'w').write(s)
 # 17. 12. (v6): DET=4 = v5, a manj dreves na ravnini in še manj hiš (vasi 2×3, manj kmetij); gozd na pobočjih ostane
-if os.environ.get('DET') in ('4','5'):
+if os.environ.get('DET') in ('4','5','6'):
   p='js/kariera-atlas-svet.js';s=open(p).read()
   def R(o,n):
     global s
@@ -265,7 +265,7 @@ if os.environ.get('DET') in ('4','5'):
   open(p,'w').write(s)
 
 # 17. 12. (v7): DET=5 = v6, izrazito: kmetij 8 (stran od cest), vasi 2×2, drevesa na ravnini še na pol / 1/3
-if os.environ.get('DET')=='5':
+if os.environ.get('DET') in ('5','6'):
   p='js/kariera-atlas-svet.js';s=open(p).read()
   def R(o,n):
     global s
@@ -278,4 +278,17 @@ if os.environ.get('DET')=='5':
   R("if (rnd() < .2) tree(","if (rnd() < .07) tree(")
   R("k < 30 && t < 5000","k < 10 && t < 5000"); R("k < 30 && t < 4000","k < 10 && t < 4000")
   R("g < 28 && t < 3000","g < 14 && t < 3000"); R("for (let g = 0; g < 18; g++)","for (let g = 0; g < 9; g++)")
+  open(p,'w').write(s)
+
+# 17. 12. (v8): DET=6 = v7, travniki brez dreves in brez dodatnih hiš; smreke na pobočjih in ob vznožju ostanejo, mejice ostanejo
+if os.environ.get('DET')=='6':
+  p='js/kariera-atlas-svet.js';s=open(p).read()
+  def R(o,n):
+    global s
+    assert s.count(o)==1,o;s=s.replace(o,n)
+  R("n < 8 && t < 6000","n < 0 && t < 6000"); R("VC.length < 2 && t < 6000","VC.length < 0 && t < 6000")
+  R("i < k * .75 && t < k * 14","i < 0 && t < k * 14"); R("if (rnd() < .07) tree(","if (rnd() < 0) tree(")
+  R("k < 10 && t < 5000","k < 0 && t < 5000"); R("k < 10 && t < 4000","k < 0 && t < 4000"); R("g < 14 && t < 3000","g < 0 && t < 3000")
+  R("for (let g = 0; g < 9; g++)","for (let g = 0; g < 0; g++)")
+  R("of WOODS.concat(FLOOR)) wd[k]","of FLOOR.filter(f => f[1] < 500)) wd[k]"); R("i < k * .22; i++","i < 0; i++")
   open(p,'w').write(s)
