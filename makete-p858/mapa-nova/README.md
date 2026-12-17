@@ -8,4 +8,6 @@ Ostanejo OPEN ROADS, CIRCUIT, STREET RACE, RALLY, POLICE, SCHOOL, RACE OF THE WE
 
 RALLY in OPEN ROADS ostaneta v gorah, ob straneh reke.
 
+Zgoraj ni več »★ 7/9 to CLUB« (CLUB je izbrisan); ostaneta CAREER s stopnjo in kovanci.
+
 Postopek: na veji `kariera/meni-po-maketi` zaženi `python3 var.py A|B|C`. Skript zamenja `PLACES` v `js/kariera-atlas-svet.js`. Nato posnemi z `node mk/snap.mjs out.png 390 845 -` (snap.mjs je v `makete-p858/`). V igri ni kode.

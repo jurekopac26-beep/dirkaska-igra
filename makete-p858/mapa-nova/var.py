@@ -15,3 +15,8 @@ V={
 p='js/kariera-atlas-svet.js';s=open(p).read()
 a=s.index('const PLACES = [')+len('const PLACES = [');b=s.index('];   // (17. 12.: AIRFIELD')
 s=s[:a]+'\n    '+V[sys.argv[1]]+'\n  '+s[b:];open(p,'w').write(s)
+# 17. 12.: brez »★ 7/9 to CLUB« zgoraj (CLUB izbrisan)
+p='js/kariera-atlas-zemljevid.js';s=open(p).read()
+a=s.index("'<div class=\"atl-head\"><div class=\"atl-z\">");b=s.index("'<div class=\"atl-bar\">")
+b=s.index("</div></div>",b)+len("</div></div>")
+s=s[:a]+"'<div class=\"atl-head\">"+s[b:];open(p,'w').write(s)
