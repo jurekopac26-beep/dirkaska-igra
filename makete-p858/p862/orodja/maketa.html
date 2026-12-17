@@ -74,7 +74,7 @@ body{color:var(--ink);font:16px/1.4 Inter,system-ui,sans-serif;overflow-x:clip}
 .rows li{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.07)}
 .th{position:relative;width:62px;height:46px;border-radius:10px;overflow:hidden;background:linear-gradient(var(--s1),var(--s2));border:1.5px solid rgba(255,255,255,.18)}
 .th img{position:absolute;width:120%;left:-10%;top:-4%}
-.th .n{position:absolute;left:3px;top:3px;min-width:18px;height:18px;border-radius:6px;background:rgba(8,18,34,.85);font-weight:900;font-style:italic;font-size:12px;display:grid;place-items:center;padding:0 3px}
+.th.tm img{width:100%;height:100%;left:0;top:0;object-fit:cover}.th .n{position:absolute;left:3px;top:3px;min-width:18px;height:18px;border-radius:6px;background:rgba(8,18,34,.85);font-weight:900;font-style:italic;font-size:12px;display:grid;place-items:center;padding:0 3px}
 .rows li.lk .th img{filter:grayscale(.7) brightness(.6)}
 .tn{display:flex;align-items:center;gap:7px;font-weight:800;font-size:15px;line-height:1.2}
 .tn .flag{width:26px;height:18px;border-radius:4px;border-width:1px}
@@ -227,6 +227,8 @@ const T={
  rbring:['Spielberg','Avstrija','austria',4.3], livorno:['Livorno','Italija','italy',19.1], hakone:['Hakone','Japonska','japan',26.8], bathurst:['Bathurst','Avstralija','australia',6.2], pikes:['Pikes Peak','ZDA','usa',6.2]};
 const C={Mali:['Small cars','#3fe07a','#5a8fd6','#b9daf2'],Športni:['Sports cars','#2fb8ff','#3b6fc2','#9ccbf0'],Klasika:['Classics','#ff9a3c','#6f6bc4','#f2c9a0'],
  Električni:['Electric','#4ee6d8','#2d7f9e','#a8e6ef'],Superšportni:['Supercars','#ff5a6e','#4b4fa8','#f0a9b8'],Dirkalni:['Racing','#ffd23a','#3a3f8f','#f4b07a']};
+// tlorisi (kamera 1) iz menija na main: assets/maps/top-<id>.webp + pot iz js/routes.js
+const TLO=new Set(['aguascalientes','batangas','bathurst','bikernieki','buriram','envalira','hakone','hiva','kagerod','kildare','livorno','lombok','lusail','montreal','nring','pembrey','pikes','quezaltepeque','rbring','riohondo','sakhir','sepang','sosnova','spa']);
 const ALL=['silkeborg','kagerod','sosnova','pembrey','kildare','bikernieki','zandvoort','tuzla','envalira','nring','spa','rbring','livorno',
  'lombok','buriram','hiva','batangas','sepang','sakhir','lusail','hakone','aguascalientes','montreal','quezaltepeque','riohondo','bathurst'];
 // nov nabor (16. 12.): brez stopenj; krogi in razredi so odprti (c:null = razred odprto)
@@ -353,7 +355,7 @@ const CP_I=cp=>Object.keys(CP).find(k=>CP[k]===cp);
 let sel=0;
 const show=i=>{const e=E[i],c=C[cc(e)];const sky=`--s1:${c[2]};--s2:${c[3]}`;sel=0;
  const meta=e.pick?`<span class="badge">${fl}1 dirka · 26 prog</span>${e.k==='Time trial'?'Sam na čas':'Ena dirka'} ${st(0)}`:`<span class="badge">${ic}${kmf(km(e))} km <span style="opacity:.7">·</span>${fl}${races(e)}</span>Cup ${P30?cupSt(i,e,1):st(0,STN(e))}<span class="badge">${mn(e,km(e))} skupaj</span>`;
- const P=plan(e);const cp=CP[i];const rows=()=>P.map((p,j)=>{const t=p.t,d=T[t];const pl0=cp&&cp.res&&cp.res[j];const nx=e.k==='Cup'&&(cp?(!cp.done&&!cp.lock&&(cp.n||0)===j):j===0);const cup=e.k==='Cup';const lk=false;const on=e.pick&&j===sel;return `<li class="${lk?'lk':''}${on?' sel':''}${nx?' nx':''}" data-t="${j}"><div class="th" style="${sky}"><img src="t/${t}.webp" alt=""><div class="n">${j+1}</div></div>
+ const P=plan(e);const cp=CP[i];const rows=()=>P.map((p,j)=>{const t=p.t,d=T[t];const pl0=cp&&cp.res&&cp.res[j];const nx=e.k==='Cup'&&(cp?(!cp.done&&!cp.lock&&(cp.n||0)===j):j===0);const cup=e.k==='Cup';const lk=false;const on=e.pick&&j===sel;return `<li class="${lk?'lk':''}${on?' sel':''}${nx?' nx':''}" data-t="${j}"><div class="th${TLO.has(t)?' tm':''}" style="${sky}"><img src="${TLO.has(t)?'tt':'t'}/${t}.webp" alt=""><div class="n">${j+1}</div></div>
    <div><div class="tn"><div class="flag"><img src="f/${d[2]}.svg" alt=""></div><span>${d[0]}, ${d[1]}</span></div>
    <div class="tl"><b class="tlk">${LPI}${pl(p.l,'krog','kroga','krogi','krogov')}</b> × ${kmf(d[3])} km</div><div class="bx${p.pit?' on':''}">${p.pit?pit+'obvezen boks':p.no?'brez boksov':'boks po želji'}</div></div>
    <div class="rs">${lk?`<div class="lock" aria-label="Zaklenjeno">${lock}</div>`:e.pick?`<div class="rad${on?' on':''}"></div>`:pl0?`<div class="best">${pl0[0]}. mesto</div><div class="pts">${ptsOf(pl0[0])} t</div>`:nx?`<div class="nxt">na vrsti</div><div class="pts no">—</div>`:`<div class="pts no">—</div>`}<div class="kt">${kmf(p.k)} km</div><div class="mn">${mn(e,p.k)}</div></div></li>`}).join('');
