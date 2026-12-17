@@ -2498,6 +2498,10 @@ const Render = (function () {
   // its lining, cabin, engine bay, vIn; nor on a rival's matte parts, vLam: dirtyCarMat). Antialiased: a line thinner than a pixel (most of
   // them, a few metres off) shows as the faint tint of what it covers of the pixel (its width over the pixel's: fwidth), never as single
   // bright pixels glittering
+  // HM: the knocks' marks: n places a car (a shader's loop), a touch's strength (the first light one: a small scratch), a knock's (k0 and
+  // kA its damage's, up to k1), two within merge metres one place (the stronger for it), a touch's own gap in seconds; the shader's: the
+  // patch's radius r0 + r1 * strength (to 2), its opacity o0 + o1 * strength
+  const HM = { n: 16, touch: 0.8, k0: 0.8, kA: 30, k1: 1, max: 2, merge: 0.3, gapT: 0.45, r0: 0.17, r1: 0.16, o0: 0.9, o1: 0.1 };
   const SCRATCH_GLSL = [
     '{ vec3 p = vLp;',
     '  float b1 = p.z * 23.0 + sin(p.x * 3.1) * 0.35 + floor(p.x * 1.7) * 0.37, band = fract(b1), aa1 = fwidth(b1);',
@@ -2517,6 +2521,15 @@ const Render = (function () {
     '      float n3 = fract(sin(dot(floor(vec2(p.x * 2.8 + p.y * 0.7, p.y * 6.0)), vec2(39.347, 11.135))) * 43758.5453);',
     '      s = max(s, max(l3, 0.35) * step(1.0 - 0.92 * min(a, 1.0), n3) * min(1.0, 0.45 + a) * fl * (1.0 - vIn)); } }',
     '#endif',
+    // the knocks' own marks (uHit, hitMark: every touch and knock, from the first light one: a patch of fine streaks along the body where it
+    // was, wider and plainer the more it has taken there; uHitN of the HM.n places in use)
+    '  { float hm = 0.0, hb = 0.0;',
+    '    for (int i = 0; i < HM_N; i++) { if (float(i) >= uHitN) break; vec4 h = uHit[i]; vec3 q = p - h.xyz; q.y *= 2.2; q.xz *= 0.6;',   // (long and low: along the body)
+    '      float r = HM_R0 + HM_R1 * min(h.w, 2.0), f = (1.0 - smoothstep(0.35 * r, r, length(q))) * step(0.001, h.w); hm = max(hm, f * min(1.0, HM_O0 + HM_O1 * h.w)); hb = max(hb, f * clamp(h.w - 0.6, 0.0, 1.4)); }',
+    '    float b4 = p.y * 46.0 + sin(p.x * 2.9 + p.z * 2.9) * 0.5 + floor((p.x + p.z) * 3.1) * 0.31, aa4 = fwidth(b4), i4 = floor(b4);',
+    '    float n4 = fract(sin(dot(vec2(i4, floor((p.x + p.z) * 7.0 + fract(i4 * 0.37) * 5.0)), vec2(12.9898, 78.233))) * 43758.5453);',   // (each streak in pieces, some plainer)
+    '    float l4 = (1.0 - smoothstep(0.17, 0.17 + aa4, abs(fract(b4) - 0.5))) * clamp(0.3 / max(aa4, 0.3), 0.0, 1.0) * step(0.3, n4) * (0.5 + 0.5 * n4);',
+    '    s = max(s, max(max(l4, 0.14) * hm, 0.3 * hb) * (1.0 - max(vIn, vLam))); }',   // (hb: the paint rubbed dull where it has taken more than a touch)
     '  float L = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));',
     '  vec3 sc = mix(vec3(0.82, 0.82, 0.85), vec3(0.28, 0.28, 0.3), step(0.55, L));',   // dark grime on light paint, bare metal on dark paint
     '  diffuseColor.rgb = mix(diffuseColor.rgb, sc, s * 0.85); }'].join('\n');
@@ -2746,13 +2759,13 @@ const Render = (function () {
   // of the body, drawn by its own mesh with the cracks (a program of its own: the others never pay for the discard)
   // scr: the side scrapes (the Kolibri's, xtScrape: XT_SCR, uScrS; a program of its own too)
   function dirtyCarMat(cut, scr) {
-    const m = matCar.clone(), u = { value: 0 }, uw = { value: 0 }, us = { value: 0 }, uc = { value: new THREE.Vector4(0, 0, 0, 0) }, uss = { value: new THREE.Vector4(0, 0, 1, 1) };
-    m.userData.dirt = u; m.userData.dirtW = uw; m.userData.scr = us; m.userData.char = uc; m.userData.scrS = uss; m.extensions = { derivatives: true };   // (the scratches' fwidth: WebGL 1 needs the extension)
+    const m = matCar.clone(), u = { value: 0 }, uw = { value: 0 }, us = { value: 0 }, uc = { value: new THREE.Vector4(0, 0, 0, 0) }, uss = { value: new THREE.Vector4(0, 0, 1, 1) }, uh = { value: Array.from({ length: HM.n }, () => new THREE.Vector4(0, 0, 0, 0)) }, uhn = { value: 0 };
+    m.userData.hit = uh; m.userData.hitN = uhn; m.userData.dirt = u; m.userData.dirtW = uw; m.userData.scr = us; m.userData.char = uc; m.userData.scrS = uss; m.extensions = { derivatives: true };   // (the scratches' fwidth: WebGL 1 needs the extension)
     if (cut || scr) m.defines = Object.assign(cut ? { XT_CUT: '' } : {}, scr ? { XT_SCR: '' } : {});
     m.onBeforeCompile = (sh) => {
-      sh.uniforms.uDirt = u; sh.uniforms.uDirtW = uw; sh.uniforms.uScr = us; sh.uniforms.uChar = uc; sh.uniforms.uScrS = uss;
+      sh.uniforms.uDirt = u; sh.uniforms.uDirtW = uw; sh.uniforms.uScr = us; sh.uniforms.uChar = uc; sh.uniforms.uScrS = uss; sh.uniforms.uHit = uh; sh.uniforms.uHitN = uhn;
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLp;\nattribute float aIn;\nvarying float vIn;\nvarying float vNoCh;\nvarying float vLam;\nvarying float vLamN;\nvarying float vUl;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLp = position;\nvIn = 1.0 - step(0.1, abs(aIn - 0.502));\nvLamN = 1.0 - step(0.06, abs(aIn - 0.753));\nvLam = max(vLamN, 1.0 - step(0.06, abs(aIn - 0.878)));\nvUl = 1.0 - step(0.1, abs(aIn - 0.251));\nvNoCh = step(0.9, aIn);');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vLp;\nvarying float vIn;\nvarying float vNoCh;\nvarying float vLam;\nvarying float vLamN;\nvarying float vUl;\nuniform float uDirt;\nuniform float uDirtW;\nuniform float uScr;\n#ifdef XT_SCR\nuniform vec4 uScrS;\n#endif\n#ifndef CG_D\n#define CG_D\nfloat cgD = 0.0;\n#endif\n' + CHAR_PRE).replace('#include <color_fragment>',
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vLp;\nvarying float vIn;\nvarying float vNoCh;\nvarying float vLam;\nvarying float vLamN;\nvarying float vUl;\nuniform float uDirt;\nuniform float uDirtW;\nuniform float uScr;\n#define HM_N ' + HM.n + '\n#define HM_R0 ' + HM.r0.toFixed(3) + '\n#define HM_R1 ' + HM.r1.toFixed(3) + '\n#define HM_O0 ' + HM.o0.toFixed(3) + '\n#define HM_O1 ' + HM.o1.toFixed(3) + '\nuniform vec4 uHit[HM_N];\nuniform float uHitN;\n#ifdef XT_SCR\nuniform vec4 uScrS;\n#endif\n#ifndef CG_D\n#define CG_D\nfloat cgD = 0.0;\n#endif\n' + CHAR_PRE).replace('#include <color_fragment>',
         '#include <color_fragment>\n#if defined(XT_CUT) && defined(USE_COLOR)\nif (vColor.r < -0.5) discard;\n#endif\n#if defined(PK_ON) && defined(USE_COLOR)\ndiffuseColor.rgb = mix(diffuseColor.rgb, diffuse * vColor.rgb, vLamN);\n#endif\n{ float n = fract(sin(dot(floor(vLp * 7.0), vec3(12.9898, 78.233, 37.719))) * 43758.5453);\n  float low = 1.0 - smoothstep(0.2, 1.0, vLp.y + (n - 0.5) * 0.35), rear = 1.0 - smoothstep(-1.9, -0.7, vLp.x + (n - 0.5) * 0.5);\n  float sp = fract(sin(dot(floor(vLp * vec3(19.0, 23.0, 19.0)), vec3(39.35, 11.13, 83.17))) * 24634.63);\n  float d = clamp(uDirt * (0.55 + 0.9 * low + 0.45 * rear) * (0.62 + 0.55 * n) * (0.8 + 0.4 * sp), 0.0, 0.88) * (1.0 - max(vIn, vLam));\n  diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(0.55, 0.46, 0.33), vec3(0.28, 0.21, 0.14), uDirtW) * (0.85 + 0.3 * sp), d); cgD = max(d, max(vIn, vLam)); }\n' + CHAR_GLSL + '\n#ifdef PK_ON\npkD = max(pkD, vLamN); pkWt *= 1.0 - vLamN;\n#endif')   // (cgD: the dirt dulls the sun's glint; the inside, a matte piece have none, no sky in them either; Pikes Peak's dust and glint not on an under-part)
         .replace('#include <specularmap_fragment>', '#include <specularmap_fragment>\nspecularStrength *= (1.0 - 0.9 * max(cgCh, vIn * 0.85)) * (1.0 - vLam);')   // (a charred panel, the inside: no highlight; a matte piece none at all, nor the sky)
         .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance *= 1.0 - vLam;')   // (the night's glow, carGlow: not on a matte piece)
@@ -2848,7 +2861,7 @@ const Render = (function () {
     // springs, the tyre smoke's colour; null: none fitted. dl.step(dt, car, t, night, braking) each frame, dl.low the body's drop (m)
     const dl = car.deli && KE && KE.deli && typeof DELI !== 'undefined' && DELI.dress ? DELI.dress({ car, M, E: KE, grp, bodyG, body, mat: bodyMat, dec, wf, wr, wm, show: !!(opts && opts.show) }) : null;
     return { dl, grp, bodyG, body, tail, dec, wf, wr, wm, fp, band: fp ? tyreCol(car) : band, bandGeo, blob, marker, lights, noHead, kit, loose: kit ? kit.loose : null, wheelOff: [0, 0, 0, 0], wheelFix: 0, sagQ: null, sagP: null, hubAcc: [0, 0, 0, 0], hubs: [null, null, null, null], crack: [null, null, null, null],
-      dirtU: bodyMat.userData && bodyMat.userData.dirt || null, dirtW: bodyMat.userData && bodyMat.userData.dirtW || null, scrU: bodyMat.userData && bodyMat.userData.scr || null, scrS: opts && opts.xscr && bodyMat.userData && bodyMat.userData.scrS || null, charU: bodyMat.userData && bodyMat.userData.char || null };   // (charU: the char, a Vector4: the fire's seat, the car's frame; w its spread)
+      dirtU: bodyMat.userData && bodyMat.userData.dirt || null, dirtW: bodyMat.userData && bodyMat.userData.dirtW || null, scrU: bodyMat.userData && bodyMat.userData.scr || null, hitU: bodyMat.userData && bodyMat.userData.hit || null, scrS: opts && opts.xscr && bodyMat.userData && bodyMat.userData.scrS || null, charU: bodyMat.userData && bodyMat.userData.char || null };   // (charU: the char, a Vector4: the fire's seat, the car's frame; w its spread)
   }
 
   /* ---------------- ghost of the best run (time trials) ---------------- */
@@ -5255,9 +5268,10 @@ const Render = (function () {
   }
   function makeView(c) {
     if (c.stripe === undefined) c.stripe = (c.id * 7) % 3 !== 0;
-    const xd = xDensity(c), xt = xTab(c), xs = XT_MIN.has(c.m.id) && !!c.m.kit, v = makeCarMesh(c, xd || xt || xs ? { xd, xcut: xt && !!XC.glass, xscr: xs } : undefined);   // (xs: the Kolibri's side scrapes, xtScrape, whatever the switches)
+    const xd = xDensity(c), xt = xTab(c), xp = xPane(c), xs = XT_MIN.has(c.m.id) && !!c.m.kit, v = makeCarMesh(c, xd || xt || xs || xp ? { xd, xcut: (xt && !!XC.glass) || xp, xscr: xs } : undefined);   // (xs: the Kolibri's side scrapes, xtScrape, whatever the switches)
     v.xOn = !!XC.body && c.m.body !== 'formula' && c.m.body !== 'lm'; if (v.xOn && v.kit && !XT_CARS.has(c.m.id)) xBayGrey(v); if (v.xOn) v.rd0 = c.roofDmg || 0;   // (Razbijanje · nov način: its dents its own way, xDent; the engine bay grey, but a reworked car's: its own bay's colours)
     v.xt = xt && !!v.kit;   // (the Kolibri: its glass, lamps and parts by the damage table, xTabHit)
+    v.xp = xp && !!v.kit;   // (XC.pane: its broken glass the pane pictures')
     if (v.scrS) { const L = c.m.def && c.m.def.look, B = L && L.body, S = (B && B.secs) || [], cab = S.filter(r => r[5] > 1);   // (the side scrapes' band: the body's half width, the cabin's belt)
       v.scrS.value.z = S.length ? Math.max(...S.map(r => r[1])) : c.m.wid * 0.5; v.scrS.value.w = cab.length ? Math.min(...cab.map(r => r[3])) : 0.6 * (B && B.roofY || 1.4); }
     if (v.kit && (tierNow === 0 || v.xOn)) ownRnd(() => kitShadows(v, c));   // (Razbijanje · nov način: every kit car's shadow from its hull, the dense body never drawn twice)
@@ -7409,12 +7423,13 @@ const Render = (function () {
       if (!vis && !hot) particles.mute = sparkP.mute = glows.mute = true;   // (out of the view: its effects muted, up to engineFx; not a burning or smoking car's: its plume stands grown as it comes into view, fireScan keeps those few)
       if (v.pk) pkCarTick(v, c, dt, opt);
       if (v.scrS) { if (dt > 0 && !(opt && opt.noFx) && !v.rep) xtScrape(v, c, dt); const A = v.xtSc; v.scrS.value.x = A ? A.a[0] : 0; v.scrS.value.y = A ? A.a[1] : 0; }   // (before emitFx clears the contacts)
+      if (v.hitU && dt > 0 && !(opt && opt.noFx) && !v.rep) hitTouch(v, c);   // (the light touches' scratches, before emitFx clears the contacts)
       carFx(v, c, dt, !(opt && opt.noFx) && dt > 0 && !fb);   // (falling: its brakes' glow only, no flames, no sparks off a road)
       if (v.marker) { v.marker.visible = !!markerOn; v.marker.position.y = 4 + Math.sin(time * 5) * 0.3; v.marker.rotation.y = time * 2; }
       // --- effects ---
       if (!opt || !opt.noFx) { if (fb) fallFx(v, c, fb); else emitFx(v, c, dt, x, z, h); }
       v.wasAir = !!c.air;
-      if (c.dents && c.dents.length && !v.rep) { for (const d of c.dents) { if (d.old) { if (v.xOn) xDent(v, d); else applyDent(v, d); continue; } if (v.xOn) { xDent(v, d); xChips(v, d, c, x, y, z, h); if (!v.xt) xMirror(v, d, c, x, y, z, h); } else { applyDent(v, d); if (XT_MIN.has(c.m.id)) xtRoofKnock(v, d); } if (v.xt) xTabHit(v, d, c, x, y, z, h); else if (XC.glass) xGlassHit(v, d, c, x, y, z, h); if (v.scrS) xtScuff(v, d); } if (v.xOn && v.xc && v.xc.rf && v.xc.rf.due) xRoofApply(v, v.xc); else if (v.xtR && v.xtR.rf.due) xRoofApply(v, v.xtR); if (v.xt) xtMin(v, c, x, y, z, h); c.dents.length = 0; }   // (d.old: the career's old knocks, Core.careerWear: the dent only; none taken while the crew repairs it: repairCar clears them; Razbijanje · nov način: xDent, xGlassHit, the roof field; the Kolibri's table, xTabHit; its default body's roof field, xtRoof)
+      if (c.dents && c.dents.length && !v.rep) { for (const d of c.dents) { if (d.old) { if (v.xOn) xDent(v, d); else applyDent(v, d); continue; } if (v.hitU) hitMark(v, d.lx, d.lz, HM.k0 + Math.min(HM.k1, d.amt * HM.kA)); if (v.xOn) { xDent(v, d); xChips(v, d, c, x, y, z, h); if (!v.xt) xMirror(v, d, c, x, y, z, h); } else { applyDent(v, d); if (XT_MIN.has(c.m.id)) xtRoofKnock(v, d); } if (v.xt) xTabHit(v, d, c, x, y, z, h); else if (XC.glass) xGlassHit(v, d, c, x, y, z, h); if (v.scrS) xtScuff(v, d); } if (v.xOn && v.xc && v.xc.rf && v.xc.rf.due) xRoofApply(v, v.xc); else if (v.xtR && v.xtR.rf.due) xRoofApply(v, v.xtR); if (v.xt) xtMin(v, c, x, y, z, h); c.dents.length = 0; }   // (d.old: the career's old knocks, Core.careerWear: the dent only; none taken while the crew repairs it: repairCar clears them; Razbijanje · nov način: xDent, xGlassHit, the roof field; the Kolibri's table, xTabHit; its default body's roof field, xtRoof)
       if (v.parts && !v.rep) {   // (a view's first frame (a car drawn afresh in a race under way: Render.attachRace on it, the title demo after a race): what it had
         // lost and broken already is no news: no bits, shards and sparks again (the 11's Math.random still drawn for them, as ever))
         const mute = !!v.fresh || !vis; v.fresh = false; if (mute) particles.mute = sparkP.mute = true;
@@ -7568,7 +7583,8 @@ const Render = (function () {
       if (v.xOn || XC.glass) { const ox = k < 2 ? ch : -ch, oz = k < 2 ? sh : -sh; xShards(12, wx + ox * 0.35, y, wz + oz * 0.35, [ox, oz], c.vx, c.vz, k < 2 ? XSH_LENS : XSH_TAIL); }   // (Razbijanje · nov način: the lamp's pieces on the road, lit: a tail lamp's red)
     }
     if (v.kit) { kitParts(v, c, x, y, z, h); kitSpare(v, c); kitLod(v, c); }   // (the kit: the wheels off, parts loose, parts lost, the spare wheels wobbling: before the glass (a door's goes with it) and the roof; the draw range for them)
-    for (let k = 0; k < 4; k++) if (c.winOut[k] && !v.winBroken[k]) { if (!XC.glass) { v.winBroken[k] = 1; breakWindow(v, k, c, x, y, z, h); } else if (c.dmg >= 0.92) { v.winBroken[k] = 1; if (v.xt) { (v.xGl || (v.xGl = [0, 0, 0, 0]))[k] = 1; for (const key of [['W'], ['R'], ['DL', 'QL'], ['DR', 'QR']][k]) xtGlass(v, c, key, 1, x, y, z, h, null); } else xBreakWindow(v, k, c, x, y, z, h); } }   // (Razbijanje · nov način: one pane a blow, xGlassHit; a wreck all of them)
+    for (let k = 0; k < 4; k++) if (c.winOut[k] && !v.winBroken[k]) { if (v.xp) { v.winBroken[k] = 1; (v.xGl || (v.xGl = [0, 0, 0, 0]))[k] = 1; } else if (!XC.glass) { v.winBroken[k] = 1; breakWindow(v, k, c, x, y, z, h); } else if (c.dmg >= 0.92) { v.winBroken[k] = 1; if (v.xt) { (v.xGl || (v.xGl = [0, 0, 0, 0]))[k] = 1; for (const key of [['W'], ['R'], ['DL', 'QL'], ['DR', 'QR']][k]) xtGlass(v, c, key, 1, x, y, z, h, null); } else xBreakWindow(v, k, c, x, y, z, h); } }   // (Razbijanje · nov način: one pane a blow, xGlassHit; a wreck all of them)
+    if (v.xp) { for (let k = 0; k < 4; k++) if (v.winBroken[k]) { const f = xpShare(c, k); for (const key of XP_KEYS[k]) xtGlass(v, c, key, f, x, y, z, h, null); } xtFlush(v); }   // (XC.pane: a broken side's panes at their share, more of them gone as its damage grows; the panes' pictures due)
     if (v.xt && XC.glass) { for (const sd of 'LR') if (v.kit.dead['mirror' + sd]) xtGlass(v, c, 'D' + sd, 0.75, x, y, z, h, null); xtFlush(v); }   // (the Kolibri: a mirror off, its door window 75 % at least; the panes' pictures due)
     const r0 = v.roofStep, rk = XT_MIN.has(c.m.id); if (v.xOn) { const xc = v.xc || (c.roofDmg > (v.rd0 || 0) + 1e-4 ? xInit(v) : null); if (xc && xc.rf && c.roofDmg > xc.rd + 1e-4) { if (rk) xRoofAdd(xc.rf, 0, 0, (c.roofDmg - xc.rd) / Math.max(1e-6, 1 - xc.rd), 3); else xRoofAdd(xc.rf, 0, 0, c.roofDmg - xc.rd, 2); xc.rd = c.roofDmg; xRoofApply(v, xc); } }   // (Razbijanje · nov način: a landing's rise into the roof field)
     else if (rk && v.kit && (v.xtR !== undefined || c.roofDmg > 1e-4 ? xtRoof(v) : true)) { const xr = v.xtR; if (xr && c.roofDmg > xr.rd + 1e-4) { xRoofAdd(xr.rf, 0, 0, (c.roofDmg - xr.rd) / Math.max(1e-6, 1 - xr.rd), 3); xr.rd = c.roofDmg; xRoofApply(v, xr); } }   // (the Kolibri's default body: its roof field, xtRoof, as nov način's; made here only once its roofDmg has risen, else one car a frame below or on its first knock)
@@ -7998,6 +8014,7 @@ const Render = (function () {
     else if (c.pitState !== 'repair') { if ((c.repairN || 0) === v.repairN) v.repairN = -1; return; }   // (out of the box unrepaired: built afresh, frame)
     const RP = Core.REPAIR, u = Core.repairU(c), R = v.rep; R.ku = Core.sstep(RP.body[0], RP.body[1], u);
     if (v.scrU) v.scrU.value *= 1 - R.ku; if (v.dirtU) v.dirtU.value = R.dirt0 * (1 - R.ku);   // (every frame, with the bodywork: the scratches polished out, the dirt washed off)
+    if (v.hitU) { R.hm0 = R.hm0 || v.hitU.value.map(q => q.w); for (let k = 0; k < HM.n; k++) v.hitU.value[k].w = R.hm0[k] * (1 - R.ku); }   // (the knocks' marks too)
     if (v.xtSc) { R.sc0 = R.sc0 || v.xtSc.a.slice(); v.xtSc.a[0] = R.sc0[0] * (1 - R.ku); v.xtSc.a[1] = R.sc0[1] * (1 - R.ku); }   // (the side scrapes with them)
     if (u >= RP.wheel && v.wheelOff.some(Boolean)) kitRefit(v);   // (every frame: with the crew's tyre men, crewLogic)
     const q = Math.floor(u * REPAIR_N); if (q === R.q) return; R.q = q; const s = q / REPAIR_N;
@@ -8127,9 +8144,9 @@ const Render = (function () {
     if (!geo.boundingBox) geo.computeBoundingBox();
     const bb = geo.boundingBox, hx = Math.max(-bb.min.x, bb.max.x), hz = Math.max(-bb.min.z, bb.max.z);
     const cx = d.lx / (M.len * 0.5) * hx, cz = d.lz / (M.wid * 0.5) * hz, cy = bb.min.y + (bb.max.y - bb.min.y) * 0.42, ks = clamp(M.len / 4.4, 0.45, 1.5);
-    const R = (0.55 + Math.min(0.6, d.amt * 1.4)) * ks, depth = Math.min(0.2, 0.035 + d.amt * 0.42) * ks * (d.sc || 1);   // (d.sc: a graze's own share, xtScrape)
+    const R = (0.55 + Math.min(0.6, d.amt * 1.4)) * ks, sm = Math.min(1, d.amt / 0.05), depth = Math.min(0.2, 0.035 * sm + d.amt * 0.42) * ks * (d.sc || 1);   // (d.sc: a graze's own share, xtScrape; sm: a small knock's (under 5 % of damage: most, since a car stands ~100, core.js HITS) a small dent and little paint, a hundred of them what fourteen once were)
     let ix = -cx, iz = -cz; const il = Math.hypot(ix, iz) || 1; ix /= il; iz /= il;
-    const a = pos.array, ca = col ? col.array : null, scr = Math.min(1, d.amt * 3 + 0.3);
+    const a = pos.array, ca = col ? col.array : null, scr = Math.min(1, d.amt * 3 + 0.3 * sm);
     const dentTris = new Set();
     for (let k = 0; k < pos.count; k++) {
       if ((nd && nd[k]) || (dv && dv[k])) continue;
@@ -8173,11 +8190,21 @@ const Render = (function () {
        than that (overlapping blows too) and nothing tears: the face and the tail keep their shape till then
      xPaint on: scraped to bare metal and rust in patches where the metal folded. xGlass on: a broken pane breaks in one of five ways (a
      star from the blow, crazed all over, a hole, long cracks, fallen out) instead of frosting. Their random numbers: none (position noise) */
-  const XC = { body: 0, glass: 0, paint: 0, detail: 'lite', parts: 0, drag: 0, dust: 0 };
+  const XC = { body: 0, glass: 0, paint: 0, detail: 'lite', parts: 0, drag: 0, dust: 0, pane: 1 };
+  /* pane (on, 1: the user's choice of 14. 12. 2026; the game never sets it, tools/trki/sipe.mjs does for its pictures: 0 the frosted pane, 2, 3):
+     the core's broken glass (winOut) of every kit car really broken, by the damage table's pane pictures (xtGlass: its pieces out from the top,
+     the inside of the car seen through the hole) instead of the frosted pane. The blow that breaks a side cracks the whole of its panes at once
+     (the pieces' cracks over all the glass left, the long cracks to the frame; the user's »cela šipa že takoj poči«) and half of each falls out;
+     the rest stays cracked in the frame and goes with the side's further damage (75 %, then all of it). 2: 75 % at once; 3: all of it at once.
+     A wreck's: all gone. The bodies with no cabin (not of the kit): the frosted pane and its crack decal, as before.
+     Its cost: the broken glass mesh (one draw call, one 256/512 px picture) a car with broken glass. xGlass on: that mode's own rules */
+  const XP_WIN = [0.55, 0.55, 0.42, 0.42], XP_KEYS = [['W'], ['R'], ['DL', 'QL'], ['DR', 'QR']];   // (the core's WIN: a side's damage that breaks its glass)
+  const xPane = (c) => !!XC.pane && !XC.glass && !!c && !!c.m && !!c.m.kit;
+  const xpShare = (c, k) => { const d = c.dz ? c.dz[k] - XP_WIN[k] : 0; return c.dmg >= 0.92 || XC.pane === 3 ? 1 : XC.pane === 2 ? 0.75 : d >= 0.3 ? 1 : d >= 0.15 ? 0.75 : 0.5; };
   function setCrash(o) {
-    const wasB = XC.body, wasD = XC.detail;
-    XC.body = o && +o.body ? 1 : 0; XC.glass = o && +o.glass ? 1 : 0; XC.paint = o && +o.paint ? 1 : 0; XC.parts = o && +o.parts ? 1 : 0; XC.drag = o && +o.drag ? 1 : 0; XC.dust = o && +o.dust ? 1 : 0; XC.detail = o && o.detail === 'full' ? 'full' : 'lite';
-    const all = XC.body !== wasB || (XC.body && XC.detail !== wasD);
+    const wasB = XC.body, wasD = XC.detail, wasP = XC.pane;
+    XC.body = o && +o.body ? 1 : 0; XC.glass = o && +o.glass ? 1 : 0; XC.paint = o && +o.paint ? 1 : 0; XC.parts = o && +o.parts ? 1 : 0; XC.drag = o && +o.drag ? 1 : 0; XC.dust = o && +o.dust ? 1 : 0; XC.detail = o && o.detail === 'full' ? 'full' : 'lite'; XC.pane = o && o.pane != null ? clamp(Math.round(+o.pane) || 0, 0, 3) : 1;
+    const all = XC.body !== wasB || (XC.body && XC.detail !== wasD) || XC.pane !== wasP;
     if (views.length) for (let k = 0; k < views.length; k++) {   // (switched during a race: the race's cars built again, as a repair does; the safety car and the police keep theirs, held elsewhere too)
       const v = views[k]; if (!curRace || curRace.cars.indexOf(v.car) < 0) continue;
       if (!all) { const xt = xTab(v.car) && !!v.kit, cut = xt && !!XC.glass; if (!!v.xt === xt && !!(v.body.material.defines && 'XT_CUT' in v.body.material.defines) === cut) continue; }   // (xGlass alone: only a damage table's car whose table or cut changed)
@@ -9401,7 +9428,7 @@ const Render = (function () {
   }
   // pane `key` at least f broken: its share, its picture redrawn (xtFlush), its shards (d: the blow, where it struck it, if it is the first)
   function xtGlass(v, c, key, f, x, y, z, h, d) {
-    if (!XC.glass || !(f > 0) || !v.glassTris) return;
+    if (!(XC.glass || v.xp) || !(f > 0) || !v.glassTris) return;
     if (key === 'ML' || key === 'MR') return xtMirGlass(v, c, key[1], f, x, y, z, h); const P = xtPanes(v)[key]; if (!P || P.st >= f) return;
     if (d && !P.ci) { const w = P.pl(d.lx, P.cy, d.lz); P.ci = [clamp(w[0], P.u0 + 0.2 * (P.u1 - P.u0), P.u1 - 0.2 * (P.u1 - P.u0)), clamp(w[1], P.v0 + 0.2 * (P.v1 - P.v0), P.v1 - 0.2 * (P.v1 - P.v0))]; }
     const df = f - P.st; P.st = f; P.dirty = 1; v.xtB = (v.xtB || 0) + 1;   // (xtB: the panes' stages gone so far, xtMin's count)
@@ -9650,6 +9677,49 @@ const Render = (function () {
   // a hill behind the barrier line on that side of the car's place (Chapman's Peak, Core.Track.hill): no rail there, the car drives up the
   // slope (the core's wallCollide, the same test), so no sparks off the line and no graze (carFx, xtScrape); a knock of its own (fxWall) still shows
   function hillOn(T, q, side) { const H = T && T.hill; if (!H || q.k >= 0) return false; const on = H.on[side > 0 ? 1 : 0]; return !!(on[q.a] || on[Math.min(T.N - 1, q.a + 1)]); }
+  // the knocks' marks (the user's, 14. 12. 2026: the first light touch already leaves a small scratch, every further one shows a little
+  // more). hitMark(v, lx, lz, a): a mark of strength a at the car's own point (lx along, lz across, metres, as a dent's): on the body's
+  // nearest outer vertex at a bumper's height (so it lies on the skin, whatever the body's shape); within HM.merge of one already there:
+  // that one stronger (to HM.max); all HM.n places taken: the two nearest each other become one. hitTouch: a contact too light for the
+  // core's damage (the wall's under 2.5 m/s, a car's under 3.5: fxWall, fxCar, as the sparks have them), one mark each HM.gapT seconds
+  // (rubbing along a rail: the same place, plainer and plainer). Render only: nothing of the core's
+  function hitMark(v, lx, lz, a) {
+    const geo = v.body && v.body.geometry, pos = geo && geo.attributes.position, U = v.hitU, un = v.body.material.userData.hitN; if (!pos || !U || !un) return;
+    if (!geo.boundingBox) geo.computeBoundingBox();
+    const bb = geo.boundingBox, M = v.car.m, hx = Math.max(-bb.min.x, bb.max.x), hz = Math.max(-bb.min.z, bb.max.z), ain = geo.attributes.aIn, ix = geo.index && geo.index.array;
+    // the place: the body's own surface nearest the knock's point on its outline (at a bumper's, a flank's height: a little higher or lower
+    // by where it was, the same for the same place); a point of a triangle, not a corner (the bodies are a few large boxes)
+    const hy = 0.34 + 0.16 * (((Math.sin(lx * 12.9898 + lz * 78.233) * 43758.5453) % 1 + 1) % 1);
+    const cx = clamp(lx / (M.len * 0.5), -1, 1) * hx, cz = clamp(lz / (M.wid * 0.5), -1, 1) * hz, cy = bb.min.y + (bb.max.y - bb.min.y) * hy, A = pos.array, nt = (ix ? ix.length : pos.count) / 3;
+    let bd = 1e9, px = 0, py = 0, pz = 0;
+    for (let t = 0; t < nt; t++) { const i0 = ix ? ix[t * 3] : t * 3, i1 = ix ? ix[t * 3 + 1] : t * 3 + 1, i2 = ix ? ix[t * 3 + 2] : t * 3 + 2;
+      if (ain && Math.abs(ain.array[i0] - 0.502) < 0.1) continue;   // (not the lining's, the cabin's: vIn)
+      const ax = A[i0 * 3], ay = A[i0 * 3 + 1], az = A[i0 * 3 + 2], ux = A[i1 * 3] - ax, uy = A[i1 * 3 + 1] - ay, uz = A[i1 * 3 + 2] - az, wx = A[i2 * 3] - ax, wy = A[i2 * 3 + 1] - ay, wz = A[i2 * 3 + 2] - az;
+      const qx = cx - ax, qy = cy - ay, qz = cz - az, d1 = ux * qx + uy * qy + uz * qz, d2 = wx * qx + wy * qy + wz * qz, uu = ux * ux + uy * uy + uz * uz, uw = ux * wx + uy * wy + uz * wz, ww = wx * wx + wy * wy + wz * wz, den = uu * ww - uw * uw;
+      let s = 0, r = 0;   // (the point a + u s + w r of the triangle nearest the knock's: inside it, or on the nearest of its edges)
+      if (den > 1e-12) { s = (d1 * ww - d2 * uw) / den; r = (d2 * uu - d1 * uw) / den; }
+      if (!(den > 1e-12) || s < 0 || r < 0 || s + r > 1) { let e = 1e9;
+        const c1 = uu > 0 ? clamp(d1 / uu, 0, 1) : 0, e1 = (qx - ux * c1) ** 2 + (qy - uy * c1) ** 2 + (qz - uz * c1) ** 2; if (e1 < e) { e = e1; s = c1; r = 0; }
+        const c2 = ww > 0 ? clamp(d2 / ww, 0, 1) : 0, e2 = (qx - wx * c2) ** 2 + (qy - wy * c2) ** 2 + (qz - wz * c2) ** 2; if (e2 < e) { e = e2; s = 0; r = c2; }
+        const vx = wx - ux, vy = wy - uy, vz = wz - uz, vv = vx * vx + vy * vy + vz * vz, c3 = vv > 0 ? clamp(((qx - ux) * vx + (qy - uy) * vy + (qz - uz) * vz) / vv, 0, 1) : 0, e3 = (qx - ux - vx * c3) ** 2 + (qy - uy - vy * c3) ** 2 + (qz - uz - vz * c3) ** 2; if (e3 < e) { s = 1 - c3; r = c3; } }
+      const x = ax + ux * s + wx * r, y = ay + uy * s + wy * r, z = az + uz * s + wz * r, d = (x - cx) ** 2 + (y - cy) ** 2 + (z - cz) ** 2; if (d < bd) { bd = d; px = x; py = y; pz = z; } }
+    if (bd > 1e8) return;
+    const H = U.value; let n = un.value;
+    for (let k = 0; k < n; k++) { const q = H[k]; if (Math.hypot(q.x - px, q.y - py, q.z - pz) < HM.merge) { q.set(px, py, pz, Math.min(HM.max, q.w + a)); return; } }   // (the same place again: plainer, and where the panel is now)
+    if (n >= HM.n) { let i0 = 0, j0 = 1, md = 1e9;   // (full: the two nearest become one, the stronger's place)
+      for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) { const d = (H[i].x - H[j].x) ** 2 + (H[i].y - H[j].y) ** 2 + (H[i].z - H[j].z) ** 2; if (d < md) { md = d; i0 = i; j0 = j; } }
+      const s = H[i0].w >= H[j0].w ? H[i0] : H[j0], w = Math.min(HM.max, Math.max(H[i0].w, H[j0].w) + 0.5 * Math.min(H[i0].w, H[j0].w));
+      H[i0].copy(s); H[i0].w = w; H[j0].copy(H[n - 1]); n--; }
+    H[n].set(px, py, pz, Math.min(HM.max, a)); un.value = n + 1;
+  }
+  function hitTouch(v, c) {
+    const S = v.hmT || (v.hmT = { tw: -1e9, tc: -1e9, cx: null, cz: null }), fresh = c.contactX !== S.cx || c.contactZ !== S.cz;
+    S.cx = c.contactX; S.cz = c.contactZ;
+    if (c.air || c.inPit || c.pitG || c.net || !c.dmgMode) return;
+    const ch = Math.cos(c.h), sh = Math.sin(c.h);
+    if (c.fxWall > 0 && c.fxWall <= 2.5 && c.wallX != null && time - S.tw > HM.gapT) { S.tw = time; const dx = c.wallX - c.x, dz = c.wallZ - c.z; hitMark(v, dx * ch + dz * sh, -dx * sh + dz * ch, HM.touch); }
+    if (c.fxCar > 0 && c.fxCar <= 3.5 && c.contactX != null && fresh && time - S.tc > HM.gapT) { S.tc = time; const dx = c.contactX - c.x, dz = c.contactZ - c.z; hitMark(v, dx * ch + dz * sh, -dx * sh + dz * ch, HM.touch); }
+  }
   function xtScrape(v, c, dt) {
     const S = v.xtSc || (v.xtSc = { a: [0, 0], t: [-1e9, -1e9], n: [0, 0], dn: [0, 0] }), M = c.m, hl = M.len * 0.5, hw = M.wid * 0.5, fresh = c.contactX !== S.cx || c.contactZ !== S.cz;
     S.cx = c.contactX; S.cz = c.contactZ;
@@ -9959,7 +10029,7 @@ const Render = (function () {
   function pieceMat(v, m) {
     if (!m || v.pk) return m;
     if (m === v.body.material && m.userData.dirt) return ownRnd(() => {   // (a kit car's body: the same program, its uniforms copied)
-      const q = dirtyCarMat(!!(m.defines && 'XT_CUT' in m.defines), !!(m.defines && 'XT_SCR' in m.defines)); q.userData.dirt.value = m.userData.dirt.value; q.userData.scr.value = m.userData.scr.value; q.userData.char.value.copy(m.userData.char.value); q.userData.scrS.value.copy(m.userData.scrS.value);
+      const q = dirtyCarMat(!!(m.defines && 'XT_CUT' in m.defines), !!(m.defines && 'XT_SCR' in m.defines)); q.userData.dirt.value = m.userData.dirt.value; q.userData.scr.value = m.userData.scr.value; q.userData.char.value.copy(m.userData.char.value); q.userData.scrS.value.copy(m.userData.scrS.value); for (let k = 0; k < HM.n; k++) q.userData.hit.value[k].copy(m.userData.hit.value[k]); q.userData.hitN.value = m.userData.hitN.value;
       if (m.emissive) { q.emissive.copy(m.emissive); glowMats.add(q); } return q; });   // (glowMats: its glow goes on with the time of day, pieceGlow)
     if (sharedCarRes().m.has(m)) return m;
     return ownRnd(() => { const q = m.clone(), cg = m.userData.cg; if (cg) cgMat(q, cg.glass, cg.key); if (m === v.body.material && q.emissive) glowMats.add(q); return q; });   // (the 11's panels, the formula's paint, a burning car's copies: their programs' keys kept)
@@ -11293,6 +11363,6 @@ const Render = (function () {
   function flagInfo() { return { sc: !!scView && !!scView.car, scCar: scView ? scView.car : null, lampOn: !!scView && scView.lamps.some(l => l.material === matScOn), flags: flagInst ? flagInst.men.count : 0 }; }   // (tests)
   // the dirt on a race car's body now (0..1; null: none drawn), for the career's garage (game.js careerAfter)
   const dirtOf = (c) => { const v = views && views.find(w => w.car === c); return v && v.dirtU ? v.dirtU.value : null; };
-  return { ext: EXT, dirtOf, prometBodies, garageCar, garageTrailer: tlShow, garageLight, garageFree: disposeCarMesh, garageShared: sharedCarRes, setCrash, crashInfo, xShOn, setDebug, fxStats, setFxLevel, getFxLevel, wetFx, pitWet, lookInfo, look2Info, flagInfo, casInfo, roadInfo, setAtmos, snapshot, clearSparks, get skyOn() { return !!sky && sky.mesh.visible; }, get atmos() { return atmos; }, get worldStale() { return !!(world && world.paintFor && world.paintFor(atmos.season) !== world.season); }, setGhost, pkFly, setGhostF, get ghostF() { return GV[1] ? { visible: GV[1].grp.visible, tag: GV[1].tagTxt, x: GV[1].grp.position.x, z: GV[1].grp.position.z } : null; }, init, buildWorld, applySettings, resize, attachRace, frame, burning, setStartLights, shake, resetCam, crewSnap, setShot, startCamGo, startCamStop, startCam: sc, startCamK: () => sc.v && sc.t < sc.T ? scK(sc.t) : 0, goalShot, setShowCar, renderShowroom, setShowView, showBox, showRect, viewOf, debugShot, carShot, kitStatus, deliMesh, kitInfo, kitTry, kitGlassNear, setDynScale, getDynScale, setDetailDist, getDetailDist, setSaver, precompile, setTodK, rainbow, setStorm, setLine, setMarks, set onThunder(f) { storm.onThunder = f; }, get show() { return { todK, dawn, stars: !!sky && sky.mesh.visible && sky.u.uStar.value > 0, moon: !!nsky.moon && nsky.moon.visible, sky: !!sky && sky.mesh.visible, warm: sky ? sky.u.uWarmK.value : 0, win: winU.value, winMats: winCount(), bow: bow.a, storm: storm.on, strikes: storm.n, flash: storm.f, flashMax: storm.fMax || 0, flood: !!flood, pits: pitL ? { boxes: pitL.n, quads: pitL.q, lamps: pitL.lamps.length, k: +pitL.mesh.material.opacity.toFixed(3), kind: pitL.kind } : null, lamps: flood ? Array.from({ length: flood.pools.count }, (_, k) => [flood.fp[k * 3], flood.fp[k * 3 + 1], flood.fp[k * 3 + 2]]) : [], bolt: !!storm.bolt && storm.bolt.visible, streaks: streaks ? streaks.n : 0, mist: vfog ? vfog.meshes.length : 0, mistTop: vfog ? vfog.top : null, tags: views.filter(v => v.tag).map(v => v.car.name), line: rline.mesh && rline.mesh.visible ? { red: rline.red, green: rline.green, yellow: rline.yellow, brakes: rline.brakes } : null, marks: marks ? marks.children.length : 0 }; }, get pixelRatio() { return renderer.getPixelRatio(); }, info, cam, get scene() { return scene; }, get camera() { return camera; }, get world() { return world; }, get skidCount() { return skids ? skids.cur : 0; }, rutsInfo(adv) { if (!sandRuts) return null; if (adv) { sandRuts.lastFade = -1e9; sandRuts.tick(performance.now() / 1000 + adv); } let alive = 0; for (let i = 0; i < sandRuts.n; i++) if (sandRuts.born[i]) alive++; return { used: sandRuts.n, alive, fade: sandRuts.fade }; }, setOldMarks, marksRec, marksTake, marksPack, get oldMarks() { return oldMk ? oldMk.geometry.index.count / 6 : 0; }, get crew() { return crew; }, get pitCam() { return pcam.w; }, get pitCamInfo() { return pcam.dbg && Object.assign({}, pcam.dbg); }, get raining() { return !!rain && rain.mesh.visible; }, get birds() { return birds; } };
+  return { ext: EXT, dirtOf, prometBodies, garageCar, garageTrailer: tlShow, garageLight, garageFree: disposeCarMesh, garageShared: sharedCarRes, setCrash, crashInfo, HM, xShOn, setDebug, fxStats, setFxLevel, getFxLevel, wetFx, pitWet, lookInfo, look2Info, flagInfo, casInfo, roadInfo, setAtmos, snapshot, clearSparks, get skyOn() { return !!sky && sky.mesh.visible; }, get atmos() { return atmos; }, get worldStale() { return !!(world && world.paintFor && world.paintFor(atmos.season) !== world.season); }, setGhost, pkFly, setGhostF, get ghostF() { return GV[1] ? { visible: GV[1].grp.visible, tag: GV[1].tagTxt, x: GV[1].grp.position.x, z: GV[1].grp.position.z } : null; }, init, buildWorld, applySettings, resize, attachRace, frame, burning, setStartLights, shake, resetCam, crewSnap, setShot, startCamGo, startCamStop, startCam: sc, startCamK: () => sc.v && sc.t < sc.T ? scK(sc.t) : 0, goalShot, setShowCar, renderShowroom, setShowView, showBox, showRect, viewOf, debugShot, carShot, kitStatus, deliMesh, kitInfo, kitTry, kitGlassNear, setDynScale, getDynScale, setDetailDist, getDetailDist, setSaver, precompile, setTodK, rainbow, setStorm, setLine, setMarks, set onThunder(f) { storm.onThunder = f; }, get show() { return { todK, dawn, stars: !!sky && sky.mesh.visible && sky.u.uStar.value > 0, moon: !!nsky.moon && nsky.moon.visible, sky: !!sky && sky.mesh.visible, warm: sky ? sky.u.uWarmK.value : 0, win: winU.value, winMats: winCount(), bow: bow.a, storm: storm.on, strikes: storm.n, flash: storm.f, flashMax: storm.fMax || 0, flood: !!flood, pits: pitL ? { boxes: pitL.n, quads: pitL.q, lamps: pitL.lamps.length, k: +pitL.mesh.material.opacity.toFixed(3), kind: pitL.kind } : null, lamps: flood ? Array.from({ length: flood.pools.count }, (_, k) => [flood.fp[k * 3], flood.fp[k * 3 + 1], flood.fp[k * 3 + 2]]) : [], bolt: !!storm.bolt && storm.bolt.visible, streaks: streaks ? streaks.n : 0, mist: vfog ? vfog.meshes.length : 0, mistTop: vfog ? vfog.top : null, tags: views.filter(v => v.tag).map(v => v.car.name), line: rline.mesh && rline.mesh.visible ? { red: rline.red, green: rline.green, yellow: rline.yellow, brakes: rline.brakes } : null, marks: marks ? marks.children.length : 0 }; }, get pixelRatio() { return renderer.getPixelRatio(); }, info, cam, get scene() { return scene; }, get camera() { return camera; }, get world() { return world; }, get skidCount() { return skids ? skids.cur : 0; }, rutsInfo(adv) { if (!sandRuts) return null; if (adv) { sandRuts.lastFade = -1e9; sandRuts.tick(performance.now() / 1000 + adv); } let alive = 0; for (let i = 0; i < sandRuts.n; i++) if (sandRuts.born[i]) alive++; return { used: sandRuts.n, alive, fade: sandRuts.fade }; }, setOldMarks, marksRec, marksTake, marksPack, get oldMarks() { return oldMk ? oldMk.geometry.index.count / 6 : 0; }, get crew() { return crew; }, get pitCam() { return pcam.w; }, get pitCamInfo() { return pcam.dbg && Object.assign({}, pcam.dbg); }, get raining() { return !!rain && rain.mesh.visible; }, get birds() { return birds; } };
 })();
 
