@@ -42,7 +42,11 @@ if len(sys.argv)>1 and sys.argv[1]=='Cp':
     def rep(m):
       pts=re.sub(r'\[(-?\d+), (-?\d+)\]',lambda q:'[%d, %s]'%(round(cu+(int(q.group(1))-ou)*f),q.group(2)),m.group(2));return m.group(1)+pts
     s,n=re.subn(r"(c: '"+c+r"', p: )(\[\[.*?\]\])",rep,s);assert n>=1,c
-  tr('gramoz',880,655,.6);tr('gora',1170,1225,.28);open(p,'w').write(s)
+  tr('gramoz',880,655,.6);tr('gora',1170,1225,.28);
+  # 17. 12. (v4): krog SCHOOL stisnjen proti zahodu (f=LOOPF, privzeto .6), da je pri 360 ves v sliki
+  f=float(os.environ.get('LOOPF','.6'));a=s.index('const LOOP = ');b=s.index(';',a)
+  s=s[:a]+re.sub(r'\[(\d+), (\d+)\]',lambda q:'[%d, %s]'%(round(1065+(int(q.group(1))-1065)*f),q.group(2)),s[a:b])+s[b:]
+  open(p,'w').write(s)
 # pokončno: strmejša kamera (PITCH) in premik pogleda (DZ, svetovne enote proti jugu)
 P=os.environ.get('PITCH')
 if P:

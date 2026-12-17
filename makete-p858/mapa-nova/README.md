@@ -31,3 +31,4 @@ Postopek: na veji `kariera/meni-po-maketi` zaženi `python3 var.py A|B|C`. Skrip
 - Pri kapsulah: parkirišča z avti, zastave brez napisov, stavbe z okni; CIRCUIT tribune z gledalci in šotori, TRUCK DEPOT tovornjaki, DEALER ploščad z avti, SCHOOL stožci.
 - Slike: `C-lez-v4.png` (845×390), `C-pok-v4.png` (390×845), `C-pok-v4-360.png`, `C-pok-v4-430.png`. Klici risanja: 15 v ležeči in 11 v pokončni; oglišča: ~383 tisoč v ležeči in ~380 tisoč v pokončni; napak ni.
 - Ukaza: `DET=2 python3 mk/var.py Cl` (ležeča) in `DET=2 PITCH=55 FOVK=1.5 python3 mk/var.py Cp` (pokončna).
+- Popravek v4: v pokončni postavitvi je krog SCHOOL stisnjen proti zahodu (`LOOPF=.6`, samo `Cp`), da je pri 360, 390 in 430 ves v sliki. Pokončne slike so zamenjane.
