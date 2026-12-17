@@ -60,6 +60,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Hakone, Japonska: dan dirke (Matej 16.25–17.05, #1627) | croatiadata | `dodelava/hakone-dan-dirke` | #1720 | v delu 9. 12.; združi po #1171 |
 | Ngorongoro, Tanzanija: dan dirke (odločitev `dd-ngorongoro`; Pregled 16.25, #1627) | croatiadata (prevzel od partyslo) | `dodelava/ngorongoro-dan-dirke` | #1729 | C (Matej 9. 12.), Ready; združi neodvisno |
 | Bathurst, Avstralija: dodelava po merilu (prelet proge, P1003) | biketraveler | `dodelava/bathurst-merilo` | #1723 | v delu 9. 12. |
+| Ujarrás: dan dirke (UKAZ 15.55) | croatiadata | `podaljsava/ujarras` | #1678 | dan dirke A/B/C narejen 9. 12. (B privzeto, kartica `ujarras-dan-dirke`); čaka odločitev in Združevanje. |
 | Kotor, Črna gora: dan dirke (Pregled 16.25, #1627) | biketraveler | `dodelava/kotor-dan-dirke` | #1713 | v delu 9. 12. |
 
 ## Različica 1.0 (odločitev uporabnika 7. 11. 2026)
