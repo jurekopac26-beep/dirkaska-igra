@@ -43,3 +43,12 @@ if len(sys.argv)>1 and sys.argv[1]=='Cp':
       pts=re.sub(r'\[(-?\d+), (-?\d+)\]',lambda q:'[%d, %s]'%(round(cu+(int(q.group(1))-ou)*f),q.group(2)),m.group(2));return m.group(1)+pts
     s,n=re.subn(r"(c: '"+c+r"', p: )(\[\[.*?\]\])",rep,s);assert n>=1,c
   tr('gramoz',880,655,.6);tr('gora',1170,1225,.28);open(p,'w').write(s)
+# pokončno: strmejša kamera (PITCH) in premik pogleda (DZ, svetovne enote proti jugu)
+P=os.environ.get('PITCH')
+if P:
+  p='js/kariera-atlas-zemljevid.js';s=open(p).read()
+  o="th = C.pitch * Math.PI / 180, narrow = W < H,";assert o in s,'th'
+  s=s.replace(o,"narrow = W < H, th = (narrow ? "+P+" : C.pitch) * Math.PI / 180,")
+  o="c.position.set(R.cx, C.dist * Math.sin(th), R.cz + C.dist * Math.cos(th));";assert o in s,'pos'
+  s=s.replace(o,"c.position.set(R.cx, C.dist * Math.sin(th), R.cz + (narrow ? "+os.environ.get('DZ','0')+" : 0) + C.dist * Math.cos(th));")
+  open(p,'w').write(s)
