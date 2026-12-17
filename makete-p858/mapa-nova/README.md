@@ -127,3 +127,9 @@ Slike: `C-lez-v15.png`, `C-pok-v15.png` (390), `C-pok-v15-360.png`, `C-pok-v15-4
 ## C v17b (17. 12.): brez ribnika in kupole
 - Po odločitvi »Odstrani oba« sta odstranjena ribnik ob GARAGE in zelena kupola levo od RACE OF THE WEEK. Na njunem mestu je travnik, drugo je kot v v17.
 - Slike: `C-lez-v17b.png`, `C-pok-v17b.png` (in `-360`, `-430`); ležeče 13 klicev / 205 tisoč oglišč, brez napak. Ukaz kot v17 (`DET=16`).
+
+## C v18 (17. 12.): SCHOOL pod STREET RACE, elementi kot na starem načrtu
+- SCHOOL (stavba, ploščad, poligon z zanko) pod STREET RACE, med RACE OF THE WEEK in TRUCK DEPOT; na starem mestu travnik. Pokončno: RACE OF THE WEEK, TRUCK DEPOT in DEALER zamaknjeni navzdol, kapsule se ne prekrivajo (360/390/430).
+- Podrobnosti: TRUCK DEPOT 6 tovornjakov s prikolicami na temnem asfaltu, slemenska streha, strešna okna, parkirane prikolice, ograja; DEALER steklen salon z 4 avti in razstavni krogi spredaj; OPEN ROADS polkna, cvetlična korita, lesen balkon, drva; POLICE heliport na strehi, drevesa; GARAGE dvigalo z avtom, parkirne črte; SCHOOL drevesa.
+- Ležeče 13 klicev / 206 tisoč oglišč, pokončno 10 / 201 tisoč, brez napak.
+- Slike: `C-lez-v18.png`, `C-pok-v18.png`, `C-pok-v18-360.png`, `C-pok-v18-430.png`, mreža `C-v18-elementi.png`.

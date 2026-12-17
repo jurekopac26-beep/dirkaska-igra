@@ -559,3 +559,53 @@ if os.environ.get('DET')=='16':   # (v17b: uporabnik »Odstrani oba«: ribnik ob
   for o in ["    { const p = W3(1230, 765); domes.push(", "    { const p = W3(652, 744); boxes.push("]:
     assert s.count(o)==1,o; s=s.replace(o, o.replace("{ const p", "if (0) { const p"))
   open(p,'w').write(s)
+# 17. 12. (v18): SCHOOL pod STREET RACE (stavba + poligon z zanko), na starem mestu travnik
+if os.environ.get('DET')=='16':
+  p='js/kariera-atlas-svet.js';s=open(p).read()
+  SC={'Cl':(720,705,720,790,.4,.75),'Cp':(840,668,840,722,.3,.5)}.get(ARG)
+  if SC:
+    su,sv,lu,lv,fu,fv=SC
+    s,n=re.subn(r"\{ id: 'school', u: \d+, v: \d+",lambda m:"{ id: 'school', u: %d, v: %d"%(su,sv),s);assert n==1
+    L0=[[1065, 600], [1090, 578], [1200, 566], [1380, 570], [1495, 578], [1525, 600], [1500, 624], [1400, 620], [1310, 612], [1262, 632], [1150, 642], [1085, 628]]
+    a=s.index('const LOOP = ');b=s.index(';',a)
+    s=s[:a]+'const LOOP = '+str([[round(lu+(u-1295)*fu),round(lv+(v-604)*fv)] for u,v in L0])+s[b:]
+    if ARG=='Cp':
+      for i,(u,v) in {'raceweek':(810,872),'truck':(840,1022),'dealer':(1100,962)}.items():
+        s,n=re.subn(r"\{ id: '"+i+r"', u: \d+, v: \d+",lambda m:"{ id: '%s', u: %d, v: %d"%(i,u,v),s);assert n==1,i
+    s=s.replace("[650, 650, 70, 30], ","[600, 640, 40, 14], ")
+  open(p,'w').write(s)
+# 17. 12. (v18): elementi bolj kot na starem načrtu (tovornjaki s prikolicami, steklen salon z avti spredaj, balkon na koči, heliodrom, drevesa)
+if os.environ.get('DET')=='16':
+  p='js/kariera-atlas-elementi.js';s=open(p).read()
+  def R(o,n):
+    global s
+    assert s.count(o)==1,o; s=s.replace(o,n)
+  # TRUCK DEPOT: dve vrsti dolgih tovornjakov s prikolicami bočno, sleme hale, prikolice ob robu
+  R("for (let i = 0; i < 5; i++) K.truck(-22 + i * 8, 9, -PI / 2, TC[i], 10);",
+    "K.ar(-6, 9.6, 48, 13, DASPH, .06); for (let i = 0; i < 6; i++) { const x = -18 + (i % 2) * 22, z = 5 + Math.floor(i / 2) * 4.2; K.truck(x, z, 0, TC[(i + 1) % 5], 15); K.bx(x - 1.3, 3.26, z, 12.2, .06, 1.2, TC[(i + 1) % 5]); }"
+    " K.bx(-6, 11.2, -8, 40, .5, 1.4, STEEL); for (let i = 0; i < 6; i++) K.bx(-24 + i * 7.2, 8.6, -4.2, 4, .15, 3, LGLS);"
+    " for (let i = 0; i < 3; i++) { K.bx(-28 + i * 3.2, .9, -17, 2.4, 2.6, 11, WH, [.88, .89, .9]); K.bx(-28 + i * 3.2, 0, -12.5, .3, .9, .3, DSTEEL); }")
+  R("K.tr(-30, -16, 1); K.tr(30, -16, .9); K.pn(29, 18, .8);",
+    "K.tr(-30, 20, 1); K.tr(30, -16, .9); K.pn(29, 18, .8); K.tr(10, -19, .9); K.tr(16, -19, 1); K.fence(-32, 19.5, 32, 19.5, 1.2, WH);")
+  # DEALER: plitvejši steklen salon z belo streho in svetlobnim trakom, vrteči podstavki z avti spredaj
+  R("K.bx(-2, 0, -7, 36, 7, 14, LGLS, LPAVE); K.bx(-2, 7, -7, 36.4, 1.2, 14.4, WH, LPAVE); K.bx(-2, 6.2, -7, 36.5, 1, 14.5, TEAL, LPAVE);",
+    "K.bx(-2, 0, -9, 36, 7, 10, LGLS, WH); K.bx(-2, 7, -9, 36.4, 1.2, 10.4, WH, WH); K.bx(-2, 6.2, -9, 36.5, 1, 10.5, TEAL, WH); K.ar(-2, -9, 30, 3, LGLS, 8.25, 0);"
+    " for (let i = 0; i < 4; i++) K.car(-16 + i * 7, -8, PI / 2, CAR[(i + 1) % 5], 4); ")
+  R("for (let i = 0; i < 9; i++) K.bx(-19.5 + i * 4.4, 0, -.05, .2, 6.2, .2, WH);","for (let i = 0; i < 9; i++) K.bx(-19.5 + i * 4.4, 0, -4.05, .2, 6.2, .2, WH);")
+  R("K.disc(-12 + i * 10, .3, -5, 2.4, WH, 12); K.car(-12 + i * 10, -5, .3, CAR[[0, 2, 1][i]]); K.cy(-12 + i * 10, 8.2, -7, 1.3, .3, WH, 10);",
+    "K.disc(-12 + i * 10, .3, 1.4, 2.6, WH, 12); K.ring(-12 + i * 10, .32, 1.4, 2.6, 2.9, 12, () => TEAL); K.car(-12 + i * 10, 1.4, .5, CAR[[0, 2, 1][i]]);")
+  # OPEN ROADS: lesen balkon s cvetjem in polkna, drva
+  R("for (const x of [-10, -7, -4, -1.5]) K.bx(x, 4.2, 2.75, 1.1, 1.2, .1, GLS);",
+    "for (const x of [-10, -7, -4, -1.5]) { K.bx(x, 4.2, 2.75, 1.1, 1.2, .1, GLS); K.bx(x - .8, 4.2, 2.75, .45, 1.2, .1, [.3, .5, .3]); K.bx(x + .8, 4.2, 2.75, .45, 1.2, .1, [.3, .5, .3]); K.bx(x, 3.95, 3.7, 1.3, .3, .3, [.86, .36, .5]); }"
+    " K.bx(-6, 6.3, 3.4, 12.6, .22, 1.4, WOOD); K.bx(-6, 6.52, 4.05, 12.6, .9, .1, WOOD); for (const x of [-9, -6, -3]) K.bx(x, 7.4, 2.75, 1.1, 1, .1, GLS); K.bx(-13.4, 0, -2, 1, 1.6, 6, LOG);")
+  # POLICE: heliodrom na strehi, drevored
+  R("K.fence(-23, 18, 23, 18); K.fence(23, 18, 23, -18); K.tr(-21, -12, 1.1);",
+    "K.cy(-8, 11.5, -6, 3, .1, [.45, .47, .5], 16); K.ring(-8, 11.62, -6, 2.4, 2.8, 16, () => YEL); K.bx(-8, 11.62, -6, .4, .05, 2.4, WH); K.bx(-8.9, 11.62, -6, .4, .05, 2.4, WH); K.bx(-7.1, 11.62, -6, .4, .05, 2.4, WH);"
+    " for (let i = 0; i < 4; i++) K.tr(-22 + i * 4, 21, .8); K.fence(-23, 18, 23, 18); K.fence(23, 18, 23, -18); K.tr(-21, -12, 1.1);")
+  # GARAGE: avto na dvigalu v delavnici, parkirišče s črtami
+  R("K.ar(12, 2, 7, 5, WOOD, .1);",
+    "K.ar(12, 2, 7, 5, WOOD, .1); K.bx(-9, 0, -7.6, .3, 1.6, 2, [.9, .7, .2]); K.car(-9, -7.6, 0, SBLUE, 3.6); for (let i = 0; i < 4; i++) K.ar(-15 + i * 3, 4, .12, 4, WH, .08); K.car(-10.5, 4.2, PI / 2, PINK, 3.6);")
+  # SCHOOL: drevesa ob stavbi, stožci
+  R("K.fence(-26, 19, 26, 19); K.fence(-26, 19, -26, -19); K.tr(-6, -18, 1.2);",
+    "for (let i = 0; i < 4; i++) K.tr(4 + i * 5, -15, .8); K.fence(-26, 19, 26, 19); K.fence(-26, 19, -26, -19); K.tr(-6, -18, 1.2);")
+  open(p,'w').write(s)
