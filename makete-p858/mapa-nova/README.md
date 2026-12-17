@@ -39,3 +39,10 @@ Postopek: na veji `kariera/meni-po-maketi` zaženi `python3 var.py A|B|C`. Skrip
 - Narava: listavci v več odtenkih (malo jesenskih), skupine in samotna drevesa, iglavci v nižini, mejice med polji; jase in gozdne poti; rože v zaplatah, šopi trave; snežišča; 3 potoki s slapovi na strmem; prodišča in trsje ob reki, kamni ob vodi; širša plaža, skale ob obali.
 - Krog SCHOOL v pokončni še bolj stisnjen (LOOPF .45): pri 360 ves v sliki.
 - Ukaz: `DET=3 python3 mk/var.py Cl` oz. `DET=3 PITCH=55 FOVK=1.5 python3 mk/var.py Cp`. Klici risanja 15 (ležeče) in 12 (pokončno), ~0,41 mio oglišč, brez napak.
+
+## C v6 (17. 12.): manj dreves in hišk
+- Ravnina: gozdički na pol, naključna drevesa ~1/5, skupine 28, samotna 30, iglavci na ravnini na pol; gozd na pobočjih ostane.
+- Hiše: vasi 2×3, kmetije 24.
+- Narava iz v5 ostane (potoki s slapovi, snežišča, mejice, jase, prodišča, trsje, plaža s skalami).
+- Klici risanja 15 / 12 (kot v5), oglišča ~0,34 M (v5 ~0,41 M); vseh 10 kapsul, krog SCHOOL v celoti pri 360/390/430.
+- Posnetki: `C-lez-v6.png`, `C-pok-v6.png`, `C-pok-v6-360.png`, `C-pok-v6-430.png`; ukaz `DET=4 python3 var.py Cl|Cp`.

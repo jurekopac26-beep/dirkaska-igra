@@ -138,7 +138,7 @@ if os.environ.get('DET'):
   open(p,'w').write(s)
 # 17. 12. (v4): DET=2 še več: vasi s cerkvijo, kozolci, dim, barvna polja, ograje mostov, parkirišča in zastave pri kapsulah,
 #   gledalci in šotori (CIRCUIT), tovornjaki (TRUCK DEPOT), avti na ploščadi (DEALER), stožci (SCHOOL), več kmetij in dreves v pokončni
-if os.environ.get('DET') in ('2','3'):
+if os.environ.get('DET') in ('2','3','4'):
   p='js/kariera-atlas-svet.js';s=open(p).read()
   def R(o,n):
     global s
@@ -195,7 +195,7 @@ if os.environ.get('DET') in ('2','3'):
   open(p,'w').write(s)
 # 17. 12. (v5): DET=3 manj hišk (vasi in kmetije ~ v3), več narave: drevesa raznih vrst in barv, skupine in samotna, iglavci v nižini,
 #   jase in gozdne poti, rože in šopi, snežišča, potoki in slapovi, prodišča in trsje, mejice med polji, plaža in skale ob obali
-if os.environ.get('DET')=='3':
+if os.environ.get('DET') in ('3','4'):
   p='js/kariera-atlas-svet.js';s=open(p).read()
   def R(o,n):
     global s
@@ -249,4 +249,17 @@ if os.environ.get('DET')=='3':
         if (v < 150 || v > 1350 || L.s > -10 || L.lk > .01 || onDio(u, v) || ROADS.some(r => segD(u, v, r.p) < 8)) continue; const w = toWorld(u, v), rr = lerp(.2, .5, rnd()), gg = lerp(.55, .68, rnd()); domes.push([w[0], w[1] - .05, w[2], rr, rr * .6, [gg, gg * .98, gg * .94]]); }
     }
     const MC = window.AtlasElementi && AtlasElementi.mapCol""")
+  open(p,'w').write(s)
+# 17. 12. (v6): DET=4 = v5, a manj dreves na ravnini in še manj hiš (vasi 2×3, manj kmetij); gozd na pobočjih ostane
+if os.environ.get('DET')=='4':
+  p='js/kariera-atlas-svet.js';s=open(p).read()
+  def R(o,n):
+    global s
+    assert s.count(o)==1,o;s=s.replace(o,n)
+  R("k < 4 && t < 300","k < 3 && t < 300"); R("n < 40 && t < 6000","n < 24 && t < 6000")
+  R("for (let t = 0; n < 1150 && t < 4000; t++) tree(","for (let t = 0; n < 1150 && t < 4000; t++) if (rnd() < .2) tree(")
+  R("for (let t = 0, k = 0; k < 300 && t < 5000; t++)","for (let t = 0, k = 0; k < 30 && t < 5000; t++)")
+  R("g < 170 && t < 3000","g < 28 && t < 3000"); R("k < 260 && t < 4000","k < 30 && t < 4000")
+  R("for (let g = 0; g < 45; g++)","for (let g = 0; g < 18; g++)")
+  R("i < k * 3.4 && t < k * 14","i < k * 1.5 && t < k * 14"); R("i < k * .9; i++","i < k * .45; i++")
   open(p,'w').write(s)
