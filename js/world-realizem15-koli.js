@@ -20,6 +20,7 @@
 (function () {
   'use strict';
   if (typeof World === 'undefined' || !World.api || !World.ext || !World.ext.koli) return;
+  if (World.ext.koliOsm) return;   // (the lengthened Koli, 3.93 km: js/world-koli.js draws these places itself, its start ~1.7 km lower; this file's x/z are the 2 km road's)
   const A = World.api, { Chunks, box, cyl, rng, vary } = A, TAU = Math.PI * 2;
   // (x east, z south; m from the start)
   const FUNI = [[907.7, 586.4], [909.5, 582.7], [950.6, 552.1], [992.9, 519.2]];   // w38331704, from the lower end
