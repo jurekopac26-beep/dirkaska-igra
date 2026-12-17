@@ -95,3 +95,11 @@ Stari načrt: `docs/kariera-atlas/zemljevid.webp`. Ceste do RALLY, do OPEN ROADS
 - Ceste širše (.46/.5/.4), dvignjene nad pobočje (brez lukenj), pod njimi temen rob (useka v pobočje); v pokončnem RALLY ostane levo od reke.
 - Klici 14 ležeče / 11 pokončno; oglišča 224 tisoč / 221 tisoč; brez napak.
 Slike: `C-lez-v13.png`, `C-pok-v13.png` (390), `C-pok-v13-360.png`, `C-pok-v13-430.png`, primerjava `C-v13-primerjava-ceste.png` (načrt | v12b | v13).
+
+## C v14 (17. 12.): gladke gorske ceste
+- Gorske ceste (RALLY, OPEN ROADS, zasnežena) so gost gladek trak: točke na ~0,55, 5 oglišč čez cesto, vsako na pobočju; brez temnega podložnega traku (vir stopnic v v13); mehak prosojen rob; ovinki zaobljeni (polmer 22).
+- Asfalt OPEN ROADS: siv s svetlim robom kot v načrtu; RALLY: makadam s svetlim robom; sneg: bel rob.
+- Krak od POLICE proti OPEN ROADS: z mehkimi vijugami in širši (prej raven in pikčast).
+- Ob gorskih cestah nekaj dreves (~20), ravnina ostane kot v13.
+- Klici: ležeče 14, pokončno 11; oglišča ~230 tisoč; brez napak; kapsule vidne pri 360/390/430.
+- Slike: `C-lez-v14.png`, `C-pok-v14*.png`, primerjava `C-v14-primerjava-ceste.png` (stari načrt | v13 | v14). Ukaz: `DET=13 python3 mk/var.py Cl|Cp`.
