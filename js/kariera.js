@@ -428,7 +428,38 @@
 
   /* ---- the saved state: career.pot = { stopnja, pokali: { event id: the best place (Atlas: every event's, not only the cups') }, cilji: { id: true },
      prve: [track id], km: { class: km } } ---- */
-  const novaPot = () => ({ stopnja: 1, pokali: {}, cilji: {}, prve: [], km: {} });
+  const novaPot = () => ({ stopnja: 1, pokali: {}, cilji: {}, prve: [], km: {}, sola: [] });
+  // SCHOOL (17. 12.): the road licence's 12 tasks of the driving school (js/nvschool.js TASKS.c, the same order), 4 stages of 3; a task done
+  // at 1st-3rd (50 %+, js/nvmenu.js OPEN); stage 1 opens CIRCUIT, stage 2 OPEN ROADS, stages 3 and 4 only stars. pot.sola[i]: the best %
+  const SOLA = [
+    ['Lap of the track', 'One lap of the circuit through 4 gates, from the line by the practice area, under 2:10.'],
+    ['Start and stop', 'Drive off, 30 m, and stop inside the yellow box.'],
+    ['Brake to the line', 'Speed up to 50 km/h and stop before the white line.'],
+    ['Slalom', '6 cones without touching one, under 25 s.'],
+    ['Figure of eight', 'Two laps of a figure of eight round two cones.'],
+    ['Reverse parking', 'Back into the free bay between two cars.'],
+    ['Parallel parking', 'Along the kerb, between two cars.'],
+    ['Junction', 'Up the way to the boxes, turn right onto the road, in your own lane.'],
+    ['Emergency stop', 'Up to 80 km/h on the track; when the red board lights up, stop before it.'],
+    ['Roundabout', 'Once round the park\'s fountain, out to the next plaza.'],
+    ['Lane change', 'At 50 km/h, change lanes between the cones and back, touch none.'],
+    ['Exam: road', 'Slalom, braking and parking in one run, under 1:30.']].map(([en, opis], i) => ({ i, en, opis, stopnja: Math.floor(i / 3) + 1 }));
+  const SOLA_PLACE = [100, 75, 50, 0], SOLA_PRAG = 50, SOLA_ODKLEP = { krog: 1, cesta: 2 };
+  function solaView(p) {
+    const b = (i) => num(p.sola[i]), naloge = SOLA.map(t => ({ i: t.i, en: t.en, opis: t.opis, stopnja: t.stopnja, best: b(t.i), done: b(t.i) >= SOLA_PRAG }));
+    const stopnje = [1, 2, 3, 4].map(n => { const ns = naloge.filter(t => t.stopnja === n), d = ns.filter(t => t.done).length; return { n, done: d, of: ns.length, opravljena: d === ns.length, neobvezna: n > 2 }; });
+    const zv = naloge.filter(t => t.done).length, odp = (n) => stopnje[n - 1].opravljena;
+    const manjka = (n) => naloge.filter(t => t.stopnja <= n && !t.done).map(t => ({ i: t.i, en: t.en, stopnja: t.stopnja }));
+    return { naloge, stopnje, zvezdice: zv, max: SOLA.length, krog: odp(SOLA_ODKLEP.krog), cesta: odp(SOLA_ODKLEP.krog) && odp(SOLA_ODKLEP.cesta), manjka: { krog: manjka(SOLA_ODKLEP.krog), cesta: manjka(SOLA_ODKLEP.cesta) } };
+  }
+  // the difficulty picked once: kept in the path (the value itself is the game's setting, Nastavitve)
+  const diffIzbran = (car) => { const c = isObj(car) ? car : {}, p = cistaPot(c.pot); p.diffIzbran = true; return Object.assign({}, c, { pot: p }); };
+  // a SCHOOL task driven to place 1-4: the best kept (pure: a new career back)
+  function solaZapis(car, i, place) {
+    const c = isObj(car) ? car : {}, p = cistaPot(c.pot); if (!Number.isInteger(i) || i < 0 || i >= SOLA.length || !(place >= 1 && place <= 4)) return c;
+    const v = SOLA_PLACE[(place | 0) - 1]; if (!(num(p.sola[i]) >= v)) p.sola[i] = v;
+    return Object.assign({}, c, { pot: p });
+  }
   function cistaPot(p) {
     if (!isObj(p)) return novaPot();
     const o = novaPot();
@@ -437,6 +468,8 @@
     if (isObj(p.cilji)) for (const k in p.cilji) if (p.cilji[k]) o.cilji[k] = true;
     if (Array.isArray(p.prve)) o.prve = [...new Set(p.prve.filter(x => typeof x === 'string'))];
     if (isObj(p.km)) for (const k in p.km) { const v = Math.round(Number(p.km[k]) * 1000) / 1000; if (Number.isFinite(v) && v > 0) o.km[k] = v; }
+    if (Array.isArray(p.sola)) for (let i = 0; i < SOLA.length; i++) if (SOLA_PLACE.includes(p.sola[i]) && p.sola[i] > 0) o.sola[i] = p.sola[i];
+    if (p.diffIzbran) o.diffIzbran = true;
     return o;
   }
   // the save (tdgp-career) to v2: a v1 career keeps every field (the garage's fromCareer / toCareer and the old tests read them) and gets the
@@ -555,9 +588,8 @@
       if (x.need) { o.need = x.need.slice(); o.odklep = { done: x.need.filter(i => p.pokali[i] >= 1).length, of: x.need.length }; }
       if (x.prag) o.prag = x.prag;
       const done = tek && tek.id === x.id && Number.isInteger(tek.done) && tek.done > 0 && tek.done < n ? tek.done : 0;
-      // a cup's difficulty: the player's pick before the start (default KROG_DIFF / World KROG_DIFF_W); a cup on the way keeps its own (tek.diff)
+      // a cup's difficulty: no pick in the menu (17. 12.): the player's own (Nastavitve, picked once after SCHOOL), a cup on the way keeps its own (tek.diff)
       o.diff = done && Number.isInteger(tek.diff) && tek.diff >= 0 && tek.diff <= 3 ? tek.diff : x.diff;
-      o.izbiraDiff = !!x.zv && !done && st.stanje !== 'zaklenjen';
       o.gumb = st.stanje === 'zaklenjen' ? (x.need ? { tip: 'zaklenjen', text: 'ZAKLENJENO · ' + o.odklep.done + '/' + o.odklep.of + ' pokalov', en: 'LOCKED · ' + o.odklep.done + '/' + o.odklep.of + ' cups' }
         : { tip: 'zaklenjen', prag: x.prag, text: 'potrebuješ ' + x.prag + ' ★', en: 'you need ' + x.prag + ' ★' })
         : done ? (() => { const kd = Math.round(dirke.slice(0, done).reduce((a, r) => a + r.km, 0) * 100) / 100; return { tip: 'nadaljuj', done, kmDone: kd, text: 'NADALJUJ · ' + kmf(kd) + ' km / ' + kmf(x.km) + ' km', en: 'CONTINUE · ' + kmf(kd) + ' km / ' + kmf(x.km) + ' km' }; })()
@@ -586,11 +618,14 @@
       atlas: { stopnje, zvezdice: z, max: P.max || 0, pragovi: pr.slice(), avti: (c.cars || []).length },
       krog: krogView(p, P, own, tek, wx),
       cesta: krogView(p, P, own, tek, wx, 'open'),
+      sola: solaView(p),
+      // the difficulty picked once (17. 12.): offered after SCHOOL's stage 1 and the first race, until picked
+      tezavnost: { izbrana: !!p.diffIzbran, ponudi: !p.diffIzbran && solaView(p).krog && num(c.races) >= 1, izbire: KROG_TEZAVNOSTI.map(t => Object.assign({}, t)) },
     };
   }
 
   const api = { ODLOCITVE, STOPNJE, MEJE, DOLGA, NAJVEC, PRVENSTVA, LEGENDE, FINALE_N, ODKLEP, RAZRED_N, RAZRED_KM, NAGRADE, AVTO_STOPNJE,
-    VELIKOST, PRAG, ZVEZDICE, DIRK_REF, RAZRED_RED, VRSTE_POS, KATEGORIJE, KROG_POKALI, KROG_PROGE, KROG_TT, KROG_ZV, KROG_ZVW, KROG_VOZNIKOV, KROG_HITROST, KROG_PRAGOVI, KROG_TEZAVNOSTI, KROG_KROGI, pokalKrogi, CESTA_CELINE, CESTA_POKALI, CESTA_PROGE, krogAI, vreme, kmf, prevedi, prava, vrsta, km, celina, stopnjaProge, pot, novo, novaPot, migrate, odprta, stanje, zvezdice, kovanci,
+    VELIKOST, PRAG, ZVEZDICE, DIRK_REF, RAZRED_RED, VRSTE_POS, KATEGORIJE, KROG_POKALI, KROG_PROGE, KROG_TT, KROG_ZV, KROG_ZVW, KROG_VOZNIKOV, KROG_HITROST, KROG_PRAGOVI, KROG_TEZAVNOSTI, KROG_KROGI, SOLA, SOLA_PRAG, SOLA_ODKLEP, solaView, solaZapis, diffIzbran, pokalKrogi, CESTA_CELINE, CESTA_POKALI, CESTA_PROGE, krogAI, vreme, kmf, prevedi, prava, vrsta, km, celina, stopnjaProge, pot, novo, novaPot, migrate, odprta, stanje, zvezdice, kovanci,
     poPokalu, poDogodku: poPokalu, poDirki, view };
   if (typeof window !== 'undefined') window.Kariera = api;
   if (typeof module !== 'undefined') module.exports = api;

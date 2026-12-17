@@ -186,6 +186,8 @@
   const careerNew = () => Object.assign(Kariera.novo({ on: true, money: Core.CAREER.start, cars: [Core.CAREER.car0], upg: { [Core.CAREER.car0]: upgNorm(null) }, earned: 0, races: 0, wins: 0 }), { v: 1 });   // (with the path, career.pot; v 1 on disk: careerLoad)
   function careerSave() { Shramba.keep('tdgp-career', JSON.stringify(career)); }
   const inCareer = () => !!(career && career.on);
+  // a SCHOOL task's place (js/nvmenu.js record: the road licence 'c'), kept in the career's path too (Kariera.solaZapis)
+  function careerSola(l, i, place) { if (l !== 'c' || !inCareer()) return; career = Kariera.solaZapis(career, i, place); careerSave(); }
   // the career's cars: bought (career.cars), or rented for one race (the garage's RENT A CAR: career.rent = { id }; driven as it is, stock,
   // no championship with it, its wear not kept: careerAfter gives it back after the race)
   const bought = (id) => !inCareer() || career.cars.includes(id);
@@ -2770,14 +2772,15 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     const bar = box.querySelector('#nv-bar'), pct = box.querySelector('#nv-pct'); let f = 0;
     const setP = (v) => { f = Math.max(f, Math.min(1, v)); bar.style.width = (f * 100).toFixed(1) + '%'; pct.textContent = Math.round(f * 100) + ' %'; };
     const paint = (fn) => requestAnimationFrame(() => setTimeout(fn, 0));   // (the bar drawn before the next step of the build)
-    const done = () => { box.remove(); paused = false; nv.loading = false; Input.reset(); };
+    const done = () => { box.remove(); paused = false; nv.loading = false; Input.reset();
+      if (Number.isInteger(nv.task) && nv.built && typeof NVSchool !== 'undefined') { const t = nv.task; nv.task = null; setTimeout(() => { if (nv && nv.built) NVSchool.start('c', t); }, 400); } };   // (SCHOOL on the career's map, 17. 12.: its task at once)
     const fail = (e) => { nv.err = String(e && e.message || e); console.error('the new map failed', e); toast(tr('Nove mape ni bilo mogoče naložiti.'), 3000); done(); };
     // the build in steps (window.MK.hub4G: a step each yield), the bar by each step's share of the whole (NV_STEPS: measured), then the rest after it
     const build = () => {
       let g = null, H = null, k = 0; nv.times = window.__nvT = []; let t0 = performance.now();
       const tick = (name) => { const t = performance.now(); nv.times.push([name, Math.round(t - t0)]); t0 = t; };
       const hooks = () => { const H3 = H.H3; track.ground2 = H3.tun ? (x, z, y) => H3.tun.groundL(x, z, y) : (x, z) => H3.ground(x, z); if (H3.tun) track.wall2 = (x, z, y, out) => H3.tun.wall(x, z, y, out); if (H3.bankR) track.bank2 = (x, z, out) => H3.bankR.tilt(x, z, out); if (H3.mxIn) track.rough2 = H3.mxIn; track.free = [-350, 411, -400, 314]; if (window.MK.surfGrid) track.surf2 = window.MK.surfGrid();
-        if (typeof NVMenu !== 'undefined') NVMenu.init(H3, { car: () => (race.player.m && race.player.m.name) || '' }); if (typeof NVWalls !== 'undefined') NVWalls.init(H3); if (typeof NVHeli !== 'undefined') NVHeli.init(H3, track, { car: () => (race.player.m && race.player.m.name) || '' }); if (typeof NVRide !== 'undefined') NVRide.init(H3, track, { player: race.player }); if (typeof NVWater !== 'undefined') NVWater.init(H3, track); };
+        if (typeof NVMenu !== 'undefined') NVMenu.init(H3, { car: () => (race.player.m && race.player.m.name) || '', onRecord: careerSola }); if (typeof NVWalls !== 'undefined') NVWalls.init(H3); if (typeof NVHeli !== 'undefined') NVHeli.init(H3, track, { car: () => (race.player.m && race.player.m.name) || '' }); if (typeof NVRide !== 'undefined') NVRide.init(H3, track, { player: race.player }); if (typeof NVWater !== 'undefined') NVWater.init(H3, track); };
       const bake = () => { if (typeof NVBake !== 'undefined') nv.bake = NVBake.bake(Render.scene, { world: Render.world }); nv.built = true; const p = race.player; nv.home = { x: p.x, z: p.z, h: p.h }; Render.resetCam(); };
       const tail = () => { try { hooks(); tick('hooks'); } catch (e) { fail(e); return; } setP(NV_STEPS.hooks); paint(() => { try { bake(); tick('bake'); } catch (e) { fail(e); return; } setP(1); paint(done); }); };
       const step = () => { let r; try { r = g.next(); } catch (e) { fail(e); return; } tick(r.done ? 'end' : r.value); k++;
@@ -7349,7 +7352,11 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       return { cars: 1 + rivN(d), laps, quali: lap + T.qualiBack() / 38, race: lap * laps * 1.04 + 8 };
     },
     // NEW VERSION · TEST 1 (the title's button): Toskana, alone and free, the new map over it (nvStart)
-    newVer() { const d = Core.TRACKS.find(x => x.id === 'toskana'); if (!d) return; S.track = d.id; save(); refreshSegs(); nv = { built: false }; this.launch((start) => start()); },
+    newVer(task) { const d = Core.TRACKS.find(x => x.id === 'toskana'); if (!d) return; S.track = d.id; save(); refreshSegs(); nv = { built: false, task: Number.isInteger(task) ? task : null }; this.launch((start) => start()); },
+    // SCHOOL on the career's map (17. 12.): a road licence task (0-11) driven on the new map, its place kept in the career (careerSola)
+    karieraSola(i) { if (!inCareer() || !Number.isInteger(i) || i < 0 || i >= Kariera.SOLA.length) return false; this.newVer(i); return true; },
+    // the difficulty picked once (after SCHOOL's stage 1 and the first race): the game's setting (Nastavitve), the career remembers it was picked
+    karieraDiff(v) { if (!inCareer() || !Number.isInteger(v) || v < 0 || v > 3) return false; setOption('difficulty', v); career = Kariera.diffIzbran(career); careerSave(); return true; },
     act: (a, el) => onAction(a, el),
     // the career's path of 1.0 (js/kariera.js; the menu shows it, part C): its view (null outside the career), and a cup started or
     // continued on the championship's engine (false: not now, a toast says why)
@@ -7358,14 +7365,14 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       const cup = KPC.find(c => c.id === id); if (!cup || !cup.krog || cup.kind === 'pokal') return null;
       return kWx[id] || (kWx[id] = Math.random() < rainPOf(cup.tracks[0]) ? 'dez' : 'suho');
     },
-    karieraStart(id, diff) {   // (diff: CIRCUIT's cup, the player's pick 0–3 at a new start; NADALJUJ keeps the championship's)
+    karieraStart(id, diff) {   // (diff: a CIRCUIT/OPEN ROADS cup at a new start, else the player's own (Nastavitve, 17. 12.: no pick in the menu); NADALJUJ keeps the championship's)
       const cup = KPC.find(c => c.id === id), M = Core.MODELS[S.car];
       if (!inCareer() || !cup) return false;
       if (Kariera.stanje(career.pot, cup, KP, ownedCats()).stanje === 'zaklenjen') { toast(tr('Ta dogodek je še zaklenjen.'), 3000); return false; }
       if (!bought(M.id)) { toast(tr('Ta avto še ni tvoj: izberi avto iz garaže ali ga kupi.'), 3000); return false; }   // (a rented car: one race, no cup)
       if (cup.cat && M.cat !== cup.cat) { toast(tr('Za ta pokal izberi avto njegovega razreda.'), 3000); return false; }   // (a class cup: in a car of the class)
       if (champ && champ.id !== id && !champDone()) { toast(tr('Najprej končaj ali opusti prvenstvo, ki ga voziš.'), 3500); return false; }
-      if (!champ || champ.id !== id || champDone()) { champ = { v: 1, id, diff: cup.krog && Number.isInteger(diff) && diff >= 0 && diff <= 3 ? diff : cup.diff, car: M.id, n: Number.isInteger(cup.n) ? cup.n : CH_AI, rounds: [] };
+      if (!champ || champ.id !== id || champDone()) { champ = { v: 1, id, diff: cup.krog ? (Number.isInteger(diff) && diff >= 0 && diff <= 3 ? diff : S.difficulty) : cup.diff, car: M.id, n: Number.isInteger(cup.n) ? cup.n : CH_AI, rounds: [] };
         if (cup.krog) { champ.wx = Array.isArray(cup.vreme) && cup.vreme.length === cup.tracks.length ? cup.vreme.slice() : cup.tracks.map(t => kWx[id] || (Math.random() < rainPOf(t) ? 'dez' : 'suho')); delete kWx[id]; }   // (the weather fixed now: the cup's by its seed, a card's as rolled when opened)
         champSave(); }   // (a duel: one rival)
       if (S.control === 'tilt') enableTilt(true);

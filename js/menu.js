@@ -1149,6 +1149,8 @@
     const ok = D.open({
       root: app, view: v, izid: izid || null, from: () => $('.k-strip', app),
       start: (id) => { if (!G.karieraStart(id)) return false; started = true; if (NZ()) NZ().clear(); return true; },   // (refused: the game's toast says why, the valley stays)
+      sola: (i) => { if (!G.karieraSola || !G.karieraSola(i)) return false; started = true; if (NZ()) NZ().clear(); return true; },   // (a SCHOOL task: the new map's driving school, 17. 12.)
+      diff: (d) => { if (G.karieraDiff) G.karieraDiff(d); },
       close: () => { if (!started && NZ()) NZ().drop('dolina'); if (!dolQuiet && app && app.isConnected && screen === 'title') render(true); },
     });
     if (ok === false) return false;
@@ -1497,7 +1499,8 @@
   }
   /* ---------------- CIRCUIT (js/kariera.js krogView; maketa P862 v19l): its cards and cups in a list, an event's sheet with its tabs info and
      Tracks, the difficulty a cup asks before its start; the start through G.karieraStart(id, diff) ---------------- */
-  let kkSel = null, kkTab = 'info', kkDiff = null, kkKat = 'krog';   // (kkKat: 'krog' CIRCUIT, 'cesta' OPEN ROADS, 17. 12.)
+  let kkSel = null, kkTab = 'info', kkKat = 'krog';   // (difficulty: no choice here, picked once after SCHOOL, then in Nastavitve, 17. 12.)
+     // (kkKat: 'krog' CIRCUIT, 'cesta' OPEN ROADS, 17. 12.)
   const kkV = () => { const v = G.kariera && G.kariera(); return v ? v[kkKat] : null; };   // (the event open, its tab, the difficulty picked: null the event's own)
   const kkTr = (id) => { const t = trackById(id); return { name: t ? t.name : id, country: t ? countryOf(t) : '' }; };
   const kkFlag = (c) => { const u = flagUrl(c); return u ? '<img class="kk-fl" src="' + u + '" alt="" aria-hidden="true">' : ''; };
@@ -1545,10 +1548,6 @@
     h += '<dt>Prize</dt><dd>' + num(e.nagrada) + '</dd>' + (wx ? '<dt>Weather</dt><dd>' + esc(wx) + '</dd>' : '') + '</dl>';
     if (kkKat === 'cesta') h += '<div class="kk-alts">' + e.tracks.map(id => kkAlt([id], 96, 26)).join('') + '</div>';
     if (e.zv) h += '<p class="kk-zv">Stars by place: ' + e.zv.map((z, i) => '<span>P' + (i + 1) + ' ★' + z + '</span>').join('') + '</p>';
-    if (e.izbiraDiff) {
-      const sel = kkDiff == null ? e.diff : kkDiff;
-      h += '<h3>Difficulty</h3><div class="kk-diff" role="radiogroup">' + k.tezavnosti.map(t => '<button role="radio" aria-checked="' + (t.diff === sel) + '" data-act="kkdiff:' + t.diff + '">' + esc(t.en) + '</button>').join('') + '</div>';
-    } else if (e.kind === 'pokal') h += '<p class="kk-note">Difficulty: ' + esc((k.tezavnosti[e.diff] || {}).en || '') + '</p>';
     return h;
   }
   function kkTracks(e) {
@@ -2285,13 +2284,12 @@
       case 'garage': carFrom = true; G.act('menu-garage'); break;   // (the garage, garaza.html; its back and its Izberi progo: this step again, game.js garageBack)
       case 'credits': sheet = creditsSheet; render(true); break;
       case 'kpot': if (dolina()) break; kStage = 0; sheet = karieraSheet; render(true); break;   // (the career's path: the valley, else the hub, js/kariera.js)
-      case 'kkrog': case 'kcesta': kkKat = k === 'kcesta' ? 'cesta' : 'krog'; kkSel = v || null; kkTab = 'info'; kkDiff = null; sheet = krogSheet; render(true); break;   // (CIRCUIT, OPEN ROADS)
+      case 'kkrog': case 'kcesta': kkKat = k === 'kcesta' ? 'cesta' : 'krog'; kkSel = v || null; kkTab = 'info'; sheet = krogSheet; render(true); break;   // (CIRCUIT, OPEN ROADS)
       case 'kkatlas': kkSel = null; sheet = null; if (!dolina()) render(true); break;   // (‹ of CIRCUIT and OPEN ROADS: the career's map; without it the title)
-      case 'kkev': kkSel = v || null; if (v && G.karieraVreme) G.karieraVreme(v); kkTab = 'info'; kkDiff = null; render(true); { const l = $('.sheet.krog', app); if (l) l.scrollTop = 0; } break;
+      case 'kkev': kkSel = v || null; if (v && G.karieraVreme) G.karieraVreme(v); kkTab = 'info'; render(true); { const l = $('.sheet.krog', app); if (l) l.scrollTop = 0; } break;
       case 'kktab': kkTab = v === 'proge' ? 'proge' : 'info'; render(true); break;
-      case 'kkdiff': kkDiff = Math.max(0, Math.min(3, +v || 0)); render(true); break;
       case 'kkgo': { const kv = kkV(), e = kv && kv.dogodki.find(x => x.id === v); if (!e) break;
-        if (G.karieraStart(v, e.izbiraDiff ? (kkDiff == null ? e.diff : kkDiff) : undefined)) { sheet = null; render(true); } break; }   // (locked: the game's toast says why)
+        if (G.karieraStart(v)) { sheet = null; render(true); } break; }   // (locked: the game's toast says why)
       case 'kstage': kStage = +v || 0; render(true); { const l = $('.sheet.kpot', app); if (l) l.scrollTop = 0; } break;
       case 'kcup': if (el.getAttribute('aria-disabled') === 'true') { G.karieraStart(v); break; } if (G.karieraStart(v)) { sheet = null; render(true); } break;   // (locked: the game's toast says why; started: the race)
       case 'riv': case 'tw': tw = k === 'riv' ? 'riv' : v; if (tw === 'riv' && !rivOf((curTrack() || {}).def || {})) break; sheet = twSheet; render(true); break;   // (the row's cells: their windows; Opponents: how many, 0..100)

@@ -17,8 +17,28 @@ try {
       sub: s ? (s.querySelector('.kp-prog b') || {}).textContent || '' : '', cards: s ? s.querySelectorAll('.kk-card').length : 0 }; });
   const menuClick = (sel) => page.evaluate((q) => document.getElementById('menu-host').shadowRoot.querySelector(q).click(), sel);
   const toMap = async () => { await page.click('[data-act="career"] >> visible=true'); await page.waitForTimeout(400); await page.click('[data-act="kpot"]'); await page.waitForFunction(() => window.MenuAtlas && MenuAtlas.isOpen(), null, { timeout: 30000 }); await page.waitForTimeout(800); };
+  // SCHOOL (17. 12.): its list (12 tasks, 4 stages, a START each); CIRCUIT before its stage 1 locked (3 tasks missing, TO SCHOOL)
+  const lst = () => page.evaluate(() => { const l = MenuAtlas.root() && MenuAtlas.root().querySelector('.atl-list'); return l ? { cls: l.className, rows: l.querySelectorAll('[data-sola]').length,
+    st: l.querySelectorAll('li.st').length, off: l.querySelectorAll('li.off').length, cta: !!l.querySelector('[data-solaopen]'), sub: (l.querySelector('header small') || {}).textContent } : null; });
+  const shot = process.env.POSNETKI;
   await toMap();
   T.check('the career map open', (await st()).atlas);
+  await page.evaluate(() => MenuAtlas.root().querySelector('[data-cap="school"]').click()); await page.waitForTimeout(500);   // (SCHOOL off the phone's first view: its capsule clicked as a tap would)
+  const sc = await lst();
+  T.check('SCHOOL tapped: its list, 12 tasks with START in 4 stages, ★ 0/12', sc && /atl-sola/.test(sc.cls) && sc.rows === 12 && sc.st === 4 && sc.sub === '★ 0/12', JSON.stringify(sc));
+  if (shot) await page.screenshot({ path: shot + '/sola-390.png' });
+  await page.evaluate(() => MenuAtlas.root().querySelector('[data-cap="circuit"]').click()); await page.waitForTimeout(500);
+  const zk = await lst();
+  T.check('CIRCUIT before SCHOOL stage 1: locked, its 3 tasks missing, TO SCHOOL; no sheet', zk && /atl-zaprt/.test(zk.cls) && zk.off === 3 && zk.cta && !(await st()).sheet, JSON.stringify(zk));
+  if (shot) await page.screenshot({ path: shot + '/krog-zaklenjen-390.png' });
+  await page.evaluate(() => MenuAtlas.root().querySelector('.atl-list [data-solaopen]').click()); await page.waitForTimeout(400);
+  T.check('TO SCHOOL: the SCHOOL list', /atl-sola/.test(((await lst()) || {}).cls || ''));
+  await page.evaluate(() => MenuAtlas.root().querySelector('[data-cap="openroads"]').click()); await page.waitForTimeout(400);
+  T.check('OPEN ROADS before stage 2: locked, 6 tasks missing', ((await lst()) || {}).off === 6);
+  // stages 1 and 2 driven: both open
+  await page.evaluate(() => { MenuAtlas.close(true); const c = JSON.parse(localStorage.getItem('tdgp-career')); c.pot.sola = [100, 100, 100, 75, 75, 50]; localStorage.setItem('tdgp-career', JSON.stringify(c)); });
+  await page.reload(); await ready();
+  await toMap();
   await page.click('[data-cap="openroads"]'); await page.waitForTimeout(500);
   const or = await st();
   T.check('OPEN ROADS tapped: its sheet, the map closed, 6 cups · 39 tracks · 78 races', or.sheet === 'cesta' && !or.atlas && /OPEN ROADS/.test(or.h) && or.sub === '6 cups · 39 tracks · 78 races' && or.cards === 6, JSON.stringify(or));

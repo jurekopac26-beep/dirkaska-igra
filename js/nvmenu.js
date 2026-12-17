@@ -186,7 +186,7 @@ const NVMenu = (function () {
   // the garages: their coloured floors (the ring, the way through it, its length and half width); HOME's box in the pit lane: round
   // its turntable
   function init(H3, o = {}) {
-    css(); carName = o.car || carName; list = [];
+    css(); carName = o.car || carName; onRec = o.onRecord || null; list = [];
     const add = (key, s) => { if (s && s.ring && s.Lg && MENUS[key]) list.push({ key, x: s.ring.x, z: s.ring.z, c: Math.cos(s.ring.hd), s: Math.sin(s.ring.hd), hl: s.Lg / 2 - 0.3, hw: s.half - 0.3 }); };
     for (const [k, s] of Object.entries(H3.st || {})) add(k, s);
     for (const [k, s] of Object.entries(H3.lic || {})) add(k, s);
@@ -275,7 +275,8 @@ const NVMenu = (function () {
   const setPlace = (l, i, place) => { best[l][i] = PLACE[place - 1]; save(); if (el && view) draw(); };   // (the tests: a task driven to 1st-4th)
   const setGarage = (k, i, place) => { (gbest[k] || (gbest[k] = []))[i] = PLACE[place - 1]; gsave(); if (el && view) draw(); };   // (the tests: a garage's challenge, 1st-4th)
   // a task driven (js/nvschool.js): its place kept if better than the best so far
-  function record(l, i, place) { const v = PLACE[place - 1]; if (best[l][i] == null || v > best[l][i]) { best[l][i] = v; save(); } }
+  let onRec = null;   // (the game's: the career keeps a road licence task's place too, SCHOOL on its map)
+  function record(l, i, place) { const v = PLACE[place - 1]; if (best[l][i] == null || v > best[l][i]) { best[l][i] = v; save(); } if (onRec) onRec(l, i, place); }
   const state = () => ({ at, open: !!el && el.style.display !== 'none', view: view && Object.assign({}, view), n: list.length });
   const floors = () => list.map(g => ({ key: g.key, x: g.x, z: g.z, h: Math.atan2(g.s, g.c) }));
   return { init, tick, close, on, setPlace, setGarage, state, floors, floorOf, MENUS, LIC };

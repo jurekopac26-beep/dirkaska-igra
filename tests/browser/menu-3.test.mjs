@@ -583,13 +583,13 @@ await menuTest('menu 3/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     await page.click('[data-act="kktab:proge"]'); await page.waitForTimeout(200);
     const asia = k.dogodki.find(e => e.id === 'k-asia');
     const tr = await ev(page, 'return root.querySelectorAll(".sheet.krog .kk-tr li").length;');
-    T.check('a cup: info with the difficulty to pick (4), Tracks one row a race', info.diff === 4 && info.tab === 'Info' && tr === asia.dirke.length && tr > 1, JSON.stringify({ info, tr }));
+    T.check('a cup: info, no difficulty to pick (17. 12.: once after SCHOOL, then Nastavitve), Tracks one row a race', info.diff === 0 && info.tab === 'Info' && tr === asia.dirke.length && tr > 1, JSON.stringify({ info, tr }));
     await page.click('[data-act="kktab:info"]'); await page.waitForTimeout(150);
-    await page.click('[data-act="kkdiff:0"]'); await page.waitForTimeout(150);
+    const dif = await page.evaluate(() => { const d = JSON.parse(localStorage.getItem('tdgp-settings') || '{}').difficulty; return Number.isInteger(d) ? d : 1; });
     await page.click('[data-act="kkgo:k-asia"]');
     const ok = await raceOn(page, asia.dirke[0].track).then(() => true).catch(() => false);
     const ch = await page.evaluate(() => JSON.parse(localStorage.getItem('tdgp-champ') || 'null'));
-    T.check('the difficulty picked (easy), the cup started: its championship with it, 22 drivers, its first race', ok && ch && ch.id === 'k-asia' && ch.diff === 0 && ch.n === 21, JSON.stringify({ ok, ch }));
+    T.check('the cup started with the setting\'s difficulty: its championship with it, 22 drivers, its first race', ok && ch && ch.id === 'k-asia' && ch.diff === dif && ch.n === 21, JSON.stringify({ ok, ch }));
     T.check('CIRCUIT: no page errors', !real(errors).length, real(errors).join(' | '));
     await ctx.close();
   }

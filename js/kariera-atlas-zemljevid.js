@@ -60,6 +60,7 @@
     if (cap.id === 'garage') { const n = a.avti | 0; return n + (n === 1 ? ' car' : ' cars'); }
     if (cap.id === 'raceweek') { const d = (8 - new Date().getDay()) % 7 || 7; return 'Ends in ' + d + ' d'; }   // (the week ends on Sunday night)
     if (cap.id === 'truck') { const d = o.view.mesta && o.view.mesta.depo; if (d) return '★ ' + (d.zvezdice | 0) + '/' + (d.max | 0); }   // (#1573: the depot's stars, KarieraMesta.depoView)
+    if (cap.id === 'school' && o.view.sola) return '★ ' + (o.view.sola.zvezdice | 0) + '/' + (o.view.sola.max | 0);
     if (cap.id === 'dealer') { const M = (typeof Core !== 'undefined' && (Core.MODELS || Core.CARS)) || window.CARS || [], n = M.filter(m => !m.retired).length; return n ? n + ' cars' : ''; }
     return cap.sub || '';
   }
@@ -82,7 +83,37 @@
     return '<button type="button" class="atl-cap' + (lk ? ' lk' : '') + (nx ? ' nx' : '') + (c.g ? ' gr' : '') + '" style="--c:' + c.c + '" data-cap="' + c.id + '" aria-label="' + esc(c.name + ', ' + subOf(c)) + '"><em style="background:' + (lk ? '#5b6678' : c.c) + '">' + IC[lk ? 'lock' : c.i] + '</em>' +
       '<span><b>' + esc(c.name) + '</b><small>' + esc(subOf(c)) + '</small></span>' + (nx ? '<i class="atl-nx">NEXT</i>' : '') + '</button>';
   }
+  // SCHOOL (17. 12.): the driving school's road licence, 12 tasks in 4 stages, in the same list; stage 1 opens CIRCUIT, stage 2 OPEN ROADS
+  const SOLA_ODPRE = { 1: 'opens CIRCUIT', 2: 'opens OPEN ROADS', 3: 'optional · stars', 4: 'optional · stars' };
+  const head = (c, sub) => '<header><em style="background:' + c.c + '">' + IC[c.i] + '</em><b>' + esc(c.name) + '</b><small>' + esc(sub) + '</small>' +
+    '<button type="button" class="atl-x" data-x aria-label="Close">×</button></header>';
+  function solaHtml(c) {
+    const S = o.view.sola; let rows = '';
+    for (const st of S.stopnje) {
+      rows += '<li class="st"><small>STAGE ' + st.n + ' · ' + SOLA_ODPRE[st.n] + ' · ' + st.done + '/' + st.of + (st.opravljena ? ' ✓' : '') + '</small></li>';
+      rows += S.naloge.filter(t => t.stopnja === st.n).map(t => '<li class="' + (t.done ? 'ok' : '') + '"><div><b>' + (t.i + 1) + '. ' + esc(t.en) + (t.done ? ' ✓' : '') + '</b><small>' + esc(t.opis) + '</small></div>' +
+        '<button type="button" class="go gold" data-sola="' + t.i + '">' + (t.done ? 'AGAIN' : 'START') + '</button></li>').join('');
+    }
+    return '<div class="atl-list atl-sola" role="dialog" aria-label="' + esc(c.name) + '">' + head(c, subOf(c)) + '<ol>' + rows + '</ol></div>';
+  }
+  // CIRCUIT or OPEN ROADS before its SCHOOL stage: what is still missing, a button to SCHOOL
+  const zaprt = (c) => { const S = o.view.sola, k = c.id === 'circuit' ? 'krog' : c.id === 'openroads' ? 'cesta' : null; return k && S && !S[k] ? S.manjka[k] : null; };
+  function zaprtHtml(c, m) {
+    const n = c.id === 'circuit' ? 1 : 2;
+    const rows = m.map(t => '<li class="off"><div><b>' + (t.i + 1) + '. ' + esc(t.en) + '</b><small>SCHOOL · Stage ' + t.stopnja + '</small></div><em>' + IC.lock + '</em></li>').join('');
+    return '<div class="atl-list atl-zaprt" role="dialog" aria-label="' + esc(c.name) + '">' + head(c, 'Locked') +
+      '<p>Opens after SCHOOL stage' + (n > 1 ? 's 1 and 2' : ' 1') + '. Still to do:</p><ol>' + rows + '</ol>' +
+      '<p class="atl-cta"><button type="button" class="go gold" data-solaopen>TO SCHOOL</button></p></div>';
+  }
+  // the difficulty picked once (after SCHOOL's stage 1 and the first race); later only in Nastavitve
+  function diffHtml() {
+    const t = o.view.tezavnost, C = { id: 'school', name: 'DIFFICULTY', i: 'cap', c: '#1e9e8e' };
+    return '<div class="atl-list atl-diff" role="dialog" aria-label="Difficulty">' + head(C, 'once, later in Settings') + '<p>How hard should your rivals drive?</p><ol>' +
+      t.izbire.map(d => '<li><div><b>' + esc(d.en.toUpperCase()) + '</b></div><button type="button" class="go gold" data-diff="' + d.diff + '">PICK</button></li>').join('') + '</ol></div>';
+  }
   function listHtml(c) {
+    if (c.id === 'school' && o.view.sola) return solaHtml(c);
+    const m = zaprt(c); if (m) return zaprtHtml(c, m);
     const ev = evsOf(c);
     const rows = ev.map(e => { const lk = e.stanje === 'zaklenjen'; return '<li class="' + (lk ? 'off' : '') + '"><div><b>' + esc(enName(e)) + '</b><small>' + esc(KIND[e.kind] || '') + ' · Stage ' + (e.stopnja | 0) + ' · ' + (e.zvezdice | 0) + '/3 ★</small></div>' +
       (lk ? '<em>' + IC.lock + '</em>' : '<button type="button" class="go gold" data-go="' + esc(e.id) + '">RACE</button>') + '</li>'; }).join('');
@@ -176,6 +207,10 @@
     if (R && R.over) { R.over.remove(); R.over = null; }
     if (R) R.owner = null;
   }
+  function diffOpen() {
+    shut(); const d = document.createElement('div'); d.className = 'atl-over'; d.innerHTML = diffHtml();
+    el.querySelector('.atl-ui').appendChild(d); R.over = d;
+  }
   function tap(c) {
     shut(); const d = document.createElement('div'); d.className = 'atl-over'; d.innerHTML = c.w ? listHtml(c) : listHtml(Object.assign({}, c, { w: 'x' }));
     el.querySelector('.atl-ui').appendChild(d); R.over = d;
@@ -183,7 +218,7 @@
   }
   // a capsule: its window if a PR hooked one (MenuAtlas.on: TRUCK DEPOT, AIRFIELD, #1573), the close view behind it; else the map's list
   function openCap(c) {
-    if (!acts[c.id]) return tap(c);
+    if (!acts[c.id] || zaprt(c)) return tap(c);
     shut(); acts[c.id]({ close: () => close(true), root: el, view: o.view });
     const ws = el ? el.querySelectorAll('.km-ovoj') : [], w = ws[ws.length - 1];   // (outside the career no window: no close view either)
     return w && hasNear(c.id) ? near(c.id, w, '.km-okno') : Promise.resolve();
@@ -227,6 +262,9 @@
     if (q('[data-close]')) return close(false);
     if ((b = q('[data-go]'))) return go(b.dataset.go);
     if (q('[data-x]')) return shut();
+    if ((b = q('[data-sola]'))) { const oo = o; if (oo && typeof oo.sola === 'function' && oo.sola(+b.dataset.sola) && el && o === oo) close(true); return; }
+    if (q('[data-solaopen]')) return openCap(CAPS.find(x => x.id === 'school'));
+    if ((b = q('[data-diff]'))) { if (o && typeof o.diff === 'function') o.diff(+b.dataset.diff); o.view.tezavnost = Object.assign({}, o.view.tezavnost, { ponudi: false, izbrana: true }); return shut(); }
     if ((b = q('[data-cap]'))) {
       const c = CAPS.find(x => x.id === b.dataset.cap); if (!c) return;
       openCap(c); return;
@@ -254,7 +292,7 @@
     const T3 = window.THREE, v = opts && opts.view;
     if (!T3 || !window.AtlasSvet || !v || !v.atlas || !opts.root) return false;
     o = opts;
-    try { build(T3); } catch (err) {
+    try { build(T3); if (v.tezavnost && v.tezavnost.ponudi) diffOpen(); } catch (err) {
       if (window.console) console.warn('[atlas]', err);
       const end = teardown(el, R); el = null; R = null; o = null;
       try { end(); } catch (_) { /* (the context already lost) */ }
