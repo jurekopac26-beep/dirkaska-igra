@@ -123,3 +123,7 @@ Slike: `C-lez-v15.png`, `C-pok-v15.png` (390), `C-pok-v15-360.png`, `C-pok-v15-4
 - Senca ob cesti je širša in temnejša. Skale so brez zrnatosti (manj šuma, mehkejše razpoke).
 - Izris: ležeče 13 klicev / 205 tisoč oglišč, pokončno 10 / 201 tisoč, brez napak.
 - Slike: `C-lez-v17.png`, `C-pok-v17.png` (in `-360`, `-430`). Ukaz: `DET=16 python3 var.py Cl` (pokončno `DET=16 PITCH=55 FOVK=1.5 … Cp`).
+
+## C v17b (17. 12.): brez ribnika in kupole
+- Po odločitvi »Odstrani oba« sta odstranjena ribnik ob GARAGE in zelena kupola levo od RACE OF THE WEEK. Na njunem mestu je travnik, drugo je kot v v17.
+- Slike: `C-lez-v17b.png`, `C-pok-v17b.png` (in `-360`, `-430`); ležeče 13 klicev / 205 tisoč oglišč, brez napak. Ukaz kot v17 (`DET=16`).

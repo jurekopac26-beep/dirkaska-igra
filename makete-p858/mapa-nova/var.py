@@ -554,3 +554,8 @@ if os.environ.get('DET')=='16':
       K.tr(-30, -16, 1); K.tr(30, -16, .9); K.pn(29, 18, .8);
     } },""")
   open(p,'w').write(s)
+if os.environ.get('DET')=='16':   # (v17b: uporabnik »Odstrani oba«: ribnik ob GARAGE in zelena kupola levo od RACE OF THE WEEK; na njunem mestu travnik)
+  p='js/kariera-atlas-svet.js';s=open(p).read()
+  for o in ["    { const p = W3(1230, 765); domes.push(", "    { const p = W3(652, 744); boxes.push("]:
+    assert s.count(o)==1,o; s=s.replace(o, o.replace("{ const p", "if (0) { const p"))
+  open(p,'w').write(s)
