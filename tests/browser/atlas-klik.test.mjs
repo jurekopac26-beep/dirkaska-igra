@@ -55,6 +55,11 @@ try {
   await page.click('[data-cap="circuit"]'); await page.waitForTimeout(500);
   const ci = await st();
   T.check('CIRCUIT tapped: its sheet, the map closed', ci.sheet === 'krog' && !ci.atlas && /CIRCUIT/.test(ci.h) && ci.cards > 5, JSON.stringify(ci));
+  // v25 (17. 12., the mock-up P862): upright its hero, ★ 0/98 and a tall card an event, each a START (the locked ones grey, none here)
+  { const v = await page.evaluate(() => { const s = document.getElementById('menu-host').shadowRoot.querySelector('.sheet.krog.v25'); if (!s) return null; const kv = s.querySelector('.kv');
+      return { vis: getComputedStyle(kv).display, h2: getComputedStyle(s.querySelector(':scope > h2')).display, hero: !!s.querySelector('.kv-hero .kv-3d'), st: (s.querySelector('.kv-est') || {}).textContent, cards: s.querySelectorAll('.kv-list .kv-card').length,
+        go: s.querySelectorAll('.kv-list button.kv-go').length, lk: s.querySelectorAll('.kv-list .kv-card.lkd .kv-go.need').length, h: s.querySelector('.kv-card').getBoundingClientRect().height }; });
+    T.check('CIRCUIT v25: the hero, ★ 0/98, ' + ci.cards + ' tall cards (START or a grey lock), the old header hidden', v && v.vis === 'block' && v.h2 === 'none' && v.hero && /0\/98/.test(v.st) && v.cards === ci.cards && v.go + v.lk === v.cards && v.h > 250, JSON.stringify(v)); }
   await menuClick('[data-act="kkatlas"]'); await page.waitForFunction(() => window.MenuAtlas && MenuAtlas.isOpen(), null, { timeout: 30000 }); await page.waitForTimeout(800);
   T.check('CIRCUIT\'s ‹: the map again', (await st()).atlas);
   await page.click('[data-cap="openroads"]'); await page.waitForTimeout(500);
