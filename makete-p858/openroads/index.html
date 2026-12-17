@@ -301,7 +301,8 @@ const spk=(p,w,h)=>{const lo=Math.min(...p),mx=(Math.max(...p)-lo)||1;const pts=
  return `<svg viewBox="0 0 ${w} ${h}" style="width:${w}px;height:${h}px"><polygon points="0,${h} ${pts} ${w},${h}" fill="rgba(143,240,176,.25)"/><polyline points="${pts}" fill="none" stroke="#8ff0b0" stroke-width="1.6" stroke-linejoin="round"/></svg>`};
 const vis=t=>{const v=EL[t];if(!v)return '';return `<span class="vis" title="višinomer">${spk(v[4].split('.').map(Number),62,16)}</span>`};
 const visC=e=>{const p=[];e.r.forEach(t=>{const v=EL[t];if(v)v[4].split('.').map(Number).forEach(y=>p.push(y+(v[0]||0)))});return p.length?`<span class="vis" title="višinomer">${spk(p,150,18)}</span>`:''};
-const races=e=>pl(e.r.length,'dirka','dirki','dirke','dirk');
+const isTT=e=>e.n==='Hill Climb Cup';
+const races=e=>isTT(e)?pl(e.r.length,'vožnja','vožnji','vožnje','voženj'):pl(e.r.length,'dirka','dirki','dirke','dirk');
 const flags=e=>[...new Set(e.r.map(t=>T[t][2]))];
 const ic=`<svg viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round"><path d="M9 28 15 4M23 28 17 4M16 10v3M16 17v4M16 24v3"/></svg>`;
 const LPI=`<svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 2.2h7.4a2.9 2.9 0 0 1 2.9 2.9v.6a2.6 2.6 0 0 1-2.6 2.6H9.6a1.6 1.6 0 0 0 0 3.2h1.6a1.6 1.6 0 0 1 0 3.2H4.2a2.7 2.7 0 0 1-2.7-2.7V4.9a2.7 2.7 0 0 1 2.7-2.7z"/><path d="M.6 7.6h2.8" stroke-width="1.5"/></svg>`;
@@ -316,10 +317,14 @@ const ico=e=>tr;
 const lock=`<svg width="16" height="18" viewBox="0 0 16 18"><rect x="1.5" y="7.5" width="13" height="9.5" rx="2.5" fill="#7f92ad"/><path d="M4.5 8V5.5a3.5 3.5 0 0 1 7 0V8" fill="none" stroke="#7f92ad" stroke-width="2.2"/></svg>`;
 const st=(n,m=3)=>{const one=(a,b)=>`${'★'.repeat(a)}<span class="o">${'★'.repeat(b)}</span>`;if(m<=3)return `<span class="stars">${one(n,m-n)}</span>`;let h='';for(let k=0;k<m;k+=10){const f=Math.max(0,Math.min(10,n-k));h+=`<i>${one(f,10-f)}</i>`}return `<span class="stars s10">${h}</span>`};
 const STN=e=>e.n==='World Cup'?20:3;
+const tsec=(t,n)=>T[t][3]/(70+n*8)*3600;
+const tfm=x=>{const mm=Math.floor(x/60),ss=x-mm*60;return mm+':'+(ss<10?'0':'')+ss.toFixed(1).replace('.',',')};
+const ttSum=(e,res)=>res.reduce((a,r,j)=>a+tsec(e.r[j],r[1]),0);
+const ttStars=res=>!res.length?0:res.every(r=>r[1]===3)?3:res.every(r=>r[1]>=2)?2:1;
 const cupSt=(i,e,kr)=>{const m=STN(e);if(!P30)return m>3?`<span class="st s10"><i>${'★'.repeat(10)}</i><i>${'★'.repeat(10)}</i></span>`:`<span class="st">${'★'.repeat(m)}</span>`;const p=CP[i]||{},n=e.r.length;
- if(p.done)return `${st(m,m)}<span class="done">KONČANO · 1. mesto</span>`;
+ if(p.done)return isTT(e)?`${st(ttStars(p.res),m)}<span class="done">KONČANO · ${tfm(ttSum(e,p.res))}</span>`:`${st(m,m)}<span class="done">KONČANO · 1. mesto</span>`;
  if(p.lock)return kr?st(0,m):`${st(0,m)}<span class="cond">Odklep: končaj 4 pokale (1/4)</span>`;
- if(p.n)return `${st(0)}<span class="pg"><i><b style="width:${p.n/n*100}%"></b></i>${p.n}/${n} dirk</span>`;return st(0,m)};
+ if(p.n)return `${st(0)}<span class="pg"><i><b style="width:${p.n/n*100}%"></b></i>${p.n}/${n} ${isTT(e)?'voženj':'dirk'}</span>`;return st(0,m)};
 const coin=`<svg viewBox="0 0 18 18"><circle cx="9" cy="9" r="7" fill="none" stroke="#ffc928" stroke-width="3"/></svg>`;
 const r50=x=>Math.round(x/50)*50,fmtc=x=>x.toLocaleString('en-US');
 const przT=(t,m)=>r50(m?300+110*T[t][3]:400+130*T[t][3]*LAPS[t]);
@@ -372,7 +377,14 @@ const carView=c=>{const L=CARS[c];const nm=L[car%L.length];const pic=nm==='PICO 
  return `<div class="im">${pic?`<img src="c/pico-${PICO[col]}.webp" alt="">`:`<svg width="200" height="80" viewBox="0 0 200 80"><path d="M14 56c0-10 8-14 20-16l26-14c10-5 22-6 40-6 20 0 30 4 40 14l22 6c12 3 20 8 20 16v6H14z" fill="${PC[col]}"/><path d="M62 30l12-8h36c8 0 14 3 20 10z" fill="#bcd3ea" opacity=".9"/><circle cx="50" cy="62" r="12" fill="#2a3442"/><circle cx="150" cy="62" r="12" fill="#2a3442"/><circle cx="50" cy="62" r="5" fill="#c9d3df"/><circle cx="150" cy="62" r="5" fill="#c9d3df"/></svg>`}${P30&&!UNL.has(nm)?`<div class="lkc"><div>${lock} 25,000</div></div>`:''}</div>
  <div class="mn">${nm}</div><div class="dots">${PC.map((x,j)=>`<button data-col="${j}" class="${j===col?'on':''}" style="background:${x}" aria-label="Barva ${j+1}"></button>`).join('')}</div>`};
 const CP_I=cp=>Object.keys(CP).find(k=>CP[k]===cp);
-const sez=(e,cp,n)=>{const res=cp&&cp.res||[];const tot=res.reduce((a,r)=>a+ptsOf(r[0]),0);
+// Hill Climb Cup = kronometer: sam na čas, brez tekmecev; čas po vzoru kronometrske kartice (zvezdice 1–3 → hitrost 78/86/94 km/h)
+const sezTT=(e,cp,n)=>{const res=cp&&cp.res||[];const odig=res.length;const sum=ttSum(e,res);const zv=res.reduce((a,r)=>a+r[1],0);
+ const cst=ttStars(res);
+ return `<div class="sez"><h3>Kronometer · sam na čas<small>vožnja ${cp&&cp.done?n:Math.min(odig+1,n)}/${n}</small></h3>
+ <div class="tot"><div><b>${odig?tfm(sum):'—'}</b>čas</div><div><b>${zv}/${3*n}</b>★</div><div><b>${odig}/${n}</b>voženj</div></div>
+ Zvezdice pokala:<div class="zv">${[['vse zlato',3],['vsaj srebro',2],['vse vožnje',1]].map(([z,k])=>`<span class="${cp&&cp.done&&cst===k?'me':''}">${z} <i>${k}★</i></span>`).join('')}</div>
+ <div class="tp">Brez tekmecev: voziš sam na čas, vožnje gredo po vrsti od 1. naprej. Na vsaki vožnji dobiš 3★ za zlati, 2★ za srebrni in 1★ za bronasti čas. Šteje skupni čas vseh voženj.</div></div>`};
+const sez=(e,cp,n)=>{if(isTT(e))return sezTT(e,cp,n);const res=cp&&cp.res||[];const tot=res.reduce((a,r)=>a+ptsOf(r[0]),0);
  const odig=res.length;let mesto=0;if(odig){const ld=LEAD[CP_I(cp)];mesto=cp.done?1:(ld&&ld>tot?2:1)}
  return `<div class="sez"><h3>Prvenstvo · ${NTEK} tekmovalcev<small>dirka ${cp&&cp.done?n:Math.min(odig+1,n)}/${n}</small></h3>
  <div class="tot"><div><b>${tot}</b>točk skupaj</div><div><b>${mesto?mesto+'.':'—'}</b>mesto / ${NTEK}</div><div><b>${odig}/${n}</b>dirk</div></div>
@@ -384,10 +396,10 @@ const show=i=>{const e=E[i],c=C[cc(e)];const sky=`--s1:${c[2]};--s2:${c[3]}`;sel
  const P=plan(e);const cp=CP[i];const rows=()=>P.map((p,j)=>{const t=p.t,d=T[t];const pl0=cp&&cp.res&&cp.res[j];const nx=cp?(!cp.done&&!cp.lock&&(cp.n||0)===j):j===0;return `<li class="${nx?' nx':''}" data-t="${j}"><div class="th tm" style="${sky}"><img src="k3/${t}.webp" alt=""><div class="n">${j+1}</div></div>
    <div><div class="tn"><div class="flag"><img src="f/${d[2]}.svg" alt=""></div><span>${d[0]}, ${d[1]}</span></div>
    <div class="tl"><b class="tlk">${LPI}${vz(t)?'1 vožnja':pl(p.l,'krog','kroga','krogi','krogov')}</b> × ${kmf(d[3])} km</div><div class="bx">${wx(t)}</div>${vis(t)}</div>
-   <div class="rs">${pl0?`<div class="best">${pl0[0]}. mesto</div><div class="pts">${ptsOf(pl0[0])} t</div>`:nx?`<div class="nxt">na vrsti</div><div class="pts no">—</div>`:`<div class="pts no">—</div>`}<div class="kt">${kmf(p.k)} km</div><div class="mn">${mn(e,p.k)}</div></div></li>`}).join('');
+   <div class="rs">${pl0?isTT(e)?`<div class="best">${tfm(tsec(t,pl0[1]))}</div><div class="pts">${'★'.repeat(pl0[1])}</div>`:`<div class="best">${pl0[0]}. mesto</div><div class="pts">${ptsOf(pl0[0])} t</div>`:nx?`<div class="nxt">na vrsti</div><div class="pts no">—</div>`:`<div class="pts no">—</div>`}<div class="kt">${kmf(p.k)} km</div><div class="mn">${mn(e,p.k)}</div></div></li>`}).join('');
  const hd=`Avti: <span class="cls" style="--c:${c[1]}">razred: odprto</span>`;
  const CAR=`<div class="car"><div class="hd">${hd}<span class="own">${P30?`odklenjeni ${CARS.Mali.filter(x=>UNL.has(x)).length}/${CARS.Mali.length}`:'tvoj avto'}</span></div><div class="pick"><button class="ar" data-d="-1" aria-label="Prejšnji avto">${arw(0)}</button><div class="cv" id="cv">${carView('Mali')}</div><button class="ar" data-d="1" aria-label="Naslednji avto">${arw(1)}</button></div></div>`;
- const INF=`<div class="inf"><div class="ir"><span>Nagrada zmagovalca</span><b class="cn">${cp&&cp.done?'✓':coin} ${fmtc(przC(e))}</b></div><div class="ir"><span>Vreme</span>${wxC(e)}</div><div class="ir"><span>Višinomer</span>${visC(e)}</div><div class="ir"><span>Skupaj</span><em>${kmf(km(e))} km · ${mn(e,km(e))}</em></div></div>`;
+ const INF=`<div class="inf"><div class="ir"><span>${isTT(e)?'Nagrada za zlato':'Nagrada zmagovalca'}</span><b class="cn">${cp&&cp.done?'✓':coin} ${fmtc(przC(e))}</b></div><div class="ir"><span>Vreme</span>${wxC(e)}</div><div class="ir"><span>Višinomer</span>${visC(e)}</div><div class="ir"><span>Skupaj</span><em>${kmf(km(e))} km · ${mn(e,km(e))}</em></div></div>`;
  S.innerHTML=`<div class="pn" style="--c:${c[1]}" role="dialog" aria-modal="true" aria-label="${e.n}">
   <div class="ph2">${art(e)}<div class="top">${fls(e,6)}</div><button class="bk2" id="bk2" aria-label="Nazaj na zemljevid kariere"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="x" id="x" aria-label="Zapri">×</button>
    <div class="pt"><div class="ln"></div><div><div class="nm"><span class="cupi">${tr}</span>${e.n}</div>
