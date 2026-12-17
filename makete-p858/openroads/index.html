@@ -280,7 +280,7 @@ const lapsOf=L=>{let l=Math.max(1,Math.round(5*V/L));while(l>1&&l*L/V>7)l--;whil
 const lapsW=L=>L/V>=7?1:Math.ceil(7/(L/V));
 // 17. 12. (uporabnik): krožne so samo nring, hakone, livorno; vse druge so open: true (start → cilj) = vedno 1 vožnja
 const KROZ=new Set(['nring','hakone','livorno']);const vz=t=>!KROZ.has(t);
-const plan=e=>{const W=e.n==='World Cup';return e.r.map(t=>{const L=T[t][3],l=W?lapsW(L):vz(t)?1:lapsOf(L);return {t,l,k:l*L}})};
+const plan=e=>{const W=e.n==='World Cup';return e.r.map(t=>{const L=T[t][3],l=vz(t)?1:W?lapsW(L):lapsOf(L);return {t,l,k:l*L}})};
 const km=e=>plan(e).reduce((a,p)=>a+p.k,0);
 const kmf=x=>(Math.round(x*100)/100).toFixed(2).replace(/\.?0+$/,'').replace('.',',');
 const cupGo=(i,e)=>{const c=P30&&CP[i],t=km(e);if(c&&c.done)return `ZNOVA <span class="dt">·</span> <span class="km">${kmf(t)} km</span>`;if(c&&c.n){const d=plan(e).slice(0,c.n).reduce((a,p)=>a+p.k,0);return `NADALJUJ <span class="dt">·</span> <span class="km">${kmf(d)} km / ${kmf(t)} km</span>`}return `START <span class="dt">·</span> <span class="km">${kmf(t)} km</span>`};
