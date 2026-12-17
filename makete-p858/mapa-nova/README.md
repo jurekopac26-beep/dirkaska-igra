@@ -160,3 +160,8 @@ Slike: `C-lez-v15.png`, `C-pok-v15.png` (390), `C-pok-v15-360.png`, `C-pok-v15-4
 - Vsaka kapsula je sredinsko nad svojim drogom, drog stoji na strehi elementa (OPEN ROADS na koči, ne več ob reki; POLICE, RALLY in ostali poravnani).
 - STREET RACE je prestavljen na spodnjo svetlejšo cesto (diagonalno med STREET RACE in SCHOOL, čez drugi most); drog stoji na cesti.
 - Ležeča in pokončna 360/390/430 brez prekrivanja; izrezi vsake kapsule z elementom: `C-v21-napisi.png`.
+
+## C v22 (17. 12.) — napisi nad elementi, širša serpentina
+- Na osnovi v21 + v21b: vsaka kapsula sredinsko nad svojim elementom, drog na strehi; STREET RACE nad spodnjo svetlejšo cesto (čez drugi most), drog na cesti.
+- Serpentina k OPEN ROADS rahlo širša (polširina .78 → .98), bolje vidna.
+- Slike: `C-lez-v22.png`, `C-pok-v22.png` (-360, -430), `C-v22-napisi.png`. Brez prekrivanja; klici 13/10, oglišča ~460k.

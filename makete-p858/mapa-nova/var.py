@@ -795,3 +795,7 @@ if os.environ.get('DET')=='16' and os.environ.get('V20')!='1':
   R("m.el.style.setProperty('--dx', ((DX[m.c.id] || 0) * sc).toFixed(1) + 'px');",
     "if (!m.w) { const e0 = m.el.querySelector('em'); m.w = m.el.offsetWidth; m.e2 = e0 ? e0.offsetWidth / 2 : 0; } m.el.style.setProperty('--dx', (-(m.w - m.e2) / 2 + (window.__DX && __DX[m.c.id] || 0) * sc).toFixed(1) + 'px');   // (v21b: the capsule's middle over its pin)")
   open(p,'w').write(s)
+# 17. 12. (v22): serpentina k OPEN ROADS rahlo širša (bolje vidna)
+if os.environ.get('DET')=='16' and os.environ.get('V20')!='1':
+  p='js/kariera-atlas-svet.js';s=open(p).read();o="{ w: .78, c: 'gora',";assert s.count(o)==1
+  open(p,'w').write(s.replace(o,"{ w: "+os.environ.get('GW','.98')+", c: 'gora',"))
