@@ -155,3 +155,8 @@ Slike: `C-lez-v15.png`, `C-pok-v15.png` (390), `C-pok-v15-360.png`, `C-pok-v15-4
 - Mreža terena je gostejša (1008 stolpcev, korak 2 v pasu z gorami): 13 klicev in 460 tisoč oglišč v ležečem pogledu, 10 klicev v pokončnem (meja je okrog 300 klicev in 900 tisoč oglišč).
 - Slike: `C-lez-v21.png`, `C-pok-v21.png` (-360, -430), `C-v21-elementi.png`, `C-v21-ceste.png` (približani izrezi ovinkov, stikov, mostov in krožišč; levo v20, desno v21).
 - Odprto: v najostrejših gorskih ovinkih OPEN ROADS je cesta z nizkega pogleda nekoliko tanjša (vodoravna polica na strmem pobočju). Če jo želite bolj vidno, lahko cesto rahlo razširim.
+
+### v21b — napisi nad elementi
+- Vsaka kapsula je sredinsko nad svojim drogom, drog stoji na strehi elementa (OPEN ROADS na koči, ne več ob reki; POLICE, RALLY in ostali poravnani).
+- STREET RACE je prestavljen na spodnjo svetlejšo cesto (diagonalno med STREET RACE in SCHOOL, čez drugi most); drog stoji na cesti.
+- Ležeča in pokončna 360/390/430 brez prekrivanja; izrezi vsake kapsule z elementom: `C-v21-napisi.png`.

@@ -778,3 +778,20 @@ if os.environ.get('DET')=='16' and os.environ.get('V20')!='1':
       x.fillStyle = g1; x.fillRect(X0, 0, 26, 64); for (let i = 0; i < 120; i++) { x.fillStyle = i % 2 ? 'rgba(130,120,98,.6)' : 'rgba(196,188,166,.6)'; x.fillRect(X0 + 6 + hash(i, 13) * 6, hash(i, 17) * 62, 1.2, 1.2); } }
     const t = new T3.CanvasTexture(c); t.wrapT""")
   open(p,'w').write(s)
+import json
+# 17. 12. (v21b): napisi točno nad svojim elementom (kapsula sredinsko nad drogom, drog na strehi elementa),
+# STREET RACE nad spodnjo svetlejšo cesto (proga čez drugi most), drog na cesti
+if os.environ.get('DET')=='16' and os.environ.get('V20')!='1':
+  p='js/kariera-atlas-svet.js';s=open(p).read()
+  st=json.loads(os.environ.get('ST','null')) or {'Cl':(800,577),'Cp':(800,577)}.get(ARG)
+  if st:
+    s,n=re.subn(r"\{ id: 'street', u: \d+, v: \d+",lambda m:"{ id: 'street', u: %d, v: %d"%tuple(st),s);assert n==1
+  open(p,'w').write(s)
+  p='js/kariera-atlas-zemljevid.js';s=open(p).read()
+  def R(o,n,c=1):
+    global s
+    assert s.count(o)==c,(s.count(o),o); s=s.replace(o,n)
+  R("const OFS = { openroads: [-63, 71], street: [0, 21] };","const OFS = { openroads: [-25, 23] };   // (v21b: every pin on its own element; OPEN ROADS on the hut's roof)")
+  R("m.el.style.setProperty('--dx', ((DX[m.c.id] || 0) * sc).toFixed(1) + 'px');",
+    "if (!m.w) { const e0 = m.el.querySelector('em'); m.w = m.el.offsetWidth; m.e2 = e0 ? e0.offsetWidth / 2 : 0; } m.el.style.setProperty('--dx', (-(m.w - m.e2) / 2 + (window.__DX && __DX[m.c.id] || 0) * sc).toFixed(1) + 'px');   // (v21b: the capsule's middle over its pin)")
+  open(p,'w').write(s)
