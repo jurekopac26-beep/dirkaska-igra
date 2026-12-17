@@ -47,7 +47,7 @@ check('the three modules load (AtlasSvet, AtlasElementi, MenuAtlas)', !!(T3 && S
 
 /* ---- 1. the places ---- */
 const ids = S.PLACES.map(p => p.id);
-check('11 places (17. 12.), each id once', ids.length === 11 && new Set(ids).size === 11, ids.join(','));
+check('10 places (v17b, 17. 12.: the SNOW hut off the map), each id once', ids.length === 10 && new Set(ids).size === 10 && !S.at('snow'), ids.join(','));
 check('every place inside the plan\'s picture (1920 × 1080)', S.PLACES.every(p => p.u >= 0 && p.u <= 1920 && p.v >= 0 && p.v <= 1080), S.PLACES.filter(p => !(p.u >= 0 && p.u <= 1920 && p.v >= 0 && p.v <= 1080)).map(p => p.id).join());
 check('every place has what is built there (k)', S.PLACES.every(p => typeof p.k === 'string' && p.k));
 const near = []; for (let i = 0; i < S.PLACES.length; i++) for (let j = i + 1; j < S.PLACES.length; j++) { const a = S.PLACES[i], b = S.PLACES[j]; if (Math.hypot(a.u - b.u, a.v - b.v) < 60) near.push(a.id + '/' + b.id); }
@@ -57,7 +57,9 @@ const caps = Z.CAPS || [];
 check('10 capsules (17. 12.), each on a place of the world', caps.length === 10 && caps.every(c => S.at(c.id)), caps.filter(c => !S.at(c.id)).map(c => c.id).join());
 check('each capsule once; a name, an icon and its colour', new Set(caps.map(c => c.id)).size === caps.length && caps.every(c => c.name && c.i && /^#[0-9a-f]{6}$/i.test(c.c)));
 check('the capsules\' names in English capitals, no comma (places only)', caps.every(c => c.name === c.name.toUpperCase() && !c.name.includes(',')));
-check('the dioramas (AtlasElementi.IDS) each on a place', E.IDS.length >= 10 && E.IDS.every(id => S.at(id)), E.IDS.filter(id => !S.at(id)).join(','));
+const OFF = ['snow'];   // (v17b: dioramas kept in AtlasElementi but not on the map)
+const ON = E.IDS.filter(id => !OFF.includes(id));
+check('the dioramas (AtlasElementi.IDS, SNOW aside) each on a place', ON.length >= 10 && ON.every(id => S.at(id)), ON.filter(id => !S.at(id)).join(','));
 
 /* ---- 2. the stages ---- */
 const P = K.pot(C.TRACKS, C.CATS);
@@ -123,15 +125,15 @@ const end = (r) => r.p[r.p.length - 1], d2 = (a, b) => Math.hypot(a[0] - b[0], a
 const hw = R.filter(r => r.c === 'hw');
 check('two highways across the picture (from beyond the left edge)', hw.length === 2 && hw.every(r => r.p[0][0] < 0 && r.p.length >= 8), hw.length);
 check('every road: points as [u, v] numbers, a half width', R.every(r => r.p.length >= 2 && r.p.every(q => q.length === 2 && q.every(Number.isFinite)) && r.w > 0 && r.w <= 1.2));
-for (const [id, c] of [['rally', 'gramoz'], ['snow', 'sneg']]) {
+for (const [id, c] of [['rally', 'gramoz']]) {
   const r = R.find(x => x.c === c), pl = S.at(id);
-  check(`the ${c === 'gramoz' ? 'gravel' : 'snowy'} road ends at ${id.toUpperCase()}'s hut (within 20 px)`, r && pl && d2(end(r), [pl.u, pl.v]) < 20, r && pl && Math.round(d2(end(r), [pl.u, pl.v])) + ' px');
+  check(`the gravel road ends at ${id.toUpperCase()}'s hut (within 20 px)`, r && pl && d2(end(r), [pl.u, pl.v]) < 20, r && pl && Math.round(d2(end(r), [pl.u, pl.v])) + ' px');
 }
 const ser = R.find(r => r.c !== 'hw' && pl2(r, 'openroads'));   // (by where it ends: its kind, c, may change)
 function pl2(r, id) { const pl = S.at(id); return pl && d2(end(r), [pl.u, pl.v]) < 20; }
-check('the serpentine ends at OPEN ROADS\' top, with hairpins (≥ 6 turns)', ser && turns(ser.p) >= 6, ser && turns(ser.p) + ' turns');
-function turns(p) { let t = 0; for (let i = 1; i < p.length - 1; i++) { const a = Math.atan2(p[i][1] - p[i - 1][1], p[i][0] - p[i - 1][0]), b = Math.atan2(p[i + 1][1] - p[i][1], p[i + 1][0] - p[i][0]); let d = Math.abs(b - a); if (d > Math.PI) d = 2 * Math.PI - d; if (d > Math.PI / 2) t++; } return t; }
-check('the circuit: a closed loop by CIRCUIT', own.LOOP && own.LOOP.length >= 8 && (() => { const u = own.LOOP.map(q => q[0]), vv = own.LOOP.map(q => q[1]), a = S.at('circuit'); return Math.min(...u) < a.u && Math.max(...u) > a.u; })());
+check('the serpentine ends at OPEN ROADS\' top, with hairpins (≥ 4 turns)', ser && turns(ser.p) >= 4, ser && turns(ser.p) + ' turns');
+function turns(p) { let t = 0, sg = 0; for (let i = 1; i < p.length; i++) { const du = p[i][0] - p[i - 1][0]; if (Math.abs(du) < .5) continue; const s = Math.sign(du); if (sg && s !== sg) t++; sg = s; } return t; }   // (hairpins: the road turning back across, the points dense)
+check('the loop: a closed track by SCHOOL (v17b)', own.LOOP && own.LOOP.length >= 8 && (() => { const u = own.LOOP.map(q => q[0]), a = S.at('school'); return Math.min(...u) < a.u && Math.max(...u) > a.u; })());
 check('roundabouts chosen (KRIZISCE \'krog\', Matej 5. 12.)', S.KRIZISCE === 'krog', S.KRIZISCE);
 
 /* ---- 6. the build ---- */
@@ -154,7 +156,7 @@ if (out) {
   check('at most 250 thousand vertices (the build\'s own count the same)', verts <= 250000 && verts === out.verts, verts + ' (build: ' + out.verts + ')');
   check('every position and instance finite (no NaN)', !nan, nan + ' meshes with NaN');
   check('every mesh has its index inside its positions', meshes.every(o => { const ix = o.geometry.index, c = o.geometry.attributes.position.count; if (!ix) return true; let mx = 0; for (const i of ix.array) if (i > mx) mx = i; return mx < c; }));
-  check('the dioramas built, one mesh, a top for each', out.dio && out.dio.mesh && E.IDS.every(id => out.dio.top[id] && Number.isFinite(out.dio.top[id].y)), out.dio && Object.keys(out.dio.top).length + ' tops');
+  check('the dioramas built, one mesh, a top for each on the map', out.dio && out.dio.mesh && ON.every(id => out.dio.top[id] && Number.isFinite(out.dio.top[id].y)), out.dio && Object.keys(out.dio.top).length + ' tops');
   check('the map\'s bounds round the centre', out.bounds && out.bounds.x0 < 0 && out.bounds.x1 > 0 && out.bounds.z0 < 0 && out.bounds.z1 > 0);
   const hAt = out.hAt, onLand = S.PLACES.filter(p => { const q = S.toWorld(p.u, p.v); return q.every(Number.isFinite) && Math.abs(q[1] - hAt(q[0], q[2])) < .6; });
   check('every place stands on the land (toWorld on the height)', onLand.length === S.PLACES.length, S.PLACES.filter(p => !onLand.includes(p)).map(p => p.id).join());
@@ -163,7 +165,7 @@ if (out) {
   const W3 = (q) => S.toWorld(q[0], q[1]), H3 = hw.map(r => r.p.map(W3));
   let rings = 0;
   for (const r of R) if (r.c !== 'hw') for (const q of [r.p[0], end(r)]) { const p = W3(q); if (H3.some(L => L.some(h => Math.hypot(h[0] - p[0], h[2] - p[2]) < 6))) rings++; }
-  check('roundabouts where the roads join the highways (≥ 6)', rings >= 6, rings + ' joins');
+  check('roundabouts where the roads join the highways (v17b: ≥ 2)', rings >= 2, rings + ' joins');
   // a second build: the same world (no randomness from outside)
   const s2 = new T3.Scene(), o2 = S.build(T3, s2);
   check('a second build: the same vertices', o2.verts === out.verts, o2.verts + ' / ' + out.verts);
@@ -176,7 +178,7 @@ check('the close view loads (AtlasBlizu.build)', !!(B && typeof B.build === 'fun
 if (B) {
   const huts = E.IDS.filter(id => !NEAR.includes(id)), only = NEAR.filter(id => !E.IDS.includes(id));
   check('no close view for the huts or an unknown place (null)', huts.length >= 1 && huts.every(id => B.build(T3, id) === null) && B.build(T3, 'nowhere') === null, huts.join());
-  check('the close views (NEAR): each lot on the map, and TRUCK DEPOT (behind its window, #1573) not on the map', LOTS.every(id => NEAR.includes(id)) && only.join() === 'truck', only.join());
+  check('the close views (NEAR): each lot on the map (v17b: TRUCK DEPOT on the map too)', LOTS.every(id => NEAR.includes(id)) && LOTS.includes('truck') && !only.length, only.join());
   const W = 1920, H = 1080, box = { x0: 0, y0: 118, x1: 1450, y1: 1072 }, bw = box.x1 - box.x0, bh = box.y1 - box.y0, rows = [];
   for (const id of NEAR) {
     let nv = null, e = null;

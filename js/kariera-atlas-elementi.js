@@ -929,7 +929,7 @@
   }
   /* ---- the places, each as its picture ---- (w, d: the slab in metres; s: the scale into the world; cam: the picture's view, the azimuth) */
   const EL = {
-    police: { w: 46, d: 36, nw: 50, nd: 44, az: 45, pitch: 36, sun: [.3, .85, 1.25, 1.9, .95, 1.2, 1.5, 0xd8e4f6], th: .22, f(K, v) {
+    police: { s: .4, w: 46, d: 36, nw: 50, nd: 44, az: 45, pitch: 36, sun: [.3, .85, 1.25, 1.9, .95, 1.2, 1.5, 0xd8e4f6], th: .22, f(K, v) {
       if (v === 1) return policeNear(K);   // (the close view: its own, as its plan's picture; nw, nd, az, pitch, sun, th: as the picture)
       K.ar(-15, 4, 16, 28, LAWN); K.ar(4, 3, 30, 30, ASPH); K.ar(-14, 12, 14, 10, DLAWN);
       K.bx(-4, 0, -9, 22, 10.5, 11, WH, STEEL); K.bx(-4, 10.5, -9, 22.6, .9, 11.6, BLUE);
@@ -946,7 +946,7 @@
       if (v !== 3) { K.car(-6, 11, .2, CAR[0]); K.car(5, 9, .2, CAR[0]); K.car(-9, -1, .3, CAR[1]); K.car(9, 13, .3, CAR[3]); K.van(0, 15, .25, WH); K.lamp(-20, 2); K.lamp(-1, 2, 7); }
       K.fence(-23, 18, 23, 18); K.fence(23, 18, 23, -18); K.tr(-21, -12, 1.1); K.tr(16, 16, .9); K.tr(-21, 16, .7);
     } },
-    dealer: { w: 46, d: 30, nw: 40, nd: 30, az: 0, pitch: 30, sun: [-.3, .7, 1.6, 1.9, .95, 1.2, 1.5, 0xd8e4f6], th: .22, f(K, v) {
+    dealer: { s: .4, w: 46, d: 30, nw: 40, nd: 30, az: 0, pitch: 30, sun: [-.3, .7, 1.6, 1.9, .95, 1.2, 1.5, 0xd8e4f6], th: .22, f(K, v) {
       if (v === 1) return dealerNear(K);   // (the close view: its own, as its plan's picture; nw, nd, az, pitch, sun, th: as the picture)
       K.ar(0, 6, 46, 18, LPAVE); for (let i = 0; i < 8; i++) K.ar(-20 + i * 6, 6, .1, 18, PAVE, .05);
       K.bx(-2, 0, -7, 36, 7, 14, LGLS, LPAVE); K.bx(-2, 7, -7, 36.4, 1.2, 14.4, WH, LPAVE); K.bx(-2, 6.2, -7, 36.5, 1, 14.5, TEAL, LPAVE);
@@ -958,7 +958,7 @@
       if (v !== 3) { K.bx(-12, 0, 3, 2.4, .5, .5, WOOD); K.bx(-2, 0, 3, 2.4, .5, .5, WOOD); for (let i = 0; i < 3; i++) K.lamp(-6 + i * 9, 13, 7); }
       K.tr(-20, -17, 1.3); K.tr(4, -17, 1.1);
     } },
-    school: { w: 52, d: 38, nw: 52, nd: 48, az: 45, pitch: 30, sun: [.3, .85, 1.25, 1.9, .95, 1.2, 1.5, 0xd8e4f6], th: .22, f(K, v) {
+    school: { s: .4, w: 52, d: 38, nw: 52, nd: 48, az: 45, pitch: 30, sun: [.3, .85, 1.25, 1.9, .95, 1.2, 1.5, 0xd8e4f6], th: .22, f(K, v) {
       if (v === 1) return schoolNear(K);   // (the close view: its own, as its plan's picture; nw, nd, az, pitch, sun, th: as the picture)
       K.ar(-4, 0, 44, 30, ASPH); K.ar(-18, 2, 14, 8, PAVE); K.ar(4, 12, 30, 14, LAWN);
       K.cy(4, 0, 10, 9, .08, DASPH, 20); K.ring(4, .1, 10, 9, 10, 20, (i) => i % 2 ? PURP : WH); for (let i = 0; i < 10; i++) { const a = i / 10 * PI * 2; K.lathe(4 + Math.cos(a) * 5, .1, 10 + Math.sin(a) * 4, [[.3, 0], [0, .8]], 4, [.95, .5, .2]); }
@@ -969,11 +969,11 @@
       if (v !== 3) { K.van(-14, -13, .2, WH); K.car(-8, -11, .2, CAR[0]); K.car(-3, -10, .2, CAR[3]); K.car(-20, 2, .3, SBLUE); K.car(3, 9, .5, WH); K.car(18, 4, 0, CAR[1]); K.lamp(-6, -4); K.lamp(-6, 6); }
       K.fence(-26, 19, 26, 19); K.fence(-26, 19, -26, -19); K.tr(-6, -18, 1.2); K.tr(-1, -18, 1); K.tr(22, 2, 1.1); K.tr(24, -5, 1); K.tr(14, 16, .9);
     } },
-    raceweek: { w: 60, d: 38, az: 43, dx: 6.5, s: .36, nw: 60, nd: 44, pitch: 25, sun: [.85, .25, 1.1, 1.9, .95, 1.2, 1.5, 0xd8e4f6], th: .22, f(K, v) {   // (the plan: a white vaulted hall end on, the paddock, the screen, a tower on the right; nw, nd, pitch, sun, th: the close view as its picture)
+    raceweek: { w: 60, d: 38, az: 43, dx: 6.5, s: .44, nw: 60, nd: 44, pitch: 25, sun: [.85, .25, 1.1, 1.9, .95, 1.2, 1.5, 0xd8e4f6], th: .22, f(K, v) {   // (the plan: a white vaulted hall end on, the paddock, the screen, a tower on the right; nw, nd, pitch, sun, th: the close view as its picture)
       if (v === 1) return raceWeekNear(K);
       K.ar(0, 0, 58, 36, LPAVE); K.ar(-2, 6, 20, 8, ASPH); K.ar(-20, 12, 14, 10, LAWN); K.ar(14, 14, 14, 8, DLAWN);
       K.rot(-19, -7, PI / 2, () => K.vault(-19, 0, -7, 18, 7.5, WH, 10, [.9, .91, .93], (i) => i % 3 ? WH : [.84, .86, .9]));
-      K.bx(-19, 0, 2.1, 7, 4.8, .2, [.3, .32, .38]); K.bx(-19, 4.8, 2.1, 7.6, .5, .3, MAG);
+      K.bx(-19, 0, 2.1, 7, 4.8, .2, [.3, .32, .38]); for (let i = 0; i <= 14; i++) { const a = i / 14 * PI; K.bx(-19 + Math.cos(a) * 7.7, Math.sin(a) * 7.7 - .4, 2.25, 1.1, 1.1, .35, MAG); } K.bx(-19, 4.8, 2.1, 7.6, .5, .3, MAG);
       K.bx(6, 0, -7, 8, 3, 5, WH, PINK); K.bx(6, 1.2, -4.45, 6.6, 1.2, .1, GLS); K.bx(-4, 0, -9, 7, 2.6, 4, PINK, WH);
       K.bx(12, 0, -14, .5, 6, .5, DSTEEL); K.bx(12, 6, -14, 12, 7, .5, [.16, .17, .2]); K.bx(10, 7, -13.7, 5, 5, .1, PINK); K.bx(15, 7.4, -13.7, 3.6, 1, .1, PINK); K.bx(15, 9, -13.7, 3.6, 1, .1, WH); K.bx(15, 10.6, -13.7, 3.6, 1, .1, PINK);
       for (const x of [4, 20]) { K.bx(x, 0, -14, .15, 12, .15, STEEL); for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) K.bx(x + .3 + i * .7, 9 + j * .8, -14, .7, .8, .05, (i + j) % 2 ? WH : [.1, .1, .12]); }
@@ -1011,7 +1011,7 @@
       }
       K.tr(-44, 13, .8); K.pn(44, 13, .8); K.tr(30, 14.5, .9); K.tr(-26, -15.5, .8); K.pn(26, -16, .7);
     } },
-    garage: { w: 42, d: 32, az: 45, s: .36, nw: 42, nd: 36, pitch: 24, sun: [.75, .55, .58, 1.9, .95, 1.2, 1.5, 0xd8e4f6], th: .22, f(K, v) {   // (nw, nd: the close view's slab; pitch, sun, th: as its picture)
+    garage: { w: 42, d: 32, az: 45, s: .44, nw: 42, nd: 36, pitch: 24, sun: [.75, .55, .58, 1.9, .95, 1.2, 1.5, 0xd8e4f6], th: .22, f(K, v) {   // (nw, nd: the close view's slab; pitch, sun, th: as its picture)
       if (v === 1) return garageNear(K);
       K.ar(-6, -2, 26, 18, LPAVE); K.ar(4, 10, 32, 10, LAWN); for (let i = 0; i < 5; i++) K.ar(-8 + i * 6, 10, 2.8, 10, DLAWN, .05);
       K.bx(-6, 0, -9, 16, 4.4, 7, OFF, PAVE); K.bx(-6, 3.8, -5.45, 16.2, .6, .2, YEL); K.bx(-6, .1, -5.4, 13, 3.4, .1, [.5, .5, .5]);
@@ -1025,10 +1025,10 @@
       for (const [x, z, s] of [[-16, -12, 1], [2, -18, 1.1], [8, -18, 1], [19, -8, 1.2], [8, 14, .7], [19, 2, .9]]) K.tr(x, z, s); K.pn(17, -14, .9);
     } },
     // the huts on top of the mountain roads (6. 12., A: ~1.6x the old hut; no slab: on the land, on a stone plinth)
-    rally: { w: 26, d: 20, az: 25, s: .38, dz: 1.5, hut: 1, f(K, v) {   // a guesthouse with a balcony
+    rally: { w: 26, d: 20, az: 25, s: .52, dz: 1.5, hut: 1, f(K, v) {   // a guesthouse with a balcony
       const ST = [.55, .53, .5];
-      K.bx(0, -6, -2, 13, 6.8, 9.4, ST); K.bx(0, .8, -2, 12.6, 2.6, 9, OFF); K.bx(0, 3.4, -2, 12.7, 2.8, 9.1, [.5, .33, .22]); K.gb(0, 6.2, -2, 14.4, 11, 4.6, ROOF, 0, [.5, .33, .22]);
-      K.bx(0, 8.4, -4, 2.4, 1.2, 1.6, ROOF); K.bx(-3, 9, -5.8, .9, 2.6, .9, DSTEEL);
+      K.bx(0, -6, -2, 13, 6.8, 9.4, ST); K.bx(0, .8, -2, 12.6, 2.6, 9, OFF); K.bx(0, 3.4, -2, 12.7, 2.8, 9.1, [.5, .33, .22]); K.gb(0, 6.2, -2, 14.4, 11, 4.6, [.74, .25, .17], 0, [.5, .33, .22]);
+      K.bx(0, 8.4, -4, 2.4, 1.2, 1.6, [.74, .25, .17]); K.bx(-3, 9, -5.8, .9, 2.6, .9, DSTEEL);
       K.bx(0, 3.3, 3.2, 13, .25, 1.6, WOOD); K.bx(0, 3.55, 3.95, 13, .9, .12, WOOD);
       for (const x of [-4.5, -1.5, 1.5, 4.5]) { K.bx(x, 1.6, 2.72, 1.1, 1.3, .1, GLS); K.bx(x - .85, 1.6, 2.72, .45, 1.3, .1, [.3, .5, .3]); K.bx(x + .85, 1.6, 2.72, .45, 1.3, .1, [.3, .5, .3]);
         K.bx(x, 4.4, 2.72, 1.1, 1.2, .1, GLS); K.bx(x, 4.45, 3.9, 1.2, .3, .3, [.86, .36, .5]); }
@@ -1038,9 +1038,9 @@
         for (const [x, c] of [[-3, PINK], [-2.2, YEL], [-1.4, MAG]]) K.cy(x, 0, 6.5, .35, .6, c, 6); }
       K.tr(-10, -8, .8); K.pn(10, -8, .8);
     } },
-    openroads: { w: 34, d: 22, az: 20, s: .38, dx: 8, dz: -1.5, hut: 1, f(K, v) {   // a mountain hut with a terrace and a car park
+    openroads: { w: 34, d: 22, az: 20, s: .5, dx: 8, dz: -1.5, hut: 1, f(K, v) {   // a mountain hut with a terrace and a car park
       const ST = [.5, .49, .47], LOG = [.5, .33, .22];
-      K.bx(-6, -6, -2, 13, 9, 9.4, ST); K.bx(-6, 3, -2, 12.6, 3.6, 9, LOG); K.gb(-6, 6.6, -2, 14.4, 11, 4.4, ROOF, 0, LOG);
+      K.bx(-6, -6, -2, 13, 9, 9.4, ST); K.bx(-6, 3, -2, 12.6, 3.6, 9, LOG); K.gb(-6, 6.6, -2, 14.4, 11, 4.4, [.74, .25, .17], 0, LOG);
       K.bx(-3, 8.6, -4, 1, 1.6, 1, ST); K.cy(-10, 6.6, -4, .1, 6, DSTEEL, 4); K.bx(-10, 11, -4, 1.4, .1, .1, DSTEEL);
       K.bx(-6, 0, 4.2, 10, 3, 3.4, [.25, .28, .3]); K.bx(-6, .4, 5.95, 9, 2.2, .1, GLS);
       K.bx(-6, 3, 4.2, 10.4, .3, 3.8, WOOD); K.fence(-11.2, 6.1, -.8, 6.1, 1, WOOD); K.fence(-11.2, 2.4, -11.2, 6.1, 1, WOOD); K.fence(-.8, 2.4, -.8, 6.1, 1, WOOD);
@@ -1064,14 +1064,27 @@
       K.pn(-10, -7, .9); K.pn(9, -8, .7); K.pn(10, 6, .6);
     } },
     // STREET RACE (8. 12., the plan): no complex of its own: the road with its kerbs and cars (the world draws them), the lamps and a small house at the start
-    street: { w: 30, d: 14, az: 20, dz: -1.2, f(K, v) {
-      K.bx(5, 0, -4, 4, 2.6, 3, OFF, ROOF); K.gb(5, 2.6, -4, 4.4, 3.4, 1.2, ROOF, 0, OFF); K.bx(5, 1, -2.46, 2.6, .9, .1, GLS);
-      if (v !== 3) { for (const [x, z] of [[-12, -3], [-3, -6], [12, -6], [-8, 5], [4, 5]]) K.lamp(x, z, 4.5); K.flag(9, -4, 6, RED); }
-      for (const [x, z] of [[-13, -6], [0, -7], [13, 2], [-2, 6]]) K.tr(x, z, .8);
+    street: { w: 30, d: 22, az: 20, dz: -1.2, s: .62, f(K, v) {   // (v17: the plan's round white plaza with a blue fountain, the lamps round it, the trees)
+      K.cy(0, 0, 0, 10, .25, LPAVE, 24); K.ring(0, .26, 0, 9.4, 10, 24, () => WH);
+      K.cy(0, 0, 0, 5.4, .7, WH, 20); K.disc(0, .72, 0, 4.9, [.3, .62, .9], 20); K.ring(0, .74, 0, 2.6, 3, 16, () => [.55, .8, .95]);
+      K.lathe(0, .7, 0, [[1, 0], [.4, .6], [.3, 1.8], [1.2, 2.1], [0, 2.3]], 10, WH); K.disc(0, 2.35, 0, .9, [.45, .72, .95], 10);
+      if (v !== 3) for (let i = 0; i < 8; i++) { const a = i / 8 * PI * 2 + .2; K.lamp(Math.cos(a) * 8.4, Math.sin(a) * 8.4, 4.2); }
+      for (const [x, z, k] of [[-13, -6, 1], [-12, 6, .9], [13, -5, 1], [12, 7, .9], [0, -11, .8]]) K.tr(x, z, k);
     } },
     // TRUCK DEPOT (13. 12., the close view only, as the plan's picture docs/kariera-atlas/truck-depot.webp, in CLUB's manner): the hall with
     // its doors, the office at its end, the car park, the barrier and the gatehouse, two rows of vehicles (see truckNear)
-    truck: { w: 66, d: 44, nw: 68, nd: 36, az: -3, pitch: 38, s: .4, near: 1, sun: [.85, .25, 1.1, 1.9, .95, 1.2, 1.5, 0xd8e4f6], th: .22, f: (K) => truckNear(K) },   // (the close view only; nw, nd, az, pitch, sun, th: as its picture)
+    truck: { w: 66, d: 44, nw: 68, nd: 36, az: -3, pitch: 38, s: .4, sun: [.85, .25, 1.1, 1.9, .95, 1.2, 1.5, 0xd8e4f6], th: .22, f(K, v) {
+      if (v === 1) return truckNear(K);
+      K.ar(0, 4, 64, 34, LPAVE); K.ar(-4, 11, 50, 12, ASPH, .05); K.ar(22, 13, 16, 10, PAVE, .06); K.ar(0, -17, 64, 8, LAWN, .04);
+      K.bx(-6, 0, -8, 42, 6, 16, OFF, STEEL); K.gb(-6, 6, -8, 43.4, 17.4, 5.5, [.84, .85, .87], 0, OFF); K.bx(-6, 5.2, .02, 42, .6, .12, [.92, .6, .2]);
+      for (let i = 0; i < 5; i++) K.bx(-22 + i * 8, .1, .05, 5.6, 4.6, .12, [.4, .42, .47]);
+      K.bx(22, 0, -6, 12, 6.4, 11, WH, STEEL); K.bx(22, 1.6, -.45, 11, 1.2, .1, GLS); K.bx(22, 4, -.45, 11, 1.2, .1, GLS); K.bx(22, 6.4, -6, 12.4, .5, 11.4, STEEL);
+      const TC = [[.85, .3, .26], [.3, .5, .85], [.92, .74, .2], [.93, .93, .93], [.2, .62, .52]];
+      for (let i = 0; i < 5; i++) K.truck(-22 + i * 8, 9, -PI / 2, TC[i], 10);
+      if (v !== 3) { for (let i = 0; i < 4; i++) K.car(17 + i * 3.4, 13, PI / 2, CAR[i], 3.8); K.bx(-30, 0, 18, 3, 2.6, 3, WH, STEEL); K.bx(-27, 1, 18, 5, .2, .2, RED);
+        K.bx(4, 0, 15, 1.6, 1.4, 1.2, YEL); K.bx(4.6, 0, 15, .2, 3.6, .2, DSTEEL); K.lamp(-28, 4, 6); K.lamp(12, 4, 6); }
+      K.tr(-30, -16, 1); K.tr(30, -16, .9); K.pn(29, 18, .8);
+    } },   // (the close view only; nw, nd, az, pitch, sun, th: as its picture)
   };
   const ALL = Object.keys(EL), IDS = ALL.filter(id => !EL[id].near), NEAR = ALL.filter(id => !EL[id].hut);   // (near: the close view only, not on the map)
 
