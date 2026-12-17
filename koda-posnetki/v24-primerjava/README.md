@@ -1,13 +1,40 @@
-# CIRCUIT: maketa proti v24
+# Primerjava CIRCUIT: maketa P862 (plan) proti v24 v kodi
 
-`primerjava-circuit-390.png`: levo maketa `makete-p858/p862/v19u/08-circuit.png`, desno v24 (c1d5727), nov profil, zaklenjeno. Oba 390 px.
+Slika: `primerjava-circuit-390.png`. Levo je maketa P862 (»Kariera circuit maketa«, stanje `#p0`), desno v24 v kodi (nov profil, zaklenjeno). Oba sta 390×844 px; zgornja vrsta je vrh zaslona, spodnja nižji del seznama. Koda ni spremenjena.
 
-## Razlike
-- **Postavitev:** maketa ima zgoraj 3D dioramo proge (boksi, tribune), kartice so pod njo. v24 je cel zaslon temen list brez diorame, kartice se začnejo takoj pod glavo.
-- **Glava:** maketa: siv gumb nazaj, zlata pilula »Kariera · 0 % · ▶ nadaljuj«, kovanci; pod njo zlata ikona zastave, velik poševen »CIRCUIT«, »5 pokalov · 22 prog«, »★ 0/98« in ✕. v24: ‹, »CIRCUIT« na sredini, kovanci, rumena vrstica »5 cups · 22 tracks · progress 0 %«, vrstica napredka, »★ 0 / 126«; brez ✕ in brez pilule »nadaljuj«.
-- **Kartice, velikost:** maketa ~270 px visoke, polna širina; v24 ~110 px, zgoščene.
-- **Kartice, elementi:** maketa: fotografija proge v ozadju, 3D avto, zastava + značka krogov/dirk, ikona vrste (štoparica/pokal) zgoraj desno, zlata nagrada, čas »~11 min«, barvni trak pred imenom, vreme z besedo, velik gumb »START · 21,6 km«. v24: obris proge, ime in država, nagrada, značka ključavnice, ikone vremena, krogi, zvezdice; brez slike, avta, časa, km in gumba START (zaklenjeno).
-- **Barve:** maketa: modri robovi in gumbi za dirke, zlati za pokale, svetle slike. v24: temno modre kartice s tankim robom, barva samo na nagradi in ključavnici.
-- **Jezik:** maketa slovenska (»sončno«, »mešano vreme«), v24 angleška.
-- **Pasica:** maketa nima zaklenjenega stanja; v24 ima zlato pasico »Opens after SCHOOL …« z gumbom TO SCHOOL (v maketi je ni, zato ni vzorca).
-- **Zvezdice:** maketa 0/98, v24 0/126.
+## Razlike (maketa → v24)
+1. **Postavitev**
+   - Maketa: hero 300 px s 3D sliko dirkališča (`circuit-3d.webp`), pod njo glava in en mešan seznam kartic.
+   - v24: temen celozaslonski list, ki nima slike.
+2. **Zgornja vrstica**
+   - Maketa: velik gumb nazaj (58×62, kot v garaži), rumena pilula »Kariera · 0 % · ▶ nadaljuj« in kovanci 50,900.
+   - v24: majhen ‹, kovanci 4,200 in nobene pilule kariere.
+3. **Glava**
+   - Maketa: zlata ikona zastave, levo poravnan »CIRCUIT« 28 px, podnapis »5 pokalov · 22 prog«, pilula ★ 0/98 in gumb ×.
+   - v24: sredinski »CIRCUIT«, rumen napis »5 cups · 22 tracks · progress 0 %«, vrstica napredka, ★ 0/126, gumba × ni.
+4. **Pasica**
+   - v24 ima pasico »Opens after SCHOOL stage 1 / TO SCHOOL«, maketa je nima.
+5. **Velikost kartic**
+   - Maketa: ~268 px, slika avta na progi (`g/w4`, `g/cup4`) čez vso kartico, obroba v barvi načina.
+   - v24: ~110 px, temna kartica z obrisom proge (ikona), brez slike.
+6. **Elementi kartice proge**
+   - Maketa:
+     - zastava in število krogov levo zgoraj;
+     - desno ikona načina (zastava za Dirko, štoparica za Na čas), nagrada in ~min;
+     - »Kraj, Država« z barvno črto in vreme z ikono (»sončno«, »dež«);
+     - čez celo širino gumb START · km: moder za Dirko, turkizen za Na čas.
+   - v24:
+     - ime, država, zastava, nagrada, ključavnica;
+     - vrsta ikon vremena »Mixed weather«, krogi in 3 zvezdice;
+     - gumba START ni.
+7. **Pokali**
+   - Maketa: zlata kartica z vrsto zastav (+N), pokalom, nagrado, ~min, »mešano vreme« in zlatim START · km.
+   - v24: enaka velikost kot proga, zlata obroba, brez gumba.
+8. **Zaklepanje**
+   - Maketa: prve kartice so odprte (Sakhir, Asia Cup, Pembrey). Zaklenjene so sive, s ključavnico na sredini in gumbom »potrebuješ N ★«.
+   - v24: zaklenjeno je vse, z majhno ključavnico desno zgoraj in brez gumba.
+9. **Vrstni red seznama**
+   - Maketa: Sakhir, Asia Cup, Pembrey, Kågeröd, Buriram …
+   - v24: Biķernieki, Asia Cup, Sepang, Buriram, Sosnová …
+10. **Jezik**
+    - Maketa je v slovenščini (»Bahrajn«, »sončno«, »potrebuješ«), v24 v angleščini (»Mixed weather«, »laps«, »cups«).
