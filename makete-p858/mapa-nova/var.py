@@ -663,3 +663,42 @@ if os.environ.get('DET')=='16':
     "for (const [x, z, k] of [[-13, -6, 1], [-12, 6, .9], [13, -5, 1], [12, 7, .9], [0, -11, .8], [-6, -12, .8], [7, -11, .9], [-15, 0, .8], [15, 1, .8]]) K.tr(x, z, k);"
     " for (let i = 0; i < 4; i++) { const a = i / 4 * PI * 2 + .6; K.bx(Math.cos(a) * 7, 0, Math.sin(a) * 7, 2, .5, .6, WOOD, null, -a); K.cy(Math.cos(a + .4) * 7.2, 0, Math.sin(a + .4) * 7.2, .9, .5, [.86, .4, .55], 8); }")
   open(p,'w').write(s)
+# 17. 12. (v20): zanka (dirkališče) k CIRCUIT pred tribune in bokse; SCHOOL brez zanke, kot na starem načrtu;
+# STREET RACE brez elementa (travnik), kapsula nad glavno cesto ob mostu čez reko
+if os.environ.get('DET')=='16':
+  p='js/kariera-atlas-svet.js';s=open(p).read()
+  CI={'Cl':(398,420,449,.62,.38,(880,499)),'Cp':(345,780,402,.33,.5,(905,500))}.get(ARG)
+  if CI:
+    cv,lu,lv,fu,fv,st=CI
+    s,n=re.subn(r"\{ id: 'circuit', u: (\d+), v: \d+",lambda m:"{ id: 'circuit', u: %s, v: %d"%(m.group(1),cv),s);assert n==1
+    s,n=re.subn(r"\{ id: 'street', u: \d+, v: \d+",lambda m:"{ id: 'street', u: %d, v: %d"%st,s);assert n==1
+    L0=[[1065, 600], [1090, 578], [1200, 566], [1380, 570], [1495, 578], [1525, 600], [1500, 624], [1400, 620], [1310, 612], [1262, 632], [1150, 642], [1085, 628]]
+    a=s.index('const LOOP = ');b=s.index(';',a)
+    s=s[:a]+'const LOOP = '+str([[round(lu+(u-1295)*fu),round(lv+(v-566)*fv)] for u,v in L0])+s[b:]
+    if ARG=='Cl':   # (the lake under the circuit's slab since v18: off, the track in front of the stands in its place; the dam with it)
+      o='const LAKE = { u: 425, v: 455, ru: 122, rv: 26 };';assert s.count(o)==1;s=s.replace(o,'const LAKE = { u: 425, v: 455, ru: .5, rv: .5 };')
+      a=s.index('    { const a = flat(578, 428)');b=s.index('\n',a)+1;s=s[:a]+s[b:]
+    o='boxes.push([x, Hm(x, z) + .3, z, 1.25';assert s.count(o)==1   # (the kerbs at the track's own level: over a dip the strip stays level, the kerbs with it)
+    s=s.replace(o,'boxes.push([x, Math.max(Hm(x, z), Hm(b.x, b.z), Hm(b.x + nx * 1.45, b.z + nz * 1.45), Hm(b.x - nx * 1.45, b.z - nz * 1.45)) + .34, z, 1.25')
+  open(p,'w').write(s)
+  p='js/kariera-atlas-elementi.js';s=open(p).read()
+  def R(o,n):
+    global s
+    assert s.count(o)==1,o; s=s.replace(o,n)
+  R("street: { w: 30, d: 22, az: 20, dz: -1.2, s: .62, f(K, v) {","street: { w: 30, d: 22, az: 20, dz: -1.2, s: .62, f(K, v) { if (v !== 1) return;")
+  a=s.index("      if (v === 1) return schoolNear(K);"); a=s.index("\n",a)+1; b=s.index("    } },",a)
+  s=s[:a]+"""      // (v20: the plan's school: the white building with the purple roof and the tower by it, the car park in front, the practice pads with marks and cones on the left, the practice circle on the lawn on the right, the trees behind)
+      K.ar(0, 0, 50, 34, LAWN); K.ar(-2, -2, 46, 10, ASPH, .04); K.ar(-12, 9, 22, 13, ASPH, .04); K.ar(11, 9, 22, 13, DLAWN, .05);
+      K.bx(8, 0, -11, 22, 4.6, 8, WH); K.bx(8, 1.5, -6.96, 20, 1.4, .1, GLS); K.bx(8, 3.3, -6.96, 20, .9, .1, LGLS); K.hp(8, 4.6, -11, 23.4, 9.4, 2.6, PURP); for (let i = 0; i < 4; i++) K.ar(10 + i * 2.6, -12, 2.2, 2.6, PANEL, 6.2, 0);
+      K.bx(8, 0, -6.4, 4, 3, 1.2, PURP); K.bx(8, 0, -5.7, 2.4, 2.4, .1, GLS);
+      K.bx(-6, 0, -11, 4.4, 9, 4.4, [.88, .88, .9]); for (let i = 0; i < 4; i++) K.bx(-6, 1.6 + i * 1.9, -8.76, 3, .8, .1, GLS); K.bx(-6, 9, -11, 5.4, 1.6, 5.4, GLS, WH); K.cy(-6, 10.6, -11, 3.4, .5, PURP, 12);
+      K.stripes(-2, -2.5, 40, 3.6, 14, WH, true);
+      if (v !== 3) for (let i = 0; i < 9; i++) K.car(-20 + i * 4.4 + (i > 4 ? 4 : 0), -2.5, PI / 2, [CAR[0], WH, SBLUE, CAR[2], CAR[3], WH, CAR[1], YEL, SBLUE][i], 3.6);
+      K.ar(-12, 5.8, 20, 4.2, LPAVE, .08); for (let i = 0; i < 7; i++) K.ar(-21 + i * 3, 5.8, .25, 3.6, WH, .1); K.ar(-12, 11.6, 20, 4.6, [.8, .8, .84], .08); K.ar(-12, 11.6, 18, .25, PURP, .1);
+      for (let i = 0; i < 12; i++) K.lathe(-21 + i * 1.6, .1, 9 + (i % 2) * .5, [[.25, 0], [0, .7]], 4, [.95, .5, .2]);
+      if (v !== 3) { K.car(-15, 11.6, PI / 2, PURP, 3.6); K.car(-6, 5.8, PI / 2, SBLUE, 3.6); }
+      K.cy(11, 0, 9, 6, .1, DASPH, 24); K.ring(11, .14, 9, 5.6, 6.2, 24, (i) => i % 2 ? PURP : WH); K.ring(11, .14, 9, 2.6, 3, 16, (i) => i % 2 ? WH : PURP); for (let i = 0; i < 8; i++) { const a2 = i / 8 * PI * 2; K.lathe(11 + Math.cos(a2) * 4.3, .1, 9 + Math.sin(a2) * 4.3, [[.25, 0], [0, .7]], 4, [.95, .5, .2]); }
+      if (v !== 3) { K.car(11, 4.6, PI / 2, WH, 3.4); K.lamp(-1, 2); K.lamp(-1, 14); }
+      K.hedge(-25, 16.5, 25, 16.5); for (let i = 0; i < 9; i++) K.tr(-22 + i * 5.4, -17 - (i % 2), .9 + (i % 3) * .1); K.tr(23, -4, 1); K.tr(23, 6, .9); K.tr(-24, 2, .9);
+"""+s[b:]
+  open(p,'w').write(s)

@@ -141,3 +141,10 @@ Slike: `C-lez-v15.png`, `C-pok-v15.png` (390), `C-pok-v15-360.png`, `C-pok-v15-4
 - STREET RACE: več dreves, klopi in cvetlične grede ob vodnjaku.
 - Ležeče 13 klicev / 209.915 oglišč, pokončno 10 / 205.000; brez napak; kapsule se ne prekrivajo pri 360/390/430.
 - Slike: `C-lez-v19.png`, `C-pok-v19*.png`, mreža `C-v19-elementi.png` (stari načrt | v19).
+
+## C v20 (17. 12.): dirkališče pri CIRCUIT, SCHOOL po načrtu, STREET RACE samo na cesti
+- CIRCUIT: proga z ovinki (zanka) pred tribunami in boksi kot na starem načrtu; robniki na višini proge. Ležeče: jezero pod CIRCUIT (od v18 skrito pod ploščadjo) in jez odstranjena, na njunem mestu proga.
+- SCHOOL brez zanke, kot na starem načrtu: bela stavba z vijolično streho, stolp s steklom in vijolično kapo, parkirišče z avti, vadbeni ploščadi s črtami in stožci, krog za vadbo na travi, živa meja, drevesa zadaj.
+- STREET RACE brez elementa (travnik); kapsula nad glavno cesto ob mostu čez reko (cesta je element).
+- Ležeče 13 klicev / 208.463 oglišč, pokončno 10 / 204.385; brez napak; kapsule se ne prekrivajo (ležeče, 360/390/430 pregledane).
+- Slike: `C-lez-v20.png`, `C-pok-v20.png`, `C-pok-v20-360.png`, `C-pok-v20-430.png`, mreža `C-v20-elementi.png` (stari načrt | v20).
