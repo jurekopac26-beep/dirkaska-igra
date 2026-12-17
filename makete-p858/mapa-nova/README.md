@@ -18,3 +18,10 @@ Postopek: na veji `kariera/meni-po-maketi` zaženi `python3 var.py A|B|C`. Skrip
 - Napis »to CLUB« je odstranjen iz glave.
 - Za igro: en svet ne more imeti hkrati širokega ležečega in ozkega pokončnega razporeda, zato potrebuje **ločena položaja krajev (in serpentin) za vsako usmeritev** (svet se ob obratu zgradi znova).
 - Ukaz: `python3 var.py Cl` oziroma `PITCH=55 FOVK=1.5 python3 var.py Cp` (v delovni kopiji igre, nato `git checkout js/`).
+
+## C v3 (17. 12.): več podrobnosti, brez ROOKIE
+- Postavitev in 10 kapsul enako kot v2; napis ROOKIE pod CAREER odstranjen.
+- Dodano (`DET=1`): kmetije s skednji, ograjami, balami in sadovnjaki; avti na cestah; sledi gum, krpe in razpoke na asfaltu; kolesnice na makadamu; robniki in štartna črta na krožni progi; drogovi na železnici; travniki s šopi, rožami in potkami; prodišča, trsje in grmovje ob reki; skale, razpoke in melišča v gorah; čolni na morju; gostejši gozd.
+- Ležeče 845×390: 14 klicev, 301 tisoč oglišč; pokončno: 11 klicev, 300 tisoč oglišč (meja 300 / 900 tisoč).
+- Ukaza: `DET=1 python3 var.py Cl`; `DET=1 PITCH=55 FOVK=1.5 python3 var.py Cp`.
+- Posnetki: `C-lez-v3.png`, `C-pok-v3.png` (390), `C-pok-v3-360.png`, `C-pok-v3-430.png`.
