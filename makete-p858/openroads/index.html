@@ -333,7 +333,8 @@ const przC=e=>Math.round((6000+55*km(e))*(e.n==='World Cup'?1.6:1)/500)*500;
 const prz=(v,ok)=>`<div class="prz${ok?' ok':''}">${ok?'✓':coin} ${fmtc(v)}</div>`;
 // slike pokalov: prazna proga iz igre + avto iz garaže (Evropa: Bâlea, gore)
 const CUPIMG={'Europe Cup':'europe','Asia Cup':'asia','Oceania Cup':'oceania','Americas Cup':'americas','Africa Cup':'africa','World Cup':'world'};
-const art=e=>`<div class="art" style="background:#0d1b2e url(g/cup4/${CUPIMG[e.n]||'world'}.webp?m) center -52px/auto 262px no-repeat"></div><div class="fade"></div><div class="chk"></div>`;
+const CUPPOS={oceania:'center 0/auto 300px',africa:'center 0/auto 300px'};   // (palme in savana so v zgornjem delu slike)
+const art=e=>{const k=CUPIMG[e.n]||'world';return `<div class="art" style="background:#0d1b2e url(g/cup4/${k}.webp?m) ${CUPPOS[k]||'center -52px/auto 262px'} no-repeat"></div><div class="fade"></div><div class="chk"></div>`};
 const fls=(e,max)=>{const f=flags(e);const sh=f.slice(0,max);return sh.map(x=>`<div class="flag"><img src="f/${x}.svg" alt=""></div>`).join('')+(f.length>max?`<div class="badge" style="margin-left:0">+${f.length-max}</div>`:'')};
 let h='<div style="height:10px"></div>';
 const CC=[];E.forEach((e,i)=>{const c=C[cc(e)];let h='';const lkC=CP[i]&&CP[i].lock;
@@ -349,13 +350,13 @@ const O={c:null};
 const tcard=(t,m,j)=>{const d=T[t];const q=PL[t+m];const need=THR[j],lk=need>GOT;return `<div class="card tc ${m?'tt':'tr'}${lk?' lkd':''}" data-t="${t}" data-need="${need}" style="--c:${m?'#2fe0b4':'#3f9bff'}"><div class="art" style="background:#0d1b2e url(g/w4/${t}.webp?m) center -52px/auto 262px no-repeat"></div><div class="fade"></div><div class="chk"></div>
   <div class="top"><div class="flag"><img src="f/${d[2]}.svg" alt=""></div></div>
   <div class="trophy">${m?stop:zast}</div><div class="tmin">${mn(O,d[3]*(m?1:LAPS[t]))}</div>
-  <div class="lap">${m?'1 '+MTI:vz(t)?'1 vožnja':LAPS[t]+' '+LPI}</div>${prz(przT(t,m),!!q)}${vis(t)}
+  ${vz(t)?'':`<div class="lap">${LAPS[t]} ${LPI}</div>`}${prz(przT(t,m),!!q)}${vis(t)}
   <div class="btm"><div class="ln"></div><div><div class="nm">${d[0]}, ${d[1]}</div><div class="sb">${wx(t)}${P30?st(q?q.n:0)+(q?`<span class="best">${q.best}</span>`:''):''}</div></div></div>
   ${lk?`<div class="bigl">${lock}</div><div class="open st2 need">${lock} potrebuješ ${need} ★</div>`:`<button class="open st2" data-m="${m?'Na čas':'Dirka'}">${m?stop:fl}START <span class="dt">·</span> <span class="km">${kmf(d[3]*(m?1:LAPS[t]))} km</span></button>`}
  </div>`};
 let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
-// na čas: gorske vožnje (kronometer), ostale »Dirka« s krogi po pravilu 3–7 min
-const TT=new Set(['pikes','katu','tianmen','caracoles','tatev','izoard']);
+// (17. 12.: Hill Climb izbrisan; vsaka proga je samo »Dirka« v svojem celinskem pokalu, brez štoparice)
+const TT=new Set();
 const LAPS={};ALL.forEach(t=>LAPS[t]=vz(t)?1:lapsOf(T[t][3]));
 const TK=[...ALL].map(t=>[t,TT.has(t)?1:0]);for(let i=TK.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[TK[i],TK[j]]=[TK[j],TK[i]]}
 let s2=11;const r2=()=>(s2=(s2*16807)%2147483647)/2147483647;const PL={};
