@@ -1518,7 +1518,7 @@
   }
   function kkBtn(e) {   // START · NADALJUJ · ZNOVA · locked (v19t: the gold button, Slovenian; a cup's locked: its cups done of those it needs)
     const g = e.gumb || {}, lk = e.stanje === 'zaklenjen';
-    const t = lk ? (e.odklep ? e.odklep.done + '/' + e.odklep.of : e.prag ? e.prag + ' ★' : g.text || 'zaklenjeno') : g.tip === 'nadaljuj' && e.dirke && e.dirke.length > 1 ? 'NADALJUJ · DIRKA ' + Math.min(e.dirke.length, (g.done || 0) + 1) + '/' + e.dirke.length : g.text || 'START';
+    const t = lk ? (e.odklep ? e.odklep.done + '/' + e.odklep.of : e.prag ? e.prag + ' ★' : g.en || g.text || 'locked') : g.tip === 'nadaljuj' && e.dirke && e.dirke.length > 1 ? 'CONTINUE · RACE ' + Math.min(e.dirke.length, (g.done || 0) + 1) + '/' + e.dirke.length : g.en || g.text || 'START';
     return '<button class="go kk-go ' + esc(g.tip || '') + '" data-act="kkgo:' + esc(e.id) + '"' + (lk ? ' aria-disabled="true"' : '') + '>' + (lk ? I.lock('currentColor') : '') + esc(t) + '</button>';
   }
   // v19t's pieces: the countries' flags (n, then +the rest), the stars in rows, the weather's icons and word, the time (~2 km a minute)
@@ -1530,8 +1530,8 @@
   const kkMin = (e) => Math.max(1, Math.round(e.km / 2)), kkKm = (x) => (Math.round(x * 100) / 100).toFixed(2).replace('.', ',');
   function kkVr(e) {
     const v = [...new Set(e.dirke.map(d => d.vreme).filter(Boolean))];
-    if (v.length === 1) return '<span class="kk-wx">' + wxIcon(v[0] === 'dez' ? 'rain' : 'dry') + (v[0] === 'dez' ? 'dež' : 'suho') + '</span>';
-    return '<span class="kk-wx">' + ['dry', 'change', 'rain', 'snow'].map(wxIcon).join('') + 'mešano vreme</span>';
+    if (v.length === 1) return '<span class="kk-wx">' + wxIcon(v[0] === 'dez' ? 'rain' : 'dry') + (v[0] === 'dez' ? 'Rain' : 'Dry') + '</span>';
+    return '<span class="kk-wx">' + ['dry', 'change', 'rain', 'snow'].map(wxIcon).join('') + 'Mixed weather</span>';
   }
   const kkNm = (e) => e.kind === 'pokal' ? e.name || e.en.name : kkTr(e.tracks[0]).name;
   // the OPEN ROADS altimeter (17. 12.): only the graph of the run's heights, no numbers or letters; ids in a row side by side
@@ -1546,26 +1546,26 @@
     return '<svg class="kk-alt" viewBox="0 0 ' + W + ' ' + Hh + '" preserveAspectRatio="none" aria-hidden="true"><path class="ar" d="' + ar + '"/><path class="ln" d="' + d + '"/></svg>';
   }
   const kkLen = (d) => kkKat === 'cesta' && d.laps === 1 ? (d.km).toFixed(2) + ' km' : d.laps + (d.laps === 1 ? ' lap' : ' laps') + ' × ' + (d.km / d.laps).toFixed(2) + ' km';   // (a road's one run: its length only, 17. 12.)
-  function kkCard(e) {   // (v19t: flags, the count of races, the name with its prize, the weather and time, the stars; a lock in a badge top right)
+  function kkCard(e) {   // (v19t: the name with its flags, the count of races and its prize in one row (17. 12.: no row of its own above), the weather and time, the stars; a lock in a badge top right)
     const cup = e.kind === 'pokal', d0 = e.dirke[0], t = kkTr(d0.track), lk = e.stanje === 'zaklenjen', K = kkV() || { dogodki: [] };
-    const top = '<span class="kk-top">' + kkFlags(e.tracks, 5) + (cup ? '<em class="kk-nd">' + e.dirke.length + '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1h10v10H1z" fill="#fff"/><path d="M1 1h2.5v2.5H1zM6 1h2.5v2.5H6zM3.5 3.5H6V6H3.5zM8.5 3.5H11V6H8.5zM1 6h2.5v2.5H1zM6 6h2.5v2.5H6zM3.5 8.5H6V11H3.5zM8.5 8.5H11V11H8.5z" fill="#1b1b1b"/></svg></em>' : '') + '</span>';
+    const top = '<span class="kk-tg">' + kkFlags(e.tracks, cup ? 2 : 1) + (cup ? '<em class="kk-nd">' + e.dirke.length + '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1h10v10H1z" fill="#fff"/><path d="M1 1h2.5v2.5H1zM6 1h2.5v2.5H6zM3.5 3.5H6V6H3.5zM8.5 3.5H11V6H8.5zM1 6h2.5v2.5H1zM6 6h2.5v2.5H6zM3.5 8.5H6V11H3.5zM8.5 8.5H11V11H8.5z" fill="#1b1b1b"/></svg></em>' : '') + '</span>';
     const name = cup ? I.bigcup + '<b>' + esc(kkNm(e)) + '</b>' : kkShape(d0.track) + '<b>' + esc(t.name) + (t.country ? ',' : '') + '</b><small>' + esc(t.country) + '</small>';
-    const chips = kkVr(e) + '<em class="chip">' + (cup ? '~' + kkMin(e) + ' min' : kkKat === 'cesta' && d0.laps === 1 ? kkKm(d0.km) + ' km' : d0.laps + (d0.laps === 1 ? ' krog' : d0.laps === 2 ? ' kroga' : d0.laps < 5 ? ' krogi' : ' krogov')) + '</em>';
-    const why = lk && e.need ? 'Odklep: končaj ' + e.need.map(id => (K.dogodki.find(x => x.id === id) || {}).name || id).join(', ').replace(/, ([^,]*)$/, ' in $1') + ' (' + e.odklep.done + '/' + e.odklep.of + ')' : lk ? (e.gumb || {}).text || 'zaklenjeno' : '';
-    return '<div class="kk-card ' + e.stanje + (cup ? ' cup' : '') + '">' + (lk ? '<i class="kk-lkb" aria-label="zaklenjeno">' + I.lock('currentColor') + '</i>' : '') + '<button class="kk-open" data-act="kkev:' + esc(e.id) + '">' + top +
-      '<span class="kk-nm">' + name + '<em class="chip gold kk-prz">' + I.coin + num(e.nagrada) + '</em></span><span class="kk-ch">' + chips + '</span>' + kkStars(e.zvezdice, e.max) + (kkKat === 'cesta' ? kkAlt(e.dirke.map(d => d.track), 320, 30) : '') + '</button>' +
+    const chips = kkVr(e) + '<em class="chip">' + (cup ? '~' + kkMin(e) + ' min' : kkKat === 'cesta' && d0.laps === 1 ? kkKm(d0.km) + ' km' : d0.laps + (d0.laps === 1 ? ' lap' : ' laps')) + '</em>';
+    const why = lk && e.need ? 'Unlock: finish ' + e.need.map(id => { const x = K.dogodki.find(y => y.id === id) || {}; return (x.en && x.en.name) || x.name || id; }).join(', ').replace(/, ([^,]*)$/, ' and $1') + ' (' + e.odklep.done + '/' + e.odklep.of + ')' : lk ? (e.gumb || {}).en || (e.gumb || {}).text || 'locked' : '';
+    return '<div class="kk-card ' + e.stanje + (cup ? ' cup' : '') + '">' + (lk ? '<i class="kk-lkb" aria-label="locked">' + I.lock('currentColor') + '</i>' : '') + '<button class="kk-open" data-act="kkev:' + esc(e.id) + '">' +
+      '<span class="kk-nm">' + name + top + '<em class="chip gold kk-prz">' + I.coin + num(e.nagrada) + '</em></span><span class="kk-ch">' + chips + '</span>' + kkStars(e.zvezdice, e.max) + (kkKat === 'cesta' ? kkAlt(e.dirke.map(d => d.track), 320, 30) : '') + '</button>' +
       (lk ? '<div class="kk-lk">' + esc(why) + '</div>' : '') + kkBtn(e) + '</div>';
   }
   // an event's window (v19t): the championship (its field, points, prizes by place, the rules), the winner's prize, weather, distance; the cars
   const KK_TOC = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1];
   function kkInfo(e) {
     const cup = e.kind === 'pokal', n = e.n + 1, N = e.dirke.length, g = e.gumb || {}, done = g.tip === 'nadaljuj' ? g.done || 0 : 0;
-    let h = '<section class="kk-box kk-pv"><h4>' + (cup ? 'Prvenstvo' : 'Dirka') + ' · ' + n + ' tekmovalcev' + (cup ? '<small>dirka ' + Math.min(N, done + 1) + '/' + N + '</small>' : '') + '</h4>';
-    if (cup) h += '<div class="kk-3"><span><b>0</b> točk skupaj</span><span><b>—</b> mesto / ' + n + '</span><span><b>' + done + '/' + N + '</b> dirk</span></div>';
+    let h = '<section class="kk-box kk-pv"><h4>' + (cup ? 'Championship' : 'Race') + ' · ' + n + ' drivers' + (cup ? '<small>race ' + Math.min(N, done + 1) + '/' + N + '</small>' : '') + '</h4>';
+    if (cup) h += '<div class="kk-3"><span><b>0</b> points total</span><span><b>—</b> place / ' + n + '</span><span><b>' + done + '/' + N + '</b> races</span></div>';
     if (e.zv) { const z = e.zv, k = z.findIndex(x => !x), last = k < 0 ? z.length : k;
-      h += '<p class="kk-l">' + (cup ? 'Nagrada za skupni seštevek:' : 'Zvezdice po mestu:') + '</p><p class="kk-zv">' + z.slice(0, last).map((x, i) => '<span>' + (i + 1) + '. <b>' + x + '★</b></span>').join('') + (last < n ? '<span>' + (last + 1) + '.–' + n + '. <b>0★</b></span>' : '') + '</p>'; }
-    if (cup) h += '<p class="kk-rl">Dirke gredo po vrsti od 1. naprej, proge ne izbiraš. Točke na dirko za 1.–10. mesto: ' + KK_TOC.join('-') + ', 11.–' + n + '. 0. Pri enakih točkah odločajo zmage, nato druga mesta.</p>';
-    h += '</section><section class="kk-box kk-dl"><dl><dt>Nagrada zmagovalca</dt><dd class="gold">' + I.coin + num(e.nagrada) + '</dd><dt>Vreme</dt><dd>' + kkVr(e) + '</dd><dt>Skupaj</dt><dd>' + kkKm(e.km) + ' km · ~' + kkMin(e) + ' min</dd></dl></section>';
+      h += '<p class="kk-l">' + (cup ? 'Prize for the overall standings:' : 'Stars by place:') + '</p><p class="kk-zv">' + z.slice(0, last).map((x, i) => '<span>' + (i + 1) + '. <b>' + x + '★</b></span>').join('') + (last < n ? '<span>' + (last + 1) + '.–' + n + '. <b>0★</b></span>' : '') + '</p>'; }
+    if (cup) h += '<p class="kk-rl">The races run in order from the 1st, you do not pick the track. Points per race for places 1–10: ' + KK_TOC.join('-') + ', 11–' + n + ': 0. On equal points, wins decide, then second places.</p>';
+    h += '</section><section class="kk-box kk-dl"><dl><dt>Winner’s prize</dt><dd class="gold">' + I.coin + num(e.nagrada) + '</dd><dt>Weather</dt><dd>' + kkVr(e) + '</dd><dt>Total</dt><dd>' + kkKm(e.km) + ' km · ~' + kkMin(e) + ' min</dd></dl></section>';
     if (kkKat === 'cesta') h += '<div class="kk-alts">' + e.tracks.map(id => kkAlt([id], 96, 26)).join('') + '</div>';
     return h + kkAvHtml();
   }
@@ -1578,11 +1578,11 @@
     const L = kkAvL(); if (!L.length) return '';
     if (!(kkAv >= 0 && kkAv < L.length)) kkAv = Math.max(0, L.findIndex(c => c.sel));
     const c = L[kkAv], P = (G.karieraBarve && G.karieraBarve()) || [], hex = (k) => '#' + ('00000' + (P[k] || 0).toString(16)).slice(-6);
-    return '<section class="kk-box kk-avti"><h4>Avti: <em class="kk-rz">razred: odprto</em><small>odklenjeni ' + L.filter(x => x.own).length + '/' + L.length + '</small></h4>' +
-      '<div class="kk-av"><button class="kk-ar l" data-act="kkav:m" aria-label="Prejšnji avto">‹</button><span class="kk-avp"><img class="kk-avi" data-car="' + esc(c.id) + '" data-col="' + c.col + '" alt="' + esc(c.name) + '" src="' + (kkPic[c.id + ':' + c.col] || '') + '">' +
-      (c.own ? '' : '<em class="kk-avc">' + I.lock('currentColor') + num(c.price) + '</em>') + '</span><button class="kk-ar r" data-act="kkav:p" aria-label="Naslednji avto">›</button></div>' +
+    return '<section class="kk-box kk-avti"><h4>Cars: <em class="kk-rz">class: open</em><small>unlocked ' + L.filter(x => x.own).length + '/' + L.length + '</small></h4>' +
+      '<div class="kk-av"><button class="kk-ar l" data-act="kkav:m" aria-label="Previous car">‹</button><span class="kk-avp"><img class="kk-avi" data-car="' + esc(c.id) + '" data-col="' + c.col + '" alt="' + esc(c.name) + '" src="' + (kkPic[c.id + ':' + c.col] || '') + '">' +
+      (c.own ? '' : '<em class="kk-avc">' + I.lock('currentColor') + num(c.price) + '</em>') + '</span><button class="kk-ar r" data-act="kkav:p" aria-label="Next car">›</button></div>' +
       '<b class="kk-avn">' + esc(c.name.toUpperCase()) + '</b><small class="kk-avr">' + esc(c.cat) + ' · ' + (kkAv + 1) + '/' + L.length + '</small>' +
-      '<div class="kk-cols" role="radiogroup" aria-label="Barva">' + KK_COL.map(k => '<button role="radio" aria-checked="' + (c.col === k) + '" style="background:' + hex(k) + '" data-act="kkcol:' + k + '" aria-label="barva ' + (k + 1) + '"></button>').join('') + '</div></section>';
+      '<div class="kk-cols" role="radiogroup" aria-label="Colour">' + KK_COL.map(k => '<button role="radio" aria-checked="' + (c.col === k) + '" style="background:' + hex(k) + '" data-act="kkcol:' + k + '" aria-label="colour ' + (k + 1) + '"></button>').join('') + '</div></section>';
   }
   let kkR = null;
   function kkAvPaint() {   // (the shown car's picture: drawn here once per car and colour, a small renderer of its own)
@@ -1689,9 +1689,9 @@
       h += '<div class="kk-list">' + k.dogodki.map(kkCard).join('') + '</div>' + kkCarHtml(k) + '<div class="row"><button class="go" data-act="close-sheet">Done</button></div>';
     } else {
       const cup = e.kind === 'pokal', d0 = e.dirke[0];
-      h += '<header class="kk-hd" style="background-image:url(assets/maps/corner-' + esc(d0.track) + '.webp)"><span class="kk-hb"><button class="kk-back" data-act="kkev:" aria-label="Nazaj">‹</button>' + kkFlags(e.tracks, 6) + '<button class="kk-x" data-act="close-sheet" aria-label="Zapri">✕</button></span>' +
-        '<h2>' + (cup ? I.bigcup : '') + esc(kkNm(e)) + '</h2><p class="kk-hm"><em>⛰ ' + kkKm(e.km) + ' km · 🏁 ' + e.dirke.length + (e.dirke.length === 1 ? ' dirka' : e.dirke.length === 2 ? ' dirki' : e.dirke.length < 5 ? ' dirke' : ' dirk') + '</em>' + (cup ? '<span>Cup</span>' : '') + kkStars(e.zvezdice, e.max) + '</p><p class="kk-hm"><em>~' + kkMin(e) + ' min skupaj</em></p></header>';
-      h += '<div class="kp-tabs kk-tabs" role="tablist">' + [['info', (cup ? I.bigcup : '') + esc(cup ? kkNm(e) : 'Dirka')], ['proge', '🏁 Proge <small>' + e.dirke.length + '</small>']].map(t => '<button role="tab" aria-selected="' + (kkTab === t[0]) + '" data-act="kktab:' + t[0] + '"><span>' + t[1] + '</span></button>').join('') + '</div>';
+      h += '<header class="kk-hd" style="background-image:url(assets/maps/corner-' + esc(d0.track) + '.webp)"><span class="kk-hb"><button class="kk-back" data-act="kkev:" aria-label="Back">‹</button>' + kkFlags(e.tracks, 6) + '<button class="kk-x" data-act="close-sheet" aria-label="Close">✕</button></span>' +
+        '<h2>' + (cup ? I.bigcup : '') + esc(kkNm(e)) + '</h2><p class="kk-hm"><em>⛰ ' + kkKm(e.km) + ' km · 🏁 ' + e.dirke.length + (e.dirke.length === 1 ? ' race' : ' races') + '</em>' + (cup ? '<span>Cup</span>' : '') + kkStars(e.zvezdice, e.max) + '</p><p class="kk-hm"><em>~' + kkMin(e) + ' min total</em></p></header>';
+      h += '<div class="kp-tabs kk-tabs" role="tablist">' + [['info', (cup ? I.bigcup : '') + esc(cup ? kkNm(e) : 'Race')], ['proge', '🏁 Tracks <small>' + e.dirke.length + '</small>']].map(t => '<button role="tab" aria-selected="' + (kkTab === t[0]) + '" data-act="kktab:' + t[0] + '"><span>' + t[1] + '</span></button>').join('') + '</div>';
       h += kkTab === 'proge' ? kkTracks(e) : kkInfo(e, k);
       h += '<div class="row">' + kkBtn(e) + '</div>';
     }

@@ -1833,6 +1833,12 @@ path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; 
 .kk-tabs button { min-height: 40px; display: flex; align-items: center; justify-content: center; padding: 6px; }
 .kk-tabs button span { font: 800 italic 15px/1 var(--f-ui); }
 .sheet.krog { min-height: min(82vh, 760px); }
+/* 17. 12.: CIRCUIT and OPEN ROADS fill the screen, opaque and without the fade or the slide-in: one menu at a time, nothing of the
+   screen beneath shows through, not even while it opens or scrolls (lying ≤520 px keeps its carousel over the diorama, below) */
+@media not all and (orientation: landscape) and (max-height: 520px) {
+  .sheet-bg.kk-bg { background: #0b1526; animation: none; align-items: stretch; justify-content: center; }
+  .sheet-bg.kk-bg > .sheet.krog { height: 100%; max-height: none; min-height: 0; border-radius: 0; border-top: 0; animation: none; overflow-y: auto; overscroll-behavior: contain; }
+}
 .kk-info { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 12px; margin: 0 0 10px; font: 600 14px/1.3 var(--f-ui); }
 .kk-info dt { opacity: .7; }
 .kk-info dd { margin: 0; }
@@ -1843,8 +1849,12 @@ path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; 
 .kk-card.zaklenjen { opacity: 1; }
 .kk-card.zaklenjen .kk-open { opacity: .78; }
 .kk-open, .kk-card.cup .kk-open { display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
-.kk-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 22px; }
-.kk-card.zaklenjen .kk-top { padding-right: 32px; }
+.kk-nm .kk-tg, .kk-nm .kk-fls { display: inline-flex; flex-direction: row; align-items: center; gap: 6px; flex: 0 0 auto; }
+.kk-card.zaklenjen .kk-nm { padding-right: 34px; }
+.kk-card .kk-nm { flex-wrap: nowrap; }
+.kk-nm .kk-tg { flex: 0 1 auto; min-width: 0; overflow: hidden; }
+.kk-nm .kk-fls { flex-wrap: nowrap; }
+.kk-nm .kk-fls > * { flex: 0 0 auto; }
 .kk-lkb svg { width: 15px; height: 15px; }
 .kk-fls { display: flex; align-items: center; gap: 3px; flex-wrap: wrap; }
 .kk-fls i { font: 800 12px/1 var(--f-ui); font-style: normal; opacity: .85; margin-left: 2px; }
