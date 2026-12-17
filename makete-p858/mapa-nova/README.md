@@ -110,3 +110,9 @@ avtocesta desno od križišča proti desnemu robu, kratki kraki do izbrisanih to
 Ostanejo ceste do RALLY, OPEN ROADS/POLICE, STREET RACE, RACE OF THE WEEK, GARAGE, CIRCUIT (pokončno) ter obe glavni cesti
 (SCHOOL, TRUCK DEPOT, DEALER ležijo ob njih). Na mestu cest travnik in gozd kot okoli; drugo kot v14. Klici 14/11, oglišča ~227k/222k.
 Slike: `C-lez-v15.png`, `C-pok-v15.png` (390), `C-pok-v15-360.png`, `C-pok-v15-430.png`, `C-v15-primerjava.png` (v14 | v15).
+
+## C v16 (17. 12.): gorske ceste, plaže, podrobnosti
+- Ceste do RALLY in OPEN ROADS: dolge mehke serpentine (Chaikin), svetel asfalt s tankim robom, senca na strani pobočja, drevesa ob cesti; brez cest do zbrisanih elementov.
+- Plaže: brez belih kock in čolnov; gladek pesek z mehkim prehodom v travo, moker pas, svetla plitvina, naraven rob.
+- Podrobnosti: tekstura skal (plošče, razpoke, melišča), šopi trave, sneg z mehkimi robovi; manj balvanov. 14 klicev risanja (ležeče), 11 (pokončno), brez napak.
+- Slike: `C-lez-v16.png`, `C-pok-v16*.png`, primerjavi `C-v16-primerjava-hribi.png`, `C-v16-primerjava-plaza.png` (stari načrt | v15 | v16).
