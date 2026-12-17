@@ -332,7 +332,7 @@ const przT=(t,m)=>r50(m?300+110*T[t][3]:400+130*T[t][3]*LAPS[t]);
 const przC=e=>Math.round((6000+55*km(e))*(e.n==='World Cup'?1.6:1)/500)*500;
 const prz=(v,ok)=>`<div class="prz${ok?' ok':''}">${ok?'✓':coin} ${fmtc(v)}</div>`;
 // slike pokalov: prazna proga iz igre + avto iz garaže (Evropa: Bâlea, gore)
-const CUPIMG={'Europe Cup':'europe','Asia Cup':'asia','Oceania Cup':'asia','Americas Cup':'americas','Africa Cup':'hill','World Cup':'world'};
+const CUPIMG={'Europe Cup':'europe','Asia Cup':'asia','Oceania Cup':'oceania','Americas Cup':'americas','Africa Cup':'africa','World Cup':'world'};
 const art=e=>`<div class="art" style="background:#0d1b2e url(g/cup4/${CUPIMG[e.n]||'world'}.webp?m) center -52px/auto 262px no-repeat"></div><div class="fade"></div><div class="chk"></div>`;
 const fls=(e,max)=>{const f=flags(e);const sh=f.slice(0,max);return sh.map(x=>`<div class="flag"><img src="f/${x}.svg" alt=""></div>`).join('')+(f.length>max?`<div class="badge" style="margin-left:0">+${f.length-max}</div>`:'')};
 let h='<div style="height:10px"></div>';
