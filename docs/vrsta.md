@@ -36,6 +36,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Optimizacija po progah, nato izletna cona (8.–9. 12.) | partyslo | ob vpisu | ob vpisu | od 6. 12. |
 | Tapini: dodelava po merilu (zvoki okolja: podnebje, ptici kraja; P1001) | biketraveler | dodelava/tapini-merilo | #1727 | v delu 9. 12. |
 | Trki: M1 jedro (#1391), nato realizem (#608), do 15. 12. | biketraveler | `trki/m1-jedro`, nato `trki/realizem` | #1391, #608 | prevzem 14. 12. (prej partyslo, croatiadata): #1391 spojen svež `main` `ee40a6d`; reference osveži `golden.yml`. |
+| Cusco: dan dirke (UKAZ 15.55) | jure.kopac26 | `podaljsava/cusco` | #1680 | v delu 9. 12.; kartica `cusco-dan-dirke` |
 | Stabilnost CI: nestabilni testi (telefon FPS Jezero/Toskana, sovoznik Rio do Rastro, `page.goto`); `concurrency` za PR po #1740 | partyslo | `ci/stabilnost-testov` | #1742 | osnutek 12. 12. (odobritev uporabnika, predloga 9 in 10): telefon in sovoznik v `ALONE`, navigacija 180 s; naslednje: `concurrency` po #1740 (PR poteki ga že imajo) |
 | Promet Podsaharska Afrika (12 vozil, zasluge v README) | partyslo | `promet/regija-afr` | #1411 | vse v zbirni #1649; od 9. 12. |
 | Buriram: dan dirke (UKAZ 15.55, `js/world-buriram-dan.js`) v PR partyslo | jure.kopac26 | `dodelava/buriram` | #1630 | privzeto B (srednje) po Matejevi odločitvi 9. 12. ob 17.35; čaka CI in Združevanje |
@@ -243,6 +244,7 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 | 10.27 | #1578 | Komentator: Termas de Río Hondo, Argentina (`komentator/riohondo`) | biketraveler | Samo `comm` v `riohondo.js`; PREGLED ok. Če #1267 pride prej, na #1578 en sam blok `comm` s `main`. |
 | 10.27 | #1562 | Dodelava proge Bâlea: koče, postaja žičnice, jezero po OSM (`dodelava/balea`, O-28-6) | partyslo | osnutek čaka »ok«; paket S in E narejena (9. 12., `3f94e6c`), spojen svež `main`, ožji krog zelen. |
 | 10.28 | #1088 | Grafika: rezerva telefonskega proračuna Batangas, Río Hondo (`grafika/rezerva-batangas-riohondo-bt`) | croatiadata | osnutek; pogled nespremenjen, zlate vrednosti 2 prog. |
+| 9. 12. | #1680 | Podaljšava: Cusco, Peru na ~1:30 (`podaljsava/cusco`) | jure.kopac26 | spojen svež `main` (merge, 9. 12.); čaka CI in Ready. |
 | 10.27 | #1615 | Zbirka: komentator po progah, 15 prog (`zbirna/komentator`) | biketraveler | spojen svež `main`, rdeči Katu test je že popravljen na `main`; čaka zeleni CI. |
 | 10.28 | #1589 | Zavetrje: tretja možnost »Samo s polnim plinom« v Nastavitvah, privzeto ostane Vklop (`fizika/zavetrje-poln-plin-2`; nadomešča #1062, odločitev 6. 12.) | jure.kopac26 | osnutek; `slip.test.js` 12/12, privzeto do bita kot `main`; pred združitvijo svež `main`. |
 | 10.28 | #663 | Najboljše vožnje: 10 najboljših kronometrov na progo in vreme, deljenje `.rrp` (`najboljse-voznje`) | croatiadata | osnutek, testi zeleni 4. 12. na svežem `main`; »Ready for review« ob mestu med prvima dvema, »Squash and merge«. |
