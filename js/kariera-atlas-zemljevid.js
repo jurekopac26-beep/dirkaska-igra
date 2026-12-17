@@ -98,15 +98,6 @@
     }
     return '<div class="atl-list atl-sola" role="dialog" aria-label="' + esc(c.name) + '">' + head(c, subOf(c)) + '<ol>' + rows + '</ol></div>';
   }
-  // CIRCUIT or OPEN ROADS before its SCHOOL stage: what is still missing, a button to SCHOOL
-  const zaprt = (c) => { const S = o.view.sola, k = c.id === 'circuit' ? 'krog' : c.id === 'openroads' ? 'cesta' : null; return k && S && !S[k] ? S.manjka[k] : null; };
-  function zaprtHtml(c, m) {
-    const n = c.id === 'circuit' ? 1 : 2;
-    const rows = m.map(t => '<li class="off"><div><b>' + (t.i + 1) + '. ' + esc(t.en) + '</b><small>SCHOOL · Stage ' + t.stopnja + '</small></div><em>' + IC.lock + '</em></li>').join('');
-    return '<div class="atl-list atl-zaprt" role="dialog" aria-label="' + esc(c.name) + '">' + head(c, 'Locked') +
-      '<p>Opens after SCHOOL stage' + (n > 1 ? 's 1 and 2' : ' 1') + '. Still to do:</p><ol>' + rows + '</ol>' +
-      '<p class="atl-cta"><button type="button" class="go gold" data-solaopen>TO SCHOOL</button></p></div>';
-  }
   // the difficulty picked once (after SCHOOL's stage 1 and the first race); later only in Nastavitve
   function diffHtml() {
     const t = o.view.tezavnost, C = { id: 'school', name: 'DIFFICULTY', i: 'cap', c: '#1e9e8e' };
@@ -115,7 +106,6 @@
   }
   function listHtml(c) {
     if (c.id === 'school' && o.view.sola) return solaHtml(c);
-    const m = zaprt(c); if (m) return zaprtHtml(c, m);
     const ev = evsOf(c);
     const rows = ev.map(e => { const lk = e.stanje === 'zaklenjen'; return '<li class="' + (lk ? 'off' : '') + '"><div><b>' + esc(enName(e)) + '</b><small>' + esc(KIND[e.kind] || '') + ' · Stage ' + (e.stopnja | 0) + ' · ' + (e.zvezdice | 0) + '/3 ★</small></div>' +
       (lk ? '<em>' + IC.lock + '</em>' : '<button type="button" class="go gold" data-go="' + esc(e.id) + '">RACE</button>') + '</li>'; }).join('');
@@ -229,7 +219,7 @@
   }
   // a capsule: its window if a PR hooked one (MenuAtlas.on: TRUCK DEPOT, AIRFIELD, #1573), the close view behind it; else the map's list
   function openCap(c) {
-    if (!acts[c.id] || zaprt(c)) return tap(c);
+    if (!acts[c.id]) return tap(c);   // (CIRCUIT and OPEN ROADS before SCHOOL: their sheet, locked, with TO SCHOOL)
     shut(); acts[c.id]({ close: () => close(true), root: el, view: o.view });
     const ws = el ? el.querySelectorAll('.km-ovoj') : [], w = ws[ws.length - 1];   // (outside the career no window: no close view either)
     return w && hasNear(c.id) ? near(c.id, w, '.km-okno') : Promise.resolve();

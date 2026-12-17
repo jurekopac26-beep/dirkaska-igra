@@ -1829,6 +1829,10 @@ path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; 
 .kk-go[aria-disabled="true"], .kk-lk { opacity: .7; }
 .kk-lk { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; border-radius: 10px; border: 1.5px dashed rgba(255, 255, 255, .25); font: 800 13px/1 var(--f-ui); }
 .kk-lk svg, .kk-go svg { width: 15px; height: 15px; }
+.kk-ban { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 12px; padding: 10px 12px; border: 1.5px solid #e8b84a; border-radius: 12px; background: rgba(232, 184, 74, .12); }
+.kk-ban > span { display: flex; align-items: center; gap: 8px; font: 800 14px/1.2 var(--f-ui); color: #fff; }
+.kk-ban svg { width: 16px; height: 16px; flex: 0 0 auto; color: #e8b84a; }
+.kk-ban .go { flex: 0 0 auto; margin: 0; padding: 0 14px; min-height: 40px; }
 .kk-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .kk-tabs button { min-height: 40px; display: flex; align-items: center; justify-content: center; padding: 6px; }
 .kk-tabs button span { font: 800 italic 15px/1 var(--f-ui); }

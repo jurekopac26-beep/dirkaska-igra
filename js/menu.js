@@ -1554,7 +1554,7 @@
     const why = lk && e.need ? 'Unlock: finish ' + e.need.map(id => { const x = K.dogodki.find(y => y.id === id) || {}; return (x.en && x.en.name) || x.name || id; }).join(', ').replace(/, ([^,]*)$/, ' and $1') + ' (' + e.odklep.done + '/' + e.odklep.of + ')' : lk ? (e.gumb || {}).en || (e.gumb || {}).text || 'locked' : '';
     return '<div class="kk-card ' + e.stanje + (cup ? ' cup' : '') + '">' + (lk ? '<i class="kk-lkb" aria-label="locked">' + I.lock('currentColor') + '</i>' : '') + '<button class="kk-open" data-act="kkev:' + esc(e.id) + '">' +
       '<span class="kk-nm">' + name + top + '<em class="chip gold kk-prz">' + I.coin + num(e.nagrada) + '</em></span><span class="kk-ch">' + chips + '</span>' + kkStars(e.zvezdice, e.max) + (kkKat === 'cesta' ? kkAlt(e.dirke.map(d => d.track), 320, 30) : '') + '</button>' +
-      (lk ? '<div class="kk-lk">' + esc(why) + '</div>' : '') + kkBtn(e) + '</div>';
+      (lk && !e.zs ? '<div class="kk-lk">' + esc(why) + '</div>' : '') + (e.zs ? '' : kkBtn(e)) + '</div>';
   }
   // an event's window (v19t): the championship (its field, points, prizes by place, the rules), the winner's prize, weather, distance; the cars
   const KK_TOC = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1];
@@ -1680,12 +1680,19 @@
     }).catch((err) => { if (window.console) console.warn('[krog] diorama', err); });
   }
   window.addEventListener('resize', () => { if (sheet === krogSheet) { kkCarPos(); kk3On(); } else if (KK3.cv) kk3Off(); });
+  // CIRCUIT before SCHOOL's stage 1, OPEN ROADS before stages 1 and 2: the same sheet, every card locked, a banner with TO SCHOOL (v24, 17. 12.)
+  const kkZap = () => { const S = (G.kariera() || {}).sola; return !!(S && !S[kkKat]); };
+  const kkSt = () => kkKat === 'cesta' ? 'stages 1 and 2' : 'stage 1';
+  const kkE = (e) => Object.assign({}, e, { stanje: 'zaklenjen', odklep: null, prag: 0, need: null, zs: true, gumb: { tip: 'zaklenjen', en: 'LOCKED', text: 'LOCKED' } });   // (zs: no START, no line why, the lock only)
+  const kkBan = () => '<div class="kk-ban" role="note"><span>' + I.lock('currentColor') + 'Opens after SCHOOL ' + kkSt() + '</span><button class="go gold" data-act="kksola">TO SCHOOL</button></div>';
   function krogSheet() {
-    const k = kkV(); if (!k) return '';
+    const k0 = kkV(); if (!k0) return '';
+    const zap = kkZap(), k = zap ? Object.assign({}, k0, { dogodki: k0.dogodki.map(kkE) }) : k0;
     const e = kkSel && k.dogodki.find(x => x.id === kkSel), ttl = kkKat === 'cesta' ? 'OPEN ROADS' : 'CIRCUIT';
     let h = '<div class="sheet-bg kk-bg' + (e ? '' : ' lie') + '" data-act="close-sheet">' + (e ? '' : '<i class="kk-3d" aria-hidden="true"></i>') + '<div class="sheet kpot krog' + (kkKat === 'cesta' ? ' cesta' : '') + (e ? '' : ' car') + '" role="dialog" aria-label="' + ttl + '">';
     if (!e) {   // (its ‹: back to the career's map, 17. 12.)
       h += '<h2><button class="kk-back" data-act="kkatlas" aria-label="Back to the map">‹</button>' + ttl + moneyPill() + '</h2><div class="kp-prog"><b>' + k.pokali + ' cups · ' + k.proge + ' tracks · ' + (kkKat === 'cesta' ? k.dirk + ' races' : 'progress ' + k.zvezdice.procent + ' %') + '</b><span class="bar"><b style="width:' + k.zvezdice.procent + '%"></b></span><small>★ ' + num(k.zvezdice.done) + ' / ' + num(k.zvezdice.max) + '</small></div>';
+      if (zap) h += kkBan();
       h += '<div class="kk-list">' + k.dogodki.map(kkCard).join('') + '</div>' + kkCarHtml(k) + '<div class="row"><button class="go" data-act="close-sheet">Done</button></div>';
     } else {
       const cup = e.kind === 'pokal', d0 = e.dirke[0];
@@ -1693,7 +1700,7 @@
         '<h2>' + (cup ? I.bigcup : '') + esc(kkNm(e)) + '</h2><p class="kk-hm"><em>⛰ ' + kkKm(e.km) + ' km · 🏁 ' + e.dirke.length + (e.dirke.length === 1 ? ' race' : ' races') + '</em>' + (cup ? '<span>Cup</span>' : '') + kkStars(e.zvezdice, e.max) + '</p><p class="kk-hm"><em>~' + kkMin(e) + ' min total</em></p></header>';
       h += '<div class="kp-tabs kk-tabs" role="tablist">' + [['info', (cup ? I.bigcup : '') + esc(cup ? kkNm(e) : 'Race')], ['proge', '🏁 Tracks <small>' + e.dirke.length + '</small>']].map(t => '<button role="tab" aria-selected="' + (kkTab === t[0]) + '" data-act="kktab:' + t[0] + '"><span>' + t[1] + '</span></button>').join('') + '</div>';
       h += kkTab === 'proge' ? kkTracks(e) : kkInfo(e, k);
-      h += '<div class="row">' + kkBtn(e) + '</div>';
+      h += zap ? kkBan() : '<div class="row">' + kkBtn(e) + '</div>';
     }
     return h + '</div></div>';
   }
@@ -2417,7 +2424,8 @@
       case 'kkav': { const L = kkAvL(); if (!L.length) break; kkAv = ((kkAv + (v === 'm' ? -1 : 1)) % L.length + L.length) % L.length; kkAvSet(L[kkAv]); break; }   // (the picker's arrows: the car chosen at once, its own colour)
       case 'kkcol': { const L = kkAvL(), c = L[kkAv]; if (c) kkAvSet(c, +v); break; }
       case 'kktab': kkTab = v === 'proge' ? 'proge' : 'info'; render(true); break;
-      case 'kkgo': { const kv = kkV(), e = kv && kv.dogodki.find(x => x.id === v); if (!e) break;
+      case 'kksola': kkSel = null; sheet = null; render(true); if (dolina() && window.MenuAtlas && MenuAtlas.blizu) MenuAtlas.blizu('school'); break;   // (the banner's TO SCHOOL: the map's SCHOOL list)
+      case 'kkgo': { const kv = kkV(), e = kv && kv.dogodki.find(x => x.id === v); if (!e || kkZap()) break;   // (before SCHOOL: no race)
         if (G.karieraStart(v)) { sheet = null; render(true); } break; }   // (locked: the game's toast says why)
       case 'kstage': kStage = +v || 0; render(true); { const l = $('.sheet.kpot', app); if (l) l.scrollTop = 0; } break;
       case 'kcup': if (el.getAttribute('aria-disabled') === 'true') { G.karieraStart(v); break; } if (G.karieraStart(v)) { sheet = null; render(true); } break;   // (locked: the game's toast says why; started: the race)
