@@ -223,7 +223,7 @@ body{color:var(--ink);font:16px/1.4 Inter,system-ui,sans-serif;overflow-x:clip}
  </div>
  <div class="eh">
   <div class="ei"><svg width="28" height="28" viewBox="0 0 32 32"><path d="M2 27 11 9l5 8 4-5 10 15z" fill="#1a1300" opacity=".35"/><path d="M13 29c0-5 9-6 9-11s-6-5-6-9" fill="none" stroke="#1a1300" stroke-width="3.4" stroke-linecap="round"/><path d="M13 29c0-5 9-6 9-11s-6-5-6-9" fill="none" stroke="#ffe066" stroke-width="1" stroke-dasharray="2 2.4" stroke-linecap="round"/></svg></div>
-  <div class="et"><div class="en">OPEN ROADS</div><div class="es">5 pokalov · 39 prog</div></div>
+  <div class="et"><div class="en">OPEN ROADS</div><div class="es">6 pokalov · 39 prog</div></div>
   <div class="pill est">★ <b id="stars2">0/149</b></div>
   <button class="x ex" aria-label="Zapri">×</button>
  </div>
@@ -255,14 +255,15 @@ const C={odprto:['razred: odprto','#ffc928','#5a8fd6','#b9daf2']};
 const ALL=Object.keys(T);
 // 17. 12.: Evropa in Kavkaz po novem vrstnem redu (Nürburg 3., Livorno zadnji); World Cup nespremenjen
 const E=[
- {n:'Europe & Caucasus Cup',k:'Cup',c:null,r:['balea','izoard','nring','kotor','llogara','trebevic','krasnahorka','sacalobra','portomoniz','koli','gudauri','tatev','livorno']},
- {n:'Asia-Pacific Cup',k:'Cup',c:null,r:['medeu','hakone','tianmen','mapileng','isuna','ella','koror','savusavu','vaoala']},
- {n:'Americas & Africa Cup',k:'Cup',c:null,r:['pikes','caracoles','cusco','rastro','portobelo','ujarras','canaries','chapman','kanaba','ngorongoro','isalo','chamarel','santoantao','ghoufi','giza','killar']},
- {n:'World Cup',k:'Cup',c:null,r:['nring','livorno','hakone','pikes']},
- {n:'Hill Climb Cup',k:'Cup',c:null,r:['pikes','katu','balea','tianmen','caracoles','tatev']}
+ {n:'Europe Cup',k:'Cup',c:null,r:['balea','izoard','nring','kotor','llogara','trebevic','krasnahorka','sacalobra','portomoniz','koli','gudauri','tatev','katu','livorno']},
+ {n:'Asia Cup',k:'Cup',c:null,r:['medeu','hakone','tianmen','mapileng','isuna','ella','killar']},
+ {n:'Oceania Cup',k:'Cup',c:null,r:['koror','savusavu','vaoala']},
+ {n:'Americas Cup',k:'Cup',c:null,r:['pikes','caracoles','cusco','rastro','portobelo','ujarras','canaries']},
+ {n:'Africa Cup',k:'Cup',c:null,r:['chapman','kanaba','ngorongoro','isalo','chamarel','santoantao','ghoufi','giza']},
+ {n:'World Cup',k:'Cup',c:null,r:['balea','izoard','nring','kotor','llogara','trebevic','krasnahorka','sacalobra','portomoniz','koli','gudauri','tatev','katu','livorno','medeu','hakone','tianmen','mapileng','isuna','ella','killar','koror','savusavu','vaoala','pikes','caracoles','cusco','rastro','portobelo','ujarras','canaries','chapman','kanaba','ngorongoro','isalo','chamarel','santoantao','ghoufi','giza']}
 ];
-const CP=P30?{0:{n:3,res:[[1,3],[3,2],[2,2]]},4:{n:6,done:1,res:[[1,3],[2,2],[1,3],[1,3],[2,2],[1,3]]},3:{lock:1}}:{};
-const PTS=[25,18,15,12,10,8,6,4,2,1],ZV=[10,8,7,6,5,4,3,2,1],ZVW=[20,16,14,12,10,8,6,4,2],NTEK=22,LEAD={0:61,4:null};
+const CP=P30?{0:{n:3,res:[[1,3],[3,2],[2,2]]},2:{n:3,done:1,res:[[1,3],[1,3],[1,3]]},5:{lock:1}}:{};
+const PTS=[25,18,15,12,10,8,6,4,2,1],ZV=[10,8,7,6,5,4,3,2,1],ZVW=[20,16,14,12,10,8,6,4,2],NTEK=22,LEAD={0:61,2:null};
 const ptsOf=m=>PTS[m-1]||0;
 const UNL=new Set(['PICO TURBO','KOLIBRI','KUNA S','LEV S']);
 const CARS={Mali:['PICO TURBO','KOLIBRI','KUNA S','LEV KABRIO','LEV S','MIŠKA','OSA R','RAKETA 16V']};
@@ -323,7 +324,7 @@ const ttSum=(e,res)=>res.reduce((a,r,j)=>a+tsec(e.r[j],r[1]),0);
 const ttStars=res=>!res.length?0:res.every(r=>r[1]===3)?3:res.every(r=>r[1]>=2)?2:1;
 const cupSt=(i,e,kr)=>{const m=STN(e);if(!P30)return m>3?`<span class="st s10"><i>${'★'.repeat(10)}</i><i>${'★'.repeat(10)}</i></span>`:`<span class="st">${'★'.repeat(m)}</span>`;const p=CP[i]||{},n=e.r.length;
  if(p.done)return isTT(e)?`${st(ttStars(p.res),m)}<span class="done">KONČANO · ${tfm(ttSum(e,p.res))}</span>`:`${st(m,m)}<span class="done">KONČANO · 1. mesto</span>`;
- if(p.lock)return kr?st(0,m):`${st(0,m)}<span class="cond">Odklep: končaj 4 pokale (1/4)</span>`;
+ if(p.lock)return kr?st(0,m):`${st(0,m)}<span class="cond">Odklep: končaj 5 pokalov (1/5)</span>`;
  if(p.n)return `${st(0)}<span class="pg"><i><b style="width:${p.n/n*100}%"></b></i>${p.n}/${n} ${isTT(e)?'voženj':'dirk'}</span>`;return st(0,m)};
 const coin=`<svg viewBox="0 0 18 18"><circle cx="9" cy="9" r="7" fill="none" stroke="#ffc928" stroke-width="3"/></svg>`;
 const r50=x=>Math.round(x/50)*50,fmtc=x=>x.toLocaleString('en-US');
@@ -331,7 +332,7 @@ const przT=(t,m)=>r50(m?300+110*T[t][3]:400+130*T[t][3]*LAPS[t]);
 const przC=e=>Math.round((6000+55*km(e))*(e.n==='World Cup'?1.6:1)/500)*500;
 const prz=(v,ok)=>`<div class="prz${ok?' ok':''}">${ok?'✓':coin} ${fmtc(v)}</div>`;
 // slike pokalov: prazna proga iz igre + avto iz garaže (Evropa: Bâlea, gore)
-const CUPIMG={'Europe & Caucasus Cup':'europe','Asia-Pacific Cup':'asia','Americas & Africa Cup':'americas','World Cup':'world','Hill Climb Cup':'hill'};
+const CUPIMG={'Europe Cup':'europe','Asia Cup':'asia','Oceania Cup':'asia','Americas Cup':'americas','Africa Cup':'hill','World Cup':'world'};
 const art=e=>`<div class="art" style="background:#0d1b2e url(g/cup4/${CUPIMG[e.n]||'world'}.webp?m) center -52px/auto 262px no-repeat"></div><div class="fade"></div><div class="chk"></div>`;
 const fls=(e,max)=>{const f=flags(e);const sh=f.slice(0,max);return sh.map(x=>`<div class="flag"><img src="f/${x}.svg" alt=""></div>`).join('')+(f.length>max?`<div class="badge" style="margin-left:0">+${f.length-max}</div>`:'')};
 let h='<div style="height:10px"></div>';
@@ -342,7 +343,7 @@ const CC=[];E.forEach((e,i)=>{const c=C[cc(e)];let h='';const lkC=CP[i]&&CP[i].l
   <div class="trophy">${ico(e)}</div><div class="tmin">${mn(e,km(e))}</div>
   <div class="lap">${bd}</div>${prz(przC(e),P30&&CP[i]&&CP[i].done)}
   <div class="btm"><div class="ln"></div><div><div class="nm"><span class="cupi">${tr}</span>${e.n}</div><div class="sb">${wxC(e)}${cupSt(i,e)}</div></div></div>
-  ${lkC?`<div class="bigl">${lock}</div>`:''}<div class="open st2">${lkC?`${lock} 1/4`:`${tr}${cupGo(i,e)}`}</div>
+  ${lkC?`<div class="bigl">${lock}</div>`:''}<div class="open st2">${lkC?`${lock} 1/5`:`${tr}${cupGo(i,e)}`}</div>
  </button>`;CC[i]=h});
 const O={c:null};
 const tcard=(t,m,j)=>{const d=T[t];const q=PL[t+m];const need=THR[j],lk=need>GOT;return `<div class="card tc ${m?'tt':'tr'}${lk?' lkd':''}" data-t="${t}" data-need="${need}" style="--c:${m?'#2fe0b4':'#3f9bff'}"><div class="art" style="background:#0d1b2e url(g/w4/${t}.webp?m) center -52px/auto 262px no-repeat"></div><div class="fade"></div><div class="chk"></div>
@@ -353,21 +354,21 @@ const tcard=(t,m,j)=>{const d=T[t];const q=PL[t+m];const need=THR[j],lk=need>GOT
   ${lk?`<div class="bigl">${lock}</div><div class="open st2 need">${lock} potrebuješ ${need} ★</div>`:`<button class="open st2" data-m="${m?'Na čas':'Dirka'}">${m?stop:fl}START <span class="dt">·</span> <span class="km">${kmf(d[3]*(m?1:LAPS[t]))} km</span></button>`}
  </div>`};
 let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
-// na čas: gorske vožnje (proge Hill Climb Cup), ostale »Dirka« s krogi po pravilu 3–7 min
+// na čas: gorske vožnje (kronometer), ostale »Dirka« s krogi po pravilu 3–7 min
 const TT=new Set(['pikes','katu','tianmen','caracoles','tatev','izoard']);
 const LAPS={};ALL.forEach(t=>LAPS[t]=vz(t)?1:lapsOf(T[t][3]));
 const TK=[...ALL].map(t=>[t,TT.has(t)?1:0]);for(let i=TK.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[TK[i],TK[j]]=[TK[j],TK[i]]}
 let s2=11;const r2=()=>(s2=(s2*16807)%2147483647)/2147483647;const PL={};
-// odklep prog z zvezdicami po vrsti seznama (prag 0,0,2 … ~128 od 149); pri 30 % odigranih prvih 17 (42 ★ + Hill Climb Cup 3 ★ = 45 ★)
+// odklep prog z zvezdicami po vrsti seznama (prag 0,0,2 … ~128 od 149); pri 30 % odigranih prvih 17 (42 ★ + Oceania Cup 3 ★ = 45 ★)
 const THR=TK.map((x,j)=>{const k=j-1;return k<=0?0:2*Math.round(.56*(1.536*k+0.1264*k*k)/2)});const PN=[3,2,2,3,1,2,3,2,2,2,3,3,2,3,3,3,3];
 if(P30)TK.forEach(([t,m],j)=>{const a=r2(),b=r2();if(j<PN.length){const n=PN[j];const d=T[t];
  let best;if(m){const v=70+n*8,sec=d[3]/v*3600;const mm=Math.floor(sec/60),ss=(sec-mm*60);best='rekord '+mm+':'+(ss<10?'0':'')+ss.toFixed(1).replace('.',',')}else best=(n===3?1:n===2?2+Math.floor(a*20)%2:4+Math.floor(a*40)%3)+'. mesto';
  PL[t+m]={n,best}}});
 // pokali čisto na vrhu: Evropa pred prvo progo, nato vsaki 2 progi; World Cup zadnji
-const CUPS=[0,1,2,4],AT={0:0,2:1,4:2,6:3};
+const CUPS=[0,1,2,3,4],AT={0:0,2:1,4:2,6:3,8:4};
 const GOT=Object.values(PL).reduce((a,p)=>a+p.n,0)+Object.entries(CP).reduce((a,[i,p])=>a+(p.done?STN(E[i]):0),0);
 TK.forEach(([t,m],j)=>{if(AT[j]!==undefined)h+=CC[CUPS[AT[j]]];h+=tcard(t,m,j)});
-h+=`<div id="world">${CC[3]}</div>`;
+h+=`<div id="world">${CC[5]}</div>`;
 const L=document.getElementById('list');L.innerHTML=h;
 L.addEventListener('click',ev=>{const b=ev.target.closest('button[data-m]');if(!b)return;document.querySelectorAll('.tc.sel').forEach(x=>x.classList.remove('sel'));b.closest('.card').classList.add('sel')});
 const S=document.getElementById('sheet');
@@ -406,7 +407,7 @@ const show=i=>{const e=E[i],c=C[cc(e)];const sky=`--s1:${c[2]};--s2:${c[3]}`;sel
     <div class="meta">${meta}</div></div></div></div>
   <div class="tabs" role="tablist"><button class="tab on" data-tab="0" role="tab"${e.n.length>16?' style="font-size:12px;letter-spacing:-.2px"':''}>${tr}${e.n}</button><button class="tab" data-tab="1" role="tab">${fl}Proge <small>${P.length}</small></button></div>
   <div class="pane" data-p="0">${sez(e,cp,P.length)}${INF}${CAR}</div><div class="pane" data-p="1" hidden><ul class="rows" id="rows">${rows()}</ul></div>
-  ${cp&&cp.lock?`<button class="go off">${lock} ZAKLENJENO · 1/4 pokalov</button>`:`<button class="go">${cupGo(i,e)} ${ico(e)}</button>`}</div>`;
+  ${cp&&cp.lock?`<button class="go off">${lock} ZAKLENJENO · 1/5 pokalov</button>`:`<button class="go">${cupGo(i,e)} ${ico(e)}</button>`}</div>`;
  S.hidden=false;document.getElementById('x').onclick=close;S.querySelector('.go').onclick=close;
  {const tb=S.querySelector('.tabs');if(tb)tb.onclick=ev=>{const b=ev.target.closest('[data-tab]');if(!b)return;tb.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));S.querySelectorAll('.pane').forEach(x=>x.hidden=x.dataset.p!==b.dataset.tab)}}
  car=0;
@@ -425,7 +426,7 @@ S.addEventListener('click',ev=>{if(ev.target===S)close()});
 window.onkeydown=ev=>{if(ev.key==='Escape'){if(!atl.hidden)atl.hidden=true;else close()}};
 const tot=TK.length*3+E.reduce((a,e)=>a+STN(e),0);const got=GOT;
 document.getElementById('stars2').textContent=got+'/'+tot;
-document.querySelector('.coins').lastChild.textContent=P30?'184,350':'50,900';document.querySelector('.es').textContent='5 pokalov · '+TK.length+' prog'+(P30?' · napredek '+Math.round(got/tot*100)+' %':'');
+document.querySelector('.coins').lastChild.textContent=P30?'184,350':'50,900';document.querySelector('.es').textContent=E.length+' pokalov · '+TK.length+' prog'+(P30?' · napredek '+Math.round(got/tot*100)+' %':'');
 {const k=document.getElementById('kar');const pc=Math.round(got/tot*100);k.textContent=P30?'Kariera · '+pc+' % · ↺ znova':'Kariera · 0 % · ▶ nadaljuj';k.title=P30?'Začni novo kariero (0 %)':'Nadaljuj shranjeno kariero';k.classList.toggle('nova',P30);k.onclick=()=>{try{localStorage.setItem('p858-or-kariera',P30?'0':'30')}catch(e){}try{history.replaceState(null,'',location.pathname+location.search+(P30?'#p0':'#p30'))}catch(e){}close();boot(!P30);window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0}}
 if(!window.BOOTED){window.BOOTED=1;const dm=location.hash.match(/d(\d+)/);if(dm)show(+dm[1]);if(location.hash.includes('atlas'))atlas()}
 }
