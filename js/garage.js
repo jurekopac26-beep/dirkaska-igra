@@ -61,6 +61,10 @@
   // (a regal's part the shop sells: every plate's element in the game's list of parts (in the horn's place the fuel cap: the game has no
   // horn, docs/deli.md, the user's choice 2. 11. 2026))
   const sold = (n) => !!(REGAL[n] && EL[REGAL[n][0]]);
+  // (the user's choice »Skrij neprikazljive«, #1766 17. 12. 2026: a car that draws its own kit (M.kit) is offered only the parts it draws
+  // (its def's mounts ∩ DELI.has: a mount added later, the part's menu there by itself); a part DELI never draws (the service) as before;
+  // a car without a kit (its parts the garage's own levels) every part)
+  const shows = (el, id) => { const Mm = model(id || S.car); if (!Mm || !Mm.kit || typeof DELI === 'undefined' || !DELI.has(el)) return true; const mt = DELI.mounts(Mm); return !!(mt && mt[el]); };
   const findOpt = (el, en) => { const E = EL[el]; for (let t = 0; t < 4; t++) { const j = E.c[t][1].findIndex(o => o[0][1] === en); if (j >= 0) return [t, j]; } return null; };
   // (the stock part among the options (the tyres': Touring, docs/deli.md); what is on a car: its own part, else that one)
   const STOCK = { gume: findOpt('gume', 'Touring') }, has = (c, el) => c.parts[el] || STOCK[el] || null, isStock = (el, v) => !!v && !!STOCK[el] && STOCK[el][0] === v[0] && STOCK[el][1] === v[1];
@@ -404,7 +408,7 @@
     for (const n in REGAL) if (REGAL[n][0] === el) { const o = findOpt(el, REGAL[n][1]); if (o && o[0] === t && o[1] === j) return 'rgl:' + n; }
     return inDrawer(el, t, j) ? 'drw:' + el : null; }
   function openMenu(m) {
-    if (!m || m.el === 'barva') return;   // (the paint has no menu: a colour circle paints, doPaint; N13, 15. 12.)
+    if (!m || m.el === 'barva' || !shows(m.el)) return;   // (a part the car does not draw: no menu (shows); the paint has no menu: a colour circle paints, doPaint; N13, 15. 12.)
     ppOff();
     const c = C(); if (!c.own && (locked(S.car) || S.rent === S.car)) { toast(locked(S.car) ? tr('{0} je na voljo v polni igri.', M().name) : tr('Najet avto vozi tak, kot je.'), true); return; }   // (a car not bought: the menu opens too, as for one bought; its button says »Najprej kupi avto.« when pressed: user 14. 12. 2026)
     m.given = !!m.sel && !m.stk; menu = m; if (!menu.sel) menu.sel = has(c, m.el) ? has(c, m.el).slice() : m.el === 'servis' ? [0, 3] : [0, 0]; if (menu.tab == null) menu.tab = menu.sel[0];
@@ -629,6 +633,7 @@
     else if (h.key === 'car:hood' || h.key === 'car:door' || h.key === 'car:trunk') { if (menu && menu.car && menu.panel && menu.part && menu.part === h.part && menu.el === { 'car:hood': 'hauba', 'car:door': 'vrata', 'car:trunk': 'prtljaznik' }[h.key]) { closeMenu(); return; } m = { el: { 'car:hood': 'hauba', 'car:door': 'vrata', 'car:trunk': 'prtljaznik' }[h.key], key: null, car: true, part: h.part || null, panel: true }; }   // (the panel opens on its hinge, a car with a kit; garaza-klik-deli-izbira, 23. 11.)   // (the same panel again: shut, its menu closed; A3, 15. 12.)
     else if (h.name && sold(h.name)) { const [el, en] = REGAL[h.name]; m = { el, key: h.key, sel: findOpt(el, en) }; }
     if (!m) { closeMenu(); return; }
+    if (!shows(m.el)) { closeMenu(); toast(tr('{0} tega dela nima.', M().name)); return; }   // (a shelf's or a drawer's part the car does not draw: no menu, a word why)
     if (m.sel) m.tab = m.sel[0];
     G.markOff(); G.ghostOff(); menu = null; G.openPart(null); openMenu(m);
     if (menu && m.part) G.openPart(m.part);
@@ -882,7 +887,7 @@
   const UFREE = { top: 122, bot: 0 }; let undBox = null, undSig = '', undWh = false;
   function underTags() {
     // (the user, 15. 12. late: under the car no tags and no lines, as under the bonnet; the parts themselves are tapped. UND_TAGS keeps the tags' code for a later say)
-    const ms = (UND_TAGS && G.underMarks ? G.underMarks() : []).filter((q) => q.el === 'kolesa' ? EL.platisca && EL.gume : EL[q.el]);
+    const ms = (UND_TAGS && G.underMarks ? G.underMarks() : []).filter((q) => q.el === 'kolesa' ? EL.platisca && EL.gume && shows('platisca') && shows('gume') : EL[q.el] && shows(q.el));
     if (!ms.length) { undWh = false; if (undBox && undSig) { undBox.innerHTML = ''; undSig = ''; } return; }
     if (!undBox) { undBox = document.createElement('div'); undBox.className = 'g-bay g-und'; $('g-menu').parentNode.insertBefore(undBox, $('g-menu'));
       for (const ev of ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'mousedown', 'mouseup']) undBox.addEventListener(ev, (e) => { if (e.target.closest('[data-und]')) e.stopPropagation(); });
@@ -983,7 +988,7 @@
       run = false; G.frame(0.016);
       setTimeout(() => { $('g-load').classList.add('done'); try { parent.__garageReady(); } catch (_) { } warm(12); }, 0);
     } else { looping = true; requestAnimationFrame((t) => { last = t; loop(t); setTimeout(() => { $('g-load').classList.add('done'); if (!S.guide && !hold) guide(0); }, 400); }); }
-    window.__garage = { get partPics() { return { n: Object.keys(pthumbs).length, real: Object.values(pthumbs).filter(Boolean).length, q: pthQ.length }; }, partStep, get longFit() { return LONG_FIT.on; }, set longFit(b) { LONG_FIT.on = !!b; }, get chip() { return lastChip; }, get S() { return S; }, get gameCar() { return GAME_CAR; }, ORDER, G, vetMoney, onAct, onTap, pickCar, doService, doPaint, paintNow, buy, rent, rentOf, paintPrice, cabinet, fit, levels, price, findOpt, openMenu, closeMenu, tile, buyMenu, D4, guide, get menu() { return menu; }, thumbs: () => thumbs, render, REGAL, DRAWER,
+    window.__garage = { shows, get partPics() { return { n: Object.keys(pthumbs).length, real: Object.values(pthumbs).filter(Boolean).length, q: pthQ.length }; }, partStep, get longFit() { return LONG_FIT.on; }, set longFit(b) { LONG_FIT.on = !!b; }, get chip() { return lastChip; }, get S() { return S; }, get gameCar() { return GAME_CAR; }, ORDER, G, vetMoney, onAct, onTap, pickCar, doService, doPaint, paintNow, buy, rent, rentOf, paintPrice, cabinet, fit, levels, price, findOpt, openMenu, closeMenu, tile, buyMenu, D4, guide, get menu() { return menu; }, thumbs: () => thumbs, render, REGAL, DRAWER,
       set hold(v) { hold = !!v; }, advance(sec) { for (let t = 0; t < sec; t += 1 / 30) G.frame(1 / 30, true); G.frame(0.0001); } };
   }
 

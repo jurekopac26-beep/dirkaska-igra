@@ -727,6 +727,22 @@ try {
       R.swapping && R.cars.every(n => n === 1) && R.gone.every(n => n === 0) && b[0] <= a[0] * 1.05 + 5 && b[1] <= a[1] * 1.05 + 2, JSON.stringify(R));
   }
 
+  // 8a2. (#1766, 17. 12.: »Skrij neprikazljive«) a kit car is offered only the parts it draws (its mounts ∩ DELI.has): the OSA no tyres'
+  // and no exhaust's menu (a tap on the shelf: a word, no menu), its rims' menu; the KOLIBRI (every mount) all 28; a car without a kit
+  // (RALLY) all; the service on every car
+  {
+    const R = await page.evaluate(async () => {
+      const g = __garage, car0 = g.S.car, EL = Object.keys(GarageShop.EL), out = {};
+      for (const id of ['osa', 'kolibri', 'rally']) out[id] = EL.filter(el => !g.shows(el, id));
+      g.pickCar('osa'); await new Promise(r => setTimeout(r, 0)); g.closeMenu();
+      g.openMenu({ el: 'gume', key: null, car: true }); out.gume = !!g.menu; g.closeMenu();
+      g.openMenu({ el: 'platisca', key: null, car: true }); out.platisca = !!g.menu; g.closeMenu();
+      out.servis = ['osa', 'kolibri', 'rally'].every(id => g.shows('servis', id));
+      g.pickCar(car0); await new Promise(r => setTimeout(r, 0)); return out; });
+    T.check('»Skrij neprikazljive«: the OSA without the tyres\' and the exhaust\'s menus, its rims\' there; the KOLIBRI and the RALLY every menu; the service everywhere',
+      R.osa.includes('gume') && R.osa.includes('auspuh') && !R.osa.includes('platisca') && !R.osa.includes('krilo') && !R.osa.includes('zarometi') && !R.kolibri.length && !R.rally.length && !R.gume && R.platisca && R.servis, JSON.stringify(R));
+  }
+
   // 8b. the wide vehicles' way out and in (the monster truck, the lorries; the PICO and the RALLY as before): each car swapped in, the
   // clock stepped a frame at a time (nothing drawn), every vertex of every car on the turntable (in its own frame, moved as it is)
   // clear of the regal's boxes (nothing else stands on the floor round the lane now: no stand steps aside); every car on the table's
