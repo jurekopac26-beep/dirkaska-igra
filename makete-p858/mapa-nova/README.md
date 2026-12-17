@@ -133,3 +133,11 @@ Slike: `C-lez-v15.png`, `C-pok-v15.png` (390), `C-pok-v15-360.png`, `C-pok-v15-4
 - Podrobnosti: TRUCK DEPOT 6 tovornjakov s prikolicami na temnem asfaltu, slemenska streha, strešna okna, parkirane prikolice, ograja; DEALER steklen salon z 4 avti in razstavni krogi spredaj; OPEN ROADS polkna, cvetlična korita, lesen balkon, drva; POLICE heliport na strehi, drevesa; GARAGE dvigalo z avtom, parkirne črte; SCHOOL drevesa.
 - Ležeče 13 klicev / 206 tisoč oglišč, pokončno 10 / 201 tisoč, brez napak.
 - Slike: `C-lez-v18.png`, `C-pok-v18.png`, `C-pok-v18-360.png`, `C-pok-v18-430.png`, mreža `C-v18-elementi.png`.
+
+## C v19 (17. 12.): še podrobneje po starem načrtu
+- CIRCUIT: nižje modre tribune (5 vrst) z belimi prehodi, streha in luči na drogovih; okna boksov osvetljena, okno na stolpu.
+- RACE OF THE WEEK: rebra na obokani hali, avti v vratih, okrogel roza start/cilj s šahovnico, roza pas na stolpu, bele stavbe z roza robom.
+- TRUCK DEPOT na novo: dolga hala s štirikapno streho, 6 vrat s stebri in lučmi, dvonadstropna pisarna, parkirišče s 3 avti, vratarnica z zapornico; dve vrsti vozil od strani (kabina + prikolica, cisterni, prekucnik).
+- STREET RACE: več dreves, klopi in cvetlične grede ob vodnjaku.
+- Ležeče 13 klicev / 209.915 oglišč, pokončno 10 / 205.000; brez napak; kapsule se ne prekrivajo pri 360/390/430.
+- Slike: `C-lez-v19.png`, `C-pok-v19*.png`, mreža `C-v19-elementi.png` (stari načrt | v19).

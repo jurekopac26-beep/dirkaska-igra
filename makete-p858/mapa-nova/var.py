@@ -609,3 +609,57 @@ if os.environ.get('DET')=='16':
   R("K.fence(-26, 19, 26, 19); K.fence(-26, 19, -26, -19); K.tr(-6, -18, 1.2);",
     "for (let i = 0; i < 4; i++) K.tr(4 + i * 5, -15, .8); K.fence(-26, 19, 26, 19); K.fence(-26, 19, -26, -19); K.tr(-6, -18, 1.2);")
   open(p,'w').write(s)
+# 17. 12. (v19): še podrobneje po starem načrtu: CIRCUIT (nižje tribune z modrimi sedeži in prehodi, streha, luči; okna s svetlobo), RACE OF THE WEEK
+# (rebra hale, avti v vratih, okrogel start/cilj z zastavicami, roza pas na stolpu), TRUCK DEPOT na novo (hala s štirikapno streho, vrata, pisarna, kabine + prikolice)
+if os.environ.get('DET')=='16':
+  p='js/kariera-atlas-elementi.js';s=open(p).read()
+  def R(o,n):
+    global s
+    assert s.count(o)==1,o; s=s.replace(o,n)
+  # CIRCUIT
+  R("K.stand(-33, -1.2, 22, 7, BLUE, SBLUE, BLUE); K.stand(35, -1.2, 22, 7, BLUE, SBLUE, BLUE);",
+    "for (const sx of [-31, 33]) { K.stand(sx, -1.2, 18, 5, BLUE, SBLUE, TEAL); for (let i = 0; i < 5; i++) for (const k of [-6, -2, 2, 6]) K.bx(sx + k, (i + 1) * .75, -1.2 - (i + .5) * 1.3, .45, .04, 1.3, WH); }")
+  R("K.bx(2, 3.4, -9.4, 42.2, 2.2, 5.2, GLS, WH);",
+    "K.bx(2, 3.4, -9.4, 42.2, 2.2, 5.2, GLS, WH); for (let i = 0; i < 7; i++) K.bx(-14 + i * 5.3, 3.9, -6.76, 2.2, .9, .06, [.98, .72, .32]);")
+  R("K.bx(2, 13.15, -9.8, 6.4, 2.2, 5, GLS);","K.bx(2, 13.15, -9.8, 6.4, 2.2, 5, GLS); K.bx(2, 9, -7.56, 3, 2.4, .06, GLS);")
+  # RACE OF THE WEEK
+  R("K.bx(-19, 0, 2.1, 7, 4.8, .2, [.3, .32, .38]);",
+    "K.bx(-19, 0, 2.1, 7, 4.8, .2, [.5, .52, .58]); for (const z of [-12, -7, -2]) for (let i = 0; i <= 10; i++) { const a = i / 10 * PI; K.bx(-19 + Math.cos(a) * 7.6, Math.sin(a) * 7.6 - .3, z, .9, .9, .35, [.8, .82, .87]); }"
+    " for (let i = 0; i < 3; i++) K.car(-21.4 + i * 2.4, 3.4, PI / 2, [PINK, TEAL, YEL][i], 3.4);")
+  R("for (const s of [-1, 1]) K.bx(1 + s * 4, 0, 2, 1.2, 6.5, 1.2, MAG); K.bx(1, 6.5, 2, 9.2, 1.4, 1.4, MAG, WH);",
+    "for (const s of [-1, 1]) K.cy(1 + s * 4, 0, 2, .7, 5, MAG, 8); for (let i = 0; i <= 10; i++) { const a = i / 10 * PI; K.bx(1 + Math.cos(a) * 4, 5 + Math.sin(a) * 1.8, 2, 1, 1, 1, MAG); }"
+    " for (let i = 0; i < 10; i++) for (let j = 0; j < 2; j++) K.bx(-2.15 + i * .7, 4.2 + j * .5, 2.55, .7, .5, .06, (i + j) % 2 ? WH : [.14, .14, .16]);")
+  R("K.cy(25, 11, -6, 3, 2.2, LGLS, 8, WH);","K.cy(25, 11, -6, 3, 2.2, LGLS, 8, WH); K.cy(25, 9.6, -6, 2.25, 1, MAG, 8);")
+  R("K.bx(-4, 0, -9, 7, 2.6, 4, PINK, WH);","K.bx(-4, 0, -9, 7, 2.6, 4, WH, PINK); K.bx(-4, 2.2, -6.95, 7, .4, .1, MAG);")
+  # TRUCK DEPOT (na novo)
+  a=s.index("    truck: { w: 66, d: 44, nw: 68"); b=s.index("\n    } },",a)+len("\n    } },")
+  s=s[:a]+"""    truck: { w: 66, d: 44, nw: 68, nd: 36, az: -3, pitch: 38, s: .4, sun: [.85, .25, 1.1, 1.9, .95, 1.2, 1.5, 0xd8e4f6], th: .22, f(K, v) {   // (v19: the plan's long grey hall, its doors, the office, two rows of lorries side on)
+      if (v === 1) return truckNear(K);
+      const DG = [.34, .35, .39], RF = [.8, .81, .84];
+      K.ar(0, 4, 64, 34, [.5, .51, .54]); K.ar(-6, 9, 52, 14, DASPH, .05); K.ar(0, -17, 64, 8, LAWN, .04); K.stripes(-6, 16.4, 50, .25, 12, WH, true);
+      K.bx(-8, 0, -8, 44, 6.4, 15, OFF, RF); K.hp(-8, 6.4, -8, 45.4, 16.4, 3, RF); K.bx(-8, 6.2, -.45, 45.4, .25, .3, [.6, .62, .66]);
+      for (let i = 0; i < 6; i++) { const x = -26.5 + i * 7.4; K.bx(x, .05, .02, 5, 4.4, .12, DG); K.bx(x, 4.7, .06, 1.2, .3, .1, WH); }
+      for (let i = 0; i < 7; i++) K.bx(-30.2 + i * 7.4, 0, .1, 1.2, 6.4, .3, [.76, .77, .8]);
+      K.bx(20.5, 0, -5, 11, 7.2, 12, [.86, .87, .89], [.4, .43, .5]); for (const y of [1.4, 4.4]) { K.bx(20.5, y, 1.04, 10, 1.4, .1, GLS); K.bx(26.04, y, -5, .1, 1.4, 10, GLS); }
+      K.bx(20.5, 7.2, -5, 11.4, .4, 12.4, [.62, .64, .68]);
+      function trk(x, z, col, L, kind) { K.keep(() => {
+        K.bx(x, .3, z, L, .5, 2.2, [.36, .37, .41]);
+        if (kind === 1) { K.bx(x - 1.7, .8, z, L - 3.8, .6, 2.1, col); K.vault(x - 1.7, 1.4, z, L - 3.8, 1.1, col, 8, col); }
+        else if (kind === 2) { K.bx(x - 1.7, .8, z, L - 4, 1.9, 2.4, col, [.6, .5, .3]); }
+        else { K.bx(x - 1.6, .8, z, L - 3.6, 3, 2.5, WH, [.9, .9, .92]); K.bx(x - 1.6, 1.3, z + 1.27, L - 3.8, .55, .05, col); }
+        K.bx(x + L / 2 - 1.2, .5, z, 2.4, 3, 2.5, col, col); K.bx(x + L / 2 + .02, 2, z, .1, 1, 2.2, GLS); K.bx(x + L / 2 - 1.1, 2.1, z + 1.27, 1.2, .8, .05, GLS);
+        for (const w of [L / 2 - 1.4, -L / 2 + 1.2, -L / 2 + 2.4]) K.bx(x + w, 0, z + 1.12, .9, .9, .25, [.22, .22, .25]);
+      }); }
+      const C1 = [[.86, .28, .24], [.2, .6, .52], [.3, .52, .86], [.93, .66, .18], [.93, .93, .93], [.85, .4, .62]];
+      trk(-22, 5.6, C1[1], 12, 1); trk(-8, 5.6, C1[3], 11, 2); trk(6, 5.6, C1[4], 12, 0);
+      trk(-24, 11.6, C1[0], 13, 1); trk(-9, 11.6, C1[2], 12, 0); trk(5, 11.6, C1[5], 12, 0);
+      if (v !== 3) { K.ar(24, 8, 12, 8, ASPH, .06); for (let i = 0; i < 4; i++) K.ar(19.6 + i * 3, 8, .15, 6, WH, .08); for (let i = 0; i < 3; i++) K.car(21 + i * 3, 8, PI / 2, CAR[(i + 1) % 5], 3.8);
+        K.bx(21, 0, 15.5, 8, 3, 4.4, WH, [.84, .85, .87]); K.bx(21, 1.2, 17.75, 6, 1, .08, GLS); K.bx(14, 1, 17, 5, .2, .2, RED); K.bx(11.6, 0, 17, .3, 1.2, .3, DSTEEL);
+        K.bx(16, 0, 3, 2.6, 1.2, 1.4, YEL); K.bx(17.2, 0, 3, .2, 3.2, .2, DSTEEL); K.lamp(-30, 3, 6); K.lamp(10, 3, 6); }
+      K.fence(-32, 19.5, 8, 19.5, 1.2, WH); K.tr(-30, 21, 1); K.tr(30, -16, .9); K.pn(29, 21, .8); K.tr(10, -19, .9); K.tr(16, -19, 1); K.tr(-20, -19, .9);
+    } },"""+s[b:]
+  # STREET RACE: klopi in cvetlične grede ob ploščadi, več dreves
+  R("for (const [x, z, k] of [[-13, -6, 1], [-12, 6, .9], [13, -5, 1], [12, 7, .9], [0, -11, .8]]) K.tr(x, z, k);",
+    "for (const [x, z, k] of [[-13, -6, 1], [-12, 6, .9], [13, -5, 1], [12, 7, .9], [0, -11, .8], [-6, -12, .8], [7, -11, .9], [-15, 0, .8], [15, 1, .8]]) K.tr(x, z, k);"
+    " for (let i = 0; i < 4; i++) { const a = i / 4 * PI * 2 + .6; K.bx(Math.cos(a) * 7, 0, Math.sin(a) * 7, 2, .5, .6, WOOD, null, -a); K.cy(Math.cos(a + .4) * 7.2, 0, Math.sin(a + .4) * 7.2, .9, .5, [.86, .4, .55], 8); }")
+  open(p,'w').write(s)
