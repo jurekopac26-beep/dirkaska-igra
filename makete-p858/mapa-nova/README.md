@@ -81,3 +81,9 @@ Postopek: na veji `kariera/meni-po-maketi` zaženi `python3 var.py A|B|C`. Skrip
 - Meritev (C-lez-v12): jasa 85/112/76, ravnina 86/114/74 (v soncu 94/123/81), šum ravnine std ~3–4. Primerjava: `C-v12-jasa-ravnina.png`.
 - Drevesa: do 7 posameznih in 3 majhne skupinice (3–5), razpršeno, ne ob kapsulah in ne na progah.
 - Klici 14 (ležeče) / 11 (pokončno), ~0,22 M oglišč; brez napak pri 360/390/430.
+
+## C v12b (17. 12.): ves travnik kot obkroženi temni del levo od CIRCUIT
+- Popravek opisa: obkroženo je gozdno dno (globoka nasičena zelena, gosta drobna tekstura, rahle temnejše lise), ne svetla jasa. Ta videz zdaj prekriva vso ravnino (`DET=11`).
+- Meritev: obkroženo v v11 47/71/49 (std ~3–4); ravnina v v12b 47–51/71–77/49–52 (std ~3–5). Primerjava: `C-v12b-obkrozeno-ravnina.png`.
+- Svetle izprane lise odpravljene: zelenice ob krajih in jase v nižinskem gozdu so v tonu ravnine. Gore so ostale kot v v11.
+- Drevesa kot v v12 (zelo malo). Klici 14/11, ~0,22 M oglišč, brez napak pri 360/390/430.
