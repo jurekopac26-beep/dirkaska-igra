@@ -145,7 +145,7 @@
     scene.add(new T3.HemisphereLight(0xe6ecf4, 0x6c7566, .8));
     const sun = new T3.DirectionalLight(0xfff0dc, .68); sun.position.set(-78, 50, 37); scene.add(sun);
     W = Math.max(1, e.clientWidth); H = Math.max(1, e.clientHeight); r.setSize(W, H, false); R.narrow = W < H;
-    const w = window.AtlasSvet.build(T3, scene, { narrow: R.narrow }); R.verts = w.verts; R.geo = w.geo; R.bounds = w.bounds;   // (17. 12., v17b: the portrait screen has its own layout)
+    const w = window.AtlasSvet.build(T3, scene, { narrow: R.narrow, low: !!(window.__game && window.__game.detailTier === 0) }); R.verts = w.verts; R.geo = w.geo; R.bounds = w.bounds;   // (17. 12., v17b: the portrait screen has its own layout)
     R.cam = new T3.PerspectiveCamera(window.AtlasSvet.CAM.fov, W / H, 1, 900);
     R.marks = CAPS.map(c => ({ c, pl: window.AtlasSvet.at(c.id), el: e.querySelector('[data-cap="' + c.id + '"]') })).filter(m => m.pl && m.el);
     e.addEventListener('click', onClick);

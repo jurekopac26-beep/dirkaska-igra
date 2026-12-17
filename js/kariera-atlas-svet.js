@@ -67,11 +67,14 @@
   const U0 = -560, U1 = 2480, V0 = -420, V1 = 1400, GU = 304, GV = 228, SUN = [-.78, .5, .37];
   let F = null, TEX = null, TEX0 = null, MG = null;   // (TEX0: the ground's picture before the shadows, bake)
   // the ground mesh's own rows (the plan's pixels: the mountains' closer) and its height at a footprint pixel
-  const MNU = 1008, VS = []; for (let v = V0; v < 60; v += 32) VS.push(v); for (let v = 60; v < 500; v += 2) VS.push(v); for (let v = 500; v <= V1; v += 50) VS.push(v);
+  // (17. 12.: on the lowest detail tier (NIZKA, a weak phone) the ground's grid coarser, MLOW: the map's frame no slower than the race's, atlas-telefon)
+  let MNU = 0, VS = [], VST = 0, MLOW = null;
+  const mesh = (low) => { if (low === MLOW) return; MLOW = low; MNU = low ? 336 : 1008; VST = low ? 4 : 2; VS = []; for (let v = V0; v < 60; v += 32) VS.push(v); for (let v = 60; v < 500; v += VST) VS.push(v); for (let v = 500; v <= V1; v += 50) VS.push(v); MG = null; };
+  mesh(false);
   function meshH(u, v) {
     const c = MNU + 1, nv = VS.length - 1;
     if (!MG) { const f = fields(); MG = new Float32Array(c * (nv + 1)); for (let j = 0; j <= nv; j++) for (let i = 0; i < c; i++) MG[j * c + i] = bil(f.h, lerp(U0, U1, i / MNU), VS[j]); }
-    const xx = clamp((u - U0) / (U1 - U0) * MNU, 0, MNU - .001), i = xx | 0, fx = xx - i, j = clamp(v < 60 ? Math.floor((v - V0) / 32) : v < 500 ? 15 + Math.floor((v - 60) / 2) : 235 + Math.floor((v - 500) / 50), 0, nv - 1);
+    const xx = clamp((u - U0) / (U1 - U0) * MNU, 0, MNU - .001), i = xx | 0, fx = xx - i, j = clamp(v < 60 ? Math.floor((v - V0) / 32) : v < 500 ? 15 + Math.floor((v - 60) / VST) : 15 + Math.ceil(440 / VST) + Math.floor((v - 500) / 50), 0, nv - 1);
     const fy = clamp((v - VS[j]) / (VS[j + 1] - VS[j]), 0, 1), k = j * c + i;
     return lerp(lerp(MG[k], MG[k + 1], fx), lerp(MG[k + c], MG[k + c + 1], fx), fy);
   }
@@ -301,7 +304,7 @@
     [620, 655, 105], [800, 612, 70], [1150, 455, 105], [1560, 885, 85], [1085, 905, 80], [230, 560, 100], [960, 985, 110], [30, 620, 90], [1820, 640, 70], [1330, 440, 60], [520, 960, 90], [1700, 860, 70]];   // (the forests' dark floor alone, wider than the trees)
 
   function build(T3, scene, opt) {
-    lay(opt && opt.narrow ? 'p' : 'l');
+    lay(opt && opt.narrow ? 'p' : 'l'); mesh(!!(opt && opt.low));
     let verts = 0, geo = 0;   // (verts: as drawn, every instance; geo: the geometries' own, each once)
     const casts = [], add = (mesh, n, flat) => { scene.add(mesh); if (!flat) casts.push(mesh); const c = mesh.geometry.attributes.position.count; verts += c * (n == null ? 1 : n); geo += c; return mesh; };
     const W3 = (u, v, lift) => { const p = toWorld(u, v); return new T3.Vector3(p[0], p[1] + (lift || 0), p[2]); };
