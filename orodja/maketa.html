@@ -253,10 +253,10 @@ const PICO=[0,1,2,3,5,6,7],PC=['#e8282c','#f2f4f7','#1f6ee0','#f4c81a','#2fbf4a'
 // Rio Hondo je v nalogi samo pri St.3 kot posamezna, Aguascalientes pri St.1.
 const pl=(n,a,b,c,d)=>{const m=n%100;return n+' '+(m===1?a:m===2?b:m===3||m===4?c:d)};
 const SN={1:'Stage 1',2:'Stage 2',3:'Stage 3',4:'Stage 4',5:'Final · Stage 5'};
-// v9: proge v pokalu od najdaljše do najkrajše; pokali 2→6 krogov (dolge proge z 2–3 krogi: obvezen boks), World Cup 3→8 (obvezen boks povsod, kjer so boksi)
+// v19l (17. 12.): vsaka dirka v pokalu 7–10 min (krogi po dolžini in hitrosti razreda); obvezen boks na progi z boksi pri ≥ 2 krogih. Prej v9: pokali 2→6 krogov (dolge proge z 2–3 krogi: obvezen boks), World Cup 3→8 (obvezen boks povsod, kjer so boksi)
 const NOPIT=new Set(['pikes','sosnova','kildare','envalira','nring','livorno','hiva','hakone']);
 const plan=e=>{const s=[...e.r].sort((a,b)=>T[b][3]-T[a][3]),n=s.length,W=e.n==='World Cup';
- return s.map((t,j)=>{const f=n>1?j/(n-1):0,l=W?Math.round(3+5*f):Math.round(2+4*f),no=NOPIT.has(t);return {t,l,no,pit:!no&&(W||l<=3),k:l*T[t][3]}})};
+ return s.map((t,j)=>{const L=T[t][3],v=spd(e)/60;let l=Math.max(1,Math.round(8.5*v/L));while(l>1&&l*L/v>10)l--;while(l*L/v<7)l++;const no=NOPIT.has(t);return {t,l,no,pit:!no&&l>=2,k:l*L}})};
 const km=e=>plan(e).reduce((a,p)=>a+p.k,0);
 const kmf=x=>(Math.round(x*100)/100).toFixed(2).replace(/\.?0+$/,'').replace('.',',');
 const cupGo=(i,e)=>{const c=P30&&CP[i],t=km(e);if(c&&c.done)return `ZNOVA <span class="dt">·</span> <span class="km">${kmf(t)} km</span>`;if(c&&c.n){const d=plan(e).slice(0,c.n).reduce((a,p)=>a+p.k,0);return `NADALJUJ <span class="dt">·</span> <span class="km">${kmf(d)} km / ${kmf(t)} km</span>`}return `START <span class="dt">·</span> <span class="km">${kmf(t)} km</span>`};
