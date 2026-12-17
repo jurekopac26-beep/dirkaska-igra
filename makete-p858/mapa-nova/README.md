@@ -87,3 +87,11 @@ Postopek: na veji `kariera/meni-po-maketi` zaženi `python3 var.py A|B|C`. Skrip
 - Meritev: obkroženo v v11 47/71/49 (std ~3–4); ravnina v v12b 47–51/71–77/49–52 (std ~3–5). Primerjava: `C-v12b-obkrozeno-ravnina.png`.
 - Svetle izprane lise odpravljene: zelenice ob krajih in jase v nižinskem gozdu so v tonu ravnine. Gore so ostale kot v v11.
 - Drevesa kot v v12 (zelo malo). Klici 14/11, ~0,22 M oglišč, brez napak pri 360/390/430.
+
+## C v13 (17. 12.): gorske ceste po starem načrtu
+Stari načrt: `docs/kariera-atlas/zemljevid.webp`. Ceste do RALLY, do OPEN ROADS in zasnežena serpentina so prerisane po njem (travnik, drevesa in drugo kot v12b; `DET=12`, `var.py`).
+- RALLY: pot kot v načrtu (serpentina na spodnjem pobočju, dolg prečni odsek levo, obrat, nato desno do koče), svetel makadam s temnejšim robom.
+- OPEN ROADS: velike zanke kot v načrtu, zaobljeni obrati, kremast asfalt s temnejšim robom.
+- Ceste širše (.46/.5/.4), dvignjene nad pobočje (brez lukenj), pod njimi temen rob (useka v pobočje); v pokončnem RALLY ostane levo od reke.
+- Klici 14 ležeče / 11 pokončno; oglišča 224 tisoč / 221 tisoč; brez napak.
+Slike: `C-lez-v13.png`, `C-pok-v13.png` (390), `C-pok-v13-360.png`, `C-pok-v13-430.png`, primerjava `C-v13-primerjava-ceste.png` (načrt | v12b | v13).
