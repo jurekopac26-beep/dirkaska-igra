@@ -175,6 +175,15 @@ Kamera za avtom, skupina 82 (drugi prehod, `js/world-chase-bt82.js`): Seul (zgna
 3. Seul samo cesta (žleb, krpe, rešetke), brez plošč in zaplat za bloki.
 4. Ne, odstrani skupino 82.
 
+### `sacalobra-dan-dirke`
+
+Sa Calobra, dan dirke (`js/world-sacalobra-dan.js`, PR #1638, `index.html?…&dan=a|b|c`). Elementi so po pravilih (FIA, dodatek I) in navodilih za redarje. Na obeh koncih je cesta zaprta z znakom prepovedi in jeklenimi ograjami. Na drogovih so kontrolni znaki po 70 cm: rumen pomeni začetek cone, rdeč kontrolo, bež konec cone. Kjer gledalci ne smejo stati, je rdeč trak. Redarji nosijo oranžne jopiče, vozilo organizatorja ima rumeno luč. Vse stoji za zidci in nič ne trči; gledalcev ni več, napisov ni. V resnici se vozi navzgor, v igri navzdol, zato so elementi postavljeni na začetek in cilj igre. Obremenitev: klici 291 → 291, oglišča 894,5k → 896,9k. Slike so v `docs/slike/sacalobra-dan-dirke/`. Kaj naj bo?
+
+1. Redar in trak pri vsakem drugem ozkem ovinku (`a`, priporočeno).
+2. **Pri vsakem ovinku, trak tudi na notranji strani (`b`).**
+3. Samo zapore in kontrolni znaki, v ovinkih nič (`c`).
+
+Odgovor 14. 12. ob 20.36: **2** (`b`, zdaj privzeto). Obremenitev na svežem `main`: oglišča 855,3k (brez) → 859,0k (`b`), klici 291.
 ### `promet-oce-stari` (#1414) — odgovorjeno 9. 12. 2026: vsi trije pod 1400 (`promet-zbirna-regije-0812`)
 
 Starejši KENGURU, KOALA in VOMBAT (Promet Oceanija) imajo zunaj več kot 1400 trikotnikov (2070, 1498, 1684; lastni proračuni 2150, 1600, 1800, testi zeleni). Novi NUMBAT, EHIDNA, KVOL, BANDIKUT, TAJPAN so do 1400. Slika prej/potem: `docs/kanali/slike/biketraveler/promet-oce-stari.jpg` (veja `claude/kanal-biketraveler`; potem = prototip v brskalniku, koda na veji ni spremenjena). Umik iz prometa ni med možnostmi: vrsti 2 in 6 seznama najbolj prodajanih bi ostali brez vozila.
