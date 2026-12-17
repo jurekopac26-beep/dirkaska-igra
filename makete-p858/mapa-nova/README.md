@@ -75,3 +75,9 @@ Postopek: na veji `kariera/meni-po-maketi` zaženi `python3 var.py A|B|C`. Skrip
 - `DET=9` = v10, osnova travnika v barvi gozdne jase (svetla sočna zelena .37/.47/.25 z drobnimi svetlimi pikami), enakomerna: manj nihanja svetlosti in odtenkov.
 - Sence oblakov mehke in redke (−10 %), temnejši pasovi zamenjani z drobnimi svetlimi pikami kot na jasi. Vse drugo kot v10. Klici 14 / 11, ~0,22 M oglišč.
 - Slike: `C-lez-v11.png`, `C-pok-v11.png`, `C-pok-v11-360.png`, `C-pok-v11-430.png`.
+
+## C v12 (17. 12.): travnik kot jasa, zelo malo dreves
+- Ravnina ima natanko barvno formulo jase levo od CIRCUIT (osnova `.37/.47/.25 + .05·šum`), brez rož, šopov, pasov in pik; le mehak preliv.
+- Meritev (C-lez-v12): jasa 85/112/76, ravnina 86/114/74 (v soncu 94/123/81), šum ravnine std ~3–4. Primerjava: `C-v12-jasa-ravnina.png`.
+- Drevesa: do 7 posameznih in 3 majhne skupinice (3–5), razpršeno, ne ob kapsulah in ne na progah.
+- Klici 14 (ležeče) / 11 (pokončno), ~0,22 M oglišč; brez napak pri 360/390/430.
