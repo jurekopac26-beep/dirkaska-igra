@@ -1517,20 +1517,33 @@
     const g = e.gumb || {}, lk = e.stanje === 'zaklenjen';
     return '<button class="go kk-go ' + esc(g.tip || '') + '" data-act="kkgo:' + esc(e.id) + '"' + (lk ? ' aria-disabled="true"' : '') + '>' + (lk ? I.lock('currentColor') : '') + esc(g.tip === 'nadaljuj' && e.dirke && e.dirke.length > 1 ? 'CONTINUE · RACE ' + Math.min(e.dirke.length, (g.done || 0) + 1) + '/' + e.dirke.length : g.en || g.text || 'START') + '</button>';
   }
+  // the OPEN ROADS altimeter (17. 12.): only the graph of the run's heights, no numbers or letters; ids in a row side by side
+  // (each run on its own scale, its relative heights: every route has them; at least 120 m tall, so a flat road reads flat)
+  function kkAlt(ids, W, Hh) {
+    const L = ids.map(id => RT[id] && RT[id].prof).filter(P => P && P.length > 1); if (!L.length) return '';
+    const g = L.length > 1 ? 1.5 : 0, sw = W / L.length;
+    const seg = (P, j) => { const lo = Math.min(...P), hi = Math.max(...P), sp = Math.max(hi - lo, 120), a = (lo + hi) / 2 - sp / 2, x0 = j * sw, x1 = x0 + sw - g;
+      return P.map((h, i) => [(x0 + i / (P.length - 1) * (x1 - x0)).toFixed(1), (Hh - 1.5 - (h - a) / sp * (Hh - 3)).toFixed(1)]); };
+    const S = L.map(seg), d = S.map(q => q.map((p, i) => (i ? 'L' : 'M') + p[0] + ' ' + p[1]).join('')).join('');
+    const ar = S.map(q => 'M' + q[0][0] + ' ' + Hh + q.map(p => 'L' + p[0] + ' ' + p[1]).join('') + 'L' + q[q.length - 1][0] + ' ' + Hh + 'z').join('');
+    return '<svg class="kk-alt" viewBox="0 0 ' + W + ' ' + Hh + '" preserveAspectRatio="none" aria-hidden="true"><path class="ar" d="' + ar + '"/><path class="ln" d="' + d + '"/></svg>';
+  }
+  const kkLen = (d) => kkKat === 'cesta' && d.laps === 1 ? (d.km).toFixed(2) + ' km' : d.laps + (d.laps === 1 ? ' lap' : ' laps') + ' × ' + (d.km / d.laps).toFixed(2) + ' km';   // (a road's one run: its length only, 17. 12.)
   function kkCard(e) {
     const cup = e.kind === 'pokal', d0 = e.dirke[0], t = kkTr(d0.track), lk = e.stanje === 'zaklenjen';
     const name = cup ? '<b>' + esc(e.en.name) + '</b><small>' + e.dirke.length + ' races · ' + num(Math.round(e.km)) + ' km</small>'
       : '<b>' + esc(t.name) + (t.country ? ',' : '') + '</b><small>' + esc(t.country) + '</small>';
-    const chips = (cup ? '' : '<em class="chip">' + d0.laps + (d0.laps === 1 ? ' lap' : ' laps') + '</em>') + (cup ? (e.dirke.some(d => d.vreme) ? '<em class="chip wx" aria-label="' + esc(kkWxN(e)) + '">' + e.dirke.map(d => wxIcon(d.vreme === 'dez' ? 'rain' : 'dry')).join('') + '</em>' : '') : kkWx(d0.vreme)) + '<em class="chip gold">' + num(e.nagrada) + '</em>';
+    const chips = (cup ? '' : '<em class="chip">' + (kkKat === 'cesta' && d0.laps === 1 ? num(Math.round(d0.km * 10) / 10) + ' km' : d0.laps + (d0.laps === 1 ? ' lap' : ' laps')) + '</em>') + (cup ? (e.dirke.some(d => d.vreme) ? '<em class="chip wx" aria-label="' + esc(kkWxN(e)) + '">' + e.dirke.map(d => wxIcon(d.vreme === 'dez' ? 'rain' : 'dry')).join('') + '</em>' : '') : kkWx(d0.vreme)) + '<em class="chip gold">' + num(e.nagrada) + '</em>';
     const stars = '<span class="kk-st" aria-label="' + e.zvezdice + ' of ' + e.max + ' stars">★ ' + e.zvezdice + ' / ' + e.max + '</span>';
     return '<div class="kk-card ' + e.stanje + (cup ? ' cup' : '') + '"><button class="kk-open" data-act="kkev:' + esc(e.id) + '">' + (cup ? '' : kkShape(d0.track)) +
-      '<span class="kk-nm">' + (cup ? '' : kkFlag(t.country)) + '<span>' + name + '</span></span><span class="kk-ch">' + chips + '</span>' + stars + '</button>' +
+      '<span class="kk-nm">' + (cup ? '' : kkFlag(t.country)) + '<span>' + name + '</span></span><span class="kk-ch">' + chips + '</span>' + stars + (kkKat === 'cesta' ? kkAlt(e.dirke.map(d => d.track), 320, 30) : '') + '</button>' +
       (lk ? '<div class="kk-lk">' + I.lock('currentColor') + esc((e.gumb || {}).en || 'locked') + '</div>' : kkBtn(e)) + '</div>';
   }
   function kkInfo(e, k) {
     const wx = e.kind === 'pokal' ? kkWxN(e) : (d => d && d.vreme ? (d.vreme === 'dez' ? 'Rain' : 'Dry') : '')(e.dirke[0]), mins = e.dirke.length * (e.kind === 'pokal' ? 8 : 0);
     let h = '<dl class="kk-info"><dt>Field</dt><dd>' + (e.n + 1) + ' drivers</dd><dt>Distance</dt><dd>' + num(Math.round(e.km)) + ' km' + (mins ? ' · ~' + mins + ' min' : '') + '</dd>';
     h += '<dt>Prize</dt><dd>' + num(e.nagrada) + '</dd>' + (wx ? '<dt>Weather</dt><dd>' + esc(wx) + '</dd>' : '') + '</dl>';
+    if (kkKat === 'cesta') h += '<div class="kk-alts">' + e.tracks.map(id => kkAlt([id], 96, 26)).join('') + '</div>';
     if (e.zv) h += '<p class="kk-zv">Stars by place: ' + e.zv.map((z, i) => '<span>P' + (i + 1) + ' ★' + z + '</span>').join('') + '</p>';
     if (e.izbiraDiff) {
       const sel = kkDiff == null ? e.diff : kkDiff;
@@ -1542,7 +1555,7 @@
     const next = (e.gumb || {}).tip === 'nadaljuj' ? e.gumb.done : -1;   // (the race on turn)
     return '<ol class="kk-tr">' + e.dirke.map((d, i) => { const t = kkTr(d.track);
       return '<li class="' + (i === next ? 'next' : '') + '"><i>' + (i + 1) + '</i><img class="kk-cn" src="assets/maps/corner-' + esc(d.track) + '.webp" width="104" height="78" alt="" loading="lazy">' +
-        '<span class="kk-tx">' + kkFlag(t.country) + '<b>' + esc(t.name) + (t.country ? ',' : '') + '<br>' + esc(t.country) + '</b><small>' + d.laps + (d.laps === 1 ? ' lap' : ' laps') + ' × ' + (d.km / d.laps).toFixed(2) + ' km</small>' +
+        '<span class="kk-tx">' + kkFlag(t.country) + '<b>' + esc(t.name) + (t.country ? ',' : '') + '<br>' + esc(t.country) + '</b><small>' + kkLen(d) + '</small>' + (kkKat === 'cesta' ? kkAlt([d.track], 120, 22) : '') +
         kkWx(d.vreme) + '</span>' + kkShape(d.track) + '</li>'; }).join('') + '</ol>';
   }
   function krogSheet() {
