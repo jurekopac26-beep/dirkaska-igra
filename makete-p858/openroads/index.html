@@ -399,7 +399,7 @@ const show=i=>{const e=E[i],c=C[cc(e)];const sky=`--s1:${c[2]};--s2:${c[3]}`;sel
   <div class="ph2">${art(e)}<div class="top">${fls(e,6)}</div><button class="bk2" id="bk2" aria-label="Nazaj na zemljevid kariere"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="x" id="x" aria-label="Zapri">×</button>
    <div class="pt"><div class="ln"></div><div><div class="nm"><span class="cupi">${tr}</span>${e.n}</div>
     <div class="meta">${meta}</div></div></div></div>
-  <div class="tabs" role="tablist"><button class="tab on" data-tab="0" role="tab">${tr}Pokal</button><button class="tab" data-tab="1" role="tab">${fl}Proge <small>${P.length}</small></button></div>
+  <div class="tabs" role="tablist"><button class="tab on" data-tab="0" role="tab"${e.n.length>16?' style="font-size:12px;letter-spacing:-.2px"':''}>${tr}${e.n}</button><button class="tab" data-tab="1" role="tab">${fl}Proge <small>${P.length}</small></button></div>
   <div class="pane" data-p="0">${sez(e,cp,P.length)}${INF}${CAR}</div><div class="pane" data-p="1" hidden><ul class="rows" id="rows">${rows()}</ul></div>
   <div id="difw">${difH(e)}</div>
   ${cp&&cp.lock?`<button class="go off">${lock} ZAKLENJENO · 1/4 pokalov</button>`:`<button class="go">${cupGo(i,e)} ${ico(e)}</button>`}</div>`;
