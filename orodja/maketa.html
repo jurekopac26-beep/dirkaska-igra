@@ -308,7 +308,7 @@ const r50=x=>Math.round(x/50)*50,fmtc=x=>x.toLocaleString('en-US');
 const przT=(t,m)=>r50(m?300+110*T[t][3]:400+130*T[t][3]*LAPS[t]);
 const przC=e=>Math.round((6000+55*km(e))*(e.n==='World Cup'?1.6:1)/500)*500;
 const prz=(v,ok)=>`<div class="prz${ok?' ok':''}">${ok?'✓':coin} ${fmtc(v)}</div>`;
-let ai=0;const art=e=>{if(e.c==='Električni')return `<div class="art ev"></div><div class="fade"></div><div class="chk"></div>`;return `<div class="art"></div><div class="fade"></div><div class="chk"></div>`};
+let ai=0;const CUPIMG={'Asia Cup':'asia','America Cup':'america','Europe Cup':'europe','World Cup':'world','Electric Cup':'electric'};/* v19n: avto iz garaže + prazna proga iz igre */const art=e=>`<div class="art${e.c==='Električni'?' ev':''}" style="background:#0d1b2e url(g/cup3/${CUPIMG[e.n]||'world'}.webp?m) center -52px/auto 262px no-repeat"></div><div class="fade"></div><div class="chk"></div>`;
 const fls=(e,max)=>{const f=flags(e);const sh=f.slice(0,max);return sh.map(x=>`<div class="flag"><img src="f/${x}.svg" alt=""></div>`).join('')+(f.length>max?`<div class="badge" style="margin-left:0">+${f.length-max}</div>`:'')};
 let h='<div style="height:10px"></div>';
 const CC=[];E.forEach((e,i)=>{const c=C[cc(e)];let h='';const lkC=CP[i]&&CP[i].lock;
@@ -323,7 +323,7 @@ const CC=[];E.forEach((e,i)=>{const c=C[cc(e)];let h='';const lkC=CP[i]&&CP[i].l
 // v8: proge neposredno v meniju, ob vsaki »Dirka« (single race) in »Na čas« (time trial)
 const O={c:null};
 // v9b: dva ločena seznama pod pokali, vsaka kartica en gumb START
-const tcard=(t,m,j)=>{const d=T[t];const q=PL[t+m];const need=THR[j],lk=need>GOT;const pitT=!m&&!NOPIT.has(t)&&LAPS[t]>=2;return `<div class="card tc ${m?'tt':'tr'}${lk?' lkd':''}" data-t="${t}" data-need="${need}" style="--c:${m?'#2fe0b4':'#3f9bff'}"><div class="art" style="background:#2b5a9a url(g/${m?'y':'w'}/${t}.webp?b) -22px -84px/auto 270px no-repeat"></div><div class="fade"></div><div class="chk"></div>
+const tcard=(t,m,j)=>{const d=T[t];const q=PL[t+m];const need=THR[j],lk=need>GOT;const pitT=!m&&!NOPIT.has(t)&&LAPS[t]>=2;return `<div class="card tc ${m?'tt':'tr'}${lk?' lkd':''}" data-t="${t}" data-need="${need}" style="--c:${m?'#2fe0b4':'#3f9bff'}"><div class="art" style="background:#0d1b2e url(g/w3/${t}.webp?m) center -52px/auto 262px no-repeat"></div><div class="fade"></div><div class="chk"></div>
   <div class="top"><div class="flag"><img src="f/${d[2]}.svg" alt=""></div></div>
   <div class="trophy">${m?stop:zast}</div><div class="tmin${pitT?' lo':''}">${mn(O,d[3]*(m?1:LAPS[t]))}</div>${pitT?'<div class="pitb">PIT STOP</div>':''}
   <div class="lap">${m?1:LAPS[t]} ${t==='pikes'?MTI:LPI}</div>${prz(przT(t,m),!!q)}
