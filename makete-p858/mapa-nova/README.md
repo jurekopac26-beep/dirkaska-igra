@@ -11,3 +11,10 @@ RALLY in OPEN ROADS ostaneta v gorah, ob straneh reke.
 Zgoraj ni več »★ 7/9 to CLUB« (CLUB je izbrisan); ostaneta CAREER s stopnjo in kovanci.
 
 Postopek: na veji `kariera/meni-po-maketi` zaženi `python3 var.py A|B|C`. Skript zamenja `PLACES` v `js/kariera-atlas-svet.js`. Nato posnemi z `node mk/snap.mjs out.png 390 845 -` (snap.mjs je v `makete-p858/`). V igri ni kode.
+
+## C v2 (17. 12., izbrana C)
+- `C-lez-v2.png` (845×390): različica `Cl`, kraji po vsej širini (u 310–1390), vseh 10 kapsul vidnih, brez prekrivanja.
+- `C-pok-v2.png` (390×845), `C-pok-v2-360.png` (360×800), `C-pok-v2-430.png` (430×932): različica `Cp`, pokončni zoom ×1,6 (prej ×1,5), zatiči ×0,55; gramozna serpentina (RALLY) in gorska (OPEN ROADS) gresta s kočo in vrhom, zato nista odrezani; krožna proga pri SCHOOL je cela.
+- Napis »to CLUB« je odstranjen iz glave.
+- Za igro: en svet ne more imeti hkrati širokega ležečega in ozkega pokončnega razporeda, zato potrebuje **ločena položaja krajev (in serpentin) za vsako usmeritev** (svet se ob obratu zgradi znova).
+- Ukaz: `python3 var.py Cl` oziroma `FOVK=1.6 python3 var.py Cp` (v delovni kopiji igre, nato `git checkout js/`).
