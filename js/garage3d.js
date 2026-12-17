@@ -78,7 +78,10 @@ const Garage3D = (function () {
   let queue = Promise.resolve(), busy = 0;
   const showRate = () => Math.max(speed, busy > 1 ? 1.8 : 1) * fast;   // (how much faster than real time the shows run now: a tap, a show waiting, the tests' fast; a sound timed in real seconds is divided by it)
   let playN = 0;   // (how many shows asked for so far: a swap knows the show right after it by it)
-  function play(mk) { playN++; busy++; viewTok++; autoSpin = false; if (busy === 1) { hud('busy', true); ringShow(true); } const p = queue.then(() => spawn(mk())).finally(() => { busy--; if (!busy) { speed = 1; hud('busy', false); ringShow(false); } }); queue = p.catch(() => {}); return p; }
+  // (P864, 17. 12.: uporabnik: »železni krog in njegovo senco odstrani v celoti« ob menjavi avta: a car's swap (bare) shows none of the
+  // machine (ring, arms, chamber, their shadow); only the parts' shows (ringN) bring it down)
+  let ringN = 0;
+  function play(mk, bare) { playN++; busy++; viewTok++; autoSpin = false; if (busy === 1) hud('busy', true); if (!bare && ringN++ === 0) ringShow(true); const p = queue.then(() => spawn(mk())).finally(() => { busy--; if (!bare && --ringN === 0) ringShow(false); if (!busy) { speed = 1; hud('busy', false); } }); queue = p.catch(() => {}); return p; }
 
   /* ---------------- textures (drawn once, no image files) ---------------- */
   function canvasTex(w, h, draw, rep) {
@@ -6079,14 +6082,17 @@ const Garage3D = (function () {
       const T = 0.6, gap = old ? clamp(old.bb.max.x - old.bb.min.x, 3.4, 5) : 0, xa = old ? old.root.position.x : 0, va = run ? old.vx : 0;
       const off = old ? gap + nw.bb.max.x - old.bb.min.x : 0, acc0 = old ? 7 + (old.M.kw || 250) / 110 : 0;
       // (the new one from further back (D) while keeping ahead of it would take more than a car can pull away with: one still rolling in, slower than the new one comes)
-      const need = (D) => { let a = 0; for (let t = 1 / 60; t <= T; t += 1 / 120) a = Math.max(a, (off - D * Math.pow(1 - t / T, 2.2) - xa - va * t) / (0.5 * t * t)); return a; };
-      let D = Math.max(15, off - xa + 0.05), accN = old ? need(D) : 0; while (old && accN > 130 && D < 45) { D += 1; accN = need(D); }
+      const need = (D, T) => { let a = 0; for (let t = 1 / 60; t <= T; t += 1 / 120) a = Math.max(a, (off - D * Math.pow(1 - t / T, 2.2) - xa - va * t) / (0.5 * t * t)); return a; };
+      let D = Math.max(15, off - xa + 0.05), accN = old ? need(D, T) : 0; while (old && run && accN > 130 && D < 45) { D += 1; accN = need(D, T); }
       // (P848, 16. 12.: uporabnik: »ob speljevanju se sliši samo zvok avta, ki spelje; izhod enako hiter kot prej; naslednji avto se
       // pripelje takoj po odhodu«: the car on the table pulls away as on main (acc0 for T0 = 1.25 s, its engine alone heard), the new one
       // starts in the instant that is over (ts), in in T. One still rolling through (run) as before: the new one in behind it at once)
       const T0 = 1.25, acc = run ? Math.max(acc0, accN * 1.02) : acc0;
       const dOut = old && wOut ? laneAt(wOut, 0) : 0, tc = Math.abs(dOut) < 0.005 ? 0 : 0.95 + Math.abs(dOut) * 1.5;   // (a wide one across first: crab's time)
-      const ts = old && !run ? tc + T0 : 0;
+      // (P864, 17. 12.: uporabnik: »trenutni avto odpelje tako kot zdaj na main; naslednji avto se pripelje takoj za njim: že ob kliku
+      // se z leve pojavi v kadru; brez praznega vmesnega časa«: the new one starts in the instant of the tap (after a wide one's crab), the
+      // old one pulling away as on main (acc0): the new one's time in (Ti) as long as keeps it a gap behind the old one's tail)
+      const ts = old && !run ? tc : 0; let Ti = T; if (old && !run) while (need(D, Ti) > acc0 && Ti < 4) Ti += 0.05;
       const out = old && (function* () {   // out: to the right, flat out, the brake lamps lit as it pulls away
         LT.id = null; lamps(old, 1, 1);   // (N6: its lamps lit as it pulls away, a tapped lamp's state forgotten)
         if (!run) { engStart(old.M); old.shake = 0.6; eng.locked = false; eng.thr = 1; puffSmoke(old, 3, old.spec.cond.engine < 0.5); }
@@ -6094,22 +6100,30 @@ const Garage3D = (function () {
         old.vx = 0; old.steer = 0; GONE.push({ cv: old, v: va, acc, ta: run ? T : T0, t: 0, w: wOut, k: run ? 0 : 1, lit: false });   // (from here on its own: goneStep)
       })();
       // in: from the left door, braking hard onto the table, the nose diving, the brake lamps on
+      // (P864: the engine heard: the leaving car's (the one whose engine runs), its revs with its speed, till it is out of the hall; then quiet)
+      const heard = () => { if (!eng.on || eng.M === nw.M && !GONE.some(q => q.cv.M === eng.M)) return; const g = GONE.find(q => q.cv.M === eng.M && q.cv.root.position.x + q.cv.bb.min.x <= ROOM.x1 + 0.5);
+        if (g) { eng.locked = false; eng.speed = g.v; eng.rpm = g.cv.M.idle + (g.cv.M.redline - g.cv.M.idle) * clamp(0.35 + g.v / 30, 0, 0.95); } else engStop(); };
       const canThru = !wIn && !wideCar(nw); let thru = false;
+      // (P864: on through only once the one ahead (pulling away from standing, acc0) goes at least as fast: else it would run into it)
+      const ahead = (v) => { const g = old && GONE.find(q => q.cv === old); return !g || g.v >= v || old.root.position.x + old.bb.min.x > ROOM.x1 + 0.5; };
       const tin = (function* () {
         // (till then the engine heard is the leaving car's: its revs up with its speed, as on main)
         for (let t = 0; t < ts; t += yield) { const g = GONE.find(q => q.cv === old); if (g && old.root.position.x + old.bb.min.x > ROOM.x1 + 0.5) break;   // (out of the hall sooner: the next one in at once; till cur is the new one the old one is not freed, goneStep)
           if (g) { eng.speed = g.v; eng.rpm = old.M.idle + (old.M.redline - old.M.idle) * clamp(0.35 + g.v / 30, 0, 0.95); } }
-        PP.real = null; cur = nw; LT.id = null; svcForget(); camFit(nw); engStart(nw.M); eng.locked = false; lamps(nw, 1, 0.5);
+        PP.real = null; cur = nw; LT.id = null; svcForget(); camFit(nw); lamps(nw, 1, 0.5);
+        // (P864, 17. 12.: uporabnik: »slišati se sme samo vozilo, ki spelje, ne pa vozilo, ki prihaja«: the engine heard stays the
+        // leaving car's (its revs with its speed) till it is out of the hall; then quiet till the new one stands (idleOn))
+        if (!old) engStop();
         aside(wIn, true); if (wIn) nw.root.position.z = laneAt(wIn, -D);
-        for (let t = 0; ;) { const u = Math.min(1, t / T);
+        for (let t = 0; ;) { const u = Math.min(1, t / Ti);
           const e = 1 - Math.pow(1 - u, 2.2), x = -D * (1 - e);
-          const vel = 2.2 * D / T * Math.pow(1 - u, 1.2);
+          const vel = 2.2 * D / Ti * Math.pow(1 - u, 1.2);
           if (wIn) laneStep(nw, wIn, x); else nw.spin += (x - nw.root.position.x) / nw.M.rw; nw.root.position.x = x;
-          eng.speed = vel; eng.thr = u < 0.25 ? 0.4 : 0; eng.rpm = nw.M.idle + (nw.M.redline - nw.M.idle) * clamp(vel / 30, 0.05, 0.8);
+          heard();
           nw.pitch = u > 0.45 ? -0.03 * Math.sin((u - 0.45) / 0.55 * Math.PI) : 0;
           lamps(nw, 1, u > 0.4 ? 1 : 0.5); wingIn(spec.color, wIn ? u * 0.7 : u);
           if (u >= 1) break;
-          if (canThru && t >= 0.2 && more()) { nw.vx = vel; nw.pitch = 0; thru = true; return; }   // (N26: the next one asked for: this one drives on through)
+          if (canThru && t >= 0.2 && more() && ahead(vel)) { nw.vx = vel; nw.pitch = 0; thru = true; return; }   // (N26: the next one asked for: this one drives on through)
           t += yield; }
         nw.root.position.x = 0; if (wIn) { nw.steer = 0; const z0 = nw.root.position.z, cg = crab(nw, z0, 0);   // (P847: the wings' colour on with it, by how far across it is)
           for (let d = 0; !cg.next(d).done; d = yield) wingIn(spec.color, 0.7 + 0.3 * (1 - Math.min(1, Math.abs(nw.root.position.z) / Math.max(1e-3, Math.abs(z0))))); }   // (then across onto the table)
@@ -6120,13 +6134,12 @@ const Garage3D = (function () {
       // (another car asked for meanwhile: its swap starts at once, this one's settling and its blip cut short)
       yield* unless(() => swapQ.length > 0, (function* () {
         // (N6/N7, 15. 12.: stopped: the lamps go out at once while it settles (short), the engine stays running)
-        eng.locked = true; eng.speed = 0; eng.rev = 0;
-        yield* par(settle(nw, 0.025, 0.45), tween(0.35, (k) => { lamps(nw, 1 - k, 0.5 * (1 - k)); nw.shake = 1 - 0.65 * k; }));
+        yield* par(settle(nw, 0.025, 0.45), tween(0.35, (k) => { heard(); lamps(nw, 1 - k, 0.5 * (1 - k)); nw.shake = 1 - 0.65 * k; }));
       })());
-      nw.bounce = 0; nw.pitch = 0; nw.roll = 0; eng.locked = true; eng.speed = 0; eng.rev = 0;
+      nw.bounce = 0; nw.pitch = 0; nw.roll = 0; if (eng.on && eng.M !== nw.M) engStop();
       idleOn(nw);
       planAhead(nw);   // (where the lift's pads go under it, measured while it stands: its first lift starts at once)
-    }); e.seq = playN; return e.p;
+    }, true); e.seq = playN; return e.p;
   }
 
   // an upgrade fitted (or taken off): the camera goes round to the place (the tyres and the brakes: the car up on the lift), the old parts
