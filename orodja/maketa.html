@@ -229,13 +229,15 @@ const C={Mali:['Small cars','#3fe07a','#5a8fd6','#b9daf2'],Športni:['Sports car
  Električni:['Electric','#4ee6d8','#2d7f9e','#a8e6ef'],Superšportni:['Supercars','#ff5a6e','#4b4fa8','#f0a9b8'],Dirkalni:['Racing','#ffd23a','#3a3f8f','#f4b07a']};
 // tlorisi (kamera 1) iz menija na main: assets/maps/top-<id>.webp + pot iz js/routes.js
 const TLO=new Set(['aguascalientes','batangas','bathurst','bikernieki','buriram','envalira','hakone','hiva','kagerod','kildare','livorno','lombok','lusail','montreal','nring','pembrey','pikes','quezaltepeque','rbring','riohondo','sakhir','sepang','sosnova','spa']);
-const ALL=['silkeborg','kagerod','sosnova','pembrey','kildare','bikernieki','zandvoort','tuzla','envalira','nring','spa','rbring','livorno',
- 'lombok','buriram','hiva','batangas','sepang','sakhir','lusail','hakone','aguascalientes','montreal','quezaltepeque','riohondo','bathurst'];
+// v19k (17. 12.): v CIRCUIT so samo dirkališča. Hakone, Livorno, Pikes Peak → OPEN ROADS; Hiva → STREET RACE (kategoriji v maketi neaktivni)
+const DRUGJE={hakone:'OPEN ROADS',livorno:'OPEN ROADS',pikes:'OPEN ROADS',hiva:'STREET RACE'};
+const ALL=['silkeborg','kagerod','sosnova','pembrey','kildare','bikernieki','zandvoort','tuzla','envalira','nring','spa','rbring',
+ 'lombok','buriram','batangas','sepang','sakhir','lusail','aguascalientes','montreal','quezaltepeque','riohondo','bathurst'];
 // nov nabor (16. 12.): brez stopenj; krogi in razredi so odprti (c:null = razred odprto)
 const E=[
- {n:'Asia Cup',k:'Cup',c:null,r:['lombok','buriram','hiva','batangas','sepang','sakhir','lusail','hakone']},
+ {n:'Asia Cup',k:'Cup',c:null,r:['lombok','buriram','batangas','sepang','sakhir','lusail']},
  {n:'America Cup',k:'Cup',c:null,r:['aguascalientes','montreal','quezaltepeque','riohondo']},
- {n:'Europe Cup',k:'Cup',c:null,r:['silkeborg','kagerod','sosnova','pembrey','kildare','bikernieki','zandvoort','tuzla','envalira','nring','spa','rbring','livorno']},
+ {n:'Europe Cup',k:'Cup',c:null,r:['silkeborg','kagerod','sosnova','pembrey','kildare','bikernieki','zandvoort','tuzla','envalira','nring','spa','rbring']},
  {n:'World Cup',k:'Cup',c:null,r:ALL},
  {n:'Electric Cup',k:'Cup',c:'Električni',r:['zandvoort','sepang','montreal','bathurst']}
 ];
@@ -305,7 +307,7 @@ let ai=0;const art=e=>{if(e.c==='Električni')return `<div class="art ev"></div>
 const fls=(e,max)=>{const f=flags(e);const sh=f.slice(0,max);return sh.map(x=>`<div class="flag"><img src="f/${x}.svg" alt=""></div>`).join('')+(f.length>max?`<div class="badge" style="margin-left:0">+${f.length-max}</div>`:'')};
 let h='<div style="height:10px"></div>';
 const CC=[];E.forEach((e,i)=>{const c=C[cc(e)];let h='';const lkC=CP[i]&&CP[i].lock;
- const bd=e.pick?`1 ${FLI} <span style="opacity:.7">·</span> izbira: 26 prog`:`${e.r.length} ${FLI}`;const pitC=!e.pick&&plan(e).some(p=>p.pit);
+ const bd=e.pick?`1 ${FLI} <span style="opacity:.7">·</span> izbira: ${TK.length} prog`:`${e.r.length} ${FLI}`;const pitC=!e.pick&&plan(e).some(p=>p.pit);
  h+=`<button class="card${lkC?' lkd':''}" data-i="${i}" style="--c:${c[1]}">${art(e)}
   <div class="top">${fls(e,5)}</div>
   <div class="trophy">${ico(e)}</div>${e.pick?'':`<div class="tmin${pitC?' lo':''}">${mn(e,km(e))}</div>${pitC?'<div class="pitb">PIT STOP</div>':''}`}
@@ -326,12 +328,12 @@ const tcard=(t,m,j)=>{const d=T[t];const q=PL[t+m];const need=THR[j],lk=need>GOT
 // v10: en mešan seznam (pokali + kartice prog Dirka/Na čas), World Cup čisto zadnji
 let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
 // v13b: 8 Na čas (proge, kjer v resnici vozijo proti uri) + 18 Dirka z 1–4 krogi po dolžini (najdaljše 1, najkrajše 4)
-const TT=new Set(['bathurst','nring','pembrey','zandvoort','kagerod','sepang','hakone','envalira','pikes']);
+const TT=new Set(['bathurst','nring','pembrey','zandvoort','kagerod','sepang','envalira']);
 const RC=ALL.filter(t=>!TT.has(t)).sort((a,b)=>T[b][3]-T[a][3]);const LAPS={};RC.forEach((t,j)=>LAPS[t]=1+Math.floor(j*4/RC.length));
-const TK=[...ALL,'pikes'].map(t=>[t,TT.has(t)?1:0]);for(let i=TK.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[TK[i],TK[j]]=[TK[j],TK[i]]}
+const TK=[...ALL].map(t=>[t,TT.has(t)?1:0]);for(let i=TK.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[TK[i],TK[j]]=[TK[j],TK[i]]}
 let s2=11;const r2=()=>(s2=(s2*16807)%2147483647)/2147483647;const PL={};
-// v19i: proge se odklepajo z zbranimi zvezdicami, po vrsti seznama (prag 0,0,2,2,4 … 100 od /113); pri 30 % odigranih prvih 12 (26 ★ + America Cup 3 ★ = 29 ★)
-const THR=TK.map((x,j)=>2*Math.round((0.6*j+0.1243*j*j)/2));const PN=[3,2,2,3,1,2,3,2,2,1,2,3];
+// v19k: proge se odklepajo z zbranimi zvezdicami, po vrsti seznama (prag 0,0,2,4 … 88 od /101); pri 30 % odigranih prvih 12 (27 ★ + America Cup 3 ★ = 30 ★)
+const THR=TK.map((x,j)=>{const k=j-1;return k<=0?0:2*Math.round((1.536*k+0.1264*k*k)/2)});const PN=[3,2,2,3,1,2,3,2,2,2,2,3];
 if(P30)TK.forEach(([t,m],j)=>{const a=r2(),b=r2();if(j<PN.length){const n=PN[j];const d=T[t];
  let best;if(m){const v=88+n*9,sec=d[3]/v*3600;const mm=Math.floor(sec/60),ss=(sec-mm*60);best='rekord '+mm+':'+(ss<10?'0':'')+ss.toFixed(1).replace('.',',')}else best=(n===3?1:n===2?2+Math.floor(a*20)%2:4+Math.floor(a*40)%3)+'. mesto';
  PL[t+m]={n,best}}});
@@ -357,7 +359,7 @@ const sez=(e,cp,n)=>{const res=cp&&cp.res||[];const tot=res.reduce((a,r)=>a+ptsO
 const CP_I=cp=>Object.keys(CP).find(k=>CP[k]===cp);
 let sel=0;
 const show=i=>{const e=E[i],c=C[cc(e)];const sky=`--s1:${c[2]};--s2:${c[3]}`;sel=0;
- const meta=e.pick?`<span class="badge">${fl}1 dirka · 26 prog</span>${e.k==='Time trial'?'Sam na čas':'Ena dirka'} ${st(0)}`:`<span class="badge">${ic}${kmf(km(e))} km <span style="opacity:.7">·</span>${fl}${races(e)}</span>Cup ${P30?cupSt(i,e,1):st(0,STN(e))}<span class="badge">${mn(e,km(e))} skupaj</span>`;
+ const meta=e.pick?`<span class="badge">${fl}1 dirka · ${TK.length} prog</span>${e.k==='Time trial'?'Sam na čas':'Ena dirka'} ${st(0)}`:`<span class="badge">${ic}${kmf(km(e))} km <span style="opacity:.7">·</span>${fl}${races(e)}</span>Cup ${P30?cupSt(i,e,1):st(0,STN(e))}<span class="badge">${mn(e,km(e))} skupaj</span>`;
  const P=plan(e);const cp=CP[i];const rows=()=>P.map((p,j)=>{const t=p.t,d=T[t];const pl0=cp&&cp.res&&cp.res[j];const nx=e.k==='Cup'&&(cp?(!cp.done&&!cp.lock&&(cp.n||0)===j):j===0);const cup=e.k==='Cup';const lk=false;const on=e.pick&&j===sel;return `<li class="${lk?'lk':''}${on?' sel':''}${nx?' nx':''}" data-t="${j}"><div class="th tm" style="${sky}"><img src="k3/${t}.webp" alt=""><div class="n">${j+1}</div></div>
    <div><div class="tn"><div class="flag"><img src="f/${d[2]}.svg" alt=""></div><span>${d[0]}, ${d[1]}</span></div>
    <div class="tl"><b class="tlk">${LPI}${pl(p.l,'krog','kroga','krogi','krogov')}</b> × ${kmf(d[3])} km</div><div class="bx${p.pit?' on':''}">${p.pit?pit+'obvezen boks':p.no?'brez boksov':'boks po želji'}</div></div>
@@ -385,7 +387,7 @@ S.addEventListener('click',ev=>{if(ev.target===S)close()});
 window.onkeydown=ev=>{if(ev.key==='Escape')close()};
 const tot=TK.length*3+E.reduce((a,e)=>a+STN(e),0);const got=Object.values(PL).reduce((a,p)=>a+p.n,0)+Object.entries(CP).reduce((a,[i,p])=>a+(p.done?STN(E[i]):0),0);
 document.getElementById('stars2').textContent=got+'/'+tot;
-document.querySelector('.coins').lastChild.textContent=P30?'184,350':'50,900';document.querySelector('.es').textContent='5 pokalov · 27 prog'+(P30?' · napredek '+Math.round(got/tot*100)+' %':'');
+document.querySelector('.coins').lastChild.textContent=P30?'184,350':'50,900';document.querySelector('.es').textContent='5 pokalov · '+TK.length+' prog'+(P30?' · napredek '+Math.round(got/tot*100)+' %':'');
 {const k=document.getElementById('kar');k.textContent=P30?'Nova kariera · 0 %':'Nadaljuj kariero · 30 %';k.classList.toggle('nova',P30);k.onclick=()=>{try{localStorage.setItem('p862-kariera',P30?'0':'30')}catch(e){}try{history.replaceState(null,'',location.pathname+location.search+(P30?'#p0':'#p30'))}catch(e){}close();boot(!P30);window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0}}
 if(!window.BOOTED){window.BOOTED=1;const dm=location.hash.match(/d(\d+)/);if(dm)show(+dm[1])}
 }
