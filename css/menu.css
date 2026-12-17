@@ -1794,3 +1794,50 @@ path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; 
 .atl-list li em svg { width: 18px; height: 18px; }
 .atl-list .go { min-width: 0; height: 36px; padding: 0 14px; font-size: 14px; }
 .atl-list p { margin: 0; padding: 4px 14px 16px; font: 700 13px/1.3 var(--f-ui); color: #c9d4e6; }
+/* CIRCUIT (menu.js krogSheet; maketa P862 v19l) */
+.k-strip.krog { border-color: rgba(120, 200, 255, .55); }
+.sheet.krog h2 { display: flex; align-items: center; gap: 8px; }
+.kk-back { min-width: 44px; min-height: 44px; border-radius: 10px; border: 1.5px solid rgba(255, 255, 255, .2); background: rgba(255, 255, 255, .06); color: var(--text); font: 900 22px/1 var(--f-ui); cursor: pointer; }
+.kk-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+.kk-card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 8px; border-radius: 12px; border: 1.5px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .05); }
+.kk-card.cup { border-color: rgba(255, 198, 41, .55); }
+.kk-card.zaklenjen { opacity: .72; }
+.kk-open { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "sh nm st" "sh ch ch"; align-items: center; gap: 4px 8px; padding: 0; border: 0; background: none; color: var(--text); text-align: left; cursor: pointer; min-height: 44px; }
+.kk-card.cup .kk-open { grid-template-areas: "nm nm st" "ch ch ch"; }
+.kk-open .kk-sh { grid-area: sh; }
+.kk-nm { grid-area: nm; display: flex; align-items: center; gap: 6px; min-width: 0; }
+.kk-nm span { display: flex; flex-direction: column; min-width: 0; }
+.kk-nm b { font: 900 italic 15px/1.15 var(--f-ui); overflow-wrap: anywhere; }
+.kk-nm small { font: 600 12px/1.2 var(--f-ui); opacity: .8; }
+.kk-ch { grid-area: ch; display: flex; flex-wrap: wrap; gap: 4px; }
+.kk-ch .chip, .kk-tr .chip { font-size: 11px; }
+.chip.pit { background: rgba(255, 120, 40, .22); color: #ffb27a; }
+.kk-st { grid-area: st; font: 800 13px/1 var(--f-ui); color: var(--gold); white-space: nowrap; }
+.kk-fl { width: 22px; height: 15px; border-radius: 2px; flex: 0 0 auto; object-fit: cover; }
+.kk-sh { width: 46px; height: 40px; flex: 0 0 auto; }
+.kk-sh path { fill: none; stroke: var(--text); stroke-width: 14; stroke-linejoin: round; opacity: .85; }
+.kk-go { width: 100%; min-height: 44px; }
+.kk-go[aria-disabled="true"], .kk-lk { opacity: .7; }
+.kk-lk { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; border-radius: 10px; border: 1.5px dashed rgba(255, 255, 255, .25); font: 800 13px/1 var(--f-ui); }
+.kk-lk svg, .kk-go svg { width: 15px; height: 15px; }
+.kk-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.kk-tabs button { min-height: 40px; display: flex; align-items: center; justify-content: center; padding: 6px; }
+.kk-tabs button span { font: 800 italic 15px/1 var(--f-ui); }
+.sheet.krog { min-height: min(82vh, 760px); }
+.kk-info { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 12px; margin: 0 0 10px; font: 600 14px/1.3 var(--f-ui); }
+.kk-info dt { opacity: .7; }
+.kk-info dd { margin: 0; }
+.kk-zv { display: flex; flex-wrap: wrap; gap: 4px 10px; font: 700 12px/1.3 var(--f-ui); color: var(--gold); }
+.kk-note { font: 600 13px/1.3 var(--f-ui); opacity: .8; }
+.kk-diff { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
+.kk-diff button { min-height: 44px; border-radius: 10px; border: 1.5px solid rgba(255, 255, 255, .16); background: rgba(255, 255, 255, .05); color: var(--text); font: 800 italic 14px/1 var(--f-ui); cursor: pointer; }
+.kk-diff button[aria-checked="true"] { border-color: var(--gold); background: rgba(255, 198, 41, .18); }
+.kk-tr { list-style: none; margin: 0 0 10px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.kk-tr li { display: grid; grid-template-columns: 18px 104px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 6px; border-radius: 10px; background: rgba(255, 255, 255, .05); border: 1.5px solid transparent; }
+.kk-tr li.next { border-color: var(--gold); }
+.kk-tr i { font: 900 italic 15px/1 var(--f-ui); text-align: center; }
+.kk-cn { width: 104px; height: 78px; object-fit: cover; border-radius: 8px; }
+.kk-tx { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }
+.kk-tx b { font: 800 italic 14px/1.15 var(--f-ui); overflow-wrap: anywhere; }
+.kk-tx small { font: 600 12px/1.2 var(--f-ui); opacity: .8; }
+.kk-tr .kk-sh { width: 36px; height: 32px; }
