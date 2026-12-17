@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Open Roads menu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,600;0,700;0,800;0,900;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
+<style>
+/* Maketa OPEN ROADS (kariera). Samo meni, brez kode igre. */
+:root{color-scheme:dark;--bg:#0b1626;--card:#0d1b2e;--ink:#fff;--mut:#b9c6d8;--gold:#ffc928;--grn:#2ee86a}
+*{box-sizing:border-box;min-width:0;margin:0}
+html,body{background:#050b14}
+body{color:var(--ink);font:16px/1.4 Inter,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit}
+.ph{max-width:430px;margin:0 auto;background:radial-gradient(120% 60% at 50% 0,#13284a 0,var(--bg) 60%);min-height:100vh;position:relative;padding-bottom:28px}
+/* glava kot na vzoru */
+.hd{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 12px;background:linear-gradient(#0f2038,#0c1a2e);
+ border-bottom:2px solid var(--grn);box-shadow:0 2px 14px rgba(46,232,106,.45)}
+.av{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:900;font-size:20px;background:radial-gradient(circle at 35% 30%,#4cf08a,#12a443);border:2.5px solid #9dffbf;box-shadow:0 0 10px rgba(46,232,106,.5)}
+.ttl{font-weight:900;font-style:italic;font-size:23px;letter-spacing:.2px;white-space:nowrap}
+.sep{width:2px;height:24px;background:rgba(255,255,255,.25);border-radius:1px}
+.sc{display:flex;align-items:center;gap:5px;font-weight:800;font-style:italic;font-size:17px;white-space:nowrap}
+.sc svg{width:20px;height:20px}
+.xb{margin-left:auto;width:42px;height:42px;flex:none;border-radius:11px;border:1.5px solid rgba(160,200,255,.35);background:#10233d;display:grid;place-items:center;cursor:pointer}
+.xb svg{width:20px;height:20px}
+.sub{display:flex;align-items:center;gap:10px;margin:16px 16px 10px;font-weight:700;font-style:italic;font-size:14px;color:var(--mut)}
+.sub i{flex:1;height:2px;background:linear-gradient(to right,rgba(255,255,255,.25),transparent)}
+/* kartica pokala */
+.card{--c:#2ee86a;position:relative;display:block;width:calc(100% - 32px);margin:0 16px 16px;aspect-ratio:1.6;border-radius:18px;overflow:hidden;border:2px solid color-mix(in srgb,var(--c) 75%,#8fc4ff);
+ box-shadow:0 0 14px color-mix(in srgb,var(--c) 50%,transparent),inset 0 0 0 1px rgba(255,255,255,.06);background:var(--card);cursor:pointer;text-align:left;padding:0}
+.card:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.art{position:absolute;left:0;right:0;top:0;height:80%;background:#2b5a9a center top/cover no-repeat}
+.fade{position:absolute;left:0;right:0;bottom:0;height:42%;background:linear-gradient(to bottom,rgba(13,27,46,0),rgba(13,27,46,.86) 38%,#0d1b2e 62%)}
+.chk{position:absolute;left:44%;bottom:0;width:30%;height:30%;opacity:.13;background:conic-gradient(#fff 25%,transparent 0 50%,#fff 0 75%,transparent 0) 0 0/16px 16px;transform:skewX(-28deg);
+ -webkit-mask:linear-gradient(to right,transparent,#000 40%,#000 60%,transparent);mask:linear-gradient(to right,transparent,#000 40%,#000 60%,transparent)}
+.top{position:absolute;left:10px;top:10px;right:62px;display:flex;align-items:center;gap:5px}
+.flag{width:42px;height:29px;border-radius:6px;overflow:hidden;border:1.5px solid rgba(255,255,255,.9);box-shadow:0 2px 5px rgba(0,0,0,.45);flex:none}
+.flag img{width:100%;height:100%;object-fit:cover;display:block}
+.more{height:29px;padding:0 7px;border-radius:7px;background:rgba(8,18,34,.82);display:grid;place-items:center;font-weight:900;font-style:italic;font-size:13px;flex:none}
+.vs{width:2px;height:26px;background:rgba(255,255,255,.35);margin:0 2px;flex:none}
+.badge{height:29px;padding:0 9px;border-radius:9px;background:rgba(8,18,34,.82);display:flex;align-items:center;gap:5px;font-weight:800;font-style:italic;font-size:13px;white-space:nowrap;overflow:hidden}
+.badge svg{width:15px;height:15px;flex:none}
+@media (max-width:479px){.top .vs{display:none}.badge{padding:0 7px;font-size:12.5px}}
+.trophy{position:absolute;right:10px;top:10px;width:46px;height:46px;border-radius:12px;background:rgba(8,18,34,.85);border:1px solid rgba(255,255,255,.12);display:grid;place-items:center}
+.trophy svg{width:28px;height:28px}
+.btm{position:absolute;left:12px;bottom:12px;right:124px;display:flex;gap:9px}
+.ln{width:4px;border-radius:2px;background:var(--c);transform:skewX(-12deg);box-shadow:0 0 6px var(--c);flex:none}
+.nm{font-weight:900;font-style:italic;font-size:20px;line-height:1.05;text-shadow:0 2px 6px rgba(0,0,0,.5)}
+.sb{color:#d5deea;font-style:italic;font-weight:700;font-size:13px;margin-top:4px;display:flex;gap:6px;align-items:center;white-space:nowrap}
+.stars{color:var(--gold);letter-spacing:1px;font-style:normal;font-size:14px}
+.stars .o{color:#4a5a72}
+.open{position:absolute;right:12px;bottom:14px;width:104px;height:44px;border-radius:13px;background:linear-gradient(180deg,#ffd95a,#f2b01e);border:2px solid #ffe9a0;
+ box-shadow:0 4px 0 #9a6b0c,0 0 16px rgba(255,200,40,.45);display:flex;align-items:center;justify-content:center;gap:6px;color:#2a1a00;font-weight:900;font-style:italic;font-size:19px}
+.open svg{width:14px;height:14px}
+/* podrobnosti */
+.sh{position:fixed;inset:0;z-index:5;display:flex;justify-content:center;background:#050b14}
+.sh[hidden]{display:none}
+.pn{width:100%;max-width:430px;height:100%;overflow:auto;background:var(--bg);display:flex;flex-direction:column;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+.ph2{--c:#2ee86a;position:relative;flex:none;aspect-ratio:1.75;overflow:hidden;border-bottom:2px solid var(--c);box-shadow:0 2px 14px color-mix(in srgb,var(--c) 45%,transparent)}
+.ph2 .art{height:100%}
+.ph2 .fade{height:48%}
+.ph2 .top{right:64px}
+.ph2 .xb{position:absolute;right:10px;top:10px;background:rgba(8,18,34,.85)}
+.pt{position:absolute;left:14px;bottom:12px;right:14px;display:flex;gap:9px}
+.pt .nm{font-size:24px}
+.sec{margin:16px 16px 8px;font-weight:900;font-style:italic;font-size:15px;color:var(--mut);display:flex;align-items:center;gap:8px}
+.sec i{flex:1;height:2px;background:linear-gradient(to right,rgba(255,255,255,.2),transparent)}
+.dif{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 16px}
+.dif button{height:56px;border-radius:14px;border:2px solid rgba(255,255,255,.14);background:#12233b;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-weight:900;font-style:italic;font-size:16px}
+.dif button small{font-weight:700;font-size:11px;color:var(--mut);font-style:normal}
+.dif button[aria-pressed=true]{border-color:var(--d);background:color-mix(in srgb,var(--d) 22%,#12233b);box-shadow:0 0 12px color-mix(in srgb,var(--d) 45%,transparent)}
+.rows{list-style:none;padding:0 16px;margin:0}
+.rows li{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+.th{position:relative;width:64px;height:44px;border-radius:10px;overflow:hidden;border:1.5px solid rgba(255,255,255,.18);background:#1b3150}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.th .n{position:absolute;left:3px;top:3px;min-width:18px;height:18px;border-radius:6px;background:rgba(8,18,34,.85);font-weight:900;font-style:italic;font-size:12px;display:grid;place-items:center}
+.tn{display:flex;align-items:center;gap:7px;font-weight:800;font-size:15px;line-height:1.2}
+.tn .flag{width:24px;height:17px;border-radius:4px;border-width:1px}
+.tn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tl{font-size:13px;color:var(--mut);margin-top:3px;font-style:italic;font-weight:600;white-space:nowrap}
+.tl b{color:#fff;font-weight:800}
+.rs{display:flex;flex-direction:column;align-items:flex-end;gap:3px;font-size:12px;font-weight:700;color:#c9d6e6;white-space:nowrap}
+.wxi{width:22px;height:22px;flex:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
+.wxs{display:flex;flex-wrap:wrap;gap:6px;margin:0 16px}
+.wxs span{display:flex;align-items:center;gap:4px;height:30px;padding:0 10px 0 6px;border-radius:9px;background:#12233b;border:1px solid rgba(255,255,255,.1);font-weight:700;font-size:13px}
+.wxs .wxi{width:18px;height:18px}
+.go{display:flex;align-items:center;justify-content:center;gap:8px;margin:18px 16px 0;height:58px;width:calc(100% - 32px);flex:none;border-radius:16px;border:2px solid #fff1a8;cursor:pointer;
+ background:linear-gradient(#ffe066,#ffc21a 55%,#f0a800);box-shadow:0 0 14px rgba(255,200,40,.5),0 4px 0 #b77a00;color:#2a1a00;font-weight:900;font-style:italic;font-size:22px;white-space:nowrap}
+.go .km{font-size:.72em;opacity:.8}
+.note{margin:10px 16px 0;font-size:12px;color:#7f90a8;font-style:italic;text-align:center}
+</style></head><body>
+<div class="ph">
+ <header class="hd">
+  <div class="av">A</div><div class="ttl">OPEN ROADS</div><div class="sep"></div>
+  <div class="sc"><svg viewBox="0 0 24 24"><path d="M12 2l3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8 5.7 21.4l1.5-7.1L1.8 9.4 9 8.6z" fill="#ffc928"/></svg><span id="tot"></span></div>
+  <button class="xb" aria-label="Close"><svg viewBox="0 0 24 24" stroke="#fff" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+ </header>
+ <div class="sub" id="sub"></div>
+ <main id="list"></main>
+</div>
+<div class="sh" id="sh" hidden><div class="pn" id="pn"></div></div>
+<script>
+// Proge: km iz js/tracks/<id>.js, vreme: rainP (Koli pozimi sneg)
+const T={nring:['Nürburg','germany',20.832,'r'],livorno:['Livorno','italy',19.09,'s'],balea:['Bâlea','romania',3.53,'p'],izoard:['Izoard','france',4.95,'s'],kotor:['Kotor','montenegro',5.0,'s'],
+ llogara:['Llogara','albania',4.0,'s'],trebevic:['Trebević','bosnia-and-herzegovina',4.29,'p'],krasnahorka:['Krásna Hôrka','slovakia',3.43,'p'],sacalobra:['Sa Calobra','spain',4.92,'s'],
+ portomoniz:['Porto Moniz','portugal',3.99,'s'],koli:['Koli','finland',1.99,'n'],gudauri:['Gudauri','georgia',4.77,'p'],tatev:['Tatev','armenia',7.16,'p'],
+ medeu:['Medeu','kazakhstan',5.0,'p'],hakone:['Hakone','japan',26.8,'o'],tianmen:['Tianmen','china',4.22,'o'],mapileng:['Mã Pí Lèng','vietnam',0.99,'p'],isuna:['Isuna','bhutan',4.07,'p'],
+ ella:['Ella','sri-lanka',3.95,'p'],koror:['Koror','palau',3.8,'r'],savusavu:['Savusavu','fiji',3.33,'r'],vaoala:['Vaoala','samoa',1.92,'s'],
+ pikes:['Pikes Peak','usa',19.99,'s'],caracoles:['Los Caracoles','chile',10.8,'p'],cusco:['Cusco','peru',0.94,'s'],rastro:['Rio do Rastro','brazil',4.21,'r'],portobelo:['Portobelo','panama',2.57,'r'],
+ ujarras:['Ujarrás','costa-rica',2.49,'s'],canaries:['Canaries','saint-lucia',4.98,'s'],chapman:["Chapman's Peak",'south-africa',4.66,'p'],kanaba:['Kanaba','uganda',4.99,'s'],
+ ngorongoro:['Ngorongoro','tanzania',2.97,'p'],isalo:['Isalo','madagascar',2.50,'s'],chamarel:['Chamarel','mauritius',5.01,'s'],santoantao:['Santo Antão','cape-verde',4.96,'p'],
+ ghoufi:['Ghoufi','algeria',0.57,'p'],giza:['Giza','egypt',9.93,'s'],killar:['Killar','india',4.4,'p'],katu:['Katu-Jaryk','russia',4.7,'s']};
+const CUPS=[
+ {n:'Europe & Caucasus Cup',k:'Cup',st:1,a:'evropa',c:'#3d8bff',r:'nring livorno balea izoard kotor llogara trebevic krasnahorka sacalobra portomoniz koli gudauri tatev'},
+ {n:'Asia-Pacific Cup',k:'Cup',st:2,a:'azija',c:'#1fd0c8',r:'medeu hakone tianmen mapileng isuna ella koror savusavu vaoala'},
+ {n:'Americas & Africa Cup',k:'Cup',st:3,a:'amerike',c:'#2ee86a',r:'pikes caracoles cusco rastro portobelo ujarras canaries chapman kanaba ngorongoro isalo chamarel santoantao ghoufi giza killar'},
+ {n:'Hill Climb Cup',k:'Time trial',st:4,a:'cas',c:'#ff8a2a',r:'pikes katu balea tianmen caracoles tatev'},
+ {n:'World Cup',k:'Final',st:5,a:'svet',c:'#ffc928',r:'nring livorno hakone pikes'}].map(c=>({...c,r:c.r.split(' ')}));
+// krogi: dolge proge enkrat, kratke toliko krogov, da je dirka 7–10 min (povprečno 70 km/h)
+const MPK=60/70,laps=id=>{const k=T[id][2];return k*MPK>=7?1:Math.ceil(7/(k*MPK))},mins=id=>Math.round(T[id][2]*laps(id)*MPK);
+const kmC=c=>c.r.reduce((a,id)=>a+T[id][2]*laps(id),0),f1=x=>x.toFixed(1).replace(/\.0$/,'');
+const SUN='<circle cx="12" cy="12" r="5" fill="#ffd23a"/><g stroke="#ffd23a" stroke-width="2" stroke-linecap="round"><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></g>';
+const CLD=(x,f)=>`<path d="M${7+x} 19h11a4 4 0 0 0 0-8 5.5 5.5 0 0 0-10.6 1.2A3.5 3.5 0 0 0 ${7+x} 19z" fill="${f}"/>`;
+const WXI={s:SUN,p:`<g transform="translate(-3 -4) scale(.85)">${SUN}</g>`+CLD(0,'#e6eef8'),o:`<g transform="translate(-5 -5) scale(1.3)">${CLD(-1,'#c9d6e6')}</g>`,
+ r:`<g transform="translate(-4 -8) scale(1.25)">${CLD(-1,'#c9d6e6')}</g><g stroke="#5fb4ff" stroke-width="2" stroke-linecap="round"><path d="M8 18l-1 3M12 18l-1 3M16 18l-1 3"/></g>`,
+ n:`<g stroke="#e8f4ff" stroke-width="2" stroke-linecap="round"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/></g>`};
+const WXN={s:'Sunny',p:'Partly cloudy',o:'Cloudy',r:'Rain',n:'Snow'};
+const wsv=k=>`<svg class="wxi" viewBox="0 0 24 24" role="img" aria-label="${WXN[k]}">${WXI[k]}</svg>`;
+const ROAD='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M8 3L3 21M16 3l5 18M12 4v3M12 11v3M12 18v3"/></svg>';
+const FLAGI='<svg viewBox="0 0 24 24"><path d="M4 3v19" stroke="#fff" stroke-width="2"/><path d="M5 4h15v10H5z" fill="#fff"/><path d="M5 4h3.75v2.5H5zm7.5 0h3.75v2.5H12.5zm-3.75 2.5h3.75V9H8.75zm7.5 0H20V9h-3.75zM5 9h3.75v2.5H5zm7.5 0h3.75v2.5H12.5zm-3.75 2.5h3.75V14H8.75zm7.5 0H20V14h-3.75z" fill="#0d1b2e"/></svg>';
+const TROPHY='<svg viewBox="0 0 32 32"><path d="M9 4h14v7a7 7 0 0 1-14 0z" fill="#ffc928"/><path d="M9 6H4v3a5 5 0 0 0 5 5M23 6h5v3a5 5 0 0 1-5 5" fill="none" stroke="#ffc928" stroke-width="2.4"/><path d="M14 17h4v5h-4z" fill="#e6a810"/><path d="M10 23h12v4H10z" fill="#ffc928"/></svg>';
+const CHEV='<svg viewBox="0 0 16 16" fill="none" stroke="#2a1a00" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2l6 6-6 6"/></svg>';
+const flag=(c,cl='flag')=>`<span class="${cl}"><img src="f/${c}.svg" alt=""></span>`;
+const flagsOf=c=>[...new Set(c.r.map(id=>T[id][1]))];
+const flagRow=(c,n=3)=>{const fs=flagsOf(c);return fs.slice(0,n).map(f=>flag(f)).join('')+(fs.length>n?`<span class="more">+${fs.length-n}</span>`:'')};
+const badge=c=>`<span class="badge">${ROAD}${Math.round(kmC(c))} km · ${c.r.length} races</span>`;
+const stars=n=>`<span class="stars">${'★'.repeat(n)}<span class="o">${'★'.repeat(3-n)}</span></span>`;
+const ALL=CUPS.reduce((a,c)=>a+c.r.length,0);
+document.getElementById('tot').textContent='0/'+ALL*3;
+document.getElementById('sub').innerHTML=`${CUPS.length} cups · ${Object.keys(T).length} tracks · ${ALL} races<i></i>`;
+document.getElementById('list').innerHTML=CUPS.map((c,i)=>`<button class="card" style="--c:${c.c}" data-i="${i}" aria-label="${c.n}">
+ <div class="art" style="background-image:url(g/${c.a}.webp)"></div><div class="fade"></div><div class="chk"></div>
+ <div class="top">${flagRow(c,innerWidth<480?2:3)}<span class="vs"></span>${badge(c)}</div>
+ <div class="trophy">${TROPHY}</div>
+ <div class="btm"><span class="ln"></span><div><div class="nm">${c.n}</div><div class="sb">${c.k} · Stage ${c.st} ${stars(0)}</div></div></div>
+ <div class="open">OPEN ${CHEV}</div></button>`).join('');
+let D=1;
+const DIF=[['Easy','slower rivals','#2ee86a'],['Medium','fair fight','#ffc928'],['Hard','fast rivals','#ff4a4a']];
+function sheet(i){const c=CUPS[i],ks=[...new Set(c.r.map(id=>T[id][3]))].sort((a,b)=>'spron'.indexOf(a)-'spron'.indexOf(b));
+ document.getElementById('pn').innerHTML=`<div class="ph2" style="--c:${c.c}"><div class="art" style="background-image:url(g/${c.a}.webp)"></div><div class="fade"></div>
+  <div class="top">${flagRow(c)}</div><button class="xb" id="cl" aria-label="Back"><svg viewBox="0 0 24 24" stroke="#fff" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div class="pt"><span class="ln"></span><div><div class="nm">${c.n}</div><div class="sb">${c.k} · Stage ${c.st} ${stars(0)}</div></div></div></div>
+ <div class="sec">Difficulty<i></i></div>
+ <div class="dif">${DIF.map(([n,s,col],j)=>`<button style="--d:${col}" aria-pressed="${j==D}" data-d="${j}">${n}<small>${s}</small></button>`).join('')}</div>
+ <div class="sec">${c.r.length} races · ${f1(kmC(c))} km<i></i></div>
+ <ol class="rows">${c.r.map((id,j)=>{const t=T[id],l=laps(id);return `<li><div class="th"><img src="t/${id}.webp" alt=""><span class="n">${j+1}</span></div>
+  <div><div class="tn">${flag(t[1])}<span>${t[0]}</span></div><div class="tl"><b>${f1(t[2]*l)} km</b> · ${l>1?l+' laps':'1 run'}</div></div>
+  <div class="rs">${wsv(t[3])}~${mins(id)} min</div></li>`}).join('')}</ol>
+ <div class="sec">Weather<i></i></div>
+ <div class="wxs">${ks.map(k=>`<span>${wsv(k)}${WXN[k]} · ${c.r.filter(id=>T[id][3]==k).length}</span>`).join('')}</div>
+ <button class="go">START <span class="km">· ${DIF[D][0]}</span></button>
+ <div class="note">Long tracks are driven once; short ones are lapped so each race lasts 7–10 min.</div>`;
+ const sh=document.getElementById('sh');sh.hidden=false;document.getElementById('pn').scrollTop=0;
+ document.getElementById('cl').onclick=()=>{sh.hidden=true};
+ document.querySelectorAll('.dif button').forEach(b=>b.onclick=()=>{D=+b.dataset.d;document.querySelectorAll('.dif button').forEach(x=>x.setAttribute('aria-pressed',x===b));document.querySelector('.go .km').textContent='· '+DIF[D][0]});
+}
+document.querySelectorAll('.card').forEach(b=>b.onclick=()=>sheet(+b.dataset.i));
+addEventListener('keydown',e=>{if(e.key=='Escape')document.getElementById('sh').hidden=true});
+if(location.hash.startsWith('#p'))sheet(+location.hash.slice(2));
+</script></body></html>

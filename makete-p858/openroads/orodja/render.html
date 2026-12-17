@@ -1,0 +1,48 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0;background:#000">
+<canvas id="bg"></canvas><canvas id="gl"></canvas><canvas id="out"></canvas>
+<script src="../../../js/vendor/three.r128.min.js"></script>
+<script src="paint.js"></script><script src="cars.js"></script>
+<script>
+// Regije: barve avtov (brez črnih/temnih), svetloba, okolje za odseve
+const REG={
+ evropa:{cars:[['#1e5fd8','#ffffff'],['#f2f2ee','#1e5fd8'],['#d8262c',null],['#ff8a1c','#ffffff']],sun:[7,9,2],sunC:'#fff1d8',sunI:2.6,hemi:['#cfe2ff','#5c7a3a'],env:['#2d64b8','#cfe0f2','#8a8f96','#4a6a38'],roof:'#ffffff',y:.7,exp:.72},
+ azija:{cars:[['#18b6d6','#ffffff'],['#ff4f9a',null],['#8bd12c','#ffffff'],['#ff8a1c',null]],sun:[7,8,2],sunC:'#ffe6c0',sunI:2.4,hemi:['#d8e6f0','#4a7a3a'],env:['#3a6fae','#f2dcc0','#7a7470','#3a5a2a'],roof:'#ffffff',y:.72,exp:.72},
+ amerike:{cars:[['#1e5fd8','#ffffff'],['#ffd21c',null],['#e0262a',null],['#22b04a','#ffffff']],sun:[7,7,2],sunC:'#ffe2b0',sunI:2.7,hemi:['#bcd4f0','#a0703e'],env:['#1f4f9c','#f0cc9a','#a8774a','#6e4428'],roof:'#ffffff',y:.72,exp:1.0},
+ cas:{cars:[['#ff7a1c','#ffffff'],['#18c0d8',null],['#ffd21c','#2a6ad8'],['#e83a8a',null]],sun:[7,6,2],sunC:'#ffb888',sunI:2.0,hemi:['#8a7ab8','#3a2e40'],env:['#1c2350','#ffb070','#5d5566','#2e2b36'],roof:'#ffe0a0',y:.73,exp:.8},
+ svet:{cars:[['#f2b21c','#ffffff'],['#c9d2dc','#d8262c'],['#e0262a','#ffffff'],['#2a78e8',null]],sun:[7,6,2],sunC:'#ffb27a',sunI:1.8,hemi:['#6a78b8','#1c2030'],env:['#0b1840','#f09a6a','#3a3f56','#1c2030'],roof:'#cfe6ff',y:.73,exp:.8},
+};
+function envTex(r,[top,hor,gr,gr2],sun){const c=document.createElement('canvas');c.width=1024;c.height=512;const x=c.getContext('2d');
+ let g=x.createLinearGradient(0,0,0,256);g.addColorStop(0,top);g.addColorStop(1,hor);x.fillStyle=g;x.fillRect(0,0,1024,256);
+ g=x.createLinearGradient(0,256,0,512);g.addColorStop(0,gr);g.addColorStop(1,gr2);x.fillStyle=g;x.fillRect(0,256,1024,256);
+ // mehke luči (studio) za lepe odsevne lise na laku
+ x.fillStyle='rgba(255,255,255,.95)';x.fillRect(380,60,260,40);x.fillRect(120,90,120,60);x.fillRect(780,80,140,50);
+ const sx=(Math.atan2(sun[0],sun[2])/Math.PI*.5+.5)*1024,sy=(.5-Math.atan2(sun[1],Math.hypot(sun[0],sun[2]))/Math.PI)*512;
+ g=x.createRadialGradient(sx,sy,0,sx,sy,60);g.addColorStop(0,'#ffffff');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(sx-60,sy-60,120,120);
+ x.fillStyle='rgba(255,255,255,.35)';x.fillRect(0,250,1024,8);
+ const t=new THREE.CanvasTexture(c);t.mapping=THREE.EquirectangularReflectionMapping;t.encoding=THREE.sRGBEncoding;return t}
+window.art=async(k,W,H,opt={})=>{const R=REG[k];
+ const bg=document.getElementById('bg');bg.width=W;bg.height=H;Paint.P[k](bg.getContext('2d'),W,H);
+ const gl=document.getElementById('gl');const ren=new THREE.WebGLRenderer({canvas:gl,alpha:true,antialias:true,preserveDrawingBuffer:true});
+ ren.setSize(W,H,false);ren.setClearColor(0,0);ren.outputEncoding=THREE.sRGBEncoding;ren.toneMapping=THREE.ReinhardToneMapping;ren.toneMappingExposure=R.exp*1.7;
+ ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;ren.physicallyCorrectLights=false;
+ const sc=new THREE.Scene();const pm=new THREE.PMREMGenerator(ren);const env=pm.fromEquirectangular(envTex(k,R.env,R.sun)).texture;
+ sc.add(new THREE.HemisphereLight(new THREE.Color(R.hemi[0]).convertSRGBToLinear(),new THREE.Color(R.hemi[1]).convertSRGBToLinear(),.7));
+ const dl=new THREE.DirectionalLight(new THREE.Color(R.sunC).convertSRGBToLinear(),R.sunI*.8);dl.position.set(...R.sun);dl.castShadow=true;dl.shadow.mapSize.set(2048,2048);
+ Object.assign(dl.shadow.camera,{left:-10,right:10,top:6,bottom:-6,near:.5,far:40});dl.shadow.bias=-.0005;dl.shadow.radius=4;sc.add(dl);
+ const fill=new THREE.DirectionalLight('#ffffff',.35);fill.position.set(2,3,12);sc.add(fill);
+ const pl=new THREE.Mesh(new THREE.PlaneGeometry(60,30),new THREE.ShadowMaterial({opacity:.5}));pl.rotation.x=-Math.PI/2;pl.receiveShadow=true;sc.add(pl);
+ // kontaktna senca pod avtom
+ const sh=document.createElement('canvas');sh.width=sh.height=128;{const x=sh.getContext('2d'),g=x.createRadialGradient(64,64,10,64,64,64);g.addColorStop(0,'rgba(0,0,0,.75)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,128,128)}
+ const shT=new THREE.CanvasTexture(sh);
+ const n=R.cars.length,sp=opt.sp||3.0;
+ R.cars.forEach(([col,str],i)=>{const car=Cars.makeCar({color:col,stripe:str,env,roofLight:R.roof});const x=(i-(n-1)/2)*sp;car.position.set(x,0,-i*.05);car.rotation.y=-.62;sc.add(car);
+  const ao=new THREE.Mesh(new THREE.PlaneGeometry(2.6,4.8),new THREE.MeshBasicMaterial({map:shT,transparent:true,depthWrite:false}));ao.rotation.x=-Math.PI/2;ao.rotation.z=-.62;ao.position.set(x,.005,-i*.05);sc.add(ao)});
+ const cam=new THREE.PerspectiveCamera(opt.fov||23,W/H,.1,200);cam.position.set(...(opt.cam||[0.8,3.0,20.5]));cam.lookAt(...(opt.look||[0,.9,0]));
+ // premik slike: tla avtov na želeno višino slike
+ cam.setViewOffset(W,H,0,-(R.y-.62)*H*(opt.shift??1),W,H);
+ ren.render(sc,cam);
+ const out=document.getElementById('out');out.width=W;out.height=H;const o=out.getContext('2d');o.drawImage(bg,0,0);o.drawImage(gl,0,0);
+ // prah ob kolesih (Amerike), rahla barvna prilagoditev na sceno
+ if(k=='amerike'){for(let i=0;i<14;i++){const x=Math.random()*W,y=H*(.8+Math.random()*.12);const g=o.createRadialGradient(x,y,0,x,y,120);g.addColorStop(0,'rgba(235,200,150,.22)');g.addColorStop(1,'rgba(235,200,150,0)');o.fillStyle=g;o.fillRect(x-120,y-120,240,240)}}
+ ren.dispose();return out.toDataURL(opt.fmt||'image/webp',.9)};
+</script></body></html>
