@@ -203,10 +203,6 @@ body{color:var(--ink);font:16px/1.4 Inter,system-ui,sans-serif;overflow-x:clip}
 .inf{margin:8px 16px 0;padding:4px 10px;border-radius:14px;background:#0f1f38;border:1.5px solid rgba(255,255,255,.12)}
 .ir{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:32px;font:800 italic 13px Inter,sans-serif;color:var(--mut)}.ir+.ir{border-top:1px solid rgba(255,255,255,.07)}
 .ir em{color:#fff;font-style:italic}.ir .cn{display:flex;align-items:center;gap:5px;color:#ffc928;font:900 italic 16px Inter,sans-serif}.ir .cn svg{width:16px;height:16px}
-.dif{margin:12px 14px 0}.dif h4{margin:0 0 7px;font:800 12px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8fa3bf}
-.dsg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.dsg button{height:40px;border-radius:10px;border:1.5px solid #2a3d5c;background:#12233b;color:#cfdcec;font:800 12.5px/1.1 Inter,sans-serif;padding:0 4px;cursor:pointer}
-.dsg button.on{background:var(--c);border-color:var(--c);color:#06121f}.dsg button i{display:block;font-style:normal;font-size:10px;letter-spacing:1px;opacity:.75}
-.dnp{margin-top:7px;font:600 12.5px Inter,sans-serif;color:#b9c8dc}.dnp b{color:#fff}.dnp small{color:#8fa3bf;font-size:11.5px}
 .pitb2{background:#ffc928;color:#1a1300;border-radius:6px;padding:2px 7px;font:900 italic 12px Inter,sans-serif}
 /* OPEN ROADS: višinomer na karticah prog (podatki iz js/tracks/<id>.js: elev + alt) */
 .vis{display:inline-flex;align-items:center;gap:5px;padding:2px 6px;border-radius:7px;background:rgba(8,18,34,.78);font-style:normal;font-size:12px;font-weight:800;color:#fff;white-space:nowrap}
@@ -382,10 +378,7 @@ const sez=(e,cp,n)=>{const res=cp&&cp.res||[];const tot=res.reduce((a,r)=>a+ptsO
  <div class="tot"><div><b>${tot}</b>točk skupaj</div><div><b>${mesto?mesto+'.':'—'}</b>mesto / ${NTEK}</div><div><b>${odig}/${n}</b>dirk</div></div>
  Nagrada za skupni seštevek:<div class="zv">${(e.n==='World Cup'?ZVW:ZV).map((z,k)=>`<span class="${mesto===k+1?'me':''}">${k+1}. <i>${z}★</i></span>`).join('')}<span>10.–${NTEK}. <i>0★</i></span></div>
  <div class="tp">Dirke gredo po vrsti od 1. naprej, proge ne izbiraš. Točke na dirko za 1.–10. mesto: ${PTS.join('-')}, 11.–${NTEK}. 0. Pri enakih točkah odločajo zmage, nato druga mesta.</div></div>`};
-let sel=0,dif=1;
-const DIF=['lahka','srednja','težka','super težka'],DOFF={'Europe & Caucasus Cup':0,'Asia-Pacific Cup':1,'Americas & Africa Cup':2,'Hill Climb Cup':3};
-const difH=e=>{const W=e.n==='World Cup',o=DOFF[e.n]||0;const dn=W?(dif<3?`<b>${DIF[dif+1]}</b> <small>· za stopnjo težji</small>`:`<b>super težka +</b> <small>· za stopnjo težji</small>`):`<b>${DIF[dif]}${o?' '+'+'.repeat(o):''}</b> <small>· ${o?'pokal za pokalom močnejši':'začetek kariere'}</small>`;
- return `<div class="dif"><h4>Težavnost</h4><div class="dsg" role="radiogroup" aria-label="Težavnost">${DIF.map((d,k)=>`<button role="radio" aria-checked="${k===dif}" data-dif="${k}" class="${k===dif?'on':''}"><i>${'●'.repeat(k+1)}</i>${d}</button>`).join('')}</div><div class="dnp">Nasprotniki: ${dn}</div></div>`};
+let sel=0;
 const show=i=>{const e=E[i],c=C[cc(e)];const sky=`--s1:${c[2]};--s2:${c[3]}`;sel=0;
  const meta=`<span class="badge">${ic}${kmf(km(e))} km <span style="opacity:.7">·</span>${fl}${races(e)}</span>Cup ${P30?cupSt(i,e,1):st(0,STN(e))}<span class="badge">${mn(e,km(e))} skupaj</span>`;
  const P=plan(e);const cp=CP[i];const rows=()=>P.map((p,j)=>{const t=p.t,d=T[t];const pl0=cp&&cp.res&&cp.res[j];const nx=cp?(!cp.done&&!cp.lock&&(cp.n||0)===j):j===0;return `<li class="${nx?' nx':''}" data-t="${j}"><div class="th tm" style="${sky}"><img src="k3/${t}.webp" alt=""><div class="n">${j+1}</div></div>
@@ -401,11 +394,9 @@ const show=i=>{const e=E[i],c=C[cc(e)];const sky=`--s1:${c[2]};--s2:${c[3]}`;sel
     <div class="meta">${meta}</div></div></div></div>
   <div class="tabs" role="tablist"><button class="tab on" data-tab="0" role="tab"${e.n.length>16?' style="font-size:12px;letter-spacing:-.2px"':''}>${tr}${e.n}</button><button class="tab" data-tab="1" role="tab">${fl}Proge <small>${P.length}</small></button></div>
   <div class="pane" data-p="0">${sez(e,cp,P.length)}${INF}${CAR}</div><div class="pane" data-p="1" hidden><ul class="rows" id="rows">${rows()}</ul></div>
-  <div id="difw">${difH(e)}</div>
   ${cp&&cp.lock?`<button class="go off">${lock} ZAKLENJENO · 1/4 pokalov</button>`:`<button class="go">${cupGo(i,e)} ${ico(e)}</button>`}</div>`;
  S.hidden=false;document.getElementById('x').onclick=close;S.querySelector('.go').onclick=close;
  {const tb=S.querySelector('.tabs');if(tb)tb.onclick=ev=>{const b=ev.target.closest('[data-tab]');if(!b)return;tb.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));S.querySelectorAll('.pane').forEach(x=>x.hidden=x.dataset.p!==b.dataset.tab)}}
- {const dw=document.getElementById('difw');if(dw)dw.onclick=ev=>{const b=ev.target.closest('[data-dif]');if(!b)return;dif=+b.dataset.dif;dw.innerHTML=difH(e)}}
  car=0;
  S.querySelector('.car').onclick=ev=>{const a=ev.target.closest('[data-d]'),d=ev.target.closest('[data-col]');const L=CARS.Mali.length;
   if(a)car=(car+ +a.dataset.d+L)%L;else if(d)col=+d.dataset.col;else return;document.getElementById('cv').innerHTML=carView('Mali')}};
