@@ -144,6 +144,9 @@ try {
   T.check('second race: the sides of the front row change', gA.join() === '2,1' && gB.join() === '1,2', `host ${gA}, friend ${gB}`);
   const wx = await Promise.all([A.page, B.page].map(p => p.evaluate(() => ({ rain: window.__game.race.rain, wet: window.__game.race.player.wet, own: window.__game.S.weather }))));
   T.check("second race: the host's weather (rain) on both phones", wx.every(w => w.rain === 1 && w.wet < 1) && wx[1].own === 'dry', JSON.stringify(wx));
+  // (each phone moves its own car up the road: the friend sees the host's car there once the host's first position has come over the
+  // network, a moment after the race began on the friend's phone (on GitHub once still on the grid, 0 m: 16. 12.))
+  await until(B.page, () => { const r = window.__game.race; return !!(r && r.remote && r.player.police && r.remote.dist - r.player.dist > 100); }, null, 20000).catch(() => {});
   const tf = await Promise.all([A.page, B.page].map(p => p.evaluate(() => { const r = window.__game.race, b = window.Zabava.list.find(f => f.id === 'beg');
     return { track: r.track.def.id, n: r.tf ? r.tf.veh.length : 0, sig: r.tf ? r.tf.veh.map(v => v.id + ':' + v.kind + ':' + v.dir + ':' + v.v0.toFixed(4) + ':' + v.col.toFixed(4)).join(' ') : '', pol: !!r.pol, me: !!r.player.police, it: !!r.remote.police,
       mode: r.zbMode, mine: b.st && b.st.mine, gap: r.player.police ? r.remote.dist - r.player.dist : r.player.dist - r.remote.dist }; })));
