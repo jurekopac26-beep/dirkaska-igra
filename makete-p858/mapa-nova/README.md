@@ -103,3 +103,10 @@ Slike: `C-lez-v13.png`, `C-pok-v13.png` (390), `C-pok-v13-360.png`, `C-pok-v13-4
 - Ob gorskih cestah nekaj dreves (~20), ravnina ostane kot v13.
 - Klici: ležeče 14, pokončno 11; oglišča ~230 tisoč; brez napak; kapsule vidne pri 360/390/430.
 - Slike: `C-lez-v14.png`, `C-pok-v14*.png`, primerjava `C-v14-primerjava-ceste.png` (stari načrt | v13 | v14). Ukaz: `DET=13 python3 mk/var.py Cl|Cp`.
+
+## C v15 (17. 12.): brez cest do izbrisanih točk
+Odstranjeno: krak levo od RALLY (gramozni krak in lasnica proti levemu robu), snežna serpentina desno od OPEN ROADS,
+avtocesta desno od križišča proti desnemu robu, kratki kraki do izbrisanih točk (ležeče 9, pokončno 10; seznam po postavitvi v `var.py`, `DET=14`).
+Ostanejo ceste do RALLY, OPEN ROADS/POLICE, STREET RACE, RACE OF THE WEEK, GARAGE, CIRCUIT (pokončno) ter obe glavni cesti
+(SCHOOL, TRUCK DEPOT, DEALER ležijo ob njih). Na mestu cest travnik in gozd kot okoli; drugo kot v14. Klici 14/11, oglišča ~227k/222k.
+Slike: `C-lez-v15.png`, `C-pok-v15.png` (390), `C-pok-v15-360.png`, `C-pok-v15-430.png`, `C-v15-primerjava.png` (v14 | v15).

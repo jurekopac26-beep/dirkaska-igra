@@ -36,7 +36,7 @@ if k:
 # 17. 12. (v13): DET=12 = v12b + gorske ceste po starem načrtu (docs/kariera-atlas/zemljevid.webp): pot RALLY in OPEN ROADS
 # po načrtu, zaobljene serpentine, širše, svetel makadam / kremast asfalt s temnim robom, cesta nad pobočjem (brez lukenj)
 # (pred Cp: točke se nato v pokončnem stisnejo kot prej)
-if os.environ.get('DET') in ('12','13'):
+if os.environ.get('DET') in ('12','13','14'):
   import re as _re
   p='js/kariera-atlas-svet.js';s=open(p).read()
   def rnd(pts,r=16):
@@ -51,13 +51,29 @@ if os.environ.get('DET') in ('12','13'):
     o.append(pts[-1]); return '['+', '.join('[%d, %d]'%(round(x),round(y)) for x,y in o)+']'
   RAL=[(645,497),(648,432),(662,398),(905,360),(672,332),(915,288),(790,281),(600,228),(410,210),(640,186),(655,197)]
   OR=[(1300,512),(1330,470),(1400,452),(1458,440),(1350,415),(1225,400),(1122,376),(1250,350),(1350,340),(1432,320),(1380,309),(1275,292),(1145,262),(1250,240),(1350,227),(1410,210),(1300,198),(1225,188)]
-  if os.environ.get('DET')=='13': OR=[(1300,512),(1322,486),(1360,474),(1400,462),(1458,440),(1430,428),(1392,431),(1356,421),(1318,414),(1282,418),(1246,409),(1205,398),(1162,392),(1122,376),(1250,350),(1350,340),(1432,320),(1380,309),(1275,292),(1145,262),(1250,240),(1350,227),(1410,210),(1300,198),(1225,188)]   # (v14: krak mimo POLICE z mehkimi vijugami)
+  if os.environ.get('DET') in ('13','14'): OR=[(1300,512),(1322,486),(1360,474),(1400,462),(1458,440),(1430,428),(1392,431),(1356,421),(1318,414),(1282,418),(1246,409),(1205,398),(1162,392),(1122,376),(1250,350),(1350,340),(1432,320),(1380,309),(1275,292),(1145,262),(1250,240),(1350,227),(1410,210),(1300,198),(1225,188)]   # (v14: krak mimo POLICE z mehkimi vijugami)
+  if os.environ.get('DET')=='14': RAL=[(645,497),(648,432),(662,398),(905,360),(672,332),(915,288),(790,281),(600,228),(655,197)]   # (v15: brez lasnice proti levemu robu)
   SN=[(1620,520),(1632,420),(1610,330),(1510,262),(1670,232),(1540,212),(1670,192),(1560,172),(1600,153)]
   def put(c,w,pts):
     global s
     s,n=_re.subn(r"\{ w: [.\d]+, c: '"+c+r"', p: \[\[(?:\d+, \d+\]\]|.*?\]\]) \},",lambda m:"{ w: %s, c: '%s', p: %s },"%(w,c,pts),s,count=1);assert n==1,c
-  V14=os.environ.get('DET')=='13'
+  V14=os.environ.get('DET') in ('13','14')
   put('gramoz','.54' if V14 else '.46',rnd(RAL,22 if V14 else 16)); put('gora','.6' if V14 else '.5',rnd(OR,22 if V14 else 16)); put('sneg','.46' if V14 else '.4',rnd(SN,22 if V14 else 16))
+  open(p,'w').write(s)
+# 17. 12. (v15): DET=14 = v14 brez cest do izbrisanih točk in v prazno (krak levo od RALLY, sneg desno od OPEN ROADS,
+# avtocesta desno od križišča proti robu, kratki kraki); ostanejo ceste do kapsul in glavni povezavi (seznam po postavitvi)
+if os.environ.get('DET')=='14':
+  import re as _re
+  p='js/kariera-atlas-svet.js';s=open(p).read()
+  def cut(pat):
+    global s
+    s,n=_re.subn(pat,'',s,count=1);assert n==1,pat
+  for c in ('sneg',): cut(r"\{ w: [.\d]+, c: '"+c+r"', p: \[\[.*?\]\] \},")
+  cut(r"\{ w: [.\d]+, c: 'gramoz', p: \[\[484, 361\].*?\]\] \},")
+  o="[1400, 517], [1920, 526], [2500, 530]]";assert o in s;s=s.replace(o,"[1400, 517], [1618, 527]]")
+  ARG=sys.argv[1] if len(sys.argv)>1 else ''
+  DEL={'Cl':(575,662,226,441,882,343,817,1385,1060),'Cp':(575,662,330,226,441,343,730,1300,1385,1060)}.get(ARG,())
+  for u in DEL: cut(r"\{ w: \.52, p: \[\["+str(u)+r", \d+\].*?\]\] \},")
   open(p,'w').write(s)
 # Cp: gramozna serpentina (RALLY) in gorska (OPEN ROADS) gresta s kočo in vrhom, stisnjeni v pokončni pas
 import re,sys
@@ -68,7 +84,7 @@ if len(sys.argv)>1 and sys.argv[1]=='Cp':
     def rep(m):
       pts=re.sub(r'\[(-?\d+), (-?\d+)\]',lambda q:'[%d, %s]'%(round(cu+(int(q.group(1))-ou)*f),q.group(2)),m.group(2));return m.group(1)+pts
     s,n=re.subn(r"(c: '"+c+r"', p: )(\[\[.*?\]\])",rep,s);assert n>=1,c
-  tr('gramoz',880,655,.25 if os.environ.get('DET') in ('12','13') else .6);tr('gora',1170,1225,.28);   # (v13: nova pot RALLY je širša, zato .25: ostane levo od reke)
+  tr('gramoz',880,655,.25 if os.environ.get('DET') in ('12','13','14') else .6);tr('gora',1170,1225,.28);   # (v13: nova pot RALLY je širša, zato .25: ostane levo od reke)
   # 17. 12. (v4): krog SCHOOL stisnjen proti zahodu (f=LOOPF, privzeto .6), da je pri 360 ves v sliki
   f=float(os.environ.get('LOOPF','.45'));a=s.index('const LOOP = ');b=s.index(';',a)
   s=s[:a]+re.sub(r'\[(\d+), (\d+)\]',lambda q:'[%d, %s]'%(round(1065+(int(q.group(1))-1065)*f),q.group(2)),s[a:b])+s[b:]
@@ -164,7 +180,7 @@ if os.environ.get('DET'):
   open(p,'w').write(s)
 # 17. 12. (v4): DET=2 še več: vasi s cerkvijo, kozolci, dim, barvna polja, ograje mostov, parkirišča in zastave pri kapsulah,
 #   gledalci in šotori (CIRCUIT), tovornjaki (TRUCK DEPOT), avti na ploščadi (DEALER), stožci (SCHOOL), več kmetij in dreves v pokončni
-if os.environ.get('DET') in ('2','3','4','5','6','7','8','9','10','11','12','13'):
+if os.environ.get('DET') in ('2','3','4','5','6','7','8','9','10','11','12','13','14'):
   p='js/kariera-atlas-svet.js';s=open(p).read()
   def R(o,n):
     global s
@@ -221,7 +237,7 @@ if os.environ.get('DET') in ('2','3','4','5','6','7','8','9','10','11','12','13'
   open(p,'w').write(s)
 # 17. 12. (v5): DET=3 manj hišk (vasi in kmetije ~ v3), več narave: drevesa raznih vrst in barv, skupine in samotna, iglavci v nižini,
 #   jase in gozdne poti, rože in šopi, snežišča, potoki in slapovi, prodišča in trsje, mejice med polji, plaža in skale ob obali
-if os.environ.get('DET') in ('3','4','5','6','7','8','9','10','11','12','13'):
+if os.environ.get('DET') in ('3','4','5','6','7','8','9','10','11','12','13','14'):
   p='js/kariera-atlas-svet.js';s=open(p).read()
   def R(o,n):
     global s
@@ -277,7 +293,7 @@ if os.environ.get('DET') in ('3','4','5','6','7','8','9','10','11','12','13'):
     const MC = window.AtlasElementi && AtlasElementi.mapCol""")
   open(p,'w').write(s)
 # 17. 12. (v6): DET=4 = v5, a manj dreves na ravnini in še manj hiš (vasi 2×3, manj kmetij); gozd na pobočjih ostane
-if os.environ.get('DET') in ('4','5','6','7','8','9','10','11','12','13'):
+if os.environ.get('DET') in ('4','5','6','7','8','9','10','11','12','13','14'):
   p='js/kariera-atlas-svet.js';s=open(p).read()
   def R(o,n):
     global s
@@ -291,7 +307,7 @@ if os.environ.get('DET') in ('4','5','6','7','8','9','10','11','12','13'):
   open(p,'w').write(s)
 
 # 17. 12. (v7): DET=5 = v6, izrazito: kmetij 8 (stran od cest), vasi 2×2, drevesa na ravnini še na pol / 1/3
-if os.environ.get('DET') in ('5','6','7','8','9','10','11','12','13'):
+if os.environ.get('DET') in ('5','6','7','8','9','10','11','12','13','14'):
   p='js/kariera-atlas-svet.js';s=open(p).read()
   def R(o,n):
     global s
@@ -307,7 +323,7 @@ if os.environ.get('DET') in ('5','6','7','8','9','10','11','12','13'):
   open(p,'w').write(s)
 
 # 17. 12. (v8): DET=6 = v7, travniki brez dreves in brez dodatnih hiš; smreke na pobočjih in ob vznožju ostanejo, mejice ostanejo
-if os.environ.get('DET') in ('6','7','8','9','10','11','12','13'):
+if os.environ.get('DET') in ('6','7','8','9','10','11','12','13','14'):
   p='js/kariera-atlas-svet.js';s=open(p).read()
   def R(o,n):
     global s
@@ -319,7 +335,7 @@ if os.environ.get('DET') in ('6','7','8','9','10','11','12','13'):
   R("of WOODS.concat(FLOOR)) wd[k]","of FLOOR.filter(f => f[1] < 500)) wd[k]"); R("i < k * .22; i++","i < 0; i++")
   open(p,'w').write(s)
 # 17. 12. (v9): DET=7 = v8 brez »kock«: brez njiv in obrob parcel, brez mejic (med polji in ob cestah); ravnina en travnik z mehkimi odtenki in nežnimi pasovi rož
-if os.environ.get('DET') in ('7','8','9','10','11','12','13'):
+if os.environ.get('DET') in ('7','8','9','10','11','12','13','14'):
   p='js/kariera-atlas-svet.js';s=open(p).read()
   def R(o,n):
     global s
@@ -329,7 +345,7 @@ if os.environ.get('DET') in ('7','8','9','10','11','12','13'):
   R("if (riverPx(pts[i]) < 22) continue; put(x, z, lerp(.3, .5, rnd()), 0);","continue;")
   open(p,'w').write(s)
 # 17. 12. (v10): DET=8 = v9 + bogatejši travnik: zrno trave, odtenki zelene, mehke sence oblakov, rahla valovitost
-if os.environ.get('DET') in ('8','9','10','11','12','13'):
+if os.environ.get('DET') in ('8','9','10','11','12','13','14'):
   p='js/kariera-atlas-svet.js';s=open(p).read()
   def R(o,n):
     global s
@@ -340,7 +356,7 @@ if os.environ.get('DET') in ('8','9','10','11','12','13'):
     " const t0 = (.88 + .24 * gt) * (1 - .2 * step(.55, .78, cl)) * (.9 + .2 * wv); r *= t0; g *= t0; b *= t0; }")
   open(p,'w').write(s)
 # 17. 12. (v11): DET=9 = v10, ves travnik v barvi jase levo od CIRCUIT (svetla sočna zelena, enakomerna), sence oblakov mehke in redke
-if os.environ.get('DET') in ('9','10','11','12','13'):
+if os.environ.get('DET') in ('9','10','11','12','13','14'):
   p='js/kariera-atlas-svet.js';s=open(p).read()
   def R(o,n):
     global s
@@ -352,7 +368,7 @@ if os.environ.get('DET') in ('9','10','11','12','13'):
   R("mix(.38, .44, .26, step(.62, .9, 1 - bd) * .12);","mix(.84, .8, .5, step(.8, .9, n2) * .35);")
   open(p,'w').write(s)
 # 17. 12. (v12): DET=10 = v11, travnik natanko kot jasa levo od CIRCUIT (ista barva, gladko, brez pik, šopov in poti), mehak preliv; zelo malo dreves: 7 posameznih, 3 skupinice po 3–5
-if os.environ.get('DET') in ('10','11','12','13'):
+if os.environ.get('DET') in ('10','11','12','13','14'):
   p='js/kariera-atlas-svet.js';s=open(p).read()
   def R(o,n):
     global s
@@ -365,7 +381,7 @@ if os.environ.get('DET') in ('10','11','12','13'):
   R("k < 0 && t < 4000","k < 7 && t < 4000")
   open(p,'w').write(s)
 # 17. 12. (v12b): DET=11 = v12, a ves travnik ima videz obkroženega temnega dela levo od CIRCUIT (gozdno dno: globoka nasičena zelena, gosta drobna tekstura krošenj, rahle temnejše lise)
-if os.environ.get('DET')in ('11','12','13'):
+if os.environ.get('DET')in ('11','12','13','14'):
   p='js/kariera-atlas-svet.js';s=open(p).read()
   def R(o,n):
     global s
@@ -376,7 +392,7 @@ if os.environ.get('DET')in ('11','12','13'):
   R("mix(.37 + .05 * n2, .47 + .05 * n2, .25, a * clr * .9); mix(.84, .8, .5, a * clr * step(.8, .9, n2) * .5);","mix(.2 + .03 * n2, .3 + .03 * n2, .19, a * clr * .6);")   # (v12b: jase v gozdu brez svetlih lis)
   open(p,'w').write(s)
 # v13 (DET=12): tekstura in podlaga gorskih cest
-if os.environ.get('DET') in ('12','13'):
+if os.environ.get('DET') in ('12','13','14'):
   p='js/kariera-atlas-svet.js';s=open(p).read()
   def R(o,n):
     global s
@@ -390,7 +406,7 @@ if os.environ.get('DET') in ('12','13'):
   if os.environ.get('DET')=='12': R("for (const r of ROADS) { const pts = lineW(r.p); all.push({ r, pts }); strip(","for (const r of ROADS) { const pts = lineW(r.p); all.push({ r, pts }); if (r.c === 'gramoz' || r.c === 'gora' || r.c === 'sneg') strip(pts, r.w + .17, 9, .3, 2.4, true); strip(")
   open(p,'w').write(s)
 # v14 (DET=13): gladke gorske ceste (gost trak, 5 oglišč v prerezu, vsako na pobočju), svetel rob asfalta, makadam RALLY, nekaj dreves ob cestah
-if os.environ.get('DET')=='13':
+if os.environ.get('DET') in ('13','14'):
   import re as _re
   p='js/kariera-atlas-svet.js';s=open(p).read()
   def R(o,n):
