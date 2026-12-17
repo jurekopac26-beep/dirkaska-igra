@@ -2852,52 +2852,52 @@
  "eljem/cs": {
   "finished": 13,
   "cars": 13,
-  "winner": 37.87,
+  "winner": 89.77,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "cfa2702f5dcc9fbf753cdfa2"
+  "digest": "0bf87e56d878bad3f1c6a83f"
  },
  "eljem/cs/rain": {
   "finished": 13,
   "cars": 13,
-  "winner": 43.67,
+  "winner": 100.91,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "54ad3d18f04c0252f1a98d89"
+  "digest": "fbd642bd55b03d2f32cf59fc"
  },
  "eljem/cs/formula": {
   "finished": 13,
   "cars": 13,
-  "winner": 32.08,
+  "winner": 72.71,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "d1f6356989e338a4261de9df"
+  "digest": "4e954c5a0e743006e4aafc67"
  },
  "eljem/cs/lm": {
   "finished": 13,
   "cars": 13,
-  "winner": 32.43,
+  "winner": 73.58,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "f143b5de66f3cfe26798264a"
+  "digest": "94c1bdcfa5f1c14a6d180241"
  },
  "eljem/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 37.96,
+  "winner": 90.22,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "90009ccf219dd412d85a03af"
+  "digest": "2250daa0ea371e8f005356c4"
  },
  "isuna/cs": {
   "finished": 13,
