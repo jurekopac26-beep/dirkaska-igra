@@ -25,3 +25,9 @@ Postopek: na veji `kariera/meni-po-maketi` zaženi `python3 var.py A|B|C`. Skrip
 - Ležeče 845×390: 14 klicev, 301 tisoč oglišč; pokončno: 11 klicev, 300 tisoč oglišč (meja 300 / 900 tisoč).
 - Ukaza: `DET=1 python3 var.py Cl`; `DET=1 PITCH=55 FOVK=1.5 python3 var.py Cp`.
 - Posnetki: `C-lez-v3.png`, `C-pok-v3.png` (390), `C-pok-v3-360.png`, `C-pok-v3-430.png`.
+
+## C v4 (17. 12., »še bolj podrobno«)
+- `DET=2`: vasi s cerkvijo, kozolci, dim iz dimnikov, polja v 6 barvah, ograje na mostovih, več kmetij in dreves v pokončnem pasu.
+- Pri kapsulah: parkirišča z avti, zastave brez napisov, stavbe z okni; CIRCUIT tribune z gledalci in šotori, TRUCK DEPOT tovornjaki, DEALER ploščad z avti, SCHOOL stožci.
+- Slike: `C-lez-v4.png` (845×390), `C-pok-v4.png` (390×845), `C-pok-v4-360.png`, `C-pok-v4-430.png`. Klici risanja: 15 v ležeči in 11 v pokončni; oglišča: ~383 tisoč v ležeči in ~380 tisoč v pokončni; napak ni.
+- Ukaza: `DET=2 python3 mk/var.py Cl` (ležeča) in `DET=2 PITCH=55 FOVK=1.5 python3 mk/var.py Cp` (pokončna).

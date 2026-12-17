@@ -132,3 +132,60 @@ if os.environ.get('DET'):
   R("const NP = 10000, KS = 4, FAR = 260, PIN = [];","const NP = 15000, KS = 4, FAR = 260, PIN = [];")
   R("t < 90000; t++) {","t < 150000; t++) {")
   open(p,'w').write(s)
+# 17. 12. (v4): DET=2 še več: vasi s cerkvijo, kozolci, dim, barvna polja, ograje mostov, parkirišča in zastave pri kapsulah,
+#   gledalci in šotori (CIRCUIT), tovornjaki (TRUCK DEPOT), avti na ploščadi (DEALER), stožci (SCHOOL), več kmetij in dreves v pokončni
+if os.environ.get('DET')=='2':
+  p='js/kariera-atlas-svet.js';s=open(p).read()
+  def R(o,n):
+    global s
+    assert s.count(o)==1,o;s=s.replace(o,n)
+  R("if (hh < .13) mix(.6 + fu, .57 + fu, .43, a); else if (hh < .25) mix(.46 + fu, .53 + fu, .32, a); else mix(.27 + fu, .37 + fu, .23, a); }",
+    "{ const a2 = Math.min(.62, a * 1.35); if (hh < .09) mix(.6 + fu, .57 + fu, .43, a2); else if (hh < .17) mix(.72 + fu, .64 + fu, .3, a2); else if (hh < .25) mix(.46 + fu, .55 + fu, .3, a2); else if (hh < .33) mix(.5 + fu, .4 + fu, .3, a2); else if (hh < .41) mix(.27 + fu, .37 + fu, .23, a2); else mix(.74 + fu, .68 + fu, .64, a2); } }")
+  R("PLACES.some(p => Math.hypot(p.u - u, (p.v - v) * 1.6) < 110)) continue;","PLACES.some(p => Math.hypot(p.u - u, (p.v - v) * 1.6) < 80)) continue;")
+  R("const FARMS = []; for (let t = 0, n = 0; n < 64 && t < 3000; t++) {","const FARMS = [], VH = []; for (let t = 0, n = 0; n < 110 && t < 6000; t++) {")
+  R("const free = (u, v) => { const L = landH(u, v); if (onDio(u, v)) return null;","const free = (u, v) => { const L = landH(u, v); if (onDio(u, v)) return null; { const w = toWorld(u, v); if (VH.some(h => Math.hypot(h[0] - w[0], h[1] - w[2]) < 3.6)) return null; }")
+  R("const NR = 2400,","const NR = 3400,")
+  R("    const MC = window.AtlasElementi && AtlasElementi.mapCol","""    {   // (DET2)
+      const RF = [[.66, .25, .17], [.55, .25, .2], [.52, .33, .26], [.62, .3, .2]], WL = [[.92, .9, .84], [.9, .86, .74], [.88, .84, .8], [.93, .88, .76]], CC = [[.85, .3, .26], [.3, .5, .85], [.93, .93, .9], [.95, .78, .3], [.72, .74, .78], [.2, .62, .56], [.92, .55, .25], [.6, .7, .9]];
+      const LP = LOOP.concat([LOOP[0]]), okUV = (u, v, rp) => { const L = landH(u, v); return L.s < -14 && L.m < .3 && L.lk < .01 && L.r < .01 && segD(u, v, RIVER) > 28 && !onDio(u, v) && !PLACES.some(p => Math.hypot(p.u - u, (p.v - v) * 1.6) < (rp || 70)) && !ROADS.some(r => segD(u, v, r.p) < 10) && segD(u, v, RAIL) > 11 && segD(u, v, LP) > 16; };
+      const smoke = (x, y, z) => { for (let k = 0; k < 4; k++) domes.push([x + k * .16, y + k * .3, z - k * .1, .17 + k * .07, .15 + k * .06, [.88, .89, .9]]); };
+      const Pq = (x, z, a) => { const ca = Math.cos(a), sa = Math.sin(a); return (dx, dz) => [x + dx * ca + dz * sa, z - dx * sa + dz * ca]; };
+      const house = (x, z, a, s) => { const y = H(x, z), P = Pq(x, z, a), bw = lerp(1.9, 2.7, rnd()) * s, bh = lerp(1.2, 1.8, rnd()) * s, bd = lerp(1.5, 1.9, rnd()) * s; boxes.push([x, y, z, bw, bh, bd, WL[(rnd() * 4) | 0], a, 1]); tops.push([x, y + bh, z, bw, bd, RF[(rnd() * 4) | 0], a]); VH.push([x, z]);
+        if (rnd() < .7) { const q = P(bw * .25, bd * .15); boxes.push([q[0], y + bh + .15, q[1], .2, .6, .2, [.66, .56, .5], a]); if (rnd() < .55) smoke(q[0], y + bh + .85, q[1]); } };
+      const church = (x, z, a) => { const y = H(x, z), P = Pq(x, z, a); boxes.push([x, y, z, 3.6, 2.2, 2, [.95, .93, .87], a, 1]); tops.push([x, y + 2.2, z, 3.6, 2, [.6, .3, .22], a]); VH.push([x, z]);
+        const q = P(-2.3, 0); boxes.push([q[0], y, q[1], 1.15, 4.8, 1.15, [.95, .93, .87], a, 1]); boxes.push([q[0], y + 4.8, q[1], 1.25, .14, 1.25, [.72, .7, .66], a]); domes.push([q[0], y + 4.9, q[1], .66, 1.6, [.55, .3, .22]]);
+        const c2 = P(-2.3, .6); boxes.push([c2[0], y + 3.7, c2[1], .5, .5, .05, [.96, .94, .9], a]); };
+      const kozolec = (x, z, a) => { const y = H(x, z), P = Pq(x, z, a); for (const dx of [-1.9, -.65, .65, 1.9]) { const q = P(dx, 0); boxes.push([q[0], H(q[0], q[1]), q[1], .15, 2, .15, [.52, .41, .3], a]); }
+        for (const h of [.45, .8, 1.15, 1.5]) boxes.push([x, y + h, z, 3.9, .14, .1, [.82, .72, .44], a]); tops.push([x, y + 2, z, 4.3, .8, [.55, .42, .3], a]); VH.push([x, z]); };
+      FARMS.forEach(({ w, a, P }, j) => { VH.push([w[0], w[2]]); if (j % 2 === 0) { const q = P(.6, .35); smoke(q[0], w[1] + 2.2, q[1]); } if (j % 3 === 1) { const q = P(-1, -5.2); kozolec(q[0], q[1], a); } });
+      const VC = []; for (let t = 0; VC.length < 10 && t < 6000; t++) { const u = lerp(420, 1700, rnd()), v = lerp(470, 1100, rnd()); if (!okUV(u, v, 95) || VC.some(c => Math.hypot(c[0] - u, (c[1] - v) * 1.6) < 160)) continue; VC.push([u, v]); }
+      VC.forEach(([cu, cv]) => { const w0 = toWorld(cu, cv), a0 = rnd() * 3; church(w0[0], w0[2], a0); let k = 0;
+        for (let t = 0; k < 10 && t < 300; t++) { const u = cu + (rnd() - .5) * 110, v = cv + (rnd() - .5) * 65; if (!okUV(u, v, 60)) continue; const w = toWorld(u, v); if (VH.some(h => Math.hypot(h[0] - w[0], h[1] - w[2]) < 3.6)) continue; house(w[0], w[2], a0 + (rnd() < .5 ? 0 : PI / 2) + (rnd() - .5) * .3, lerp(.9, 1.15, rnd())); k++; }
+        for (let t = 0, k2 = 0; k2 < 2 && t < 60; t++) { const u = cu + (rnd() - .5) * 150, v = cv + (rnd() - .5) * 90; if (!okUV(u, v, 60)) continue; const w = toWorld(u, v); if (VH.some(h => Math.hypot(h[0] - w[0], h[1] - w[2]) < 5)) continue; kozolec(w[0], w[2], rnd() * 3); k2++; } });
+      for (const b of bridges) { if (b.rail) continue; const dx = b.b.x - b.a.x, dz = b.b.z - b.a.z, len = Math.hypot(dx, dz) + 1.5, ang = Math.atan2(-dz, dx), ux = dx / (len - 1.5), uz = dz / (len - 1.5), nx = -uz, nz = ux, cx = (b.a.x + b.b.x) / 2, cz = (b.a.z + b.b.z) / 2;
+        for (const s2 of [-1, 1]) { const ox = cx + nx * b.w * s2, oz = cz + nz * b.w * s2; boxes.push([ox, b.y + .72, oz, len, .07, .09, [.82, .82, .8], ang]); for (let t = -len / 2; t <= len / 2; t += .8) boxes.push([ox + ux * t, b.y + .4, oz + uz * t, .08, .34, .08, [.82, .82, .8], ang]); } }
+      if (dio) { const used = [];
+        const spot = (i, ww, dd) => { for (const [ox, oz] of [[i.w / 2 + ww / 2 + 2, 0], [-(i.w / 2 + ww / 2 + 2), 0], [0, i.d / 2 + dd / 2 + 1.8], [i.w / 2 + ww / 2 + 2, i.d / 4], [-(i.w / 2 + ww / 2 + 2), i.d / 4]]) { const x = i.x + ox, z = i.z + oz, pp = proj(x, z), L = landH(pp[0], pp[1]);
+            const cs = [[-ww / 2, -dd / 2], [ww / 2, -dd / 2], [-ww / 2, dd / 2], [ww / 2, dd / 2], [0, 0]].map(([a, b]) => proj(x + a, z + b));
+            if (L.s > -8 || L.lk > .01 || cs.some(c => segD(c[0], c[1], RIVER) < 18 || ROADS.some(r => segD(c[0], c[1], r.p) < 6) || segD(c[0], c[1], LP) < 9 || segD(c[0], c[1], RAIL) < 7) || used.some(q => Math.abs(q[0] - x) < (q[2] + ww) / 2 + 1 && Math.abs(q[1] - z) < (q[3] + dd) / 2 + 1)) continue;
+            let hit = false; for (const id2 in dio.info) { const j = dio.info[id2]; if (Math.abs(x - j.x) < (j.w + ww) / 2 + 1 && Math.abs(z - j.z) < (j.d + dd) / 2 + 1) hit = true; } if (hit) continue; used.push([x, z, ww, dd]); return [x, z]; } return null; };
+        const car = (x, z, a, c) => { const y = H(x, z) + .06; boxes.push([x, y, z, 1.05, .3, .48, c, a]); boxes.push([x - Math.cos(a) * .06, y + .3, z + Math.sin(a) * .06, .55, .2, .42, [.55, .68, .8], a]); };
+        const flags = (x, z) => { const y = H(x, z); [[.85, .3, .26], [.3, .5, .85], [.95, .78, .3]].forEach((c, k) => { boxes.push([x + k * .9, y, z, .07, 2.6, .07, [.85, .85, .83]]); boxes.push([x + k * .9 + .38, y + 2.05, z, .7, .46, .04, c]); }); };
+        const slab = (x, z, ww, dd) => boxes.push([x, H(x, z), z, ww, .06, dd, [.56, .57, .59]]);
+        for (const id in dio.info) { const i = dio.info[id];
+          if (id === 'circuit') { for (let side = 0; side < 2; side++) { const s = spot(i, 7, 4.5); if (!s) break; const [x, z] = s;
+                for (let r = 0; r < 3; r++) { boxes.push([x, H(x, z), z - 1.2 + r * .8, 6.4, .25 + r * .3, .8, [.7, .71, .73]]); for (let c = 0; c < 15; c++) if (rnd() < .8) boxes.push([x - 3 + c * .43 + (rnd() - .5) * .1, H(x, z) + .25 + r * .3, z - 1.2 + r * .8, .2, .3, .2, CC[(rnd() * CC.length) | 0]]); }
+                for (let k = 0; k < 3; k++) { const tx = x - 2.4 + k * 2.4, tz = z + 1.6; boxes.push([tx, H(tx, tz), tz, 1.7, .6, 1.5, k % 2 ? [.92, .92, .9] : [.85, .3, .26]]); tops.push([tx, H(tx, tz) + .6, tz, 1.7, 1.5, [.95, .95, .93], PI / 2]); }
+                flags(x + 3.6, z - 1.8); } continue; }
+          if (id === 'truck') { const s = spot(i, 9, 5); if (s) { const [x, z] = s; slab(x, z, 9, 5); for (let k = 0; k < 3; k++) { const tz = z - 1.6 + k * 1.6, cc = [[.85, .3, .26], [.3, .5, .85], [.95, .78, .3]][k]; boxes.push([x - 2.6, H(x, z) + .1, tz, 1, 1, .9, cc, 0]); boxes.push([x - 2.4, H(x, z) + .65, tz, .5, .35, .86, [.55, .68, .8], 0]); boxes.push([x + .4, H(x, z) + .1, tz, 4.6, 1.15, .95, k === 1 ? [.86, .87, .89] : [.92, .92, .9], 0]); } flags(x + 2, z + 3.2); } continue; }
+          const big = id === 'dealer', s = spot(i, big ? 8 : 5.6, big ? 5.6 : 3.8); if (!s) continue; const [x, z] = s, ww = big ? 8 : 5.6, dd = big ? 5.6 : 3.8; slab(x, z, ww, dd);
+          if (id === 'school') { for (let k = 0; k < 9; k++) boxes.push([x - ww / 2 + .6 + k * .58, H(x, z) + .06, z + (k % 2 ? .5 : -.5), .14, .22, .14, [.95, .5, .15]]); car(x - 1.4, z + 1.4, 0, CC[(rnd() * CC.length) | 0]); car(x + 1.2, z + 1.4, 0, CC[(rnd() * CC.length) | 0]); flags(x - ww / 2 + .3, z - dd / 2 - .4); continue; }
+          const nr = big ? 4 : 3, nc = big ? 6 : 4; for (let r = 0; r < nr; r++) for (let c = 0; c < nc; c++) if (big || rnd() < .75) car(x - ww / 2 + .7 + c * (ww - 1.4) / (nc - 1), z - dd / 2 + .6 + r * (dd - 1.2) / (nr - 1), PI / 2, CC[(rnd() * CC.length) | 0]);
+          for (let c = 0; c < nc - 1; c++) boxes.push([x - ww / 2 + .7 + (c + .5) * (ww - 1.4) / (nc - 1), H(x, z) + .065, z, .04, .01, dd - .4, [.92, .92, .9]]);
+          flags(x - ww / 2 + .3, z - dd / 2 - .4);
+          if (!big) { const s2 = spot(i, 3.2, 2.6); if (s2) { const [hx, hz] = s2; boxes.push([hx, H(hx, hz), hz, 3.2, 2.2, 2.4, WL[(rnd() * 4) | 0], 0, 1]); tops.push([hx, H(hx, hz) + 2.2, hz, 3.2, 2.4, RF[(rnd() * 4) | 0], 0]); boxes.push([hx + 1, H(hx, hz) + 2.4, hz, .22, .7, .22, [.66, .56, .5]]); smoke(hx + 1, H(hx, hz) + 3.1, hz); } } } }
+    }
+    const MC = window.AtlasElementi && AtlasElementi.mapCol""")
+  R("    round.count = n; add(round, n);","""    for (let t = 0, k = 0; k < 300 && t < 5000; t++) { const before = n; tree(lerp(620, 1380, rnd()), lerp(620, 1160, rnd()), lerp(.75, 1.1, rnd())); if (n > before) k++; }   // (DET2: več dreves v pokončnem pasu)
+    round.count = n; add(round, n);""")
+  open(p,'w').write(s)
