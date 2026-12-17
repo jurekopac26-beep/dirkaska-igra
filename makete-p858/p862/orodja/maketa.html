@@ -42,6 +42,7 @@ body{color:var(--ink);font:16px/1.4 Inter,system-ui,sans-serif;overflow-x:clip}
 .badge{height:28px;padding:0 10px;border-radius:9px;background:rgba(8,18,34,.8);display:flex;align-items:center;gap:6px;font-weight:800;font-style:italic;font-size:14px;white-space:nowrap;margin-left:4px}
 .badge svg{width:16px;height:16px}
 .tmin{position:absolute;right:12px;top:88px;min-width:48px;box-sizing:border-box;text-align:center;font:800 italic 12px Inter,sans-serif;color:#fff;background:rgba(8,18,34,.85);border-radius:8px;padding:3px 6px;white-space:nowrap}
+.lap svg{width:15px;height:15px;flex:none}
 .card[data-i]{border-width:3.5px}
 .trophy{position:absolute;right:12px;top:12px;width:48px;height:42px;border-radius:12px;background:rgba(8,18,34,.85);display:grid;place-items:center}
 .btm{position:absolute;left:14px;bottom:88px;right:76px;display:flex;gap:10px}
@@ -169,7 +170,7 @@ body{color:var(--ink);font:16px/1.4 Inter,system-ui,sans-serif;overflow-x:clip}
 .sez .tp{color:var(--mut);font-size:11px;line-height:1.4}
 .pts{font:900 italic 15px Inter,sans-serif;color:#ffc928;white-space:nowrap}.pts.no{color:#7f92ad}
 .nxt{padding:1px 7px;border-radius:6px;background:#ffc928;color:#1a1300;font-style:normal;font-size:11px;font-weight:900}
-.lap{position:absolute;left:12px;top:42px;height:22px;padding:0 8px;border-radius:7px;background:rgba(8,18,34,.85);display:flex;align-items:center;font:800 italic 13px Inter,sans-serif;color:#fff;white-space:nowrap}
+.lap{position:absolute;left:12px;top:42px;height:22px;padding:0 8px;border-radius:7px;background:rgba(8,18,34,.85);display:flex;align-items:center;gap:4px;font:800 italic 13px Inter,sans-serif;color:#fff;white-space:nowrap}
 .pitb{position:absolute;right:12px;top:88px;min-width:48px;box-sizing:border-box;height:20px;padding:0 6px;border-radius:7px;background:#ffc928;color:#2a1a00;display:flex;align-items:center;justify-content:center;font:900 italic 11px Inter,sans-serif;letter-spacing:.3px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.4)}
 .tmin.lo{top:114px}
 .card.tr .open{background:linear-gradient(180deg,#4aa8ff,#1f6fd6);border-color:#9cd0ff;box-shadow:0 5px 0 #154a94,0 8px 22px rgba(63,155,255,.35);color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.35)}
@@ -262,6 +263,9 @@ const wxC=e=>{if(e.pick)return '<span class="wx">mešano vreme</span>';const ks=
 const races=e=>e.pick?'1 dirka':pl(e.r.length,'dirka','dirki','dirke','dirk');
 const flags=e=>[...new Set(e.r.map(t=>T[t][2]))];
 const ic=`<svg viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round"><path d="M9 28 15 4M23 28 17 4M16 10v3M16 17v4M16 24v3"/></svg>`;
+const LPI=`<svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13.2 6.2A5.5 5.5 0 1 0 13.5 9.5"/><path d="M13.6 2.4v3.9H9.7"/></svg>`;
+const MTI=`<svg viewBox="0 0 16 16"><path d="M0.5 14.5L6 3.5l2.8 4.6L11 5l4.5 9.5z" fill="#fff"/><path d="M4.3 7L6 3.5 7.6 6.2 6 7.2z" fill="rgba(8,18,34,.85)"/></svg>`;
+const FLI=`<svg viewBox="0 0 16 16"><path d="M3 1.5v13" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M3.8 2h10v7.5h-10z" fill="#fff"/><path d="M6.3 2h2.5v2.5H6.3zM11.3 2h2.5v2.5h-2.5zM3.8 4.5h2.5V7H3.8zM8.8 4.5h2.5V7H8.8zM6.3 7h2.5v2.5H6.3zM11.3 7h2.5v2.5h-2.5z" fill="#0b1830"/></svg>`;
 const fl=`<svg viewBox="0 0 32 32"><g fill="#fff"><path d="M5 5h22l-3 20H2z" opacity=".25"/><path d="M5 5h5.5l-.75 5H4.25zM16 5h5.5l-.75 5h-5.5zM9.75 10h5.5l-.75 5H9zM20.75 10h5.5l-.75 5H20zM4.25 15h5.5L9 20H3.5zM15.25 15h5.5l-.75 5h-5.5zM9 20h5.5l-.75 5h-5.5zM20 20h5.5l-.75 5H19.25z"/></g></svg>`;
 const tr=`<svg width="28" height="28" viewBox="0 0 64 64"><defs><linearGradient id="tg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset="1" stop-color="#f0a400"/></linearGradient></defs><g fill="none" stroke="url(#tg)" stroke-width="5"><path d="M18 12H8c0 12 6 18 13 18M46 12h10c0 12-6 18-13 18"/></g><path d="M17 6h30v16c0 10-7 17-15 17S17 32 17 22z" fill="url(#tg)"/><rect x="29" y="38" width="6" height="10" fill="url(#tg)"/><rect x="20" y="48" width="24" height="8" rx="2" fill="url(#tg)"/></svg>`;
 const G='<defs><linearGradient id="tg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset="1" stop-color="#f0a400"/></linearGradient></defs>';
@@ -284,7 +288,7 @@ let ai=0;const art=e=>{if(e.c==='Električni')return `<div class="art ev"></div>
 const fls=(e,max)=>{const f=flags(e);const sh=f.slice(0,max);return sh.map(x=>`<div class="flag"><img src="f/${x}.svg" alt=""></div>`).join('')+(f.length>max?`<div class="badge" style="margin-left:0">+${f.length-max}</div>`:'')};
 let h='<div style="height:10px"></div>';
 const CC=[];E.forEach((e,i)=>{const c=C[cc(e)];let h='';const lkC=CP[i]&&CP[i].lock;
- const bd=e.pick?`1 dirka <span style="opacity:.7">·</span> izbira: 26 prog`:pl(e.r.length,'dirka','dirki','dirke','dirk');const pitC=!e.pick&&plan(e).some(p=>p.pit);
+ const bd=e.pick?`1 ${FLI} <span style="opacity:.7">·</span> izbira: 26 prog`:`${e.r.length} ${FLI}`;const pitC=!e.pick&&plan(e).some(p=>p.pit);
  h+=`<button class="card${lkC?' lkd':''}" data-i="${i}" style="--c:${c[1]}">${art(e)}
   <div class="top">${fls(e,5)}</div>
   <div class="trophy">${ico(e)}</div>${e.pick?'':`<div class="tmin${pitC?' lo':''}">${mn(e,km(e))}</div>${pitC?'<div class="pitb">PIT STOP</div>':''}`}
@@ -298,7 +302,7 @@ const O={c:null};
 const tcard=(t,m)=>{const d=T[t];const q=PL[t+m];const pitT=!m&&!NOPIT.has(t)&&LAPS[t]>=2;return `<div class="card tc ${m?'tt':'tr'}" data-t="${t}" style="--c:${m?'#2fe0b4':'#3f9bff'}"><div class="art" style="background:#2b5a9a url(g/${m?'y':'w'}/${t}.webp?b) -22px -84px/auto 270px no-repeat"></div><div class="fade"></div><div class="chk"></div>
   <div class="top"><div class="flag"><img src="f/${d[2]}.svg" alt=""></div></div>
   <div class="trophy">${m?stop:zast}</div><div class="tmin${pitT?' lo':''}">${mn(O,d[3]*(m?1:LAPS[t]))}</div>${pitT?'<div class="pitb">PIT STOP</div>':''}
-  <div class="lap">${m?(t==='pikes'?'1 vzpon':'1 krog'):pl(LAPS[t],'krog','kroga','krogi','krogov')}</div>${prz(przT(t,m),q&&(m?q.n===3:/^1\./.test(q.best)))}
+  <div class="lap">${m?1:LAPS[t]} ${t==='pikes'?MTI:LPI}</div>${prz(przT(t,m),q&&(m?q.n===3:/^1\./.test(q.best)))}
   <div class="btm"><div class="ln"></div><div><div class="nm">${d[0]}, ${d[1]}</div><div class="sb">${wx(t)}${P30?st(q?q.n:0)+(q?`<span class="best">${q.best}</span>`:''):''}</div></div></div>
   <button class="open st2" data-m="${m?'Na čas':'Dirka'}">${m?stop:fl}START <span class="dt">·</span> <span class="km">${kmf(d[3]*(m?1:LAPS[t]))} km</span></button>
  </div>`};
