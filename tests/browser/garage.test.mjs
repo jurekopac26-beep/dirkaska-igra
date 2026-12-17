@@ -713,13 +713,14 @@ try {
   // out and freed), no error; five on, five back (the same car again): no more geometries or textures than after the first ten
   {
     const R = await page.evaluate(async () => {
-      const ren = Garage3D.renderer, D = Garage3D._dbg, tick = () => new Promise(r => setTimeout(r, 0)), out = { swapping: true, cars: [], gone: [], mem: [], t: [] };
+      const ren = Garage3D.renderer, D = Garage3D._dbg, tick = () => new Promise(r => setTimeout(r, 0)), out = { swapping: true, cars: [], gone: [], mem: [], t: [] }, car0 = __garage.S.car;
       const settle = async () => { let t = 0; do { __garage.advance(0.5); t += 0.5; await tick(); } while ((Garage3D.busy || Garage3D.swapping || D.gone.length > 0) && t < 120);
         const tt = Garage3D.cur.root.parent; out.t.push(t); out.cars.push(tt.children.filter(o => o.userData.cv).length); out.gone.push(D.gone.length);
         out.mem.push([ren.info.memory.geometries, ren.info.memory.textures]); };
       const taps = async (seq) => { for (const b of seq) { document.getElementById(b).click(); out.swapping = out.swapping && Garage3D.swapping; __garage.advance(0.1); await tick(); } };
       await taps(Array(10).fill('g-next')); await settle();
       await taps([...Array(5).fill('g-next'), ...Array(5).fill('g-prev')]); await settle();
+      __garage.pickCar(car0); await tick(); await settle(); out.cars.pop(); out.gone.pop(); out.mem.pop(); out.t.pop();   // (the car before: the next checks as they were)
       return out; });
     const [a, b] = R.mem;
     T.check('ten quick taps on the next car: no car picture drawn while they come; settled: one car on the table, the others out and freed; ten more: no more geometries or textures',
