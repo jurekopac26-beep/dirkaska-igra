@@ -319,7 +319,7 @@
     { id: 'k-asia', name: 'Asia Cup', ai: 0, tracks: ['lombok', 'buriram', 'batangas', 'sepang', 'sakhir', 'lusail'] },
     { id: 'k-america', name: 'America Cup', ai: 0.2, tracks: ['aguascalientes', 'montreal', 'quezaltepeque', 'riohondo'] },
     { id: 'k-europe', name: 'Europe Cup', ai: 0.4, tracks: ['silkeborg', 'kagerod', 'sosnova', 'pembrey', 'kildare', 'bikernieki', 'zandvoort', 'tuzla', 'envalira', 'spa', 'rbring'],
-      krogi: { envalira: 5, kildare: 9 }, mesto: { envalira: 3 } },   // (17. 12.: the laps set by hand, Envalira the 4th race)
+      mesto: { envalira: 3 } },   // (17. 12.: Envalira the 4th race)
     { id: 'k-electric', name: 'Electric Cup', ai: 0.6, cat: 'elektricni', tracks: ['zandvoort', 'sepang', 'montreal', 'bathurst'] },
     { id: 'k-world', name: 'World Cup', svet: true, need: ['k-asia', 'k-america', 'k-europe'], tracks: null },   // (null: every CIRCUIT track)
   ];
@@ -358,6 +358,11 @@
   const r500 = (x) => Math.round(x / 500) * 500;
   // a number of km for the menu: a comma, at most 2 decimals
   const KROG_HITROST = { def: 120, mali: 100, sportni: 120, klasika: 120, super: 140, dirkalni: 140, elektricni: 120 };   // the mock-up's km/h for the minutes
+  // 17. 12. (the user): a cup's race lasts 3–7 minutes, its laps by the track's length (≈ 5 min); a lap over 7 minutes: 1 lap.
+  // World (CIRCUIT) keeps its 7–10 minutes. v: km/min
+  const pokalKrogi = (len, v, svet) => {
+    if (svet) { let l = Math.max(1, Math.round(8.5 * v / len)); while (l > 1 && l * len / v > 10) l--; while (l * len / v < 7) l++; return l; }
+    let l = Math.max(1, Math.round(5 * v / len)); while (l > 1 && l * len / v > 7) l--; while (l * len / v < 3 && (l + 1) * len / v <= 7) l++; return l; };
   const kmf = (x) => String(Math.round(x * 100) / 100).replace('.', ',');
   function krogPot(T, L) {
     const byId = new Map(T.map(d => [d.id, d])), proge = KROG_PROGE.filter(id => byId.has(id));
@@ -366,9 +371,9 @@
     const pokali = KROG_POKALI.map(c => {
       const tr = dolge(c.tracks || proge), W = !!c.svet;
       for (const id in c.mesto || {}) { const i = tr.indexOf(id); if (i >= 0) { tr.splice(i, 1); tr.splice(Math.min(tr.length, c.mesto[id]), 0, id); } }   // (a race's place set by hand)
-      // v19l: each race 7–10 minutes at the class' speed (km/min): the laps by the track's length; the pit is mandatory where there is one at ≥ 2 laps
+      // 17. 12.: a cup's race 3–7 minutes (World as before, 7–10) at the class' speed (km/min): the laps by the track's length (pokalKrogi)
       const v = (KROG_HITROST[c.cat] || KROG_HITROST.def) / 60;
-      const krogi = tr.map(id => { const len = L.get(id); let l = Math.max(1, Math.round(8.5 * v / len)); while (l > 1 && l * len / v > 10) l--; while (l * len / v < 7) l++; return c.krogi && c.krogi[id] ? c.krogi[id] : l; });
+      const krogi = tr.map(id => pokalKrogi(L.get(id), v, W));
       const boks = tr.map(id => pit(id));   // (17. 12.: a mandatory stop on every track with pits: the tank for ~60 % of the race, game.js)
       const km = Math.round(tr.reduce((a, id, j) => a + L.get(id) * krogi[j], 0) * 100) / 100;
       const o = { id: c.id, krog: true, kind: 'pokal', vrsta: 'krog', stopnja: 1, diff: W ? KROG_DIFF_W : KROG_DIFF, n: KROG_VOZNIKOV - 1, tracks: tr, krogi, boks,
@@ -403,10 +408,11 @@
   function cestaPot(T, L) {
     const byId = new Map(T.filter(d => !d.test && !d.pending).map(d => [d.id, d]));
     const pokali = CESTA_POKALI.map(c => {
-      const tr = c.tracks.filter(id => byId.has(id)), W = !!c.svet, krogi = tr.map(() => 1);
-      const km = Math.round(tr.reduce((a, id) => a + L.get(id), 0) * 100) / 100;
+      // 17. 12.: an open road (def.open) one run from start to finish; a closed one (Nürburg, Hakone, Livorno) 3–7 min by pokalKrogi; World 1
+      const tr = c.tracks.filter(id => byId.has(id)), W = !!c.svet, krogi = tr.map(id => W || byId.get(id).open ? 1 : pokalKrogi(L.get(id), KROG_HITROST.def / 60, false));
+      const km = Math.round(tr.reduce((a, id, j) => a + L.get(id) * krogi[j], 0) * 100) / 100;
       const o = { id: c.id, krog: true, kat: 'open', kind: 'pokal', vrsta: c.tt ? 'tt' : 'cesta', stopnja: 1, diff: W ? KROG_DIFF_W : KROG_DIFF, n: c.tt ? 0 : KROG_VOZNIKOV - 1, tracks: tr, krogi,
-        boks: tr.map(() => false), brezBoksov: tr.map(() => true), kmKrog: tr.map(id => Math.round(L.get(id) * 100) / 100), km, zv: (W ? KROG_ZVW : KROG_ZV).slice(),
+        boks: tr.map(() => false), brezBoksov: tr.map(() => true), kmKrog: tr.map((id, j) => Math.round(L.get(id) * krogi[j] * 100) / 100), km, zv: (W ? KROG_ZVW : KROG_ZV).slice(),
         nagrada: r500((6000 + 55 * km) * (W ? 1.6 : 1)), name: c.name, en: { name: c.name } };
       o.vreme = tr.map((id, j) => vreme(c.id, j, byId.get(id).rainP));
       o.ai = c.ai || 0;
@@ -581,7 +587,7 @@
   }
 
   const api = { ODLOCITVE, STOPNJE, MEJE, DOLGA, NAJVEC, PRVENSTVA, LEGENDE, FINALE_N, ODKLEP, RAZRED_N, RAZRED_KM, NAGRADE, AVTO_STOPNJE,
-    VELIKOST, PRAG, ZVEZDICE, DIRK_REF, RAZRED_RED, VRSTE_POS, KATEGORIJE, KROG_POKALI, KROG_PROGE, KROG_TT, KROG_ZV, KROG_ZVW, KROG_VOZNIKOV, KROG_HITROST, KROG_PRAGOVI, KROG_TEZAVNOSTI, KROG_KROGI, CESTA_POKALI, CESTA_PROGE, krogAI, vreme, kmf, prevedi, prava, vrsta, km, celina, stopnjaProge, pot, novo, novaPot, migrate, odprta, stanje, zvezdice, kovanci,
+    VELIKOST, PRAG, ZVEZDICE, DIRK_REF, RAZRED_RED, VRSTE_POS, KATEGORIJE, KROG_POKALI, KROG_PROGE, KROG_TT, KROG_ZV, KROG_ZVW, KROG_VOZNIKOV, KROG_HITROST, KROG_PRAGOVI, KROG_TEZAVNOSTI, KROG_KROGI, pokalKrogi, CESTA_POKALI, CESTA_PROGE, krogAI, vreme, kmf, prevedi, prava, vrsta, km, celina, stopnjaProge, pot, novo, novaPot, migrate, odprta, stanje, zvezdice, kovanci,
     poPokalu, poDogodku: poPokalu, poDirki, view };
   if (typeof window !== 'undefined') window.Kariera = api;
   if (typeof module !== 'undefined') module.exports = api;

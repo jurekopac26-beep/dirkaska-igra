@@ -27,9 +27,13 @@ const len = (id) => K.km(byId.get(id));
 const hand = (c, t) => { const k = K.KROG_POKALI.find(x => x.id === c.id); return !!(k.mesto && k.mesto[t] != null); };
 check('a cup\'s tracks longest first (but a place set by hand)', R.pokali.every(c => c.tracks.filter(t => !hand(c, t)).every((t, j, a) => !j || len(a[j - 1]) >= len(t))));
 const eu = R.pokali.find(c => c.id === 'k-europe');
-check('Europe: Envalira the 4th race, 5 laps; Kildare 9 laps', eu.tracks[3] === 'envalira' && eu.krogi[3] === 5 && eu.krogi[eu.tracks.indexOf('kildare')] === 9, eu.tracks.join() + ' ' + eu.krogi.join());
-check('each cup race 7–10 minutes at 120 km/h (one lap if a lap is longer)', R.pokali.every(c => c.tracks.every((t, j) => { const k = K.KROG_POKALI.find(x => x.id === c.id); if (k.krogi && k.krogi[t]) return true; const m = c.kmKrog[j] / 2; return (m >= 7 && m <= 10.01) || (c.krogi[j] === 1 && m > 10); })),
+check('Europe: Envalira the 4th race; its laps by the rule (no laps set by hand)', eu.tracks[3] === 'envalira' && K.KROG_POKALI.every(c => !c.krogi), eu.tracks.join() + ' ' + eu.krogi.join());
+// 17. 12. (the user): a cup's race 3–7 minutes at the class' speed (120 km/h; 2 km/min), a lap over 7 min: 1 lap; World as before (7–10 min)
+check('each cup race 3–7 minutes (1 lap if a lap is longer than 7 min); World 7–10', R.pokali.every(c => c.tracks.every((t, j) => { const m = c.kmKrog[j] / 2, lap = len(t) / 2;
+  return c.id === 'k-world' ? (m >= 7 && m <= 10.01) || (c.krogi[j] === 1 && m > 10) : lap > 7 ? c.krogi[j] === 1 : m >= 3 - 1e-9 && m <= 7 + 1e-9 || (lap * 2 > 7 && m < 3); })),
   R.pokali.map(c => c.krogi.join(',')).join(' | '));
+check('the rule at 2 km/min: 2 km 5 laps, 1 km 10, 3,1 km 3, 13 km 1, 16 km (8 min) 1', [2, 1, 3.1, 13, 16].map(l => K.pokalKrogi(l, 2)).join() === '5,10,3,1,1',
+  [2, 1, 3.1, 13, 16].map(l => K.pokalKrogi(l, 2)).join());
 check('the mandatory pit: every track with a pit lane', R.pokali.every(c => c.tracks.every((t, j) => c.boks[j] === !!byId.get(t).pit)));
 check('no pit lane on Sosnova, Kildare, Envalira', ['sosnova', 'kildare', 'envalira'].every(id => { const c = R.pokali.find(x => x.id === 'k-world'), j = c.tracks.indexOf(id); return c.brezBoksov[j] && !c.boks[j]; }));
 check('a cup\'s km: its rounds', R.pokali.every(c => Math.abs(c.km - c.kmKrog.reduce((a, b) => a + b, 0)) < 0.011));
@@ -93,8 +97,12 @@ check('a v1 save still migrates', K.migrate({ v: 1, on: true, money: 1 }).v === 
     && O.pokali.reduce((a, c) => a + c.tracks.length, 0) === 48 && O.proge.every(id => byId.has(id) && !byId.get(id).test && !byId.get(id).pending && byId.get(id).open || ['nring', 'livorno', 'hakone'].includes(id)), O.proge.length + '');
   check('OPEN ROADS Europe: Nürburg the 3rd, Livorno the last; World: Nürburg, Livorno, Hakone, Pikes', oe.tracks[2] === 'nring' && oe.tracks[oe.tracks.length - 1] === 'livorno'
     && cup('o-world').tracks.join() === 'nring,livorno,hakone,pikes', oe.tracks.join());
-  check('OPEN ROADS: one run a race (no laps on an open road), no pits; Hill Climb a time trial; World after the three', O.pokali.every(c => c.krogi.every(l => l === 1) && c.boks.every(b => !b))
+  check('OPEN ROADS: an open road (def.open) one run in every cup (Koli, Trebević, Pikes too), no pits; Hill Climb a time trial; World after the three',
+    O.pokali.every(c => c.tracks.every((t, j) => !byId.get(t).open || c.krogi[j] === 1) && c.boks.every(b => !b)) && ['koli', 'trebevic', 'pikes'].every(id => byId.get(id).open)
     && cup('o-climb').vrsta === 'tt' && cup('o-climb').n === 0 && cup('o-world').need.join() === 'o-europe,o-asia,o-america');
+  check('OPEN ROADS: Nürburg, Hakone, Livorno closed (3–7 min by the rule), World 1 lap each', ['nring', 'hakone', 'livorno'].every(id => !byId.get(id).open)
+    && O.pokali.every(c => c.tracks.every((t, j) => byId.get(t).open || c.krogi[j] === (c.id === 'o-world' ? 1 : K.pokalKrogi(len(t), 2)))),
+    O.pokali.map(c => c.id + ':' + c.krogi.join(',')).join(' '));
   const v = K.view({ on: true, pot: K.novaPot() }, P, []).cesta;
   check('OPEN ROADS view: 5 cups, World locked, the rest open, a START each', v && v.kat === 'open' && v.pokali === 5 && v.proge === 39 && v.dirk === 48 && v.dogodki.find(e => e.id === 'o-world').stanje === 'zaklenjen'
     && v.dogodki.filter(e => e.id !== 'o-world').every(e => e.stanje === 'odprt' && e.gumb.tip === 'start'));
