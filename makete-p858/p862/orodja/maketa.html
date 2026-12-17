@@ -157,7 +157,7 @@ body{color:var(--ink);font:16px/1.4 Inter,system-ui,sans-serif;overflow-x:clip}
 .rows li.nx{background:rgba(255,201,40,.10);border-radius:12px}
 .rs .best{display:inline-block;margin-bottom:2px}
 .go.off{background:#2a3a52;color:#c9d6e6;border-color:rgba(255,255,255,.25);box-shadow:none}
-.go{white-space:nowrap;gap:6px}.tlk{display:inline-flex;align-items:center;gap:4px}.tlk svg{width:14px;height:14px}.go .km{font-size:.78em;letter-spacing:0}
+.go{white-space:nowrap;gap:6px}.s10{letter-spacing:0!important;font-size:.92em}.tlk{display:inline-flex;align-items:center;gap:4px}.tlk svg{width:14px;height:14px}.go .km{font-size:.78em;letter-spacing:0}
 .cv .lkc{position:absolute;inset:0;display:grid;place-items:center}
 .cv .lkc div{background:rgba(8,18,34,.85);border-radius:12px;padding:6px 10px;font:800 italic 13px Inter,sans-serif;display:flex;gap:6px;align-items:center}
 .sez{margin:8px 16px 0;padding:8px 10px;border-radius:14px;background:#0f1f38;border:1.5px solid rgba(255,255,255,.12);font:700 italic 12px Inter,sans-serif;color:#c9d6e6}
@@ -287,11 +287,12 @@ const zast=`<svg width="28" height="28" viewBox="0 0 64 64">${G}<rect x="10" y="
 const stop=`<svg width="28" height="28" viewBox="0 0 64 64">${G}<rect x="26" y="3" width="12" height="7" rx="2" fill="url(#tg)"/><rect x="30" y="9" width="4" height="6" fill="url(#tg)"/><path d="M48 14l5 5" stroke="url(#tg)" stroke-width="5" stroke-linecap="round"/><circle cx="32" cy="37" r="22" fill="none" stroke="url(#tg)" stroke-width="6"/><path d="M32 37V24" stroke="url(#tg)" stroke-width="5" stroke-linecap="round"/><circle cx="32" cy="37" r="4" fill="url(#tg)"/></svg>`;
 const ico=e=>e.k==='Time trial'?stop:e.pick?zast:tr;
 const lock=`<svg width="16" height="18" viewBox="0 0 16 18"><rect x="1.5" y="7.5" width="13" height="9.5" rx="2.5" fill="#7f92ad"/><path d="M4.5 8V5.5a3.5 3.5 0 0 1 7 0V8" fill="none" stroke="#7f92ad" stroke-width="2.2"/></svg>`;
-const st=n=>`<span class="stars">${'★'.repeat(n)}<span class="o">${'★'.repeat(3-n)}</span></span>`;
-const cupSt=(i,e)=>{if(!P30)return '<span class="st">★★★</span>';const p=CP[i]||{},n=e.r.length;
- if(p.done)return `${st(3)}<span class="done">KONČANO · 1. mesto</span>`;
- if(p.lock)return `<span class="cond">Odklep: končaj Asia, America in Europe Cup (1/3)</span>`;
- if(p.n)return `${st(0)}<span class="pg"><i><b style="width:${p.n/n*100}%"></b></i>${p.n}/${n} dirk</span>`;return st(0)};
+const st=(n,m=3)=>`<span class="stars${m>3?' s10':''}">${'★'.repeat(n)}<span class="o">${'★'.repeat(m-n)}</span></span>`;
+const STN=e=>e.n==='World Cup'?10:3;
+const cupSt=(i,e,kr)=>{const m=STN(e);if(!P30)return `<span class="st${m>3?' s10':''}">${'★'.repeat(m)}</span>`;const p=CP[i]||{},n=e.r.length;
+ if(p.done)return `${st(m,m)}<span class="done">KONČANO · 1. mesto</span>`;
+ if(p.lock)return kr?st(0,m):`${st(0,m)}<span class="cond">Odklep: končaj Asia, America in Europe Cup (1/3)</span>`;
+ if(p.n)return `${st(0)}<span class="pg"><i><b style="width:${p.n/n*100}%"></b></i>${p.n}/${n} dirk</span>`;return st(0,m)};
 // v13c: nagrada zmagovalca (kovanci) – daljše dirke in pokali več, World Cup največ
 const coin=`<svg viewBox="0 0 18 18"><circle cx="9" cy="9" r="7" fill="none" stroke="#ffc928" stroke-width="3"/></svg>`;
 const r50=x=>Math.round(x/50)*50,fmtc=x=>x.toLocaleString('en-US');
@@ -351,7 +352,7 @@ const sez=(e,cp,n)=>{const res=cp&&cp.res||[];const tot=res.reduce((a,r)=>a+ptsO
 const CP_I=cp=>Object.keys(CP).find(k=>CP[k]===cp);
 let sel=0;
 const show=i=>{const e=E[i],c=C[cc(e)];const sky=`--s1:${c[2]};--s2:${c[3]}`;sel=0;
- const meta=e.pick?`<span class="badge">${fl}1 dirka · 26 prog</span>${e.k==='Time trial'?'Sam na čas':'Ena dirka'} ${st(0)}`:`<span class="badge">${ic}${kmf(km(e))} km <span style="opacity:.7">·</span>${fl}${races(e)}</span>Cup ${P30?cupSt(i,e):st(0)}<span class="badge">${mn(e,km(e))} skupaj</span>`;
+ const meta=e.pick?`<span class="badge">${fl}1 dirka · 26 prog</span>${e.k==='Time trial'?'Sam na čas':'Ena dirka'} ${st(0)}`:`<span class="badge">${ic}${kmf(km(e))} km <span style="opacity:.7">·</span>${fl}${races(e)}</span>Cup ${P30?cupSt(i,e,1):st(0,STN(e))}<span class="badge">${mn(e,km(e))} skupaj</span>`;
  const P=plan(e);const cp=CP[i];const rows=()=>P.map((p,j)=>{const t=p.t,d=T[t];const pl0=cp&&cp.res&&cp.res[j];const nx=e.k==='Cup'&&(cp?(!cp.done&&!cp.lock&&(cp.n||0)===j):j===0);const cup=e.k==='Cup';const lk=false;const on=e.pick&&j===sel;return `<li class="${lk?'lk':''}${on?' sel':''}${nx?' nx':''}" data-t="${j}"><div class="th" style="${sky}"><img src="t/${t}.webp" alt=""><div class="n">${j+1}</div></div>
    <div><div class="tn"><div class="flag"><img src="f/${d[2]}.svg" alt=""></div><span>${d[0]}, ${d[1]}</span></div>
    <div class="tl"><b class="tlk">${LPI}${pl(p.l,'krog','kroga','krogi','krogov')}</b> × ${kmf(d[3])} km</div><div class="bx${p.pit?' on':''}">${p.pit?pit+'obvezen boks':p.no?'brez boksov':'boks po želji'}</div></div>
@@ -377,7 +378,7 @@ const close=()=>{S.hidden=true;S.innerHTML=''};
 L.addEventListener('click',ev=>{const b=ev.target.closest('.card[data-i]');if(b)show(+b.dataset.i)});
 S.addEventListener('click',ev=>{if(ev.target===S)close()});
 window.onkeydown=ev=>{if(ev.key==='Escape')close()};
-const tot=(TK.length+E.length)*3;const got=Object.values(PL).reduce((a,p)=>a+p.n,0)+Object.values(CP).reduce((a,p)=>a+(p.done?3:0),0);
+const tot=TK.length*3+E.reduce((a,e)=>a+STN(e),0);const got=Object.values(PL).reduce((a,p)=>a+p.n,0)+Object.entries(CP).reduce((a,[i,p])=>a+(p.done?STN(E[i]):0),0);
 document.getElementById('stars2').textContent=got+'/'+tot;
 document.querySelector('.coins').lastChild.textContent=P30?'184,350':'50,900';document.querySelector('.es').textContent='5 pokalov · 27 prog'+(P30?' · napredek '+Math.round(got/tot*100)+' %':'');
 {const k=document.getElementById('kar');k.textContent=P30?'Nova kariera · 0 %':'Nadaljuj kariero · 30 %';k.classList.toggle('nova',P30);k.onclick=()=>{try{localStorage.setItem('p862-kariera',P30?'0':'30')}catch(e){}try{history.replaceState(null,'',location.pathname+location.search+(P30?'#p0':'#p30'))}catch(e){}close();boot(!P30);window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0}}
