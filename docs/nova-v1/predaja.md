@@ -1,12 +1,12 @@
 # Predaja: Fizika Test V1 (veja `physics-test-v1`)
 
-16. 12. 2026 ob 22.51: seja na računu biketraveler (prevzem od jure.kopac26); stanje za nadaljevanje iste teme.
+17. 12. 2026 ob 10.25: seja na računu biketraveler; stanje za nadaljevanje iste teme.
 
-1. Veja: `physics-test-v1` (testna stran https://physics-test-v1.dirkaska-test.workers.dev, nova fizika z `/nova`; objavljena koda: commit e7e1b5c, uvedba E2, 16. 12. zvečer)
+1. Veja: `physics-test-v1` (testna stran https://physics-test-v1.dirkaska-test.workers.dev, nova fizika z `/nova`; objavljena koda: commit ac1ae0b, bočno popuščanje ABS pri Nizki, 17. 12. dopoldne)
 2. PR: ni (osnutek samo na izrecno zahtevo uporabnika; nikoli »Ready for review« ali združitev v `main`)
-3. Narejeno: uvedba E2 (16. 12., commit e7e1b5c): nov bočni oprijem `lat` v `NV1.cls` (M2) in reli avti (`rally`, `zmaj`, `lev`, `gams`) iz razreda `road` v `semi`; razdelek »Uvedba E2« spodaj; testna stran objavljena s to kodo
-4. Naslednje: uporabnik testno stran preizkusi in pošlje posnetke vožnje; do takrat ne spreminjam fizike, nastavitev in ne objavljam
-5. Odprte odločitve (ne izvajam brez odobritve): `pico`, `muscle`, `medved` na Bathurstu nad 1,144-kratnikom klasične; Visoka pomoč samo za igralca; predlogi iz razdelka 14 poročila
+3. Narejeno: bočno popuščanje ABS pri Nizki pomoči (17. 12., commit ac1ae0b): `NV1A[0]` dobi `absY` 2,6, `absYm` 0,85, `absYr` 1,4; razdelek »ABS pri Nizki (17. 12.)« spodaj in poročilo 9.7; testna stran objavljena s to kodo
+4. Naslednje: uporabnik testno stran preizkusi (Nizka pomoč, zaviranje v ovinku) in pošlje posnetke vožnje; do takrat ne spreminjam fizike, nastavitev in ne objavljam
+5. Odprte odločitve (ne izvajam brez odobritve): `porocilo.md` celotna ponovna sestava (zadnja cela pri ac4601f; nova sestava bi posodobila tudi starejše dele, zato je vstavljen samo razdelek 9.7); `pico`, `muscle`, `medved` na Bathurstu nad 1,144-kratnikom klasične; Visoka pomoč samo za igralca; predlogi iz razdelka 14 poročila
 
 ## Analiza posnetkov s Pikes (16. 12., po dvigu bočnega oprijema; koda nespremenjena)
 - Obe vožnji `rally`, suho, sam na progi; ponovljeni iz zapisa vnosa (`tools/lestvica-preveri.mjs`, pot brez odstopanja od posnetka). Posnetkov ni v repozitoriju.
@@ -21,7 +21,7 @@
 - Testi na 9a17689 (15. 12., 20.25 do 21.21, nič z `--update`): `nova1` 36/36, varovalo 13/13, golden 546/546, `races` v redu, `nova` 41/41, `cisterna` 21/21, `zrcalni` 22/22, `shards` 18/18, `oblika-avta` 12/12, `stamp --check` v redu, `npm run test:related` 39 od 39; brskalniški `nova` 30/30, `padec` 34/34, `repro` 6/6, `cisterna` 16/16, `zrcalni` 17/17. Rdeče: zmogljivost 88/89 (gneča `gneca-spa`, 243 klicev risanja pri meji 238; enako na `main`).
 - Meritve iz razdelkov 4 do 9 poročila so s kode f3bee1f (surovo `A-potem`, `B-potem`, `tekmeci-*`); po 9a17689 niso ponovljene, prav tako ne stari model proti `main` in zmogljivost z novo fiziko (sprememba deluje samo v letečem startu; to je sklep iz kode).
 - Poročilo: `porocilo.md` se sestavi iz `tools/nova/porocilo/predloga.md` s `sestavi.js`; novi pomožni izrazi `LET`, `LETR`, `KI`.
-- Testna stran: zadnja objava 16. 12. zvečer (commit e7e1b5c, uvedba E2), z obstoječim žetonom in `objavi.sh`, poddomena `dirkaska-test` računa biketraveler (prej 16. 12. koda f1b29d3; na poddomeni `rra-test` ostaja stara koda cca8fb3, Worker `stevec` in baza nedotaknjeni). Preverba po objavi: glava `x-test-build` in `razlicica.json` kažeta e7e1b5c; `smoke.js` brez napak (Jezero in Toskana z novo fiziko, `rivalOwnProf` 111, vse zahteve 200); `sw-check.js` prvič 856 od 857 shranjenih (`missing 0`), drugič 855 od 857 (`missing 1`, ena pisava, ki jo strežnik vrne z 200), tretjič 857 od 857, `missing 0`; zagon brez povezave uspe vse trikrat.
+- Testna stran: zadnja objava 17. 12. dopoldne (commit ac1ae0b, ABS pri Nizki; preverba: `x-test-build` in `razlicica.json` ac1ae0b, objavljeni `js/core.js` vsebuje `absY: 2.6, absYm: 0.85, absYr: 1.4`, `smoke.js` brez napak, Jezero in Toskana z novo fiziko, `rivalOwnProf` 111, vse zahteve 200; `sw-check.js` `missing 0`, zagon brez povezave uspe); prej 16. 12. zvečer (commit e7e1b5c, uvedba E2), z obstoječim žetonom in `objavi.sh`, poddomena `dirkaska-test` računa biketraveler (prej 16. 12. koda f1b29d3; na poddomeni `rra-test` ostaja stara koda cca8fb3, Worker `stevec` in baza nedotaknjeni). Preverba po objavi: glava `x-test-build` in `razlicica.json` kažeta e7e1b5c; `smoke.js` brez napak (Jezero in Toskana z novo fiziko, `rivalOwnProf` 111, vse zahteve 200); `sw-check.js` prvič 856 od 857 shranjenih (`missing 0`), drugič 855 od 857 (`missing 1`, ena pisava, ki jo strežnik vrne z 200), tretjič 857 od 857, `missing 0`; zagon brez povezave uspe vse trikrat.
 - Neizvedeno (označeno v poročilu, 4.4 in 10): ročna vožnja, spletna dirka, Samodejno zaviranje in boksni avtopilot posebej, zmogljivost z novo fiziko, ponovitev meritev po 9a17689.
 
 ## Pravila veje
@@ -80,3 +80,11 @@ Ni odprtega vprašanja.
 - Krog proti klasični fiziki (Bathurst): `rally` 1,075, `pico` 1,170, `kaze` 1,124, `skorpijon` 1,094, `tiger` 1,035, `muscle` 1,190, `medved` 1,184, `titan` 1,065; vsi krogi brez zidu, izleta in zdrsa. Odprto: `pico`, `muscle`, `medved` nad 1,144-kratnikom.
 - Testi na kodi e7e1b5c (16. 12., nič z `--update`): `npm run test:related` 39 od 39; `nova1` 36/36, varovalo 13/13, `nova` 41/41, golden 546/546, `trki` 18/18, `zrcalni` 22/22, `krog` 21/21, `cisterna` 21/21, `oblika-avta` 12/12, `shards` 18/18, `teza` 15/15. Zmogljivost in brskalniški testi niso bili pognani.
 - Ni izvedeno: vožnja človeka po spremembi. Surovi podatki meritev so samo v začasni mapi seje.
+
+## ABS pri Nizki (17. 12., commit ac1ae0b; odobrena trajna uvedba, srednja jakost)
+- Edina sprememba fizike: `js/core.js` `NV1A[0]` dobi `absY: 2.6, absYm: 0.85, absYr: 1.4` (kolo, ki med zaviranjem drsi tudi bočno, ABS popusti prej); komentar ABS v `Car._nova1` posodobljen. Koda ABS, `NV1A[1]`, `NV1A[2]`, `lat`, vzdolžni oprijem in klasična fizika nespremenjeni.
+- Meritve (9 avtov, 80/130/160 km/h, 5 ponovitev, okno 12 s, Nizka; `surovo/abs-nizka-pred`, `abs-nizka-po`): ZV g po 0,5 s 0,92→1,28, po 1 s 0,93→1,28, smer po 1 s 18,4→23,9°; pot povprečno +7,1 % (največ +14,1 % formula 160); zavrtenj 0 od 6480 pred in po. Ujema se s predhodnim poskusom.
+- Kontrole bitno enake (zgoščena vrednost položaja, smeri in hitrosti po vsakem koraku): nova naravnost 135/135, Srednja 1080/1080, Visoka 1080/1080, klasična 3240/3240.
+- Krogi avtopilota pri Nizki (Bathurst, Spa, Pikes; 8 avtov; `surovo/krogi-abs-nizka-*`): profil igre Bathurst/Spa −0,46 do 0,00 s, zidovi 165→145, reševanj in zavrtenj 0; Pikes vzpon brez napak 8/8.
+- Testi (nič z `--update`): `test:related` 39/39, varovalo 13/13, `nova1` 36/36, `nova` 41/41, golden 546/546, `stamp` 19/19, `stamp --check` v redu. Napak ni bilo.
+- Ni preverjeno: vožnja s tipkami in ploščkom v igri (v meritvah je volan v vsakem koraku poln, brez rampe), dež/sneg/led (nova fizika tam ne teče), dirke s tekmeci pri Nizki, drugi avti in proge.
