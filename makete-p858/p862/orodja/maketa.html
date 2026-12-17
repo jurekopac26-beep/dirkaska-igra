@@ -157,7 +157,7 @@ body{color:var(--ink);font:16px/1.4 Inter,system-ui,sans-serif;overflow-x:clip}
 .rows li.nx{background:rgba(255,201,40,.10);border-radius:12px}
 .rs .best{display:inline-block;margin-bottom:2px}
 .go.off{background:#2a3a52;color:#c9d6e6;border-color:rgba(255,255,255,.25);box-shadow:none}
-.go{white-space:nowrap;gap:6px}.go .km{font-size:.78em;letter-spacing:0}
+.go{white-space:nowrap;gap:6px}.tlk{display:inline-flex;align-items:center;gap:4px}.tlk svg{width:14px;height:14px}.go .km{font-size:.78em;letter-spacing:0}
 .cv .lkc{position:absolute;inset:0;display:grid;place-items:center}
 .cv .lkc div{background:rgba(8,18,34,.85);border-radius:12px;padding:6px 10px;font:800 italic 13px Inter,sans-serif;display:flex;gap:6px;align-items:center}
 .sez{margin:8px 16px 0;padding:8px 10px;border-radius:14px;background:#0f1f38;border:1.5px solid rgba(255,255,255,.12);font:700 italic 12px Inter,sans-serif;color:#c9d6e6}
@@ -277,7 +277,7 @@ const ic=`<svg viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="2.8" 
 const LPS={1:`<svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13.6 8.6A5.6 5.6 0 1 1 10.9 3.2"/><path d="M8.6 1.2l2.6 2.1-2 2.7"/></svg>`,
  2:`<svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 2.2h7.4a2.9 2.9 0 0 1 2.9 2.9v.6a2.6 2.6 0 0 1-2.6 2.6H9.6a1.6 1.6 0 0 0 0 3.2h1.6a1.6 1.6 0 0 1 0 3.2H4.2a2.7 2.7 0 0 1-2.7-2.7V4.9a2.7 2.7 0 0 1 2.7-2.7z"/><path d="M.6 7.6h2.8" stroke-width="1.5"/></svg>`,
  3:`<svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-linecap="round"><path d="M6.3 1.2h3.4M8 1.4v2" stroke-width="1.8"/><circle cx="8" cy="9.4" r="5.6" stroke-width="2"/><path d="M8 9.4V6.4M8 9.4l2.2 1.4" stroke-width="1.8"/></svg>`};
-const IK=(location.hash.match(/ik([123])/)||[])[1]||'1';const LPI=LPS[IK];
+const IK=(location.hash.match(/ik([123])/)||[])[1]||'2';const LPI=LPS[IK];
 const MTI=`<svg viewBox="0 0 16 16"><path d="M0.5 14.5L6 3.5l2.8 4.6L11 5l4.5 9.5z" fill="#fff"/><path d="M4.3 7L6 3.5 7.6 6.2 6 7.2z" fill="rgba(8,18,34,.85)"/></svg>`;
 const FLI=`<svg viewBox="0 0 16 16"><path d="M3 1.5v13" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M3.8 2h10v7.5h-10z" fill="#fff"/><path d="M6.3 2h2.5v2.5H6.3zM11.3 2h2.5v2.5h-2.5zM3.8 4.5h2.5V7H3.8zM8.8 4.5h2.5V7H8.8zM6.3 7h2.5v2.5H6.3zM11.3 7h2.5v2.5h-2.5z" fill="#0b1830"/></svg>`;
 const fl=`<svg viewBox="0 0 32 32"><g fill="#fff"><path d="M5 5h22l-3 20H2z" opacity=".25"/><path d="M5 5h5.5l-.75 5H4.25zM16 5h5.5l-.75 5h-5.5zM9.75 10h5.5l-.75 5H9zM20.75 10h5.5l-.75 5H20zM4.25 15h5.5L9 20H3.5zM15.25 15h5.5l-.75 5h-5.5zM9 20h5.5l-.75 5h-5.5zM20 20h5.5l-.75 5H19.25z"/></g></svg>`;
@@ -354,7 +354,7 @@ const show=i=>{const e=E[i],c=C[cc(e)];const sky=`--s1:${c[2]};--s2:${c[3]}`;sel
  const meta=e.pick?`<span class="badge">${fl}1 dirka · 26 prog</span>${e.k==='Time trial'?'Sam na čas':'Ena dirka'} ${st(0)}`:`<span class="badge">${ic}${kmf(km(e))} km <span style="opacity:.7">·</span>${fl}${races(e)}</span>Cup ${P30?cupSt(i,e):st(0)}<span class="badge">${mn(e,km(e))} skupaj</span>`;
  const P=plan(e);const cp=CP[i];const rows=()=>P.map((p,j)=>{const t=p.t,d=T[t];const pl0=cp&&cp.res&&cp.res[j];const nx=e.k==='Cup'&&(cp?(!cp.done&&!cp.lock&&(cp.n||0)===j):j===0);const cup=e.k==='Cup';const lk=false;const on=e.pick&&j===sel;return `<li class="${lk?'lk':''}${on?' sel':''}${nx?' nx':''}" data-t="${j}"><div class="th" style="${sky}"><img src="t/${t}.webp" alt=""><div class="n">${j+1}</div></div>
    <div><div class="tn"><div class="flag"><img src="f/${d[2]}.svg" alt=""></div><span>${d[0]}, ${d[1]}</span></div>
-   <div class="tl"><b>${pl(p.l,'krog','kroga','krogi','krogov')}</b> × ${kmf(d[3])} km</div><div class="bx${p.pit?' on':''}">${p.pit?pit+'obvezen boks':p.no?'brez boksov':'boks po želji'}</div></div>
+   <div class="tl"><b class="tlk">${LPI}${pl(p.l,'krog','kroga','krogi','krogov')}</b> × ${kmf(d[3])} km</div><div class="bx${p.pit?' on':''}">${p.pit?pit+'obvezen boks':p.no?'brez boksov':'boks po želji'}</div></div>
    <div class="rs">${lk?`<div class="lock" aria-label="Zaklenjeno">${lock}</div>`:e.pick?`<div class="rad${on?' on':''}"></div>`:pl0?`<div class="best">${pl0[0]}. mesto</div><div class="pts">${ptsOf(pl0[0])} t</div>`:nx?`<div class="nxt">na vrsti</div><div class="pts no">—</div>`:`<div class="pts no">—</div>`}<div class="kt">${kmf(p.k)} km</div><div class="mn">${mn(e,p.k)}</div></div></li>`}).join('');
  const hd=e.c?`Avti: samo <span class="cls" style="--c:${c[1]}">${e.c}</span>`:`Avti: <span class="cls" style="--c:${c[1]}">razred: odprto</span>`;
  const CAR=`<div class="car"><div class="hd">${hd}<span class="own">${P30?`odklenjeni ${(CARS[e.c||'Mali']||[]).filter(x=>UNL.has(x)).length}/${(CARS[e.c||'Mali']||[]).length}`:'tvoj avto'}</span></div><div class="pick"><button class="ar" data-d="-1" aria-label="Prejšnji avto">${arw(0)}</button><div class="cv" id="cv">${carView(e.c||'Mali')}</div><button class="ar" data-d="1" aria-label="Naslednji avto">${arw(1)}</button></div></div>`;
