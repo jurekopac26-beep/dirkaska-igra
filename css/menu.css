@@ -1811,7 +1811,9 @@ path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; 
 .kk-nm small { font: 600 12px/1.2 var(--f-ui); opacity: .8; }
 .kk-ch { grid-area: ch; display: flex; flex-wrap: wrap; gap: 4px; }
 .kk-ch .chip, .kk-tr .chip { font-size: 11px; }
-.chip.pit { background: rgba(255, 120, 40, .22); color: #ffb27a; }
+.chip.wx { display: inline-flex; align-items: center; gap: 3px; background: rgba(120, 180, 255, .16); color: #d6e8ff; }
+.chip.wx svg { width: 15px; height: 15px; flex: 0 0 auto; }
+.chip.wx.dez { background: rgba(60, 160, 255, .24); }
 .kk-st { grid-area: st; font: 800 13px/1 var(--f-ui); color: var(--gold); white-space: nowrap; }
 .kk-fl { width: 22px; height: 15px; border-radius: 2px; flex: 0 0 auto; object-fit: cover; }
 .kk-sh { width: 46px; height: 40px; flex: 0 0 auto; }

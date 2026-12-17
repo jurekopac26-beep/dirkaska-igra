@@ -1498,7 +1498,9 @@
     let w = 1, h = 1, d = ''; for (let i = 0; i < n; i += 2) { w = Math.max(w, S[i]); h = Math.max(h, S[i + 1]); d += (i ? 'L' : 'M') + S[i] + ' ' + S[i + 1]; }
     return '<svg class="kk-sh" viewBox="-16 -16 ' + (w + 32) + ' ' + (h + 32) + '" aria-hidden="true"><path d="' + d + 'Z"/></svg>';
   }
-  const kkPit = (e) => e.dirke.filter(d => d.boks === 'obvezen').length;
+  // a race's weather (17. 12.: in place of the pit stop's chips; fixed at the cup's start, a single race's when its card is opened): icon and text
+  const kkWx = (v) => v === 'dez' || v === 'suho' ? '<em class="chip wx ' + v + '">' + wxIcon(v === 'dez' ? 'rain' : 'dry') + (v === 'dez' ? 'Rain' : 'Dry') + '</em>' : '';
+  const kkWxN = (e) => { const r = e.dirke.filter(d => d.vreme === 'dez').length, s = e.dirke.filter(d => d.vreme === 'suho').length; return r + s ? [s ? s + ' dry' : '', r ? r + ' rain' : ''].filter(Boolean).join(' · ') : ''; };
   function kkStrip(k) {   // the Career panel's way in
     return '<button class="k-strip krog" data-act="kkrog" aria-haspopup="dialog"><span class="ks-tx"><b>CIRCUIT</b><small>' + k.pokali + ' cups · ' + k.proge + ' tracks · progress ' + k.zvezdice.procent + ' %</small></span>' +
       '<span class="bar"><b style="width:' + k.zvezdice.procent + '%"></b></span><em class="chip gold ks-st">★ ' + num(k.zvezdice.done) + ' / ' + num(k.zvezdice.max) + '</em></button>';
@@ -1508,19 +1510,19 @@
     return '<button class="go kk-go ' + esc(g.tip || '') + '" data-act="kkgo:' + esc(e.id) + '"' + (lk ? ' aria-disabled="true"' : '') + '>' + (lk ? I.lock('currentColor') : '') + esc(g.tip === 'nadaljuj' && e.dirke && e.dirke.length > 1 ? 'CONTINUE · RACE ' + Math.min(e.dirke.length, (g.done || 0) + 1) + '/' + e.dirke.length : g.en || g.text || 'START') + '</button>';
   }
   function kkCard(e) {
-    const cup = e.kind === 'pokal', d0 = e.dirke[0], t = kkTr(d0.track), pit = kkPit(e), lk = e.stanje === 'zaklenjen';
+    const cup = e.kind === 'pokal', d0 = e.dirke[0], t = kkTr(d0.track), lk = e.stanje === 'zaklenjen';
     const name = cup ? '<b>' + esc(e.en.name) + '</b><small>' + e.dirke.length + ' races · ' + num(Math.round(e.km)) + ' km</small>'
       : '<b>' + esc(t.name) + (t.country ? ',' : '') + '</b><small>' + esc(t.country) + '</small>';
-    const chips = (cup ? '' : '<em class="chip">' + d0.laps + (d0.laps === 1 ? ' lap' : ' laps') + '</em>') + (pit ? '<em class="chip pit">PIT STOP</em>' : '') + '<em class="chip gold">' + num(e.nagrada) + '</em>';
+    const chips = (cup ? '' : '<em class="chip">' + d0.laps + (d0.laps === 1 ? ' lap' : ' laps') + '</em>') + (cup ? (e.dirke.some(d => d.vreme) ? '<em class="chip wx" aria-label="' + esc(kkWxN(e)) + '">' + e.dirke.map(d => wxIcon(d.vreme === 'dez' ? 'rain' : 'dry')).join('') + '</em>' : '') : kkWx(d0.vreme)) + '<em class="chip gold">' + num(e.nagrada) + '</em>';
     const stars = '<span class="kk-st" aria-label="' + e.zvezdice + ' of ' + e.max + ' stars">★ ' + e.zvezdice + ' / ' + e.max + '</span>';
     return '<div class="kk-card ' + e.stanje + (cup ? ' cup' : '') + '"><button class="kk-open" data-act="kkev:' + esc(e.id) + '">' + (cup ? '' : kkShape(d0.track)) +
       '<span class="kk-nm">' + (cup ? '' : kkFlag(t.country)) + '<span>' + name + '</span></span><span class="kk-ch">' + chips + '</span>' + stars + '</button>' +
       (lk ? '<div class="kk-lk">' + I.lock('currentColor') + esc((e.gumb || {}).en || 'locked') + '</div>' : kkBtn(e)) + '</div>';
   }
   function kkInfo(e, k) {
-    const pit = kkPit(e), mins = e.dirke.length * (e.kind === 'pokal' ? 8 : 0);
+    const wx = e.kind === 'pokal' ? kkWxN(e) : (d => d && d.vreme ? (d.vreme === 'dez' ? 'Rain' : 'Dry') : '')(e.dirke[0]), mins = e.dirke.length * (e.kind === 'pokal' ? 8 : 0);
     let h = '<dl class="kk-info"><dt>Field</dt><dd>' + (e.n + 1) + ' drivers</dd><dt>Distance</dt><dd>' + num(Math.round(e.km)) + ' km' + (mins ? ' · ~' + mins + ' min' : '') + '</dd>';
-    h += '<dt>Prize</dt><dd>' + num(e.nagrada) + '</dd>' + (pit ? '<dt>Pit stop</dt><dd>mandatory in ' + pit + ' of ' + e.dirke.length + (e.dirke.length === 1 ? ' race' : ' races') + '</dd>' : '') + '</dl>';
+    h += '<dt>Prize</dt><dd>' + num(e.nagrada) + '</dd>' + (wx ? '<dt>Weather</dt><dd>' + esc(wx) + '</dd>' : '') + '</dl>';
     if (e.zv) h += '<p class="kk-zv">Stars by place: ' + e.zv.map((z, i) => '<span>P' + (i + 1) + ' ★' + z + '</span>').join('') + '</p>';
     if (e.izbiraDiff) {
       const sel = kkDiff == null ? e.diff : kkDiff;
@@ -1533,7 +1535,7 @@
     return '<ol class="kk-tr">' + e.dirke.map((d, i) => { const t = kkTr(d.track);
       return '<li class="' + (i === next ? 'next' : '') + '"><i>' + (i + 1) + '</i><img class="kk-cn" src="assets/maps/corner-' + esc(d.track) + '.webp" width="104" height="78" alt="" loading="lazy">' +
         '<span class="kk-tx">' + kkFlag(t.country) + '<b>' + esc(t.name) + (t.country ? ',' : '') + '<br>' + esc(t.country) + '</b><small>' + d.laps + (d.laps === 1 ? ' lap' : ' laps') + ' × ' + (d.km / d.laps).toFixed(2) + ' km</small>' +
-        (d.boks === 'obvezen' ? '<em class="chip pit">mandatory pit</em>' : '') + '</span>' + kkShape(d.track) + '</li>'; }).join('') + '</ol>';
+        kkWx(d.vreme) + '</span>' + kkShape(d.track) + '</li>'; }).join('') + '</ol>';
   }
   function krogSheet() {
     const v = G.kariera && G.kariera(), k = v && v.krog; if (!k) return '';
@@ -2263,7 +2265,7 @@
       case 'credits': sheet = creditsSheet; render(true); break;
       case 'kpot': if (dolina()) break; kStage = 0; sheet = karieraSheet; render(true); break;   // (the career's path: the valley, else the hub, js/kariera.js)
       case 'kkrog': kkSel = null; kkTab = 'info'; kkDiff = null; sheet = krogSheet; render(true); break;   // (CIRCUIT)
-      case 'kkev': kkSel = v || null; kkTab = 'info'; kkDiff = null; render(true); { const l = $('.sheet.krog', app); if (l) l.scrollTop = 0; } break;
+      case 'kkev': kkSel = v || null; if (v && G.karieraVreme) G.karieraVreme(v); kkTab = 'info'; kkDiff = null; render(true); { const l = $('.sheet.krog', app); if (l) l.scrollTop = 0; } break;
       case 'kktab': kkTab = v === 'proge' ? 'proge' : 'info'; render(true); break;
       case 'kkdiff': kkDiff = Math.max(0, Math.min(3, +v || 0)); render(true); break;
       case 'kkgo': { const k = (G.kariera() || {}).krog, e = k && k.dogodki.find(x => x.id === v); if (!e) break;

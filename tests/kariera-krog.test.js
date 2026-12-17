@@ -24,21 +24,31 @@ check('22 drivers (21 rivals) in every cup', R.pokali.every(c => c.n === 21) && 
 check('the cups\' stars: 10/8/7/6/5/4/3/2/1, World double', R.pokali.every(c => c.zv.join() === (c.id === 'k-world' ? '20,16,14,12,10,8,6,4,2' : '10,8,7,6,5,4,3,2,1')));
 check('the stars by the place', K.zvezdice(R.pokali[0], 1) === 10 && K.zvezdice(R.pokali[0], 9) === 1 && K.zvezdice(R.pokali[0], 10) === 0 && K.zvezdice(R.pokali[4], 2) === 16);
 const len = (id) => K.km(byId.get(id));
-check('a cup\'s tracks longest first', R.pokali.every(c => c.tracks.every((t, j) => !j || len(c.tracks[j - 1]) >= len(t))));
-check('each cup race 7–10 minutes at 120 km/h (one lap if a lap is longer)', R.pokali.every(c => c.tracks.every((t, j) => { const m = c.kmKrog[j] / 2; return (m >= 7 && m <= 10.01) || (c.krogi[j] === 1 && m > 10); })),
+const hand = (c, t) => { const k = K.KROG_POKALI.find(x => x.id === c.id); return !!(k.mesto && k.mesto[t] != null); };
+check('a cup\'s tracks longest first (but a place set by hand)', R.pokali.every(c => c.tracks.filter(t => !hand(c, t)).every((t, j, a) => !j || len(a[j - 1]) >= len(t))));
+const eu = R.pokali.find(c => c.id === 'k-europe');
+check('Europe: Envalira the 4th race, 5 laps; Kildare 9 laps', eu.tracks[3] === 'envalira' && eu.krogi[3] === 5 && eu.krogi[eu.tracks.indexOf('kildare')] === 9, eu.tracks.join() + ' ' + eu.krogi.join());
+check('each cup race 7–10 minutes at 120 km/h (one lap if a lap is longer)', R.pokali.every(c => c.tracks.every((t, j) => { const k = K.KROG_POKALI.find(x => x.id === c.id); if (k.krogi && k.krogi[t]) return true; const m = c.kmKrog[j] / 2; return (m >= 7 && m <= 10.01) || (c.krogi[j] === 1 && m > 10); })),
   R.pokali.map(c => c.krogi.join(',')).join(' | '));
-check('the mandatory pit: a pit lane and ≥ 2 laps', R.pokali.every(c => c.tracks.every((t, j) => c.boks[j] === (!!byId.get(t).pit && c.krogi[j] >= 2))));
+check('the mandatory pit: every track with a pit lane', R.pokali.every(c => c.tracks.every((t, j) => c.boks[j] === !!byId.get(t).pit)));
 check('no pit lane on Sosnova, Kildare, Envalira', ['sosnova', 'kildare', 'envalira'].every(id => { const c = R.pokali.find(x => x.id === 'k-world'), j = c.tracks.indexOf(id); return c.brezBoksov[j] && !c.boks[j]; }));
 check('a cup\'s km: its rounds', R.pokali.every(c => Math.abs(c.km - c.kmKrog.reduce((a, b) => a + b, 0)) < 0.011));
 check('the prize: (6000 + 55 km) × 1,6 for World, by 500', R.pokali.every(c => c.nagrada === Math.round((6000 + 55 * c.km) * (c.id === 'k-world' ? 1.6 : 1) / 500) * 500));
 check('a card per track: race or time trial', R.kartice.length === 22 && R.kartice.every(k => k.id === (K.KROG_TT.includes(k.tracks[0]) ? 'k-cas-' : 'k-dirka-') + k.tracks[0]));
-check('a time trial: 1 lap, no rivals', R.kartice.filter(k => k.kind === 'kronometer').every(k => k.laps === 1 && k.n === 0));
-check('a race card: 3–10 laps by the length (long 3, short more); the pit at ≥ 2 laps', R.kartice.filter(k => k.kind === 'dirka').every(k => k.laps >= 3 && k.laps <= 10 && k.laps === K.KROG_KROGI(len(k.tracks[0])) && k.boks[0] === (k.laps >= 2 && !!byId.get(k.tracks[0]).pit)));
+check('a time trial: 3–10 laps as a race, no rivals', R.kartice.filter(k => k.kind === 'kronometer').every(k => k.laps === K.KROG_KROGI(len(k.tracks[0])) && k.n === 0));
+check('Sepang\'s card: more than 1 lap', R.kartice.find(k => k.tracks[0] === 'sepang').laps >= 3);
+check('a race card: 3–10 laps by the length (long 3, short more); the pit at ≥ 2 laps', R.kartice.filter(k => k.kind === 'dirka').every(k => k.laps >= 3 && k.laps <= 10 && k.laps === K.KROG_KROGI(len(k.tracks[0])) && k.boks[0] === !!byId.get(k.tracks[0]).pit));
 check('the list: 27 events, World last, Asia second', R.red.length === 27 && R.red[26] === 'k-world' && R.red[1] === 'k-asia');
 check('the stars\' max: the cups\' firsts + 3 per card', R.max === 10 * 4 + 20 + 22 * 3);
 check('Single race laps: Spa 3, Kildare 10', K.KROG_KROGI(len('spa')) === 3 && K.KROG_KROGI(len('kildare')) === 10);
 check('the cards\' thresholds: v19l in the list\'s order (0, 0, 2 … 82)', R.red.map(id => R.vse.find(e => e.id === id)).filter(x => !x.zv).map(x => x.prag).join() === K.KROG_PRAGOVI.join() && K.KROG_PRAGOVI.length === 22);
 check('the names are places only (no comma)', R.vse.every(x => !x.name.includes(',') && !x.en.name.includes(',')));
+
+/* ---- 17. 12.: the AI by the cup, the weather ---- */
+check('the AI: Asia < America < Europe < Electric < World at every difficulty', [0, 1, 2, 3].every(d => { const a = ['k-asia', 'k-america', 'k-europe', 'k-electric', 'k-world'].map(id => K.krogAI(id, d)); return a.every((x, i) => !i || x > a[i - 1]); }));
+check('the AI: World one level higher, at most 3', K.krogAI('k-world', 0) === 1 && K.krogAI('k-world', 2) === 3 && K.krogAI('k-world', 3) === 3 && K.krogAI('k-asia', 1) === 1);
+check('the weather: fixed by the cup and the round', R.pokali.every(c => c.vreme.length === c.tracks.length && c.vreme.every((w, j) => w === K.vreme(c.id, j, byId.get(c.tracks[j]).rainP))) && K.vreme('k-asia', 0, 0) === 'suho' && K.vreme('k-asia', 0, 1) === 'dez');
+check('the weather: some rain among the cups', R.pokali.some(c => c.vreme.includes('dez')) && R.pokali.some(c => c.vreme.includes('suho')));
 
 /* ---- the view and the buttons ---- */
 let car = K.novo({ on: true, money: 0, cars: [] });
@@ -75,6 +85,14 @@ check('an older save: Spa\'s place to its card, Bathurst\'s time trial to its ca
 check('the old places stay, the save not changed in place', m.pot.pokali['e2-dirka-spa'] === 2 && m.pot.stopnja === 3 && !old.pot.pokali['k-dirka-spa'] && m.money === 5);
 check('migrate twice: the same', JSON.stringify(K.migrate(m)) === JSON.stringify(m));
 check('a v1 save still migrates', K.migrate({ v: 1, on: true, money: 1 }).v === 2);
+
+// the rivals' pace in Core (Race opts.aiLevel): without it DIFF as ever; with it rising with the level, over težka for the World cup
+{
+  const T = new C.Track(byId.get('toskana')), rc = (o) => new C.Race(T, Object.assign({ numAI: 3, playerGrid: 4, laps: 2, playerModel: C.MODELS[4], phys: 'cs', seed: 5 }, o)).diff;
+  const d1 = rc({ difficulty: 1 }), a1 = rc({ difficulty: 1, aiLevel: 1 }), lv = [0, 0.2, 0.4, 0.6, 1, 1.4, 2, 2.6, 3].map(x => rc({ aiLevel: x }));
+  check('Core: aiLevel 1 = srednja (the same row as without aiLevel); the pace (slowest, fastest skill) rising with the level up to the World cup\'s 3',
+    JSON.stringify(a1) === JSON.stringify(d1) && lv.every((d, i) => !i || (d[0] > lv[i - 1][0] && d[1] > lv[i - 1][1])), lv.map(d => d[1].toFixed(3)).join(' '));
+}
 
 console.log(`\n${n - bad}/${n} OK`);
 process.exit(bad ? 1 : 0);
