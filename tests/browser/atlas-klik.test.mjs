@@ -21,12 +21,12 @@ try {
   T.check('the career map open', (await st()).atlas);
   await page.click('[data-cap="openroads"]'); await page.waitForTimeout(500);
   const or = await st();
-  T.check('OPEN ROADS tapped: its sheet, the map closed, 5 cups · 39 tracks · 48 races', or.sheet === 'cesta' && !or.atlas && /OPEN ROADS/.test(or.h) && or.sub === '5 cups · 39 tracks · 48 races' && or.cards === 5, JSON.stringify(or));
+  T.check('OPEN ROADS tapped: its sheet, the map closed, 6 cups · 39 tracks · 78 races', or.sheet === 'cesta' && !or.atlas && /OPEN ROADS/.test(or.h) && or.sub === '6 cups · 39 tracks · 78 races' && or.cards === 6, JSON.stringify(or));
   await menuClick('[data-act="kkev:o-europe"]'); await page.waitForTimeout(300);
   const cup = await st();
-  T.check('a cup opened: its name', /Europe & Caucasus Cup/.test(cup.h), JSON.stringify(cup));
+  T.check('a cup opened: its name', /Europe Cup/.test(cup.h), JSON.stringify(cup));
   await menuClick('.kk-back'); await page.waitForTimeout(300);
-  T.check('the cup\'s ‹: the OPEN ROADS list', (await st()).cards === 5);
+  T.check('the cup\'s ‹: the OPEN ROADS list', (await st()).cards === 6);
   await menuClick('[data-act="kkatlas"]'); await page.waitForFunction(() => window.MenuAtlas && MenuAtlas.isOpen(), null, { timeout: 30000 }); await page.waitForTimeout(800);
   T.check('OPEN ROADS\' ‹: the map again', (await st()).atlas);
   await page.click('[data-cap="circuit"]'); await page.waitForTimeout(500);

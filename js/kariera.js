@@ -324,15 +324,18 @@
     { id: 'k-world', name: 'World Cup', svet: true, need: ['k-asia', 'k-america', 'k-europe'], tracks: null },   // (null: every CIRCUIT track)
   ];
   /* ---- OPEN ROADS (17. 12., maketa makete-p858/openroads): five cups on the open roads, every race one run from one end to the other (the game runs
-     an open road once: no laps), in the mock-up's order (Europe: Nürburg the 3rd, Livorno the last; both in World too); no cards. The Hill Climb Cup:
-     a time trial (its medals). The frozen tracks never (test, pending) ---- */
-  const CESTA_POKALI = [
-    { id: 'o-europe', name: 'Europe & Caucasus Cup', ai: 0.2, tracks: ['balea', 'izoard', 'nring', 'kotor', 'llogara', 'trebevic', 'krasnahorka', 'sacalobra', 'portomoniz', 'koli', 'gudauri', 'tatev', 'livorno'] },
-    { id: 'o-asia', name: 'Asia-Pacific Cup', ai: 0, tracks: ['medeu', 'hakone', 'tianmen', 'mapileng', 'isuna', 'ella', 'koror', 'savusavu', 'vaoala'] },
-    { id: 'o-america', name: 'Americas & Africa Cup', ai: 0.2, tracks: ['pikes', 'caracoles', 'cusco', 'rastro', 'portobelo', 'ujarras', 'canaries', 'chapman', 'kanaba', 'ngorongoro', 'isalo', 'chamarel', 'santoantao', 'ghoufi', 'giza', 'killar'] },
-    { id: 'o-climb', name: 'Hill Climb Cup', ai: 0.4, tt: true, tracks: ['pikes', 'katu', 'balea', 'tianmen', 'caracoles', 'tatev'] },
-    { id: 'o-world', name: 'World Cup', svet: true, need: ['o-europe', 'o-asia', 'o-america'], tracks: ['nring', 'livorno', 'hakone', 'pikes'] },
+     an open road once: no laps), in the mock-up's order (Europe: Nürburg the 3rd, Livorno the last); no cards. The frozen tracks never
+     (test, pending) ---- */
+  // 17. 12. (the user): one cup a continent, each with every track of its continent (by the track's country; the Caucasus, Katu-Jaryk and
+  // Madeira in Europe); no Hill Climb Cup; World last: all 39, once the five are done (its progress kept, NADALJUJ). Each track in one continent's cup
+  const CESTA_CELINE = [
+    { id: 'o-europe', name: 'Europe Cup', ai: 0.2, tracks: ['balea', 'izoard', 'nring', 'kotor', 'llogara', 'trebevic', 'krasnahorka', 'sacalobra', 'portomoniz', 'koli', 'gudauri', 'tatev', 'katu', 'livorno'] },
+    { id: 'o-asia', name: 'Asia Cup', ai: 0, tracks: ['medeu', 'hakone', 'tianmen', 'mapileng', 'isuna', 'ella', 'killar'] },
+    { id: 'o-oceania', name: 'Oceania Cup', ai: 0, tracks: ['koror', 'savusavu', 'vaoala'] },
+    { id: 'o-america', name: 'Americas Cup', ai: 0.2, tracks: ['pikes', 'caracoles', 'cusco', 'rastro', 'portobelo', 'ujarras', 'canaries'] },
+    { id: 'o-africa', name: 'Africa Cup', ai: 0.2, tracks: ['chapman', 'kanaba', 'ngorongoro', 'isalo', 'chamarel', 'santoantao', 'ghoufi', 'giza'] },
   ];
+  const CESTA_POKALI = CESTA_CELINE.concat([{ id: 'o-world', name: 'World Cup', svet: true, need: CESTA_CELINE.map(c => c.id), tracks: [].concat(...CESTA_CELINE.map(c => c.tracks)) }]);
   const CESTA_PROGE = [...new Set([].concat(...CESTA_POKALI.map(c => c.tracks)))];
   const KROG_PROGE = [...new Set([].concat(...KROG_POKALI.filter(c => c.tracks).map(c => c.tracks)))];
   const KROG_TT = ['bathurst', 'pembrey', 'zandvoort', 'kagerod', 'sepang', 'envalira'];   // (where they race against the clock: a time trial card)
@@ -587,7 +590,7 @@
   }
 
   const api = { ODLOCITVE, STOPNJE, MEJE, DOLGA, NAJVEC, PRVENSTVA, LEGENDE, FINALE_N, ODKLEP, RAZRED_N, RAZRED_KM, NAGRADE, AVTO_STOPNJE,
-    VELIKOST, PRAG, ZVEZDICE, DIRK_REF, RAZRED_RED, VRSTE_POS, KATEGORIJE, KROG_POKALI, KROG_PROGE, KROG_TT, KROG_ZV, KROG_ZVW, KROG_VOZNIKOV, KROG_HITROST, KROG_PRAGOVI, KROG_TEZAVNOSTI, KROG_KROGI, pokalKrogi, CESTA_POKALI, CESTA_PROGE, krogAI, vreme, kmf, prevedi, prava, vrsta, km, celina, stopnjaProge, pot, novo, novaPot, migrate, odprta, stanje, zvezdice, kovanci,
+    VELIKOST, PRAG, ZVEZDICE, DIRK_REF, RAZRED_RED, VRSTE_POS, KATEGORIJE, KROG_POKALI, KROG_PROGE, KROG_TT, KROG_ZV, KROG_ZVW, KROG_VOZNIKOV, KROG_HITROST, KROG_PRAGOVI, KROG_TEZAVNOSTI, KROG_KROGI, pokalKrogi, CESTA_CELINE, CESTA_POKALI, CESTA_PROGE, krogAI, vreme, kmf, prevedi, prava, vrsta, km, celina, stopnjaProge, pot, novo, novaPot, migrate, odprta, stanje, zvezdice, kovanci,
     poPokalu, poDogodku: poPokalu, poDirki, view };
   if (typeof window !== 'undefined') window.Kariera = api;
   if (typeof module !== 'undefined') module.exports = api;
