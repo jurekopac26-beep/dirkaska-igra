@@ -65,3 +65,8 @@ Postopek: na veji `kariera/meni-po-maketi` zaženi `python3 var.py A|B|C`. Skrip
 - Ravnina: enotna trava z mehkimi sencami terena, nežnimi svetlejšimi pasovi in redkimi rožami (rumene, rahlo lila).
 - Vse drugo iz v8. Klici 14 / 11, ~0,22 M oglišč (v8 ~0,27 M).
 - Slike: `C-lez-v9.png`, `C-pok-v9.png`, `C-pok-v9-360.png`, `C-pok-v9-430.png`.
+
+## C v10 (17. 12.): bogatejši travnik
+- `DET=8` = v9 + tekstura trave: zrno trave (dve drobni plasti šuma), odtenki od rumenkasto do modrikasto zelene, mehke sence oblakov, rahla valovitost.
+- Brez kock, mejic, dodatnih dreves in hišk; vse drugo kot v9. Klici 14 / 11, ~0,22 M oglišč (samo tekstura tal).
+- Slike: `C-lez-v10.png`, `C-pok-v10.png`, `C-pok-v10-360.png`, `C-pok-v10-430.png`.
