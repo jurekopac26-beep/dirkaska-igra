@@ -323,7 +323,26 @@ const UJ = (w = 'potem', st) => j.drsenjePovzetek.filter(x => !st || x.stopnja =
 // the flying start (tools/nova/v1-leteci.js): a variant's summary of a raw file, and its rows; the lap search on Bathurst
 const LET = (n, v) => need(RAW(n).povzetek.find(x => x.varianta === v), 'leteci ' + n + ' ' + v), LETR = (n, v) => RAW(n).vrstice.filter(x => x.varianta === v);
 const KI = () => RAW('krog-bathurst-iskanje');
-const H = { LET, LETR, KI, j, JB, JI, C, SIX, G, f, sg, rng, M, V, PP, PC, R, N, KR, K, KP, KRng, DI, D, DP, DRng, DSum, DAll, S3, S4, ZAV, TEZ, SKR, GUM, TK, TS, TPZ, TKR, PF, PFL, PV, TEK, W3, VARS, TRK, V3T, D3T, SK3, PZT, PZS, PZST, KRT, KN, KC, FLE, DRr, DR, DR3, DRR, POr, PO, POR, FLn, FLR, MOD, CL, KEY, PRg, PR, PRR, TB, T100, AT, RAW, SHn, SH, SHR, COEFn, COEF, COR, SURF, EQ,
+// the side let-off of the ABS at Nizka (17. 12.): the brake-in-a-turn runs before (f20e81d) and after (surovo/abs-nizka-pred, -po;
+// 9 cars, 80/130/160 km/h, 8 manoeuvres, 5 repeats, nova and cs at all three levels). AB the rows of one state (nova, Nizka, one
+// manoeuvre), ABM a field's mean over them, ABP the stopping distance after / before per car and speed (the mean of the 5 repeats),
+// ABK the controls: the rows outside nova + Nizka + a steering manoeuvre that are the very same before and after
+const ABK_ = (o) => [o.phys, o.assist, o.id, o.kmh, o.man, o.rep].join('|');
+const AB = (w, man, id, kmh) => RAW('abs-nizka-' + w).filter(o => o.phys === 'nova' && o.assist === 0 && o.man === man && (!id || o.id === id) && (!kmh || o.kmh === kmh));
+const ABM = (w, man, fld, id, kmh) => { const r = need(AB(w, man, id, kmh).length ? AB(w, man, id, kmh) : null, 'abs ' + [w, man, id, kmh].join(' ')); return r.reduce((a, o) => a + o[fld], 0) / r.length; };
+const ABP = (man) => { const ids = [...new Set(AB('po', man).map(o => o.id))], d = [];
+  for (const id of ids) for (const kmh of [80, 130, 160]) d.push({ id, kmh, v: (ABM('po', man, 'stop', id, kmh) / ABM('pred', man, 'stop', id, kmh) - 1) * 100 });
+  const mx = d.reduce((a, x) => x.v > a.v ? x : a), mn = d.reduce((a, x) => x.v < a.v ? x : a); return { povp: d.reduce((a, x) => a + x.v, 0) / d.length, mx, mn }; };
+const ABK = (sel) => { const P = new Map(RAW('abs-nizka-pred').map(o => [ABK_(o), JSON.stringify(o)])); const r = RAW('abs-nizka-po').filter(sel);
+  return { n: r.length, same: r.filter(o => P.get(ABK_(o)) === JSON.stringify(o)).length }; };
+const ABS0 = (w) => RAW('abs-nizka-' + w).filter(o => o.spin).length, ABN = (w) => RAW('abs-nizka-' + w).length;
+// the autopilot's laps at Nizka before / after the same change (tools/nova/v1-meritve.js --del krogi --stopnje 0; surovo/krogi-abs-nizka-*):
+// KAB a lap row of one state, KAD its game-profile row's field after minus before over the cars of a track, KAS a field's sum
+const KAB = (w, v, p) => need(RAW('krogi-abs-nizka-' + w).krogi.find(x => x.vozilo === v && x.proga === p), 'krogi abs ' + [w, v, p].join(' '));
+const KAV = (p) => RAW('krogi-abs-nizka-pred').krogi.filter(x => x.proga === p).map(x => x.vozilo);
+const KAD = (p, fld, sub = 'profilIgre') => KAV(p).map(v => KAB('po', v, p)[sub][fld] - KAB('pred', v, p)[sub][fld]);
+const KAS = (w, ps, fld) => [].concat(...ps.map(p => KAV(p).map(v => KAB(w, v, p).profilIgre[fld]))).reduce((a, x) => a + x, 0);
+const H = { KAB, KAV, KAD, KAS, AB, ABM, ABP, ABK, ABS0, ABN, LET, LETR, KI, j, JB, JI, C, SIX, G, f, sg, rng, M, V, PP, PC, R, N, KR, K, KP, KRng, DI, D, DP, DRng, DSum, DAll, S3, S4, ZAV, TEZ, SKR, GUM, TK, TS, TPZ, TKR, PF, PFL, PV, TEK, W3, VARS, TRK, V3T, D3T, SK3, PZT, PZS, PZST, KRT, KN, KC, FLE, DRr, DR, DR3, DRR, POr, PO, POR, FLn, FLR, MOD, CL, KEY, PRg, PR, PRR, TB, T100, AT, RAW, SHn, SH, SHR, COEFn, COEF, COR, SURF, EQ,
   NV1, NV1A, LN, BAND, deg, span, CLS, DRV, ASSIST, SLIDE, CARS, CSVN, DRS, KLv, KLd, DZn, DZ, DZR, UJ, DCH, DCHR, ISTI, ZMAG, DOT, DOTT, SKF, RQ, ST0, need };
 const ev = (e) => new Function(...Object.keys(H), 'return (' + e + ');')(...Object.values(H));
 
