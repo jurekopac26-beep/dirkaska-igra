@@ -1134,6 +1134,12 @@
   let dolQuiet = false;   // (closed by the menu itself, hide/showNow: no new screen drawn under it)
   const dolShut = () => { dolQuiet = true; try { DO().close(true); } finally { dolQuiet = false; } };
   const dolCan = () => { const v = DO() && G.kariera && G.kariera(); return v && v.atlas ? v : null; };
+  // the map's places with a menu of their own (17. 12.): CIRCUIT and OPEN ROADS their sheets, GARAGE the garage; the map closes, their ‹ opens it again
+  function atlasActs() {
+    const A = window.MenuAtlas; if (!A || !A.on) return;
+    const sh = (a) => (c) => { c.close(); act(a, null); };
+    A.on('circuit', sh('kkrog')); A.on('openroads', sh('kcesta')); A.on('garage', sh('garage'));
+  }
   function dolina(izid) {
     const D = DO(), v = dolCan(); if (!D || !v || !app) return false;
     if (izOpen()) IZ().close(true);
@@ -1146,6 +1152,7 @@
       close: () => { if (!started && NZ()) NZ().drop('dolina'); if (!dolQuiet && app && app.isConnected && screen === 'title') render(true); },
     });
     if (ok === false) return false;
+    atlasActs();
     if (izid && G.karieraIzid) G.karieraIzid(true);   // (shown once)
     if (NZ()) NZ().push('dolina', () => { if (dolOpen()) DO().close(true); });
     return true;
@@ -1490,7 +1497,8 @@
   }
   /* ---------------- CIRCUIT (js/kariera.js krogView; maketa P862 v19l): its cards and cups in a list, an event's sheet with its tabs info and
      Tracks, the difficulty a cup asks before its start; the start through G.karieraStart(id, diff) ---------------- */
-  let kkSel = null, kkTab = 'info', kkDiff = null;   // (the event open, its tab, the difficulty picked: null the event's own)
+  let kkSel = null, kkTab = 'info', kkDiff = null, kkKat = 'krog';   // (kkKat: 'krog' CIRCUIT, 'cesta' OPEN ROADS, 17. 12.)
+  const kkV = () => { const v = G.kariera && G.kariera(); return v ? v[kkKat] : null; };   // (the event open, its tab, the difficulty picked: null the event's own)
   const kkTr = (id) => { const t = trackById(id); return { name: t ? t.name : id, country: t ? countryOf(t) : '' }; };
   const kkFlag = (c) => { const u = flagUrl(c); return u ? '<img class="kk-fl" src="' + u + '" alt="" aria-hidden="true">' : ''; };
   function kkShape(id) {   // the track's outline (menu-izbor.js card()): the lap's icon
@@ -1538,11 +1546,11 @@
         kkWx(d.vreme) + '</span>' + kkShape(d.track) + '</li>'; }).join('') + '</ol>';
   }
   function krogSheet() {
-    const v = G.kariera && G.kariera(), k = v && v.krog; if (!k) return '';
-    const e = kkSel && k.dogodki.find(x => x.id === kkSel);
-    let h = '<div class="sheet-bg" data-act="close-sheet"><div class="sheet kpot krog" role="dialog" aria-label="CIRCUIT">';
-    if (!e) {
-      h += '<h2>CIRCUIT' + moneyPill() + '</h2><div class="kp-prog"><b>' + k.pokali + ' cups · ' + k.proge + ' tracks · progress ' + k.zvezdice.procent + ' %</b><span class="bar"><b style="width:' + k.zvezdice.procent + '%"></b></span><small>★ ' + num(k.zvezdice.done) + ' / ' + num(k.zvezdice.max) + '</small></div>';
+    const k = kkV(); if (!k) return '';
+    const e = kkSel && k.dogodki.find(x => x.id === kkSel), ttl = kkKat === 'cesta' ? 'OPEN ROADS' : 'CIRCUIT';
+    let h = '<div class="sheet-bg" data-act="close-sheet"><div class="sheet kpot krog' + (kkKat === 'cesta' ? ' cesta' : '') + '" role="dialog" aria-label="' + ttl + '">';
+    if (!e) {   // (its ‹: back to the career's map, 17. 12.)
+      h += '<h2><button class="kk-back" data-act="kkatlas" aria-label="Back to the map">‹</button>' + ttl + moneyPill() + '</h2><div class="kp-prog"><b>' + k.pokali + ' cups · ' + k.proge + ' tracks · ' + (kkKat === 'cesta' ? k.dirk + ' races' : 'progress ' + k.zvezdice.procent + ' %') + '</b><span class="bar"><b style="width:' + k.zvezdice.procent + '%"></b></span><small>★ ' + num(k.zvezdice.done) + ' / ' + num(k.zvezdice.max) + '</small></div>';
       h += '<div class="kk-list">' + k.dogodki.map(kkCard).join('') + '</div><div class="row"><button class="go" data-act="close-sheet">Done</button></div>';
     } else {
       h += '<h2><button class="kk-back" data-act="kkev:" aria-label="Back">‹</button>' + esc(e.kind === 'pokal' ? e.en.name : kkTr(e.tracks[0]).name) + '</h2>';
@@ -2264,11 +2272,12 @@
       case 'garage': carFrom = true; G.act('menu-garage'); break;   // (the garage, garaza.html; its back and its Izberi progo: this step again, game.js garageBack)
       case 'credits': sheet = creditsSheet; render(true); break;
       case 'kpot': if (dolina()) break; kStage = 0; sheet = karieraSheet; render(true); break;   // (the career's path: the valley, else the hub, js/kariera.js)
-      case 'kkrog': kkSel = null; kkTab = 'info'; kkDiff = null; sheet = krogSheet; render(true); break;   // (CIRCUIT)
+      case 'kkrog': case 'kcesta': kkKat = k === 'kcesta' ? 'cesta' : 'krog'; kkSel = v || null; kkTab = 'info'; kkDiff = null; sheet = krogSheet; render(true); break;   // (CIRCUIT, OPEN ROADS)
+      case 'kkatlas': kkSel = null; sheet = null; if (!dolina()) render(true); break;   // (‹ of CIRCUIT and OPEN ROADS: the career's map; without it the title)
       case 'kkev': kkSel = v || null; if (v && G.karieraVreme) G.karieraVreme(v); kkTab = 'info'; kkDiff = null; render(true); { const l = $('.sheet.krog', app); if (l) l.scrollTop = 0; } break;
       case 'kktab': kkTab = v === 'proge' ? 'proge' : 'info'; render(true); break;
       case 'kkdiff': kkDiff = Math.max(0, Math.min(3, +v || 0)); render(true); break;
-      case 'kkgo': { const k = (G.kariera() || {}).krog, e = k && k.dogodki.find(x => x.id === v); if (!e) break;
+      case 'kkgo': { const kv = kkV(), e = kv && kv.dogodki.find(x => x.id === v); if (!e) break;
         if (G.karieraStart(v, e.izbiraDiff ? (kkDiff == null ? e.diff : kkDiff) : undefined)) { sheet = null; render(true); } break; }   // (locked: the game's toast says why)
       case 'kstage': kStage = +v || 0; render(true); { const l = $('.sheet.kpot', app); if (l) l.scrollTop = 0; } break;
       case 'kcup': if (el.getAttribute('aria-disabled') === 'true') { G.karieraStart(v); break; } if (G.karieraStart(v)) { sheet = null; render(true); } break;   // (locked: the game's toast says why; started: the race)

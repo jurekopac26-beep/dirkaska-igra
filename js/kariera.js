@@ -271,7 +271,7 @@
     // a threshold at most the stars of the stages before without their class cups (a small or odd set of tracks: every stage can open)
     const pragovi = PRAG.map((x, i) => Math.min(x, zv.slice(0, i).reduce((a, b) => a + b, 0)));   // (Matej 9. 12.: 9/20/33/46, not scaled)
     const nagrade = {}; for (const k in NAGRADE) nagrade[k] = skaliraj(NAGRADE[k], faktor);
-    return { stopnje, pokali, razredi, posamezne, vse, max, pragovi, dirk, faktor, nagrade, krog: krogPot(T, L) };
+    return { stopnje, pokali, razredi, posamezne, vse, max, pragovi, dirk, faktor, nagrade, krog: krogPot(T, L), cesta: cestaPot(T, L) };
   }
   // the final (kariera-7, option 1): circuits shorter than DOLGA, one continent after another (the longest of each first), FINALE_N of them
   function finale(T, L) {
@@ -312,7 +312,7 @@
      (career.pot.pokali: the best place of every event); a cup in progress is the game's championship (its rounds) ---- */
   const KATEGORIJE = [
     { id: 'circuit', name: 'CIRCUIT', on: true },
-    { id: 'open', name: 'OPEN ROADS', on: false, tracks: ['hakone', 'livorno', 'pikes', 'nring'] },
+    { id: 'open', name: 'OPEN ROADS', on: true },
     { id: 'street', name: 'STREET RACE', on: false, tracks: ['hiva'] },
   ];
   const KROG_POKALI = [
@@ -323,6 +323,17 @@
     { id: 'k-electric', name: 'Electric Cup', ai: 0.6, cat: 'elektricni', tracks: ['zandvoort', 'sepang', 'montreal', 'bathurst'] },
     { id: 'k-world', name: 'World Cup', svet: true, need: ['k-asia', 'k-america', 'k-europe'], tracks: null },   // (null: every CIRCUIT track)
   ];
+  /* ---- OPEN ROADS (17. 12., maketa makete-p858/openroads): five cups on the open roads, every race one run from one end to the other (the game runs
+     an open road once: no laps), in the mock-up's order (Europe: Nürburg the 3rd, Livorno the last; both in World too); no cards. The Hill Climb Cup:
+     a time trial (its medals). The frozen tracks never (test, pending) ---- */
+  const CESTA_POKALI = [
+    { id: 'o-europe', name: 'Europe & Caucasus Cup', ai: 0.2, tracks: ['balea', 'izoard', 'nring', 'kotor', 'llogara', 'trebevic', 'krasnahorka', 'sacalobra', 'portomoniz', 'koli', 'gudauri', 'tatev', 'livorno'] },
+    { id: 'o-asia', name: 'Asia-Pacific Cup', ai: 0, tracks: ['medeu', 'hakone', 'tianmen', 'mapileng', 'isuna', 'ella', 'koror', 'savusavu', 'vaoala'] },
+    { id: 'o-america', name: 'Americas & Africa Cup', ai: 0.2, tracks: ['pikes', 'caracoles', 'cusco', 'rastro', 'portobelo', 'ujarras', 'canaries', 'chapman', 'kanaba', 'ngorongoro', 'isalo', 'chamarel', 'santoantao', 'ghoufi', 'giza', 'killar'] },
+    { id: 'o-climb', name: 'Hill Climb Cup', ai: 0.4, tt: true, tracks: ['pikes', 'katu', 'balea', 'tianmen', 'caracoles', 'tatev'] },
+    { id: 'o-world', name: 'World Cup', svet: true, need: ['o-europe', 'o-asia', 'o-america'], tracks: ['nring', 'livorno', 'hakone', 'pikes'] },
+  ];
+  const CESTA_PROGE = [...new Set([].concat(...CESTA_POKALI.map(c => c.tracks)))];
   const KROG_PROGE = [...new Set([].concat(...KROG_POKALI.filter(c => c.tracks).map(c => c.tracks)))];
   const KROG_TT = ['bathurst', 'pembrey', 'zandvoort', 'kagerod', 'sepang', 'envalira'];   // (where they race against the clock: a time trial card)
   const KROG_ZV = [10, 8, 7, 6, 5, 4, 3, 2, 1], KROG_ZVW = [20, 16, 14, 12, 10, 8, 6, 4, 2];
@@ -335,7 +346,7 @@
   const KROG_KROGI = (len) => Math.max(3, Math.min(10, Math.round(17 / len)));
   // 17. 12.: the rivals' pace by the cup at the same chosen difficulty: Asia < America < Europe < Electric < World (KROG_POKALI ai, a share of
   // a level; World one level higher, at most 3). The race's AI level (Core.Race opts.aiLevel 0..3, continuous); a card: the difficulty itself
-  const krogAI = (cup, diff) => { const d = Math.max(0, Math.min(3, Number.isInteger(diff) ? diff : KROG_DIFF)), c = KROG_POKALI.find(x => x.id === cup);
+  const krogAI = (cup, diff) => { const d = Math.max(0, Math.min(3, Number.isInteger(diff) ? diff : KROG_DIFF)), c = KROG_POKALI.find(x => x.id === cup) || CESTA_POKALI.find(x => x.id === cup);
     return !c ? Math.min(2, d) : c.svet ? Math.min(3, d + 1) : Math.min(2, d) + (c.ai || 0); };
   // 17. 12.: a race's weather, fixed: a cup's at its start by the seed (the cup's id and the round), a card's when it is opened (the game rolls it).
   // rainP: the track's chance of rain (def.rainP, else 0.35). 'suho' | 'dez'
@@ -385,7 +396,25 @@
     for (const c of pokali) if (!red.includes(c)) red.push(c);   // (World last; a cup whose place a short list has not reached)
     red.filter(x => !x.zv).forEach((k, j) => { k.prag = KROG_PRAGOVI[Math.min(j, KROG_PRAGOVI.length - 1)]; });   // (the stars a card needs, in the list's order)
     const vse = pokali.concat(kart), max = pokali.reduce((a, c) => a + c.zv[0], 0) + kart.length * 3;
-    return { kategorije: KATEGORIJE.map(k => Object.assign({}, k, { tracks: k.id === 'circuit' ? proge.slice() : (k.tracks || []).slice() })), pokali, kartice: kart, red: red.map(x => x.id), vse, max };
+    return { kategorije: KATEGORIJE.map(k => Object.assign({}, k, { tracks: k.id === 'circuit' ? proge.slice() : k.id === 'open' ? CESTA_PROGE.filter(id => byId.has(id)) : (k.tracks || []).slice() })), pokali, kartice: kart, red: red.map(x => x.id), vse, max };
+  }
+
+  // OPEN ROADS: the same shape as CIRCUIT's (krogPot), its cups only (kat 'open'); a track not in the game (or frozen) left out
+  function cestaPot(T, L) {
+    const byId = new Map(T.filter(d => !d.test && !d.pending).map(d => [d.id, d]));
+    const pokali = CESTA_POKALI.map(c => {
+      const tr = c.tracks.filter(id => byId.has(id)), W = !!c.svet, krogi = tr.map(() => 1);
+      const km = Math.round(tr.reduce((a, id) => a + L.get(id), 0) * 100) / 100;
+      const o = { id: c.id, krog: true, kat: 'open', kind: 'pokal', vrsta: c.tt ? 'tt' : 'cesta', stopnja: 1, diff: W ? KROG_DIFF_W : KROG_DIFF, n: c.tt ? 0 : KROG_VOZNIKOV - 1, tracks: tr, krogi,
+        boks: tr.map(() => false), brezBoksov: tr.map(() => true), kmKrog: tr.map(id => Math.round(L.get(id) * 100) / 100), km, zv: (W ? KROG_ZVW : KROG_ZV).slice(),
+        nagrada: r500((6000 + 55 * km) * (W ? 1.6 : 1)), name: c.name, en: { name: c.name } };
+      o.vreme = tr.map((id, j) => vreme(c.id, j, byId.get(id).rainP));
+      o.ai = c.ai || 0;
+      if (c.need) o.need = c.need.slice();
+      return o;
+    }).filter(c => c.tracks.length);
+    const proge = CESTA_PROGE.filter(id => byId.has(id)), max = pokali.reduce((a, c) => a + c.zv[0], 0);
+    return { kategorije: [], pokali, kartice: [], proge, red: pokali.map(x => x.id), vse: pokali, max };
   }
 
   /* ---- the saved state: career.pot = { stopnja, pokali: { event id: the best place (Atlas: every event's, not only the cups') }, cilji: { id: true },
@@ -447,12 +476,12 @@
     const open = x.stopnja <= s && (x.vrsta !== 'razred' || (cats || []).includes(x.cat));
     return { stanje: !open ? 'zaklenjen' : z >= 1 ? 'osvojen' : 'odprt', best, zvezdice: z };
   }
-  const krogZv = (p, P) => P.krog ? P.krog.vse.reduce((a, x) => a + zvezdice(x, p.pokali[x.id] || 0), 0) : 0;   // (CIRCUIT's stars: the thresholds)
-  function stanje(potS, cup, P, cats) { const p = cistaPot(potS); return stanjeS(cup && cup.krog ? Object.assign({}, p, { krogZv: krogZv(p, P) }) : p, cup, odprta(p, P), cats); }
+  const krogZv = (p, P, kat) => { const K = kat === 'open' ? P.cesta : P.krog; return K ? K.vse.reduce((a, x) => a + zvezdice(x, p.pokali[x.id] || 0), 0) : 0; };   // (CIRCUIT's stars, or OPEN ROADS': the thresholds)
+  function stanje(potS, cup, P, cats) { const p = cistaPot(potS); return stanjeS(cup && cup.krog ? Object.assign({}, p, { krogZv: krogZv(p, P, cup.kat) }) : p, cup, odprta(p, P), cats); }
 
   /* ---- the rewards. Each function gives { career: the new career, nagrade: [{ id, name, en, amount }] }: the game pays the amounts (its
      careerPay, so the earnings and the garage's wallet follow) and saves the career. Pure ---- */
-  const cupOf = (P, id) => P.vse.find(c => c.id === id) || (P.krog && P.krog.vse.find(c => c.id === id)) || null;
+  const cupOf = (P, id) => P.vse.find(c => c.id === id) || (P.krog && P.krog.vse.find(c => c.id === id)) || (P.cesta && P.cesta.vse.find(c => c.id === id)) || null;
   // (an ice track, in no cup: the stage of its single race)
   // (a track's stage: its own cup's, else its first single race's (PRVENSTVA: a leftover), the final last)
   const stopnjaOf = (P, trackId) => { const ima = x => x.tracks.includes(trackId) && x.stopnja >= 1, c = P.pokali.find(x => ima(x) && x.vrsta !== 'finale') || (P.posamezne || []).find(ima) || P.pokali.find(ima); return c ? c.stopnja : 0; };
@@ -503,9 +532,9 @@
   // CIRCUIT's view (krog): the categories, the stars (done, max, the share in %), the events in the list's order (the cups among the cards,
   // World last), each with its rounds (track, laps, km, the pit: 'obvezen' | 'brez' | 'zelja'), its state and its button: tek = { id, done } the
   // cup the game is racing (its championship: the rounds driven), else none
-  function krogView(p, P, cats, tek, wx) {
-    const K = P.krog; if (!K) return null;
-    const own = cats || [], z = krogZv(p, P), pz = Object.assign({}, p, { krogZv: z });
+  function krogView(p, P, cats, tek, wx, kat) {
+    const K = kat === 'open' ? P.cesta : P.krog; if (!K) return null;
+    const own = cats || [], z = krogZv(p, P, kat), pz = Object.assign({}, p, { krogZv: z });
     const ev = K.red.map(id => {
       const x = K.vse.find(e => e.id === id), st = stanjeS(pz, x, 1, own), n = x.tracks.length;
       const vr = tek && tek.id === x.id && Array.isArray(tek.wx) ? tek.wx : x.vreme || (wx && wx[x.id] ? [wx[x.id]] : []);   // (the weather: the cup being raced its own, a card's once opened)
@@ -526,8 +555,8 @@
         : st.best >= 1 ? { tip: 'znova', text: 'ZNOVA · ' + kmf(x.km) + ' km', en: 'AGAIN · ' + kmf(x.km) + ' km' } : { tip: 'start', text: 'START · ' + kmf(x.km) + ' km', en: 'START · ' + kmf(x.km) + ' km' };
       return o;
     });
-    return { kategorije: K.kategorije.map(k => ({ id: k.id, name: k.name, on: k.on, proge: k.tracks.length })), tezavnosti: KROG_TEZAVNOSTI.map(t => Object.assign({}, t)), zvezdice: { done: z, max: K.max, procent: K.max ? Math.round(100 * z / K.max) : 0 },
-      pokali: ev.filter(e => e.zv).length, proge: K.kartice.length, dogodki: ev };
+    return { kat: kat === 'open' ? 'open' : 'circuit', kategorije: P.krog.kategorije.map(k => ({ id: k.id, name: k.name, on: k.on, proge: k.tracks.length })), tezavnosti: KROG_TEZAVNOSTI.map(t => Object.assign({}, t)), zvezdice: { done: z, max: K.max, procent: K.max ? Math.round(100 * z / K.max) : 0 },
+      pokali: ev.filter(e => e.zv).length, proge: K.proge ? K.proge.length : K.kartice.length, dirk: ev.filter(e => e.zv).reduce((a, e) => a + e.tracks.length, 0), dogodki: ev };
   }
   function view(car, P, cats, tek, wx) {
     const c = isObj(car) ? car : {}, p = cistaPot(c.pot), s = odprta(p, P), own = cats || [];
@@ -547,11 +576,12 @@
       prve: p.prve.length,
       atlas: { stopnje, zvezdice: z, max: P.max || 0, pragovi: pr.slice(), avti: (c.cars || []).length },
       krog: krogView(p, P, own, tek, wx),
+      cesta: krogView(p, P, own, tek, wx, 'open'),
     };
   }
 
   const api = { ODLOCITVE, STOPNJE, MEJE, DOLGA, NAJVEC, PRVENSTVA, LEGENDE, FINALE_N, ODKLEP, RAZRED_N, RAZRED_KM, NAGRADE, AVTO_STOPNJE,
-    VELIKOST, PRAG, ZVEZDICE, DIRK_REF, RAZRED_RED, VRSTE_POS, KATEGORIJE, KROG_POKALI, KROG_PROGE, KROG_TT, KROG_ZV, KROG_ZVW, KROG_VOZNIKOV, KROG_HITROST, KROG_PRAGOVI, KROG_TEZAVNOSTI, KROG_KROGI, krogAI, vreme, kmf, prevedi, prava, vrsta, km, celina, stopnjaProge, pot, novo, novaPot, migrate, odprta, stanje, zvezdice, kovanci,
+    VELIKOST, PRAG, ZVEZDICE, DIRK_REF, RAZRED_RED, VRSTE_POS, KATEGORIJE, KROG_POKALI, KROG_PROGE, KROG_TT, KROG_ZV, KROG_ZVW, KROG_VOZNIKOV, KROG_HITROST, KROG_PRAGOVI, KROG_TEZAVNOSTI, KROG_KROGI, CESTA_POKALI, CESTA_PROGE, krogAI, vreme, kmf, prevedi, prava, vrsta, km, celina, stopnjaProge, pot, novo, novaPot, migrate, odprta, stanje, zvezdice, kovanci,
     poPokalu, poDogodku: poPokalu, poDirki, view };
   if (typeof window !== 'undefined') window.Kariera = api;
   if (typeof module !== 'undefined') module.exports = api;

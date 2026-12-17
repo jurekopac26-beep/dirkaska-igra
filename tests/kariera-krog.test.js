@@ -14,8 +14,8 @@ const P = K.pot(C.TRACKS, C.CATS), R = P.krog;
 
 check('22 CIRCUIT tracks, all in the game, none frozen (test, pending)', K.KROG_PROGE.length === 22 && !K.KROG_PROGE.includes('nring') && K.KROG_PROGE.every(id => byId.has(id) && !byId.get(id).test && !byId.get(id).pending));
 check('Hakone, Livorno, Pikes, Nordschleife: OPEN ROADS; Hiva: STREET RACE (not CIRCUIT)', ['hakone', 'livorno', 'pikes', 'nring', 'hiva'].every(id => !K.KROG_PROGE.includes(id))
-  && R.kategorije.find(k => k.id === 'open').tracks.join() === 'hakone,livorno,pikes,nring' && R.kategorije.find(k => k.id === 'street').tracks.join() === 'hiva');
-check('only CIRCUIT is on', R.kategorije.filter(k => k.on).map(k => k.id).join() === 'circuit');
+  && ['hakone', 'livorno', 'pikes', 'nring'].every(id => R.kategorije.find(k => k.id === 'open').tracks.includes(id)) && R.kategorije.find(k => k.id === 'street').tracks.join() === 'hiva');
+check('CIRCUIT and OPEN ROADS are on', R.kategorije.filter(k => k.on).map(k => k.id).join() === 'circuit,open');
 check('5 cups', R.pokali.map(c => c.id).join() === 'k-asia,k-america,k-europe,k-electric,k-world');
 check('World: all 22 tracks; the cups\' tracks together: the 22; no Nordschleife in a cup', R.pokali.find(c => c.id === 'k-world').tracks.length === 22 && R.pokali.every(c => !c.tracks.includes('nring'))
   && new Set(R.pokali.filter(c => c.id !== 'k-world').flatMap(c => c.tracks)).size === 22);
@@ -85,6 +85,21 @@ check('an older save: Spa\'s place to its card, Bathurst\'s time trial to its ca
 check('the old places stay, the save not changed in place', m.pot.pokali['e2-dirka-spa'] === 2 && m.pot.stopnja === 3 && !old.pot.pokali['k-dirka-spa'] && m.money === 5);
 check('migrate twice: the same', JSON.stringify(K.migrate(m)) === JSON.stringify(m));
 check('a v1 save still migrates', K.migrate({ v: 1, on: true, money: 1 }).v === 2);
+
+// OPEN ROADS (17. 12., maketa makete-p858/openroads): 5 cups, 39 tracks, 48 races, one run each; Europe: Nürburg the 3rd, Livorno the last
+{
+  const O = P.cesta, cup = (id) => O.pokali.find(c => c.id === id), oe = cup('o-europe');
+  check('OPEN ROADS: 5 cups, 39 tracks, 48 races, all in the game, none frozen', O.pokali.map(c => c.id).join() === 'o-europe,o-asia,o-america,o-climb,o-world' && O.proge.length === 39
+    && O.pokali.reduce((a, c) => a + c.tracks.length, 0) === 48 && O.proge.every(id => byId.has(id) && !byId.get(id).test && !byId.get(id).pending && byId.get(id).open || ['nring', 'livorno', 'hakone'].includes(id)), O.proge.length + '');
+  check('OPEN ROADS Europe: Nürburg the 3rd, Livorno the last; World: Nürburg, Livorno, Hakone, Pikes', oe.tracks[2] === 'nring' && oe.tracks[oe.tracks.length - 1] === 'livorno'
+    && cup('o-world').tracks.join() === 'nring,livorno,hakone,pikes', oe.tracks.join());
+  check('OPEN ROADS: one run a race (no laps on an open road), no pits; Hill Climb a time trial; World after the three', O.pokali.every(c => c.krogi.every(l => l === 1) && c.boks.every(b => !b))
+    && cup('o-climb').vrsta === 'tt' && cup('o-climb').n === 0 && cup('o-world').need.join() === 'o-europe,o-asia,o-america');
+  const v = K.view({ on: true, pot: K.novaPot() }, P, []).cesta;
+  check('OPEN ROADS view: 5 cups, World locked, the rest open, a START each', v && v.kat === 'open' && v.pokali === 5 && v.proge === 39 && v.dirk === 48 && v.dogodki.find(e => e.id === 'o-world').stanje === 'zaklenjen'
+    && v.dogodki.filter(e => e.id !== 'o-world').every(e => e.stanje === 'odprt' && e.gumb.tip === 'start'));
+  check('OPEN ROADS: the rivals\' pace by the cup', K.krogAI('o-asia', 1) < K.krogAI('o-europe', 1) && K.krogAI('o-world', 1) === 2);
+}
 
 // the rivals' pace in Core (Race opts.aiLevel): without it DIFF as ever; with it rising with the level, over težka for the World cup
 {
