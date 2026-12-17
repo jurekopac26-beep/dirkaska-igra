@@ -47,14 +47,14 @@ check('the three modules load (AtlasSvet, AtlasElementi, MenuAtlas)', !!(T3 && S
 
 /* ---- 1. the places ---- */
 const ids = S.PLACES.map(p => p.id);
-check('19 places, each id once', ids.length === 19 && new Set(ids).size === 19, ids.join(','));
+check('11 places (17. 12.), each id once', ids.length === 11 && new Set(ids).size === 11, ids.join(','));
 check('every place inside the plan\'s picture (1920 × 1080)', S.PLACES.every(p => p.u >= 0 && p.u <= 1920 && p.v >= 0 && p.v <= 1080), S.PLACES.filter(p => !(p.u >= 0 && p.u <= 1920 && p.v >= 0 && p.v <= 1080)).map(p => p.id).join());
 check('every place has what is built there (k)', S.PLACES.every(p => typeof p.k === 'string' && p.k));
 const near = []; for (let i = 0; i < S.PLACES.length; i++) for (let j = i + 1; j < S.PLACES.length; j++) { const a = S.PLACES[i], b = S.PLACES[j]; if (Math.hypot(a.u - b.u, a.v - b.v) < 60) near.push(a.id + '/' + b.id); }
 check('no two places on top of each other (60 px apart in the plan)', !near.length, near.join());
 check('at(id): the place, null for an unknown one', S.at('circuit') && S.at('circuit').id === 'circuit' && S.at('nikjer') === null);
 const caps = Z.CAPS || [];
-check('18 capsules, each on a place of the world', caps.length === 18 && caps.every(c => S.at(c.id)), caps.filter(c => !S.at(c.id)).map(c => c.id).join());
+check('10 capsules (17. 12.), each on a place of the world', caps.length === 10 && caps.every(c => S.at(c.id)), caps.filter(c => !S.at(c.id)).map(c => c.id).join());
 check('each capsule once; a name, an icon and its colour', new Set(caps.map(c => c.id)).size === caps.length && caps.every(c => c.name && c.i && /^#[0-9a-f]{6}$/i.test(c.c)));
 check('the capsules\' names in English capitals, no comma (places only)', caps.every(c => c.name === c.name.toUpperCase() && !c.name.includes(',')));
 check('the dioramas (AtlasElementi.IDS) each on a place', E.IDS.length >= 10 && E.IDS.every(id => S.at(id)), E.IDS.filter(id => !S.at(id)).join(','));
@@ -65,8 +65,9 @@ const novo = () => K.novo({ on: true, money: 0 });
 let v = K.view(novo(), P, []);
 const st = v.atlas.stopnje, stc = caps.filter(c => c.w === 'st');
 check('the path has 5 stages, numbered 1..5', st.length === 5 && st.every((s, i) => s.n === i + 1), st.map(s => s.n).join());
-check('the stage capsules: CLUB, NATIONAL, ELITE, ATLAS CUP on stages 2, 3, 4, 5', stc.map(c => c.id + ':' + c.n).join() === 'club:2,national:3,elite:4,atlascup:5', stc.map(c => c.id + ':' + c.n).join());
-check('every stage capsule\'s stage exists', stc.every(c => st[c.n - 1]));
+check('no stage capsules (17. 12.: CLUB, NATIONAL, ELITE, ATLAS CUP off the map)', stc.length === 0, stc.map(c => c.id).join());
+check('every stage\'s events reachable through a category capsule', st.every(s => s.dogodki.every(e => caps.some(c => c.w === 'kat' && c.id === S.kategorija(e, C.TRACKS)))));
+check('the 8 places off the map (17. 12.)', ['airfield', 'trophies', 'train', 'guestcars', 'club', 'national', 'elite', 'atlascup'].every(id => !S.at(id) && !caps.some(c => c.id === id) && !E.IDS.includes(id) && !(E.NEAR || []).includes(id)));
 const pr = v.atlas.pragovi;
 check('the thresholds: one a stage, from 0, rising', pr.length === 5 && pr[0] === 0 && pr.every((x, i) => !i || x > pr[i - 1]), pr.join('/'));
 check('the thresholds as Matej 9. 12. (9/20/33/46: the game\'s own, MenuAtlas.PRAGI null)', Z.PRAGI === null && K.PRAG.join('/') === '0/9/20/33/46', K.PRAG.join('/'));
@@ -130,7 +131,7 @@ const ser = R.find(r => r.c !== 'hw' && pl2(r, 'openroads'));   // (by where it 
 function pl2(r, id) { const pl = S.at(id); return pl && d2(end(r), [pl.u, pl.v]) < 20; }
 check('the serpentine ends at OPEN ROADS\' top, with hairpins (≥ 6 turns)', ser && turns(ser.p) >= 6, ser && turns(ser.p) + ' turns');
 function turns(p) { let t = 0; for (let i = 1; i < p.length - 1; i++) { const a = Math.atan2(p[i][1] - p[i - 1][1], p[i][0] - p[i - 1][0]), b = Math.atan2(p[i + 1][1] - p[i][1], p[i + 1][0] - p[i][0]); let d = Math.abs(b - a); if (d > Math.PI) d = 2 * Math.PI - d; if (d > Math.PI / 2) t++; } return t; }
-check('the circuit: a closed loop round the national arena', own.LOOP && own.LOOP.length >= 8 && (() => { const u = own.LOOP.map(q => q[0]), vv = own.LOOP.map(q => q[1]), a = S.at('national'); return Math.min(...u) < a.u && Math.max(...u) > a.u; })());
+check('the circuit: a closed loop by CIRCUIT', own.LOOP && own.LOOP.length >= 8 && (() => { const u = own.LOOP.map(q => q[0]), vv = own.LOOP.map(q => q[1]), a = S.at('circuit'); return Math.min(...u) < a.u && Math.max(...u) > a.u; })());
 check('roundabouts chosen (KRIZISCE \'krog\', Matej 5. 12.)', S.KRIZISCE === 'krog', S.KRIZISCE);
 
 /* ---- 6. the build ---- */
@@ -175,7 +176,7 @@ check('the close view loads (AtlasBlizu.build)', !!(B && typeof B.build === 'fun
 if (B) {
   const huts = E.IDS.filter(id => !NEAR.includes(id)), only = NEAR.filter(id => !E.IDS.includes(id));
   check('no close view for the huts or an unknown place (null)', huts.length >= 1 && huts.every(id => B.build(T3, id) === null) && B.build(T3, 'nowhere') === null, huts.join());
-  check('the close views (NEAR): each lot on the map, and AIRFIELD and TRUCK DEPOT (behind their windows, #1573) not on the map', LOTS.every(id => NEAR.includes(id)) && ['airfield', 'truck'].every(id => only.includes(id)), only.join());
+  check('the close views (NEAR): each lot on the map, and TRUCK DEPOT (behind its window, #1573) not on the map', LOTS.every(id => NEAR.includes(id)) && only.join() === 'truck', only.join());
   const W = 1920, H = 1080, box = { x0: 0, y0: 118, x1: 1450, y1: 1072 }, bw = box.x1 - box.x0, bh = box.y1 - box.y0, rows = [];
   for (const id of NEAR) {
     let nv = null, e = null;
@@ -205,7 +206,7 @@ if (B) {
     rows.push(r);
   }
   const bad7 = (f) => rows.filter(r => !f(r)).map(r => r.id + (r.err ? ' ' + r.err : '')).join() || '';
-  check('each close view builds without an error (' + NEAR.length + ')', NEAR.length >= 10 && rows.every(r => r.ok), bad7(r => r.ok));
+  check('each close view builds without an error (' + NEAR.length + ')', NEAR.length >= 8 && rows.every(r => r.ok), bad7(r => r.ok));
   // (light B, 13. 12.: the sun and the sky's direction each cast a shadow; the picture averaged over opt.n frames, 6 draw calls a frame, then 1)
   const okB = (r) => r.meshes === 2 && r.sun === 2 && r.prog;
   check('each close view: the diorama and the lawn (2 meshes), the sun and the sky casting shadows (6 draw calls a frame, at most 100 frames, then 1)', rows.every(okB), bad7(okB));
