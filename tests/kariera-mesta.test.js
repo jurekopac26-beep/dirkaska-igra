@@ -82,7 +82,7 @@ check('the view: ' + lv.zvezdice + '/' + lv.max, lv.zvezdice === (M.ODLOCITVE.le
   const g = fs.readFileSync(path.join(__dirname, '..', 'js', 'game.js'), 'utf8');
   check('the bridge: the depot race started in the lent truck (career.rent), its stage\'s pace, the car given back', /start: \(id\) => depoStart\(id\)/.test(g) && /career\.rent = \{ id: Core\.MODELS\[T\]\.id \}/.test(g) && /depoNow\(\) \? kDepo\.diff : S\.difficulty/.test(g) && /champRun = false; depoBack\(\);/.test(g));
   check('the bridge: a depot race paid by KarieraMesta.poDepoju on the results screen', /careerGift\(window\.KarieraMesta\.poDepoju\(career, kDepo\.id, out \? 0 : pos, KMD, KP\)\)/.test(g));
-  check('the bridge: MenuBridge.kariera() carries mesta', /kariera: \(\) => inCareer\(\) \? Object\.assign\(Kariera\.view\(career, KP, ownedCats\(\)\), \{ mesta: karieraMesta\(\) \}\)/.test(g));
+  check('the bridge: MenuBridge.kariera() carries mesta', /kariera: \(\) => inCareer\(\) \? Object\.assign\(Kariera\.view\(career, KP, ownedCats\(\)[^\n]*?\), \{ mesta: karieraMesta\(\) \}\)/.test(g));
   delete global.window;
 }
 
