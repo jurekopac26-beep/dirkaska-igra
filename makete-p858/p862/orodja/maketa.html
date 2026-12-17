@@ -157,6 +157,7 @@ body{color:var(--ink);font:16px/1.4 Inter,system-ui,sans-serif;overflow-x:clip}
 .rows li.nx{background:rgba(255,201,40,.10);border-radius:12px}
 .rs .best{display:inline-block;margin-bottom:2px}
 .go.off{background:#2a3a52;color:#c9d6e6;border-color:rgba(255,255,255,.25);box-shadow:none}
+.go{white-space:nowrap;gap:6px}.go .km{font-size:.78em;letter-spacing:0}
 .cv .lkc{position:absolute;inset:0;display:grid;place-items:center}
 .cv .lkc div{background:rgba(8,18,34,.85);border-radius:12px;padding:6px 10px;font:800 italic 13px Inter,sans-serif;display:flex;gap:6px;align-items:center}
 .sez{margin:8px 16px 0;padding:8px 10px;border-radius:14px;background:#0f1f38;border:1.5px solid rgba(255,255,255,.12);font:700 italic 12px Inter,sans-serif;color:#c9d6e6}
@@ -254,6 +255,7 @@ const plan=e=>{const s=[...e.r].sort((a,b)=>T[b][3]-T[a][3]),n=s.length,W=e.n===
  return s.map((t,j)=>{const f=n>1?j/(n-1):0,l=W?Math.round(3+5*f):Math.round(2+4*f),no=NOPIT.has(t);return {t,l,no,pit:!no&&(W||l<=3),k:l*T[t][3]}})};
 const km=e=>plan(e).reduce((a,p)=>a+p.k,0);
 const kmf=x=>(Math.round(x*100)/100).toFixed(2).replace(/\.?0+$/,'').replace('.',',');
+const cupGo=(i,e)=>{const c=P30&&CP[i],t=km(e);if(c&&c.done)return `ZNOVA <span class="dt">·</span> <span class="km">${kmf(t)} km</span>`;if(c&&c.n){const d=plan(e).slice(0,c.n).reduce((a,p)=>a+p.k,0);return `NADALJUJ <span class="dt">·</span> <span class="km">${kmf(d)} / ${kmf(t)} km</span>`}return `START <span class="dt">·</span> <span class="km">${kmf(t)} km</span>`};
 const fmt=x=>(x<10?x.toFixed(1):x.toFixed(1)).replace(/\.0$/,'');
 const SPD={Mali:100,'Športni':120,Klasika:120,'Superšportni':140,Dirkalni:140,'Električni':120};const spd=e=>SPD[e.c]||120;const mn=(e,k)=>'~'+Math.max(1,Math.round(k/spd(e)*60))+' min';
 const pit=`<svg width="16" height="16" viewBox="0 0 32 32"><path d="M21 3a8 8 0 0 0-7.6 10.4L3.6 23.2a3 3 0 0 0 4.2 4.2l9.8-9.8A8 8 0 0 0 28.8 9.5l-4.6 4.6-4.4-1.2-1.2-4.4 4.6-4.6A8 8 0 0 0 21 3z" fill="#ffc928"/></svg>`;
@@ -306,7 +308,7 @@ const CC=[];E.forEach((e,i)=>{const c=C[cc(e)];let h='';const lkC=CP[i]&&CP[i].l
   <div class="trophy">${ico(e)}</div>${e.pick?'':`<div class="tmin${pitC?' lo':''}">${mn(e,km(e))}</div>${pitC?'<div class="pitb">PIT STOP</div>':''}`}
   <div class="lap">${bd}</div>${e.pick?'':prz(przC(e),P30&&CP[i]&&CP[i].done)}
   <div class="btm"><div class="ln"></div><div><div class="nm">${e.k==='Cup'?`<span class="cupi">${tr}</span>`:''}${e.n}</div><div class="sb">${wxC(e)}${cupSt(i,e)}</div></div></div>
-  ${lkC?`<div class="bigl">${lock}</div>`:''}<div class="open st2">${lkC?`${lock} 1/3`:`${tr}START${e.pick?'':` <span class="dt">·</span> <span class="km">${kmf(km(e))} km</span>`}`}</div>
+  ${lkC?`<div class="bigl">${lock}</div>`:''}<div class="open st2">${lkC?`${lock} 1/3`:`${tr}${e.pick?'START':cupGo(i,e)}`}</div>
  </button>`;CC[i]=h});
 // v8: proge neposredno v meniju, ob vsaki »Dirka« (single race) in »Na čas« (time trial)
 const O={c:null};
@@ -364,7 +366,7 @@ const show=i=>{const e=E[i],c=C[cc(e)];const sky=`--s1:${c[2]};--s2:${c[3]}`;sel
     <div class="meta">${meta}</div></div></div></div>
   ${e.pick?'<div class="hint">Izberi progo</div><ul class="rows" id="rows">'+rows()+'</ul>'+CAR:`<div class="tabs" role="tablist"><button class="tab on" data-tab="0" role="tab">${tr}${e.n}</button><button class="tab" data-tab="1" role="tab">${fl}Proge <small>${P.length}</small></button></div>
   <div class="pane" data-p="0">${sez(e,cp,P.length)}${INF}${CAR}</div><div class="pane" data-p="1" hidden><ul class="rows" id="rows">${rows()}</ul></div>`}
-  ${cp&&cp.lock?`<button class="go off">${lock} ZAKLENJENO · 1/3 pokalov</button>`:`<button class="go">${cp&&cp.n&&!cp.done?'NADALJUJ · dirka '+(cp.n+1):'START'} ${ico(e)}</button>`}</div>`;
+  ${cp&&cp.lock?`<button class="go off">${lock} ZAKLENJENO · 1/3 pokalov</button>`:`<button class="go">${e.pick?'START':cupGo(i,e)} ${ico(e)}</button>`}</div>`;
  S.hidden=false;document.getElementById('x').onclick=close;S.querySelector('.go').onclick=close;
  {const tb=S.querySelector('.tabs');if(tb)tb.onclick=ev=>{const b=ev.target.closest('[data-tab]');if(!b)return;tb.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));S.querySelectorAll('.pane').forEach(x=>x.hidden=x.dataset.p!==b.dataset.tab)}}
  const R=document.getElementById('rows');if(e.pick)R.onclick=ev=>{const li=ev.target.closest('[data-t]');if(!li)return;sel=+li.dataset.t;R.innerHTML=rows()};
