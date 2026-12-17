@@ -45,7 +45,7 @@ const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'zasedeno-'));
     r = run('--datoteke', 'js/core.js,docs/x.md');
     assert.strictEqual(r.status, 1, r.stdout + r.stderr);
     assert.match(r.stdout, /#12 osnutek · croatiadata/);
-    r = run('--datoteke', 'CLAUDE.md,js/tracks/koli.js');
+    r = run('--datoteke', 'CLAUDE.md,js/tracks/livorno.js');
     assert.strictEqual(r.status, 0, r.stdout + r.stderr);   // (only a shared file: Združevanje's, O-7-13)
     assert.match(r.stdout, /skupne datoteke \(O-7-13, samo Združevanje\): #11/);
     assert.match(r.stdout, /PROSTO\./);

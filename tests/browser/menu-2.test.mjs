@@ -17,9 +17,9 @@ await menuTest('menu 2/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     const { ctx, page, errors } = await open({ track: 'spa', lastTrack: 'spa' }, null, { init: 'localStorage.setItem("tdgp-records", ' + JSON.stringify(JSON.stringify({ tracks: recs })) + ');' });
     const miss = []; page.on('response', (r) => { if (r.status() === 404) miss.push(new URL(r.url()).pathname); });
     await ready(page);
-    // (Irohazaka is a test track since 12. 11. 2026 (behind NEUPORABNO); here a real track of Japan beside Hakone, the list's one country of
+    // (Suzuka is a test track (behind NEUPORABNO; Irohazaka, here before, deleted 14. 12. 2026); here a real track of Japan beside Hakone, the list's one country of
     // two tracks: one track per country (CLAUDE.md) leaves none else. The menu reads the flag as it makes a list)
-    await page.evaluate(() => { Core.TRACKS.find(d => d.id === 'iroha').test = false; });
+    await page.evaluate(() => { Core.TRACKS.find(d => d.id === 'suzuka').test = false; });
     await click(page, 'single');
     const IZ = (n) => page.waitForFunction((n) => window.MenuIzbor && (n ? MenuIzbor.isOpen() && MenuIzbor.depth() === n : !MenuIzbor.isOpen() && !document.getElementById('menu-host').shadowRoot.querySelector('.izb')), n, { timeout: 10000 });
     const VIEW = `const q = (s) => root.querySelector(".izb " + s), all = (s) => [...root.querySelectorAll(".izb " + s)], tx = (e) => e ? e.textContent.replace(/\\s+/g, " ").trim() : null;
@@ -48,11 +48,11 @@ await menuTest('menu 2/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
       az && g.cts[0] === 'Europe' && !g.cts.includes('For testing') && !g.tiles.some(t => t[0] === 'TEST') && exp.test === 0 && tile('Belgium')[1] === 1 && tile('Japan')[1] >= 2, JSON.stringify({ cts: g.cts, secs: g.secs, tiles: g.tiles.map(t => t[0] + ':' + t[1]) }));
     T.check('the marks on the flags: the shown track\'s country gold (Belgium), its best a gold 1; Japan (Hakone 2nd) silver; Germany (Nürburg 5th) a tick; a country not driven NEW',
       tile('Belgium')[3] === 1 && g.tiles.filter(t => t[3]).length === 1 && tile('Belgium')[2] === 'gold:1' && tile('Japan')[2] === 'silver:2' && tile('Germany')[2] === 'done:' && tile('Canada')[2] === 'new:NEW', JSON.stringify(g.tiles));
-    // a country: its tracks (Japan: Iroha, Hakone), each with its mark, facts and best; then Hakone's card
+    // a country: its tracks (Japan: Suzuka, Hakone), each with its mark, facts and best; then Hakone's card
     await page.click('.izb-c[data-c="Japan"]'); await IZ(2);
-    const jp = await view(), suz = jp.rows.find(r => r[0] === 'hakone') || [], iro = jp.rows.find(r => r[0] === 'iroha') || [];
-    T.check('a country (Japan): its tracks in the list\'s order, each its mark (Hakone a silver 2 and its best: 02:02.400, 2nd; Iroha NEW) and facts; two steps in the history',
-      jp.title === 'Japan' && jp.sub === jp.rows.length + ' tracks' && jp.rows.length >= 2 && jp.depth === 2 && jp.hist === 2 && suz[1] === 'silver:2' && suz[2] === '02:02.4002nd' && /^\d+\.\d\d km · \d+ corners · Circuit$/.test(suz[3]) && iro[1] === 'new:NEW' && iro[2] === '' && /^\d+\.\d\d km · .+ · Open road$/.test(iro[3]),
+    const jp = await view(), suz = jp.rows.find(r => r[0] === 'hakone') || [], iro = jp.rows.find(r => r[0] === 'suzuka') || [];
+    T.check('a country (Japan): its tracks in the list\'s order, each its mark (Hakone a silver 2 and its best: 02:02.400, 2nd; Suzuka NEW) and facts; two steps in the history',
+      jp.title === 'Japan' && jp.sub === jp.rows.length + ' tracks' && jp.rows.length >= 2 && jp.depth === 2 && jp.hist === 2 && suz[1] === 'silver:2' && suz[2] === '02:02.4002nd' && /^\d+\.\d\d km · \d+ corners · Circuit$/.test(suz[3]) && iro[1] === 'new:NEW' && iro[2] === '' && /^\d+\.\d\d km · \d+ corners · Circuit$/.test(iro[3]),
       JSON.stringify(jp.rows));
     await page.click('.izb-t[data-t="hakone"]'); await IZ(3);
     const cd = await view(), km = await page.evaluate(() => (MENU.lens.hakone / 1000).toFixed(2) + ' km'), nc = await page.evaluate(() => String(MENU.ncorners.hakone));
@@ -119,7 +119,7 @@ await menuTest('menu 2/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     T.check('an ice track (Nürburg flagged): Ice finds it with Envalira (each of type "Ice"), Circuit not Nürburg, the search "nurburg" finds it without a filter',
       JSON.stringify(i1.rows.map(r => r[0]).sort()) === '["envalira","nring"]' && i1.rows.every(r => / · Ice$/.test(r[3])) && !i1.none && !i2.rows.some(r => r[0] === 'nring') && i2.rows.length >= 3 && JSON.stringify(i3.rows.map(r => r[0])) === '["nring"]',
       JSON.stringify({ i1: i1.rows.map(r => r.slice(0, 4)), i2: i2.rows.length, i3: i3.rows.map(r => r[0]) }));
-    // Select: a country of several tracks (Japan, Irohazaka shown as real above), a track's card, Select: the screen goes to it, the list
+    // Select: a country of several tracks (Japan, Suzuka shown as real above), a track's card, Select: the screen goes to it, the list
     // closed and its steps gone
     const several = (countryTiles.find(t => t[1] >= 2) || [])[0];
     await page.click(`.izb-c[data-c="${several}"]`); await IZ(2);
@@ -141,7 +141,7 @@ await menuTest('menu 2/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
       be.title === 'Spa' && be.sub === 'Belgium' && !!be.card && be.card.best === 'gold:1|Best lap|02:20.2101st place' && be2.title === 'Choose a country', JSON.stringify({ be: be.title, best: be.card && be.card.best, be2: be2.title }));
     // NEUPORABNO (the title's button): its sheet (no countries): NEW VERSION · TEST 1, MISSIONS and CUPS on top, then the tracks awaiting the
     // user's choice (PENDING) and the test tracks (TEST), each its row; a test track's card (its picture, no shape); Race! starts its race at once
-    await page.evaluate(() => { Core.TRACKS.find(d => d.id === 'iroha').test = true; });   // (a test track again, as in the game)
+    await page.evaluate(() => { Core.TRACKS.find(d => d.id === 'suzuka').test = true; });   // (a test track again, as in the game)
     await page.keyboard.press('Escape'); await IZ(0);
     await page.click('.thead [data-act="back"]');
     await page.click('[data-act="nu"] >> visible=true'); await IZ(1);
@@ -177,7 +177,7 @@ await menuTest('menu 2/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     const recs = { 'spa@cs': { bestLap: 140.21, bestPos: 1 }, 'hakone@cs': { bestLap: 122.4, bestPos: 2 }, 'nring@cs': { bestLap: 431.5, bestPos: 5 } };
     const { ctx, page, errors } = await open({ track: 'spa', lastTrack: 'spa' }, null, { init: 'localStorage.setItem("tdgp-records", ' + JSON.stringify(JSON.stringify({ tracks: recs })) + ');' });
     await ready(page);
-    await page.evaluate(() => { Core.TRACKS.find(d => d.id === 'iroha').test = false; });   // (as in the quick list above: Irohazaka a real track of Japan here, beside Hakone)
+    await page.evaluate(() => { Core.TRACKS.find(d => d.id === 'suzuka').test = false; });   // (as in the quick list above: Suzuka a real track of Japan here, beside Hakone)
     await click(page, 'single');
     const earth = () => ev(page, EARTH);
     const place = (id) => page.evaluate((id) => { const p = (MENU.globe.places || {})[id], g = GEO.tracks[id]; return p || (g ? [g.lat0, g.lon0] : null); }, id);
@@ -202,8 +202,8 @@ await menuTest('menu 2/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     // a country's name pressed (a key, the pad): its card with its tracks, the Earth turned to it, closer; close in, the tracks named
     await ev(page, 'root.querySelector(".zl.c[data-c=\\"Japan\\"]").click();'); await zem(page, 2);
     const e2 = await earth();
-    T.check('a country (Japan): its card (its tracks in the list\'s order, each its mark: Hakone a silver 2, Iroha NEW), the Earth turned to it and closer, the tracks named there (not over the card); two steps in the history',
-      e2.R.sel === 'Japan' && e2.card && e2.card.title === 'Japan' && e2.card.sub === e2.card.rows.length + ' tracks' && e2.card.rows.includes('hakone:silver:2') && e2.card.rows.includes('iroha:new:NEW') && e2.depth === 2 && e2.hist === 2 &&
+    T.check('a country (Japan): its card (its tracks in the list\'s order, each its mark: Hakone a silver 2, Suzuka NEW), the Earth turned to it and closer, the tracks named there (not over the card); two steps in the history',
+      e2.R.sel === 'Japan' && e2.card && e2.card.title === 'Japan' && e2.card.sub === e2.card.rows.length + ' tracks' && e2.card.rows.includes('hakone:silver:2') && e2.card.rows.includes('suzuka:new:NEW') && e2.depth === 2 && e2.hist === 2 &&
       e2.R.lat > 30 && e2.R.lat < 40 && e2.R.lon > 130 && e2.R.lon < 142 && e2.R.d < 2.75 && e2.names.length >= 1 && e2.names.every(n => n.t) && clean(e2), JSON.stringify({ R: e2.R, card: e2.card, names: e2.names.map(n => n.t) }));
     await page.click('.zem-card .izb-t[data-t="hakone"]'); await zem(page, 3);
     const e3 = await earth();
@@ -506,19 +506,19 @@ await menuTest('menu 2/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     await ctx.close();
   }
 
-  // 5. a time trial on a new track (Harju: the model of its land, no map or flight yet), and the short intro with its video and Skip
+  // 5. a time trial on a new track (Tapini; Harju, here before, deleted 14. 12. 2026), and the short intro with its video and Skip
   {
     const { ctx, page, errors } = await open();
     await ready(page);
     await modes(page); await click(page, 'mode:trial');
     const n0 = await page.evaluate(() => Menu.debug().list.length);
-    for (let k = 0; k < n0; k++) { const n = await ev(page, 'return root.querySelector(".where .w2").textContent;'); if (n === 'Harju') break; await click(page, 'track:1'); }
-    const info = await ev(page, 'const tr = root.querySelector(".trow"); return { name: root.querySelector(".where .w2").textContent, gold: /^Gold time\\d+:\\d\\d\\.\\d\\d$/.test(tr.querySelector(".gt").textContent), opp: !!tr.querySelector(".opp") };');   // (Harju's own row, the first: the neighbour's, a circuit's time trial with no medal times, has its opponents, Kronometer na vseh progah)
-    T.check('Time trial: Harju, its Gold time first in the row (no opponents)', info.name === 'Harju' && info.gold && !info.opp, JSON.stringify(info));
+    for (let k = 0; k < n0; k++) { const n = await ev(page, 'return root.querySelector(".where .w2").textContent;'); if (n === 'Tapini') break; await click(page, 'track:1'); }
+    const info = await ev(page, 'const tr = root.querySelector(".trow"); return { name: root.querySelector(".where .w2").textContent, gold: /^Gold time\\d+:\\d\\d\\.\\d\\d$/.test(tr.querySelector(".gt").textContent), opp: !!tr.querySelector(".opp") };');   // (Tapini's own row, the first: the neighbour's, a circuit's time trial with no medal times, has its opponents, Kronometer na vseh progah)
+    T.check('Time trial: Tapini, its Gold time first in the row (no opponents)', info.name === 'Tapini' && info.gold && !info.opp, JSON.stringify(info));
     await click(page, 'race-single');
-    await raceOn(page, 'harju').catch(() => null);
+    await raceOn(page, 'tapini').catch(() => null);
     const r = await page.evaluate(() => ({ id: __game.race && __game.race.track.def.id, tt: __game.race && !!__game.race.timeTrial }));
-    T.check('Race! in Time trial: Harju as a time trial', r.id === 'harju' && r.tt, JSON.stringify(r));
+    T.check('Race! in Time trial: Tapini as a time trial', r.id === 'tapini' && r.tt, JSON.stringify(r));
     await page.evaluate(() => __game.onAction('to-title')); await page.waitForTimeout(400);
     T.check('no page errors in the time trial', !real(errors).length, real(errors).join(' | '));
     await ctx.close();

@@ -50,7 +50,7 @@ try {
     JSON.stringify(Object.keys(prof.data || {})));
 
   // 4. a second phone opens the link: the friend's ghost in a race at Jezero Ring
-  const B = await openGame(browser, srv.base + '/index.html' + link.slice(link.indexOf('#')), { quality: 'normal', shadows: 0, camera: 'chase', track: 'riviera' }, { width: 390, height: 844 });
+  const B = await openGame(browser, srv.base + '/index.html' + link.slice(link.indexOf('#')), { quality: 'normal', shadows: 0, camera: 'chase', track: 'toskana' }, { width: 390, height: 844 });
   const pb = B.page;
   // (polled every 250 ms, not on the page's frames: on a slow machine the title draws only a few frames in 20 s, the ghost long kept by then)
   await pb.waitForFunction(() => !!localStorage.getItem('tdgp-fghost-jezero'), null, { timeout: 60000, polling: 250 });

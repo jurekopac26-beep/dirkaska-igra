@@ -30,6 +30,8 @@ const Missions = (function () {
   }
   const numOf = (d) => String(d.id).toUpperCase();   // (what the screens say: MISIJA 06, MISIJA VAJA)
   const byId = (id) => DEFS.find(d => d.id === String(id)) || null;
+  // a mission whose track is in the game (the missions on the tracks removed 14. 12. 2026 wait for 2.0, docs/misije.md: kept, not listed, not started)
+  const inGame = (d) => !!d && (typeof Core === 'undefined' || !Core.TRACKS || Core.TRACKS.some(t => t.id === d.track));
   // the track's name as the game shows it ("Kraj, Država"; the English page: def.en.name)
   function placeOf(d) {
     const T = typeof Core !== 'undefined' && Core.TRACKS ? Core.TRACKS.find(t => t.id === d.track) : null;
@@ -86,7 +88,7 @@ const Missions = (function () {
   function init(bridge) { G = bridge; if (typeof document !== 'undefined') quick(); }
   // a mission from its id: the track loaded, the race made (newRace asks opts, then begin)
   function start(id) {
-    const d = byId(id); if (!d || !G) return false;
+    const d = byId(id); if (!d || !G || !inGame(d)) return false;
     cur = d; closeList(); G.start(d.track);
     return true;
   }
@@ -214,7 +216,7 @@ const Missions = (function () {
   ];
   const garageOf = (id) => GARAGES.find(g => g.ids.includes(String(id))) || null;
   // a garage's missions that are in the game, in its order (easiest first)
-  const inGarage = (g) => g.ids.map(byId).filter(Boolean);
+  const inGarage = (g) => g.ids.map(byId).filter(inGame);
 
   // the list of the missions: a card each (the number, the name, the track, the goal, the stars won); a tap starts it;
   // by garage (a heading each), or only one garage's (garage: its id)
@@ -226,7 +228,7 @@ const Missions = (function () {
     const card = (d) => { const r = recOf(d.id); return '<button class="mis-c' + (d.test ? ' test' : '') + '" data-mis="go" data-id="' + esc(d.id) + '"><span class="n">' + esc(d.id) + '</span><span class="tx"><b>' + esc(tr(d.title)) + '</b><small>' + esc(placeOf(d)) + (d.limit > 0 ? ' · ' + clock(d.limit) : '') + '</small><small class="g">' + esc(tr(d.goal)) + '</small></span>' + (r.stars ? STAR(r.stars) : '<em>' + esc(tr('NOVA')) + '</em>') + '</button>'; };
     const one = garage ? GARAGES.find(g => g.id === garage) : null;
     const gs = (one ? [one] : GARAGES).map(g => [g, inGarage(g)]).filter(x => x[1].length);
-    const rest = one ? [] : DEFS.filter(d => !d.test && !garageOf(d.id)), test = one ? [] : DEFS.filter(d => d.test);
+    const rest = one ? [] : DEFS.filter(d => !d.test && !garageOf(d.id) && inGame(d)), test = one ? [] : DEFS.filter(d => d.test && inGame(d));
     const body = gs.map(([g, L]) => '<h3 class="mis-gar" data-gar="' + g.id + '">' + esc(tr(g.name)) + '</h3>' + L.map(card).join('')).join('') +
       (rest.length ? '<h3>' + esc(tr('Druge misije')) + '</h3>' + rest.map(card).join('') : '');
     listEl.innerHTML = '<div class="mis-lb"><div class="mis-hd"><h1>' + esc(one ? tr(one.name) : tr('Posebne misije')) + '</h1><button data-mis="close" aria-label="' + esc(tr('Zapri')) + '">✕</button></div>' +
@@ -241,13 +243,13 @@ const Missions = (function () {
   function quick() {
     const id = new URLSearchParams(location.search).get('misija'); if (id == null) return;
     const d = byId(id.trim().toLowerCase().padStart(2, '0')) || byId(id.trim().toLowerCase());
-    if (!d) { if (G.toast) G.toast(tr('Hitri vstop: neveljavno {0}.', 'misija=' + id), 4000); return; }
+    if (!inGame(d)) { if (G.toast) G.toast(tr('Hitri vstop: neveljavno {0}.', 'misija=' + id), 4000); return; }
     start(d.id);
   }
 
   /* ---------------- the practice mission (the system's own test; last in the list, under Za izbris) ---------------- */
   add({
-    id: 'vaja', test: true, title: 'Vaja: na vrh', track: 'mulholland', limit: 180, stars: [150, 165],
+    id: 'vaja', test: true, title: 'Vaja: na vrh', track: 'balea', limit: 180, stars: [150, 165],
     story: 'Preizkus sistema misij: pripelji avto na vrh ceste, preden se izteče čas.',
     goal: 'Pripelji avto na vrh v treh minutah, ne da ga preveč poškoduješ.',
     hint: 'Vozi hitro, a pazi na avto: pri polovični škodi je misija izgubljena.',
@@ -261,7 +263,7 @@ const Missions = (function () {
     },
   });
 
-  return { add, DEFS, byId, init, start, opts, made, begin, step, over, stop, on, openList, closeList, Run, recOf, starsOf, placeOf, clock, GARAGES, garageOf,
+  return { add, DEFS, byId, inGame, init, start, opts, made, begin, step, over, stop, on, openList, closeList, Run, recOf, starsOf, placeOf, clock, GARAGES, garageOf,
     get run() { return run; }, get cur() { return cur; } };
 })();
 if (typeof module !== 'undefined') module.exports = Missions;

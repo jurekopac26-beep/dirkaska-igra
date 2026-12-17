@@ -13,13 +13,13 @@ const srv = await serve();
 const browser = await launch();
 const wait = (ms) => new Promise(r => setTimeout(r, ms));
 const there = (page) => page.waitForFunction(() => window.__game.quick && window.__game.quick.done, null, { timeout: 240000 });
-const CAREER = JSON.stringify({ v: 1, on: true, money: 10000, cars: ['pico'], upg: {}, earned: 0, races: 0, wins: 0 });
+const CAREER = JSON.stringify({ v: 1, on: true, money: 10000, cars: ['kuna'], upg: {}, earned: 0, races: 0, wins: 0 });
 const on = (more) => `window.__zabava = true; ${more || ''}`;
 
 try {
-  // 1. the team's goals in the career: Bathurst in the PICO TURBO, the card before the lights
+  // 1. the team's goals in the career: Bathurst in the KUNA S, the card before the lights
   {
-    const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html?proga=bathurst&avto=pico', {}, { width: 412, height: 892 }, { menu: true, init: on(`localStorage.setItem('tdgp-career', ${JSON.stringify(CAREER)});`) });
+    const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html?proga=bathurst&avto=kuna', {}, { width: 412, height: 892 }, { menu: true, init: on(`localStorage.setItem('tdgp-career', ${JSON.stringify(CAREER)});`) });
     await there(page);
     await page.waitForSelector('#zb-card', { timeout: 60000 });
     await wait(2500);
@@ -74,14 +74,14 @@ try {
     T.check('no errors on the page', !errors.length, errors.slice(0, 3).join(' | '));
     await ctx.close();
   }
-  // 4. the coach and the gold ghost: a time trial on Harju with the gold ghost on (no best run yet): the ghost made in the background, then the
+  // 4. the coach and the gold ghost: a time trial on Tapini with the gold ghost on (no best run yet): the ghost made in the background, then the
   //    coach compares the run with it in the results
   {
-    const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html?proga=harju', { zbGold: 1 }, { width: 640, height: 360 }, { menu: true, init: on() });
+    const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html?proga=tapini', { zbGold: 1 }, { width: 640, height: 360 }, { menu: true, init: on() });
     await there(page);
     await page.waitForFunction(() => window.__game.phase === 'racing', null, { timeout: 90000 });
     const s0 = await page.evaluate(async () => { const g = window.__game, f = Zabava.list.find(x => x.id === 'trener'); for (let i = 0; i < 30 && !(f.sim && f.sim.done); i++) { g.sim(1, true); await new Promise(r => requestAnimationFrame(r)); } return { tt: g.race.timeTrial, done: !!(f.sim && f.sim.done), ref: f.ref && f.ref.what, gold: [...f.gold.values()].map(x => x.t) }; });
-    T.check('a time trial with the gold ghost on: the autopilot\'s run made in the background within 30 s, the gold ghost the coach\'s reference (92 s)', s0.tt && s0.done && s0.ref === 'gold' && s0.gold[0] === 92, JSON.stringify(s0));
+    T.check('a time trial with the gold ghost on: the autopilot\'s run made in the background within 30 s, the gold ghost the coach\'s reference (87 s)', s0.tt && s0.done && s0.ref === 'gold' && s0.gold[0] === 87, JSON.stringify(s0));
     await page.evaluate(async () => { const g = window.__game; for (let i = 0; i < 240 && g.screen !== 'results'; i++) { g.sim(1, true); await new Promise(r => requestAnimationFrame(r)); } });
     await page.waitForFunction(() => window.__game.screen === 'results', null, { timeout: 60000 });
     const s1 = await page.evaluate(() => { const el = document.getElementById('res-zb'); return { on: !!el && !el.classList.contains('off'), txt: el ? el.textContent : '' }; });

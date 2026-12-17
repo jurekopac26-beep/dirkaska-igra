@@ -46,7 +46,7 @@ try {
   await page.evaluate(() => window.__game.onAction('settings-done')); await page.waitForTimeout(200);
 
   // 5. loading: no title demo made for a race started from the menus; after it, the title demo runs on the new track
-  await startTrack(page, 'riviera');
+  await startTrack(page, 'toskana');
   const l1 = await page.evaluate(() => ({ demo: window.__game.demo && 'made', ms: window.__game.loadMs, track: window.__game.race.track.def.id }));
   await page.evaluate(() => window.__game.onAction('to-title'));
   // (its first frames are slow on a software renderer: the title's and the demo's shaders compiled, each of the first three frames ~8-10 s
@@ -57,7 +57,7 @@ try {
   // (the demo's category is picked at random once a visit: a big vehicle's field is smaller than ten, Core.fieldSize)
   const l2 = await page.evaluate(() => { const g = window.__game, d = g.demo, M = Core.MODELS.find(m => m.id === g.demoModel);
     return { track: d && d.track.def.id, cars: d && d.cars.length, want: M ? Core.fieldSize(M.oneMake ? null : M, 10) : 10, model: g.demoModel, t: d && d.time, moving: d && d.cars.some(c => c.speed > 5) }; });
-  T.check('a track loads without the title demo (the race on it at once); on the title after it the demo races on the new track', l1.demo === null && l1.ms > 0 && l1.track === 'riviera' && l2.track === 'riviera' && l2.cars === l2.want && l2.t > 4 && l2.moving, JSON.stringify({ l1, l2, waited }));
+  T.check('a track loads without the title demo (the race on it at once); on the title after it the demo races on the new track', l1.demo === null && l1.ms > 0 && l1.track === 'toskana' && l2.track === 'toskana' && l2.cars === l2.want && l2.t > 4 && l2.moving, JSON.stringify({ l1, l2, waited }));
 
   T.check('no page errors', errors.length === 0, errors.slice(0, 5).join(' | '));
 } catch (e) {

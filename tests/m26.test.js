@@ -1,5 +1,5 @@
 // Special mission 26 · Zadnji odstotek (js/missions/m26.js, the kit js/missions/kit.js), no browser: its race (Tianmen, alone, the
-// STRELA EV), the start K.TOP m below the finish line facing down the road; the battery from 3 %: its systems use it slowly, the throttle
+// VIDRA E; the STRELA EV until 14. 12. 2026), the start K.TOP m below the finish line facing down the road; the battery from 3 %: its systems use it slowly, the throttle
 // fast, the brake down the slope gives some back (REKUPERACIJA: one braking's share), harder than the regeneration's power is lost;
 // DOMET from the use of the last stretch, DO POLNILNICE; empty before the charger: failed; at the charger: done.
 //   node tests/m26.test.js
@@ -16,9 +16,9 @@ let bad = 0, n = 0;
 const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
 const D = Missions.byId('26'), K = D.K;
 const T = new Core.Track(Core.TRACKS.find(t => t.id === 'tianmen'));
-check('26: on Tianmen, a real track, the electric car', D.track === 'tianmen' && D.car === 'ev' && !Core.TRACKS.find(t => t.id === 'tianmen').test && !!Core.MODELS.find(m => m.id === 'ev'));
+check('26: on Tianmen, a real track, the electric car', D.track === 'tianmen' && D.car === 'vidra' && !Core.TRACKS.find(t => t.id === 'tianmen').test && !!Core.MODELS.find(m => m.id === 'vidra'));
 check('its race: alone', D.opts(D).tt === true);
-const race = new Core.Race(T, Object.assign({ phys: 'cs', seed: 3 }, D.opts(D), { playerModel: Core.MODELS.find(m => m.id === 'ev') }));
+const race = new Core.Race(T, Object.assign({ phys: 'cs', seed: 3 }, D.opts(D), { playerModel: Core.MODELS.find(m => m.id === 'vidra') }));
 D.made(race);
 const i0 = T.idx(T.finishS - K.TOP), fw = Math.cos(race.player.h) * T.tx[i0] + Math.sin(race.player.h) * T.tz[i0];
 check('the start: K.TOP m below the finish line at the top, facing down the road', Math.abs(race.player.q.s - (T.finishS - K.TOP)) < 5 && fw < -0.95, `${race.player.q.s.toFixed(0)} ${fw.toFixed(2)}`);

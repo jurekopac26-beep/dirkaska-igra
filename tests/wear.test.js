@@ -101,12 +101,12 @@ const T = track('rbring');
     worn.need.split(',').indexOf('worn') >= 0 && worn.box && fresh.need.split(',').indexOf('worn') < 0 && slow.need.split(',').indexOf('worn') < 0, JSON.stringify({ fresh, worn, slow }));
 }
 
-// 5. the AI comes in before a burst: a field of eight on tyres that wear six times as fast (Crystal Palace, 3 laps): the stops for worn
+// 5. the AI comes in before a burst: a field of eight on tyres that wear six times as fast (Pembrey, 3 laps): the stops for worn
 // slicks are not always enough (a full lane, the last lap), the last chance (Race._tyresDue) sends cars in; nobody's tyre bursts, all finish
 {
   const wr = {}; for (const k in C.TYRE_CMP) { wr[k] = C.TYRE_CMP[k].wr; C.TYRE_CMP[k].wr *= 6; }
   try {
-    const CP = track('cpalace');
+    const CP = track('pembrey');
     Math.random = seeded(31);
     const r = new C.Race(CP, { numAI: 8, noPlayer: true, laps: 3, assist: 2, phys: 'cs', seed: 31, difficulty: 1, tyres: true, compounds: true });
     const due = r._tyresDue.bind(r), sent = new Set();

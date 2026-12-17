@@ -97,13 +97,13 @@ check('finish: my time on the shared clock replaces the local one, the order fol
   check('22: on every track the player and 21 friends behind the line, none on top of another (an open road: all below the line)', !bad22.length, bad22.slice(0, 4).join(' | '));
 }
 
-// beg s prijatelji (docs/novosti-e.md, B1 and B2): online on an open road with traffic (Rio do Rastro). The traffic on both phones from the
+// beg s prijatelji (docs/novosti-e.md, B1 and B2): online on an open road with traffic (Los Caracoles). The traffic on both phones from the
 // host's seed, the same while the race cars are far from it; the patrol car (the friend's on my phone, mine on its) in the police look.
 // The traffic on each phone reacts to the friend's car as to its own: pulls over for the friend's patrol car (its siren), brakes for the
 // friend's car in its lane, a knock moves only the vehicle (the friend's phone moves its car). An online race without it: no traffic, no
 // patrol car, as before
 {
-  const TV = new C.Track(C.TRACKS.find(d => d.id === 'rastro'));
+  const TV = new C.Track(C.TRACKS.find(d => d.id === 'caracoles'));
   const phone = (me, it, o) => new C.Race(TV, { numAI: 0, playerGrid: me === 'h' ? 1 : 2, laps: 1, phys: 'cs', playerModel: C.MODELS[0],
     netTf: o.tf, seed: o.seed, playerPolice: !!o.tf && o.pol === me,
     remote: [{ id: it, model: C.MODELS[2], color: 0x1c5fd6, num: 5, name: it === 'h' ? 'Ana' : 'Bor', grid: it === 'h' ? 1 : 2, police: !!o.tf && o.pol === it }] });

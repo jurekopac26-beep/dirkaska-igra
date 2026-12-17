@@ -8,7 +8,7 @@
 // hit laps left out with their reasons, the part beside the other car left out of lap 2, the rain a profile of its own (and each car), the
 // share of the pace (vq) the same in every car, an open road's runs each a lap; the corners' braking; a changing weather (wxs) leaves out the
 // laps while the road gets wet. Korak 2: the game's data from the recordings and a race on it; Korak 3: the player's style (VOZNJA_SLOG) on
-// the tracks without their profile (Spa, Rio do Rastro), where it does not go (the rain, Bathurst still to be chosen, a test track, makadam).
+// the tracks without their profile (Spa, Los Caracoles), where it does not go (the rain, Bathurst still to be chosen, a test track, makadam).
 //   node tests/voznja.test.js
 'use strict';
 const fs = require('fs');
@@ -36,7 +36,9 @@ function record(tid, opts, plan, ghost) {
   const def = C.TRACKS.find(d => d.id === tid), T = new C.Track(def), orig = Math.random;
   try {
     Math.random = seeded(7);
-    const race = new C.Race(T, Object.assign({ numAI: 0, playerModel: C.MODELS[0], assist: 2, seed: 3, damage: 0 }, opts));
+    // (the SOKOL R, the KAZE RS's heir: till 14. 12. the KAZE RS, retired since, not one of its own rivals any more, the default field
+    // SOKOL R, LEV R, RAKETA 16V, PANTER 6)
+    const race = new C.Race(T, Object.assign({ numAI: 0, playerModel: C.MODELS.find(m => m.id === 'sokol'), assist: 2, seed: 3, damage: 0 }, opts));
     race.start();
     const P = race.player, frames = [], truth = new Map(), len = T.open ? T.raceLen : T.len, nc = ghost ? 2 : 1;
     let next = 0, prev = -1, lastS = null;
@@ -64,7 +66,7 @@ function record(tid, opts, plan, ghost) {
     }
     const car = (c, pl) => Object.assign({ m: c.m.id, name: c.name, color: c.color, num: c.num, grid: c.grid, pl, lap: c.lap || 1, lapStart: c.lapStart || 0, lapTimes: (c.lapTimes || []).slice() }, c.finished ? { fin: 1, ft: c.finishTime } : {});
     const H = { ver: 'test', track: tid, name: def.name, mode: T.open ? 'tt' : 'race', wx: race.rain ? 'dez' : 'suho', laps: race.laps, w: W, n: nc, tt: false, rain: race.rain || 0, season: 'summer', tod: 'day',
-      cars: [Object.assign(car(P, 1), { pf: { upg: P.upg, setup: P.setup, deli: P.deli || null } })].concat(ghost ? [{ m: 'kaze', name: 'Tekmec', color: 0, num: 7, grid: 2, pl: 0, lap: 1, lapStart: 0, lapTimes: [] }] : []),
+      cars: [Object.assign(car(P, 1), { pf: { upg: P.upg, setup: P.setup, deli: P.deli || null } })].concat(ghost ? [{ m: 'sokol', name: 'Tekmec', color: 0, num: 7, grid: 2, pl: 0, lap: 1, lapStart: 0, lapTimes: [] }] : []),
       fin: [0], ev: [], flags: [], dev: 'test', devIme: 'test', date: Date.now(), dn: [] };
     return { H, frames, truth, race, T, P };
   } finally { Math.random = orig; }
@@ -155,11 +157,11 @@ if (pD && pW) {
     Math.abs(big.ap_zav_pred - big.zav_pred) < 15 && big.vq_vrh > 0.85 && big.vq_vrh < 1.1 && big.zavira === 5,
     JSON.stringify(big));
   check('the profile: one point every 5 m round the lap (6194 m: 1239), the AI\'s line and pace beside it, the lap times of the car', pD.s.length === Math.floor(6194 / 5) + 1 && pD.s[1] === 5 && pD.rl.length === pD.s.length && pD.vref.every(v => v > 5) &&
-    pD.avti.kaze && pD.avti.kaze.krogov === 5 && Math.abs(pD.avti.kaze.najboljsi - Math.min(...CLEAN.map(k => dry.P.lapTimes[k - 1]))) < 0.01 && pD.avto === 'kaze',
-    `${pD.s.length} points, best ${pD.avti.kaze && pD.avti.kaze.najboljsi}`);
+    pD.avti.sokol && pD.avti.sokol.krogov === 5 && Math.abs(pD.avti.sokol.najboljsi - Math.min(...CLEAN.map(k => dry.P.lapTimes[k - 1]))) < 0.01 && pD.avto === 'sokol',
+    `${pD.s.length} points, best ${pD.avti.sokol && pD.avti.sokol.najboljsi}`);
   // (the autopilot in the same car and weather, the tool's own race of it in Core: these laps are the autopilot's, a little off its line)
   const qs = (k) => pD.ovinki.map(c => c[k]).filter(v => v != null), share = (a, lo, hi) => a.filter(v => v >= lo && v <= hi).length / Math.max(1, a.length);
-  const zq = qs('zav_pred_q'), dq = qs('pojemek_q'), aD = pD.avti.kaze, aW = pW.avti.kaze;
+  const zq = qs('zav_pred_q'), dq = qs('pojemek_q'), aD = pD.avti.sokol, aW = pW.avti.sokol;
   check('against the autopilot in the same car and weather: the braking into the corners as its own (the median of the corners\' ratios 0.95-1.05, 80 % of them 0.85-1.15), the lap time as its (0.99-1.01), dry and wet',
     zq.length >= 8 && dq.length >= 8 && Math.abs(median(zq) - 1) < 0.05 && Math.abs(median(dq) - 1) < 0.05 && share(zq, 0.85, 1.15) >= 0.8 && share(dq, 0.85, 1.15) >= 0.8 &&
     pD.ovinki.every(c => c.ap_v_vrh > 0) && aD && Math.abs(aD.cas_q - 1) < 0.01 && aD.avtopilot > 120 && aW && Math.abs(aW.cas_q - 1) < 0.01 && aW.avtopilot > aD.avtopilot,
@@ -175,17 +177,17 @@ if (pD && pW) {
     const p = r.prof && r.prof.proge && r.prof.proge[0]; return { f, r, p, a: p && apex(p) }; };
   const U = run('posnetek_bathurst_20261104-1130.rrp', { playerUpg: { motor: 3, gume: 2, zavore: 3, aero: 3 } }), Fm = run('posnetek_bathurst_20261104-1140.rrp', { playerModel: C.MODELS.find(m => m.id === 'formula') });
   const aD = pD && apex(pD), ok = (x) => x.p && x.r.code === 0 && x.a.n >= 10 && Math.abs(x.a.q - aD.q) < 0.03 && x.a.q > 0.95 && x.a.q < 1.05;
-  check('an upgraded car and the formula: each its own profile (»kaze+m3g2z3a3«, »formula«), quicker at the apexes than the stock car (the formula by 10 % or more), the same share of its own pace there (within 0.03, 0.95-1.05)',
-    pD && ok(U) && ok(Fm) && U.p.avto === 'kaze+m3g2z3a3' && U.p.avti['kaze+m3g2z3a3'] && Fm.p.avto === 'formula' && U.a.v > aD.v && Fm.a.v > aD.v * 1.1,
+  check('an upgraded car and the formula: each its own profile (»sokol+m3g2z3a3«, »formula«), quicker at the apexes than the stock car (the formula by 10 % or more), the same share of its own pace there (within 0.03, 0.95-1.05)',
+    pD && ok(U) && ok(Fm) && U.p.avto === 'sokol+m3g2z3a3' && U.p.avti['sokol+m3g2z3a3'] && Fm.p.avto === 'formula' && U.a.v > aD.v && Fm.a.v > aD.v * 1.1,
     [['upgraded', U], ['formula', Fm]].map(([k, x]) => x.p ? `${k} ${x.p.avto}: ${x.a.v.toFixed(2)} m/s at ${x.a.q.toFixed(3)} of its pace (${x.a.n} corners)` : k + ': ' + x.r.text.slice(0, 200)).join('; ') + (aD ? `; stock ${aD.v.toFixed(2)} m/s at ${aD.q.toFixed(3)}` : ''));
   // (all of them together, and the dry race once more with its car named the truck: a profile per class, the rivals a race gives the car,
   // tools/voznja.mjs classOf; the truck races the road cars but is not one of them: a profile of its own, v_razredu false)
   const Ht = JSON.parse(JSON.stringify(dry.H)); Ht.cars[0].m = 'truck';
   const rc = tool([fDry, U.f, Fm.f, save('posnetek_bathurst_20261104-1150.rrp', dry, Ht)], path.join(OUT, 'razredi.json')), PC = ((rc.prof && rc.prof.proge) || []).filter(p => p.proga === 'bathurst' && p.vreme === 'suho');
-  const road = PC.find(p => p.razred.join() === 'kaze,pico,strega,vortex' && p.v_razredu), fo = PC.find(p => p.razred.join() === 'formula'), tr = PC.find(p => !p.v_razredu);
+  const road = PC.find(p => p.razred.join() === 'lev,orel,raketa,sokol' && p.v_razredu), fo = PC.find(p => p.razred.join() === 'formula'), tr = PC.find(p => !p.v_razredu);
   check('a profile per class of cars (the rivals a race gives the car): the stock and the upgraded car in one (the road cars), the formula its own, the truck among the road cars its own (not one of them)',
-    rc.code === 0 && PC.length === 3 && road && road.avti.kaze && road.avti['kaze+m3g2z3a3'] && U.p && road.krogi.uporabljeni.length === 5 + U.p.krogi.uporabljeni.length &&
-    fo && fo.avto === 'formula' && fo.v_razredu && tr && tr.avto === 'truck' && tr.razred.join() === 'kaze,pico,strega,vortex' && tr.krogi.uporabljeni.length === 5 && /ni med njimi/.test(rc.text),
+    rc.code === 0 && PC.length === 3 && road && road.avti.sokol && road.avti['sokol+m3g2z3a3'] && U.p && road.krogi.uporabljeni.length === 5 + U.p.krogi.uporabljeni.length &&
+    fo && fo.avto === 'formula' && fo.v_razredu && tr && tr.avto === 'truck' && tr.razred.join() === 'lev,orel,raketa,sokol' && tr.krogi.uporabljeni.length === 5 && /ni med njimi/.test(rc.text),
     PC.map(p => `${p.razred.join(',')}${p.v_razredu ? '' : ' (not one of them)'}: ${Object.keys(p.avti).join(' + ')}, ${p.krogi.uporabljeni.length} laps`).join(' | ') || rc.text.slice(0, 300));
 }
 
@@ -275,7 +277,7 @@ if (pB) {
 
 // 7. Korak 3: the player's style for the tracks without their profile (VOZNJA_SLOG in js/data/voznja.js, tools/voznja.mjs --slog, Race._voznja
 // with Core.voznjaIzSloga): the tool makes the file's style anew from its own profiles as it is (the data are the tool's), the profiles left
-// as they were; on Spa (a circuit with pits) and Rio do Rastro (an open road of hairpins), five AI cars in a race on it: each on the style's
+// as they were; on Spa (a circuit with pits) and Los Caracoles (an open road of hairpins), five AI cars in a race on it: each on the style's
 // line (wider than the racing line at the apexes of the hairpins and tight corners, on it along the straights) and at its pace, all finish,
 // none put back, quicker than the race's own AI but not by more than the player on Tianmen is (cas_q, with some room); Tianmen: the cars of
 // the profile's class by the profile, the others by the style; none of it in the rain, on a track still to be chosen (Bathurst) or a test
@@ -313,7 +315,7 @@ if (pB) {
       } finally { Math.random = orig; }
     };
     const cq = (G.L.find(p => p.proga === 'tianmen' && p.vreme === 'suho') || {}).cas_q || 0.95;
-    for (const id of ['spa', 'rastro']) {
+    for (const id of ['spa', 'caracoles']) {
       const def = C.TRACKS.find(d => d.id === id), a = race(def, { voznja: [S] }, true), b = race(def, {}, true), T = a.T;
       const F = C.voznjaFaze(T, a.r.vprof), N = T.N, tight = F.C.filter(c => c.R < 30);
       // the line: at the apexes of the hairpins and tight corners wider than the racing line (toward the outside), along the straights on it
@@ -334,10 +336,10 @@ if (pB) {
     // when it became a real track again) or Spa as a test track, nor for a semi-trailer (the tankers' race on Spa);
     // on a makadam road (Katu-Jaryk, a stage without rivals: the style made for it) the line but none of the pace
     const spa = C.TRACKS.find(d => d.id === 'spa'), wet = race(spa, { voznja: [S], rain: 1 }), bt = race(Object.assign({}, C.TRACKS.find(d => d.id === 'bathurst'), { pending: true }), { voznja: [S] }), tst =race(Object.assign({}, spa, { test: true }), { voznja: [S] }), tl = race(spa, { voznja: [S], playerModel: C.MODELS.find(m => m.id === 'cisterna') });
-    const mk = race(C.TRACKS.find(d => d.id === 'katu'), {}), PS = C.voznjaIzSloga(mk.T, mk.r.vprof, S), PR = C.voznjaIzSloga(new C.Track(C.TRACKS.find(d => d.id === 'rastro')), race(C.TRACKS.find(d => d.id === 'rastro'), {}).r.vprof, S);
-    check('none of the style in the rain, on a pending track (Bathurst\'s definition with the flag), a test track or for a semi-trailer; on Katu-Jaryk (makadam) its line, none of its pace (wv 0), on Rio do Rastro (asphalt) its pace',
+    const mk = race(C.TRACKS.find(d => d.id === 'katu'), {}), PS = C.voznjaIzSloga(mk.T, mk.r.vprof, S), PR = C.voznjaIzSloga(new C.Track(C.TRACKS.find(d => d.id === 'caracoles')), race(C.TRACKS.find(d => d.id === 'caracoles'), {}).r.vprof, S);
+    check('none of the style in the rain, on a pending track (Bathurst\'s definition with the flag), a test track or for a semi-trailer; on Katu-Jaryk (makadam) its line, none of its pace (wv 0), on Los Caracoles (asphalt) its pace',
       [wet, bt, tst, tl].every(x => x.AI.every(c => !c.uT)) && tl.AI.every(c => c.tl) && mk.T.def.roadSurface === 'makadam' && !mk.T.def.test && PS.wv.every(x => x === 0) && PS.dd.some(x => Math.abs(x) > 0.5) && PR.wv.some(x => x > 0.5),
-      `rain ${wet.AI.filter(c => c.uT).length}, pending ${bt.AI.filter(c => c.uT).length}, test${tst.AI.filter(c => c.uT).length}, semi-trailers ${tl.AI.filter(c => c.uT).length} of 5; Katu-Jaryk wv max ${Math.max(...PS.wv).toFixed(2)}, Rio do Rastro ${Math.max(...PR.wv).toFixed(2)}`);
+      `rain ${wet.AI.filter(c => c.uT).length}, pending ${bt.AI.filter(c => c.uT).length}, test${tst.AI.filter(c => c.uT).length}, semi-trailers ${tl.AI.filter(c => c.uT).length} of 5; Katu-Jaryk wv max ${Math.max(...PS.wv).toFixed(2)}, Los Caracoles ${Math.max(...PR.wv).toFixed(2)}`);
   }
 }
 

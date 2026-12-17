@@ -186,11 +186,12 @@ const darilaOk = (g) => { const want = []; for (let s = g.igral ? 2 : g.o0 + 1; 
 }
 
 // a stage's events: VELIKOST, more when its cups and class cups leave no room for a race, a time trial and a duel, or for its leftovers
-// (PRVENSTVA: a single race each; one more when none of them has medals: the time trial another track)
+// (PRVENSTVA: a single race each; one more when none of them has medals: the time trial another track; with the ice track's race beside them)
 function velikost(Q, st, i) {
   const ob = Q.pokali.filter(c => c.stopnja === st.n).length + Q.razredi.filter(r => r.stopnja === st.n).length;
   const ost = Q.posamezne.filter(e => e.stopnja === st.n && !Q.pokali.some(c => c.vrsta !== 'finale' && c.tracks.includes(e.tracks[0])) && !Q.posamezne.some(x => x.stopnja < st.n && x.tracks[0] === e.tracks[0]) && !(byId.get(e.tracks[0]) || {}).ice);
-  return Math.max(K.VELIKOST[i], ob + K.VRSTE_POS.length, ob + ost.length + (ost.some(e => e.kind === 'kronometer') ? 0 : 1));
+  const led = Q.posamezne.filter(e => e.stopnja === st.n && (byId.get(e.tracks[0]) || {}).ice).length;   // (an ice track takes a turn: the leftovers a race each all the same)
+  return Math.max(K.VELIKOST[i], ob + K.VRSTE_POS.length, ob + ost.length + (ost.some(e => e.kind === 'kronometer') ? 0 : 1), ob + led + ost.length);
 }
 
 /* ---- the real path ---- */
@@ -221,7 +222,7 @@ function velikost(Q, st, i) {
   check('14 new short circuits (20, 4 cups of 5): the rule holds, the circuit cup of stage 1 in ' + s1.length + ' parts (Pokal dirkališč · Začetnik, … II, III, IV; Circuit Cup IV · Rookie)',
     !e.length && s1.length >= 4 && s1[0].id === 's1-krog-1' && s1[0].name === 'Pokal dirkališč · Začetnik' && s1[1].name === 'Pokal dirkališč II · Začetnik' && s1[3].name === 'Pokal dirkališč IV · Začetnik' && s1[3].en.name === 'Circuit Cup IV · Rookie',
     e.slice(0, 3).join(' | ') || s1.map(c => c.name).join(', '));
-  const T2 = C.TRACKS.concat(kopije('caracoles', 7, 'nova-d'), kopije('harju', 3, 'nova-t')), P2 = K.pot(T2, C.CATS), e2 = pravilo(P2, T2, C.CATS);
+  const T2 = C.TRACKS.concat(kopije('caracoles', 7, 'nova-d'), kopije('katu', 3, 'nova-t')), P2 = K.pot(T2, C.CATS), e2 = pravilo(P2, T2, C.CATS);
   const dl = P2.pokali.filter(c => c.vrsta === 'dolge'), tt = P2.pokali.filter(c => c.vrsta === 'tt');
   check('7 new long tracks and 3 time trials: the rule holds, »Dolge proge«, »Dolge proge II« (once round), »Kronometri«, »Kronometri II« (Long tracks II, Time trials II)',
     !e2.length && dl.length >= 2 && dl[0].name === 'Dolge proge' && dl[1].name === 'Dolge proge II' && dl[1].en.name === 'Long tracks II' && dl.every(c => c.laps === 1)

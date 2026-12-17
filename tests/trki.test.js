@@ -19,7 +19,7 @@
 // - the new physics (Nova) with Simulacija: the same knocks nudge, turn and straighten, nothing NaN
 // - a friend's car online (net) is not moved by the knock: the local car takes the whole separation and only its own share of the push
 // - the walls as they were (the user's): the knock off a barrier is the same in cv 1 to 5 (Realistična has its own: its barrier checks)
-// - races (Spa, Bathurst: 12 rivals, the player on the autopilot, 150 s) in every version: nothing NaN, every car moving, no two cars
+// - races (Spa, Bathurst: 12 rivals, the player on the autopilot, 150 s) in every version: nothing NaN, every car moving (at most one out of the race with a wheel off: wreck.dnf, 14. 12. 2026), no two cars
 //   touching side by side for 2 s on end (glued), spins (past 40 deg at speed) at most 4 in Simulacija, Arkadna, Mehka and Realistična
 // - Realistična (cv 6; docs/trki-realizem.md, »Zasnova prototipa Realistična«, »Testi«): conservation (in every knock of two cars the pair's
 //   momentum is kept to 1e-9 and its kinetic energy with the turning never grows, to 1e-4 J (Core kCollide: a car that takes only a part of
@@ -788,13 +788,14 @@ function race(tid, tx) {
         const ch = Math.cos(A.h), sh = Math.sin(A.h), lx = dx * ch + dz * sh, lz = -dx * sh + dz * ch, touch = Math.abs(lx) < A.m.len * 0.9 && Math.abs(lz) < (A.m.wid + B.m.wid) * 0.5 + 0.08 && A.speed > 5;
         const n = touch ? (glue.get(a * 100 + b) || 0) + 1 : 0; glue.set(a * 100 + b, n); if (n === 20) glued++; }
     }
-    return { nan, spins, glued, hits, gain, gainAt, top, wmax, moving: r.cars.filter(c => c.speed > 5).length, n: r.cars.length };
+    const run = r.cars.filter(c => !(c.wreck && c.wreck.dnf));   // (a car out of the race, a wheel off: wreck.dnf, stands; the check is over the others)
+    return { nan, spins, glued, hits, gain, gainAt, top, wmax, moving: run.filter(c => c.speed > 5).length, n: run.length, out: r.cars.length - run.length };
   });
 }
 for (const tid of ['spa', 'bathurst']) {
   const res = [SIM, ARC, SOFT, REAL, STUNT, OLD].map(tx => race(tid, tx)), nm = ['Simulacija', 'Arkadna', 'Mehka', 'Realistična', 'Kaskaderska', 'Stara'];
-  ok(`race ${tid} in every version: nothing NaN, every car moving, no two cars glued side by side for 2 s, spins at most 4 in Simulacija, Arkadna, Mehka and Realistična`,
-    res.every(x => !x.nan && x.moving === x.n && x.glued === 0) && res.slice(0, 4).every(x => x.spins <= 4), res.map((x, i) => `${nm[i]}: ${x.hits} knocks, ${x.spins} spins, ${x.glued} glued, ${x.moving}/${x.n} moving`).join('; '));
+  ok(`race ${tid} in every version: nothing NaN, every car moving (at most one out with a wheel off), no two cars glued side by side for 2 s, spins at most 4 in Simulacija, Arkadna, Mehka and Realistična`,
+    res.every(x => !x.nan && x.moving === x.n && x.out <= 1 && x.glued === 0) && res.slice(0, 4).every(x => x.spins <= 4), res.map((x, i) => `${nm[i]}: ${x.hits} knocks, ${x.spins} spins, ${x.glued} glued, ${x.moving}/${x.n} moving${x.out ? `, ${x.out} out (a wheel off)` : ''}`).join('; '));
   // Realistična: no launch (a knock gives a car no speed and no turn out of nothing)
   const R6 = res[3], others = res.filter(x => x !== R6), topO = Math.max(...others.map(x => x.top));
   ok(`race ${tid} in Realistična, no launch: no knock gives a car more than 8 m/s in a step, no car is faster than the fastest of the other versions by more than 5 km/h and none turns faster than 9 rad/s`,

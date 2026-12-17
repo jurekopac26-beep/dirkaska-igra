@@ -21,7 +21,7 @@ const opts = (o) => Object.assign({ numAI: 1, playerGrid: 2, laps: 1, playerMode
 const race = (id, o) => { Math.random = seeded(3); const r = new C.Race(new C.Track(C.TRACKS.find(d => d.id === id)), opts(o)); r.start(); return r; };
 const pmOf = (r) => r.tf ? r.tf.veh.filter(v => v.pm) : [];
 
-const sa = ['caracoles', 'cusco', 'rastro', 'riohondo'].filter(id => C.TRACKS.some(d => d.id === id));
+const sa = ['caracoles', 'cusco', 'riohondo'].filter(id => C.TRACKS.some(d => d.id === id));
 const got = sa.map(id => { const r = race(id); return [id, r.tf ? r.tf.veh.filter(v => v.kind === 0).length : -1, pmOf(r).length]; }).filter(g => g[1] >= 0);   // (a road without traffic left out)
 check('on the South American open roads: the traffic\'s cars are theirs', got.length >= 2 && got.every(g => g[1] > 0 && g[2] === g[1]), got.map(g => g.join(' ')).join('; '));
 // elsewhere: Vršič's road with a country in no region of PROMET_SETS (a made-up one: every real country gets a region in time, #1406)

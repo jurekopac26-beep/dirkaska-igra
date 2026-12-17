@@ -4,7 +4,7 @@
 // the police (POLICIJA, no total), the police's checkpoint, a time trial, Pikes Peak (its own class row), the driving school): high in the
 // top row (upright under the clock; the duel's and the police's lower, under the gap line and the panel under the clock's line), over nothing (also the column under the map: the pit stop's bar, the start's reaction, the big message, the splits, the toast; the pills at the left and in a race BOKSI, on its side under the clock, or in its place BOJ ZA MESTO out of the pits;
 // the pause and rescue buttons; the controls), measured once the HUD's face (ApexMenu) is loaded; (b) in a race: Medvode's
-// roundabout and Harju's and Monaco's chicanes blue with their own glyphs (upright), a red arrow before a slow corner; with the column under the map full (laid out by game.js hudCol: the
+// roundabout and Monaco's chicanes blue with their own glyphs (upright), a red arrow before a slow corner; with the column under the map full (laid out by game.js hudCol: the
 // reaction, START!, the team radio, the toast) the sign over none of it, nor over the buttons and the controls; on Pikes Peak in a time
 // trial the same sign (its own pill is gone).
 //   node tests/browser/notes.test.mjs
@@ -129,10 +129,6 @@ try {
     });
     T.check(`${tag} medvode: the column under the map full (the reaction, START!, the radio, the toast): the sign over none of it, nor over the buttons and the controls`,
       !!full.note && !full.hits.length && full.shown.includes('h-react') && full.shown.includes('h-msg') && full.shown.includes('btn-pause') && full.shown.includes('c-gas'), JSON.stringify(full));
-
-    T.check(`${tag} harju: racing`, await go('harju') === 'racing');
-    a = await at(540, 15);
-    T.check(`${tag} harju: before the first bale chicane (it had no sign) the blue sign, the chicane's glyph first right`, a.cls === 'show blue' && a.kind === 'chic' && a.d === P_CR && top(a), txt(a));
 
     T.check(`${tag} monaco: racing`, await go('monaco') === 'racing');
     a = await at(2050, 40);
