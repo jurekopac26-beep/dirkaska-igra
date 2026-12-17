@@ -10,3 +10,10 @@ Zasebna stran: https://claude.ai/artifact/Hk9TuTeM3jRyTUrcrriGKH
 - `posnetki/`: posnetki zaslona telefona (390 × 845).
 
 Ponovni izris ozadij: `node orodja/render.cjs g [regije] `.
+
+## Faza 2 (17. 12.): meni enak kot CIRCUIT
+- `index.html`: CSS in zgradba iz CIRCUIT v19o, vsebina OPEN ROADS (5 pokalov, 39 prog), vreme namesto boksov.
+- Glava: element OPEN ROADS iz zemljevida kariere (`openroads-3d.webp`); gumb < (glava in pokal) odpre zemljevid (`g/atlas.webp`).
+- Višinomer: min–max m in vzpon iz `js/tracks/<id>.js` (Nürburg, Livorno: ni podatka o nadmorski višini).
+- Krogi: pokal 3–7 min pri 70 km/h, krog nad 7 min = 1 krog (tudi Koli, Trebević); World Cup kot prej.
+- Slike prog: `g/w4`, `k3`, `g/cup4` (render iz igre, `orodja/kartice-or.mjs`, `orodja/sestavi-or.py`); posnetki `posnetki/or2-*.png`.
