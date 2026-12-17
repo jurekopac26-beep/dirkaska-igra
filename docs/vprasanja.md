@@ -56,6 +56,16 @@ Odločitev O-27-22 (točka 4): odprte odločitve v 5 skupinah, ena izbira na sku
 - **Slike:** `node tools/shot.mjs <id> --m <s> --lezece --pred origin/main` (repozitorij jih ne hrani).
 - **Kartica `chamarel-1264`** (PR #1264, Chamarel, Mavricij): prej in potem pri 3620 m (vas pred križiščem, ležeče), razlika 0,54 % (cerkev za drevesi levo). Novo: bela cerkev z zvonikom iz obrisa OSM, 13 imen pod uro (do 60 m od ceste), zvonovi in tropski zvoki okolja; fizika nespremenjena.
 
+### `nova-fizika-meja-spa101` · Meja gneče spa101 za novo fiziko (17. 12. 2026)
+- **Ozadje:** z novo fiziko (veja `physics-test-v1`, d9c72d5) gneča spa101 s starimi trki (`crV: 4`) računa 74,2 avta na korak pri meji 72,5 (klasična 68,1); proge, klici in oglišča so v mejah, s privzetimi trki (crV 0) oboje OK (47,5 ob 45,9). Podrobnosti: `docs/nova-v1/predaja.md` na veji `physics-test-v1`.
+- **Od koga:** biketraveler (Nova fizika – zmogljivost), za Mateja.
+- **Priporočilo:** A.
+- **Izbire** (en »ok«):
+  - **A) Zdaj nič** (priporočeno): nova fizika ostaja samo na veji `physics-test-v1` (po `CLAUDE.md` se fizika vožnje na `main` ne spreminja); meja se določi šele, če nova fizika kdaj gre na `main`. Prednost: brez dela in brez spremembe varoval. Tveganje: veja ostane z znano rdečo gnečo spa101 z novo fiziko.
+  - **B) Ločen vnos spa101 v `perf.json` za novo fiziko**, izmerjen z `--update`, ko bo to odobreno. Prednost: stara meja za klasično ostane nespremenjena. Tveganje: nov vnos in nova referenca za fiziko, ki ni na `main`; vzdrževanje dveh vnosov.
+  - **C) Test zmogljivosti na privzete trke (crV 0)** in nova meritev vseh referenc. Prednost: test meri to, kar igralec vozi; razlika med fizikama je tam majhna (+1,57). Tveganje: sprememba testa in vseh referenc; `perf.test.mjs:31–34` pojasnjuje, zakaj so stari trki (najtežji primer).
+- **Slike:** ni (številke, ne grafika).
+
 ### Zaprto / zastarelo
 - Portobelo, sredinska črta (#1008): odgovorjeno 4. 12. (izbira 1, po pravilniku ATTT dvojna polna rumena po vsej dolžini), izvedeno v PR #1008.
 - `chase-skupina-82`: skupina 82 je že na `main`, zaprto.
