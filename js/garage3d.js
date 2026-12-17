@@ -6047,8 +6047,9 @@ const Garage3D = (function () {
   // (N26: every tap its own swap, one after the other (swapQ: those waiting); a car still rolling in when the next is asked for does not
   // stop on the table: it drives on through and out (vx: its speed then), the next one in behind it)
   const swapQ = [];
+  let swapT = -1e9;   // (P864, 17. 12.: the last tap's time: the cars' pictures wait while the taps come quick (Garage3D.swapping))
   function swap(spec) {
-    const e = { spec, seq: 0, p: null }; swapQ.push(e); wingTo(spec.color);
+    swapT = performance.now(); const e = { spec, seq: 0, p: null }; swapQ.push(e); wingTo(spec.color);
     e.p = play(function* () {
       const spec = e.spec, more = () => swapQ.length > 0 && swapQ[0].seq === e.seq + 1; swapQ.splice(swapQ.indexOf(e), 1); svcStop(); openShut();
       if (cur && cur.M === spec.M && cur.spec.color === spec.color && stripeK(cur.spec) === stripeK(spec) && deliKey(cur.spec) === deliKey(spec)) {   // (again: shown as it is now)
@@ -9348,6 +9349,9 @@ const Garage3D = (function () {
     get busy() { return busy > 0; }, get ring() { return { rails: !!(FX.rails && FX.rails.visible), arms: !!(FX.arms && FX.arms.mesh && FX.arms.mesh.visible), glass: !!(CH.glass && CH.glass.visible) }; }, get showTime() { return showT; },   // (the shows' clock, as fast as they run: the page's bar of steps)
     partThumb, carCanvas: thumbCanvas, carKey, get wingFade() { return { on: WC.on, p: WC.p, hex: WC.hex, now: WC.now, col: RGL.col }; },
     get thumbed() { return THB.at === THB.n; },   // (a car's picture drawn this frame already)
+    // (P864, 17. 12.: uporabnik »če na hitro menjam avte, garaža šteka«: cars waiting, one still rolling through, or a tap in the last 0.4 s:
+    // the screens' and buttons' car pictures (readPixels, each a stall) wait till the cars settle)
+    get swapping() { return swapQ.length > 0 || !!(cur && cur.vx) || performance.now() - swapT < 400; }, get tapAgo() { return performance.now() - swapT; },
     reshow(spec) { if (swapQ.length) { const q = swapQ[swapQ.length - 1]; q.spec = Object.assign({}, spec, { again: true }); return q.p; } return play(function* () { show(spec); }); },   // (the car shown again at once (another profile), after the show that plays)
     get ready() { return ready; },
     get idle() { return !busy && !moving() && !(OPN.L && OPN.k !== OPN.to) && !winMoving() && !drwMoving() && SHIFT.dn === SHIFT.dw && !user.drag && !autoSpin && Math.abs(user.vy) < 0.01 && !FLM.n && !MK.alive; },   // (nothing moving but the dust: the page draws less often)

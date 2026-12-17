@@ -708,6 +708,24 @@ try {
     T.check('the next car\'s button: that car on the table', u.info.car === b.want[2] && u.S.car === b.want[2], JSON.stringify({ car: u.info.car, want: b.want[2] }));
   }
 
+  // 8a. (P864, 17. 12.: uporabnik »če na hitro menjam avte, garaža šteka«) ten quick taps on the next car's button: while they come, no
+  // car's picture drawn (Garage3D.swapping: the buttons' and screens' pictures wait); settled: one car on the table (the others driven
+  // out and freed), no error; five on, five back (the same car again): no more geometries or textures than after the first ten
+  {
+    const R = await page.evaluate(async () => {
+      const ren = Garage3D.renderer, D = Garage3D._dbg, tick = () => new Promise(r => setTimeout(r, 0)), out = { swapping: true, cars: [], gone: [], mem: [], t: [] };
+      const settle = async () => { let t = 0; do { __garage.advance(0.5); t += 0.5; await tick(); } while ((Garage3D.busy || Garage3D.swapping || D.gone.length > 0) && t < 120);
+        const tt = Garage3D.cur.root.parent; out.t.push(t); out.cars.push(tt.children.filter(o => o.userData.cv).length); out.gone.push(D.gone.length);
+        out.mem.push([ren.info.memory.geometries, ren.info.memory.textures]); };
+      const taps = async (seq) => { for (const b of seq) { document.getElementById(b).click(); out.swapping = out.swapping && Garage3D.swapping; __garage.advance(0.1); await tick(); } };
+      await taps(Array(10).fill('g-next')); await settle();
+      await taps([...Array(5).fill('g-next'), ...Array(5).fill('g-prev')]); await settle();
+      return out; });
+    const [a, b] = R.mem;
+    T.check('ten quick taps on the next car: no car picture drawn while they come; settled: one car on the table, the others out and freed; ten more: no more geometries or textures',
+      R.swapping && R.cars.every(n => n === 1) && R.gone.every(n => n === 0) && b[0] <= a[0] * 1.05 + 5 && b[1] <= a[1] * 1.05 + 2, JSON.stringify(R));
+  }
+
   // 8b. the wide vehicles' way out and in (the monster truck, the lorries; the PICO and the RALLY as before): each car swapped in, the
   // clock stepped a frame at a time (nothing drawn), every vertex of every car on the turntable (in its own frame, moved as it is)
   // clear of the regal's boxes (nothing else stands on the floor round the lane now: no stand steps aside); every car on the table's

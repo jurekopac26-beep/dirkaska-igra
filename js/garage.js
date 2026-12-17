@@ -317,7 +317,7 @@
   }
 
   /* ---------------- the page's buttons: the money, the car's name, the cars before and after it, the go button ---------------- */
-  let thumbs = {}, thumbQ = [];
+  let thumbs = {}, thumbQ = [], near = null;
   function head() {
     const Mm = M(), c = C(), own = c.own, rented = S.rent === S.car, cab = cabinet();
     $('g-money').textContent = num(S.money);
@@ -338,11 +338,12 @@
     // next frame even over a show; the car shown and the cars two before and after drawn ahead, when nothing moves: there at the next tap)
     const at = (d) => ORDER[(i + d + 2 * ORDER.length) % ORDER.length];
     // (a missing button picture: drawn now, unless a show runs and the button still shows one, then first in the queue, the next frame)
-    for (const [b, id] of [['g-prev', pv], ['g-next', nx]]) if (!thumbOf(id, S.cars[id].color)) { if (!G.ready || (G.busy && $(b).querySelector('.th img'))) queueThumbs([id], true); else try { drawThumb(id, S.cars[id].color); } catch (e) { console.error(e); queueThumbs([id], true); } }
+    for (const [b, id] of [['g-prev', pv], ['g-next', nx]]) if (!thumbOf(id, S.cars[id].color)) { if (!G.ready || G.swapping || (G.busy && $(b).querySelector('.th img'))) queueThumbs([id], true); else try { drawThumb(id, S.cars[id].color); } catch (e) { console.error(e); queueThumbs([id], true); } }
     for (const [el, id] of [[$('g-prev'), pv], [$('g-next'), nx]]) { const k = S.cars[id], t = thumbOf(id, k.color), th = el.querySelector('.th'), was = th.firstElementChild;
       if (!t) th.innerHTML = ''; else if (!was || was.getAttribute('src') !== t) th.innerHTML = '<img alt="" src="' + t + '">';   // (the same picture: not set again)
       el.querySelector('.nm').textContent = model(id).name;
       el.setAttribute('aria-label', (el.id === 'g-prev' ? tr('Prejšnji avto') : tr('Naslednji avto')) + ': ' + model(id).name); }
+    near = new Set([S.car, pv, nx, at(2), at(-2)]);   // (P864: the cars whose pictures are wanted now; those queued for cars tapped past: dropped)
     fitNames(); queueThumbs([S.car, at(2), at(-2)]);
     // IZBERI PROGO: the flag, for the player's car or one rented; else grey, its words: buy or rent the car first (answer 3 of 2. 11.)
     const tb = $('g-track');
@@ -381,7 +382,9 @@
     const pi = document.querySelector('#g-menu [data-tile="' + t + ',' + j + '"] .pi'); if (pi && (menu.tab === t || D4[el])) pi.innerHTML = '<img class="pt" alt="" src="' + u + '">';
   }
   function thumbStep() {
-    if (!thumbQ.length || G.thumbed || (G.busy && !thumbQ[0][2])) return;
+    // (P864: quick taps: none drawn while the cars change but the buttons' own, and those only once the taps stop)
+    if (!thumbQ.length || G.thumbed || ((G.busy || G.swapping) && !thumbQ[0][2]) || (G.swapping && G.tapAgo < 400)) return;
+    while (near && thumbQ.length && !near.has(thumbQ[0][0])) thumbQ.shift(); if (!thumbQ.length) return;
     const [id, col] = thumbQ.shift(); if (thumbOf(id, col)) return;
     try { drawThumb(id, col); } catch (e) { console.error(e); return; }
     head();
