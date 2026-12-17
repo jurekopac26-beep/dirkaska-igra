@@ -116,3 +116,10 @@ Slike: `C-lez-v15.png`, `C-pok-v15.png` (390), `C-pok-v15-360.png`, `C-pok-v15-4
 - Plaže: brez belih kock in čolnov; gladek pesek z mehkim prehodom v travo, moker pas, svetla plitvina, naraven rob.
 - Podrobnosti: tekstura skal (plošče, razpoke, melišča), šopi trave, sneg z mehkimi robovi; manj balvanov. 14 klicev risanja (ležeče), 11 (pokončno), brez napak.
 - Slike: `C-lez-v16.png`, `C-pok-v16*.png`, primerjavi `C-v16-primerjava-hribi.png`, `C-v16-primerjava-plaza.png` (stari načrt | v15 | v16).
+
+## C v17 (17. 12.): elementi kot na starem načrtu
+- Vsak element je čim bližje staremu načrtu (`C-v17-elementi.png`: stari načrt | v17). RALLY in OPEN ROADS imata rdeči strehi in sta večja. STREET RACE ima okroglo belo ploščad z modrim vodnjakom, svetilkami in drevesi. RACE OF THE WEEK ima roza lok. TRUCK DEPOT ima halo z višjo streho, pisarno, vrata, 5 tovornjakov, viličar in vratarnico.
+- Izbrisani elementi in ceste do njih ostanejo izbrisani. Dodatne parcele, hiše in zastave ob elementih so odstranjene.
+- Senca ob cesti je širša in temnejša. Skale so brez zrnatosti (manj šuma, mehkejše razpoke).
+- Izris: ležeče 13 klicev / 205 tisoč oglišč, pokončno 10 / 201 tisoč, brez napak.
+- Slike: `C-lez-v17.png`, `C-pok-v17.png` (in `-360`, `-430`). Ukaz: `DET=16 python3 var.py Cl` (pokončno `DET=16 PITCH=55 FOVK=1.5 … Cp`).
