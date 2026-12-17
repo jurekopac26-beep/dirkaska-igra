@@ -70,3 +70,8 @@ Postopek: na veji `kariera/meni-po-maketi` zaženi `python3 var.py A|B|C`. Skrip
 - `DET=8` = v9 + tekstura trave: zrno trave (dve drobni plasti šuma), odtenki od rumenkasto do modrikasto zelene, mehke sence oblakov, rahla valovitost.
 - Brez kock, mejic, dodatnih dreves in hišk; vse drugo kot v9. Klici 14 / 11, ~0,22 M oglišč (samo tekstura tal).
 - Slike: `C-lez-v10.png`, `C-pok-v10.png`, `C-pok-v10-360.png`, `C-pok-v10-430.png`.
+
+## C v11 (17. 12.): ves travnik kot jasa levo od CIRCUIT
+- `DET=9` = v10, osnova travnika v barvi gozdne jase (svetla sočna zelena .37/.47/.25 z drobnimi svetlimi pikami), enakomerna: manj nihanja svetlosti in odtenkov.
+- Sence oblakov mehke in redke (−10 %), temnejši pasovi zamenjani z drobnimi svetlimi pikami kot na jasi. Vse drugo kot v10. Klici 14 / 11, ~0,22 M oglišč.
+- Slike: `C-lez-v11.png`, `C-pok-v11.png`, `C-pok-v11-360.png`, `C-pok-v11-430.png`.
