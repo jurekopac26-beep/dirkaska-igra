@@ -14,7 +14,7 @@ try {
   await page.reload(); await ready();
   const st = () => page.evaluate(() => { const r = document.getElementById('menu-host').shadowRoot, s = r.querySelector('.sheet.krog'), h = s && s.querySelector('h2');
     return { atlas: !!(window.MenuAtlas && MenuAtlas.isOpen()), sheet: s ? (s.classList.contains('cesta') ? 'cesta' : 'krog') : null, h: h ? h.textContent.replace(/[\d,.\s]+$/, '').replace('‹', '').trim() : '',
-      sub: s ? (s.querySelector('.kp-prog b') || {}).textContent || '' : '', cards: s ? s.querySelectorAll('.kk-card').length : 0 }; });
+      sub: s ? (s.querySelector('.kp-prog b') || {}).textContent || '' : '', cards: s ? s.querySelectorAll('.kk-list .kk-card').length : 0 }; });
   const menuClick = (sel) => page.evaluate((q) => document.getElementById('menu-host').shadowRoot.querySelector(q).click(), sel);
   const toMap = async () => { await page.click('[data-act="career"] >> visible=true'); await page.waitForTimeout(400); await page.click('[data-act="kpot"]'); await page.waitForFunction(() => window.MenuAtlas && MenuAtlas.isOpen(), null, { timeout: 30000 }); await page.waitForTimeout(800); };
   // SCHOOL (17. 12.): its list (12 tasks, 4 stages, a START each); CIRCUIT before its stage 1 locked (3 tasks missing, TO SCHOOL)

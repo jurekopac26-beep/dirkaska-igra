@@ -569,7 +569,7 @@ await menuTest('menu 3/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     await click(page, 'career');
     const k = await page.evaluate(() => __game.kariera().krog);
     await page.click('[data-act="kkrog"]'); await page.waitForTimeout(300);
-    const ls = await ev(page, 'const s = root.querySelector(".sheet.krog"); return s && { cards: s.querySelectorAll(".kk-card").length, ids: [...s.querySelectorAll(".kk-open")].map(b => b.dataset.act.slice(5)), lk: s.querySelectorAll(".kk-card .kk-lk").length };');
+    const ls = await ev(page, 'const s = root.querySelector(".sheet.krog"); return s && { cards: s.querySelectorAll(".kk-list .kk-card").length, ids: [...s.querySelectorAll(".kk-list .kk-open")].map(b => b.dataset.act.slice(5)), lk: s.querySelectorAll(".kk-list .kk-card .kk-lk").length };');
     const nLk = k.dogodki.filter(e => e.stanje === 'zaklenjen').length;
     T.check('CIRCUIT: its strip tapped, a card an event (5 cups, 22 tracks), the locked ones locked', k && k.proge === 22 && k.pokali === 5 && ls && ls.cards === k.dogodki.length && JSON.stringify(ls.ids) === JSON.stringify(k.dogodki.map(e => e.id)) && ls.lk === nLk && nLk > 0, JSON.stringify({ ls, n: k && k.dogodki.length, nLk }));
     const lk = k.dogodki.find(e => e.stanje === 'zaklenjen');
@@ -579,11 +579,11 @@ await menuTest('menu 3/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     T.check('a locked card refused: the game\'s toast, no championship', !r0.ok && /zaklenjen/.test(r0.toast) && !r0.champ, JSON.stringify(r0));
     await page.click('[data-act="kkev:"]'); await page.waitForTimeout(200);
     await page.click('[data-act="kkev:k-asia"]'); await page.waitForTimeout(200);
-    const info = await ev(page, 'const s = root.querySelector(".sheet.krog"); return { diff: s.querySelectorAll("[data-act^=\'kkdiff:\']").length, tab: s.querySelector(".kk-tabs [aria-selected=true]").textContent };');
+    const info = await ev(page, 'const s = root.querySelector(".sheet.krog"); return { diff: s.querySelectorAll("[data-act^=\'kkdiff:\']").length, tab: s.querySelector(".kk-tabs [aria-selected=true]").textContent.trim(), avti: !!s.querySelector(".kk-avti .kk-ar") && window.__game.karieraAvti().length };');
     await page.click('[data-act="kktab:proge"]'); await page.waitForTimeout(200);
     const asia = k.dogodki.find(e => e.id === 'k-asia');
     const tr = await ev(page, 'return root.querySelectorAll(".sheet.krog .kk-tr li").length;');
-    T.check('a cup: info, no difficulty to pick (17. 12.: once after SCHOOL, then Nastavitve), Tracks one row a race', info.diff === 0 && info.tab === 'Info' && tr === asia.dirke.length && tr > 1, JSON.stringify({ info, tr }));
+    T.check('a cup: its window (v19t: the tab its name, the car picker of every class), no difficulty to pick (17. 12.: once after SCHOOL, then Nastavitve), Tracks one row a race', info.diff === 0 && info.tab === asia.name && info.avti >= 50 && tr === asia.dirke.length && tr > 1, JSON.stringify({ info, tr }));
     await page.click('[data-act="kktab:info"]'); await page.waitForTimeout(150);
     const dif = await page.evaluate(() => { const d = JSON.parse(localStorage.getItem('tdgp-settings') || '{}').difficulty; return Number.isInteger(d) ? d : 1; });
     await page.click('[data-act="kkgo:k-asia"]');

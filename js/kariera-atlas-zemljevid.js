@@ -65,11 +65,13 @@
     return cap.sub || '';
   }
   function headHtml() {
-    const v = o.view, a = v.atlas, z = a.zvezdice | 0, nxt = stages().find(s => !s.odprta), cur = stages()[(v.stopnja | 1) - 1];
-    const need = nxt ? prag(nxt) : 0, w = nxt ? clamp(need ? z / need : 1, 0, 1) : 1;
+    const v = o.view, a = v.atlas, z = a.zvezdice | 0, cur = stages()[(v.stopnja | 1) - 1];
+    // (17. 12.: the next stage only when the map still has its place; CLUB and the rest are off it: then the stars alone, the bar of them all)
+    const nxt = stages().find(s => !s.odprta && CAPS.some(c => c.w === 'st' && c.n === s.n));
+    const need = nxt ? prag(nxt) : 0, w = nxt ? clamp(need ? z / need : 1, 0, 1) : clamp(a.max ? z / a.max : 0, 0, 1);
     return '<button type="button" class="zem-sq zem-back atl-back" data-close aria-label="Back"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M14 4 7 11l7 7" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
       '<div class="atl-title"><b>CAREER</b><small>' + esc(enName(cur).toUpperCase()) + '</small></div>' +
-      '<div class="atl-head"><div class="atl-z"><span>' + (nxt ? '<i>★ ' + z + '/' + need + '</i> <small>to</small> ' + esc(enName(nxt).toUpperCase()) : '<i>★ ' + z + '</i> <small>· every stage open</small>') + '</span>' +
+      '<div class="atl-head"><div class="atl-z"><span>' + (nxt ? '<i>★ ' + z + '/' + need + '</i> <small>to</small> ' + esc(enName(nxt).toUpperCase()) : '<i>★ ' + z + (a.max ? '/' + a.max : '') + '</i>') + '</span>' +
       '<div class="atl-bar"><b style="width:' + Math.round(w * 100) + '%"></b></div></div><div class="atl-coins"><i></i>' + fmt(v.money) + '</div></div>';
   }
   // the NEXT capsule (yellow border): the first category with an event not yet won 3 ★, else the next stage; in the plan OPEN ROADS

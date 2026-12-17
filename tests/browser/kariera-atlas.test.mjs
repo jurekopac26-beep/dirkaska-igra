@@ -62,7 +62,7 @@ try {
   T.check('each capsule its name and its icon (em svg)', L.caps.length === 10 && L.caps.every(c => c.name && c.svg), L.caps.filter(c => !c.name || !c.svg).map(c => c.id).join());
   T.check('every capsule on the screen (1280 × 720)', L.W === 1280 && L.H === 720 && L.caps.every(c => c.shown && c.x0 >= 0 && c.y0 >= 0 && c.x1 <= L.W && c.y1 <= L.H), L.caps.filter(c => !(c.x0 >= 0 && c.y0 >= 0 && c.x1 <= L.W && c.y1 <= L.H)).map(c => c.id + '@' + [c.x0, c.y0, c.x1, c.y1].map(Math.round)).join(' '));
   T.check('no capsule under the head (Back, the title, the stars, the coins)', L.head.every(Boolean) && L.caps.every(c => !L.head.some(h => over(c, h))), L.caps.filter(c => L.head.some(h => over(c, h))).map(c => c.id).join() || L.head.map(Boolean).join());
-  T.check('the head: CAREER ROOKIE, ★ 0/9 to CLUB, the bar empty, the coins', L.title === 'CAREER ROOKIE' && /^★ 0\/9 to CLUB$/.test(L.z) && L.bar === '0%' && L.barW > 20 && /\d/.test(L.coins), JSON.stringify({ t: L.title, z: L.z, bar: L.bar, barW: L.barW, coins: L.coins }));
+  T.check('the head: CAREER ROOKIE, ★ 0 of them all (17. 12.: CLUB off the map, no »to CLUB«), the bar empty, the coins', L.title === 'CAREER ROOKIE' && /^★ 0\/\d+$/.test(L.z) && !/CLUB/.test(L.z) && L.bar === '0%' && L.barW > 20 && /\d/.test(L.coins), JSON.stringify({ t: L.title, z: L.z, bar: L.bar, barW: L.barW, coins: L.coins }));
   T.check('NEXT: its badge (.atl-nx) on it alone', L.caps.filter(c => c.nx).length === 1 && L.caps.every(c => c.badge === c.nx), L.caps.filter(c => c.badge || c.nx).map(c => c.id).join());
   T.check('the lots (AtlasElementi.lots): 6 or more (17. 12.: 10 capsules), half sizes between 0 and 40 m', Array.isArray(L.lots) && L.lots.length >= 6 && L.lots.every(l => l.hw > 0 && l.hw < 40 && l.hd > 0 && l.hd < 40 && Number.isFinite(l.dx) && Number.isFinite(l.dz)), L.lots && L.lots.length + ' ' + JSON.stringify(L.lots && L.lots.find(l => !(l.hw > 0 && l.hw < 40 && l.hd > 0 && l.hd < 40))));
   const tr = await page.evaluate(async () => {
@@ -71,7 +71,7 @@ try {
     const x = o && o.querySelector('[data-x]'); if (x) x.click(); await new Promise(q => setTimeout(q, 300));
     return { over: !!o, dev: /In development/.test(txt), x: !!x, after: !!el.querySelector('.atl-over'), open: MenuAtlas.isOpen() };
   });
-  T.check('SCHOOL tapped: »In development« over the map; × closes it, the map stays', tr.over && tr.dev && tr.x && !tr.after && tr.open, JSON.stringify(tr));
+  T.check('SCHOOL tapped: its window over the map (17. 12.: the school, no »In development«); × closes it, the map stays', tr.over && !tr.dev && tr.x && !tr.after && tr.open, JSON.stringify(tr));
   // (on a slow machine (CI, software drawing) the last frame can still be pending: first wait for it, up to 8 s, then 1 s of nothing)
   const still = await page.evaluate(async () => { const t0 = performance.now(); while (MenuAtlas._R().moving && performance.now() - t0 < 8000) await new Promise(q => setTimeout(q, 100));
     const f0 = MenuAtlas._R().frames; await new Promise(q => setTimeout(q, 1000)); const r = MenuAtlas._R(); return { f0, f1: r.frames, moving: r.moving }; });
