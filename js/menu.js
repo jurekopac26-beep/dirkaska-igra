@@ -1557,13 +1557,82 @@
         '<span class="kk-tx">' + kkFlag(t.country) + '<b>' + esc(t.name) + (t.country ? ',' : '') + '<br>' + esc(t.country) + '</b><small>' + kkLen(d) + '</small>' + (kkKat === 'cesta' ? kkAlt([d.track], 120, 22) : '') +
         kkWx(d.vreme) + '</span>' + kkShape(d.track) + '</li>'; }).join('') + '</ol>';
   }
+  /* lying (≤520 px high, 17. 12.; maketa makete-p858/vzor-lezeci): the events as the track step's carousel, the centre card big with its
+     START, two each side smaller (a tap: that one to the middle), round arrows by the centre; behind them the place's diorama from the map
+     (js/kariera-atlas-blizu.js: CIRCUIT the grandstands with the pits, OPEN ROADS the hut with its car park). Upright: the list as before */
+  let kkIdx = 0;
+  const kkLie = () => !!(window.matchMedia && matchMedia('(orientation: landscape) and (max-height: 520px)').matches);
+  const KK_X = [0, 286, 462], KK_S = [1, .62, .5];
+  function kkCarPos() {   // the cards to their places by kkIdx (no new render: the diorama stays)
+    const c = app && $('.sheet.krog .kk-car', app); if (!c) return;
+    const cs = [...c.querySelectorAll('.kk-cs')], n = cs.length; kkIdx = n ? ((kkIdx % n) + n) % n : 0;
+    cs.forEach((el, i) => {
+      let d = i - kkIdx; if (n > 2) { if (d > n / 2) d -= n; if (d <= -n / 2) d += n; }
+      const a = Math.min(2, Math.abs(d)), far = Math.abs(d) > 2;
+      el.dataset.p = far ? 'x' : String(d);
+      el.style.transform = 'translate(calc(-50% + ' + (Math.sign(d) * (far ? 640 : KK_X[a])) + 'px), -50%) scale(' + (far ? .4 : KK_S[a]) + ')';
+      el.setAttribute('aria-hidden', String(d !== 0)); el.inert = d !== 0;
+    });
+    const nm = $('.kk-car-n', c); if (nm) nm.textContent = n ? (kkIdx + 1) + ' / ' + n : '';
+  }
+  function kkCarHtml(k) {
+    const L = k.dogodki; if (!L.length) return '';
+    const i0 = L.findIndex(e => e.stanje !== 'zaklenjen' && (e.zvezdice | 0) < e.max);   // (the first open one not yet full: in the middle at the start)
+    if (kkIdx >= L.length || kkIdx < 0) kkIdx = 0;
+    if (!kkCarHtml.k || kkCarHtml.k !== kkKat) { kkCarHtml.k = kkKat; kkIdx = Math.max(0, i0); }
+    return '<div class="kk-car" role="group" aria-label="Events">' + L.map((e, i) => '<div class="kk-cs">' + kkCard(e) + '<button class="kk-pick" data-act="kkcar:' + i + '" aria-label="' + esc(e.kind === 'pokal' ? e.en.name : kkTr(e.tracks[0]).name) + '"></button></div>').join('') +
+      (L.length > 1 ? '<button class="kk-ar l" data-act="kkcar:m" aria-label="Previous">‹</button><button class="kk-ar r" data-act="kkcar:p" aria-label="Next">›</button>' : '') + '<span class="kk-car-n"></span></div>';
+  }
+  // the diorama behind it: its own renderer on one canvas kept across the renders (moved into each new sheet), gone with the sheet
+  const KK3 = { cv: null, r: null, n: null, id: '', raf: 0, p: null };
+  function kk3Off() {
+    cancelAnimationFrame(KK3.raf); KK3.raf = 0;
+    if (KK3.n) KK3.n.dispose();
+    if (KK3.r) { KK3.r.dispose(); KK3.r.forceContextLoss(); }
+    KK3.n = KK3.r = KK3.cv = null; KK3.id = '';
+  }
+  function kk3Load() {
+    if (window.AtlasBlizu) return Promise.resolve();
+    if (KK3.p) return KK3.p;
+    const tag = document.querySelector('link[data-lazy="atlas-blizu"]');
+    return (KK3.p = new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = tag ? tag.getAttribute('href') : 'js/kariera-atlas-blizu.js'; sc.onload = ok; sc.onerror = () => { KK3.p = null; sc.remove(); no(new Error('atlas-blizu')); }; document.head.appendChild(sc); }));
+  }
+  function kk3Box(W, H) {   // (the free part over the cards)
+    const c = $('.sheet.krog .kk-car', app), cv = KK3.cv; if (!c || !cv) return { x0: 0, y0: 0, x1: W, y1: H };
+    const o = cv.getBoundingClientRect(), t = c.getBoundingClientRect().top - o.top + 110;   // (a little behind the cards' tops)
+    return { x0: W * .2, y0: 40, x1: W * .8, y1: Math.max(140, Math.min(H, t)) };
+  }
+  function kk3Tick() {
+    KK3.raf = 0; const r = KK3.r, cv = KK3.cv; if (!r || !KK3.n || !cv.isConnected) return;
+    const W = Math.max(1, cv.clientWidth), H = Math.max(1, cv.clientHeight);
+    if (cv.width !== Math.floor(W * r.getPixelRatio()) || cv.height !== Math.floor(H * r.getPixelRatio())) r.setSize(W, H, false);
+    if (KK3.n.draw(r, W, H, kk3Box(W, H))) KK3.raf = requestAnimationFrame(kk3Tick);
+  }
+  function kk3On() {
+    const ph = app && sheet === krogSheet && !kkSel && $('.sheet-bg .kk-3d', app), id = kkKat === 'cesta' ? 'openroads' : 'circuit', T3 = window.THREE;
+    if (!ph || !kkLie() || !T3 || !window.AtlasElementi) { kk3Off(); return; }
+    if (KK3.cv && KK3.id === id) { if (ph !== KK3.cv) ph.replaceWith(KK3.cv); if (!KK3.raf) KK3.raf = requestAnimationFrame(kk3Tick); return; }
+    kk3Off();
+    const cv = KK3.cv = document.createElement('canvas'); cv.className = 'kk-3d'; cv.setAttribute('aria-hidden', 'true'); KK3.id = id; ph.replaceWith(cv);
+    kk3Load().then(() => {
+      if (KK3.cv !== cv || !window.AtlasBlizu) return;
+      const n = window.AtlasBlizu.build(T3, id, { hut: true }); if (!n) return;
+      const fon = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches), r = new T3.WebGLRenderer({ canvas: cv, antialias: !fon, alpha: true });
+      r.setPixelRatio(Math.min(2, (typeof Render !== 'undefined' && Render.pixelRatio) || window.devicePixelRatio || 1)); r.setClearColor(0x000000, 0);
+      const pf = T3.ShaderChunk.tonemapping_pars_fragment || '';   // (the map's own tones once it has been opened, else ACES)
+      r.toneMapping = pf.includes('vec3 CustomToneMapping( vec3 color ) { return color; }') ? T3.ACESFilmicToneMapping : T3.CustomToneMapping; r.toneMappingExposure = .95;
+      r.shadowMap.enabled = true; r.shadowMap.type = T3.PCFShadowMap;
+      KK3.r = r; KK3.n = n; KK3.raf = requestAnimationFrame(kk3Tick);
+    }).catch((err) => { if (window.console) console.warn('[krog] diorama', err); });
+  }
+  window.addEventListener('resize', () => { if (sheet === krogSheet) { kkCarPos(); kk3On(); } else if (KK3.cv) kk3Off(); });
   function krogSheet() {
     const k = kkV(); if (!k) return '';
     const e = kkSel && k.dogodki.find(x => x.id === kkSel), ttl = kkKat === 'cesta' ? 'OPEN ROADS' : 'CIRCUIT';
-    let h = '<div class="sheet-bg" data-act="close-sheet"><div class="sheet kpot krog' + (kkKat === 'cesta' ? ' cesta' : '') + '" role="dialog" aria-label="' + ttl + '">';
+    let h = '<div class="sheet-bg kk-bg' + (e ? '' : ' lie') + '" data-act="close-sheet">' + (e ? '' : '<i class="kk-3d" aria-hidden="true"></i>') + '<div class="sheet kpot krog' + (kkKat === 'cesta' ? ' cesta' : '') + (e ? '' : ' car') + '" role="dialog" aria-label="' + ttl + '">';
     if (!e) {   // (its ‹: back to the career's map, 17. 12.)
       h += '<h2><button class="kk-back" data-act="kkatlas" aria-label="Back to the map">‹</button>' + ttl + moneyPill() + '</h2><div class="kp-prog"><b>' + k.pokali + ' cups · ' + k.proge + ' tracks · ' + (kkKat === 'cesta' ? k.dirk + ' races' : 'progress ' + k.zvezdice.procent + ' %') + '</b><span class="bar"><b style="width:' + k.zvezdice.procent + '%"></b></span><small>★ ' + num(k.zvezdice.done) + ' / ' + num(k.zvezdice.max) + '</small></div>';
-      h += '<div class="kk-list">' + k.dogodki.map(kkCard).join('') + '</div><div class="row"><button class="go" data-act="close-sheet">Done</button></div>';
+      h += '<div class="kk-list">' + k.dogodki.map(kkCard).join('') + '</div>' + kkCarHtml(k) + '<div class="row"><button class="go" data-act="close-sheet">Done</button></div>';
     } else {
       h += '<h2><button class="kk-back" data-act="kkev:" aria-label="Back">‹</button>' + esc(e.kind === 'pokal' ? e.en.name : kkTr(e.tracks[0]).name) + '</h2>';
       h += '<div class="kp-tabs kk-tabs" role="tablist">' + [['info', 'Info'], ['proge', 'Tracks']].map(t => '<button role="tab" aria-selected="' + (kkTab === t[0]) + '" data-act="kktab:' + t[0] + '"><span>' + t[1] + '</span></button>').join('') + '</div>';
@@ -1760,6 +1829,7 @@
     wxTap = null;
     shown = screen;
     if (sheet) { app.insertAdjacentHTML('beforeend', typeof sheet === 'function' ? sheet() : sheet); if (sheetOn) $('.sheet-bg', app).classList.add('still'); if (sheet === twSheet) twPlace(); }
+    if (sheet === krogSheet) { kkCarPos(); kk3On(); } else if (KK3.cv) kk3Off();
     sheetOn = !!sheet;
     const chip = $('.chips [aria-pressed="true"]', app); if (chip) chip.scrollIntoView({ block: 'nearest', inline: 'center' });
   }
@@ -2287,6 +2357,7 @@
       case 'kkrog': case 'kcesta': kkKat = k === 'kcesta' ? 'cesta' : 'krog'; kkSel = v || null; kkTab = 'info'; sheet = krogSheet; render(true); break;   // (CIRCUIT, OPEN ROADS)
       case 'kkatlas': kkSel = null; sheet = null; if (!dolina()) render(true); break;   // (‹ of CIRCUIT and OPEN ROADS: the career's map; without it the title)
       case 'kkev': kkSel = v || null; if (v && G.karieraVreme) G.karieraVreme(v); kkTab = 'info'; render(true); { const l = $('.sheet.krog', app); if (l) l.scrollTop = 0; } break;
+      case 'kkcar': kkIdx = v === 'm' ? kkIdx - 1 : v === 'p' ? kkIdx + 1 : +v || 0; kkCarPos(); break;   // (the carousel lying: no new render)
       case 'kktab': kkTab = v === 'proge' ? 'proge' : 'info'; render(true); break;
       case 'kkgo': { const kv = kkV(), e = kv && kv.dogodki.find(x => x.id === v); if (!e) break;
         if (G.karieraStart(v)) { sheet = null; render(true); } break; }   // (locked: the game's toast says why)

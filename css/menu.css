@@ -1838,9 +1838,34 @@ path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; 
 .kk-info dd { margin: 0; }
 .kk-zv { display: flex; flex-wrap: wrap; gap: 4px 10px; font: 700 12px/1.3 var(--f-ui); color: var(--gold); }
 .kk-note { font: 600 13px/1.3 var(--f-ui); opacity: .8; }
-.kk-diff { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
-.kk-diff button { min-height: 44px; border-radius: 10px; border: 1.5px solid rgba(255, 255, 255, .16); background: rgba(255, 255, 255, .05); color: var(--text); font: 800 italic 14px/1 var(--f-ui); cursor: pointer; }
-.kk-diff button[aria-checked="true"] { border-color: var(--gold); background: rgba(255, 198, 41, .18); }
+/* lying (17. 12.): the carousel over the diorama, full screen (js/menu.js kkCarHtml, kk3On); upright: the list */
+.kk-car, .kk-3d { display: none; }
+@media (orientation: landscape) and (max-height: 520px) {
+  .sheet-bg.kk-bg.lie { padding: 0; align-items: stretch; justify-content: stretch; background: linear-gradient(160deg, #a3ad8b, #7d8d66 55%, #637b53); }
+  .sheet-bg.kk-bg.lie .kk-3d { display: block; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .sheet.krog.car { position: relative; width: 100%; max-width: none; height: 100%; max-height: none; min-height: 0; margin: 0; border-radius: 0; border: 0; padding: 8px max(16px, env(safe-area-inset-right)) 8px max(16px, env(safe-area-inset-left)); background: none; box-shadow: none; overflow: hidden; display: flex; flex-direction: column; }
+  .sheet.krog.car h2 { justify-content: center; position: relative; margin: 0; color: #fff; text-shadow: 0 2px 8px rgba(0, 0, 0, .45); }
+  .sheet.krog.car h2 .kk-back { position: absolute; left: 0; top: 0; background: rgba(0, 0, 0, .35); }
+  .sheet.krog.car .kk-list { display: none; }
+  .sheet.krog.car .kp-prog { display: flex; flex-direction: row; justify-content: center; align-items: baseline; gap: 12px; margin: 2px 0 0; color: #fff; text-shadow: 0 1px 4px rgba(0, 0, 0, .5); }
+  .sheet.krog.car .kp-prog .bar { display: none; }
+  .kk-cs .kk-ch { flex-wrap: wrap; }
+  .kk-cs .kk-ch .chip.wx { display: flex; flex-wrap: wrap; max-width: 100%; }
+  .sheet.krog.car .row { position: absolute; right: max(16px, env(safe-area-inset-right)); top: 8px; margin: 0; }
+  .sheet.krog.car .row .go { min-height: 44px; padding: 0 16px; }
+  .kk-car { display: block; position: relative; flex: 1 1 auto; min-height: 0; }
+  .kk-cs { position: absolute; left: 50%; top: 64%; width: 280px; transition: transform .28s ease, opacity .28s ease; }
+  .kk-cs[data-p="x"] { opacity: 0; pointer-events: none; }
+  .kk-cs .kk-card { background: rgba(20, 24, 30, .86); border-color: rgba(255, 255, 255, .22); box-shadow: 0 8px 22px rgba(0, 0, 0, .35); }
+  .kk-cs:not([data-p="0"]) .kk-card { opacity: .9; }
+  .kk-cs:not([data-p="0"]) :is(.kk-ch, .kk-go, .kk-lk, .kk-alt) { visibility: hidden; }
+  .kk-pick { display: none; position: absolute; inset: 0; border: 0; background: none; cursor: pointer; border-radius: 12px; }
+  .kk-cs:not([data-p="0"]):not([data-p="x"]) .kk-pick { display: block; }
+  .kk-ar { position: absolute; top: 64%; transform: translate(-50%, -50%); width: 48px; height: 48px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .7); background: rgba(20, 24, 30, .75); color: #fff; font: 900 30px/1 var(--f-ui); cursor: pointer; z-index: 2; }
+  .kk-ar.l { left: calc(50% - 170px); }
+  .kk-ar.r { left: calc(50% + 170px); }
+  .kk-car-n { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); font: 800 12px/1 var(--f-ui); color: #fff; opacity: .8; }
+}
 .kk-tr { list-style: none; margin: 0 0 10px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .kk-tr li { display: grid; grid-template-columns: 18px 104px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 6px; border-radius: 10px; background: rgba(255, 255, 255, .05); border: 1.5px solid transparent; }
 .kk-tr li.next { border-color: var(--gold); }

@@ -3,7 +3,7 @@
    picture's azimuth and pitch, every small thing and the people, soft shadows). Built only then: this file is loaded at the first tap
    (index.html: link rel="x-lazy-script" data-lazy="atlas-blizu"), the scene at each tap, and it is gone at its close. Drawn with the map's
    own renderer (no second WebGL context), light B: the sun and the sky's direction cast shadows, the picture averaged over up to 100 frames (6 draw calls a frame), then 1 draw call.
-   window.AtlasBlizu = { build(T3, id) → { scene, cam, verts, fit(W, H, box), dispose() } | null } */
+   window.AtlasBlizu = { build(T3, id, op) → { scene, cam, verts, fit(W, H, box), dispose() } | null } */
 (function () {
   'use strict';
   const RAD = Math.PI / 180;
@@ -32,9 +32,9 @@
     return { tex, T: new T3.Vector4(x0, z0, 1 / (2 * R), 1 / (2 * R)), P: new T3.Vector2(.25 * k, .85) };
   }
 
-  function build(T3, id) {
-    const E = window.AtlasElementi;
-    if (!E || !(E.NEAR || []).includes(id)) return null;   // (the huts and the places without a diorama: no close view)
+  function build(T3, id, op) {
+    const E = window.AtlasElementi;   // (op.hut: a hut too, the OPEN ROADS menu's background, js/menu.js kk3d, 17. 12.)
+    if (!E || !((E.NEAR || []).includes(id) || (op && op.hut && (E.IDS || []).includes(id)))) return null;   // (the huts and the places without a diorama: no close view)
     const d = E.build(T3, [{ id, x: 0, z: 0 }], () => 0, { v: 1, flat: true, all: true }), inf = d.info[id], top = d.top[id];
     if (!inf || !top) { d.mesh.geometry.dispose(); d.mesh.material.dispose(); return null; }
     const k = inf.k, y0 = inf.base - (inf.th || .6) * k, hw = inf.w / 2 + .4 * k, hd = inf.d / 2 + .4 * k, R0 = Math.hypot(hw, hd, top.y - y0);
