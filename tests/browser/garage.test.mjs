@@ -532,6 +532,13 @@ try {
         for (let i = 0; i < 16; i++) { __garage.advance(0.25); await new Promise(r => setTimeout(r, 0)); }
         const D = Garage3D._dbg, o = Garage3D.opened, r = D.rig, dy = Math.atan2(Math.sin(r.yaw - D.carYaw), Math.cos(r.yaw - D.carYaw));
         return { menu: __garage.menu ? __garage.menu.el : null, open: o ? { name: o.name, k: +o.k.toFixed(2) } : null, dim: D.dim, d: D.dimOnly, cam: { dy: +dy.toFixed(3), dist: +r.dist.toFixed(2), on: Garage3D.bayCamOn } }; }, m);
+      // (»Skrij neprikazljive« 17. 12.: the Merjasec draws no door and no tyre of the garage's (no mounts.vrata / gume): their tap no menu,
+      // »… tega dela nima«; a mount added (as #1077 will), the menus there by themselves, the checks below as before)
+      const nd = await hit({ key: 'car:door', part: 'doorR' }), ndT = await page.evaluate(() => document.getElementById('g-toast').textContent);
+      const nw = await hit({ key: 'car:wheel' });
+      T.check('Merjasec without the door\'s and the tyres\' mounts: their tap no menu, »tega dela nima«',
+        !nd.menu && !nw.menu && /tega dela nima/.test(ndT), JSON.stringify({ nd: nd.menu, nw: nw.menu, ndT }));
+      const mt0 = await page.evaluate(() => { const mt = MODELS.find(m => m.id === 'merjasec').def.mounts, k = Object.keys(mt); mt.vrata = {}; mt.gume = {}; return k; });
       const dr = await hit({ key: 'car:door', part: 'doorR' });
       T.check('the door tapped: it opens (its angle over 0), the door alone bright (its ranges in the veil\'s mask, the body and the rest hidden behind it), the veil dark (0.8), the door\'s menu',
         dr.menu === 'vrata' && dr.open && dr.open.name === 'doorR' && dr.open.k > 0.5 && dr.dim && dr.d.k >= 0.75 && dr.d.n > 0 && dr.d.lit.length > 0 && dr.d.lit.every(n => /^door/.test(n) || n === 'deli') && dr.d.lit.includes('doorR') && dr.d.body[0] === false && dr.d.body[1] === true && !dr.d.aero && !dr.d.wheels, JSON.stringify(dr));
@@ -544,7 +551,8 @@ try {
       const wh = await hit({ key: 'car:wheel' }), out = await page.evaluate(() => Garage3D._dbg.wheelsOut);
       T.check('the tyres tapped: the four wheels 15 cm out of the car, the wheels alone bright, the body dark',
         wh.dim && wh.d.k >= 0.75 && wh.d.wheels && wh.d.body[0] === false && !wh.d.aero && out.length === 4 && out.every(v => Math.abs(v - 0.15) < 0.005), JSON.stringify({ wh, out }));
-      await page.evaluate(() => __garage.closeMenu()); await run(); }
+      await page.evaluate(() => __garage.closeMenu()); await run();
+      await page.evaluate(k => { const mt = MODELS.find(m => m.id === 'merjasec').def.mounts; for (const e of Object.keys(mt)) if (!k.includes(e)) delete mt[e]; }, mt0); }
     await page.evaluate(k => { __garage.closeMenu(); __garage.S.cars.merjasec = JSON.parse(k); __garage.pickCar('muscle'); }, mj0); await run();
     // (the side skirts and the diffuser (DODATKI): the trolley brings the piece, the near arm's gripper puts it on where the car draws it:
     // the skirts along the sill from the side (on a car with no sill its rear corner lips), the diffuser under the rear bumper from behind;
