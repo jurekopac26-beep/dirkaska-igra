@@ -492,6 +492,8 @@
     if (port) drop = 0;
     const d4 = !port && !!D4[el] && !!dw && dw.y - h - 4 > 60; box.classList.toggle('d4', d4); box.style.bottom = d4 ? Math.round($('g-stage').clientHeight - dw.y + 4) + 'px' : ''; if (d4) drop = 0;
     G.drop(drop); box.classList.toggle('bot', port || (!d4 && !dw && !!b && b.y < top + h + 8 && b.y + b.h > top));   // (measured where it stands at the top)
+    // (upright, a drawer: the menu at the foot would cover it, so the picture raised till the open drawer stands above the menu (18. 12.))
+    if (port && dw) { const up = Math.ceil(dw.y + dw.h + 6 - box.offsetTop); if (up > 0) G.drop(-Math.min(up, Math.max(0, dw.y - 60))); }
     // (a panel of the car tapped (the hood, a door, the boot lid): standing, the menu at the bottom; lying, small at the bottom right, the
     // open panel in sight)
     const side = (!!m.panel || onCar) && innerWidth > innerHeight; box.classList.toggle('side', side); if ((m.panel || onCar) && !side) box.classList.add('bot');   // (upright: across the width at the foot, as it was (the coordination 15. 12.); every part of the car tapped as the door's: the menu never over the car; #382 A, 15. 12.)

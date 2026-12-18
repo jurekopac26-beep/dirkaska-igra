@@ -9452,7 +9452,7 @@ const Garage3D = (function () {
     redraw() { shadowDirty = 2; },   // (a thing added to the scene from outside, js/garage-videz.js: its shadow and the picture drawn again)
     hideFront(v) { const F = FRONT; F.hide = !!v; for (const sp of F.sprites) { sp.visible = sp.visible && !F.hide; } if (F.lockM) F.lockM.visible = !!F.lock[2] && !F.hide; },
     // (the picture lowered by px (eased): a drawer's menu at the top, the drawer seen under it; 0 back)
-    drop(px) { SHIFT.dw = Math.max(0, px || 0); }, get dropped() { return SHIFT.dn; },
+    drop(px) { SHIFT.dw = px || 0; /* (below 0: the picture raised, an upright drawer above the menu at the foot) */ }, get dropped() { return SHIFT.dn; },
     // (a drawer's box on the screen when it is out, as the picture stands without drop())
     drawerBox(el) { const i = DRW.els.indexOf(el), it = DRW.items && DRW.items[i]; if (!it) return null; drwBox(it, DRW.out); const r = screenBox(it); drwBox(it, EZ.sine(DRW.k[i]) * DRW.out);
       if (r) r.y -= SHIFT.dn; return r; }, get drawers() { return { col: DRW.col, els: DRW.els.slice(), names: DRW.names.slice(), want: DRW.want, k: Array.from(DRW.k, v => +v.toFixed(3)) }; },
