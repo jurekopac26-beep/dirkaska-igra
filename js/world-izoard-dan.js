@@ -48,8 +48,8 @@
     if (HAS('B')) curves.forEach(([s], k) => { if (k % 2 === 0 && !cps.some((c) => Math.abs(c - s) < 120)) post(s - 34, outside(s)); });
     if (HAS('B')) {
       // the straw bales against the guardrail on the outside of each hairpin
-      for (const [s] of curves) { const sd = outside(s); let l = null;   // (one every ~1.1 m along the rail, ~25 m either side of the apex)
-        for (let u = -25; u <= 25; u += 0.25) { const q = fr(s + u, sd, 0.6); if (l && Math.hypot(q.x - l.x, q.z - l.z) < 1.1) continue; l = q; p.bales.push(q); room(q.x, q.z, 1.1); } }
+      for (const [s] of curves) { const sd = outside(s); let l = null;   // (one every ~1.1 m along the rail, ~20 m either side of the apex)
+        for (let u = -20; u <= 20; u += 0.25) { const q = fr(s + u, sd, 0.6); if (l && Math.hypot(q.x - l.x, q.z - l.z) < 1.1) continue; l = q; p.bales.push(q); room(q.x, q.z, 1.1); } }
       // the water-filled barriers closing the verges past the finish, the steel crowd fences at the start and at the finish
       for (const sd of [1, -1]) { for (let k = 0; k < 8; k++) p.water.push(fr(SF + 30 + k * 2.1, sd, 0.8));
         for (const s of [S0 + 6, SF - 36]) { for (let k = 0; k < 12; k++) { const q = fr(s + k * 2.5, sd, 1.6); p.fences.push(q); } p.fences.push(null); } }
@@ -90,7 +90,7 @@
     // the many small pieces instanced (IChunks, one shape per 1024 m chunk: the world's vertex budget, tests/golden/perf.json ~900k), each
     // unit shape built along +x with box(); box() turns by -rot in three.js's sense, so the instance by -a; colour from the instance
     const unit = (f) => { const g = new World.GB(); f(g); const geo = g.geometry(); geo.computeBoundingSphere(); return geo; };
-    const IB = new API.IChunks(unit(g => { box(g, 0, 0, 0, 1.05, 0.45, 0.5, 0, STRAW, STRAW_T, true); box(g, 0.02, 0.45, 0, 1.0, 0.44, 0.48, 0.05, STRAW, STRAW_T, true); }), matV, 1024);
+    const IB = new API.IChunks(unit(g => box(g, 0, 0, 0, 1.05, 0.89, 0.5, 0, STRAW, STRAW_T, true)), matV, 1024);   // (two bales high as one box: half the vertices, the phone's budget)
     const IT = new API.IChunks(unit(g => box(g, 0, -0.035, 0, 1, 0.07, 0.02, 0, WHITE, WHITE, true)), matV, 1024);
     const IS = new API.IChunks(unit(g => box(g, 0, 0, 0, 0.04, 1.0, 0.04, 0, STAKE, STAKE, true)), matV, 1024);
     const IW = new API.IChunks(unit(g => { box(g, 0, 0, 0, 1.9, 0.5, 0.55, 0, WHITE, WHITE, true); box(g, 0, 0.5, 0, 1.8, 0.3, 0.35, 0, WHITE, WHITE); }), matV, 1024);
@@ -103,7 +103,7 @@
       for (const u of [-0.7, 0.7]) box(g, u, 0, 1.2, 0.06, 1.4, 0.06, 0, STEEL, STEEL, true);
       box(g, 0, 0.8, 1.2, 1.5, 0.6, 0.04, 0, WHITE, ORANGE); }), matV, 1024);
     const IC = new API.IChunks(unit(g => { box(g, 0, 0, 0, 0.36, 0.04, 0.36, 0, ORANGE, ORANGE, true); cone(g, 0, 0.04, 0, 0.15, 0.5, 6, ORANGE, WHITE, 0); }), matV, 1024);
-    for (const q of p.bales) { IB.add(q.x, gy(q.x, q.z), q.z, -(q.a + (R() - 0.5) * 0.06), 1, 1, null); st.bales++; }   // a bale of straw, ~1 x 0.5 x 0.45 m, two high
+    for (const q of p.bales) { IB.add(q.x, gy(q.x, q.z), q.z, -(q.a + (R() - 0.5) * 0.06), 1, 1, null); st.bales++; }   // two bales of straw, ~1 x 0.5 x 0.45 m each, one on the other
     for (const q of p.posts) {   // the marshal post: a pole with the yellow flag furled, the red extinguisher, a white board; two marshals in orange
       const pa = -Math.sin(q.a) * q.nx + Math.cos(q.a) * q.nz > 0 ? q.a : q.a + Math.PI;   // (the unit's +v is box()'s local +z: turned round on the other side)
       IP.add(q.x, gy(q.x, q.z), q.z, -pa, 1, 1, null); st.posts++;
