@@ -380,6 +380,13 @@ if (opt.related) {
     }
     if (ids.length) { process.env.PROGE = ids.join(','); nProg = ids.length; console.log(`${po.join(', ')}: only on ${ids.join(', ')} (${zakaj})`); }
     else console.log(`${po.join(', ')}: on every track (the change is not only tracks'); for a change of some tracks: PROGE=<id,id> npm run test:related`);
+    // (15. 12. 2026, main bae430a, runs 49424823151 and 49393726459: the short round of a change of shared code ran perf over every track, 2640 s alone in
+    // its share, past the job's 45 min and cancelled; the full round of main (golden.yml, browser job) keeps every track: here only the PERF_TEZKE
+    // heaviest ones, as .github/workflows/meja-telefona.yml does with 2)
+    if (!ids.length && po.includes('browser/perf.test.mjs') && process.env.GITHUB_ACTIONS && !process.env.PERF_ONLY && !process.env.PERF_TEZKE) {
+      const PERF_TEZKE = 8; process.env.PERF_TEZKE = String(PERF_TEZKE); SECS['browser/perf.test.mjs'] = PROGA_SECS['browser/perf.test.mjs'][0] + PERF_TEZKE * PROGA_SECS['browser/perf.test.mjs'][1];
+      console.log(`browser/perf.test.mjs: only the ${PERF_TEZKE} heaviest tracks in the short round (PERF_TEZKE), every track in the full round`);
+    }
   }
   // GitHub's quick round (--files, tests.yml »Hitri krog«, 15. 12. 2026, main c03aaf0 and bae430a red): the phone budget over every track takes
   // ~44 min there, its share has 45 (the quick round at most 30, CLAUDE.md), so a change of tests/golden/perf.json or of shared code was
