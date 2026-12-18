@@ -9290,10 +9290,8 @@ const Garage3D = (function () {
   // (18. 12. 2026, the user: »slike v menujih pravih elementov v 3d obliki«: a car with no kit of its own draws in its tile the option's
   // own 3D part (a tyre, a rim, a mirror, a door, a wing, a glass ...) as a kit car's (the Kolibri's) deliMesh draws it, in the car's colour;
   // nothing so to draw (its option 0, an element no kit has): the car itself at the part's place, as before (N14))
+  // (N14, 18. 12.: a car without a kit gets no other car's parts: garage.js shows its sign »v izdelavi«)
   function partThumb(M, el, n, color, s) {
-    if (!M.kit && n && Render.deliMesh && (!OWN_PIC.includes(el) || el === 'gume')) {   // (18. 12.: the tyres too: their tread and sidewall only on a kit's wheel (DELI.tyreLook))
-       const K = Core.MODELS.find(m => m.kit && m.id === 'kolibri') || Core.MODELS.find(m => m.kit);
-      if (K) { let u = null; try { u = partThumb0(K, el, n, color, s); } catch (_) { u = null; } if (u) return u; } }
     return partThumb0(M, el, n, color, s);
   }
   // (the tyres, the glass' film: no kit draws them alone; every car's own, from the car built with the option: the near front wheel alone, the side's windows)

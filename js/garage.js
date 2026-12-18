@@ -377,7 +377,17 @@
   // option, colour); not drawn yet: the icon, the picture put in its tile when its turn comes (one a frame); nothing to draw: the icon stays
   const pthumbs = {}, pthQ = [];
   const pkey = (el, t, j) => S.car + '|' + el + '|' + (t * 4 + j + 1) + '|' + C().color;   // (j -1: the car's own part, number 0)
-  function partPic(el, t, j) { const k = pkey(el, t, j); if (k in pthumbs) return pthumbs[k];
+  // (N14, 18. 12. 2026: a car without its own parts (no kit: Pico ...): in every tile the sign »v izdelavi« for the part's picture, a
+  // yellow road-works sign with a barrier on its stand; no part of another car)
+  const WIP = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'
+    + '<defs><linearGradient id="y" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd84a"/><stop offset="1" stop-color="#f0a818"/></linearGradient>'
+    + '<pattern id="s" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#f7f4ec"/><rect width="4" height="8" fill="#d92b23"/></pattern></defs>'
+    + '<ellipse cx="32" cy="58" rx="20" ry="3" fill="rgba(0,0,0,.28)"/>'
+    + '<path d="M32 5 57 30 32 55 7 30Z" fill="url(#y)" stroke="#1d1f24" stroke-width="3" stroke-linejoin="round"/>'
+    + '<rect x="18" y="28" width="28" height="8" rx="1.5" fill="url(#s)" stroke="#1d1f24" stroke-width="1.6"/>'
+    + '<path d="M22 36v8M42 36v8" stroke="#1d1f24" stroke-width="2.4" stroke-linecap="round"/>'
+    + '<circle cx="21" cy="25" r="2.4" fill="#ff7a1a" stroke="#1d1f24" stroke-width="1.2"/><circle cx="43" cy="25" r="2.4" fill="#ff7a1a" stroke="#1d1f24" stroke-width="1.2"/></svg>');
+  function partPic(el, t, j) { if (!model(S.car).kit) return WIP; const k = pkey(el, t, j); if (k in pthumbs) return pthumbs[k];
     if (!pthQ.some(q => q[0] === k)) pthQ.push([k, S.car, el, t, j, C().color]); return null; }
   function partStep() {
     if (!pthQ.length || !G.ready || !G.partThumb) return;
