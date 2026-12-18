@@ -7,7 +7,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
-| Kariera po maketi P862: meni kariere (pokali Asia/America/Europe/World/Electric, CIRCUIT 23 prog, odklep po zvezdicah) | biketraveler | `kariera/meni-po-maketi` | #1776 | v delu 17. 12. (izjema uporabnika 17. 12.); del 1/3 (kariera.js + testi) narejen, naslednji meni; osnutek, »Ready« šele po ok uporabnika. |
+| Kariera po maketi P862: meni kariere (pokali Asia/America/Europe/World/Electric, CIRCUIT 23 prog, odklep po zvezdicah) | biketraveler | `kariera/meni-po-maketi` | #1776 | v delu 18. 12. (biketraveler, spoj main; izjema uporabnika 17. 12.); del 1/3 (kariera.js + testi) narejen, naslednji meni; osnutek, »Ready« šele po ok uporabnika. |
 | Popravek rdečega `main` 12b5860: `menu-3` puščica › (nočni »Testi«, run 50240477942, 7/10) | biketraveler | `popravek/menu3-puscica-18-12` | #1781 | Ready 18. 12., prvi v oknu Združevanja: čas obrata od prve sličice obrata (CI: prva sličica 2,2 s); povezani 4/4, menu-3 5× 125/125. |
 | Popravek rdečega `main` ed56ee7: `saver.test.mjs` (demo na meniju med nalaganjem proge; krožni JSON v izpisu) | biketraveler | `claude/saver-test-17-12` | #1778 | PR 17. 12.: demo med nalaganjem vozil prometa; saver 6/6, povezani 12/12. |
 | Zatik ob zagonu: ozadje glavnega menija (prelet proge) zmrzne ~1,7 s po prikazu menija (prijava uporabnika 16. 12., telefon) | biketraveler | `ccr/zatik-ob-zagonu-1612` | #1773 | veja potisnjena 16. 12. (P847): vzrok predgradnja garaže, najdaljša sličica 5654 → 233 ms; PR #1773 (osnutek) odprt na prošnjo uporabnika. |
