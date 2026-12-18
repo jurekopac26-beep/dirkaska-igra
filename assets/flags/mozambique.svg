@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600" width="900" height="600">
+<title>Mozambique</title>
+<rect width="900" height="600" fill="#FFFFFF"/>
+<rect width="900" height="186" fill="#007168"/>
+<rect y="210" width="900" height="180" fill="#000000"/>
+<rect y="414" width="900" height="186" fill="#FCE100"/>
+<path d="M0,0 L408,300 L0,600 Z" fill="#D21034"/>
+<polygon points="168.0,210.0 192.7,284.0 270.7,284.6 207.9,331.0 231.5,405.4 168.0,360.0 104.5,405.4 128.1,331.0 65.3,284.6 143.3,284.0" fill="#FCE100" stroke="#000000" stroke-width="5" stroke-linejoin="round"/>
+<path d="M120,345 Q144,330 168,343 Q192,330 216,345 L216,372 Q192,358 168,371 Q144,358 120,372 Z" fill="#FFFFFF" stroke="#000000" stroke-width="5" stroke-linejoin="round"/>
+<g stroke="#000000" stroke-width="8" stroke-linecap="round">
+<path d="M118,272 L222,382"/>
+<path d="M218,272 L114,382"/>
+</g>
+<path d="M206,262 L232,282 L222,292 Z" fill="#000000"/>
+</svg>

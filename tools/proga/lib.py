@@ -2,7 +2,7 @@
 # Vsi viri so odprti: OpenStreetMap prek Overture Maps (ODbL), Copernicus DEM GLO-30, ESA WorldCover 2021 (CC BY 4.0), Sentinel-2 L2A
 # (Copernicus, »Contains modified Copernicus Sentinel data«), High Resolution Canopy Height Maps (Meta in WRI, CC BY 4.0). Nič iz Googla.
 # Prenosi gredo v tools/proga/raw/ (ni v repozitoriju). Branje oblačno optimiziranih GeoTIFF-ov (COG) gre po kosih (HTTP Range), brez GDAL.
-import io, json, math, os, time, urllib.request
+import io, json, math, os, time, urllib.request, urllib.error
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -168,7 +168,10 @@ class CopDEM:
         self.parts = []
         for la in range(math.floor(la0), math.floor(la1) + 1):
             for lo in range(math.floor(lo0), math.floor(lo1) + 1):
-                url = cop_url(la, lo); page, f, t = cog(url)
+                url = cop_url(la, lo)
+                try: page, f, t = cog(url)
+                except urllib.error.HTTPError:   # GLO-30 is not public over some countries (Armenia, Azerbaijan): the GLO-90 tile instead
+                    url = url.replace('copernicus-dem-30m', 'copernicus-dem-90m').replace('_COG_10_', '_COG_30_'); page, f, t = cog(url); log('GLO-90', url.rsplit('/', 1)[-1])
                 W, H = page.imagewidth, page.imagelength   # (3600 x 3600 up to 50 degrees; fewer columns higher up)
                 ra = int((la + 1 - min(la1, la + 1)) * H) - 2; rb = int(math.ceil((la + 1 - max(la0, la)) * H)) + 2
                 ca = int((max(lo0, lo) - lo) * W) - 2; cb = int(math.ceil((min(lo1, lo + 1) - lo) * W)) + 2

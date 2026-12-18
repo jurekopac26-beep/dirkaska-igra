@@ -1,0 +1,117 @@
+{
+ "id": "maputo",
+ "about": "Maputo, Mozambik (id maputo): the permanent 3.69 km circuit by the bay in KaMaxaquene, Maputo, clockwise, one lap (docs/proge-15.md)",
+ "box": [
+  -25.958,
+  32.605,
+  -25.922,
+  32.642
+ ],
+ "closed": true,
+ "route": [
+  [
+   -25.9386,
+   32.62156,
+   null,
+   "start (main straight, after the pit buildings on the inside and the long building on the outside; clockwise as oneway=yes) | raceway w1292822252, node 56, s 0 m"
+  ],
+  [
+   -25.93759,
+   32.62255,
+   null,
+   "raceway w1292822252, node 59, s 150 m"
+  ],
+  [
+   -25.93645,
+   32.62358,
+   null,
+   "raceway w1292822252, node 61, s 313 m"
+  ],
+  [
+   -25.93423,
+   32.62482,
+   null,
+   "raceway w1292822252, node 64, s 590 m"
+  ],
+  [
+   -25.93356,
+   32.62612,
+   null,
+   "raceway w1292822252, node 71, s 755 m"
+  ],
+  [
+   -25.93413,
+   32.62742,
+   null,
+   "raceway w1292822252, node 76, s 908 m"
+  ],
+  [
+   -25.93515,
+   32.6268,
+   null,
+   "raceway w1292822252, node 85, s 1050 m"
+  ],
+  [
+   -25.93561,
+   32.62547,
+   null,
+   "raceway w1292822252, node 90, s 1194 m"
+  ],
+  [
+   -25.93967,
+   32.6239,
+   null,
+   "raceway w1292822252, node 2, s 1675 m"
+  ],
+  [
+   -25.94038,
+   32.62159,
+   null,
+   "raceway w1292822252, node 9, s 1937 m"
+  ],
+  [
+   -25.94202,
+   32.62016,
+   null,
+   "raceway w1292822252, node 13, s 2174 m"
+  ],
+  [
+   -25.94262,
+   32.6191,
+   null,
+   "raceway w1292822252, node 22, s 2314 m"
+  ],
+  [
+   -25.9448,
+   32.61875,
+   null,
+   "raceway w1292822252, node 23, s 2558 m"
+  ],
+  [
+   -25.94558,
+   32.61785,
+   null,
+   "raceway w1292822252, node 33, s 2702 m"
+  ],
+  [
+   -25.94441,
+   32.61718,
+   null,
+   "raceway w1292822252, node 41, s 2863 m"
+  ],
+  [
+   -25.94308,
+   32.61724,
+   null,
+   "raceway w1292822252, node 54, s 3033 m"
+  ]
+ ],
+ "prefer": [],
+ "geoRoads": [
+  "Av. da Marginal",
+  "Avenida da Marginal"
+ ],
+ "geoWater": [],
+ "marks": [],
+ "places": []
+}

@@ -33,5 +33,6 @@ Prenosi gredo v `tools/proga/raw/` (ni v repozitoriju; Bâlea ~150 MB). Vse bere
 - Karta krošenj (Meta) ni v ploščicah, ampak v vrsticah (65536 vrstic po ~7 KB): branje širokega pasu je drago, branje po celicah rabe tal je v redu.
 - Ob meji pasov MGRS (39,8° S, Mallorca) `s2_scenes` išče napačno ploščico (`31SDE`, v vedru je `31TDE`): posnetek vpiši v `s2` ročno (seznam vedra s predpono `sentinel-s2-l2a-cogs/31/T/DE/`).
 - Posnetek Sentinel-2 ob robu orbite ima lahko nad progo prazne celice (nodata; Kotor: `S2B_34TCM_20250806`): po koraku `data` preveri barve tal ob progi in po potrebi vpiši v `s2` drug posnetek (Kotor: `S2C_34TCM_20250722`).
+- Copernicus GLO-30 ni javen nad nekaterimi državami (Armenija, Azerbajdžan: ploščica vrne 403/404): `CopDEM` tedaj sam vzame ploščico GLO-90 (`copernicus-dem-90m`, `_COG_30_`) in to zapiše v dnevnik; v komentar proge in v »Zasluge« napiši GLO-90 (Lahıc: Sentinel-2 ploščica `38TQL`).
 - `earth-search` (STAC) ni dosegljiv: posnetke Sentinel-2 najde seznam vedra `sentinel-cogs` (`s2_scenes`).
 - Wikimedia Commons in Mapillary iz ukazne vrstice tega okolja nista dosegljiva (proxy 403); za fotografije (seja B) poskusi podagenta `web-fetch`, sicer se primerjava opre na opise in znanje o kraju.
