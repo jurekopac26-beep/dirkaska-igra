@@ -1,6 +1,6 @@
 // Slike notranjosti Kolibrija v garaži (390×845): prtljažnik odprt, obe stekli vrat spuščeni (zadnji bočni stekli sta fiksni);
 // pogledi: od strani (desno okno), od blizu (levo okno), armatura, sopotnikova stran, zadnja klop, zadaj v prtljažnik, cel avto, od zgoraj.
-// node tools/notr-slike.mjs <ime> [B] [mapa]   (B: ?notr=B, podrobna notranjost; brez: sedanja)
+// node tools/notr-slike.mjs <ime> [B] [mapa]   (B: nekdanji ?notr=B, zdaj vgrajena; parameter ne škodi)
 import { serve, launch } from '../tests/browser/lib.mjs';
 const out = process.argv[2] || 'notr', variant = process.argv[3] || '', dir = process.argv[4] || '.';
 const srv = await serve(), browser = await launch();
