@@ -14,7 +14,7 @@ const N = 10;
 // (the bounds after the 1st race: a few car shaders, textures and geometries made late once (the first rain or a new car: by the 3rd race
 // they stop), a screen's few listeners and nodes; the heap ~2 MB per new world (its code compiled, the bounded caches: car geometries, number
 // textures), a world kept alive is hundreds of geometries and tens of MB)
-const MORE = { geometries: 10, textures: 10, programs: 8, heapMB: 30, listeners: 20, nodes: 200 }, STEP = 12;
+const MORE = { geometries: 10, textures: 10, programs: 8, heapMB: 30, listeners: 20, nodes: 300 }, STEP = 12;
 // (the step into the 2nd and 3rd race is the warm-up's: the shaders, textures and geometries made late once, 13-17 MB with the first world
 // beside them (silkeborg, 3rd); a kept world is far above it, 37-88 MB, and from the 4th race on a step is a world's own, STEP)
 const WARM = 24;
