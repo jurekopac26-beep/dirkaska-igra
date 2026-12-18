@@ -7,6 +7,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
+| Ngorongoro: optimizacija ngFar, prelet proge | biketraveler | `dodelava/ngorongoro` | #1245 | v delu 15. 12. (biketraveler): spoj svežega `main`, rdeči testi, nato Ready |
 | Popravek rdečega `main` ed56ee7: `saver.test.mjs` (demo na meniju med nalaganjem proge; krožni JSON v izpisu) | biketraveler | `claude/saver-test-17-12` | #1778 | PR 17. 12.: demo med nalaganjem vozil prometa; saver 6/6, povezani 12/12. |
 | Zatik ob zagonu: ozadje glavnega menija (prelet proge) zmrzne ~1,7 s po prikazu menija (prijava uporabnika 16. 12., telefon) | biketraveler | `ccr/zatik-ob-zagonu-1612` | #1773 | veja potisnjena 16. 12. (P847): vzrok predgradnja garaže, najdaljša sličica 5654 → 233 ms; PR #1773 (osnutek) odprt na prošnjo uporabnika. |
 | Popravek rdečega `main` bae430a: `perf.test.mjs` v hitrem krogu čez vse proge (~44 min) preseže 45 min dela 1/8 | biketraveler | `popravek/perf-hitri-krog` | #1767 | v delu 15. 12.; hitri krog: perf samo 2 najtežji (perf.json) + Jezero + spremenjene proge; lokalno 4 testi OK, perf 1 min |
