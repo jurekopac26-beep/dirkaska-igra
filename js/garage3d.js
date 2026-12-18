@@ -9287,15 +9287,30 @@ const Garage3D = (function () {
   // one, of the wheels' parts one wheel; null: nothing to draw (the icon stays). N14, 15. 12. 2026: a car with no kit (no part of its own
   // to draw alone, no bonnet to open): the car itself in its colour, the picture on the place the part goes (its nose, its tail, its
   // deck, a front wheel, its side), not the Kolibri's part)
+  // (18. 12. 2026, the user: »slike v menujih pravih elementov v 3d obliki«: a car with no kit of its own draws in its tile the option's
+  // own 3D part (a tyre, a rim, a mirror, a door, a wing, a glass ...) as a kit car's (the Kolibri's) deliMesh draws it, in the car's colour;
+  // nothing so to draw (its option 0, an element no kit has): the car itself at the part's place, as before (N14))
   function partThumb(M, el, n, color, s) {
-    if (!Render.deliMesh || (!n && M.kit)) return null; s = s || 88; let sc0 = null;   // (n 0: the car's own part, P861)
-    let g = null; if (M.kit) { try { g = Render.deliMesh(M, el, n, color); } catch (_) { g = null; } if (!g) return null; }
-    let w = new THREE.Group(); const b = new THREE.Box3(), own = [], onWheel = PART_AT.wheels.includes(el) || PART_AT.wheel.includes(el), wheel = M.kit ? PART_AT.wheels.includes(el) : onWheel;
-    if (!M.kit) {
+    if (!M.kit && n && Render.deliMesh && !OWN_PIC.includes(el)) { const K = Core.MODELS.find(m => m.kit && m.id === 'kolibri') || Core.MODELS.find(m => m.kit);
+      if (K) { let u = null; try { u = partThumb0(K, el, n, color, s); } catch (_) { u = null; } if (u) return u; } }
+    return partThumb0(M, el, n, color, s);
+  }
+  // (the tyres, the glass' film: no kit draws them alone; every car's own, from the car built with the option: the near front wheel alone, the side's windows)
+  const OWN_PIC = ['gume', 'zatemnitev'];
+  function partThumb0(M, el, n, color, s) {
+    const whole = !M.kit || OWN_PIC.includes(el);
+    if (!Render.deliMesh || (!n && !whole)) return null; s = s || 88; let sc0 = null;   // (n 0: the car's own part, P861)
+    let g = null; if (!whole) { try { g = Render.deliMesh(M, el, n, color); } catch (_) { g = null; } if (!g) return null; }
+    let w = new THREE.Group(); const b = new THREE.Box3(), own = [], onWheel = PART_AT.wheels.includes(el) || PART_AT.wheel.includes(el) || el === 'gume', wheel = !whole ? PART_AT.wheels.includes(el) : onWheel;
+    if (whole) {
       let cv = null; try { cv = makeCar({ M, color, deli: n ? { [el]: n } : {}, cond: { clean: 1, body: 1, engine: 1 }, upg: {} }); } catch (_) { cv = null; } if (!cv) return null;
       sc0 = cv; w = cv.root; w.position.set(0, 0, 0); w.rotation.set(0, 0, 0); w.updateMatrixWorld(true); if (cv.v.blob) cv.v.blob.visible = false;
       const B = new THREE.Box3().setFromObject(cv.v.body || w), L = B.max.x - B.min.x, H = B.max.y - B.min.y, rw = M.rw || 0.32;
-      if (onWheel) { const xa = M.a != null ? M.a : B.max.x - L * 0.2, r = rw * 1.25; b.set(new V3(xa - r, 0, B.max.z - 0.3), new V3(xa + r, 2 * r, B.max.z)); }
+      // (18. 12.: a wheel's part (the tyres, the rims ...): the near front wheel alone, the rest of the car hidden, as a kit's own wheel)
+      const wq = onWheel ? (cv.wheels || []).filter(q => q.obj).sort((p, q) => (q.front - p.front) || (new THREE.Box3().setFromObject(q.obj).max.z - new THREE.Box3().setFromObject(p.obj).max.z))[0] : null;
+      if (wq) { const o = wq.obj.clone(); o.matrixAutoUpdate = false; o.matrix.copy(wq.obj.matrixWorld); w = new THREE.Group(); w.add(o); w.updateMatrixWorld(true); b.setFromObject(w); }
+      else if (onWheel) { const xa = M.a != null ? M.a : B.max.x - L * 0.2, r = rw * 1.25; b.set(new V3(xa - r, 0, B.max.z - 0.3), new V3(xa + r, 2 * r, B.max.z)); }
+      else if (el === 'zatemnitev') b.set(new V3(B.min.x + L * 0.28, B.min.y + H * 0.55, B.max.z - 0.25), new V3(B.max.x - L * 0.3, B.max.y, B.max.z));   // (the glass: the side's windows)
       else if (PART_AT.front.includes(el) || el === 'hauba') b.set(new V3(B.max.x - L * (el === 'hauba' ? 0.4 : 0.26), B.min.y, 0), new V3(B.max.x, B.min.y + H * (el === 'hauba' ? 1 : 0.8), B.max.z));
       else if (PART_AT.rear.includes(el) || el === 'krilo' || el === 'prtljaznik') b.set(new V3(B.min.x, B.min.y + (el === 'krilo' ? H * 0.4 : 0), 0), new V3(B.min.x + L * (el === 'krilo' ? 0.34 : 0.26), B.max.y, B.max.z));
       else if (el === 'vrata') b.set(new V3(B.min.x + L * 0.3, B.min.y, B.max.z - 0.2), new V3(B.max.x - L * 0.3, B.max.y, B.max.z));
