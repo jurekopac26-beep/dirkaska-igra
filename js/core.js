@@ -2583,7 +2583,7 @@ const Core = (function () {
     // aids and the hands leave alone (they count the slide past it); a yaw torque brings the body there over tA (s; at most kM rad/s^2,
     // about what lifting off or trailing the brakes turns a car by), damped against the path's own turn over tW (s); n: Običajen, s: Drseč (after the user's 0240 and 0242 rides, 18. 12.: about half as much, slower, none under ~50 km/h; v0, v1 m/s)
     pAtt: { n: { tT: 0.07, max: 0.1, tB: 0.3, mB: 0.15, tA: 0.45, kM: 2.5, v0: 14, v1: 28 }, s: { tT: 0.13, max: 0.2, k: [1.15, 1, 0.85], tB: 0.15, mB: 0.08, tA: 0.35, kM: 3.5, v0: 14, v1: 28 }, tW: 0.12, tL: 0.6, yf: 2,
-      scr: { a: 4.0, v0: 10, v1: 25, s0: 0.6 } },   // (testna: pomoč Visoka, volan do konca brez plina: avto sam upočasni do scr.a g nad v0..v1 m/s, kot klasična; zavora skupaj z njim manj)
+      tl: 0.97, hT: 0.45, hTs: 0.2, hMax: 0.3 },   // (testna, Zavoj kot klasična, pomoč Visoka, samo povezave /test: drseča guma igralca obdrži tl vrha, kot klasična, ki v drsenju ne izgubi oprijema; zasuk avta v ovinek ves zavoj, hT (Običajen) ali hTs (Drseč) x (v / 100 km/h)^0.4 x zahtevana hitrost zavijanja, največ hMax rad, kot klasična tv)
     // (tB, mB: braking while turning, the trail brake, lets the car take more slide into the turn, by tB of the turn asked for, up to mB more; yf: the player's yaw follow at the two lower aid levels, so the car stops turning soon after a short tap)
     slide: { rho: 0.9, rr: 1.3, tc: 1.6, lv: [
       { x0: 0.33, G: 0.5, fo: 1.05, yo: 0.10, att: 0.75, kd: 0.85 },
@@ -3371,6 +3371,7 @@ const Core = (function () {
       this.id = opts.id || 0;
       this.isPlayer = !!opts.isPlayer;
       if (opts.slide) this.nvSl = true;   // (the new physics' sliding style, Nastavitve → Slog nove fizike: Drseč; NVK.slide)
+      if (opts.csZ) this.nvCz = true;   // (testna: Zavoj kot klasična, the test site's /test links only: T.pAtt.tl, hT; off in the game and the tests)
       if (opts.net) this.net = true;   // a friend's car in an online race: its own phone drives it, this one only shows it (Race.step leaves it alone)
       this.phys = opts.phys === 'nova' ? 'nova' : 'cs';   // 'cs' the kinematic drift (stepCS), 'nova' the tyres' forces (stepNova); the old 'rally' and 'arcade' physics were removed
       this.name = opts.name || model.name;
@@ -4121,7 +4122,13 @@ const Core = (function () {
       // (only while the turn asked for still changes: wD past its own slow follow paW, tL; a held corner settles to the steady car)
       this.paW = PA && this.paW != null ? this.paW + (wD - this.paW) * Math.min(1, dt / T.pAtt.tL) : wD;
       const bT = PA ? Math.min(1, brk) : 0, mA = PA ? PA.max + PA.mB * bT : 0;
-      const aTs = PA ? clamp(PA.tT * (PA.k ? PA.k[lv] ?? 1 : 1) * (wD * (wD - this.paW) > 0 ? wD - this.paW : 0) + PA.tB * bT * wD, -mA, mA) * sstep(PA.v0, PA.v1, spd) * lo : 0, bAt = bRef - aTs;
+      let aTs = PA ? clamp(PA.tT * (PA.k ? PA.k[lv] ?? 1 : 1) * (wD * (wD - this.paW) > 0 ? wD - this.paW : 0) + PA.tB * bT * wD, -mA, mA) * sstep(PA.v0, PA.v1, spd) * lo : 0;
+      const CZ = PA && lv === 2 && this.nvCz;   // (testna: Zavoj kot klasična, Car.nvCz)
+      // (testna: at Visoka the player's attitude is held through the turn as cs's, hT x (v / 100 km/h)^0.4 x the turn asked for, at most hMax rad; the larger of the two)
+      const aTh = CZ ? clamp((sld ? T.pAtt.hTs : T.pAtt.hT) * Math.pow(v / 27.78, 0.4) * wD, -T.pAtt.hMax, T.pAtt.hMax) * sstep(PA.v0, PA.v1, spd) * lo : 0;
+      if (Math.abs(aTh) > Math.abs(aTs)) aTs = aTh;
+      const bAt = bRef - aTs;
+      const tlP = CZ ? Math.max(C.tail, T.pAtt.tl) : C.tail;   // (testna: the player's sliding tyres at Visoka keep T.pAtt.tl of their peak)
       const yF = PA && lv < 2 && Math.abs(s) < 0.05 ? Math.max(NA.yf, T.pAtt.yf) : NA.yf;   // (the player's yaw follow once the steer is let go, T.pAtt.yf; a held turn keeps the level's own)
       let dl = lo * (L * wD / v + sg * (alFn - alRn)) + (1 - lo) * Math.atan(L * wD / v);
       if (fwd && spd > 3) {
@@ -4197,10 +4204,10 @@ const Core = (function () {
             W[11] = Math.sqrt(Math.max(T.tcMin * T.tcMin, tW * tW - (NA.ty * sy) * (NA.ty * sy))); W[12] = NA.tc0 ? NA.tcB0 + (NA.tcB - NA.tcB0) * mT : NA.tcB;
             if (kxO && !front) { const cq = 1 + (1 / kxS - 1) * mT; W[3] *= cq; W[4] *= cq; }   // (the sliding style's rear tyres: along too they hold the style's share by the same measure, the steer or this wheel's side slip)
           }
-          W[13] = C.tail;
+          W[13] = tlP;
           if (sld && !front) { const sk = HN.kd * Math.abs(sy); if (sk > W[11]) W[11] = sk; }   // (the sliding style: a rear wheel already sliding sideways keeps its spin, the throttle holds the slide; front driven wheels would only push wide)
           const u = nv1Wheel();
-          const sx = (u - vxw) * W[5], r = Math.sqrt(sx * sx + sy * sy), gg = r > 1e-9 ? nv1G(r, C.tail) / r : 0;
+          const sx = (u - vxw) * W[5], r = Math.sqrt(sx * sx + sy * sy), gg = r > 1e-9 ? nv1G(r, tlP) / r : 0;
           const Fxw = (sx > 0 ? W[4] : W[3]) * gg * sx, Fyw = -CY[k] * gg * sy * yK;
           f[k] = u; f[8 + k] = sx * kp;
           const fxb = front ? Fxw * cd - Fyw * sd : Fxw, fyb = front ? Fxw * sd + Fyw * cd : Fyw;
@@ -4236,7 +4243,6 @@ const Core = (function () {
         Fx -= ux * dec; Fy -= uy * dec;
         if (fwd) Mz += tw * (dragP - dragN) * m;
       }
-      if (PA && lv === 2 && spd > 4 && thr < 0.1) { const S = T.pAtt.scr, kS = sstep(S.s0, 1, Math.abs(s)) * sstep(S.v0, S.v1, spd) * (1 - 0.4 * Math.min(1, brk)); if (kS > 0) { const d = S.a * G * kS * m; Fx -= ux * d; Fy -= uy * d; } }   // (testna: the player's steer scrubs speed at the high aid, T.pAtt.scr)
       let Fgrav = 0;
       if (trk.def.gradeForce && grounded && !this.locked) {
         const gH = this.gradeNow * (ch * this.q.tx + sh * this.q.tz);
@@ -8055,7 +8061,7 @@ const Core = (function () {
       for (let g = 1; g <= total; g++) {
         let c;
         if (g === playerGrid) {
-          c = new Car(opts.playerModel || MODELS[0], { id: g, isPlayer: true, phys: opts.phys, name: 'TI', color: opts.playerColor, assist: opts.assist, upg: opts.playerUpg, setup: opts.playerSetup, slide: opts.playerSlide, deli: opts.playerDeli, teza: opts.teza });
+          c = new Car(opts.playerModel || MODELS[0], { id: g, isPlayer: true, phys: opts.phys, name: 'TI', color: opts.playerColor, assist: opts.assist, upg: opts.playerUpg, setup: opts.playerSetup, slide: opts.playerSlide, csZ: opts.playerCsZ, deli: opts.playerDeli, teza: opts.teza });
           if (opts.playerLook) dressOnly(c, opts.playerDeli ? { stripe: opts.playerLook.stripe, sc: opts.playerLook.sc } : opts.playerLook);   // (the garage's look without its effects: a championship's, online; with the parts fitted only the stripes)
           this.player = c; if (launch) c.lch = lch(-1);   // (the player's reaction: measured at the press, _launch)
           if (opts.playerPolice) patrolCar(c);   // (online, beg s prijatelji: I drive the patrol car)
