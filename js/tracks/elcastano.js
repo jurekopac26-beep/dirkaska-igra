@@ -29,7 +29,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     id: 'elcastano', name: 'El Castaño, Venezuela', theme: 'elcastano', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 4.0,
     maxRivals: 40,   // the most rivals the menu's Opponents gives a race here (game.js rivSet): the narrow road past the line (~240 m)
     desc: 'El Castaño (Venezuela): ozka cesta iz doline nad Maracayem čez dva mostova, ob reki Río Madre Vieja mimo kraja La Regresiva del Diablo in v serpentinah skozi oblačni gozd narodnega parka. Dirka s tekmeci, vzpon proti uri, dvoboj v prometu ali beg pred policijo.',
-    en: { name: 'El Castaño, Venezuela', desc: 'El Castaño (Venezuela): a narrow road from the valley above Maracay over two bridges, along the Río Madre Vieja past La Regresiva del Diablo and up through the hairpins of the national park\'s cloud forest. A race against rivals, a climb against the clock, a duel in the traffic or an escape from the police.' },
+    en: { name: 'El Castaño, Venezuela', desc: 'El Castaño (Venezuela): a narrow road from the valley above Maracay over two bridges, along the Río Madre Vieja past La Regresiva del Diablo and up through the hairpins of the national park\'s cloud forest. A race against rivals, a climb against the clock, a duel in the traffic or an escape from the police.', escTo: 'To the pass' },
     runoff: 0.5, inner: 2.6, side: 3.0, noCurbs: true, noGravel: true, offSurface: 'grass', gradeForce: true, elevSmooth: 6,
     elev: ELC_H.map((h, i) => [i / (ELC_H.length - 1), h / 10]),
     // medal times of the time trial (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: Circuit Superstars physics)
@@ -39,6 +39,19 @@ var TRACK_DEFS = TRACK_DEFS || [];
     traffic: { mix: [0.46, 0.2, 0.1, 0.2, 0.04], bike: 5000 },
     // the police of the run (their patrol cars: the label on the band along both sides, its colour, the text's): generic, no agency's name or badge
     police: { label: 'POLICÍA', band: '#1b2f5e', text: '#f4f6f0' }, escTo: 'Do prelaza',   // (and the results of an escape: 'Do prelaza v ...')
+    // the flyover before a time trial (js/render.js: [metres after the start line (-1: the finish), caption]): the places of names[] in road order
+    fly: [[0, 'START'], [111, 'Most'], [355, 'Río Madre Vieja'], [3682, 'Serpentine'], [4082, 'La Regresiva del Diablo'], [6639, 'Most'], [-1, 'CILJ']],
+    // the curve signs of World.gore (signs: 'diamond'; [d, altitude, dir, degrees]): the eight hairpins of def.curves, their turn measured on
+    // the centre line (tools: the heading change over +-30-60 m round each)
+    bends: [[369, 1033, -1, 141], [2514, 1258, -1, 129], [3123, 1311, -1, 92], [3682, 1347, 1, 173], [3933, 1360, 1, 100], [5221, 1460, -1, 178], [5554, 1485, 1, 173], [6103, 1536, -1, 117]],
+    // the HUD's corner counter in the time trial (js/game.js: n / turns): no source numbers this road's corners, so the modelled corners between
+    // the start and the finish are counted in road order (T.corners), turns = how many there are
+    turnNos(T) {
+      if (T.turnList) return T.turnList;
+      const L = T.corners.filter(c => c.s0 > T.startS && c.s0 < T.finishS).sort((a, b) => a.s0 - b.s0);
+      this.turns = L.length;
+      return (T.turnList = L.map((c, k) => ({ s: c.s0, n: k + 1, sev: c.sev, dir: c.dir })));
+    },
     // named places ({ n: HUD label, d: metres after the start line, say: the commentator's lines }; the HUD's English: js/lang.js, Lang.place)
     names: [
       {"n": "Most · 1.002 m", "d": 111.0, "say": ["Over the first bridge, and the climb begins!", "Across the bridge, into the forest!"]},
