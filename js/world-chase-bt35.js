@@ -67,11 +67,38 @@
         : { col: vary([0.62, 0.57, 0.55], R, 0.015), r: (0.9 + R() * 0.9) * k }; } };   // (grey-pink grit, rock coming through)
   if (LK && LK.medeu) chain(LK.medeu, (ctx) => {
     if (!ctx.out) return;
-    const gT = API.caGround || API.vrGround, ex = ctx.excluded || (() => false);
-    ctx.out.robBt35 = verge(ctx.root, ctx.matV, gT, 35101, muted(MDV));
-    ctx.out.bregBt35 = bank(ctx.root, ctx.matV, gT, ex, 35102, muted(MDB));
-    ctx.out.pasBt35 = band(ctx.root, ctx.matV, gT, API.vrNear, ex, 35103, muted(Object.assign({ tuft: () => [0, 0, 0] }, MDF)));
+    const gT = API.caGround || API.vrGround, ex = ctx.excluded || (() => false), tmp = ctx.root ? new THREE.Group() : null;
+    ctx.out.robBt35 = verge(tmp, ctx.matV, gT, 35101, muted(MDV));
+    ctx.out.bregBt35 = bank(tmp, ctx.matV, gT, ex, 35102, muted(MDB));
+    ctx.out.pasBt35 = band(tmp, ctx.matV, gT, API.vrNear, ex, 35103, muted(Object.assign({ tuft: () => [0, 0, 0] }, MDF)));
+    if (tmp) mdMerge(ctx.root, tmp);
   });
+  /* Medeu's strip, bank and band were three sets of 256 m chunks of the same material, each drawn again in the shadow pass, beside the
+     twentieth group's ground (bt20) in a fourth set: here one mesh per chunk (their triangles one after another, the same vertices, the
+     same colours), so a quarter of the draws (#1484); the patches and the tufts are low, so they throw no shadow of their own, as bt20's */
+  function mdMerge(root, tmp) {
+    const by = new Map(), plain = (m) => !m.geometry.index && Object.keys(m.geometry.attributes).sort().join() === 'color,normal,position';
+    const old = [];   // (the ground's earlier chunks on Medeu with no shadow of their own, bt20's: the same material, merged in as well)
+    for (const g of root.children) if (g.isGroup) for (const m of g.children) if (m.isMesh && m.userData.rob && m.name === 'rob' && !m.castShadow && m.visible && plain(m)) old.push(m);
+    for (const m of old) tmp.add(m);
+    const grp = new THREE.Group(), rest = [];
+    tmp.traverse((m) => { if (!m.isMesh) return; if (!plain(m)) { rest.push(m); return; } const c = m.geometry.boundingSphere.center, k = Math.floor(c.x / 256) + ',' + Math.floor(c.z / 256) + ',' + m.material.uuid + ',' + m.geometry.attributes.color.itemSize;
+      (by.get(k) || by.set(k, []).get(k)).push(m); });
+    for (const m of rest) grp.add(m);   // (anything else as it was)
+    for (const ms of by.values()) {
+      const g = new THREE.BufferGeometry();
+      for (const a of ['position', 'normal', 'color']) {
+        const n = ms.reduce((s, m) => s + m.geometry.attributes[a].array.length, 0), out = new Float32Array(n), sz = ms[0].geometry.attributes[a].itemSize; let o = 0;
+        for (const m of ms) { out.set(m.geometry.attributes[a].array, o); o += m.geometry.attributes[a].array.length; }
+        g.setAttribute(a, new THREE.BufferAttribute(out, sz));
+      }
+      g.computeBoundingSphere();
+      const m = new THREE.Mesh(g, ms[0].material); m.castShadow = false; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix();
+      m.name = 'rob'; m.userData.rob = m.userData.lj = true; grp.add(m);
+      for (const q of ms) q.geometry.dispose();
+    }
+    root.add(grp);
+  }
 
   /* Mombasa: docs/proge/mombasa.md: »palme in drevesa na rdečkastih tleh«, »ločilne ograje mestnih cest«, the island's coral rock by the
      fortress and the shore. On the strip to the concrete separator the dusty verge's reddish earth, the pale grey grit and dust off the

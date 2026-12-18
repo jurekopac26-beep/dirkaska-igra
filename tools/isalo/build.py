@@ -31,11 +31,22 @@ def widths():
 # ---- names on the HUD ({n, d: metres after the start line, say}): places and plain descriptions only (no names of people, events or firms) ----
 NAMES = [
     ('Planota Isalo', 60, ['Down off the Isalo plateau!', 'The grass plain all round, the rocks ahead!']),
-    ('Pod skalami', 700, ['Into the bends under the sandstone!', 'The rocks close in, left and right now!']),
-    ('Kraljica Isala', 1850, ['There she is on the left, the Queen of Isalo!', 'Past the Queen of Isalo, the rock that looks like a crowned head!']),
+    ('Skalni stolpi', 160, ['Sandstone towers on the left, under the massif!', 'The rocks worn into towers and domes, close on the left!']),
+    ('Pašniki', 330, ['Across the grazing land, watch for the zebu!', 'Open grass both sides, the herds graze right up to the road!']),
+    ('Dolinica', 460, ['Down into the little dip and up again!', 'Through the hollow at the bottom, 831 metres!']),
+    ('Kolovoz', 700, ['A dirt track off to the left, away to the south-east!', 'The red track turns off on the left, dust over the grass!']),   # (OSM way 543187071, the one side track within 60 m)
+    ('Pod skalami', 860, ['Into the bends under the sandstone!', 'The long left-hand sweep begins, the rocks on the right!']),   # (the left-hand sweep: s 840-1520, the OSM line)
+    ('Pogled na masiv', 1000, ['The massif on the right, the sandstone rises to a thousand metres!', 'Look right, the walls of the Isalo massif, red and grey!']),
+    ('Vrh klanca', 1200, ['Over the crest of the rise!', 'Up on the top of the rise, 851 metres, and down the other side!']),
+    ('Pogorišča', 1450, ['Burnt grass by the road, the fresh green coming through!', 'Black patches in the grass, burnt off for the grazing!']),
+    ('Palme na ravnini', 1650, ['Lone fan palms out on the grass!', 'The palms standing alone on the plain, left and right!']),
+    ('Meja narodnega parka', 1700, ['The national park right beside us now, its edge just off the road!', 'Along the edge of the Isalo park on the right!']),
+    ('Kraljica Isala', 1880, ['There she is on the left, the Queen of Isalo!', 'Past the Queen of Isalo, the rock that looks like a crowned head!']),
+    ('Zadnji zavoji', 2060, ['The last of the right-hand bends, then the plain!', 'Through the last bends, the park falling away behind!']),   # (the right-hand sweep past the rock: s 1560-2200, the OSM line)
     ('Ravnina proti jugu', 2250, ['Out onto the plain, flat out to the south!', 'The long straight across the grass, nothing but sky!']),
+    ('Griči na zahodu', 2420, ['Low hills ahead on the right, out to the west!', 'The hills in the west, nine hundred and fifty metres, the finish below them!']),   # (Copernicus DEM: 911-953 m ~3.5 km W, docs/proge/isalo-raziskava.md)
 ]
-EN_NAMES = {'Planota Isalo': 'Isalo Plateau', 'Pod skalami': 'Under the Rocks', 'Kraljica Isala': 'Queen of Isalo', 'Ravnina proti jugu': 'The Plain to the South'}
+EN_NAMES = {'Planota Isalo': 'Isalo Plateau', 'Skalni stolpi': 'Sandstone Towers', 'Pašniki': 'The Grazing Land', 'Dolinica': 'The Dip', 'Vrh klanca': 'Top of the Rise', 'Pogorišča': 'The Burnt Grass', 'Palme na ravnini': 'Palms on the Plain', 'Pod skalami': 'Under the Rocks', 'Kraljica Isala': 'Queen of Isalo', 'Pogled na masiv': 'View of the Massif', 'Meja narodnega parka': 'Edge of the National Park', 'Ravnina proti jugu': 'The Plain to the South', 'Kolovoz': 'The Dirt Track', 'Zadnji zavoji': 'The Last Bends', 'Griči na zahodu': 'Hills to the West'}
 
 DESC = ('Odprta cesta RN7 na jugu Madagaskarja, ob narodnem parku Isalo: s travnate planote na višini 860 m med skale iz rdečega peščenjaka, '
         'skozi zavoje ob stenah in mimo Kraljice Isala, skale v obliki glave s krono, ki stoji tik ob cesti, nato po ravnini proti jugu. '
@@ -73,8 +84,9 @@ var TRACK_DEFS = TRACK_DEFS || [];
   const LU_H = [%(luh)s];
   TRACK_DEFS.push({
     look: { fog: 0xdfe2dc, sun: 0xfff0d4, sunI: 1.26, sky: 0x8fbbe6, gnd: 0x8a6a45, hemiI: 0.6, tint: [1.04, 1.0, 0.95], sat: 1.1, sunOff: [55, 80, -50], split: [[0.97, 1.0, 1.05], [1.05, 1.0, 0.94]] },   // Isalo: a clear dry-season afternoon over the grass, the sun high in the north
+    cloudTh: 0.15,   // (the clear dry season: few clouds, their shadows lighter than the default 0.2; docs/proge/isalo-raziskava.md, »Podnebje«)
     say: 'Isalo',
-    zivali: { a: ['egret'], t: [], open: true },   // (no huts: OSM has no buildings within 60 m of this road)
+    zivali: { a: ['egret', 'zebu'], t: [], open: true },   // (no huts: OSM has no buildings within 60 m of this road; the zebu herds graze the plains along the RN7: docs/proge/isalo-raziskava.md)
     id: 'isalo', name: 'Isalo, Madagaskar', theme: 'isalo', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1,
     halfWidth: 5.0,
     desc: %(desc)s,
@@ -90,6 +102,8 @@ var TRACK_DEFS = TRACK_DEFS || [];
     traffic: { mix: [0.45, 0.2, 0.15, 0.08, 0.12], bike: 4000 },
     police: { label: 'POLISY', band: '#1e5aa8', text: '#ffffff' }, escTo: 'Do ravnine',
     hudSigns: [[1916, 1938, 'bend']],   // the corner sign (Core hudSigns: a track's own bends): the one bend of the road sharp enough, 98 m, by the Queen of Isalo (the other bends gentler than 250 m: no corner, no fast bend of 0.35 rad)
+    // the flyover before the start (Render: the camera along the road, the captions at these metres after the start line)
+    fly: [[0, 'START'], [460, 'Dolinica'], [1000, 'Masiv Isalo'], [1450, 'Pogorišča'], [1700, 'Meja narodnega parka'], [1880, 'Kraljica Isala'], [-1, 'CILJ']],
     // named places ({ n: HUD label, d: metres after the start line, say: the commentator's lines })
     names: [
 %(names)s
@@ -107,6 +121,9 @@ var TRACK_DEFS = TRACK_DEFS || [];
       summitEven: ["At the finish in {time}. That is your record to the thousandth!", "{time}, dead level with your best!"],
       summit: ["At the finish in {time}, {delta} seconds off your best.", "Across the line on the plain. {time}, just {delta} short of the record."],
     },
+    // roads for the look only (package Realizem E, World.cesta.stranske; tools/cesta/izvoz.py from OpenStreetMap, ODbL): the roads that
+    // meet the track [m after the start line, side, class, width, one-way, end, [x, z, ...]]; nobody drives there
+    stranske: [[701,-1,0,4.8,0,0,[-611.0,549.4,-607.7,561.2,-611.9,576.8,-610.2,594.4,-605.2,611.6]]],
     points: [%(pts)s]
   });
 })();

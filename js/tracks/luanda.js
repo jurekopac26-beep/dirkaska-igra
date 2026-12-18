@@ -41,7 +41,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
       {"n": "Chicala", "d": 2010, "say": ["Past Chicala, the sea just beyond the houses on the left!", "Chicala on the left, the hill on the right!"]},
       {"n": "Obroč pod gričem", "d": 2321, "say": ["Round the end of the hill, the old cannons on the slope!", "Round the hill, and the bay opens up!"]},
       {"n": "Trdnjava", "d": 2753, "say": ["Past the old fortress on the hill!", "The fortress above, four centuries of it!"]},
-      {"n": "Ob zalivu", "d": 3076, "say": ["Onto the seafront by the Largo do Baleizão, the bay on the left!", "Along the bay, flat out now!"]},
+      {"n": "Ob zalivu", "d": 3076, "say": ["Onto the seafront by the old square, the bay on the left!", "Along the bay, flat out now!"]},
       {"n": "Marginal", "d": 3676, "say": ["The long seafront road, the lawns and the bay on the left!", "Down the Marginal to the finish!"]},
     ],
     // the course flyover before the lights (js/game.js pkFlyStart): [metres after the start line (-1: the finish), caption]
