@@ -2577,6 +2577,11 @@ const Core = (function () {
     // NV1A below: here the slide they leave alone is the drift itself, about 19, 11 and 5 degrees before the tyres' own balance adds
     // its part), att the slide beyond the steady one where the stability aid steps in (rad), kd how much slip along a rear driven wheel
     // keeps per slip across (the traction control leaves the throttle that much to hold a slide with)
+    // the player's attitude in a corner (Car._nova1; the user's choice of 18. 12., to feel like the cs handling: the car rotates into a turn
+    // and carries a soft slide through it): the body turned into the turn by tT x the turn asked for (s; at most max rad), the slide the
+    // aids and the hands leave alone (they count the slide past it); a yaw torque brings the body there over tA (s; at most kM rad/s^2,
+    // about what lifting off or trailing the brakes turns a car by), damped against the path's own turn over tW (s); n: Običajen, s: Drseč
+    pAtt: { n: { tT: 0.14, max: 0.2 }, s: { tT: 0.22, max: 0.33, k: [1.15, 1, 0.85] }, tA: 0.25, tW: 0.12, kM: 6, tL: 0.6 },
     slide: { rho: 0.9, rr: 1.3, tc: 1.6, lv: [
       { x0: 0.33, G: 0.5, fo: 1.05, yo: 0.10, att: 0.75, kd: 0.85 },
       { x0: 0.19, G: 0.6, fo: 1.05, yo: 0.12, att: 0.5, kd: 0.6 },
@@ -3314,7 +3319,7 @@ const Core = (function () {
       this.flyTg = this.fuel = this.fuelD = this.fuelF = this.fuelK = this.fuelKg = this.fuelPm = this.glassK = this.glassN = this.glassReq = this.goodS = 0;
       this.grid = this.hl = this.hopH = this.hopN = this.hopT = this.hunter = this.kt = this.lamp1 = this.latR = this.lch = this.logT = this.man = 0;
       this.mxBx = this.mxBz = this.mxSl = this.net = this.netOf = this.netPG = this.num = this.nvA = this.nvG = this.nvH = this.nvKb = this.nvP = this.nvR = 0;
-      this.nvSl = this.nvWd = this.nvY = this.nvZ = this.offN = this.offT = this.parkD = this.parkQ = this.parkS = this.parked = this.passing = this.pitAP = 0;
+      this.nvSl = this.nvWd = this.paW = this.nvY = this.nvZ = this.offN = this.offT = this.parkD = this.parkQ = this.parkS = this.parked = this.passing = this.pitAP = 0;
       this.pitApT = this.pitBoxT = this.pitCfT = this.pitCmp = this.pitDodge = this.pitEv = this.pitG = this.pitGT = this.pitPlan = this.pitWant = this.plx = 0;
       this.pol = this.police = this.pos = this.propKnock = this.propKnockV = this.propSnd = this.propSndV = this.relT = this.rescued = this.revNo = this.rl = 0;
       this.rpPit = this.rpmTarget = this.rubber = this.sc = this.sec = this.secEv = this.secN = this.secPB = this.secS = this.secT = this.skCap = this.st = 0;
@@ -4108,9 +4113,14 @@ const Core = (function () {
       // the speed, (CF + CR) / (m v), a third of a second at 160 km/h. The counter-steer measures the slide from the slip the car should
       // have by now, f[22]; measured from the steady one at once, it would turn the wheels further in at every turn-in)
       const bRef = f[22] = N.on ? f[22] + (bSS - f[22]) * Math.min(1, dt * T.kG0 * (aF * b / C.aF + aR * a / C.aR) / (L * v)) : bSS;
+      // (the player's attitude, T.pAtt: the slide into the turn the steer asks for, aTs, signed as the turn; the aids count from it; the sliding style's more at its low level, less at the high one, PA.k)
+      const PA = this.isPlayer && fwd && grounded ? (sld ? T.pAtt.s : T.pAtt.n) : null;
+      // (only while the turn asked for still changes: wD past its own slow follow paW, tL; a held corner settles to the steady car)
+      this.paW = PA && this.paW != null ? this.paW + (wD - this.paW) * Math.min(1, dt / T.pAtt.tL) : wD;
+      const aTs = PA ? clamp(PA.tT * (PA.k ? PA.k[lv] ?? 1 : 1) * (wD * (wD - this.paW) > 0 ? wD - this.paW : 0), -PA.max, PA.max) * sstep(5, 12, spd) * lo : 0, bAt = bRef - aTs;
       let dl = lo * (L * wD / v + sg * (alFn - alRn)) + (1 - lo) * Math.atan(L * wD / v);
       if (fwd && spd > 3) {
-        const xS = beta - bRef;   // the slide beyond the one the steer has asked for (rad)
+        const xS = beta - bAt;   // the slide beyond the one the steer has asked for (rad; the player's attitude included)
         if (HN.G) {
           // the drift assist's lower levels and the sliding style: the hands (NV1A). The wheels go with the slide one to one; past the
           // slide the hands leave alone they add opposite lock, softly while a pedal feeds the slide (f[26]), firmly once nobody does,
@@ -4123,7 +4133,7 @@ const Core = (function () {
           // past the rear tyres' peak) turns the wheels the rest of the way, as a real steering wheel does: at full opposite lock the front
           // tyres work at their peak against the slide; the yaw follow
           const opp = clamp(s * Math.sign(beta), 0, 1) * sstep(T.oppA * C.aR, T.oppB * C.aR, Math.abs(beta));
-          dl += lo * ((NA.cs + (1 - NA.cs) * opp) * (beta - bRef) + NA.yf * L * (wD - this.w) / v);
+          dl += lo * ((NA.cs + (1 - NA.cs) * opp) * xS + NA.yf * L * (wD - this.w) / v);
         }
         // the front wheels no further past their tyres' peak than the aids' level lets (NA.fx): at the high level they stay near it, at
         // the low one the driver can turn them into a plough; against a slide the hands stop at the tyres' peak (HN.fo): more only scrubs
@@ -4231,7 +4241,9 @@ const Core = (function () {
         Fx += fl; Fy += m * (-wx * sh + wz * ch); Fgrav += fl; }
       if (this.hl && this.hl.on && grounded) { const hl = this.hl, k = -m * G / Math.sqrt(1 + hl.lat * hl.lat + hl.lon * hl.lon); Fx += k * hl.lon; Fy += k * hl.lat; Fgrav += k * hl.lon; }   // (down a hill's slope, hillGround)
       // ---- the stability aid (the drift assist): past its slide angle a yaw torque back, while the slide still grows ----
-      const att = bSS - beta;   // (the slide beyond the steady one the steer asks for)
+      const att = bSS - aTs - beta;   // (the slide beyond the steady one the steer asks for, the player's attitude included)
+      // the player's attitude (T.pAtt): a yaw torque turns the body toward it, the turn's own rate kept (no more than kM rad/s^2)
+      if (PA && aTs && spd > 4 && Math.abs(att) < PA.max + 0.25) { const wT = this.wPath - (bAt - beta) / T.pAtt.tA, M = clamp((wT - this.w) / T.pAtt.tW, -T.pAtt.kM, T.pAtt.kM) * Math.min(1, Math.abs(aTs) / (0.25 * PA.max)); if (M * aTs > 0) Mz += M * this.I * lo; }   // (only into the turn, never against a slide)
       if (fwd && grounded && spd > 4) { const ex = Math.abs(att) - (sld ? HN.att : NA.att); if (ex > 0 && this.w * att > 0) Mz -= Math.sign(att) * Math.min(NA.k * ex, NA.kM) * this.I * lo; }   // (no more than NA.kM rad/s^2: what one braked wheel can turn a car by)
       // ---- yaw: the torque; parking: the kinematic turn; reversing as cs; in the air the spin dies away ----
       if (!grounded) this.w *= Math.exp(-dt / KC.airYawT);
