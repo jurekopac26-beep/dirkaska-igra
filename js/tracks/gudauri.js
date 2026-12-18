@@ -46,15 +46,21 @@ var TRACK_DEFS = TRACK_DEFS || [];
     police: { label: 'POLICE', band: '#1d3f7a', text: '#f4f6f0' }, escTo: 'Do galerije',   // (and the results of an escape: 'Do galerije v ...')
     // named places ({ n: HUD label, d: metres after the start line, say: the commentator's lines }; the HUD's English: js/lang.js, Lang.place)
     names: [
+      {"n": "Avtobusno postajališče", "d": 616.0, "say": ["Past the bus stop in the lower village, mind the minibuses!", "Past the bus stop, and the real climb begins!"]},
+      {"n": "Parkirišče", "d": 500.0, "say": ["Past the roadside car park, watch for cars pulling out!", "By the car park in the lower village, keep it tidy!"]},
       {"n": "Serpentina 1 · 2.012 m", "d": 971.0, "say": ["Hairpin one, and the climb through Gudauri is on!", "Into the first hairpin above the White Aragvi!"]},
+      {"n": "Pod daljnovodom", "d": 1217.0, "say": ["Under the high-voltage line that crosses the road!", "Under the power line, a steel tower right by the road!"]},
       {"n": "Serpentina 2 · 2.050 m", "d": 1597.0, "say": ["Hairpin two! Look down, the valley drops a thousand metres!", "Hairpin two, tight and steep!"]},
+      {"n": "Odcep k penzionom", "d": 2020.0, "say": ["Past the little road up to the guesthouses!", "The lane to the guesthouses goes off here, hold your line!"]},
       {"n": "Serpentina 3 · 2.097 m", "d": 2377.0, "say": ["Hairpin three, the chair lifts are climbing the slope above you!", "Hairpin three, open meadows all around!"]},
       {"n": "Serpentina 4 · 2.122 m", "d": 2985.0, "say": ["The fourth and last hairpin! Now up through the village!", "Last hairpin! Flat out to the top of Gudauri!"]},
       {"n": "Razgled na dolino Aragvija", "d": 3250.0, "say": ["What a view over the Aragvi valley!", "The whole valley of the White Aragvi down on your left!"]},
       {"n": "Gudauri", "d": 3800.0, "say": ["Into the upper village, hotels on both sides!", "Gudauri! Mind the minibuses by the hotels!"]},
+      {"n": "Odcep skozi vas", "d": 4160.0, "say": ["The village lane branches off, the gallery is not far now!", "Past the lane through the upper village, keep pushing!"]},
       {"n": "Pred plazovno galerijo · 2.213 m", "d": 4771.0, "say": ["At the top of Gudauri, two thousand two hundred and thirteen metres!", "The finish! The avalanche gallery is just ahead!", "Up through Gudauri! The road to the pass goes on into the gallery!"]},
     ],
     // the commentator's own lines on this road (Comm: instead of Vršič's)
+    fly: [[0, 'START'], [616, 'Avtobusno postajališče'], [971, 'Serpentina 1'], [1217, 'Pod daljnovodom'], [1597, 'Serpentina 2'], [2020, 'Odcep k penzionom'], [2377, 'Serpentina 3'], [2985, 'Serpentina 4'], [3250, 'Razgled na dolino Aragvija'], [3800, 'Gudauri'], [4160, 'Odcep skozi vas'], [-1, 'CILJ']],   // the flyover over the start (js/render.js: def.fly): the four hairpins, the power line, the two turnings, the view over the Aragvi valley and the upper village, as names[]
     comm: {
       introPass: ["Welcome to {track}! {cars} cars, five kilometres and four hairpins up the Georgian Military Road, and you start {grid}.", "Here we are at the bottom of Gudauri. A race all the way up through the ski village, and you line up {grid}.", "Welcome to Gudauri! {cars} cars heading up the road over the Caucasus. You start {grid}."],
       goPass: ["And away they go, up through Gudauri!", "And they're off! Four hairpins to the top!", "The race is on! The pack charges up the Georgian Military Road!"],

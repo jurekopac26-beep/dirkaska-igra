@@ -261,7 +261,7 @@ node carimgs.mjs && python3 menuimg.py           # avti v vseh barvah, slike gum
 node bgvideo.mjs '[["jezero",7],["gora",7]]' 1.25 14   # posnetki -> ../assets/video/
 node dio2.mjs proge.json                         # makete prog, suhe in v dežju -> raw/tracks/w_*.png (proge.json: [[id, ime, nastavitve], …])
 python3 mkwebp.py                                # raw/tracks -> ../assets/tracks/<proga>.webp in <proga>-rain.webp
-node dio2.mjs proge_igra.json                    # makete prog, ki so v igri od vključitve menija (tudi `pikesg`, makadam) (isti izris za vse: soil 38, rot 0.45, el 44, fitW 1.06, fitH 0.9) -> raw/tracks/
+node dio2.mjs proge_igra.json                    # makete prog, ki so v igri od vključitve menija (tudi `pikesg`, makadam) (isti izris za vse: soil 38, rot 0.45, el 44, fitW 1.06, fitH 0.9) -> raw/tracks/ (proge z lenimi podatki okolice, js/data/<tema>.js: orodje jih pred posnetkom naloži z NaloziPodatke.nalozi)
 python3 mkwebp.py ../../assets/tracks bathurst beartooth …   # samo naštete proge, v mapo igre (assets/tracks/ v korenu repozitorija; nova proga: dodaj vrstico v proge_igra.json)
 node gen_tracks2.js raw/tracks.js                # obrisi prog (nato v outlines.js)
 node check.mjs                                   # vsi zasloni v vseh stanjih -> shots/
@@ -365,12 +365,12 @@ Igra bo naprodaj, zato maketa ne uporablja ničesar, kar bi bilo lahko pravno sp
 - Ni podatkov ali slik iz Google Maps / Google Earth. Vse slike Zemlje in pokrajine so iz zgoraj navedenih odprtih virov ali iz igre same.
 - Ni imen blagovnih znamk in oseb. Proge imajo splošna imena (*Mie*, *Ardennes*, *Eifel*, *La Condamine*, *Styria*, *Colorado*). Imena krajev nad letom s helikopterjem so samo zemljepisna ali opisna.
 - Igra sama ima pri nekaterih dirkališčih imena ovinkov, ki so blagovne znamke ali imena oseb. Maketa jih kaže z opisnimi imeni (spremenjeno v `orodja/routes.py`, `NEUTRAL`):
-  - Mie: *Dunlop* → *Uphill Left*, *Degner* → *Double Right*, *Casio Triangle* → *Last Chicane*,
-  - La Condamine: *Fairmont Hairpin* → *Grand Hairpin*, *Anthony Noghès* → *Last Corner*, *La Rascasse* → *Harbour Corner*, *Mirabeau* → *Downhill Right*, *Massenet* → *Long Left*,
-  - Ardennes: *Paul Frère* → *Long Right*, *Speaker's Corner* → *Short Left*,
-  - Eifel: *Stefan-Bellof-S* → *Fast Esses*,
+  - Mie: *Dunlop* → *Uphill Left*, *Casio Triangle* → *Last Chicane*,
+  - La Condamine: *Fairmont Hairpin* → *Grand Hairpin*, *La Rascasse* → *Harbour Corner*, *Mirabeau* → *Downhill Right*, *Massenet* → *Long Left*,
+  - Ardennes: *Speaker's Corner* → *Short Left*,
+  - Eifel: ovinek, imenovan po osebi → *Fast Esses*,
   - Colorado: *Hansen's Corner* → *Reservoir Bend*,
-  - Ouninpohja: *Amazon* → *Fast Crest*, *Mutanen* → *Farm Bend*.
+  - Ouninpohja: *Amazon* → *Fast Crest*, ovinek, imenovan po osebi → *Farm Bend*.
   
   V igri so ta imena zamenjana z enakimi opisnimi imeni (Mie, Ardennes, Eifel, Colorado; *Speaker's Corner* in *Hansen's Corner* 8. 11. 2026, #526, tam tudi imena dirkališč na tablah Nürburga in Spa ter ime prireditve na Pikes Peaku). Ostala so samo na Monte Carlu (testna proga) in na Ouninpohji (gre v test po odločitvi uporabnika 8. 11. 2026), ki ju pred objavo izbrišemo.
 - Besedila so napisana na novo (nič ni prepisano).

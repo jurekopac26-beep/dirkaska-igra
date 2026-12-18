@@ -1,0 +1,228 @@
+/* =========================================================================
+   WORLD — Kanaba, Uganda: the ways from the road (docs/proge/kanaba.md, »Poti in kolovozi«), on top of the pass's own world (js/world-prelaz.js,
+   PL_LOOK.kanaba, and js/world-kanaba.js; their hooks LK.pre and LK.extra wrapped, the base hook's own work done first). The footpaths and the
+   unpaved roads that meet the road, out to ~60 m from it: ribbons of the hills' red earth (laterite, murram) on the ground one sees, over the
+   verge's ditch a little fill on a culvert; the last metres narrow to nothing, as a way that runs on out of sight. Places, kinds and surfaces
+   from OpenStreetMap (© OpenStreetMap contributors, ODbL 1.0, read through the OpenStreetMap API 5. 12. 2026; README.md »Zasluge«; the ids by
+   each way); the widths are not on the map: by the kind (docs/proge/kanaba.md, Približki). The two roads js/tracks/kanaba.js already has as
+   def.sideRoads (w1249344225 in the village, w1280824562 by the finish) are not laid again. Graphics only, into the scenery's chunks (no draw
+   call of its own), nothing knockable; no def.sideRoads added: the driving, physics and def.hills untouched. Trees, plants and rocks are kept off
+   the ways only past the corner signs' line (bar + 1.6 m), as js/world-gudauri-obcestje.js
+   ========================================================================= */
+(function () {
+  'use strict';
+  if (typeof World === 'undefined' || !World.api || !World.api.PL_LOOK || !World.api.PL_LOOK.kanaba) return;
+  const API = World.api, LK = API.PL_LOOK.kanaba;
+  const { caGround, vrNear, rpHash } = API;
+  let T; API.sync.push(() => { ({ T } = API); PATHS = []; BLDS = []; PF = null; MCELLS = []; });
+
+  // [OSM way, kind (0 path, 1 unclassified, 2 tertiary), x, z, ...]: the end at the road first, in the game's metres (x east, z south)
+  const WAYS = [
+    [1249344224, 0, -506.6, -201.8, -487.9, -157.3, -484.9, -73.7],   // highway=path (no surface on the map), right of 639 m
+    [1249344227, 0, -1029.8, -659.1, -1055.7, -675.0, -1074.8, -721.3, -1062.2, -775.8],   // highway=path, left of 1432 m
+    [841185883, 2, -1502.6, -840.8, -1517.3, -873.4, -1526.5, -888.7, -1596.6, -1076.0],   // highway=tertiary, surface=unpaved: the crossroads in the village
+    [1281978712, 0, -2492.3, -1077.2, -2492.7, -1090.1, -2498.7, -1115.0, -2502.9, -1126.9, -2505.2, -1138.8, -2511.2, -1149.4, -2520.2, -1159.5],   // path, unpaved
+    [1281978714, 0, -2746.0, -1091.9, -2752.4, -1102.6, -2758.4, -1112.7, -2765.0, -1122.8, -2766.2, -1134.6, -2769.7, -1146.5, -2778.1, -1154.8],   // path, unpaved
+    [1284644179, 1, -2675.7, -939.7, -2656.9, -929.4, -2650.9, -898.6, -2741.7, -842.8],   // highway=unclassified, surface=unpaved
+    [1281978710, 0, -2479.4, -993.8, -2473.0, -975.7, -2469.4, -963.8, -2466.4, -952.0, -2461.7, -940.7, -2454.5, -929.4, -2444.9, -921.1]];   // path, unpaved
+  const WIDTH = [1.5, 3.5, 5], REACH = 60, TAPER = 6;   // (m) the widths by the kind; how far out along the way; the narrowing at its end
+  // the earth: the paths worn darker and redder, the roads' murram paler (the gravel of the road's own shoulder, PL_LOOK.kanaba.shoulder, between)
+  const SURF = [[0.5, 0.3, 0.2], [0.58, 0.39, 0.28], [0.6, 0.41, 0.3]];
+  const SKIRT = [0.46, 0.29, 0.2];
+  const SIGN_LINE = 1.6;   // (no exclusion of trees reaches within bar + this: the corner signs, the pennants, the finish's posts)
+
+  const near = (x, z) => { const n = vrNear(x, z); if (n.i < 0) return null; const i = n.i, u = (x - T.px[i]) * T.tx[i] + (z - T.pz[i]) * T.tz[i];
+    return { i, lat: n.lat, sd: n.lat >= 0 ? 1 : -1, s: i * T.ds + u }; };
+  const bar = (i, sd) => (sd > 0 ? T.br[i] : T.bl[i]);
+  const wAt = (i) => (T.wAt ? T.wAt(i) : T.w);
+  const at = (s, o, y) => { const f0 = s / T.ds, i = Math.max(0, Math.min(T.N - 2, Math.floor(f0))), f = f0 - i, j = i + 1, L = (a) => a[i] + (a[j] - a[i]) * f;
+    return [L(T.px) + L(T.nx) * o, L(T.hy) + y, L(T.pz) + L(T.nz) * o]; };
+  const inBld = (b, x, z) => { const c = Math.cos(b.ang || 0), s = Math.sin(b.ang || 0), dx = x - b.x, dz = z - b.z, u = dx * c + dz * s, v = -dx * s + dz * c;
+    return Math.abs(u) < (b.L || 0) / 2 && Math.abs(v) < (b.W || 0) / 2; };
+  const inHouse = (x, z, h) => { for (const b of BLDS) if (inBld({ x: b.x, z: b.z, ang: b.ang, L: b.L + 2 * h, W: b.W + 2 * h }, x, z)) return true; return false; };
+
+  let PATHS = [], BLDS = [], PF = null;
+
+  /* ---- the ways' middle lines: the junction's end carried in under the road until its whole end lies under its top; rounded (two passes of
+     corner cutting); cut at REACH m along; sampled at 0.3 m across the road's room, 0.6 m to 25 m out, 1.2 m past it; [x, z, half width] ---- */
+  function paths() {
+    const out = [];
+    for (const wy of WAYS) {
+      const [id, kind] = wy, W = WIDTH[kind]; let Q = [];
+      for (let j = 2; j + 1 < wy.length; j += 2) Q.push([wy[j], wy[j + 1]]);
+      const n0 = near(Q[0][0], Q[0][1]); if (!n0 || Math.abs(n0.lat) > 6) continue;
+      for (let p = 0; p < 2; p++) { const R = [Q[0]];
+        for (let j = 0; j + 1 < Q.length; j++) { const a = Q[j], b = Q[j + 1]; R.push([a[0] * 0.75 + b[0] * 0.25, a[1] * 0.75 + b[1] * 0.25], [a[0] * 0.25 + b[0] * 0.75, a[1] * 0.25 + b[1] * 0.75]); }
+        R.push(Q[Q.length - 1]); Q = R; }
+      { const a = Q[0], b = Q[1], n = near(a[0], a[1]); let dx = a[0] - b[0], dz = a[1] - b[1]; const L = Math.hypot(dx, dz) || 1; dx /= L; dz /= L;
+        const cs = Math.abs(dx * T.nx[n.i] + dz * T.nz[n.i]), sn = Math.sqrt(Math.max(0, 1 - cs * cs));
+        const e = Math.min(8, Math.max(0, (Math.abs(n.lat) + W / 2 * sn - (wAt(n.i) - 0.6)) / Math.max(0.35, cs)));
+        if (e > 0.05) Q.unshift([a[0] + dx * e, a[1] + dz * e]); }
+      const P = []; let j = 0, x = Q[0][0], z = Q[0][1], run = 0;
+      const push = (px, pz) => { P.push([px, pz, run]); };
+      push(x, z);
+      for (;;) { const n = near(x, z), a = n ? Math.abs(n.lat) : 1e9; let st = n && a < bar(n.i, n.sd) + 2.4 ? 0.3 : a < 25 ? 0.6 : 1.2;
+        let moved = 0;
+        while (j < Q.length - 1) { const bx = Q[j + 1][0], bz = Q[j + 1][1], L = Math.hypot(bx - x, bz - z);
+          if (L >= st) { x += (bx - x) * st / L; z += (bz - z) * st / L; moved += st; st = 0; break; } st -= L; moved += L; x = bx; z = bz; j++; }
+        run += moved;
+        const nn = near(x, z), out60 = run > REACH && (!nn || Math.abs(nn.lat) > REACH);
+        if (j >= Q.length - 1 || out60 || run > REACH * 1.6) { push(x, z); break; }
+        push(x, z); }
+      const len = P[P.length - 1][2];
+      // the half width: full, then down to nothing over the last TAPER metres (the way runs on out of sight)
+      for (const p of P) p[2] = W / 2 * Math.max(0, Math.min(1, (len - p[2]) / TAPER));
+      out.push({ id, kind, W, P, len });
+    }
+    return out;
+  }
+
+  // keeps the trees, plants and rocks off a circle, made smaller until it stays past the signs' line of every part of the road it is near
+  function keep(exclPush, x, z, r) {
+    for (let rr = r; rr >= 0.45; rr *= 0.8) { let ok = true;
+      for (let k = 0; k < 9 && ok; k++) { const a = k * Math.PI / 4, px = k < 8 ? x + Math.cos(a) * rr : x, pz = k < 8 ? z + Math.sin(a) * rr : z, n = near(px, pz);
+        if (n && Math.abs(n.lat) - (k < 8 ? 0 : rr) < bar(n.i, n.sd) + SIGN_LINE) ok = false; }
+      if (ok) { exclPush(x, z, rr); return rr; } }
+    return 0;
+  }
+
+  /* ---- the marsh by the start (OSM w1284644176, natural=wetland, wetland=marsh: the swamp in the Echuya forest, 5.8 km²; its edge 37–60 m
+     left of the road over the first ~240 m): its outline near the road (clipped to x −300…110, z −60…200, the game's metres), the cells of a
+     3 m grid inside it out to MR m from the road drawn as the sedge's olive and straw, a few pools of dark water and sedge tussocks; trees, plants
+     and rocks kept off it (a marsh grows none). The look (sedge, open water between) is what wetland=marsh means on the map, not a photograph ---- */
+  const MARSH = [110.0, 200.0, 110.0, -1.8, 54.8, 13.5, 38.1, 25.4, 19.0, 39.6, -0.2, 49.1, -14.5, 60.9, -28.8, 75.2, -148.2, 89.4, -172.1, 84.7,
+    -193.6, 84.7, -212.7, 89.4, -227.0, 103.6, -239.0, 120.2, -241.3, 139.2, -241.3, 200.0];
+  const MR = 110, MG = 3, M_EDGE = 3;   // (m) how far from the road it is drawn; the grid; the edge's band (the sedge thinner, the ground showing)
+  const M_SEDGE = [[0.4, 0.45, 0.22], [0.47, 0.5, 0.26], [0.55, 0.5, 0.3]], M_WATER = [0.16, 0.21, 0.23], M_TUFT = [0.5, 0.52, 0.27];
+  const inMarsh = (x, z) => { let c = false; const A = MARSH, n = A.length / 2;
+    for (let i = 0, j = n - 1; i < n; j = i++) { const xi = A[2 * i], zi = A[2 * i + 1], xj = A[2 * j], zj = A[2 * j + 1];
+      if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c = !c; }
+    return c; };
+  const edgeDist = (x, z) => { let b = 1e9; const A = MARSH, n = A.length / 2;
+    for (let i = 0, j = n - 1; i < n; j = i++) { const ax = A[2 * j], az = A[2 * j + 1], dx = A[2 * i] - ax, dz = A[2 * i + 1] - az, L2 = dx * dx + dz * dz || 1;
+      const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / L2)); b = Math.min(b, Math.hypot(ax + t * dx - x, az + t * dz - z)); }
+    return b; };
+  // the road's nearest sample (the first 400 m only: the marsh is by the start) and how far, past its barrier
+  const roadOff = (x, z) => { let b = 1e9, bi = 0; const n = Math.min(T.N, Math.ceil(400 / T.ds));
+    for (let i = 0; i < n; i++) { const d = Math.hypot(x - T.px[i], z - T.pz[i]); if (d < b) { b = d; bi = i; } }
+    const lat = (x - T.px[bi]) * T.nx[bi] + (z - T.pz[bi]) * T.nz[bi]; return { d: b, past: b - bar(bi, lat >= 0 ? 1 : -1) }; };
+  let MCELLS = [];
+  function marshCells() {
+    const out = []; if (!T || !T.N) return out;
+    for (let x = -300 + MG / 2; x < 110; x += MG) for (let z = -60 + MG / 2; z < 200; z += MG) {
+      if (!inMarsh(x, z)) continue; const r = roadOff(x, z); if (r.d > MR || r.past < 4) continue;
+      out.push([x, z, edgeDist(x, z)]); }
+    return out;
+  }
+  function layMarsh(scen, st) {
+    const quad = (A, B, C, D, col) => scen.get((A[0] + C[0]) / 2, (A[2] + C[2]) / 2).quadUp(A, B, C, D, [col, col, col, col]);
+    const h = (x, z, l) => caGround(x, z) + l, s = MG / 2;
+    for (const [x, z, e] of MCELLS) {
+      const k = Math.floor(x / MG), m = Math.floor(z / MG), r1 = rpHash(k, m * 7 + 1291), r2 = rpHash(k, m * 7 + 1292);
+      const ed = e < M_EDGE, c = M_SEDGE[r1 < 0.45 ? 0 : r1 < 0.82 ? 1 : 2], q = ed ? 0.94 : 0.95 + 0.1 * r2, col = [c[0] * q, c[1] * q, c[2] * q];
+      const lift = ed ? 0.05 : 0.08;
+      quad([x - s, h(x - s, z - s, lift), z - s], [x + s, h(x + s, z - s, lift), z - s], [x + s, h(x + s, z + s, lift), z + s], [x - s, h(x - s, z + s, lift), z + s], col); st.marshCells++;
+      // the open water: about one cell in twelve away from the edge, a pool of 1.2–2.4 m, a shade over the sedge
+      if (!ed && e > 6 && r2 > 0.92) { const w = 0.6 + 1.2 * rpHash(m, k + 1293), y = h(x, z, 0.11);
+        quad([x - w, y, z - w * 0.8], [x + w, y, z - w * 0.7], [x + w * 0.9, y, z + w], [x - w * 0.8, y, z + w * 0.9], M_WATER); st.pools++; }
+      // the sedge's tussocks: a low four-sided tuft, about one cell in four
+      else if (r2 < 0.25 && !ed) { const tx = x + (r1 - 0.5) * 1.6, tz = z + (r2 * 4 - 0.5) * 1.6, g = h(tx, tz, 0.06), R = 0.35 + 0.25 * r1, H = 0.45 + 0.35 * r2, top = [tx, g + H, tz];
+        const tc = [M_TUFT[0] * (0.9 + 0.2 * r1), M_TUFT[1] * (0.9 + 0.2 * r1), M_TUFT[2]];
+        const B = [[tx - R, g, tz], [tx, g, tz - R], [tx + R, g, tz], [tx, g, tz + R]];
+        for (let f = 0; f < 4; f++) { const a = B[f], b = B[(f + 1) % 4]; scen.get(tx, tz).quadO(a, b, top, top, tc, [tx, g + H * 0.3, tz]); } st.tufts++; } }
+  }
+
+  /* ---- before the terrain: the shared builder's trees, plants and rocks (and js/world-kanaba.js's terraces) kept off the ways ---- */
+  const basePre = LK.pre;
+  LK.pre = function (o) {
+    const r = basePre ? basePre.call(this, o) : undefined; if (!T || !o || !o.exclPush) return r;
+    BLDS = o.blds || []; PATHS = paths(); MCELLS = marshCells();
+    for (const [x, z] of MCELLS) if (Math.floor(x / MG) % 2 === 0 && Math.floor(z / MG) % 2 === 0) o.exclPush(x + MG / 2, z + MG / 2, MG * 1.5);
+    for (const pa of PATHS) { const Q = pa.P; let acc = 99;
+      for (let j = 1; j < Q.length; j++) { acc += Math.hypot(Q[j][0] - Q[j - 1][0], Q[j][1] - Q[j - 1][1]); if (acc < 2.5) continue; acc = 0;
+        const [x, z, hw] = Q[j]; if (hw <= 0) continue; const rr = keep(o.exclPush, x, z, hw + 0.8);
+        if (rr < hw + 0.5) { const a = Q[j - 1], L = Math.hypot(x - a[0], z - a[1]) || 1, cx = -(z - a[1]) / L, cz = (x - a[0]) / L;
+          for (const sg of [-1, 1]) keep(o.exclPush, x + cx * sg * hw, z + cz * sg * hw, 1.1); } } }
+    return r;
+  };
+
+  /* ---- the ways: laid after the road's own landmarks (out.kanabaRoadside: what was built, the tests) ---- */
+  const baseX = LK.extra;
+  LK.extra = function (o) { const r = baseX ? baseX.call(this, o) : undefined; if (!T || (!PATHS.length && !MCELLS.length) || !o || !o.scen) return r; PF = (o.out && o.out.propFloor) || null;
+    const st = lay(o); if (o.out) o.out.kanabaRoadside = st; return r; };
+
+  // the verge's own top at a point within the road's room (between the two samples about it)
+  function verge(lat, s) { if (!PF) return 0; const f0 = s / T.ds, i = Math.max(0, Math.min(T.N - 2, Math.floor(f0))), f = f0 - i;
+    return PF({ d: lat, i, s: -1 }, true) * (1 - f) + PF({ d: lat, i: i + 1, s: -1 }, true) * f; }
+  // a way's height at a point (as js/world-gudauri-obcestje.js): on the ground one sees, a little over it; over the verge's ditch a little fill on
+  // a culvert (at most 0.6 m, none where the ditch is deep); on the asphalt under the road's top (hid)
+  function hAt(x, z, lift) {
+    const g = caGround(x, z), v = vrNear(x, z); if (v.i < 0) return { y: g + lift, b: g, hid: false };
+    const i = v.i, lat = v.lat, a = Math.abs(lat), sd = lat >= 0 ? 1 : -1, w = wAt(i), oE = bar(i, sd) + 1.9;
+    if (a > oE) return { y: g + lift, b: g, hid: false };
+    const s = i * T.ds + (x - T.px[i]) * T.tx[i] + (z - T.pz[i]) * T.tz[i], ry = at(s, 0, 0)[1];
+    if (a <= w - 0.3) return { y: ry - 0.06, b: ry, hid: true };
+    if (a <= w) return { y: ry + 0.02, b: ry, hid: false };
+    const top = Math.max(ry + verge(lat, s), g), E = at(s, sd * oE, 0), gE = Math.max(caGround(E[0], E[2]), ry + verge(sd * oE, s));
+    const d = ry + (gE - ry) * (a - w) / (oE - w) - top, f = d <= 0 ? 0 : d <= 0.6 ? d : d * Math.max(0, Math.min(1, (1.2 - d) / 0.6));
+    return { y: top + f + lift, b: top, hid: false };
+  }
+
+  // where the road has its rails (world-prelaz.js's own rule, as js/world-gudauri-obcestje.js has it): a junction there has no gap in them, so
+  // its way starts past the road's room
+  function railNeed(pulls) {
+    const N = T.N, need = [new Uint8Array(N), new Uint8Array(N)];
+    for (const c of T.corners || []) if (c.sev >= 2) { const sd = -c.dir > 0 ? 1 : 0; for (let k = Math.max(0, c.i0 - 8); k <= Math.min(N - 1, c.i1 + 8); k++) need[sd][k] = 1; }
+    for (let i = 0; i < N; i += 2) for (const side of [-1, 1]) { const b = side > 0 ? T.br[i] : T.bl[i];
+      for (const d of [4, 8, 13, 19, 26]) { const o = side * (b + d);
+        if (caGround(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o) < T.hy[i] - (d <= 8 ? 2.4 : 2.4 + (d - 8) * 0.35)) { need[side > 0 ? 1 : 0][i] = 1; if (i + 1 < N) need[side > 0 ? 1 : 0][i + 1] = 1; break; } } }
+    const iS0 = T.idx(T.startS + 30), iS1 = T.idx(T.finishS - 30), byPull = (i) => { for (const p of pulls) if (Math.hypot(T.px[i] - p.x, T.pz[i] - p.z) < p.r + 6) return true; return false; };
+    for (const side of [-1, 1]) { const nd = need[side > 0 ? 1 : 0];
+      for (let i = 0; i < N; i++) if (i < iS0 || i > iS1 || byPull(i)) nd[i] = 0;
+      for (let i = 1, last = -1; i < N; i++) { if (nd[i]) { if (last >= 0 && i - last > 1 && i - last < 12) for (let k = last; k < i; k++) nd[k] = 1; last = i; } }
+      for (let i = 0; i < N;) { if (!nd[i]) { i++; continue; } let j = i; while (j < N && nd[j]) j++; if (j - i < 6) for (let k = i; k < j; k++) nd[k] = 0; i = j; } }
+    return need;
+  }
+
+  function lay({ scen, P }) {
+    const st = { ways: 0, ids: [], per: [], ribbon: 0, cells: 0, skirts: 0, cut: [], pads: 0, bldCells: 0, verts: 0, marshCells: 0, pools: 0, tufts: 0 };
+    let v0 = 0; for (const g of scen.map.values()) v0 += g.P.length / 3;
+    const pads = (P && P.pads) || [], need = railNeed(pads);
+    const inPad = (x, z) => { for (const p of pads) if (Math.hypot(x - p.x, z - p.z) < p.r - 0.5) return true; return false; };
+    const quad = (A, B, C, D, col) => scen.get((A[0] + C[0]) / 2, (A[2] + C[2]) / 2).quadUp(A, B, C, D, [col, col, col, col]);
+    const wall = (A, B, C, D, col, ins) => scen.get((A[0] + C[0]) / 2, (A[2] + C[2]) / 2).quadO(A, B, C, D, col, ins);
+    const inRoom = (x, z) => { const n = near(x, z); return !!n && Math.abs(n.lat) < bar(n.i, n.sd) + 1.95; };
+    const railed = (rows) => { let lo = 1e9, hi = -1, sd = 0;
+      for (const row of rows) { let any = false; for (const v of row) { const n = near(v[0], v[2]); if (n && Math.abs(n.lat) < bar(n.i, n.sd) + 1.95) { any = true; lo = Math.min(lo, n.i); hi = Math.max(hi, n.i); sd = n.sd; } } if (!any) break; }
+      if (hi < 0) return false; const nd = need[sd > 0 ? 1 : 0]; for (let i = Math.max(0, lo - 1); i <= Math.min(T.N - 1, hi + 1); i++) if (nd[i]) return true; return false; };
+
+    // a ribbon of cells across (4 on a road, 2 on a path), each corner on the ground one sees; where an edge stands over the ground (the culvert's
+    // fill, the ground's folds) a bank of earth down to it; the colour wanders a little along (wheel ruts, puddles dried, fresh murram)
+    PATHS.forEach((pa, k) => {
+      const M = pa.W >= 3 ? 4 : 2, lift = 0.06 + 0.006 * (k % 4), c0 = SURF[pa.kind], Q = pa.P;
+      let rows = Q.map((p, j) => { const a = Q[Math.max(0, j - 1)], b = Q[Math.min(Q.length - 1, j + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, cx = -(b[1] - a[1]) / L, cz = (b[0] - a[0]) / L, R = [];
+        for (let m = 0; m <= M; m++) { const o = -p[2] + 2 * p[2] * m / M, x = p[0] + cx * o, z = p[1] + cz * o, h = hAt(x, z, lift); R.push([x, h.y, z, h.b, h.hid]); } return R; });
+      if (railed(rows)) { st.cut.push(pa.id); let j = 0; while (j < rows.length && rows[j].some((v) => inRoom(v[0], v[2]))) j++; rows = rows.slice(j); }
+      if (rows.length < 2) return;
+      st.ways++; st.ids.push(pa.id); const c0n = st.cells;
+      for (let j = 0; j + 1 < rows.length; j++) { const A = rows[j], B = rows[j + 1], q = 0.93 + 0.1 * rpHash(j >> 2, 410 + k), col = [c0[0] * q, c0[1] * q, c0[2] * q];
+        st.ribbon += Math.hypot(B[M >> 1][0] - A[M >> 1][0], B[M >> 1][2] - A[M >> 1][2]);
+        for (let m = 0; m < M; m++) { const a = A[m], b = A[m + 1], c = B[m + 1], d = B[m]; if (a[4] && b[4] && c[4] && d[4]) continue;
+          if (Math.hypot(a[0] - b[0], a[2] - b[2]) < 0.02 && Math.hypot(c[0] - d[0], c[2] - d[2]) < 0.02) continue;
+          const cxm = (a[0] + c[0]) / 2, czm = (a[2] + c[2]) / 2;
+          if (inPad(cxm, czm)) { st.pads++; continue; }
+          if (inHouse(cxm, czm, 0.3)) { st.bldCells++; continue; }
+          // the paths: the middle a shade paler where the feet go, the edges grown over a little
+          const e = M === 2 ? 1 : (m === 0 || m === M - 1 ? 0.94 : 1.03), cc = [col[0] * e, col[1] * e, col[2] * e];
+          quad([a[0], a[1], a[2]], [b[0], b[1], b[2]], [c[0], c[1], c[2]], [d[0], d[1], d[2]], cc); st.cells++; }
+        for (const m of [0, M]) { const a = A[m], d = B[m]; if (a[4] || d[4] || Math.max(a[1] - a[3], d[1] - d[3]) <= 0.085) continue;
+          if (inPad((a[0] + d[0]) / 2, (a[2] + d[2]) / 2) || inHouse((a[0] + d[0]) / 2, (a[2] + d[2]) / 2, 0.3)) continue;
+          const c = A[M >> 1]; wall([a[0], a[3] - 0.1, a[2]], [d[0], d[3] - 0.1, d[2]], [d[0], d[1], d[2]], [a[0], a[1], a[2]], SKIRT, [c[0], c[1] - 0.3, c[2]]); st.skirts++; } }
+      st.per.push([pa.id, st.cells - c0n, Math.round(pa.len)]);
+    });
+    layMarsh(scen, st);
+    st.ribbon = Math.round(st.ribbon);
+    for (const g of scen.map.values()) st.verts += g.P.length / 3; st.verts -= v0;
+    return st;
+  }
+})();

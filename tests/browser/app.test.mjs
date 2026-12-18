@@ -114,7 +114,7 @@ try {
     const dir = path.join(tmp, 'dirkaska-igra');
     fs.mkdirSync(dir);
     for (const f of ['index.html', 'manifest.webmanifest', 'sw.js']) fs.copyFileSync(path.join(ROOT, f), path.join(dir, f));
-    for (const d of ['css', 'js', 'icons', 'fonts']) fs.cpSync(path.join(ROOT, d), path.join(dir, d), { recursive: true });
+    for (const d of ['css', 'js', 'icons', 'fonts', 'assets/flags']) fs.cpSync(path.join(ROOT, d), path.join(dir, d), { recursive: true });
     const s2 = await serve(tmp), home = s2.base + '/dirkaska-igra/';
     const isPage = (req) => req.url === '/dirkaska-igra/' || req.url === '/dirkaska-igra/index.html';
     // the copy's links stamped as the publish step stamps the site (.github/workflows/stran.yml, tools/predogled.mjs)
@@ -146,9 +146,15 @@ try {
       await page.evaluate(() => navigator.serviceWorker.ready);
       let st = await until(x => x.page && x.complete);
       T.check('first visit (in a folder, as on GitHub Pages): the page and every file it needs are saved', st.page === 'Real Roads Atlas · Racing Game' && st.complete, `saved "${st.page}", ${st.keys.length} files, complete ${st.complete}`);
+      // a flag seen online (the menu's pictures, assets/flags/*.svg) is there offline too
+      const flag = () => page.evaluate(() => fetch('assets/flags/slovenia.svg').then(r => (r.ok ? r.text() : '')).then(t => t.includes('<svg')).catch(() => false));
+      const flagOn = await flag();
+      for (let i = 0; i < 50 && !(await page.evaluate(async () => { const n = (await caches.keys()).find(k => k.startsWith('apex-racing pictures')); return !!n && !!(await (await caches.open(n)).match(new URL('assets/flags/slovenia.svg', location.href).href)); })); i++) await wait(100);
       s2.setOffline(true);
       let g = await reload();
       T.check('offline: the game starts from the saved copy', g.title === 'Real Roads Atlas · Racing Game' && g.screen === 'title', JSON.stringify(g));
+      const flagOff = await flag();
+      T.check('offline: a flag seen online is shown (assets/flags/*.svg kept with the menu\'s pictures)', flagOn && flagOff, `online ${flagOn}, offline ${flagOff}`);
 
       // version 2, but the connection breaks while it is being saved (only the service worker's own download of the new
       // script fails; the page itself gets it): the saved game stays version 1, complete
