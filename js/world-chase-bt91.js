@@ -18,6 +18,7 @@
    Nothing on built ground, water, snow or forest (3, 5, 6, 1), in the builder's excluded places (the hotel, the huts, the car parks, the
    village), where another leg's road is nearer, on a face too steep or far below the road. All of it in meshes of their own (softScen:
    256 m chunks, no shadow); the terrain, the road, the barriers and the driving stay as they are.
+   Furka is left out: frozen on main since (pending, #1760), its ground is not changed here.
    ========================================================================= */
 (function () {
   'use strict';
@@ -64,24 +65,6 @@
     soft.done(); return st;
   };
 
-  /* ---- Furka: the colours of js/world-chase-bt26.js (the pasture's green and straw, the Aar massif's pale granite, alpine rose, juniper) ---- */
-  const FK = {
-    green: [[0.41, 0.5, 0.25], [0.36, 0.48, 0.22]], straw: [[0.56, 0.55, 0.34], [0.53, 0.53, 0.33]], tuft: [[0.45, 0.52, 0.26], [0.57, 0.56, 0.34]],
-    granite: [[0.66, 0.66, 0.64], [0.72, 0.71, 0.69]], grit: [[0.6, 0.6, 0.58], [0.64, 0.63, 0.61]], shrub: [[0.2, 0.28, 0.16], [0.26, 0.3, 0.2]],
-  };
-  const FKF = { step: 4.0, n: 3, grp: 3, spread: 4, from: 3, reach: 60, pw: 1.6, drop: 16, rise: 40, maxSl: 1.4,
-    keep: (d) => d < 25 ? 0.8 : 0.6,
-    pick: (R, d, s, c) => { const r = R(), w = d < 25 ? 1.2 : 1.8;
-      if (c === 4 || c === 7 || s > 0.9) return r < 0.5 ? { c: 'kamni', k: 's', w: 0.5 * w, h: 0.32, col: T3(R, FK.granite, 1.0) }
-        : r < 0.85 ? { c: 'grusc', k: 'p', r: (1.0 + R() * 1.4) * w, col: C3(R, FK.grit, 1.0) } : null;
-      if (c === 2) return r < 0.55 ? { c: 'grmi', k: 'g', w: 0.75 * w, h: 0.42, col: T3(R, FK.shrub) }
-        : r < 0.85 ? { c: 'sopi', k: 't', w: 0.32 * w, h: 0.45, col: T3(R, FK.tuft) } : { c: 'kamni', k: 's', w: 0.42 * w, h: 0.26, col: T3(R, FK.granite, 1.0) };
-      if (r < 0.2) return { c: 'zaplate', k: 'p', r: (1.3 + R() * 1.7) * w, col: C3(R, FK.green) };
-      if (r < 0.38) return { c: 'zaplate', k: 'p', r: (1.2 + R() * 1.5) * w, col: C3(R, FK.straw) };
-      if (r < 0.82) return { c: 'sopi', k: 't', w: 0.34 * w, h: 0.48, col: T3(R, FK.tuft), n: 6 };
-      if (r < 0.9) return { c: 'grmi', k: 'g', w: 0.6 * w, h: 0.36, col: T3(R, FK.shrub) };
-      return { c: 'kamni', k: 's', w: 0.4 * w, h: 0.25, col: T3(R, FK.granite, 1.0) }; } };
-
   /* ---- Gudauri: the colours of js/world-chase-bt25.js and js/world-chase-bt58.js (the grazed meadow's straw and olive, the grey-brown
      shale and andesite, rhododendron and juniper) ---- */
   const GD = {
@@ -102,6 +85,5 @@
   const add = (id, C, seed) => { if (LK[id]) chain(LK[id], (ctx) => {
     try { if (ctx.out) ctx.out.pasBt91 = band(ctx, seed, C); } catch (e) { console.error('chase-bt91 (' + id + '):', e); }
   }); };
-  add('furka', FKF, 91100);
   add('gudauri', GDF, 91200);
 })();

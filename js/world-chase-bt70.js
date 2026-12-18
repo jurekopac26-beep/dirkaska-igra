@@ -15,6 +15,7 @@
    downslope streaks on the rock, green tufts and needle litter under the larches. Nothing on built ground (3), on the snow (5), in the
    water, where another leg's road is nearer, far below the road or on the steep. All of it in meshes of their own (softScen: 256 m
    chunks, no shadow); the terrain, the road, the barriers, the trees and the driving stay.
+   Furka is left out: frozen on main since (pending, #1760), its ground is not changed here.
    ========================================================================= */
 (function () {
   'use strict';
@@ -86,27 +87,6 @@
   };
   const rock = (c) => c === 4 || c === 7;
 
-  /* ---- Furka: the Aar massif's light grey granite, the pasture's green and straw ---- */
-  const FK = {
-    worn: [[0.5, 0.5, 0.49], [0.55, 0.55, 0.53]], stone: [[0.6, 0.6, 0.57], [0.66, 0.65, 0.61]],
-    green: [[0.41, 0.5, 0.25], [0.37, 0.47, 0.22]], straw: [[0.56, 0.55, 0.34], [0.6, 0.58, 0.37]], scree: [[0.62, 0.62, 0.59], [0.67, 0.66, 0.62]],
-    tuft: [[0.56, 0.55, 0.34], [0.43, 0.51, 0.26]], rose: [[0.22, 0.3, 0.17], [0.28, 0.32, 0.2]], boulder: [[0.6, 0.6, 0.58], [0.68, 0.67, 0.64]],
-  };
-  const furka = (ctx) => {
-    const T = API.T; if (!ctx.out || !ctx.root || !ctx.matV || !T || (T.def && T.def.id !== 'furka')) return;
-    ctx.out.robBt70 = edge(ctx, 70101, { rim: 0.3, grit: 0.35, worn: FK.worn, stone: FK.stone });
-    // past the twenty-sixth group's bank (~7 m) out to ~60 m: wide low patches and, on them, what stands on an alpine pasture
-    ctx.out.pasBt70 = outer(ctx, 70102, { step: 5, n: 2, share: 0.6, from: 8, to: 60, pw: 1.1, drop: 16, maxSl: 1.3,
-      put: (soft, g, x, y, z, o, R, c, sl) => { const u = R(), k = 1 + 0.6 * Math.min(1, (o - 8) / 52);
-        if (u < 0.55) { const v = R(), stony = rock(c) || sl > 0.9;
-          const col = stony && v < 0.7 ? C_(R, FK.scree) : v < 0.55 ? C_(R, FK.green) : C_(R, FK.straw);
-          soil(soft, g, x, z, (1.2 + R() * 1.4) * k, col, R, 0.06); return 'zaplate'; }
-        const h = R();
-        if (u < 0.72 || (rock(c) && u < 0.85)) { cushion(soft.get(x, z), x, y + 0.05, z, (0.35 + h * 0.6) * k, 0.25 + h * 0.35, C_(R, FK.boulder, 0.02), R); return 'skale'; }
-        if (u < 0.86 && sl < 0.8) { cushion(soft.get(x, z), x, y, z, (0.6 + h * 0.6) * k, 0.25 + h * 0.2, C_(R, FK.rose, 0.025), R); return 'grmi'; }
-        tuft(soft.get(x, z), x, y, z, (0.35 + h * 0.3) * k, 0.3 + h * 0.3, C_(R, FK.tuft, 0.03), R, 5); return 'sopi'; } }, {});
-  };
-
   /* ---- Izoard: pale and ochre limestone and dolomite, the dry pasture's gold, the larch wood ---- */
   const IZ = {
     worn: [[0.52, 0.51, 0.48], [0.57, 0.56, 0.52]], stone: [[0.64, 0.62, 0.57], [0.69, 0.66, 0.6]],
@@ -131,6 +111,5 @@
         tuft(soft.get(x, z), x, y, z, (0.35 + h * 0.35) * k, 0.3 + h * 0.35, C_(R, IZ.gold, 0.03), R, 5); return 'sopi'; } }, {});
   };
 
-  if (LK.furka) chain(LK.furka, (ctx) => { try { furka(ctx); } catch (e) { console.error('chase-bt70 (furka):', e); } });
   if (LK.izoard) chain(LK.izoard, (ctx) => { try { izoard(ctx); } catch (e) { console.error('chase-bt70 (izoard):', e); } });
 })();
