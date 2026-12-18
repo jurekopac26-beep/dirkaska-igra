@@ -465,7 +465,7 @@
     box.innerHTML = html; void en;
     // the marks: the thing of the chosen tile blue (else the one tapped), the others of this menu orange; the new part seen on the car
     const kb = keyOfOpt(el, m.sel[0], m.sel[1], m.key) || m.key;
-    G.mark(kb, keysOf(el), !!m.car, m.car ? { el: el === 'gume' ? 'platisca' : el, part: m.lit || m.part || null, out: el === 'gume' } : null);   // (A, pregled 15. 12.: vsak del na avtu sam svetel (luč, šipa, ogledalo); del brez svojega dela mreže (barva): ves avto   // (only that part bright, 15. 12.)   // (the car bright in the veil only when it was tapped)
+    G.mark(kb, keysOf(el), !!m.car, m.car ? { el: el === 'gume' ? 'platisca' : el, part: m.lit || m.part || null, out: el === 'gume', win: el === 'zatemnitev' && !!m.lit } : null);   // (A, pregled 15. 12.: vsak del na avtu sam svetel (luč, šipa, ogledalo); del brez svojega dela mreže (barva): ves avto   // (only that part bright, 15. 12.)   // (the car bright in the veil only when it was tapped)
     G.drawer(kb && kb.startsWith('drw:') ? el : null);   // (the chosen part's drawer out)
     pvOn(el, m.sel, !!D4[el] && m.stk);   // (the chosen option of a part on the car at once, before it is bought: decision 9, 14. 12. 2026)
     G.preview(null);   // (no preview of the chosen colour: the car keeps its old one till it is painted, the user's answer to garaza-barva-predogled, 16. 11. 2026, option 3)
