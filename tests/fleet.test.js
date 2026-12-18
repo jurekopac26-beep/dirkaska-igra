@@ -39,7 +39,7 @@ const { DT, seeded } = require('./lib/sim.js');
 
 // the registration order (= the script tags' order, append-only: a shipped vehicle is retired, never removed or moved)
 const ROSTER = ['miska', 'kolibri', 'raketa', 'jezek', 'sokol', 'panter', 'jelen', 'lisica', 'perun', 'skorpijon', 'modras', 'jastreb', 'gad', 'blisk', 'lev', 'zmaj',
-  'pescenjak', 'medved', 'hrosc', 'gozdar', 'kozorog', 'tiger', 'tornado', 'strelica', 'mravlja', 'bizon', 'titan', 'kamen', 'superkombi', 'predsednik', 'goljat', 'levs', 'levk', 'osa', 'sakal', 'gams', 'orel', 'merjasec', 'kuna', 'ris', 'vidra', 'tur', 'vran', 'cisterna', 'zrcalni'];
+  'pescenjak', 'medved', 'hrosc', 'gozdar', 'kozorog', 'tiger', 'tornado', 'strelica', 'mravlja', 'bizon', 'titan', 'kamen', 'superkombi', 'predsednik', 'goljat', 'levs', 'levk', 'osa', 'sakal', 'gams', 'orel', 'merjasec', 'kuna', 'ris', 'vidra', 'tur', 'vran', 'cisterna', 'zrcalni', 'kondor'];
 // the traffic's vehicles (js/cars/promet.js: one file, the shared generator mk() and its rows; a vehicle's add-on build of its own in
 // js/cars/<id>-x.js patches its def and pushes none, docs/promet-avti.md): registered after the roster, in the file's order
 const TRAFFIC = (() => { const f = path.join(ROOT, 'js', 'cars', 'promet.js'); if (!fs.existsSync(f)) return [];
@@ -61,7 +61,7 @@ const ENVELOPE = {
   tovornjaki: { t100: [5.5, 9], vmax: [125, 165], latG: [1.7, 1.95], d100: [29, 40] },        // (new: the racing truck, the rally-raid truck)
   elektricni: { t100: [2.3, 3.9], vmax: [185, 265], latG: [2.2, 2.5], d100: [22.5, 26] },     // ev 2.50 / 252 / 2.43 / 24.0
   posebni: { t100: [2.8, 6.5], vmax: [150, 285], latG: [1.85, 2.5], d100: [21, 33] },         // (new: the racing van, the limousine, the monster truck)
-  prikolica: { t100: [8.5, 11.5], vmax: [135, 160], latG: [1.1, 1.45], d100: [38, 48] },
+  prikolica: { t100: [8.5, 19], vmax: [135, 160], latG: [1.1, 1.45], d100: [38, 50] },         // (any category's tractor with a semi-trailer, model.trailer: the rig's weight, its grip; the tanker 30 t full, O-7-22)
   vlak: { t100: [12, 16], vmax: [125, 150], latG: [1.1, 1.45], d100: [38, 50] },              // (a road train, model.trailer.next: two tanks, ~31 t)     // (any category's tractor with a semi-trailer, model.trailer: the rig's weight, its grip)
 };
 const STD = ['bumperF', 'bumperR', 'hood', 'trunk', 'fenderL', 'fenderR', 'quarterL', 'quarterR', 'doorL', 'doorR', 'mirrorL', 'mirrorR', 'wing', 'wheelFL', 'wheelFR', 'wheelRL', 'wheelRR'];
