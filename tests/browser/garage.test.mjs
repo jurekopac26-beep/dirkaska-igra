@@ -274,7 +274,7 @@ try {
       lampOk(l3.f) && l3.f.lamp.kO === 1 && l3.f.lamp.kN === 2 && /serijsko/i.test(l3.f.chip) && l3.r.t <= 11.2 && !l3.u.parts.zarometi, JSON.stringify(l3));
     // (P861, možnost A: predal z lučmi = pladenj iz predala s 4 vrstami dela, brez zavihkov: serijska »✓ imaš«, tri za nakup s sliko,
     // imenom in ceno; že kupljeni (LED, Rally zgoraj) »✓ imaš«; Xenon: kupljen s kovanci, nameščen, shranjen pri tem avtu, ne pri drugih)
-    { const d4 = () => page.evaluate(() => { const m = document.getElementById('g-menu'); return { d4: m.classList.contains('d4'), on: m.classList.contains('on'), tabs: m.querySelectorAll('.g-mt button').length,
+    { const d4 = () => page.evaluate(() => { const m = document.getElementById('g-menu'); return { d4: m.classList.contains('d4'), bot: m.classList.contains('bot'), on: m.classList.contains('on'), tabs: m.querySelectorAll('.g-mt button').length,
         tiles: [...m.querySelectorAll('.g-tl')].map(b => ({ n: b.querySelector('b').textContent, p: b.querySelector('i').textContent.replace(/\u00a0/g, ' ').trim(), sel: b.classList.contains('sel'), fit: b.classList.contains('fit'), pic: !!b.querySelector('.pi').firstChild })),
         buy: m.querySelector('.buy').textContent.replace(/\u00a0/g, ' '), tr: getComputedStyle(m).transitionDuration }; });
       const names = async (el) => { await page.evaluate((el) => __garage.openMenu({ el, key: 'drw:' + el }), el); const r = await d4(); await page.evaluate(() => __garage.closeMenu()); return r.tiles.map(q => q.n + ' ' + q.p).join('|'); };
@@ -283,10 +283,10 @@ try {
       await page.evaluate(() => document.querySelector('#g-menu [data-d4="1"]').click()); const b = await d4();
       await page.evaluate(() => document.querySelector('#g-menu [data-mact="buy"]').click()); const r = await run(), u1 = await ui();
       await page.evaluate(() => __garage.openMenu({ el: 'zarometi', key: 'drw:zarometi' })); const c = await d4(); await page.evaluate(() => __garage.closeMenu());
-      const xe = await page.evaluate(() => __garage.findOpt('zarometi', 'Bi-LED')), got = u1.S.cars.kozorog.parts.zarometi;
-      T.check('P861 the head lamps\' drawer: a tray of four kinds, no tabs (Halogen ✓ imaš and fitted, Xenon 4.000, LED and Rally bought above: ✓ imaš), each with a picture; Xenon chosen: KUPI IN NAMESTI · 4.000; bought with the coins, fitted, kept with this car only; the tray out in 0,35 s',
+      const [innerW, innerH] = await page.evaluate(() => [innerWidth, innerHeight]), xe = await page.evaluate(() => __garage.findOpt('zarometi', 'Bi-LED')), got = u1.S.cars.kozorog.parts.zarometi;
+      T.check('P861 the head lamps\' drawer: a tray of four kinds, no tabs (Halogen ✓ imaš and fitted, Xenon 4.000, LED and Rally bought above: ✓ imaš), each with a picture; Xenon chosen: KUPI IN NAMESTI · 4.000; bought with the coins, fitted, kept with this car only; the tray out in 0,35 s (upright: at the foot, no tray, the user 18. 12.: »menu naj se vedno odpira spodaj«)',
         a.d4 && a.on && a.tabs === 0 && a.tiles.length === 4 && a.tiles.map(q => q.n).join() === 'Halogen,Xenon,LED,Rally' && /imaš/i.test(a.tiles[0].p) && a.tiles[0].sel && a.tiles[0].fit && /^4\.000/.test(a.tiles[1].p) && /imaš/i.test(a.tiles[2].p) && /imaš/i.test(a.tiles[3].p) && a.tiles.every(q => q.pic)
-        && /0\.35s/.test(a.tr) && b.tiles[1].sel && !b.tiles[0].sel && /KUPI IN NAMESTI · 4\.000/.test(b.buy) && u0.S.money - u1.S.money === 4000 && !!got && got[0] === xe[0] && got[1] === xe[1] && /KONČANO/.test((await fitOf()).chip)
+        && (a.d4 ? /0\.35s/.test(a.tr) : a.bot && innerW <= innerH) && b.tiles[1].sel && !b.tiles[0].sel && /KUPI IN NAMESTI · 4\.000/.test(b.buy) && u0.S.money - u1.S.money === 4000 && !!got && got[0] === xe[0] && got[1] === xe[1] && /KONČANO/.test((await fitOf()).chip)
         && c.tiles[1].fit && /imaš/i.test(c.tiles[1].p) && /NAMEŠČENO/.test(c.buy) && Object.keys(u1.S.cars).every(id => id === 'kozorog' || !(u1.S.cars[id].parts || {}).zarometi), JSON.stringify({ a, b: b.buy, c: c.tiles[1], paid: u0.S.money - u1.S.money, got, t: r.t }));
       T.check('P861 the other three drawers: four kinds each, the car\'s own first (✓ imaš), three to buy by their prices',
         /^Brez ✓ imaš\|Enobarvna 2\.000[^|]*\|Barvna RGB 4\.000[^|]*\|Tekoča mavrica 6\.000/i.test(others[0]) && /^Žarnice ✓ imaš\|LED 3\.000[^|]*\|LED-trak 6\.000[^|]*\|OLED 9\.000/i.test(others[1]) && /^Oranžne žarnice ✓ imaš\|Prozorni 1\.500[^|]*\|LED 3\.000[^|]*\|Tekoči 5\.000/i.test(others[2]), JSON.stringify(others)); }
@@ -613,17 +613,17 @@ try {
       const OUT = ['maska', 'celjusti', 'nalepke', 'zavore'];
       out.whole = G.drawers.els.every(e => { const b = G.box('drw:' + e), cx = b && b.x + b.w / 2; return b && b.y + b.h <= H && (OUT.includes(e) ? (W < 390 || cx < 0 || cx > W) : (cx > 0 && cx < W)); });
       for (const e of G.drawers.els) { const b = G.box('drw:' + e); __garage.onTap(b.x + b.w / 2, b.y + b.h / 2); fr(3); const m = __garage.menu, o = G.box('drw:' + e), k = G.drawers.k;
-        out.tap.push({ e, el: m && m.el, out: k[G.drawers.els.indexOf(e)] === 1 && k.filter(v => v > 0).length === 1, top: !mn.classList.contains('bot'), under: o.y >= mn.offsetTop + mn.offsetHeight, on: o.y + o.h <= H, drop: Math.round(G.dropped),
+        out.tap.push({ e, el: m && m.el, out: k[G.drawers.els.indexOf(e)] === 1 && k.filter(v => v > 0).length === 1, top: !mn.classList.contains('bot'), under: o.y >= mn.offsetTop + mn.offsetHeight, above: mn.classList.contains('bot') && o.y + o.h <= mn.offsetTop + 2, port: innerWidth <= innerHeight, on: o.y + o.h <= H, drop: Math.round(G.dropped),
           opts: __garage.DRAWER[e].length === 4 && __garage.DRAWER[e].every(n => !!__garage.findOpt(e, n)) });
         __garage.closeMenu(); fr(2); }
       out.back = G.drawers.k.every(v => v === 0) && G.dropped === 0; out.col = G.drawers.col === G.info.color; return out; });
-    const D1 = await drawers(), bad1 = D1.tap.filter(q => q.el !== q.e || !q.out || !q.top || !q.under || !q.on || !q.opts);
-    T.check('the cabinet\'s 4 inner drawers on the screen, its 4 outer ones past the sides (N15), all 8 each tapped: its element\'s menu (its 4 parts the game\'s options), it alone out, under the menu at the top; closed: all back in', D1.whole && D1.tap.length === 8 && !bad1.length && D1.back && D1.col, JSON.stringify(D1));
+    const D1 = await drawers(), bad1 = D1.tap.filter(q => q.el !== q.e || !q.out || !(q.port ? q.above : q.top && q.under) || !q.on || !q.opts);   // (upright: every menu at the foot, the drawer above it (the user 18. 12.: »menu naj se vedno odpira spodaj«))
+    T.check('the cabinet\'s 4 inner drawers on the screen, its 4 outer ones past the sides (N15), all 8 each tapped: its element\'s menu (its 4 parts the game\'s options), it alone out, under the menu at the top (upright: above the menu at the foot); closed: all back in', D1.whole && D1.tap.length === 8 && !bad1.length && D1.back && D1.col, JSON.stringify(D1));
     await viewport(360, 560, 300);
-    const D2 = await drawers(), bad2 = D2.tap.filter(q => q.el !== q.e || !q.out || !q.top || !q.under || !q.on);
+    const D2 = await drawers(), bad2 = D2.tap.filter(q => q.el !== q.e || !q.out || !(q.port ? q.above : q.top && q.under) || !q.on);
     await viewport(412, 915, 300);
     T.check('a low screen (360 x 560): the inner drawers still on it (the inner ends of the outer ones show at this width, N15), each out under its menu (the picture lowered for the ones the menu would cover: ' + D2.tap.map(q => q.drop).join(', ') + ' px), raised again when closed',
-      D2.whole && !bad2.length && D2.tap.some(q => q.drop > 0) && D2.back, JSON.stringify(D2));
+      D2.whole && !bad2.length && (D2.tap[0].port ? D2.tap.every(q => q.drop === 0) : D2.tap.some(q => q.drop > 0)) && D2.back, JSON.stringify(D2));
   }
 
   // 5. the service by the SERVICE button (the rally car: dirty, scratched, its engine worn): its prices by the wear and the car's worth,

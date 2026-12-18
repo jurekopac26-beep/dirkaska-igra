@@ -6089,7 +6089,7 @@ const Garage3D = (function () {
       // (predaja 18. 12., h: LOD po razdalji: further than GLOD from the camera, what cannot be seen from there is not drawn: its tyres'
       // patches, its underside's plate, the engine's and the brakes' parts (under the bonnet, behind the rims): fewer draws and vertices
       // with a queue of cars on the road; a car driving away never comes back, so this is for good)
-      if (!g.lod0) { g.lod0 = true; const v = cv.v; cv.root.traverse(o => { if (o.isMesh && o !== v.body && o !== v.wf && o !== v.wr && o !== v.wm) o.castShadow = false; }); shadowDirty = 2;   // (only its body and wheels cast a shadow while it drives away)
+      if (!g.lod0) { g.lod0 = true; const v = cv.v; cv.root.traverse(o => { if (o.isMesh && o !== v.body && o !== v.wf && o !== v.wr && o !== v.wm) { o.castShadow = false; if (o.layers.mask & 1) o.layers.set(NOREFL); } }); shadowDirty = 2;   // (only its body and wheels cast a shadow while it drives away, and only they in the floor's mirror: the draw calls under 300 lying, 18. 12.)
         for (const k of ['motor', 'zavore']) { const q = cv.parts[k]; if (q) { q.visible = false; for (const e of q.userData.extra || []) e.visible = false; } } }   // (its bonnet shut: at once)
       if (!g.lod && g.out && camera.position.distanceTo(p) > GLOD) { g.lod = true; for (const o of [cv.contact, cv.under]) if (o) o.visible = false; }
       // (h: never through the camera: the camera inside its box (or under 0.8 m from it), the car not drawn till it is past)
@@ -6892,11 +6892,14 @@ const Garage3D = (function () {
       yield* par((function* () { yield* wait(0.3); yield* home(1.0); })(), liftDown(cur, false, 0.5)); })());
   }
   // the show: el 'gume' or 'platisca', spec the car with the new part, o.src the regal's part ('rgl:NAME') or none (the trolleys)
+  // (the wheels back in before a fit: on their hubs (WOUT.k 0) and the rear ones drawn in the body again (rearOff: their stand-in
+  // groups gone), so the plans read the car's own wheels (the tyres' and rims' plates: 'old', 'job1' while a stand-in was there))
+  function* wheelsIn() { for (let t = 0; WOUT.k > 0 && t < 1; ) t += yield; if (WOUT.px.length) { wheelsSet(WOUT.cv || cur, 0); WOUT.k = 0; rearOff(); } }
   function* fitWheels(el, spec, o) {
     const cv = cur; if (!cv) return; FIT.n++; FIT.log.length = 0; const kind = el === 'gume' ? 'gume' : 'platisca', tyre = kind === 'gume', K = cv.kit;
     // (predaja 18. 12.: usklajeno z izvlekom gum: the wheels pulled out 15 cm for the menu go back onto their hubs first (0,35 s), then the arms
     // take them where they stand; the wheels' frames are read from them only after that)
-    for (let t = 0; WOUT.k > 0 && t < 1; ) t += yield;
+    yield* wheelsIn();
     spawn(rglRestock());
     const pcs = o.src && RGL.pcs && RGL.pcs[o.src], regal = !!(pcs && pcs.length), bay = regal ? RGL.bays[pcs[0].bay] : null;
     const nw = makeCar(spec); nw.root.position.set(-30, 0, 0); tt.add(nw.root); renderer.compile(scene, camera);   // (its shaders made now: no stutter at the swap)
@@ -7992,7 +7995,7 @@ const Garage3D = (function () {
   function* fitQuick(el, spec) { tapMarkOff(); SFX.wrench(); yield* wait(0.8); show(spec); if (cur) sparkle(cur, 8); SFX.ping(1760); yield* wait(1.1); hud('done', { kind: el }); }
   function* fitPart(el, spec, o) {
     const cv = cur; if (!cv) return; if (!o.np) { FIT.n++; FIT.log.length = 0; }   // (o.np: the aero kit's wing after its lip, the same show on)
-    for (let t = 0; WOUT.k > 0 && t < 1; ) t += yield;   // (the wheels back in first, as in fitWheels)
+    yield* wheelsIn();   // (the wheels back in first, as in fitWheels)
     spawn(rglRestock());
     const pcs = o.src && o.src.startsWith('rgl:') && RGL.pcs && RGL.pcs[o.src], regal = !!(pcs && pcs.length && pcs[0].hs), di = !regal && o.src === 'drw:' + el ? DRW.els.indexOf(el) : -1;
     // (the exhaust goes on with the car up on the lift (its plan's plate): its place, the arms' ways and the camera planned as it will stand there)
