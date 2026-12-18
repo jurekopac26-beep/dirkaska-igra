@@ -431,22 +431,22 @@
   const novaPot = () => ({ stopnja: 1, pokali: {}, cilji: {}, prve: [], km: {}, sola: [] });
   // SCHOOL (17. 12.): the road licence's 12 tasks of the driving school (js/nvschool.js TASKS.c, the same order), 4 stages of 3; a task done
   // at 1st-3rd (50 %+, js/nvmenu.js OPEN); stage 1 opens CIRCUIT, stage 2 OPEN ROADS, stages 3 and 4 only stars. pot.sola[i]: the best %
-  const SOLA = [
-    ['Lap of the track', 'One lap of the circuit through 4 gates, from the line by the practice area, under 2:10.'],
-    ['Start and stop', 'Drive off, 30 m, and stop inside the yellow box.'],
-    ['Brake to the line', 'Speed up to 50 km/h and stop before the white line.'],
-    ['Slalom', '6 cones without touching one, under 25 s.'],
-    ['Figure of eight', 'Two laps of a figure of eight round two cones.'],
-    ['Reverse parking', 'Back into the free bay between two cars.'],
-    ['Parallel parking', 'Along the kerb, between two cars.'],
-    ['Junction', 'Up the way to the boxes, turn right onto the road, in your own lane.'],
-    ['Emergency stop', 'Up to 80 km/h on the track; when the red board lights up, stop before it.'],
-    ['Roundabout', 'Once round the park\'s fountain, out to the next plaza.'],
-    ['Lane change', 'At 50 km/h, change lanes between the cones and back, touch none.'],
-    ['Exam: road', 'Slalom, braking and parking in one run, under 1:30.']].map(([en, opis], i) => ({ i, en, opis, stopnja: Math.floor(i / 3) + 1 }));
+  const SOLA = [   // (18. 12.: each task on its own track in its own car, the table confirmed by the user; the list shows »Task · Track · CAR«, js/game.js KS)
+    ['Lap of the track', 'Pembrey', 'KOLIBRI', 'One lap of the circuit through 4 gates of cones, under 2:10.'],
+    ['Start and stop', 'Biķernieki', 'JEŽEK E', 'Drive off, 30 m, and stop inside the yellow box.'],
+    ['Brake to the line', 'Lusail', 'MIŠKA', 'Speed up to 50 km/h on the main straight and stop before the white line.'],
+    ['Slalom', 'Zandvoort', 'KUNA S', '6 cones, one side then the other; a touch is +2 s. Under 25 s.'],
+    ['Figure of eight', 'Buriram', 'RIS G', 'Two figures of eight round two cones, each cone its own way.'],
+    ['Reverse parking', 'Sakhir', 'LEV S', 'Back into the free bay between two cars.'],
+    ['Parallel parking', 'Livorno', 'RAKETA 16V', 'Along the kerb by the seafront, between two cars.'],
+    ['Junction', 'Seoul', 'VIDRA E', 'From the side road turn right onto the road, into your own lane.'],
+    ['Emergency stop', "Chapman's Peak", 'OSA R', 'Up to 80 km/h; when the red board lights up, stop before it.'],
+    ['Roundabout', 'Luanda', 'LEV KABRIO', 'Once round the island of cones on the seafront road, then out.'],
+    ['Lane change', 'Hakone', 'MERJASEC V8', 'At 50 km/h, change lanes between the cones and back, touch none.'],
+    ['Exam: road', 'Porto Moniz', 'SOKOL R', 'Slalom, braking to the line and parking in one run, under 1:30.']].map(([en, proga, avto, opis], i) => ({ i, en, proga, avto, opis, stopnja: Math.floor(i / 3) + 1 }));
   const SOLA_PLACE = [100, 75, 50, 0], SOLA_PRAG = 50, SOLA_ODKLEP = { krog: 1, cesta: 2 };
   function solaView(p) {
-    const b = (i) => num(p.sola[i]), naloge = SOLA.map(t => ({ i: t.i, en: t.en, opis: t.opis, stopnja: t.stopnja, best: b(t.i), done: b(t.i) >= SOLA_PRAG }));
+    const b = (i) => num(p.sola[i]), naloge = SOLA.map(t => ({ i: t.i, en: t.en, proga: t.proga, avto: t.avto, opis: t.opis, stopnja: t.stopnja, best: b(t.i), done: b(t.i) >= SOLA_PRAG }));
     const stopnje = [1, 2, 3, 4].map(n => { const ns = naloge.filter(t => t.stopnja === n), d = ns.filter(t => t.done).length; return { n, done: d, of: ns.length, opravljena: d === ns.length, neobvezna: n > 2 }; });
     const zv = naloge.filter(t => t.done).length, odp = (n) => stopnje[n - 1].opravljena;
     const manjka = (n) => naloge.filter(t => t.stopnja <= n && !t.done).map(t => ({ i: t.i, en: t.en, stopnja: t.stopnja }));

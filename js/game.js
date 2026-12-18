@@ -2667,7 +2667,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     } else if (school) {   // the driving school: alone, the lesson's car, dry; the braking lesson from the start of the straight
       school = { L: school.L, on: 0, all: 0, D: { pts: 0, chain: 0, calm: 0, best: 0, lost: 0 } };
       race = new Core.Race(track, schoolOpts(school.L));
-      if (school.L.id === 'brake') placeAt(race.player, track, BRAKE_S0); else if (school.L.id === 'drift') placeAt(race.player, track, DRIFT_S0);   // (the drift: before Štajerska's turn 4)
+      if (school.L.id === 'k') { ksPlace(race.player, track, KS[school.L.k]); ksInit(school, track); } else if (school.L.id === 'brake') placeAt(race.player, track, BRAKE_S0); else if (school.L.id === 'drift') placeAt(race.player, track, DRIFT_S0);   // (the drift: before Štajerska's turn 4)
     } else if (nv) {   // NEW VERSION · TEST 1: alone, no laps to count (free driving), dry
       race = new Core.Race(track, Object.assign(mine, { numAI: 0, playerGrid: 1, laps: 999, fuel: false, damage: +S.damage, phys: physOf(), rain: 0, weather: null, tyres: false, compounds: false, flags: false, chars: false, slip: false, faults: false, radio: false, launch: false }));   // (no lights: no start reaction)
       race.nv = true;
@@ -2693,8 +2693,8 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     Render.setStorm(race.storm);
     race.endu = !on && !solo && !school && !track.def.open && S.length === 'endurance';   // an endurance race: from the afternoon into the night (enduStep)
     Render.setLine(lineWant());   // (the racing line helper: the setting, or the school's lesson of it)
-    Render.setMarks(school && school.L.id === 'brake' ? [150, 100, 50].map(m => ({ s: BRAKE_S0 + BRAKE_RUN - m, kind: 'board', label: String(m) })).concat([{ s: BRAKE_S0 + BRAKE_RUN, kind: 'stop', label: 'STOP' }]) : null);
-    Input.setOptions({ autoGas: !!S.autoGas && !(school && school.L.id === 'start') });   // (the start lesson: the throttle is the player's own, the reaction counts)
+    Render.setMarks(school && school.L.id === 'k' ? ksMarks(KS[school.L.k]) : school && school.L.id === 'brake' ? [150, 100, 50].map(m => ({ s: BRAKE_S0 + BRAKE_RUN - m, kind: 'board', label: String(m) })).concat([{ s: BRAKE_S0 + BRAKE_RUN, kind: 'stop', label: 'STOP' }]) : null);
+    Input.setOptions({ autoGas: !!S.autoGas && !(school && (school.L.id === 'start' || school.L.id === 'k')) });   // (the start lesson: the throttle is the player's own, the reaction counts)
     $('hud').classList.toggle('school', !!school); $('res-school').classList.add('off'); $('res-replay').classList.remove('off');
     if (race.endu) { Render.setTodK(0); enduK = 0; } else Render.setAtmos({ season: ch ? ch.cond.season : S.season, tod: ch ? ch.cond.tod : S.tod }, true);   // (a challenge: its season and time of day)
     fuelTold = { low: false, out: false }; boxW = { lap: -1, due: false, key: '' }; $('h-box').className = ''; aip = { was: new Set(), q: null, last: -Infinity, log: [] }; psw = { n: 0, q: null, log: [] }; pfg = { hb: -1, out: -1, c: null, t0: 0, g: 0, lead: false, e: null, key: '', log: [] }; pout = { c: null, t0: 0, g: 0, e: null, seen: new Set(), log: [] }; pxs = { hb: -1, log: [] }; $('h-fight').className = ''; $('hud').classList.remove('fight'); fltKey = ''; $('h-flt').className = ''; $('h-flt').innerHTML = ''; teamRadioReset();
@@ -3012,7 +3012,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     if (b > 0.2 && v > 8 && !P.air) { D.chain += v * b * dt * 10; D.calm = 0; }
     else if (D.chain > 0 && (D.calm += dt) > 0.6) { D.pts += D.chain; D.best = Math.max(D.best, D.chain); D.chain = 0; D.calm = 0; }
   }
-  const schoolOpts = (L) => L.id === 'prvi' ? prviOpts1() : ({ numAI: 0, playerGrid: 1, laps: L.id === 'line' ? 1 : 99, playerModel: modelById(SCHOOL_CAR), playerUpg: upgNorm(null), playerSetup: { wing: 1, gear: 1 }, playerColor: PLAYER_COLORS[colNow()], playerNum: carNum(),
+  const schoolOpts = (L) => L.id === 'prvi' ? prviOpts1() : ({ numAI: 0, playerGrid: 1, laps: L.id === 'line' ? 1 : 99, playerModel: modelById(L.car || SCHOOL_CAR), playerUpg: upgNorm(null), playerSetup: { wing: 1, gear: 1 }, playerColor: PLAYER_COLORS[colNow()], playerNum: carNum(),
     seed: 1, difficulty: 1, assist: S.assist, damage: 0, phys: physOf(), teza: S.teza, rain: 0, launch: L.id === 'start' });   // (the start's reaction and its wheelspin: in the start lesson only)
   function placeAt(c, T, s, R = race) {   // (the braking and the drift lessons: the car standing at s on the ideal line; R: its race)
     const i = T.idx(s), off = T.rl[i];
@@ -3053,6 +3053,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   }
   function schoolStep(P, dt, inp) {   // (after each physics step)
     const s = school, L = s.L, T = track; if (s.done) return;
+    if (L.id === 'k') { if (phase === 'racing') ksStep(s, P, dt); return; }   // (the career's SCHOOL task)
     if (phase === 'lights' && L.id === 'start' && inp && inp.thr > 0.5) { schoolEnd(null, tr('Prehiter štart: plin je bil pritisnjen, preden so ugasnile luči.')); return; }
     if (phase !== 'racing') return;
     if (s.s0 == null) s.s0 = P.q.s;
@@ -3084,6 +3085,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   }
   function schoolHUD() {   // the lesson's line at the top: what to do, how it goes
     const s = school, L = s && s.L; if (!L) return;
+    if (L.id === 'k') { setText('h-school', ksHUD(s)); return; }
     const v = s.live, txt = L.id === 'start' ? (phase === 'racing' ? tr('ŠTART · {0} s · {1} m', Lang.dec(race.time.toFixed(2)), Math.max(0, Math.round(v || 0))) : tr('ŠTART · plin šele, ko ugasnejo luči')) :
       L.id === 'brake' ? tr('ZAVIRANJE · do črte STOP {0} m', v == null ? BRAKE_RUN : Math.max(0, Math.round(v))) : L.id === 'line' ? tr('LINIJA · na liniji {0} %', Math.round(v == null ? 100 : v)) :
       L.id === 'prvi' ? tr('POSKUSNA VOŽNJA · še {0} s', Math.max(0, Math.ceil(v == null ? PRVI_T : v))) :
@@ -3107,6 +3109,138 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     $('res-table').querySelector('tbody').innerHTML = M.map((x, k) => '<tr' + (k === m ? ' class="me"' : '') + '><td>' + MEDAL_ICON[k] + ' ' + tr(['Zlato', 'Srebro', 'Bron'][k]) + '</td><td>' + (lo ? '\u2264 ' : '\u2265 ') + schoolVal(L, x) + '</td></tr>').join('') +
       '<tr><td>' + tr('Tvoj rezultat') + '</td><td>' + schoolVal(L, v) + '</td></tr><tr><td>' + tr('Tvoj najboljši') + '</td><td>' + schoolVal(L, cur.best) + '</td></tr>';
     $('res-restart').dataset.act = 'restart'; $('res-restart').textContent = tr('Ponovi vajo'); $('res-replay').classList.add('off'); $('res-school').classList.remove('off');
+    showScreen('results');
+  }
+
+  /* ---------------- SCHOOL of the career (18. 12.): the road licence's 12 tasks (Kariera.SOLA, the same order) on real tracks, each
+     in its own car (the table the user confirmed on 18. 12.: »Naloga · Proga · AVTO«), in the driving school's frame (school.L.id 'k').
+     A task: its place on the track (s0, d0: the start along the road and across it, +d right; h0: the heading off the road's), its
+     objects (cones, parked cars, boxes, lines: p metres on from s0, d across) and its stages in order (st). The checks are logical (the
+     car's place against the objects, no new solids); a cone touched +2 s, a parked car touched ends the task. val: what is graded,
+     lower is better (time: s with the cones' penalty; gap: m to the line; dist: the stopping distance, m; touch: the cones touched),
+     lim: the 1st, 2nd and 3rd place (Kariera.solaZapis: 1st-3rd passes). The roundabout of Luanda: no roundabout on the track by OSM
+     (the nearest 277 m off, Avenida da Praia do Bispo), so one of cones on the seafront (Marginal, s 3700) ---------------- */
+  const KS_SL = (p0, n, step, d = 0) => Array.from({ length: n }, (_, k) => [p0 + k * step, d]);
+  const KS_GATE = (p, lo, hi) => [[p, lo - 0.25], [p, hi + 0.25]];
+  const KS = [
+    { track: 'pembrey', car: 'kolibri', s0: -60, d0: 2, val: 'time', lim: [95, 110, 130], cones: [582, 1164, 1746, 2329].flatMap(p => KS_GATE(p + 60, -5, 5)),
+      st: [1, 2, 3].map(k => ({ t: 'gate', p: 60 + k * 582, lo: -5.5, hi: 5.5 })).concat([{ t: 'gate', p: 2389, lo: -5.5, hi: 5.5 }]), go: 'Odpelji krog skozi 4 vrata iz stožcev' },
+    { track: 'bikernieki', car: 'jezek', s0: 1400, d0: 2, val: 'time', lim: [6, 8, 11], boxes: [{ p: 32, d: 2, len: 5.2, wid: 2.8, rot: 0, col: '#f2c200' }],
+      st: [{ t: 'box', p: 32, d: 2, len: 5.2, wid: 2.8, rot: 0 }], go: 'Speljí in se ustavi v rumenem okvirju' },
+    { track: 'lusail', car: 'miska', s0: 4990, d0: 2, val: 'gap', lim: [1, 3, 6], lines: [{ p: 310 }],
+      st: [{ t: 'line', p: 310, vmin: 50, max: 15 }], go: 'Do 50 km/h, nato se ustavi pred belo črto' },
+    { track: 'zandvoort', car: 'kuna', s0: 95, d0: 0, h0: 0, val: 'time', lim: [14, 18, 25], cones: KS_SL(35, 6, 15), lines: [{ p: 140 }],
+      st: [{ t: 'slalom', ps: [35, 50, 65, 80, 95, 110], d: 0 }, { t: 'end', p: 140 }], go: 'Slalom: 6 stožcev izmenično, nobenega ne zadeni' },
+    { track: 'buriram', car: 'ris', s0: 1100, d0: 1, val: 'time', lim: [35, 45, 60], cones: [[50, -4], [64, -4]],
+      st: [{ t: 'eight', a: [50, -4], b: [64, -4], need: 3.6 * Math.PI }], go: 'Osmica: dvakrat okoli obeh stožcev, okoli vsakega v svojo smer' },
+    { track: 'sakhir', car: 'levs', s0: -20, d0: 2.5, val: 'time', lim: [25, 35, 50], boxes: [{ p: 60, d: -4.5, len: 5, wid: 2.7, rot: Math.PI / 2, col: '#ffffff' }], cars: [[60 - 3.1, -4.5, Math.PI / 2], [60 + 3.1, -4.5, Math.PI / 2]],
+      st: [{ t: 'box', p: 60, d: -4.5, len: 5, wid: 2.7, rot: Math.PI / 2, back: true }], go: 'Vzvratno parkiraj v prosti prostor med avtoma' },
+    { track: 'livorno', car: 'raketa', s0: 40, d0: 2.5, val: 'time', lim: [25, 35, 50], boxes: [{ p: 93, d: 4.7, len: 6.5, wid: 2.3, rot: 0, col: '#ffffff' }], cars: [[93 - 5.6, 4.7, 0], [93 + 5.6, 4.7, 0]],
+      st: [{ t: 'box', p: 93, d: 4.7, len: 6.5, wid: 2.3, rot: 0 }], go: 'Vzporedno parkiraj ob robniku med avtoma' },
+    { track: 'seoul', car: 'vidra', s0: 605, d0: 3.6, h0: -1.1, val: 'time', lim: [8, 11, 15],
+      st: [{ t: 'lane', p0: 12, p1: 50, side: 1 }, { t: 'end', p: 50, al: true }], go: 'Zavij desno na cesto, v svoj pas' },
+    { track: 'chapman', car: 'osa', s0: 1420, d0: -2.7, val: 'dist', lim: [36, 42, 50],
+      st: [{ t: 'emerg', p0: 120, p1: 240, v: 75, dist: 50 }], go: 'Do 80 km/h; ko se prižge rdeča tabla, se ustavi pred njo' },
+    { track: 'luanda', car: 'levk', s0: 3620, d0: 2.3, val: 'time', lim: [20, 26, 35], cones: Array.from({ length: 8 }, (_, k) => [80 + 1.6 * Math.cos(k * Math.PI / 4), 1.6 * Math.sin(k * Math.PI / 4)]),
+      st: [{ t: 'wind', p: 80, d: 0, need: -2.5 * Math.PI, exit: 120 }], go: 'Enkrat okoli otoka (otok na levi), nato naprej' },
+    { track: 'hakone', car: 'merjasec', s0: 120, d0: 2.4, val: 'touch', lim: [0, 1, 2], cones: [[105, 0.3, 5], [125, -5, -0.3], [135, -5, -0.3], [155, 0.3, 5], [165, 0.3, 5]].flatMap(([p, lo, hi]) => KS_GATE(p, lo, hi)),
+      st: [{ t: 'gate', p: 105, lo: 0.3, hi: 5.2, vmin: 45 }, { t: 'gate', p: 125, lo: -5.2, hi: -0.3 }, { t: 'gate', p: 135, lo: -5.2, hi: -0.3 }, { t: 'gate', p: 155, lo: 0.3, hi: 5.2 }, { t: 'gate', p: 165, lo: 0.3, hi: 5.2 }, { t: 'end', p: 180 }],
+      go: 'Pri 50 km/h med stožci v levi pas in nazaj' },
+    { track: 'portomoniz', car: 'sokol', s0: 1100, d0: 2, val: 'time', lim: [70, 80, 90], cones: KS_SL(50, 5, 18), lines: [{ p: 370 }], boxes: [{ p: 580, d: 3.4, len: 6, wid: 2.4, rot: 0, col: '#ffffff' }],
+      st: [{ t: 'slalom', ps: [50, 68, 86, 104, 122], d: 0 }, { t: 'line', p: 370, vmin: 40, max: 6 }, { t: 'box', p: 580, d: 3.4, len: 6, wid: 2.4, rot: 0 }], go: 'Slalom, zaviranje do črte in parkiranje pri razgledišču' },
+  ];
+  const ksL = (i) => ({ id: 'k', k: i, track: KS[i].track, car: KS[i].car, name: Kariera.SOLA[i].en });
+  function ksXZ(T, s, d) { const f = ((s % T.len) + T.len) % T.len / T.ds, i = Math.floor(f) % T.N; return { x: T.px[i] + T.nx[i] * d, z: T.pz[i] + T.nz[i] * d, h: T.hd[i], i }; }   // (as Render.setMarks puts them)
+  function ksPlace(c, T, K) {   // the car standing at the task's start
+    const w = ksXZ(T, K.s0, K.d0); c.place(w.x, w.z, w.h + (K.h0 || 0)); if (T.hasElev) c.y = c.py = T.hy[w.i];
+    c.q = T.query(c.x, c.z, w.i, c.q); c.sPrev = c.q.s; c.vx = c.vz = 0; if (race && race.putBack) race.putBack(c);
+  }
+  function ksMarks(K, extra) {   // the task's objects for Render.setMarks
+    const s = (p) => K.s0 + p, L = [];
+    for (const [p, d] of K.cones || []) L.push({ s: s(p), d, kind: 'cone' });
+    for (const [p, d, rot] of K.cars || []) L.push({ s: s(p), d, rot, kind: 'car' });
+    for (const b of K.boxes || []) L.push({ s: s(b.p), d: b.d, len: b.len, wid: b.wid, rot: b.rot, col: b.col, kind: 'box' });
+    for (const l of K.lines || []) L.push({ s: s(l.p), kind: 'line' });
+    return extra ? L.concat(extra) : L;
+  }
+  function ksInit(s, T) {   // the task's state at the start (newRace)
+    const K = KS[s.L.k], obj = (p, d) => { const w = ksXZ(T, K.s0 + p, d); return { x: w.x, z: w.z, h: w.h }; };
+    Object.assign(s, { K, k: 0, prog: 0, pen: 0, nTouch: 0, vmax: 0, side: 0, sl: 0, wa: 0, wb: 0, wq: null, still: 0,
+      cones: (K.cones || []).map(([p, d]) => Object.assign(obj(p, d), { hit: false })), cars: (K.cars || []).map(([p, d, rot]) => Object.assign(obj(p, d), { rot })) });
+  }
+  const ksAng = (x, z, o) => Math.atan2(z - o.z, x - o.x);
+  const ksDA = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
+  function ksStep(s, P, dt) {   // (schoolStep: after each physics step in the race)
+    const K = s.K, T = track, St = K.st[s.k]; if (!St) return;
+    const dp = wrapD(P.q.s - (s.sq == null ? P.q.s : s.sq), T.len); s.sq = P.q.s; s.prog += dp;
+    const v = Math.abs(P.speed), f = { x: Math.cos(P.h), z: Math.sin(P.h) }, d = P.q.d, front = s.prog + P.m.a + 0.9; s.vmax = Math.max(s.vmax, v);
+    for (const c of s.cones) if (!c.hit && Math.hypot(P.x - c.x, P.z - c.z) < 1.15) { c.hit = true; s.pen += 2; s.nTouch++; showMsg(tr('STOŽEC +2 s'), 'slow', 1); Sfx.beep(330, 0.08, 0.1); }
+    for (const c of s.cars) {   // (a parked car: its box 4.4 × 1.9 m, the player's ~1 m round)
+      const a = (c.h + c.rot), ux = P.x - c.x, uz = P.z - c.z, lx = ux * Math.cos(a) + uz * Math.sin(a), lz = -ux * Math.sin(a) + uz * Math.cos(a);
+      if (Math.abs(lx) < 2.2 + 1.2 && Math.abs(lz) < 0.95 + 0.85) return ksEnd(null, tr('Dotik parkiranega avta.'));
+    }
+    const at = (p) => s.prog >= p, ii = T.idx(P.q.s), tdot = Math.cos(P.h - T.hd[ii]), ndot = f.x * T.nx[ii] + f.z * T.nz[ii];   // (tdot: along the road, ndot: across, to the right)
+    if (race.time > (K.val === 'time' ? K.lim[2] * 2 + 20 : 120)) return ksEnd(null, tr('Prepočasi.'));
+    const next = () => { s.k++; s.still = 0; if (!K.st[s.k]) ksDone(); };
+    if (St.t === 'gate') {
+      if (at(St.p)) { if (St.vmin && v * 3.6 < St.vmin) return ksEnd(null, tr('Prepočasi: {0} km/h, potrebnih je vsaj {1}.', Math.round(v * 3.6), St.vmin)); if (d < St.lo || d > St.hi) return ksEnd(null, tr('Mimo vrat iz stožcev.')); next(); }
+    } else if (St.t === 'slalom') {
+      const p = St.ps[s.sl]; if (p != null && at(p)) { const sd = Math.sign(d - St.d); if (!sd || sd === s.side) return ksEnd(null, tr('Slalom: stožec {0} na napačni strani.', s.sl + 1)); s.side = sd; s.sl++; }
+      if (s.sl >= St.ps.length) next();
+    } else if (St.t === 'line') {
+      const toGo = St.p - front;
+      if (toGo < 0) return ksEnd(null, tr('Čez črto: zaviraj prej.'));
+      if (v < 0.3 && s.vmax * 3.6 >= St.vmin) { if (toGo > St.max) return ksEnd(null, tr('Ustavil si se {0} m pred črto, preveč.', Math.round(toGo))); s.gap = toGo; next(); }
+    } else if (St.t === 'box') {
+      const b = obj2(T, K, St), ux = P.x - b.x, uz = P.z - b.z, a = b.h + St.rot, lx = ux * Math.cos(a) + uz * Math.sin(a), lz = -ux * Math.sin(a) + uz * Math.cos(a);
+      const inside = Math.abs(lx) < St.len / 2 - 0.4 && Math.abs(lz) < St.wid / 2 - 0.2, ok = St.rot ? (St.back ? ndot * Math.sign(-St.d) > 0.85 : Math.abs(ndot) > 0.85) : Math.abs(tdot) > 0.94;
+      if (s.vmax > 1 && v < 0.3 && inside && ok) { if ((s.still += dt) > 0.4) next(); } else s.still = 0;
+      if (St.rot === 0 && front > St.p + St.len / 2 + 25) return ksEnd(null, tr('Mimo okvirja: ustavi se v njem.'));
+    } else if (St.t === 'lane') {
+      if (s.prog >= St.p0 && s.prog <= St.p1 && d * St.side < 0.2) return ksEnd(null, tr('Čez sredino ceste: ostani v svojem pasu.'));
+      if (s.prog > St.p1) next();
+    } else if (St.t === 'end') {
+      if (at(St.p)) { if (St.al && tdot < 0.9) return ksEnd(null, tr('Avto ni poravnan s cesto.')); next(); }
+    } else if (St.t === 'wind' || St.t === 'eight') {
+      const A = St.t === 'wind' ? obj2(T, K, { p: St.p, d: St.d, rot: 0 }) : obj2(T, K, { p: St.a[0], d: St.a[1], rot: 0 }), B = St.t === 'eight' ? obj2(T, K, { p: St.b[0], d: St.b[1], rot: 0 }) : null;
+      const qa = ksAng(P.x, P.z, A), qb = B ? ksAng(P.x, P.z, B) : 0;
+      if (s.wq) { s.wa += ksDA(s.wq[0], qa); s.wb += ksDA(s.wq[1], qb); } s.wq = [qa, qb];
+      if (St.t === 'wind') { if (s.wa * Math.sign(-St.need) > 0.5 * Math.PI) return ksEnd(null, tr('Napačna smer: otok mora biti na levi.')); if (s.wa * Math.sign(St.need) >= Math.abs(St.need) && at(St.exit)) next(); }
+      else if (Math.abs(s.wa) >= St.need && Math.abs(s.wb) >= St.need && Math.sign(s.wa) !== Math.sign(s.wb)) next();
+    } else if (St.t === 'emerg') {
+      if (s.board == null) {
+        if (s.prog > St.p1) return ksEnd(null, tr('Prepočasi: do table je treba {0} km/h.', 80));
+        if (s.prog >= St.p0 && v * 3.6 >= St.v) { s.board = front + St.dist; s.trig = s.prog; Render.setMarks(ksMarks(K, [{ s: K.s0 + s.board, kind: 'red', label: 'STOP' }])); Sfx.beep(880, 0.15, 0.15); showMsg(tr('ZAVIRAJ!'), 'slow', 1.2); }
+      } else {
+        if (front > s.board) return ksEnd(null, tr('Čez rdečo tablo: zaviraj takoj.'));
+        if (v < 0.3) { s.gap = s.prog - s.trig; next(); }
+      }
+    }
+    s.live = race.time + s.pen;
+  }
+  function obj2(T, K, o) { const w = ksXZ(T, K.s0 + o.p, o.d); return { x: w.x, z: w.z, h: w.h }; }
+  function ksDone() { const s = school, K = s.K, v = K.val === 'time' ? race.time + s.pen : K.val === 'touch' ? s.nTouch : s.gap; ksEnd(v, ksVal(K, v) + (s.pen && K.val === 'time' ? ' ' + tr('(stožci +{0} s)', s.pen) : '')); }
+  const ksVal = (K, v) => !Number.isFinite(v) ? '–' : K.val === 'time' ? Lang.dec(v.toFixed(1)) + ' s' : K.val === 'touch' ? String(v) + ' ' + tr('stožcev') : Lang.dec(v.toFixed(1)) + ' m';
+  const ksPlaceOf = (K, v) => v == null || !Number.isFinite(v) ? 4 : v <= K.lim[0] ? 1 : v <= K.lim[1] ? 2 : v <= K.lim[2] ? 3 : 4;
+  function ksHUD(s) {
+    const K = s.K; if (!K) return '';
+    const St = K.st[s.k] || {}, t = phase === 'racing' ? Lang.dec((race.time + s.pen).toFixed(1)) + ' s' : '';
+    const what = St.t === 'line' ? tr('do črte {0} m', Math.max(0, Math.round(St.p - s.prog - (race.player.m.a || 0) - 0.9))) : St.t === 'emerg' ? (s.board == null ? tr('{0} km/h', Math.round(race.player.speed * 3.6)) : tr('ZAVIRAJ')) : tr(K.go);
+    return (s.L.name + ' · ' + what + (t ? ' · ' + t : '')).toUpperCase();
+  }
+  function ksEnd(v, note) {
+    const s = school, K = s.K, L = s.L; if (s.done) return; s.done = true;
+    phase = 'done'; Sfx.setRunning(false); Input.setOptions({ autoGas: !!S.autoGas });
+    const place = ksPlaceOf(K, v); careerSola('c', L.k, place);
+    showMsg(place <= 3 ? tr('OPRAVLJENO!') : tr('NEUSPEŠNO'), place <= 3 ? 'gold' : 'slow', 2); Sfx.beep(place <= 3 ? 990 : 330, 0.2, 0.14);
+    $('res-head').classList.remove('tt'); $('res-tt').classList.add('off'); $('res-laps').classList.add('off');
+    $('res-pos').textContent = place <= 3 ? place + '.' : '\u2013';
+    $('res-title').textContent = place <= 3 ? tr('Naloga opravljena') : tr('Naloga ni opravljena');
+    $('res-sub').textContent = L.name + ' · ' + (track.def.name || K.track) + ': ' + note;
+    $('res-table').querySelector('thead').innerHTML = '<tr><th>' + tr('Mesto') + '</th><th>' + tr('Cilj') + '</th></tr>';
+    $('res-table').querySelector('tbody').innerHTML = K.lim.map((x, k) => '<tr' + (k + 1 === place ? ' class="me"' : '') + '><td>' + (k + 1) + '.</td><td>\u2264 ' + ksVal(K, x) + '</td></tr>').join('') +
+      '<tr><td>' + tr('Tvoj rezultat') + '</td><td>' + ksVal(K, v) + '</td></tr>';
+    $('res-restart').dataset.act = 'restart'; $('res-restart').textContent = tr('Ponovi nalogo'); $('res-replay').classList.add('off'); $('res-school').classList.add('off');
     showScreen('results');
   }
 
@@ -3693,7 +3827,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   // least that much brake, the throttle down to the assist's), only an input: the car's physics are the same with it on or off. Off:
   // nothing is touched. Not in the driving school's braking lesson (the stop is the player's own)
   const abO = { brk: 0, thr: 1 };
-  const abWant = () => !!+S.autoBrake && !(school && school.L.id === 'brake');
+  const abWant = () => !!+S.autoBrake && !(school && (school.L.id === 'brake' || school.L.id === 'k'));
   function abStep(P) {
     if (!abWant() || phase !== 'racing') return;
     const o = Core.autoBrake(P, race, abO);
@@ -7355,7 +7489,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     // NEW VERSION · TEST 1 (the title's button): Toskana, alone and free, the new map over it (nvStart)
     newVer(task) { const d = Core.TRACKS.find(x => x.id === 'toskana'); if (!d) return; S.track = d.id; save(); refreshSegs(); nv = { built: false, task: Number.isInteger(task) ? task : null }; this.launch((start) => start()); },
     // SCHOOL on the career's map (17. 12.): a road licence task (0-11) driven on the new map, its place kept in the career (careerSola)
-    karieraSola(i) { if (!inCareer() || !Number.isInteger(i) || i < 0 || i >= Kariera.SOLA.length) return false; this.newVer(i); return true; },
+    karieraSola(i) { if (!inCareer() || !Number.isInteger(i) || i < 0 || i >= Kariera.SOLA.length || !KS[i]) return false; const L = ksL(i); nv = null; Comm.unlock(); champRun = false; qual = null; ensureTrack(L.track, () => { school = { L }; newRace(); }); return true; },   // (18. 12.: on its own track in its own car, KS; newVer stays for the new map)
     // the difficulty picked once (after SCHOOL's stage 1 and the first race): the game's setting (Nastavitve), the career remembers it was picked
     karieraDiff(v) { if (!inCareer() || !Number.isInteger(v) || v < 0 || v > 3) return false; setOption('difficulty', v); career = Kariera.diffIzbran(career); careerSave(); return true; },
     act: (a, el) => onAction(a, el),

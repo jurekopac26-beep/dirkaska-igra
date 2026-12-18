@@ -93,7 +93,7 @@
     const S = o.view.sola; let rows = '';
     for (const st of S.stopnje) {
       rows += '<li class="st"><small>STAGE ' + st.n + ' · ' + SOLA_ODPRE[st.n] + ' · ' + st.done + '/' + st.of + (st.opravljena ? ' ✓' : '') + '</small></li>';
-      rows += S.naloge.filter(t => t.stopnja === st.n).map(t => '<li class="' + (t.done ? 'ok' : '') + '"><div><b>' + (t.i + 1) + '. ' + esc(t.en) + (t.done ? ' ✓' : '') + '</b><small>' + esc(t.opis) + '</small></div>' +
+      rows += S.naloge.filter(t => t.stopnja === st.n).map(t => '<li class="' + (t.done ? 'ok' : '') + '"><div><b>' + (t.i + 1) + '. ' + esc([t.en, t.proga, t.avto].filter(Boolean).join(' · ')) + (t.done ? ' ✓' : '') + '</b><small>' + esc(t.opis) + '</small></div>' +
         '<button type="button" class="go gold" data-sola="' + t.i + '">' + (t.done ? 'AGAIN' : 'START') + '</button></li>').join('');
     }
     return '<div class="atl-list atl-sola" role="dialog" aria-label="' + esc(c.name) + '">' + head(c, subOf(c)) + '<ol>' + rows + '</ol></div>';
