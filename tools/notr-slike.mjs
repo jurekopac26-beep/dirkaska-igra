@@ -29,6 +29,8 @@ try {
     klop: { e: [-0.6, 1.15, 0.0], t: [-1.15, 0.55, 0], fov: 85 },
     prtljaznik: { e: [-1.95, 0.97, 0.45], t: [-1.42, 0.55, -0.3], fov: 84 },
     avto: { e: [-4.2, 2.1, 3.6], t: [-0.5, 0.75, 0], fov: 42 },
+    strop: { e: [-0.75, 1.15, 0.0], t: [0.1, 1.24, -0.12], fov: 80 },
+    merilniki: { e: [0.345, 0.81, -0.31], t: [0.42, 0.79, -0.31], fov: 108 },
     zgoraj: { e: [-0.45, 3.4, 0.0], t: [-0.45, 0.2, 0.0001], fov: 62, near: 2.12, up: [1, 0, 0] },
   };
   console.log('trikotniki:', JSON.stringify(await page.evaluate(() => { const i = Render.kitInfo('kolibri'); return i && { tris: i.tris, budget: i.budget }; })));

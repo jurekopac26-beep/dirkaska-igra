@@ -482,6 +482,59 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
               K.plate([bk(0.12, -0.075), bk(0.12, 0.075), bk(0.86, 0.075), bk(0.86, -0.075)], 0.03, LTH, IN);
               for (const z of [-0.07, 0.07]) dash(bk(0.14, z + 0.0), bk(0.84, z), 14);
               K.box(-1.17, 0.452, 0, 0.03, 0.035, 0.022, 0, PL2, RD, true, IN); }
+            // the third round of detail: the dials' figures (seven-segment: the tachometer 0 to 9, the speedometer by sixties, E and F, C and H,
+            // the odometer's), the wheel's spoke buttons, the radio's preset figures, the centre vents' upright slats, the sun visors (the
+            // driver's up, the passenger's down with its lit vanity mirror), the interior mirror, the dome light, the seats' cloth, the carpet's pile
+            { const SEG = { 0: 'abcdef', 1: 'bc', 2: 'abged', 3: 'abgcd', 4: 'fgbc', 5: 'afgcd', 6: 'afgedc', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg', E: 'adefg', F: 'aefg', C: 'adef', H: 'bcefg' };
+              const glyph = (x, y, z, h, ch, col) => { const w = h * 0.55, t = h * 0.15;
+                for (const s of SEG[ch]) { if ('agd'.includes(s)) sq(x, y + (s === 'a' ? h / 2 : s === 'd' ? -h / 2 : 0), z, w + t, t, col);
+                  else sq(x, y + ('bf'.includes(s) ? h / 4 : -h / 4), z + ('bc'.includes(s) ? w / 2 : -w / 2), t, h / 2, col); } };
+              const text = (x, y, z, h, s, col) => { const p = h * 0.85; for (let i = 0; i < s.length; i++) glyph(x, y, z + (i - (s.length - 1) / 2) * p, h, s[i], col); };
+              const A0 = Math.PI * 1.25, SW = Math.PI * 1.5, ang = (f) => A0 - SW * f, XF = 0.4141;
+              { const y = 0.79, z = DZ, r = 0.058; for (let i = 0; i <= 9; i++) { const a = ang(i / 9); text(XF, y + Math.sin(a) * r * 0.56, z + Math.cos(a) * r * 0.56, 0.0085, String(i), i >= 9 ? RD : TICK); }
+                text(XF, y - r * 0.55, z, 0.0055, '04712', [0.75, 0.95, 0.6]); }
+              { const y = 0.785, z = DZ - 0.118, r = 0.042; for (let i = 0; i <= 8; i += 2) { const a = ang(i / 8); text(XF, y + Math.sin(a) * r * 0.52, z + Math.cos(a) * r * 0.52, 0.0055, String(i * 30), TICK); } }
+              { const y = 0.785, z = DZ + 0.118, r = 0.042;
+                for (const [a, ch, col] of [[0.86, 'E', RD], [0.6, 'F', TICK], [0.4, 'C', TICK], [0.14, 'H', RD]]) text(XF, y + Math.sin(Math.PI * a) * r * 0.5, z + Math.cos(Math.PI * a) * r * 0.5, 0.0055, ch, col); }
+              // the wheel's buttons: two pairs on each side spoke's aluminium insert (the cruise's, the radio's), aluminium rims, one red
+              { const C = [0.29, 0.95, DZ], ax = [0.6, -0.8], e2 = [0.8, 0.6], dish = 0.025;
+                const at = (a, q, d) => [C[0] + Math.sin(a) * e2[0] * q + ax[0] * d, C[1] + Math.sin(a) * e2[1] * q + ax[1] * d, C[2] + Math.cos(a) * q];
+                const dq = (q) => -0.006 + dish * Math.max(0, 1 - (q - 0.06) / 0.067);
+                for (const a of [0, Math.PI]) for (const [q, da, cap] of [[0.097, -0.05, BLK], [0.097, 0.05, BLK], [0.118, -0.033, AL], [0.118, 0.033, a ? RD : AL]]) {
+                  K.cyl(at(a + da, q, dq(q) - 0.001), at(a + da, q, dq(q) - 0.008), 0.0068, PL2, inn({ n: 8, capB: cap })); } }
+              for (let i = 0; i < 6; i++) text(0.4054, 0.671, -0.05 + i * 0.02, 0.0045, String(i + 1), TICK);   // (the radio's presets)
+              for (const dz of [-0.07, 0.07]) for (let k = -2; k <= 2; k++) sq(0.4045, 0.768, dz + k * 0.019, 0.0025, 0.04, PL2);   // (the vents' upright slats)
+              // the sun visors: alcantara over a frame, the hinge's rod and clip; the passenger's down, its mirror in an aluminium frame, two lamps
+              const VIS = [0.46, 0.44, 0.42];
+              K.plate([[0.0, 1.298, -0.58], [0.14, 1.298, -0.58], [0.14, 1.298, -0.15], [0.0, 1.298, -0.15]], 0.016, VIS, IN);
+              dash([0.005, 1.289, -0.57], [0.005, 1.289, -0.16], 14); K.bar([0.145, 1.3, -0.6], [0.145, 1.3, -0.15], 0.006, PL2, inn({ n: 5 }));
+              K.box(0.12, 1.285, -0.12, 0.03, 0.022, 0.02, 0, PL2, PL2, false, IN);
+              { const N = [-0.978, -0.21, 0], P = (u, v, o) => [0.145 + 0.03 * v + N[0] * o, 1.3 - 0.14 * v + N[1] * o, 0.37 + u];
+                K.plate([P(-0.21, 0, 0), P(0.21, 0, 0), P(0.21, 1, 0), P(-0.21, 1, 0)], 0.016, VIS, IN);
+                K.bar([0.145, 1.302, 0.15], [0.145, 1.302, 0.6], 0.006, PL2, inn({ n: 5 })); K.box(0.12, 1.285, 0.12, 0.03, 0.022, 0.02, 0, PL2, PL2, false, IN);
+                face([P(-0.105, 0.22, 0.009), P(0.105, 0.22, 0.009), P(0.105, 0.78, 0.009), P(-0.105, 0.78, 0.009)], AL2, N, IN);
+                face([P(-0.09, 0.28, 0.0105), P(0.09, 0.28, 0.0105), P(0.09, 0.72, 0.0105), P(-0.09, 0.72, 0.0105)], [0.62, 0.68, 0.74], N, IN);
+                for (const s2 of [-1, 1]) face([P(s2 * 0.125 - 0.012, 0.35, 0.0095), P(s2 * 0.125 + 0.012, 0.35, 0.0095), P(s2 * 0.125 + 0.012, 0.65, 0.0095), P(s2 * 0.125 - 0.012, 0.65, 0.0095)], [1, 0.94, 0.78], N, IN);
+                for (const v of [0.06, 0.94]) dash(P(-0.2, v, 0.0085), P(0.2, v, 0.0085), 14); }
+              // the interior mirror on its stem from the windscreen's top: a plastic housing, the glass facing back, the dimming tab
+              K.bar([0.13, 1.305, 0], [0.165, 1.245, 0], 0.009, PL, inn({ n: 6 }));
+              K.box(0.172, 1.19, 0, 0.03, 0.06, 0.24, 0, PL2, PL2, false, IN);
+              sq(0.1565, 1.22, 0, 0.226, 0.048, [0.62, 0.68, 0.74]); K.box(0.165, 1.178, 0, 0.012, 0.012, 0.03, 0, AL, AL, false, IN);
+              // the dome light: its housing on the lining, the lens, two aluminium switches
+              K.box(-0.5, 1.288, 0, 0.14, 0.016, 0.09, 0, PL2, PL2, false, IN);
+              face([[-0.555, 1.2875, -0.03], [-0.445, 1.2875, -0.03], [-0.445, 1.2875, 0.03], [-0.555, 1.2875, 0.03]], [0.95, 0.92, 0.82], [0, -1, 0], IN);
+              for (const sd of [-1, 1]) K.box(-0.5, 1.279, sd * 0.038, 0.02, 0.009, 0.008, 0, AL, AL, false, IN);
+              // the seats' cloth: a fine check in the alcantara of the front seats' backs and cushions and the bench's ribs
+              const CL = [0.26, 0.26, 0.27], CN = [0.979, 0.205, 0];
+              for (const sd of [-1, 1]) { const z = sd * 0.31, x0 = -0.22, bx = (t, zz, off) => [x0 - 0.25 - 0.14 * t + 0.979 * off, 0.45 + 0.67 * t + 0.205 * off, z + zz];
+                for (let i = 0; i < 22; i++) for (let j = 0; j < 8; j++) if ((i + j) % 2) { const t0 = 0.06 + i * 0.03, z0 = -0.11 + j * 0.0275;
+                  face([bx(t0 + 0.005, z0 + 0.004, 0.056), bx(t0 + 0.005, z0 + 0.0235, 0.056), bx(t0 + 0.025, z0 + 0.0235, 0.056), bx(t0 + 0.025, z0 + 0.004, 0.056)], CL, CN, IN); }
+                for (let i = 0; i < 14; i++) for (let j = 0; j < 8; j++) if ((i + j) % 2) up(x0 - 0.2 + i * 0.03, 0.4352, z - 0.1 + j * 0.0275, 0.02, 0.019, CL); }
+              for (const sd of [-1, 1]) for (let i = 0; i < 4; i++) for (let j = 0; j < 12; j++) for (let k = 0; k < 2; k++) if ((j + k) % 2) up(-0.87 - i * 0.08 - 0.012 + k * 0.024, 0.4563, sd * 0.24 - 0.13 + j * 0.0236, 0.018, 0.017, [0.33, 0.33, 0.34]);
+              // the carpet's pile: fine strips across the floor beside the tunnel, behind it the whole width; on the mats, lines along them
+              const CP = [0.105, 0.105, 0.11];
+              for (let x = -1.5; x < 0.67; x += 0.025) { if (x > -0.45) for (const sd of [-1, 1]) up(x, 0.2175, sd * 0.385, 0.007, 0.53, CP); else up(x, 0.2175, 0, 0.007, 1.3, CP); }
+              for (const [mx, ml] of [[0.36, 0.38], [-0.66, 0.24]]) for (const sd of [-1, 1]) for (let k = 0; k < 9; k++) up(mx, 0.2245, sd * 0.33 - 0.12 + k * 0.03, ml - 0.03, 0.006, [0.1, 0.1, 0.105]); }
             K.face([[-1.34, 0.93, 0.62], [-1.34, 0.93, -0.62], [-1.62, 0.93, -0.6], [-1.62, 0.93, 0.6]], PL, IN);
             for (const sd of [-1, 1]) { K.cyl([-1.48, 0.931, sd * 0.42], [-1.48, 0.937, sd * 0.42], 0.065, AL2, inn({ n: 12, capB: BLK }));   // (the shelf's speakers: a grille in its ring)
               K.bar([-1.36, 0.94, sd * 0.55], [-1.6, 1.25, sd * 0.5], 0.003, BLK, inn({ n: 3 })); }   // (its strings up to the tailgate)
