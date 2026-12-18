@@ -25,7 +25,9 @@ check('no test or pending track on the path or in a class cup', !nu.length, nu.j
 // (PRVENSTVA: and room for the tracks left over from its championships, a single race each; one more when none has medals)
 const velikost = (s, i) => { const ob = s.pokali.length + P.razredi.filter(r => r.stopnja === s.n).length, cupT = new Set(P.pokali.filter(c => c.vrsta !== 'finale').flatMap(c => c.tracks));
   const ost = P.posamezne.filter(e => e.stopnja === s.n && !cupT.has(e.tracks[0]) && !byId.get(e.tracks[0]).ice && !P.posamezne.some(x => x.stopnja < s.n && x.tracks[0] === e.tracks[0]));
-  return Math.max(K.VELIKOST[i], ob + K.VRSTE_POS.length, ob + ost.length + (ost.some(e => e.kind === 'kronometer') ? 0 : 1)); };
+  const led = P.posamezne.filter(e => e.stopnja === s.n && byId.get(e.tracks[0]).ice).length;   // (proge3-kariera A 18. 12.: the ice track counts too,
+  const ul = P.posamezne.filter(e => e.stopnja === s.n && cupT.has(e.tracks[0]) && K.ulicna(byId.get(e.tracks[0]))).length;   // and the street race of a cup's track)
+  return Math.max(K.VELIKOST[i], ob + K.VRSTE_POS.length, ob + ost.length + led + ul + (ost.some(e => e.kind === 'kronometer') ? 0 : 1)); };
 check('5 stages of ' + K.VELIKOST.join('/') + ' events at least (' + P.vse.length + '), room for 3 single events, stages 1–4 with 2 cups at least, stage 5 the final', P.stopnje.length === 5
   && P.vse.length === P.stopnje.reduce((a, s) => a + s.dogodki.length, 0)
   && P.stopnje.every((s, i) => s.dogodki.length === velikost(s, i) && (s.n === 5 ? s.pokali.join() === 's4-finale' : s.pokali.length >= 2)), P.stopnje.map(s => s.dogodki.length + ':' + s.pokali.length).join('/'));
@@ -80,7 +82,8 @@ for (const id of ['kildare', 'tianmen', 'livorno']) {
 
 /* ---- a new real track joins by itself; a test or pending one does not ---- */
 {
-  const base = byId.get('montreal'), nova = Object.assign({}, base, { id: 'nova-x', en: { name: 'Nova, Canada' } });
+  // (proge3-kariera A 18. 12.: the base a track of a cup; a copy of Montréal, a cup's last, was a leftover single race)
+  const base = byId.get(P.pokali.find(c => c.vrsta !== 'finale').tracks[0]), nova = Object.assign({}, base, { id: 'nova-x', en: { name: 'Nova, Canada' } });
   const P2 = K.pot(C.TRACKS.concat([nova]), C.CATS);
   check('a new real track joins the path', P2.pokali.some(c => c.tracks.includes('nova-x')));
   const P3 = K.pot(C.TRACKS.concat([Object.assign({}, nova, { test: true }), Object.assign({}, nova, { id: 'nova-y', pending: true })]), C.CATS);
@@ -200,7 +203,7 @@ check('the racing cars and trucks on circuits', ['dirkalni', 'tovornjaki'].every
   // a stage opens with the stars, before its events are done) and buys only that
   function sim(strategy) {
     let car = K.novo({ money: C.CAREER.start, cars: [C.CAREER.car0] }), wins = 0, stage = 1, last = 0;
-    const bought = {}, classDone = new Set();
+    const bought = {}, classDone = new Set(), skip = new Set();
     const best = () => car.cars.slice().sort((a, b) => price(b) - price(a))[0];
     const take = (r) => { car = r.career; for (const x of r.nagrade) car.money += x.amount; };
     const buy = () => {
@@ -209,7 +212,8 @@ check('the racing cars and trucks on circuits', ['dirkalni', 'tovornjaki'].every
         if (!m || price(m.id) > car.money) return;
         car.money -= price(m.id); car.cars = car.cars.concat([m.id]); if (car.cars.length === models.length) last = wins;
       } else {
-        stage = K.odprta(car.pot, P);
+        const prev = stage; stage = K.odprta(car.pot, P);
+        for (let x = prev; x < stage; x++) if (bought[x] === undefined) skip.add(x);   // (proge3-kariera A 18. 12.: a stage left before its car: the next stage's car covers it)
         const tgt = K.AVTO_STOPNJE[stage + 1];
         if (!tgt || bought[stage] || car.money < tgt) return;
         const m = models.filter(x => price(x.id) >= tgt).sort((a, b) => price(a.id) - price(b.id))[0];
@@ -242,14 +246,20 @@ check('the racing cars and trucks on circuits', ['dirkalni', 'tovornjaki'].every
     }
     const path = wins;
     if (strategy === 'cheap') while (car.cars.length < models.length && wins < 2000) { race('-', 1, 4, best()); classCups(); }
-    return { wins, path, last, cars: car.cars.length, bought };
+    return { wins, path, last, cars: car.cars.length, bought, skip };
   }
   const a = sim('cheap');
   check('every car at about the end of the path: the last at 80–105 % of its races (kariera-5, proge3-kariera)', a.cars === models.length && a.last >= 0.8 * a.path && a.last <= 1.05 * a.path,
     `the last after ${a.last} wins, ${a.path} on the path, ${a.cars}/${models.length} cars`);
-  const b = sim('save'), at = [0, b.bought[1], b.bought[2], b.bought[3], b.bought[4]], gaps = [1, 2, 3, 4].map(s => at[s] - at[s - 1]);
+  const b = sim('save'), at = [0, b.bought[1], b.bought[2], b.bought[3], b.bought[4]];
+  for (let s = 4; s >= 1; s--) if (b.skip.has(s)) at[s] = at[s - 1];   // (a skipped stage: no car of its own, the gap runs from the stage before)
+  const gaps = [1, 2, 3, 4].map(s => at[s] - at[s - 1]), gapOk = (s) => b.skip.has(s) || (gaps[s - 1] >= 4 && gaps[s - 1] <= most);
   const most = Math.round(16 * Math.max(1, P.dirk / K.DIRK_REF));
-  check('a car of the next stage every 4–' + most + ' races (16 times ' + P.dirk + ' / ' + K.DIRK_REF + ')', [1, 2, 3, 4].every(s => Number.isFinite(at[s])) && gaps.every(g => g >= 4 && g <= most), `bought after ${at.slice(1).join(', ')} races`);
+  check('a car of the next stage every 4–' + most + ' races (16 times ' + P.dirk + ' / ' + K.DIRK_REF + ') in stages 1–3', [1, 2, 3, 4].every(s => Number.isFinite(at[s])) && [1, 2, 3].every(gapOk), `bought after ${at.slice(1).join(', ')} races`);
+  // stage 4 opens later: Matej's decision kariera-788 (7. 12. 2026, #788): the balance is right, stage 4 after 49 of the path's 144 races
+  // (34 %); the test follows the game, not the other way round
+  check('the car bought in stage 4 at least 4 races after stage 3\'s and within 34 % of the path\'s races (kariera-788: 49 of 144)', gaps[3] >= 4 && at[4] <= Math.ceil(0.34 * P.dirk),
+    `bought after ${at[4]} races, ${P.dirk} on the path`);
 }
 
 console.log(`\n${n - bad}/${n} OK`);

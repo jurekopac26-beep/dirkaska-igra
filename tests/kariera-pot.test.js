@@ -129,7 +129,9 @@ function pravilo(Q, tracks, cats) {
     while (a.length || b.length) { if (a.length) want.push(a.shift()); if (b.length) want.push(b.shift()); }
     if (st.dogodki.join() !== want.concat(cls).map(x => x.id).join()) err.push('stage ' + s + ': its events ' + st.dogodki);
     const ostN = mine.filter(e => !Q.pokali.some(c => c.vrsta !== 'finale' && c.tracks.includes(e.tracks[0])) && !(D.get(e.tracks[0]) || {}).ice).length;   // (PRVENSTVA: the leftovers, a single race each)
-    if (mine.length > Math.max(K.VRSTE_POS.length, K.VELIKOST[i] - cups.length - cls.length, ostN + 1)) err.push('stage ' + s + ': ' + mine.length + ' single events');
+    const ulN = mine.filter(e => Q.pokali.some(c => c.vrsta !== 'finale' && c.tracks.includes(e.tracks[0])) && K.ulicna(D.get(e.tracks[0]) || {})).length;   // (proge3-kariera A 18. 12.: a street race on a cup's track, one more)
+    const ledN = mine.filter(e => (D.get(e.tracks[0]) || {}).ice).length;
+    if (mine.length > Math.max(K.VRSTE_POS.length, K.VELIKOST[i] - cups.length - cls.length, ostN + ulN + ledN + 1)) err.push('stage ' + s + ': ' + mine.length + ' single events');
     if (new Set(mine.map(e => e.tracks[0])).size !== mine.length) err.push('stage ' + s + ': a track twice');
     for (const e of mine) {
       const t = D.get(e.tracks[0]), ts = t ? K.stopnjaProge(t) : 0;
@@ -190,7 +192,9 @@ const darilaOk = (g) => { const want = []; for (let s = g.igral ? 2 : g.o0 + 1; 
 function velikost(Q, st, i) {
   const ob = Q.pokali.filter(c => c.stopnja === st.n).length + Q.razredi.filter(r => r.stopnja === st.n).length;
   const ost = Q.posamezne.filter(e => e.stopnja === st.n && !Q.pokali.some(c => c.vrsta !== 'finale' && c.tracks.includes(e.tracks[0])) && !Q.posamezne.some(x => x.stopnja < st.n && x.tracks[0] === e.tracks[0]) && !(byId.get(e.tracks[0]) || {}).ice);
-  return Math.max(K.VELIKOST[i], ob + K.VRSTE_POS.length, ob + ost.length + (ost.some(e => e.kind === 'kronometer') ? 0 : 1));
+  const led = Q.posamezne.filter(e => e.stopnja === st.n && (byId.get(e.tracks[0]) || {}).ice).length;   // (proge3-kariera A 18. 12.: the ice track counts too,
+  const ul = Q.posamezne.filter(e => e.stopnja === st.n && Q.pokali.some(c => c.vrsta !== 'finale' && c.tracks.includes(e.tracks[0])) && K.ulicna(byId.get(e.tracks[0]) || {})).length;   // and the street race of a cup's track)
+  return Math.max(K.VELIKOST[i], ob + K.VRSTE_POS.length, ob + ost.length + led + ul + (ost.some(e => e.kind === 'kronometer') ? 0 : 1));
 }
 
 /* ---- the real path ---- */
