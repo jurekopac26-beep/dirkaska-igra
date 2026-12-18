@@ -29,7 +29,7 @@ try {
     klop: { e: [-0.6, 1.15, 0.0], t: [-1.15, 0.55, 0], fov: 85 },
     prtljaznik: { e: [-1.95, 0.97, 0.45], t: [-1.42, 0.55, -0.3], fov: 84 },
     avto: { e: [-4.2, 2.1, 3.6], t: [-0.5, 0.75, 0], fov: 42 },
-    strop: { e: [-0.75, 1.15, 0.0], t: [0.1, 1.24, -0.12], fov: 80 },
+    strop: { e: [-0.75, 1.15, 0.0], t: [0.1, 1.24, -0.12], fov: 80, light: [-0.2, 0.95, -0.05] },   // (light: a lamp in the cabin for this picture only)
     merilniki: { e: [0.345, 0.81, -0.31], t: [0.42, 0.79, -0.31], fov: 108 },
     zgoraj: { e: [-0.45, 3.4, 0.0], t: [-0.45, 0.2, 0.0001], fov: 62, near: 2.12, up: [1, 0, 0] },
   };
@@ -39,7 +39,8 @@ try {
       const THREE = window.THREE, e = new THREE.Vector3(...v.e).applyMatrix4(R.matrixWorld), t = new THREE.Vector3(...v.t).applyMatrix4(R.matrixWorld);
       cam.clearViewOffset && cam.clearViewOffset(); cam.position.copy(e); cam.fov = v.fov; cam.aspect = innerWidth / innerHeight; cam.near = v.near || 0.02; cam.updateProjectionMatrix();
       cam.up.set(0, 1, 0); if (v.up) cam.up.copy(new THREE.Vector3(...v.up).transformDirection(R.matrixWorld)); cam.lookAt(t); cam.updateMatrixWorld();
-      G.renderer.render(G.scene, cam); cam.up.set(0, 1, 0); }, v);
+      let L = null; if (v.light) { L = new THREE.PointLight(0xfff4e6, 2.2, 2.2, 1); L.position.copy(new THREE.Vector3(...v.light).applyMatrix4(R.matrixWorld)); G.scene.add(L); }
+      G.renderer.render(G.scene, cam); if (L) G.scene.remove(L); cam.up.set(0, 1, 0); }, v);
     await page.screenshot({ path: `${dir}/${out}-${n}.png` });
     console.log(`${dir}/${out}-${n}.png`);
   }

@@ -384,7 +384,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
               for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2; st(at(a, 0.044, dish - 0.014), at(a + 0.25, 0.044, dish - 0.014), 0.0022); }
               K.cyl(at(0, 0, dish - 0.012), at(0, 0, dish - 0.016), 0.013, AL, inn({ n: 10 }));
               for (const a of [0, Math.PI]) { K.cyl(at(a, 0.085, dish - 0.004), at(a, 0.085, dish - 0.01), 0.008, AL, inn({ n: 6 })); }   // (the horn's two buttons)
-              K.cyl(at(0, 0, dish + 0.03), [0.47, 0.81, DZ], 0.034, PL, inn({ n: 10 }));
+              K.cyl(at(0, 0, dish + 0.03), [0.45, 0.69, DZ], 0.032, PL, inn({ n: 10 }));   // (the column under the binnacle: its dials clear)
               for (const sd of [-1, 1]) { const b = [0.36, 0.875, DZ + sd * 0.04], e = [0.3, 0.885, DZ + sd * 0.13];
                 K.bar(b, e, 0.0065, PL2, inn({ n: 5 })); K.cyl(e, lp(b, e, 1.12), 0.008, AL, inn({ n: 6 }));   // (the stalks: the lights', the wipers', aluminium ends)
                 const a0 = sd < 0 ? Math.PI : 0; K.plate([at(a0 - sd * 0.2, R * 0.55, 0.055), at(a0 - sd * 0.25, R * 1.02, 0.055), at(a0 + sd * 0.12, R * 1.02, 0.06), at(a0 + sd * 0.15, R * 0.6, 0.06)], 0.005, AL, IN); }   // (the paddles)
