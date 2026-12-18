@@ -13,7 +13,7 @@ const C = loadCore(), ROOT = path.join(__dirname, '..');
 let bad = 0, n = 0;
 const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
 const def = C.TRACKS.find(d => d.id === 'dalbeattie'), T = new C.Track(def);
-const lang = fs.readFileSync(path.join(ROOT, 'js', 'lang.js'), 'utf8');
+const lang = fs.readFileSync(path.join(ROOT, 'js', 'lang.js'), 'utf8') + fs.readdirSync(path.join(ROOT, 'js', 'lang')).map(f => fs.readFileSync(path.join(ROOT, 'js', 'lang', f), 'utf8')).join('');  // the track tables of js/lang/ (Lang.tr reads them all)
 
 // 1. the track
 check('track: »Dalbeattie, Škotska« (English »Dalbeattie, Scotland«), its own world (theme dalbeattie), a rally time trial on gravel, 4 checkpoints',
@@ -27,7 +27,7 @@ check('track: not in the big championship (a forest stage is no circuit)', !C.CH
   const ws = (def.widths || []).map(w => w[1]);
   check('road: a forest road, 4.2-4.6 m (race width; the real ones ~3.5-5 m)', ws.length > 0 && ws.every(w => w >= 4.2 && w <= 4.6), ws.join(' '));
   const ns = def.names.map(q => q.n), ds = T.names.map(q => q.d), mid = (nm) => { const q = T.names.find(x => x.n === nm); return q && q.d / T.raceLen; };
-  check('road: the places on the HUD in their order, each with its English in js/lang.js (Plantain Loch as it is), the loch, the totem and the quarry between a quarter and three quarters of the race',
+  check('road: the places on the HUD in their order, each with its English in js/lang (Plantain Loch as it is), the loch, the totem and the quarry between a quarter and three quarters of the race',
     ns.length >= 6 && ds.every((d, k) => !k || d > ds[k - 1]) && ns.every(x => x === 'Plantain Loch' || lang.includes(`'${x}':`)) &&
     ['Plantain Loch', 'Lesen totem'].every(x => mid(x) > 0.25 && mid(x) < 0.75) && mid('Granitni kamnolom') > 0.25 && mid('Granitni kamnolom') < 0.9,
     T.names.map(q => `${q.n}@${Math.round(q.d)}`).join(', '));

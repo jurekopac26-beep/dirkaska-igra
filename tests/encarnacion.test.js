@@ -12,7 +12,7 @@ const C = loadCore();
 let bad = 0, n = 0;
 const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
 const def = C.TRACKS.find(d => d.id === 'encarnacion'), T = new C.Track(def);
-const lang = fs.readFileSync(path.join(__dirname, '..', 'js', 'lang.js'), 'utf8');
+const lang = fs.readFileSync(path.join(__dirname, '..', 'js', 'lang.js'), 'utf8') + fs.readdirSync(path.join(__dirname, '..', 'js', 'lang')).map(f => fs.readFileSync(path.join(__dirname, '..', 'js', 'lang', f), 'utf8')).join('');  // the track tables of js/lang/ (Lang.tr reads them all)
 const world = fs.readFileSync(path.join(__dirname, '..', 'js', 'world-encarnacion.js'), 'utf8');
 
 // 1. the track
@@ -29,7 +29,7 @@ check('world: its own builder (World.ext.encarnacion), not another track\'s', /W
   check('road: the gravel road 7.6-9.2 m wide (the ridge road narrower, the road north of the hairpin wider)', ws.length > 0 && ws.every(w => w >= 3.8 && w <= 4.6), ws.join(' '));
   const ns = def.names.map(q => q.n), ds = T.names.map(q => q.d), own = ['Ypecurú', 'Cuatro Potrero'];
   const mid = (n) => T.names.some(q => q.n === n && q.d / T.raceLen > 0.25 && q.d / T.raceLen < 0.75);
-  check('road: the places on the HUD in their order along the road, each with its English in js/lang.js (the place names as they are), the pasture gate between a quarter and three quarters of the stage, the farm after it',
+  check('road: the places on the HUD in their order along the road, each with its English in js/lang (the place names as they are), the pasture gate between a quarter and three quarters of the stage, the farm after it',
     ns.length >= 6 && ds.every((d, k) => !k || d > ds[k - 1]) && ns.every(x => own.includes(x) || lang.includes(`'${x}':`)) && mid('Pašniška vrata') && ns.indexOf('Kmetija') > ns.indexOf('Pašniška vrata'),
     T.names.map(q => `${q.n}@${Math.round(q.d)}`).join(', '));
   const sharp = T.corners.filter(c => c.minR < 16 && c.angle > 1.2).map(c => Math.round(c.s0));

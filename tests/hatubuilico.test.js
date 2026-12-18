@@ -15,7 +15,7 @@ let bad = 0, n = 0;
 const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
 const def = C.TRACKS.find(d => d.id === 'hatubuilico'), T = new C.Track(def);
 const opts = (o) => Object.assign({ numAI: 12, playerGrid: 12, laps: 1, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 11, difficulty: 1 }, o);
-const lang = fs.readFileSync(path.join(__dirname, '..', 'js', 'lang.js'), 'utf8');
+const lang = fs.readFileSync(path.join(__dirname, '..', 'js', 'lang.js'), 'utf8') + fs.readdirSync(path.join(__dirname, '..', 'js', 'lang')).map(f => fs.readFileSync(path.join(__dirname, '..', 'js', 'lang', f), 'utf8')).join('');  // the track tables of js/lang/ (Lang.tr reads them all)
 
 // 1. the track
 check('track: »Hatubuilico, Vzhodni Timor« (English »Hatubuilico, Timor-Leste«), its own world (theme hatubuilico), an open road on the left with four ways to drive it, 4 checkpoints',
@@ -31,7 +31,7 @@ check('track: no fall over the edge (def.unfenced and def.drops belong to Killar
   const ws = (def.widths || []).map(w => w[1]);
   check('road: the narrow mountain road (9 m), wider in the tight hairpins (up to 12 m)', ws.length > 0 && ws.every(w => w >= 4.5 && w <= 6) && ws.filter(w => w > 4.5).length >= 10, ws.length + ' keys');
   const ns = def.names.map(q => q.n || q[1]), ds = T.names.map(q => q.d);
-  check('road: the places on the HUD in their order along the road, each with its English in js/lang.js, the village between a quarter and three quarters of the race',
+  check('road: the places on the HUD in their order along the road, each with its English in js/lang, the village between a quarter and three quarters of the race',
     ns.length >= 4 && ds.every((d, k) => !k || d > ds[k - 1]) && ns.every(x => lang.includes(`'${x}':`)) &&
     T.names.some(q => q.n === 'Hatubuilico' && (q.d - T.startS) / T.raceLen > 0.25 && (q.d - T.startS) / T.raceLen < 0.75),
     T.names.map(q => `${q.n}@${Math.round(q.d)}`).join(', '));

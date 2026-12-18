@@ -12,7 +12,7 @@ const C = loadCore();
 let bad = 0, n = 0;
 const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
 const def = C.TRACKS.find(d => d.id === 'minas'), T = new C.Track(def);
-const lang = fs.readFileSync(path.join(__dirname, '..', 'js', 'lang.js'), 'utf8');
+const lang = fs.readFileSync(path.join(__dirname, '..', 'js', 'lang.js'), 'utf8') + fs.readdirSync(path.join(__dirname, '..', 'js', 'lang')).map(f => fs.readFileSync(path.join(__dirname, '..', 'js', 'lang', f), 'utf8')).join('');  // the track tables of js/lang/ (Lang.tr reads them all)
 const frac = (q) => (q.d - T.startS) / T.raceLen;
 
 // 1. the track
@@ -28,7 +28,7 @@ check('track: not in the big championship (a stage is no circuit)', !C.CHAMPS.fi
   check('road: the country road widened to 8 m, a little wider at the ford', ws.length > 0 && ws.every(w => w >= 3.8 && w <= 4.6), ws.join(' '));
   const ns = def.names.map(q => q.n || q[1]), ds = T.names.map(q => q.d);
   const at = (name) => T.names.find(q => q.n === name);
-  check('road: the places on the HUD in their order along the road, each with its English in js/lang.js, the ford and the eucalyptus wood between a quarter and three quarters of the stage',
+  check('road: the places on the HUD in their order along the road, each with its English in js/lang, the ford and the eucalyptus wood between a quarter and three quarters of the stage',
     ns.length >= 4 && ds.every((d, k) => !k || d > ds[k - 1]) && ns.every(x => lang.includes(`'${x}':`)) &&
     [at('Prehod čez potok'), at('Evkaliptov gozdiček')].every(q => q && frac(q) >= 0.25 && frac(q) <= 0.75),
     T.names.map(q => `${q.n}@${Math.round(q.d)}`).join(', '));

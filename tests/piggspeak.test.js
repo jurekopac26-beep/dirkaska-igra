@@ -15,7 +15,7 @@ let bad = 0, n = 0;
 const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
 const def = C.TRACKS.find(d => d.id === 'piggspeak'), T = new C.Track(def);
 const opts = (o) => Object.assign({ numAI: 12, playerGrid: 12, laps: 1, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 11, difficulty: 1 }, o);
-const lang = fs.readFileSync(path.join(__dirname, '..', 'js', 'lang.js'), 'utf8');
+const lang = fs.readFileSync(path.join(__dirname, '..', 'js', 'lang.js'), 'utf8') + fs.readdirSync(path.join(__dirname, '..', 'js', 'lang')).map(f => fs.readFileSync(path.join(__dirname, '..', 'js', 'lang', f), 'utf8')).join('');  // the track tables of js/lang/ (Lang.tr reads them all)
 
 // 1. the track
 check('track: »Piggs Peak, Esvatini« (English »Piggs Peak, Eswatini«), its own world (theme piggspeak), an open gravel road on the left with four ways to drive it, 4 checkpoints',
@@ -31,7 +31,7 @@ check('track: the bridge over the Nkhomazana (OSM) in the race, a little narrowe
   const ws = (def.widths || []).map(w => w[1]);
   check('road: the gravel MR20 widened to 8-9 m', ws.length > 0 && ws.every(w => w >= 4.0 && w <= 4.5), ws.join(' '));
   const ns = def.names.map(q => q.n || q[1]), ds = T.names.map(q => q.d), mid = (n) => T.names.some(q => q.n === n && q.d / T.raceLen > 0.25 && q.d / T.raceLen < 0.75);
-  check('road: the places on the HUD in their order along the road, each with its English in js/lang.js, the bridge, the eucalyptus, the brickyard and the hamlet between a quarter and three quarters of the race',
+  check('road: the places on the HUD in their order along the road, each with its English in js/lang, the bridge, the eucalyptus, the brickyard and the hamlet between a quarter and three quarters of the race',
     ns.length >= 6 && ds.every((d, k) => !k || d > ds[k - 1]) && ns.every(x => lang.includes(`'${x}':`)) &&
     ['Most čez Nkhomazano', 'Nasad evkaliptov', 'Opekarna', 'Zaselek'].every(mid),
     T.names.map(q => `${q.n}@${Math.round(q.d)}`).join(', '));

@@ -15,7 +15,7 @@ let bad = 0, n = 0;
 const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
 const def = C.TRACKS.find(d => d.id === 'elektrenai'), T = new C.Track(def);
 const opts = (o) => Object.assign({ numAI: 12, playerGrid: 12, laps: 1, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 11, difficulty: 1 }, o);
-const lang = fs.readFileSync(path.join(__dirname, '..', 'js', 'lang.js'), 'utf8');
+const lang = fs.readFileSync(path.join(__dirname, '..', 'js', 'lang.js'), 'utf8') + fs.readdirSync(path.join(__dirname, '..', 'js', 'lang')).map(f => fs.readFileSync(path.join(__dirname, '..', 'js', 'lang', f), 'utf8')).join('');  // the track tables of js/lang/ (Lang.tr reads them all)
 
 // 1. the track
 check('track: »Elektrėnai, Litva« (English »Elektrėnai, Lithuania«), its own world (theme elektrenai), an open road with four ways to drive it, 4 checkpoints',
@@ -30,7 +30,7 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   const ws = (def.widths || []).map(w => w[1]);
   check('road: the forest road widened to 9 m', ws.length > 0 && ws.every(w => w >= 4.0 && w <= 5.0), ws.join(' '));
   const ns = def.names.map(q => q.n || q[1]), ds = T.names.map(q => q.d);
-  check('road: the places on the HUD in their order along the road, each with its English in js/lang.js, Bebrynė between a quarter and three quarters of the race',
+  check('road: the places on the HUD in their order along the road, each with its English in js/lang, Bebrynė between a quarter and three quarters of the race',
     ns.length >= 6 && ds.every((d, k) => !k || d > ds[k - 1]) && ns.every(x => lang.includes(`'${x}':`)) &&
     T.names.some(q => q.n === 'Bebrynė' && (q.d - T.startS) / T.raceLen > 0.25 && (q.d - T.startS) / T.raceLen < 0.75),
     T.names.map(q => `${q.n}@${Math.round(q.d)}`).join(', '));
