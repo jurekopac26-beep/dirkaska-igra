@@ -15,7 +15,9 @@ function own(id) {
   if (m) return { kind: 'own', lat0: +m[1], lon0: +m[2], rot: 0, scale: 1 };
   // the tracks of tools/proga/proga.py (Izoard, Medeu, Porto Moniz, Koror ...): the origin is the line's sample nearest `start` of
   // tools/proga/proge.json (not the route's first point of tools/<id>/config.json nor lat0 and lon0 of an older tools/<id>/<id>.json)
-  const pg = PROGA[id]; if (pg && Array.isArray(pg.start) && src.includes('tools/proga/proga.py')) return { kind: 'own', lat0: pg.start[0], lon0: pg.start[1], rot: 0, scale: 1 };
+  // (`izhodisce` where the track's file still has an older origin than `start`: Bâlea, the old start line, start_opomba)
+  const pg = PROGA[id], o0 = pg && (pg.izhodisce || pg.start);
+  if (Array.isArray(o0) && src.includes('tools/proga/proga.py')) return { kind: 'own', lat0: o0[0], lon0: o0[1], rot: 0, scale: 1 };
   const j = path.join(ROOT, 'tools', id, id + '.json'), o = fs.existsSync(j) ? JSON.parse(fs.readFileSync(j, 'utf8')) : {};
   if (typeof o.lat0 === 'number' && typeof o.lon0 === 'number') return moved(id, o) || { kind: 'own', lat0: o.lat0, lon0: o.lon0, rot: 0, scale: 1 };
   // a track with only tools/<id>/config.json (Cusco; Furka, Medeu and Sa Calobra are tools/proga/proga.py's now, above): the first point

@@ -15,7 +15,7 @@ let bad = 0, n = 0;
 const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
 const def = C.TRACKS.find(d => d.id === 'gaub'), T = new C.Track(def);
 const opts = (o) => Object.assign({ numAI: 12, playerGrid: 12, laps: 1, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 11, difficulty: 1 }, o);
-const lang = fs.readFileSync(path.join(__dirname, '..', 'js', 'lang.js'), 'utf8');
+const lang = fs.readFileSync(path.join(__dirname, '..', 'js', 'lang.js'), 'utf8') + fs.readFileSync(path.join(__dirname, '..', 'js', 'lang', 'gaub.js'), 'utf8');
 
 // 1. the track
 check('track: »Gaub, Namibija« (English »Gaub, Namibia«), its own world (theme gaub), an open road with three ways to drive it, left-hand traffic, 4 checkpoints',
@@ -30,7 +30,7 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   check('road: graded gravel 7-9 m wide, a little narrower on the bridge (its concrete deck the one stretch of hard surface)', def.roadSurface === 'makadam' && ws.length > 0 && ws.every(w => w >= 3.5 && w <= 4.5) &&
     (def.surf || []).length === 1 && (def.bridges || []).length === 1, ws.join(' '));
   const ns = def.names.map(q => q.n || q[1]), ds = T.names.map(q => q.d);
-  check('road: the places on the HUD in their order along the road, each with its English in js/lang.js, the bridge over the Gaub in the race\'s second half',
+  check('road: the places on the HUD in their order along the road, each with its English in js/lang/gaub.js, the bridge over the Gaub in the race\'s second half',
     ns.length >= 4 && ds.every((d, k) => !k || d > ds[k - 1]) && ns.every(x => lang.includes(`'${x}':`)) &&
     T.names.some(q => q.n === 'Most čez Gaub' && (q.d - T.startS) / T.raceLen > 0.4 && (q.d - T.startS) / T.raceLen < 0.75),
     T.names.map(q => `${q.n}@${Math.round(q.d)}`).join(', '));

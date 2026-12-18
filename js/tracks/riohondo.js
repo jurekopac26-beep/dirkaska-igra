@@ -36,6 +36,8 @@ var TRACK_DEFS = TRACK_DEFS || [];
     start: [0, 0], runoff: 1.1, inner: 4.2, side: 6, gradeForce: true, elevSmooth: 10, realKm: 4.806, runoffTarmac: true,
     elev: RH_H.map((h, i) => [i / RH_H.length, h / 10]),
     // named places ([HUD label, x, z, the commentator's lines]): the corners by plain descriptions, in their order round the lap
+    // the commentator's own welcome and start (game.js ownLine; the place's: docs/proge/riohondo.md)
+    comm: {"intro": ["Welcome to {track}, out on the plain of the Gran Chaco! {cars} cars, {run}, and you start {grid}.", "Good afternoon from {track}, by the great reservoir on the river Dulce. We have {run} ahead, and you line up {grid}.", "Here we are at {track}, the spa town on the dry plain of Santiago del Estero! {cars} cars, {run}, and you start {grid}."], "go": ["Lights out, and away they go towards Turn 1!", "And they're off, down the main straight to the grandstands!", "Green light! The pack charges into the long right!"], "introOne": ["Welcome to {track}, out on the plain of the Gran Chaco! One lap of four point eight kilometres, {cars} cars, and you start {grid}.", "Here we are by the big lake behind the dam. Fourteen turns and a kilometre-long straight, one lap, and you line up {grid}.", "Welcome to {track}! A warm afternoon, dry grass and the monte all round. One lap, and you start {grid}."]},
     names: [
       ["Desni na koncu ravnine", -268.3, -96, ["Hard on the brakes for Turn 1!", "The long right at the end of the main straight!", "Into the first right, two apexes to hit!"]],
       ["Dolgi desni", -301.2, -204.2, ["Still turning, the second apex of Turn 2!", "The long right goes on and on!", "Round Turn 2, the grandstands on the outside!"]],
