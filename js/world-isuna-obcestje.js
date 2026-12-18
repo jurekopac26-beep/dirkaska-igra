@@ -16,7 +16,8 @@
      0.45 m through (assumed), a) drawn where it stands off the game's car park (the round plot covers OSM's corner of it), b) not drawn
      (World.isunaObcestje.wall).
    Where a way meets the car park it stops at its edge; its other ends and where it is not drawn further fade into the ground.
-   Not drawn: the footbridge w452848827 (bridge=yes, layer=1, about 10 m from the chain bridge js/world-isuna.js draws), the paths past
+   The footbridge w452848827 (bridge=yes, about 10 m from the chain bridge js/world-isuna.js draws) is drawn by js/world-isuna-kraj.js.
+   Not drawn: the paths past
    the finish (w1117014045, the secondary road w1117014046 and the parking w1117014041 are beyond the road's end).
    No new def.sideRoads, stubs or gaps: driving, physics and def.hills are unchanged.
    Data: © OpenStreetMap contributors, ODbL 1.0 (README.md, »Zasluge«), 22. 11. 2026

@@ -34,13 +34,9 @@ GUESS = {
     'tianmen': (29.0570, 110.4800, 2500),     # bend 54 (the heights on the cliffs say little: here by the road)
     'caracoles': (-32.865047, -70.154688, 150),
     'katu': (50.909479, 88.210047, 150),
-    'kagerod': (55.986747, 13.114833, 300),   # (B2: first guess from the OSM route of tools/kagerod/config.json)
-    'kildare': (53.257001, -6.745099, 300),   # (B2: first guess from the OSM route of tools/kildare/config.json)
-    'kotor': (42.404033, 18.779666, 300),   # (B2: first guess from the OSM route of tools/kotor/config.json)
-    'llogara': (40.206804, 19.585018, 300),   # (B2: first guess from the OSM route of tools/llogara/config.json)
-    'lombok': (-8.895406, 116.304559, 300),   # (B2: first guess from the OSM route of tools/lombok/config.json)
-    'lusail': (25.489051, 51.449740, 300),   # (B2: first guess from the OSM route of tools/lusail/config.json)
-    'medeu': (43.160007, 77.057775, 300),   # (B2: first guess from the OSM route of tools/medeu/config.json)
+    # (croatiadata, kamere serija 3: the origin of tools/<id>/<id>.json, then fitted by the roads)
+    'hiva': (41.3776622, 60.3562594, 300), 'kagerod': (55.9867428, 13.1148394, 300), 'kildare': (53.2570015, -6.7450997, 300),
+    'envalira': (42.539048, 1.720978, 300), 'krasnahorka': (48.652166, 20.511742, 600),
 }
 SKIP = {'townsville': [(0.40, 0.89)]}   # parts of the lap whose road is not in Overture (the raceway through the park): left out of the score
 CELL = 2.0   # metres per cell of the distance map
