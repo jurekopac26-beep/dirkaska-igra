@@ -1664,6 +1664,34 @@
   }
  ],
  [
+  "tapini",
+  {
+   "kbps": 700,
+   "places": [
+    {
+     "n": "Tapini Highway",
+     "d": 20
+    },
+    {
+     "n": "Loloipa Valley",
+     "d": 260
+    },
+    {
+     "n": "Towards Kone Bridge",
+     "d": 600
+    },
+    {
+     "n": "Loloipa River",
+     "d": 860
+    }
+   ],
+   "alt": [
+    637,
+    537
+   ]
+  }
+ ],
+ [
   "mapileng",
   {
    "kbps": 700,
