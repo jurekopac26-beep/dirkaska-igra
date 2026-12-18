@@ -6025,9 +6025,9 @@ const Garage3D = (function () {
       const kap = g.x > ROADX ? 2 * ROADK / Math.pow(1 + Math.pow(slRoad(g.x), 2), 1.5) : 0;
       let a = g.t < g.ta && hall(g) ? g.acc : g.v >= P.top ? Math.max(-60, (P.top - g.v) * 6) :   // (out of the hall faster than it goes (N25: pulled away as hard as the swap took): down to its own top speed
          Math.min(P.at, P.pw / Math.max(g.v, 3)) - P.kD * g.v * g.v;
-      {   // (behind one in its way: its gap)
+      {   // (behind one in its way: its gap; P864: the one ahead slowing to its own top speed, its slowing this step counted, braking as hard)
         if (!hall(g)) for (const d of GONE) { if (d === g || d.s <= g.s || Math.abs(d.o - g.o) > P.hw + d.P.hw + 0.3) continue;
-          const gap = rear(d) - front(g), lim = d.v + (gap - 2) * 1.5; if (g.v + a * dt > lim) a = Math.max(-45, (lim - g.v) / dt); } }
+          const gap = rear(d) - front(g), lim = d.v + (d.v > d.P.top ? Math.max(-60, (d.P.top - d.v) * 6) * dt : 0) + (gap - 2) * 1.5; if (g.v + a * dt > lim) a = Math.max(-60, (lim - g.v) / dt); } }
       let ds = Math.max(0, g.v * dt + 0.5 * a * dt * dt); g.v = Math.max(0, g.v + a * dt);
       const f = i + 1 < n ? GONE[i + 1] : null;   // (the one behind it still in the hall: never nearer than 2 m, pushed on by it)
       if (f && hall(f)) { const need = front(f) + 2 - cv.bb.min.x - g.s; if (ds < need) { g.v = Math.max(g.v, f.v); ds = need; } }
