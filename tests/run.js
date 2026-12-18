@@ -419,8 +419,14 @@ const LIMIT = (+process.env.TEST_TIMEOUT_MIN || 15) * 60000;
 // TEST_SLOW: a test may also take that many times its SECS (default 4: a cloud session's machine takes 2 to 2.5 times as long as GitHub's,
 // e.g. world and gfx ~25-30 min; GitHub's browser tests 3, two at once, tests.yml), so a long test is not stopped only because the machine is slow
 const SLOW = +process.env.TEST_SLOW || 4;
-const LIMIT_OF = (f) => Math.round(Math.max((/memory2?\.test/.test(f) ? 3 : /smoke2?\.test|perf\.test|browser\/fleet\.test|browser\/garage(-\d)?\.test/.test(f) ? 2 : 1) * LIMIT, SLOW * secs(f) * 1000) / 60000) * 60000;   // (the memory test: three times; in whole minutes)
+// TEST_MEJA_MIN: no test longer than that, whatever its own limit (the fast round, 18. 12. 2026: garage-3's 75 min outlived its job's 45, GitHub
+// cancelled the job and the hung test's last lines were never said; under it the runner stops it and says them)
+const MEJA = +process.env.TEST_MEJA_MIN > 0 ? +process.env.TEST_MEJA_MIN * 60000 : Infinity;
+const LIMIT_OF = (f) => Math.min(MEJA, LIMIT_OF0(f));
+const LIMIT_OF0 = (f) => Math.round(Math.max((/memory2?\.test/.test(f) ? 3 : /smoke2?\.test|perf\.test|browser\/fleet\.test|browser\/garage(-\d)?\.test/.test(f) ? 2 : 1) * LIMIT, SLOW * secs(f) * 1000) / 60000) * 60000;   // (the memory test: three times; in whole minutes)
 // every minute without a word, the tests still running and how long (a hung one is seen before its limit); TEST_UTRIP: s, 0 = never
+// (quiet: the heartbeat also says the last line a running test wrote, so a job cancelled from outside still shows where its test stood)
+const zadnja = (out) => { if (!out || !out.length) return ''; const l = Buffer.concat(out.slice(-8)).toString('utf8').split('\n').map(x => x.trim()).filter(Boolean).pop(); return l ? ` (zadnja: ${l.slice(0, 160)})` : ''; };
 const BEAT = (process.env.TEST_UTRIP != null ? +process.env.TEST_UTRIP : 60) * 1000;
 
 // --related keeps what passed (4. 12. 2026, »test:related pade na časovni omejitvi«: a session's command stops after ~5-10 min, the run with
@@ -474,7 +480,7 @@ function run(i) {
   if (live) say(`\n### ${f}`);
   return new Promise((resolve) => {
     const ch = spawn(process.execPath, [path.join(__dirname, f)], { stdio: live ? ['ignore', 'inherit', 'inherit'] : ['ignore', 'pipe', 'pipe'], detached: true });
-    running.set(f, { ch, t0 });
+    running.set(f, { ch, t0, out });
     if (!live) { ch.stdout.on('data', d => out.push(d)); ch.stderr.on('data', d => out.push(d)); }
     let timedOut = false;
     const timer = setTimeout(() => { timedOut = true; killGroup(ch); }, LIMIT_OF(f));
@@ -488,7 +494,7 @@ function run(i) {
         const lines = text.split('\n').filter(l => l.trim() && !/^OK\b/.test(l)), fails = lines.filter(l => /\bFAIL\b/.test(l));
         say(`\n### ${f}`); for (const l of [...new Set([...fails.slice(0, 40), ...lines.slice(-15)])]) say(l);
       }
-      if (timedOut) say(`FAIL ${f}: stopped after ${LIMIT_OF(f) / 60000} min (TEST_TIMEOUT_MIN, TEST_SLOW)`);
+      if (timedOut) say(`FAIL ${f}: stopped after ${LIMIT_OF(f) / 60000} min (TEST_TIMEOUT_MIN, TEST_SLOW, TEST_MEJA_MIN)`);
       if (opt.quiet || !live) say(`${ok ? 'OK  ' : 'FAIL'} [${done}/${list.length}] ${f} (${s} s)`);   // (each test as it ends, not only at the end)
       results[i] = { f, ok, s, timedOut };
       if (ok && PREJ) PREJ.write(f, s);
@@ -520,7 +526,7 @@ process.on('exit', () => { for (const { ch } of running.values()) killGroup(ch);
   if (dolgi.length) say(`long: ${dolgi.map(f => `${f} ~${Math.round(secs(f) / 60)} min`).join(', ')} (on GitHub; a session's machine ~2x)`);
   if (PREJ) say(`passes kept in .git/test-related.json (code ${PREJ.tree}): stopped, the same command goes on where it stopped; --znova runs every test`);
   const beat = BEAT > 0 && setInterval(() => {
-    if (running.size && Date.now() - lastWord >= BEAT) say(`… ${sec(t00)} s: ${[...running].map(([f, { t0 }]) => `${f} ${sec(t0)} s`).join(', ')}`);
+    if (running.size && Date.now() - lastWord >= BEAT) say(`… ${sec(t00)} s: ${[...running].map(([f, { t0, out }]) => `${f} ${sec(t0)} s${zadnja(out)}`).join(', ')}`);
   }, Math.min(BEAT, 10000));
   // the longest first (SECS), so the run does not end on one long test alone; the browser tests at most BROWSER_JOBS at once, and the
   // ALONE ones only when nothing else runs
