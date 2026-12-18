@@ -18,6 +18,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Dodelava proge Seul po merilu (obzorje iz DEM, 13 krajev; P1011, O-28-6) | biketraveler | `dodelava/seoul-merilo` | #1731 | v delu 9. 12. |
 | Lusail: nočna razsvetljava; drogovi čakajo natančnejši vir (d8-lusail-drogovi) | biketraveler | dodelava/lusail-noc | #1653 | Ready for review 9. 12. |
 | Optimizacija po progah, nato izletna cona (8.–9. 12.) | partyslo | ob vpisu | ob vpisu | od 6. 12. |
+| Proge 3: zbirna 17 prog (spoj `main`, ponoven izvoz, lene skripte `js/data`) | partyslo | `zbirna/proge-3` | #788 | v delu 18. 12.; po spoju potreben `golden.yml`. |
 | Tapini: dodelava po merilu (zvoki okolja: podnebje, ptici kraja; P1001) | biketraveler | dodelava/tapini-merilo | #1727 | v delu 9. 12. |
 | Trki #608 (ločena seja Fable), do 15. 12. | partyslo | ob vpisu | #608 | v delu |
 | Buriram: dan dirke (UKAZ 15.55, `js/world-buriram-dan.js`) v PR partyslo | jure.kopac26 | `dodelava/buriram` | #1630 | privzeto B (srednje) po Matejevi odločitvi 9. 12. ob 17.35; čaka CI in Združevanje |
