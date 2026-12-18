@@ -6049,6 +6049,7 @@ const Garage3D = (function () {
   // (the ground's own: straight to 36 m, then away to the right) in the right lane; one catching a slower one pulls out to the left,
   // passes and comes back in; behind one it cannot pass it holds its gap. In the hall and the doorway as before (N25/N26): one after the
   // other, the one behind pushing the one ahead on)
+  const GLOD = 10;   // (h: m from the camera: a car driving away drawn in less from there on (its engine's and brakes' parts at once), goneStep)
   const ROADX = 36, ROADK = 0.011, GLANE = 1.45, GX0 = 12, zRoad = (x) => { const b = Math.max(x - ROADX, 0); return ROADK * b * b; }, slRoad = (x) => 2 * ROADK * Math.max(x - ROADX, 0);
   function gonePerf(cv) { const M = cv.M, pw = Core.PWR_MULT * M.kw * 1000 * 0.88 / M.mass, kD = Core.SW_DRAG * (M.cDrag || 0.42) / 0.42, vG = M.redline / (9.5493 * M.gears[M.gears.length - 1] * M.final) * M.rw;
     const gr = Math.min(M.gripF || 1, M.gripR || 1);
@@ -6084,7 +6085,16 @@ const Garage3D = (function () {
       if (!g.lit && g.t > 0.08) { g.lit = true; lamps(cv, 1, 0.5); }
       if (g.k && g.t < 0.25 && Math.random() < 0.35) puffSmoke(cv, 1, false);
       // (out through the door: no shadow of it and none of it in the floor's mirror from there on: a queue of ten within the draw calls)
-      if (!g.out && x0 + cv.bb.min.x > ROOM.x1 + 1) { g.out = true; shadowDirty = 2; cv.root.traverse(o => { if (o.isMesh || o.isSprite) { o.castShadow = false; if (o.layers.mask & 1) o.layers.set(NOREFL); else o.visible = false; } }); } }   // (its small bits, the main camera's only, not drawn out there)
+      if (!g.out && x0 + cv.bb.min.x > ROOM.x1 + 1) { g.out = true; shadowDirty = 2; cv.root.traverse(o => { if (o.isMesh || o.isSprite) { o.castShadow = false; if (o.layers.mask & 1) o.layers.set(NOREFL); else o.visible = false; } }); }   // (its small bits, the main camera's only, not drawn out there)
+      // (predaja 18. 12., h: LOD po razdalji: further than GLOD from the camera, what cannot be seen from there is not drawn: its tyres'
+      // patches, its underside's plate, the engine's and the brakes' parts (under the bonnet, behind the rims): fewer draws and vertices
+      // with a queue of cars on the road; a car driving away never comes back, so this is for good)
+      if (!g.lod0) { g.lod0 = true; const v = cv.v; cv.root.traverse(o => { if (o.isMesh && o !== v.body && o !== v.wf && o !== v.wr && o !== v.wm) o.castShadow = false; }); shadowDirty = 2;   // (only its body and wheels cast a shadow while it drives away)
+        for (const k of ['motor', 'zavore']) { const q = cv.parts[k]; if (q) { q.visible = false; for (const e of q.userData.extra || []) e.visible = false; } } }   // (its bonnet shut: at once)
+      if (!g.lod && g.out && camera.position.distanceTo(p) > GLOD) { g.lod = true; for (const o of [cv.contact, cv.under]) if (o) o.visible = false; }
+      // (h: never through the camera: the camera inside its box (or under 0.8 m from it), the car not drawn till it is past)
+      cv.root.updateMatrixWorld(); _gb.copy(cv.bb).applyMatrix4(cv.root.matrixWorld).expandByScalar(0.8);
+      const hid = _gb.containsPoint(camera.position); if (hid !== !!g.hid) { g.hid = hid; cv.root.visible = !hid; } }
     for (let i = GONE.length - 1; i >= 0; i--) { const g = GONE[i], cv = g.cv;
       if (g.x > 150 || (cv.root.position.x + cv.bb.min.x > ROOM.x1 + 0.5 && !GONE.keep && cv !== cur && !goneSeen(cv))) { GONE.splice(i, 1); lamps(cv, 0, 0); freeCar(cv); shadowDirty = 2; } }
   }
@@ -6884,6 +6894,9 @@ const Garage3D = (function () {
   // the show: el 'gume' or 'platisca', spec the car with the new part, o.src the regal's part ('rgl:NAME') or none (the trolleys)
   function* fitWheels(el, spec, o) {
     const cv = cur; if (!cv) return; FIT.n++; FIT.log.length = 0; const kind = el === 'gume' ? 'gume' : 'platisca', tyre = kind === 'gume', K = cv.kit;
+    // (predaja 18. 12.: usklajeno z izvlekom gum: the wheels pulled out 15 cm for the menu go back onto their hubs first (0,35 s), then the arms
+    // take them where they stand; the wheels' frames are read from them only after that)
+    for (let t = 0; WOUT.k > 0 && t < 1; ) t += yield;
     spawn(rglRestock());
     const pcs = o.src && RGL.pcs && RGL.pcs[o.src], regal = !!(pcs && pcs.length), bay = regal ? RGL.bays[pcs[0].bay] : null;
     const nw = makeCar(spec); nw.root.position.set(-30, 0, 0); tt.add(nw.root); renderer.compile(scene, camera);   // (its shaders made now: no stutter at the swap)
@@ -7979,6 +7992,7 @@ const Garage3D = (function () {
   function* fitQuick(el, spec) { tapMarkOff(); SFX.wrench(); yield* wait(0.8); show(spec); if (cur) sparkle(cur, 8); SFX.ping(1760); yield* wait(1.1); hud('done', { kind: el }); }
   function* fitPart(el, spec, o) {
     const cv = cur; if (!cv) return; if (!o.np) { FIT.n++; FIT.log.length = 0; }   // (o.np: the aero kit's wing after its lip, the same show on)
+    for (let t = 0; WOUT.k > 0 && t < 1; ) t += yield;   // (the wheels back in first, as in fitWheels)
     spawn(rglRestock());
     const pcs = o.src && o.src.startsWith('rgl:') && RGL.pcs && RGL.pcs[o.src], regal = !!(pcs && pcs.length && pcs[0].hs), di = !regal && o.src === 'drw:' + el ? DRW.els.indexOf(el) : -1;
     // (the exhaust goes on with the car up on the lift (its plan's plate): its place, the arms' ways and the camera planned as it will stand there)
