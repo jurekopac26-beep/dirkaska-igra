@@ -586,7 +586,7 @@
       45.6099761,
       24.614722
     ],
-    "start_opomba": "15. 11. 2026 premaknjen 502 m naprej (na ravnino za 2. serpentino); izhodišče x, z v js/tracks/balea.js je še stari start [45.6107785, 24.6144425], zato je tam start [21.8, 89.18]: po ponovnem zagonu z --zapisi ga nastavi na [0, 0]",
+    "izhodisce": [45.6107785, 24.6144425], "start_opomba": "15. 11. 2026 premaknjen 502 m naprej (na ravnino za 2. serpentino); izhodišče x, z v js/tracks/balea.js je še stari start [45.6107785, 24.6144425], zato je tam start [21.8, 89.18]: po ponovnem zagonu z --zapisi ga nastavi na [0, 0]",
     "cilj": [
       45.6042455,
       24.6137231
@@ -1350,6 +1350,14 @@
       [
         -16.7777521,
         179.3410636
+      ],
+      [
+        -16.7763967,
+        179.344177
+      ],
+      [
+        -16.7753724,
+        179.3459501
       ]
     ],
     "start": [
@@ -1357,11 +1365,12 @@
       179.3391367
     ],
     "cilj": [
-      -16.78005,
-      179.338
+      -16.7763967,
+      179.344177
     ],
     "zalet": 160,
     "po_cilju": 190,
+    "desetinka": true,
     "polsirina": 5,
     "gauss": 2.5,
     "visine": {
@@ -1410,6 +1419,14 @@
       [
         7.34515,
         134.49143
+      ],
+      [
+        7.34553,
+        134.48972
+      ],
+      [
+        7.34598,
+        134.48774
       ]
     ],
     "start": [
@@ -1417,8 +1434,8 @@
       134.50815
     ],
     "cilj": [
-      7.34454,
-      134.49476
+      7.34531,
+      134.49039
     ],
     "zalet": 160,
     "po_cilju": 190,
