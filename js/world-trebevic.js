@@ -92,6 +92,8 @@
   /* ---- the landmarks, after the rest of the road is built ---- */
   LOOK.extra = function ({ scen, out, excluded }) {
     const G = (x, z) => caGround(x, z), R = rng(LOOK.seed + 17);
+    // a box standing on the ground or on another box: no bottom face (it is never seen; the phone's vertices)
+    const gbox = (g, x, y, z, w, h, d, hd, col, top) => box(g, x, y, z, w, h, d, hd, col, top || null, true);
     const st = { views: 0, bob: 0, bridges: 0, side: 0, ruin: 0, quarry: 0, cliffs: 0 };
     const stone = [0.6, 0.58, 0.54], stoneT = [0.68, 0.66, 0.62], conc = [0.66, 0.66, 0.64], concT = [0.76, 0.76, 0.74], lime = [0.74, 0.73, 0.7];
     for (const [what, x, z, hd, sd, i] of marks) {
@@ -99,36 +101,36 @@
       if (what === 'view') {   // the viewpoint: a paved lay-by beside the road, a low wall of limestone blocks on its outer edge
         const yy = T.hy[i] - 0.25;
         for (let k = -3; k <= 3; k++) { const u = k * 1.6, px = x + c * u + nx * 4.4, pz = z + s * u + nz * 4.4, gy = Math.min(yy, G(px, pz));
-          box(g, px, gy - 0.6, pz, 1.7, yy - gy + 1.3, 0.5, hd, stone, stoneT); }
+          gbox(g, px, gy - 0.6, pz, 1.7, yy - gy + 1.3, 0.5, hd, stone, stoneT); }
         // the steel railing on the wall (its posts, the top rail) and two plain benches of planks facing the city below
         const rx = x + nx * 4.4, rz = z + nz * 4.4, ry = yy + 0.7, steel = [0.42, 0.44, 0.46];
-        for (let k = -5; k <= 5; k++) box(g, rx + c * k * 1.08, ry, rz + s * k * 1.08, 0.06, 0.95, 0.06, hd, steel);
+        for (let k = -5; k <= 5; k++) gbox(g, rx + c * k * 1.08, ry, rz + s * k * 1.08, 0.06, 0.95, 0.06, hd, steel);
         box(g, rx, ry + 0.9, rz, 11.2, 0.06, 0.06, hd, steel);
         for (const u of [-2.6, 2.6]) { const bx = x + c * u + nx * 2.8, bz = z + s * u + nz * 2.8;
-          box(g, bx, yy, bz, 1.8, 0.45, 0.42, hd, [0.5, 0.36, 0.22]); box(g, bx - nx * 0.22, yy + 0.45, bz - nz * 0.22, 1.8, 0.4, 0.06, hd, [0.5, 0.36, 0.22]); }
+          gbox(g, bx, yy, bz, 1.8, 0.45, 0.42, hd, [0.5, 0.36, 0.22]); gbox(g, bx - nx * 0.22, yy + 0.45, bz - nz * 0.22, 1.8, 0.4, 0.06, hd, [0.5, 0.36, 0.22]); }
         st.views++;
       }
       out.marks[what] = (out.marks[what] || 0) + 1;
     }
 
     // the side road under the double bend: a strip of old grey asphalt on the ground, from the road's verge down past the bridge
-    walk(SIDE, 2, (x, z, hd, len) => {
+    walk(SIDE, 4, (x, z, hd, len) => {
       if (roadDist(x, z) < 5.5) return;
-      const g = scen.get(x, z); box(g, x, G(x, z) - 0.1, z, len + 0.15, 0.16, 2.5, hd, vary([0.36, 0.36, 0.35], R, 0.04)); st.side++;
+      const g = scen.get(x, z); gbox(g, x, G(x, z) - 0.1, z, len + 0.15, 0.16, 2.5, hd, vary([0.36, 0.36, 0.35], R, 0.04)); st.side++;
     });
     // the bobsleigh track: a concrete trough (its floor, its two walls; the walls of the double bend higher, its outer wall tilted in), on the
     // ground of the forest, its pieces that cross the road's corridor left out. The double bend crosses the side road on its bridge: the
     // trough rises to BOB_UP over it on a solid concrete ramp each side, the span over the asphalt open
     const yX = G(BOB_X[0], BOB_X[1]);
-    for (const b of BOB) walk(b.pts, b.bank ? 0.75 : 3, (x, z, hd, len) => {
+    for (const b of BOB) walk(b.pts, b.bank ? 1.25 : 3, (x, z, hd, len0) => {
       if (roadDist(x, z) < 9 || excluded(x, z) && roadDist(x, z) < 14 && !b.bank) return;
-      const g = scen.get(x, z), c = Math.cos(hd), s = Math.sin(hd), wall = b.bank ? 1.6 : 0.9, dX = Math.hypot(x - BOB_X[0], z - BOB_X[1]);
+      const len = len0 + (b.bank ? 0.15 : 0), g = scen.get(x, z), c = Math.cos(hd), s = Math.sin(hd), wall = b.bank ? 1.6 : 0.9, dX = Math.hypot(x - BOB_X[0], z - BOB_X[1]);
       const gr = G(x, z), gy = b.bank && dX < 14 ? Math.max(gr, yX + BOB_UP * clamp((14 - dX) / 8, 0, 1)) : gr;
       if (gy > gr + 0.3) { const over = lineDist(SIDE, x, z) < 2.4;   // (the bridge: its deck over the side road, the ramps solid below)
-        if (!over) box(g, x, gr - 0.3, z, len + 0.05, gy - gr, 2.3, hd, vary(conc, R, 0.04), concT);
+        if (!over) gbox(g, x, gr - 0.3, z, len + 0.05, gy - gr, 2.3, hd, vary(conc, R, 0.04), concT);
         else { box(g, x, gy - 0.75, z, len + 0.05, 0.5, 2.3, hd, conc, concT); if (!st.bridges) st.bridges++; } }
-      box(g, x, gy - 0.3, z, len + 0.05, 0.45, 1.8, hd, conc, concT);
-      for (const q of [-1, 1]) box(g, x - s * q * 1.05, gy - 0.3, z + c * q * 1.05, len + 0.05, wall + 0.3 + (b.bank && q > 0 ? 0.5 : 0), 0.22, hd, vary(conc, R, 0.06), concT);
+      gbox(g, x, gy - 0.3, z, len + 0.05, 0.45, 1.8, hd, conc, concT);
+      for (const q of [-1, 1]) gbox(g, x - s * q * 1.05, gy - 0.3, z + c * q * 1.05, len + 0.05, wall + 0.3 + (b.bank && q > 0 ? 0.5 : 0), 0.22, hd, vary(conc, R, 0.06), concT);
       // the rounded lip along the top of the outer wall in the double bend, leaning in over the trough (the curve's overhang)
       if (b.bank) box(g, x - s * 0.85, gy + wall + 0.5, z + c * 0.85, len + 0.05, 0.2, 0.55, hd, conc, concT);
       st.bob++;
@@ -138,23 +140,23 @@
     walk(RUIN, 2.2, (x, z, hd, len) => {
       if (R() < 0.18) return;   // (the gaps of the fallen wall)
       const g = scen.get(x, z), gy = G(x, z), h = 1.2 + R() * 2.4 + (R() < 0.08 ? 2.5 : 0);
-      box(g, x, gy - 0.4, z, len + 0.1, h + 0.4, 1.1, hd, vary(stone, R, 0.1), stoneT); st.ruin++;
+      gbox(g, x, gy - 0.4, z, len + 0.1, h + 0.4, 1.1, hd, vary(stone, R, 0.1), stoneT); st.ruin++;
     });
 
     // the old quarry: its pale limestone face, blocks of different heights round the pit, a few loose blocks on its floor
     walk(QUARRY, 3, (x, z, hd, len) => {
       const g = scen.get(x, z), gy = G(x, z), h = 3 + R() * 6;
-      box(g, x, gy - 1, z, len + 0.6, h + 1, 2.4 + R() * 2, hd + (R() - 0.5) * 0.3, vary(lime, R, 0.08), vary([0.56, 0.6, 0.48], R, 0.08)); st.quarry++;
+      gbox(g, x, gy - 1, z, len + 0.6, h + 1, 2.4 + R() * 2, hd + (R() - 0.5) * 0.3, vary(lime, R, 0.08), vary([0.56, 0.6, 0.48], R, 0.08)); st.quarry++;
     });
     { const cx = 548, cz = 1041, g = scen.get(cx, cz);
       for (let k = 0; k < 7; k++) { const a = R() * TAU, r = R() * 12, x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r, w = 0.8 + R() * 1.6;
-        box(g, x, G(x, z) - 0.2, z, w, w * (0.6 + R() * 0.5), w * (0.7 + R() * 0.6), R() * TAU, vary(lime, R, 0.1)); } }
+        gbox(g, x, G(x, z) - 0.2, z, w, w * (0.6 + R() * 0.5), w * (0.7 + R() * 0.6), R() * TAU, vary(lime, R, 0.1)); } }
     // the cliffs of Pitine stijene: grey limestone outcrops along OpenStreetMap's lines, set into the slope, within ~60 m of the road and
     // not on its verge (9 m from its centre)
     for (const pts of CLIFFS) walk(pts, 6, (x, z, hd, len) => {
       const d = roadDist(x, z); if (d < 9 || d > 60 || R() < 0.2) return;
       const g = scen.get(x, z), gy = G(x, z), h = 1.5 + R() * 3.5;
-      box(g, x, gy - 2.5, z, len * 0.8 + 1 + R() * 2, h + 2.5, 1.8 + R() * 2.2, hd + (R() - 0.5) * 0.5, vary(lime, R, 0.09), vary([0.62, 0.63, 0.58], R, 0.08)); st.cliffs++;
+      gbox(g, x, gy - 2.5, z, len * 0.8 + 1 + R() * 2, h + 2.5, 1.8 + R() * 2.2, hd + (R() - 0.5) * 0.5, vary(lime, R, 0.09), vary([0.62, 0.63, 0.58], R, 0.08)); st.cliffs++;
     });
     out.trebevic = st;   // (what was built: the tests)
   };
