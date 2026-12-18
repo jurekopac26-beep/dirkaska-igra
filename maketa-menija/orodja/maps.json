@@ -252,6 +252,7 @@
 ["luanda", "top", "top-luanda", {"W": 824, "H": 620, "wet": true}],
 ["lusail", "top", "top-lusail", {"W": 1100, "H": 830, "wet": true, "pad": 1.0}],
 ["mapileng", "top", "top-mapileng", {"W": 824, "H": 620, "wet": true}],
+ ["tapini", "top", "top-tapini", {"W": 824, "H": 620, "wet": true}],
  [
   "sani",
   "top",
