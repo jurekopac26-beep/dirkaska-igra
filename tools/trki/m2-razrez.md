@@ -62,6 +62,8 @@ Orodja v `tools/trki/` (z zbirne veje znak za znakom; brskalniška, tečejo prek
 
 Node: `trki`, `poskodbe`, `debris`, `shards`, `deli`, `golden` zeleni lokalno (8. 12., `1114f0df`); `golden.json` ostane kot na M1 (jedro M2 ne spremeni zapisanega stanja dirk). Brskalniški (`poskodbe`, `sled-zapah`, `crash`, `perf` …) tečejo v CI, ko PR ni več osnutek; lokalni `test:related` se v 25 min ni iztekel.
 
+`crash.test`, »streha Goljata« (18. 12.): test strešnega polja je prišel z zbirne veje, kjer je jedro že imelo O-1-8 (`roof0` privzeto 0); na jedru M2 (`roofOf` od 40 %) Goljatova streha po stiku s tlemi pride do 77 % meje (z `roof0` 0 do 89 %, izmerjeno), lahka udarca za njim dodata po ~1,5 mm (2 in 1 na milimeter povprečja). V pasu 70–88 % test zato od lahkega udarca zahteva 1 mm, od močnega in stika 1,5 mm; izris in jedro nespremenjena, na `main` točka ne pada. Ko pride O-1-8 v jedro, velja spet opis zbirne veje.
+
 ## Za M3
 
 ## Odprti dvomi
