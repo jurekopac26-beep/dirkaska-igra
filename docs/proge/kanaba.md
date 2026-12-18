@@ -10,6 +10,7 @@ Cesta Kabale–Kisoro čez prelaz Kanaba v gorovju Kigezi na jugozahodu Ugande, 
 - **Policija**: beg pred policijo (generične patrulje z napisom POLICE, brez imena ali znaka katere koli službe); v rezultatih »Do Kisora v …«.
 - **Imena pod uro**: Kotanja, Prelaz Kanaba · 2.343 m, Razgledišče na Virunge in Serpentina 1 (najostrejši ovinek, ~174°, ~640 m pred ciljem); komentator ima svoje stavke ob startu, prelazu, serpentini in cilju. V angleščini *The Dip*, *Kanaba Gap*, *Virunga Viewpoint* (`js/lang.js`).
 - **Oblika in višine**: sredinska črta je iz OpenStreetMap (`highway=primary`, zglajena). Cesta je v igri široka 9 m (prava ~7 m). Višine so iz Copernicus DEM GLO-30, očiščene (drseča mediana, glajenje); ker gre cesta gor in dol, je profil samo obrezan, ne prisiljen navzgor (`"gor": false` v `tools/proga/proge.json`, novo stikalo v `tools/proga/proga.py`).
+- **Izletna cona** (pravilo iz `CLAUDE.md`, izmera 2. 12. 2026; merilo v `docs/proge-po-drzavah.md`, »Izletna cona«): pregrade do 3 m od roba asfalta ni nikjer, **0 %** dolžine dirke (5,0 km), na obeh straneh tudi 0 %; pravilo je izpolnjeno. V igri (meja, ob kateri se avto ustavi, `T.bl`/`T.br` manj polovica širine asfalta, na vsakih 5 m) je pas ob asfaltu najmanj 3,4 m, povprečno 7,7 m levo in 8,1 m desno, največ 11,5 m. Na 57 % dolžine je na ožji strani 3,4–4 m (jeklena ograja, kjer teren pada), na 43 % je na obeh straneh širši od 4 m. Po odsekih po 500 m je povprečje 5,5–10,3 m; najožji sta levo 1–1,5 km in 2,5–3 km (povprečno 5,5 m). Kioski v vasi Kanaba stojijo za ograjo. Po OpenStreetMap (© sodelavci OpenStreetMap, ODbL 1.0; cesta Kisoro–Kabale, `highway=primary`, sredinska črta igre je na 98 % dolžine do 5 m od nje; polovica prave ceste 3,5 m): ob dirki je 26 stavb do 60 m od ceste, nobena ni do 3 m od roba prave ceste. Najbližja je hiša v vasi Kanaba (~3,8 m pri ~2,44 km), naslednji dve ~5,8 m in ~6 m (2,40 in 2,47 km). Ograj, zidov, pečin in pregrad OpenStreetMap ob progi nima (`barrier`, `natural=cliff`, `man_made` ob cesti: nič). Višine terena: Copernicus DEM GLO-30.
 
 Okolica (skupna okolica prelazov `buildPrelaz` v `js/world-prelaz.js` z videzom `PL_LOOK.kanaba`):
 
@@ -17,14 +18,14 @@ Okolica (skupna okolica prelazov `buildPrelaz` v `js/world-prelaz.js` z videzom 
 - **Drevesa** (`js/world-kanaba.js`): v gozdnem rezervatu Echuya (meja iz OpenStreetMap; prvi del proge do ~2,6 km) gorski gozd z drevesi širokih krošenj (Hagenia, Rapanea) in gostimi šopi gorskega bambusa (*Arundinaria alpina*, približno tretjina gozda); zunaj rezervata, na kmetijah zahodnega pobočja, nasadi evkaliptusov (štirje od petih) in črne akacije ter nekaj samotnih dreves med polji. Smrek ni; dreves ni več kot prej (nasadi so za desetino redkejši, ker je nekaj grmov med polji zdaj samotnih dreves).
 - **Hiše**: obrisi iz OpenStreetMap ob cesti, generične, s pločevinastimi strehami (sive in rjave); brez imen in napisov.
 - **Obzorje**: onstran pasu ob cesti pravi teren ~9 km naokoli (Copernicus DEM, mreža 250 m).
-- **Cesta**: bela prekinjena sredinska črta (v ostrih ovinkih neprekinjena), rumene robne črte, jeklene varnostne ograje, kjer teren pada; obrabljen asfalt z rdečim prahom ob robu (`world-cesta.js`, vrstica `kanaba`).
+- **Cesta**: rumena prekinjena sredinska črta (v ostrih ovinkih neprekinjena), bele robne črte (po priročniku ministrstva *Traffic Signs Manual*, zv. 1, julij 2004: ločilne črte M01–M03 rumene, robna črta M21 bela; odločitev #1627), jeklene varnostne ograje, kjer teren pada; obrabljen asfalt z rdečim prahom ob robu (`world-cesta.js`, vrstica `kanaba`).
 - **Padec čez rob**: ograja (vidna ali nevidna) zadrži vsak avto na cesti (padec čez rob je samo na Killarju).
-- **Živali**: nekaj tropov drobnice s pastirjem ob cesti.
+- **Živali**: nekaj tropov drobnice s pastirjem ob cesti; v gozdu modre opice, gvereze in babuni (gl. »Narejeno 9. 12.«).
 - **Dirka**: start z lučmi, kontrolne točke, cilj z rjavo tablo KANABA, transparent KIGEZI / KANABA GAP · 2343 M (samo zemljepisna imena), redki gledalci.
 
 ## Negotovo
 
-- **Črte na cesti**: pravila Ugande (bela sredinska, rumeni robni črti, `'Uganda'` v `js/world-cesta.js`) niso preverjena s fotografijami z istega mesta (Wikimedia Commons in Mapillary iz okolja seje nista dosegljiva).
+- **Črte na cesti**: pravila Ugande (rumena sredinska, beli robni črti po priročniku 2004, `'Uganda'` v `js/world-cesta.js`; dolžina črtic 3 m / 6 m je mestna vrednost iz izvlečka) niso preverjena s fotografijami z istega mesta (Wikimedia Commons in Mapillary iz okolja seje nista dosegljiva).
 - **Drevesa**: vrste so iz besedilnih virov (`README.md`, »Zasluge«), njihovi deleži so ocenjeni; drevesa so generična, razporejena po rabi tal, ne po resničnih legah. Slike pred in po: `docs/slike/kanaba/`.
 
 Podatke proge pripravi `tools/proga/proga.py` (`python3 tools/proga/proga.py kanaba --zapisi`, nastavitve v `tools/proga/proge.json`). Vire glej v `README.md` pod »Zasluge«.
@@ -40,6 +41,35 @@ Narejeno (O-28-16, 28. 11. 2026):
 - **Razgledišče**: po OSM (vozlišče 8537010017, `tourism=viewpoint`) stoji v vasi pri d ≈ 2424, 11 m od osi ceste. Ime `Razgledišče na Virunge` je prestavljeno z d 2600 na d 2424, za odbojno ograjo je izravnana peščena ploščad z leseno ograjo in klopjo (brez daljnogleda in table: nista v viru). Vrstni red imen je zdaj prelaz (d 2340, vrh ceste) → razgledišče (d 2424) → `Vas Kanaba` (d 2490, pri OSM tabli kraja, d 2484).
 - **Terase**: njive po ESA WorldCover 2021 (razred 40, celice 20 m do 190 m od ceste; 241 celic, največ pri d 2200–2700 in 4200–5400) so narisane kot terase po plastnicah višinskega modela (travnata brežina in raven pas na 2,4 m višine; pas je globok ~60 % koraka do naslednje plastnice), vsaka parcela v svoji barvi. Pašniki (WorldCover: travinje, npr. d 2900–3600) ostanejo, kot so. Terasirane njive sledijo opisu pokrajine Kigezi (OSM teras nima); **odločitev Mateja 30. 11.: »Terase iz DEM + WorldCover«**.
 - **Hiše vasi**: vse stavbe OSM ob cesti so že v podatkih proge (63 do 130 m od ceste, 37 v vasi); skupni graditelj izpusti samo tiste na cestišču, zato dodatnih ni.
-- **Odprto**: obcestje zunaj vasi (kamni, jarki) – tla ob cesti ureja #1137, stranske ceste in poti #1018 (OSM poti 841185883, 1249344225, 1249344227, 1281978708), zato tu niso dodane.
+Narejeno (5. 12. 2026):
+- **Poti in kolovozi** (`js/world-kanaba-obcestje.js`): 7 poti OSM, ki se stikajo s cesto in jih proga še ni imela (prebrano prek OSM API 5. 12. 2026): steze 1249344224 (d ≈ 639), 1249344227 (d ≈ 1432), 1281978712 (d ≈ 3971), 1281978714 (d ≈ 4368), 1281978710 (d ≈ 4757), kolovoz 1284644179 (`unclassified`, `unpaved`, d ≈ 4545) in neasfaltirana cesta 841185883 (`tertiary`, `unpaved`, križišče v vasi pri d ≈ 2382). Narisane kot trakovi rdeče zemlje (laterit) do ~60 m od ceste, konec se zoži v 6 m; kjer stoji ograja, se trak začne za njo. Samo videz (celice v kosih pokrajine, brez novih klicev risanja, ~5,7 tisoč oglišč); `def.sideRoads`, fizika in vožnja nespremenjeni. Drevesa, grmi in kamni so umaknjeni s poti (samo za črto znakov, bar + 1,6 m). Ceste 1249344225 in 1280824562 sta že `def.sideRoads`.
+- **Približki**: širine niso na zemljevidu: steza 1,5 m, kolovoz 3,5 m, cesta 5 m.
+- **Odprto**: #1137 in #1018 sta zaprta brez združitve; kamni in jarki ob cesti zunaj vasi ostanejo, kot jih nariše skupni graditelj.
+
+Narejeno (7. 12. 2026):
+- **Mokrišče ob startu** (`js/world-kanaba-obcestje.js`, `layMarsh`): OSM pot 1284644176 (`natural=wetland`, `wetland=marsh`, močvirje v gozdu Echuya, ~5,8 km²) je levo od ceste 37–60 m od osi na prvih ~240 m dirke. Narisano kot olivno-slamnate zaplate šaša na tleh, posamezne temne lužice in šopi trave (celice 3 m do 110 m od ceste, 4 m za ograjo); drevesa se v njem redčijo. Videz izhaja iz pomena oznake, ne iz fotografije. Brez novih klicev risanja (~27 tisoč oglišč). Druga jezera s ceste niso vidna (gl. zgoraj), zato je to edina vodna površina ob progi.
+- Slike: `docs/slike/kanaba/mokrisce-od-zgoraj-pred-po.webp`, `mokrisce-170m-pred-po.webp`.
+
+Pregled (8. 12. 2026, OSM API, okvir 1,262–1,243° J, 29,775–29,805° V):
+- Ob progi (do 120 m) OSM nima jarkov (`waterway=ditch`/`drain`), ležečih policajev, postajališč, prehodov ali ograj: trgovinice in razgledišče so že v igri; kamp v vasi (vozlišče 8273273223, d ≈ 2374) je samo točka brez obrisa in videza, zato ga ni. Drugo mokrišče (w1282364844) ter zajetja vode in cerkev v kraju Kagano so 300–700 m od proge, s ceste niso vidni. Kamni in jarki zunaj vasi zato ostanejo, kot jih nariše skupni graditelj.
+
+Narejeno (9. 12. 2026, partyslo):
+- **Živali v gozdu** (`zivali` v `js/tracks/kanaba.js`, skupni `World.life` v `js/world-zivali.js`): na jasah v gozdu ob cesti modre opice (sive, temen obraz), gvereze (črne z belim plaščem in belim repom) in mala skupina babunov, kot jih naštevajo popis biotske raznovrstnosti Echuye 2015 in poročila o rezervatu (velikih sesalcev je malo, zato ni antilop). Predmeti na jasah: ležeči panji iz debla ali bambusa pod slamnato streho (čebelarjenje okoli Echuye), kup drv in štori (nabiranje drv in sekanje drogov). Samo v gozdu, ne na poljih (`open` ni nastavljen); na pašnikih ostanejo tropi drobnice s pastirjem.
+- Vrste so iz besedilnih virov (`README.md`, »Zasluge«); modela gvereze in panja sta nova in generična.
+- **Zvok** (`js/sfx-okolje.js`, `PLACE` in `VAS`): zvoki okolja so prej računali z zmerno širino (45°, 253 m), zdaj s pravo lego starta (1,2573° J, 2.313 m): nad ~2.200 m ni škržatov, črički so tišji, veter se okrepi na odprtem prelazu in terasah (od ~2,36 km). Vas Kanaba (d 2370–2485, kioski in 37 hiš) in trije zaselki (2,74, 3,99, 4,67 km) iz stavb proge; do 600 m od ceste OSM nima cerkve (prebrano 9. 12. 2026, OSM API), zato zvonov ni (najbližja, 279 m za ciljem, je zunaj proge). Pasovi: `node tools/zvoki-pasovi.mjs kanaba`.
+
+Narejeno (9. 12. 2026, partyslo, popoldne):
+- **Prelet proge** (`fly` v `js/tracks/kanaba.js`, skupni `Render.pkFly` kot na Pikes Peaku in Katu-Jaryku): pred svežim kronometrom kamera preleti cesto od starta do cilja in se ustavi pri Kotanji (d 880), prelazu Kanaba (d 2340, vrh ceste) in vasi Kanaba (d 2490); napisi z višino iz `alt` in profila. Razgledišče (d 2424) je med prelazom in vasjo preblizu obema za svoj napis. Samo kamera pred lučmi; dirke, fizike in sveta ne spremeni.
+- **Vreme**: verjetnost dežja (`rainP`) ostane privzeta (0,35): javni podnebni viri za Kabale in Kisoro iz okolja seje niso bili dosegljivi, zato vrednosti po viru ni.
 
 - **Izletna cona** (izmerjeno v igri 2. 12. 2026: `node tools/izletna-cona.js kanaba`): pregrada do 3 m od roba asfalta na 0 % dolžine (v igri povprečno 7,8 m od roba): izletna cona je.
+
+## Dan dirke (9. 12. 2026)
+
+Cesta je zaprta za en dan dirke (`js/world-kanaba-dan.js`, ovija `PL_LOOK.kanaba.extra` za obcestjem; raziskava in viri: [kanaba-dan-dirke.md](kanaba-dan-dirke.md)).
+- **Viri**: javni smernici za varnost relijev (2021, 2026) in ugandska časopisna poročila o relijih in zaporah ceste Kabale–Kisoro (samo opis dejstev, `README.md`, »Zasluge«). Dirke na tej cesti v virih ni.
+- **Kaj stoji ob cesti**: zapora pred startom in za ciljem (kovinski kozli, rdeče-beli sodi), bel policijski pikap z modrim pasom, bel rešilec z rdečim pasom brez znakov (start, Vas Kanaba, cilj), redarji v oranžnih in rumenih jopičih z gasilnim aparatom, rdeče-beli trak na evkaliptovih kolih, enobarvni šotori brez napisov, varnostni avto z zvočniki; v C še minibusi ekip, boda-bode pri vasi in nekaj majhnih skupin gledalcev.
+- **Odločitev** (kartica `dd-kanaba`, `docs/vprasanja.md`): **C** (9. 12. 2026); `?dan=A|B|C` za ogled, `?dan=0` izklopi. Vse statično v kosih pokrajine, brez novih klicev risanja (216 klicev, 608 tisoč oglišč; meja 271 in 789 tisoč). Slike: `docs/slike/kanaba-dan-dirke/`.
+- **Prevodi**: dan dirke nima napisov ne imen, zato v `js/lang.js` ni novih nizov.
+- **Negotovo**: slike vozil in opreme z istega kraja niso bile dosegljive (Wikimedia Commons zavrnjen v okolju seje); barve policije in rešilca so po besedilnih opisih.
+- **Odprto** (A/B/C v kartici `dd-kanaba`): barva traku, vrsta varnostnega avta, barva rešilca; privzeto ostane, kot je.

@@ -123,12 +123,14 @@
     const sk = T.def.sk || {}, WATER = polys(sk.lakes).concat(polys(sk.wet));
     const latK = (x, z) => P && P.n5 ? Math.min(1, Math.max(0, (P.n5(x * 0.4 + 260, z * 0.4 - 410) - 0.55) / 0.25)) : 0;
     const ok = (x, z) => { const c = nrLC(x, z); return (c === 0 || c === 2) && !inAny(WATER, x, z, 3); };
+    // (the dry season, js/world-realizem9.js: the grass and the paddies in the satellite's yellowed hue, the laterite as it is)
+    const H = World.buriramHooks, D = H && typeof H.dry === 'function' ? H.dry() : null, dry = (c, f) => (D ? D.tint(c, f) : c);
     return walk(ctx, 41201, ok, (x, z, o, R, far) => {
       const c = nrLC(x, z), r = R();
       if (c === 2) { if (o < 8) return null;   // (the paddies' tones only out where the look's colMod paints the paddies)
-        return r < 0.38 ? BR.rice(R) : r < 0.66 ? BR.gold(R) : r < 0.86 ? BR.stub(R) : BR.field(R); }
+        return dry(r < 0.38 ? BR.rice(R) : r < 0.66 ? BR.gold(R) : r < 0.86 ? BR.stub(R) : BR.field(R), true); }
       const l = latK(x, z); if (r < 0.02 + 0.12 * l) return BR.lat(R);
-      return r < 0.22 + 0.2 * l ? BR.dry(R) : BR.lawn(R);
+      return dry(r < 0.22 + 0.2 * l ? BR.dry(R) : BR.lawn(R));
     }, null, 0.4, 0.4);   // (sparser than Biķernieki's: the busiest place's vertices within the budget)
   });
 })();
