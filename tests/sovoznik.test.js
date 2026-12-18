@@ -16,7 +16,7 @@ let bad = 0, n = 0;
 const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
 
 // 1. the roads: the 15 of the plan (Pikes Peak twice: tarmac and gravel) but those since moved to the test tracks (one track a country,
-// the user's choices of 5 and 6. 11. 2026: Vršič #394, Mount Buller and Sani #379; frozen until deleted), a new road on its own; no test
+// the user's choices of 5 and 6. 11. 2026: Vršič #394, Mount Buller and Sani #379; frozen, as if deleted, O-28-56), a new road on its own; no test
 // track, no road of the USA but Pikes Peak
 const PLAN = ['tianmen', 'iroha', 'sani', 'rastro', 'vrsic', 'mountbuller', 'caracoles', 'medvode', 'chapman', 'hotham', 'greatalpine', 'harju', 'ouninpohja', 'katu', 'pikes', 'pikesg'];
 const ROADS = PLAN.filter(id => { const d = C.TRACKS.find(x => x.id === id); return d && !d.test; });
@@ -25,7 +25,7 @@ const roads = C.TRACKS.filter(d => C.codrvRoad(d));
 {
   const ids = roads.map(d => d.id);
   check('roads: every real open road of the plan, none a test track, none of the USA but Pikes Peak, no circuit',
-    ROADS.length >= 9 && ROADS.every(id => ids.includes(id)) && roads.every(d => d.open && !d.test) && !ids.some(id => US.includes(id)) && !C.codrvRoad(C.TRACKS.find(d => !d.open)),
+    ROADS.length >= 8 && ROADS.every(id => ids.includes(id)) && roads.every(d => d.open && !d.test) && !ids.some(id => US.includes(id)) && !C.codrvRoad(C.TRACKS.find(d => !d.open)),
     `${ids.length}: ${ids.join(' ')}${ROADS.length < PLAN.length ? ' (of the plan now test tracks: ' + PLAN.filter(id => !ROADS.includes(id)).join(' ') + ')' : ''}`);
 }
 
@@ -103,21 +103,7 @@ check('time: the notes of a road worked out in under 60 ms (once at the start of
     `flat ${flat.length}; 5 m ${h5.map(c => Math.round(c.s - T0.startS) + ' "' + c.text + '"')}; 8.5 m ${h8.map(c => '"' + c.text + '"')}; 12 m ${h12.map(c => '"' + c.text + '"')}`);
 }
 
-// 6. the roundabouts (def.rings, Medvode): each one in the run read once, by its exit
-{
-  const T = new C.Track(C.TRACKS.find(d => d.id === 'medvode')), N = T.paceNotes();
-  const rings = T.hudSigns().filter(g => g.kind === 'ring' && g.s0 >= T.startS && g.s0 < T.finishS), read = N.reduce((a, c) => a + c.toks.filter(w => w === 'ring').length, 0);
-  const exits = N.flatMap(c => c.toks.map((w, i) => w === 'ring' ? c.toks[i + 1] : null).filter(Boolean));
-  check('Medvode: every roundabout of the run read once, by its exit (straight, left, right)', rings.length > 0 && read === rings.length && exits.every(x => ['straight', 'L', 'R'].includes(x)),
-    `${rings.length} roundabouts, ${read} read: ${exits.join(' ')}`);
-  // a second roundabout 10 m after the first of the run (the same ring, its centre on the road further on): both read, one after the other
-  const def = T.def, g = rings[0], r0 = def.rings.reduce((a, r) => !a || Math.abs(T.startS + r.d - g.s0) < Math.abs(T.startS + a.d - g.s0) ? r : a, null);
-  const sc = g.s1 + 10 + r0.r + (r0.hw || 3) + 8, i = T.idx(sc), T2 = new C.Track(Object.assign({}, def, { rings: def.rings.concat([Object.assign({}, r0, { c: [T.px[i], T.pz[i]], d: sc - T.startS })]) }));
-  const rings2 = T2.hudSigns().filter(x => x.kind === 'ring' && x.s0 >= T2.startS && x.s0 < T2.finishS), N2 = T2.paceNotes(), read2 = N2.reduce((a, c) => a + c.toks.filter(w => w === 'ring').length, 0);
-  const gap = rings2.length === rings.length + 1 ? Math.round(rings2[1].s0 - rings2[0].s1) : null;
-  check('Medvode: two roundabouts close by (under 15 m between them), both read', gap !== null && gap < 15 && read2 === rings2.length,
-    `${rings2.length} roundabouts (${gap} m between the first two), ${read2} read: ${N2.filter(c => c.toks.includes('ring')).map(c => '"' + c.text + '"').slice(0, 2).join(' ')}`);
-}
+// 6. (the roundabouts: only frozen Medvode had def.rings, O-28-56: as if deleted; its checks left with it.)
 
 // 7. a stage's own notes (def.notes, Harju: its chicanes): a note over its first hairpin in the co-driver's words read in its place (a
 // digit as a grade); one with a word he does not have or that is no note's start: not read, the hairpin stays

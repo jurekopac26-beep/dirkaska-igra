@@ -1,5 +1,5 @@
 // A championship over the internet: three browser pages play three phones in a private room (Ana the host, Bor and Cvet). The host
-// switches Prvenstvo on and lists its two races (Jezero Ring, then Riviera, one lap each); the friends see the list. After the first race
+// switches Prvenstvo on and lists its two races (Silkeborg, then Kågeröd, one lap each); the friends see the list. After the first race
 // every page shows the standings under the results (25, 18, 15 by the finishing order); back in the room the standings, the next track
 // (chosen for the host, the track list locked) and "Začni dirko 2/2". Cvet leaves the room: the points stay, marked odšel. After the
 // second race (Ana and Bor) the final standings with the champion; the host can start a new championship (the points back to nothing).
@@ -33,16 +33,16 @@ try {
   await until(A.page, () => { const n = window.__game.net; return n && n.players.length === 3; });
   for (const p of pages.slice(1)) await until(p, () => { const n = window.__game.net; return !!(n && n.players.length === 3 && n.synced); });
 
-  // 2. the championship: on, Jezero Ring and Riviera, one lap; the friends see its list
+  // 2. the championship: on, Silkeborg and Kågeröd, one lap; the friends see its list
   // (both are test tracks, behind NEUPORABNO: the host's choice lists only the real tracks and the game's own, so every page's select gets the two
   // by hand, as the list of every track had them before; the game takes any track that races (netTracks), the list of the choice is only its offer)
-  for (const p of pages) await p.evaluate(() => { const t = document.getElementById('on-track'); for (const [id, nm] of [['jezero', 'Jezero Ring'], ['riviera', 'Riviera, Francija']]) if (![...t.options].some(o => o.value === id)) t.add(new Option(nm, id)); });
+  for (const p of pages) await p.evaluate(() => { const t = document.getElementById('on-track'); for (const [id, nm] of [['silkeborg', 'Silkeborg, Danska'], ['kagerod', 'Kågeröd, Švedska']]) if (![...t.options].some(o => o.value === id)) t.add(new Option(nm, id)); });
   await A.page.evaluate(() => { const g = window.__game, t = document.getElementById('on-track'), l = document.getElementById('on-laps');
-    t.value = 'jezero'; t.dispatchEvent(new Event('change')); l.value = '1'; l.dispatchEvent(new Event('change'));
-    g.onAction('net-ch-on'); t.value = 'riviera'; t.dispatchEvent(new Event('change')); g.onAction('net-ch-add');
-    l.value = '1'; l.dispatchEvent(new Event('change')); });   // (choosing Riviera for the list set its own 4 laps: one lap again, for both races)
+    t.value = 'silkeborg'; t.dispatchEvent(new Event('change')); l.value = '1'; l.dispatchEvent(new Event('change'));
+    g.onAction('net-ch-on'); t.value = 'kagerod'; t.dispatchEvent(new Event('change')); g.onAction('net-ch-add');
+    l.value = '1'; l.dispatchEvent(new Event('change')); });   // (choosing Kågeröd for the list set its own 4 laps: one lap again, for both races)
   const lists = await Promise.all(pages.map(p => until(p, () => { const li = [...document.querySelectorAll('#on-ch .on-ch-tracks li')].map(e => e.firstChild.textContent.trim()); return li.length === 2 ? { li, go: document.getElementById('on-go').textContent, row: !document.getElementById('on-chrow').classList.contains('off') } : null; }, null, 20000)));
-  T.check('the championship on: Jezero Ring, then Riviera, on every page; the host\'s button "Začni dirko 1/2"', lists.every(x => x.li.join() === 'Jezero Ring,Riviera, Francija' && x.row) && lists[0].go === 'Začni dirko 1/2', JSON.stringify(lists));
+  T.check('the championship on: Silkeborg, then Kågeröd, on every page; the host\'s button "Začni dirko 1/2"', lists.every(x => x.li.join() === 'Silkeborg, Danska,Kågeröd, Švedska' && x.row) && lists[0].go === 'Začni dirko 1/2', JSON.stringify(lists));
 
   // 3. the first race: everyone on autopilot in real time; the standings under the results on every page
   // (stuck or the wrong way more than 3 s in the race: put back on the road, like a player tapping Na progo. The autopilot has no reverse
@@ -60,15 +60,15 @@ try {
   const res1 = await Promise.all(pages.map(p => until(p, () => { const el = document.getElementById('res-ch'); return document.getElementById('s-results').classList.contains('show') && !el.classList.contains('off') && /po 1\. dirki od 2/.test(el.textContent)
     ? { head: el.querySelector('.ltab-h').textContent, rows: [...el.querySelectorAll('tbody tr')].map(r => r.innerText.replace(/\s+/g, ' ').trim()), race: [...document.querySelectorAll('#res-table tbody tr')].map(r => r.children[1].textContent.replace(' (ti)', '')) } : null; }, null, 240000).catch(async e => { throw new Error(String(e.message || e).split('\n')[0] + ' — ' + JSON.stringify(await Promise.all(pages.map(where)))); })));
   const pts = (r) => r.rows.map(t => +t.split(' ').filter(w => /^\d+$/.test(w))[1]);
-  T.check('after the first race (Jezero Ring): the standings under the results on every page, 25, 18, 15 by the finishing order; Ana\'s KOZOROG TC on every page as itself (its kit body)', tr1 === 'jezero' && res1.every(r => r.rows.length === 3 && pts(r).join() === '25,18,15') && res1.every(r => r.race.join() === res1[0].race.join()) &&
+  T.check('after the first race (Silkeborg): the standings under the results on every page, 25, 18, 15 by the finishing order; Ana\'s KOZOROG TC on every page as itself (its kit body)', tr1 === 'silkeborg' && res1.every(r => r.rows.length === 3 && pts(r).join() === '25,18,15') && res1.every(r => r.race.join() === res1[0].race.join()) &&
     kit1.every(k => k === 'kozorog:kit'), JSON.stringify({ res1, kit1, put: await Promise.all(pages.map(p => p.evaluate(() => window.__put))) }));   // (put: Na progo on each page)
 
-  // 4. back in the room: the standings, the next track (Riviera, chosen, locked), "Začni dirko 2/2"
+  // 4. back in the room: the standings, the next track (Kågeröd, chosen, locked), "Začni dirko 2/2"
   for (const p of pages) await p.evaluate(() => window.__game.onAction('net-room'));
   await until(A.page, () => !document.getElementById('on-go').disabled, null, 30000);
   const room = await Promise.all(pages.map(p => until(p, () => { const el = document.getElementById('on-ch'), nx = el.querySelector('li.next'); return nx ? { next: nx.firstChild.textContent.trim(), done: el.querySelectorAll('li.done').length, rows: el.querySelectorAll('tbody tr').length,
     track: document.getElementById('on-track').value, locked: document.getElementById('on-track').disabled, go: document.getElementById('on-go').textContent } : null; }, null, 20000)));
-  T.check('back in the room: the standings, Riviera next (chosen and locked), "Začni dirko 2/2"', room.every(r => r.next === 'Riviera, Francija' && r.done === 1 && r.rows === 3 && r.track === 'riviera' && r.locked) && room[0].go === 'Začni dirko 2/2', JSON.stringify(room));
+  T.check('back in the room: the standings, Kågeröd next (chosen and locked), "Začni dirko 2/2"', room.every(r => r.next === 'Kågeröd, Švedska' && r.done === 1 && r.rows === 3 && r.track === 'kagerod' && r.locked) && room[0].go === 'Začni dirko 2/2', JSON.stringify(room));
 
   // 5. Cvet leaves the room: the points stay, marked odšel
   const cvId = await Cv.page.evaluate(() => window.__game.net.me);
@@ -85,8 +85,8 @@ try {
   const res2 = await Promise.all([A, B].map(x => until(x.page, () => { const el = document.getElementById('res-ch'); return document.getElementById('s-results').classList.contains('show') && /končno stanje/.test(el.textContent)
     ? { head: el.querySelector('.ltab-h').textContent, rows: [...el.querySelectorAll('tbody tr')].map(r => r.innerText.replace(/\s+/g, ' ').trim()) } : null; }, null, 300000)));
   const tot = (r) => pts(r).reduce((a, b) => a + b, 0);
-  T.check('after the second race (Riviera): the final standings with the champion; Cvet\'s 1st race points kept (odšel); 25 + 18 more given',
-    tr2 === 'riviera' && kit2.every(k => k === 'kozorog:kit') && res2.every(r => r.rows.length === 3 && tot(r) === 58 + 43 && r.rows.some(t => /Cvet.*odšel/.test(t))) && ((ch) => (ch[0] === 'Ti' && ch[1] === 'Ana') || (ch[0] === 'Bor' && ch[1] === 'Ti'))(res2.map(r => r.head.split('prvak: ')[1])),
+  T.check('after the second race (Kågeröd): the final standings with the champion; Cvet\'s 1st race points kept (odšel); 25 + 18 more given',
+    tr2 === 'kagerod' && kit2.every(k => k === 'kozorog:kit') && res2.every(r => r.rows.length === 3 && tot(r) === 58 + 43 && r.rows.some(t => /Cvet.*odšel/.test(t))) && ((ch) => (ch[0] === 'Ti' && ch[1] === 'Ana') || (ch[0] === 'Bor' && ch[1] === 'Ti'))(res2.map(r => r.head.split('prvak: ')[1])),
     JSON.stringify({ res2, kit2 }));
 
   // 7. a new championship (the host): the points back to nothing, the first track again
@@ -94,7 +94,7 @@ try {
   await until(A.page, () => !!document.querySelector('#on-ch [data-act="net-ch-new"]'), null, 30000);
   await A.page.evaluate(() => window.__game.onAction('net-ch-new'));
   const fresh = await Promise.all([A, B].map(x => until(x.page, () => { const el = document.getElementById('on-ch'), nx = el.querySelector('li.next'); return nx && !el.querySelector('tbody') ? { next: nx.firstChild.textContent.trim(), go: document.getElementById('on-go').textContent } : null; }, null, 20000)));
-  T.check('a new championship: no points yet, Jezero Ring next again, "Začni dirko 1/2"', fresh.every(f => f.next === 'Jezero Ring') && fresh[0].go === 'Začni dirko 1/2', JSON.stringify(fresh));
+  T.check('a new championship: no points yet, Silkeborg next again, "Začni dirko 1/2"', fresh.every(f => f.next === 'Silkeborg, Danska') && fresh[0].go === 'Začni dirko 1/2', JSON.stringify(fresh));
 
   T.check('no page errors', P.every(x => !x.errors.length), P.flatMap(x => x.errors).slice(0, 5).join(' | '));
 } catch (e) {

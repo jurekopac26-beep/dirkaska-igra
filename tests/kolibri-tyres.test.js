@@ -18,7 +18,7 @@ const C = loadCore();
 let bad = 0, n = 0;
 const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
 const KOL = C.MODELS.find(m => m.id === 'kolibri'), track = (id) => new C.Track(C.TRACKS.find(d => d.id === id));
-const MK = track('marrakesh'), f2 = (a) => a.map(v => v.toFixed(2)).join(' ');   // (a real circuit without pits: the test tracks are not for checking, CLAUDE.md)
+const MK = track('sosnova'), f2 = (a) => a.map(v => v.toFixed(2)).join(' ');   // (a real circuit without pits: the test tracks are not for checking, CLAUDE.md)
 const race = (o, T) => new C.Race(T || MK, Object.assign({ numAI: 3, playerGrid: 1, laps: 3, playerModel: KOL, assist: 2, seed: 3, difficulty: 1, damage: 1, tyreRule: ['kolibri'], tyreCold: ['kolibri'], wheelRule: ['kolibri'] }, o));
 function setUp(o) { const r = race(o); r.start(); const P = r.player; P.vx = Math.cos(P.h) * 25; P.vz = Math.sin(P.h) * 25; return { r, P, K: P.kt, W: P.wreck, Q: P.wreck && P.wreck.rule }; }
 const L = KOL.len / 2, Wd = KOL.wid / 2, FL = [L, -Wd];   // (the front left corner: lx, lz)
@@ -36,7 +36,7 @@ function until(r, fn, s, slide) {   // steps until fn() or s seconds; the player
 // 2. the wear: a clean run ~0.24 (two roads of different lengths), a lap of a circuit ~4 times the usual tyres
 {
   const run = (id, o) => { const T = track(id), r = race(Object.assign({ numAI: 0, laps: 1, tt: !!T.open }, o), T); r.start(); const P = r.player; let t = 0; while (!P.finished && t < 900) { C.aiControl(P, r, DT); r.step(DT); t += DT; } return P; };
-  const A = run('baldy'), B = run('vrsic');
+  const A = run('furka'), B = run('izoard');
   const ok = (P) => P.kt.w.every(w => w > 0.19 && w < 0.29);
   check('a clean run up a road: each tyre ~0.24 worn at the finish, whatever the road\'s length', ok(A) && ok(B), `Mount Baldy ${f2(A.kt.w)}; Vršič ${f2(B.kt.w)}`);
   const S = run('spa', { tyres: true }), O = run('spa', { tyres: true, tyreRule: undefined, wheelRule: undefined }), k = S.kt.w[0] / O.ty.wear;
@@ -106,11 +106,11 @@ const pitStop = (o) => {
   const rt = (r) => ({ drying: wear(r, { k: 'wet', wear: 0 }, 0.1) / wear(r, { k: 'wet', wear: 0 }, 0.5), edge: wear(r, { k: 'wet', wear: 0 }, 0.25) / wear(r, { k: 'wet', wear: 0 }, 0.5), slicks: wear(r, { k: 'dry', wear: 0 }, 0.1) / wear(r, { k: 'dry', wear: 0 }, 0.5), none: wear(r, null, 0.1) / wear(r, null, 0.5) });
   const ra = rt(a), rb = rt(b);
   check('rain tyres on a drying road (the line under 25 % wet) wear 2.5 times, on a wet one, slicks and without a set the usual: the KOLIBRI and another car', [ra, rb].every(x => Math.abs(x.drying - 2.5) < 1e-9 && x.edge === 1 && x.slicks === 1 && x.none === 1), JSON.stringify({ KOLIBRI: ra, SOKOL: rb }));
-  const B = track('baldy'), wb = wear(a, { k: 'wet', wear: 0 }, 0.1, B) / wear(a, { k: 'wet', wear: 0 }, 0.5, B);
+  const B = track('furka'), wb = wear(a, { k: 'wet', wear: 0 }, 0.1, B) / wear(a, { k: 'wet', wear: 0 }, 0.5, B);
   check('on a road up a mountain (no set of tyres, one run) the wear does not depend on it', wb === 1, `x${wb}`);
   // the wear in a time trial and on a track without pits (a mission has none: tests/missions.test.js)
   const run = (id, o) => { const T = track(id), r = race(Object.assign({ numAI: 0, laps: 1, tt: !!T.open, playerModel: SOK, tyreRule: ALL, wheelRule: undefined }, o), T); r.start(); const Q = r.player; let t = 0; while (!Q.finished && t < 900) { C.aiControl(Q, r, DT); r.step(DT); t += DT; } return { r, Q }; };
-  const tt = run('baldy'), cc = run('marrakesh');
+  const tt = run('furka'), cc = run('sosnova');
   check('the wear also in a time trial (an open road, no pits: ~0.24 at the finish) and on a track without pits (a lap of a circuit): every car', tt.r.timeTrial && !tt.r.track.def.pit && tt.Q.kt.w.every(w => w > 0.19 && w < 0.29) && !cc.r.track.def.pit && cc.Q.kt.w.every(w => w > 0.02), `time trial ${tt.r.timeTrial} ${f2(tt.Q.kt.w)}; Marrakesh ${f2(cc.Q.kt.w)}`);
 }
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
