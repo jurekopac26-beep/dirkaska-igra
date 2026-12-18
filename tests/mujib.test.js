@@ -152,11 +152,13 @@ check('track: the run-up for the grid behind the start (~210 m) and the room for
     `dry ${M.cs.join('/')} s, wet ${M.wet.cs.join('/')} s, autopilot ${P.finishTime ? P.finishTime.toFixed(1) : '-'} s`);
 }
 
-// 9. the places on the HUD in English (js/lang.js, Lang.place): the hairpins and their altitudes by its rules, the escape's goal by its
+// 9. the places on the HUD in English (js/lang.js and js/lang/<id>.js, Lang.place): the hairpins and their altitudes by its rules, the escape's goal by its
 // dictionary
 {
   const ctx = { navigator: { language: 'en' }, localStorage: { getItem() { return null; }, setItem() {} }, document: { documentElement: {}, querySelectorAll() { return []; }, addEventListener() {} } };
   ctx.window = ctx; vm.createContext(ctx);
+  const langDir = path.join(__dirname, '..', 'js', 'lang');   // (the tracks' own js/lang/<id>.js load before js/lang.js, as in index.html)
+  for (const f of fs.readdirSync(langDir).filter(f => f.endsWith('.js'))) vm.runInContext(fs.readFileSync(path.join(langDir, f), 'utf8'), ctx);
   vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js', 'lang.js'), 'utf8'), ctx);
   ctx.Lang.set('en');
   const en = T.names.map(q => ctx.Lang.place(q.n));

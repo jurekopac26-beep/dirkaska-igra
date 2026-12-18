@@ -14,7 +14,8 @@ let bad = 0, n = 0;
 const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
 const def = C.TRACKS.find(d => d.id === 'livingstone'), T = new C.Track(def);
 const opts = (o) => Object.assign({ numAI: 12, playerGrid: 12, laps: 1, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 11, difficulty: 1 }, o);
-const lang = fs.readFileSync(path.join(__dirname, '..', 'js', 'lang.js'), 'utf8');
+const langDir = path.join(__dirname, '..', 'js', 'lang');   // (js/lang.js and the tracks' own js/lang/<id>.js, tests/lang-proge.test.js)
+const lang = fs.readFileSync(path.join(__dirname, '..', 'js', 'lang.js'), 'utf8') + fs.readdirSync(langDir).filter(f => f.endsWith('.js')).map(f => fs.readFileSync(path.join(langDir, f), 'utf8')).join('');
 
 // 1. the track
 check('track: »Livingstone, Zambija« (English »Livingstone, Zambia«), its own world (theme livingstone), an open road with four ways to drive it, left-hand traffic, 4 checkpoints',
@@ -30,7 +31,7 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   check('road: one bridge over the gorge, ~150-250 m long, in the race\'s second half', br.length === 1 && br[0][1] - br[0][0] > 150 && br[0][1] - br[0][0] < 250 &&
     br[0][0] / T.raceLen > 0.5 && br[0][1] / T.raceLen < 0.8, JSON.stringify(br));
   const ns = def.names.map(q => q.n || q[1]), ds = T.names.map(q => q.d);
-  check('road: the places on the HUD in their order along the road, each with its English in js/lang.js, the old bridge among them',
+  check('road: the places on the HUD in their order along the road, each with its English in js/lang.js or js/lang/<id>.js, the old bridge among them',
     ns.length >= 4 && ds.every((d, k) => !k || d > ds[k - 1]) && ns.every(x => lang.includes(`'${x}':`)) && lang.includes(`'${def.escTo}':`) &&
     T.names.some(q => q.n === 'Stari most' && q.d / T.raceLen > 0.55 && q.d / T.raceLen < 0.75),
     T.names.map(q => `${q.n}@${Math.round(q.d)}`).join(', '));
