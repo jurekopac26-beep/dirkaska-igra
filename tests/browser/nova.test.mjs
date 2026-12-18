@@ -26,16 +26,20 @@
 //   (the tyres'); Realistično picked there: Core.TX.cv 6 at once, then Kot zdaj: Core.TX.cv 1 at once, marked in the pause and in the
 //   settings, kept; the next pause starts from the top; the race runs on without NaN
 // - stored values out of range or from the rows before the versions (crNB, tCrStyle, tCrE ...): Realistično (the game's default),
-//   Privzeto and Odpadli deli Vklop, nothing else set; saved again without the old keys; a stored Realistično
+//   Privzeto, Odpadli deli Vklop and Odpadlo kolo Konec dirke, nothing else set; saved again without the old keys; a stored Realistično
 //   (crV 5) is taken as it is: marked, Core.TX.cv 6; with it the pause before the start (the buttons one to a row) on an upright phone
 //   (360×640): the row's two on one line, all of the pause in sight without scrolling
-// - Odpadli deli (Izklop, Vklop; S.debris: Izklop is Core.TX.deb 0, at once) and Trk s prometom (Po masah, Tovornjak izbit od 120 km/h,
-//   Stari dotik; S.crTf: Core.TX.tf not set, 1, 2, at once; the row is Realistično's own, dimmed with any other version): the two rows
-//   after Poškodbe avtov, Vklop and Po masah marked; kept in the settings; in English (Debris: Off / On; Traffic crashes: By weight /
-//   Truck knocked off from 120 km/h / Old touch)
-// - a new player (nothing stored): Trki Realistično (Core.TX.cv 6), Poškodbe avtov Samo videz, Odpadli deli Vklop, Trk s prometom Po
-//   masah; an existing player (settings from before the buttons, Mehka; no tdgp-defaults-v6): moved once to Realistično and Vklop,
-//   Poškodbe avtov as chosen; a choice after that kept over a reload
+// - Odpadli deli (Izklop, Vklop; S.debris: Izklop is Core.TX.deb 0, at once), Odpadlo kolo (Konec dirke, Dirka teče naprej;
+//   S.wheelOver: the race's wheel rule, Race opts.wheelRule, from the next race; picked in a race a toast says so), Vleka krmila po trku
+//   (Vsi avti, Samo moj avto; S.pullAll: Samo moj avto is Core.TX.pull 0, at once) and Trk s prometom (Po masah, Tovornjak izbit od
+//   120 km/h, Stari dotik; S.crTf: Core.TX.tf not set, 1, 2, at once; the row is Realistično's own, dimmed with any other version): the
+//   four rows after Poškodbe avtov, Vklop, Konec dirke, Vsi avti and Po masah marked; kept in the settings; in English (Debris: Off / On;
+//   Lost wheel: Race over / Race goes on; Steering pull after a crash: All cars / My car only; Traffic crashes: By weight / Truck knocked
+//   off from 120 km/h / Old touch)
+// - a new player (nothing stored): Trki Realistično (Core.TX.cv 6), Poškodbe avtov Samo videz, Odpadli deli Vklop, Odpadlo kolo Konec
+//   dirke, Vleka krmila po trku Vsi avti, Trk s prometom Po masah; an existing player (settings from before the buttons, Mehka, and a
+//   stored Odpadlo kolo Dirka teče naprej; no tdgp-defaults-v6, no tdgp-defaults-v8): moved once to Realistično and Vklop (v6) and to
+//   Konec dirke (v8), Poškodbe avtov as chosen; a choice after that kept over a reload
 //   node tests/browser/nova.test.mjs
 import { serve, launch, openGame, startTrack, simulate, checker } from './lib.mjs';
 
@@ -254,15 +258,15 @@ try {
   }
   {
     // stored values out of range or from the rows before the versions (Trki med avti brez odboja, Slog trkov, Odboj med avti, Občutek teže):
-    // Realistično (the game's default), Privzeto and Odpadli deli Vklop, nothing else set; saved again without the old keys
-    const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', { crV: 9, crPm: 7, crMu: 'x', crYaw: -1, crSl: 1.5, crNB: 1, tCrStyle: 1, tCrE: 4, tCrMass: 5, debris: 7 }, { width: 640, height: 360 });
+    // Realistično (the game's default), Privzeto, Odpadli deli Vklop and Odpadlo kolo Konec dirke, nothing else set; saved again without the old keys
+    const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', { crV: 9, crPm: 7, crMu: 'x', crYaw: -1, crSl: 1.5, crNB: 1, tCrStyle: 1, tCrE: 4, tCrMass: 5, debris: 7, wheelOver: 'x' }, { width: 640, height: 360 });
     await page.evaluate(() => window.__game.onAction('to-settings')); await page.waitForTimeout(300);
-    const j = await page.evaluate(() => ({ tx: Object.assign({}, Core.TX), sel: ['crV', 'crPm', 'crMu', 'crYaw', 'crSl', 'debris'].map(k => [...document.querySelectorAll(`#s-settings [data-set="${k}"] .sel`)].map(b => b.dataset.v).join('+')).join() }));
+    const j = await page.evaluate(() => ({ tx: Object.assign({}, Core.TX), sel: ['crV', 'crPm', 'crMu', 'crYaw', 'crSl', 'debris', 'wheelOver'].map(k => [...document.querySelectorAll(`#s-settings [data-set="${k}"] .sel`)].map(b => b.dataset.v).join('+')).join() }));
     await page.click('#s-settings [data-set="crV"] [data-v="0"]'); await page.waitForTimeout(150);
     const s = await page.evaluate(() => JSON.parse(localStorage.getItem('tdgp-settings') || '{}'));
-    T.check('stored values out of range or from the old rows (crV 9, crPm 7, crMu x, crYaw -1, crSl 1.5, debris 7, crNB, tCrStyle, tCrE, tCrMass): Realistično (the game\'s default), Privzeto and Odpadli deli Vklop marked, Core.TX.cv 6 and nothing else set; saved again (Kot zdaj picked) without the old keys',
-      j.sel === '5,0,0,0,0,1' && j.tx.cv === 6 && Object.keys(j.tx).filter(k => k !== 'cv').every(k => j.tx[k] === null) && s.crV === 0 && s.crPm === 0 && s.crMu === 0 && s.crYaw === 0 && s.crSl === 0 && s.debris === 1
-      && !['crNB', 'tCrStyle', 'tCrE', 'tCrMass'].some(k => k in s), JSON.stringify({ j, s: ['crV', 'crPm', 'crMu', 'crYaw', 'crSl', 'debris', 'crNB', 'tCrStyle', 'tCrE', 'tCrMass'].map(k => k + ':' + s[k]).join(' ') }));
+    T.check('stored values out of range or from the old rows (crV 9, crPm 7, crMu x, crYaw -1, crSl 1.5, debris 7, wheelOver x, crNB, tCrStyle, tCrE, tCrMass): Realistično (the game\'s default), Privzeto, Odpadli deli Vklop and Odpadlo kolo Konec dirke marked, Core.TX.cv 6 and nothing else set; saved again (Kot zdaj picked) without the old keys',
+      j.sel === '5,0,0,0,0,1,1' && j.tx.cv === 6 && Object.keys(j.tx).filter(k => k !== 'cv').every(k => j.tx[k] === null) && s.crV === 0 && s.crPm === 0 && s.crMu === 0 && s.crYaw === 0 && s.crSl === 0 && s.debris === 1 && s.wheelOver === 1
+      && !['crNB', 'tCrStyle', 'tCrE', 'tCrMass'].some(k => k in s), JSON.stringify({ j, s: ['crV', 'crPm', 'crMu', 'crYaw', 'crSl', 'debris', 'wheelOver', 'crNB', 'tCrStyle', 'tCrE', 'tCrMass'].map(k => k + ':' + s[k]).join(' ') }));
     T.check('stored values: no errors on the page', !errors.length, errors.slice(0, 3).join(' | '));
     await ctx.close();
   }
@@ -287,27 +291,39 @@ try {
     await ctx.close();
   }
   {
-    // Odpadli deli and Trk s prometom (the user's buttons of 10. 11. 2026), with a stored Realistično and a stored Trk s prometom out of range
-    // (9: the default, Po masah): the two rows after Poškodbe avtov. Odpadli deli: Izklop is Core.TX.deb 0, at once (the parts fly the same,
-    // no car touches them: tests/odpadli-deli.test.js); Trk s prometom: Core.TX.tf (Po masah: not set; Tovornjak izbit od 120 km/h: 1; Stari
-    // dotik: 2; tests/trki.test.js), at once; the row is Realistično's own: dimmed (.tfx) with any other version, its choice kept
+    // Odpadli deli, Odpadlo kolo and Trk s prometom (the user's buttons of 10. 11. 2026) and Vleka krmila po trku (17. 11. 2026), with a
+    // stored Realistično and a stored Trk s prometom out of range (9: the default, Po masah): the four rows after Poškodbe avtov. Odpadli
+    // deli: Izklop is Core.TX.deb 0, at once (the parts fly the same, no car touches them: tests/odpadli-deli.test.js); Odpadlo kolo: the
+    // race's wheel rule (Race opts.wheelRule: the vehicles it is for; tests/wheels.test.js), the race's own from its start, so from the next
+    // race; Vleka krmila po trku: Samo moj avto is Core.TX.pull 0, at once (tests/vleka-privzeta.test.js); Trk s prometom: Core.TX.tf (Po
+    // masah: not set; Tovornjak izbit od 120 km/h: 1; Stari dotik: 2; tests/trki.test.js), at once; the row is Realistično's own: dimmed
+    // (.tfx) with any other version, its choice kept
     const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', { crV: 5, crTf: 9 }, { width: 640, height: 360 });
     await page.evaluate(() => window.__game.onAction('to-settings')); await page.waitForTimeout(300);
     const seg = (k) => page.evaluate((k) => { const g = document.querySelector(`#s-settings [data-set="${k}"]`), r = g.closest('.row'), p = r.previousElementSibling, q = p && p.querySelector('[data-set]');
       return { label: r.querySelector('.rlbl').textContent, btns: [...g.querySelectorAll('button')].map(b => b.dataset.v + ':' + b.textContent + (b.classList.contains('sel') ? '*' : '')).join(), prev: q ? q.dataset.set : p ? p.id : '', dim: r.classList.contains('tfx') }; }, k);
-    const st = () => page.evaluate(() => { const s = JSON.parse(localStorage.getItem('tdgp-settings') || '{}'); return { deb: Core.TX.deb, tf: Core.TX.tf, cv: Core.TX.cv, debris: s.debris, crTf: s.crTf }; });
+    const st = () => page.evaluate(() => { const s = JSON.parse(localStorage.getItem('tdgp-settings') || '{}'); return { deb: Core.TX.deb, tf: Core.TX.tf, pull: Core.TX.pull, cv: Core.TX.cv, debris: s.debris, wheelOver: s.wheelOver, pullAll: s.pullAll, crTf: s.crTf }; });
     const pick = async (k, v) => { await page.click(`#s-settings [data-set="${k}"] [data-v="${v}"]`); await page.waitForTimeout(150); };
-    const d0 = await seg('debris'), f0 = await seg('crTf'), dm = await seg('damage'), s0 = await st();
-    T.check('Odpadli deli and Trk s prometom: the two rows after Poškodbe avtov (Izklop, Vklop: Vklop marked; Po masah, Tovornjak izbit od 120 km/h, Stari dotik: Po masah marked, the stored 9 out of range; not dimmed with Realistično); Poškodbe avtov as before (Izklop, Samo videz, Vklop: Vklop the tests\' own); Core.TX.deb and tf not set, cv 6 (the stored Realistično)',
-      d0.label === 'Odpadli deli' && d0.btns === '0:Izklop,1:Vklop*' && d0.prev === 'damage' && f0.label === 'Trk s prometom' && f0.btns === '0:Po masah*,1:Tovornjak izbit od 120 km/h,2:Stari dotik' && f0.prev === 'debris' && !f0.dim
-      && dm.label === 'Poškodbe avtov' && dm.btns === '0:Izklop,1:Samo videz,2:Vklop*' && s0.deb === null && s0.tf === null && s0.cv === 6, JSON.stringify({ d0, f0, dm, s0 }));
+    const d0 = await seg('debris'), w0 = await seg('wheelOver'), p0 = await seg('pullAll'), f0 = await seg('crTf'), dm = await seg('damage'), s0 = await st();
+    T.check('Odpadli deli, Odpadlo kolo, Vleka krmila po trku and Trk s prometom: the four rows after Poškodbe avtov (Izklop, Vklop: Vklop marked; Konec dirke, Dirka teče naprej: Konec dirke marked; Vsi avti, Samo moj avto: Vsi avti marked; Po masah, Tovornjak izbit od 120 km/h, Stari dotik: Po masah marked, the stored 9 out of range; not dimmed with Realistično); Poškodbe avtov as before (Izklop, Samo videz, Vklop: Vklop the tests\' own); Core.TX.deb, pull and tf not set, cv 6 (the stored Realistično)',
+      d0.label === 'Odpadli deli' && d0.btns === '0:Izklop,1:Vklop*' && d0.prev === 'damage' && w0.label === 'Odpadlo kolo' && w0.btns === '1:Konec dirke*,0:Dirka teče naprej' && w0.prev === 'debris'
+      && p0.label === 'Vleka krmila po trku' && p0.btns === '1:Vsi avti*,0:Samo moj avto' && p0.prev === 'wheelOver' && f0.label === 'Trk s prometom' && f0.btns === '0:Po masah*,1:Tovornjak izbit od 120 km/h,2:Stari dotik' && f0.prev === 'pullAll' && !f0.dim
+      && dm.label === 'Poškodbe avtov' && dm.btns === '0:Izklop,1:Samo videz,2:Vklop*' && s0.deb === null && s0.pull === null && s0.tf === null && s0.cv === 6, JSON.stringify({ d0, w0, p0, f0, dm, s0 }));
     await pick('debris', 0);
     const s1 = await st(), d1 = await seg('debris');
     await page.click('#s-settings [data-set="lang"] [data-v="en"]'); await page.waitForTimeout(300);
-    const de = await seg('debris'), fe = await seg('crTf');
+    const de = await seg('debris'), we = await seg('wheelOver'), pe = await seg('pullAll'), fe = await seg('crTf');
     await page.click('#s-settings [data-set="lang"] [data-v="sl"]'); await page.waitForTimeout(200);
-    T.check('Odpadli deli: Izklop applies at once (Core.TX.deb 0; the version as it was, cv 6), marked, kept in the settings; in English (Debris: Off / On; Traffic crashes: By weight / Truck knocked off from 120 km/h / Old touch)',
-      s1.deb === 0 && s1.cv === 6 && s1.debris === 0 && d1.btns === '0:Izklop*,1:Vklop' && de.label === 'Debris' && de.btns === '0:Off*,1:On' && fe.label === 'Traffic crashes' && fe.btns === '0:By weight*,1:Truck knocked off from 120 km/h,2:Old touch', JSON.stringify({ s1, d1, de, fe }));
+    T.check('Odpadli deli: Izklop applies at once (Core.TX.deb 0; the version as it was, cv 6), marked, kept in the settings; in English (Debris: Off / On; Lost wheel: Race over / Race goes on; Steering pull after a crash: All cars / My car only; Traffic crashes: By weight / Truck knocked off from 120 km/h / Old touch)',
+      s1.deb === 0 && s1.cv === 6 && s1.debris === 0 && s1.wheelOver === 1 && d1.btns === '0:Izklop*,1:Vklop' && de.label === 'Debris' && de.btns === '0:Off*,1:On' && we.label === 'Lost wheel' && we.btns === '1:Race over*,0:Race goes on'
+      && pe.label === 'Steering pull after a crash' && pe.btns === '1:All cars*,0:My car only' && fe.label === 'Traffic crashes' && fe.btns === '0:By weight*,1:Truck knocked off from 120 km/h,2:Old touch', JSON.stringify({ s1, d1, de, we, pe, fe }));
+    // Vleka krmila po trku: Samo moj avto is Core.TX.pull 0 at once, kept; Vsi avti again: not set
+    await pick('pullAll', 0);
+    const sp = await st(), pp = await seg('pullAll');
+    await pick('pullAll', 1);
+    const sq = await st();
+    T.check('Vleka krmila po trku: Samo moj avto applies at once (Core.TX.pull 0), marked, kept in the settings; Vsi avti again: Core.TX.pull not set, kept',
+      sp.pull === 0 && sp.pullAll === 0 && pp.btns === '1:Vsi avti,0:Samo moj avto*' && sq.pull === null && sq.pullAll === 1, JSON.stringify({ sp, pp, sq }));
     // Trk s prometom: each choice in Core.TX.tf at once and kept; Kot zdaj picked: the row dimmed, its choice kept; Realistično again: not dimmed
     const tfs = [];
     for (const v of [1, 2, 0]) { await pick('crTf', v); tfs.push(Object.assign(await st(), { btns: (await seg('crTf')).btns })); }
@@ -320,49 +336,62 @@ try {
     T.check('Trk s prometom: each choice applies at once (Tovornjak izbit od 120 km/h: Core.TX.tf 1, Stari dotik: 2, Po masah: not set), marked, kept in the settings; with Kot zdaj the row dimmed (it is Realistično\'s own), its choice kept; with Realistično again not dimmed',
       tfs.map(x => x.tf + ':' + x.crTf).join() === '1:1,2:2,null:0' && tfs[0].btns === '0:Po masah,1:Tovornjak izbit od 120 km/h*,2:Stari dotik' && tfs[1].btns === '0:Po masah,1:Tovornjak izbit od 120 km/h,2:Stari dotik*' && tfs[2].btns === f0.btns
       && fk.dim && fk.btns === tfs[1].btns && sk.cv === 1 && sk.crTf === 2 && !fr.dim && fr.btns === tfs[1].btns && s3.tf === null && s3.cv === 6 && s3.crTf === 0, JSON.stringify({ tfs, fk, sk, fr, s3 }));
-    // a race (Spa) with Realistično and Odpadli deli: Izklop; then Odpadli deli: Vklop again
+    // a race (Spa) with Realistično and Odpadli deli: Izklop; the wheel rule of that race, of the next one (Bathurst) with Dirka teče naprej
+    // picked in the first, and of the one after it (Spa) with Konec dirke again (a race on another track each time: startTrack waits for it)
+    const ruleOf = () => page.evaluate(() => { const w = window.__game.race.opts.wheelRule; return { rule: Array.isArray(w) ? w.length : w === undefined ? 'none' : String(w), models: Core.MODELS.length, track: window.__game.race.track.def.id }; });
     await startTrack(page, 'spa');
-    const nanA = await simulate(page, 6), sa = await st();
+    const ra = await ruleOf(), nanA = await simulate(page, 6), sa = await st();
     await settings(page);
-    await pick('debris', 1);
+    await pick('wheelOver', 0);
+    const toast = await page.evaluate(() => document.getElementById('toast').textContent), rk = await ruleOf(), sw = await st(), wk = await seg('wheelOver');
+    await startTrack(page, 'bathurst');
+    const rb = await ruleOf();
+    await settings(page);
+    await pick('wheelOver', 1); await pick('debris', 1);
     const s2 = await st();
-    T.check('a race with Realistično and Odpadli deli: Izklop (Spa): 6 s on the autopilot without NaN, Core.TX.cv 6 and deb 0 through it; Odpadli deli: Vklop again: Core.TX.deb not set, kept in the settings',
-      !nanA && sa.cv === 6 && sa.deb === 0 && s2.debris === 1 && s2.deb === null, JSON.stringify({ nanA, sa, s2 }));
-    T.check('Odpadli deli and Trk s prometom: no errors on the page', !errors.length, errors.slice(0, 3).join(' | '));
+    await startTrack(page, 'spa');
+    const rc = await ruleOf();
+    T.check('a race with Realistično and Odpadli deli: Izklop (Spa): 6 s on the autopilot without NaN, Core.TX.cv 6 and deb 0 through it; Odpadlo kolo: Konec dirke: the race has the wheel rule for every vehicle',
+      !nanA && sa.cv === 6 && sa.deb === 0 && ra.track === 'spa' && ra.models > 10 && ra.rule === ra.models, JSON.stringify({ ra, nanA, sa }));
+    T.check('Odpadlo kolo: Dirka teče naprej picked in a race: a toast says it applies from the next race, the running race keeps its rule, marked and kept in the settings; the next race (Bathurst) has no wheel rule; Konec dirke again (and Odpadli deli: Vklop, Core.TX.deb not set): the race after it (Spa) has the rule',
+      /^Odpadlo kolo: izbira velja od naslednje dirke/.test(toast) && rk.rule === rk.models && rk.track === 'spa' && sw.wheelOver === 0 && wk.btns === '1:Konec dirke,0:Dirka teče naprej*' && rb.track === 'bathurst' && rb.rule === 'none'
+      && s2.wheelOver === 1 && s2.debris === 1 && s2.deb === null && rc.track === 'spa' && rc.rule === rc.models, JSON.stringify({ toast, rk, sw, wk, rb, s2, rc }));
+    T.check('Odpadli deli, Odpadlo kolo, Vleka krmila po trku and Trk s prometom: no errors on the page', !errors.length, errors.slice(0, 3).join(' | '));
     await ctx.close();
   }
   {
     // a new player (nothing stored: the game's own defaults, js/game.js DEF): Trki Realistično, Poškodbe avtov Samo videz, Odpadli deli Vklop,
-    // Trk s prometom Po masah
+    // Odpadlo kolo Konec dirke, Vleka krmila po trku Vsi avti, Trk s prometom Po masah
     const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', null, { width: 640, height: 360 });
     await page.evaluate(() => window.__game.onAction('to-settings')); await page.waitForTimeout(300);
     const a = await page.evaluate(() => { const S = window.__game.S, sel = (k) => [...document.querySelectorAll(`#s-settings [data-set="${k}"] .sel`)].map(b => b.dataset.v + ':' + b.textContent).join('+');
-      return { cv: Core.TX.cv, deb: Core.TX.deb, tf: Core.TX.tf, sel: ['crV', 'damage', 'debris', 'crTf'].map(sel).join(), S: [S.crV, S.damage, S.debris, S.crTf].join(), note: document.getElementById('crv-note').textContent.slice(0, 40) }; });
-    T.check('a new player (nothing stored): Trki Realistično (Core.TX.cv 6, its sentence under the row), Poškodbe avtov Samo videz, Odpadli deli Vklop (Core.TX.deb not set), Trk s prometom Po masah (Core.TX.tf not set); no errors on the page',
-      a.cv === 6 && a.deb === null && a.tf === null && a.sel === '5:Realistično,1:Samo videz,1:Vklop,0:Po masah' && a.S === '5,1,1,0' && /^Kot pravi trk/.test(a.note) && !errors.length, JSON.stringify(a) + ' ' + errors.slice(0, 3).join(' | '));
+      return { cv: Core.TX.cv, deb: Core.TX.deb, pull: Core.TX.pull, tf: Core.TX.tf, sel: ['crV', 'damage', 'debris', 'wheelOver', 'pullAll', 'crTf'].map(sel).join(), S: [S.crV, S.damage, S.debris, S.wheelOver, S.pullAll, S.crTf].join(), note: document.getElementById('crv-note').textContent.slice(0, 40) }; });
+    T.check('a new player (nothing stored): Trki Realistično (Core.TX.cv 6, its sentence under the row), Poškodbe avtov Samo videz, Odpadli deli Vklop (Core.TX.deb not set), Odpadlo kolo Konec dirke, Vleka krmila po trku Vsi avti (Core.TX.pull not set), Trk s prometom Po masah (Core.TX.tf not set); no errors on the page',
+      a.cv === 6 && a.deb === null && a.pull === null && a.tf === null && a.sel === '5:Realistično,1:Samo videz,1:Vklop,1:Konec dirke,1:Vsi avti,0:Po masah' && a.S === '5,1,1,1,1,0' && /^Kot pravi trk/.test(a.note) && !errors.length, JSON.stringify(a) + ' ' + errors.slice(0, 3).join(' | '));
     await ctx.close();
   }
   {
-    // an existing player (settings from before the buttons: Mehka and Poškodbe avtov Vklop; the earlier one-time moves done, no tdgp-defaults-v6):
-    // moved once to Realistično and Odpadli deli Vklop, Poškodbe avtov as chosen; a choice after that is kept over a reload (the page's own
+    // an existing player (settings from before the buttons: Mehka and Poškodbe avtov Vklop, with a stored Odpadlo kolo Dirka teče naprej; the
+    // earlier one-time moves done, no tdgp-defaults-v6 and no tdgp-defaults-v8): moved once to Realistično and Odpadli deli Vklop (v6) and to
+    // Odpadlo kolo Konec dirke (v8, the row's own token), Poškodbe avtov as chosen; a choice after that is kept over a reload (the page's own
     // set-up, once: the library's writes its settings at every load)
     const ctx = await browser.newContext({ viewport: { width: 640, height: 360 } }), page = await ctx.newPage(), errors = [];
     page.on('pageerror', e => errors.push('pageerror: ' + e.message));
     await page.addInitScript(() => { if (!sessionStorage.getItem('t')) { sessionStorage.setItem('t', '1'); for (const k of ['tdgp-defaults-v2', 'tdgp-defaults-v3', 'tdgp-defaults-v4', 'tdgp-defaults-v5', 'tdgp-nu1', 'tdgp-noadapt']) localStorage.setItem(k, '1'); localStorage.setItem('tdgp-menu', 'old');
-      localStorage.setItem('tdgp-settings', JSON.stringify({ crV: 2, damage: 2, sound: 0, track: 'jezero' })); } });
+      localStorage.setItem('tdgp-settings', JSON.stringify({ crV: 2, damage: 2, wheelOver: 0, sound: 0, track: 'jezero' })); } });
     const load = async (again) => { if (again) await page.reload({ timeout: 180000 }); else await page.goto(srv.base + '/index.html', { timeout: 180000 }); await page.waitForFunction(() => window.__game, null, { timeout: 180000 });
       await page.evaluate(() => window.__game.onAction('to-settings')); await page.waitForTimeout(300); };
-    const now = () => page.evaluate(() => { const S = window.__game.S, s = JSON.parse(localStorage.getItem('tdgp-settings') || '{}'), f = (o) => [o.crV, o.debris, o.damage].join();
-      return { S: f(S), stored: f(s), cv: Core.TX.cv, deb: Core.TX.deb, v6: localStorage.getItem('tdgp-defaults-v6'), sel: ['crV', 'debris', 'damage'].map(k => [...document.querySelectorAll(`#s-settings [data-set="${k}"] .sel`)].map(b => b.dataset.v).join('+')).join() }; });
+    const now = () => page.evaluate(() => { const S = window.__game.S, s = JSON.parse(localStorage.getItem('tdgp-settings') || '{}'), f = (o) => [o.crV, o.debris, o.wheelOver, o.damage].join();
+      return { S: f(S), stored: f(s), cv: Core.TX.cv, deb: Core.TX.deb, v6: localStorage.getItem('tdgp-defaults-v6'), v8: localStorage.getItem('tdgp-defaults-v8'), sel: ['crV', 'debris', 'wheelOver', 'damage'].map(k => [...document.querySelectorAll(`#s-settings [data-set="${k}"] .sel`)].map(b => b.dataset.v).join('+')).join() }; });
     await load(false);
     const m0 = await now();
-    for (const k of ['crV', 'debris']) { await page.click(`#s-settings [data-set="${k}"] [data-v="0"]`); await page.waitForTimeout(150); }
+    for (const k of ['crV', 'debris', 'wheelOver']) { await page.click(`#s-settings [data-set="${k}"] [data-v="0"]`); await page.waitForTimeout(150); }
     const m1 = await now();
     await load(true);
     const m2 = await now();
-    T.check('an existing player (a stored Mehka and Poškodbe avtov Vklop from before the buttons): moved once to Realistično (Core.TX.cv 6) and Odpadli deli Vklop, Poškodbe avtov as chosen (tdgp-defaults-v6); Kot zdaj and Izklop picked after that: kept over a reload (Core.TX.cv 1, deb 0); no errors on the page',
-      m0.S === '5,1,2' && m0.stored === '5,1,2' && m0.cv === 6 && m0.deb === null && m0.v6 === '1' && m0.sel === '5,1,2' && m1.S === '0,0,2' && m1.stored === '0,0,2' && m1.cv === 1 && m1.deb === 0 && m1.sel === '0,0,2'
-      && m2.S === '0,0,2' && m2.stored === '0,0,2' && m2.cv === 1 && m2.deb === 0 && m2.sel === '0,0,2' && m2.v6 === '1' && !errors.length, JSON.stringify({ m0, m1, m2 }) + ' ' + errors.slice(0, 3).join(' | '));
+    T.check('an existing player (a stored Mehka, Poškodbe avtov Vklop and Odpadlo kolo Dirka teče naprej): moved once to Realistično (Core.TX.cv 6) and Odpadli deli Vklop (tdgp-defaults-v6) and to Odpadlo kolo Konec dirke (tdgp-defaults-v8), Poškodbe avtov as chosen; Kot zdaj, Izklop and Dirka teče naprej picked after that: kept over a reload (Core.TX.cv 1, deb 0); no errors on the page',
+      m0.S === '5,1,1,2' && m0.stored === '5,1,1,2' && m0.cv === 6 && m0.deb === null && m0.v6 === '1' && m0.v8 === '1' && m0.sel === '5,1,1,2' && m1.S === '0,0,0,2' && m1.stored === '0,0,0,2' && m1.cv === 1 && m1.deb === 0 && m1.sel === '0,0,0,2'
+      && m2.S === '0,0,0,2' && m2.stored === '0,0,0,2' && m2.cv === 1 && m2.deb === 0 && m2.sel === '0,0,0,2' && m2.v6 === '1' && m2.v8 === '1' && !errors.length, JSON.stringify({ m0, m1, m2 }) + ' ' + errors.slice(0, 3).join(' | '));
     await ctx.close();
   }
 } finally {
