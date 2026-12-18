@@ -2583,7 +2583,7 @@ const Core = (function () {
     // aids and the hands leave alone (they count the slide past it); a yaw torque brings the body there over tA (s; at most kM rad/s^2,
     // about what lifting off or trailing the brakes turns a car by), damped against the path's own turn over tW (s); n: Običajen, s: Drseč (after the user's 0240 and 0242 rides, 18. 12.: about half as much, slower, none under ~50 km/h; v0, v1 m/s)
     pAtt: { n: { tT: 0.07, max: 0.1, tB: 0.3, mB: 0.15, tA: 0.45, kM: 2.5, v0: 14, v1: 28 }, s: { tT: 0.13, max: 0.2, k: [1.15, 1, 0.85], tB: 0.15, mB: 0.08, tA: 0.35, kM: 3.5, v0: 14, v1: 28 }, tW: 0.12, tL: 0.6, yf: 2,
-      scr: { a: 2.0, v0: 20, v1: 36, s0: 0.6 } },   // (testna: pomoč Visoka, volan do konca brez plina: avto sam upočasni do scr.a g nad v0..v1 m/s, kot klasična; zavora skupaj z njim manj)
+      scr: { a: 4.0, v0: 10, v1: 25, s0: 0.6 } },   // (testna: pomoč Visoka, volan do konca brez plina: avto sam upočasni do scr.a g nad v0..v1 m/s, kot klasična; zavora skupaj z njim manj)
     // (tB, mB: braking while turning, the trail brake, lets the car take more slide into the turn, by tB of the turn asked for, up to mB more; yf: the player's yaw follow at the two lower aid levels, so the car stops turning soon after a short tap)
     slide: { rho: 0.9, rr: 1.3, tc: 1.6, lv: [
       { x0: 0.33, G: 0.5, fo: 1.05, yo: 0.10, att: 0.75, kd: 0.85 },
