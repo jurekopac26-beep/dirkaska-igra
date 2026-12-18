@@ -7534,6 +7534,17 @@ const Garage3D = (function () {
     camera.position.lerp(_Bp, e); camera.quaternion.slerp(_Bq, e); camera.fov = lerp(camera.fov, fv, e); camera.updateProjectionMatrix();
     const o = lerp(oy, H / 2 - (BAYC.t + BAYC.b) / 2, e); if (Math.abs(o) > 0.5) camera.setViewOffset(W, H, 0, o, W, H); else if (camera.view) camera.clearViewOffset();
   }
+  // (the tyres tapped (A4, maketa osvetli_gume_kolibri, korak 7f): the camera straight before the car's nose, a little above, all four
+  // wheels in sight as they slide out; home again with the menu shut (bayCam(false)); a show's camera first: none then)
+  function tyreCam() {
+    const cv = cur; if (busy || !cv) return false;
+    cv.root.updateMatrixWorld(true); const P = new V3().setFromMatrixPosition(cv.root.matrixWorld), f = new V3(1, 0, 0).applyQuaternion(cv.v.grp.getWorldQuaternion(new THREE.Quaternion())); f.y = 0; f.normalize();
+    const K = cv.kit || {}, len = Math.max(3, (K.front || 2) + Math.abs(K.rear || 2)), wid = Math.max(1.6, ...cv.wheels.map(w => Math.abs(w.z) * 2 + (w.wd || 0.2) * 2 + WOUT.d * 2));
+    const fov = HOME.fov, tv = Math.tan(fov * Math.PI / 360), asp = Math.max(0.4, camera.aspect || 1), dist = wid * 2.5 + len * 0.3;   // (measured on the page: the car some 0.6 of an upright picture's width, as on the plate)
+    const C = new V3(P.x, P.y + 0.55, P.z).addScaledVector(f, -len * 0.12);
+    const tok = ++CAMB.tok; CAMB.on = true; BAYC.on = false; autoSpin = false; viewTok++;
+    spawn(camTo(view({ at: [C.x, C.y - dist * tv * 0.42, C.z], yaw: Math.atan2(f.x, f.z), pitch: 0.45, dist, fov }), 0.8, null, () => tok !== CAMB.tok || busy)); return true;
+  }
   // (the wing tapped on the car (the user's choice sp3, 15. 12.): the camera behind the car, from afar, the whole tail in sight; home
   // again with the menu shut (bayCam(false)); a show's camera first: none then)
   function wingCam() {
@@ -9338,7 +9349,7 @@ const Garage3D = (function () {
     // the marks; the parts seen through on the car; a thing's box on the screen ('car': the car on the table);
     // the things to tap; the cabinet's maquettes (cars: the three cars' specs, null none), its lamps (lit: the maquette 0..2, 3 none), its
     // locked maquettes, its tags' prices; the lift's plate)
-    shift(px, free) { SHIFT.y = px || 0; SHIFT.free = free > 0.2 ? free : 1; SHIFT.short = 0; SHIFT.zm = 1; }, fitShift, get shifted() { return Object.assign({}, SHIFT); }, pick, openPart, bayMarks, bayCam, bayFree, win(sd) { return winTap(sd); }, get winState() { const W = cur && winOf(cur); return W ? Object.keys(W.s).reduce((o, k) => (o[k] = +W.s[k].a.toFixed(3), o), { tint: cur.winTint || 0 }) : null; }, wingCam, get bayOn() { return !!(BAY.g && OPN.k > 0.5); }, get bayCamOn() { return CAMB.on; }, get opened() { return OPN.L ? { name: OPN.name, k: OPN.k, to: OPN.to } : null; }, mark: tapMark, markOff: tapMarkOff, ghost, ghostOff, preview, get previewed() { return PV.color; }, get ghosted() { return GH.kind; },
+    shift(px, free) { SHIFT.y = px || 0; SHIFT.free = free > 0.2 ? free : 1; SHIFT.short = 0; SHIFT.zm = 1; }, fitShift, get shifted() { return Object.assign({}, SHIFT); }, pick, openPart, bayMarks, bayCam, tyreCam, bayFree, win(sd) { return winTap(sd); }, get winState() { const W = cur && winOf(cur); return W ? Object.keys(W.s).reduce((o, k) => (o[k] = +W.s[k].a.toFixed(3), o), { tint: cur.winTint || 0 }) : null; }, wingCam, get bayOn() { return !!(BAY.g && OPN.k > 0.5); }, get bayCamOn() { return CAMB.on; }, get opened() { return OPN.L ? { name: OPN.name, k: OPN.k, to: OPN.to } : null; }, mark: tapMark, markOff: tapMarkOff, ghost, ghostOff, preview, get previewed() { return PV.color; }, get ghosted() { return GH.kind; },
     box(key) { if (key === 'car') { const c = carBox(); return c ? screenBox({ box: new THREE.Box3(new V3(c.x0, c.bot, -c.hw), new V3(c.x1, c.top, c.hw)) }) : null; } const it = tapOf(key); return it ? screenBox(it) : null; },
     get items() { return tapAll().map(it => ({ key: it.key, kind: it.kind, name: it.name, i: it.i, hex: it.hex, el: it.el })); },
     // (a drawer of the cabinet out: its element's (DRW.els), the others in; null: all in)

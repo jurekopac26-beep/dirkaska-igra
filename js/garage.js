@@ -637,7 +637,8 @@
     if (m.sel) m.tab = m.sel[0];
     G.markOff(); G.ghostOff(); menu = null; G.openPart(null); openMenu(m);
     if (menu && m.part) G.openPart(m.part);
-    if (menu && m.car && m.el === 'krilo') G.wingCam();   // (the wing: the camera behind the car, from afar; sp3, 15. 12.)
+    if (menu && m.car && m.el === 'gume') G.tyreCam();   // (the tyres: the camera before the car, all four seen; A4, maketa korak 7f)
+    else if (menu && m.car && m.el === 'krilo') G.wingCam();   // (the wing: the camera behind the car, from afar; sp3, 15. 12.)
     else G.bayCam(!!(menu && m.part === 'hood'));
     hoodView = !!(menu && m.part === 'hood');   // (into the bay with the bonnet up, home again otherwise)
   }
