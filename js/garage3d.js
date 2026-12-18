@@ -9291,7 +9291,8 @@ const Garage3D = (function () {
   // own 3D part (a tyre, a rim, a mirror, a door, a wing, a glass ...) as a kit car's (the Kolibri's) deliMesh draws it, in the car's colour;
   // nothing so to draw (its option 0, an element no kit has): the car itself at the part's place, as before (N14))
   function partThumb(M, el, n, color, s) {
-    if (!M.kit && n && Render.deliMesh && !OWN_PIC.includes(el)) { const K = Core.MODELS.find(m => m.kit && m.id === 'kolibri') || Core.MODELS.find(m => m.kit);
+    if (!M.kit && n && Render.deliMesh && (!OWN_PIC.includes(el) || el === 'gume')) {   // (18. 12.: the tyres too: their tread and sidewall only on a kit's wheel (DELI.tyreLook))
+       const K = Core.MODELS.find(m => m.kit && m.id === 'kolibri') || Core.MODELS.find(m => m.kit);
       if (K) { let u = null; try { u = partThumb0(K, el, n, color, s); } catch (_) { u = null; } if (u) return u; } }
     return partThumb0(M, el, n, color, s);
   }
@@ -9330,24 +9331,44 @@ const Garage3D = (function () {
     }
     if (!w.children.length || b.isEmpty()) { for (const h of own) h.dispose(); if (sc0) freeCar(sc0); return null; }
     const c = b.getCenter(new V3()), sz = b.getSize(new V3()), R = Math.max(0.06, sz.length() * 0.5), sc = new THREE.Scene();
-    sc.add(new THREE.HemisphereLight(0xf2f5ff, 0x596070, 0.95)); const d = new THREE.DirectionalLight(0xffffff, 0.8); sc.add(d);
+    // (18. 12.: more 3D: a dimmer sky, a strong key light from the side and above, a cool rim light from behind; P: the picture drawn
+    // 2x larger and scaled down (sharp, smooth edges), a soft shadow under the part, a thin dark outline)
+    sc.add(new THREE.HemisphereLight(0xeef2ff, 0x3a3f4a, 0.55)); const d = new THREE.DirectionalLight(0xfff6e8, 1.45); sc.add(d);
+    const d2 = new THREE.DirectionalLight(0xbcd2ff, 0.55); sc.add(d2); sc.add(d2.target);
     sc.add(w);
     // (seen from its own side: a part at the nose from the front, at the tail from behind, a wheel from its face; a little from above)
-    const fx = wheel ? 0.25 : c.x > 0.35 ? 1 : c.x < -0.35 ? -1 : 0.55, dir = new V3(fx, wheel ? 0.12 : 0.5, wheel ? 1 : c.z > 0.3 || Math.abs(fx) < 1 ? 0.9 : 0.45).normalize();
+    const ty = el === 'gume', fx = ty ? 0.85 : wheel ? 0.25 : c.x > 0.35 ? 1 : c.x < -0.35 ? -1 : 0.55, dir = new V3(fx, ty ? 0.3 : wheel ? 0.12 : 0.5, ty ? 0.75 : wheel ? 1 : c.z > 0.3 || Math.abs(fx) < 1 ? 0.9 : 0.45).normalize();   // (the tyres a little from the side: their tread seen)
     const cam = new THREE.OrthographicCamera(-R, R, R, -R, 0.01, R * 8 + 4); cam.position.copy(c).addScaledVector(dir, R * 3 + 1); cam.lookAt(c); cam.updateMatrixWorld();
     // (fitted: the part's box as the camera sees it fills the picture)
     const inv = cam.matrixWorldInverse.copy(cam.matrixWorld).invert(), q = new V3(); let mx = 0, my = 0;
     for (let i = 0; i < 8; i++) { q.set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).applyMatrix4(inv); mx = Math.max(mx, Math.abs(q.x)); my = Math.max(my, Math.abs(q.y)); }
     const k = Math.max(mx, my, 0.03) * 1.1; cam.left = -k; cam.right = k; cam.top = k; cam.bottom = -k; cam.updateProjectionMatrix();
-    d.position.copy(c).addScaledVector(dir, 3).add(new V3(0.5, 3, 1)); d.target.position.copy(c); sc.add(d.target);
-    const W = s * 2, rt = new THREE.WebGLRenderTarget(W, W, { format: THREE.RGBAFormat }), old = renderer.getClearColor(new THREE.Color()), oa = renderer.getClearAlpha();
+    const sd = new V3().crossVectors(dir, new V3(0, 1, 0)).normalize(); d.position.copy(c).addScaledVector(dir, 2).addScaledVector(sd, -2.6).add(new V3(0, 3.2, 0)); d.target.position.copy(c); sc.add(d.target);
+    d2.position.copy(c).addScaledVector(dir, -3).addScaledVector(sd, 2).add(new V3(0, 1.5, 0)); d2.target.position.copy(c);
+    // (the part a little smaller in its picture: room for its shadow and outline)
+    if (ty) { cam.left *= 0.78; cam.right *= 0.78; cam.top = k * 1.02; cam.bottom = -k * 0.54; }   // (the tyres: their upper part near, the tread and the sidewall's band large)
+    else { cam.left *= 1.12; cam.right *= 1.12; cam.top *= 1.12; cam.bottom *= 1.12; cam.top -= k * 0.1; cam.bottom -= k * 0.1; } cam.updateProjectionMatrix();
+    const W = s * 4, rt = new THREE.WebGLRenderTarget(W, W, { format: THREE.RGBAFormat }), old = renderer.getClearColor(new THREE.Color()), oa = renderer.getClearAlpha();
     renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(sc, cam);
     const px = new Uint8Array(W * W * 4); renderer.readRenderTargetPixels(rt, 0, 0, W, W, px); renderer.setRenderTarget(null); renderer.setClearColor(old, oa);
     const cn = document.createElement('canvas'); cn.width = cn.height = W; const x2 = cn.getContext('2d'), img = x2.createImageData(W, W); let seen = 0;
     for (let y = 0; y < W; y++) img.data.set(px.subarray((W - 1 - y) * W * 4, (W - y) * W * 4), y * W * 4);
     for (let i = 3; i < px.length; i += 4) if (px[i] > 40) seen++;
     x2.putImageData(img, 0, 0); rt.dispose(); for (const h of own) h.dispose(); if (sc0) freeCar(sc0);
-    return seen > W * W * 0.004 ? cn.toDataURL('image/png') : null;
+    if (!(seen > W * W * 0.004)) return null;
+    // (the part's lowest row and its width there: the shadow's place)
+    let y1 = 0, xa = W, xb = 0; for (let y = W - 1; y >= 0 && !y1; y--) for (let x = 0; x < W; x++) if (img.data[(y * W + x) * 4 + 3] > 60) { y1 = y; break; }
+    for (let y = Math.max(0, y1 - W * 0.25 | 0); y <= y1; y++) for (let x = 0; x < W; x++) if (img.data[(y * W + x) * 4 + 3] > 60) { if (x < xa) xa = x; if (x > xb) xb = x; }
+    const O = s * 2, out = document.createElement('canvas'); out.width = out.height = O; const o2 = out.getContext('2d'), f = O / W; o2.imageSmoothingEnabled = true; o2.imageSmoothingQuality = 'high';
+    if (xb > xa) { const cx = (xa + xb) / 2 * f, rx = Math.max(8, (xb - xa) * f * 0.55), ry = Math.max(3, rx * 0.16), cy = Math.min(O - ry - 1, y1 * f + ry * 0.2);
+      const gr = o2.createRadialGradient(cx, cy, 0, cx, cy, rx); gr.addColorStop(0, 'rgba(0,0,0,0.5)'); gr.addColorStop(0.6, 'rgba(0,0,0,0.22)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+      o2.save(); o2.translate(cx, cy); o2.scale(1, ry / rx); o2.translate(-cx, -cy); o2.fillStyle = gr; o2.beginPath(); o2.arc(cx, cy, rx, 0, Math.PI * 2); o2.fill(); o2.restore(); }
+    // (the outline: the part's silhouette in dark, a pixel round it, under the part)
+    const sil = document.createElement('canvas'); sil.width = sil.height = O; const s2 = sil.getContext('2d'); s2.imageSmoothingQuality = 'high'; s2.drawImage(cn, 0, 0, O, O);
+    s2.globalCompositeOperation = 'source-in'; s2.fillStyle = 'rgba(8,10,16,0.85)'; s2.fillRect(0, 0, O, O);
+    const ow = Math.max(1, O / 140); for (const [ox, oy] of [[ow, 0], [-ow, 0], [0, ow], [0, -ow], [ow * 0.7, ow * 0.7], [-ow * 0.7, ow * 0.7], [ow * 0.7, -ow * 0.7], [-ow * 0.7, -ow * 0.7]]) o2.drawImage(sil, ox, oy);
+    o2.drawImage(cn, 0, 0, O, O);
+    return out.toDataURL('image/png');
   }
 
   // (P848, 16. 12. 2026) the selected track's poster on the back wall right of the regal (behind the lift and the tyre trolley as the home
