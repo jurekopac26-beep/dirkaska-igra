@@ -1031,7 +1031,7 @@
     if (GV.ready) return;
     GV.ready = true;
     const keep = new Set(Garage3D.scene.children.filter((c) => /^(svc|wash|n27)$/.test(c.name)));   // (n27: what is seen through the open front wall, as it is)
-    GV.base = baseA(keep);
+    GV.base = [];   // (user 18. 12. 2026: walls, ceiling and lamps as on main, no navy base A; baseA() stays for reference)
     Garage3D.hideFront(true);
     __scout.hideShelf(false);
     const S = __scout.shelf();

@@ -45,7 +45,7 @@ const Garage3D = (function () {
   const RGL = { on: true, left: 'flat', L: 1.7034, D: 0.66, ty: 0.36, LV: [0.06, 0.705, 1.35, 1.995], TOP: 2.66, R: 4.75, A: 0.352, clear: [-4.94, 4.8, 4.25, 1.1], backK: 1.35, wz: 0.04, P: null, bays: [], body: [], names: [], col: -1, mesh: null, wall: null, atlas: null };
   // (N27, user 16. 12. 2026: the front wall (z1, behind the first view's camera) is not there: the meadow and the woods seen through it;
   // its lockers, desk and the rest on the floor stay)
-  const OPENF = true, CUBEL = 3;
+  const OPENF = false, CUBEL = 3;   // (user 18. 12. 2026: the front wall back as on main, with what hangs on it)
   // (N27: the outside through the open front is drawn only while the opening is in the camera's view: the first view pays nothing for it)
   const N27M = [], N27F = new THREE.Frustum(), N27X = new THREE.Matrix4();
   // (the opening's rectangle cut by the frustum's six planes: something of it left = seen. A box test says yes far too often here)
