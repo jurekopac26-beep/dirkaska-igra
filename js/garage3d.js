@@ -4620,7 +4620,7 @@ const Garage3D = (function () {
   // the tyres tapped (A4, the user 15. 12. 2026: »gume naj gredo samo 15cm iz avta in naj bodo vse 4 osvetlene«): all four wheels (the
   // tyre and its rim) slide 15 cm out along their axles, the car stays on the floor, the patches under the tyres go with them; the
   // black rubber lit: over each wheel's meshes the same shapes once more, blended dst * (1 + lit), no depth written. The menu closed: back
-  const WOUT = { k: 0, want: 0, d: 0.15, lit: 0.75, cv: null, over: [], mat: null };
+  const WOUT = { k: 0, want: 0, d: 0.15, lit: 0.75, cv: null, over: [], mat: null, px: [] };
   function litMat() {
     if (!WOUT.mat) { WOUT.mat = new THREE.MeshBasicMaterial({ color: new THREE.Color(WOUT.lit, WOUT.lit, WOUT.lit), toneMapped: false, fog: false, transparent: true, depthWrite: false, depthFunc: THREE.LessEqualDepth,
       blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.DstColorFactor, blendDst: THREE.OneFactor }); WOUT.mat.userData.own = true; }
@@ -4645,13 +4645,38 @@ const Garage3D = (function () {
       if (A && i * 4 + 3 < A.count) { A.setZ(i * 4, w.z - hz + d); A.setZ(i * 4 + 1, w.z + hz + d); A.setZ(i * 4 + 2, w.z + hz + d); A.setZ(i * 4 + 3, w.z - hz + d); } i++; }
     if (A) A.needsUpdate = true; shadowDirty = 2;
   }
+  // (the rear wheels drawn in the body (render.js rearWheel: no object of their own): for the tyres' show a copy of their triangles as a
+  // wheel of its own at the wheel's centre, the body's own collapsed meanwhile; lit and out as the front ones, back in the body after)
+  function rearOn(cv) {
+    const b = cv && cv.v && cv.v.body, G = b && b.geometry; if (!G || G.index || Array.isArray(b.material) || !cv.v.grp) return;
+    const Mb = new THREE.Matrix4(); let p = b; for (; p && p !== cv.v.grp; p = p.parent) { p.updateMatrix(); Mb.premultiply(p.matrix); } if (!p) return;
+    const Nm = new THREE.Matrix3().getNormalMatrix(Mb), P = G.attributes.position;
+    for (const w of cv.wheels) { if (w.obj || !w.wr || WOUT.px.some(x => x.w === w)) continue; const a = w.wr.a, n = w.wr.b - a; if (!(n > 2)) continue;
+      const g = new THREE.BufferGeometry(), c = new V3(w.x, w.y, w.z), v = new V3();
+      for (const k in G.attributes) { const A = G.attributes[k], s = A.itemSize; g.setAttribute(k, new THREE.BufferAttribute(A.array.slice(a * s, (a + n) * s), s, A.normalized)); }
+      const gp = g.attributes.position, gn = g.attributes.normal;
+      for (let i = 0; i < n; i++) { v.fromBufferAttribute(gp, i).applyMatrix4(Mb).sub(c); gp.setXYZ(i, v.x, v.y, v.z); if (gn) { v.fromBufferAttribute(gn, i).applyMatrix3(Nm).normalize(); gn.setXYZ(i, v.x, v.y, v.z); } }
+      g.computeBoundingSphere(); if (!rearOn.mat || rearOn.src !== b.material) { rearOn.src = b.material; rearOn.mat = b.material.clone(); rearOn.mat.side = THREE.DoubleSide; rearOn.mat.onBeforeCompile = b.material.onBeforeCompile; if (b.material.customProgramCacheKey) rearOn.mat.customProgramCacheKey = b.material.customProgramCacheKey; }   // (both faces: a wheel cut from a mirrored side faces either way)
+      const m = new THREE.Mesh(g, rearOn.mat); m.castShadow = b.castShadow; m.layers.mask = b.layers.mask; m.raycast = () => {};
+      const o = new THREE.Group(); o.position.copy(c); o.add(m); cv.v.grp.add(o);
+      const old = P.array.slice(a * 3, (a + n) * 3); for (let i = 0; i < n; i++) P.setXYZ(a + i, old[0], old[1], old[2]); P.needsUpdate = true;
+      WOUT.px.push({ w, o, P, a, old, ry0: w.ry0 }); w.obj = o; w.ry0 = 0; }
+  }
+  function rearOff() {
+    for (const x of WOUT.px) { if (x.o.parent) x.o.parent.remove(x.o); x.o.children[0].geometry.dispose(); x.P.array.set(x.old, x.a * 3); x.P.needsUpdate = true; if (x.w.obj === x.o) { x.w.obj = null; x.w.ry0 = x.ry0; } }
+    WOUT.px = []; shadowDirty = 2;
+  }
   function wheelsOut(dt) {
-    const W = WOUT; if (W.cv && (W.cv !== cur || busy)) { wheelsSet(W.cv, 0); wheelsLit(null); W.cv = null; W.k = W.want = 0; return; }   // (another car, or a show: at once back)
-    if (!W.cv || W.k === W.want) { if (W.cv && !W.k) W.cv = null; return; }
-    W.k = W.want > W.k ? Math.min(W.want, W.k + dt / 0.35) : Math.max(W.want, W.k - dt / 0.35); wheelsSet(W.cv, W.k);
+    const W = WOUT, w0 = (c) => c && c.wheels && c.wheels[0] && c.wheels[0].obj;
+    // (the car built again (the chosen rims seen on it: partsPreview) or its wheels new: the new ones lit and out as far; the user 18. 12.:
+    // the tyres had stayed in, the preview's new car dropped them. Another car or a show: back in, out again after it while the menu stays)
+    if (W.cv && (W.cv !== cur || W.w0 !== w0(cur))) { if (W.cv !== cur) wheelsSet(W.cv, 0); wheelsLit(null); rearOff(); W.cv = W.want && cur ? cur : null; W.w0 = w0(W.cv); if (!W.cv) { W.k = 0; return; } rearOn(W.cv); if (W.cv !== cur || W.k) wheelsSet(W.cv, W.k); if (DIM.on) { dimSet(false); dimSet(true); } else wheelsLit(W.cv); }   // (the veil's mask on the new car's wheels too: bright and outlined)
+    if (!W.cv) return; const to = busy ? 0 : W.want;
+    if (W.k === to) { if (!W.k && !W.want) { wheelsLit(null); rearOff(); W.cv = null; } return; }
+    W.k = to > W.k ? Math.min(to, W.k + dt / 0.35) : Math.max(to, W.k - dt / 0.35); wheelsSet(W.cv, W.k);
   }
   function dimSet(on, car) {
-    { const out = !!on && !!car && !!(DIM.only && DIM.only.out) && !!cur && !busy; WOUT.want = out ? 1 : 0; if (out) WOUT.cv = cur; wheelsLit(out ? cur : null); }
+    { const out = !!on && !!(car === undefined ? DIM.lit : car) && !!(DIM.only && DIM.only.out) && !!cur; WOUT.want = out ? 1 : 0; if (out && WOUT.cv !== cur) { if (WOUT.cv) wheelsSet(WOUT.cv, 0); rearOff(); WOUT.k = 0; WOUT.cv = cur; } if (out) rearOn(cur); WOUT.w0 = WOUT.cv && WOUT.cv.wheels && WOUT.cv.wheels[0] && WOUT.cv.wheels[0].obj; wheelsLit(out ? cur : null); }
     on = !!on && POST.on && !!POST.rt; if (car !== undefined) DIM.lit = !!car; if (on === DIM.on && !on) return; DIM.on = on;
     for (const o of DIM.car) { o.layers.disable(DIM_L); o.layers.disable(DIM_O); o.layers.disable(DIM_H); } DIM.car = [];
     partsLit(null); for (const o of DIM.own) { if (o.parent) o.parent.remove(o); o.geometry.dispose(); } DIM.own = [];
@@ -4663,14 +4688,14 @@ const Garage3D = (function () {
     // mask each is a whole square, white to its corners, and that much floor round the car stayed bright in the veil)
     DIM.n = only ? only.length : 0; const hood = !!(only && DIM.only.part === 'hood');
     if (only && !hood && !DIM.only.out) partsLit(only);   // (the part white-lit, no outline; the bay under the bonnet as before: its parts in their colours' outlines; the tyres: wheelsLit)
-    if (POST.comp) { const U = POST.comp.uniforms, q = DIM.only, hc = only && q && q.part === 'hood' && BAY.col[q.el]; U.uOut.value = hood || hi ? 1 : 0; if (hc) U.uOutC.value.setHex(hc).multiplyScalar(1.15); else U.uOutC.value.setRGB(0.25, 0.85, 1.15); }   // (N22: the part's outline; a part of the bay in its own colour)
+    if (POST.comp) { const U = POST.comp.uniforms, q = DIM.only, hc = only && q && q.part === 'hood' && BAY.col[q.el]; const wo = !!(only && q && q.out); U.uOut.value = hood || hi || wo ? 1 : 0; if (wo) U.uOutC.value.setRGB(1.35, 1.35, 1.35); else if (hc) U.uOutC.value.setHex(hc).multiplyScalar(1.15); else U.uOutC.value.setRGB(0.25, 0.85, 1.15); }   // (N22: the part's outline; a part of the bay in its own colour)
     if (POST.comp) POST.comp.uniforms.uDim.value = on ? (only ? DIM.kOnly : DIM.k) : 0;   // (a part of the car alone bright: the rest and the floor clearly dark, #382 A)
   }
   function dimMask() {
     if (!DIM.rt) { DIM.rt = new THREE.WebGLRenderTarget(2, 2, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, format: THREE.RGBAFormat }); DIM.rt.texture.generateMipmaps = false; DIM.mat = new THREE.ShaderMaterial({ side: THREE.DoubleSide, fog: false, uniforms: { uK: { value: 1 } },   // (N22: the mask holds the shape too: r the mask, g b the face's normal to the eye, a its distance; the outline's inner edges are read from them)
       vertexShader: 'varying vec3 vN; varying float vZ;\nvoid main(){\n#include <beginnormal_vertex>\n#include <defaultnormal_vertex>\n#include <begin_vertex>\n#include <project_vertex>\nvN = transformedNormal; vZ = -mvPosition.z; }',
       fragmentShader: 'uniform float uK; varying vec3 vN; varying float vZ; void main(){ vec3 n = dot(vN, vN) > 1e-6 ? normalize(vN) : vec3(0.0, 0.0, 1.0); if (!gl_FrontFacing) n = -n; gl_FragColor = vec4(uK, n.xy * 0.5 + 0.5, clamp((vZ - 1.0) / 12.0, 0.0, 1.0)); }' }); POST.comp.uniforms.tM.value = DIM.rt.texture; }
-    renderer.getDrawingBufferSize(_sz); const w = Math.max(2, _sz.x >> 1), h = Math.max(2, _sz.y >> 1); if (DIM.rt.width !== w || DIM.rt.height !== h) DIM.rt.setSize(w, h); POST.comp.uniforms.uOutW.value = Math.max(1.5, _sz.y / 420);
+    renderer.getDrawingBufferSize(_sz); const fu = !!(DIM.only && DIM.only.out), w = Math.max(2, fu ? _sz.x : _sz.x >> 1), h = Math.max(2, fu ? _sz.y : _sz.y >> 1);   if (DIM.rt.width !== w || DIM.rt.height !== h) DIM.rt.setSize(w, h); POST.comp.uniforms.uOutW.value = Math.max(1.5, _sz.y / (fu ? 760 : 420));   // (the tyres' outline from a whole-size mask: right on the rubber's edge, not a blocky ring (the user 18. 12.))
     const bg = scene.background, ov = scene.overrideMaterial, ly = camera.layers.mask, sh = renderer.shadowMap.enabled, cc = renderer.getClearColor(new THREE.Color()), ca = renderer.getClearAlpha();
     scene.background = null; scene.overrideMaterial = DIM.mat; camera.layers.set(DIM_L); renderer.shadowMap.enabled = false; renderer.setClearColor(0x000000, 1);
     renderer.setRenderTarget(DIM.rt); renderer.clear();
@@ -7557,10 +7582,10 @@ const Garage3D = (function () {
     const cv = cur; if (busy || !cv) return false;
     cv.root.updateMatrixWorld(true); const P = new V3().setFromMatrixPosition(cv.root.matrixWorld), f = new V3(1, 0, 0).applyQuaternion(cv.v.grp.getWorldQuaternion(new THREE.Quaternion())); f.y = 0; f.normalize();
     const K = cv.kit || {}, len = Math.max(3, (K.front || 2) + Math.abs(K.rear || 2)), wid = Math.max(1.6, ...cv.wheels.map(w => Math.abs(w.z) * 2 + (w.wd || 0.2) * 2 + WOUT.d * 2));
-    const fov = HOME.fov, tv = Math.tan(fov * Math.PI / 360), asp = Math.max(0.4, camera.aspect || 1), dist = wid * 2.5 + len * 0.3;   // (measured on the page: the car some 0.6 of an upright picture's width, as on the plate)
-    const C = new V3(P.x, P.y + 0.55, P.z).addScaledVector(f, -len * 0.12);
+    const fov = HOME.fov, tv = Math.tan(fov * Math.PI / 360), asp = Math.max(0.4, camera.aspect || 1), YO = 0.35, pw = len * Math.sin(YO) + wid * Math.cos(YO), dist = Math.min(wid * 2.2 + len * 0.35, Math.max(wid * 1.9 + len * 0.2, pw * 0.45 / (tv * Math.min(1.2, asp))));   // (seen from the front's corner: the whole car across the picture, the nearer wheels' faces and the far ones over the bonnet)   // (measured on the page: the car some 0.6 of an upright picture's width, as on the plate)
+    const C = new V3(); for (const w of cv.wheels) C.add(cv.v.grp.localToWorld(new V3(w.x, w.y, w.z))); if (cv.wheels.length) C.divideScalar(cv.wheels.length); else C.copy(P); C.y += 0.3;   // (the wheels' middle: the car's own middle, wherever its root sits)
     const tok = ++CAMB.tok; CAMB.on = true; BAYC.on = false; autoSpin = false; viewTok++;
-    spawn(camTo(view({ at: [C.x, C.y - dist * tv * 0.42, C.z], yaw: Math.atan2(f.x, f.z), pitch: 0.45, dist, fov }), 0.8, null, () => tok !== CAMB.tok || busy)); return true;
+    spawn(camTo(view({ at: [C.x, C.y - dist * tv * 0.36, C.z], yaw: Math.atan2(f.x, f.z) + YO, pitch: 0.3, dist, fov }), 0.8, null, () => tok !== CAMB.tok || busy)); return true;
   }
   // (the wing tapped on the car (the user's choice sp3, 15. 12.): the camera behind the car, from afar, the whole tail in sight; home
   // again with the menu shut (bayCam(false)); a show's camera first: none then)
@@ -9393,7 +9418,7 @@ const Garage3D = (function () {
   return {
     init, resize, frame, show, swap, poster, get posterState() { return { key: PST.key, on: !!(PST.mesh && PST.mesh.visible), box: PST.mesh ? screenBox({ box: new THREE.Box3(new V3(PST.x - PST.W / 2, PST.y - PST.H / 2, PST.z - 0.01), new V3(PST.x + PST.W / 2, PST.y + PST.H / 2, PST.z + 0.01)) }) : null }; }, upgrade, service, paint, fit(el, spec, o) { return play(function* () { yield* fitWheels(el, spec, o || {}); }); },
     partsPreview, get previewing() { return !!PP.real; },
-    fitPart(el, spec, o) { return play(function* () { yield* fitPart(el, spec, o || {}); }); }, fitQuick(el, spec) { return play(function* () { yield* fitQuick(el, spec); }); }, get tapState() { return { dim: DIM.on, lit: DIM.lit, marks: TAPM.list.length, wheels: +WOUT.k.toFixed(3), drw: TAPM.list.filter(o => o.userData.drw != null).length, own: DIM.own.length, only: !!DIM.only }; }, thumb, view: setView, sfx: (k) => { if (SFX[k]) SFX[k](); },
+    fitPart(el, spec, o) { return play(function* () { yield* fitPart(el, spec, o || {}); }); }, fitQuick(el, spec) { return play(function* () { yield* fitQuick(el, spec); }); }, get tapState() { return { dim: DIM.on, lit: DIM.lit, marks: TAPM.list.length, wheels: +WOUT.k.toFixed(3), wout: [WOUT.want, !!WOUT.cv, WOUT.cv === cur], drw: TAPM.list.filter(o => o.userData.drw != null).length, own: DIM.own.length, only: !!DIM.only }; }, thumb, view: setView, sfx: (k) => { if (SFX[k]) SFX[k](); },
     set onHud(f) { hud = f || (() => {}); }, set onTap(f) { onTap = f || (() => {}); },
     skip() { if (busy) speed = 14; },   // (PRESKOČI: the show runs to its end at once, the same end)
     // (the page: the picture raised by px (lying down: free, the part of its height free between the page's buttons); what a tap hits;

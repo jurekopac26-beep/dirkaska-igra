@@ -475,7 +475,8 @@
     box.innerHTML = html; void en;
     // the marks: the thing of the chosen tile blue (else the one tapped), the others of this menu orange; the new part seen on the car
     const kb = keyOfOpt(el, m.sel[0], m.sel[1], m.key) || m.key;
-    G.mark(kb, keysOf(el), !!m.car, m.car ? { el: el === 'gume' ? 'platisca' : el, part: m.lit || m.part || null, out: el === 'gume', win: el === 'zatemnitev' && !!m.lit } : null);   // (A, pregled 15. 12.: vsak del na avtu sam svetel (luč, šipa, ogledalo); del brez svojega dela mreže (barva): ves avto   // (only that part bright, 15. 12.)   // (the car bright in the veil only when it was tapped)
+    const wh = el === 'gume' || el === 'platisca', tc = !!m.car || wh;   // (the tyres and the rims, from the car or from a tile: all four wheels lit and 15 cm out (A4; the user 18. 12.))
+    G.mark(kb, keysOf(el), tc, tc ? { el: wh ? 'platisca' : el, part: wh ? null : m.lit || m.part || null, out: wh, win: el === 'zatemnitev' && !!m.lit } : null);   // (A, pregled 15. 12.: vsak del na avtu sam svetel (luč, šipa, ogledalo); del brez svojega dela mreže (barva): ves avto   // (only that part bright, 15. 12.)   // (the car bright in the veil only when it was tapped)
     G.drawer(kb && kb.startsWith('drw:') ? el : null);   // (the chosen part's drawer out)
     pvOn(el, m.sel, !!D4[el] && m.stk);   // (the chosen option of a part on the car at once, before it is bought: decision 9, 14. 12. 2026)
     G.preview(null);   // (no preview of the chosen colour: the car keeps its old one till it is painted, the user's answer to garaza-barva-predogled, 16. 11. 2026, option 3)
@@ -484,7 +485,7 @@
     // till the drawer is under it (when it fits on the screen; measured as the picture stands without it). The car tapped (a wheel, a rim,
     // a lamp ...): what was tapped is the car, kept in sight whatever tile is chosen, no drawer lowering the picture (a rim not on a
     // regal had no box: the menu stayed at the top over the car); its paint not: the chosen colour's circle on the floor is named
-    box.classList.remove('bot', 'd4'); box.style.bottom = ''; const onCar = !!m.car, b = onCar ? G.box('car') : kb && G.box(kb), top = box.offsetTop, h = box.offsetHeight || 330, dw = !onCar && !!kb && kb.startsWith('drw:') && G.drawerBox(kb.slice(4));
+    box.classList.remove('bot', 'd4'); box.style.bottom = ''; const onCar = !!m.car || el === 'gume' || el === 'platisca', b = onCar ? G.box('car') : kb && G.box(kb), top = box.offsetTop, h = box.offsetHeight || 330, dw = !onCar && !!kb && kb.startsWith('drw:') && G.drawerBox(kb.slice(4));
     let drop = 0; if (dw) { const need = Math.ceil(top + h + 8 - dw.y); if (need > 0 && dw.y + dw.h + need <= $('g-stage').clientHeight - 4) drop = need; }
     // (P861: a light drawer's menu its tray: out of the drawer, its foot on the drawer's top, when it fits under the page's head)
     const d4 = !!D4[el] && !!dw && dw.y - h - 4 > 60; box.classList.toggle('d4', d4); box.style.bottom = d4 ? Math.round($('g-stage').clientHeight - dw.y + 4) + 'px' : ''; if (d4) drop = 0;
@@ -647,7 +648,7 @@
     if (m.sel) m.tab = m.sel[0];
     G.markOff(); G.ghostOff(); menu = null; G.openPart(null); openMenu(m);
     if (menu && m.part) G.openPart(m.part);
-    if (menu && m.car && m.el === 'gume') G.tyreCam();   // (the tyres: the camera before the car, all four seen; A4, maketa korak 7f)
+    if (menu && (m.el === 'gume' || m.el === 'platisca')) G.tyreCam();   // (the tyres: the camera before the car, all four seen; A4, maketa korak 7f)
     else if (menu && m.car && m.el === 'krilo') G.wingCam();   // (the wing: the camera behind the car, from afar; sp3, 15. 12.)
     else G.bayCam(!!(menu && m.part === 'hood'));
     hoodView = !!(menu && m.part === 'hood');   // (into the bay with the bonnet up, home again otherwise)
