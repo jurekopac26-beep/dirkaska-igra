@@ -159,9 +159,12 @@
   try { if (!localStorage.getItem('tdgp-pikes-w7')) { const o = records.tracks.pikes; if (isObj(o) && (o.bestTime || (o.board && o.board.length))) { records.tracks['pikes-ozka'] = o; delete records.tracks.pikes; saveRecords(); } localStorage.setItem('tdgp-pikes-w7', '1'); } } catch (_) { }
   // the career (Kariera, Core.CAREER): money, the cars bought, their upgrades (bought, kept apart from the free game's); career.on: playing it
   let career = null;
+  // the save's key: the real career, or the TEST one (18. 12., the user: the capsule »Kariera · 0 % · nadaljuj« at 0 % opens a test career
+  // ~30 %, careerTest; a page reload or »Nova kariera« brings the real one back, never touched)
+  let careerKey = 'tdgp-career';
   // (read again when the garage in the page is closed: it keeps its buys in the career, js/garage.js toCareer)
   function careerLoad() {
-  try { career = JSON.parse(localStorage.getItem('tdgp-career') || 'null'); } catch (_) { career = null; }
+  try { career = JSON.parse(localStorage.getItem(careerKey) || 'null'); } catch (_) { career = null; }
   if (!isObj(career) || ![1, 2].includes(career.v)) career = null;
   else {
     const ids = Core.MODELS.map(m => m.id), num = (x) => Number.isFinite(x) && x >= 0 ? Math.floor(x) : 0;
@@ -184,7 +187,18 @@
   }
   careerLoad();
   const careerNew = () => Object.assign(Kariera.novo({ on: true, money: Core.CAREER.start, cars: [Core.CAREER.car0], upg: { [Core.CAREER.car0]: upgNorm(null) }, earned: 0, races: 0, wins: 0 }), { v: 1 });   // (with the path, career.pot; v 1 on disk: careerLoad)
-  function careerSave() { Shramba.keep('tdgp-career', JSON.stringify(career)); }
+  function careerSave() { if (careerKey === 'tdgp-career') Shramba.keep(careerKey, JSON.stringify(career)); else try { localStorage.setItem(careerKey, JSON.stringify(career)); } catch (_) { /* private mode: the test career lives only in this page */ } }
+  // the TEST career: SCHOOL stages 1 and 2 done (CIRCUIT and OPEN ROADS open), the first 40 % of each one's events with a place (~30 % of the stars), under its own key
+  function careerTest() {
+    careerKey = 'tdgp-career-test';
+    const c = careerNew(), p = c.pot; c.money = Core.CAREER.start * 4; c.races = 6; c.wins = 2; p.diffIzbran = true;
+    for (let i = 0; i < 6; i++) p.sola[i] = i % 3 ? 75 : 100;
+    for (const k of ['krog', 'cesta']) { const red = (KP[k] && KP[k].red) || []; red.slice(0, Math.round(red.length * 0.4)).forEach((id, j) => { p.pokali[id] = j % 2 + 1; }); }
+    career = c; careerSave(); careerLoad(); if (!career) { careerKey = 'tdgp-career'; careerLoad(); return false; }
+    S.car = Core.MODELS.findIndex(m => m.id === career.cars[0]); save(); return true;
+  }
+  // back to the real career (the test one's key left as it is)
+  function careerReal() { if (careerKey === 'tdgp-career') return false; careerKey = 'tdgp-career'; careerLoad(); return true; }
   const inCareer = () => !!(career && career.on);
   // a SCHOOL task's place (js/nvmenu.js record: the road licence 'c'), kept in the career's path too (Kariera.solaZapis)
   function careerSola(l, i, place) { if (l !== 'c' || !inCareer()) return; career = Kariera.solaZapis(career, i, place); careerSave(); }
@@ -7184,8 +7198,9 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       case 'to-champ-nu': champNu = true; openChamp(); break;   // (the menu's NEUPORABNO: Domači pokal and Kratke proge)
       case 'to-career': buildCareerScreen(); showScreen('career'); break;
       case 'career-toggle': careerToggle(); break;
-      case 'career-reset':   // a second tap within 4 s starts a new career
-        if (Date.now() - careerResetT < 4000) { career = careerNew(); careerSave(); careerResetT = 0; S.car = Core.MODELS.findIndex(m => m.id === career.cars[0]); save(); buildCareerScreen(); refreshSegs(); toast(tr('Nova kariera: {0}.', eur(career.money))); }
+      case 'career-reset':   // a second tap within 4 s starts a new career (in the TEST career: the real one back, nothing lost)
+        if (careerReal()) { careerResetT = 0; buildCareerScreen(); refreshSegs(); toast(tr('Prava kariera.')); }
+        else if (Date.now() - careerResetT < 4000) { career = careerNew(); careerSave(); careerResetT = 0; S.car = Core.MODELS.findIndex(m => m.id === career.cars[0]); save(); buildCareerScreen(); refreshSegs(); toast(tr('Nova kariera: {0}.', eur(career.money))); }
         else { careerResetT = Date.now(); if (el) el.textContent = tr('Res začnem znova?'); toast(tr('Tapni še enkrat, če res želiš začeti novo kariero (denar, avti in nadgradnje se izgubijo).'), 3400); }
         break;
       case 'car-buy': carBuy(); break;
@@ -7495,6 +7510,9 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     act: (a, el) => onAction(a, el),
     // the career's path of 1.0 (js/kariera.js; the menu shows it, part C): its view (null outside the career), and a cup started or
     // continued on the championship's engine (false: not now, a toast says why)
+    karieraTest: () => careerTest(),   // (the capsule at 0 %: the TEST career, js/menu.js kktest)
+    karieraPrava: () => careerReal(),
+    get karieraTestna() { return careerKey !== 'tdgp-career'; },
     kariera: () => inCareer() ? Object.assign(Kariera.view(career, KP, ownedCats(), champ && !champDone() && KPC.some(c => c.krog && c.id === champ.id) ? { id: champ.id, done: champ.rounds.length, diff: champ.diff, wx: champ.wx } : null, kWx), { mesta: karieraMesta() }) : null,   // (CIRCUIT: the cup being raced, NADALJUJ)
     karieraVreme(id) {   // (a CIRCUIT card opened: its weather rolled once, 'dez' or 'suho'; a cup's: none here)
       const cup = KPC.find(c => c.id === id); if (!cup || !cup.krog || cup.kind === 'pokal') return null;
@@ -7735,7 +7753,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
             race: R && { at: R.at, goAt: R.goAt, mine: R.mine, theirs: F ? F.fin : null, left: F ? F.left : false, got: F ? F.buf.length : 0, fins: Object.fromEntries([...R.cars].map(([k, C]) => [k, C.fin])), grid: R.grid, frameT: R.frameT, startT: R.startT, big: R.big } }; },
         now: () => Net.now(), set autoDrive(v) { autoDrive = !!v; }, get chal() { return chal && Object.assign({}, chal); }, chalPack: (o) => packStr(JSON.stringify(o)),
         lp: { get on() { return !!LPX; }, get store() { return LPX ? lpS() : null; }, key: (id) => recKey(id), open: (z) => lpOpen(z), send: () => lpSend(), mine: () => LPX ? lpMine() : null, bound: (k) => LPX ? lpBound(k, true) : 0, friends: (id) => lpFriends(Core.TRACKS.find(d => d.id === id)) },   // (tests: Lestvica prijateljev)
-        get teamRadio() { return trd && { log: trd.log.slice(), cur: trd.cur && trd.cur.text }; }, get aiPit() { return aip.log.map(e => Object.assign({}, e)); }, get pitSwing() { return psw.log.map(e => Object.assign({}, e)); }, get pitOut() { return { on: !!pout.c, log: pout.log.map(e => Object.assign({}, e, { txt: e.txt.slice() })) }; }, get pitFight() { return { on: !!pfg.c, hb: pfg.hb, out: pfg.out, log: pfg.log.map(e => Object.assign({}, e, { txt: e.txt.slice() })) }; }, pitFightOpen, get pitExit() { return { hb: pxs.hb, log: pxs.log.map(e => Object.assign({}, e)) }; }, pitExitOpen, get pitTips() { return { seen: Object.assign({}, tipSeen), cur: tip.cur && tip.cur.id, log: tip.log.map(e => Object.assign({}, e)) }; }, set pitTipsSeen(o) { tipSeen = {}; for (const k in o) if (o[k] === 1) tipSeen[k] = 1; tipSave(); }, get hlv() { return { rec: hlRec && { mime: hlRec.mime, dur: hlRec.dur, w: hlRec.cv.width, h: hlRec.cv.height, lbl: hlRec.C.lbl, cap: hlRec.C.cap, t0: hlRec.C.t0, t1: hlRec.C.t1 }, vid: hlVid && { type: hlVid.type, name: hlVid.name, bytes: hlVid.blob.size, dur: hlVid.dur, wall: +hlVid.wall.toFixed(2), w: hlVid.w, h: hlVid.h, cap: hlVid.cap } }; }, set wxNext(v) { wxNext = v; }, get wxWet() { return wxWet; }, rollWet: () => MenuBridge.rollWet(), get career() { return career; }, kariera: () => MenuBridge.kariera(), karieraStart: (id, d) => MenuBridge.karieraStart(id, d), karieraAvti: () => MenuBridge.karieraAvti(), karieraBarve: () => MenuBridge.karieraBarve(), karieraAvto: (id, k) => MenuBridge.karieraAvto(id, k), karieraVreme: (id) => MenuBridge.karieraVreme(id), karieraIzid: (c) => MenuBridge.karieraIzid(c), get demoModel() { return demoM && demoM.id; }, get carOrder() { return ORDER.map(i => Core.MODELS[i].id); }, get ghost() { return ghPlay && { car: ghPlay.M.id, name: ghPlay.M.name, t: ghPlay.t, lap: ghPlay.lap }; },
+        get teamRadio() { return trd && { log: trd.log.slice(), cur: trd.cur && trd.cur.text }; }, get aiPit() { return aip.log.map(e => Object.assign({}, e)); }, get pitSwing() { return psw.log.map(e => Object.assign({}, e)); }, get pitOut() { return { on: !!pout.c, log: pout.log.map(e => Object.assign({}, e, { txt: e.txt.slice() })) }; }, get pitFight() { return { on: !!pfg.c, hb: pfg.hb, out: pfg.out, log: pfg.log.map(e => Object.assign({}, e, { txt: e.txt.slice() })) }; }, pitFightOpen, get pitExit() { return { hb: pxs.hb, log: pxs.log.map(e => Object.assign({}, e)) }; }, pitExitOpen, get pitTips() { return { seen: Object.assign({}, tipSeen), cur: tip.cur && tip.cur.id, log: tip.log.map(e => Object.assign({}, e)) }; }, set pitTipsSeen(o) { tipSeen = {}; for (const k in o) if (o[k] === 1) tipSeen[k] = 1; tipSave(); }, get hlv() { return { rec: hlRec && { mime: hlRec.mime, dur: hlRec.dur, w: hlRec.cv.width, h: hlRec.cv.height, lbl: hlRec.C.lbl, cap: hlRec.C.cap, t0: hlRec.C.t0, t1: hlRec.C.t1 }, vid: hlVid && { type: hlVid.type, name: hlVid.name, bytes: hlVid.blob.size, dur: hlVid.dur, wall: +hlVid.wall.toFixed(2), w: hlVid.w, h: hlVid.h, cap: hlVid.cap } }; }, set wxNext(v) { wxNext = v; }, get wxWet() { return wxWet; }, rollWet: () => MenuBridge.rollWet(), get career() { return career; }, kariera: () => MenuBridge.kariera(), karieraStart: (id, d) => MenuBridge.karieraStart(id, d), karieraTest: () => MenuBridge.karieraTest(), get karieraTestna() { return MenuBridge.karieraTestna; }, karieraAvti: () => MenuBridge.karieraAvti(), karieraBarve: () => MenuBridge.karieraBarve(), karieraAvto: (id, k) => MenuBridge.karieraAvto(id, k), karieraVreme: (id) => MenuBridge.karieraVreme(id), karieraIzid: (c) => MenuBridge.karieraIzid(c), get demoModel() { return demoM && demoM.id; }, get carOrder() { return ORDER.map(i => Core.MODELS[i].id); }, get ghost() { return ghPlay && { car: ghPlay.M.id, name: ghPlay.M.name, t: ghPlay.t, lap: ghPlay.lap }; },
         now: () => Net.now(), set autoDrive(v) { autoDrive = !!v; }, set wxNext(v) { wxNext = v; }, get career() { return career; }, get replay() { return replay && { t: replay.t, t0: recd.frames[0][0], t1: replay.t1, i: replay.i, clk: replay.clk || 0, speed: replay.speed, play: replay.play, k: replay.k, cam: replay.cam, here: !!replay.here, mode: replay.mode, hl: replay.hl && { i: replay.hl.i, clips: replay.hl.clips.map(c => ({ t0: c.t0, t1: c.t1, k: c.k, lbl: c.lbl })) } }; }, get rpCount() { return rpCd ? rpCd.t : 0; }, get paused() { return paused; },
         get rpPit() { return recd && { log: (recd.pit || []).map(e => Object.assign({}, e)), cur: race.player.rpPit ? Object.assign({}, race.player.rpPit) : null }; }, rpSeek(t) { if (replay) { replay.t = Core.clamp(t, recd.frames[0][0], replay.t1); Render.resetCam(); } },   // (tests: the player's pit stops as recorded and as the replay has them now; the replay at t s of the race)
         rpFalls,   // (tools/posnetek.mjs, tests: the falls over an edge the recording holds)

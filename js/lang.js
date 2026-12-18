@@ -457,7 +457,7 @@
     'Drugi': 'Second', ' Čakam, da prijatelj pripelje v cilj …': ' Waiting for your friend to finish …', ' Prijatelj je dirko zapustil.': ' Your friend left the race.', ' Razlika {0}.': ' Gap {0}.',
     'odšel': 'left', 'vozi …': 'driving …', 'Nazaj v sobo': 'Back to the room',
     'Igra na tej napravi teče počasi: od naslednjega premora ali dirke bo brez senc (vklopiš jih v Nastavitvah).': 'The game runs slowly on this device: from the next pause or race it goes without shadows (switch them on in the Settings).',
-    'Nova kariera: {0}.': 'New career: {0}.', 'Res začnem znova?': 'Really start again?', 'Tapni še enkrat, če res želiš začeti novo kariero (denar, avti in nadgradnje se izgubijo).': 'Tap again if you really want a new career (the money, cars and upgrades are lost).',
+    'Nova kariera: {0}.': 'New career: {0}.', 'Prava kariera.': 'Real career.', 'Res začnem znova?': 'Really start again?', 'Tapni še enkrat, če res želiš začeti novo kariero (denar, avti in nadgradnje se izgubijo).': 'Tap again if you really want a new career (the money, cars and upgrades are lost).',
     '{0}: kronometer {1}/{2}': '{0}: time trial {1}/{2}', ', končno {0} mesto.': ', {0} overall.', 'brez medalje': 'no medal', 'Ta pokal je še zaklenjen.': 'This cup is still locked.',
     'Za ta pokal izberi avto njegovega razreda.': 'For this cup choose a car of its class.', 'Najprej končaj ali opusti prvenstvo, ki ga voziš.': 'First finish or give up the championship you are driving.',
     'Ta avto še ni tvoj: izberi avto iz garaže ali ga kupi.': 'This car is not yours yet: choose a car from your garage or buy it.', 'Prvenstvo je opuščeno.': 'The championship is given up.',

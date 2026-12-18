@@ -1734,7 +1734,7 @@
   function kvHead(k, zap) {
     const done = k.dogodki.reduce((a, e) => a + kvZv(e), 0), max = k.dogodki.reduce((a, e) => a + kvMax(e), 0), pc = max ? Math.round(done / max * 100) : 0;
     const nx = k.dogodki.find(e => e.stanje !== 'zaklenjen' && (e.zvezdice | 0) < e.max);
-    const act = zap ? 'kksola' : nx ? 'kkgo:' + esc(nx.id) : 'kkatlas';
+    const act = !pc ? 'kktest' : zap ? 'kksola' : nx ? 'kkgo:' + esc(nx.id) : 'kkatlas';   // (18. 12., the user: at 0 % the TEST career ~30 %, above it the next event)
     const o = kkKat === 'cesta';
     return '<div class="kv-hero"><img class="kv-3d" src="' + KV + (o ? 'openroads' : 'circuit') + '-3d.webp" alt=""><div class="kv-bar"><button class="kv-back" data-act="kkatlas" aria-label="Nazaj na zemljevid kariere">' + KVI.back + '</button>' +
       '<button class="kv-kar" data-act="' + act + '">Kariera · ' + pc + ' % · nadaljuj</button>' + moneyPill() + '</div></div>' +
@@ -2482,6 +2482,7 @@
       case 'kkav': { const L = kkAvL(); if (!L.length) break; kkAv = ((kkAv + (v === 'm' ? -1 : 1)) % L.length + L.length) % L.length; kkAvSet(L[kkAv]); break; }   // (the picker's arrows: the car chosen at once, its own colour)
       case 'kkcol': { const L = kkAvL(), c = L[kkAv]; if (c) kkAvSet(c, +v); break; }
       case 'kktab': kkTab = v === 'proge' ? 'proge' : 'info'; render(true); break;
+      case 'kktest': if (G.karieraTest && G.karieraTest()) { kkSel = null; render(true); } break;   // (the capsule at 0 %: the TEST career, its own save; a reload brings the real one back)
       case 'kksola': kkSel = null; sheet = null; render(true); if (dolina() && window.MenuAtlas && MenuAtlas.blizu) MenuAtlas.blizu('school'); break;   // (the banner's TO SCHOOL: the map's SCHOOL list)
       case 'kkgo': { const kv = kkV(), e = kv && kv.dogodki.find(x => x.id === v); if (!e || kkZap()) break;   // (before SCHOOL: no race)
         if (G.karieraStart(v)) { sheet = null; render(true); } break; }   // (locked: the game's toast says why)
