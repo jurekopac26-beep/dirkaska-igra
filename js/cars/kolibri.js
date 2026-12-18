@@ -332,6 +332,16 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             K.bar([0.421, 0.643, 0.0], [0.421, 0.643, 0.6], 0.003, AL, inn({ n: 3 }));
             face([[0.452, 0.6, 0.18], [0.452, 0.6, 0.5], [0.436, 0.636, 0.5], [0.436, 0.636, 0.18]], PL2, [-0.9, -0.4, 0], IN);   // (the glovebox's lid, its handle)
             K.bar([0.44, 0.625, 0.3], [0.44, 0.625, 0.38], 0.005, AL, inn({ n: 4 }));
+            // the passenger's side in detail: the glovebox's lid seamed in red, an aluminium grab handle over it, the airbag's cover seamed into the
+            // dashboard's top, a footrest on the floor (an aluminium plate, rubber strips)
+            dash([0.437, 0.633, 0.18], [0.437, 0.633, 0.5], 12); dash([0.451, 0.603, 0.18], [0.451, 0.603, 0.5], 12);
+            for (const z of [0.18, 0.5]) st([0.451, 0.603, z], [0.437, 0.633, z]);
+            K.bar([0.395, 0.722, 0.2], [0.395, 0.722, 0.46], 0.009, AL, inn({ n: 6 }));
+            for (const z of [0.2, 0.46]) K.bar([0.395, 0.722, z], [0.418, 0.735, z], 0.008, AL2, inn({ n: 5 }));
+            for (const [a, b] of [[[0.47, 0.833, 0.2], [0.47, 0.833, 0.5]], [[0.545, 0.85, 0.2], [0.545, 0.85, 0.5]], [[0.47, 0.833, 0.2], [0.545, 0.85, 0.2]], [[0.47, 0.833, 0.5], [0.545, 0.85, 0.5]]]) dash(a, b, 8);
+            { const FZ = 0.33, P = (u, v) => [0.56 + v * 0.06, 0.25 + v * 0.2, FZ + u];
+              K.plate([P(-0.11, 0), P(0.11, 0), P(0.11, 1), P(-0.11, 1)], 0.008, AL, IN);
+              for (let i = 0; i < 5; i++) { const v = 0.12 + i * 0.19; K.bar([...P(-0.09, v)].map((c, k) => k === 0 ? c - 0.008 : c), [...P(0.09, v)].map((c, k) => k === 0 ? c - 0.008 : c), 0.004, BLK, inn({ n: 3 })); } }
             // the binnacle: an alcantara hood with its seam; inside three dials, the tachometer in the middle (to 9000, red from 8500), the speedometer
             // left, fuel and temperature right: aluminium bezels, white ticks, red needles; the odometer's small display, the warning lights
             K.box(0.5, 0.835, DZ, 0.16, 0.07, 0.36, 0, PL, ALC, true, IN);
@@ -457,6 +467,21 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             for (const sd of [-1, 1]) { K.plate([[-1.16, 0.5, sd * 0.24 - 0.17], [-1.16, 0.5, sd * 0.24 + 0.17], [-1.25, 0.92, sd * 0.24 + 0.16], [-1.25, 0.92, sd * 0.24 - 0.16]], 0.02, ALC, IN);
               for (const s2 of [-1, 1]) st([-1.155, 0.5, sd * 0.24 + 0.17 * s2], [-1.245, 0.92, sd * 0.24 + 0.16 * s2]); }
             for (const sd of [-1, 1]) K.plate([[-1.29, 0.93, sd * 0.28 - 0.09], [-1.29, 0.93, sd * 0.28 + 0.09], [-1.31, 1.02, sd * 0.28 + 0.085], [-1.31, 1.02, sd * 0.28 - 0.085]], 0.06, LTH, IN);
+            // the bench in detail: ribbed alcantara (seams across the cushions and the backs), red piping on the bolsters, the middle's leather
+            // armrest (folded up, its seams), the headrests' aluminium posts, the child seats' aluminium loops in the gap, the middle belt's buckle
+            { const ALR = [0.27, 0.27, 0.28], bk = (t, z) => [-1.16 - 0.09 * t + 0.024, 0.5 + 0.42 * t, z];
+              for (const sd of [-1, 1]) { const zc = sd * 0.24;
+                for (let i = 0; i < 4; i++) up(-0.87 - i * 0.08, 0.456, zc, 0.05, 0.28, ALR);
+                for (let i = 1; i < 5; i++) dash([-0.83 - i * 0.08 + 0.04, 0.458, zc - 0.14], [-0.83 - i * 0.08 + 0.04, 0.458, zc + 0.14], 9);
+                for (const s2 of [-1, 1]) K.bar([-0.8, 0.455, zc + s2 * 0.165], [-1.18, 0.455, zc + s2 * 0.165], 0.005, RD, inn({ n: 4 }));
+                for (const t of [0.22, 0.42, 0.62, 0.82]) dash(bk(t, zc - 0.15), bk(t, zc + 0.15), 9);
+                K.plate([bk(0.27, zc - 0.13), bk(0.27, zc + 0.13), bk(0.37, zc + 0.13), bk(0.37, zc - 0.13)], 0.004, ALR, IN);
+                K.plate([bk(0.67, zc - 0.13), bk(0.67, zc + 0.13), bk(0.77, zc + 0.13), bk(0.77, zc - 0.13)], 0.004, ALR, IN);
+                for (const s2 of [-1, 1]) { K.bar([-1.28, 0.9, sd * 0.28 + s2 * 0.05], [-1.29, 0.95, sd * 0.28 + s2 * 0.05], 0.006, AL, inn({ n: 5 }));
+                  K.bar([-1.19, 0.47, zc + s2 * 0.1 - 0.012], [-1.19, 0.47, zc + s2 * 0.1 + 0.012], 0.006, AL, inn({ n: 4 })); } }
+              K.plate([bk(0.12, -0.075), bk(0.12, 0.075), bk(0.86, 0.075), bk(0.86, -0.075)], 0.03, LTH, IN);
+              for (const z of [-0.07, 0.07]) dash(bk(0.14, z + 0.0), bk(0.84, z), 14);
+              K.box(-1.17, 0.452, 0, 0.03, 0.035, 0.022, 0, PL2, RD, true, IN); }
             K.face([[-1.34, 0.93, 0.62], [-1.34, 0.93, -0.62], [-1.62, 0.93, -0.6], [-1.62, 0.93, 0.6]], PL, IN);
             for (const sd of [-1, 1]) { K.cyl([-1.48, 0.931, sd * 0.42], [-1.48, 0.937, sd * 0.42], 0.065, AL2, inn({ n: 12, capB: BLK }));   // (the shelf's speakers: a grille in its ring)
               K.bar([-1.36, 0.94, sd * 0.55], [-1.6, 1.25, sd * 0.5], 0.003, BLK, inn({ n: 3 })); }   // (its strings up to the tailgate)
@@ -472,9 +497,22 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
                 for (const x of [-1.37, -1.59]) { K.box(x, BF, zs * 0.9, 0.04, 0.006, 0.025, 0, AL2, AL, true, IN); K.bar([x - 0.012, BF + 0.006, zs * 0.9], [x + 0.012, BF + 0.006, zs * 0.9], 0.006, AL, inn({ n: 4 })); } }
               K.box(-1.645, 0.5, 0, 0.04, 0.05, 1.14, 0, AL2, AL2, true, IN);
               for (let i = 0; i < 9; i++) K.box(-1.645, 0.551, -0.48 + i * 0.12, 0.03, 0.003, 0.012, 0, PL, PL, true, IN);
+              // (the boot in detail: the floor's cover with its aluminium pull and a seam round it, the opening's rubber seal, a warning triangle's
+              // case strapped on the left trim, an elastic net on the right, the lock's aluminium striker in the lip)
+              K.box(-1.485, BF, 0, 0.24, 0.004, 1.06, 0, CARP, [0.24, 0.24, 0.25], true, IN);
+              K.box(-1.6, BF + 0.004, 0, 0.03, 0.006, 0.14, 0, AL2, AL, true, IN);
+              for (const sd of [-1, 1]) K.bar([-1.64, 0.55, sd * 0.6], [-1.64, 0.9, sd * 0.6], 0.012, BLK, inn({ n: 4 }));
+              K.bar([-1.64, 0.552, -0.6], [-1.64, 0.552, 0.6], 0.012, BLK, inn({ n: 4 }));
+              K.box(-1.47, 0.6, -0.575, 0.2, 0.06, 0.035, 0, [0.3, 0.3, 0.32], [0.34, 0.34, 0.36], true, IN);
+              for (const x of [-1.42, -1.52]) K.box(x, 0.595, -0.592, 0.02, 0.075, 0.004, 0, BLK, BLK, true, IN);
+              for (let i = 0; i < 4; i++) K.bar([-1.36, 0.58 + i * 0.07, 0.592], [-1.6, 0.58 + i * 0.07, 0.592], 0.0025, BLK, inn({ n: 3 }));
+              for (let i = 0; i < 5; i++) K.bar([-1.36 - i * 0.06, 0.56, 0.592], [-1.36 - i * 0.06, 0.8, 0.592], 0.0025, BLK, inn({ n: 3 }));
+              K.box(-1.645, 0.551, 0, 0.03, 0.012, 0.06, 0, AL2, AL, true, IN);
               const tg = { inner: true, host: 'trunk', dir: 'x' };
               K.rect(-1.628, 0.71, 0, 1.04, 0.3, LTH, tg); K.rect(-1.626, 0.71, 0, 0.9, 0.2, ALC, tg);
-              K.rect(-1.625, 0.62, 0, 0.18, 0.04, AL, tg); }
+              K.rect(-1.625, 0.62, 0, 0.18, 0.04, AL, tg);
+              for (const z of [-0.45, 0.45]) K.rect(-1.624, 0.71, z, 0.006, 0.2, RD, tg);   // (the trim's red seams at its ends)
+              K.rect(-1.624, 0.82, 0, 0.9, 0.006, RD, tg); K.rect(-1.624, 0.6, 0, 0.9, 0.006, RD, tg); }
             // the rear quarters' panels: alcantara inserts, red seams, an ashtray in each with an aluminium lid; the rear belts on the pillars, their buckles
             for (const sd of [-1, 1]) { const zq = sd * 0.63, qd = [0, 0, -sd];
               face([[-0.55, 0.42, zq], [-1.25, 0.42, zq], [-1.25, 0.86, zq], [-0.55, 0.86, zq]], PL, qd, IN);
