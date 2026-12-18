@@ -2452,6 +2452,8 @@ const Core = (function () {
     stMax: 0.6,        // the wheels' most lock (rad)
     vLo: 2.5, vHi: 7,  // below vLo the car turns kinematically (parking), blended into the tyres' forces up to vHi
     rMax: 3.2,         // yaw rate cap (rad/s)
+    wdOn: 0, wdRel: 0.15,   // the player's turn demand (wD): reached over wdOn (s; 0: at once) as the steer goes in, let go over wdRel as it comes back (cs's own feel: the car
+                       // keeps turning a moment after a tap instead of stopping at once); the AI's demand follows its steer at once
     attT: 0.3, attLag: 0.05, attMax: 0.45,   // the body's slide in a corner (the reference video: ~0.3 deg per deg/s of the view's turn, mostly the car's
                        // own slide, in phase with the turn): the body turned into the corner by attT x the path rate (s; <= attMax rad), lagging it by
                        // attLag s, on top of the tyres' own slip (Car.nvA; the tyres' forces work in the frame turned back by it, so the grip, the
@@ -2658,6 +2660,12 @@ const Core = (function () {
     const P = c.arc || ARC[c.m.id] || ARC.kaze, N = c.nv1; let C = N && N.c;
     if (!C || C.am !== P.amax || C.m !== c.m) C = nv1Class(c, P);
     return { lat: lat0 * NV1.aiLat * C.mu / (1.8 * NVK.aL), br: brK * NV1.aiBrk * G * nv1Brk(c, C) };
+  }
+  // the player's turn demand through its lags (NVK.wdOn, wdRel; Car._nova1 only: the old model, _nova, stays as on main): in at wdOn, out (or across to the other side) at wdRel
+  function nvWdLag(c, w0, dt) {
+    if (!c.isPlayer) return (c.nvWd = w0);
+    const pw = c.nvWd || 0, out = Math.abs(w0) < Math.abs(pw) || w0 * pw < 0;
+    return (c.nvWd = pw + (w0 - pw) * Math.min(1, dt / (out ? NVK.wdRel : NVK.wdOn)));
   }
   /* one wheel's turning over a step (Car._nova1), solved backward in time so that a light wheel under a hard brake or a strong engine
      stays stable at 1/120 s: the rim speed u (m/s) at the step's end balances the wheel's inertia, the tyre's force along, the drive and
@@ -3306,7 +3314,7 @@ const Core = (function () {
       this.flyTg = this.fuel = this.fuelD = this.fuelF = this.fuelK = this.fuelKg = this.fuelPm = this.glassK = this.glassN = this.glassReq = this.goodS = 0;
       this.grid = this.hl = this.hopH = this.hopN = this.hopT = this.hunter = this.kt = this.lamp1 = this.latR = this.lch = this.logT = this.man = 0;
       this.mxBx = this.mxBz = this.mxSl = this.net = this.netOf = this.netPG = this.num = this.nvA = this.nvG = this.nvH = this.nvKb = this.nvP = this.nvR = 0;
-      this.nvSl = this.nvY = this.nvZ = this.offN = this.offT = this.parkD = this.parkQ = this.parkS = this.parked = this.passing = this.pitAP = 0;
+      this.nvSl = this.nvWd = this.nvY = this.nvZ = this.offN = this.offT = this.parkD = this.parkQ = this.parkS = this.parked = this.passing = this.pitAP = 0;
       this.pitApT = this.pitBoxT = this.pitCfT = this.pitCmp = this.pitDodge = this.pitEv = this.pitG = this.pitGT = this.pitPlan = this.pitWant = this.plx = 0;
       this.pol = this.police = this.pos = this.propKnock = this.propKnockV = this.propSnd = this.propSndV = this.relT = this.rescued = this.revNo = this.rl = 0;
       this.rpPit = this.rpmTarget = this.rubber = this.sc = this.sec = this.secEv = this.secN = this.secPB = this.secS = this.secT = this.skCap = this.st = 0;
@@ -3429,7 +3437,7 @@ const Core = (function () {
     get speed() { return Math.hypot(this.vx, this.vz); }
 
     place(x, z, h) {
-      this.x = this.px = x; this.z = this.pz = z; this.h = this.ph = h; if (this.nvA) this.nvA = 0; if (this.nv1) this.nv1.on = 0;
+      this.x = this.px = x; this.z = this.pz = z; this.h = this.ph = h; if (this.nvA) this.nvA = 0; if (this.nvWd) this.nvWd = 0; if (this.nv1) this.nv1.on = 0;
       this.y = this.py = 0; this.vy = 0; this.air = 0; this.airT = 0; this.landT = 0;
       this.vx = this.vz = this.w = 0; this.gear = 1; this.rpm = this.m.idle; this.q.i = -1; this.cSx = this.cSz = 0; this.cSr = null; this.xgl = 0; this.xglT = 0;   // (a knock's slide and lost grip gone: kTake)
       this.wPath = 0; this.vAngP = null; this.csS = 0; this.csWd = 0; this.csB = 0; this.csBx = 0; this.csCo = 0; this.csLt = 0; this.csLp = 0; this.csThrP = 0; this.csK = 0; this.csKc = 0; this.csKs = null; this.csAn = 0; this.csAT = 0; this.csWcap = 1;
@@ -4093,7 +4101,7 @@ const Core = (function () {
       const wCap = Math.min(aLs / v, KC.wMax * CP.w * kvU, v / (this.tl ? TLK.rMin : KC.rMin)) * CA.lock;   // (a semi-trailer behind: a wider turn, TLK.rMin, as cs)
       this.csWcap = wCap;
       const lo = sstep(K.vLo, K.vHi, spd);                 // lo 0: parking (kinematic), 1: the tyres
-      const wD = s * wCap, aD = Math.abs(wD) * v, sg = Math.sign(wD);
+      const wD = nvWdLag(this, s * wCap, dt), aD = Math.abs(wD) * v, sg = Math.sign(wD);
       const alFn = nvSlip(aD / Math.max(0.1, aF), C.aF), alRn = nvSlip(aD / Math.max(0.1, aR), C.aR);
       const bSS = b * wD / v - sg * alRn;                                                  // the steady body slip that goes with it
       // (the body takes its time to reach that slip: its slip settles at the rate the two axles' tyres give it, their first stiffness over
