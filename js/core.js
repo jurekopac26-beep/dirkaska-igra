@@ -3372,7 +3372,7 @@ const Core = (function () {
       this.id = opts.id || 0;
       this.isPlayer = !!opts.isPlayer;
       if (opts.slide) this.nvSl = true;   // (the new physics' sliding style, Nastavitve → Slog nove fizike: Drseč; NVK.slide)
-      if (opts.csZ) this.nvCz = true;   // (testna: Zavoj kot klasična, the test site's /test links only: T.pAtt.tl, hT; off in the game and the tests)
+      if (opts.csZ) this.nvCz = true;   // (testna: Zavoj kot klasična, the test site's /test links only: it turns as cs, _czFollow; off in the game and the tests)
       if (opts.net) this.net = true;   // a friend's car in an online race: its own phone drives it, this one only shows it (Race.step leaves it alone)
       this.phys = opts.phys === 'nova' ? 'nova' : 'cs';   // 'cs' the kinematic drift (stepCS), 'nova' the tyres' forces (stepNova); the old 'rally' and 'arcade' physics were removed
       this.name = opts.name || model.name;
@@ -3723,7 +3723,20 @@ const Core = (function () {
       const n = dt > 1 / 110 ? Math.ceil(dt * 120 - 1e-6) : 1, N = this.nv1;
       if (!N.lat && !(this.wx.w === 0 && this.wx.k === 1 && this.wx.b === 1 && !trk.inRain && !trk.snowK)) N.lat = 1;
       if (N.lat) for (let i = 0; i < n; i++) this._nova(dt / n, trk);
-      else for (let i = 0; i < n; i++) this._nova1(dt / n, trk);
+      else for (let i = 0; i < n; i++) { if (this.nvCz) this._czFollow(dt / n, trk); else this._nova1(dt / n, trk); }
+    }
+    /* (testna: Zavoj kot klasična, Car.nvCz, the test site's /test links only: the player's car steps 'nova' (its tyres, weight and the rest)
+       and a shadow of itself steps cs from the same state; the car then takes the shadow's path, heading, turn and speed, so it turns and keeps
+       its speed as cs; the shadow's own cs state (cs…) is kept, the rest it reads from the car each step) */
+    _czFollow(dt, trk) {
+      let S = this.czS;
+      if (!S) { S = this.czS = Object.create(this); }
+      for (const k of Object.keys(S)) if (!(k.charCodeAt(0) === 99 && k.charCodeAt(1) === 115)) delete S[k];   // (all but cs…: from the car)
+      S.flt = null; S.ck = null; S.czS = null;
+      S.stepCS(dt, trk);
+      const x = S.x, z = S.z, h = S.h, w = S.w, vx = S.vx, vz = S.vz;
+      this._nova1(dt, trk);
+      this.x = x; this.z = z; this.h = h; this.w = w; this.vx = vx; this.vz = vz;
     }
     _nova(dt, trk) {
       const M = this.m, P = this.arc || ARC[M.id] || ARC.kaze, A = this.assist, K = NVK, KC = CSK, lv = ASSISTS.indexOf(A);
