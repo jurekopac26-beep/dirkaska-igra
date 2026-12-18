@@ -41,7 +41,7 @@ v Rusiji 2025: https://www1.ru/en/news/2025/07/10/na-rossiiskom-avtorynke-pocti-
 proizvodnja 2025: https://kun.uz/en/news/2025/10/10/uzbekistans-car-market-sees-growing-competition-as-chevrolet-share-drops ,
 https://stat.uz/en/press-center/news-of-committee/66468-2025-jilda-zbekistonda-eng-k-p-cobalt-avtomobili-ishlab-chi-arildi-4 ; [7] rabljeni v
 Rusiji 2025: https://www1.ru/en/news/2026/01/27/lada-2107-vozglavila-reiting-bu-avtomobilei-v-rossii-v-2025-godu.html ; [8] Latvija 2024:
-https://bestsellingcarsblog.com/2025/02/latvia-full-year-2024-skoda-kodiaq-upsets-toyota-rav4/ ; [9] Gruzija, uvoz po modelih:
+javni zbirni pregled prodaje po modelih, Latvija, celo leto 2024 (2025/02) ; [9] Gruzija, uvoz po modelih:
 https://bm.ge/en/news/the-most-demanded-cars-in-georgia--ranking/85365 ; [10] vozni park Rusije 1. 7. 2025 (Autostat):
 https://www.autonews.ru/news/688363159a79476f4f1419f0 .
 

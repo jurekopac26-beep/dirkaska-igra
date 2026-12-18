@@ -62,10 +62,10 @@ in izpuha. Vsako do 1400 trikotnikov zunaj in znotraj (Normalni).
 
 Viri (dostop 3. 12. 2026):
 [1] trade.gov, Japan – Automotive (2024: 4,42 mio. novih vozil, kei 1,56 mio.); inovev.com, analiza 10. 5. 2025 (kei 38 %).
-[2] bestsellingcarsblog.com, Japan Full Year 2024; nippon.com, novica 12. 1. 2025.
+[2] javni zbirni pregled prodaje po modelih, Japonska, celo leto 2024; nippon.com, novica 12. 1. 2025.
 [3] marklines.com, Automotive sales in China by month 2024 (CAAM: SUV 14,72 mio., limuzine in kombilimuzine 11,52 mio., MPV 1,05 mio.).
 [4] carnewschina.com, 2024 best-selling sedan, SUV and MPV ranking in China (20. 1. 2025).
-[5] bestsellingcarsblog.com, South Korea Full Year 2024; focus2move.com, Korea best-selling cars 2024.
+[5] javni zbirni pregled prodaje po modelih, Južna Koreja, celo leto 2024; focus2move.com, Korea best-selling cars 2024.
 [6] just-auto.com, South Korea report (domača prodaja); statista.com, South Korea leading compact cars.
 [7] carnewschina.com, podatkovna zbirka vozil (mere: dolžina, širina, višina, medosna razdalja); auto-data.net, tehnični podatki.
 [8] proizvajalčev priročnik za lastnike (2017–2024), poglavje o merah in masah; carexpert.com.au, tehnični podatki.
