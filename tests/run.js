@@ -123,10 +123,11 @@ const BROWSER_JOBS = Math.max(1, Math.min(JOBS, Math.floor(+process.env.TEST_BRO
 // telefon and sovoznik too (12. 12. 2026, Stabilnost CI, docs/nestabilni-testi.md 14: red in 14 and 7 rounds from 11. 12. 16.32 UTC, the
 // first after two at once, #1392): telefon counts frames on a CPU slowed 4× (Jezero 2.1-3.9 fps beside another test, at least 4), sovoznik's
 // voice runs by the clock (Rio do Rastro's 40 s drive cleared one caption of two); atlas-telefon too (14. 12. 2026, #1744: the map's frame
-// against the race's, 0.68 alone, 1.08 beside police, school and fleet in Hitri krog 7/8, rounds 0.97-1.54)
+// against the race's, 0.68 alone, 1.08 beside police, school and fleet in Hitri krog 7/8, rounds 0.97-1.54); menu-2 too (18. 12. 2026,
+// docs/nestabilni-testi.md 16: the Earth not at rest in 20 s or a click on the head's globe not done in 30 s, 3 times of 3 beside golden.test.js)
 const ALONE = new Set(['browser/perf.test.mjs', 'browser/memory.test.mjs', 'browser/memory2.test.mjs',
   'browser/okolje.test.mjs', 'browser/prvi.test.mjs', 'browser/redflag.test.mjs',
-  'browser/telefon.test.mjs', 'browser/sovoznik.test.mjs', 'browser/atlas-telefon.test.mjs']);
+  'browser/telefon.test.mjs', 'browser/sovoznik.test.mjs', 'browser/atlas-telefon.test.mjs', 'browser/menu-2.test.mjs']);
 // two browser tests at once on a GitHub machine (4 processors; one test keeps ~half of them busy): the pair took ~1/1.7 of the time
 // of the two one after another (zastave 64 s and weather 45 s together in 64 s); so with TEST_BROWSER_JOBS 2 a test that does not run
 // alone counts PAR_SPEED times less in its share (a little below the measured 1.7, for a loaded machine)
