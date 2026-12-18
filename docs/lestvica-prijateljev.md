@@ -37,7 +37,7 @@ Isti čas, kot ga meni že kaže v vrstici številk (most `record` v `js/game.js
   //    ključ rekorda: [čas v ms, dan nastanka (dni od 1. 1. 2026; 0 = neznan), avto ali nič]
   ```
 - **S** = podpis ECDSA P-256 s SHA-256 (WebCrypto `crypto.subtle`) niza P, base64url, 86 znakov.
-- **Velikost**: igralec z 20–60 časi ~0,8–2 tisoč znakov; vse proge v obeh fizikah, z dežjem in načini (~300 časov) ~7 tisoč, pod mejo 16.000, ki jo že uporablja duh. Test: polni rekordi ≤ 13.000 znakov (19. 11. 2026: 85 prog, 746 časov, ~11.200 znakov).
+- **Velikost**: igralec z 20–60 časi ~0,8–2 tisoč znakov; vse proge v obeh fizikah, z dežjem in načini (~300 časov) ~7 tisoč, pod mejo povezave 20.000 (16.000 do 18. 12. 2026, kot duh). Test: polni rekordi ≤ 13.000 znakov (19. 11. 2026: 85 prog, 746 časov, ~11.200 znakov).
 
 ### Zaščita pred ponarejenimi časi
 

@@ -24,7 +24,7 @@
 const Lestvica = (function () {
   'use strict';
   const APP = 'apex-racing', V = 1, KEY = 'tdgp-lp', ME = 'tdgp-lp-me', PHYS = ['cs', 'nova'];
-  const MAX_FRIENDS = 40, MAX_TIMES = 1200, MAX_HIDDEN = 100, MAX_LINK = 16000, MAX_IN = 120000, MAX_TEXT = 4e6;
+  const MAX_FRIENDS = 40, MAX_TIMES = 1200, MAX_HIDDEN = 100, MAX_LINK = 20000, MAX_IN = 120000, MAX_TEXT = 4e6;
   const DAY = 864e5, DAY0 = Date.UTC(2026, 0, 1);
   // the bound: in a bend no car turns harder than G3 (m/s²) nor goes faster than VK times the top speed of the fastest car
   // on ice (a track's def.ice: Envalira) the bends' bound times the ice's grip of dry tarmac (js/core.js COLD.ice)
@@ -90,7 +90,7 @@ const Lestvica = (function () {
     if (car !== null && (typeof car !== 'string' || !CAR_RE.test(car))) return null;
     return [ms, day, car];
   }
-  // at most MAX_TIMES: the newest first (by their day). (600 until 19. 11. 2026: every record of 85 tracks are 746 keys; 1200 leave room)
+  // at most MAX_TIMES: the newest first (by their day). (600 until 19. 11. 2026: every record of 85 tracks are 746 keys; 1200 leave room). MAX_LINK 16 000 until 18. 12. 2026: 86 tracks, 1132 times, ~17 500 characters
   function capTimes(t) {
     const ks = Object.keys(t); if (ks.length <= MAX_TIMES) return t;
     const out = {}; ks.sort((a, b) => t[b][1] - t[a][1] || (a < b ? -1 : 1)).slice(0, MAX_TIMES).forEach(k => { out[k] = t[k]; }); return out;

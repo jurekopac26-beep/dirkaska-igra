@@ -498,17 +498,13 @@
     ...P('sacalobra'),
     ...P('kotor'),
     ...P('gudauri'),
-    'Ovinek pri izviru': 'Spring Corner', 'Slepi levi': 'Blind Left',
-    'Ovinek Buda': 'Buda Corner', 'Ovinek Pešta': 'Pest Corner', 'Ovinek Donava': 'Danube Corner',   // (Mogyoród: its corners by plain descriptions and by the place names of the real ones)
-    'Ovinek pri baobabu': 'Baobab Corner', 'Trojni ovinek': 'Triple Bend',   // (Sindia: its corners by plain descriptions)
-    'Rahli desni': 'Gentle Right', 'Desni ob poljih': 'Right by the Fields', 'Levi v klanec': 'Uphill Left', 'Desni navzdol': 'Downhill Right', 'Ravnina ob jezeru': 'Lakeside Straight', 'Esa ob jezeru': 'Lakeside Esses', 'Lasnica ob jezeru': 'Lakeside Hairpin',   // (Yahuarcocha: its corners by plain descriptions)
-    'Esi': 'Esses', 'Južna zanka': 'South Loop', 'Vzhodna ravnina': 'East Straight', 'Vijuge': 'The Twists', 'Desni okljuk': 'Right-hand Loop',   // (Pärnu: its corners by plain descriptions)
-    'Prvi desni': 'First Right', 'Levi pred lasnico': 'Left before the Hairpin', 'Jugozahodna lasnica': 'South-west Hairpin', 'Levi ob kartingu': 'Karting Left', 'Severni esi': 'North Esses',
-    'Šikana pri hotelih': 'Hotel Chicane', 'Vzhodni levi': 'East Left', 'Notranji esi': 'Infield Esses',   // (Houli: its corners by plain descriptions)
-    'Zahodna zanka': 'West Loop', 'Levi za zanko': 'Left after the Loop', 'Srednji esi': 'Middle Esses', 'Vzhodna zanka': 'East Loop', 'Povratna ravnina': 'Return Straight',
-    'Južna lasnica': 'South Hairpin',   // (Tocancipá: its corners by plain descriptions)
-    'Jugovzhodna zanka': 'South-east Loop', 'Levi proti mostu': 'Left to the Bridge', 'Zanka ob kartingu': 'Karting Loop', 'Desni pred lasnico': 'Right before the Hairpin',
-    'Ovinki proti mostu': 'Bends to the Bridge', 'Levi-desni pred mostom': 'Left-right before the Bridge', 'Most': 'The Bridge', 'Severni levi': 'North Left', 'Ob ribniku': 'By the Pond',   // (Cromwell: its corners by plain descriptions)
+    ...P('mogyorod'),
+    ...P('sindia'),
+    ...P('yahuarcocha'),
+    ...P('parnu'),
+    ...P('houli'),
+    ...P('tocancipa'),
+    ...P('cromwell'),
     'Do El Palmita': 'To El Palmito',   // (Espinazo del Diablo: the results of an escape; Espinazo del Diablo, La Tolva and El Palmito stay as they are, Razgledišče, Lasnica and the heights by the rules of Lang.place)
     'Nad zalivom Lăng Cô': 'Above Lăng Cô Bay', 'Serpentina': 'Hairpin', 'Đỉnh đèo Hải Vân': 'Hải Vân summit', 'Do sedla': 'To the saddle',   // (Hải Vân)
     ...P('kanaba'),
@@ -517,8 +513,8 @@
     ...P('canaries'),
     ...P('savusavu'),
     ...P('vaoala'),
-    'Pod robom Simiena': 'Under the Simien Escarpment',   // (Limalimo: the HUD; Serpentina N and the heights by the rules of Lang.place, Limalimo stays as it is)
-    'Most čez Pšiharv': 'Pshikharv Bridge', 'Stena nad Panjem': 'Wall above the Panj', 'Soteska Darvaz': 'Darvaz Gorge',   // (Darvaz: the HUD, the results of an escape)
+    ...P('limalimo'),
+    ...P('darvaz'),
     'Serpentine': 'Switchbacks', 'Žičnica': 'Chairlift', 'Do žičnice': 'To the chairlift',   // (Mount Baldy: the hairpins and the chairlift at the top on the HUD, the results of an escape)
     'Ronski ledenik': 'Rhône Glacier', 'Pod prelazom Furka': 'Below the Furka Pass', 'Na vrh': 'To the top',   // (Furka, frozen: the HUD, the results of an escape)
     'Pogled na Gletsch': 'View of Gletsch', 'Ledeniško jezero': 'Glacier lake', 'Galenstock': 'Galenstock', 'Furkastock': 'Furkastock',   // (Furka, frozen)
@@ -538,16 +534,16 @@
     ...P('montreal'),
     ...P('killar'),
     ...P('giza'),
-    'Južno od mesta': 'South of Town', 'Gozdna savana': 'Dry Woodland', 'Mejni prehod': 'Border Post', 'Nad sotesko': 'Above the Gorge', 'Stari most': 'Old Bridge', 'Drugi breg': 'Far Bank', 'Zadnji kilometer': 'Last Kilometre', 'Na drugi breg': 'To the far bank',   // (Livingstone: the HUD, the results of an escape)
-    'Cesta iz Akosomba': 'Road from Akosombo', 'Atimpoku': 'Atimpoku', 'Most Adomi': 'Adomi Bridge', 'Čez Volto': 'Over the Volta',   // (Atimpoku: the HUD)
-    'Vznožje': 'The Foot', 'Kraški vzpon': 'The Karst Climb', 'Kamniti gozd': 'The Stone Forest', 'Prelaz': 'The Pass', 'Do doline': 'To the valley',   // (Phou Hin Boun: the HUD, the results of an escape)
+    ...P('livingstone'),
+    ...P('atimpoku'),
+    ...P('hinboun'),
     'Konec asfalta': 'Pavement Ends', 'Konec makadama': 'Back on Asphalt',   // (the Moki Dugway; Razgledisce is in the dictionary already, from the Santa Monica Mountains road)
     'Radijska antena': 'Radio Antenna', 'Jezero Waiau': 'Lake Waiau', 'Vrhnji greben': 'Summit Ridge',   // (Mauna Kea; the Hawaiian names, Puʻu Haukea and Puʻu Wēkiu, stay as they are)
     'Reka Tambo': 'Tambo River', 'Vrh vzpona': 'Top of the Climb',   // (the Great Alpine Road; the creeks, Mount Elizabeth and Ash Range Road stay as they are)
     ...P('quezaltepeque'),
     'Plaža Newcastle': 'Newcastle Beach',   // (Newcastle: the turns are numbers)
-    'Iz kanjona Mujib': 'Up out of the Mujib canyon',   // (Wadi Mujib: the results of an escape; Serpentina N and the heights by the rules of Lang.place)
-    'Bolnišnica': 'Hospital', 'Pod daljnovodom': 'Under the Power Line', 'Pogled na jezero': 'Lake View',   // (Atitlán: the HUD; the town keeps its name, the hairpins by the rules above, the results of an escape as Bâlea)
+    ...P('mujib'),
+    ...P('atitlan'),
     'Pod Lustrzano goro': 'Below Lustrzana Góra', 'Ob potoku': 'By the Stream',   // (Kudowa-Zdrój: the HUD; Lisia Przełęcz, Kudowa Górna stay as they are, Serpentina and the heights by the rules of Lang.place)
     'Apnenčasta stena': 'Limestone Wall', 'Nad puščavo': 'Above the Desert',   // (Jebel Hafeet: the HUD; Prva lasnica, Serpentine, Razgledišče, Vrh vzpona above)
     ...P('mapileng'),
@@ -556,13 +552,13 @@
     ...P('medeu'),
     ...P('harju'),
     ...P('aguascalientes'),
-    'Zaliv': 'The Bay', 'Pečine': 'The Cliffs', 'Zaselek': 'Hamlet', 'Čez vrh': 'Over the top',   // (Musandam: the HUD, the results of an escape; Hanna stays as it is, Vrh vzpona is in the dictionary already)
+    ...P('musandam'),
     'Krožišče': 'Roundabout', 'Zbiljski gaj': 'Zbilje Grove', 'Zbiljsko jezero': 'Lake Zbilje', 'Most čez Savo': 'Sava Bridge', 'Smledniški hrib': 'Smlednik Hill', 'Stari grad': 'Old Castle',   // (Medvode: the HUD; the streets and the villages keep their names)
     ...P('ngorongoro'),
     ...P('ella'),
     ...P('tatev'),
     ...P('batangas'),
-    'Slap Rupse': 'Rupse Falls', 'Do Kopčepanija': 'To Kopchepani',   // (Kali Gandaki: the HUD, the results of an escape; Kali Gandaki and Kopchepani stay as they are, Serpentina N and the heights by the rules of Lang.place)
+    ...P('kaligandaki'),
     /* ---- the run from the police (Vršič): the checkpoint, the hideout, the HUD, the rap sheet, the call signs on the radio; the screen to turn the phone ---- */
     'Misija: pripelji avto do garaže na vrhu Vršiča (desno ob cesti, takoj za prelazom).': 'Mission: get the car into the garage at the top of the pass (on the right of the road, just past the summit).',
     ' Povoženi pešci: {0}, kolesarji: {1}': ' People run over: {0}, cyclists: {1}', 'Misija opravljena!': 'Mission accomplished!', 'Aretiran na kontroli': 'Arrested at the checkpoint',

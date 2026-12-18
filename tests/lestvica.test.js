@@ -1,7 +1,7 @@
 // The friends' leaderboard (js/lestvica.js, docs/lestvica-prijateljev.md; no browser: Node has WebCrypto and the deflate streams; the
 // game itself in tests/browser/lestvica.test.mjs):
 // 1. a link there and back: the sender's times, nickname and id as they were sent; the friends' packets the sender has go with it
-//    (stran Odločitve 3, lp-povezava 2), as many as fit in 16 000 characters, the friend heard from last first
+//    (stran Odločitve 3, lp-povezava 2), as many as fit in L.MAX_LINK (20 000) characters, the friend heard from last first
 // 2. the signature: a changed character of a packet, a cut link, another player's signature, a packet of another kind or version, a
 //    link of another kind: not taken; a broken friend's packet in a good link is left out, the rest taken
 // 3. the bound (the fastest a run could be): on every real track the winner of the reference races (tests/golden/races.json: the usual
@@ -10,10 +10,10 @@
 // 4. merging: each time the best its owner ever sent; the same link twice changes nothing; an older packet after a newer one spoils
 //    nothing (the nickname of the newest); the player's own link; a hidden friend (and the player's yes); times faster than the bound
 //    dropped; at most 40 friends (the one heard from longest ago goes) and MAX_TIMES (1200) times
-// 5. the size: every record of every track (both physics, the rain, every way to drive) in one link: at most 15 000 characters (8 000 until
+// 5. the size: every record of every track (both physics, the rain, every way to drive) in one link: at most 18 000 characters (8 000 until
 //    18. 11. 2026: 68 tracks and 592 times take ~9 100; 10 000 until 23. 11. 2026; 28. 11.: 70 tracks with every circuit's time trial,
 //    870 times, ~12 700; 14 000 until 13. 12. 2026: main's tracks with Kronometer na vseh progah (#1643), 922 times, ~14 400;
-//    MAX_LINK is 16 000)
+//    15 000 until 18. 12. 2026: Proge 3 (#788) with main, 86 tracks, 1132 times, ~17 500; MAX_LINK is 20 000, 16 000 until 18. 12. 2026)
 // 6. the nickname: printable, at most 16 characters; two players with one nickname: (2); the player's own times from the records
 //    (the time, its day and car as first seen) and the record keys as the game makes them
 //   node tests/lestvica.test.js
@@ -55,11 +55,11 @@ const repack = (o) => L.pack(J(o));
       oc && J(oc.R));
     const o2 = await unpackLink(lb.z);
     check('the friend\'s packet goes on exactly as its owner signed it', o2.p[1][0] === A.pk[0] && o2.p[1][1] === A.pk[1]);
-    // as many as fit: 45 friends of 120 times each do not all fit in 16 000 characters
+    // as many as fit: 45 friends of 120 times each do not all fit in L.MAX_LINK characters
     const many = []; for (let i = 0; i < 45; i++) { const t = {}; for (let k = 0; k < 120; k++) t['t' + k + '@cs'] = [100000 + Math.floor(Math.random() * 9e6), 300 + (k % 9), null]; many.push((await player('P' + i, t)).pk); }
     L.use(store()); const own = await L.packet('Ja', { 'spa@cs': [130000, 311, null] }, NOW), lm = await L.link(own, many);
     const om = await unpackLink(lm.z);
-    check('a link of many friends: as many as fit in 16 000 characters, the first ones of the list', lm.z.length <= 16000 && lm.n > 3 && lm.n < 45 && om.p.length === lm.n + 1 && om.p[1][1] === many[0][1], lm.z.length + ' characters, ' + lm.n + ' friends');
+    check(`a link of many friends: as many as fit in ${L.MAX_LINK} characters, the first ones of the list`, lm.z.length <= L.MAX_LINK && lm.n > 3 && lm.n < 45 && om.p.length === lm.n + 1 && om.p[1][1] === many[0][1], lm.z.length + ' characters, ' + lm.n + ' friends');
   }
 
   // 2. the signature
@@ -192,7 +192,7 @@ const repack = (o) => L.pack(J(o));
     const table = L.keyTable(C.TRACKS.filter(d => !d.test)), t = {}, cars = C.MODELS.map(m => m.id); let i = 0;   // (the real tracks: the test ones go before the release, CLAUDE.md)
     for (const k of table.keys()) { t[k] = [60000 + Math.floor(Math.random() * 600000), 300 + (i % 20), cars[i % cars.length]]; i++; }
     const P = await player('Turbo Tina', t), l = await L.link(P.pk, []);
-    check(`every record of every track (${Object.keys(t).length} times) in one link: at most 15 000 characters`, l.z.length <= 15000 && l.n === 0, l.z.length + ' characters');
+    check(`every record of every track (${Object.keys(t).length} times) in one link: at most 18 000 characters`, l.z.length <= 18000 && l.n === 0, l.z.length + ' characters');
     check('...and it opens with all of them', ((await L.readLink(l.z, NOW)) || { packets: [{ t: {} }] }).packets[0].t && Object.keys((await L.readLink(l.z, NOW)).packets[0].t).length === Object.keys(t).length);
   }
 
