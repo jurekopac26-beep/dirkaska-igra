@@ -98,7 +98,7 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   const d = new C.Race(T, opts({ numAI: 1, playerGrid: 2, traffic: true, damage: 2 })), tf = d.tf;
   Math.random = orig;
   const trucks = tf.veh.filter(v => v.p === 5), bikes = tf.veh.filter(v => v.kind === 3), cars = tf.veh.filter(v => v.kind === 0), cyc = tf.veh.filter(v => v.kind === 4);
-  check('traffic: cars, vans and four-wheel drives, a few trucks, both ways, no motorbikes, no cyclists', tf.veh.length > 14 && !bikes.length && !cyc.length && trucks.length >= 1 && cars.length > trucks.length * 3 && tf.veh.some(v => v.dir > 0) && tf.veh.some(v => v.dir < 0),
+  check('traffic: cars, vans and four-wheel drives, many motorbikes, a few trucks and cyclists, both ways', tf.veh.length > 14 && bikes.length >= 2 && cyc.length >= 1 && trucks.length >= 1 && cars.length > trucks.length * 3 && tf.veh.some(v => v.dir > 0) && tf.veh.some(v => v.dir < 0),
     `${tf.veh.length} vehicles: ${cars.length} cars, ${tf.veh.filter(v => v.kind === 1).length} vans, ${bikes.length} motorbikes, ${trucks.length} trucks, ${cyc.length} cyclists`);
   const own = tf.veh.filter(left);
   const V = new C.Race(new C.Track(C.TRACKS.find(t => t.id === 'vrsic')), opts({ numAI: 1, playerGrid: 2, traffic: true, damage: 2 })).tf, vr = V.veh.filter(v => v.d * v.dir > 0.5);
@@ -163,12 +163,13 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
 
 // 10. the run from the police: no checkpoint, no building (the chase from the start, the escape over the finish in the village), the player starts
 // on the left half of the road; whole runs on autopilot at the easy level end in an escape or an arrest, the autopilot gets away at least once in
-// three; and never the helicopter (def.noHeli), not even at the hardest level with the heat at its top
+// three; and never the helicopter (def.noHeli), not even at the hardest level with the heat at its top. (The first seed 29 instead of 11 since
+// 5. 12. 2026, the user's word on the Decisions page, trki-m1-1391-ok »dovolim seme Hotham 11 → 29«: the parts that fall off a car now come to
+// rest sooner, and with them the run of seed 11 ends in an arrest, so none of the three easy runs got away; the track and the game are as they were)
 {
   const orig = Math.random, popts = (o) => Object.assign({ numAI: 0, playerGrid: 1, laps: 1, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 11, difficulty: 0, damage: 2, police: true }, o);
   let heli = 0, heatMax = 0;
-  // (seed 15 in place of 13 since the decision of 29. 11. 2026: fewer vehicles in the traffic take another path of the chance; over seeds 11-18 the autopilot gets away 3 times in 8 as before)
-  const runs = [[11, 0], [12, 0], [15, 0], [14, 3]].map(([seed, dif]) => {
+  const runs = [[29, 0], [12, 0], [13, 0], [14, 3]].map(([seed, dif]) => {
     Math.random = seeded(3);
     const r = new C.Race(T, popts({ seed, difficulty: dif })), P = r.player, pol = r.pol, pc = pol.cars[0];
     const st = { stage: pol.stage, chk: pol.chk, goal: pol.goal, chase: pc && pc.pol.mode === 'chase', left: P.q.d < -1 };
