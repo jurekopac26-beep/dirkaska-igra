@@ -2354,7 +2354,7 @@ const Core = (function () {
   // ---- 'cs' handling (Circuit Superstars, target-driven kinematic drift; see Car.stepCS) ----
   // Every constant is either a measured CS signature (times in s, angles in rad, rates in rad/s: scale-free) or relative to the
   // car's lateral limit aL (option 1: CS handling at our speeds; aL = CSK.aL x arc.amax, 2.24-2.37 g). Option 2 = CSK.aL 1.70.
-  const CZD = { k: 0.7, thr: 0.15, ceil: 0.95 };   // (testna: Zavoj kot klasična, the /test links' sliding style: more slide as the nose only, stepCS)
+  const CZD = { k: 0.3, thr: 0.05, ceil: 0.78, eK: 0.4, eOn: 0.25 };   // (testna: Zavoj kot klasična, the /test links' sliding style: more slide as the nose only, stepCS)
   const CSK = {
     aL: 1.30,          // lateral limit (g) = aL x arc.amax: kaze 2.24 .. vortex/rally 2.37 g, flat with speed (B1a)
     comb: 1.08,        // friction ellipse: combined limit / lateral limit (B1c 1.0-1.15: at full brake ~0.85 aL lateral is left)
@@ -3632,7 +3632,8 @@ const Core = (function () {
       const dRaw = K.kFR * (latFw - latBw) * turnSg * Math.min(1, Math.abs(this.csAn) / Math.max(1, aL)) + K.kLR * (dragP - dragN) / G;
       if (this.csKs == null) this.csKs = dRaw;
       this.csKs += (dRaw - this.csKs) * Math.min(1, dt / K.kickHp);
-      this.csK += (clamp((dRaw - this.csKs) * CA.kick, -K.kickMax, K.kickMax) - this.csK) * Math.min(1, dt / K.kickOn);
+      const czE = this.nvCz ? CZD.eK : 1;   // (testna: Zavoj kot klasična: a softer, slower edge kick, CZD)
+      this.csK += (clamp((dRaw - this.csKs) * CA.kick * czE, -K.kickMax * czE, K.kickMax * czE) - this.csK) * Math.min(1, dt / (this.nvCz ? CZD.eOn : K.kickOn));
       this.csKc *= Math.exp(-dt / K.tapDecay);   // contact kick (set by carCollide)
       aT = clamp(aT + this.csK + this.csKc, -CA.hard, CA.hard);
       this.csAT = aT;
