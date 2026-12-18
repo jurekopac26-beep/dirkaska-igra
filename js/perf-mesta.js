@@ -13,8 +13,8 @@
     MeshPhysicalMaterial: 'physical', MeshToonMaterial: 'toon', MeshMatcapMaterial: 'matcap', MeshNormalMaterial: 'normal',
     MeshDepthMaterial: 'depth', MeshDistanceMaterial: 'distanceRGBA' };
   const MIN = 6000, PAD = 0.5, BLK = 16;   // the indices a mesh needs at least; m around each run's box; runs in a block
-  const OBJ = new WeakSet(), DONE = new WeakSet(), HOOK = new WeakSet(), BOX = new WeakMap(), VER = new WeakMap();
-  const PM = { BY, mark, last: null, off: false, n: { draws: 0, cut: 0, skip: 0 } };
+  const LOW = new WeakMap(), OBJ = new WeakSet(), DONE = new WeakSet(), HOOK = new WeakSet(), BOX = new WeakMap(), VER = new WeakMap();
+  const PM = { BY, mark, markOne: null, last: null, off: false, n: { draws: 0, cut: 0, skip: 0 } };
 
   // the stock vertex shaders' placing of points, read at load (a global chunk changed later makes a compiled one differ: drawn whole)
   const A = 'vec3 transformed = vec3( position );', Z = 'gl_Position = projectionMatrix * mvPosition;';
@@ -39,7 +39,7 @@
     if (!g || !g.isBufferGeometry || g.isInstancedBufferGeometry || Object.keys(g.morphAttributes).length) return false;
     const p = g.attributes.position;
     if (!p || p.isInterleavedBufferAttribute || p.itemSize !== 3 || p.normalized) return false;
-    return (g.index ? g.index.count : p.count) >= MIN;
+    return (g.index ? g.index.count : p.count) >= (LOW.has(g) ? LOW.get(g) : MIN);
   }
   // a mesh drawn as three.js draws a plain one: one stock material, no skin, morphs or displacement, culled by the view
   function fit(m) {
@@ -55,13 +55,19 @@
       if (!fit(m)) return;
       OBJ.add(m); meshes++; const g = m.geometry; tris += Math.floor((g.index ? g.index.count : g.attributes.position.count) / 3);
     });
+    hook(scene);
+    return { meshes, tris };
+  }
+  function hook(scene) {
     if (scene && scene.isScene && !HOOK.has(scene)) {
       HOOK.add(scene);
       const prev = scene.onBeforeRender;
       scene.onBeforeRender = function (R) { if (R && R.state && !DONE.has(R)) install(R); return prev.apply(this, arguments); };
     }
-    return { meshes, tris };
   }
+  // one mesh marked on any track (js/telefon-spoj.js: the joined meshes, their parts laid out near to near); true if it fits
+  // (min: the indices it needs at least, lower than MIN for a joined mesh, whose parts are laid out along the road)
+  function markOne(m, scene, min) { if (min != null && m.geometry) LOW.set(m.geometry, min); if (!fit(m)) return false; OBJ.add(m); hook(scene); return true; }
 
   // does this compiled program place points as the stock shader of the material's kind does? (once per program)
   function ok(gl, p, mat) {
@@ -179,5 +185,6 @@
     if (f && w && w.root) { try { PM.last = { id, r: f(w, track, opts || {}, scene) }; } catch (e) { console.warn('perf-mesta', id, e); } }
     return w;
   };
+  PM.markOne = markOne;
   World.perfMesta = PM;
 })();

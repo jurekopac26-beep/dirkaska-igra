@@ -537,11 +537,10 @@
      Above the treeline the plowed banks were pale blue slabs and the granite's lichen bright orange: Pikes Peak granite is pink to tan,
      weathered grey-brown, its lichens small patches; snow banks by the road in June are grey-white with the road's grit at the foot. */
   const pkBase = World.ext.pikes;
-  if (pkBase) World.ext.pikes = (scene, tex, opts, api) => {
-    const out = pkBase(scene, tex, opts, api);
+  if (pkBase) World.ext.pikes = (scene, tex, opts, api) => World.api.extThen(pkBase(scene, tex, opts, api), (out) => {   // (its builder a generator: pkFix on the world it builds, World.api.extThen)
     try { pkFix(out); } catch (e) { console.error('realizem1 (pikes):', e); }
     return out;
-  };
+  });
 
   function pkFix(out) {
     const rz = out.rz1 || (out.rz1 = {});

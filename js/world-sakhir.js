@@ -400,9 +400,8 @@
       } },
   });
   World.keep('NR', 'sakhir');   // (its grids kept between its builds; World.build frees the others')
-  World.ext.sakhir = (scene, tex, opts) => {   // (the shared builder: js/world-rbring.js; its grandstands' crowds are this world's own: their sound added)
-    const out = World.ext.rbring(scene, tex, opts);
+  World.ext.sakhir = (scene, tex, opts) => API.extThen(World.ext.rbring(scene, tex, opts), (out) => {   // (the shared builder: js/world-rbring.js, a generator; its grandstands' crowds are this world's own: their sound added)
     if (out && SK_CROWD.length) out.crowdPts = Float32Array.from([...(out.crowdPts || []), ...SK_CROWD]);
     return out;
-  };
+  });
 })();
