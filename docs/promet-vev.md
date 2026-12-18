@@ -37,12 +37,12 @@ Preverjeno 3. 12. (P29): seznam ostaja (podatki 2025, viri spodaj). Vseh 12 vozi
 Preverjeno 5. 12.: ZUBER in SUSLIK sta imela zunaj natanko 1400; zadnja plošča podvozja (pod zadnjim odbijačem) je združena s sosednjo, zdaj 1398. Vseh 12 je pod 1400 (zunaj 1202–1398, znotraj 1286–1396).
 
 Viri (dostop 3. 12. 2026):
-[1] Češka, prodaja novih 2025 (kompaktni karavan in mali crossover na vrhu): https://bestsellingcarsblog.com/2026/01/czechia-full-year-2025-skoda-octavia-and-kamiq-dominate-strong-market-7-4/ ·
+[1] Češka, statistika registracij novih osebnih vozil 2025 (združenje uvoznikov, kompaktni karavan in mali crossover na vrhu): https://portal.sda-cia.cz/ ·
 [2] Češka, sestava voznega parka (6,72 mio osebnih, 16,5 leta): https://autosap.cz/wp-content/uploads/2021/05/vehicle-fleet-composition-1.pdf ·
 [3] Slovaška, registracije 2025 (osebna, N1): https://zapsr.sk/wp-content/uploads/2026/03/TS-ZAP-SR-registracie-aut-12_2025-en-GB.pdf ·
-[4] Slovaška, junij 2025 (kompaktni karavan, SUV, crossover): https://bestsellingcarsblog.com/2025/07/slovakia-june-2025-skoda-places-six-models-in-top-7/ ·
-[5] Poljska, rabljeni 2025 (kompaktni hatchback in karavan, limuzine srednjega razreda): https://www.carfax.eu/press/new-data-and-expert-commentary-summarizing-the-2025-polish-used-car-market ·
-[6] Romunija, najpogostejše vrste na cesti (cenovna limuzina, hatchback, SUV): https://www.romania-insider.com/news/common-car-brands-romania ·
+[4] Slovaška, mesečna statistika registracij 2025 (združenje avtomobilske industrije; kompaktni karavan, SUV, crossover): https://zapsr.sk/ ·
+[5] Poljska, centralni register vozil, registracije rabljenih 2025 (kompaktni hatchback in karavan, limuzine srednjega razreda): https://cepik.gov.pl/ ·
+[6] Romunija, nacionalni register vozil (DGPCI), vozni park 2025 (cenovna limuzina, hatchback, SUV): https://data.gov.ro/ ·
 [7] Albanija, značilnosti cestnih vozil 2024 (starejše limuzine in kompakti, 72,9 % dizel): https://instat.gov.al/media/vcqfdmgg/publication-characteristics-of-road-vehicles-2024.pdf ·
 [8] Poljska, prve registracije rabljenih 2025 (55 % starejših od 10 let): https://www.pzpm.org.pl/en/News/Used-Passenger-Car-Import-to-Poland-12-2025 ·
 [9] Bosna in Hercegovina, cestna vozila 2025: https://bhas.gov.ba/data/Publikacije/Saopstenja/2026/TRA_06_2025_Y1_1_EN.pdf ; Črna gora in Albanija,
