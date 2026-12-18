@@ -2452,7 +2452,7 @@ const Core = (function () {
     stMax: 0.6,        // the wheels' most lock (rad)
     vLo: 2.5, vHi: 7,  // below vLo the car turns kinematically (parking), blended into the tyres' forces up to vHi
     rMax: 3.2,         // yaw rate cap (rad/s)
-    wdOn: 0, wdRel: 0.05, wdRelS: 0.12,   // (wdRelS: the sliding style's let-go, a little slower: its hands answer a quicker one with a swing back)
+    wdOn: 0, wdRel: 0.05, wdRelS: 0.12, wdOnZ: 0.1, wdRelZ: 0.35,   // (wdRelS: the sliding style's let-go, a little slower: its hands answer a quicker one with a swing back)
       // the player's turn demand (wD): reached over wdOn (s; 0: at once) as the steer goes in, let go over wdRel as it comes back (cs's own feel: the car
                        // keeps turning a moment after a tap instead of stopping at once); the AI's demand follows its steer at once
     attT: 0.3, attLag: 0.05, attMax: 0.45,   // the body's slide in a corner (the reference video: ~0.3 deg per deg/s of the view's turn, mostly the car's
@@ -2583,7 +2583,7 @@ const Core = (function () {
     // aids and the hands leave alone (they count the slide past it); a yaw torque brings the body there over tA (s; at most kM rad/s^2,
     // about what lifting off or trailing the brakes turns a car by), damped against the path's own turn over tW (s); n: Običajen, s: Drseč (after the user's 0240 and 0242 rides, 18. 12.: about half as much, slower, none under ~50 km/h; v0, v1 m/s)
     pAtt: { n: { tT: 0.07, max: 0.1, tB: 0.3, mB: 0.15, tA: 0.45, kM: 2.5, v0: 14, v1: 28 }, s: { tT: 0.13, max: 0.2, k: [1.15, 1, 0.85], tB: 0.15, mB: 0.08, tA: 0.35, kM: 3.5, v0: 14, v1: 28 }, tW: 0.12, tL: 0.6, yf: 2,
-      tl: 0.97, hT: 0.45, hTs: 0.2, hMax: 0.3 },   // (testna, Zavoj kot klasična, pomoč Visoka, samo povezave /test: drseča guma igralca obdrži tl vrha, kot klasična, ki v drsenju ne izgubi oprijema; zasuk avta v ovinek ves zavoj, hT (Običajen) ali hTs (Drseč) x (v / 100 km/h)^0.4 x zahtevana hitrost zavijanja, največ hMax rad, kot klasična tv)
+      tl: 0.97 },   // (testna, Zavoj kot klasična, pomoč Visoka, samo povezave /test: drseča guma igralca obdrži tl vrha, kot klasična, ki v drsenju ne izgubi oprijema)
     // (tB, mB: braking while turning, the trail brake, lets the car take more slide into the turn, by tB of the turn asked for, up to mB more; yf: the player's yaw follow at the two lower aid levels, so the car stops turning soon after a short tap)
     slide: { rho: 0.9, rr: 1.3, tc: 1.6, lv: [
       { x0: 0.33, G: 0.5, fo: 1.05, yo: 0.10, att: 0.75, kd: 0.85 },
@@ -2673,7 +2673,8 @@ const Core = (function () {
   function nvWdLag(c, w0, dt) {
     if (!c.isPlayer) return (c.nvWd = w0);
     const pw = c.nvWd || 0, out = Math.abs(w0) < Math.abs(pw) || w0 * pw < 0;
-    return (c.nvWd = pw + (w0 - pw) * Math.min(1, dt / (out ? (c.nvSl ? NVK.wdRelS : NVK.wdRel) : NVK.wdOn)));
+    const tO = c.nvCz ? (w0 * pw < 0 ? NVK.wdRel : NVK.wdRelZ) : c.nvSl ? NVK.wdRelS : NVK.wdRel;   // (testna: Zavoj kot klasična, Car.nvCz: in and let go as cs's path follows its steer; across to the other side at once)
+    return (c.nvWd = pw + (w0 - pw) * Math.min(1, dt / (out ? tO : c.nvCz ? NVK.wdOnZ : NVK.wdOn)));
   }
   /* one wheel's turning over a step (Car._nova1), solved backward in time so that a light wheel under a hard brake or a strong engine
      stays stable at 1/120 s: the rim speed u (m/s) at the step's end balances the wheel's inertia, the tyre's force along, the drive and
@@ -4106,7 +4107,7 @@ const Core = (function () {
       f[36] += (0.5 * (LT[0] + LT[1]) - f[36]) * kM; f[37] += (0.5 * (LT[2] + LT[3]) - f[37]) * kM;
       const aF = C.mu * wg * lsF * G * gA * f[36] * C.qF, aR = C.mu * wg * lsR * G * gA * f[37] * balR * C.qR;   // the lateral acceleration each axle holds in a steady corner (m/s^2): its tyres' grip at its own load, less what the load moved across costs (C.qF, C.qR)
       const kvU = ARC[M.id] ? P.kv / ARC[M.id].kv : 1;
-      const aLs = Math.min(aF, aR * (sld ? Math.max(NA.rr, sld.rr) : NA.rr)) * T.capK;   // the lateral acceleration full lock asks for (m/s^2): what the weaker axle holds (the rear by the aids' margin NA.rr; the sliding style: all the front holds), a little kept back
+      const aLs = Math.min(aF, aR * (sld && !(this.isPlayer && this.nvCz) ? Math.max(NA.rr, sld.rr) : NA.rr)) * T.capK;   // (testna: Zavoj kot klasična, the sliding style asks for no more than the rear holds)   // the lateral acceleration full lock asks for (m/s^2): what the weaker axle holds (the rear by the aids' margin NA.rr; the sliding style: all the front holds), a little kept back
       const wCap = Math.min(aLs / v, KC.wMax * CP.w * kvU, v / (this.tl ? TLK.rMin : KC.rMin)) * CA.lock;   // (a semi-trailer behind: a wider turn, TLK.rMin, as cs)
       this.csWcap = wCap;
       const lo = sstep(K.vLo, K.vHi, spd);                 // lo 0: parking (kinematic), 1: the tyres
@@ -4122,11 +4123,8 @@ const Core = (function () {
       // (only while the turn asked for still changes: wD past its own slow follow paW, tL; a held corner settles to the steady car)
       this.paW = PA && this.paW != null ? this.paW + (wD - this.paW) * Math.min(1, dt / T.pAtt.tL) : wD;
       const bT = PA ? Math.min(1, brk) : 0, mA = PA ? PA.max + PA.mB * bT : 0;
-      let aTs = PA ? clamp(PA.tT * (PA.k ? PA.k[lv] ?? 1 : 1) * (wD * (wD - this.paW) > 0 ? wD - this.paW : 0) + PA.tB * bT * wD, -mA, mA) * sstep(PA.v0, PA.v1, spd) * lo : 0;
+      const aTs = PA ? clamp(PA.tT * (PA.k ? PA.k[lv] ?? 1 : 1) * (wD * (wD - this.paW) > 0 ? wD - this.paW : 0) + PA.tB * bT * wD, -mA, mA) * sstep(PA.v0, PA.v1, spd) * lo : 0;
       const CZ = PA && lv === 2 && this.nvCz;   // (testna: Zavoj kot klasična, Car.nvCz)
-      // (testna: at Visoka the player's attitude is held through the turn as cs's, hT x (v / 100 km/h)^0.4 x the turn asked for, at most hMax rad; the larger of the two)
-      const aTh = CZ ? clamp((sld ? T.pAtt.hTs : T.pAtt.hT) * Math.pow(v / 27.78, 0.4) * wD, -T.pAtt.hMax, T.pAtt.hMax) * sstep(PA.v0, PA.v1, spd) * lo : 0;
-      if (Math.abs(aTh) > Math.abs(aTs)) aTs = aTh;
       const bAt = bRef - aTs;
       const tlP = CZ ? Math.max(C.tail, T.pAtt.tl) : C.tail;   // (testna: the player's sliding tyres at Visoka keep T.pAtt.tl of their peak)
       const yF = PA && lv < 2 && Math.abs(s) < 0.05 ? Math.max(NA.yf, T.pAtt.yf) : NA.yf;   // (the player's yaw follow once the steer is let go, T.pAtt.yf; a held turn keeps the level's own)
