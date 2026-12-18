@@ -52,9 +52,9 @@ const lines = (r) => r.stdout.trim().split('\n').filter(Boolean);
   check('the workflow\'s browser shares agree (the full suite\'s job and the short round\'s): the matrix 1..n, --shard k/n and the job\'s name k/n', B.ok && K.ok, `${B.txt}; ${K.txt}`);
   const head = lines(run('browser', '--shard', `1/${n || 4}`, '--list'))[0] || '', m = /the shares: ([\d, ]+) min/.exec(head), mins = m ? m[1].split(', ').map(Number) : [];
   check(`the browser tests in ${n} shares about as long as each other (the longest at most 15 % over the mean)`, n > 1 && mins.length === n && Math.max(...mins) <= 1.15 * mins.reduce((a, b) => a + b, 0) / n, head);
-  // two at once (TEST_BROWSER_JOBS 2, tests.yml): still each test in exactly one share, the alone ones (perf's two parts, memory's four)
+  // two at once (TEST_BROWSER_JOBS 2, tests.yml): still each test in exactly one share, the alone ones (perf's two parts, memory's nine)
   // in shares with no other test beside them (the longest first: shares 1-3), and no share longer than the longest of them or 15 % over the mean
-  const all = lines(run('browser', '--list')), got = [], dolgi = ['browser/perf.test.mjs', 'browser/perf2.test.mjs', 'browser/memory.test.mjs', 'browser/memory2.test.mjs', 'browser/memory4.test.mjs', 'browser/memory5.test.mjs'];
+  const all = lines(run('browser', '--list')), got = [], dolgi = ['browser/perf.test.mjs', 'browser/perf2.test.mjs', 'browser/memory.test.mjs', 'browser/memory2.test.mjs', 'browser/memory4.test.mjs', 'browser/memory5.test.mjs', 'browser/memory6.test.mjs', 'browser/memory7.test.mjs', 'browser/memory8.test.mjs', 'browser/memory9.test.mjs', 'browser/memory10.test.mjs'];
   // (every test that runs alone, tests/run.js ALONE: the long ones among them)
   const srcA = fs.readFileSync(RUN, 'utf8'), alone = ((/const ALONE = new Set\(\[([^\]]*)\]/.exec(srcA) || [])[1] || '').match(/'[^']+'/g).map(q => q.slice(1, -1));
   if (!dolgi.every(f => alone.includes(f))) alone.length = 0;

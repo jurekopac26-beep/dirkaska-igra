@@ -269,6 +269,8 @@ jobs:
     # v dvajsetih delih (15. 12. 2026, #608 trki/realizem: 140 spremenjenih datotek, 157 povezanih testov, osem delov po ~55 min, pet prekinjenih pri 45 min;
     # browser/crash.test.mjs je tam trajal 2012 s in je zdaj v dveh delih, crash2; memory (~56 min) je v štirih delih, memory2, memory4, memory5, in perf
     # (~44 min) v dveh, perf2): vsak del ~25 min po SECS, na 1,5-krat počasnejšem stroju ~38 min
+    # (18. 12. 2026: štirje deli memory so trajali 35 in 36 min, dva sta bila prekinjena pri 45 min; memory je v devetih delih, memory2, memory4 do memory10,
+    # vsak ~20 min, na počasnejšem stroju ~25 min; docs/krog-testov.md)
     name: Hitri krog (povezani testi ${{ matrix.shard }}/20)
     needs: koda
     if: ${{ !cancelled() && needs.koda.result == 'success' && needs.koda.outputs.preverjeno != 'true' && needs.koda.outputs.vrsta != 'proge' && needs.koda.outputs.vrsta != 'dokumenti' && github.event_name != 'schedule' && github.event_name != 'workflow_dispatch' }}

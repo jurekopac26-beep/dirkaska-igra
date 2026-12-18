@@ -5,27 +5,29 @@
 // Every measurement is taken in the same state, so it does not depend on what happened to be on screen before: a fresh
 // race on jezero at the start lights (no contacts yet), the game paused, and one frame drawn with frustum culling off (and every
 // car in the scene: Render's carCull off), so every visible object is on the GPU; then garbage collection.
-//   node tests/browser/memory.test.mjs            (MEM_ROUNDS=4 for more rounds) the first part: one track in seven (from the first) with
+//   node tests/browser/memory.test.mjs            (MEM_ROUNDS=4 for more rounds) the first part: two tracks in 26 (the first two) with
 //                                                 the crash, the wrecks and the car menu
-//   node tests/browser/memory2.test.mjs           the second part (MEM_DEL=2; the same rounds, the same measurements): two tracks in seven;
-//   node tests/browser/memory4.test.mjs           the third (MEM_DEL=3) and memory5.test.mjs the fourth (MEM_DEL=4) two each (memory3 is the
-//                                                 phone's test). Four parts of about the same time (the first has fewer tracks: the crash
-//                                                 and the wrecks are its), each within the 45 min of GitHub's Hitri krog (15. 12. 2026,
-//                                                 #608: two halves took 56 and 43 min; over 2 h with every track in one; tests/run.js SECS)
+//   node tests/browser/memory2.test.mjs           the second part (MEM_DEL=2; the same rounds, the same measurements): three tracks in 26;
+//   memory4, memory5, memory6 ... memory10        the third to the ninth (MEM_DEL=3 ... 9), three each (memory3 is the phone's test).
+//                                                 Nine parts of about the same time (the first has fewer tracks: the crash and the
+//                                                 wrecks are its), each within the 30 min of GitHub's Hitri krog (15. 12. 2026, #608:
+//                                                 two halves took 56 and 43 min, over 2 h with every track in one; 18. 12. 2026: four
+//                                                 parts of 12, 22, 22 and 22 tracks took 36 and 35 min and two were stopped at 45 min,
+//                                                 ~9 min a part and ~72 s a track there, on a slower machine 1.3 times that; tests/run.js SECS)
 //   MEM_DEL=vse node tests/browser/memory.test.mjs  every track in one go (PROGE: all its tracks in the first part, the others have none)
 import { serve, launch, openGame, startTrack, trackIds, simulate, checker } from './lib.mjs';
 
 const T = checker('memory');
 const DEL = process.env.MEM_DEL || '1', PROGE = !!(process.env.PROGE || '').trim(), DRUGI = DEL !== '1' && DEL !== 'vse';   // (DRUGI: a part after the first)
-// (the tracks of a part by their place in the list, in sevens: the first part one, the others two each)
-const KATERE = { 1: [0], 2: [1, 2], 3: [3, 4], 4: [5, 6] }[DEL];
-if (DEL !== 'vse' && !KATERE) throw new Error(`MEM_DEL=${DEL}: 1, 2, 3, 4 or vse`);
+// (the tracks of a part by their place in the list, in 26s: the first part two, the other eight three each)
+const DELOV = 9, V = 26, KATERE = +DEL === 1 ? [0, 1] : +DEL >= 2 && +DEL <= DELOV && /^\d$/.test(DEL) ? [3 * DEL - 4, 3 * DEL - 3, 3 * DEL - 2] : null;
+if (DEL !== 'vse' && !KATERE) throw new Error(`MEM_DEL=${DEL}: 1 to ${DELOV} or vse`);
 if (DRUGI && PROGE) { T.check(`part ${DEL}: PROGE's tracks all checked in the first part (memory.test.mjs)`, true, ''); T.done(); process.exit(0); }
 const srv = await serve();
 const browser = await launch(['--js-flags=--expose-gc', '--enable-precise-memory-info']);
 try {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'high', shadows: 1, camera: 'chase', zoom: 1.2, damage: 2 }, undefined, { seed: 777 });
-  const all = await trackIds(page), ids = DEL === 'vse' || PROGE ? all : all.filter((_, i) => KATERE.includes(i % 7));   // (the tracks of this part)
+  const all = await trackIds(page), ids = DEL === 'vse' || PROGE ? all : all.filter((_, i) => KATERE.includes(i % V));   // (the tracks of this part)
   const measure = async () => {
     await startTrack(page, 'jezero'); await simulate(page, 2);
     return page.evaluate(async () => {
