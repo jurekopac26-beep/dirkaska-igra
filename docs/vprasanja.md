@@ -15,6 +15,8 @@ Odločitev O-27-22 (točka 4): odprte odločitve v 5 skupinah, ena izbira na sku
 - **Izbire:** (1) vse po priporočilu; (2) ikona 1 ali 2, ostalo ok; (3) manj isker; (4) kasneje.
 - **Slike:** kartice `ikona-1`, `trki-iskre-vogal`, `predlog-zavetrje` na strani Odločitve; PR #1183; `docs/kanali/slike/<račun>/` na vejah `claude/kanal-<račun>`.
 
+- **`tianmen-dan-dirke-9-12`** (dan dirke Tianmen, jure.kopac26, PR #1561): tri možnosti, slike `docs/slike/tianmen-dan-dirke/{a,b,c}.webp` (30 m, 130 m, 510 m, 4200 m). **A (privzeto, najbližje virom)**: rdeče-beli vodni pregradi, jeklene ograje ob startu in cilju, beli šotori, policija in rešilec, redar na vsakem 3. ovinku, stožci; **B** skromno: trak namesto ograj, modro-rdeči šotori, redar na 4. ovinku, brez policije in rešilca na sredi; **C** kot A in vodne pregrade okoli vseh 29 ovinkov. En »ok« = A. **Odločeno 9. 12. 17.50: C** (#1621), privzeto v `js/world-tianmen-dan.js`.
+
 ### S2 · Kariera: prvenstvo in Atlas
 - **Kaj:** `kariera-prvenstvo` (5 dirk s točkami v karieri) in odprta vprašanja Atlas q7.
 - **Od koga:** Matej (16), partyslo (`docs/kariera-1-0.md`).
@@ -28,6 +30,7 @@ Odločitev O-27-22 (točka 4): odprte odločitve v 5 skupinah, ena izbira na sku
 - **Priporočilo:** vse ok.
 - **Izbire:** (1) vse ok; (2) samo pregled in pravilo po 15. 12.; (3) ne; (4) kasneje.
 - **Slike:** `docs/kanali/slike/biketraveler/` in `.../croatiadata/` (veji kanalov).
+- **Batangas, dež (7. 12., jure.kopac26, veja `dodelava/batangas`):** `rainP` je privzet 0,35; podnebni viri (NASA POWER, Open-Meteo) v okolju niso dosegljivi. Izbire: (1) ostane 0,35 (priporočilo); (2) dovoli dostop do NASA POWER (javni podatki) in delež deževnih dni po virih.
 
 - **`ujarras-prehod-7-12`** (dodelava Ujarrás, jure.kopac26): ob cesti 224 sta po OSM stari železniški prehod (1847 m) in pokopališče Birrisito (1870 m); zdaj ju ima samo napovedovalec. Izbire: (1) oba narisati v svetu (tirnici v asfaltu in znak križa; nizek zid in beli grobovi na obrisu iz OSM), slike pred »ok«; (2) samo prehod; (3) ne, ostane samo napovedovalec. Priporočilo: 1.
 
@@ -44,6 +47,14 @@ Odločitev O-27-22 (točka 4): odprte odločitve v 5 skupinah, ena izbira na sku
 - **Priporočilo:** vse ok.
 - **Izbire:** (1) vse ok; (2) brez arhiva sej; (3) pakete razdeli; (4) kasneje.
 - **Slike:** ni.
+
+### dodelave-bt-2-12 · Dodelave biketraveler 2. 12.
+- **Kaj:** dodelave prog računa biketraveler (O-1-14/3), ena kartica na PR: slika prej (`main`) in potem (veja), ena vrstica, kaj je novo.
+- **Od koga:** biketraveler (seje dodelav, #1162).
+- **Priporočilo:** vse ok.
+- **Izbire:** (1) vse ok; (2) ok razen naštetih; (3) kasneje.
+- **Slike:** `node tools/shot.mjs <id> --m <s> --lezece --pred origin/main` (repozitorij jih ne hrani).
+- **Kartica `chamarel-1264`** (PR #1264, Chamarel, Mavricij): prej in potem pri 3620 m (vas pred križiščem, ležeče), razlika 0,54 % (cerkev za drevesi levo). Novo: bela cerkev z zvonikom iz obrisa OSM, 13 imen pod uro (do 60 m od ceste), zvonovi in tropski zvoki okolja; fizika nespremenjena.
 
 ### Zaprto / zastarelo
 - Portobelo, sredinska črta (#1008): odgovorjeno 4. 12. (izbira 1, po pravilniku ATTT dvojna polna rumena po vsej dolžini), izvedeno v PR #1008.
@@ -163,6 +174,65 @@ Kamera za avtom, skupina 82 (drugi prehod, `js/world-chase-bt82.js`): Seul (zgna
 2. Pikes Peak manj (pol gostote za ograjo), Seul tako.
 3. Seul samo cesta (žleb, krpe, rešetke), brez plošč in zaplat za bloki.
 4. Ne, odstrani skupino 82.
+
+### `cusco-dan-dirke` (9. 12. 2026, PR #1680, odgovorjeno 9. 12. 2026 ob 17.35: B, izvedeno v privzetem)
+
+Cusco, Peru, dan dirke (`js/world-cusco-dan.js`, PR #1680; slike `docs/slike/cusco-dan-dirke/`): vse za črto ograje, brez trkov. Cesto so doslej zaprli samo ob junijskem praznovanju (policija, brez ograj), zato je bil predlog A; odločitev je B. Kaj naj bo?
+
+1. **A · policijska zapora (priporočeno):** policija, stožci in zapornice na startu in cilju, reševalci, gasilci; na odcepih stožca in policist.
+2. B · kot reli: A + kovinske ograje, stranišča, redarji, trak in nekaj gledalcev na dveh serpentinah.
+3. C · praznik: B + senčniki s hrano in gledalci na treh serpentinah.
+### `promet-oce-stari` (#1414) — odgovorjeno 9. 12. 2026: vsi trije pod 1400 (`promet-zbirna-regije-0812`)
+
+Starejši KENGURU, KOALA in VOMBAT (Promet Oceanija) imajo zunaj več kot 1400 trikotnikov (2070, 1498, 1684; lastni proračuni 2150, 1600, 1800, testi zeleni). Novi NUMBAT, EHIDNA, KVOL, BANDIKUT, TAJPAN so do 1400. Slika prej/potem: `docs/kanali/slike/biketraveler/promet-oce-stari.jpg` (veja `claude/kanal-biketraveler`; potem = prototip v brskalniku, koda na veji ni spremenjena). Umik iz prometa ni med možnostmi: vrsti 2 in 6 seznama najbolj prodajanih bi ostali brez vozila.
+
+1. **Vsi trije pod 1400.** KOALA 1394 (brez strešnih nosilcev, zaščite pod odbijačem, izpuha); VOMBAT 1446 brez nosilcev, stopnic, zaščite in izpuha, rezervno kolo ostane, še manj segmentov obrob koles; KENGURU 1594 brez zaščitnega loka, snorkla, loka čez keson, nosilcev in stopnic, še preprostejše obrobe in keson. KENGURU izgubi avstralsko opremo in je podoben NUMBATU.
+2. **Izjema za vse tri.** Ostanejo, kot so; izjemo zapišem v `docs/promet-oce.md`. Okoli 950 trikotnikov več na komplet treh vozil.
+3. **Mešano (priporočeno).** KOALA in VOMBAT pod 1400 kot pri 1; KENGURU izjema (2070), ker je edini z avstralsko opremo (zaščitni lok, snorkel) in najbolj prodajana vrsta.
+
+### `promet-zbirna-regije` (8. 12. 2026, zbirna veja `promet/regije-zbirna`: #1402, #1403–#1414)
+
+1. **Živali nad 1400 (#1414):** na veji je že commit `8b3dbf8`: KENGURU 1399, KOALA 1366, VOMBAT 1393 (manj zaobljenih robov, nalepke kot trakovi). Kartica `promet-oce-stari` je še odprta. Izbire: (1) ok, vsi trije pod 1400, kot je na veji (priporočeno, kartica se zapre); (2) KENGURU nazaj na 2070 kot izjema (možnost 3 s kartice).
+2. **#1413 (Južna Azija):** odprto samo vozilo #6 avtoriksa (tri kolesa), kartica `avtoriksa-1413`. Izbire: (1) brez avtorikše, #1413 je končan (priporočeno za 1.0); (2) avtoriksa kot novo vozilo po odločitvi s kartice.
+3. **#1412 (Vzhodna Azija), vozili 3 in 4:** 3 = FAZAN (ŽERJAV je tovornjak v garaži, #1173); 4 = enoprostorec z drsnimi vrati brez imena (PANDA je ime modela avta). Izbire: (1) FAZAN ok, 4 = SERAU (japonski serau; priporočeno, ime še ni rabljeno, LORI je že v #1413); (2) FAZAN ok, 4 izpade iz seznama do odločitve; (3) drugo ime (v opombo).
+- **Odgovor** (9. 12. 2026, Matej na strani Odločitve): **1**, vse po priporočilu. Živali ostanejo pod 1400, #1413 brez avtorikše, #1412 FAZAN in SERAU (SERAU narejen 9. 12., #1649).
+4. **Opomba:** VAZ 18 (limuzina, ki je v `regija-vaz` imela isti id `dzejran` kot žival v `regija-kav`) je zdaj `mosusar` MOŠUSAR. Golden na veji je kot na `main`; osvežitev samo z `golden.yml` v Actions.
+
+### `aguascalientes-dan-dirke`
+
+Aguascalientes, dan dirke ob ovalu (`js/world-aguascalientes-dan.js`, `AG_DAN`): vse za ograjami, brez trkov in brez novih gledalcev, brez napisov. Za ta oval ni javne slike z dneva dirke; barve reševalcev po mehiških virih, razporeditev običajna za ovale. Obremenitev: klici 173–226 → 174–222, oglišča 383k–615k → 388k–618k. Slike: `docs/slike/aguascalientes-dan-dirke/`.
+
+1. Poln: tovornjaki ekip s strehami in šotori za boksi, rešilec, gasilci in civilna zaščita, zapore notranje proge, stojnice in stranišča, redarji.
+2. **Zmerno (odločeno 9. 12., B; privzeto v kodi):** samo reševalci, zapore in redarji.
+3. Brez (kot prej).
+### `dd-kanaba`
+
+Dan dirke na Kanabi (`js/world-kanaba-dan.js`, raziskava `docs/proge/kanaba-dan-dirke.md`): zaprta cesta z zaporami, policijo, rešilcem, redarji v odsevnih jopičih in trakom na evkaliptovih kolih; gledalcev čim manj; brez novih klicev risanja. Slike: `docs/slike/kanaba-dan-dirke/A-10.webp`, `A-2465.webp`, `B-10.webp`, `B-2465.webp`, `C-10.webp`, `C-2465.webp` (start in Vas Kanaba). Kaj naj bo?
+
+1. **B srednje (priporočeno):** trak na startu, cilju in pri vaseh, šotori, varnostni avto z zvočniki, redar in gasilni aparat pred vsakim ostrim ovinkom (37 ljudi, 41 predmetov).
+2. A skromno: samo zapore, policija, rešilec in redar pred vsako drugo serpentino (11 ljudi, 13 predmetov).
+3. C polno: kot B, še minibusi ekip, boda-bode in nekaj majhnih skupin za trakom (44 ljudi, 46 predmetov).
+4. Ne, brez dneva dirke.
+
+Odločeno 9. 12. 2026: **C**. Vklopljeno na veji `dodelava/kanaba-dan-dirke`, slika `docs/slike/kanaba-dan-dirke/C-1.webp`.
+
+Odprto (viri ne odločijo, `docs/proge/kanaba-dan-dirke.md`): trak **A rdeče-bel (priporočeno)** / B rumen / C oranžen; varnostni avto **A svetel pikap (priporočeno)** / B policijski / C oba; rešilec **A bel z rdečim pasom (priporočeno)** / B bel s fluorescentnimi polji / C rumen.
+### `rastro-dan-dirke`
+
+Rio do Rastro, dan dirke ob cesti (`js/world-rastro-dan.js`, PR #1639, 9. 12. 2026): zapora ceste, trak, stožci, redarji, gasilsko in reševalno vozilo, šotori; vse za ograjo, brez novih gledalcev, +1 klic risanja. Kartica na strani 2, slike `docs/slike/rastro-dan-dirke/` (start 15 m, cilj 4160 m, ležeče). Preizkus v igri: `?rrdan=A|B|C`.
+
+1. **A · ok, tako (priporočeno, najbližje virom):** trak, stožci, pregrade, rdeče gasilsko in belo reševalno vozilo, beli šotori.
+2. B · bolj dirkalno: jeklene ograje, bele vreče v ovinkih, zastavice (manj virov).
+3. C · najmanj: trak, stožci in redarji.
+### `quezaltepeque-dan-dirke` (9. 12. 2026, PR #1634, jure.kopac26, UKAZ 15.55)
+
+Dan dirke na Quezaltepequeju (`js/world-quezaltepeque-dan.js`, samo ta proga; po fotografijah El Jabalíja na Wikimedia Commons, samo za zgled): paddock za boksi (šotori, prikolice z dirkalniki, pick-upi, gume, agregati), stožci in redarji ob uvozu in izvozu boksov, gasilsko vozilo in rešilec ob 1. ovinku (pri B gasilsko za izvozom boksov), ljudje za ograjo zunaj 1. ovinka, parkirišče na travi (vrste, napol zakopane gume, rumen trak). Vse za ograjo, brez trkov; brez napisov, znamk in emblemov. Slike: `docs/slike/quezaltepeque-dan-dirke/<a|b|c>-170m.webp` (izvoz boksov) in `<a|b|c>-390m.webp` (1. ovinek); stikalo `?qzdan=a|b|c`.
+
+1. **A: po virih (priporočeno, privzeto v kodi).** 6 ekip, šotori beli, rdeči, temno sivi; mrežna ograja na zelenih stebrih, 12 ljudi, 3 senčniki; 24 avtov na parkirišču. 266 klicev, 572 tisoč oglišč (največ; prej 265, 542 tisoč).
+2. B: polnejše. 9 ekip z dvojnimi šotori v več barvah, gasilsko vozilo za izvozom boksov, jeklene ograje in zastavice, 22 ljudi še ob lasnici; 40 avtov.
+3. C: najmanj. 4 ekipe brez šotorov, stožci, redarji, gasilsko vozilo in rešilec; brez ljudi za ograjo in brez parkirišča.
+
+Odgovor: en »ok« = A.
 
 ### `realizem-g-quezaltepeque` (6. 12. 2026, PR #1582, jure.kopac26) — odgovorjeno: A (8. 12.)
 
@@ -308,6 +378,17 @@ Kamera za avtom, skupina 117 (`js/world-chase-bt117.js`): Hakone, pas od ~10 do 
 2. Pol redkeje.
 3. Ne, odstrani skupino 117.
 
+### `dd-mombasa`
+
+Mombasa, dan dirke (`js/world-mombasa-dan.js`, raziskava `docs/proge/mombasa-dan-dirke.md`): zapore stranskih ulic z rdeče-belimi vodnimi ovirami in stožci, prometna policija (bele srajce) in reditelji v odsevnih jopičih, policijski avti na obeh koncih, reševalno vozilo. Slike (kamera za avtom, start m 25 in krožišče m 250): `docs/slike/mombasa-dan-dirke/<A|B|C>-25.webp`, `-250.webp`. Fizika enaka; vse možnosti v meji (C: 139 klicev, 373 tisoč oglišč). Kaj naj bo?
+
+1. **A skromno**: samo oba konca ceste zaprta, policija pri krožišču in prvi ter zadnji stranski ulici, 3 reditelji (10 oseb).
+2. **B srednje (priporočeno)**: A + zapore vseh stranskih ulic s policistom pri vsaki drugi, reditelj na 300 m, trak pri krožišču, šotora in stranišči za startom (33 oseb).
+3. **C polno**: B + stožci pred zaporami, reditelj na 150 m, drugi policijski avto na obeh koncih, trak pod trdnjavo, oder za kamero, šotor v cilju, servisna vozila (44 oseb).
+4. Ne, brez dneva dirke.
+
+En »ok« = B. **Odločeno 9. 12. (#1627): C**, vklopljeno; slika `docs/slike/mombasa-dan-dirke/C-1.webp`.
+
 ## Preklic
 
 Ko uporabnik reče »prekliči zbiranje vprašanj« ali spremeni ure, seja na računu (in vsakem drugem, kjer je nastavljeno) izbriše ali spremeni štiri opravila (`list_triggers`, nato `delete_trigger` ali `update_trigger`), sejo zbiranja arhivira (`archive_session`) in tu v Stanju zapiše datum. Stran ostane.
@@ -350,6 +431,7 @@ Račun croatiadata strani Odločitve še nima (točka 4 zgoraj), strani 1–3 pa
 - 30. 11. 2026 (Združevanje): #803 ni združen; spoj z mainom brez sporov (rubberLap in rubberArc se ne bijeta), a povezani testi (27) v 3500 s niso končani (9 OK, nobenega pravega padca), zato ni potrjen zelen; potrebna sta posebna tek (npr. `PERF_ONLY` po progah) in Matejeva odločitev iz opisa PR.
 - 30. 11. 2026 (Združevanje): #1277 ni združen; vse 12 vej vozil sem spojil vanjo (spori v `js/cars/promet.js`, `index.html` rešeni, veja `promet-avti` pushana), a `npm run test:related` pade v `lang.test.js` (angleški opisi 10 vozil), `kit.test.js` (`-x.js` datoteke, roster) in ob razbitju delov (pkompaktnix, postri, pkupex, pterenec, pelektricni: kos višji od 0,30 m); treba ločiti znane padce od novih na `main` in popraviti.
 - #1277 (promet-avti) ni združen: test:related se je ustavil po časovni omejitvi (37 od 64, browser/fleet 1979 s ni končan, brez prave napake), Promet seja poroča 63 od 64 z isto rdečo fleet nring kot main; potrebna je Matejeva odločitev ali nočni krog.
+- 2. 12. 2026 (Dokumenti, Zasluge #1340): Monte Carlo (`monaco`) in Ouninpohja v kodi nimata zapisanega vira postavitve (ni OSM, višinskega modela ali ročne označbe); en stavek za README »Zasluge« potrebuje potrditev, ali sta ročno narisani (kot Jezero, Toskana) ali iz javnih podatkov (OSM/DEM). 3. 12. zvečer: Ouninpohja vpisana kot ročno narisana (pomanjšana, izmišljen dodan odsek, iz zgodovine commitov); Monte Carlo prišel z naloženim `index.html` 26. 9. brez zapisane predloge, README to navaja, odprto ostaja samo, po čem so bile točke vpisane. **Odločeno 8. 12. (stran Odločitve, kartica monte-carlo-1340-predloga-0712)**: `monaco.js` je zamrznjena in se ne spreminja, točk ne rišemo znova; v »Zaslugah« ostane samo ta zapis.
 
 ## trki-zastoj
 

@@ -141,6 +141,8 @@
       }
       addM(gr, rMat, true);
     }
+    { const bk = new Int8Array(N); for (let i = 0; i < N; i++) bk[i] = kind(i) ? 1 : 0; out.barKind = (i) => bk[i]; }   // (Render: 0 armco, 1 concrete, the wall and the parapets: a wall strike breaks grit off the concrete only; the same on both sides)
+    if (SC) { const bk0 = out.barKind, rz = SC.rez; out.barKind = (i, side) => (rz[side > 0 ? 1 : 0][i] & 1 ? -1 : bk0(i, side)); }   // (Render: nothing stands on the barrier line across a side road's mouth, World.cesta.stranske's openings: -1)
     const nPosts = posts.addTo(root, true);
     nringProps(out, t13, onBridge, inKar);   // knockable tyre walls and roadside posts
 

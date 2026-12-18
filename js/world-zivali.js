@@ -124,6 +124,10 @@
     for (const sd of [1, -1]) g.add(box(0.12, 0.12, 0.06, c, sd * 0.17, 1.14, 0.8)); return g; }
   function monkey(col, face) { const g = new THREE.Group(), c = col || 0x8a7a6a; g.add(sph(0.2, 6, 4, c, 0, 0.3, 0, { s: [1, 1.3, 0.9] })); g.add(sph(0.13, 6, 4, c, 0, 0.62, 0.03)); g.add(box(0.14, 0.12, 0.05, face || 0xd86a5a, 0, 0.6, 0.15));
     for (const sd of [1, -1]) { g.add(bar([sd * 0.15, 0.42, 0.05], [sd * 0.12, 0.1, 0.22], 0.06, c)); g.add(box(0.1, 0.1, 0.28, c, sd * 0.12, 0.06, 0.12)); } g.add(bar([0, 0.18, -0.15], [0, 0.05, -0.55], 0.04, c)); return g; }
+  // Kanaba (Echuya forest, Kigezi): the black-and-white colobus, black with a white mantle down its flanks and a long white tail; the blue monkey grey
+  // with a dark face (docs/proge/kanaba.md, »Živali«)
+  function colobus() { const g = monkey(0x24221f, 0x3a3632), w = 0xeeece6; for (const sd of [1, -1]) g.add(box(0.05, 0.3, 0.34, w, sd * 0.2, 0.3, -0.02));
+    g.add(bar([0, 0.16, -0.18], [0, 0.02, -0.75], 0.07, w)); g.add(box(0.2, 0.05, 0.06, w, 0, 0.69, 0.13)); return g; }
   function croc() { const g = beast({ L: 1.6, H: 0.12, W: 0.42, bh: 0.2, col: 0x4a5a3a, belly: 0x9aa07a, neck: 0.05, nk: 0, hs: 0.3, snout: 1.6, ears: 0.05, tail: 'croc', lt: 0.1 }); return g; }
   // a koala sitting up (in a tree's fork: World.life's perches), facing +z: its round grey body, the pale chest, the big fluffy ears, the nose
   function koala() { const g = new THREE.Group(), c = 0xa2a29c; g.add(sph(0.2, 7, 4, c, 0, 0.24, 0, { s: [1, 1.2, 0.95] })); g.add(box(0.2, 0.2, 0.06, 0xd8d4c8, 0, 0.26, 0.17));
@@ -147,6 +151,9 @@
     goatW: B({ L: 1.3, H: 0.75, W: 0.42, col: 0xf0ede4, legs: 0xe0dccf, neck: 0.3, nk: 0.8, hs: 0.24, ears: 0.4, horns: 'hook', tail: 'short', shag: 0xe6e1d3 }),
     cow: B({ L: 1.9, H: 0.9, W: 0.62, bh: 0.65, col: 0xf2efe6, legs: 0xe9e2cf, neck: 0.25, nk: 0.2, hs: 0.36, snout: 0.7, snoutCol: 0xe8b8a8, ears: 0.3, horns: 'cow', tail: 'long', graze: true }),
     cowB: B({ L: 1.9, H: 0.9, W: 0.62, bh: 0.65, col: 0x8a5a3a, legs: 0x7a4a2a, neck: 0.25, nk: 0.2, hs: 0.36, snout: 0.7, ears: 0.3, horns: 'cow', tail: 'long' }),
+    // the zebu of Madagascar (Isalo: the herds grazing the grass plains along the RN7): lean, long-legged, the hump over the shoulders and the dewlap,
+    // long horns, reddish brown (a lighter fawn and a grey-white in the herd: vary)
+    zebu: B({ L: 1.8, H: 1.0, W: 0.52, bh: 0.6, col: 0x9a5a36, legs: 0x8a5232, neck: 0.25, nk: 0.15, hs: 0.34, snout: 0.7, ears: 0.32, horns: 'cow', hornCol: 0xe6dcc4, tail: 'long', hump: true, humpCol: 0x86492c, dewlap: true }),
     cowK: B({ L: 1.9, H: 0.9, W: 0.62, bh: 0.65, col: 0x1d1a18, legs: 0x1d1a18, neck: 0.25, nk: 0.2, hs: 0.36, snout: 0.7, ears: 0.3, tail: 'long', graze: true }),
     sheep: B({ L: 1.0, H: 0.48, W: 0.5, bh: 0.5, col: 0xe9e4d6, legs: 0x2a241f, head: 0x2a241f, neck: 0.15, nk: 0.3, hs: 0.2, ears: 0.3, tail: 'short', graze: true }),
     bighorn: B({ L: 1.25, H: 0.78, W: 0.42, col: 0x7a5a3a, legs: 0x6a4a2a, rump: 0xe9e2cf, neck: 0.3, nk: 0.7, hs: 0.26, ears: 0.35, horns: 'curl', tail: 'short' }),
@@ -182,6 +189,7 @@
     stork: () => bird(0xf2f2ee, { s: 2.2, legs: 0.6, neck: 0.25, wing: 0x15171c, beak: 0.2, beakCol: 0xd8262a }), egret: () => bird(0xf8f8f2, { s: 1.8, legs: 0.5, neck: 0.35, beak: 0.16, beakCol: 0xe0b020, legCol: 0x15171c }),
     goose: () => bird(0x8a7a64, { s: 1.6, neck: 0.18, headCol: 0x15171c, beak: 0.08, legs: 0.12, legCol: 0x15171c }),
     bear: () => bear(), blackbear: () => bear(0x1d1a18), macaque: () => monkey(0x8a7a6a, 0xd86a5a), baboon: () => monkey(0x7a6a4a, 0x3a2e24), caiman: croc,
+    colobus, monkeyB: () => monkey(0x6a6e70, 0x2a2622),
     // the farm's and the park's (the user, 3. 11. 2026: »6 slik različnih živali z različnimi elementi«): pigs and their piglets, hens, ducks and
     // swans on a pond, koalas in the gum trees
     pig: B({ L: 1.15, H: 0.36, W: 0.5, bh: 0.5, col: 0xe8b4a4, legs: 0xd89c8c, neck: 0.08, nk: 0.1, hs: 0.34, snout: 0.7, snoutCol: 0xe89e8e, ears: 0.45, earCol: 0xe0a494, tail: 'curly', graze: true }),
@@ -212,6 +220,14 @@
   function beehive() { const g = new THREE.Group(), cols = [0xd8262a, 0xf0c22e, 0x2f63c9, 0x2f9a48, 0xf2f2ee, 0xe85a2a];   // a painted bee house (čebelnjak)
     g.add(box(3.2, 1.5, 1.2, 0x7a5a3a, 0, 0.75, 0)); for (let k = 0; k < 6; k++) for (let r = 0; r < 2; r++) g.add(box(0.48, 0.55, 0.04, cols[(k + r * 3) % 6], -1.3 + k * 0.52, 0.45 + r * 0.62, 0.62));
     g.add(box(3.6, 0.1, 1.8, 0x8a3a24, 0, 1.6, 0.1, { rx: -0.15 })); for (const x of [-1.6, 1.6]) g.add(box(0.12, 1.6, 0.12, 0x5a4026, x, 0.8, 0.6)); return g; }
+  // Kanaba: two log hives of the Kigezi highlands (hollow wood or woven bamboo, Echuya's beekeeping), lying across a frame of forked posts, under a
+  // grass thatch each
+  function hiveLog() { const g = new THREE.Group(), wd = 0x6b5034;
+    for (const x of [-0.9, 0.9]) for (const z of [-0.35, 0.35]) g.add(bar([x, 0, z], [x * 0.95, 1.15, z], 0.09, wd));
+    for (const z of [-0.35, 0.35]) g.add(box(2.1, 0.08, 0.08, wd, 0, 1.15, z));
+    for (const [k, x] of [[0, -0.42], [1, 0.42]]) { g.add(cyl(0.24, 0.24, 1.25, 8, k ? 0x8a6a45 : 0x9a7a4e, x, 1.42, 0, { rx: Math.PI / 2 })); g.add(cyl(0.2, 0.2, 0.02, 8, 0x3a2e24, x, 1.42, 0.63, { rx: Math.PI / 2 }));
+      g.add(sph(0.34, 7, 3, 0xb8a070, x, 1.5, 0, { half: true, s: [1, 0.8, 2.1] })); }
+    return g; }
   function hayrack() { const g = new THREE.Group(), wd = 0x6b5034;   // a hayrack (kozolec)
     for (const x of [-3, -1, 1, 3]) g.add(box(0.2, 4.0, 0.2, wd, x, 2.0, 0)); for (let y = 0.6; y < 3.6; y += 0.4) g.add(box(6.4, 0.06, 0.08, wd, 0, y, 0));
     g.add(box(6.0, 1.6, 0.25, 0xc8b070, 0, 1.4, 0.05)); g.add(box(7.0, 0.1, 1.6, 0x8a3a24, 0, 4.15, 0.4, { rx: 0.4 })); g.add(box(7.0, 0.1, 1.6, 0x8a3a24, 0, 4.15, -0.4, { rx: -0.4 })); return g; }
@@ -264,10 +280,10 @@
     const sh = new THREE.Shape(); sh.moveTo(-1.75, 0); sh.lineTo(1.75, 0); sh.lineTo(0, 1.25); const rf = new THREE.Mesh(flat(new THREE.ExtrudeGeometry(sh, { depth: 5.8, bevelEnabled: false })), lam(0x4a4a4c)); rf.rotation.y = Math.PI / 2; rf.position.set(-2.9, 2.5, 0); g.add(rf);
     for (const x of [-1.5, 0, 1.5]) { g.add(box(1.1, 1.3, 0.05, 0x6a2a1a, x, 0.9, 1.52)); g.add(box(1.15, 0.06, 0.06, wh, x, 1.57, 1.53)); g.add(bar([x - 0.5, 0.3, 1.54], [x + 0.5, 1.5, 1.54], 0.05, wh)); }
     g.add(box(0.8, 0.5, 0.05, 0x2a3440, -1.5, 2.0, 1.52)); g.add(box(0.8, 0.5, 0.05, 0x2a3440, 1.5, 2.0, 1.52)); return g; }
-  const THINGS = { huntStand, feedRack, logPile, fallenTree, stumps, cabin: () => cabin(), cabinR: () => cabin(0x9b2c22, 0x2b2d31), beehive, hayrack, waterTank, windpump, vending, torii, lantern, cactus, mushrooms, signPost, picnic, shrine, palmHut, trough,
+  const THINGS = { huntStand, feedRack, logPile, fallenTree, stumps, cabin: () => cabin(), cabinR: () => cabin(0x9b2c22, 0x2b2d31), beehive, hayrack, waterTank, windpump, vending, torii, lantern, cactus, mushrooms, signPost, picnic, shrine, palmHut, trough, hiveLog,
     storkNest, duckHouse, eucalyptus, pigsty, paddock, stable };
   // the footprint of a thing (the glade's radius: the trees within it go)
-  const ROOM = { huntStand: 3.6, feedRack: 3.2, logPile: 4.0, fallenTree: 4.6, stumps: 2.8, cabin: 5.2, cabinR: 5.2, beehive: 3.4, hayrack: 5.0, waterTank: 2.8, windpump: 3.0, vending: 2.0, torii: 3.2, lantern: 1.6, cactus: 1.8, mushrooms: 1.8, signPost: 1.6, picnic: 2.6, shrine: 1.8, palmHut: 3.0, storkNest: 1.6, duckHouse: 1.2, eucalyptus: 2.4, pigsty: 4.6, paddock: 9.5, stable: 3.4, trough: 2.6 };
+  const ROOM = { huntStand: 3.6, feedRack: 3.2, logPile: 4.0, fallenTree: 4.6, stumps: 2.8, cabin: 5.2, cabinR: 5.2, beehive: 3.4, hiveLog: 2.4, hayrack: 5.0, waterTank: 2.8, windpump: 3.0, vending: 2.0, torii: 3.2, lantern: 1.6, cactus: 1.8, mushrooms: 1.8, signPost: 1.6, picnic: 2.6, shrine: 1.8, palmHut: 3.0, storkNest: 1.6, duckHouse: 1.2, eucalyptus: 2.4, pigsty: 4.6, paddock: 9.5, stable: 3.4, trough: 2.6 };
 
   /* ---------------- which life where: the species and the things of each track's country and region ----------------
      a: the animals (each in the company its kind keeps: SOC), t: the things in the woods, open: animals also out on open ground
@@ -287,7 +303,7 @@
     ibex: { one: 0.2, pair: 0.15, herd: [3, 8], F: 'ibexF', ys: 0.6, yp: 0.3 }, bighorn: { one: 0.2, pair: 0.1, herd: [3, 8], F: 'bighornF', ys: 0.6, yp: 0.3 },
     mouflon: { one: 0.15, pair: 0.15, herd: [3, 7], F: 'mouflonF', ys: 0.6, yp: 0.3 }, elk: { one: 0.2, pair: 0.15, herd: [4, 10], F: 'elkF', ys: 0.6, yp: 0.3 },
     muleDeer: { one: 0.3, pair: 0.3, herd: [3, 6], M: 'muleBuck', ys: 0.6, yp: 0.35 }, sika: { one: 0.25, pair: 0.3, herd: [3, 8], F: 'sikaF', ys: 0.6, yp: 0.3 },
-    sheep: { herd: [5, 10], ys: 0.6, yp: 0.3 }, cow: { herd: [4, 10], ys: 0.6, yp: 0.2 }, cowB: { herd: [4, 10], ys: 0.6, yp: 0.2 }, cowK: { herd: [4, 10], ys: 0.6, yp: 0.2 },
+    sheep: { herd: [5, 10], ys: 0.6, yp: 0.3 }, cow: { herd: [4, 10], ys: 0.6, yp: 0.2 }, cowB: { herd: [4, 10], ys: 0.6, yp: 0.2 }, zebu: { herd: [4, 10], ys: 0.6, yp: 0.2 }, cowK: { herd: [4, 10], ys: 0.6, yp: 0.2 },
     bison: { one: 0.15, herd: [4, 10], ys: 0.55, yp: 0.25 }, yak: { herd: [3, 8], ys: 0.55, yp: 0.25 }, buffalo: { one: 0.2, herd: [3, 6], ys: 0.55, yp: 0.25 },
     horse: { one: 0.15, pair: 0.25, herd: [3, 8], rest: ['horse', 'horseG'], ys: 0.6, yp: 0.25 }, horseG: { one: 0.15, pair: 0.25, herd: [3, 8], rest: ['horseG', 'horse'], ys: 0.6, yp: 0.25 },
     donkey: { one: 0.35, pair: 0.4, herd: [3, 4], ys: 0.6, yp: 0.3 }, camel: { one: 0.2, herd: [3, 6], ys: 0.6, yp: 0.25 }, guanaco: { one: 0.15, herd: [4, 10], ys: 0.6, yp: 0.25 },
@@ -296,7 +312,8 @@
     emu: { one: 0.2, pair: 0.5, herd: [3, 6], ys: 0.45, yp: 0.5 },   // (a father with his chicks)
     cockatoo: { one: 0.1, herd: [4, 10] }, galah: { one: 0.1, herd: [4, 10] }, magpie: { one: 0.3, pair: 0.6, herd: [3, 5] }, stork: { one: 0.4, pair: 0.6 }, egret: { one: 0.4, herd: [3, 8] },
     goose: { pair: 0.3, herd: [3, 10], ys: 0.55, yp: 0.3 }, bear: { one: 0.7, herd: [3, 3], ys: 0.45, yp: 1 }, blackbear: { one: 0.7, herd: [3, 3], ys: 0.45, yp: 1 },
-    macaque: { one: 0.1, herd: [4, 10], ys: 0.6, yp: 0.3 }, baboon: { herd: [4, 10], ys: 0.6, yp: 0.3 }, caiman: { one: 0.5, herd: [2, 4], ys: 0.7, yp: 0.3 },
+    macaque: { one: 0.1, herd: [4, 10], ys: 0.6, yp: 0.3 }, baboon: { herd: [4, 10], ys: 0.6, yp: 0.3 },
+    colobus: { one: 0.2, herd: [3, 8], ys: 0.6, yp: 0.25 }, monkeyB: { one: 0.25, pair: 0.15, herd: [4, 10], ys: 0.6, yp: 0.3 }, caiman: { one: 0.5, herd: [2, 4], ys: 0.7, yp: 0.3 },
     pig: { herd: [4, 9], rest: ['pig', 'pig', 'pigB'], y: 'pigletP', yp: 0.5 }, hen: { herd: [4, 8], rest: ['hen', 'henW', 'hen'] }, duck: { pair: 0.4, herd: [4, 9], F: 'duckF', rest: ['duck', 'duckF', 'duckF'] },
     swan: { pair: 1 }, koala: { one: 1 },
   };
@@ -725,6 +742,7 @@
     iroha: { kind: 'macaque', n: 9, thing: 'lantern' },   // (a troop of macaques by a stone lantern)
     caracoles: { kind: 'guanaco', n: 9, live: 2 },   // (guanacos on the slope)
     spa: { kind: 'cowB', n: 8, thing: 'trough', live: 2 },   // (cows at a trough)
+    isalo: { kind: 'zebu', n: 8, with: ['egret', 'herd', 3], live: 2 },   // (a herd of zebu on the grass plain, the white egrets among them: public photo archives of the RN7)
     longford: { kind: 'sheep', n: 10, with: ['emu', 'pair'], live: 1 },   // (a flock of sheep, two emus)
     katu: { kind: 'yak', n: 8, with: ['horse', 'herd', 4], live: 1 },   // (yaks and horses on the steppe; not Marrakesh: a street circuit, its open ground paved)
     sani: { kind: 'eland', n: 8, with: ['baboon', 'herd', 5], live: 1 },   // (elands, a troop of baboons)
@@ -878,6 +896,7 @@
       const crew = wantThing ? null : company(kind, R), hr = crew ? HERD_SP((tpl(crew[0][0]) || { size: 1 }).size) * Math.sqrt(crew.length) : 0;
       const alone = crew && crew.length === 1, rr = wantThing ? ROOM[kind] || 3 : Math.max(alone ? 5.2 : 4.4, hr + 2.4);
       if (cl(x, z) < rr + 2.5) continue;   // (not on another part of the road, its verges or barriers)
+      if (o.lifeAvoid && o.lifeAvoid(x, z, rr)) continue;   // (a world's own flat ways, which the cells' heights do not show: Buriram's service roads)
       const h = gH(x, z); if (!Number.isFinite(h) || slope(x, z, rr * 0.7) > (wantThing ? 0.32 : 0.55) || !free(x, z, rr)) continue;
       if (Z.dry && def.sea && h < (def.sea.y || 0) + 0.4) continue;   // (Z.dry: none in the sea, def.sea; Koror's lagoon: the hens and the tanks on land)
       if (occupied(G, gH, cl, x, z, rr) > 1) continue;   // (nothing built there)
