@@ -2582,7 +2582,8 @@ const Core = (function () {
     // and carries a soft slide through it): the body turned into the turn by tT x the turn asked for (s; at most max rad), the slide the
     // aids and the hands leave alone (they count the slide past it); a yaw torque brings the body there over tA (s; at most kM rad/s^2,
     // about what lifting off or trailing the brakes turns a car by), damped against the path's own turn over tW (s); n: Običajen, s: Drseč (after the user's 0240 and 0242 rides, 18. 12.: about half as much, slower, none under ~50 km/h; v0, v1 m/s)
-    pAtt: { n: { tT: 0.07, max: 0.1, tB: 0.3, mB: 0.15, tA: 0.45, kM: 2.5, v0: 14, v1: 28 }, s: { tT: 0.13, max: 0.2, k: [1.15, 1, 0.85], tB: 0.15, mB: 0.08, tA: 0.35, kM: 3.5, v0: 14, v1: 28 }, tW: 0.12, tL: 0.6, yf: 2 },
+    pAtt: { n: { tT: 0.07, max: 0.1, tB: 0.3, mB: 0.15, tA: 0.45, kM: 2.5, v0: 14, v1: 28 }, s: { tT: 0.13, max: 0.2, k: [1.15, 1, 0.85], tB: 0.15, mB: 0.08, tA: 0.35, kM: 3.5, v0: 14, v1: 28 }, tW: 0.12, tL: 0.6, yf: 2,
+      scr: { a: 2.0, v0: 20, v1: 36, s0: 0.6 } },   // (testna: pomoč Visoka, volan do konca brez plina: avto sam upočasni do scr.a g nad v0..v1 m/s, kot klasična; zavora skupaj z njim manj)
     // (tB, mB: braking while turning, the trail brake, lets the car take more slide into the turn, by tB of the turn asked for, up to mB more; yf: the player's yaw follow at the two lower aid levels, so the car stops turning soon after a short tap)
     slide: { rho: 0.9, rr: 1.3, tc: 1.6, lv: [
       { x0: 0.33, G: 0.5, fo: 1.05, yo: 0.10, att: 0.75, kd: 0.85 },
@@ -4235,6 +4236,7 @@ const Core = (function () {
         Fx -= ux * dec; Fy -= uy * dec;
         if (fwd) Mz += tw * (dragP - dragN) * m;
       }
+      if (PA && lv === 2 && spd > 4 && thr < 0.1) { const S = T.pAtt.scr, kS = sstep(S.s0, 1, Math.abs(s)) * sstep(S.v0, S.v1, spd) * (1 - 0.4 * Math.min(1, brk)); if (kS > 0) { const d = S.a * G * kS * m; Fx -= ux * d; Fy -= uy * d; } }   // (testna: the player's steer scrubs speed at the high aid, T.pAtt.scr)
       let Fgrav = 0;
       if (trk.def.gradeForce && grounded && !this.locked) {
         const gH = this.gradeNow * (ch * this.q.tx + sh * this.q.tz);
