@@ -1,4 +1,4 @@
-// The changing day on the roads over 10 km (js/vreme-urnik.js, »Changing« on Hakone, Nordschleife, Livorno, Caracoles and Pikes Peak):
+// The changing day on the roads over 10 km (js/vreme-urnik.js, »Changing« on Hakone, Nordschleife, Livorno, Caracoles, Pikes Peak and Tatev):
 // the roads are there; the day starts in the early sunny morning, the evening comes, the last 10 % is night; the default schedule is sun
 // all day; a schedule's piece comes and goes over a short ramp, the same at the same distance on every run; a storm's build-up comes first.
 //   node tests/vreme-urnik.test.js
@@ -11,7 +11,7 @@ let bad = 0, n = 0;
 const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
 
 for (const id of V.IDS) check(`proga ${id} obstaja in ni zamrznjena`, !!C.TRACKS.find(d => d.id === id && !d.test && !d.pending));
-check('samo pet prog (Pikes Peak v dveh različicah)', V.IDS.length === 6 && V.has('pikesg') && !V.has('jezero') && !V.has('vrsic'));
+check('samo šest prog (Pikes Peak v dveh različicah)', V.IDS.length === 7 && V.has('tatev') && V.has('pikesg') && !V.has('jezero') && !V.has('vrsic'));
 
 // the day
 const d0 = V.day(0), d5 = V.day(0.5), d89 = V.day(0.899), d9 = V.day(0.9), d1 = V.day(1);
@@ -43,6 +43,10 @@ check('vsakič enako', JSON.stringify(V.at(U, 0.553)) === JSON.stringify(V.at(V.
 // Pikes Peak (pikes, pikesg): the afternoon storm with hail, the summit's evening snow, ~75 % sun
 const PK = V.urnik(C.TRACKS.find(d => d.id === 'pikes')), PG = V.urnik(C.TRACKS.find(d => d.id === 'pikesg'));
 check('Pikes Peak: popoldanska nevihta s točo, sneg zvečer, ~75 % sonca', V.at(PK, 0.46).k === 'toca' && V.at(PK, 0.88).snow > 0 && Math.abs(V.sunShare(PK) - 0.75) < 0.02 && JSON.stringify(PK) === JSON.stringify(PG), V.sunShare(PK).toFixed(2));
+
+// Tatev: the afternoon storm on the climb out of the gorge (a downpour, short hail, the rain's tail with a rainbow), no snow, ~76 % sun, night at the end
+const TV = V.urnik(C.TRACKS.find(d => d.id === 'tatev'));
+check('Tatev: nevihta na vzponu, toča, mavrica, brez snega, ~76 % sonca, noč na koncu', V.at(TV, 0.47).k === 'nevihta' && V.at(TV, 0.56).k === 'toca' && V.at(TV, 0.65).bow === 1 && TV.every(p => !/^sneg/.test(p.k)) && Math.abs(V.sunShare(TV) - 0.76) < 0.02 && V.at(TV, 0.95).k === '' && V.day(0.95).night, V.sunShare(TV).toFixed(2));
 
 // the grip under snow and hail (docs/dez-sneg.md: packed snow 22–38 % of dry; the snowy tarmac of the game 0.46)
 check('oprijem: sonce in dež 1', V.grip(V.at(U, 0.5)) === 1 && V.grip(V.at(U, 0.3)) === 1);

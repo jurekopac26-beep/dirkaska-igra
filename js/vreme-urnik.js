@@ -1,6 +1,6 @@
 /* =========================================================================
    VREME — the changing day on the roads over 10 km (»Changing« in the weather menu, 'change'): Hakone, Nordschleife (nring), Livorno,
-   Caracoles and Pikes Peak (pikes and pikesg, the same weather). Docs: docs/vprasanja.md, »vreme-nad-10km«; the plan in #1621.
+   Caracoles, Pikes Peak (pikes and pikesg, the same weather) and Tatev. Docs: docs/vprasanja.md, »vreme-nad-10km«; the plan in #1621.
    The shared core only, no picture of its own: a schedule by the race's distance (the same on every run, no random draw), the course of
    the day (an early sunny morning, the sun up through the day, the evening, the night in the last 10 % of the race) and the weather the
    schedule gives at a point of the race. js/game.js (vremeStep) reads it and drives the rain (Race rain), the storm (Render.setStorm),
@@ -13,7 +13,7 @@
    ========================================================================= */
 (function (root) {
   'use strict';
-  const IDS = ['hakone', 'nring', 'livorno', 'caracoles', 'pikes', 'pikesg'];
+  const IDS = ['hakone', 'nring', 'livorno', 'caracoles', 'pikes', 'pikesg', 'tatev'];
   const KINDS = { dez1: { rain: 0.3, bow: 1 }, dez2: { rain: 0.6 }, dez3: { rain: 1, storm: 1 }, nevihta: { rain: 0, storm: 1 }, toca: { rain: 0.4, hail: 1 },
     sneg1: { rain: 0, snow: 1 }, sneg2: { rain: 0, snow: 2 }, sneg3: { rain: 0, snow: 3 } };
   const NIGHT = 0.9;      // the night: the last 10 % of the race

@@ -70,6 +70,12 @@ var TRACK_DEFS = TRACK_DEFS || [];
       summitEven: ["At the finish in {time}. That is your record to the thousandth!", "{time} at the finish, dead level with your best!"],
       summit: ["At the finish in {time}, {delta} seconds off your best.", "Across the line below the monastery. {time}, just {delta} short of the record.", "That's the road through the Vorotan gorge. {time}. {delta} seconds to find next time."],
     },
+    // »Changing« weather (js/vreme-urnik.js): the summer of Syunik's mountains (the nearby station Goris, ~1400 m, of Armenia's hydromet
+    // service: a continental mountain climate, Köppen Dfb, most rain in May and June from the afternoon's convective storms, hail among
+    // them): a clear morning on the plateau and down into the gorge, the cumulus building over the gorge walls on the climb, a dry
+    // thunderstorm (the build-up first), its downpour, a short hail, the rain and its light tail with a rainbow (rain 16 %, with the hail
+    // 18 %: »vreme-dez-vrste« 10–20 %), clear again into the evening below the monastery; no snow in summer at 1000–1440 m; ~76 % sun
+    vremeUrnik: [{ od: 0.44, do: 0.50, k: 'nevihta' }, { od: 0.50, do: 0.55, k: 'dez3' }, { od: 0.55, do: 0.57, k: 'toca' }, { od: 0.57, do: 0.61, k: 'dez2' }, { od: 0.61, do: 0.68, k: 'dez1' }],
     // ---- podatki (tools/kratke/build.py) ----
     alt: [1215,1440],
     realKm: 7.16,
