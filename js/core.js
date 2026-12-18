@@ -2354,6 +2354,7 @@ const Core = (function () {
   // ---- 'cs' handling (Circuit Superstars, target-driven kinematic drift; see Car.stepCS) ----
   // Every constant is either a measured CS signature (times in s, angles in rad, rates in rad/s: scale-free) or relative to the
   // car's lateral limit aL (option 1: CS handling at our speeds; aL = CSK.aL x arc.amax, 2.24-2.37 g). Option 2 = CSK.aL 1.70.
+  const CZD = { k: 0.7, thr: 0.15, ceil: 0.95 };   // (testna: Zavoj kot klasična, the /test links' sliding style: more slide as the nose only, stepCS)
   const CSK = {
     aL: 1.30,          // lateral limit (g) = aL x arc.amax: kaze 2.24 .. vortex/rally 2.37 g, flat with speed (B1a)
     comb: 1.08,        // friction ellipse: combined limit / lateral limit (B1c 1.0-1.15: at full brake ~0.85 aL lateral is left)
@@ -3472,6 +3473,8 @@ const Core = (function () {
       if (k > r.k) { r.k = k; if (this.dmgMode && !this.pitG) { this.dents.push({ lx: (((k * 7 + this.id * 3) % 5) / 4 - 0.5) * this.m.len * 0.5, lz: -r.dir * this.m.wid * 0.2, amt: 0.1, top: 1 }); this.roofDmg = Math.min(1, this.roofDmg + 0.3); const d0 = this.dmg; this.dmg = Math.max(this.dmg, Math.min(0.97, this.dmg + 0.04 * knockK(this))); if (this.wreck) wheelRule(this, d0, 0); } }   // (the wheel rule: its 80 % mark only, the knock that rolled it was a hit already)   // (never lowers a wreck's)
       if (r.t >= r.T) { this.rl = undefined; this.y = this.roadY; this.vx *= 0.8; this.vz *= 0.8; this.w = 0; }
     }
+    /* (testna: Zavoj kot klasična, the /test links' sliding style, Car.nvCz with nvSl: k more of cs's steady slide and thr more with the
+       throttle, rad, as the nose only (the path stays cs's); ceil: its soft ceiling, rad) */
     stepCS(dt, trk) {
       const M = this.m, P = this.arc || ARC[M.id] || ARC.kaze, A = this.assist, K = CSK;
       const CA = CSASSIST[ASSISTS.indexOf(A)] || CSASSIST[2], CP = CSP[M.id] || CSP.kaze, ai = this.isPlayer ? 1 : K.aiBx;
@@ -3621,8 +3624,9 @@ const Core = (function () {
       const leadIn = wD * dwD > 0 ? tv * K.lead * dwD * lo : 0;
       const leadOut = wD * dwD < 0 ? clamp(tv * K.leadOut * dwD, -0.8 * Math.abs(aSS), 0.8 * Math.abs(aSS)) * lo : 0;
       const attX = this.csBx + dir * sA * (CP.coast * this.csCo + CP.thr * thr) * lo + leadIn
-        + (1 - K.kPath) * rotX + K.hbX * hb * clamp(2 * s, -1, 1);
-      const aP = aSS + leadOut + pathX, aU = aP + attX, c7 = 0.7 * K.ceil, c3 = 0.3 * K.ceil;
+        + (1 - K.kPath) * rotX + K.hbX * hb * clamp(2 * s, -1, 1)
+        + (this.nvCz && this.nvSl ? (CZD.k * aSS + CZD.thr * dir * sA * thr * lo) * sstep(8, 16, spd) : 0);   // (testna: Zavoj kot klasična, the sliding style: more slide, the nose only, CZD)
+      const cl = this.nvCz && this.nvSl ? CZD.ceil : K.ceil, aP = aSS + leadOut + pathX, aU = aP + attX, c7 = 0.7 * cl, c3 = 0.3 * cl;
       let aT = Math.abs(aU) < c7 ? aU : Math.sign(aU) * (c7 + c3 * Math.tanh((Math.abs(aU) - c7) / c3));   // soft ceiling 38 deg
       // ---- surface-edge kick: a grip step between the axles or a drag step between the sides gives one bounded yaw kick ----
       const dRaw = K.kFR * (latFw - latBw) * turnSg * Math.min(1, Math.abs(this.csAn) / Math.max(1, aL)) + K.kLR * (dragP - dragN) / G;
@@ -3656,7 +3660,7 @@ const Core = (function () {
       const ux = spd > 0.05 ? vl / spd : 1, uy = spd > 0.05 ? vt / spd : 0;
       if (fwd && spd > 1) { const Fd = F * Math.cos(Math.min(1.2, ab)); Fx += ux * Fd; Fy += uy * Fd; } else Fx += F;
       if (fb > 0) { Fx -= ux * fb; Fy -= uy * fb; }
-      if (fwd && grounded && spd > 1.5) { const sc = m * K.scrub * Math.abs(this.csAn) * Math.min(2, Math.tan(Math.min(1.1, ab))); Fx -= ux * sc; Fy -= uy * sc; }
+      if (fwd && grounded && spd > 1.5) { const sc = m * K.scrub * Math.abs(this.csAn) * Math.min(2, Math.tan(Math.min(1.1, this.nvCz && this.nvSl ? ab / (1 + CZD.k) : ab))); Fx -= ux * sc; Fy -= uy * sc; }
       const lowGrip = 1 - sstep(3, 8, spd);
       if ((lowGrip > 0 || !fwd) && grounded) Fy += clamp(-vt * m / dt, -G * m * 1.5, G * m * 1.5) * (fwd ? lowGrip : 1);
       if (gl > 0 && grounded && fwd) Fy += clamp(-vt * m / dt, -G * m * CRASH.slide, G * m * CRASH.slide) * gl * (1 - lowGrip);   // (the tyres scrub the slide)
