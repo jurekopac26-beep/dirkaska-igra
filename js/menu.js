@@ -1494,7 +1494,7 @@
     // (the right: a corner of the cup's own tracks, else one copied from another track of the class's lands, fading into the dark left; kariera 19. 12.)
     const ct = tr.find(hasCorner) || TR.filter(hasCorner).find(t => tr.some(u => countryOf(u) === countryOf(t))) || TR.filter(hasCorner)[(r.stopnja | 0) % Math.max(1, TR.filter(hasCorner).length)];
     const bg = '<i style="background-image:url(' + esc(ct ? 'assets/maps/corner-' + ct.id + '.webp' : tr[0] ? trackImg(tr[0]) : '') + ')"></i>';
-    const cars = (KCLS_AVTI[r.cat] || []).map(id => '<span class="kcar"><img src="assets/menu/kariera/avti/' + id + '.webp" alt="" loading="lazy"></span>').join('');
+    const cars = (KCLS_AVTI[r.cat] || []).reduce((o, x, i, A) => i ? o : [0, 1, 2, 3].map(j => A[j % A.length]), []).map(id => '<span class="kcar"><img src="assets/menu/kariera/avti/' + id + '.webp" alt="" loading="lazy"></span>').join('');
     const zs = Math.min(3, r.zvezdice | 0), stars = [0, 1, 2].map(i => '<i' + (i < zs ? ' class="on"' : '') + '>★</i>').join('');
     const chip = lk ? '<em class="chip lk">' + I.lock('currentColor') + 'LOCKED</em>' : '<em class="chip gold">' + (r.best ? 'BEST P' + r.best : 'OPEN') + '</em>';
     return '<div class="k-cls"><button class="k-ccard ' + r.stanje + '" data-act="kcup:' + esc(r.id) + '"' + (lk ? ' aria-disabled="true"' : '') + '><span class="kcc-bg" aria-hidden="true">' + bg + '</span>' +
