@@ -20,6 +20,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Popravek rdečega `main` 16a7687: brskalniški testi v CI po eden (`TEST_BROWSER_JOBS` 1), ponovna namestitev brskalnika ob napaki apt | partyslo | `claude/popravek-main-12-12` | ob vpisu | v delu 12. 12. |
 | Pravila 12. 12.: pospešitev združevanja (O-12-1 do O-12-10) | partyslo | `pravila/2026-12-12` | #1743 | v delu 12. 12. |
 | Popravek rdečega `main` 65ad11e: hitri krog v 8 delih (pod 30 min), referenca world za medeu (#1624) | biketraveler | `claude/rdec-main-hitri-krog` | #1738 | v delu 11. 12. |
+| Dodelava: Harju (`harju`) | biketraveler | `dodelava/harju` | #1606 | biketraveler od 18. 12.: spojen svež `main`, povezani testi; čaka Združevanje. |
 | Ella: dan dirke (UKAZ 15.55), v PR croatiadata | jure.kopac26 | `dodelava/ella` | #1631 | v delu 9. 12. |
 | Dodelava Spa, Belgija: rdeč CI (referenca world za spa) | biketraveler | `dodelava/spa-jk` | #1586 | 15. 12.: spojen `main`, referenca world za spa osvežena; čaka Združevanje (`menu-3` v CI nestabilen, lokalno 2× zelen). |
 | Spa, Belgija: dan dirke (UKAZ 15.55) | croatiadata | `dodelava/spa-dan-dirke` | #1721 | croatiadata od 9. 12. 19.48 (Matej, Fable; partyslo sprostil): dopolnjeno po virih. Čaka kartici `spa-dan-dirke` in `spa-dan-dirke-vozila` ter Združevanje. |
