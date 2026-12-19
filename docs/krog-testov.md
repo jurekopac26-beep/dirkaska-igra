@@ -86,6 +86,14 @@ ne preskakuj in ne izklapljaj: sprememba samo izbere, kateri nabor teče pri kat
   `tools/proga/`); `nove-proge/tuzla` → vse (`js/core.js`, `js/game.js` …); zadnjih 25 združitev na `main`: vrsta in pravila → dokumenti,
   ostale → vse.
 
+## Meja telefona na pull requestu z grafiko (O-2-14, 2. 12. 2026)
+
+- Ločen delovni tok `.github/workflows/meja-telefona.yml` (ne v `tests.yml`): na vsakem pull requestu, ki spremeni `js/**`, `assets/**`,
+  `index.html` ali sam test z mejo (filter `paths`; osnutek ne), požene `tests/browser/perf.test.mjs` s `PERF_TEZKE=2`: samo pravi progi z
+  največ oglišči v `tests/golden/perf.json` (najbolj obremenjeno mesto in povprečje; zdaj Sa Calobra in Batangas), ~1 min testa, ~3 min posla.
+- Meja ostane ista (300 klicev risanja, 900 tisoč oglišč in referenca proge; `perf.json` se ne spreminja). Presežena: posel je rdeč z
+  napako v slovenščini (proga, klici, oglišča, meja) in preglednico v povzetku posla. Vse proge meri še naprej celoten nabor in nočni robot.
+
 ## Ocena prihranka
 
 - Krog pull requesta ali `main` s spremenjeno kodo: ~110 → ~76 min (najdaljši del ~65–85 min, odvisno od stroja).
@@ -100,6 +108,8 @@ Ko se kak dolg test zelo podaljša (smoke, memory, perf, gfx in world z vsako pr
 1. Iz zadnjih uspešnih krogov (vsaj 3, mešano `main` in pull requesti) vzemi povzetke posla »Igra v brskalniku (k/10)« (vrstice
    `OK  browser/<test> (<s> s)` za `=== summary`).
 2. Za vsak posel izračunaj hitrost: mediana razmerij čas/`SECS` čez teste ≥ 20 s. Čas vsakega testa deli s hitrostjo njegovega posla.
+   Od 2. 12. 2026 tečeta po dva hkrati (vsak ~1,2-krat dlje): `perf`, `memory` in `memory2` tečejo sami v svojem delu, zato njihov
+   čas deli z mediano hitrosti drugih poslov, deljeno z 1,2.
 3. V `SECS` vpiši mediano po krogih (zaokroženo na sekundo), padajoče. `node tests/shards.test.js` preveri, da so deli enako dolgi
    (najdaljši največ 15 % nad povprečjem), `node tests/run.js browser --shard 1/10 --list` izpiše dolžine delov.
 

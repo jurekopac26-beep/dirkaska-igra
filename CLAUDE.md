@@ -17,7 +17,7 @@ Samo kratka pravila. **Celotno besedilo (podrobnosti, izjeme, številke, datiran
 
 ## Postopek
 - **`docs/vrsta.md` je edini vir lastništva**: ena tema = ena vrstica (račun, veja, PR, stanje); seja vrstico zasede, preden začne; pred zagonom še `list_sessions` in odprti PR. **Največ 4 teme na račun; nova tema šele, ko je prejšnja na `main`** (O-2-17).
-- **Testi v treh ravneh**: lokalno povezani (`npm run test:related`, do 20 min, brez ponavljanja; `menu.test.mjs` samo za spremenjeno progo); v CI brskalniški; ponoči na `main` celoten krog in golden (`golden.yml`; če Actions ne teče, na `main` z lokalnimi testi). Nestabilni testi najprej; **rdeč `main` popravi ena seja**, šele nato združevanje.
+- **Testi v treh ravneh**: lokalno povezani (`npm run test:related`, do 20 min, brez ponavljanja; `menu.test.mjs`, `menu-2`, `menu-3` samo za del s spremenjeno progo); v CI brskalniški; ponoči na `main` celoten krog in golden (`golden.yml`; če Actions ne teče, na `main` z lokalnimi testi). Nestabilni testi najprej; **rdeč `main` popravi ena seja**, šele nato združevanje.
 - Meni: `assets/tracks/<id>.webp`, `<id>-rain.webp`. `node tools/stamp.js --check`; `node tools/spoji-main.mjs`; nove proge prek `tools/proga-podatki.py`; veja nad 3 dni se razdeli (O-1-32).
 - Commit: »Co-Authored-By: Claude <noreply@anthropic.com>«, »Claude-Session: …«; brez imen modelov.
 - **Združevanje** dvakrat na dan v stalnem oknu (privzeto 23.30 in 3.30): rebase, testi, združitev v paketu (do 6 PR; h-01, h-05, h-06, p11, O-2-17). **Seje s kodo ne rebasajo in ne spremljajo PR**; PR osnutek ob začetku, »Ready for review« med prvima dvema v vrsti. Pravila enkrat na dan v en PR.
