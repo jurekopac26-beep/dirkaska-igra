@@ -42,7 +42,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Stabilnost CI: nestabilni testi (telefon FPS Jezero/Toskana, sovoznik Rio do Rastro, `page.goto`); `concurrency` za PR po #1740 | partyslo | `ci/stabilnost-testov` | #1742 | osnutek 12. 12. (odobritev uporabnika, predloga 9 in 10): telefon in sovoznik v `ALONE`, navigacija 180 s; naslednje: `concurrency` po #1740 (PR poteki ga že imajo) |
 | Promet Podsaharska Afrika (12 vozil, zasluge v README) | partyslo | `promet/regija-afr` | #1411 | vse v zbirni #1649; od 9. 12. |
 | Buriram: dan dirke (UKAZ 15.55, `js/world-buriram-dan.js`) v PR partyslo | jure.kopac26 | `dodelava/buriram` | #1630 | privzeto B (srednje) po Matejevi odločitvi 9. 12. ob 17.35; čaka CI in Združevanje |
-| Nov način vožnje: stikalo v Nastavitvah (privzeto izklopljeno, 3 jakosti) | jure.kopac26 | fizika/nov-nacin | #1559 | osnutek, po »ok 2« dokončan 9. 12. |
+| Nov način vožnje: stikalo v Nastavitvah (privzeto izklopljeno, 3 jakosti) | biketraveler | `fizika/nov-nacin` | #1559 | 19. 12. zasedla seja biketraveler: zatikanje slike z novim načinom (prijava uporabnika), meritve in popravek zmogljivosti; ne na `main` brez »ok«. |
 | Tapini: dan dirke, svoj graditelj `js/world-tapini-dan.js` (UKAZ 15.55) | jure.kopac26 | `podaljsava/tapini` | #1691 | narejeno 9. 12.; kartica `tapini-dan-dirke` (A/B/C) čaka »ok« |
 | Santo Antão, Zelenortski otoki: dan dirke (#1627) | croatiadata | `dodelava/santoantao-dan-dirke` | #1718 | Ready 9. 12. (C); združi po #1637 |
 | Dokumenti: pregled cilja 70 prog | jure.kopac26 | docs/cilj-70-prog | #1543 | od 9. 12. |
