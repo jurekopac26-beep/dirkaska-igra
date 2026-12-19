@@ -2188,3 +2188,9 @@ path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; 
 .kv-card.n1.cup .kv-lap { top: 124px; }
 .kv-card.n1.cup .kv-prz { top: 154px; }
 .kv-card.n1.cup .kv-min { top: 184px; }
+/* (19. 12. maketa: a cup's stars drawn on their own row; World 2 × 10) */
+.kv-st.m { flex-basis: 100%; display: grid; grid-template-columns: repeat(10, 17px); gap: 0 2px; font-size: 17px; line-height: 1.05; font-style: normal; }
+.kv-st.m.m2 { grid-template-columns: repeat(10, 14px); font-size: 14px; }
+.kv-st.m i { color: rgba(255, 255, 255, .28); text-shadow: 0 1px 2px rgba(0, 0, 0, .6); }
+.kv-st.m i.on { color: #ffc928; }
+.kv-card.n1.cup .kv-nm.dolg { font-size: 33px; }

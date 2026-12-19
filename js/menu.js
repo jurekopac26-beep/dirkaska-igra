@@ -1731,7 +1731,8 @@
     if (v.length === 1) return '<span class="kv-wx">' + wxIcon(v[0] === 'dez' ? 'rain' : 'dry') + (v[0] === 'dez' ? 'Dež' : 'Suho') + '</span>';
     return '<span class="kv-wx">' + ['dry', 'change', 'rain'].map(wxIcon).join('') + 'mešano vreme</span>';
   }
-  const kvSt = (z, m) => m > 3 ? '<span class="kv-st n">★ ' + z + '/' + m + '</span>' : '<span class="kv-st">' + Array.from({ length: m }, (_, i) => '<i' + (i < z ? ' class="on"' : '') + '>★</i>').join('') + '</span>';
+  // (19. 12., the user: a cup's stars are drawn too, won gold, the rest grey; World's 20 in two rows of 10)
+  const kvSt = (z, m) => '<span class="kv-st' + (m > 3 ? ' m' + (m > 10 ? ' m2' : '') : '') + '">' + Array.from({ length: m }, (_, i) => '<i' + (i < z ? ' class="on"' : '') + '>★</i>').join('') + '</span>';
   function kvCard(e) {
     const cup = e.kind === 'pokal', tt = e.vrsta === 'tt', d0 = e.dirke[0], lk = e.stanje === 'zaklenjen', t = kkTr(d0.track), g = e.gumb || {};
     const C = [...new Set(e.tracks.map(id => kkTr(id).country).filter(Boolean))];
