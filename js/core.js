@@ -2445,7 +2445,7 @@ const Core = (function () {
     tvLoose: [1.05, 1.175, 1.3],                   // bigger again on loose ground and snow
     scrub: [0.48, 0.42, 0.36],                     // a slide costs less speed
     tIn: [0.13, 0.12, 0.11], tOutK: [0.975, 1.0625, 1.15], tRev: [0.11, 0.105, 0.1],   // quicker in, the slide held longer, a quick flick to the other side
-    rateN: [1.9, 2.05, 2.2], rateB: [2.65, 2.825, 3], rMax: [2.6, 2.75, 2.9], rAcc: [9, 9.5, 10], rAccB: [12.5, 13.25, 14],   // the nose turns quicker
+    rateN: [1.9, 2.05, 2.2], rateB: [2.65, 2.825, 3], rMax: [2.6, 2.75, 2.9], rAcc: [7.25, 6.875, 6.5], rAccB: [10, 9.5, 9],   // the nose turns quicker; its yaw acceleration capped below CSK's (8, 11), so the quicker turn rises smoothly (the user, 19. 12. 2026: »umiri zasuk«: the heading's 2nd difference per 60 Hz frame 1.44-1.73 mrad, now 1.35-1.41, its peaks 2.5-2.8, now 1.8-2.0; the classic 1.17 / 2.2)
     brk: [0.67, 0.695, 0.72],                      // stronger brakes (~1.8, 1.9, 1.9 g on dry asphalt)
     liftA: [0.425, 0.3875, 0.35],                  // a lift rotates the car from a lighter corner on
   };
