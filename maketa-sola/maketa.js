@@ -237,7 +237,10 @@
       if (P.d > 0) h.race.gap = sgn((dMe - dl) / Math.max(8, P.v));
       return sh;
     }
-    return { T, casi, shot, check, playerAt, rivalAt, compAt, offs, stops: () => [stopP].concat(stops), prof: { prA, prB, prBR, prC, prCR, prD, prK } };
+    // napredek po poti za zbite stebričke: [odsek (0 parkirišče, 1 steza, 2 mesto), metri po odseku]; lat = prečni odmik vožene črte
+    const prog = t => { const P = playerAt(t); return P.leg === 'A' ? (P.k < K5 ? [0, P.k / 2] : [1, (P.k - K5) / 2]) : P.leg === 'B' ? [1, P.u] : P.d < dL2 ? [1, L2 + P.d - dL2] : [2, P.d]; };
+    const lat = (st, x) => st === 0 ? 0 : st === 1 ? (x < GRID ? sA(x) : sB(x)) : x < D0P ? tl(x) : latP(x);
+    return { T, casi, shot, check, playerAt, rivalAt, compAt, offs, prog, lat, stops: () => [stopP].concat(stops), prof: { prA, prB, prBR, prC, prCR, prD, prK } };
   }
 
   function start() {
@@ -245,7 +248,7 @@
     const canvas = document.getElementById('c'), renderer = Render.init(canvas);
     renderer.setPixelRatio(window.devicePixelRatio || 1); renderer.setSize(W, H, false); renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     const sc = S.build(renderer), scene = sc.scene, rnd = S.mulberry(4711);
-    const IG = q.get('t') != null ? igranje() : null; if (IG) shot = IG.shot(q.get('t'));   // ?t=SEKUNDE: slika iz izračunane vožnje
+    const IGX = igranje(), IG = q.get('t') != null ? IGX : null; if (IG) shot = IG.shot(q.get('t'));   // ?t=SEKUNDE: slika iz izračunane vožnje (vožena črta je ista tudi za ?slika=N: zbiti stebrički)
     const onCity = !!shot.d, nearCity = onCity || shot.join;
     const P = shot.pose ? shot.pose : shot.at ? routePose(shot.at, shot.da) : shot.d ? MS.at(shot.d[0], shot.d[1]) : ST.pose(shot.u, shot.s, shot.dir);
     if (shot.u != null) P.idx = shot.race ? Math.max(0, Math.round((shot.u - GRID) / 0.5)) : LOCI[5] + Math.round(shot.u / 0.5);
@@ -316,7 +319,7 @@
     // mesto: tekmovalci in promet na ulicah, parkirani avti ob pločniku (svetle barve)
     const extra = [];
     for (const o of (shot.others || [])) { const key = o[0] + '_' + o[1]; let g; if (!tpl[key]) { tpl[key] = makeCar(o[0], o[1]); g = tpl[key].grp; } else g = tpl[key].grp.clone();
-      const cp = cityPose(o[2], o[3], o[4]); put(g, cp); nCars++; extra.push({ x: cp.x, z: cp.z, tag: o[5], rad: o[6] || 5.6, comp: o[0] === C1[0] || o[0] === C2[0] || o[0] === C3[0] || o[0] === C4[0] }); }
+      const cp = cityPose(o[2], o[3], o[4]); put(g, cp); nCars++; extra.push({ x: cp.x, z: cp.z, f: cp.f, tag: o[5], rad: o[6] || 5.6, comp: o[0] === C1[0] || o[0] === C2[0] || o[0] === C3[0] || o[0] === C4[0] }); }
     if (nearCity || top) { const cp = PASS.filter(id => MOD(id) && (MOD(id).len || 4.4) < 4.75), RC = top ? 1e4 : 215;
       MS.PARKED.forEach((b, k) => { if (Math.hypot(b.x - px, b.z - pz) > RC) return;
         if (extra.some(o => Math.hypot(o.x - b.x, o.z - b.z) < o.rad) || Math.hypot(px - b.x, pz - b.z) < (shot.igra ? 2.6 : 5.6) || shot.rivalRad && Math.hypot(RP.x - b.x, RP.z - b.z) < shot.rivalRad) return;
@@ -325,6 +328,15 @@
         place(g, b.x, b.z, b.a + (b.r2 - 0.5) * 0.03); nCars++; used.add(id); }); }
     // velika cisterna z dvema cisternama: vedno na istem mestu (ob tovornih mestih, zunaj koridorja šole)
     { const v = makeCar(TANKER, 0xffc61a), T = ST.TANK; brightCab(v, 0xffc61a); const x1 = v.rig ? v.rig.x1 : 3; place(v.grp, T.x - Math.cos(T.a) * x1, T.z - Math.sin(T.a) * x1, T.a); nCars++; window.__rig = v.rig; }
+
+    /* --- elementi na vozišču, ki jih avto zbije (stebricki.js): stanje iz napredka po poti, ena združena mreža --- */
+    let steb = null;
+    if (window.Stebricki) {
+      const pr = shot.igra ? IGX.prog(shot.time) : shot.at ? [0, P.idx / 2] : shot.d ? [2, shot.d[0]] : [1, shot.u];
+      let sl = null; if (!shot.igra) { if (shot.at) { const c = LINE[P.idx]; sl = (shot.at[0] - c.x) * P.r.x + (shot.at[1] - c.z) * P.r.z; } else sl = shot.d ? shot.d[1] : shot.s; }
+      steb = window.Stebricki.build({ prog: pr, lat: IGX.lat, shotLat: sl, player: P, cars: extra.concat(RP ? [RP] : []), all: !!top });
+      scene.add(steb.mesh); shot.hud.posts = steb.count; window.__steb = steb;
+    }
 
     /* --- oznake lokacij: svetleč valj in krog na tleh (lastna oblika in barva) --- */
     const gradTex = (() => { const c = document.createElement('canvas'); c.width = 8; c.height = 256; const x = c.getContext('2d'), g = x.createLinearGradient(0, 256, 0, 0); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.12, 'rgba(255,255,255,.62)'); g.addColorStop(0.5, 'rgba(255,255,255,.2)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 8, 256); return new THREE.CanvasTexture(c); })();
@@ -348,6 +360,8 @@
       scene.add(g);
     }
     if (shot.t) marker(shot.t, shot.st, Math.max(0, (LOCI[shot.t] - P.idx) * 0.5));
+    // prevoženi krogi so ugasnjeni: ostane samo bled siv obris na tleh; sveti vedno en sam krog (naslednji cilj), krogi naprej še niso prižgani
+    for (let i = 1; i < Math.min((shot.hud && shot.hud.m) || shot.t || 0, 6); i++) { const LP = ST.LOC[i], r = ringMesh(3.3 - 0.26, 3.3, 0xc3c8ce, 0.34, 0.06); r.position.x = LP.x; r.position.z = LP.z; r.position.y += LP.y || 0; scene.add(r); }
 
     /* --- puščice: na tleh vzdolž poti in lebdeče nad cesto --- */
     const chev = new THREE.Shape(); chev.moveTo(-0.95, -1.15); chev.lineTo(0.15, -1.15); chev.lineTo(1.15, 0); chev.lineTo(0.15, 1.15); chev.lineTo(-0.95, 1.15); chev.lineTo(0.05, 0); chev.closePath();
@@ -406,7 +420,8 @@
     renderer.render(scene, cam);
     const miss = Core.MODELS.map(m => m.id).filter(id => !used.has(id));
     window.__info = { slika: n, stozci: sc.steza && sc.steza.cones, prazna: nFree, cars: nCars, mix: nPass + '/' + total + ' osebnih (' + Math.round(100 * nPass / total) + ' %)', manjka: miss.join(','), ostali: other.length + '+' + long.length + '+1', calls: renderer.info.render.calls, tris: renderer.info.render.triangles };
-    if (IG) { window.__info.t = shot.time; window.__info.trajanje = IG.T; window.__info.casi = IG.casi; window.__igranje = IG; }
+    if (steb) window.__info.stebricki = steb.n; window.__igranje = IGX;
+    if (IG) { window.__info.t = shot.time; window.__info.trajanje = IG.T; window.__info.casi = IG.casi; }
     window.__ready = true;
   }
 })();

@@ -130,6 +130,8 @@
     // hitrost (spodaj levo)
     const sp = el('div', 'speed'); sp.appendChild(el('b', '', String(o.kmh))); sp.appendChild(el('i', '', 'km/h'));
     const bar = el('div', 'rev'); const f = el('span'); f.style.width = Math.min(100, o.kmh / 1.8) + '%'; bar.appendChild(f); sp.appendChild(bar); root.appendChild(sp);
+    // zbiti stebrički: ikona in število (nad hitrostjo)
+    if (h.posts != null && !fin) root.appendChild(el('div', 'posts', '<svg viewBox="0 0 24 34"><rect x="3" y="28" width="18" height="5" rx="2" fill="#aeb4bb"/><rect x="8.5" y="2" width="7" height="27" rx="3" fill="#ff6a13"/><rect x="8.5" y="8" width="7" height="4.5" fill="#fff"/><rect x="8.5" y="16.5" width="7" height="4.5" fill="#fff"/></svg><b>' + h.posts + '</b><i>Stebrički</i>'));
 
     // mini zemljevid (spodaj desno)
     const mm = el('div', 'map'); mm.appendChild(minimap(o));
@@ -159,7 +161,7 @@
       d.appendChild(el('div', 'dk', 'ŠOLA VOŽNJE'));
       d.appendChild(el('div', 'dt', 'Šola opravljena'));
       d.appendChild(el('div', 'ds', h.doneTxt || 'Zmaga v ulični dirki na 500 m. Kariera je odklenjena.'));
-      d.appendChild(el('div', 'dg', '<div><i>Čas</i><b>' + h.race.t + ' s</b></div><div><i>Prednost</i><b>' + (h.race.gap || '+0,18 s') + '</b></div><div><i>Misije</i><b>' + N + '/' + N + '</b></div>'));
+      d.appendChild(el('div', 'dg', '<div><i>Čas</i><b>' + h.race.t + ' s</b></div><div><i>Prednost</i><b>' + (h.race.gap || '+0,18 s') + '</b></div><div><i>Misije</i><b>' + N + '/' + N + '</b></div>' + (h.posts != null ? '<div><i>Stebrički</i><b>' + h.posts + '</b></div>' : '')));
       d.appendChild(el('div', 'db', '<span class="b1">Nadaljuj v kariero</span><span class="b2">Ponovi šolo</span>'));
       root.appendChild(d);
     }

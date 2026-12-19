@@ -135,7 +135,8 @@
         const e0 = pt(u, sg * HW, -0.012), e1 = pt(u + 1, sg * HW, -0.012), v0 = pt(u, sg * (HW + 1.8), -0.03), v1 = pt(u + 1, sg * (HW + 1.8), -0.03);
         const o0 = HW + 3.3 + 2.2 * Math.max(0, e0.y), o1 = HW + 3.3 + 2.2 * Math.max(0, e1.y), t0 = pt(u, sg * o0), t1 = pt(u + 1, sg * o1); t0.y = t1.y = -0.05;
         const uv = (a, b, cc, d) => [a, b, cc, d].map(p => [p.x / 14, p.z / 14]);
-        if (u >= -LEAD + 1) { grass.quad(e0, v0, v1, e1, 0xffffff, uv(e0, v0, v1, e1)); grass.quad(v0, t0, t1, v1, 0xffffff, uv(v0, t0, t1, v1)); }
+        const mow = Math.floor((u + 400) / 5) % 2 ? 0xffffff : 0xdfe9dc;   // košnja v pasovih po 5 m
+        if (u >= -LEAD + 1) { grass.quad(e0, v0, v1, e1, mow, uv(e0, v0, v1, e1)); grass.quad(v0, t0, t1, v1, mow, uv(v0, t0, t1, v1)); }
       }
     }
     const strip = (u0, u1, s0, s1, col, dy) => tp.quad(pt(u0, s0, dy || 0.02), pt(u0, s1, dy || 0.02), pt(u1, s1, dy || 0.02), pt(u1, s0, dy || 0.02), col);
@@ -174,11 +175,12 @@
     strip(L2 - 3.4, L2 - 2.8, -5.4, 5.4, 0xf5f5f0, 0.03);                   // črta STOP pred glavno cesto
     for (let u = L2 - 16; u < L2; u++) for (const sg of [-1, 1]) strip(u, u + 1, sg * (HW - 1.1), sg * (HW - 0.95), 0xf2f2ec);
     for (let u = FIN + 14; u < L2 - 8; u += 6) strip(u, u + 3, -0.08, 0.08, 0xf2f2ec);   // sredinska črta na izvozu
-    // obračališče na koncu
+    // podrobnosti dirkališča in poti šole (detajli.js): dodajo se v iste mreže, zato pred izdelavo mrež
+    if (window.StezaDetajli) window.StezaDetajli(c, { pt, samp, Geo, canvasTex, tp, ts, strip, HW, L2, GRID, FIN, KAR, LINE, LOCI, IG, TY, SEGS: SEG.concat(SEG2), mulberry });
     const tA = T.asphalt.clone(); tA.needsUpdate = true; tA.wrapS = tA.wrapT = THREE.RepeatWrapping; tA.anisotropy = 8;
     scene.add(road.mesh(new THREE.MeshLambertMaterial({ map: tA, color: 0x9da2aa, side: THREE.DoubleSide }), false, true));
     const tG = T.grass.clone(); tG.needsUpdate = true; tG.wrapS = tG.wrapT = THREE.RepeatWrapping; tG.anisotropy = 8;
-    scene.add(grass.mesh(new THREE.MeshLambertMaterial({ map: tG, color: 0xffc8f0, side: THREE.DoubleSide }), false, true));
+    scene.add(grass.mesh(new THREE.MeshLambertMaterial({ map: tG, color: 0xffc8f0, vertexColors: true, side: THREE.DoubleSide }), false, true));
     scene.add(tp.mesh(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), false, true));
     scene.add(ts.mesh(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), true, true));
 
