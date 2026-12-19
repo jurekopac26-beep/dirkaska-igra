@@ -65,7 +65,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Ngorongoro, Tanzanija: dan dirke (odločitev `dd-ngorongoro`; Pregled 16.25, #1627) | croatiadata (prevzel od partyslo) | `dodelava/ngorongoro-dan-dirke` | #1729 | C (Matej 9. 12.), Ready; združi neodvisno |
 | Bathurst, Avstralija: dodelava po merilu (prelet proge, P1003) | biketraveler | `dodelava/bathurst-merilo` | #1723 | v delu 9. 12. |
 | Kotor, Črna gora: dan dirke (Pregled 16.25, #1627) | biketraveler | `dodelava/kotor-dan-dirke` | #1713 | v delu 9. 12. |
-| Trki, videz uničenja: videz poškodb sorazmeren z novo vzdržljivostjo; ogenj in zgorel videz samo, ko avto uničen stoji (uporabnik 19. 12., Montreal, telefon) | partyslo | `claude/trki-videz-unicenja` | ob vpisu | v delu 19. 12. |
+| Trki, videz uničenja: videz poškodb sorazmeren z novo vzdržljivostjo; ogenj in zgorel videz samo, ko avto uničen stoji (uporabnik 19. 12., Montreal, telefon) | partyslo | `claude/trki-videz-unicenja` | #1790 | v delu 19. 12. |
 
 ## Različica 1.0 (odločitev uporabnika 7. 11. 2026)
 - Nova mapa, misije in vse zraven: **različica 2.0**, pred izidom gumb NEUPORABNO (9. 11.).

@@ -4,7 +4,7 @@
 // total yellow, the speed under it; the line under the clock under that block; nothing under the clock until there is a time; no
 // ZAVETRJE), the driving buttons (LEFT / RIGHT and BRAKE / GAS as pairs 3 px apart, as big as each other, the pedals' icons, a press that
 // tips the pedal in without changing its colour), the KOLIBRI's tyre dots (each its own colour, one on fire, a wheel off: an empty ring)
-// and the wheel off at a real knock: the whole car on fire and KONEC IGRE (no ZAMENJAJ KOLO since 9. 11. 2026), the settings (Poškodbe avtov Samo
+// and the wheel off at a real knock: the car stops, then the whole car on fire (never while it drives, 19. 12. 2026) and KONEC IGRE (no ZAMENJAJ KOLO since 9. 11. 2026), the settings (Poškodbe avtov Samo
 // videz and Časovna tabela Zgoraj by default, Izklop · Zgoraj · Ob zemljevidu)
 //   node tests/browser/kolibri-hud.test.mjs
 import { serve, launch, openGame, checker } from './lib.mjs';
@@ -59,9 +59,11 @@ async function screen(name, vp, touch) {
   await page.screenshot({ path: 'test-results/kolibri-hud-upright.png' }).catch(() => {});
   const off = await page.evaluate(async () => { const g = window.__game, P = g.race.player, fr = () => new Promise(r => requestAnimationFrame(r)); Core.applyDamage(P, 0.009, 0, 0.7); g.sim(0.05, true); await fr(); await fr();
     const out = { miss: document.querySelectorAll('#h-tyre .dts i')[1].className, wl: P.wreck.wl, burn: P.wreck.rule.burn, fire: Render.burning(P), btn: !!document.getElementById('wheel-swap') };
-    g.sim(5, true); await fr(); await fr(); return Object.assign(out, { over: g.screen === 'over' && document.getElementById('s-over').classList.contains('show'), n: P.wreck.nL, sub: document.getElementById('over-sub').textContent }); });
+    for (let i = 0; i < 50 && g.screen !== 'over'; i++) g.sim(0.1, true);   // (to the stop: KONEC IGRE comes up in the step; stepped on, the test's driver would drive the wreck away)
+    await fr(); await fr(); for (let i = 0; i < 6; i++) Render.frame(1 / 60, 1, P, g.S.camera, {});   // (the fire is caught by a frame drawn: render.js fireScan)
+    return Object.assign(out, { stoodFire: Render.burning(P), v: +P.speed.toFixed(2), over: g.screen === 'over' && document.getElementById('s-over').classList.contains('show'), n: P.wreck.nL, sub: document.getElementById('over-sub').textContent }); });
   T.check('a tyre on fire: its dot light red, blinking; its wheel off at a real knock: an empty ring', hot === 'hot' && off.miss === 'miss', `${hot} -> ${off.miss}`);
-  T.check('its wheel off: the whole car on fire at once, no ZAMENJAJ KOLO; the car stops: KONEC IGRE (a wheel came off)', off.wl === 2 && off.burn === 2 && off.fire && !off.btn && off.over && off.n === 1 && /^(Odpadlo je kolo|A wheel came off)/.test(off.sub), JSON.stringify(off));
+  T.check('its wheel off: no fire while the car still rolls, no ZAMENJAJ KOLO; the car stops, the whole car on fire: KONEC IGRE (a wheel came off)', off.wl === 2 && off.burn === 2 && !off.fire && off.stoodFire && !off.btn && off.over && off.n === 1 && /^(Odpadlo je kolo|A wheel came off)/.test(off.sub), JSON.stringify(off));
   T.check('upright: no page errors', !errors.length, errors.join(' | '));
   await ctx.close();
 }

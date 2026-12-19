@@ -122,7 +122,8 @@ try {
         still(1.6); for (let k = 0; k < 90; k++) { still(1 / 60); Render.frame(1 / 60, 1, P, 'chase', {}); }   // (1.5 s drawn: the burst of bits and sparks over, the smoke there, the fire burning)
         const wreck = snap('chase', true), w34 = look(1, -1), w34r = look(-1, 1);
         const staged = { dmg: P.dmg, lost: Object.keys(P.lost).length, ajar: Object.keys(Render.viewOf(P).kit ? Render.viewOf(P).kit.ajar : {}).filter(n => !P.lost[n]).length };
-        Core.wreckCar(P); still(1.5); for (let k = 0; k < 90; k++) { still(1 / 60); Render.frame(1 / 60, 1, P, 'chase', {}); }
+        Core.wreckCar(P); R.retire(P); P.wreck.stop = true; still(1.5);   // (out and parked: only then on fire, render.js stood)
+        for (let k = 0; k < 90; k++) { still(1 / 60); Render.frame(1 / 60, 1, P, 'chase', {}); }
         const total = snap('chase', true), t34 = look(1, -1);
         // the fire burnt out (its 20 s of race time): the char all over, heavy black smoke
         still(20); for (let k = 0; k < 120; k++) { still(1 / 60); Render.frame(1 / 60, 1, P, 'chase', {}); }
