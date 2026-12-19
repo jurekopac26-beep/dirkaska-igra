@@ -2171,3 +2171,20 @@ path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; 
 .kv-card.n1 .kv-min { top: 152px; }
 .kv-card.n1.cup .kv-prz { top: 142px; }
 .kv-card.n1.cup .kv-min { top: 172px; }
+/* (19. 12. maketa: cars and text lower, text a bit bigger) */
+.kv-card.n1.rw .kv-btm { bottom: 122px; }
+.kv-card.n1 .kv-cars { bottom: 76px; }
+.kv-card.n1 .kv-nm { font-size: 33px; }
+.kv-card.n1.tr .kv-nm, .kv-card.n1.tt .kv-nm { font-size: 26px; }
+.kv-card.n1.cup .kv-nm { font-size: 41px; }
+.kv-card.n1.cup .kv-nm.dolg { font-size: 35px; }
+.kv-card.n1 .kv-vrs { font-size: 18px; }
+.kv-card.n1 .kv-vrs.tt { font-size: 31px; }
+.kv-card.n1 .kv-sb { font-size: 15px; }
+.kv-card.n1 .kv-lap, .kv-card.n1 .kv-prz, .kv-card.n1 .kv-min { font-size: 14px; }
+.kv-card.n1 .kv-lap { top: 104px; }
+.kv-card.n1 .kv-prz { top: 134px; }
+.kv-card.n1 .kv-min { top: 164px; }
+.kv-card.n1.cup .kv-lap { top: 124px; }
+.kv-card.n1.cup .kv-prz { top: 154px; }
+.kv-card.n1.cup .kv-min { top: 184px; }
