@@ -1700,7 +1700,7 @@
   // CIRCUIT before SCHOOL's stage 1, OPEN ROADS before stages 1 and 2: the same sheet, every card locked, a banner with TO SCHOOL (v24, 17. 12.)
   const kkZap = () => { const S = (G.kariera() || {}).sola; return !!(S && !S[kkKat]); };
   const kkSt = () => kkKat === 'cesta' ? 'stages 1 and 2' : 'stage 1';
-  const kkE = (e) => Object.assign({}, e, { stanje: 'zaklenjen', odklep: null, prag: 0, need: null, zs: true, gumb: { tip: 'zaklenjen', en: 'LOCKED', text: 'LOCKED' } });   // (zs: no START, no line why, the lock only)
+  const kkE = (e) => Object.assign({}, e, { stanje: 'zaklenjen', odklep: e.odklep || null, prag: e.prag || 0, need: null, zs: true, gumb: { tip: 'zaklenjen', en: 'LOCKED', text: 'LOCKED' } });   // (zs: no START, no line why, the lock only)
   const kkBan = () => '<div class="kk-ban" role="note"><span>' + I.lock('currentColor') + 'Opens after SCHOOL ' + kkSt() + '</span><button class="go gold" data-act="kksola">TO SCHOOL</button></div>';
   /* v25 (17. 12., the user: CIRCUIT as maketa P862 v19u, 08-circuit): upright, the 3D circuit on top, the bar (‹, Kariera · % · nadaljuj,
      coins), the gold flag with CIRCUIT and the plan's stars (a card 3, a cup 3, World 20: 98), tall cards with the track's picture and its car,
@@ -1708,7 +1708,7 @@
      OPEN ROADS (17. 12., maketa »Kariera open roads«): the hut in 3D, the mountain road's icon, its six cups' pictures, World last */
   const KV = 'assets/menu/kariera/', KV_CUP = { 'k-asia': 'asia', 'k-america': 'america', 'k-europe': 'europe', 'k-world': 'world', 'k-electric': 'electric',
     'o-europe': 'o-europe', 'o-asia': 'o-asia', 'o-oceania': 'o-oceania', 'o-america': 'o-americas', 'o-africa': 'o-africa', 'o-world': 'o-world' };
-  const kvMax = (e) => e.kind === 'pokal' ? (e.id === 'k-world' || e.id === 'o-world' ? 20 : 3) : 3;
+  const kvMax = (e) => e.kind === 'pokal' ? (e.id === 'k-world' || e.id === 'o-world' ? 20 : 10) : 3;   // (19. 12., the user: a cup's 10 ★ to win, World 20, as KROG_ZV)
   const kvZv = (e) => Math.min(kvMax(e), Math.round((e.zvezdice || 0) / (e.max || 1) * kvMax(e)));
   const KVG = '<defs><linearGradient id="kvg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset="1" stop-color="#f0a400"/></linearGradient></defs>';
   const KVI = {
@@ -1731,7 +1731,8 @@
     if (v.length === 1) return '<span class="kv-wx">' + wxIcon(v[0] === 'dez' ? 'rain' : 'dry') + (v[0] === 'dez' ? 'Dež' : 'Suho') + '</span>';
     return '<span class="kv-wx">' + ['dry', 'change', 'rain'].map(wxIcon).join('') + 'mešano vreme</span>';
   }
-  const kvSt = (z, m) => m > 3 ? '<span class="kv-st n">★ ' + z + '/' + m + '</span>' : '<span class="kv-st">' + Array.from({ length: m }, (_, i) => '<i' + (i < z ? ' class="on"' : '') + '>★</i>').join('') + '</span>';
+  // (19. 12., the user: a cup's stars are drawn too, won gold, the rest grey; World's 20 in two rows of 10)
+  const kvSt = (z, m) => '<span class="kv-st' + (m > 3 ? ' m' + (m > 10 ? ' m2' : '') : '') + '">' + Array.from({ length: m }, (_, i) => '<i' + (i < z ? ' class="on"' : '') + '>★</i>').join('') + '</span>';
   function kvCard(e) {
     const cup = e.kind === 'pokal', tt = e.vrsta === 'tt', d0 = e.dirke[0], lk = e.stanje === 'zaklenjen', t = kkTr(d0.track), g = e.gumb || {};
     const C = [...new Set(e.tracks.map(id => kkTr(id).country).filter(Boolean))];
@@ -1744,14 +1745,14 @@
     const nm = cup ? esc(kkNm(e)) : esc(t.name) + (t.country ? ', ' + esc(t.country) : '');
     const lap = cup ? e.dirke.length + KVI.races : (tt ? 1 : d0.laps) + KVI.lap;
     const lab = g.tip === 'nadaljuj' ? 'NADALJUJ' : g.tip === 'znova' ? 'ZNOVA' : 'START';
-    const btn = lk ? '<i class="kv-bigl">' + KVI.lock + '</i><div class="kv-go need" aria-disabled="true">' + KVI.lock + (e.zs ? 'ZAKLENJENO' : e.odklep ? e.odklep.done + '/' + e.odklep.of : e.prag ? 'potrebuješ ' + e.prag + ' ★' : 'ZAKLENJENO') + '</div>'
+    const btn = lk ? '<i class="kv-bigl">' + KVI.lock + '</i><div class="kv-go need" aria-disabled="true">' + KVI.lock + (e.odklep ? e.odklep.done + '/' + e.odklep.of + ' pokalov' : cup ? 'po ŠOLI · ' + (kkKat === 'cesta' ? '1. in 2. stopnja' : '1. stopnja') : e.zs || e.prag ? 'še ' + ((m) => e.zs ? m : Math.max(1, m))(Math.max(0, (e.prag | 0) - (((kkV() || {}).zvezdice || {}).done | 0))) + ' ★' : 'ZAKLENJENO') + '</div>'
       : '<button class="kv-go" data-act="kkgo:' + esc(e.id) + '">' + (cup ? KVI.cup : tt ? KVI.stop : KVI.go) + lab + ' <span class="dt">·</span> <span class="km">' + kvKm(e.km) + ' km</span></button>';
-    return '<div class="kv-card n1 ' + (cup ? 'cup' : tt ? 'tt' : 'tr') + (lk ? ' lkd' : '') + (e.id === 'k-world' || e.id === 'o-world' ? ' world' : '') + (/^o-(oceania|africa)$/.test(e.id) ? ' hi' : '') + '" data-id="' + esc(e.id) + '">' +
-      '<i class="kv-art" style="background-image:url(' + bg + ')"></i><i class="kv-fade"></i><span class="kv-car kcar"><img src="' + KV + 'avti/' + car + '.webp" alt=""></span>' +
+    return '<div class="kv-card n1 ' + (cup ? 'cup' : tt ? 'tt' : 'tr') + (lk ? ' lkd' : '') + (e.id === 'k-world' || e.id === 'o-world' ? ' world' : '') + (/^o-(oceania|africa)$/.test(e.id) ? ' hi' : '') + (cup || kkKat !== 'cesta' ? ' rw' : '') + '" data-id="' + esc(e.id) + '">' +
+      '<i class="kv-art" style="background-image:url(' + bg + ')"></i><i class="kv-fade"></i>' + (cup || kkKat !== 'cesta' ? '<span class="kv-cars">' + [0, 1, 2, 3].slice(0, nav).map(j => '<span class="kcar"><img src="' + KV + 'avti/' + KV_AVTI[(KV_AVTI.indexOf(car) + j) % KV_AVTI.length] + '.webp" alt=""></span>').join('') + '</span>' : '<span class="kv-car kcar"><img src="' + KV + 'avti/' + car + '.webp" alt=""></span>') +
       '<button class="kv-hit" data-act="kkev:' + esc(e.id) + '" aria-label="' + nm + '"></button>' +
-      '<span class="kv-top">' + fl + '</span><span class="kv-tro">' + (lk ? KVI.lock : cup ? KVI.cup : tt ? KVI.stop : KVI.flag) + '</span>' +
-      '<span class="kv-lap">' + lap + '</span>' + avt + '<span class="kv-prz">' + KVI.coin + num(e.nagrada) + '</span><span class="kv-min">~' + kkMin(e) + ' min</span>' +
-      '<span class="kv-btm"><i class="ln"></i><span><b class="kv-nm">' + (cup ? KVI.cup : '') + nm + '</b><span class="kv-sb">' + kvVr(e) + kvSt(kvZv(e), kvMax(e)) + '</span></span></span>' + btn + '</div>';
+      '<span class="kv-top">' + fl + '</span><span class="kv-tro">' + (cup ? KVI.cup : tt ? KVI.stop : KVI.flag) + '</span>' +
+      avt + '<span class="kv-inf"><span class="kv-lap">' + lap + '</span><span class="kv-prz">' + KVI.coin + num(e.nagrada) + '</span><span class="kv-min">~' + kkMin(e) + ' min</span></span>' +   // (19. 12., the user: laps, coins and minutes under the badge, in one shared box)
+      '<span class="kv-btm"><i class="ln"></i><span>' + (cup ? '' : '<small class="kv-vrs' + (tt ? ' tt' : '') + '">' + (tt ? 'TIME TRIAL' : 'SINGLE RACE') + '</small>') + '<b class="kv-nm' + (cup && kkNm(e).length > 9 ? ' dolg' : '') + '">' + nm + '</b><span class="kv-sb">' + kvVr(e) + kvSt(kvZv(e), kvMax(e)) + '</span></span></span>' + btn + '</div>';
   }
   function kvHead(k, zap) {
     const done = k.dogodki.reduce((a, e) => a + kvZv(e), 0), max = k.dogodki.reduce((a, e) => a + kvMax(e), 0), pc = max ? Math.round(done / max * 100) : 0;

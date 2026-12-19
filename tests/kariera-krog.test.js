@@ -45,7 +45,7 @@ check('a race card: 3–10 laps by the length (long 3, short more); the pit at �
 check('the list: 27 events, World last, Asia second', R.red.length === 27 && R.red[26] === 'k-world' && R.red[1] === 'k-asia');
 check('the stars\' max: the cups\' firsts + 3 per card', R.max === 10 * 4 + 20 + 22 * 3);
 check('Single race laps: Spa 3, Kildare 10', K.KROG_KROGI(len('spa')) === 3 && K.KROG_KROGI(len('kildare')) === 10);
-check('the cards\' thresholds: v19l in the list\'s order (0, 0, 2 … 82)', R.red.map(id => R.vse.find(e => e.id === id)).filter(x => !x.zv).map(x => x.prag).join() === K.KROG_PRAGOVI.join() && K.KROG_PRAGOVI.length === 22);
+check('the cards\' thresholds: v19l in the list\'s order (5, 5, 5, 5, 6 … 82)', R.red.map(id => R.vse.find(e => e.id === id)).filter(x => !x.zv).map(x => x.prag).join() === K.KROG_PRAGOVI.join() && K.KROG_PRAGOVI.length === 22);
 check('the names are places only (no comma)', R.vse.every(x => !x.name.includes(',') && !x.en.name.includes(',')));
 
 /* ---- 17. 12.: the AI by the cup, the weather ---- */
@@ -62,7 +62,7 @@ check('new: 0 stars, World locked 0/3', v.zvezdice.done === 0 && cup(v, 'k-world
 check('new: START · the cup\'s km', cup(v, 'k-asia').gumb.text === 'START · ' + K.kmf(R.pokali[0].km) + ' km');
 check('a round: the pit as text', cup(v, 'k-europe').dirke.every(r => ['obvezen', 'brez', 'zelja'].includes(r.boks)));
 const karte = v.dogodki.filter(e => !e.zv);
-check('new: the first two cards open, the third »potrebuješ 2 ★«', karte[0].gumb.tip === 'start' && karte[1].gumb.tip === 'start' && karte[2].stanje === 'zaklenjen' && karte[2].gumb.text === 'potrebuješ 2 ★');
+check('new: every card needs at least 5 ★ (19. 12.), the first »potrebuješ 5 ★«', karte.every(k => k.stanje === 'zaklenjen' && k.prag >= 5) && karte[0].gumb.text === 'potrebuješ 5 ★');
 check('the difficulty: 4 (lahka … super težka), no pick in CIRCUIT any more (17. 12.)', v.tezavnosti.map(t => t.diff).join() === '0,1,2,3' && v.tezavnosti[3].name === 'super težka'
   && v.dogodki.every(e => !e.izbiraDiff));
 { // SCHOOL (17. 12.): 12 tasks in 4 stages, stage 1 opens CIRCUIT, 1 and 2 OPEN ROADS, 3 and 4 optional; the difficulty once after stage 1 and the first race
