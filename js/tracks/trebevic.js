@@ -4,8 +4,8 @@ var TRACK_DEFS = TRACK_DEFS || [];
   // Trebević (Bosnia and Herzegovina, the mountain south-east of Sarajevo): 4.3 km of the narrow road from the edge of the city at Dolovi
   // (~813 m) up the northern slope of the mountain through the forest of beech and conifers: a steady climb out of the houses, the string of
   // six hairpins on the steep part (the tightest ~9 m, up to ~14 %) between ~940 and ~1060 m, the old concrete bobsleigh track in the forest
-  // beside the road (its lower end ~6 m from the asphalt at ~1.6 km, a double bend ~8 m away at ~2.1 km, a footbridge over the road), the
-  // viewpoint of Vidikovac (~2.9 km, ~1130 m) above the city, the old quarry, the ruin of the fort of Draguljac at the top of the climb
+  // beside the road (its lower end ~6 m from the asphalt at ~1.6 km, a double bend ~8 m away at ~2.1 km on its bridge over the side road), the
+  // viewpoint of Vidikovac (~2.6 km, ~1108 m, OpenStreetMap's) above the city, the old quarry, the ruin of the fort of Draguljac at the top of the climb
   // (~3.2 km, ~1155 m), then the short run down to the line at ~1114 m. Right-hand traffic. A narrow road (~6 m, a white centre line).
   // One card, four ways to drive it (def.modes), as Chamarel: a race against the rivals on the closed road, a time trial, a duel with one
   // rival on the open road (cars, vans, the bus up the mountain, the cyclists: def.traffic) and a run from the police (generic patrol cars:
@@ -25,8 +25,8 @@ var TRACK_DEFS = TRACK_DEFS || [];
     zivali: { a: ['roe', 'fox'], t: ['logPile', 'picnic'] },   // (the roe deer and the foxes of the mountain's forest; the picnic places in the clearings)
     roadWear: 1.2,
     id: 'trebevic', name: 'Trebević, Bosna in Hercegovina', theme: 'trebevic', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 3.0,
-    desc: 'Trebević nad Sarajevom v Bosni in Hercegovini: 4,3 km ozke ceste od roba mesta pri naselju Dolovi (813 m) po severnem pobočju gore skozi gozd bukev in iglavcev. Šest ozkih lasnic na strmem delu (do 14 %), v gozdu ob cesti ostanki stare betonske bob steze z brvjo čez cesto, nato razgledišče Vidikovac nad mestom, stari kamnolom in ruševine utrdbe Draguljac na vrhu vzpona (1158 m), kratek spust do cilja na 1114 m. Vožnja po desni.',
-    en: { name: 'Trebević, Bosnia and Herzegovina', desc: 'Trebević above Sarajevo in Bosnia and Herzegovina: 4.3 km of the narrow road from the edge of the city at Dolovi (813 m) up the northern slope of the mountain through the forest of beech and conifers. Six tight hairpins on the steep part (up to 14 %), the remains of the old concrete bobsleigh track in the forest beside the road with a footbridge over it, then the viewpoint of Vidikovac above the city, the old quarry and the ruin of the fort of Draguljac at the top of the climb (1158 m), a short run down to the line at 1114 m. Right-hand traffic.', escTo: 'Past Draguljac' },
+    desc: 'Trebević nad Sarajevom v Bosni in Hercegovini: 4,3 km ozke ceste od roba mesta pri naselju Dolovi (813 m) po severnem pobočju gore skozi gozd bukev in iglavcev. Šest ozkih lasnic na strmem delu (do 14 %), v gozdu ob cesti ostanki stare betonske bob steze z mostom čez stransko cesto, nato razgledišče Vidikovac nad mestom, stari kamnolom in ruševine utrdbe Draguljac na vrhu vzpona (1158 m), kratek spust do cilja na 1114 m. Vožnja po desni.',
+    en: { name: 'Trebević, Bosnia and Herzegovina', desc: 'Trebević above Sarajevo in Bosnia and Herzegovina: 4.3 km of the narrow road from the edge of the city at Dolovi (813 m) up the northern slope of the mountain through the forest of beech and conifers. Six tight hairpins on the steep part (up to 14 %), the remains of the old concrete bobsleigh track in the forest beside the road with its bridge over a side road, then the viewpoint of Vidikovac above the city, the old quarry and the ruin of the fort of Draguljac at the top of the climb (1158 m), a short run down to the line at 1114 m. Right-hand traffic.', escTo: 'Past Draguljac' },
     runoff: 0.5, inner: 2.4, side: 2.8, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 6,
     elev: TREBEVIC_H.map((h, i) => [i / (TREBEVIC_H.length - 1), h / 10]),
     // medal times of the time trial (s), dry and in the rain, in summer and in winter: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (tools/nova-proga.mjs --medalje)
@@ -37,14 +37,24 @@ var TRACK_DEFS = TRACK_DEFS || [];
     traffic: { mix: [0.7, 0.14, 0.05, 0.08, 0.03], bike: 2500 },
     // the police of the run (their patrol cars: the label on the band along both sides, its colour, the text's): generic, no agency's name or badge
     police: { label: 'POLICIJA', band: '#1d3f8a', text: '#ffffff' }, escTo: 'Mimo Draguljca',
+    // the course flyover before a time trial (Render.pkFly, as Katu-Jaryk's): [metres after the start line (-1: the finish), caption]
+    fly: [[0, 'START'], [1043, 'Lasnice'], [1571, 'Stara bob steza'], [2566, 'Vidikovac'], [3157, 'Draguljac'], [3572, 'Pitine stijene'], [-1, 'CILJ']],
+    // the time trial's corner counter (game.js, OVINEK n/N): the six hairpins of the steep part, numbered up the mountain as they come
+    // (OpenStreetMap's line: def.curves, metres after the start line), the counter's total the hairpins (def.turns)
+    turns: 6,
+    turnNos(T) {
+      if (T.turnList) return T.turnList;
+      return (T.turnList = this.curves.map((c, k) => ({ s: T.startS + c[0], n: k + 1, sev: 3, dir: c[2] })));
+    },
     // named places ({ n: HUD label, d: metres after the start line, say: the commentator's lines }; the HUD's English: js/lang.js, Lang.place)
     names: [
       {"n": "Dolovi", "d": 80.0, "say": ["Away from Dolovi, the city falls behind!", "Up out of the houses of Dolovi!"]},
       {"n": "Bukov gozd", "d": 620.0, "say": ["Into the forest, the climb gets steeper!", "Under the trees now, and climbing!"]},
       {"n": "Lasnice · 944 m", "d": 1043.0, "say": ["Into the hairpins, tight and steep!", "The switchbacks now, left and right and up again!"]},
       {"n": "Stara bob steza", "d": 1571.0, "say": ["Past the old bobsleigh track, there in the trees!", "The old concrete track beside the road, keep your eyes on the asphalt!"]},
-      {"n": "Vidikovac · 1.138 m", "d": 2862.0, "say": ["By the viewpoint, the whole city below!", "Past Vidikovac, Sarajevo down in the valley!"]},
+      {"n": "Vidikovac · 1.108 m", "d": 2566.0, "say": ["By the viewpoint, the whole city below!", "Past Vidikovac, Sarajevo down in the valley!"]},
       {"n": "Draguljac · 1.154 m", "d": 3157.0, "say": ["Over the top by the old fort, now down to the line!", "Past Draguljac, the climb is done!"]},
+      {"n": "Pitine stijene", "d": 3572.0, "say": ["Along the cliffs now, the city far below on the left!", "By the rocks of Pitine stijene, nearly at the line!"]},
     ],
     // the commentator's own lines on this road (Comm: instead of Vršič's)
     comm: {
