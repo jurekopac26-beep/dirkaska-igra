@@ -1,0 +1,1 @@
+- Proga Monte Carlo (`monaco`): točke postavitve in višine so ročno vpisane v `js/tracks/monaco.js` (v igri od prve različice 26. 9. 2026), brez podatkov OpenStreetMap ali višinskega modela v repozitoriju. Predloga, po kateri so bile vpisane, ni zapisana; po odločitvi 8. 12. 2026 se proga (zamrznjena) ne spreminja in ne riše znova (`docs/vprasanja.md`).
