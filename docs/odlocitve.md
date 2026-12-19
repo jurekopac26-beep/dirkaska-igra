@@ -473,3 +473,10 @@ Zgodovina; novejša odločitev je pred starejšo (npr. O-1-28, O-2-2 za število
 - **O-13-4** Začeti progi Stavrovouni, Ciper (#1661) in El Castaño, Venezuela (#1701) se dokončata. Delo prevzame croatiadata (postavki 49 in 50 v `docs/zaloga-croatiadata.md`).
 - **O-13-5** »Vse do 1.0 izida«: vse nezamrznjene proge dosežejo oceno 1 (merilo `docs/dodelava-prog.md`) do izida 1.0 (1. 2. 2027), ne samo do 23. 12.
 - **O-13-6** »Trki in gneča; 30; avti, promet, avti v garaži to naj bo prioritetno delo«. Vrstni red: 1. rdeč `main`; 2. trki in gneča, 30 ur (#1391, #1595, #1596, #608, #1319, #1192); 3. »vsi avti naj se posodobijo«: vseh 46 avtov na `main` na raven kolibrija (#1077 je del tega), novih avtov ni; 4. izboljšave avtov; 5. promet (#1402) in regije; 6. garaža (#1508, #1514–#1516, #1520, #1556, #1583; pri #1699 najprej odločitev). #1583 je »Zbirka: garaža«: začeti avti iz nje se po O-13-1 odstranijo (zaloga croatiadata, postavke 36–38), garaža in izboljšava kolibri ostaneta. Velja tudi po 15. 12. (nadomešča O-28-3 za te teme). Organizira jure.kopac26 (tabla #382).
+
+## Odločitve 19. 12. 2026 (uporabnik, 14.06; nadomeščajo starejše)
+
+- **O-19-1** Združevanje: okna vsaki 2 uri (0.30, 2.30 … 22.30), 12 oken na dan; paket do 10 PR. V paket gredo najprej PR, ki ne spreminjajo istih datotek; prekrivajoči gredo v naslednje okno. Spor samo v ustvarjenih datotekah se reši z vnovičnim ustvarjanjem (`tools/spoji-main.mjs`, `tools/stamp.js`), ne z ročnim spajanjem. Preklican pregled se enkrat znova zažene. Nadomešča O-12-4 (okna 11.30, 17.30, 23.30, 3.30).
+- **O-19-2** Golden posnetki se ne nosijo v PR. Združevanje jih osveži enkrat po paketu (`golden.yml`). Nadomešča O-12-7 (sveženj čez dan pred oknom) in »sveženj 5.00 in 17.00« (UKAZ 1.45).
+- **O-19-3** »Ready for review«: do 10 na račun na dan; potrditev O-12-10 (ne znižanje; UKAZ 1.45 točka 6 »4 na dan« je zastarela).
+- **O-19-4** Majhni PR: ena proga ali ena sprememba na PR; README »Zasluge« in golden ne v istem PR s kodo; veje nad 3 dni se razdelijo (O-1-32).
