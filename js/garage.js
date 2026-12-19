@@ -633,7 +633,7 @@
     if (h.kind === 'und') { if (h.key === 'und:kolesa' && !UND_TAGS && EL.gume) { openMenu({ el: 'gume', key: null, car: true }); return; } { const m0 = !!menu; closeMenu(); if (!m0 && G.under) G.lift(); } return; }   // (under the car: a wheel shows »Kolesa«; N20: the bare underside as anywhere else: the car down, the camera back)
     // (a head lamp on the car (Kolibri, 15. 12.: each lamp on its own): the first tap lights it and opens the lamps' menu, the second puts
     // it out and closes the menu, a third lights it again; kept for the car till another comes, Garage3D.lamp)
-    if (h.lamp != null && G.lamp) { const on = !G.lampT(h.lamp); G.lamp(h.lamp, on); if (!on) { closeMenu(); return; } }
+    if (h.lamp != null && G.lamp) { const on = !G.lampT(h.lamp); for (const i of [0, 1]) G.lamp(i, on); if (!on) { closeMenu(); return; } }   // (#1766, 19. 12.: a tap on either lamp lights or puts out both at once)
     if (h.key === 'car:hood' && h.part === 'hood' && !hoodView && !(menu && menu.part === 'hood')) {   // (N20: the bonnet up, the camera over the bay, no menu)
       closeMenu(); G.markOff(); if (G.openPart('hood') && G.bayCam(true)) { hoodView = true; return; } G.openPart(null); }
     let m = null;
