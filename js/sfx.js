@@ -1345,6 +1345,26 @@ const Sfx = (function () {
   // a car falling as a body down a slope (Padec čez rob, Core fallBody): its own step does not run, so its revs, its throttle and what was
   // under its wheels are still those of the edge it went over: its engine idles meanwhile, and no tyre or wheel of it is heard on a road
   const falls = (c) => !!(c.fall && c.fall.b);
+  // Los Caracoles: the engine's echo by the place (docs/proge/caracoles.md, Zvok): from the terrain the world draws (World's groundH, the
+  // Copernicus DEM GLO-30), how steeply the slopes rise beside the road within 600 m on either side, every 25 m, once per built world: loud under the
+  // rock wall over the river at the start and on the ladder and the traverses below the mountain, faint on the open Llano La Calavera and at Portillo
+  let caE = null;
+  function caEcho(T, W, s) {
+    if (!W || typeof W.groundH !== 'function' || !T.px) return 0.16;
+    if (!caE || caE.W !== W || caE.T !== T) {
+      const G = W.groundH, D = 25, n = Math.max(2, Math.ceil(T.len / D)), a = new Float32Array(n);
+      for (let k = 0; k < n; k++) {
+        const i = T.idx(Math.min(T.len - 0.01, k * D)), y = T.hy[i]; let m = 0;
+        for (const sd of [-1, 1]) for (let o = 40; o <= 600; o += 20) { const h = G(T.px[i] + T.nx[i] * sd * o, T.pz[i] + T.nz[i] * sd * o) - y; if (Number.isFinite(h) && h / o > m) m = h / o; }
+        a[k] = Core.sstep(0.15, 0.75, m);
+      }
+      const b = new Float32Array(n);   // (eased over ~100 m: no jumps between two samples)
+      for (let k = 0; k < n; k++) { let t = 0, c = 0; for (let j = Math.max(0, k - 2); j <= Math.min(n - 1, k + 2); j++) { t += a[j]; c++; } b[k] = t / c; }
+      caE = { W, T, b, D };
+    }
+    const f = Math.max(0, Math.min(caE.b.length - 1.001, s / caE.D)), k = Math.floor(f), u = f - k;
+    return 0.08 + 0.22 * (caE.b[k] + (caE.b[k + 1] - caE.b[k]) * u);
+  }
 
   // per-frame update
   function update(race, player, view, revInput) {
@@ -1440,7 +1460,7 @@ const Sfx = (function () {
     const pikes = !!(race && race.track && race.track.def && race.track.def.theme === 'pikes');   // (on asphalt and on the historic gravel road)
     const ech = race && race.track && race.track.def && race.track.def.echo;   // (a track's own stretches under rock walls, def.echo: [from, to (m after the start line), level])
     let ev = 0; if (ech && player.q) { const dq = player.q.s - race.track.startS; for (const z of ech) ev = Math.max(ev, z[2] * Core.sstep(z[0] - 30, z[0], dq) * (1 - Core.sstep(z[1], z[1] + 30, dq))); }
-    set(echo.send.gain, pikes ? Core.sstep(186, 198, player.roadY || 0) * 0.32 : ech ? ev : race && race.track && race.track.def && race.track.def.id === 'caracoles' ? 0.16 : race && race.track && race.track.def && race.track.def.id === 'balea' ? 0.12 : race && race.track && race.track.def && race.track.def.id === 'chapman' ? 0.1 : race && race.track && race.track.def && race.track.def.id === 'rastro' ? 0.16 * (1 - Core.sstep(338, 362, player.roadY || 0)) : 0, 0.6);   // (Chapman's Peak: off the rock cut on the mountain side, the sea on the other; Los Caracoles: off the rock walls of the ladder; Bâlea: off the glacial cirque's walls round the lake; Rio do Rastro: off the basalt wall of the Serra Geral on its hairpins, up to bend 17 (~1.344 m, roadY 334 above the old start at ~1.010 m), none on the open plateau (campos) above)
+    set(echo.send.gain, pikes ? Core.sstep(186, 198, player.roadY || 0) * 0.32 : ech ? ev : race && race.track && race.track.def && race.track.def.id === 'caracoles' ? caEcho(race.track, Wd, player.q ? player.q.s : 0) : race && race.track && race.track.def && race.track.def.id === 'balea' ? 0.12 : race && race.track && race.track.def && race.track.def.id === 'chapman' ? 0.1 : race && race.track && race.track.def && race.track.def.id === 'rastro' ? 0.16 * (1 - Core.sstep(338, 362, player.roadY || 0)) : 0, 0.6);   // (Chapman's Peak: off the rock cut on the mountain side, the sea on the other; Los Caracoles: off the rock walls of the ladder; Bâlea: off the glacial cirque's walls round the lake; Rio do Rastro: off the basalt wall of the Serra Geral on its hairpins, up to bend 17 (~1.344 m, roadY 334 above the old start at ~1.010 m), none on the open plateau (campos) above)
     { const tn = Wd && Wd.dyn && Wd.dyn.tunnel, sq = player.q ? player.q.s : -1e9;   // (in a tunnel: the ring of its walls)
       set(tun.send.gain, tn && (tn.test ? tn.test(player, 3) : tn.ranges ? tn.ranges.some(r => sq > r[0] - 3 && sq < r[1] + 3) : sq > tn.s0 - 3 && sq < tn.s1 + 3) ? 0.85 : 0, 0.08); }   // (Los Caracoles: two galleries, tn.ranges)
     set(stEcho.send.gain, 0.3 * standLevel(race && race.track, player.q ? player.q.s : -1e9), 0.12);   // (a grandstand's slap: STAND_ECHO)
