@@ -54,11 +54,12 @@ for (const seed of [2, 3]) {
     if (P.stuckT > 3 || P.wrongT > 3) r.rescue(P);
   }
   const fin = r.cars.filter(c => c.finished && geo.has(c));
+  const out = r.cars.filter(c => c.wreck && c.wreck.wl);   // (a wheel torn off = out of the race: the kit models, the heirs of the retired PICO, STREGA, VORTEX among them (O-7-21), never reach the line)
   let worst = 0; for (const c of fin) worst = Math.max(worst, Math.abs(c.finishTime - geo.get(c)));
   const byRoad = fin.slice().sort((a, b) => geo.get(a) - geo.get(b)), wrong = byRoad.filter((c, i) => c.finishPos !== i + 1).length;
   check(`race (seed ${seed}): every car's finish time its crossing of the line on the road, the finish order theirs`,
-    fin.length === r.cars.length && worst < 1e-6 && wrong === 0,
-    `${fin.length}/${r.cars.length} across, the worst ${worst.toExponential(1)} s off, ${wrong} out of order`);
+    fin.length === r.cars.length - out.length && out.every(c => !c.finished) && worst < 1e-6 && wrong === 0,
+    `${fin.length}/${r.cars.length} across (${out.length} out with a wheel off), the worst ${worst.toExponential(1)} s off, ${wrong} out of order`);
 }
 
 console.log(`\n${n - bad}/${n} OK`);

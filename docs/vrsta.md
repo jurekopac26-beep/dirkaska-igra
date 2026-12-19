@@ -14,6 +14,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Popravek rdečega `main`: zemljevid Atlas na telefonu (`atlas-telefon`, P806) | biketraveler | `popravek/atlas-telefon` | #1770 | v delu 15. 12.: tla brez šuma na piko, brez MSAA ob grobem kazalcu; lokalno razmerje 0,38 (prej 0,56), meja testa nespremenjena. |
 | Meni kamere (PR #1643): spoj z `main` | biketraveler | `meni/kamere-cd-2` | #1643 | v delu 11. 12. (prej croatiadata) |
 | Kamera pred štartom: brez uvoda tri oranžne lučke, kamera za avtom od daleč do običajne ob zeleni (uporabnik, 13. 12.) | jure.kopac26 | `claude/kamera-start-13-12` | #1747 | prevzem 14. 12., spori razrešeni |
+| Upokojitev PICO TURBO, STREGA MR, VORTEX 4WD (O-7-21) | partyslo | `avti/upokoji-3` | #1594 | v delu 18. 12.: spojen `main`, spori v testih razrešeni (nasledniki LEV S, MERJASEC V8, RIS G); čaka CI in `golden.yml`. |
 | Popravek rdečega `main` e2fa8a5: `testne-proge.test.js` (#1746 je spremenil zamrznjeni `greatalpine.test.js`); promet vozila ne na proge `test: true` | partyslo | `claude/popravek-main-greatalpine-12-13` | #1748 | v delu 13. 12. |
 | Popravek rdečega `main` 78a75f7: `greatalpine.test.js` policija (promet vozila #1649 zadržijo patrulje) | partyslo | `popravek/greatalpine-promet-12-12` | #1746 | v delu 12. 12. |
 | Popravek rdečega `main` 31063c3: `police.test.js` (promet vozila #1649 zadržijo patrulje) | partyslo | `popravek/rdec-main-12-12` | #1745 | v delu 12. 12. |
