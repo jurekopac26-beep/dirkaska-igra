@@ -1308,7 +1308,11 @@ const Core = (function () {
           }
         }
       }
-      this.rl = off;
+      this.rl = off; this._rlGeom();
+    }
+    // the racing line's points, curvature and segment lengths (from rl)
+    _rlGeom() {
+      const N = this.N, px = this.px, pz = this.pz, nx = this.nx, nz = this.nz, off = this.rl, open = this.open;
       // curvature of racing line
       const rx = new Float32Array(N), rz = new Float32Array(N);
       for (let i = 0; i < N; i++) { rx[i] = px[i] + nx[i] * off[i]; rz[i] = pz[i] + nz[i] * off[i]; }
@@ -1329,7 +1333,50 @@ const Core = (function () {
       for (let i = 0; i < N; i++) { const b = (i + 1) % N; rds[i] = Math.hypot(rx[b] - rx[i], rz[b] - rz[i]); }
       if (open) rds[N - 1] = 0;
       this.rds = rds;
-      this.gl = this.rl; this.gld = null;   // (the rubber's line: the computed one until voznjaLinija gives the track the player's)
+      if (!this.gl || this.gl === this.rl) { this.gl = this.rl; this.gld = null; }   // (the rubber's line: the computed one until voznjaLinija gives the track the player's)
+    }
+    /* (testna: Zavoj kot klasična, the /test links only, Race opts.playerCsZ: the rivals' line from the outside edge to the apex and out to the
+       outside edge again, the least curvature within the road less RLCZ.m (m from the edge): the sum of the squared second differences of
+       the line's points, by a projected gradient with Nesterov's momentum, coarse to fine; rl in place, once per track) */
+    czLine() {
+      if (this._rlCz) return; this._rlCz = true;
+      const N = this.N, px = this.px, pz = this.pz, nx = this.nx, nz = this.nz, open = this.open, wa = this.wa, off = this.rl;
+      const W = this.def.barW ? Math.min(this.w, this.def.barW + 0.9) : this.w, lim = new Float32Array(N);
+      for (let i = 0; i < N; i++) lim[i] = Math.max(0, (wa ? wa[i] : W) - RLCZ.m);
+      const solve = (st, e0, iters) => {   // (every st-th sample; e0 the start, per sample of that level)
+        const M = Math.floor((open ? N - 1 : N) / st) + (open ? 1 : 0), id = new Int32Array(M);
+        for (let k = 0; k < M; k++) id[k] = Math.min(N - 1, k * st);
+        const e = Float64Array.from(e0), y = Float64Array.from(e0), qx = new Float64Array(M), qz = new Float64Array(M), ax = new Float64Array(M), az = new Float64Array(M);
+        let t = 1;
+        for (let it = 0; it < iters; it++) {
+          for (let k = 0; k < M; k++) { const i = id[k]; qx[k] = px[i] + nx[i] * y[k]; qz[k] = pz[i] + nz[i] * y[k]; }
+          for (let k = 0; k < M; k++) {
+            if (open && (k === 0 || k === M - 1)) { ax[k] = 0; az[k] = 0; continue; }
+            const a = (k - 1 + M) % M, b = (k + 1) % M; ax[k] = qx[a] - 2 * qx[k] + qx[b]; az[k] = qz[a] - 2 * qz[k] + qz[b];
+          }
+          const t2 = (1 + Math.sqrt(1 + 4 * t * t)) / 2, mo = (t - 1) / t2;
+          for (let k = 0; k < M; k++) {
+            const i = id[k], a = (k - 1 + M) % M, b = (k + 1) % M;
+            let gx, gz;
+            if (open && (k === 0 || k === M - 1)) { gx = gz = 0; } else { gx = (open && k === 1 ? 0 : ax[a]) - 2 * ax[k] + (open && k === M - 2 ? 0 : ax[b]); gz = (open && k === 1 ? 0 : az[a]) - 2 * az[k] + (open && k === M - 2 ? 0 : az[b]); }
+            const g = 2 * (nx[i] * gx + nz[i] * gz), en = Math.max(-lim[i], Math.min(lim[i], y[k] - g / 40));
+            y[k] = en + mo * (en - e[k]); e[k] = en;
+          }
+          t = t2;
+        }
+        return { e, id, M };
+      };
+      let cur = null;
+      for (const st of RLCZ.lv) {
+        const M = Math.floor((open ? N - 1 : N) / st) + (open ? 1 : 0), e0 = new Float64Array(M);
+        if (cur) for (let k = 0; k < M; k++) {   // (from the coarser level: between its samples, linear)
+          const i = Math.min(N - 1, k * st), f = i / cur.st, k0 = Math.floor(f), k1 = open ? Math.min(cur.M - 1, k0 + 1) : (k0 + 1) % cur.M, u = f - k0;
+          e0[k] = cur.e[Math.min(cur.M - 1, k0)] * (1 - u) + cur.e[k1] * u;
+        }
+        const r = solve(st, e0, RLCZ.it); cur = { e: r.e, M: r.M, st };
+      }
+      for (let i = 0; i < N; i++) off[i] = Math.max(-lim[i], Math.min(lim[i], cur.e[i]));
+      this._rlGeom(); this._mb = null;
     }
     // the rubber's line (docs/zgumirana-linija.md): where the LOOK of the rubber goes, the layer that builds up on the road (Render) and the
     // worlds' darker band, wheel tracks and braking marks. gl, per sample as rl (m from the centre line): the player's own line, rl + the
@@ -2357,6 +2404,7 @@ const Core = (function () {
   const CZD = { k: 0.3, thr: 0.05, ceil: 0.78, eK: 0.4, eOn: 0.25 };
   // (testna: Zavoj kot klasična, off the road: by the share of the wheels on loose ground (csOf, eased in over CZO.on s) a tighter turn (w)
   // and more slide of the nose (k, the soft ceiling up to ceil); the /test links' Nova only, nvCz)
+  const RLCZ = { m: 1.2, lv: [32, 16, 8, 4, 2, 1], it: 600, sk: 1.12 };   // (testna: the rivals' line, Track.czLine: m from the edge, the levels' sample steps, iterations per level; sk the rivals' pace on it)
   const CZO = { w: 0.7, k: 0.5, ceil: 0.95, on: 0.35 };   // (testna: Zavoj kot klasična, the /test links' sliding style: more slide as the nose only, stepCS)
   const CSK = {
     aL: 1.30,          // lateral limit (g) = aL x arc.amax: kaze 2.24 .. vortex/rally 2.37 g, flat with speed (B1a)
@@ -8025,6 +8073,7 @@ const Core = (function () {
       if (track.def.rivals && opts.numAI > 0 && !opts.noPlayer && !opts.remote && !opts.champ && !opts.numSet) opts = Object.assign({}, opts, { numAI: Math.max(opts.numAI, track.def.rivals) });   // a track's own field size (def.rivals: at least that many) in a normal race; not the title-screen demo, a time trial, an online race, a championship round (its own drivers in every round) or a field the player chose (opts.numSet: the menu's Opponents, 0..100). A bigger field asked for stays (the game's Nordschleife: def.raceRivals)
       this.track = track;
       this.opts = opts;
+      if (opts.playerCsZ && track.czLine) track.czLine();   // (testna: Zavoj kot klasična, the rivals' line from the outside edge, Track.czLine)
       this.laps = opts.laps || 3;
       this.time = 0; this.state = 'grid'; this.countdown = 0;
       this.cars = []; this.debris = []; this.debrisId = 0; this.props = null; this.propBk = null; this.propSlots = null; this.propCap = null;
@@ -8060,7 +8109,7 @@ const Core = (function () {
       const aiSpecs = [];
       const spr = TX.aiSpr != null ? TX.aiSpr : opts.phys === 'nova' ? NVK.aiSpr : 1, sLo = spr === 1 ? diff[0] : diff[1] - (diff[1] - diff[0]) * spr;   // (the new physics, or the setting Tekmeci: razpon hitrosti: the field's paces closer together, NVK.aiSpr)
       for (let k = 0; k < nAI; k++) {
-        const skill = lerp(diff[1], sLo, k / Math.max(1, nAI - 1)) + (R() - 0.5) * 0.012;
+        const skill = (lerp(diff[1], sLo, k / Math.max(1, nAI - 1)) + (R() - 0.5) * 0.012) * (opts.playerCsZ ? RLCZ.sk : 1);   // (testna: quicker rivals, RLCZ.sk)
         aiSpecs.push(Object.assign({ skill, rk: k }, aiDriver(k, field ? FM : null, nAI), oneMake ? { model: oneMake } : null, opts.duelModel ? { model: opts.duelModel } : null));   // (a formula race: the same drivers, in formulas; the drag race: its rival's vehicle, opts.duelModel)
       }
       // a field with semi-trailers (model.trailer: the TITAN CISTERNA): the grid's slots further apart, a rig's tail clear of the nose of the car
