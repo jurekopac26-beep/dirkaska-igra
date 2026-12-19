@@ -2114,3 +2114,14 @@ path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; 
 .k-ccard { min-height: 172px; }
 .k-ccard > .kcc-tx > b { font-size: 38px; line-height: 1.05; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .k-ccard > .chip.lk { background: rgba(8, 18, 34, .88); color: #c9d3e6; border-color: rgba(255, 255, 255, .25); }
+/* (19. 12., the user) cars close together, all the letters bigger */
+.k-ccard { min-height: 196px; }
+.k-ccard .kcc-cars { gap: 0; }
+.k-ccard .kcc-tx { right: 12px; top: 12px; gap: 5px; }
+.k-ccard > .kcc-tx > b { font-size: 46px; }
+.k-ccard .kcc-fl img { width: 24px; height: 16px; }
+.k-ccard .kcc-fl small { font-size: 14px; }
+.k-ccard > .kcc-tx > small { font-size: 15px; }
+.k-ccard .kcc-avt { font-size: 14px; padding: 4px 9px; top: 10px; }
+.k-ccard > .chip { top: 98px; font-size: 14px; padding: 4px 10px; }
+.k-ccard > .chip svg { width: 13px; height: 13px; }
