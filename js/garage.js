@@ -652,9 +652,7 @@
     if (m.sel) m.tab = m.sel[0];
     G.markOff(); G.ghostOff(); menu = null; G.openPart(null); openMenu(m);
     if (menu && m.part) G.openPart(m.part);
-    if (menu && (m.el === 'gume' || m.el === 'platisca')) G.tyreCam();   // (the tyres: the camera before the car, all four seen; A4, maketa korak 7f)
-    else if (menu && m.car && m.el === 'krilo') G.wingCam();   // (the wing: the camera behind the car, from afar; sp3, 15. 12.)
-    else G.bayCam(!!(menu && m.part === 'hood'));
+    G.bayCam(!!(menu && m.part === 'hood'));   // (#1766: a part's tap leaves the camera where it is; only the bonnet (and the lift) move it; tyres and wing no longer)
     hoodView = !!(menu && m.part === 'hood');   // (into the bay with the bonnet up, home again otherwise)
   }
   /* ---------------- e1 and f1 (Matej 27. 11. 2026, #1068): two cars side by side (the car »Za to progo« went, Matej 16. 12.) ----------------

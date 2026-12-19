@@ -177,7 +177,7 @@ try {
     const d = Math.hypot(go.log[0].tip[0] - 1.4, go.log[0].tip[1] - 1.2, go.log[0].tip[2] + 0.3);
     T.check('an arm to a point over the bonnet (its pad there, ' + d.toFixed(3) + ' m off), back to its rest; never out of the ring (|x| <= 2.7, |z| <= 2.1, with the shift of the table, TTD 1.4)', d < 0.01 && go.parked && r.ax <= 2.701 + Math.sin(0.3) * 1.4 && r.az <= 2.081 + Math.cos(0.3) * 1.4, JSON.stringify({ go, r }));
   }
-  // 1b. the camera: dragged left or right it goes round the car; up and down, the wheel, a pinch: nothing (no zoom, the height stays)
+  // 1b. the camera: dragged left or right it goes round the car; up and down, the wheel, a pinch: nothing (no zoom (#1766), the height stays)
   if (DEL === 1) {
     const box = await page.evaluate(() => { const r = document.getElementById('g-gl').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
     const cam = () => page.evaluate(() => { __garage.advance(1); const p = Garage3D.camera.position, R = Garage3D._dbg.rig; return { x: p.x, y: p.y, z: p.z, d: Math.hypot(p.x - R.tx, p.z - R.tz) }; });   // (its distance from the point it goes round)
@@ -186,11 +186,10 @@ try {
     const c0 = await cam();
     await drag(0, 120);
     const c1 = await cam(), same = Math.hypot(c1.x - c0.x, c1.z - c0.z) < 0.02 && Math.abs(c1.y - c0.y) < 0.03;
-    await page.mouse.move(box.x, box.y); await page.mouse.wheel(0, 600); const cw = await cam(), further = cw.d > c0.d + 0.5;   // (the wheel: further (the zoom, 8d))
-    await page.evaluate(() => { Garage3D._dbg.zoom = 1; });
+    await page.mouse.move(box.x, box.y); await page.mouse.wheel(0, 600); const cw = await cam(), further = Math.abs(cw.d - c0.d) < 0.03;   // (the wheel: nothing (no zoom, 8d))
     await drag(-30, 20); await page.mouse.move(box.x, box.y); await page.mouse.wheel(50, 0);
     const c2 = await cam(), round = Math.hypot(c2.x - c0.x, c2.z - c0.z) > 1 && Math.abs(c2.y - c0.y) < 0.03 && Math.abs(c2.d - c0.d) < 0.03;
-    T.check('the camera: a drag up and down does nothing, the wheel takes it further; left and right (a drag, a sideways scroll) it goes round, its height and distance kept', same && further && round, JSON.stringify({ c0, c1, cw, c2 }));
+    T.check('the camera: a drag up and down does nothing, nor the wheel (no zoom); left and right (a drag, a sideways scroll) it goes round, its height and distance kept', same && further && round, JSON.stringify({ c0, c1, cw, c2 }));
     // round to behind the car: out beyond the back wall, as far as ever (it never comes closer); the back wall's things stepped aside
     await drag(-180, 0); await drag(-180, 0);
     const c3 = await cam(), back = await page.evaluate(() => ({ hidden: !Garage3D._dbg.WALLS.back.root.visible, front: Garage3D._dbg.WALLS.front.root.visible }));
@@ -532,10 +531,10 @@ try {
     // (a part of the car tapped (#382 A, the coordination 15. 12.): the door opens, the door alone bright, the rest of the car and the
     // floor in the dark veil, a tap elsewhere shuts it; the wing: the wing alone bright, the camera straight behind the car and near;
     // the tyres: all four wheels 15 cm out, bright)
-    { const hit = (m) => page.evaluate(async (m) => { const G = __garage.G, p = G.pick; G.pick = () => m; try { __garage.onTap(0, 0); } finally { G.pick = p; }
+    { const hit = (m) => page.evaluate(async (m) => { const G = __garage.G, p = G.pick, c0 = Garage3D.camera.position.clone(); G.pick = () => m; try { __garage.onTap(0, 0); } finally { G.pick = p; }
         for (let i = 0; i < 16; i++) { __garage.advance(0.25); await new Promise(r => setTimeout(r, 0)); }
         const D = Garage3D._dbg, o = Garage3D.opened, r = D.rig, dy = Math.atan2(Math.sin(r.yaw - D.carYaw), Math.cos(r.yaw - D.carYaw));
-        return { menu: __garage.menu ? __garage.menu.el : null, open: o ? { name: o.name, k: +o.k.toFixed(2) } : null, dim: D.dim, d: D.dimOnly, cam: { dy: +dy.toFixed(3), dist: +r.dist.toFixed(2), on: Garage3D.bayCamOn } }; }, m);
+        return { menu: __garage.menu ? __garage.menu.el : null, open: o ? { name: o.name, k: +o.k.toFixed(2) } : null, dim: D.dim, d: D.dimOnly, cam: { dy: +dy.toFixed(3), dist: +r.dist.toFixed(2), on: Garage3D.bayCamOn, mv: +Garage3D.camera.position.distanceTo(c0).toFixed(3) } }; }, m);
       // (»Skrij neprikazljive« 17. 12.: the Merjasec draws no door and no tyre of the garage's (no mounts.vrata / gume): their tap no menu,
       // »… tega dela nima«; a mount added (as #1077 will), the menus there by themselves, the checks below as before)
       const nd = await hit({ key: 'car:door', part: 'doorR' }), ndT = await page.evaluate(() => document.getElementById('g-toast').textContent);
@@ -549,12 +548,12 @@ try {
       const fl = await hit(null);
       T.check('a tap elsewhere: the door shut, no menu, no veil', !fl.menu && (!fl.open || fl.open.k < 0.05) && !fl.dim, JSON.stringify(fl));
       const wg = await hit({ key: 'car:el', el: 'krilo' });
-      T.check('the wing tapped: the wing alone bright (the body dark, no door, no wheel), the camera straight behind the car (within 0.03 rad) and near (under 7 m), the wing\'s menu',
-        wg.menu === 'krilo' && wg.dim && wg.d.k === 0 && wg.d.aero && wg.d.body[0] === false && wg.d.body[1] === true && !wg.d.wheels && !wg.d.lit.some(n => /^door/.test(n)) && Math.abs(wg.cam.dy) < 0.03 && wg.cam.dist < 7 && wg.cam.on, JSON.stringify(wg));
+      T.check('the wing tapped: the wing alone bright (the body dark, no door, no wheel), the camera where it was (#1766: a part\'s tap moves it not), the wing\'s menu',
+        wg.menu === 'krilo' && wg.dim && wg.d.k === 0 && wg.d.aero && wg.d.body[0] === false && wg.d.body[1] === true && !wg.d.wheels && !wg.d.lit.some(n => /^door/.test(n)) && wg.cam.mv < 0.02 && !wg.cam.on, JSON.stringify(wg));
       await page.evaluate(() => __garage.closeMenu()); await run();
       const wh = await hit({ key: 'car:wheel' }), out = await page.evaluate(() => Garage3D._dbg.wheelsOut);
-      T.check('the tyres tapped: the four wheels 15 cm out of the car, the wheels alone bright, the body dark',
-        wh.dim && wh.d.k === 0 && wh.d.wheels && wh.d.body[0] === false && !wh.d.aero && out.length === 4 && out.every(v => Math.abs(v - 0.15) < 0.005), JSON.stringify({ wh, out }));
+      T.check('the tyres tapped: the four wheels 15 cm out of the car, the wheels alone bright, the body dark, the camera where it was (#1766)',
+        wh.cam.mv < 0.02 && !wh.cam.on && wh.dim && wh.d.k === 0 && wh.d.wheels && wh.d.body[0] === false && !wh.d.aero && out.length === 4 && out.every(v => Math.abs(v - 0.15) < 0.005), JSON.stringify({ wh, out }));
       await page.evaluate(() => __garage.closeMenu()); await run();
       await page.evaluate(k => { const mt = Core.MODELS.find(m => m.id === 'merjasec').def.mounts; for (const e of Object.keys(mt)) if (!k.includes(e)) delete mt[e]; }, mt0); }
     await page.evaluate(k => { __garage.closeMenu(); __garage.S.cars.merjasec = JSON.parse(k); __garage.pickCar('muscle'); }, mj0); await run();
@@ -869,15 +868,15 @@ try {
     T.check('lying down (640 × 360, 915 × 412): the regal under the buttons at the top, the car whole, the maquettes, SERVICE, the colour circles and the drawers over the cars\' buttons (their names in them); the guide\'s rings round the buttons for the other cars, its bubble beside them; a menu at the bottom where it opens', R.every(x => x.ok), JSON.stringify(R));
   }
 
-  // 8d. the zoom (the user's wish, 30. 10.): the mouse's wheel nearer and further, within its bounds (the cabinet still seen, the room's
-  // walls stepping aside); two fingers apart: nearer, no tap
+  // 8d. no zoom (the user's wish, #1766, 19. 12.; it replaces 30. 10.): the mouse's wheel up and down, two fingers apart: the camera's
+  // distance stays (the zoom 1), and no tap
   if (DEL === 3) {
     const z = await page.evaluate(() => { const c = document.getElementById('g-gl'), D = Garage3D._dbg, w = (dy) => c.dispatchEvent(new WheelEvent('wheel', { deltaY: dy, bubbles: true, cancelable: true }));
       for (let i = 0; i < 20; i++) w(-300); const near = D.zoom; for (let i = 0; i < 40; i++) w(300); const far = D.zoom;
       const pe = (t, id, x) => c.dispatchEvent(new PointerEvent(t, { pointerId: id, clientX: x, clientY: 400, bubbles: true, isPrimary: id === 11 }));
       D.zoom = 1; pe('pointerdown', 11, 150); pe('pointerdown', 12, 250); pe('pointermove', 12, 330); pe('pointerup', 12, 330); pe('pointerup', 11, 150);
       const pinch = D.zoom, menu = !!__garage.menu; D.zoom = 1; return { near, far, pinch, menu, Z: D.ZOOM }; });
-    T.check('the zoom: the wheel nearer and further within its bounds (' + z.Z.join('–') + '); two fingers apart nearer, no tap', z.near === z.Z[0] && z.far === z.Z[1] && z.pinch < 1 && !z.menu, JSON.stringify(z));
+    T.check('no zoom: the wheel up and down and two fingers apart leave the camera\'s distance (zoom 1), no tap', z.near === 1 && z.far === 1 && z.pinch === 1 && !z.menu, JSON.stringify(z));
   }
 
   T.check('no page errors', !errors.length, errors.slice(0, 5).join(' | '));
