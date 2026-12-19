@@ -2108,3 +2108,6 @@ path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; 
 .k-ccard .kcc-tx { top: 12px; gap: 4px; }
 .k-ccard .kcc-tx .kcc-fl { position: static; }
 .k-ccard > .chip { position: absolute; right: 12px; bottom: 14px; }
+.k-ccard .kcc-cars { gap: 6px; max-width: none; }
+.k-ccard .kcc-cars .kcar + .kcar { margin-left: 0; }
+.k-ccard > .chip { bottom: auto; top: 40px; }
