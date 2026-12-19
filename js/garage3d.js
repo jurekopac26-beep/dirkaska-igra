@@ -6134,9 +6134,10 @@ const Garage3D = (function () {
   const swapQ = [];
   let swapT = -1e9;   // (P864, 17. 12.: the last tap's time: the cars' pictures wait while the taps come quick (Garage3D.swapping))
   function swap(spec) {
-    swapT = performance.now(); const e = { spec, seq: 0, p: null }; swapQ.push(e); wingTo(spec.color);
+    swapT = performance.now(); if (busy && !swapQ.length && !(cur && cur.vx)) speed = 14;   // (19. 12., uporabnik: »avto predolgo rabi, da spelje; takoj hitro naj spelje, ko zamenjam avto«: a show playing runs to its end at once)
+    const e = { spec, seq: 0, p: null }; swapQ.push(e); wingTo(spec.color);
     e.p = play(function* () {
-      const spec = e.spec, more = () => swapQ.length > 0 && swapQ[0].seq === e.seq + 1; swapQ.splice(swapQ.indexOf(e), 1); svcStop(); openShut();
+      const spec = e.spec, more = () => swapQ.length > 0 && swapQ[0].seq === e.seq + 1; swapQ.splice(swapQ.indexOf(e), 1); speed = 1; svcStop(); openShut();
       if (cur && cur.M === spec.M && cur.spec.color === spec.color && stripeK(cur.spec) === stripeK(spec) && deliKey(cur.spec) === deliKey(spec)) {   // (again: shown as it is now)
         if (cur.vx) { const cv = cur, xa = cv.root.position.x, Tr = Math.max(0.15, 2.2 * -xa / cv.vx); cv.vx = 0;   // (still rolling in: it stops on the table after all)
           yield* tween(Tr, (k, u) => { const x = xa * Math.pow(1 - u, 2.2); cv.spin += (x - cv.root.position.x) / cv.M.rw; cv.root.position.x = x; });
@@ -6148,8 +6149,8 @@ const Garage3D = (function () {
       let wIn = LN.obs ? laneWay(nw, -1) : undefined;   // (a wide one's way in: in the frame it is made in, when the lane's fixtures are measured)
       // away at once: the car pulls out the instant the arrow is tapped, the camera easing home (the lift is down and its arms stowed:
       // every show ends so; after one cut short the robots park first (what they hold back on the car), then the car comes down)
-      if (!run && !fxParked()) yield* fxPark(0.8);   // (the robots parked: their tools in their nests, folded over their carriages)
-      if (!run && (lift > 1e-3 || LIFT.on || LIFT.s > 1e-3)) yield* liftDown(old, false);
+      if (!run && !fxParked()) yield* fxPark(0.25);   // (the robots parked: their tools in their nests, folded over their carriages)
+      if (!run && (lift > 1e-3 || LIFT.on || LIFT.s > 1e-3)) yield* liftDown(old, false, 0.35);
       // (a wide car's way round the lane's fixtures (none: straight), the stands it cannot go round stepped aside while it passes)
       const wOut = run ? null : laneWay(old, 1), aside = (w, on) => { if (w) for (const k of w.fade) FREE[k].away = on; }; if (wIn === undefined) wIn = laneWay(nw, -1);
       // (uporabnik 15. 12.: »takoj ko klikneš na naslednji avto, avto prižge luči in tako spelje; že takoj ko je speljal, od zadaj prihaja
@@ -6162,7 +6163,7 @@ const Garage3D = (function () {
       // the new one's nose all the way: the old one pulls away as hard as that takes (accN, from where it is and as fast as it goes now:
       // xa, va) while the new one comes in, then rolls on at that speed; the new one from further back (D) only behind one still far back)
       const T = 0.6, gap = old ? clamp(old.bb.max.x - old.bb.min.x, 3.4, 5) : 0, xa = old ? old.root.position.x : 0, va = run ? old.vx : 0;
-      const off = old ? gap + nw.bb.max.x - old.bb.min.x : 0, acc0 = old ? 7 + (old.M.kw || 250) / 110 : 0;
+      const off = old ? gap + nw.bb.max.x - old.bb.min.x : 0, acc0 = old ? 10 + (old.M.kw || 250) / 70 : 0;   // (19. 12.: off harder, at once)
       // (the new one from further back (D) while keeping ahead of it would take more than a car can pull away with: one still rolling in, slower than the new one comes)
       const need = (D, T) => { let a = 0; for (let t = 1 / 60; t <= T; t += 1 / 120) a = Math.max(a, (off - D * Math.pow(1 - t / T, 2.2) - xa - va * t) / (0.5 * t * t)); return a; };
       let D = Math.max(15, off - xa + 0.05), accN = old ? need(D, T) : 0; while (old && run && accN > 130 && D < 45) { D += 1; accN = need(D, T); }
