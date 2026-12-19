@@ -66,6 +66,12 @@ const view = (p) => ev(p, `const t = root.querySelector('.wtab'), rs = t ? [...t
 const click = (page, act) => page.click(`[data-act="${act}"] >> visible=true`);
 const ready = (page) => page.waitForFunction(() => window.Menu && Menu.ready && document.getElementById('menu-host').shadowRoot.querySelector('#s-title'), null, { timeout: 60000 });
 const S = (page) => page.evaluate(() => ({ st: Svet.state(), q: Svet.queue() }));
+// Single race's modes are behind NEUPORABNO since 14. 12. 2026 (as modes() in menu-lib.mjs): its sheet, the modes, then Time trial
+const trial = async (page) => {
+  await click(page, 'nu'); await page.click('.izb-sheet.nu [data-act="modes"]');
+  await page.waitForFunction(() => { const d = Menu.debug(); return d.screen === 'title' && d.titleSub === 'single' && !document.getElementById('menu-host').shadowRoot.querySelector('.izb-sheet') && !MenuIzbor.nazaj.busy(); }, null, { timeout: 15000 });
+  await click(page, 'mode:trial');
+};
 const until = async (page, fn, arg, ms = 15000) => page.waitForFunction(fn, arg, { timeout: ms }).then(() => true).catch(() => false);
 
 try {
@@ -73,7 +79,7 @@ try {
   const pa = A.page; await route(pa);
   pa.on('dialog', d => d.accept());
   await ready(pa);
-  await click(pa, 'single'); await click(pa, 'mode:trial');
+  await trial(pa);
   const n0 = await pa.evaluate(() => Menu.debug().list.length);
   for (let k = 0; k < n0; k++) { if (await pa.evaluate(() => { const d = Menu.debug(); return d.list[d.trackIdx]; }) === 'pikes') break; await click(pa, 'track:1'); }
   await click(pa, 'cam:4'); await pa.waitForTimeout(400);
@@ -147,7 +153,7 @@ try {
   const B = await openGame(browser, srv.base + '/index.html', { name: 'Megla', intro: 2 }, { width: 360, height: 640 }, { menu: true });
   const pb = B.page; await route(pb); await ready(pb);
   await pb.evaluate((u) => { Svet.CFG.url = u; Svet.join(); }, URL0);
-  await click(pb, 'single'); await click(pb, 'mode:trial');
+  await trial(pb);
   for (let k = 0; k < n0; k++) { if (await pb.evaluate(() => { const d = Menu.debug(); return d.list[d.trackIdx]; }) === 'pikes') break; await click(pb, 'track:1'); }
   await click(pb, 'cam:4'); await pb.waitForTimeout(300);
   await ev(pb, 'root.querySelector(\'[data-act="ftab:w"]\').click();');
