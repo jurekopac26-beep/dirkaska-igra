@@ -869,7 +869,10 @@
   function resize() { const st = $('g-stage'), r = st.getBoundingClientRect(); fitNames();
     const a = $('g-track').getBoundingClientRect(), b = $('g-prev').getBoundingClientRect();
     G.resize(r.width, r.height, Math.min(window.devicePixelRatio || 1, 2));
-    let top = a.bottom - r.top; G.fitShift(top, b.top - r.top); UFREE.top = top; UFREE.bot = b.top - r.top;
+    // (19. 12., odločitev B »Trak ostane«: the MOCKUP row stays, the picture fitted as without it (the garage as big; the row and the
+    // buttons under it over the regal's top))
+    const dm = $('g-demo'), dh = dm && !dm.classList.contains('off') ? dm.getBoundingClientRect().height : 0;
+    let top = a.bottom - r.top - dh; G.fitShift(top, b.top - r.top); UFREE.top = top + dh; UFREE.bot = b.top - r.top;
   }
 
 
