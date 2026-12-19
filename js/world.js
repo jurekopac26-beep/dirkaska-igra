@@ -3996,10 +3996,20 @@ const World = (function () {
     mat.customProgramCacheKey = () => 'tuftWind';
     return mat;
   }
+  // MAKETA (?grbine): the bumps' height, shared by the strip (grbine), the clumps and flowers on it (verge: stood on top, not buried) and the cars' bodies (Render)
+  const GRB = {
+    A: 0.3,   // the highest bump, m
+    on: () => typeof location !== 'undefined' && /[?&]grbine/.test(location.search) && !!T.def && ['spa', 'kildare'].includes(T.def.id),
+    vn(x, z) { const i = Math.floor(x), j = Math.floor(z), fx = x - i, fz = z - j, sx = fx * fx * (3 - 2 * fx), sz = fz * fz * (3 - 2 * fz);
+      return lerp(lerp(crH(i, j, 51), crH(i + 1, j, 51), sx), lerp(crH(i, j + 1, 51), crH(i + 1, j + 1, 51), sx), sz); },
+    bump: (x, z) => { const n = GRB.vn(x / 1.1, z / 1.1) * 0.65 + GRB.vn(x / 0.4 + 7.3, z / 0.4 + 3.1) * 0.35; return clamp((n - 0.22) / 0.56, 0, 1); },
+    fade: (e) => clamp((e - 0.4) / 0.5, 0, 1) * clamp((3.6 - e) / 0.6, 0, 1),   // (e: m past the asphalt's edge; the strip 0.4-3.6 m)
+    h: (x, z, e) => { const f = GRB.fade(e); return f > 0 ? GRB.A * GRB.bump(x, z) * f : 0; },
+  };
   function verge(o) {
     if (T.open || ['city', 'monaco', 'newcastle'].includes(THEME)) return;
     const mat = tuftWindMat(o.dyn.wind || (o.dyn.wind = { value: 0 }));
-    const tu = new IChunks(tuftGeo(false), mat, 160), fl = new IChunks(tuftGeo(true), mat, 160), q = {}, gH = o.groundH;
+    const tu = new IChunks(tuftGeo(false), mat, 160), fl = new IChunks(tuftGeo(true), mat, 160), q = {}, gH = o.groundH, grb = GRB.on();
     // the lawn's colour under a clump: the ground mesh's vertex colour there (the default builder's grid) or the corridor builder's, times the grass picture's
     let gm = null; o.root.traverse(m => { if (!gm && m.isMesh && m.material && !Array.isArray(m.material) && m.material.userData.grassLook) gm = m.material; });
     const avg = texAvg(gm && gm.map), mc = gm ? gm.color : { r: 1, g: 1, b: 1 }, G = o.gGrid, gc = o.ground && o.ground.geometry && o.ground.geometry.attributes.color, TL = o.lawn || LAWN[THEME] || [1, 1, 1];   // (a corridor builder's ground is a group: its lawn TL)
@@ -4019,9 +4029,9 @@ const World = (function () {
       if (d1 < d0 + 0.3) continue;
       const d = d0 + (d1 - d0) * Math.pow(crH(s, side, 6), 1.6), x = T.px[i] + T.nx[i] * d * side, z = T.pz[i] + T.nz[i] * d * side;
       if (T.surface(T.query(x, z, i, q)) !== 2 || pitRoadAt(x, z, 1) || (ck && onRoad(x, z))) continue;   // (on the grass only: not on the gravel, the run-off, the paths; its blades not over the pit road's junctions or an access road's strip)
-      const y = (gH ? gH(x, z) : (T.hasElev && T.hy ? T.hy[i] : 0)) - 0.02, u = crH(x, z, 7), g = 0.9 + 0.2 * crH(x, z, 8), lc = lawn(x, z);
+      const y = (gH ? gH(x, z) : (T.hasElev && T.hy ? T.hy[i] : 0)) - 0.02 + (grb ? 0.05 + GRB.h(x, z, d - T.w) : 0), u = crH(x, z, 7), g = 0.9 + 0.2 * crH(x, z, 8), lc = lawn(x, z);
       tu.add(x, y, z, u * 26, 0.9 + 0.8 * crH(x, z, 9), 0.34 + 0.3 * crH(x, z, 10), [lc[0] * g, lc[1] * g, lc[2] * g]);
-      if (u < 0.2) { const f = 0.85 + 0.15 * crH(x, z, 11); fl.add(x + 0.2, y, z - 0.1, u * 41, 0.8 + 0.3 * crH(x, z, 12), 0.5 + 0.2 * crH(x, z, 13), [f, f, f]); }
+      if (u < 0.2) { const f = 0.85 + 0.15 * crH(x, z, 11); fl.add(x + 0.2, y + (grb ? GRB.h(x + 0.2, z - 0.1, d - T.w) - GRB.h(x, z, d - T.w) : 0), z - 0.1, u * 41, 0.8 + 0.3 * crH(x, z, 12), 0.5 + 0.2 * crH(x, z, 13), [f, f, f]); }
     }
     const grp = new THREE.Group(); grp.name = 'verge'; o.root.add(grp);
     const n1 = tu.addTo(grp, false); grp.traverse(m => { if (m.isInstancedMesh && m.instanceColor) m.instanceColor.ground = true; });   // (the seasons paint the clumps as grass: straw in the autumn, not red leaves)
@@ -4030,13 +4040,11 @@ const World = (function () {
   // MAKETA (grafika/trava-grbine, samo za slike, ne za main): vidne grbine v travi ob robu asfalta, 0,4-3,5 m od roba, Spa in Kildare,
   // samo z ?grbine v naslovu; samo videz (fizika vozi po svojih tleh, ne po tej plasti)
   function grbine(o) {
-    if (typeof location === 'undefined' || !/[?&]grbine/.test(location.search) || !T.def || !['spa', 'kildare'].includes(T.def.id)) return;
+    if (!GRB.on()) { globalThis.GRBINE = null; return; } GRB.w = T.w; globalThis.GRBINE = GRB;   // (the cars' bodies ride the same bumps: Render, carPose)
     let gm = null; o.root.traverse(m => { if (!gm && m.isMesh && m.material && !Array.isArray(m.material) && m.material.userData.grassLook) gm = m.material; });
     if (!gm) return;
     const gH = o.groundH, q = {}, L = T.len, ds = 0.5, dd = 0.25, a0 = 0.4, a1 = 3.6, nl = Math.round((a1 - a0) / dd);
-    const vn = (x, z) => { const i = Math.floor(x), j = Math.floor(z), fx = x - i, fz = z - j, sx = fx * fx * (3 - 2 * fx), sz = fz * fz * (3 - 2 * fz);
-      const a = crH(i, j, 51), b = crH(i + 1, j, 51), c = crH(i, j + 1, 51), d = crH(i + 1, j + 1, 51); return lerp(lerp(a, b, sx), lerp(c, d, sx), sz); };
-    const bump = (x, z) => { const n = vn(x / 0.8, z / 0.8) * 0.6 + vn(x / 0.3 + 7.3, z / 0.3 + 3.1) * 0.4; return clamp((n - 0.25) / 0.6, 0, 1); };
+    const bump = GRB.bump;
     const grp = new THREE.Group(); grp.name = 'grbine';
     const SH = new Map(), shk = (x, z) => Math.floor(x) * 73856093 ^ Math.floor(z) * 19349663;   // (the grass strips that lie over the ground by the road: their vertices' heights, by the metre)
     o.root.updateMatrixWorld(true); const vv = new THREE.Vector3();
@@ -4060,8 +4068,8 @@ const World = (function () {
       const idx = [];
       for (let a = 0; a <= ns; a++) for (let b = 0; b <= nl; b++) { const k = a * W + b;   // the bump only where it and its neighbours are grass; its height fades in from the asphalt's edge
         let all = ok[k]; for (let da = -1; da <= 1 && all; da++) for (let db = -1; db <= 1; db++) { const aa = a + da, bb = b + db; if (aa < 0 || aa > ns || bb < 0 || bb > nl) continue; if (!ok[aa * W + bb]) { all = 0; break; } }
-        const fade = clamp((b * dd) / 0.5, 0, 1) * clamp((nl - b) * dd / 0.6, 0, 1), bv = all ? bump(P[k * 3], P[k * 3 + 2]) * fade : 0, h = 0.18 * bv;
-        P[k * 3 + 1] += 0.03 + h; const sh = all ? lerp(1, 0.7 + 0.5 * bv, fade) : 1; C[k * 3] *= sh; C[k * 3 + 1] *= sh; C[k * 3 + 2] *= sh;
+        const fade = GRB.fade(a0 + b * dd), bv = all ? bump(P[k * 3], P[k * 3 + 2]) * fade : 0, h = GRB.A * bv;
+        P[k * 3 + 1] += 0.03 + h; const sh = all ? lerp(1, 0.62 + 0.6 * bv, fade) : 1; C[k * 3] *= sh; C[k * 3 + 1] *= sh; C[k * 3 + 2] *= sh;
         if (a < ns && b < nl && ok[k] && ok[k + 1] && ok[k + W] && ok[k + W + 1]) { if (side < 0) idx.push(k, k + W, k + 1, k + 1, k + W, k + W + 1); else idx.push(k, k + 1, k + W, k + 1, k + W + 1, k + W); } }
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.BufferAttribute(UV, 2)); g.setAttribute('color', new THREE.BufferAttribute(C, 3));
       g.setIndex(idx); g.computeVertexNormals(); g.computeBoundingSphere();
