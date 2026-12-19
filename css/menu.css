@@ -285,6 +285,13 @@ svg { display: block; }
 .k-ccard.osvojen { border-color: rgba(255, 198, 41, .6); }
 .k-ccard.zaklenjen { filter: saturate(.55); }
 .k-ccard.zaklenjen .kcc-tx > small { color: var(--muted); }
+/* (19. 12., the user: option 1, maketa c1) cars per event: the row above the class cups, a pill on each card */
+.kp-leg { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; margin: 0 0 10px; padding: 7px 10px; border-radius: 10px; background: #172038; font: 700 11px/1.3 var(--f-ui); color: var(--lav); }
+.kp-leg b { color: #fff; }
+.k-ccard .kcc-avt, .kv-avt { position: absolute; z-index: 2; right: 12px; top: 10px; padding: 3px 7px; border-radius: 7px; background: #2b6cf0; color: #fff; font: 800 11px/1.2 var(--f-ui); pointer-events: none; }
+.k-ccard { min-height: 164px; }
+.k-ccard .kcc-cars { top: 34px; }
+.k-ccard .kcc-cars img { max-height: 44px; object-fit: contain; }
 .kg-row { display: flex; flex-wrap: wrap; gap: 5px; padding: 0 2px 4px; }
 .kg { display: inline-flex; align-items: center; gap: 4px; font: 700 italic 11px/1 var(--f-ui); padding: 4px 7px; border-radius: 5px; background: rgba(255, 255, 255, .08); color: var(--muted); }
 .kg svg { width: 11px; height: 11px; }
@@ -2047,3 +2054,18 @@ path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; 
 .kv-bigl svg { width: 20px; height: 22px; }
 .kv-go svg [fill^="url"] { fill: currentColor; }
 .kv-go svg [stroke^="url"] { stroke: currentColor; }
+
+/* (19. 12., the user: option 1 for every card of the career, maketa r1) dark left with flags and a car, the corner fading in on the right;
+   the car sits between the flags and the name, never over the name or the weather */
+.kv-card.n1 { height: 262px; background: #121a2a; }
+.kv-card.n1 .kv-art { left: auto; width: 64%; background-position: center; background-size: cover; }
+.kv-card.n1.hi .kv-art { background-position: center; background-size: cover; }
+.kv-card.n1 .kv-fade { top: 0; height: auto; background: linear-gradient(90deg, #121a2a 0%, #121a2a 38%, rgba(18, 26, 42, .75) 54%, rgba(18, 26, 42, .2) 76%, rgba(18, 26, 42, 0) 92%), linear-gradient(0deg, rgba(18, 26, 42, .85) 0%, rgba(18, 26, 42, 0) 45%); }
+.kv-card.n1 .kv-car { position: absolute; z-index: 2; left: 10px; top: 72px; width: 118px; max-height: 66px; object-fit: contain; filter: drop-shadow(0 4px 5px rgba(0, 0, 0, .6)); pointer-events: none; }
+.kv-card.n1.lkd .kv-car { filter: grayscale(.9) brightness(.55); }
+.kv-card.n1 .kv-avt { top: 60px; }
+.kv-card.n1 .kv-prz { top: 86px; }
+.kv-card.n1 .kv-min { top: 116px; }
+.kv-card.n1 .kv-btm { bottom: 72px; }
+.kv-card.n1 .kv-go { height: 50px; bottom: 12px; }
+.kv-card.n1 .kv-bigl { display: none; }   /* (the trophy's corner shows the lock already) */

@@ -1498,7 +1498,7 @@
     const zs = Math.min(3, r.zvezdice | 0), stars = [0, 1, 2].map(i => '<i' + (i < zs ? ' class="on"' : '') + '>★</i>').join('');
     const chip = lk ? '<em class="chip lk">' + I.lock('currentColor') + 'LOCKED</em>' : '<em class="chip gold">' + (r.best ? 'BEST P' + r.best : 'OPEN') + '</em>';
     return '<div class="k-cls"><button class="k-ccard ' + r.stanje + '" data-act="kcup:' + esc(r.id) + '"' + (lk ? ' aria-disabled="true"' : '') + '><span class="kcc-bg" aria-hidden="true">' + bg + '</span>' +
-      '<span class="kcc-big" aria-hidden="true">' + esc(cls.toUpperCase()) + '</span><span class="kcc-cars" aria-hidden="true">' + cars + '</span>' +
+      '<span class="kcc-big" aria-hidden="true">' + esc(cls.toUpperCase()) + '</span><span class="kcc-cars" aria-hidden="true">' + cars + '</span><span class="kcc-avt">4 avti</span>' +
       '<span class="kcc-tx"><span class="kcc-fl">' + flags + '<small>' + (r.km ? num(Math.round(r.km)) + ' km · ' : '') + r.tracks.length + ' races</small></span><b>' + esc(cls) + '</b>' +
       '<small>Class cup · Stage ' + (r.stopnja | 0) + ' · <span class="kcc-st">' + stars + '</span></small></span>' + chip + '</button>' +
       '<div class="kg-row">' + (lk ? '<span class="kg lk">Buy a car of this class</span>' : goals) + '</div></div>';
@@ -1510,7 +1510,7 @@
     h += '<div class="kp-prog"><b>STAGE ' + v.stopnja + ' OF ' + v.stopenj + ' · ' + esc(kStName(v, v.stopnja).toUpperCase()) + '</b><span class="bar"><b style="width:' + kPct(p.done, p.need) + '%"></b></span><small>' + esc(kNext(v)) + '</small></div>';
     h += '<div class="kp-tabs" role="tablist">' + v.stopnje.map(s => '<button role="tab" aria-selected="' + (s.n === n) + '" class="' + (s.odprta ? '' : 'lk') + '" data-act="kstage:' + s.n + '">' + (s.odprta ? '<i>' + s.n + '</i>' : I.lock('currentColor')) + '<span>' + esc(s.en.name) + '</span></button>').join('') + '</div>';
     h += '<div class="kp-list">' + (st.odprta ? '' : '<p class="kp-note">Finish ' + (p.need || 3) + ' cups of ' + esc(kStName(v, n - 1)) + ' in the top three to open this stage.</p>') + st.pokali.map(kCupRow).join('') + '</div>';
-    h += '<h3>Class cups</h3><p class="kp-note">One cup for each class of car, in a car of that class.</p><div class="kp-list">' + v.razredi.map(kClassRow).join('') + '</div>';
+    h += '<h3>Class cups</h3><p class="kp-note">One cup for each class of car, in a car of that class.</p><div class="kp-leg"><span>Time trial <b>1 avto</b></span><span>Single race <b>2 avta</b></span><span>Cup <b>4 avti</b></span></div><div class="kp-list">' + v.razredi.slice().sort((a, b) => (a.stopnja | 0) - (b.stopnja | 0)).map(kClassRow).join('') + '</div>';
     h += '<div class="row"><button class="go" data-act="close-sheet">Done</button></div></div></div>';
     return h;
   }
@@ -1724,6 +1724,7 @@
     eo: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 27 11 9l5 8 4-5 10 15z" fill="#1a1300" opacity=".35"/><path d="M13 29c0-5 9-6 9-11s-6-5-6-9" fill="none" stroke="#1a1300" stroke-width="3.4" stroke-linecap="round"/><path d="M13 29c0-5 9-6 9-11s-6-5-6-9" fill="none" stroke="#ffe066" stroke-width="1" stroke-dasharray="2 2.4" stroke-linecap="round"/></svg>',
     ei: '<svg viewBox="0 0 32 32" aria-hidden="true"><g fill="#1a1300"><path d="M6 4h3v25H6z"/><path d="M9 5h18l-3 6 3 6H9z" opacity=".35"/><path d="M9 5h4.5v4H9zM18 5h4.5v4H18zM13.5 9H18v4h-4.5zM22.5 9H26l-1 4h-2.5zM9 13h4.5v4H9zM18 13h4.5v4H18z"/></g></svg>',
   };
+  const KV_AVTI = ['muscle', 'kaze', 'pico', 'rally', 'sokol', 'vortex', 'jastreb', 'lev', 'ev', 'miska', 'blisk', 'zmaj'];
   const kvKm = (x) => (Math.round(x * 100) / 100).toFixed(2).replace(/\.?0+$/, '').replace('.', ',');
   function kvVr(e) {   // (the weather in Slovenian, as the mock-up)
     const v = [...new Set(e.dirke.map(d => d.vreme).filter(Boolean))];
@@ -1736,16 +1737,20 @@
     const C = [...new Set(e.tracks.map(id => kkTr(id).country).filter(Boolean))];
     const fl = C.slice(0, 5).map(c => { const u = flagUrl(c); return u ? '<i class="kv-fl"><img src="' + u + '" alt=""></i>' : ''; }).join('') + (C.length > 5 ? '<i class="kv-more">+' + (C.length - 5) + '</i>' : '');
     const art = KV + (cup ? 'pokali/' + (KV_CUP[e.id] || 'world') : 'proge/' + d0.track) + '.webp';
+    // (19. 12., the user: option 1 for every card, maketa c1/r1: dark left with flags and a car, the corner fading in on the right, cars per event in a pill)
+    const ct = e.tracks.map(trackById).find(hasCorner), bg = ct ? 'assets/maps/corner-' + ct.id + '.webp' : art;
+    const car = KV_AVTI[[...String(e.id)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % KV_AVTI.length];
+    const nav = cup ? 4 : tt ? 1 : 2, avt = '<span class="kv-avt">' + nav + (nav === 1 ? ' avto' : nav === 2 ? ' avta' : ' avti') + '</span>';
     const nm = cup ? esc(kkNm(e)) : esc(t.name) + (t.country ? ', ' + esc(t.country) : '');
     const lap = cup ? e.dirke.length + KVI.races : (tt ? 1 : d0.laps) + KVI.lap;
     const lab = g.tip === 'nadaljuj' ? 'NADALJUJ' : g.tip === 'znova' ? 'ZNOVA' : 'START';
     const btn = lk ? '<i class="kv-bigl">' + KVI.lock + '</i><div class="kv-go need" aria-disabled="true">' + KVI.lock + (e.zs ? 'ZAKLENJENO' : e.odklep ? e.odklep.done + '/' + e.odklep.of : e.prag ? 'potrebuješ ' + e.prag + ' ★' : 'ZAKLENJENO') + '</div>'
       : '<button class="kv-go" data-act="kkgo:' + esc(e.id) + '">' + (cup ? KVI.cup : tt ? KVI.stop : KVI.go) + lab + ' <span class="dt">·</span> <span class="km">' + kvKm(e.km) + ' km</span></button>';
-    return '<div class="kv-card ' + (cup ? 'cup' : tt ? 'tt' : 'tr') + (lk ? ' lkd' : '') + (e.id === 'k-world' || e.id === 'o-world' ? ' world' : '') + (/^o-(oceania|africa)$/.test(e.id) ? ' hi' : '') + '" data-id="' + esc(e.id) + '">' +
-      '<i class="kv-art" style="background-image:url(' + art + ')"></i><i class="kv-fade"></i><i class="kv-chk"></i>' +
+    return '<div class="kv-card n1 ' + (cup ? 'cup' : tt ? 'tt' : 'tr') + (lk ? ' lkd' : '') + (e.id === 'k-world' || e.id === 'o-world' ? ' world' : '') + (/^o-(oceania|africa)$/.test(e.id) ? ' hi' : '') + '" data-id="' + esc(e.id) + '">' +
+      '<i class="kv-art" style="background-image:url(' + bg + ')"></i><i class="kv-fade"></i><img class="kv-car" src="' + KV + 'avti/' + car + '.webp" alt="">' +
       '<button class="kv-hit" data-act="kkev:' + esc(e.id) + '" aria-label="' + nm + '"></button>' +
       '<span class="kv-top">' + fl + '</span><span class="kv-tro">' + (lk ? KVI.lock : cup ? KVI.cup : tt ? KVI.stop : KVI.flag) + '</span>' +
-      '<span class="kv-lap">' + lap + '</span><span class="kv-prz">' + KVI.coin + num(e.nagrada) + '</span><span class="kv-min">~' + kkMin(e) + ' min</span>' +
+      '<span class="kv-lap">' + lap + '</span>' + avt + '<span class="kv-prz">' + KVI.coin + num(e.nagrada) + '</span><span class="kv-min">~' + kkMin(e) + ' min</span>' +
       '<span class="kv-btm"><i class="ln"></i><span><b class="kv-nm">' + (cup ? KVI.cup : '') + nm + '</b><span class="kv-sb">' + kvVr(e) + kvSt(kvZv(e), kvMax(e)) + '</span></span></span>' + btn + '</div>';
   }
   function kvHead(k, zap) {
