@@ -2141,3 +2141,10 @@ path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; 
 .kv-card.n1.lkd .kv-tro svg { width: 30px; height: 30px; }
 /* (19. 12., the user) the laps under the minutes, on the right */
 .kv-card.n1 .kv-lap { left: auto; right: 12px; top: 146px; min-width: 48px; justify-content: center; }
+.kv-card.n1.cup .kv-nm { font-size: 38px; }
+.kv-card.n1.cup .kv-nm svg { width: 32px; height: 32px; }
+.kv-card.n1.cup .kv-nm { white-space: nowrap; }
+.kv-card.n1.cup .kv-nm.dolg { font-size: 32px; }
+.kv-card.n1.cup .kv-prz { top: 108px; }
+.kv-card.n1.cup .kv-min { top: 136px; }
+.kv-card.n1.cup .kv-lap { top: 162px; }

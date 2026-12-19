@@ -1751,7 +1751,7 @@
       '<button class="kv-hit" data-act="kkev:' + esc(e.id) + '" aria-label="' + nm + '"></button>' +
       '<span class="kv-top">' + fl + '</span><span class="kv-tro">' + (cup ? KVI.cup : tt ? KVI.stop : KVI.flag) + '</span>' +
       '<span class="kv-lap">' + lap + '</span>' + avt + '<span class="kv-prz">' + KVI.coin + num(e.nagrada) + '</span><span class="kv-min">~' + kkMin(e) + ' min</span>' +
-      '<span class="kv-btm"><i class="ln"></i><span>' + (cup ? '' : '<small class="kv-vrs' + (tt ? ' tt' : '') + '">' + (tt ? 'TIME TRIAL' : 'SINGLE RACE') + '</small>') + '<b class="kv-nm">' + (cup ? KVI.cup : '') + nm + '</b><span class="kv-sb">' + kvVr(e) + kvSt(kvZv(e), kvMax(e)) + '</span></span></span>' + btn + '</div>';
+      '<span class="kv-btm"><i class="ln"></i><span>' + (cup ? '' : '<small class="kv-vrs' + (tt ? ' tt' : '') + '">' + (tt ? 'TIME TRIAL' : 'SINGLE RACE') + '</small>') + '<b class="kv-nm' + (cup && kkNm(e).length > 9 ? ' dolg' : '') + '">' + (cup ? KVI.cup : '') + nm + '</b><span class="kv-sb">' + kvVr(e) + kvSt(kvZv(e), kvMax(e)) + '</span></span></span>' + btn + '</div>';
   }
   function kvHead(k, zap) {
     const done = k.dogodki.reduce((a, e) => a + kvZv(e), 0), max = k.dogodki.reduce((a, e) => a + kvMax(e), 0), pc = max ? Math.round(done / max * 100) : 0;
