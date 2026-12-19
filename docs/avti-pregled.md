@@ -21,7 +21,7 @@ Stanje 4. 12. 2026 (`main` `69ea2be`, odprti PR ta dan); cilj 5. 12. znižan s 5
 | dirkalni | 7 | KOZOROG TC (`kozorog`), TIGER GT (`tiger`), TORNADO V8 (`tornado`), STRELICA 61 (`strelica`), MRAVLJA (`mravlja`), BIZON 70 (`bizon`), OREL GT3 (`orel`) |
 | tovornjaki | 4 | TITAN (`titan`), KAMEN PUŠČAVA (`kamen`), TITAN CISTERNA (`cisterna`), ZRCALNI VLAK (`zrcalni`) |
 | elektricni | 2 | JEŽEK E (`jezek`), VIDRA E (`vidra`) |
-| posebni | 4 | SUPERKOMBI (`superkombi`), PREDSEDNIK (`predsednik`), GOLJAT (`goljat`), VRAN 01 (`vran`) |
+| posebni | 8 | SUPERKOMBI (`superkombi`), PREDSEDNIK (`predsednik`), GOLJAT (`goljat`), VRAN 01 (`vran`), LOS 4x4 (`los4x4`), MAMUT (`mamut`), NOSOROG MT (`nosorogmt`), SLON MT (`slonmt`) |
 | **skupaj** | **45** | |
 
 ## V odprtih PR (21)
