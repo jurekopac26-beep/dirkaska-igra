@@ -1494,7 +1494,7 @@
     // (the right: a corner of the cup's own tracks, else one copied from another track of the class's lands, fading into the dark left; kariera 19. 12.)
     const ct = tr.find(hasCorner) || TR.filter(hasCorner).find(t => tr.some(u => countryOf(u) === countryOf(t))) || TR.filter(hasCorner)[(r.stopnja | 0) % Math.max(1, TR.filter(hasCorner).length)];
     const bg = '<i style="background-image:url(' + esc(ct ? 'assets/maps/corner-' + ct.id + '.webp' : tr[0] ? trackImg(tr[0]) : '') + ')"></i>';
-    const cars = (KCLS_AVTI[r.cat] || []).map(id => '<img src="assets/menu/kariera/avti/' + id + '.webp" alt="" loading="lazy">').join('');
+    const cars = (KCLS_AVTI[r.cat] || []).map(id => '<span class="kcar"><img src="assets/menu/kariera/avti/' + id + '.webp" alt="" loading="lazy"></span>').join('');
     const zs = Math.min(3, r.zvezdice | 0), stars = [0, 1, 2].map(i => '<i' + (i < zs ? ' class="on"' : '') + '>★</i>').join('');
     const chip = lk ? '<em class="chip lk">' + I.lock('currentColor') + 'LOCKED</em>' : '<em class="chip gold">' + (r.best ? 'BEST P' + r.best : 'OPEN') + '</em>';
     return '<div class="k-cls"><button class="k-ccard ' + r.stanje + '" data-act="kcup:' + esc(r.id) + '"' + (lk ? ' aria-disabled="true"' : '') + '><span class="kcc-bg" aria-hidden="true">' + bg + '</span>' +
@@ -1747,7 +1747,7 @@
     const btn = lk ? '<i class="kv-bigl">' + KVI.lock + '</i><div class="kv-go need" aria-disabled="true">' + KVI.lock + (e.zs ? 'ZAKLENJENO' : e.odklep ? e.odklep.done + '/' + e.odklep.of : e.prag ? 'potrebuješ ' + e.prag + ' ★' : 'ZAKLENJENO') + '</div>'
       : '<button class="kv-go" data-act="kkgo:' + esc(e.id) + '">' + (cup ? KVI.cup : tt ? KVI.stop : KVI.go) + lab + ' <span class="dt">·</span> <span class="km">' + kvKm(e.km) + ' km</span></button>';
     return '<div class="kv-card n1 ' + (cup ? 'cup' : tt ? 'tt' : 'tr') + (lk ? ' lkd' : '') + (e.id === 'k-world' || e.id === 'o-world' ? ' world' : '') + (/^o-(oceania|africa)$/.test(e.id) ? ' hi' : '') + '" data-id="' + esc(e.id) + '">' +
-      '<i class="kv-art" style="background-image:url(' + bg + ')"></i><i class="kv-fade"></i><img class="kv-car" src="' + KV + 'avti/' + car + '.webp" alt="">' +
+      '<i class="kv-art" style="background-image:url(' + bg + ')"></i><i class="kv-fade"></i><span class="kv-car kcar"><img src="' + KV + 'avti/' + car + '.webp" alt=""></span>' +
       '<button class="kv-hit" data-act="kkev:' + esc(e.id) + '" aria-label="' + nm + '"></button>' +
       '<span class="kv-top">' + fl + '</span><span class="kv-tro">' + (lk ? KVI.lock : cup ? KVI.cup : tt ? KVI.stop : KVI.flag) + '</span>' +
       '<span class="kv-lap">' + lap + '</span>' + avt + '<span class="kv-prz">' + KVI.coin + num(e.nagrada) + '</span><span class="kv-min">~' + kkMin(e) + ' min</span>' +
