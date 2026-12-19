@@ -1730,7 +1730,8 @@
     ei: '<svg viewBox="0 0 32 32" aria-hidden="true"><g fill="#1a1300"><path d="M6 4h3v25H6z"/><path d="M9 5h18l-3 6 3 6H9z" opacity=".35"/><path d="M9 5h4.5v4H9zM18 5h4.5v4H18zM13.5 9H18v4h-4.5zM22.5 9H26l-1 4h-2.5zM9 13h4.5v4H9zM18 13h4.5v4H18z"/></g></svg>',
   };
   const KV_AVTI = ['muscle', 'kaze', 'pico', 'rally', 'sokol', 'vortex', 'jastreb', 'lev', 'ev', 'miska', 'blisk', 'zmaj'];
-  const KV_POOL = [0, 1, 2, 3].flatMap(j => Object.values(KCLS_AVTI).map(a => a[j]).filter(Boolean));   // (all 33 pictures, the classes interleaved)
+  const KV_POOL = [0, 1, 2, 3].flatMap(j => ['sportni', 'dirkalni', 'super', 'reli', 'klasika', 'mali', 'elektricni', 'teren', 'posebni', 'tovornjaki']
+    .map(k => KCLS_AVTI[k][j]).filter(Boolean));   // (all 33 pictures, the classes interleaved, the racing ones first: 19. 12., the user)
   const kvKm = (x) => (Math.round(x * 100) / 100).toFixed(2).replace(/\.?0+$/, '').replace('.', ',');
   function kvVr(e) {   // (the weather in Slovenian, as the mock-up)
     const v = [...new Set(e.dirke.map(d => d.vreme).filter(Boolean))];
