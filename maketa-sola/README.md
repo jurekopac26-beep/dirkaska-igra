@@ -101,6 +101,41 @@ Izmerjeno (`renderer.info`, 1600 × 900): klici risanja / trikotniki
 Slike mesta (12–17) so pri 73–158 klicih in 324–460 tisoč trikotnikih, torej pod ~300 klici in ~900 tisoč; slike parkirišča 1–4 mejo klicev
 presegajo (glej omejitve). Ker se mesto izven pogleda ne riše več, imajo vse slike manj trikotnikov kot prej (prej 665–915 tisoč).
 
+## Igranje: slika vsakih 15 sekund
+
+`index.html?t=SEKUNDE` (ali `?t=konec`) postavi sceno v trenutek ene izračunane vožnje skozi vseh 8 misij; `?slika=N` deluje kot prej.
+Slike so v `slike/igranje/`: `t000.webp`, `t015.webp` … `t150.webp` in zadnja `t163.webp` (zaslon z izidom), skupaj 12 slik; `pregled.jpg` kaže vse naenkrat.
+**Cela šola traja 2:43 (163 s)**: okoli 49 s parkirišče (misije 1–5), 20 s zavita steza, 36 s dirka naprej in 58 s misija 8 z ulično dirko.
+`window.__info.trajanje` vrne dolžino v sekundah, `window.__info.casi` začetke misij, poti in čase obeh dirk.
+
+| Misija | Začetek | Trajanje | Pot | Povprečno |
+|---|---|---|---|---|
+| 1 do prvega kroga | 0:00 | 10,2 s (z 2 s uvoda) | 50 m | 18 km/h |
+| 2 v koridor med stožci | 0:10 | 5,2 s | 31 m | 21 km/h |
+| 3 okoli avtomobilov v krogu | 0:15 | 15,7 s | 108 m | 25 km/h |
+| 4 še en krog | 0:31 | 14,0 s | 94 m | 24 km/h |
+| 5 med slamo do vrat | 0:45 | 4,1 s | 40 m | 35 km/h |
+| 6 zavita steza | 0:49 | 19,7 s | 294 m | 54 km/h |
+| 7 dirka naprej | 1:09 | 36,2 s (5 s uvoda in luči, dirka 31,23 s) | 506 m | dirka 58 km/h |
+| 8 izvoz v mesto in ulična dirka | 1:45 | 57,9 s (dirka 29,44 s, 6 s izida) | 632 m do cilja | dirka 61 km/h |
+
+Potek misije 8: iztek do črte STOP (3,7 s), 3 s stoji, 10,3 s do zadnjega štartnega mesta, 2 s uvoda, 3 s luči (štart ob 2:07), cilj ob 2:36,6.
+Dirka naprej: zmaga za 0,39 s pred sotekmovalcem (50–89 km/h). Ulična dirka: s 5. štartnega mesta do zmage za 0,14 s
+(tekmovalci 29,59 s, 30,91 s, 32,11 s in 33,35 s), v križiščih 42–44 km/h, na ulicah do 114 km/h.
+
+Predpostavke (profil hitrosti, izračunan po vzorčeni poti; ukrivljenost iz spremembe smeri):
+
+- Parkirišče: 20–35 km/h po ukrivljenosti (bočni pospešek 2,5 m/s²), pospešek 2 m/s², zaviranje 3 m/s²; skozi kroge lokacij 1–5 se pelje brez ustavljanja
+  (obvestilo »Lokacija N dosežena« je vidno 3,5 s). Z ustavljanjem po 3 s na vsakem krogu bi bila šola dolga približno 3:05.
+- Zavita steza (misija 6): 60–85 km/h po ukrivljenosti (7 m/s²), pospešek 3, zaviranje 5 m/s²; na koncu ustavi na štartnem mestu.
+- Dirki: 2 s uvoda in 3 s rdečih luči; pospešek 4,5 m/s², zaviranje 8 m/s², v ovinku v ≤ √(9,5 m/s² · R), največ 150 km/h (ni dosežena, ker ravnin ni);
+  po cilju brez plina, z zaviranjem do ustavitve. Tekmeci imajo nekoliko šibkejše profile (pospešek 3,3–4,3 m/s², bočno 7,6–9,2 m/s²) in reakcijo 0,1–0,25 s.
+- Mesto zunaj dirke: 18–40 km/h (3 m/s² bočno). V ulični dirki tekmeci držijo svoj pas, igralec menja pas (nasprotni pas, levi in desni dirkalni pas) samo, ko je sosednji pas prost;
+  promet nasproti vozi 43 km/h in je razporejen tako, da v nobenem trenutku ni v avtu ali tik pred njim.
+
+Maketa nima logike vožnje: časi niso izmerjeni v igri, temveč izračunani iz resničnih dolžin poti makete in zgornjega profila.
+V pravi igri bo trajanje odvisno od igralca (napake, ponovitve misij, branje navodil), zato je 2:43 spodnja meja za tekočo vožnjo brez napak.
+
 ## Omejitve
 
 - 17 slik in 8 misij: med delom so bile dodane misije »med parkiranimi avtomobili«, »okoli avtomobilov v krogu« in ulična dirka v mestu (misija 8).

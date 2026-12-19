@@ -63,16 +63,194 @@
     const p0 = LINE[Math.max(0, bi - 2)], p1 = LINE[Math.min(LINE.length - 1, bi + 5)], p = flatPose(at[0], at[1], Math.atan2(p1.z - p0.z, p1.x - p0.x) + (da || 0)); p.idx = bi; return p;
   }
 
+  /* --- Igranje: ?t=SEKUNDE. Ena vnaprej izračunana vožnja skozi vseh 8 misij: prave dolžine poti, hitrost iz ukrivljenosti poti,
+         pospeška in zaviranja (maketa nima logike vožnje). ?slika=N ostane nespremenjen. --- */
+  const tl = d => d < -69 ? 1.6 : Math.min(3.3, 1.6 + (d + 69) * 0.08);   // prečni odmik na izvozu s steze na ulico
+  function igranje() {
+    const ss = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }, lerp = (a, b, k) => a + (b - a) * k, wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+    const yaw = (p, lat, d) => { const g = Math.atan((lat(d + 0.75) - lat(d - 0.75)) / 1.5), c = Math.cos(g), s = Math.sin(g), f = vec(p.f), r = vec(p.r);   // avto obrnjen v smer vožnje tudi med menjavo pasu
+      p.f = f.clone().multiplyScalar(c).addScaledVector(r, s); p.r = r.clone().multiplyScalar(c).addScaledVector(f, -s); p.a += g; return p; };
+    const cl = (x, a, b) => Math.max(a, Math.min(b, x)), ms = x => x / 3.6, L2 = ST.L2, HJ = MS.HJ;
+    const fmt = x => x.toFixed(2).replace('.', ','), sgn = x => (x < 0 ? '−' : '+') + fmt(Math.abs(x)) + ' s';
+    // profil hitrosti: n točk poti f(i); o.cap(i, R) = največja hitrost pri polmeru R, o.acc(i) pospešek, o.brk(i) zaviranje; začne in konča pri 0
+    function profil(f, n, o) {
+      const P = []; for (let i = 0; i < n; i++) P.push(f(i));
+      const ds = [], h = [], s = [0], v = [], t = [0];
+      for (let i = 0; i < n - 1; i++) { const dx = P[i + 1].x - P[i].x, dy = (P[i + 1].y || 0) - (P[i].y || 0), dz = P[i + 1].z - P[i].z; ds.push(Math.hypot(dx, dy, dz) || 1e-4); h.push(Math.atan2(dz, dx)); s.push(s[i] + ds[i]); }
+      if (o.fk) for (let i = 0; i < n - 1; i++) { const a = o.fk(i), b = o.fk(i + 1); h[i] = Math.atan2(b.z - a.z, b.x - a.x); }   // ukrivljenost iz poti brez menjav pasu
+      for (let i = 0; i < n; i++) { const a = Math.max(0, i - 4), b = Math.min(n - 2, i + 3), L = (s[b] + s[b + 1] - s[a] - s[a + 1]) / 2, k = b > a ? Math.abs(wrap(h[b] - h[a])) / L : 0; v.push(o.cap(i, k > 1e-5 ? 1 / k : 1e5)); }
+      v[0] = 0; v[n - 1] = 0;
+      for (let i = 1; i < n; i++) v[i] = Math.min(v[i], Math.sqrt(v[i - 1] * v[i - 1] + 2 * o.acc(i) * ds[i - 1]));
+      for (let i = n - 2; i >= 0; i--) v[i] = Math.min(v[i], Math.sqrt(v[i + 1] * v[i + 1] + 2 * o.brk(i) * ds[i]));
+      for (let i = 0; i < n - 1; i++) t.push(t[i] + 2 * ds[i] / Math.max(0.3, v[i] + v[i + 1]));
+      return { n, t, v, s, T: t[n - 1] };
+    }
+    function ob(pr, tt) {   // stanje ob času tt od začetka odseka: k = (necela) točka poti, v = hitrost
+      if (tt <= 0) return { k: 0, v: 0 }; if (tt >= pr.T) return { k: pr.n - 1, v: 0 };
+      let a = 0, b = pr.n - 1; while (b - a > 1) { const m = (a + b) >> 1; if (pr.t[m] <= tt) a = m; else b = m; }
+      const f = (tt - pr.t[a]) / Math.max(1e-6, pr.t[b] - pr.t[a]); return { k: a + f, v: lerp(pr.v[a], pr.v[b], f) };
+    }
+    const sK = (pr, k) => { const i = Math.max(0, Math.min(pr.n - 2, Math.floor(k))); return lerp(pr.s[i], pr.s[i + 1], k - i); };
+    const tK = (pr, k) => { const i = Math.max(0, Math.min(pr.n - 2, Math.floor(k))); return lerp(pr.t[i], pr.t[i + 1], k - i); };
+
+    /* 1. Parkirišče (20–35 km/h) in steza do štartne vrste (60–85 km/h): misije 1–6, brez ustavljanja v krogih */
+    const K0 = 2, K5 = LOCI[5], NA = LOCI[6] - K0 + 1, TA0 = 2;
+    const sA = u => 0.8 * ss(u / 40) + 1.8 * ss((u - 225) / 55);
+    const fA = k => { if (k >= K5) { const u = (k - K5) / 2, p = ST.pose(u, sA(u), 1); p.idx = Math.round(k); return p; }
+      const i = Math.floor(k), f = k - i, a = LINE[i], b = LINE[i + 1], p0 = LINE[Math.max(0, i - 2)], p1 = LINE[i + 5], p = flatPose(lerp(a.x, b.x, f), lerp(a.z, b.z, f), Math.atan2(p1.z - p0.z, p1.x - p0.x)); p.idx = Math.round(k); return p; };
+    const prA = profil(i => fA(K0 + i), NA, { cap: (i, R) => K0 + i < K5 ? cl(Math.sqrt(2.5 * R), ms(20), ms(35)) : cl(Math.sqrt(7 * R), ms(60), ms(85)), acc: i => K0 + i < K5 ? 2 : 3, brk: i => K0 + i < K5 ? 3 : 5 });
+    const tLoc = [0]; for (let i = 1; i <= 6; i++) tLoc.push(TA0 + tK(prA, LOCI[i] - K0));
+
+    /* 2. Dirka na stezi (misija 7): 2 s uvod, 3 s luči, 500 m, nato iztek do črte STOP */
+    const UB = L2 - 6, NB = Math.round((UB - GRID) * 2) + 1, jF7 = Math.round((FIN - GRID) * 2), RR = 0.15;
+    const sB = u => 2.6 - 0.3 * ss((u - GRID) / 60) - 0.7 * ss((u - FIN) / 21), sR = u => -2.6 + 0.3 * ss((u - GRID) / 60) - 0.1 * ss((u - FIN) / 21);
+    const raceB = (lat, acc, al) => profil(i => ST.pose(GRID + i / 2, lat(GRID + i / 2), 1), NB, { cap: (i, R) => Math.min(ms(150), Math.sqrt(al * R)), acc: i => i < jF7 ? acc : 0, brk: i => i < jF7 ? 8 : 7 });
+    const prB = raceB(sB, 4.5, 9.5), prBR = raceB(sR, +(q.get('ra') || 4.3), +(q.get('rl') || 9.0));
+    const tG7 = tLoc[6], tR7 = tG7 + 5, tF7 = tR7 + prB.t[jF7], tF7R = tR7 + RR + prBR.t[jF7], tB1 = tR7 + prB.T;
+
+    /* 3. Izvoz v mesto (18–40 km/h): 3 s pri črti STOP, levo na ulico, do zadnjega mesta v štartni vrsti */
+    const dL2 = MS.D0 + 60, dS = dL2 - 6, fC = (d, t) => d < dL2 ? ST.pose(L2 + d - dL2, t, 1) : MS.at(d, t);
+    const town = (lat, d1) => { const n = Math.round((d1 - dS) * 2) + 1, st = (d1 - dS) / (n - 1), pr = profil(i => fC(dS + i * st, lat(dS + i * st)), n, { cap: (i, R) => cl(Math.sqrt(3 * R), ms(18), ms(40)), acc: () => 2.5, brk: () => 3.5 }); pr.st = st; return pr; };
+    const trv = d => lerp(-2.4, LN[1], ss((d - dL2) / 26)) + (7.62 - LN[1]) * ss((d + 47) / 12);   // sotekmovalec: levo okoli vogala in ob pločnik
+    const prC = town(tl, GR[4][0]), prCR = town(trv, -33), tC0 = tB1 + 3, tC1 = tC0 + prC.T, tCR0 = tR7 + RR + prBR.T + 0.6;
+    function rivalAt(t) {
+      if (t < tCR0) { const r = ob(prBR, t - tR7 - RR), u = GRID + r.k / 2; return { p: ST.pose(u, sR(u), 1), v: r.v, d: u - GRID }; }
+      const r = ob(prCR, t - tCR0), d = dS + r.k * prCR.st; return { p: yaw(fC(d, trv(d)), trv, d), v: r.v, d: 500, city: true };
+    }
+
+    /* 4. Ulična dirka (misija 8): 2 s uvod, 3 s luči, 500 m od štartne črte, po cilju naravnost čez križišče v slepo ulico */
+    const J4 = MS.J[4], n4 = MS.S.n4; let dE = 500, bd = 1e9;
+    for (const p of ROUTE) if (p.d > 500 && p.d < 530) { const e = Math.hypot(p.x - J4.x, p.z - J4.z - HJ); if (e < bd) { bd = e; dE = p.d; } }
+    const ext = (d, t) => { if (d <= dE) return MS.at(d, t);
+      const o = n4.at(Math.max(0, d - dE - 2 * HJ), t), B = flatPose(o.x, o.z, o.a); if (d >= dE + 2 * HJ) return B;
+      const A = MS.at(dE, t), k = (d - dE) / (2 * HJ); return flatPose(lerp(A.x, B.x, k), lerp(A.z, B.z, k), Math.atan2(B.z - A.z, B.x - A.x)); };
+    // [pospešek, bočni pospešek, zaviranje (m/s²), največja hitrost (km/h), zamik ob štartu (s)]: igralec in štirje tekmovalci
+    const PP = [4.5, 9.5, 8, 150, 0]; (q.get('pp') || '').split(',').forEach((x, j) => { if (x !== '') PP[j] = +x; }); const CP = [[3.5, 8.0, 7.2, 135, 0.2], [4.25, 9.2, 7.8, 150, 0.1], [3.3, 7.6, 7, 130, 0.25], [4.0, 8.6, 7.4, 140, 0.15]];
+    (q.get('cp') || '').split(';').forEach((s, i) => { if (s) s.split(',').forEach((x, j) => { if (x !== '') CP[i][j] = +x; }); });
+    const raceD = (d0, lat, par, stop, latK) => { const jf = Math.round((500 - d0) * 2), pr = profil(i => ext(d0 + i / 2, lat(d0 + i / 2)), Math.round((stop - d0) * 2) + 1,
+      { cap: (i, R) => Math.min(ms(par[3]), Math.sqrt(par[1] * R)), acc: i => i < jf ? par[0] : 0, brk: i => i < jf ? par[2] : 9, fk: latK && (i => ext(d0 + i / 2, latK(d0 + i / 2))) }); pr.d0 = d0; pr.fin = pr.t[jf] + par[4]; pr.rt = par[4]; return pr; };
+    const D0P = GR[4][0], NP = Math.round((500 - D0P) * 2);
+    let stops = [566, 566, 566, 566], stopP = 566, plan = [], plan2 = [], prD, prK;
+    const latP = d => { const j = cl(Math.round((d - D0P) * 2), 0, plan.length - 1); return lerp(GR[4][1], plan.length ? plan[j] : LN[0], ss((d - D0P) / 10)); };
+    const latQ = d => plan2.length ? plan2[cl(Math.round((d - D0P) * 2), 0, plan2.length - 1)] : LN[0];
+    const box = (a, w, n) => { for (let r = 0; r < n; r++) { const b = []; for (let j = 0; j < a.length; j++) { let s = 0; for (let k = -w; k <= w; k++) s += a[cl(j + k, 0, a.length - 1)]; b.push(s / (2 * w + 1)); } a = b; } return a; };
+    const dK = (i, tt) => GR[i][0] + ob(prK[i], tt - prK[i].rt).k / 2;
+    for (let pass = 0; pass < 6; pass++) {
+      prK = CP.map((c, i) => raceD(GR[i][0], () => GR[i][1], c, stops[i])); prD = raceD(D0P, latP, PP, stopP, latQ); if (pass === 5) break;
+      // pas igralca: vozna pasova dirke; menja ga samo na sosednji prosti pas (tekmovalec do 11 m pred avtom ali 7,5 m za njim = zaseden),
+      // na nasprotni pas gre, ko sta zasedena oba, in se vrne desno, takoj ko je pas ob njem prost
+      const raw = []; let cur = LN[2];
+      const free = (ln, d, t, a, b) => { for (let i = 0; i < 4; i++) if (GR[i][1] === ln) { const dd = dK(i, t) - d; if (dd > a && dd < b) return false; } return true; };
+      for (let j = 0; j <= NP + 200; j++) { const d = D0P + j / 2; if (d < 494 && j < prD.n) { const t = prD.t[j], f0 = free(LN[0], d, t, -7.5, 11), f1 = free(LN[1], d, t, -7.5, 11);
+          if (cur === LN[2]) { if (free(LN[0], d, t, -9.5, 13)) cur = LN[0]; }
+          else if (cur === LN[0]) { if (!f0) cur = f1 ? LN[1] : LN[2]; }
+          else if (!f1 && f0) cur = LN[0]; }
+        raw.push(cur); }
+      plan = box(raw, 14, 2); plan2 = box(raw, 60, 2);
+      // po cilju: vrste v slepi ulici po vrstnem redu prihoda (8 m narazen, pas brez zmagovalca 3 m nazaj)
+      const fin = [[prD.fin, -1, raw[raw.length - 1]]].concat(prK.map((p, i) => [p.fin, i, GR[i][1]])).sort((x, y) => x[0] - y[0]), cnt = {}, lead = fin[0][2];
+      for (const [, i, ln] of fin) { const st = 566 - (ln === lead ? 0 : 3) - 8 * (cnt[ln] || 0); cnt[ln] = (cnt[ln] || 0) + 1; if (i < 0) stopP = st; else stops[i] = st; }
+    }
+    const tG8 = tC1, tR8 = tG8 + 5, tF8 = tR8 + prD.fin, T = Math.ceil(tF8 + 6);
+    const finK = prK.map(p => tR8 + p.fin), orderF = [[tF8, -1]].concat(finK.map((x, i) => [x, i])).sort((x, y) => x[0] - y[0]), rankF = orderF.findIndex(o => o[1] < 0) + 1;
+    const gapF = rankF === 1 ? orderF[1][0] - tF8 : orderF[0][0] - tF8;
+
+    // promet nasproti: 12 m/s po poti dirke v obratni smeri; zamik vsakega avta izbran tako, da nikoli ni na istem pasu bliže kot 13 m pred dirkačem ali za njim
+    const STAT = [['levk', 0xff8fa8, 's0:9', LN[2], 1], ['kuna', 0x9bd62f, 'w0:9', LN[2], 1], ['levk', 0xffa24a, 'n1:8.4', LN[2], 1], ['panter', 0xcdd5dc, 'n:8.3', LN[2], 1], ['osa', 0x2ec4f0, 'n:16', LN[3], 1],
+      ['pico', 0x58e0c0, 'n:30', LN[0]], ['merjasec', 0xf5f5f0, 's3:8.4', LN[2], 1], ['p206', 0xffa24a, 'e4:8.4', LN[2], 1], ['ris', 0xf5f5f0, 'e4:15', LN[3], 1]];
+    const MOV = [['sakal', 0xf2e23a], ['sokol', 0xf5f5f0], ['pico', 0x2ec4f0], ['superkombi', 0xf2e23a], ['lisica', 0xf05ab4], ['jelen', 0xffc61a], ['gams', 0x7fd6ff], ['kolibri', 0xff8fa8]], SPAN = 648, VT = 12;
+    const dT = (off, t) => 600 - ((((off + VT * (t - tF7)) % SPAN) + SPAN) % SPAN);
+    function playerAt(t) {   // lega igralca: odsek, parameter poti, hitrost
+      if (t < tG7) { const r = ob(prA, t - TA0), k = K0 + r.k; return { leg: 'A', k, v: r.v, p: fA(k) }; }
+      if (t < tC0) { const r = ob(prB, t - tR7), u = GRID + r.k / 2, p = ST.pose(u, sB(u), 1); p.idx = Math.round(r.k); return { leg: 'B', u, v: r.v, p }; }
+      if (t < tR8) { const r = ob(prC, t - tC0), d = dS + r.k * prC.st; return { leg: 'C', d, lat: tl(d), v: r.v, p: yaw(fC(d, tl(d)), tl, d) }; }
+      const r = ob(prD, t - tR8), d = D0P + r.k / 2; return { leg: 'D', d, lat: latP(d), v: r.v, p: yaw(ext(d, latP(d)), latP, d) };
+    }
+    const compAt = (i, t) => { const d = t < tR8 ? GR[i][0] : dK(i, t - tR8); return { d, p: ext(d, GR[i][1]) }; };
+    const samp = []; for (let t = tF7; t <= T + 0.01; t += 0.1) samp.push([t, [playerAt(t).p, rivalAt(t).p, compAt(0, t).p, compAt(1, t).p, compAt(2, t).p, compAt(3, t).p]]);
+    const offs = [];
+    MOV.forEach((c, k) => { const ln = LN[2 + k % 2]; let off = k * SPAN / MOV.length + 17;
+      for (let tr = 0; tr < 70; tr++, off += 9) { let ok = offs.every(o => o[1] !== ln || Math.min(Math.abs(o[0] - off) % SPAN, SPAN - Math.abs(o[0] - off) % SPAN) > 16);
+        if (ok) for (const [t, ps] of samp) { const d = dT(off, t); if (d < -46) continue; const p = MS.at(d, ln); if (ps.some(o => { const dx = p.x - o.x, dz = p.z - o.z; return Math.abs(dx * o.f.x + dz * o.f.z) < 13 && Math.abs(dx * o.r.x + dz * o.r.z) < 2.5; })) { ok = false; break; } }
+        if (ok) break; }
+      offs.push([off, ln]); });
+    function traffic(t) { const o = STAT.slice();
+      MOV.forEach((c, k) => { const d = dT(offs[k][0], t); if (d < -46) return; const p = MS.at(d, offs[k][1]); o.push([c[0], c[1], flatPose(p.x, p.z, p.a + PI), 0, 0, null, 2.6]); }); return o; }
+    // najmanjša razdalja med igralcem in drugimi vozili (preverjanje): [rob do roba približno, čas, vozilo]
+    function check() { let best = [1e9]; for (const [t, ps] of samp) { const A = ps[0], f = A.f, r = A.r, oth = ps.slice(1).concat(traffic(t).filter(o => typeof o[2] === 'object').map(o => o[2]));
+        oth.forEach((B, i) => { const dx = B.x - A.x, dz = B.z - A.z, g = Math.max(Math.abs(dx * f.x + dz * f.z) - 4.6, Math.abs(dx * r.x + dz * r.z) - 1.95); if (g < best[0]) best = [+g.toFixed(2), +t.toFixed(1), i]; }); } return best; }
+
+    const odo = t => sK(prA, ob(prA, t - TA0).k) + sK(prB, ob(prB, t - tR7).k) + sK(prC, ob(prC, t - tC0).k) + sK(prD, ob(prD, t - tR8).k);
+    const MT = [0, tLoc[1], tLoc[2], tLoc[3], tLoc[4], tLoc[5], tG7, tF7], r2 = x => Math.round(x * 100) / 100;
+    const casi = { misije: MT.map(r2), pot: MT.map((x, i) => Math.round(odo(i < 7 ? MT[i + 1] : tF8) - odo(x))), dirka7: { luci: r2(tR7 - 3), start: r2(tR7), cilj: r2(tF7), cas: r2(tF7 - tR7), prednost: r2(tF7R - tF7) },
+      dirka8: { luci: r2(tR8 - 3), start: r2(tR8), cilj: r2(tF8), cas: r2(tF8 - tR8), mesto: rankF, prednost: r2(gapF) }, stop: [r2(tB1), r2(tC0)], vrsta8: r2(tG8) };
+    const turn = (f, x, dx) => { const a = wrap(Math.atan2(f(x + dx).f.z, f(x + dx).f.x) - Math.atan2(f(x).f.z, f(x).f.x)); return a > 0.14 ? 'R' : a < -0.14 ? 'L' : 'S'; };
+    const near = (x, z) => routePose([x, z]).idx, kT2 = near(0, 23.5) - 12, kT3 = near(62.9, 1.6) - 50, kT5 = near(84, -41.5) - 16;
+    const TXT = { 1: ['Zapelji do svetlečega kroga.', 'S'], 2: ['Odlično! Zavij levo in zapelji do naslednjega kroga.', 'L'], 22: ['Zavij desno v širok koridor med stožci.', 'R'], 3: ['Vozi po sredini med stožci do naslednjega kroga.', 'S'],
+      32: ['Zapelji okoli avtomobilov, parkiranih v krogu. Ostani med stožci.', 'R'], 4: ['Še en krog: zapelji okoli njega do izhoda.', 'L'], 5: ['Med kupoma slame do vrat dirkališča.', 'S'], 52: ['Skozi vrata na štartno črto dirkališča.', 'F'] };
+    const CTAG = (i, tag) => [[C1, C2, C3, C4][i][0], [C1, C2, C3, C4][i][1], null, 0, 0, tag, 2.6];
+
+    function shot(tq) {
+      const t = tq === 'konec' ? T : cl(parseFloat(tq) || 0, 0, T); let m = 1; for (let i = 1; i < 8; i++) if (t >= MT[i]) m = i + 1;
+      const tm = t - MT[m - 1], P = playerAt(t), h = { m }, sh = { igra: true, time: t, pose: P.p, kmh: Math.round(P.v * 3.6), hud: h };
+      if (P.leg === 'A') {
+        sh.t = m; sh.st = m > 1 && tm < 3.5 ? 'new' : 'active'; if (m > 1 && tm < 3.5) h.toast = 'Lokacija ' + (m - 1) + ' dosežena';
+        if (m < 6) { sh.lot = true; const x = TXT[m === 2 && P.k >= kT2 ? 22 : m === 3 && P.k >= kT3 ? 32 : m === 5 && P.k >= kT5 ? 52 : m]; h.txt = x[0]; h.ico = x[1]; if (m === 2) sh.air = P.k < kT2 ? 'N' : 'E'; }
+        else { const u = (P.k - K5) / 2; h.txt = 'Steza je zavita in nagnjena. Na koncu te čaka sotekmovalec.'; h.ico = turn(x => ST.pose(x, 0, 1), u + 8, 40); h.strip = Math.round(GRID - u);
+          sh.rivalP = ST.pose(GRID, -2.6, 1); if (GRID - u < 110) sh.rivalTag = 'SOTEKMOVALEC'; }
+        return sh;
+      }
+      const R = rivalAt(t);
+      if (t < tF7) {   // misija 7: štartna vrsta, luči, dirka
+        sh.race = true; sh.rivalP = R.p; sh.rivalTag = 'SOTEKMOVALEC'; const me = Math.round(P.u - GRID);
+        if (t < tR7) { h.txt = 'Dirka naprej: 500 m po nadaljevanju steze. Premagaj sotekmovalca!'; h.ico = 'F'; h.race = { me: 0, him: [0], t: '0,00' };
+          if (tm < 2) { sh.lights = 0; h.toast = 'Lokacija 6 dosežena'; } else { const c = Math.min(2, Math.floor(tm - 2)); sh.lights = 3 + c; h.count = 3 - c; } }
+        else { const dir = turn(x => ST.pose(x, 0, 1), P.u + 10, 45); h.ico = dir;
+          h.txt = (dir === 'L' ? 'Levi ovinek: drži se notranje strani.' : dir === 'R' ? 'Desni ovinek: drži se notranje strani.' : 'Polni plin do naslednjega ovinka.') + ' Do cilja še ' + Math.max(0, 500 - me) + ' m.';
+          h.race = { me, him: [Math.round(R.d)], t: fmt(t - tR7), gap: sgn((P.u - GRID - R.d) / Math.max(8, P.v)) }; }
+        return sh;
+      }
+      // misija 8: iztek do črte STOP, izvoz v mesto, ulična dirka, izid
+      const pk = t < tR8 ? [0, 1, 2, 3].map(i => i + 1) : null, K = [0, 1, 2, 3].map(i => compAt(i, t)), dMe = P.leg === 'D' ? P.d : D0P;
+      const fT = i => i < 0 ? tF8 : finK[i], key = (i, d) => t >= fT(i) ? 1e6 - fT(i) : d, rk = [[key(-1, dMe), -1]].concat(K.map((c, i) => [key(i, c.d), i])).sort((x, y) => y[0] - x[0]);
+      const rank = rk.findIndex(o => o[1] < 0) + 1, tag = i => t < tC0 ? null : t < tR8 ? String(i + 1) : String(rk.findIndex(o => o[1] === i) + 1);
+      sh.others = K.map((c, i) => { const o = CTAG(i, tag(i)); o[2] = c.p; return o; }).concat(traffic(t));
+      if (t < tC0 + 4 || P.leg === 'C' && P.d < -40) { sh.rivalP = R.p; if (R.v > 0.5 || t < tC0) sh.rivalTag = 'SOTEKMOVALEC'; } else sh.others.push(['strega', RIVAL.col, R.p, 0, 0, null, 5.6]);
+      if (sh.rivalP) sh.rivalRad = R.city && Math.abs(trv(dS + ob(prCR, t - tCR0).k * prCR.st)) > 6 ? 5.6 : 2.6;
+      if (t < tR8) { if (P.leg === 'C' && P.d >= dL2) sh.d = [P.d, P.lat];
+        if (t < tG8) { sh.join = true; h.ico = 'L';
+          if (t < tC0) { h.txt = 'Konec dirkališča. Ustavi pri črti STOP in zavij levo v mesto.'; h.maplab = 'Izvoz v mesto'; if (tm < 4) h.toast = 'Misija 7 opravljena  ·  ' + (tF7R > tF7 ? 'zmaga ' + sgn(tF7R - tF7) : 'zaostanek ' + sgn(tF7R - tF7)); }
+          else { h.txt = 'Zavij levo na ulico. Pri štartni črti čakajo 4 tekmovalci.'; h.maplab = 'Do štarta <b>' + Math.round(-P.d) + ' m</b>'; } }
+        else { const tg = t - tG8; sh.lightsCity = true; sh.arw = 7; h.txt = 'Ulična dirka: 500 m po zavitih ulicah, v križiščih zavij za puščicami. Pazi na avte, ki vozijo nasproti!'; h.ico = 'F'; h.maplab = 'Ulična dirka <b>500 m</b>';
+          h.race = { title: 'ULIČNA DIRKA · 500 m', me: 0, him: [0, 0, 0, 0], t: '0,00', pos: '5/5' };
+          if (tg < 2) sh.lights = 0; else { const c = Math.min(2, Math.floor(tg - 2)); sh.lights = 3 + c; h.count = 3 - c; } }
+        return sh;
+      }
+      sh.d = [P.d, P.lat]; const him = K.map(c => Math.round(cl(c.d, 0, 500)));
+      if (t >= tF8) { h.done = true; h.maplab = 'Cilj'; h.race = { me: 500, him, t: fmt(tF8 - tR8), gap: sgn(gapF) };
+        h.doneTxt = (rankF === 1 ? 'Zmaga v ulični dirki' : rankF + '. mesto v ulični dirki') + ' na 500 m po zavitih ulicah s tremi križišči. Kariera je odklenjena.'; return sh; }
+      const a0 = Math.atan2(MS.at(P.d - 8, 0).f.z, MS.at(P.d - 8, 0).f.x), a1 = Math.atan2(MS.at(P.d + 55, 0).f.z, MS.at(P.d + 55, 0).f.x), da = wrap(a1 - a0), lead = rk[rank === 1 ? 1 : 0], dl = lead[1] < 0 ? dMe : K[lead[1]].d;
+      if (P.lat < -0.3) { h.txt = 'Na nasprotnem pasu si! Prehiti in se vrni desno, preden pride avto nasproti.'; h.ico = 'R'; }
+      else if (Math.abs(da) > 0.9 && P.d < 440) { h.txt = 'Križišče: dirka zavije ' + (da > 0 ? 'desno' : 'levo') + '. Zaviraj pred ovinkom in pospeši iz njega.'; h.ico = da > 0 ? 'R' : 'L'; }
+      else { h.txt = 'Drži se desnega pasu in prehitevaj, ko je nasprotni pas prost. Do cilja še ' + Math.max(0, Math.round(500 - P.d)) + ' m.'; h.ico = 'S'; }
+      h.maplab = 'Ulična dirka <b>500 m</b>'; h.race = { title: 'ULIČNA DIRKA · 500 m', me: Math.round(cl(P.d, 0, 500)), him, t: fmt(t - tR8), pos: rank + '/5' };
+      if (P.d > 0) h.race.gap = sgn((dMe - dl) / Math.max(8, P.v));
+      return sh;
+    }
+    return { T, casi, shot, check, playerAt, rivalAt, compAt, offs, stops: () => [stopP].concat(stops), prof: { prA, prB, prBR, prC, prCR, prD, prK } };
+  }
+
   function start() {
-    const n = Math.max(1, Math.min(NS, parseInt(q.get('slika') || '1', 10))), shot = SHOTS[n], top = q.get('top');
+    const n = Math.max(1, Math.min(NS, parseInt(q.get('slika') || '1', 10))), top = q.get('top'); let shot = SHOTS[n];
     const canvas = document.getElementById('c'), renderer = Render.init(canvas);
     renderer.setPixelRatio(window.devicePixelRatio || 1); renderer.setSize(W, H, false); renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     const sc = S.build(renderer), scene = sc.scene, rnd = S.mulberry(4711);
+    const IG = q.get('t') != null ? igranje() : null; if (IG) shot = IG.shot(q.get('t'));   // ?t=SEKUNDE: slika iz izračunane vožnje
     const onCity = !!shot.d, nearCity = onCity || shot.join;
-    const P = shot.at ? routePose(shot.at, shot.da) : shot.d ? MS.at(shot.d[0], shot.d[1]) : ST.pose(shot.u, shot.s, shot.dir);
+    const P = shot.pose ? shot.pose : shot.at ? routePose(shot.at, shot.da) : shot.d ? MS.at(shot.d[0], shot.d[1]) : ST.pose(shot.u, shot.s, shot.dir);
     if (shot.u != null) P.idx = shot.race ? Math.max(0, Math.round((shot.u - GRID) / 0.5)) : LOCI[5] + Math.round(shot.u / 0.5);
     // lega v mestu: razdalja po osi dirke ali po traku ('trak:razdalja'), prečni odmik, po potrebi obrnjena (promet nasproti)
-    function cityPose(d, t, rev) { let p; if (typeof d === 'string') { const k = d.split(':'), o = MS.S[k[0]].at(+k[1], t); p = flatPose(o.x, o.z, o.a); } else p = MS.at(d, t); return rev ? flatPose(p.x, p.z, p.a + PI) : p; }
+    function cityPose(d, t, rev) { let p; if (typeof d === 'object') return d; if (typeof d === 'string') { const k = d.split(':'), o = MS.S[k[0]].at(+k[1], t); p = flatPose(o.x, o.z, o.a); } else p = MS.at(d, t); return rev ? flatPose(p.x, p.z, p.a + PI) : p; }
     const px = P.x, pz = P.z;
 
     /* --- vozila iz igre --- */
@@ -99,6 +277,7 @@
     const player = makeCar(PLAYER.id, PLAYER.col); put(player.grp, P);
     let rival = null, RP = null; if (shot.rival) { rival = makeCar(RIVAL.id, RIVAL.col); RP = ST.pose(shot.rival[0], shot.rival[1], shot.dir); put(rival.grp, RP); }
     if (shot.rivalD) { rival = makeCar(RIVAL.id, RIVAL.col); RP = cityPose(shot.rivalD[0], shot.rivalD[1]); put(rival.grp, RP); }
+    if (shot.rivalP) { rival = makeCar(RIVAL.id, RIVAL.col); RP = shot.rivalP; put(rival.grp, RP); }
 
     // zasedenost in izbira modelov: enaka na vseh slikah (neodvisna od položaja igralca)
     const pass = PASS.filter(MOD), long = LONG.filter(MOD), other = Core.MODELS.map(m => m.id).filter(id => !pass.includes(id) && !long.includes(id) && id !== TANKER);
@@ -137,10 +316,10 @@
     // mesto: tekmovalci in promet na ulicah, parkirani avti ob pločniku (svetle barve)
     const extra = [];
     for (const o of (shot.others || [])) { const key = o[0] + '_' + o[1]; let g; if (!tpl[key]) { tpl[key] = makeCar(o[0], o[1]); g = tpl[key].grp; } else g = tpl[key].grp.clone();
-      const cp = cityPose(o[2], o[3], o[4]); put(g, cp); nCars++; extra.push({ x: cp.x, z: cp.z, tag: o[5], comp: o[0] === C1[0] || o[0] === C2[0] || o[0] === C3[0] || o[0] === C4[0] }); }
+      const cp = cityPose(o[2], o[3], o[4]); put(g, cp); nCars++; extra.push({ x: cp.x, z: cp.z, tag: o[5], rad: o[6] || 5.6, comp: o[0] === C1[0] || o[0] === C2[0] || o[0] === C3[0] || o[0] === C4[0] }); }
     if (nearCity || top) { const cp = PASS.filter(id => MOD(id) && (MOD(id).len || 4.4) < 4.75), RC = top ? 1e4 : 215;
       MS.PARKED.forEach((b, k) => { if (Math.hypot(b.x - px, b.z - pz) > RC) return;
-        if (extra.some(o => Math.hypot(o.x - b.x, o.z - b.z) < 5.6) || Math.hypot(px - b.x, pz - b.z) < 5.6) return;
+        if (extra.some(o => Math.hypot(o.x - b.x, o.z - b.z) < o.rad) || Math.hypot(px - b.x, pz - b.z) < (shot.igra ? 2.6 : 5.6) || shot.rivalRad && Math.hypot(RP.x - b.x, RP.z - b.z) < shot.rivalRad) return;
         const id = cp[Math.floor(b.r * cp.length) % cp.length], ci = Math.floor(b.r2 * PARK_COLS.length) % PARK_COLS.length, key = id + '_' + ci;
         let g; if (!tpl[key]) { tpl[key] = makeCar(id, PARK_COLS[ci]); g = tpl[key].grp; } else g = tpl[key].grp.clone();
         place(g, b.x, b.z, b.a + (b.r2 - 0.5) * 0.03); nCars++; used.add(id); }); }
@@ -196,10 +375,10 @@
       if (shot.race) groundArrows(RACE, P.idx + 24, Math.round((FIN - GRID) / 0.5) - 14, 22, 1.15, 4);
       else if (nearCity) { if (!shot.hud.done) {
         let d0 = shot.d ? shot.d[0] : 0; if (!shot.d) { let bd = 1e9; for (const p of ROUTE) { const d = Math.hypot(p.x - px, p.z - pz); if (d < bd) { bd = d; d0 = p.d; } } }
-        const ln = [], dA = shot.arw != null ? shot.arw : d0 + 9, tl = d => d < -69 ? 1.6 : Math.min(3.3, 1.6 + (d + 69) * 0.08);
+        const ln = [], dA = shot.arw != null ? shot.arw : d0 + 9;
         for (let d = dA; d < Math.min(497, dA + 34); d += 0.5) ln.push(MS.at(d, tl(d)));
         groundArrows(ln, 0, ln.length - 1, 22, 1.15, 4); } }
-      else if (shot.t) groundArrows(LINE, P.idx + 16, LOCI[shot.t] - 9, shot.at ? 18 : 22, shot.at ? 0.9 : 1.15, 4);
+      else if (shot.t) groundArrows(LINE, P.idx + 16, LOCI[shot.t] - 9, shot.at || shot.lot ? 18 : 22, shot.at || shot.lot ? 0.9 : 1.15, 4);
       if (shot.air === 'N') airArrow(7.4, 3.3, 32.5, -PI / 2, 1.2, 0.62);   // za ovinkom, zunaj koridorja: zavij levo
       if (shot.air === 'E') airArrow(-0.7, 3.3, 11.2, 0, 1.2, -0.62);       // za ovinkom, zunaj koridorja: zavij desno
     }
@@ -227,6 +406,7 @@
     renderer.render(scene, cam);
     const miss = Core.MODELS.map(m => m.id).filter(id => !used.has(id));
     window.__info = { slika: n, stozci: sc.steza && sc.steza.cones, prazna: nFree, cars: nCars, mix: nPass + '/' + total + ' osebnih (' + Math.round(100 * nPass / total) + ' %)', manjka: miss.join(','), ostali: other.length + '+' + long.length + '+1', calls: renderer.info.render.calls, tris: renderer.info.render.triangles };
+    if (IG) { window.__info.t = shot.time; window.__info.trajanje = IG.T; window.__info.casi = IG.casi; window.__igranje = IG; }
     window.__ready = true;
   }
 })();
