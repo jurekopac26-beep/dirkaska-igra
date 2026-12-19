@@ -572,7 +572,7 @@ const Garage3D = (function () {
         if (want && p.boxH.containsPoint(c)) p.k = 1; }   // (the camera in among its things (a view's way cuts a corner): gone at once, not a dark veil fading over the picture)
       // (N19, user 15. 12. 2026: turning the camera takes nothing of the garage away but the regal behind the car (it would stand before
       // the whole car); the lift, the stands, the trolleys and the rest stay, whatever they hide: only the camera right in one takes it away)
-      else if (p.lift) want = !UND.k && bx.distanceToPoint(c) < 0.35 + 0.1 * h;   // (N18: the camera under the car, the lift's arms over it: they stay)
+      else if (p.lift) want = !UND.e && bx.distanceToPoint(c) < 0.35 + 0.1 * h;   // (N18: the camera under the car, the lift's arms over it: they stay)
       else if (p !== RGL.P) want = bx.distanceToPoint(c) < 0.05 + 0.05 * h;
       else if (bx.distanceToPoint(c) < p.near + 0.15 * h) want = true;
       else for (const q of _cp) if (hides(bx, c, q)) { want = true; break; }
@@ -4730,7 +4730,7 @@ const Garage3D = (function () {
     return { x: x0, y: y0, w: x1 - x0, h: y1 - y0, d: b.getCenter(_pk).distanceTo(camera.position) }; }
   const _rc = new THREE.Raycaster(), _rv2 = new THREE.Vector2();
   function pick(x, y) {
-    if (UND.k > 0.5 && UND.cv) return UND.k > 0.98 ? undPick(x, y) : null;   // (N18: the camera under the car)
+    if (UND.e > 0.5 && UND.cv) return UND.e > 0.98 ? undPick(x, y) : null;   // (N18: the camera under the car)
     // (a box the tap is in: the smallest (a small thing before a big one's box); none: the nearest middle of those grown to 44 x 44 px)
     let best = null, ba = 1e12, bd = 1e9, near = null, nd = 1e9; for (const it of tapAll()) { if (it.bay != null && rglAway()) continue; const r = screenBox(it); if (!r) continue; const cx = r.x + r.w / 2, cy = r.y + r.h / 2;
       if (x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h) { const a = r.w * r.h; if (a < ba) { ba = a; best = it; bd = r.d; } }
@@ -4910,7 +4910,7 @@ const Garage3D = (function () {
   const WIDE = { yaw: 0.3, pitch: 0.42, dist: 8.6, tx: 0, ty: 0.5, tz: 0.6, fov: 33 };
   let HV = HOME;
   const rig = Object.assign({}, HOME), user = { yaw: 0, vy: 0, zoom: 1 };
-  const ZOOM = [0.55, 1.3];   // (the user's zoom (the mouse's wheel, two fingers): a factor on every view's distance; in: close to the car (odlocitve 30. 10.: »bolj približam«), out: the room's walls step aside)
+  const ZOOM = [0.55, 1.3];   // (no longer set by the user (#1766: no zoom by wheel or pinch); kept at 1, only _dbg moves it: a factor on every view's distance; in: close to the car (odlocitve 30. 10.: »bolj približam«), out: the room's walls step aside)
   // (a factor on every view's distance and a lift of its height for the car on the table: k, dy now (eased while a new car drives in),
   // kw, dyw the car's own (the plans' views); every car as far (camFit))
   const CAM = { k: 1, dy: 0, kw: 1, dyw: 0 }, SHIFT = { y: 0, free: 1, short: 0, dn: 0, dw: 0, zm: 1 };   // (dn: the picture lowered by so many px, toward dw: drop(); zm: fitShift)
@@ -4953,7 +4953,7 @@ const Garage3D = (function () {
     if (camera.position.y < 0.18) camera.position.y = 0.18;
     // (always as far from the car: out beyond a wall the wall's things step aside, stepPieces)
     camera.lookAt(rig.tx, ty, rig.tz);
-    if (UND.k > 0 && UND.cv) undCam(oy);   // (N18: under the car on the lift)
+    if (UND.e > 0 && UND.cv) undCam(oy);   // (N18: under the car on the lift)
     if (CAMB.bay) bayCamStep(dt, oy);   // (N20: over the open bay)
   }
   // (where the camera stands for a rig (a view()), as placeCamera puts it, the camera itself not moved: the shows plan their robots for it)
@@ -4989,26 +4989,25 @@ const Garage3D = (function () {
   /* ---------------- input: drag left or right to go round the car (only that: the camera's height and distance stay, no zoom);
      a sideways scroll (a touchpad, shift and the wheel) turns it too; a tap speeds an animation up ---------------- */
   function bindInput(el) {
-    let id = null, lastX = 0, lastY = 0, moved = 0, t0 = 0, tm = 0, pd = 0;   // (one finger turns it; two pinch it nearer or further)
-    const pts = new Map(), k = () => 3.2 / Math.max(240, el.clientWidth), zoomBy = (f) => { user.zoom = clamp(user.zoom * f, ZOOM[0], ZOOM[1]); };
-    const span = () => { const [a, b] = [...pts.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+    let id = null, lastX = 0, lastY = 0, moved = 0, t0 = 0, tm = 0;   // (one finger turns it; two fingers do nothing (no zoom: the user's wish))
+    const pts = new Map(), k = () => 3.2 / Math.max(240, el.clientWidth);
     el.addEventListener('pointerdown', (e) => { pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      if (pts.size === 2) { pd = span(); moved += 10; return; }   // (a second finger: a pinch, no tap)
+      if (pts.size === 2) { moved += 10; return; }   // (a second finger: no tap, and no zoom)
       if (id !== null) return; id = e.pointerId; try { el.setPointerCapture(id); } catch (_) { } lastX = e.clientX; lastY = e.clientY; moved = 0; t0 = performance.now(); user.drag = true; user.vy = 0; });
     el.addEventListener('pointermove', (e) => {
       const p = pts.get(e.pointerId); if (!p) return; p.x = e.clientX; p.y = e.clientY;
-      if (pts.size >= 2) { const d = span(); if (pd > 0 && d > 0) zoomBy(pd / d); pd = d; user.vy = 0; return; }   // (fingers apart: nearer)
+      if (pts.size >= 2) { user.vy = 0; return; }   // (a pinch: the camera stays where it is)
       if (e.pointerId !== id) return;
       const dx = e.clientX - lastX; lastX = e.clientX; moved += Math.abs(dx) + Math.abs(e.clientY - lastY); lastY = e.clientY;   // (a drag up or down is no tap either)
       user.yaw -= dx * k(); user.vy = -dx * k() * 60 * 0.5; tm = performance.now();
     });
     // (let go: it swings on as it was flicked; held still first (no moves for a while), it stays; a pinch over: the finger left turns on)
-    const up = (e) => { pts.delete(e.pointerId); if (pts.size === 1 && id !== null && pts.has(id)) { lastX = pts.get(id).x; pd = 0; return; }
+    const up = (e) => { pts.delete(e.pointerId); if (pts.size === 1 && id !== null && pts.has(id)) { lastX = pts.get(id).x; return; }
       if (e.pointerId !== id) return; id = null; user.drag = false; if (performance.now() - tm > 80) user.vy = 0; if (moved < 8 && performance.now() - t0 < 300) { if (busy) speed = 3; else { const r = el.getBoundingClientRect(); onTap(e.clientX - r.left, e.clientY - r.top); } } };
     el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
-    // (the wheel: up and down nearer and further (a trackpad's pinch too), sideways round)
+    // (the wheel: up and down nothing (no zoom; the page doesn't scroll either), sideways round)
     el.addEventListener('wheel', (e) => { e.preventDefault(); const m = e.deltaMode ? 16 : 1;
-      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) user.yaw += e.deltaX * m * k() * 0.6; else zoomBy(Math.exp(e.deltaY * m * (e.ctrlKey ? 0.01 : 0.0012))); }, { passive: false });
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) user.yaw += e.deltaX * m * k() * 0.6; }, { passive: false });
   }
 
   /* ---------------- sound: the car's own engine (Sfx's, fed a car that stands still), and the workshop's noises ---------------- */
@@ -6495,7 +6494,7 @@ const Garage3D = (function () {
     if (same) { nw.lp = cv.lp; nw.hgrid = cv.hgrid; } nw.way = cv.way; cur = nw; svcForget(); tt.remove(cv.root); poseCar(nw, 0); planAhead(nw); idleOn(nw);
     // (N28, 16. 12.: under the car with a part's menu open: the car built anew with the chosen option (partsPreview) stays up with the
     // camera under it, its underside's parts built on the new one)
-    if (same && UND.on && UND.cv === cv && !busy && undOk(nw)) { const k = UND.k, t = UND.t; undBuild(nw); UND.k = k; UND.t = t; UND.on = true; }
+    if (same && UND.on && UND.cv === cv && !busy && undOk(nw)) { const k = UND.k, e = UND.e, t = UND.t, sl = UND.slow; undBuild(nw); UND.k = k; UND.e = e; UND.slow = sl; UND.t = t; UND.on = true; }
     freeCar(cv);
   }
   // a part's preview (decision 9, 14. 12. 2026): the chosen option on the car at once, before it is bought (the car built anew with it,
@@ -7423,11 +7422,11 @@ const Garage3D = (function () {
      underside grey; a tap on one opens its menu, the page names them at the screen's edges (underMarks). First for the Kolibri only
      (UND.cars): the others go up as before. All of it one unlit material (the garage's lamps hang above the car), a mesh a part. */
   const LIFT_UNDER = 1.9;
-  const UND = { on: false, k: 0, t: 0, g: null, cv: null, mat: null, marks: [], top: 0, bot: 0, cars: { kolibri: 1 },
+  const UND = { on: false, k: 0, e: 0, slow: false, t: 0, g: null, cv: null, mat: null, marks: [], top: 0, bot: 0, cars: { kolibri: 1 },
     hull: {}, col: { auspuh: 0xe9edf2, vzmeti: 0xffd60a, amortizerji: 0x3d8bff, stabilizatorji: 0xff8a1e, zavore: 0xc9d1dc, celjusti: 0xff3b30, luc_pod_avtom: 0x2fe6ff, kolesa: 0x4cd964 },
     order: ['zavore', 'vzmeti', 'luc_pod_avtom', 'celjusti', 'kolesa', 'stabilizatorji', 'amortizerji', 'auspuh'] };
   function undOk(cv) { return !!(cv && cv.M && UND.cars[cv.M.id] && cv.kit && cv.wheels && cv.wheels.length === 4); }
-  function undDrop() { UND.on = false; UND.k = 0; UND.cv = null; UND.marks = []; if (!UND.g) return; if (UND.g.parent) UND.g.parent.remove(UND.g); disposeTree(UND.g); UND.g = null; }
+  function undDrop() { UND.on = false; UND.k = 0; UND.e = 0; UND.slow = false; UND.cv = null; UND.marks = []; if (!UND.g) return; if (UND.g.parent) UND.g.parent.remove(UND.g); disposeTree(UND.g); UND.g = null; }
   function undBuild(cv) {
     undDrop(); const K = cv.kit, yb = K.bottom, g = new THREE.Group(), m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), col = new THREE.Color(), UP = new V3(0, 1, 0), one = new V3(1, 1, 1);
     const mat = UND.mat || (UND.mat = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false, fog: false })); mat.userData.keep = true;
@@ -7531,14 +7530,20 @@ const Garage3D = (function () {
   function stepUnder(dt) {
     if (!UND.g) return; UND.t += dt;
     if (UND.on && (cur !== UND.cv || (busy && viewTok !== UND.tok))) UND.on = false;
-    UND.k = clamp(UND.k + (UND.on ? dt : -dt) / 0.9, 0, 1);
+    // (#1766, the user 19. 12.: on the lift's tap the camera sets off at once and goes under slowly, with the car: not a wait, then a jump.
+    // The way in: k by time (as long as the lift takes, ~4.4 s), held back by the car's height (the camera under it only once it is up),
+    // smoothed; the way out as before)
+    if (UND.on && UND.slow) { UND.k = clamp(UND.k + dt / 4.4, 0, 1); const cap = 0.45 + 0.55 * smooth(0.05, 0.97, lift / LIFT_UNDER), to = Math.min(EZ.sine(UND.k), cap);
+      UND.e += (to - UND.e) * (dt > 0 ? 1 - Math.exp(-dt * 3) : 0); if (to >= 1 && UND.e > 0.995) { UND.e = 1; UND.slow = false; } }
+    else { UND.k = clamp(UND.k + (UND.on ? dt : -dt) / 0.9, 0, 1); UND.e = UND.on ? Math.max(UND.e, EZ.io(UND.k)) : Math.min(UND.e, EZ.io(UND.k)); if (!UND.on) UND.slow = false; }
+    if (!UND.on && UND.e <= 0) UND.k = 0;
     if (!UND.on && UND.k <= 0 && (cur !== UND.cv || lift < 0.02)) undDrop();
   }
   const _uc = new V3(), _un = new V3(), _ux = new V3(), _uz = new V3(0, -1, 0), _um = new THREE.Matrix4(), _uq = new THREE.Quaternion();
   // (the camera under the car: by the floor under the car's middle, looking straight up, the nose up the screen; as wide as takes the
-  // whole car into the free part of the screen between the page's buttons (fitShift's top and bottom); blended with the rig's by UND.k)
+  // whole car into the free part of the screen between the page's buttons (fitShift's top and bottom); blended with the rig's by UND.e)
   function undCam(oy) {
-    const cv = UND.cv, e = EZ.io ? EZ.io(UND.k) : UND.k, K = cv.kit, mw = cv.v.grp.matrixWorld; cv.v.grp.updateMatrixWorld();
+    const cv = UND.cv, e = UND.e, K = cv.kit, mw = cv.v.grp.matrixWorld; cv.v.grp.updateMatrixWorld();
     _uc.set((K.front + K.rear) / 2, 0, 0).applyMatrix4(mw); _un.set(1, 0, 0).transformDirection(mw); _un.y = 0; _un.normalize(); _ux.crossVectors(_un, _uz);
     const top = UND.top || 0, bot = UND.bot > top + 50 ? Math.min(H, UND.bot) : H, free = clamp((bot - top) / H, 0.4, 1), cy = 0.12, D = Math.max(0.7, _uc.y + K.bottom - cy);
     const S = Math.max((K.front - K.rear) * 1.07 / free, (K.hw * 2 + 1.0) / (W / H)), fu = Math.min(122, Math.atan(S / 2 / D) * 360 / Math.PI);
@@ -7548,7 +7553,7 @@ const Garage3D = (function () {
   }
   // (the tags' places on the screen for the page (css px), as bayMarks; none but with the camera under the car)
   function underMarks() {
-    const cv = UND.cv; if (!UND.g || !cv || UND.k < 0.98 || !UND.on || !renderer) return [];
+    const cv = UND.cv; if (!UND.g || !cv || UND.e < 0.98 || !UND.on || !renderer) return [];
     const r = renderer.domElement.getBoundingClientRect(), P = new V3(); cv.v.grp.updateMatrixWorld();
     return UND.marks.map(m => { P.copy(m.p).applyMatrix4(cv.v.grp.matrixWorld).project(camera); return { el: m.el, n: UND.order.indexOf(m.el) + 1, col: '#' + UND.col[m.el].toString(16).padStart(6, '0'), left: m.side > 0, x: r.left + (P.x + 1) / 2 * r.width, y: r.top + (1 - P.y) / 2 * r.height }; });
   }
@@ -7577,9 +7582,10 @@ const Garage3D = (function () {
   function bayCamStep(dt, oy) {
     const cv = CAMB.bay, ok = !!(BAYC.on && cv && cv === cur && OPN.cv === cv && OPN.name === 'hood' && OPN.L && OPN.L.bay && OPN.to > 0 && !busy);
     if (!ok) BAYC.on = false; else BAYC.L = OPN.L;
-    BAYC.k = cv === cur ? clamp(BAYC.k + (ok ? dt : -dt) / 0.7, 0, 1) : 0; if (BAYC.k <= 0 && !ok) { CAMB.bay = null; BAYC.L = null; BAYC.b = 0; return; }
+    BAYC.k = cv === cur ? clamp(BAYC.k + (ok ? dt / 1.5 : -dt / 0.7), 0, 1) : 0;   // (#1766: in slowly, 1.5 s, at once and smooth (sine); out as before)
+    if (BAYC.k <= 0 && !ok) { CAMB.bay = null; BAYC.L = null; BAYC.b = 0; return; }
     if (!BAYC.L) return;
-    const BL = BAYC.L, e = EZ.io ? EZ.io(BAYC.k) : BAYC.k, pitch = 0.92;
+    const BL = BAYC.L, e = EZ.sine(BAYC.k), pitch = 0.92;
     cv.v.bodyG.updateMatrixWorld(true); _Bp.copy(BL.loc((BL.hx + BL.fx) / 2, BL.yb + 0.08, 0)).applyMatrix4(cv.v.bodyG.matrixWorld);
     _Bd.set(Math.sign(BL.fx - BL.hx) || 1, 0, 0).applyQuaternion(cv.v.grp.getWorldQuaternion(_Bq)); _Bd.y = 0; _Bd.normalize();
     const top = BAYC.top || 0, bot = BAYC.bot > top + 50 ? Math.min(H, BAYC.bot) : H, ke = dt > 0 ? 1 - Math.exp(-dt * 7) : 1;
@@ -9459,7 +9465,7 @@ const Garage3D = (function () {
     relang,
     front(o) { if (o.cars) { FRONT.cars = o.cars.slice(); FRONT.names = o.cars.map(c => c ? c.M.name : ''); } if (o.lit != null) FRONT.lit = o.lit; if (o.lock) FRONT.lock = o.lock.slice(); if (o.price) FRONT.price = o.price.slice(); frontTex(); frontLamps(); },
     lift() { return play(function* () { const cv = cur; if (!cv) return; if (lift > 0.01 || LIFT.on) { if (UND.on) { UND.on = false; yield* wait(0.35); } yield* liftDown(cv, false); }
-      else if (undOk(cv)) { yield* liftUp(cv, LIFT_UNDER, false); if (cur === cv && lift > 0.5) { undBuild(cv); UND.t = 0; UND.tok = viewTok; UND.on = true; yield* wait(0.2); } }   // (N18: higher, the camera under it)
+      else if (undOk(cv)) { undBuild(cv); UND.t = 0; UND.tok = viewTok; UND.on = true; UND.slow = true; UND.k = 0; UND.e = 0; yield* liftUp(cv, LIFT_UNDER, false); if (cur === cv && UND.on) yield* waitFor(() => !UND.slow, 3); }   // (N18: higher, the camera under it)
       else { yield* liftUp(cv, LIFT_H, false); yield* wait(0.4); } }); },
     underMarks, get under() { return UND.on; },
     set fast(k) { fast = k > 0 ? k : 1; },
