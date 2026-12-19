@@ -1,52 +1,118 @@
-/* Maketa »šola vožnje«: izmišljeno mesto z glavno cesto za misijo 8 (ulična dirka 500 m).
-   Samo za slike. Mesto ni posneto po nobenem resničnem kraju; brez imen, logotipov, reklam in znamk.
-   Vse gre v skupne združene mreže scene (solid, paint, glass) + 3 lastne mreže (asfalt, tlak, atlas znakov). */
+/* Maketa »šola vožnje« – izmišljeno mesto za misijo 8 (ulična dirka na 500 m).
+   Mesto je majhna mreža ulic iz »trakov«: os vsakega traku je veriga blagih lokov (R 60–120 m, izmenično levo in desno),
+   zato ni nikjer ravnine. Trakovi se stikajo v pravih štirikrakih križiščih (kvadrat s polmerom HJ), kjer dirka zavije za 90°.
+   Vse je izmišljeno: brez imen, napisov, znamk in logotipov (samo hišne številke, »STOP« in napisa na portalih). */
 (function () {
   'use strict';
   const PI = Math.PI, V3 = THREE.Vector3;
   function mulberry(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  const ST = window.Steza, E = ST.EXIT, EX = E.x, EZ = E.z;
+  const HW = 8.8, SW = 4.5, HJ = HW + SW, DEP = 14, KH = 0.15, PW = 15.2, UP = new V3(0, 1, 0);
+  const LANE = [1.65, 4.95, -1.65, -4.95];          // prečni odmik pasov od osi (desno pozitivno)
+  const mk = (x, z, a, y) => ({ x, y: y == null ? 0.03 : y, z, a, up: UP, f: new V3(Math.cos(a), 0, Math.sin(a)), r: new V3(-Math.sin(a), 0, Math.cos(a)) });
 
-  /* --- tloris: glavna cesta teče vzhod–zahod, steza se nanjo priključi s severa --- */
-  const E = window.Steza.EXIT;
-  const EX = E.x, ZN = E.z, ZC = ZN + 8.8, ZS = ZC + 8.8;           // severni rob vozišča, os, južni rob (4 pasovi 3,3 m + 2 parkirna pasova 2,2 m)
-  const XS = EX + 40, XF = XS + 500, XW = EX - 70, XE = XF + 110;    // štart, cilj, zahodni in vzhodni konec ceste
-  const X1 = XS + 150, X2 = XS + 330, PK = (X1 + X2) / 2;            // prečni ulici, mali trg
-  const SW = 4.5, DEP = 14, BUS_S = XS + 232, BUS_N = XS + 84;
-  const LANE = [ZC + 1.65, ZC + 4.95, ZC - 1.65, ZC - 4.95];         // 0, 1 = proti vzhodu (smer dirke); 2, 3 = nasproti
-  const UP = new V3(0, 1, 0);
+  /* --- trak: os iz lokov [k (+1 desno, −1 levo), dolžina, polmer], vzorčena na 0,5 m --- */
+  function strip(x, z, a, segs) {
+    const P = [mk(x, z, a)];
+    for (const [k, len, R] of segs) { const n = Math.round(len / 0.5), da = k * 0.5 / R, ch = 2 * R * Math.sin(0.25 / R); for (let i = 0; i < n; i++) { x += Math.cos(a + da / 2) * ch; z += Math.sin(a + da / 2) * ch; a += da; P.push(mk(x, z, a)); } }
+    const len = (P.length - 1) * 0.5;
+    function at(s, t) {   // točka na razdalji s vzdolž osi in t prečno (desno pozitivno); čez konca se nadaljuje naravnost
+      const sc = Math.max(0, Math.min(len, s)), i = Math.min(P.length - 2, Math.floor(sc / 0.5)), f = sc / 0.5 - i, p = P[i], q = P[i + 1];
+      const aa = p.a + (q.a - p.a) * f, ex = s - sc; t = t || 0;
+      return { x: p.x + (q.x - p.x) * f + Math.cos(aa) * ex - Math.sin(aa) * t, z: p.z + (q.z - p.z) * f + Math.sin(aa) * ex + Math.cos(aa) * t, a: aa };
+    }
+    const S = { P, len, at, end: P[P.length - 1] };
+    S.from = at;                                                                              // krak križišča na začetku traku
+    S.to = (s, t) => { const o = at(len - s, -(t || 0)); o.a += PI; return o; };              // krak križišča na koncu traku
+    return S;
+  }
+  const w3 = (k, q, R) => [[k, q, R], [-k, 2 * q, R], [k, q, R]];                             // vijuga brez zasuka in brez zamika
+  const w5 = (k, q, R) => [[k, q, R], [-k, 2 * q, R], [k, 2 * q, R], [-k, 2 * q, R], [k, q, R]];
 
-  // pot z dirkališča na glavno cesto (zavoj levo) do štartne vrste
-  const JOIN = [];
-  (function () {
-    const add = (x, z, a) => JOIN.push({ x, y: 0.03, z, a, up: UP, f: new V3(Math.cos(a), 0, Math.sin(a)), r: new V3(-Math.sin(a), 0, Math.cos(a)) });
-    for (let z = ZN - 44; z < ZN - 4; z += 0.5) add(EX, z, PI / 2);
-    const p0 = [EX, ZN - 4], p1 = [EX, ZC + 3.3], p2 = [EX + 16, ZC + 3.3];
-    for (let i = 0; i <= 52; i++) { const t = i / 52, u = 1 - t; add(u * u * p0[0] + 2 * u * t * p1[0] + t * t * p2[0], u * u * p0[1] + 2 * u * t * p1[1] + t * t * p2[1], Math.atan2(2 * u * (p1[1] - p0[1]) + 2 * t * (p2[1] - p1[1]), 2 * u * (p1[0] - p0[0]) + 2 * t * (p2[0] - p1[0]))); }
-    for (let x = EX + 16.5; x < XS - 4; x += 0.5) add(x, ZC + 3.3, 0);
-  })();
-  const zone = (x, z) => x > XW - 45 && x < XE + 50 && z > ZN - 62;   // območje mesta (za izločanje dreves okolice)
+  /* --- mreža: 5 križišč (J0–J4) in 14 trakov --- */
+  const J = [{ x: EX, z: EZ + HJ }], S = {};
+  S.w0 = strip(EX - HJ, J[0].z, PI, w3(1, 12, 70));               // J0, zahodni slepi krak
+  S.s0 = strip(EX, J[0].z + HJ, PI / 2, w3(-1, 12, 70));          // J0, južni slepi krak
+  S.a = strip(EX + HJ, J[0].z, 0, w5(1, 19.5, 95));               // ulica 1 (J0 → J1), na njej je štart
+  J[1] = { x: S.a.end.x + HJ, z: S.a.end.z };
+  S.n1 = strip(J[1].x, J[1].z - HJ, -PI / 2, w3(1, 9, 60));       // J1, severni slepi krak
+  S.b = strip(J[1].x, J[1].z + HJ, PI / 2, w3(-1, 27.5, 110));    // ulica 2 (J1 → J2)
+  S.n = strip(J[1].x + HJ, J[1].z, 0, w3(-1, 31, 120));           // severna ulica (J1 → J4)
+  J[2] = { x: S.b.end.x, z: S.b.end.z + HJ };
+  S.w2 = strip(J[2].x - HJ, J[2].z, PI, w3(-1, 12, 70));
+  S.s2 = strip(J[2].x, J[2].z + HJ, PI / 2, w3(1, 12, 70));
+  S.c = strip(J[2].x + HJ, J[2].z, 0, w3(1, 31, 120));            // ulica 3 (J2 → J3)
+  J[3] = { x: S.c.end.x + HJ, z: S.c.end.z };
+  S.e3 = strip(J[3].x + HJ, J[3].z, 0, w3(-1, 12, 70));
+  S.s3 = strip(J[3].x, J[3].z + HJ, PI / 2, w3(-1, 12, 70));
+  S.d = strip(J[3].x, J[3].z - HJ, -PI / 2, w3(1, 27.5, 110));    // ulica 4 (J3 → J4), na njej je cilj
+  J[4] = { x: S.d.end.x, z: S.d.end.z - HJ };
+  S.n4 = strip(J[4].x, J[4].z - HJ, -PI / 2, w3(-1, 9, 60));
+  S.e4 = strip(J[4].x + HJ, J[4].z, 0, w3(1, 12, 70));
 
-  const M = { EX, ZN, ZC, ZS, XS, XF, XW, XE, X1, X2, LANE, JOIN, PARKED: [], zone, build };
+  /* --- os dirke: izvoz s steze → J0 levo → ulica 1 → J1 desno → ulica 2 → J2 levo → ulica 3 → J3 levo → ulica 4 → (cilj) → J4 levo --- */
+  const ROUTE = [];
+  const cont = a => { const l = ROUTE[ROUTE.length - 1]; if (!l) return a; while (a - l.a > PI) a -= 2 * PI; while (a - l.a < -PI) a += 2 * PI; return a; };
+  const push = p => { const l = ROUTE[ROUTE.length - 1]; if (l && Math.hypot(p.x - l.x, p.z - l.z) < 0.05) { l.a = p.a; return; } ROUTE.push(p); };
+  for (let u = ST.L2 - 60; u <= ST.L2 + 1e-6; u += 0.5) { const p = ST.pose(u, 0, 1), a = cont(Math.atan2(p.f.z, p.f.x)); push({ x: p.x, y: p.y, z: p.z, a, up: p.up, f: p.f, r: p.r }); }
+  ROUTE[ROUTE.length - 1].a = PI / 2;
+  function quarter(k) { const l = ROUTE[ROUTE.length - 1]; let x = l.x, z = l.z, a = l.a; const n = 42, da = k * (PI / 2) / n, ch = 2 * HJ * Math.sin(Math.abs(da) / 2); for (let i = 0; i < n; i++) { x += Math.cos(a + da / 2) * ch; z += Math.sin(a + da / 2) * ch; a += da; ROUTE.push(mk(x, z, a)); } }
+  const addS = (s, rev, lim) => { const n = s.P.length; for (let i = 0; i < n && (lim == null || i * 0.5 <= lim); i++) { const p = s.P[rev ? n - 1 - i : i]; push(mk(p.x, p.z, cont(rev ? p.a + PI : p.a))); } };
+  quarter(-1); addS(S.a); quarter(1); addS(S.b); quarter(-1); addS(S.c); quarter(-1); addS(S.d); quarter(-1); addS(S.n, true, 80);
+  { let acc = 0; ROUTE[0].d = 0; for (let i = 1; i < ROUTE.length; i++) { acc += Math.hypot(ROUTE[i].x - ROUTE[i - 1].x, ROUTE[i].z - ROUTE[i - 1].z); ROUTE[i].d = acc; }
+    const g = S.a.P[96]; let bi = 0, bd = 1e9; ROUTE.forEach((p, i) => { const q = Math.hypot(p.x - g.x, p.z - g.z); if (q < bd) { bd = q; bi = i; } }); const d0 = ROUTE[bi].d; for (const p of ROUTE) p.d -= d0; }   // d = 0: štartna črta, 48 m po ulici 1
+  function at(d, t) {   // lega na razdalji d od štartne črte (cilj je pri d = 500), t = prečni odmik (desno pozitivno)
+    let lo = 0, hi = ROUTE.length - 1; d = Math.max(ROUTE[0].d, Math.min(ROUTE[hi].d, d));
+    while (hi - lo > 1) { const m = (lo + hi) >> 1; if (ROUTE[m].d <= d) lo = m; else hi = m; }
+    const p = ROUTE[lo], q = ROUTE[hi], f = (d - p.d) / Math.max(1e-6, q.d - p.d), a = p.a + (q.a - p.a) * f; t = t || 0;
+    const o = mk(p.x + (q.x - p.x) * f - Math.sin(a) * t, p.z + (q.z - p.z) * f + Math.cos(a) * t, a, p.y + (q.y - p.y) * f); o.d = d; o.idx = lo; return o;
+  }
+  const zone = (x, z) => z > 130;
+  const STREETS = Object.keys(S).map(k => { const o = []; for (let i = 0; i < S[k].P.length; i += 8) o.push([S[k].P[i].x, S[k].P[i].z]); const e = S[k].end; o.push([e.x, e.z]); return o; });
+  const M = { J, JUNC: J, S, STREETS, ROUTE, JOIN: ROUTE.filter(p => p.d <= 0), at, LANE, HW, HJ, D0: ROUTE[0].d, D1: ROUTE[ROUTE.length - 1].d, S0: at(0, 0), SF: at(500, 0), PARKED: [], zone, build, tris: 0,
+    GRID: [[-3, 1.65], [-3, 4.95], [-11, 1.65], [-11, 4.95], [-19, 3.3]],   // štartna mesta: [d, t], zadnje je igralčevo
+    err: Math.hypot(S.n.end.x + HJ - J[4].x, S.n.end.z - J[4].z) };
   window.Mesto = M;
 
   function build(c) {
-    const { scene, T, G, solid, paint, glass, lights, COL, box, cyl, blob, rect, mat, tint, tree, shrub, flowers, lamp, bollard } = c;
+    const { scene, T, G, paint, fill, lights, COL, box, cyl, blob, rect, mat, tint } = c;
+    let solid = c.solid, glass = c.glass;            // med gradnjo kosa mesta kažeta na zbirko tega kosa (izločanje izven pogleda)
     const rnd = mulberry(20261219), rr = (a, b) => a + (b - a) * rnd(), pick = a => a[Math.floor(rnd() * a.length)];
-    const texBanner = window.Steza.texBanner;
-
-    /* --- ravne ploskve: asfalt in tlak kot dve združeni mreži --- */
-    const flatA = [], flatP = [];
-    const road = (x0, x1, z0, z1) => flatA.push([x0, x1, z0, z1]), pave = (x0, x1, z0, z1) => flatP.push([x0, x1, z0, z1]);
-    function flatMesh(list, y, map, col, rep) {
+    const texBanner = ST.texBanner, GREENS = c.GREENS;
+    const mS = new THREE.MeshLambertMaterial({ vertexColors: true }), mG = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: 0.5, depthWrite: false });
+    function chunk(fn) {
+      const s0 = solid, g0 = glass; solid = new c.Batch(); glass = new c.Batch(); fn();
+      for (const [b, m, cast, recv] of [[solid, mS, true, true], [glass, mG, false, false]]) if (b.p.length) { const me = b.mesh(m, cast, recv); me.frustumCulled = true; me.geometry.computeBoundingSphere(); scene.add(me); M.tris += b.p.length / 9; }
+      solid = s0; glass = g0;
+    }
+    /* --- ravne ploskve: seznami trikotnikov (asfalt, tlak, kocke parkirnega pasu) --- */
+    const flatA = [], flatP = [], flatS = [];
+    const tri = (L, ax, az, bx, bz, cx, cz) => { if ((bz - az) * (cx - ax) - (bx - ax) * (cz - az) < 0) L.push([ax, az, cx, cz, bx, bz]); else L.push([ax, az, bx, bz, cx, cz]); };
+    const quadL = (L, a, b, d, e) => { tri(L, a.x, a.z, b.x, b.z, d.x, d.z); tri(L, a.x, a.z, d.x, d.z, e.x, e.z); };
+    const rectL = (L, x0, x1, z0, z1) => quadL(L, { x: x0, z: z0 }, { x: x1, z: z0 }, { x: x1, z: z1 }, { x: x0, z: z1 });
+    function flatMesh(tris, y, map, col, rep, po) {
       const p = [], n = [], u = [];
-      for (const [x0, x1, z0, z1] of list) for (const [x, z] of [[x0, z0], [x0, z1], [x1, z1], [x0, z0], [x1, z1], [x1, z0]]) { p.push(x, y, z); n.push(0, 1, 0); u.push(x / rep, z / rep); }
+      for (const q of tris) for (let i = 0; i < 6; i += 2) { p.push(q[i], y, q[i + 1]); n.push(0, 1, 0); u.push(q[i] / rep, q[i + 1] / rep); }
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2));
       const t = map.clone(); t.needsUpdate = true; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8;
-      const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map: t, color: col })); m.receiveShadow = true; m.frustumCulled = false; scene.add(m);
+      const mm = new THREE.MeshLambertMaterial({ map: t, color: col }); if (po) { mm.polygonOffset = true; mm.polygonOffsetFactor = -1; mm.polygonOffsetUnits = -1; }
+      const m = new THREE.Mesh(g, mm); m.receiveShadow = true; m.frustumCulled = false; scene.add(m);
     }
-    const KH = 0.15;   // višina pločnika
-    function curb(x0, z0, x1, z1) { const L = Math.hypot(x1 - x0, z1 - z0); box(solid, (x0 + x1) / 2, 0, (z0 + z1) / 2, Math.abs(x1 - x0) > 0.01 ? L : 0.18, KH + 0.02, Math.abs(x1 - x0) > 0.01 ? 0.18 : L, COL.kerb); }
-
+    function gq(b, pts, col, y) {   // talni mnogokotnik (pahljača) v zbirko barvnih ploskev
+      const cc = col instanceof THREE.Color ? col : new THREE.Color(col);
+      for (let i = 1; i + 1 < pts.length; i++) { const A = pts[0]; let B = pts[i], C = pts[i + 1]; if ((B[1] - A[1]) * (C[0] - A[0]) - (B[0] - A[0]) * (C[1] - A[1]) < 0) { const t = B; B = C; C = t; }
+        for (const q of [A, B, C]) { b.p.push(q[0], y, q[1]); b.n.push(0, 1, 0); b.c.push(cc.r, cc.g, cc.b); b.u.push(0, 0); } }
+    }
+    function ribbon(fn, s0, s1, t0, t1, emit, step) { const n = Math.max(1, Math.ceil((s1 - s0) / (step || 2.5))); let a = fn(s0, t0), b = fn(s0, t1); for (let i = 1; i <= n; i++) { const s = s0 + (s1 - s0) * i / n, d = fn(s, t0), e = fn(s, t1); emit(a, b, e, d); a = d; b = e; } }
+    const rbL = (L, fn, s0, s1, t0, t1) => ribbon(fn, s0, s1, t0, t1, (a, b, e, d) => quadL(L, a, b, e, d));
+    const rb = (bt, fn, s0, s1, t0, t1, col, y, step) => ribbon(fn, s0, s1, t0, t1, (a, b, e, d) => gq(bt, [[a.x, a.z], [b.x, b.z], [e.x, e.z], [d.x, d.z]], col, y == null ? 0.02 : y), step);
+    function vq(a, b, y0, y1, col, tx, tz) {   // navpična ploskev med a in b, obrnjena proti točki (tx, tz)
+      if (-(b.z - a.z) * (tx - a.x) + (b.x - a.x) * (tz - a.z) < 0) { const t = a; a = b; b = t; }
+      const nx = -(b.z - a.z), nz = b.x - a.x, l = Math.hypot(nx, nz) || 1, cc = new THREE.Color(col);
+      for (const q of [[a, y0], [b, y0], [b, y1], [a, y0], [b, y1], [a, y1]]) { solid.p.push(q[0].x, q[1], q[0].z); solid.n.push(nx / l, 0, nz / l); solid.c.push(cc.r, cc.g, cc.b); solid.u.push(0, 0); }
+    }
+    /* po osi poravnan pravokotnik barve: s = vzdolž, t = prečno */
+    const mark = (bt, fn, s, t, ls, lt, col, y) => { const p = fn(s, t); rect(bt, p.x, p.z, ls, lt, col, -p.a, y); };
     /* --- atlas znakov (brez besedil razen »STOP« in številk) --- */
     const plates = { p: [], n: [], u: [] };
     function atlasTex() {
@@ -83,7 +149,7 @@
       box(solid, x + Math.cos(dirA) * 0.03, b + hh - s * 0.4, z + Math.sin(dirA) * 0.03, s * 0.8, s * 0.8, 0.03, 0xb9c0c6, PI / 2 - dirA);
     }
 
-    /* --- krajevni okvir (izhodišče na sredini pročelja, +z ven iz stavbe) --- */
+    /* --- lokalni okvir: +z gleda proti ulici --- */
     function frame(ox, oz, ry) {
       const cs = Math.cos(ry), sn = Math.sin(ry), W = (lx, lz) => [ox + lx * cs + lz * sn, oz - lx * sn + lz * cs];
       return { ry, W,
@@ -91,275 +157,358 @@
         c(lx, y, lz, r, h, col, seg, k) { const p = W(lx, lz); cyl(solid, p[0], y, p[1], r, h, col, seg, k); },
         s(lx, y, lz, sx, sy, sz, col, rx) { const p = W(lx, lz); solid.add(G.box, mat(p[0], y, p[1], sx, sy, sz, ry, rx), col); },
         bl(lx, y, lz, r, col) { const p = W(lx, lz); blob(solid, p[0], y, p[1], r, r * 0.7, r, col, rnd() * 6); },
+        g(geo, lx, y, lz, sx, sy, sz, col) { const p = W(lx, lz); solid.add(geo, mat(p[0], y, p[1], sx, sy, sz, ry), col); },
         sub(lx, lz, dry) { const p = W(lx, lz); return frame(p[0], p[1], ry + dry); },
-        out() { return Math.atan2(cs, sn); } };   // smer +z okvirja kot kot v ravnini (x, z)
+        out() { return Math.atan2(cs, sn); } };
     }
-
+    const sideRy = (a, k) => k > 0 ? PI - a : -a;                 // okvir ob desnem (k = 1) ali levem (k = −1) robu ulice s smerjo a
     const WALLS = [0xf2e3c6, 0xf6d9b0, 0xf3c9a5, 0xe9b9a0, 0xf4efe4, 0xe2e8ee, 0xd5e3d2, 0xf7e6a6, 0xe8d3e0, 0xcfe0ea, 0xf0d2c0, 0xe6dccb, 0xd9c8b2, 0xf5c38b, 0xc9d8c0, 0xf1b8a8];
-    const TRIM = [0xffffff, 0xf4f1ea, 0xe9e4d8], ROOFS = [0xc4603c, 0xb5533a, 0xa9573f, 0x8a6a5c, 0x7d8791];
+    const TRIM = [0xffffff, 0xf4f1ea, 0xe9e4d8], ROOFS = [0xc4603c, 0xb5533a, 0xa9573f, 0x8a6a5c, 0x7d8791, 0xb8644a];
     const AWN = [0xd9342b, 0x2f8bf2, 0x3cc45a, 0xffc61a, 0xf05ab4, 0xff7a1a, 0x1fc7a8], DOORS = [0x7a4b2a, 0x2f6b4f, 0x8a2f2a, 0x34587a, 0x5b6770, 0x9a6b3f];
     const GLASS = [0x7fb0cf, 0x8fbcd8, 0x9cc4dc, 0x86b4cc, 0xb7d3e2, 0xf1e6c8], SHUT = [0x4f7d5a, 0x7a4b2a, 0x34587a, 0x8a2f2a, 0x6b7a86];
-    const PRISM = (function () {   // dvokapna streha: sleme vzdolž x
-      const A = [-.5, 0, .5], B = [.5, 0, .5], C = [.5, 0, -.5], D = [-.5, 0, -.5], Ee = [-.5, 1, 0], F = [.5, 1, 0];
-      const tris = [[A, B, F], [A, F, Ee], [C, D, Ee], [C, Ee, F], [D, A, Ee], [B, C, F]], p = [], n = [];
-      for (const [a, b, cc] of tris) { const u = new V3(b[0] - a[0], b[1] - a[1], b[2] - a[2]), v = new V3(cc[0] - a[0], cc[1] - a[1], cc[2] - a[2]), nn = u.cross(v).normalize(); for (const q of [a, b, cc]) { p.push(q[0], q[1], q[2]); n.push(nn.x, nn.y, nn.z); } }
-      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); return g;
-    })();
+    const KERB = 0xb5b1a6, KTOP = 0xcfcbc0;
 
+    /* --- streha: prisekana piramida (osnova 1 × 1, vrh zožen za ix in iz na vsaki strani; 0,5 = sleme oziroma konica) --- */
+    const RG = {};
+    function roofGeo(ix, iz) {
+      ix = Math.round(ix * 50) / 50; iz = Math.round(iz * 50) / 50; const key = ix + '_' + iz; if (RG[key]) return RG[key];
+      const b = [[-0.5, 0, -0.5], [0.5, 0, -0.5], [0.5, 0, 0.5], [-0.5, 0, 0.5]], t = [[-0.5 + ix, 1, -0.5 + iz], [0.5 - ix, 1, -0.5 + iz], [0.5 - ix, 1, 0.5 - iz], [-0.5 + ix, 1, 0.5 - iz]], p = [], n = [];
+      const tr = (A, B, C) => {
+        let nx = (B[1] - A[1]) * (C[2] - A[2]) - (B[2] - A[2]) * (C[1] - A[1]), ny = (B[2] - A[2]) * (C[0] - A[0]) - (B[0] - A[0]) * (C[2] - A[2]), nz = (B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0]);
+        const l = Math.hypot(nx, ny, nz); if (l < 1e-9) return; nx /= l; ny /= l; nz /= l;
+        if (nx * (A[0] + B[0] + C[0]) / 3 + ny * ((A[1] + B[1] + C[1]) / 3 - 0.3) + nz * (A[2] + B[2] + C[2]) / 3 < 0) { const q = B; B = C; C = q; nx = -nx; ny = -ny; nz = -nz; }
+        p.push(A[0], A[1], A[2], B[0], B[1], B[2], C[0], C[1], C[2]); n.push(nx, ny, nz, nx, ny, nz, nx, ny, nz);
+      };
+      for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; tr(b[i], b[j], t[j]); tr(b[i], t[j], t[i]); }
+      tr(t[0], t[1], t[2]); tr(t[0], t[2], t[3]);
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3));
+      return RG[key] = g;
+    }
+
+    /* --- okna, balkoni, nadstropja --- */
     function win(F, lx, y, ww, wh, trim, o) {
       o = o || {};
-      F.b(lx, y - 0.1, 0.03, ww + 0.22, wh + 0.2, 0.08, trim);
-      F.b(lx, y, 0.06, ww, wh, 0.07, pick(GLASS));
-      if (!o.plain) F.b(lx, y, 0.075, 0.06, wh, 0.07, trim);
-      if (!o.door && !o.plain) F.b(lx, y - 0.17, 0.13, ww + 0.4, 0.08, 0.28, trim);
+      F.b(lx, y - 0.1, 0.03, ww + 0.22, wh + 0.2, 0.08, trim);                                   // okvir
+      F.b(lx, y, 0.06, ww, wh, 0.07, o.g || pick(GLASS));                                        // steklo
+      if (o.lod) return;
+      if (!o.plain) F.b(lx, y, 0.075, 0.06, wh, 0.07, trim);                                     // prečka
+      if (!o.door) F.b(lx, y - 0.17, 0.13, ww + 0.4, 0.08, 0.28, trim);                          // polica
+      if (o.lin) F.b(lx, y + wh + 0.1, 0.09, ww + 0.36, 0.14, 0.2, trim);                        // preklada
       if (o.shut) for (const k of [-1, 1]) F.b(lx + k * (ww / 2 + 0.32), y, 0.05, 0.5, wh, 0.06, o.shut);
       if (o.fl) { F.b(lx, y - 0.09, 0.32, ww * 0.9, 0.2, 0.24, 0x9a6b4a); const cf = pick([0xff6fa8, 0xffd23f, 0xff8a3c, 0xf2f2f2, 0xc66bff]); for (let i = -1; i <= 1; i++) F.bl(lx + i * ww * 0.3, y + 0.16, 0.32, 0.17, i ? cf : 0x4f9a4a); }
     }
-    function balcony(F, lx, y, bw, rail, wall) {
+    function balcony(F, lx, y, bw, rail, wall, lod) {
       F.b(lx, y - 0.13, 0.62, bw, 0.14, 1.2, 0xdcd8cf);
       const col = rail === 2 ? 0xbfe3f5 : rail === 1 ? 0xf4f1ea : tint(wall, 0.84), bt = rail === 2 ? glass : solid;
       F.b(lx, y + 0.01, 1.19, bw, 0.9, 0.05, col, bt); for (const k of [-1, 1]) F.b(lx + k * (bw / 2 - 0.025), y + 0.01, 0.62, 0.05, 0.9, 1.14, col, bt);
       F.b(lx, y + 0.91, 1.19, bw + 0.04, 0.05, 0.09, 0x8a9096);
-      if (rnd() < 0.4) { F.b(lx + bw * 0.28, y + 0.01, 0.75, 0.42, 0.34, 0.42, 0xb9764a); F.bl(lx + bw * 0.28, y + 0.6, 0.75, 0.34, 0x4f9a4a); }
+      if (!lod) { for (const k of [-1, 1]) F.b(lx + k * (bw / 2 - 0.2), y - 0.42, 0.5, 0.14, 0.3, 0.9, 0xdcd8cf);                 // konzoli
+        if (rnd() < 0.4) { F.b(lx + bw * 0.28, y + 0.01, 0.75, 0.42, 0.34, 0.42, 0xb9764a); F.bl(lx + bw * 0.28, y + 0.6, 0.75, 0.34, 0x4f9a4a); } }
     }
-    function upper(F, w, n, wall, trim, o) {   // okna in balkoni nadstropij
-      const gh = 4.0, fh = 3.1, nc = Math.max(1, Math.floor((w - 1.0) / (o.plain ? 3.4 : 2.9))), sp = w / nc, ww = o.plain ? 1.3 : pick([1.2, 1.35, 1.5]);
-      const shut = o.bal === 0 && rnd() < 0.6 ? pick(SHUT) : null, fl = rnd() < 0.5;
+    function upper(F, w, n, wall, trim, o) {
+      const gh = 4.0, fh = 3.1, nc = Math.max(1, Math.floor((w - 0.8) / (o.plain ? 3.6 : o.big ? 3.3 : 2.9))), sp = w / nc, ww = o.plain ? 1.3 : o.big ? 1.9 : pick([1.2, 1.35, 1.5]);
+      const shut = !o.plain && !o.big && o.bal === 0 && rnd() < 0.6 ? pick(SHUT) : null, fl = rnd() < 0.5, g = o.big ? pick(GLASS) : null;
       for (let f = 1; f < n; f++) for (let i = 0; i < nc; i++) {
         const lx = -w / 2 + (i + 0.5) * sp, y0 = gh + fh * (f - 1);
-        const hasBal = !o.plain && ((o.bal === 1 && i % 2 === (nc > 2 ? 1 : 0)) || (o.bal === 2 && (i === 0 || i === nc - 1)) || (o.bal === 3 && f % 2 === 1));
-        if (hasBal) { win(F, lx, y0 + 0.08, ww, 2.25, trim, { door: true }); balcony(F, lx, y0 + 0.08, Math.min(sp - 0.3, 2.5), o.rail, wall); }
-        else win(F, lx, y0 + 0.9, ww, 1.6, trim, { shut, fl: fl && !o.plain && rnd() < 0.3, plain: o.plain });
+        const hasBal = !o.plain && ((o.bal === 1 && i % 2 === (nc > 2 ? 1 : 0)) || (o.bal === 2 && (i === 0 || i === nc - 1)) || (o.bal === 3 && (i + f) % 2 === 1));
+        if (hasBal) { win(F, lx, y0 + 0.08, ww, 2.25, trim, { door: true, lod: o.lod, g }); balcony(F, lx, y0 + 0.08, Math.min(sp - 0.3, 2.6), o.rail, wall, o.lod); }
+        else win(F, lx, y0 + 0.9, ww, 1.6, trim, { shut, fl: fl && !o.plain && !o.lod && rnd() < 0.3, plain: o.plain, lod: o.lod, lin: o.lin, g });
       }
-      if (o.ground) for (let i = 0; i < nc; i++) win(F, -w / 2 + (i + 0.5) * sp, 1.35, ww, 1.6, trim, { plain: true });
+      if (o.ground) for (let i = 0; i < nc; i++) win(F, -w / 2 + (i + 0.5) * sp, 1.35, ww, 1.6, trim, { plain: true, lod: 1 });
     }
+
+    /* --- zgradba: sprednja vogala A in B ležita na robu pločnika, telo je na strani k --- */
     let houseNo = 0;
-    function building(ox, oz, w, d, ry, o) {
-      const F = frame(ox, oz, ry), n = o.n, gh = 4.0, fh = 3.1, H = gh + fh * (n - 1), wall = pick(WALLS), trim = pick(TRIM);
-      const bal = o.simple ? 0 : pick([0, 0, 1, 1, 2, 3]), rail = pick([0, 1, 2]);
-      F.b(0, 0, -d / 2, w, H, d, wall);
-      F.b(0, 0, 0.04, w + 0.04, 0.55, 0.1, tint(wall, 0.72));
-      F.b(0, gh - 0.3, 0.1, w + 0.1, 0.28, 0.3, trim); F.b(0, H - 0.32, 0.12, w + 0.16, 0.34, 0.36, trim);
-      upper(F, w, n, wall, trim, { bal, rail, plain: o.simple });
-      if (o.sideR) upper(F.sub(w / 2, -d / 2, PI / 2), d, n, wall, trim, { bal: 0, plain: true, ground: true });
-      if (o.sideL) upper(F.sub(-w / 2, -d / 2, -PI / 2), d, n, wall, trim, { bal: 0, plain: true, ground: true });
-      const no = (houseNo++ % 48), a = F.out();
+    function building(A, B, k, o) {
+      const w = Math.hypot(B.x - A.x, B.z - A.z), ph = Math.atan2(B.z - A.z, B.x - A.x), F = frame((A.x + B.x) / 2, (A.z + B.z) / 2, sideRy(ph, k));
+      const n = o.n, d = o.d, gh = 4.0, fh = 3.1, H = gh + fh * (n - 1) + o.att, wall = o.wall, trim = o.trim, lod = o.lod, st = o.st, dark = tint(wall, 0.72), xs = k > 0 ? 1 : -1;
+      if (st === 3) { F.b(0, gh - 0.02, -d / 2, w, H - gh + 0.02, d, wall); F.b(0, 0, -d / 2 - 0.9, w, gh, d - 1.8, tint(wall, 0.9)); }
+      else { F.b(0, 0, -d / 2, w, H, d, wall); F.b(0, 0, 0.04, w + 0.04, 0.55, 0.1, dark); }
+      F.b(0, gh - 0.3, 0.1, w + 0.06, 0.28, 0.3, trim);                                          // venec nad pritličjem
+      F.b(0, H - 0.34, 0.14, w + 0.1, 0.34, 0.4, trim);                                          // glavni venec
+      F.c(xs * (w / 2 - 0.22), 0.3, 0.14, 0.06, H - 0.5, 0x8a9096, 6);                           // žlebna cev
+      if (!lod) { F.b(0, H - 0.64, 0.07, w, 0.2, 0.16, tint(wall, 0.88)); if (st !== 2) for (const s of [-1, 1]) F.b(s * (w / 2 - 0.22), gh, 0.05, 0.42, H - gh - 0.64, 0.1, tint(wall, 1.07)); }
+      if (st === 2 && !lod) for (let f = 1; f < n - 1; f++) F.b(0, gh + fh * f - 0.3, 0.05, w, 0.2, 0.1, trim);
+      const bal = st === 2 ? 3 : st === 1 ? pick([1, 2]) : st === 0 ? pick([0, 0, 1]) : pick([0, 2]);
+      upper(F, w, n, wall, trim, { bal, rail: st === 2 ? 2 : pick([0, 1]), lod, lin: st !== 2, big: st === 2 });
       /* pritličje */
-      if (o.simple) { const nc = Math.max(1, Math.floor((w - 1) / 3.4)), sp = w / nc; for (let i = 0; i < nc; i++) { const lx = -w / 2 + (i + 0.5) * sp; if (i === Math.floor(nc / 2)) { F.b(lx, 0.2, 0.05, 1.5, 2.5, 0.1, pick(DOORS)); F.b(lx, 0, 0.3, 2, 0.2, 0.6, 0xbdb9ae); } else win(F, lx, 1.35, 1.3, 1.6, trim, { plain: true }); } }
-      else if (o.g === 'shop') {
-        const nb = Math.max(2, Math.round(w / 3.8)), bw = w / nb, di = Math.floor(rnd() * nb), fc = pick([0x3f4a55, 0xf4f1ea, 0x7a4b2a, 0x2f6b4f, 0x34587a]), aw = rnd() < 0.62 ? pick(AWN) : null, band = pick(AWN);
-        for (let i = 0; i < nb; i++) {
-          const lx = -w / 2 + (i + 0.5) * bw;
-          F.b(lx, 0.5, 0.03, bw - 0.5, 2.75, 0.1, fc);
-          if (i === di) { for (const k of [-1, 1]) { F.b(lx + k * 0.48, 0.2, 0.07, 0.86, 2.3, 0.08, pick(GLASS)); F.b(lx + k * 0.1, 1.15, 0.13, 0.04, 0.4, 0.05, 0xd9dde0); } F.b(lx, 2.55, 0.07, 1.8, 0.5, 0.08, 0xb7d3e2); F.b(lx, 0, 0.32, 2.2, 0.18, 0.64, 0xbdb9ae); plate(16 + no, F.W(lx + bw / 2 - 0.05, 0.13)[0], 2.2, F.W(lx + bw / 2 - 0.05, 0.13)[1], a, 0.62); }
-          else { F.b(lx, 0.72, 0.07, bw - 0.78, 2.3, 0.08, pick(GLASS)); F.b(lx, 0.72, 0.1, 0.05, 2.3, 0.06, fc); F.b(lx, 0.6, 0.12, bw - 0.6, 0.12, 0.2, fc);
-            if (rnd() < 0.3) { F.b(lx, 0.9, 0.2, bw - 1.4, 0.5, 0.05, 0xf4f1ea); for (let j = -1; j <= 1; j++) F.bl(lx + j * 0.5, 1.5, 0.2, 0.16, pick(AWN)); } }
-          if (aw && i !== di) { const ns = Math.max(2, Math.round((bw - 0.3) / 0.5)), sw = (bw - 0.3) / ns; for (let j = 0; j < ns; j++) { const sx = lx - (bw - 0.3) / 2 + (j + 0.5) * sw, cc = j % 2 ? 0xf5f5f0 : aw; F.s(sx, 3.2, 0.72, sw, 0.05, 1.45, cc, 0.36); F.b(sx, 2.72, 1.38, sw, 0.24, 0.03, cc); } }
-          else F.b(lx, 3.3, 0.06, bw - 0.4, 0.45, 0.1, i === di ? tint(band, 0.9) : band);   // barvna tabla brez besedila
+      const door = (lx, z0, can) => {
+        F.b(lx, KH, z0 + 0.03, 1.62, 2.75, 0.08, trim); F.b(lx, KH + 0.1, z0 + 0.05, 1.3, 2.5, 0.1, pick(DOORS)); F.b(lx, KH, z0 + 0.32, 1.9, 0.12, 0.5, 0xcfc9bc);
+        if (!lod) { F.b(lx + 0.38, KH + 1.2, z0 + 0.11, 0.06, 0.3, 0.05, 0xd9c27a); F.b(lx + 1.05, 2.7, z0 + 0.12, 0.16, 0.26, 0.16, 0xfff3b8); if (can) F.b(lx, 3.0, z0 + 0.5, 2.1, 0.1, 1.0, trim); }
+        const q = F.W(lx - 1.15, z0 + 0.1); plate(16 + (houseNo++ % 48), q[0], 2.3, q[1], F.out(), 0.5);
+      };
+      const shops = (z0, awn) => {
+        const nb = Math.max(2, Math.round(w / 3.9)), bw = w / nb, di = Math.floor(rnd() * nb);
+        for (let i = 0; i < nb; i++) { const lx = -w / 2 + (i + 0.5) * bw;
+          if (i === di) { door(lx, z0, false); continue; }
+          F.b(lx, 0.6, z0 + 0.07, bw - 0.74, 2.45, 0.08, pick(GLASS)); if (z0) F.b(lx, 0, z0 + 0.05, bw - 0.6, 0.6, 0.1, dark);
+          if (!lod) { F.b(lx, 0.6, z0 + 0.09, 0.07, 2.45, 0.06, trim); F.b(lx, 2.45, z0 + 0.09, bw - 0.74, 0.07, 0.06, trim); }
+          if (awn && rnd() < 0.72) { const cc = pick(AWN), ns = lod ? 1 : 4, aw = bw - 0.5; for (let j = 0; j < ns; j++) F.s(lx - aw / 2 + (j + 0.5) * aw / ns, 3.2, z0 + 0.72, aw / ns, 0.05, 1.45, j % 2 ? 0xf5f5f0 : cc, 0.36); F.b(lx, 2.74, z0 + 1.4, aw, 0.22, 0.04, cc); }
+          else F.b(lx, 3.18, z0 + 0.06, bw - 0.5, 0.42, 0.1, pick(AWN));                           // barvni pas brez napisa
         }
-      } else {
-        const nc = Math.max(2, Math.floor((w - 1.0) / 2.9)), sp = w / nc, di = Math.floor(rnd() * nc), dc = pick(DOORS), gar = w > 16 && rnd() < 0.5 ? (di === 0 ? nc - 1 : 0) : -1;
-        for (let i = 0; i < nc; i++) {
-          const lx = -w / 2 + (i + 0.5) * sp;
-          if (i === di) { F.b(lx, 0.36, 0.03, 1.7, 2.9, 0.1, trim); F.b(lx, 0.36, 0.07, 1.25, 2.2, 0.09, dc); F.b(lx, 2.62, 0.07, 1.25, 0.5, 0.08, 0xb7d3e2); F.b(lx + 0.42, 1.35, 0.13, 0.06, 0.22, 0.05, 0xe3c66a);
-            F.b(lx, 0, 0.5, 2.3, 0.18, 1.0, 0xbdb9ae); F.b(lx, 0.18, 0.32, 1.9, 0.18, 0.62, 0xc9c6bd); F.b(lx, 3.05, 0.6, 2.4, 0.12, 1.2, trim); for (const k of [-1, 1]) F.b(lx + k * 1.1, 3.0 - 0.5, 0.2, 0.08, 0.5, 0.4, trim);
-            F.b(lx - 1.2, 2.3, 0.1, 0.18, 0.3, 0.2, 0xfff3b8); plate(16 + no, F.W(lx + 1.25, 0.1)[0], 2.15, F.W(lx + 1.25, 0.1)[1], a, 0.62); }
-          else if (i === gar) { F.b(lx, 0, 0.03, sp - 0.5, 2.7, 0.1, trim); F.b(lx, 0, 0.07, sp - 0.8, 2.5, 0.08, 0xaab1b8); for (let j = 1; j < 5; j++) F.b(lx, j * 0.5, 0.1, sp - 0.8, 0.04, 0.04, 0x8a9096); }
-          else { win(F, lx, 1.45, 1.3, 1.65, trim, { shut: rnd() < 0.3 ? pick(SHUT) : null }); if (rnd() < 0.5) for (let j = 0; j < 5; j++) F.b(lx - 0.5 + j * 0.25, 1.45, 0.14, 0.03, 1.65, 0.03, 0x5b6770); }
-        }
-        if (rnd() < 0.5) { const lx = -w / 2 + 0.25; F.c(lx, 0.5, 0.12, 0.06, H - 0.8, 0x9aa0a6, 6); }   // žleb
+        if (!lod && !z0) for (let i = 1; i < nb; i++) F.b(-w / 2 + i * bw, 0, 0.06, 0.3, gh - 0.3, 0.14, trim);
+      };
+      if (st === 0) shops(0, true);
+      else if (st === 2) shops(0, false);
+      else if (st === 3) {   // arkade: stebri, preklada, izložbe v ozadju
+        const nb = Math.max(2, Math.round(w / 3.6)), bw = (w - 0.6) / nb;
+        for (let i = 0; i <= nb; i++) { const lx = -w / 2 + 0.3 + i * bw; F.b(lx, 0, -0.32, 0.56, gh - 0.4, 0.56, trim); if (!lod) { F.b(lx, KH, -0.32, 0.74, 0.3, 0.74, dark); F.b(lx, gh - 0.74, -0.32, 0.74, 0.2, 0.74, trim); } }
+        F.b(0, gh - 0.55, -0.32, w, 0.55, 0.62, tint(wall, 0.96)); shops(-1.8, false);
+      } else {   // stanovanjska hiša: vrata, okna, včasih garaža
+        const nb = Math.max(2, Math.round(w / 3.4)), bw = w / nb, di = Math.floor(rnd() * nb), gi = rnd() < 0.35 ? (di + 1 + Math.floor(rnd() * (nb - 1))) % nb : -1;
+        for (let i = 0; i < nb; i++) { const lx = -w / 2 + (i + 0.5) * bw;
+          if (i === di) door(lx, 0, true);
+          else if (i === gi) { F.b(lx, KH, 0.05, 2.6, 2.35, 0.08, 0xd7dbde); if (!lod) for (let j = 1; j < 4; j++) F.b(lx, KH + j * 0.58, 0.07, 2.6, 0.04, 0.06, 0xaab1b8); }
+          else win(F, lx, 1.4, 1.3, 1.6, trim, { plain: true, lod, lin: true }); }
       }
+      /* stranski fasadi (vogal križišča, konec vrste) */
+      for (const [flag, sx] of [[o.sS, xs], [o.sE, -xs]]) if (flag) { const S2 = F.sub(sx * w / 2, -d / 2, sx * PI / 2);
+        upper(S2, d, n, wall, trim, { bal: 0, plain: true, ground: st !== 3, lod: 1 }); S2.b(0, gh - 0.3, 0.08, d, 0.28, 0.2, trim); S2.b(0, H - 0.34, 0.1, d + 0.2, 0.34, 0.3, trim); if (st !== 3) S2.b(0, 0, 0.04, d, 0.55, 0.1, dark); }
       /* streha */
-      const flat = n >= 5 || o.simple || rnd() < 0.45;
-      if (flat) {
-        F.b(0, H, -d / 2, w - 0.4, 0.06, d - 0.4, 0x9a9fa5);
-        F.b(0, H, -0.13, w, 0.65, 0.26, wall); F.b(0, H, -d + 0.13, w, 0.65, 0.26, wall); for (const k of [-1, 1]) F.b(k * (w / 2 - 0.13), H, -d / 2, 0.26, 0.65, d - 0.5, wall);
-        F.b(0, H + 0.65, -0.13, w + 0.06, 0.06, 0.32, trim);
-        const sx = rr(-w / 2 + 2.5, w / 2 - 2.5); F.b(sx, H, -d + 3.2, 2.8, 2.4, 3.2, tint(wall, 0.93)); F.b(sx, H + 2.4, -d + 3.2, 3.1, 0.12, 3.5, 0xaab1b8); F.b(sx, H + 0.1, -d + 4.83, 0.9, 1.9, 0.06, pick(DOORS));
-        const na = o.simple ? 1 : 1 + Math.floor(rnd() * 3);
-        for (let i = 0; i < na; i++) { const ax = rr(-w / 2 + 1.5, w / 2 - 1.5), az = rr(-d + 1.5, -2.2); F.b(ax, H + 0.1, az, 1.15, 0.8, 0.75, 0xcfd4d8); F.c(ax, H + 0.9, az, 0.3, 0.04, 0x6b7279, 10); F.b(ax, H, az, 1.3, 0.1, 0.9, 0x8a9096); }
-        if (!o.simple) {
-          for (let i = 0; i < 2; i++) F.c(rr(-w / 2 + 1, w / 2 - 1), H, rr(-d + 1, -1.5), 0.16, rr(0.7, 1.2), 0xb9bfc5, 8);
-          if (rnd() < 0.55) { const px = rr(-w / 2 + 3, w / 2 - 3); for (let i = 0; i < 3; i++) F.s(px + (i - 1) * 1.75, H + 0.5, -3.2, 1.6, 0.06, 1.05, 0x2f4f86, -0.4); for (let i = 0; i < 3; i++) F.b(px + (i - 1) * 1.75, H, -3.5, 0.08, 0.6, 0.08, 0x8a9096); }
-          if (rnd() < 0.5) { const ax = rr(-w / 2 + 1, w / 2 - 1); F.c(ax, H, -d / 2, 0.035, 2.8, 0x8a9096, 5); F.b(ax, H + 2.2, -d / 2, 1.1, 0.03, 0.03, 0x8a9096); F.b(ax, H + 1.8, -d / 2, 0.8, 0.03, 0.03, 0x8a9096); }
-          if (rnd() < 0.35) { const ax = rr(-w / 2 + 1.5, w / 2 - 1.5); F.c(ax, H, -1.4, 0.04, 0.9, 0x8a9096, 5); F.bl(ax, H + 0.95, -1.3, 0.42, 0xf4f4f0); }
-        }
+      const rc = o.roofC, tx = o.tur ? (o.tur === 'S' ? xs : -xs) * (w / 2 - 0.3) : 0;
+      if (o.roof === 0) {
+        F.b(0, H, -d / 2, w - 0.4, 0.06, d - 0.4, 0x9a9fa5); F.b(0, H, -0.12, w, 0.6, 0.24, wall); F.b(0, H, -d + 0.12, w, 0.6, 0.24, wall); for (const s of [-1, 1]) F.b(s * (w / 2 - 0.12), H, -d / 2, 0.24, 0.6, d - 0.48, wall);
+        F.b(0, H + 0.6, -0.12, w + 0.06, 0.06, 0.32, trim);
+        const hx = rr(-1, 1) * (w / 2 - 2.4); F.b(hx, H, -d / 2 - 1.2, 2.8, 2.4, 3.2, tint(wall, 0.93)); F.b(hx, H + 2.4, -d / 2 - 1.2, 3.1, 0.1, 3.5, 0x9aa0a6); F.b(hx, H + 0.06, -d / 2 + 0.42, 0.9, 1.95, 0.06, pick(DOORS));
+        const m = lod ? 1 : 3;
+        for (let i = 0; i < m; i++) { const x = rr(-1, 1) * (w / 2 - 1.3), z = -rr(1.6, d * 0.42); if (Math.abs(x - hx) < 2.3) continue; F.b(x, H + 0.06, z, 1.1, 0.8, 0.8, 0xcfd4d8); F.c(x, H + 0.86, z, 0.3, 0.06, 0x6b7279, 8); }
+        if (!lod) { for (let i = 0; i < 2; i++) F.c(rr(-1, 1) * (w / 2 - 1), H, -rr(d * 0.55, d - 1.2), 0.2, 0.7, 0xb9c0c6, 6);
+          if (rnd() < 0.55) { const np = Math.max(2, Math.floor((w - 3) / 1.8)), x0 = -np * 0.9 + 0.9; for (let i = 0; i < np; i++) F.s(x0 + i * 1.8, H + 0.55, -d + 2.2, 1.6, 0.06, 1.05, 0x2f4f86, -0.4); }
+          else { const px = -hx * 0.6; for (const a of [-1, 1]) for (const b of [-1, 1]) F.b(px + a * 1.5, H, -d + 2.4 + b * 1.1, 0.12, 2.3, 0.12, 0x7a5a3c); for (let i = -2; i <= 2; i++) F.b(px + i * 0.7, H + 2.3, -d + 2.4, 0.1, 0.08, 2.7, 0x9a6b3f); F.b(px, H + 0.06, -d + 0.9, 2.6, 0.45, 0.5, 0xb9b4a8); for (let i = -1; i <= 1; i++) F.bl(px + i * 0.8, H + 0.62, -d + 0.9, 0.36, pick(GREENS)); }
+          F.c(rr(-1, 1) * (w / 2 - 0.8), H, -d + 0.8, 0.03, 2.6, 0x6b7279, 4); }
       } else {
-        const rh = d * 0.3, rc = pick(ROOFS), p = F.W(0, -d / 2);
-        solid.add(PRISM, mat(p[0], H, p[1], w + 0.5, rh, d + 0.7, ry), rc);
-        for (let i = 0; i < 1 + Math.floor(rnd() * 2); i++) { const cx = rr(-w / 2 + 1.5, w / 2 - 1.5); F.b(cx, H + rh * 0.35, -d * 0.72, 0.7, rh * 0.5 + 0.9, 0.7, 0xb5745a); F.b(cx, H + rh * 0.85 + 0.9, -d * 0.72, 0.86, 0.1, 0.86, 0x8a9096); }
-        const nd = Math.floor(w / 6.5);
-        for (let i = 0; i < nd; i++) { const lx = -w / 2 + (i + 0.5) * (w / nd), q = F.W(lx, -d * 0.2); F.b(lx, H + rh * 0.12, -d * 0.2, 1.4, 1.25, d * 0.3, tint(wall, 0.96)); F.b(lx, H + rh * 0.12 + 0.3, -d * 0.05 + 0.02, 0.9, 0.8, 0.06, pick(GLASS)); solid.add(PRISM, mat(q[0], H + rh * 0.12 + 1.25, q[1], 1.7, 0.5, d * 0.34, ry), rc); }
-        if (rnd() < 0.4) for (let i = 0; i < 2; i++) F.s(-w / 4 + i * 1.8, H + rh * 0.52, -d * 0.76, 1.6, 0.06, 1.1, 0x2f4f86, -0.55);
+        const rh = o.roof === 3 ? 2.4 : d * rr(0.27, 0.33), rw = w + 0.1, rd = d + 0.8;
+        F.b(0, H - 0.06, 0.42, w, 0.1, 0.14, 0x8a9096);                                          // žleb
+        if (o.roof === 1) F.g(roofGeo(0, 0.5), 0, H, -d / 2, rw, rh, rd, rc);
+        else if (o.roof === 2) F.g(roofGeo(Math.min(0.5, rd / 2 / rw * 0.9), 0.5), 0, H, -d / 2, rw, rh, rd, rc);
+        else { F.g(roofGeo(1.3 / rw, 1.3 / rd), 0, H, -d / 2, rw, rh, rd, 0x7d8791); F.g(roofGeo(Math.min(0.5, (rd - 2.6) / 2 / (rw - 2.6)), 0.5), 0, H + rh, -d / 2, rw - 2.6, 1.0, rd - 2.6, 0x6f7983); }
+        const nd = Math.floor(w / (lod ? 9 : 5.5)), sl = rh / (rd / 2);
+        for (let i = 0; i < nd; i++) { const lx = -w / 2 + (i + 0.5) * w / nd; if (o.tur && Math.abs(lx - tx) < 2.6) continue;
+          if (o.roof === 3) { F.b(lx, H + 0.35, -0.5, 1.4, 1.55, 1.3, trim); F.b(lx, H + 0.6, 0.14, 0.9, 1.05, 0.06, pick(GLASS)); F.b(lx, H + 1.9, -0.45, 1.6, 0.1, 1.5, 0x6f7983); }
+          else if (o.roof === 1 || Math.abs(lx) < w / 2 - rd * 0.5) { const yb = H + sl * 1.9 - 0.1; F.b(lx, yb, -2.6, 1.5, 1.45, 2.2, wall); F.b(lx, yb + 0.35, -1.48, 0.95, 0.9, 0.06, pick(GLASS)); F.g(roofGeo(0.5, 0), lx, yb + 1.45, -2.6, 1.9, 0.6, 2.5, rc); } }
+        const nch = lod ? 1 : 2;
+        for (let i = 0; i < nch; i++) { const cx = (i ? -1 : 1) * rr(0.15, 0.32) * w, cz = -d / 2 - rr(-0.5, 1.6); F.b(cx, H + rh * 0.3, cz, 0.75, rh * 0.75 + 0.9, 0.75, 0xb5745a); F.b(cx, H + rh * 1.05 + 0.9, cz, 0.92, 0.1, 0.92, 0x8a8f96); }
       }
-    }
-    // vrsta stavb vzdolž osi (axis 'x' ali 'z'), f = črta pročelij
-    function row(axis, t0, t1, f, ry, o) {
-      o = o || {}; let t = t0; const pos = (axis === 'x' ? Math.cos(ry) : -Math.sin(ry)) > 0;
-      while (t < t1 - 0.5) {
-        const rem = t1 - t; let w = rem < 24 ? rem : rr(13, 20); if (rem >= 24 && rem - w < 11) w = rem / 2;
-        const lo = t === t0 && o.lo, hi = t + w > t1 - 0.5 && o.hi, n = o.simple ? pick([3, 4, 4, 5, 6]) : pick([2, 3, 3, 3, 4, 4, 5, 5, 6, 7]);
-        building(axis === 'x' ? t + w / 2 : f, axis === 'x' ? f : t + w / 2, w, o.d || DEP, ry, { n, simple: o.simple, g: rnd() < (o.shops == null ? 0.6 : o.shops) ? 'shop' : 'res', sideL: pos ? lo : hi, sideR: pos ? hi : lo });
-        t += w;
+      if (o.tur) {   // vogalni stolpič
+        F.c(tx, gh - 0.3, -0.3, 1.7, H - gh + 1.6, wall, 10); F.c(tx, gh - 0.6, -0.3, 1.86, 0.3, trim, 10); F.c(tx, H + 1.3, -0.3, 1.9, 0.26, trim, 10); F.c(tx, H + 1.56, -0.3, 2.0, 3.2, rc, 10, 0);
+        for (let f = 1; f < n; f++) for (const a of [-0.9, 0, 0.9]) { const an = (o.tur === 'S' ? xs : -xs) * PI / 4 + a, q = F.sub(tx + Math.sin(an) * 1.62, -0.3 + Math.cos(an) * 1.62, an); q.b(0, gh + fh * (f - 1) + 0.9, 0, 0.8, 1.6, 0.1, pick(GLASS)); }
       }
+      o.ph = ph; return H;
     }
 
-    /* --- vozišča in pločniki --- */
-    const SS = 40;   // dolžina prečnih ulic od pločnika glavne ceste
-    road(XW, XE, ZN, ZS);
-    for (const X of [X1, X2]) { road(X - 4.5, X + 4.5, ZN - SW - SS, ZN); road(X - 4.5, X + 4.5, ZS, ZS + SW + SS); }
-    road(XE, XE + 10, ZN - 50, ZS + 50);
-    road(EX - 7.5, EX - 6, ZN - 18.5, ZN); road(EX + 6, EX + 7.5, ZN - 18.5, ZN);
-    const segN = [[XW - 8, EX - 7.5], [EX + 7.5, X1 - 4.5], [X1 + 4.5, X2 - 4.5], [X2 + 4.5, XE]], segS = [[XW - 8, X1 - 4.5], [X1 + 4.5, X2 - 4.5], [X2 + 4.5, XE]];
-    for (const [a, b] of segN) { pave(a, b, ZN - SW, ZN); curb(Math.max(a, XW), ZN, b, ZN); }
-    for (const [a, b] of segS) { pave(a, b, ZS, ZS + SW); curb(Math.max(a, XW), ZS, b, ZS); }
-    pave(XW - 8, XW, ZN, ZS); curb(XW, ZN, XW, ZS);                                                // mali trg na zahodnem koncu
-    for (const X of [X1, X2]) for (const k of [-1, 1]) {
-      pave(X + k * 6 - 1.5, X + k * 6 + 1.5, ZN - SW - SS, ZN - SW); pave(X + k * 6 - 1.5, X + k * 6 + 1.5, ZS + SW, ZS + SW + SS);
-      curb(X + k * 4.5, ZN - SW - SS, X + k * 4.5, ZN); curb(X + k * 4.5, ZS, X + k * 4.5, ZS + SW + SS);
+    /* --- vrsta zgradb vzdolž roba pločnika (fn(s, t) → točka), sprednji vogali so na krivulji t = k · HJ --- */
+    function rowS(fn, k, s0, s1, o, put) {
+      const list = []; let s = s0, prev = null;
+      while (s < s1 - 1e-6) { let w = rr(9.5, 15); const left = s1 - s; if (left - w < 8.5) w = left > 20 ? left / 2 : left; list.push([s, s + w]); s += w; }
+      list.forEach(([a, b], i) => {
+        const mid = (a + b) / 2, first = i === 0, last = i === list.length - 1, low = !!(o.low && mid > o.low[0] && mid < o.low[1]);
+        const lod = o.lod && !(mid < 24 || (o.j1 && mid > o.len - 24)) ? 1 : 0, corner = (first && o.cS) || (last && o.cE);
+        const st = low ? pick([1, 2, 2]) : pick([0, 0, 1, 1, 2, 3]), n = low ? pick([2, 2, 3]) : o.lod ? pick([2, 3, 3, 4]) : pick([3, 3, 4, 4, 5]);
+        const sp = { n, st, lod, d: corner ? DEP - 0.05 : rr(11, 13), att: rr(0, 0.5), wall: pick(WALLS), trim: pick(TRIM), roofC: pick(ROOFS),
+          roof: low || st === 2 ? 0 : st === 3 ? pick([3, 3, 2]) : st === 0 ? pick([1, 1, 2]) : pick([2, 1, 0]),
+          sS: !!(first && o.ends && o.ends[0]), sE: !!(last && o.ends && o.ends[1]), tur: null };
+        if (!low && !lod && sp.roof && rnd() < 0.7) sp.tur = first && o.cS ? 'S' : last && o.cE ? 'E' : null;
+        const pv = prev; prev = sp;
+        put(o.ps != null ? o.ps : mid, () => {
+          const A = fn(a, k * HJ), B = fn(b, k * HJ);
+          if ([A, B, { x: (A.x + B.x) / 2, z: (A.z + B.z) / 2 }].some(q => ST.near(q.x, q.z, 11))) return;
+          sp.H = building(A, B, k, sp);
+          if (pv && pv.H) {   // požarni zid na stiku: zapre klin med hišama na loku
+            let dl = Math.abs(sp.ph - pv.ph); if (dl > PI) dl = 2 * PI - dl; const am = Math.atan2(Math.sin(sp.ph) + Math.sin(pv.ph), Math.cos(sp.ph) + Math.cos(pv.ph)), dm = Math.min(sp.d, pv.d);
+            frame(A.x, A.z, sideRy(am, k)).b(0, 0, -0.25 - (dm - 0.5) / 2, dm * dl + 0.36, Math.min(sp.H, pv.H) + 0.35, dm - 0.5, 0xd8d2c6);
+          }
+        });
+      });
     }
-    for (const X of [X1, X2]) { pave(X - 7.5, X + 7.5, ZN - SW - SS - 3, ZN - SW - SS); pave(X - 7.5, X + 7.5, ZS + SW + SS, ZS + SW + SS + 3); curb(X - 4.5, ZN - SW - SS, X + 4.5, ZN - SW - SS); curb(X - 4.5, ZS + SW + SS, X + 4.5, ZS + SW + SS); }
-    pave(XE + 10, XE + 13, ZN - 50, ZS + 50); curb(XE + 10, ZN - 50, XE + 10, ZS + 50);
-    pave(XE - 3, XE, ZN - 50, ZN - SW); pave(XE - 3, XE, ZS + SW, ZS + 50); curb(XE, ZN - 50, XE, ZN); curb(XE, ZS, XE, ZS + 50);
-    for (const k of [-1, 1]) { pave(EX + k * 9.75 - 2.25, EX + k * 9.75 + 2.25, ZN - 18.5, ZN - SW); curb(EX + k * 7.5, ZN - 18.5, EX + k * 7.5, ZN); }
-    pave(PK - 15, PK + 15, ZN - SW - 22, ZN - SW);                                                // mali trg z vodnjakom
 
-    /* --- stavbe --- */
-    const ZFN = ZN - SW, ZFS = ZS + SW;
-    row('x', XW - 8, EX - 12, ZFN, 0, { hi: true }); row('x', EX + 12, X1 - 7.5, ZFN, 0, { lo: true, hi: true });
-    row('x', X1 + 7.5, PK - 15, ZFN, 0, { lo: true, hi: true }); row('x', PK + 15, X2 - 7.5, ZFN, 0, { lo: true, hi: true }); row('x', X2 + 7.5, XE - 3, ZFN, 0, { lo: true, hi: true });
-    row('x', XW - 8, X1 - 7.5, ZFS, PI, { hi: true }); row('x', X1 + 7.5, X2 - 7.5, ZFS, PI, { lo: true, hi: true }); row('x', X2 + 7.5, XE - 3, ZFS, PI, { lo: true, hi: true });
-    for (const X of [X1, X2]) {   // ob prečnih ulicah in na njunih koncih
-      row('z', ZFN - SS, ZFN - DEP, X - 7.5, PI / 2, { d: 12, shops: 0.25 }); row('z', ZFN - SS, ZFN - DEP, X + 7.5, -PI / 2, { d: 12, shops: 0.25 });
-      row('z', ZFS + DEP, ZFS + SS, X - 7.5, PI / 2, { d: 12, shops: 0.25 }); row('z', ZFS + DEP, ZFS + SS, X + 7.5, -PI / 2, { d: 12, shops: 0.25 });
-      row('x', X - 19.5, X + 19.5, ZFN - SS - 3, 0, { simple: true, d: 12 }); row('x', X - 19.5, X + 19.5, ZFS + SS + 3, PI, { simple: true, d: 12 });
+    /* --- zelenje in oprema ulic (v zbirko trenutnega kosa) --- */
+    function tree(x, z, s, y0) {
+      y0 = y0 == null ? KH : y0; cyl(solid, x, y0, z, 0.2 * s, 2.6 * s, COL.trunk, 6, 0.7); const g = pick(GREENS);
+      for (let i = 0; i < 3; i++) { const a = rnd() * 6.28, d = i ? rr(0.5, 1.2) * s : 0, r = rr(1.5, 2.1) * s * (i ? 0.85 : 1); blob(solid, x + Math.cos(a) * d, y0 + rr(3.0, 4.2) * s, z + Math.sin(a) * d, r, r * 0.82, r, tint(g, rr(0.9, 1.18)), rnd() * 6); }
     }
-    row('z', ZN - 50, ZS + 50, XE + 13, -PI / 2, { shops: 0.5 });                                   // zaključek na vzhodu
-    row('z', ZN - SW - 4, ZS + SW + 4, XW - 8, PI / 2, { shops: 0.7 });                             // zaključek na zahodu
-    row('x', PK - 15, PK + 15, ZFN - 22, 0, { simple: true, d: 10 });                              // za trgom
-    for (const [a, b] of [[XW + 6, X1 - 24], [X1 + 24, X2 - 24], [X2 + 24, XE - 8]]) row('x', a, b, ZFS + DEP + 24, PI, { simple: true, d: 12 });   // druga vrsta na jugu
+    function lamp(p, k) {   // svetilka na robu pločnika, roka sega nad cesto
+      const F = frame(p.x, p.z, sideRy(p.a, k)); F.c(0, KH, 0, 0.16, 0.5, 0x8a9096, 6); F.c(0, KH, 0, 0.075, 7.4, COL.pole, 6, 0.7); F.b(0, KH + 7.3, 1.1, 0.1, 0.1, 2.3, COL.pole); F.b(0, KH + 7.2, 2.0, 0.36, 0.13, 0.85, 0xe9ecef); F.b(0, KH + 7.17, 2.0, 0.24, 0.04, 0.62, 0xfff3b8);
+    }
+    function furn(p, k, ty) {
+      const F = frame(p.x, p.z, sideRy(p.a, k));
+      if (ty === 0) { F.b(0, KH + 0.42, 0, 1.7, 0.06, 0.46, 0x9a6b3f); F.b(0, KH + 0.5, -0.24, 1.7, 0.42, 0.05, 0x9a6b3f); for (const s of [-0.7, 0.7]) F.b(s, KH, 0, 0.06, 0.42, 0.4, 0x5b6770); }
+      else if (ty === 1) { F.c(0, KH, 0, 0.24, 0.78, 0x4f7d5a, 8); F.c(0, KH + 0.78, 0, 0.27, 0.05, 0x3a4046, 8); }
+      else if (ty === 2) { F.b(0, KH, 0, 1.6, 0.5, 0.7, 0xb9b4a8); for (const s of [-0.4, 0.4]) F.bl(s, KH + 0.66, 0, 0.4, rnd() < 0.5 ? pick(GREENS) : pick([0xff6fa8, 0xffd23f, 0xff8a3c, 0xc66bff])); }
+      else if (ty === 3) for (let i = -1; i <= 1; i++) { F.b(i * 0.7, KH, 0.3, 0.05, 0.8, 0.05, 0xaab1b8); F.b(i * 0.7, KH, -0.3, 0.05, 0.8, 0.05, 0xaab1b8); F.b(i * 0.7, KH + 0.8, 0, 0.05, 0.05, 0.65, 0xaab1b8); }
+      else if (ty === 4) { F.c(0, KH, 0, 0.13, 0.62, COL.red, 7); F.c(0, KH + 0.62, 0, 0.15, 0.12, COL.red, 7, 0.5); }
+      else if (ty === 5) { F.b(0, KH, 0, 0.5, 1.15, 0.42, COL.yellow); F.b(0, KH + 1.15, 0, 0.56, 0.06, 0.48, 0xd9a520); }
+      else F.b(0, KH, 0, 1.1, 1.25, 0.42, 0xa9b3ae);
+    }
+    function head(F, lx, y, on) {
+      F.b(lx, y, 0, 0.38, 1.08, 0.3, 0x30363c); const cols = [[0xff3b30, 0x6a2521], [0xffc21a, 0x6a5521], [0x2fe36a, 0x1f5a33]];
+      for (let i = 0; i < 3; i++) { F.b(lx, y + 0.76 - i * 0.33, 0.16, 0.22, 0.22, 0.04, cols[i][i === on ? 0 : 1]); F.b(lx, y + 0.99 - i * 0.33, 0.24, 0.28, 0.03, 0.2, 0x30363c); }
+    }
+    function signal(p, on) {   // semafor ob vstopu v križišče: drog z roko nad dvema pasovoma, obrnjen proti prihajajočim
+      const F = frame(p.x, p.z, PI / 2 - p.a); F.c(0, KH, 0, 0.2, 0.5, 0x8a9096, 8); F.c(0, KH, 0, 0.075, 6.3, 0x6b7279, 8); F.b(-4.1, KH + 6.1, 0, 8.3, 0.14, 0.14, 0x6b7279);
+      head(F, 0, KH + 2.35, on); head(F, -4.75, KH + 4.95, on); head(F, -8.05, KH + 4.95, on);
+    }
+    function shelter(p, k) {   // postajališče: nadstrešek s klopjo in tablo brez napisa
+      const F = frame(p.x, p.z, sideRy(p.a, k));
+      for (const s of [-2.05, 2.05]) { F.c(s, KH, -0.62, 0.05, 2.4, 0x6b7279, 6); F.c(s, KH, 0.55, 0.05, 2.4, 0x6b7279, 6); }
+      F.b(0, KH + 2.4, 0, 4.5, 0.1, 1.75, 0x2f8bf2); F.b(0, KH + 2.5, 0, 4.3, 0.04, 1.55, 0xdfe6ea); F.b(0, KH + 0.25, -0.62, 4.0, 1.95, 0.05, 0xbfe3f5, glass); F.b(-2.05, KH + 0.25, 0, 0.05, 1.95, 1.1, 0xbfe3f5, glass);
+      F.b(2.05, KH + 0.3, 0, 0.08, 1.9, 1.1, 0xf4f1ea); for (let i = 0; i < 3; i++) F.b(2.1, KH + 0.6 + i * 0.5, 0, 0.03, 0.3, 0.8, [0x2f8bf2, 0xffc61a, 0x3cc45a][i]);
+      F.b(0, KH + 0.45, -0.3, 3.2, 0.06, 0.42, 0x9a6b3f); for (const s of [-1.4, 1.4]) F.b(s, KH, -0.3, 0.06, 0.45, 0.38, 0x5b6770);
+    }
+    const disc = (bt, x, z, r, col, y, n) => { const pts = []; n = n || 10; for (let i = 0; i < n; i++) pts.push([x + Math.cos(i / n * 2 * PI) * r, z + Math.sin(i / n * 2 * PI) * r]); gq(bt, pts, col, y); };
+    const poly = (bt, fr, s, t, pts, col, y) => gq(bt, pts.map(q => { const p = fr(s + q[0], t + q[1]); return [p.x, p.z]; }), col, y == null ? 0.02 : y);
 
-    /* --- talne oznake --- */
-    const WH = COL.line, YE = COL.yellow, gaps = [[X1 - 9.6, X1 + 9.6], [X2 - 9.6, X2 + 9.6]];
-    function lineX(x0, x1, z, w, col, dash, gap, cut) {   // črta vzdolž ceste, prekinjena v križiščih
-      const cuts = cut || gaps; let a = x0;
-      const seg = (p, q) => { if (q - p < 0.5) return; if (!dash) rect(paint, (p + q) / 2, z, q - p, w, col); else for (let x = p; x + dash <= q; x += dash + gap) rect(paint, x + dash / 2, z, dash, w, col); };
-      for (const [g0, g1] of cuts) { if (g0 > a && g0 < x1) { seg(a, g0); a = g1; } } seg(a, x1);
-    }
-    const cutC = [[EX - 8, EX + 8]].concat(gaps);
-    lineX(XW + 4, XE - 3, ZC - 0.13, 0.12, WH, 0, 0, cutC); lineX(XW + 4, XE - 3, ZC + 0.13, 0.12, WH, 0, 0, cutC); lineX(EX - 8, EX + 8, ZC, 0.12, WH, 1.2, 1.2, []);
-    for (const k of [-1, 1]) { lineX(XW + 4, XE - 3, ZC + k * 3.3, 0.12, WH, 3, 6); lineX(XW + 2, XE - 1, ZC + k * 6.6, 0.1, WH, 0, 0, k < 0 ? cutC : gaps); }
-    function zebraX(x) { for (let z = ZN + 0.7; z < ZS - 0.4; z += 1.0) rect(paint, x, z, 3.0, 0.5, WH); }
-    function zebraZ(X, z) { for (let x = X - 4; x <= X + 4.01; x += 1.0) rect(paint, x, z, 0.5, 3.0, WH); }
-    for (const X of [X1, X2]) {
-      zebraX(X - 7.2); zebraX(X + 7.2); zebraZ(X, ZN - 2.25); zebraZ(X, ZS + 2.25);
-      rect(paint, X - 9.4, ZC + 3.3, 0.45, 6.5, WH); rect(paint, X + 9.4, ZC - 3.3, 0.45, 6.5, WH);                       // stop črti glavne ceste
-      rect(paint, X - 2.3, ZN - 4.6, 4.2, 0.4, WH); rect(paint, X + 2.3, ZS + 4.6, 4.2, 0.4, WH);                         // stop črti prečnih ulic
-      for (const [z0, z1] of [[ZN - SW - SS + 2, ZN - 6], [ZS + 6, ZS + SW + SS - 2]]) for (let z = z0; z + 3 < z1; z += 7) rect(paint, X, z + 1.5, 0.12, 3, WH);
-    }
-    zebraX(XS + 62); zebraX(XF + 40);
-    for (let z = ZN - 49; z < ZS + 49; z += 7) rect(paint, XE + 5, z + 1.5, 0.12, 3, WH);
-    rect(paint, XE - 0.6, ZC + 3.3, 0.45, 6.5, WH);
-    // parkirna mesta ob robu (vzdolžno) + seznam mest za avtomobile
-    const noPark = (x, north) => Math.abs(x - X1) < 13.5 || Math.abs(x - X2) < 13.5 || (north && Math.abs(x - EX) < 12) || Math.abs(x - (north ? BUS_N : BUS_S)) < 11 || Math.abs(x - (XS + 62)) < 5 || Math.abs(x - (XF + 40)) < 5;
-    for (const north of [true, false]) {
-      const zl = north ? ZC - 7.7 : ZC + 7.7;
-      for (let x = XW + 7; x < XE - 9; x += 6.2) {
-        if (noPark(x, north) || noPark(x + 6.2, north)) continue;
-        rect(paint, x, zl, 0.1, 2.2, WH); rect(paint, x + 6.2, zl, 0.1, 2.2, WH);
-        if (rnd() < 0.64) M.PARKED.push({ x: x + 3.1 + rr(-0.3, 0.3), z: zl + (north ? -0.12 : 0.12) + rr(-0.06, 0.06), a: north ? PI : 0, r: rnd(), r2: rnd() });
+    /* --- ulica: vozišče, pločnika, robniki, mulde, črte, parkirna pasova, oprema in vrste hiš --- */
+    function street(Sx, o) {
+      const at = Sx.at, len = Sx.len, dead = !o.j1, ext = dead ? SW : 0, items = [], put = (s, fn) => items.push([s, fn]);
+      const a0 = 6.2, a1 = dead ? len - 1 : len - 6.2, p0 = 13, p1 = len - (dead ? 3 : 13);
+      rbL(flatA, at, 0, len, -HW, HW);
+      for (const k of [-1, 1]) {
+        rbL(flatP, at, 0, len + ext, k * HW, k * PW);
+        for (let s = 0; s < len - 1e-6; s += 2.5) { const s2 = Math.min(len, s + 2.5), c0 = at(s, 0); vq(at(s, k * HW), at(s2, k * HW), 0, KH, KERB, c0.x, c0.z); }
+        rb(fill, at, 0, len, k * HW, k * (HW + 0.3), KTOP, KH + 0.006);                           // robnik
+        rb(fill, at, 0, len, k * (HW - 0.34), k * HW, 0x8b8f95, 0.012);                           // mulda
+        for (let s = 9; s < len - 5; s += 24) mark(paint, at, s, k * (HW - 0.19), 0.62, 0.32, 0x4a4f55, 0.021);   // rešetke
+        /* parkirni pas iz kock, črta, ločnice mest, parkirani avti */
+        const bus = o.bus && o.bus[0] === k ? o.bus : null, rng = bus ? [[p0, bus[1]], [bus[2], p1]] : [[p0, p1]];
+        for (const [r0, r1] of rng) { if (r1 - r0 < 6) continue; const nb = Math.max(1, Math.floor((r1 - r0) / 6.2)), bl = (r1 - r0) / nb;
+          rbL(flatS, at, r0, r1, k * 6.6, k * (HW - 0.34)); rb(paint, at, r0, r1, k * 6.6 - 0.05, k * 6.6 + 0.05, COL.line);
+          for (let i = 0; i <= nb; i++) { mark(paint, at, r0 + i * bl, k * 7.58, 0.1, 1.85, COL.line);
+            if (i < nb && rnd() < (o.lod ? 0.42 : 0.55)) { const p = at(r0 + (i + 0.5) * bl, k * 7.62); M.PARKED.push({ x: p.x, z: p.z, a: p.a + (k < 0 ? PI : 0), r: rnd(), r2: rnd() }); } } }
+        if (bus) {   // postajališče: rumena oznaka (brez napisa), nadstrešek, znak
+          rb(paint, at, bus[1], bus[2], k * 6.6 - 0.06, k * 6.6 + 0.06, COL.yellow); for (const s of [bus[1], bus[2]]) mark(paint, at, s, k * 7.58, 0.12, 1.85, COL.yellow);
+          for (let s = bus[1] + 0.6, i = 0; s + 2.2 < bus[2]; s += 2.2, i++) poly(paint, at, s, 0, i % 2 ? [[0, k * 6.8], [0.14, k * 6.8], [2.2, k * 8.3], [2.06, k * 8.3]] : [[0, k * 8.3], [0.14, k * 8.3], [2.2, k * 6.8], [2.06, k * 6.8]], COL.yellow);
+          put((bus[1] + bus[2]) / 2, () => { shelter(at((bus[1] + bus[2]) / 2, k * 11.9), k); const q = at(bus[1] + 1.5, k * 9.5); roadSign(4, q.x, q.z, q.a + PI, 2.5, 0.7); });
+        }
+        if (o.cyc === k) { rb(fill, at, 7, len - 7, k * 11.55, k * 12.95, 0xb8695a, KH + 0.006); rb(paint, at, 7, len - 7, k * 11.5, k * 11.6, COL.line, KH + 0.012); for (let s = 12; s < len - 12; s += 6) mark(paint, at, s, k * 12.25, 1.6, 0.1, COL.line, KH + 0.012); }
+        if (o.hedge && o.hedge[0] === k) for (let s = o.hedge[1]; s < o.hedge[2]; s += 2) put(s, () => { const p = at(s + 1, k * 14.5); box(solid, p.x, 0, p.z, 2.06, 1.1, 0.8, tint(0x4f9a3a, rr(0.92, 1.1)), -p.a); });
+        /* drevesa v jamah, svetilke, oprema */
+        const tS = o.lod ? 18 : 14, inBus = s => bus && s > bus[1] - 2 && s < bus[2] + 2;
+        for (let s = 11, i = 0; s < len + ext - 4; s += tS, i++) {
+          if (!inBus(s)) put(s, () => { const p = at(s, k * 10.3); rect(paint, p.x, p.z, 1.5, 1.5, 0x6b5a48, -p.a, KH + 0.012); tree(p.x, p.z, rr(0.72, 0.95)); });
+          const s2 = s + tS / 2; if (s2 > len + ext - 3 || inBus(s2)) continue;
+          if ((i + (k > 0 ? 1 : 0)) % 2 === 0) put(s2, () => lamp(at(s2, k * (HW + 0.75)), k));
+          else if (o.cyc !== k && rnd() < 0.85) { const ty = Math.floor(rnd() * 7); put(s2, () => furn(at(s2, k * (ty === 4 ? 9.6 : 12.5)), k, ty)); }
+        }
+        if (o.lim && o.lim === k) put(16, () => { const q = at(16, k * 9.5); roadSign(5, q.x, q.z, q.a + PI, 2.6, 0.72); });
+        if (!o.lod) put(p0 + 2, () => { const q = at(p0 - 1, k * 9.5); roadSign(6, q.x, q.z, q.a + (k > 0 ? PI : 0), 2.4, 0.6); });
       }
-    }
-    // postajališči: rumena oznaka na vozišču
-    for (const [bx, north] of [[BUS_S, false], [BUS_N, true]]) { const zl = north ? ZC - 7.7 : ZC + 7.7; for (const dz of [-1.05, 1.05]) rect(paint, bx, zl + dz, 17, 0.14, YE); for (const dx of [-8.5, 8.5]) rect(paint, bx + dx, zl, 0.14, 2.2, YE); for (let i = -3; i <= 3; i++) rect(paint, bx + i * 2.4, zl, 0.14, 2.6, YE, 0.9); }
-    // štartna vrsta in cilj ulične dirke
-    rect(paint, XS + 0.6, ZC, 0.4, 13.0, WH);
-    for (const [gx, gz] of [[XS - 3, LANE[0]], [XS - 3, LANE[1]], [XS - 11, LANE[0]], [XS - 11, LANE[1]], [XS - 19, ZC + 3.3]]) { rect(paint, gx + 2.7, gz, 0.14, 2.7, WH); for (const k of [-1, 1]) rect(paint, gx + 1.4, gz + k * 1.3, 2.7, 0.12, WH); }
-    for (let i = 0; i < 24; i++) for (let j = 0; j < 3; j++) rect(paint, XF - 0.55 + j * 0.55, ZC - 6.6 + (i + 0.5) * 0.55, 0.55, 0.55, (i + j) % 2 ? 0xf5f5f0 : 0x2a2d33);
-    // pokrovi jaškov in rešetke
-    for (let x = XW + 15; x < XE - 5; x += 31) { cyl(solid, x + rr(-3, 3), 0, ZC + pick([-4.9, -1.6, 1.7, 5]), 0.34, 0.025, 0x767b82, 14); }
-    for (let x = XW + 9; x < XE - 5; x += 23) for (const k of [-1, 1]) rect(paint, x, ZC + k * 8.5, 0.6, 0.36, 0x5b6066);
-
-    /* --- ulična oprema --- */
-    function bench(x, z, ry) { const F = frame(x, z, ry); F.b(0, KH + 0.42, 0, 1.7, 0.06, 0.46, 0x9a6b3f); F.b(0, KH + 0.58, -0.24, 1.7, 0.42, 0.05, 0x9a6b3f); for (const k of [-1, 1]) { F.b(k * 0.7, KH, 0, 0.07, 0.42, 0.42, 0x5b6770); F.b(k * 0.7, KH + 0.4, -0.24, 0.06, 0.6, 0.06, 0x5b6770); } }
-    function bin(x, z) { cyl(solid, x, KH, z, 0.24, 0.78, 0x4f7d5a, 10); cyl(solid, x, KH + 0.78, z, 0.27, 0.06, 0x3f6347, 10); cyl(solid, x, KH, z, 0.05, 1.05, 0x8a9096, 6); }
-    function rack(x, z) { for (let i = 0; i < 5; i++) { for (const k of [-1, 1]) cyl(solid, x + i * 0.7, KH, z + k * 0.35, 0.028, 0.8, 0xaab1b8, 5); box(solid, x + i * 0.7, KH + 0.78, z, 0.05, 0.05, 0.75, 0xaab1b8); } }
-    function planter(x, z, long) { box(solid, x, KH, z, long ? 2.4 : 1.3, 0.55, 0.8, 0xb9b4a8); box(solid, x, KH + 0.5, z, (long ? 2.4 : 1.3) - 0.16, 0.08, 0.64, 0x5d4a3a); if (rnd() < 0.5) shrub(x, z, 0.7, KH + 0.5); else { flowers(x, z, KH + 0.5); if (long) flowers(x + 0.6, z, KH + 0.5); } }
-    function hydrant(x, z) { cyl(solid, x, KH, z, 0.12, 0.62, COL.red, 8); cyl(solid, x, KH + 0.62, z, 0.15, 0.1, COL.red, 8, 0.5); box(solid, x, KH + 0.36, z, 0.42, 0.1, 0.1, 0xb92a22); }
-    function postbox(x, z) { box(solid, x, KH, z, 0.3, 0.5, 0.3, 0x8a9096); box(solid, x, KH + 0.5, z, 0.5, 0.7, 0.42, YE); box(solid, x, KH + 1.2, z, 0.56, 0.06, 0.48, 0xd9a91f); }
-    function cabinet(x, z) { box(solid, x, KH, z, 1.1, 1.25, 0.42, 0xa9b3ae); box(solid, x, KH + 1.25, z, 1.2, 0.05, 0.5, 0x8a9096); }
-    function pit(x, z) { rect(paint, x, z, 1.5, 1.5, 0x6b5a48, 0, KH + 0.01); for (const k of [-1, 1]) { box(solid, x + k * 0.78, KH, z, 0.08, 0.05, 1.64, 0xa9a59a); box(solid, x, KH, z + k * 0.78, 1.64, 0.05, 0.08, 0xa9a59a); } }
-    function head(x, y, z, dirA, on) {   // semaforska glava, obrnjena v smer dirA
-      const F = frame(x, z, PI / 2 - dirA); F.b(0, y, 0, 0.38, 1.08, 0.3, 0x30363c);
-      const cols = [[0xff3b30, 0x6a2521], [0xffc21a, 0x6a5521], [0x2fe36a, 0x1f5a33]];
-      for (let i = 0; i < 3; i++) { F.b(0, y + 0.76 - i * 0.33, 0.16, 0.22, 0.22, 0.04, cols[i][i === on ? 0 : 1]); F.b(0, y + 0.99 - i * 0.33, 0.24, 0.28, 0.03, 0.2, 0x30363c); }
-    }
-    function signal(x, z, dirA, on, armTo) {   // steber + (neobvezno) roka nad voziščem do z = armTo
-      cyl(solid, x, KH, z, 0.2, 0.5, 0x8a9096, 8); cyl(solid, x, KH, z, 0.075, armTo == null ? 3.5 : 6.2, 0x6b7279, 8);
-      head(x + Math.cos(dirA) * 0.2, KH + 2.35, z + Math.sin(dirA) * 0.2, dirA, on);
-      if (armTo != null) { const L = Math.abs(armTo - z); box(solid, x, KH + 6.0, (z + armTo) / 2, 0.14, 0.14, L, 0x6b7279); head(x + Math.cos(dirA) * 0.2, KH + 4.85, armTo, dirA, on); head(x + Math.cos(dirA) * 0.2, KH + 4.85, (z + armTo) / 2 + (armTo - z) * 0.08, dirA, on); }
-    }
-    function shelter(x, z, ry) {   // postajališče: nadstrešek s steklom in klopjo (brez besedil)
-      const F = frame(x, z, ry);
-      for (const k of [-1, 1]) for (const lz of [-0.62, 0.55]) F.c(k * 2.05, KH, lz, 0.05, 2.4, 0x6b7279, 6);
-      F.b(0, KH + 2.4, 0, 4.5, 0.1, 1.75, 0x2f8bf2); F.b(0, KH + 2.5, 0, 4.3, 0.04, 1.55, 0xdfe6ea);
-      F.b(0, KH + 0.25, -0.62, 4.0, 1.95, 0.05, 0xbfe3f5, glass); F.b(-2.05, KH + 0.25, -0.05, 0.05, 1.95, 1.1, 0xbfe3f5, glass);
-      F.b(2.05, KH + 0.35, -0.05, 0.08, 1.75, 1.0, 0xf5f5f0); for (let i = 0; i < 4; i++) F.b(2.1, KH + 0.6 + i * 0.36, -0.05, 0.02, 0.2, 0.75, pick(AWN));
-      F.b(-0.3, KH + 0.45, -0.38, 2.8, 0.06, 0.4, 0x9a6b3f); for (const k of [-1, 1]) F.b(-0.3 + k * 1.2, KH, -0.38, 0.06, 0.45, 0.36, 0x5b6770);
-    }
-    const nearGap = (x, north, d) => Math.abs(x - X1) < d || Math.abs(x - X2) < d || (north && Math.abs(x - EX) < d + 1);
-    let fi = 0;
-    for (let x = XW + 5; x < XE - 6; x += 7, fi++) for (const north of [true, false]) {
-      if (nearGap(x, north, 12)) continue;
-      const sg = north ? -1 : 1, zc = (north ? ZN : ZS) + sg * 1.15, zb = (north ? ZN : ZS) + sg * 3.3, bus = Math.abs(x - (north ? BUS_N : BUS_S)) < 9;
-      if (fi % 4 === (north ? 0 : 2)) { lamp(x, (north ? ZN : ZS) + sg * 0.75, north ? -PI / 2 : PI / 2, KH, false); continue; }
-      if (bus) continue;
-      if (fi % 2 === 1) { pit(x, zc); tree(x, zc, rr(0.68, 0.84), KH); continue; }
-      const q = rnd();
-      if (q < 0.2) bench(x, zb - sg * 0.6, north ? 0 : PI); else if (q < 0.4) bin(x, zc); else if (q < 0.5) rack(x - 1.4, zc); else if (q < 0.66) planter(x, zc, rnd() < 0.5);
-      else if (q < 0.72) hydrant(x, zc - sg * 0.4); else if (q < 0.78) postbox(x, zb); else if (q < 0.86) cabinet(x, zb + sg * 0.75); else if (q < 0.93) roadSign(6, x, zc - sg * 0.5, north ? 0 : PI, 2.3, 0.6);
-    }
-    shelter(BUS_S, ZS + 2.7, PI); shelter(BUS_N, ZN - 2.7, 0); roadSign(4, BUS_S + 4.2, ZS + 0.8, PI, 2.6, 0.7); roadSign(4, BUS_N - 4.2, ZN - 0.8, 0, 2.6, 0.7); bin(BUS_S - 3.4, ZS + 2.9); bin(BUS_N + 3.4, ZN - 2.9);
-    // križišči: semaforji, znaki, stebrički
-    for (const X of [X1, X2]) {
-      signal(X - 9.8, ZS + 0.8, PI, 2, ZC + 3.3); signal(X + 9.8, ZN - 0.8, 0, 2, ZC - 3.3);
-      signal(X - 5.3, ZN - 5.4, -PI / 2, 0); signal(X + 5.3, ZS + 5.4, PI / 2, 0);
-      roadSign(3, X - 11.2, ZS + 0.8, PI, 2.6, 0.7); roadSign(3, X + 11.2, ZN - 0.8, 0, 2.6, 0.7);
-      roadSign(2, X - 5.3, ZN - 9, -PI / 2, 2.4, 0.74); roadSign(2, X + 5.3, ZS + 9, PI / 2, 2.4, 0.74);
-      for (const kx of [-1, 1]) for (const [zz, s2] of [[ZN, -1], [ZS, 1]]) { bollard(X + kx * 5.2, zz + s2 * 0.6, 0xd8dde2); bollard(X + kx * 5.9, zz + s2 * 0.6, 0xd8dde2); bollard(X + kx * 5.2, zz + s2 * 1.4, 0xd8dde2); }
-      for (const kx of [-1, 1]) for (const [z0, s2] of [[ZN - SW - 8, -1], [ZS + SW + 8, 1]]) for (let j = 0; j < 3; j++) { const z = z0 + s2 * j * 11; if (j === 1) lamp(X + kx * 5.1, z, kx > 0 ? PI : 0, KH, false); else { pit(X + kx * 5.5, z); tree(X + kx * 5.5, z, 0.62, KH); } }
-    }
-    roadSign(3, XS + 58, ZS + 0.8, PI, 2.6, 0.7); roadSign(3, XS + 66, ZN - 0.8, 0, 2.6, 0.7); roadSign(3, XF + 36, ZS + 0.8, PI, 2.6, 0.7); roadSign(3, XF + 44, ZN - 0.8, 0, 2.6, 0.7);
-    roadSign(5, XS + 14, ZS + 0.8, PI, 2.6, 0.74); roadSign(5, X1 + 16, ZS + 0.8, PI, 2.6, 0.74); roadSign(5, X2 + 16, ZS + 0.8, PI, 2.6, 0.74); roadSign(5, XE - 14, ZN - 0.8, 0, 2.6, 0.74); roadSign(7, XS + 150 - 30, ZS + 0.8, PI, 2.4, 0.6);
-    // priključek dirkališča: STOP, prednostna cesta, zapornice ob izvozu
-    roadSign(0, EX - 7.0, ZN - 3.0, -PI / 2, 2.6, 0.9, 0.03); roadSign(1, EX - 15, ZS + 0.8, PI, 2.6, 0.74); roadSign(1, EX + 15, ZN - 0.8, 0, 2.6, 0.74);
-    for (const k of [-1, 1]) { for (let i = 0; i < 6; i++) box(solid, EX + k * 7.2, 0, ZN - 18 + i * 2.2 + 1.05, 0.45, 0.8, 2.1, i % 2 ? 0xf5f5f0 : COL.red); bollard(EX + k * 8.2, ZN - 0.7, 0xd8dde2); bollard(EX + k * 9.2, ZN - 0.7, 0xd8dde2); planter(EX + k * 10.2, ZN - 9, true); pit(EX + k * 10, ZN - 14.5); tree(EX + k * 10, ZN - 14.5, 0.7, KH); }
-    // zahodni trg: stebrički, korita, klopi
-    for (let z = ZN + 0.8; z < ZS; z += 1.7) bollard(XW - 0.5, z, 0xd8dde2);
-    for (const z of [ZC - 5.5, ZC + 5.5]) { planter(XW - 4, z, true); bench(XW - 5.5, z + 2.4, PI / 2); } pit(XW - 4, ZC); tree(XW - 4, ZC, 0.9, KH); lamp(XW - 2, ZC - 8.2, 0, KH); lamp(XW - 2, ZC + 8.2, 0, KH);
-    // mali trg z vodnjakom
-    { const px = PK, pz = ZFN - 10; cyl(solid, px, KH, pz, 3.2, 0.5, 0xcfc9bc, 20); cyl(solid, px, KH + 0.42, pz, 2.85, 0.1, 0x6fc3e8, 20); cyl(solid, px, KH, pz, 0.5, 1.5, 0xcfc9bc, 10, 0.7); cyl(solid, px, KH + 1.5, pz, 1.0, 0.22, 0xcfc9bc, 14, 1.3); cyl(solid, px, KH + 1.66, pz, 1.1, 0.08, 0x8fd3f0, 14); blob(solid, px, KH + 2.05, pz, 0.25, 0.4, 0.25, 0xbfe9fa, 0);
-      for (let i = 0; i < 6; i++) { const a = i * PI / 3 + 0.5, bx = px + Math.cos(a) * 6.2, bz = pz + Math.sin(a) * 6.2; if (i % 2) bench(bx, bz, Math.atan2(-Math.cos(a), -Math.sin(a))); else planter(bx, bz, true); }
-      for (const [dx, dz] of [[-12, -7], [12, -7], [-12, 5], [12, 5]]) { pit(px + dx, pz + dz); tree(px + dx, pz + dz, 0.85, KH); } lamp(px - 8, pz - 9.5, 0, KH); lamp(px + 8, pz - 9.5, 0, KH); bin(px - 5, pz + 7); bin(px + 5, pz + 7); rack(px + 8, pz + 8); }
-    // zelenje za stavbami
-    for (let i = 0; i < 90; i++) { const x = rr(XW, XE - 6), south = rnd() < 0.6, z = south ? rr(ZFS + DEP + 3, ZFS + DEP + 21) : rr(ZFN - DEP - 22, ZFN - DEP - 3); if (Math.abs(x - X1) < 22 || Math.abs(x - X2) < 22 || (!south && (Math.abs(x - EX) < 13 || Math.abs(x - PK) < 19))) continue; if (rnd() < 0.7) tree(x, z, rr(0.8, 1.2)); else shrub(x, z, rr(1, 1.6)); }
-
-    /* --- štartni in ciljni portal ulične dirke --- */
-    function gantry(x, txt, withLights) {
-      const h = 6.6, span = ZS - ZN + 2.4;
-      for (const z of [ZN - 1.2, ZS + 1.2]) { for (let j = 0; j < 7; j++) box(solid, x, KH + j * (h / 7), z, 0.46, h / 7, 0.46, j % 2 ? 0xf5f5f0 : COL.red); box(solid, x, KH, z, 1.0, 0.18, 1.0, 0x9aa0a6); }
-      box(solid, x, KH + h, ZC, 0.5, 1.25, span, 0xe9ecef); box(solid, x, KH + h + 1.25, ZC, 0.62, 0.1, span + 0.2, COL.red);
-      const tx = texBanner(txt, 1536);
-      for (const d of [1, -1]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(12.6, 1.05), new THREE.MeshBasicMaterial({ map: tx })); m.position.set(x + 0.262 * d, KH + h + 0.625, ZC); m.rotation.y = d * PI / 2; scene.add(m); }
-      if (withLights) {
-        box(solid, x - 0.3, KH + h - 1.15, ZC, 0.34, 1.1, 7.4, 0x3a3f46);
-        for (let i = 0; i < 5; i++) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.36, 14, 10), new THREE.MeshBasicMaterial({ color: 0x4a1512 })); m.position.set(x - 0.52, KH + h - 0.6, ZC + (i - 2) * 1.35); scene.add(m); lights.push(m); }
+      /* črte: dvojna sredinska, ločilne črte pasov */
+      const cut = (g, f) => { let s = a0; for (const [u, v] of (g || []).concat([[a1, a1]])) { if (u > s) f(s, Math.min(u, a1)); s = Math.max(s, v); } };
+      cut(o.gapC, (u, v) => { for (const t of [-0.13, 0.13]) rb(paint, at, u, v, t - 0.06, t + 0.06, COL.line); });
+      cut(o.gapD, (u, v) => { for (const t of [-3.3, 3.3]) for (let s = u + 1.5; s + 3 < v; s += 9) rb(paint, at, s, s + 3, t - 0.06, t + 0.06, COL.line, 0.02, 3); });
+      /* obrabljen asfalt: zaplate, prečni prekopi, pokrovi jaškov */
+      for (let i = 0; 10 + 22 * i + 17 < len - 8; i++) { const s = 10 + 22 * i + rr(0, 10), l = rr(2.5, 7), w = rr(0.9, 2.6), t = i % 2 ? rr(-6.4, -0.5 - w) : rr(0.5, 6.4 - w);
+        rb(fill, at, s, s + l, t, t + w, pick([0x43464b, 0x3d4045, 0x5c5f65, 0x52555b]), 0.008, 3);
+        if (i && rnd() < 0.45) rb(fill, at, 22 * i + 7, 22 * i + 7.9, -6.5, 6.5, 0x44474c, 0.008, 9);
+        const p = at(22 * i + 3 + rr(0, 1.5), pick([-4.95, -1.65, 1.65, 4.95]) + rr(-0.5, 0.5)); if (i) disc(paint, p.x, p.z, 0.4, 0x383b40, 0.021); }
+      if (dead) {   // slepi konec: ploščad, robnik, stebrički, zaključna vrsta hiš
+        rbL(flatP, at, len, len + SW, -HW, HW); const c0 = at(len - 3, 0); vq(at(len, -HW), at(len, HW), 0, KH, KERB, c0.x, c0.z); rb(fill, at, len, len + 0.3, -HW, HW, KTOP, KH + 0.006, 30);
+        put(len, () => { for (let t = -6; t <= 6; t += 3) { const p = at(len + 0.9, t); cyl(solid, p.x, KH, p.z, 0.09, 0.85, 0x6b7279, 6); } const q = at(len + 2.6, 0); furn(q, 1, 2); tree(at(len + 2.6, -5).x, at(len + 2.6, -5).z, 0.85); tree(at(len + 2.6, 5).x, at(len + 2.6, 5).z, 0.85); });
+        rowS((s, t) => at(len + SW - (t + HJ), s - 24), -1, 0, 48, { lod: 1, len: 1e9, ps: len + ext }, put);
       }
+      for (const r of o.rows) rowS(at, r[0], r[1], r[2], Object.assign({ lod: o.lod, len, j1: o.j1 }, r[3] || {}), put);
+      const ns = Math.max(1, Math.round((len + ext) / 62));
+      for (let g = 0; g < ns; g++) chunk(() => { for (const [s, fn] of items) if (Math.min(ns - 1, Math.max(0, Math.floor(s / (len + ext) * ns))) === g) fn(); });
     }
-    M.LIGHT0 = lights.length; gantry(XS + 6, 'ULIČNA DIRKA 500 m', true); gantry(XF, 'CILJ  ·  500 m', false);
 
-    /* --- mreže --- */
-    flatMesh(flatA, 0, T.asphalt, 0xa2a6ad, 9); flatMesh(flatP, KH, T.paving, 0xe6e0d4, 5);
+    /* --- križišče: kvadrat asfalta, zaobljeni vogali pločnika, prehodi, črte ustavljanja, semaforji --- */
+    function corner(cx, cz, sx, sz, tx, tz) {
+      let p0 = null, q0 = null;
+      for (let i = 0; i <= 8; i++) { const f = i / 8 * PI / 2, p = { x: cx - sx * SW * Math.cos(f), z: cz - sz * SW * Math.sin(f) }, q = { x: cx - sx * (SW - 0.3) * Math.cos(f), z: cz - sz * (SW - 0.3) * Math.sin(f) };
+        if (p0) { tri(flatP, cx, cz, p0.x, p0.z, p.x, p.z); vq(p0, p, 0, KH, KERB, tx, tz); gq(fill, [[p0.x, p0.z], [p.x, p.z], [q.x, q.z], [q0.x, q0.z]], KTOP, KH + 0.006); }
+        if (i === 2 || i === 4 || i === 6) cyl(solid, cx - sx * (SW - 0.7) * Math.cos(f), KH, cz - sz * (SW - 0.7) * Math.sin(f), 0.09, 0.85, 0x6b7279, 6);
+        p0 = p; q0 = q; }
+    }
+    const ARW = { S: [[[0, -0.12], [-2.2, -0.12], [-2.2, 0.12], [0, 0.12]], [[-2.2, -0.45], [-3.5, 0], [-2.2, 0.45]]],
+      L: [[[0, -0.12], [-2.2, -0.12], [-2.2, 0.12], [0, 0.12]], [[-1.96, 0.12], [-2.2, 0.12], [-2.2, 1.0], [-1.96, 1.0]], [[-1.5, 1.0], [-2.66, 1.0], [-2.08, 1.9]]],
+      R: [[[0, -0.12], [-2.2, -0.12], [-2.2, 0.12], [0, 0.12]], [[-1.96, -0.12], [-2.2, -0.12], [-2.2, -1.0], [-1.96, -1.0]], [[-1.5, -1.0], [-2.66, -1.0], [-2.08, -1.9]]] };
+    function junction(j, arms, o) {
+      o = o || {}; rectL(flatA, j.x - HJ, j.x + HJ, j.z - HJ, j.z + HJ);
+      chunk(() => {
+        for (const sx of [-1, 1]) for (const sz of [-1, 1]) if (!(o.mouth && sz < 0)) corner(j.x + sx * HJ, j.z + sz * HJ, sx, sz, j.x, j.z);
+        disc(paint, j.x + 2.1, j.z - 1.7, 0.42, 0x383b40, 0.021);
+        for (const A of arms) { const fr = A.fr;
+          for (let t = -8; t <= 8.01; t += 1) mark(paint, fr, 2.7, t, 3.0, 0.5, COL.line);              // prehod za pešce
+          for (const t of [-9.6, 9.6]) mark(fill, fr, 2.7, t, 3.0, 0.7, 0xe3c85a, KH + 0.008);           // taktilne plošče
+          if (A.yield) for (let t = -6.2; t < -0.4; t += 0.8) poly(paint, fr, 5.6, t, [[0, -0.28], [0, 0.28], [-0.62, 0]], COL.line);
+          else rb(paint, fr, 5.0, 5.45, -6.5, -0.3, COL.line, 0.02, 9);                                 // črta ustavljanja
+          if (!o.noSig) signal(fr(5.7, -9.7), A.green ? 2 : 0);
+          const q = fr(8.4, -9.4); roadSign(A.sign != null ? A.sign : 3, q.x, q.z, q.a, 2.5, 0.72);
+          if (A.route) { const tn = A.route; for (const pp of ARW.S) poly(paint, fr, 12.6, tn === 'R' ? -1.65 : -4.95, pp, COL.line); for (const pp of ARW[tn]) poly(paint, fr, 12.6, tn === 'R' ? -4.95 : -1.65, pp.map(q2 => [q2[0], -q2[1]]), COL.line); }
+        }
+        if (o.mouth) o.mouth();
+      });
+    }
+    const arm = (fr, o) => Object.assign({ fr }, o || {});
+
+    /* --- ulice --- */
+    const sF = 500 - (S.a.len - 48 + S.b.len + S.c.len + 3 * PI / 2 * HJ);                              // cilj na ulici 4
+    const E2 = { ends: [1, 1], cS: 1, cE: 1 }, E1 = { ends: [1, 0], cS: 1 }, X = (a, b) => Object.assign({}, a, b);
+    street(S.w0, { lod: 1, hedge: [1, 1, 29], rows: [[1, 30, S.w0.len + SW, { ends: [1, 0] }], [-1, 0, S.w0.len + SW, E1]] });
+    street(S.s0, { lod: 1, rows: [[1, DEP, S.s0.len + SW], [-1, DEP, S.s0.len + SW]] });
+    street(S.a, { j1: 1, lim: 1, gapD: [[22, 51]], gapC: [[47.6, 48.4]], rows: [[1, 0, S.a.len, E2], [-1, 0, S.a.len, X(E2, { low: [S.a.len - 36, S.a.len] })]] });
+    street(S.n1, { lod: 1, rows: [[1, DEP, S.n1.len + SW], [-1, DEP, S.n1.len + SW]] });
+    street(S.b, { j1: 1, bus: [1, 34, 56], rows: [[1, DEP, S.b.len - 32, { ends: [0, 1] }], [-1, DEP, S.b.len - DEP]] });
+    street(S.n, { j1: 1, lod: 1, rows: [[1, 0, S.n.len, E2], [-1, 0, S.n.len, E2]] });
+    street(S.w2, { lod: 1, rows: [[1, 32, S.w2.len + SW, { ends: [1, 0] }], [-1, 0, S.w2.len + SW, E1]] });
+    street(S.s2, { lod: 1, rows: [[1, DEP, S.s2.len + SW], [-1, DEP, S.s2.len + SW]] });
+    street(S.c, { j1: 1, cyc: -1, lim: 1, rows: [[1, 0, S.c.len, X(E2, { low: [S.c.len - 36, S.c.len] })], [-1, 0, S.c.len, E2]] });
+    street(S.e3, { lod: 1, rows: [[1, 0, S.e3.len + SW, E1], [-1, 0, S.e3.len + SW, E1]] });
+    street(S.s3, { lod: 1, rows: [[1, DEP, S.s3.len + SW], [-1, DEP, S.s3.len + SW]] });
+    street(S.d, { j1: 1, gapD: [[sF - 1.5, sF + 3]], gapC: [[sF - 1.5, sF + 3]], rows: [[1, DEP, S.d.len - DEP], [-1, DEP, S.d.len - DEP]] });
+    street(S.n4, { lod: 1, rows: [[1, DEP, S.n4.len + SW], [-1, DEP, S.n4.len + SW]] });
+    street(S.e4, { lod: 1, rows: [[1, 0, S.e4.len + SW, X(E1, { low: [0, 24] })], [-1, 0, S.e4.len + SW, E1]] });
+
+    /* --- križišča --- */
+    junction(J[0], [arm(S.w0.from, { sign: 1 }), arm(S.s0.from, { sign: 2, yield: 1 }), arm(S.a.from, { sign: 1 })], { noSig: 1, mouth() {
+      for (const sx of [-1, 1]) {   // izvoz s steze (±6 m): pločnik ob ustju z zaobljenim vogalom
+        const x6 = EX + sx * 6, xc = EX + sx * 10.5, xo = EX + sx * HJ;
+        rectL(flatP, xc, xo, EZ, EZ + SW); rectL(flatP, x6, xo, EZ - 8, EZ); corner(xc, EZ, sx, -1, EX, EZ + 6);
+        vq({ x: x6, z: EZ - 8 }, { x: x6, z: EZ }, 0, KH, KERB, EX, EZ - 4); vq({ x: x6, z: EZ - 8 }, { x: xo, z: EZ - 8 }, -0.06, KH, KERB, EX + sx * 9, EZ - 30);
+        gq(fill, [[x6, EZ - 8], [x6 + sx * 0.3, EZ - 8], [x6 + sx * 0.3, EZ], [x6, EZ]], KTOP, KH + 0.006);
+        for (let u = ST.L2 - 44, i = 0; u < ST.L2 - 9; u += 2, i++) { const p = ST.pose(u, sx * 7.3, 1); box(solid, p.x, p.y - 0.03, p.z, 1.94, 0.8, 0.45, (i + (sx > 0 ? 1 : 0)) % 2 ? COL.white : COL.red, -Math.atan2(p.f.z, p.f.x)); }
+        tree(EX + sx * 11.6, EZ - 5.2, 0.8);
+      }
+      for (let x = -5; x <= 5.01; x += 1) rect(paint, EX + x, EZ + 2.3, 0.5, 3.0, COL.line);            // prehod čez ustje
+      roadSign(0, EX - 7.4, EZ - 3.2, -PI / 2, 2.6, 0.9); roadSign(3, EX + 7.4, EZ - 1.0, -PI / 2, 2.5, 0.7);
+    } });
+    junction(J[1], [arm(S.a.to, { green: 1, route: 'R' }), arm(S.n1.from), arm(S.b.from), arm(S.n.from, { green: 1 })]);
+    junction(J[2], [arm(S.b.to, { green: 1, route: 'L' }), arm(S.w2.from), arm(S.s2.from, { green: 1 }), arm(S.c.from)]);
+    junction(J[3], [arm(S.c.to, { green: 1, route: 'L' }), arm(S.e3.from, { green: 1 }), arm(S.s3.from), arm(S.d.from)]);
+    junction(J[4], [arm(S.d.to, { green: 1, route: 'L' }), arm(S.n4.from, { green: 1 }), arm(S.e4.from), arm(S.n.to)]);
+
+    /* --- trg s fontano ob križišču J2 (severozahodni vogal), dvorišče v bloku med ulicami --- */
+    { const x1 = J[2].x - HJ, z1 = J[2].z - HJ, x0 = x1 - 33, z0 = z1 - 33, px = x1 - 16.5, pz = z1 - 16.5; rectL(flatP, x0, x1, z0, z1);
+      chunk(() => {
+        cyl(solid, px, KH, pz, 3.2, 0.5, 0xcfc9bc, 20); cyl(solid, px, KH + 0.42, pz, 2.85, 0.1, 0x6fc3e8, 20); cyl(solid, px, KH, pz, 0.5, 1.5, 0xcfc9bc, 10, 0.7); cyl(solid, px, KH + 1.5, pz, 1.0, 0.22, 0xcfc9bc, 14, 1.3); cyl(solid, px, KH + 1.66, pz, 1.1, 0.08, 0x8fd3f0, 14); blob(solid, px, KH + 2.05, pz, 0.25, 0.4, 0.25, 0xbfe9fa, 0);
+        for (let i = 0; i < 4; i++) { const a = i * PI / 2 + PI / 4; furn({ x: px + Math.cos(a) * 6.2, z: pz + Math.sin(a) * 6.2, a: a + PI / 2 }, 1, 0); furn({ x: px + Math.cos(a + 0.5) * 6.4, z: pz + Math.sin(a + 0.5) * 6.4, a: a + PI / 2 }, 1, 1); }
+        for (let i = 0; i < 6; i++) { tree(x0 + 2.5, z0 + 3 + i * 5.4, rr(0.85, 1.05)); if (i < 5) tree(x0 + 8 + i * 5.2, z0 + 2.5, rr(0.85, 1.05)); }
+        for (const [dx, dz] of [[-9, 9], [9, -9], [-9, -9]]) furn({ x: px + dx, z: pz + dz, a: 0 }, 1, 2);
+        disc(paint, px, pz, 5.2, 0xd9cdb8, KH + 0.012, 20);
+      });
+      const cx = (J[1].x + J[4].x) / 2, cz = (J[1].z + J[2].z) / 2;
+      chunk(() => { for (let i = 0; i < 22; i++) tree(cx + rr(-38, 38), cz + rr(-30, 30), rr(0.9, 1.25), 0); });
+    }
+
+    /* --- štart in cilj dirke: portala natanko 500 m narazen, štartna mesta, ciljna šahovnica --- */
+    const R = (s, t) => M.at(s, t);
+    function gantry(d, txt, lit) {
+      const p = M.at(d, 0), h = 6.6, ry = -p.a, sg = (h - 0.18) / 7;
+      for (const k of [-1, 1]) { const q = M.at(d, k * 10.4); box(solid, q.x, KH, q.z, 1.0, 0.18, 1.0, 0x9aa0a6, ry); for (let i = 0; i < 7; i++) box(solid, q.x, KH + 0.18 + i * sg, q.z, 0.46, sg, 0.46, i % 2 ? COL.white : COL.red, ry); }
+      box(solid, p.x, KH + h, p.z, 0.5, 1.25, 21.3, 0xe9ecef, ry); box(solid, p.x, KH + h + 1.25, p.z, 0.6, 0.1, 21.5, COL.red, ry);
+      const bm = new THREE.MeshBasicMaterial({ map: texBanner(txt, 1536) });
+      for (const s of [-1, 1]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(12.6, 1.05), bm); m.position.set(p.x + s * p.f.x * 0.262, KH + h + 0.625, p.z + s * p.f.z * 0.262); m.rotation.y = Math.atan2(s * Math.cos(p.a), s * Math.sin(p.a)); scene.add(m); }
+      if (lit) { const c = M.at(d, 3.3); box(solid, c.x - p.f.x * 0.3, KH + h - 1.15, c.z - p.f.z * 0.3, 0.34, 1.1, 7.4, 0x3a3f46, ry); M.LIGHT0 = lights.length;
+        for (let i = 0; i < 5; i++) { const q = M.at(d, 3.3 + (i - 2) * 1.35), m = new THREE.Mesh(new THREE.SphereGeometry(0.36, 14, 10), new THREE.MeshBasicMaterial({ color: 0x4a1512 })); m.position.set(q.x - p.f.x * 0.52, KH + h - 0.6, q.z - p.f.z * 0.52); scene.add(m); lights.push(m); } }
+    }
+    chunk(() => { gantry(0, 'ULIČNA DIRKA 500 m', true); });
+    chunk(() => { gantry(500, 'CILJ  ·  500 m', false); });
+    rb(paint, R, -0.25, 0.25, 0.3, 6.5, COL.line, 0.02, 9);                                              // štartna črta
+    for (const [d, t] of M.GRID) { mark(paint, R, d + 2.7, t, 0.14, 2.6, COL.line); for (const k of [-1, 1]) mark(paint, R, d + 1.7, t + k * 1.23, 2.0, 0.14, COL.line); }
+    for (let r = 0; r < 3; r++) for (let i = 0; i < 28; i++) mark(paint, R, 500 + (r - 1) * 0.6, -8.1 + i * 0.6, 0.6, 0.6, (r + i) % 2 ? 0xf5f5f0 : 0x2a2d33);
+
+    /* --- skupne ploskve in atlas znakov --- */
+    flatMesh(flatA, 0, T.asphalt, 0xa2a6ad, 9); flatMesh(flatP, KH, T.paving, 0xe6e0d4, 5); flatMesh(flatS, 0.004, T.paving, 0x8f8b86, 2.4, true);
     { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(plates.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(plates.n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(plates.u, 2));
       const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map: atlasTex(), alphaTest: 0.5, side: THREE.DoubleSide })); m.frustumCulled = false; scene.add(m); }
     M.ready = true;

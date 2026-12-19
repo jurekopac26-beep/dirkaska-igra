@@ -45,7 +45,7 @@
     g.fillStyle = '#e8c45a'; for (const st of ST.STACKS) g.fillRect(X(st[0]) - 2, Z(st[1]) - 2, 4, 4);
     g.fillStyle = '#ffc61a'; g.fillRect(X(ST.TANK.x) - 1.3, Z(ST.TANK.z - 28), 2.6, 28 * s);
     g.fillStyle = '#10161f'; g.fillRect(X(84) - 5, Z(-64) - 1, 10, 2);
-    if (big) { const M = window.Mesto; R(X0, M.ZN, X1, M.ZS, 'rgba(34,46,66,.8)'); const f = ST.pose(ST.FIN, 0, 1); g.fillStyle = '#10161f'; g.fillRect(X(f.x) - 5, Z(f.z) - 1, 10, 2); }
+    if (big) { const f = ST.pose(ST.FIN, 0, 1); g.save(); g.translate(X(f.x), Z(f.z)); g.rotate(Math.atan2(f.f.z, f.f.x)); g.fillStyle = '#10161f'; g.fillRect(-1, -5, 2, 10); g.restore(); }
     // pot šole (do naslednjih točk) ali dirka naprej po stezi
     g.lineWidth = 1.7; g.strokeStyle = 'rgba(61,255,208,.9)'; g.setLineDash([4, 3]);
     if (race) path(ST.RACE.filter((p, i) => i % 6 === 0 && p.u <= ST.FIN), p => [p.x, p.z]);
@@ -67,34 +67,39 @@
     return c;
   }
 
-  // mini zemljevid mesta: glavna cesta, stranski ulici, štart in cilj ulične dirke, tekmovalci
+  // mini zemljevid mesta: mreža zavitih ulic s križišči, konec steze, pot dirke, štart in cilj, tekmovalci
   function citymap(o) {
     const ST = window.Steza, M = window.Mesto, Wm = 300, Hm = 206, k = 2;
     const c = document.createElement('canvas'); c.width = Wm * k; c.height = Hm * k; c.style.width = Wm + 'px'; c.style.height = Hm + 'px';
     const g = c.getContext('2d'); g.scale(k, k);
-    const X0 = M.XW - 6, X1 = M.XE + 16, s = (Wm - 14) / (X1 - X0), zm = M.ZC - 66, ox = 7, oz = Hm / 2;
-    const X = x => ox + (x - X0) * s, Z = z => oz + (z - zm) * s;
+    let X0 = 1e9, X1 = -1e9, Z0 = 1e9, Z1 = -1e9;
+    for (const l of M.STREETS) for (const p of l) { X0 = Math.min(X0, p[0]); X1 = Math.max(X1, p[0]); Z0 = Math.min(Z0, p[1]); Z1 = Math.max(Z1, p[1]); }
+    X0 -= 22; X1 += 22; Z0 -= 34; Z1 += 22;
+    const s = Math.min((Wm - 8) / (X1 - X0), (Hm - 8) / (Z1 - Z0)), ox = (Wm - (X1 - X0) * s) / 2, oz = (Hm - (Z1 - Z0) * s) / 2;
+    const X = x => ox + (x - X0) * s, Z = z => oz + (z - Z0) * s;
     const R = (x0, z0, x1, z1, col) => { g.fillStyle = col; g.fillRect(X(x0), Z(z0), (x1 - x0) * s, (z1 - z0) * s); };
-    const ROAD = 'rgba(34,46,66,.85)', BLD = 'rgba(214,206,190,.9)';
-    // stavbe ob cesti, trg z vodnjakom
-    R(M.XW, M.ZN - 20, M.XE, M.ZN - 4, BLD); R(M.XW, M.ZS + 4, M.XE, M.ZS + 20, BLD); R(M.XE + 10, M.ZN - 60, M.XE + 16, M.ZS + 60, BLD);
-    R(M.EX - 9, M.ZN - 21, M.EX + 9, M.ZN - 3, 'rgba(52,104,66,1)');
-    R((M.X1 + M.X2) / 2 - 15, M.ZN - 21, (M.X1 + M.X2) / 2 + 15, M.ZN - 4, 'rgba(232,222,196,.95)');
-    // glavna cesta, stranski ulici, prečna ulica na vzhodu
-    R(M.XW, M.ZN, M.XE + 10, M.ZS, ROAD); R(M.XE, M.ZN - 60, M.XE + 10, M.ZS + 60, ROAD);
-    for (const x of [M.X1, M.X2]) R(x - 5, M.ZN - 62, x + 5, M.ZS + 62, ROAD);
-    g.fillStyle = 'rgba(255,255,255,.55)'; for (let x = M.XW + 4; x < M.XE; x += 14) g.fillRect(X(x), Z(M.ZC) - 0.4, 7 * s, 0.8);
-    // parkirišče in konec steze (sever)
+    const line = (pts, w, col) => { g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(X(p[0]), Z(p[1])) : g.moveTo(X(p[0]), Z(p[1]))); g.lineWidth = w; g.strokeStyle = col; g.stroke(); };
+    const ROAD = 'rgba(34,46,66,.92)', BLD = 'rgba(214,206,190,.9)', J = M.JUNC, HJ = M.HJ;
+    g.lineJoin = 'round'; g.lineCap = 'butt';
+    // konec steze in parkirišče (sever)
     const T = window.Scena.TLORIS; R(T.LOT.x0, T.LOT.z0, T.LOT.x1, T.LOT.z1, 'rgba(176,188,204,.6)');
-    g.lineJoin = 'round'; g.lineCap = 'round'; g.beginPath(); ST.CENTER.forEach((p, i) => i ? g.lineTo(X(p[0]), Z(p[1])) : g.moveTo(X(p[0]), Z(p[1]))); g.lineWidth = 3.6; g.strokeStyle = 'rgba(232,238,248,.9)'; g.stroke();
-    // pot: izvoz in dirka do cilja
-    g.lineWidth = 1.7; g.strokeStyle = 'rgba(61,255,208,.9)'; g.setLineDash([4, 3]); g.beginPath();
-    if (o.shot.join) { M.JOIN.forEach((p, i) => { if (i % 6) return; i ? g.lineTo(X(p.x), Z(p.z)) : g.moveTo(X(p.x), Z(p.z)); }); }
-    else { g.moveTo(X(M.XS), Z(M.ZC + 3.3)); g.lineTo(X(M.XF), Z(M.ZC + 3.3)); }
-    g.stroke(); g.setLineDash([]);
-    // štartna in ciljna črta
-    g.fillStyle = '#fff'; g.fillRect(X(M.XS) - 1, Z(M.ZC) - 1, 2, 9.5 * s + 2);
-    for (let i = 0; i < 4; i++) { g.fillStyle = i % 2 ? '#10161f' : '#fff'; g.fillRect(X(M.XF) - 1.5, Z(M.ZN) + i * (M.ZS - M.ZN) * s / 4, 3, (M.ZS - M.ZN) * s / 4); }
+    line(ST.CENTER, 4.2, 'rgba(232,238,248,.9)');
+    // stavbe ob ulicah, trg, ulice in križišča
+    for (const l of M.STREETS) line(l, 58 * s, BLD);
+    for (const j of J) R(j.x - 29, j.z - 29, j.x + 29, j.z + 29, BLD);
+    R(J[0].x - 29, J[0].z - 29, J[0].x + 29, J[0].z - HJ, 'rgba(96,170,112,.95)');
+    R(J[2].x - HJ - 33, J[2].z - HJ - 33, J[2].x - HJ, J[2].z - HJ, 'rgba(236,226,200,1)');
+    for (const l of M.STREETS) line(l, 2 * M.HW * s, ROAD);
+    for (const j of J) R(j.x - HJ, j.z - HJ, j.x + HJ, j.z + HJ, ROAD);
+    R(J[0].x - 6, J[0].z - 30, J[0].x + 6, J[0].z - HJ + 1, 'rgba(232,238,248,.9)');
+    for (const l of M.STREETS) { g.setLineDash([3, 3]); line(l, 0.7, 'rgba(255,255,255,.5)'); g.setLineDash([]); }
+    // pot: izvoz do štarta oziroma dirka do cilja (po desni strani ulice)
+    const pts = [], d0 = o.shot.join ? M.D0 : 0, d1 = o.shot.join ? 0 : 500;
+    for (let d = d0; d <= d1; d += 3) { const p = M.at(d, d < -69 ? 0 : 3.3); pts.push([p.x, p.z]); }
+    g.lineCap = 'round'; g.setLineDash([4, 3]); line(pts, 1.8, 'rgba(61,255,208,.95)'); g.setLineDash([]);
+    // štartna črta in ciljna šahovnica (prečno na ulico)
+    const bar = (p, cols) => { g.save(); g.translate(X(p.x), Z(p.z)); g.rotate(p.a); const n = cols.length, w = 2 * M.HW * s / n; for (let i = 0; i < n; i++) { g.fillStyle = cols[i]; g.fillRect(-1.5, -M.HW * s + i * w, 3, w + 0.2); } g.restore(); };
+    bar(M.S0, ['#fff']); bar(M.SF, ['#fff', '#10161f', '#fff', '#10161f']);
     if (o.target) { const x = X(o.target[0]), z = Z(o.target[1]);
       g.beginPath(); g.arc(x, z, 8.5, 0, 7); g.fillStyle = 'rgba(61,255,208,.25)'; g.fill();
       g.beginPath(); g.arc(x, z, 4.4, 0, 7); g.fillStyle = MINT; g.fill(); g.lineWidth = 1.5; g.strokeStyle = '#06261f'; g.stroke(); }

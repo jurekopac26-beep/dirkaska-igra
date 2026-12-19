@@ -3,7 +3,7 @@
   'use strict';
   const S = window.Scena, ST = window.Steza, V3 = THREE.Vector3, PI = Math.PI;
   const LINE = ST.LINE, LOCI = ST.LOCI, RACE = ST.RACE, GRID = ST.GRID, FIN = ST.FIN;
-  const MS = window.Mesto, XS = MS.XS, XF = MS.XF, ZC = MS.ZC, LN = MS.LANE, JOIN = MS.JOIN;
+  const MS = window.Mesto, LN = MS.LANE, ROUTE = MS.ROUTE, GR = MS.GRID;
   const q = new URLSearchParams(location.search);
   const MINT = 0x3dffd0, AMBER = 0xffb020, W = 1600, H = 900;
   const PLAYER = { id: 'kaze', col: 0xe8261c }, RIVAL = { id: 'strega', col: 0x1c7bff };
@@ -15,11 +15,12 @@
   const PARK_COLS = [0xe53a2f, 0xff7a1a, 0xffc61a, 0xf2e23a, 0x9bd62f, 0x3cc45a, 0x1fc7a8, 0x2ec4f0, 0x2f8bf2, 0x6a6cf5, 0xa55cf0, 0xf05ab4, 0xff8fa8, 0xf5f5f0, 0xcdd5dc, 0x8fd8ff, 0xffa24a, 0x58e0c0];
 
   /* 17 slik. Na parkirišču: at = [x, z] ob poti šole (smer iz poti). Na stezi: u = razdalja od štartne črte, s = odmik od sredine.
-     Izvoz na glavno cesto: join = indeks na poti izvoza. V mestu: city = [x, z, smer]; others = [model, barva, x, z, smer, oznaka]. */
+     V mestu: d = [razdalja po osi dirke od štartne črte (cilj pri 500), prečni odmik (desno pozitivno)];
+     others = [model, barva, razdalja ali 'trak:razdalja', prečni odmik, 1 = vozi nasproti, oznaka]. */
   // tekmovalci ulične dirke in promet: svetle barve, nobene črne ali zelo temne
   const C1 = ['vortex', 0xffc61a], C2 = ['muscle', 0x3cc45a], C3 = ['jastreb', 0xff7a1a], C4 = ['zmaj', 0xa55cf0];
-  const car = (c, x, z, a, tag) => [c[0], c[1], x, z, a || 0, tag];
-  const E = 0, Wst = Math.PI;   // smer dirke (vzhod) in nasprotna smer
+  const car = (c, d, t, tag) => [c[0], c[1], d, t, 0, tag];
+  const grid = tags => [C1, C2, C3, C4].map((c, i) => car(c, GR[i][0], GR[i][1], tags && tags[i]));
   const SHOTS = {
     1: { at: [-56, 33], kmh: 0, t: 1, st: 'active', hud: { m: 1, txt: 'Zapelji do svetlečega kroga.', ico: 'S' } },
     2: { at: [-5, 33], kmh: 24, t: 2, st: 'new', air: 'N', hud: { m: 2, txt: 'Odlično! Zavij levo in zapelji do naslednjega kroga.', ico: 'L', toast: 'Lokacija 1 dosežena' } },
@@ -32,25 +33,23 @@
     9: { u: 62, s: 0.8, dir: 1, kmh: 74, t: 6, st: 'active', hud: { m: 6, txt: 'Steza je zavita in nagnjena. Na koncu te čaka sotekmovalec.', ico: 'L', strip: GRID - 62, toast: 'Lokacija 5 dosežena' } },
     10: { u: GRID, s: 2.6, dir: 1, kmh: 0, rival: [GRID, -2.6], rivalTag: 'SOTEKMOVALEC', lights: 3, race: true, hud: { m: 7, txt: 'Dirka naprej: 500 m po nadaljevanju steze. Premagaj sotekmovalca!', ico: 'F', count: 3, race: { me: 0, him: [0], t: '0,00' } } },
     11: { u: GRID + 181, s: 2.3, dir: 1, kmh: 92, rival: [GRID + 178.5, -2.3], rivalTag: 'SOTEKMOVALEC', race: true, hud: { m: 7, txt: 'Dolg levi ovinek nazaj proti parkirišču. Do cilja še 319 m.', ico: 'L', race: { me: 181, him: [178], t: '8,06', gap: '+0,09 s' } } },
-    12: { u: FIN + 13, s: 1.6, dir: 1, kmh: 38, rival: [FIN + 8.5, -2.4], join: true, hud: { m: 8, txt: 'Konec parkirišča. Ustavi pri črti STOP in zavij levo na glavno cesto.', ico: 'L', toast: 'Misija 7 opravljena  ·  zmaga +0,31 s', maplab: 'Izvoz na glavno cesto' },
-      others: [['sakal', 0xf2e23a, MS.EX - 15, LN[3], Wst], ['osa', 0x58e0c0, MS.EX + 24, LN[0], E], ['levk', 0xff8fa8, MS.EX + 31, LN[2], Wst]] },
-    13: { joinAt: 100, kmh: 19, rivalJoin: 70, rivalTag: 'SOTEKMOVALEC', join: true, hud: { m: 8, txt: 'Zavij levo na glavno cesto. Pri štartni črti čakajo 4 tekmovalci.', ico: 'L', maplab: 'Do štarta <b>55 m</b>' },
-      others: [car(C1, XS - 3, LN[0]), car(C2, XS - 3, LN[1]), car(C3, XS - 11, LN[0]), car(C4, XS - 11, LN[1]),
-        ['sokol', 0xf5f5f0, XS - 52, LN[3], Wst], ['pico', 0x2ec4f0, XS + 34, LN[2], Wst], ['superkombi', 0xf2e23a, XS + 72, LN[3], Wst]] },
-    14: { city: [XS - 19, ZC + 3.3, E], kmh: 0, lights: 3, lightsCity: true, hud: { m: 8, txt: 'Ulična dirka: 500 m po glavni cesti. Pazi na avte, ki vozijo nasproti!', ico: 'F', count: 3, maplab: 'Ulična dirka <b>500 m</b>', race: { title: 'ULIČNA DIRKA · 500 m', me: 0, him: [0, 0, 0, 0], t: '0,00', pos: '5/5' } },
-      others: [car(C1, XS - 3, LN[0], E, '1'), car(C2, XS - 3, LN[1], E, '2'), car(C3, XS - 11, LN[0], E, '3'), car(C4, XS - 11, LN[1], E, '4'),
-        ['strega', 0x1c7bff, XS - 30.4, ZC + 7.7, E], ['lisica', 0xf05ab4, XS + 22, LN[2], Wst], ['jelen', 0xf5f5f0, XS - 7, LN[3], Wst], ['p206', 0x58e0c0, XS + 78, LN[2], Wst], ['merjasec', 0xffa24a, XS + 118, LN[3], Wst], ['kuna', 0x9bd62f, XS + 96, LN[1], E]] },
-    15: { city: [XS + 112, LN[1], E], kmh: 121, hud: { m: 8, txt: 'Križišče! Semafor na glavni cesti je zelen. Prehiti počasnejši promet.', ico: 'S', maplab: 'Ulična dirka <b>500 m</b>', race: { title: 'ULIČNA DIRKA · 500 m', me: 112, him: [141, 127, 103, 88], t: '5,14', pos: '3/5' } },
-      others: [car(C1, XS + 141, LN[0], E, '1'), car(C2, XS + 127, LN[1], E, '2'), car(C3, XS + 103, LN[0], E, '4'), car(C4, XS + 88, LN[1], E, '5'),
-        ['superkombi', 0xf5f5f0, XS + 172, LN[1], E], ['osa', 0x2ec4f0, XS + 214, LN[0], E],
-        ['ris', 0xff8fa8, XS + 136, LN[2], Wst], ['kolibri', 0xf2e23a, XS + 123, LN[3], Wst], ['gams', 0x7fd6ff, XS + 153, LN[3], Wst], ['sakal', 0x8fd8ff, XS + 198, LN[2], Wst], ['levk', 0xffa24a, XS + 236, LN[3], Wst], ['panter', 0xcdd5dc, XS + 262, LN[2], Wst]] },
-    16: { city: [XS + 296, LN[2], E], kmh: 138, hud: { m: 8, txt: 'Na nasprotnem pasu si! Prehiti in se vrni desno, preden pride avto nasproti.', ico: 'R', maplab: 'Ulična dirka <b>500 m</b>', race: { title: 'ULIČNA DIRKA · 500 m', me: 296, him: [306, 291, 268, 249], t: '10,02', pos: '2/5', gap: '−0,26 s' } },
-      others: [car(C1, XS + 306, LN[0], E, '1'), car(C2, XS + 291, LN[1], E, '3'), car(C3, XS + 268, LN[0], E, '4'), car(C4, XS + 249, LN[1], E, '5'),
-        ['miska', 0xff8fa8, XS + 300, LN[1], E], ['levs', 0xf5f5f0, XS + 362, LN[1], E],
-        ['jelen', 0xffc61a, XS + 333, LN[2], Wst], ['pico', 0x58e0c0, XS + 318, LN[3], Wst], ['sokol', 0x2f8bf2, XS + 391, LN[3], Wst], ['merjasec', 0xf5f5f0, XS + 418, LN[2], Wst], ['kuna', 0xff8a3c, XS + 304, LN[3], Wst]] },
-    17: { city: [XF + 9, LN[0], E], kmh: 146, hud: { m: 8, done: true, maplab: 'Cilj', doneTxt: 'Zmaga v ulični dirki na 500 m po glavni cesti. Kariera je odklenjena.', race: { me: 500, him: [495, 478, 461, 440], t: '15,37', gap: '+0,14 s' } },
-      others: [car(C1, XF + 3.6, LN[1]), car(C2, XF - 13, LN[0]), car(C3, XF - 30, LN[1]), car(C4, XF - 51, LN[0]),
-        ['lisica', 0x1fc7a8, XF + 31, LN[2], Wst], ['p206', 0xffa24a, XF + 57, LN[3], Wst], ['ris', 0xf5f5f0, XF + 84, LN[2], Wst], ['osa', 0xf05ab4, XF + 62, LN[1], E]] }
+    12: { u: FIN + 21, s: 1.6, dir: 1, kmh: 38, rival: [FIN + 14, -2.4], join: true, hud: { m: 8, txt: 'Konec dirkališča. Ustavi pri črti STOP in zavij levo v mesto.', ico: 'L', toast: 'Misija 7 opravljena  ·  zmaga +0,31 s', maplab: 'Izvoz v mesto' },
+      others: [['sakal', 0xf2e23a, -40, LN[3], 1], ['osa', 0x58e0c0, -22, LN[0]], ['levk', 0xff8fa8, 's0:9', LN[2], 1]] },
+    13: { d: [-58, 1.5], kmh: 19, rivalD: [-43.5, LN[1]], rivalTag: 'SOTEKMOVALEC', join: true, hud: { m: 8, txt: 'Zavij levo na ulico. Pri štartni črti čakajo 4 tekmovalci.', ico: 'L', maplab: 'Do štarta <b>58 m</b>' },
+      others: grid().concat([['sokol', 0xf5f5f0, -30, LN[3], 1], ['pico', 0x2ec4f0, 26, LN[2], 1], ['superkombi', 0xf2e23a, 64, LN[3], 1], ['kuna', 0x9bd62f, 'w0:9', LN[2], 1]]) },
+    14: { d: GR[4], kmh: 0, lights: 3, lightsCity: true, arw: 7, hud: { m: 8, txt: 'Ulična dirka: 500 m po zavitih ulicah, v križiščih zavij za puščicami. Pazi na avte, ki vozijo nasproti!', ico: 'F', count: 3, maplab: 'Ulična dirka <b>500 m</b>', race: { title: 'ULIČNA DIRKA · 500 m', me: 0, him: [0, 0, 0, 0], t: '0,00', pos: '5/5' } },
+      others: grid(['1', '2', '3', '4']).concat([['strega', 0x1c7bff, -33, 7.62], ['lisica', 0xf05ab4, 24, LN[2], 1], ['jelen', 0xf5f5f0, -9, LN[3], 1], ['p206', 0x58e0c0, 62, LN[2], 1], ['merjasec', 0xffa24a, 88, LN[3], 1], ['kuna', 0x9bd62f, 72, LN[1]]]) },
+    15: { d: [118.5, 2.1], kmh: 58, arw: 126, hud: { m: 8, txt: 'Križišče: dirka zavije desno. Zaviraj pred ovinkom in pospeši iz njega.', ico: 'R', maplab: 'Ulična dirka <b>500 m</b>', race: { title: 'ULIČNA DIRKA · 500 m', me: 118, him: [143, 131, 108, 95], t: '5,62', pos: '3/5' } },
+      others: [car(C1, 143, LN[0], '1'), car(C2, 131, 5.1, '2'), car(C3, 108, 4.6, '4'), car(C4, 95, LN[0], '5'),
+        ['superkombi', 0xf5f5f0, 176, LN[1]], ['ris', 0xff8fa8, 137.4, LN[2], 1], ['kolibri', 0xf2e23a, 137.8, LN[3], 1], ['gams', 0x7fd6ff, 146, LN[2], 1], ['sakal', 0x8fd8ff, 186, LN[3], 1],
+        ['levk', 0xffa24a, 'n1:8.4', LN[2], 1], ['panter', 0xcdd5dc, 'n:8.3', LN[2], 1], ['osa', 0x2ec4f0, 'n:16', LN[3], 1], ['pico', 0x58e0c0, 'n:30', LN[0]]] },
+    16: { d: [318, LN[2]], kmh: 104, hud: { m: 8, txt: 'Na nasprotnem pasu si! Prehiti in se vrni desno, preden pride avto nasproti.', ico: 'R', maplab: 'Ulična dirka <b>500 m</b>', race: { title: 'ULIČNA DIRKA · 500 m', me: 318, him: [331, 312, 290, 268], t: '11,48', pos: '2/5', gap: '−0,26 s' } },
+      others: [car(C1, 331, LN[0], '1'), car(C2, 312, LN[1], '3'), car(C3, 290, LN[0], '4'), car(C4, 268, LN[1], '5'),
+        ['miska', 0xff8fa8, 322, LN[1]], ['levs', 0xf5f5f0, 372, LN[1]],
+        ['jelen', 0xffc61a, 356, LN[2], 1], ['pico', 0x58e0c0, 341, LN[3], 1], ['sokol', 0x2f8bf2, 392, LN[3], 1], ['merjasec', 0xf5f5f0, 's3:8.4', LN[2], 1], ['kuna', 0xff8a3c, 326, LN[3], 1]] },
+    17: { d: [509, LN[0]], kmh: 96, hud: { m: 8, done: true, maplab: 'Cilj', doneTxt: 'Zmaga v ulični dirki na 500 m po zavitih ulicah s tremi križišči. Kariera je odklenjena.', race: { me: 500, him: [495, 478, 461, 440], t: '17,92', gap: '+0,10 s' } },
+      others: [car(C1, 506.4, LN[1]), car(C2, 487, LN[0]), car(C3, 470, LN[1]), car(C4, 449, LN[0]),
+        ['lisica', 0x1fc7a8, 'n4:8.4', LN[2], 1], ['p206', 0xffa24a, 'e4:8.4', LN[2], 1], ['ris', 0xf5f5f0, 'e4:15', LN[3], 1], ['osa', 0xf05ab4, 478, LN[2], 1]] }
   };
   const NS = 17;
 
@@ -69,10 +68,11 @@
     const canvas = document.getElementById('c'), renderer = Render.init(canvas);
     renderer.setPixelRatio(window.devicePixelRatio || 1); renderer.setSize(W, H, false); renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     const sc = S.build(renderer), scene = sc.scene, rnd = S.mulberry(4711);
-    const onCity = !!(shot.city || shot.joinAt != null), nearCity = onCity || shot.join;
-    const P = shot.at ? routePose(shot.at, shot.da) : shot.city ? flatPose(shot.city[0], shot.city[1], shot.city[2]) : shot.joinAt != null ? Object.assign({}, JOIN[shot.joinAt]) : ST.pose(shot.u, shot.s, shot.dir);
+    const onCity = !!shot.d, nearCity = onCity || shot.join;
+    const P = shot.at ? routePose(shot.at, shot.da) : shot.d ? MS.at(shot.d[0], shot.d[1]) : ST.pose(shot.u, shot.s, shot.dir);
     if (shot.u != null) P.idx = shot.race ? Math.max(0, Math.round((shot.u - GRID) / 0.5)) : LOCI[5] + Math.round(shot.u / 0.5);
-    if (shot.joinAt != null) P.y = 0;
+    // lega v mestu: razdalja po osi dirke ali po traku ('trak:razdalja'), prečni odmik, po potrebi obrnjena (promet nasproti)
+    function cityPose(d, t, rev) { let p; if (typeof d === 'string') { const k = d.split(':'), o = MS.S[k[0]].at(+k[1], t); p = flatPose(o.x, o.z, o.a); } else p = MS.at(d, t); return rev ? flatPose(p.x, p.z, p.a + PI) : p; }
     const px = P.x, pz = P.z;
 
     /* --- vozila iz igre --- */
@@ -98,7 +98,7 @@
     function place(grp, x, z, a) { grp.position.set(x, 0, z); grp.rotation.y = -a; scene.add(grp); }
     const player = makeCar(PLAYER.id, PLAYER.col); put(player.grp, P);
     let rival = null, RP = null; if (shot.rival) { rival = makeCar(RIVAL.id, RIVAL.col); RP = ST.pose(shot.rival[0], shot.rival[1], shot.dir); put(rival.grp, RP); }
-    if (shot.rivalJoin != null) { rival = makeCar(RIVAL.id, RIVAL.col); RP = Object.assign({}, JOIN[shot.rivalJoin], { y: 0 }); put(rival.grp, RP); }
+    if (shot.rivalD) { rival = makeCar(RIVAL.id, RIVAL.col); RP = cityPose(shot.rivalD[0], shot.rivalD[1]); put(rival.grp, RP); }
 
     // zasedenost in izbira modelov: enaka na vseh slikah (neodvisna od položaja igralca)
     const pass = PASS.filter(MOD), long = LONG.filter(MOD), other = Core.MODELS.map(m => m.id).filter(id => !pass.includes(id) && !long.includes(id) && id !== TANKER);
@@ -134,13 +134,13 @@
       const flip = b.kind === 'leaf' ? 0 : (o.r4 < 0.3 ? PI : 0), dx = Math.cos(b.a), dz = Math.sin(b.a), off = (b.kind === 'leaf' ? 0 : -0.15) + (o.r4 - 0.5) * 0.3;
       place(g, b.x - dx * off + (o.r3 - 0.5) * 0.16, b.z - dz * off, b.a + flip + (o.r - 0.37) * 0.06); nCars++;
     }
-    // mesto: tekmovalci in promet na glavni cesti, parkirani avti ob pločniku (svetle barve)
+    // mesto: tekmovalci in promet na ulicah, parkirani avti ob pločniku (svetle barve)
     const extra = [];
     for (const o of (shot.others || [])) { const key = o[0] + '_' + o[1]; let g; if (!tpl[key]) { tpl[key] = makeCar(o[0], o[1]); g = tpl[key].grp; } else g = tpl[key].grp.clone();
-      place(g, o[2], o[3], o[4]); nCars++; extra.push({ x: o[2], z: o[3], tag: o[5], comp: o[0] === C1[0] || o[0] === C2[0] || o[0] === C3[0] || o[0] === C4[0] }); }
+      const cp = cityPose(o[2], o[3], o[4]); put(g, cp); nCars++; extra.push({ x: cp.x, z: cp.z, tag: o[5], comp: o[0] === C1[0] || o[0] === C2[0] || o[0] === C3[0] || o[0] === C4[0] }); }
     if (nearCity || top) { const cp = PASS.filter(id => MOD(id) && (MOD(id).len || 4.4) < 4.75), RC = top ? 1e4 : 215;
       MS.PARKED.forEach((b, k) => { if (Math.hypot(b.x - px, b.z - pz) > RC) return;
-        if ((shot.others || []).some(o => Math.abs(o[2] - b.x) < 6 && Math.abs(o[3] - b.z) < 1.6)) return;
+        if (extra.some(o => Math.hypot(o.x - b.x, o.z - b.z) < 5.6) || Math.hypot(px - b.x, pz - b.z) < 5.6) return;
         const id = cp[Math.floor(b.r * cp.length) % cp.length], ci = Math.floor(b.r2 * PARK_COLS.length) % PARK_COLS.length, key = id + '_' + ci;
         let g; if (!tpl[key]) { tpl[key] = makeCar(id, PARK_COLS[ci]); g = tpl[key].grp; } else g = tpl[key].grp.clone();
         place(g, b.x, b.z, b.a + (b.r2 - 0.5) * 0.03); nCars++; used.add(id); }); }
@@ -191,13 +191,17 @@
       g.scale.setScalar(s); g.position.set(x, y, z); g.rotation.set(0, -dirA, 0, 'YXZ'); g.rotateX(tilt); scene.add(g);
       const sh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ map: sc.TX.glow, color: 0x000000, transparent: true, opacity: 0.28, depthWrite: false })); sh.position.set(x, 0.04, z); sh.scale.set(3.2 * s, 1, 3.2 * s); sh.renderOrder = 3; scene.add(sh);
     }
+    // malo puščic: največ 4 na tleh, 9–11 m narazen, samo pred avtom (v mestu skozi naslednji ovinek); v zraku ena
     if (!top) {
-      if (shot.race) groundArrows(RACE, P.idx + 12, Math.round((FIN - GRID) / 0.5) - 14, 8, 1.15, 26);
-      else if (shot.join) { let bi = 0, bd = 1e9; JOIN.forEach((p, i) => { const d = Math.hypot(p.x - px, p.z - pz); if (d < bd) { bd = d; bi = i; } }); groundArrows(JOIN, bi + 14, JOIN.length - 3, 7, 1.15, 30); }
-      else if (shot.city && !shot.hud.done) { const ln = []; for (let x = px; x < Math.min(XF - 4, px + 150); x += 0.5) ln.push({ x, y: 0.03, z: pz, up: { x: 0, y: 1, z: 0 } }); if (ln.length > 40) groundArrows(ln, 26, ln.length - 3, 18, 1.15, 14); }
-      else if (shot.t) groundArrows(LINE, P.idx + 11, LOCI[shot.t] - 9, 7, shot.at ? 0.9 : 1.15, 28);
-      if (shot.air === 'N') for (let k = 0; k < 3; k++) airArrow(7.4, 3.3, 35.4 - k * 2.9, -PI / 2, 1.2, 0.62);   // za ovinkom, zunaj koridorja: zavij levo
-      if (shot.air === 'E') for (let k = 0; k < 3; k++) airArrow(-3.6 + k * 2.9, 3.3, 11.2, 0, 1.2, -0.62);      // za ovinkom, zunaj koridorja: zavij desno
+      if (shot.race) groundArrows(RACE, P.idx + 24, Math.round((FIN - GRID) / 0.5) - 14, 22, 1.15, 4);
+      else if (nearCity) { if (!shot.hud.done) {
+        let d0 = shot.d ? shot.d[0] : 0; if (!shot.d) { let bd = 1e9; for (const p of ROUTE) { const d = Math.hypot(p.x - px, p.z - pz); if (d < bd) { bd = d; d0 = p.d; } } }
+        const ln = [], dA = shot.arw != null ? shot.arw : d0 + 9, tl = d => d < -69 ? 1.6 : Math.min(3.3, 1.6 + (d + 69) * 0.08);
+        for (let d = dA; d < Math.min(497, dA + 34); d += 0.5) ln.push(MS.at(d, tl(d)));
+        groundArrows(ln, 0, ln.length - 1, 22, 1.15, 4); } }
+      else if (shot.t) groundArrows(LINE, P.idx + 16, LOCI[shot.t] - 9, shot.at ? 18 : 22, shot.at ? 0.9 : 1.15, 4);
+      if (shot.air === 'N') airArrow(7.4, 3.3, 32.5, -PI / 2, 1.2, 0.62);   // za ovinkom, zunaj koridorja: zavij levo
+      if (shot.air === 'E') airArrow(-0.7, 3.3, 11.2, 0, 1.2, -0.62);       // za ovinkom, zunaj koridorja: zavij desno
     }
 
     /* --- luči na štartnem loku dirke --- */
@@ -206,9 +210,9 @@
     if (shot.lights != null) sc.lights.forEach((m, k) => { const on = k >= l0 && k < l0 + shot.lights; m.material.color.setHex(on ? 0xff2a1e : 0x4a1512); if (on) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: sc.TX.glow, color: 0xff3a2a, transparent: true, opacity: 0.9, depthWrite: false, blending: add })); s.scale.set(2.6, 2.6, 1); m.getWorldPosition(s.position); scene.add(s); } });
 
     /* --- kamera za avtom: iste številke kot v igri (30 m, naklon 0,63 rad, zorni kot 46°, pogled 8,5 m pred avto) --- */
-    const cam = new THREE.PerspectiveCamera(46, W / H, 1, 900), fl = Math.hypot(P.f.x, P.f.z) || 1, fx = P.f.x / fl, fz = P.f.z / fl, D = 30, PT = 0.63, AH = 8.5, py = P.y || 0;
+    const cam = new THREE.PerspectiveCamera(46, W / H, 1, top ? 2500 : 900), fl = Math.hypot(P.f.x, P.f.z) || 1, fx = P.f.x / fl, fz = P.f.z / fl, D = 30, PT = 0.63, AH = 8.5, py = P.y || 0;
     const tx = px + fx * AH, tz = pz + fz * AH;
-    if (top) { const hh = parseFloat(top) || 150, cx = parseFloat(q.get('x') || px), cz = parseFloat(q.get('z') || pz); cam.position.set(cx, hh, cz + 0.01); cam.lookAt(cx, 0, cz); }
+    if (top) { scene.fog.near = 1e5; scene.fog.far = 2e5; const hh = parseFloat(top) || 150, cx = parseFloat(q.get('x') || px), cz = parseFloat(q.get('z') || pz); cam.position.set(cx, hh, cz + 0.01); cam.lookAt(cx, 0, cz); }
     else { cam.position.set(tx - fx * D * Math.cos(PT), py + D * Math.sin(PT), tz - fz * D * Math.cos(PT)); cam.lookAt(tx, py, tz); }
     cam.updateMatrixWorld(); sc.aimSun(px + fx * 22, pz + fz * 22);
 
@@ -217,7 +221,7 @@
     for (const e of extra) if (e.tag && !shot.hud.done) labels.push({ kind: 'pos', pos: new V3(e.x, 2.7, e.z), txt: e.tag });
     renderer.render(scene, cam);
     const proj = labels.map(l => { const v = l.pos.clone().project(cam); return { kind: l.kind, txt: l.txt, x: (v.x * 0.5 + 0.5) * W, y: 0, y0: (-v.y * 0.5 + 0.5) * H, on: v.z < 1 && Math.abs(v.x) < 0.97 && v.y > -1 && v.y < 1.25 }; });
-    const tg = shot.t ? ST.LOC[shot.t] : shot.join ? { x: XS - 19, z: ZC + 3.3 } : onCity ? { x: XF, z: ZC + 3.3 } : shot.race ? ST.pose(FIN, 0, 1) : ST.LOC[5];
+    const tg = shot.t ? ST.LOC[shot.t] : shot.join ? MS.at(GR[4][0], GR[4][1]) : onCity ? MS.SF : shot.race ? ST.pose(FIN, 0, 1) : ST.LOC[5];
     for (const l of proj) { if (l.kind === 'dist' && l.y0 < 64) { l.x += 86; l.y = Math.max(44, l.y0 + 48); } else l.y = Math.max(64, l.y0); }
     if (!top && !q.get('nohud')) window.Hud.draw({ n, shot, labels: proj, player: [px, pz, P.a], rival: RP ? [RP.x, RP.z] : null, comps: extra.filter(e => e.comp).map(e => [e.x, e.z]), city: !!nearCity, target: shot.hud.done ? null : [tg.x, tg.z], kmh: shot.kmh });
     renderer.render(scene, cam);

@@ -5,8 +5,10 @@
   const TW = 12, HW = TW / 2, LEAD = 22, EXTRA = 26, START = { x: 84, z: -64 };
   // veriga lokov: [smer, stopinje, polmer, prečni nagib v stopinjah]; brez ravnine, drugi lok je dolg nagnjen ovinek (karusel)
   const SEG = [['R', 36, 30, -4], ['L', 210, 30, 18], ['R', 100, 18, -7], ['L', 50, 22, 5], ['R', 100, 22, -7], ['L', 90, 24, 6], ['R', 85, 30, -4]];
-  // nadaljevanje steze (misija 7): še približno 500 m ob zahodnem robu parkirišča do izvoza na glavno cesto; 'S' = ravnina [m]
-  const SEG2 = [['L', 150.5, 24, 9], ['S', 14], ['R', 90, 25, -6], ['S', 34], ['L', 180, 22, 9], ['S', 90], ['R', 90, 25, -6], ['S', 170]];
+  // nadaljevanje steze (misija 7): še približno 540 m ob zahodnem robu parkirišča do izvoza v mesto; sami loki, nobene ravnine
+  // (med tesnimi ovinki položni loki R 70 m, zadnjih 210 m vijuga z R 100 m; konec gleda natanko proti jugu)
+  const SEG2 = [['L', 140, 24, 9], ['R', 95, 30, -6], ['L', 24, 70, 3], ['L', 190, 22, 9], ['R', 34, 70, -3], ['L', 24, 70, 3], ['R', 110, 26, -6],
+    ['L', 40, 55, 3], ['R', 56, 53, -4], ['L', 50, 61, 3], ['R', 54, 47, -4], ['L', 32, 45, 3]];
   const X = [], Z = [], A = [], B = [], Y = [];
   let L = 0, L2 = 0, KAR = null;
   (function chain() {
@@ -26,10 +28,10 @@
     }
     for (let i = 0; i <= EXTRA; i++) { X.push(x); Z.push(z); A.push(a); B.push(0); x += Math.cos(a); z += Math.sin(a); }
     const N = X.length;
-    for (let i = 0; i < N; i++) { const u = i - LEAD; if (u < 4 || (u > L - 14 && u < L + 8) || u > L2 - 60) B[i] = 0; }
+    for (let i = 0; i < N; i++) { const u = i - LEAD; if (u < 4 || (u > L - 14 && u < L + 8) || u > L2 - 34) B[i] = 0; }
     for (let pass = 0; pass < 2; pass++) { const o = B.slice(); for (let i = 0; i < N; i++) { let s = 0, k = 0; for (let j = Math.max(0, i - 9); j <= Math.min(N - 1, i + 9); j++) { s += o[j]; k++; } B[i] = s / k; } }
     const bump = (u, a0, a1) => (u <= a0 || u >= a1) ? 0 : Math.pow(Math.sin(PI * (u - a0) / (a1 - a0)), 2);
-    for (let i = 0; i < N; i++) { const u = i - LEAD; Y.push(0.03 + 1.5 * bump(u, 24, 128) + 0.8 * bump(u, 150, 214) + 0.5 * bump(u, 232, 282) + 0.9 * bump(u, 318, 440) + 1.1 * bump(u, 455, 610)); }
+    for (let i = 0; i < N; i++) { const u = i - LEAD; Y.push(0.03 + 1.5 * bump(u, 24, 128) + 0.8 * bump(u, 150, 214) + 0.5 * bump(u, 232, 282) + 0.9 * bump(u, 318, 432) + 1.1 * bump(u, 446, 600) + 0.6 * bump(u, 640, 786)); }
   })();
   const lerp = (a, b, k) => a + (b - a) * k;
   function samp(u) { const t = Math.max(0, Math.min(X.length - 1.001, u + LEAD)), i = Math.floor(t), k = t - i; return { x: lerp(X[i], X[i + 1], k), z: lerp(Z[i], Z[i + 1], k), a: lerp(A[i], A[i + 1], k), b: lerp(B[i], B[i + 1], k), y: lerp(Y[i], Y[i + 1], k) }; }
@@ -47,10 +49,11 @@
   const arc = (cx, cz, R, d0, d1, n, R1) => { const o = []; for (let i = 0; i <= n; i++) { const k = i / n, t = (d0 + (d1 - d0) * k) * D2R, r = R + ((R1 == null ? R : R1) - R) * k; o.push([cx + r * Math.cos(t), cz + r * Math.sin(t)]); } return o; };
   const tagAt = (pts, i, k) => { pts[i] = [pts[i][0], pts[i][1], k]; return pts; };
   // prehod juga (z = 33) -> prečna pot (x = 0) -> prehod z = 16,5 -> okoli krožnih parkirišč -> naravnost do vrat
-  const CP = [[-57, 33], [-40, 33], [-22, 33], [-11, 33], [-5.5, 33, 1], [-2.6, 32.3], [-0.7, 30.3], [0, 27.4], [0, 23.5], [0.5, 20.6], [2.3, 18.1], [5.2, 16.8], [9, 16.5], [14, 16.5, 2], [28, 16.5], [39, 16.5], [45, 15.7],
+  // daljši ravni deli so rahlo zviti (odmik do približno 1,2 m, val 35–45 m), da tudi šola nima ravnine
+  const CP = [[-57, 33], [-47, 34.2], [-37, 33], [-27, 31.8], [-17, 33], [-10.5, 33.6], [-5.5, 33, 1], [-2.6, 32.3], [-0.7, 30.3], [0, 27.4], [0, 23.5], [0.5, 20.6], [2.3, 18.1], [5.2, 16.9], [9, 16.7], [14, 17.1, 2], [22, 17.6], [31, 16.3], [39, 15.5], [45, 15.4],
     ...arc(65, 19, 17.5, 212, 335, 9),
     ...tagAt(arc(103, 19, 17.2, 155, -90, 14), 3, 3),
-    ...arc(103, -19, 21, 90, 180, 6, 19).slice(1), [84, -24.5, 4], [84, -30], [84, -36], [84, -43.2], [84, -48], [84, -56], [84, -64, 5]];
+    ...arc(103, -19, 21, 90, 180, 6, 19).slice(1), [84.5, -24.5, 4], [84.9, -30], [84.6, -36.5], [84, -43.2], [83.2, -50], [83.2, -57], [84, -64, 5]];
   const LINE = [], LOCI = [0, 0, 0, 0, 0, 0, 0];
   (function route() {
     const raw = [], tag = [];
@@ -160,7 +163,13 @@
     const tyres = (u0, u1, sg, k) => { for (let u = u0; u < u1; u += 0.95) { const p = pt(u, sg * (HW + 1.1)); for (let j = 0; j < 3; j++) cyl(solid, p.x, p.y - 0.03 + j * 0.27, p.z, 0.44, 0.26, TY[(Math.floor(u / 0.95) + j + k) % 2 + k], 10); cyl(solid, p.x, p.y + 0.78, p.z, 0.26, 0.012, 0x33363b, 10); } };
     let ua = Math.round(KAR.u1);
     tyres(ua + 4, ua + 30, -1, 0); tyres(ua + 36, ua + 50, 1, 2); tyres(ua + 56, ua + 88, -1, 0); tyres(ua + 96, ua + 126, 1, 2); tyres(2, 16, -1, 2);
-    tyres(L + 8, L + 60, 1, 0); tyres(L + 80, L + 114, -1, 2); tyres(L + 152, L + 218, 1, 0); tyres(L + 311, L + 346, -1, 2);   // nadaljevanje
+    tyres(L + 8, L + 56, 1, 0); tyres(L + 66, L + 106, -1, 2); tyres(L + 142, L + 208, 1, 0); tyres(L + 288, L + 330, -1, 2);   // nadaljevanje: zunanja stran tesnih ovinkov
+    // izletni pas (zelena in bela barva) za robnikom na zunanji strani ovinkov ter rešetke odtokov na notranji
+    for (const [u0, u1, sg] of [[L + 4, L + 60, 1], [L + 62, L + 110, -1], [L + 138, L + 212, 1], [L + 284, L + 334, -1], [L + 372, L + 420, 1], [L + 424, L + 474, -1], [L + 476, L + 520, 1]]) {
+      for (let u = u0; u < u1; u++) { strip(u, u + 1, sg * HW, sg * (HW + 0.9), Math.floor(u / 3) % 2 ? 0x3f9a4a : 0x4aa856, 0.012); if (u % 6 === 0) strip(u, u + 0.5, sg * (HW + 0.02), sg * (HW + 0.9), 0xeceee8, 0.016); }
+      for (let u = u0 + 5; u < u1; u += 14) { strip(u, u + 0.9, -sg * (HW + 0.05), -sg * (HW + 0.5), 0x4a4f55, 0.014); for (let k = 0; k < 4; k++) strip(u + 0.1 + k * 0.2, u + 0.18 + k * 0.2, -sg * (HW + 0.1), -sg * (HW + 0.45), 0x24262a, 0.018); }
+    }
+    for (const d of [100, 200, 300, 400]) { const u = GRID + 3 + d; for (let k = 0; k < d / 100; k++) strip(u + k * 0.7, u + k * 0.7 + 0.35, -HW + 1.3, -HW + 2.5, 0xf2f2ec); }   // oznake razdalje na vsakih 100 m (črtice, brez besedila)
     checker(FIN - 0.5, 2);                                                  // cilj dirke na 500 m
     strip(L2 - 3.4, L2 - 2.8, -5.4, 5.4, 0xf5f5f0, 0.03);                   // črta STOP pred glavno cesto
     for (let u = L2 - 16; u < L2; u++) for (const sg of [-1, 1]) strip(u, u + 1, sg * (HW - 1.1), sg * (HW - 0.95), 0xf2f2ec);
