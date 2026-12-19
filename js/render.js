@@ -7355,12 +7355,12 @@ const Render = (function () {
       v.broll = (v.broll || 0) + (bankT - (v.broll || 0)) * Math.min(1, dt * 10);
       if (v.fb && !fb) fallBack(v, pitchTarget, bankT, dt);   // (put back on the road after its fall: standing there at once)
       // MAKETA (?grbine, world.js GRB): over the bumps in the grass the body rides them, wheel by wheel (the look only: the core's car, its path and grip, as ever)
-      const GB = globalThis.GRBINE; let gbY = 0, gbR = 0, gbP = 0;
-      if (GB && !c.air && !fb && c.ws && c.wq && (vis || c.isPlayer)) { const hk = _gbH; let any = 0;
-        for (let k = 0; k < 4; k++) { const q = c.wq[k]; hk[k] = c.ws[k] === 2 && q && q.x != null ? GB.h(q.x, q.z, Math.abs(q.d) - GB.w) : 0; if (hk[k] > 0) any = 1; }
+      const GB = globalThis.GRBINE, GK = globalThis.KAMENCI; let gbY = 0, gbR = 0, gbP = 0;   // (the grass's bumps, the gravel's stones: ?grbine, ?kamenci)
+      if ((GB || GK) && !c.air && !fb && c.ws && c.wq && (vis || c.isPlayer)) { const hk = _gbH; let any = 0;
+        for (let k = 0; k < 4; k++) { const q = c.wq[k], L = c.ws[k] === 2 ? GB : c.ws[k] === 3 ? GK : null; hk[k] = L && q && q.x != null ? L.h(q.x, q.z, Math.abs(q.d) - L.w) : 0; if (hk[k]) any = 1; }
         if (any) { gbY = (hk[0] + hk[1] + hk[2] + hk[3]) * 0.25; gbR = ((hk[0] + hk[2]) - (hk[1] + hk[3])) * 0.5 / Math.max(0.5, 2 * (c.tw || 0.75)); gbP = ((hk[0] + hk[1]) - (hk[2] + hk[3])) * 0.5 / Math.max(1, M.a + M.b); } }
       const gk = Math.min(1, dt * 30); v.gbY = (v.gbY || 0) + (gbY - (v.gbY || 0)) * gk; v.gbR = (v.gbR || 0) + (gbR - (v.gbR || 0)) * gk; v.gbP = (v.gbP || 0) + (gbP - (v.gbP || 0)) * gk;
-      if (v.gbY) { v.grp.position.y += v.gbY; if (c.isPlayer && c.speed > 6 && gbY > 0) shake(0.05 + clamp(c.speed / 40, 0, 1) * 0.12, 'kerb'); }
+      if (v.gbY) { v.grp.position.y += v.gbY; if (c.isPlayer && c.speed > 6 && gbY) shake(0.05 + clamp(c.speed / 40, 0, 1) * 0.12, 'kerb'); }
       v.grp.rotation.set(v.broll + (c.nvR || 0) + (v.gbR || 0), -h, v.gpitch + (jk ? crew.liftP : 0) + (c.nvP || 0) + (v.gbP || 0), 'YZX');   // whole car (incl. separate front wheels) follows the slope (and the bank)
       const by = Math.abs(v.roll) * 0.4 + (c.onCurb ? Math.sin(time * 60) * 0.015 : 0) - (v.dl ? v.dl.low : 0);
       if (lazy) { v.lazy = true; v.poseY = by; }

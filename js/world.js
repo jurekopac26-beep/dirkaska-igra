@@ -4081,7 +4081,7 @@ const World = (function () {
      (mounds and ruts up to ~5 cm, darker in the hollows) and small stones on it (3-10 cm, more near the asphalt, where the cars throw
      them), in 50 m chunks (culled, and drawn only near the camera) ---- */
   function kamenci(o) {
-    if (typeof location === 'undefined' || !/[?&]kamenci/.test(location.search) || !T.def) return;
+    globalThis.KAMENCI = null; if (typeof location === 'undefined' || !/[?&]kamenci/.test(location.search) || !T.def) return;
     const q = {}, L = T.len, ds = 0.5, dd = 0.1, a0 = 0.02, a1 = 1.6, nl = Math.round((a1 - a0) / dd), CH = 50;
     o.root.updateMatrixWorld(true);
     const rc = new THREE.Raycaster(), dn = new THREE.Vector3(0, -1, 0), gmesh = new Set(), cnt = new Map(); let gm = null;   // (the flat gravel's meshes: under a few gravel points)
@@ -4104,6 +4104,8 @@ const World = (function () {
     const vn = (x, z, sd) => { const i = Math.floor(x), j = Math.floor(z), fx = x - i, fz = z - j, sx = fx * fx * (3 - 2 * fx), sz = fz * fz * (3 - 2 * fz);
       return lerp(lerp(crH(i, j, sd), crH(i + 1, j, sd), sx), lerp(crH(i, j + 1, sd), crH(i + 1, j + 1, sd), sx), sz); };
     const bump = (x, z) => vn(x / 0.7, z / 0.7, 61) * 0.6 + vn(x / 0.22 + 5.1, z / 0.22 + 1.7, 62) * 0.4;   // 0..1
+    // (the cars' bodies ride the same mounds and rattle over the stones on the gravel: Render, carPose; e = metres from the asphalt's edge)
+    globalThis.KAMENCI = { w: T.w, h: (x, z, e) => (e < a1 ? (bump(x, z) - 0.3) * 0.12 * clamp(e / 0.25, 0, 1) : 0) + (vn(x / 0.16 + 2.3, z / 0.16 + 9.1, 67) - 0.5) * 0.08 };
     const grp = new THREE.Group(); grp.name = 'kamenci';
     const red = /kamenci=red/.test(location.search), stoneG = (() => {   // a stone: a squashed, uneven octahedron (6 corners)
       const g = new THREE.BufferGeometry(), P = [1, 0.1, 0, -0.9, -0.05, 0.1, 0.1, 0.55, 0, 0, -0.35, 0.05, 0.05, 0, 0.85, -0.1, 0.05, -1];
@@ -4129,14 +4131,14 @@ const World = (function () {
         const m = new THREE.Mesh(g, mat); m.receiveShadow = true; grp.add(m);
         const st = [];   // the stones: denser near the asphalt (thrown out by the wheels), a few bigger ones further out
         for (let a = 0; a < R - 1; a++) for (let b = 0; b < nl; b++) { const k = a * W + b; if (!ok[k] || !ok[k + W + 1]) continue;
-          const n = crH(c0 + a, b * side, 63) < (b * dd < 0.5 ? 0.45 : 0.3) ? 1 : 0;   // (~8 a square metre by the asphalt, ~6 further out)
+          const pn = crH(c0 + a, b * side, 63), n = (pn < (b * dd < 0.5 ? 0.8 : 0.55) ? 1 : 0) + (pn < (b * dd < 0.5 ? 0.35 : 0.15) ? 1 : 0);   // (~23 a square metre by the asphalt, ~14 further out)
           for (let j = 0; j < n; j++) { const u = crH(c0 + a, b * 7 + j, 64 + side), v = crH(c0 + a, b * 7 + j, 66 + side), kk = k + (u > 0.5 ? W : 0), x = lerp(P[k * 3], P[(k + W + 1) * 3], u), z = lerp(P[k * 3 + 2], P[(k + W + 1) * 3 + 2], v);
-            const big = crH(c0 + a, b * 7 + j, 68) < 0.12, r = big ? 0.06 + 0.06 * u : 0.025 + 0.035 * v * v;
+            const big = crH(c0 + a, b * 7 + j, 68) < 0.3, r = big ? 0.075 + 0.025 * u : 0.045 + 0.03 * v;   // (to ~20 cm across: seen from behind the car)
             st.push(x, P[kk * 3 + 1] - r * 0.25, z, r, crH(c0 + a, b * 7 + j, 69)); } }
         const im = new THREE.InstancedMesh(stoneG.clone(), sm, st.length / 5); im.castShadow = false; im.receiveShadow = true;
         for (let t = 0, n = 0; t < st.length; t += 5, n++) { const r = st[t + 3], hh = st[t + 4]; E.set((hh - 0.5) * 0.6, hh * 40, (crH(n, 1, 70) - 0.5) * 0.6); Q.setFromEuler(E);
           S.set(r * (0.8 + 0.5 * hh), r * (0.6 + 0.4 * crH(n, 2, 70)), r * (0.8 + 0.5 * crH(n, 3, 70))); Pp.set(st[t], st[t + 1], st[t + 2]); im.setMatrixAt(n, M4.compose(Pp, Q, S));
-          const l = 0.55 + 0.6 * crH(n, 4, 70); col.copy(gcol).lerp(new THREE.Color(0.6, 0.57, 0.53), 0.5 * crH(n, 5, 70)).multiplyScalar(l); im.setColorAt(n, col); }
+          const l = 0.75 + 0.6 * crH(n, 4, 70); col.copy(gcol).lerp(new THREE.Color(0.7, 0.68, 0.64), 0.6 + 0.4 * crH(n, 5, 70)).multiplyScalar(l); /* (lighter and greyer than the gravel: seen from behind the car) */ im.setColorAt(n, col); }
         im.geometry.boundingSphere = g.boundingSphere.clone(); im.geometry.boundingSphere.radius += 0.2; grp.add(im); } }
     const near = [];   // (seen only near the camera: the stones to 35 m, the uneven strip to 70 m; set each frame when the ground is drawn, for the next one)
     grp.traverse(m => { if (m.isMesh) { const bs = m.geometry.boundingSphere; near.push([m, bs.center, bs.radius + (m.isInstancedMesh ? 35 : 70)]); m.visible = false; } });
