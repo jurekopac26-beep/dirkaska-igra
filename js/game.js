@@ -2655,7 +2655,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       tyreRule: TYRE_RULE, tyreCold: TYRE_COLD, wheelRule: solo || chase ? undefined : WHEEL_RULE,   // (a race only: not a time trial, qualifying, a challenge or the run from the police, whose records an ended run must not touch)
       voznja: solo || chase || duel ? undefined : voznjaOf(track.def)   // (the rivals on the player's driving: a race with rivals)
     }, misOpts(), prviOpts(), ZB.opts(zctx)));   // (a special mission: its own race, js/missions.js; Prvič na cesti: the first race; Zabava: a novelty's mode, js/zabava.js)
-    if (typeof Vnos !== 'undefined') Vnos.made(Core, race, { kind: tt ? 'tt' : quali ? 'quali' : ch ? 'chal' : 'race' });   // (a repeatable race: its input recorded from here, js/vnos.js)
+    if (typeof Vnos !== 'undefined') Vnos.made(Core, repro && repro.noRec ? null : race, { kind: tt ? 'tt' : quali ? 'quali' : ch ? 'chal' : 'race' });   // (a repeatable race: its input recorded from here, js/vnos.js)
     if (race.player) race.player.pitCmp = S.pitCmp;
     careerCond(M, !!(on || school || ch));   // (the career: the car's wear from its last races, till the garage's service)
     MS.made(race);   // (a special mission: its own cars, before they are drawn)
@@ -6861,9 +6861,16 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     const k = Render.getDynScale(), fl = Render.getFxLevel();
     // (gneča, 25. 11. 2026) the cheapest lever first: under 50 frames/s fewer cars smoke and cast a shadow, shorter puffs (Render.setFxLevel);
     // it comes back last, once the resolution is whole again
+    // (zatikanje, 19. 12. 2026) the resolution changed no more than it must: each change sets the canvas and the post pass's targets up
+    // again (Render.resize), a hitch of its own on a phone. Down at most once in 6 s; up after 20 s fast (10 windows) and none down in the
+    // last 30 s; once it had to come down again within 30 s of going up (a drift's smoke and the straight after it, over and over) not up
+    // again till the next pause or race (adaptBreak)
+    const now = performance.now(), sinceDn = now - (perf.dnAt || -1e9), sinceUp = now - (perf.upAt || -1e9);
     if (avg > 20 && fl < 2) { Render.setFxLevel(fl + 1); perf.good = 0; perf.slow = 0; }
-    else if (avg > 21 && k > 0.6) { Render.setDynScale(k - 0.1); perf.good = 0; perf.slow = 0; }
-    else if (avg < 15.5) { perf.slow = 0; if (++perf.good >= 3 && (k < 1 || fl > 0)) { if (k < 1) Render.setDynScale(k + 0.05); else Render.setFxLevel(fl - 1); perf.good = 0; } }
+    else if (avg > 21 && k > 0.6) { perf.good = 0; perf.slow = 0; if (sinceDn >= 6000) { Render.setDynScale(k - 0.1); perf.dnAt = now; if (sinceUp < 30000) perf.upLock = true; } }
+    else if (avg < 15.5) { perf.slow = 0; ++perf.good;
+      if (k < 1) { if (perf.good >= 10 && sinceDn >= 30000 && !perf.upLock) { Render.setDynScale(k + 0.05); perf.upAt = now; perf.good = 0; } }
+      else if (fl > 0 && perf.good >= 3) { Render.setFxLevel(fl - 1); perf.good = 0; } }
     else {
       perf.good = 0;
       if (avg > 24 && k <= 0.6 && shadowsOn() && !perf.keep && !perf.pending) {
@@ -6879,6 +6886,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   }
   // a pause or a race start: carry out what adaptive() decided
   function adaptBreak() {
+    perf.upLock = false;   // (a break: the resolution may come back up again, adaptive)
     if (perf.pending) { perf.pending = false; autoNoShadows = true; perf.check = 2; applyShadows(); }
     else if (perf.restore) { perf.restore = false; perf.keep = true; autoNoShadows = false; applyShadows(); }
   }
@@ -7430,6 +7438,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     if (S.control === 'tilt') enableTilt(true);
     Comm.unlock(); champRun = false; school = null; qual = null; pkF.fresh = true;
     repro = { seed: q.seed || 1, R: null };   // (the test mode for the visit: repeatable races)
+    if (new URLSearchParams(location.search).get('zapis') === '0') repro.noRec = true;   // (zapis=0, the test server's /test: its races not recorded, js/vnos.js, as a race with rivals in the game)
     ensureTrack(S.track, () => { newRace(); pkFlySkip(); if (q.t > 0) quickRun(q.t); else quick.done = true; });
   }
   // the quick entry's tekmeci=<n>: a race on its track with n rivals, as the menu's Opponents for the visit (newRace's pick: at most what the

@@ -2980,9 +2980,13 @@ const Render = (function () {
       this.col[i * 4] = r; this.col[i * 4 + 1] = g; this.col[i * 4 + 2] = b; this.col[i * 4 + 3] = a;
     }
     update(dt) {
+      // (zatikanje, 19. 12. 2026) only the slots that changed go to the GPU (updateRange), none when nothing lives: a dead slot is set
+      // to nothing once, the frame it dies, not every frame; the numbers each live puff gets are as before
       const n = this.max, I = this.info;
+      let lo = n, hi = -1;
       for (let i = 0; i < n; i++) {
-        if (this.life[i] <= 0) { this.size[i] = 0; this.col[i * 4 + 3] = 0; continue; }
+        if (this.life[i] <= 0) { if (this.size[i] !== 0 || this.col[i * 4 + 3] !== 0) { this.size[i] = 0; this.col[i * 4 + 3] = 0; if (i < lo) lo = i; hi = i; } continue; }
+        if (i < lo) lo = i; hi = i;
         this.life[i] -= dt;
         const t = 1 - this.life[i] / this.ml[i];
         const dr = Math.max(0, 1 - this.drag[i] * dt);
@@ -2993,9 +2997,11 @@ const Render = (function () {
         this.col[i * 4 + 3] = this.a0[i] * (1 - t) * Math.min(1, t * 8 + 0.2);
         if (I) I[i * 2 + 1] = t;
       }
-      this.aPos.needsUpdate = true; this.aCol.needsUpdate = true; this.aSize.needsUpdate = true; if (I) this.aInfo.needsUpdate = true;
+      if (hi < 0) return;
+      const c = hi - lo + 1, up = (A, k) => { A.updateRange.offset = lo * k; A.updateRange.count = c * k; A.needsUpdate = true; };
+      up(this.aPos, 3); up(this.aCol, 4); up(this.aSize, 1); if (I) up(this.aInfo, 2);
     }
-    clear(keep) { if (!keep) { this.life.fill(0); return; } for (let i = 0; i < this.max; i++) if (!this.keep[i]) this.life[i] = 0; }   // (keep: the flames stay)
+    clear(keep) { if (!keep) { this.life.fill(0); return; } for (let i = 0; i < this.max; i++) if (!this.keep[i]) this.life[i] = 0; }   // (the next update() sets the cleared slots to nothing)   // (keep: the flames stay)
   }
 
   /* ---------------- car light glows ---------------- */
@@ -3052,6 +3058,7 @@ const Render = (function () {
       const dx = x1 - x0, dz = z1 - z0, l = Math.hypot(dx, dz) || 1;
       const nx = -dz / l * wd, nz = dx / l * wd;
       const i = this.cur; this.cur = (this.cur + 1) % this.max;
+      if (i === 0 && this.hi >= this.lo && !this.wrap) { this.wrap = [this.lo, this.hi]; this.lo = 1e9; this.hi = -1; }   // (zatikanje, 19. 12. 2026: the ring starts again at 0 with marks at its end still to upload: two ranges, not the whole ring, flush)
       if (i < this.lo) this.lo = i; if (i > this.hi) this.hi = i;
       if (i >= this.n) { this.n = i + 1; this.mesh.geometry.setDrawRange(0, this.n * 6); }
       const p = this.pos, o = i * 12, ya = 0.03 + this.lift + (y0 || 0), yc = 0.03 + this.lift + (y1 == null ? (y0 || 0) : y1);
@@ -3070,13 +3077,19 @@ const Render = (function () {
     }
     flush() {
       if (!this.dirty) return;
+      if (this.wrap) {   // (the ring's end this frame, its start the next: three.js uploads one range per attribute a frame)
+        const [a, b] = this.wrap; this.wrap = null;
+        this.aPos.updateRange.offset = a * 12; this.aPos.updateRange.count = (b - a + 1) * 12;
+        this.aCol.updateRange.offset = a * 16; this.aCol.updateRange.count = (b - a + 1) * 16;
+        this.aPos.needsUpdate = true; this.aCol.needsUpdate = true; return;
+      }
       if (this.hi >= this.lo) {
         this.aPos.updateRange.offset = this.lo * 12; this.aPos.updateRange.count = (this.hi - this.lo + 1) * 12;
         this.aCol.updateRange.offset = this.lo * 16; this.aCol.updateRange.count = (this.hi - this.lo + 1) * 16;
       }
       this.aPos.needsUpdate = true; this.aCol.needsUpdate = true; this.dirty = false; this.lo = 1e9; this.hi = -1;
     }
-    clear() { this.pos.fill(0); this.col.fill(0); this.dirty = true; this.lo = 1e9; this.hi = -1; this.n = this.cur = 0; this.mesh.geometry.setDrawRange(0, 0); this.aPos.updateRange.count = -1; this.aCol.updateRange.count = -1; this.aPos.needsUpdate = true; this.aCol.needsUpdate = true; this.dirty = false;
+    clear() { this.wrap = null; this.pos.fill(0); this.col.fill(0); this.dirty = true; this.lo = 1e9; this.hi = -1; this.n = this.cur = 0; this.mesh.geometry.setDrawRange(0, 0); this.aPos.updateRange.count = -1; this.aCol.updateRange.count = -1; this.aPos.needsUpdate = true; this.aCol.needsUpdate = true; this.dirty = false;
       if (this.fade) this.born.fill(0); }
   }
 
@@ -9975,6 +9988,9 @@ const Render = (function () {
   // see-through puffs over each other, the game runs as in a time trial). The puff's life is cut to 15 m at the car's speed; no random number
   // more or less is drawn
   const FX_FADE = 15;
+  // (zatikanje, 19. 12. 2026) a wheel's last mark point kept in its own little array, refilled each time: no new array per wheel and frame
+  // in a slide (8 cars, 6 wheels, 60 frames: thousands a second for the garbage collector)
+  function skPut(L, k, x, z, y) { const o = L[k]; if (o) { o[0] = x; o[1] = z; o[2] = y; } else L[k] = [x, z, y]; }
   function emitFx(v, c, dt, x, z, h) {
     const M = c.m, spd = c.speed;
     const tw = M.wid * 0.43, yb = c.y || 0;
@@ -10014,8 +10030,8 @@ const Render = (function () {
       if (surf === 3 && curTrack && curTrack.free) { v.sk[k] = null; const rk = v.rk || (v.rk = [null, null, null, null]);
         if (c.isPlayer && spd > 0.8) { const y1 = yb + 0.075, last = rk[k];
           if (!sandRuts) { sandRuts = new Skids(12000, 600); scene.add(sandRuts.mesh); }
-          if (last) { const d = Math.hypot(px - last[0], pz - last[1]); if (d > 0.5 && d < 4) { const a = clamp(0.62 + Math.min(1, intens) * 0.3, 0.62, 0.9); sandRuts.add(last[0], last[1], px, pz, 0.26, 0.26, 0.19, 0.12, a * 0.92, a, last[2], y1); rk[k] = [px, pz, y1]; } else if (d >= 4) rk[k] = [px, pz, y1]; }
-          else rk[k] = [px, pz, y1]; }
+          if (last) { const d = Math.hypot(px - last[0], pz - last[1]); if (d > 0.5 && d < 4) { const a = clamp(0.62 + Math.min(1, intens) * 0.3, 0.62, 0.9); sandRuts.add(last[0], last[1], px, pz, 0.26, 0.26, 0.19, 0.12, a * 0.92, a, last[2], y1); skPut(rk, k, px, pz, y1); } else if (d >= 4) skPut(rk, k, px, pz, y1); }
+          else skPut(rk, k, px, pz, y1); }
         else rk[k] = null; }
       else if (v.rk) v.rk[k] = null;
       // skid marks
@@ -10035,9 +10051,9 @@ const Render = (function () {
             else if (surf === 6 || (rainy && surf === 5)) skids.add(last[0], last[1], px, pz, 0.22, 0.17, 0.14, 0.1, a * 0.9, a, last[2], yb);   // (wet gravel, a puddle: dark, muddy)
             else if (surf === 3 || surf === 5) skids.add(last[0], last[1], px, pz, 0.22, 0.42, 0.27, 0.14, a * 0.85, a * 0.95, last[2], yb);
             else skids.add(last[0], last[1], px, pz, 0.22, 0.14, 0.2, 0.07, a * 0.75, a * 0.85, last[2], yb);
-            v.sk[k] = [px, pz, yb];
-          } else if (d >= 4) v.sk[k] = [px, pz, yb];
-        } else v.sk[k] = [px, pz, yb];
+            skPut(v.sk, k, px, pz, yb);
+          } else if (d >= 4) skPut(v.sk, k, px, pz, yb);
+        } else skPut(v.sk, k, px, pz, yb);
       } else v.sk[k] = null;
       // smoke / dust (rain: spray, mud)
       if (front || k > 3) continue;

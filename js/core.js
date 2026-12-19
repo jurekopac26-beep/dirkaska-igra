@@ -3351,6 +3351,25 @@ const Core = (function () {
      CAR
      --------------------------------------------------------------------- */
   const _wpos = [[0, 0], [0, 0], [0, 0], [0, 0]], _elv = { y: 0, grade: 0, curv: 0 }, _elv2 = { y: 0, grade: 0, curv: 0 };   // (Car.stepCS's scratch: the wheels' places, the road's height; _elv2 def.barrier's over the run-off)
+  // the shadow of a car (Car._czFollow): its car's fields (ks) set up on it; its own fields that are not cs… and not the car's dropped (read
+  // through to the class, as from the car before), a cs… field of the car it has not written a getter of the car's value until written
+  const CZB = new WeakMap(), czCs = (k) => k.charCodeAt(0) === 99 && k.charCodeAt(1) === 115, czHas = Object.prototype.hasOwnProperty;
+  function czSync(S, car, ks) {
+    const on = new Set(ks);
+    for (const k of Object.keys(S)) if (!czCs(k) && !on.has(k)) delete S[k];
+    const non = [];
+    for (const k of ks) {
+      if (!czCs(k)) { non.push(k); continue; }
+      if (czHas.call(S, k)) continue;
+      Object.defineProperty(S, k, { configurable: true, enumerable: true,
+        get() { return car[k]; },
+        set(v) { Object.defineProperty(S, k, { value: v, writable: true, enumerable: true, configurable: true }); } });
+    }
+    for (const k of non) if (!czHas.call(S, k)) S[k] = car[k];
+    const B = { ks: ks.slice(), non, sn: 0 };
+    CZB.set(S, B); B.sn = Object.keys(S).length;
+    return B;
+  }
   class Car {
     constructor(model, opts) {
       // One hidden class for every car (29. 11., docs/zatikanje-start.md). Every key a car gets only sometimes or only later (below here by a
@@ -3787,11 +3806,22 @@ const Core = (function () {
        and a shadow of itself steps cs from the same state; the car then takes the shadow's path, heading, turn and speed, so it turns and keeps
        its speed as cs; the shadow's own cs state (cs…) is kept, the rest it reads from the car each step) */
     _czFollow(dt, trk) {
+      // (zatikanje, 19. 12. 2026) the shadow as it was (an object over the car: the car's fields read through it, its own cs… kept, the rest
+      // it wrote dropped each step), only without the car as its prototype (a car that is another object's prototype is a slow object to the
+      // engine, in every step of the race): each step its own copy of every other field of the car; a cs… field of the car the shadow has not
+      // written is read from the car (a getter: its value now) up to its first write, from then on the shadow's own, as before
       let S = this.czS;
-      if (!S) { S = this.czS = Object.create(this); }
-      for (const k of Object.keys(S)) if (!(k.charCodeAt(0) === 99 && k.charCodeAt(1) === 115)) delete S[k];   // (all but cs…: from the car)
+      if (!S) S = this.czS = Object.create(Object.getPrototypeOf(this));
+      let B = CZB.get(S);
+      const ks = Object.keys(this);
+      let same = !!B && B.ks.length === ks.length;
+      for (let i = 0; same && i < ks.length; i++) same = ks[i] === B.ks[i];
+      if (!same) B = czSync(S, this, ks);
+      const L = B.non;
+      for (let i = 0; i < L.length; i++) { const k = L[i]; S[k] = this[k]; }
       S.flt = null; S.ck = null; S.czS = null;
       S.stepCS(dt, trk);
+      if (Object.keys(S).length !== B.sn) czSync(S, this, ks);   // (the shadow wrote a field the car has not: dropped, as before)
       const x = S.x, z = S.z, h = S.h, w = S.w, vx = S.vx, vz = S.vz;
       this._nova1(dt, trk);
       this.x = x; this.z = z; this.h = h; this.w = w; this.vx = vx; this.vz = vz;
