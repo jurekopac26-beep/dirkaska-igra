@@ -444,3 +444,33 @@ Pregled 3. 12. 2026 (seja P40, biketraveler, samo branje): zakaj sta Trki M1 (#1
 - **Vprašanje `hiva-prelet`:** prelet (`def.fly`, merilo 3) na krožnih progah ne deluje (`js/render.js` pkFly vzame cilj = start). Za Hivo bi potreboval primer za krog v skupni kodi preleta (grafika, Fable).
   1. ne zdaj; Hiva ostane brez preleta, kot druge krožne proge (priporočeno; brez dela na grafiki pred 1.0)
   2. da, seja grafike (Fable) doda prelet za krožne proge, nato `fly` za Hivo
+
+## vreme-nad-10km (15. 12. 2026, biketraveler, PR #1769)
+
+Vreme na progah nad 10 km (Hakone, Nordschleife, Livorno, Caracoles, Pikes Peak) z gumbom »Changing«; načrt #1621, popravka #1625. Slike: `docs/slike/vreme-nad-10km/` (predloge: posnetek igre Pikes Peak, kamera za avtom, učinek narisan čez). **En »ok« = povsod A.** Kode učinkov ni pred odgovori.
+
+- **Izjema (uporabnik 15. 12., »Izjema za vreme«):** tema zasede vrstico v `docs/vrsta.md` kljub meji 4 tem na račun; čiščenje starih vrstic biketravelerja ločeno v #1739.
+- **`vreme-dez-vrste`** · vrste dežja (10–20 % dolžine dirke):
+  - A (priporočeno): tri vrste: rahel z mavrico (sonce sije skozi dež), zmeren, naliv s strelami; slike `dez-a-rahel-mavrica`, `dez-a-zmeren`, `dez-a-naliv-strele`
+  - B: kot A in četrta, pršenje z meglo (manjši razgled); slika `dez-b-prsenje`
+  - C: samo dve: rahel z mavrico in naliv s strelami
+- **`vreme-nevihta`** · nevihta brez dežja, prej priprava (temnenje, veter):
+  - A (priporočeno): ~1 min priprave, nebo se temni, veter dvigne prah in listje; strele v daljavi, rahel blisk; slike `nevihta-a-priprava`, `nevihta-a-strela-dalec`
+  - B: strele tudi blizu ceste, blisk čez ves zaslon (močnejše, lahko moti vožnjo); slika `nevihta-b-blisk`
+- **`vreme-toca-razpoka`** · toča razbije šipo na zaslonu; razpoka ostane do konca dirke:
+  - A (priporočeno): ena razpoka v zgornjem levem kotu, cesta pred avtom ostane čista; slika `toca-a-razpoka-kot`
+  - B: večja razpoka desno od sredine (bolj opazna, bolj moti); slika `toca-b-razpoka-sredina`
+  - C: več majhnih razpok ob robovih zaslona; slika `toca-c-vec-majhnih`
+- **`vreme-sneg-cesta`** · sneg na cesti v treh debelinah (višje več, proti vrhu vse bolj belo; sneg in toča smeta zmanjšati oprijem):
+  - A (priporočeno): tanka plast ob robu, srednja s temnimi sledmi koles, debela skoraj vsa bela; slike `sneg-a-tanek`, `sneg-a-srednji`, `sneg-a-debel`
+  - B: enako brez sledi koles (enakomerno belo); slika `sneg-b-brez-sledi`
+- **`vreme-veter-predmeti`** · veter nosi predmete po progi (med nevihto več); fizika vožnje ostane:
+  - A (priporočeno): listje in iglice, samo vidno, skozi avto; slika `veter-a-listje`
+  - B: tudi manjše veje, ki se odbijejo od avta (brez vpliva na vožnjo); slika `veter-b-veje`
+  - C: samo prah in malo listja; slika `veter-c-prah`
+- **Odgovor (15. 12., uporabnik v seji vremena: »Ok«):** povsod A: trije dežji (rahel z mavrico, zmeren, naliv s strelami), nevihta s pripravo in strelami v daljavi, razpoka v zgornjem levem kotu, sneg v treh debelinah s sledmi koles, listje in iglice samo vidni.
+- **`vreme-meni-potek`** · korak 5, meni: ob izbiri »Changing« pri teh 5 progah pokaži potek vremena proge, z luno za zadnjih 10 % (noč); brez novega gumba in nove ikone med izbirami vremena. Osnutki (narisani čez posnetek menija Pikes Peak, ležeče in pokonci), veja `vreme/ucinki`. **En »ok« = A.** Kode menija ni pred odgovorom.
+  - A (priporočeno): trak čez dno slike proge, dolžine odsekov v razmerju dolžine dirke, nad njim ikone (sonce, nevihta, toča, naliv, rahel dež z mavrico, sneg, luna); slike `meni-a-trak-lezece`, `meni-a-trak-pokonci`
+  - B: niz majhnih ikon po vrsti pod napisom »Changing« (brez razmerij, najmanj prostora); slike `meni-b-niz-ikon-lezece`, `meni-b-niz-ikon-pokonci`
+  - C: vreme pobarvano na povečanem grafu višine (kje na vzponu kaj pride; zakrije več slike proge); slike `meni-c-graf-visine-lezece`, `meni-c-graf-visine-pokonci`
+- **Odgovor (15. 12., uporabnik v seji P823: »Ok«, z izjemo od O-28-3):** A; narejeno na `vreme/ucinki` (`js/menu.js` vPotek), sliki `meni-a-po-lezece`, `meni-a-po-pokonci`.

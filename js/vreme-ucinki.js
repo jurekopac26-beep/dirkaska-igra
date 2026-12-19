@@ -1,0 +1,83 @@
+// The weather's effects on a road over 10 km on »Changing« (VremeUrnik; game.js vremeStep calls step each time the race moves on, reset at a
+// new race; docs/vprasanja.md, vreme-nad-10km, chosen A):
+//  - snow on the road in three depths (sneg1 a dusting, the road shows through; sneg2 a layer; sneg3 deep) with the tyre tracks of the cars
+//    before: two grey bands of packed snow on the racing line (the wheels of the left and right side), the snow light between them and
+//    beside them, thinner at the edges. One mesh over the race's road (one draw call), built the first time snow or hail falls; its
+//    opacity follows the depth and the piece's strength (it comes and goes with the snow). Hail lies on the road thinly (no tracks).
+//    A layer and deep snow hide the road's centre line (a strip of the mesh over it, its alpha raised by the depth: COVER); a dusting
+//    and hail leave it showing through, as the road.
+//  - hail: a crack in the top-left of the screen at the first hail that stays to the end of the race (a canvas over the game, drawn once).
+// The grip of it: VremeUrnik.grip (game.js, Race.cold.gk)
+(function (root) {
+  'use strict';
+  const DEPTH = [0, 0.42, 0.74, 0.94], HAIL = 0.22;   // the mesh's opacity by the snow's depth, the hail's
+  const COVER = [0, 0.42, 0.97, 1], MID = 0.4;   // the snow's opacity over the centre line by its depth; the strip's half width, m
+  let mesh = null, crack = null, cracked = false, covered = -1;
+  function cover(M, d) {   // the strip's alpha for the depth d (times the mesh's opacity: COVER[d], never over 1)
+    const c = M.geometry.attributes.color, k = d > 0 ? COVER[d] / DEPTH[d] : 1;
+    for (const v of M.userData.mid) c.setW(v, k);
+    c.needsUpdate = true; covered = d;
+  }
+  function reset() {
+    cracked = false; if (crack) crack.style.display = 'none';
+    if (mesh) mesh.visible = false;
+  }
+  function build(T, world, scene) {
+    const THREE = root.THREE, N = T.N, st = Math.max(1, Math.ceil(N / 6000)), n = Math.ceil(N / st) + (T.open ? 0 : 1);
+    const S = [1, 0.97, 1.0], R = [0.56, 0.58, 0.62];   // the snow (a little blue in it), the tracks' packed snow
+    const pos = [], col = [], idx = [], mid = [], bk = { dy: 0, sl: 0 };
+    for (let j = 0; j < n; j++) {
+      const i = Math.min(N - 1, (j * st) % N), w = T.wAt(i), rl = T.rl ? Math.max(-w + 1.3, Math.min(w - 1.3, T.rl[i])) : 0;
+      // across the road: [offset, alpha, track?]: the edge thin, the snow, a track (0.55 m wide) at ±0.8 m from the line, between them snow
+      const C = [[-w - 0.25, 0], [-w + 0.35, 0.8], [rl - 1.15, 1], [rl - 0.8, 0.9, 1], [rl - 0.45, 1], [rl + 0.45, 1], [rl + 0.8, 0.9, 1], [rl + 1.15, 1], [w - 0.35, 0.8], [w + 0.25, 0], [-MID, 1, 0, 1], [MID, 1, 0, 1]];
+      C.sort((a, b) => a[0] - b[0]);
+      for (const [o, a, t, m] of C) {
+        if (m) mid.push(pos.length / 3);
+        let y = (T.hasElev && T.hy ? T.hy[i] : 0) + 0.04;
+        if (T.bank) y += T.bankAt(i * T.ds, o, bk).dy;
+        pos.push(T.px[i] + T.nx[i] * o, y, T.pz[i] + T.nz[i] * o);
+        const c = t ? R : S; col.push(c[0], c[1], c[2], a);
+      }
+      if (j < n - 1) for (let v = 0; v < C.length - 1; v++) { const a = j * C.length + v, c = a + C.length; idx.push(a, a + 1, c, a + 1, c + 1, c); }   // (facing up)
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 4)); g.setIndex(idx);
+    g.computeVertexNormals();
+    const m = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
+    const M = new THREE.Mesh(g, m); M.name = 'vreme-sneg'; M.receiveShadow = true; M.renderOrder = 2.5; M.matrixAutoUpdate = false; M.userData = { T, world, mid };
+    scene.add(M); return M;
+  }
+  function drawCrack() {   // a stone's hit: a small star of short cracks and longer ones running out of it, branching, rings between them
+    const c = document.createElement('canvas'), W = 320, H = 240, x = c.getContext('2d');
+    c.width = W; c.height = H; c.setAttribute('aria-hidden', 'true');
+    c.id = 'h-crack'; c.style.cssText = 'position:absolute;left:0;top:0;width:' + W + 'px;height:' + H + 'px;pointer-events:none;display:none';   // (in the HUD, under its gauges: it goes with it)
+    let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;   // (the same crack every time)
+    const cx = 74, cy = 58, line = (pts, wd, a) => { x.beginPath(); x.moveTo(pts[0][0], pts[0][1]); for (const p of pts) x.lineTo(p[0], p[1]); x.lineWidth = wd; x.strokeStyle = 'rgba(255,255,255,' + a + ')'; x.stroke(); };
+    x.lineCap = 'round'; x.shadowColor = 'rgba(0,0,0,0.5)'; x.shadowBlur = 1.5;
+    const arms = [];
+    for (let k = 0; k < 9; k++) {   // the long cracks
+      let a = k / 9 * Math.PI * 2 + rnd() * 0.5, px = cx, py = cy; const P = [[px, py]], L = 60 + rnd() * 150;
+      for (let d = 0; d < L; d += 8 + rnd() * 10) { a += (rnd() - 0.5) * 0.5; px += Math.cos(a) * 10; py += Math.sin(a) * 10; P.push([px, py]);
+        if (rnd() < 0.12) { let b = a + (rnd() < 0.5 ? 1 : -1) * (0.5 + rnd() * 0.6), qx = px, qy = py; const B = [[qx, qy]]; for (let e = 0; e < 3 + rnd() * 4; e++) { b += (rnd() - 0.5) * 0.4; qx += Math.cos(b) * 9; qy += Math.sin(b) * 9; B.push([qx, qy]); } line(B, 0.8, 0.45); } }
+      line(P, 1.2, 0.7); arms.push(P);
+    }
+    for (const r of [10, 22, 38]) for (let k = 0; k < 9; k++) {   // the rings: short cracks from arm to arm
+      const A = arms[k], B = arms[(k + 1) % 9], ia = Math.min(A.length - 1, Math.round(r / 10)), ib = Math.min(B.length - 1, Math.round(r / 10 + rnd()));
+      if (rnd() < 0.75) line([A[ia], [(A[ia][0] + B[ib][0]) / 2 + (rnd() - 0.5) * 4, (A[ia][1] + B[ib][1]) / 2 + (rnd() - 0.5) * 4], B[ib]], 0.9, 0.55);
+    }
+    x.beginPath(); x.arc(cx, cy, 3.5, 0, Math.PI * 2); x.fillStyle = 'rgba(255,255,255,0.75)'; x.fill();   // (where the stone hit: crushed glass)
+    const hud = document.getElementById('hud'); if (hud) hud.prepend(c); else document.body.appendChild(c); return c;
+  }
+  function step(race, w) {
+    const R = typeof Render !== 'undefined' ? Render : root.Render, T = race && race.track, scene = R && R.scene, world = R && R.world;
+    if (!T || !scene || !w) return;
+    const s = Math.max(0, Math.min(1, +w.s || 0)), op = w.snow ? DEPTH[w.snow] * s : w.hail ? HAIL * s : 0;
+    if (mesh && (mesh.userData.T !== T || mesh.userData.world !== world)) { scene.remove(mesh); mesh.geometry.dispose(); mesh.material.dispose(); mesh = null; }
+    if (op > 0.01 && !mesh && root.THREE) { mesh = build(T, world, scene); covered = -1; }
+    if (mesh && op > 0.01 && covered !== (w.snow | 0)) cover(mesh, w.snow | 0);
+    if (mesh) { mesh.visible = op > 0.01; mesh.material.opacity = op; }
+    if (w.hail && s > 0.3 && !cracked && typeof document !== 'undefined') { cracked = true; if (!crack) crack = drawCrack(); crack.style.display = 'block'; }
+  }
+  const api = { DEPTH, HAIL, COVER, reset, step, get info() { return { snow: !!mesh && mesh.visible, opacity: mesh ? +mesh.material.opacity.toFixed(3) : 0, mid: mesh && covered > 0 ? +(COVER[covered] / DEPTH[covered] * mesh.material.opacity).toFixed(3) : 0, verts: mesh ? mesh.geometry.attributes.position.count : 0, crack: cracked }; } };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.VremeUcinki = api;
+})(typeof window !== 'undefined' ? window : this);

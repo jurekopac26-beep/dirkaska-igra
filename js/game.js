@@ -716,6 +716,9 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   function weatherOf(d) {
     if (wxNext) { const W = wxNext; wxNext = null; return W; }
     if (S.weather === 'storm') return { rain: 1, wx: null, storm: true };   // (a thunderstorm: rain all the race, lightning and thunder)
+    // the roads over 10 km (js/vreme-urnik.js): »Changing« is their changing day, by the race's distance (vremeStep), the time trial too. The
+    // rain through Race opts weather: one point far away (wst on: the water follows the rain, the AI's profile the grip), vremeStep sets its rain
+    if (S.weather === 'change' && typeof VremeUrnik !== 'undefined' && VremeUrnik.has(d.id)) { wxWet = null; return { rain: 0, wx: { at: 1e9, dur: 1, to: 0 }, urnik: VremeUrnik.urnik(d) }; }
     if (S.weather !== 'change' || isTT(d)) return { rain: rainOf(), wx: null };
     const wet = wxWet != null ? wxWet : grand() < 0.5, est = (d.open ? track.raceLen : track.len * lapsOf(d)) / 38;   // (an open road: its one run)
     wxWet = null;
@@ -2688,6 +2691,9 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     Input.setOptions({ autoGas: !!S.autoGas && !(school && school.L.id === 'start') });   // (the start lesson: the throttle is the player's own, the reaction counts)
     $('hud').classList.toggle('school', !!school); $('res-school').classList.add('off'); $('res-replay').classList.remove('off');
     if (race.endu) { Render.setTodK(0); enduK = 0; } else Render.setAtmos({ season: ch ? ch.cond.season : S.season, tod: ch ? ch.cond.tod : S.tod }, true);   // (a challenge: its season and time of day)
+    race.vreme = W.urnik && !race.endu ? { U: W.urnik, f: -1, k: '', todK: -1, dawn: true, storm: race.storm, bow: false } : null;   // a road over 10 km on »Changing«: its day (vremeStep)
+    if (window.VremeUcinki) VremeUcinki.reset();
+    if (race.vreme) Render.setAtmos({ season: ch ? ch.cond.season : S.season, tod: 'dawn' }, true);   // (an early sunny morning)
     fuelTold = { low: false, out: false }; boxW = { lap: -1, due: false, key: '' }; $('h-box').className = ''; aip = { was: new Set(), q: null, last: -Infinity, log: [] }; psw = { n: 0, q: null, log: [] }; pfg = { hb: -1, out: -1, c: null, t0: 0, g: 0, lead: false, e: null, key: '', log: [] }; pout = { c: null, t0: 0, g: 0, e: null, seen: new Set(), log: [] }; pxs = { hb: -1, log: [] }; $('h-fight').className = ''; $('hud').classList.remove('fight'); fltKey = ''; $('h-flt').className = ''; $('h-flt').innerHTML = ''; teamRadioReset();
     Render.attachRace(race);
     Render.resetCam();
@@ -4250,7 +4256,8 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   function wxEvent(k, P) {
     if (phase !== 'racing' || P.finished) return;
     const W = race.wst, box = W.tyres && P.ty && track.def.pit;
-    if (k === 'rain') { showMsg(tr('DEŽ'), 'gold', 2.2); Comm.say('rainStart', null, 2); if (box && P.ty.k === 'dry') toast(tr('Začelo je deževati: proga bo kmalu mokra. Zapelji v bokse po dežne gume (desno takoj za zadnjim ovinkom pred ciljno ravnino).'), 4800); }
+    const toca = !!(race.vreme && race.vreme.k === 'toca');   // (hail under way: its own notice, vremeStep; not »DEŽ« over it)
+    if (k === 'rain') { if (!toca) { showMsg(tr('DEŽ'), 'gold', 2.2); Comm.say('rainStart', null, 2); } if (box && P.ty.k === 'dry') toast(tr('Začelo je deževati: proga bo kmalu mokra. Zapelji v bokse po dežne gume (desno takoj za zadnjim ovinkom pred ciljno ravnino).'), 4800); }
     else if (k === 'dry') { showMsg(tr('DEŽ JE PONEHAL'), 'gold', 2.2); Comm.say('rainStop', null, 2); Render.rainbow(true); if (box && P.ty.k === 'wet') toast(tr('Dež je ponehal: proga se suši, najprej na idealni liniji.'), 3800); }   // (the rain stopped: a rainbow over the land, by day)
   }
   const tyreName = (ty) => ty.k === 'wet' ? 'DEŽNE' : ({ S: 'MEHKE', M: 'SREDNJE', H: 'TRDE' })[ty.c] || 'SUHE';   // (the slicks by their compound, if the race has them)
@@ -4613,6 +4620,29 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     if (enduK < 0.45 && k >= 0.45) { showMsg(tr('VEČER'), 'gold', 2); Comm.say('dusk', null, 1); }
     if (enduK < 0.8 && k >= 0.8) { showMsg(tr('PADA NOČ'), 'gold', 2.2); Comm.say('nightFall', null, 2); }
     enduK = k; Render.setTodK(k);
+  }
+  // a road over 10 km on »Changing« (race.vreme, js/vreme-urnik.js): the player's share of the race picks the weather and the time of day from
+  // the road's schedule (the same on every run): the rain (the plan's one point, weatherOf: the water follows it), the storm's lightning, the
+  // rainbow; the early morning, the day, the evening and the night in the last 10 %. In small steps (the light: Render.setTodK)
+  function vremeStep() {
+    const V = race.vreme, P = race.player; if (!V || !P || race.state !== 'racing') return;
+    const T = race.track, len = T.open ? T.raceLen || T.len : race.laps * T.len, f = Core.clamp(Math.max(0, P.dist) / len, 0, 1);
+    if (Math.abs(f - V.f) < 0.001) return; V.f = f;
+    const D = VremeUrnik.day(f), w = VremeUrnik.at(V.U, f), X = race.wst && race.wst.wx;
+    if (X) { X.r0 = X.r1 = w.rain; X.at = 0; }   // (Core _weather: the race's rain now; the water on the road follows it)
+    if (V.dawn && !D.dawn) { V.dawn = false; V.todK = -1; }
+    if (!V.dawn && (Math.abs(D.todK - V.todK) >= 0.004 || D.todK === 1 && V.todK < 1)) {
+      if (V.todK < 0.3 && D.todK >= 0.3) { showMsg(tr('VEČER'), 'gold', 2); Comm.say('dusk', null, 1); }
+      if (V.todK < 0.75 && D.todK >= 0.75) { showMsg(tr('PADA NOČ'), 'gold', 2.2); Comm.say('nightFall', null, 2); }
+      V.todK = D.todK; Render.setTodK(D.todK);
+    }
+    const st = !!w.storm; if (st !== V.storm) { V.storm = st; race.storm = st; Render.setStorm(st); }
+    const bw = !!w.bow; if (bw !== V.bow) { V.bow = bw; Render.rainbow(bw); }
+    if (w.k === 'toca' && V.k !== 'toca' && phase === 'racing' && !P.finished) showMsg(tr('TOČA'), 'gold', 2.2);
+    V.k = w.k; V.w = w;   // (the piece under way and its strength, prep, hail, snow: for the effects and the tests)
+    if (race.cold) { if (V.gk0 == null) V.gk0 = race.cold.gk; race.cold.gk = V.gk0 * VremeUrnik.grip(w); }   // (snow and hail on the road: its grip, Core _weather)
+    Render.setVreme(w);   // (the storm coming up, its far lightning, the leaves in the wind, the falling hail: render-vreme.js)
+    if (window.VremeUcinki) VremeUcinki.step(race, w);   // (the snow on the road and its tyre tracks, the hail's crack)
   }
   // sector times on the HUD (Race._sectors: a circuit's TV sectors; Race._thirds elsewhere): the cells of the lap under way; purple: the
   // fastest of anyone (in qualifying: faster than every rival's lap so far), green: the player's best of this race, yellow: slower. The time
@@ -5609,7 +5639,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       const best = P.lapTimes.length ? Math.min(...P.lapTimes) : NaN;
       setBest(best);
     }
-    wreckHUD(P); tyreHUD(P); fcHUD(P); flagHUD(P); twHUD(dt); fuelHUD(P); boxHUD(P); pitFightHUD(); fltHUD(P); teamRadioHUD(dt, P); enduStep(); reactHUD(dt, P); if (school) schoolHUD();
+    wreckHUD(P); tyreHUD(P); fcHUD(P); flagHUD(P); twHUD(dt); fuelHUD(P); boxHUD(P); pitFightHUD(); fltHUD(P); teamRadioHUD(dt, P); enduStep(); vremeStep(); reactHUD(dt, P); if (school) schoolHUD();
     if (!race.timeTrial) secHUD(P);
     if (race.drsLast) { const st = P.drs ? 'open' : P.drsA ? 'arm' : ''; if ($('h-drs').className !== st) $('h-drs').className = st; }
     // (the slipstream: no word on the screen any more, the user's; it works as ever, Core _tow)
@@ -7321,7 +7351,8 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     // changing weather is a random one
     rollWet() {
       const w = S.weather; wxWet = null; if (w === 'rain' || w === 'storm') return true;
-      if (w === 'change' && !isTT(Core.TRACKS.find(x => x.id === S.track))) { wxWet = Math.random() < 0.5; return wxWet; }
+      if (w === 'change' && typeof VremeUrnik !== 'undefined' && VremeUrnik.has(S.track)) return false;   // (a road over 10 km: its changing day starts sunny, vremeStep)
+    if (w === 'change' && !isTT(Core.TRACKS.find(x => x.id === S.track))) { wxWet = Math.random() < 0.5; return wxWet; }
       if (w !== 'random' && w !== 'change') return false;
       const wet = Math.random() < rainPOf(S.track); wxNext = { rain: wet ? 1 : 0, wx: null }; return wet;
     },
