@@ -25,6 +25,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Spa, Belgija: dan dirke (UKAZ 15.55) | croatiadata | `dodelava/spa-dan-dirke` | #1721 | croatiadata od 9. 12. 19.48 (Matej, Fable; partyslo sprostil): dopolnjeno po virih. Čaka kartici `spa-dan-dirke` in `spa-dan-dirke-vozila` ter Združevanje. |
 | Dodelava: Gudauri, Gruzija (`gudauri`) | biketraveler | `dodelava/gudauri` | #1259 | Ready; biketraveler od 11. 12. (prej partyslo); 14. 12. spojen `main` 3fd12e8, povezani testi zeleni; čaka golden (world) in Združevanje. |
 | Popravek rdečega `main`: `kariera-pot` (s1-cesta), `keepOut` v world-gore, reference world/perf (Matej 7570662366) | biketraveler | `popravek/rdec-main-10-12` | ob vpisu | v delu 10. 12. |
+| Zbirna meni: #1012, #1112, #954, #1086, #1122, #1048, #1169 | biketraveler | `zbirna/meni-bt-28-11` | #1194 | osnutek; veja usklajena z `main` 11. 12., čaka teste in Združevanje. |
 | Menijski test razdeljen na tri dele (`menu`, `menu-2`, `menu-3`) | biketraveler | `test/menu-razdelitev` | #1613 | v delu 11. 12. (spoj z main) |
 | Sakhir, Bahrajn: dodelava po merilu (P1006; prelet pred startom odstranjen, 2.0) | biketraveler | `dodelava/sakhir-merilo` | #1725 | od 9. 12. |
 | Atlas s pokali na stopnjah (O-28-2), do 15. 12. | biketraveler | `kariera/atlas-izvedba` | #1572 | P905 9. 12.: korak 1 (svet po #1554, pragovi 9/20/33/46, prvenstva 5/6/7) v pregledu. Odprto: križišče krog ali T (vprašanje na #1625). |
@@ -231,10 +232,10 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 | 10.19 | — Grčija, nova proga (rezervacija) | ena nova proga iz Grčije, 2–3 predlogi na strani Odločitve; veja `proga/<id>`; proga, zato zadnje | partyslo (rezerva croatiadata) | raziskava od 25. 11. |
 | 10.20 | #672 Svetovna lestvica 1: ponovljivost | igra zapiše vnos vožnje (`js/vnos.js`), `tools/lestvica-preveri.mjs` ga ponovi v Node; fizika vožnje nespremenjena. | croatiadata | svež `main` spojen 9. 12., `Vnos.MAXH` 16 MB; Ready for review |
 | 10.20 | #688 Svetovna lestvica 2: strežnik | strežnik za lestvico (`streznik/svetovna-lestvica`), drugi v verigi #672 → #688 → #743; fizika vožnje se ne spremeni | partyslo | svež `main` spojen 19. 12. (#672 je na `main`); naslednji #743 |
-| 10.21 | #1243 | Dodelava: Tianmen, Kitajska (gozd po WorldCover; `dodelava/tianmen`) | jure.kopac26 | osnutek, testi zeleni; po #1242; pred združitvijo svež `main`, `test:related`. |
 | 10.20 | — Meni: uvod 8 prog (rezervacija) | `window.INTRO` (država, glasba, vrh, oznake) za Kildare, Furka, Tuzla, Mombasa, Sa Calobra, Silkeborg, Aguascalientes, Ngorongoro; veja `nove-proge/meni-uvod` (odločitev uporabnika 26. 11. ob 12.33, #382 7190873788) | partyslo | v delu od 26. 11. |
 | 10.19 | #1086 Meni: zvoki uvoda se odklopijo | `make()` v `js/menu.js` je za vsak uvod pustil priklopljen Audio in vozlišča (pregled 22. 11.); `free()` ob koncu, test `menu-zvok` | biketraveler | osnutek, svež `main` (25. 11.) |
 | 10.22 | #1236 | Dodelava: Mã Pí Lèng, Vietnam (`dodelava/mapileng`) | biketraveler | popravek rdečih testov; svež `main` spojen 9. 12. |
+| 10.27 | #1629 | Meni: preleti kamere 2 (`meni/kamere-1`, sklad #1194 → #1629 → #1635) | biketraveler | 12. 12.: spojen svež `zbirna/meni-bt-28-11` (= `main`), `js/routes.js` po progah; Ready in združitev prepusti Združevanju. |
 | 10.25 | #1314 | Promet brez kolesarjev in motoristov (`promet/brez-kolesarjev`; odločitev 29. 11.) | partyslo | osnutek, testi zeleni; »Ready for review« ob mestu med prvima dvema, pred združitvijo svež `main`. |
 | 10.26 | #1169 | Meni, kamera 1: proga cela od začetka, zemljevidi 12 prog (`meni/kamera1`) | partyslo | osnutek, testi zeleni; »Ready for review« ob mestu med prvima dvema, pred združitvijo svež `main`. |
 | 10.27 | #1385 | CI: opis PR (Lastnik, Predaja) in oznaka v-delu (`tools/opis-pr.js`) | biketraveler | Ready 9. 12.; spojen z `main`, testi zeleni. |
