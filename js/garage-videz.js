@@ -202,6 +202,7 @@
         [{ t: thou(M.kw || 0), u: 'kW', f: (M.kw || 0) / 600 }, { t: thou(M.mass || 0), u: 'kg', f: (M.mass || 0) / 6000 }]];
     }
     const cvs = [];
+    const lite = (c) => { const m = /(\d+),\s*(\d+),\s*(\d+)/.exec(c); if (!m) return c; const t = 0.45; return 'rgb(' + [m[1], m[2], m[3]].map(v => Math.round(+v + (255 - v) * t)).join(',') + ')'; };
     // (P847, 16. 12.: each car its own picture on the screens. The pictures carry one car (a blue one); over their upper part (above the
     // number boxes, PIC rows) the screen's own ground is drawn (dark, a grid), then the car on the table as the game draws it (its shape,
     // its colour; Garage3D.carCanvas: once per car, both views in one go, kept for the last cars), left from its side with the wind over
@@ -215,7 +216,7 @@
       if (Garage3D.thumbed || Garage3D.swapping) return null;   // (one car's picture a frame: the next frame, watch(); P864: not while the cars change)
       // (P848, 16. 12.: by the plan. Left: from before its nose and above (yaw, high), near (dist: the nose bigger), as big as the picture
       // takes. Right: its underbody from straight below, the nose up, what drives it green (under: the car's drive))
-      const side = Garage3D.carCanvas(c.spec, CW / 2, PIC / 2, { yaw: LV.yaw, high: LV.high, dist: LV.dist, fit: LV.fit, bare: true, pts: true, more: [{ w: UW / 2, h: PIC / 2, under: drvOf(), fit: 0.72, bare: true, pts: true }] });
+      const side = Garage3D.carCanvas(c.spec, CW / 2, PIC / 2, { yaw: LV.yaw, high: LV.high, dist: LV.dist, fit: LV.fit, bare: true, pts: true, more: [{ w: UW / 2, h: PIC / 2, under: drvOf(), fit: 0.95, bare: true, pts: true }] });
       e = { key: Garage3D.carKey(c.spec), side, top: side.more[0] }; side.more = null; CARS.set(key, e);
       while (CARS.size > 3) CARS.delete(CARS.keys().next().value);
       return e;
@@ -229,11 +230,11 @@
     function tinted(c, col) { const t = document.createElement('canvas'); t.width = c.width; t.height = c.height; const g = t.getContext('2d'); g.drawImage(c, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = col; g.fillRect(0, 0, t.width, t.height); return t; }
     function own(x, i, k, im, car) {
       const L = document.createElement('canvas'); L.width = CW; L.height = PIC; const g = L.getContext('2d'), c = i ? car.top : car.side, drv = st.drv;
-      const bg = g.createLinearGradient(0, 0, 0, PIC); bg.addColorStop(0, k ? '#060b1a' : '#16284a'); bg.addColorStop(1, k ? '#0a1730' : '#22406e'); g.fillStyle = bg; g.fillRect(0, 0, CW, PIC);   // (18. 12., po planu: 3D lighter)
+      const bg = g.createLinearGradient(0, 0, 0, PIC); bg.addColorStop(0, k ? '#060b1a' : '#010305'); bg.addColorStop(1, k ? '#0a1730' : '#0e1b31'); g.fillStyle = bg; g.fillRect(0, 0, CW, PIC);   // (19. 12., točka 6: 3D dark as on the plan, zaslon-*.webp)
       // (P848: by the plan. Right: a bright grid running away up the picture, the car's underbody upright in the middle; left: the floor's
       // grid to the horizon, the rings on the floor round each wheel as the picture sees them (the car's own shot gives them))
       const ox = i ? (CW - c.width) / 2 : 0, cw = c.width, ch = c.height;
-      g.strokeStyle = 'rgba(70,150,240,' + (k ? (i ? 0.5 : 0.2) : (i ? 0.18 : 0.1)) + ')'; g.lineWidth = 2; g.beginPath();
+      g.strokeStyle = 'rgba(70,150,240,' + (i ? 0.5 : 0.22) + ')'; g.lineWidth = 2; g.beginPath();
       if (i) { for (let n = -12; n <= 12; n++) { g.moveTo(CW / 2 + n * 74, 0); g.lineTo(CW / 2 + n * 92, PIC); } for (let n = 0; n < 9; n++) { const Y = 14 + (PIC - 14) * Math.pow(n / 8, 1.12); g.moveTo(0, Y); g.lineTo(CW, Y); } }
       else { const hz = 150; for (let n = -14; n <= 14; n++) { g.moveTo(CW / 2 + n * 60, hz); g.lineTo(CW / 2 + n * 330, PIC); } for (let n = 0; n < 9; n++) { const Y = hz + (PIC - hz) * Math.pow(n / 8, 1.8); g.moveTo(0, Y); g.lineTo(CW, Y); } }
       g.stroke();
@@ -242,9 +243,7 @@
         const path = (m) => { g.beginPath(); w.ring.forEach((q, n) => { const X = w.x + (q[0] - w.x) * m, Y = w.y + (q[1] - w.y) * m; n ? g.lineTo(X, Y) : g.moveTo(X, Y); }); g.closePath(); };
         g.globalAlpha = a * 0.16; path(1.5); g.fill(); g.globalAlpha = a; g.lineWidth = 9; path(1.5); g.stroke(); g.lineWidth = 4; g.globalAlpha = a * 0.8; path(1.1); g.stroke(); g.restore(); };
       if (!i && k) for (const w of ws) ring(w, '#3df0c0', 0.95);   // (the grip: under each wheel)
-      if (!i && !k) for (const w of ws) if (w.ring) {   // (3D, 18. 12. po planu: a full green disc under each wheel)
-        g.save(); g.fillStyle = GREEN; g.shadowColor = GREEN; g.shadowBlur = 22; g.globalAlpha = 0.9; g.beginPath();
-        w.ring.forEach((q, n) => { const X = w.x + (q[0] - w.x) * 1.3, Y = w.y + (q[1] - w.y) * 1.3; n ? g.lineTo(X, Y) : g.moveTo(X, Y); }); g.closePath(); g.fill(); g.restore(); }
+      if (!i && !k) for (const w of ws) ring(w, GREEN, 1);   // (3D, 19. 12. po planu: a glowing green ring round each wheel)
       if (i) {   // (from below: the light of what drives it on the ground round it)
         const on = ws.filter(w => drv === 'vsi' || (drv === 'spredaj') === w.front); g.save(); g.fillStyle = GREEN; g.shadowColor = GREEN; g.shadowBlur = 44; g.globalAlpha = 0.6;
         for (const w of on) { const hh = w.r, hw = Math.max(9, w.r * w.wd / 2); g.fillRect(ox + w.x - hw, w.y - hh, hw * 2, hh * 2); }
@@ -255,10 +254,11 @@
         g.save(); g.globalCompositeOperation = 'destination-out'; g.globalAlpha = 0.82; g.drawImage(t, ox, 0, cw, ch); g.restore();
         g.save(); g.globalCompositeOperation = 'destination-over'; g.fillStyle = bg; g.fillRect(0, 0, CW, PIC); g.restore();
         g.save(); g.globalAlpha = i ? 0.55 : 0.3; g.drawImage(c, ox, 0, cw, ch); g.restore();
-      } else {   // (3D, 18. 12. po planu: the car filled, light grey from its side, white from above; its own shading kept faintly over it)
-        g.drawImage(tinted(c, i ? '#f6f8fb' : '#d3d8de'), ox, 0, cw, ch);
-        g.save(); g.globalCompositeOperation = 'luminosity'; g.globalAlpha = i ? 0.2 : 0.35; g.drawImage(c, ox, 0, cw, ch); g.restore();
-        if (i) { const on = ws.filter(w => drv === 'vsi' || (drv === 'spredaj') === w.front); g.save(); g.fillStyle = GREEN;   // (its driven wheels green over it)
+      } else {   // (3D, 19. 12. po planu, zaslon-*.webp: the car in its own colours and shading; left its mirror faintly on the floor, right its driven wheels green)
+        if (!i && ws.length) { const fl = Math.max(...ws.map(w => w.y + w.r)); g.save(); g.beginPath(); g.rect(0, fl, CW, PIC - fl); g.clip(); g.globalAlpha = 0.16;
+          g.translate(0, 2 * fl); g.scale(1, -1); g.drawImage(c, ox, 0, cw, ch); g.restore(); }
+        g.drawImage(c, ox, 0, cw, ch);
+        if (i) { const on = ws.filter(w => drv === 'vsi' || (drv === 'spredaj') === w.front); g.save(); g.fillStyle = GREEN; g.shadowColor = GREEN; g.shadowBlur = 24;
           for (const w of on) { const hh = w.r, hw = Math.max(9, w.r * w.wd / 2); g.beginPath(); g.roundRect(ox + w.x - hw, w.y - hh, hw * 2, hh * 2, Math.min(hw, 8)); g.fill(); } g.restore(); }
       }
       if (i && k) {   // (the green once more over it, soft: it glows)
@@ -280,11 +280,9 @@
       }
       // (the picture's own 3D mark stays; the lower edge runs into the picture's ground)
       g.globalCompositeOperation = 'destination-out'; const fd = g.createLinearGradient(0, PIC - 8, 0, PIC); fd.addColorStop(0, 'rgba(0,0,0,0)'); fd.addColorStop(1, 'rgba(0,0,0,1)'); g.fillStyle = fd; g.fillRect(0, PIC - 8, CW, 8);
-      if (!i && !k) {   // (18. 12. po planu: the picture's 3D mark covered, a smaller one drawn)
-        g.globalCompositeOperation = 'source-over'; g.save(); g.lineWidth = 3; g.strokeStyle = '#49c8ff'; g.fillStyle = 'rgba(10,30,60,0.6)'; g.beginPath(); g.roundRect(1488, 26, 80, 46, 23); g.fill(); g.stroke();
-        g.fillStyle = '#49c8ff'; g.font = 'italic 800 30px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('3D', 1528, 50); g.restore(); }
       if (!i && k) { const bx = 1498, by = 67, rg = g.createRadialGradient(bx, by, 60, bx, by, 110); rg.addColorStop(0, 'rgba(0,0,0,1)'); rg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = rg; g.fillRect(bx - 110, 0, 220, by + 110); }
       x.drawImage(L, 0, 0);
+      if (!i && !k) { x.save(); x.beginPath(); x.roundRect(1436, 18, 132, 78, 39); x.clip(); x.drawImage(im, 1430 * im.width / 1600, 8 * im.height / 864, 150 * im.width / 1600, 96 * im.height / 864, 1430, 8, 150, 96); x.restore(); }   // (19. 12.: the plan's own 3D mark)
     }
     function paint(i, im, nums, car) {
       const k = st.classic ? 1 : 0, B = NB[k], W = im.naturalWidth || im.width || 1600, H = im.naturalHeight || im.height || 864, sx = W / 1600, sy = H / 864;
@@ -292,22 +290,22 @@
       const x = cv.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0); x.save(); x.scale(sx, sy);
       if (car) own(x, i, k, im, car);
       const px = (X, Y) => { const d = x.getImageData(Math.round(X * sx), Math.round(Y * sy), 1, 1).data; return 'rgb(' + d[0] + ',' + d[1] + ',' + d[2] + ')'; };
-      if (!k) for (const [x0, x1] of [[24.5, 788.5], [810.5, 1574.5]]) {   // (3D, 18. 12. po planu: the boxes' frames thin: the picture's covered, a thin one drawn)
-        const fr = () => { x.beginPath(); x.roundRect(x0, 540.5, x1 - x0, 298, 22); };
-        x.save(); x.lineWidth = 5; x.strokeStyle = px(x0 + 6, 700); fr(); x.stroke(); x.lineWidth = 1.5; x.strokeStyle = 'rgba(120,155,200,0.55)'; fr(); x.stroke(); x.restore(); }
       nums[i].forEach((n, b) => {
         const [x0, x1] = B.bx[b], c0 = x0 + 14, lab = Math.min(x1 - 40, B.nx[b] + 400);
         const [r0, r1] = B.bxr[b], ym = (B.bar[0] + B.bar[1]) >> 1, tr = px(r1 - 6, ym), fl = px(r0 + 6, ym), bh = B.bar[1] - B.bar[0] + 1;
         for (let y = B.top; y < B.bar[1] + 8; y++) { x.fillStyle = px(c0, y); x.fillRect(c0, y, (y < B.clear ? lab : x1 - 20) - c0, 1); }
         x.fillStyle = tr; x.fillRect(r0, B.bar[0], r1 - r0, bh);
-        const fx = r0 + (r1 - r0) * Math.max(0.02, Math.min(1, n.f)); x.fillStyle = fl; x.fillRect(r0, B.bar[0], fx - r0, bh);
+        const fx = r0 + (r1 - r0) * Math.max(0.02, Math.min(1, n.f));
+        if (k) { x.fillStyle = fl; x.fillRect(r0, B.bar[0], fx - r0, bh); }
+        else { const ge = x.createLinearGradient(r0, 0, fx, 0), hi = lite(fl); ge.addColorStop(0, fl); ge.addColorStop(1, hi); x.fillStyle = ge; x.fillRect(r0, B.bar[0], fx - r0, bh);   // (3D, po planu: lighter to its end,
+          x.fillStyle = '#00163a'; for (let j = 1; j < 4; j++) x.fillRect(Math.round(r0 + (r1 - r0) * j / 4) - 2, B.bar[0], 4, bh); }                                                // four segments)
         x.fillStyle = '#fff'; x.fillRect(fx - 3, B.bar[0] - 4, 6, bh + 8);
-        const room = x1 - 30 - B.nx[b], ux = k ? B.ux : Math.round(B.ux * 0.78), wt = k ? 800 : 600; let f = k ? B.px : Math.round(B.px * 0.78);
+        const room = x1 - 30 - B.nx[b], ux = B.ux, wt = 800; let f = B.px;   // (19. 12., po planu: as big and bold as the plan's)
         const fit = () => { x.font = 'italic ' + wt + ' ' + f + 'px system-ui, sans-serif'; const w = x.measureText(n.t).width; x.font = 'italic 700 ' + ux + 'px system-ui, sans-serif';
           return Math.max(w + (n.u ? 18 + x.measureText(n.u).width : 0), !k && !b ? w * room / 470 : 0); };   // (3D, the first box: under its icon no wider than 470)
         while (fit() > room && f > 80) f -= 10;
         x.fillStyle = '#f4f7fb'; x.font = 'italic ' + wt + ' ' + f + 'px system-ui, sans-serif'; x.fillText(n.t, B.nx[b], B.base);
-        if (n.u) { const w = x.measureText(n.t).width; x.font = 'italic ' + (k ? 700 : 600) + ' ' + ux + 'px system-ui, sans-serif'; x.fillText(n.u, B.nx[b] + w + 18, B.base); }
+        if (n.u) { const w = x.measureText(n.t).width; x.font = 'italic 700 ' + ux + 'px system-ui, sans-serif'; x.fillText(n.u, B.nx[b] + w + 18, B.base); }
       });
       x.restore(); return cv;
     }
