@@ -35,6 +35,7 @@ Datoteke: `scena.js` (parkirišče), `steza.js` (pot misij, vrata, dirkališče 
 `detajli.js` (podrobnosti dirkališča in poti šole), `stebricki.js` (elementi na cesti, ki jih avto zbije),
 `mesto.js` (mreža zavitih ulic in križišč, stavbe, ulična oprema, os ulične dirke, parkirna mesta ob cesti),
 `realizem.js` (svetloba, meglica, površine, vzorci materialov, drevesne vrste), `predmeti.js` (gradniki po vzoru prog igre),
+`drobno.js` (drobne podrobnosti na tleh: razpoke, zaplate, madeži, pokrovi, požiralniki; tla parkirišča in stena stavbe ob njem),
 `okolje.js` (okolica dirkališča, parkirišča in roba mesta: nasipi, polja, žive meje, ribnik, gozdiči),
 `maketa.js` (posnetki, vozila, oznake, kamera), `hud.js` + `maketa.css` (HUD kot maketa v DOM).
 
@@ -111,8 +112,8 @@ in 3 nizki plastični ločilni bloki. Nekaj jasnih skupin, vmes so dolgi odseki 
 - **Pravilo je določeno z lego avta na poti**, zato se slike in časovnica ujemajo: element, ki je od vožene črte oddaljen manj kot 1,0 m, je zbit vedno,
   med 1,0 in 1,3 m pa približno vsak četrti (izbira s semenom, odvisnim samo od mesta elementa). Zbit je, ko ga avto doseže (2,3 m pred sredino avta),
   naslednjih 4,8 m poti je v zraku (nagnjen, rahlo dvignjen), nato leži. Elementi pred avtom stojijo.
-- **Kje se vidi**: sliki 3 in 11 (stebriček v zraku levo pred avtom) ter sliki 5 in 9 (ležeč stebriček za avtom); v igranju `t060`, `t135`, `t150`, `t156`
-  (ležeči ob avtu ali tik za njim) ter `t083` in `t090` (v zraku). Na ostalih slikah so zbiti elementi že zunaj pogleda (kamera gleda naprej).
+- **Kje se vidi**: sliki 3 in 11 (stebriček v zraku levo pred avtom) ter sliki 5 in 9 (ležeč stebriček za avtom); v igranju `t013` (leži levo ob avtu),
+  `t046` (v zraku tik pred avtom) in `t083` (eden v zraku desno pred avtom, eden leži desno za njim). Na ostalih slikah so zbiti elementi že zunaj pogleda (kamera gleda naprej).
 - **Cena**: ena zlita mreža za vse elemente, **+1 klic risanja in 5 308 trikotnikov** (prej okoli 16 tisoč).
 - **Manj tudi elementov, ki se ne zbijejo** (najprej vse, kar se na sliki bere kot rumen količek):
 
@@ -157,31 +158,32 @@ Ulice imajo 4 pasove (2 + 2, dvojna sredinska črta), parkirna pasova iz kock, p
 Geometrija mesta je razdeljena na kose, ki se izven pogleda ne rišejo; črte in ploskve so v skupnih zbirkah (`Batch`). Mesto ima okoli
 293 tisoč trikotnikov, v posamezni sliki jih je vidnih le del; večino klicev prispevajo avtomobili (vsak model iz igre je svoja skupina mrež).
 
-Izmerjeno (`renderer.info`, 1600 × 900): klici risanja / trikotniki; v oklepaju prejšnje stanje (pred krogom »še bolj detajlno« in »manj količkov«)
+Izmerjeno (`renderer.info`, 1600 × 900): klici risanja / trikotniki; v oklepaju prejšnje stanje (pred krogom »še bolj detajlno, 6 slik igranja«)
 
 | Slika | Klici | Trikotniki | Slika | Klici | Trikotniki |
 |---|---|---|---|---|---|
-| 01 | 171 (158) | 688 526 (698 748) | 10 | 66 (50) | 479 126 (451 214) |
-| 02 | 202 (186) | 649 884 (660 090) | 11 | 70 (39) | 510 122 (449 940) |
-| 03 | 232 (196) | 800 712 (765 156) | 12 | 77 (70) | 510 564 (517 250) |
-| 04 | 159 (143) | 604 364 (611 746) | 13 | 122 (122) | 626 782 (649 818) |
-| 05 | 155 (141) | 564 503 (573 863) | 14 | 146 (140) | 657 941 (662 141) |
-| 06 | 151 (124) | 546 757 (536 173) | 15 | 136 (136) | 660 567 (683 555) |
-| 07 | 101 (76) | 480 705 (471 689) | 16 | 110 (110) | 568 140 (591 128) |
-| 08 | 79 (56) | 455 930 (449 492) | 17 | 76 (75) | 502 517 (525 425) |
-| 09 | 61 (36) | 473 592 (448 882) |  | |  |
+| 01 | 177 (171) | 711 954 (688 526) | 10 | 66 (66) | 486 542 (479 126) |
+| 02 | 204 (202) | 664 674 (649 884) | 11 | 70 (70) | 517 538 (510 122) |
+| 03 | 234 (232) | 815 502 (800 712) | 12 | 85 (77) | 527 218 (510 564) |
+| 04 | 161 (159) | 619 154 (604 364) | 13 | 139 (122) | 665 842 (626 782) |
+| 05 | 157 (155) | 579 293 (564 503) | 14 | 167 (146) | 700 601 (657 941) |
+| 06 | 153 (151) | 561 547 (546 757) | 15 | 162 (136) | 712 193 (660 567) |
+| 07 | 103 (101) | 495 495 (480 705) | 16 | 123 (110) | 600 450 (568 140) |
+| 08 | 81 (79) | 470 720 (455 930) | 17 | 88 (76) | 530 293 (502 517) |
+| 09 | 62 (61) | 488 066 (473 592) |  | |  |
 
-Vseh 17 slik je pod ~300 klici (61–232) in pod ~900 tisoč trikotniki (456–801 tisoč); največ slika 3 (232 / 800 712).
-Okolje (`okolje.js`) je razdeljeno na celice, ki se izven pogleda ne rišejo, zato ima slika 0–36 klicev več kot prej; trikotnikov je od 23 tisoč manj (mesto: manj stebričkov in elementov, ki se zbijejo)
-do 60 tisoč več (slika 11) kot prej.
-Slike igranja (`?t=`): **48–251 klicev in 464–742 tisoč trikotnikov**; največ `t011` (251 / 741 804), najmanj klicev `t105` (48), najmanj trikotnikov `t163` (464 380).
+Vseh 17 slik je pod ~300 klici (62–234) in pod ~900 tisoč trikotniki (471–816 tisoč); največ slika 3 (234 / 815 502).
+Okolje (`okolje.js`) in drobne podrobnosti mesta (`mesto.js`, `drobno.js`) so razdeljeni na celice, ki se izven pogleda ne rišejo. Zadnji krog podrobnosti stane
+0–26 klicev in 7–52 tisoč trikotnikov na sliko (največ v mestu, slika 15); steza ni dobila nobenega klica (podrobnosti so v obstoječi mreži temnih sledi).
+Šest slik igranja (`?t=`): **54–223 klicev in 476–744 tisoč trikotnikov**: `t013` 223 / 744 187, `t046` 97 / 491 687, `t083` 55 / 475 564, `t105` 57 / 554 394,
+`t143` 78 / 534 368, `t163` 54 / 483 098.
 
 ## Bolj kot v resnici (`realizem.js`, `predmeti.js`)
 
 Po želji uporabnika je grafika bolj podobna resničnemu svetu in podrobnejša; iz **68 od 69 nezamrznjenih prog igre** je vzet vsaj en gradnik
 (visoke palice z Envalire so bile umaknjene z ostalimi količki).
 Kamera, poti, časovnica in besedila misij so nespremenjeni, zato so slike primerljive s prejšnjimi.
-Primerjave (levo prej = stanje pred krogom »še bolj detajlno«, videz B; desno potem = zdaj, videz A): `slike/prej-potem/parkirisce.jpg` (slika 5),
+Primerjave (levo prej = stanje pred zadnjim krogom podrobnosti, desno potem = zdaj; obe videz A, razlike so drobne in na površinah): `slike/prej-potem/parkirisce.jpg` (slika 5),
 `dirkalisce.jpg` (slika 9), `mesto.jpg` (slika 14).
 
 - **Svetloba in ozračje**: toplo, nižje sonce z mehkimi sencami, močnejša svetloba neba (svetlejše sence), rahla meglica v daljavi.
@@ -305,34 +307,44 @@ Zamrznjene proge (`test: true`, `pending: true`; 47) niso bile pregledane in iz 
 Številke v oklepajih vrne `window.__pred` (pri Chapman's Peak, Ngorongoro in Envalira vrne število mest, narisan je vsak tretji oziroma nobeden); števce okolja vrne `window.__okolje`.
 Imena prog so samo zemljepisna; na slikah jih ni.
 
-## Igranje: slika vsakih 15 sekund in ključni trenutki
+## Še bolj detajlno: tla, ulice, strehe (`drobno.js`, `mesto.js`, `detajli.js`)
+
+Po želji uporabnika (»še bolj detajlno«) so dodane drobne podrobnosti, skoraj vse kot ploske prevleke na tleh ali zlite v obstoječe mreže.
+**Novih stebričkov, količkov, drogov, zastav in stožcev ni**; 53 elementov, ki se zbijejo, pravilo zbijanja, poti, časovnica in videz A so nespremenjeni.
+
+- **Parkirišče** (`drobno.js`, ena mreža prevlek): sledi koles in oljni madeži v parkirnih mestih, kolesnice v voznih poteh, 34 zaplat novejšega asfalta z zalitim robom,
+  80 zalitih razpok, 20 požiralnikov z vlažnim kolobarjem ob robu voznih poti, odvodni kanal z rešetko pred pločnikom, umazan rob ploščadi, betonski temelji svetilk z umazanim kolobarjem.
+  Stena stavbe na jugu: betonski podstavek, stiki fasadnih plošč, venec, okvirji steklene stene, dva vhoda s predpražnikom, žlebovi, dostavna vrata (brez napisov).
+- **Ulice mesta** (`mesto.js`, po odsekih ulic): kolesnice in temnejši pas kapljanja v vsakem pasu, zalite razpoke, umazanija ob robniku, stiki robnikov na 1 m,
+  prečni stiki pločnika na 4 m in vzdolžni pas plošč ob robniku, umazan pas ob fasadah, pokrovi jaškov na pločniku, zamenjane plošče, oljni madeži na parkirnem pasu,
+  reže in vlažen kolobar pri požiralnikih, **litoželezne rešetke okoli dreves**. Križišča: ravne in zavite kolesnice, razpoke, zaplata z zalitim robom, pokrov jaška,
+  radialni stiki robnikov v vogalih. Trg: mreža stikov tlaka, kolobarji in radialni stiki okoli vodnjaka, požiralniki.
+- **Stavbe mesta**: vrata s polnili, nadsvetlobo, poštnim nabiralnikom, domofonom in predpražnikom; venci med nadstropji; tlakovani uvozi v garaže s spuščenim robnikom.
+  Ravne strehe: kapa atike na vseh straneh, stiki strešne folije, svetlobne kupole, na polovici streh terasa (lesen pod, ležalnika, mizica, korito z zelenjem).
+  Poševne strehe: slemenjak, žleb zadaj, strešna okna, na tretjini streh sončne celice, snegolov, oddušnik.
+- **Dvorišča**: košene proge trate, peščeni poti z robom, tlakovan krog, strižene žive meje, klopi, okrogle gredice, koša za smeti brez napisov.
+- **Steza** (`detajli.js`, v obstoječi mreži temnih sledi, brez novega klica): sledi gume na notranjih robnikih vseh ovinkov in na zunanjem robniku na izhodih,
+  blatne sledi koles, ki na izhodih ovinkov zapeljejo čez rob in nazaj, svetel prah ob obeh robovih asfalta, trije na novo preplaščeni odseki s prečnimi in vzdolžnim zalitim stikom.
+- **Ni narejeno**: avti so nespremenjeni (dodatki na avtih bi stali klice risanja za vsak avto, ker jih riše pogon igre); ploščadi boksov maketa nima;
+  košene proge trate, pasovi na stenah iz pnevmatik, sodniške hišice in tribuna so ostali, kot so bili. Strehe in dvorišča so večinoma zunaj pogleda kamere za avtom
+  (vidijo se na robovih slik mesta in v pogledu od zgoraj).
+
+## Igranje: 6 slik cele vožnje
 
 `index.html?t=SEKUNDE` (ali `?t=konec`) postavi sceno v trenutek ene izračunane vožnje skozi vseh 8 misij; `?slika=N` deluje kot prej.
-V `slike/igranje/` je **18 ločenih slik** `tNNN.webp` (NNN = čas v sekundah): 12 slik mreže na 15 s (`t000` … `t150` in zadnja `t163`, zaslon z izidom)
-in 6 dodatnih ključnih trenutkov med njimi (nobeni dve sliki nista bližje kot 4 s). Vsaka slika je svoja datoteka; skupne pregledne slike ni (po želji uporabnika).
+V `slike/igranje/` je **6 ločenih slik** `tNNN.webp` (NNN = čas v sekundah), ki skupaj pokažejo vso igro: parkirišče, stezo, dirko, mesto in izid.
+Vsaka slika je svoja datoteka; skupne pregledne slike ni (po želji uporabnika). Na treh od šestih se vidi zbit stebriček.
 **Cela šola traja 2:43 (163 s)**: okoli 49 s parkirišče (misije 1–5), 20 s zavita steza, 36 s dirka naprej in 58 s misija 8 z ulično dirko.
 `window.__info.trajanje` vrne dolžino v sekundah, `window.__info.casi` začetke misij, poti in čase obeh dirk.
 
-| Slika | Čas | Misija | Vrsta | Kaj kaže |
-|---|---|---|---|---|
-| `t000.webp` | 0:00 | 1 | mreža 15 s | začetek v kotu parkirišča, puščice na tleh, števec stebričkov 0 |
-| `t011.webp` | 0:11 | 2 | ključni trenutek | tik po krogu 1: ta je ugasnil (bled siv obris za avtom), sveti krog 2; levo vrsta petih stebričkov v zavoju, vsi stojijo (števec 1, zbiti je 25 m zadaj) |
-| `t015.webp` | 0:15 | 2 | mreža 15 s | 3 m pred krogom 2 na vozni poti med parkirnimi mesti (števec 2, zbita stebrička sta zadaj, zunaj slike) |
-| `t030.webp` | 0:30 | 3 | mreža 15 s | krog 3 sveti 7 m pred avtom, ob poti stožci (števec 3) |
-| `t045.webp` | 0:45 | 4 | mreža 15 s | avto pelje skozi krog 4, spredaj vrata dirkališča med kupoma slame |
-| `t060.webp` | 1:00 | 6 | mreža 15 s | zavita steza, 60 km/h, zbit stebriček leži desno ob avtu, eden levo stoji (števec 6); sledi gum na asfaltu |
-| `t071.webp` | 1:11 | 7 | ključni trenutek | rdeče luči in odštevanje pred dirko naprej, sotekmovalec na sosednjem mestu |
-| `t075.webp` | 1:15 | 7 | mreža 15 s | sekundo po štartu dirke naprej, avta drug ob drugem |
-| `t083.webp` | 1:23 | 7 | ključni trenutek | **stebriček leti ob desnem prednjem vogalu avta**, eden že leži desno za avtom (števec 10); sotekmovalec levo za igralcem |
-| `t090.webp` | 1:30 | 7 | mreža 15 s | izhod iz lasnice, stebriček v zraku med avtoma (števec 12) |
-| `t105.webp` | 1:45 | 7 | mreža 15 s | ciljna črta dirke naprej pod portalom »CILJ · 500 m« (cilj ob 1:45,15) |
-| `t120.webp` | 2:00 | 8 | mreža 15 s | po ulici do zadnjega štartnega mesta, tekmovalci že stojijo |
-| `t125.webp` | 2:05 | 8 | ključni trenutek | štartna mesta ulične dirke: rdeče luči in odštevanje, igralec zadnji |
-| `t135.webp` | 2:15 | 8 | mreža 15 s | ulična dirka pred križiščem J1, zbit stebriček leži desno za avtom (števec 13) |
-| `t143.webp` | 2:23 | 8 | ključni trenutek | sredi zavoja levo v križišču J2 |
-| `t150.webp` | 2:30 | 8 | mreža 15 s | ob tekmovalcu pred križiščem J3, zbit stebriček levo za avtom (števec 17) |
-| `t156.webp` | 2:36 | 8 | ključni trenutek | 18 m pred ciljnim portalom ulične dirke, zbit stebriček levo ob avtu (števec 18) |
-| `t163.webp` | 2:43 | konec | mreža (izid) | zaslon »Šola opravljena«: čas, prednost, misije 8/8, stebrički 18 |
+| Slika | Čas | Misija | Kaj kaže |
+|---|---|---|---|
+| `t013.webp` | 0:13 | 2 | parkirišče, menjava krogov: krog 1 je dosežen (»Lokacija 1 dosežena«), spredaj sveti krog 2; **zbit stebriček leži levo ob avtu** (števec 2) |
+| `t046.webp` | 0:46 | 5 | parkirišče, med kupoma slame proti vratom dirkališča (»Lokacija 4 dosežena«); **stebriček leti tik pred avtom** (števec 4) |
+| `t083.webp` | 1:23 | 7 | dirka naprej v levem ovinku: **stebriček leti desno pred avtom**, eden leži desno za njim (števec 10); sotekmovalec levo za igralcem, vrstica dirke 0–500 m |
+| `t105.webp` | 1:45 | 7 | ciljna črta dirke naprej pod portalom »CILJ · 500 m« (cilj ob 1:45,15), spredaj izvoz v mesto (števec 12) |
+| `t143.webp` | 2:23 | 8 | ulična dirka, sredi zavoja levo v križišču J2 ob tekmovalcu, mesto 2/5 (števec 13) |
+| `t163.webp` | 2:43 | konec | zaslon »Šola opravljena«: čas, prednost, misije 8/8, stebrički 18 |
 
 **Krogi lokacij brez ustavljanja**: avto se v krogih 1–5 ne ustavi in ne čaka. Sveti vedno samo **en** krog (naslednji cilj); ko avto zapelje skozenj,
 krog ugasne (ostane bled siv obris) in zasveti naslednji, krogi naprej še niso prižgani. Vrstica misij v HUD se premakne hkrati.
@@ -376,7 +388,7 @@ V pravi igri bo trajanje odvisno od igralca (napake, ponovitve misij, branje nav
 - Na sliki 14 odštevanje delno prekrije oznake tekmovalcev; zemljevid v mestu kaže vso mrežo ulic (okoli 470 × 260 m), zato so pike drobne.
 - Na sliki 17 je portal cilja za avtom in ga okvir slike odreže; zaslon »Šola opravljena« prekrije križišče J4.
 - Parkiranih je 245 vozil (54 mest ob koridorju je praznih): vsak model iz igre vsaj enkrat, 80 % osebnih in 20 % ostalih (tovornjaki s prikolicami, cestni vlak …).
-  Parkirana vozila so zlita po materialih in poljih 16 m (samo v maketi; `&nezdruzi` jih pusti ločena), zato so vse slike pod ~300 klici; trikotnikov je največ 801 tisoč (slika 3).
+  Parkirana vozila so zlita po materialih in poljih 16 m (samo v maketi; `&nezdruzi` jih pusti ločena), zato so vse slike pod ~300 klici; trikotnikov je največ 816 tisoč (slika 3).
   V igri bi tako združevanje veljalo samo za vozila, ki se ne premikajo in jih trk ne zadene.
 - Koridor je širok povsod enako (10 m); pri vratih dirkališča (odprtina 13 m) koridorja ni. Koridor iz stožcev je samo na parkirišču; na stezi in ulicah so le elementi, ki jih avto zbije.
 - Vlačilec cestnega vlaka je v igri črn; v maketi je prebarvan v svetlo barvo (samo v `maketa.js`).
@@ -387,7 +399,7 @@ V pravi igri bo trajanje odvisno od igralca (napake, ponovitve misij, branje nav
 - Meglica, vzorci materialov in videza `a` (privzeti) in `c` (filmska preslikava tonov) so samo v maketi (igra jih nima); igri je najbližji `&videz=b`. Trava in krošnje so namenoma manj nasičene kot prej (trava na sliki 9: nasičenost 0,41 namesto 0,53).
   Nebo se s kamere za avtom (naklon 0,63 rad) ne vidi, zato ga slike ne kažejo.
 - Oddaljeni hribi v meglici niso narisani: kamera za avtom gleda navzdol in obzorja ne kaže, zato bi stali trikotnike brez učinka na slikah.
-- Zaradi želje »manj količkov« v tem krogu ni novih stebrov lovilnih ograj, drogov, zastav ali stožcev; podrobnosti so na površinah, ograjah, reliefu, rastlinju in stavbah.
-  V notranjosti mesta v tem krogu ni novih gradnikov (le manj stebričkov); novo je na robu mesta (polja, žive meje, gozdič, drevored).
+- Zaradi želje »manj količkov« ni novih stebrov lovilnih ograj, drogov, zastav ali stožcev; podrobnosti so na površinah, ograjah, reliefu, rastlinju in stavbah.
+  Drobne podrobnosti zadnjega kroga (razpoke, zaplate, stiki, madeži) so namenoma blage, da videz A ostane enak; najbolje se vidijo pri polni velikosti slike.
 - Drobir gume je iz majhnih štirikotnih ploskev; pri zelo veliki povečavi se vidi, da so oglate.
 - Brez logotipov, znamk, podjetij, lokalov, reklam in imen resničnih oseb; napisi so le splošni (»STOP«, »P«, hišne številke, napisi na portalih, znaki brez besedila). Parkirišče in mesto sta izmišljena (brez zemljevidov in satelitskih posnetkov).

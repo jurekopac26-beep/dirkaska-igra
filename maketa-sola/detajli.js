@@ -268,6 +268,23 @@
       }
     }
 
+    /* ---- drobnosti zadnjega kroga (lasten generator 88231): guma na notranjih robnikih, prah ob robu asfalta, sledi blata na izhodih ovinkov,
+       na novo preplastena odseka s stiki. Vse v obstoječi temni prevleki: brez novih klicev risanja, brez novih predmetov ob stezi. ---- */
+    { const r3 = mulberry(88231), q3 = (a, b) => a + (b - a) * r3(), E0 = HW - 0.8;
+      const cq = (u0, u1, a0, a1, b0, b1, col, n) => { for (let k = 0; k < n; k++) dk.quad(pt(u0, a0, 0.038), pt(u0, a1, 0.038), pt(u1, b1, 0.038), pt(u1, b0, 0.038), col); };
+      for (const [u0, u1, sg] of CN) {
+        for (let u = u0 - 3; u < u1 + 3; u += q3(0.7, 2.0)) { const l = q3(0.8, 2.4), a = E0 + q3(0.04, 0.5), w = q3(0.1, 0.26); cq(u, u + l, -sg * a, -sg * (a + w), -sg * a, -sg * (a + w), D, 2); }           // guma na notranjem robniku
+        for (let u = u1 - 8; u < u1 + 14; u += q3(1.2, 3.0)) { const l = q3(1.0, 3.0), a = E0 + q3(0.05, 0.5), w = q3(0.1, 0.24); cq(u, u + l, sg * a, sg * (a + w), sg * a, sg * (a + w), D, 1); }             // zunanji robnik na izhodu
+        for (let i = 0; i < 3; i++) { const u = u1 - 5 + q3(0, 12), l = q3(7, 12), a0 = HW - q3(0.5, 1.4), a1 = HW + q3(0.9, 2.0);                                                                           // sledi blata: kolesi čez rob in nazaj
+          for (const e of [0, 1.5]) { cq(u, u + l / 2, sg * (a0 + e * 0.2), sg * (a0 + e * 0.2 + 0.3), sg * (a1 - e * 0.3), sg * (a1 - e * 0.3 + 0.3), 0x5a4630, 3); cq(u + l / 2, u + l, sg * (a1 - e * 0.3), sg * (a1 - e * 0.3 + 0.3), sg * (a0 + e * 0.2), sg * (a0 + e * 0.2 + 0.3), 0x5a4630, 2); } }
+      }
+      for (let u = 4; u < L2 - 4; u += 2) for (const sg of [-1, 1]) { if (r3() < 0.3) continue; const w0 = q3(0.25, 0.6), w1 = q3(0.25, 0.6); cq(u, u + 2, sg * (E0 - w0), sg * E0, sg * (E0 - w1), sg * E0, 0xb7a684, 1); }   // prah ob robu asfalta
+      for (const [f0, f1, a0, a1] of [[0.13, 0.19, -E0, E0], [0.41, 0.5, -E0, 0.05], [0.7, 0.76, -0.05, E0]]) { const u0 = Math.round(L2 * f0), u1 = Math.round(L2 * f1);                              // preplastena odseka: temnejši asfalt, zalita stika
+        for (let u = u0; u < u1; u += 2) cq(u, u + 2, a0, a1, a0, a1, D, 1);
+        for (const u of [u0, u1]) cq(u - 0.07, u + 0.07, a0, a1, a0, a1, D, 5); if (Math.abs(a0 + a1) > 1) for (let u = u0; u < u1; u += 2) { const c = Math.abs(a0) < 1 ? a0 : a1; cq(u, u + 2, c - 0.05, c + 0.05, c - 0.05, c + 0.05, D, 4); }
+      }
+    }
+
     scene.add(dk.mesh(new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.15, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), false, false));
     scene.add(at.mesh(new THREE.MeshBasicMaterial({ map: atlas, alphaTest: 0.5, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), false, false));
   };

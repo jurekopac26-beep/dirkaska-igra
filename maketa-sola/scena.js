@@ -144,7 +144,9 @@
     const guard = (name, pts, fn) => { if (pts.every(q => ST.gap(q[0], q[1]) >= ST.CLR + (q[2] || 0))) return fn(); const was = MUTE, n = signs.length; MUTE = true; try { fn(); } finally { MUTE = was; signs.length = n; } dropped.push(name + ' ' + pts[0][0].toFixed(1) + ',' + pts[0][1].toFixed(1)); };
     const rectPts = (x0, x1, z0, z1) => { const o = [], nx = Math.max(1, Math.ceil((x1 - x0) / 1)), nz = Math.max(1, Math.ceil((z1 - z0) / 1)); for (let i = 0; i <= nx; i++) for (let j = 0; j <= nz; j++) o.push([x0 + (x1 - x0) * i / nx, z0 + (z1 - z0) * j / nz]); return o; };
     function lamp(x, z, ry, y0, two) { guard('svetilka', [[x, z, 0.5]], () => lamp0(x, z, ry, y0, two)); }
+    const lampPos = [];
     function lamp0(x, z, ry, y0, two) {
+      if (!MUTE && !y0) lampPos.push([x, z]);
       y0 = y0 || 0; cyl(solid, x, y0, z, 0.24, 0.6, COL.concrete, 8); cyl(solid, x, y0 + 0.6, z, 0.085, 8.2, COL.pole, 8, 0.7); cyl(solid, x, y0, z, 0.38, 0.07, 0x9aa0a6, 8); box(solid, x + 0.1, y0 + 0.95, z, 0.03, 0.42, 0.13, 0x8a9096); cyl(solid, x, y0 + 0.6, z, 0.125, 0.1, 0x8a9096, 8); cyl(solid, x, y0 + 8.72, z, 0.1, 0.24, COL.pole, 8);
       const c = Math.cos(ry || 0), s = Math.sin(ry || 0);
       for (const k of two === false ? [1] : [-1, 1]) { box(solid, x + c * k * 0.9, y0 + 8.7, z - s * k * 0.9, 1.8, 0.09, 0.09, COL.pole, ry); box(solid, x + c * k * 1.75, y0 + 8.62, z - s * k * 1.75, 0.95, 0.14, 0.42, 0xeef2f4, ry); box(solid, x + c * k * 1.78, y0 + 8.585, z - s * k * 1.78, 0.78, 0.04, 0.3, 0xfff3b8, ry); box(solid, x + c * k * 1.2, y0 + 8.62, z - s * k * 1.2, 0.2, 0.12, 0.2, 0xb9c0c6, ry); }
@@ -318,6 +320,7 @@
     for (let z = -40; z < 44; z += 9) { tree(154 + rr(0, 5), z, rr(1, 1.4)); tree(-74 - rr(0, 5), Math.max(z, -16), rr(1, 1.4)); }
 
     if (window.Realizem.predmeti) window.Realizem.predmeti(ctx, steza);   // dodatki po vzoru prog igre (predmeti.js), pred izdelavo mrež
+    if (window.Drobno) window.Drobno.lot(ctx, { LOT, AISLES, AW, lamps: lampPos.filter(q => q[0] > LOT.x0 && q[0] < LOT.x1 && q[1] > LOT.z0 && q[1] < LOT.z1) });   // drobne podrobnosti parkirišča (drobno.js)
     if (window.Okolje) window.Okolje.build(ctx, steza);   // okolje ob stezi in robu parkirišča (okolje.js): lastne mreže po celicah
     /* --- mreže --- */
     { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(fenceG.p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(fenceG.u, 2)); const m = new THREE.Mesh(g, fenceMat); m.frustumCulled = false; scene.add(m); }
