@@ -16,7 +16,7 @@ const World = (function () {
        LOD.count(n)        — a decorative instance/scatter count, thinned on the lower tiers (on top of opts.density)
        LOD.dens            — the same thinning factor, to fold into a builder's own `dens`
      DETAIL maps a category to the lowest tier at which it is still drawn (absent = always). Tuned per builder in later steps. */
-  const DETAIL = { boulders: 1, marineFog: 2, animals: 1, boats: 1, extraTrees: 1, farProps: 1 };
+  const DETAIL = { grbine: 1, boulders: 1, marineFog: 2, animals: 1, boats: 1, extraTrees: 1, farProps: 1 };
   function makeLOD(tier) {
     const T = tier == null ? 2 : (tier | 0);
     const densMul = T >= 2 ? 1 : T === 1 ? 0.72 : 0.45;   // SREDNJA / NIZKA thin the decoration
@@ -3996,10 +3996,10 @@ const World = (function () {
     mat.customProgramCacheKey = () => 'tuftWind';
     return mat;
   }
-  // MAKETA (?grbine): the bumps' height, shared by the strip (grbine), the clumps and flowers on it (verge: stood on top, not buried) and the cars' bodies (Render)
+  // the grass's bumps (grbine): their height, shared by the strip (grbine), the clumps and flowers on it (verge: stood on top, not buried) and the cars' bodies (Render)
   const GRB = {
     A: 0.3,   // the highest bump, m
-    on: () => typeof location !== 'undefined' && /[?&]grbine/.test(location.search) && !!T.def && ['spa', 'kildare'].includes(T.def.id),
+    on: () => typeof location !== 'undefined' && !/[?&]grbine=0/.test(location.search) && !!T.def && !T.def.test && !T.def.pending && !T.def.ice && LOD.draw('grbine'),   // (every track but the frozen ones and the ice ring between snow banks (def.ice: no grass there), from SREDNJA up: NIZKA keeps the phone budget; ?grbine=0: without)
     vn(x, z) { const i = Math.floor(x), j = Math.floor(z), fx = x - i, fz = z - j, sx = fx * fx * (3 - 2 * fx), sz = fz * fz * (3 - 2 * fz);
       return lerp(lerp(crH(i, j, 51), crH(i + 1, j, 51), sx), lerp(crH(i, j + 1, 51), crH(i + 1, j + 1, 51), sx), sz); },
     bump: (x, z) => { const n = GRB.vn(x / 1.1, z / 1.1) * 0.65 + GRB.vn(x / 0.4 + 7.3, z / 0.4 + 3.1) * 0.35; return clamp((n - 0.22) / 0.56, 0, 1); },
@@ -4037,13 +4037,13 @@ const World = (function () {
     const n1 = tu.addTo(grp, false); grp.traverse(m => { if (m.isInstancedMesh && m.instanceColor) m.instanceColor.ground = true; });   // (the seasons paint the clumps as grass: straw in the autumn, not red leaves)
     o.nTufts = n1 + fl.addTo(grp, false);
   }
-  // MAKETA (grafika/trava-grbine, samo za slike, ne za main): vidne grbine v travi ob robu asfalta, 0,4-3,5 m od roba, Spa in Kildare,
-  // samo z ?grbine v naslovu; samo videz (fizika vozi po svojih tleh, ne po tej plasti)
+  // the bumps in the grass by the asphalt's edge, 0.4-3.6 m past it, on every track but the frozen ones (?grbine=0: without), in pieces of 160 m;
+  // the look only (the physics drives on its own ground, not on this layer)
   function grbine(o) {
     if (!GRB.on()) { globalThis.GRBINE = null; return; } GRB.w = T.w; globalThis.GRBINE = GRB;   // (the cars' bodies ride the same bumps: Render, carPose)
     let gm = null; o.root.traverse(m => { if (!gm && m.isMesh && m.material && !Array.isArray(m.material) && m.material.userData.grassLook) gm = m.material; });
     if (!gm) return;
-    const gH = o.groundH, q = {}, L = T.len, ds = 0.5, dd = 0.25, a0 = 0.4, a1 = 3.6, nl = Math.round((a1 - a0) / dd);
+    const gH = o.groundH, q = {}, L = T.len, ds = 0.5, dd = 0.25, a0 = 0.4, a1 = 3.6, nl = Math.round((a1 - a0) / dd), CH = 160;
     const bump = GRB.bump;
     const grp = new THREE.Group(); grp.name = 'grbine';
     const SH = new Map(), shk = (x, z) => Math.floor(x) * 73856093 ^ Math.floor(z) * 19349663;   // (the grass strips that lie over the ground by the road: their vertices' heights, by the metre)
@@ -4071,17 +4071,23 @@ const World = (function () {
         const fade = GRB.fade(a0 + b * dd), bv = all ? bump(P[k * 3], P[k * 3 + 2]) * fade : 0, h = GRB.A * bv;
         P[k * 3 + 1] += 0.03 + h; const sh = all ? lerp(1, 0.62 + 0.6 * bv, fade) : 1; C[k * 3] *= sh; C[k * 3 + 1] *= sh; C[k * 3 + 2] *= sh;
         if (a < ns && b < nl && ok[k] && ok[k + 1] && ok[k + W] && ok[k + W + 1]) { if (side < 0) idx.push(k, k + W, k + 1, k + 1, k + W, k + W + 1); else idx.push(k, k + 1, k + W, k + 1, k + W + 1, k + W); } }
-      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.BufferAttribute(UV, 2)); g.setAttribute('color', new THREE.BufferAttribute(C, 3));
-      g.setIndex(idx); g.computeVertexNormals(); g.computeBoundingSphere();
-      const m = new THREE.Mesh(g, /grbine=red/.test(location.search) ? new THREE.MeshBasicMaterial({ color: 0xff0000 }) : gm); m.receiveShadow = true; grp.add(m);
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setIndex(idx); g.computeVertexNormals();   // (the normals over the whole strip: no seams between the pieces)
+      const N = g.attributes.normal.array, mat = /grbine=red/.test(location.search) ? new THREE.MeshBasicMaterial({ color: 0xff0000 }) : gm, CR = Math.round(CH / ds);
+      for (let c0 = 0; c0 < ns; c0 += CR) { const c1 = Math.min(ns, c0 + CR), v0 = c0 * W, v1 = (c1 + 1) * W, ci = [];   // in pieces of CH m: culled out of sight
+        for (let t = 0; t < idx.length; t += 6) { const k = idx[t]; if (k < v0 || k >= c1 * W) continue; for (let e = 0; e < 6; e++) ci.push(idx[t + e] - v0); }
+        if (!ci.length) continue;
+        const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.BufferAttribute(P.slice(v0 * 3, v1 * 3), 3)); gg.setAttribute('normal', new THREE.BufferAttribute(N.slice(v0 * 3, v1 * 3), 3));
+        gg.setAttribute('uv', new THREE.BufferAttribute(UV.slice(v0 * 2, v1 * 2), 2)); gg.setAttribute('color', new THREE.BufferAttribute(C.slice(v0 * 3, v1 * 3), 3)); gg.setIndex(ci); gg.computeBoundingSphere();
+        const m = new THREE.Mesh(gg, mat); m.receiveShadow = true; grp.add(m); }
+      g.dispose();
     }
     o.root.add(grp);
   }
-  /* ---- MOCKUP (?kamenci): the gravel shoulder made 3D, for pictures only (no physics): an uneven gravel strip laid over the flat one
+  /* ---- the gravel shoulder made 3D (kamenci; ?kamenci=0: without), the look only (no physics): an uneven gravel strip laid over the flat one
      (mounds and ruts up to ~5 cm, darker in the hollows) and small stones on it (3-10 cm, more near the asphalt, where the cars throw
      them), in 50 m chunks (culled, and drawn only near the camera) ---- */
   function kamenci(o) {
-    globalThis.KAMENCI = null; if (typeof location === 'undefined' || !/[?&]kamenci/.test(location.search) || !T.def) return;
+    globalThis.KAMENCI = null; if (typeof location === 'undefined' || /[?&]kamenci=0/.test(location.search) || !T.def || T.def.test || T.def.pending || !LOD.draw('grbine')) return;   // (every track with a gravel shoulder but the frozen ones, from SREDNJA up; ?kamenci=0: without)
     const q = {}, L = T.len, ds = 0.5, dd = 0.1, a0 = 0.02, a1 = 1.6, nl = Math.round((a1 - a0) / dd), CH = 50;
     o.root.updateMatrixWorld(true);
     const rc = new THREE.Raycaster(), dn = new THREE.Vector3(0, -1, 0), gmesh = new Set(), cnt = new Map(); let gm = null;   // (the flat gravel's meshes: under a few gravel points)

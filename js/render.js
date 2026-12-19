@@ -7354,8 +7354,8 @@ const Render = (function () {
       const bnx = c.bnx != null ? c.bnx : c.q.nx, bnz = c.bnz != null ? c.bnz : c.q.nz, bankT = (c.bankSl && !c.air ? -Math.atan(c.bankSl * (-Math.sin(h) * bnx + Math.cos(h) * bnz)) : 0) - (hl ? clamp(Math.atan(hl.lat), -0.8, 0.8) : 0);   // a banked corner: tilt with the surface (the new map's bend: its own way across, Car.bnx)
       v.broll = (v.broll || 0) + (bankT - (v.broll || 0)) * Math.min(1, dt * 10);
       if (v.fb && !fb) fallBack(v, pitchTarget, bankT, dt);   // (put back on the road after its fall: standing there at once)
-      // MAKETA (?grbine, world.js GRB): over the bumps in the grass the body rides them, wheel by wheel (the look only: the core's car, its path and grip, as ever)
-      const GB = globalThis.GRBINE, GK = globalThis.KAMENCI; let gbY = 0, gbR = 0, gbP = 0;   // (the grass's bumps, the gravel's stones: ?grbine, ?kamenci)
+      // the grass's bumps (world.js GRB): over the bumps in the grass the body rides them, wheel by wheel (the look only: the core's car, its path and grip, as ever)
+      const GB = globalThis.GRBINE, GK = globalThis.KAMENCI; let gbY = 0, gbR = 0, gbP = 0;   // (the grass's bumps, the gravel's stones: world.js grbine, kamenci)
       if ((GB || GK) && !c.air && !fb && c.ws && c.wq && (vis || c.isPlayer)) { const hk = _gbH; let any = 0;
         for (let k = 0; k < 4; k++) { const q = c.wq[k], L = c.ws[k] === 2 ? GB : c.ws[k] === 3 ? GK : null; hk[k] = L && q && q.x != null ? L.h(q.x, q.z, Math.abs(q.d) - L.w) : 0; if (hk[k]) any = 1; }
         if (any) { gbY = (hk[0] + hk[1] + hk[2] + hk[3]) * 0.25; gbR = ((hk[0] + hk[2]) - (hk[1] + hk[3])) * 0.5 / Math.max(0.5, 2 * (c.tw || 0.75)); gbP = ((hk[0] + hk[1]) - (hk[2] + hk[3])) * 0.5 / Math.max(1, M.a + M.b); } }
@@ -10654,7 +10654,7 @@ const Render = (function () {
       const t0 = performance.now(), n0 = renderer.info.programs.length; renderer.compile(scene, camera); return [Math.round(performance.now() - t0), n0, renderer.info.programs.length]; }
     return { at, end, DUR, warm, get caps() { const T = curTrack, F = T && T._pkFly; return (places(T) || PL).map(([d, n], k) => ({ n, s: F ? F.ps[k] : 0 })); } };
   })();
-  const _gbH = [0, 0, 0, 0];   // (MAKETA ?grbine: the bumps under the four wheels)
+  const _gbH = [0, 0, 0, 0];   // (the bumps under the four wheels)
   function shake(a, k) { if (k && !cam.shOn[k]) return; cam.shake = Math.max(cam.shake, Math.min(1.2, a)); }   // (k: the kind of shake, switched off in Nastavitve: cam.shOn)
   function resetCam() { cam.init = false; pcam.snap = true; }   // (the camera there at once; the pit stop's film camera too: where it is then, pitCine)
   function crewSnap() { if (crew) crew.snap = true; }   // (the replay jumped in time: the player's crew where it is then, at the next frame: crewJump)
