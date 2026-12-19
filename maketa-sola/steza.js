@@ -206,7 +206,7 @@
       box(solid, px, 0, GZ, 1.5, 0.3, 1.5, 0x9aa0a6); for (let j = 0; j < 7; j++) box(solid, px, 0.3 + j * 0.9, GZ, 0.95, 0.9, 0.95, j % 2 ? 0xf5f5f0 : 0xd9342b); box(solid, px, 6.6, GZ, 1.2, 0.18, 1.2, 0xe9ecef);
       for (let j = 0; j < 3; j++) for (const dx of [0, 0.95]) cyl(solid, px + sg * (1.5 + dx), j * 0.27, GZ + 1.2, 0.44, 0.26, TY[(j + (dx ? 1 : 0)) % 2], 10);   // pnevmatike ob stebru
       box(solid, GX + sg * 10.6, 0, GZ + 1.7, 3.0, 0.62, 1.1, 0xcfcbc0); box(solid, GX + sg * 10.6, 0.62, GZ + 1.7, 2.8, 0.03, 0.9, 0x5d8f3c); for (let i = 0; i < 3; i++) shrub(GX + sg * (9.7 + i * 0.9), GZ + 1.7, 0.8, 0.62); flowers(GX + sg * 10.6, GZ + 1.7, 0.62);
-      for (const [dx, col] of [[13.4, 0xffd23f], [15.0, 0x35c8ff]]) { const fx = GX + sg * dx; cyl(solid, fx, 0, GZ + 1.2, 0.06, 7.6, COL.pole, 8); cyl(solid, fx, 7.6, GZ + 1.2, 0.1, 0.1, 0xf2c230, 8); box(solid, fx + 0.8, 6.4, GZ + 1.2, 1.55, 1.0, 0.03, col, 0.12); box(solid, fx + 0.8, 6.73, GZ + 1.2, 1.56, 0.34, 0.034, 0xf5f5f0, 0.12); }
+      for (const [dx, col] of [[14.2, 0x35c8ff]]) { const fx = GX + sg * dx; cyl(solid, fx, 0, GZ + 1.2, 0.06, 7.6, COL.pole, 8); cyl(solid, fx, 7.6, GZ + 1.2, 0.1, 0.1, 0xd8dde2, 8); box(solid, fx + 0.8, 6.4, GZ + 1.2, 1.55, 1.0, 0.03, col, 0.12); box(solid, fx + 0.8, 6.73, GZ + 1.2, 1.56, 0.34, 0.034, 0xf5f5f0, 0.12); }
       for (let i = 0; i < 14; i++) { const t = (i + 0.5) / 14, x = GX + sg * (7.9 + t * 13), y = 6.5 - t * 2.2 - 0.7 * Math.sin(PI * t); solid.add(G.cylG(3, 0), mat(x, y, GZ, 0.26, 0.46, 0.03, 0, PI, 0), [0xd9342b, 0xffd23f, 0x35c8ff, 0xf5f5f0, 0x3ecf6a][i % 5]); }
       // lijak iz plastičnih ograj
       const ax = GX + sg * 10.4, az = -35.6, bx = GX + sg * 6.9, bz = -42.4, la = Math.atan2(bz - az, bx - ax), ll = Math.hypot(bx - ax, bz - az), n = 3;
@@ -215,16 +215,17 @@
     box(solid, GX, 6.75, GZ, 16.0, 1.3, 0.55, 0xe9ecef); box(solid, GX, 8.05, GZ, 16.2, 0.1, 0.68, 0xd9342b); box(solid, GX, 6.66, GZ, 16.2, 0.09, 0.68, 0xd9342b);
     { const tx = texBanner('DIRKALIŠČE', 1280); for (const d of [1, -1]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(15.6, 1.12), new THREE.MeshBasicMaterial({ map: tx })); m.position.set(GX, 7.4, GZ + 0.285 * d); if (d < 0) m.rotation.y = PI; scene.add(m); } }
 
-    /* ---------- stožci: redek, širok koridor ob vsej poti šole (2 × CW m med vrstama) ---------- */
+    /* ---------- stožci: zelo redek, širok koridor ob vsej poti šole (2 × CW m med vrstama, vsak tretji stožec) ---------- */
     let nCones = 0; const conePts = [], iEnd = LINE.findIndex((p, i) => i > LOCI[4] && p.z <= -37.5), hd = i => { const p0 = LINE[Math.max(0, i - 2)], p1 = LINE[Math.min(IG, i + 2)]; return Math.atan2(p1.z - p0.z, p1.x - p0.x); };
     for (const sg of [-1, 1]) {
-      let acc = 1e9, prev = null;
+      let acc = 1e9, prev = null, nth = 0;
       for (let i = 4; i <= iEnd; i++) {
         const p = LINE[i], a = hd(i), x = p.x - Math.sin(a) * CW * sg, z = p.z + Math.cos(a) * CW * sg;
         if (prev) acc += Math.hypot(x - prev[0], z - prev[1]); prev = [x, z];
         let da = hd(Math.min(iEnd, i + 8)) - hd(Math.max(4, i - 8)); da = Math.abs(Math.atan2(Math.sin(da), Math.cos(da)));
         if (acc < (da > 0.2 ? SPC[1] : SPC[0]) || gap(x, z) < CW - 0.12) continue;
-        cone(x, z, 1.45); nCones++; conePts.push([x, z]); acc = 0;
+        acc = 0; if (nth++ % 3) { rnd(); continue; }   // samo vsak tretji stožec (manj količkov ob poti); preskočeni še vedno porabi naključno število, da ostalo stoji, kjer je
+        cone(x, z, 1.45); nCones++; conePts.push([x, z]);
       }
     }
 

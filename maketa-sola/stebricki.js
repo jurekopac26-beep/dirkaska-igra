@@ -71,47 +71,27 @@
     const Q = PI / 2;
 
     /* parkirišče: vse znotraj koridorja stožcev (±5 m), krogi lokacij so prosti vsaj 6 m */
-    lot(34, -1.28); lot(48, 1.28); lot(62, -0.9); lot(76, 1.28);                                   // slalom na prvi ravnini
-    for (const k of [118, 123, 128, 133]) lot(k, -3.2); lot(126, -0.9);                         // S-ovinek: notranji rob
-    for (const k of [140, 145, 150]) lot(k, 3.2);
+    lot(34, -1.28); lot(48, 1.28); lot(62, -0.9); lot(76, 1.28);                                   // kratek slalom na prvi ravnini
+    for (const k of [118, 123, 128, 133]) lot(k, -3.2); lot(126, -0.9);                         // S-ovinek: vrsta ob notranjem robu
     lot(182, -2.7, 1); lot(182, 2.7, 1);                                                        // vrata iz sodov
-    lot(192, 1.28); lot(202, -1.28); lot(212, 1.28); lot(222, -1.28);                               // slalom
-    for (const k of [232, 242, 252, 262]) lot(k, -3.2); lot(257, -0.88);                        // levi ovinek: notranji rob
-    lot(277, -4.4, 2, Q); lot(277, -3.3, 3, Q); lot(277, -2.2, 2, Q);                           // črta čez del pasu
-    for (const k of [292, 304, 316, 328, 340]) lot(k, 3.2); lot(351, 0.88);                     // desni ovinek
-    lot(397, -2.7, 1); lot(397, 2.7, 1);
-    for (const k of [405, 420, 435, 450, 465, 480]) lot(k, -3.3); lot(428, -0.85);              // dolg levi ovinek okrog krožnega otoka
-    for (const k of [508, 520, 532, 544]) lot(k, 3.2); lot(547, 0.88);                          // desni ovinek pred ravnino do vrat
-    lot(588, -1.28); lot(598, 1.28);
+    for (const k of [242, 252, 262]) lot(k, -3.2); lot(257, -0.88);                             // levi ovinek: notranji rob
+    lot(588, -1.28); lot(598, 1.28);                                                            // pred vrati dirkališča; vmes so dolgi deli prosti
 
     /* steza: štartna črta (u = 0), štartna mesta (u 245–302) in cilj (od u 775) so prosti */
-    trk(13, -2.7, 1); trk(13, 2.7, 1);
-    for (const u of [38, 47, 56, 65, 74, 83, 92, 101, 110]) trk(u, u === 56 ? -0.86 : -1.25);  // nagnjeni krožni ovinek: vrsta ob notranji strani vožene črte
-    tra(150, -5.2, 2, Q); tra(150, -4.1, 3, Q); tra(150, -3.0, 2, Q);
-    trk(165, 0.88); trk(172, -1.28); trk(179, 1.28); trk(186, -1.28); trk(193, 1.28);               // slalom v šikani
-    trk(204, -2.7, 1); trk(204, 2.7, 1);
-    for (const u of [210, 216, 222, 228, 234, 240]) tra(u, -4.9);
-    for (const u of [312, 319, 326, 333, 340, 347]) trk(u, -1.25);                              // dirka: ločnica med pasovoma
-    for (const u of [376, 383, 390, 397, 404]) trk(u, u === 397 ? 0.93 : u === 404 ? 0.9 : 1.2); // desni ovinek: teme
-    for (const u of [443, 453, 463, 473, 483, 493, 503]) trk(u, u === 473 || u === 503 ? -0.86 : -1.25); // lasnica: ločnica
-    for (const u of [445, 460, 475, 490, 505]) tra(u, 4.9);                                     // lasnica: zunanji rob
-    trk(550, -2.5, 1); trk(550, 2.5, 1);
-    for (const u of [600, 607, 614, 621, 628]) trk(u, u === 621 ? 0.9 : 1.2);
-    trk(700, -2.5, 1); trk(700, 2.5, 1);
-    for (const u of [720, 727, 734, 741, 748, 755]) trk(u, -1.25);
+    trk(13, -2.7, 1); trk(13, 2.7, 1);                                                          // vrata iz sodov po štartu
+    for (const u of [47, 56, 65, 74]) trk(u, u === 56 ? -0.86 : -1.25);                         // nagnjeni krožni ovinek: kratka vrsta ob notranji strani vožene črte
+    trk(165, 0.88); trk(172, -1.28); trk(179, 1.28); trk(186, -1.28);                             // slalom v šikani
+    for (const u of [383, 390, 397, 404]) trk(u, u === 397 ? 0.93 : u === 404 ? 0.9 : 1.2);     // desni ovinek: teme
+    for (const u of [473, 483, 493, 503]) trk(u, u === 473 || u === 503 ? -0.86 : -1.25);       // lasnica: ločnica
+    trk(700, -2.5, 1); trk(700, 2.5, 1);                                                        // vrata iz sodov pred ciljno ravnino
 
     /* mesto: samo med križišči (d 20–492), štartna in ciljna črta ter križišča so prosti */
-    for (const d of [24, 164, 272, 416]) { cty(d, -6.5, 1); cty(d, 0, 1); cty(d, 6.5, 1); }     // vrata iz sodov na začetku ulice
-    for (const d of [42, 56, 70, 84, 141, 147, 178, 192, 206, 286, 344, 358, 430, 444, 458]) cty(d, 0);   // sredinska ločnica
+    cty(24, -6.5, 1); cty(24, 0, 1); cty(24, 6.5, 1);                                           // vrata iz sodov na začetku prve ulice
     cty(96, -2.85); cty(96, -0.75);                                                             // vrata pred križiščem
-    cty(232, 0.75); cty(232, 2.85);
     cty(300, 2.85); cty(310, 0.45); cty(320, 2.85); cty(330, 0.45);                             // slalom
     cty(372, 0.75); cty(372, 2.85);
     cty(478, 0.75); cty(478, 2.85);
-    for (const d of [50, 56, 62, 186, 192, 198, 440, 446, 452]) cty(d, 6.1);                    // rob ob parkiranih avtih
     cty(98, 6.3, 2, 0.5); cty(99, 7.2, 3, 0.5); cty(100, 8.1, 2, 0.5);                          // zapora parkirnega pasu pred križiščem
-    cty(228, -6.3, 2, -0.5); cty(229, -7.2, 3, -0.5); cty(230, -8.1, 2, -0.5);
-    cty(373, -6.3, 2, -0.5); cty(374, -7.2, 3, -0.5); cty(375, -8.1, 2, -0.5);
     return L;
   }
 

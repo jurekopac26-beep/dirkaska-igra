@@ -86,13 +86,13 @@
       if (i < 4) skidPair(Math.round(u + 3), 7 + (i % 2) * 3, s, s + rr(-0.3, 0.3), 1);
     });
 
-    /* ---- robovi: izletni pasovi, odtoki, rumeni robniki na temenih, pesek ---- */
+    /* ---- robovi: izletni pasovi, odtoki, nizki betonski robniki na temenih (svetli, največ pet na ovinek), pesek ---- */
     const runoff = (u0, u1, sg, c0, c1) => { for (let u = u0; u < u1; u++) { strip(u, u + 1, sg * HW, sg * (HW + 0.9), Math.floor(u / 3) % 2 ? c0 : c1, 0.012); if (u % 6 === 0) strip(u, u + 0.5, sg * (HW + 0.02), sg * (HW + 0.9), 0xeceee8, 0.016); } };
     const grate = (u, sg) => { strip(u, u + 0.9, sg * (HW + 0.05), sg * (HW + 0.5), 0x4a4f55, 0.014); for (let k = 0; k < 4; k++) strip(u + 0.1 + k * 0.2, u + 0.18 + k * 0.2, sg * (HW + 0.1), sg * (HW + 0.45), 0x24262a, 0.018); };
     const BLUE = [0x2f6fc4, 0x3b82d6], GREEN = [0x3f9a4a, 0x4aa856];
     for (const [u0, u1, sg] of [[2, 16, -1], [133, 159, -1], [165, 179, 1], [185, 217, -1], [225, 255, 1], [258, 297, -1], [412, 436, 1], [555, 582, 1]]) runoff(u0, u1, sg, BLUE[0], BLUE[1]);
     for (const [u0, u1, sg] of [[133, 159, 1], [165, 179, -1], [185, 217, 1], [225, 255, -1], [262, 292, 1]]) for (let u = u0 + 4; u < u1; u += 13) grate(u, sg);
-    for (const [u0, u1, out] of TIGHT) { const um = (u0 + u1) / 2, n = Math.min(4, Math.floor((u1 - u0) / 9)); for (let k = -n; k <= n; k++) { const u = um + k * 2.7 * (1 + kv(um) * out * (HW + 0.72)); pb(solid, F(u, -out * (HW + 0.74)), 0, 0.06, 0, 2.0, 0.15, 0.3, 0xf2c230); } }
+    for (const [u0, u1, out] of TIGHT) { const um = (u0 + u1) / 2, n = Math.min(2, Math.floor((u1 - u0) / 9)); for (let k = -n; k <= n; k++) { const u = um + k * 2.7 * (1 + kv(um) * out * (HW + 0.72)); pb(solid, F(u, -out * (HW + 0.74)), 0, 0.06, 0, 2.0, 0.15, 0.3, 0xd8d5cb); } }
     const EXT = [];   // zasedeni pasovi ob stezi: [u0, u1, stran, do odmika]
     const gravel = (u0, u1, sg, w) => {
       const W = k => 0.9 + w * cl(Math.min((k - u0) / 7, (u1 - k) / 7), 0.12, 1);
@@ -152,7 +152,7 @@
       pb(solid, M, lx, 1.25, lz, 0.08, 2.5, 0.08, 0x8a9096); pb(solid, M, lx - 0.02, 2.15, lz, 0.1, 0.78, 0.78, 0x4a4f55);
       for (let i = 0; i < 4; i++) pb(solid, M, lx - 0.08, 1.97 + (i >> 1) * 0.36, lz + ((i & 1) - 0.5) * 0.36, 0.02, 0.26, 0.26, i === 3 ? 0x4fe07a : 0x7c8189);
       pc(solid, M, W / 2 - 0.35, 0.12, tz * (Dp / 2 + 0.28), 0.09, 0.5, 0xd9342b, 8); pc(solid, M, W / 2 - 0.35, 0.62, tz * (Dp / 2 + 0.28), 0.04, 0.1, 0x4a4f55, 6);
-      [0xffd23f, 0x3ecf6a, 0x35a0ff].forEach((col, i) => { const x = -0.6 + i * 0.6, z = -tz * (Dp / 2 - 0.14); pb(solid, M, x, 1.55, z, 0.04, 1.5, 0.04, 0xcdb48a); pb(solid, M, x + 0.2, 2.08, z, 0.38, 0.3, 0.02, col); });
+      [0x35a0ff].forEach((col, i) => { const x = 0.6 * i, z = -tz * (Dp / 2 - 0.14); pb(solid, M, x, 1.55, z, 0.04, 1.5, 0.04, 0xcdb48a); pb(solid, M, x + 0.2, 2.08, z, 0.38, 0.3, 0.02, col); });
       takeP(u, s, 3);
     };
     for (const [u, s] of [[118, -12.2], [200, 12.2], [322, -12.2], [476, -12.2], [571, -13], [606, 12.2], [700, 12.4]]) hut(u, s);
@@ -168,9 +168,9 @@
       for (let x = -Ls / 2; x <= Ls / 2 + 0.01; x += 2) pb(solid, M, x, 0.55, z0 - 0.12, 0.06, 1.1, 0.06, 0x8a9096); for (const y of [0.6, 1.08]) pb(solid, M, 0, y, z0 - 0.12, Ls, 0.05, 0.05, 0xaeb4bb);
       for (let x = -9; x <= 9; x += 3) takeP(uS + x * 0.6, 15.4, 4.5);
     }
-    const flag = (u, s, col) => { const M = F(u, s); pc(solid, M, 0, 0, 0, 0.05, 6.6, COL.pole, 6); pc(solid, M, 0, 6.6, 0, 0.09, 0.1, 0xf2c230, 6); pb(solid, M, 0.84, 5.95, 0, 1.6, 1.0, 0.03, col, 0.1); takeP(u, s, 0.8); };
-    flag(273.2, 13.6, 0xffd23f); flag(294.6, 13.6, 0x35c8ff); flag(FIN + 3, HW + 2.9, 0xf5f5f0); flag(FIN + 3, -(HW + 2.9), 0xf5f5f0);
-    [0xffd23f, 0x35c8ff, 0xf5f5f0, 0x3ecf6a, 0xff7a3c].forEach((col, i) => flag(262 + i * 8, -(HW + 3.6), col));
+    const flag = (u, s, col) => { takeP(u, s, 0.8); if (!col) return; const M = F(u, s); pc(solid, M, 0, 0, 0, 0.05, 6.6, COL.pole, 6); pc(solid, M, 0, 6.6, 0, 0.09, 0.1, 0xd8dde2, 6); pb(solid, M, 0.84, 5.95, 0, 1.6, 1.0, 0.03, col, 0.1); };   // brez barve: mesto ostane zasedeno, droga ni (manj drogov ob stezi)
+    flag(273.2, 13.6, 0); flag(294.6, 13.6, 0x35c8ff); flag(FIN + 3, HW + 2.9, 0xf5f5f0); flag(FIN + 3, -(HW + 2.9), 0);
+    [0, 0, 0, 0x3ecf6a, 0].forEach((col, i) => flag(262 + i * 8, -(HW + 3.6), col));
 
     const mast = (u, s) => {   // reflektorski drog; glava gleda proti stezi
       const M = F(u, s), tz = -Math.sign(s), H = 12, Mh = M.clone().multiply(mat(0, H + 0.2, tz * 0.2, 1, 1, 1, 0, tz * 0.5, 0));
@@ -195,9 +195,9 @@
 
     const bale = (M, x, z, ry) => { const g = 0.9 + 0.14 * rnd(), Mb = M.clone().multiply(mat(x, 0.45, z, 1, 1, 1, ry || 0)); straw.add(G.box, Mb.clone().multiply(mat(0, 0, 0, 2.0, 0.9, 1.0)), new THREE.Color(g, g * 0.97, g * 0.94)); for (const tx of [-0.5, 0.5]) pb(solid, Mb, tx, 0, 0, 0.03, 0.92, 1.02, 0x2f7fd8); };
     for (const [u, s] of [[384, 13.2], [748, -12.6]]) { const M = F(u, s), tz = -Math.sign(s); bale(M, -1.1, tz * 1.9, 0.03); bale(M, 1.1, tz * 1.9, -0.05); }
-    const kon = (u, s) => { const p = P(u, s); box(solid, p.x, p.y, p.z, 0.42, 0.04, 0.42, COL.orange, rnd()); cyl(solid, p.x, p.y + 0.04, p.z, 0.16, 0.26, COL.orange, 8, 0.66); cyl(solid, p.x, p.y + 0.3, p.z, 0.105, 0.16, COL.white, 8, 0.62); cyl(solid, p.x, p.y + 0.46, p.z, 0.065, 0.2, COL.orange, 8, 0.35); };
-    for (const u of [561.2, 567.8]) for (const s of [HW + 0.9, HW + 2.0]) kon(u, -s);
-    for (let i = 0; i < 4; i++) kon(296.5 + i * 1.3, HW + 1.3 + i * 0.45);
+    const kon = (u, s, ne) => { if (ne) { rnd(); return; } const p = P(u, s); box(solid, p.x, p.y, p.z, 0.42, 0.04, 0.42, COL.orange, rnd()); cyl(solid, p.x, p.y + 0.04, p.z, 0.16, 0.26, COL.orange, 8, 0.66); cyl(solid, p.x, p.y + 0.3, p.z, 0.105, 0.16, COL.white, 8, 0.62); cyl(solid, p.x, p.y + 0.46, p.z, 0.065, 0.2, COL.orange, 8, 0.35); };
+    for (const u of [561.2, 567.8]) for (const s of [HW + 0.9, HW + 2.0]) kon(u, -s, s > HW + 1);
+    for (let i = 0; i < 4; i++) kon(296.5 + i * 1.3, HW + 1.3 + i * 0.45, i > 0);   // od osmih stožcev ostanejo trije
 
     // grmi in nizka drevesa: predvsem na notranji strani ovinkov (kamera je vedno na zunanji), do 16 m od sredine steze
     const bush = (p, k) => { const g = pick(GREENS), n = 2 + Math.floor(rnd() * 2); for (let i = 0; i < n; i++) { const r = rr(0.5, 0.85) * k; blob(solid, p.x + rr(-0.6, 0.6) * k, p.y + r * 0.55, p.z + rr(-0.6, 0.6) * k, r, r * 0.75, r, tint(g, rr(0.85, 1.15)), rnd() * 6); } take(p.x, p.z, 1.2 * k); };
@@ -225,6 +225,47 @@
       const i = LOCI[k] - 16, p = LINE[i], a = hd(i), f = new V3(Math.cos(a), 0, Math.sin(a)), r = new V3(-Math.sin(a), 0, Math.cos(a)), y = (p.y || 0) + 0.05;
       const cn = (df, dr) => new V3(p.x, y, p.z).addScaledVector(f, df * 1.3).addScaledVector(r, dr * 0.95);
       at.quad(cn(-1, -1), cn(-1, 1), cn(1, 1), cn(1, -1), 0xffffff, tile(22 + k), true);
+    }
+
+    /* ---- dodatne podrobnosti površine (lasten generator 51823, da se ostalo ne premakne): drobir gume zunaj idealne linije, umetna trava
+       za robniki, poslikan asfaltni pas, linijski odtoki, grabljen pesek s sledmi koles, betonski zid za jekleno ograjo, črte ob servisni poti.
+       Vse v obstoječih mrežah (tp, ts, temna prevleka): brez novih klicev risanja in brez novih stebričkov. ---- */
+    { const r2 = mulberry(51823), q2 = (a, b) => a + (b - a) * r2();
+      const tq = (u0, u1, a0, a1, col, dy, b0, b1) => tp.quad(P(u0, a0, dy), P(u0, a1, dy), P(u1, b1 == null ? a1 : b1, dy), P(u1, b0 == null ? a0 : b0, dy), col);
+      for (let u = 20; u < FIN + 18; u += 0.4) {                                                   // drobir gume: zunanja stran ovinkov, stran od linije
+        const o = sO(u), k = Math.abs(o) / 2.1; if (k < 0.3 || r2() > k * 0.85) continue;
+        const sg = -Math.sign(o), s = cl(o + sg * q2(3.3, 6.6), -4.75, 4.75), w = q2(0.07, 0.18), l = q2(0.08, 0.22);
+        dq(u, u + l, s, s + w, s, s + w, 3); if (r2() < 0.5) { const s2 = cl(s + q2(-0.5, 0.5), -4.75, 4.75); dq(u + 0.2, u + 0.34, s2, s2 + 0.12, s2, s2 + 0.12, 2); }
+      }
+      for (const [u0, u1, sg] of [[133, 159, -1], [185, 217, -1], [258, 297, -1], [412, 436, 1]]) for (let u = u0; u < u1; u++) {   // umetna trava za modrim pasom
+        tq(u, u + 1, sg * (HW + 0.9), sg * (HW + 1.75), u % 2 ? 0x2f8442 : 0x2a783b, 0.016); if (u % 4 === 0) tq(u, u + 0.06, sg * (HW + 0.9), sg * (HW + 1.75), 0x226633, 0.02);
+      }
+      for (const [u0, u1, sg] of [[165, 179, 1], [225, 255, 1]]) {                                  // poslikan asfaltni pas: sivi asfalt s poševnimi modrimi in belimi polji
+        for (let u = u0; u < u1; u++) tq(u, u + 1, sg * (HW + 0.9), sg * (HW + 1.78), 0x8b9098, 0.014);
+        for (let u = u0 + 0.3, i = 0; u < u1 - 1.2; u += 1.5, i++) tp.quad(P(u, sg * (HW + 0.96), 0.02), P(u + 0.55, sg * (HW + 0.96), 0.02), P(u + 1.15, sg * (HW + 1.72), 0.02), P(u + 0.6, sg * (HW + 1.72), 0.02), i % 2 ? 0xeceee8 : 0x5d9bdc);
+      }
+      for (const [u0, u1, sg] of [[308, 356, -1], [442, 508, -1], [588, 630, 1]]) for (let u = u0; u < u1; u++) {   // linijski odtok v betonskem koritu ob robu
+        tq(u, u + 1, sg * (HW + 0.04), sg * (HW + 0.36), u % 3 ? 0xb9b6ac : 0xaeaba1, 0.02); tq(u, u + 0.92, sg * (HW + 0.17), sg * (HW + 0.23), 0x24262a, 0.024);
+      }
+      for (const [u0, u1, sg, w] of [[515, 550, -1, 5.5], [636, 668, 1, 6], [674, 718, -1, 6.5], [726, 771, 1, 6.5], [779, 799, -1, 6]]) {
+        const W = k => 0.9 + w * cl(Math.min((k - u0) / 7, (u1 - k) / 7), 0.12, 1);
+        for (let o = 1.5; o < w + 0.5; o += 0.62) for (let u = u0; u < u1; u++) {                   // grabljen pesek: brazde vzporedno s stezo
+          if (o > Math.min(W(u), W(u + 1)) - 0.3) continue; tq(u, u + 1, sg * (HW + o), sg * (HW + o + 0.13), (u + Math.round(o * 3)) % 5 ? 0xb5a47c : 0xd8caa4, 0.027);
+        }
+        const n = 2 + Math.floor(r2() * 2);                                                          // sledi koles z asfalta v pesek
+        for (let i = 0; i < n; i++) { const us = Math.round(q2(u0 + 5, u1 - 16)), len = Math.round(q2(7, 12)), e = q2(2.2, Math.min(w, 4.6));
+          for (const g of [-0.75, 0.75]) for (let u = us; u < us + len; u++) { const f = t => { const x = (t - us) / len; return sg * (HW - 1.6 + (e + 1.6) * x * x) + g; }, a = f(u), b = f(u + 1), hw = 0.13;
+            for (let j = 0; j < (Math.abs(a) > HW + 0.9 ? 3 : 2); j++) dk.quad(P(u, a - hw, 0.036), P(u, a + hw, 0.036), P(u + 1, b + hw, 0.036), P(u + 1, b - hw, 0.036), D); } }
+        if (u0 === 515 || u0 === 636 || u0 === 726) for (let u = u0 + 1; u < u1 - 1; u++) {   // betonski zid za jekleno ograjo (dve plasti varovanja)
+          const s0 = sg * (HW + W(u) + 1.55), s1 = sg * (HW + W(u + 1) + 1.55), a = P(u, s0), b = P(u + 1, s1), a2 = P(u, s0 + sg * 0.3), b2 = P(u + 1, s1 + sg * 0.3), cc = u % 3 ? 0xc9c6bc : 0xbcb9ae;
+          ts.quad(up(a, -0.05), up(b, -0.05), up(b, 0.95), up(a, 0.95), cc, null, true); ts.quad(up(a, 0.95), up(b, 0.95), up(b2, 0.95), up(a2, 0.95), 0xd6d3c9, null, true);
+          if (u % 3 === 0) ts.quad(up(a, -0.05), up(P(u + 0.05, s0), -0.05), up(P(u + 0.05, s0), 0.95), up(a, 0.95), 0x8e8b84, null, true);
+        }
+      }
+      { const u0 = 562, u1 = 567;                                                                    // servisna pot: prekinjena robna črta čez uvoz in zaporna polja
+        for (let u = u0 - 3; u < u1 + 3; u += 1.5) tq(u, u + 0.8, -(HW + 0.1), -(HW + 0.26), 0xf2f2ec, 0.032);
+        for (let i = 0; i < 5; i++) tp.quad(P(u0 + 0.5 + i * 0.85, -(HW + 2.2), 0.032), P(u0 + 0.85 + i * 0.85, -(HW + 2.2), 0.032), P(u0 + 1.35 + i * 0.85, -(HW + 3.4), 0.032), P(u0 + 1.0 + i * 0.85, -(HW + 3.4), 0.032), 0xe6e8e2);
+      }
     }
 
     scene.add(dk.mesh(new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.15, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), false, false));

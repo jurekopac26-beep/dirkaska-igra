@@ -45,17 +45,17 @@
   }
 
   /* --- svetloba: preslikava tonov in videz (samo v maketi) --- */
-  /* Videz (`&videz=a|b|c`): a = filmska preslikava, osvetlitev 0,92 (prva izvedba, bleda); b = brez filmske preslikave
-     (linearno, kot igra), nova smer sonca, redkejša meglica: privzeto, ker so avto, robniki in stebrički po nasičenosti in
-     svetlosti najbližje prejšnjim slikam in mesto ni temnejše; c = filmska preslikava z višjo osvetlitvijo, belo točko na 1
-     ter popravkom kontrasta, senc in nasičenosti. `&vz=osvetlitev,nebo,sonce,nasičenost,sence,kontrast,belina` je samo za umerjanje. */
+  /* Videz (`&videz=a|b|c`): a = filmska preslikava (ACES), osvetlitev 0,92, svoje luči in meglica: privzeto, ker ga je uporabnik
+     izbral s primerjave `slike/prej-potem/videz.jpg` (barve so namenoma bolj umirjene, tega ne popravljamo); b = brez filmske
+     preslikave (linearno, kot igra), nova smer sonca, redkejša meglica; c = filmska preslikava z višjo osvetlitvijo, belo točko
+     na 1 ter popravkom kontrasta, senc in nasičenosti. `&vz=osvetlitev,nebo,sonce,nasičenost,sence,kontrast,belina` je samo za umerjanje. */
   const VQ = new URLSearchParams(location.search), VZ = (VQ.get('vz') || '').split(',').map(parseFloat);
   const VIDEZI = {
     a: { tm: 'aces', exp: 0.92, bg: 0xc4d3de, fog: [0xc6d4de, 42, 430], hemi: [0xcfe0ff, 0x8d8672, 0.62], sun: [0xfff0d0, 1.22], gar: 0.55, sat: 1, lift: 0, con: 1, ws: 1 },
     b: { tm: 'lin', exp: 1.0, bg: 0xb4cde4, fog: [0xb8cee0, 110, 620], hemi: [0xd8e8ff, 0x8f8a78, 0.95], sun: [0xfff1d6, 0.95], gar: 0.55, sat: 1, lift: 0, con: 1, ws: 1 },
     c: { tm: 'film', exp: 1.10, bg: 0xb9cfe2, fog: [0xbcd0e0, 80, 560], hemi: [0xd4e4ff, 0x8f8a78, 0.78], sun: [0xfff0d2, 1.08], gar: 0.55, sat: 1.12, lift: 0.6, con: 1.65, ws: 1.22 }
   };
-  R.PRIVZETI_VIDEZ = 'b';
+  R.PRIVZETI_VIDEZ = 'a';
   R.videz = (VQ.get('videz') || R.PRIVZETI_VIDEZ).toLowerCase(); if (!VIDEZI[R.videz]) R.videz = R.PRIVZETI_VIDEZ;
   const LK = R.look = VIDEZI[R.videz];
   if (VZ[0] > 0) LK.exp = VZ[0]; if (VZ[1] > 0) LK.hemi[2] = VZ[1]; if (VZ[2] > 0) LK.sun[1] = VZ[2]; if (VZ[3] > 0) LK.sat = VZ[3]; if (VZ[4] >= 0) LK.lift = VZ[4]; if (VZ[5] > 0) LK.con = VZ[5]; if (VZ[6] > 0) LK.ws = VZ[6];

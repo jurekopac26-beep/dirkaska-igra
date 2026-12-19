@@ -234,7 +234,7 @@
         nums.add(g, mat(cx + Math.cos(a1) * (CL.r1 - 0.6), 0.022, cz + Math.sin(a1) * (CL.r1 - 0.6), 1.5, 1, 0.75, -a1 + PI / 2), 0xffffff);
         bays.push({ x: cx + Math.cos(a1) * (rm + 0.25), z: cz + Math.sin(a1) * (rm + 0.25), a: a1 + PI, kind: 'leaf', len: CL.r1 - CL.r0 });
       }
-      for (let k = 0; k < 10; k++) { const a = k / 10 * 6.283; bollard(cx + Math.cos(a) * (CL.rI + 0.35), cz + Math.sin(a) * (CL.rI + 0.35), k % 2 ? 0xf2c230 : 0xf5f5f0); }
+      for (let k = 0; k < 3; k++) { const a = (k + 0.25) / 3 * 6.283; bollard(cx + Math.cos(a) * (CL.rI + 0.35), cz + Math.sin(a) * (CL.rI + 0.35), 0xe4e7ea); }   // samo trije svetli količki (prej deset, pol rumenih)
     }
     { // sredina križišča: krožna oznaka in usmerjevalne črte
       const r1 = new THREE.RingGeometry(1.5, 1.75, 40).rotateX(-PI / 2); paint.add(r1, mat(CL.x, 0.02, CL.z, 1, 1, 1), COL.line);
@@ -243,7 +243,7 @@
     }
 
     /* --- polnilnice --- */
-    { const [x0] = SEGS[EV.seg]; for (let i = 0; i < EV.n; i += 2) { const x = x0 + (EV.i0 + i + 1) * BAY, z = -AW / 2 - DEEP + 0.25; box(solid, x, 0, z, 0.7, 0.12, 0.5, COL.concrete); box(solid, x, 0.12, z, 0.42, 1.45, 0.3, 0xf2f4f6); box(solid, x, 1.57, z, 0.46, 0.12, 0.34, 0x25c9a0); box(solid, x, 0.95, z + 0.16, 0.26, 0.34, 0.03, 0x2b3a44); box(solid, x - 0.27, 0.7, z + 0.05, 0.1, 0.5, 0.14, 0x3a4650); box(solid, x + 0.27, 0.7, z + 0.05, 0.1, 0.5, 0.14, 0x3a4650); box(solid, x, 1.24, z + 0.16, 0.2, 0.1, 0.03, 0x7fe3ff); cyl(solid, x - 0.34, 0.12, z + 0.2, 0.025, 0.72, 0x2b3a44, 6); cyl(solid, x + 0.34, 0.12, z + 0.2, 0.025, 0.72, 0x2b3a44, 6); box(solid, x, 1.69, z, 0.62, 0.03, 0.52, 0xe8ecef); rect(fill, x - BAY / 2, z + 0.4 + DEEP / 2, BAY - 0.3, DEEP - 0.6, 0x6fd8a8); rect(fill, x + BAY / 2, z + 0.4 + DEEP / 2, BAY - 0.3, DEEP - 0.6, 0x6fd8a8); bollard(x - 0.75, z + 0.55, 0x35b56f); bollard(x + 0.75, z + 0.55, 0x35b56f); } sign(['arrow', -PI / 2], x0 - 1, -AW / 2 - 0.6, PI, 2.3, 0.8); }
+    { const [x0] = SEGS[EV.seg]; for (let i = 0; i < EV.n; i += 2) { const x = x0 + (EV.i0 + i + 1) * BAY, z = -AW / 2 - DEEP + 0.25; box(solid, x, 0, z, 0.7, 0.12, 0.5, COL.concrete); box(solid, x, 0.12, z, 0.42, 1.45, 0.3, 0xf2f4f6); box(solid, x, 1.57, z, 0.46, 0.12, 0.34, 0x25c9a0); box(solid, x, 0.95, z + 0.16, 0.26, 0.34, 0.03, 0x2b3a44); box(solid, x - 0.27, 0.7, z + 0.05, 0.1, 0.5, 0.14, 0x3a4650); box(solid, x + 0.27, 0.7, z + 0.05, 0.1, 0.5, 0.14, 0x3a4650); box(solid, x, 1.24, z + 0.16, 0.2, 0.1, 0.03, 0x7fe3ff); cyl(solid, x - 0.34, 0.12, z + 0.2, 0.025, 0.72, 0x2b3a44, 6); cyl(solid, x + 0.34, 0.12, z + 0.2, 0.025, 0.72, 0x2b3a44, 6); box(solid, x, 1.69, z, 0.62, 0.03, 0.52, 0xe8ecef); rect(fill, x - BAY / 2, z + 0.4 + DEEP / 2, BAY - 0.3, DEEP - 0.6, 0x6fd8a8); rect(fill, x + BAY / 2, z + 0.4 + DEEP / 2, BAY - 0.3, DEEP - 0.6, 0x6fd8a8); } sign(['arrow', -PI / 2], x0 - 1, -AW / 2 - 0.6, PI, 2.3, 0.8); }
 
     /* --- nadstrešnice z nakupovalnimi vozički, prosti vozički --- */
     function trolley(x, z, a, col) { const c = Math.cos(a), s = Math.sin(a); box(solid, x, 0.42, z, 0.86, 0.5, 0.52, COL.steel, -a); box(solid, x, 0.36, z, 0.8, 0.06, 0.46, 0x9aa1a8, -a); box(solid, x - c * 0.5, 0.98, z - s * 0.5, 0.07, 0.07, 0.56, col, -a); box(solid, x, 0.1, z, 0.9, 0.06, 0.4, 0x8a9198, -a); for (const [dx, dz] of [[-0.36, -0.2], [-0.36, 0.2], [0.36, -0.17], [0.36, 0.17]]) box(solid, x + c * dx - s * dz, 0, z + s * dx + c * dz, 0.11, 0.11, 0.04, 0x4a5058, -a); box(solid, x - c * 0.42, 0.9, z - s * 0.42, 0.04, 0.12, 0.5, COL.steel, -a); box(solid, x - c * 0.3, 0.62, z - s * 0.3, 0.03, 0.3, 0.44, tint(col, 1.1), -a); box(solid, x + c * 0.43, 0.5, z + s * 0.43, 0.03, 0.4, 0.44, 0xdfe3e6, -a); }
@@ -311,13 +311,14 @@
       box(solid, 46, 4.2, zf - 3, 40, 0.5, 6.4, 0xf2762a); for (const x of [28, 46, 64]) box(solid, x, 0, zf - 5.6, 0.4, 4.2, 0.4, 0xe6e9ec);
       for (const [x, c] of [[-14, 0x2f8fe2], [10, 0xf2c230], [82, 0x35b56f], [106, 0xe2552b]]) box(solid, x, 5.2, zf - 0.2, 12, 2.2, 0.3, c);   // barvne table brez besedila
       for (let x = x0 + 8; x < x1 - 4; x += 17) { box(solid, x, 9, zf + 9 + (x % 3) * 4, 3.2, 1.3, 2.4, 0xb9bfc5); box(solid, x + 6, 9, zf + 22, 2.2, 0.9, 2.2, 0xaab1b8); }
-      for (let x = -36; x < 130; x += 4.2) bollard(x, 43.2, 0xd8dde2); for (let x = -30; x < 128; x += 13) { box(solid, x, 0.03, 47.5, 2.6, 0.5, 2.6, 0xb7aa98); if (Math.abs(x - 46) > 16) tree(x, 47.5, 0.8, 0.5); else shrub(x, 47.5, 1.2, 0.5); }
+      for (let x = -36; x < 130; x += 12.6) bollard(x, 43.2, 0xd8dde2); for (let x = -30; x < 128; x += 13) { box(solid, x, 0.03, 47.5, 2.6, 0.5, 2.6, 0xb7aa98); if (Math.abs(x - 46) > 16) tree(x, 47.5, 0.8, 0.5); else shrub(x, 47.5, 1.2, 0.5); }
       sign('P', 4, 43.4, -PI / 2, 2.6, 1.0); }
     /* --- okolica: drevje in grmi zunaj ograj --- */
     for (let i = 0; i < 70; i++) { const x = rr(-290, 190), z = rnd() < 0.5 ? rr(-176, -140) : rr(92, 130); if (window.Steza.near(x, z, 16) || window.Mesto.zone(x, z)) continue; tree(x, z, rr(1.1, 1.7)); }
     for (let z = -40; z < 44; z += 9) { tree(154 + rr(0, 5), z, rr(1, 1.4)); tree(-74 - rr(0, 5), Math.max(z, -16), rr(1, 1.4)); }
 
     if (window.Realizem.predmeti) window.Realizem.predmeti(ctx, steza);   // dodatki po vzoru prog igre (predmeti.js), pred izdelavo mrež
+    if (window.Okolje) window.Okolje.build(ctx, steza);   // okolje ob stezi in robu parkirišča (okolje.js): lastne mreže po celicah
     /* --- mreže --- */
     { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(fenceG.p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(fenceG.u, 2)); const m = new THREE.Mesh(g, fenceMat); m.frustumCulled = false; scene.add(m); }
     const solidMesh = solid.mesh(RZ.grain(new THREE.MeshLambertMaterial({ vertexColors: true })), true, true); scene.add(solidMesh);

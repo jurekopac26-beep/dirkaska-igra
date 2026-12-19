@@ -410,7 +410,7 @@
         const p = at(22 * i + 3 + rr(0, 1.5), pick([-4.95, -1.65, 1.65, 4.95]) + rr(-0.5, 0.5)); if (i) disc(paint, p.x, p.z, 0.4, 0x383b40, 0.021); }
       if (dead) {   // slepi konec: ploščad, robnik, stebrički, zaključna vrsta hiš
         rbL(flatP, at, len, len + SW, -HW, HW); const c0 = at(len - 3, 0); vq(at(len, -HW), at(len, HW), 0, KH, KERB, c0.x, c0.z); rb(fill, at, len, len + 0.3, -HW, HW, KTOP, KH + 0.006, 30);
-        put(len, () => { for (let t = -6; t <= 6; t += 3) { const p = at(len + 0.9, t); cyl(solid, p.x, KH, p.z, 0.09, 0.85, 0x6b7279, 6); } const q = at(len + 2.6, 0); furn(q, 1, 2); tree(at(len + 2.6, -5).x, at(len + 2.6, -5).z, 0.85); tree(at(len + 2.6, 5).x, at(len + 2.6, 5).z, 0.85); });
+        put(len, () => { for (let t = -6; t <= 6; t += 6) { const p = at(len + 0.9, t); cyl(solid, p.x, KH, p.z, 0.09, 0.85, 0x6b7279, 6); } const q = at(len + 2.6, 0); furn(q, 1, 2); tree(at(len + 2.6, -5).x, at(len + 2.6, -5).z, 0.85); tree(at(len + 2.6, 5).x, at(len + 2.6, 5).z, 0.85); });
         rowS((s, t) => at(len + SW - (t + HJ), s - 24), -1, 0, 48, { lod: 1, len: 1e9, ps: len + ext }, put);
       }
       for (const r of o.rows) rowS(at, r[0], r[1], r[2], Object.assign({ lod: o.lod, len, j1: o.j1 }, r[3] || {}), put);
