@@ -208,7 +208,7 @@
     // its colour; Garage3D.carCanvas: once per car, both views in one go, kept for the last cars), left from its side with the wind over
     // its own outline and the rings under its wheels, right from above with its driven wheels green. No new geometry: all in the screen's
     // canvas. Classic: the same car as a blue outline picture)
-    const PIC = 540, CW = 1600, UW = 600, CARS = new Map(), LV = { yaw: 0.8, high: 0.62, dist: 0.7, fit: 0.8 };
+    const PIC = 540, CW = 1600, UW = 600, CARS = new Map(), LV = { yaw: 0.6, high: 0.45, dist: 0.85, fit: 0.74 };
     const carKeyOf = (c) => Garage3D.carKey(c.spec) + '|' + drvOf();
     function carPics() {
       const c = Garage3D.cur; if (!c || !c.spec || !Garage3D.carCanvas) return null;
@@ -234,14 +234,14 @@
       // (P848: by the plan. Right: a bright grid running away up the picture, the car's underbody upright in the middle; left: the floor's
       // grid to the horizon, the rings on the floor round each wheel as the picture sees them (the car's own shot gives them))
       const ox = i ? (CW - c.width) / 2 : 0, cw = c.width, ch = c.height;
-      g.strokeStyle = 'rgba(70,150,240,' + (i ? 0.5 : 0.22) + ')'; g.lineWidth = 2; g.beginPath();
+      g.strokeStyle = 'rgba(70,150,240,' + (i ? 0.5 : k ? 0.22 : 0.32) + ')'; g.lineWidth = 2; g.beginPath();
       if (i) { for (let n = -12; n <= 12; n++) { g.moveTo(CW / 2 + n * 74, 0); g.lineTo(CW / 2 + n * 92, PIC); } for (let n = 0; n < 9; n++) { const Y = 14 + (PIC - 14) * Math.pow(n / 8, 1.12); g.moveTo(0, Y); g.lineTo(CW, Y); } }
       else { const hz = 150; for (let n = -14; n <= 14; n++) { g.moveTo(CW / 2 + n * 60, hz); g.lineTo(CW / 2 + n * 330, PIC); } for (let n = 0; n < 9; n++) { const Y = hz + (PIC - hz) * Math.pow(n / 8, 1.8); g.moveTo(0, Y); g.lineTo(CW, Y); } }
       g.stroke();
       const GREEN = '#7dff3a', ws = c.wheels || [];
       const ring = (w, col, a) => { if (!w.ring) return; g.save(); g.shadowColor = col; g.shadowBlur = 26; g.strokeStyle = col; g.fillStyle = col; g.lineJoin = 'round';
         const path = (m) => { g.beginPath(); w.ring.forEach((q, n) => { const X = w.x + (q[0] - w.x) * m, Y = w.y + (q[1] - w.y) * m; n ? g.lineTo(X, Y) : g.moveTo(X, Y); }); g.closePath(); };
-        g.globalAlpha = a * 0.16; path(1.5); g.fill(); g.globalAlpha = a; g.lineWidth = 9; path(1.5); g.stroke(); g.lineWidth = 4; g.globalAlpha = a * 0.8; path(1.1); g.stroke(); g.restore(); };
+        g.globalAlpha = a * (k ? 0.16 : 0.3); path(1.5); g.fill(); g.globalAlpha = a; g.lineWidth = k ? 9 : 12; path(1.5); g.stroke(); g.lineWidth = 4; g.globalAlpha = a * 0.8; path(1.1); g.stroke(); g.restore(); };
       if (!i && k) for (const w of ws) ring(w, '#3df0c0', 0.95);   // (the grip: under each wheel)
       if (!i && !k) for (const w of ws) ring(w, GREEN, 1);   // (3D, 19. 12. po planu: a glowing green ring round each wheel)
       if (i) {   // (from below: the light of what drives it on the ground round it)
@@ -255,7 +255,7 @@
         g.save(); g.globalCompositeOperation = 'destination-over'; g.fillStyle = bg; g.fillRect(0, 0, CW, PIC); g.restore();
         g.save(); g.globalAlpha = i ? 0.55 : 0.3; g.drawImage(c, ox, 0, cw, ch); g.restore();
       } else {   // (3D, 19. 12. po planu, zaslon-*.webp: the car in its own colours and shading; left its mirror faintly on the floor, right its driven wheels green)
-        if (!i && ws.length) { const fl = Math.max(...ws.map(w => w.y + w.r)); g.save(); g.beginPath(); g.rect(0, fl, CW, PIC - fl); g.clip(); g.globalAlpha = 0.16;
+        if (!i && ws.length) { const fl = Math.max(...ws.map(w => w.y + w.r)); g.save(); g.beginPath(); g.rect(0, fl, CW, PIC - fl); g.clip(); g.globalAlpha = 0.28;
           g.translate(0, 2 * fl); g.scale(1, -1); g.drawImage(c, ox, 0, cw, ch); g.restore(); }
         g.drawImage(c, ox, 0, cw, ch);
         if (i) { const on = ws.filter(w => drv === 'vsi' || (drv === 'spredaj') === w.front); g.save(); g.fillStyle = GREEN; g.shadowColor = GREEN; g.shadowBlur = 24;
@@ -269,11 +269,14 @@
         for (let q = n - 1; q >= 0; q--) env[q] = Math.min(env[q], env[q + 1] + 5);    // (behind it the air comes down slowly)
         for (let q = 1; q <= n; q++) env[q] = Math.min(env[q], env[q - 1] + 16);       // (before it it rises quickly)
         const avg = (a, h) => a.map((_, q) => { let t = 0, m = 0; for (let j = -h; j <= h; j++) { const wg = h + 1 - Math.abs(j); t += a[Math.max(0, Math.min(n, q + j))] * wg; m += wg; } return t / m; });
+        // (19. 12., točka 6 »veter«, po planu zaslon-levo.webp: twelve lines across the whole picture, from high on the left down to the
+        // right; the upper six ride over its roof, the lower six run along its side through it, fainter over the car)
         g.save(); g.lineCap = 'round'; g.lineJoin = 'round'; g.shadowColor = '#7fd0ff'; g.shadowBlur = 16;
-        for (let l = 0; l < 7; l++) { const off = 16 + l * 22, base = 300 - l * 38, wob = (l * 37 % 11) / 11, ys = [];
-          for (let q = 0; q <= n; q++) ys.push(Math.max(8, Math.min(base, env[q] - off) + Math.sin(q * 0.11 + l * 1.7) * (2 + wob * 4)));
-          const sm = avg(ys, 5 + l);
-          g.strokeStyle = 'rgba(' + (l % 3 ? '150,215,255' : '235,246,255') + ',' + (0.85 - l * 0.07) + ')'; g.lineWidth = l % 3 ? 4 : 6; g.beginPath();
+        for (let l = 0; l < 12; l++) { const up = l < 6, a0 = 20 + (l * 7 % 12) * 26, a1 = 110 + (l * 5 % 12) * 28, off = up ? 10 + (5 - l) * 20 : 0, wob = (l * 37 % 11) / 11, ys = [];
+          for (let q = 0; q <= n; q++) { const t = q / n, b = a0 + (a1 - a0) * t + Math.sin(t * (3 + wob * 3) + l * 1.3) * (10 + wob * 16);
+            ys.push(Math.max(8, Math.min(PIC - 12, up ? Math.min(b, env[q] - off) : b))); }
+          const sm = avg(ys, 5 + (l % 6));
+          g.globalAlpha = up ? 1 : 0.55; g.strokeStyle = 'rgba(' + (l % 3 ? '150,215,255' : '235,246,255') + ',' + (0.9 - (l % 6) * 0.08) + ')'; g.lineWidth = l % 3 ? 5 : 8; g.beginPath();
           for (let q = 0; q <= n; q++) { const X = q * CW / n; q ? g.lineTo(X, sm[q]) : g.moveTo(X, sm[q]); }
           g.stroke(); }
         g.restore();
