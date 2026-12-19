@@ -30,7 +30,7 @@ Stanje 4. 12. 2026 (`main` `69ea2be`, odprti PR ta dan); cilj 5. 12. znižan s 5
 |---|---|---|---|
 | #1316 | DIHUR 90, SKOBEC 98, SVIZEC 02 | reli | ni osnutek; O-1-29: na `main` po #1328 in zbirki prog; CI v vrsti |
 | #1502 | SOVA 55 | klasika | osnutek, brez sporov, CI zelen |
-| #1302 | HUDOURNIK 26, KRAGULJ 18, SRŠEN 3 | dirkalni | osnutek, brez sporov, CI zelen |
+| #1302 | HUDOURNIK 26, SRŠEN 3 | dirkalni | 14. 12.: spojen `main`, KRAGULJ 18 odstranjen (id ima reli KRAGULJ 98) |
 | #1501 | MROŽ E | elektricni | osnutek, CI preklican |
 | #1293 | VOLK RS | sportni | osnutek, CI preklican |
 | #1278 | JAZBEC R | sportni | ni osnutek, CI preklican / v vrsti |
