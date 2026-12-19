@@ -2131,3 +2131,5 @@ path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; 
 .kv-card.n1.rw .kv-car { display: none; }
 /* (19. 12., the user) cars a little lower, no »izberi … avte« pill on these cards (the picker stays on click) */
 .kv-card.n1.rw .kv-avt { display: none; }
+/* (19. 12., the user) no lock square top right on a locked card (the button below says it) */
+.kv-card.n1.lkd .kv-tro { display: none; }
