@@ -16,7 +16,7 @@ const World = (function () {
        LOD.count(n)        — a decorative instance/scatter count, thinned on the lower tiers (on top of opts.density)
        LOD.dens            — the same thinning factor, to fold into a builder's own `dens`
      DETAIL maps a category to the lowest tier at which it is still drawn (absent = always). Tuned per builder in later steps. */
-  const DETAIL = { boulders: 1, marineFog: 2, animals: 1, boats: 1, extraTrees: 1, farProps: 1 };
+  const DETAIL = { grbine: 1, boulders: 1, marineFog: 2, animals: 1, boats: 1, extraTrees: 1, farProps: 1 };
   function makeLOD(tier) {
     const T = tier == null ? 2 : (tier | 0);
     const densMul = T >= 2 ? 1 : T === 1 ? 0.72 : 0.45;   // SREDNJA / NIZKA thin the decoration
@@ -3996,10 +3996,20 @@ const World = (function () {
     mat.customProgramCacheKey = () => 'tuftWind';
     return mat;
   }
+  // the grass's bumps (grbine): their height, shared by the strip (grbine), the clumps and flowers on it (verge: stood on top, not buried) and the cars' bodies (Render)
+  const GRB = {
+    A: 0.3,   // the highest bump, m
+    on: () => typeof location !== 'undefined' && !/[?&]grbine=0/.test(location.search) && !!T.def && !T.def.test && !T.def.pending && !T.def.ice && LOD.draw('grbine'),   // (every track but the frozen ones and the ice ring between snow banks (def.ice: no grass there), from SREDNJA up: NIZKA keeps the phone budget; ?grbine=0: without)
+    vn(x, z) { const i = Math.floor(x), j = Math.floor(z), fx = x - i, fz = z - j, sx = fx * fx * (3 - 2 * fx), sz = fz * fz * (3 - 2 * fz);
+      return lerp(lerp(crH(i, j, 51), crH(i + 1, j, 51), sx), lerp(crH(i, j + 1, 51), crH(i + 1, j + 1, 51), sx), sz); },
+    bump: (x, z) => { const n = GRB.vn(x / 1.1, z / 1.1) * 0.65 + GRB.vn(x / 0.4 + 7.3, z / 0.4 + 3.1) * 0.35; return clamp((n - 0.22) / 0.56, 0, 1); },
+    fade: (e) => clamp((e - 0.4) / 0.5, 0, 1) * clamp((3.6 - e) / 0.6, 0, 1),   // (e: m past the asphalt's edge; the strip 0.4-3.6 m)
+    h: (x, z, e) => { const f = GRB.fade(e); return f > 0 ? GRB.A * GRB.bump(x, z) * f : 0; },
+  };
   function verge(o) {
     if (T.open || ['city', 'monaco', 'newcastle'].includes(THEME)) return;
     const mat = tuftWindMat(o.dyn.wind || (o.dyn.wind = { value: 0 }));
-    const tu = new IChunks(tuftGeo(false), mat, 160), fl = new IChunks(tuftGeo(true), mat, 160), q = {}, gH = o.groundH;
+    const tu = new IChunks(tuftGeo(false), mat, 160), fl = new IChunks(tuftGeo(true), mat, 160), q = {}, gH = o.groundH, grb = GRB.on();
     // the lawn's colour under a clump: the ground mesh's vertex colour there (the default builder's grid) or the corridor builder's, times the grass picture's
     let gm = null; o.root.traverse(m => { if (!gm && m.isMesh && m.material && !Array.isArray(m.material) && m.material.userData.grassLook) gm = m.material; });
     const avg = texAvg(gm && gm.map), mc = gm ? gm.color : { r: 1, g: 1, b: 1 }, G = o.gGrid, gc = o.ground && o.ground.geometry && o.ground.geometry.attributes.color, TL = o.lawn || LAWN[THEME] || [1, 1, 1];   // (a corridor builder's ground is a group: its lawn TL)
@@ -4019,13 +4029,128 @@ const World = (function () {
       if (d1 < d0 + 0.3) continue;
       const d = d0 + (d1 - d0) * Math.pow(crH(s, side, 6), 1.6), x = T.px[i] + T.nx[i] * d * side, z = T.pz[i] + T.nz[i] * d * side;
       if (T.surface(T.query(x, z, i, q)) !== 2 || pitRoadAt(x, z, 1) || (ck && onRoad(x, z))) continue;   // (on the grass only: not on the gravel, the run-off, the paths; its blades not over the pit road's junctions or an access road's strip)
-      const y = (gH ? gH(x, z) : (T.hasElev && T.hy ? T.hy[i] : 0)) - 0.02, u = crH(x, z, 7), g = 0.9 + 0.2 * crH(x, z, 8), lc = lawn(x, z);
+      const y = (gH ? gH(x, z) : (T.hasElev && T.hy ? T.hy[i] : 0)) - 0.02 + (grb ? 0.05 + GRB.h(x, z, d - T.w) : 0), u = crH(x, z, 7), g = 0.9 + 0.2 * crH(x, z, 8), lc = lawn(x, z);
       tu.add(x, y, z, u * 26, 0.9 + 0.8 * crH(x, z, 9), 0.34 + 0.3 * crH(x, z, 10), [lc[0] * g, lc[1] * g, lc[2] * g]);
-      if (u < 0.2) { const f = 0.85 + 0.15 * crH(x, z, 11); fl.add(x + 0.2, y, z - 0.1, u * 41, 0.8 + 0.3 * crH(x, z, 12), 0.5 + 0.2 * crH(x, z, 13), [f, f, f]); }
+      if (u < 0.2) { const f = 0.85 + 0.15 * crH(x, z, 11); fl.add(x + 0.2, y + (grb ? GRB.h(x + 0.2, z - 0.1, d - T.w) - GRB.h(x, z, d - T.w) : 0), z - 0.1, u * 41, 0.8 + 0.3 * crH(x, z, 12), 0.5 + 0.2 * crH(x, z, 13), [f, f, f]); }
     }
     const grp = new THREE.Group(); grp.name = 'verge'; o.root.add(grp);
     const n1 = tu.addTo(grp, false); grp.traverse(m => { if (m.isInstancedMesh && m.instanceColor) m.instanceColor.ground = true; });   // (the seasons paint the clumps as grass: straw in the autumn, not red leaves)
     o.nTufts = n1 + fl.addTo(grp, false);
+  }
+  // the bumps in the grass by the asphalt's edge, 0.4-3.6 m past it, on every track but the frozen ones (?grbine=0: without), in pieces of 160 m;
+  // the look only (the physics drives on its own ground, not on this layer)
+  function grbine(o) {
+    if (!GRB.on()) { globalThis.GRBINE = null; return; } GRB.w = T.w; globalThis.GRBINE = GRB;   // (the cars' bodies ride the same bumps: Render, carPose)
+    let gm = null; o.root.traverse(m => { if (!gm && m.isMesh && m.material && !Array.isArray(m.material) && m.material.userData.grassLook) gm = m.material; });
+    if (!gm) return;
+    const gH = o.groundH, q = {}, L = T.len, ds = 0.5, dd = 0.25, a0 = 0.4, a1 = 3.6, nl = Math.round((a1 - a0) / dd), CH = 160;
+    const bump = GRB.bump;
+    const grp = new THREE.Group(); grp.name = 'grbine';
+    const SH = new Map(), shk = (x, z) => Math.floor(x) * 73856093 ^ Math.floor(z) * 19349663;   // (the grass strips that lie over the ground by the road: their vertices' heights, by the metre)
+    o.root.updateMatrixWorld(true); const vv = new THREE.Vector3();
+    o.root.traverse(m => { if (!m.isMesh || m.isInstancedMesh || m === o.ground || !m.material || Array.isArray(m.material) || !m.material.userData.grassLook) return; const pa = m.geometry.attributes.position;
+      for (let k = 0; k < pa.count; k++) { vv.fromBufferAttribute(pa, k).applyMatrix4(m.matrixWorld); const kk = shk(vv.x, vv.z); let a = SH.get(kk); if (!a) SH.set(kk, a = []); a.push(vv.x, vv.y, vv.z); } });
+    const sH = (x, z, fb) => { let mx = -1e9; for (let dx = -2; dx <= 2; dx++) for (let dz = -2; dz <= 2; dz++) { const a = SH.get(shk(x + dx, z + dz)); if (!a) continue;
+        for (let t = 0; t < a.length; t += 3) { const d = Math.hypot(a[t] - x, a[t + 2] - z); if (d < 2.0 && a[t + 1] > mx) mx = a[t + 1]; } } return Math.max(fb, mx); };
+    for (const side of [-1, 1]) {
+      const ns = Math.floor(L / ds), W = nl + 1, P = new Float32Array((ns + 1) * W * 3), UV = new Float32Array((ns + 1) * W * 2), C = new Float32Array((ns + 1) * W * 3), ok = new Uint8Array((ns + 1) * W);
+      const gc = o.ground && o.ground.geometry && o.ground.geometry.attributes.color, G = o.gGrid;
+      const gp = o.ground && o.ground.geometry && o.ground.geometry.attributes.position;
+      const mH = (x, z, fb) => { if (!G || !gp) return fb; const fx = (x - G.x0) / G.cell, fz = (z - G.z0) / G.cell, i0 = clamp(Math.floor(fx), 0, G.nx - 1), j0 = clamp(Math.floor(fz), 0, G.nz - 1), u = clamp(fx - i0, 0, 1), v = clamp(fz - j0, 0, 1), Y = (ii, jj) => gp.array[(jj * (G.nx + 1) + ii) * 3 + 1];
+        return Math.max(fb, lerp(lerp(Y(i0, j0), Y(i0 + 1, j0), u), lerp(Y(i0, j0 + 1), Y(i0 + 1, j0 + 1), u), v)); };
+      for (let a = 0; a <= ns; a++) { const s = (a * ds) % L, i = T.idx(s);
+        for (let b = 0; b <= nl; b++) { const d = T.w + a0 + b * dd, x = T.px[i] + T.nx[i] * d * side, z = T.pz[i] + T.nz[i] * d * side, k = a * W + b;
+          ok[k] = T.surface(T.query(x, z, i, q)) === 2 && !pitRoadAt(x, z, 0.5) ? 1 : 0;
+          P[k * 3] = x; P[k * 3 + 2] = z; P[k * 3 + 1] = sH(x, z, mH(x, z, gH ? gH(x, z) : (T.hasElev && T.hy ? T.hy[i] : 0)));
+          UV[k * 2] = x / 14; UV[k * 2 + 1] = -z / 14;
+          let r = 1, g = 1, bl = 1; if (G && gc) { const ii = clamp(Math.round((x - G.x0) / G.cell), 0, G.nx), jj = clamp(Math.round((z - G.z0) / G.cell), 0, G.nz), kk = (jj * (G.nx + 1) + ii) * 3; r = gc.array[kk]; g = gc.array[kk + 1]; bl = gc.array[kk + 2]; }
+          C[k * 3] = r; C[k * 3 + 1] = g; C[k * 3 + 2] = bl; } }
+      const idx = [];
+      for (let a = 0; a <= ns; a++) for (let b = 0; b <= nl; b++) { const k = a * W + b;   // the bump only where it and its neighbours are grass; its height fades in from the asphalt's edge
+        let all = ok[k]; for (let da = -1; da <= 1 && all; da++) for (let db = -1; db <= 1; db++) { const aa = a + da, bb = b + db; if (aa < 0 || aa > ns || bb < 0 || bb > nl) continue; if (!ok[aa * W + bb]) { all = 0; break; } }
+        const fade = GRB.fade(a0 + b * dd), bv = all ? bump(P[k * 3], P[k * 3 + 2]) * fade : 0, h = GRB.A * bv;
+        P[k * 3 + 1] += 0.03 + h; const sh = all ? lerp(1, 0.62 + 0.6 * bv, fade) : 1; C[k * 3] *= sh; C[k * 3 + 1] *= sh; C[k * 3 + 2] *= sh;
+        if (a < ns && b < nl && ok[k] && ok[k + 1] && ok[k + W] && ok[k + W + 1]) { if (side < 0) idx.push(k, k + W, k + 1, k + 1, k + W, k + W + 1); else idx.push(k, k + 1, k + W, k + 1, k + W + 1, k + W); } }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setIndex(idx); g.computeVertexNormals();   // (the normals over the whole strip: no seams between the pieces)
+      const N = g.attributes.normal.array, mat = /grbine=red/.test(location.search) ? new THREE.MeshBasicMaterial({ color: 0xff0000 }) : gm, CR = Math.round(CH / ds);
+      for (let c0 = 0; c0 < ns; c0 += CR) { const c1 = Math.min(ns, c0 + CR), v0 = c0 * W, v1 = (c1 + 1) * W, ci = [];   // in pieces of CH m: culled out of sight
+        for (let t = 0; t < idx.length; t += 6) { const k = idx[t]; if (k < v0 || k >= c1 * W) continue; for (let e = 0; e < 6; e++) ci.push(idx[t + e] - v0); }
+        if (!ci.length) continue;
+        const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.BufferAttribute(P.slice(v0 * 3, v1 * 3), 3)); gg.setAttribute('normal', new THREE.BufferAttribute(N.slice(v0 * 3, v1 * 3), 3));
+        gg.setAttribute('uv', new THREE.BufferAttribute(UV.slice(v0 * 2, v1 * 2), 2)); gg.setAttribute('color', new THREE.BufferAttribute(C.slice(v0 * 3, v1 * 3), 3)); gg.setIndex(ci); gg.computeBoundingSphere();
+        const m = new THREE.Mesh(gg, mat); m.receiveShadow = true; grp.add(m); }
+      g.dispose();
+    }
+    o.root.add(grp);
+  }
+  /* ---- the gravel shoulder made 3D (kamenci; ?kamenci=0: without), the look only (no physics): an uneven gravel strip laid over the flat one
+     (mounds and ruts up to ~5 cm, darker in the hollows) and small stones on it (3-10 cm, more near the asphalt, where the cars throw
+     them), in 50 m chunks (culled, and drawn only near the camera) ---- */
+  function kamenci(o) {
+    globalThis.KAMENCI = null; if (typeof location === 'undefined' || /[?&]kamenci=0/.test(location.search) || !T.def || T.def.test || T.def.pending || !LOD.draw('grbine')) return;   // (every track with a gravel shoulder but the frozen ones, from SREDNJA up; ?kamenci=0: without)
+    const q = {}, L = T.len, ds = 0.5, dd = 0.1, a0 = 0.02, a1 = 1.6, nl = Math.round((a1 - a0) / dd), CH = 50;
+    o.root.updateMatrixWorld(true);
+    const rc = new THREE.Raycaster(), dn = new THREE.Vector3(0, -1, 0), gmesh = new Set(), cnt = new Map(); let gm = null;   // (the flat gravel's meshes: under a few gravel points)
+    for (let s = 0; s < L; s += 37) for (const side of [-1, 1]) { const i = T.idx(s), d = T.w + 0.4, x = T.px[i] + T.nx[i] * d * side, z = T.pz[i] + T.nz[i] * d * side;
+      if (T.surface(T.query(x, z, i, q)) !== 3) continue; rc.set(new THREE.Vector3(x, (T.hy ? T.hy[i] : 0) + 30, z), dn);
+      const h = rc.intersectObjects(o.root.children, true).find(h => h.object.isMesh && !h.object.isInstancedMesh && h.object.material && h.object.material.map && !h.object.material.userData.asLook && !h.object.geometry.attributes.steep && h.object !== o.ground && !h.object.material.transparent && !h.object.material.isMeshBasicMaterial); if (h) { gmesh.add(h.object); cnt.set(h.object.material, (cnt.get(h.object.material) || 0) + 1); } }
+    for (const [m, n] of cnt) if (!gm || n > cnt.get(gm)) gm = m; if (!gm) return; for (const m of [...gmesh]) if (m.material !== gm) gmesh.delete(m);
+    const TH = new Map(), tk = (x, z) => Math.floor(x) * 73856093 ^ Math.floor(z) * 19349663, A = new THREE.Vector3(), B = new THREE.Vector3(), C3 = new THREE.Vector3();   // (their triangles, by the metre: the exact height under a point)
+    for (const m of gmesh) { const pa = m.geometry.attributes.position, ua = m.geometry.attributes.uv, ca = m.geometry.attributes.color, ix = m.geometry.index, n = ix ? ix.count : pa.count;
+      for (let t = 0; t < n; t += 3) { const ia = ix ? ix.getX(t) : t, ib = ix ? ix.getX(t + 1) : t + 1, ic = ix ? ix.getX(t + 2) : t + 2;
+        A.fromBufferAttribute(pa, ia).applyMatrix4(m.matrixWorld); B.fromBufferAttribute(pa, ib).applyMatrix4(m.matrixWorld); C3.fromBufferAttribute(pa, ic).applyMatrix4(m.matrixWorld);
+        const tri = [A.x, A.y, A.z, B.x, B.y, B.z, C3.x, C3.y, C3.z]; for (const v of [ia, ib, ic]) tri.push(ua ? ua.getX(v) : 0, ua ? ua.getY(v) : 0, ca ? ca.getX(v) : 1, ca ? ca.getY(v) : 1, ca ? ca.getZ(v) : 1);
+        for (let gx = Math.floor(Math.min(A.x, B.x, C3.x)); gx <= Math.floor(Math.max(A.x, B.x, C3.x)); gx++) for (let gz = Math.floor(Math.min(A.z, B.z, C3.z)); gz <= Math.floor(Math.max(A.z, B.z, C3.z)); gz++) {
+          const kk = tk(gx, gz); let a = TH.get(kk); if (!a) TH.set(kk, a = []); a.push(tri); } } }
+    const TO = [0, 0, 0, 0, 0, 0]; let tHit = false;   // (tH: the height, and in TO the gravel's own uv and colour there; tHit: on the gravel)
+    const tH = (x, z, fb) => { tHit = false; const a = TH.get(tk(x, z)); if (!a) return fb; let best = -1e9;
+      for (const t of a) { const d = (t[5] - t[8]) * (t[0] - t[6]) + (t[6] - t[3]) * (t[2] - t[8]); if (Math.abs(d) < 1e-9) continue;
+        const l1 = ((t[5] - t[8]) * (x - t[6]) + (t[6] - t[3]) * (z - t[8])) / d, l2 = ((t[8] - t[2]) * (x - t[6]) + (t[0] - t[6]) * (z - t[8])) / d, l3 = 1 - l1 - l2;
+        if (l1 >= -1e-4 && l2 >= -1e-4 && l3 >= -1e-4) { const y = l1 * t[1] + l2 * t[4] + l3 * t[7]; if (y > best) { best = y; for (let e = 0; e < 5; e++) TO[e] = l1 * t[9 + e] + l2 * t[14 + e] + l3 * t[19 + e]; } } } tHit = best > -1e9; return tHit ? best : fb; };
+    const vn = (x, z, sd) => { const i = Math.floor(x), j = Math.floor(z), fx = x - i, fz = z - j, sx = fx * fx * (3 - 2 * fx), sz = fz * fz * (3 - 2 * fz);
+      return lerp(lerp(crH(i, j, sd), crH(i + 1, j, sd), sx), lerp(crH(i, j + 1, sd), crH(i + 1, j + 1, sd), sx), sz); };
+    const bump = (x, z) => vn(x / 0.7, z / 0.7, 61) * 0.6 + vn(x / 0.22 + 5.1, z / 0.22 + 1.7, 62) * 0.4;   // 0..1
+    // (the cars' bodies ride the same mounds and rattle over the stones on the gravel: Render, carPose; e = metres from the asphalt's edge)
+    globalThis.KAMENCI = { w: T.w, h: (x, z, e) => (e < a1 ? (bump(x, z) - 0.3) * 0.12 * clamp(e / 0.25, 0, 1) : 0) + (vn(x / 0.16 + 2.3, z / 0.16 + 9.1, 67) - 0.5) * 0.08 };
+    const grp = new THREE.Group(); grp.name = 'kamenci';
+    const red = /kamenci=red/.test(location.search), stoneG = (() => {   // a stone: a squashed, uneven octahedron (6 corners)
+      const g = new THREE.BufferGeometry(), P = [1, 0.1, 0, -0.9, -0.05, 0.1, 0.1, 0.55, 0, 0, -0.35, 0.05, 0.05, 0, 0.85, -0.1, 0.05, -1];
+      g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex([0, 2, 4, 4, 2, 1, 1, 2, 5, 5, 2, 0, 4, 3, 0, 1, 3, 4, 5, 3, 1, 0, 3, 5]); g.computeVertexNormals(); return g; })();
+    const sm = new THREE.MeshLambertMaterial({ color: red ? 0xff0000 : 0xffffff }), M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), S = new THREE.Vector3(), Pp = new THREE.Vector3(), col = new THREE.Color();
+    const gcol = new THREE.Color(0.7, 0.48, 0.32);   // (the gravel's own colour, as its picture)
+    for (const side of [-1, 1]) {
+      const ns = Math.floor(L / ds), W = nl + 1;
+      for (let c0 = 0; c0 < ns; c0 += CH / ds) { const c1 = Math.min(ns, c0 + CH / ds), R = c1 - c0 + 1, P = new Float32Array(R * W * 3), UV = new Float32Array(R * W * 2), C = new Float32Array(R * W * 3), ok = new Uint8Array(R * W), idx = [];
+        for (let a = 0; a < R; a++) { const s = ((c0 + a) * ds) % L, i = T.idx(s);
+          for (let b = 0; b <= nl; b++) { const d = T.w + a0 + b * dd, x = T.px[i] + T.nx[i] * d * side, z = T.pz[i] + T.nz[i] * d * side, k = a * W + b;
+            const y0 = tH(x, z, T.hy ? T.hy[i] : 0); ok[k] = tHit && T.surface(T.query(x, z, i, q)) === 3 ? 1 : 0;
+            const fade = clamp(b * dd / 0.25, 0, 1), bv = bump(x, z), h = (bv - 0.3) * 0.12 * fade;   // mounds +8 cm, ruts -4 cm
+            P[k * 3] = x; P[k * 3 + 2] = z; P[k * 3 + 1] = y0 + 0.012 + h;
+            UV[k * 2] = TO[0]; UV[k * 2 + 1] = TO[1]; const sh = lerp(1, 0.55 + 0.75 * bv, fade); C[k * 3] = TO[2] * sh; C[k * 3 + 1] = TO[3] * sh; C[k * 3 + 2] = TO[4] * sh; } }
+        for (let a = 0; a < R; a++) for (let b = 0; b <= nl; b++) { const k = a * W + b; if (ok[k] && (b === nl || !ok[k + 1] || !ok[k - 1 < a * W ? k : k - 1])) { const yb = P[k * 3 + 1]; P[k * 3 + 1] = Math.min(yb, tH(P[k * 3], P[k * 3 + 2], yb) + 0.012); } }   // (the band's edges: back down onto the flat gravel)
+        for (let a = 0; a < R - 1; a++) for (let b = 0; b < nl; b++) { const k = a * W + b; if (!(ok[k] && ok[k + 1] && ok[k + W] && ok[k + W + 1])) continue;
+          if (side < 0) idx.push(k, k + W, k + 1, k + 1, k + W, k + W + 1); else idx.push(k, k + 1, k + W, k + 1, k + W + 1, k + W); }
+        if (!idx.length) continue;
+        const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.BufferAttribute(UV, 2)); g.setAttribute('color', new THREE.BufferAttribute(C, 3));
+        g.setIndex(idx); g.computeVertexNormals(); g.computeBoundingSphere();
+        const mat = red ? new THREE.MeshBasicMaterial({ color: 0xff8800 }) : gm;
+        const m = new THREE.Mesh(g, mat); m.receiveShadow = true; grp.add(m);
+        const st = [];   // the stones: denser near the asphalt (thrown out by the wheels), a few bigger ones further out
+        for (let a = 0; a < R - 1; a++) for (let b = 0; b < nl; b++) { const k = a * W + b; if (!ok[k] || !ok[k + W + 1]) continue;
+          const pn = crH(c0 + a, b * side, 63), n = (pn < (b * dd < 0.5 ? 0.8 : 0.55) ? 1 : 0) + (pn < (b * dd < 0.5 ? 0.35 : 0.15) ? 1 : 0);   // (~23 a square metre by the asphalt, ~14 further out)
+          for (let j = 0; j < n; j++) { const u = crH(c0 + a, b * 7 + j, 64 + side), v = crH(c0 + a, b * 7 + j, 66 + side), kk = k + (u > 0.5 ? W : 0), x = lerp(P[k * 3], P[(k + W + 1) * 3], u), z = lerp(P[k * 3 + 2], P[(k + W + 1) * 3 + 2], v);
+            const big = crH(c0 + a, b * 7 + j, 68) < 0.3, r = big ? 0.075 + 0.025 * u : 0.045 + 0.03 * v;   // (to ~20 cm across: seen from behind the car)
+            st.push(x, P[kk * 3 + 1] - r * 0.25, z, r, crH(c0 + a, b * 7 + j, 69)); } }
+        const im = new THREE.InstancedMesh(stoneG.clone(), sm, st.length / 5); im.castShadow = false; im.receiveShadow = true;
+        for (let t = 0, n = 0; t < st.length; t += 5, n++) { const r = st[t + 3], hh = st[t + 4]; E.set((hh - 0.5) * 0.6, hh * 40, (crH(n, 1, 70) - 0.5) * 0.6); Q.setFromEuler(E);
+          S.set(r * (0.8 + 0.5 * hh), r * (0.6 + 0.4 * crH(n, 2, 70)), r * (0.8 + 0.5 * crH(n, 3, 70))); Pp.set(st[t], st[t + 1], st[t + 2]); im.setMatrixAt(n, M4.compose(Pp, Q, S));
+          const l = 0.75 + 0.6 * crH(n, 4, 70); col.copy(gcol).lerp(new THREE.Color(0.7, 0.68, 0.64), 0.6 + 0.4 * crH(n, 5, 70)).multiplyScalar(l); /* (lighter and greyer than the gravel: seen from behind the car) */ im.setColorAt(n, col); }
+        im.geometry.boundingSphere = g.boundingSphere.clone(); im.geometry.boundingSphere.radius += 0.2; grp.add(im); } }
+    const near = [];   // (seen only near the camera: the stones to 35 m, the uneven strip to 70 m; set each frame when the ground is drawn, for the next one)
+    grp.traverse(m => { if (m.isMesh) { const bs = m.geometry.boundingSphere; near.push([m, bs.center, bs.radius + (m.isInstancedMesh ? 35 : 70)]); m.visible = false; } });
+    const hook = new THREE.Mesh(new THREE.BufferGeometry(), sm); hook.frustumCulled = false; hook.geometry.setDrawRange(0, 0);   // (draws nothing: only its onBeforeRender, every frame)
+    hook.onBeforeRender = (r, sc, cam) => { if (cam.isOrthographicCamera) return; const c = cam.position; for (const [m, ce, d] of near) m.visible = ce.distanceToSquared(c) < d * d; }; grp.add(hook);
+    o.root.add(grp);
   }
   /* the grandstands' seated crowd (the crowd picture, Tex.crowdPic: 8 rows of 32 people): every tier of a stand shows one row of people, 32
      of them to 12 m (uCV: how the stand's uvs lie, crowdUV), each bobbing a little in their seat; near the followed car, and all round it
@@ -4400,7 +4525,7 @@ const World = (function () {
     o.yard = Y.length;
   }
   function finish(o, tex) { if (o.props && T.def.pit) o.props = o.props.filter(p => !pitRoadAt(p.x, p.z, 0.6));   // (no knockable prop on the pit road's junctions)
-     o.thinned = THIN.n; o.cull = CULLM; o.shadowLo = SHLO; roadside(o); aoWorld(o, tex); if (!o.ownMarks) tyreMarks(o.root); roadWear(o, tex); if (World.cesta) World.cesta.finish(o, tex, T); grassWorld(o, tex); verge(o); wornGrass(o); yardWorld(o, tex); crowdStands(o); if (!o.crowdPts && !T.open) o.crowdPts = crowdPoints(o, tex); brakeBoards(o); if (World.life) ownRnd(() => World.life(o)); if (World.people) ownRnd(() => World.people(o)); return clouds(o.root, o, tex); }   // (World.life: the glades in the woods with the things and animals of the track's country, js/world-zivali.js; it and World.people (js/world-ljudje.js) name what they make with World's own generator (ownRnd): however many things they make, a seeded race runs as before)
+     o.thinned = THIN.n; o.cull = CULLM; o.shadowLo = SHLO; roadside(o); aoWorld(o, tex); if (!o.ownMarks) tyreMarks(o.root); roadWear(o, tex); if (World.cesta) World.cesta.finish(o, tex, T); grassWorld(o, tex); verge(o); grbine(o); kamenci(o); wornGrass(o); yardWorld(o, tex); crowdStands(o); if (!o.crowdPts && !T.open) o.crowdPts = crowdPoints(o, tex); brakeBoards(o); if (World.life) ownRnd(() => World.life(o)); if (World.people) ownRnd(() => World.people(o)); return clouds(o.root, o, tex); }   // (World.life: the glades in the woods with the things and animals of the track's country, js/world-zivali.js; it and World.people (js/world-ljudje.js) name what they make with World's own generator (ownRnd): however many things they make, a seeded race runs as before)
   // where the crowds are, for their sound (Sfx: x, z, how many 0..1), on a circuit whose builder has not given them (the Styria circuit's
   // does): the spectators of every crowd of this build in 24 m cells, and the packed grandstands (the crowd picture) as full ones
   function crowdPoints(o, tex) {
