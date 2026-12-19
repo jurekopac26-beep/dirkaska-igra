@@ -65,7 +65,7 @@ const SECS = {
   'browser/ctrl.test.mjs': 108, 'browser/denarnica.test.mjs': 107, 'browser/boxwarn.test.mjs': 104, 'browser/seams.test.mjs': 104,
   'browser/fuel.test.mjs': 103, 'browser/medvode-net.test.mjs': 102, 'browser/roadside.test.mjs': 99, 'browser/pitlights.test.mjs': 98,
   'browser/kolibri-hud.test.mjs': 97, 'browser/slip.test.mjs': 97, 'browser/flags.test.mjs': 94, 'browser/newver.test.mjs': 91,
-  'browser/nvschool.test.mjs': 91, 'browser/start.test.mjs': 85, 'browser/zivali.test.mjs': 85, 'browser/marbles.test.mjs': 81,
+  'browser/nvschool.test.mjs': 91, 'browser/vnos.test.mjs': 90, 'browser/start.test.mjs': 85, 'browser/zivali.test.mjs': 85, 'browser/marbles.test.mjs': 81,
   'browser/carcull.test.mjs': 80, 'browser/napake-slika.test.mjs': 74, 'browser/faults.test.mjs': 73, 'browser/atmos.test.mjs': 71,
   'browser/career.test.mjs': 71, 'browser/hlvid.test.mjs': 70, 'browser/voices.test.mjs': 69, 'browser/rio.test.mjs': 68,
   'browser/camtilt.test.mjs': 67, 'browser/forecast.test.mjs': 62, 'browser/napake-seznami.test.mjs': 62, 'browser/napake.test.mjs': 61,
@@ -196,6 +196,10 @@ const RELATED = [
   [/^js\/input\.js$/, ['browser/napake-zastavice.test.mjs', 'browser/napake-samodejno.test.mjs']],
   [/^js\/(input|menu|game|render)\.js$|^css\/style\.css$|^index\.html$/, ['browser/telefon.test.mjs']],   // (the phone's profile: the menu by touch, Jezero and Toskana, touch steering, 20 s of driving, the frames a second with the processor slowed; O-2-14)
   [/^tools\/posnetek\.mjs$/, ['browser/napake-posnetek.test.mjs']],
+  [/^js\/(core|napake)\.js$|^tools\/(lestvica-preveri|voznja)\.mjs$|^tests\/lib\/(core|sim)\.js$/, ['vnos.test.js']],   // (Svetovna lestvica, ponovljivost: a run's input recorded and replayed in Node by the game's physics, docs/svetovna-lestvica.md; the record in the .rrp's header)
+  [/^tools\/lestvica-(preveri|meje)\.mjs$|^js\/(core|vnos)\.js$|^tests\/lib\/(core|sim)\.js$/, ['lestvica-preveri.test.js']],   // (Svetovna lestvica, seja 2: the times waiting on the server checked in Node, tools/lestvica-preveri.mjs --krog against a fake server)
+  [/^streznik\/|^tools\/lestvica-(meje|skrbnik)\.mjs$|^js\/lestvica\.js$|^\.github\/workflows\/lestvica-preveri\.yml$/, ['svet-streznik.test.js']],   // (Svetovna lestvica, seja 3: the server's Worker in Node against a fake D1, R2 and GitHub; the keeper's tool; the client's constants)
+  [/^js\/(game|napake)\.js$|^index\.html$|^tools\/(lestvica-preveri|voznja)\.mjs$/, ['browser/vnos.test.mjs']],   // (the game records a run alone or the test mode, Shrani posnetek carries it, Node and the same browser replay it)
   [/^js\/napake\.js$/, ['voznja.test.js']],   // (AI po tvoji liniji: tools/voznja.mjs reads the recordings by js/napake.js; on GitHub the whole Node suite)
   [/^js\/game\.js$|^tools\/voznja\.mjs$/, ['browser/napake-posnetek.test.mjs']],   // (the recording's header for tools/voznja.mjs, js/game.js rrpOf: the player's car, the tyres, the weather)   // (the recording as a file, opened for Claude)   // (F and the pad's Select: a flag; O: Prikaz za razvijalca)
   [/\.md$/, ['fleet.test.js']],
