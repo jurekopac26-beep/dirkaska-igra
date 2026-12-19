@@ -5397,7 +5397,7 @@ const Core = (function () {
       const ch = c.chr;
       if (brk > 0.3 && !ch.brk) {
         ch.brk = true;
-        if (v > 20 && ch.press > 4 && race.chr && race.state === 'racing' && !c.inPit && !c.pitWant && !(race.fl && race._noPass(c)) && rand() < ch.err * 0.06 * (race.diff === DIFF[3] ? DIFF_SUP.err : 1)) { ch.mist = 1.3; ch.mk = 1.1 + 0.06 * ch.err; ch.press = 0; race._chrEv('mistake', c); }
+        if (v > 20 && ch.press > 4 && race.chr && race.state === 'racing' && !c.inPit && !c.pitWant && !(race.fl && race._noPass(c)) && rand() < ch.err * 0.06 * (race.diff === DIFF[3] ? DIFF_SUP.err * (c.supV ? 1 - (1 - DIFF_SUP.vod.err) * c.supV : 1) : 1)) { ch.mist = 1.3; ch.mk = 1.1 + 0.06 * ch.err; ch.press = 0; race._chrEv('mistake', c); }
       } else if (thr > 0.4) ch.brk = false;
     }
     // don't stamp on the brakes while turning hard (trail-braking is stable: the slide is the design)
@@ -7451,7 +7451,10 @@ const Core = (function () {
   // super težka besides (DIFF[3]): its drivers' mistakes under pressure (opts.chars) err x the others', their reactions at the start re s
   // (LAUNCH.ai: the others'), the player's driving (Race._voznja) up to lam (1: the player's quicker laps; on their own profile of the track
   // past it toward their best lap, tools/voznja.mjs keeps no best lap: qh carried on); the pico's cap by difficulty (DIFF[d][6]: none over its own 1.0 below)
-  const DIFF_SUP = { err: 0.3, re: [0.12, 0.3], lam: 1.5, pace: { krog: 1.03, klanec: 1.02 } }, DIFF_PICO = [1, 1, 1, 1.03];
+  const DIFF_SUP = { err: 0.3, re: [0.12, 0.3], lam: 1.5, pace: { krog: 1.03, klanec: 1.02 }, vod: { n: 3, err: 0.3, brk: 0.1 } }, DIFF_PICO = [1, 1, 1, 1.03];
+  // (vod, the user's decision of 19. 12. 2026: its quickest n drivers (s.rk 0..n-1, the quickest the most) besides err x vod.err fewer mistakes
+  // under pressure and their braking later: their profile's braking x 1 + vod.brk (12.5 m/s2 to 13.75 at the quickest: still under the
+  // car's own brakes, ~15.8; more, or looking less far ahead, was slower on Spa: they slide wide); the player's own driving and the others as before)
   const LAM = [0.78, 1.02, 1.12];   // (Race._voznja: the skills its pace by difficulty is laid against, lam -1, 0 and 1: easy's slowest, hard's slowest and quickest when it was measured, 4. 11. 2026)
   // the start's reaction (Race opts.launch; on by default in a race from the grid, see Race): a car sets off at its first press of the
   // throttle after the lights go out (c.lch.re: that moment on the race clock, s); the later the press, the more its driven wheels spin
@@ -7871,6 +7874,7 @@ const Core = (function () {
           const s = aiSpecs[order ? order[ai++] : ai++];
           c = new Car(s.model, { id: g, name: s.name, color: s.color, skill: s.skill, assist: CSK.aiAssist, phys: opts.phys, laneBias: (R() - 0.5) * 1.6, teza: opts.teza });
           c.skCap = s.model.id === 'pico' ? DIFF_PICO[dk] : Math.max(CSK.aiSkCap, diff[6] || 0);   // no point pushing a car past what it can hold (the light pico understeers into the walls beyond the line's own pace); hard and super hard: nearer the limit (DIFF)
+          if (dk === 3 && s.rk < DIFF_SUP.vod.n) c.supV = 1 - s.rk / DIFF_SUP.vod.n;   // (super težka's leaders, DIFF_SUP.vod: 1, 2/3, 1/3)
           if (launch) c.lch = lch(reAI[0] + (reAI[1] - reAI[0]) * clamp(0.6 * RL() + 0.4 * s.rk / Math.max(1, nAI - 1), 0, 1));   // (the quicker drivers react quicker, on the whole)
           if (opts.chars) {   // a character (in an object: the golden references digest only the plain fields); the player's standing rival (opts.rival: its roster index) a touch quicker
             const d = driverChar(s.rk), rv = opts.rival === s.rk;
@@ -8142,6 +8146,10 @@ const Core = (function () {
         const P = this.player;   // (upgraded brakes: its own model's profile, braking later by as much)
         if (P) { const Mp = P.m, bP = WT ? BRAKE_G * (Mp.brakeK || 1) * kB : BRAKE_G * (Mp.brakeK || 1); P.vprof = P.upg && P.brakeG !== bP ? track.speedProfile(latA0 * (ARC[Mp.id] || ARC.kaze).amax / 1.8, brA0 * (Mp.brakeK || 1) * P.brakeG / bP, 85, wM0 * (CSP[Mp.id] || CSP.kaze).w, Mp.aero || 0, sM, snG, snB) : of(Mp); }
       } else if (this.player && this.player.upg && this.player.brakeG !== bG) this.player.vprof = track.speedProfile(lat, br * this.player.brakeG / bG, 85, wM, aero, sM, snG, snB);
+      if (this.diff === DIFF[3]) for (const c of this.cars) if (c.supV && !c.net && !c.isPlayer) {   // (super težka's leaders: later on the brakes, DIFF_SUP.vod.brk; their own model's profile in a field race)
+        const M = this.field ? c.m : null, kb = 1 + DIFF_SUP.vod.brk * c.supV;
+        c.vprof = M ? track.speedProfile(latA0 * (ARC[M.id] || ARC.kaze).amax / 1.8, brA0 * (M.brakeK || 1) * kb, 85, wM0 * (CSP[M.id] || CSP.kaze).w, M.aero || 0, sM, snG, snB) : track.speedProfile(lat, br * kb, 85, wM, aero, sM, snG, snB);
+      }
       this._voznja();
     }
 
