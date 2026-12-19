@@ -394,6 +394,32 @@
     return out.propStats = roadsideProps(out.props, { spots, postEdge: [1.0, 1.4], exits: 0, apexes: 0, wallEdge: [1.4, 1.9], stacks: [5, 6], rows2: 0, maxLat: T.w + 2,
       floor: out.propFloor, skip: (i) => { const s = i * T.ds; return s < sA || s > sB; } });
   }
+  // the draw calls and vertices (docs/optimizacija-katu.md): the road's chunks and the strips' shorter (each culled on its own), the big meshes that
+  // were never culled (the river, its shore band, its rapids) cut into cells; the same triangles, the same materials, the same picture
+  const KT_CSW = 200, KT_SS = 80, KT_RS = 60;   // (the river's cells in m; the strips' and the road's chunks in samples: as before, the animals' ground, js/world-zivali.js occGrid, reads each chunk)
+  // one big mesh cut by its triangles' middles into cs m cells (the same triangles, material and order of drawing), each culled on its own
+  function ktSplit(m, cs) {
+    const g = m.geometry, I = g.index ? g.index.array : null, nT = (I ? I.length : g.attributes.position.count) / 3, P = g.attributes.position.array, cells = new Map();
+    for (let t = 0; t < nT; t++) { const v = (q) => I ? I[t * 3 + q] : t * 3 + q, a = v(0), b = v(1), c = v(2);
+      const k = Math.floor((P[a * 3] + P[b * 3] + P[c * 3]) / 3 / cs) + ',' + Math.floor((P[a * 3 + 2] + P[b * 3 + 2] + P[c * 3 + 2]) / 3 / cs);
+      let L = cells.get(k); if (!L) cells.set(k, L = []); L.push(a, b, c); }
+    if (cells.size < 2) return [m];
+    const res = [], par = m.parent;
+    for (const L of cells.values()) {
+      const map = new Map(), src = []; for (const v of L) if (!map.has(v)) { map.set(v, src.length); src.push(v); }
+      const out = new THREE.BufferGeometry();
+      for (const nm of Object.keys(g.attributes)) { const s = g.attributes[nm], it = s.itemSize, arr = new Float32Array(src.length * it);
+        for (let q = 0; q < src.length; q++) for (let e = 0; e < it; e++) arr[q * it + e] = s.array[src[q] * it + e];
+        out.setAttribute(nm, new THREE.BufferAttribute(arr, it)); }
+      const J = new (src.length > 65535 ? Uint32Array : Uint16Array)(L.length); for (let q = 0; q < L.length; q++) J[q] = map.get(L[q]);
+      out.setIndex(new THREE.BufferAttribute(J, 1)); out.computeBoundingSphere();
+      const n = new THREE.Mesh(out, m.material); n.receiveShadow = m.receiveShadow; n.castShadow = m.castShadow; n.renderOrder = m.renderOrder; n.name = m.name; n.matrixAutoUpdate = false; n.matrix.copy(m.matrix); n.matrixWorldNeedsUpdate = true;
+      if (res.length) n.userData.wholeSkip = true; else n.userData.whole = g;   // (the whole mesh kept for the water's sound and the animals' ground, js/sfx-okolje.js, js/world-zivali.js: read as before the cut)
+      par.add(n); res.push(n);
+    }
+    par.remove(m);
+    return res;
+  }
   function buildKatu(scene, tex, opts) {
     const R = rng(7811), N = T.N, w = T.w, dens = opts.density || 1, def = T.def, PI = Math.PI;
     const root = new THREE.Group(); scene.add(root);
@@ -483,15 +509,15 @@
         const on = ktTileOn(ti, tj); if (!on) continue; if (on === 1) G.on[tj * G.ntx + ti] = 1; else nFar++;   // (G.on: the full tiles, which get the forest)
         const m = new THREE.Mesh(ktTileGeo(ti, tj, on), tMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m);
       }
-      // the strips along the road (both sides, 80 samples a mesh), drawn from both sides (past the edge of a leg of the ladder: the face under it)
+      // the strips along the road (both sides, KT_SS samples a mesh), drawn from both sides (past the edge of a leg of the ladder: the face under it)
       const sMat = ktGrassLook(pkGroundMat()); sMat.side = THREE.DoubleSide;
       const sMatU = ktGrassLook(pkGroundMat()); sMatU.side = THREE.DoubleSide; sMatU.polygonOffset = true; sMatU.polygonOffsetFactor = 1; sMatU.polygonOffsetUnits = 4;   // (the upper leg's strip, where it overlaps the lower one's: behind it)
-      for (let c0 = 0; c0 < N - 1; c0 += 80) for (const up of [false, true]) {
+      for (let c0 = 0; c0 < N - 1; c0 += KT_SS) for (const up of [false, true]) {
         const pos = [], nor = [], col = [], uvs = [], stp = [], idx = [];
         for (let si = 0; si < 2; si++) {
           const vi = new Map(), put = (i, k) => { const key = i * 64 + k; let q = vi.get(key); if (q != null) return q; const p = sX[si][i][k]; q = pos.length / 3;
             pos.push(p[0], p[1], p[2]); nor.push(p[4], p[5], p[6]); col.push(p[7], p[8], p[9]); uvs.push(p[0] / 10, -p[2] / 10); stp.push(sstep(0.78, 0.5, p[5])); vi.set(key, q); return q; };
-          for (let i = c0; i < Math.min(c0 + 80, N - 1); i++) {
+          for (let i = c0; i < Math.min(c0 + KT_SS, N - 1); i++) {
             const A = sX[si][i], B = sX[si][i + 1]; if (!A || !B || A.up !== up) continue;
             const ex = A[1][0] - A[0][0], ez = A[1][2] - A[0][2], fx = B[0][0] - A[0][0], fz = B[0][2] - A[0][2], fr = ez * fx - ex * fz > 0;   // (its front up)
             const tri = (p, q, r) => { if (fr) idx.push(p, q, r); else idx.push(p, r, q); };
@@ -523,7 +549,7 @@
             g.quadUp(A, B, C, D, [wc(A[0], A[2]), wc(B[0], B[2]), wc(C[0], C[2]), wc(D[0], D[2])], [uv(A), uv(B), uv(C), uv(D)]);
           }
         }
-        if (!g.empty) { const m = new THREE.Mesh(g.geometry(), wMat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); root.add(m); out.dyn.water = tex.water;
+        if (!g.empty) { const m = new THREE.Mesh(g.geometry(), wMat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); root.add(m); out.dyn.water = tex.water; ktSplit(m, KT_CSW);
           // the shore band along the banks (the foam lapping, the paler shallows): the waterline of the ground against the sloping water (the ground's
           // height above the water's there; dry far from the banks and outside the corridor), the band then laid at the water's own level
           const G = P.G, rel = (i, j) => { const x = G.x0 + i * KTC, z = G.z0 + j * KTC; return !near(x, z) || ktRiv(x, z) < -12 ? 10 : ktGH(i, j) - ktLevel(x, z); }, bands = [];
@@ -532,7 +558,7 @@
             const b = shoreBand(G.x0 + i0 * KTC, G.z0 + j0 * KTC, G.x0 + i1 * KTC, G.z0 + j1 * KTC, 0, waterline(rel, G.x0, G.z0, KTC, i0, i1, j0, j1, 0), 14, { col: (x, z) => wc(x, z) });
             if (b) { const pp = b.attributes.position; for (let k = 0; k < pp.count; k++) pp.setY(k, ktLevel(pp.getX(k), pp.getZ(k)) + 0.015); b.computeBoundingSphere(); bands.push(b); }
           }
-          addShore(root, mergeBands(bands), wMat, WO); }
+          const sh = addShore(root, mergeBands(bands), wMat, WO); if (sh) ktSplit(sh, KT_CSW); }
       }
     }
 
@@ -566,9 +592,9 @@
           if (k === 4) { const X = sX[si][i]; return X ? [X[0][7], X[0][8], X[0][9]] : ktGCol(x, z); }   // (as the strip's own first point)
           const sl = k === 2 ? ktSlope(x, z) : 0; return ktCol(x, z, T.hy[i] + y, 1 / Math.sqrt(1 + sl * sl), Math.max(0, o - bar)).slice(); })); } return a; });
       const wuv = (p) => [p[0] / 10, -p[2] / 10];
-      for (let c0 = 0; c0 < N - 1; c0 += 60) {
+      for (let c0 = 0; c0 < N - 1; c0 += KT_RS) {
         const gr = new GB(true), gv = new GB(true);
-        for (let i = c0; i < Math.min(c0 + 60, N - 1); i++) {
+        for (let i = c0; i < Math.min(c0 + KT_RS, N - 1); i++) {
           const j = i + 1, v0 = i * T.ds / tileL, v1 = j * T.ds / tileL, oi = cols(i), oj = cols(j);
           for (let c = 0; c < oi.length - 1; c++) { const a0 = oi[c], a1 = oi[c + 1], b0 = oj[c], b1 = oj[c + 1];
             gr.quadUp(Pt(i, a0, 0.02), Pt(i, a1, 0.02), Pt(j, b1, 0.02), Pt(j, b0, 0.02), [shade(i, a0), shade(i, a1), shade(j, b1), shade(j, b0)], [[(a0 + w) / tileL, v0], [(a1 + w) / tileL, v0], [(b1 + w) / tileL, v1], [(b0 + w) / tileL, v1]]); }
@@ -579,7 +605,7 @@
               gv.quadUp(a, b, c, d, [ci[k], ci[k + 1], cj[k + 1], cj[k]], [wuv(a), wuv(b), wuv(c), wuv(d)]); }
           }
         }
-        SB.emit(c0, c0 + 60, gr, gr, new GB());   // (the side roads whose junctions are in this chunk: gravel, as the road)
+        SB.emit(c0, c0 + KT_RS, gr, gr, new GB());   // (the side roads whose junctions are in this chunk: gravel, as the road)
         addM(gr, rMat); addM(gv, gMat);
       }
       // a white line of lime across the road at the start and at the flying finish, a thinner one at each checkpoint
@@ -776,7 +802,7 @@
         nFoam++;
         if (RR() < 0.3 * zone) { const sz = 0.8 + RR() * 1.1; API.ROCK_SMOOTH = true; rock(scen.get(x1, z1), x1 - dx * L2 * 0.4, y - 0.35, z1 - dz * L2 * 0.4, sz * 1.2, sz * 0.8, sz, RR() * TAU, vary([0.46, 0.45, 0.43], RR, 0.1), RR, 0.25); API.ROCK_SMOOTH = false; }
       }
-      if (!fgb.empty) { const m = new THREE.Mesh(fgb.geometry(), ktFoamMat(tex)); m.matrixAutoUpdate = false; m.renderOrder = 2; m.name = 'rapids'; root.add(m); }
+      if (!fgb.empty) { const m = new THREE.Mesh(fgb.geometry(), ktFoamMat(tex)); m.matrixAutoUpdate = false; m.renderOrder = 2; m.name = 'rapids'; root.add(m); ktSplit(m, KT_CSW); }
     }
 
     /* ---- FINISH (the valley floor): the yellow warning board, the flying finish (chequered gantry, timing hut), the red board, STOP 200 m on, the end of the road ---- */
