@@ -2760,7 +2760,7 @@ const Garage3D = (function () {
     const R = ROOM.R;
     tt = new THREE.Group(); tt.position.set(TTD.x, 0, TTD.z); scene.add(tt);
     ttTop = new THREE.Group(); tt.add(ttTop);
-    const discTop = new THREE.Mesh(new THREE.CircleGeometry(R, 96), floorMaterial(TX.disc, 0.8, { rough: 1.6, metal: 0.75, wet: true }));   // (brushed steel: the car soft in it, not a chrome mirror)
+    const discTop = new THREE.Mesh(new THREE.CircleGeometry(R, 96), floorMaterial(TX.disc, 0.8, { rough: 1.6, metal: 0.75, wet: true, near: true }));   // (brushed steel: the car soft in it, not a chrome mirror)
     discTop.rotation.x = -Math.PI / 2; discTop.position.y = 0.002; discTop.receiveShadow = true; ttTop.add(discTop);
     buildLift();
   }
@@ -4816,11 +4816,19 @@ const Garage3D = (function () {
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform mat4 uTexM; varying vec4 vRefl;').replace('#include <project_vertex>', '#include <project_vertex>\nvRefl = uTexM * vec4(vRp, 1.0);');
       const lu = (a, b) => [1 / (b - a), -a / (b - a)].map(v => v.toFixed(5));   // (the map over the room: u along x, v along z)
       roomPatch(sh, lay && 'vec4 lay = texture2D(tLay, vRp.xz * vec2(' + lu(x0, x1)[0] + ', ' + lu(z0, z1)[0] + ') + vec2(' + lu(x0, x1)[1] + ', ' + lu(z0, z1)[1] + ')); diffuseColor.rgb *= lay.r * 1.6 * (1.0 - 0.5 * smoothstep(0.0, 0.4, lay.b));', false);   // (vRp set before vRefl; wet: darker)
-      sh.fragmentShader = (REF.depth ? '#define REFL_DEPTH\n' : '') + (lay ? '#define LAY\n' : '') + (o.wet ? '#define SVWET\n' : '') + sh.fragmentShader
+      // (the turntable (near): the key light, the scene's first (it casts the shadows), not on it: no bright square framed by the shadows of
+      // what hangs over it, under the car; only the car lit, the steel as dark as the rest of the plate; user 19. 12.)
+      if (o.near) sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_begin>', THREE.ShaderChunk.lights_fragment_begin.replace(
+        'getDirectionalDirectLightIrradiance( directionalLight, geometry, directLight );', 'getDirectionalDirectLightIrradiance( directionalLight, geometry, directLight ); if ( UNROLLED_LOOP_INDEX == 0 ) directLight.color *= 0.0;'));
+      sh.fragmentShader = (REF.depth ? '#define REFL_DEPTH\n' : '') + (lay ? '#define LAY\n' : '') + (o.wet ? '#define SVWET\n' : '') + (o.near ? '#define NEARONLY\n' : '') + sh.fragmentShader
         .replace('#include <common>', ['#include <common>', 'uniform sampler2D tRefl; uniform sampler2D tLay; uniform float uReflK; uniform float uK; uniform float uRough; uniform float uMetal; uniform vec2 uTexel; uniform vec4 uSvWet; varying vec4 vRefl;',
           'float rWet = 1.0;', 'float rFade(vec4 t) {',   // (a tap's weight: it fades with its gap, the alpha (25 a^2 metres); bright things keep a faint long smear; standing water keeps more)
           '#ifdef REFL_DEPTH',
-          '  return max(exp(-2.5 * t.a * t.a * uRough * rWet), 0.18 * smoothstep(0.75, 1.5, dot(t.rgb, vec3(0.3333))));',
+          '  float fd = max(exp(-2.5 * t.a * t.a * uRough * rWet), 0.18 * smoothstep(0.75, 1.5, dot(t.rgb, vec3(0.3333))));',
+          '#ifdef NEARONLY',   // (the turntable: only what stands on it (the car, the lift) in its steel, not the lamps over it: no bright patch under the car; user 19. 12.)
+          '  fd *= 1.0 - smoothstep(0.4, 0.55, t.a);',
+          '#endif',
+          '  return fd;',
           '#else',
           '  return 1.0;',
           '#endif',
@@ -4860,7 +4868,7 @@ const Garage3D = (function () {
           'outgoingLight = outgoingLight * (1.0 - uMetal * rk * fk) + rc * rk * 1.15;',
           'gl_FragColor = vec4( outgoingLight, diffuseColor.a );'].join('\n'));
     };
-    m.customProgramCacheKey = () => 'garageFloor' + (REF.depth ? 'D' : '') + (lay ? 'L' : '') + (o.wet ? 'W' : '');
+    m.customProgramCacheKey = () => 'garageFloor' + (REF.depth ? 'D' : '') + (lay ? 'L' : '') + (o.wet ? 'W' : '') + (o.near ? 'N' : '');
     m.userData.k = uK;
     return m;
   }
@@ -6518,6 +6526,7 @@ const Garage3D = (function () {
     // (N28, 16. 12.: under the car with a part's menu open: the car built anew with the chosen option (partsPreview) stays up with the
     // camera under it, its underside's parts built on the new one)
     if (same && UND.on && UND.cv === cv && !busy && undOk(nw)) { const k = UND.k, e = UND.e, t = UND.t, sl = UND.slow; undBuild(nw); UND.k = k; UND.e = e; UND.slow = sl; UND.t = t; UND.on = true; }
+    if (same) openMove(cv, nw);   // (an open door, boot lid or bonnet stays open on the car built anew: the user 19. 12.)
     freeCar(cv);
   }
   // a part's preview (decision 9, 14. 12. 2026): the chosen option on the car at once, before it is bought (the car built anew with it,
@@ -6526,10 +6535,7 @@ const Garage3D = (function () {
   function partsPreview(spec, el) {
     const cv = cur; if (!cv || busy) return false; previewOff(); pvLit(null);
     if (!spec) { if (!PP.real) return true; spec = PP.real; PP.real = null; } else if (!PP.real) PP.real = cv.spec;
-    const kept = OPN.cv === cv ? Object.keys(OPN.P).map(n => [n, OPN.P[n].k, OPN.P[n].to]) : [];   // (#1766 12, 19. 12.: what stands open stays open on the car built anew)
     const nw = makeCar(spec); tt.add(nw.root); fitSwap(cv, nw, true); shadowDirty = 2;
-    if (kept.length) { openShut(); for (const [n, k, to] of kept) if (openPart(n)) { const Q = OPN.P[n]; Q.k = k; Q.to = to; const e = k * k * (3 - 2 * k), deg = n === 'hood' || n === 'trunk' || n === 'tailgate' ? 55 : 60; Q.L.set(e * deg * Math.PI / 180);
-      if (n === 'hood' && BAY.g) BAY.g.traverse(m => { if (m.isMesh) m.visible = k > 0.5; }); } openRange(); }
     if (DIM.on) { dimSet(false); dimSet(true); }   // (the veil's bright part on the new car)
     if (PP.real && el && !(DIM.on && DIM.lit && DIM.only)) pvLit(el);
     return true;
@@ -7326,6 +7332,7 @@ const Garage3D = (function () {
     if (OPN.cv && OPN.cv !== cur) openShut();
     const Q = OPN.P[name]; if (on === false) { if (Q) Q.to = 0; return false; }
     if (Q) { Q.to = 1; return true; }
+    { const G = cur && cur.v && cur.v.body && cur.v.body.geometry, U = G && G.userData; if (U && U.__hg) delete U.__hg[name]; }   // (the hinge's rest taken anew: a lowered glass turns with its door inside it, the user 19. 12.)
     const L = cur ? hinged(cur, name) : null; if (!L) return false;
     OPN.cv = cur; OPN.P[name] = { L, k: 0, to: 1 }; if (name === 'hood') bayBuild(cur, L); return true;
   }
@@ -7333,6 +7340,15 @@ const Garage3D = (function () {
   function openDrop(name) { const Q = OPN.P[name]; if (!Q) return; if (name === 'hood') bayDrop();
     if (OPN.cv && OPN.cv.v && OPN.cv.v.body && OPN.cv.v.body.geometry === Q.L.G) Q.L.close(); delete OPN.P[name]; shadowDirty = 2; }
   function openShut() { for (const n of Object.keys(OPN.P)) openDrop(n); bayDrop(); OPN.cv = null; }
+  // (the same car built anew with another option (a part's preview, fitSwap same: another tab or tile in the menu): every open panel open
+  // on the new one as far as it was, no swing again (the user 19. 12.: »ko uporabnik klikne drug zavihek/stran, naj odprta vrata ostanejo
+  // odprta, prtljažnik ostane odprt«; #1766 12); cur is the new car already)
+  function openMove(cv, nw) {
+    if (OPN.cv !== cv) return; const kept = Object.keys(OPN.P).map(n => [n, OPN.P[n].k, OPN.P[n].to]); openShut(); if (!kept.length || cur !== nw) return;
+    for (const [n, k, to] of kept) if (openPart(n)) { const Q = OPN.P[n]; Q.k = k; Q.to = to; const e = k * k * (3 - 2 * k), deg = n === 'hood' || n === 'trunk' || n === 'tailgate' ? 55 : 60; Q.L.set(e * deg * Math.PI / 180);
+      if (n === 'hood' && BAY.g) BAY.g.traverse(m => { if (m.isMesh) m.visible = k > 0.5; }); }
+    openRange(); shadowDirty = 2;
+  }
   // THE OPEN BAY'S PARTS (razširitev garaza-klik-deli, 24. 11.): with the bonnet up its air filter, battery, chip, turbo and the two springs'
   // tops (the struts by the front wheels) stand in the bay (bayObj's, a spring a coil on its mount), each tapped: its element's menu (pick);
   // seen once the bonnet is half up, gone with it. Their places across the bay: t along it from the hinge to the free edge, z across (of its half width)
