@@ -4069,6 +4069,73 @@ const World = (function () {
     }
     o.root.add(grp);
   }
+  /* ---- MOCKUP (?kamenci): the gravel shoulder made 3D, for pictures only (no physics): an uneven gravel strip laid over the flat one
+     (mounds and ruts up to ~5 cm, darker in the hollows) and small stones on it (3-10 cm, more near the asphalt, where the cars throw
+     them), in 50 m chunks (culled, and drawn only near the camera) ---- */
+  function kamenci(o) {
+    if (typeof location === 'undefined' || !/[?&]kamenci/.test(location.search) || !T.def) return;
+    const q = {}, L = T.len, ds = 0.5, dd = 0.1, a0 = 0.02, a1 = 1.6, nl = Math.round((a1 - a0) / dd), CH = 50;
+    o.root.updateMatrixWorld(true);
+    const rc = new THREE.Raycaster(), dn = new THREE.Vector3(0, -1, 0), gmesh = new Set(), cnt = new Map(); let gm = null;   // (the flat gravel's meshes: under a few gravel points)
+    for (let s = 0; s < L; s += 37) for (const side of [-1, 1]) { const i = T.idx(s), d = T.w + 0.4, x = T.px[i] + T.nx[i] * d * side, z = T.pz[i] + T.nz[i] * d * side;
+      if (T.surface(T.query(x, z, i, q)) !== 3) continue; rc.set(new THREE.Vector3(x, (T.hy ? T.hy[i] : 0) + 30, z), dn);
+      const h = rc.intersectObjects(o.root.children, true).find(h => h.object.isMesh && !h.object.isInstancedMesh && h.object.material && h.object.material.map && !h.object.material.userData.asLook && !h.object.geometry.attributes.steep && h.object !== o.ground && !h.object.material.transparent && !h.object.material.isMeshBasicMaterial); if (h) { gmesh.add(h.object); cnt.set(h.object.material, (cnt.get(h.object.material) || 0) + 1); } }
+    for (const [m, n] of cnt) if (!gm || n > cnt.get(gm)) gm = m; if (!gm) return; for (const m of [...gmesh]) if (m.material !== gm) gmesh.delete(m);
+    const TH = new Map(), tk = (x, z) => Math.floor(x) * 73856093 ^ Math.floor(z) * 19349663, A = new THREE.Vector3(), B = new THREE.Vector3(), C3 = new THREE.Vector3();   // (their triangles, by the metre: the exact height under a point)
+    for (const m of gmesh) { const pa = m.geometry.attributes.position, ua = m.geometry.attributes.uv, ca = m.geometry.attributes.color, ix = m.geometry.index, n = ix ? ix.count : pa.count;
+      for (let t = 0; t < n; t += 3) { const ia = ix ? ix.getX(t) : t, ib = ix ? ix.getX(t + 1) : t + 1, ic = ix ? ix.getX(t + 2) : t + 2;
+        A.fromBufferAttribute(pa, ia).applyMatrix4(m.matrixWorld); B.fromBufferAttribute(pa, ib).applyMatrix4(m.matrixWorld); C3.fromBufferAttribute(pa, ic).applyMatrix4(m.matrixWorld);
+        const tri = [A.x, A.y, A.z, B.x, B.y, B.z, C3.x, C3.y, C3.z]; for (const v of [ia, ib, ic]) tri.push(ua ? ua.getX(v) : 0, ua ? ua.getY(v) : 0, ca ? ca.getX(v) : 1, ca ? ca.getY(v) : 1, ca ? ca.getZ(v) : 1);
+        for (let gx = Math.floor(Math.min(A.x, B.x, C3.x)); gx <= Math.floor(Math.max(A.x, B.x, C3.x)); gx++) for (let gz = Math.floor(Math.min(A.z, B.z, C3.z)); gz <= Math.floor(Math.max(A.z, B.z, C3.z)); gz++) {
+          const kk = tk(gx, gz); let a = TH.get(kk); if (!a) TH.set(kk, a = []); a.push(tri); } } }
+    const TO = [0, 0, 0, 0, 0, 0]; let tHit = false;   // (tH: the height, and in TO the gravel's own uv and colour there; tHit: on the gravel)
+    const tH = (x, z, fb) => { tHit = false; const a = TH.get(tk(x, z)); if (!a) return fb; let best = -1e9;
+      for (const t of a) { const d = (t[5] - t[8]) * (t[0] - t[6]) + (t[6] - t[3]) * (t[2] - t[8]); if (Math.abs(d) < 1e-9) continue;
+        const l1 = ((t[5] - t[8]) * (x - t[6]) + (t[6] - t[3]) * (z - t[8])) / d, l2 = ((t[8] - t[2]) * (x - t[6]) + (t[0] - t[6]) * (z - t[8])) / d, l3 = 1 - l1 - l2;
+        if (l1 >= -1e-4 && l2 >= -1e-4 && l3 >= -1e-4) { const y = l1 * t[1] + l2 * t[4] + l3 * t[7]; if (y > best) { best = y; for (let e = 0; e < 5; e++) TO[e] = l1 * t[9 + e] + l2 * t[14 + e] + l3 * t[19 + e]; } } } tHit = best > -1e9; return tHit ? best : fb; };
+    const vn = (x, z, sd) => { const i = Math.floor(x), j = Math.floor(z), fx = x - i, fz = z - j, sx = fx * fx * (3 - 2 * fx), sz = fz * fz * (3 - 2 * fz);
+      return lerp(lerp(crH(i, j, sd), crH(i + 1, j, sd), sx), lerp(crH(i, j + 1, sd), crH(i + 1, j + 1, sd), sx), sz); };
+    const bump = (x, z) => vn(x / 0.7, z / 0.7, 61) * 0.6 + vn(x / 0.22 + 5.1, z / 0.22 + 1.7, 62) * 0.4;   // 0..1
+    const grp = new THREE.Group(); grp.name = 'kamenci';
+    const red = /kamenci=red/.test(location.search), stoneG = (() => {   // a stone: a squashed, uneven octahedron (6 corners)
+      const g = new THREE.BufferGeometry(), P = [1, 0.1, 0, -0.9, -0.05, 0.1, 0.1, 0.55, 0, 0, -0.35, 0.05, 0.05, 0, 0.85, -0.1, 0.05, -1];
+      g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex([0, 2, 4, 4, 2, 1, 1, 2, 5, 5, 2, 0, 4, 3, 0, 1, 3, 4, 5, 3, 1, 0, 3, 5]); g.computeVertexNormals(); return g; })();
+    const sm = new THREE.MeshLambertMaterial({ color: red ? 0xff0000 : 0xffffff }), M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), S = new THREE.Vector3(), Pp = new THREE.Vector3(), col = new THREE.Color();
+    const gcol = new THREE.Color(0.7, 0.48, 0.32);   // (the gravel's own colour, as its picture)
+    for (const side of [-1, 1]) {
+      const ns = Math.floor(L / ds), W = nl + 1;
+      for (let c0 = 0; c0 < ns; c0 += CH / ds) { const c1 = Math.min(ns, c0 + CH / ds), R = c1 - c0 + 1, P = new Float32Array(R * W * 3), UV = new Float32Array(R * W * 2), C = new Float32Array(R * W * 3), ok = new Uint8Array(R * W), idx = [];
+        for (let a = 0; a < R; a++) { const s = ((c0 + a) * ds) % L, i = T.idx(s);
+          for (let b = 0; b <= nl; b++) { const d = T.w + a0 + b * dd, x = T.px[i] + T.nx[i] * d * side, z = T.pz[i] + T.nz[i] * d * side, k = a * W + b;
+            const y0 = tH(x, z, T.hy ? T.hy[i] : 0); ok[k] = tHit && T.surface(T.query(x, z, i, q)) === 3 ? 1 : 0;
+            const fade = clamp(b * dd / 0.25, 0, 1), bv = bump(x, z), h = (bv - 0.3) * 0.12 * fade;   // mounds +8 cm, ruts -4 cm
+            P[k * 3] = x; P[k * 3 + 2] = z; P[k * 3 + 1] = y0 + 0.012 + h;
+            UV[k * 2] = TO[0]; UV[k * 2 + 1] = TO[1]; const sh = lerp(1, 0.55 + 0.75 * bv, fade); C[k * 3] = TO[2] * sh; C[k * 3 + 1] = TO[3] * sh; C[k * 3 + 2] = TO[4] * sh; } }
+        for (let a = 0; a < R; a++) for (let b = 0; b <= nl; b++) { const k = a * W + b; if (ok[k] && (b === nl || !ok[k + 1] || !ok[k - 1 < a * W ? k : k - 1])) { const yb = P[k * 3 + 1]; P[k * 3 + 1] = Math.min(yb, tH(P[k * 3], P[k * 3 + 2], yb) + 0.012); } }   // (the band's edges: back down onto the flat gravel)
+        for (let a = 0; a < R - 1; a++) for (let b = 0; b < nl; b++) { const k = a * W + b; if (!(ok[k] && ok[k + 1] && ok[k + W] && ok[k + W + 1])) continue;
+          if (side < 0) idx.push(k, k + W, k + 1, k + 1, k + W, k + W + 1); else idx.push(k, k + 1, k + W, k + 1, k + W + 1, k + W); }
+        if (!idx.length) continue;
+        const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.BufferAttribute(UV, 2)); g.setAttribute('color', new THREE.BufferAttribute(C, 3));
+        g.setIndex(idx); g.computeVertexNormals(); g.computeBoundingSphere();
+        const mat = red ? new THREE.MeshBasicMaterial({ color: 0xff8800 }) : gm;
+        const m = new THREE.Mesh(g, mat); m.receiveShadow = true; grp.add(m);
+        const st = [];   // the stones: denser near the asphalt (thrown out by the wheels), a few bigger ones further out
+        for (let a = 0; a < R - 1; a++) for (let b = 0; b < nl; b++) { const k = a * W + b; if (!ok[k] || !ok[k + W + 1]) continue;
+          const n = crH(c0 + a, b * side, 63) < (b * dd < 0.5 ? 0.45 : 0.3) ? 1 : 0;   // (~8 a square metre by the asphalt, ~6 further out)
+          for (let j = 0; j < n; j++) { const u = crH(c0 + a, b * 7 + j, 64 + side), v = crH(c0 + a, b * 7 + j, 66 + side), kk = k + (u > 0.5 ? W : 0), x = lerp(P[k * 3], P[(k + W + 1) * 3], u), z = lerp(P[k * 3 + 2], P[(k + W + 1) * 3 + 2], v);
+            const big = crH(c0 + a, b * 7 + j, 68) < 0.12, r = big ? 0.06 + 0.06 * u : 0.025 + 0.035 * v * v;
+            st.push(x, P[kk * 3 + 1] - r * 0.25, z, r, crH(c0 + a, b * 7 + j, 69)); } }
+        const im = new THREE.InstancedMesh(stoneG.clone(), sm, st.length / 5); im.castShadow = false; im.receiveShadow = true;
+        for (let t = 0, n = 0; t < st.length; t += 5, n++) { const r = st[t + 3], hh = st[t + 4]; E.set((hh - 0.5) * 0.6, hh * 40, (crH(n, 1, 70) - 0.5) * 0.6); Q.setFromEuler(E);
+          S.set(r * (0.8 + 0.5 * hh), r * (0.6 + 0.4 * crH(n, 2, 70)), r * (0.8 + 0.5 * crH(n, 3, 70))); Pp.set(st[t], st[t + 1], st[t + 2]); im.setMatrixAt(n, M4.compose(Pp, Q, S));
+          const l = 0.55 + 0.6 * crH(n, 4, 70); col.copy(gcol).lerp(new THREE.Color(0.6, 0.57, 0.53), 0.5 * crH(n, 5, 70)).multiplyScalar(l); im.setColorAt(n, col); }
+        im.geometry.boundingSphere = g.boundingSphere.clone(); im.geometry.boundingSphere.radius += 0.2; grp.add(im); } }
+    const near = [];   // (seen only near the camera: the stones to 35 m, the uneven strip to 70 m; set each frame when the ground is drawn, for the next one)
+    grp.traverse(m => { if (m.isMesh) { const bs = m.geometry.boundingSphere; near.push([m, bs.center, bs.radius + (m.isInstancedMesh ? 35 : 70)]); m.visible = false; } });
+    const hook = new THREE.Mesh(new THREE.BufferGeometry(), sm); hook.frustumCulled = false; hook.geometry.setDrawRange(0, 0);   // (draws nothing: only its onBeforeRender, every frame)
+    hook.onBeforeRender = (r, sc, cam) => { if (cam.isOrthographicCamera) return; const c = cam.position; for (const [m, ce, d] of near) m.visible = ce.distanceToSquared(c) < d * d; }; grp.add(hook);
+    o.root.add(grp);
+  }
   /* the grandstands' seated crowd (the crowd picture, Tex.crowdPic: 8 rows of 32 people): every tier of a stand shows one row of people, 32
      of them to 12 m (uCV: how the stand's uvs lie, crowdUV), each bobbing a little in their seat; near the followed car, and all round it
      after an overtake and at the finish (uHype, set by Render), they jump and flags go up, waving. The stands' own material, patched: the
@@ -4442,7 +4509,7 @@ const World = (function () {
     o.yard = Y.length;
   }
   function finish(o, tex) { if (o.props && T.def.pit) o.props = o.props.filter(p => !pitRoadAt(p.x, p.z, 0.6));   // (no knockable prop on the pit road's junctions)
-     o.thinned = THIN.n; o.cull = CULLM; o.shadowLo = SHLO; roadside(o); aoWorld(o, tex); if (!o.ownMarks) tyreMarks(o.root); roadWear(o, tex); if (World.cesta) World.cesta.finish(o, tex, T); grassWorld(o, tex); verge(o); grbine(o); wornGrass(o); yardWorld(o, tex); crowdStands(o); if (!o.crowdPts && !T.open) o.crowdPts = crowdPoints(o, tex); brakeBoards(o); if (World.life) ownRnd(() => World.life(o)); if (World.people) ownRnd(() => World.people(o)); return clouds(o.root, o, tex); }   // (World.life: the glades in the woods with the things and animals of the track's country, js/world-zivali.js; it and World.people (js/world-ljudje.js) name what they make with World's own generator (ownRnd): however many things they make, a seeded race runs as before)
+     o.thinned = THIN.n; o.cull = CULLM; o.shadowLo = SHLO; roadside(o); aoWorld(o, tex); if (!o.ownMarks) tyreMarks(o.root); roadWear(o, tex); if (World.cesta) World.cesta.finish(o, tex, T); grassWorld(o, tex); verge(o); grbine(o); kamenci(o); wornGrass(o); yardWorld(o, tex); crowdStands(o); if (!o.crowdPts && !T.open) o.crowdPts = crowdPoints(o, tex); brakeBoards(o); if (World.life) ownRnd(() => World.life(o)); if (World.people) ownRnd(() => World.people(o)); return clouds(o.root, o, tex); }   // (World.life: the glades in the woods with the things and animals of the track's country, js/world-zivali.js; it and World.people (js/world-ljudje.js) name what they make with World's own generator (ownRnd): however many things they make, a seeded race runs as before)
   // where the crowds are, for their sound (Sfx: x, z, how many 0..1), on a circuit whose builder has not given them (the Styria circuit's
   // does): the spectators of every crowd of this build in 24 m cells, and the packed grandstands (the crowd picture) as full ones
   function crowdPoints(o, tex) {
