@@ -171,6 +171,7 @@
   // Over or near the limit, dry or in the rain (at least 720 thousand vertices or 270 draw calls; the measurements are in the pull request).
   BY.sepang = BY.zandvoort = BY.sakhir = BY.lombok = mark;
   BY.buriram = BY.lusail = BY.quezaltepeque = BY.riohondo = BY.sosnova = BY.rbring = BY.silkeborg = BY.kagerod = mark;
+  BY.kotor = mark;   // (#1330: 983 thousand vertices at the 4th place of the lap, over the 900 thousand of CLAUDE.md)
 
   const build = World.build;
   World.build = function (scene, track, tex, opts) {
