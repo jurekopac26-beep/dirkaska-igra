@@ -42,15 +42,21 @@
     'Koliko prostora tekmec pusti avtu ob sebi, ko vozita vštric. Manj prostora: bolj se drgnejo in je več stikov': 'How much room a rival leaves a car alongside when they drive side by side. Less room: they rub more and there are more contacts',
     'Vožnja čez robnike': 'Driving over kerbs', 'Ne': 'No', 'Do 1,2 m': 'Up to 1.2 m', 'Do 2,2 m': 'Up to 2.2 m',
     'Ali tekmeci na vrhu in izhodu ovinka zapeljejo čez robnik (nikoli bližje ograji kot pol avta in 0,6 m)': 'Whether the rivals drive over the kerb at the apex and the exit of a corner (never nearer a barrier than half a car and 0.6 m)',
-    /* Trki med avti: the versions (Nastavitve, the pause), the rows of Preizkus over their numbers */
-    'Simulacija': 'Simulation', 'Arkadna': 'Arcade', 'Mehka': 'Soft', 'Kaskaderska': 'Stunt', 'Stara': 'Old',
-    'Kako se avta odzoveta, ko se zaletita drug v drugega. Simulacija (privzeto): kot v simulacijah. Arkadna: kot v arkadnih igrah. Mehka: mehak stik. Kaskaderska: močni trki. Stara: trki kot prej, za primerjavo. Velja takoj; izbereš jo lahko tudi v pavzi med dirko. V dirki s prijateljem velja vedno privzeta. Vrstice v Preizkusu (Trki med avti) jo spremenijo': 'How two cars react when they run into each other. Simulation (the default): as in the simulators. Arcade: as in arcade games. Soft: a soft contact. Stunt: hard knocks. Old: the knocks as before, to compare. It applies at once; you can also pick it in the pause during a race. In a race with a friend the default always applies. The rows in Test (Car knocks) change it',
-    'Različica trkov med avti; velja takoj. Opis vsake je v Nastavitvah': 'The version of the knocks between cars; it applies at once. Each one is described in Settings',
-    'Kot v simulacijah: vsak avto s svojo pravo težo, malo odboja, drgnjenje ob stiku, zasuk po mestu udarca; udarec v zadnji vogal te lahko zavrti.': 'As in the simulators: every car with its real weight, a little bounce, the bodies rub at the contact, the turn by where the knock lands; a knock on a rear corner can spin you.',
+    /* Trki: Realistično / Kot zdaj (Nastavitve, the pause), the older versions (Preizkus: Starejše različice), the rows of Preizkus over their numbers; Odpadli deli, Trk s prometom */
+    'Trki': 'Knocks', 'Realistično': 'Realistic', 'Kot zdaj': 'As now', 'Starejše različice': 'Older versions', 'Arkadna': 'Arcade', 'Mehka': 'Soft', 'Kaskaderska': 'Stunt', 'Stara': 'Old',
+    'Kako se avto odzove ob trku z drugim avtom, ograjo ali predmetom ob progi. Realistično (privzeto): kot pravi trk. Kot zdaj: trki, kot so bili do zdaj (različica Simulacija). Velja takoj; izbereš lahko tudi v pavzi med dirko. V dirki s prijateljem velja vedno Kot zdaj. Starejše različice (Arkadna, Mehka, Kaskaderska, Stara) so v Preizkusu (Trki med avti)': 'How the car reacts when it hits another car, a barrier or an object by the track. Realistic (the default): as a real crash. As now: the knocks as they have been so far (the Simulation version). It applies at once; you can also pick it in the pause during a race. In a race with a friend As now always applies. The older versions (Arcade, Soft, Stunt, Old) are in Test (Car knocks)',
+    'Trki: Realistično ali Kot zdaj; velja takoj. Opis je v Nastavitvah': 'Knocks: Realistic or As now; it applies at once. Described in Settings',
+    'Starejše različice trkov med avti, za primerjavo. Arkadna: kot v arkadnih igrah. Mehka: mehak stik. Kaskaderska: močni trki. Stara: trki kot prej. Velja takoj; nazaj z vrstico Trki zgoraj (Realistično ali Kot zdaj)': 'The older versions of the knocks between cars, to compare. Arcade: as in arcade games. Soft: a soft contact. Stunt: hard knocks. Old: the knocks as before. It applies at once; back with the Knocks row above (Realistic or As now)',
+    'Izbrana je starejša različica iz Preizkusa ({0}).': 'An older version from Test is chosen ({0}).',
+    'Trki kot do zdaj (različica Simulacija): vsak avto s svojo pravo težo, malo odboja, drgnjenje ob stiku, zasuk po mestu udarca; udarec v zadnji vogal te lahko zavrti.': 'The knocks as they have been so far (the Simulation version): every car with its real weight, a little bounce, the bodies rub at the contact, the turn by where the knock lands; a knock on a rear corner can spin you.',
     'Kot v arkadnih igrah: tvoj avto šteje 1,7-krat svojo težo, tekmeci se umaknejo, več odboja, gladki boki, tebe trk le malo zasuka.': 'As in arcade games: your car counts 1.7 times its weight, the rivals give way, more bounce, slippery flanks, a knock turns you only a little.',
     'Mehak stik: malo odboja in zasuka, avta se drgneta, težko te zavrti.': 'A soft contact: little bounce and turn, the cars rub, you hardly ever spin.',
     'Močni trki: več odboja in zasuka, avti se hitro zavrtijo, oprijem se vrne pozneje.': 'Hard knocks: more bounce and turn, the cars spin easily, the grip comes back later.',
     'Trki kot prej (za primerjavo): okrogla konca, velik sunek smeri ob vsakem dotiku.': 'The knocks as before (to compare): round ends, a big jolt of direction at every touch.',
+    'Kot pravi trk: udarec avto zavrti, kamorkoli ga zadene, po hudem trku dlje drsi vstran, od ograje se odbije kot togo telo, lahek predmet (stožec, guma, bala) ga upočasni po svoji masi.': 'As a real crash: a knock spins the car wherever it lands, after a hard one the car slides sideways for longer, it bounces off a barrier as a rigid body, a light object (a cone, a tyre, a bale) slows it by its own mass.',
+    'Odpadli deli': 'Debris', 'Deli, ki ob trku odpadejo z avtov (odbijači, vrata, pokrov motorja, kolesa). Vklop (privzeto): obležijo na cesti; avto, ki jih zadene ali povozi, upočasnijo in zamajejo. Izklop: odletijo enako, a se jih noben avto ne dotakne; ko obležijo, izginejo s ceste. Velja takoj. V dirki s prijateljem vedno Vklop': 'The parts that come off the cars in a crash (bumpers, doors, the bonnet, wheels). On (the default): they stay lying on the road; they slow and shake a car that hits or runs over them. Off: they fly off the same, but no car touches them; once they lie still they vanish from the road. It applies at once. In a race with a friend always On',
+    'Trk s prometom': 'Traffic crashes', 'Po masah': 'By weight', 'Tovornjak izbit od 120 km/h': 'Truck knocked off from 120 km/h', 'Stari dotik': 'Old touch',
+    'Kako se pri trkih Realistično ob dotiku odzovejo vozila v prometu. Po masah (privzeto): kot trk dveh avtov, po teži obeh; tovornjak s polpriklopnikom (32 t) ostane na svojem pasu, tudi če ga zadeneš od zadaj pri 120 km/h. Tovornjak izbit od 120 km/h: enako, le da tovornjak pri hitrosti približevanja 120 km/h ali več izbije s pasu kot prej. Stari dotik: promet kot pri drugih različicah trkov. Velja takoj, samo pri trkih Realistično. V dirki s prijateljem ne velja': 'How the vehicles of the traffic react to a touch with the Realistic knocks. By weight (the default): as a crash of two cars, by the weight of both; a truck with a semi-trailer (32 t) stays in its lane even when you hit it from behind at 120 km/h. Truck knocked off from 120 km/h: the same, but at a closing speed of 120 km/h or more the truck is knocked off its lane as before. Old touch: the traffic as with the other versions of the knocks. It applies at once, only with the Realistic knocks. Not in a race with a friend',
     'Izbrana je različica Stara (trki kot prej): vrstice spodaj ne veljajo.': 'The Old version is chosen (the knocks as before): the rows below do not apply.',
     'Vrstice spodaj spremenijo izbrano različico ({0}); Privzeto pusti njeno vrednost.': 'The rows below change the chosen version ({0}); Default keeps its own value.',
     'Zdrs po trku in Ujem gum veljata le pri klasični fiziki (Nova to naredi s svojimi gumami).': 'Slide after a knock and Tyre catch apply to the classic physics only (the New one does that with its own tyres).',
@@ -67,11 +73,13 @@
     'Ujem gum': 'Tyre catch', 'Hiter': 'Quick', 'Realen': 'Real', 'Počasen': 'Slow',
     'Kako hitro gume ujamejo potisk vstran po trku: Hiter v 0,6 realnega časa, Realen v realnem, Počasen v 1,6-kratnem (avto dlje drsi vstran). Samo klasična fizika: Nova to naredi s svojimi gumami': 'How quickly the tyres catch a push sideways after a knock: Quick in 0.6 of the real time, Real in the real time, Slow in 1.6 times it (the car slides sideways for longer). Classic physics only: the New one does that with its own tyres',
     'Iskre ob trku': 'Sparks in a knock', 'Ali trk med avtoma sproži iskre in prah (praske na karoseriji ostanejo)': 'Whether a knock between two cars throws sparks and dust (the scratches on the body stay)',
+    'Teža vozil': 'Vehicle weight', 'Teža vozil velja od naslednje dirke.': 'The vehicle weight applies from the next race.',
+    'Vsa vozila v dirki, tvoje in tekmeci, so težja: počasneje pospešujejo, dlje zavirajo, počasneje zavijejo in jih trk manj premakne. Običajna: vozila kot doslej': 'Every vehicle in the race, yours and the rivals\', is heavier: slower to accelerate, longer to stop, slower to turn in, and a knock moves it less. Normal: the vehicles as before',
     'Slog nove fizike': 'New physics style', 'Običajen': 'Normal', 'Drseč': 'Sliding',
     'Velja za novo fiziko. Drseč: avto v hitrem ovinku drsi bolj postrani, zadek gre ven prvi': 'For the new physics. Sliding: the car slides further sideways in a quick corner, the tail goes out first',
     'Položaj avta (nižje)': 'Car position (lower)', 'Običajno': 'Normal',
     'Avto je v sliki bolj zadaj in nižje, da vidiš več ceste pred seboj (velja za kamero za avtom; ves avto vedno ostane na zaslonu)': 'The car sits further back and lower in the frame, so you see more road ahead (applies to the chase camera; the whole car always stays on the screen)',
-    'Nizka': 'Low', 'Srednja': 'Medium', 'Visoka': 'High', 'Težavnost': 'Difficulty', 'Lahka': 'Easy', 'Težka': 'Hard', 'Samodejni plin': 'Auto throttle',
+    'Nizka': 'Low', 'Srednja': 'Medium', 'Visoka': 'High', 'Težavnost': 'Difficulty', 'Lahka': 'Easy', 'Težka': 'Hard', 'Samodejni plin': 'Auto throttle', 'Samodejno zaviranje': 'Auto braking', 'Pred ovinkom zavre namesto tebe; volan ostane tvoj': 'Brakes for you before corners; the steering stays yours', 'Za začetnike: pred ovinkom zavre namesto tebe (samo pedal, fizika avta ostane enaka)': 'For beginners: brakes for you before corners (only the pedal, the car\'s physics stay the same)',
     'Opozorila za ovinke': 'Corner warnings', 'Duh najboljše vožnje': 'Ghost of the best run', 'Komentator (angleščina)': 'Commentator (English)',
     '▶ Preizkusi glas': '▶ Test the voice', 'Sovoznik': 'Co-driver', 'Napis': 'Captions', 'Glas in napis': 'Voice and captions', 'Poškodbe avtov': 'Car damage', 'Zgoraj': 'At the top', 'Ob zemljevidu': 'By the map', 'Samo videz': 'Looks only',
     'Grafika': 'Graphics', 'Normalno': 'Normal', 'Visoko': 'High', 'Podrobnosti': 'Detail', 'Detajli avtov': 'Car detail', 'Normalni': 'Normal', 'Visoki': 'High', 'Drobni detajli tvojega avta in avta v garaži (znaki, kljuke, letvice, reže med paneli, okrogle gume); pri razbijanju gosta karoserija samo za tvoj avto (Normalni) ali za vse avte (Visoki). Visoki je za računalnik, Normalni za telefon.': 'Small details of your car and the car in the garage (badges, handles, trims, panel gaps, round tyres); for crashes, a dense body for your car only (Normal) or for every car (High). High is for a computer, Normal for a phone.', 'Koliko podrobnosti ob progi (gledalci, drevesa, čeri, props …). Samodejno izbere glede na napravo in sproti prilagaja, da igra teče gladko; Nizka je za šibkejše telefone.': 'How much trackside detail (spectators, trees, cliffs, props …). Auto picks it from your device and adjusts on the fly to keep the game smooth; Low is for weaker phones.', 'Sence': 'Shadows', 'Zvok': 'Sound', 'Zvoki okolja': 'Ambient sounds', 'Tiho': 'Quiet', 'Glasno': 'Loud', 'Vibracija': 'Vibration', 'Osnovno': 'Basic', 'Vse': 'All', 'Osnovno: kratki sunki ob trkih in pristankih, v boksih le postanek, izpust in VOZIŠ TI!. Vse: v boksih še vsak trenutek dela mehanikov ter pot v bokse in iz njih.': 'Basic: short pulses on crashes and landings, in the pits only the stop, the release and YOU DRIVE!. All: in the pits also every moment of the crew\'s work and the way in and out.', 'Končano': 'Done',
@@ -225,7 +233,7 @@
     'Dirka': 'Race', 'Kronometer': 'Time trial', 'Promet': 'Traffic',
     'Srebrna medalja': 'Silver medal', 'Bronasta medalja': 'Bronze medal', 'Brez medalje': 'No medal',
     ' · do brona {0} ({1})': ' · bronze at {0} ({1})', ' · do srebra {0} ({1})': ' · silver at {0} ({1})', ' · do zlata {0} ({1})': ' · gold at {0} ({1})',
-    'Ponovi vzpon': 'Climb again', 'Ponovi preizkušnjo': 'Run the stage again', 'Ponovi spust': 'Descend again', 'Ponovi krog': 'Drive the lap again', 'Ponovi beg': 'Run again',
+    'Ponovi vzpon': 'Climb again', 'Ponovi preizkušnjo': 'Run the stage again', 'Ponovi spust': 'Descend again', 'Ponovi kronometer': 'Run the time trial again', 'Ponovi krog': 'Drive the lap again', 'Ponovi beg': 'Run again',
     'Višina': 'Altitude', 'Razdalja': 'Distance',
     ' · dež': ' · rain', ' · morda dež': ' · maybe rain', ' · menljivo vreme': ' · changing weather', ' · jesen': ' · autumn', ' · zima': ' · winter', ' · večer': ' · evening', ' · noč': ' · night',
     'Proga: {0}': 'Track: {0}', ' (osebni rekord {0})': ' (personal best {0})', ' (še brez časa)': ' (no time yet)', ' · kronometer · brez nasprotnikov': ' · time trial · no rivals',
@@ -267,13 +275,15 @@
     '{0} ovinkov': '{0} corners', 'Način vožnje': 'Driving mode', 'Nalagam progo {0}…': 'Loading {0}…',
     'Zaostanek': 'Gap', 'Najboljši štartni položaj!': 'Pole position!', 'Tvoj krog {0}': 'Your lap {0}', ' (nov rekord proge)': ' (new track record)',
     '. Na štartu boš {0} od {1}.': '. You will start {0} of {1}.', ' {0}, dirka {1}/{2}.': ' {0}, race {1}/{2}.', 'Na štart': 'To the grid', 'Za prvo štartno mesto': 'For pole position',
-    'ČASI TEKMECEV …': 'RIVALS’ TIMES …', 'POLICIJA': 'POLICE', ' · DEŽ': ' · RAIN', 'POLNI PLIN!': 'FLAT OUT!', 'VZPON NA VRH!': 'CLIMB TO THE TOP!', 'SPUST V DOLINO!': 'DOWN TO THE VALLEY!',
+    'ČASI TEKMECEV …': 'RIVALS’ TIMES …', 'POLICIJA': 'POLICE', ' · DEŽ': ' · RAIN', 'POLNI PLIN!': 'FLAT OUT!', 'VZPON NA VRH!': 'CLIMB TO THE TOP!', 'KRONOMETER!': 'TIME TRIAL!', 'SPUST V DOLINO!': 'DOWN TO THE VALLEY!',
     'DIRKA {0}/{1} · ': 'RACE {0}/{1} · ', 'KVALIFIKACIJE': 'QUALIFYING', 'POLICIJA TE LOVI!': 'THE POLICE ARE AFTER YOU!', 'DVOBOJ V PROMETU!': 'DUEL IN TRAFFIC!', 'DIRKA NA VRH!': 'RACE TO THE TOP!',
     'CILJ': 'FINISH', 'Datum': 'Date', 'Povprečno': 'Average', 'Točke': 'Points', 'Nov osebni rekord!': 'New personal best!', 'Cilj': 'Finish',
     'Prejšnji rekord {0} ({1}).': 'Previous record {0} ({1}).', 'Prvi čas na tej progi.': 'The first time on this track.', '{0} za rekordom (rekord {1}).': '{0} behind the record (record {1}).',
     ' v dežju': ' in the rain', ' pozimi': ' in winter', ' v snegu': ' in the snow', '{0} mesto na lestvici.': '{0} on the leaderboard.', 'izven prvih 10.': 'outside the top 10.',
     'Nagrada za medaljo': 'Medal prize', 'Nagrada za osebni rekord': 'Prize for a personal best', 'Nagrada': 'Prize', 'Vmesni časi': 'Split times', 'Točka': 'Point', 'Rekord': 'Record',
     'Lestvica · {0}': 'Leaderboard · {0}', 'Na tej progi še ni časov. Odpelji vzpon in postavi prvi rekord!': 'No times on this track yet. Drive the climb and set the first record!',
+    'Na tej progi še ni časov. Odpelji kronometer in postavi prvi rekord!': 'No times on this track yet. Drive the time trial and set the first record!',
+    'Najboljši krog {0}': 'Best lap {0}', ' (nov rekord kroga)': ' (new lap record)', 'Čas kroga': 'Lap time', 'naj. krog {0}': 'best lap {0}', ' in krožne proge v načinu Kronometer': ' and the circuits in Time trial mode',
     'Na tej progi še ni časov. Odpelji preizkušnjo in postavi prvi rekord!': 'No times on this track yet. Drive the stage and set the first record!',
     'Najboljših 10 · {0} · kronometer': 'Top 10 · {0} · time trial', 'Osebni rekord {0} · vmesni časi': 'Personal best {0} · split times', 'Rekordi · {0} · {1}': 'Records · {0} · {1}',
     'dirka na vrh': 'race to the top', 'Najboljši krog': 'Best lap', 'Najboljša dirka': 'Best race', 'Najboljše mesto': 'Best place',
@@ -325,7 +335,7 @@
     'Vroče zavore slabše zavirajo: zaviraj prej in nežneje, na ravnini se ohladijo.': 'Hot brakes stop the car less well: brake earlier and more gently, they cool down on the straights.',
     'Vroč motor ima manj moči: popusti plin, v hitri vožnji se ohladi.': 'A hot engine has less power: ease off the throttle, it cools down at speed.',
     'Okvare': 'Failures', 'Okvare (predrta guma, vroče zavore in motor)': 'Failures (punctures, hot brakes and engine)',
-    'Zavetrje': 'Slipstream', 'Za avtom pred sabo je manj zračnega upora, zato ga na ravnini dohitiš in prehitiš; izklop: brez zavetrja za vse avte': 'Behind the car ahead there is less air drag, so you catch it on a straight and pass it; off: no slipstream for any car',
+    'Zavetrje': 'Slipstream', 'Za avtom pred sabo je manj zračnega upora, zato ga na ravnini dohitiš in prehitiš; izklop: brez zavetrja za vse avte; samo s polnim plinom: zavetrja ni, ko plin spustiš ali zaviraš': 'Behind the car ahead there is less air drag, so you catch it on a straight and pass it; off: no slipstream for any car; full throttle only: no slipstream once you lift off or brake', 'Samo s polnim plinom': 'Full throttle only',
     // Kontrole: the keys, the gamepad and the wheel
     'Kontrole': 'Controls', 'Tipke, plošček in volan': 'Keys, gamepad and wheel', 'Tipkovnica': 'Keyboard', 'Plošček in volan': 'Gamepad and wheel', 'Ponastavi': 'Reset',
     'Levo': 'Left', 'Desno': 'Right', 'Plin': 'Throttle', 'Zavora': 'Brake', 'Drift': 'Drift', 'Nazaj na progo': 'Back on the track', 'Plošček': 'Gamepad', 'Zamenjaj': 'Switch',
@@ -497,7 +507,8 @@
     ...P('savusavu'),
     ...P('vaoala'),
     'Serpentine': 'Switchbacks', 'Žičnica': 'Chairlift', 'Do žičnice': 'To the chairlift',   // (Mount Baldy: the hairpins and the chairlift at the top on the HUD, the results of an escape)
-    ...P('furka'),
+    'Ronski ledenik': 'Rhône Glacier', 'Pod prelazom Furka': 'Below the Furka Pass', 'Na vrh': 'To the top',   // (Furka, frozen: the HUD, the results of an escape)
+    'Pogled na Gletsch': 'View of Gletsch', 'Ledeniško jezero': 'Glacier lake', 'Galenstock': 'Galenstock', 'Furkastock': 'Furkastock',   // (Furka, frozen)
     ...P('rastro'),
     ...P('llogara'),
     ...P('portomoniz'),
@@ -505,6 +516,7 @@
     ...P('mombasa'),
     ...P('isalo'),
     ...P('portobelo'),
+    'Ravnina ob vodi': 'The Waterside Straight', 'Gozdni ovinki': 'The Forest Bends', 'Ovinek pod trdnjavo': 'The Bend under the Fort', 'Carinarnica': 'The Customs House', 'Šola': 'The School', 'Ruševine': 'The Ruins',   // (Portobelo: the HUD, more places)
     ...P('eljem'),
     ...P('isuna'),
     ...P('trebevic'),
@@ -512,6 +524,7 @@
     ...P('hiva'),
     ...P('montreal'),
     ...P('killar'),
+    ...P('giza'),
     'Konec asfalta': 'Pavement Ends', 'Konec makadama': 'Back on Asphalt',   // (the Moki Dugway; Razgledisce is in the dictionary already, from the Santa Monica Mountains road)
     'Radijska antena': 'Radio Antenna', 'Jezero Waiau': 'Lake Waiau', 'Vrhnji greben': 'Summit Ridge',   // (Mauna Kea; the Hawaiian names, Puʻu Haukea and Puʻu Wēkiu, stay as they are)
     'Reka Tambo': 'Tambo River', 'Vrh vzpona': 'Top of the Climb',   // (the Great Alpine Road; the creeks, Mount Elizabeth and Ash Range Road stay as they are)
@@ -1156,7 +1169,16 @@
     'Časi, ki čakajo na pošiljanje: {0}': 'Times waiting to be sent: {0}', 'Pošiljanje časov ti je onemogočeno.': 'Sending times is blocked for you.',
     'Izbriši moje podatke na svetovni lestvici': 'Delete my world leaderboard data', 'Pravilnik o zasebnosti': 'Privacy policy', 'Svet · {0}': 'World · {0}', 'Nalagam …': 'Loading …',
     'Na tej lestvici še ni časov.': 'No times on this leaderboard yet.', 'Prijavi': 'Report', '{0} voznikov na lestvici.': '{0} drivers on the leaderboard.', 'Stanje ob {0}.': 'As of {0}.',
+    // Nastavitve → Najboljše vožnje (js/najboljse.js)
+    'Najboljše vožnje': 'Best runs', 'Deli 10 najboljših': 'Share top 10', 'Mokro': 'Wet',
+    'Igra hrani 10 najboljših veljavnih voženj na čas za vsako progo, vreme in fiziko vožnje (v tem brskalniku). Deli 10 najboljših naredi eno datoteko s posnetki proge, po kateri se tekmeci učijo vožnje igralcev.': 'The game keeps the 10 best valid time trial runs of every track, weather and driving physics (in this browser). Share top 10 makes one file of a track\'s recordings, from which the rivals learn the players\' driving.',
+    'Še ni nobene veljavne vožnje na čas.': 'No valid time trial run yet.', 'Najboljše vožnje v tem brskalniku niso na voljo.': 'Best runs are not available in this browser.',
+    'Datoteka je v Prenosih: {0} ({1})': 'The file is in Downloads: {0} ({1})', 'Datoteke ni bilo mogoče narediti.': 'The file could not be made.',
     'Ta dogodek je še zaklenjen.': 'This event is still locked.', 'V dolino': 'To the valley',
+    // Kariera Atlas: TOVORNI DEPO in LETALIŠČE (js/kariera-mesta-ui.js, #1573; na zemljevidu kapsuli TRUCK DEPOT in AIRFIELD)
+    'TOVORNI DEPO': 'TRUCK DEPOT', 'LETALIŠČE': 'AIRFIELD', 'Helikopter ali letalo': 'Helicopter or plane', 'DIRKE S TOVORNJAKI': 'TRUCK RACES', 'Najprej prejšnja': 'Win the one before',
+    'Depo posodi tovornjak. 1. mesto ★★★, 2. ★★.': 'The depot lends you a truck. 1st ★★★, 2nd ★★.', 'TV SNEMANJE': 'TV FILMING', 'Premor': 'Pause', 'PREMIK': 'MOVE', 'GOR': 'UP', 'DOL': 'DOWN',
+    'TV NI KUPILA POSNETKA': 'TV DID NOT BUY THE FOOTAGE', 'Brez plačila · brez zvezdic': 'No pay · no stars', 'TV JE KUPILA POSNETEK': 'TV BOUGHT THE FOOTAGE', 'SNEMAJ ZNOVA': 'FILM AGAIN',
   };
   for (const id of Object.keys(PROGE).sort()) if (!NAMED.has(id)) for (const k in PROGE[id]) if (!Object.prototype.hasOwnProperty.call(EN, k)) EN[k] = PROGE[id][k];   // a new track (not named above): its words after the rest, a text the dictionary has keeps its English
   // words that read the same in both languages (the page check in tests/lang.test.js lets them be)

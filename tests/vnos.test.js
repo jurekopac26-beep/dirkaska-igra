@@ -41,7 +41,7 @@ const auto = (race, k) => { C.aiControl(race.player, race, DT); if (k % 400 < 30
 // the crash of tests/lib/sim.js crashDrive: from 6 s full left lock for 2.5 s, rescued when stuck (a call into the race), else the autopilot
 const crash = (race, k) => {
   const P = race.player, t = k * DT;
-  if (P.stuckT > 3 || P.wrongT > 3) { race.rescue(P); race.__res = (race.__res || 0) + 1; }
+  if (P.stuckT > 3 || P.wrongT > 3 || (k === 1200 && !race.__res)) { race.rescue(P); race.__res = (race.__res || 0) + 1; }   // (10 s: a rescue at the latest, the car that drives out of the crash by itself too: the record always has a call)
   if (t >= 6 && t < 8.5) { P.inSteer = -1; P.inThr = 1; P.inBrk = 0; P.inHand = 0; P.digitalSteer = true; } else { P.digitalSteer = false; C.aiControl(P, race, DT); }
 };
 // a player's analog input, step by step (the autopilot's lap taken down once, its steering to 1/64 as a touch slider gives it): only fields, no calls
@@ -70,6 +70,10 @@ const rA = V.replay(C, a1.R);
 check('the lap on the autopilot replayed: the finish in the same step, the same time, path and state to the last bit', rA.ok && rA.exact && rA.fs === a1.k && rA.dft === 0 && rA.maxD === 0, res(rA));
 const g2 = run(SOLO, analog, LAP, true), rG = V.replay(C, g2.R);
 check('the player\'s analog lap (every step\'s input a field) replayed to the last bit', g2.fin && g2.digest === g1.digest && rG.ok && rG.exact && rG.fs === g2.k, res(rG) + ' ' + JSON.stringify({ ev: g2.R.e.length / 3, f: g2.R.f.length }));
+{ // a full record (MAXE: the most events, a long race with every step's input) still fits a .rrp header (Vnos.MAXH, js/napake.js): the analog lap's bytes per event, its worst case doubled
+  const B = Buffer.byteLength(JSON.stringify(g2.R)), per = B / g2.R.e.length, full = Math.ceil(per * V.MAXE * 2);
+  check('a full record fits a .rrp header (the analog lap\'s bytes per event to the record\'s limit, doubled, under Vnos.MAXH; the old 4 MB would not do)', V.MAXE > 0 && full < V.MAXH && per * V.MAXE > 4194304, JSON.stringify({ lap: B, perEvent: +per.toFixed(1), full, MAXH: V.MAXH }));
+}
 const rP = V.replay(C, p1.R);
 check('12 rivals, the crash, the rescue, the dents emptied by the renderer: replayed to the last bit', rP.ok && rP.exact && rP.n === PACKN && rP.maxD === 0, res(rP));
 const rF = V.replay(C, a1.R, { track: T }), rF2 = V.replay(C, a1.R);
