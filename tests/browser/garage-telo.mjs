@@ -940,7 +940,7 @@ try {
       const st = () => ({ menu: g.menu && g.menu.el, tap: Garage3D.tapState, toast: (document.querySelector('.g-toast.on, #g-toast.on') || {}).textContent || '' });
       const tap = async (f, s = 1.5, y1) => { g.closeMenu(); await adv(0.75); const p = find(f, y1); if (!p) return null; const h = Garage3D.pick(...p); g.onTap(...p); await adv(s); return Object.assign({ h }, st()); };
       const R = {}; await adv(2);
-      R.a1 = await tap(h => h.lamp != null, 1); if (R.a1) { R.a1.on = Garage3D.lampT(R.a1.h.lamp); const p = find(h => h.lamp === R.a1.h.lamp); g.onTap(...p); await adv(1); R.a1b = Object.assign({ on: Garage3D.lampT(R.a1.h.lamp) }, st()); }
+      R.a1 = await tap(h => h.lamp != null, 1); if (R.a1) { R.a1.on = Garage3D.lampT(R.a1.h.lamp); R.a1.both = Garage3D.lampT(0) && Garage3D.lampT(1); const p = find(h => h.lamp === R.a1.h.lamp); g.onTap(...p); await adv(1); R.a1b = Object.assign({ on: Garage3D.lampT(R.a1.h.lamp), any: Garage3D.lampT(0) || Garage3D.lampT(1) }, st()); }
       const w0 = JSON.stringify(Garage3D.winState); R.a2 = await tap(h => h.key === 'car:win'); if (R.a2) R.a2.win = w0 !== JSON.stringify(Garage3D.winState);
       R.a3 = await tap(h => h.key === 'car:door'); if (R.a3) R.a3.opened = !!Garage3D.opened;
       R.a4 = await tap(h => h.key === 'car:wheel'); if (R.a4) { g.onTap(5, 840); await adv(1.5); R.a4b = st(); }
@@ -964,7 +964,7 @@ try {
       for (const k in R) if (R[k] && R[k].h) R[k].h = { kind: R[k].h.kind, key: R[k].h.key, el: R[k].h.el };
       return R; });
     const J = (o) => JSON.stringify(o);
-    const a1 = A.a1, a1b = A.a1b; T.check('A1 a lamp tapped: on, the lamps\' menu, no veil, only the lamp lit; tapped again: off, the menu shut', !!a1 && a1.on && /^(zarometi|zadnje_luci)$/.test(a1.menu) && a1.tap.dim && a1.tap.lit && a1.tap.own > 0 && !!a1b && !a1b.on && !a1b.menu, J({ a1, a1b }));
+    const a1 = A.a1, a1b = A.a1b; T.check('A1 a lamp tapped: both lamps on (#1766), the lamps\' menu, no veil, only the lamp lit; tapped again: both off, the menu shut', !!a1 && a1.on && a1.both && /^(zarometi|zadnje_luci)$/.test(a1.menu) && a1.tap.dim && a1.tap.lit && a1.tap.own > 0 && !!a1b && !a1b.on && !a1b.any && !a1b.menu, J({ a1, a1b }));
     T.check('A2 a door\'s window tapped: down or up, the windows\' menu, only the window lit', !!A.a2 && A.a2.win && A.a2.menu === 'zatemnitev' && A.a2.tap.dim && A.a2.tap.lit && A.a2.tap.own > 0, J(A.a2));
     T.check('A3 a door tapped: open, the doors\' menu', !!A.a3 && A.a3.opened && A.a3.menu === 'vrata', J(A.a3));
     T.check('A4 a wheel tapped: the tyres\' menu, the 4 wheels out and lit; a tap elsewhere: the menu shut, the wheels back', !!A.a4 && A.a4.menu === 'gume' && A.a4.tap.wheels > 0.9 && !!A.a4b && !A.a4b.menu && A.a4b.tap.wheels < 0.1, J({ a4: A.a4, a4b: A.a4b }));

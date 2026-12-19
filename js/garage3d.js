@@ -8947,6 +8947,8 @@ const Garage3D = (function () {
   const PAINT_C = { h: -9 };
   function paint(color, stripe) {
     return play(function* () {
+      // (#1766, 19. 12.: a colour circle's tap leaves the camera where it is: the views below only take their time)
+      const camTo = (to, s) => wait(s), home = (s) => wait(s == null ? 1.1 : s);
       previewOff(); const cv = cur; if (!cv) return;   // (the same colour too: a new kind of work bought)
       if (lift > 1e-3 || LIFT.on || LIFT.s > 1e-3) yield* liftDown(cv, false);   // (painted on the floor)
       const K = cv.kit, x0 = K.front + 0.25, x1 = K.rear - 0.25, up = new V3(), o = new V3();
