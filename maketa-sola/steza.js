@@ -5,8 +5,10 @@
   const TW = 12, HW = TW / 2, LEAD = 22, EXTRA = 26, START = { x: 84, z: -64 };
   // veriga lokov: [smer, stopinje, polmer, prečni nagib v stopinjah]; brez ravnine, drugi lok je dolg nagnjen ovinek (karusel)
   const SEG = [['R', 36, 30, -4], ['L', 210, 30, 18], ['R', 100, 18, -7], ['L', 50, 22, 5], ['R', 100, 22, -7], ['L', 90, 24, 6], ['R', 85, 30, -4]];
+  // nadaljevanje steze (misija 7): še približno 500 m ob zahodnem robu parkirišča do izvoza na glavno cesto; 'S' = ravnina [m]
+  const SEG2 = [['L', 150.5, 24, 9], ['S', 14], ['R', 90, 25, -6], ['S', 34], ['L', 180, 22, 9], ['S', 90], ['R', 90, 25, -6], ['S', 170]];
   const X = [], Z = [], A = [], B = [], Y = [];
-  let L = 0, KAR = null;
+  let L = 0, L2 = 0, KAR = null;
   (function chain() {
     let x = START.x, z = START.z + LEAD, a = -PI / 2;
     for (let i = 0; i < LEAD; i++) { X.push(x); Z.push(z); A.push(a); B.push(0); z -= 1; }
@@ -16,12 +18,18 @@
       for (let i = 0; i < n; i++) { X.push(x); Z.push(z); A.push(a); B.push(bank * D2R); const am = a + da / 2; x += Math.cos(am) * ds; z += Math.sin(am) * ds; a += da; }
       L += n;
     }
+    L2 = L;
+    for (const [d, v, R, bank] of SEG2) {
+      const len = d === 'S' ? v : v * D2R * R, n = Math.round(len), ds = len / n, da = d === 'S' ? 0 : (d === 'L' ? -1 : 1) * ds / R;
+      for (let i = 0; i < n; i++) { X.push(x); Z.push(z); A.push(a); B.push((bank || 0) * D2R); const am = a + da / 2; x += Math.cos(am) * ds; z += Math.sin(am) * ds; a += da; }
+      L2 += n;
+    }
     for (let i = 0; i <= EXTRA; i++) { X.push(x); Z.push(z); A.push(a); B.push(0); x += Math.cos(a); z += Math.sin(a); }
     const N = X.length;
-    for (let i = 0; i < N; i++) { const u = i - LEAD; if (u < 4 || u > L - 14) B[i] = 0; }
+    for (let i = 0; i < N; i++) { const u = i - LEAD; if (u < 4 || (u > L - 14 && u < L + 8) || u > L2 - 60) B[i] = 0; }
     for (let pass = 0; pass < 2; pass++) { const o = B.slice(); for (let i = 0; i < N; i++) { let s = 0, k = 0; for (let j = Math.max(0, i - 9); j <= Math.min(N - 1, i + 9); j++) { s += o[j]; k++; } B[i] = s / k; } }
     const bump = (u, a0, a1) => (u <= a0 || u >= a1) ? 0 : Math.pow(Math.sin(PI * (u - a0) / (a1 - a0)), 2);
-    for (let i = 0; i < N; i++) { const u = i - LEAD; Y.push(0.03 + 1.5 * bump(u, 24, 128) + 0.8 * bump(u, 150, 214) + 0.5 * bump(u, 232, 282)); }
+    for (let i = 0; i < N; i++) { const u = i - LEAD; Y.push(0.03 + 1.5 * bump(u, 24, 128) + 0.8 * bump(u, 150, 214) + 0.5 * bump(u, 232, 282) + 0.9 * bump(u, 318, 440) + 1.1 * bump(u, 455, 610)); }
   })();
   const lerp = (a, b, k) => a + (b - a) * k;
   function samp(u) { const t = Math.max(0, Math.min(X.length - 1.001, u + LEAD)), i = Math.floor(t), k = t - i; return { x: lerp(X[i], X[i + 1], k), z: lerp(Z[i], Z[i + 1], k), a: lerp(A[i], A[i + 1], k), b: lerp(B[i], B[i + 1], k), y: lerp(Y[i], Y[i + 1], k) }; }
@@ -32,7 +40,7 @@
     const up = new V3().crossVectors(r, f).normalize(), r2 = new V3().crossVectors(f, up).normalize();
     return { x: P.x, y: P.y, z: P.z, f, up, r: r2, a: Math.atan2(f.z, f.x), u, s };
   }
-  const GRID = L - 6;   // štartna mesta dirke nazaj
+  const GRID = L - 6, FIN = GRID + 500;   // štartna mesta dirke naprej (misija 7) in cilj po 500 m
 
   /* ---- pot misij po parkirišču (uporabnikova skica) ---- */
   const CL = [[65, 19], [103, 19], [65, -19], [103, -19]];
@@ -63,8 +71,8 @@
     LOCI[6] = LINE.length - 1;
   })();
   const LOC = LOCI.map((i, k) => k ? LINE[i] : null);
-  const RACE = []; for (let u = GRID; u >= -12; u -= 0.5) { const q = pose(u, 0, -1); RACE.push({ x: q.x, y: q.y, z: q.z, up: q.up, u }); }
-  const CENTER = X.map((x, i) => [x, Z[i]]).slice(0, LEAD + L + 12);
+  const RACE = []; for (let u = GRID; u <= L2; u += 0.5) { const q = pose(u, 0, 1); RACE.push({ x: q.x, y: q.y, z: q.z, up: q.up, u }); }
+  const CENTER = X.map((x, i) => [x, Z[i]]).slice(0, LEAD + L2 + 1);
   const TANK = { x: 82, z: -2.6, a: 0 };
   const STACKS = [[80.8, -31, 0.5], [87.6, -37.6, 0.85 + PI]];
 
@@ -112,7 +120,7 @@
 
     /* ---------- steza ---------- */
     const road = new Geo(), tp = new Geo(), ts = new Geo(), grass = new Geo();
-    const U0 = -LEAD, U1 = L + 12;
+    const U0 = -LEAD, U1 = L2;
     for (let u = U0; u < U1; u++) {
       road.quad(pt(u, -HW), pt(u, HW), pt(u + 1, HW), pt(u + 1, -HW), 0xffffff, [[u / 8, 0], [u / 8, TW / 8], [(u + 1) / 8, TW / 8], [(u + 1) / 8, 0]]);
       for (const sg of [-1, 1]) {   // bankina in brežina
@@ -123,7 +131,7 @@
       }
     }
     const strip = (u0, u1, s0, s1, col, dy) => tp.quad(pt(u0, s0, dy || 0.02), pt(u0, s1, dy || 0.02), pt(u1, s1, dy || 0.02), pt(u1, s0, dy || 0.02), col);
-    for (let u = U0; u < L + 2; u++) {
+    for (let u = U0; u < L2 - 16; u++) {
       for (const sg of [-1, 1]) {
         strip(u, u + 1, sg * (HW - 0.8), sg * HW, Math.floor((u + 400) / 2) % 2 ? 0xd9342b : 0xf5f5f0, 0.03);   // rdeče-beli robniki
         strip(u, u + 1, sg * (HW - 1.1), sg * (HW - 0.95), 0xf2f2ec);                                              // robna črta
@@ -135,8 +143,8 @@
     const checker = (u, rows) => { for (let j = 0; j < rows; j++) for (let i = 0; i < 20; i++) strip(u + j * 0.5, u + j * 0.5 + 0.5, -5 + i * 0.5, -4.5 + i * 0.5, (i + j) % 2 ? 0xf5f5f0 : 0x24262a, 0.034); };
     checker(-0.5, 2);                                                       // štartno-ciljna črta
     strip(-LEAD + 0.4, -LEAD + 1.0, -5, 5, 0xf5f5f0, 0.03); for (let i = 0; i < 10; i++) strip(-LEAD + 1.3, -LEAD + 1.9, -5 + i, -4.5 + i, 0xf2c230, 0.03);   // prag pri vratih
-    strip(GRID - 3.3, GRID - 3.0, -5, 5, 0xf5f5f0, 0.03);                   // črta štarta dirke nazaj
-    for (const s of [-2.6, 2.6]) { strip(GRID - 2.75, GRID - 2.6, s - 1.25, s + 1.25, 0xf5f5f0, 0.03); strip(GRID - 2.6, GRID + 0.2, s - 1.25, s - 1.1, 0xf5f5f0, 0.03); strip(GRID - 2.6, GRID + 0.2, s + 1.1, s + 1.25, 0xf5f5f0, 0.03); }
+    strip(GRID + 3.0, GRID + 3.3, -5, 5, 0xf5f5f0, 0.03);                   // črta štarta dirke naprej
+    for (const s of [-2.6, 2.6]) { strip(GRID + 2.6, GRID + 2.75, s - 1.25, s + 1.25, 0xf5f5f0, 0.03); strip(GRID - 0.2, GRID + 2.6, s - 1.25, s - 1.1, 0xf5f5f0, 0.03); strip(GRID - 0.2, GRID + 2.6, s + 1.1, s + 1.25, 0xf5f5f0, 0.03); }
     // varovalna ograja na zunanji strani nagnjenega ovinka in pnevmatike ob tesnih ovinkih
     for (let u = Math.round(KAR.u0) - 4; u < Math.round(KAR.u1) + 4; u++) {
       const a = pt(u, HW + 1.15), b = pt(u + 1, HW + 1.15);
@@ -147,11 +155,13 @@
     const tyres = (u0, u1, sg, k) => { for (let u = u0; u < u1; u += 0.95) { const p = pt(u, sg * (HW + 1.1)); for (let j = 0; j < 3; j++) cyl(solid, p.x, p.y - 0.03 + j * 0.27, p.z, 0.44, 0.26, TY[(Math.floor(u / 0.95) + j + k) % 2 + k], 10); cyl(solid, p.x, p.y + 0.78, p.z, 0.26, 0.012, 0x33363b, 10); } };
     let ua = Math.round(KAR.u1);
     tyres(ua + 4, ua + 30, -1, 0); tyres(ua + 36, ua + 50, 1, 2); tyres(ua + 56, ua + 88, -1, 0); tyres(ua + 96, ua + 126, 1, 2); tyres(2, 16, -1, 2);
+    tyres(L + 8, L + 60, 1, 0); tyres(L + 80, L + 114, -1, 2); tyres(L + 152, L + 218, 1, 0); tyres(L + 311, L + 346, -1, 2);   // nadaljevanje
+    checker(FIN - 0.5, 2);                                                  // cilj dirke na 500 m
+    strip(L2 - 3.4, L2 - 2.8, -5.4, 5.4, 0xf5f5f0, 0.03);                   // črta STOP pred glavno cesto
+    for (let u = L2 - 16; u < L2; u++) for (const sg of [-1, 1]) strip(u, u + 1, sg * (HW - 1.1), sg * (HW - 0.95), 0xf2f2ec);
+    for (let u = FIN + 14; u < L2 - 8; u += 6) strip(u, u + 3, -0.08, 0.08, 0xf2f2ec);   // sredinska črta na izvozu
     // obračališče na koncu
-    const pc = pt(L + 12, 0), tA = T.asphalt.clone(); tA.needsUpdate = true; tA.wrapS = tA.wrapT = THREE.RepeatWrapping; tA.anisotropy = 8;
-    const tP = T.asphalt.clone(); tP.needsUpdate = true; tP.wrapS = tP.wrapT = THREE.RepeatWrapping; tP.repeat.set(3.4, 3.4);
-    const pad = new THREE.Mesh(new THREE.CircleGeometry(13.5, 40).rotateX(-PI / 2), new THREE.MeshLambertMaterial({ map: tP, color: 0x9da2aa })); pad.position.set(pc.x, 0.022, pc.z); pad.receiveShadow = true; scene.add(pad);
-    for (let i = 0; i < 20; i++) { const t = i / 20 * 2 * PI; if (Math.abs(Math.cos(t - A[LEAD + L] - PI)) > 0.8 && Math.cos(t - A[LEAD + L] - PI) > 0) continue; for (let j = 0; j < 2; j++) cyl(solid, pc.x + Math.cos(t) * 14.4, j * 0.27, pc.z + Math.sin(t) * 14.4, 0.44, 0.26, TY[(i + j) % 2], 10); }
+    const tA = T.asphalt.clone(); tA.needsUpdate = true; tA.wrapS = tA.wrapT = THREE.RepeatWrapping; tA.anisotropy = 8;
     scene.add(road.mesh(new THREE.MeshLambertMaterial({ map: tA, color: 0x9da2aa, side: THREE.DoubleSide }), false, true));
     const tG = T.grass.clone(); tG.needsUpdate = true; tG.wrapS = tG.wrapT = THREE.RepeatWrapping; tG.anisotropy = 8;
     scene.add(grass.mesh(new THREE.MeshLambertMaterial({ map: tG, color: 0xffc8f0, side: THREE.DoubleSide }), false, true));
@@ -159,18 +169,19 @@
     scene.add(ts.mesh(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), true, true));
 
     // portala: štart/cilj (u = 0) in semafor dirke (pred štartnimi mesti)
-    function portal(u, txt, withLights) {
+    function portal(u, txt, withLights, face) {
+      const fc = face || 1;
       const q = pose(u, 0, 1), ry = -(q.a + PI / 2), h = 6.4, y0 = Math.max(q.y, pt(u, HW).y, pt(u, -HW).y);
       for (const sg of [-1, 1]) { const p = pt(u, sg * (HW + 1.3)); for (let j = 0; j < 7; j++) box(solid, p.x, p.y - 0.05 + j * ((y0 + h - p.y + 0.05) / 7), p.z, 0.42, (y0 + h - p.y + 0.05) / 7, 0.42, j % 2 ? 0xf5f5f0 : 0xd9342b, ry); box(solid, p.x, p.y - 0.05, p.z, 0.9, 0.16, 0.9, 0x9aa0a6, ry); }
       box(solid, q.x, y0 + h, q.z, TW + 3.4, 1.25, 0.5, 0xe9ecef, ry); box(solid, q.x, y0 + h + 1.25, q.z, TW + 3.6, 0.1, 0.62, 0xd9342b, ry);
       const tx = texBanner(txt);
       for (const d of [1, -1]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(TW + 3.0, 1.05), new THREE.MeshBasicMaterial({ map: tx })); m.position.set(q.x + q.f.x * 0.262 * d, y0 + h + 0.625, q.z + q.f.z * 0.262 * d); m.rotation.y = Math.atan2(q.f.x * d, q.f.z * d); scene.add(m); }
       if (withLights) {
-        box(solid, q.x + q.f.x * 0.3, y0 + h - 1.15, q.z + q.f.z * 0.3, 7.4, 1.1, 0.34, 0x3a3f46, ry);
-        for (let i = 0; i < 5; i++) { const k = (i - 2) * 1.35, m = new THREE.Mesh(new THREE.SphereGeometry(0.36, 14, 10), new THREE.MeshBasicMaterial({ color: 0x4a1512 })); m.position.set(q.x + q.f.x * 0.52 + q.r.x * k, y0 + h - 0.6, q.z + q.f.z * 0.52 + q.r.z * k); scene.add(m); lights.push(m); }
+        box(solid, q.x + q.f.x * 0.3 * fc, y0 + h - 1.15, q.z + q.f.z * 0.3 * fc, 7.4, 1.1, 0.34, 0x3a3f46, ry);
+        for (let i = 0; i < 5; i++) { const k = (i - 2) * 1.35, m = new THREE.Mesh(new THREE.SphereGeometry(0.36, 14, 10), new THREE.MeshBasicMaterial({ color: 0x4a1512 })); m.position.set(q.x + q.f.x * 0.52 * fc + q.r.x * k, y0 + h - 0.6, q.z + q.f.z * 0.52 * fc + q.r.z * k); scene.add(m); lights.push(m); }
       }
     }
-    portal(0, 'ŠTART  ·  CILJ', false); portal(GRID - 11, 'DIRKA 300 m', true);
+    portal(0, 'ŠTART  ·  CILJ', false); portal(GRID + 13, 'DIRKA 500 m', true, -1); portal(FIN, 'CILJ  ·  500 m', false);
 
     /* ---------- vrata: prehod s parkirišča na dirkališče ---------- */
     const GX = 84, GZ = -43.2;
@@ -278,8 +289,8 @@
     for (const [x, z, a, k, lid] of [[92.2, -41.2, PI / 2, 0x3f9a4a], [93.1, -41.2, PI / 2, 0x2f77d0], [111.4, -41.1, PI / 2, 0x5a6168, 0xf2c230], [112.3, -41.15, PI / 2 + 0.1, 0x3f9a4a]]) wbin(x, z, a, k, lid);
 
     /* ---------- drevje okoli steze ---------- */
-    const farFromTrack = (x, z, d) => { for (let i = 0; i < X.length; i += 3) if (Math.hypot(x - X[i], z - Z[i]) < d) return false; return Math.hypot(x - pc.x, z - pc.z) > d + 8; };
-    for (let i = 0, k = 0; i < 900 && k < 80; i++) { const x = rr(-175, 135), z = rr(-170, -50); if (!farFromTrack(x, z, 21)) continue; tree(x, z, rr(0.9, 1.6)); k++; }
+    const farFromTrack = (x, z, d) => { for (let i = 0; i < X.length; i += 3) if (Math.hypot(x - X[i], z - Z[i]) < d) return false; return true; };
+    for (let i = 0, k = 0; i < 900 && k < 80; i++) { const x = rr(-250, 135), z = rr(-170, i % 3 ? -50 : 40); if (x > -80 && z > -50) continue; if (!farFromTrack(x, z, 21)) continue; tree(x, z, rr(0.9, 1.6)); k++; }
     for (let i = 0, k = 0; i < 500 && k < 40; i++) { const x = rr(-150, 120), z = rr(-150, -48); if (!farFromTrack(x, z, 17)) continue; shrub(x, z, rr(0.9, 1.5)); k++; }
     for (let i = 0; i < 7; i++) { const t = i / 7 * 2 * PI + 0.3, d = i % 2 ? 9 : 4.5; tree(KAR.x + Math.cos(t) * d, KAR.z + Math.sin(t) * d, rr(1.0, 1.5)); }
     for (let i = 0; i < 6; i++) { const t = rnd() * 2 * PI; shrub(KAR.x + Math.cos(t) * 12, KAR.z + Math.sin(t) * 12, 1.1); flowers(KAR.x + Math.cos(t + 1) * 7, KAR.z + Math.sin(t + 1) * 7); }
@@ -287,5 +298,7 @@
     return { cones: nCones };
   }
 
-  window.Steza = { build, pose, pt, samp, LINE, LOCI, LOC, RACE, CENTER, TANK, STACKS, KAR, L, GRID, TW, LEAD };
+  const near = (x, z, d) => { for (let i = 0; i < X.length; i += 3) if (Math.hypot(x - X[i], z - Z[i]) < d) return true; return false; };
+  const EXIT = samp(L2);   // konec steze = rob glavne ceste
+  window.Steza = { build, pose, pt, samp, near, texBanner, LINE, LOCI, LOC, RACE, CENTER, TANK, STACKS, KAR, L, L2, GRID, FIN, EXIT, TW, LEAD };
 })();

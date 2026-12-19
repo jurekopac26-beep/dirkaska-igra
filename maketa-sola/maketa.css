@@ -76,3 +76,7 @@ html,body{margin:0;background:#000}
 .db span{font-size:19px;font-weight:800;padding:13px 30px;border-radius:30px}
 .db .b1{background:var(--mint);color:#06261f}
 .db .b2{border:2px solid rgba(255,255,255,.35)}
+
+/* ulična dirka: mesto v dirki in oznake tekmovalcev */
+.rt strong{font-size:15px;font-weight:700;letter-spacing:.06em;margin-right:6px}.rt strong b{font-size:22px;color:var(--mint)}
+.lab.pos{font-size:14px;min-width:14px;text-align:center;padding:3px 9px;border-radius:14px;background:rgba(10,16,24,.82);border:2px solid #fff;color:#fff;font-variant-numeric:tabular-nums}

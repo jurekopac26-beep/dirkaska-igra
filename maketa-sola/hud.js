@@ -14,10 +14,11 @@
   };
 
   function minimap(o) {
+    if (o.city) return citymap(o);
     const T = window.Scena.TLORIS, ST = window.Steza, Wm = 300, Hm = 206, k = 2;
     const c = document.createElement('canvas'); c.width = Wm * k; c.height = Hm * k; c.style.width = Wm + 'px'; c.style.height = Hm + 'px';
     const g = c.getContext('2d'); g.scale(k, k);
-    const X0 = -124, X1 = 152, Z0 = -138, Z1 = 47, s = Math.min((Wm - 14) / (X1 - X0), (Hm - 14) / (Z1 - Z0));
+    const big = !!o.shot.race, X0 = big ? -228 : -124, X1 = 152, Z0 = -138, Z1 = big ? 196 : 47, s = Math.min((Wm - 14) / (X1 - X0), (Hm - 14) / (Z1 - Z0));
     const ox = (Wm - (X1 - X0) * s) / 2, oz = (Hm - (Z1 - Z0) * s) / 2;
     const X = x => ox + (x - X0) * s, Z = z => oz + (z - Z0) * s;
     const R = (x0, z0, x1, z1, col) => { g.fillStyle = col; g.fillRect(X(x0), Z(z0), (x1 - x0) * s, (z1 - z0) * s); };
@@ -38,15 +39,16 @@
     g.lineJoin = 'round'; g.lineCap = 'round';
     path(ST.CENTER, p => p); g.lineWidth = 8.5; g.strokeStyle = 'rgba(12,18,28,.55)'; g.stroke();
     path(ST.CENTER, p => p); g.lineWidth = 6; g.strokeStyle = 'rgba(232,238,248,.95)'; g.stroke();
-    const kr = ST.CENTER.filter((p, i) => { const u = -ST.LEAD + i * (ST.L + 12 + ST.LEAD) / (ST.CENTER.length - 1); return u >= ST.KAR.u0 && u <= ST.KAR.u1; });
+    const kr = ST.CENTER.filter((p, i) => { const u = -ST.LEAD + i; return u >= ST.KAR.u0 && u <= ST.KAR.u1; });
     if (kr.length > 2) { path(kr, p => p); g.lineWidth = 6; g.strokeStyle = 'rgba(255,176,32,.55)'; g.stroke(); }
     // slama, cisterna, ciljna črta
     g.fillStyle = '#e8c45a'; for (const st of ST.STACKS) g.fillRect(X(st[0]) - 2, Z(st[1]) - 2, 4, 4);
     g.fillStyle = '#ffc61a'; g.fillRect(X(ST.TANK.x - 33), Z(ST.TANK.z) - 1.3, 33 * s, 2.6);
     g.fillStyle = '#10161f'; g.fillRect(X(84) - 5, Z(-64) - 1, 10, 2);
-    // pot šole (do naslednjih točk) ali dirka nazaj
+    if (big) { const M = window.Mesto; R(X0, M.ZN, X1, M.ZS, 'rgba(34,46,66,.8)'); const f = ST.pose(ST.FIN, 0, 1); g.fillStyle = '#10161f'; g.fillRect(X(f.x) - 5, Z(f.z) - 1, 10, 2); }
+    // pot šole (do naslednjih točk) ali dirka naprej po stezi
     g.lineWidth = 1.7; g.strokeStyle = 'rgba(61,255,208,.9)'; g.setLineDash([4, 3]);
-    if (race) path(ST.RACE.filter((p, i) => i % 6 === 0), p => [p.x, p.z]);
+    if (race) path(ST.RACE.filter((p, i) => i % 6 === 0 && p.u <= ST.FIN), p => [p.x, p.z]);
     else path(ST.LINE.filter((p, i) => i % 4 === 0 && i <= ST.LOCI[5]), p => [p.x, p.z]);
     g.stroke(); g.setLineDash([]);
     // lokacije
@@ -65,9 +67,49 @@
     return c;
   }
 
+  // mini zemljevid mesta: glavna cesta, stranski ulici, štart in cilj ulične dirke, tekmovalci
+  function citymap(o) {
+    const ST = window.Steza, M = window.Mesto, Wm = 300, Hm = 206, k = 2;
+    const c = document.createElement('canvas'); c.width = Wm * k; c.height = Hm * k; c.style.width = Wm + 'px'; c.style.height = Hm + 'px';
+    const g = c.getContext('2d'); g.scale(k, k);
+    const X0 = M.XW - 6, X1 = M.XE + 16, s = (Wm - 14) / (X1 - X0), zm = M.ZC - 66, ox = 7, oz = Hm / 2;
+    const X = x => ox + (x - X0) * s, Z = z => oz + (z - zm) * s;
+    const R = (x0, z0, x1, z1, col) => { g.fillStyle = col; g.fillRect(X(x0), Z(z0), (x1 - x0) * s, (z1 - z0) * s); };
+    const ROAD = 'rgba(34,46,66,.85)', BLD = 'rgba(214,206,190,.9)';
+    // stavbe ob cesti, trg z vodnjakom
+    R(M.XW, M.ZN - 20, M.XE, M.ZN - 4, BLD); R(M.XW, M.ZS + 4, M.XE, M.ZS + 20, BLD); R(M.XE + 10, M.ZN - 60, M.XE + 16, M.ZS + 60, BLD);
+    R(M.EX - 9, M.ZN - 21, M.EX + 9, M.ZN - 3, 'rgba(52,104,66,1)');
+    R((M.X1 + M.X2) / 2 - 15, M.ZN - 21, (M.X1 + M.X2) / 2 + 15, M.ZN - 4, 'rgba(232,222,196,.95)');
+    // glavna cesta, stranski ulici, prečna ulica na vzhodu
+    R(M.XW, M.ZN, M.XE + 10, M.ZS, ROAD); R(M.XE, M.ZN - 60, M.XE + 10, M.ZS + 60, ROAD);
+    for (const x of [M.X1, M.X2]) R(x - 5, M.ZN - 62, x + 5, M.ZS + 62, ROAD);
+    g.fillStyle = 'rgba(255,255,255,.55)'; for (let x = M.XW + 4; x < M.XE; x += 14) g.fillRect(X(x), Z(M.ZC) - 0.4, 7 * s, 0.8);
+    // parkirišče in konec steze (sever)
+    const T = window.Scena.TLORIS; R(T.LOT.x0, T.LOT.z0, T.LOT.x1, T.LOT.z1, 'rgba(176,188,204,.6)');
+    g.lineJoin = 'round'; g.lineCap = 'round'; g.beginPath(); ST.CENTER.forEach((p, i) => i ? g.lineTo(X(p[0]), Z(p[1])) : g.moveTo(X(p[0]), Z(p[1]))); g.lineWidth = 3.6; g.strokeStyle = 'rgba(232,238,248,.9)'; g.stroke();
+    // pot: izvoz in dirka do cilja
+    g.lineWidth = 1.7; g.strokeStyle = 'rgba(61,255,208,.9)'; g.setLineDash([4, 3]); g.beginPath();
+    if (o.shot.join) { M.JOIN.forEach((p, i) => { if (i % 6) return; i ? g.lineTo(X(p.x), Z(p.z)) : g.moveTo(X(p.x), Z(p.z)); }); }
+    else { g.moveTo(X(M.XS), Z(M.ZC + 3.3)); g.lineTo(X(M.XF), Z(M.ZC + 3.3)); }
+    g.stroke(); g.setLineDash([]);
+    // štartna in ciljna črta
+    g.fillStyle = '#fff'; g.fillRect(X(M.XS) - 1, Z(M.ZC) - 1, 2, 9.5 * s + 2);
+    for (let i = 0; i < 4; i++) { g.fillStyle = i % 2 ? '#10161f' : '#fff'; g.fillRect(X(M.XF) - 1.5, Z(M.ZN) + i * (M.ZS - M.ZN) * s / 4, 3, (M.ZS - M.ZN) * s / 4); }
+    if (o.target) { const x = X(o.target[0]), z = Z(o.target[1]);
+      g.beginPath(); g.arc(x, z, 8.5, 0, 7); g.fillStyle = 'rgba(61,255,208,.25)'; g.fill();
+      g.beginPath(); g.arc(x, z, 4.4, 0, 7); g.fillStyle = MINT; g.fill(); g.lineWidth = 1.5; g.strokeStyle = '#06261f'; g.stroke(); }
+    const COLS = ['#ffc61a', '#3cc45a', '#ff7a1a', '#a55cf0'];
+    (o.comps || []).forEach((p, i) => { g.beginPath(); g.arc(X(p[0]), Z(p[1]), 3.4, 0, 7); g.fillStyle = COLS[i % 4]; g.fill(); g.lineWidth = 1.3; g.strokeStyle = '#fff'; g.stroke(); });
+    if (o.rival) { g.beginPath(); g.arc(X(o.rival[0]), Z(o.rival[1]), 4, 0, 7); g.fillStyle = BLUE; g.fill(); g.lineWidth = 1.5; g.strokeStyle = '#fff'; g.stroke(); }
+    const px = X(o.player[0]), pz = Z(o.player[1]), a = o.player[2];
+    g.save(); g.translate(px, pz); g.rotate(a); g.beginPath(); g.moveTo(8, 0); g.lineTo(-5.5, 5.2); g.lineTo(-2.5, 0); g.lineTo(-5.5, -5.2); g.closePath();
+    g.fillStyle = RED; g.fill(); g.lineWidth = 1.6; g.strokeStyle = '#fff'; g.stroke(); g.restore();
+    return c;
+  }
+
   function draw(o) {
     const root = document.getElementById('hud'); root.innerHTML = '';
-    const h = o.shot.hud, N = 7, m = Math.min(h.m, N), fin = !!h.done;
+    const h = o.shot.hud, N = 8, m = Math.min(h.m, N), fin = !!h.done;
     root.className = fin ? 'fin' : '';
 
     // misija in navodilo (zgoraj levo; sredina zaslona ostane prosta za pogled naprej)
@@ -86,7 +128,7 @@
 
     // mini zemljevid (spodaj desno)
     const mm = el('div', 'map'); mm.appendChild(minimap(o));
-    mm.appendChild(el('div', 'maplab', h.strip ? 'Do konca steze <b>' + h.strip + ' m</b>' : fin ? 'Cilj' : h.race ? 'Dirka nazaj <b>300 m</b>' : 'Parkirišče in dirkališče'));
+    mm.appendChild(el('div', 'maplab', h.maplab ? h.maplab : h.strip ? 'Do konca steze <b>' + h.strip + ' m</b>' : fin ? 'Cilj' : h.race ? 'Dirka naprej <b>500 m</b>' : 'Parkirišče in dirkališče'));
     root.appendChild(mm);
 
     // oznake v prizoru
@@ -96,12 +138,12 @@
     // dirka
     if (h.race && !fin) {
       const r = el('div', 'race');
-      r.appendChild(el('div', 'rt', '<span>DIRKA · 300 m</span><b>' + h.race.t + ' s</b>' + (h.race.gap ? '<em>' + h.race.gap + '</em>' : '')));
-      const tr = el('div', 'track');
-      const a = el('i', 'him'); a.style.left = (h.race.him / 3) + '%'; tr.appendChild(a);
-      const b = el('i', 'me'); b.style.left = (h.race.me / 3) + '%'; tr.appendChild(b);
+      r.appendChild(el('div', 'rt', '<span>' + (h.race.title || 'DIRKA · 500 m') + '</span>' + (h.race.pos ? '<strong>Mesto <b>' + h.race.pos.split('/')[0] + '</b>/' + h.race.pos.split('/')[1] + '</strong>' : '') + '<b>' + h.race.t + ' s</b>' + (h.race.gap ? '<em>' + h.race.gap + '</em>' : '')));
+      const tr = el('div', 'track'), CC = ['#ffc61a', '#3cc45a', '#ff7a1a', '#a55cf0'];
+      h.race.him.forEach((d, i) => { const a = el('i', 'him'); a.style.left = (d / 5) + '%'; if (h.race.him.length > 1) a.style.background = CC[i % 4]; tr.appendChild(a); });
+      const b = el('i', 'me'); b.style.left = (h.race.me / 5) + '%'; tr.appendChild(b);
       tr.appendChild(el('u')); r.appendChild(tr);
-      r.appendChild(el('div', 'rl', '<span>ŠTART</span><span>100</span><span>200</span><span>CILJ</span>'));
+      r.appendChild(el('div', 'rl', '<span>ŠTART</span><span>100</span><span>200</span><span>300</span><span>400</span><span>CILJ</span>'));
       root.appendChild(r);
     }
     if (h.count) root.appendChild(el('div', 'count', '<b>' + h.count + '</b><span>PRIPRAVI SE</span>'));
@@ -111,7 +153,7 @@
       const d = el('div', 'done');
       d.appendChild(el('div', 'dk', 'ŠOLA VOŽNJE'));
       d.appendChild(el('div', 'dt', 'Šola opravljena'));
-      d.appendChild(el('div', 'ds', 'Zmaga v dirki na 300 m. Kariera je odklenjena.'));
+      d.appendChild(el('div', 'ds', h.doneTxt || 'Zmaga v ulični dirki na 500 m. Kariera je odklenjena.'));
       d.appendChild(el('div', 'dg', '<div><i>Čas</i><b>' + h.race.t + ' s</b></div><div><i>Prednost</i><b>' + (h.race.gap || '+0,18 s') + '</b></div><div><i>Misije</i><b>' + N + '/' + N + '</b></div>'));
       d.appendChild(el('div', 'db', '<span class="b1">Nadaljuj v kariero</span><span class="b2">Ponovi šolo</span>'));
       root.appendChild(d);

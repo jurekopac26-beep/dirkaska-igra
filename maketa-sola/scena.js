@@ -122,7 +122,7 @@
       const g = new THREE.PlaneGeometry(x1 - x0, z1 - z0).rotateX(-PI / 2), t = map.clone(); t.needsUpdate = true; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set((x1 - x0) / rep, (z1 - z0) / rep); t.anisotropy = 8;
       const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map: t, color: col })); m.position.set((x0 + x1) / 2, y, (z0 + z1) / 2); m.receiveShadow = true; scene.add(m); return m;
     }
-    ground(-700, 600, -500, 500, T.grass, 0xffc8f0, -0.06, 14);
+    ground(-700, 900, -500, 500, T.grass, 0xffc8f0, -0.06, 14);
     ground(LOT.x0, LOT.x1, LOT.z0, LOT.z1, T.asphalt, 0xb4b8be, 0, 9);
     ground(-40, 132, 42, 52, T.paving, 0xe6e0d4, 0.03, 5);                                       // pločnik pred stavbo
 
@@ -279,7 +279,9 @@
     }
     fence(LOT.x0 - 1.2, -43.2, GATE.x - GATE.w / 2 - 1.1, -43.2); fence(GATE.x + GATE.w / 2 + 1.1, -43.2, LOT.x1 + 1, -43.2); fence(LOT.x1 + 1, -43.2, LOT.x1 + 1, 43); fence(-67.2, -43.2, -67.2, 43);
     /* --- pot misij, steza, vrata, stožci, slama, tovorna mesta, zabojniki (steza.js) --- */
-    const steza = window.Steza.build({ scene, T, TX, G, Batch, solid, paint, fill, straw, glass, skid, signs, bays, lights, COL, GREENS, box, cyl, blob, rect, mat, tint, rnd, rr, pick, tree, shrub, flowers, lamp, bollard, cone, sign, fence, trolley, ground, TLORIS });
+    const ctx = { scene, T, TX, G, Batch, solid, paint, fill, straw, glass, skid, signs, bays, lights, COL, GREENS, box, cyl, blob, rect, mat, tint, rnd, rr, pick, tree, shrub, flowers, lamp, bollard, cone, sign, fence, trolley, ground, TLORIS };
+    const steza = window.Steza.build(ctx);
+    window.Mesto.build(ctx);
 
 
     /* --- stavba na jugu (brez napisov), pločnik --- */
@@ -290,7 +292,7 @@
       for (let x = -36; x < 130; x += 4.2) bollard(x, 43.2, 0xd8dde2); for (let x = -30; x < 128; x += 13) { box(solid, x, 0.03, 47.5, 2.6, 0.5, 2.6, 0xb7aa98); if (Math.abs(x - 46) > 16) tree(x, 47.5, 0.8, 0.5); else shrub(x, 47.5, 1.2, 0.5); }
       sign('P', 4, 43.4, -PI / 2, 2.6, 1.0); }
     /* --- okolica: drevje in grmi zunaj ograj --- */
-    for (let i = 0; i < 70; i++) { const x = rr(-290, 190), z = rnd() < 0.5 ? rr(-176, -140) : rr(92, 130); tree(x, z, rr(1.1, 1.7)); }
+    for (let i = 0; i < 70; i++) { const x = rr(-290, 190), z = rnd() < 0.5 ? rr(-176, -140) : rr(92, 130); if (window.Steza.near(x, z, 16) || window.Mesto.zone(x, z)) continue; tree(x, z, rr(1.1, 1.7)); }
     for (let z = -40; z < 44; z += 9) { tree(154 + rr(0, 5), z, rr(1, 1.4)); tree(-74 - rr(0, 5), Math.max(z, -16), rr(1, 1.4)); }
 
     /* --- mreže --- */
