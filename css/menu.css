@@ -2148,19 +2148,22 @@ path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; 
 .kv-card.n1.cup .kv-prz { top: 108px; }
 .kv-card.n1.cup .kv-min { top: 136px; }
 .kv-card.n1.cup .kv-lap { top: 162px; }
-/* (19. 12. maketa: »še vedno preveč skupaj« – A: cars apart and lower; B: more air, card taller) */
-.kv-list.vA .kv-card.n1 .kv-cars { bottom: 62px; gap: 6px; }
-.kv-list.vA .kv-card.n1 .kv-cars .kcar { width: 64px; height: 36px; }
-.kv-list.vA .kv-card.n1 .kv-cars .kcar + .kcar { margin-left: 0; }
-.kv-list.vB .kv-card.n1 { height: 304px; }
-.kv-list.vB .kv-card.n1.rw .kv-btm { bottom: 142px; }
-.kv-list.vB .kv-card.n1 .kv-sb { margin-top: 10px; }
-.kv-list.vB .kv-card.n1 .kv-vrs { margin-bottom: 6px; }
-.kv-list.vB .kv-card.n1 .kv-cars { bottom: 72px; }
-.kv-list.vB .kv-card.n1 .kv-cars .kcar + .kcar { margin-left: -4px; }
-.kv-list.vB .kv-card.n1 .kv-prz { top: 96px; }
-.kv-list.vB .kv-card.n1 .kv-min { top: 130px; }
-.kv-list.vB .kv-card.n1 .kv-lap { top: 162px; }
-.kv-list.vB .kv-card.n1.cup .kv-prz { top: 122px; }
-.kv-list.vB .kv-card.n1.cup .kv-min { top: 156px; }
-.kv-list.vB .kv-card.n1.cup .kv-lap { top: 188px; }
+/* (19. 12. maketa: A chosen – cars apart, a bit higher, a reflection under each; laps on top right, coins where the laps were) */
+.kv-card.n1 .kv-cars { bottom: 76px; gap: 6px; }
+.kv-card.n1 .kv-cars .kcar { width: 64px; height: 36px; -webkit-box-reflect: below 1px linear-gradient(transparent 45%, rgba(255, 255, 255, .38)); }
+.kv-card.n1 .kv-cars .kcar::after { display: none; }
+.kv-card.n1 .kv-cars .kcar + .kcar { margin-left: 0; }
+.kv-card.n1 .kv-lap { top: 86px; }
+.kv-card.n1 .kv-prz { top: 146px; }
+.kv-card.n1.cup .kv-lap { top: 108px; }
+.kv-card.n1.cup .kv-prz { top: 162px; }
+.kv-card.n1 { height: 280px; }
+.kv-card.n1.rw .kv-btm { bottom: 136px; }
+.kv-card.n1 .kv-cars { bottom: 88px; gap: 4px; }
+.kv-card.n1 .kv-cars .kcar { width: 58px; height: 33px; }
+.kv-card.n1 .kv-lap { top: 92px; }
+.kv-card.n1 .kv-min { top: 122px; }
+.kv-card.n1 .kv-prz { top: 152px; }
+.kv-card.n1.cup .kv-lap { top: 112px; }
+.kv-card.n1.cup .kv-min { top: 142px; }
+.kv-card.n1.cup .kv-prz { top: 172px; }
