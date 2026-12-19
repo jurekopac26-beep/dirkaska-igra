@@ -100,5 +100,15 @@ function run(r, sec, drive) {
     `stops ${st.join(' ')}, the player ${o.stops.get(P)}, lowest ${AI.map(c => f2(o.low.get(c))).join(' ')}, the race ${f2(o.t)} s`);
 }
 
+// 8. career (opts.fuelTank 0.6, fuelDnf): the tank 60 % of the race, every rival in once for fuel, none dry; the player without a stop runs
+// dry, rolls to a stop and is out (a DNF, no points)
+{
+  const r = mk({ tyres: true, fuel: true, fuelTank: 0.6, fuelDnf: true, laps: 4 }), o = run(r, 900), AI = r.cars.filter(c => !c.isPlayer), P = r.player;
+  const st = AI.map(c => o.stops.get(c) || 0);
+  check('career: a tank for 60 % of the race, every rival in once for fuel, none dry, all to the line', Math.abs(r.fuelLaps - 2.4) < 1e-9 && st.every(k => k === 1) && AI.every(c => o.low.get(c) > 0 && c.finished),
+    `tank ${f2(r.fuelLaps)} laps, stops ${st.join(' ')}, lowest ${AI.map(c => f2(o.low.get(c))).join(' ')}`);
+  check('career: the player without a stop runs dry, the car stops, out of the race (DNF)', o.dryAt != null && !!(P.wreck && P.wreck.dnf) && !P.finished, `dry at ${f2(o.dryAt)} s, dnf ${!!(P.wreck && P.wreck.dnf)}`);
+}
+
 console.log(`\n${n - bad}/${n} checks passed`);
 process.exit(bad ? 1 : 0);
