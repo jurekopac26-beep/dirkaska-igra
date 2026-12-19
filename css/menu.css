@@ -2148,3 +2148,19 @@ path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; 
 .kv-card.n1.cup .kv-prz { top: 108px; }
 .kv-card.n1.cup .kv-min { top: 136px; }
 .kv-card.n1.cup .kv-lap { top: 162px; }
+/* (19. 12. maketa: »še vedno preveč skupaj« – A: cars apart and lower; B: more air, card taller) */
+.kv-list.vA .kv-card.n1 .kv-cars { bottom: 62px; gap: 6px; }
+.kv-list.vA .kv-card.n1 .kv-cars .kcar { width: 64px; height: 36px; }
+.kv-list.vA .kv-card.n1 .kv-cars .kcar + .kcar { margin-left: 0; }
+.kv-list.vB .kv-card.n1 { height: 304px; }
+.kv-list.vB .kv-card.n1.rw .kv-btm { bottom: 142px; }
+.kv-list.vB .kv-card.n1 .kv-sb { margin-top: 10px; }
+.kv-list.vB .kv-card.n1 .kv-vrs { margin-bottom: 6px; }
+.kv-list.vB .kv-card.n1 .kv-cars { bottom: 72px; }
+.kv-list.vB .kv-card.n1 .kv-cars .kcar + .kcar { margin-left: -4px; }
+.kv-list.vB .kv-card.n1 .kv-prz { top: 96px; }
+.kv-list.vB .kv-card.n1 .kv-min { top: 130px; }
+.kv-list.vB .kv-card.n1 .kv-lap { top: 162px; }
+.kv-list.vB .kv-card.n1.cup .kv-prz { top: 122px; }
+.kv-list.vB .kv-card.n1.cup .kv-min { top: 156px; }
+.kv-list.vB .kv-card.n1.cup .kv-lap { top: 188px; }

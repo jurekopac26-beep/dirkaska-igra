@@ -342,7 +342,7 @@
   const KROG_ZV = [10, 8, 7, 6, 5, 4, 3, 2, 1], KROG_ZVW = [20, 16, 14, 12, 10, 8, 6, 4, 2];
   const KROG_VOZNIKOV = 22, KROG_DIFF = 1, KROG_DIFF_W = 2;
   // v19l: the cards open one after another by the path's stars (the list's order; a cup is open but World); v19m brings the new ones
-  const KROG_PRAGOVI = [0, 0, 2, 4, 6, 8, 10, 14, 16, 20, 24, 28, 32, 36, 42, 46, 52, 56, 62, 68, 74, 82];
+  const KROG_PRAGOVI = [5, 5, 5, 5, 6, 8, 10, 14, 16, 20, 24, 28, 32, 36, 42, 46, 52, 56, 62, 68, 74, 82];   // (19. 12., the user: every race but SCHOOL needs at least 5 ★)
   // the difficulty the player picks before a cup's start (Core.CAREER.diff); it stays for the whole cup, NADALJUJ keeps it
   const KROG_TEZAVNOSTI = [{ diff: 0, name: 'lahka', en: 'easy' }, { diff: 1, name: 'srednja', en: 'medium' }, { diff: 2, name: 'težka', en: 'hard' }, { diff: 3, name: 'super težka', en: 'very hard' }];
   // a single race (and a time trial card): 3–10 laps by the track's length (≈ 17 km, 8,5 min at 120 km/h: the long ones 3, the short ones up to 10)
