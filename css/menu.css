@@ -2201,3 +2201,7 @@ path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; 
 .kv-card.n1.cup .kv-inf { top: 60px; }
 .kv-card.n1 .kv-inf > span { font-size: 13px; padding: 0 7px; height: 23px; }
 .kv-card.n1.cup .kv-nm.dolg { font-size: 31px; }
+/* (19. 12. maketa: the box exactly as wide as the badge above it) */
+.kv-card.n1 .kv-inf { width: 48px; min-width: 0; box-sizing: border-box; }
+.kv-card.n1 .kv-inf > span { font-size: 11px; padding: 0 1px; gap: 2px; letter-spacing: -.3px; white-space: nowrap; height: 21px; }
+.kv-card.n1 .kv-inf svg { width: 10px; height: 10px; flex: none; }
