@@ -265,6 +265,25 @@ svg { display: block; }
 .k-cup.zaklenjen { opacity: .62; }
 .k-cup.zaklenjen small { color: var(--muted); }
 .k-cls { display: flex; flex-direction: column; gap: 5px; }
+.k-ccard { position: relative; overflow: hidden; width: 100%; min-height: 148px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 10px; padding: 10px 12px; border-radius: 13px; border: 1.5px solid rgba(255, 255, 255, .16); background: #1d2a3a; color: var(--text); text-align: left; cursor: pointer; isolation: isolate; }
+.k-ccard .kcc-bg { position: absolute; inset: 0; display: flex; z-index: -2; }
+.k-ccard .kcc-bg i { flex: 1; background: center / cover no-repeat; }
+.k-ccard::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(10, 14, 26, .15) 0%, rgba(10, 14, 26, .45) 45%, rgba(10, 14, 26, .9) 100%); }
+.k-ccard .kcc-big { position: absolute; left: 10px; top: 2px; font: 900 italic 40px/1 var(--f-ui); letter-spacing: .02em; color: rgba(255, 255, 255, .22); white-space: nowrap; pointer-events: none; }
+.k-ccard .kcc-cars { position: absolute; left: 6px; right: 6px; top: 30px; display: flex; justify-content: center; gap: 2px; pointer-events: none; }
+.k-ccard .kcc-cars img { width: 25%; max-width: 92px; height: auto; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .5)); }
+.k-ccard .kcc-tx { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding-top: 66px; }
+.k-ccard .kcc-fl { display: flex; align-items: center; gap: 4px; }
+.k-ccard .kcc-fl img { width: 18px; height: 12px; border-radius: 2px; object-fit: cover; }
+.k-ccard .kcc-fl small { font: 700 11px/1.2 var(--f-ui); color: var(--lav); }
+.k-ccard b { font: 800 italic 17px/1.15 var(--f-ui); text-shadow: 0 1px 3px rgba(0, 0, 0, .6); }
+.k-ccard > .kcc-tx > small { font: 700 11.5px/1.2 var(--f-ui); color: var(--gold); }
+.k-ccard .kcc-st { letter-spacing: .08em; }
+.k-ccard .kcc-st i { font-style: normal; color: rgba(255, 255, 255, .28); }
+.k-ccard .kcc-st i.on { color: var(--gold); }
+.k-ccard.osvojen { border-color: rgba(255, 198, 41, .6); }
+.k-ccard.zaklenjen { filter: saturate(.55); }
+.k-ccard.zaklenjen .kcc-tx > small { color: var(--muted); }
 .kg-row { display: flex; flex-wrap: wrap; gap: 5px; padding: 0 2px 4px; }
 .kg { display: inline-flex; align-items: center; gap: 4px; font: 700 italic 11px/1 var(--f-ui); padding: 4px 7px; border-radius: 5px; background: rgba(255, 255, 255, .08); color: var(--muted); }
 .kg svg { width: 11px; height: 11px; }

@@ -1482,9 +1482,24 @@
     const meta = c.tracks.length + (c.tracks.length === 1 ? ' race' : ' races') + (c.km ? ' · ' + num(Math.round(c.km)) + ' km' : '') + (c.vrsta === 'tt' ? ' · time trials' : '');
     return '<button class="k-cup ' + c.stanje + '" data-act="kcup:' + esc(c.id) + '"' + (c.stanje === 'zaklenjen' ? ' aria-disabled="true"' : '') + '><span class="kc-tx"><b>' + esc(c.en.name) + '</b><small>' + esc(meta) + '</small><span class="kc-tr">' + esc(names.join(' · ')) + '</span></span>' + chip + '</button>';
   }
+  // the class cup as a card (kariera-pokali-kartice-1612, option 2): the class's name big and faint, its cars in a row, the nature of its tracks' lands behind
+  const KCLS_AVTI = { tovornjaki: ['titan', 'kamen', 'cisterna', 'zrcalni'], teren: ['medved', 'pescenjak', 'hrosc', 'truck'], klasika: ['muscle', 'jastreb', 'gad', 'blisk'],
+    elektricni: ['ev', 'jezek', 'vidra'], posebni: ['goljat', 'predsednik', 'superkombi', 'vran'], reli: ['rally', 'lev', 'zmaj'], super: ['strega', 'perun', 'skorpijon'],
+    dirkalni: ['formula', 'lm', 'kozorog'], sportni: ['kaze', 'vortex', 'sokol'], mali: ['pico', 'miska'] };
   function kClassRow(r) {
     const goals = r.cilji.map(g => '<span class="kg' + (g.done ? ' done' : '') + '">' + (g.done ? I.check : '') + (g.need > 1 && !g.done ? num(g.progress) + ' / ' : '') + esc(g.en) + '</span>').join('');
-    return '<div class="k-cls">' + kCupRow(r) + '<div class="kg-row">' + (r.stanje === 'zaklenjen' ? '<span class="kg lk">Buy a car of this class</span>' : goals) + '</div></div>';
+    const lk = r.stanje === 'zaklenjen', cls = String(r.en.name).replace(/^Class Cup · /, '');
+    const tr = r.tracks.map(trackById).filter(Boolean), seen = new Set();
+    const flags = tr.map(t => { const f = flagUrl(countryOf(t)); if (!f || seen.has(f)) return ''; seen.add(f); return '<img src="' + esc(f) + '" alt="">'; }).join('');
+    const bg = tr.slice(0, 3).map(t => '<i style="background-image:url(' + esc(trackImg(t)) + ')"></i>').join('');
+    const cars = (KCLS_AVTI[r.cat] || []).map(id => '<img src="assets/menu/kariera/avti/' + id + '.webp" alt="" loading="lazy">').join('');
+    const zs = Math.min(3, r.zvezdice | 0), stars = [0, 1, 2].map(i => '<i' + (i < zs ? ' class="on"' : '') + '>★</i>').join('');
+    const chip = lk ? '<em class="chip lk">' + I.lock('currentColor') + 'LOCKED</em>' : '<em class="chip gold">' + (r.best ? 'BEST P' + r.best : 'OPEN') + '</em>';
+    return '<div class="k-cls"><button class="k-ccard ' + r.stanje + '" data-act="kcup:' + esc(r.id) + '"' + (lk ? ' aria-disabled="true"' : '') + '><span class="kcc-bg" aria-hidden="true">' + bg + '</span>' +
+      '<span class="kcc-big" aria-hidden="true">' + esc(cls.toUpperCase()) + '</span><span class="kcc-cars" aria-hidden="true">' + cars + '</span>' +
+      '<span class="kcc-tx"><span class="kcc-fl">' + flags + '<small>' + (r.km ? num(Math.round(r.km)) + ' km · ' : '') + r.tracks.length + ' races</small></span><b>' + esc(cls) + '</b>' +
+      '<small>Class cup · Stage ' + (r.stopnja | 0) + ' · <span class="kcc-st">' + stars + '</span></small></span>' + chip + '</button>' +
+      '<div class="kg-row">' + (lk ? '<span class="kg lk">Buy a car of this class</span>' : goals) + '</div></div>';
   }
   function karieraSheet() {
     const v = G.kariera && G.kariera(); if (!v) return '';
