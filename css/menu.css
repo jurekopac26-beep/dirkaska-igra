@@ -265,14 +265,15 @@ svg { display: block; }
 .k-cup.zaklenjen { opacity: .62; }
 .k-cup.zaklenjen small { color: var(--muted); }
 .k-cls { display: flex; flex-direction: column; gap: 5px; }
-.k-ccard { position: relative; overflow: hidden; width: 100%; min-height: 148px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 10px; padding: 10px 12px; border-radius: 13px; border: 1.5px solid rgba(255, 255, 255, .16); background: #1d2a3a; color: var(--text); text-align: left; cursor: pointer; isolation: isolate; }
-.k-ccard .kcc-bg { position: absolute; inset: 0; display: flex; z-index: -2; }
+.k-ccard { position: relative; overflow: hidden; width: 100%; min-height: 150px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 10px; padding: 10px 12px; border-radius: 13px; border: 1.5px solid rgba(255, 255, 255, .16); background: #121a2a; color: var(--text); text-align: left; cursor: pointer; isolation: isolate; }
+.k-ccard .kcc-bg { position: absolute; top: 0; bottom: 0; right: 0; width: 62%; display: flex; z-index: -2; }
 .k-ccard .kcc-bg i { flex: 1; background: center / cover no-repeat; }
-.k-ccard::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(10, 14, 26, .15) 0%, rgba(10, 14, 26, .45) 45%, rgba(10, 14, 26, .9) 100%); }
-.k-ccard .kcc-big { position: absolute; left: 10px; top: 2px; font: 900 italic 40px/1 var(--f-ui); letter-spacing: .02em; color: rgba(255, 255, 255, .22); white-space: nowrap; pointer-events: none; }
-.k-ccard .kcc-cars { position: absolute; left: 6px; right: 6px; top: 30px; display: flex; justify-content: center; gap: 2px; pointer-events: none; }
-.k-ccard .kcc-cars img { width: 25%; max-width: 92px; height: auto; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .5)); }
-.k-ccard .kcc-tx { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding-top: 66px; }
+.k-ccard::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, #121a2a 0%, #121a2a 38%, rgba(18, 26, 42, .75) 52%, rgba(18, 26, 42, .25) 72%, rgba(18, 26, 42, 0) 88%), linear-gradient(0deg, rgba(18, 26, 42, .55) 0%, rgba(18, 26, 42, 0) 40%); }
+.k-ccard .kcc-big { position: absolute; left: 10px; top: 4px; font: 900 italic 34px/1 var(--f-ui); letter-spacing: .02em; color: rgba(255, 255, 255, .13); white-space: nowrap; pointer-events: none; }
+.k-ccard .kcc-cars { position: absolute; left: 8px; width: 52%; top: 38px; display: flex; gap: 0; pointer-events: none; }
+.k-ccard .kcc-cars img { width: 25%; min-width: 0; flex: 1 1 0; max-width: 64px; height: auto; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .5)); }
+.k-ccard .kcc-tx { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding-top: 0; }
+.k-ccard .kcc-fl { position: absolute; left: 12px; top: 12px; }
 .k-ccard .kcc-fl { display: flex; align-items: center; gap: 4px; }
 .k-ccard .kcc-fl img { width: 18px; height: 12px; border-radius: 2px; object-fit: cover; }
 .k-ccard .kcc-fl small { font: 700 11px/1.2 var(--f-ui); color: var(--lav); }
