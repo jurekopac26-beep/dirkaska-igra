@@ -12,6 +12,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Zatik ob zagonu: ozadje glavnega menija (prelet proge) zmrzne ~1,7 s po prikazu menija (prijava uporabnika 16. 12., telefon) | biketraveler | `ccr/zatik-ob-zagonu-1612` | #1773 | veja potisnjena 16. 12. (P847): vzrok predgradnja garaže, najdaljša sličica 5654 → 233 ms; PR #1773 (osnutek) odprt na prošnjo uporabnika. |
 | Popravek rdečega `main` bae430a: `perf.test.mjs` v hitrem krogu čez vse proge (~44 min) preseže 45 min dela 1/8 | biketraveler | `popravek/perf-hitri-krog` | #1767 | v delu 15. 12.; hitri krog: perf samo 2 najtežji (perf.json) + Jezero + spremenjene proge; lokalno 4 testi OK, perf 1 min |
 | Popravek rdečega `main`: zemljevid Atlas na telefonu (`atlas-telefon`, P806) | biketraveler | `popravek/atlas-telefon` | #1770 | v delu 15. 12.: tla brez šuma na piko, brez MSAA ob grobem kazalcu; lokalno razmerje 0,38 (prej 0,56), meja testa nespremenjena. |
+| Hitrejši tekmeci: super težka svoja raven, težka hitrejša (PR #605): spoj z `main`, rdeči CI | biketraveler | `ai/super-tezka` | #605 | v delu 18. 12.: spoj `main` brez sporov; golden čaka `golden.yml` (Združevanje), opis s »Predajo«. |
 | Meni kamere (PR #1643): spoj z `main` | biketraveler | `meni/kamere-cd-2` | #1643 | v delu 11. 12. (prej croatiadata) |
 | Kamera pred štartom: brez uvoda tri oranžne lučke, kamera za avtom od daleč do običajne ob zeleni (uporabnik, 13. 12.) | jure.kopac26 | `claude/kamera-start-13-12` | #1747 | prevzem 14. 12., spori razrešeni |
 | Popravek rdečega `main` e2fa8a5: `testne-proge.test.js` (#1746 je spremenil zamrznjeni `greatalpine.test.js`); promet vozila ne na proge `test: true` | partyslo | `claude/popravek-main-greatalpine-12-13` | #1748 | v delu 13. 12. |
@@ -228,6 +229,7 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 
 | # | Pull request | Kaj | Račun | Stanje |
 |---|---|---|---|---|
+| 10.5 | #605 | Hitrejši tekmeci: super težka svoja raven, težka hitrejša; lahka in srednja ostaneta | biketraveler (prevzem 2. 12., prej partyslo) | svež `main` 9. 12. spojen, golden iz `main` (obnovi `golden.yml`); čaka »ok«, združi Združevanje. |
 | 10.19 | — Grčija, nova proga (rezervacija) | ena nova proga iz Grčije, 2–3 predlogi na strani Odločitve; veja `proga/<id>`; proga, zato zadnje | partyslo (rezerva croatiadata) | raziskava od 25. 11. |
 | 10.20 | #672 Svetovna lestvica 1: ponovljivost | igra zapiše vnos vožnje (`js/vnos.js`), `tools/lestvica-preveri.mjs` ga ponovi v Node; fizika vožnje nespremenjena. | croatiadata | svež `main` spojen 9. 12., `Vnos.MAXH` 16 MB; Ready for review |
 | 10.20 | — Meni: uvod 8 prog (rezervacija) | `window.INTRO` (država, glasba, vrh, oznake) za Kildare, Furka, Tuzla, Mombasa, Sa Calobra, Silkeborg, Aguascalientes, Ngorongoro; veja `nove-proge/meni-uvod` (odločitev uporabnika 26. 11. ob 12.33, #382 7190873788) | partyslo | v delu od 26. 11. |
