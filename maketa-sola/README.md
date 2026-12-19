@@ -7,12 +7,12 @@ Vse slike so posnete s kamero za avtom (`chase`), 1600 × 900, gostota ×2, WebP
 ## Slike (`slike/`)
 
 - `01.webp` – Misija 1/8: začetek kariere v jugozahodnem kotu parkirišča; puščice na tleh vodijo do prvega svetlečega kroga.
-- `02.webp` – Lokacija 1 dosežena, zasveti lokacija 2; velike puščice nad zaporo iz stožcev kažejo prvi ovinek v levo.
-- `03.webp` – Misija 2/8: ovinek v desno med parkirane avtomobile, krog 2 je tik pred avtom.
-- `04.webp` – Misija 3/8: počasi po ozki vozni poti med parkiranimi avtomobili (stare, mestoma zbrisane črte in številke).
-- `05.webp` – Misija 3/8: okoli avtomobilov, parkiranih v krogu, po širokem koridorju iz oranžnih stožcev; ob poti stoji cestni vlak z dvema cisternama.
-- `06.webp` – Misija 4/8: še drugi krog, v ozadju parkirišče tovornjakov.
-- `07.webp` – Misija 5/8: med kupoma slame do vrat dirkališča.
+- `02.webp` – Lokacija 1 dosežena, zasveti lokacija 2; velike puščice v zraku kažejo prvi ovinek v levo, v prečno vozno pot.
+- `03.webp` – Misija 2/8: ovinek v desno v širok koridor med stožci, krog 2 je tik pred avtom.
+- `04.webp` – Misija 3/8: po sredini širokega koridorja med stožci; parkirna mesta ob poti so prazna (stare, mestoma zbrisane črte in številke).
+- `05.webp` – Misija 3/8: okoli avtomobilov, parkiranih v krogu, po 10 m širokem koridorju iz oranžnih stožcev.
+- `06.webp` – Misija 4/8: še drugi krog; cestni vlak z dvema cisternama stoji ob tovornih mestih, zunaj koridorja.
+- `07.webp` – Misija 5/8: med kupoma slame (vsak 11,8 m od sredine poti) do vrat dirkališča.
 - `08.webp` – Misija 5/8: skozi vrata »DIRKALIŠČE« na štartno črto (prehod s parkirišča na stezo).
 - `09.webp` – Misija 6/8: zavita steza brez ravnine; dolg, postrani nagnjen ovinek (karusel) z vzponom.
 - `10.webp` – Misija 7/8: na koncu zavite steze čaka sotekmovalec; rdeče luči in odštevanje pred dirko **naprej** (500 m po nadaljevanju steze).
@@ -34,6 +34,20 @@ Datoteke: `scena.js` (parkirišče), `steza.js` (pot misij, vrata, dirkališče 
 `mesto.js` (glavna cesta, stavbe, ulična oprema, pot zavijanja, parkirna mesta ob cesti),
 `maketa.js` (posnetki, vozila, oznake, kamera), `hud.js` + `maketa.css` (HUD kot maketa v DOM).
 
+## Koridor šole (stožci)
+
+Po želji uporabnika je pot med lokacijami 1–5 na parkirišču povsod prosta:
+
+- **Širina**: 10 m med vrstama stožcev (stožci 5 m levo in desno od sredine poti). Okoli sredine poti je še **prost pas 5,6 m na vsako stran**
+  (11,2 m skupaj), v katerega ne sega nič razen stožcev.
+- **Razmik stožcev**: okoli 10 m na ravnih delih in okoli 6,5 m v ovinkih; skupaj **76 stožcev** (prej okoli 171: razmik 3 m, zapore z razmikom 1,15 m, koridor 6,6 m).
+- **Umaknjeno iz pasu**: 54 parkirnih mest ob poti je praznih (parkirana vozila 299 → 245), odstranjenih je 7 otokov na koncih vrst,
+  cestni vlak je prestavljen k tovornim mestom (x ≈ 120, v smeri sever–jug), kupa slame pred vrati sta razmaknjena,
+  oznake sektorjev B, C, D in trije prosti vozički so prestavljeni ven. Pot zdaj teče po voznih poteh (z = 33 → prečna pot x = 0 → z = 16,5),
+  nato okoli obeh krogov in naravnost do vrat.
+- **Preverjanje**: pogled od zgoraj (`?slika=5&top=150&x=45&z=0`, bližje npr. `&top=62`) in številčno z `&clr=1`
+  (`window.__clr`: oglišča vseh trdnih teles, slame in stekel bližje kot 5,6 m od sredine poti; rezultat: 0).
+
 ## Mesto (misija 8)
 
 Glavna cesta teče od zahoda proti vzhodu južno od parkirišča: 4 pasovi (2 + 2, dvojna sredinska črta), parkirna pasova,
@@ -48,17 +62,17 @@ Izmerjeno (`renderer.info`, 1600 × 900): klici risanja / trikotniki
 
 | Slika | Klici | Trikotniki | Slika | Klici | Trikotniki |
 |---|---|---|---|---|---|
-| 01 | 605 | 860 152 | 10 | 63 | 684 428 |
-| 02 | 685 | 889 866 | 11 | 44 | 683 132 |
-| 03 | 894 | 959 192 | 12 | 122 | 707 758 |
-| 04 | 452 | 812 379 | 13 | 118 | 710 124 |
-| 05 | 306 | 771 005 | 14 | 180 | 728 773 |
-| 06 | 261 | 753 045 | 15 | 126 | 710 492 |
-| 07 | 92 | 692 634 | 16 | 111 | 705 016 |
-| 08 | 54 | 682 660 | 17 | 112 | 714 739 |
-| 09 | 49 | 682 096 | | | |
+| 01 | 398 | 772 880 | 10 | 63 | 667 136 |
+| 02 | 467 | 792 054 | 11 | 44 | 665 840 |
+| 03 | 820 | 914 631 | 12 | 122 | 690 466 |
+| 04 | 340 | 753 506 | 13 | 118 | 692 832 |
+| 05 | 300 | 750 289 | 14 | 180 | 711 481 |
+| 06 | 272 | 741 789 | 15 | 126 | 693 200 |
+| 07 | 90 | 675 344 | 16 | 111 | 687 724 |
+| 08 | 54 | 665 368 | 17 | 112 | 697 447 |
+| 09 | 49 | 664 804 | | | |
 
-Slike mesta (12–17) so pri 111–180 klicih, torej pod ~300; slike parkirišča 1–4 mejo presegajo (glej omejitve).
+Slike mesta (12–17) so pri 111–180 klicih, torej pod ~300; slike parkirišča 1–4 mejo presegajo, slika 5 je na meji (glej omejitve).
 
 ## Omejitve
 
@@ -68,8 +82,9 @@ Slike mesta (12–17) so pri 111–180 klicih, torej pod ~300; slike parkirišč
 - Modri sotekmovalec iz misije 7 v ulični dirki ne tekmuje (na sliki 14 stoji ob cesti); 4 tekmovalci misije 8 so drugi avti.
 - Promet v mestu je postavljen ročno za vsako sliko; avtobusa v igri ni, zato sta postajališči prazni. Pešcev in gledalcev ni.
 - Na sliki 14 odštevanje delno prekrije oznake tekmovalcev; zemljevid v mestu kaže vso cesto (680 m), zato so pike drobne.
-- Parkiranih je 299 vozil: vsak model iz igre vsaj enkrat, 80 % osebnih in 20 % ostalih (tovornjaki s prikolicami, cestni vlak …).
-  Zato imajo slike 1–4 več klicev risanja (450–890) kot velja za igro (~300); slika 3 ima z mestom vred tudi okoli 960 tisoč trikotnikov. Za pravo funkcijo bi bilo treba vozila združiti ali zmanjšati njihovo število.
+- Parkiranih je 245 vozil (54 mest ob koridorju je praznih): vsak model iz igre vsaj enkrat, 80 % osebnih in 20 % ostalih (tovornjaki s prikolicami, cestni vlak …).
+  Zato imajo slike 1–4 več klicev risanja (340–820) kot velja za igro (~300); slika 3 ima z mestom vred tudi okoli 915 tisoč trikotnikov (nad ~900 tisoč). Za pravo funkcijo bi bilo treba vozila združiti ali zmanjšati njihovo število.
+- Koridor je širok povsod enako (10 m); pri vratih dirkališča (odprtina 13 m) in na stezi stožcev ni. Na slikah 10–17 se je zaradi drugačnega zaporedja naključnih števil spremenila le oblika nekaterih dreves.
 - Vlačilec cestnega vlaka je v igri črn; v maketi je prebarvan v svetlo barvo (samo v `maketa.js`).
 - HUD (misija X/8, navodilo, zemljevid s piko, hitrost, vrstica dirke) je maketa v DOM, ne HUD igre; vožnje, trkov in logike misij ni.
 - Brez logotipov, znamk, podjetij, lokalov, reklam in imen resničnih oseb; napisi so le splošni (»STOP«, »P«, hišne številke, napisi na portalih, znaki brez besedila). Parkirišče in mesto sta izmišljena (brez zemljevidov in satelitskih posnetkov).

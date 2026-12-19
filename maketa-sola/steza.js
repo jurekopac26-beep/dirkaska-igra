@@ -44,11 +44,13 @@
 
   /* ---- pot misij po parkirišču (uporabnikova skica) ---- */
   const CL = [[65, 19], [103, 19], [65, -19], [103, -19]];
-  const arc = (cx, cz, R, d0, d1, n) => { const o = []; for (let i = 0; i <= n; i++) { const t = (d0 + (d1 - d0) * i / n) * D2R; o.push([cx + R * Math.cos(t), cz + R * Math.sin(t)]); } return o; };
-  const CP = [[-57, 33], [-40, 33], [-20, 33], [-8, 33], [-2.5, 33, 1], [0.2, 32], [1.7, 29.2], [2.2, 26], [2.2, 23], [2.6, 20], [4.6, 17.5], [8, 16.6], [14, 16.5, 2], [30, 16.5], [44, 16.5],
-    ...arc(65, 19, 15.4, 190, 310, 8), [79.5, 10.6], [84.5, 16], [88.5, 22.5], [91.5, 28.5], [93.8, 32.2], [97, 34.4, 3],
-    ...arc(103, 19, 16.2, 100, -80, 12).slice(1), [100, 1.2], [95.5, -2.5], [92, -7], [89.2, -12], [87.3, -17.5], [85.6, -21.5], [84.5, -24.5, 4],
-    [85.8, -27.5], [86.4, -31], [85.2, -34.3], [82.8, -37.3], [82.6, -40.3], [83.6, -43.2], [84, -48], [84, -56], [84, -64, 5]];
+  const arc = (cx, cz, R, d0, d1, n, R1) => { const o = []; for (let i = 0; i <= n; i++) { const k = i / n, t = (d0 + (d1 - d0) * k) * D2R, r = R + ((R1 == null ? R : R1) - R) * k; o.push([cx + r * Math.cos(t), cz + r * Math.sin(t)]); } return o; };
+  const tagAt = (pts, i, k) => { pts[i] = [pts[i][0], pts[i][1], k]; return pts; };
+  // prehod juga (z = 33) -> prečna pot (x = 0) -> prehod z = 16,5 -> okoli krožnih parkirišč -> naravnost do vrat
+  const CP = [[-57, 33], [-40, 33], [-22, 33], [-11, 33], [-5.5, 33, 1], [-2.6, 32.3], [-0.7, 30.3], [0, 27.4], [0, 23.5], [0.5, 20.6], [2.3, 18.1], [5.2, 16.8], [9, 16.5], [14, 16.5, 2], [28, 16.5], [39, 16.5], [45, 15.7],
+    ...arc(65, 19, 17.5, 212, 335, 9),
+    ...tagAt(arc(103, 19, 17.2, 155, -90, 14), 3, 3),
+    ...arc(103, -19, 21, 90, 180, 6, 19).slice(1), [84, -24.5, 4], [84, -30], [84, -36], [84, -43.2], [84, -48], [84, -56], [84, -64, 5]];
   const LINE = [], LOCI = [0, 0, 0, 0, 0, 0, 0];
   (function route() {
     const raw = [], tag = [];
@@ -71,10 +73,13 @@
     LOCI[6] = LINE.length - 1;
   })();
   const LOC = LOCI.map((i, k) => k ? LINE[i] : null);
+  // koridor šole: stožci CW m levo in desno od sredine poti, prosti pas CLR m (nič ne sega vanj); IG = konec koridorja pred vrati
+  const CW = 5, CLR = 5.6, SPC = [10, 6.5], IG = LINE.findIndex((p, i) => i > LOCI[4] && p.z <= -42);
+  const gap = (x, z) => { let m = 1e9; for (let i = 0; i <= IG; i++) { const d = Math.hypot(x - LINE[i].x, z - LINE[i].z); if (d < m) m = d; } return m; };
   const RACE = []; for (let u = GRID; u <= L2; u += 0.5) { const q = pose(u, 0, 1); RACE.push({ x: q.x, y: q.y, z: q.z, up: q.up, u }); }
   const CENTER = X.map((x, i) => [x, Z[i]]).slice(0, LEAD + L2 + 1);
-  const TANK = { x: 82, z: -2.6, a: 0 };
-  const STACKS = [[80.8, -31, 0.5], [87.6, -37.6, 0.85 + PI]];
+  const TANK = { x: 120.5, z: 0.5, a: PI / 2 };   // sprednji konec; stoji ob tovornih mestih, zunaj koridorja
+  const STACKS = [[72.2, -32, -PI / 2], [95.8, -32, PI / 2]];   // levo in desno od koridorja pred vrati
 
   /* ---- lastna geometrija (trak ceste, robniki, brežine) ---- */
   class Geo {
@@ -199,21 +204,18 @@
     box(solid, GX, 6.75, GZ, 16.0, 1.3, 0.55, 0xe9ecef); box(solid, GX, 8.05, GZ, 16.2, 0.1, 0.68, 0xd9342b); box(solid, GX, 6.66, GZ, 16.2, 0.09, 0.68, 0xd9342b);
     { const tx = texBanner('DIRKALIŠČE', 1280); for (const d of [1, -1]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(15.6, 1.12), new THREE.MeshBasicMaterial({ map: tx })); m.position.set(GX, 7.4, GZ + 0.285 * d); if (d < 0) m.rotation.y = PI; scene.add(m); } }
 
-    /* ---------- stožci: koridor ob poti in zapore napačnih smeri ---------- */
-    const inTank = (x, z) => x > 47.5 && x < 84.5 && z > -4.7 && z < -0.5;
-    let from = LINE.findIndex((p, i) => i > LOCI[2] && p.x >= 49.5), to = LINE.findIndex((p, i) => i > LOCI[4] && p.z <= -42.2), nCones = 0;
-    for (let i = from; i <= to; i += 6) {
-      const p = LINE[i], p0 = LINE[i - 1], p1 = LINE[i + 1], a = Math.atan2(p1.z - p0.z, p1.x - p0.x);
-      for (const sg of [-1, 1]) {
-        const x = p.x - Math.sin(a) * 3.3 * sg, z = p.z + Math.cos(a) * 3.3 * sg;
-        if (CL.some(q => Math.hypot(x - q[0], z - q[1]) < 11.7) || inTank(x, z) || STACKS.some(q => Math.hypot(x - q[0], z - q[1]) < 3.9)) continue;
-        let near = false; for (let j = Math.max(0, i - 60); j < Math.min(LINE.length, i + 60); j++) if (Math.hypot(x - LINE[j].x, z - LINE[j].z) < 2.7) { near = true; break; }
-        if (near) continue; cone(x, z, 1.3); nCones++;
+    /* ---------- stožci: redek, širok koridor ob vsej poti šole (2 × CW m med vrstama) ---------- */
+    let nCones = 0; const conePts = [], iEnd = LINE.findIndex((p, i) => i > LOCI[4] && p.z <= -37.5), hd = i => { const p0 = LINE[Math.max(0, i - 2)], p1 = LINE[Math.min(IG, i + 2)]; return Math.atan2(p1.z - p0.z, p1.x - p0.x); };
+    for (const sg of [-1, 1]) {
+      let acc = 1e9, prev = null;
+      for (let i = 4; i <= iEnd; i++) {
+        const p = LINE[i], a = hd(i), x = p.x - Math.sin(a) * CW * sg, z = p.z + Math.cos(a) * CW * sg;
+        if (prev) acc += Math.hypot(x - prev[0], z - prev[1]); prev = [x, z];
+        let da = hd(Math.min(iEnd, i + 8)) - hd(Math.max(4, i - 8)); da = Math.abs(Math.atan2(Math.sin(da), Math.cos(da)));
+        if (acc < (da > 0.2 ? SPC[1] : SPC[0]) || gap(x, z) < CW - 0.12) continue;
+        cone(x, z, 1.45); nCones++; conePts.push([x, z]); acc = 0;
       }
     }
-    for (let z = 30.2; z <= 36; z += 1.15) cone(6.2, z, 1.2);
-    for (let x = -5.2; x <= 5.4; x += 1.15) cone(x, 12.4, 1.2);
-    for (let z = 13.9; z <= 19.3; z += 1.15) cone(-5.4, z, 1.2);
 
     /* ---------- kupi slame (podrobni) ---------- */
     TX.straw = texStraw(mulberry);
@@ -295,10 +297,10 @@
     for (let i = 0; i < 7; i++) { const t = i / 7 * 2 * PI + 0.3, d = i % 2 ? 9 : 4.5; tree(KAR.x + Math.cos(t) * d, KAR.z + Math.sin(t) * d, rr(1.0, 1.5)); }
     for (let i = 0; i < 6; i++) { const t = rnd() * 2 * PI; shrub(KAR.x + Math.cos(t) * 12, KAR.z + Math.sin(t) * 12, 1.1); flowers(KAR.x + Math.cos(t + 1) * 7, KAR.z + Math.sin(t + 1) * 7); }
     void bollard;
-    return { cones: nCones };
+    return { cones: nCones, conePts };
   }
 
   const near = (x, z, d) => { for (let i = 0; i < X.length; i += 3) if (Math.hypot(x - X[i], z - Z[i]) < d) return true; return false; };
   const EXIT = samp(L2);   // konec steze = rob glavne ceste
-  window.Steza = { build, pose, pt, samp, near, texBanner, LINE, LOCI, LOC, RACE, CENTER, TANK, STACKS, KAR, L, L2, GRID, FIN, EXIT, TW, LEAD };
+  window.Steza = { build, pose, pt, samp, near, texBanner, LINE, LOCI, LOC, RACE, CENTER, TANK, STACKS, gap, CW, CLR, SPC, IG, KAR, L, L2, GRID, FIN, EXIT, TW, LEAD };
 })();

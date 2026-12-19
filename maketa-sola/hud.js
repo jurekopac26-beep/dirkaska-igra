@@ -43,7 +43,7 @@
     if (kr.length > 2) { path(kr, p => p); g.lineWidth = 6; g.strokeStyle = 'rgba(255,176,32,.55)'; g.stroke(); }
     // slama, cisterna, ciljna črta
     g.fillStyle = '#e8c45a'; for (const st of ST.STACKS) g.fillRect(X(st[0]) - 2, Z(st[1]) - 2, 4, 4);
-    g.fillStyle = '#ffc61a'; g.fillRect(X(ST.TANK.x - 33), Z(ST.TANK.z) - 1.3, 33 * s, 2.6);
+    g.fillStyle = '#ffc61a'; g.fillRect(X(ST.TANK.x) - 1.3, Z(ST.TANK.z - 28), 2.6, 28 * s);
     g.fillStyle = '#10161f'; g.fillRect(X(84) - 5, Z(-64) - 1, 10, 2);
     if (big) { const M = window.Mesto; R(X0, M.ZN, X1, M.ZS, 'rgba(34,46,66,.8)'); const f = ST.pose(ST.FIN, 0, 1); g.fillStyle = '#10161f'; g.fillRect(X(f.x) - 5, Z(f.z) - 1, 10, 2); }
     // pot šole (do naslednjih točk) ali dirka naprej po stezi
