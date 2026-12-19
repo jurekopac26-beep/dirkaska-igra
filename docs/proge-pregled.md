@@ -37,7 +37,6 @@ Izmerjeno na sredinski črti ceste v igri z `node tools/proge-pregled.js` (orodj
 | Porto Moniz, Portugalska | `portomoniz` | odprta cesta | 4,0 km | 643 | 46 % | 8 | −436 m |
 | Hakone, Japonska | `hakone` | krog | 26,7 km | 622 | 43 % | 35 | 795 m razpona |
 | Kanaba, Uganda | `kanaba` | odprta cesta | 5,0 km | 618 | 30 % | 1 | −118 m |
-| Tapini, Papua Nova Gvineja | `tapini` | kronometer | 0,5 km | 618 | 30 % | 0 | −46 m |
 | Silkeborg, Danska | `silkeborg` | krog | 2,3 km | 595 | 49 % | 1 | ravno |
 | Gudauri, Gruzija | `gudauri` | odprta cesta | 4,8 km | 587 | 39 % | 5 | +260 m |
 | Kågeröd, Švedska | `kagerod` | krog | 2,1 km | 557 | 45 % | 2 | 13 m razpona |
@@ -51,6 +50,7 @@ Izmerjeno na sredinski črti ceste v igri z `node tools/proge-pregled.js` (orodj
 | Medvode, Slovenija | `medvode` | odprta cesta | 6,3 km | 493 | 57 % | 4 | +183 m |
 | Krásna Hôrka, Slovaška | `krasnahorka` | odprta cesta | 3,4 km | 466 | 55 % | 3 | −155 m |
 | Quezaltepeque, Salvador | `quezaltepeque` | krog | 3,2 km | 455 | 51 % | 4 | 16 m razpona |
+| Tapini, Papua Nova Gvineja | `tapini` | kronometer | 1,0 km | 444 | 40 % | 0 | −99 m |
 | Cusco, Peru | `cusco` | odprta cesta | 0,9 km | 440 | 47 % | 1 | +61 m |
 | Savusavu, Fidži | `savusavu` | odprta cesta | 2,5 km | 431 | 50 % | 0 | +7 m |
 | Batangas, Filipini | `batangas` | krog | 3,6 km | 422 | 50 % | 2 | ravno |
@@ -78,15 +78,17 @@ Izmerjeno na sredinski črti ceste v igri z `node tools/proge-pregled.js` (orodj
 | London, Anglija | `london` | krog | 1,8 km | 258 | 79 % | 0 | ravno |
 | Aguascalientes, Mehika | `aguascalientes` | krog | 1,3 km | 258 | 48 % | 0 | ravno |
 | Sakhir, Bahrajn | `sakhir` | krog | 5,4 km | 252 | 71 % | 2 | 16 m razpona |
-| Koror, Palau | `koror` | odprta cesta | 3,3 km | 246 | 70 % | 0 | +51 m |
+| Koror, Palau | `koror` | odprta cesta | 3,8 km | 234 | 70 % | 0 | +58 m |
 | Nürburg, Nemčija | `nring` | krog | 20,7 km | 230 | 67 % | 1 | 291 m razpona |
 | Spa, Belgija | `spa` | krog | 7,0 km | 230 | 73 % | 2 | 102 m razpona |
 | Biķernieki, Latvija | `bikernieki` | krog | 3,7 km | 228 | 68 % | 0 | 21 m razpona |
 | Buriram, Tajska | `buriram` | krog | 4,5 km | 226 | 73 % | 2 | 12 m razpona |
 | Štajerska, Avstrija | `rbring` | krog | 4,3 km | 213 | 75 % | 0 | 64 m razpona |
 | Bathurst, Avstralija | `bathurst` | krog | 6,2 km | 208 | 73 % | 0 | 172 m razpona |
+| Isuna, Butan | `isuna` | odprta cesta | 4,1 km | 198 | 64 % | 0 | +39 m |
 | Portobelo, Panama | `portobelo` | odprta cesta | 2,6 km | 195 | 71 % | 0 | +5 m |
 | Isuna, Butan | `isuna` | odprta cesta | 3,4 km | 185 | 65 % | 0 | +31 m |
+| Luanda, Angola | `luanda` | odprta cesta | 4,3 km | 105 | 88 % | 0 | −0 m |
 | Luanda, Angola | `luanda` | odprta cesta | 3,5 km | 119 | 85 % | 0 | +0 m |
 | Isalo, Madagaskar | `isalo` | odprta cesta | 2,5 km | 44 | 96 % | 0 | −33 m |
 <!-- meritve:konec -->
@@ -134,7 +136,7 @@ Povzeto iz opisov prog (3. 11. 2026). Nova proga: dopiši svojo vrstico ročno, 
 - **Koli, Finska** (`koli`, asfalt pod zbitim snegom): Zgrnjen sneg ob obeh robovih, jeklene ograje 3,4 m od asfalta, oranžni snežni količki; gost gozd smrek in borov do ceste; v zgornjem delu vas Ylä-Koli (21 stavb, dve parkirišči, stranska cesta), tri žičnice in smučarske proge z varovalnimi mrežami, kjer se proga približa cesti, smučarji; dve lasnici in ostra levica s pogledom čez gozd.
 - **Koror, Palau** (`koror`, asfalt): Jeklene varnostne ograje, kjer teren pada; rumena prekinjena sredinska črta (pred nepreglednimi ovinki neprekinjena), od sonca in soli zbledel asfalt s krpami; Na mostu in nasipih ob laguni nizek zid in jeklena ograja, takoj za njima morje; Vlažen tropski gozd na griču, palme, grmovje in trava ob cesti; ~60 hiš s strehami iz valovite pločevine (obrisi iz OSM, brez imen in napisov), gostejše na robu mesta; Pogled na laguno, otoke in Babeldaob; promet.
 - **Vaoala, Samoa** (`vaoala`, asfalt): Jeklene varnostne ograje, kjer teren pada; bela prekinjena sredinska črta (pred nepreglednimi ovinki neprekinjena), rdečkastorjav prah na robovih in krpe; Gost tropski deževni gozd na slemenu, palme in grmovje ob vaseh; ~530 hiš s strehami iz valovite pločevine (obrisi iz OSM, brez imen in napisov) v Letavi in Vaoali; 12 potokov pod cesto; pogled na sleme Upolu in obalo pri Apii; promet.
-- **Kågeröd, Švedska** (`kagerod`, asfalt): Rdeče-beli robniki; prodnati izletni pasovi v ovinkih, drugod pokošena trava, ograje večinoma več kot 3 m od ceste; Boksi ob ciljni ravnini z garažami, zid boksov z lovilno ograjo, asfaltirana boksarska steza, startni portal, dve tribuni, TV stolpi, švedske in skånske zastave, transparenti z imeni krajev; Reka Vege å ob ciljni ravnini in dvakrat pod progo (betonska prepusta), jelše ob bregovih; Bukov gozd s smrekovimi sestoji in brezami, srne, divji prašiči, lovske preže, kupi hlodov in podrta drevesa; travniki z zlaticami, polja; nekaj hiš in lop v švedskih barvah. Dlje: Gozd, travniki in polja na blagem pobočju.
+- **Kågeröd, Švedska** (`kagerod`, asfalt): Rdeče-beli robniki; prodnati izletni pasovi v ovinkih, drugod pokošena trava, ograje večinoma več kot 3 m od ceste; Boksi ob ciljni ravnini z garažami, zid boksov z lovilno ograjo, asfaltirana boksarska steza, startni portal, dve tribuni, TV stolpi, švedske in skånske zastave, transparenti z imeni krajev; Reka Vege å ob ciljni ravnini in dvakrat pod progo (betonska prepusta), jelše ob bregovih; Bukov gozd s smrekovimi sestoji in brezami, srne, divji prašiči, lovske preže, kupi hlodov in podrta drevesa; travniki z zlaticami, polja; nekaj hiš po skånsko (bel omet, rumena in rdeča opeka). Dlje: Gozd, travniki in polja na blagem pobočju.
 - **Sosnová, Češka** (`sosnova`, asfalt): Rdeče-beli robniki; peščeni izletni pasovi v ovinkih, drugod pokošena trava, ograje povsod vsaj 3,5 m od ceste; Brez boksov: depo z garažami, pisarno in halo ob ciljni ravnini, startni portal, ena tribuna, TV stolpi, češke zastave, transparenti z imeni krajev; Dva potoka (odprti pod progo pri esovki v betonskem prepustu, drugi v cevi), jelše ob njem; daljnovodi 400, 220, 110 in 35 kV ob progi in čez njo (jeklena stojala, žice s povesom); Borov gozd z brezami, poznopoletni travniki, polja; hiše z rdečimi strehami, redarji in redke mirne skupine gledalcev. Dlje: Ravnina z gozdovi in polji okoli mesta Česká Lípa.
 - **Biķernieki, Latvija** (`bikernieki`, asfalt): Rdeče-beli robniki; peščeni izletni pasovi v ovinkih, drugod pokošena trava, ograje večinoma več kot 3 m od ceste (95 % dolžine); Boksi levo ob ciljni ravnini z garažami, zid boksov z lovilno ograjo, asfaltirana boksarska steza, startni portal, pet tribun, TV stolpi, latvijske zastave, transparenti z imeni krajev; Jezero Linezers levo ob cesti za levim ovinkom ob jezeru (~6 m za ograjo), ribniki v gozdu, šopi trstja ob bregovih in v trstiščih; Borov gozd s smrekami in brezami na peščenih sipinah, trate s peščenimi zaplatami, mokre kotanje z visoko travo, preproste stavbe z ravnimi strehami; srne, lisice in zajci, kupi hlodov, podrta drevesa; redarji in redke mirne skupine gledalcev. Dlje: Ravnina z gozdovi na vzhodnem robu Rige.
 - **London, Anglija** (`london`, asfalt, mestna proga): Betonski bloki ulične dirke z lovilnimi mrežami 1,6 m od asfalta (v ovinkih rdeče-beli), bela robna črta; stavbe iz portlandskega kamna, opeke in ometa tik za ograjami; nabrežje Temze z granitnim zidom, parapetom, svetilkami in privezanimi rečnimi ladjami, platane; Westminstrski most s sedmimi zelenimi loki in železniški most z brvema; znamenitosti kot generične oblike brez napisov in kipov (urni stolp, palača ob reki, opatija, steber na Trafalgarskem trgu brez kipa, galerija s kupolo, cerkev z zvonikom, stražarnica, obok, kolo onkraj reke); redke mirne skupine gledalcev na trgih in pri mostu.

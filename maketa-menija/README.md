@@ -347,7 +347,7 @@ Prava proga je dokončana, ko ima vse, kar imajo Vršič, Pikes Peak, Ouninpohja
 8. Prelet (po koraku 5: resnična okolica `geo_far.py` in `geo_lc.py`): vrstica v `flyovers.json` (hitrost, kamera in megla so skupni, `CAMERA` v `flyover.mjs`; `places` z angleškimi imeni iz `R.places` v `routes.js`; `kbps`), `GAME=../game_main node flyover.mjs flyovers.json <ids>`, nato `python3 routes.py raw/site <ids> --fly` (v `routes.js` doda samo prelet, prenese `fly-<id>.webm|webp`). Ob morju `heli.json` (`sea`, po potrebi `seaHouses`, `ownFar`; velja tudi za prelet); najprej sličice (`PREVIEW=1 AT=…`), ker napake v dorisani okolici (kopno v vodi, luknje ob robu sveta) pokaže šele pogled od zgoraj.
 9. Let s helikopterjem: kraji v `landmarks.json` (samo zemljepisna imena), vrstica v `drones.json` (`{"mode": "demo", "warm": 2, "kbps": …, "shots": []}`), po potrebi `heli.json` (`sea: true` ob morju), `EXPORT=1 node heli.mjs nring` enkrat, nato `GAME=../game_main node heli.mjs <ids>`, `python3 intro_data.py raw/site <ids>` in `python3 intro_assets.py raw/site` (kopiraj `heli-<id>.*` in glasbo v igro).
 10. Glasba nove države: `glasba/<država>.py` po vzoru drugih (`glasba/synth.py`), `MUSIC` v `intro_data.py`.
-11. `node tools/stamp.js --check`, testi (`npm run test:related`, `node tests/browser/menu.test.mjs`).
+11. `node tools/stamp.js --check`, testi (`npm run test:related`, `node tests/browser/menu.test.mjs`, `menu-2.test.mjs`, `menu-3.test.mjs`).
 
 ## Viri podatkov
 
@@ -365,12 +365,12 @@ Igra bo naprodaj, zato maketa ne uporablja ničesar, kar bi bilo lahko pravno sp
 - Ni podatkov ali slik iz Google Maps / Google Earth. Vse slike Zemlje in pokrajine so iz zgoraj navedenih odprtih virov ali iz igre same.
 - Ni imen blagovnih znamk in oseb. Proge imajo splošna imena (*Mie*, *Ardennes*, *Eifel*, *La Condamine*, *Styria*, *Colorado*). Imena krajev nad letom s helikopterjem so samo zemljepisna ali opisna.
 - Igra sama ima pri nekaterih dirkališčih imena ovinkov, ki so blagovne znamke ali imena oseb. Maketa jih kaže z opisnimi imeni (spremenjeno v `orodja/routes.py`, `NEUTRAL`):
-  - Mie: *Dunlop* → *Uphill Left*, *Degner* → *Double Right*, *Casio Triangle* → *Last Chicane*,
-  - La Condamine: *Fairmont Hairpin* → *Grand Hairpin*, *Anthony Noghès* → *Last Corner*, *La Rascasse* → *Harbour Corner*, *Mirabeau* → *Downhill Right*, *Massenet* → *Long Left*,
-  - Ardennes: *Paul Frère* → *Long Right*, *Speaker's Corner* → *Short Left*,
-  - Eifel: *Stefan-Bellof-S* → *Fast Esses*,
+  - Mie: *Dunlop* → *Uphill Left*, *Casio Triangle* → *Last Chicane*,
+  - La Condamine: *Fairmont Hairpin* → *Grand Hairpin*, *La Rascasse* → *Harbour Corner*, *Mirabeau* → *Downhill Right*, *Massenet* → *Long Left*,
+  - Ardennes: *Speaker's Corner* → *Short Left*,
+  - Eifel: ovinek, imenovan po osebi → *Fast Esses*,
   - Colorado: *Hansen's Corner* → *Reservoir Bend*,
-  - Ouninpohja: *Amazon* → *Fast Crest*, *Mutanen* → *Farm Bend*.
+  - Ouninpohja: *Amazon* → *Fast Crest*, ovinek, imenovan po osebi → *Farm Bend*.
   
   V igri so ta imena zamenjana z enakimi opisnimi imeni (Mie, Ardennes, Eifel, Colorado; *Speaker's Corner* in *Hansen's Corner* 8. 11. 2026, #526, tam tudi imena dirkališč na tablah Nürburga in Spa ter ime prireditve na Pikes Peaku). Ostala so samo na Monte Carlu (testna proga) in na Ouninpohji (gre v test po odločitvi uporabnika 8. 11. 2026), ki ju pred objavo izbrišemo.
 - Besedila so napisana na novo (nič ni prepisano).

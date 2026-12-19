@@ -17,7 +17,7 @@
   const { AB, aPuff, aTrunk } = API;   // (Drevesa A: the soft trees' kit, docs/drevesa-a.md)
   const {
     Chunks, GB, IChunks, NRC, NRT, RB, TAU, atSf, box, clamp, cone, crH, crowdCtx, crowdFinish, crowdRun, cyl, gable, hjCutMat, ico,
-    inPoly, lerp, nrDist, nrFar, nrGround, nrLC, nrLCf, nrNear, nrPrep, nrShade, nrTileGeo, nrTileOn, rng, rock, sstep, valueNoise2, vary
+    inPoly, lerp, nrDist, nrFarCut, nrFar, nrGround, nrLC, nrLCf, nrNear, nrPrep, nrShade, nrTileGeo, nrTileOn, rng, rock, sstep, valueNoise2, vary
   } = API;
   let T;   // (World's, for the build under way)
   API.sync.push(() => { ({ T } = API); });
@@ -532,7 +532,7 @@
       const gf = new GB(), colF = (hh, x, z) => { const k = 0.88 + crH(Math.floor(x / 400), Math.floor(z / 400), 3) * 0.14, t = clamp((hh - 10) / 120, 0, 1); return [lerp(0.6, 0.36, t) * k, lerp(0.6, 0.44, t) * k, lerp(0.57, 0.3, t) * k]; };
       const inner = (x, z) => inG(x, z) && nrDist(x, z) < 520;
       for (let j = 0; j + 1 < n; j++) for (let i = 0; i + 1 < n; i++) {
-        const x = F.x0 + (i + 1) * F.cell, z = F.z0 + (j + 1) * F.cell; if (inner(x, z)) continue;
+        const x = F.x0 + (i + 1) * F.cell, z = F.z0 + (j + 1) * F.cell; if (inner(x, z) || nrFarCut(x, z, F.cell)) continue;   // (none beyond any camera's reach: World.nrFarCut)
         const q = (a, b) => { const xx = F.x0 + (a + 0.5) * F.cell, zz = F.z0 + (b + 0.5) * F.cell, hv = H(a, b); return [xx, hv <= F.lo + 1.01 ? RIVER - 3 : hv - (inner(xx, zz) ? 14 : 0.5), zz]; };
         const A = q(i, j), B2 = q(i + 1, j), C = q(i + 1, j + 1), Dd = q(i, j + 1);
         gf.quadUp(A, Dd, C, B2, [colF(A[1], A[0], A[2]), colF(Dd[1], Dd[0], Dd[2]), colF(C[1], C[0], C[2]), colF(B2[1], B2[0], B2[2])]);
@@ -540,6 +540,24 @@
       const fm = addM(gf, matV); if (fm) fm.castShadow = false;
       const wg = new THREE.PlaneGeometry(F.n * F.cell, F.n * F.cell, 1, 1).rotateX(-Math.PI / 2), wm = new THREE.Mesh(wg, new THREE.MeshLambertMaterial({ color: 0x5f7a80 }));   // (the Han, far out)
       wm.position.set(F.x0 + F.n * F.cell / 2, RIVER, F.z0 + F.n * F.cell / 2); wm.matrixAutoUpdate = false; wm.updateMatrix(); root.add(wm);
+    }
+
+    /* ---- the horizon (SD.ring, Riverside's rsFar): the mountains round the city's basin beyond the fog (Bukhansan's granite tops and
+       Dobongsan to the north, Bugaksan and Inwangsan nearer, Gwanaksan and Cheonggyesan to the south, Achasan to the east), the city's
+       skyline between them in its haze ---- */
+    let nFar = 0;
+    if (SD.ring && API.rsFar) {
+      const F = SD.ring, cls = atob(F.cls), NA = F.na, win = opts.season === 'winter';
+      const HAZE = [0.76, 0.8, 0.85], CITY = [0.6, 0.62, 0.64], HILL = [0.25, 0.32, 0.22], TOP = [0.58, 0.57, 0.54];
+      const seFarCol = (h, d, a) => {
+        const k = Math.max(0, F.r.indexOf(d)), c0 = cls.charCodeAt(k * NA + (a % NA));
+        let c = c0 === 0 ? CITY : c0 === 2 && h > 560 ? TOP : HILL;
+        if (win && c0 === 2) c = c.map((v, i) => lerp(v, [0.93, 0.94, 0.96][i], sstep(560, 720, h) * 0.7));   // (the snow in the gullies of the granite in winter)
+        const f = (1 - Math.exp(-d / 15000)) * 0.88;   // (the haze over the basin: the far ranges pale, the near hills dark)
+        return c.map((v, i) => lerp(v, HAZE[i], f));
+      };
+      let hm = 0; for (let i = 0; i < N; i++) hm += T.hy[i];
+      out.dyn.far = API.rsFar(root, F, 'summer', hm / N + 6, seFarCol); nFar = 1;   // (World.update: no car, back where it was built)
     }
 
     /* ---- the terrain tiles and the verges ---- */
@@ -573,7 +591,7 @@
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
     scen.addTo(sceneryGroup, matV, true, true);
     crowdFinish(CR, root, out);
-    out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, landmarks: nMark, wall: Math.round(nWall), lamps: nLamp, stops: nStop, towers: nTower, fans: nFans };   // (read by the tests)
+    out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, landmarks: nMark, wall: Math.round(nWall), lamps: nLamp, stops: nStop, towers: nTower, fans: nFans, far: nFar };   // (read by the tests)
     if (SC) Object.assign(out.stats, { stranske: SC.n, stebricki: nPost });
     return out;
   }

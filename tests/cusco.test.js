@@ -17,4 +17,18 @@ const G = goreTrack('cusco', [900, 1000]);
   G.check('landmark: three walls of Sacsayhuamán, the nearest within 25-60 m of the road, 25-75 % into the race', walls.length === 3 && best[0] > 15 && best[0] < 60 && best[1] > 0.25 && best[1] < 0.75,
     `${walls.length} walls, ${best[0].toFixed(0)} m from the road at ${(best[1] * 100).toFixed(0)} %`);
 }
+{
+  // the points of interest along the race (names: d in order, inside the race, each with the commentator's lines) and the view past the
+  // corridor (farDem: Copernicus GLO-30, nx x nz heights of 2 bytes) and the valley under the road (js/world-dolina-bt.js IDS)
+  const def = G.def, T = G.T, N = def.names || [];
+  const ok = N.length === 7 && N.every((p, i) => typeof p.n === 'string' && p.d > 0 && p.d < T.raceLen && (i === 0 || p.d > N[i - 1].d + 30)
+    && Array.isArray(p.say) && p.say.length >= 1 && p.say.every(l => typeof l === 'string' && l.length > 10));
+  G.check('names: 7 points of interest in the race order, 30 m apart or more, each with a line for the commentator', ok, N.map(p => p.d).join(', '));
+  const F = def.farDem, bytes = F && Buffer.from(F.b64, 'base64').length;
+  G.check('farDem: a grid of 200 m, 81 x 81 heights, ~16 km across, round the road', !!F && F.cell === 200 && bytes === F.nx * F.nz * 2
+    && F.x0 < Math.min(...T.px) && F.z0 < Math.min(...T.pz) && F.x0 + (F.nx - 1) * F.cell > Math.max(...T.px) && F.z0 + (F.nz - 1) * F.cell > Math.max(...T.pz),
+    F ? `${F.nx} x ${F.nz}, ${bytes} bytes` : 'none');
+  const bt = fs.readFileSync(path.join(__dirname, '..', 'js', 'world-dolina-bt.js'), 'utf8');
+  G.check('the valley under the road: cusco in js/world-dolina-bt.js', /const IDS = \[[^\]]*'cusco'/.test(bt));
+}
 G.done();

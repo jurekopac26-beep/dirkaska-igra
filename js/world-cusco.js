@@ -4,13 +4,15 @@
    walls' ways 689230841 the outer, lower tier, 431479258 the second tier and its turn down the western flank, 431479257 the western end), within
    ~275 m of the road. Each wall is a retaining wall of polygonal, tightly fitted stones (no mortar: the joints show only as the stones' pillowed
    faces turn from the light), leaning back a little, its top a stone coping and a grassy terrace behind. Only from the outside, as the map and
-   the elevation model give them: no statue, inscriptions, plaques or names.
+   the elevation model give them: no statue, inscriptions, plaques or names. Since 7. 12. the landmark is a model made in Blender
+   (assets/landmarks/cusco.glb, tools/znamenitost/cusco.py): the walls and the ruins' foundations on the hill (FOUND), with the round one of
+   three rings; the walls drawn here stand in until it has loaded.
    ========================================================================= */
 (function () {
   'use strict';
   if (typeof World === 'undefined' || !World.gore || !World.api) return;
   const API = World.api;
-  const { clamp, lerp, rng, vrGround } = API;
+  const { clamp, lerp, rng, vrGround, sstep } = API;
 
   // the walls (track frame x, z pairs from OpenStreetMap) with their height above the ground at their foot (m) and the stones' size (m)
   const WALLS = [
@@ -24,6 +26,39 @@
       -115.4, -274.7, -126.6, -265.9, -128.4, -271.9, -138.5, -263.2, -145.2, -274.3, -147.4, -262.8, -149.9, -249.2, -153.5, -252.8, -163.4, -222.9, -169.1, -224.9, -169.1, -202.2] },
     { h: 4.2, big: 0.95, seed: 257, p: [-167.8, -268.7, -173.6, -265.5, -175.7, -259.1, -163.4, -254.9, -169.7, -233.2, -178.5, -233.7, -180, -210.5, -186.3, -211, -189.5, -194.7] },
   ];
+  // the foundations: the low walls of the ruined buildings on the hill within ~100 m of the road (historic=ruins, ways of fitted stone, their
+  // OSM way ids), and the round foundation of the three concentric walls on the hilltop (w480267375, the last, a closed ring: its radius from
+  // the outline); in the Blender model only (tools/znamenitost/cusco.py), here for keepOut and the model's maker
+  const FOUND = [
+    [480271261, [-89.3,-537.7,-83.3,-538,-81.9,-498.8,-85,-498.7,-84,-471.5,-60.5,-472.3,-62.8,-535.5,-62.8,-537.3,-64.3,-576.4]],
+    [480271262, [-102.1,-544.5,-93.1,-544.7,-91.5,-470.7,-87,-470.8]],
+    [480271341, [-160.1,-194.8,-151.6,-233.1,-153.3,-235.6,-150.7,-246.8]],
+    [480268484, [-137.9,-254.7,-138,-231.7,-133,-230.7,-143.8,-177.4,-131.9,-174.3,-125.8,-166.2,-114.7,-163.3,-106.1,-156.1,-106.1,-154.2,-73.4,-145.2,-72.3,-146.3,-47.6,-139.8,-47.9,-138.1,-38,-135.6]],
+    [480271273, [48.8,-365.8,49.1,-356.2,45.5,-355.3,45.5,-350.7,28.1,-351.1,24.3,-346.4,18.6,-345.8,16.2,-347.8,14,-352.6,5.4,-352.7,4.4,-351.6,-0.4,-352.3,-1.3,-347.7,-35.2,-348.1,-38.4,-352.7,-42.8,-352.1,-49.3,-352.1,-76.3,-372.2,-96.3,-398.1,-107.5,-425]],
+    [480271342, [-39.8,-132,-107.9,-152.1]],
+    [480268483, [-126.7,-245.1,-128.3,-237.7,-119,-235.1,-118.4,-238.2,-107,-235.3,-109.6,-219.6,-113.6,-219.7,-123.5,-170.1,-111.6,-166.9]],
+    [480271263, [-106.3,-517.2,-100,-517.2,-99.9,-467.4,-95,-467.4]],
+    [480271260, [-62.8,-537.3,-35.4,-538.3,-36.5,-566.6]],
+    [480271272, [-100.1,-426,-98.1,-418.3,-93.6,-417.3,-64,-371.7,-52.4,-362.5,-46.5,-359.9]],
+    [480268479, [-110.4,-163.3,-103.5,-161.6,-102.2,-156.6,-67,-148,-65.6,-148.8,-45,-143.3,-43.7,-140.8,-39.2,-139.8,-37.9,-141.3,-33.5,-137.7]],
+    [480268481, [24,-145.4,20.8,-146.9,23.1,-169.1,18.5,-170.7,18.9,-174.3,10,-175.6,9.2,-173,-34.8,-184.2,-32.2,-196.6,-38,-198.8,-40.8,-200,-44.1,-201.2,-47.8,-202.6,-50.8,-203.7,-49.9,-207.4,-47,-220.9,-48.8,-221.3,-57.4,-223.3,-67.8,-225.7,-87.4,-230.2,-91,-214.6,-102.5,-165.9,-99.1,-165.3,-100.1,-160.2,-91,-158,-87.8,-161.4,-82.6,-163,-77.5,-159,-76,-154.7,-68.8,-152.5,-63.1,-154.8,-56.6,-155.2,-49.8,-154,-46.1,-151.9,-41.4,-146.3]],
+    [480271259, [-33.4,-582.4,-29.5,-537,-36.7,-525.9,-33.3,-474]],
+    [480271301, [-10.3,-234.6,-14.6,-235.5,-21.2,-229.3,-26.7,-229.9,-53.9,-248,-61.6,-249.3,-66.6,-253.8,-78.8,-255.7,-86.9,-262.7,-111.6,-266.6,-139.4,-261.8,-145.1,-267.7]],
+    [480271271, [-90.8,-423.1,-69,-386.5,-56.8,-372.6,-47.9,-368.1,-39.3,-363.8,-33.3,-364.7]],
+    [480271339, [17,-97.1,15.7,-92.4,93.8,-54.7,112.5,-45.3,145.9,-21]],
+    [480271343, [9.2,-110.4,-27.3,-123.8,-35.8,-131]],
+    [480271317, [-83.5,-196.5,-87.5,-182.7,-88.1,-175.1,-88.5,-170.1,-94.8,-170.5,-94.5,-175.3,-88.1,-175.1]],
+    [480271270, [-84.3,-423.9,-70.6,-396.6,-54.8,-379.1,-47.6,-373.3,-40.7,-369.7]],
+    [480271313, [-94.4,-186.6,-97.2,-172.8]],
+    [480271338, [19.6,-100.6,21.2,-96.6,62.6,-75.9,78.4,-67.8,80.8,-71.2]],
+    [480271269, [-78.6,-421.1,-65.7,-398.7,-58.2,-389.1,-47,-380.3]],
+    [480271336, [-77.7,-172.9,-77.6,-167.8,-73.5,-163.5,-60.5,-160.7,-59.5,-162.3,-51.8,-161.5,-51.3,-165.6,-41.1,-163.8,-40.6,-160.1,-37.1,-158.7]],
+    [480271340, [13.8,-123,16.1,-119.5,28.4,-112.7,26.4,-102.4,69.2,-80.6,71.4,-86.4]],
+    [480271332, [-74,-168.5,-57.2,-164.5,-56,-169.4]],
+    [480271337, [-77.7,-172.9,-81.5,-174.2,-80.5,-180.4,-82.7,-181.1,-87.5,-182.7,-93.7,-184.8,-94.4,-186.6,-91.5,-198.1,-89.9,-197.9,-87.5,-197.6,-83.5,-196.5,-77.9,-194.9,-72.6,-193.4,-77.7,-172.9]],
+    [480267375, [-46.8,-195.6,-48.4,-198.4,-50.6,-200.7,-52.4,-201.9,-54.3,-202.7,-57.6,-203.3,-61,-203,-63.4,-202.2,-65.5,-200.9,-66.4,-200.2,-67.1,-199.5,-68.7,-197.4,-69.8,-195.2,-70.3,-192.9,-70.4,-189.8,-69.7,-186.8,-67.5,-183.2,-64.3,-180.6,-60.4,-179.1,-56.2,-179.1,-53.4,-179.9,-51,-181.3,-50.1,-181.9,-49.4,-182.7,-46.8,-186.5,-45.9,-191.1,-46.8,-195.6]],
+  ];
+  const CX = -15, CZ = -302;   // (the model's middle: the walls' and the foundations' box; World.znamenitost.add puts the model there)
   const BATTER = 0.13, COPE = 1.6, TERR = 3.2;   // (the face leans back 13 cm a metre; the coping's and the terrace's widths behind the face)
 
   // the walls' footprints for the trees and the skiers' exclusion (S.keepOut: before the trees are placed), and the open grass between
@@ -38,6 +73,10 @@
         if (b > 95) continue;
         const m = Math.ceil(b / 6); for (let q = 1; q < m; q++) push(lerp(x, T.px[bi], q / m), lerp(z, T.pz[bi], q / m), 8);
       }
+    }
+    for (const [, L] of FOUND) for (let k = 0; k + 3 < L.length; k += 2) {   // (no trees in the foundations)
+      const n = Math.max(1, Math.ceil(Math.hypot(L[k + 2] - L[k], L[k + 3] - L[k + 1]) / 3));
+      for (let j = 0; j <= n; j++) push(lerp(L[k], L[k + 2], j / n), lerp(L[k + 1], L[k + 3], j / n), 3);
     }
   }
 
@@ -66,7 +105,7 @@
     }
   }
 
-  function wall(scen, W, T) {
+  function wall(g, W) {
     const R = rng(W.seed * 31 + 7), P = [];
     for (let k = 0; k + 1 < W.p.length; k += 2) P.push([W.p[k], W.p[k + 1]]);
     const n = P.length, seg = [];
@@ -88,7 +127,7 @@
     const ston = () => { const t = 0.56 + R() * 0.16, w = (R() - 0.5) * 0.05, q = R() < 0.12 ? -0.08 : 0; return [t + 0.03 + w + q, t + 0.01 + q, t - 0.04 - w * 0.5 + q]; };
     const cope = [0.6, 0.58, 0.53], grass = [0.46, 0.5, 0.3], earth = [0.4, 0.38, 0.3];
     for (let i = 0; i + 1 < n; i++) {
-      const A = V[i], B = V[i + 1], s = seg[i], L = s.L, g = scen.get((A.x + B.x) / 2, (A.z + B.z) / 2), out = [s.nx, 0, s.nz];
+      const A = V[i], B = V[i + 1], s = seg[i], L = s.L, out = [s.nx, 0, s.nz];
       // a point of the face: u along the segment (0..L), d down from the top (the face leans back: lower is further out)
       const at = (u, d) => { const t = clamp(u / L, 0, 1), mx = lerp(A.mx, B.mx, t), mz = lerp(A.mz, B.mz, t), o = d * BATTER;
         return [lerp(A.x, B.x, t) + mx * o, lerp(A.top, B.top, t) - d, lerp(A.z, B.z, t) + mz * o]; };
@@ -133,13 +172,34 @@
     }
   }
 
-  World.ext.cusco = (scene, tex, opts) => World.gore.build(scene, tex, opts, {
+  function cFarCol(A, sl, q) {   // the land beyond the corridor (irFar): the town's terracotta roofs filling the basin's floor (below ~3450 m), eucalyptus and
+    // grass on the slopes round it, brown-ochre puna grass on the high ridges, grey rock on the steepest faces
+    const town = sstep(3470, 3400, A) * sstep(0.35, 0.15, sl), puna = sstep(3750, 3950, A), rk = sstep(0.6, 1.1, sl) * 0.7, gum = sstep(3450, 3550, A) * sstep(3850, 3700, A) * sstep(0.5, 0.2, sl) * 0.45;
+    let c = [0.42 + q * 0.06, 0.4 + q * 0.05, 0.26];
+    c = [lerp(c[0], 0.23, gum), lerp(c[1], 0.3, gum), lerp(c[2], 0.18, gum)];
+    c = [lerp(c[0], 0.55, puna * 0.6), lerp(c[1], 0.48, puna * 0.6), lerp(c[2], 0.3, puna * 0.6)];
+    c = [lerp(c[0], 0.5, rk), lerp(c[1], 0.47, rk), lerp(c[2], 0.43, rk)];
+    return [lerp(c[0], 0.6 + q * 0.08, town), lerp(c[1], 0.38 + q * 0.05, town), lerp(c[2], 0.27, town)];
+  }
+
+  World.ext.cusco = (scene, tex, opts) => { const out = World.gore.build(scene, tex, opts, {
     seed: 2121, snow: 'none',
     road: { line: 'yellow' },
     trees: { kinds: ['gum'], forest: 0.14 },
     skiers: 0, nets: false, snowbanks: false,
     animals: [],
     keepOut,
-    extra: (ctx) => { for (const W of WALLS) wall(ctx.scen, W, API.T); if (World.ext.goreRob) World.ext.goreRob(ctx, 'cusco'); },   // (the landmark: this one call; a Blender model (.glb in assets/landmarks/, odločitev 15. 11.) replaces wall() here, WALLS and keepOut stay its place)
+    extra: (ctx) => {
+      // the landmark: the Blender model (assets/landmarks/cusco.glb, tools/znamenitost/cusco.py: the walls and the foundations, odločitev
+      // 7. 12.); the walls drawn here until it has loaded (the fallback; also where fetch is missing)
+      const g = new API.GB(); for (const W of WALLS) wall(g, W);
+      const fm = new THREE.Mesh(g.geometry(), ctx.out.matV); fm.castShadow = fm.receiveShadow = true; fm.matrixAutoUpdate = false; ctx.root.add(fm);
+      ctx.out.landmarkFallback = fm;
+      if (World.znamenitost) World.znamenitost.add('cusco', ctx.root, { x: CX, z: CZ, fallback: fm, out: ctx.out, far: 700 });   // (the model ~360 x 560 m, the road 180–440 m from its middle: the near level all the way round, as Hiva)
+      if (World.ext.goreRob) World.ext.goreRob(ctx, 'cusco');
+    },
   });
+    /* the view beyond the corridor (def.farDem: the basin of Cusco below, the ridges round it; irFar, World.update moves it with the camera) */
+    const FAR = API.irFar ? API.irFar(cFarCol) : null; if (FAR) { FAR.mesh.visible = false; out.root.add(FAR.mesh); out.dyn.irFar = FAR; }
+    return out; };
 })();
