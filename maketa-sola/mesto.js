@@ -168,7 +168,7 @@
     const GLASS = [0x7fb0cf, 0x8fbcd8, 0x9cc4dc, 0x86b4cc, 0xb7d3e2, 0xf1e6c8], SHUT = [0x4f7d5a, 0x7a4b2a, 0x34587a, 0x8a2f2a, 0x6b7a86];
     const KERB = 0xb5b1a6, KTOP = 0xcfcbc0;
     const RZ = window.Realizem, GV = [0, 0, 0, 1, 2, 3, 2, 4, 5, 6, 1, 0];                   // različice stekla: odsev, zavese, senčila, luč
-    const BRICK = [0xb5664a, 0xa85c44, 0xc07a55, 0x9c5a48, 0xc48a62], STONE = [0xcfc4ae, 0xbfb49e, 0xd8cdb8, 0xc6b9a0];
+    const BRICK = [0xd08466, 0xc67a60, 0xd89670, 0xbe7864, 0xdca47c], STONE = [0xddd3bf, 0xd0c6b1, 0xe4dac7, 0xd6cab3];   // svetlejša opeka in kamen (mesto ni temnejše kot prej)
 
     /* --- streha: prisekana piramida (osnova 1 × 1, vrh zožen za ix in iz na vsaki strani; 0,5 = sleme oziroma konica) --- */
     const RG = {};

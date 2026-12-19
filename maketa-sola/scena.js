@@ -111,7 +111,7 @@
   }
   function build(renderer) {
     const RZ = window.Realizem, RC = { mat, tint, blob };
-    const scene = new THREE.Scene(); scene.background = new THREE.Color(0xc4d3de); scene.fog = new THREE.Fog(0xc6d4de, 42, 430);   // rahla meglica že blizu (kamera vidi le do ~100 m)
+    const scene = new THREE.Scene(); const LK = RZ.look; scene.background = new THREE.Color(LK.bg); scene.fog = new THREE.Fog(LK.fog[0], LK.fog[1], LK.fog[2]);   // rahla meglica že blizu (kamera vidi le do ~100 m)
     const T = Tex.all(renderer.capabilities.getMaxAnisotropy());
     const solid = new Batch(), paint = new Batch(), fill = new Batch(), straw = new Batch(), glass = new Batch(), skid = new Batch(), nums = new Batch();
     const signs = [];   // [tekstura, x, y, z, smer, velikost]
@@ -337,11 +337,11 @@
     }
 
     /* --- svetloba --- */
-    const hemi = new THREE.HemisphereLight(0xcfe0ff, 0x8d8672, 0.62); scene.add(hemi);
-    const sun = new THREE.DirectionalLight(0xfff0d0, 1.22); const SUN = new V3(-0.56, 0.66, 0.44).normalize();
+    const hemi = new THREE.HemisphereLight(LK.hemi[0], LK.hemi[1], LK.hemi[2]); scene.add(hemi);
+    const sun = new THREE.DirectionalLight(LK.sun[0], LK.sun[1]); const SUN = new V3(-0.56, 0.66, 0.44).normalize();
     sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.04;
     const sc = sun.shadow.camera; sc.left = -75; sc.right = 75; sc.top = 75; sc.bottom = -75; sc.near = 10; sc.far = 400; scene.add(sun, sun.target);
-    Render.garageLight(SUN, 0xfff0d2, 0.55, 0xdfeeff);
+    Render.garageLight(SUN, 0xfff0d2, LK.gar, 0xdfeeff);
     function aimSun(x, z) { sun.target.position.set(x, 0, z); sun.position.copy(SUN).multiplyScalar(200).add(sun.target.position); sun.target.updateMatrixWorld(); sc.updateProjectionMatrix(); }
 
     return { scene, TX, bays, lights, aimSun, tint, trolley: null, steza };

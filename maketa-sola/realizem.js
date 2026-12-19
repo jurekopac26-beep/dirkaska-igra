@@ -44,8 +44,34 @@
     return DET;
   }
 
-  /* --- svetloba: filmska preslikava tonov (igra je nima; samo v maketi) --- */
-  R.renderer = function (r) { r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 0.92; };
+  /* --- svetloba: preslikava tonov in videz (samo v maketi) --- */
+  /* Videz (`&videz=a|b|c`): a = filmska preslikava, osvetlitev 0,92 (prva izvedba, bleda); b = brez filmske preslikave
+     (linearno, kot igra), nova smer sonca, redkejša meglica: privzeto, ker so avto, robniki in stebrički po nasičenosti in
+     svetlosti najbližje prejšnjim slikam in mesto ni temnejše; c = filmska preslikava z višjo osvetlitvijo, belo točko na 1
+     ter popravkom kontrasta, senc in nasičenosti. `&vz=osvetlitev,nebo,sonce,nasičenost,sence,kontrast,belina` je samo za umerjanje. */
+  const VQ = new URLSearchParams(location.search), VZ = (VQ.get('vz') || '').split(',').map(parseFloat);
+  const VIDEZI = {
+    a: { tm: 'aces', exp: 0.92, bg: 0xc4d3de, fog: [0xc6d4de, 42, 430], hemi: [0xcfe0ff, 0x8d8672, 0.62], sun: [0xfff0d0, 1.22], gar: 0.55, sat: 1, lift: 0, con: 1, ws: 1 },
+    b: { tm: 'lin', exp: 1.0, bg: 0xb4cde4, fog: [0xb8cee0, 110, 620], hemi: [0xd8e8ff, 0x8f8a78, 0.95], sun: [0xfff1d6, 0.95], gar: 0.55, sat: 1, lift: 0, con: 1, ws: 1 },
+    c: { tm: 'film', exp: 1.10, bg: 0xb9cfe2, fog: [0xbcd0e0, 80, 560], hemi: [0xd4e4ff, 0x8f8a78, 0.78], sun: [0xfff0d2, 1.08], gar: 0.55, sat: 1.12, lift: 0.6, con: 1.65, ws: 1.22 }
+  };
+  R.PRIVZETI_VIDEZ = 'b';
+  R.videz = (VQ.get('videz') || R.PRIVZETI_VIDEZ).toLowerCase(); if (!VIDEZI[R.videz]) R.videz = R.PRIVZETI_VIDEZ;
+  const LK = R.look = VIDEZI[R.videz];
+  if (VZ[0] > 0) LK.exp = VZ[0]; if (VZ[1] > 0) LK.hemi[2] = VZ[1]; if (VZ[2] > 0) LK.sun[1] = VZ[2]; if (VZ[3] > 0) LK.sat = VZ[3]; if (VZ[4] >= 0) LK.lift = VZ[4]; if (VZ[5] > 0) LK.con = VZ[5]; if (VZ[6] > 0) LK.ws = VZ[6];
+  R.renderer = function (r) {
+    r.toneMappingExposure = LK.exp;
+    if (LK.tm === 'aces') r.toneMapping = THREE.ACESFilmicToneMapping;
+    else if (LK.tm === 'lin') r.toneMapping = THREE.LinearToneMapping;
+    else {   // filmska krivulja, bela točka na 1, kontrast (potenca), dvig najtemnejših senc in nasičenost okoli svetlosti
+      const SC = THREE.ShaderChunk, K0 = 'vec3 CustomToneMapping( vec3 color ) { return color; }', f = (v) => v.toFixed(3);
+      if (SC.tonemapping_pars_fragment.indexOf(K0) >= 0) SC.tonemapping_pars_fragment = SC.tonemapping_pars_fragment.replace(K0,
+        'vec3 CustomToneMapping( vec3 color ) { vec3 c = pow( clamp( ACESFilmicToneMapping( color ) * ' + f(LK.ws) + ', 0., 1. ), vec3( ' + f(LK.con) + ' ) ); ' +
+        'float l0 = dot( c, vec3( .2126, .7152, .0722 ) ); c = mix( c, sqrt( c ), ' + f(LK.lift) + ' * ( 1. - smoothstep( .0, .35, l0 ) ) ); ' +
+        'float l = dot( c, vec3( .2126, .7152, .0722 ) ); return clamp( mix( vec3( l ), c, ' + f(LK.sat) + ' ), 0., 1. ); }');
+      r.toneMapping = THREE.CustomToneMapping;
+    }
+  };
   R.LAWN = new THREE.Vector4(-64, 53, 150, 96);   // košena trata ob stavbi (x0, z0, x1, z1)
 
   /* --- površine z zemljevidom (tla): razgibanost po svetovnih koordinatah --- */
@@ -230,31 +256,31 @@
     const col = (hex, k) => c.tint(hex, k), n = blobs.length;
     const clumps = (bl, rr0, col0, m, fy) => { for (let j = 0; j < m; j++) { const a = hash(bl[0] + j * 3.3, bl[2]) * 6.28, e = (hash(bl[2], bl[0] + j * 1.7) - 0.35) * 1.3, rr = rr0 * (0.34 + 0.2 * hash(j + bl[0], j * 2.1 + bl[2])); b.add(geo('ico0', 1), c.mat(bl[0] + Math.cos(a) * Math.cos(e) * rr0 * 0.92, bl[1] + Math.sin(e) * rr0 * 0.7 * (fy || 1), bl[2] + Math.sin(a) * Math.cos(e) * rr0 * 0.92, rr, rr * 0.82 * (fy || 1), rr, a), c.tint(col0, 0.86 + 0.3 * hash(j * 5.1 + bl[2], bl[0]))); } };
     if (sp === 0) {   // listavec: deblo, veje, krošnje z manjšimi šopi
-      const gg = dz(g, 0.8, 0.8), bark = 0x6b5440;
+      const gg = dz(g, 0.88, 0.93), bark = 0x6b5440;
       F.c(0, 0, 0, 0.26 * s, 3.1 * s, bark, 7, 0.55);
       for (let i = 0; i < 3; i++) { const a = i * 2.1, t = 0.65; F.rod([0, 2.0 * s, 0], [Math.sin(a) * 1.3 * s, 3.5 * s, Math.cos(a) * 1.3 * s], 0.09 * s, bark, 5); }
       for (const q of blobs) { c.blob(b, q[0], q[1], q[2], q[3], q[3] * 0.84, q[3], col(gg, q[4]), q[5]); clumps(q, q[3], gg, 4); }
     } else if (sp === 1) {   // breza: belo deblo, zračna svetla krošnja
-      const gg = dz(0x8fb552, 0.8, 0.86);
+      const gg = dz(0x8fb552, 0.86, 0.94);
       F.c(0, 0, 0, 0.13 * s, 5.4 * s, 0xe9e6dc, 6, 0.45);
       for (let i = 0; i < 4; i++) F.c(0, (0.7 + i * 0.95 + 0.4 * hash(x + i, z)) * s, 0, (0.135 - i * 0.012) * s, 0.1 * s, 0x3a3a38, 6, 1);
       for (let i = 0; i < n; i++) { const q = blobs[i], a = hl * 6.28 + i * 2.4, d = i ? 0.75 * s : 0, yy = (3.0 + i * 0.95) * s, r = q[3] * (0.62 - i * 0.05), bl = [x + Math.cos(a) * d, y0 + yy, z + Math.sin(a) * d]; c.blob(b, bl[0], bl[1], bl[2], r, r * 1.05, r, col(gg, q[4]), q[5]); clumps(bl, r, gg, 4, 1.3); }
     } else if (sp === 2) {   // smreka: stožci
-      const gg = dz(0x2f5d3c, 0.85, 0.95), rs = blobs[0][3] / (1.85 * s);
+      const gg = dz(0x2f5d3c, 0.9, 1.04), rs = blobs[0][3] / (1.85 * s);
       F.c(0, 0, 0, 0.2 * s, 1.5 * s, 0x5a4636, 6, 0.8);
       for (let i = 0; i < 5; i++) F.k(0, (0.9 + i * 1.3) * s, 0, (2.1 - i * 0.37) * s * rs, 2.3 * s, col(gg, blobs[i % n][4] * (0.92 + 0.04 * i)), 1);
     } else if (sp === 3) {   // nizka široka krošnja (senčno drevo): razprte veje, sploščeni šopi
-      const gg = dz(0x4f8a3c, 0.8, 0.84), bark = 0x75604a;
+      const gg = dz(0x4f8a3c, 0.88, 0.96), bark = 0x75604a;
       F.c(0, 0, 0, 0.32 * s, 2.3 * s, bark, 7, 0.7);
       for (let i = 0; i < 4; i++) { const a = i * 1.57 + 0.4; F.rod([0, 1.9 * s, 0], [Math.sin(a) * 2.5 * s, 3.9 * s, Math.cos(a) * 2.5 * s], 0.11 * s, bark, 5); }
       for (let i = 0; i < n; i++) { const q = blobs[i], dx = (q[0] - x) * 1.9, dzz = (q[2] - z) * 1.9, bl = [x + dx, y0 + (4.3 + 0.25 * (i % 2)) * s, z + dzz]; c.blob(b, bl[0], bl[1], bl[2], q[3] * 1.3, q[3] * 0.5, q[3] * 1.3, col(gg, q[4]), q[5]); clumps(bl, q[3] * 1.3, gg, 5, 0.5); }
     } else if (sp === 4) {   // bor z dežnikasto krošnjo
-      const gg = dz(0x3c6b44, 0.8, 0.9), bark = 0x8a5e46;
+      const gg = dz(0x467a4c, 0.86, 1.0), bark = 0x8a5e46;
       F.c(0, 0, 0, 0.22 * s, 5.3 * s, bark, 7, 0.6);
       for (let i = 0; i < 3; i++) { const a = i * 2.1 + 0.7; F.rod([0, 4.2 * s, 0], [Math.sin(a) * 1.5 * s, 5.5 * s, Math.cos(a) * 1.5 * s], 0.08 * s, bark, 5); }
       for (let i = 0; i < n; i++) { const q = blobs[i], bl = [x + (q[0] - x) * 1.5, y0 + (5.7 + 0.3 * (i ? 0 : 1)) * s, z + (q[2] - z) * 1.5]; c.blob(b, bl[0], bl[1], bl[2], q[3] * 1.05, q[3] * 0.46, q[3] * 1.05, col(gg, q[4]), q[5]); clumps(bl, q[3] * 1.05, gg, 4, 0.5); }
     } else {   // oljka: kratko zvito deblo, sivozelena krošnja
-      const gg = dz(0x8a9c7a, 0.9, 0.92), bark = 0x7b6f5e;
+      const gg = dz(0x8a9c7a, 0.92, 1.0), bark = 0x7b6f5e;
       F.rod([0, 0, 0], [0.25 * s, 1.3 * s, 0.1 * s], 0.27 * s, bark, 6); F.rod([0.25 * s, 1.2 * s, 0.1 * s], [-0.2 * s, 2.5 * s, -0.15 * s], 0.2 * s, bark, 6); F.rod([0.25 * s, 1.2 * s, 0.1 * s], [0.9 * s, 2.5 * s, 0.5 * s], 0.14 * s, bark, 5);
       for (let i = 0; i < n; i++) { const q = blobs[i], bl = [q[0], y0 + (2.9 + 0.5 * hash(q[0], q[2])) * s, q[2]], r = q[3] * 0.8; c.blob(b, bl[0], bl[1], bl[2], r, r * 0.72, r, col(gg, q[4]), q[5]); clumps(bl, r, gg, 5, 0.8); }
     }

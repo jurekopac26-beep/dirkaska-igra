@@ -29,7 +29,7 @@ Vse slike so posnete s kamero za avtom (`chase`), 1600 × 900, gostota ×2, WebP
 Iz korena repozitorija zaženi lokalni strežnik (npr. `python3 -m http.server 8000`) in odpri
 `http://localhost:8000/maketa-sola/index.html?slika=N` (N = 1–17). Dodatno: `&nohud=1` (brez HUD),
 `?top=175&x=40&z=0` (pogled od zgoraj za preverjanje tlorisa, brez megle; steza npr. `?slika=9&top=470&x=-45&z=15&nohud=1`,
-mesto `?slika=14&top=360&x=47&z=275&nohud=1`).
+mesto `?slika=14&top=360&x=47&z=275&nohud=1`). Videz: `&videz=a|b|c` (privzeto `b`; glej »Bolj kot v resnici«).
 
 Datoteke: `scena.js` (parkirišče), `steza.js` (pot misij, vrata, dirkališče z nadaljevanjem do izvoza, stožci, slama, zabojniki),
 `detajli.js` (podrobnosti dirkališča in poti šole), `stebricki.js` (elementi na cesti, ki jih avto zbije),
@@ -149,8 +149,16 @@ Po želji uporabnika je grafika bolj podobna resničnemu svetu in podrobnejša; 
 Kamera, poti, časovnica, besedila misij in elementi, ki jih avto zbije, so nespremenjeni, zato so slike primerljive s prejšnjimi.
 Primerjave (levo prej, desno potem): `slike/prej-potem/parkirisce.jpg` (slika 5), `dirkalisce.jpg` (slika 9), `mesto.jpg` (slika 14).
 
-- **Svetloba in ozračje**: filmska preslikava tonov (igra je nima; samo v maketi), toplo sonce z mehkimi sencami, hladnejša svetloba neba in tal,
-  rahla meglica v daljavi. Barve so zato manj nasičene kot prej.
+- **Svetloba in ozračje**: toplo, nižje sonce z mehkimi sencami, močnejša svetloba neba (svetlejše sence), rahla meglica v daljavi.
+  Privzeti videz je **B, brez filmske preslikave tonov** (kot igra): barve avtov, robnikov, stebričkov in oznak so enako žive kot prej.
+  Stikalo `&videz=a|b|c`: **a** = filmska preslikava z osvetlitvijo 0,92 (prva izvedba; bleda in v mestu temna), **b** = privzeto,
+  **c** = filmska preslikava z višjo osvetlitvijo (1,10), belo točko na 1 ter popravkom kontrasta, senc in nasičenosti.
+  Primerjava vseh treh s sliko »prej« (slike 5, 9, 14): `slike/prej-potem/videz.jpg`. Izmerjeno na istih pikah kot »prej«
+  (nasičenost / svetlost HSV, 800×450): avto igralca na sliki 5 prej 0,68 / 0,94, A 0,56 / 0,79, B 0,68 / 0,95, C 0,66 / 0,97;
+  rdeči robniki (slika 9) prej 0,75 / 0,96, A 0,67 / 0,82, B 0,75 / 0,94, C 0,77 / 0,95; oranžni stebrički (slika 5) prej 0,83 / 0,93,
+  A 0,72 / 0,79, B 0,82 / 0,96, C 0,87 / 0,98; asfalt parkirišča prej 0,43, A 0,43, B 0,44, C 0,47; povprečna svetlost slike 14 brez HUD
+  prej 0,487, A 0,392, B 0,488, C 0,476. B je pri avtu, robnikih in stebričkih najbližje »prej« in mesto ni temnejše, zato je privzet.
+  Zaradi svetlosti mesta so opečne in kamnite fasade ter krošnje dreves nekoliko svetlejše kot v prvi izvedbi (v vseh treh videzih).
 - **Površine**: asfalt z zrnom, zaplatami, razpokami in madeži, obrabljene črte, pesek in prah ob robnikih; trava s suhimi zaplatami, košenimi pasovi
   in odtenki; tlak, beton in makadam z vidnim vzorcem namesto ene barve.
 - **Rastlinje**: šest drevesnih vrst z debli, vejami in šopi listja (listavec, breza, smreka, nizko senčno drevo, dežnikasti bor, oljka), žive meje,
@@ -321,7 +329,7 @@ V pravi igri bo trajanje odvisno od igralca (napake, ponovitve misij, branje nav
 - Zbiti stebrički so postavljeni po pravilu iz lege avta (brez fizike): let in lega na tleh sta izračunana, ne simulirana; v dirkah spodnja vrstica HUD prekrije del asfalta tik za avtom.
 - Gradniki »iz prog« so narejeni na novo po videzu izvirnika (graditelji igre potrebujejo podatke proge); podobnost je v obliki in barvah, ne v kodi.
   Od gradnika Termas de Río Hondo je postavljen samo eden od dveh načrtovanih pasov gole zemlje.
-- Preslikava tonov, meglica in vzorci materialov so samo v maketi (igra jih nima); barve avtov in oznak so zato nekoliko manj žive kot na prejšnjih slikah.
+- Meglica, vzorci materialov in videza `&videz=a` in `&videz=c` (filmska preslikava tonov) so samo v maketi (igra jih nima). Trava in krošnje so namenoma manj nasičene kot prej (trava na sliki 9: nasičenost 0,41 namesto 0,53).
   Nebo se s kamere za avtom (naklon 0,63 rad) ne vidi, zato ga slike ne kažejo.
 - Trikotnikov je za 100–235 tisoč na sliko več kot prej; slike 8–11 imajo 1–3 klice risanja več.
 - Brez logotipov, znamk, podjetij, lokalov, reklam in imen resničnih oseb; napisi so le splošni (»STOP«, »P«, hišne številke, napisi na portalih, znaki brez besedila). Parkirišče in mesto sta izmišljena (brez zemljevidov in satelitskih posnetkov).
