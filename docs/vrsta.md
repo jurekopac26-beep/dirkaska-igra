@@ -195,6 +195,7 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 | Orodje za prekrivanje `tools/prekrivanje.mjs` (odprti PR z isto progo ali datoteko, račun lastnika; `docs/odlocitve.md`, »Brez dvojnega dela«, točka 3) | croatiadata | #1089 osnutek, test OK 25. 11. |
 | Nova proga: El Castaño, Venezuela (rezerva uporabnika 13. 11.; pot in zanimivosti na kartici Odločitve, veja `proga/el-castano`) | partyslo (rezerva croatiadata) | v delu od 25. 11. |
 | `test:related`: nadaljevanje po prekinitvi, razporeditev (`tests/run.js`, veja `ci/related-pospesi`) | biketraveler | PR #1541, CI zelen; ukaz Mateja 9. 12. »HITREJE« |
+| Avta MROŽ E (električni pickup 4x4) in SOVA 55 (barchetta iz 50-ih) dokončana za `main` (veja `avto-mroz`, PR #1501; tudi v #1583) | biketraveler | v delu 14. 12. (odločitev uporabnika 14. 12.: nedokončana vozila na `main`) Prevzem biketraveler 15. 12. |
 
 ## Vrsta (vrstni red od 7. 11. 2026 ob 17.00)
 
