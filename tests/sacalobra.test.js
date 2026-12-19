@@ -96,11 +96,10 @@ check('track: not in the big championship (an open road is no circuit); the menu
   const d = new C.Race(T, opts({ numAI: 1, playerGrid: 2, traffic: true, damage: 2 })), tf = d.tf;
   Math.random = orig;
   const trucks = tf.veh.filter(v => v.p === 5), bikes = tf.veh.filter(v => v.kind === 3), cars = tf.veh.filter(v => v.kind === 0), cyc = tf.veh.filter(v => v.kind === 4);
-  check('traffic: cars, coaches, motorbikes and many cyclists both ways, hardly any trucks', tf.veh.length > 8 && bikes.length >= 2 && cars.length > trucks.length * 3 && cyc.length >= 6 && tf.veh.some(v => v.dir > 0) && tf.veh.some(v => v.dir < 0),
+  check('traffic: cars and coaches both ways, hardly any trucks, no motorbikes, no cyclists', tf.veh.length > 8 && !bikes.length && cars.length > trucks.length * 3 && !cyc.length && tf.veh.some(v => v.dir > 0) && tf.veh.some(v => v.dir < 0),
     `${tf.veh.length} vehicles: ${cars.length} cars, ${tf.veh.filter(v => v.kind === 1).length} vans and coaches, ${bikes.length} motorbikes, ${trucks.length} trucks, ${cyc.length} cyclists`);
-  const down = cyc.filter(v => v.dir > 0), up = cyc.filter(v => v.dir < 0), mean = (a) => a.reduce((s, v) => s + v.v0, 0) / Math.max(1, a.length);
-  check('traffic: on the descent the cyclists going down (along the road) are the fast ones, those coming up slow (def.descent, Traffic._dn)',
-    down.length >= 2 && up.length >= 2 && tf._dn(1) && !tf._dn(-1) && mean(down) > 1.6 * mean(up), `down ${down.length} at ${mean(down).toFixed(1)} m/s, up ${up.length} at ${mean(up).toFixed(1)} m/s`);
+  check('traffic: the road knows its descent (def.descent, Traffic._dn: downhill along the road; no cyclists to ride it fast since the decision of 29. 11. 2026)',
+    tf._dn(1) && !tf._dn(-1), `along the road ${tf._dn(1) ? 'down' : 'up'}`);
 }
 
 // 6. the ways to drive it (and an online race: always the race)

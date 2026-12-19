@@ -43,8 +43,8 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   const V = new C.Track(C.TRACKS.find(x => x.id === 'vrsic')), dv = new C.Race(V, opts({ numAI: 1, playerGrid: 2, traffic: true, damage: 2 }));
   Math.random = orig;
   const own = tf.veh.filter(left), bikes = tf.veh.filter(v => v.kind === 4);
-  check('traffic: keeps left on Chapman\'s Peak (uphill on the left half, downhill on the right as the race sees it), cyclists at the left edge; no trucks',
-    tf.sd === -1 && own.length === tf.veh.length && tf.veh.some(v => v.dir > 0) && tf.veh.some(v => v.dir < 0) && bikes.length > 0 && bikes.every(v => v.d * v.dir < -(T.w - 1)) && !tf.veh.some(v => v.p === 5),
+  check('traffic: keeps left on Chapman\'s Peak (uphill on the left half, downhill on the right as the race sees it), no cyclists, no trucks',
+    tf.sd === -1 && own.length === tf.veh.length && tf.veh.some(v => v.dir > 0) && tf.veh.some(v => v.dir < 0) && !bikes.length && bikes.every(v => v.d * v.dir < -(T.w - 1)) && !tf.veh.some(v => v.p === 5),
     `${tf.veh.length} vehicles (${tf.veh.filter(v => v.dir > 0).length} up, ${tf.veh.filter(v => v.dir < 0).length} down), on the left ${own.length}, cyclists ${bikes.length}, motorbikes ${tf.veh.filter(v => v.kind === 3).length}`);
   check('traffic: Vršič keeps right as before', dv.tf.sd === 1 && dv.tf.veh.every(v => v.d * v.dir > 0.5), `${dv.tf.veh.length} vehicles`);
   // a vehicle pulling over for the police goes to its own (left) edge and indicates that way; going round a wreck it passes on its right
