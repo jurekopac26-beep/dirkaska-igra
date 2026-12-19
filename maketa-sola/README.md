@@ -34,6 +34,7 @@ mesto `?slika=14&top=360&x=47&z=275&nohud=1`).
 Datoteke: `scena.js` (parkirišče), `steza.js` (pot misij, vrata, dirkališče z nadaljevanjem do izvoza, stožci, slama, zabojniki),
 `detajli.js` (podrobnosti dirkališča in poti šole), `stebricki.js` (elementi na cesti, ki jih avto zbije),
 `mesto.js` (mreža zavitih ulic in križišč, stavbe, ulična oprema, os ulične dirke, parkirna mesta ob cesti),
+`realizem.js` (svetloba, meglica, površine, vzorci materialov, drevesne vrste), `predmeti.js` (gradniki po vzoru prog igre),
 `maketa.js` (posnetki, vozila, oznake, kamera), `hud.js` + `maketa.css` (HUD kot maketa v DOM).
 
 ## Koridor šole (stožci)
@@ -123,23 +124,123 @@ Ulice imajo 4 pasove (2 + 2, dvojna sredinska črta), parkirna pasova iz kock, p
 Geometrija mesta je razdeljena na kose, ki se izven pogleda ne rišejo; črte in ploskve so v skupnih zbirkah (`Batch`). Mesto ima okoli
 293 tisoč trikotnikov, v posamezni sliki jih je vidnih le del; večino klicev prispevajo avtomobili (vsak model iz igre je svoja skupina mrež).
 
-Izmerjeno (`renderer.info`, 1600 × 900): klici risanja / trikotniki
+Izmerjeno (`renderer.info`, 1600 × 900): klici risanja / trikotniki; v oklepaju stanje pred poglavjem »Bolj kot v resnici«
 
 | Slika | Klici | Trikotniki | Slika | Klici | Trikotniki |
 |---|---|---|---|---|---|
-| 01 | 337 | 465 237 | 10 | 47 | 350 812 |
-| 02 | 468 | 479 570 | 11 | 36 | 349 538 |
-| 03 | 810 | 596 575 | 12 | 77 | 407 854 |
-| 04 | 333 | 448 134 | 13 | 146 | 513 976 |
-| 05 | 287 | 433 973 | 14 | 162 | 521 196 |
-| 06 | 253 | 425 473 | 15 | 146 | 544 226 |
-| 07 | 87 | 358 104 | 16 | 132 | 469 484 |
-| 08 | 55 | 349 094 | 17 | 84 | 415 687 |
-| 09 | 33 | 348 480 |  | |  |
+| 01 | 158 (337) | 698 748 (465 237) | 10 | 50 (47) | 451 214 (350 812) |
+| 02 | 186 (468) | 660 090 (479 570) | 11 | 39 (36) | 449 940 (349 538) |
+| 03 | 196 (810) | 765 156 (596 575) | 12 | 70 (77) | 517 250 (407 854) |
+| 04 | 143 (333) | 611 746 (448 134) | 13 | 122 (146) | 649 818 (513 976) |
+| 05 | 141 (287) | 573 863 (433 973) | 14 | 140 (162) | 662 141 (521 196) |
+| 06 | 124 (253) | 536 173 (425 473) | 15 | 136 (146) | 683 555 (544 226) |
+| 07 | 76 (87) | 471 689 (358 104) | 16 | 110 (132) | 591 128 (469 484) |
+| 08 | 56 (55) | 449 492 (349 094) | 17 | 75 (84) | 525 425 (415 687) |
+| 09 | 36 (33) | 448 882 (348 480) |  | |  |
 
-Slike dirkališča in mesta (7–17) so pri 33–162 klicih in 348–544 tisoč trikotnikih, torej pod ~300 klici in ~900 tisoč; slike parkirišča 1–4 mejo klicev
-presegajo (glej omejitve). Podrobnosti dirkališča in elementi na cesti so skupaj dodali 4–5 klicev in okoli 84 tisoč trikotnikov na sliko.
-Slike igranja (`?t=`): 37–626 klicev (nad 300 samo `t000`, `t011` in `t015` na parkirišču) in 350–529 tisoč trikotnikov.
+Vseh 17 slik je zdaj pod ~300 klici (36–196) in pod ~900 tisoč trikotniki (449–765 tisoč). Klici so padli, ker so parkirana vozila zlita po materialih
+(glej »Bolj kot v resnici«); trikotnikov je za 100–235 tisoč več (drevesa z debli, vejami in šopi listja, gradniki iz prog, šopi trave).
+Slike 8–11 imajo 1–3 klice več kot prej (mreži rastlinja in prevlek tal).
+Slike igranja (`?t=`): 40–221 klicev in 450–733 tisoč trikotnikov (prej 37–626 in 350–529 tisoč); največ `t011` (221 / 733 012).
+
+## Bolj kot v resnici (`realizem.js`, `predmeti.js`)
+
+Po želji uporabnika je grafika bolj podobna resničnemu svetu in podrobnejša; iz **vsake nezamrznjene proge igre (69)** je vzet vsaj en gradnik.
+Kamera, poti, časovnica, besedila misij in elementi, ki jih avto zbije, so nespremenjeni, zato so slike primerljive s prejšnjimi.
+Primerjave (levo prej, desno potem): `slike/prej-potem/parkirisce.jpg` (slika 5), `dirkalisce.jpg` (slika 9), `mesto.jpg` (slika 14).
+
+- **Svetloba in ozračje**: filmska preslikava tonov (igra je nima; samo v maketi), toplo sonce z mehkimi sencami, hladnejša svetloba neba in tal,
+  rahla meglica v daljavi. Barve so zato manj nasičene kot prej.
+- **Površine**: asfalt z zrnom, zaplatami, razpokami in madeži, obrabljene črte, pesek in prah ob robnikih; trava s suhimi zaplatami, košenimi pasovi
+  in odtenki; tlak, beton in makadam z vidnim vzorcem namesto ene barve.
+- **Rastlinje**: šest drevesnih vrst z debli, vejami in šopi listja (listavec, breza, smreka, nizko senčno drevo, dežnikasti bor, oljka), žive meje,
+  grmi, šopi trave ob robovih (978), cvetje, trs in resa.
+- **Stavbe**: omet z zrnom, opeka in kamen na fasadah, kamnit podstavek, strešniki, stekla z odsevom neba, zavesami ali senčili, lesena polkna,
+  antene ob dimnikih; brez napisov.
+- **Oprema**: klopi z naslonom, čakalnica brez reklam, stojala za kolesa, korita, verige med stebrički, ograje s cvetličnimi koriti; ob stezi sodniška
+  mesta, lovilne ograje, prepusti, servisna pot, gasilna mesta.
+- **Parkirana vozila** (`maketa.js`): vozila, ki stojijo (parkirišče in ob ulicah mesta), so po materialih zlita v skupne mreže po poljih 16 m; videz je enak
+  (primerjava z `&nezdruzi` na sliki 3: vidne razlike ni), klici risanja na sliki 3 so padli z 810 na 196. Igralec, tekmeci, promet in cestni vlak ostanejo ločeni.
+
+Gradniki niso prepisani iz kode igre: graditelji prog (`js/world-<id>.js`) potrebujejo podatke proge in terena, zato so v maketi narejeni na novo,
+po videzu izvirnika in v slogu makete (zlite mreže, skupni materiali, risane teksture). Koda igre ni spremenjena.
+
+### Kaj je vzeto iz katere proge
+
+| Proga | Vzeto | Kje v maketi |
+|---|---|---|
+| Aguascalientes, Mehika | palični stolp z reflektorji | ob stezi (2) |
+| Bâlea, Romunija | koča s podstavkom iz suhega zidu, lesom in skodlami | polje jugozahodno od parkirišča |
+| Batangas, Filipini | nizko senčno drevo s ploščato krošnjo | drevesa okoli parkirišča in steze |
+| Bathurst, Avstralija | suhe zaplate v travi | vsa trava |
+| Biķernieki, Latvija | zaplate in razpoke v asfaltu | parkirišče, steza, ulice |
+| Buriram, Tajska | senčnik brez napisa in stol | sodniška mesta ob stezi (3) |
+| Canaries, Sveta Lucija | nadstrešek iz valovite pločevine | ploščad pred stavbo |
+| Los Caracoles, Čile | rdeče-bele črtaste table | zunanja stran ostrih ovinkov steze (3) |
+| Chamarel, Mavricij | pas visokega trsa | dva pasova ob stezi |
+| Chapman's Peak, Južna Afrika | nizki kamniti mejniki | ob stezi (7) |
+| Cusco, Peru | podstavek iz velikih kamnitih blokov | podstavki stavb |
+| El Jem, Tunizija | oljka | drevesa v mestu |
+| Ella, Šrilanka | vratarnica s štirikapno opečno streho | ob vratih parkirišča |
+| Envalira, Andora | visoke palice z barvnim vrhom | ob stezi (6) |
+| Ghoufi, Alžirija | skalna polica v plasteh | polje zahodno od parkirišča |
+| Giza, Egipt | nanosi peska ob robnikih | parkirišče (21) in ulice (57) |
+| Gudauri, Gruzija | beli smerniki z odsevniki | ob izvozu s steze (10) |
+| Hakone, Japonska | zapora na kozah in drog s stožci | ob stezi (2) |
+| Harju, Finska | opečne fasade | stavbe v mestu |
+| Hiva, Uzbekistan | dvobarvni vzorčasti pas tlaka | ploščad pred stavbo |
+| Isalo, Madagaskar | balvani | ob stezi (9) |
+| Isuna, Butan | pokončne zastave brez napisa | ob stezi (2) |
+| Izoard, Francija | macesnov kažipot brez napisa, klop, leseno stojalo za kolesa | polje jugozahodno od parkirišča |
+| Kågeröd, Švedska | breza | drevesa okoli parkirišča, steze in v mestu |
+| Kanaba, Uganda | shojena steza | polje jugozahodno od parkirišča |
+| Katu-Jaryk, Rusija | odtenki trave | vsa trava |
+| Kildare, Irska | divja živa meja | zunaj zahodne ograje parkirišča |
+| Killar, Indija | travniško cvetje | polje jugozahodno od parkirišča |
+| Koli, Finska | leseni drogovi z žicami in transformatorjem | polje zahodno od parkirišča (7) |
+| Koror, Palau | meglica na obzorju | vse slike |
+| Kotor, Črna gora | rdeče opečne strehe na kamnitih hišah | stavbe v mestu |
+| Krásna Hôrka, Slovaška | pokrita miza s klopema | polje jugozahodno od parkirišča |
+| Livorno, Italija | kamnit zid s pokrovno ploščo | ob stezi (7 odsekov) |
+| Llogara, Albanija | dežnikasti bor | drevesa okoli parkirišča, steze in v mestu |
+| Lombok, Indonezija | šopi trave ob robovih | robovi steze, brežin in parkirišča |
+| Luanda, Angola | platneno senčilo | nad klopjo na ploščadi |
+| Lusail, Katar | betonski zid z lovilno ograjo | ob stezi (9 odsekov) |
+| Mã Pí Lèng, Vietnam | betonska korita (odtis opaža) | ploščad pred stavbo (3) |
+| Medeu, Kazahstan | klopi z naslonom in ročaji | mesto in ploščad pred stavbo |
+| Mombasa, Kenija | košeni pasovi trate | trata ob stavbi južno od parkirišča |
+| Montréal, Kanada | betonski zid z vrsto pnevmatik | ob stezi (21 odsekov) |
+| Ngorongoro, Tanzanija | belo pobarvani robni kamni | ob stezi (19) |
+| Nürburg, Nemčija | trojna jeklena ograja z gostimi stebri | ob stezi (14 odsekov) |
+| Pembrey, Wales | rumeno cvetoči grmi | ob stezi (10) |
+| Pikes Peak, ZDA | smreka | drevesa okoli parkirišča in steze |
+| Pikes Peak (makadam), ZDA | prašni grmi in prah na tleh | ob stezi (8) |
+| Portobelo, Panama | lesena polkna | okna stavb v mestu |
+| Porto Moniz, Portugalska | betonske stopnice | ob terasi na jugozahodnem polju |
+| Quezaltepeque, Salvador | veriga med nizkimi stebrički | konca ploščadi pred stavbo |
+| Rio do Rastro, Brazilija | bližnja meglica | vse slike |
+| Štajerska, Avstrija | zrno prodnikov na makadamu | izletni pasovi in makadam |
+| Termas de Río Hondo, Argentina | pas gole zemlje ob robu | ob stezi |
+| Sa Calobra, Španija | suhi zid | polje zahodno od parkirišča |
+| Sakhir, Bahrajn | asfaltni dovoz z belima robnima črtama | do sodniških mest ob stezi |
+| Santo Antão, Zelenortski otoki | mulda iz kock | rob parkirišča ob ploščadi |
+| Savusavu, Fidži | rdeče cvetoči grmi | korita na ploščadi |
+| Seul, Južna Koreja | steklena čakalnica brez reklam; ograje s cvetličnimi koriti | ploščad pred stavbo; pločniki v mestu (11) |
+| Sepang, Malezija | prostostoječ nadstrešek | ob stezi (2) |
+| Silkeborg, Danska | pesek in resa | polje jugozahodno od parkirišča |
+| Sosnová, Češka | prepust s cevjo, čelnim zidom in jarkom | ob stezi (3) |
+| Spa, Belgija | gasilno mesto (prazna tabla, gasilnika, zaboj s peskom) | ob stezi (3) |
+| Tapini, Papua Nova Gvineja | kolovoz z dvema kolesnicama | polje jugozahodno od parkirišča |
+| Tatev, Armenija | nizki betonski parapeti z rdeče-belimi bloki | ob stezi (8) |
+| Tianmen, Kitajska | vrsta prenosnih ograj | ob stezi (2) |
+| Trebević, Bosna in Hercegovina | razgledišče z ograjo in skalo | polje jugozahodno od parkirišča |
+| Tuzla, Turčija | dvignjeno sodniško mesto z ograjo in oranžno ploščo | ob stezi (3) |
+| Ujarrás, Kostarika | terasa iz žgane gline z nizkim zidom | polje jugozahodno od parkirišča |
+| Vaoala, Samoa | strižene žive meje | mesto in ploščad pred stavbo |
+| Zandvoort, Nizozemska | loki za kolesa | ploščad pred stavbo (7) |
+
+Zamrznjene proge (`test: true`, `pending: true`; 47) niso bile pregledane in iz njih ni vzeto nič.
+Številke v oklepajih vrne `window.__pred`. Imena prog so samo zemljepisna; na slikah jih ni.
 
 ## Igranje: slika vsakih 15 sekund in ključni trenutki
 
@@ -212,9 +313,15 @@ V pravi igri bo trajanje odvisno od igralca (napake, ponovitve misij, branje nav
 - Na sliki 14 odštevanje delno prekrije oznake tekmovalcev; zemljevid v mestu kaže vso mrežo ulic (okoli 470 × 260 m), zato so pike drobne.
 - Na sliki 17 je portal cilja za avtom in ga okvir slike odreže; zaslon »Šola opravljena« prekrije križišče J4.
 - Parkiranih je 245 vozil (54 mest ob koridorju je praznih): vsak model iz igre vsaj enkrat, 80 % osebnih in 20 % ostalih (tovornjaki s prikolicami, cestni vlak …).
-  Zato imajo slike 1–4 več klicev risanja (333–810) kot velja za igro (~300); trikotnikov je povsod pod ~900 tisoč (največ 597 tisoč na sliki 3). Za pravo funkcijo bi bilo treba vozila združiti ali zmanjšati njihovo število.
+  Parkirana vozila so zlita po materialih in poljih 16 m (samo v maketi; `&nezdruzi` jih pusti ločena), zato so vse slike pod ~300 klici; trikotnikov je največ 765 tisoč (slika 3).
+  V igri bi tako združevanje veljalo samo za vozila, ki se ne premikajo in jih trk ne zadene.
 - Koridor je širok povsod enako (10 m); pri vratih dirkališča (odprtina 13 m) koridorja ni. Koridor iz stožcev je samo na parkirišču; na stezi in ulicah so le elementi, ki jih avto zbije.
 - Vlačilec cestnega vlaka je v igri črn; v maketi je prebarvan v svetlo barvo (samo v `maketa.js`).
 - HUD (misija X/8, navodilo, zemljevid s piko, hitrost, števec stebričkov, vrstica dirke) je maketa v DOM, ne HUD igre; vožnje, trkov in logike misij ni.
 - Zbiti stebrički so postavljeni po pravilu iz lege avta (brez fizike): let in lega na tleh sta izračunana, ne simulirana; v dirkah spodnja vrstica HUD prekrije del asfalta tik za avtom.
+- Gradniki »iz prog« so narejeni na novo po videzu izvirnika (graditelji igre potrebujejo podatke proge); podobnost je v obliki in barvah, ne v kodi.
+  Od gradnika Termas de Río Hondo je postavljen samo eden od dveh načrtovanih pasov gole zemlje.
+- Preslikava tonov, meglica in vzorci materialov so samo v maketi (igra jih nima); barve avtov in oznak so zato nekoliko manj žive kot na prejšnjih slikah.
+  Nebo se s kamere za avtom (naklon 0,63 rad) ne vidi, zato ga slike ne kažejo.
+- Trikotnikov je za 100–235 tisoč na sliko več kot prej; slike 8–11 imajo 1–3 klice risanja več.
 - Brez logotipov, znamk, podjetij, lokalov, reklam in imen resničnih oseb; napisi so le splošni (»STOP«, »P«, hišne številke, napisi na portalih, znaki brez besedila). Parkirišče in mesto sta izmišljena (brez zemljevidov in satelitskih posnetkov).

@@ -246,7 +246,7 @@
   function start() {
     const n = Math.max(1, Math.min(NS, parseInt(q.get('slika') || '1', 10))), top = q.get('top'); let shot = SHOTS[n];
     const canvas = document.getElementById('c'), renderer = Render.init(canvas);
-    renderer.setPixelRatio(window.devicePixelRatio || 1); renderer.setSize(W, H, false); renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.setPixelRatio(window.devicePixelRatio || 1); renderer.setSize(W, H, false); renderer.shadowMap.type = THREE.PCFSoftShadowMap; window.Realizem.renderer(renderer);
     const sc = S.build(renderer), scene = sc.scene, rnd = S.mulberry(4711);
     const IGX = igranje(), IG = q.get('t') != null ? IGX : null; if (IG) shot = IG.shot(q.get('t'));   // ?t=SEKUNDE: slika iz izračunane vožnje (vožena črta je ista tudi za ?slika=N: zbiti stebrički)
     const onCity = !!shot.d, nearCity = onCity || shot.join;
@@ -307,14 +307,14 @@
     }
     const used = new Set(occ.map(o => o.id)); used.add(TANKER);
     const nPass = occ.filter(o => pass.includes(o.id)).length;
-    const tpl = {}, RAD = top ? 1e4 : 135; let nCars = 0;
+    const tpl = {}, RAD = top ? 1e4 : 135, stoji = []; let nCars = 0;
     for (const o of occ) { const b = o.b;
       if (Math.hypot(b.x - px, b.z - pz) > RAD) continue;
       const ci = Math.floor(o.r3 * PARK_COLS.length) % PARK_COLS.length, key = o.id + '_' + ci;
       let g, rig; if (!tpl[key]) { const v = makeCar(o.id, PARK_COLS[ci]); tpl[key] = v; g = v.grp; rig = v.rig; } else { g = tpl[key].grp.clone(); rig = tpl[key].rig; }
-      if (b.kind === 'truck') { const m = MOD(o.id); place(g, b.nose + (rig ? rig.x1 : m.len / 2) + o.r4 * 0.5, b.z + (o.r2 - 0.5) * 0.2, b.a + (o.r - 0.37) * 0.02); nCars++; continue; }
+      if (b.kind === 'truck') { const m = MOD(o.id); place(g, b.nose + (rig ? rig.x1 : m.len / 2) + o.r4 * 0.5, b.z + (o.r2 - 0.5) * 0.2, b.a + (o.r - 0.37) * 0.02); stoji.push(g); nCars++; continue; }
       const flip = b.kind === 'leaf' ? 0 : (o.r4 < 0.3 ? PI : 0), dx = Math.cos(b.a), dz = Math.sin(b.a), off = (b.kind === 'leaf' ? 0 : -0.15) + (o.r4 - 0.5) * 0.3;
-      place(g, b.x - dx * off + (o.r3 - 0.5) * 0.16, b.z - dz * off, b.a + flip + (o.r - 0.37) * 0.06); nCars++;
+      place(g, b.x - dx * off + (o.r3 - 0.5) * 0.16, b.z - dz * off, b.a + flip + (o.r - 0.37) * 0.06); stoji.push(g); nCars++;
     }
     // mesto: tekmovalci in promet na ulicah, parkirani avti ob pločniku (svetle barve)
     const extra = [];
@@ -325,9 +325,43 @@
         if (extra.some(o => Math.hypot(o.x - b.x, o.z - b.z) < o.rad) || Math.hypot(px - b.x, pz - b.z) < (shot.igra ? 2.6 : 5.6) || shot.rivalRad && Math.hypot(RP.x - b.x, RP.z - b.z) < shot.rivalRad) return;
         const id = cp[Math.floor(b.r * cp.length) % cp.length], ci = Math.floor(b.r2 * PARK_COLS.length) % PARK_COLS.length, key = id + '_' + ci;
         let g; if (!tpl[key]) { tpl[key] = makeCar(id, PARK_COLS[ci]); g = tpl[key].grp; } else g = tpl[key].grp.clone();
-        place(g, b.x, b.z, b.a + (b.r2 - 0.5) * 0.03); nCars++; used.add(id); }); }
+        place(g, b.x, b.z, b.a + (b.r2 - 0.5) * 0.03); stoji.push(g); nCars++; used.add(id); }); }
     // velika cisterna z dvema cisternama: vedno na istem mestu (ob tovornih mestih, zunaj koridorja šole)
     { const v = makeCar(TANKER, 0xffc61a), T = ST.TANK; brightCab(v, 0xffc61a); const x1 = v.rig ? v.rig.x1 : 3; place(v.grp, T.x - Math.cos(T.a) * x1, T.z - Math.sin(T.a) * x1, T.a); nCars++; window.__rig = v.rig; }
+
+    /* --- parkirani avti stojijo: mreže z enakim materialom (kolesa, karoserije, sence) združene v eno, da je klicev risanja manj;
+           videz enak (isti materiali in sence), igralčev avto, tekmeci, promet in cisterna ostanejo svoje mreže --- */
+    (function zdruziParkirane(list) {
+      if (!list.length || /[?&]nezdruzi/.test(location.search)) return;
+      const by = new Map(), CEL = +((/[?&]cel=(\d+)/.exec(location.search) || [])[1] || 16);
+      const sig = m => [m.type, m.vertexColors, m.transparent, m.opacity, m.map ? m.map.uuid : 0, m.shininess, m.color ? m.color.getHex() : 0, m.specular ? m.specular.getHex() : 0, m.emissive ? m.emissive.getHex() : 0,
+        m.side, m.depthWrite, m.alphaTest, m.envMap ? m.envMap.uuid : 0, String(m.onBeforeCompile), m.customProgramCacheKey ? m.customProgramCacheKey() : '', JSON.stringify(m.userData, (k, x) => x && x.isTexture ? x.uuid : x)].join('|');
+      let celica = '';   // združujemo po poljih 16 m, da kamera in senca še vedno izločita avte zunaj pogleda
+      function walk(o) { if (!o.visible) return;
+        const g0 = o.isMesh && o.geometry;
+        if (g0 && !Array.isArray(o.material) && !g0.groups.length && g0.attributes.position && !Object.keys(g0.morphAttributes || {}).length && !Object.values(g0.attributes).some(a => a.isInterleavedBufferAttribute)) {
+          const at = Object.keys(g0.attributes).sort(), key = sig(o.material) + '|' + at.map(n => n + g0.attributes[n].itemSize + g0.attributes[n].array.constructor.name).join('+') + '|' + o.castShadow + o.receiveShadow + o.renderOrder + '|' + celica;
+          let e = by.get(key); if (!e) by.set(key, e = { mat: o.material, at, parts: [], n: 0, cast: o.castShadow, recv: o.receiveShadow, ro: o.renderOrder });
+          // samo izrisani del mreže (drawRange): igra skrite dele karoserije hrani za njim
+          const ix = g0.index, n0 = ix ? ix.count : g0.attributes.position.count, d0 = Math.min(n0, g0.drawRange.start), d1 = Math.min(n0, d0 + (isFinite(g0.drawRange.count) ? g0.drawRange.count : n0)), g = new THREE.BufferGeometry();
+          for (const n of at) { const A = g0.attributes[n], k = A.itemSize, ar = new A.array.constructor((d1 - d0) * k);
+            if (ix) for (let i = d0; i < d1; i++) { const q = ix.getX(i) * k; for (let j = 0; j < k; j++) ar[(i - d0) * k + j] = A.array[q + j]; } else ar.set(A.array.subarray(d0 * k, d1 * k));
+            g.setAttribute(n, new THREE.BufferAttribute(ar, k, A.normalized)); }
+          g.applyMatrix4(o.matrixWorld);
+          if (o.matrixWorld.determinant() < 0) for (const n of at) { const A = g.attributes[n], k = A.itemSize, ar = A.array;      // zrcaljena mreža: obrni trikotnike
+            for (let i = 0; i + 2 < A.count; i += 3) for (let j = 0; j < k; j++) { const t = ar[(i + 1) * k + j]; ar[(i + 1) * k + j] = ar[(i + 2) * k + j]; ar[(i + 2) * k + j] = t; } }
+          e.parts.push(g); e.n += g.attributes.position.count; o.visible = false;
+        }
+        for (const c of o.children) walk(c);
+      }
+      for (const g of list) { g.updateMatrixWorld(true); celica = Math.floor(g.position.x / CEL) + '_' + Math.floor(g.position.z / CEL); walk(g); }
+      for (const e of by.values()) { const geo = new THREE.BufferGeometry();
+        for (const n of e.at) { const A0 = e.parts[0].attributes[n], ar = new A0.array.constructor(e.n * A0.itemSize); let o = 0;
+          for (const g of e.parts) { ar.set(g.attributes[n].array, o); o += g.attributes[n].array.length; }
+          geo.setAttribute(n, new THREE.BufferAttribute(ar, A0.itemSize, A0.normalized)); }
+        for (const g of e.parts) g.dispose();
+        const me = new THREE.Mesh(geo, e.mat); me.castShadow = e.cast; me.receiveShadow = e.recv; me.renderOrder = e.ro; scene.add(me); }
+    })(stoji);
 
     /* --- elementi na vozišču, ki jih avto zbije (stebricki.js): stanje iz napredka po poti, ena združena mreža --- */
     let steb = null;

@@ -79,9 +79,9 @@
     let solid = c.solid, glass = c.glass;            // med gradnjo kosa mesta kažeta na zbirko tega kosa (izločanje izven pogleda)
     const rnd = mulberry(20261219), rr = (a, b) => a + (b - a) * rnd(), pick = a => a[Math.floor(rnd() * a.length)];
     const texBanner = ST.texBanner, GREENS = c.GREENS;
-    const mS = new THREE.MeshLambertMaterial({ vertexColors: true }), mG = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: 0.5, depthWrite: false });
+    const mS = window.Realizem.grain(new THREE.MeshLambertMaterial({ vertexColors: true })), mG = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: 0.5, depthWrite: false });
     function chunk(fn) {
-      const s0 = solid, g0 = glass; solid = new c.Batch(); glass = new c.Batch(); fn();
+      const s0 = solid, g0 = glass; solid = new c.Batch(); glass = new c.Batch(); fn(); if (RZ.occFeed) RZ.occFeed(solid.p);
       for (const [b, m, cast, recv] of [[solid, mS, true, true], [glass, mG, false, false]]) if (b.p.length) { const me = b.mesh(m, cast, recv); me.frustumCulled = true; me.geometry.computeBoundingSphere(); scene.add(me); M.tris += b.p.length / 9; }
       solid = s0; glass = g0;
     }
@@ -95,7 +95,7 @@
       for (const q of tris) for (let i = 0; i < 6; i += 2) { p.push(q[i], y, q[i + 1]); n.push(0, 1, 0); u.push(q[i] / rep, q[i + 1] / rep); }
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2));
       const t = map.clone(); t.needsUpdate = true; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8;
-      const mm = new THREE.MeshLambertMaterial({ map: t, color: col }); if (po) { mm.polygonOffset = true; mm.polygonOffsetFactor = -1; mm.polygonOffsetUnits = -1; }
+      const mm = window.Realizem.surf(new THREE.MeshLambertMaterial({ map: t, color: col }), map === T.asphalt ? 'asphalt' : 'paving'); if (po) { mm.polygonOffset = true; mm.polygonOffsetFactor = -1; mm.polygonOffsetUnits = -1; }
       const m = new THREE.Mesh(g, mm); m.receiveShadow = true; m.frustumCulled = false; scene.add(m);
     }
     function gq(b, pts, col, y) {   // talni mnogokotnik (pahljača) v zbirko barvnih ploskev
@@ -167,6 +167,8 @@
     const AWN = [0xd9342b, 0x2f8bf2, 0x3cc45a, 0xffc61a, 0xf05ab4, 0xff7a1a, 0x1fc7a8], DOORS = [0x7a4b2a, 0x2f6b4f, 0x8a2f2a, 0x34587a, 0x5b6770, 0x9a6b3f];
     const GLASS = [0x7fb0cf, 0x8fbcd8, 0x9cc4dc, 0x86b4cc, 0xb7d3e2, 0xf1e6c8], SHUT = [0x4f7d5a, 0x7a4b2a, 0x34587a, 0x8a2f2a, 0x6b7a86];
     const KERB = 0xb5b1a6, KTOP = 0xcfcbc0;
+    const RZ = window.Realizem, GV = [0, 0, 0, 1, 2, 3, 2, 4, 5, 6, 1, 0];                   // različice stekla: odsev, zavese, senčila, luč
+    const BRICK = [0xb5664a, 0xa85c44, 0xc07a55, 0x9c5a48, 0xc48a62], STONE = [0xcfc4ae, 0xbfb49e, 0xd8cdb8, 0xc6b9a0];
 
     /* --- streha: prisekana piramida (osnova 1 × 1, vrh zožen za ix in iz na vsaki strani; 0,5 = sleme oziroma konica) --- */
     const RG = {};
@@ -189,12 +191,12 @@
     function win(F, lx, y, ww, wh, trim, o) {
       o = o || {};
       F.b(lx, y - 0.1, 0.03, ww + 0.22, wh + 0.2, 0.08, trim);                                   // okvir
-      F.b(lx, y, 0.06, ww, wh, 0.07, o.g || pick(GLASS));                                        // steklo
+      { const gc = o.g || pick(GLASS), q = F.W(lx, 0.06), hv = RZ.hash(q[0] * 3.1 + y, q[1] * 3.1 - y * 1.7); RZ.tag(solid, 5, GV[Math.floor(hv * GV.length)], () => F.b(lx, y, 0.06, ww, wh, 0.07, gc)); }   // steklo z odsevom, zavesami ali senčili
       if (o.lod) return;
       if (!o.plain) F.b(lx, y, 0.075, 0.06, wh, 0.07, trim);                                     // prečka
       if (!o.door) F.b(lx, y - 0.17, 0.13, ww + 0.4, 0.08, 0.28, trim);                          // polica
       if (o.lin) F.b(lx, y + wh + 0.1, 0.09, ww + 0.36, 0.14, 0.2, trim);                        // preklada
-      if (o.shut) for (const k of [-1, 1]) F.b(lx + k * (ww / 2 + 0.32), y, 0.05, 0.5, wh, 0.06, o.shut);
+      if (o.shut) RZ.tag(solid, 9, 0, () => { for (const k of [-1, 1]) F.b(lx + k * (ww / 2 + 0.32), y, 0.05, 0.5, wh, 0.06, o.shut); });   // lesena polkna
       if (o.fl) { F.b(lx, y - 0.09, 0.32, ww * 0.9, 0.2, 0.24, 0x9a6b4a); const cf = pick([0xff6fa8, 0xffd23f, 0xff8a3c, 0xf2f2f2, 0xc66bff]); for (let i = -1; i <= 1; i++) F.bl(lx + i * ww * 0.3, y + 0.16, 0.32, 0.17, i ? cf : 0x4f9a4a); }
     }
     function balcony(F, lx, y, bw, rail, wall, lod) {
@@ -221,9 +223,11 @@
     let houseNo = 0;
     function building(A, B, k, o) {
       const w = Math.hypot(B.x - A.x, B.z - A.z), ph = Math.atan2(B.z - A.z, B.x - A.x), F = frame((A.x + B.x) / 2, (A.z + B.z) / 2, sideRy(ph, k));
-      const n = o.n, d = o.d, gh = 4.0, fh = 3.1, H = gh + fh * (n - 1) + o.att, wall = o.wall, trim = o.trim, lod = o.lod, st = o.st, dark = tint(wall, 0.72), xs = k > 0 ? 1 : -1;
-      if (st === 3) { F.b(0, gh - 0.02, -d / 2, w, H - gh + 0.02, d, wall); F.b(0, 0, -d / 2 - 0.9, w, gh, d - 1.8, tint(wall, 0.9)); }
-      else { F.b(0, 0, -d / 2, w, H, d, wall); F.b(0, 0, 0.04, w + 0.04, 0.55, 0.1, dark); }
+      const hb = RZ.hash(Math.round(A.x * 2) + 0.3, Math.round(A.z * 2) + 0.7), mt = o.st === 2 ? 3 : hb < 0.24 ? 2 : hb < 0.38 ? 6 : 3;   // snov fasade po legi: omet, opeka, kamen
+      const n = o.n, d = o.d, gh = 4.0, fh = 3.1, H = gh + fh * (n - 1) + o.att, wall = mt === 2 ? BRICK[Math.floor(hb / 0.24 * BRICK.length)] : mt === 6 ? STONE[Math.floor((hb - 0.24) / 0.14 * STONE.length)] : o.wall, trim = o.trim, lod = o.lod, st = o.st, dark = tint(wall, 0.72), xs = k > 0 ? 1 : -1;
+      const plc = tint(0xb3ab9c, 0.88 + 0.24 * hb), plh = st === 1 ? 0.86 : 0.55;                // kamnit podstavek iz velikih blokov
+      RZ.tag(solid, mt, 0, () => { if (st === 3) { F.b(0, gh - 0.02, -d / 2, w, H - gh + 0.02, d, wall); F.b(0, 0, -d / 2 - 0.9, w, gh, d - 1.8, tint(wall, 0.9)); } else F.b(0, 0, -d / 2, w, H, d, wall); });
+      if (st !== 3) RZ.tag(solid, 6, 1, () => F.b(0, 0, 0.04, w + 0.04, plh, 0.1, plc));
       F.b(0, gh - 0.3, 0.1, w + 0.06, 0.28, 0.3, trim);                                          // venec nad pritličjem
       F.b(0, H - 0.34, 0.14, w + 0.1, 0.34, 0.4, trim);                                          // glavni venec
       F.c(xs * (w / 2 - 0.22), 0.3, 0.14, 0.06, H - 0.5, 0x8a9096, 6);                           // žlebna cev
@@ -263,9 +267,9 @@
       }
       /* stranski fasadi (vogal križišča, konec vrste) */
       for (const [flag, sx] of [[o.sS, xs], [o.sE, -xs]]) if (flag) { const S2 = F.sub(sx * w / 2, -d / 2, sx * PI / 2);
-        upper(S2, d, n, wall, trim, { bal: 0, plain: true, ground: st !== 3, lod: 1 }); S2.b(0, gh - 0.3, 0.08, d, 0.28, 0.2, trim); S2.b(0, H - 0.34, 0.1, d + 0.2, 0.34, 0.3, trim); if (st !== 3) S2.b(0, 0, 0.04, d, 0.55, 0.1, dark); }
+        upper(S2, d, n, wall, trim, { bal: 0, plain: true, ground: st !== 3, lod: 1 }); S2.b(0, gh - 0.3, 0.08, d, 0.28, 0.2, trim); S2.b(0, H - 0.34, 0.1, d + 0.2, 0.34, 0.3, trim); if (st !== 3) RZ.tag(solid, 6, 1, () => S2.b(0, 0, 0.04, d, plh, 0.1, plc)); }
       /* streha */
-      const rc = o.roofC, tx = o.tur ? (o.tur === 'S' ? xs : -xs) * (w / 2 - 0.3) : 0;
+      const rc = mt === 6 && o.roof && o.roof !== 3 ? 0xbf5a38 : o.roofC, tx = o.tur ? (o.tur === 'S' ? xs : -xs) * (w / 2 - 0.3) : 0;
       if (o.roof === 0) {
         F.b(0, H, -d / 2, w - 0.4, 0.06, d - 0.4, 0x9a9fa5); F.b(0, H, -0.12, w, 0.6, 0.24, wall); F.b(0, H, -d + 0.12, w, 0.6, 0.24, wall); for (const s of [-1, 1]) F.b(s * (w / 2 - 0.12), H, -d / 2, 0.24, 0.6, d - 0.48, wall);
         F.b(0, H + 0.6, -0.12, w + 0.06, 0.06, 0.32, trim);
@@ -279,15 +283,17 @@
       } else {
         const rh = o.roof === 3 ? 2.4 : d * rr(0.27, 0.33), rw = w + 0.1, rd = d + 0.8;
         F.b(0, H - 0.06, 0.42, w, 0.1, 0.14, 0x8a9096);                                          // žleb
+        RZ.tag(solid, 4, 0, () => {                                                                // strešniki
         if (o.roof === 1) F.g(roofGeo(0, 0.5), 0, H, -d / 2, rw, rh, rd, rc);
         else if (o.roof === 2) F.g(roofGeo(Math.min(0.5, rd / 2 / rw * 0.9), 0.5), 0, H, -d / 2, rw, rh, rd, rc);
         else { F.g(roofGeo(1.3 / rw, 1.3 / rd), 0, H, -d / 2, rw, rh, rd, 0x7d8791); F.g(roofGeo(Math.min(0.5, (rd - 2.6) / 2 / (rw - 2.6)), 0.5), 0, H + rh, -d / 2, rw - 2.6, 1.0, rd - 2.6, 0x6f7983); }
+        });
         const nd = Math.floor(w / (lod ? 9 : 5.5)), sl = rh / (rd / 2);
         for (let i = 0; i < nd; i++) { const lx = -w / 2 + (i + 0.5) * w / nd; if (o.tur && Math.abs(lx - tx) < 2.6) continue;
           if (o.roof === 3) { F.b(lx, H + 0.35, -0.5, 1.4, 1.55, 1.3, trim); F.b(lx, H + 0.6, 0.14, 0.9, 1.05, 0.06, pick(GLASS)); F.b(lx, H + 1.9, -0.45, 1.6, 0.1, 1.5, 0x6f7983); }
           else if (o.roof === 1 || Math.abs(lx) < w / 2 - rd * 0.5) { const yb = H + sl * 1.9 - 0.1; F.b(lx, yb, -2.6, 1.5, 1.45, 2.2, wall); F.b(lx, yb + 0.35, -1.48, 0.95, 0.9, 0.06, pick(GLASS)); F.g(roofGeo(0.5, 0), lx, yb + 1.45, -2.6, 1.9, 0.6, 2.5, rc); } }
         const nch = lod ? 1 : 2;
-        for (let i = 0; i < nch; i++) { const cx = (i ? -1 : 1) * rr(0.15, 0.32) * w, cz = -d / 2 - rr(-0.5, 1.6); F.b(cx, H + rh * 0.3, cz, 0.75, rh * 0.75 + 0.9, 0.75, 0xb5745a); F.b(cx, H + rh * 1.05 + 0.9, cz, 0.92, 0.1, 0.92, 0x8a8f96); }
+        for (let i = 0; i < nch; i++) { const cx = (i ? -1 : 1) * rr(0.15, 0.32) * w, cz = -d / 2 - rr(-0.5, 1.6); RZ.tag(solid, 2, 0, () => F.b(cx, H + rh * 0.3, cz, 0.75, rh * 0.75 + 0.9, 0.75, 0xb5745a)); if (!lod && !i) { F.c(cx + 0.9, H + rh * 0.55, cz, 0.022, rh * 0.5 + 1.9, 0x6b7279, 4); for (let j = 0; j < 3; j++) F.b(cx + 0.9, H + rh * 1.05 + 1.5 + j * 0.26, cz, 0.9 - j * 0.2, 0.025, 0.025, 0x6b7279); } F.b(cx, H + rh * 1.05 + 0.9, cz, 0.92, 0.1, 0.92, 0x8a8f96); }
       }
       if (o.tur) {   // vogalni stolpič
         F.c(tx, gh - 0.3, -0.3, 1.7, H - gh + 1.6, wall, 10); F.c(tx, gh - 0.6, -0.3, 1.86, 0.3, trim, 10); F.c(tx, H + 1.3, -0.3, 1.9, 0.26, trim, 10); F.c(tx, H + 1.56, -0.3, 2.0, 3.2, rc, 10, 0);
@@ -323,15 +329,16 @@
 
     /* --- zelenje in oprema ulic (v zbirko trenutnega kosa) --- */
     function tree(x, z, s, y0) {
-      y0 = y0 == null ? KH : y0; cyl(solid, x, y0, z, 0.2 * s, 2.6 * s, COL.trunk, 6, 0.7); const g = pick(GREENS);
-      for (let i = 0; i < 3; i++) { const a = rnd() * 6.28, d = i ? rr(0.5, 1.2) * s : 0, r = rr(1.5, 2.1) * s * (i ? 0.85 : 1); blob(solid, x + Math.cos(a) * d, y0 + rr(3.0, 4.2) * s, z + Math.sin(a) * d, r, r * 0.82, r, tint(g, rr(0.9, 1.18)), rnd() * 6); }
+      y0 = y0 == null ? KH : y0; const g = pick(GREENS), B = [];   // enako zaporedje naključnih števil kot prej; obliko določi vrsta (realizem.js)
+      for (let i = 0; i < 3; i++) { const a = rnd() * 6.28, d = i ? rr(0.5, 1.2) * s : 0, r = rr(1.5, 2.1) * s * (i ? 0.85 : 1), yy = rr(3.0, 4.2) * s, k = rr(0.9, 1.18), rot = rnd() * 6; B.push([x + Math.cos(a) * d, y0 + yy, z + Math.sin(a) * d, r, k, rot]); }
+      window.Realizem.tree({ mat: c.mat, tint, blob }, solid, x, y0, z, s, g, B, true);
     }
     function lamp(p, k) {   // svetilka na robu pločnika, roka sega nad cesto
       const F = frame(p.x, p.z, sideRy(p.a, k)); F.c(0, KH, 0, 0.16, 0.5, 0x8a9096, 6); F.c(0, KH, 0, 0.075, 7.4, COL.pole, 6, 0.7); F.b(0, KH + 7.3, 1.1, 0.1, 0.1, 2.3, COL.pole); F.b(0, KH + 7.2, 2.0, 0.36, 0.13, 0.85, 0xe9ecef); F.b(0, KH + 7.17, 2.0, 0.24, 0.04, 0.62, 0xfff3b8);
     }
     function furn(p, k, ty) {
       const F = frame(p.x, p.z, sideRy(p.a, k));
-      if (ty === 0) { F.b(0, KH + 0.42, 0, 1.7, 0.06, 0.46, 0x9a6b3f); F.b(0, KH + 0.5, -0.24, 1.7, 0.42, 0.05, 0x9a6b3f); for (const s of [-0.7, 0.7]) F.b(s, KH, 0, 0.06, 0.42, 0.4, 0x5b6770); }
+      if (ty === 0) { RZ.tag(solid, 9, 0, () => { F.b(0, KH + 0.42, 0, 1.7, 0.06, 0.46, 0x9a6b3f); F.s(0, KH + 0.74, -0.27, 1.7, 0.44, 0.05, 0x9a6b3f, -0.2); }); for (const s of [-0.7, 0.7]) { F.b(s, KH, 0, 0.06, 0.42, 0.4, 0x5b6770); F.b(s, KH + 0.62, 0.02, 0.05, 0.04, 0.44, 0x5b6770); F.b(s, KH + 0.42, 0.21, 0.05, 0.22, 0.04, 0x5b6770); } }   // klop z naslonom in ročaji
       else if (ty === 1) { F.c(0, KH, 0, 0.24, 0.78, 0x4f7d5a, 8); F.c(0, KH + 0.78, 0, 0.27, 0.05, 0x3a4046, 8); }
       else if (ty === 2) { F.b(0, KH, 0, 1.6, 0.5, 0.7, 0xb9b4a8); for (const s of [-0.4, 0.4]) F.bl(s, KH + 0.66, 0, 0.4, rnd() < 0.5 ? pick(GREENS) : pick([0xff6fa8, 0xffd23f, 0xff8a3c, 0xc66bff])); }
       else if (ty === 3) for (let i = -1; i <= 1; i++) { F.b(i * 0.7, KH, 0.3, 0.05, 0.8, 0.05, 0xaab1b8); F.b(i * 0.7, KH, -0.3, 0.05, 0.8, 0.05, 0xaab1b8); F.b(i * 0.7, KH + 0.8, 0, 0.05, 0.05, 0.65, 0xaab1b8); }
@@ -380,7 +387,7 @@
           put((bus[1] + bus[2]) / 2, () => { shelter(at((bus[1] + bus[2]) / 2, k * 11.9), k); const q = at(bus[1] + 1.5, k * 9.5); roadSign(4, q.x, q.z, q.a + PI, 2.5, 0.7); });
         }
         if (o.cyc === k) { rb(fill, at, 7, len - 7, k * 11.55, k * 12.95, 0xb8695a, KH + 0.006); rb(paint, at, 7, len - 7, k * 11.5, k * 11.6, COL.line, KH + 0.012); for (let s = 12; s < len - 12; s += 6) mark(paint, at, s, k * 12.25, 1.6, 0.1, COL.line, KH + 0.012); }
-        if (o.hedge && o.hedge[0] === k) for (let s = o.hedge[1]; s < o.hedge[2]; s += 2) put(s, () => { const p = at(s + 1, k * 14.5); box(solid, p.x, 0, p.z, 2.06, 1.1, 0.8, tint(0x4f9a3a, rr(0.92, 1.1)), -p.a); });
+        if (o.hedge && o.hedge[0] === k) for (let s = o.hedge[1]; s < o.hedge[2]; s += 2) put(s, () => { const p = at(s + 1, k * 14.5); const hc = tint(0x4f9a3a, rr(0.92, 1.1)); RZ.tag(solid, 1, 0, () => box(solid, p.x, 0, p.z, 2.06, 1.1, 0.8, hc, -p.a)); });   // strižena živa meja
         /* drevesa v jamah, svetilke, oprema */
         const tS = o.lod ? 18 : 14, inBus = s => bus && s > bus[1] - 2 && s < bus[2] + 2;
         for (let s = 11, i = 0; s < len + ext - 4; s += tS, i++) {

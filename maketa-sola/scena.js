@@ -45,6 +45,7 @@
     const p = G.ico.attributes.position, r2 = mulberry(7); const seen = {};
     for (let i = 0; i < p.count; i++) { const k = [p.getX(i), p.getY(i), p.getZ(i)].map(v => v.toFixed(3)).join(','); const s = seen[k] || (seen[k] = 0.84 + 0.3 * r2()); p.setXYZ(i, p.getX(i) * s, p.getY(i) * s, p.getZ(i) * s); }
     G.ico.computeVertexNormals();
+    if (window.Realizem) window.Realizem.leafIco(G.ico);   // gladko senčenje in oznaka listja za senčilnik
   }
   const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler();
   function mat(x, y, z, sx, sy, sz, ry, rx, rz) { E.set(rx || 0, ry || 0, rz || 0, 'YXZ'); Q.setFromEuler(E); return M4.compose(new V3(x, y, z), Q, new V3(sx, sy, sz)).clone(); }
@@ -109,7 +110,8 @@
     return m;
   }
   function build(renderer) {
-    const scene = new THREE.Scene(); scene.background = new THREE.Color(0x9fc4e6); scene.fog = new THREE.Fog(0xa8c6de, 220, 620);
+    const RZ = window.Realizem, RC = { mat, tint, blob };
+    const scene = new THREE.Scene(); scene.background = new THREE.Color(0xc4d3de); scene.fog = new THREE.Fog(0xc6d4de, 42, 430);   // rahla meglica že blizu (kamera vidi le do ~100 m)
     const T = Tex.all(renderer.capabilities.getMaxAnisotropy());
     const solid = new Batch(), paint = new Batch(), fill = new Batch(), straw = new Batch(), glass = new Batch(), skid = new Batch(), nums = new Batch();
     const signs = [];   // [tekstura, x, y, z, smer, velikost]
@@ -122,7 +124,7 @@
     /* --- tla --- */
     function ground(x0, x1, z0, z1, map, col, y, rep) {
       const g = new THREE.PlaneGeometry(x1 - x0, z1 - z0).rotateX(-PI / 2), t = map.clone(); t.needsUpdate = true; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set((x1 - x0) / rep, (z1 - z0) / rep); t.anisotropy = 8;
-      const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map: t, color: col })); m.position.set((x0 + x1) / 2, y, (z0 + z1) / 2); m.receiveShadow = true; scene.add(m); return m;
+      const m = new THREE.Mesh(g, RZ.surf(new THREE.MeshLambertMaterial({ map: t, color: col }), map === T.grass ? 'grass' : map === T.asphalt ? 'asphalt' : 'paving')); m.position.set((x0 + x1) / 2, y, (z0 + z1) / 2); m.receiveShadow = true; scene.add(m); return m;
     }
     ground(-700, 900, -500, 500, T.grass, 0xffc8f0, -0.06, 14);
     ground(LOT.x0, LOT.x1, LOT.z0, LOT.z1, T.asphalt, 0xb4b8be, 0, 9);
@@ -131,9 +133,9 @@
     /* --- otoki, drevje, luči, stebrički, stožci --- */
     function tree(x, z, s, y0) {
       s = s || 1; y0 = y0 || 0; const g = pick(GREENS);
-      cyl(solid, x, y0, z, 0.2 * s, 2.6 * s, COL.trunk, 7, 0.7);
-      const n = 3 + Math.floor(rnd() * 2);
-      for (let i = 0; i < n; i++) { const a = rnd() * 6.28, d = i ? rr(0.5, 1.3) * s : 0, r = rr(1.5, 2.2) * s * (i ? 0.85 : 1); blob(solid, x + Math.cos(a) * d, y0 + rr(3.0, 4.3) * s, z + Math.sin(a) * d, r, r * 0.82, r, tint(g, rr(0.9, 1.18)), rnd() * 6); }
+      const n = 3 + Math.floor(rnd() * 2), B = [];   // enako zaporedje naključnih števil kot prej; obliko določi vrsta (realizem.js)
+      for (let i = 0; i < n; i++) { const a = rnd() * 6.28, d = i ? rr(0.5, 1.3) * s : 0, r = rr(1.5, 2.2) * s * (i ? 0.85 : 1), yy = rr(3.0, 4.3) * s, k = rr(0.9, 1.18), rot = rnd() * 6; B.push([x + Math.cos(a) * d, y0 + yy, z + Math.sin(a) * d, r, k, rot]); }
+      RZ.tree(RC, solid, x, y0, z, s, g, B, false);
     }
     function shrub(x, z, s, y0, col) { const g = col || pick(GREENS); const n = 2 + Math.floor(rnd() * 2); for (let i = 0; i < n; i++) { const r = rr(0.45, 0.8) * (s || 1); blob(solid, x + rr(-0.5, 0.5), (y0 || 0) + r * 0.55, z + rr(-0.5, 0.5), r, r * 0.75, r, tint(g, rr(0.85, 1.15)), rnd() * 6); } }
     function flowers(x, z, y0) { const c = pick([0xff6fa8, 0xffd23f, 0xff8a3c, 0xf2f2f2, 0xc66bff]); for (let i = 0; i < 5; i++) blob(solid, x + rr(-0.7, 0.7), (y0 || 0) + 0.22, z + rr(-0.7, 0.7), 0.24, 0.16, 0.24, c, rnd() * 6); }
@@ -278,16 +280,20 @@
 
     /* --- ograje --- */
     const fenceMat = new THREE.MeshBasicMaterial({ map: TX.fence, transparent: true, alphaTest: 0.3, side: THREE.DoubleSide, color: 0xdfe5ea });
+    const fenceG = { p: [], u: [] };   // vsa pletiva v eni mreži (en klic risanja)
+    function fenceQ(x0, z0, x1, z1, y0, h) {   // samo pletivo: navpična ploskev od y0 do y0 + h
+      const L = Math.hypot(x1 - x0, z1 - z0), U = L / 0.5, V = h / 0.5;
+      fenceG.p.push(x0, y0, z0, x1, y0, z1, x1, y0 + h, z1, x0, y0, z0, x1, y0 + h, z1, x0, y0 + h, z0); fenceG.u.push(0, 0, U, 0, U, V, 0, 0, U, V, 0, V);
+    }
     function fence(x0, z0, x1, z1, h) {
       h = h || 1.9; const L = Math.hypot(x1 - x0, z1 - z0), a = Math.atan2(z1 - z0, x1 - x0), n = Math.max(1, Math.round(L / 3));
       for (let i = 0; i <= n; i++) cyl(solid, x0 + (x1 - x0) * i / n, 0, z0 + (z1 - z0) * i / n, 0.045, h, COL.pole, 6);
       box(solid, (x0 + x1) / 2, h - 0.05, (z0 + z1) / 2, L, 0.05, 0.05, COL.pole, -a);
-      const g = new THREE.PlaneGeometry(L, h), uv = g.attributes.uv; for (let q = 0; q < 4; q++) uv.setXY(q, uv.getX(q) * L / 0.5, uv.getY(q) * h / 0.5);
-      const m = new THREE.Mesh(g, fenceMat); m.position.set((x0 + x1) / 2, h / 2, (z0 + z1) / 2); m.rotation.y = -a; scene.add(m);
+      fenceQ(x0, z0, x1, z1, 0, h);
     }
     fence(LOT.x0 - 1.2, -43.2, GATE.x - GATE.w / 2 - 1.1, -43.2); fence(GATE.x + GATE.w / 2 + 1.1, -43.2, LOT.x1 + 1, -43.2); fence(LOT.x1 + 1, -43.2, LOT.x1 + 1, 43); fence(-67.2, -43.2, -67.2, 43);
     /* --- pot misij, steza, vrata, stožci, slama, tovorna mesta, zabojniki (steza.js) --- */
-    const ctx = { scene, T, TX, G, Batch, solid, paint, fill, straw, glass, skid, signs, bays, lights, COL, GREENS, box, cyl, blob, rect, mat, tint, rnd, rr, pick, tree, shrub, flowers, lamp, bollard, cone, sign, fence, trolley, ground, TLORIS };
+    const ctx = { scene, T, TX, G, Batch, solid, paint, fill, straw, glass, skid, signs, bays, lights, COL, GREENS, box, cyl, blob, rect, mat, tint, rnd, rr, pick, tree, shrub, flowers, lamp, bollard, cone, sign, fence, fenceQ, trolley, ground, TLORIS };
     const steza = window.Steza.build(ctx);
     if (/[?&]clr=1/.test(location.search)) {   // preverjanje prostega pasu (samo za razvoj): oglišča predmetov, ki segajo v koridor
       const bad = {}, near = {};
@@ -311,8 +317,10 @@
     for (let i = 0; i < 70; i++) { const x = rr(-290, 190), z = rnd() < 0.5 ? rr(-176, -140) : rr(92, 130); if (window.Steza.near(x, z, 16) || window.Mesto.zone(x, z)) continue; tree(x, z, rr(1.1, 1.7)); }
     for (let z = -40; z < 44; z += 9) { tree(154 + rr(0, 5), z, rr(1, 1.4)); tree(-74 - rr(0, 5), Math.max(z, -16), rr(1, 1.4)); }
 
+    if (window.Realizem.predmeti) window.Realizem.predmeti(ctx, steza);   // dodatki po vzoru prog igre (predmeti.js), pred izdelavo mrež
     /* --- mreže --- */
-    const solidMesh = solid.mesh(new THREE.MeshLambertMaterial({ vertexColors: true }), true, true); scene.add(solidMesh);
+    { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(fenceG.p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(fenceG.u, 2)); const m = new THREE.Mesh(g, fenceMat); m.frustumCulled = false; scene.add(m); }
+    const solidMesh = solid.mesh(RZ.grain(new THREE.MeshLambertMaterial({ vertexColors: true })), true, true); scene.add(solidMesh);
     scene.add(fill.mesh(new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), false, true));
     scene.add(skid.mesh(new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.42, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), false, false));
     scene.add(paint.mesh(wear(new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), 0.86, 0.24, 0.95), false, true));
@@ -329,8 +337,8 @@
     }
 
     /* --- svetloba --- */
-    const hemi = new THREE.HemisphereLight(0xdfeeff, 0x8f8a78, 0.78); scene.add(hemi);
-    const sun = new THREE.DirectionalLight(0xfff1d6, 0.92); const SUN = new V3(-0.5, 0.78, 0.42).normalize();
+    const hemi = new THREE.HemisphereLight(0xcfe0ff, 0x8d8672, 0.62); scene.add(hemi);
+    const sun = new THREE.DirectionalLight(0xfff0d0, 1.22); const SUN = new V3(-0.56, 0.66, 0.44).normalize();
     sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.04;
     const sc = sun.shadow.camera; sc.left = -75; sc.right = 75; sc.top = 75; sc.bottom = -75; sc.near = 10; sc.far = 400; scene.add(sun, sun.target);
     Render.garageLight(SUN, 0xfff0d2, 0.55, 0xdfeeff);

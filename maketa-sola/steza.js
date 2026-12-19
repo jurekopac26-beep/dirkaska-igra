@@ -178,11 +178,11 @@
     // podrobnosti dirkališča in poti šole (detajli.js): dodajo se v iste mreže, zato pred izdelavo mrež
     if (window.StezaDetajli) window.StezaDetajli(c, { pt, samp, Geo, canvasTex, tp, ts, strip, HW, L2, GRID, FIN, KAR, LINE, LOCI, IG, TY, SEGS: SEG.concat(SEG2), mulberry });
     const tA = T.asphalt.clone(); tA.needsUpdate = true; tA.wrapS = tA.wrapT = THREE.RepeatWrapping; tA.anisotropy = 8;
-    scene.add(road.mesh(new THREE.MeshLambertMaterial({ map: tA, color: 0x9da2aa, side: THREE.DoubleSide }), false, true));
+    scene.add(road.mesh(window.Realizem.surf(new THREE.MeshLambertMaterial({ map: tA, color: 0x9da2aa, side: THREE.DoubleSide }), 'track'), false, true));
     const tG = T.grass.clone(); tG.needsUpdate = true; tG.wrapS = tG.wrapT = THREE.RepeatWrapping; tG.anisotropy = 8;
-    scene.add(grass.mesh(new THREE.MeshLambertMaterial({ map: tG, color: 0xffc8f0, vertexColors: true, side: THREE.DoubleSide }), false, true));
-    scene.add(tp.mesh(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), false, true));
-    scene.add(ts.mesh(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), true, true));
+    scene.add(grass.mesh(window.Realizem.surf(new THREE.MeshLambertMaterial({ map: tG, color: 0xffc8f0, vertexColors: true, side: THREE.DoubleSide }), 'grass'), false, true));
+    scene.add(tp.mesh(window.Realizem.grain(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), true), false, true));
+    scene.add(ts.mesh(window.Realizem.grain(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), true), true, true));
 
     // portala: štart/cilj (u = 0) in semafor dirke (pred štartnimi mesti)
     function portal(u, txt, withLights, face) {
