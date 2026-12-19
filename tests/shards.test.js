@@ -89,7 +89,7 @@ const lines = (r) => r.stdout.trim().split('\n').filter(Boolean);
     ['js/world-montreal.js', ['stamp.test.js', 'razdelitev.test.js', 'montreal.test.js', 'browser/world.test.mjs', 'browser/world2.test.mjs', 'browser/gfx.test.mjs', 'browser/gfx2.test.mjs']],
     ['js/core.js', ['stamp.test.js', 'menu-lens.test.js', 'golden.test.js', 'repro.test.js', 'cilj-odprte-ceste.test.js', 'vnos.test.js', 'nova.test.js', 'teza.test.js', 'trki.test.js', 'padec.test.js', 'kariera.test.js', 'kariera-pot.test.js', 'rally.test.js', 'sovoznik.test.js', 'sovoznik-glas.test.js', 'weather.test.js', 'oprijem.test.js', 'zgumirana-linija.test.js', 'ljudje-mesta.test.js', 'katu.test.js', 'serpentine.test.js', 'start.test.js', 'grid.test.js', 'rivals-n.test.js', 'debris.test.js', 'odpadli-deli.test.js', 'oblika-avta.test.js', 'quick.test.js', 'zaviranje.test.js', 'neskoncna.test.js', 'kronometer.test.js', 'videz.test.js', 'cisterna.test.js', 'zrcalni.test.js', 'rezervna-kolesa.test.js', 'browser/repro.test.mjs', 'browser/padec.test.mjs']],
     ['tests/browser/quick.test.mjs', ['quick.test.js', 'browser/quick.test.mjs']],   // (and the Node test of its theme)
-    ['README.md', ['viri.test.js', 'fleet.test.js']],
+    ['README.md', ['zasluge.test.js', 'viri.test.js', 'fleet.test.js']],
     ['tools/carshots.mjs', []],
     ['assets/maps/corner-spa.webm', ['testne-proge.test.js', 'menu-corner.test.js', 'browser/menu.test.mjs', 'browser/menu-2.test.mjs', 'browser/menu-3.test.mjs']],   // (an asset: its tests by RELATED only, not the track's by its name)
     ['assets/tracks/gozd.webp', ['testne-proge.test.js', 'meni-jeziki.test.js']],   // (a test track's picture: the freeze, CLAUDE.md »Testne proge«, and the menu's pictures, O-2-22)
@@ -142,11 +142,12 @@ const lines = (r) => r.stdout.trim().split('\n').filter(Boolean);
 }
 
 // 8. every .md a test reads by its name (a name ending in .md on a line that reads a file) is in KODA_MD: a change to it then runs every
-// test (the code's fingerprint changes), not only the documents' test
+// test (the code's fingerprint changes), not only the documents' test; a test of MD_TESTS runs on every change of a document anyway
 {
   const kodaMd = ((/const KODA_MD = \[([^\]]*)\]/.exec(fs.readFileSync(RUN, 'utf8')) || [])[1] || '').match(/'[^']+'/g) || [], base = kodaMd.map(q => path.basename(q.slice(1, -1)));
+  const mdTests = (((/const MD_TESTS = \[([^\]]*)\]/.exec(fs.readFileSync(RUN, 'utf8')) || [])[1] || '').match(/'[^']+'/g) || []).map(q => q.slice(1, -1));
   const stray = [];
-  for (const d of ['', 'lib', 'browser']) for (const f of fs.readdirSync(path.join(__dirname, d)).filter(f => /\.m?js$/.test(f))) {
+  for (const d of ['', 'lib', 'browser']) for (const f of fs.readdirSync(path.join(__dirname, d)).filter(f => /\.m?js$/.test(f) && !mdTests.includes(path.posix.join(d, f)))) {
     for (const l of fs.readFileSync(path.join(__dirname, d, f), 'utf8').split('\n')) {
       if (!/readFile/.test(l) || /^\s*\/\//.test(l)) continue;
       for (const m of l.matchAll(/['"`]([^'"`]*\.md)['"`]/g)) if (!base.includes(path.basename(m[1]))) stray.push(`${path.join(d, f)}: ${m[1]}`);
