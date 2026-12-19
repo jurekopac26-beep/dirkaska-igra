@@ -11,6 +11,8 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const FIRST = ['splosno', 'skupno'], LAST = ['promet', 'zastave'];
 const HEAD = '## Zasluge';
+export const FROZEN_BEGIN = '<!-- zamrznjene-proge: začetek (vrstice zamrznjenih prog ostanejo v README, ne v docs/zasluge; ne urejaj, orodje jih prepiše nespremenjene) -->';
+export const FROZEN_END = '<!-- zamrznjene-proge: konec -->';
 const NOTE = 'Razdelek sestavi `node tools/zasluge.mjs` iz [`docs/zasluge/`](docs/zasluge/) (ena datoteka na progo ali vir): vir z licenco dodaj tja, tukaj ga ne urejaj.';
 
 function order(names) {
@@ -35,7 +37,21 @@ export function bullets(root = ROOT) {
 export function build(readme, list) {
   const m = readme.match(/(^|\n)## Zasluge[^\n]*\n/);
   const before = m ? readme.slice(0, m.index + m[1].length) : readme.replace(/\n*$/, '\n\n');
-  return before + HEAD + '\n\n' + NOTE + '\n\n' + list.join('\n') + '\n';
+  return before + HEAD + '\n\n' + NOTE + '\n\n' + list.join('\n') + '\n' + frozen(readme);
+}
+
+// Blok zamrznjenih prog (test: true, pending: true; CLAUDE.md »Proge«): njihovih zaslug ne premikamo v docs/zasluge (datoteke zamrznjenih prog se ne
+// ustvarjajo), zato ostanejo v README med oznakama in se pri sestavljanju prepišejo, kakršne so. Vrne blok (z oznakama) ali ''.
+export function frozen(readme) {
+  const a = readme.indexOf(FROZEN_BEGIN), b = readme.indexOf(FROZEN_END);
+  if (a < 0 || b < a) return '';
+  return readme.slice(a, b + FROZEN_END.length) + '\n';
+}
+
+// Vrstice bloka zamrznjenih prog (brez oznak).
+export function frozenLines(readme) {
+  const f = frozen(readme);
+  return f ? f.split('\n').filter(l => l.startsWith('- ')) : [];
 }
 
 // Zapiše README (vrne true, če se je spremenil). check: samo primerja.

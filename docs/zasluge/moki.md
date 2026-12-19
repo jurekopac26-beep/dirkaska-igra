@@ -1,2 +1,0 @@
-- Proga Moki Dugway (sredinska črta, površina asfalt/makadam, razgledišče): © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, licenca [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), prek [Overture Maps Foundation](https://overturemaps.org). Iz njih izpeljani podatki v `js/tracks/moki.js` so na voljo pod ODbL 1.0.
-- Višine in teren Moki Dugway: USGS 3D Elevation Program (3DEP), U.S. Geological Survey (javna domena), prek [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) (Mapzen/Tilezen) na AWS.
