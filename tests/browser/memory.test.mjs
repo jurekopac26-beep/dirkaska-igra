@@ -5,21 +5,29 @@
 // Every measurement is taken in the same state, so it does not depend on what happened to be on screen before: a fresh
 // race on jezero at the start lights (no contacts yet), the game paused, and one frame drawn with frustum culling off (and every
 // car in the scene: Render's carCull off), so every visible object is on the GPU; then garbage collection.
-//   node tests/browser/memory.test.mjs            (MEM_ROUNDS=4 for more rounds) the first half of the tracks (every other one from the
-//                                                 first) with the crash, the wrecks and the car menu
-//   node tests/browser/memory2.test.mjs           the other half of the tracks (MEM_DEL=2; the same rounds, the same measurements): each
-//                                                 part within GitHub's time limit, over 2 h with every track in one (tests/run.js SECS)
-//   MEM_DEL=vse node tests/browser/memory.test.mjs  every track in one go (PROGE: all its tracks in the first part, the second has none)
+//   node tests/browser/memory.test.mjs            (MEM_ROUNDS=4 for more rounds) the first part: two tracks in 26 (the first two) with
+//                                                 the crash, the wrecks and the car menu
+//   node tests/browser/memory2.test.mjs           the second part (MEM_DEL=2; the same rounds, the same measurements): three tracks in 26;
+//   memory4, memory5, memory6 ... memory10        the third to the ninth (MEM_DEL=3 ... 9), three each (memory3 is the phone's test).
+//                                                 Nine parts of about the same time (the first has fewer tracks: the crash and the
+//                                                 wrecks are its), each within the 30 min of GitHub's Hitri krog (15. 12. 2026, #608:
+//                                                 two halves took 56 and 43 min, over 2 h with every track in one; 18. 12. 2026: four
+//                                                 parts of 12, 22, 22 and 22 tracks took 36 and 35 min and two were stopped at 45 min,
+//                                                 ~9 min a part and ~72 s a track there, on a slower machine 1.3 times that; tests/run.js SECS)
+//   MEM_DEL=vse node tests/browser/memory.test.mjs  every track in one go (PROGE: all its tracks in the first part, the others have none)
 import { serve, launch, openGame, startTrack, trackIds, simulate, checker } from './lib.mjs';
 
 const T = checker('memory');
-const DEL = process.env.MEM_DEL || '1', PROGE = !!(process.env.PROGE || '').trim(), DRUGI = DEL === '2';
-if (DRUGI && PROGE) { T.check('the second half: PROGE\'s tracks all checked in the first part (memory.test.mjs)', true, ''); T.done(); process.exit(0); }
+const DEL = process.env.MEM_DEL || '1', PROGE = !!(process.env.PROGE || '').trim(), DRUGI = DEL !== '1' && DEL !== 'vse';   // (DRUGI: a part after the first)
+// (the tracks of a part by their place in the list, in 26s: the first part two, the other eight three each)
+const DELOV = 9, V = 26, KATERE = +DEL === 1 ? [0, 1] : +DEL >= 2 && +DEL <= DELOV && /^\d$/.test(DEL) ? [3 * DEL - 4, 3 * DEL - 3, 3 * DEL - 2] : null;
+if (DEL !== 'vse' && !KATERE) throw new Error(`MEM_DEL=${DEL}: 1 to ${DELOV} or vse`);
+if (DRUGI && PROGE) { T.check(`part ${DEL}: PROGE's tracks all checked in the first part (memory.test.mjs)`, true, ''); T.done(); process.exit(0); }
 const srv = await serve();
 const browser = await launch(['--js-flags=--expose-gc', '--enable-precise-memory-info']);
 try {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'high', shadows: 1, camera: 'chase', zoom: 1.2, damage: 2 }, undefined, { seed: 777 });
-  const all = await trackIds(page), ids = DEL === 'vse' || PROGE ? all : all.filter((_, i) => i % 2 === (DRUGI ? 1 : 0));   // (the half of this part)
+  const all = await trackIds(page), ids = DEL === 'vse' || PROGE ? all : all.filter((_, i) => KATERE.includes(i % V));   // (the tracks of this part)
   const measure = async () => {
     await startTrack(page, 'jezero'); await simulate(page, 2);
     return page.evaluate(async () => {
@@ -37,13 +45,20 @@ try {
   // autopilot into the pits (rescued when stuck, like a player pressing the button) until the car is repaired: the
   // renderer swaps in a fresh car while the panels still lie on the track; the next race start frees them.
   // How hard the car hits depends on the traffic around it (the random numbers drawn on the tracks before, the real-time
-  // frames in between): when no panel came off, the car is put back on the road and sent into the barrier again (at most 3 more times)
+  // frames in between): when no panel came off, the car is put back on the road and sent into the barrier again (at most 15 more times:
+  // with every vehicle's knocks counted as the Kolibri's, 1/3.5 (O-1-8, docs/trki-realizem.md), the nose, the bonnet and the wings stay
+  // on till the car is 70 % gone, here at about the 8th or 9th hit). The wheel rule is off for this race (Nastavitve, Odpadlo kolo: Dirka teče naprej, S.wheelOver 0;
+  // back as it was after it): with it the hit that takes the car over 80 %, or the next one from 70 %, takes a wheel off and the game is
+  // over before the pits (as is a holed radiator's engine after that many knocks in front), and the repair with the panels still on the
+  // track is what this part measures
   const crashAndRepair = async () => {
+    const wo = await page.evaluate(() => { const S = window.__game.S, v = S.wheelOver; S.wheelOver = 0; return v; });
     await startTrack(page, 'gozd');
+    await page.evaluate((v) => { window.__game.S.wheelOver = v; }, wo);   // (read at the race's start, game.js: wheelRule)
     return page.evaluate(async () => {
       const g = window.__game, P = g.race.player, raf = () => new Promise(r => requestAnimationFrame(r));
       for (let i = 0; i < 40 && g.race.time < 6; i++) g.sim(0.5, true);
-      for (let k = 0; k < 4 && (k === 0 || !g.race.debris.length); k++) { if (k) { g.race.rescue(P); g.sim(4, true); } g.sim(2.5, false, -1); await raf(); await raf(); }
+      for (let k = 0; k < 16 && (k === 0 || !g.race.debris.length); k++) { if (k) { g.race.rescue(P); g.sim(4, true); } g.sim(2.5, false, -1); await raf(); await raf(); }
       let dmg = P.dmg, loose = g.race.debris.length;
       for (let i = 0; i < 180 && !P.repairN; i++) {
         if (P.stuckT > 3 || P.wrongT > 3) g.race.rescue(P);
@@ -59,8 +74,11 @@ try {
   // body sagged; the fire, the soot, the cracked panes, the stock panels' own charred copies of their materials), Race.repairCar (the car
   // built afresh while its pieces lie on the road); RAKETA's third wreck pushes the first one's pieces out (the cap of 40): freed with
   // nothing a car still draws; the next race the rest
+  // (the KAZE RS with »Odpadlo kolo: Dirka teče naprej«, S.wheelOver 0: since 13. 11. 2026 (paket-p K) the 11 older models are under the wheel
+  // rule in a race at Vklop too, where a car at 80 % loses a wheel and the game is over (wheels.test.js 12); their wreck that burns and is
+  // repaired where it stands is one of a race without the rule. The RAKETA keeps the rule: Core.wreckCar takes its wheels, its fire the rule's)
   const kitWreck = async (id) => {
-    const S0 = await page.evaluate((id) => { const g = window.__game, s = g.S.car; g.S.car = Core.MODELS.findIndex(m => m.id === id); return s; }, id);
+    const S0 = await page.evaluate((id) => { const g = window.__game, s = g.S.car; g.S.car = Core.MODELS.findIndex(m => m.id === id); g.S.wheelOver = id === 'kaze' ? 0 : 1; return s; }, id);
     await startTrack(page, 'gozd');
     const r = await page.evaluate(async () => {
       const g = window.__game, P = g.race.player, raf = () => new Promise(r => requestAnimationFrame(r)); g.pause();
@@ -74,7 +92,7 @@ try {
       dead = 3 * Object.keys(Core.partsOf(P.m)).length - g.race.debris.length; g.resume(); await raf();
       return { pieces, dead, fire, cracks, sooted, kit: !!Render.viewOf(P).kit };
     });
-    await page.evaluate((s) => { window.__game.S.car = s; }, S0);
+    await page.evaluate((s) => { const g = window.__game; g.S.car = s; g.S.wheelOver = 1; }, S0);
     return r;
   };
   // browse the car menu: through every car twice (each change builds a new showroom car); every car is drawn before the

@@ -186,10 +186,11 @@ const iAt = (p) => T.nearestIdx(p[0], p[1]), dAt = (p) => iAt(p) * T.ds - T.star
 // 7. a whole race up to the castle on autopilot: every car finishes, then pulls up in its own slot past the line and stays there. The AI keeps to the
 // road and the run-off's paved parts (Track.roPv): per car the time with two wheels or more on the run-off's grass or gravel (ws 2, or 5 where the road
 // at that wheel is not makadam itself: beside the castle road its gravel is as the road; a ring's tall island is not the run-off), at most 3 s in the whole
-// race of its own accord (no car alongside in the last second), 5 s in all with the knocks in the pack
+// race of its own accord (no car alongside in the last second), 5 s in all with the knocks in the pack. The race's seed 13 since 14. 12. 2026 (the
+// user's decision trki-608-semena-2-12, choice 1, "dovoli medvode" for this seed only; the limits unchanged): with seed 11 one car had 5.5 s in all
 {
   Math.random = seeded(3);
-  const r = new C.Race(T, opts({})), P = r.player; r.start();
+  const r = new C.Race(T, opts({ seed: 13 })), P = r.player; r.start();
   let t = 0, k = 0, resc = 0; const off2 = r.cars.map(() => 0), off1 = r.cars.map(() => 0), offA = r.cars.map(() => 0), along = r.cars.map(() => -1e9);
   const hitT = r.cars.map(() => -1e9), islIn = r.cars.map(() => null), onIslK = r.cars.map(() => 0);
   const TALLR = T.rings.filter(R => R.tall), onTallW = (q) => TALLR.some(R => (q.x - R.x) ** 2 + (q.z - R.z) ** 2 < R.ie * R.ie), offR = r.cars.map(() => 0), offRS = r.cars.map(() => 0);   // (offR: two wheels on the run-off's grass or gravel, a tall island's wheels left out; offRS: of it alone)

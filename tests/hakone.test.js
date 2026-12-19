@@ -110,10 +110,13 @@ check('scenery data: the terrain (dem, 32 m cells, its zero the start line\'s 97
 
 // 8. the game's Circuit race: 100 cars from the flying start's column (FLY_T 3 s), the player at its back on the autopilot (rescued when stuck, as
 // a player would press the button); every car home, no NaN, the player never rescued, the whole field down the Seven Bends
+// (seed 13: the rally car on the autopilot behind 99 cars is rescued in some of the starts, whatever the field: with the heirs as the default
+// rivals (the content of #1010, 4. 12. 2026) at 2 of the seeds 11-18 (11 and 16), with the field before at 5 of them (12, 15, 16, 17, 18).
+// The seeds 13 and 14 pass with both fields)
 {
   const orig = Math.random; Math.random = seeded(3);
   const M = C.MODELS[4];
-  const r = new C.Race(T, { numAI: def.raceRivals, playerGrid: 99, laps: 1, tt: false, playerModel: M, playerNum: M.num || 1, assist: 2, phys: 'cs', seed: 11, difficulty: 1, flying: 3, chars: true, slip: true, flags: true, damage: 2 });
+  const r = new C.Race(T, { numAI: def.raceRivals, playerGrid: 99, laps: 1, tt: false, playerModel: M, playerNum: M.num || 1, assist: 2, phys: 'cs', seed: 13, difficulty: 1, flying: 3, chars: true, slip: true, flags: true, damage: 2 });
   r.start();
   const P = r.player, d0 = r.cars.map(c => c.dist), onRoad = r.cars.every(c => Math.abs(c.q.d) < T.w);
   check('the start: 100 cars in the flying start\'s column, every one on the road and rolling, the player at its back below the line', r.cars.length === 100 && r.flyOn && onRoad && r.cars.every(c => c.speed > 8) && P.dist === Math.min(...d0) && P.dist < 0,

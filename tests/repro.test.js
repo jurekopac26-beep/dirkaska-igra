@@ -1,7 +1,8 @@
 // Repeatable races (sklop 16 of docs/orodje-za-napake.md): a race with opts.repro (the test mode: the quick entry, tests/browser/repro.test.mjs)
 // draws every random event that changes it (a wheel off, the debris and the props, a puncture, the AI's reactions and mistakes: Core rand)
 // from its seed, never from Math.random. Bathurst, 12 rivals, damage on, the player crashing into the barrier (from 6 s full left lock,
-// as tests/lib/sim.js crashDrive), 40 s: the same seed twice with Math.random seeded otherwise gives the same race to the last bit, another
+// as tests/lib/sim.js crashDrive, and again every 6 s: with every vehicle's knocks a third and a half as hard (KNOCK_K) one crash throws no
+// panel off), 40 s: the same seed twice with Math.random seeded otherwise gives the same race to the last bit, another
 // seed another race; without opts.repro the race takes Math.random as ever (the tests that seed it and the golden references unchanged).
 //   node tests/repro.test.js
 'use strict';
@@ -23,7 +24,7 @@ function run(seed, repro, mseed) {
     for (let k = 1; k <= 40 / DT; k++) {
       const t = k * DT;
       if (P.stuckT > 3 || P.wrongT > 3) r.rescue(P);
-      if (t >= 6 && t < 8.5) { P.inSteer = -1; P.inThr = 1; P.inBrk = 0; P.inHand = 0; P.digitalSteer = true; } else { P.digitalSteer = false; C.aiControl(P, r, DT); }
+      if (t >= 6 && t % 6 < 2.5) { P.inSteer = -1; P.inThr = 1; P.inBrk = 0; P.inHand = 0; P.digitalSteer = true; } else { P.digitalSteer = false; C.aiControl(P, r, DT); }
       r.step(DT); dmg = Math.max(dmg, P.dmg || 0);
       if (k % 600 === 0) h.update(raceState(r));
     }

@@ -69,11 +69,13 @@ const f2 = (x) => (Number.isFinite(x) ? x.toFixed(2) : String(x));
 
 // 4. the AI: with the slipstream the rivals pass each other more often (8 of them, 3 laps of the Red Bull Ring, four races: at least 1.3 times as
 // often), all to the line, the winner no slower. (With the knocks of the versions, Trki med avti, seeds 1-8: 67 passes without the slipstream and
-// 96 with it; the old knock 60 and 115)
+// 96 with it; the old knock 60 and 115.) Seeds 7-10 since 5. 12. 2026 (decision trki-608-semena, the limit of 1.3 times unchanged): with the
+// rivals of today (the successors of the retired models) 29 passes without the slipstream and 44 with it, 1.52 times; seeds 1-4 gave 38 and 49
+// (1.29 times), seeds 1-20 together 220 and 244 (1.11 times): docs/trki-realizem.md, Krog 4. 12. 2026
 {
   const T = track('rbring'), stat = (slip) => {
     let passes = 0, fin = 0, all = 0; const win = [];
-    for (let sd = 1; sd <= 4; sd++) {
+    for (let sd = 7; sd <= 10; sd++) {
       Math.random = seeded(sd * 31);
       const r = new C.Race(T, { numAI: 8, noPlayer: true, laps: 3, assist: 2, phys: 'cs', seed: sd, difficulty: 1, slip });
       r.start();

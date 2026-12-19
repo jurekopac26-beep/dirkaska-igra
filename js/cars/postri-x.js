@@ -9,7 +9,7 @@
   const d = (typeof VEHICLE_DEFS !== 'undefined' ? VEHICLE_DEFS : []).find((v) => v.id === 'postri');
   if (!d) return;
   const b0 = d.look.build;
-  d.look.hi = true; d.look.budgetHi = { outer: 2400, inner: 1200 };   // (Nastavitve · Detajli avtov: Visoki: the extra details under K.hi)
+  d.look.hi = true; d.look.budgetHi = { outer: 2400, inner: 1450 };   // (Nastavitve · Detajli avtov: Visoki: the extra details under K.hi; inner 1450 since 14. 12. 2026, the user's decision trki-608-ostri-visoki: the cabin and doors of the knocks, 1412)
   const N = d.phys.len / 2, T = -N, w = d.phys.wid / 2 - 0.02, a = d.phys.a;
   const [x0, xB] = d.look.body.door, hlY = d.look.body.lamps[0][1], hlZ = d.look.body.lamps[0][2];
   const clr = d.parts.y0, ybM = clr + 0.07, ybE = clr + 0.1, Bl = d.look.body.eye.y - 0.16, H = d.look.body.roofY;

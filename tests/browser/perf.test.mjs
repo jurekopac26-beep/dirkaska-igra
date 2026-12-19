@@ -15,6 +15,11 @@
 // written in its entry (crowd() below). Its average is within the budget; the busiest second (the jam) has only its reference's margin.
 //   node tests/browser/perf.test.mjs            check
 //   node tests/browser/perf.test.mjs --update   write new reference values
+//   node tests/browser/perf2.test.mjs           the second part (PERF_DEL=2): every other track from the second. Without it this test
+//                                               measures every other track from the first (Jezero), the big fields, the new map and the
+//                                               crowd: two parts within the 45 min of GitHub's Hitri krog (15. 12. 2026, #608: 44 min in
+//                                               one). With --update, PERF_ONLY, PERF_TEZKE, PROGE or PERF_DEL=vse everything asked is in
+//                                               this one and the second part has nothing to measure
 //   PERF_ONLY=newmap,toskana node tests/browser/perf.test.mjs [--update]   only these (--update: the others' values kept; gneca: the big fields, below)
 //   PERF_ONLY=spa101 node tests/browser/perf.test.mjs [--update]           only the crowd (about a minute)
 //   PERF_TEZKE=2 [PERF_ONLY=jezero,seoul] node tests/browser/perf.test.mjs   only the real tracks with the most vertices in perf.json (the busiest place's and the
@@ -29,11 +34,16 @@ const FILE = path.join(REPO, 'tests', 'golden', 'perf.json');
 // the camera's shake on (Nastavitve · Tresenje kamere, off by default since 2. 11. 2026), as when the references were recorded: its jitter
 // draws from Math.random, which the seeded run shares with the race, so with it off the race goes otherwise and the six samples fall
 // elsewhere on the lap (the jitter itself adds no draw call); tools/obremenitev.mjs the same. And the knocks between cars as when the
-// references were recorded (Trki med avti: Stara, crV 4; the default since 2. 11. 2026 is Simulacija): the knock moves the cars otherwise,
+// references were recorded (Trki med avti: Stara, crV 4; the game's default is Realistična since 12. 11. 2026): the knock moves the cars otherwise,
 // so where the six samples fall and how many rivals are in view there goes with it (the cost of a car is the same in every version; on the
 // Nordschleife the busiest sample took 361k vertices against 354k, the fleet's heaviest one-make fields 430k against 402k: where the cars
-// were, not what they cost). tests/browser/fleet.test.mjs, which measures its fields against these references, the same
-const SHAKE = { camShake: 1, camLand: 1, camKerb: 1, camMis: 1, crV: 4 };
+// were, not what they cost). tests/browser/fleet.test.mjs, which measures its fields against these references, the same. And the steering's
+// pull after a knock only for the player's car, as when the references were recorded (Vleka krmila po trku: Samo moj avto, pullAll 0; the
+// default is Vsi avti since 17. 11. 2026, in every version of the knocks): a rival with a crushed front corner steers otherwise, so the six
+// samples fall elsewhere (Zandvoort's busiest 910k vertices against 885k and Sakhir's 902k against 860k: the scenery in view there, the
+// same objects cost the same; with the pull as recorded Sakhir's six samples are the recorded ones). The broken glass on the road (paket P5,
+// 5 % of the grip on its patch, no switch) stays: after the first knock that breaks a pane the samples may still fall a little elsewhere
+const SHAKE = { camShake: 1, camLand: 1, camKerb: 1, camMis: 1, crV: 4, pullAll: 0 };
 // the new map (NEW VERSION · TEST 1, the title's button in the new menu): built and merged, the game stood still, the car put at each
 // place, the camera behind it; the busiest frame is checked as a track's is
 async function newMap() {
@@ -208,7 +218,11 @@ function najtezje(ids, n) {
 const povzetek = [], napake = [];
 const tisoc = (k) => `${k} tisoč`;
 const golden = fs.existsSync(FILE) ? JSON.parse(fs.readFileSync(FILE, 'utf8')) : {};
-const T = checker('phone budget (844x390, normal quality, NIZKA detail, shadows)');
+// (the part: 1 or 2, PERF_DEL; 'vse' everything in one, also whenever the tracks are chosen or the references written)
+const DEL = update || only || tezke || (process.env.PROGE || '').trim() ? 'vse' : process.env.PERF_DEL || '1';
+if (!['1', '2', 'vse'].includes(DEL)) throw new Error(`PERF_DEL=${DEL}: 1, 2 or vse`);
+const T = checker('phone budget (844x390, normal quality, NIZKA detail, shadows)' + (DEL === '1' ? ', the first part' : DEL === '2' ? ', the second part' : ''));
+if (process.env.PERF_DEL === '2' && DEL === 'vse') { T.check('the second part: everything asked is measured in the first (perf.test.mjs)', true, ''); T.done(); process.exit(0); }
 const srv = await serve();
 const browser = await launch();
 const out = {};
@@ -230,8 +244,9 @@ try {
     T.check(`PERF_TEZKE=${tezke}: ${tezke} real tracks with a reference to measure`, tez.length === tezke, tez.join(', ') || 'none');
     only = [...new Set([...tez, ...(only || [])])];
   }
-  for (const id of ids) {
+  for (const [i, id] of ids.entries()) {
     if (only && !only.includes(id)) continue;
+    if (DEL !== 'vse' && i % 2 !== (DEL === '2' ? 1 : 0)) continue;   // (the other part's track)
     await startTrack(page, id);
     const r = await page.evaluate(async () => {
       if (Render.world.landmarkLoad) await Render.world.landmarkLoad;   // (a landmark made in Blender, js/znamenitost.js: its model loaded first, else the counts depend on how fast it came: El Jem 316k with the fallback, 376k with the model)
@@ -277,17 +292,21 @@ try {
   }
   T.check('no page errors', !errors.length, errors.slice(0, 5).join(' | '));
   await ctx.close();   // (the tracks' game closed first: still running beside the new map's, it slowed that one's loading past page.goto's limit)
+  if (DEL !== '2') {   // (the big fields, the new map and the crowd: in the first part)
   if (!only || only.includes('gneca')) await gneca();
   if (!only || only.includes('newmap')) await newMap();
   if (ids.includes('spa') && (!only || only.includes('spa101'))) await crowd();
+  }
 } finally {
   await browser.close(); await srv.close();
 }
+// (the keys that are not a track's, _wreck: the fleet test's allowance for a wreck with its doors open, are kept as they are)
 // ('izjema-…' entries: the user's recorded exceptions to the budget, with their reason; not measured here, so an update keeps them)
 const izjeme = Object.fromEntries(Object.entries(golden).filter(([k]) => k.startsWith('izjema-')));
 if (!update && povzetek.length && process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, [
   `### Meja telefona (844 × 390, NIZKA, sence): ${napake.length ? `presežena na ${napake.length} od ${povzetek.length} prog` : `v meji na vseh ${povzetek.length} progah`}`, '',
   '| Proga | Klici risanja (povprečje / največ) | Oglišča (povprečje / največ) | Meja telefona (klici / oglišča) | Referenca proge (največ) | Stanje |',
   '|---|---|---|---|---|---|', ...povzetek, '', ...napake.map(m => '- ' + m), ''].join('\n'));
-if (update) { fs.writeFileSync(FILE, JSON.stringify(only ? Object.assign({}, golden, out) : Object.assign(out, izjeme), null, 1) + '\n'); console.log('written ' + FILE); }
+if (update) { const keep = {}; for (const k in golden) if (k[0] === '_') keep[k] = golden[k];
+  fs.writeFileSync(FILE, JSON.stringify(only ? Object.assign({}, golden, out) : Object.assign(keep, out, izjeme), null, 1) + '\n'); console.log('written ' + FILE); }
 else T.done();
