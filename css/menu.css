@@ -2111,3 +2111,6 @@ path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; 
 .k-ccard .kcc-cars { gap: 6px; max-width: none; }
 .k-ccard .kcc-cars .kcar + .kcar { margin-left: 0; }
 .k-ccard > .chip { bottom: auto; top: 40px; }
+.k-ccard { min-height: 172px; }
+.k-ccard > .kcc-tx > b { font-size: 38px; line-height: 1.05; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.k-ccard > .chip.lk { background: rgba(8, 18, 34, .88); color: #c9d3e6; border-color: rgba(255, 255, 255, .25); }
