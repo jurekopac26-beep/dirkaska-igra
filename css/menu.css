@@ -2125,83 +2125,30 @@ path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; 
 .k-ccard .kcc-avt { font-size: 14px; padding: 4px 9px; top: 10px; }
 .k-ccard > .chip { top: 98px; font-size: 14px; padding: 4px 10px; }
 .k-ccard > .chip svg { width: 13px; height: 13px; }
-/* (19. 12., the user) OPEN ROADS / CIRCUIT cups: a row of 4 cars under the name, close together, like the class cups */
-.kv-card.n1 .kv-cars { position: absolute; z-index: 2; left: 10px; bottom: 66px; display: flex; gap: 0; pointer-events: none; }
+/* (19. 12., the user, maketa v11) OPEN ROADS / CIRCUIT cards: a row of up to 4 cars with reflections under the name,
+   the race's kind in big letters over it (no CUP – the icon top right says it), a cup's stars drawn (World 2 × 10),
+   laps, coins and minutes in one box under the badge, exactly as wide as it */
+.kv-card.n1 { height: 280px; }
 .kv-card.n1.rw .kv-btm { bottom: 122px; }
-.kv-card.n1.rw .kv-car { display: none; }
-/* (19. 12., the user) cars a little lower, no »izberi … avte« pill on these cards (the picker stays on click) */
-.kv-card.n1.rw .kv-avt { display: none; }
-/* (19. 12., the user) the race's kind in big letters over its name: TIME TRIAL (1 car), SINGLE RACE (2), CUP (4) */
-.kv-vrs { display: block; margin-bottom: 3px; color: #fff; font: 900 italic 16px/1 Inter, var(--f-ui); letter-spacing: .08em; text-shadow: 0 2px 6px rgba(0, 0, 0, .6); }
-/* (19. 12., the user) a time trial's label much bigger; no CUP over a cup's name (its icon top right says it) */
-.kv-vrs.tt { font-size: 28px; letter-spacing: .04em; margin-bottom: 2px; }
-/* (19. 12., the user) the cars closer together, more of the track's picture to see */
-.kv-card.n1 .kv-cars .kcar + .kcar { margin-left: -14px; }
-/* (19. 12., the user) the kind's icon top right on every card, a locked one too (cup, flag, stopwatch) */
+.kv-card.n1.rw .kv-car, .kv-card.n1.rw .kv-avt { display: none; }
 .kv-card.n1.lkd .kv-tro svg { width: 30px; height: 30px; }
-/* (19. 12., the user) the laps under the minutes, on the right */
-.kv-card.n1 .kv-lap { left: auto; right: 12px; top: 146px; min-width: 48px; justify-content: center; }
-.kv-card.n1.cup .kv-nm { font-size: 38px; }
-.kv-card.n1.cup .kv-nm svg { width: 32px; height: 32px; }
-.kv-card.n1.cup .kv-nm { white-space: nowrap; }
-.kv-card.n1.cup .kv-nm.dolg { font-size: 32px; }
-.kv-card.n1.cup .kv-prz { top: 108px; }
-.kv-card.n1.cup .kv-min { top: 136px; }
-.kv-card.n1.cup .kv-lap { top: 162px; }
-/* (19. 12. maketa: A chosen – cars apart, a bit higher, a reflection under each; laps on top right, coins where the laps were) */
-.kv-card.n1 .kv-cars { bottom: 76px; gap: 6px; }
-.kv-card.n1 .kv-cars .kcar { width: 64px; height: 36px; -webkit-box-reflect: below 1px linear-gradient(transparent 45%, rgba(255, 255, 255, .38)); }
+.kv-card.n1 .kv-cars { position: absolute; z-index: 2; left: 10px; bottom: 76px; display: flex; gap: 4px; pointer-events: none; }
+.kv-card.n1 .kv-cars .kcar { width: 58px; height: 33px; -webkit-box-reflect: below 1px linear-gradient(transparent 45%, rgba(255, 255, 255, .38)); }
 .kv-card.n1 .kv-cars .kcar::after { display: none; }
 .kv-card.n1 .kv-cars .kcar + .kcar { margin-left: 0; }
-.kv-card.n1 .kv-lap { top: 86px; }
-.kv-card.n1 .kv-prz { top: 146px; }
-.kv-card.n1.cup .kv-lap { top: 108px; }
-.kv-card.n1.cup .kv-prz { top: 162px; }
-.kv-card.n1 { height: 280px; }
-.kv-card.n1.rw .kv-btm { bottom: 136px; }
-.kv-card.n1 .kv-cars { bottom: 88px; gap: 4px; }
-.kv-card.n1 .kv-cars .kcar { width: 58px; height: 33px; }
-.kv-card.n1 .kv-lap { top: 92px; }
-.kv-card.n1 .kv-min { top: 122px; }
-.kv-card.n1 .kv-prz { top: 152px; }
-.kv-card.n1.cup .kv-lap { top: 112px; }
-.kv-card.n1.cup .kv-min { top: 142px; }
-.kv-card.n1.cup .kv-prz { top: 172px; }
-.kv-card.n1 .kv-prz { top: 122px; }
-.kv-card.n1 .kv-min { top: 152px; }
-.kv-card.n1.cup .kv-prz { top: 142px; }
-.kv-card.n1.cup .kv-min { top: 172px; }
-/* (19. 12. maketa: cars and text lower, text a bit bigger) */
-.kv-card.n1.rw .kv-btm { bottom: 122px; }
-.kv-card.n1 .kv-cars { bottom: 76px; }
+.kv-vrs { display: block; margin-bottom: 3px; color: #fff; font: 900 italic 18px/1 Inter, var(--f-ui); letter-spacing: .08em; text-shadow: 0 2px 6px rgba(0, 0, 0, .6); }
+.kv-vrs.tt { font-size: 31px; letter-spacing: .04em; margin-bottom: 2px; }
 .kv-card.n1 .kv-nm { font-size: 33px; }
 .kv-card.n1.tr .kv-nm, .kv-card.n1.tt .kv-nm { font-size: 26px; }
-.kv-card.n1.cup .kv-nm { font-size: 41px; }
-.kv-card.n1.cup .kv-nm.dolg { font-size: 35px; }
-.kv-card.n1 .kv-vrs { font-size: 18px; }
-.kv-card.n1 .kv-vrs.tt { font-size: 31px; }
+.kv-card.n1.cup .kv-nm { font-size: 41px; white-space: nowrap; }
+.kv-card.n1.cup .kv-nm.dolg { font-size: 31px; }
+.kv-card.n1.cup .kv-nm svg { width: 32px; height: 32px; }
 .kv-card.n1 .kv-sb { font-size: 15px; }
-.kv-card.n1 .kv-lap, .kv-card.n1 .kv-prz, .kv-card.n1 .kv-min { font-size: 14px; }
-.kv-card.n1 .kv-lap { top: 104px; }
-.kv-card.n1 .kv-prz { top: 134px; }
-.kv-card.n1 .kv-min { top: 164px; }
-.kv-card.n1.cup .kv-lap { top: 124px; }
-.kv-card.n1.cup .kv-prz { top: 154px; }
-.kv-card.n1.cup .kv-min { top: 184px; }
-/* (19. 12. maketa: a cup's stars drawn on their own row; World 2 × 10) */
 .kv-st.m { flex-basis: 100%; display: grid; grid-template-columns: repeat(10, 17px); gap: 0 2px; font-size: 17px; line-height: 1.05; font-style: normal; }
 .kv-st.m.m2 { grid-template-columns: repeat(10, 14px); font-size: 14px; }
 .kv-st.m i { color: rgba(255, 255, 255, .28); text-shadow: 0 1px 2px rgba(0, 0, 0, .6); }
 .kv-st.m i.on { color: #ffc928; }
-.kv-card.n1.cup .kv-nm.dolg { font-size: 33px; }
-/* (19. 12. maketa: laps, coins and minutes under the badge in one shared box) */
-.kv-card.n1 .kv-inf { position: absolute; z-index: 2; pointer-events: none; right: 12px; top: 60px; min-width: 48px; padding: 3px 0; border-radius: 12px; background: rgba(8, 18, 34, .85); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1); display: flex; flex-direction: column; align-items: stretch; }
-.kv-card.n1 .kv-inf > span { position: static; top: auto; left: auto; right: auto; background: none; box-shadow: none; border-radius: 0; height: 24px; min-width: 0; padding: 0 9px; display: flex; align-items: center; justify-content: center; gap: 5px; font-size: 14px; }
+.kv-card.n1 .kv-inf { position: absolute; z-index: 2; pointer-events: none; right: 12px; top: 60px; width: 48px; box-sizing: border-box; padding: 3px 0; border-radius: 12px; background: rgba(8, 18, 34, .85); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1); display: flex; flex-direction: column; align-items: stretch; }
+.kv-card.n1 .kv-inf > span { position: static; top: auto; left: auto; right: auto; background: none; box-shadow: none; border-radius: 0; height: 21px; min-width: 0; padding: 0 1px; display: flex; align-items: center; justify-content: center; gap: 2px; font-size: 11px; letter-spacing: -.3px; white-space: nowrap; }
 .kv-card.n1 .kv-inf > span + span { border-top: 1px solid rgba(255, 255, 255, .12); }
-.kv-card.n1.cup .kv-inf { top: 60px; }
-.kv-card.n1 .kv-inf > span { font-size: 13px; padding: 0 7px; height: 23px; }
-.kv-card.n1.cup .kv-nm.dolg { font-size: 31px; }
-/* (19. 12. maketa: the box exactly as wide as the badge above it) */
-.kv-card.n1 .kv-inf { width: 48px; min-width: 0; box-sizing: border-box; }
-.kv-card.n1 .kv-inf > span { font-size: 11px; padding: 0 1px; gap: 2px; letter-spacing: -.3px; white-space: nowrap; height: 21px; }
 .kv-card.n1 .kv-inf svg { width: 10px; height: 10px; flex: none; }
