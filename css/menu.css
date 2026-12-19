@@ -2126,6 +2126,8 @@ path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; 
 .k-ccard > .chip { top: 98px; font-size: 14px; padding: 4px 10px; }
 .k-ccard > .chip svg { width: 13px; height: 13px; }
 /* (19. 12., the user) OPEN ROADS / CIRCUIT cups: a row of 4 cars under the name, close together, like the class cups */
-.kv-card.n1 .kv-cars { position: absolute; z-index: 2; left: 10px; bottom: 74px; display: flex; gap: 0; pointer-events: none; }
+.kv-card.n1 .kv-cars { position: absolute; z-index: 2; left: 10px; bottom: 66px; display: flex; gap: 0; pointer-events: none; }
 .kv-card.n1.rw .kv-btm { bottom: 122px; }
 .kv-card.n1.rw .kv-car { display: none; }
+/* (19. 12., the user) cars a little lower, no »izberi … avte« pill on these cards (the picker stays on click) */
+.kv-card.n1.rw .kv-avt { display: none; }
