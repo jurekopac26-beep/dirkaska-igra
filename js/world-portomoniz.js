@@ -19,7 +19,7 @@
   /* ---- the look: Madeira's north coast in summer: the green of the terraces and the woods, the dark basalt of the cliffs and the scree, the
      orange tile roofs; Portugal's road markings (white, the centre line dashed 4 m / 10 m) and signs (the red chevrons, the warning triangles) ---- */
   const LOOK = API.PL_LOOK.portomoniz = {
-    seed: 5310, board: 'PORTO MONIZ', sub: 'MADEIRA', banner: ['SANTA · PORTO MONIZ', '465 M → 29 M · 8 CURVAS'],
+    seed: 5310, lineK: 99, board: 'PORTO MONIZ', sub: 'MADEIRA', banner: ['SANTA · PORTO MONIZ', '465 M → 29 M · 8 CURVAS'],
     grass: [0.33, 0.46, 0.21], grassDry: [0.49, 0.49, 0.3], grassLush: [0.26, 0.44, 0.17], shrub: [0.15, 0.26, 0.12],
     rock: [0.35, 0.33, 0.31], rockWarm: [0.45, 0.37, 0.31], lichen: [0.42, 0.43, 0.36], scree: [0.4, 0.37, 0.33],
     sat: 0.5, satV: 1.15, snowLine: 9000, snowC: [1.0, 1.02, 1.06],
