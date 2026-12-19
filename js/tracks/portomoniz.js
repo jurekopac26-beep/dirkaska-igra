@@ -6,7 +6,8 @@ var TRACK_DEFS = TRACK_DEFS || [];
   // the vines in their windbreaks of dry heather and the stands of eucalyptus and laurel, past the viewpoint above the town and the
   // wayside shrine, the second viewpoint over the coast, and into the town's white houses to the line by the roundabout with the fountain.
   // Below the road all the way the ocean, the black lava of the shore in the surf and the islet with its lighthouse off the
-  // point. One card, four ways to drive it (def.modes), as Bâlea: a race against the rivals over the closed road, a time trial, a duel with
+  // point. Raced downhill all the way (def.descent, as Sa Calobra: the start's SPUST, the commentator's descent lines, the rivals braking
+  // earlier down the slope, the cyclists). One card, four ways to drive it (def.modes), as Bâlea: a race against the rivals over the closed road, a time trial, a duel with
   // one rival on the open road (cars, vans, buses, motorbikes and cyclists both ways: def.traffic) and a run from the police (generic patrol
   // cars: def.police). Only geographic names: no names of the hotels, restaurants, cafés or shops; the statue in the roundabout is a shape only.
   // The data between the lines »podatki (tools/proga)« and »konec podatkov« and PORTOMONIZ_H are written by tools/proga/proga.py (python3
@@ -25,7 +26,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     look: { fog: 0xc4d5e4, sun: 0xfff2df, sunI: 1.1, sky: 0x92bce4, gnd: 0x43603a, hemiI: 0.6, tint: [0.99, 1.0, 1.0], sat: 1.1, sunOff: [-58, 92, 66], split: [[0.95, 0.99, 1.07], [1.04, 1.0, 0.95]] },   // Porto Moniz: a bright summer afternoon over the Atlantic, a light haze over the sea, the sun from the south-west behind the slope
     say: 'Porto Moniz',
     zivali: { a: ['goatW', 'cowB', 'hen', 'donkey'], t: ['trough', 'picnic', 'signPost'], open: true },   // (the goats and the cows of the smallholdings on the terraces, the hens by the houses, a donkey)
-    id: 'portomoniz', name: 'Porto Moniz, Portugalska', theme: 'portomoniz', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 4.75,
+    id: 'portomoniz', name: 'Porto Moniz, Portugalska', theme: 'portomoniz', open: true, descent: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 4.75,
     maxRivals: 95,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the road past the line, as Bâlea's
     sea: { gulls: true },   // (the gulls over the shore: the render's flock)
     desc: 'Porto Moniz na severozahodnem rtu Madeire: zadnji 4 km regionalne ceste ER101 od vasi Santa na 465 m po strmem pobočju nad Atlantikom do mesteca ob morju. Osem serpentin med terasami, vinogradi v zavetju vetrobranov iz suhe rese in sestoji evkaliptov in lovorja, mimo razgledišča nad mestom in znamenja, drugega razgledišča nad obalo in med belimi hišami do cilja pri krožišču z vodnjakom na 29 m. Pod cesto ves čas ocean, črna lava obale v pljuskanju valov in otoček s svetilnikom. Dirka s tekmeci, vožnja proti uri, dvoboj v prometu in beg pred policijo.',
@@ -33,7 +34,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     runoff: 0.55, inner: 3.0, side: 3.4, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 6,
     elev: PORTOMONIZ_H.map((h, i) => [i / (PORTOMONIZ_H.length - 1), h / 10]),
     // medal times of the time trial (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: Circuit Superstars physics)
-    medals: { cs: [127, 134, 144], wet: { cs: [150, 158, 170] } },
+    medals: { cs: [129, 135, 145], wet: { cs: [153, 160, 172] } },
     // the traffic of the open road (the duel, the run from the police): [car, van, bus, motorbike, truck] and a cyclist every so many metres each way; the island's
     // main road down to the town in summer: the holidaymakers' hire cars, the islanders' vans, the buses to Funchal and the coaches to the pools, a few motorbikes
     traffic: { mix: [0.62, 0.17, 0.1, 0.07, 0.04], bike: 4200 },
@@ -41,31 +42,36 @@ var TRACK_DEFS = TRACK_DEFS || [];
     police: { label: 'POLÍCIA', band: '#1d3f8f', text: '#f4f6fa' }, escTo: 'Do morja',   // (and the results of an escape: 'Do morja v ...')
     // named places ({ n: HUD label, d: metres after the start line, say: the commentator's lines }; the HUD's English: js/lang.js, Lang.place)
     names: [
+      {"n": "Gozd · 400 m", "d": 610.0, "say": ["Into the trees, the shade of the wood before the first hairpin!", "Through the little wood, the ocean showing between the trunks!"]},
       {"n": "Serpentina 1 · 390 m", "d": 694.0, "say": ["Hairpin one, and there is the ocean below!", "Into the first hairpin, seven more on the way down to the sea!"]},
-      {"n": "Serpentina 2 · 369 m", "d": 923.0},
+      {"n": "Serpentina 2 · 369 m", "d": 923.0, "say": ["Hairpin two, and the cliffs dropping into the ocean beyond!", "Round hairpin two, black rock and white surf far below!"]},
       {"n": "Serpentina 3 · 319 m", "d": 1415.0, "say": ["Hairpin three, down between the terraces!", "Round hairpin three, the town still a long way below!"]},
       {"n": "Razgledišče · 290 m", "d": 1684.0, "say": ["Past the viewpoint on the right, the whole town and the sea below!", "The viewpoint, and the islet with the lighthouse straight ahead!"]},
       {"n": "Kapelica · 288 m", "d": 1719.0, "say": ["Past the little wayside shrine!", "The shrine on the right, mind the drop!"]},
       {"n": "Serpentina 4 · 243 m", "d": 2117.0, "say": ["Hairpin four, halfway down!", "Into hairpin four, the vines either side!"]},
-      {"n": "Serpentina 5 · 217 m", "d": 2388.0},
+      {"n": "Serpentina 5 · 217 m", "d": 2388.0, "say": ["Hairpin five, and the pools in the black lava down by the town!", "Into hairpin five, the sea pools in the rock below!"]},
       {"n": "Serpentina 6 · 193 m", "d": 2584.0, "say": ["Hairpin six, the legs stacked one above the other!", "Round hairpin six, the coast right below you!"]},
       {"n": "Razgledišče · 180 m", "d": 2693.0, "say": ["The viewpoint over the coast on the left!", "Past the second viewpoint, the surf on the black rocks below!"]},
-      {"n": "Serpentina 7 · 147 m", "d": 2941.0},
+      {"n": "Serpentina 7 · 147 m", "d": 2941.0, "say": ["Hairpin seven, the islet and its lighthouse out in the sea!", "Round hairpin seven, the islet just off the point!"]},
       {"n": "Serpentina 8 · 128 m", "d": 3211.0, "say": ["Hairpin eight, the last one!", "Into the last hairpin, and down to the town!"]},
+      {"n": "Gozd · 114 m", "d": 3328.0, "say": ["Through the wood below the last hairpin!", "Under the trees, the town just below now!"]},
+      {"n": "Ribeira do Porto Moniz · 82 m", "d": 3560.0, "say": ["Over the stream, it runs under the road into the town!", "Across the Ribeira do Porto Moniz, in among the first houses!"]},
       {"n": "Porto Moniz · 29 m", "d": 3980.0, "say": ["Into Porto Moniz and the line by the roundabout!", "Down among the white houses, and the line!"]},
     ],
-    // the commentator's own lines on this road (Comm: instead of Vršič's)
+    // the course flyover before a fresh start from the menus (Render.pkFly, as Katu-Jaryk's and Los Caracoles'): [metres after the start line (-1: the finish), caption]
+    fly: [[0, 'START'], [694, 'Serpentina 1'], [1684, 'Razgledišče'], [2388, 'Serpentina 5'], [2941, 'Serpentina 7'], [3560, 'Ribeira do Porto Moniz'], [-1, 'CILJ']],
+    // the commentator's own lines on this road (Comm: instead of Vršič's; the time trial's, a descent's: introDescTT ... descEnd)
     comm: {
       introPass: ["Welcome to {track}! {cars} cars, four kilometres and eight hairpins down to the Atlantic, and you start {grid}.", "Here we are in Santa, high above Porto Moniz. A race down to the sea, and you line up {grid}.", "Welcome to the north coast of Madeira! {cars} cars heading down to the ocean. You start {grid}."],
       goPass: ["And away they go, down towards the sea!", "And they're off! Eight hairpins to the bottom!", "The race is on! The pack dives down the slope!"],
-      introPassTT: ["Welcome to {track}! Eight hairpins down to the ocean, just you and the clock.", "Here we are above Porto Moniz. {cps} checkpoints between you and the sea.", "Welcome to {track}! No rivals this time, only the clock and the slope."],
-      goPassTT: ["Green light! The clock is running!", "Go! Attack the hairpins!", "And you're away! Down to the sea!"],
+      introDescTT: ["Welcome to {track}! Eight hairpins down to the ocean, just you and the clock.", "Here we are above Porto Moniz. {cps} checkpoints between you and the sea.", "Welcome to {track}! No rivals this time, only the clock and the slope."],
+      goDescTT: ["Green light! The clock is running!", "Go! Attack the hairpins!", "And you're away! Down to the sea!"],
       introTraffic: ["Welcome to {track}, and the road is open today: hire cars, vans and buses both ways. Just you and {rival}, first down to the town wins!", "Here we are above Porto Moniz. A duel with {rival} through the summer traffic. Mind the buses in the hairpins!"],
       introPolice: ["Welcome to {track}! The police want a word with you, and they are right behind. Get down to the sea without getting caught!", "Here we are in Santa, and the lights are already flashing. Four kilometres to the coast. Do not stop!"],
       escaped: ["You made it down to the sea! The police will have to wait for another day!", "Escaped! Down the slope and away along the coast!"],
-      summitRecord: ["Down at the sea! A new personal best, {time}!", "Record run! {time} down to Porto Moniz!", "What a run! New personal best, {time}!"],
-      summitEven: ["At the line in {time}. That is your record to the thousandth!", "{time} by the roundabout, dead level with your best!"],
-      summit: ["At the line in {time}, {delta} seconds off your best.", "Across the line by the sea. {time}, just {delta} short of the record.", "That's Porto Moniz. {time}. {delta} seconds to find next time."],
+      descRecord: ["Down at the sea! A new personal best, {time}!", "Record run! {time} down to Porto Moniz!", "What a run! New personal best, {time}!"],
+      descEven: ["At the line in {time}. That is your record to the thousandth!", "{time} by the roundabout, dead level with your best!"],
+      descEnd: ["At the line in {time}, {delta} seconds off your best.", "Across the line by the sea. {time}, just {delta} short of the record.", "That's Porto Moniz. {time}. {delta} seconds to find next time."],
     },
     start: [0, 0],
     // the side roads that meet the road (OpenStreetMap, © OpenStreetMap contributors, ODbL: the car roads with a junction on it, their first ~60 m;
