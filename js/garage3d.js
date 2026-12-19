@@ -4227,13 +4227,13 @@ const Garage3D = (function () {
       gr = g.createLinearGradient(0, -h / 2, 0, -h / 2 + 14); gr.addColorStop(0, 'rgba(0, 0, 0, 0.55)'); gr.addColorStop(1, 'rgba(0, 0, 0, 0)'); g.fillStyle = gr; g.fillRect(-w / 2, -h / 2, w, 14);
       g.lineWidth = lw; g.strokeStyle = core; glow(draw, core, halo, lw);
       g.globalCompositeOperation = 'lighter'; gr = g.createLinearGradient(-60, -h / 2, 30, 30); gr.addColorStop(0, 'rgba(255, 255, 255, 0.07)'); gr.addColorStop(0.5, 'rgba(255, 255, 255, 0.025)'); gr.addColorStop(0.51, 'rgba(255, 255, 255, 0)');
-      g.fillStyle = gr; g.fillRect(-w / 2, -h / 2, w, h); g.restore(); }
+      g.fillStyle = gr; g.fillRect(-w / 2, -h / 2, w, h);
+      // (19. 12., as on the plan: the glass in a light steel frame, a dark line inside it)
+      g.globalCompositeOperation = 'source-over'; g.lineWidth = 14; g.strokeStyle = '#c3c9d2'; g.strokeRect(-w / 2 + 7, -h / 2 + 7, w - 14, h - 14); g.lineWidth = 3; g.strokeStyle = '#5d6672'; g.strokeRect(-w / 2 + 15, -h / 2 + 15, w - 30, h - 30); g.restore(); }
     // the names: italic, near white, a soft dark shadow under them, in their cells' middle (each in the middle between its bezel and its pull)
     g.font = 'italic 800 112px Roboto, Arial, sans-serif'; g.textBaseline = 'alphabetic';
     drwNames().forEach((t, i) => { const [x, y, w, h] = DNM(i); g.save(); g.textAlign = 'center'; g.shadowColor = 'rgba(3, 6, 16, 0.7)'; g.shadowBlur = 7; g.shadowOffsetX = 3; g.shadowOffsetY = 5;
-      const [draw, core, halo, lw] = ICO[i], ks = 0.56, iw = 230 * ks, gp = 26, tw = Math.min(g.measureText(t).width, w - 28 - iw - gp), xs = x + (w - iw - gp - tw) / 2;      // (N15: the icon before the name, the pair in the cell's middle)
-      g.save(); g.shadowColor = 'transparent'; g.beginPath(); g.rect(x, y, w, h); g.clip(); g.translate(xs + iw / 2, y + h / 2); g.scale(ks, ks); g.lineWidth = lw * 1.25; g.strokeStyle = core; glow(draw, core, halo, lw * 1.25, 12); g.restore();
-      g.textAlign = 'left'; g.fillStyle = '#ffffff'; g.fillText(t, xs + iw + gp, y + h / 2 + 40, tw); g.restore(); });
+      g.fillStyle = '#ffffff'; g.fillText(t, x + w / 2, y + h / 2 + 40, w - 28); g.restore(); });      // (19. 12., »Meni luči kot na planu«: the name alone, its icon in its own framed box at the front's outer end)
     // the pull's shadow: its bar's (stretched down: the light high) and its two legs' (from where they meet the front down to it)
     { const [x, y, w, h] = DSH, ku = w / 0.3, kv = h / 0.11275, u0 = x + w / 2, vB = y + 0.016 * kv, dv = 0.0666 * kv, du = 0.0073 * ku, lg = 0.098 * ku;
       g.save(); g.filter = 'blur(9px)'; g.fillStyle = 'rgba(0, 0, 0, 0.42)';
@@ -4346,7 +4346,7 @@ const Garage3D = (function () {
       const ZT = (() => { const v = ZQ.get('zt'); if (!v) return null; const a = v.split(',').map((d) => +d * Math.PI / 180); return [a[0], a.length > 1 ? a[1] : a[0]]; })();      // (ZT33: ?zt= each row's fronts tilted back, degrees)
       const ZC = ZQ.get('ztc') ? ZQ.get('ztc').split(',').map(Number) : PC.cam;
       const num = (k, d) => (ZQ.has(k) ? +ZQ.get(k) : d), K = num('zk', 1), KG = num('zg', K), RH = num('zh', 2.5) * PC.P, NR = 2, VY = num('zv', 0) * PC.P;   // (zg: the bezel's and glass's scale; zv: the band up from the row's middle, in rows)
-      const FT = hexRgb(0x33529e), FB = hexRgb(0x1b2d68), GE = hexRgb(0xe9b93c), HB = hexRgb(0xffd25a), HBD = hexRgb(0xc99a2c);      // (N15: the fronts blue, lighter up; their top edge gold; the long bar pull yellow)
+      const FT = hexRgb(0x33529e), FB = hexRgb(0x1b2d68), GE = hexRgb(0xc4cbd6), HB = hexRgb(0xe8b52e), HBD = hexRgb(0xc99a2c);      // (N15: the fronts blue, lighter up; their top edge gold; the long bar pull yellow)
       const V = { hN: num('zn', 0.13 * K) * 1.2, hw: 0.3, hy: 0.76, rh: 0.034, rd: 0.016, zo: 0.016, ny: 0.34 };      // (the name's height; the pull: half its length (of the front's width), its height up the front, its half height, half depth, how far out; the name's height up the front)
       const ZS = num('zs', 1), zrS = (x) => zr(x) + (zr(0) - zr(x)) * ZS;      // (N15: the fronts straight across the screen: flat, at the arc's middle; zs 0: along the arc)
       const front = (G, x0, x1, zfn, b, t, col) => { const pr = [[b, -PC.fT], [b, -0.002], [b + 0.002, 0], [t, 0], [t, -PC.fT]], n = Math.ceil((x1 - x0) / 0.15), ym = (b + t) / 2, cf = typeof col === 'function' ? col : null, cm = cf ? cf(ym) : col;      // (col: a colour, or (y) => the colour at that height)
@@ -4365,22 +4365,26 @@ const Garage3D = (function () {
         const r0 = [gD.P.length / 3, LD.P.length / 3, TD.P.length / 3, ID.P.length / 3];
         glD(SATIN); front(gD, x0, x1, zf, bF, tF - PC.pullH, (y) => FB.map((v, k) => v + (FT[k] - v) * Math.max(0, Math.min(1, (y - bF) / (tF - bF))))); glD(METAL); pcBand(gD, x0, x1, zfi, (x) => zf(x) + PC.pullD, tF - PC.pullH, tF, GE, 'tbfle'); if (!j && ZS) pcBand(gD, x0, x1, (x) => zr(x) + p - PC.fT - 0.03, zfi, tF - PC.pullH, tF, GE, 't');      // (the flat front's top back to the arc under the worktop)
         const G = D.geo[el] = { col: C.s, row: j, t: tF, b: bF, p, ytop: tF - PC.under, sx: [pcSx(x0, ym, zf(x0)), pcSx(x1, ym, zf(x1))], parts: [], zf, zLo: (x) => zf(x) - PC.fT };
-        // N15: a long bar pull along the front's curve near its top (a capsule on two posts), under it the icon and the name (one cell of
-        // the atlas, the pair in its middle), both in the middle of the front as the screen sees it
-        const hF = tF - PC.pullH - bF, xc = fix((G.sx[0] + G.sx[1]) / 2, ym, zf), hw = V.hw * (x1 - x0), yh = bF + V.hy * hF, rh = V.rh, rd = V.rd, zo = V.zo, yN = bF + V.ny * hF;
-        { const xa = xc - hw, xb = xc + hw, sec = [], NC = 5, M = 10, zc = (x) => zf(x) + zo;
+        // 19. 12., »Meni luči kot na planu«: the icon in its framed box at the column's outer end, the name next to it, a short pull (its
+        // bar gold, its ends chrome) near the inner end, all three across the front's middle (no long yellow bar)
+        const hF = tF - PC.pullH - bF, W = x1 - x0, io = C.s ? -1 : 1, xO = C.s ? x1 : x0, xI = C.s ? x0 : x1, yc = bF + 0.5 * hF;
+        const hI = 0.56 * hF, wI = Math.min(0.24 * W, 2 * hI * vf(yc, zf(xO + io * 0.2 * W))), iA = xO + io * 0.14 * W, iB = iA + io * wI;
+        const hw = 0.075 * W, xc = xI - io * (0.06 * W + hw), yh = yc, rh = V.rh * 0.8, rd = V.rd, zo = V.zo, yN = yc;
+        { const xa = xc - hw, xb = xc + hw, sec = [], NC = 5, M = 10, zc = (x) => zf(x) + zo, CH = hexRgb(0xd9dee6);
           for (let q = 0; q <= NC; q++) { const a = 0.35 + (Math.PI / 2 - 0.35) * q / NC; sec.push([xa + rh * (1 - Math.cos(a)), Math.sin(a)]); }
-          const nm = Math.ceil((xb - xa - 2 * rh) / 0.06); for (let q = 1; q < nm; q++) sec.push([xa + rh + (xb - xa - 2 * rh) * q / nm, 1]);
+          const nm = Math.ceil((xb - xa - 2 * rh) / 0.03); for (let q = 1; q < nm; q++) sec.push([xa + rh + (xb - xa - 2 * rh) * q / nm, 1]);
           for (let q = NC; q >= 0; q--) { const a = 0.35 + (Math.PI / 2 - 0.35) * q / NC; sec.push([xb - rh * (1 - Math.cos(a)), Math.sin(a)]); }
-          const pt = ([x, s], k) => { const a = k / M * TAU; return [x, yh + rh * s * Math.cos(a), zc(x) + rd * s * Math.sin(a)]; };
-          glD(SATIN); for (const xp of [xc - hw * 0.72, xc + hw * 0.72]) pcBand(gD, xp - 0.009, xp + 0.009, zf, zc, yh - 0.007, yh + 0.007, HBD, 'tble');
-          for (let i = 0; i < sec.length - 1; i++) { const A = sec[i], B = sec[i + 1], xm = (A[0] + B[0]) / 2, ins = [xm, yh, zc(xm)];
-            for (let k = 0; k < M; k++) gD.quadO(pt(A, k), pt(B, k), pt(B, k + 1), pt(A, k + 1), HB, ins); }
-          for (const [S, d] of [[sec[0], 1], [sec[sec.length - 1], -1]]) { const c = [S[0], yh, zc(S[0])]; for (let k = 0; k < M; k++) gD.triO(c, pt(S, k), pt(S, k + 1), HB, [S[0] + d, yh, zc(S[0])]); } }
-        const wN = 8 * V.hN * vf(yN, zf(xc)), n0 = xc - wN / 2;
-        const zn0 = ID.P.length / 3; idQuad(ID, DNM(el), n0, n0 + wN, yN - V.hN / 2, yN + V.hN / 2, zf, 8, 0.0012, null, null, ZT && ZT[j] ? null : fix); const zn1 = ID.P.length / 3;
+          const pt = ([x, s], k) => { const a = k / M * TAU; return [x, yh + rh * s * Math.cos(a), zc(x) + rd * s * Math.sin(a)]; }, end = (x) => Math.min(x - xa, xb - x) < 0.24 * hw;
+          glD(METAL); for (const xp of [xc - hw * 0.86, xc + hw * 0.86]) pcBand(gD, xp - 0.008, xp + 0.008, zf, zc, yh - 0.008, yh + 0.008, CH, 'tble');
+          for (let i = 0; i < sec.length - 1; i++) { const A = sec[i], B = sec[i + 1], xm = (A[0] + B[0]) / 2, ins = [xm, yh, zc(xm)], cl = end(xm) ? CH : HB;
+            for (let k = 0; k < M; k++) gD.quadO(pt(A, k), pt(B, k), pt(B, k + 1), pt(A, k + 1), cl, ins); }
+          for (const [S, d] of [[sec[0], 1], [sec[sec.length - 1], -1]]) { const c = [S[0], yh, zc(S[0])]; for (let k = 0; k < M; k++) gD.triO(c, pt(S, k), pt(S, k + 1), CH, [S[0] + d, yh, zc(S[0])]); } }
+        idQuad(ID, DIC(el), Math.min(iA, iB), Math.max(iA, iB), yc - hI / 2, yc + hI / 2, zf, 4, 0.0016, null, null, ZT && ZT[j] ? null : fix);      // (the icon's box)
+        const nA = iB + io * 0.04 * W, nB = xc - io * (hw + 0.04 * W), av = Math.abs(nB - nA), xn = (nA + nB) / 2; let hN = V.hN * 1.4, wN = 8 * hN * vf(yN, zf(xn)); if (wN > av / 0.72) { hN *= av / 0.72 / wN; wN = av / 0.72; }      // (the text ~70 % of its cell)
+        const n0 = xn - wN / 2;
+        const zn0 = ID.P.length / 3; idQuad(ID, DNM(el), n0, n0 + wN, yN - hN / 2, yN + hN / 2, zf, 8, 0.0012, null, null, ZT && ZT[j] ? null : fix); const zn1 = ID.P.length / 3;
         const xl = (x0 + x1) / 2; G.lab = [xl, ym, zf(xl)]; G.tF = tF; G.bF = bF; G.xF = [x0, x1];
-        dbg.rows.push({ el, col: C.c, j, x: [x0, x1], tF, bF, name: [n0, n0 + wN, yN - V.hN / 2, yN + V.hN / 2], pull: [xc - hw, xc + hw, yh - rh, yh + rh] });
+        dbg.rows.push({ el, col: C.c, j, x: [x0, x1], tF, bF, name: [n0, n0 + wN, yN - hN / 2, yN + hN / 2], pull: [xc - hw, xc + hw, yh - rh, yh + rh] });
         if (ZT && ZT[j]) {      // (ZT33: the front tilted back about its bottom front edge; its top stays on the sightline of the untilted top edge, flat content scaled along the face, the top band and the pull rigid)
           const t = ZT[j], ct = Math.cos(t), st = Math.sin(t), tt = st / ct, hf = tF - PC.pullH - bF;
           const Lx = (x) => { let a = 1, b = 2; for (let q = 0; q < 50; q++) { const v = (a + b) / 2, xe = ZC[0] + (x - ZC[0]) / v; if (ZC[2] + v * (zf(xe) - ZC[2]) - zf(x) + (ZC[1] + v * (tF - ZC[1]) - bF) * tt > 0) a = v; else b = v; } return (ZC[1] + a * (tF - ZC[1]) - bF) / ct; };
@@ -4935,7 +4939,7 @@ const Garage3D = (function () {
   const HOME = { yaw: 0.3, pitch: 0.36, dist: 9.2, tx: -0.1, ty: 0.55, tz: 0, fov: 33 };
   // (the first view on a screen not lying down: the plans' (nacrti 9: the plan chest's camera, PLANCAM), as far from the car as HOME
   // (with its fit: 9.2 m), its picture wider; HV the home view of the screen now (resize))
-  const FIRST = { yaw: 0.3, pitch: 0.36, dist: 7.91, tx: 0, ty: 0.55, tz: 0.2, fov: 38 };
+  const FIRST = { yaw: 0.3, pitch: 0.36, dist: 7.5, tx: 0, ty: 0.55, tz: 0.2, fov: 34 };
   // (lying down (odlocitve 8. 11.: »4«, the cars' buttons at the bottom as upright): the whole garage seen from a little higher, the
   // regal whole under the buttons at the top, the car, the plan chest under it down to the cars' buttons (fitShift))
   const WIDE = { yaw: 0.3, pitch: 0.42, dist: 8.6, tx: 0, ty: 0.5, tz: 0.6, fov: 33 };

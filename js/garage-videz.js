@@ -13,8 +13,9 @@
   if (typeof Garage3D === 'undefined' || typeof THREE === 'undefined') return;
   const PCM_ = -0.5, SVCB = 0.09739, SVCR = -0.0756, TTD = 1.4;             // (the cabinet's offset toward the car, the button's angle on the arc, the turntable's offset: as GQ() in js/garage3d.js)
   const ARC = { cx: -1.12274, cz: -3.42952 };               // (the cabinet top's arc centre, for the word SERVICE)
-  const MONS = [{ O: [1.0299986503218754, 0.9715, 6.1912428963859515] }, { O: [1.824924337448944, 0.9715, 5.945343565611712] }].map((m) => Object.assign({
-    yaw: 0.3, Wd: 0.7827075548353752, H: 0.4412297793346422, gap: 0.09870789963323279, tilt: 20.6, Ds: 0.022221981052108444, bezel: 0.014814654034738963,
+  // (19. 12., »Večji avto in zasloni«: each 1.1 times as big (k), apart by as much along their row)
+  const MONS = [{ O: [1.0299986503218754 + 0.006, 0.9715, 6.1912428963859515 - 0.0019] }, { O: [1.824924337448944 + 0.081, 0.9715, 5.945343565611712 - 0.0251] }].map((m) => Object.assign({
+    k: 1.1, yaw: 0.3, Wd: 0.7827075548353752, H: 0.4412297793346422, gap: 0.09870789963323279, tilt: 20.6, Ds: 0.022221981052108444, bezel: 0.014814654034738963,
     bezel_b: 0.019752872046318617, asp: 1.8518518518518519, sh_side: 0.04320940760132198, sh_top: 0.007407327017369482, sh_bot: 0.06172772514474568,
     Dr: 0.04444396210421689, sh_bv: 0.019752872046318617, base_w: 0.2978980015485427, base_d: 0.21073845364416174, base_h: 0.012,
     base_z: -0.0521722213158588, base_r: 0.0370366350868474 }, m));
@@ -127,7 +128,7 @@
     }
     function one(m, img, o) {
       const M = st.M;
-      const root = new THREE.Group(); root.position.set(m.O[0], m.O[1], m.O[2]); root.rotation.y = m.yaw;
+      const root = new THREE.Group(); root.position.set(m.O[0], m.O[1], m.O[2]); root.rotation.y = m.yaw; root.scale.setScalar(m.k || 1);   // (19. 12., »Večji avto in zasloni«: about 10 % bigger)
       const tilt = new THREE.Group(); tilt.position.set(0, m.gap, 0); tilt.rotation.x = -m.tilt * Math.PI / 180; root.add(tilt);
       const a = m.tilt * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a);
       const sw = m.Wd - 2 * m.bezel, sh = sw / m.asp, y1 = m.H - m.bezel, y0 = y1 - sh;
@@ -228,6 +229,21 @@
       return out;
     }
     function tinted(c, col) { const t = document.createElement('canvas'); t.width = c.width; t.height = c.height; const g = t.getContext('2d'); g.drawImage(c, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = col; g.fillRect(0, 0, t.width, t.height); return t; }
+    // (19. 12., »Desni zaslon kot na planu«: from the rear wheels a green line to a dot and the tyres the car has, POTOVALNE when stock)
+    function tyreName() {
+      const c = Garage3D.cur, n = c && c.spec && c.spec.deli && c.spec.deli.gume, en = typeof Lang !== 'undefined' && Lang.cur === 'en' ? 1 : 0, E = window.GarageShop && GarageShop.EL.gume;
+      if (n && E) { const t = E.c[Math.floor((n - 1) / 4)], o = t && t[1][(n - 1) % 4]; if (o) return o[0][en]; }
+      const d = typeof DELI_DATA !== 'undefined' && DELI_DATA.elementi.find(e => e.id === 'gume'), sr = d && d.serijsko;
+      return sr ? (en ? sr.ime_en : sr.ime) : (en ? 'Touring' : 'Potovalne');
+    }
+    function tyreTag(g, c, ws, ox, SU, col) {
+      const rear = ws.filter(w => !w.front), r = rear.length ? rear : ws; if (!r.length) return;
+      const X0 = CW / 2 + (Math.max(...r.map(w => ox + w.x + Math.max(9, w.r * w.wd / 2))) - CW / 2) * SU + 14, Y = 4 + (r.reduce((t, w) => t + w.y, 0) / r.length) * SU, XD = 1090;
+      const t = tyreName().toUpperCase(); let f = 70; g.font = 'italic 800 ' + f + 'px system-ui, sans-serif';
+      while (g.measureText(t).width > CW - 40 - (XD + 34) && f > 30) { f -= 2; g.font = 'italic 800 ' + f + 'px system-ui, sans-serif'; }
+      g.save(); g.strokeStyle = col; g.fillStyle = col; g.shadowColor = col; g.shadowBlur = 14; g.lineWidth = 5; g.beginPath(); g.moveTo(X0, Y); g.lineTo(XD, Y); g.stroke();
+      g.beginPath(); g.arc(XD, Y, 11, 0, Math.PI * 2); g.fill(); g.textBaseline = 'middle'; g.fillText(t, XD + 34, Y + 2); g.restore();
+    }
     function own(x, i, k, im, car) {
       const L = document.createElement('canvas'); L.width = CW; L.height = PIC; const g = L.getContext('2d'), c = i ? car.top : car.side, drv = st.drv;
       const bg = g.createLinearGradient(0, 0, 0, PIC); bg.addColorStop(0, k ? '#060b1a' : '#010305'); bg.addColorStop(1, k ? '#0a1730' : '#0e1b31'); g.fillStyle = bg; g.fillRect(0, 0, CW, PIC);   // (19. 12., točka 6: 3D dark as on the plan, zaslon-*.webp)
@@ -238,7 +254,8 @@
       if (i) { for (let n = -12; n <= 12; n++) { g.moveTo(CW / 2 + n * 74, 0); g.lineTo(CW / 2 + n * 92, PIC); } for (let n = 0; n < 9; n++) { const Y = 14 + (PIC - 14) * Math.pow(n / 8, 1.12); g.moveTo(0, Y); g.lineTo(CW, Y); } }
       else { const hz = 150; for (let n = -14; n <= 14; n++) { g.moveTo(CW / 2 + n * 60, hz); g.lineTo(CW / 2 + n * 330, PIC); } for (let n = 0; n < 9; n++) { const Y = hz + (PIC - hz) * Math.pow(n / 8, 1.8); g.moveTo(0, Y); g.lineTo(CW, Y); } }
       g.stroke();
-      const GREEN = '#7dff3a', ws = c.wheels || [];
+      const GREEN = '#7dff3a', ws = c.wheels || [], SU = i && !k ? 1.16 : 1;
+      if (SU !== 1) { g.save(); g.translate(CW / 2, 4); g.scale(SU, SU); g.translate(-CW / 2, 0); }   // (19. 12., »Desni zaslon kot na planu«: its underbody bigger)
       const ring = (w, col, a) => { if (!w.ring) return; g.save(); g.shadowColor = col; g.shadowBlur = 26; g.strokeStyle = col; g.fillStyle = col; g.lineJoin = 'round';
         const path = (m) => { g.beginPath(); w.ring.forEach((q, n) => { const X = w.x + (q[0] - w.x) * m, Y = w.y + (q[1] - w.y) * m; n ? g.lineTo(X, Y) : g.moveTo(X, Y); }); g.closePath(); };
         g.globalAlpha = a * (k ? 0.16 : 0.3); path(1.5); g.fill(); g.globalAlpha = a; g.lineWidth = k ? 9 : 12; path(1.5); g.stroke(); g.lineWidth = 4; g.globalAlpha = a * 0.8; path(1.1); g.stroke(); g.restore(); };
@@ -281,6 +298,7 @@
           g.stroke(); }
         g.restore();
       }
+      if (SU !== 1) { g.restore(); tyreTag(g, c, ws, ox, SU, GREEN); }
       // (the picture's own 3D mark stays; the lower edge runs into the picture's ground)
       g.globalCompositeOperation = 'destination-out'; const fd = g.createLinearGradient(0, PIC - 8, 0, PIC); fd.addColorStop(0, 'rgba(0,0,0,0)'); fd.addColorStop(1, 'rgba(0,0,0,1)'); g.fillStyle = fd; g.fillRect(0, PIC - 8, CW, 8);
       if (!i && k) { const bx = 1498, by = 67, rg = g.createRadialGradient(bx, by, 60, bx, by, 110); rg.addColorStop(0, 'rgba(0,0,0,1)'); rg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = rg; g.fillRect(bx - 110, 0, 220, by + 110); }
