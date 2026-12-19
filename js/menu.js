@@ -1708,9 +1708,11 @@
      OPEN ROADS (17. 12., maketa »Kariera open roads«): the hut in 3D, the mountain road's icon, its six cups' pictures, World last */
   const KV = 'assets/menu/kariera/', KV_CUP = { 'k-asia': 'asia', 'k-america': 'america', 'k-europe': 'europe', 'k-world': 'world', 'k-electric': 'electric',
     'o-europe': 'o-europe', 'o-asia': 'o-asia', 'o-oceania': 'o-oceania', 'o-america': 'o-americas', 'o-africa': 'o-africa', 'o-world': 'o-world' };
-  // the card's car (19. 12., the user: on every card the car it is raced in): the menu's picture of the player's car, else the garage's; none: no picture
-  const kvAvto = () => { const m = G.car && G.car(); if (!m) return null; const k = m.id;
-    const src = KV_IMG.has(k) ? KV + 'avti/' + k + '.webp' : HAS_CAR_IMG.includes(m.id) ? carImg(m, m.color) : ''; return src ? { src, name: m.name } : null; };
+  // the card's car (19. 12., the user: every card its own car): a class's event one of its class, the rest by the event's place in the list
+  // over the menu's pictures (a class each in turn); two cards side by side never the same car, the same every time the sheet opens
+  const kvAvti = (L) => { let p = ''; return L.map((e, i) => { const A = KCLS_AVTI[e.cat] || [], B = A.length ? A : KV_POOL;
+    let c = B[i % B.length]; for (let j = 1; c === p; j++) { const D = A.length > j ? A : KV_POOL; c = D[(i + j) % D.length]; }
+    return (p = c); }); }, KVA = new WeakMap();
   const kvMax = (e) => e.kind === 'pokal' ? (e.id === 'k-world' || e.id === 'o-world' ? 20 : 10) : 3;   // (19. 12., the user: a cup's 10 ★ to win, World 20, as KROG_ZV)
   const kvZv = (e) => Math.min(kvMax(e), Math.round((e.zvezdice || 0) / (e.max || 1) * kvMax(e)));
   const KVG = '<defs><linearGradient id="kvg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset="1" stop-color="#f0a400"/></linearGradient></defs>';
@@ -1728,7 +1730,7 @@
     ei: '<svg viewBox="0 0 32 32" aria-hidden="true"><g fill="#1a1300"><path d="M6 4h3v25H6z"/><path d="M9 5h18l-3 6 3 6H9z" opacity=".35"/><path d="M9 5h4.5v4H9zM18 5h4.5v4H18zM13.5 9H18v4h-4.5zM22.5 9H26l-1 4h-2.5zM9 13h4.5v4H9zM18 13h4.5v4H18z"/></g></svg>',
   };
   const KV_AVTI = ['muscle', 'kaze', 'pico', 'rally', 'sokol', 'vortex', 'jastreb', 'lev', 'ev', 'miska', 'blisk', 'zmaj'];
-  const KV_IMG = new Set(KV_AVTI.concat(...Object.values(KCLS_AVTI)));
+  const KV_POOL = [0, 1, 2, 3].flatMap(j => Object.values(KCLS_AVTI).map(a => a[j]).filter(Boolean));   // (all 33 pictures, the classes interleaved)
   const kvKm = (x) => (Math.round(x * 100) / 100).toFixed(2).replace(/\.?0+$/, '').replace('.', ',');
   function kvVr(e) {   // (the weather in Slovenian, as the mock-up)
     const v = [...new Set(e.dirke.map(d => d.vreme).filter(Boolean))];
@@ -1737,14 +1739,14 @@
   }
   // (19. 12., the user: a cup's stars are drawn too, won gold, the rest grey; World's 20 in two rows of 10)
   const kvSt = (z, m) => '<span class="kv-st' + (m > 3 ? ' m' + (m > 10 ? ' m2' : '') : '') + '">' + Array.from({ length: m }, (_, i) => '<i' + (i < z ? ' class="on"' : '') + '>★</i>').join('') + '</span>';
-  function kvCard(e) {
+  function kvCard(e, i, L) {
     const cup = e.kind === 'pokal', tt = e.vrsta === 'tt', d0 = e.dirke[0], lk = e.stanje === 'zaklenjen', t = kkTr(d0.track), g = e.gumb || {};
     const C = [...new Set(e.tracks.map(id => kkTr(id).country).filter(Boolean))];
     const fl = C.slice(0, 5).map(c => { const u = flagUrl(c); return u ? '<i class="kv-fl"><img src="' + u + '" alt=""></i>' : ''; }).join('') + (C.length > 5 ? '<i class="kv-more">+' + (C.length - 5) + '</i>' : '');
     const art = KV + (cup ? 'pokali/' + (KV_CUP[e.id] || 'world') : 'proge/' + d0.track) + '.webp';
     // (19. 12., the user: option 1 for every card, maketa c1/r1: dark left with flags and a car, the corner fading in on the right, cars per event in a pill)
     const ct = e.tracks.map(trackById).find(hasCorner), bg = ct ? 'assets/maps/corner-' + ct.id + '.webp' : art;
-    const car = kvAvto(), cimg = car ? '<span class="kv-cars"><span class="kcar kv-own"><img src="' + car.src + '" alt="' + esc(car.name) + '" loading="lazy"></span></span>' : '';   // (19. 12.: the car the race is driven in: no event has its own, so the player's)
+    const car = L ? (KVA.get(L) || KVA.set(L, kvAvti(L)).get(L))[i] : '', cimg = car ? '<span class="kv-cars"><span class="kcar kv-own"><img src="' + KV + 'avti/' + car + '.webp" alt="" loading="lazy"></span></span>' : '';   // (19. 12.: every card its own car, kvAvti)
     const nav = cup ? 4 : tt ? 1 : 2, avt = '<span class="kv-avt">' + (nav === 1 ? '1 avto' : nav === 2 ? 'izberi 2 avta' : 'izberi 4 avte') + '</span>';
     const nm = cup ? esc(kkNm(e)) : esc(t.name) + (t.country ? ', ' + esc(t.country) : '');
     const lap = cup ? e.dirke.length + KVI.races : (tt ? 1 : d0.laps) + KVI.lap;
