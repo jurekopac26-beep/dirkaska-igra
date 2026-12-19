@@ -287,7 +287,7 @@ try {
       const [innerW, innerH] = await page.evaluate(() => [innerWidth, innerHeight]), xe = await page.evaluate(() => __garage.findOpt('zarometi', 'Bi-LED')), got = u1.S.cars.kozorog.parts.zarometi;
       T.check('P861 the head lamps\' drawer: a tray of four kinds, no tabs (Halogen ✓ imaš and fitted, Xenon 4.000, LED and Rally bought above: ✓ imaš), each with a picture; Xenon chosen: KUPI IN NAMESTI · 4.000; bought with the coins, fitted, kept with this car only; the tray out in 0,35 s (upright: at the foot, no tray, the user 18. 12.: »menu naj se vedno odpira spodaj«)',
         a.on && a.tabs === 0 && a.tiles.length === 4 && a.tiles.map(q => q.n).join() === 'Halogen,Xenon,LED,Rally' && /imaš/i.test(a.tiles[0].p) && a.tiles[0].sel && a.tiles[0].fit && /^4\.000/.test(a.tiles[1].p) && /imaš/i.test(a.tiles[2].p) && /imaš/i.test(a.tiles[3].p) && a.tiles.every(q => q.pic)
-        && (a.d4 ? /0\.35s/.test(a.tr) : a.bot && innerW <= innerH) && b.tiles[1].sel && !b.tiles[0].sel && /KUPI IN NAMESTI · 4\.000/.test(b.buy) && u0.S.money - u1.S.money === 4000 && !!got && got[0] === xe[0] && got[1] === xe[1] && /KONČANO/.test((await fitOf()).chip)
+        && (a.d4 ? /0\.35s/.test(a.tr) : a.bot) && b.tiles[1].sel && !b.tiles[0].sel && /KUPI IN NAMESTI · 4\.000/.test(b.buy) && u0.S.money - u1.S.money === 4000 && !!got && got[0] === xe[0] && got[1] === xe[1] && /KONČANO/.test((await fitOf()).chip)
         && c.tiles[1].fit && /imaš/i.test(c.tiles[1].p) && /NAMEŠČENO/.test(c.buy) && Object.keys(u1.S.cars).every(id => id === 'kozorog' || !(u1.S.cars[id].parts || {}).zarometi), JSON.stringify({ a, b: b.buy, c: c.tiles[1], paid: u0.S.money - u1.S.money, got, t: r.t }));
       T.check('P861 the other three drawers: four kinds each, the car\'s own first (✓ imaš), three to buy by their prices',
         /^Brez ✓ imaš\|Enobarvna 2\.000[^|]*\|Barvna RGB 4\.000[^|]*\|Tekoča mavrica 6\.000/i.test(others[0]) && /^Žarnice ✓ imaš\|LED 3\.000[^|]*\|LED-trak 6\.000[^|]*\|OLED 9\.000/i.test(others[1]) && /^Oranžne žarnice ✓ imaš\|Prozorni 1\.500[^|]*\|LED 3\.000[^|]*\|Tekoči 5\.000/i.test(others[2]), JSON.stringify(others)); }
@@ -397,6 +397,15 @@ try {
     const u2 = await ui();
     T.check('↺ SERIJSKO: the stock turbo back, free; the engine\'s level 0 again (the exhaust alone +1,5 %)', u2.S.money === u.S.money && !u2.S.cars.muscle.parts.turbo && u2.info.upg.motor === 0, JSON.stringify({ money: u2.S.money, upg: u2.info.upg }));
     // the tyres on the regal: on offer (the old price struck out), the PREMIUM tab's prices with the offer; bought: the car up on the lift
+    { const c0 = await page.evaluate(() => Garage3D.camera.position.toArray()); await tap('rgl:SNOW'); for (let i = 0; i < 8; i++) await page.evaluate(() => __garage.advance(0.25));
+      const s7 = await page.evaluate(c0 => ({ mv: Garage3D.camera.position.distanceTo(new THREE.Vector3(...c0)), car: !!(Garage3D._dbg.dimOnly && Garage3D._dbg.dimOnly.q), out: Garage3D._dbg.wheelsOut, menu: __garage.menu && __garage.menu.el }), c0);
+      T.check('#1766 7: the tyres tapped on the regal: their menu, the camera where it was, the car not lit, the wheels not out (only the shelf\'s things lit in the veil, as on main)',
+        s7.menu === 'gume' && s7.mv < 0.02 && !s7.car && s7.out.every(v => v < 0.01), JSON.stringify(s7));
+      await page.evaluate(() => __garage.closeMenu()); await run(); }
+    // (#1766 15: a part's preview on the car (the wide body): its shapes lit over it in light blue, pulsing, gone with the menu)
+    { const p0 = await page.evaluate(() => { __garage.openMenu({ el: 'aero', key: 'drw:aero', sel: __garage.findOpt('aero', 'Wide body') }); return Garage3D.previewing; }); await run();
+      const p1 = await page.evaluate(() => Garage3D.pvLit); await page.evaluate(() => __garage.closeMenu()); await run(); const p2 = await page.evaluate(() => ({ l: Garage3D.pvLit, pv: Garage3D.previewing }));
+      T.check('#1766 15: the wide body previewed: lit on the car (pulsing, then in its own look); the menu shut: the light and the preview gone', p0 && p1.n > 0 && p1.t > 0 && p2.l.n === 0 && !p2.pv, JSON.stringify({ p0, p1, p2 })); }
     await tap('rgl:SNOW'); const d4 = await menuDom();
     T.check('the tyres: the regal\'s on offer (Gorske 640 🪙 -> 510 🪙, Snežne 800 🪙 -> 640 🪙, struck out), the PREMIUM tab 400–640 🪙', d4.tabs[1][2] && d4.tabs[1][1] === '400–640 🪙' && d4.tiles[2].old && /510 🪙/.test(d4.tiles[2].p) && d4.tiles[3].old && /640 🪙/.test(d4.tiles[3].p) && d4.tiles[3].sel && /640 🪙/.test(d4.buy), JSON.stringify(d4));
     await tap('rgl:TRACK SLICK'); const d5 = await menuDom();
@@ -546,7 +555,23 @@ try {
       T.check('the door tapped: it opens (its angle over 0), the door alone bright (its ranges in the veil\'s mask, the body and the rest hidden behind it), the veil dark (0.8), the door\'s menu',
         dr.menu === 'vrata' && dr.open && dr.open.name === 'doorR' && dr.open.k > 0.5 && dr.dim && dr.d.k === 0 && dr.d.n > 0 && dr.d.lit.length > 0 && dr.d.lit.every(n => /^door/.test(n) || n === 'deli') && dr.d.lit.includes('doorR') && dr.d.body[0] === false && dr.d.body[1] === true && !dr.d.aero && !dr.d.wheels, JSON.stringify(dr));
       const fl = await hit(null);
-      T.check('a tap elsewhere: the door shut, no menu, no veil', !fl.menu && (!fl.open || fl.open.k < 0.05) && !fl.dim, JSON.stringify(fl));
+      T.check('a tap elsewhere: the door stays open (#1766, 19. 12.: shut only by its own tap), no menu, no veil', !fl.menu && fl.open && fl.open.name === 'doorR' && fl.open.k > 0.95 && !fl.dim, JSON.stringify(fl));
+      // (#1766 11, 19. 12.: the doors, the windows, the boot lid and the bonnet each on its own, any of them open together; each shut by its own tap)
+      { const all = () => page.evaluate(() => ({ o: Garage3D.openAll, w: Garage3D.winState }));
+        await hit({ key: 'car:door', part: 'doorL' }); await page.evaluate(() => __garage.closeMenu());
+        await page.evaluate(() => Garage3D.win('doorR')); for (let i = 0; i < 12; i++) await page.evaluate(() => __garage.advance(0.25));
+        await hit({ key: 'car:hood', part: 'hood' }); await hit(null);
+        await hit({ key: 'car:trunk', part: 'trunk' }); await page.evaluate(() => __garage.closeMenu()); await hit(null);
+        const c1 = await all();
+        const has = n => c1.o[n] > 0.95;
+        await hit({ key: 'car:door', part: 'doorR' }); const c2 = await all();
+        await hit({ key: 'car:hood', part: 'hood' }); const c3 = await all();
+        await hit({ key: 'car:door', part: 'doorL' }); if ('trunk' in c3.o) await hit({ key: 'car:trunk', part: 'trunk' }); const c4 = await all();
+        T.check('any combination open (#1766 11): both doors, the right window down, the bonnet and the boot lid together; each tap shuts only its own part; the window stays down',
+          has('doorL') && has('doorR') && has('hood') && (!('trunk' in c1.o) || has('trunk')) && (!c1.w || !('doorR' in c1.w) || c1.w.doorR > 0.5)
+          && !('doorR' in c2.o) && c2.o.doorL > 0.95 && c2.o.hood > 0.95 && !('hood' in c3.o) && c3.o.doorL > 0.95
+          && Object.keys(c4.o).length === 0 && (!c4.w || !('doorR' in c4.w) || c4.w.doorR > 0.5), JSON.stringify({ c1, c2, c3, c4 }));
+        await page.evaluate(() => Garage3D.win('doorR')); for (let i = 0; i < 12; i++) await page.evaluate(() => __garage.advance(0.25)); }
       const wg = await hit({ key: 'car:el', el: 'krilo' });
       T.check('the wing tapped: the wing alone bright (the body dark, no door, no wheel), the camera where it was (#1766: a part\'s tap moves it not), the wing\'s menu',
         wg.menu === 'krilo' && wg.dim && wg.d.k === 0 && wg.d.aero && wg.d.body[0] === false && wg.d.body[1] === true && !wg.d.wheels && !wg.d.lit.some(n => /^door/.test(n)) && wg.cam.mv < 0.02 && !wg.cam.on, JSON.stringify(wg));
@@ -616,7 +641,7 @@ try {
       const OUT = ['maska', 'celjusti', 'nalepke', 'zavore'];
       out.whole = G.drawers.els.every(e => { const b = G.box('drw:' + e), cx = b && b.x + b.w / 2; return b && b.y + b.h <= H && (OUT.includes(e) ? (W < 390 || cx < 0 || cx > W) : (cx > 0 && cx < W)); });
       for (const e of G.drawers.els) { const b = G.box('drw:' + e); __garage.onTap(b.x + b.w / 2, b.y + b.h / 2); fr(3); const m = __garage.menu, o = G.box('drw:' + e), k = G.drawers.k;
-        out.tap.push({ e, el: m && m.el, out: k[G.drawers.els.indexOf(e)] === 1 && k.filter(v => v > 0).length === 1, top: !mn.classList.contains('bot'), under: o.y >= mn.offsetTop + mn.offsetHeight, above: mn.classList.contains('bot') && o.y + o.h <= mn.offsetTop + 2, port: innerWidth <= innerHeight, on: o.y + o.h <= H, drop: Math.round(G.dropped),
+        out.tap.push({ e, el: m && m.el, out: k[G.drawers.els.indexOf(e)] === 1 && k.filter(v => v > 0).length === 1, top: !mn.classList.contains('bot'), under: o.y >= mn.offsetTop + mn.offsetHeight, above: mn.classList.contains('bot') && o.y + o.h <= mn.offsetTop + 2, port: true, on: o.y + o.h <= H, drop: Math.round(G.dropped),
           opts: __garage.DRAWER[e].length === 4 && __garage.DRAWER[e].every(n => !!__garage.findOpt(e, n)) });
         __garage.closeMenu(); fr(2); }
       out.back = G.drawers.k.every(v => v === 0) && G.dropped === 0; out.col = G.drawers.col === G.info.color; return out; });

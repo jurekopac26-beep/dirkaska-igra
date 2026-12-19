@@ -429,8 +429,8 @@
   // element. ce uporabnik klikne na haubo se odpre menu. ce uporabnik klikne karkoli drugega gre kamera nazaj na svojo startno pozicijo
   // in hauba se zapre.«: hoodView: the bonnet up and the camera over the bay with no menu; a part or the bonnet tapped: its menu)
   let hoodView = false;
-  function hoodOff() { if (!hoodView) return; hoodView = false; if (!menu) { G.openPart(null); G.bayCam(false); } }
-  function closeMenu() { hoodOff(); if (!menu) return; menu = null; G.openPart(null); G.bayCam(false); $('g-menu').classList.remove('on'); $('g-low').classList.remove('hide'); G.markOff(); G.ghostOff(); G.preview(null); G.drawer(null); G.drop(0); pvOff(); }
+  function hoodOff() { if (!hoodView) return; hoodView = false; if (!menu) G.bayCam(false); }   // (#1766, 19. 12.: the camera back, the bonnet stays up till tapped)
+  function closeMenu() { hoodOff(); if (!menu) return; menu = null; G.bayCam(false); $('g-menu').classList.remove('on'); $('g-low').classList.remove('hide'); G.markOff(); G.ghostOff(); G.preview(null); G.drawer(null); G.drop(0); pvOff(); }
   function drawMenu() {
     const m = menu, c = C(), el = m.el, box = $('g-menu'), en = Lang.cur === 'en';
     let html = '', buy = '', can = true, ok = false, note = '';
@@ -475,7 +475,8 @@
     box.innerHTML = html; void en;
     // the marks: the thing of the chosen tile blue (else the one tapped), the others of this menu orange; the new part seen on the car
     const kb = keyOfOpt(el, m.sel[0], m.sel[1], m.key) || m.key;
-    const wh = el === 'gume' || el === 'platisca', tc = !!m.car || wh;   // (the tyres and the rims, from the car or from a tile: all four wheels lit and 15 cm out (A4; the user 18. 12.))
+    const wh = el === 'gume' || el === 'platisca', tc = !!m.car || (wh && !m.rgl);   // (#1766 7, 19. 12.: the tyres off the regal: only the shelf's things lit, as on main; the car and the camera as they were)
+      // (the tyres and the rims, from the car or from a tile: all four wheels lit and 15 cm out (A4; the user 18. 12.))
     G.mark(kb, keysOf(el), tc, tc ? { el: wh ? 'platisca' : el, part: wh ? null : m.lit || m.part || null, out: wh, win: el === 'zatemnitev' && !!m.lit } : null);   // (A, pregled 15. 12.: vsak del na avtu sam svetel (luč, šipa, ogledalo); del brez svojega dela mreže (barva): ves avto   // (only that part bright, 15. 12.)   // (the car bright in the veil only when it was tapped)
     G.drawer(kb && kb.startsWith('drw:') ? el : null);   // (the chosen part's drawer out)
     pvOn(el, m.sel, !!D4[el] && m.stk);   // (the chosen option of a part on the car at once, before it is bought: decision 9, 14. 12. 2026)
@@ -488,7 +489,7 @@
     box.classList.remove('bot', 'd4'); box.style.bottom = ''; const onCar = !!m.car || el === 'gume' || el === 'platisca', b = onCar ? G.box('car') : kb && G.box(kb), top = box.offsetTop, h = box.offsetHeight || 330, dw = !onCar && !!kb && kb.startsWith('drw:') && G.drawerBox(kb.slice(4));
     let drop = 0; if (dw) { const need = Math.ceil(top + h + 8 - dw.y); if (need > 0 && dw.y + dw.h + need <= $('g-stage').clientHeight - 4) drop = need; }
     // (P861: a light drawer's menu its tray: out of the drawer, its foot on the drawer's top, when it fits under the page's head)
-    const port = innerWidth <= innerHeight;   // (user 18. 12. 2026: »menu naj se vedno odpira spodaj« – upright, every menu at the foot, no drop, no tray)
+    const port = true;   // (user 18. 12. 2026: »menu naj se vedno odpira spodaj«; #1766 8, 19. 12.: lying too, every menu at the foot, no drop, no tray (a panel's small at the bottom right))
     if (port) drop = 0;
     const d4 = !port && !!D4[el] && !!dw && dw.y - h - 4 > 60; box.classList.toggle('d4', d4); box.style.bottom = d4 ? Math.round($('g-stage').clientHeight - dw.y + 4) + 'px' : ''; if (d4) drop = 0;
     G.drop(drop); box.classList.toggle('bot', port || (!d4 && !dw && !!b && b.y < top + h + 8 && b.y + b.h > top));   // (measured where it stands at the top)
@@ -509,7 +510,7 @@
     const k = S.car + ':' + JSON.stringify(toDeli(P)); if (k === pvK) return;
     if (JSON.stringify(toDeli(P)) === JSON.stringify(toDeli(c.parts))) { pvOff(); return; }
     const sp = spec(S.car); sp.upg = levels(P); sp.deli = toDeli(P);
-    if (G.partsPreview(sp)) { pvK = k; if (menu && menu.panel && menu.part) G.openPart(menu.part); }
+    if (G.partsPreview(sp, el)) { pvK = k; if (menu && menu.panel && menu.part) G.openPart(menu.part); }
   }
   function pvOff() { if (pvK == null) return; pvK = null; G.partsPreview(null); }
   function tile(t, j) { if (!menu) return; if (D4[menu.el]) menu.stk = j < 0; if (j >= 0) menu.sel = [t, j]; drawMenu(); }
@@ -634,8 +635,11 @@
     // (a head lamp on the car (Kolibri, 15. 12.: each lamp on its own): the first tap lights it and opens the lamps' menu, the second puts
     // it out and closes the menu, a third lights it again; kept for the car till another comes, Garage3D.lamp)
     if (h.lamp != null && G.lamp) { const on = !G.lampT(h.lamp); for (const i of [0, 1]) G.lamp(i, on); if (!on) { closeMenu(); return; } }   // (#1766, 19. 12.: a tap on either lamp lights or puts out both at once)
+    // (#1766, 19. 12.: the doors, the boot lid and the bonnet each on its own, any of them open at once; an open one stays open whatever
+    // else is tapped (a menu shut, back), it shuts only when tapped itself; the camera home again)
+    if ((h.key === 'car:hood' || h.key === 'car:door' || h.key === 'car:trunk') && h.part && G.isOpen && G.isOpen(h.part)) { G.openPart(h.part, false); closeMenu(); G.bayCam(false); hoodView = false; return; }
     if (h.key === 'car:hood' && h.part === 'hood' && !hoodView && !(menu && menu.part === 'hood')) {   // (N20: the bonnet up, the camera over the bay, no menu)
-      closeMenu(); G.markOff(); if (G.openPart('hood') && G.bayCam(true)) { hoodView = true; return; } G.openPart(null); }
+      closeMenu(); G.markOff(); if (G.openPart('hood') && G.bayCam(true)) { hoodView = true; return; } G.openPart('hood', false); }
     let m = null;
     if (h.kind === 'mq') { const id = cabinet()[h.i]; closeMenu(); if (id) pickCar(id); return; }   // (a maquette: its car onto the table)
     if (h.lamp != null && EL.zarometi) m = { el: 'zarometi', key: null, car: true };   // (a lit head lamp: the lamps' menu, not the paint (Kolibri, A1, 15. 12.))
@@ -645,12 +649,12 @@
     else if (h.key === 'car:el' && EL[h.el]) m = { el: h.el, key: null, car: true, part: h.part || null, panel: !!h.part };   // (a part on the car the shop sells: its menu; under the open bonnet the bay's (the bonnet stays up, its menu at the foot as the bonnet's); garaza-klik-deli, 24. 11.)
     else if (h.key === 'car:win' && EL.zatemnitev) { G.win(h.part); m = { el: 'zatemnitev', key: null, car: true, lit: h.part || null }; }   // (a door's window: down if up, up if down; the windows' menu, A2 #382 15. 12.)
     else if (h.key === 'car:wheel') { if (menu && menu.car && menu.el === 'gume') { closeMenu(); return; } m = { el: 'gume', key: null, car: true }; }   // (the tyres again: their menu closed, the wheels back in; A4, 15. 12.)
-    else if (h.key === 'car:hood' || h.key === 'car:door' || h.key === 'car:trunk') { if (menu && menu.car && menu.panel && menu.part && menu.part === h.part && menu.el === { 'car:hood': 'hauba', 'car:door': 'vrata', 'car:trunk': 'prtljaznik' }[h.key]) { closeMenu(); return; } m = { el: { 'car:hood': 'hauba', 'car:door': 'vrata', 'car:trunk': 'prtljaznik' }[h.key], key: null, car: true, part: h.part || null, panel: true }; }   // (the panel opens on its hinge, a car with a kit; garaza-klik-deli-izbira, 23. 11.)   // (the same panel again: shut, its menu closed; A3, 15. 12.)
+    else if (h.key === 'car:hood' || h.key === 'car:door' || h.key === 'car:trunk') { m = { el: { 'car:hood': 'hauba', 'car:door': 'vrata', 'car:trunk': 'prtljaznik' }[h.key], key: null, car: true, part: h.part || null, panel: true }; }   // (the panel opens on its hinge, a car with a kit; garaza-klik-deli-izbira, 23. 11.)   // (the same panel again: shut, its menu closed; A3, 15. 12.)
     else if (h.name && sold(h.name)) { const [el, en] = REGAL[h.name]; m = { el, key: h.key, sel: findOpt(el, en), rgl: true }; }   // (rgl: a shelf's part opens its menu as on main, user 18. 12. 2026)
     if (!m) { closeMenu(); return; }
     if (!m.rgl && !shows(m.el)) { closeMenu(); toast(tr('{0} tega dela nima.', M().name)); return; }   // (a shelf's or a drawer's part the car does not draw: no menu, a word why)
     if (m.sel) m.tab = m.sel[0];
-    G.markOff(); G.ghostOff(); menu = null; G.openPart(null); openMenu(m);
+    G.markOff(); G.ghostOff(); menu = null; openMenu(m);
     if (menu && m.part) G.openPart(m.part);
     G.bayCam(!!(menu && m.part === 'hood'));   // (#1766: a part's tap leaves the camera where it is; only the bonnet (and the lift) move it; tyres and wing no longer)
     hoodView = !!(menu && m.part === 'hood');   // (into the bay with the bonnet up, home again otherwise)

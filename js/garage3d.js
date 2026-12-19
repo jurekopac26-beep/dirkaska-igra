@@ -845,6 +845,28 @@ const Garage3D = (function () {
     for (const z of [-3.2, 0.6, 4.4, 8.0]) C(DX - 0.012, DX + 0.012, DY + DR, h, z - 0.02, z + 0.02, [0.3, 0.31, 0.34], 'td');   // (its straps)
     for (const [x, z, ax] of FIX) { const lx = ax ? 0.7 : 0.11, lz = ax ? 0.11 : 0.7; C(x - lx, x + lx, 4.3, 4.37, z - lz, z + lz, [0.16, 0.17, 0.19], 't');   // (a lamp's housing and its two wires)
       for (const e of [-0.55, 0.55]) C(x + (ax ? e : 0) - 0.004, x + (ax ? e : 0) + 0.004, 4.37, h, z + (ax ? 0 : e) - 0.004, z + (ax ? 0 : e) + 0.004, CND, 'td'); }
+    // (#1766 point 4, 19. 12. 2026: the same ceiling, more detailed, as seen from under the car on the lift: the deck sheets' end laps, a
+    // cleat with two bolts where each purlin sits on a rafter, the rafters' web stiffeners, the purlins' sag rods mid-bay, the roof's X
+    // bracing (round rods) in the outer bays, a conduit along each row of linear lamps with a junction box at each)
+    { const PUR = [-3.25, -1, 1.25, 3.5, 5.75, 8], STF = [0.42, 0.45, 0.5], BLT = [0.3, 0.31, 0.34], LAP = [0.44, 0.47, 0.52];
+      for (const zl of [z0 + (z1 - z0) / 3, z0 + 2 * (z1 - z0) / 3]) C(x0, x1, h - 0.004, h - 0.001, zl - 0.05, zl + 0.05, LAP, 'tab');   // (the sheets' end laps)
+      for (const xc of COLS.backFront) {
+        for (const zc of PUR) { C(xc + 0.12, xc + 0.2, h - 0.2, h - 0.16, zc - 0.002, zc + 0.006, STF, 't');   // (the cleat, the purlin bolted to it)
+          for (const y of [h - 0.19, h - 0.17]) C(xc + 0.17, xc + 0.19, y - 0.007, y + 0.007, zc - 0.012, zc - 0.002, BLT, 'B'); }
+        for (let i = 1; i + 1 < ZS.length; i++) { const z = ZS[i], y = yb(z);   // (a stiffener each side of the web, flange to flange)
+          for (const e of [-1, 1]) C(Math.min(xc + e * 0.006, xc + e * 0.11), Math.max(xc + e * 0.006, xc + e * 0.11), y + 0.02, h - 0.004, z - 0.005, z + 0.005, STF, 't'); } }
+      for (const zc of PUR) for (let x = x0 + 0.15; x < x1 - 0.1; x += 0.3) C(x - 0.012, x + 0.012, h - 0.163, h - 0.16, zc + 0.018, zc + 0.042, [0.72, 0.74, 0.78], 'aAbBt');   // (the deck's screws through the purlin's flange, a row under each)
+      for (const zc of PUR) C(x0, x1, h - 0.162, h - 0.15, zc + 0.058, zc + 0.062, [0.6, 0.63, 0.68], 'aAt');   // (the flange's lip, catching the light)
+      const XS = [x0, ...COLS.backFront, x1];
+      for (let i = 0; i + 1 < XS.length; i++) { const xm = (XS[i] + XS[i + 1]) / 2;   // (the sag rods, purlin to purlin)
+        for (let j = 0; j + 1 < PUR.length; j++) C(xm - 0.006, xm + 0.006, h - 0.09, h - 0.078, PUR[j] + 0.06, PUR[j + 1], CND, 'ab'); }
+      const rod = (xa, za, xb, zb, y, r) => { const L = Math.hypot(xb - xa, zb - za), c = (xb - xa) / L, s = (zb - za) / L, mx = (xa + xb) / 2, mz = (za + zb) / 2;
+        lbox((a, yy, b) => [mx + a * c - b * s, yy, mz + a * s + b * c], -L / 2, L / 2, y - r, y + r, -r, r, CND, null, 'aA', cg); };
+      for (const [xa, xb] of [[x0 + 0.3, COLS.backFront[0] - 0.15], [COLS.backFront[1] + 0.15, x1 - 0.3]]) for (const [za, zb] of [[PUR[0], PUR[2]], [PUR[3], PUR[5]]]) {
+        rod(xa, za, xb, zb, h - 0.2, 0.01); rod(xa, zb, xb, za, h - 0.22, 0.01); }
+      const CDT = [0.56, 0.58, 0.62];
+      for (const zr of [-3.9, 6.2]) { C(-6.5, 6.5, h - 0.06, h - 0.04, zr + 0.2, zr + 0.22, CDT, 'aA');   // (the conduit along the row, a box over each lamp, its drop)
+        for (const x of [-6.5, -2.2, 2.2, 6.5]) { C(x - 0.06, x + 0.06, h - 0.1, h - 0.03, zr + 0.15, zr + 0.27, [0.48, 0.5, 0.54], 't'); C(x - 0.008, x + 0.008, 4.37, h - 0.1, zr + 0.2, zr + 0.216, CDT, 'td'); } } }
     { const lt = (x, z) => { let l = 0.22 + 0.55 * Math.exp(-(x * x / 14 + z * z / 7));   // (the light at a point of the ceiling)
         for (const [fx, fz] of FIX) l += 0.3 * Math.exp(-((x - fx) * (x - fx) + (z - fz) * (z - fz)) / 2.5);
         for (const [zw, xs, s] of [[z0, BACKW, 1], [z1, FRONTW, -1]]) { let wx = 0; for (const c of xs) wx = Math.max(wx, 1 - smooth(WW / 2 - 0.3, WW / 2 + 0.5, Math.abs(x - c))); l += 0.25 * Math.exp(-Math.max(0, (z - zw) * s) / 0.9) * wx; }
@@ -4688,7 +4710,7 @@ const Garage3D = (function () {
     // mask each is a whole square, white to its corners, and that much floor round the car stayed bright in the veil)
     DIM.n = only ? only.length : 0; const hood = !!(only && DIM.only.part === 'hood');
     if (only && !hood && !DIM.only.out) partsLit(only);   // (the part white-lit, no outline; the bay under the bonnet as before: its parts in their colours' outlines; the tyres: wheelsLit)
-    if (POST.comp) { const U = POST.comp.uniforms, q = DIM.only, hc = only && q && q.part === 'hood' && BAY.col[q.el]; const wo = !!(only && q && q.out); U.uOut.value = hood || hi || wo ? 1 : 0; if (wo) U.uOutC.value.setRGB(1.35, 1.35, 1.35); else if (hc) U.uOutC.value.setHex(hc).multiplyScalar(1.15); else U.uOutC.value.setRGB(0.25, 0.85, 1.15); }   // (N22: the part's outline; a part of the bay in its own colour)
+    if (POST.comp) { const U = POST.comp.uniforms, q = DIM.only, hc = only && q && q.part === 'hood' && BAY.col[q.el]; const wo = !!(only && q && q.out); U.uOut.value = hood || hi ? 1 : 0;   /* (#1766 14, 19. 12.: the tyres tapped: lit, no outline round them) */ if (wo) U.uOutC.value.setRGB(1.35, 1.35, 1.35); else if (hc) U.uOutC.value.setHex(hc).multiplyScalar(1.15); else U.uOutC.value.setRGB(0.25, 0.85, 1.15); }   // (N22: the part's outline; a part of the bay in its own colour)
     if (POST.comp) POST.comp.uniforms.uDim.value = on ? (only ? DIM.kOnly : DIM.k) : 0;   // (user 18. 12. 2026: okolica se ne zatemni, samo element se osvetli: k = kOnly = 0, the mask still draws the outline)
   }
   function dimMask() {
@@ -4740,6 +4762,7 @@ const Garage3D = (function () {
       const lh = liftRay(x, y), ch = hit && hit.distance < bd - 0.3;   // (N18, user 15. 12. 2026: a tap anywhere on the lift (its column, its arms), not on its plate only)
       if (lh != null && lh < bd - 0.05 && !(best && best.bay != null) && !(hit && hit.distance < lh)) return { key: 'lift', kind: 'lift' };   // (a shelf's part is never taken by the lift before it, user 18. 12. 2026)
       if (ch) { const r0 = carHit(cv, hit, x, y); return r0.key === 'car:body' ? spotAt(cv, x, y) || hoodNear(cv, x, y) || r0 : r0; }
+      if (!ch) { const wd = winBox(cv, _rc.ray, Math.min(hit ? hit.distance : 1e3, bd - 0.3)); if (wd) return { key: 'car:win', kind: 'car', part: wd }; }   // (#1766 point 10: a lowered window seen through its empty frame (nothing of the car behind it): still that window's, to close it)
       if (!best) { const sp = spotAt(cv, x, y); if (sp) return sp; } }
     return best ? { key: best.key, kind: best.kind, name: best.name, i: best.i, hex: best.hex, el: best.el } : null; }
   // (N2, the user 15. 12. 2026, »vsak zamenljiv del je klikljiv na avtu, na vseh avtih«: what of the car the ray met)
@@ -6500,12 +6523,29 @@ const Garage3D = (function () {
   // a part's preview (decision 9, 14. 12. 2026): the chosen option on the car at once, before it is bought (the car built anew with it,
   // in the old one's place as it stands, no show); the car as it is back at once with null; refused (false) while a show plays
   const PP = { real: null };
-  function partsPreview(spec) {
-    const cv = cur; if (!cv || busy) return false; previewOff();
+  function partsPreview(spec, el) {
+    const cv = cur; if (!cv || busy) return false; previewOff(); pvLit(null);
     if (!spec) { if (!PP.real) return true; spec = PP.real; PP.real = null; } else if (!PP.real) PP.real = cv.spec;
+    const kept = OPN.cv === cv ? Object.keys(OPN.P).map(n => [n, OPN.P[n].k, OPN.P[n].to]) : [];   // (#1766 12, 19. 12.: what stands open stays open on the car built anew)
     const nw = makeCar(spec); tt.add(nw.root); fitSwap(cv, nw, true); shadowDirty = 2;
+    if (kept.length) { openShut(); for (const [n, k, to] of kept) if (openPart(n)) { const Q = OPN.P[n]; Q.k = k; Q.to = to; const e = k * k * (3 - 2 * k), deg = n === 'hood' || n === 'trunk' || n === 'tailgate' ? 55 : 60; Q.L.set(e * deg * Math.PI / 180);
+      if (n === 'hood' && BAY.g) BAY.g.traverse(m => { if (m.isMesh) m.visible = k > 0.5; }); } openRange(); }
     if (DIM.on) { dimSet(false); dimSet(true); }   // (the veil's bright part on the new car)
+    if (PP.real && el && !(DIM.on && DIM.lit && DIM.only)) pvLit(el);
     return true;
+  }
+  // (#1766 point 15, 19. 12.: the previewed part (e.g. the wide body) was hard to see on the car, white on a white car: the same shapes
+  // once more over it in the menus' light blue, pulsing three times (1,1 s) and gone, the part then in its own look; the main camera only)
+  const PVL = { over: [], t: 9, mat: null, T: 3.3, k: 0.6 };
+  function pvStep(dt) { if (!PVL.over.length || PVL.t >= PVL.T) return; PVL.t = Math.min(PVL.T, PVL.t + dt); PVL.mat.opacity = PVL.k * (0.5 - 0.5 * Math.cos(PVL.t / PVL.T * 6 * Math.PI)); }
+  function pvLit(el) {
+    for (const o of PVL.over) { if (o.parent) o.parent.remove(o); if (o.userData.pvOwn) o.geometry.dispose(); } PVL.over = []; if (!el || !cur) return;
+    const n0 = DIM.own.length, P = cur.parts || {}, list = litOnly(cur, { el }) || (P[el] ? [P[el]].concat(P[el].userData.extra || []) : null), made = DIM.own.splice(n0); if (!list) return;   // (a part drawn as its own group (the Muscle's wide body): that group)
+    if (!PVL.mat) { PVL.mat = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.3, 0.8, 1.0), toneMapped: false, fog: false, transparent: true, opacity: 0, depthWrite: false, depthFunc: THREE.LessEqualDepth, side: THREE.DoubleSide }); PVL.mat.userData.own = true; }
+    const M = PVL.mat; PVL.t = 0; M.opacity = 0;
+    const lit = (l) => { l.renderOrder = 1e6; l.frustumCulled = false; l.castShadow = false; l.raycast = () => {}; l.userData.lit = true; mainOnly(l); PVL.over.push(l); };
+    for (const g of list) { if (made.includes(g)) { g.material = M; g.userData.pvOwn = true; lit(g); }
+      else g.traverse(o => { if (o.isMesh && o.visible && (o.layers.mask & 1) && !o.userData.lit && !o.userData.floor) { const l = new THREE.Mesh(o.geometry, M); o.add(l); lit(l); } }); }
   }
 
 
@@ -7152,7 +7192,7 @@ const Garage3D = (function () {
     const pa = G.attributes.position.array, na = G.attributes.normal.array, PT = Core.partsOf(cv.M), VK = v.kit || {}, E = VK.E, dead = VK.dead || {};
     const rs = [R.o, R.i]; for (const n in U.ranges) if (PT[n] && PT[n].on === 'hood' && !dead[n]) { const Q = U.ranges[n]; rs.push(Q.o, Q.i); }
     // (the bonnet's own as the car was built: kept on its geometry (one the showroom keeps is shared by its cars), put back on each set)
-    let C = U.__lid; if (!C) { C = U.__lid = { rs: rs.map(r => [r[0], r[1], pa.slice(r[0] * 3, r[1] * 3), na.slice(r[0] * 3, r[1] * 3)]), dr: G.drawRange.count }; }
+    let C = U.__lid; if (!C) { C = U.__lid = { rs: rs.map(r => [r[0], r[1], pa.slice(r[0] * 3, r[1] * 3), na.slice(r[0] * 3, r[1] * 3)]), dr: U.__dr0 || (U.__dr0 = G.drawRange.count) }; }
     const back = () => { for (const [a, , P, N] of C.rs) { pa.set(P, a * 3); na.set(N, a * 3); } };
     back();
     let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9, y0 = 1e9; const N = [0, 0, 0], no = R.o[1] - R.o[0];
@@ -7248,8 +7288,8 @@ const Garage3D = (function () {
     if (!U || !U.kit || !R || !(R.o[1] > R.o[0]) || G.index || !G.attributes.normal) return null;
     const pa = G.attributes.position.array, na = G.attributes.normal.array, PT = typeof Core !== 'undefined' && Core.partsOf ? Core.partsOf(cv.M) : {}, VK = v.kit || {}, E = VK.E, dead = VK.dead || {};
     const rs = [R.o]; if (R.i && R.i[1] > R.i[0]) rs.push(R.i); for (const n in U.ranges) if (PT[n] && PT[n].on === name && !dead[n]) { const Q = U.ranges[n]; rs.push(Q.o); if (Q.i) rs.push(Q.i); }
-    const H = U.__hg || (U.__hg = {}); let C = H[name]; if (!C) C = H[name] = { rs: rs.map(r => [r[0], r[1], pa.slice(r[0] * 3, r[1] * 3), na.slice(r[0] * 3, r[1] * 3)]), dr: G.drawRange.count };
-    const back = () => { for (const [a, , P, N] of C.rs) { pa.set(P, a * 3); na.set(N, a * 3); } };
+    const H = U.__hg || (U.__hg = {}); let C = H[name]; if (!C) C = H[name] = { rs: rs.map(r => [r[0], r[1], pa.slice(r[0] * 3, r[1] * 3), na.slice(r[0] * 3, r[1] * 3)]), dr: U.__dr0 || (U.__dr0 = G.drawRange.count) };
+    const back = () => { for (const [a, , P, N] of C.rs) { pa.set(P, a * 3); na.set(N, a * 3); } winIn(cv, name, pa); };   // (#1766: a door's window as it stands, lowered or up, turns with it)
     back();
     let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, z0 = 1e9, z1 = -1e9, cz = 0; const N = [0, 0, 0], no = R.o[1] - R.o[0];
     for (let i = R.o[0]; i < R.o[1]; i++) { const px = pa[i * 3], py = pa[i * 3 + 1], pz = pa[i * 3 + 2]; if (px < x0) x0 = px; if (px > x1) x1 = px; if (py < y0) y0 = py; if (py > y1) y1 = py; if (pz < z0) z0 = pz; if (pz > z1) z1 = pz;
@@ -7277,16 +7317,22 @@ const Garage3D = (function () {
       close() { L.set(0); } };
     return L;
   }
-  // (the open one: its part, its hinge, how far (0..1) and where it goes; ~0.4 s each way, eased; a lid ~55 degrees, a door ~60)
-  const OPN = { cv: null, name: null, L: null, k: 0, to: 0 };
-  function openPart(name) {
-    if (!name) { OPN.to = 0; return false; }
-    if (OPN.L && OPN.cv === cur && OPN.name === name) { OPN.to = 1; return true; }
-    openShut(); winReset();   // (the windows up first: the door's glass turns with it as built)
+  // (the open ones (#1766, 19. 12.: the doors, the windows, the boot lid and the bonnet each on its own, any of them at once; a part
+  // shuts only when tapped again, garage.js onTap): each its hinge, how far (0..1) and where it goes; ~0.4 s each way, eased; a lid ~55 degrees, a door ~60)
+  const OPN = { cv: null, P: {} };
+  const opnHood = () => OPN.cv === cur ? OPN.P.hood || null : null;
+  function openPart(name, on) {
+    if (!name) { for (const n in OPN.P) OPN.P[n].to = 0; return false; }   // (none: all of them shut)
+    if (OPN.cv && OPN.cv !== cur) openShut();
+    const Q = OPN.P[name]; if (on === false) { if (Q) Q.to = 0; return false; }
+    if (Q) { Q.to = 1; return true; }
     const L = cur ? hinged(cur, name) : null; if (!L) return false;
-    Object.assign(OPN, { cv: cur, name, L, k: 0, to: 1 }); if (name === 'hood') bayBuild(cur, L); return true;
+    OPN.cv = cur; OPN.P[name] = { L, k: 0, to: 1 }; if (name === 'hood') bayBuild(cur, L); return true;
   }
-  function openShut() { bayDrop(); if (OPN.L) { if (OPN.cv && OPN.cv.v && OPN.cv.v.body && OPN.cv.v.body.geometry === OPN.L.G) OPN.L.close(); shadowDirty = 2; } Object.assign(OPN, { cv: null, name: null, L: null, k: 0, to: 0 }); }
+  function isOpen(name) { const Q = OPN.cv === cur && OPN.P[name]; return !!Q && Q.to > 0; }
+  function openDrop(name) { const Q = OPN.P[name]; if (!Q) return; if (name === 'hood') bayDrop();
+    if (OPN.cv && OPN.cv.v && OPN.cv.v.body && OPN.cv.v.body.geometry === Q.L.G) Q.L.close(); delete OPN.P[name]; shadowDirty = 2; }
+  function openShut() { for (const n of Object.keys(OPN.P)) openDrop(n); bayDrop(); OPN.cv = null; }
   // THE OPEN BAY'S PARTS (razširitev garaza-klik-deli, 24. 11.): with the bonnet up its air filter, battery, chip, turbo and the two springs'
   // tops (the struts by the front wheels) stand in the bay (bayObj's, a spring a coil on its mount), each tapped: its element's menu (pick);
   // seen once the bonnet is half up, gone with it. Their places across the bay: t along it from the hinge to the free edge, z across (of its half width)
@@ -7318,7 +7364,7 @@ const Garage3D = (function () {
   function glowMat(c) { if (!HGLOW[c]) { HGLOW[c] = new THREE.MeshBasicMaterial({ color: c, side: THREE.BackSide, toneMapped: false, fog: false, transparent: true, opacity: 0.42, depthWrite: false, blending: THREE.AdditiveBlending }); HGLOW[c].userData.keep = true; } return HGLOW[c]; }
   // (the tags' places on the screen (css px of the canvas): the bonnet's middle and each part's in the bay, with its colour and number)
   function bayMarks() {
-    const cv = cur; if (!BAY.g || !cv || OPN.name !== 'hood' || OPN.k < 0.5 || !renderer) return [];
+    const cv = cur, HQ = opnHood(); if (!BAY.g || !cv || !HQ || HQ.k < 0.5 || !renderer) return [];
     const r = renderer.domElement.getBoundingClientRect(), out = [], P = new V3(), pr = (el, i) => { P.project(camera); out.push({ el, i, n: BAY.order.indexOf(el) + 1, col: '#' + (BAY.col[el] || 0xffffff).toString(16).padStart(6, '0'), x: r.left + (P.x + 1) / 2 * r.width, y: r.top + (1 - P.y) / 2 * r.height }); };
     const b = cv.v.body, G = b.geometry, R = G.userData.ranges && G.userData.ranges.hood, rr = R && R.o, pa = G.attributes.position;
     if (rr && rr[1] > rr[0]) { const c = new V3(), v = new V3(); let n = 0; for (let i = rr[0]; i < rr[1]; i += 3) { c.add(v.fromBufferAttribute(pa, i)); n++; } b.updateMatrixWorld(); P.copy(c.multiplyScalar(1 / n)).applyMatrix4(b.matrixWorld); pr('hauba', 0); }
@@ -7571,7 +7617,7 @@ const Garage3D = (function () {
   const CAMB = { on: false, tok: 0 };
   function bayCam(on) {
     if (!on) { BAYC.on = false; if (!CAMB.on) return false; CAMB.on = false; const tok = ++CAMB.tok; if (!busy) spawn(camTo(HV, 0.8, null, () => tok !== CAMB.tok || busy)); return true; }
-    const cv = cur; if (CAMB.on || busy || !cv || OPN.cv !== cv || OPN.name !== 'hood' || !OPN.L || !OPN.L.bay) return false;
+    const cv = cur, HQ = opnHood(); if (CAMB.on || busy || !cv || !HQ || !HQ.L.bay) return false;
     CAMB.tok++; CAMB.on = true; CAMB.bay = cv; BAYC.on = true; autoSpin = false; viewTok++; return true;
   }
   // (N20, the user 15. 12. late: »popravi kamera«: the camera over the open bay its own, not the rig's (the rig's distance goes with
@@ -7580,8 +7626,8 @@ const Garage3D = (function () {
   const BAYC = { on: false, L: null, k: 0, top: 0, bot: 0, t: 0, b: 0 }, _Bp = new V3(), _Bd = new V3(), _Bq = new THREE.Quaternion(), _Bm = new THREE.Matrix4(), _Bx = new V3(), _By = new V3(), _Bz = new V3();
   function bayFree(top, bot) { BAYC.top = top || 0; BAYC.bot = bot || 0; }
   function bayCamStep(dt, oy) {
-    const cv = CAMB.bay, ok = !!(BAYC.on && cv && cv === cur && OPN.cv === cv && OPN.name === 'hood' && OPN.L && OPN.L.bay && OPN.to > 0 && !busy);
-    if (!ok) BAYC.on = false; else BAYC.L = OPN.L;
+    const cv = CAMB.bay, HQ = opnHood(), ok = !!(BAYC.on && cv && cv === cur && HQ && HQ.L.bay && HQ.to > 0 && !busy);
+    if (!ok) BAYC.on = false; else BAYC.L = HQ.L;
     BAYC.k = cv === cur ? clamp(BAYC.k + (ok ? dt / 1.5 : -dt / 0.7), 0, 1) : 0;   // (#1766: in slowly, 1.5 s, at once and smooth (sine); out as before)
     if (BAYC.k <= 0 && !ok) { CAMB.bay = null; BAYC.L = null; BAYC.b = 0; return; }
     if (!BAYC.L) return;
@@ -7630,13 +7676,21 @@ const Garage3D = (function () {
     spawn(camTo(view({ at: [C.x, C.y - dist * tv * 0.16, C.z], yaw: Math.atan2(d.x, d.z), pitch: own ? 0.5 : 0.2, dist, fov }), 0.8, null, () => tok !== CAMB.tok || busy)); return true;
   }
   function openStep(dt) {
-    if (!OPN.L) return; if (OPN.cv !== cur) { openShut(); return; }
-    const k = OPN.k + Math.sign(OPN.to - OPN.k) * dt / 0.4; if (k === OPN.k) return;
-    OPN.k = Math.max(0, Math.min(1, k)); const e = OPN.k * OPN.k * (3 - 2 * OPN.k), deg = OPN.name === 'hood' || OPN.name === 'trunk' || OPN.name === 'tailgate' ? 55 : 60;
-    OPN.L.set(e * deg * Math.PI / 180); shadowDirty = 2;
-    if (BAY.g) { const on = OPN.k > 0.5; BAY.g.traverse(m => { if (m.isMesh) m.visible = on; }); }
-    if (OPN.k <= 0 && OPN.to <= 0) openShut();
+    if (!OPN.cv) return; if (OPN.cv !== cur) { openShut(); return; }
+    let moved = false;
+    for (const n of Object.keys(OPN.P)) { const Q = OPN.P[n], k = Q.k + Math.sign(Q.to - Q.k) * dt / 0.4; if (k === Q.k) continue;
+      Q.k = Math.max(0, Math.min(1, k)); const e = Q.k * Q.k * (3 - 2 * Q.k), deg = n === 'hood' || n === 'trunk' || n === 'tailgate' ? 55 : 60;
+      Q.L.set(e * deg * Math.PI / 180); moved = true; shadowDirty = 2;
+      if (n === 'hood' && BAY.g) { const on = Q.k > 0.5; BAY.g.traverse(m => { if (m.isMesh) m.visible = on; }); }
+      if (Q.k <= 0 && Q.to <= 0) openDrop(n); }
+    if (moved) openRange();
   }
+  // (the inside drawn while any of them is open, the body as built when none (each part's set draws as if it were the only one))
+  function openRange() { const b = cur && cur.v && cur.v.body, G = b && b.geometry, U = G && G.userData; if (!U) return; let L = null, any = false;
+    for (const n in OPN.P) { L = OPN.P[n].L; if (L.th > 0) any = true; } if (!L || !U.__dr0) return; G.setDrawRange(0, any ? U.N || U.__dr0 : U.__dr0); }
+  // (a door's window lowered as WST has it, written into the door's positions (as built, before it turns): the door and its glass one)
+  function winIn(cv, sd, pa) { const W = cv && cv.v && cv.v.body && cv.v.body.geometry.attributes.color ? winOf(cv) : null, S = W && W.s[sd]; if (!S) return;
+    const h = 0.97 * (S.box[3] - S.box[2]); for (let j = 0; j < S.v.length; j++) pa[S.v[j] * 3 + 1] = S.y[j] - S.a * h; }
   /* ---------------- A2 ŠIPA (#382, 15. 12.): a tap on a door's window lowers it (up) or raises it (down), the windows' menu (zatemnitev)
      opens; its choice tints the glass at once (the preview: a new car, its windows as they were) ----------------
      The door windows: the body's triangles all three of whose vertices are glass (render.js findGlass's two colours), facing sideways,
@@ -7668,8 +7722,9 @@ const Garage3D = (function () {
   // (a side's window at a (0 up, 1 down: 97 % of its height straight down, into the door))
   function winSet(cv, sd, a) {
     const W = winOf(cv), S = W && W.s[sd]; if (!S || S.a === a) return; const G = cv.v.body.geometry, p = G.attributes.position.array, h = 0.97 * (S.box[3] - S.box[2]);
-    for (let j = 0; j < S.v.length; j++) p[S.v[j] * 3 + 1] = S.y[j] - a * h;
-    S.a = a; G.attributes.position.needsUpdate = true; G.computeBoundingSphere(); shadowDirty = 2;
+    const Q = OPN.cv === cv && OPN.P[sd]; S.a = a;
+    if (Q) Q.L.set(Q.L.th);   // (its door open: the glass goes down in the door as built, the door turned again (#1766: any of them at once))
+    else for (let j = 0; j < S.v.length; j++) p[S.v[j] * 3 + 1] = S.y[j] - a * h; G.attributes.position.needsUpdate = true; G.computeBoundingSphere(); shadowDirty = 2;
   }
   // (the windows' tint as the car's parts have it (zatemnitev: lets through 1 - tint of the light): the glass darker; none: as built)
   function winTint(cv) {
@@ -7680,7 +7735,7 @@ const Garage3D = (function () {
   }
   // (a tap on a door's window: up -> down, down -> up (an open door shut at once first); its side, or null: none there)
   function winTap(sd) {
-    const W = winOf(cur); if (!W || !W.s[sd]) return null; if (OPN.L) openShut();
+    const W = winOf(cur); if (!W || !W.s[sd]) return null;   // (#1766: an open door stays open, its window goes down in it)
     if (WST.id !== cur.M.id) Object.assign(WST, { id: cur.M.id, k: {}, to: {} });
     WST.to[sd] = (WST.to[sd] != null ? WST.to[sd] : WST.k[sd] || 0) > 0.5 ? 0 : 1; if (WST.k[sd] == null) WST.k[sd] = 0; return WST.to[sd];
   }
@@ -8847,17 +8902,19 @@ const Garage3D = (function () {
   // THE NEAR ARM: the wash's four passes with the lance along the near side (pre-rinse rear to front, foam front to rear, rinse, the air
   // knife), the scan and the check from its station beside the car, the drain plug under the car up on the lift; its tool changed in its
   // carriage between the items; put away and parked as soon as its work is done
+  // (#1766 point 5, 19. 12. 2026: »animacija naj začne takoj«: the first item's tool out and the arm at its place quicker (tp, gp: the
+  // water at ~1 s, not 2.2 s); the later items as before)
   function* svcNear(cv, items) {
     const f = SV.fx;
     for (const it of items) {
-      yield* until('plans.' + it, 30); const P = SV.P[it] || {};
-      if (it === 'clean') { yield* armTool(0, 'nozzle', 1.6); cue('n.nozzle'); yield* armGo(0, P.at(P.W.xR), 1.4); cue('n.lance');
+      yield* until('plans.' + it, 30); const P = SV.P[it] || {}, tp = it === items[0] ? 3.2 : 1.6, gp = it === items[0] ? 2.6 : 1.4;
+      if (it === 'clean') { yield* armTool(0, 'nozzle', tp); cue('n.nozzle'); yield* armGo(0, P.at(P.W.xR), gp); cue('n.lance');
         for (const [st, x] of [['rinse0', P.W.xF], ['foam', P.W.xR], ['rinse', P.W.xF], ['air', P.W.xR]]) { if (st === 'rinse') yield* until('f.stroke2.go', 4);
           f.lance = st; cue('n.' + st + '.go'); yield* armLine(0, P.at(x), 1.0); f.lance = null; cue('n.' + st); svcSnap(st); if (st === 'rinse') f.drip = 1.5; }
-      } else if (it === 'body') { yield* armTool(0, 'scanner', 1.6); cue('n.scanner'); yield* armGo(0, P.scanF, 1.4); f.scan = 'ready'; cue('n.scanAt');
+      } else if (it === 'body') { yield* armTool(0, 'scanner', tp); cue('n.scanner'); yield* armGo(0, P.scanF, gp); f.scan = 'ready'; cue('n.scanAt');
         f.scan = 'scan'; cue('n.scan.go'); yield* armLine(0, P.scanR, 1.33); f.scan = 'ready'; cue('n.scanned'); svcSnap('scan'); yield* until('f.pad.on', 6);
         f.scan = 'verify'; cue('n.verify.go'); yield* armLine(0, P.scanF, 1.35); f.scan = 'done'; svcSnap('verify'); cue('n.verified'); yield* wait(0.3); f.scan = null;
-      } else { yield* armTool(0, 'wrench', 1.6); cue('n.wrench'); yield* armGo(0, P.stN, 1.4); cue('n.staged'); yield* until('lift.up', 20);
+      } else { yield* armTool(0, 'wrench', tp); cue('n.wrench'); yield* armGo(0, P.stN, gp); cue('n.staged'); yield* until('lift.up', 20);
         yield* armLine(0, P.near, 0.6); yield* until('m.ran', 20);
         if (!cv.M.ev) { yield* armLine(0, P.wr, 0.3); SV.plug = true; f.pan = 1; SFX.hiss(0.4, 0.6); SFX.click(); cue('n.atPlug');
           for (let k = 0; k < 3; k++) { f.wrench++; yield* wait(0.15); } yield* armLine(0, P.near, 0.3); cue('n.plugOut');
@@ -8873,16 +8930,16 @@ const Garage3D = (function () {
   function* svcFar(cv, items) {
     const f = SV.fx;
     for (const it of items) {
-      yield* until('plans.' + it, 30); const P = SV.P[it] || {};
-      if (it === 'clean') { const B = P.brush; yield* armTool(1, 'brush', 1.6); cue('f.brush'); yield* armGo(1, B.hov, 1.4); cue('f.hover'); f.brush = 1; yield* until('n.foam.go', 10);
+      yield* until('plans.' + it, 30); const P = SV.P[it] || {}, tp = it === items[0] ? 3.2 : 1.6, gp = it === items[0] ? 2.6 : 1.4;
+      if (it === 'clean') { const B = P.brush; yield* armTool(1, 'brush', tp); cue('f.brush'); yield* armGo(1, B.hov, gp); cue('f.hover'); f.brush = 1; yield* until('n.foam.go', 10);
         yield* waitFor(() => SVW[1].w >= B.a - 0.05, 1.5);
         yield* armLine(1, B.S[0], 0.3); f.brush = 2; cue('f.brush.on');
         yield* armPath(1, B.S.slice(1), 1.2); cue('f.stroke1'); cue('f.stroke2.go'); yield* armPath(1, B.S.slice(0, -1).reverse(), 1.0);
         f.brush = 1; svcSnap('scrub'); yield* armLine(1, B.hov, 0.3); cue('f.scrubbed'); f.brush = 0;
-      } else if (it === 'body') { const Q = P.pol; yield* armTool(1, 'polisher', 1.6); cue('f.polisher'); yield* armGo(1, Q.hov, 1.4); cue('f.hover2'); f.pad = 1; yield* until('n.scanned', 10);
+      } else if (it === 'body') { const Q = P.pol; yield* armTool(1, 'polisher', tp); cue('f.polisher'); yield* armGo(1, Q.hov, gp); cue('f.hover2'); f.pad = 1; yield* until('n.scanned', 10);
         yield* armLine(1, Q.S[0], 0.4); f.pad = 2; cue('f.pad.on'); yield* armPath(1, Q.S.slice(1), 1.4); cue('f.polished');
         f.pad = 1; svcSnap('polish'); yield* armLine(1, Q.off, 0.3); f.pad = 0; cue('f.padOff');
-      } else { yield* armTool(1, 'camera', 1.6); cue('f.camera'); yield* armGo(1, P.stF, 1.4); cue('f.staged'); yield* until('lift.up', 20);
+      } else { yield* armTool(1, 'camera', tp); cue('f.camera'); yield* armGo(1, P.stF, gp); cue('f.staged'); yield* until('lift.up', 20);
         yield* armLine(1, P.lamp, 0.5); f.lamp = 1; SFX.click(); cue('f.lamp'); yield* until('n.plugIn', 14);
         f.lampOk = 1; yield* wait(0.4); f.lamp = 0; f.lampOk = 0; SFX.click(); yield* armLine(1, P.stF, 0.4); cue('f.out'); yield* until('car.down', 12); }
     }
@@ -8891,7 +8948,7 @@ const Garage3D = (function () {
   // (the service begins: the chamber up, the car down unless the engine is first; the layer on; stop: all of it off and back
   // (idempotent): the loops, the beams, the marks, the pan, the layer, the floor, the tools' turn, the engine, the paint's glint)
   function* svcBegin(cv, items) {
-    if (CH.k > 0 || DRY.k > 0) yield* par(chamberTo(0, 2.4), dryerTo(0, 1.2));
+    if (CH.k > 0 || DRY.k > 0) yield* par(chamberTo(0, 1.0), dryerTo(0, 0.6));   // (#1766 point 5: up quicker, the service at once)
     if ((lift > 1e-3 || LIFT.on || LIFT.s > 1e-3) && items[0] !== 'engine') yield* liftDown(cv, false);
     Object.assign(SV, { on: true, end: false, dirty: true, cv, items, item: null, step: null, t: 0, cue: {}, log: [], mv: [], done: [], P: {}, bg: [], lampLit: 0, eng: false, cam: null, plug: false, old: Object.assign({}, cv.spec.cond) }); Object.assign(SV.fx, FX0);
     svcFxBegin(cv);
@@ -9191,7 +9248,7 @@ const Garage3D = (function () {
     for (let k = 0; k < ns; k++) { runTasks(dts); goneStep(dts); }
     if (cur) idleSmoke(cur, dt);
     for (const cv of liveCars()) poseCar(cv, dt);
-    openStep(dt); wheelsOut(dt); winStep(dt);
+    openStep(dt); wheelsOut(dt); winStep(dt); pvStep(dt);
     for (let k = 0; k < ns; k++) { stepFixtures(dt / ns, dts); svcFx(dt / ns, dts); }
     engFrame(dt);
     puffs.update(dt); sparks.update(dt); stepFlames(dt);
@@ -9442,7 +9499,7 @@ const Garage3D = (function () {
   }
   return {
     init, resize, frame, show, swap, poster, get posterState() { return { key: PST.key, on: !!(PST.mesh && PST.mesh.visible), box: PST.mesh ? screenBox({ box: new THREE.Box3(new V3(PST.x - PST.W / 2, PST.y - PST.H / 2, PST.z - 0.01), new V3(PST.x + PST.W / 2, PST.y + PST.H / 2, PST.z + 0.01)) }) : null }; }, upgrade, service, paint, fit(el, spec, o) { return play(function* () { yield* fitWheels(el, spec, o || {}); }); },
-    partsPreview, get previewing() { return !!PP.real; },
+    partsPreview, get previewing() { return !!PP.real; }, get pvLit() { return { n: PVL.over.length, t: PVL.t, a: PVL.mat ? +PVL.mat.opacity.toFixed(3) : 0 }; },
     fitPart(el, spec, o) { return play(function* () { yield* fitPart(el, spec, o || {}); }); }, fitQuick(el, spec) { return play(function* () { yield* fitQuick(el, spec); }); }, get tapState() { return { dim: DIM.on, lit: DIM.lit, marks: TAPM.list.length, wheels: +WOUT.k.toFixed(3), wout: [WOUT.want, !!WOUT.cv, WOUT.cv === cur], drw: TAPM.list.filter(o => o.userData.drw != null).length, own: DIM.own.length, only: !!DIM.only }; }, thumb, view: setView, sfx: (k) => { if (SFX[k]) SFX[k](); },
     set onHud(f) { hud = f || (() => {}); }, set onTap(f) { onTap = f || (() => {}); },
     skip() { if (busy) speed = 14; },   // (PRESKOČI: the show runs to its end at once, the same end)
@@ -9450,7 +9507,7 @@ const Garage3D = (function () {
     // the marks; the parts seen through on the car; a thing's box on the screen ('car': the car on the table);
     // the things to tap; the cabinet's maquettes (cars: the three cars' specs, null none), its lamps (lit: the maquette 0..2, 3 none), its
     // locked maquettes, its tags' prices; the lift's plate)
-    shift(px, free) { SHIFT.y = px || 0; SHIFT.free = free > 0.2 ? free : 1; SHIFT.short = 0; SHIFT.zm = 1; }, fitShift, get shifted() { return Object.assign({}, SHIFT); }, pick, openPart, bayMarks, bayCam, tyreCam, bayFree, win(sd) { return winTap(sd); }, get winState() { const W = cur && winOf(cur); return W ? Object.keys(W.s).reduce((o, k) => (o[k] = +W.s[k].a.toFixed(3), o), { tint: cur.winTint || 0 }) : null; }, wingCam, get bayOn() { return !!(BAY.g && OPN.k > 0.5); }, get bayCamOn() { return CAMB.on; }, get opened() { return OPN.L ? { name: OPN.name, k: OPN.k, to: OPN.to } : null; }, mark: tapMark, markOff: tapMarkOff, ghost, ghostOff, preview, get previewed() { return PV.color; }, get ghosted() { return GH.kind; },
+    shift(px, free) { SHIFT.y = px || 0; SHIFT.free = free > 0.2 ? free : 1; SHIFT.short = 0; SHIFT.zm = 1; }, fitShift, get shifted() { return Object.assign({}, SHIFT); }, pick, openPart, bayMarks, bayCam, tyreCam, bayFree, win(sd) { return winTap(sd); }, get winState() { const W = cur && winOf(cur); return W ? Object.keys(W.s).reduce((o, k) => (o[k] = +W.s[k].a.toFixed(3), o), { tint: cur.winTint || 0 }) : null; }, wingCam, get bayOn() { const H = opnHood(); return !!(BAY.g && H && H.k > 0.5); }, get bayCamOn() { return CAMB.on; }, get opened() { const n = Object.keys(OPN.P).find(n => OPN.P[n].to > 0) || Object.keys(OPN.P)[0]; return n ? { name: n, k: OPN.P[n].k, to: OPN.P[n].to, all: Object.keys(OPN.P).filter(q => OPN.P[q].to > 0) } : null; }, isOpen, get openAll() { return Object.keys(OPN.P).reduce((o, n) => (o[n] = +OPN.P[n].k.toFixed(3), o), {}); }, mark: tapMark, markOff: tapMarkOff, ghost, ghostOff, preview, get previewed() { return PV.color; }, get ghosted() { return GH.kind; },
     box(key) { if (key === 'car') { const c = carBox(); return c ? screenBox({ box: new THREE.Box3(new V3(c.x0, c.bot, -c.hw), new V3(c.x1, c.top, c.hw)) }) : null; } const it = tapOf(key); return it ? screenBox(it) : null; },
     get items() { return tapAll().map(it => ({ key: it.key, kind: it.kind, name: it.name, i: it.i, hex: it.hex, el: it.el })); },
     // (a drawer of the cabinet out: its element's (DRW.els), the others in; null: all in)
@@ -9479,7 +9536,7 @@ const Garage3D = (function () {
     get swapping() { return swapQ.length > 0 || !!(cur && cur.vx) || performance.now() - swapT < 400; }, get tapAgo() { return performance.now() - swapT; },
     reshow(spec) { if (swapQ.length) { const q = swapQ[swapQ.length - 1]; q.spec = Object.assign({}, spec, { again: true }); return q.p; } return play(function* () { show(spec); }); },   // (the car shown again at once (another profile), after the show that plays)
     get ready() { return ready; },
-    get idle() { return !busy && !moving() && !(OPN.L && OPN.k !== OPN.to) && !winMoving() && !drwMoving() && SHIFT.dn === SHIFT.dw && !user.drag && !autoSpin && Math.abs(user.vy) < 0.01 && !FLM.n && !MK.alive; },   // (nothing moving but the dust: the page draws less often)
+    get idle() { return !busy && !moving() && !Object.values(OPN.P).some(Q => Q.k !== Q.to) && !winMoving() && !drwMoving() && SHIFT.dn === SHIFT.dw && !user.drag && !autoSpin && Math.abs(user.vy) < 0.01 && !FLM.n && !MK.alive; },   // (nothing moving but the dust: the page draws less often)
     sound(on) { sndInit(); if (SND.out) SND.out.gain.value = on ? 0.7 : 0; SND.vol = on ? 0.7 : 0; if (typeof Sfx !== 'undefined') { Sfx.resume(); Sfx.setEnabled(on); } },
     setCond(c) { if (cur) setCond(cur, c); },
     // (one head lamp lit by a tap or put out, i: the index of cur.head; its state. lampT(i): lit by a tap; lampOn(i): does it glow)
