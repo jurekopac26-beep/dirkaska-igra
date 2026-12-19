@@ -2085,3 +2085,7 @@ path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; 
 .sheet.kav .kav-c b { position: absolute; top: 6px; right: 8px; width: 22px; height: 22px; border-radius: 50%; background: #2b6cf0; color: #fff; font-size: 13px; line-height: 22px; }
 .sheet.kav .row { display: flex; gap: 8px; margin-top: 12px; }
 .sheet.kav .row button { flex: 1; }
+/* the event's name big right under the car (19. 12., the user: no empty space under the cars) */
+.kv-card.n1 .kv-nm { font-size: 30px; line-height: 1; }
+.kv-card.n1 .kv-nm svg { width: 28px; height: 28px; }
+.kv-card.n1.tr .kv-nm, .kv-card.n1.tt .kv-nm { font-size: 24px; }
