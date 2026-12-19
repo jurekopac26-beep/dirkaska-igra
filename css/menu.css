@@ -2194,3 +2194,10 @@ path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; 
 .kv-st.m i { color: rgba(255, 255, 255, .28); text-shadow: 0 1px 2px rgba(0, 0, 0, .6); }
 .kv-st.m i.on { color: #ffc928; }
 .kv-card.n1.cup .kv-nm.dolg { font-size: 33px; }
+/* (19. 12. maketa: laps, coins and minutes under the badge in one shared box) */
+.kv-card.n1 .kv-inf { position: absolute; z-index: 2; pointer-events: none; right: 12px; top: 60px; min-width: 48px; padding: 3px 0; border-radius: 12px; background: rgba(8, 18, 34, .85); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1); display: flex; flex-direction: column; align-items: stretch; }
+.kv-card.n1 .kv-inf > span { position: static; top: auto; left: auto; right: auto; background: none; box-shadow: none; border-radius: 0; height: 24px; min-width: 0; padding: 0 9px; display: flex; align-items: center; justify-content: center; gap: 5px; font-size: 14px; }
+.kv-card.n1 .kv-inf > span + span { border-top: 1px solid rgba(255, 255, 255, .12); }
+.kv-card.n1.cup .kv-inf { top: 60px; }
+.kv-card.n1 .kv-inf > span { font-size: 13px; padding: 0 7px; height: 23px; }
+.kv-card.n1.cup .kv-nm.dolg { font-size: 31px; }

@@ -1751,8 +1751,8 @@
       '<i class="kv-art" style="background-image:url(' + bg + ')"></i><i class="kv-fade"></i>' + (cup || kkKat !== 'cesta' ? '<span class="kv-cars">' + [0, 1, 2, 3].slice(0, nav).map(j => '<span class="kcar"><img src="' + KV + 'avti/' + KV_AVTI[(KV_AVTI.indexOf(car) + j) % KV_AVTI.length] + '.webp" alt=""></span>').join('') + '</span>' : '<span class="kv-car kcar"><img src="' + KV + 'avti/' + car + '.webp" alt=""></span>') +
       '<button class="kv-hit" data-act="kkev:' + esc(e.id) + '" aria-label="' + nm + '"></button>' +
       '<span class="kv-top">' + fl + '</span><span class="kv-tro">' + (cup ? KVI.cup : tt ? KVI.stop : KVI.flag) + '</span>' +
-      '<span class="kv-lap">' + lap + '</span>' + avt + '<span class="kv-prz">' + KVI.coin + num(e.nagrada) + '</span><span class="kv-min">~' + kkMin(e) + ' min</span>' +
-      '<span class="kv-btm"><i class="ln"></i><span>' + (cup ? '' : '<small class="kv-vrs' + (tt ? ' tt' : '') + '">' + (tt ? 'TIME TRIAL' : 'SINGLE RACE') + '</small>') + '<b class="kv-nm' + (cup && kkNm(e).length > 9 ? ' dolg' : '') + '">' + (cup ? KVI.cup : '') + nm + '</b><span class="kv-sb">' + kvVr(e) + kvSt(kvZv(e), kvMax(e)) + '</span></span></span>' + btn + '</div>';
+      avt + '<span class="kv-inf"><span class="kv-lap">' + lap + '</span><span class="kv-prz">' + KVI.coin + num(e.nagrada) + '</span><span class="kv-min">~' + kkMin(e) + ' min</span></span>' +   // (19. 12., the user: laps, coins and minutes under the badge, in one shared box)
+      '<span class="kv-btm"><i class="ln"></i><span>' + (cup ? '' : '<small class="kv-vrs' + (tt ? ' tt' : '') + '">' + (tt ? 'TIME TRIAL' : 'SINGLE RACE') + '</small>') + '<b class="kv-nm' + (cup && kkNm(e).length > 9 ? ' dolg' : '') + '">' + nm + '</b><span class="kv-sb">' + kvVr(e) + kvSt(kvZv(e), kvMax(e)) + '</span></span></span>' + btn + '</div>';
   }
   function kvHead(k, zap) {
     const done = k.dogodki.reduce((a, e) => a + kvZv(e), 0), max = k.dogodki.reduce((a, e) => a + kvMax(e), 0), pc = max ? Math.round(done / max * 100) : 0;
