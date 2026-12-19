@@ -2167,3 +2167,7 @@ path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; 
 .kv-card.n1.cup .kv-lap { top: 112px; }
 .kv-card.n1.cup .kv-min { top: 142px; }
 .kv-card.n1.cup .kv-prz { top: 172px; }
+.kv-card.n1 .kv-prz { top: 122px; }
+.kv-card.n1 .kv-min { top: 152px; }
+.kv-card.n1.cup .kv-prz { top: 142px; }
+.kv-card.n1.cup .kv-min { top: 172px; }
