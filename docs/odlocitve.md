@@ -478,5 +478,5 @@ Zgodovina; novejša odločitev je pred starejšo (npr. O-1-28, O-2-2 za število
 
 - **O-19-1** Združevanje: okna vsaki 2 uri (0.30, 2.30 … 22.30), 12 oken na dan; paket do 10 PR. V paket gredo najprej PR, ki ne spreminjajo istih datotek; prekrivajoči gredo v naslednje okno. Spor samo v ustvarjenih datotekah se reši z vnovičnim ustvarjanjem (`tools/spoji-main.mjs`, `tools/stamp.js`), ne z ročnim spajanjem. Preklican pregled se enkrat znova zažene. Nadomešča O-12-4 (okna 11.30, 17.30, 23.30, 3.30).
 - **O-19-2** Golden posnetki se ne nosijo v PR. Združevanje jih osveži enkrat po paketu (`golden.yml`). Nadomešča O-12-7 (sveženj čez dan pred oknom) in »sveženj 5.00 in 17.00« (UKAZ 1.45).
-- **O-19-3** »Ready for review«: do 8 na račun na dan. Nadomešča O-12-10 (10 na dan) in UKAZ 1.45 točko 6 (4 na dan).
+- **O-19-3** »Ready for review«: do 10 na račun na dan; potrditev O-12-10 (ne znižanje; UKAZ 1.45 točka 6 »4 na dan« je zastarela).
 - **O-19-4** Majhni PR: ena proga ali ena sprememba na PR; README »Zasluge« in golden ne v istem PR s kodo; veje nad 3 dni se razdelijo (O-1-32).
