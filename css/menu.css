@@ -2069,3 +2069,19 @@ path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; 
 .kv-card.n1 .kv-btm { bottom: 72px; }
 .kv-card.n1 .kv-go { height: 50px; bottom: 12px; }
 .kv-card.n1 .kv-bigl { display: none; }   /* (the trophy's corner shows the lock already) */
+/* the cars the same size on every card (19. 12., the user: 1, 2 or 4 alike): 72 px each, more of them overlap, not smaller */
+.k-ccard .kcc-cars { width: auto; max-width: calc(100% - 16px); }
+.k-ccard .kcc-cars img, .kv-card.n1 .kv-car { flex: none; width: 72px; max-width: none; height: 40px; max-height: none; object-fit: contain; }
+.k-ccard .kcc-cars img + img { margin-left: -18px; }
+.kv-card.n1 .kv-car { top: 84px; }
+/* the player's cars picker */
+.sheet.kav { max-width: 420px; }
+.sheet.kav .kav-n { margin: 0 0 10px; color: #c9d3e6; font-size: 14px; }
+.sheet.kav .kav-n b { color: #fff; margin-left: 6px; }
+.sheet.kav .kav-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; max-height: 52vh; overflow-y: auto; }
+.sheet.kav .kav-c { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 6px; border-radius: 12px; border: 2px solid rgba(255, 255, 255, .12); background: #18213a; color: #e8eefb; font: inherit; font-size: 13px; }
+.sheet.kav .kav-c img { width: 72px; height: 40px; object-fit: contain; }
+.sheet.kav .kav-c.on { border-color: #2b6cf0; background: #1d2f5c; }
+.sheet.kav .kav-c b { position: absolute; top: 6px; right: 8px; width: 22px; height: 22px; border-radius: 50%; background: #2b6cf0; color: #fff; font-size: 13px; line-height: 22px; }
+.sheet.kav .row { display: flex; gap: 8px; margin-top: 12px; }
+.sheet.kav .row button { flex: 1; }
