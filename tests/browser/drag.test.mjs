@@ -74,7 +74,8 @@ try {
     T.check('the race from the menu against a truck: two cars, the truck in the left lane ahead by its head start (100-250 m), the player on the line', s0.S === 1 && s0.n === 2 && s0.truck && s0.hs < -100 && s0.hs > -250 && Math.abs(s0.aO + s0.hs) < 0.2 && Math.abs(s0.aP) < 0.2 && s0.lanes[0] > 2 && s0.lanes[1] < -2 && s0.hud && s0.man, JSON.stringify(s0));
     // the layout at the lights (paused: the touch layer away, the panel and the lights) and after the start (running: the PRESTAVA button too)
     await page.evaluate(() => { const g = window.__game; g.pause(); for (let i = 0; i < 400 && g.phase !== 'lights'; i++) g.sim(0.05, false, 0, 0); g.sim(3.2, false, 0, 0); });
-    await frames(page); await page.waitForTimeout(400);   // (the lights fade in, 0.25 s)
+    await frames(page);   // (the lights fade in, 0.25 s: waited for by their opacity, not a fixed time, a slow runner's frames are late)
+    await page.waitForFunction(() => +getComputedStyle(document.getElementById('h-lights')).opacity > 0.99, null, { timeout: 15000 }).catch(() => {});
     const L1 = await page.evaluate(LAYOUT);
     T.check('892x412, the lights: the panel and the lights on show, apart from the rest of the HUD, on the screen', L1.has.panel && L1.has.lights && !L1.ov.length && !L1.out.length, JSON.stringify(L1));
     // the run: perfect shifts
