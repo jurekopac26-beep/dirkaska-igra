@@ -25,7 +25,7 @@ const D = require(path.join(ROOT, 'js', 'sola', 'ulicna.js'));
 const BODIES = M._layout.bodies;
 
 check('the task: one def for vodenje (slot 8, the town, the finish its end), the score both parts',
-  D.naloga.st === 8 && D.naloga.zone === 'mesto' && ['krogi', 'start', 'step', 'done', 'score'].every(f => typeof D.naloga[f] === 'function') && D.naloga.score().max === 200);
+  D.naloga.st === 8 && D.naloga.zone === 'mesto' && Array.isArray(D.naloga.krogi) && D.naloga.krogi.length === 3 && ['start', 'step', 'done', 'score'].every(f => typeof D.naloga[f] === 'function') && D.naloga.score().max === 200);
 check('del.tasks: the same task in T10\'s form (start/step/done/score, the town)',
   Array.isArray(D.tasks) && D.tasks.length === 1 && D.tasks[0].zone === 'mesto' && ['start', 'step', 'done', 'score'].every(f => typeof D.tasks[0][f] === 'function') && D.tasks[0].score().max === 200);
 V.zaporedje([D.naloga]);

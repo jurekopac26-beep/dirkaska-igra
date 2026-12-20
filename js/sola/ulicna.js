@@ -5,7 +5,7 @@
    100 points each (the mock-up's misija 7 and 8; ctx.state.ulicna.naloge holds both):
      voznja   ulična vožnja (task 7): from the circuit's end (s 1120) down the approach street, STOP at the line (z 189.75, s ≈ 1171),
               left at J0 into the town, on the right-hand lane (+1.65 m from the street's middle) to the race's grid; the rings (vodenje's):
-              at the STOP line, past J0, the player's grid slot (back right, s 1289, +4.3 m). Points: stopped at the line 30 (crawled 15),
+              at the STOP line, past J0 (both spanning the right-hand lane and the driving line T.rl), the player's grid slot (back right, s 1289, +4.3 m). Points: stopped at the line 30 (crawled 15),
               3 rings × 15, the right-hand lane 25 × the share of the time on it (s 1176–1285), −5 for each touch of a traffic car.
               On its grid slot (or once past it) the player is put there, stopped and held (P.locked), and the race begins.
      dirka    ulična dirka (task 8): 500 m from the line at s 1300 to the finish at s 1800 (the street race of the mock-up, the junctions J1 R,
@@ -310,11 +310,21 @@
     if (U.pT) return U.pPlace;
     let a = U.order.length;
     for (let k = 0; k < cars.length; k++) if (R[k].fin < 0 && cars[k].q.s > P.q.s) a++;
-    return a + 1;
+    return Math.min(a + 1, 1 + cars.length);
+  }
+  // the drive's rings: one list (vodenje reads it when the task before ends, to light our first ring at once), filled anew in made();
+  // the STOP's and the junction's rings span the right lane and the driving line (T.rl: the car cuts the left turn J0 on the left)
+  const RINGS = [];
+  function span(s) {
+    const i = Math.max(0, Math.min(T.N - 1, Math.round(s / T.ds))), a = clamp(T.rl ? T.rl[i] : CALM, -4.6, 4.6), b = CALM;
+    return { s, d: (a + b) / 2, r: Math.max(3.3, Math.abs(a - b) / 2 + 0.7) };
   }
   function rings() {
-    return [{ s: U.sStop - 3, d: CALM, r: 3 }, { s: J0X, d: CALM, r: 3.3 }, { s: ME.s, d: ME.d, r: 2.5 }];
+    if (T) RINGS.splice(0, RINGS.length, span(U.sStop - 3), span(J0X), { s: ME.s, d: ME.d, r: 2.5 });
+    else if (!RINGS.length) RINGS.push({ s: 1168, d: CALM, r: 3.3 }, { s: J0X, d: CALM, r: 3.3 }, { s: ME.s, d: ME.d, r: 2.5 });
+    return RINGS;
   }
+  rings();
   function setPh(ph) { U.ph = ph; U.phT = 0; st.faza = ph; }
   function say(txt, ico) { if (V && V.navodilo) V.navodilo(txt, ico); }
   // vodenje starts the task (start) before this part's made() in a run whose first task it is (the tests), and the race's start
@@ -341,7 +351,7 @@
     if (U.ph === 'voznja') {
       if (s > U.sStop - 13 && s < U.sStop + 3) voz.vmin = Math.min(voz.vmin, v);
       if (s > 1176 && s < 1285) { voz.aT += dt; if (P.q.d > 0) voz.rT += dt; }
-      rings().forEach((r, i) => { at(r.s, r.d, _p); if (Math.hypot(P.x - _p.x, P.z - _p.z) < r.r + 0.5) voz.rings[i] = true; });
+      RINGS.forEach((r, i) => { at(r.s, r.d, _p); if (Math.hypot(P.x - _p.x, P.z - _p.z) < r.r + 0.5) voz.rings[i] = true; });
       if (s > 1200 && s < 1210) say('Vozi po desnem pasu. Pazi na avte, ki vozijo nasproti!', 'S');
       if (s > 1250 && s < 1260) say('Zapelji na startno mesto desno zadaj in ustavi.', 'R');
       if (V && V.napredek) V.napredek(0.5 * clamp((s - 1120) / (ME.s - 1120), 0, 1));
@@ -386,7 +396,7 @@
   const naloga = {
     st: 8, id: 'ulicna', zone: 'mesto', ime: 'Ulična dirka', s1: FIN, puscice: 'ovinki',
     navodila: [{ s: 0, txt: 'Ustavi pri črti STOP, nato zavij levo v mesto. Vozi po desnem pasu.', ico: 'L' }],
-    krogi: () => rings(),
+    krogi: RINGS,
     start: (ctx, v) => start(ctx, v),
     step: (dt, P, ctx, v) => { V = v || V; },
     done: () => !!U.pT,
@@ -474,6 +484,7 @@
       // the STOP line: where the approach street crosses z 189.75 (svet-mesto's junction J0)
       U.sStop = 1171;
       for (let s = 1150; s < 1180; s += 0.25) if (at(s, 0, _p).z >= 189.75) { U.sStop = s; break; }
+      rings();
       cars = cfg.tekmeci ? (t10 ? t10.cars() : rc.cars.filter((c) => !c.isPlayer).slice(0, 3)) : [];
       if (cars.length < 3) cars = [];
       ctl = cars.map((c, k) => rivalCtl(k));
