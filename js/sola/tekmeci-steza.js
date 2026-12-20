@@ -248,7 +248,7 @@
       score() {
         const r = st.res[id];
         if (!r) return { pts: 0, max: PTS[0], txt: lt('ni uvrstitve') };
-        const gs = r.gap == null ? '' : ' · ' + (r.gap >= 0 ? '+' : '−') + Math.abs(r.gap).toFixed(2).replace('.', ',') + ' s';
+        const gs = r.gap == null ? '' : ' · ' + (r.gap >= 0 ? '+' : '−') + (g.Lang && g.Lang.dec ? g.Lang.dec(Math.abs(r.gap).toFixed(2)) : Math.abs(r.gap).toFixed(2).replace('.', ',')) + ' s';
         return { pts: r.pts, max: r.max, txt: lt('{0}. mesto od {1}', r.place, r.n) + gs };
       },
     })),

@@ -56,7 +56,7 @@ body.sola-voz { --map-w: clamp(120px, 28vh, 250px); --map-h: calc(var(--map-w) *
 #sola-hud .sola-race { position: absolute; left: 50%; bottom: calc(16px + var(--sb, 0px)); transform: translateX(-50%); box-sizing: border-box;
   width: min(520px, calc(100vw - 2 * (40px + 2 * clamp(64px, 23vh, 104px)))); padding: 8px 16px 7px; background: var(--ink); border: 1px solid var(--line); border-radius: 12px; }
 #sola-hud .sola-rh { display: flex; align-items: baseline; gap: 10px; white-space: nowrap; font: 700 clamp(9px, 1.5vh, 13px)/1.2 var(--f-ui); letter-spacing: .14em; }
-#sola-hud .sola-rh b { color: var(--mint); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 700; }
+#sola-hud .sola-rh b { color: var(--mint); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 700; padding-top: .3em; /* room for the caron (Š, Č) under overflow: hidden */ }
 #sola-hud .sola-place { font-size: clamp(15px, 2.7vh, 24px); font-weight: 900; letter-spacing: 0; font-variant-numeric: tabular-nums; }
 #sola-hud .sola-rt { font-size: clamp(11px, 1.8vh, 15px); font-weight: 800; letter-spacing: 0; color: #06261f; background: var(--mint); padding: 1px 8px; border-radius: 10px; font-variant-numeric: tabular-nums; }
 #sola-hud .sola-rt:empty { display: none; }

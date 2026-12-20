@@ -27,7 +27,7 @@ check('the 8 slots of the mock-up, in order along the path, each with a name, an
 check('the zones of the slots: 1–5 the parking lot, 6–7 the circuit, 8 the town (as on the path)', P8.every(d => S.zone(d.s1 - 1, T).id === d.zone), P8.map(d => d.zone + ':' + S.zone(d.s1 - 1, T).id).join());
 const strings = [];
 for (const d of P8) { strings.push(d.ime); for (const e of d.navodila || []) strings.push(e.txt); }
-strings.push('Lokacija {0} dosežena', 'Misija {0} opravljena', 'Krogi: {0}/{1}');
+strings.push('Lokacija {0} dosežena', 'Naloga {0} opravljena', 'Krogi: {0}/{1}');
 check('every Slovenian text has its English (del.en → Lang)', strings.every(s => Lang.EN[s]), strings.filter(s => !Lang.EN[s]).join(' | '));
 
 // the drive: the stand-in car on the centreline (d to the right), v m/s, no stop; f(P, t) may steer it off

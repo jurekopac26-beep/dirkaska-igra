@@ -66,7 +66,7 @@
                            lokacija,   how many rings were reached in the whole drive
                            puscice,    how many arrows are on the ground now (0..4)
                            opravljene, [{ st, id, ime, pts, max, txt }]: the tasks done, in order
-                           sporocilo,  { txt, t } the last toast (»Lokacija 3 dosežena«, »Misija 2 opravljena«); t: ctx.t when set
+                           sporocilo,  { txt, t } the last toast (»Lokacija 3 dosežena«, »Naloga 2 opravljena«); t: ctx.t when set
                            konec }     true once the last task is done
    The geometry: the world hook (its own root) and frame(cam): 6 draw calls at most (the lit ring: the plate, the glow, the wall with its
    beam; the grey outlines; the arrows; their glow), no textures. */
@@ -76,7 +76,7 @@
   const NARR = 4, NGREY = 24, MISS = 15, HIT = 0.5, POP = 0.35;
   const tr = (s, ...a) => (g.Lang ? g.Lang.tr(s, ...a) : s.replace(/\{(\d)\}/g, (m, i) => a[i]));
   // the guidance's own texts (their English in en below, through del.en → Lang; tests/lang.test.js reads only js/lang.js, so no literal in tr())
-  const TXT = { krogi: 'Krogi: {0}/{1}', misija: 'Misija {0} opravljena', lokacija: 'Lokacija {0} dosežena' };
+  const TXT = { krogi: 'Krogi: {0}/{1}', misija: 'Naloga {0} opravljena', lokacija: 'Lokacija {0} dosežena' };
 
   // the 8 slots: the mock-up's missions (maketa-sola/maketa.js), a ring at the end of each on the path
   const PRIVZETE = [
@@ -372,7 +372,7 @@
       'Dirka naprej: 500 m po nadaljevanju steze. Premagaj sotekmovalca!': 'Race on: 500 m along the rest of the circuit. Beat your rival!',
       'Konec dirkališča. Ustavi pri črti STOP in zavij levo v mesto.': 'The end of the circuit. Stop at the STOP line and turn left into town.',
       'Ulična dirka: 500 m po zavitih ulicah, v križiščih zavij za puščicami. Pazi na avte, ki vozijo nasproti!': 'Street race: 500 m through twisty streets; at the junctions follow the arrows. Watch out for oncoming cars!',
-      'Lokacija {0} dosežena': 'Location {0} reached', 'Misija {0} opravljena': 'Mission {0} complete', 'Krogi: {0}/{1}': 'Rings: {0}/{1}',
+      'Lokacija {0} dosežena': 'Location {0} reached', 'Naloga {0} opravljena': 'Task {0} complete', 'Krogi: {0}/{1}': 'Rings: {0}/{1}',
     },
   };
   S.add(V);
