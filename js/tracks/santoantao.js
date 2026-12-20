@@ -48,7 +48,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     setts: [[-300, 5400]],
     // the sea beyond the corridor (irFar: the far model's wet nodes, all flat at its level, 0 m)
     far: { lake: [0, 0, 0] },
-    // medal times of the time trial (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), x 1.055 (silver), x 1.13 (bronze); the rain measured anew on the wet road (docs/dez-sneg.md) (cs: Circuit Superstars physics)
+    // medal times of the time trial (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), x 1.055 (silver), x 1.13 (bronze); the rain measured anew on the wet road (docs/dez-sneg.md) (cs: arcade physics)
     medals: { cs: [180, 190, 203], wet: { cs: [229, 240, 258] } },
     // the traffic of the open road (the duel, the run from the police): [car, van, bus, motorbike, truck] and a cyclist every so many metres each way; the
     // island's road: cars and pick-ups, the shared minibuses between the villages and the port, a few motorbikes and lorries, rare cyclists on the cobbles
