@@ -89,3 +89,14 @@ opis v `maketa-sola/README.md`. Vsebina: 163 s, 8 nalog, parkirišče → dirkal
 - Skrita proga `sola` (`hidden: true`) ni v `TRACK_DEFS`; `Sola.go` jo doda samo za vožnjo. Igralec vozi sam (Input), brez avtopilota.
 - Mesto: zavoji J0 L, J1 D, J2 L, J3 L, J4 L. Cone: `SOLA_DEF.zones` (`parkirisce`, `steza`, `mesto`), `Sola.zone(s)`.
 - Vsaka tema spreminja samo svojo datoteko v `js/sola/`; `js/core.js` in fizika vožnje se ne spreminjata.
+
+## Zbirna veja (20. 12.)
+
+`koncept/sola-voznje` je zbirna veja šole: vanjo so združene `sola/ogrodje`, `sola/vodenje`, `sola/parkirisce`, `sola/hud`. Nove teme (T5, T8, T11, T13) se začnejo s te veje. Spora sta vedno ista (`docs/vrsta.md`, `tests/run.js`); razreši ju unija vrstic oziroma imen testov.
+
+Stanje testov v združenem drevesu: `sola.test` 37/37, `sola-vodenje.test` 34/34, `sola-parkirisce.test` 16/16, brskalniški `sola` 10/10, `school` 12/12. Rdeči preverbi, ki ju posamezni veji nimata:
+
+- `browser/sola-vodenje`: samodejna vožnja testa s pravim parkiriščem doseže 4 kroge (zahteva 5), zgreši pri s 73, 303, 343, 1186.
+- `browser/sola-hud`: test vpiše lažno stanje naloge 2/8, pravo vodenje ga prepiše z 1/8 (HUD sam pravo stanje bere pravilno).
+
+Slike iz igre (združeno drevo): `maketa-sola/slike/igra/hud-a.jpg`, `hud-b.jpg`, `hud-c.jpg` (`?solahud=a|b|c`).
