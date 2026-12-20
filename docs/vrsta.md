@@ -16,6 +16,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Šola vožnje T2 – parkirišče | partyslo | sola/parkirisce | brez (čaka odločitev) | v delu |
 | Šola vožnje T12 – HUD, zemljevid, izid | partyslo | sola/hud | brez (čaka odločitev) | v delu |
 | Šola vožnje T4 – mesto | partyslo | sola/mesto | brez (čaka odločitev) | v delu |
+| Šola vožnje T4b – mesto, streha pred kamero | partyslo | sola/mesto-2 | brez (čaka odločitev) | v delu |
 | Šola vožnje T7 – trdna telesa | partyslo | sola/telesa | brez (čaka odločitev) | v delu |
 | Šola vožnje T3 – dirkališče | partyslo | sola/steza | brez (čaka odločitev) | v delu |
 | Šola vožnje T10 – tekmeci na stezi | partyslo | `sola/tekmeci-steza` | brez (čaka odločitev) | v delu |
