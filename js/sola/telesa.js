@@ -15,6 +15,9 @@
                            one that was given (del.bodies' own entry), so a part may keep its own fields on it (kind, id ...).
      T.near(x, z, r, out = [])  → all bodies within r m of the point (pushed to out)
      T.list()              → all bodies now (a new array)
+     T.beyond()            → how many listed bodies were left out of the grid: a body that lies wholly more than OUT (5 m) outside
+                           track.free is beyond every car's reach (core holds a car's centre inside track.free, the rim its corners 4 m
+                           inside it), so it is never solid, never found by at / near / list and costs nothing (the far land's trees)
      T.add(body)           → body: one more body, also during the drive (solid from the next physics step). A body added on top of a
                            car: that car alone passes through it until it is clear of it, then it is solid for it too (no push, no jump).
      T.remove(body)        → true when it was there: no longer solid (the same object that was added or listed)
@@ -56,9 +59,11 @@
 (function (g) {
   const S = g.Sola || null;
   const CELL = 16, PAD = 5, HOP = 6;   // (PAD: from a car's corner to the farthest contact given to it, half the longest car and a step's way; HOP: a longer way in one step is a put-back, not a drive)
+  const OUT = 5;   // a body wholly more than this outside track.free is left out (no corner of a car gets there: a car's centre stays inside track.free, its corner is under 3 m from it)
   let cells = null, NX = 0, NZ = 0, GX = 0, GZ = 0;   // the grid over track.free (grown by a cell)
   let all = [], recOf = new Map();   // the records, and the given body → its record
   let taken = [];   // the bodies taken over from Sola's list (the parts' own; a drive made again lists them anew)
+  let beyond = 0, FR = null;   // how many bodies were left out as beyond reach; track.free (the box they are measured against)
   let rimM = 4, rim = null;   // the rim's inset (m), its box [x0, x1, z0, z1]
   let race = null, last = null, lastK = -1, stamp = 0;
 
@@ -82,9 +87,10 @@
   const cellOut = (k, q) => { const L = cells[k], n = L ? L.indexOf(q) : -1; if (n >= 0) { L.splice(n, 1); if (!L.length) cells[k] = null; } };
 
   function reset(R) {
-    race = R || null; last = null; lastK = -1; all = []; recOf = new Map(); taken = []; cells = null; rim = null; NX = NZ = 0;
+    race = R || null; last = null; lastK = -1; all = []; recOf = new Map(); taken = []; cells = null; rim = null; NX = NZ = 0; beyond = 0; FR = null;
     const F = R && R.track && R.track.free;
     if (!F || F.length !== 4) return;
+    FR = [F[0], F[1], F[2], F[3]];
     GX = F[0] - CELL; GZ = F[2] - CELL; NX = Math.max(1, Math.ceil((F[1] - F[0]) / CELL) + 2); NZ = Math.max(1, Math.ceil((F[3] - F[2]) / CELL) + 2);
     cells = new Array(NX * NZ).fill(null); setRim(F);
   }
@@ -96,6 +102,7 @@
   function put(b) {
     if (!b || recOf.has(b)) return b;
     const q = rec(b); if (!q) return b;
+    if (q.x + q.ex < FR[0] - OUT || q.x - q.ex > FR[1] + OUT || q.z + q.ez < FR[2] - OUT || q.z - q.ez > FR[3] + OUT) { beyond++; return b; }   // (beyond every car's reach)
     all.push(q); recOf.set(b, q); span(q, cellIn);
     // a body put where a car is (added under it during the drive, a car's place on the grid): that car passes through it until it is clear of it
     const cars = race && race.cars;
@@ -177,6 +184,16 @@
     return f;
   }
 
+  // A corner in the box and the car's middle before one of the box's faces, within that face's length: the car lies across that face. The
+  // corner may have come in round the box's own corner, a finger from it, through the next face (two cars of one length side by side, one
+  // sliding into the other): out by that face would leave the box in the car. It goes out by the face the middle stands before
+  function facing(f, mu, mv, u, v, hx, hz, off) {
+    if (f < 0 || !(u < hx && u > -hx && v < hz && v > -hz)) return f;
+    if (f < 2) { if (mu < hx && mu > -hx) { if (mv >= hz) { PEN = hz - v; return 2; } if (mv <= -hz) { PEN = hz + v; return 3; } } }
+    else if (mv < hz && mv > -hz) { if (mu >= hx && !(off & 2)) { PEN = hx - u; return 0; } if (mu <= -hx && !(off & 1)) { PEN = hx + u; return 1; } }
+    return f;
+  }
+
   // the plain point test (no car): as Sola's bodyWall, a joined end left out
   function pointIn(q, x, z, out) {
     const dx = x - q.x, dz = z - q.z;
@@ -220,6 +237,7 @@
   }
 
   const CX = new Float64Array(24), CZ = new Float64Array(24), CP = new Float64Array(24); let CN = 0;
+  const LEFT = 0.001;   // (what a push may leave of a contact, m)
   const hitAt = (nx, nz, pen) => { if (CN < 24 && pen > 0) { CX[CN] = nx; CZ[CN] = nz; CP[CN++] = pen; } };
   // a point of a body (a round one's centre with its radius r, a box's corner with 0) against the car's own box, for the car's corner k:
   // (u, v) now and (u0, v0) a step ago, in the car's axes
@@ -234,7 +252,10 @@
       nu = -FU[f]; nv = -FV[f]; pen = PEN + r;
       if (f < 2) su = f === 0 ? 1 : -1; else sv = f === 2 ? 1 : -1;
     }
-    if ((su < 0 ? 2 : 0) + (sv > 0 ? 1 : 0) !== k) return;   // (the car's corner nearest to the contact answers, the others stay silent)
+    // (the car's corner nearest to the contact answers, the others stay silent. A push earlier in this step — the rim's, another body's —
+    //  can move the car so that the contact is nearer to a corner asked before it: the corner asked now answers for what is left of it)
+    const n = (su < 0 ? 2 : 0) + (sv > 0 ? 1 : 0);
+    if (n !== k && (n > k || pen < LEFT)) return;
     hitAt(nu * ch - nv * sh, nu * sh + nv * ch, pen);
   }
   // all contacts of the car c given to its corner k, among the bodies L → out
@@ -258,6 +279,7 @@
       const au = ax * q.c + az * q.s, av = -ax * q.s + az * q.c, cu = -(dx * q.c + dz * q.s), cv = dx * q.s - dz * q.c;   // (the corner and the car's middle in the box's axes)
       let f = sweep(bx * q.c + bz * q.s, -bx * q.s + bz * q.c, au, av, q.hx, q.hz, q.off, cu, cv);
       if (q.hz <= THIN || q.hx <= THIN) f = across(f, cu, cv, au, av, q.hx, q.hz, q.off);
+      f = facing(f, cu, cv, au, av, q.hx, q.hz, q.off);
       if (f >= 0) hitAt(FU[f] * q.c - FV[f] * q.s, FU[f] * q.s + FV[f] * q.c, PEN);
       // the box's corners in the car
       for (let n = 0; n < 4; n++) {
@@ -337,12 +359,13 @@
   const T = {
     id: 'telesa',
     // (the same drive made again: Sola lists the parts' bodies anew, some as new objects — the ones taken before go, the added ones stay)
-    made(R) { if (R !== race) reset(R); else { for (let i = 0; i < taken.length; i++) drop(taken[i]); taken.length = 0; if (R && R.track) setRim(R.track.free); } },
+    made(R) { if (R !== race) reset(R); else { for (let i = 0; i < taken.length; i++) drop(taken[i]); taken.length = 0; beyond = 0; if (R && R.track) setRim(R.track.free); } },
     begin() { if (sync()) { setRim(race.track.free); take(); } },
     stop() { reset(null); },
     wall,
     at, near,
     list() { if (sync()) take(); return all.map((q) => q.b); },
+    beyond() { if (sync()) take(); return beyond; },
     add(b) { if (sync()) { take(); put(b); } return b; },
     remove(b) { if (!sync()) return false; take(); return drop(b); },
     rim(m) { if (m != null && m >= 0 && m !== rimM) { rimM = +m; if (race && race.track) setRim(race.track.free); } return rimM; },
@@ -350,7 +373,7 @@
     box: (x, z, hx, hz, a) => ({ x, z, hx, hz, a: a || 0 }),
     car: (x, z, a, len, wid) => ({ x, z, hx: (len > 0 ? len : 4.3) / 2, hz: (wid > 0 ? wid : 1.8) / 2, a: a || 0, kind: 'car' }),
     fence,
-    CELL, PAD,
+    CELL, PAD, OUT,
   };
   g.SolaTelesa = T;
   if (S && S.add) S.add(T);
