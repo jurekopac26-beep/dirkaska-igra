@@ -54,7 +54,8 @@ try {
   primer('združitveni commit z modelom v sporočilu se ne šteje', true, () => {
     git(['checkout', '-q', '-b', 'stranska', 'osnova']); put('js/b.js', 'b\n'); git(['add', '-A']); commit('stranska');
     git(['checkout', '-q', '-B', 'veja', 'osnova']); put('js/a.js', 'm\n'); commit('glavna');
-    git(['merge', '-q', '--no-ff', '-m', 'Merge Opus', 'stranska']);
+    git(['merge', '-q', '--no-ff', '-m', 'Merge Opus', 'stranska'],
+      { GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@t', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@t' });
   });
   // brez commitov v območju: v redu; neznana osnova: izhod 2
   git(['checkout', '-q', '-B', 'veja', 'osnova']);
