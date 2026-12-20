@@ -38,14 +38,17 @@
      Texts (title, txt, order's names) are already translated (Lang.tr); numbers are raw (the HUD formats them: 8,06 s, +0,31 s).
 
    For the other themes:
-     vodenje (T6)  owns the order of the tasks and the laps: brings the player to the grid (the arrows; »na koncu ustavi na štartnem
-                   mestu«), calls start(ctx) when the player is there (it snaps the player onto its slot, stopped; best called when
-                   it is within a few metres and slow), then step() until done(), and reads score() for the results (izid). The two
-                   tasks can run in either order and be repeated. Between them the rivals wait parked.
+     vodenje (T6)  owns the order of the tasks: when its global SolaVodenje is there, this file puts the two tasks into its slots
+                   (SolaVodenje.naloga: šprint st 6, dirka 500 m st 7; one ring at the finish, never missed; start, done and score
+                   ours, the progress to V.napredek). The sequence starts each the moment the one before ends: start(ctx) snaps the
+                   player onto its grid slot, stopped. Without vodenje (the tests) the tasks work alone through del.tasks, in either
+                   order, repeated. Between them the rivals wait parked.
      ulicna (T11)  takes the same three cars: Sola.ctx.parts['tekmeci-steza'].cars() → [car, car, car]; put(c, s, d) puts one at s, d
                    (stopped, on hold); hold(c), drive(c) (aiControl along T.rl), park(c, s, d) (drive to a slot at s, offset d, and
                    stay). Before it does, any task of this part should be over (st.phase 'done' or 'idle'); free(c) clears c.ctl.
-     hud (T12)     reads the state above.
+     hud (T12)     reads the state above, and ctx.state.dirka = { mesto, vseh, odstevanje, doCilja, napredek, cas } (its race line:
+                   the place, 4, s to the green while the lights are on, m to the finish, 0..1, the race's time) from start() until
+                   4 s after the player's finish; the rivals on its map from race.cars.
    Not here: the circuit's geometry (T3), the street race (T11), the HUD (T12), solid bodies (T7). */
 (function (g) {
   const S = g.Sola; if (!S) return;
@@ -68,9 +71,12 @@
   const AI = (c, race, dt) => (typeof Core !== 'undefined' ? Core : g.Core).aiControl(c, race, dt);
 
   let race = null, T = null, cars = [], ctl = [];
+  const SLOT = { sprint: 6, dirka500: 7 };   // the tasks' slots in vodenje's sequence (T6)
   const st = { task: null, phase: 'idle', title: '', txt: '', count: null, lights: 0, len: 0, me: 0, him: [0, 0, 0], toGo: 0, pos: '', place: 0, t: 0, gap: null, res: {} };
   // per rival (index k): its mode, where it parks past the line (s, d), its line there, finish time; per race: the finish order
   const R = [0, 1, 2].map(() => ({ mode: 'hold', ps: 0, pd: 0, parked: false, rl: null, lim: null, a: 0, b: 0, fin: -1, prev: 0, slow: 0 }));
+  const dk = { mesto: 0, vseh: 4, odstevanje: 0, doCilja: 0, napredek: 0, cas: 0 };   // ctx.state.dirka (T12's race line), while a task runs and 4 s after
+  let cx = null;
   let run = null;   // { id, def, t (since start()), go (green: true), order: [k | 'P'], pT (player's time), pPrev }
 
   // held: the brake while it rolls, stopped only a touch of it and the handbrake (a brake pedal held at a standstill engages reverse, Car.step)
@@ -145,6 +151,7 @@
   function start(id, ctx) {
     if (!race || cars.length < 3) return;
     const D = RACES[id], P = race.player;
+    if (ctx) cx = ctx;
     run = { id, def: D, t: 0, go: false, order: [], pT: 0, pPrev: 0 };
     const row = D.line - BACK;
     const slots = [[row - ROW, LANE], [row, LANE], [row, -LANE], [row - ROW, -LANE]];   // the player starts last (back right, as in the mock-up's street race:
@@ -175,7 +182,7 @@
         run.go = true; run.t0 = run.t; st.phase = 'race'; st.count = 0; st.lights = 0;
         if (P) P.locked = false;
       }
-      if (!run.go) return;
+      if (!run.go) { dirka(); return; }
     }
     const t = run.t - run.t0;
     for (let k = 0; k < 3; k++) {
@@ -197,8 +204,19 @@
     if (!run.pT) st.t = t;
     else { st.t = run.pT; const res = result(); st.res[run.id] = res; st.gap = res.gap; }
     // the player's place now: those past the line first, then by distance
-    if (!run.pT) { let ahead = run.order.length; for (let k = 0; k < 3; k++) if (R[k].fin < 0 && st.him[k] > st.me) ahead++; st.pos = (ahead + 1) + '/4'; }
+    if (!run.pT) { let ahead = run.order.length; for (let k = 0; k < 3; k++) if (R[k].fin < 0 && (P && P.q ? cars[k].q.s > P.q.s : st.him[k] > st.me)) ahead++; st.pos = (ahead + 1) + '/4'; }
     else st.pos = st.place + '/4';
+    dirka();
+  }
+  // ctx.state.dirka in T12's format ({ mesto, vseh, odstevanje: s to the green while the lights are on, doCilja, napredek, cas }); taken
+  // away 4 s after the player's finish (only if still ours: the street race, T11, writes its own)
+  function dirka() {
+    if (!cx || !cx.state) return;
+    const tl = run.t - INTRO;
+    Object.assign(dk, { mesto: run.pT ? st.place : (parseInt(st.pos, 10) || 4), vseh: 4, odstevanje: !run.go && tl >= 0 ? LIGHTS - tl : 0,
+      doCilja: st.toGo, napredek: st.len ? st.me / st.len : 0, cas: st.t });
+    if (run.pT && run.t - run.t0 - run.pT > 4) { if (cx.state.dirka === dk) cx.state.dirka = null; }
+    else cx.state.dirka = dk;
   }
 
   const del = {
@@ -206,7 +224,8 @@
     st,
     opts(o) { o.numAI = 3; o.numSet = true; },
     made(rc, ctx) {
-      race = rc; T = rc.track; run = null; cars = rc.cars.filter((c) => !c.isPlayer).slice(0, 3);
+      toV();
+      race = rc; T = rc.track; run = null; cx = ctx; cars = rc.cars.filter((c) => !c.isPlayer).slice(0, 3);
       Object.assign(st, { task: null, phase: 'idle', count: null, lights: 0, place: 0, gap: null, res: {} });
       ctx.state[ID] = st;
       if (cars.length < 3) return;
@@ -220,7 +239,7 @@
       });
     },
     step(dt, P) { keep(); tick(dt, P); },
-    stop() { if (race && race.player) race.player.locked = false; race = null; T = null; cars = []; run = null; st.task = null; st.phase = 'idle'; },
+    stop() { if (cx && cx.state && cx.state.dirka === dk) cx.state.dirka = null; if (race && race.player) race.player.locked = false; race = null; T = null; cars = []; run = null; st.task = null; st.phase = 'idle'; },
     tasks: Object.keys(RACES).map((id) => ({
       id, zone: 'steza',
       start(ctx) { start(id, ctx); },
@@ -248,5 +267,19 @@
     },
   };
   S.add(del);
+  // the drive's sequence (T6, vodenje): with it (the global SolaVodenje), the two tasks take its slots 6 and 7 (the mock-up's missions on the
+  // circuit; the default ring at the finish, never missed, the end and the points ours); without it (the tests) they work as above
+  function toV() {
+    const V = g.SolaVodenje || (Array.isArray(S.parts) ? S.parts.find((p) => p && p.id === 'vodenje') : null);
+    if (toV.ok || !V || typeof V.naloga !== 'function') return;
+    toV.ok = true;
+    del.tasks.forEach((tk) => {
+      const D = RACES[tk.id];
+      V.naloga({ st: SLOT[tk.id], id: ID + '-' + tk.id, zone: 'steza', ime: D.title, navodilo: D.txt, s1: D.fin, krogi: [{ s: D.fin, r: 5 }],
+        zgresi: false, puscice: 'ovinki', start: (ctx) => tk.start(ctx), done: () => tk.done(), score: () => tk.score(),
+        step: (dt, P, ctx, v) => { if (run && run.id === tk.id && v && v.napredek) v.napredek(st.len ? st.me / st.len : 0); } });
+    });
+  }
+  toV();
   if (typeof module !== 'undefined' && module.exports) module.exports = del;
 })(typeof window !== 'undefined' ? window : globalThis);
