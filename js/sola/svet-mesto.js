@@ -1,0 +1,1 @@
+/* Šola vožnje · svet-mesto: the town's world: houses, pavements, crossings, signs. Empty in T1 (the frame); its theme registers it with Sola.add({ id: 'svet-mesto', ... }) — the interfaces: js/sola.js. */

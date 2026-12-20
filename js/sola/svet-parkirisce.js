@@ -1,0 +1,1 @@
+/* Šola vožnje · svet-parkirisce: the parking lot's world: its lines, kerbs, lamps (World.ext.sola adds to its root). Empty in T1 (the frame); its theme registers it with Sola.add({ id: 'svet-parkirisce', ... }) — the interfaces: js/sola.js. */

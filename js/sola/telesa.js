@@ -1,0 +1,1 @@
+/* Šola vožnje · telesa: the solid bodies of all parts (Sola.bodies: posts, boxes) and their knocks. Empty in T1 (the frame); its theme registers it with Sola.add({ id: 'telesa', ... }) — the interfaces: js/sola.js. */

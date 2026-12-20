@@ -1,0 +1,7 @@
+/* Šola vožnje · vožnja skozi šolo (js/sola.js): its card on the »Šola vožnje« screen, after the four lessons (its own class, not .sch: the
+   lessons' list stays the four lessons). The drive's HUD and results come with their themes (js/sola/hud.js, js/sola/izid.js). */
+.sola-card { padding: 8px 10px; border-radius: 10px; border: 2px solid rgba(120, 200, 255, .55); background: linear-gradient(135deg, rgba(120, 200, 255, .12), rgba(255, 255, 255, .04)); }
+.sola-card .sola-h { display: flex; align-items: center; justify-content: space-between; }
+.sola-card .sola-h b { font: 700 italic clamp(13px, 3.6vh, 16px)/1.2 var(--f-ui); }
+.sola-card p { margin: 4px 0; font: 500 clamp(11px, 2.9vh, 13px)/1.35 var(--f-ui); opacity: .88; }
+.sola-card .sola-t { font-weight: 700; letter-spacing: .04em; opacity: .85; }

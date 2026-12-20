@@ -1,0 +1,1 @@
+/* Šola vožnje · naloge-parkirisce: the parking lot's tasks (parking, reversing, the slalom). Empty in T1 (the frame); its theme registers it with Sola.add({ id: 'naloge-parkirisce', ... }) — the interfaces: js/sola.js. */

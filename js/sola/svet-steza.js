@@ -1,0 +1,1 @@
+/* Šola vožnje · svet-steza: the circuit's world: kerbs, barriers, the start and finish. Empty in T1 (the frame); its theme registers it with Sola.add({ id: 'svet-steza', ... }) — the interfaces: js/sola.js. */
