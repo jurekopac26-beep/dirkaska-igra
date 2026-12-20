@@ -14,7 +14,7 @@ opis v `maketa-sola/README.md`. Vsebina: 163 s, 8 nalog, parkirišče → dirkal
   kartico na zaslonu »Šola vožnje«** (`to-school`, `#school-list`); obstoječe štiri lekcije ostanejo nedotaknjene.
   En `Core.Race` za ves obisk (kot `schoolOpts`: `laps: 99`, `playerGrid: 1`), tekmeci ustvarjeni ob začetku.
 - **Svet**: `js/tracks/sola.js`, `open: true`, `theme: 'sola'`, izmišljen. Sredinska črta je cela prevožena pot
-  (parkirišče, dovoz, steza 844 m, dirka 500 m, povezava, mestna pot z zavoji v križiščih), okoli 2,3–2,5 km.
+  (parkirišče, dovoz, steza 844 m, dirka 500 m, povezava, mestna pot z zavoji v križiščih), **1854 m** (izmerjeno v ogrodju; krog steze leži na s 326–1170, ne podaljšuj).
   Geometrija prek `World.ext.sola`. Ob `made()` način nastavi `track.free`, `track.wall2` (lastna mreža trdnih
   teles), `track.surf2` (asfaltne ploskve), `track.ground2`, `track.bank2`: iste kavlje že uporablja »nova mapa«,
   zato sprememba `js/core.js` ni predvidena. **Fizika vožnje se ne spreminja.**
@@ -81,3 +81,11 @@ opis v `maketa-sola/README.md`. Vsebina: 163 s, 8 nalog, parkirišče → dirkal
 
 - Odprtih PR je 158 (meja 100; račun partyslo nad 15): izjema za PR šole, najprej čiščenje ali ena zbirna veja.
 - Model za prenos sveta (T2–T5) in trenutna poraba računa.
+
+## Stanje ogrodja (T1, veja `sola/ogrodje`, 7f39704)
+
+- T1 je narejen brez T0 (odločitev uporabnika 20. 12.; zapis v `docs/odlocitve.md` pride z dnevnim PR pravil). Teme T2–T13 se vejijo iz `sola/ogrodje`.
+- Vmesniki in kljuke so v glavi `js/sola.js`: `Sola.add(del)` z `opts`, `made`, `begin`, `step`, `over`, `stop`, `wall`, `surf`, `bodies`, `tasks`, `en`, ter za svet `del.world(root, tex, api, ctx) → { props?, frame?(cam) }`, `del.replaces`, `del.props`, `del.ground(x, z)`, `del.bank(x, z, out)`; meritev `Sola.info() → { calls, verts }`.
+- Skrita proga `sola` (`hidden: true`) ni v `TRACK_DEFS`; `Sola.go` jo doda samo za vožnjo. Igralec vozi sam (Input), brez avtopilota.
+- Mesto: zavoji J0 L, J1 D, J2 L, J3 L, J4 L. Cone: `SOLA_DEF.zones` (`parkirisce`, `steza`, `mesto`), `Sola.zone(s)`.
+- Vsaka tema spreminja samo svojo datoteko v `js/sola/`; `js/core.js` in fizika vožnje se ne spreminjata.
