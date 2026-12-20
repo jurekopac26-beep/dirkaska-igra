@@ -32,7 +32,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     en: { name: 'Llogara, Albania', desc: 'Llogara above the Ionian Sea in Albania: 4 km of the old SH8 over the pass, not through the new tunnel. From 894 m up six hairpins through the forest of black pine and fir, past the old concrete bunkers to the saddle of Qafa e Llogarasë (1,027 m), across the top past the viewpoint, the restaurants and the monument, and down the open south face with the whole coast below, past the wayside shrine and the seventh hairpin to the paragliders\' launch at 905 m. A race against rivals, a time trial, a duel in the traffic and a run from the police.', escTo: 'Over the pass' },
     runoff: 0.55, inner: 3.0, side: 3.4, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 6,
     elev: LLOGARA_H.map((h, i) => [i / (LLOGARA_H.length - 1), h / 10]),
-    // medal times of the time trial (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: Circuit Superstars physics)
+    // medal times of the time trial (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: arcade physics)
     medals: { cs: [135, 142, 153], wet: { cs: [160, 168, 181] } },
     // the traffic of the open road (the duel, the run from the police): [car, van, bus, motorbike, truck] and a cyclist every so many metres each way; the old road over
     // the pass in summer: the holidaymakers' cars, many minibuses and coaches, motorbikes, a few trucks (the through traffic goes by the tunnel)

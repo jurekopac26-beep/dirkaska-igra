@@ -139,15 +139,15 @@ try {
     const len = Zn.open ? Zn.s1 - Zn.s0 : Zn.len, hw = [];   // (the wind by the road's height: the highest and the lowest quarter)
     for (let k = 0; k < Zn.n; k++) { const s = (k + 0.5) * 20; if (Zn.open && (s < Zn.s0 || s > Zn.s1)) continue; hw.push([Tr.hy[Tr.idx(s)], Zn.wind[k]]); }
     hw.sort((a, b) => a[0] - b[0]); const q = Math.max(1, hw.length >> 2), avg = (a) => a.reduce((x, p) => x + p[1], 0) / a.length;
-    return { len, rows: SfxOkolje.table(Zn), windLo: +avg(hw.slice(0, q)).toFixed(2), windHi: +avg(hw.slice(-q)).toFixed(2) };
+    return { len, rows: SfxOkolje.table(Zn), alt: Math.round(Zn.clim.alt), windLo: +avg(hw.slice(0, q)).toFixed(2), windHi: +avg(hw.slice(-q)).toFixed(2) };
   }, id);
   const has = (id, z) => Z[id] && Z[id].rows.some(r => r[2] === z), cover = (id, z) => Z[id] ? Z[id].rows.filter(r => r[2] === z).reduce((a, r) => a + r[1] - r[0], 0) / Z[id].len : 0;
-  // (Ghoufi's canyon rim and Isalo's grass plateau: no water, a few trees, no village, low and not in GEO; zbirna Proge 2: no sound by the
-  // road there yet, the tracks' own follow-up, PLACE and VAS in js/sfx-okolje.js)
+  // (Ghoufi's canyon rim: no water, a few trees, no village, low and not in GEO; zbirna Proge 2: no sound by the road there yet, the
+  // track's own follow-up, PLACE and VAS in js/sfx-okolje.js; Isalo since its dodelava: its zebu herds)
   // (Longyearbyen, zbirna Proge 22. 11.: the same, its own follow-up)
   // (Krásna Hôrka, #943: the land cover's trees by the road sparse (0.1 to 0.34 of a wood, under its 0.35), no water, no village (the road
   // passes above Krásnohorské Podhradie, only the castle's buildings by it), the wind under its 0.3 (624 to 448 m): the same, its own follow-up)
-  const BARE = ['ghoufi', 'isalo', 'longyearbyen', 'krasnahorka'];
+  const BARE = ['ghoufi', 'longyearbyen', 'krasnahorka'];
   T.check('every real track has a sound by the road', ids.length >= 20 && ids.every(id => Z[id].rows.length > 0 || BARE.includes(id)), ids.filter(id => !Z[id].rows.length && !BARE.includes(id)).join(', ') || ids.length + ' tracks');
   // (the test tracks and the roads counted with them, SfxOkolje.NO, all frozen: in the game as on main, left out of the tests, O-28-56,
   // decision C on #1275)
@@ -156,11 +156,15 @@ try {
   T.check('Katu-Jaryk: the wind stronger at the top than at the bottom', Z.katu.windHi > Z.katu.windLo + 0.1, JSON.stringify([Z.katu.windLo, Z.katu.windHi]));
   T.check("Chapman's Peak: the sea", cover('chapman', 'morje') > 0.2, 'sea ' + cover('chapman', 'morje').toFixed(2));
   T.check('Montréal (on its island): little forest, no village of its own', cover('montreal', 'gozd') < 0.2 && !has('montreal', 'vas'), 'forest ' + cover('montreal', 'gozd').toFixed(2));
+  T.check('Marrakesh (in the town): little forest, no village of its own', cover('marrakesh', 'gozd') < 0.2 && !has('marrakesh', 'vas'), 'forest ' + cover('marrakesh', 'gozd').toFixed(2));
+  T.check('Giza: the desert wind and the blown sand on the open sand, none in the town; the houses (no church bells)', cover('giza', 'pesek') > 0.4 && has('giza', 'veter') && has('giza', 'vas') && !has('giza', 'zvon') && !Z.giza.rows.some(r => r[2] === 'pesek' && r[0] < 9700 && r[1] > 8000), JSON.stringify(Z.giza && Z.giza.rows));
   // (nabor 3: the herds where World.life put cows or sheep by the road, a town's traffic and pigeons, a circuit's announcer by its stands)
   const cnt = (id, z) => Z[id] ? Z[id].rows.filter(r => r[2] === z).length : 0, list = (z) => ids.filter(id => has(id, z));
   const sets = JSON.stringify({ krave: list('krave'), ovce: list('ovce'), mesto: list('mesto'), razglas: list('razglas') });
   T.check('Spa: its herds of cows by the road, the announcer by the stands; Red Bull Ring: cows', cnt('spa', 'krave') >= 3 && has('spa', 'razglas') && has('rbring', 'krave'), sets);
+  T.check('Isalo: its zebu herds by the road (a moo, no bells), the climate at the road\'s real 819-852 m', cnt('isalo', 'zebuji') >= 3 && !has('isalo', 'krave') && Z.isalo.alt > 810 && Z.isalo.alt < 860, JSON.stringify({ alt: Z.isalo && Z.isalo.alt, zebu: cnt('isalo', 'zebuji') }));
   T.check('Montréal: the town (its traffic, its pigeons) and the announcer; Bathurst: the announcer, no town', has('montreal', 'mesto') && has('montreal', 'razglas') && has('bathurst', 'razglas') && !has('bathurst', 'mesto'), sets);
+  T.check('Marrakesh: the town (its traffic, its pigeons) and the announcer; Bathurst: the announcer, no town', has('marrakesh', 'mesto') && has('marrakesh', 'razglas') && has('bathurst', 'razglas') && !has('bathurst', 'mesto'), sets);
   T.check('no announcer on an open road (Rio do Rastro), no herd at Livorno, no wind of ours at Pikes Peak (its own: js/sfx.js)', Z.rastro && !has('rastro', 'razglas') && !has('livorno', 'krave') && Z.pikes && !has('pikes', 'veter'), sets);
 
   // 2. a race at Livorno with the sound on (the autopilot, the church's bell certain: SfxOkolje.opts)

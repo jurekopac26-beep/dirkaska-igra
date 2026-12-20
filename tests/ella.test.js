@@ -180,7 +180,7 @@ check('track: an open road with four ways to drive it (race, time trial, traffic
 {
   const ctx = { navigator: { language: 'en' }, localStorage: { getItem() { return null; }, setItem() {} }, document: { documentElement: {}, querySelectorAll() { return []; }, addEventListener() {} } };
   ctx.window = ctx; vm.createContext(ctx);
-  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js', 'lang.js'), 'utf8'), ctx);
+  vm.runInContext(require('./lib/lang-vir.js')(), ctx);
   ctx.Lang.set('en');
   const en = T.names.map(q => ctx.Lang.place(q.n));
   check('names: the HUD\'s places in English (Pattiyakumbura, Ella Rock, Hairpin 1 .. 3 with their altitudes, Ella), the escape\'s "To Ella"',
@@ -196,7 +196,7 @@ check('track: an open road with four ways to drive it (race, time trial, traffic
     F.length >= 5 && F[0][0] === 0 && F[0][1] === 'START' && F[F.length - 1][0] === -1 && F[F.length - 1][1] === 'CILJ' && ds.every((d, i) => !i || d > ds[i - 1]) && ds.every(d => T.names.some(q => Math.abs(q.d - d) < 1)), F.map(f => f[0] + ' ' + f[1]).join(' | '));
   const ctx = { navigator: { language: 'en' }, localStorage: { getItem() { return null; }, setItem() {} }, document: { documentElement: {}, querySelectorAll() { return []; }, addEventListener() {} } };
   ctx.window = ctx; vm.createContext(ctx);
-  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js', 'lang.js'), 'utf8'), ctx);
+  vm.runInContext(require('./lib/lang-vir.js')(), ctx);   // (js/lang/<id>.js and js/lang.js, as index.html loads them)
   ctx.Lang.set('en');
   const en = mid.map(f => ctx.Lang.tr(f[1]));
   check('flyover: its captions in English (Ella Rock the same)', en.every((x, i) => x !== mid[i][1] || x === 'Ella Rock'), en.join(' | '));
