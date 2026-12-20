@@ -102,3 +102,5 @@ Stanje testov v združenem drevesu: `sola.test` 37/37, `sola-vodenje.test` 34/34
 Slike iz igre (združeno drevo): `maketa-sola/slike/igra/hud-a.jpg`, `hud-b.jpg`, `hud-c.jpg` (`?solahud=a|b|c`).
 
 Podatki mesta za naslednje teme: T5 drevesa na t = 10,3 m, s = 11 + 14i; T11 promet po pasovih ±1,65 in ±4,95 m; `del.bodies` mesta ima 333 teles, parkirišča 324. Slika mesta iz igre: `maketa-sola/slike/igra/mesto.jpg`.
+
+- **HUD usklajen z vodenjem** (`sola/hud` ff3872a, združeno 20. 12.): bere `n`/`ico`, `krog/krogov`, `razdalja`; oznaka nad prižganim krogom (romb s številko, »NN m«) na 2D platnu `#sola-mark`. Brskalniški `sola-hud` 15/15 in `sola` 10/10 v zbirnem drevesu; `sola-vodenje` še 6/7 (samodejna vožnja 4 krogi, zgrešeni pri s 74, 305, 342, 1186). Za zaključek (T13): merilnik hitrosti in ura igre prekrivata vrh kartice naloge.
