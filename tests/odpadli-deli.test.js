@@ -189,7 +189,7 @@ const ALL = Object.keys(CELL).reduce((a, k) => a.concat(CELL[k]), []);
 }
 // ---- a race in which no part comes off; pieces nobody touches ----
 {
-  const ref = JSON.parse(fs.readFileSync(path.join(HR, 'golden', 'sim.json'), 'utf8'))['spa/race/cs'], r = SIM.runScenario(C, 'spa', 'race', 'cs');
+  const ref = require('./lib/golden.js').beri('sim')['spa/race/cs'], r = SIM.runScenario(C, 'spa', 'race', 'cs');
   check('a race in which no part comes off (Spa, 13 cars, 60 s) is the reference\'s to the last digit (tests/golden/sim.json spa/race/cs)', !!ref && r.cover.loose === 0 && r.digest === ref.digest, `${r.digest}, parts shed ${r.cover.loose}`);
   const quiet = (pieces) => { const orig = Math.random; try { Math.random = SIM.seeded(7);
     const T = road('spa'), race = new C.Race(T, { numAI: 5, playerGrid: 3, laps: 2, playerModel: MD, assist: 2, seed: 9, difficulty: 1, damage: 2, phys: 'cs' }); race.start();
@@ -718,7 +718,7 @@ function ownRun(parts, kmh, inp, off, K) {
   // (d.on: a car over it; d.by: a car that knocked it, there only the car it left, for its 2 s), and every car is where Vklop has it to the
   // last digit (its place, speed, heading and turning after every step, its whole state every second) until the step a car first touches
   // a piece there
-  const ref = JSON.parse(fs.readFileSync(path.join(HR, 'golden', 'sim.json'), 'utf8'))['spa/race/cs'], r = izklop(() => SIM.runScenario(C, 'spa', 'race', 'cs'));
+  const ref = require('./lib/golden.js').beri('sim')['spa/race/cs'], r = izklop(() => SIM.runScenario(C, 'spa', 'race', 'cs'));
   const crash = (set, secs) => { const orig = Math.random; try { Math.random = SIM.seeded(7);
     const S = SIM.SETUPS[set], race = SIM.makeRace(C, 'spa', (C2, tt, t) => S.opts(C2, tt, 'cs', t)), L = [], born = {}; let lying = 0, most = 0, kt = 0, touched = 0;
     for (let k = 1; k <= secs * 120; k++) { SIM.stepRace(C, race, k, S.drive);
