@@ -95,7 +95,8 @@
   const haveIt = (k, el, v) => !!v && (isStock(el, v) || !!(k.have[el] && k.have[el].includes(optN(v))));
   const haveFitted = (k) => { for (const el in k.parts) haveAdd(k, el, k.parts[el]); };
   // (a car's parts, colour and wear as saved: { deli, color, stripe, cond })
-  const carFrom = (o, c) => { o.parts = fromDeli(c.deli); o.color = Number.isInteger(c.color) && c.color >= 0 && c.color < COLORS.length ? c.color : o.color; o.stripe = c.stripe !== false; o.sc = Number.isInteger(c.sc) && c.sc >= 0 && c.sc < COLORS.length ? c.sc : -1; o.num = Number.isInteger(c.num) && c.num >= 1 && c.num <= 99 ? c.num : 0;
+  const carFrom = (o, c) => { o.parts = fromDeli(c.deli); if (c.wreck && typeof c.wreck === 'object') o.wreck = c.wreck; else delete o.wreck;   // (point 16 A: the race's damage, kept till the service)
+    o.color = Number.isInteger(c.color) && c.color >= 0 && c.color < COLORS.length ? c.color : o.color; o.stripe = c.stripe !== false; o.sc = Number.isInteger(c.sc) && c.sc >= 0 && c.sc < COLORS.length ? c.sc : -1; o.num = Number.isInteger(c.num) && c.num >= 1 && c.num <= 99 ? c.num : 0;
     o.have = {}; if (c.have && typeof c.have === 'object') for (const el in c.have) if (EL[el] && Array.isArray(c.have[el])) o.have[el] = c.have[el].filter((n, i, a) => Number.isInteger(n) && n >= 1 && n <= 16 && a.indexOf(n) === i);
     for (const k of ['clean', 'body', 'engine']) o.cond[k] = c.cond && Number.isFinite(c.cond[k]) ? Math.min(1, Math.max(0, c.cond[k])) : o.cond[k]; };
   // (a save kept safe as the game's: a full storage makes room by dropping ghosts, js/shramba.js)
@@ -190,7 +191,7 @@
     c.money = Math.max(0, Math.round(S.money)); c.cars = cars; c.upg = {}; for (const id of cars) c.upg[id] = levels(S.cars[id].parts);
     const gc = {}; for (const id of ORDER) { const k = S.cars[id], d = toDeli(k.parts);
       if (k.own || Object.keys(d).length || k.color !== color0(id) || !k.stripe || k.sc >= 0 || k.num) { gc[id] = { deli: d, color: k.color, stripe: k.stripe, cond: Object.assign({}, k.cond), have: JSON.parse(JSON.stringify(k.have)) };
-        if (k.sc >= 0) gc[id].sc = k.sc; if (k.num) gc[id].num = k.num; } }   // (sc: the stripes' colour, an index into COLORS; num: the car's own number, 1..99; none: auto, the model's: docs/novosti-e.md V2)
+        if (k.sc >= 0) gc[id].sc = k.sc; if (k.num) gc[id].num = k.num; if (k.wreck) gc[id].wreck = k.wreck; } }   // (sc: the stripes' colour, an index into COLORS; num: the car's own number, 1..99; none: auto, the model's: docs/novosti-e.md V2)
     c.garage = { car: S.car, cars: gc }; if (S.rent) c.rent = { id: S.rent }; else delete c.rent;
     keepItem(CKEY, JSON.stringify(c));
   }
@@ -207,7 +208,7 @@
   const srvPrice = (s, c, id) => { const w = 1 - c.cond[s.id]; if (w < 0.02) return 0; const f = Math.pow(worth(id) / 68000, s.e); return round((s.a + s.b * Math.pow(w, s.p)) * f); };
   const stripeOf = (c) => c.stripe === false ? false : c.sc >= 0 && COLORS[c.sc] ? COLORS[c.sc][0] : true;   // (the stripes as render.js kitRecolour takes them: off, the garage's colour, or auto)
   const numOf = (id) => S.cars[id].num || model(id).num || 1;
-  const spec = (id) => { const c = S.cars[id]; return { M: model(id), color: COLORS[c.color][0], stripe: stripeOf(c), upg: levels(c.parts), deli: toDeli(c.parts), cond: Object.assign({}, c.cond), num: 0 }; };
+  const spec = (id) => { const c = S.cars[id]; return { M: model(id), color: COLORS[c.color][0], stripe: stripeOf(c), upg: levels(c.parts), deli: toDeli(c.parts), cond: Object.assign({}, c.cond), wreck: c.wreck || null, num: 0 }; };
   // (the aero kits' RACE tab is locked till the SPORT kit or more is fitted)
   const raceLocked = (c) => { const p = c.parts.aero; return !p || (p[0] < 1 || (p[0] === 1 && p[1] < 2)); };
 
@@ -585,6 +586,7 @@
     if (!list.length) return;
     if (!pay(p)) return;
     const a = condPc(c); for (const s of list) c.cond[s.id] = 1;
+    if (list.some(s => s.id === 'body')) delete c.wreck;   // (Karoserija, Popoln: the dents, the glass, the lamps, the parts mended too)
     svcChip = { a, b: condPc(c), left: list.length };   // (its end on the chip: the state before → after, as the power after an upgrade)
     save(); render();
     G.service(list.map(s => s.id), { clean: 1, body: 1, engine: 1 });

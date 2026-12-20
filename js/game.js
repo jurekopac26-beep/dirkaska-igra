@@ -1847,7 +1847,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   // the school, a challenge, whose cars are as new)
   function careerCond(M, apart) {
     const P = race && race.player; if (apart || !P || !inCareer() || !career.cars.includes(M.id) || P.m.id !== M.id) return;
-    const g = garOf(M.id); if (g && isObj(g.cond)) Core.careerWear(P, g.cond);
+    const g = garOf(M.id); if (g && isObj(g.cond)) Core.careerWear(P, g.cond, isObj(g.wreck) ? g.wreck : null);
   }
   // after a career race (its result): the rented car given back; the player's own keeps its knocks, its dirt and its engine's wear till
   // the garage's service (the garage's cond, 0..1): the body 1 less the damage at the finish (repaired in the pits: as the crew left it)
@@ -1863,6 +1863,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     const T = race.track, dr = typeof Render !== 'undefined' && Render.dirtOf ? Render.dirtOf(P) : null, km = (T.open ? T.raceLen || T.len : T.len * Math.min(race.laps || 1, 30)) / 1000;
     g.cond = { clean: r3((dr != null ? 1 - dr : q(c0.clean)) - 0.04), body: r3(((P.repairN || 0) > 0 ? 1 - P.dmg : Math.min(q(c0.body), 1 - P.dmg)) - 0.01),
       engine: r3(q(c0.engine) - 0.01 - 0.005 * Math.min(4, km / 4) - (P.dmg >= 0.6 ? 0.03 : 0)) };
+    const w = Core.wreckOf ? Core.wreckOf(P) : null; if (w) g.wreck = w; else delete g.wreck;   // (point 16 A: the dents, glass, lamps, parts off kept till the service)
     careerSave();
   }
   function carBuy() {
