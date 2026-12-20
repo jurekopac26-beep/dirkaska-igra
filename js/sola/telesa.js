@@ -1,1 +1,321 @@
-/* Šola vožnje · telesa: the solid bodies of all parts (Sola.bodies: posts, boxes) and their knocks. Empty in T1 (the frame); its theme registers it with Sola.add({ id: 'telesa', ... }) — the interfaces: js/sola.js. */
+/* Šola vožnje · trdna telesa (T7): the solid bodies of all parts and the cars' knocks on them. The whole school world is track.free with
+   its own track.wall2 (js/sola.js: Sola.made); the world's themes (parking lot, circuit, town) only list their bodies (del.bodies), this
+   part makes them solid. It registers itself as the part 'telesa' (Sola.add) and answers Sola's wall(x, z, y, out) for every body.
+
+   INTERFACE (for T8 stebricki, T11 ulicna and the world's themes). The part is ctx.parts.telesa, and the global SolaTelesa (the same
+   object; the helpers below are plain functions, usable before any drive is made, e.g. in another part's made()):
+
+     bodies of a part      del.bodies = [...] or Sola.bodies(list), as js/sola.js says. This part takes them over into its grid (Sola's own
+                           list is emptied by that: read the bodies with T.list(), not with Sola.bodies()).
+       { x, z, r }                      a round post, trunk, bollard: radius r (m)
+       { x, z, hx, hz, a, join? }       a box: centre, half sizes along its own axes (m), turned by a (rad, from +x toward +z);
+                                        join: 1 its -u end, 2 its +u end, 3 both continue into a neighbour box (a fence's joint: that end
+                                        face never gives the normal, so nothing catches on a joint)
+     T.at(x, z, r = 0)     → the body at the point (or within r m of it), else null: "is there a body at (x, z)". The object returned is the
+                           one that was given (del.bodies' own entry), so a part may keep its own fields on it (kind, id ...).
+     T.near(x, z, r, out = [])  → all bodies within r m of the point (pushed to out)
+     T.list()              → all bodies now (a new array)
+     T.add(body)           → body: one more body, also during the drive (solid from the next physics step). A body added on top of a
+                           car: that car alone passes through it until it is clear of it, then it is solid for it too (no push, no jump).
+     T.remove(body)        → true when it was there: no longer solid (the same object that was added or listed)
+     T.rim(m)              the outer rim: a wall m metres inside track.free on all four sides (default 4 m: a car's corners meet it before
+                           core holds the car's centre at the box itself); 0: none. Read: T.rim() → m
+     helpers (→ bodies, not added: put them into del.bodies or give them to T.add):
+       T.post(x, z, r)                 a round one
+       T.box(x, z, hx, hz, a)          a box
+       T.car(x, z, a, len = 4.3, wid = 1.8)   a parked car: a box of its size (a turned box, not two discs: no waist a corner gets into)
+       T.fence(pts, w = 0.3, closed = false)  a long fence, wall or kerb line through pts [[x, z], ...] (straight or an arc), w thick: one box per
+                                       span, mitred and joined at the points (no gap on the outside of a bend, no end face to catch on)
+     Not here: things to pick up or knock over (T8: race props, World's props) — a body here never moves.
+
+   HOW (the contract of track.wall2, js/core.js wallCollide: one question per corner of a car, four per car per step; the answer is one normal
+   and one depth; core moves the car out by them at once and gives the knock at that corner):
+   - the bodies lie in a grid of 16 m cells, each in every cell its box grown by PAD reaches: one cell is read per question. An empty cell:
+     false at once, nothing computed, nothing kept — a car that touches nothing drives bit for bit as without bodies.
+   - core gives a bare point, not the car. Near bodies the point is matched to a corner of a car of the race (ctx.race.cars, exact
+     arithmetic as core's); then the whole car is tested, not the point alone:
+       · its corner against boxes along the corner's path since the last step (Car.px, pz, ph): the face it came in through gives the
+         normal, so a thin wall is not jumped and a deep hit is not pushed out the far side;
+       · a round body's centre and a box's corners against the car's own box (the post between the front corners, a building's corner in
+         the car's side, the end of a thin fence): the contact is given to the car's corner nearest to it, once.
+     Several contacts at one corner (two walls of an inside corner) are answered as one push that clears them all.
+   - a point of no car (a trailer, a probe of a test): the plain point test, as Sola's own.
+   LIMITS of the contract (nothing here can change them; a change would be in core's wallCollide, theme Trki):
+   - the knock always acts at a corner of the car: a post met with the middle of the nose is answered at the nearer front corner, so the
+     car is also turned a little, as by a hit at that corner;
+   - one question has one answer: several bodies at one corner are one combined push; core's knock is by the normal, not by the depth;
+   - only the cars of race.cars are known as cars. Anything else core may ask for (a bare point) gets the plain point test, which a
+     thin body does not stop at speed (a point moves up to 0.83 m a step at 100 m/s);
+   - the rivals' driving (aiControl) knows nothing of the bodies: the world keeps the road and the grid clear of them. A rival that
+     stands against a body is put back on the road by core (Race.rescue, after 3.5 s);
+   - a car put into a body by place() (not by add) is pushed out through the nearest face.
+   y is not used (the school is flat). */
+(function (g) {
+  const S = g.Sola || null;
+  const CELL = 16, PAD = 5, HOP = 6;   // (PAD: from a car's corner to the farthest contact given to it, half the longest car and a step's way; HOP: a longer way in one step is a put-back, not a drive)
+  let cells = null, NX = 0, NZ = 0, GX = 0, GZ = 0;   // the grid over track.free (grown by a cell)
+  let all = [], recOf = new Map();   // the records, and the given body → its record
+  let rimM = 4, rim = null;   // the rim's inset (m), its box [x0, x1, z0, z1]
+  let race = null, last = null, lastK = -1, stamp = 0;
+
+  // ---- records ---------------------------------------------------------------------------------------------------------------
+  function rec(b) {
+    const q = { b, x: +b.x, z: +b.z, r: -1, hx: 0, hz: 0, c: 1, s: 0, off: 0, R: 0, ex: 0, ez: 0, st: 0, pass: null };
+    if (b.r != null) { q.r = Math.max(0, +b.r); q.R = q.r; q.ex = q.ez = q.r; }
+    else {
+      const a = +b.a || 0; q.c = Math.cos(a); q.s = Math.sin(a); q.hx = Math.max(0, +b.hx || 0); q.hz = Math.max(0, +b.hz || 0); q.off = (b.join | 0) & 3;
+      q.R = Math.hypot(q.hx, q.hz); q.ex = Math.abs(q.hx * q.c) + Math.abs(q.hz * q.s); q.ez = Math.abs(q.hx * q.s) + Math.abs(q.hz * q.c);
+    }
+    return Number.isFinite(q.x + q.z + q.R) ? q : null;
+  }
+  const ci = (x) => { const i = Math.floor((x - GX) / CELL); return i < 0 ? 0 : i >= NX ? NX - 1 : i; };
+  const cj = (z) => { const j = Math.floor((z - GZ) / CELL); return j < 0 ? 0 : j >= NZ ? NZ - 1 : j; };
+  function span(q, fn) {
+    const i0 = ci(q.x - q.ex - PAD), i1 = ci(q.x + q.ex + PAD), j0 = cj(q.z - q.ez - PAD), j1 = cj(q.z + q.ez + PAD);
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) fn(j * NX + i, q);
+  }
+  const cellIn = (k, q) => { (cells[k] || (cells[k] = [])).push(q); };
+  const cellOut = (k, q) => { const L = cells[k], n = L ? L.indexOf(q) : -1; if (n >= 0) { L.splice(n, 1); if (!L.length) cells[k] = null; } };
+
+  function reset(R) {
+    race = R || null; last = null; lastK = -1; all = []; recOf = new Map(); cells = null; rim = null; NX = NZ = 0;
+    const F = R && R.track && R.track.free;
+    if (!F || F.length !== 4) return;
+    GX = F[0] - CELL; GZ = F[2] - CELL; NX = Math.max(1, Math.ceil((F[1] - F[0]) / CELL) + 2); NZ = Math.max(1, Math.ceil((F[3] - F[2]) / CELL) + 2);
+    cells = new Array(NX * NZ).fill(null); setRim(F);
+  }
+  function setRim(F) { rim = F && rimM > 0 && F[1] - F[0] > 4 * rimM && F[3] - F[2] > 4 * rimM ? [F[0] + rimM, F[1] - rimM, F[2] + rimM, F[3] - rimM] : null; }
+  // (the drive this state belongs to: Sola.ctx.race. A part's made() may add bodies before this part's own made() runs)
+  function sync() { const R = S && S.ctx ? S.ctx.race : null; if (R !== race) reset(R); return !!cells; }
+  function take() { const L = S.bodies(); if (L.length) { for (let i = 0; i < L.length; i++) put(L[i]); L.length = 0; } }   // (Sola's list → the grid; Sola's own loop over it has nothing left)
+  function put(b) {
+    if (!b || recOf.has(b)) return b;
+    const q = rec(b); if (!q) return b;
+    all.push(q); recOf.set(b, q); span(q, cellIn);
+    // a body put where a car is (added under it during the drive, a car's place on the grid): that car passes through it until it is clear of it
+    const cars = race && race.cars;
+    if (cars) for (let i = 0; i < cars.length; i++) if (over(cars[i], q)) (q.pass || (q.pass = [])).push(cars[i]);
+    return b;
+  }
+  // do the car's box and the body overlap
+  function over(c, q) {
+    const cs = c.corners; if (!cs || cs.length !== 4 || !Number.isFinite(c.x + c.z + c.h)) return false;
+    const hl = Math.abs(cs[0][0]), hw = Math.abs(cs[1][1]), dx = q.x - c.x, dz = q.z - c.z, rr = q.R + Math.hypot(hl, hw);
+    if (dx * dx + dz * dz >= rr * rr) return false;
+    const ch = Math.cos(c.h), sh = Math.sin(c.h), u = dx * ch + dz * sh, v = -dx * sh + dz * ch;
+    if (q.r >= 0) { const eu = Math.max(0, Math.abs(u) - hl), ev = Math.max(0, Math.abs(v) - hw); return eu * eu + ev * ev < q.r * q.r; }
+    // two turned boxes: a gap along one of the four axes parts them
+    const c2 = ch * q.c + sh * q.s, s2 = Math.abs(-sh * q.c + ch * q.s), ac = Math.abs(c2);   // (the body's axes in the car's)
+    if (Math.abs(u) >= hl + q.hx * ac + q.hz * s2 || Math.abs(v) >= hw + q.hx * s2 + q.hz * ac) return false;
+    const bu = dx * q.c + dz * q.s, bv = -dx * q.s + dz * q.c;
+    return Math.abs(bu) < q.hx + hl * ac + hw * s2 && Math.abs(bv) < q.hz + hl * s2 + hw * ac;
+  }
+  function passes(c, q) {
+    const n = q.pass.indexOf(c); if (n < 0) return false;
+    if (over(c, q)) return true;
+    q.pass.splice(n, 1); if (!q.pass.length) q.pass = null;
+    return false;
+  }
+
+  // ---- shapes ----------------------------------------------------------------------------------------------------------------
+  // The box [-hx, hx] × [-hz, hz] and a point that went from (u0, v0) to (u1, v1) in the box's own axes: the face the point is to be pushed
+  // out through (0 +u, 1 -u, 2 +v, 3 -v; -1: no contact), its depth behind that face in PEN. off: the joined ends (1 -u, 2 +u).
+  let PEN = 0;
+  function sweep(u0, v0, u1, v1, hx, hz, off) {
+    const in1 = Math.abs(u1) < hx && Math.abs(v1) < hz, a0 = Math.abs(u0) - hx, b0 = Math.abs(v0) - hz;
+    const su = u0 < 0 ? -1 : 1, sv = v0 < 0 ? -1 : 1;
+    let ax = -1;   // 0: a u face, 1: a v face
+    if (a0 < 0 && b0 < 0) { if (!in1) return -1; ax = a0 > b0 ? 0 : 1; }   // (it was in already: the face it was nearest to)
+    else {
+      const du = u1 - u0, dv = v1 - v0;
+      const tu = a0 < 0 ? -1 : du * su < 0 ? a0 / Math.abs(du) : Infinity, tv = b0 < 0 ? -1 : dv * sv < 0 ? b0 / Math.abs(dv) : Infinity;
+      const t = tu > tv ? tu : tv;
+      if (!(t <= 1)) return -1;   // (never reached it)
+      ax = tu >= tv ? 0 : 1;
+      if (ax === 0 ? Math.abs(v0 + dv * t) > hz + 1e-9 : Math.abs(u0 + du * t) > hx + 1e-9) return -1;   // (passed beside it)
+      if (!in1) {   // (out again within the step: only straight through, out by the far face — a thin wall — counts; across the box's corner: that corner is in the car, below)
+        const te = ax === 0 ? (a0 + 2 * hx) / Math.abs(du) : (b0 + 2 * hz) / Math.abs(dv);
+        if (!(te <= 1) || (ax === 0 ? Math.abs(v0 + dv * te) > hz : Math.abs(u0 + du * te) > hx)) return -1;
+      }
+    }
+    if (ax === 0 && off && (off & (su < 0 ? 1 : 2))) { if (!in1) return -1; ax = 1; }   // (through a joined end: the side it is on)
+    if (ax === 0) { PEN = hx - su * u1; return PEN > 0 ? (su < 0 ? 1 : 0) : -1; }
+    PEN = hz - sv * v1; return PEN > 0 ? (sv < 0 ? 3 : 2) : -1;
+  }
+  const FU = [1, -1, 0, 0], FV = [0, 0, 1, -1];   // the faces' normals
+
+  // the plain point test (no car): as Sola's bodyWall, a joined end left out
+  function pointIn(q, x, z, out) {
+    const dx = x - q.x, dz = z - q.z;
+    if (q.r >= 0) {
+      const d2 = dx * dx + dz * dz; if (d2 >= q.r * q.r) return false;
+      const d = Math.sqrt(d2) || 1e-6; out[0] = dx / d; out[1] = dz / d; out[2] = q.r - d; return true;
+    }
+    const u = dx * q.c + dz * q.s, v = -dx * q.s + dz * q.c, pu = q.hx - Math.abs(u), pv = q.hz - Math.abs(v);
+    if (pu <= 0 || pv <= 0) return false;
+    if (pu < pv && !(q.off & (u < 0 ? 1 : 2))) { const k = u < 0 ? -1 : 1; out[0] = q.c * k; out[1] = q.s * k; out[2] = pu; }
+    else { const k = v < 0 ? -1 : 1; out[0] = -q.s * k; out[1] = q.c * k; out[2] = pv; }
+    return true;
+  }
+  // how far the point is from the body (0: in it)
+  function gap(q, x, z) {
+    const dx = x - q.x, dz = z - q.z;
+    if (q.r >= 0) return Math.max(0, Math.hypot(dx, dz) - q.r);
+    const u = Math.abs(dx * q.c + dz * q.s) - q.hx, v = Math.abs(-dx * q.s + dz * q.c) - q.hz;
+    return Math.hypot(u > 0 ? u : 0, v > 0 ? v : 0);
+  }
+
+  // ---- the car ---------------------------------------------------------------------------------------------------------------
+  // which corner of the car is the point (core's own arithmetic: c.x + (rx·cos − rz·sin)); -1: none. The four corners as Car has them:
+  // [+l, -w], [+l, +w], [-l, -w], [-l, +w]
+  function cornerOf(c, x, z) {
+    const cs = c.corners; if (!cs || cs.length !== 4) return -1;
+    const dx = x - c.x, dz = z - c.z; if (dx * dx + dz * dz > 36) return -1;
+    const ch = Math.cos(c.h), sh = Math.sin(c.h);
+    for (let k = 0; k < 4; k++) {
+      const rx = cs[k][0], rz = cs[k][1], ex = c.x + (rx * ch - rz * sh) - x, ez = c.z + (rx * sh + rz * ch) - z;
+      if (ex < 1e-7 && ex > -1e-7 && ez < 1e-7 && ez > -1e-7) return cs[0][0] > 0 && cs[0][1] < 0 && cs[3][0] < 0 && cs[3][1] > 0 && cs[1][0] === cs[0][0] && cs[1][1] === cs[3][1] ? k : -1;
+    }
+    return -1;
+  }
+  function who(x, z) {
+    let k;
+    if (last && (k = cornerOf(last, x, z)) >= 0) { lastK = k; return last; }
+    const cars = race && race.cars; if (!cars) return null;
+    for (let i = 0; i < cars.length; i++) { const c = cars[i]; if (c !== last && (k = cornerOf(c, x, z)) >= 0) { last = c; lastK = k; return c; } }
+    return null;
+  }
+
+  const CX = new Float64Array(24), CZ = new Float64Array(24), CP = new Float64Array(24); let CN = 0;
+  const hitAt = (nx, nz, pen) => { if (CN < 24 && pen > 0) { CX[CN] = nx; CZ[CN] = nz; CP[CN++] = pen; } };
+  // a point of a body (a round one's centre with its radius r, a box's corner with 0) against the car's own box, for the car's corner k:
+  // (u, v) now and (u0, v0) a step ago, in the car's axes
+  function inCar(k, u, v, u0, v0, r, hl, hw, ch, sh) {
+    const cu = u > hl ? hl : u < -hl ? -hl : u, cv = v > hw ? hw : v < -hw ? -hw : v;
+    let nu, nv, pen, su = u < 0 ? -1 : 1, sv = v > 0 ? 1 : -1;
+    if (cu !== u || cv !== v) {   // outside the car: a round body's rim reaches in
+      const du = cu - u, dv = cv - v, d2 = du * du + dv * dv; if (d2 >= r * r) return;
+      const d = Math.sqrt(d2); nu = du / d; nv = dv / d; pen = r - d;
+    } else {
+      const f = sweep(u0, v0, u, v, hl, hw, 0); if (f < 0) return;
+      nu = -FU[f]; nv = -FV[f]; pen = PEN + r;
+      if (f < 2) su = f === 0 ? 1 : -1; else sv = f === 2 ? 1 : -1;
+    }
+    if ((su < 0 ? 2 : 0) + (sv > 0 ? 1 : 0) !== k) return;   // (the car's corner nearest to the contact answers, the others stay silent)
+    hitAt(nu * ch - nv * sh, nu * sh + nv * ch, pen);
+  }
+  // all contacts of the car c given to its corner k, among the bodies L → out
+  function carHit(c, k, L, x, z, out) {
+    const cs = c.corners, hl = cs[0][0], hw = cs[1][1], ch = Math.cos(c.h), sh = Math.sin(c.h);
+    let x0 = c.px, z0 = c.pz, h0 = c.ph;
+    if (!(Math.abs(x0 - c.x) + Math.abs(z0 - c.z) < HOP) || !Number.isFinite(h0)) { x0 = c.x; z0 = c.z; h0 = c.h; }   // (put back, placed: no path)
+    const ch0 = Math.cos(h0), sh0 = Math.sin(h0), rx = cs[k][0], rz = cs[k][1];
+    const kx0 = x0 + (rx * ch0 - rz * sh0), kz0 = z0 + (rx * sh0 + rz * ch0);
+    const reach = Math.hypot(hl, hw) + Math.hypot(c.x - x0, c.z - z0) + 0.01;
+    CN = 0;
+    for (let i = 0; i < L.length; i++) {
+      const q = L[i], dx = q.x - c.x, dz = q.z - c.z, rr = q.R + reach;
+      if (dx * dx + dz * dz > rr * rr) continue;
+      if (q.pass && passes(c, q)) continue;
+      const dx0 = q.x - x0, dz0 = q.z - z0;
+      if (q.r >= 0) { inCar(k, dx * ch + dz * sh, -dx * sh + dz * ch, dx0 * ch0 + dz0 * sh0, -dx0 * sh0 + dz0 * ch0, q.r, hl, hw, ch, sh); continue; }
+      // the car's corner in the box, along its path
+      const ax = x - q.x, az = z - q.z, bx = kx0 - q.x, bz = kz0 - q.z;
+      const f = sweep(bx * q.c + bz * q.s, -bx * q.s + bz * q.c, ax * q.c + az * q.s, -ax * q.s + az * q.c, q.hx, q.hz, q.off);
+      if (f >= 0) hitAt(FU[f] * q.c - FV[f] * q.s, FU[f] * q.s + FV[f] * q.c, PEN);
+      // the box's corners in the car
+      for (let n = 0; n < 4; n++) {
+        const lu = n & 1 ? q.hx : -q.hx, lv = n & 2 ? q.hz : -q.hz, ox = lu * q.c - lv * q.s, oz = lu * q.s + lv * q.c;
+        const ex = dx + ox, ez = dz + oz, u = ex * ch + ez * sh, v = -ex * sh + ez * ch;
+        if (u >= hl || u <= -hl || v >= hw || v <= -hw) continue;
+        const fx = dx0 + ox, fz = dz0 + oz;
+        inCar(k, u, v, fx * ch0 + fz * sh0, -fx * sh0 + fz * ch0, 0, hl, hw, ch, sh);
+      }
+    }
+    return CN;
+  }
+  // the rim, for a point
+  function rimHit(x, z) {
+    if (x < rim[0]) hitAt(1, 0, rim[0] - x); else if (x > rim[1]) hitAt(-1, 0, x - rim[1]);
+    if (z < rim[2]) hitAt(0, 1, rim[2] - z); else if (z > rim[3]) hitAt(0, -1, z - rim[3]);
+  }
+  // the contacts gathered → one push that clears them all
+  function solve(out) {
+    if (CN === 1) { out[0] = CX[0]; out[1] = CZ[0]; out[2] = CP[0]; return true; }
+    let px = 0, pz = 0;
+    for (let it = 0; it < 4; it++) for (let i = 0; i < CN; i++) { const m = CP[i] - (px * CX[i] + pz * CZ[i]); if (m > 0) { px += m * CX[i]; pz += m * CZ[i]; } }
+    const d = Math.hypot(px, pz); if (!(d > 1e-12)) return false;
+    out[0] = px / d; out[1] = pz / d; out[2] = d; return true;
+  }
+
+  // ---- Sola's wall -----------------------------------------------------------------------------------------------------------
+  function wall(x, z, y, out) {
+    if (S.ctx.race !== race) sync();
+    if (!cells) return false;
+    if (S.bodies().length) take();
+    const far = rim !== null && (x < rim[0] || x > rim[1] || z < rim[2] || z > rim[3]);
+    const i = Math.floor((x - GX) / CELL), j = Math.floor((z - GZ) / CELL);
+    const L = i >= 0 && i < NX && j >= 0 && j < NZ ? cells[j * NX + i] : null;
+    if (L === null && !far) return false;
+    if (L !== null) {
+      const c = who(x, z);
+      if (c) { carHit(c, lastK, L, x, z, out); if (far) rimHit(x, z); return CN > 0 && solve(out); }
+      if (!far) { for (let n = 0; n < L.length; n++) if (pointIn(L[n], x, z, out)) return true; return false; }
+      for (let n = 0; n < L.length; n++) if (pointIn(L[n], x, z, out)) { CN = 0; hitAt(out[0], out[1], out[2]); rimHit(x, z); return solve(out); }
+    }
+    CN = 0; rimHit(x, z); return CN > 0 && solve(out);
+  }
+
+  // ---- questions -------------------------------------------------------------------------------------------------------------
+  function near(x, z, r, out) {
+    out = out || []; if (!sync()) return out; take();
+    r = r > 0 ? +r : 0;
+    const e = r > PAD ? r - PAD : 0, i0 = ci(x - e), i1 = ci(x + e), j0 = cj(z - e), j1 = cj(z + e); stamp++;
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const L = cells[j * NX + i]; if (!L) continue;
+      for (let n = 0; n < L.length; n++) { const q = L[n]; if (q.st !== stamp) { q.st = stamp; if (gap(q, x, z) <= r) out.push(q.b); } } }
+    return out;
+  }
+  const one = [];
+  function at(x, z, r) {
+    if (!sync()) return null; take();
+    if (!(r > PAD)) { const L = cells[cj(z) * NX + ci(x)]; if (L) for (let n = 0; n < L.length; n++) if (gap(L[n], x, z) <= (r > 0 ? r : 0)) return L[n].b; return null; }
+    one.length = 0; near(x, z, r, one); return one.length ? one[0] : null;
+  }
+
+  // ---- helpers ---------------------------------------------------------------------------------------------------------------
+  function fence(pts, w, closed) {
+    const out = [], hz = (w > 0 ? +w : 0.3) / 2, n = pts ? pts.length : 0; if (n < 2) return out;
+    const m = closed && n > 2 ? n : n - 1, dir = [];
+    for (let i = 0; i < m; i++) { const a = pts[i], b = pts[(i + 1) % n]; dir.push(Math.atan2(b[1] - a[1], b[0] - a[0])); }
+    const mit = (a0, a1) => { let t = a1 - a0; t -= 2 * Math.PI * Math.round(t / (2 * Math.PI)); return hz * Math.min(3, Math.abs(Math.tan(t / 2))); };   // (the mitre: both spans' outer edges reach the bend's outer corner)
+    for (let i = 0; i < m; i++) {
+      const a = pts[i], b = pts[(i + 1) % n], len = Math.hypot(b[0] - a[0], b[1] - a[1]); if (!(len > 1e-6)) continue;
+      const j0 = closed && n > 2 ? true : i > 0, j1 = closed && n > 2 ? true : i < m - 1;
+      const e0 = j0 ? mit(dir[(i - 1 + m) % m], dir[i]) : 0, e1 = j1 ? mit(dir[i], dir[(i + 1) % m]) : 0;
+      const c = Math.cos(dir[i]), s = Math.sin(dir[i]), mid = (len + e1 - e0) / 2;
+      out.push({ x: a[0] + c * mid, z: a[1] + s * mid, hx: (len + e0 + e1) / 2, hz, a: dir[i], join: (j0 ? 1 : 0) | (j1 ? 2 : 0) });
+    }
+    return out;
+  }
+
+  const T = {
+    id: 'telesa',
+    made(R) { if (R !== race) reset(R); else if (R && R.track) setRim(R.track.free); },
+    begin() { if (sync()) { setRim(race.track.free); take(); } },
+    stop() { reset(null); },
+    wall,
+    at, near,
+    list() { if (sync()) take(); return all.map((q) => q.b); },
+    add(b) { if (sync()) { take(); put(b); } return b; },
+    remove(b) { if (!sync()) return false; take(); const q = recOf.get(b); if (!q) return false; recOf.delete(b); all.splice(all.indexOf(q), 1); span(q, cellOut); return true; },
+    rim(m) { if (m != null && m >= 0 && m !== rimM) { rimM = +m; if (race && race.track) setRim(race.track.free); } return rimM; },
+    post: (x, z, r) => ({ x, z, r }),
+    box: (x, z, hx, hz, a) => ({ x, z, hx, hz, a: a || 0 }),
+    car: (x, z, a, len, wid) => ({ x, z, hx: (len > 0 ? len : 4.3) / 2, hz: (wid > 0 ? wid : 1.8) / 2, a: a || 0, kind: 'car' }),
+    fence,
+    CELL, PAD,
+  };
+  g.SolaTelesa = T;
+  if (S && S.add) S.add(T);
+  if (typeof module !== 'undefined' && module.exports) module.exports = T;
+})(typeof window !== 'undefined' ? window : globalThis);
