@@ -1,0 +1,1 @@
+/* Šola vožnje · svet-okolje: the land round the three zones: fields, trees, fences. Empty in T1 (the frame); its theme registers it with Sola.add({ id: 'svet-okolje', ... }) — the interfaces: js/sola.js. */

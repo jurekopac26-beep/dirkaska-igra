@@ -1149,6 +1149,26 @@
     'Nov rekord!': 'New record!', 'Konec vožnje': 'Run over', '{0} točk · {1} km · {2}.': '{0} points · {1} km · {2}.',
     'Neskončna vožnja': 'Endless traffic', 'Za hitrost': 'For speed', 'Za tesna prehitevanja': 'For close passes', 'Tesno / zelo tesno': 'Close / very close',
     'Najdaljši niz': 'Longest combo', 'Promet na koncu': 'Traffic at the end', 'Vozi znova': 'Drive again', 'Najboljših 10 · {0} · {1}': 'Top 10 · {0} · {1}',
+    // Svetovna lestvica (js/svet.js, game.js sv*: the results line, the World table of the Leaderboard, Settings)
+    'Svetovna lestvica': 'World leaderboard', 'Voznik #{0}': 'Driver #{0}', 'Svet: tvoji časi so lahko na svetovni lestvici (Nastavitve).': 'World: your times can be on the world leaderboard (Settings).',
+    'Svet: #{0} od {1} (čaka na preverjanje).': 'World: #{0} of {1} (waiting for the check).', 'Svet: čas je poslan (čaka na preverjanje).': 'World: time sent (waiting for the check).',
+    'Svet: vpiši vzdevek za svetovno lestvico v Nastavitvah, potem čas odide.': 'World: set your world leaderboard nickname in Settings, then the time is sent.',
+    'Svet: strežnik tega časa ni sprejel.': 'World: the server did not accept this time.', 'Svet: ni povezave; čas odide, ko bo.': 'World: no connection; the time is sent when there is one.',
+    'Svetovna lestvica trenutno ni na voljo; čas počaka in odide pozneje.': 'World leaderboard is not available right now; the time waits and is sent later.',
+    'Svet: pošiljam čas …': 'World: sending the time …', 'Svetovna lestvica trenutno ni na voljo.': 'World leaderboard is not available right now.',
+    'Tvoj vzdevek, časi in posnetki voženj gredo na naš strežnik v EU, na javno svetovno lestvico. Vpiši vzdevek, ne pravega imena. Izbris je v Nastavitvah. Pod 15 let vprašaj starše.': 'Your nickname, times and replays go to our server in the EU, onto a public world leaderboard. Use a nickname, not your real name. You can delete them in Settings. Under 15? Ask a parent first.',
+    'Vpiši vzdevek za svetovno lestvico v Nastavitvah.': 'Set your world leaderboard nickname in Settings.', 'Vzdevek je shranjen, a skrit, dokler ga ne pregledamo.': 'The nickname is saved but hidden until we check it.',
+    'Vzdevek na svetovni lestvici: {0}': 'World leaderboard nickname: {0}', 'Ta vzdevek ni dovoljen.': 'This nickname is not allowed.',
+    'Izbrišem tvoj vzdevek, čase in posnetke s svetovne lestvice? Tega ni mogoče razveljaviti.': 'Delete your nickname, times and replays from the world leaderboard? This cannot be undone.',
+    'Tvoji podatki so izbrisani s svetovne lestvice.': 'Your data is deleted from the world leaderboard.', 'Prijavim vzdevek {0} kot žaljiv ali neprimeren?': 'Report the nickname {0} as offensive or inappropriate?',
+    'Prijava je poslana. Hvala.': 'Report sent. Thank you.', 'Na svetovni lestvici so najboljši časi kronometrov in kvalifikacijskih krogov vseh igralcev. Brez pridružitve igra ničesar ne pošlje.': 'The world leaderboard has every player\'s best time trial times and qualifying laps. Unless you join, the game sends nothing.',
+    'Nalagam duha …': 'Loading the ghost…', 'Duha tega voznika ni mogoče naložiti.': 'This driver\'s ghost could not be loaded.',
+    'Duh voznika {0} ({1}): dirkaj proti njemu na letečem krogu.': 'Ghost of {0} ({1}): race it on a flying lap.', 'Duh voznika {0} ({1}): dirkaj proti njemu v kronometru.': 'Ghost of {0} ({1}): race it in the time trial.',
+    'Skrijem voznika {0} na svetovni lestvici na tej napravi?': 'Hide {0} on the world leaderboard on this device?', 'Pokaži skrite voznike ({0})': 'Show hidden drivers ({0})',
+    'Sodelujem': 'Taking part', 'Izstopi': 'Leave', 'Shrani': 'Save', 'Id igralca: {0}': 'Player id: {0}', 'vzdevek je skrit do pregleda': 'the nickname is hidden until checked',
+    'Časi, ki čakajo na pošiljanje: {0}': 'Times waiting to be sent: {0}', 'Pošiljanje časov ti je onemogočeno.': 'Sending times is blocked for you.',
+    'Izbriši moje podatke na svetovni lestvici': 'Delete my world leaderboard data', 'Pravilnik o zasebnosti': 'Privacy policy', 'Svet · {0}': 'World · {0}', 'Nalagam …': 'Loading …',
+    'Na tej lestvici še ni časov.': 'No times on this leaderboard yet.', 'Prijavi': 'Report', '{0} voznikov na lestvici.': '{0} drivers on the leaderboard.', 'Stanje ob {0}.': 'As of {0}.',
     // Nastavitve → Najboljše vožnje (js/najboljse.js)
     'Najboljše vožnje': 'Best runs', 'Deli 10 najboljših': 'Share top 10', 'Mokro': 'Wet',
     'Igra hrani 10 najboljših veljavnih voženj na čas za vsako progo, vreme in fiziko vožnje (v tem brskalniku). Deli 10 najboljših naredi eno datoteko s posnetki proge, po kateri se tekmeci učijo vožnje igralcev.': 'The game keeps the 10 best valid time trial runs of every track, weather and driving physics (in this browser). Share top 10 makes one file of a track\'s recordings, from which the rivals learn the players\' driving.',
@@ -1159,6 +1179,9 @@
     'TOVORNI DEPO': 'TRUCK DEPOT', 'LETALIŠČE': 'AIRFIELD', 'Helikopter ali letalo': 'Helicopter or plane', 'DIRKE S TOVORNJAKI': 'TRUCK RACES', 'Najprej prejšnja': 'Win the one before',
     'Depo posodi tovornjak. 1. mesto ★★★, 2. ★★.': 'The depot lends you a truck. 1st ★★★, 2nd ★★.', 'TV SNEMANJE': 'TV FILMING', 'Premor': 'Pause', 'PREMIK': 'MOVE', 'GOR': 'UP', 'DOL': 'DOWN',
     'TV NI KUPILA POSNETKA': 'TV DID NOT BUY THE FOOTAGE', 'Brez plačila · brez zvezdic': 'No pay · no stars', 'TV JE KUPILA POSNETEK': 'TV BOUGHT THE FOOTAGE', 'SNEMAJ ZNOVA': 'FILM AGAIN',
+    // Šola vožnje · vožnja skozi šolo (js/sola.js; its parts js/sola/*.js bring their own texts with Sola.add({ en }) → Lang.add)
+    'Vožnja skozi šolo': 'Drive through the school', 'Ena vožnja brez krogov: parkirišče, dirkališče in mesto.': 'One drive, no laps: the parking lot, the circuit and the town.',
+    'Parkirišče · steza · mesto': 'Parking lot · circuit · town', 'Vožnja skozi šolo je končana.': 'The drive through the school is over.',
   };
   for (const id of Object.keys(PROGE).sort()) if (!NAMED.has(id)) for (const k in PROGE[id]) if (!Object.prototype.hasOwnProperty.call(EN, k)) EN[k] = PROGE[id][k];   // a new track (not named above): its words after the rest, a text the dictionary has keeps its English
   // words that read the same in both languages (the page check in tests/lang.test.js lets them be)
@@ -1220,7 +1243,8 @@
     cur = lang === 'en' ? 'en' : 'sl';
     if (typeof document !== 'undefined') document.documentElement.lang = cur;
   }
-  const api = { tr, of, thou, dec, eur, COIN, ord, place, apply, set, EN, SAME, get cur() { return cur; }, get locale() { return cur === 'en' ? 'en-GB' : 'sl-SI'; } };
+  const add = (o) => { if (o && typeof o === 'object') for (const k in o) if (!Object.prototype.hasOwnProperty.call(EN, k) && typeof o[k] === 'string') EN[k] = o[k]; };   // (more English at run time: the parts of Šola vožnje, js/sola.js; a text already here stays)
+  const api = { tr, of, thou, dec, eur, COIN, ord, place, apply, set, add, EN, SAME, get cur() { return cur; }, get locale() { return cur === 'en' ? 'en-GB' : 'sl-SI'; } };
   if (typeof window !== 'undefined') window.Lang = api;
   if (typeof module !== 'undefined') module.exports = api;
 })();

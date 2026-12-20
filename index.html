@@ -20,6 +20,7 @@
 <link rel="stylesheet" href="css/napake.css">
 <link rel="stylesheet" href="css/missions.css">
 <link rel="stylesheet" href="css/zabava.css">
+<link rel="stylesheet" href="css/sola.css">
 <link rel="stylesheet" href="css/neskoncna.css">
 <link rel="stylesheet" href="css/kariera-mesta.css">
 <link rel="stylesheet" id="menu-css" href="css/menu.css" media="not all">
@@ -315,6 +316,10 @@
             </div>
           </details>
           <div class="set-note" id="prof-note"></div>
+          <details class="set-cat off" id="set-svet">
+            <summary>Svetovna lestvica</summary>
+            <div class="set-body" id="svet-body"></div>
+          </details>
         </div>
         <details class="set-cat" id="set-test">
           <summary>Preizkus: tekmeci in trki</summary>
@@ -457,6 +462,7 @@
       <div id="res-vid" class="res-vid off" data-act="vid-big"><video id="res-vid-v" muted loop playsinline aria-label="Najboljši trenutek"></video><div class="rv-txt"><b>Najboljši trenutek</b><span id="res-vid-cap"></span></div><button class="btn primary rv-share" data-act="vid-share" id="res-vid-share">Deli</button></div>
       <div class="res-table-wrap"><div id="res-tt" class="off"></div><table id="res-table"><thead><tr><th>#</th><th>Voznik</th><th>Avto</th><th>Čas</th><th>Naj. krog</th></tr></thead><tbody></tbody></table><div id="res-laps" class="off"></div><div id="res-ch" class="off"></div></div>
       <p id="res-lpt" class="res-lpt off"></p>
+      <p id="res-svt" class="res-lpt off"></p>
       <div id="res-prvi" class="res-save res-prvi off"><span>Prva dirka je za tabo. Kaj zdaj?</span><div class="rs-b"><button class="btn mini" data-act="prvi-school">Šola vožnje</button><button class="btn mini" data-act="prvi-tracks">Proge</button><button class="btn mini primary" data-act="prvi-career">Kariera</button></div></div>
       <div id="res-save" class="res-save off"><span id="res-save-t"></span><div class="rs-b"><button class="btn mini" data-act="save-later">Ne zdaj</button><button class="btn mini primary" data-act="save-export">Shrani profil</button></div></div>
       <div class="btns horiz">
@@ -757,6 +763,7 @@
 <script src="js/tracks/tatev.js"></script>
 <script src="js/tracks/giza.js"></script>
 <script src="js/tracks/envalira.js"></script>
+<script src="js/tracks/sola.js"></script>
 <link rel="x-lazy-script" data-lazy="newmap" href="js/newmap.js">
 <link rel="x-lazy-script" data-lazy="nvpark" href="js/nvpark.js">
 <link rel="x-lazy-script" data-lazy="nvbase" href="js/nvbase.js">
@@ -1054,6 +1061,7 @@
 <script src="js/world-vrsic.js"></script>
 <script src="js/world-caracoles.js"></script>
 <script src="js/world-nring.js"></script>
+<script src="js/world-nring-dan.js"></script>
 <script src="js/world-townsville.js"></script>
 <script src="js/world-toronto.js"></script>
 <link rel="x-lazy-script" data-tema="montreal" href="js/data/montreal.js">
@@ -1209,6 +1217,8 @@
 <script src="js/world-furka-ledenik.js"></script>
 <script src="js/world-furka-muttbach.js"></script>
 <script src="js/world-izoard-obcestje.js"></script>
+<script src="js/world-izoard.js"></script>
+<script src="js/world-izoard-dan.js"></script>
 <link rel="x-lazy-script" data-tema="hakone" href="js/data/hakone.js">
 <script src="js/world-hakone.js"></script>
 <script src="js/world-hakone-dodelava.js"></script>
@@ -1341,12 +1351,14 @@
 <script src="js/world-dolina-bt.js"></script>
 <script src="js/world-longyearbyen.js"></script>
 <script src="js/world-kotor.js"></script>
+<script src="js/world-sola.js"></script>
 <script src="js/render.js"></script>
 <script src="js/perf-mesta.js"></script>
 <script src="js/render-vecer.js"></script>
 <script src="js/sfx.js"></script>
 <script src="js/world-dez.js"></script>
 <script src="js/sfx-okolje.js"></script>
+<script src="js/sfx-izoard.js"></script>
 <script src="js/sfx-furka.js"></script>
 <script src="js/input.js"></script>
 <script src="js/comm.js"></script>
@@ -1417,6 +1429,19 @@
 <script src="js/zabava/lov.js"></script>
 <script src="js/zabava/beg.js"></script>
 <script src="js/zabava/drag.js"></script>
+<script src="js/sola.js"></script>
+<script src="js/sola/svet-parkirisce.js"></script>
+<script src="js/sola/svet-steza.js"></script>
+<script src="js/sola/svet-mesto.js"></script>
+<script src="js/sola/svet-okolje.js"></script>
+<script src="js/sola/vodenje.js"></script>
+<script src="js/sola/telesa.js"></script>
+<script src="js/sola/stebricki.js"></script>
+<script src="js/sola/naloge-parkirisce.js"></script>
+<script src="js/sola/tekmeci-steza.js"></script>
+<script src="js/sola/ulicna.js"></script>
+<script src="js/sola/hud.js"></script>
+<script src="js/sola/izid.js"></script>
 <script src="js/neskoncna.js"></script>
 <script src="js/shramba.js"></script>
 <script src="js/data/voznja.js"></script>
@@ -1426,6 +1451,7 @@
 <script src="js/vnos.js"></script>
 <script src="js/ocena.js"></script>
 <script src="js/nalozi-podatke.js"></script>
+<script src="js/svet.js"></script>
 <script src="js/game.js"></script>
 </body>
 </html>
