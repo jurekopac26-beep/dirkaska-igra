@@ -55,7 +55,7 @@ for (const t of real) {
 }
 check('vsaka prava proga je v »Zaslugah« imenovana', !noLine.length, noLine.join(', '));
 // vse proge iz js/tracks/ (tudi zamrznjene in ročno narisane): vsaj ena vrstica v »Zaslugah«
-const files = fs.readdirSync(path.join(ROOT, 'js', 'tracks')).filter(f => /\.js$/.test(f)).map(f => f.slice(0, -3));
+const files = fs.readdirSync(path.join(ROOT, 'js', 'tracks')).filter(f => /\.js$/.test(f)).map(f => f.slice(0, -3)).filter(id => id !== 'glave');   // (glave: the tracks' heads in one file, not a track; tools/glave-prog.js)
 const noTrack = files.filter(id => !byId[id]);
 check('vsaka datoteka js/tracks/<id>.js je proga v igri', !noTrack.length, noTrack.join(', '));
 const noLineAll = C.TRACKS.filter(t => !mentions(t).length).map(t => t.id);
