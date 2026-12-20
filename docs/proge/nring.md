@@ -7,3 +7,48 @@ Prava severna zanka pri Nürburgu v Nemčiji v pravem merilu: en krog (20,7 km) 
 - **Izletna cona** (izmerjeno v igri 2. 12. 2026: `node tools/izletna-cona.js nring`): pregrada do 3 m od roba asfalta na 0 % dolžine (v igri povprečno 4,5 m od roba): izletna cona je.
 
 **Dovozne ceste** (paket Realizem E1, `docs/realizem/paket-e.md`): na 10 mestih, kjer ima OpenStreetMap dovoz do proge, je jeklena ograja odprta, čez odprtino stoji vrsta oranžnih stebričkov, za njo pa gre do ~60 m v gozd ali čez travnik makadamska pot (samo videz, nihče ne vozi po njej; nevidna ograja proge je cela). Bela robna črta in robniki tečejo čez ustje naprej.
+
+## Raziskava kraja (dodelava; začel biketraveler, nadaljeval jure.kopac26, vodi partyslo)
+
+Viri: OpenStreetMap (© OpenStreetMap contributors, ODbL: sredinska črta, raba tal, stavbe, mostovi, ledinska imena ovinkov, že v `js/tracks/nring.js`), SRTM (javna domena) in Copernicus DEM GLO-30 (višine, že v `NRING_H` in `dem`), javni opisi pokrajine (Hocheifel). Podatki z oznako »opis« so preverjeni 9. 12. 2026 v javnih spletnih opisih (deželna izobraževalna knjižica o Eiflu, geološki pregledi visoke Eifel, podatki postaje DWD Nürburg-Barweiler); kjer so si viri različni, sta navedeni obe številki.
+
+- **Lega**: Hocheifel (visoka Eifel), Porenje-Pfalška, okoli vasi Nürburg, ~50,34° S, 6,95° V. Zanka teče okoli hriba z gradom Nürburg (bazaltni stožec, 678 m, v enem viru 676 m; najvišje ležeči grad v Porenju-Pfalški; preverjeno) v smeri urinega kazalca; od starta T13 na planoti proti zahodu, po Fuchsröhre v dolino potoka pri Breidscheidu, nato vzhodno navzgor pod Hohe Acht in po Döttinger Höhe nazaj.
+- **Višina** (DEM vzdolž črte): start T13 ~620 m, najnižje Breidscheid ~335 m, Hohe Acht (ovinek) ~617 m; razlika ~285 m na krogu 20,8 km. Vrh Hohe Acht (747 m, najvišji v Eiflu: podnožje iz spodnjedevonskih kamnin, vrh iz bazalta; preverjeno) je ~2 km vzhodno od ovinka, zunaj pasu 60 m.
+- **Podnebje**: Köppen Cfb (zmerno, vlažno, hladna poletja; podatki #763); pogosta megla in nizki oblaki na planoti, dež vse leto, sneg pozimi (opis, ni številk). Postaja Nürburg-Barweiler (485 m, DWD): letne padavine po posameznih letih 470–680 mm (2016: 655, 2018: 470, 2020: 679, 2025: 614), sonca ~1650 ur (2024), pozimi do okoli −12 °C; januar podnevi okoli 2 °C, ponoči okoli −1 °C (preverjeno; tridesetletnega povprečja v virih ni bilo). V igri: `rainP` 0.45, `cloudTh` 0.22 (ostane).
+- **Rastje**: v pasu ob progi ~82 % gozda po OSM (`docs/realizem.md`; po WorldCover 76 %, glej **Realizem**); smrekovi nasadi, bukev, macesen, na Döttinger Höhe drevored in polja, ob jarkih grmovje (opis, OSM `landuse`/`natural`).
+- **Kamnina in tla**: podlaga so spodnjedevonske kamnine Renskega skrilavega gorovja (preverjeno; vrste kamnin: skrilavci, droba in peščenjaki, opis); na njih bazaltni stožci (grajski hrib, Hohe Acht) vulkanskega polja visoke Eifel, okoli 300 žrel na ~1000 km², dejavnih pred 46–18 milijoni let (alkalni olivinovi bazalti; preverjeno); plitva rjava tla na preperelem skrilavcu (opis). V vkopih ob cesti siv razpokan skrilavec.
+- **Gradnja ob cesti** (OSM): 61 stavb v pasu ob progi (stari števec; v igri je zdaj 127 od 128 vnosov `bld`, merjeno 6. 12. z `Render.world.stats`), zaselek Breidscheid v dolini, tribune in boksi pri T13, 5 mostov proge čez ceste (`brO`), 2 mosta čez progo (`brU`); maršalske hišice, ograje, kampi navijačev (Brünnchen, Pflanzgarten).
+- **Znamenitosti do 60 m** (OSM ledinska imena, vse že v `names[]`): Hatzenbach, Flugplatz (staro letališče na planoti), Schwedenkreuz (kamnit križ ob cesti), Fuchsröhre, Adenauer Forst, Breidscheid (most nad cesto v dolini), Ex-Mühle (nekdanji mlin), Bergwerk (nekdanji rudnik), Kesselchen, Karussell (betonska skleda), Hohe Acht, Brünnchen, Pflanzgarten, Schwalbenschwanz, Galgenkopf, Döttinger Höhe, Antoniusbuche (stara bukev), Tiergarten, Hohenrain.
+
+**Deli drugih računov (ne spreminjam)**: ptice in živali #1060 (jurekopac26), stavbe `bld`/`parceleNR` #1052 (partyslo), barva krošenj in tal `World.rastje` #763 (croatiadata), stranske ceste `stranske` #678 (croatiadata). Tla ob cesti: moji osnutki chase (`world-chase-bt17/53/55/77.js`), brez podvajanja.
+
+## Značaj in dodelava (jure.kopac26, 6. 12. 2026)
+
+- **Značaj**: dolga gozdna cesta po valoviti planoti visoke Eifel, ozka, z robniki in jeklenimi ograjami tik ob asfaltu; za ograjo takoj gozd (smreke in bukve), na odprtih delih (Flugplatz, Döttinger Höhe, okoli T13) travniki in polja. Proga se ves čas spušča in vzpenja (~285 m razlike), z več skoki in slepimi vrhovi; svetla in odprta samo na planoti, v dolini pri Breidscheidu temna in zaprta.
+- **Gozd ob ograji** (`js/world-nring.js`): debla zdaj od 2 m za ograjo (prej 3,2 m), tretjina razredčena do 4,5 m (pas, ki ga vzdrževalci čistijo za ograjami; prej 7 m). Kjer je po OSM gozd, se pokošen rob konča ~2 m za ograjo, naprej so svetlejša gozdna tla iz listja in mahu (`NR.colMod`, ne spremeni barv krošenj #763). Delež gozda po OSM tik ob progi je manjši kot dlje (1 m za ograjo 31 %, 6 m 44 %, 15 m 58 %, 40 m 62 %), zato ostanejo travnate jase tam, kjer so v resnici.
+- **Proračun**: drevesa 93 624 → 94 656, robna 4 295 → 4 614, brez novih klicev risanja (golden nring 176 klicev / 387 tisoč oglišč, meji 203 / 428).
+- **Stavbe in imena**: vseh 32 imen v `names[]` ima že vrstice, stavb je v igri 127 (vrstica v `docs/dodelava-prog.md` je bila zastarela). Komentator (`comm`) je v #1267 (biketraveler), tu ga ne podvajam.
+- **Sliki pred/po** (gozd ob ograji, 13,5 km, za avtom): `docs/slike/dodelava/nring-ograja-pred.webp`, `nring-ograja-po.webp` (drugo ime kot v #1267, brez spora ob združevanju).
+
+## Realizem G → S → E (partyslo, 9. 12. 2026)
+
+Po `docs/realizem.md` (»Kaj najprej« G → S → E), samo iz virov; poravnava na OSM raceway (`tools/cesta/osm.py`), proga v igri je ponekod 10–17 m vstran od OSM, zato se vzorči z lokalnim zamikom proge.
+- **G, gozd ob progi** (`tools/proga/nring-rastje.py`, ESA WorldCover 2021, 10 m): v pasu 8–60 m je bilo po rabi tal 58 % gozda, WorldCover jih ima 76 %. Odprta celica (16 m) 14–60 m od sredine postane gozd, kjer je drevje na vsaj 7 od 9 točk, ni pozidano, ni stavbe do 20 m in celica ni osamljena: zdaj 66 % (697 celic). Pas do 14 m (bankina, varnostni pas, ograje) ostane.
+- **S, stavbe** (`tools/proga/nring-stavbe.py`, OSM): v pasu 60 m je bilo v igri 17 od 36 stavb iz OSM; dodanih 8 manjkajočih (tloris iz obrisa, nadstropja iz `building:levels`, hale za industrijo in trgovine), z zamikom sosednjih stavb v igri, da se ne prekrivajo. Brez gradbišč, ruševin in nadstreškov. Barve streh iz Sentinel-2 so preizkušene in opuščene: 10 m piksel pri hišah do ~300 m² zajame vrt (NDVI 0,3–0,7), barva ni zanesljiva.
+  - **Odločitev B (9. 12.)**: vseh 136 stavb je prestavljenih na mesta iz OSM (`--prestavi`), z lokalnim zamikom proge, da ostanejo prav glede na cesto v igri. 105 jih ima par v OSM (podobna ploščina in razmerje stranic, do 40 m; tloris in smer iz obrisa, višina in vrsta ostaneta), 31 brez para se premakne kot 5 najbližjih. Premik: mediana 8,5 m, p90 19,5 m. 4 nova prekrivanja so razmaknjena, 1 stavba je odmaknjena od ceste (vogali vsaj pol širine + 6 m od osi). Slike: `docs/slike/realizem/nring-b-pred.webp`, `nring-b-po.webp` (19 480 m).
+- **E**: dovozne ceste E1 (zgoraj) so že narejene; v tem prehodu brez sprememb.
+- **Sliki pred/po** (za avtom): `docs/slike/realizem/nring-pred.webp`, `nring-po.webp`.
+
+## Merilo Pikes Peaka: kaj ostane in zakaj (partyslo, 9. 12. 2026)
+
+- **Višina na HUD** (`alt`): ni dodana. `Track.altAt` višino računa linearno med startom in ciljem; na zanki sta start in cilj na isti višini (T13 ~620 m), zato bi HUD ves krog kazal ~620 m. Pravo višino bi dala samo sprememba skupne kode (`js/core.js`), kar ni del te dodelave.
+- **Številke ovinkov** (`turnNos`): niso dodane. Severna zanka ovinkov uradno ne številči, ima samo ledinska imena; ta so že vsa v `names[]` (32, z vrsticami).
+- **Prelet** (`fly`): ni dodan. Prelet se v igri začne samo na progah na čas (`timeTrial`, `js/game.js`), tu pa je dirka s 100 avti in letečim startom.
+- **Komentator** (`comm`) ostane v #1267 (biketraveler).
+
+## Dan dirke
+
+Svoj graditelj `js/world-nring-dan.js` (`World.ext.nringDan`, kliče ga `js/world-nring.js` pred gozdom), po zgledu Pikes Peaka (#1702). Javnih slik z licenco z dneva dirke ali zapore nismo našli, zato po opisih: pri vsaki redarski postaji redar v oranžnem kombinezonu z zastavo (drugi v kočici, neviden: meja 600 ljudi ob progi v `tests/browser/ljudje.test.mjs`), gasilni aparat; vozila za vleko in reševanje čakajo za ograjami (javni opisi: ~960 redarjev v 17 odsekih, ekipa za vleko z vlečnimi vozili); dovozi zaprti; ob velikih taborih premične gradbene ograje, prenosna stranišča.
+- Zastavica `NRING_DAN` (0 izklop, 1 A služba, 2 B + zapore dovozov, 3 C + tabori; privzeto 3). Za slike `?nringdan=<0-3>` (`tools/shot.mjs --q nringdan=N`).
+- Brez dodatnih gledalcev (samo osebje), brez napisov in znakov; vse v obstoječih kosih `scen` in množici (brez novih klicev risanja), za ograjami, brez trkov.
+- Slike možnosti: `docs/slike/nring-dan-dirke/` (`brez-`, `A-`, `B-`, `C-15245`; `A-`, `C-14215` Brünnchen).

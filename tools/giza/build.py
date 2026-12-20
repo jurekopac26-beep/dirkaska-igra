@@ -100,7 +100,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     walls: %(walls)s,   // in the town the houses close in (metres after the start line, side, metres past the road edge)
     elev: GZ_H.map((h, i) => [i / (GZ_H.length - 1), h / 10]),
     widths: %(widths)s,
-    // medal times of the time trial (s), dry and in the rain, in summer and in winter: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: Circuit Superstars physics)
+    // medal times of the time trial (s), dry and in the rain, in summer and in winter: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: arcade physics)
     medals: %(medals)s,
     // the traffic of the open road (the duel, the run from the police): the share of each kind of vehicle [car, van, bus, motorbike, truck], a cyclist every so many metres each way
     traffic: { mix: [0.58, 0.2, 0.12, 0.06, 0.04], bike: 4000 },
