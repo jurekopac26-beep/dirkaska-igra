@@ -457,7 +457,11 @@ await menuTest('menu 2/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     await click(page, 'weather:dry');
     const t0 = await ev(page, 'const i = MenuVreme.info(); return [i.settled, i.ws.snow];');
     await page.waitForTimeout(3000);
-    const t1 = await ev(page, INK + 'const i = MenuVreme.info(); return { settled: i.settled, moving: i.moving, snow: i.ws.snow, air: ink(q("#mn > canvas.wxair")), ui: ink(q("#mn > canvas.wxui")) };');
+    // (the fade must be over at 3 s: settled, the snow 0; the loop's last frame (it stops itself in the frame after the fade ended: on a slow CI
+    // machine, 10 frames a second, it is a few frames later) may still be pending: wait for it, then the screen must not move)
+    const t1a = await ev(page, 'const i = MenuVreme.info(); return { settled: i.settled, snow: i.ws.snow };');
+    await page.waitForFunction(() => !MenuVreme.info().moving, null, { timeout: 2000 }).catch(() => { });
+    const t1 = await ev(page, INK + 'const i = MenuVreme.info(); return { settled: i.settled && ' + t1a.settled + ', moving: i.moving, snow: Math.max(i.ws.snow, ' + t1a.snow + '), air: ink(q("#mn > canvas.wxair")), ui: ink(q("#mn > canvas.wxui")) };');
     T.check('Snow to Dry: a fade (the snow still there at first), in 3 s gone and nothing moving', !t0[0] && t0[1] > 0.5 && t1.settled && !t1.moving && t1.snow === 0 && t1.air === 0 && t1.ui === 0, JSON.stringify({ t0, t1 }));
     // under the Earth it rests; closed: it moves again
     await click(page, 'weather:rain'); await page.evaluate(() => MenuVreme.settle());
