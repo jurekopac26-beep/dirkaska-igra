@@ -473,3 +473,8 @@ Zgodovina; novejša odločitev je pred starejšo (npr. O-1-28, O-2-2 za število
 - **O-13-4** Začeti progi Stavrovouni, Ciper (#1661) in El Castaño, Venezuela (#1701) se dokončata. Delo prevzame croatiadata (postavki 49 in 50 v `docs/zaloga-croatiadata.md`).
 - **O-13-5** »Vse do 1.0 izida«: vse nezamrznjene proge dosežejo oceno 1 (merilo `docs/dodelava-prog.md`) do izida 1.0 (1. 2. 2027), ne samo do 23. 12.
 - **O-13-6** »Trki in gneča; 30; avti, promet, avti v garaži to naj bo prioritetno delo«. Vrstni red: 1. rdeč `main`; 2. trki in gneča, 30 ur (#1391, #1595, #1596, #608, #1319, #1192); 3. »vsi avti naj se posodobijo«: vseh 46 avtov na `main` na raven kolibrija (#1077 je del tega), novih avtov ni; 4. izboljšave avtov; 5. promet (#1402) in regije; 6. garaža (#1508, #1514–#1516, #1520, #1556, #1583; pri #1699 najprej odločitev). #1583 je »Zbirka: garaža«: začeti avti iz nje se po O-13-1 odstranijo (zaloga croatiadata, postavke 36–38), garaža in izboljšava kolibri ostaneta. Velja tudi po 15. 12. (nadomešča O-28-3 za te teme). Organizira jure.kopac26 (tabla #382).
+
+## Odločitve 20. 12. 2026 (uporabnik partyslo; nadomeščajo starejše)
+
+- **O-20-1** »Naredi zdaj. Vseh 10–13 sej. Začni«: šola vožnje se vgradi v igro zdaj (izjema od O-28-3 in O-1-14). Zasnova `maketa-sola/ZASNOVA.md`.
+- **O-20-2** »Da«: šola vožnje gre na `main` kot **en zbirni PR** z `koncept/sola-voznje` (izjema od meje 100 odprtih PR); privzeti izgled HUD A.

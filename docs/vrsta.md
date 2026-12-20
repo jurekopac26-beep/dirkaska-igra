@@ -7,21 +7,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
-| Šola vožnje T1: ogrodje (uporabnik, 20. 12.) | partyslo | `sola/ogrodje` | ob vpisu | v delu 20. 12. |
-| Šola vožnje T13 – meni, sličice, HUD zaključek | partyslo | sola/zakljucek | brez (čaka odločitev) | HUD (ime dirke, mesto ≤ vseh, brez prekrivanja na treh zaslonih), kartica s sličico, angleščina in README narejeni 20. 12.; čaka združitev v `koncept/sola-voznje`. |
-| Šola vožnje T7b – trki ob prava telesa | partyslo | sola/telesa-2 | brez (čaka odločitev) | v delu |
-| Šola vožnje T5 – Okolje in detajli | partyslo | sola/okolje | brez (čaka odločitev) | v delu |
-| Šola vožnje T8 – Stebrički in števec | partyslo | sola/stebricki | brez (čaka odločitev) | v delu |
-| Šola vožnje T11 – ulična dirka in promet | partyslo | sola/ulicna | brez (čaka odločitev) | v delu |
-| Šola vožnje T9 – naloge na parkirišču | partyslo | sola/naloge-parkirisce | brez (čaka odločitev) | v delu |
-| Šola vožnje T6 – vodenje | partyslo | sola/vodenje | brez (čaka odločitev) | v delu |
-| Šola vožnje T2 – parkirišče | partyslo | sola/parkirisce | brez (čaka odločitev) | v delu |
-| Šola vožnje T12 – HUD, zemljevid, izid | partyslo | sola/hud | brez (čaka odločitev) | v delu |
-| Šola vožnje T4 – mesto | partyslo | sola/mesto | brez (čaka odločitev) | v delu |
-| Šola vožnje T4b – mesto, streha pred kamero | partyslo | sola/mesto-2 | brez (čaka odločitev) | v delu |
-| Šola vožnje T7 – trdna telesa | partyslo | sola/telesa | brez (čaka odločitev) | v delu |
-| Šola vožnje T3 – dirkališče | partyslo | sola/steza | brez (čaka odločitev) | v delu |
-| Šola vožnje T10 – tekmeci na stezi | partyslo | `sola/tekmeci-steza` | brez (čaka odločitev) | v delu |
+| Šola vožnje (vseh 13 tem; uporabnik 20. 12.: en zbirni PR, HUD A) | partyslo | `koncept/sola-voznje` | osnutek (zbirni) | Teme združene, testi šole in `test:related` 48/48 zeleni; `tests/golden/perf.json` posodobi Združevanje. |
 | Hitrejše združevanje: »Zasluge« v `docs/zasluge/`, opozorilo za golden v PR, `spoji-main` znova ustvari ustvarjene datoteke ob sporu (uporabnik 19. 12.) | partyslo | `claude/hitrejse-zdruzevanje` | #1788 | osnutek, povezani testi zeleni 19. 12. |
 | Popravek rdečega `main` 12b5860: `menu-3` puščica › (nočni »Testi«, run 50240477942, 7/10) | biketraveler | `popravek/menu3-puscica-18-12` | #1781 | Ready 18. 12., prvi v oknu Združevanja: čas obrata od prve sličice obrata (CI: prva sličica 2,2 s); povezani 4/4, menu-3 5× 125/125. |
 | Popravek rdečega `main` ed56ee7: `saver.test.mjs` (demo na meniju med nalaganjem proge; krožni JSON v izpisu) | biketraveler | `claude/saver-test-17-12` | #1778 | PR 17. 12.: demo med nalaganjem vozil prometa; saver 6/6, povezani 12/12. |
