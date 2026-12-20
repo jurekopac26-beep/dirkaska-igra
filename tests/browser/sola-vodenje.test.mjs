@@ -41,7 +41,8 @@ try {
         out.arrows = Math.max(out.arrows, w.arr.length); if (w.arr.some(a => a < V.s())) out.behind++; if (w.lit > 1) out.multi++;
         if (!out.tasks.includes(s.naloga)) out.tasks.push(s.naloga);
         const k = s.cilj && s.cilj.x + ',' + s.cilj.z;
-        if (s.lokacija > loc) { out.switches++; if (!s.cilj && !s.konec && s.naloga < 8) out.noTarget++; out.speedAt.push([+before.toFixed(1), +g.race.player.speed.toFixed(1)]); if (g.race.player.speed < before - 3) out.slow++; }
+        if (s.lokacija > loc) { out.switches++; if (!s.cilj && !s.konec && s.naloga < 8) out.noTarget++; const P = g.race.player, ts = Sola.ctx.state['tekmeci-steza'], grid = !!P.locked || !!(ts && /intro|lights/.test(ts.phase));   // (a race's start: T10 puts the car on its grid slot, locked and stopped for the lights; not a stop at a ring)
+          out.speedAt.push([+before.toFixed(1), +P.speed.toFixed(1)].concat(grid ? ['mreža'] : [])); if (P.speed < before - 3 && !grid) out.slow++; }
         else if (key && k !== key && c0) out.missed.push(Math.round(V.s()));
         loc = s.lokacija; key = k;
       }
@@ -60,7 +61,7 @@ try {
   T.check('the guidance\'s meshes mid-drive: 6, at most 6 drawn, no textures, at most 4 arrows drawn', geo && geo.meshes === 6 && geo.drawn <= 6 && !geo.tex && geo.arrows <= 4, JSON.stringify(geo));
   const R = await page.evaluate(() => window.__vtRun(90));
   T.check('rings reached at ~25 km/h on the parking lot (all 5 of tasks 1–5), each lighting the next at once (never a step with no target)', R.lot >= 5 && R.switches >= 5 && R.noTarget === 0, R.lot + ' on the lot, ' + R.switches + ' rings in all, ' + R.noTarget + ' without a target, in ' + R.t + ' s; missed at ' + R.missed.join());
-  T.check('no stop at a ring: the speed through the switch (no drop over 3 m/s)', R.slow === 0, JSON.stringify(R.speedAt.slice(0, 8)));
+  T.check('no stop at a ring: the speed through the switch (no drop over 3 m/s; a race\'s grid start aside)', R.slow === 0, JSON.stringify(R.speedAt.slice(0, 8)));
   T.check('one lit ring at a time; at most 4 arrows, never behind the car', R.multi === 0 && R.arrows <= 4 && R.arrows >= 1 && R.behind === 0, 'max ' + R.arrows + ' arrows');
   T.check('the HUD\'s task moves on (at least tasks 1 → 5)', [1, 2, 3, 4, 5].every(n => R.tasks.includes(n)), R.tasks.join() + ' · ' + R.final.tocke + ' pts, done ' + R.final.opravljene);
   T.check('no page errors', errors.length === 0, errors.slice(0, 3).join(' | '));
