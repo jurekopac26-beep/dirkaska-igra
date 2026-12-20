@@ -1723,6 +1723,7 @@
      coins), the gold flag with CIRCUIT and the plan's stars (a card 3, a cup 3, World 20: 98), tall cards with the track's picture and its car,
      blue races, turquoise time trials, gold cups, World last; locked: the lock and a grey button. Lying keeps v24.
      OPEN ROADS (17. 12., maketa »Kariera open roads«): the hut in 3D, the mountain road's icon, its six cups' pictures, World last */
+  const KV_SLIKE = new Set('blisk cisterna ev formula gad goljat hrosc jastreb jezek kamen kaze kozorog lev lm medved miska muscle perun pescenjak pico predsednik rally skorpijon sokol strega superkombi titan truck vidra vortex vran zmaj zrcalni'.split(' '));   // (the cars with a picture in assets/menu/kariera/avti; the others in the picker: the name only, no 404)
   const KV = 'assets/menu/kariera/', KV_CUP = { 'k-asia': 'asia', 'k-america': 'america', 'k-europe': 'europe', 'k-world': 'world', 'k-electric': 'electric',
     'o-europe': 'o-europe', 'o-asia': 'o-asia', 'o-oceania': 'o-oceania', 'o-america': 'o-americas', 'o-africa': 'o-africa', 'o-world': 'o-world' };
   // the card's car (19. 12., the user: every card its own car): a class's event one of its class, the rest by the event's place in the list
@@ -1823,7 +1824,7 @@
     const n = kAv.n, S0 = kAv.sel, w = n === 1 ? '1 avto' : n === 2 ? '2 avta' : '4 avte';
     return '<div class="sheet-bg" data-act="kav-x"><div class="sheet kav" role="dialog" aria-label="Izberi avte"><h2>Izberi ' + w + '</h2>' +
       '<p class="kav-n">' + (n === 1 ? 'Vozil boš en avto.' : 'Dirke vozi&scaron; po vrsti z izbranimi avti.') + ' <b>' + S0.length + ' / ' + n + '</b></p><div class="kav-list">' +
-      kAvL(kAv.cat).map(c => { const i = S0.indexOf(c.id); return '<button class="kav-c' + (i >= 0 ? ' on' : '') + '" data-act="kav-t:' + esc(c.id) + '"><img src="assets/menu/kariera/avti/' + esc(c.id) + '.webp" alt="" loading="lazy"><span>' + esc(c.name) + '</span>' + (i >= 0 ? '<b>' + (i + 1) + '</b>' : '') + '</button>'; }).join('') +
+      kAvL(kAv.cat).map(c => { const i = S0.indexOf(c.id); return '<button class="kav-c' + (i >= 0 ? ' on' : '') + '" data-act="kav-t:' + esc(c.id) + '">' + (KV_SLIKE.has(c.id) ? '<img src="assets/menu/kariera/avti/' + esc(c.id) + '.webp" alt="" loading="lazy">' : '') + '<span>' + esc(c.name) + '</span>' + (i >= 0 ? '<b>' + (i + 1) + '</b>' : '') + '</button>'; }).join('') +
       '</div><div class="row"><button data-act="kav-x">Nazaj</button><button class="go" data-act="kav-go"' + (S0.length ? '' : ' disabled') + '>START</button></div></div></div>';
   }
   function creditsSheet() {   // where the menu's pictures of the Earth and its land come from, as their licences ask

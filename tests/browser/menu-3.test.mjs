@@ -574,7 +574,7 @@ await menuTest('menu 3/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     await click(page, 'career');
     const k = await page.evaluate(() => __game.kariera().krog);
     await page.click('[data-act="kkrog"]'); await page.waitForTimeout(300);
-    const ls = await ev(page, 'const s = root.querySelector(".sheet.krog"); return s && { cards: s.querySelectorAll(".kk-list .kk-card").length, ids: [...s.querySelectorAll(".kk-list .kk-open")].map(b => b.dataset.act.slice(5)), lk: s.querySelectorAll(".kk-list .kk-card .kk-lk").length };');
+    const ls = await ev(page, 'const s = root.querySelector(".sheet.krog"); return s && { cards: s.querySelectorAll(".kv-list .kv-card").length, ids: [...s.querySelectorAll(".kv-list .kv-card [data-act^=kkgo]")].map(b => b.dataset.act.slice(5)), lk: s.querySelectorAll(".kv-list .kv-card.lkd").length };');   // (v25: the tall cards, kvCard)
     const nLk = k.dogodki.filter(e => e.stanje === 'zaklenjen').length;
     T.check('CIRCUIT: its strip tapped, a card an event (5 cups, 22 tracks), the locked ones locked', k && k.proge === 22 && k.pokali === 5 && ls && ls.cards === k.dogodki.length && JSON.stringify(ls.ids) === JSON.stringify(k.dogodki.map(e => e.id)) && ls.lk === nLk && nLk > 0, JSON.stringify({ ls, n: k && k.dogodki.length, nLk }));
     const lk = k.dogodki.find(e => e.stanje === 'zaklenjen');
