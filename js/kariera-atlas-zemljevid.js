@@ -103,7 +103,9 @@
     o.root.appendChild(e);
     const cv = e.querySelector('canvas');
     R = { cv, cx: 0, cz: 0, vx: 0, vz: 0, drag: null, over: null, near: null, raf: 0, last: 0, frames: 0, verts: 0, v3: new T3.Vector3() };
-    const r = R.r = new T3.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
+    // (no MSAA on a phone (a coarse pointer): there it cost a quarter of the map's frame and main's phone limit went red, 15. 12.; the computer keeps it)
+    const fon = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
+    const r = R.r = new T3.WebGLRenderer({ canvas: cv, antialias: !fon, alpha: true });
     // (the phone limit, 14. 12.: the map at the race's own resolution, Render's pixel ratio by the player's quality (Normalna 1×, Visoka the screen's up to 2×);
     // at 2× on a phone it drew 4× the race's pixels and took as long as the heaviest race frame, tests/browser/atlas-telefon.test.mjs)
     r.setPixelRatio(Math.min(2, (typeof Render !== 'undefined' && Render.pixelRatio) || window.devicePixelRatio || 1)); r.setClearColor(0x000000, 0);
@@ -300,6 +302,18 @@
         out.push({ x: R.cx, z: R.cz, ms: t[n >> 1], calls, tris });
       }
       setC(cx, cz); kick(); return { spots: out, bounds: R.bounds, verts: R.verts, w: R.r.domElement.width, h: R.r.domElement.height };
+    },
+    // (the same test's breakdown, printed beside the ratio: each of the map's meshes drawn alone at the map's centre, its median frame
+    // less the empty frame's (the clear and the read back); where a slower machine (CI) spends the map's frame)
+    _razcep(n) {
+      if (!R || R.near) return null;
+      const gl = R.r.getContext(), px = new Uint8Array(4), ch = R.scene.children.filter(c => c.isMesh), vis = ch.map(c => c.visible), out = [];
+      const t = (fn) => { fn(); R.r.render(R.scene, R.cam); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); const a = []; for (let k = 0; k < n; k++) { const t0 = performance.now(); R.r.render(R.scene, R.cam); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); a.push(performance.now() - t0); } a.sort((x, y) => x - y); return a[n >> 1]; };
+      setC(0, 0); place();
+      const all = t(() => ch.forEach((c, i) => { c.visible = vis[i]; })), none = t(() => ch.forEach(c => { c.visible = false; }));
+      ch.forEach((c, i) => { if (vis[i]) out.push({ ime: (c.isInstancedMesh ? 'inst' : c.material.type.replace(/Mesh|Material/g, '')) + ':' + c.geometry.attributes.position.count + (c.isInstancedMesh ? 'x' + c.count : ''), ms: +(t(() => ch.forEach((d, j) => { d.visible = j === i; })) - none).toFixed(1) }); });
+      ch.forEach((c, i) => { c.visible = vis[i]; }); kick();
+      return { all: +all.toFixed(1), none: +none.toFixed(1), parts: out };
     },
     _R() {
       if (!R) return null;
