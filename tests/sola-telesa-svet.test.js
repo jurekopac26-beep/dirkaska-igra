@@ -39,6 +39,8 @@ const random0 = Math.random;
 const FILES = [...fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').matchAll(/<script[^>]*\bsrc="(js\/sola\/[^"?]+\.js)/g)].map(m => m[1]);
 const onDisk = fs.readdirSync(path.join(ROOT, 'js', 'sola')).filter(f => f.endsWith('.js')).map(f => 'js/sola/' + f);
 for (const f of FILES) require(path.join(ROOT, f));
+// the street race (js/sola/ulicna.js) brings its own rivals and oncoming traffic; this test is about the standing bodies only
+if (S.ctx.parts.ulicna && S.ctx.parts.ulicna.nastavi) S.ctx.parts.ulicna.nastavi({ tekmeci: false, promet: false });
 const B = global.SolaTelesa;
 check('every file of js/sola/ is loaded by index.html, js/sola/telesa.js among them', FILES.length >= 3 && onDisk.every(f => FILES.includes(f)) && FILES.includes('js/sola/telesa.js') && !!B && S.ctx.parts.telesa === B, FILES.length + ' files; not loaded: ' + (onDisk.filter(f => !FILES.includes(f)).join(', ') || 'none'));
 // the drive of this test: the world only (the tasks, the guidance, the HUD and the result card have their own tests; the shots below
