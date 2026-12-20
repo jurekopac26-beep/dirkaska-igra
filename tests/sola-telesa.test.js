@@ -3,6 +3,7 @@
 // corner, a row of parked cars, a narrow street, a fence in an arc, the world's rim — hit head on, at 45° and glancing at 10 to 100 m/s:
 // no car passes through a body or stays in one, none is wedged (it backs out); a car that touches nothing drives bit for bit as with no
 // bodies at all (2000 bodies around the path); a rival (aiControl) against a wall gets going again; the grid keeps the step's time.
+// The player's car held between two bodies on the pedals is put back onto its lane within 3 s; off the pedals or on one wall never.
 //   node tests/sola-telesa.test.js
 'use strict';
 const fs = require('fs');
@@ -372,6 +373,89 @@ function run(bodies, steps, each) {
   stats.lane = { way: Math.min(...way), rescues, pen };
   check('rivals in a fenced road (1 m inside its edge, 500 m, 232 spans a side): 20 s on, none stays, none through', Math.min(...way) > 200 && pen < 0.08 && ai.every(finite), `their way ${way.map(Math.round).join(', ')} m, ${rescues} put back, deepest ${f3(pen)} m`);
   for (const b of both) B.remove(b);
+}
+
+// 6b. the player's car held between bodies (T.step: Sola's step hook, the game calls Sola.step after every physics step). The car
+//     that stands on the pedals with no room ahead and behind is put onto the middle of the path's lane within 3 s; a car off the
+//     pedals, or leaning on one wall, is left where it is
+{
+  const r = drive('kaze', 0), P = r.player, K = r.track; for (const b of B.list().slice()) B.remove(b);
+  const hl = P.m.len / 2, hw = P.m.wid / 2, val = (f, t) => typeof f === 'function' ? f(t) : f;
+  // `sec` seconds on the pedals, Sola.step after every step; it ends when the car is put back: → the time of that (-1: never)
+  const go = (sec, thr, brk, st) => {
+    const n0 = B.saved();
+    for (let k = 1; k <= Math.round(sec / DT); k++) {
+      step(r, val(thr, k * DT), val(brk, k * DT), st || 0); const d0 = P.dist, s0 = P.q.s, x0 = P.x, z0 = P.z;
+      S.step(DT, P); if (B.saved() > n0) return { t: k * DT, d0, s0, x0, z0 };
+    }
+    return { t: -1 };
+  };
+  const put = (x, z, h) => { P.place(x, z, h); P.steer = 0; go(1, 0, 0); P.place(x, z, h); P.steer = 0; };   // (a second off the pedals: a new count)
+  const lane = () => { let off = Infinity, at = -1; for (let i = 0; i < K.N; i++) for (const d of [0, 1.65]) { const e = Math.hypot(P.x - K.px[i] - K.nx[i] * d, P.z - K.pz[i] - K.nz[i] * d); if (e < off) { off = e; at = i; } } return { off, at, turn: Math.abs(Math.atan2(Math.sin(P.h - K.hd[at]), Math.cos(P.h - K.hd[at]))) }; };
+  const clear = (list) => list.every(b => carPen(P, b) === 0);
+  const front = B.box(X0 + hl + 0.2 + 0.5, Z0, 0.5, 6, 0), rear = B.box(X0 - hl - 0.2 - 0.5, Z0, 0.5, 6, 0);   // (two walls across, 0.2 m of room ahead of the car and behind it)
+  B.add(front); B.add(rear);
+
+  // (a) held, on the throttle
+  put(X0, Z0, 0); const cp0 = P.cp, lap0 = P.lap, dmg0 = JSON.stringify(P.dmg || null);
+  const A = go(4, 1, 0), L = lane(), st = S.ctx.state.telesa;
+  check('held between two walls (0.2 m of room ahead and behind), on the throttle: put onto the middle of the path\'s lane within 3 s, along the path, standing, clear of every body', A.t >= 2 && A.t <= 3 && B.saved() === 1 && L.off < 1e-9 && L.turn < 1e-9 && P.vx === 0 && P.vz === 0 && P.w === 0 && clear([front, rear]) && finite(P),
+    `after ${f2(A.t)} s; ${f2(Math.hypot(P.x - A.x0, P.z - A.z0))} m from where it was held, ${L.off.toExponential(1)} m off the lane, turned ${L.turn.toExponential(1)} rad from the path`);
+  check('no penalty: the drive goes on, no checkpoint, lap or damage changed, the way run follows the car\'s place; the count for a notice in ctx.state.telesa', !P.finished && !P.locked && r.state === 'racing' && P.cp === cp0 && P.lap === lap0 && JSON.stringify(P.dmg || null) === dmg0 && Math.abs((P.dist - A.d0) - (P.q.s - A.s0)) < 1e-6 && !!st && st.reseni === 1 && st.t === r.time,
+    `way run ${f2(A.d0)} → ${f2(P.dist)} m (the path ${f2(A.s0)} → ${f2(P.q.s)} m)`);
+  const x1 = P.x, z1 = P.z, h1 = P.h, D = go(2, 1, 0), way1 = Math.hypot(P.x - x1, P.z - z1);
+  check('and drives on from there (2 s of throttle), not put back again', D.t < 0 && way1 > 5 && B.saved() === 1, `${f2(way1)} m`);
+
+  // (b) held, the throttle and the reverse in turn (0.7 s each)
+  put(X0, Z0, 0);
+  const A2 = go(5, (t) => Math.floor(t / 0.7) % 2 ? 0 : 1, (t) => Math.floor(t / 0.7) % 2 ? 1 : 0), L2 = lane();
+  check('the same, the throttle and the reverse in turn: put back within 3 s', A2.t >= 2 && A2.t <= 3 && B.saved() === 2 && L2.off < 1e-9 && L2.turn < 1e-9, `after ${f2(A2.t)} s`);
+
+  // (c) never off the pedals: the same place for 6 s, and at a wall
+  put(X0, Z0, 0); let x0 = P.x, z0 = P.z;
+  const N1 = go(6, 0, 0), still1 = Math.hypot(P.x - x0, P.z - z0);
+  check('between the same two walls off the pedals for 6 s (parked, waiting): left where it is', N1.t < 0 && B.saved() === 2 && still1 < 0.01, `moved ${f3(still1)} m`);
+  B.remove(rear);
+  put(X0 + 0.18, Z0, 0); x0 = P.x; z0 = P.z;   // (the nose 0.02 m from the wall)
+  const N2 = go(6, 0, 0), still2 = Math.hypot(P.x - x0, P.z - z0);
+  check('standing with the nose at a wall, off the pedals for 6 s: not moved', N2.t < 0 && B.saved() === 2 && still2 < 0.01, `moved ${f3(still2)} m`);
+
+  // (d) an ordinary lean on one wall: on the throttle for 6 s, at 45° too; then it backs away by itself
+  const N3 = go(6, 1, 0), lean = Math.hypot(P.x - x0, P.z - z0);
+  put(X0 - 1, Z0, 45 * RAD); const N4 = go(6, 1, 0, 0), in4 = carPen(P, front);
+  const xb = P.x, zb = P.z, N5 = go(3, 0, 1), back = Math.hypot(P.x - xb, P.z - zb);
+  check('leaning on one wall, on the throttle for 6 s (head on, at 45°): never put back; the reverse gets it away', N3.t < 0 && N4.t < 0 && N5.t < 0 && B.saved() === 2 && lean < 0.5 && in4 < 0.05 && back > 3, `head on it stays within ${f2(lean)} m; 45°: ${f3(in4)} m in the wall; ${f2(back)} m back in 3 s`);
+
+  // (e) a parking place: a wall ahead, a parked car 0.25 m from each side — room behind
+  const side = [B.car(X0, Z0 + hw + 0.25 + 0.9, 0), B.car(X0, Z0 - hw - 0.25 - 0.9, 0)]; for (const b of side) B.add(b);
+  put(X0 + 0.1, Z0, 0); x0 = P.x; z0 = P.z;
+  const N6 = go(4, 0, 0), still6 = Math.hypot(P.x - x0, P.z - z0), N7 = go(6, 1, 0), lean7 = Math.hypot(P.x - x0, P.z - z0);
+  check('in a parking place (a wall 0.1 m ahead, parked cars 0.25 m from both sides): standing 4 s, then on the throttle 6 s — never put back', N6.t < 0 && N7.t < 0 && B.saved() === 2 && still6 < 0.01 && lean7 < 0.5, `standing: moved ${f3(still6)} m; on the throttle: within ${f2(lean7)} m`);
+  for (const b of side) B.remove(b);
+
+  // (f) held, but the car is locked (the countdown on the grid): not put back
+  B.add(rear); put(X0, Z0, 0); P.locked = true;
+  const N8 = go(4, 1, 0); P.locked = false;
+  check('held, the car locked (the countdown): not put back', N8.t < 0 && B.saved() === 2);
+
+  // (g) the place on the lane is taken by another car: the next clear one
+  put(X0, Z0, 0); const A3 = go(4, 1, 0);
+  const ghost = { x: P.x, z: P.z, h: P.h, len: 4.3, wid: 1.8 }, had = S.ctx.parts.ulicna;   // (a car of the street race's traffic, T11 del.promet(), where the player's would be put)
+  S.ctx.parts.ulicna = { promet: () => [ghost] };
+  put(X0, Z0, 0); const A4 = go(4, 1, 0), L4 = lane(), apart = Math.hypot(P.x - ghost.x, P.z - ghost.z);
+  if (had) S.ctx.parts.ulicna = had; else delete S.ctx.parts.ulicna;
+  check('a car of the traffic stands on that place of the lane: put onto the next clear one (6 m apart at least)', A3.t > 0 && A4.t > 0 && A4.t <= 3 && B.saved() === 4 && apart >= 6 && apart < 12 && L4.off < 1e-9 && L4.turn < 1e-9, `${f2(apart)} m from it`);
+  stats.held = { t: A.t, turns: A2.t, way: Math.hypot(A.x0 - x1, A.z0 - z1) };
+  B.remove(front); B.remove(rear);
+
+  // (h) in the town (two-way streets): onto the middle of the right-hand lane, 1.65 m right of the path's middle
+  const zt = S.DEF.zones.find(z => z.id === 'mesto'), it = K.idx((zt.from + zt.to) / 2 * K.len), ht = K.hd[it], cx = Math.cos(ht), cz = Math.sin(ht);
+  const town = [1, -1].map(e => B.box(K.px[it] + e * cx * (hl + 0.7), K.pz[it] + e * cz * (hl + 0.7), 0.5, 6, ht)); for (const b of town) B.add(b);
+  put(K.px[it], K.pz[it], ht); const A5 = go(4, 1, 0), j = K.idx(P.q.s);
+  const right = (P.x - K.px[j]) * K.nx[j] + (P.z - K.pz[j]) * K.nz[j], along = Math.abs(Math.atan2(Math.sin(P.h - K.hd[j]), Math.cos(P.h - K.hd[j])));
+  check('held in the town: put onto the middle of the right-hand lane (1.65 m right of the path\'s middle), along the street, clear of both walls', A5.t >= 2 && A5.t <= 3 && B.saved() === 5 && S.zone(P.q.s, K).id === 'mesto' && Math.abs(right - 1.65) < 1e-6 && along < 1e-6 && clear(town),
+    `after ${f2(A5.t)} s; ${f3(right)} m right of the middle, ${f2(Math.hypot(P.x - K.px[it], P.z - K.pz[it]))} m from where it was held`);
+  for (const b of town) B.remove(b);
 }
 
 // 7. a new drive starts empty; stop empties
