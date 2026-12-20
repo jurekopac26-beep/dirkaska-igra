@@ -41,7 +41,7 @@ const auto = (race, k) => { C.aiControl(race.player, race, DT); if (k % 400 < 30
 // the crash of tests/lib/sim.js crashDrive: from 6 s full left lock for 2.5 s, rescued when stuck (a call into the race), else the autopilot
 const crash = (race, k) => {
   const P = race.player, t = k * DT;
-  if (P.stuckT > 3 || P.wrongT > 3) { race.rescue(P); race.__res = (race.__res || 0) + 1; }
+  if (P.stuckT > 3 || P.wrongT > 3 || (k === 1200 && !race.__res)) { race.rescue(P); race.__res = (race.__res || 0) + 1; }   // (10 s: a rescue at the latest, the car that drives out of the crash by itself too: the record always has a call)
   if (t >= 6 && t < 8.5) { P.inSteer = -1; P.inThr = 1; P.inBrk = 0; P.inHand = 0; P.digitalSteer = true; } else { P.digitalSteer = false; C.aiControl(P, race, DT); }
 };
 // a player's analog input, step by step (the autopilot's lap taken down once, its steering to 1/64 as a touch slider gives it): only fields, no calls
