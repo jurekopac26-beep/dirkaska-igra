@@ -26,10 +26,12 @@ try {
     window.__end = false;
     const done = names.map((n, i) => ({ st: i + 1, id: 'm' + i, ime: n, pts: [10, 8, 9, 6, 10, 7, 9, 5][i], max: 10, txt: 'ok' }));
     // (the mock's own tasks score 1 of 1: the results must take T6's opravljene, 64 / 80, not these, 8 / 8)
+    // (in a tree with T6 its part vodenje writes the real state every step: out for this test, the mock stands for it)
+    for (let i = Sola.parts.length - 1; i >= 0; i--) if (Sola.parts[i].id === 'vodenje') Sola.parts.splice(i, 1);
     Sola.add({ id: 'mock', tasks: names.map((n, i) => ({ id: 't' + i, ime: n, score: () => ({ pts: 1, max: 1 }) })), over: () => window.__end,
       step(dt, P, ctx) { const S = ctx.state, T = ctx.track, s = (P.q ? P.q.s : 0) + 22, j = Math.max(0, Math.min(T.N - 1, Math.round(s / T.len * (T.N - 1))));
         S.vodenje = { naloga: 2, n: 8, id: 'm1', ime: 'Slalom med stebrički', navodilo: 'Zavij levo med prvima stebričkoma', ico: 'L', napredek: .4, tocke: 18, max: 20, cas: 3,
-          cilj: { x: T.px[j], z: T.pz[j], r: 3.3 }, razdalja: 22, krog: 0, krogov: 1, lokacija: 2, puscice: 2, sporocilo: { txt: 'Lokacija 2 dosežena', t: Math.floor(ctx.t / 2) * 2 },
+          cilj: { x: T.px[j], z: T.pz[j], r: 3.3 }, razdalja: 22, krog: 1, krogov: 3, lokacija: 2, puscice: 2, sporocilo: { txt: 'Lokacija 2 dosežena', t: Math.floor(ctx.t / 2) * 2 },
           opravljene: done.slice(0, window.__n || 1), konec: false };
         S.stebricki = { zbiti: 1, vseh: 12 }; S.dirka = { mesto: 2, vseh: 4, odstevanje: 0, doCilja: 640, napredek: .35 }; } });
   });
@@ -43,11 +45,12 @@ try {
   const h = await page.evaluate(() => { const q = (s) => document.querySelector('#sola-hud ' + s), tx = (s) => (q(s) || {}).textContent || '';
     const vis = (s) => { const e = q(s); return !!e && !e.classList.contains('sola-off') && e.getBoundingClientRect().width > 0; };
     return { toast: vis('.sola-toast') ? tx('.sola-toast') : '', hud: !!document.getElementById('sola-hud'), body: document.body.classList.contains('sola-voz'), name: tx('.sola-name'), n: tx('.sola-n'), pts: tx('.sola-pts'),
-      posts: tx('.sola-posts'), place: tx('.sola-place'), task: vis('.sola-task'), race: vis('.sola-race'), map: vis('.sola-map'),
+      posts: tx('.sola-posts'), kr: tx('.sola-kr'), place: tx('.sola-place'), task: vis('.sola-task'), race: vis('.sola-race'), map: vis('.sola-map'),
       gameMap: (() => { const m = document.getElementById('h-map'); return !!m && getComputedStyle(m).display !== 'none'; })() }; });
   T.check('the school drive: the HUD and the body class are there', h.hud && h.body, JSON.stringify(h));
   T.check('the task panel: the name, Naloga 2/8, the points', h.task && h.name.includes('Slalom') && /2\s*\/\s*8/.test(h.n) && /18/.test(h.pts), JSON.stringify(h));
   T.check('the posts counter 1/12 and the race position 2/4', /1\s*\/\s*12/.test(h.posts) && h.race && /2\s*\/\s*4/.test(h.place), JSON.stringify(h));
+  T.check('the rings and the metres under the bar: Krog 2/3 · 22 m', /Krog 2\/3/.test(h.kr) && /22 m/.test(h.kr), JSON.stringify(h));
   T.check('the toast (T6: sporocilo { txt, t }) shows', /Lokacija 2/.test(h.toast), JSON.stringify(h));
   T.check('our map is shown, the game\'s map hidden by our class', h.map && !h.gameMap, JSON.stringify(h));
 

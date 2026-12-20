@@ -8,12 +8,13 @@
    b compact: the task on one line, no instruction's icon, the game's own map size; c light: light panels, the race bar at the top.
 
    What it reads (each part writes its own; a missing field, or a missing part, is simply not shown):
-     ctx.state.vodenje   (T6, js/sola/vodenje.js)  { naloga, n, ime, navodilo, ico, napredek, tocke, cas, cilj, razdalja, lokacija, sporocilo }
+     ctx.state.vodenje   (T6, js/sola/vodenje.js)  { naloga, n, ime, navodilo, ico, napredek, tocke, cas, cilj, razdalja, krog, krogov, lokacija, sporocilo }
        naloga: the task under way, 1-based · n: how many tasks (else vseh, else the count of every part's tasks, else 8) · ime: its name ·
        navodilo: what to do now · ico: the instruction's icon 'S' straight, 'L' left, 'R' right, 'U' turn back, 'P' park, 'F' finish
        (or znak) · napredek: 0..1 of the task under way (a bar) · tocke: the points so far · cas: the time shown (s; else ctx.t) ·
        cilj: the lit ring { x, z, r } (or [x, z], or a number: m along the path), on the map and as the marker over the 3D view (the
-       12 dashes round it, the diamond with lokacija + 1, the metres) · razdalja: m along the path to it (the map's dashed route) ·
+       12 dashes round it, the diamond with lokacija + 1, the metres) · razdalja: m along the path to it (the map's dashed route; shown under the bar) · krog, krogov: the lit ring's index of the
+       task's rings (shown »Krog 2/3« when more than one) ·
        sporocilo: the toast, { txt, t } (t: ctx.t when set; shown 2.5 s from then) or a string (2.5 s each time it changes)
      ctx.state.stebricki (T8, the posts)         { zbiti, vseh }
      ctx.state.dirka     (T10, the town's race)  { mesto, vseh, odstevanje, doCilja, napredek, cas }
@@ -54,7 +55,7 @@
       '<div class="sola-left">' +
         '<div class="sola-task"><div class="sola-k"><b>' + L('ŠOLA VOŽNJE') + '</b><span class="sola-n"></span></div>' +
           '<div class="sola-name"></div><div class="sola-pips"></div>' +
-          '<div class="sola-tip"><i class="sola-ico"></i><span class="sola-ins"></span></div><div class="sola-bar"><i></i></div></div>' +
+          '<div class="sola-tip"><i class="sola-ico"></i><span class="sola-ins"></span></div><div class="sola-bar"><i></i></div><div class="sola-kr"></div></div>' +
         '<div class="sola-chips"><span class="sola-time"></span><span class="sola-pts"></span><span class="sola-posts">' + POST + '<b></b><small>' + L('Stebrički') + '</small></span></div>' +
         '<div class="sola-toast"></div>' +
       '</div>' +
@@ -67,7 +68,7 @@
     mk = document.createElement('canvas'); mk.id = 'sola-mark'; host.insertBefore(mk, host.firstChild);   // (the lit ring's marker: under every HUD part)
     const q = (s) => root.querySelector(s);
     el = { task: q('.sola-task'), n: q('.sola-n'), name: q('.sola-name'), pips: q('.sola-pips'), tip: q('.sola-tip'), ico: q('.sola-ico'),
-      ins: q('.sola-ins'), bar: q('.sola-bar'), barI: q('.sola-bar i'), time: q('.sola-time'), pts: q('.sola-pts'), posts: q('.sola-posts'), postsN: q('.sola-posts b'),
+      ins: q('.sola-ins'), kr: q('.sola-kr'), bar: q('.sola-bar'), barI: q('.sola-bar i'), time: q('.sola-time'), pts: q('.sola-pts'), posts: q('.sola-posts'), postsN: q('.sola-posts b'),
       toast: q('.sola-toast'), map: q('.sola-map'), cv: q('.sola-map canvas'), maplab: q('.sola-maplab'), race: q('.sola-race'), place: q('.sola-place'),
       rt: q('.sola-rt'), me: q('.sola-me'), rleft: q('.sola-left2'), count: q('.sola-count'), countN: q('.sola-count b') };
     document.body.classList.add('sola-voz');
@@ -103,6 +104,11 @@
     put('ins', el.ins, V.navodilo ? String(V.navodilo) : ''); show('tip', el.tip, !!V.navodilo);
     const zn = V.ico || V.znak, ic = zn && ICO[zn] ? zn : ''; if (last.ico !== ic) { last.ico = ic; el.ico.innerHTML = ic ? ICO[ic] : ''; el.ico.classList.toggle('sola-off', !ic); }
     show('bar', el.bar, num(V.napredek)); if (num(V.napredek)) { const w = Math.round(Math.max(0, Math.min(1, V.napredek)) * 100) + '%'; if (last.bw !== w) { last.bw = w; el.barI.style.width = w; } }
+    // the rings of the task (krog: the lit one's index, krogov: how many) and the metres to the lit one
+    const kr = [];
+    if (num(V.krogov) && V.krogov > 1 && num(V.krog) && V.krog >= 0) kr.push(L('Krog {0}/{1}', V.krog + 1, V.krogov));
+    if (num(V.razdalja) && V.razdalja >= 0) kr.push(Math.round(V.razdalja) + ' m');
+    put('kr', el.kr, kr.join(' · ')); show('kr', el.kr, kr.length > 0);
     // the chips: time, points, posts
     put('time', el.time, fmtT(num(V.cas) ? V.cas : ctx.t || 0));
     put('pts', el.pts, num(V.tocke) ? L('{0} točk', Math.round(V.tocke)) : ''); show('pts', el.pts, num(V.tocke));
@@ -252,7 +258,7 @@
     get map() { return map; },
     en: {
       'ŠOLA VOŽNJE': 'DRIVING SCHOOL', 'Stebrički': 'Posts', 'DIRKA PO MESTU': 'TOWN RACE', 'START': 'START', 'CILJ': 'FINISH', 'PRIPRAVI SE': 'GET READY',
-      'Parkirišče': 'Parking lot', 'Steza': 'Circuit', 'Mesto': 'Town', 'Naloga {0}/{1}': 'Task {0}/{1}', '{0} točk': '{0} pts',
+      'Parkirišče': 'Parking lot', 'Steza': 'Circuit', 'Mesto': 'Town', 'Naloga {0}/{1}': 'Task {0}/{1}', 'Krog {0}/{1}': 'Ring {0}/{1}', '{0} točk': '{0} pts',
       'Mesto {0}/{1}': 'Place {0}/{1}', 'še {0} m': '{0} m to go',
     },
   });
