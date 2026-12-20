@@ -95,7 +95,7 @@
 
   // the race panel's title: the race's own name (ctx.state.dirka.ime), else by the task (6 the sprint, 7 the 500 m race, both on the circuit;
   // 8 the street race in the town), else by the zone
-  const RACES = [[/sprint/i, 'SPRINT'], [/500/, 'DIRKA 500 m'], [/ulicn/i, 'ULIČNA DIRKA']], BY_N = { 6: 'SPRINT', 7: 'DIRKA 500 m', 8: 'ULIČNA DIRKA' };
+  const RACES = [[/sprint/i, 'ŠPRINT'], [/500/, 'DIRKA 500 m'], [/ulicn/i, 'ULIČNA DIRKA']], BY_N = { 6: 'ŠPRINT', 7: 'DIRKA 500 m', 8: 'ULIČNA DIRKA' };
   function raceName(ctx, V, D) {
     if (D.ime) return String(D.ime);
     const id = String(V.id || '');
@@ -104,9 +104,21 @@
     return L((ctx.zone && ctx.zone.id) === 'steza' ? 'DIRKA NA STEZI' : 'DIRKA PO MESTU');
   }
 
+  // a finished race's result stays on the race panel for a few seconds (tekmeci-steza: 4 s) while the guide has already moved on to the
+  // next task: the task panel then holds the race's own task (its name, line, bar), so both panels show the same race. Each race part
+  // keeps one ctx.state.dirka object, so the task is remembered by that object while the race runs.
+  const OWN = typeof WeakMap !== 'undefined' ? new WeakMap() : null, KEEP = ['naloga', 'id', 'ime', 'navodilo', 'ico', 'znak', 'napredek', 'krog', 'krogov', 'razdalja'];
+  function raceTask(V, D) {
+    if (!OWN || !D || typeof D !== 'object') return V;
+    const fin = (num(D.napredek) && D.napredek >= 0.999) || (num(D.doCilja) && D.doCilja <= 0 && num(D.cas) && D.cas > 0), was = OWN.get(D);
+    if (fin && was && was.id != null && was.id !== V.id) return Object.assign({}, V, was);
+    if (!fin || !was) { const k = {}; for (const f of KEEP) if (f in V) k[f] = V[f]; OWN.set(D, k); }
+    return V;
+  }
+
   function update(ctx, dt, force) {
     if (!root || !ctx) return;
-    const S = ctx.state || {}, V = S.vodenje || {}, ST = S.stebricki || {}, D = S.dirka || {};
+    const S = ctx.state || {}, ST = S.stebricki || {}, D = S.dirka || {}, V = raceTask(S.vodenje || {}, S.dirka);
     // the task's panel
     const all = num(V.n) ? V.n : num(V.vseh) ? V.vseh : taskCount(ctx) || 8, cur = num(V.naloga) ? V.naloga : 0;
     put('n', el.n, cur ? L('Naloga {0}/{1}', cur, all) : '');
@@ -151,7 +163,7 @@
     const cd = num(D.odstevanje) && D.odstevanje > 0 ? Math.ceil(D.odstevanje) : 0;
     put('count', el.countN, cd ? String(cd) : ''); show('count', el.count, !!cd);
     // the map (10 times a second)
-    macc += dt; if (force || macc >= 0.1) { macc = 0; drawMap(ctx, V); }
+    macc += dt; if (force || macc >= 0.1) { macc = 0; drawMap(ctx, S.vodenje || {}); }
   }
 
   // ---- the map: the path by zones once into a canvas of its own (the base), the moving things over it each time
@@ -276,7 +288,7 @@
       'ŠOLA VOŽNJE': 'DRIVING SCHOOL', 'Stebrički': 'Posts', 'DIRKA PO MESTU': 'TOWN RACE', 'START': 'START', 'CILJ': 'FINISH', 'PRIPRAVI SE': 'GET READY',
       'Parkirišče': 'Parking lot', 'Steza': 'Circuit', 'Mesto': 'Town', 'Naloga {0}/{1}': 'Task {0}/{1}', 'Krog {0}/{1}': 'Ring {0}/{1}', '{0} točk': '{0} pts',
       'Mesto {0}/{1}': 'Place {0}/{1}', 'še {0} m': '{0} m to go',
-      'SPRINT': 'SPRINT', 'DIRKA 500 m': '500 m RACE', 'ULIČNA DIRKA': 'STREET RACE', 'DIRKA NA STEZI': 'CIRCUIT RACE',
+      'ŠPRINT': 'SPRINT', 'DIRKA 500 m': '500 m RACE', 'ULIČNA DIRKA': 'STREET RACE', 'DIRKA NA STEZI': 'CIRCUIT RACE',
     },
   });
 })(typeof window !== 'undefined' ? window : globalThis);

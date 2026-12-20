@@ -79,7 +79,7 @@ try {
   const race = async (k) => { await page.evaluate((k) => { window.__mk = k; }, k); await simulate(page, 0.2); await page.waitForTimeout(80);
     return page.evaluate(() => ({ t: (document.querySelector('#sola-hud .sola-rname') || {}).textContent, p: (document.querySelector('#sola-hud .sola-place') || {}).textContent })); };
   const r6 = await race({ naloga: 6, id: 'tekmeci-steza-sprint' }), r7 = await race({ naloga: 7, id: 'tekmeci-steza-dirka500' }), r8 = await race({ naloga: 8, id: 'ulicna' });
-  T.check('T13: the race title follows the race: SPRINT, DIRKA 500 m, ULIČNA DIRKA', r6.t === 'SPRINT' && r7.t === 'DIRKA 500 m' && r8.t === 'ULIČNA DIRKA', JSON.stringify([r6, r7, r8]));
+  T.check('T13: the race title follows the race: ŠPRINT, DIRKA 500 m, ULIČNA DIRKA', r6.t === 'ŠPRINT' && r7.t === 'DIRKA 500 m' && r8.t === 'ULIČNA DIRKA', JSON.stringify([r6, r7, r8]));
   const rc = await race({ naloga: 8, id: 'ulicna', mesto: 5, vseh: 4 });
   T.check('T13: the place never over the count (mesto 5 of 4 → Mesto 4/4)', /4\s*\/\s*4/.test(rc.p) && !/5\s*\//.test(rc.p), JSON.stringify(rc));
   await page.evaluate(() => { Lang.set('en'); });
