@@ -533,7 +533,7 @@
     'Plaža Newcastle': 'Newcastle Beach',   // (Newcastle: the turns are numbers)
     'Pod Lustrzano goro': 'Below Lustrzana Góra', 'Ob potoku': 'By the Stream',   // (Kudowa-Zdrój: the HUD; Lisia Przełęcz, Kudowa Górna stay as they are, Serpentina and the heights by the rules of Lang.place)
     'Apnenčasta stena': 'Limestone Wall', 'Nad puščavo': 'Above the Desert',   // (Jebel Hafeet: the HUD; Prva lasnica, Serpentine, Razgledišče, Vrh vzpona above)
-    'Planota Đồng Văn': 'Đồng Văn Plateau', 'Kamnite terase': 'Stone Terraces', 'Kanjon Nho Quế': 'Nho Quế Canyon', 'Steza nad prepadom': 'Cliff Path',   // (Mã Pí Lèng)
+    // (Mã Pí Lèng)
     ...P('mapileng'),
     'Soteska Dadès': 'Dadès Gorge', 'Reka Dadès': 'Dadès River', 'Do soteske': 'To the gorge',   // (Dadès: the HUD, the results of an escape; Serpentina N, Vrh serpentin and the heights by the rules of Lang.place)
     ...P('santoantao'),
