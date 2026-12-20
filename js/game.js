@@ -5750,7 +5750,9 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     _rxV.set(P.x, (P.y || 0) + 2.6, P.z).project(cam);
     const on = _rxV.z > -1 && _rxV.z < 1 && Math.abs(_rxV.x) < 1 && Math.abs(_rxV.y) < 1;
     B.classList.toggle('show', on); if (!on) return;
-    B.style.left = ((_rxV.x + 1) / 2 * w).toFixed(1) + 'px'; B.style.top = ((1 - _rxV.y) / 2 * h).toFixed(1) + 'px';
+    let top = (1 - _rxV.y) / 2 * h; const LT = $('h-lights');   // (the start lights still on show, 1.1 s after the green: the figures under them, room for rxIn's 1.5x)
+    if (LT.classList.contains('show')) top = Math.max(top, LT.getBoundingClientRect().bottom - H.getBoundingClientRect().top + 8 + B.offsetHeight * 1.25);
+    B.style.left = ((_rxV.x + 1) / 2 * w).toFixed(1) + 'px'; B.style.top = top.toFixed(1) + 'px';
     B.style.opacity = Math.min(1, rxT / RX_FADE).toFixed(3);
   }
   function updateHUD(dt) {
