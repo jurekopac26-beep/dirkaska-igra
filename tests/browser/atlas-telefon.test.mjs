@@ -73,6 +73,7 @@ try {
     const med = (a) => a.slice().sort((x, y) => x - y)[a.length >> 1];
     race.ms = med(rounds.map(r => r.d)); map.ms = med(rounds.map(r => r.m)); map.k = med(rounds.map(r => r.k));
   }
+  if (map && !map.err) map.razcep = await A.page.evaluate(() => MenuAtlas._razcep(5));   // (where the frame goes: printed, not checked)
   if (map && !map.err) await A.page.evaluate(() => MenuAtlas.close(true));
   for (const X of [A, B]) if (X) { errs.push(...X.errors); await X.ctx.close(); }
 } finally {
@@ -92,6 +93,7 @@ T.check(`klici risanja največ ${MAX_CALLS} na vseh 5 točkah`, ok && maxCalls <
 T.check(`oglišča največ ${MAX_VERTS / 1000} tisoč`, ok && map.verts <= MAX_VERTS, `${ok ? map.verts : '-'}`);
 T.check('zemljevid v ločljivosti dirke', ok && map.w === map.race.w && map.h === map.race.h, ok ? `${map.w}×${map.h}, dirka ${map.race.w}×${map.race.h}` : '');
 T.check(`sličica zemljevida ne počasnejša od dirke (${REF}): 30 sličic/s`, ok && race && k <= MAX_K, `mediana 5 krogov: ${mapMs.toFixed(1)} ms / ${race && race.ms ? race.ms.toFixed(1) : '-'} ms, razmerje ${k.toFixed(2)}; krogi ${rounds.map(r => r.k.toFixed(2)).join(' ')}`);
+if (map && map.razcep) console.log(`razčlenitev sličice zemljevida (sredina, ms): vse ${map.razcep.all}, prazna ${map.razcep.none}; ` + map.razcep.parts.map(p => p.ime + ' ' + p.ms).join(', '));
 T.check('brez napak v konzoli', errs.length === 0, errs.slice(0, 3).join(' | '));
 if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, [
   `### Meja telefona: zemljevid Atlas (844 × 390, zaslon 2×, NORMALNA, sence): ${napake.length ? 'presežena' : 'v meji'}`, '',
