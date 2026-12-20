@@ -218,8 +218,14 @@ await menuTest('menu 3/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     const a0 = await now(), n = a0.list.length, next = a0.list[(a0.i + 1) % n];
     await page.click('.rarw.r'); const w1 = await watch(10000);
     const l1 = w1.findIndex(s => s.id !== 'spa'), foc = await ev(page, 'const a = root.activeElement; return !!a && a.classList.contains("rarw") && a.classList.contains("r");');
+    const sparse = w1.some((s, i) => i && s.t - w1[i - 1].t > 120);   // (a loaded runner draws a frame in 200 ms or more: no sample inside the 300 ms turn, only that it was seen turning)
+    // (the turn's 300 ms count from its own first frame (ringTurn): on a loaded runner that frame itself can come 2 s after the tap, the next
+    // 2 s later (run 50240477942: 2225, 4064 ms), so the time is from the first frame seen turning: the next track not before ~300 ms of it,
+    // and in the first frame after them (the frame before it still inside them), or within 2 s of the tap)
+    const t1 = w1.findIndex(s => s.turning), tA = t1 >= 0 ? w1[t1].t : NaN;
+    const onTime = l1 > t1 && t1 >= 0 && w1[l1].t - tA >= 200 && (w1[l1].t <= 2000 || (sparse && w1[l1 - 1].t - tA < 400));
     T.check('on its side an arrow (›) turns the cards one track on in ~300 ms: on the way the old track still chosen and the card\'s things fading, then the next track, the old screen fading over it and gone; the arrow keeps the focus',
-      a0.ring.on && a0.id === 'spa' && w1.some(s => s.turning && s.id === 'spa' && s.p > 0.05 && s.p < 0.95 && s.ui < 0.9) && l1 > 0 && w1[l1].t >= 100 && w1[l1].t <= 2000 && w1[l1].id === next &&
+      a0.ring.on && a0.id === 'spa' && (w1.some(s => s.turning && s.id === 'spa' && s.p > 0.05 && s.p < 0.95 && s.ui < 0.9) || (sparse && w1.some(s => s.turning && s.id === 'spa'))) && l1 > 0 && onTime && w1[l1].id === next &&
       w1.some(s => s.fading && s.scr === 2) && idle(last(w1)) && last(w1).scr === 1 && foc, JSON.stringify({ a0: a0.id, l1: w1[l1], w1: w1.map(s => [s.t, s.id, s.p, +s.turning, +s.fading, s.ui, s.scr]), foc }));
     await page.click('.rcard[data-k="-1"]'); const w2 = await watch(10000);
     T.check('a tap on the left neighbour\'s card turns the cards back to it (Spa)', w2.some(s => s.turning) && last(w2).id === 'spa' && idle(last(w2)), JSON.stringify(w2.map(s => [s.t, s.id, s.p])));
