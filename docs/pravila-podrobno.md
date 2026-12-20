@@ -37,7 +37,7 @@ Citati, datumi in zgodovina so v `docs/odlocitve.md` (razdelki kot tu); podrobno
 ## Pravna varnost
 - Samo zemljepisna imena; brez logotipov, imen podjetij, lokalov, sponzorjev, prireditev in znamk avtomobilov; table in napisi generični ali izmišljeni. **Nikoli imen resničnih oseb** (navijači, table, ovinki, komentar); ovinek po osebi, podjetju ali lokalu dobi opisno ime.
 - Podatki samo iz OpenStreetMap in javnih višinskih modelov (SRTM, Copernicus DEM, USGS 3DEP …); **nikoli Google Maps, Earth ali Street View**.
-- Vsak vir z licenco gre v `README.md`, »Zasluge« (OSM in izpeljano: ODbL 1.0).
+- Vsak vir z licenco gre v `docs/zasluge/<id>.md` (OSM in izpeljano: ODbL 1.0); razdelek »Zasluge« v `README.md` sestavi `node tools/zasluge.mjs`.
 
 ## Meni (`js/menu.js`, `css/menu.css`)
 - Nov meni v angleščini (`README.md`, »Nov meni«) bere progo iz `js/lang.js`; nova proga potrebuje `assets/tracks/<id>.webp` in `<id>-rain.webp` (`maketa-menija/README.md`); deluje pokonci in ležeče od 360 × 640; po spremembi `node tests/browser/menu.test.mjs`, `menu-2.test.mjs`, `menu-3.test.mjs`.
