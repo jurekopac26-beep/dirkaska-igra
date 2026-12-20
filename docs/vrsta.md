@@ -15,6 +15,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Šola vožnje T4 – mesto | partyslo | sola/mesto | brez (čaka odločitev) | v delu |
 | Šola vožnje T7 – trdna telesa | partyslo | sola/telesa | brez (čaka odločitev) | v delu |
 | Šola vožnje T3 – dirkališče | partyslo | sola/steza | brez (čaka odločitev) | v delu |
+| Šola vožnje T10 – tekmeci na stezi | partyslo | `sola/tekmeci-steza` | brez (čaka odločitev) | v delu |
 | Hitrejše združevanje: »Zasluge« v `docs/zasluge/`, opozorilo za golden v PR, `spoji-main` znova ustvari ustvarjene datoteke ob sporu (uporabnik 19. 12.) | partyslo | `claude/hitrejse-zdruzevanje` | #1788 | osnutek, povezani testi zeleni 19. 12. |
 | Popravek rdečega `main` 12b5860: `menu-3` puščica › (nočni »Testi«, run 50240477942, 7/10) | biketraveler | `popravek/menu3-puscica-18-12` | #1781 | Ready 18. 12., prvi v oknu Združevanja: čas obrata od prve sličice obrata (CI: prva sličica 2,2 s); povezani 4/4, menu-3 5× 125/125. |
 | Popravek rdečega `main` ed56ee7: `saver.test.mjs` (demo na meniju med nalaganjem proge; krožni JSON v izpisu) | biketraveler | `claude/saver-test-17-12` | #1778 | PR 17. 12.: demo med nalaganjem vozil prometa; saver 6/6, povezani 12/12. |
