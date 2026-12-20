@@ -83,6 +83,18 @@ jobs:
             echo "$DOGODEK$([ "$DOGODEK" = push ] && echo ' (zadnjega uspešnega kroga na main ni)'): celoten nabor" > krog.txt
           fi
           { echo 'Razvrstitev (`tests/run.js --krog`):'; echo '```'; cat krog.txt; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
+      # golden ne gre v PR (spori v istih datotekah ustavljajo združevanje): Združevanje ga osveži enkrat na sveženj z golden.yml
+      # (docs/varcevanje.md, točka 5). Samo opozorilo; zadnji commit iz golden.yml (»golden: osvežitev (Actions)«) je izjema.
+      - name: Golden v PR
+        if: ${{ github.event_name == 'pull_request' }}
+        run: |
+          base=$(git rev-parse --verify --quiet HEAD^1) || exit 0
+          g=$(git diff --name-only "$base" HEAD -- tests/golden/)
+          [ -n "$g" ] || exit 0
+          zadnji=$(git log -1 --format=%s HEAD^2 2>/dev/null || true)
+          if [ "$zadnji" = 'golden: osvežitev (Actions)' ]; then echo "golden osvežil golden.yml: $(echo $g)"; exit 0; fi
+          for f in $g; do echo "::warning file=$f::PR spreminja golden ($f): golden osveži Združevanje enkrat na sveženj (golden.yml); iz PR ga odstrani (git checkout origin/main -- tests/golden/). Meje v tests/golden/perf.json ostanejo."; done
+          { echo '**Opozorilo: PR spreminja golden**'; echo; for f in $g; do echo "- \`$f\`"; done; echo; echo 'Golden osveži Združevanje enkrat na sveženj z `golden.yml` (docs/varcevanje.md, točka 5); v PR ga ne commitaj.'; } >> "$GITHUB_STEP_SUMMARY"
       - id: k
         name: Prstni odtis
         env:
