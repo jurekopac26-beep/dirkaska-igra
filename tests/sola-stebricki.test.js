@@ -21,7 +21,7 @@ const DEF = new Function(fs.readFileSync(path.join(ROOT, 'js', 'tracks', 'sola.j
 global.SOLA_DEF = DEF; global.Core = C; global.Lang = require(path.join(ROOT, 'js', 'lang.js'));
 const S = require(path.join(ROOT, 'js', 'sola.js'));
 global.Sola = S;
-for (const f of ['svet-parkirisce', 'svet-mesto', 'telesa', 'vodenje']) require(path.join(ROOT, 'js', 'sola', f + '.js'));
+for (const f of ['svet-parkirisce', 'svet-steza', 'svet-mesto', 'svet-okolje', 'telesa', 'vodenje']) require(path.join(ROOT, 'js', 'sola', f + '.js'));
 const St = require(path.join(ROOT, 'js', 'sola', 'stebricki.js'));
 const B = global.SolaTelesa;
 const random0 = Math.random;
@@ -62,6 +62,8 @@ check('53 of them, the state for the HUD and the tasks: { zbiti: 0, vseh: 53 }',
       const t = Math.max(0, Math.min(1, ((o.x - ax) * bx + (o.z - az) * bz) / (bx * bx + bz * bz))); mid = Math.min(mid, Math.hypot(o.x - ax - bx * t, o.z - az - bz * t) - o.r); }
   }
   check('every one on the paved ground, finite, none in a solid body (SolaTelesa) or within 0.25 m of one', fin && !unpaved.length && !inBody.length, 'unpaved ' + unpaved.join(',') + ' in a body ' + inBody.join(','));
+  { const off = O.filter(o => T.surf2(o.x, o.z, 0) !== 0).map(o => o.i + '@' + o.s + ':' + T.surf2(o.x, o.z, 0));   // (the worlds' own surface: the lot, the circuit, the town)
+    check('all 53 on asphalt by the surface the car feels (surf 0; none on a kerb, grass or gravel)', typeof T.surf2 === 'function' && O.length === VSEH && !off.length, 'off the asphalt ' + off.join(',')); }
   check('apart from each other (≥ 0.9 m) and off the middle of the path (edge ≥ 1.2 m: a car on the middle has 0.3 m to spare)', close >= 0.9 && mid >= 1.2 && mid - HW >= 0.3, 'closest pair ' + f2(close) + ' m, nearest edge to the path ' + f2(mid) + ' m, the car ' + f2(HW) + ' m to a side');
   const rings = [[-5.5, 33], [14, 17.1], [99.28, 35.79], [84.5, -24.5], [84, -64]]; let ring = Infinity;   // the parking lot's task rings (T9, radius 3.3 m)
   for (const o of O) for (const r of rings) ring = Math.min(ring, Math.hypot(o.x - r[0], o.z - r[1]));
