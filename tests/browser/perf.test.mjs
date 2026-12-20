@@ -17,7 +17,7 @@
 //   node tests/browser/perf.test.mjs --update   write new reference values
 //   PERF_ONLY=newmap,toskana node tests/browser/perf.test.mjs [--update]   only these (--update: the others' values kept; gneca: the big fields, below)
 //   PERF_ONLY=spa101 node tests/browser/perf.test.mjs [--update]           only the crowd (about a minute)
-//   PERF_TEZKE=2 node tests/browser/perf.test.mjs   only the real tracks with the most vertices in perf.json (the busiest place's and the
+//   PERF_TEZKE=2 [PERF_ONLY=jezero,seoul] node tests/browser/perf.test.mjs   only the real tracks with the most vertices in perf.json (the busiest place's and the
 //                                                   average's; .github/workflows/meja-telefona.yml on every pull request with graphics)
 // A track over its limit is also told in Slovenian (proga, klici risanja, oglišča, meja): on the console, on GitHub as an error
 // annotation and in the step summary (GITHUB_STEP_SUMMARY), with a table of every track measured.
@@ -291,9 +291,10 @@ try {
   const ids = await trackIds(page); if (!ids.includes('jezero')) ids.unshift('jezero');
   if (tezke) {
     if (update) throw new Error('PERF_TEZKE with --update: the references would be written for only these tracks (update without it)');
-    only = najtezje(ids, tezke);
-    console.log(`najtežje proge po tests/golden/perf.json (PERF_TEZKE=${tezke}): ${only.join(', ')}`);
-    T.check(`PERF_TEZKE=${tezke}: ${tezke} real tracks with a reference to measure`, only.length === tezke, only.join(', ') || 'none');
+    const tez = najtezje(ids, tezke);   // (with PERF_ONLY too, both: tests/run.js's quick round, the heaviest and the changed tracks)
+    console.log(`najtežje proge po tests/golden/perf.json (PERF_TEZKE=${tezke}): ${tez.join(', ')}${only ? '; in še ' + only.join(', ') : ''}`);
+    T.check(`PERF_TEZKE=${tezke}: ${tezke} real tracks with a reference to measure`, tez.length === tezke, tez.join(', ') || 'none');
+    only = [...new Set([...tez, ...(only || [])])];
   }
   for (const id of ids) {
     if (only && !only.includes(id)) continue;

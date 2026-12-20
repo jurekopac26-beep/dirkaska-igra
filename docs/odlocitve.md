@@ -223,6 +223,9 @@ Kratka pravila so v `CLAUDE.md`. Tu so citati odločitev uporabnika, datumi in u
 - **Gorske proge** (`docs/gorske-proge.md`): načrt, odločitve, podatki OSM in stanje 16 kratkih prog iz 16 držav (4 skozi smučišča, 9 z zanimivostmi ob cesti, 3 dirkališča). Proga 1 je svoja seja; proge 2–16 gredo v 4 skupinah (»Naredi skupino X po docs/gorske-proge.md«), vsaka skupina svoja veja (`gorske-proge/skupina-<X>`) in en PR. Odločitve uporabnika 31. 10. in 1. 11. 2026: vse proge so en sklop; PR gre na `main` brez vprašanja, ko so na GitHubu zeleni vsi testi (združi ga koordinacijska seja), nato se brez vprašanja zažene naslednja proga; uporabnik verigo ustavi z »stop«. Napor je bil: proga 1 max, proge 2–16 xhigh; od 11. 11. 2026 velja »Model in napor« (proge high). Skupni gradniki (žičnice, sneg, živali) so v `js/world-gore.js`, uvoz OSM in višin v `tools/proga-uvoz.mjs`; merilo pasu ~60 m je v načrtu.
 - **Nove proge** (`docs/nove-proge.md`): načrt, viri, pravila, Recept in stanje 8 novih prog (Bâlea, Furka, Gudauri, Llogara, Porto Moniz, Yungas, Pau, Ngorongoro). Ostalih prog iz predstavitve »60 kratkih prog« ne delamo (odločitev uporabnika 31. 10. 2026; Ngorongoro, z veliko živalmi, je dodal isti dan). Odločitve uporabnika 31. 10. 2026: proga naj bo čim bolj podobna pravi in grafično čim boljša, v mejah obremenitve telefona in pravne varnosti; viri samo odprti; seje gredo ena za drugo (»Naredi sejo <N><A|B> po docs/nove-proge.md«, model `claude-opus-5-5`, ena seja brez več agentov po odločitvi 10. 11. 2026 ob ~00.57; 9. in 10. 11. `claude-fable-5-2` z besedo »ultracode«), dve seji na progo na veji `nove-proge/<id>`. Seja A odpre PR, seja B ga združi sama, ko so zeleni vsi testi na GitHubu, brez čakanja na preizkus uporabnika na telefonu; nato zažene naslednjo sejo (sama ali prek koordinacijske seje). Verigo ustavi uporabnikov »stop«.
 
+## Promet Južne Amerike
+- Odločitev uporabnika 29. 11. 2026 (biketraveler): »Naredi 12 novih vozil, ki se bodo vozila v prometu v državah Južne Amerike, podobna 12 najpopularnejšim vozilom v Južni Ameriki. Vsako vozilo z Opusom v svoji seji. Vozila so v prometu, niso za dirkanje, uporabnik jih ne more izbrati. Detajlno narejena kot KOLIBRI in naj se tudi tako podrobno poškodujejo.« Postopek, vozila in stanje: `docs/promet-juzna-amerika.md`; osnova veja `promet-ja/osnova`, vozila prek zbirne veje `promet-ja/zbirna`.
+
 ## Odločitve 4. 12.
 
 Pravila 4. 12. 2026 (seja Pravila, račun jure.kopac26); kratke vrstice so v `CLAUDE.md`.
@@ -430,6 +433,9 @@ Zgodovina; novejša odločitev je pred starejšo (npr. O-1-28, O-2-2 za število
 ### O-6: Matejeve odločitve 6. 12. (nadomeščajo starejše)
 - **O-6-1** Seje s kodo hkrati na račun (Matej, 6. 12. 2026 ob ~12.45, klepet koordinacije jure.kopac26, dobesedno »Ce je racun pod ciljem dela do 30sej«): račun **pod ciljem porabe** (cilj = 100 × ure od reseta / 144, O-6-3) sme imeti **do 30** sej s kodo hkrati; **nad ciljem** nobene nove. Pasu »do 5 točk pod ciljem 2 seji« ni več. Nadomešča O-1-28, O-2-2, O-2-17 točko 10 (»največ 4 teme«), O-2-23 in V16. 30 je zgornja meja; tekočih sej zaradi porabe ne ustavljamo; ena proga ali tema = ena seja, pred zagonom preveri odprte PR in veje (brez podvajanja).
 
+### O-8: CI
+- **O-8-8** Hitri krog v CI (Matej 8. 12. 2026): pull request in potisk na `main` poženeta samo povezane teste (`tests/run.js --related --files`), celoten nabor ponoči. 9. 12.: hitri krog na 4 dele (odločitev uporabnika 12.39; matrika v `tests.yml`, deli po času SECS). 11. 12. (#1738): 8 delov, ker 4 deli presežejo 30 min (UKAZ 23.40); ne vračati na 4.
+
 ### Prenos iz `CLAUDE.md` (celotno besedilo vrstic, premaknjenih ali skrajšanih 5. 12.)
 - **Izletna cona, izjeme**: mestne proge, Kali Gandaki, Musandam, Limalimo, Darvaz (z ograjo na strani prepada, 13. 11.); še Envalira, Tapini, Mapileng, Sa Calobra, Tianmen, O-2-1. Padec čez rob samo Killarney.
 - **Verigi prog** (`docs/gorske-proge.md`, `docs/nove-proge.md`) ustavljeni (O-1-14, 1. 12.); avti: novih ne začenjamo, dokončaj začete (#1302), nato samo izboljšave obstoječih (O-1-15). Cilj 1.0: obstoječe proge, posodobljene (prej 70 prog), 45 avtov (meja, 4. 12.; začete avte dokončamo ne glede na mejo).
@@ -458,3 +464,12 @@ Zgodovina; novejša odločitev je pred starejšo (npr. O-1-28, O-2-2 za število
 - **O-12-8** Konflikte čez dan osveži ena seja Združevanja (priprava), da so PR ob oknu pripravljeni.
 - **O-12-9** Nestabilne teste popravljamo, ne preskakujemo.
 - **O-12-10** Vrsta Actions: `concurrency` z `cancel-in-progress` po veji za `pull_request`; zastarele zagone prekličemo. Do 10 »Ready for review« na račun na dan; nadomešča UKAZ 1.45 točko 6 (4 na dan).
+
+## Odločitve 13. 12. 2026 (Matej; nadomeščajo starejše)
+
+- **O-13-1** »Avtov ne dodajamo več. Samo upgrejtamo«: odgovor na vprašanje 45 ali 50 avtov (#1302 zaprt). Na `main` je 46 avtov; začetih avtov (dihur, skobec, svizec, mroz, sova, jazbec; #1551, #1583, #1278) ne dokončujemo. Nadomešča »45 avtov (meja; začete dokončamo)«.
+- **O-13-2** Prednost imajo trki in gneča.
+- **O-13-3** Združevanje in nalaganje na `main` prevzame račun jure.kopac26 (okna 11.30, 17.30, 23.30, 3.30). partyslo ne zaganja sej Združevanje in ne združuje; seje za pripravo (spori, rdeč CI) PR pustijo pripravljene.
+- **O-13-4** Začeti progi Stavrovouni, Ciper (#1661) in El Castaño, Venezuela (#1701) se dokončata. Delo prevzame croatiadata (postavki 49 in 50 v `docs/zaloga-croatiadata.md`).
+- **O-13-5** »Vse do 1.0 izida«: vse nezamrznjene proge dosežejo oceno 1 (merilo `docs/dodelava-prog.md`) do izida 1.0 (1. 2. 2027), ne samo do 23. 12.
+- **O-13-6** »Trki in gneča; 30; avti, promet, avti v garaži to naj bo prioritetno delo«. Vrstni red: 1. rdeč `main`; 2. trki in gneča, 30 ur (#1391, #1595, #1596, #608, #1319, #1192); 3. »vsi avti naj se posodobijo«: vseh 46 avtov na `main` na raven kolibrija (#1077 je del tega), novih avtov ni; 4. izboljšave avtov; 5. promet (#1402) in regije; 6. garaža (#1508, #1514–#1516, #1520, #1556, #1583; pri #1699 najprej odločitev). #1583 je »Zbirka: garaža«: začeti avti iz nje se po O-13-1 odstranijo (zaloga croatiadata, postavke 36–38), garaža in izboljšava kolibri ostaneta. Velja tudi po 15. 12. (nadomešča O-28-3 za te teme). Organizira jure.kopac26 (tabla #382).

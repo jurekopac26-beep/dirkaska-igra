@@ -118,7 +118,7 @@ try {
     const { page, errors } = await openGame(browser, srv.base + '/index.html', { intro: 2, quali: 0, track: 'bathurst', lastTrack: 'bathurst' }, { width: w, height: h }, { menu: true });
     await page.waitForFunction(() => window.Menu && Menu.ready && document.getElementById('menu-host').shadowRoot.querySelector('#s-title'), null, { timeout: 60000 });
     await page.evaluate(() => { window.__game.S.car = Core.MODELS.findIndex(m => m.id === 'zrcalni'); });
-    await page.click('[data-act="single"]'); await page.click('[data-act="mode:race"]');
+    await page.click('[data-act="single"]');   // (Single race: straight to Circuit race's tracks; the modes behind NEUPORABNO since 14. 12. 2026)
     await page.waitForFunction(() => window.MenuCar && MenuCar.info().drawn && MenuCar.info().car === 'zrcalni', null, { timeout: 60000 }).catch(() => null);
     await page.waitForTimeout(800);
     const r = await page.evaluate(() => { const root = document.getElementById('menu-host').shadowRoot, y = root.querySelector('.yard'), b = y.querySelector('.car'), i = MenuCar.info();
