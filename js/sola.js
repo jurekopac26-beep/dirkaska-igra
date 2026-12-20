@@ -22,7 +22,23 @@
                                                      9 tall grass), or -1: not mine
                            bodies?                   solid bodies (below): turned into a wall() by Sola itself
                            tasks?                    tasks (below)
-                           en? }                     { 'Slovenian text': 'English' } for the part's own texts (Lang.add)
+                           en?                       { 'Slovenian text': 'English' } for the part's own texts (Lang.add)
+                         the world (js/world-sola.js builds it once per track load, before made()):
+                           world(root, tex, api, ctx)?   build the part's own geometry into root (a THREE.Group of its own, named
+                                                     'sola-<id>', already in the scene; tex: the world's textures, api: World's helpers,
+                                                     api.T the track). May return { props?, frame?(cam) }: props go to world.props
+                                                     (knockable things, Core: race.setProps), frame(cam) runs every frame after the
+                                                     camera is set (world.dyn.afterCam), for culling by cells
+                           replaces?                 ['parkirisce' | 'steza' | 'mesto']: the flat T1 asphalt of these zones is not drawn
+                                                     (the part draws its own; 'parkirisce' also drops the lot's plate). The surface
+                                                     the car feels stays Sola.paved unless the part has surf()
+                           props?                    a list, or a function (ctx) → a list, of more props for world.props (the things
+                                                     to pick up, T8): { kind, x, z, yaw?, col? } as World's props
+                         heights and tilt (Sola.made collects them into track.ground2 and track.bank2; none: flat and level):
+                           ground(x, z)?             the ground's height there (m), or NaN / null / undefined: not mine. The first
+                                                     part with a number wins. The world uses the same (Sola.ground: groundH, camFloor)
+                           bank(x, z, out)? }        a tilted surface there: set out.sl (rise per metre), out.nx, out.nz (the unit
+                                                     direction it rises toward) and return true; false: not mine (js/core.js bank2)
 
    Solid bodies (del.bodies, or Sola.bodies(list) for any part): an array of
      { x, z, r }                    a round post or tree trunk, radius r (m)
@@ -36,6 +52,13 @@
      start: when the player enters the task's zone; step: while in it, until done(); score: read by the results (izid).
 
    ctx = { race, track, def, zone, t (s since the lights), parts (by id), state (each part's own: ctx.state[del.id]) }
+
+   Sola.info() → { calls, verts } of the last frame drawn (all its passes: draw calls, vertices as tests/golden/perf.json counts them:
+     3 × triangles + 2 × lines + points), for the per-zone perf tests. The first call starts the count (it takes renderer.info off its
+     own reset for the drive and puts it back at stop); { calls: 0, verts: 0 } until a frame has been drawn, and off a drive.
+
+   Driving: the player drives the car (keyboard, controller, touch: Input, as in every race); nothing drives it for them. The autopilot
+   is only the tests' (__game.sim(sec, true)).
 
    English: the texts of js/sola.js are in js/lang.js (EN); a part brings its own with del.en (Lang.add, at Sola.add time). */
 (function (g) {
@@ -112,9 +135,58 @@
     return paved(x, z) ? 0 : 2;
   }
 
+  // heights and tilt from the parts (none: flat and level)
+  function ground(x, z) {
+    for (const p of parts) if (typeof p.ground === 'function') { const h = p.ground(x, z); if (h != null && isFinite(h)) return h; }
+    return 0;
+  }
+  function bank(x, z, out) {
+    for (const p of parts) if (typeof p.bank === 'function' && p.bank(x, z, out)) return out;
+    out.sl = 0; out.nx = 0; out.nz = 0; return out;
+  }
+
+  // the parts' world (js/world-sola.js): their groups, props and per-frame hooks
+  let frames = [], cnt = null;
+  const last = { calls: 0, verts: 0 };
+  function replaced() {
+    const r = new Set();
+    for (const p of parts) if (Array.isArray(p.replaces)) for (const id of p.replaces) r.add(id);
+    return r;
+  }
+  function world(root, tex, wapi) {
+    frames = []; const props = [];
+    if (wapi && wapi.T) { ctx.track = ctx.track || wapi.T; }
+    for (const p of parts) {
+      if (typeof p.world === 'function' && typeof THREE !== 'undefined') {
+        const grp = new THREE.Group(); grp.name = 'sola-' + p.id; root.add(grp);
+        try {
+          const o = p.world(grp, tex, wapi, ctx);
+          if (o && Array.isArray(o.props)) for (const b of o.props) props.push(b);
+          if (o && typeof o.frame === 'function') frames.push({ id: p.id, fn: o.frame });
+        } catch (e) { if (g.console) console.error('Sola.world (' + p.id + '):', e); }
+      }
+      if (p.props) {
+        try { const L = typeof p.props === 'function' ? p.props(ctx) : p.props; if (Array.isArray(L)) for (const b of L) props.push(b); }
+        catch (e) { if (g.console) console.error('Sola.props (' + p.id + '):', e); }
+      }
+    }
+    return { props, frames: frames.length };
+  }
+  function frame(cam) {
+    if (cnt) {   // (Sola.info: what the frame before this one drew, all its passes)
+      const R = cnt.I.render; last.calls = R.calls; last.verts = 3 * R.triangles + 2 * (R.lines || 0) + (R.points || 0); cnt.I.reset();
+    }
+    for (const f of frames) { try { f.fn(cam); } catch (e) { if (g.console) console.error('Sola.frame (' + f.id + '):', e); } }
+  }
+  function info() {
+    if (!cnt && cur && typeof Render !== 'undefined' && Render.info) { const I = Render.info(); if (I) { cnt = { I, ar: I.autoReset }; I.autoReset = false; I.reset(); } }
+    return { calls: last.calls, verts: last.verts };
+  }
+  function uncount() { if (cnt) { cnt.I.autoReset = cnt.ar; cnt = null; } last.calls = last.verts = 0; }
+
   // the game's side (js/game.js, once: next to Missions and Zabava)
   const api = {
-    DEF, add, zone, paved, parts, ctx,
+    DEF, add, zone, paved, parts, ctx, ground, bank, replaced, world, frame, info,
     get cur() { return cur; },
     get mask() { if (!mask && cur && cur.track) mask = buildMask(cur.track); return mask; },
     geom(T) { return buildMask(T); },   // (js/world-sola.js: the plate and the raster for the world's asphalt, without a drive)
@@ -141,8 +213,9 @@
       Object.assign(ctx, { race, track: T, zone: DEF.zones[0], t: 0 });
       const M = api.mask;
       T.free = [M.bb[0], M.bb[1], M.bb[2], M.bb[3]];   // (the map's edge: the path's box and 20 m round it)
-      T.ground2 = () => 0;   // (flat)
-      T.bank2 = (x, z, out) => { out.sl = 0; out.nx = 0; out.nz = 0; return out; };
+      const gp = parts.some((p) => typeof p.ground === 'function'), bp = parts.some((p) => typeof p.bank === 'function');
+      T.ground2 = gp ? (x, z) => ground(x, z) : () => 0;   // (flat unless a part has ground())
+      T.bank2 = bp ? bank : (x, z, out) => { out.sl = 0; out.nx = 0; out.nz = 0; return out; };   // (level unless a part has bank())
       T.surf2 = surf;
       T.wall2 = wall;
       each('made', race, ctx);
@@ -167,7 +240,7 @@
     stop() {   // (to-title) → the track to load back for the title, or null when the drive was not on
       if (!cur) return null;
       each('stop', ctx);
-      const b = back; cur = null; back = null; mask = null; bodies = [];
+      const b = back; cur = null; back = null; mask = null; bodies = []; frames = []; uncount();
       Object.assign(ctx, { race: null, track: null, zone: null, t: 0 });
       return b || (typeof Core !== 'undefined' && Core.TRACKS.find((d) => !d.hidden && !d.test && !d.pending) || {}).id || null;
     },

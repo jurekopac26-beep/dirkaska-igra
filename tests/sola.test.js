@@ -35,7 +35,17 @@ const Z = DEF.zones || [];
 check('the def: id sola, hidden, open (no laps), theme sola, made up (no test, no pending)', DEF.id === 'sola' && DEF.hidden === true && DEF.open === true && DEF.theme === 'sola' && !DEF.test && !DEF.pending);
 check('three zones (parkirisce, steza, mesto) over the whole path, in order', Z.map(z => z.id).join() === 'parkirisce,steza,mesto' && Z[0].from === 0 && Z[2].to === 1 && Z[0].to === Z[1].from && Z[1].to === Z[2].from && Z.every(z => z.hw > 2), JSON.stringify(Z));
 const T = new C.Track(DEF);
-check('the path: 1.5–2.6 km, not a loop', T.len > 1500 && T.len < 2600 && Math.hypot(T.px[0] - T.px[T.N - 1], T.pz[0] - T.pz[T.N - 1]) > 50, Math.round(T.len) + ' m');
+check('the path: 1.86 km (1.84–1.88), not a loop', T.len > 1840 && T.len < 1880 && Math.hypot(T.px[0] - T.px[T.N - 1], T.pz[0] - T.pz[T.N - 1]) > 50, Math.round(T.len) + ' m');
+check('the circuit zone: the whole circuit once (844 m ± 4)', Math.abs((Z[1].to - Z[1].from) * T.len - 844) < 4, Math.round((Z[1].to - Z[1].from) * T.len) + ' m');
+{ // the town's turns (heading change over 30 m, +: right, as seen from above with x east and z south): J0 left, J1 right, J2 left, J3 left, J4 left
+  const hd = (i) => Math.atan2(T.pz[i + 1] - T.pz[i], T.px[i + 1] - T.px[i]), w = Math.round(30 / T.ds), turns = [];
+  let lastS = -1e9;
+  for (let i = Math.round(Z[2].from * (T.N - 1)) - w; i + w + 1 < T.N; i++) {
+    let a = hd(i + w) - hd(i); a = Math.atan2(Math.sin(a), Math.cos(a));
+    if (Math.abs(a) > 1.2 && i * T.ds - lastS > 60) { turns.push(a > 0 ? 'R' : 'L'); lastS = i * T.ds; }
+  }
+  check('the town route: J0 left, J1 right, J2 left, J3 left, J4 left', turns.join('') === 'LRLLL', turns.join(''));
+}
 check('the English name', DEF.en && DEF.en.name === 'Driving school');
 
 // 3. the registry and the zones
@@ -70,7 +80,40 @@ check('stop: back to the track before (jezero), the drive off', S.stop() === 'je
 S.drop();
 check('drop: the hidden track out of Core.TRACKS again', !C.TRACKS.some(d => d.id === 'sola'));
 
-// 5. Jezero and Toskana
+// 5. the hooks for the later parts: world, replaces, props, ground, bank, frame, info
+global.THREE = { Group: class { constructor() { this.children = []; this.name = ''; } add(c) { this.children.push(c); } } };
+const inBox = (x, z) => Math.abs(x - T.px[700]) < 5 && Math.abs(z - T.pz[700]) < 5, seen = [];
+S.add({ id: 'x-hooks', replaces: ['mesto'], props: (c) => [{ kind: 'cone', x: 1, z: 2, by: c.def.id }],
+  world: (root, tex, api, c) => { root.add({ name: 'mesh' }); return { props: [{ kind: 'bale', x: 3, z: 4 }], frame: (cam) => seen.push(cam) }; },
+  ground: (x, z) => inBox(x, z) ? 2 : NaN,
+  bank: (x, z, o) => { if (!inBox(x, z)) return false; o.sl = 0.1; o.nx = 1; o.nz = 0; return true; } });
+S.add({ id: 'x-broken', world: () => { throw new Error('test'); } });
+check('replaces: the zones a part draws itself', S.replaced().has('mesto') && !S.replaced().has('steza'));
+const root = new THREE.Group(), errs = console.error; console.error = () => {};
+const W = S.world(root, {}, { T });
+console.error = errs;
+const grp = root.children.find(c => c.name === 'sola-x-hooks');
+check('world: each part builds into its own group (named sola-<id>, in the root); one that throws breaks nothing', !!grp && grp.children.length === 1 && !!root.children.find(c => c.name === 'sola-x-broken'), root.children.map(c => c.name).join());
+check('world: the props from world() and from del.props (a list or a function of ctx) together', W.props.length === 2 && W.props.some(p => p.kind === 'bale') && W.props.some(p => p.kind === 'cone' && p.by === 'sola'), JSON.stringify(W.props));
+S.frame('cam1');
+check('frame: a part\'s frame(cam) every frame', seen.join() === 'cam1');
+check('ground: a part\'s height where it has one, 0 elsewhere (the world\'s groundH)', S.ground(T.px[700], T.pz[700]) === 2 && S.ground(T.px[100], T.pz[100]) === 0);
+S.go('jezero'); S.made({ track: T, player: { finished: false, q: { s: 0 } } });
+const bo = { sl: 0, nx: 0, nz: 0 };
+check('made: track.ground2 and track.bank2 from the parts (flat and level elsewhere)', T.ground2(T.px[700], T.pz[700], 0) === 2 && T.ground2(T.px[100], T.pz[100], 0) === 0 &&
+  T.bank2(T.px[700], T.pz[700], bo).sl === 0.1 && bo.nx === 1 && T.bank2(T.px[100], T.pz[100], bo).sl === 0 && bo.nx === 0);
+const I = { autoReset: true, render: { calls: 5, triangles: 100, lines: 0, points: 0 }, reset() { this.render = { calls: 0, triangles: 0, lines: 0, points: 0 }; } };
+global.Render = { info: () => I };
+const i0 = S.info();
+I.render = { calls: 7, triangles: 10, lines: 1, points: 2 }; S.frame('cam2');
+const i1 = S.info();
+check('info: zeros at first (the count starts), then the last frame\'s draw calls and vertices (3 × triangles + 2 × lines + points)', i0.calls === 0 && i0.verts === 0 && I.autoReset === false && i1.calls === 7 && i1.verts === 34 && I.render.calls === 0, JSON.stringify([i0, i1]));
+S.stop(); S.drop();
+check('stop: renderer.info back on its own reset (info() off a drive leaves it), the frame hooks dropped', I.autoReset === true && S.info().calls === 0 && I.autoReset === true && (S.frame('cam3'), !seen.includes('cam3')));
+delete global.Render;
+S.parts.splice(S.parts.findIndex(p => p.id === 'x-hooks'), 1);
+
+// 6. Jezero and Toskana
 for (const id of ['jezero', 'toskana']) {
   const d = C.TRACKS.find(x => x.id === id), t = d && new C.Track(d);
   check(`${id} is a track and builds`, !!t && t.len > 500 && !t.free, t ? Math.round(t.len) + ' m' : 'missing');

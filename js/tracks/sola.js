@@ -2,8 +2,9 @@
    track list sees it (the menu, the career, a random choice, the tests over all tracks, golden, the counts in the docs); js/sola.js puts it
    into Core.TRACKS only for the drive and takes it out again (Sola.stop). Not frozen: neither a test track nor a pending one.
    The centreline is the whole path driven in the mock-up (branch koncept/sola-voznje, maketa-sola/: steza.js, scena.js, mesto.js):
-   the path across the parking lot (0–325 m), the approach and the circuit with its continuation (325–1170 m, Steza u 0..L2 = 844 m),
-   then the link road and the town route with its turns at the junctions (Mesto.ROUTE, 1170–1854 m). Sampled every 2 m. Zones: def.zones
+   the path across the parking lot and the approach (0–325 m), the whole circuit once, its loop and its continuation (325–1170 m,
+   Steza u 0..L2 = 844 m), then the link road and the town route (Mesto.ROUTE, 1170–1854 m): J0 left, J1 right, J2 left, J3 left, then
+   the finish street and J4 left. 1.86 km in all, on purpose (no longer). Sampled every 2 m. Zones: def.zones
    (fractions of the length). No names of firms, places or people: everything here is made up. */
 var SOLA_DEF = {
   name: 'Šola vožnje', id: 'sola', hidden: true, open: true, theme: 'sola', halfWidth: 6,

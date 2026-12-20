@@ -1,6 +1,7 @@
 // Šola vožnje T1 (the frame): the school's own drive, a hidden track (js/tracks/sola.js, hidden: true, on no list) started from its card
 // on the Šola vožnje screen. The card under the four lessons starts the drive on the flat world (World.ext.sola, the track's free map);
-// 14 s on the autopilot keep the car on finite ground; Izhod (to-title) goes back to the title, the track Jezero again and
+// the player drives it with the keys (no key: the car stays; the autopilot is the tests' only); the world's per-frame hook counts the
+// frame (Sola.info); 14 s on the autopilot keep the car on finite ground; Izhod (to-title) goes back to the title, the track Jezero again and
 // sola out of Core.TRACKS; sola on none of the track menu's cards; Jezero and Toskana still start and run.
 //   node tests/browser/sola.test.mjs
 import { serve, launch, openGame, startTrack, simulate, checker } from './lib.mjs';
@@ -28,6 +29,16 @@ try {
       laps: g.race.laps, cars: g.race.cars.length, flat: t.ground2 ? t.ground2(t.px[100], t.pz[100]) : null }; });
   T.check('the card starts the drive: the track sola (theme sola, hidden), its free map, one lap, flat ground',
     st.free && st.cur && st.theme === 'sola' && st.hidden && st.laps === 1 && st.cars >= 1 && st.flat === 0, JSON.stringify(st));
+  // 2b. the player drives (Input: the keyboard here), in real time: nothing moves the car without a key; the gas key moves it.
+  //     The world's per-frame hook (dyn.afterCam → Sola.frame) runs: Sola.info() counts the last frame's draw calls and vertices.
+  await page.evaluate(() => Sola.info());
+  await page.waitForFunction(() => window.__game.phase === 'racing', null, { timeout: 60000 });
+  const rd = () => page.evaluate(() => { const P = window.__game.race.player; return { s: +P.q.s.toFixed(2), v: +P.speed.toFixed(2) }; });
+  const r0 = await rd(); await page.waitForTimeout(1500); const r1 = await rd();
+  await page.keyboard.down('ArrowUp'); await page.waitForTimeout(3000); const r2 = await rd(); await page.keyboard.up('ArrowUp');
+  T.check('the player drives: no key, the car stays (no autopilot); the gas key (ArrowUp) moves it', Math.abs(r1.s - r0.s) < 1 && r1.v < 0.5 && r2.v > 3 && r2.s - r1.s > 3, JSON.stringify([r0, r1, r2]));
+  const inf = await page.evaluate(() => Sola.info());
+  T.check('the world\'s per-frame hook runs: Sola.info() has the last frame\'s draw calls and vertices', inf.calls > 0 && inf.verts > 0, JSON.stringify(inf));
   const nan = await simulate(page, 14);   // (the intro and the lights take about 6 s)
   const pos = await page.evaluate(() => { const P = window.__game.race.player; return { x: +P.x.toFixed(1), z: +P.z.toFixed(1), v: +P.speed.toFixed(1), s: Math.round(P.q.s), phase: window.__game.phase }; });
   T.check('14 s on the autopilot: the car drives on along the path (over 40 m) on finite ground', !nan && Number.isFinite(pos.x) && Number.isFinite(pos.z) && pos.phase === 'racing' && pos.s > 40, JSON.stringify(pos));
