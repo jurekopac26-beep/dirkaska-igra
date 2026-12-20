@@ -25,7 +25,7 @@ try {
     JSON.stringify({ vis: a1.vis, len: (a1.link || '').length, ghost: a1.ghost, lap: a1.lap }));
 
   // 2. Bor opens it: the challenge's screen, on the title too; the address cleaned
-  const B = await openGame(browser, srv.base + '/index.html' + a1.link.slice(a1.link.indexOf('#')), { quality: 'normal', shadows: 0, camera: 'chase', track: 'toskana', name: 'Bor', car: 0, color: 0, weather: 'dry', tod: 'day', season: 'summer' }, { width: 390, height: 844 }, { seed: 9 });
+  const B = await openGame(browser, srv.base + '/index.html' + a1.link.slice(a1.link.indexOf('#')), { quality: 'normal', shadows: 0, camera: 'chase', track: 'izoard', name: 'Bor', car: 0, color: 0, weather: 'dry', tod: 'day', season: 'summer' }, { width: 390, height: 844 }, { seed: 9 });
   const pb = B.page;
   await pb.waitForFunction(() => window.__game.screen === 'chal', null, { timeout: 30000 });
   const b1 = await pb.evaluate(() => ({ who: document.getElementById('chal-who').textContent, card: document.getElementById('chal-card').innerText.replace(/\s+/g, ' '), hash: location.hash, chal: window.__game.chal,
@@ -80,6 +80,20 @@ try {
   const f1 = await F.page.evaluate(() => ({ card: document.getElementById('chal-card').innerText.replace(/\s+/g, ' '), chal: window.__game.chal, fg: !!localStorage.getItem('tdgp-fghost-pikes') }));
   errs.push(...E.errors, ...F.errors); await F.ctx.close();
   T.check('a time trial\'s challenge without its ghost (Pikes Peak): Kronometer, the time, Noč, Zima, "Duh ni priložen"; no ghost kept', /^10:12\.250 /.test(f1.card) && /Kronometer/.test(f1.card) && /Noč/.test(f1.card) && /Zima/.test(f1.card) && /ni priložen/.test(f1.card) && f1.chal && !f1.chal.ghost && !f1.chal.lap && !f1.fg, JSON.stringify(f1));
+
+  // 7b. a circuit's time trial (lapTT, #1194): its run, its laps (2), no ghost; opened, the challenge waits; taken, a time trial of those laps alone
+  const G = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0 }, { width: 390, height: 844 });
+  const pg = await G.page.evaluate(() => window.__game.chalPack({ app: 'apex-racing', kind: 'challenge', v: 1, track: 'rbring', name: 'Dan', time: 201.5, lap: 0, laps: 2, car: 'rally', color: 3381759, cond: { rain: 0, tod: 'day', season: 'summer' } }));
+  await G.ctx.close();
+  const H = await openGame(browser, srv.base + '/index.html#izziv=' + pg, { quality: 'normal', shadows: 0 }, { width: 390, height: 844 });
+  await H.page.waitForFunction(() => window.__game.screen === 'chal', null, { timeout: 90000 });
+  const h1 = await H.page.evaluate(() => ({ card: document.getElementById('chal-card').innerText.replace(/\s+/g, ' '), chal: window.__game.chal }));
+  await H.page.evaluate(() => window.__game.onAction('chal-go'));
+  await H.page.waitForFunction(() => window.__game.race && window.__game.race.chal && window.__game.screen === 'none', null, { timeout: 90000 });
+  const h2 = await H.page.evaluate(() => { const R = window.__game.race; return { tt: !!R.timeTrial, laps: R.laps, cars: R.cars.length, track: R.track.def.id }; });
+  errs.push(...G.errors, ...H.errors); await H.ctx.close();
+  T.check('a circuit\'s time trial challenge (rbring, 2 laps): opened (Kronometer, no lap), taken as a time trial of 2 laps alone',
+    /Kronometer/.test(h1.card) && h1.chal && !h1.chal.lap && h1.chal.laps === 2 && h2.tt && h2.laps === 2 && h2.cars === 1 && h2.track === 'rbring', JSON.stringify({ h1, h2 }));
 
   // 8. a broken link: told, nothing kept
   const D = await openGame(browser, srv.base + '/index.html#izziv=AAAAbroken', { quality: 'normal', shadows: 0 }, { width: 390, height: 844 });

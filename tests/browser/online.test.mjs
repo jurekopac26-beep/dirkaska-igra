@@ -50,7 +50,7 @@ try {
   const room = async (p) => p.evaluate(() => ({ players: document.getElementById('on-players').textContent, status: document.getElementById('on-status').textContent, go: !document.getElementById('on-go').classList.contains('off') && !document.getElementById('on-go').disabled }));
   const rA = await room(A.page), rB = await room(B.page);
   T.check('room: the host has a 4-character code, the friend joins with it (typed in small letters)', /^[A-Z2-9]{4}$/.test(code), code);
-  T.check('room: both phones list both players with their cars', /Ana \(ti\) · SOKOL R/.test(rA.players) && /Bor · KUNA S/.test(rA.players) && /Bor \(ti\) · KUNA S/.test(rB.players) && /Ana · SOKOL R/.test(rB.players), `host: ${rA.players} | friend: ${rB.players}`);
+  T.check('room: both phones list both players with their cars', /Ana \(ti\) · KAZE RS/.test(rA.players) && /Bor · PICO TURBO/.test(rA.players) && /Bor \(ti\) · PICO TURBO/.test(rB.players) && /Ana · KAZE RS/.test(rB.players), `host: ${rA.players} | friend: ${rB.players}`);
   T.check('room: only the host can start', rA.go && !rB.go, `host ${rA.go}, friend ${rB.go}`);
   await A.page.evaluate(() => { const t = document.getElementById('on-track'); t.value = 'jezero'; t.dispatchEvent(new Event('change')); const l = document.getElementById('on-laps'); l.value = '1'; l.dispatchEvent(new Event('change')); });
   const pick = await until(B.page, () => { const n = window.__game.net; return n.track === 'jezero' && n.laps === 1 ? { track: n.track, laps: n.laps, shown: document.getElementById('on-track').value } : null; });
@@ -85,7 +85,7 @@ try {
     `host +${oA.late.toFixed(0)} ms (the frame before at ${oA.before == null ? '-' : oA.before.toFixed(0)} ms, a frame ${oA.frame == null ? '-' : oA.frame.toFixed(0)} ms), friend +${oB.late.toFixed(0)} ms (${oB.before == null ? '-' : oB.before.toFixed(0)} ms, ${oB.frame == null ? '-' : oB.frame.toFixed(0)} ms)`);
   const cars = (p) => p.evaluate(() => { const r = window.__game.race; return { n: r.cars.length, me: r.player.num, it: r.remote.num, model: r.remote.m.id, grid: [r.player.grid, r.remote.grid] }; });
   const cA = await cars(A.page), cB = await cars(B.page);
-  T.check("race: the two of them on the grid, each with the other's car; the same start number is changed for the friend", cA.n === 2 && cB.n === 2 && cA.model === 'kuna' && cB.model === 'sokol' && cA.me === 1 && cA.it === 2 && cB.me === 2 && cB.it === 1 && cA.grid.join() === '1,2' && cB.grid.join() === '2,1',
+  T.check("race: the two of them on the grid, each with the other's car; the same start number is changed for the friend", cA.n === 2 && cB.n === 2 && cA.model === 'pico' && cB.model === 'kaze' && cA.me === 1 && cA.it === 2 && cB.me === 2 && cB.it === 1 && cA.grid.join() === '1,2' && cB.grid.join() === '2,1',
     `host ${JSON.stringify(cA)}, friend ${JSON.stringify(cB)}`);
   // each sees the other's car where the other really is: the host's last frame showed the friend's car as it was 100 ms
   // earlier; after allowing for that and for the time between the two phones' last frames, within 12 m (a car standing still
@@ -124,12 +124,12 @@ try {
     `friend's results: ${hideB.title}, host's car off the track | host waiting: "${waitA.status}", start disabled ${waitA.go} | then: "${inA}"`);
 
   // 6. a second race (the friend on the left of the front row this time), in the rain the host chose (the friend's own setting is dry):
-  //    the pursuit with friends up Ujarrás' road (Rio do Rastro before, deleted 14. 12. 2026; js/zabava/beg.js, docs/novosti-e.md Novost 2). The host taps Pregon in the room's row
+  //    the pursuit with friends up Rio do Rastro (js/zabava/beg.js, docs/novosti-e.md Novost 2). The host taps Pregon in the room's row
   //    Način and picks the friend for the patrol car; the traffic the same on both phones from the host's seed (B1), the patrol car's look
   //    on both (B2), no police of the game; the host's car 150 m up the road. Neither on the autopilot: the host's car stands, the friend's
   //    patrol car is held 8 m behind it: after 5 s caught (the host decides), the end and the results on both
   await A.page.evaluate(() => { document.querySelector('[data-set="weather"] button[data-v="rain"]').click();
-    const t = document.getElementById('on-track'); t.value = 'ujarras'; t.dispatchEvent(new Event('change')); });
+    const t = document.getElementById('on-track'); t.value = 'rastro'; t.dispatchEvent(new Event('change')); });
   const ui = await A.page.evaluate(() => { const b = document.querySelector('#zb-mode [data-zbm="beg"]'), vis = !!b && !b.classList.contains('off') && !b.disabled; if (b) b.click();
     const s = document.getElementById('zb-bgsel'), opts = s ? [...s.options].map(o => o.textContent) : []; if (s) { s.value = 'g1'; s.dispatchEvent(new Event('change')); }
     return { vis, sel: !!document.querySelector('#zb-mode [data-zbm="beg"].sel'), row: !!s && !document.getElementById('zb-bgpol').classList.contains('off'), opts }; });
@@ -148,7 +148,7 @@ try {
     return { track: r.track.def.id, n: r.tf ? r.tf.veh.length : 0, sig: r.tf ? r.tf.veh.map(v => v.id + ':' + v.kind + ':' + v.dir + ':' + v.v0.toFixed(4) + ':' + v.col.toFixed(4)).join(' ') : '', pol: !!r.pol, me: !!r.player.police, it: !!r.remote.police,
       mode: r.zbMode, mine: b.st && b.st.mine, gap: r.player.police ? r.remote.dist - r.player.dist : r.player.dist - r.remote.dist }; })));
   T.check('second race, the pursuit: the same traffic on both phones (the host\'s seed), the friend in the patrol car on both, no police of the game',
-    tf.every(x => x.track === 'ujarras' && x.n > 5 && !x.pol) && tf[0].sig === tf[1].sig && !tf[0].me && tf[0].it && tf[1].me && !tf[1].it,
+    tf.every(x => x.track === 'rastro' && x.n > 5 && !x.pol) && tf[0].sig === tf[1].sig && !tf[0].me && tf[0].it && tf[1].me && !tf[1].it,
     tf.map(x => `${x.track}: ${x.n} vehicles, patrol me ${x.me} / friend ${x.it}, game police ${x.pol}`).join(' | ') + ` | the same vehicles: ${tf[0].sig === tf[1].sig}`);
   T.check('second race, the pursuit (zbMode beg) on both: the host runs, the friend drives the patrol, the host\'s car ~150 m up the road on both', tf.every(x => x.mode === 'beg') && tf[0].mine === 'run' && tf[1].mine === 'pol' && tf.every(x => Math.abs(x.gap - 150) < 10),
     tf.map(x => `${x.mode} ${x.mine} ${x.gap.toFixed(1)} m`).join(' | '));

@@ -115,7 +115,7 @@ check(`tr(): all ${keysUsed.size} texts of the game have their English`, !missin
 {
   const html = read('index.html'), body = html.slice(html.indexOf('<body')).replace(/<script[\s\S]*?<\/script>/g, '').replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<!--[\s\S]*?-->/g, '');
   const dec = (t) => t.replace(/&#(\d+);/g, (m, c) => String.fromCodePoint(+c)).replace(/&times;/g, '×').replace(/&middot;/g, '·').replace(/&minus;/g, '−').replace(/&amp;/g, '&');
-  const PLACEHOLDER = new Set(['KROG 1/3', 'Jezero Ring · 3 krogi · 21 nasprotnikov', 'SOKOL R', 'FR', '10.000 🪙', '1×', '−', '+']);   // (written over by the game at once)
+  const PLACEHOLDER = new Set(['KROG 1/3', 'Jezero Ring · 3 krogi · 21 nasprotnikov', 'KAZE RS', 'FR', '10.000 🪙', '1×', '−', '+']);   // (written over by the game at once)
   const miss = [];
   for (const m of body.matchAll(/>([^<>]+)</g)) { const t = dec(m[1]).replace(/\s+/g, ' ').trim(); if (t && /[A-Za-zČŠŽčšž]/.test(t) && !has(t) && !Lang.SAME.has(t) && !PLACEHOLDER.has(t)) miss.push(t); }
   for (const m of body.matchAll(/\b(aria-label|placeholder|title)="([^"]+)"/g)) { const t = dec(m[2]); if (!has(t) && !Lang.SAME.has(t)) miss.push('@' + m[1] + ' ' + t); }
@@ -128,7 +128,7 @@ check(`tr(): all ${keysUsed.size} texts of the game have their English`, !missin
 {
   const html = read('garaza.html'), body = html.slice(html.indexOf('<body')).replace(/<script[\s\S]*?<\/script>/g, '').replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<!--[\s\S]*?-->/g, '');
   const dec = (t) => t.replace(/&#(\d+);/g, (m, c) => String.fromCodePoint(+c)).replace(/&middot;/g, '·').replace(/&amp;/g, '&');
-  const PLACEHOLDER = new Set(['KUNA S', 'FF', '0', 'TVOJ AVTO', 'Izberi', 'EN']);   // (written over by the garage at once)
+  const PLACEHOLDER = new Set(['PICO TURBO', 'FF', '0', 'TVOJ AVTO', 'Izberi', 'EN']);   // (written over by the garage at once)
   const miss = [];
   for (const m of body.matchAll(/>([^<>]+)</g)) { const t = dec(m[1]).replace(/\s+/g, ' ').trim(); if (t && /[A-Za-zČŠŽčšž]/.test(t) && !has(t) && !Lang.SAME.has(t) && !PLACEHOLDER.has(t)) miss.push(t); }
   for (const m of body.matchAll(/\b(aria-label|placeholder|title)="([^"]+)"/g)) { const t = dec(m[2]); if (!has(t) && !Lang.SAME.has(t)) miss.push('@' + m[1] + ' ' + t); }
@@ -182,18 +182,18 @@ check(`tr(): all ${keysUsed.size} texts of the game have their English`, !missin
 // 6. the helpers in both languages: tr() with its slots, of(), numbers, money, places, the place names on the HUD
 {
   Lang.set('sl');
-  const d = C.TRACKS.find(x => x.id === 'gora'), v = C.TRACKS.find(x => x.id === 'vrsic');
+  const d = C.TRACKS.find(x => x.id === 'izoard'), v = d;
   const sl = [Lang.tr('Proga: {0}', 'X'), Lang.of(d, 'name'), Lang.thou(3048), Lang.dec('1.9'), Lang.eur(12300), Lang.ord(3), Lang.place('Serpentina 4 · 1.060 m'), Lang.tr('neznano')].join('|');
   Lang.set('en');
   const en = [Lang.tr('Proga: {0}', 'X'), Lang.of(d, 'name'), Lang.thou(3048), Lang.dec('1.9'), Lang.eur(12300), Lang.ord(3), Lang.place('Serpentina 4 · 1.060 m'), Lang.tr('neznano')].join('|');
   const ords = [1, 2, 3, 4, 11, 12, 13, 21, 22, 23, 101, 111].map(Lang.ord).join(' ');
   const pl = ['Ruski križ', 'Zavoj 3', 'Serpentina 8 · Ruska kapelica', 'Eau Rouge', 'Velika lasnica'].map(Lang.place).join(', ');
   Lang.set('sl');
-  check('Slovenian: the texts as written, 3.048, 1,9, 12.300 🪙 (the money in coins, no €), 3., the place names as they are', sl === 'Proga: X|Gorski reli|3.048|1,9|12.300\u00a0🪙|3.|Serpentina 4 · 1.060 m|neznano', sl);
-  check('English: Track: X, Mountain Rally, 3,048, 1.9, 12,300 🪙, 3rd, Hairpin 4 · 1,060 m, an unknown text as it is', en === 'Track: X|Mountain Rally|3,048|1.9|12,300\u00a0🪙|3rd|Hairpin 4 · 1,060 m|neznano', en);
+  check('Slovenian: the texts as written, 3.048, 1,9, 12.300 🪙 (the money in coins, no €), 3., the place names as they are', sl === 'Proga: X|Izoard, Francija|3.048|1,9|12.300\u00a0🪙|3.|Serpentina 4 · 1.060 m|neznano', sl);
+  check('English: Track: X, Izoard, France, 3,048, 1.9, 12,300 🪙, 3rd, Hairpin 4 · 1,060 m, an unknown text as it is', en === 'Track: X|Izoard, France|3,048|1.9|12,300\u00a0🪙|3rd|Hairpin 4 · 1,060 m|neznano', en);
   check('English places: 1st 2nd 3rd 4th 11th 12th 13th 21st 22nd 23rd 101st 111th', ords === '1st 2nd 3rd 4th 11th 12th 13th 21st 22nd 23rd 101st 111th', ords);
   check('English place names on the HUD: Russian Cross, Turn 3, Hairpin 8 · Russian Chapel, Eau Rouge, Grand Hairpin', pl === 'Russian Cross, Turn 3, Hairpin 8 · Russian Chapel, Eau Rouge, Grand Hairpin', pl);
-  check('Vršič: "Vršič, Slovenija" in Slovenian, "Vršič, Slovenia" in English; its description is English', Lang.of(v, 'name') === 'Vršič, Slovenija' && v.en.name === 'Vršič, Slovenia' && /^The road over the Vršič pass/.test(v.en.desc));
+  check('Izoard: "Izoard, Francija" in Slovenian, "Izoard, France" in English; its description is English', Lang.of(v, 'name') === 'Izoard, Francija' && v.en.name === 'Izoard, France' && /^The north side of the road over the Col d'Izoard/.test(v.en.desc));
 }
 
 // 7. the fleet (js/cars): the car screen, the garage and the strip show the category's name (Core.CATS) and the vehicle's description

@@ -3,8 +3,8 @@
 // (Track.paceNotes: in order along the run, apart, as many as a co-driver reads, every slow corner in a slow note, only the co-driver's own
 // words), the English the voice says (Core.codrvSay) and the captions in both languages with every note of the call, short enough for a
 // phone (Core.codrvCap: one line, a long one two), the road's own crests from its heights (none on a flat road; a crest, a jump, a big jump
-// as the hump grows: Ujarrás), the roundabouts by their exit (two close by: both; Medvode), a stage's own notes (def.notes: only in
-// the co-driver's words; Tianmen), the caution (a crest read with the bend behind it, a jump with a change of surface before a hairpin; Pikes
+// as the hump grows: Rio do Rastro), a stage's own notes (def.notes: only in
+// the co-driver's words; Harju), the caution (a crest read with the bend behind it, a jump with a change of surface before a hairpin; Pikes
 // Peak) and the time to work the notes out (all on roads that stay: one track a country, docs/proge-po-drzavah.md).
 // The rally stages' words: rally.test.js, katu.test.js; the HUD: browser/sovoznik.test.mjs.
 //   node tests/sovoznik.test.js
@@ -18,7 +18,7 @@ const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? '
 // 1. the roads: the 15 of the plan (Pikes Peak twice: tarmac and gravel) but those since moved to the test tracks (one track a country,
 // the user's choices of 5 and 6. 11. 2026: Vršič #394, Mount Buller and Sani #379; frozen until deleted), a new road on its own; no test
 // track, no road of the USA but Pikes Peak
-const PLAN = ['tianmen', 'vrsic', 'caracoles', 'medvode', 'chapman', 'ouninpohja', 'katu', 'pikes', 'pikesg'];   // (the plan's roads since removed, 14. 12. 2026, left out)
+const PLAN = ['tianmen', 'rastro', 'caracoles', 'chapman', 'harju', 'katu', 'pikes', 'pikesg'];   // (the plan's frozen roads, removed 20. 12. 2026, left out)
 const ROADS = PLAN.filter(id => { const d = C.TRACKS.find(x => x.id === id); return d && !d.test; });
 const roads = C.TRACKS.filter(d => C.codrvRoad(d));
 {
@@ -87,46 +87,32 @@ console.log('     ' + rows.join(' | '));
 console.log(`     captions over ${C.CD_MAX} characters (two lines on a phone upright): ${long.sl} in Slovenian, ${long.en} in English, of ${long.of}`);
 check('time: the notes of a road worked out in under 60 ms (once at the start of a race)', worst < 60, `the slowest ${worst.toFixed(1)} ms`);
 
-// 5. the road's own crests (no def.bumps): none on a flat road; a hump on a straight of Ujarrás (100 m after the first call after
+// 5. the road's own crests (no def.bumps): none on a flat road; a hump on a straight of Rio do Rastro (100 m after the first call after
 // 300 m that has 200 m of straight behind it; 160 m long) read as a crest (5 m), a jump (8.5 m), a big jump with a caution (12 m), at its top
 {
-  const def = C.TRACKS.find(d => d.id === 'ujarras'), elev = (P) => new C.Track(Object.assign({}, def, { elev: P }));
+  const def = C.TRACKS.find(d => d.id === 'rastro'), elev = (P) => new C.Track(Object.assign({}, def, { elev: P }));
   const T0 = elev([[0, 0], [1, 0]]), N0 = T0.paceNotes(), k = N0.findIndex((c, i) => c.e > T0.startS + 300 && i + 1 < N0.length && N0[i + 1].s - c.e >= 200);
   const at = N0[k].e + 100, f = at / T0.len, dw = 80 / T0.len;
   const bumps = (P) => elev(P).paceNotes().filter(c => c.toks.some(w => w === 'crest' || w === 'jump' || w === 'bigjump'));
   const flat = bumps([[0, 0], [1, 0]]), hump = (h) => bumps([[0, 0], [f - dw, 0], [f, h], [f + dw, 0], [1, 0]]);
   const one = (L, w, caution) => L.length === 1 && L[0].toks.includes(w) && Math.abs(L[0].s + 10 - at) < 15 && (!caution || L[0].toks[0] === 'caution');
   const h5 = hump(5), h8 = hump(8.5), h12 = hump(12);
-  check(`crests from the heights (Ujarrás, a hump ${Math.round(at - T0.startS)} m after the start): none on a flat road; a hump 160 m long and 5 m high a crest, 8.5 m a jump, 12 m a big jump with a caution, at its top`,
+  check(`crests from the heights (Rio do Rastro, a hump ${Math.round(at - T0.startS)} m after the start): none on a flat road; a hump 160 m long and 5 m high a crest, 8.5 m a jump, 12 m a big jump with a caution, at its top`,
     !flat.length && one(h5, 'crest') && one(h8, 'jump') && one(h12, 'bigjump', true),
     `flat ${flat.length}; 5 m ${h5.map(c => Math.round(c.s - T0.startS) + ' "' + c.text + '"')}; 8.5 m ${h8.map(c => '"' + c.text + '"')}; 12 m ${h12.map(c => '"' + c.text + '"')}`);
 }
 
-// 6. the roundabouts (def.rings, Medvode): each one in the run read once, by its exit
-{
-  const T = new C.Track(C.TRACKS.find(d => d.id === 'medvode')), N = T.paceNotes();
-  const rings = T.hudSigns().filter(g => g.kind === 'ring' && g.s0 >= T.startS && g.s0 < T.finishS), read = N.reduce((a, c) => a + c.toks.filter(w => w === 'ring').length, 0);
-  const exits = N.flatMap(c => c.toks.map((w, i) => w === 'ring' ? c.toks[i + 1] : null).filter(Boolean));
-  check('Medvode: every roundabout of the run read once, by its exit (straight, left, right)', rings.length > 0 && read === rings.length && exits.every(x => ['straight', 'L', 'R'].includes(x)),
-    `${rings.length} roundabouts, ${read} read: ${exits.join(' ')}`);
-  // a second roundabout 10 m after the first of the run (the same ring, its centre on the road further on): both read, one after the other
-  const def = T.def, g = rings[0], r0 = def.rings.reduce((a, r) => !a || Math.abs(T.startS + r.d - g.s0) < Math.abs(T.startS + a.d - g.s0) ? r : a, null);
-  const sc = g.s1 + 10 + r0.r + (r0.hw || 3) + 8, i = T.idx(sc), T2 = new C.Track(Object.assign({}, def, { rings: def.rings.concat([Object.assign({}, r0, { c: [T.px[i], T.pz[i]], d: sc - T.startS })]) }));
-  const rings2 = T2.hudSigns().filter(x => x.kind === 'ring' && x.s0 >= T2.startS && x.s0 < T2.finishS), N2 = T2.paceNotes(), read2 = N2.reduce((a, c) => a + c.toks.filter(w => w === 'ring').length, 0);
-  const gap = rings2.length === rings.length + 1 ? Math.round(rings2[1].s0 - rings2[0].s1) : null;
-  check('Medvode: two roundabouts close by (under 15 m between them), both read', gap !== null && gap < 15 && read2 === rings2.length,
-    `${rings2.length} roundabouts (${gap} m between the first two), ${read2} read: ${N2.filter(c => c.toks.includes('ring')).map(c => '"' + c.text + '"').slice(0, 2).join(' ')}`);
-}
+// 6. (the roundabouts' checks went with Medvode, the only track with def.rings, removed 20. 12. 2026)
 
-// 7. a stage's own notes (def.notes, on Tianmen's road): a note over its first hairpin in the co-driver's words read in its place (a
+// 7. a stage's own notes (def.notes, Harju: its chicanes): a note over its first hairpin in the co-driver's words read in its place (a
 // digit as a grade); one with a word he does not have or that is no note's start: not read, the hairpin stays
 {
-  const def = C.TRACKS.find(d => d.id === 'tianmen'), T = new C.Track(def), N0 = T.paceNotes(), d0 = T.startS;
+  const def = C.TRACKS.find(d => d.id === 'harju'), T = new C.Track(def), N0 = T.paceNotes(), d0 = T.startS;
   const hp = N0.find(c => c.toks[0] === 'hairpin' && notesOf(c.toks) === 1), a = Math.round(hp.s - d0) - 2, b = Math.round(hp.e - d0) + 2;
-  const run = (t) => new C.Track(Object.assign({}, def, { notes: (def.notes || []).concat([[a, b, t]]) })).paceNotes(), at = (N) => N.find(c => Math.abs(c.s - hp.s) < 10);
+  const run = (t) => new C.Track(Object.assign({}, def, { notes: def.notes.concat([[a, b, t]]) })).paceNotes(), at = (N) => N.find(c => Math.abs(c.s - hp.s) < 10);
   const same = ['narrow bit', 'and L 3', 'caution jump'].filter(t => JSON.stringify(run(t).map(c => c.toks)) === JSON.stringify(N0.map(c => c.toks)));
   const read = [['L 3', ['L', 3]], ['square R', ['square', 'R']], ['flat L long', ['flat', 'L', 'long']]].map(([t, w]) => { const x = at(run(t)); return { t, ok: !!x && JSON.stringify(x.toks.slice(0, w.length)) === JSON.stringify(w) && !x.toks.includes('hairpin'), say: x ? x.text : '-' }; });
-  check('Tianmen: a note of its own in the co-driver\'s words read in the hairpin\'s place; one with a word he does not have, not read (the hairpin stays)',
+  check('Harju: a note of its own in the co-driver\'s words read in the hairpin\'s place; one with a word he does not have, not read (the hairpin stays)',
     !!hp && same.length === 3 && read.every(x => x.ok), `the hairpin at ${a} m; the same calls with ${same.map(t => '"' + t + '"').join(' ') || '-'}; read: ${read.map(x => `"${x.t}" ${x.ok ? 'as' : 'NOT as'} "${x.say}"`).join(', ')}`);
 }
 

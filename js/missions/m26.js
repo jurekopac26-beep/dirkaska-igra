@@ -1,5 +1,5 @@
 /* Special mission 26 · Zadnji odstotek · Tianmen, Kitajska (js/missions.js; the kit: js/missions/kit.js). The electric car (the game's
-   VIDRA E; the STRELA EV until 14. 12. 2026) stands K.TOP m below the finish line at the top of the road of 99 bends with 3 % in its battery; the charger is in the valley,
+   STRELA EV) stands K.TOP m below the finish line at the top of the road of 99 bends with 3 % in its battery; the charger is in the valley,
    K.END m before the start line (the road driven down: MisKit.place back, the wrong way allowed). The battery (BATERIJA) runs down by
    itself (the car's systems, lights and heating: K.BASE kW) and fast on the throttle (up to K.DRIVE kW); the brake gives it back
    (regeneration: the power the brakes take, the car's weight times its speed times the slowing the slope and the brakes give, up to
@@ -29,7 +29,7 @@
   }
 
   Missions.add({
-    id: '26', title: 'Zadnji odstotek', track: 'tianmen', car: 'vidra', limit: 600, stars: [400, 500], K,
+    id: '26', title: 'Zadnji odstotek', track: 'tianmen', car: 'ev', limit: 600, stars: [400, 500], K,
     story: 'Baterija kaže 3 %. Do polnilnice v dolini vodi cesta z 99 ovinki.',
     goal: 'Spusti se do polnilnice, preden se baterija izprazni.',
     hint: 'Zaviraj z motorjem: na vsakem ovinku dobiš nekaj energije.',

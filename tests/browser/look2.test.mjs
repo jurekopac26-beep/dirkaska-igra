@@ -45,7 +45,7 @@ try {
 
   // 3. the Gorski reli in the evening: the sun's rays between the trees
   await act('to-track'); await page.waitForTimeout(200); await pick('weather', 'dry'); await pick('tod', 'dusk');
-  await startTrack(page, 'gora'); await frames(6);
+  await startTrack(page, 'pikesg'); await frames(6);
   const g1 = await look();
   T.check('the Gorski reli in the evening: the sun\'s rays between the trees', g1.rays, JSON.stringify(g1));
 

@@ -9,7 +9,7 @@
 // uses, also through a spread), what js/world-rbring.js reads of a part is exported by it (not a let), a copy of a small helper follows the
 // shared file; a second run changes nothing. The anchors are the lists' declarations, not a test track's entry (they go before Google Play).
 // Rio has been a test track since 5. 11. 2026 (CLAUDE.md »Testne proge«): the tool still splits its parts, but names its file by its theme
-// then (only a real track's name goes in the prologue), so the part added and changed the old way, whole file compared, is Bathurst's (Crystal Palace's track was removed on 14. 12. 2026: its part file stays, the same way as Rio's).
+// then (only a real track's name goes in the prologue), so the part added and changed the old way, whole file compared, is Bathurst's (Crystal Palace's track was removed on 20. 12. 2026: its part file stays, the same way as Rio's).
 //   node tests/razdelitev.test.js
 'use strict';
 const { spawnSync } = require('child_process');

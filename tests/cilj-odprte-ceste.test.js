@@ -53,13 +53,12 @@ for (const seed of [2, 3]) {
     for (const c of r.cars) { const a = prev.get(c), b = c.q.s; if (!geo.has(c) && a < T.finishS && b >= T.finishS) geo.set(c, r.time - DT * (b - T.finishS) / (b - a)); }
     if (P.stuckT > 3 || P.wrongT > 3) r.rescue(P);
   }
-  // a car out of the race (a wheel off: wreck.dnf) never crosses the line, so the check is over the others (at least 12 of the 22)
-  const run = r.cars.filter(c => !(c.wreck && c.wreck.dnf)), fin = r.cars.filter(c => c.finished && geo.has(c));
+  const fin = r.cars.filter(c => c.finished && geo.has(c));
   let worst = 0; for (const c of fin) worst = Math.max(worst, Math.abs(c.finishTime - geo.get(c)));
   const byRoad = fin.slice().sort((a, b) => geo.get(a) - geo.get(b)), wrong = byRoad.filter((c, i) => c.finishPos !== i + 1).length;
   check(`race (seed ${seed}): every car's finish time its crossing of the line on the road, the finish order theirs`,
-    fin.length === run.length && fin.length >= 12 && worst < 1e-6 && wrong === 0,
-    `${fin.length}/${run.length} across (${r.cars.length - run.length} out with a wheel off), the worst ${worst.toExponential(1)} s off, ${wrong} out of order`);
+    fin.length === r.cars.length && worst < 1e-6 && wrong === 0,
+    `${fin.length}/${r.cars.length} across, the worst ${worst.toExponential(1)} s off, ${wrong} out of order`);
 }
 
 console.log(`\n${n - bad}/${n} OK`);

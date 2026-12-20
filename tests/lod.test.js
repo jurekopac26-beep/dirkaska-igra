@@ -187,8 +187,8 @@ const tLin = (t, x, d0, d1, m) => t - DT * m * (d1 - x) / (d1 - d0);
 }
 
 // ---- 5. Nürburg, 100 cars as the game has them (the flying start, the player at the back): a car close to another on the common steps, two that touch at the full rate ----
-for (const [name, tx, lim, seed, full] of [['the default knock (Simulacija)', {}, 0.1, 30], ['Trki med avti: Stara (the old knock)', { cv: 5 }, 0.12, 21, 'old'],
-  ['the default knock, the far cars as till 29. 11. (LOD.kn 1: the quick entry\'s redko=0)', {}, 0.1, 33, 'kn']]) {   // (one race each: with every marked car at the full rate 0-0.12 and 0.035-0.05 over three seeds, before LOD.nr 0.07-0.24 and 0.22-0.6; the first seed was 33 till 14. 12.: with OREL GT3 back in the default field 0.102 there, of 21, 22, 30-32, 34-38 under 0.1: 21, 30, 34-36, 38, so 30)
+for (const [name, tx, lim, seed, full] of [['the default knock (Simulacija)', {}, 0.1, 33], ['Trki med avti: Stara (the old knock)', { cv: 5 }, 0.12, 21, 'old'],
+  ['the default knock, the far cars as till 29. 11. (LOD.kn 1: the quick entry\'s redko=0)', {}, 0.1, 33, 'kn']]) {   // (one race each: with every marked car at the full rate 0-0.12 and 0.035-0.05 over three seeds, before LOD.nr 0.07-0.24 and 0.22-0.6)
   C.setTest(tx);
   const kn0 = L.kn; if (full === 'kn') L.kn = 1;
   let far = 0, hard = 0, nrN = 0, nrBad = 0, nrLow = 0, tcN = 0, tcBad = 0, tcFar = 0, hitN = 0, hitBad = 0, tl = false;
@@ -232,12 +232,10 @@ for (const [name, tx, lim, seed, full] of [['the default knock (Simulacija)', {}
 }
 
 // ---- 7. Spa, 100 cars from the grid (the lights), the player last: no pile-up in the first corners ----
-for (const seed of [9, 2]) {   // (the longest a rival stood: 0.2 and 0.1 s; before LOD.nr 5.7-9.1 s. The second seed was 7 till 29. 11.: with the common
+for (const seed of [9, 1]) {   // (the longest a rival stood: 0.2 and 0.1 s; before LOD.nr 5.7-9.1 s. The second seed was 7 till 29. 11.: with the common
   // steps (LOD.kn) that start is one of those in which the first corner jams and the safety car comes out (the stall of 8: a rival stood 3.5 s, the
   // safety car out at 21 s). This check fails so in 15 of 96 starts with the common steps, in 15 of 96 without them (LOD.kn 1, other seeds) and in 5 of
-  // 48 with LOD off (docs/zatikanje-start.md): the two seeds here pass all three ways, the check is for the pile-up every start had before LOD.nr. The second seed was 1 till 14. 12.: with the default field of the
-  // heirs (cars with parts) a car there lost two wheels and retired in front of the player at the back, a rival stood 12.8 s, the player 16 m; seeds 2-5
-  // pass, 2 also with LOD.kn 1 and with LOD off)
+  // 48 with LOD off (docs/zatikanje-start.md): the two seeds here pass all three ways, the check is for the pile-up every start had before LOD.nr)
   const r = race('spa', 100, { flying: 0, playerGrid: 999, laps: 3, seed }), P = r.player, st = new Float64Array(r.cars.length);
   let worst = 0, resc = 0; const orig = r.rescue; r.rescue = function (c) { if (c !== P) resc++; return orig.call(this, c); };
   r.start();
@@ -262,8 +260,7 @@ for (const seed of [9, 2]) {   // (the longest a rival stood: 0.2 and 0.1 s; bef
     L.off = false;
     return { rev, sc, km: r.cars.reduce((a, c) => a + c.dist, 0) / 1000, p: P.dist, lod: !!(r._lod && r._lod.on), n: r.cars.length };
   };
-  for (const seed of [10, 11, 12]) {   // (the first seed was 9 till 14. 12.: with OREL GT3 back in the default field the safety car out there, 39 in reverse;
-    // of 1-6, 12-15 all but 15 (LOD on) and 6 (LOD off) pass, so 12. k2 8: the safety car out in all three, 35-57 in reverse, 52.9, 51.6 and 84.7 km; k2 4: 128.7, 128.2, 129.9 km; off: 127.5, 127.9, 128.1 km)
+  for (const seed of [9, 10, 11]) {   // (k2 8: the safety car out in all three, 35-57 in reverse, 52.9, 51.6 and 84.7 km; k2 4: 128.7, 128.2, 129.9 km; off: 127.5, 127.9, 128.1 km)
     const a = run(seed, false), b = run(seed, true);
     check(`Spa, 101 cars from the grid, the player 50th, seed ${seed}, 45 s: no stall in the first corner (no safety car, at most 5 rivals in reverse at once, the field at least 0.95 of as far as with LOD off)`,
       a.n === 101 && a.lod && !b.lod && !a.sc && a.rev <= 5 && a.km > 0.95 * b.km,

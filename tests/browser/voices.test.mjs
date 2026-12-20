@@ -5,12 +5,12 @@
 //    radio's squelch opening as he starts and its roger beep once he is done (no click), the engines ducked under him; out of the pit lane
 //    "Dober postanek." in the box, "Good stop" (or "Nice stop") said with the place.
 // 2. Glas inženirja off (the settings' row): the next hand-back's box as ever with the radio's click, nothing said, no squelch.
-// 3. Vršič, the run from the police: the police radio's captions in Slovenian, its voice the English twin of each line (the call sign in
+// 3. Izoard, the run from the police: the police radio's captions in Slovenian, its voice the English twin of each line (the call sign in
 //    English first) in an English voice, never the Slovenian one the phone has.
 //   node tests/browser/voices.test.mjs
 import { serve, launch, openGame, checker } from './lib.mjs';
 
-const T = checker('the voices in English, the engineer\'s voice (pembrey, vrsic)');
+const T = checker('the voices in English, the engineer\'s voice (pembrey, izoard)');
 // the fake speech engine (before the game's scripts: Comm reads speechSynthesis as it loads)
 const FAKE = () => {
   const V = (name, lang) => ({ name, lang, voiceURI: name, localService: true, default: false });
@@ -30,11 +30,11 @@ const FAKE = () => {
 const srv = await serve();
 const browser = await launch();
 try {
-  // (the game's test mode, ?proga=pembrey&t=1&seme=17 (tests/README.md · Hiter vstop): the race draws its random numbers from its seed (Race
+  // (the game's test mode, ?proga=cpalace&t=1&seme=17 (tests/README.md · Hiter vstop): the race draws its random numbers from its seed (Race
   // opts.repro) and its start is stepped paused (quickRun), the same race every run, on any machine. Started from the menus, it drew from the
   // page's Math.random, as the drawn frames do, and its start ran on real frames: another race each run, now and then with the first stop
-  // missed at the way in and no hand-back to see (CI of #460, 9. 11. 2026; on Crystal Palace then, deleted 14. 12. 2026). Another seed if a change to the game's cars moves this race)
-  const { page, errors } = await openGame(browser, srv.base + '/index.html?proga=pembrey&t=1&seme=17', { quality: 'low', shadows: 0, camera: 'chase', weather: 'dry', damage: 0, sound: 1, comm: 0, radio: 1, length: 'long', intro: 2 },
+  // missed at the way in and no hand-back to see (CI of #460, 9. 11. 2026). Another seed if a change to the game's cars moves this race)
+  const { page, errors } = await openGame(browser, srv.base + '/index.html?proga=cpalace&t=1&seme=17', { quality: 'low', shadows: 0, camera: 'chase', weather: 'dry', damage: 0, sound: 1, comm: 0, radio: 1, length: 'long', intro: 2 },
     { width: 640, height: 360 }, { init: FAKE, context: { reducedMotion: 'reduce' } });
   const hide = () => page.evaluate(() => { const e = document.querySelector('.screen.show'); if (e) e.style.display = 'none'; });
   await page.waitForFunction(() => window.__game.quick && window.__game.quick.done, null, { timeout: 240000 });
@@ -105,13 +105,13 @@ try {
   T.check('Glas inženirja off: the next hand-back\'s box "Gremo, gremo, gremo!" with the radio\'s click, nothing said, no squelch (the setting kept)',
     h2.ap && h2.box === 'Gremo, gremo, gremo!' && !h2.said.length && h2.n.click === h2.n0.click + 1 && h2.n.open === h2.n0.open && !h2.talking && stored === 0, JSON.stringify({ h2, stored }));
 
-  // 3. Vršič, the run from the police (the page in Slovenian): the captions in Slovenian, the voice the English twins in an English voice
+  // 3. Izoard, the run from the police (the page in Slovenian): the captions in Slovenian, the voice the English twins in an English voice
   const pr = await page.evaluate(async () => {
     const g = window.__game, wt = (ms) => new Promise(r => setTimeout(r, ms));
     g.onAction('to-title'); await wt(250); g.onAction('to-track'); await wt(300);
-    document.querySelector('[data-track="vrsic"] .tc-mode button[data-v="police"]').click(); await wt(200);
-    g.onAction('start'); for (let k = 0; k < 1500 && !(g.race && g.race.track.def.id === 'vrsic' && g.race.pol); k++) await wt(100);
-    g.pause(); Render.scene.visible = false;   // (software WebGL draws Vršič at a frame in seconds: the HUD's frames by hand instead)
+    document.querySelector('[data-track="izoard"] .tc-mode button[data-v="police"]').click(); await wt(200);
+    g.onAction('start'); for (let k = 0; k < 1500 && !(g.race && g.race.track.def.id === 'izoard' && g.race.pol); k++) await wt(100);
+    g.pause(); Render.scene.visible = false;   // (software WebGL draws Izoard at a frame in seconds: the HUD's frames by hand instead)
     for (let k = 0; k < 400 && g.phase !== 'racing'; k++) g.sim(0.25, false, 0, 0, 1);   // (through the intro, the car held on the brake)
     const s0 = window.__said.length;
     for (let k = 0; k < 1200 && g.radio.log.filter(e => e.said).length < 3; k++) { g.hud(0.05); await wt(50); }   // (the radio in real time: its lines, the chatter before the checkpoint)
@@ -119,7 +119,7 @@ try {
     return { mode: g.radio.mode, log: g.radio.log.map(e => ({ who: e.who, txt: e.txt, said: e.said })), said: window.__said.slice(s0), voice: g.radio.voice };
   });
   const sl = pr.log.filter(e => e.said), heard = pr.said;
-  T.check('Vršič, the run from the police: the radio on the air, at least three lines said, each a caption in Slovenian (OKC KRANJ, KG-1 ...)',
+  T.check('Izoard, the run from the police: the radio on the air, at least three lines said, each a caption in Slovenian (OKC KRANJ, KG-1 ...)',
     pr.mode && sl.length >= 3 && heard.length >= sl.length && sl.every(e => e.txt && e.who), JSON.stringify(sl.slice(0, 4)));
   T.check('... its voice in English: an English voice (Daniel or Serena, en-GB), never the Slovenian one the phone has; the English twin, not the caption (no č, š, ž)',
     heard.length >= 3 && heard.every(s => /^en-/.test(s.lang) && (s.voice === 'Daniel' || s.voice === 'Serena') && !/[čšžČŠŽ]/.test(s.text)) && heard.every(s => !sl.some(e => e.txt === s.text)) &&

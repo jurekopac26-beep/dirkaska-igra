@@ -85,5 +85,5 @@
       return out;
     };
   };
-  for (const id of ['medeu', 'kanaba', 'ella']) wrap(id);
+  for (const id of ['koli', 'medeu', 'kanaba', 'ella']) wrap(id);
 })();

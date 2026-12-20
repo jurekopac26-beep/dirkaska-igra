@@ -26,10 +26,9 @@ function putOnLine(T, X, s) {
 }
 
 // --- J14: the player stops on the racing line at s = 1236 m after 30 s and stays there; the rivals lap it
-// (the seed was 9 till 14. 12.: with OREL GT3 back in the default field one rival there saw it in 351 of 749 steps; of 1-8, 10-12 all but 1, 3 and 7 pass, so 2)
 {
   Math.random = seeded(3);
-  const T = track('rbring'), L = T.len, r = new C.Race(T, { numAI: 7, playerGrid: 8, laps: 3, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 2, difficulty: 1, damage: 0 });
+  const T = track('rbring'), L = T.len, r = new C.Race(T, { numAI: 7, playerGrid: 8, laps: 3, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 9, difficulty: 1, damage: 0 });
   r.start(); const P = r.player, lane = new Map(), seen = new Map(), same = { lane: 0, seen: 0 };
   let t = 0, k = 0, put = false;
   while (t < 600 && r.cars.some(c => !c.isPlayer && !c.finished)) {

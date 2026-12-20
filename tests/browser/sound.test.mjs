@@ -1,8 +1,8 @@
-// The crowd's sound and a tunnel's ring (Monaco, the player on autopilot, the sound on): every circuit's world knows where its crowds are
+// The crowd's sound and a tunnel's ring (Chapman's Peak, the player on autopilot, the sound on): every circuit's world knows where its crowds are
 // (World.build: crowdPts, from the spectators and the grandstands); the crowd louder near them; in the tunnel under the hotel the engine
 // rings off its walls (a short reverb), outside it not. The engines: each car its own type (the rally car a turbo four with anti-lag: pops
 // and the blow-off off the throttle, a clack at each gear), the rivals' engines on the nearest cars with the Doppler shift, the formula a V10.
-// The police radio (Vršič, the run from the police): static under its lines only.
+// The police radio (Izoard, the run from the police): static under its lines only.
 // The fleet's sounds: every vehicle's engine preset (Core.SND_KINDS, Sfx.probe rendered offline: plausible and every two apart), what
 // breaks (a rival wrecked: clang, glass, a wheel, the crunch, the fire; a pile-up), a turbo's blow-off and anti-lag (only when the throttle
 // shuts), the gear changes (the clack, a blip on the way down) and the rivals' Doppler shift as the old voices', and what is made ahead in
@@ -14,14 +14,14 @@ const T = checker('crowd, tunnel and vehicle sounds');
 const srv = await serve();
 const browser = await launch();
 try {
-  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', track: 'monaco', sound: 1 }, { width: 844, height: 390 });
+  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', track: 'chapman', sound: 1 }, { width: 844, height: 390 });
   // 1. the crowds of every circuit's world (not an open road: its fans have their own sound)
-  const pts = await page.evaluate(() => ['jezero', 'gozd', 'spa', 'rbring', 'suzuka', 'pikes', 'monaco'].map(id => { const W = Render.buildWorld(new Core.Track(Core.TRACKS.find(d => d.id === id)), 1); return [id, W.crowdPts ? W.crowdPts.length / 3 : 0]; }));   // (Monaco's last: the race below is there)
+  const pts = await page.evaluate(() => ['jezero', 'toskana', 'spa', 'rbring', 'lusail', 'pikes'].map(id => { const W = Render.buildWorld(new Core.Track(Core.TRACKS.find(d => d.id === id)), 1); return [id, W.crowdPts ? W.crowdPts.length / 3 : 0]; }));   // (Monaco's last: the race below is there)
   T.check('every circuit\'s world: where its crowds are (dozens of places), none on an open road', pts.every(([id, n]) => id === 'pikes' ? n === 0 : n >= 30), pts.map(p => p.join(' ')).join(', '));
 
-  // 2. a race at Monaco with the sound on: the crowd's level, the tunnel's ring inside the tunnel only
+  // 2. a race on Chapman's Peak (Monaco deleted 20. 12. 2026) with the sound on: the crowd's level, the tunnel's ring inside the tunnel only
   await page.evaluate(() => Sfx.resume());
-  await startTrack(page, 'monaco');
+  await startTrack(page, 'chapman');
   // (the autopilot also in the frames drawn between the steps, as in flags.test: without it the car had no one at the wheel there, on a
   // slow machine up to a fifth of a second a step; into the wall at the hairpin before the tunnel, it stayed there: the player's car is
   // never put back on the road)
@@ -40,7 +40,7 @@ try {
     T.check('the tunnel rings while the car is in it, and only then', inside.length >= 2 && inside.every(x => x.lv.tunnel > 0.5) && outside.every(x => x.lv.tunnel < 0.2), JSON.stringify(samples.map(x => [Math.round(x.s), +x.lv.tunnel.toFixed(2)])));
     T.check('the crowd heard near the spectators', samples.some(x => x.lv.stands > 0.2 && x.lv.standsGain > 0.02), JSON.stringify(samples.map(x => +x.lv.stands.toFixed(2))));
   }
-  // 3. the engines (the race at Monaco on autopilot, the rally car BURJA R7): its own type (a turbo four with anti-lag), the gears changed with
+  // 3. the engines (the race on Chapman's Peak on autopilot, the rally car BURJA R7): its own type (a turbo four with anti-lag), the gears changed with
   // a clack, pops on the overrun and the blow-off; the nearest rivals' engines by their cars, with the Doppler shift as they pass
   if (ready) {
     const eng = [];
@@ -55,7 +55,7 @@ try {
     last.player.bov = bo.b1 - bo.b0;
     T.check('the player\'s engine: the rally car\'s turbo four with anti-lag (its pitch with the revs), gear changes, pops and a blow-off off the throttle',
       last.player.kind === 'al4' && eng.some(e => e.player.f > 30) && last.shifts > 0 && last.player.pops > 0 && last.player.bov > 0, JSON.stringify(last.player) + ' shifts ' + last.shifts);
-    T.check('the rivals\' engines: on the nearest cars, each its own type (the rotary, i4 and v10 of the default field (its heirs), i6t, b4t, i4t, v6 by the model), the Doppler shift as they pass', eng.some(e => e.ai.filter(a => a.car).length >= 2) && [...kinds].every(k => ['i6t', 'b4t', 'i4t', 'v6', 'i4', 'al4', 'v10', 'rotary'].includes(k)) &&
+    T.check('the rivals\' engines: on the nearest cars, each its own type (i6t, b4t, i4t, v6 by the model), the Doppler shift as they pass', eng.some(e => e.ai.filter(a => a.car).length >= 2) && [...kinds].every(k => ['i6t', 'b4t', 'i4t', 'v6', 'i4', 'al4', 'v10'].includes(k)) &&
       dops.some(d => d < 0.99) && dops.some(d => d > 1.01), JSON.stringify({ kinds: [...kinds], dop: [Math.min(...dops), Math.max(...dops)] }));
     // the formula: a V10 screaming several times higher at the same share of its revs
     await page.evaluate(() => { const g = window.__game; g.resume(); g.onAction('to-title'); g.S.car = Core.MODELS.findIndex(m => m.id === 'formula'); });
@@ -187,10 +187,10 @@ try {
     T.check('a pile-up (six rivals wrecked at once): a sound at most twice in that frame, panels, glass, wheels and crunch all heard, at most 8 playing',
       most <= 2 && ['clang', 'glass', 'wheel', 'crunch'].every(heard) && R3.d1.live <= 8, `at ${R3.dist.join(', ')} m: ` + JSON.stringify(F) + ` live ${R3.d1.live}, merged +${R3.d1.merged - R3.d0.merged}, dropped +${R3.d1.dropped - R3.d0.dropped}`);
     T.check('the sounds made ahead (prep): all of it, in slices', R3.prep.left === 0 && R3.prep.slices >= 10, JSON.stringify(R3.prep));
-    // 8. the run from the police (Vršič, last: the race it starts is the police's, no rivals): the police radio's static under each line it says (the squelch opens, a bed of static, the roger
+    // 8. the run from the police (Izoard, last: the race it starts is the police's, no rivals): the police radio's static under each line it says (the squelch opens, a bed of static, the roger
     //    beep), quiet between the lines
     await page.evaluate(() => { window.__game.S.mode = 'police'; });
-    await startTrack(page, 'vrsic');
+    await startTrack(page, 'izoard');
     // (the radio speaks once the race is on: first its intro, in the game's time; on a slow machine the new world's first frames take a while
     // and the intro with them, so the race racing first, up to two minutes, then the radio's lines in real time)
     await page.waitForFunction(() => window.__game.phase === 'racing', null, { timeout: 120000, polling: 200 }).catch(() => {});

@@ -109,7 +109,7 @@ function aiRace(seed, sec) {
   const quali = new C.Race(track('jezero'), { numAI: 0, playerGrid: 1, laps: 1, phys: 'cs', seed: 3, qualiBack: 120 });
   const demo = new C.Race(track('jezero'), { numAI: 5, noPlayer: true, laps: 9, phys: 'cs', seed: 3 });
   const off = new C.Race(track('jezero'), { numAI: 3, playerGrid: 4, laps: 2, phys: 'cs', seed: 3, launch: false });
-  const vrsic = C.TRACKS.find(d => d.id === 'vrsic'), pol = vrsic ? new C.Race(track('vrsic'), { numAI: 0, playerGrid: 1, laps: 1, phys: 'cs', seed: 3, police: true }) : null;
+  const izoard = C.TRACKS.find(d => d.id === 'izoard'), pol = izoard ? new C.Race(track('izoard'), { numAI: 0, playerGrid: 1, laps: 1, phys: 'cs', seed: 3, police: true }) : null;
   check('on in a race from the grid (every car), online (the player\'s car only: the friend\'s sets off on its own phone)', has(race) && race.cars.every(c => c.lch) && has(online) && online.player.lch && !online.remotes[0].lch, '');
   check('off in a time trial, on a flying lap, in the title demo, in the run from the police and when turned off (no car with it)', !has(tt) && !has(quali) && !has(demo) && !has(off) && !(pol && has(pol)), '');
 }
@@ -145,11 +145,11 @@ function aiRace(seed, sec) {
     `winner ${fin[0] ? fin[0].finishTime.toFixed(1) : '-'} s`);
 }
 
-// the flying start with long vehicles on twisty roads (Tianmen's hairpins, Los Caracoles'): the car right ahead of the player
+// the flying start with long vehicles on twisty roads (Tianmen's hairpins, Rastro's, Los Caracoles'): the car right ahead of the player
 // placed by both vehicles' lengths, so up to the line no contact and a car's gap at least between their bumpers, the player over it in time
 {
   const orig = Math.random, out = []; let ok = true;
-  for (const mid of ['titan', 'kamen', 'predsednik']) for (const id of ['tianmen', 'caracoles']) {
+  for (const mid of ['titan', 'kamen', 'predsednik']) for (const id of ['tianmen', 'rastro', 'caracoles']) {
     Math.random = seeded(3);
     const T = track(id), M = C.MODELS.find(m => m.id === mid), r = new C.Race(T, { numAI: 12, playerGrid: 99, laps: 1, playerModel: M, assist: 2, phys: 'cs', seed: 11, difficulty: 1, flying: 3, damage: 2 });
     r.start();

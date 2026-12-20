@@ -1,5 +1,5 @@
 // Special mission 26 · Zadnji odstotek (js/missions/m26.js, the kit js/missions/kit.js) in the browser, upright (360 x 640, touch):
-// ?misija=26 on Tianmen, the VIDRA E (the STRELA EV until 14. 12. 2026); the panel (BATERIJA 3,0 %, DOMET, DO POLNILNICE, REKUPERACIJA), no timing tower, the pace notes'
+// ?misija=26 on Tianmen, the STRELA EV; the panel (BATERIJA 3,0 %, DOMET, DO POLNILNICE, REKUPERACIJA), no timing tower, the pace notes'
 // arrow hidden (driven down the road); the charger in the scene, its tag near the bottom; the mission's own driver down the road, gently (no throttle on
 // the slope, braking into the bends): done at the charger with some battery left, the regeneration having given some back. Again with
 // the throttle held: the battery empty before the charger (failed). Back to the title: the charger gone. No errors on the page.
@@ -22,7 +22,7 @@ try {
   let { ctx, page, errors } = await openGame(browser, srv.base + '/index.html?misija=26', {}, { width: 360, height: 640 }, { touch: true });
   await ready(page); await page.waitForTimeout(300);
   let s = await st(page);
-  T.check('?misija=26: Tianmen, the electric car', s.track === 'tianmen' && s.car === 'vidra', `${s.track} ${s.car}`);
+  T.check('?misija=26: Tianmen, the electric car', s.track === 'tianmen' && s.car === 'ev', `${s.track} ${s.car}`);
   T.check('the panel: BATERIJA 3,0 %, DOMET, DO POLNILNICE in km, REKUPERACIJA; no timing tower; the pace notes hidden', s.rows[0] === 'BATERIJA 3,0 %' && /^DOMET /.test(s.rows[1]) && /^DO POLNILNICE 4,\d km$/.test(s.rows[2]) && /^REKUPERACIJA \+0,00 %$/.test(s.rows[3]) && !s.tower && s.back, JSON.stringify(s.rows));
   const S = await page.evaluate(() => { const r = Missions.run; return { ch: !!r.ch && !!Render.scene.getObjectById(r.ch.g.id) }; });
   T.check('the charger in the scene', S.ch, JSON.stringify(S));

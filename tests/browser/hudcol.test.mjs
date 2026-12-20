@@ -153,10 +153,10 @@ async function both(page, name, msg, want, opt = {}) {
 }
 
 try {
-  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'low', shadows: 0, camera: 'chase', track: 'gozd', tower: 2, radio: 1, damage: 1, line: 0 }, { width: 640, height: 360 }, CTX);
+  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'low', shadows: 0, camera: 'chase', track: 'toskana', tower: 2, radio: 1, damage: 1, line: 0 }, { width: 640, height: 360 }, CTX);
 
   // 1. a race on a circuit (Bakreni gozd): the start (START!), a pit stop on the autopilot (the progress bar first under the map), the last lap
-  await startTrack(page, 'gozd');
+  await startTrack(page, 'toskana');
   await page.evaluate(() => Promise.all(['italic 800 32px ApexMenu', '700 9px ApexMenu'].map(f => document.fonts.load(f, 'AZaz09ČŠŽ'))));   // (the top left's face, as a phone draws it: the column is measured against its rows)
   await toRacing(page);
   await both(page, 'race-start', 'START!', ['h-msg']);
@@ -278,12 +278,12 @@ try {
   T.check('upright everything at once (nothing waits); on its side what does not fit above the pedals waits (the toast first)', ['race-start', 'race-pits', 'race-lastlap'].length && [pit, last].every(s => !s.port.wait.length) && [pit, last].every(s => !s.land.wait.length || s.land.wait[0] === 'toast'),
     JSON.stringify([pit, last].map(s => ({ land: s.land.wait, port: s.port.wait }))));
 
-  // 2. a time trial (Vršič): the height profile first under the map, the checkpoint's message under it
+  // 2. a time trial (Izoard): the height profile first under the map, the checkpoint's message under it
   const mode = async (id, md) => { await page.evaluate(async ([id, md]) => { const g = window.__game, wait = (ms) => new Promise(r => setTimeout(r, ms)); g.onAction('to-title'); await wait(250); g.onAction('to-track'); await wait(250);
     document.querySelector(`[data-track="${id}"]`).click(); await wait(150); const b = document.querySelector(`[data-track="${id}"] .tc-mode button[data-v="${md}"]`); if (b) { b.click(); await wait(150); } g.onAction('start');
     for (let k = 0; k < 1200 && !(g.race && g.race.track.def.id === id && g.S.mode === md); k++) await wait(100); }, [id, md]); await toRacing(page); };
   await turn(page, OR.land);
-  await mode('vrsic', 'tt');
+  await mode('izoard', 'tt');
   await page.evaluate(() => window.__game.sim(4, true));
   const tt = await both(page, 'timetrial', 'CP1 -0.42', ['h-msg'], { radio: null });
   T.check('a time trial: the height profile right under the map, the message under it', ['land', 'port'].every(k => { const c = rest(tt[k].col.map(c => c.id)); return c[0] === 'h-prof' && c[1] === 'h-msg' && tt[k].col[0].id === 'h-prof'; }), JSON.stringify(['land', 'port'].map(k => tt[k].col.map(c => c.id))));
@@ -301,12 +301,12 @@ try {
     fin.push({ k, ok: !bad.length && x.phase === 'finish' && ids.indexOf('h-ttsp') === ids.indexOf('h-msg') + 1 && ids.indexOf('h-msg') >= 0 && x.out <= 1 && x.fs >= 8 && /10:40\.000/.test(x.txt), bad, col: ids.join(), ...x });
   }
   T.check('a time trial\'s finish: the splits right under the message in the column (the map\'s width, in their box), not in the middle of the track, until the results', fin.every(f => f.ok), JSON.stringify(fin));
-  // 3. the run from the police (Vršič): the checkpoint's panel at the top, the police's radio at the bottom
-  await mode('vrsic', 'police');
+  // 3. the run from the police (Izoard): the checkpoint's panel at the top, the police's radio at the bottom
+  await mode('izoard', 'police');
   await page.evaluate(() => window.__game.sim(3, true));
-  await both(page, 'police', 'POLICIJA TE LOVI!', ['h-msg'], { radio: null, toast: 'Misija: pripelji avto do garaže na vrhu Vršiča (desno ob cesti, takoj za prelazom).' });
-  // 4. the duel in the traffic (Vršič)
-  await mode('vrsic', 'traffic');
+  await both(page, 'police', 'POLICIJA TE LOVI!', ['h-msg'], { radio: null, toast: 'Misija: pripelji avto do garaže na vrhu Izoarda (desno ob cesti, takoj za prelazom).' });
+  // 4. the duel in the traffic (Izoard)
+  await mode('izoard', 'traffic');
   await page.evaluate(() => window.__game.sim(3, true));
   await both(page, 'duel', 'DVOBOJ V PROMETU!', ['h-msg'], { radio: null });
   // 5. Pikes Peak (a time trial of its own: the class, the splits, the corner warnings)

@@ -1,4 +1,4 @@
-// The tyre marks of the last time trial runs (Ujarrás, a time trial; Rio do Rastro, deleted 14. 12. 2026, before): a run on autopilot that slides through the hairpins and is
+// The tyre marks of the last time trial runs (Rio do Rastro, a time trial): a run on autopilot that slides through the hairpins and is
 // steered onto the grass once lays its marks, the rolling ruts off the road among them; at the finish they are stored (IndexedDB, packed:
 // a few kB) and the next run on the track draws them under its own in one mesh; a race on the same road draws none and logs none; after
 // eleven runs the track keeps the newest ten; a reload of the page keeps them.
@@ -26,7 +26,7 @@ const run = (page, offAt, drawn) => page.evaluate(([offAt, drawn]) => {
   Render.scene.visible = true;
   return { finished: P.finished, time: g.race.time, laid, old };
 }, [offAt, drawn]);
-const stored = (page) => page.evaluate(() => window.__game.marksOf('ujarras'));   // (the stored runs: the list as it is once the writes before it are done)
+const stored = (page) => page.evaluate(() => window.__game.marksOf('rastro'));   // (the stored runs: the list as it is once the writes before it are done)
 // a packed run: [u32 chains] per chain [i32 x, z, y, u8 r, g, b, width, flags, u16 n] n x [i16 dx, dz, dy, u8 a0, a1]
 function chains(a) {
   const b = Buffer.from(a), N = b.readUInt32LE(0); let o = 4, off = 0, on = 0, quads = 0, ok = true;
@@ -34,8 +34,8 @@ function chains(a) {
   return { N, off, on, quads, ok: ok && o === b.length };
 }
 try {
-  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', track: 'ujarras', mode: 'tt', ghost: 0 }, { width: 480, height: 270 }, { seed: 7 });
-  await startTrack(page, 'ujarras');
+  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', track: 'rastro', mode: 'tt', ghost: 0 }, { width: 480, height: 270 }, { seed: 7 });
+  await startTrack(page, 'rastro');
   const r1 = await run(page, 40, 400);
   const s1 = await stored(page), c1 = s1.length ? chains(s1[0]) : null;
   T.check('a run of the time trial lays its marks and finishes', r1.finished && r1.laid > 300 && r1.old === 0, JSON.stringify(r1));
@@ -64,7 +64,7 @@ try {
   // browser, the reload never even reaching the server)
   await page.evaluate(() => { window.__game.pause(); const c = document.getElementById('gl'), gl = c && (c.getContext('webgl2') || c.getContext('webgl')), x = gl && gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); });
   await page.reload({ timeout: 180000, waitUntil: 'domcontentloaded' }); await page.waitForFunction(() => window.__game, null, { timeout: 180000 });
-  await startTrack(page, 'ujarras');
+  await startTrack(page, 'rastro');
   const q3 = await page.waitForFunction(() => Render.oldMarks > 0 && Render.oldMarks, null, { timeout: 30000 }).then(h => h.jsonValue()).catch(() => 0);
   const want = s11.reduce((a, u) => a + chains(u).quads, 0);
   T.check('after a reload the time trial draws the ten stored runs', q3 === want, `${q3} quads, stored ${want}`);

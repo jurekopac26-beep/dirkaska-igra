@@ -2,9 +2,9 @@
 // (hw: the half width with its pavement). From the track's data:
 //   def.roads, def.paths: Medvode's [w, gravel, ., ., [x, z, ...]], Longford's [w, [x, z], [x, z] ...] (js/world-medvode.js, js/world-longford.js)
 //   def.roads {oval, t6t8, t7, paddock, euc} and def.hwy (Riverside's old roads, the highway's two carriageways: js/world-riverside.js drape)
-//   def.bs.st (Bang Saen's streets, a deleted track's, encoded as its world's bgsDecode read them: the main ones, class 2-4, with a 2.2 m pavement each
+//   def.bs.st (Bang Saen's streets, encoded as js/world-bangsaen.js bgsDecode reads them: the main ones, class 2-4, with a 2.2 m pavement each
 //     side; drawn only out of the track: a point less than 0.6 m past the barrier is the track's own, js/world.js nrNear)
-// The other worlds' streets (Montréal's junctions …) the places tool finds in the built world: tools/ljudje/mesta.mjs.
+// The other worlds' streets (Trois-Rivières' own data, Montréal's junctions …) the places tool finds in the built world: tools/ljudje/mesta.mjs.
 'use strict';
 const A64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
 function ints(str) {   // zigzag varints, 5 bits a character (bit 5: more follows), as bgsInts

@@ -9,7 +9,7 @@
   const BY = {
     90: 'pikes',
     80: 'llogara batangas killar balea ngorongoro santoantao',
-    65: 'ghoufi luanda sakhir chapman savusavu izoard gudauri hakone lusail medeu tianmen koror portomoniz quezaltepeque buriram tuzla kanaba hiva mapileng sosnova caracoles kotor sacalobra ella chamarel zurich',
+    65: 'ghoufi luanda sakhir chapman savusavu izoard gudauri hakone lusail medeu tianmen koror portomoniz quezaltepeque buriram tuzla kanaba hiva mapileng sosnova caracoles kotor sacalobra ella chamarel',
     45: 'envalira tatev rbring spa trebevic isuna seoul montreal mombasa ujarras bikernieki isalo portobelo tapini cusco katu vaoala canaries stavrovouni',
     25: 'pikesg riohondo lombok kildare livorno sepang aguascalientes nring zandvoort pembrey krasnahorka kagerod elcastano',
     10: 'silkeborg bathurst',

@@ -27,8 +27,8 @@ check('no proga: nothing (also an empty address, other parameters only)', Q('') 
 }
 {
   const ways = [['dirka', 'race'], ['race', 'race'], ['kronometer', 'tt'], ['tt', 'tt'], ['promet', 'traffic'], ['traffic', 'traffic'], ['policija', 'police'], ['police', 'police']];
-  const got = ways.map(([w, m]) => [w, Q('?proga=vrsic&nacin=' + w).mode === m]);
-  check('the ways on Vršič: in Slovene and as the code names them', got.every(g => g[1]), got.filter(g => !g[1]).map(g => g[0]).join(', '));
+  const got = ways.map(([w, m]) => [w, Q('?proga=izoard&nacin=' + w).mode === m]);
+  check('the ways on Izoard: in Slovene and as the code names them', got.every(g => g[1]), got.filter(g => !g[1]).map(g => g[0]).join(', '));
   check('a track without ways: only its own (Bathurst a race or its time trial, every circuit has one since 23. 11. 2026, not the police; Pikes Peak a time trial or a race)', Q('?proga=bathurst&nacin=dirka').mode === 'race' && Q('?proga=bathurst&nacin=tt').mode === 'tt' && Q('?proga=bathurst&nacin=policija').bad.join() === 'nacin=policija' && Q('?proga=pikes&nacin=kronometer').mode === 'tt' && Q('?proga=pikes&nacin=policija').mode === null);
 }
 {
@@ -63,8 +63,8 @@ check('vreme: suho, dez (dež): dry, rain', Q('?proga=spa&vreme=suho').weather =
 {
   const q = Q('?proga=nikjer&nacin=letenje&t=-3&vreme=sneg&avto=letalo');
   check('what is not valid: listed as written, in order; the rest null', J(q) === J({ track: null, mode: null, t: null, weather: null, car: null, seed: null, rivals: null, lod: null, steps: null, budget: null, sparse: null, bad: ['proga=nikjer', 'nacin=letenje', 't=-3', 'vreme=sneg', 'avto=letalo'] }), J(q));
-  const all = Q('?proga=vrsic&nacin=promet&t=20&vreme=dez&avto=bizon');
-  check('all at once: ?proga=vrsic&nacin=promet&t=20&vreme=dez&avto=bizon', J(all) === J({ track: 'vrsic', mode: 'traffic', t: 20, weather: 'rain', car: 'bizon', seed: null, rivals: null, lod: null, steps: null, budget: null, sparse: null, bad: [] }), J(all));
+  const all = Q('?proga=izoard&nacin=promet&t=20&vreme=dez&avto=bizon');
+  check('all at once: ?proga=izoard&nacin=promet&t=20&vreme=dez&avto=bizon', J(all) === J({ track: 'izoard', mode: 'traffic', t: 20, weather: 'rain', car: 'bizon', seed: null, rivals: null, lod: null, steps: null, budget: null, sparse: null, bad: [] }), J(all));
 }
 
 console.log(`\n${n - bad}/${n} checks passed`);

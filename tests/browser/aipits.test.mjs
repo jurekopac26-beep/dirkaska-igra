@@ -62,8 +62,8 @@ const wrongNotes = (w, word, prev) => {
 };
 
 try {
-  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'low', shadows: 0, camera: 'chase', track: 'pembrey', damage: 2, radio: 0, fuel: 0, length: 'normal', weather: 'dry', tod: 'day', tower: 1 }, { width: 640, height: 360 }, { touch: true, seed: 11 });
-  await startTrack(page, 'pembrey');
+  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'low', shadows: 0, camera: 'chase', track: 'montreal', damage: 2, radio: 0, fuel: 0, length: 'normal', weather: 'dry', tod: 'day', tower: 1 }, { width: 640, height: 360 }, { touch: true, seed: 11 });
+  await startTrack(page, 'montreal');
   await toRacing(page);
   await page.evaluate(() => { const g = window.__game; for (let k = 0; k < 40; k++) g.sim(0.25, false, 0, 0, 1); });   // (the player waits 10 s at the start, on the brake: last)
 

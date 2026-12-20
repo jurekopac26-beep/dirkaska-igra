@@ -1,10 +1,10 @@
-// The co-driver on the real open roads (docs/sovoznik.md): Los Caracoles' run on the autopilot (Rio do Rastro's, deleted 14. 12. 2026, before), on a phone lying (the game in Slovenian; 640×360,
+// The co-driver on the real open roads (docs/sovoznik.md): Rio do Rastro's run on the autopilot, on a phone lying (the game in Slovenian; 640×360,
 // then 915×412) and upright (in English): the calls of the road (Track.paceNotes), each one's caption (#h-codrv) in the game's language as
 // Core.codrvCap writes it, shown ahead of the bend (game.js cdLead: 55-170 m) and gone after it, over nothing of the HUD (the clock's
 // block, the map, the corner sign, the buttons, the controls) and inside the screen, the corner sign where it was without the caption, with
 // the bend's grade (1-6) on it; the longest caption a call has (every note: upright in two or three lines) the same; the voice on a road
 // too (Glas in napis, the default): lying, with the sound on, every call said from the recorded sheet (js/data/sovoznik-en.js, Comm.note;
-// not by the browser's speechSynthesis), ahead of the bend by the call's length (game.js cdLead: 60-260 m), Ouninpohja's the same. The switch in the settings (Sovoznik: Izklop, Napis, Glas in napis): off, no calls
+// not by the browser's speechSynthesis), ahead of the bend by the call's length (game.js cdLead: 60-260 m), Harju's the same. The switch in the settings (Sovoznik: Izklop, Napis, Glas in napis): off, no calls
 // and no numbers on the sign; switched on during the race, the calls from there on; the captions only, a rally stage without the voice; the
 // voice on a rally stage as before. The calls themselves (and none on a circuit): tests/sovoznik.test.js.
 //   node tests/browser/sovoznik.test.mjs
@@ -74,35 +74,35 @@ try {
       const row = await page.evaluate(() => [...document.querySelectorAll('[data-set="codrv"] button')].map(b => b.dataset.v + ':' + b.textContent).join(' | '));
       T.check('the switch in the settings: Sovoznik off, the captions, the voice and the captions', row === '0:Izklop | 2:Napis | 1:Glas in napis', row);
     }
-    await startTrack(page, 'caracoles', 'tt');
+    await startTrack(page, 'rastro', 'tt');
     const r = await drive(page, lang === 'sl' ? 40 : 30, { stop: { shown: 4, nums: 2, gone: 2 } });   // (gone 2: with the voice on the clock the next call can take a caption's place, the calls in a row, docs/nestabilni-testi.md, 6)
     // (ahead of the bend: heard, by the call's length, 60-260 m, later only when the call before is still being said; the captions alone,
     // 2.4 s at the speed and 30 m, 55-170 m)
     const heard = lang === 'sl', lead = r.d.slice(1).every(d => heard ? d >= 20 && d <= 262 : d >= 40 && d <= 175), keep = r.pos.cap.every(p => r.pos.free.includes(p));
-    T.check(`${tag} Los Caracoles: the road's calls, captions in the game's language ahead of the bends and gone after them, the voice on`,
+    T.check(`${tag} Rio do Rastro: the road's calls, captions in the game's language ahead of the bends and gone after them, the voice on`,
       r.calls > 10 && r.voice && r.shown.length >= 3 && !r.wrong.length && r.gone >= 2 && lead,
       `${r.calls} calls, voice ${r.voice}, ${r.shown.length} shown to ${r.s} m (${r.shown.slice(0, 4).map(x => '"' + x + '"').join(' ')}), ${r.gone} gone, ahead ${r.d.join(' ')} m${r.wrong.length ? ', wrong: ' + r.wrong.join(', ') : ''}`);
-    if (heard) T.check(`${tag} Los Caracoles: every call said in the recorded voice (the sheet, js/data/sovoznik-en.js), none by the browser's voice`,
+    if (heard) T.check(`${tag} Rio do Rastro: every call said in the recorded voice (the sheet, js/data/sovoznik-en.js), none by the browser's voice`,
       r.rec.length >= 3 && r.rec.every(Boolean) && !r.spk.length, `${r.rec.filter(Boolean).length} of ${r.rec.length} from the sheet${r.spk.length ? ', the browser\'s voice: ' + r.spk.slice(0, 3).map(x => '"' + x + '"').join(' ') : ''}`);
-    T.check(`${tag} Los Caracoles: the caption over nothing of the HUD, inside the screen; the corner sign where it was, with the bend's grade on it`,
+    T.check(`${tag} Rio do Rastro: the caption over nothing of the HUD, inside the screen; the corner sign where it was, with the bend's grade on it`,
       !r.hits.length && !r.out.length && keep && r.pos.free.length > 0 && r.nums.length > 0 && r.nums.every(x => /^[1-6]$/.test(x)),
       `over ${r.hits.join(' ') || 'nothing'}${r.out.length ? ', outside: ' + r.out.join(', ') : ''}; the sign at ${r.pos.free.join(' ')}, with a caption ${r.pos.cap.join(' ') || '-'}; numbers ${r.nums.join(' ')}`);
     // the longest caption a call has (every note of it; Core.codrvCap, tests/sovoznik.test.js: CD_MAX2): the next two calls with its words
     const rl = await drive(page, 30, { long: LONG, stop: { long: 40 } }), big = rl.shown.filter(x => x.length >= 40);
-    T.check(`${tag} Los Caracoles: the longest caption (every note of the call; upright in more lines) over nothing of the HUD, inside the screen`,
+    T.check(`${tag} Rio do Rastro: the longest caption (every note of the call; upright in more lines) over nothing of the HUD, inside the screen`,
       big.length > 0 && !rl.wrong.length && !rl.hits.length && !rl.out.length,
       `${big.map(x => '"' + x + '"').join(' ') || 'none of ' + rl.shown.length + ' shown'} in ${rl.lines} line(s), over ${rl.hits.join(' ') || 'nothing'}${rl.out.length ? ', outside: ' + rl.out.join(', ') : ''}${rl.wrong.length ? ', wrong: ' + rl.wrong.join(', ') : ''}`);
     if (lang === 'sl') {
       // a wider phone lying (915×412), the same run on: the caption again over nothing (under the clock's block; a wide one under the sign too)
       await page.setViewportSize({ width: 915, height: 412 });
       const r2 = await drive(page, 24, { stop: { shown: 2 } });
-      T.check('915×412 (sl) Los Caracoles: the caption over nothing of the HUD, inside the screen',
+      T.check('915×412 (sl) Rio do Rastro: the caption over nothing of the HUD, inside the screen',
         r2.shown.length >= 2 && !r2.wrong.length && !r2.hits.length && !r2.out.length,
         `${r2.shown.length} shown (${r2.shown.map(x => '"' + x + '"').join(' ')}), over ${r2.hits.join(' ') || 'nothing'}${r2.out.length ? ', outside: ' + r2.out.join(', ') : ''}${r2.wrong.length ? ', wrong: ' + r2.wrong.join(', ') : ''}`);
       // a rally stage: the same voice, the same sheet
-      await startTrack(page, 'ouninpohja');
+      await startTrack(page, 'harju');
       const ro = await drive(page, 30, { stop: { shown: 2 } });
-      T.check('915×412 (sl) Ouninpohja: the calls said in the recorded voice, none by the browser\'s voice',
+      T.check('915×412 (sl) Harju: the calls said in the recorded voice, none by the browser\'s voice',
         ro.voice && ro.rec.length >= 2 && ro.rec.every(Boolean) && !ro.spk.length && !ro.wrong.length,
         `${ro.rec.filter(Boolean).length} of ${ro.rec.length} from the sheet, ahead ${ro.d.join(' ')} m${ro.spk.length ? ', the browser\'s voice: ' + ro.spk.slice(0, 3).map(x => '"' + x + '"').join(' ') : ''}${ro.wrong.length ? ', wrong: ' + ro.wrong.join(', ') : ''}`);
     }
@@ -110,7 +110,7 @@ try {
     if (lang === 'en') {
       // the switch: off on a road (no calls, no numbers on the sign), the captions alone on a rally stage, the voice there as before (the
       // stage again: Ponovi; a circuit has no co-driver: Core.codrvRoad, tests/sovoznik.test.js)
-      const v0 = await seg(page, '0'); await startTrack(page, 'caracoles', 'tt');
+      const v0 = await seg(page, '0'); await startTrack(page, 'rastro', 'tt');
       const off = await drive(page, 12);
       T.check('Sovoznik off: no calls on a road, no caption, no number on the corner sign',
         v0 === 0 && off.calls === 0 && !off.shown.length && !off.nums.length && off.pos.free.length > 0, `S.codrv ${v0}, ${off.calls} calls, ${off.shown.length} captions, numbers "${off.nums.join(' ')}", the sign shown ${off.pos.free.length}×`);
@@ -118,10 +118,10 @@ try {
       T.check('Sovoznik switched on during the race (Napis): the calls from there on, their captions and the grades on the sign',
         vm === 2 && mid.calls > 10 && !mid.voice && mid.shown.length >= 1 && !mid.wrong.length && mid.nums.length > 0,
         `S.codrv ${vm}, ${mid.calls} calls, voice ${mid.voice}, ${mid.shown.length} shown (${mid.shown.map(x => '"' + x + '"').join(' ')}), numbers ${mid.nums.join(' ') || '-'}${mid.wrong.length ? ', wrong: ' + mid.wrong.join(', ') : ''}`);
-      const v2 = await seg(page, '2'); await startTrack(page, 'ouninpohja'); const cap = await now(page);
+      const v2 = await seg(page, '2'); await startTrack(page, 'harju'); const cap = await now(page);
       const v1 = await seg(page, '1'), r0 = await page.evaluate(() => { const g = window.__game, r = g.race; g.onAction('restart'); return r !== g.race; }), voice = await now(page);
       T.check('Sovoznik Napis: a rally stage\'s calls without the voice; Glas in napis: with it, as before',
-        v2 === 2 && cap.calls > 20 && !cap.voice && v1 === 1 && r0 && voice.calls > 20 && voice.voice,
+        v2 === 2 && cap.calls > 10 && !cap.voice && v1 === 1 && r0 && voice.calls > 10 && voice.voice,   // (Harju's stage: 14 calls; Ouninpohja's had over 20)
         `Napis: ${cap.calls} calls, voice ${cap.voice}; Glas in napis (the stage again: ${r0}): ${voice.calls} calls, voice ${voice.voice}`);
       if (errors.length) T.check(`${tag}: no errors on the page after the switch`, false, errors.slice(0, 3).join(' | '));
     }

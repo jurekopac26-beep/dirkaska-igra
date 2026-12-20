@@ -57,7 +57,6 @@
   const prviFresh = (() => { try { const v = localStorage.getItem('tdgp-prvi'); return v === '0' || (v == null && !localStorage.getItem('tdgp-settings') && !localStorage.getItem('apex-garage')); } catch (_) { return false; } })();
   try { const j = JSON.parse(localStorage.getItem('tdgp-settings') || 'null'); if (j) { S = Object.assign(S, j); carIn = Number.isInteger(j.car); } } catch (_) { }
   if (S.pkFly == null) S.pkFly = 1;
-  if (!Core.TRACKS.some(d => d.id === S.track)) S.track = firstTrackId();   // (a track no longer in the game, removed 14. 12. 2026: the first one of the list)
   if (S.track === 'pikesg') S.pkRoad = 'pikesg'; else if (S.pkRoad !== 'pikesg') S.pkRoad = 'pikes';   // (Pikes Peak: the road chosen on its card, asphalt or the historic gravel)   // (Pikes Peak: the course flyover before a fresh start, on unless switched off in Nastavitve)
   // one-time move to the new recommended defaults (chase camera, far view, high drift assist) for existing players
   try { if (!localStorage.getItem('tdgp-defaults-v2')) { S.camera = 'chase'; S.zoom = 1.4; S.assist = 2; localStorage.setItem('tdgp-defaults-v2', '1'); localStorage.setItem('tdgp-settings', JSON.stringify(S)); } } catch (_) { }
@@ -267,7 +266,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   // their measured profile for it, js/data/voznja.js, else their style), always: ?voznja=1 below is the rivals' driving, not this. Not
   // the frozen tracks (CLAUDE.md, Testne proge): the test ones, those still to be chosen, and Suzuka and Medvode, frozen before they
   // carry the mark (GUMA_BREZ: drop them from it once they do): their rubber and their worlds stay on the computed line
-  const GUMA_BREZ = { suzuka: 1, medvode: 1 };
+  const GUMA_BREZ = {};   // (Suzuka and Medvode, the two frozen ones it held, were removed with the frozen tracks on 20. 12. 2026)
   const getTrack = (id) => {
     if (!trackCache.has(id)) {
       const T = new Core.Track(Core.TRACKS.find(d => d.id === id) || Core.TRACKS[0]), d = T.def;
@@ -580,8 +579,9 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     fitSegs();
     if (name !== 'none') garSoon();   // (the garage loaded in the background, js/garage.js EMB)
     if (name === 'car') carTapLay();   // (the car's tap: over it once the screen is laid out)
-    if (name === 'results') { resSave(); resPrvi(); lpRes(); resMe(); Shramba.persist(); }   // (the offer to save the profile first: the table's height with it; the browser asked once a visit to keep the saved game, js/shramba.js)
-    if (name === 'settings') profNote();
+    if (name === 'results') { resSave(); resPrvi(); lpRes(); svRes(); resMe(); Shramba.persist(); }   // (the offer to save the profile first: the table's height with it; the browser asked once a visit to keep the saved game, js/shramba.js)
+    if (name === 'settings') { profNote(); svSet(); }
+    if (name === 'title' || name === 'track') svFlush();   // (Svetovna lestvica: the queue sent when the menu opens)
     if (lpZ && (name === 'title' || name === 'track' || name === 'board')) { const z = lpZ; lpZ = null; setTimeout(() => lpOpen(z), 0); }   // (a friend's link opened in a race: now)
     const inRace = name === 'none';
     $('hud').classList.toggle('off', !(bg === 'race' && (name === 'none' || name === 'pause')));
@@ -1002,7 +1002,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     aero: 'Pritisk na cesto: več oprijema v hitrih ovinkih, a malo več zračnega upora.'
   };
   // the career's price of an upgrade, from level `from` to `to` (the levels in between too): Core.careerUpgPrice by the car's class, its
-  // price / 50 000 between x1 and x2: the standard prices up to a 50 000 EUR car (the free first car, the KUNA S, among them: no
+  // price / 50 000 between x1 and x2: the standard prices up to a 50 000 EUR car (the free first car, the PICO TURBO, among them: no
   // cheaper car's parts cost less than its), up to twice them for the dearest; each level rounded to 100 EUR
   const upgK = (id) => clamp(priceOf(id) / 50000, 1, 2);
   const upgPrice = (id, from, to) => { let s = 0; for (let l = from + 1; l <= to; l++) s += Math.round(Core.careerUpgPrice(l - 1, l) * upgK(id) / 100) * 100; return s; };
@@ -2034,10 +2034,11 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       cond: { rain: race.rain ? 1 : 0, tod: race.endu ? 'day' : S.tod, season: S.season, upg: Object.assign({}, upgOf(M.id)), setup: Object.assign({}, setupOf(id)) } });   // (how the run was driven: a challenge takes it along)
     if (j.length > GH_BYTES) return;
     Shramba.keep(ghKey(id), j);   // (a full storage: older ghosts make room for the new best)
+    return j;   // (the world leaderboard sends it with the time)
   }
   function ghSave(id, time) {   // a new personal best: store the recorded run (the old ghost goes with its record)
     const G = ghRec; ghRec = null;
-    if (G && G.done) ghWrite(id, G, time, false); else try { localStorage.removeItem(ghKey(id)); } catch (_) { }
+    if (G && G.done) return ghWrite(id, G, time, false); else try { localStorage.removeItem(ghKey(id)); } catch (_) { }
   }
   // a stored ghost ({ v, dt, n, t, car, color, stripe, lap?, q0, d }): checked and unpacked to its poses (null: not a ghost of this game)
   function ghParse(o) {
@@ -2062,7 +2063,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     ghLap = circ ? { n: 0, f: new Float32Array(GH_MAX * ch), ch, t0: 0, lap: -1, on: false } : null;
     const R0 = tt ? rec(track.def.id) : null;
     ghPlay = race.chal ? null : R0 && R0.bestTime ? ghLoad(track.def.id, R0.bestTime) : circ ? ghLoad(track.def.id, 0, true) : null;   // (a challenge: only the friend's)
-    const F = tt || circ ? ghFriend(track.def.id) : null, C = race.chal; ghFr = F && F.g.lap === !tt && (!C || (C.ghost && Math.abs(F.t - C.time) < 0.001)) ? F : null;   // (a challenge: its own ghost only, if it came with it)   // (a friend's time trial run in a time trial, a friend's lap on a circuit's flying laps)
+    const F = tt || circ ? ghFriend(track.def.id) : null, C = race.chal, D = svDuh; ghFr = !C && D && D.id === track.def.id && D.g.lap === !tt && (tt || circ) ? D : F && F.g.lap === !tt && (!C || (C.ghost && Math.abs(F.t - C.time) < 0.001)) ? F : null;   // (Race ghost: the world driver's run first)   // (a challenge: its own ghost only, if it came with it)   // (a friend's time trial run in a time trial, a friend's lap on a circuit's flying laps)
     Render.setGhost(null, true); Render.setGhostF(null, true);
   }
   /* ---------------- the tyre marks of the last time trial runs (kept in the browser's IndexedDB, tdgp-marks) ----------------
@@ -2134,7 +2135,8 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     if (G.n < 2 || (ghPlay && ghPlay.t <= t)) return;
     const f = G.f.slice(0, G.n * G.ch);
     ghPlay = { n: G.n, t, M: Core.MODELS[S.car], color: PLAYER_COLORS[colNow()], stripe: P.stripe !== false, f, ch: G.ch, lap: true };
-    ghWrite(track.def.id, { n: G.n, f, ch: G.ch }, t, true);
+    const j = ghWrite(track.def.id, { n: G.n, f, ch: G.ch }, t, true);
+    if (race.quali && j) race.svLap = { t, j };   // (qualifying's lap, alone: for the world leaderboard, finishQuali)
   }
   const _gp = { M: null, color: 0, stripe: true, x: 0, y: 0, z: 0, h: 0, d: 0, p: 0, r: 0, tl: 0, op: 1 }, _gpF = Object.assign({ tag: '' }, _gp);
   function ghAt(G, alpha, g) {   // the ghost G where its run was at this moment of the race clock (a circuit's lap: of the lap clock), into g; null while it is not on
@@ -2314,9 +2316,10 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     const d = isObj(o) && o.app === 'apex-racing' && o.kind === 'challenge' && o.v === 1 ? Core.TRACKS.find(x => x.id === o.track) : null;
     if (!d || !posNum(o.time)) return null;
     const g = o.ghost != null ? ghParse(o.ghost) : null; if (o.ghost != null && (!g || Math.abs(g.t - o.time) > 0.001)) return null;   // (its ghost, if one came with it: the same run)
-    const lap = o.lap === 1; if (lap ? d.open || d.timeTrial : !ownTT(d)) return null;   // (a lap on a circuit, a time trial's run where there is one)
+    const lap = o.lap === 1; if (lap ? d.open || d.timeTrial : !ownTT(d) && !lapTT(d)) return null;   // (a lap on a circuit, a time trial's run where there is one: a road's, or a circuit's own (lapTT))
+    const laps = !lap && !ownTT(d) ? (Number.isInteger(o.laps) && o.laps >= 1 && o.laps <= 99 ? o.laps : d.laps || LAPS) : 0;   // (a circuit's time trial: its laps, as the friend drove them)
     const c = isObj(o.cond) ? o.cond : {}, v = (x) => x === 0 || x === 1 || x === 2 ? x : 1, st = isObj(c.setup) ? c.setup : {};
-    return { name: cleanName(o.name) || tr('Prijatelj'), time: o.time, track: d.id, lap, car: modelById(o.car).id, color: colFix(o.color), ghost: !!g, nm: !lap && Array.isArray(o.marks) ? Math.min(o.marks.length, MK_RUNS) : 0,   // (nm: how many runs' tyre marks came with it)
+    return { name: cleanName(o.name) || tr('Prijatelj'), time: o.time, track: d.id, lap, laps, car: modelById(o.car).id, color: colFix(o.color), ghost: !!g, nm: !lap && Array.isArray(o.marks) ? Math.min(o.marks.length, MK_RUNS) : 0,   // (nm: how many runs' tyre marks came with it)
       cond: { rain: c.rain === 1 ? 1 : 0, tod: CHAL_TOD[c.tod] ? c.tod : 'day', season: CHAL_SEASON[c.season] ? c.season : 'summer', upg: upgNorm(isObj(c.upg) ? c.upg : null), setup: { wing: v(st.wing), gear: v(st.gear) } } };
   }
   function chalLoad() { let o = null; try { o = JSON.parse(localStorage.getItem(CHAL_KEY) || 'null'); } catch (_) { } chal = chalOf(o); chalBtn(); }
@@ -2387,8 +2390,8 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   }
   function chalShare(id) {   // the player's best run of this track (its stored ghost: how it was driven goes with it) as a challenge
     const G = ghOwn(id); if (!G) { toast(tr('Na tej progi še nimaš duha (odpelji kronometer ali leteči krog).'), 3200); return; }
-    const o = G.ghost, c = isObj(o.cond) ? o.cond : {};
-    return (o.lap === 1 ? Promise.resolve([]) : mkShare(id, c.season)).then(marks => chalLink({ app: 'apex-racing', kind: 'challenge', v: 1, track: id, name: S.name, time: G.time, lap: o.lap === 1 ? 1 : 0, car: o.car, color: o.color, cond: c, ghost: o, marks },
+    const o = G.ghost, c = isObj(o.cond) ? o.cond : {}, d0 = Core.TRACKS.find(d => d.id === id);   // (a circuit's time trial (lapTT): its laps go with it)
+    return (o.lap === 1 ? Promise.resolve([]) : mkShare(id, c.season)).then(marks => chalLink({ app: 'apex-racing', kind: 'challenge', v: 1, track: id, name: S.name, time: G.time, lap: o.lap === 1 ? 1 : 0, laps: o.lap !== 1 && lapTT(d0) ? lapsOf(d0) : undefined, car: o.car, color: o.color, cond: c, ghost: o, marks },
       tr('Izziv · {0} · {1}', Lang.of(Core.TRACKS.find(d => d.id === id), 'name'), fmt(G.time))));
   }
   function chalReply() {   // the challenge's run back to the friend: the player's run in the same car and conditions
@@ -2396,7 +2399,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     const e = ghEncode(C.mine); if (!e) return;
     const ghost = { v: GH_V, dt: GH_DT, n: C.mine.n, t: C.mine.t, car: C.car, color: C.color, stripe: true, lap: C.lap ? 1 : undefined, ch: C.mine.ch > GH_CH ? C.mine.ch : undefined, q0: e.q0, d: e.d, cond: C.cond };
     const title = tr('Izziv · {0} · {1}', Lang.of(track.def, 'name'), fmt(C.mine.t));
-    return (C.lap ? Promise.resolve([]) : mkShare(C.track, C.cond.season)).then(marks => chalLink({ app: 'apex-racing', kind: 'challenge', v: 1, track: C.track, name: S.name, time: C.mine.t, lap: C.lap ? 1 : 0, car: C.car, color: C.color, cond: C.cond, ghost, marks }, title));   // (the player's tyre marks back too, as many as fit)
+    return (C.lap ? Promise.resolve([]) : mkShare(C.track, C.cond.season)).then(marks => chalLink({ app: 'apex-racing', kind: 'challenge', v: 1, track: C.track, name: S.name, time: C.mine.t, lap: C.lap ? 1 : 0, laps: C.laps || undefined, car: C.car, color: C.color, cond: C.cond, ghost, marks }, title));   // (the player's tyre marks back too, as many as fit)
   }
 
   /* ---------------- the friends' leaderboard (Lestvica prijateljev: js/lestvica.js, docs/lestvica-prijateljev.md) ----------------
@@ -2461,6 +2464,164 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
         rs.map((r, i) => '<tr class="' + (r.me ? 'me' : '') + '"><td>' + (i + 1) + '</td><td class="nm">' + esc(r.name) + '</td><td class="nm">' + esc(lpCar(r.car) || '–') + '</td><td>' + fmt(r.ms / 1000, true) + '</td><td>' + (i ? sgn((r.ms - first) / 1000) : '') + '</td><td>' + lpDate(r.day) + '</td></tr>').join('') + '</tbody></table>'
       : '<p class="desc small">' + tr(nf ? 'Prijatelji na tej progi še nimajo časov.' : 'Na lestvici še ni prijateljev. Pošlji jim svoje čase: ko ti pošljejo svoje, jih vidiš tukaj.') + '</p>') +
       '<div class="btns horiz gh-btns"><button class="btn mini" data-act="lp-send">' + tr('Pošlji svoje čase') + '</button>' + (nf ? '<button class="btn mini" data-act="lp-list">' + tr('Prijatelji ({0})', nf) + '</button>' : '') + '</div></div>';
+  }
+  /* ---------------- the world leaderboard (Svetovna lestvica, docs/svetovna-lestvica.md, »V igri«): js/svet.js sends a new best time trial
+     and reads the world's tables (nothing waits in a race); here only its places: the results line, the Leaderboard's World, Settings, the
+     menu's World (G.world). Without the server's address (Svet.CFG.url, set once the server is up) none of it shows ---------------- */
+  const SV = LPX && typeof Svet !== 'undefined' ? Svet : null;
+  const svOk = () => !!SV && SV.avail();
+  const svKey = (id) => { const k = recKey(id), I = lpTable().get(k); return I && (I.kind === 'tt' || I.kind === 'lap') ? k : null; };   // (a time trial's key or a circuit's lap)
+  const svPolicy = () => (Lang.cur === 'en' ? 'privacy.html' : 'zasebnost.html') + '#svetovna-lestvica';
+  const svAt = (at) => new Date(at).toLocaleTimeString(Lang.locale, { hour: '2-digit', minute: '2-digit' });
+  const svName = (r) => r.ime == null ? tr('Voznik #{0}', r.oznaka || '?') : r.ime;
+  let svDuh = null;   // Race ghost: { id (the track), name, t, g } the world driver's run downloaded, for this sitting only (svGhost)
+  const svW = new Map();   // key -> { b, p, at } the menu's last look (the board and the player's place), read again after a minute
+  if (SV) {
+    SV.config({ on: (what) => { if (what === 'state' && screen === 'settings') svSet(); if (what === 'flush') svFlushed(); } });
+    window.addEventListener('online', () => { if (SV.on()) SV.flush(); });
+  }
+  const svFlush = () => { if (SV && SV.on()) SV.flush(); };
+  // a new best time trial (ttFinish) or a new best lap of a qualifying (finishQuali: alone on the circuit, the lap over at the line, so the
+  // record's finish is the lap's end and its start the lap's time before): its fields, the record of its input (js/vnos.js) and its ghost into
+  // the queue, then sent; race.sv the state for the results line ('q' waiting, 'ok', 'later', 'ime', 'drop'; null: not one for the world)
+  function svSend(id, time, ghost, lap) {
+    if (!svOk() || !SV.on() || typeof ghost !== 'string' || typeof Vnos === 'undefined') return;
+    const R = Vnos.out(race), k = svKey(id), P = race.player, I = k && lpTable().get(k);
+    if (!k || !R || !R.ok || R.kind !== (lap ? 'quali' : 'tt') || I.kind !== (lap ? 'lap' : 'tt') || R.fs == null || !(R.n >= R.fs)) return;
+    const M = Core.MODELS[S.car], t = Math.round(time * 1000), s1 = R.fs, s0 = s1 - Math.round(t * 0.12);
+    if (!(s0 >= 0)) return;
+    const f = { kljuc: k, avto: M.id, nad: upgNorm(upgOf(M.id)), pomoc: S.assist | 0, t, zig: { igra: R.stamp.game, jedro: R.stamp.core }, eng: R.eng,
+      vmes: lap ? [] : P.splits.slice(0, track.cpS.length).map(x => Math.round(x * 1000)), n: R.n, s0, s1, fs: s1 };
+    let rj; try { rj = JSON.stringify(R); } catch (_) { return; }
+    const rc = race; rc.sv = { k, st: 'q', at: 0, n: 0 };
+    SV.add(f, rj, ghost).then(ok => { if (!ok) { rc.sv = null; return null; } return SV.flush(); }).then(out => {
+      const e = Array.isArray(out) && out.find(x => x.k === k); if (!e || !rc.sv) return;
+      rc.sv.st = e.r;
+      if (e.r === 'ok') return SV.place(k).then(p => { if (p && p.j && !p.old && rc.sv) { rc.sv.at = p.j.mesto || 0; rc.sv.n = p.j.skupaj || 0; } });
+    }).catch(() => { }).then(() => { if (race === rc && screen === 'results') svRes(); });
+  }
+  function svFlushed() { if (screen === 'results') svRes(); if (screen === 'settings') svSet(); }
+  function svRes() {   // the results: the world's line (the run sent, waiting for the check; waiting for the network; not joined yet)
+    const ln = $('res-svt'); if (!ln) return; ln.classList.add('off');
+    if (!svOk() || !race || !track || school || (mp && mp.race) || race.chal || !(race.timeTrial || race.quali) || !svKey(track.def.id) || !race.sv && SV.state().on !== null) return;
+    const V = race.sv, Q = V ? SV.queue().find(e => e.k === V.k) : null;
+    let t;
+    if (!V) t = tr('Svet: tvoji časi so lahko na svetovni lestvici (Nastavitve).');
+    else if (V.st === 'ok') t = V.at ? tr('Svet: #{0} od {1} (čaka na preverjanje).', Lang.thou(V.at), Lang.thou(V.n)) : tr('Svet: čas je poslan (čaka na preverjanje).');
+    else if (V.st === 'ime' || (Q && Q.why === 'ime')) t = tr('Svet: vpiši vzdevek za svetovno lestvico v Nastavitvah, potem čas odide.');
+    else if (V.st === 'drop') t = tr('Svet: strežnik tega časa ni sprejel.');
+    else if (V.st === 'later' && navigator.onLine === false) t = tr('Svet: ni povezave; čas odide, ko bo.');
+    else if (V.st === 'later') t = tr('Svetovna lestvica trenutno ni na voljo; čas počaka in odide pozneje.');
+    else t = tr('Svet: pošiljam čas …');
+    ln.textContent = t; ln.classList.remove('off');
+  }
+  function svJoin(asked) {   // the consent (asked: the menu's World tab showed it), then the nickname the server keeps (the friends' one when it is not the default)
+    if (!svOk()) { toast(tr('Svetovna lestvica trenutno ni na voljo.'), 3000); return false; }
+    if (!asked && !confirm(tr('Tvoj vzdevek, časi in posnetki voženj gredo na naš strežnik v EU, na javno svetovno lestvico. Vpiši vzdevek, ne pravega imena. Izbris je v Nastavitvah. Pod 15 let vprašaj starše.'))) return false;
+    SV.join();
+    if (lpDefName(S.name) || !cleanName(S.name)) { toast(tr('Vpiši vzdevek za svetovno lestvico v Nastavitvah.'), 3200); onAction('to-settings'); const el = $('set-svet'); if (el) el.open = true; }
+    else svNick(S.name);
+    return true;
+  }
+  async function svNick(n) {
+    const r = await SV.nick(n);
+    if (r.ok) { toast(r.skrit ? tr('Vzdevek je shranjen, a skrit, dokler ga ne pregledamo.') : tr('Vzdevek na svetovni lestvici: {0}', r.ime), 3000); svFlush(); }
+    else toast(r.why === 'mreza' || r.st >= 500 || r.st === 429 ? tr('Svetovna lestvica trenutno ni na voljo.') : tr('Ta vzdevek ni dovoljen.'), 3200);
+    if (screen === 'settings') svSet();
+    return r;
+  }
+  async function svErase() {
+    if (!confirm(tr('Izbrišem tvoj vzdevek, čase in posnetke s svetovne lestvice? Tega ni mogoče razveljaviti.'))) return false;
+    const ok = await SV.erase();
+    toast(ok ? tr('Tvoji podatki so izbrisani s svetovne lestvice.') : tr('Svetovna lestvica trenutno ni na voljo.'), 3200);
+    svW.clear(); if (screen === 'settings') svSet();
+    return ok;
+  }
+  async function svReport(id, name) {
+    if (!id || !confirm(tr('Prijavim vzdevek {0} kot žaljiv ali neprimeren?', name || '?'))) return false;
+    const ok = await SV.report(id);
+    toast(ok ? tr('Prijava je poslana. Hvala.') : tr('Svetovna lestvica trenutno ni na voljo.'), 3000);
+    return ok;
+  }
+  // Race ghost: a driver's run of the world's top 100 (GET /v1/duh) as the friend's ghost of this run only (svDuh, not kept: a friend's shared
+  // ghost stays), then the run started the way the key is driven (a time trial; a circuit: its flying laps, qualifying's when it is on)
+  async function svGhost(k, id, name) {
+    const I = k && lpTable().get(k), d = I && Core.TRACKS.find(x => x.id === I.id); if (!d || !id || !svOk()) return false;
+    toast(tr('Nalagam duha …'), 1500);
+    const o = await SV.ghost(k, id), g = o ? ghParse(o) : null;
+    if (!g || g.lap !== (I.kind === 'lap')) { toast(tr('Duha tega voznika ni mogoče naložiti.'), 3000); return false; }
+    if (screen !== 'board') return false;   // (the player went on meanwhile)
+    svDuh = { id: d.id, name: cleanName(name) || tr('Voznik'), t: g.t, g };
+    S.track = d.id; if (d.modes) S.mode = I.mode; save(); refreshSegs();
+    toast(tr(g.lap ? 'Duh voznika {0} ({1}): dirkaj proti njemu na letečem krogu.' : 'Duh voznika {0} ({1}): dirkaj proti njemu v kronometru.', svDuh.name, fmt(g.t)), 4200);
+    onAction('start');
+    return true;
+  }
+  function svHide(k, id, name) {   // Hide driver: on this device only (the server keeps the row; Prijavi is for a bad nickname)
+    if (!id || !confirm(tr('Skrijem voznika {0} na svetovni lestvici na tej napravi?', name || '?'))) return false;
+    SV.hide(id, true); svBox(k); return true;
+  }
+  function svUnhide(k) { const H = SV.hidden(); for (const id of H) SV.hide(id, false); svBox(k); return H.length; }
+  function svBox(k) {   // the Leaderboard's World box drawn again from what is kept (the menu's World too)
+    const el = $('sv-box'), I = k && lpTable().get(k), d = I && Core.TRACKS.find(x => x.id === I.id), W = svW.get(k);
+    if (el && d && el.dataset.k === k) el.innerHTML = svBoxIn(d, W ? W.b : SV.kept(k), W ? W.p : SV.keptPlace(k), false);
+    if (menuOn && typeof Menu !== 'undefined') Menu.refresh();
+  }
+  function svSet() {   // Settings → Svetovna lestvica: joined or not, the nickname, the player's id, what waits, Izbriši moje podatke, Pravilnik o zasebnosti
+    const box = $('set-svet'), b = $('svet-body'); if (!box || !b) return;
+    box.classList.toggle('off', !svOk()); if (!svOk()) return;
+    const T = SV.state(), n = SV.queue().length;
+    b.innerHTML = '<div class="set-note">' + tr('Na svetovni lestvici so najboljši časi kronometrov in kvalifikacijskih krogov vseh igralcev. Brez pridružitve igra ničesar ne pošlje.') + '</div>' +
+      '<div class="row"><span class="rlbl">' + tr('Sodelujem') + '</span><button class="btn mini" data-act="' + (T.on ? 'sv-leave' : 'sv-join') + '">' + tr(T.on ? 'Izstopi' : 'Pridruži se') + '</button></div>' +
+      (T.on ? '<div class="row"><span class="rlbl">' + tr('Vzdevek') + '</span><input id="sv-nick" type="text" maxlength="16" autocomplete="off" value="' + esc(T.ime || (lpDefName(S.name) ? '' : S.name)) + '"><button class="btn mini" data-act="sv-nick">' + tr('Shrani') + '</button></div>' : '') +
+      (T.id ? '<div class="set-note">' + tr('Id igralca: {0}', T.id) + (T.skrit ? ' · ' + tr('vzdevek je skrit do pregleda') : '') + '</div>' : '') +
+      (n ? '<div class="set-note">' + tr('Časi, ki čakajo na pošiljanje: {0}', n) + '</div>' : '') +
+      (T.ban ? '<div class="set-note">' + tr('Pošiljanje časov ti je onemogočeno.') + '</div>' : '') +
+      '<div class="row">' + (T.id ? '<button class="btn mini" data-act="sv-erase">' + tr('Izbriši moje podatke na svetovni lestvici') + '</button>' : '') +
+      '<a class="btn mini" href="' + svPolicy() + '" target="_blank" rel="noopener">' + tr('Pravilnik o zasebnosti') + '</a></div>';
+  }
+  // the Leaderboard's World of a track: the kept table at once, the server's when it comes (the box filled again where it still shows)
+  function svBoardHTML(d) {
+    if (!svOk()) return '';
+    const k = svKey(d.id); if (!k) return '';
+    setTimeout(() => { Promise.all([SV.board(k, 0, 100), SV.place(k)]).then(([b, p]) => { svW.set(k, { b, p, t: Date.now() }); const el = $('sv-box'); if (el && el.dataset.k === k) el.innerHTML = svBoxIn(d, b, p, false); }).catch(() => { }); }, 0);
+    return '<div class="lp-box" id="sv-box" data-k="' + k + '">' + svBoxIn(d, SV.kept(k), SV.keptPlace(k), true) + '</div>';
+  }
+  // a row: Duh (Race ghost: the driver's run, while among the first 100), Skrij (Hide driver: on this device), Prijavi (the nickname reported);
+  // the drivers hidden here are left out (their places stay as the server's), Pokaži skrite brings them back
+  function svBoxIn(d, b, p, first) {
+    const T = SV.state(), J = b && b.j, H = new Set(SV.hidden()), all = J && Array.isArray(J.vrstice) ? J.vrstice : [], rows = all.filter(r => !H.has(r.id)), nh = all.length - rows.length, k = svKey(d.id) || '';
+    let h = '<p class="ltab-h">' + tr('Svet · {0}', esc(Lang.of(d, 'name'))) + condTxt(d) + '</p>';
+    if (!J) h += '<p class="desc small">' + (first ? tr('Nalagam …') : tr('Svetovna lestvica trenutno ni na voljo.')) + '</p>';
+    else if (!rows.length && !nh) h += '<p class="desc small">' + tr('Na tej lestvici še ni časov.') + '</p>';
+    else {
+      const first0 = all[0].ms, mine = rows.some(r => r.id === T.id), P = p && p.j, bt = (act, r, t) => '<button class="btn mini" data-act="' + act + '" data-k="' + esc(k) + '" data-id="' + esc(r.id) + '" data-nm="' + esc(svName(r)) + '">' + tr(t) + '</button>';
+      h += '<table class="ltab lp sv"><thead><tr><th>#</th><th>' + tr('Voznik') + '</th><th>' + tr('Avto') + '</th><th>' + tr('Čas') + '</th><th>' + tr('Zaostanek') + '</th><th></th></tr></thead><tbody>' +
+        rows.map(r => '<tr class="' + (r.id === T.id ? 'me' : '') + '"><td>' + r.mesto + '</td><td class="nm">' + esc(svName(r)) + '</td><td class="nm">' + esc(lpCar(r.avto) || '–') + '</td><td>' + (r.priblizno ? '≈' : '') + fmt(r.ms / 1000, true) + '</td><td>' + (r.mesto > 1 ? sgn((r.ms - first0) / 1000) : '') + '</td><td>' +
+          (r.duh && r.id !== T.id ? bt('sv-ghost', r, 'Duh') : '') + (r.id !== T.id ? bt('sv-hide', r, 'Skrij') : '') + (r.id !== T.id && r.ime != null ? bt('sv-report', r, 'Prijavi') : '') + '</td></tr>').join('') +
+        (!mine && P && P.mesto ? '<tr class="me"><td>' + P.mesto + '</td><td class="nm">' + esc(T.ime || S.name) + '</td><td></td><td>' + fmt(P.ms / 1000, true) + '</td><td>' + sgn((P.ms - first0) / 1000) + '</td><td></td></tr>' : '') + '</tbody></table>' +
+        '<p class="desc small">' + tr('{0} voznikov na lestvici.', Lang.thou(J.skupaj || all.length)) + '</p>';
+    }
+    if (J && nh) h += '<div class="btns horiz gh-btns"><button class="btn mini" data-act="sv-unhide" data-k="' + esc(k) + '">' + tr('Pokaži skrite voznike ({0})', nh) + '</button></div>';
+    if (J && b.old) h += '<p class="desc small">' + tr('Stanje ob {0}.', svAt(b.at)) + '</p>';
+    if (!T.on) h += '<div class="btns horiz gh-btns"><button class="btn mini" data-act="sv-join">' + tr('Pridruži se') + '</button></div>';
+    return h;
+  }
+  // the menu's World of a track in the way it is driven now (G.world): { on (joined), rows: [{ at, name, car, time, me }] (the top n), me: { at,
+  // n } the player's place, n (all on it), old ('14.32': the table kept, the server not reached), na (not available, nothing kept), wait
+  // (the first look, nothing kept yet) }; null without the world leaderboard. The server is asked once a minute a key, then Menu.refresh()
+  function svWorld(d0, n) {
+    if (!svOk() || !d0) return null;
+    const d = pkRoadDef(d0), k = svKey(d.id); if (!k) return null;
+    const T = SV.state(); let W = svW.get(k);
+    if (!W || Date.now() - W.t > 60e3) {
+      if (!W) { W = { b: SV.kept(k), p: SV.keptPlace(k), t: 0 }; svW.set(k, W); }
+      if (!W.busy) { W.busy = true; Promise.all([SV.board(k, 0, 100), SV.place(k)]).then(([b, p]) => { svW.set(k, { b, p, t: Date.now() }); if (menuOn && typeof Menu !== 'undefined') Menu.refresh(); }).catch(() => { W.busy = false; }); }
+    }
+    const H = new Set(SV.hidden()), J = W.b && W.b.j, rows = J && Array.isArray(J.vrstice) ? J.vrstice.filter(r => !H.has(r.id)) : [], P = W.p && W.p.j;
+    const me = P && P.mesto ? { at: P.mesto, n: P.skupaj || 0 } : null;
+    return { on: T.on === true, asked: T.on !== null, wait: !J && !W.t, na: !J && !!W.t, old: J && W.b.old ? svAt(W.b.at) : '', n: J ? J.skupaj || rows.length : 0, me,
+      rows: rows.slice(0, n || 5).map(r => ({ at: r.mesto, name: svName(r), car: lpCar(r.avto), time: (r.priblizno ? '≈' : '') + fmt(r.ms / 1000), me: !!T.id && r.id === T.id })) };
   }
   function lpListHTML() {   // the Leaderboard's Prijatelji: each friend (the nickname, the times, the last link), Odstrani
     const S0 = lpS(), nm = LPX.names(S0), ids = Object.keys(S0.friends).sort((a, b) => S0.friends[b].got - S0.friends[a].got);
@@ -2598,6 +2759,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     Q.lap = race.player.lapTimes[0] > 0 ? race.player.lapTimes[0] : Infinity;
     Q.hadRec = !!R0.bestLap;   // (Ocena, js/ocena.js)
     Q.newRec = Q.lap < Infinity && (!R0.bestLap || Q.lap < R0.bestLap); if (Q.newRec) { R0.bestLap = Q.lap; saveRecords(); }
+    const L = race.svLap; if (Q.newRec && L && Math.abs(L.t - Q.lap) < 1e-6) try { svSend(track.def.id, Q.lap, L.j, true); } catch (_) { }   // (the world leaderboard: a new best lap with its ghost)
     Q.wait = true;
     if (qsimStep(Q, 30)) qualiShow(); else showMsg(tr('ČASI TEKMECEV …'), 'gold', 60);
   }
@@ -2627,7 +2789,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     if (typeof Najboljse !== 'undefined') Najboljse.pusti();   // (a time trial over the finish: among Najboljše vožnje when valid, js/najboljse.js)
     if (repro) repro.R = Core.rng((repro.seed * 2731 + 19) >>> 0);   // (the test mode: this race's draws from its seed, from the start)
     const ch = mode === 'chal' && chal && chal.track === track.def.id && !(mp && mp.race) ? chal : null;   // a friend's challenge: alone, with the friend's car and conditions
-    const md0 = mp && mp.race ? 'race' : modeSet(track.def), md = md0 === 'tt' && lapTT(track.def) && (champRun || MS.cur || inCareer() || school || nv || mode === 'chal' || mode === 'quali') ? 'race' : md0;   // (a circuit's time trial: a quick run of its own only; a championship, the career, a mission, a challenge: its race as ever)
+    const md0 = mp && mp.race ? 'race' : modeSet(track.def), md = md0 === 'tt' && lapTT(track.def) && (champRun || MS.cur || inCareer() || school || nv || (mode === 'chal' && !(ch && ch.laps)) || mode === 'quali') ? 'race' : md0;   // (a circuit's time trial: a quick run of its own only, or a friend's challenge of one (ch.laps); a championship, the career, a mission, a flying lap's challenge: its race as ever)
     const on = mp && mp.race, tt = !on && (track.def.modes || lapTT(track.def) ? md === 'tt' : !!track.def.timeTrial), M = ch ? modelById(ch.car) : nv ? modelById('medved') : Core.MODELS[S.car];   // (online: always the race; NEW VERSION · TEST 1: the new map starts in the MEDVED 4x4)
     const duel = md === 'traffic', chase = md === 'police';
     const cd = !on && champRun ? champDef() : null, cr = cd && !champDone() && cd.tracks[champ.rounds.length] === track.def.id ? champ.rounds.length : -1;   // a championship round (its index), or -1
@@ -2666,7 +2828,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       race.nv = true;
     } else race = new Core.Race(track, Object.assign(mine, {   // time trial: alone on the start line, one run to the finish; qualifying: alone, one flying lap
       numAI: solo ? 0 : nAI, numSet: !solo && pick >= 0 || undefined, playerGrid: solo || chase ? 1 : duel ? 2 : Q ? Q.res.grid : PLAYER_GRID, aiOrder: Q ? Q.res.order : undefined, qualiBack: quali ? qual.back : lapRun ? track.qualiBack() : 0,
-      laps: solo && !(tt && lapTT(track.def)) ? 1 : cr >= 0 && cd.laps ? cd.laps : lapsOf(track.def),   // (a circuit's time trial: the quick race's laps)
+      laps: ch && ch.laps ? ch.laps : solo && !(tt && lapTT(track.def)) ? 1 : cr >= 0 && cd.laps ? cd.laps : lapsOf(track.def),   // (a circuit's time trial: the quick race's laps)
       fuel: !solo && !!S.fuel, damage: +S.damage, phys: physOf(), rain: W.rain, weather: quali || ch ? null : W.wx, tyres: !tt && !!track.def.pit, compounds: true, playerCmp: S.cmp, playerName: S.name, strat: !solo && LEN_K[S.length] > 1, flags: !solo, winter: (ch ? ch.cond.season : S.season) === 'winter', champ: cr >= 0, tt,   // (strat: a long or an endurance race, the rivals' strategies and the wear by the race's length, Core STRAT)
       traffic: duel, police: chase, flying: flyGo && !Q ? FLY_T : 0, chars: !solo, slip: !solo && (+S.slip === 2 ? 2 : !!S.slip), faults: !solo && !!S.faults, radio: !solo && !school && !!S.radio, rival: !solo && inCareer() && career.rival ? career.rival.k : undefined,
       tyreRule: TYRE_RULE, tyreCold: TYRE_COLD, wheelRule: solo || chase ? undefined : WHEEL_RULE,   // (a race only: not a time trial, qualifying, a challenge or the run from the police, whose records an ended run must not touch)
@@ -2848,7 +3010,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     const lap = LT && laps.length ? Math.min(...laps) : 0, lapPB = lap > 0 && (!R0.bestLap || lap < R0.bestLap); if (lapPB) R0.bestLap = lap;
     const prev = R0.bestTime > 0 ? R0.bestTime : 0, prevSplits = Array.isArray(R0.bestSplits) ? R0.bestSplits.slice() : null;
     const newPB = !prev || time < prev;
-    if (newPB) { R0.bestTime = time; R0.bestSplits = splits.slice(); ghSave(track.def.id, time); } else ghRec = null;
+    if (newPB) { R0.bestTime = time; R0.bestSplits = splits.slice(); const gj = ghSave(track.def.id, time); try { svSend(track.def.id, time, gj); } catch (_) { } } else ghRec = null;   // (Svetovna lestvica: the new best to the world)
     mkSave();
     const M = Core.MODELS[S.car], date = Date.now();
     const entry = { name: S.name, car: M.name, carId: M.id, time, splits, date, upg: Object.assign({}, upgOf(M.id)) };
@@ -2968,10 +3130,11 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
         (F ? '<p class="desc small">' + tr('Duh prijatelja: {0} · {1}', esc(F.name), fmt(F.t, true)) + '</p>' : '') +
         '<div class="btns horiz gh-btns">' + (F ? '<button class="btn mini" data-act="gh-del">' + tr('Izbriši prijateljevega') + '</button>' : '') + '<button class="btn mini" data-act="gh-import">' + tr('Uvozi duha') + '</button></div></div>'; }
     h += lpBoardHTML(d);   // (the friends' times on it: Lestvica prijateljev)
+    h += svBoardHTML(d);   // (the world's: Svetovna lestvica)
     $('board-body').innerHTML = h; $('board-body').scrollTop = 0;
   }
   // Dosežki (from the title): the player's numbers, then every achievement (unlocked: the date; the counting ones: how far)
-  /* ---------------- the driving school (Šola vožnje): four lessons with medals, all in the SOKOL R (the KAZE RS's heir since 14. 12. 2026; stock, standard set-up, dry), the
+  /* ---------------- the driving school (Šola vožnje): four lessons with medals, all in the KAZE RS (stock, standard set-up, dry), the
      best of each kept per physics (tdgp-school). Start: from the lights out to 100 m (the throttle before they go out: a jump start);
      braking: from a standing start down the Styria circuit's straight, stop as near the STOP line as you can, not over it (past the 100 m
      board at 120 km/h at least); the racing line: a lap of Štajerska on the line the helper draws (the share of the lap within 1.5 m of
@@ -2981,7 +3144,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
      9. 11. 2026 (a test track: NEUPORABNO; the session's choice, the user's question avtosola-proga on the page Odločitve). The
      medals of the start and of the drift and the line's time limit: against the autopilot's own run of the lesson in the same car and
      physics (a quick simulation) ---------------- */
-  const SCHOOL_CAR = 'sokol', SCHOOL_DRIFT_T = 40, BRAKE_S0 = 4000, BRAKE_RUN = 400, DRIFT_S0 = 2300;
+  const SCHOOL_CAR = 'kaze', SCHOOL_DRIFT_T = 40, BRAKE_S0 = 4000, BRAKE_RUN = 400, DRIFT_S0 = 2300;
   const SCHOOL = [
     { id: 'start', track: 'rbring', name: 'Štart', goal: 'Ko ugasnejo luči, čim hitreje prevozi 100 m. Plin pritisni šele, ko ugasnejo: prej je prehiter štart.' },
     { id: 'brake', track: 'rbring', name: 'Zaviranje do oznake', goal: 'Pospeši po ravnini in se ustavi čim bližje črti STOP, a ne čeznjo. Mimo table 100 m pelji vsaj 120 km/h.' },
@@ -3313,21 +3476,18 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   // KAZE 189.19, PICO 186.12); wet (a third less grip, brakes 30 % weaker: docs/dez-sneg.md) FORMULA ORKAN 200.35, STRELA EV 212.92,
   // STREGA MR 227.45, LEV S 222.46 (Time Attack 1's set on the retired model at index 5: 184.58 in the dry, 222.46 in the rain).
   // In winter (the cold tarmac, 30 % less grip: docs/dez-sneg.md) FORMULA ORKAN 194.03, STRELA EV 206.52, STREGA MR 219.86, LEV S 215.29; in the snow 242.89, 254.24, 274.29, 267.61.
-  // Gold ~1.5 % under that run, silver ~2.5 % over it, bronze ~8 % over. Since 14. 12. 2026 (the STRELA EV and the STREGA MR retired) Open and
-  // Pikes Peak Open on their heirs, measured the same way, each medal scaled by the heir's run over the old one's: VIDRA E 189.21, 229.97, 223.40,
-  // 272.03 (BURJA R7 is faster: 182.30, 218.36, 211.53, 261.79); OREL GT3 174.29, 212.17, 205.03, 255.56.
+  // Gold ~1.5 % under that run, silver ~2.5 % over it, bronze ~8 % over.
   // The class's best medal is kept with its board (R0.pkMed[class] 0 gold .. 2 bronze; the board's best time counts too).
-  const PK_MED = { unl: [161, 168, 177], open: [186, 193, 204], ppo: [171, 178, 188], ta1: [181, 189, 199] }, PK_MED_WET = { unl: [197, 205, 216], open: [226, 235, 247], ppo: [209, 217, 229], ta1: [219, 228, 240] };
-  const PK_MED_WIN = { unl: [191, 198, 209], open: [220, 228, 241], ppo: [201, 210, 221], ta1: [212, 220, 232] }, PK_MED_WIN_WET = { unl: [239, 248, 262], open: [267, 278, 293], ppo: [252, 262, 276], ta1: [263, 274, 289] };
-  const PK_LEG = { unl: 'formula', open: 'vidra', ppo: 'orel', ta1: 'levs' };   // the legend's car: the class's fastest on the autopilot (the retired STRELA EV and STREGA MR: their heirs, VIDRA E and OREL GT3, 14. 12. 2026)
+  const PK_MED = { unl: [161, 168, 177], open: [176, 183, 193], ppo: [183, 191, 201], ta1: [181, 189, 199] }, PK_MED_WET = { unl: [197, 205, 216], open: [209, 218, 229], ppo: [224, 233, 245], ta1: [219, 228, 240] };
+  const PK_MED_WIN = { unl: [191, 198, 209], open: [203, 211, 223], ppo: [216, 225, 237], ta1: [212, 220, 232] }, PK_MED_WIN_WET = { unl: [239, 248, 262], open: [250, 260, 274], ppo: [270, 281, 296], ta1: [263, 274, 289] };
+  const PK_LEG = { unl: 'formula', open: 'ev', ppo: 'strega', ta1: 'levs' };   // the legend's car: the class's fastest on the autopilot
   // The historic gravel road ('pikesg', the same way measured): dry FORMULA ORKAN 211.86 (TAIFUN LM 221.97), SAMUM 4x4 192.18 (STRELA EV 198.32, BURJA R7
   // 198.98, VORTEX 200.95), STREGA MR 210.10 (KAZE 212.49, VIHAR V8 221.37), the retired model at index 5 203.70 (PICO 204.66); wet 290.82, 232.16, 273.34, 260.74. On the
   // loose gravel the 4x4 truck is the fastest car of all and the slicks of the Unlimited cars hold them back; in winter (snow on the gravel, the rain adds nothing)
-  // FORMULA ORKAN 389.42, SAMUM 4x4 282.06, STREGA MR 356.68, LEV S 335.32. Since 14. 12. 2026 Pikes Peak Open on the STREGA MR's heir, scaled the
-  // same way: OREL GT3 225.43, 308.18, 413.01 (its slicks on the gravel: VIHAR V8 is faster, 221.37, 289.21, 370.21)
-  const PK_MED_G = { unl: [208, 217, 228], open: [189, 196, 207], ppo: [221, 231, 242], ta1: [200, 208, 219] }, PK_MED_G_WET = { unl: [286, 298, 314], open: [228, 237, 250], ppo: [303, 316, 333], ta1: [256, 267, 281] };
-  const PK_MED_G_WIN = { unl: [383, 399, 420], open: [277, 289, 304], ppo: [406, 423, 446], ta1: [330, 343, 362] };
-  const PK_LEG_G = { unl: 'formula', open: 'truck', ppo: 'orel', ta1: 'levs' };   // (Time Attack 1: the retired model's heir, LEV S, as on the asphalt; Pikes Peak Open: the retired STREGA MR's heir, OREL GT3)
+  // FORMULA ORKAN 389.42, SAMUM 4x4 282.06, STREGA MR 356.68, LEV S 335.32
+  const PK_MED_G = { unl: [208, 217, 228], open: [189, 196, 207], ppo: [206, 215, 226], ta1: [200, 208, 219] }, PK_MED_G_WET = { unl: [286, 298, 314], open: [228, 237, 250], ppo: [269, 280, 295], ta1: [256, 267, 281] };
+  const PK_MED_G_WIN = { unl: [383, 399, 420], open: [277, 289, 304], ppo: [351, 365, 385], ta1: [330, 343, 362] };
+  const PK_LEG_G = { unl: 'formula', open: 'truck', ppo: 'strega', ta1: 'levs' };   // (Time Attack 1: the retired model's heir, LEV S, as on the asphalt)
   const PK_MEDS = { '': PK_MED, '-wet': PK_MED_WET, '-winter': PK_MED_WIN, '-winter-wet': PK_MED_WIN_WET }, PK_MEDS_G = { '': PK_MED_G, '-wet': PK_MED_G_WET, '-winter': PK_MED_G_WIN, '-winter-wet': PK_MED_G_WIN };
   const pkMedW = (d, w) => (pkGrav(d) ? PK_MEDS_G : PK_MEDS)[w];   // (the medal times of a road; w: '', '-wet', '-winter' or '-winter-wet', as the records' keys)
   const pkLegCar = (d, c) => (pkGrav(d) ? PK_LEG_G : PK_LEG)[c];
@@ -5918,7 +6078,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   const PART_EN_LM = { bumperF: 'splitter', bumperR: 'rear wing', hood: 'nose', trunk: 'engine cover', mirrorL: 'mirror', mirrorR: 'mirror', fenderL: 'louvre panel', fenderR: 'louvre panel' };   // (the prototype's)
   const partEn = (M, id) => (M.def && M.def.partNames && M.def.partNames[id]) || (M.body === 'formula' ? PART_EN_F : M.body === 'lm' ? PART_EN_LM : PART_EN)[id] || PART_EN[id] || 'panel';
   const WHEEL_IDS = ['wheelFL', 'wheelFR', 'wheelRL', 'wheelRR'];
-  const EN_NAME = { monaco: 'Monte Carlo', gozd: 'the Copper Forest', jezero: 'Jezero Ring', gora: 'the mountain rally stage', toskana: 'Tuscany' };
+  const EN_NAME = { jezero: 'Jezero Ring', toskana: 'Tuscany' };
   for (const d of (typeof TRACK_DEFS !== 'undefined' ? TRACK_DEFS : [])) if (d.say != null && d.id != null && EN_NAME[d.id] == null) EN_NAME[d.id] = d.say;   // (the real tracks' own: def.say in js/tracks/<id>.js, tools/razdeli-proge.mjs)
   const cev = { wall: 0, car: 0 };          // impacts collected per physics step
   let cs = null;
@@ -6133,7 +6293,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   const gameVer = () => { let h = 2166136261; for (const s of document.querySelectorAll('script[src]')) for (const ch of s.getAttribute('src')) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return NET_V + '/' + (h >>> 0).toString(36); };
   const netTracks = () => Core.TRACKS.filter(d => !d.timeTrial);   // the tracks that race (the hill climb and the rally stage are runs for one; Vršič: the race up the pass)
   const netOffer = () => netTracks().filter(d => !nuTrack(d) || d.id === S.track);   // (the host's choice: the hidden tracks left out (NEUPORABNO above), but the game's own)
-  const modelById = (id) => { const M = Core.MODELS.find(m => m.id === id); return Core.heirOf(M || Core.MODELS[0]); };   // (a stored or sent id: a ghost's, a legend's, the friend's car; a retired model's is its heir; an unknown one: the first model's heir, SOKOL R)
+  const modelById = (id) => { const M = Core.MODELS.find(m => m.id === id); return M ? Core.heirOf(M) : Core.MODELS[0]; };   // (a stored or sent id: a ghost's, a legend's, the friend's car; a retired model's is its heir)
   const NET_ERR = {
     'peer-unavailable': 'Sobe s to kodo ni. Preveri kodo (prijatelj mora imeti sobo odprto).',
     'browser-incompatible': 'Ta brskalnik ne podpira dirke s prijateljem. Odpri igro v Chromu ali Safariju.',
@@ -7017,6 +7177,14 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       case 'to-chal': chalShow(); break;
       case 'chal-go': chalGo(); break;
       case 'chal-later': showScreen('title'); break;
+      case 'sv-join': svJoin(); if (screen === 'board') buildBoardScreen(); break;   // (Svetovna lestvica: the consent; Settings, the Leaderboard's World)
+      case 'sv-leave': SV.leave(); svSet(); break;
+      case 'sv-nick': { const el = $('sv-nick'); svNick(el ? el.value : ''); break; }
+      case 'sv-erase': svErase(); break;
+      case 'sv-report': svReport(el.dataset.id, el.dataset.nm); break;
+      case 'sv-ghost': svGhost(el.dataset.k, el.dataset.id, el.dataset.nm); break;   // (Race ghost: the driver's run downloaded, the run against it started)
+      case 'sv-hide': svHide(el.dataset.k, el.dataset.id, el.dataset.nm); break;
+      case 'sv-unhide': svUnhide(el.dataset.k); break;
       case 'lp-send': lpSend(); break;   // (Lestvica prijateljev: the player's times as a link)
       case 'lp-later': lpDone(); break;
       case 'lp-list': lpList = true; buildBoardScreen(); break;
@@ -7308,6 +7476,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     statsChip: () => ACH.filter(a => st.ach[a[0]]).length + ' OF ' + ACH.length + ' UNLOCKED',
     chal: () => !!chal,
     friends: (d, build) => lpFriends(d, build),   // (the Friends view of the track step: the friends' times there, Lestvica prijateljev; null without it)
+    world: (d, n) => svWorld(d, n), worldJoin: (asked) => svJoin(!!asked),   // (the World view of the track step: the world's top and the player's place, Svetovna lestvica; null without it)
     sendTimes: () => { lpSend(); },
     fsAvailable: () => !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen) && !installedApp(),
     installAvailable: () => !!installEvt && !installedApp(),
@@ -7575,6 +7744,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
             race: R && { at: R.at, goAt: R.goAt, mine: R.mine, theirs: F ? F.fin : null, left: F ? F.left : false, got: F ? F.buf.length : 0, fins: Object.fromEntries([...R.cars].map(([k, C]) => [k, C.fin])), grid: R.grid, frameT: R.frameT, startT: R.startT, big: R.big } }; },
         now: () => Net.now(), set autoDrive(v) { autoDrive = !!v; }, get chal() { return chal && Object.assign({}, chal); }, chalPack: (o) => packStr(JSON.stringify(o)),
         lp: { get on() { return !!LPX; }, get store() { return LPX ? lpS() : null; }, key: (id) => recKey(id), open: (z) => lpOpen(z), send: () => lpSend(), mine: () => LPX ? lpMine() : null, bound: (k) => LPX ? lpBound(k, true) : 0, friends: (id) => lpFriends(Core.TRACKS.find(d => d.id === id)) },   // (tests: Lestvica prijateljev)
+        svet: { get on() { return svOk(); }, key: (id) => svKey(id), res: () => { svRes(); const e = $('res-svt'); return e && !e.classList.contains('off') ? e.textContent : ''; }, get race() { return race && race.sv ? Object.assign({}, race.sv) : null; }, world: (id, n) => svWorld(Core.TRACKS.find(d => d.id === id), n), join: () => svJoin(), erase: () => svErase(), report: (id, nm) => svReport(id, nm), nick: (n) => svNick(n), set: () => { svSet(); return $('svet-body').innerHTML; } },   // (tests: Svetovna lestvica)
         get teamRadio() { return trd && { log: trd.log.slice(), cur: trd.cur && trd.cur.text }; }, get aiPit() { return aip.log.map(e => Object.assign({}, e)); }, get pitSwing() { return psw.log.map(e => Object.assign({}, e)); }, get pitOut() { return { on: !!pout.c, log: pout.log.map(e => Object.assign({}, e, { txt: e.txt.slice() })) }; }, get pitFight() { return { on: !!pfg.c, hb: pfg.hb, out: pfg.out, log: pfg.log.map(e => Object.assign({}, e, { txt: e.txt.slice() })) }; }, pitFightOpen, get pitExit() { return { hb: pxs.hb, log: pxs.log.map(e => Object.assign({}, e)) }; }, pitExitOpen, get pitTips() { return { seen: Object.assign({}, tipSeen), cur: tip.cur && tip.cur.id, log: tip.log.map(e => Object.assign({}, e)) }; }, set pitTipsSeen(o) { tipSeen = {}; for (const k in o) if (o[k] === 1) tipSeen[k] = 1; tipSave(); }, get hlv() { return { rec: hlRec && { mime: hlRec.mime, dur: hlRec.dur, w: hlRec.cv.width, h: hlRec.cv.height, lbl: hlRec.C.lbl, cap: hlRec.C.cap, t0: hlRec.C.t0, t1: hlRec.C.t1 }, vid: hlVid && { type: hlVid.type, name: hlVid.name, bytes: hlVid.blob.size, dur: hlVid.dur, wall: +hlVid.wall.toFixed(2), w: hlVid.w, h: hlVid.h, cap: hlVid.cap } }; }, set wxNext(v) { wxNext = v; }, get wxWet() { return wxWet; }, rollWet: () => MenuBridge.rollWet(), get career() { return career; }, kariera: () => MenuBridge.kariera(), karieraStart: (id) => MenuBridge.karieraStart(id), karieraIzid: (c) => MenuBridge.karieraIzid(c), get demoModel() { return demoM && demoM.id; }, get carOrder() { return ORDER.map(i => Core.MODELS[i].id); }, get ghost() { return ghPlay && { car: ghPlay.M.id, name: ghPlay.M.name, t: ghPlay.t, lap: ghPlay.lap }; },
         now: () => Net.now(), set autoDrive(v) { autoDrive = !!v; }, set wxNext(v) { wxNext = v; }, get career() { return career; }, get replay() { return replay && { t: replay.t, t0: recd.frames[0][0], t1: replay.t1, i: replay.i, clk: replay.clk || 0, speed: replay.speed, play: replay.play, k: replay.k, cam: replay.cam, here: !!replay.here, mode: replay.mode, hl: replay.hl && { i: replay.hl.i, clips: replay.hl.clips.map(c => ({ t0: c.t0, t1: c.t1, k: c.k, lbl: c.lbl })) } }; }, get rpCount() { return rpCd ? rpCd.t : 0; }, get paused() { return paused; },
         get rpPit() { return recd && { log: (recd.pit || []).map(e => Object.assign({}, e)), cur: race.player.rpPit ? Object.assign({}, race.player.rpPit) : null }; }, rpSeek(t) { if (replay) { replay.t = Core.clamp(t, recd.frames[0][0], replay.t1); Render.resetCam(); } },   // (tests: the player's pit stops as recorded and as the replay has them now; the replay at t s of the race)

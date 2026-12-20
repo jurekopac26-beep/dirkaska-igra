@@ -197,7 +197,7 @@ try {
 
   // ---- 4. in a race on Bakreni gozd: each vehicle as the player and as a rival ----
   await page.evaluate((id) => { window.__game.S.car = Core.MODELS.findIndex(m => m.id === id); }, kits.length ? kits[0].id : 'rally');
-  await startTrack(page, 'gozd');
+  await startTrack(page, 'toskana');
   const R4 = [], SCR = new Set(['kolibri', 'pmestni', 'pobli', 'pkompaktnix', 'pdruzinski', 'pkompaktni', 'pmalix', 'postri', 'pkupex', 'pterenec', 'pokrogli', 'pelektricni', 'plimuzina']),
     bodyKey = (id) => SCR.has(id) ? 'body:dirtyCarCgS' : 'body:dirtyCarCg';   // (the KOLIBRI's body and the traffic's (render.js XT_MIN, they break as it): its side scrapes' own program, XT_SCR)
   for (const m of kits) {
@@ -511,14 +511,14 @@ try {
   T.check('the wreck\'s draw calls: the car and its pieces <= the car whole + 2 a piece + 1 a crack decal', R6.every(r => r.wk.calls <= r.intact.calls + 2 * r.n + r.cracks),
     R6.filter(r => r.wk.calls > r.intact.calls + 2 * r.n + r.cracks).concat(R6).slice(0, 5).map(r => `${r.id} ${r.wk.calls} <= ${r.intact.calls} + 2 x ${r.n} + ${r.cracks}`).join(', '));
 
-  // ---- 4c. the run from the police (Vršič, Policija): a patrol car wrecked: its pieces on the road drawn (syncDebris finds the patrol cars'
+  // ---- 4c. the run from the police (Izoard, Policija): a patrol car wrecked: its pieces on the road drawn (syncDebris finds the patrol cars'
   //          views), the car on fire, its light bar gone with its crushed roof (no blue flashes over a wreck); the patrol car gone: its view
   //          freed but for what its pieces still use; its pieces gone too: freed then ----
   const t6 = Date.now(), PO = await page.evaluate(async () => {
     const g = window.__game, wait = (ms) => new Promise(r => setTimeout(r, ms)), mode = async (md) => { g.onAction('to-title'); await wait(250); g.onAction('to-track'); await wait(300);
-      document.querySelector('[data-track="vrsic"] .tc-mode button[data-v="' + md + '"]').click(); await wait(200); };
+      document.querySelector('[data-track="izoard"] .tc-mode button[data-v="' + md + '"]').click(); await wait(200); };
     await mode('police');
-    g.onAction('start'); for (let k = 0; k < 1200 && !(g.race && g.race.track.def.id === 'vrsic' && g.race.pol); k++) await wait(100);
+    g.onAction('start'); for (let k = 0; k < 1200 && !(g.race && g.race.track.def.id === 'izoard' && g.race.pol); k++) await wait(100);
     g.pause(); const R = g.race, P = R.player;
     for (let i = 0; i < 40 && !R.pol.cars.length; i++) g.sim(0.25, true);
     Render.frame(1 / 60, 1, P, 'chase', { noFx: true });
@@ -544,7 +544,7 @@ try {
   //         the vehicle as the player and its field of rivals (all of them, as if all were in view), within the phone budget ----
   const fields = R4.filter(r => !r.swapped);
   // (perf.json's budget is measured on the NIZKA tier (perf.test.mjs: detail 'low'), so the field's cost is too: both worlds are built
-  // again at it here (4c left Vršič built), and each vehicle's own cost is measured again on it (C5, once, on Jezero: a rival's shadow is
+  // again at it here (4c left Izoard built), and each vehicle's own cost is measured again on it (C5, once, on Jezero: a rival's shadow is
   // its hull there, a piece of a wreck casts none, see Render's kitHullGeo): as the player, as a rival of its own field, a piece of its
   // wreck (Core.wreckCar: its pieces drawn alone over their count), as section 4 and 4d measure them)
   await page.evaluate(() => { window.__game.S.detail = 'low'; });

@@ -26,7 +26,7 @@ const stints = (p, N) => p.at.map((x, i) => x - (i ? p.at[i - 1] : 0)).concat([N
 
 // 1. off: a race of the usual length (no opts.strat), one lap, a circuit without pits, no compounds, a time trial: no plans, the wear as ever
 {
-  const plain = mk('spa', { laps: 2, strat: undefined }), no = mk('spa', { laps: 2, strat: false }), one = mk('spa', { laps: 1 }), nopit = mk('suzuka', { laps: 4 }), nocmp = mk('spa', { compounds: false });
+  const plain = mk('spa', { laps: 2, strat: undefined }), no = mk('spa', { laps: 2, strat: false }), one = mk('spa', { laps: 1 }), nopit = mk('sosnova', { laps: 4 }), nocmp = mk('spa', { compounds: false });
   const tt = new C.Race(track('pikes'), Object.assign({}, base, { numAI: 0, playerGrid: 1, laps: 1, strat: true, tt: true }));
   const none = (r) => !r.strat && r.wst.wk === 1 && r.cars.every(c => !c.st);
   check('off (a race of the usual length), one lap, no pits, no compounds, a time trial: no plans, the wear x1, every car\'s tyres as before',

@@ -4,13 +4,13 @@
 // 256 m chunk, every animal in them moved by the time in the chunk's shader (the user, 2. 11. 2026: »živali naj se premikajo pomalo«: the
 // picture of the scene's herd changes with time; their shadows soft spots under them, none in the shadow map: »naj imajo povsem mehke sence«);
 // the ones alone walk or graze (their own mesh, moving with time); each of these tracks has
-// its scene (World.lifeScenes) near the road, the ones with a place of their own (m, side: where they really are, OSM) there; Medvode's
-// stork flies off its nest as the car comes (L.fly: not a live one, one of its own); a test track has none. The parked car: every kind built, within its vertex budget (the lite one far cheaper); where the circuits'
+// its scene (World.lifeScenes) near the road, the ones with a place of their own (m, side: where they really are, OSM) there; a track's
+// bird flies off its nest as the car comes (L.fly: not a live one, one of its own; checked wherever a scene has one); a test track has none. The parked car: every kind built, within its vertex budget (the lite one far cheaper); where the circuits'
 // car parks were, a lot of each kind (the fans' camp, motorhomes and caravans, the fans' area) within its budget.
 //   node tests/browser/zivali.test.mjs
 import { serve, launch, openGame, checker } from './lib.mjs';
 
-const TRACKS = ['nring', 'katu', 'bathurst', 'spa', 'caracoles', 'medvode'];   // (Spa in Irohazaka's place, a test track since 12. 11. 2026; Medvode: scenes at their real places with things of their own, its stork that flies off; Katu-Jaryk in Vršič's place, a test track since 6. 11. 2026; Ouninpohja, a test track since 8. 11. 2026, has no animals' scenes)
+const TRACKS = ['nring', 'katu', 'bathurst', 'spa', 'caracoles'];   // (Spa in Irohazaka's place, a test track since 12. 11. 2026; Medvode, here before with its stork, deleted 20. 12. 2026; Katu-Jaryk in Vršič's place, a test track since 6. 11. 2026; Ouninpohja, a test track since 8. 11. 2026, has no animals' scenes)
 // (how many glades a track must have: Katu-Jaryk's ladder of hairpins keeps each leg's run-off short of the middle between the legs since the
 // serpentines' barriers of Track._buildEdges (limitNear, 6. 11. 2026), so fewer spots fit between them: 5 glades, before 11)
 const MIN = { katu: 4 };

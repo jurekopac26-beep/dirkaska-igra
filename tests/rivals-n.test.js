@@ -12,7 +12,7 @@
 //      their def.maxRivals; a wide vehicle's side in the outer row no farther out than a 1.9 m car's)
 //   3. the field the player chose stays (opts.numSet): fewer than a track's own def.rivals (the Nordschleife's 20), none (0: alone, a run
 //      against the clock); without it the track's own field as before; 100 rivals: 101 cars, every one a name and a number of its own
-//   4. the race: Pembrey (a short circuit) and Tianmen (a narrow mountain road) with 100 rivals from the flying start, 20 s on
+//   4. the race: Trois-Rivières (the shortest circuit) and Tianmen (a narrow mountain road) with 100 rivals from the flying start, 20 s on
 //      the autopilot: no NaN, nobody stuck (no rival standing 3 s on end; from the grid, with the knocks between cars, Simulacija: js/core.js KV, a big field piled up in the
 //      first corners and stood there: game.js flies it); a race alone (0 rivals) on Spa to its finish: one car home
 // Test tracks (def.test) are left out.

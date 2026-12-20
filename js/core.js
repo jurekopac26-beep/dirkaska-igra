@@ -1892,31 +1892,27 @@ const Core = (function () {
   /* ---------------------------------------------------------------------
      CAR MODELS
      --------------------------------------------------------------------- */
-  // The first four, the STRELA EV and the model at index 5 are retired (decided 14. 12. 2026; the one at index 5 before them): retired: true,
-  // heir: the vehicle that took its place (KAZE RS -> SOKOL R, VORTEX 4WD -> RIS G, PICO TURBO -> KUNA S, STREGA MR -> OREL GT3, STRELA
-  // EV -> VIDRA E; see the model at index 5 below). They stay in their places with their physics as they were: the indices old saves keep,
-  // the police's motorbike and van (POL_MOTO, POL_VAN) and the patrol and safety cars built on them
   const MODELS = [
-    { id: 'kaze', name: 'KAZE RS', drive: 'FR', desc: 'Upokojen model: nadomešča ga SOKOL R',
+    { id: 'kaze', name: 'KAZE RS', drive: 'FR', desc: 'Zadnji pogon, rojen za drift',
       mass: 1240, a: 1.20, b: 1.30, hcg: 0.46, kI: 1.22, kw: 262, redline: 7800, idle: 950,
       gears: [3.20, 2.08, 1.50, 1.17, 0.95, 0.80], final: 4.1, rw: 0.31,
       gripF: 1.0, gripR: 1.075, cDrag: 0.42, down: 0.20, brake: 11.5, steerMax: 0.62,
-      driftLoss: 0.3, len: 4.35, wid: 1.78, body: 'coupe', retired: true, heir: 'sokol', stats: { power: 7, grip: 6, weight: 6, drift: 9 } },
-    { id: 'vortex', name: 'VORTEX 4WD', drive: 'AWD', desc: 'Upokojen model: nadomešča ga RIS G',
+      driftLoss: 0.3, len: 4.35, wid: 1.78, body: 'coupe', stats: { power: 7, grip: 6, weight: 6, drift: 9 } },
+    { id: 'vortex', name: 'VORTEX 4WD', drive: 'AWD', desc: 'Štirikolesni pogon, stabilen in hiter',
       mass: 1400, a: 1.25, b: 1.35, hcg: 0.48, kI: 1.25, kw: 297, redline: 7300, idle: 900,
       gears: [3.35, 2.10, 1.52, 1.18, 0.96, 0.81], final: 4.0, rw: 0.32,
       gripF: 1.02, gripR: 1.10, cDrag: 0.44, down: 0.24, brake: 11.8, steerMax: 0.6,
-      driftLoss: 0.34, len: 4.55, wid: 1.80, body: 'sedan', retired: true, heir: 'ris', stats: { power: 8, grip: 9, weight: 4, drift: 5 } },
-    { id: 'pico', name: 'PICO TURBO', drive: 'FF', desc: 'Upokojen model: nadomešča ga KUNA S',
+      driftLoss: 0.34, len: 4.55, wid: 1.80, body: 'sedan', stats: { power: 8, grip: 9, weight: 4, drift: 5 } },
+    { id: 'pico', name: 'PICO TURBO', drive: 'FF', desc: 'Lahek hatchback s prednjim pogonom',
       mass: 1040, a: 1.02, b: 1.40, hcg: 0.47, kI: 1.12, kw: 214, redline: 8200, idle: 1000,
       gears: [3.45, 2.20, 1.58, 1.22, 0.99, 0.84], final: 4.3, rw: 0.30,
       gripF: 1.04, gripR: 1.12, cDrag: 0.40, down: 0.16, brake: 12.0, steerMax: 0.64,
-      driftLoss: 0.38, len: 3.95, wid: 1.70, body: 'hatch', retired: true, heir: 'kuna', stats: { power: 5, grip: 8, weight: 9, drift: 4 } },
-    { id: 'strega', name: 'STREGA MR', drive: 'MR', desc: 'Upokojen model: nadomešča ga OREL GT3',
+      driftLoss: 0.38, len: 3.95, wid: 1.70, body: 'hatch', stats: { power: 5, grip: 8, weight: 9, drift: 4 } },
+    { id: 'strega', name: 'STREGA MR', drive: 'MR', desc: 'Motor na sredini, živahen in oster',
       mass: 1180, a: 1.34, b: 1.12, hcg: 0.44, kI: 1.12, kw: 283, redline: 8300, idle: 1000,
       gears: [3.10, 2.05, 1.50, 1.18, 0.97, 0.82], final: 4.1, rw: 0.31,
       gripF: 1.0, gripR: 1.07, cDrag: 0.38, down: 0.26, brake: 12.2, steerMax: 0.6,
-      driftLoss: 0.27, len: 4.2, wid: 1.82, body: 'wedge', retired: true, heir: 'orel', stats: { power: 8, grip: 7, weight: 7, drift: 7 } },
+      driftLoss: 0.27, len: 4.2, wid: 1.82, body: 'wedge', stats: { power: 8, grip: 7, weight: 7, drift: 7 } },
   ];
   // the player's rally car (from the user's reference image): 80s 4WD rally hatchback, number 7
   MODELS.push({ id: 'rally', name: 'BURJA R7', drive: 'AWD', driftDR: 1, desc: 'Relijski dirkač, pogon na vsa kolesa',
@@ -1924,7 +1920,7 @@ const Core = (function () {
     gears: [3.1, 2.05, 1.5, 1.17, 0.95, 0.8], final: 4.2, rw: 0.31,
     gripF: 1.03, gripR: 1.1, cDrag: 0.44, down: 0.22, brake: 12.2, steerMax: 0.64,
     driftLoss: 0.3, len: 3.95, wid: 1.80, body: 'rally', num: 7, stats: { power: 9, grip: 8, weight: 8, drift: 9 } });
-  // the retired model at index 5 (retired, like the first four and the STRELA EV: in no menu, garage, picker or AI field; kept in its place, its physics as they were, so old
+  // the retired model at index 5 (retired: in no menu, garage, picker or AI field; kept in its place, its physics as they were, so old
   // saves, records and ghosts still find it and still drive). heir: the vehicle that took its place, the LEV S (js/cars/levs.js): a
   // stored id or index of this one loads as that one, a career that owned it owns that one, its records and ghosts are that one's, the
   // renderer draws it as that one (heirOf). Its ARC / CSP / career entries stay under its id (never shown)
@@ -1966,12 +1962,12 @@ const Core = (function () {
   // electric hypercar: a motor at every wheel (AWD), one gear, a heavy battery down in the floor. Instant torque with traction control:
   // the best launch of the road cars (tracK) and hardly any wheelspin (spinK); ev: no engine note but the motors' whine (Sfx), no revving
   // on the grid, D on the gear display
-  MODELS.push({ id: 'ev', name: 'STRELA EV', drive: 'AWD', desc: 'Upokojen model: nadomešča ga VIDRA E',
+  MODELS.push({ id: 'ev', name: 'STRELA EV', drive: 'AWD', desc: 'Električni hiperšportnik s štirimi motorji',
     mass: 1720, a: 1.42, b: 1.38, hcg: 0.4, kI: 1.28, kw: 440, redline: 16000, idle: 0,
     gears: [1.0], final: 7.4, rw: 0.35,
     gripF: 1.06, gripR: 1.12, cDrag: 0.36, down: 0.3, brake: 12.6, steerMax: 0.6,
     driftLoss: 0.3, len: 4.62, wid: 2.0, body: 'ev', ev: true, tracK: 1.14, spinK: 0.35, loose: 0.92,
-    retired: true, heir: 'vidra', stats: { power: 10, grip: 9, weight: 3, drift: 4 } });
+    stats: { power: 10, grip: 9, weight: 3, drift: 4 } });
   // off-road trophy truck: long-travel suspension and big knobbly tyres, four-wheel drive. Slow on tarmac (little grip, a brick in the wind),
   // at home off it: more grip on makadam, grass and gravel than the road cars have there (loose > 1), the loose ground holds it back far less
   // (looseDrag), and it lands jumps softly (landV: damage only from a harder landing, landK: less speed lost). sway: its body rolls more
@@ -2356,7 +2352,7 @@ const Core = (function () {
     if (LOOSE[sf]) return T.gravel;
     const w = clamp((1 - wet / X.k) / DELI_W0 + X.w, 0, 1); return T.dry + (T.wet - T.dry) * w;
   }
-  // ---- 'cs' handling (Circuit Superstars, target-driven kinematic drift; see Car.stepCS) ----
+  // ---- 'cs' handling (arcade physics, target-driven kinematic drift; see Car.stepCS) ----
   // Every constant is either a measured CS signature (times in s, angles in rad, rates in rad/s: scale-free) or relative to the
   // car's lateral limit aL (option 1: CS handling at our speeds; aL = CSK.aL x arc.amax, 2.24-2.37 g). Option 2 = CSK.aL 1.70.
   const CSK = {
@@ -3247,7 +3243,7 @@ const Core = (function () {
       if (this.tl) tlPlace(this);   // (its semi-trailer straight behind it, standing with it)
     }
 
-    /* 'cs' handling (Circuit Superstars), a target-driven kinematic drift:
+    /* 'cs' handling (arcade physics), a target-driven kinematic drift:
        the steer is a demand for PATH RATE (a share of the lesser of the grip limit aL / v and 77 deg/s). The car wants the drift
        attitude tau_v x path rate (tau_v 0.35-0.6 s, rising with speed), plus pedal terms (trail-braking rotates it, lifting tidies
        it); the heading is servoed onto that attitude (a quick ramp in; it unwinds with ~0.8 tau_v, so on exit the nose stops and the
@@ -6618,7 +6614,7 @@ const Core = (function () {
   const POL_MOTO = Object.assign({}, MODELS[3], { id: 'polmoto', name: 'POLICIJA', drive: 'MR', mass: 340, a: 0.7, b: 0.74, hcg: 0.6, kI: 0.78, kw: 110, redline: 10500, idle: 1300,
     gears: [2.9, 2.1, 1.66, 1.38, 1.18, 1.04], final: 3.6, rw: 0.3, gripF: 1.12, gripR: 1.16, cDrag: 0.32, down: 0.08, brake: 12.5, steerMax: 0.66, driftLoss: 0.3, len: 2.2, wid: 0.8, body: 'moto', stats: null });
   const POL_VAN = Object.assign({}, MODELS[1], { id: 'polvan', name: 'POLICIJA', drive: 'FF', mass: 2600, a: 1.55, b: 1.75, hcg: 0.8, kI: 1.4, kw: 120, len: 5.3, wid: 2.0, body: 'van', stats: null });
-  for (const M of [POL_MOTO, POL_VAN]) { delete M.retired; delete M.heir; M.Tmax = M.kw * 1000 / (M.redline * TAU / 60 * tqShape(1.0)); }   // (built on a retired model: never retired themselves, drawn as they are)
+  for (const M of [POL_MOTO, POL_VAN]) M.Tmax = M.kw * 1000 / (M.redline * TAU / 60 * tqShape(1.0));
   ARC.polmoto = { amax: 1.9, kv: 2.4, bscale: 0.8, rmin: 3.2 }; ARC.polvan = { amax: 1.5, kv: 1.8, bscale: 0.8, rmin: 6 };
   CSP.polmoto = { bx: 0.1, coast: -0.08, thr: -0.02, liftP: 0, pwr: 0.02, out: 0.9, turn: 1.2, w: 1.12 };
   // by the game's difficulty (lahka, srednja, težka, super težka; the old 'normal' is now the easy one, the old hard the medium one): how many
@@ -7419,8 +7415,8 @@ const Core = (function () {
   // the AI drivers in grid order (the fastest first): name, car and colour are the same in every race (a championship's standings follow them).
   // Their cars (aiModel, the one place that picks them): the field of the player's vehicle (pm.field: ids; left out: a retired model, and
   // one with a glb player-only skin and no render look of its own for the AI's cars (def.look);
-  // a field left empty: none), driver k in field[k % n]; without a vehicle or a field, the four first road cars' heirs in turn
-  // (heirOf(MODELS[(k * 3 + 1) % 4]): SOKOL R, and where the heir drives otherwise a car of the old one's kind (AI_ROAD): for the VORTEX 4WD the four-wheel-drive LEV R instead of the RIS G, for the PICO TURBO the front-drive RAKETA 16V instead of the sliding KUNA S, for the STREGA MR the road PANTER 6 instead of the race car OREL GT3, so the field stays one of road cars of about one pace; the four themselves are retired since 14. 12. 2026). A big vehicle (pm.fieldN) in a race of more rivals than that (n, the race's AI count) with a fill
+  // a field left empty: none), driver k in field[k % n]; without a vehicle or a field, the four road cars in turn (MODELS[(k * 3 + 1) % 4],
+  // the same objects as always). A big vehicle (pm.fieldN) in a race of more rivals than that (n, the race's AI count) with a fill
   // (pm.fill: ids of quicker-drawn cars of about its pace, the same rule as the field's): its own fieldN spread evenly through the n
   // (driver k one of them when k x fieldN mod n < fieldN: the first, and every n / fieldN after it), the others the fill's cars in turn
   const aiBody = (M) => !M.glb || !!(M.def && M.def.look);
@@ -7430,9 +7426,8 @@ const Core = (function () {
     return L.length ? L : null;
   }
   const fieldOf = (pm) => pm ? modelsOf(pm.field) : null;
-  const AI_ROAD = { vortex: 'lev', pico: 'raketa' };   // (the default field's stand-ins where the heir drives otherwise: the RIS G's 400 kW, the KUNA S set up for sliding (far knocks 0.5 a car-minute in the 100-car race, the old four 0.02); the OREL GT3 drives as itself (decision 14. 12.))
   function aiModel(k, pm, n) {
-    const F = fieldOf(pm); if (!F) { const O = MODELS[(k * 3 + 1) % 4], id = AI_ROAD[O.id]; return (id && MODELS.find(m => m.id === id)) || heirOf(O); }
+    const F = fieldOf(pm); if (!F) return MODELS[(k * 3 + 1) % 4];
     const L = modelsOf(pm.fill), h = pm.fieldN; if (!L || !h || !(n > h)) return F[k % F.length];
     const j = Math.floor(k * h / n);   // (its own cars before driver k)
     return (k * h) % n < h ? F[j % F.length] : L[(k - j - 1) % L.length];
@@ -9699,12 +9694,12 @@ const Core = (function () {
      --------------------------------------------------------------------- */
   const CHAMP_PTS = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1], PLAYER_KEY = 'TI';
   const CHAMPS = [
-    { id: 'domaci', name: 'Domači pokal', desc: 'Tri kratke proge za začetek: jezero, mesto in makadam.', tracks: ['jezero', 'gora', 'monaco'],
-      en: { name: 'Home Cup', desc: 'Three short tracks to begin with: a lake, a town and gravel.' } },
-    { id: 'superstars', name: 'Kratke proge', desc: 'Kratke proge z boksi in Monako.', tracks: ['gozd', 'toskana', 'monaco'],
-      en: { name: 'Short tracks', desc: 'Short tracks with pits, and Monaco.' } },
-    { id: 'legende', name: 'Legende', desc: 'Pet slavnih prog v pravem merilu: Bathurst, Spa, Štajerska, Suzuka in Nürburg.', tracks: ['bathurst', 'spa', 'rbring', 'suzuka', 'nring'],
-      en: { name: 'Legends', desc: 'Five famous tracks at full scale: Bathurst, Spa, Styria, Suzuka and Nürburg.' } },
+    // (the frozen test tracks were removed 20. 12. 2026: the Home Cup keeps the two that stay, the lake and Tuscany; Short tracks, all of
+    // removed tracks, is gone, and the Legends lost Suzuka)
+    { id: 'domaci', name: 'Domači pokal', desc: 'Dve kratki proge za začetek: jezero in Toskana.', tracks: ['jezero', 'toskana'],
+      en: { name: 'Home Cup', desc: 'Two short tracks to begin with: a lake and Tuscany.' } },
+    { id: 'legende', name: 'Legende', desc: 'Štiri slavne proge v pravem merilu: Bathurst, Spa, Štajerska in Nürburg.', tracks: ['bathurst', 'spa', 'rbring', 'nring'],
+      en: { name: 'Legends', desc: 'Four famous tracks at full scale: Bathurst, Spa, Styria and Nürburg.' } },
     { id: 'veliko', name: 'Veliko prvenstvo', desc: 'Vse krožne proge igre, ena za drugo.', tracks: TRACKS.filter(d => !d.timeTrial && !d.open).map(d => d.id),
       en: { name: 'Grand Championship', desc: 'All the circuits of the game, one after another.' } },
   ];
@@ -9721,7 +9716,7 @@ const Core = (function () {
   const champKeys = (nAI) => [PLAYER_KEY].concat(Array.from({ length: nAI }, (_, k) => aiDriver(k).name));
 
   /* ---------------------------------------------------------------------
-     CAREER (kariera): prize money from races buys cars and upgrades. Start with 10 000 coins and the KUNA S (before 14. 12. 2026 the PICO TURBO, retired). The prices are real ones
+     CAREER (kariera): prize money from races buys cars and upgrades. Start with 10 000 coins and the PICO TURBO. The prices are real ones
      (1 coin = 1 EUR; the user's choice 3. 11. 2026, nacrti/odlocitve.md): a car what such a car costs new (a classic: one kept well; a
      vehicle not in the table: its def's price). The prize by the finishing place (the winner 15 000, the last of 13 750; in a bigger
      field the 13th and later 750), more for a longer race (by the distance: a 2 km race 0.6x, 8 km 1x, up to 2.5x) and a harder field
@@ -9732,7 +9727,7 @@ const Core = (function () {
      parts are free)
      --------------------------------------------------------------------- */
   const CAREER = {
-    start: 10000, car0: 'kuna',
+    start: 10000, car0: 'pico',
     car: { pico: 48000, p206: 36000, kaze: 62000, muscle: 68000, strega: 95000, vortex: 78000, truck: 350000, rally: 400000, ev: 160000, formula: 650000, lm: 600000,
       miska: 35000, kolibri: 12000, raketa: 22000, levs: 36000, levk: 40000, lisica: 18000, sokol: 65000, panter: 125000, jelen: 280000, modras: 260000, perun: 500000,
       skorpijon: 1400000, jastreb: 130000, gad: 190000, blisk: 450000, lev: 800000, zmaj: 1200000, hrosc: 28000, medved: 190000, gozdar: 300000, pescenjak: 500000,

@@ -18,9 +18,8 @@ const defs = C.TRACKS.filter(d => !d.variantOf), real = defs.filter(d => !d.test
 // tanker drives, alone against the clock (the menu shows their model); the other real tracks every one
 const filmed = real.filter(d => !d.vehicle);
 const MAPS = path.join(ROOT, 'assets', 'maps');
-// test tracks that keep the corner video they had as real ones: Vršič (a test track since 6. 11. 2026) has no model of its land
-// (assets/tracks/), the picture camera 3 shows a track without a video, so without it the camera would have nothing to show
-const KEEP = ['vrsic'], dropped = tests.filter(id => !KEEP.includes(id));
+// test tracks that keep the corner video they had as real ones: none since the frozen tracks were removed (20. 12. 2026)
+const KEEP = [], dropped = tests.filter(id => !KEEP.includes(id));
 
 // the corners: every real track, inside its race's run (an open road between its start and finish), the camera off the corner's middle
 const nocfg = filmed.filter(d => !CFG[d.id]).map(d => d.id), out = [], nocam = [];
@@ -32,7 +31,7 @@ for (const d of filmed) {
 }
 check(`every real track (${filmed.length}; not the tanker's roads) has its corner in tools/menu-corners.json, inside its race's run, with its camera (20-70 degrees, at least 15 m from what it looks at)`, filmed.length >= 19 && !nocfg.length && !out.length && !nocam.length, JSON.stringify({ nocfg, out, nocam }));
 const testcfg = Object.keys(CFG).filter(id => dropped.includes(id) || !defs.find(d => d.id === id));
-check('no test track but Vršič (and no track the game has not) in tools/menu-corners.json', !testcfg.length, testcfg.join(', '));
+check('no test track (and no track the game has not) in tools/menu-corners.json', !testcfg.length, testcfg.join(', '));
 
 // the videos: WebM (EBML) with VP9, 6 to 8 s long (the segment's Duration, in the TimecodeScale's ms), 0.1 to 1.3 MB; the posters
 function webmInfo(b) {
@@ -60,9 +59,9 @@ for (const d of filmed) {
 const total = sizes.reduce((a, b) => a + b, 0), budget = Math.max(45e6, real.length * 1e6);   // (the videos together: 45 MB at the start, then about 1 MB for each real track: every new track brings its own, 0.9 MB on average; zbirna N1-N8 + #494: 50 real tracks, 45.1 MB)
 check(`every real track's corner video (not the tanker's roads; VP9, 6-8 s, 0.1-1.3 MB; ${(total / 1e6).toFixed(1)} MB in all, under ${(budget / 1e6).toFixed(0)} MB) and its poster (720 x 720, at most 120 kB)`, !vbad.length && total < budget, vbad.join('; '));
 
-// the menu's list: exactly the tracks with a video, sorted, no test track (but Vršič: KEEP)
+// the menu's list: exactly the tracks with a video, sorted, no test track
 const have = fs.readdirSync(MAPS).map(f => /^corner-(.+)\.webm$/.exec(f)).filter(Boolean).map(m => m[1]).sort();
-check(`MENU.corners (js/menu-data.js) lists exactly the tracks with a corner video (${LIST.length}), no test track but Vršič`, JSON.stringify(LIST) === JSON.stringify(have) && !LIST.some(id => dropped.includes(id)), JSON.stringify({ LIST, have }));
+check(`MENU.corners (js/menu-data.js) lists exactly the tracks with a corner video (${LIST.length}), no test track`, JSON.stringify(LIST) === JSON.stringify(have) && !LIST.some(id => dropped.includes(id)), JSON.stringify({ LIST, have }));
 
 console.log(`\n${n - bad}/${n} passed`);
 process.exit(bad ? 1 : 0);

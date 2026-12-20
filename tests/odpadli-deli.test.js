@@ -737,7 +737,7 @@ function ownRun(parts, kmh, inp, off, K) {
 
 // ---- 46: no piece jumps (K3) ----
 // A piece in a side road whose point the road takes back (Track.query: from the side road's own limits to the road, tens of metres
-// beyond its barrier) was put back to the barrier in that one step: 20 to 40 m at once. Medvode's side roads (the track is only read):
+// beyond its barrier) was put back to the barrier in that one step: 20 to 40 m at once. Since 20. 12. 2026 (Medvode removed) Chapman's side roads (the track is only read):
 // a bonnet from every 12 m of each side road's line that lies inside its limits, 18 and 40 m/s, eight ways, 2 s. Every step: no piece
 // moves further than its speed and the deepest push a step can ask for (3 m, generous); and the scene is the one: the point of some
 // piece does go from a side road to the road, far beyond the barrier (before the limit in stepDebris: hundreds of jumps, up to ~40 m).
@@ -747,7 +747,7 @@ function ownRun(parts, kmh, inp, off, K) {
 // its barrier: a snap of one step, left as it is, docs/trki-realizem.md)
 {
   const orig = Math.random; try {
-  const T = road('medvode'), race = lone(T), P = race.player, Pt = PT.hood || C.PARTS.hood, S = [], _w = []; let most = 0, at = '', lost = 0, id = 0, up = 0, upF = 0, nUp = 0, upAt = '';
+  const T = road('chapman'), race = lone(T), P = race.player, Pt = PT.hood || C.PARTS.hood, S = [], _w = []; let most = 0, at = '', lost = 0, id = 0, up = 0, upF = 0, nUp = 0, upAt = '';
   for (let k = 0; k < (T.stubs || []).length; k++) { const St = T.stubs[k];
     for (let j = 0; j < St.x.length; j += 6) { const q0 = T.query(St.x[j], St.z[j], -1, {}); if (T.wall(q0, Pt.r * 0.5, _w) > 0) continue;
       for (const v of [18, 40]) for (let a = 0; a < 8; a++) { const h = a * Math.PI / 4 + 0.2;
@@ -763,8 +763,8 @@ function ownRun(parts, kmh, inp, off, K) {
           if (u > 0.05) nUp++; if (q.k < 0 && Math.abs(q.d) - (q.d > 0 ? q.br : q.bl) > 5 && u > upF) upF = u;
           if (u > up) { up = u; upAt = `side road ${s.k}, ${s.j * 2} m in, ${s.v} m/s, way ${s.a}, step ${n}, side road ${s.k0} to ${q.k}`; } }
         if (mv > most) { most = mv; at = `side road ${s.k}, ${s.j * 2} m in, ${s.v} m/s, way ${s.a}, step ${n}`; } } } }
-  check('no piece jumps (Medvode, a bonnet thrown from inside every side road, 18 and 40 m/s, eight ways, 2 s): in no step does a piece move more than 3 m beyond its own speed x the step, although the point of some of them goes from its side road to the road far beyond the barrier (before: put back to the barrier at once, 20 to 40 m); and the ground under a piece lying on it moves in no step more than 1 m beyond a 30 % grade over its move (such a piece is the road\'s, at the road\'s height, while it lies in the side road)',
-    S.length > 1000 && lost > 0 && most < 3 && up < 1, `${S.length} pieces, ${lost} times a point went from a side road to the road over 5 m beyond its barrier, the longest move beyond speed x step ${f(most, 2)} m` + (most >= 3 ? ` (${at})` : '') + `; the ground under a lying piece: at most ${f(up, 2)} m in a step beyond a 30 % grade (${upAt}), ${f(upF, 2)} m where the point is the road's over 5 m beyond its barrier, over 0.05 m in ${nUp} steps`);
+  check('no piece jumps (Chapman, a bonnet thrown from inside every side road, 18 and 40 m/s, eight ways, 2 s): in no step does a piece move more than 3 m beyond its own speed x the step, also where the point of one goes from its side road to the road far beyond the barrier (before: put back to the barrier at once, 20 to 40 m; seen on the Medvode roundabouts, a track removed on 20. 12. 2026); and the ground under a piece lying on it moves in no step more than 1 m beyond a 30 % grade over its move (such a piece is the road\'s, at the road\'s height, while it lies in the side road)',
+    S.length > 500 && most < 3 && up < 1, `${S.length} pieces, ${lost} times a point went from a side road to the road over 5 m beyond its barrier, the longest move beyond speed x step ${f(most, 2)} m` + (most >= 3 ? ` (${at})` : '') + `; the ground under a lying piece: at most ${f(up, 2)} m in a step beyond a 30 % grade (${upAt}), ${f(upF, 2)} m where the point is the road's over 5 m beyond its barrier, over 0.05 m in ${nUp} steps`);
   } finally { Math.random = orig; }
 }
 

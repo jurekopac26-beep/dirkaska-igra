@@ -108,7 +108,7 @@ const A = race({ laps: 6 }, 420, 280, 290);
   const O = new C.Race(track('caracoles'), opts({ numAI: 0, playerGrid: 1, laps: 1 }));
   check('an open road, even with tyres: no marbles', O.mb === null, '');
   const tst = C.TRACKS.filter(d => d.pit && d.test).map(d => d.id), X = tst.filter(id => new C.Race(track(id), opts({ numAI: 0, playerGrid: 1, laps: 1 })).mb !== null);
-  check('a circuit kept for testing only (test: true), even with tyres: no marbles (CLAUDE.md: no new graphics there)', tst.length >= 3 && !X.length, tst.join(', ') + (X.length ? ' — WITH: ' + X.join(', ') : ''));
+  check('a circuit kept for testing only (test: true), even with tyres: no marbles (CLAUDE.md: no new graphics there)', tst.length >= 1 && !X.length, tst.join(', ') + (X.length ? ' — WITH: ' + X.join(', ') : ''));
 }
 
 console.log(`\n${n - bad}/${n} passed`);

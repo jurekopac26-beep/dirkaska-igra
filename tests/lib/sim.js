@@ -20,7 +20,7 @@ function izbrane(ids) {
 const najmanj = (n) => progeEnv().length || n;
 const trackIds = (C) => izbrane(C.TRACKS.filter(d => !d.test).map(d => d.id));   // every real track the game has (a new track file is tested
 // automatically; PROGE: only those); not the test tracks (test: true): frozen until they are deleted before Google Play, nothing is checked on them (CLAUDE.md »Testne proge«)
-const PHYSICS = ['cs'];   // (one driving physics: Circuit Superstars)
+const PHYSICS = ['cs'];   // (one driving physics: the arcade physics)
 
 // Park-Miller generator (the same one the physics comparisons used during development)
 const seeded = (s) => () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
@@ -41,7 +41,7 @@ const SETUPS = {
   race: { opts: raceOpts },
   demo: { opts: (C, tt, phys) => ({ numAI: 10, noPlayer: true, difficulty: 2, laps: 9999, seed: 11, phys }) },
   upg: { opts: (C, tt, phys) => ({ numAI: tt ? 0 : 12, playerGrid: tt ? 1 : 3, laps: 2, playerModel: C.MODELS[0], playerUpg: { motor: 3, gume: 2, zavore: 3, aero: 3 }, assist: 0, seed: 5, difficulty: 2, damage: 0, phys }) },
-  crash: { opts: (C, tt, phys, tid) => Object.assign(raceOpts(C, tt, phys), CRASH_SEED[tid] ? { seed: CRASH_SEED[tid] } : {}), drive: crashDrive, seconds: (T) => T.def.pit ? Math.max(80, Math.ceil(T.len / 30) + 20) : 60 },
+  crash: { opts: raceOpts, drive: crashDrive, seconds: (T) => T.def.pit ? Math.max(80, Math.ceil(T.len / 30) + 20) : 60 },
   formula: { opts: (C, tt, phys) => Object.assign(raceOpts(C, tt, phys), { playerModel: C.MODELS.find(m => m.id === 'formula') }), drive: crashDrive, seconds: (T) => T.def.pit ? Math.max(100, Math.ceil(T.len / 30) + 30) : 60 },   // (a field of formulas: 20 s more to reach the pit repair)
   lm: { opts: (C, tt, phys) => Object.assign(raceOpts(C, tt, phys), { playerModel: C.MODELS.find(m => m.id === 'lm') }), drive: crashDrive, seconds: (T) => T.def.pit ? Math.max(100, Math.ceil(T.len / 30) + 30) : 60 },   // (a field of prototypes)
   car: { opts: (C, tt, phys, tid) => Object.assign(raceOpts(C, tt, phys), { playerModel: C.MODELS.find(m => m.id === NEW_CARS[C.TRACKS.findIndex(d => d.id === tid) % NEW_CARS.length]) }), drive: crashDrive, seconds: (T) => T.def.pit ? Math.max(100, Math.ceil(T.len / 30) + 30) : 60 },   // (the truck is slow on tarmac: 20 s more to the pit repair)
@@ -99,23 +99,10 @@ const SETUPS = {
 // seconds: Izoard truck 4.5, Sa Calobra truck 7.5, Gudauri electric car 7, Killar muscle car 7, Ghoufi muscle car 8.5, Cusco electric car 7.5)
 // (Envalira, 24. 11. 2026, the ice circuit: turning left into the banks of snow it only slides along them, no panel off at any time
 // from 5.5 to 40 s; turning right (CRASH_STEER) at 12 s every set-up loses a panel; its prototype as before, left at 6 s; its muscle car, the road car since Kudowa, left at 14 s)
-// (the tracks deleted on 14. 12. 2026 shift the newer road car of the tracks after them, and the default field of the heirs (cars with parts) moves the
-// pack otherwise: from the times before these only dented or grazed, no panel off; tried from 4 s on in half seconds, the first that crash: NürburgRing
-// truck 4, Katu-Jaryk truck 4, Chapman's Peak rally 8.5 and electric car 4.5, Tianmen truck 7, Hafit rally 5 and truck 5, Silkeborg rally 5.5, Furka
-// electric car 4, Gudauri rally 4.5, Seoul muscle car 5, Ghoufi rally 4.5 and electric car 4, Kanaba rally 4, Tapini truck 5, Canaries rally 4, Savusavu
-// rally 4, Krásna Hôrka rally 4 and electric car 4, Envalira truck 13 turning left (right: no panel off from 4 to 16 s))
-// (Envalira's rally car in that field: no panel off at any time from 1 to 40 s in half and quarter seconds, either way, nor with a longer lock (4 or 6 s);
-// on the old field too only 12 s turning right lost one. CRASH_SEED: the crash set-up's race on that track with another seed (the rivals' start
-// and their AI), with seed 3 turning right at 12 s it loses a panel again (seeds 1-8 tried at 12 s right, 7 s and 16 s left: only this one))
-// (16. 12. 2026, the 35 tracks and the OSA R deleted: Seoul's car set-up now the muscle car, at 5.5 s only dented, at 4.5 s left a panel off: 4.5)
-// (OREL GT3 back in the default AI field, 14. 12. 2026: the pack moves otherwise again; from the times before these only dented, no panel off; tried
-// 6, 4-8 s in half seconds, 9, 10, 12, 14 s, either way, the first that crash: Caracoles rally 4, Tianmen rally 4.5 and truck 4 right, Bâlea rally 4.5
-// and electric car 6 right, Hafit rally and truck 4.5, Silkeborg rally 6, Furka electric car 6, Seoul rally 6 right and muscle car 5.5, Biķernieki
-// muscle car 6 right, Killarney rally 6, Kanaba muscle car 6 right, Ella muscle car 4.5 right, Portobelo truck 6, Trebević rally 4 right, Envalira
-// truck 12 right; Envalira's rally car loses a panel at 12 s right with the default seed again: no CRASH_SEED)
-const CRASH_SEED = {};
-const CRASH_STEER = { envalira: 1, 'envalira/lm': -1, 'envalira/muscle': -1, 'tianmen/truck': 1, 'balea/ev': 1, 'seoul/rally': 1, 'bikernieki/muscle': 1, 'kanaba/muscle': 1, 'ella/muscle': 1, 'trebevic/rally': 1 };
-const CRASH_AT = { envalira: 12, 'envalira/lm': 6, 'envalira/muscle': 14, 'izoard/truck': 4.5, 'sacalobra/truck': 7.5, 'gudauri/ev': 7, 'killar/muscle': 7, 'ghoufi/muscle': 8.5, 'cusco/ev': 7.5, 'tapini/muscle': 16, 'portomoniz/truck': 4, 'riohondo/truck': 5, 'ngorongoro/ev': 9, tapini: 4, 'tapini/truck': 5, katu: 4.5, 'balea/rally': 4.5, 'balea/truck': 4.5, montreal: 7, 'tianmen/rally': 4.5, 'tianmen/muscle': 7, 'nring/rally': 4.5, 'chapman/ev': 4.5, 'chapman/rally': 8.5, 'chapman/formula': 8, 'chapman/lm': 5, 'seoul/muscle': 4.5, 'seoul/ev': 5.5, 'seoul/truck': 5, 'portomoniz/lm': 4, london: 6.5, 'izoard/muscle': 4, 'sacalobra/rally': 5, 'sacalobra/muscle': 4, dades: 7, 'ngorongoro/rally': 10, 'ella/formula': 4, 'ella/truck': 5.5, 'zurich/rally': 5.5, 'killar/ev': 4, 'killar/formula': 7.5, 'isuna/rally': 5, 'ujarras/muscle': 6.5, 'ghoufi/rally': 4.5, 'ghoufi/ev': 4, canaries: 5, 'canaries/formula': 6, 'sogeri/muscle': 5, 'kanaba/truck': 4, 'vaoala/ev': 4.5, 'hafit/formula': 7, 'hafit/lm': 7, 'nring/truck': 4, 'katu/truck': 4, 'tianmen/truck': 4, 'hafit/rally': 4.5, 'hafit/truck': 4.5, 'gudauri/rally': 4.5, 'kanaba/rally': 4, 'canaries/rally': 4, 'savusavu/rally': 4, 'krasnahorka/rally': 4, 'krasnahorka/ev': 4, 'caracoles/rally': 4, 'ella/muscle': 4.5, 'trebevic/rally': 4 };
+const CRASH_STEER = { envalira: 1, 'envalira/lm': -1, 'envalira/muscle': -1 };
+// (20. 12. 2026, the frozen tracks deleted (#1756): the newer road car of a track moved with its place in the list; the first times from 4 s that crash:
+// Nürburg's muscle car 7.5, Katu-Jaryk's truck 4, Chapman's Peak's truck 8, Isuna's electric car 4)
+const CRASH_AT = { 'nring/muscle': 7.5, 'katu/truck': 4, 'chapman/truck': 8, 'isuna/ev': 4, envalira: 12, 'envalira/lm': 6, 'envalira/muscle': 14, 'izoard/truck': 4.5, 'sacalobra/truck': 7.5, 'gudauri/ev': 7, 'killar/muscle': 7, 'ghoufi/muscle': 8.5, 'cusco/ev': 7.5, 'tapini/muscle': 16, 'portomoniz/truck': 4, 'riohondo/truck': 5, 'ngorongoro/ev': 9, tapini: 4, 'tapini/truck': 6.5, katu: 4.5, 'balea/rally': 4, 'balea/truck': 4.5, toronto: 6.5, montreal: 7, uncompahgre: 6.5, riverside: 6.5, 'tianmen/rally': 4, 'tianmen/muscle': 7, 'sani/rally': 4.5, 'sani/formula': 8.5, 'sani/lm': 9.5, 'sani/truck': 4, 'nring/rally': 4.5, 'chapman/ev': 8, 'chapman/rally': 9, 'chapman/formula': 8, 'chapman/lm': 5, 'maunakea/truck': 6.5, 'riverside/formula': 6, 'riverside/lm': 4, 'detroit/truck': 5, 'detroit/rally': 4, 'rastro/rally': 4.5, 'baldy/muscle': 4, 'uncompahgre/ev': 4, 'newcastle/truck': 4, 'seoul/muscle': 6.5, 'seoul/ev': 5.5, 'seoul/rally': 5, 'seoul/truck': 5, 'portomoniz/lm': 4, london: 6.5, 'silkeborg/rally': 9, 'izoard/muscle': 4, 'sacalobra/rally': 5, 'sacalobra/muscle': 4, dades: 7, 'ngorongoro/rally': 10, 'ella/formula': 4, 'ella/truck': 5.5, 'espinazo/rally': 5, 'zurich/rally': 5.5, 'killar/ev': 4, 'killar/rally': 15.5, 'killar/formula': 7.5, 'isuna/rally': 5, 'ujarras/muscle': 6.5, 'ghoufi/rally': 8, 'ghoufi/ev': 9, 'portobelo/truck': 6.5, canaries: 5, 'canaries/formula': 6, 'sogeri/muscle': 5, 'kanaba/truck': 4, 'irishtown/ev': 5, 'irishtown/rally': 8, 'vaoala/ev': 4.5, 'hafit/formula': 7, 'hafit/lm': 7 };
 function crashDrive(C, race, k) {
   const P = race.player, t = k * DT, stuck = P.stuckT > 3 || P.wrongT > 3, id = race.track.def.id, t0 = CRASH_AT[id + '/' + P.m.id] || CRASH_AT[id] || 6, st = CRASH_STEER[id + '/' + P.m.id] || CRASH_STEER[id] || -1;
   if (stuck) race.rescue(P);

@@ -38,7 +38,7 @@ function run(opts, drive, max, rec, eat) {
 }
 // the autopilot's call, and the player's own throttle between its calls (a field the game sets: half throttle 30 steps in every 400)
 const auto = (race, k) => { C.aiControl(race.player, race, DT); if (k % 400 < 30) race.player.inThr = 0.5; };
-// the crash of tests/lib/sim.js crashDrive: from 6 s full left lock for 2.5 s, rescued when stuck or at 12 s at the latest (a call into the race), else the autopilot
+// the crash of tests/lib/sim.js crashDrive: from 6 s full left lock for 2.5 s, rescued when stuck (a call into the race), else the autopilot
 const crash = (race, k) => {
   const P = race.player, t = k * DT;
   if (P.stuckT > 3 || P.wrongT > 3 || (k === 1200 && !race.__res)) { race.rescue(P); race.__res = (race.__res || 0) + 1; }   // (10 s: a rescue at the latest, the car that drives out of the crash by itself too: the record always has a call)

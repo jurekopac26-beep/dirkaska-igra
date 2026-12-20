@@ -1,4 +1,4 @@
-// The sky's show: at night the stars and the moon over the horizon (the replay's TV cameras), the windows of the buildings lit (Monaco's facades) and
+// The sky's show: at night the stars and the moon over the horizon (the replay's TV cameras), the windows of the buildings lit (Lusail's buildings) and
 // dark by day; the morning (Jutro) with its mist in the valleys (Spa: layers over the low land) and none on a flat
 // world; a rainbow after the rain by day (none at night); a thunderstorm (Nevihta): rain, lightning (a flash, the thunder after it) and at
 // night the lamps' streaks on the wet road; an endurance race's time of day moved on smoothly (the light between day and night, the
@@ -10,12 +10,12 @@ const T = checker('sky');
 const srv = await serve();
 const browser = await launch();
 try {
-  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', track: 'monaco', tod: 'night' }, { width: 844, height: 390 });
+  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', track: 'lusail', tod: 'night' }, { width: 844, height: 390 });
   const frames = (n) => page.evaluate((n) => new Promise(res => { let k = 0; const f = () => (++k >= n ? res() : requestAnimationFrame(f)); requestAnimationFrame(f); }), n);
   const show = () => page.evaluate(() => Render.show);
 
-  // 1. night at Monaco: the windows lit; a TV camera sees the stars and the moon
-  await startTrack(page, 'monaco');
+  // 1. night at Lusail (Monaco deleted 20. 12. 2026): the windows lit; a TV camera sees the stars and the moon
+  await startTrack(page, 'lusail');
   await page.evaluate(() => { window.__game.sim(4, true); window.__game.S.camera = 'tv'; }); await frames(6);
   const n1 = await show();
   await page.evaluate(() => { window.__game.S.camera = 'chase'; }); await frames(3);
@@ -42,7 +42,7 @@ try {
   // 4. a thunderstorm at night: rain, lightning with its flash and the thunder after it, the lamps' streaks on the wet road
   await page.evaluate(() => { window.__thunder = []; Render.onThunder = (d, v) => window.__thunder.push([+d.toFixed(2), +v.toFixed(2)]);
     document.querySelector('[data-set="weather"] button[data-v="storm"]').click(); });
-  await startTrack(page, 'monaco');
+  await startTrack(page, 'lusail');
   const st = await page.evaluate(async () => { const g = window.__game; g.sim(3, true); let flash = 0, streaks = 0, bolt = false;
     for (let k = 0; k < 900 && window.__thunder.length < 2; k++) { await new Promise(r => requestAnimationFrame(r)); const s = Render.show; flash = Math.max(flash, s.flashMax); streaks = Math.max(streaks, s.streaks); bolt = bolt || s.bolt; }
     return { rain: g.race.rain, storm: g.race.storm, show: Render.show, flash, streaks, bolt, thunder: window.__thunder }; });

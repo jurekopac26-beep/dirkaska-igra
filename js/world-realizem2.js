@@ -51,4 +51,5 @@
     };
   };
 
+  wrap('rastro', (out) => { (out.stats = out.stats || {}).kamera2 = { rez: screenCut(out) }; });
 })();
