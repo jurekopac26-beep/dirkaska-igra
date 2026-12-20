@@ -57,7 +57,7 @@ try {
   {
     const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', { intro: 2, quali: 0, track: 'montreal', lastTrack: 'montreal' }, { width: 892, height: 412 }, { menu: true, touch: true });
     await page.waitForFunction(() => window.Menu && Menu.ready && document.getElementById('menu-host').shadowRoot.querySelector('#s-title'), null, { timeout: 60000 });
-    await click(page, 'single'); await click(page, 'mode:drag');
+    await page.click('[data-act="nu"] >> visible=true'); await page.click('.izb-sheet.nu [data-act="modes"]'); await click(page, 'mode:drag');   // (the modes behind NEUPORABNO since 14. 12. 2026)
     const m = await page.evaluate(() => Menu.debug().list);
     const opp = await ev(page, 'return (root.querySelector(".trow .opp") || {}).textContent || "";');
     T.check('Single race · Drag race: only the tracks with a strip (Montréal), one rival', JSON.stringify(m) === '["montreal"]' && /(^|\D)1$/.test(opp), JSON.stringify(m) + ' ' + opp);
