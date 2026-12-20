@@ -27,6 +27,8 @@ Okolica (lasten graditelj `buildMapileng` v `js/world-mapileng.js` s slogom `KR.
 - **Komentator** (2. dodelava): vsak kraj ob cesti ima tri stavke kot na Pikes Peaku.
 - **Izletna cona**: v OpenStreetMap ob cesti ni zidov, ograj ali hiš do ~3 m od asfalta (zapornica na stranski cesti k spomeniku je ~20 m od nje). V igri so parapeti do ~3 m od asfalta na levi na 33 %, na desni na 15 % dirkalne dolžine (990 m), na obeh hkrati nikjer; v povprečju je do njih 6,6 m na levi in 7,6 m na desni (izletna cona je).
 - **Še neuporabljeno iz OpenStreetMap**: vhod v jamo (~350 m od ceste), drugo razgledišče na koncu steze nad prepadom (~130 m) in betonska pot nad prepadom (~210 m) so dlje od 60 m in jih igra ne riše posebej.
+- **Prelet proge** (3. dodelava, `def.fly`, kot na Katu-Jaryku in Los Caracoles): pred svežim kronometrom kamera preleti progo od starta do cilja z napisi START, Kamnite terase, Kanjon Nho Quế, Spomenik, CILJ (z višino); tipka ali dotik ga preskoči.
+- **Zapornica** (dodelava): na betonski stranski cesti k spomeniku ~20 m od proge zapornica z rdeče-belim spuščenim drogom (OSM vozlišče 1911819409, `def.gates`).
 - **Fotografije**: videz je narejen po podatkih (OpenStreetMap, ESA WorldCover, višinski model) in splošnem poznavanju kraja, brez Google Maps, Google Earth ali Street View.
 - **Približki**: drevesa, koruza, grmičevje, skale in kamni so razporejeni po rabi tal in naklonu, ne po resničnih legah. Spomenik, svetišče, muzej in kavarna so generični (lega iz OpenStreetMap, oblika splošna); terasa razgledišča stoji ob cesti (v OpenStreetMap je točka na cesti sami).
 - **Pravno**: samo zemljepisna imena (Mã Pí Lèng, Đồng Văn, Mèo Vạc, Lũng Cú, QL4C) in splošne besede; spomenik in muzej sta brez imen in napisov.

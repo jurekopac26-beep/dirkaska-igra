@@ -32,7 +32,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     en: { name: 'Porto Moniz, Portugal', desc: 'Porto Moniz on the north-west tip of Madeira: the last 4 km of the regional road ER101 from the village of Santa at 465 m down the steep slope above the Atlantic to the little town by the sea. Eight hairpins between the terraces, the vines sheltered by windbreaks of dry heather and the stands of eucalyptus and laurel, past the viewpoint above the town and the wayside shrine, a second viewpoint over the coast and in among the white houses to the line by the roundabout with the fountain at 29 m. Below the road all the way the ocean, the black lava of the shore in the surf and the islet with the lighthouse. A race against rivals, a time trial, a duel in the traffic and a run from the police.', escTo: 'Down to the sea' },
     runoff: 0.55, inner: 3.0, side: 3.4, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 6,
     elev: PORTOMONIZ_H.map((h, i) => [i / (PORTOMONIZ_H.length - 1), h / 10]),
-    // medal times of the time trial (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: Circuit Superstars physics)
+    // medal times of the time trial (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: arcade physics)
     medals: { cs: [127, 134, 144], wet: { cs: [150, 158, 170] } },
     // the traffic of the open road (the duel, the run from the police): [car, van, bus, motorbike, truck] and a cyclist every so many metres each way; the island's
     // main road down to the town in summer: the holidaymakers' hire cars, the islanders' vans, the buses to Funchal and the coaches to the pools, a few motorbikes
