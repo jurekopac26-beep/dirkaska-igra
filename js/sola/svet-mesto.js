@@ -121,11 +121,17 @@
       const r = st.at(BAY0 + 0.6, -10.2); L.signs.push({ x: r.x, z: r.z, face: r.a, cell: 6, at: st.name + ':0' }); }
   }
   // the junctions: corner buildings (the fountain square at J2's north-west), signals (J1..J4), signs
+  // the corner houses the chase camera looks over: the inside corner of the path's turn at every junction (and J4's south-west, by the finish)
+  // stay low, two floors, the top at most ~11.7 m (the camera's ray to the car, ~45 deg down, clears them; measured in the game, T4b)
+  const EXIT = ['a', 'b', 'c', 'd', 'n'];
+  const outv = (j, id) => { const [, rev] = JARMS[j].find(([k]) => k === id), a = armAt(S[id], rev, 0, 0).a; return [Math.cos(a), Math.sin(a)]; };
+  const LOW = JS.map((J, j) => { const e = outv(j, ENTRY[j]), x = outv(j, EXIT[j]); return [[Math.sign(Math.round(e[0] + x[0])), Math.sign(Math.round(e[1] + x[1]))]].concat(j === 4 ? [[-1, -1]] : []); });
   JS.forEach((J, j) => {
     for (const [qx, qz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) {
       const cx = J.x + qx * (PW + DEP / 2), cz = J.z + qz * (PW + DEP / 2);
       if (j === 2 && qx === -1 && qz === 1) { L.plaza = { x: cx, z: cz }; L.bodies.push({ x: +cx.toFixed(2), z: +cz.toFixed(2), r: 2.7 }); continue; }
       const o = plotStyle(false, DEP, 1 + ((j * 7 + (qx > 0 ? 3 : 0) + (qz > 0 ? 1 : 0)) % 40)); o.roof = pick([0, 2, 2, 3]); o.st = pick([0, 2, 3]);
+      if (LOW[j].some(([a, b]) => a === qx && b === qz)) { o.nf = 2; o.rhMax = 4; o.low = true; }
       L.corners.push({ J, qx, qz, o, cell: 'J' + j }); addBox(cx, cz, DEP / 2, DEP / 2, 0);
     }
     const arms = JARMS[j].map(([id, rev]) => ({ st: S[id], rev, id }));
@@ -368,7 +374,7 @@
           for (const vx of [-w * 0.25, -w * 0.1]) { const v = FL(F, vx, 0, d * 0.4); Bh.box(v[0], H + 0.35, v[2], F.ex[0], F.ex[1], 0.3, 0.35, 0.3, col(0xcfd4d8)); } }
         return;
       }
-      const rh = d * rr(0.27, 0.33), x0 = -w / 2 - 0.05, x1 = w / 2 + 0.05, n0 = -0.4, n1 = d + 0.4;
+      const rh = Math.min(d * rr(0.27, 0.33), o.rhMax || 99), x0 = -w / 2 - 0.05, x1 = w / 2 + 0.05, n0 = -0.4, n1 = d + 0.4;
       if (o.roof === 1) roofFr(Bb, F, x0, x1, n0, n1, H, x0, x1, d / 2, d / 2, H + rh, rc, wall);
       else if (o.roof === 2) { const ins = Math.min(d / 2, w / 2) * 0.9; roofFr(Bb, F, x0, x1, n0, n1, H, x0 + ins, x1 - ins, d / 2, d / 2, H + rh, rc); }
       else { roofFr(Bb, F, x0, x1, n0, n1, H, x0 + 0.9, x1 - 0.9, n0 + 0.9, n1 - 0.9, H + 2.3, col(0x7d8791)); roofFr(Bb, F, x0 + 0.9, x1 - 0.9, n0 + 0.9, n1 - 0.9, H + 2.3, x0 + 2, x1 - 2, d / 2, d / 2, H + 3.1, col(0x6f7983)); }
@@ -400,8 +406,8 @@
       const hx = Lp.x + ix * 2.3, hz = Lp.z + iz * 2.3; C.b.box(hx, KH + 7.28, hz, ix, iz, 0.42, 0.065, 0.18, col(0xe9ecef));
       lit.quad([hx - ix * 0.3 - ux * 0.12, KH + 7.21, hz - iz * 0.3 - uz * 0.12], [hx + ix * 0.3 - ux * 0.12, KH + 7.21, hz + iz * 0.3 - uz * 0.12], [hx + ix * 0.3 + ux * 0.12, KH + 7.21, hz + iz * 0.3 + uz * 0.12], [hx - ix * 0.3 + ux * 0.12, KH + 7.21, hz - iz * 0.3 + uz * 0.12], col(0xfff3b8), [0, -1, 0]); }
     for (const G of L.signals) { const C = cellOf(G.cell), ux = Math.cos(G.a), uz = Math.sin(G.a), rx = -Math.sin(G.a), rz = Math.cos(G.a);   // (rx, rz): +t; the heads face +u (the coming cars)
-      C.b.cyl(G.x, KH, G.z, 0.075, 6.3, 6, col(0x8d959c), true); C.b.box(G.x + rx * 4.15, KH + 6.1, G.z + rz * 4.15, rx, rz, 4.15, 0.06, 0.06, col(0x8d959c));
-      for (const [off, yc] of [[0, KH + 2.35], [4.75, KH + 4.95], [8.05, KH + 4.95]]) {
+      C.b.cyl(G.x, KH, G.z, 0.075, 6.3, 6, col(0x8d959c), true); C.b.box(G.x + rx * 1.65, KH + 6.1, G.z + rz * 1.65, rx, rz, 1.65, 0.06, 0.06, col(0x8d959c));
+      for (const [off, yc] of [[0, KH + 2.35], [3.1, KH + 4.95]]) {   // (the arm only over the kerb and the parking strip: no head above the lanes)
         const x = G.x + rx * off + ux * 0.22, z = G.z + rz * off + uz * 0.22; C.b.box(x, yc, z, ux, uz, 0.15, 0.54, 0.19, col(0x30363c));
         [[0.33, 0xff3b30, 0x6a2521, !G.green], [0, 0xffc21a, 0x6a5521, false], [-0.33, 0x2fe36a, 0x1f5a33, G.green]].forEach(([dy, on, off2, isOn]) => {
           const cx = x + ux * 0.16, cz = z + uz * 0.16, y = yc + dy; lit.quad([cx - rx * 0.11, y - 0.11, cz - rz * 0.11], [cx + rx * 0.11, y - 0.11, cz + rz * 0.11], [cx + rx * 0.11, y + 0.11, cz + rz * 0.11], [cx - rx * 0.11, y + 0.11, cz - rz * 0.11], col(isOn ? on : off2), [ux, 0, uz]); });
