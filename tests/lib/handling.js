@@ -1,6 +1,6 @@
 // The flat-plane handling rig (from cs-handling.test.js): a car alone on an endless, flat test plane, driven by fixed inputs at
 // the game's own steering rates, and the measurements made on it (steady cornering, turn-in and exit, pedal changes in a corner,
-// 0-100 / 100-0 / top speed). Used by cs-handling.test.js (the Circuit Superstars signatures) and fleet.test.js (every vehicle
+// 0-100 / 100-0 / top speed). Used by cs-handling.test.js (the arcade physics signatures) and fleet.test.js (every vehicle
 // inside its category's envelope).
 //   const H = require('./lib/handling.js')(C);   H.steady('rally', 100, 1.0).ay ...   H.surf(5) (makadam) ... H.surf(0)
 //   require('./lib/handling.js')(C, 'nova'): the same rig with the new physics (Car.stepNova)
@@ -25,7 +25,7 @@ module.exports = function handling(C, phys = 'cs') {
 
   function mkCar(id, o) {
     const M = modelOf(id);
-    const c = new C.Car(M, { isPlayer: true, phys, assist: o.assist != null ? o.assist : 2 });
+    const c = new C.Car(M, { isPlayer: true, phys, assist: o.assist != null ? o.assist : 2, teza: o.teza });   // (teza: Nastavitve → Teža vozil, tests/teza.test.js)
     c.place(0, 0, 0); c.locked = false; c.q = { i: 0, s: 0, d: 0, tx: 1, tz: 0, nx: 0, nz: 1 };
     c.digitalSteer = !!o.digital;
     const v = (o.v || 0) / 3.6; c.vx = v; c.vz = 0;
