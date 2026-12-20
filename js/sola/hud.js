@@ -39,7 +39,8 @@
   const POST = '<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="18" rx="2" fill="#ff7a1a"/><rect x="9" y="7" width="6" height="3" fill="#fff"/><rect x="9" y="13" width="6" height="3" fill="#fff"/></svg>';
 
   const num = (v) => typeof v === 'number' && isFinite(v);
-  const fmtT = (s) => { s = Math.max(0, s); const m = Math.floor(s / 60), r = s - m * 60; return (m ? m + ':' + (r < 10 ? '0' : '') + r.toFixed(1) : r.toFixed(1)).replace('.', ',') + ' s'; };
+  const DOT = () => (g.Lang && g.Lang.cur === 'en' ? '.' : ',');   // (the decimal mark by the language: 12,7 s / 12.7 s)
+  const fmtT = (s) => { s = Math.max(0, s); const m = Math.floor(s / 60), r = s - m * 60; return (m ? m + ':' + (r < 10 ? '0' : '') + r.toFixed(1) : r.toFixed(1)).replace('.', DOT()) + ' s'; };
   const look = () => { let v = ''; try { v = (new URLSearchParams(g.location && g.location.search || '')).get('solahud') || ''; } catch (e) { /* (no URL) */ } return /^[abc]$/.test(v) ? v : 'a'; };
 
   let mk = null, mkDrawn = false, V3 = null;
@@ -60,7 +61,7 @@
         '<div class="sola-toast"></div>' +
       '</div>' +
       '<div class="sola-map"><canvas></canvas><span class="sola-maplab"></span></div>' +
-      '<div class="sola-race"><div class="sola-rh"><b>' + L('DIRKA PO MESTU') + '</b><span class="sola-place"></span><span class="sola-rt"></span></div>' +
+      '<div class="sola-race"><div class="sola-rh"><b class="sola-rname">' + L('DIRKA PO MESTU') + '</b><span class="sola-place"></span><span class="sola-rt"></span></div>' +
         '<div class="sola-track"><i class="sola-me"></i></div><div class="sola-rl"><span>' + L('START') + '</span><span class="sola-left2"></span><span>' + L('CILJ') + '</span></div></div>' +
       '<div class="sola-count"><b></b><span>' + L('PRIPRAVI SE') + '</span></div>';
     host.appendChild(root);
@@ -69,7 +70,7 @@
     const q = (s) => root.querySelector(s);
     el = { task: q('.sola-task'), n: q('.sola-n'), name: q('.sola-name'), pips: q('.sola-pips'), tip: q('.sola-tip'), ico: q('.sola-ico'),
       ins: q('.sola-ins'), kr: q('.sola-kr'), bar: q('.sola-bar'), barI: q('.sola-bar i'), time: q('.sola-time'), pts: q('.sola-pts'), posts: q('.sola-posts'), postsN: q('.sola-posts b'),
-      toast: q('.sola-toast'), map: q('.sola-map'), cv: q('.sola-map canvas'), maplab: q('.sola-maplab'), race: q('.sola-race'), place: q('.sola-place'),
+      toast: q('.sola-toast'), map: q('.sola-map'), cv: q('.sola-map canvas'), maplab: q('.sola-maplab'), race: q('.sola-race'), rname: q('.sola-rname'), place: q('.sola-place'),
       rt: q('.sola-rt'), me: q('.sola-me'), rleft: q('.sola-left2'), count: q('.sola-count'), countN: q('.sola-count b') };
     document.body.classList.add('sola-voz');
     last = {}; acc = 0; macc = 0; toastT = 0; toastMsg = '';
@@ -90,6 +91,17 @@
   function taskCount(ctx) {
     let n = 0; for (const id in ctx.parts) { const p = ctx.parts[id]; if (Array.isArray(p.tasks)) n += p.tasks.length; }
     return n;
+  }
+
+  // the race panel's title: the race's own name (ctx.state.dirka.ime), else by the task (6 the sprint, 7 the 500 m race, both on the circuit;
+  // 8 the street race in the town), else by the zone
+  const RACES = [[/sprint/i, 'SPRINT'], [/500/, 'DIRKA 500 m'], [/ulicn/i, 'ULIČNA DIRKA']], BY_N = { 6: 'SPRINT', 7: 'DIRKA 500 m', 8: 'ULIČNA DIRKA' };
+  function raceName(ctx, V, D) {
+    if (D.ime) return String(D.ime);
+    const id = String(V.id || '');
+    for (const [re, t] of RACES) if (re.test(id)) return L(t);
+    if (BY_N[V.naloga]) return L(BY_N[V.naloga]);
+    return L((ctx.zone && ctx.zone.id) === 'steza' ? 'DIRKA NA STEZI' : 'DIRKA PO MESTU');
   }
 
   function update(ctx, dt, force) {
@@ -126,7 +138,11 @@
     const inRace = num(D.mesto) || num(D.doCilja) || num(D.napredek);
     show('race', el.race, inRace);
     if (inRace) {
-      put('place', el.place, num(D.mesto) ? L('Mesto {0}/{1}', D.mesto, num(D.vseh) ? D.vseh : (ctx.race && ctx.race.cars ? ctx.race.cars.length : D.mesto)) : '');
+      put('rname', el.rname, raceName(ctx, V, D));
+      // the place, never over the count (a car more in the order than in the field, or the count not yet written: »Mesto 5/4« was seen)
+      const vs = num(D.vseh) && D.vseh >= 1 ? Math.round(D.vseh) : (ctx.race && ctx.race.cars ? ctx.race.cars.length : 0);
+      const ms = num(D.mesto) ? Math.max(1, Math.round(D.mesto)) : 0;
+      put('place', el.place, ms ? L('Mesto {0}/{1}', vs ? Math.min(ms, vs) : ms, vs || ms) : '');
       put('rt', el.rt, num(D.cas) ? fmtT(D.cas) : '');
       put('rleft', el.rleft, num(D.doCilja) ? L('še {0} m', Math.max(0, Math.round(D.doCilja))) : '');
       const p = num(D.napredek) ? Math.round(Math.max(0, Math.min(1, D.napredek)) * 1000) / 10 + '%' : '';
@@ -260,6 +276,7 @@
       'ŠOLA VOŽNJE': 'DRIVING SCHOOL', 'Stebrički': 'Posts', 'DIRKA PO MESTU': 'TOWN RACE', 'START': 'START', 'CILJ': 'FINISH', 'PRIPRAVI SE': 'GET READY',
       'Parkirišče': 'Parking lot', 'Steza': 'Circuit', 'Mesto': 'Town', 'Naloga {0}/{1}': 'Task {0}/{1}', 'Krog {0}/{1}': 'Ring {0}/{1}', '{0} točk': '{0} pts',
       'Mesto {0}/{1}': 'Place {0}/{1}', 'še {0} m': '{0} m to go',
+      'SPRINT': 'SPRINT', 'DIRKA 500 m': '500 m RACE', 'ULIČNA DIRKA': 'STREET RACE', 'DIRKA NA STEZI': 'CIRCUIT RACE',
     },
   });
 })(typeof window !== 'undefined' ? window : globalThis);

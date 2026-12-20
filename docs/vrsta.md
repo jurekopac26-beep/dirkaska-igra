@@ -8,6 +8,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
 | Šola vožnje T1: ogrodje (uporabnik, 20. 12.) | partyslo | `sola/ogrodje` | ob vpisu | v delu 20. 12. |
+| Šola vožnje T13 – meni, sličice, HUD zaključek | partyslo | sola/zakljucek | brez (čaka odločitev) | HUD (ime dirke, mesto ≤ vseh, brez prekrivanja na treh zaslonih), kartica s sličico, angleščina in README narejeni 20. 12.; čaka združitev v `koncept/sola-voznje`. |
 | Šola vožnje T7b – trki ob prava telesa | partyslo | sola/telesa-2 | brez (čaka odločitev) | v delu |
 | Šola vožnje T5 – Okolje in detajli | partyslo | sola/okolje | brez (čaka odločitev) | v delu |
 | Šola vožnje T8 – Stebrički in števec | partyslo | sola/stebricki | brez (čaka odločitev) | v delu |
