@@ -15,7 +15,7 @@
   const API = World.api;
   const {
     Chunks, GB, IChunks, NRC, RB, TAU, addShore, atS, atSf, box, clamp, cone, crH, crowdCtx, crowdFinish, crowdRun, cyl, gable,
-    ico, inPoly, lerp, nrDem, nrDist, nrGH, nrGround, nrLC, nrLCf, nrLump, nrNear, nrPrep, nrShade, nrTileGeo, nrTileOn, rng, shoreBand,
+    ico, inPoly, lerp, nrDem, nrDist, nrFarCut, nrGH, nrGround, nrLC, nrLCf, nrLump, nrNear, nrPrep, nrShade, nrTileGeo, nrTileOn, rng, shoreBand,
     sstep, valueNoise2, vary, waterMat, waterline
   } = API;
   let T;   // (World's, for the build under way)
@@ -62,7 +62,7 @@
     const R = rng(1675), N = T.N, ds = T.ds, sStart = T.startS, sFin = T.finishS, iE = N - 1, def = T.def, L = T.len, LD = PB_DATA;
     if (!def.dem) { def.dem = LD.dem; def.lc = LD.lc; }   // (nrPrep reads the corridor's terrain and land cover from the track)
     const root = new THREE.Group(); scene.add(root);
-    const out = { root, dyn: {}, groundH: nrGround, camFloor: (x, z) => Math.max(nrGround(x, z), SEA), props: [], farClip: true, ownTex: [] };
+    const out = { root, dyn: {}, groundH: nrGround, camFloor: (x, z) => Math.max(nrGround(x, z), SEA), props: [], farClip: true, ownTex: [], noSnow: true };   // (9,5° N, 4 m: never snow; the winter of the menu is the dry season)
     const ownTex = (t) => { out.ownTex.push(t); return t; };
     const dS = (s) => s - sStart, sAt = (d) => clamp(sStart + d, 0, L - 0.01), dFin = sFin - sStart;   // (an open road: no wrapping)
     nrPrep();
@@ -213,6 +213,8 @@
        fence and the crowd behind it; a barrier across the road at both its ends ---- */
     const startArea = (i) => { const d = dS(i * ds); return d < 140 || d > dFin - 100; };
     const kindAt = (i) => (startArea(i) ? 1 : 0);   // 0 concrete, 1 white wall and fence
+    out.barKind = () => 1;   // (Render: what stands on the barrier line: a concrete wall all the way along on both sides, kindAt's 0 the low barrier and 1 the white wall)
+    if (SC) { const bk0 = out.barKind, rz = SC.rez; out.barKind = (i, side) => (rz[side > 0 ? 1 : 0][i] & 1 ? -1 : bk0(i, side)); }   // (Render: nothing stands on the barrier line across a side road's mouth, World.cesta.stranske's openings: -1)
     const rMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
     const conc = [0.84, 0.82, 0.78], concD = [0.64, 0.62, 0.58], concT = [0.9, 0.88, 0.84], wh = [0.92, 0.92, 0.9], whD = [0.74, 0.74, 0.72];
     const wallRow = (gr, f, side, k) => {
@@ -486,6 +488,29 @@
       out.rocks = nR;
     }
 
+    /* ---- the pier in the bay (LD.piers: OSM's outline, ~1550 m, 50 m left; OSM gives no name, surface or railing): a plain grey deck
+       1.4 m over the sea on round piles along its edges every ~5 m, its sides; nothing on it ---- */
+    {
+      const dk = [0.66, 0.65, 0.62], sd = [0.52, 0.51, 0.48], pl = [0.44, 0.43, 0.4]; let nP = 0;
+      for (const fl of LD.piers || []) {
+        const pts = []; for (let k = 0; k + 1 < fl.length; k += 2) pts.push([fl[k], fl[k + 1]]);
+        const u = pts.slice(0, -1), cx = u.reduce((a, p) => a + p[0], 0) / u.length, cz = u.reduce((a, p) => a + p[1], 0) / u.length;
+        const yD = Math.max(SEA + 1.4, ...u.map(p => nrGround(p[0], p[1]) + 0.25)), g = scen.get(cx, cz);
+        for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(u.map(p => new THREE.Vector2(p[0], p[1])), [])) {   // (the T: not convex)
+          const A = u[a], B = u[b], C = u[c]; g.triO([A[0], yD, A[1]], [B[0], yD, B[1]], [C[0], yD, C[1]], dk, [(A[0] + B[0] + C[0]) / 3, yD - 3, (A[1] + B[1] + C[1]) / 3]);
+        }
+        for (let k = 0; k + 1 < pts.length; k++) {
+          const a = pts[k], b = pts[k + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]), mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2;
+          const nx = (b[1] - a[1]) / l, nz = -(b[0] - a[0]) / l, si = inPoly(u, mx + nx * 0.3, mz + nz * 0.3) ? 1 : -1;   // (si: the normal's way into the deck)
+          g.quadO([a[0], yD - 0.45, a[1]], [b[0], yD - 0.45, b[1]], [b[0], yD, b[1]], [a[0], yD, a[1]], sd, [mx + nx * si, yD - 0.2, mz + nz * si]);   // (the side, facing out)
+          for (let t = 0; t < l - 0.5; t += 5) { const x = a[0] + (b[0] - a[0]) * t / l, z = a[1] + (b[1] - a[1]) * t / l, y0 = Math.min(SEA - 1.5, nrGround(x, z));
+            if (nrGround(x, z) > yD - 0.6) continue; cyl(g, x, y0, z, 0.22, yD - 0.45 - y0, 6, pl); nP++; }
+        }
+        exclPush(cx, cz, 18);
+      }
+      out.pierPiles = nP;
+    }
+
     /* ---- the sea to the horizon (the calm Caribbean bay), the shore band (foam) along the coast near the road ---- */
     {
       const WO = { len: 2.0, amp: 0.6, refl: 0.38, shal: 0.75, lap: 0.6, surf: 0.45 }, g = new THREE.PlaneGeometry(40000, 40000, 1, 1).rotateX(-Math.PI / 2);
@@ -506,7 +531,7 @@
       const colF = (h, x, z) => { const t = clamp(h / 300, 0, 1), k = 0.9 + crH(Math.floor(x / 200), Math.floor(z / 200), 3) * 0.15; return h < SEA + 2 ? [0.88, 0.84, 0.68] : [lerp(0.3, 0.22, t) * k, lerp(0.44, 0.34, t) * k, lerp(0.22, 0.18, t) * k]; };
       const inner = (x, z) => x > P.x0 + 200 && x < P.x1 - 200 && z > P.z0 + 200 && z < P.z1 - 200 && nrDist(x, z) < 560;
       for (let j = 0; j + 1 < n; j++) for (let i = 0; i + 1 < n; i++) {
-        const x = F.x0 + (i + 1) * F.cell, z = F.z0 + (j + 1) * F.cell; if (inner(x, z)) continue;
+        const x = F.x0 + (i + 1) * F.cell, z = F.z0 + (j + 1) * F.cell; if (inner(x, z) || nrFarCut(x, z, F.cell)) continue;   // (none beyond any camera's reach: World.nrFarCut)
         const q = (a, b) => { const xx = F.x0 + (a + 0.5) * F.cell, zz = F.z0 + (b + 0.5) * F.cell; return [xx, H(a, b) - (inner(xx, zz) ? 14 : 2.5), zz]; };
         const A = q(i, j), B2 = q(i + 1, j), C = q(i + 1, j + 1), Dd = q(i, j + 1); if (Math.max(A[1], B2[1], C[1], Dd[1]) < SEA - 0.5) continue;
         gf.quadUp(A, Dd, C, B2, [colF(A[1], A[0], A[2]), colF(Dd[1], Dd[0], Dd[2]), colF(C[1], C[0], C[2]), colF(B2[1], B2[0], B2[2])]);

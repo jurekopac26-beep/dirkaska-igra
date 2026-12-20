@@ -19,7 +19,7 @@
 - Pahljačasta palma *Bismarckia nobilis* posamič na ravnini in v zavetnih legah; tapija (*Uapaca bojeri*) v svetlem gozdu na masivu; na skalah *Pachypodium rosulatum* (»slonja noga«, debelo deblo, rumeni cvetovi) in aloje.
 
 ## Živali
-- Govedo zebu se pase na planotah ob RN7 (javni foto arhivi RN7). Kata (obročkasti lemur) živi v kanjonih masiva, ne ob cesti, zato ga ob progi ni. Čaplje (`egret`) že so.
+- Govedo zebu se pase na planotah ob RN7 (javni foto arhivi RN7). Zvoncev na zebujih ti viri ne kažejo in ne omenjajo (preverjeno 9. 12.), zato se v zvoku okolja čreda oglaša le z mukanjem. Kata (obročkasti lemur) živi v kanjonih masiva, ne ob cesti, zato ga ob progi ni. Čaplje (`egret`) že so.
 
 ## Gradnja ob cesti
 - OSM nima stavb v 60 m od ceste na dirkalnem delu (`tools/isalo/isalo.json`: `bld` 0); ena stranska kolovozna pot (#1078, #862). Nove gradnje ne dodajam.
@@ -39,3 +39,18 @@
 - © OpenStreetMap contributors (ODbL 1.0); Copernicus DEM GLO-30; ESA WorldCover 2021 (CC BY 4.0); Meta / WRI High Resolution Canopy Height Maps (CC BY 4.0) — že v `README.md`, »Zasluge«.
 - Javni opisi parka (geologija, podnebje, rastje): https://wildmadagascar.org/conservation/parks/Isalo.html, https://national-parks.org/madagascar/isalo-national-park/, https://beta.grida.no/?p=2875 (UNEP GRID-Arendal), https://en.wikivoyage.org/wiki/Isalo_National_Park.
 - Požigi in paša na RN7: https://photos.wildmadagascar.org/topics/rn7-andringitra%20to%20isalo1.shtml; o požiganju pašnikov: https://serval.unil.ch/resource/serval:BIB_1749FB1B97D9.P001/REF.
+
+## Dopolnitev 7. 12. 2026 (OSM API `map`, višinski model proge)
+
+- **Do 60 m od dirkalnega dela** (en OSM odsek RN7, 121726804): kolovoz levo pri s ≈ 700 m (543187071, proti JV); meja narodnega parka (relacija 1155249) desno, najbližje pri s ≈ 1711 m (18 m), med ~1500 in ~1900 m do 45 m; skala Kraljica Isala (726552822, `natural=rock`) pri s ≈ 1894 m, 30 m levo. Stavb, kilometrskih kamnov in prepustov ni; vodotok cesto ne prečka (najbližji most 1,9 km SV pred začetkom poti, proti Ranohiri).
+- **Daljava (višine iz `js/data/isalo.js`, od sredine dirke):** glavna peščenjaška fronta SSZ, vrh 1013 m ~1 km (9° nad obzorjem); 1118 m 4,7 km SSV; greben 950–995 m 2–2,5 km V (za startom); 911–953 m ~3,5 km Z (za ciljem); na JV le nizke vzpetine, ravnina pade na 740–780 m. OSM ima pečine in golo skalo le v majhni skupini 2,2–2,8 km JZ.
+- **Raba tal do 500 m (ESA WorldCover):** levo 85,5 % trave, 10,9 % grmičevja, 3,1 % drevja; desno 80,7 % trave, 18,8 % grmičevja.
+- Vira: © OpenStreetMap contributors (ODbL 1.0), ESA WorldCover (CC BY 4.0); oba že v `README.md`, »Zasluge«.
+
+## Dopolnitev 8. 12. 2026 (imena do 15, oblaki)
+
+- Do 60 m ima OSM le tri stvari (kolovoz, meja parka, Kraljica Isala); vse so zdaj imena: **Kolovoz** pri 700 m (543187071, levo).
+- Črta OSM: do ~840 m ravno, levi lok 840–1520 m, desni lok mimo skale 1560–2200 m. Zato je **Pod skalami** zdaj pri 860 m (začetek levega loka), novo **Zadnji zavoji** pri 2060 m.
+- **Griči na zahodu** pri 2420 m: Copernicus DEM, 911–953 m ~3,5 km zahodno, pred ciljem desno spredaj.
+- `cloudTh` 0,15: suha doba, malo oblakov, sence svetlejše od privzetih 0,2 (»Podnebje« zgoraj).
+- Številk ovinkov (`turnNos`) RN7 nima; snega ni (južni Madagaskar), zato ostane le različica za dež.

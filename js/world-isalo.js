@@ -15,7 +15,7 @@
   if (typeof World === 'undefined' || !World.api) return;
   const API = World.api;
   const {
-    Chunks, GB, IChunks, NRC, RB, TAU, atS, atSf, box, clamp, crH, crowdCtx, crowdFinish, crowdRun, cyl, ico, lerp, nrDem, nrDist,
+    Chunks, GB, IChunks, NRC, RB, TAU, atS, atSf, box, clamp, crH, crowdCtx, crowdFinish, crowdRun, cyl, ico, lerp, nrDem, nrDist, nrFarCut,
     nrGround, nrLC, nrLCf, nrLump, nrNear, nrPrep, nrShade, nrTileGeo, nrTileOn, rng, sstep, valueNoise2, vary
   } = API;
   let T;   // (World's, for the build under way)
@@ -194,6 +194,8 @@
       }
       addM(gr, rMat, true);
     }
+    { const bk = new Int8Array(N); for (let i = 0; i < N; i++) bk[i] = kindAt(i) ? 1 : -1; out.barKind = (i) => bk[i]; }   // (Render: what stands on the barrier line at sample i: 1 the white wall at the start and the finish, -1 the low earth bank: a wall strike breaks grit off the wall only)
+    if (SR) { const bk0 = out.barKind, rz = SR.rez; out.barKind = (i, side) => (rz[side > 0 ? 1 : 0][i] & 1 ? -1 : bk0(i, side)); }   // (Render: nothing stands on the barrier line across a side road's mouth, World.cesta.stranske's openings: -1)
     const scen = new Chunks(128);
     for (let d = 140; d < L - sStart - 2; d += 25) if (d < dFin - 100 || d > finA) for (const side of [-1, 1]) {   // the white marker posts on the bank (a red band on top)
       const i = T.idx(sAt(d)), o = side * ((side > 0 ? T.br[i] : T.bl[i]) + 0.4), x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o, g = scen.get(x, z), y = T.hy[i] + 0.5;
@@ -256,7 +258,7 @@
           else if (big && rd > 22 && crH(x, z, 60) < 0.5) {   // (a ruiniform tower: the sandstone in flat beds, each a little narrower, the cap wider again where the harder bed holds)
             let yy = y + r0 * 0.3, rr = r0 * 0.75; const nb = 3 + Math.floor(crH(x, z, 61) * 3);
             for (let k = 0; k < nb; k++) { const c2 = RK[(k + Math.floor(crH(x, z, 62) * 4)) % 4], last = k === nb - 1, rk = last ? rr * 1.25 : rr;
-              ico(g, x + (crH(x, z, 63 + k) - 0.5) * 0.3 * rr, yy + rk * 0.38, z + (crH(x, z, 70 + k) - 0.5) * 0.3 * rr, rk, 0.42, vary(c2, R, 0.05), R, 0.14);
+              ico(g, x + (crH(x, z, 90 + k) - 0.5) * 0.3 * rr, yy + rk * 0.38, z + (crH(x, z, 70 + k) - 0.5) * 0.3 * rr, rk, 0.42, vary(c2, R, 0.05), R, 0.14);
               yy += rk * 0.7; rr *= 0.82; }
             nTow++;
           }
@@ -374,12 +376,55 @@
         return [lerp(lerp(0.82, 0.62, t), 0.84, rk) * k, lerp(lerp(0.7, 0.54, t), 0.62, rk) * k, lerp(lerp(0.42, 0.38, t), 0.48, rk) * k]; };
       const inner = (x, z) => x > P.x0 + 200 && x < P.x1 - 200 && z > P.z0 + 200 && z < P.z1 - 200 && nrDist(x, z) < 560;
       for (let j = 0; j + 1 < n; j++) for (let i = 0; i + 1 < n; i++) {
-        const x = F.x0 + (i + 1) * F.cell, z = F.z0 + (j + 1) * F.cell; if (inner(x, z)) continue;
+        const x = F.x0 + (i + 1) * F.cell, z = F.z0 + (j + 1) * F.cell; if (inner(x, z) || nrFarCut(x, z, F.cell)) continue;   // (none beyond any camera's reach: World.nrFarCut)
         const q = (a, b) => { const xx = F.x0 + (a + 0.5) * F.cell, zz = F.z0 + (b + 0.5) * F.cell; return [xx, H(a, b) - (inner(xx, zz) ? 14 : 2.5), zz]; };
         const A = q(i, j), B2 = q(i + 1, j), C = q(i + 1, j + 1), Dd = q(i, j + 1), sl = (Math.max(A[1], B2[1], C[1], Dd[1]) - Math.min(A[1], B2[1], C[1], Dd[1])) / F.cell;
         gf.quadUp(A, Dd, C, B2, [colF(A[1], A[0], A[2], sl), colF(Dd[1], Dd[0], Dd[2], sl), colF(C[1], C[0], C[2], sl), colF(B2[1], B2[0], B2[2], sl)]);
       }
       const fm = addM(gf, matV); if (fm) fm.castShadow = false;
+    }
+
+    /* ---- the massif's sandstone ridges in the distance (docs/proge/isalo-raziskava.md: the Isalo sandstone worn into cliffs, towers and
+       flat tops, the "ruiniform" relief): the far land's 200 m cells are too coarse for its walls, so on its steep cells (the massif's
+       scarps by the heights of the DEM, north and west of the road) stand stepped blocks of banded sandstone, sheer sides and flat tops, as
+       high as the scarp there; one instanced mesh, out of the corridor (0.7-9 km) ---- */
+    {
+      const F = LD.far, bin = atob(F.b64), n = F.n, Hc = (i, j) => F.lo + bin.charCodeAt(clamp(j, 0, n - 1) * n + clamp(i, 0, n - 1)) * F.step;
+      const Hb = (x, z) => { const u = (x - F.x0) / F.cell - 0.5, v = (z - F.z0) / F.cell - 0.5, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j;
+        return lerp(lerp(Hc(i, j), Hc(i + 1, j), a), lerp(Hc(i, j + 1), Hc(i + 1, j + 1), a), b); };
+      const ruinGeo = () => {   // unit block: three tiers of the bedded sandstone (ochre and pink below, paler, a grey crust on top), 6 sides
+        const g = new GB(), R = rng(2231), K = 6, tiers = [[0, 0.5, 0.5, [0.84, 0.6, 0.46]], [0.5, 0.82, 0.41, [0.93, 0.74, 0.58]], [0.82, 1, 0.3, [0.7, 0.6, 0.52]]];
+        for (const [y0, y1, r, c] of tiers) {
+          const ring = []; for (let k = 0; k < K; k++) { const a = k / K * TAU + R() * 0.3, rr = r * (0.8 + R() * 0.35); ring.push([Math.cos(a) * rr, Math.sin(a) * rr]); }
+          const cD = [c[0] * 0.8, c[1] * 0.78, c[2] * 0.78], ctr = [0, (y0 + y1) / 2, 0];
+          for (let k = 0; k < K; k++) { const p = ring[k], q = ring[(k + 1) % K];
+            g.quadO([p[0], y0, p[1]], [q[0], y0, q[1]], [q[0], y1, q[1]], [p[0], y1, p[1]], c, ctr, null, [cD, cD, c, c]);
+            g.triO([0, y1, 0], [p[0], y1, p[1]], [q[0], y1, q[1]], [c[0] * 1.04, c[1] * 1.02, c[2]], [0, y0, 0]); }
+        }
+        const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
+      };
+      const RU = new IChunks(ruinGeo(), matV, Infinity);   // (one chunk, one draw call: a finite size splits the ridges at x = 0 and z = 0 into four)
+      const cand = [], MAXR = Math.round(450 * Math.min(1, opts.density || 1));
+      for (let j = 1; j + 1 < n; j++) for (let i = 1; i + 1 < n; i++) {
+        const h = Hc(i, j); if (h < 870) continue;
+        const hs = [Hc(i - 1, j), Hc(i + 1, j), Hc(i, j - 1), Hc(i, j + 1)], rel = Math.max(h, ...hs) - Math.min(h, ...hs);
+        if (rel < 34) continue;   // (the scarps of the massif only: the plain and its gentle swells keep the far land's slopes)
+        const cx = F.x0 + (i + 0.5) * F.cell, cz = F.z0 + (j + 0.5) * F.cell, rd = nrDist(cx, cz);
+        if (rd >= 700 && rd <= 9000) cand.push([rd, i, j, rel]);
+      }
+      cand.sort((a, b) => a[0] - b[0]);   // (the nearest scarps first: those the road sees)
+      let nRu = 0;
+      for (const [, i, j, rel] of cand) {
+        if (nRu >= MAXR) break;
+        const cx = F.x0 + (i + 0.5) * F.cell, cz = F.z0 + (j + 0.5) * F.cell, m = 1 + Math.floor(crH(i, j, 31) * 3);
+        for (let k = 0; k < m && nRu < MAXR; k++) {
+          const x = cx + (crH(i, j, 32 + k) - 0.5) * F.cell * 0.9, z = cz + (crH(i, j, 36 + k) - 0.5) * F.cell * 0.9;
+          const hgt = clamp(rel * (0.35 + crH(x, z, 40) * 0.3), 14, 70), wid = clamp(hgt * (1.1 + crH(x, z, 41) * 1.2), 24, 120);
+          const v = 0.88 + crH(x, z, 42) * 0.2, red = crH(x, z, 43) * 0.08;
+          RU.add(x, Hb(x, z) - 3 - hgt * 0.12, z, crH(x, z, 44) * TAU, wid, hgt, [v + red, v, v - red]); nRu++;
+        }
+      }
+      RU.addTo(root, false); out.ridges = nRu;
     }
 
     /* ---- the terrain tiles and the verges (256 m chunks), coloured now: the shade under the trees ---- */
@@ -413,7 +458,7 @@
     scen.addTo(sceneryGroup, matV, true, true);
     crowdFinish(CR, root, out);
     if (World.ext && World.ext.goreRob) World.ext.goreRob({ excluded, root, out }, 'isalo', { gH: nrGround, slope: API.nrSlope, lc: nrLC, near: nrNear });   // (the roadside ground for the chase camera: js/world-chase-bt14.js)
-    out.stats = { tiles: nTiles, trees: nTrees, stone: nStone, fans: nFans, rocks: out.rocks, towers: out.towers, clumps: nClump, burnt: nBurn, pachy: nPachy };   // (read by the tests)
+    out.stats = { tiles: nTiles, trees: nTrees, stone: nStone, fans: nFans, rocks: out.rocks, towers: out.towers, clumps: nClump, burnt: nBurn, pachy: nPachy, ridges: out.ridges };   // (read by the tests)
     if (SR) Object.assign(out.stats, { stranske: SR.n, stebricki: nStb });
     return out;
   }
