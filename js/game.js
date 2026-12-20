@@ -1959,7 +1959,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   const prometThen = (def, cb) => { const p = prometLoad(def); if (p) p.then(cb); else cb(); };   // cb at once when the track's region has nothing (left) to load
   let ldWait = false;   // (a track loaded, its region's traffic vehicles still loading: the loading screen stays up, no title demo made for it, tests/browser/saver)
   function ensureTrack(id, cb0) {
-    const cb = () => { ldWait = true; prometThen(track.def, () => { ldWait = false; trackWait = false; $('loading').classList.add('off'); cb0(); }); };   // (the region's traffic vehicles before the race: loaded while the world builds)
+    const cb = () => { ldWait = true; prometThen(track.def, () => { ldWait = false; $('loading').classList.add('off'); cb0(); }); };   // (the region's traffic vehicles before the race: loaded while the world builds)
     if (track && track.def.id === id && !Render.worldStale) { cb(); return; }
     prometLoad(Core.TRACKS.find(d => d.id === id));   // (the same track: rebuilt only when it paints itself for the season and that changed: Vršič)
     $('ld-msg').textContent = tr('Nalagam progo {0}…', Lang.of(Core.TRACKS.find(d => d.id === id), 'name') || '');
@@ -1974,13 +1974,13 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       Render.buildWorld(track, S.quality === 'retro' ? 0.8 : 1, detailTier());
       applyDetailDist();   // the new world's far-vegetation cull distance for this tier
       Render.precompile();
-      demo = null; trackWait = true;   // (no title demo made on the new track while its traffic still loads: the race comes next, tests/browser/saver)
+      demo = null;
       mm.img = null; mm.w = 0;
       loadMs = performance.now() - t0;
       cb();   // (the loading screen off once the traffic vehicles are in too)
     }, 40);
   }
-  let loadMs = 0, trackWait = false;   // (tests: how long the last track took to load; trackWait: a new track built, its callback not yet run)
+  let loadMs = 0;   // (tests: how long the last track took to load)
   // the title demo: ten cars racing on the loaded track behind the menus, their first seconds driven at once
   function demoMake(sec) {
     demo = new Core.Race(track, Object.assign({ numAI: 10, noPlayer: true, difficulty: 2, laps: 9999, seed: 11, phys: physOf(), rain: demoRain() }, demoField()));   // (the AI in the field of the demo's category: demoField)
@@ -7009,7 +7009,6 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     if (bg === 'film') { if (film) filmFrame(dt); else bg = 'demo'; return; }   // (the AIRFIELD's TV filming: filmFrame)
     if (bg === 'demo') {
       if (ldWait) return;   // (a track's traffic vehicles still loading, the loading screen up: its title demo not made, ensureTrack)
-      if (!demo && trackWait) return;   // (a track just built, its region's traffic still loading: the loading's callback decides what comes, the race or the menus)
       if (demoOn() !== demoAt) demoShow();   // (a new demo on the menus, e.g. an online race's track loaded)
       // the new menu's track step over the whole screen (a phone, either way up: Menu.covers; the title is see-through, the demo its
       // background): the demo behind it unseen, so neither stepped nor drawn but one frame a second (the loaded track's pictures stay on

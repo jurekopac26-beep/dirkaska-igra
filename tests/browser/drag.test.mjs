@@ -74,9 +74,11 @@ try {
     T.check('the race from the menu against a truck: two cars, the truck in the left lane ahead by its head start (100-250 m), the player on the line', s0.S === 1 && s0.n === 2 && s0.truck && s0.hs < -100 && s0.hs > -250 && Math.abs(s0.aO + s0.hs) < 0.2 && Math.abs(s0.aP) < 0.2 && s0.lanes[0] > 2 && s0.lanes[1] < -2 && s0.hud && s0.man, JSON.stringify(s0));
     // the layout at the lights (paused: the touch layer away, the panel and the lights) and after the start (running: the PRESTAVA button too)
     await page.evaluate(() => { const g = window.__game; g.pause(); for (let i = 0; i < 400 && g.phase !== 'lights'; i++) g.sim(0.05, false, 0, 0); g.sim(3.2, false, 0, 0); });
-    await frames(page); await page.waitForTimeout(400);   // (the lights fade in, 0.25 s)
-    const L1 = await page.evaluate(LAYOUT);
-    T.check('892x412, the lights: the panel and the lights on show, apart from the rest of the HUD, on the screen', L1.has.panel && L1.has.lights && !L1.ov.length && !L1.out.length, JSON.stringify(L1));
+    // (the lights fade in, 0.25 s, the transition stepped by the page's frames: on a busy machine 400 ms once not enough, the lights still
+    // see-through: GitHub 20. 12.; so until they are fully on, then the layout)
+    await frames(page); await page.waitForFunction(() => +getComputedStyle(document.getElementById('h-lights')).opacity > 0.99, null, { timeout: 20000, polling: 100 }).catch(() => {});
+    const L1 = await page.evaluate(LAYOUT), L1w = await page.evaluate(() => { const e = document.getElementById('h-lights'); return { phase: window.__game.phase, cls: e.className, op: getComputedStyle(e).opacity }; });
+    T.check('892x412, the lights: the panel and the lights on show, apart from the rest of the HUD, on the screen', L1.has.panel && L1.has.lights && !L1.ov.length && !L1.out.length, JSON.stringify(L1) + ' ' + JSON.stringify(L1w));
     // the run: perfect shifts
     const R1 = await page.evaluate(RUN, { shift: true });
     T.check('the run with perfect shifts: no red light, every shift POPOLNO, the player over the line, both cars in their lanes (within 0.5 m)', !R1.red && R1.words.length >= 3 && R1.words.every(w => w === 'perfect') && R1.runs[0].fin > 0 && R1.runs.every(q => q.lat < 0.5) && R1.phase === 'finish', JSON.stringify(R1));
