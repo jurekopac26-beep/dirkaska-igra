@@ -92,7 +92,7 @@ opis v `maketa-sola/README.md`. Vsebina: 163 s, 8 nalog, parkirišče → dirkal
 
 ## Zbirna veja (20. 12.)
 
-`koncept/sola-voznje` je zbirna veja šole: vanjo so združene `sola/ogrodje`, `sola/vodenje`, `sola/parkirisce`, `sola/hud`. Nove teme (T5, T8, T11, T13) se začnejo s te veje. Spora sta vedno ista (`docs/vrsta.md`, `tests/run.js`); razreši ju unija vrstic oziroma imen testov.
+`koncept/sola-voznje` je zbirna veja šole: vanjo so združene `sola/ogrodje`, `sola/vodenje`, `sola/parkirisce`, `sola/hud`, `sola/mesto` (27de004; `sola-mesto.test` 15/15, v coni mesta izmerjeno 99 klicev, 214 tisoč oglišč). Nove teme (T5, T8, T11, T13) se začnejo s te veje. Spora sta vedno ista (`docs/vrsta.md`, `tests/run.js`); razreši ju unija vrstic oziroma imen testov.
 
 Stanje testov v združenem drevesu: `sola.test` 37/37, `sola-vodenje.test` 34/34, `sola-parkirisce.test` 16/16, brskalniški `sola` 10/10, `school` 12/12. Rdeči preverbi, ki ju posamezni veji nimata:
 
@@ -100,3 +100,5 @@ Stanje testov v združenem drevesu: `sola.test` 37/37, `sola-vodenje.test` 34/34
 - `browser/sola-hud`: test vpiše lažno stanje naloge 2/8, pravo vodenje ga prepiše z 1/8 (HUD sam pravo stanje bere pravilno).
 
 Slike iz igre (združeno drevo): `maketa-sola/slike/igra/hud-a.jpg`, `hud-b.jpg`, `hud-c.jpg` (`?solahud=a|b|c`).
+
+Podatki mesta za naslednje teme: T5 drevesa na t = 10,3 m, s = 11 + 14i; T11 promet po pasovih ±1,65 in ±4,95 m; `del.bodies` mesta ima 333 teles, parkirišča 324. Slika mesta iz igre: `maketa-sola/slike/igra/mesto.jpg`.
