@@ -7,10 +7,10 @@
    A ring the car drives past (more than 15 m along the path, it is not in it) is missed: it goes grey without points and the next lights.
 
    THE SEQUENCE: 8 slots (st 1..8), the mock-up's missions; each has a default task (a ring at its end on the path, the mock-up's texts):
-     st 1  parkirisce  to the first lit ring                              ring at s  53 m
-     st 2  parkirisce  turn left, then right into the corridor            ring at s  96 m
-     st 3  parkirisce  between the cones, round the parked cars           ring at s 220 m      (T9: content)
-     st 4  parkirisce  one more circle round to the exit                  ring at s 288 m      (T9)
+     st 1  parkirisce  to the first lit ring                              ring at s  52 m
+     st 2  parkirisce  turn left, then right into the corridor            ring at s  83 m
+     st 3  parkirisce  between the cones, round the parked cars           ring at s 191 m      (T9: content)
+     st 4  parkirisce  one more circle round to the exit                  ring at s 286 m      (T9)
      st 5  parkirisce  between the straw bales, through the gate          ring at s 325 m (the circuit's start line)
      st 6  steza       the circuit to the rival                           ring at s 619 m      (T10)
      st 7  steza       the race on the circuit (500 m)                    ring at s 1170 m     (T10)
@@ -42,6 +42,7 @@
      The helpers V gives the running task (all for the current task; P.q.s is the player's distance along the path):
        V.krog(x, z, r?)            a ring at (x, z) at the end of the current task's list; returns it
        V.krogi(list)               the current task's rings anew (the format of def.krogi); the first not reached lights
+       V.cilj()                    the lit ring now ({ x, z, r, s, ok, miss }, the same object V.krog returned), or null
        V.poPoti(s0, s1, korak, d?, r?) → [{ s, d, r }]   a row of rings along the path from s0 to s1 (m), every korak m
        V.do(s, r?)                 'go to s': the current task's rings = one ring on the path at s
        V.cas()                     the current task's time (s, since it started)
@@ -78,11 +79,11 @@
 
   // the 8 slots: the mock-up's missions (maketa-sola/maketa.js), a ring at the end of each on the path
   const PRIVZETE = [
-    { st: 1, id: 'm1', zone: 'parkirisce', ime: 'Prvi krog', s1: 53, navodila: [{ s: 0, txt: 'Zapelji do svetlečega kroga.', ico: 'S' }] },
-    { st: 2, id: 'm2', zone: 'parkirisce', ime: 'Levo in desno', s1: 96, navodila: [{ s: 0, txt: 'Odlično! Zavij levo in zapelji do naslednjega kroga.', ico: 'L' }, { s: 62, txt: 'Zavij desno v širok koridor med stožci.', ico: 'R' }] },
-    { st: 3, id: 'm3', zone: 'parkirisce', ime: 'Med stožci', s1: 220, navodila: [{ s: 0, txt: 'Vozi po sredini med stožci do naslednjega kroga.', ico: 'S' }, { s: 125, txt: 'Zapelji okoli avtomobilov, parkiranih v krogu. Ostani med stožci.', ico: 'R' }] },
-    { st: 4, id: 'm4', zone: 'parkirisce', ime: 'Okoli kroga', s1: 288, navodila: [{ s: 0, txt: 'Še en krog: zapelji okoli njega do izhoda.', ico: 'L' }] },
-    { st: 5, id: 'm5', zone: 'parkirisce', ime: 'Do vrat dirkališča', s1: 325, navodila: [{ s: 0, txt: 'Med kupoma slame do vrat dirkališča.', ico: 'S' }, { s: 298, txt: 'Skozi vrata na štartno črto dirkališča.', ico: 'F' }] },
+    { st: 1, id: 'm1', zone: 'parkirisce', ime: 'Prvi krog', s1: 52, navodila: [{ s: 0, txt: 'Zapelji do svetlečega kroga.', ico: 'S' }] },
+    { st: 2, id: 'm2', zone: 'parkirisce', ime: 'Levo in desno', s1: 83, navodila: [{ s: 0, txt: 'Odlično! Zavij levo in zapelji do naslednjega kroga.', ico: 'L' }, { s: 62, txt: 'Zavij desno v širok koridor med stožci.', ico: 'R' }] },
+    { st: 3, id: 'm3', zone: 'parkirisce', ime: 'Med stožci', s1: 191, navodila: [{ s: 0, txt: 'Vozi po sredini med stožci do naslednjega kroga.', ico: 'S' }, { s: 168, txt: 'Zapelji okoli avtomobilov, parkiranih v krogu. Ostani med stožci.', ico: 'R' }] },
+    { st: 4, id: 'm4', zone: 'parkirisce', ime: 'Okoli kroga', s1: 286, navodila: [{ s: 0, txt: 'Še en krog: zapelji okoli njega do izhoda.', ico: 'L' }] },
+    { st: 5, id: 'm5', zone: 'parkirisce', ime: 'Do vrat dirkališča', s1: 325, navodila: [{ s: 0, txt: 'Med kupoma slame do vrat dirkališča.', ico: 'S' }, { s: 305, txt: 'Skozi vrata na štartno črto dirkališča.', ico: 'F' }] },
     { st: 6, id: 'm6', zone: 'steza', ime: 'Po stezi', s1: 619, puscice: 'ovinki', navodila: [{ s: 0, txt: 'Steza je zavita in nagnjena. Na koncu te čaka sotekmovalec.' }] },
     { st: 7, id: 'm7', zone: 'steza', ime: 'Dirka na stezi', s1: 1170, puscice: 'ovinki', navodila: [{ s: 0, txt: 'Dirka naprej: 500 m po nadaljevanju steze. Premagaj sotekmovalca!' }] },
     { st: 8, id: 'm8', zone: 'mesto', ime: 'Ulična dirka', s1: 1850, puscice: 'ovinki', navodila: [{ s: 0, txt: 'Konec dirkališča. Ustavi pri črti STOP in zavij levo v mesto.', ico: 'L' }, { s: 1200, txt: 'Ulična dirka: 500 m po zavitih ulicah, v križiščih zavij za puščicami. Pazi na avte, ki vozijo nasproti!' }] },
@@ -220,6 +221,7 @@
     krogi(list) { if (!N) return false; N.rings = rows(list, seq[k].s1); view.dirty = true; view.pop = 1; return true; },
     poPoti(s0, s1, korak, d, r) { const out = [], st = Math.max(1, korak || 10); for (let s = s0; s <= s1 + 1e-6; s += st) out.push({ s, d: d || 0, r: r || R0 }); return out; },
     do(s, r) { return V.krogi([{ s, r }]); },
+    cilj() { return lit(); },
     cas() { return N ? N.t : 0; },
     navodilo(txt, ico) { if (N) N.say = { txt, ico }; },
     napredek(f) { if (N) N.prog = f; },

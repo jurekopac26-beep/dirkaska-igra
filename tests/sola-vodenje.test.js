@@ -125,6 +125,14 @@ V.naloga({ st: 3, id: 'naloge-parkirisce-test', ime: 'Test', navodilo: 'x', s1: 
 L = drive({ v: 20, until: (st) => st.naloga === 4 });
 check('V.naloga: a theme\'s task in its slot (3 rings in slot 3)', L.st.opravljene[2] && L.st.opravljene[2].id === 'naloge-parkirisce-test' && L.st.opravljene[2].max === 30, JSON.stringify(L.st.opravljene[2]));
 V.odjavi(3);
+// V.cilj(): the lit ring itself (the object V.krog returned), the same as the HUD's cilj every step; null once the drive is over
+{
+  let made = null, same = 0, steps = 0, bad = [];
+  V.naloga({ st: 2, id: 'cilj-test', ime: 'Test', navodilo: 'x', s1: 83, start: (c, VV) => { VV.krogi([]); made = VV.krog(T.px[35], T.pz[35]); } });
+  L = drive({ v: 20, until: (st) => { const r = V.cilj(); steps++; if (st.naloga === 2 && made && !made.ok && r !== made) bad.push(steps); if ((r && st.cilj && r.x === st.cilj.x && r.z === st.cilj.z) || (!r && !st.cilj)) same++; return st.naloga === 3; } });
+  check('V.cilj(): the lit ring, the very object V.krog returned while it is lit, and the HUD\'s cilj every step', made && made.ok && !bad.length && same === steps, 'steps ' + steps + ', same ' + same + ', bad ' + bad.length + ', reached ' + (made && made.ok));
+  V.odjavi(2);
+}
 L = drive({ v: 20, until: (st) => st.naloga === 4 });
 check('V.odjavi: the default back', L.st.opravljene[2].id === 'm3');
 S.stop();
