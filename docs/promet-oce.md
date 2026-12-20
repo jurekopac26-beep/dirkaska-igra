@@ -40,7 +40,7 @@ Viri (pregledano 3. 12. 2026):
 2. AAP, »Hybrids, SUVs and utes race away with 2025 car sales«.
 3. ABS Motor Vehicle Census in BITRE Road Vehicles Australia (vozni park ~20 mio., velik delež manjših osebnih avtov in hatchbackov).
 4. Papua Nova Gvineja: težki terenci s kabino ali dolgo zadnjo kabino ~30 % prodaje (2014: 30,1 %, 2017: 28,3 %), dvojna kabina 4×4,
-   avtobus ~25 sedežev, minibusi PMV (bestsellingcarsblog.com, poročila PNG 2015 in 2018).
+   avtobus ~25 sedežev, minibusi PMV (javni zbirni pregled prodaje po modelih, poročila PNG 2015 in 2018).
 5. Fidži: rabljeni uvoz iz Japonske, najpogostejši kombi, limuzina in karavan srednjega razreda, MPV, hibridi, taksiji limuzine
    (Fiji Bureau of Statistics prek Pacific Data Hub; Fiji Sun 2021; fijivillage).
 6. Samoa, LTA registracije 2000–2013 (osebni, pick-up, tovorni, kombi, avtobus, taksi) in Palau, uvoz pretežno iz Japonske
