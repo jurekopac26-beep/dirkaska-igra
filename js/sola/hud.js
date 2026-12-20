@@ -1,1 +1,194 @@
-/* Šola vožnje · hud: the drive's HUD: the zone, the task, the points. Empty in T1 (the frame); its theme registers it with Sola.add({ id: 'hud', ... }) — the interfaces: js/sola.js. */
+/* Šola vožnje · hud (T12): the drive's HUD, its own DOM (#sola-hud inside #hud, classes in css/sola.css): the task's panel (name,
+   instruction, progress, the pips of all the tasks), the time, the points, the knocked posts, the place in the town's race and its
+   countdown, and the mode's own map (a canvas: the path by zones, the player, the rivals, the target). While the drive is on, body has
+   the class sola-voz: css/sola.css hides with it the parts of the game's HUD the school has no use for (the game's map: ours takes its
+   place, the corner signs and the co-driver, the place 1/1) — the game's css and its HUD stay as they are.
+
+   Looks (the URL: ?solahud=a|b|c): a (default) as the approved mock-up: dark panels, the mint accents, the race bar at the bottom;
+   b compact: the task on one line, no instruction's icon, the game's own map size; c light: light panels, the race bar at the top.
+
+   What it reads (each part writes its own; a missing field, or a missing part, is simply not shown):
+     ctx.state.vodenje   (T6, the tasks' order)  { ime, navodilo, znak, napredek, naloga, vseh, tocke, cas, cilj, sporocilo }
+       ime: the task's name · navodilo: what to do now · znak: the instruction's icon 'S' straight, 'L' left, 'R' right, 'U' turn back,
+       'P' park, 'F' finish · napredek: 0..1 of the task under way (a bar) · naloga: the task under way, 1-based · vseh: how many tasks
+       (else the count of every part's tasks, else 8) · tocke: the points so far · cas: the time shown (s; else ctx.t) · cilj: the
+       target on the map, { x, z } or [x, z] or a number (m along the path; the route to it is dashed) · sporocilo: a short note
+       (a toast, shown for 2.5 s each time it changes)
+     ctx.state.stebricki (T8, the posts)         { zbiti, vseh }
+     ctx.state.dirka     (T10, the town's race)  { mesto, vseh, odstevanje, doCilja, napredek, cas }
+       mesto: the place now (1-based) · vseh: cars in the race · odstevanje: s left to its start (> 0: the big countdown) ·
+       doCilja: m to its finish · napredek: 0..1 of the race (the bar's marker) · cas: the race's own time (s)
+   The rivals on the map: race.cars other than the player (their colour). The texts: tr through Lang (del.en). */
+(function (g) {
+  if (!g.Sola) return;
+  const L = (s, ...a) => (g.Lang ? g.Lang.tr(s, ...a) : s);
+  const MINT = '#3dffd0', BLUE = '#4d9bff', RED = '#ff5a4d';
+  const ZONE = { parkirisce: 'Parkirišče', steza: 'Steza', mesto: 'Mesto' };
+  const ZCOL = { parkirisce: 'rgba(176,188,204,.95)', steza: 'rgba(232,238,248,.95)', mesto: 'rgba(255,214,150,.95)' };
+  const ICO = {
+    S: '<svg viewBox="0 0 48 48"><path d="M24 6 L38 22 H29 V42 H19 V22 H10 Z" fill="currentColor"/></svg>',
+    L: '<svg viewBox="0 0 48 48"><path d="M6 20 L20 6 V15 H30 Q40 15 40 25 V42 H30 V27 Q30 25 28 25 H20 V34 Z" fill="currentColor"/></svg>',
+    U: '<svg viewBox="0 0 48 48"><path d="M10 28 L20 16 V23 Q20 8 32 8 Q42 8 42 20 V42 H33 V20 Q33 17 31 17 Q28 17 28 20 V23 L30 23 L20 40 Z" fill="currentColor"/></svg>',
+    F: '<svg viewBox="0 0 48 48"><path d="M10 6 H14 V42 H10 Z" fill="currentColor"/><path d="M14 8 H40 V28 H14 Z" fill="none" stroke="currentColor" stroke-width="3"/><path d="M14 8h9v7h-9zM32 8h8v7h-8zM23 15h9v6h-9zM14 21h9v7h-9zM32 21h8v7h-8z" fill="currentColor"/></svg>',
+    R: '<svg viewBox="0 0 48 48"><path d="M42 20 L28 6 V15 H18 Q8 15 8 25 V42 H18 V27 Q18 25 20 25 H28 V34 Z" fill="currentColor"/></svg>',
+    P: '<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="17" fill="none" stroke="currentColor" stroke-width="5"/><circle cx="24" cy="24" r="6" fill="currentColor"/></svg>',
+  };
+  const POST = '<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="18" rx="2" fill="#ff7a1a"/><rect x="9" y="7" width="6" height="3" fill="#fff"/><rect x="9" y="13" width="6" height="3" fill="#fff"/></svg>';
+
+  const num = (v) => typeof v === 'number' && isFinite(v);
+  const fmtT = (s) => { s = Math.max(0, s); const m = Math.floor(s / 60), r = s - m * 60; return (m ? m + ':' + (r < 10 ? '0' : '') + r.toFixed(1) : r.toFixed(1)).replace('.', ',') + ' s'; };
+  const look = () => { let v = ''; try { v = (new URLSearchParams(g.location && g.location.search || '')).get('solahud') || ''; } catch (e) { /* (no URL) */ } return /^[abc]$/.test(v) ? v : 'a'; };
+
+  let root = null, el = {}, last = {}, acc = 0, macc = 0, map = null, toastT = 0, toastMsg = '';
+  const hasDoc = () => typeof document !== 'undefined' && document.body;
+
+  function build(ctx) {
+    drop();
+    if (!hasDoc()) return;
+    const host = document.getElementById('hud') || document.body, lk = look();
+    root = document.createElement('div'); root.id = 'sola-hud'; root.className = 'sola-' + lk; root.setAttribute('aria-live', 'polite');
+    root.innerHTML =
+      '<div class="sola-left">' +
+        '<div class="sola-task"><div class="sola-k"><b>' + L('ŠOLA VOŽNJE') + '</b><span class="sola-n"></span></div>' +
+          '<div class="sola-name"></div><div class="sola-pips"></div>' +
+          '<div class="sola-tip"><i class="sola-ico"></i><span class="sola-ins"></span></div><div class="sola-bar"><i></i></div></div>' +
+        '<div class="sola-chips"><span class="sola-time"></span><span class="sola-pts"></span><span class="sola-posts">' + POST + '<b></b><small>' + L('Stebrički') + '</small></span></div>' +
+        '<div class="sola-toast"></div>' +
+      '</div>' +
+      '<div class="sola-map"><canvas></canvas><span class="sola-maplab"></span></div>' +
+      '<div class="sola-race"><div class="sola-rh"><b>' + L('DIRKA PO MESTU') + '</b><span class="sola-place"></span><span class="sola-rt"></span></div>' +
+        '<div class="sola-track"><i class="sola-me"></i></div><div class="sola-rl"><span>' + L('START') + '</span><span class="sola-left2"></span><span>' + L('CILJ') + '</span></div></div>' +
+      '<div class="sola-count"><b></b><span>' + L('PRIPRAVI SE') + '</span></div>';
+    host.appendChild(root);
+    const q = (s) => root.querySelector(s);
+    el = { task: q('.sola-task'), n: q('.sola-n'), name: q('.sola-name'), pips: q('.sola-pips'), tip: q('.sola-tip'), ico: q('.sola-ico'),
+      ins: q('.sola-ins'), bar: q('.sola-bar'), barI: q('.sola-bar i'), time: q('.sola-time'), pts: q('.sola-pts'), posts: q('.sola-posts'), postsN: q('.sola-posts b'),
+      toast: q('.sola-toast'), map: q('.sola-map'), cv: q('.sola-map canvas'), maplab: q('.sola-maplab'), race: q('.sola-race'), place: q('.sola-place'),
+      rt: q('.sola-rt'), me: q('.sola-me'), rleft: q('.sola-left2'), count: q('.sola-count'), countN: q('.sola-count b') };
+    document.body.classList.add('sola-voz');
+    last = {}; acc = 0; macc = 0; toastT = 0; toastMsg = '';
+    map = ctx && ctx.track ? mapBase(ctx.track) : null;
+    update(ctx, 0, true);
+  }
+  function drop() {
+    if (root && root.parentNode) root.parentNode.removeChild(root);
+    root = null; el = {}; map = null;
+    if (hasDoc()) document.body.classList.remove('sola-voz');
+  }
+
+  // set a text / a class / the shown state only when it changed (the DOM is touched ~15 times a second at most)
+  function put(k, node, txt) { if (node && last[k] !== txt) { last[k] = txt; node.textContent = txt; } }
+  function show(k, node, on) { if (node && last['v' + k] !== on) { last['v' + k] = on; node.classList.toggle('sola-off', !on); } }
+
+  function taskCount(ctx) {
+    let n = 0; for (const id in ctx.parts) { const p = ctx.parts[id]; if (Array.isArray(p.tasks)) n += p.tasks.length; }
+    return n;
+  }
+
+  function update(ctx, dt, force) {
+    if (!root || !ctx) return;
+    const S = ctx.state || {}, V = S.vodenje || {}, ST = S.stebricki || {}, D = S.dirka || {};
+    // the task's panel
+    const all = num(V.vseh) ? V.vseh : taskCount(ctx) || 8, cur = num(V.naloga) ? V.naloga : 0;
+    put('n', el.n, cur ? L('Naloga {0}/{1}', cur, all) : '');
+    put('name', el.name, V.ime ? String(V.ime) : ''); show('name', el.name, !!V.ime);
+    const pk = all + ':' + cur;
+    if (last.pips !== pk) { last.pips = pk; let h = ''; for (let i = 1; i <= Math.min(all, 16); i++) h += '<i class="' + (i < cur ? 'ok' : i === cur ? 'now' : '') + '"></i>'; el.pips.innerHTML = h; }
+    put('ins', el.ins, V.navodilo ? String(V.navodilo) : ''); show('tip', el.tip, !!V.navodilo);
+    const ic = V.znak && ICO[V.znak] ? V.znak : ''; if (last.ico !== ic) { last.ico = ic; el.ico.innerHTML = ic ? ICO[ic] : ''; el.ico.classList.toggle('sola-off', !ic); }
+    show('bar', el.bar, num(V.napredek)); if (num(V.napredek)) { const w = Math.round(Math.max(0, Math.min(1, V.napredek)) * 100) + '%'; if (last.bw !== w) { last.bw = w; el.barI.style.width = w; } }
+    // the chips: time, points, posts
+    put('time', el.time, fmtT(num(V.cas) ? V.cas : ctx.t || 0));
+    put('pts', el.pts, num(V.tocke) ? L('{0} točk', Math.round(V.tocke)) : ''); show('pts', el.pts, num(V.tocke));
+    put('posts', el.postsN, num(ST.zbiti) ? String(ST.zbiti) + (num(ST.vseh) ? '/' + ST.vseh : '') : ''); show('posts', el.posts, num(ST.zbiti));
+    // the toast
+    if (V.sporocilo && V.sporocilo !== toastMsg) { toastMsg = V.sporocilo; toastT = 2.5; put('toast', el.toast, String(V.sporocilo)); }
+    if (!V.sporocilo) toastMsg = '';
+    toastT = Math.max(0, toastT - dt); show('toast', el.toast, toastT > 0);
+    // the town's race
+    const inRace = num(D.mesto) || num(D.doCilja) || num(D.napredek);
+    show('race', el.race, inRace);
+    if (inRace) {
+      put('place', el.place, num(D.mesto) ? L('Mesto {0}/{1}', D.mesto, num(D.vseh) ? D.vseh : (ctx.race && ctx.race.cars ? ctx.race.cars.length : D.mesto)) : '');
+      put('rt', el.rt, num(D.cas) ? fmtT(D.cas) : '');
+      put('rleft', el.rleft, num(D.doCilja) ? L('še {0} m', Math.max(0, Math.round(D.doCilja))) : '');
+      const p = num(D.napredek) ? Math.round(Math.max(0, Math.min(1, D.napredek)) * 1000) / 10 + '%' : '';
+      if (last.me !== p) { last.me = p; el.me.style.left = p || '0%'; el.me.classList.toggle('sola-off', !p); }
+    }
+    const cd = num(D.odstevanje) && D.odstevanje > 0 ? Math.ceil(D.odstevanje) : 0;
+    put('count', el.countN, cd ? String(cd) : ''); show('count', el.count, !!cd);
+    // the map (10 times a second)
+    macc += dt; if (force || macc >= 0.1) { macc = 0; drawMap(ctx, V); }
+  }
+
+  // ---- the map: the path by zones once into a canvas of its own (the base), the moving things over it each time
+  function mapBase(T) {
+    if (!T || !T.px || !T.N || typeof document === 'undefined') return null;
+    let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
+    for (let i = 0; i < T.N; i++) { x0 = Math.min(x0, T.px[i]); x1 = Math.max(x1, T.px[i]); z0 = Math.min(z0, T.pz[i]); z1 = Math.max(z1, T.pz[i]); }
+    const W = 300, H = 206, k = 2, pad = 10, s = Math.min((W - 2 * pad) / Math.max(1, x1 - x0), (H - 2 * pad) / Math.max(1, z1 - z0));
+    const ox = (W - (x1 - x0) * s) / 2, oz = (H - (z1 - z0) * s) / 2;
+    const X = (x) => ox + (x - x0) * s, Z = (z) => oz + (z - z0) * s;
+    const base = document.createElement('canvas'); base.width = W * k; base.height = H * k;
+    const c = base.getContext('2d'); if (!c) return null;
+    c.scale(k, k);
+    const zones = g.Sola.DEF.zones, idx = (f) => Math.max(0, Math.min(T.N - 1, Math.round(f * (T.N - 1))));
+    const run = (i0, i1) => { c.beginPath(); for (let i = i0; i <= i1; i++) i === i0 ? c.moveTo(X(T.px[i]), Z(T.pz[i])) : c.lineTo(X(T.px[i]), Z(T.pz[i])); };
+    c.lineJoin = 'round'; c.lineCap = 'round';
+    const lw = (z) => Math.max(3, Math.min(9, z.hw * 2 * s));
+    // the parking lot's plate (as the world draws it: js/sola.js geom)
+    try { const P = g.Sola.geom(T).plate; c.fillStyle = 'rgba(12,18,28,.55)'; c.fillRect(X(P[0]) - 1.5, Z(P[2]) - 1.5, (P[1] - P[0]) * s + 3, (P[3] - P[2]) * s + 3); c.fillStyle = 'rgba(150,162,178,.7)'; c.fillRect(X(P[0]), Z(P[2]), (P[1] - P[0]) * s, (P[3] - P[2]) * s); } catch (e) { /* (no plate) */ }
+    for (const z of zones) { run(idx(z.from), idx(z.to)); c.lineWidth = lw(z) + 2.5; c.strokeStyle = 'rgba(12,18,28,.6)'; c.stroke(); }
+    for (const z of zones) { run(idx(z.from), idx(z.to)); c.lineWidth = lw(z); c.strokeStyle = ZCOL[z.id] || 'rgba(232,238,248,.95)'; c.stroke(); }
+    // start and finish
+    const tick = (i, col) => { const j = Math.min(T.N - 1, i + 1), a = Math.atan2(T.pz[j] - T.pz[i], T.px[j] - T.px[i]); c.save(); c.translate(X(T.px[i]), Z(T.pz[i])); c.rotate(a); c.fillStyle = col; c.fillRect(-1.2, -6, 2.4, 12); c.restore(); };
+    tick(0, MINT); tick(T.N - 2, '#10161f');
+    return { base, W, H, k, X, Z, s, T };
+  }
+  const colHex = (v) => (typeof v === 'number' ? '#' + ('00000' + (v >>> 0).toString(16)).slice(-6) : typeof v === 'string' ? v : BLUE);
+  function pathAt(T, sM) { const i = Math.max(0, Math.min(T.N - 1, Math.round(sM / Math.max(1, T.len) * (T.N - 1)))); return [T.px[i], T.pz[i], i]; }
+  function drawMap(ctx, V) {
+    if (!map || !el.cv) return;
+    const cv = el.cv, M = map, T = M.T;
+    if (cv.width !== M.W * M.k) { cv.width = M.W * M.k; cv.height = M.H * M.k; }
+    const c = cv.getContext('2d'); if (!c) return;
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); c.drawImage(M.base, 0, 0); c.setTransform(M.k, 0, 0, M.k, 0, 0);
+    const race = ctx.race, P = race && race.player;
+    // the target and the route to it
+    let tg = null; const cl = V && V.cilj;
+    if (num(cl)) tg = pathAt(T, cl); else if (Array.isArray(cl) && num(cl[0])) tg = [cl[0], cl[1]]; else if (cl && num(cl.x)) tg = [cl.x, cl.z];
+    if (tg && P && P.q && num(cl) && tg[2] != null) {
+      const i0 = pathAt(T, P.q.s)[2], i1 = tg[2];
+      if (i1 > i0) { c.beginPath(); for (let i = i0; i <= i1; i += 2) i === i0 ? c.moveTo(M.X(T.px[i]), M.Z(T.pz[i])) : c.lineTo(M.X(T.px[i]), M.Z(T.pz[i])); c.lineWidth = 1.7; c.strokeStyle = 'rgba(61,255,208,.9)'; c.setLineDash([4, 3]); c.stroke(); c.setLineDash([]); }
+    }
+    if (tg) { const x = M.X(tg[0]), z = M.Z(tg[1]); c.beginPath(); c.arc(x, z, 8.5, 0, 7); c.fillStyle = 'rgba(61,255,208,.25)'; c.fill(); c.beginPath(); c.arc(x, z, 4.4, 0, 7); c.fillStyle = MINT; c.fill(); c.lineWidth = 1.5; c.strokeStyle = '#06261f'; c.stroke(); }
+    // the rivals
+    if (race && Array.isArray(race.cars)) for (const o of race.cars) {
+      if (!o || o === P || !num(o.x)) continue;
+      c.beginPath(); c.arc(M.X(o.x), M.Z(o.z), 3.6, 0, 7); c.fillStyle = colHex(o.color); c.fill(); c.lineWidth = 1.3; c.strokeStyle = '#fff'; c.stroke();
+    }
+    // the player: a red arrow
+    if (P && num(P.x)) {
+      c.save(); c.translate(M.X(P.x), M.Z(P.z)); c.rotate(num(P.h) ? P.h : 0);
+      c.beginPath(); c.moveTo(8, 0); c.lineTo(-5.5, 5.2); c.lineTo(-2.5, 0); c.lineTo(-5.5, -5.2); c.closePath();
+      c.fillStyle = RED; c.fill(); c.lineWidth = 1.6; c.strokeStyle = '#fff'; c.stroke(); c.restore();
+    }
+    const zid = ctx.zone && ctx.zone.id; put('maplab', el.maplab, zid && ZONE[zid] ? L(ZONE[zid]) : '');
+  }
+
+  g.Sola.add({
+    id: 'hud',
+    made(race, ctx) { build(ctx); },
+    begin(race, ctx) { if (!root) build(ctx); update(ctx, 0, true); },
+    step(dt, P, ctx) { if (g.Sola.cur && g.Sola.cur.done) return; acc += dt; if (acc < 1 / 15) return; update(ctx, acc); acc = 0; },
+    stop() { drop(); },
+    // (for the tests: draw now, whatever the time since the last; the map's base)
+    now(ctx) { update(ctx || g.Sola.ctx, 0, true); return !!root; },
+    get map() { return map; },
+    en: {
+      'ŠOLA VOŽNJE': 'DRIVING SCHOOL', 'Stebrički': 'Posts', 'DIRKA PO MESTU': 'TOWN RACE', 'START': 'START', 'CILJ': 'FINISH', 'PRIPRAVI SE': 'GET READY',
+      'Parkirišče': 'Parking lot', 'Steza': 'Circuit', 'Mesto': 'Town', 'Naloga {0}/{1}': 'Task {0}/{1}', '{0} točk': '{0} pts',
+      'Mesto {0}/{1}': 'Place {0}/{1}', 'še {0} m': '{0} m to go',
+    },
+  });
+})(typeof window !== 'undefined' ? window : globalThis);
