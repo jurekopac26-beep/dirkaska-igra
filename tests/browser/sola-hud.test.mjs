@@ -24,8 +24,13 @@ try {
   await page.evaluate(() => {
     const names = ['Speljevanje', 'Slalom med stebrički', 'Zaviranje na črti', 'Vzvratno parkiranje', 'Krog po stezi', 'Prehitevanje', 'Križišče', 'Dirka po mestu'];
     window.__end = false;
-    Sola.add({ id: 'mock', tasks: names.map((n, i) => ({ id: 'm' + i, ime: n, score: () => ({ pts: [10, 8, 9, 6, 10, 7, 9, 5][i], max: 10, txt: 'ok' }) })), over: () => window.__end,
-      step(dt, P, ctx) { const S = ctx.state; S.vodenje = { ime: 'Slalom med stebrički', navodilo: 'Zavij levo med prvima stebričkoma', znak: 'L', napredek: .4, naloga: 2, tocke: 18, cilj: (P.q ? P.q.s : 0) + 80 };
+    const done = names.map((n, i) => ({ st: i + 1, id: 'm' + i, ime: n, pts: [10, 8, 9, 6, 10, 7, 9, 5][i], max: 10, txt: 'ok' }));
+    // (the mock's own tasks score 1 of 1: the results must take T6's opravljene, 64 / 80, not these, 8 / 8)
+    Sola.add({ id: 'mock', tasks: names.map((n, i) => ({ id: 't' + i, ime: n, score: () => ({ pts: 1, max: 1 }) })), over: () => window.__end,
+      step(dt, P, ctx) { const S = ctx.state, T = ctx.track, s = (P.q ? P.q.s : 0) + 22, j = Math.max(0, Math.min(T.N - 1, Math.round(s / T.len * (T.N - 1))));
+        S.vodenje = { naloga: 2, n: 8, id: 'm1', ime: 'Slalom med stebrički', navodilo: 'Zavij levo med prvima stebričkoma', ico: 'L', napredek: .4, tocke: 18, max: 20, cas: 3,
+          cilj: { x: T.px[j], z: T.pz[j], r: 3.3 }, razdalja: 22, krog: 0, krogov: 1, lokacija: 2, puscice: 2, sporocilo: { txt: 'Lokacija 2 dosežena', t: Math.floor(ctx.t / 2) * 2 },
+          opravljene: done.slice(0, window.__n || 1), konec: false };
         S.stebricki = { zbiti: 1, vseh: 12 }; S.dirka = { mesto: 2, vseh: 4, odstevanje: 0, doCilja: 640, napredek: .35 }; } });
   });
 
@@ -37,12 +42,13 @@ try {
   await page.waitForTimeout(200);
   const h = await page.evaluate(() => { const q = (s) => document.querySelector('#sola-hud ' + s), tx = (s) => (q(s) || {}).textContent || '';
     const vis = (s) => { const e = q(s); return !!e && !e.classList.contains('sola-off') && e.getBoundingClientRect().width > 0; };
-    return { hud: !!document.getElementById('sola-hud'), body: document.body.classList.contains('sola-voz'), name: tx('.sola-name'), n: tx('.sola-n'), pts: tx('.sola-pts'),
+    return { toast: vis('.sola-toast') ? tx('.sola-toast') : '', hud: !!document.getElementById('sola-hud'), body: document.body.classList.contains('sola-voz'), name: tx('.sola-name'), n: tx('.sola-n'), pts: tx('.sola-pts'),
       posts: tx('.sola-posts'), place: tx('.sola-place'), task: vis('.sola-task'), race: vis('.sola-race'), map: vis('.sola-map'),
       gameMap: (() => { const m = document.getElementById('h-map'); return !!m && getComputedStyle(m).display !== 'none'; })() }; });
   T.check('the school drive: the HUD and the body class are there', h.hud && h.body, JSON.stringify(h));
   T.check('the task panel: the name, Naloga 2/8, the points', h.task && h.name.includes('Slalom') && /2\s*\/\s*8/.test(h.n) && /18/.test(h.pts), JSON.stringify(h));
   T.check('the posts counter 1/12 and the race position 2/4', /1\s*\/\s*12/.test(h.posts) && h.race && /2\s*\/\s*4/.test(h.place), JSON.stringify(h));
+  T.check('the toast (T6: sporocilo { txt, t }) shows', /Lokacija 2/.test(h.toast), JSON.stringify(h));
   T.check('our map is shown, the game\'s map hidden by our class', h.map && !h.gameMap, JSON.stringify(h));
 
   // 4. the map: the path (its grey) and the player (its red arrow) drawn on the canvas
@@ -53,7 +59,17 @@ try {
     return { w: c.width, h: c.height, any, red, path }; });
   T.check('the map draws the path and the player (red pixels)', px.any > 2000 && px.path > 300 && px.red > 15, JSON.stringify(px));
 
+  // 4b. the lit ring's marker over the 3D view: the mint diamond and the white dashes on #sola-mark (under the HUD)
+  const mk = await page.evaluate(() => { const c = document.getElementById('sola-mark'); if (!c) return { none: true };
+    const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let mint = 0, white = 0, dark = 0;
+    for (let i = 0; i < d.length; i += 4) { if (d[i + 3] < 200) continue; const r = d[i], g = d[i + 1], b = d[i + 2];
+      if (r < 110 && g > 200 && b > 160) mint++; else if (r > 235 && g > 235 && b > 235) white++; else if (r < 30 && g > 35 && g < 65 && b > 40 && b < 70) dark++; }
+    return { w: c.width, h: c.height, mint, white, dark, under: c.parentNode.firstChild === c }; });
+  T.check('the marker: the diamond (mint edge, dark fill) and the white dashes and number over the lit ring', mk.mint > 40 && mk.dark > 100 && mk.white > 40 && mk.under, JSON.stringify(mk));
+
   // 5. the end: the results with the 8 tasks, the total and the grade
+  await page.evaluate(() => { window.__n = 8; });   // (T6 has all 8 tasks done, then the drive ends)
+  await simulate(page, 0.2);
   await page.evaluate(() => { window.__end = true; });
   await simulate(page, 0.5);
   await page.waitForSelector('#sola-izid', { timeout: 10000 });
@@ -90,8 +106,8 @@ try {
   await page.waitForFunction(() => !!document.getElementById('sola-hud'), null, { timeout: 120000 });
   await act('to-title');
   await page.waitForFunction(() => window.__game.screen === 'title', null, { timeout: 60000 });
-  const t = await school();
-  T.check('Izhod (to-title) during the drive removes the HUD', !t.hud && !t.body && !t.izid, JSON.stringify(t));
+  const t = await school(), tm = await page.evaluate(() => !!document.getElementById('sola-mark'));
+  T.check('Izhod (to-title) during the drive removes the HUD and the marker', !t.hud && !t.body && !t.izid && !tm, JSON.stringify(t));
 
   T.check('no page errors', errors.length === 0, errors.slice(0, 5).join(' | '));
 } catch (e) {

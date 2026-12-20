@@ -8,12 +8,13 @@
    b compact: the task on one line, no instruction's icon, the game's own map size; c light: light panels, the race bar at the top.
 
    What it reads (each part writes its own; a missing field, or a missing part, is simply not shown):
-     ctx.state.vodenje   (T6, the tasks' order)  { ime, navodilo, znak, napredek, naloga, vseh, tocke, cas, cilj, sporocilo }
-       ime: the task's name · navodilo: what to do now · znak: the instruction's icon 'S' straight, 'L' left, 'R' right, 'U' turn back,
-       'P' park, 'F' finish · napredek: 0..1 of the task under way (a bar) · naloga: the task under way, 1-based · vseh: how many tasks
-       (else the count of every part's tasks, else 8) · tocke: the points so far · cas: the time shown (s; else ctx.t) · cilj: the
-       target on the map, { x, z } or [x, z] or a number (m along the path; the route to it is dashed) · sporocilo: a short note
-       (a toast, shown for 2.5 s each time it changes)
+     ctx.state.vodenje   (T6, js/sola/vodenje.js)  { naloga, n, ime, navodilo, ico, napredek, tocke, cas, cilj, razdalja, lokacija, sporocilo }
+       naloga: the task under way, 1-based · n: how many tasks (else vseh, else the count of every part's tasks, else 8) · ime: its name ·
+       navodilo: what to do now · ico: the instruction's icon 'S' straight, 'L' left, 'R' right, 'U' turn back, 'P' park, 'F' finish
+       (or znak) · napredek: 0..1 of the task under way (a bar) · tocke: the points so far · cas: the time shown (s; else ctx.t) ·
+       cilj: the lit ring { x, z, r } (or [x, z], or a number: m along the path), on the map and as the marker over the 3D view (the
+       12 dashes round it, the diamond with lokacija + 1, the metres) · razdalja: m along the path to it (the map's dashed route) ·
+       sporocilo: the toast, { txt, t } (t: ctx.t when set; shown 2.5 s from then) or a string (2.5 s each time it changes)
      ctx.state.stebricki (T8, the posts)         { zbiti, vseh }
      ctx.state.dirka     (T10, the town's race)  { mesto, vseh, odstevanje, doCilja, napredek, cas }
        mesto: the place now (1-based) · vseh: cars in the race · odstevanje: s left to its start (> 0: the big countdown) ·
@@ -22,6 +23,7 @@
 (function (g) {
   if (!g.Sola) return;
   const L = (s, ...a) => (g.Lang ? g.Lang.tr(s, ...a) : s);
+  let FONT = 'system-ui, sans-serif';
   const MINT = '#3dffd0', BLUE = '#4d9bff', RED = '#ff5a4d';
   const ZONE = { parkirisce: 'Parkirišče', steza: 'Steza', mesto: 'Mesto' };
   const ZCOL = { parkirisce: 'rgba(176,188,204,.95)', steza: 'rgba(232,238,248,.95)', mesto: 'rgba(255,214,150,.95)' };
@@ -39,6 +41,7 @@
   const fmtT = (s) => { s = Math.max(0, s); const m = Math.floor(s / 60), r = s - m * 60; return (m ? m + ':' + (r < 10 ? '0' : '') + r.toFixed(1) : r.toFixed(1)).replace('.', ',') + ' s'; };
   const look = () => { let v = ''; try { v = (new URLSearchParams(g.location && g.location.search || '')).get('solahud') || ''; } catch (e) { /* (no URL) */ } return /^[abc]$/.test(v) ? v : 'a'; };
 
+  let mk = null, mkDrawn = false, V3 = null;
   let root = null, el = {}, last = {}, acc = 0, macc = 0, map = null, toastT = 0, toastMsg = '';
   const hasDoc = () => typeof document !== 'undefined' && document.body;
 
@@ -60,6 +63,8 @@
         '<div class="sola-track"><i class="sola-me"></i></div><div class="sola-rl"><span>' + L('START') + '</span><span class="sola-left2"></span><span>' + L('CILJ') + '</span></div></div>' +
       '<div class="sola-count"><b></b><span>' + L('PRIPRAVI SE') + '</span></div>';
     host.appendChild(root);
+    try { FONT = getComputedStyle(root).fontFamily || FONT; } catch (e) { /* (no style) */ }
+    mk = document.createElement('canvas'); mk.id = 'sola-mark'; host.insertBefore(mk, host.firstChild);   // (the lit ring's marker: under every HUD part)
     const q = (s) => root.querySelector(s);
     el = { task: q('.sola-task'), n: q('.sola-n'), name: q('.sola-name'), pips: q('.sola-pips'), tip: q('.sola-tip'), ico: q('.sola-ico'),
       ins: q('.sola-ins'), bar: q('.sola-bar'), barI: q('.sola-bar i'), time: q('.sola-time'), pts: q('.sola-pts'), posts: q('.sola-posts'), postsN: q('.sola-posts b'),
@@ -72,7 +77,8 @@
   }
   function drop() {
     if (root && root.parentNode) root.parentNode.removeChild(root);
-    root = null; el = {}; map = null;
+    if (mk && mk.parentNode) mk.parentNode.removeChild(mk);
+    root = null; el = {}; map = null; mk = null; mkDrawn = false;
     if (hasDoc()) document.body.classList.remove('sola-voz');
   }
 
@@ -89,22 +95,27 @@
     if (!root || !ctx) return;
     const S = ctx.state || {}, V = S.vodenje || {}, ST = S.stebricki || {}, D = S.dirka || {};
     // the task's panel
-    const all = num(V.vseh) ? V.vseh : taskCount(ctx) || 8, cur = num(V.naloga) ? V.naloga : 0;
+    const all = num(V.n) ? V.n : num(V.vseh) ? V.vseh : taskCount(ctx) || 8, cur = num(V.naloga) ? V.naloga : 0;
     put('n', el.n, cur ? L('Naloga {0}/{1}', cur, all) : '');
     put('name', el.name, V.ime ? String(V.ime) : ''); show('name', el.name, !!V.ime);
     const pk = all + ':' + cur;
     if (last.pips !== pk) { last.pips = pk; let h = ''; for (let i = 1; i <= Math.min(all, 16); i++) h += '<i class="' + (i < cur ? 'ok' : i === cur ? 'now' : '') + '"></i>'; el.pips.innerHTML = h; }
     put('ins', el.ins, V.navodilo ? String(V.navodilo) : ''); show('tip', el.tip, !!V.navodilo);
-    const ic = V.znak && ICO[V.znak] ? V.znak : ''; if (last.ico !== ic) { last.ico = ic; el.ico.innerHTML = ic ? ICO[ic] : ''; el.ico.classList.toggle('sola-off', !ic); }
+    const zn = V.ico || V.znak, ic = zn && ICO[zn] ? zn : ''; if (last.ico !== ic) { last.ico = ic; el.ico.innerHTML = ic ? ICO[ic] : ''; el.ico.classList.toggle('sola-off', !ic); }
     show('bar', el.bar, num(V.napredek)); if (num(V.napredek)) { const w = Math.round(Math.max(0, Math.min(1, V.napredek)) * 100) + '%'; if (last.bw !== w) { last.bw = w; el.barI.style.width = w; } }
     // the chips: time, points, posts
     put('time', el.time, fmtT(num(V.cas) ? V.cas : ctx.t || 0));
     put('pts', el.pts, num(V.tocke) ? L('{0} točk', Math.round(V.tocke)) : ''); show('pts', el.pts, num(V.tocke));
     put('posts', el.postsN, num(ST.zbiti) ? String(ST.zbiti) + (num(ST.vseh) ? '/' + ST.vseh : '') : ''); show('posts', el.posts, num(ST.zbiti));
     // the toast
-    if (V.sporocilo && V.sporocilo !== toastMsg) { toastMsg = V.sporocilo; toastT = 2.5; put('toast', el.toast, String(V.sporocilo)); }
-    if (!V.sporocilo) toastMsg = '';
-    toastT = Math.max(0, toastT - dt); show('toast', el.toast, toastT > 0);
+    const sp = V.sporocilo, stx = sp && typeof sp === 'object' ? sp.txt : sp;
+    if (stx && sp && typeof sp === 'object' && num(sp.t)) {   // (T6: { txt, t }, t the ctx.t when it was set: shown 2.5 s from then)
+      put('toast', el.toast, String(stx)); show('toast', el.toast, (ctx.t || 0) - sp.t < 2.5);
+    } else {
+      if (stx && stx !== toastMsg) { toastMsg = stx; toastT = 2.5; put('toast', el.toast, String(stx)); }
+      if (!stx) toastMsg = '';
+      toastT = Math.max(0, toastT - dt); show('toast', el.toast, toastT > 0);
+    }
     // the town's race
     const inRace = num(D.mesto) || num(D.doCilja) || num(D.napredek);
     show('race', el.race, inRace);
@@ -157,8 +168,9 @@
     // the target and the route to it
     let tg = null; const cl = V && V.cilj;
     if (num(cl)) tg = pathAt(T, cl); else if (Array.isArray(cl) && num(cl[0])) tg = [cl[0], cl[1]]; else if (cl && num(cl.x)) tg = [cl.x, cl.z];
-    if (tg && P && P.q && num(cl) && tg[2] != null) {
-      const i0 = pathAt(T, P.q.s)[2], i1 = tg[2];
+    const toS = num(cl) ? cl : (tg && P && P.q && num(V.razdalja) ? P.q.s + V.razdalja : null);   // (T6: razdalja, m along the path to the lit ring)
+    if (tg && P && P.q && toS != null) {
+      const i0 = pathAt(T, P.q.s)[2], i1 = pathAt(T, toS)[2];
       if (i1 > i0) { c.beginPath(); for (let i = i0; i <= i1; i += 2) i === i0 ? c.moveTo(M.X(T.px[i]), M.Z(T.pz[i])) : c.lineTo(M.X(T.px[i]), M.Z(T.pz[i])); c.lineWidth = 1.7; c.strokeStyle = 'rgba(61,255,208,.9)'; c.setLineDash([4, 3]); c.stroke(); c.setLineDash([]); }
     }
     if (tg) { const x = M.X(tg[0]), z = M.Z(tg[1]); c.beginPath(); c.arc(x, z, 8.5, 0, 7); c.fillStyle = 'rgba(61,255,208,.25)'; c.fill(); c.beginPath(); c.arc(x, z, 4.4, 0, 7); c.fillStyle = MINT; c.fill(); c.lineWidth = 1.5; c.strokeStyle = '#06261f'; c.stroke(); }
@@ -176,12 +188,65 @@
     const zid = ctx.zone && ctx.zone.id; put('maplab', el.maplab, zid && ZONE[zid] ? L(ZONE[zid]) : '');
   }
 
+  // ---- the lit ring's marker (the mock-up's: the 12 white dashes round the ring, the diamond with the location's number above it,
+  // the metres to it above that): a 2D canvas over the 3D view, its points projected with the camera (frame(cam), after the camera is set;
+  // no draw call of the 3D view's own). T6 (js/sola/vodenje.js) draws the ring itself, its glow, wall and beam.
+  const groundAt = (x, z) => { const h = g.Sola.ground ? g.Sola.ground(x, z) : 0; return num(h) ? h : 0; };
+  function mark(cam) {
+    const cv = mk; if (!cv || !cam) return;
+    if (!V3) { if (!g.THREE) return; V3 = new g.THREE.Vector3(); }
+    const ctx = g.Sola.ctx, V = ctx && ctx.state && ctx.state.vodenje, cl = V && V.cilj;
+    const on = !!(cl && num(cl.x) && num(cl.z) && !(g.Sola.cur && g.Sola.cur.done));
+    if (!on && !mkDrawn) return;
+    const W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
+    const dpr = Math.min(2, g.devicePixelRatio || 1), cw = Math.round(W * dpr), ch = Math.round(H * dpr);
+    if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
+    const c = cv.getContext('2d'); if (!c) return;
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cw, ch); mkDrawn = false;
+    if (!on) return;
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const pr = (x, y, z) => { V3.set(x, y, z).project(cam); return V3.z > -1 && V3.z < 1 ? [(V3.x + 1) / 2 * W, (1 - V3.y) / 2 * H] : null; };
+    const gy = groundAt(cl.x, cl.z), p0 = pr(cl.x, gy, cl.z), p1 = pr(cl.x, gy + 1, cl.z); if (!p0 || !p1) return;
+    const ppm = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]);   // (screen px for a metre there)
+    const P = ctx.race && ctx.race.player;
+    const dist = num(V.razdalja) ? V.razdalja : P && num(P.x) ? Math.hypot(P.x - cl.x, P.z - cl.z) : 0;
+    // the dashes, turning slowly
+    const R = (num(cl.r) ? cl.r : 3.3) + 0.75, h = 0.45 / R, a0 = (ctx.t || 0) * 0.5;
+    c.lineCap = 'round'; c.strokeStyle = 'rgba(255,255,255,.92)'; c.lineWidth = Math.max(1.5, Math.min(6, 0.22 * ppm));
+    c.beginPath();
+    for (let k = 0; k < 12; k++) {
+      const a = a0 + k * Math.PI / 6, q0 = pr(cl.x + Math.cos(a - h) * R, gy + 0.06, cl.z + Math.sin(a - h) * R);
+      const q1 = q0 && pr(cl.x + Math.cos(a + h) * R, gy + 0.06, cl.z + Math.sin(a + h) * R);
+      if (q0 && q1) { c.moveTo(q0[0], q0[1]); c.lineTo(q1[0], q1[1]); }
+    }
+    c.stroke(); mkDrawn = true;
+    // the diamond with the number (the ring's place in the drive: the locations reached + 1, else the task)
+    const far = dist > 60, pb = pr(cl.x, gy + (far ? 4.2 : 5.2), cl.z), pt = pr(cl.x, gy + (far ? 6.0 : 7.1), cl.z);
+    const nr = num(V.lokacija) ? V.lokacija + 1 : num(V.naloga) ? V.naloga : '';
+    if (pb) {
+      const sz = Math.max(30, Math.min(66, 3 * ppm)), r = sz / 2;
+      c.save(); c.translate(pb[0], pb[1]);
+      c.beginPath(); c.moveTo(0, -r); c.lineTo(r, 0); c.lineTo(0, r); c.lineTo(-r, 0); c.closePath();
+      c.lineJoin = 'round'; c.fillStyle = '#0f2e34'; c.strokeStyle = MINT; c.lineWidth = Math.max(2.5, sz * 0.08);
+      c.shadowColor = 'rgba(61,255,208,.55)'; c.shadowBlur = sz * 0.3; c.fill(); c.shadowBlur = 0; c.stroke();
+      if (nr !== '') { c.fillStyle = '#fff'; c.font = '900 ' + Math.round(sz * 0.44) + 'px ' + FONT; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(nr), 0, sz * 0.03); }
+      c.restore();
+    }
+    if (pt && dist > 0) {
+      const fs = Math.max(12, Math.min(18, 1.1 * ppm + 8)), y = pb ? Math.min(pt[1], pb[1] - Math.max(30, Math.min(66, 3 * ppm)) / 2 - fs * 0.7) : pt[1];
+      c.font = '800 ' + Math.round(fs) + 'px ' + FONT; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.lineWidth = 3.5; c.strokeStyle = 'rgba(6,20,24,.85)'; c.lineJoin = 'round'; const tx = Math.round(dist) + ' m';
+      c.strokeText(tx, pt[0], y); c.fillStyle = '#fff'; c.fillText(tx, pt[0], y);
+    }
+  }
+
   g.Sola.add({
     id: 'hud',
     made(race, ctx) { build(ctx); },
     begin(race, ctx) { if (!root) build(ctx); update(ctx, 0, true); },
     step(dt, P, ctx) { if (g.Sola.cur && g.Sola.cur.done) return; acc += dt; if (acc < 1 / 15) return; update(ctx, acc); acc = 0; },
     stop() { drop(); },
+    world() { return { frame: mark }; },
     // (for the tests: draw now, whatever the time since the last; the map's base)
     now(ctx) { update(ctx || g.Sola.ctx, 0, true); return !!root; },
     get map() { return map; },
