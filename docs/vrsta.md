@@ -7,7 +7,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
-| Šola vožnje (vseh 13 tem; uporabnik 20. 12.: en zbirni PR, HUD A) | partyslo | `koncept/sola-voznje` | osnutek (zbirni) | Teme združene, testi šole in `test:related` 48/48 zeleni; `tests/golden/perf.json` posodobi Združevanje. |
+| Šola vožnje (vseh 13 tem; uporabnik 20. 12.: en zbirni PR, HUD A) | partyslo | `koncept/sola-voznje` | #1791 (osnutek) | Teme združene, testi šole in `test:related` 48/48 zeleni; `tests/golden/perf.json` posodobi Združevanje. |
 | Hitrejše združevanje: »Zasluge« v `docs/zasluge/`, opozorilo za golden v PR, `spoji-main` znova ustvari ustvarjene datoteke ob sporu (uporabnik 19. 12.) | partyslo | `claude/hitrejse-zdruzevanje` | #1788 | osnutek, povezani testi zeleni 19. 12. |
 | Popravek rdečega `main` 12b5860: `menu-3` puščica › (nočni »Testi«, run 50240477942, 7/10) | biketraveler | `popravek/menu3-puscica-18-12` | #1781 | Ready 18. 12., prvi v oknu Združevanja: čas obrata od prve sličice obrata (CI: prva sličica 2,2 s); povezani 4/4, menu-3 5× 125/125. |
 | Popravek rdečega `main` ed56ee7: `saver.test.mjs` (demo na meniju med nalaganjem proge; krožni JSON v izpisu) | biketraveler | `claude/saver-test-17-12` | #1778 | PR 17. 12.: demo med nalaganjem vozil prometa; saver 6/6, povezani 12/12. |
