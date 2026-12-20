@@ -5,7 +5,7 @@
    100 points each (the mock-up's misija 7 and 8; ctx.state.ulicna.naloge holds both):
      voznja   ulična vožnja (task 7): from the circuit's end (s 1120) down the approach street, STOP at the line (z 189.75, s ≈ 1171),
               left at J0 into the town, on the right-hand lane (+1.65 m from the street's middle) to the race's grid; the rings (vodenje's):
-              at the STOP line, past J0, the player's grid slot (back right, s 1289, +4.3 m). Points: stopped at the line 30 (crawled 15),
+              at the STOP line, past J0 (both spanning the right-hand lane and the driving line T.rl), the player's grid slot (back right, s 1289, +4.3 m). Points: stopped at the line 30 (crawled 15),
               3 rings × 15, the right-hand lane 25 × the share of the time on it (s 1176–1285), −5 for each touch of a traffic car.
               On its grid slot (or once past it) the player is put there, stopped and held (P.locked), and the race begins.
      dirka    ulična dirka (task 8): 500 m from the line at s 1300 to the finish at s 1800 (the street race of the mock-up, the junctions J1 R,
@@ -17,7 +17,7 @@
    The task's score (vodenje's line) is the sum of both (max 200), its txt both parts' points.
 
    Rivals: the same three cars as on the circuit (T10: Sola.ctx.parts['tekmeci-steza'].cars()); this part takes each one over (free(c),
-   then c.ctl its own) once it is past the circuit's finish (s > 1122) while the task runs. Without T10 (the tests) opts() asks for 3 AI
+   then c.ctl its own) once it is past the circuit's finish (s > 1122) while the task runs and T10's tasks are over (its st.phase 'done' or 'idle'). Without T10 (the tests) opts() asks for 3 AI
    cars and this part paints, names and holds them itself, and puts them on the approach (s 1135, 1145, 1155) when the task starts.
    Every move is c.ctl (Core.Race.step) with its own controller (del.vozi: pure pursuit along the path offset by a lane, a speed profile
    from the curvature of that line, k / (1 − k·d), a lateral 5.5 m/s² and 4 m/s² of braking ahead, and a gap to the car in front):
@@ -42,7 +42,7 @@
      ctx.state.ulicna  { faza: 'idle' | 'voznja' | 'zbor' | 'intro' | 'luci' | 'dirka' | 'konec', naloge: [{ id, ime, pts, max, txt }]
                        (task 7, then task 8, as each is done), kontakti: { voznja, dirka }, promet: [{ x, z, h }] (the traffic now, for the
                        map), tekmeci: the rivals' places once known }
-   Interfaces for the tests: del.naloga (the task's def, for SolaVodenje.zaporedje), del.vozi(c, dt, o) (the controller), del.nastavi
+   Interfaces for the tests: del.naloga (the task's def, for SolaVodenje.zaporedje), del.tasks (the same task in T10's form: start/step/done/score), del.vozi(c, dt, o) (the controller), del.nastavi
    ({ tekmeci, promet }) (off: no rivals / no traffic), del.cars(), del.promet() (the traffic's boxes).
    Not here: the town's geometry and bodies (T7, svet-mesto), the circuit's races (T10), the HUD (T12). */
 (function (g) {
@@ -185,6 +185,11 @@
     const r = R[k], c = cars[k]; r.mode = m;
     if (m === 'off') { c.ctl = hold; c.locked = true; } else { c.ctl = ctl[k]; c.locked = false; }
   }
+  // T10's tasks over (its st.phase 'done' or 'idle') before its cars are taken over
+  function t10free() {
+    const p = t10 && t10.st ? t10.st.phase : (cx && cx.state && cx.state['tekmeci-steza'] ? cx.state['tekmeci-steza'].phase : null);
+    return !p || p === 'done' || p === 'idle';
+  }
   function take(k) {
     const c = cars[k];
     if (t10 && typeof t10.free === 'function') t10.free(c);
@@ -193,7 +198,7 @@
   function rivals(dt) {
     for (let k = 0; k < cars.length; k++) {
       const c = cars[k], r = R[k], s = c.q.s, v = Math.max(0, c.vl || 0);
-      if (!mine[k]) { if (U.ph !== 'idle' && s > TAKE) take(k); else continue; }
+      if (!mine[k]) { if (U.ph !== 'idle' && s > TAKE && t10free()) take(k); else continue; }
       if (r.mode === 'calm') {
         if (!r.stopped) {
           if (v < 0.8 && s > U.sStop - 5.3) { r.stopT += dt; if (r.stopT > 1) r.stopped = true; }
@@ -305,11 +310,21 @@
     if (U.pT) return U.pPlace;
     let a = U.order.length;
     for (let k = 0; k < cars.length; k++) if (R[k].fin < 0 && cars[k].q.s > P.q.s) a++;
-    return a + 1;
+    return Math.min(a + 1, 1 + cars.length);
+  }
+  // the drive's rings: one list (vodenje reads it when the task before ends, to light our first ring at once), filled anew in made();
+  // the STOP's and the junction's rings span the right lane and the driving line (T.rl: the car cuts the left turn J0 on the left)
+  const RINGS = [];
+  function span(s) {
+    const i = Math.max(0, Math.min(T.N - 1, Math.round(s / T.ds))), a = clamp(T.rl ? T.rl[i] : CALM, -4.6, 4.6), b = CALM;
+    return { s, d: (a + b) / 2, r: Math.max(3.3, Math.abs(a - b) / 2 + 0.7) };
   }
   function rings() {
-    return [{ s: U.sStop - 3, d: CALM, r: 3 }, { s: J0X, d: CALM, r: 3.3 }, { s: ME.s, d: ME.d, r: 2.5 }];
+    if (T) RINGS.splice(0, RINGS.length, span(U.sStop - 3), span(J0X), { s: ME.s, d: ME.d, r: 2.5 });
+    else if (!RINGS.length) RINGS.push({ s: 1168, d: CALM, r: 3.3 }, { s: J0X, d: CALM, r: 3.3 }, { s: ME.s, d: ME.d, r: 2.5 });
+    return RINGS;
   }
+  rings();
   function setPh(ph) { U.ph = ph; U.phT = 0; st.faza = ph; }
   function say(txt, ico) { if (V && V.navodilo) V.navodilo(txt, ico); }
   // vodenje starts the task (start) before this part's made() in a run whose first task it is (the tests), and the race's start
@@ -336,7 +351,7 @@
     if (U.ph === 'voznja') {
       if (s > U.sStop - 13 && s < U.sStop + 3) voz.vmin = Math.min(voz.vmin, v);
       if (s > 1176 && s < 1285) { voz.aT += dt; if (P.q.d > 0) voz.rT += dt; }
-      rings().forEach((r, i) => { at(r.s, r.d, _p); if (Math.hypot(P.x - _p.x, P.z - _p.z) < r.r + 0.5) voz.rings[i] = true; });
+      RINGS.forEach((r, i) => { at(r.s, r.d, _p); if (Math.hypot(P.x - _p.x, P.z - _p.z) < r.r + 0.5) voz.rings[i] = true; });
       if (s > 1200 && s < 1210) say('Vozi po desnem pasu. Pazi na avte, ki vozijo nasproti!', 'S');
       if (s > 1250 && s < 1260) say('Zapelji na startno mesto desno zadaj in ustavi.', 'R');
       if (V && V.napredek) V.napredek(0.5 * clamp((s - 1120) / (ME.s - 1120), 0, 1));
@@ -381,7 +396,7 @@
   const naloga = {
     st: 8, id: 'ulicna', zone: 'mesto', ime: 'Ulična dirka', s1: FIN, puscice: 'ovinki',
     navodila: [{ s: 0, txt: 'Ustavi pri črti STOP, nato zavij levo v mesto. Vozi po desnem pasu.', ico: 'L' }],
-    krogi: () => rings(),
+    krogi: RINGS,
     start: (ctx, v) => start(ctx, v),
     step: (dt, P, ctx, v) => { V = v || V; },
     done: () => !!U.pT,
@@ -449,6 +464,14 @@
     id: ID,
     st,
     naloga,
+    // the framework's interface (as T10's del.tasks): the same task, without vodenje
+    tasks: [{
+      id: naloga.id, zone: naloga.zone,
+      start(ctx) { start(ctx); },
+      step() {},
+      done() { return naloga.done(); },
+      score() { return naloga.score(); },
+    }],
     opts(o) { reg(); if (cfg.tekmeci && o) { o.numAI = Math.max(o.numAI || 0, 3); o.numSet = true; } return o; },
     made(rc, ctx) {
       reg();
@@ -461,6 +484,7 @@
       // the STOP line: where the approach street crosses z 189.75 (svet-mesto's junction J0)
       U.sStop = 1171;
       for (let s = 1150; s < 1180; s += 0.25) if (at(s, 0, _p).z >= 189.75) { U.sStop = s; break; }
+      rings();
       cars = cfg.tekmeci ? (t10 ? t10.cars() : rc.cars.filter((c) => !c.isPlayer).slice(0, 3)) : [];
       if (cars.length < 3) cars = [];
       ctl = cars.map((c, k) => rivalCtl(k));
