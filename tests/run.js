@@ -241,7 +241,7 @@ const RELATED = [
   [/^js\/sola\/tekmeci-steza\.js$|^tests\/sola-tekmeci-steza\.test\.js$/, ['sola-tekmeci-steza.test.js']],   // (Šola vožnje T10: the rivals on the track)
   [/^js\/sola(\.js$|\/)|^js\/tracks\/sola\.js$/, ['sola-telesa-svet.test.js']],   // (Šola vožnje: the car against the real bodies of every part, T7b)
   [/^js\/sola\/svet-okolje\.js$|^tests\/(browser\/)?sola-okolje\.test\.m?js$/, ['sola-okolje.test.js']],   // (Šola vožnje T5: the land round the zones)
-  [/^js\/sola(\.js$|\/(stebricki|telesa|svet-parkirisce|svet-mesto)\.js$)|^js\/tracks\/sola\.js$|^tests\/sola-stebricki\.test\.js$/, ['sola-stebricki.test.js']],   // (Šola vožnje T8: the posts to knock over and their counter)
+  [/^js\/sola(\.js$|\/(stebricki|telesa|svet-parkirisce|svet-steza|svet-mesto|svet-okolje)\.js$)|^js\/tracks\/sola\.js$|^tests\/sola-stebricki\.test\.js$/, ['sola-stebricki.test.js']],   // (Šola vožnje T8: the posts to knock over and their counter)
   [/^js\/sola\/ulicna\.js$|^tests\/sola-ulicna\.test\.js$/, ['sola-ulicna.test.js']],   // (Šola vožnje T11: the street race and traffic)
   [/^js\/shramba\.js$/, ['browser/share.test.mjs', 'browser/profil.test.mjs']],   // (the saved game kept safe: the profile file and its import go through it)
   [/^js\/render\.js$/, ['browser/marks.test.mjs', 'browser/sledi.test.mjs']],
