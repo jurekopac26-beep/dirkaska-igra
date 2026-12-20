@@ -18,7 +18,13 @@ const DEF = new Function(fs.readFileSync(path.join(ROOT, 'js', 'tracks', 'sola.j
 global.SOLA_DEF = DEF; global.Core = C;
 global.Lang = require(path.join(ROOT, 'js', 'lang.js'));
 const S = require(path.join(ROOT, 'js', 'sola.js'));
+const naloge = [];   // a stand-in for vodenje (T6): the slots the two tasks take in its sequence
+global.SolaVodenje = { naloga(d) { naloge.push(d); return true; } };
 const D = require(path.join(ROOT, 'js', 'sola', 'tekmeci-steza.js'));
+delete global.SolaVodenje;
+check('vodenje (T6): the two tasks in its slots 6 and 7, the finish its ring, the end and the points ours',
+  naloge.map(d => d.st + ':' + d.s1).join() === '6:620,7:1120' && naloge.every(d => d.ime && d.navodilo && d.zgresi === false && ['start', 'step', 'done', 'score'].every(f => typeof d[f] === 'function')) && naloge[0].done() === false && naloge[1].score().pts === 0,
+  naloge.map(d => d.st + ' ' + d.id + ' ' + d.s1).join(', '));
 
 S.init({ start() {}, act() {}, msg() {} });
 S.go('jezero');
@@ -50,7 +56,9 @@ function runTask(id, label) {
   task.start(ctx);
   const g0 = pos(), s0 = P.q.s;
   const seen = [];
-  tick(4.9, () => { const k = st.phase + (st.count || ''); if (seen[seen.length - 1] !== k) seen.push(k); });
+  let od = 0;
+  tick(4.9, () => { const k = st.phase + (st.count || ''); if (seen[seen.length - 1] !== k) seen.push(k); od = Math.max(od, ctx.state.dirka ? ctx.state.dirka.odstevanje : 0); });
+  check(`${label}: ctx.state.dirka (T12) on the grid: 4 cars, the lights' countdown, the whole way to go`, ctx.state.dirka && ctx.state.dirka.vseh === 4 && od > 2.9 && od <= 3 && ctx.state.dirka.napredek === 0 && Math.abs(ctx.state.dirka.doCilja - st.len) < 0.5, ctx.state.dirka && JSON.stringify(ctx.state.dirka) + ' max ' + od.toFixed(2));
   check(`${label}: on the grid, nobody moves during the intro and the lights`, moved(g0) < 0.05 && Math.abs(P.q.s - s0) < 0.05 && P.locked, st.phase + ' ' + moved(g0).toFixed(3));
   tick(0.2, () => st.phase === 'race');
   check(`${label}: the intro, the lights count down 3, 2, 1, then green and the player free`, seen.join() === 'intro,lights3,lights2,lights1' && st.phase === 'race' && st.count === 0 && !P.locked, seen.join() + ' ' + st.phase);
@@ -60,13 +68,16 @@ function runTask(id, label) {
   tick(1);
   check(`${label}: the rivals start on the signal (after their reaction)`, early < 0.05 && R.every((c, k) => Math.hypot(c.x - g1[k][0], c.z - g1[k][1]) > 0.5), 'early ' + early.toFixed(3) + ', after 1 s ' + R.map((c, k) => Math.hypot(c.x - g1[k][0], c.z - g1[k][1]).toFixed(1)).join(' '));
   let t = 0;
-  const done = tick(90, () => (t += DT, task.done() && res() && res().order.length === 4));
+  let dk = null;
+  const done = tick(90, () => (t += DT, dk = ctx.state.dirka || dk, task.done() && res() && res().order.length === 4));   // (dk: its last value; taken away 4 s after the player's finish)
   check(`${label}: the player and all three rivals finish`, done && task.done(), res() ? res().order.join(' · ') : 'no result');
+  check(`${label}: ctx.state.dirka at the end: the place, nothing to go, the time`, dk && dk.mesto === res().place && dk.doCilja === 0 && dk.napredek === 1 && dk.odstevanje === 0 && Math.abs(dk.cas - res().t) < 1e-6, dk && JSON.stringify(dk));
   tick(12);
   const stop = pos();
   tick(4);
   const sc = task.score();
   check(`${label}: the rivals stopped and stay still off the player's path`, moved(stop) < 0.05 && R.every(c => c.speed < 0.2 && Math.abs(c.q.d) > hw(c) + 0.5), 'moved ' + moved(stop).toFixed(2) + ': ' + R.map(c => `s ${c.q.s.toFixed(0)} d ${c.q.d.toFixed(1)} v ${c.speed.toFixed(2)} ${c.locked ? 'L' : ''}`).join(', ') + ', player s ' + P.q.s.toFixed(0));
+  check(`${label}: ctx.state.dirka taken away after the race (the street race writes its own)`, ctx.state.dirka == null);
   check(`${label}: a placing and points`, res() && res().place >= 1 && res().place <= 4 && sc && sc.pts === [3, 2, 1, 0][res().place - 1] && sc.max === 3 && typeof sc.txt === 'string', sc && res() && `${sc.txt} · ${sc.pts}/${sc.max} · ${res().t.toFixed(2)} s`);
   check(`${label}: the HUD state (place, distance to the finish, countdown)`, st.place === res().place && st.toGo === 0 && st.count === 0 && st.len > 250);
   return res() || { t: NaN, place: 0, gap: null };
