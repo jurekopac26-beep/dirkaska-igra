@@ -37,7 +37,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     runoff: 0.5, inner: 2.6, side: 3.0, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 6,
     elev: MAPILENG_H.map((h, i) => [i / (MAPILENG_H.length - 1), h / 10]),
     altTop: 1256,   // the road's own top, the pass past the memorial (~893 m from the start): the HUD's altitude goes up to it (game.js altSpan), as Dadès' and Santo Antão's; outside the data block (tools/kratke/build.py writes alt only)
-    // medal times of the time trial (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), x 1.06 (silver), x 1.14 (bronze), dry and wet (cs: Circuit Superstars physics)
+    // medal times of the time trial (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), x 1.06 (silver), x 1.14 (bronze), dry and wet (cs: arcade physics)
     medals: { cs: [90, 95, 102], wet: { cs: [108, 113, 122] } },   // the stock rally car on the autopilot x 1.01, 1.06, 1.14 (89.2 s dry, 106.8 s in the rain, the rain of docs/dez-sneg.md; as tools/nova-proga.mjs --medalje)
     // the traffic of the open road (the duel, the run from the police): [car, van, bus, motorbike, truck] and a cyclist every so many metres each way; the
     // plateau's road: motorbikes above all, cars and vans, the minibuses between the towns, a few lorries, rare cyclists on the climb
