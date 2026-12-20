@@ -48,7 +48,10 @@
      thin body does not stop at speed (a point moves up to 0.83 m a step at 100 m/s);
    - the rivals' driving (aiControl) knows nothing of the bodies: the world keeps the road and the grid clear of them. A rival that
      stands against a body is put back on the road by core (Race.rescue, after 3.5 s);
-   - a car put into a body by place() (not by add) is pushed out through the nearest face.
+   - a car put into a body by place() (not by add) is pushed out through the nearest face;
+   - a car driven fast into a gap narrower than itself (two parked cars 0.7 m apart at 30 m/s) is pushed by its two front corners in
+     opposite directions: it stops in about 0.2 s and stands clear, but overlaps a body by up to 0.22 m on the way (measured against
+     the 324 bodies of the parking lot; single bodies, corners and streets wider than the car stay under 0.04 m).
    y is not used (the school is flat). */
 (function (g) {
   const S = g.Sola || null;
