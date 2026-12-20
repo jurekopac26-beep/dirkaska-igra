@@ -14,6 +14,7 @@ body.sola-voz #h-pos, body.sola-voz #h-tot { visibility: hidden !important; }
 /* our map is bigger than the game's (the path's zones must read): its slot grows, the game's messages under it and the pause button follow */
 body.sola-voz { --map-w: clamp(120px, 28vh, 250px); --map-h: calc(var(--map-w) * .687 + 22px); }
 @media (orientation: portrait) { body.sola-voz { --map-w: clamp(104px, 33vw, 150px); } }
+#sola-mark { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }   /* (the lit ring's marker: js/sola/hud.js mark) */
 #sola-hud { position: absolute; inset: 0; pointer-events: none; color: #fff; font-family: var(--f-ui);
   --mint: #3dffd0; --ink: rgba(10, 16, 26, .78); --line: rgba(255, 255, 255, .14); }
 #sola-hud .sola-off { display: none !important; }
@@ -30,6 +31,7 @@ body.sola-voz { --map-w: clamp(120px, 28vh, 250px); --map-h: calc(var(--map-w) *
 #sola-hud .sola-pips .ok { background: var(--mint); }
 #sola-hud .sola-pips .now { background: #fff; box-shadow: 0 0 8px rgba(255, 255, 255, .7); }
 #sola-hud .sola-tip { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+#sola-hud .sola-kr { margin-top: 6px; font: 700 clamp(10px, 1.6vh, 13px)/1.2 var(--f-ui); color: var(--mint); font-variant-numeric: tabular-nums; }
 #sola-hud .sola-ico { width: clamp(30px, 4.6vh, 42px); height: clamp(30px, 4.6vh, 42px); border-radius: 50%; background: var(--mint); color: #062a22; display: grid; place-items: center; flex: none; }
 #sola-hud .sola-ico svg { width: 62%; height: 62%; }
 #sola-hud .sola-ins { font: 600 clamp(12px, 2.1vh, 18px)/1.25 var(--f-ui); }

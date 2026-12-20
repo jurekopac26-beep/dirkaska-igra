@@ -1,4 +1,4 @@
-/* Šola vožnje · izid (T12): the results at the end of the drive: each task's points (every part's tasks, score(ctx) → { pts, max, txt }),
+/* Šola vožnje · izid (T12): the results at the end of the drive: each task's points (T6's ctx.state.vodenje.opravljene; without it every part's tasks, score(ctx) → { pts, max, txt }),
    the total, the grade (1..5, as at school: the share of the points), the drive's time, the knocked posts, and two buttons: Ponovi (the
    drive again: sola-go) and Nazaj (back to the »Šola vožnje« screen: to-school). Its own DOM (#sola-izid on body, css/sola.css).
 
@@ -16,6 +16,13 @@
   // the rows: every part's tasks in the order the parts came (Sola.add), each task's score; a task whose score fails counts 0 of 0
   function rows(ctx) {
     const out = [];
+    // T6 (js/sola/vodenje.js): the tasks done, in order, { st, id, ime, pts, max, txt } (its names' English through the themes' del.en)
+    const V = ctx && ctx.state && ctx.state.vodenje, done = V && Array.isArray(V.opravljene) ? V.opravljene : null;
+    if (done && done.length) {
+      for (const o of done) if (o) out.push({ id: String(o.id || o.st), ime: o.ime ? L(String(o.ime)) : String(o.id || o.st), txt: o.txt ? String(o.txt) : '', pts: num(o.pts) ? o.pts : 0, max: num(o.max) ? o.max : 0 });
+      return out;
+    }
+    // else (no T6, a trial): every part's tasks and their score(ctx)
     for (const p of g.Sola.parts) if (Array.isArray(p.tasks)) for (const t of p.tasks) {
       let r = null; try { r = typeof t.score === 'function' ? t.score(ctx) : null; } catch (e) { if (g.console) console.error('Sola izid (' + (t.id || p.id) + '):', e); }
       const pts = r && num(r.pts) ? r.pts : 0, max = r && num(r.max) ? r.max : 0;
