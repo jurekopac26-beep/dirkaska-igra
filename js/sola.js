@@ -15,6 +15,9 @@
                            begin(race, ctx)?         the lights went out
                            step(dt, P, ctx)?         after each physics step (P: the player's car)
                            over(ctx)?                true: the drive ends now (the results: the part izid)
+                           end(ctx)?                 the drive is over (once, right after over): the results show (izid)
+                           holds?                    true: a part shows the end itself (izid's results): no message, no exit to the
+                                                     title by itself; the player leaves by its buttons
                            stop(ctx)?                the drive was left (to-title): drop state
                            wall(x, z, y, out)?       a solid thing at (x, z): out[0], out[1] = its normal (unit, out of the thing toward the car),
                                                      out[2] = how deep the car's point is in it (m); returns true when it is in
@@ -233,6 +236,8 @@
       for (const p of parts) if (typeof p.over === 'function' && p.over(ctx)) end = true;
       if (!end) return false;
       cur.done = true;
+      each('end', ctx);
+      if (parts.some((p) => p.holds)) return true;   // (a part shows the results and waits for its buttons)
       if (B && B.msg) B.msg(tr('Vožnja skozi šolo je končana.'), '', 2.5);
       setTimeout(() => { if (cur && cur.done && B) B.act('to-title'); }, 2600);
       return true;
