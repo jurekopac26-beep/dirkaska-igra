@@ -31,8 +31,9 @@
     return out;
   }
   function grade(pts, max) { if (!max) return 0; const f = pts / max; return f >= 0.9 ? 5 : f >= 0.75 ? 4 : f >= 0.6 ? 3 : f >= 0.45 ? 2 : 1; }
-  const fmtT = (s) => { s = Math.max(0, s || 0); const m = Math.floor(s / 60), r = s - m * 60; return (m ? m + ':' + (r < 10 ? '0' : '') + r.toFixed(1) : r.toFixed(1)).replace('.', ',') + ' s'; };
-  const n1 = (v) => (Math.round(v * 10) / 10).toString().replace('.', ',');
+  const DOT = () => (g.Lang && g.Lang.cur === 'en' ? '.' : ',');   // (the decimal mark by the language: 12,7 s / 12.7 s)
+  const fmtT = (s) => { s = Math.max(0, s || 0); const m = Math.floor(s / 60), r = s - m * 60; return (m ? m + ':' + (r < 10 ? '0' : '') + r.toFixed(1) : r.toFixed(1)).replace('.', DOT()) + ' s'; };
+  const n1 = (v) => (Math.round(v * 10) / 10).toString().replace('.', DOT());
 
   function result(ctx) {
     const R = rows(ctx); let pts = 0, max = 0; for (const r of R) { pts += r.pts; max += r.max; }

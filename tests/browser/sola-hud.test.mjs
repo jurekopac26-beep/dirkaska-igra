@@ -30,14 +30,19 @@ try {
     for (let i = Sola.parts.length - 1; i >= 0; i--) if (Sola.parts[i].id === 'vodenje') Sola.parts.splice(i, 1);
     Sola.add({ id: 'mock', tasks: names.map((n, i) => ({ id: 't' + i, ime: n, score: () => ({ pts: 1, max: 1 }) })), over: () => window.__end,
       step(dt, P, ctx) { const S = ctx.state, T = ctx.track, s = (P.q ? P.q.s : 0) + 22, j = Math.max(0, Math.min(T.N - 1, Math.round(s / T.len * (T.N - 1))));
-        S.vodenje = { naloga: 2, n: 8, id: 'm1', ime: 'Slalom med stebrički', navodilo: 'Zavij levo med prvima stebričkoma', ico: 'L', napredek: .4, tocke: 18, max: 20, cas: 3,
+        const K = window.__mk || {};   // (4c: the race's task and its place, set by the test)
+        S.vodenje = { naloga: K.naloga || 2, n: 8, id: K.id || 'm1', ime: 'Slalom med stebrički', navodilo: 'Zavij levo med prvima stebričkoma', ico: 'L', napredek: .4, tocke: 18, max: 20, cas: 3,
           cilj: { x: T.px[j], z: T.pz[j], r: 3.3 }, razdalja: 22, krog: 1, krogov: 3, lokacija: 2, puscice: 2, sporocilo: { txt: 'Lokacija 2 dosežena', t: Math.floor(ctx.t / 2) * 2 },
           opravljene: done.slice(0, window.__n || 1), konec: false };
-        S.stebricki = { zbiti: 1, vseh: 12 }; S.dirka = { mesto: 2, vseh: 4, odstevanje: 0, doCilja: 640, napredek: .35 }; } });
+        S.stebricki = { zbiti: 1, vseh: 12 }; S.dirka = { mesto: K.mesto || 2, vseh: K.vseh || 4, odstevanje: 0, doCilja: 640, napredek: .35 }; } });
   });
 
   // 3. the school's drive: the HUD with the task, the chips, the race bar and the map
   await act('to-school');
+  const card = await page.evaluate(() => new Promise((res) => { const im = document.querySelector('#school-list .sola-card .sola-pic'); if (!im) return res({ none: true });
+    const out = () => res({ src: im.getAttribute('src'), w: im.naturalWidth, h: im.naturalHeight, shown: im.getBoundingClientRect().width });
+    if (im.complete) out(); else { im.onload = out; im.onerror = out; setTimeout(out, 5000); } }));
+  T.check('T13: the school card shows its thumbnail (assets/tracks/sola.webp, 820×690)', card.src === 'assets/tracks/sola.webp' && card.w === 820 && card.h === 690 && card.shown > 40, JSON.stringify(card));
   await act('sola-go');
   await page.waitForFunction(() => window.__game.race && window.__game.race.track.def.id === 'sola' && window.__game.phase === 'racing', null, { timeout: 120000 });
   await simulate(page, 2);
@@ -69,6 +74,33 @@ try {
       if (r < 110 && g > 200 && b > 160) mint++; else if (r > 235 && g > 235 && b > 235) white++; else if (r < 30 && g > 35 && g < 65 && b > 40 && b < 70) dark++; }
     return { w: c.width, h: c.height, mint, white, dark, under: c.parentNode.firstChild === c }; });
   T.check('the marker: the diamond (mint edge, dark fill) and the white dashes and number over the lit ring', mk.mint > 40 && mk.dark > 100 && mk.white > 40 && mk.under, JSON.stringify(mk));
+
+  // 4c. T13: the race panel's title by the race (task 6 the sprint, 7 the 500 m race, 8 the street race), the place never over the count
+  const race = async (k) => { await page.evaluate((k) => { window.__mk = k; }, k); await simulate(page, 0.2); await page.waitForTimeout(80);
+    return page.evaluate(() => ({ t: (document.querySelector('#sola-hud .sola-rname') || {}).textContent, p: (document.querySelector('#sola-hud .sola-place') || {}).textContent })); };
+  const r6 = await race({ naloga: 6, id: 'tekmeci-steza-sprint' }), r7 = await race({ naloga: 7, id: 'tekmeci-steza-dirka500' }), r8 = await race({ naloga: 8, id: 'ulicna' });
+  T.check('T13: the race title follows the race: SPRINT, DIRKA 500 m, ULIČNA DIRKA', r6.t === 'SPRINT' && r7.t === 'DIRKA 500 m' && r8.t === 'ULIČNA DIRKA', JSON.stringify([r6, r7, r8]));
+  const rc = await race({ naloga: 8, id: 'ulicna', mesto: 5, vseh: 4 });
+  T.check('T13: the place never over the count (mesto 5 of 4 → Mesto 4/4)', /4\s*\/\s*4/.test(rc.p) && !/5\s*\//.test(rc.p), JSON.stringify(rc));
+  await page.evaluate(() => { Lang.set('en'); });
+  const re = await race({ naloga: 8, id: 'ulicna' });
+  await page.evaluate(() => { Lang.set('sl'); });
+  T.check('T13: the title in English (STREET RACE, Place 2/4)', re.t === 'STREET RACE' && /Place 2\/4/.test(re.p), JSON.stringify(re));
+
+  // 4d. T13: the school's panels and the game's speed, the touch controls and the pause never overlap (look A) at three sizes
+  for (const vp of [{ width: 1280, height: 720 }, { width: 390, height: 844 }, { width: 844, height: 390 }]) {
+    await page.setViewportSize(vp); await simulate(page, 0.3); await page.waitForTimeout(250);
+    const ov = await page.evaluate(() => { const r = (sel) => { const e = document.querySelector(sel); if (!e) return null; const cs = getComputedStyle(e);
+        if (cs.display === 'none' || cs.visibility === 'hidden' || e.classList.contains('sola-off')) return null; const b = e.getBoundingClientRect(); return b.width && b.height ? [b.left, b.top, b.right, b.bottom] : null; };
+      const B = { task: r('#sola-hud .sola-task'), chips: r('#sola-hud .sola-chips'), map: r('#sola-hud .sola-map'), race: r('#sola-hud .sola-race'), spd: r('#h-spd'), row2: r('#h-row2'), times: r('#h-times'),
+        tower: r('#h-tower'), cl: r('#c-left'), cr: r('#c-right'), br: r('#c-brake'), gas: r('#c-gas'), pause: r('#btn-pause') };
+      const ks = ['task', 'chips', 'map', 'race'], os = ['spd', 'row2', 'times', 'tower', 'cl', 'cr', 'br', 'gas', 'pause', 'task', 'chips', 'map', 'race'], hit = (a, b) => a && b && a[0] < b[2] - 1 && b[0] < a[2] - 1 && a[1] < b[3] - 1 && b[1] < a[3] - 1, out = [];
+      for (const k of ks) for (const o of os) if (k !== o && !(ks.indexOf(o) >= 0 && ks.indexOf(o) <= ks.indexOf(k)) && hit(B[k], B[o])) out.push(k + '×' + o);
+      return { out, task: !!B.task, race: !!B.race, map: !!B.map, inside: ks.every(k => !B[k] || (B[k][0] >= 0 && B[k][1] >= 0 && B[k][2] <= innerWidth + 1 && B[k][3] <= innerHeight + 1)) }; });
+    T.check('T13: no overlap at ' + vp.width + '×' + vp.height + ' (the task, the chips, the map, the race; the speed, the clock, the controls, the pause)', ov.task && ov.race && ov.map && ov.out.length === 0 && ov.inside, JSON.stringify(ov));
+  }
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.evaluate(() => { window.__mk = null; });
 
   // 5. the end: the results with the 8 tasks, the total and the grade
   await page.evaluate(() => { window.__n = 8; });   // (T6 has all 8 tasks done, then the drive ends)

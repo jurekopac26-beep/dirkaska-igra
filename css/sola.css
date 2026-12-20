@@ -1,6 +1,8 @@
 /* Šola vožnje · vožnja skozi šolo (js/sola.js): its card on the »Šola vožnje« screen, after the four lessons (its own class, not .sch: the
    lessons' list stays the four lessons). The drive's HUD and results come with their themes (js/sola/hud.js, js/sola/izid.js). */
 .sola-card { padding: 8px 10px; border-radius: 10px; border: 2px solid rgba(120, 200, 255, .55); background: linear-gradient(135deg, rgba(120, 200, 255, .12), rgba(255, 255, 255, .04)); }
+.sola-card { display: flow-root; }
+.sola-card .sola-pic { float: left; width: clamp(72px, 22vw, 124px); aspect-ratio: 820 / 690; object-fit: cover; margin: 0 10px 2px 0; border-radius: 7px; border: 1px solid rgba(120, 200, 255, .45); }   /* T13: the school's thumbnail (assets/tracks/sola.webp; the school is always dry, sola-rain.webp only for the same naming) */
 .sola-card .sola-h { display: flex; align-items: center; justify-content: space-between; }
 .sola-card .sola-h b { font: 700 italic clamp(13px, 3.6vh, 16px)/1.2 var(--f-ui); }
 .sola-card p { margin: 4px 0; font: 500 clamp(11px, 2.9vh, 13px)/1.35 var(--f-ui); opacity: .88; }
@@ -11,6 +13,9 @@
    messages and the pause button keep their places), and the corner signs, the co-driver and the place 1/1 are hidden. */
 body.sola-voz #h-map, body.sola-voz #h-note, body.sola-voz #h-codrv { display: none !important; }
 body.sola-voz #h-pos, body.sola-voz #h-tot { visibility: hidden !important; }
+/* (T13) the game's clock, its distance row (0,1/1,9 KM) and its timing tower give way too: the drive has its own (the chips' time, the
+   map, the race bar's place), and they lay over the task's card and our map; the speed (the game's first row) stays */
+body.sola-voz #h-times, body.sola-voz #h-row2, body.sola-voz #h-tower { display: none !important; }
 /* our map is bigger than the game's (the path's zones must read): its slot grows, the game's messages under it and the pause button follow */
 body.sola-voz { --map-w: clamp(120px, 28vh, 250px); --map-h: calc(var(--map-w) * .687 + 22px); }
 @media (orientation: portrait) { body.sola-voz { --map-w: clamp(104px, 33vw, 150px); } }
@@ -79,6 +84,20 @@ body.sola-voz { --map-w: clamp(120px, 28vh, 250px); --map-h: calc(var(--map-w) *
   #sola-hud .sola-race { width: calc(100vw - 24px); max-width: 420px; bottom: calc(18px + var(--sb, 0px) + clamp(100px, 32vw, 150px) + 10px); }
   #sola-hud .sola-count { top: 42%; }
 }
+/* (T13) a phone on its side: the column higher and tighter, the chips on one row, all of it above the steering keys */
+@media (orientation: landscape) and (max-height: 500px) {
+  #sola-hud .sola-left { top: calc(64px + var(--st, 0px)); gap: 5px; width: clamp(200px, 30vw, 280px); }
+  #sola-hud .sola-task { padding: 6px 10px 7px; }
+  #sola-hud .sola-name { margin-top: 3px; font-size: 14px; }
+  #sola-hud .sola-pips { margin-top: 5px; }
+  #sola-hud .sola-tip { margin-top: 5px; gap: 7px; }
+  #sola-hud .sola-ico { width: 24px; height: 24px; }
+  #sola-hud .sola-ins { font-size: 12px; }
+  #sola-hud .sola-bar { margin-top: 6px; }
+  #sola-hud .sola-chips { flex-wrap: nowrap; gap: 4px; }
+  #sola-hud .sola-chips > span { padding: 3px 7px; font-size: 12px; gap: 4px; }
+  #sola-hud .sola-posts small { display: none; }
+}
 /* look b: compact: the task on one line (no instruction), the chips smaller */
 #sola-hud.sola-b .sola-task::before, #sola-hud.sola-b .sola-tip, #sola-hud.sola-b .sola-pips { display: none; }
 #sola-hud.sola-b .sola-task { padding: 6px 10px 7px; border-radius: 9px; }
@@ -98,10 +117,12 @@ body.sola-voz { --map-w: clamp(120px, 28vh, 250px); --map-h: calc(var(--map-w) *
 #sola-hud.sola-c .sola-count span { color: #14202e; }
 #sola-hud.sola-c .sola-race { bottom: auto; top: calc(80px + var(--st, 0px)); }
 @media (orientation: portrait) {
-  #sola-hud.sola-c .sola-race { top: auto; }
+  #sola-hud.sola-c .sola-race { top: auto; bottom: calc(18px + var(--sb, 0px) + clamp(100px, 32vw, 150px) + 10px); }   /* (T13: as a, above the touch keys) */
   #sola-hud.sola-b .sola-left { width: auto; }
   #sola-hud.sola-b .sola-race { width: calc(100vw - 24px); max-width: 360px; }
 }
+/* (T13) look c on a phone on its side: no room at the top beside the card, the race bar at the foot as in a */
+@media (orientation: landscape) and (max-height: 500px) { #sola-hud.sola-c .sola-race { top: auto; bottom: calc(16px + var(--sb, 0px)); } }
 
 /* Šola vožnje · izid (T12, js/sola/izid.js): the results over the game at the end of the drive; the buttons take the game's .btn */
 #sola-izid { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: 12px; box-sizing: border-box; overflow: auto;
