@@ -6,8 +6,9 @@
      parking lot  a funnel of four from the grid to the first ring (s 17–38; clear of the
                   player's line from the grid, which is 3.4 m beside the path), the inside of the first left bend (s 59–67), a gate of two
                   barrels before the ring of task 2 (s 91), the corridor at s ≈ 125 (s 121–131), two before the gate (s 294, 299)
-     circuit      a gate of two barrels after the start line, a row of four, a slalom of four in the chicane, the inside of
-                  two bends (four each), a gate of two barrels on the way to the town; start line, grid and finish stay free
+     circuit      a wide gate of two barrels after the start line, a row of four, a slalom of four in the chicane, a row of
+                  four on the outside of one bend and on the inside of another, a gate of two barrels on the way to the town;
+                  start line, grid and finish stay free, and every one stands at least 1.5 m from the rivals' line (T.rl)
      town         a gate of three barrels, four gates/slalom posts on the streets, three blocks closing a parking bay
    A car that keeps to the middle of the path touches none of them: no post stands nearer than 1.5 m to the path's line
    (the car is 0.89 m to a side, the widest post 0.19 m: 0.4 m to spare), the barrels 1.9 m or more.
@@ -54,10 +55,10 @@
     [0, 121, -3.2], [0, 126, -3.2], [0, 131, -3.2], [0, 128.5, -1.5],
     [0, 294, -1.5], [0, 299, 1.5],
     // circuit (20): the start line is at s 325.5
-    [1, 338.5, -2.5], [1, 338.5, 2.9],
+    [1, 338.5, -4.6], [1, 338.5, 4.6],   // (wide: the grid's cars at ±2.6 m and the rivals' line pass between)
     [0, 372.5, -1.5], [0, 381.5, -1.5], [0, 390.5, -1.5], [0, 399.5, -1.5],
-    [0, 483.5, -1.5], [0, 490.5, 1.68], [0, 497.5, -1.5], [0, 504.5, 2.08],   // (s 511.5 has grass from −1 m out: the slalom starts 7 m earlier)
-    [0, 708.5, 3.5], [0, 715.5, 3.5], [0, 722.5, 3.23], [0, 729.5, 3.2],
+    [0, 483.5, -1.5], [0, 490.5, 2.9], [0, 497.5, -1.9], [0, 504.5, 3.9],   // (s 511.5 has grass from −1 m out: the slalom starts 7 m earlier)
+    [0, 708.5, -3.5], [0, 715.5, -3.5], [0, 722.5, -3.5], [0, 729.5, -3.5],   // (the outside of the bend: the rivals' line hugs the inside)
     [0, 798.5, 1.5], [0, 808.5, 1.5], [0, 818.5, 1.5], [0, 828.5, 1.5],
     [1, 1025.5, -2.5], [1, 1025.5, 2.5],
     // town (16): the street race's start line (48 m along street 1) is at s 1238.5
