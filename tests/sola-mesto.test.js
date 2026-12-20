@@ -65,6 +65,14 @@ check('outside the town: not the town\'s (-1)', M.surf(-600, -600) === -1 && M.s
 { const J = JS[2], c = M.surf(J.x + consts.HJ - 1, J.z + consts.HJ - 1);
   check('a junction\'s corner: paving under the rounded kerb', c === 7 || c === 1, String(c)); }
 
+// 6. the chase camera (T4b): the corner houses on the inside of the path's turns (and J4's south-west, by the finish) stay low,
+// the top ≤ 12 m (walls 4 + 3.1·(nf−1) + 0.6, the roof: flat +0.6, hip ≤ rhMax, mansard +3.1); the signal arms only over the kerb
+{ const low = M._layout.corners.filter(c => c.o.low), top = c => 4 + 3.1 * (c.o.nf - 1) + 0.6 + (c.o.roof === 3 ? 3.1 : c.o.roof === 2 ? (c.o.rhMax || 99) : 0.6);
+  const J4sw = low.some(c => c.J === JS[4] && c.qx === -1 && c.qz === -1);
+  check('corner houses before the chase camera: 6 low (one per junction turn, J4 two), top ≤ 12 m', low.length === 6 && J4sw && low.every(c => top(c) <= 12), low.map(c => top(c).toFixed(1)).join(' '));
+  const arm = src => /C\.b\.box\(G\.x \+ rx \* 1\.65/.test(src) && !/\[8\.05,/.test(src);
+  check('signal arms 1.65 m half-length (no head above the lanes)', arm(fs.readFileSync(path.join(ROOT, 'js', 'sola', 'svet-mesto.js'), 'utf8'))); }
+
 // 5. the lettering: canvas text only STOP, 50, P and the house numbers
 const src = fs.readFileSync(path.join(ROOT, 'js', 'sola', 'svet-mesto.js'), 'utf8');
 const texts = [...src.matchAll(/text\(\s*[^,]+,\s*('([^']*)'|String\(n\))/g)].map(m => m[2] != null ? m[2] : '#');
