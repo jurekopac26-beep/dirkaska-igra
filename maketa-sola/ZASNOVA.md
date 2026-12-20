@@ -1,0 +1,83 @@
+# Šola vožnje: zasnova vgradnje v igro
+
+Odločitev uporabnika, 20. 12. 2026: koncept iz `maketa-sola/` se vgradi v igro zdaj, v 10–13 sejah
+(izjema od »od 15. 12. samo proge in popravki« in »novih prog ne začenjamo«). Ta datoteka je skupna
+podlaga za vse seje; vrstice in številke v kodi so izhodišče in jih vsaka seja sama preveri.
+
+Kaj je potrjena slika: `maketa-sola/slike/igranje/t013 … t163.webp` (6 sličic), `maketa-sola/slike/01…17.webp`,
+opis v `maketa-sola/README.md`. Vsebina: 163 s, 8 nalog, parkirišče → dirkališče (844 m) → mesto (ulična dirka 500 m).
+
+## Zgradba
+
+- **Način**: nov `js/sola.js` (globalni `Sola`, register `Sola.add(del)`), v `js/game.js` vpet enkrat, ob
+  obstoječih kavljih misij in zabave (opts, made, begin, stop, step, over, init). Zažene se z **eno novo
+  kartico na zaslonu »Šola vožnje«** (`to-school`, `#school-list`); obstoječe štiri lekcije ostanejo nedotaknjene.
+  En `Core.Race` za ves obisk (kot `schoolOpts`: `laps: 99`, `playerGrid: 1`), tekmeci ustvarjeni ob začetku.
+- **Svet**: `js/tracks/sola.js`, `open: true`, `theme: 'sola'`, izmišljen. Sredinska črta je cela prevožena pot
+  (parkirišče, dovoz, steza 844 m, dirka 500 m, povezava, mestna pot z zavoji v križiščih), okoli 2,3–2,5 km.
+  Geometrija prek `World.ext.sola`. Ob `made()` način nastavi `track.free`, `track.wall2` (lastna mreža trdnih
+  teles), `track.surf2` (asfaltne ploskve), `track.ground2`, `track.bank2`: iste kavlje že uporablja »nova mapa«,
+  zato sprememba `js/core.js` ni predvidena. **Fizika vožnje se ne spreminja.**
+- **Skrita proga**: `sola` ne sme na seznam prog (meni, kariera, naključna izbira, zbirni testi »vse proge«).
+  Ogrodje doda eno zastavico in jo upošteva povsod; `test: true` ni dovoljen (to je oznaka zamrznjene proge).
+- **Tekmeci**: isti 3 avti za vse tri dirke; `c.ctl` jih drži parkirane, `c.place` postavi na štart, med štartom
+  in ciljem vozi `aiControl` po `T.rl`, nato zavorni krmilnik. Pred križišči način omeji hitrost. Samo svetle barve.
+- **Promet in parkirani avti**: premikajoči promet prek obstoječega razreda `Traffic`; parkirani avti kot
+  združene statične mreže v celicah 16 m in kapsule v mreži trdnih teles.
+- **Stebrički**: 53 predmetov kot običajni predmeti dirke (obstoječe vrste `PROPK`), dodani v `world.props`.
+  Števec z **branjem premika** `race.props` glede na začetno lego (brez posega v `stepProps`).
+- **Krogi in puščice**: predmeti načina iz zaloge (največ 4 talne puščice, samo naprej; krog ugasne in prižge
+  se naslednji, avto se ne ustavlja).
+- **HUD in izid**: lasten DOM v `css/sola.css`, prenesen iz `maketa-sola/hud.js`; zemljevid riše način sam.
+- **Jezik**: vsak del nosi svojo angleško tabelo in jo prijavi prek `Sola.add`; `js/lang.js` se dotaknemo enkrat.
+- **Zmogljivost**: meja ~300 klicev risanja in ~900 tisoč oglišč. Svet na cono največ 170 klicev / 600 tisoč;
+  izločanje po celicah; gradi se cona v pogledu in sosednji; največ 4 avti v dirki in promet, pod 12 avtov.
+- **Prenos iz makete**: skoraj neposredno graditelji geometrije in podatki `scena.js`, `steza.js`, `mesto.js`,
+  `okolje.js`, `detajli.js`, `drobno.js`, `predmeti.js`, oblike iz `stebricki.js`, risanje zemljevida iz `hud.js`.
+  Na novo: časovnica (`maketa.js`), pravilo zbijanja (v igri fizika), ročno postavljen promet, megla in ton
+  videzov (igra ustreza videzu `b`), temni vlačilec (v igri svetla barva).
+
+## Teme (ena tema = ena seja = ena veja = en PR)
+
+| Št. | Tema | Datoteke | Odvisna od |
+| --- | --- | --- | --- |
+| T0 | Odločitev in vrsta | `docs/odlocitve.md`, `docs/vrsta.md` (dnevni PR pravil) | – |
+| T1 | Ogrodje | `js/tracks/sola.js`, `js/sola.js`, `js/world-sola.js`, `css/sola.css`, prazne datoteke vseh poznejših tem, `tests/sola.test.js`, `tests/browser/sola.test.mjs`; enkrat `index.html`, `js/game.js`, `js/menu.js`, `js/lang.js`, `tests/run.js`, `docs/kazalo.md` | T0 |
+| T2 | Parkirišče | `js/sola/svet-parkirisce.js` | T1 |
+| T3 | Dirkališče | `js/sola/svet-steza.js` (nagibi, višine) | T1 |
+| T4 | Mesto | `js/sola/svet-mesto.js` (celice, parkirani avti) | T1 |
+| T5 | Okolje in detajli | `js/sola/svet-okolje.js` | T2–T4 |
+| T6 | Vodenje (krogi, puščice, potek nalog) | `js/sola/vodenje.js` | T1 |
+| T7 | Trdna telesa (**trki**) | `js/sola/telesa.js` | T1; zadnji krog po T2–T4 |
+| T8 | Stebrički in števec (**trki**) | `js/sola/stebricki.js` | T1, T7 |
+| T9 | Naloge na parkirišču | `js/sola/naloge-parkirisce.js` | T6 |
+| T10 | Tekmeci na stezi (šprint, dirka 500 m) | `js/sola/tekmeci-steza.js` | T1 (slika iz T3) |
+| T11 | Ulična dirka in promet | `js/sola/ulicna.js` | T4, T7 |
+| T12 | HUD, zemljevid, izid | `js/sola/hud.js`, `js/sola/izid.js`, `css/sola.css` | T1 |
+| T13 | Meni, sličice, zaključek | `assets/tracks/sola.webp`, `sola-rain.webp`, angleščina, `tests/golden/perf.json` prek Združevanja | vse |
+
+- **Ogrodje (T1)** določi skupne vmesnike: `Sola.add`, obliko seznama trdnih teles, seznam con, vmesnik nalog.
+  Po T1 ima vsaka tema svoje datoteke, zato se seje ne prekrivajo.
+- **Hkrati po T1 na `main`**: T2, T3, T4, T6, T10, T12 in T7 (proti poskusnim telesom). **Čakajo**: T5, T8, T9, T11, T13.
+- **Vrstni red združevanja**: T0 → T1 → {T2, T3, T4, T6, T12} → {T7, T9, T10} → {T5, T8} → T11 → T13.
+- **Merila**: T1: kartica zažene vožnjo po ravnem svetu, izhod vrne na naslov, Jezero in Toskana delata. T2–T4:
+  cona ustreza sličicam, v mejah cone, slike prej/potem. T5: ves svet pod mejo z vsakega začetka naloge. T7: zadetki
+  iz več kotov in hitrosti, brez prehoda skozi telo, »avto brez dotika vozi enako«. T8: vsak od 53 predmetov, zadet
+  z obeh strani, šteje enkrat. T9: vse naloge izvedljive s tipkovnico. T10: tekmeci štartajo, končajo in ustavijo.
+  T11: tekmeci zvozijo vse zavoje v križiščih brez dotika parkiranih avtov. T12: 2–3 možnosti s slikami, en »ok«.
+
+## Tveganja
+
+1. **Prepognjena črta na parkirišču**: avto in predmet se lahko razvrstita v različna vzorca črte in zadetek
+   izpade. T8 preizkusi vseh 53; rezerva je lastna preprosta obravnava stožcev na parkirišču.
+2. **Ves svet `free` in lastni `wall2`**: prehod skozi telo pri hitrosti, tekmec obtiči. Vsak popravek v
+   `js/core.js` je tema Trki in gre posebej.
+3. **Zmogljivost**: najtežja sličica makete (234 klicev, 816 tisoč trikotnikov) je brez avtov igre, senc in
+   prometa. T2–T4 merijo po conah, preden T5 doda detajle.
+4. **Koledar**: do 23. 12. so 4 dnevi; CI in okna združevanja omejujejo število hkratnih sej.
+5. **Nova proga v zbirnih testih**: zastavica skrite proge mora veljati povsod (meni, kariera, naključna izbira, golden).
+
+## Odprto (odloča uporabnik)
+
+- Odprtih PR je 158 (meja 100; račun partyslo nad 15): izjema za PR šole, najprej čiščenje ali ena zbirna veja.
+- Model za prenos sveta (T2–T5) in trenutna poraba računa.
