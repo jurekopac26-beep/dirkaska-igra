@@ -123,7 +123,7 @@ Vsak od E, S in G ima najprej korak z orodjem in graditeljem (E0, S0, G0), nato 
 
 **Ta ocena ni pravni nasvet.** Velja povsod:
 - v igri ni imen, logotipov, napisov in znamk;
-- umetnin in kipov ne delamo nikjer, tudi kjer bi jih zakon dovolil;
+- umetnin in kipov ne delamo nikjer, tudi kjer bi jih zakon dovolil (izjema: Sfinga v Gizi, odločitev 2. 12. 2026, vrstica Egipt);
 - stavbe so samo od zunaj.
 
 Kjer piše »ni preverjeno«, je ocena iz drugotnih virov ali splošnega znanja. Tam znamenitosti ostanejo generične, dokler ni preverjeno.
@@ -151,6 +151,7 @@ Mestne proge po središču velikih mest ostanejo generične (`CLAUDE.md`). Stavb
 | Kitajska | Tianmen | ni preverjeno: čl. 24(10), dopolnitev 2020; prodajna raba ni potrjena | Nebeška vrata so naravna jama, ne delo |
 | Slovaška | Krásna Hôrka | ni preverjeno: §42 zakona 185/2015 (dela, trajno postavljena na javnem mestu); prodajna raba ni potrjena. Grad je srednjeveški (avtorske pravice so potekle), obnova po požaru 2012 še traja | grad po obrisu iz OSM in višinah, cel kot pred požarom, samo od zunaj, brez napisov, kipov, grbov in okrasja (odločitev 15. 11. 2026) |
 | Peru | Cusco | ni preverjeno: inkovski zidovi Sacsayhuamána (15. st.) niso avtorsko varovani; ali zakon o kulturni dediščini omejuje prodajno rabo podob, ni preverjeno | zidovi po poteku iz OSM, kamni izmišljeni; kipa nad mestom ni |
+| Egipt | Giza | ni preverjeno: piramide in Sfinga so stare več kot 4000 let (avtorske pravice ne veljajo); ali zakon o starinah (117/1983) omejuje prodajno rabo podob, ni preverjeno | piramide in Sfinga poenostavljeno po obrisih iz OSM in merah iz meritev, brez napisov in okrasja; **Sfinga ostane** (odločitev Mateja 2. 12. 2026 ob 17.00, #1161) |
 
 Viri (8. 11. 2026):
 - zakoni prek WIPO Lex in nacionalnih zbirk predpisov;
