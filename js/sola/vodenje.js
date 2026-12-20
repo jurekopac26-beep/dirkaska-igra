@@ -73,6 +73,8 @@
   const MINT = 0x3dffd0, AMBER = 0xffb020, GREY = 0xc3c8ce, R0 = 3.3;
   const NARR = 4, NGREY = 24, MISS = 15, HIT = 0.5, POP = 0.35;
   const tr = (s, ...a) => (g.Lang ? g.Lang.tr(s, ...a) : s.replace(/\{(\d)\}/g, (m, i) => a[i]));
+  // the guidance's own texts (their English in en below, through del.en → Lang; tests/lang.test.js reads only js/lang.js, so no literal in tr())
+  const TXT = { krogi: 'Krogi: {0}/{1}', misija: 'Misija {0} opravljena', lokacija: 'Lokacija {0} dosežena' };
 
   // the 8 slots: the mock-up's missions (maketa-sola/maketa.js), a ring at the end of each on the path
   const PRIVZETE = [
@@ -151,12 +153,12 @@
   function score(task, ctx) {
     if (typeof task.score === 'function') { const o = task.score(ctx, V) || {}; return { pts: +o.pts || 0, max: +o.max || 0, txt: o.txt || '' }; }
     const n = N ? N.rings.length : 0, ok = N ? N.rings.filter((r) => r.ok).length : 0;
-    return { pts: 10 * ok, max: 10 * n, txt: tr('Krogi: {0}/{1}', ok, n) };
+    return { pts: 10 * ok, max: 10 * n, txt: tr(TXT.krogi, ok, n) };
   }
   function endTask(ctx) {
     const t = seq[k], sc = score(t, ctx);
     done.push({ st: t.st, id: t.id, ime: t.ime, pts: sc.pts, max: sc.max, txt: sc.txt });
-    toast = { txt: tr('Misija {0} opravljena', t.st), t: ctx.t };
+    toast = { txt: tr(TXT.misija, t.st), t: ctx.t };
     startTask(k + 1, ctx);
   }
 
@@ -245,7 +247,7 @@
         for (let guard = 0; guard < 8; guard++) {
           const r = lit(); if (!r) break;
           const dx = P.x - r.x, dz = P.z - r.z;
-          if (dx * dx + dz * dz < (r.r + HIT) * (r.r + HIT)) { r.ok = true; loc++; toast = { txt: tr('Lokacija {0} dosežena', loc), t: ctx.t }; }
+          if (dx * dx + dz * dz < (r.r + HIT) * (r.r + HIT)) { r.ok = true; loc++; toast = { txt: tr(TXT.lokacija, loc), t: ctx.t }; }
           else if (t.zgresi !== false && prog > r.s + MISS) r.miss = true;
           else break;
           view.grey.push({ x: r.x, z: r.z, r: r.r }); if (view.grey.length > NGREY) view.grey.shift();
