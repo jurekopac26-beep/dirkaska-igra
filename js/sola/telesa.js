@@ -23,6 +23,14 @@
      T.remove(body)        → true when it was there: no longer solid (the same object that was added or listed)
      T.rim(m)              the outer rim: a wall m metres inside track.free on all four sides (default 4 m: a car's corners meet it before
                            core holds the car's centre at the box itself); 0: none. Read: T.rim() → m
+     the player's car held   T.step (Sola's step hook, after every physics step of the game) watches the player's car alone. When it
+                           stands (under 0.5 m/s) with the throttle or the brake / reverse pressed for 2 s and has no room to move — it
+                           overlaps a body, or a body or the rim is within 0.5 m both ahead of it and behind it — it is put onto the
+                           middle of its lane (the town: 1.65 m right of the street's middle, elsewhere the path's middle) at the nearest
+                           clear place to its own point of the path, along the path, standing. No knock, no damage, nothing counted.
+                           Never: off the pedals (parked, at a STOP line, on the grid, standing by a wall), leaning on one wall
+                           (there is room behind), locked, finished. T.saved() → how many times in this drive;
+                           ctx.state.telesa = { reseni, t } after each (for a notice on the screen).
      helpers (→ bodies, not added: put them into del.bodies or give them to T.add):
        T.post(x, z, r)                 a round one
        T.box(x, z, hx, hz, a)          a box
@@ -52,6 +60,10 @@
    - the rivals' driving (aiControl) knows nothing of the bodies: the world keeps the road and the grid clear of them. A rival that
      stands against a body is put back on the road by core (Race.rescue, after 3.5 s);
    - a car put into a body by place() (not by add) is pushed out through the nearest face;
+   - the player's car held between bodies is not driven out (that would be core's driving): it is put back on its lane (above). A nose
+     wedged with room behind is left to the reverse gear; a pocket of under 0.5 m ahead and behind counts as held although the wheel
+     may free the car in time; a car held by other cars (not bodies) is not put back; where Sola.step is not called (a bare
+     race.step of a test) nothing is watched;
    - a car driven fast into a gap narrower than itself (two parked cars 0.7 m apart at 30 m/s) is pushed by its two front corners in
      opposite directions: it stops in about 0.2 s and stands clear, but overlaps a body by up to 0.22 m on the way (measured against
      the 324 bodies of the parking lot; single bodies, corners and streets wider than the car stay under 0.04 m).
@@ -87,7 +99,7 @@
   const cellOut = (k, q) => { const L = cells[k], n = L ? L.indexOf(q) : -1; if (n >= 0) { L.splice(n, 1); if (!L.length) cells[k] = null; } };
 
   function reset(R) {
-    race = R || null; last = null; lastK = -1; all = []; recOf = new Map(); taken = []; cells = null; rim = null; NX = NZ = 0; beyond = 0; FR = null;
+    race = R || null; last = null; lastK = -1; jamT = 0; jamOff = 0; freed = 0; all = []; recOf = new Map(); taken = []; cells = null; rim = null; NX = NZ = 0; beyond = 0; FR = null;
     const F = R && R.track && R.track.free;
     if (!F || F.length !== 4) return;
     FR = [F[0], F[1], F[2], F[3]];
@@ -356,13 +368,77 @@
     return out;
   }
 
+  // ---- the player's car stuck between bodies ----------------------------------------------------------------------------------
+  // (core puts back a rival that stands for 3.5 s, Race.rescue; the player never. Here: the player's car alone, and only a car that is
+  //  held — a body, or the rim, in its way both ahead and behind — and is driven all the same)
+  const JAM_T = 2, JAM_V = 0.5, JAM_D = 0.5, JAM_IN = 0.1, JAM_AWAY = 1, JAM_OFF = 0.5;   // s held; m/s; the room along the car that counts as none (m); the pedal; m moved: a new count; s off the pedals: a new count
+  const JAM_SIDE = 0.03, JAM_DEEP = 0.05, LANE = 1.65, ROOM = 0.3, APART = 6, REACH = 30;   // (LANE: the town's right-hand lane from the street's middle; REACH: how far along the path a clear place is looked for, m)
+  let jamT = 0, jamX = 0, jamZ = 0, jamOff = 0, freed = 0;
+  const PROBE = { x: 0, z: 0, h: 0, corners: [[0, 0], [0, 0], [0, 0], [0, 0]] };
+  // the car's box moved d m along its heading (to (x, z, h) with d null), its sides in by `side`, its ends by `end` (below zero: grown):
+  // is a body, or the rim, in it. (A car's own side flat against a wall is not in its way: `side`)
+  function held(c, d, side, end, x, z, h) {
+    const cs = c.corners; if (!cs || cs.length !== 4) return false;
+    const hl = Math.abs(cs[0][0]) - end, hw = Math.abs(cs[1][1]) - side, p = PROBE, q = p.corners;
+    if (d === null) { p.x = x; p.z = z; p.h = h; } else { p.h = c.h; p.x = c.x + Math.cos(c.h) * d; p.z = c.z + Math.sin(c.h) * d; }
+    if (!Number.isFinite(p.x + p.z + p.h)) return false;
+    q[0][0] = q[1][0] = hl; q[2][0] = q[3][0] = -hl; q[0][1] = q[2][1] = -hw; q[1][1] = q[3][1] = hw;
+    if (rim !== null) {
+      const ch = Math.cos(p.h), sh = Math.sin(p.h), ex = Math.abs(hl * ch) + Math.abs(hw * sh), ez = Math.abs(hl * sh) + Math.abs(hw * ch);
+      if (p.x - ex < rim[0] || p.x + ex > rim[1] || p.z - ez < rim[2] || p.z + ez > rim[3]) return true;
+    }
+    const L = cells[cj(p.z) * NX + ci(p.x)]; if (!L) return false;   // (every body within PAD of the box's middle is in that cell)
+    for (let n = 0; n < L.length; n++) { const b = L[n]; if (b.pass !== null && b.pass.indexOf(c) >= 0) continue; if (over(p, b)) return true; }
+    return false;
+  }
+  const stuck = (c) => held(c, 0, JAM_DEEP, JAM_DEEP) || (held(c, JAM_D, JAM_SIDE, 0) && held(c, -JAM_D, JAM_SIDE, 0));
+  // onto the middle of the path's lane, the nearest clear place to the car's own point of the path (as core's Race.rescue: along the
+  // path, standing; the way run follows the car). No knock, no damage, no points: nothing but the car's place
+  function free(P) {
+    const R = race, K = R.track, N = K && K.N, s = P.q ? P.q.s : NaN;
+    if (!K || !K.px || !(N > 8) || !(K.ds > 0) || !Number.isFinite(s) || typeof P.place !== 'function') return false;
+    const zone = S.zone ? S.zone(s, K) : null, d = zone && zone.id === 'mesto' ? LANE : 0, i0 = K.open ? Math.min(N - 4, Math.max(3, K.idx(s))) : K.idx(s);
+    const cars = (R.cars || []).slice(), m = Math.ceil(REACH / K.ds), U = S.ctx.parts.ulicna;
+    if (U && typeof U.promet === 'function') { const L = U.promet(); if (Array.isArray(L)) for (let n = 0; n < L.length; n++) cars.push(L[n]); }   // (the street race's oncoming traffic: not cars of the race)
+    for (let k = 0; k <= 2 * m; k++) {
+      let i = i0 + (k & 1 ? (k + 1) >> 1 : -(k >> 1));   // (i0, then ahead and behind in turn)
+      if (K.open) { if (i < 3 || i > N - 4) continue; } else i = ((i % N) + N) % N;
+      const x = K.px[i] + K.nx[i] * d, z = K.pz[i] + K.nz[i] * d, h = K.hd[i];
+      if (held(P, null, -ROOM, -ROOM, x, z, h)) continue;
+      let near = false; for (let n = 0; n < cars.length && !near; n++) { const c = cars[n]; near = c !== P && (c.x - x) * (c.x - x) + (c.z - z) * (c.z - z) < APART * APART; }
+      if (near) continue;
+      P.place(x, z, h); if (K.hasElev && K.hy) { P.y = P.py = K.hy[i]; if (K.open) P.roadY = P.y; }
+      if (typeof K.query === 'function') { P.q = K.query(P.x, P.z, i, P.q); P.sPrev = P.q.s; if (K.open && Number.isFinite(P.dist)) P.dist += P.q.s - s; }
+      P.stuckT = 0; P.wrongT = 0; if (typeof R.putBack === 'function') R.putBack(P);   // (the replay: a put-back, not a drive)
+      freed++; if (S.ctx && S.ctx.state) S.ctx.state.telesa = { reseni: freed, t: R.time };
+      return true;
+    }
+    return false;
+  }
+  // after every physics step (Sola.step): nothing is read but the pedals and the speed while the car drives
+  function step(dt, P) {
+    if (!P || cells === null) return;
+    if (!(P.inThr > JAM_IN || P.inBrk > JAM_IN)) { if (jamT > 0 && (jamOff += dt) > JAM_OFF) jamT = 0; return; }   // (no pedal: parked, stopped at a line, waiting; it counts on the pedals alone)
+    jamOff = 0;
+    const slow = P.vx * P.vx + P.vz * P.vz < JAM_V * JAM_V;
+    if (jamT === 0 && !slow) return;
+    if (P.locked || P.finished || (P.wreck && P.wreck.dnf) || S.ctx.race !== race) { jamT = 0; return; }
+    if (jamT > 0 && (P.x - jamX) * (P.x - jamX) + (P.z - jamZ) * (P.z - jamZ) > JAM_AWAY * JAM_AWAY) jamT = 0;   // (it got away from where it was held)
+    if (S.bodies().length) take();
+    if (!stuck(P)) { jamT = 0; return; }   // (room ahead or behind: an ordinary lean on a wall, the driver backs away)
+    if (jamT === 0) { jamX = P.x; jamZ = P.z; }
+    jamT += dt;   // (begun standing; a moment faster while it rocks in its hold goes on counting: it stays within JAM_AWAY of where it began)
+    if (jamT >= JAM_T) { jamT = 0; free(P); }
+  }
+
   const T = {
     id: 'telesa',
     // (the same drive made again: Sola lists the parts' bodies anew, some as new objects — the ones taken before go, the added ones stay)
     made(R) { if (R !== race) reset(R); else { for (let i = 0; i < taken.length; i++) drop(taken[i]); taken.length = 0; beyond = 0; if (R && R.track) setRim(R.track.free); } },
     begin() { if (sync()) { setRim(race.track.free); take(); } },
     stop() { reset(null); },
-    wall,
+    wall, step,
+    saved: () => freed,
     at, near,
     list() { if (sync()) take(); return all.map((q) => q.b); },
     beyond() { if (sync()) take(); return beyond; },

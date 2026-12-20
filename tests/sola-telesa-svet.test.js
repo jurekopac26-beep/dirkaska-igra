@@ -13,7 +13,9 @@
 //     that step, never held by ONE body. Between two bodies (a post and a house wall, a parked car and the fence, a body and the map's
 //     rim) the car may sink in for a moment (at most WEDGE) and may be jammed: both counted, at most 0.5 % of the shots each.
 //     Every shot starts as a new drive (the road is an open one: the way run would add up to the finish);
-//   · a car that touches nothing drives bit for bit as with no bodies (the whole path alone; 12 cars until the first touch);
+//   · every car jammed in those shots is put back onto the middle of its lane within 3 s on the throttle (Sola.step, the game's step);
+//   · a car that touches nothing drives bit for bit as with no bodies (the whole path alone; 12 cars until the first touch), Sola.step
+//     called after every step as in the game: nobody is put back;
 //   · the step's time and one question's time with all the real bodies (12 cars).
 //   node tests/sola-telesa-svet.test.js
 'use strict';
@@ -295,6 +297,25 @@ const SPEEDS = [10, 30, 60, 100], RAD = Math.PI / 180;
 // the pushes of the car's corners work against each other and the car, driven in at speed, sinks in while it loses its speed (0.3 s at
 // most), then it is pushed out: at most WEDGE deep (never through, the end as everywhere), counted (`wedged`, at most JAM of the shots)
 const SLIP = 0.4, JAM = 0.005, WEDGE = 0.8;
+// A jammed car, where the shot left it (the shots above drive with race.step alone; the game calls Sola.step after every physics step,
+// which is where js/sola/telesa.js watches the player's car): on the throttle, Sola.step after every step — within 3 s it is put onto
+// the middle of its lane (the town: 1.65 m right of the street's middle), along the path, standing, clear of every body, and drives on
+const saves = { n: 0, t: 0, far: 0, town: 0 };
+function unjam() {
+  const n0 = B.saved(), x0 = P.x, z0 = P.z; let t = -1;
+  for (let k = 1; k <= 360 && t < 0; k++) { step(race, 1, 0, 0); S.step(DT, P); if (B.saved() > n0) t = k * DT; }
+  if (t < 0) return 'still held after 3 s on the throttle';
+  const i = T.idx(P.q.s), d = S.zone(P.q.s, T).id === 'mesto' ? 1.65 : 0; let off = Infinity, at = i;
+  for (let j = Math.max(0, i - 3); j <= Math.min(T.N - 1, i + 3); j++) { const e = Math.hypot(P.x - T.px[j] - T.nx[j] * d, P.z - T.pz[j] - T.nz[j] * d); if (e < off) { off = e; at = j; } }
+  const turn = Math.abs(Math.atan2(Math.sin(P.h - T.hd[at]), Math.cos(P.h - T.hd[at]))), far = Math.hypot(P.x - x0, P.z - z0);
+  if (off > 1e-6 || turn > 1e-6) return `put ${f3(off)} m off the lane's middle, turned ${f3(turn)} rad from the path`;
+  if (P.vx !== 0 || P.vz !== 0 || P.finished || P.locked) return 'not standing, or the drive ended';
+  for (const b of near(P.x, P.z)) if (carGap(P, b) > -0.25) return 'put within 0.25 m of a body';
+  const x1 = P.x, z1 = P.z; for (let k = 0; k < 240; k++) { step(race, 1, 0, 0); S.step(DT, P); }
+  if (B.saved() !== n0 + 1 || Math.hypot(P.x - x1, P.z - z1) < 5) return 'does not drive on from the lane';
+  saves.n++; if (t > saves.t) saves.t = t; if (far > saves.far) saves.far = far; if (d) saves.town++;
+  return '';
+}
 function volley(name, plan, tol) {
   let shotsN = 0, none = 0, pen = 0, pen2 = 0, wedged = 0, rest = 0, jam = 0, hits = 0, least = Infinity; const fails = [], jams = [];
   const t0 = Date.now(), before = touched.size;
@@ -307,7 +328,7 @@ function volley(name, plan, tol) {
     rest = Math.max(rest, R.rest);
     if (R.thru) fails.push(tag + ': through' + where()); if (R.pen > lim) fails.push(tag + ': in by ' + f3(R.pen) + where()); if (R.pen2 > WEDGE) fails.push(tag + ': between two in by ' + f3(R.pen2) + where()); if (R.rest > tol) fails.push(tag + ': left in by ' + f3(R.rest) + where());
     if (!R.fin) fails.push(tag + ': not finite' + where()); if (R.gone) fails.push(tag + ': the drive ended' + where());
-    if (R.way < 1) { if (R.touch < 2) fails.push(tag + ': held by one body, moved ' + f2(R.way) + where()); else { jam++; jams.push(tag + where()); } }
+    if (R.way < 1) { if (R.touch < 2) fails.push(tag + ': held by one body, moved ' + f2(R.way) + where()); else { jam++; jams.push(tag + where()); const e = unjam(); if (e) fails.push(tag + ': jammed and not put back, ' + e + where()); } }
   }
   if (wedged > JAM * shotsN) fails.push(`${wedged} sank in between two bodies (more than ${JAM * 100} % of the shots)`);
   if (jam > JAM * shotsN) fails.push(`${jam} jammed between bodies (more than ${JAM * 100} % of the shots): ` + jams.slice(0, 3).join(', '));
@@ -375,6 +396,10 @@ const TOL = 0.08;
   stats.rest = volley(`every other body (${ALL.length - beside.length}): the middle from two sides, a corner from one, at 10 to 100 m/s`, plan3, TOL);
   const never = ALL.filter(b => !touched.has(b));
   stats.touched = { bodies: touched.size, of: ALL.length };
+  const jammed = stats.kindsShot.jam + stats.beside.jam + stats.slots.jam + stats.rest.jam;
+  stats.saved = { jammed, saved: saves.n, t: saves.t, far: saves.far, town: saves.town };
+  check('every car jammed between bodies in the shots above is put back onto its lane within 3 s of throttle (Sola.step: the game\'s step), standing along the path, clear of every body, and drives on', jammed > 0 && saves.n === jammed && saves.t <= 3 && B.saved() === jammed,
+    `${saves.n} of ${jammed} jammed cars put back (${saves.town} onto the town's right-hand lane), the slowest after ${f2(saves.t)} s, the farthest ${f2(saves.far)} m from where it was held`);
   // (a body the car cannot get to — walled in by others — is no fault; most must have been reached)
   check('the car reached nearly every body of the world (walled-in ones apart)', touched.size >= ALL.length * 0.9, `${touched.size} of ${ALL.length} touched` + (never.length ? '; never: ' + Object.entries(never.reduce((m, b) => { const k = owner.get(b) + ' ' + kindOf(b); m[k] = (m[k] || 0) + 1; return m; }, {})).map(e => e.join(' ')).join(', ') : ''));
 }
@@ -386,7 +411,7 @@ function run(numAI, bodies, steps, each) {
   r.track.wall2 = bodies ? (x, z, y, o) => { calls++; const h = q(x, z, y, o); if (h) { hits++; if (first < 0) first = k; } return h; } : () => false;
   for (k = 1; k <= steps; k++) {
     Math.random = seeded(1000 + k); C.aiControl(r.player, r, DT);
-    const t0 = process.hrtime.bigint(); r.step(DT); ms += Number(process.hrtime.bigint() - t0) / 1e6;
+    const t0 = process.hrtime.bigint(); r.step(DT); if (bodies) S.step(DT, r.player); ms += Number(process.hrtime.bigint() - t0) / 1e6;   // (Sola.step: as the game, js/sola/telesa.js watches the player's car)
     if (each(r, k) === false) { k++; break; }
   }
   return { ms: ms / (k - 1), steps: k - 1, calls, hits, first, race: r };
@@ -404,8 +429,8 @@ function run(numAI, bodies, steps, each) {
   });
   const P1 = Bn.race.player;
   stats.alone = { steps: Bn.steps, sec: Bn.steps * DT, questions: Bn.calls, hits: Bn.hits, gap: least, ms: { none: A.ms, bodies: Bn.ms } };
-  check('alone along the whole path, all the real bodies standing: no touch, bit for bit as with no bodies (x, z, h, vx, vz, w every step, the whole state every second), to the town\'s end', diff === 0 && sdiff === 0 && i === ref.length && A.steps === Bn.steps && Bn.hits === 0 && Bn.calls >= Bn.steps * 4 && (P1.finished || P1.dist > END) && least > 0.3,
-    `${Bn.steps} steps (${f2(Bn.steps * DT)} s), ${i} values, ${diff} differ${first >= 0 ? ' (first at step ' + first + ')' : ''}; ${Bn.calls} wall questions, ${Bn.hits} hits; the car at ${Math.round(P1.dist)} of ${Math.round(T.len)} m; the nearest body ${f2(least)} m from the car`);
+  check('alone along the whole path, all the real bodies standing: no touch, bit for bit as with no bodies (x, z, h, vx, vz, w every step, the whole state every second), to the town\'s end', diff === 0 && sdiff === 0 && i === ref.length && A.steps === Bn.steps && Bn.hits === 0 && Bn.calls >= Bn.steps * 4 && (P1.finished || P1.dist > END) && least > 0.3 && B.saved() === 0,
+    `${B.saved()} put back; ${Bn.steps} steps (${f2(Bn.steps * DT)} s), ${i} values, ${diff} differ${first >= 0 ? ' (first at step ' + first + ')' : ''}; ${Bn.calls} wall questions, ${Bn.hits} hits; the car at ${Math.round(P1.dist)} of ${Math.round(T.len)} m; the nearest body ${f2(least)} m from the car`);
 
   // (b) 12 cars for 20 s (the rivals do not know the bodies: they may touch one): bit for bit until the first touch of any of them
   const N = 2400, ref2 = [];
@@ -414,7 +439,7 @@ function run(numAI, bodies, steps, each) {
   const B2 = run(11, true, N, (r, k) => { for (const c of r.cars) for (const v of [c.x, c.z, c.h, c.vx, c.vz, c.w]) if (!Object.is(v, ref2[j++]) && firstDiff < 0) firstDiff = k; });
   const far = Math.max(...B2.race.cars.map(c => c.dist || 0));
   stats.field = { questions: B2.calls, hits: B2.hits, firstHit: B2.first, firstDiff };
-  check('12 cars for 20 s among the real bodies: bit for bit as with no bodies until the first touch of any car (none before it)', (B2.first < 0 ? firstDiff < 0 : firstDiff < 0 || firstDiff >= B2.first) && j === ref2.length && B2.calls >= N * 12 * 4 && far > 150,
+  check('12 cars for 20 s among the real bodies: bit for bit as with no bodies until the first touch of any car (none before it)', (B2.first < 0 ? firstDiff < 0 : firstDiff < 0 || firstDiff >= B2.first) && B.saved() === 0 && j === ref2.length && B2.calls >= N * 12 * 4 && far > 150,
     `${B2.calls} wall questions, ${B2.hits} answered; the first touch at ${B2.first < 0 ? 'none' : 'step ' + B2.first + ' (' + f2(B2.first * DT) + ' s)'}, the first difference at ${firstDiff < 0 ? 'none' : 'step ' + firstDiff}; the leader ${Math.round(far)} m`);
 
   // 6. the step's time with all the real bodies, 12 cars (a second, timed pass each: the first warms the code up)
