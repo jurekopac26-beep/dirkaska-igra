@@ -133,6 +133,21 @@ V.odjavi(3);
   check('V.cilj(): the lit ring, the very object V.krog returned while it is lit, and the HUD\'s cilj every step', made && made.ok && !bad.length && same === steps, 'steps ' + steps + ', same ' + same + ', bad ' + bad.length + ', reached ' + (made && made.ok));
   V.odjavi(2);
 }
+// a task with a done() of its own that waits after its last ring (T10: the finish ring before the line): the next task's first ring
+// lights at once (the HUD's cilj, V.cilj(), the ring on the ground), never a step with no target
+{
+  let gap = 0, none = 0, prevNext = 0;
+  V.zaporedje([
+    { id: 'p-caka', ime: 'Čaka', navodilo: 'x', s1: 60, krogi: [{ s: 40 }], done: () => V.s() > 70 },
+    { id: 'p-naprej', ime: 'Naprej', navodilo: 'x', s1: 120, krogi: [{ s: 120, d: 1 }] },
+  ]);
+  L = drive({ v: 12, until: (st, s) => {
+    if (st.naloga === 1 && s > 42 && s < 70) { gap++; const r = V.cilj(); if (!st.cilj || !r || st.krog !== -1 || Math.abs(r.s - 120) > 2 || V._view().lit !== 1) none++; }
+    if (st.naloga === 2 && !prevNext) prevNext = st.cilj && st.krog === 0 ? 1 : -1;
+    return st.konec; } });
+  check('a task waiting after its last ring: the next task\'s ring lit at once (HUD, V.cilj, on the ground), then its own', gap > 20 && none === 0 && prevNext === 1 && L.st.opravljene.length === 2 && L.st.opravljene[1].pts === 10, 'gap steps ' + gap + ', without ' + none + ', next ' + prevNext);
+  V.zaporedje(null);
+}
 L = drive({ v: 20, until: (st) => st.naloga === 4 });
 check('V.odjavi: the default back', L.st.opravljene[2].id === 'm3');
 S.stop();

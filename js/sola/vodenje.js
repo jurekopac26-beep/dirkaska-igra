@@ -42,7 +42,8 @@
      The helpers V gives the running task (all for the current task; P.q.s is the player's distance along the path):
        V.krog(x, z, r?)            a ring at (x, z) at the end of the current task's list; returns it
        V.krogi(list)               the current task's rings anew (the format of def.krogi); the first not reached lights
-       V.cilj()                    the lit ring now ({ x, z, r, s, ok, miss }, the same object V.krog returned), or null
+       V.cilj()                    the lit ring now ({ x, z, r, s, ok, miss }, the same object V.krog returned), or null; while a task
+                                  with its own done() waits after its last ring, the next task's first ring (shown, not yet its own)
        V.poPoti(s0, s1, korak, d?, r?) → [{ s, d, r }]   a row of rings along the path from s0 to s1 (m), every korak m
        V.do(s, r?)                 'go to s': the current task's rings = one ring on the path at s
        V.cas()                     the current task's time (s, since it started)
@@ -126,6 +127,16 @@
   }
 
   function lit() { return N ? N.rings.find((r) => !r.ok && !r.miss) || null : null; }
+  // the target shown (the HUD, the ring on the ground, the arrows): the lit ring; while a task with a done() of its own waits after its last
+  // ring (T10: the finish ring is reached a few metres before the line, done() at the line), the next task's first ring lights at once
+  function shown() {
+    const r = lit(); if (r || !N) return r;
+    if (N.next === undefined) {
+      const d = seq[k + 1];
+      N.next = d && typeof d.krogi !== 'function' ? rows(d.krogi || [{ s: d.s1 }], d.s1)[0] || null : null;
+    }
+    return N.next;
+  }
   function instrAt(task, s) {
     if (N && N.say) return N.say;
     const L = task.navodila; let o = null;
@@ -186,7 +197,7 @@
   // the HUD's state
   function publish(ctx) {
     const st = ctx.state.vodenje || (ctx.state.vodenje = {});
-    const t = N ? seq[k] : null, r = lit(), sAll = done.reduce((a, d) => a + d.pts, 0), mAll = done.reduce((a, d) => a + d.max, 0);
+    const t = N ? seq[k] : null, r = shown(), sAll = done.reduce((a, d) => a + d.pts, 0), mAll = done.reduce((a, d) => a + d.max, 0);
     const cur = t ? score(t, ctx) : { pts: 0, max: 0 }, say = t ? instrAt(t, prog) : { txt: '' };
     let dist = null;
     if (r) { const p = ctxRef && ctxRef.race && ctxRef.race.player; const off = p ? Math.hypot(p.x - r.x, p.z - r.z) : 0; dist = Math.max(0, Math.round(Math.max(r.s - prog, off))); }
@@ -196,7 +207,7 @@
       id: t ? t.id : null, ime: t ? tr(t.ime) : '', navodilo: say.txt ? tr(say.txt) : '', ico: say.ico || icoFromPath(r),
       napredek: N ? (N.prog != null ? clamp(N.prog, 0, 1) : nr ? nok / nr : 0) : (fin ? 1 : 0),
       tocke: sAll + cur.pts, max: mAll + cur.max, cas: N ? +N.t.toFixed(2) : 0,
-      cilj: r ? { x: r.x, z: r.z, r: r.r } : null, razdalja: dist, krog: r ? N.rings.indexOf(r) : -1, krogov: nr,
+      cilj: r ? { x: r.x, z: r.z, r: r.r } : null, razdalja: dist, krog: r ? N.rings.indexOf(r) : -1, krogov: nr,   // (krog −1: the next task's)
       lokacija: loc, puscice: view.arr.length, opravljene: done.slice(), sporocilo: toast, konec: fin,
     });
   }
@@ -221,7 +232,7 @@
     krogi(list) { if (!N) return false; N.rings = rows(list, seq[k].s1); view.dirty = true; view.pop = 1; return true; },
     poPoti(s0, s1, korak, d, r) { const out = [], st = Math.max(1, korak || 10); for (let s = s0; s <= s1 + 1e-6; s += st) out.push({ s, d: d || 0, r: r || R0 }); return out; },
     do(s, r) { return V.krogi([{ s, r }]); },
-    cilj() { return lit(); },
+    cilj() { return shown(); },
     cas() { return N ? N.t : 0; },
     navodilo(txt, ico) { if (N) N.say = { txt, ico }; },
     napredek(f) { if (N) N.prog = f; },
@@ -259,7 +270,7 @@
         const over = N.end || (typeof t.done === 'function' ? !!t.done(ctx, V) : !lit());
         if (over) endTask(ctx);
       }
-      const r = lit(), nr = view.ring;
+      const r = shown(), nr = view.ring;
       if (r !== nr) { view.ring = r; view.dirty = true; }
       const a = N ? arrows(ctx, r) : [];
       if (a.length !== view.arr.length || a.some((s, i) => Math.abs(s - view.arr[i]) > 0.05)) { view.arr = a; view.dirty = true; }
