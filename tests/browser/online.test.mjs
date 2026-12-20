@@ -243,7 +243,9 @@ try {
   await wait(500);
   await tap(E); await wait(500); await tap(F);
   const [tE, tF] = [await paired(E, 'Fani'), await paired(F, 'Eva')];
-  T.check('quick match: a dead waiting place is skipped, the two still meet', tE === 'host' && tF === 'guest', `${tE} / ${tF}`);
+  // (both wait 6 s on the dead place, 0.5 s apart; which one then takes the next place first is up to how busy each page is: either may host
+  // (GitHub and here, 20. 12.: guest / host), but they meet each other)
+  T.check('quick match: a dead waiting place is skipped, the two still meet', [tE, tF].sort().join() === 'guest,host', `${tE} / ${tF}`);
   await leave(E); await leave(F);
   try { dead.terminate(); } catch (_) { } await wait(1500);
   // a full room starts its race by itself (here a room of three: Počakaj prijatelja takes up to 22)
