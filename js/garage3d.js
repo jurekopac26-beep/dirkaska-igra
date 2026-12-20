@@ -1072,7 +1072,7 @@ const Garage3D = (function () {
   }
   const M4 = (x, y, z, rx, ry, rz, sx, sy, sz) => new THREE.Matrix4().compose(new V3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx || 0, ry || 0, rz || 0)), new V3(sx || 1, sy || sx || 1, sz || sx || 1));
   const decorEnv = [];   // (the glossy materials: the room's cube map once it is made)
-  let screen = null;
+  let screen = null, big = null;   // (big: P13, the hologram screen over the lockers)
   /* ---------------- the prop toolkit: three.js shapes poured into a piece's matte mesh (smooth normals, a colour a face), the props'
      palette and gloss, their textures ---------------- */
   // the palette: graphite and steel, the paint muted (the colour is the car's and the brand's: navy, gold, cyan)
@@ -1367,6 +1367,14 @@ const Garage3D = (function () {
       box(0.4, 2.0, z0 + 0.03, 1.74, 1.03, 0.08, [0.05, 0.05, 0.06]);
       if (!POST.on) { const gl = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 2.0), new THREE.MeshBasicMaterial({ map: TX.glow, color: 0x2f8fd0, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.22 })); gl.position.set(0.4, 2.5, z0 + 0.03); WALLS.back.root.add(gl); }   // (its glow: the bloom's, with the post pass)
       drawScreen(0); }
+    // (P13, 20. 12.: the team's hologram screen over the lockers on the front wall, 7.2 x 2 m in a dark case: the car turning on a
+    // lit plate, its drive and engine in words, its drive from above; in place of the clock and the whiteboard)
+    { const c = document.createElement('canvas'); c.width = 1440; c.height = 400; const t = new THREE.CanvasTexture(c); t.anisotropy = 4; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter;
+      big = { c, g: c.getContext('2d'), t, key: '', want: '', at: 0, F: null }; use(WALLS.front);
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 2.0), new THREE.MeshBasicMaterial({ map: t, color: emi(0xffffff, EMI.screen) })); m.material.userData.noCube = true;
+      m.position.set(0.95, 1.75, z1 - 0.14); m.rotation.y = Math.PI; WALLS.front.root.add(m);
+      box(0.95, 0.7, z1 - 0.095, 7.3, 2.1, 0.08, [0.05, 0.05, 0.06]);
+      drawBig(0); }
     // a light line along the walls at the top of the tread plate (the menu's cyan, a pale one): an LED strip in an aluminium channel
     // (3 x 2 cm, in the wall's piece over it); its light on the plate under it is the room light's
     { const LM = new THREE.MeshBasicMaterial({ color: emi(0xbfe8ff, EMI.led) });
@@ -1499,12 +1507,12 @@ const Garage3D = (function () {
         for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; gx.lineWidth = i % 3 ? 3 : 6; gx.beginPath(); gx.moveTo(c + Math.sin(a) * (c - 8), c - Math.cos(a) * (c - 8)); gx.lineTo(c + Math.sin(a) * (c - (i % 3 ? 16 : 22)), c - Math.cos(a) * (c - (i % 3 ? 16 : 22))); gx.stroke(); }
         const hand = (a, l, wd, col) => { gx.strokeStyle = col; gx.lineWidth = wd; gx.lineCap = 'round'; gx.beginPath(); gx.moveTo(c, c); gx.lineTo(c + Math.sin(a) * l, c - Math.cos(a) * l); gx.stroke(); };
         hand((now.getHours() % 12 + now.getMinutes() / 60) / 12 * TAU, c * 0.5, 7, '#1a1b1e'); hand(now.getMinutes() / 60 * TAU, c * 0.78, 5, '#1a1b1e'); hand(now.getSeconds() / 60 * TAU, c * 0.82, 2, '#d8302a'); });
-      if (!OPENF) { const fc = new THREE.Mesh(new THREE.CircleGeometry(0.3, 32), new THREE.MeshLambertMaterial({ map: face })); fc.position.set(-1.45, 2.78, Zw - 0.03); fc.rotation.y = Math.PI; P.root.add(fc);
+      if (!OPENF && !big) { const fc = new THREE.Mesh(new THREE.CircleGeometry(0.3, 32), new THREE.MeshLambertMaterial({ map: face })); fc.position.set(-1.45, 2.78, Zw - 0.03); fc.rotation.y = Math.PI; P.root.add(fc);
       sm.add(new THREE.TorusGeometry(0.31, 0.03, 8, 32), M4(-1.45, 2.78, Zw - 0.03), [0.12, 0.12, 0.13]); }
       const wb = canvasTex(256, 144, (gx, w, h) => { const R = Core.rng(17); gx.fillStyle = '#f7f8f6'; gx.fillRect(0, 0, w, h);
         gx.strokeStyle = '#2058c8'; gx.lineWidth = 3; gx.beginPath(); for (let i = 0; i <= 40; i++) { const a = i / 40 * TAU, r = 34 + 10 * Math.sin(a * 3) + 6 * Math.cos(a * 5); const x = 70 + Math.cos(a) * r * 1.3, y = 72 + Math.sin(a) * r * 0.9; i ? gx.lineTo(x, y) : gx.moveTo(x, y); } gx.stroke();
         gx.strokeStyle = '#d8302a'; gx.lineWidth = 2; for (let k = 0; k < 6; k++) { const y = 28 + k * 18; gx.beginPath(); gx.moveTo(150, y); let x = 150; while (x < 240) { x += 4 + R() * 6; gx.lineTo(x, y + (R() - 0.5) * 6); } gx.stroke(); } });
-      if (!OPENF) { const wbm = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.9), new THREE.MeshLambertMaterial({ map: wb })); wbm.position.set(3.4, 2.75, Zw - 0.02); wbm.rotation.y = Math.PI; P.root.add(wbm);
+      if (!OPENF && !big) { const wbm = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.9), new THREE.MeshLambertMaterial({ map: wb })); wbm.position.set(3.4, 2.75, Zw - 0.02); wbm.rotation.y = Math.PI; P.root.add(wbm);
       gl(METAL); box(3.4, 2.28, Zw - 0.01, 1.7, 0.04, 0.06, ALU); box(3.4, 3.2, Zw - 0.01, 1.7, 0.03, 0.04, ALU); }
       // the desk: a dark top with an aluminium edge, side and modesty panels, a pedestal of drawers
       const DX = 3.35, DZ = 8.525, PN = [0.17, 0.18, 0.2];
@@ -2737,6 +2745,67 @@ const Garage3D = (function () {
     g.strokeStyle = '#47c6ff'; g.lineWidth = 2.5; g.beginPath(); for (let x = 0; x <= 220; x += 4) { const y = 255 - f(x) * 100; x ? g.lineTo(272 + x, y) : g.moveTo(272, y); } g.stroke();
     const cx = 272 + (t * 50) % 220; g.fillStyle = 'rgba(255,255,255,0.75)'; g.fillRect(cx, 141, 2, 118);
     screen.t.needsUpdate = true;
+  }
+  // (P13) the hologram screen, drawn as 2880 x 800 at half size: what does not move once per car (BIG.S), the car's 24 turns tinted
+  // blue and its picture from above made once per car (thumbCanvas, its more: one car built), then each tick the plate's rings, one
+  // turn, a scan line climbing over it, the drive's dashes running to the driven wheels
+  const BIG = { N: 24, P: 2.856, hx: 820, hy: 60, C: { cy: '#38bdf8', or: '#ff8a1f', red: '#ff3b3b', yel: '#ffd23f', wh: '#eef4ff' } };
+  function bigMake(cv) {
+    const M = cv.M, drive = M.drive || 'FF', C = BIG.C, mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+    const tr = (s) => typeof Lang !== 'undefined' ? Lang.tr(s) : s, font = (px) => 'italic 900 ' + px + 'px Roboto, Arial, sans-serif';
+    const more = []; for (let i = 0; i < BIG.N; i++) more.push({ w: 300, h: 155, yaw: i / BIG.N * TAU, bare: true });
+    const q = thumbCanvas(cv.spec, 700, 350, { top: true, bare: true, more });   // (the top: 1400 x 700, the turns 600 x 310)
+    const fr = q.more.map(im => { const c = mk(im.width, im.height), g = c.getContext('2d'); g.drawImage(im, 0, 0); g.globalCompositeOperation = 'source-atop';
+      g.fillStyle = 'rgba(40,140,255,0.45)'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = 'rgba(180,230,255,0.18)'; for (let y = 0; y < c.height; y += 6) g.fillRect(0, y, c.width, 1.5); return c; });
+    const TW = q.width, TH = q.height, d = q.getContext('2d').getImageData(0, 0, TW, TH).data; let x0 = TW, x1 = 0, y0 = TH, y1 = 0;
+    for (let y = 0; y < TH; y += 2) for (let x = 0; x < TW; x += 2) if (d[(y * TW + x) * 4 + 3] > 40) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    if (x1 <= x0) { x0 = 0; x1 = TW; y0 = 0; y1 = TH; }
+    const MX = (x0 + x1) / 2, MY = (y0 + y1) / 2, px = (u) => MX + u * (x1 - x0) / 2, py = (v) => MY + v * (y1 - y0) / 2 * 0.82;   // (its nose to the right: +)
+    const W = { fl: [px(0.66), py(-1)], fr: [px(0.66), py(1)], rl: [px(-0.66), py(-1)], rr: [px(-0.66), py(1)] };
+    const eng = drive === 'MR' ? px(-0.3) : drive === 'RR' ? px(-0.8) : px(0.75), on = drive === 'AWD' ? ['fl', 'fr', 'rl', 'rr'] : drive === 'FF' ? ['fl', 'fr'] : ['rl', 'rr'];
+    const path = []; if (on.includes('fl')) path.push([[eng, MY], [px(0.66), MY], W.fl], [[eng, MY], [px(0.66), MY], W.fr]); if (on.includes('rl')) path.push([[eng, MY], [px(-0.66), MY], W.rl], [[eng, MY], [px(-0.66), MY], W.rr]);
+    const K = 0.95, ox = 2520 - MX * K, oy = 430 - MY * K;
+    // what does not move
+    const S = mk(1440, 400), g = S.getContext('2d'); g.scale(0.5, 0.5); const w = 2880, h = 800;
+    const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#10244f'); gr.addColorStop(1, '#060d1f'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    g.strokeStyle = 'rgba(56,189,248,0.08)'; g.lineWidth = 2; g.beginPath(); for (let x = 0; x < w; x += 40) { g.moveTo(x, 0); g.lineTo(x, h); } for (let y = 0; y < h; y += 40) { g.moveTo(0, y); g.lineTo(w, y); } g.stroke();
+    const hx = BIG.hx, hy = BIG.hy, cg = g.createLinearGradient(0, hy + 560, 0, 0); cg.addColorStop(0, 'rgba(56,189,248,0.28)'); cg.addColorStop(1, 'rgba(56,189,248,0)');
+    g.fillStyle = cg; g.beginPath(); g.moveTo(hx + 80, hy + 560); g.lineTo(hx + 1120, hy + 560); g.lineTo(hx + 1000, 0); g.lineTo(hx + 200, 0); g.fill();
+    const word = (s, x, y, p, col) => { g.font = font(p); g.fillStyle = col; g.fillText(s, x, y, 700); };
+    word(String(M.name || '').toUpperCase(), 80, 170, 90, C.wh); g.fillStyle = C.yel; g.fillRect(80, 192, 330, 10);
+    const DRV = { FF: 'PREDNJI POGON', FR: 'ZADNJI POGON', MR: 'MOTOR NA SREDINI', RR: 'MOTOR ZADAJ', AWD: 'POGON NA VSA KOLESA' }[drive] || 'POGON';
+    word(tr(DRV), 80, 300, 52, C.or); word(tr(drive === 'MR' ? 'MOTOR NA SREDINI' : drive === 'RR' ? 'MOTOR ZADAJ' : 'MOTOR SPREDAJ'), 80, 380, 52, C.red);
+    [['KOLESA S POGONOM', C.or], ['PROSTA KOLESA', C.cy], ['ZAVORE', C.yel]].forEach(([s, col], i) => { const y = 520 + i * 42 * 1.55;
+      g.fillStyle = col; g.shadowColor = col; g.shadowBlur = 18; g.beginPath(); g.arc(80 + 17, y - 14, 15, 0, TAU); g.fill(); g.shadowBlur = 0; word(tr(s), 80 + 46, y, 42, C.wh); });
+    g.save(); g.beginPath(); g.rect(2180, 40, 680, 720); g.clip(); g.strokeStyle = C.or; g.lineWidth = 4; g.strokeRect(2190, 60, 660, 680); word(tr('POGON'), 2220, 130, 56, C.or);
+    g.translate(ox, oy); g.scale(K, K);
+    const xr = mk(TW, TH), xg = xr.getContext('2d'); xg.drawImage(q, 0, 0); xg.globalCompositeOperation = 'source-atop'; xg.fillStyle = 'rgba(56,189,248,0.55)'; xg.fillRect(0, 0, TW, TH);
+    g.globalAlpha = 0.55; g.drawImage(xr, 0, 0); g.globalAlpha = 1;
+    const glow = (x, y, r, col) => { const rg = g.createRadialGradient(x, y, 0, x, y, r); rg.addColorStop(0, col); rg.addColorStop(1, 'rgba(0,0,0,0)'); g.globalAlpha = 0.6; g.fillStyle = rg; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); g.globalAlpha = 1; };
+    glow(eng, MY, 360, 'rgba(255,60,60,0.55)'); glow((eng + MX) / 2, MY, 300, 'rgba(255,210,63,0.35)');
+    g.fillStyle = C.red; g.shadowColor = C.red; g.shadowBlur = 40; g.fillRect(eng - 70, MY - 60, 140, 120); g.shadowBlur = 0;
+    g.lineCap = 'round'; g.strokeStyle = 'rgba(255,138,31,0.35)'; g.lineWidth = 26; for (const p of path) { g.beginPath(); g.moveTo(...p[0]); g.lineTo(...p[1]); g.lineTo(...p[2]); g.stroke(); }
+    for (const k of Object.keys(W)) { const [x, y] = W[k]; g.strokeStyle = on.includes(k) ? C.or : C.cy; g.lineWidth = 12; g.shadowColor = g.strokeStyle; g.shadowBlur = 30; g.strokeRect(x - 80, y - 36, 160, 72); g.shadowBlur = 0; }
+    g.restore(); g.fillStyle = C.cy; g.fillRect(0, h - 10, w, 10);
+    return { S, fr, path, W, ox, oy, K };
+  }
+  function drawBig(t) {
+    if (!big) return; const cv = cur;
+    if (cv && cv.M && cv.spec) { const k = carKey(cv.spec); if (k !== big.key) { if (k !== big.want) { big.want = k; big.at = t; }
+      else if (t - big.at > 0.6 || !big.F) { big.key = k; big.F = bigMake(cv); } } }   // (made once the car on the table stays a moment)
+    const g = big.g, F = big.F, C = BIG.C;
+    if (!F) { g.fillStyle = '#081530'; g.fillRect(0, 0, 1440, 400); big.t.needsUpdate = true; return; }
+    g.drawImage(F.S, 0, 0); g.save(); g.scale(0.5, 0.5); const hx = BIG.hx, hy = BIG.hy;
+    for (let k = 0; k < 3; k++) { const rx = 520 + k * 60 + 10 * Math.sin(t * 4 + k), ry = 90 + k * 14;
+      g.strokeStyle = 'rgba(56,189,248,' + (0.25 - k * 0.07) + ')'; g.lineWidth = 30 - k * 6; g.beginPath(); g.ellipse(hx + 600, hy + 560, rx, ry, 0, 0, TAU); g.stroke();   // (its glow)
+      g.strokeStyle = 'rgba(56,189,248,' + (0.7 - k * 0.2) + ')'; g.lineWidth = 8 - k * 2; g.beginPath(); g.ellipse(hx + 600, hy + 560, rx, ry, 0, 0, TAU); g.stroke(); }
+    const im = F.fr[Math.floor(t / BIG.P * BIG.N) % BIG.N], ih = im.height, sy = Math.max(0, Math.min(ih - 5, ih - ((t * 0.7) % 1) * ih));
+    g.globalAlpha = 0.95; g.drawImage(im, hx, hy, 1200, 620); g.globalAlpha = 1;
+    g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 3; i++) g.drawImage(im, 0, sy, im.width, 5, hx, hy + sy * 2, 1200, 10); g.globalCompositeOperation = 'source-over';   // (the scan line: only over the car)
+    g.beginPath(); g.rect(2180, 40, 680, 720); g.clip(); g.translate(F.ox, F.oy); g.scale(F.K, F.K); g.lineCap = 'round';
+    g.strokeStyle = C.or; g.lineWidth = 12; g.setLineDash([30, 26]); g.lineDashOffset = -t * 120; for (const p of F.path) { g.beginPath(); g.moveTo(...p[0]); g.lineTo(...p[1]); g.lineTo(...p[2]); g.stroke(); } g.setLineDash([]);
+    g.strokeStyle = C.yel; g.lineWidth = 8; for (const k of Object.keys(F.W)) { const [x, y] = F.W[k]; g.beginPath(); g.arc(x, y, 26 + 6 * Math.sin(t * 6), 0, TAU); g.stroke(); }
+    g.restore(); big.t.needsUpdate = true;
   }
   let monCtx = null, monTexObj = null;
   function monitorTex() {
@@ -9224,7 +9293,7 @@ const Garage3D = (function () {
     const rk = REF.k.value, lc = lampMat.color.clone(); REF.k.value = 0; lampMat.color.multiplyScalar(Math.min(1, 1.3 / EMI.hex)); ttTop.visible = true; renderer.shadowMap.needsUpdate = true;
     // (no words in it: the glass would mirror them (the sign, the screens, the printed graphics: userData.noCube); the deck darker, a
     // bright lid over the car's roof and glass)
-    const hid = [], dim = [], txt = [TX.sign, screen && screen.t, monTexObj];
+    const hid = [], dim = [], txt = [TX.sign, screen && screen.t, big && big.t, monTexObj];
     scene.traverse(o => { const m = o.material; if (!o.isMesh || !m || Array.isArray(m)) return;
       if (o.visible && (txt.includes(m.map) || (m.userData && m.userData.noCube))) { o.visible = false; hid.push(o); }
       else if (m.map === TX.deck) { dim.push([m, m.color.clone()]); m.color.multiplyScalar(0.5); } });
@@ -9277,6 +9346,7 @@ const Garage3D = (function () {
     ringGlow.material.uniforms.uK.value = GLOW.ring * (0.16 + 0.03 * Math.sin(time * 1.6));   // (the ring's halo breathing: within about 0.4 m)
     if (signGlow) signGlow.material.userData.op = GLOW.sign * (0.94 + 0.08 * Math.sin(time * 2.3));
     if ((time * 4 | 0) !== ((time - dt) * 4 | 0)) drawScreen(time);   // (the big screen four times a second)
+    if ((time * 8 | 0) !== ((time - dt) * 8 | 0)) drawBig(time);   // (the hologram eight times a second)
     if (autoSpin && !busy && !user.drag) rig.yaw += dt * 0.32;
     placeCamera(dt); stepPieces(dt); adaptExposure(dt);
     if (noDraw) return;
