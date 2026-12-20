@@ -27,7 +27,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     runoff: 0.55, inner: 3.0, side: 3.4, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 20,
     elev: LU_H.map((h, i) => [i / (LU_H.length - 1), h / 10]),
     widths: [[-120.0, 5.4], [1189, 5.4], [1213, 4.8], [2307, 4.8], [2331, 6.0], [2512, 6.0], [2536, 5.4], [2819, 5.4], [2843, 6.0], [4322.5, 6.0]],
-    // medal times of the time trial (s), dry and in the rain, in summer and in winter: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: Circuit Superstars physics)
+    // medal times of the time trial (s), dry and in the rain, in summer and in winter: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: arcade physics)
     medals: {cs:[86,90,97],wet:{cs:[98,103,111]},winter:{cs:[96,100,108],wet:{cs:[116,122,131]}}},
     // the traffic of the open road (the duel, the run from the police): the share of each kind of vehicle [car, van, bus, motorbike, truck], a cyclist every so many metres each way
     traffic: { mix: [0.6, 0.18, 0.1, 0.08, 0.04], bike: 3000 },
@@ -41,7 +41,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
       {"n": "Chicala", "d": 2010, "say": ["Past Chicala, the sea just beyond the houses on the left!", "Chicala on the left, the hill on the right!"]},
       {"n": "Obroč pod gričem", "d": 2321, "say": ["Round the end of the hill, the old cannons on the slope!", "Round the hill, and the bay opens up!"]},
       {"n": "Trdnjava", "d": 2753, "say": ["Past the old fortress on the hill!", "The fortress above, four centuries of it!"]},
-      {"n": "Ob zalivu", "d": 3076, "say": ["Onto the seafront by the Largo do Baleizão, the bay on the left!", "Along the bay, flat out now!"]},
+      {"n": "Ob zalivu", "d": 3076, "say": ["Onto the seafront by the old square, the bay on the left!", "Along the bay, flat out now!"]},
       {"n": "Marginal", "d": 3676, "say": ["The long seafront road, the lawns and the bay on the left!", "Down the Marginal to the finish!"]},
     ],
     // the course flyover before the lights (js/game.js pkFlyStart): [metres after the start line (-1: the finish), caption]
