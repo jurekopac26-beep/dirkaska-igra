@@ -8,6 +8,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
 | Šola vožnje T1: ogrodje (uporabnik, 20. 12.) | partyslo | `sola/ogrodje` | ob vpisu | v delu 20. 12. |
+| Šola vožnje T7b – trki ob prava telesa | partyslo | sola/telesa-2 | brez (čaka odločitev) | v delu |
 | Šola vožnje T9 – naloge na parkirišču | partyslo | sola/naloge-parkirisce | brez (čaka odločitev) | v delu |
 | Šola vožnje T6 – vodenje | partyslo | sola/vodenje | brez (čaka odločitev) | v delu |
 | Šola vožnje T2 – parkirišče | partyslo | sola/parkirisce | brez (čaka odločitev) | v delu |

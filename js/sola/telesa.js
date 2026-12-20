@@ -55,6 +55,7 @@
   const CELL = 16, PAD = 5, HOP = 6;   // (PAD: from a car's corner to the farthest contact given to it, half the longest car and a step's way; HOP: a longer way in one step is a put-back, not a drive)
   let cells = null, NX = 0, NZ = 0, GX = 0, GZ = 0;   // the grid over track.free (grown by a cell)
   let all = [], recOf = new Map();   // the records, and the given body → its record
+  let taken = [];   // the bodies taken over from Sola's list (the parts' own; a drive made again lists them anew)
   let rimM = 4, rim = null;   // the rim's inset (m), its box [x0, x1, z0, z1]
   let race = null, last = null, lastK = -1, stamp = 0;
 
@@ -78,7 +79,7 @@
   const cellOut = (k, q) => { const L = cells[k], n = L ? L.indexOf(q) : -1; if (n >= 0) { L.splice(n, 1); if (!L.length) cells[k] = null; } };
 
   function reset(R) {
-    race = R || null; last = null; lastK = -1; all = []; recOf = new Map(); cells = null; rim = null; NX = NZ = 0;
+    race = R || null; last = null; lastK = -1; all = []; recOf = new Map(); taken = []; cells = null; rim = null; NX = NZ = 0;
     const F = R && R.track && R.track.free;
     if (!F || F.length !== 4) return;
     GX = F[0] - CELL; GZ = F[2] - CELL; NX = Math.max(1, Math.ceil((F[1] - F[0]) / CELL) + 2); NZ = Math.max(1, Math.ceil((F[3] - F[2]) / CELL) + 2);
@@ -87,7 +88,8 @@
   function setRim(F) { rim = F && rimM > 0 && F[1] - F[0] > 4 * rimM && F[3] - F[2] > 4 * rimM ? [F[0] + rimM, F[1] - rimM, F[2] + rimM, F[3] - rimM] : null; }
   // (the drive this state belongs to: Sola.ctx.race. A part's made() may add bodies before this part's own made() runs)
   function sync() { const R = S && S.ctx ? S.ctx.race : null; if (R !== race) reset(R); return !!cells; }
-  function take() { const L = S.bodies(); if (L.length) { for (let i = 0; i < L.length; i++) put(L[i]); L.length = 0; } }   // (Sola's list → the grid; Sola's own loop over it has nothing left)
+  function take() { const L = S.bodies(); if (L.length) { for (let i = 0; i < L.length; i++) if (!recOf.has(L[i])) { put(L[i]); if (recOf.has(L[i])) taken.push(L[i]); } L.length = 0; } }   // (Sola's list → the grid; Sola's own loop over it has nothing left)
+  function drop(b) { const q = recOf.get(b); if (!q) return false; recOf.delete(b); all.splice(all.indexOf(q), 1); span(q, cellOut); return true; }
   function put(b) {
     if (!b || recOf.has(b)) return b;
     const q = rec(b); if (!q) return b;
@@ -120,12 +122,22 @@
   // ---- shapes ----------------------------------------------------------------------------------------------------------------
   // The box [-hx, hx] × [-hz, hz] and a point that went from (u0, v0) to (u1, v1) in the box's own axes: the face the point is to be pushed
   // out through (0 +u, 1 -u, 2 +v, 3 -v; -1: no contact), its depth behind that face in PEN. off: the joined ends (1 -u, 2 +u).
+  // (mu, mv): the middle of the thing the point belongs to (the car's, for its corner; the body's, for a box's corner in the car). A point
+  // that was in the box already (two bodies press the car from two sides and the last push left it in one of them) goes back out on the
+  // side its middle is on, never through the far face of a thin wall; the middle in the box too: the face it was nearest to
   let PEN = 0;
-  function sweep(u0, v0, u1, v1, hx, hz, off) {
+  function sweep(u0, v0, u1, v1, hx, hz, off, mu, mv) {
     const in1 = Math.abs(u1) < hx && Math.abs(v1) < hz, a0 = Math.abs(u0) - hx, b0 = Math.abs(v0) - hz;
-    const su = u0 < 0 ? -1 : 1, sv = v0 < 0 ? -1 : 1;
+    let su = u0 < 0 ? -1 : 1, sv = v0 < 0 ? -1 : 1;
     let ax = -1;   // 0: a u face, 1: a v face
-    if (a0 < 0 && b0 < 0) { if (!in1) return -1; ax = a0 > b0 ? 0 : 1; }   // (it was in already: the face it was nearest to)
+    if (a0 < 0 && b0 < 0) {
+      if (!in1) return -1;
+      const ou = mu > hx ? 1 : mu < -hx ? -1 : 0, ov = mv > hz ? 1 : mv < -hz ? -1 : 0;
+      if (ou !== 0 || ov !== 0) {
+        const eu = ou !== 0 && !(off & (ou < 0 ? 1 : 2)) ? hx - ou * u0 : Infinity, ev = ov !== 0 ? hz - ov * v0 : Infinity;
+        if (eu < ev) { ax = 0; su = ou; } else if (ev < Infinity) { ax = 1; sv = ov; } else ax = a0 > b0 ? 0 : 1;
+      } else ax = a0 > b0 ? 0 : 1;
+    }
     else {
       const du = u1 - u0, dv = v1 - v0;
       const tu = a0 < 0 ? -1 : du * su < 0 ? a0 / Math.abs(du) : Infinity, tv = b0 < 0 ? -1 : dv * sv < 0 ? b0 / Math.abs(dv) : Infinity;
@@ -143,13 +155,31 @@
     PEN = hz - sv * v1; return PEN > 0 ? (sv < 0 ? 3 : 2) : -1;
   }
   const FU = [1, -1, 0, 0], FV = [0, 0, 1, -1];   // the faces' normals
+  // A thin wall (a fence: at most THIN thick, longer than the car's half) and a car that lies across it: its middle (mu, mv) before one
+  // long face, its corner (u, v) behind that face's plane, the line between the two through the wall. Two bodies that press the car from
+  // two sides can leave a corner in the wall or behind it; whatever its path says (f, sweep), it goes back out by the middle's face
+  const THIN = 0.3, LONG = 1;
+  function across(f, mu, mv, u, v, hx, hz, off) {
+    if (hz <= THIN && hx >= LONG && (mv > hz || mv < -hz)) {
+      const s = mv > 0 ? 1 : -1, e = s * (mv - v);
+      if (s * v < hz && Math.abs(mu + (u - mu) * (s * mv - hz) / e) <= hx) {
+        if (s * v > -hz ? Math.abs(u) < hx && (f < 0 || f === (s > 0 ? 3 : 2)) : Math.abs(mu + (u - mu) * (s * mv + hz) / e) <= hx) { PEN = hz - s * v; return s > 0 ? 2 : 3; }
+      }
+    } else if (hx <= THIN && hz >= LONG && !off && (mu > hx || mu < -hx)) {
+      const s = mu > 0 ? 1 : -1, e = s * (mu - u);
+      if (s * u < hx && Math.abs(mv + (v - mv) * (s * mu - hx) / e) <= hz) {
+        if (s * u > -hx ? Math.abs(v) < hz && (f < 0 || f === (s > 0 ? 1 : 0)) : Math.abs(mv + (v - mv) * (s * mu + hx) / e) <= hz) { PEN = hx - s * u; return s > 0 ? 0 : 1; }
+      }
+    }
+    return f;
+  }
 
   // the plain point test (no car): as Sola's bodyWall, a joined end left out
   function pointIn(q, x, z, out) {
     const dx = x - q.x, dz = z - q.z;
     if (q.r >= 0) {
       const d2 = dx * dx + dz * dz; if (d2 >= q.r * q.r) return false;
-      const d = Math.sqrt(d2) || 1e-6; out[0] = dx / d; out[1] = dz / d; out[2] = q.r - d; return true;
+      const d = Math.sqrt(d2); out[0] = d > 0 ? dx / d : 1; out[1] = d > 0 ? dz / d : 0; out[2] = q.r - d; return true;   // (at the very middle: any side)
     }
     const u = dx * q.c + dz * q.s, v = -dx * q.s + dz * q.c, pu = q.hx - Math.abs(u), pv = q.hz - Math.abs(v);
     if (pu <= 0 || pv <= 0) return false;
@@ -190,14 +220,14 @@
   const hitAt = (nx, nz, pen) => { if (CN < 24 && pen > 0) { CX[CN] = nx; CZ[CN] = nz; CP[CN++] = pen; } };
   // a point of a body (a round one's centre with its radius r, a box's corner with 0) against the car's own box, for the car's corner k:
   // (u, v) now and (u0, v0) a step ago, in the car's axes
-  function inCar(k, u, v, u0, v0, r, hl, hw, ch, sh) {
+  function inCar(k, u, v, u0, v0, r, hl, hw, ch, sh, mu, mv) {
     const cu = u > hl ? hl : u < -hl ? -hl : u, cv = v > hw ? hw : v < -hw ? -hw : v;
     let nu, nv, pen, su = u < 0 ? -1 : 1, sv = v > 0 ? 1 : -1;
     if (cu !== u || cv !== v) {   // outside the car: a round body's rim reaches in
       const du = cu - u, dv = cv - v, d2 = du * du + dv * dv; if (d2 >= r * r) return;
       const d = Math.sqrt(d2); nu = du / d; nv = dv / d; pen = r - d;
     } else {
-      const f = sweep(u0, v0, u, v, hl, hw, 0); if (f < 0) return;
+      const f = sweep(u0, v0, u, v, hl, hw, 0, mu, mv); if (f < 0) return;
       nu = -FU[f]; nv = -FV[f]; pen = PEN + r;
       if (f < 2) su = f === 0 ? 1 : -1; else sv = f === 2 ? 1 : -1;
     }
@@ -218,10 +248,13 @@
       if (dx * dx + dz * dz > rr * rr) continue;
       if (q.pass && passes(c, q)) continue;
       const dx0 = q.x - x0, dz0 = q.z - z0;
-      if (q.r >= 0) { inCar(k, dx * ch + dz * sh, -dx * sh + dz * ch, dx0 * ch0 + dz0 * sh0, -dx0 * sh0 + dz0 * ch0, q.r, hl, hw, ch, sh); continue; }
+      const mu = dx * ch + dz * sh, mv = -dx * sh + dz * ch;   // (the body's middle in the car's axes)
+      if (q.r >= 0) { inCar(k, mu, mv, dx0 * ch0 + dz0 * sh0, -dx0 * sh0 + dz0 * ch0, q.r, hl, hw, ch, sh, 0, 0); continue; }
       // the car's corner in the box, along its path
       const ax = x - q.x, az = z - q.z, bx = kx0 - q.x, bz = kz0 - q.z;
-      const f = sweep(bx * q.c + bz * q.s, -bx * q.s + bz * q.c, ax * q.c + az * q.s, -ax * q.s + az * q.c, q.hx, q.hz, q.off);
+      const au = ax * q.c + az * q.s, av = -ax * q.s + az * q.c, cu = -(dx * q.c + dz * q.s), cv = dx * q.s - dz * q.c;   // (the corner and the car's middle in the box's axes)
+      let f = sweep(bx * q.c + bz * q.s, -bx * q.s + bz * q.c, au, av, q.hx, q.hz, q.off, cu, cv);
+      if (q.hz <= THIN || q.hx <= THIN) f = across(f, cu, cv, au, av, q.hx, q.hz, q.off);
       if (f >= 0) hitAt(FU[f] * q.c - FV[f] * q.s, FU[f] * q.s + FV[f] * q.c, PEN);
       // the box's corners in the car
       for (let n = 0; n < 4; n++) {
@@ -229,7 +262,7 @@
         const ex = dx + ox, ez = dz + oz, u = ex * ch + ez * sh, v = -ex * sh + ez * ch;
         if (u >= hl || u <= -hl || v >= hw || v <= -hw) continue;
         const fx = dx0 + ox, fz = dz0 + oz;
-        inCar(k, u, v, fx * ch0 + fz * sh0, -fx * sh0 + fz * ch0, 0, hl, hw, ch, sh);
+        inCar(k, u, v, fx * ch0 + fz * sh0, -fx * sh0 + fz * ch0, 0, hl, hw, ch, sh, mu, mv);
       }
     }
     return CN;
@@ -300,14 +333,15 @@
 
   const T = {
     id: 'telesa',
-    made(R) { if (R !== race) reset(R); else if (R && R.track) setRim(R.track.free); },
+    // (the same drive made again: Sola lists the parts' bodies anew, some as new objects — the ones taken before go, the added ones stay)
+    made(R) { if (R !== race) reset(R); else { for (let i = 0; i < taken.length; i++) drop(taken[i]); taken.length = 0; if (R && R.track) setRim(R.track.free); } },
     begin() { if (sync()) { setRim(race.track.free); take(); } },
     stop() { reset(null); },
     wall,
     at, near,
     list() { if (sync()) take(); return all.map((q) => q.b); },
     add(b) { if (sync()) { take(); put(b); } return b; },
-    remove(b) { if (!sync()) return false; take(); const q = recOf.get(b); if (!q) return false; recOf.delete(b); all.splice(all.indexOf(q), 1); span(q, cellOut); return true; },
+    remove(b) { if (!sync()) return false; take(); return drop(b); },
     rim(m) { if (m != null && m >= 0 && m !== rimM) { rimM = +m; if (race && race.track) setRim(race.track.free); } return rimM; },
     post: (x, z, r) => ({ x, z, r }),
     box: (x, z, hx, hz, a) => ({ x, z, hx, hz, a: a || 0 }),
