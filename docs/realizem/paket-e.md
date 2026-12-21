@@ -160,7 +160,7 @@ Naloga koordinacije partyslo (16. 11. 2026, tabla #382, »Grafika že zdaj«): p
 ## E, stranske ceste: skupina 569c (PR #764, 17. 11. 2026)
 - **Naloga:** odločitev uporabnika 16. 11. 2026 ob 22.24 (tabla #382), naloga koordinacije: stranske ceste samo za videz (do ~60 m, samo iz OSM) in črte po pravilih države za prave proge skupine 569c (Kotor, Llogara, Lombok, Lusail, Medeu). Veja `realizem/e-proge-569c` na `zbirna/nove-proge-N6` (#569) in `realizem/e-cesta-predmeti` (#657); po vzoru PR #678.
 - **Ceste iz OSM** (`api.openstreetmap.org/api/0.6/map?bbox=…`, 17. 11. 2026; `python3 -I tools/cesta/izvoz.py <crte.json> <id> <raw> --vpisi` zapiše blok »roads for the look only« v `js/tracks/<id>.js`):
-  - **Llogara, Albanija:** 5 cest (parkirni prehod, dovoz, trije kolovozi; razred 0, 3,6 m), zgrajenih vseh 5, 20 stebričkov.
+  - **Llogara, Albanija:** 5 cest (parkirni prehod, dovoz, trije kolovozi; razred 0, 3,6 m), zgrajenih vseh 5, 20 stebričkov. (Popravek 21. 12.: spoj 26. 11. je pustil samo 2, v `def.sideRoads`, brez stebričkov; ostale 3 spet riše `js/world-llogara-obcestje.js`.)
   - **Medeu, Kazahstan:** 5 cest (štirje dovozi in kolovozi ter asfaltna terciarna cesta 6,4 m pri 2048 m), zgrajenih vseh 5, 20 stebričkov. Izpuščene so (`izpusti` v `tools/cesta/izvoz.py`) enosmerna pasova pred drsališčem (226 in 232 m, levo), ki se ob cesti obrneta nazaj, in ulica ob črti ograje 16 m od ceste (4098 m, desno): graditelj iz njih ne naredi ustja, podatki pa naštejejo samo, kar je narisano.
   - **Kotor, Črna gora:** ob cesti v OSM ni cest za vozila; proga ostane brez stranskih cest.
   - **Lusail, Katar:** krog (`kinds={'raceway'}`); ob njem je v OSM samo dirkališče, stranskih cest ni.
