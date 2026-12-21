@@ -13,7 +13,7 @@
   'use strict';
   if (typeof World === 'undefined' || !World.api) return;
   const API = World.api;
-  const { GB, IChunks, RB, TAU, box, cyl, ico, lerp, nrGround, nrLCf, nrLump, nrNear, nrShade, rng, sstep, vary } = API;
+  const { GB, IChunks, RB, TAU, box, cone, cyl, ico, lerp, nrGround, nrLCf, nrLump, nrNear, nrShade, rng, sstep, vary } = API;
   // the text boards: place names (the district, the state, the country, the towns round the circuit, the federal capital next door), the
   // grandstands' names (def.stands), the start line's (Malay), the DRS boards
   const SP_BAN = [['SEPANG', '#0b1f6b', '#fff', '#f5c400'], ['SELANGOR', '#c8102e', '#fff', '#f5c400'], ['MULA · TAMAT', '#16181c', '#fff', '#c8102e'], ['MALAYSIA', '#0b1f6b', '#f5c400', '#c8102e'],
@@ -122,6 +122,203 @@
     for (const c of ch) c.addTo(root, true);
   }
 
+  // ---- the race day (P990, PR #1706; after Pikes Peak's, #1702): what the grounds look like on a race day in Selangor, from the
+  //      reports of the race weekends (the fans in the grandstands and on the hill stands under umbrellas and in raincoats when the
+  //      afternoon storm comes, the shade canopies, the shuttle buses and the jams on the roads to the circuit; the circuit's own pages
+  //      on the hill stand as an open grass bank from Turn 9 to Turn 14): the white pyramid canopies of every Malaysian event (khemah) in
+  //      rows behind the grandstands and by the banks (drinks, first aid, the marshals' rest), the steel crowd fences, the organisers'
+  //      staff in orange and yellow vests, a few small groups of fans on the grass banks of Turns 9 to 14 with their umbrellas up, the
+  //      rows of parked motorcycles and the shuttle buses on the service roads, traffic cones and the red and white water-filled barriers
+  //      at the canopies. No lettering, no emblems (no red cross: a protected sign). Static scenery in the builder's chunks, beyond the
+  //      barriers and off the service roads: nothing collides. Own random stream. Its level: SP_DAN ('A' the canopies, fences and staff
+  //      only; 'B' and the fans on the banks, the motorcycles and the buses; 'C' and the fans at every big corner too)
+  const SP_DAN = 'C';   // (C chosen by Matej, 9. 12.; A and B: the pictures in docs/slike/sepang-dan-dirke/)
+  const SP_FANS = true;   // the fans on the banks (with their umbrellas and fences): false leaves B without them (as A recommends, until Matej's choice)
+  function spRaceDay({ scen, exclPush, excluded, CR }, st) {
+    const T = API.T, def = T.def, R = rng(9143), L = T.len, PI = Math.PI, nrSlope = API.nrSlope, nrLCf = API.nrLCf, crAt = API.crAt, crowdPut = API.crowdPut;
+    const WHITE = [0.95, 0.95, 0.93], POLE = [0.62, 0.63, 0.65], STEEL = [0.68, 0.7, 0.72], DARK = [0.2, 0.21, 0.23], HIO = [1, 0.5, 0.08], HIY = [0.95, 0.86, 0.12];
+    const VAL = [[0.8, 0.08, 0.12], [0.06, 0.16, 0.5], [0.95, 0.95, 0.93], [0.98, 0.78, 0.08]];   // the canopies' valances: red, navy, white, yellow (the roofs white)
+    const UMB = [[0.86, 0.1, 0.14], [0.1, 0.3, 0.75], [0.98, 0.8, 0.1], [0.95, 0.95, 0.93], [0.2, 0.6, 0.35], [0.95, 0.45, 0.6], [0.98, 0.52, 0.1], [0.3, 0.7, 0.85]];
+    const BIKE = [[0.86, 0.12, 0.14], [0.92, 0.92, 0.9], [0.12, 0.3, 0.72], [0.78, 0.8, 0.82], [0.96, 0.72, 0.1], [0.2, 0.55, 0.4]];   // (no black ones: the house rule for the vehicles)
+    const BUS = [[0.94, 0.94, 0.92], [0.86, 0.88, 0.9], [0.95, 0.93, 0.86]], STRIPE = [[0.8, 0.08, 0.12], [0.06, 0.2, 0.55], [0.98, 0.72, 0.08]];
+    const pick = (a) => a[Math.floor(R() * a.length)], dim = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
+    const sAt = (d) => (((T.startS + d) % L) + L) % L;
+    const mine = [], taken = (x, z, r) => { for (const m of mine) if ((x - m[0]) ** 2 + (z - m[1]) ** 2 < (r + m[2]) ** 2) return true; return false; };
+    const lawn = (x, z) => nrLCf(x, z, 1) < 0.2 && nrLCf(x, z, 2) < 0.2 && nrLCf(x, z, 3) < 0.3;
+    // a free spot of radius r at (x, z): dd metres off every part of the track, not on what the builder put down (stands, buildings, roads,
+    // trees), none of ours, level
+    const free = (x, z, r, dd) => { const nn = nrNear(x, z); return !(nn.i >= 0 && nn.dd < dd) && !excluded(x, z) && !taken(x, z, r) && nrSlope(x, z) < 0.12; };
+    const claim = (x, z, r) => { mine.push([x, z, r]); exclPush(x, z, r); CR.avoid(x, z, r); };
+    // the frame 'ex' metres beyond the barrier at d metres from the start line on 'side'
+    const at = (d, side, ex) => { const q = crAt(sAt(d)); if (!q) return null; const o = side * ((side > 0 ? q.br : q.bl) + ex);
+      return { x: q.px + q.nx * o, z: q.pz + q.nz * o, rot: Math.atan2(q.tz, q.tx), ox: q.nx * side, oz: q.nz * side, tx: q.tx, tz: q.tz }; };
+    const staff = (x, z, fx, fz, k) => { if (crowdPut(CR, x, nrGround(x, z), z, fx, fz, { col: k % 2 ? HIO : HIY, staff: true, pose: 0 }, 1)) st.dan.people++; };
+    const fan = (x, z, fx, fz) => { if (crowdPut(CR, x, nrGround(x, z), z, fx, fz, { col: pick(SP_SHIRTS), staff: true, pose: R() < 0.25 ? 6 : R() < 0.5 ? 4 : 0 }, 1)) st.dan.people++; };
+
+    /* ---- the pieces ---- */
+    const khemah = (x, z, rot, w, vc) => {   // a pyramid canopy w x w: four white posts, the white roof to a high point, a valance round it
+      const g = scen.get(x, z), y = nrGround(x, z) - 0.03, c = Math.cos(rot), s = Math.sin(rot), P = (a, h, b) => [x + a * c - b * s, y + h, z + a * s + b * c], hw = w / 2, H = 2.4;
+      for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) box(g, ...P(a * hw * 0.97, 0, b * hw * 0.97), 0.06, H, 0.06, rot, POLE, null, true);
+      const C = [P(-hw, H, -hw), P(hw, H, -hw), P(hw, H, hw), P(-hw, H, hw)], C2 = [P(-hw, H - 0.3, -hw), P(hw, H - 0.3, -hw), P(hw, H - 0.3, hw), P(-hw, H - 0.3, hw)], apex = P(0, H + w * 0.3, 0), inn = P(0, H - 1, 0);
+      for (let k = 0; k < 4; k++) { const j = (k + 1) % 4; g.triO(C[k], C[j], apex, WHITE, inn); g.triO(C[k], apex, C[j], dim(WHITE, 0.82), P(0, H + w, 0)); g.quadO(C2[k], C2[j], C[j], C[k], vc, inn); }
+      st.dan.canopies++;
+    };
+    const table = (x, z, rot, cool) => { const g = scen.get(x, z), y = nrGround(x, z); box(g, x, y, z, 1.8, 0.76, 0.7, rot, WHITE, WHITE, true); if (cool) box(g, x + Math.cos(rot) * 1.3, y, z + Math.sin(rot) * 1.3, 0.6, 0.45, 0.4, rot, cool, WHITE, true); };
+    const loo = (x, z, rot) => { box(scen.get(x, z), x, nrGround(x, z) - 0.03, z, 1.15, 2.25, 1.15, rot, [0.3, 0.52, 0.68], WHITE, true); };
+    const tcone = (x, z) => { cone(scen.get(x, z), x, nrGround(x, z), z, 0.17, 0.7, 5, HIO, WHITE, 0); };
+    const water = (x, z, rot, k) => { box(scen.get(x, z), x, nrGround(x, z) - 0.02, z, 1.95, 0.8, 0.5, rot, k % 2 ? WHITE : [0.82, 0.1, 0.12], null, true); };
+    const fence = (x, z, rot) => {   // a steel crowd fence 2.5 m x 1.1 m: the frame (the bars between it: too thin to see from the car) on two feet
+      const g = scen.get(x, z), y = nrGround(x, z), c = Math.cos(rot), s = Math.sin(rot);
+      box(g, x, y + 1.02, z, 2.45, 0.06, 0.06, rot, STEEL, null, true); box(g, x, y + 0.2, z, 2.45, 0.05, 0.05, rot, STEEL, null, true);
+      for (const a of [-1.2, 1.2]) { box(g, x + a * c, y, z + a * s, 0.06, 1.08, 0.06, rot, STEEL, null, true); box(g, x + a * c, y, z + a * s, 0.12, 0.05, 0.7, rot, DARK, null, true); }
+      for (const a of [-0.6, 0, 0.6]) box(g, x + a * c, y + 0.2, z + a * s, 0.03, 0.82, 0.03, rot, STEEL, null, true);
+      st.dan.fences++;
+    };
+    const umbrella = (x, z, col) => { const g = scen.get(x, z), y = nrGround(x, z); box(g, x, y + 0.9, z, 0.03, 1.15, 0.03, 0, DARK, null, true); cone(g, x, y + 1.85, z, 0.55 + R() * 0.15, 0.28, 8, col, col, R() * TAU); };
+    const bike = (x, z, rot) => {   // a parked motorcycle (a step-through or a small sports bike, 1.9 m), on its stand
+      const g = scen.get(x, z), y = nrGround(x, z), c = Math.cos(rot), s = Math.sin(rot), col = pick(BIKE), lean = 0.06;
+      for (const a of [-0.7, 0.7]) box(g, x + a * c, y, z + a * s, 0.56, 0.56, 0.1, rot, DARK, DARK, true);
+      box(g, x - lean * s, y + 0.38, z + lean * c, 1.25, 0.34, 0.28, rot, col, dim(col, 1.08), true);
+      box(g, x - 0.2 * c - lean * s, y + 0.72, z - 0.2 * s + lean * c, 0.6, 0.1, 0.26, rot, DARK, DARK, true);
+      box(g, x + 0.62 * c, y + 0.6, z + 0.62 * s, 0.06, 0.45, 0.6, rot, DARK, DARK, true);
+      st.dan.bikes++;
+    };
+    const bus = (x, z, rot) => {   // a shuttle bus 11 m: light paint, a stripe, the dark band of its windows, the wheels
+      const g = scen.get(x, z), y = nrGround(x, z), c = Math.cos(rot), s = Math.sin(rot), col = pick(BUS), sc = pick(STRIPE), L2 = 5.5, W2 = 1.25, P = (a, h, b) => [x + a * c - b * s, y + h, z + a * s + b * c];
+      box(g, x, y + 0.35, z, 11, 2.85, 2.5, rot, col, dim(col, 0.96), true);
+      for (const sd of [1, -1]) { const b = sd * (W2 + 0.005), inn = P(0, 1.6, 0);
+        g.quadO(P(-L2 + 0.4, 1.55, b), P(L2 - 0.3, 1.55, b), P(L2 - 0.3, 2.75, b), P(-L2 + 0.4, 2.75, b), [0.16, 0.2, 0.24], inn);
+        g.quadO(P(-L2 + 0.2, 0.75, b), P(L2 - 0.2, 0.75, b), P(L2 - 0.2, 1.15, b), P(-L2 + 0.2, 1.15, b), sc, inn);
+        for (const a of [-3.6, 3.6]) g.quadO(P(a - 0.5, 0, b * 1.002), P(a + 0.5, 0, b * 1.002), P(a + 0.5, 0.95, b * 1.002), P(a - 0.5, 0.95, b * 1.002), DARK, inn); }
+      g.quadO(P(L2 + 0.005, 1.2, -W2 + 0.15), P(L2 + 0.005, 1.2, W2 - 0.15), P(L2 + 0.005, 2.9, W2 - 0.15), P(L2 + 0.005, 2.9, -W2 + 0.15), [0.16, 0.2, 0.24], P(0, 1.6, 0));
+      st.dan.buses++;
+    };
+
+    /* ---- the canopies behind the grandstands: a row of 3 to 6 (one in five 5 m wide), tables under some, two portable toilets at the end of
+       the row, the water-filled barriers and cones along the front, two of the staff ---- */
+    const row = (d, side, n, exs) => {
+      for (const ex of exs) {
+        const p0 = at(d, side, ex); if (!p0) return false;
+        const pts = []; let ok = true;
+        for (let k = 0; k < n + 1 && ok; k++) { const a = (k - n / 2) * 4.2, x = p0.x + p0.tx * a, z = p0.z + p0.tz * a; if (!free(x, z, 2.6, 12) || !lawn(x, z)) ok = false; else pts.push([x, z]); }
+        if (!ok) continue;
+        const vc = pick(VAL);
+        pts.forEach(([x, z], k) => {
+          if (k === n) { const c = Math.cos(p0.rot), s = Math.sin(p0.rot); loo(x - c * 0.7, z - s * 0.7, p0.rot); loo(x + c * 0.7, z + s * 0.7, p0.rot); claim(x, z, 2.2); return; }
+          const w = R() < 0.2 ? 5 : 3; khemah(x, z, p0.rot, w, vc); if (R() < 0.6) table(x, z, p0.rot, R() < 0.5 ? [0.2, 0.42, 0.78] : null); claim(x, z, w * 0.75);
+        });
+        for (let k = 0; k < n; k++) { const a = (k - n / 2 + 0.5) * 4.2, x = p0.x + p0.tx * a - p0.ox * 3, z = p0.z + p0.tz * a - p0.oz * 3; if (!free(x, z, 0.8, 8)) continue; if (k % 2) water(x, z, p0.rot, k); else tcone(x, z); }
+        for (const a of [-n * 2.1 - 3.6, n * 2.1 + 3.6]) { const x = p0.x + p0.tx * a - p0.ox * 1.5, z = p0.z + p0.tz * a - p0.oz * 1.5; staff(x, z, -p0.ox + p0.tx * 0.3, -p0.oz + p0.tz * 0.3, st.dan.people); }
+        st.dan.rows++; return true;
+      }
+      return false;
+    };
+    for (const sd of def.stands || []) { const [d0, d1, side] = sd, n = Math.max(3, Math.min(6, Math.round((d1 - d0) / 40)));
+      for (let d = d0 + 20; d < d1 - 10; d += Math.max(60, (d1 - d0) / 2)) row(d, side, n, [26, 32, 40, 50]); }
+
+    /* ---- the banks: small groups of fans on the grass (two to six, a few sitting), their umbrellas up, a run of crowd fences between them
+       and the barrier, a canopy behind them now and then, one of the staff at the fence's end ---- */
+    const near = (tx0, tz0) => { let bd = 1e9, bs = 0; for (let s = 0; s < L; s += 4) { const q = crAt(s); const dd = (q.px - tx0) ** 2 + (q.pz - tz0) ** 2; if (dd < bd) { bd = dd; bs = s; } } return ((bs - T.startS) % L + L) % L; };
+    const bank = (d, side) => {
+      for (const ex of [7, 10, 14, 20]) {
+        const p = at(d, side, ex); if (!p || !free(p.x, p.z, 4, 14) || !lawn(p.x, p.z)) continue;
+        const nf = 3 + Math.floor(R() * 3); let fences = 0;
+        for (let k = 0; k < nf; k++) { const a = (k - (nf - 1) / 2) * 2.5, x = p.x + p.tx * a - p.ox * 2.6, z = p.z + p.tz * a - p.oz * 2.6; if (free(x, z, 0.5, 6) && !excluded(x, z)) { fence(x, z, p.rot); fences++; } }
+        if (!fences) continue;
+        const nfan = 2 + Math.floor(R() * 5), nu = 1 + Math.floor(R() * Math.min(3, nfan));
+        for (let k = 0; k < nfan; k++) { const a = (R() - 0.5) * nf * 2.2, b = R() * 2.4, x = p.x + p.tx * a + p.ox * b, z = p.z + p.tz * a + p.oz * b; fan(x, z, -p.ox, -p.oz); if (k < nu) umbrella(x + p.tx * 0.15, z + p.tz * 0.15, pick(UMB)); }
+        staff(p.x + p.tx * (nf * 1.25 + 0.8) - p.ox * 1.6, p.z + p.tz * (nf * 1.25 + 0.8) - p.oz * 1.6, -p.ox, -p.oz, 1);
+        if (R() < 0.5) { const x = p.x + p.ox * 9, z = p.z + p.oz * 9; if (free(x, z, 2.4, 16) && lawn(x, z)) { khemah(x, z, p.rot, 3, pick(VAL)); claim(x, z, 2.4); } }
+        claim(p.x + p.ox * 1.2, p.z + p.oz * 1.2, nf * 1.3 + 1); st.dan.groups++; return true;
+      }
+      return false;
+    };
+    if (SP_DAN !== 'A') {
+      const turns = def.turns || [], pickT = SP_DAN === 'C' ? [0, 1, 3, 8, 9, 10, 11, 12, 13, 14] : [8, 9, 10, 11, 12, 13];   // (the hill stand's banks, Turns 9 to 14; with C every big corner)
+      if (SP_FANS) for (const k of pickT) { if (!turns[k]) continue; const d0 = near(turns[k][0], turns[k][1]);
+        for (const dd of [-50, -20, 15, 45]) for (const side of [1, -1]) if (R() < 0.6) bank(d0 + dd + (R() - 0.5) * 10, side); }
+
+      /* ---- the service roads: rows of parked motorcycles (8 to 20 at a time, side by side), the shuttle buses waiting nose to tail ---- */
+      const S = (def.sk || {}).svc || []; let buses = 0, rowsB = 0;
+      for (let k = 0, w = 0; k < S.length; w++) {
+        const n = S[k], p = []; for (let q = 0; q < n; q++) p.push([S[k + 1 + q * 2], S[k + 2 + q * 2]]); k += 1 + n * 2;
+        for (let q = 0; q + 1 < n; q++) {
+          const [ax, az] = p[q], [bx, bz] = p[q + 1], len = Math.hypot(bx - ax, bz - az); if (len < 30) continue;
+          const tx = (bx - ax) / len, tz = (bz - az) / len, rot = Math.atan2(tz, tx), mx = (ax + bx) / 2, mz = (az + bz) / 2, nn = nrNear(mx, mz);
+          if (nn.i >= 0 && (nn.dd < 30 || nn.dd > 260)) continue;
+          const sd = R() < 0.5 ? 1 : -1, ox = -tz * sd, oz = tx * sd;
+          if (buses < 6 && len > 40 && R() < 0.3) {
+            const nb = Math.min(3, Math.floor((len - 10) / 13)); let ok = nb > 0;
+            for (let b = 0; b < nb && ok; b++) { const a = (b - (nb - 1) / 2) * 13, x = mx + tx * a + ox * 4.8, z = mz + tz * a + oz * 4.8; if (taken(x, z, 6) || nrSlope(x, z) > 0.1 || (nrNear(x, z).i >= 0 && nrNear(x, z).dd < 20)) ok = false; }
+            if (ok) { for (let b = 0; b < nb; b++) { const a = (b - (nb - 1) / 2) * 13, x = mx + tx * a + ox * 4.8, z = mz + tz * a + oz * 4.8; bus(x, z, rot); claim(x, z, 6); buses++; } continue; }
+          }
+          if (rowsB < 12 && R() < 0.5) {
+            const nb = 8 + Math.floor(R() * 13), x0 = mx + ox * 4.6, z0 = mz + oz * 4.6; let put = 0;
+            if (taken(x0, z0, nb * 0.45) || nrSlope(x0, z0) > 0.1) continue;
+            for (let b = 0; b < nb; b++) { const a = (b - (nb - 1) / 2) * 0.9, x = x0 + tx * a, z = z0 + tz * a; if (nrNear(x, z).i >= 0 && nrNear(x, z).dd < 20) continue; bike(x, z, rot + sd * PI / 2 + (R() - 0.5) * 0.25); put++; }
+            if (put) { claim(x0, z0, nb * 0.45 + 1); rowsB++; }
+          }
+        }
+      }
+    }
+  }
+
+  // the big grandstand between the straights as its outline (OSM: one building round both stands and the courtyard with the palms): behind
+  // each stand the roof goes on over the concourse to the outline's rear edge (35 m from the road, a bay 8 m deeper every 50 m), a step under
+  // the builder's roof over the tiers, on columns at the corners; the round end inside the last hairpin: a low round hall under a shallow
+  // cone, as big as fits behind the barrier there
+  function spStandRoofs(o, st) {
+    const { scen, exclPush, CR } = o, T = API.T, def = T.def, sk = def.sk || {}, RC = [0.93, 0.94, 0.95], RU = [0.62, 0.64, 0.68], RE = [0.85, 0.86, 0.88], COL = [0.86, 0.87, 0.9];
+    const big = (def.stands || []).filter(q => q[4] && q[3] >= 12), L = T.len, dOf = (s) => { let d = s - T.startS; d = ((d % L) + L) % L; return d > L / 2 ? d - L : d; };
+    st.roofs = 0;
+    for (const line0 of sk.gs || []) {
+      const P = [], line = [];
+      for (let k = 0; k + 1 < line0.length; k += 2) {   // (a point every 10 m at most: the roof follows the stand along the long edges)
+        if (k) { const x0 = line0[k - 2], z0 = line0[k - 1], n = Math.ceil(Math.hypot(line0[k] - x0, line0[k + 1] - z0) / 10); for (let e = 1; e < n; e++) line.push(x0 + (line0[k] - x0) * e / n, z0 + (line0[k + 1] - z0) * e / n); }
+        line.push(line0[k], line0[k + 1]); }
+      for (let k = 0; k + 1 < line.length; k += 2) {
+        const x = line[k], z = line[k + 1], i = T.nearestIdx(x, z), s = i * T.ds, d = dOf(s);
+        const sd = big.find(q => { const a = q[0], b = q[1]; return (d >= a - 2 && d <= b + 2) || (d + L >= a - 2 && d + L <= b + 2) || (d - L >= a - 2 && d - L <= b + 2); });
+        if (!sd) { P.push(null); continue; }
+        const rows = sd[3], f0 = T.bl[i] + 2.6, oF = f0 + rows * 0.95 + 0.55, [fx, fz] = API.atSf(s, -oF), [gx, gz] = API.atSf(s, -f0);
+        const top = nrGround(gx, gz) + 0.1 + 0.55 + (rows - 1) * 0.6 + 1.2 + 3.1 - 0.4, dep = Math.hypot(x - fx, z - fz);
+        P.push({ x, z, fx, fz, yF: top, yR: top - 0.05 * dep, i });
+      }
+      for (let k = 0; k + 1 < P.length; k++) {
+        const A = P[k], B = P[k + 1]; if (!A || !B) continue;
+        const g = scen.get(A.x, A.z), mx = (A.x + B.x + A.fx + B.fx) / 4, mz = (A.z + B.z + A.fz + B.fz) / 4, my = (A.yF + B.yF) / 2;
+        if (Math.hypot(A.fx - B.fx, A.fz - B.fz) > 0.5) {   // (the bays' side edges: no roof of their own, the fascia only)
+          g.quadO([A.fx, A.yF, A.fz], [B.fx, B.yF, B.fz], [B.x, B.yR, B.z], [A.x, A.yR, A.z], RC, [mx, my - 5, mz]);
+          g.quadO([A.fx, A.yF - 0.3, A.fz], [B.fx, B.yF - 0.3, B.fz], [B.x, B.yR - 0.3, B.z], [A.x, A.yR - 0.3, A.z], RU, [mx, my + 5, mz]);
+          st.roofs++;
+        }
+        g.quadO([A.x, A.yR, A.z], [B.x, B.yR, B.z], [B.x, B.yR - 0.3, B.z], [A.x, A.yR - 0.3, A.z], RE, [mx, my, mz]);   // the fascia along the rear edge
+      }
+      for (let k = 0; k < P.length; k++) { const A = P[k]; if (!A) continue;   // the columns at the corners, a little in from the edge
+        const x = A.x + (A.fx - A.x) * 0.06, z = A.z + (A.fz - A.z) * 0.06, y0 = nrGround(x, z) - 0.3;
+        box(scen.get(x, z), x, y0, z, 0.5, A.yR - 0.3 - y0, 0.5, T.hd[A.i], COL);
+        exclPush(A.x, A.z, 6); exclPush((A.x + A.fx) / 2, (A.z + A.fz) / 2, 8); CR.avoid((A.x + A.fx) / 2, (A.z + A.fz) / 2, 7); }
+    }
+    if (sk.gsr) {
+      const [cx, cz, r0] = sk.gsr, N = 24; let r = r0;
+      for (let k = 0; k < N; k++) { const a = k / N * TAU, ux = Math.cos(a), uz = Math.sin(a);   // (as big as stays 4 m behind the barrier all round)
+        while (r > 8) { const x = cx + ux * r, z = cz + uz * r, i = T.nearestIdx(x, z); if (Math.hypot(x - T.px[i], z - T.pz[i]) >= T.bl[i] + 4) break; r -= 0.5; } }
+      if (r > 8) {
+        const g = scen.get(cx, cz), y0 = nrGround(cx, cz), H = 6.2, ri = r * 0.72, WALL = [0.9, 0.89, 0.86], GL = [0.36, 0.46, 0.55];
+        const rim = (rr, y) => { const q = []; for (let k = 0; k <= N; k++) { const a = k / N * TAU; q.push([cx + Math.cos(a) * rr, y, cz + Math.sin(a) * rr]); } return q; };
+        const e0 = rim(r, y0 + H), e1 = rim(r, y0 + H - 0.35), w0 = rim(ri, y0 + H - 0.35), w1 = rim(ri, y0 + 3.0), w2 = rim(ri, y0 + 1.0), w3 = rim(ri, y0 - 0.6), ap = [cx, y0 + H + 1.6, cz], lo = [cx, y0, cz];
+        for (let k = 0; k < N; k++) {
+          g.triO(e0[k], e0[k + 1], ap, RC, lo);   // the shallow cone
+          g.quadO(e0[k], e0[k + 1], e1[k + 1], e1[k], RE, lo);   // its edge
+          g.quadO(e1[k], e1[k + 1], w0[k + 1], w0[k], RU, ap);   // the eaves from below
+          g.quadO(w0[k], w0[k + 1], w1[k + 1], w1[k], WALL, lo); g.quadO(w1[k], w1[k + 1], w2[k + 1], w2[k], k % 3 ? GL : WALL, lo); g.quadO(w2[k], w2[k + 1], w3[k + 1], w3[k], WALL, lo);   // the hall: a band of windows
+          if (k % 2 === 0) { const a = k / N * TAU, x = cx + Math.cos(a) * (r - 0.6), z = cz + Math.sin(a) * (r - 0.6), yb = nrGround(x, z) - 0.3; box(g, x, yb, z, 0.4, y0 + H - 0.35 - yb, 0.4, -a, COL); }
+        }
+        exclPush(cx, cz, r + 3); CR.avoid(cx, cz, r + 2); st.round = Math.round(r * 10) / 10;
+      }
+    }
+  }
+
   // LK.extra: the service roads, the buildings by the circuit (OSM outlines as boxes: white, cream and grey render, grey cladding on the big
   // halls; flat roofs, grey, blue or red metal), the lone trees; before the crowds and the builder's trees, which keep clear of them
   function spExtra(o) {
@@ -135,14 +332,17 @@
       box(scen.get(x, z), x, y - 0.4, z, L, h + 0.4, W, rot, wc, rc, true);
       exclPush(x, z, Math.hypot(L, W) / 2 + 2); CR.avoid(x, z, Math.hypot(L, W) / 2 + 1); st.buildings++;
     }
+    spStandRoofs(o, st);
     spLoneTrees(o, st);
+    st.dan = { level: SP_DAN, rows: 0, canopies: 0, fences: 0, groups: 0, people: 0, bikes: 0, buses: 0 };
+    spRaceDay(o, st);
     return st;
   }
 
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
     sepang: { ban: SP_BAN, at: SP_AT, nums: 15, numC: ['#0b1f6b', '#fff', '#f5c400'], shirts: SP_SHIRTS, smoke: false, camps: 0, farms: 0, seC: [1.04, 1.0, 0.88], gravel: true, noVid: true,
       pitBox: [-30, 300, 1], mow: 0.8,   // (the pit building on the right of the main straight; sand-coloured gravel traps; no farms among the estates)
-      woods: SP_WOODS, extra: spExtra, lane: true, fl: { my: MY }, ck: 2,   // (ck: chunks twice as big: fewer draws where much of the circuit is in view)
+      woods: SP_WOODS, extra: spExtra, lane: true, fl: { my: MY }, ck: 2, tierCast: false,   // (ck: chunks twice as big: fewer draws where much of the circuit is in view)
       flags: { stand: [{ my: 0.8, tm: 0.2 }, { my: 0.7, tm: 0.2, rb: 0.1 }], ga: { my: 0.75, tm: 0.25 }, camp: { my: 0.85, tm: 0.15 }, pole: 'my', podium: 'my' },
       vid: [], poles: [-220, 300, -1], runoff: ['SEPANG', 'SELANGOR', 'MALAYSIA'], straight: [4520, 4680, 1],
       farm: { wall: [0.93, 0.92, 0.88], roof: [0.42, 0.44, 0.47], end: [0.9, 0.88, 0.84], barn: [0.55, 0.45, 0.35], barnRoof: [0.42, 0.44, 0.47], barnEnd: [0.52, 0.42, 0.32] },
