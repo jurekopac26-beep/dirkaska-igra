@@ -90,13 +90,15 @@ PIT_ROW = [-120, 0]
 PIT_BOX = [-160, 120, -1]   # (the garages: World's RB_LOOK.buriram.pitBox; the crews' 13 open; the main grandstand behind and above them: World's brMain)
 WALLS = [[-220, 150, -1, 2.5]]   # the pit wall along the lane
 # the barriers moved out (def.wide) where OSM's grandstands stand back from the road: the roofed stand after Turn 1 (its front ~20 m from
-# the centre line), the bleachers before and after the hairpin (36-70 m: here at ~25-30 m) and outside Turns 9-11 (54-90 m: here at ~28 m)
+# the centre line), the bleachers before and after the hairpin and outside Turns 9-11 (behind them a grass verge out to the stands' fronts)
 WIDE = [[545, 770, -1, 5], [1110, 1230, -1, 12], [1610, 1700, -1, 14], [3495, 3525, -1, 12], [3785, 3950, -1, 14]]
-# grandstands [from, to, side, rows, roof, sections, orange, name] (OSM: the three roofed buildings on the left after Turn 1, leisure=bleachers
-# in blocks on the left before the hairpin, after it and outside Turns 9-11; the main grandstand over the pits is World's own): their names
-# places of the province of Buriram and of the plateau
-STANDS = [[550, 765, -1, 14, 1, 3, 0, 'ISAN'], [1115, 1225, -1, 9, 0, 3, 0, 'NANG RONG'], [1614, 1694, -1, 9, 0, 3, 0, 'PHANOM RUNG'],
-          [3500, 3520, -1, 8, 0, 1, 0, 'SATUEK'], [3790, 3880, -1, 9, 0, 3, 0, 'KRASANG'], [3900, 3945, -1, 9, 0, 1, 0, 'KHORAT']]
+# grandstands [from, to, side, rows, roof, sections, orange, name, front] (OSM: the three roofed buildings on the left after Turn 1,
+# leisure=bleachers in blocks on the left before the hairpin, after it and outside Turns 9-11; the main grandstand over the pits is World's
+# own): their names places of the province of Buriram and of the plateau; front: the bleachers' near edge from the centre line as OSM has
+# it (36 m before the hairpin, 49-54 m after it, 54 m at Turn 9, 56-63 m and 54 m outside Turns 10-11), their rows filling OSM's depth
+# (11 m before the hairpin, 15-21 m elsewhere: up to 14 rows); the big blocks 70-130 m out along the back straight left out (past 60 m)
+STANDS = [[550, 765, -1, 14, 1, 3, 0, 'ISAN'], [1115, 1225, -1, 11, 0, 3, 0, 'NANG RONG', 36], [1614, 1694, -1, 14, 0, 3, 0, 'PHANOM RUNG', 50],
+          [3508, 3526, -1, 14, 0, 1, 0, 'SATUEK', 54], [3793, 3885, -1, 14, 0, 3, 0, 'KRASANG', 57], [3906, 3949, -1, 14, 0, 1, 0, 'KHORAT', 54]]
 SECTORS = [1450, 3000]
 # the two DRS zones (Race._drs): [turn, detection, activation (metres before / after that turn), the next turn]: detection 150 m before Turn
 # 12, open from 60 m after it along the main straight to Turn 1; detection 120 m before Turn 1, open from 120 m after it up the long straight
@@ -175,6 +177,19 @@ def dem_fixed():   # the ground model with the buildings' holes filled: the mode
         F[M] = ((np.roll(F, 1, 0) + np.roll(F, -1, 0) + np.roll(F, 1, 1) + np.roll(F, -1, 1)) / 4)[M]
     return g, np.round((F + 100) * 10)
 
+COMM = {
+    'intro': ['Welcome to {track}, out on the Khorat Plateau in the heart of Isan! {laps} laps, {cars} cars, and you start {grid}.',
+              'Good day from {track}! Rice fields all round the circuit, flat, hot and humid, and you line up {grid} for {laps} laps.',
+              "Here we are at {track}, in Thailand's north-east. {cars} cars, {laps} laps, twelve corners, and you start from {grid}."],
+    'introOne': ['Welcome to {track}, on the plateau of Isan! Just one lap today, and you start {grid}.',
+                 'Here we are at {track}. One lap past the paddies, twelve corners, and you line up {grid}.'],
+    'go': ['Lights out, and away we go into Turn One!', "And they're off! Turn One, then the long run down to the hairpin!",
+           'Green light! The pack charges across the plateau!', 'Go, go, go! The race is on in Isan!'],
+}
+
+OSM_WALLS = [[-77.0, -69.3, -56.0, -110.8, -43.7, -168.2], [-41.7, -172.8, -30.4, -244.5, -31.4, -277.8],
+         [-29.4, -290.6, -43.2, -322.4, -52.4, -339.3, -64.7, -352.6, -91.9, -373.1, -165.7, -411.0]]   # (OSM, the data's frame)
+
 def scenery():
     M = 560; c = 16
     x0 = math.floor((P[:, 0].min() - M) / c) * c; z0 = math.floor((P[:, 1].min() - M) / c) * c
@@ -224,7 +239,11 @@ def scenery():
         if r[3] == 2 or r[0] not in ('service', 'unclassified'): continue
         q = mv(r[-1]); svc += [len(q) // 2] + q
     wetl = [[round(v * 2) / 2 for v in mv(r)] for r in WET]
-    return D, LC, dict(bld=bld, svc=svc, lakes=LK, wet=wetl)
+    # the walls round the infield's grounds (OSM barrier=wall, ways 1327506912, 1327506913 and 1327506915, some 30-75 m right of the back
+    # straight and Turns 4 and 11-12; OSM gives no height: a plain plastered wall of 2.2 m, the builder's): [n, x0, z0, x1, z1, ...]
+    walls = []
+    for q in OSM_WALLS: q = mv(q); walls += [len(q) // 2] + q
+    return D, LC, dict(bld=bld, svc=svc, lakes=LK, wet=wetl, walls=walls)
 
 # ---- the horizon (def.far for Riverside's rsFar): the highest ground in rings round the circuit (the plateau's low swells, the woods and
 # the villages on it, the town of Buriram to the east) ----
@@ -292,7 +311,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
   const BR_H = [%(brh)s];
   TRACK_DEFS.push({
     // ---- its own, once in the shared lists (tools/razdeli-proge.mjs): look (render.js), say, rainP (game.js), cloudTh, roadWear, grassNat, lawn, bbClassic (world.js), zivali (world-zivali.js)
-    look: { fog: 0xd3dde2, sun: 0xfff1d8, sunI: 1.16, sky: 0x8bb6e0, gnd: 0x5f7a3c, hemiI: 0.68, tint: [0.99, 1.01, 0.97], sat: 1.05, sunOff: [-62, 84, 48], split: [[0.97, 1.0, 1.04], [1.04, 1.01, 0.95]] },   // the plateau of the north-east at the end of the rainy season: a high tropical sun in the afternoon, a humid haze, the paddies green and gold
+    look: { fog: 0xdcdfd6, sun: 0xffecc6, sunI: 1.26, sky: 0x8bb6e0, gnd: 0x66783c, hemiI: 0.62, tint: [1.01, 1.0, 0.95], sat: 1.03, sunOff: [-62, 84, 48], split: [[0.96, 1.0, 1.05], [1.05, 1.01, 0.93]] },   // the plateau of the north-east at the end of the rainy season: a high tropical sun in the afternoon, a humid haze, the paddies green and gold
     say: 'Buriram',
     grassNat: 0.55, lawn: [0.98, 1.04, 0.86],
     zivali: { a: ['buffalo', 'egret'], t: ['palmHut', 'waterTank'], open: true },
@@ -305,12 +324,14 @@ var TRACK_DEFS = TRACK_DEFS || [];
     names: [
 %(names)s
     ],
+    // the commentator's own lines for the race (game.js ownLine): the plateau of Isan, its rice fields round the circuit, flat and hot
+    comm: %(comm)s,
     turns: %(turns)s,   // the apexes of Turns 1-12 (their number boards): the right at the end of the straight, the left kink, the hairpin, the left before the pond, the tight left, the long left by the pond, the right to the north, the right by the wetland, the long right, the left on the east side, the right kink, the tight right
     pit: %(pit)s,   // pit lane on the left of the main straight: [centre offset to the right (negative: the left), from, to, the player's box] (metres from the finish line)
     pitRow: %(row)s,   // the first and the last of the 13 crews' boxes (the garages: RB_LOOK.buriram.pitBox)
     walls: %(walls)s,   // the pit wall 2.5 m past the road's edge along the lane
     wide: %(wide)s,   // the barriers back behind wide verges by the grandstands: after Turn 1, before and after the hairpin, outside Turns 9-11
-    // grandstands [from, to, side (-1 left, 1 right), rows, roof, sections, orange, name]: the roofed stand after Turn 1, the bleachers before and after the hairpin and outside Turns 9-11 (the main grandstand over the pits: World's own)
+    // grandstands [from, to, side (-1 left, 1 right), rows, roof, sections, orange, name, front (m from the centre line, OSM)]: the roofed stand after Turn 1, the bleachers before and after the hairpin and outside Turns 9-11 (the main grandstand over the pits: World's own)
     stands: %(stands)s,
     zaslon: { d: 26, side: 1, off: 17.5 },   // the big screen (js/world-zaslon.js) on the right by the start (across from the pits), turned towards the cars coming (node tools/zaslon-mesto.mjs buriram)
     drs: %(drs)s,   // the DRS zones: [turn, detection, activation (metres from that turn), the next turn]: the main straight from Turn 12 to Turn 1, the long straight from Turn 1 to the hairpin
@@ -323,7 +344,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
   });
 })();
 ''' % dict(km='%.2f' % (LEN / 1000), brh=brh, h0='%.1f' % H0, hmin='%.0f' % H.min(), hmax='%.0f' % H.max(), desc=json.dumps(DESC, ensure_ascii=False),
-           desc_en=json.dumps(DESC_EN, ensure_ascii=False), real=REAL_KM, names='\n'.join(names), turns=turns,
+           desc_en=json.dumps(DESC_EN, ensure_ascii=False), real=REAL_KM, names='\n'.join(names), comm=json.dumps(COMM, ensure_ascii=False), turns=turns,
            pit=json.dumps(PIT), row=json.dumps(PIT_ROW), walls=json.dumps(WALLS), wide=json.dumps(WIDE), stands=js(STANDS).replace(',', ', '), drs=json.dumps(DRS),
            sectors=json.dumps(SECTORS), dem=js(D), lc=js(LC), sk=js(SK), far=js(FAR), pts=pts)
     path = os.path.join(ROOT, 'js', 'tracks', 'buriram.js'); open(path, 'w').write(src)
