@@ -43,11 +43,11 @@
    }
   },
   "katu/crash/cs": {
-   "digest": "0c6c3a45c6ff92db070a677a",
-   "lead": 1826.5,
+   "digest": "effd322cedf74f91d42058b2",
+   "lead": 1834.9,
    "car0": [
-    969.24,
-    228.69
+    975.97,
+    233.9
    ],
    "cover": {
     "dmg": 0.73,
@@ -57,11 +57,11 @@
    }
   },
   "katu/formula/cs": {
-   "digest": "414cb100c29b8eea8b9fcdd4",
-   "lead": 1694.4,
+   "digest": "7ce5156dfe492ac63270273e",
+   "lead": 1696,
    "car0": [
-    880.29,
-    133.95
+    881.35,
+    135.01
    ],
    "cover": {
     "dmg": 0.53,
@@ -71,11 +71,11 @@
    }
   },
   "katu/lm/cs": {
-   "digest": "5c2a5e04a1fd104ff136734d",
-   "lead": 1644.7,
+   "digest": "5b0e17c9ee217801f3dd5000",
+   "lead": 1642.9,
    "car0": [
-    844.46,
-    99.82
+    843.18,
+    98.61
    ],
    "cover": {
     "dmg": 0.44,
@@ -85,11 +85,11 @@
    }
   },
   "katu/car/cs": {
-   "digest": "dec353c8b0994aea829ff372",
-   "lead": 1876.9,
+   "digest": "e066c1b08cb54a8254797bb4",
+   "lead": 1874.4,
    "car0": [
-    1006.78,
-    254.8
+    1005.09,
+    254.86
    ],
    "cover": {
     "dmg": 0.75,

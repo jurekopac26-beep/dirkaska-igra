@@ -43,25 +43,25 @@
    }
   },
   "pikes/crash/cs": {
-   "digest": "de6e995d4cc02038c8dd8f1d",
-   "lead": 1900.4,
+   "digest": "98b1228e93f1900225055492",
+   "lead": 1873.9,
    "car0": [
-    -327.97,
-    -1368.04
+    -302,
+    -1362.49
    ],
    "cover": {
-    "dmg": 0.86,
+    "dmg": 0.87,
     "loose": 3,
     "rescues": 1,
     "repairs": 0
    }
   },
   "pikes/formula/cs": {
-   "digest": "8ae0e3c88b334458c820ba4e",
-   "lead": 1943.3,
+   "digest": "edf670d74313bca16e897adf",
+   "lead": 1936.5,
    "car0": [
-    -367.95,
-    -1377.81
+    -362.84,
+    -1375.74
    ],
    "cover": {
     "dmg": 1,
@@ -71,28 +71,28 @@
    }
   },
   "pikes/lm/cs": {
-   "digest": "674461df64b3e727fbccefac",
-   "lead": 1944.9,
+   "digest": "4f884e495a0f83845cd01423",
+   "lead": 1948.7,
    "car0": [
-    -368.49,
-    -1378.14
+    -370.26,
+    -1379.61
    ],
    "cover": {
     "dmg": 1,
     "loose": 3,
-    "rescues": 0,
+    "rescues": 1,
     "repairs": 0
    }
   },
   "pikes/car/cs": {
-   "digest": "0847d013e3c819d611cd3e04",
-   "lead": 1880.7,
+   "digest": "0f7fa003c84bfcd83c7df55e",
+   "lead": 1852.5,
    "car0": [
-    -308.64,
-    -1363.9
+    -281.02,
+    -1357.95
    ],
    "cover": {
-    "dmg": 0.96,
+    "dmg": 1,
     "loose": 3,
     "rescues": 0,
     "repairs": 0
@@ -153,16 +153,16 @@
  },
  "world": {
   "pikes": {
-   "meshes": 766,
-   "verts": 1925040,
+   "meshes": 769,
+   "verts": 1929926,
    "instances": 474,
    "props": 352,
    "crowd": 428,
-   "world": "4d2980df",
+   "world": "a6ce6671",
    "propsHash": "fed9419e",
    "floor": "67c951b5/12544",
    "groups": {
-    "-:MeshLambertMaterial": "2d782edb",
+    "-:MeshLambertMaterial": "a5d0f4ce",
     "-:MeshPhongMaterial": "4ac314c4",
     "-:MeshBasicMaterial": "f70e7790",
     "pkFlags:MeshLambertMaterial": "94ce39c",
@@ -179,8 +179,8 @@
     "pkCloudSea:ShaderMaterial": "714d7305",
     "pkSmoke:ShaderMaterial": "186acc3",
     "pkSplitBoard:MeshBasicMaterial": "7e05cac9",
-    "rob:MeshLambertMaterial": "1d24dc63",
-    "ao:MeshBasicMaterial": "d9446f28",
+    "rob:MeshLambertMaterial": "e62d02e1",
+    "ao:MeshBasicMaterial": "a648ac48",
     "tyremarks:MeshBasicMaterial": "4a574421",
     "sceneThings:MeshLambertMaterial": "e491568b",
     "people:MeshLambertMaterial": "214e656",

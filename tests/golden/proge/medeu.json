@@ -1,7 +1,7 @@
 {
  "sim": {
   "medeu/race/cs": {
-   "digest": "fa4d028464942ba8a3e62c6d",
+   "digest": "a43f5ba117dd9f3e7b368049",
    "lead": 1997.3,
    "car0": [
     168.9,
@@ -43,25 +43,25 @@
    }
   },
   "medeu/crash/cs": {
-   "digest": "a04fd1e5ad3ffa68119bd144",
-   "lead": 1965.5,
+   "digest": "95e7dbd6f86e4680e4e5e443",
+   "lead": 1965.9,
    "car0": [
-    72.73,
-    594.3
+    62.43,
+    575.37
    ],
    "cover": {
-    "dmg": 0.83,
+    "dmg": 0.81,
     "loose": 3,
     "rescues": 1,
     "repairs": 0
    }
   },
   "medeu/formula/cs": {
-   "digest": "515dede6490799009d091e39",
+   "digest": "639d36ba05bc21abc5160683",
    "lead": 2307.7,
    "car0": [
-    227.47,
-    901.92
+    225.89,
+    895.87
    ],
    "cover": {
     "dmg": 0.74,
@@ -71,11 +71,11 @@
    }
   },
   "medeu/lm/cs": {
-   "digest": "6ad807c326956814117f244c",
-   "lead": 2245.2,
+   "digest": "db5e3fe71cf3a494ba5c1ddb",
+   "lead": 2246.3,
    "car0": [
-    228.14,
-    902.78
+    222.34,
+    889.79
    ],
    "cover": {
     "dmg": 0.75,
@@ -85,11 +85,11 @@
    }
   },
   "medeu/car/cs": {
-   "digest": "aaa87eec1efa533981680deb",
+   "digest": "9c3bd441189a02c1b6aaf4cd",
    "lead": 1965.1,
    "car0": [
-    59.04,
-    569.18
+    49.45,
+    551.79
    ],
    "cover": {
     "dmg": 0.78,
@@ -108,7 +108,7 @@
    "walls": 1,
    "rescues": 0,
    "nan": false,
-   "digest": "9c5ca6de836d68dad7497aed"
+   "digest": "05e0eac8b2c6f12239249555"
   },
   "medeu/cs/rain": {
    "finished": 13,

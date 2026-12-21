@@ -43,7 +43,7 @@
    }
   },
   "riohondo/crash/cs": {
-   "digest": "c908c78dffa38b154567492e",
+   "digest": "78831ab2a888b1d7913b26ba",
    "lead": 7556.5,
    "car0": [
     539.76,
@@ -57,42 +57,42 @@
    }
   },
   "riohondo/formula/cs": {
-   "digest": "9822bc9b00d87500cf5f6392",
-   "lead": 9373.9,
+   "digest": "4f7750b710d806d0998b6f40",
+   "lead": 9374.6,
    "car0": [
-    728.24,
-    -272.96
+    678.2,
+    -331.66
    ],
    "cover": {
     "dmg": 1,
     "loose": 8,
-    "rescues": 1,
+    "rescues": 0,
     "repairs": 1
    }
   },
   "riohondo/lm/cs": {
-   "digest": "10ebfd253f6a2ebf873b742e",
-   "lead": 9284.8,
+   "digest": "d5b9bc7063055981a12072e3",
+   "lead": 9285.1,
    "car0": [
-    732.86,
-    -269.64
+    671.15,
+    -341.27
    ],
    "cover": {
-    "dmg": 0.82,
-    "loose": 4,
+    "dmg": 0.75,
+    "loose": 3,
     "rescues": 0,
     "repairs": 1
    }
   },
   "riohondo/car/cs": {
-   "digest": "435bde3710dfebe9d7c1c001",
-   "lead": 7927.8,
+   "digest": "c2891de15c776f59a2a37815",
+   "lead": 7928,
    "car0": [
-    741.32,
-    -944.05
+    681.77,
+    -902.38
    ],
    "cover": {
-    "dmg": 0.59,
+    "dmg": 0.65,
     "loose": 1,
     "rescues": 0,
     "repairs": 1
@@ -153,16 +153,16 @@
  },
  "world": {
   "riohondo": {
-   "meshes": 754,
-   "verts": 725663,
+   "meshes": 737,
+   "verts": 709721,
    "instances": 6347,
    "props": 70,
    "crowd": 43,
-   "world": "a6784f4a",
+   "world": "250afb63",
    "propsHash": "fb5fac24",
    "floor": "32c58a94/9632",
    "groups": {
-    "-:MeshLambertMaterial": "cf9d644b",
+    "-:MeshLambertMaterial": "1af7e4d6",
     "-:MeshBasicMaterial": "31e3e01b",
     "roadside-streets:MeshLambertMaterial": "adfb0e6b",
     "riohondo service roads:MeshLambertMaterial": "9e852c65",
@@ -175,7 +175,7 @@
     "jet smoke:MeshBasicMaterial": "684b759b",
     "flags:MeshLambertMaterial": "8d18c822",
     "ao:MeshBasicMaterial": "71a8ff63",
-    "roadwear:MeshLambertMaterial": "6c96826d",
+    "roadwear:MeshLambertMaterial": "f567bece",
     "worn:MeshLambertMaterial": "cd114c0a",
     "brakeBoards:MeshLambertMaterial": "6789670b",
     "life:MeshLambertMaterial": "ea4dd04f",

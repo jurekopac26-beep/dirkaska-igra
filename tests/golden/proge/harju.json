@@ -15,7 +15,7 @@
    }
   },
   "harju/demo/cs": {
-   "digest": "fba45e45219ecc7d05765cf1",
+   "digest": "0180923a7e79da656f73659e",
    "lead": 1501.2,
    "car0": [
     -307.42,
@@ -43,11 +43,11 @@
    }
   },
   "harju/crash/cs": {
-   "digest": "ff94d88a9f6942419fac5617",
-   "lead": 1483.1,
+   "digest": "41ff97af2eaa8089b3fdafb4",
+   "lead": 1484.4,
    "car0": [
-    -302.45,
-    -492.06
+    -302.82,
+    -490.84
    ],
    "cover": {
     "dmg": 0.4,
@@ -57,11 +57,11 @@
    }
   },
   "harju/formula/cs": {
-   "digest": "0990f786c08bbb5ff287b94b",
-   "lead": 1426,
+   "digest": "fe7993ba651ede9e5c31e0b1",
+   "lead": 1426.8,
    "car0": [
-    -281.41,
-    -519.57
+    -281.43,
+    -519.72
    ],
    "cover": {
     "dmg": 0.98,
@@ -71,11 +71,11 @@
    }
   },
   "harju/lm/cs": {
-   "digest": "6a86e99f4b32fd74e1467d77",
-   "lead": 1497.9,
+   "digest": "104746a2df5340bdcd0964cb",
+   "lead": 1505.6,
    "car0": [
-    -306.58,
-    -478.27
+    -308.8,
+    -470.89
    ],
    "cover": {
     "dmg": 1,
@@ -85,7 +85,7 @@
    }
   },
   "harju/car/cs": {
-   "digest": "bb6ceab5f6ebeb35607bef7f",
+   "digest": "5c05ea6819052ecfd5768a94",
    "lead": 1451.2,
    "car0": [
     -296.12,

@@ -43,21 +43,21 @@
    }
   },
   "irishtown/crash/cs": {
-   "digest": "ddc15869db1c9f28c05dcc4c",
-   "lead": 1620.9,
+   "digest": "9109578aa498d74095a8e1fd",
+   "lead": 1620.7,
    "car0": [
-    14.02,
-    -148.37
+    -4.82,
+    -143.72
    ],
    "cover": {
-    "dmg": 0.77,
-    "loose": 5,
+    "dmg": 0.84,
+    "loose": 3,
     "rescues": 0,
     "repairs": 0
    }
   },
   "irishtown/formula/cs": {
-   "digest": "0422ab02f3106ba144aff848",
+   "digest": "07f6aa65f24880ece2da046a",
    "lead": 1762.3,
    "car0": [
     71.89,
@@ -71,28 +71,28 @@
    }
   },
   "irishtown/lm/cs": {
-   "digest": "93b31c071d365420243ed0ec",
-   "lead": 1731.2,
+   "digest": "e33f81d36d35875f4ffa55ba",
+   "lead": 1731.4,
    "car0": [
-    56.42,
-    -194.26
+    79.47,
+    -184.13
    ],
    "cover": {
-    "dmg": 0.58,
+    "dmg": 0.52,
     "loose": 1,
     "rescues": 0,
     "repairs": 0
    }
   },
   "irishtown/car/cs": {
-   "digest": "4e12f57ccdce0750d923a071",
+   "digest": "2b2f06cbbd2ce6bfb818e5d7",
    "lead": 1620.7,
    "car0": [
-    -13.51,
-    -135.87
+    -14.02,
+    -138.97
    ],
    "cover": {
-    "dmg": 0.27,
+    "dmg": 0.26,
     "loose": 1,
     "rescues": 0,
     "repairs": 0
@@ -108,7 +108,7 @@
    "walls": 4,
    "rescues": 0,
    "nan": false,
-   "digest": "f83128f1c4b8d4f6986bc925"
+   "digest": "73ea896bbc297d9e6e8afd1f"
   },
   "irishtown/cs/rain": {
    "finished": 13,
@@ -123,32 +123,32 @@
   "irishtown/cs/formula": {
    "finished": 13,
    "cars": 13,
-   "winner": 142.74,
+   "winner": 142.75,
    "spins": 0,
-   "walls": 2,
+   "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "646a7e919dd18c31fb1055ba"
+   "digest": "621b3adb57c0333c499d087b"
   },
   "irishtown/cs/lm": {
    "finished": 13,
    "cars": 13,
    "winner": 144.73,
    "spins": 0,
-   "walls": 1,
+   "walls": 3,
    "rescues": 0,
    "nan": false,
-   "digest": "b7b5bd61e9091cb3ddb99972"
+   "digest": "264e5d313c66e496d22323c3"
   },
   "irishtown/cs/car": {
    "finished": 13,
    "cars": 13,
    "winner": 156.41,
    "spins": 0,
-   "walls": 9,
-   "rescues": 0,
+   "walls": 6,
+   "rescues": 1,
    "nan": false,
-   "digest": "bebb0268ad9ac29eaba984f3"
+   "digest": "b0ac055c5b78260d4c17c173"
   }
  },
  "world": {

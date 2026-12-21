@@ -43,35 +43,35 @@
    }
   },
   "tatev/crash/cs": {
-   "digest": "62cbe74afe238a11c39c16e2",
-   "lead": 2209.5,
+   "digest": "04082699f57e5e41c29ca826",
+   "lead": 2209.7,
    "car0": [
-    -507.81,
-    122.47
+    -506.04,
+    123.14
    ],
    "cover": {
-    "dmg": 0.74,
+    "dmg": 0.75,
     "loose": 8,
     "rescues": 0,
     "repairs": 0
    }
   },
   "tatev/formula/cs": {
-   "digest": "bae1b5ba600cfc665097fc9e",
-   "lead": 2385.2,
+   "digest": "86e914c3b69e623137f30891",
+   "lead": 2380.2,
    "car0": [
-    -603.36,
-    98.44
+    -600.8,
+    93.17
    ],
    "cover": {
-    "dmg": 0.82,
-    "loose": 2,
+    "dmg": 0.99,
+    "loose": 3,
     "rescues": 0,
     "repairs": 0
    }
   },
   "tatev/lm/cs": {
-   "digest": "25eeeb951904673b1932455f",
+   "digest": "4fb98966afc0be6abadb987a",
    "lead": 2370.4,
    "car0": [
     -611.41,
@@ -85,7 +85,7 @@
    }
   },
   "tatev/car/cs": {
-   "digest": "6a0806fade28971f2b9f9eb4",
+   "digest": "bfd7ba54179d1d3a530dcc27",
    "lead": 2205.8,
    "car0": [
     -410.34,
@@ -105,10 +105,10 @@
    "cars": 13,
    "winner": 237.74,
    "spins": 0,
-   "walls": 10,
+   "walls": 8,
    "rescues": 0,
    "nan": false,
-   "digest": "535c131463fc782f40c137f7"
+   "digest": "44f17a37dabe8ca1d97ffc62"
   },
   "tatev/cs/rain": {
    "finished": 13,
@@ -125,20 +125,20 @@
    "cars": 13,
    "winner": 214.74,
    "spins": 0,
-   "walls": 3,
+   "walls": 1,
    "rescues": 0,
    "nan": false,
-   "digest": "e7ecdb03327989cf4fabc088"
+   "digest": "ee1c00a637d8701ff5835d54"
   },
   "tatev/cs/lm": {
    "finished": 13,
    "cars": 13,
-   "winner": 217.8,
+   "winner": 217.79,
    "spins": 0,
-   "walls": 12,
+   "walls": 2,
    "rescues": 0,
    "nan": false,
-   "digest": "c0fb6f84ff950e480396101c"
+   "digest": "77d5405cf2bd3f64961e85ba"
   },
   "tatev/cs/car": {
    "finished": 13,
@@ -148,7 +148,7 @@
    "walls": 5,
    "rescues": 0,
    "nan": false,
-   "digest": "988b587c30283e45e73373ee"
+   "digest": "66712679c0bce57b7b34c7e5"
   }
  },
  "world": {

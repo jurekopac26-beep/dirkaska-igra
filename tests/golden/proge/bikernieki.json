@@ -43,7 +43,7 @@
    }
   },
   "bikernieki/crash/cs": {
-   "digest": "14604c95d771716f8f28f80d",
+   "digest": "4e80e8f5bdf53ddf97d36cbc",
    "lead": 5692.2,
    "car0": [
     -245.44,
@@ -57,25 +57,25 @@
    }
   },
   "bikernieki/formula/cs": {
-   "digest": "5fe429a50ae16abecfafe0d5",
-   "lead": 7275.8,
+   "digest": "6ea8f0d442c3e6b00767f1c0",
+   "lead": 7275.2,
    "car0": [
-    -512.61,
-    -929.31
+    -532.22,
+    -924.43
    ],
    "cover": {
-    "dmg": 0.98,
+    "dmg": 1,
     "loose": 2,
     "rescues": 0,
     "repairs": 1
    }
   },
   "bikernieki/lm/cs": {
-   "digest": "15a8860865151c431521ac0a",
-   "lead": 7169.2,
+   "digest": "ad475d84d6c9590183398893",
+   "lead": 7172.5,
    "car0": [
-    -510.13,
-    -929.57
+    -506.14,
+    -929.95
    ],
    "cover": {
     "dmg": 0.79,
@@ -85,11 +85,11 @@
    }
   },
   "bikernieki/car/cs": {
-   "digest": "12f857e15fd5c4923bb3736c",
+   "digest": "aee25cd73e0ec2397e719758",
    "lead": 6130,
    "car0": [
-    -402.88,
-    -284.63
+    -403.21,
+    -284.94
    ],
    "cover": {
     "dmg": 0.81,

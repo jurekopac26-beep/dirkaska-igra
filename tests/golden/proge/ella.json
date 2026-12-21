@@ -43,7 +43,7 @@
    }
   },
   "ella/crash/cs": {
-   "digest": "dd473b07a34fa67f482c0cc0",
+   "digest": "798f3ecf2f6976dbe407673c",
    "lead": 1650,
    "car0": [
     -603.96,
@@ -57,42 +57,42 @@
    }
   },
   "ella/formula/cs": {
-   "digest": "77dab024672be82f282f3f92",
-   "lead": 1905.9,
+   "digest": "bddb45d1d9cd82b78570fdcd",
+   "lead": 1917.9,
    "car0": [
-    -661.1,
-    -1192.43
+    -702.35,
+    -1209.07
    ],
    "cover": {
-    "dmg": 0.57,
-    "loose": 3,
+    "dmg": 0.62,
+    "loose": 1,
     "rescues": 0,
     "repairs": 0
    }
   },
   "ella/lm/cs": {
-   "digest": "bb7c21aaa47bcf14870bafc2",
-   "lead": 1890,
+   "digest": "672ff0c3653e4db80989239e",
+   "lead": 1888.6,
    "car0": [
-    -686.01,
-    -1203.13
+    -685.15,
+    -1198.14
    ],
    "cover": {
-    "dmg": 0.37,
+    "dmg": 0.36,
     "loose": 2,
     "rescues": 0,
     "repairs": 0
    }
   },
   "ella/car/cs": {
-   "digest": "4390e7e5d92d85381e13ba89",
+   "digest": "d341741b2af0947544ee2786",
    "lead": 1650.3,
    "car0": [
-    -600.36,
-    -925.44
+    -600.88,
+    -926.66
    ],
    "cover": {
-    "dmg": 0.46,
+    "dmg": 0.45,
     "loose": 2,
     "rescues": 1,
     "repairs": 0
@@ -138,17 +138,17 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "e765ad50ba4103dfa17c8c77"
+   "digest": "0ddb2e3ec93572b240240ecb"
   },
   "ella/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 135.66,
+   "winner": 135.15,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "dbfece3169dbff0751c8a120"
+   "digest": "d123851f3204ca5cab531703"
   }
  },
  "world": {

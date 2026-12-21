@@ -43,7 +43,7 @@
    }
   },
   "luanda/crash/cs": {
-   "digest": "d6d4e1f7ef3bda45a7efd9e9",
+   "digest": "63f3b235cd867f90f1ff8a98",
    "lead": 2715.4,
    "car0": [
     962.08,
@@ -57,25 +57,25 @@
    }
   },
   "luanda/formula/cs": {
-   "digest": "a4b9ac7878fa15851f96429d",
-   "lead": 3381.3,
+   "digest": "2d6fcab1adb537af7cd9aa8f",
+   "lead": 3381.4,
    "car0": [
-    1142.85,
-    -1982.28
+    1322.17,
+    -1811.78
    ],
    "cover": {
-    "dmg": 0.95,
+    "dmg": 0.73,
     "loose": 6,
     "rescues": 0,
     "repairs": 0
    }
   },
   "luanda/lm/cs": {
-   "digest": "c2a9e61912ed1a6801994eee",
-   "lead": 3336.6,
+   "digest": "7b7876bc18b71ab4c66d0f9b",
+   "lead": 3336.3,
    "car0": [
-    1186.75,
-    -1923.32
+    1236.46,
+    -1871.28
    ],
    "cover": {
     "dmg": 1,
@@ -85,7 +85,7 @@
    }
   },
   "luanda/car/cs": {
-   "digest": "aff95991555da2afe753d4d2",
+   "digest": "4bd9983b428f7302050df4cb",
    "lead": 2726,
    "car0": [
     965.52,

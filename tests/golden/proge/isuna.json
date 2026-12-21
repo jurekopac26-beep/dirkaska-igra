@@ -43,7 +43,7 @@
    }
   },
   "isuna/crash/cs": {
-   "digest": "cbf082c9641524a7c4a7f49e",
+   "digest": "e33945b709666f709c307f74",
    "lead": 2528.2,
    "car0": [
     -2181.56,
@@ -57,11 +57,11 @@
    }
   },
   "isuna/formula/cs": {
-   "digest": "ba4e42683efd09f38119437e",
-   "lead": 3105.1,
+   "digest": "4a5329000541741c596ac65d",
+   "lead": 3110,
    "car0": [
-    -2635.63,
-    565.72
+    -2650.36,
+    560.95
    ],
    "cover": {
     "dmg": 1,
@@ -71,29 +71,29 @@
    }
   },
   "isuna/lm/cs": {
-   "digest": "27c54e79746b77da02ad275c",
-   "lead": 3060.2,
+   "digest": "009b47cf3583a8d6715070de",
+   "lead": 3061,
    "car0": [
-    -2599.74,
-    581.65
+    -2594.77,
+    581.24
    ],
    "cover": {
-    "dmg": 0.87,
+    "dmg": 0.93,
     "loose": 2,
     "rescues": 0,
     "repairs": 0
    }
   },
   "isuna/car/cs": {
-   "digest": "53286647536c06aa24967f63",
+   "digest": "b4c9fe7a5a11ea3424e30f0a",
    "lead": 2512.2,
    "car0": [
-    -2037.57,
-    318.21
+    -2046.32,
+    318.54
    ],
    "cover": {
     "dmg": 1,
-    "loose": 3,
+    "loose": 4,
     "rescues": 0,
     "repairs": 0
    }

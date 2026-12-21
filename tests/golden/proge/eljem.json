@@ -15,7 +15,7 @@
    }
   },
   "eljem/demo/cs": {
-   "digest": "39ed0fa849a555c0ff9b59b5",
+   "digest": "a97fc6d3d8d89a1cce488966",
    "lead": 764.2,
    "car0": [
     646.93,
@@ -43,7 +43,7 @@
    }
   },
   "eljem/crash/cs": {
-   "digest": "98db3f6170f6afa891a0e4aa",
+   "digest": "0820a7c959275090508222e4",
    "lead": 1616.8,
    "car0": [
     787.05,
@@ -57,7 +57,7 @@
    }
   },
   "eljem/formula/cs": {
-   "digest": "058da272ac5b508552dd7ad1",
+   "digest": "c690df75729b38dd0b6ad9e5",
    "lead": 1616.7,
    "car0": [
     787.02,
@@ -71,11 +71,11 @@
    }
   },
   "eljem/lm/cs": {
-   "digest": "013922b0ca2f71ddd5f59d77",
+   "digest": "4e8364cbeac5cb0d3f5f5787",
    "lead": 1616.7,
    "car0": [
     787.02,
-    -1666.02
+    -1666.01
    ],
    "cover": {
     "dmg": 1,
@@ -85,7 +85,7 @@
    }
   },
   "eljem/car/cs": {
-   "digest": "706a6297d11efd1270fe7755",
+   "digest": "9670536deb4b52283f3144a9",
    "lead": 1616.8,
    "car0": [
     787.05,
@@ -148,7 +148,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "01abf582d179ebf3522a1b20"
+   "digest": "90009ccf219dd412d85a03af"
   }
  },
  "world": {

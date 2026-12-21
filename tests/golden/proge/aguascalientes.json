@@ -43,49 +43,49 @@
    }
   },
   "aguascalientes/crash/cs": {
-   "digest": "f0cbd4f93505f4e4b21fa37d",
-   "lead": 3198.3,
+   "digest": "4efb36e7023fc3cc1b2d8d6c",
+   "lead": 3198.2,
    "car0": [
-    -74.45,
-    -309.37
+    -74.67,
+    -309.16
    ],
    "cover": {
-    "dmg": 0.77,
+    "dmg": 0.78,
     "loose": 2,
     "rescues": 0,
     "repairs": 1
    }
   },
   "aguascalientes/formula/cs": {
-   "digest": "8592b57693c605da48e8764d",
-   "lead": 4864.7,
+   "digest": "47f9b1af31fb7b8b1fd46ab5",
+   "lead": 4884.5,
    "car0": [
-    -102.58,
-    -251.96
+    -96.33,
+    -167.64
    ],
    "cover": {
     "dmg": 1,
-    "loose": 6,
+    "loose": 4,
     "rescues": 0,
     "repairs": 1
    }
   },
   "aguascalientes/lm/cs": {
-   "digest": "e7361e879b0f78be16ed0582",
-   "lead": 4745.7,
+   "digest": "adc448f82c59cac53226dcd4",
+   "lead": 4758.5,
    "car0": [
-    -71.55,
-    -312.08
+    81.97,
+    -321.14
    ],
    "cover": {
     "dmg": 1,
-    "loose": 11,
+    "loose": 7,
     "rescues": 0,
     "repairs": 1
    }
   },
   "aguascalientes/car/cs": {
-   "digest": "828ca53c523f55fcc22ac286",
+   "digest": "f5bbf81d5545f76ebc081680",
    "lead": 3980,
    "car0": [
     316.44,

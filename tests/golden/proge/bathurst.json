@@ -43,7 +43,7 @@
    }
   },
   "bathurst/crash/cs": {
-   "digest": "bdf8e85d4faa3d249af0482a",
+   "digest": "a42adfd69234a36849d78ae1",
    "lead": 9627.9,
    "car0": [
     -1053.11,
@@ -57,22 +57,22 @@
    }
   },
   "bathurst/formula/cs": {
-   "digest": "843835f94e87ea80189a214c",
-   "lead": 12192.6,
+   "digest": "e29a0d13e5f2196e5f17a0da",
+   "lead": 12242.5,
    "car0": [
-    13.95,
-    1584.07
+    112.25,
+    967.71
    ],
    "cover": {
     "dmg": 1,
-    "loose": 7,
+    "loose": 8,
     "rescues": 0,
     "repairs": 1
    }
   },
   "bathurst/lm/cs": {
-   "digest": "c7ac523ffb10ca1f43df40b7",
-   "lead": 12131.7,
+   "digest": "94861b7ade7294aa12a0f0bf",
+   "lead": 12131.5,
    "car0": [
     90.11,
     1107
@@ -85,15 +85,15 @@
    }
   },
   "bathurst/car/cs": {
-   "digest": "53fce38f4d64e8ec9b68f977",
-   "lead": 9968.6,
+   "digest": "44ce0e136b6c0b7253b04ae7",
+   "lead": 9968.8,
    "car0": [
-    -948.04,
-    1787
+    -956.91,
+    1778.85
    ],
    "cover": {
-    "dmg": 0.68,
-    "loose": 3,
+    "dmg": 0.75,
+    "loose": 4,
     "rescues": 0,
     "repairs": 1
    }

@@ -15,7 +15,7 @@
    }
   },
   "ujarras/demo/cs": {
-   "digest": "b1a149530eaadd5d7c263993",
+   "digest": "45b9ce717b9e0c31d7d82bb7",
    "lead": 2329.7,
    "car0": [
     -1757.31,
@@ -23,7 +23,7 @@
    ],
    "cover": {
     "dmg": 0,
-    "loose": 6,
+    "loose": 5,
     "rescues": 0,
     "repairs": 0
    }
@@ -43,7 +43,7 @@
    }
   },
   "ujarras/crash/cs": {
-   "digest": "8a6ace463094f4ee3437ca16",
+   "digest": "7c3f652cf51853e866e5313b",
    "lead": 2143,
    "car0": [
     -1432.04,
@@ -57,35 +57,35 @@
    }
   },
   "ujarras/formula/cs": {
-   "digest": "fdfa5c51667221c73ad49637",
-   "lead": 2510.8,
+   "digest": "3ce591b9d59f5aa4fb67f00c",
+   "lead": 2510.9,
    "car0": [
-    -1778.74,
-    -1012.88
+    -1779.77,
+    -1015.57
    ],
    "cover": {
-    "dmg": 0.89,
-    "loose": 2,
+    "dmg": 1,
+    "loose": 3,
     "rescues": 0,
     "repairs": 0
    }
   },
   "ujarras/lm/cs": {
-   "digest": "55524e0f4bd89892e0eef569",
-   "lead": 2478,
+   "digest": "c08d46bcfc222f504e5f29c7",
+   "lead": 2479.1,
    "car0": [
-    -1749.75,
-    -952.45
+    -1749.64,
+    -952.18
    ],
    "cover": {
-    "dmg": 0.84,
+    "dmg": 0.69,
     "loose": 4,
     "rescues": 0,
     "repairs": 0
    }
   },
   "ujarras/car/cs": {
-   "digest": "722fddefdb40732e36740fee",
+   "digest": "80beaa91a637e68e411d962a",
    "lead": 2128.1,
    "car0": [
     -1367.99,
@@ -103,12 +103,12 @@
   "ujarras/cs": {
    "finished": 13,
    "cars": 13,
-   "winner": 68.09,
+   "winner": 68.07,
    "spins": 0,
-   "walls": 2,
+   "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "ee64831d72db81a773e73e39"
+   "digest": "2ea31bd4e0ecd552d36aaceb"
   },
   "ujarras/cs/rain": {
    "finished": 13,
@@ -138,17 +138,17 @@
    "walls": 3,
    "rescues": 1,
    "nan": false,
-   "digest": "f091bf78eec35c3037f07921"
+   "digest": "5b5945be42fc7b4457816355"
   },
   "ujarras/cs/car": {
    "finished": 13,
    "cars": 13,
    "winner": 68.11,
-   "spins": 1,
-   "walls": 6,
+   "spins": 0,
+   "walls": 4,
    "rescues": 0,
    "nan": false,
-   "digest": "c0ddea71c877dd2641fa4f67"
+   "digest": "181f131e48aec2c6c061e2dd"
   }
  },
  "world": {

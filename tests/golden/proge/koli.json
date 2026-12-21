@@ -15,8 +15,8 @@
    }
   },
   "koli/demo/cs": {
-   "digest": "924180218c0bb0b3206b236e",
-   "lead": 1980.5,
+   "digest": "413f228c342aa0113ec0a01e",
+   "lead": 1978.6,
    "car0": [
     142.22,
     179.01
@@ -43,49 +43,49 @@
    }
   },
   "koli/crash/cs": {
-   "digest": "61346ddf9df5f20d897e0b90",
+   "digest": "c8f2a44a7ca84859a6b9a155",
    "lead": 2003.5,
    "car0": [
-    1011.3,
-    601.48
+    971.82,
+    573.92
    ],
    "cover": {
-    "dmg": 0.62,
+    "dmg": 0.63,
     "loose": 2,
     "rescues": 1,
     "repairs": 0
    }
   },
   "koli/formula/cs": {
-   "digest": "3b840f30e4419bae56ee68a4",
-   "lead": 2043.2,
+   "digest": "12cbe66bb693ebcf50b5e5f6",
+   "lead": 2044.9,
    "car0": [
-    1035.05,
-    550.83
+    1034.32,
+    549.98
    ],
    "cover": {
-    "dmg": 0.84,
-    "loose": 5,
-    "rescues": 0,
-    "repairs": 0
-   }
-  },
-  "koli/lm/cs": {
-   "digest": "c910b1d1005c83563a8bb9e0",
-   "lead": 2041.4,
-   "car0": [
-    1036.25,
-    552.2
-   ],
-   "cover": {
-    "dmg": 0.95,
+    "dmg": 1,
     "loose": 4,
     "rescues": 0,
     "repairs": 0
    }
   },
+  "koli/lm/cs": {
+   "digest": "b4aef73e23dbcc975856fa76",
+   "lead": 2044.4,
+   "car0": [
+    1040.26,
+    550.95
+   ],
+   "cover": {
+    "dmg": 1,
+    "loose": 3,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
   "koli/car/cs": {
-   "digest": "e6140720c1536d83081a449c",
+   "digest": "bcc3c61bb64e82ea40e2abc0",
    "lead": 2004.2,
    "car0": [
     1058.54,

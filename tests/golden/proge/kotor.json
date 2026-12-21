@@ -43,7 +43,7 @@
    }
   },
   "kotor/crash/cs": {
-   "digest": "ed34ee8bbc60d5a3c0c6c9b9",
+   "digest": "dc8cccc63b33c93d931dd63c",
    "lead": 1557.1,
    "car0": [
     42.83,
@@ -57,35 +57,35 @@
    }
   },
   "kotor/formula/cs": {
-   "digest": "d802d5042ffffb3d0c1a45ac",
-   "lead": 1755.4,
+   "digest": "642e74e32a1ea42677f7edd0",
+   "lead": 1752.5,
    "car0": [
-    62.29,
-    204.2
+    57.28,
+    208.84
    ],
    "cover": {
-    "dmg": 0.75,
-    "loose": 2,
+    "dmg": 1,
+    "loose": 7,
     "rescues": 0,
     "repairs": 0
    }
   },
   "kotor/lm/cs": {
-   "digest": "06e106453142918c98047331",
-   "lead": 1703.7,
+   "digest": "1f3f5eeebb3f9e256bbeaa50",
+   "lead": 1702.5,
    "car0": [
-    45.84,
-    199.97
+    50,
+    197.79
    ],
    "cover": {
-    "dmg": 0.95,
-    "loose": 4,
-    "rescues": 0,
+    "dmg": 0.85,
+    "loose": 5,
+    "rescues": 1,
     "repairs": 0
    }
   },
   "kotor/car/cs": {
-   "digest": "863d1c1664ea23a3c278dc26",
+   "digest": "e51d1a6585b14a2cd90431ab",
    "lead": 1555.7,
    "car0": [
     69.83,
@@ -125,10 +125,10 @@
    "cars": 13,
    "winner": 168.69,
    "spins": 0,
-   "walls": 2,
+   "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "17d74a30dbf903c2e81a8742"
+   "digest": "dc7bffcf0c8f4488811e6a48"
   },
   "kotor/cs/lm": {
    "finished": 13,
@@ -148,32 +148,31 @@
    "walls": 2,
    "rescues": 0,
    "nan": false,
-   "digest": "298dc9c69e5fd5393dcacd1d"
+   "digest": "a138297e52c688e562fe63bd"
   }
  },
  "world": {
   "kotor": {
-   "meshes": 959,
-   "verts": 943655,
-   "instances": 15383,
+   "meshes": 956,
+   "verts": 968946,
+   "instances": 15269,
    "props": 79,
-   "crowd": 125,
-   "world": "9a35ea67",
+   "crowd": 150,
+   "world": "defa0265",
    "propsHash": "67c890c8",
    "floor": "c3122f3f/10696",
    "groups": {
-    "-:MeshLambertMaterial": "54a4fd",
+    "-:MeshLambertMaterial": "9daa4e01",
     "-:MeshPhongMaterial": "c75c4682",
     "-:MeshBasicMaterial": "674336a7",
     "rob:MeshLambertMaterial": "d3d46063",
     "irFar:MeshLambertMaterial": "48dddc63",
-    "crowd:MeshLambertMaterial": "e78ee90f",
-    "ao:MeshBasicMaterial": "d1fa67aa",
+    "crowd:MeshLambertMaterial": "1fc21ed3",
+    "ao:MeshBasicMaterial": "c890d26a",
     "tyremarks:MeshBasicMaterial": "5d9ae004",
     "roadwear:MeshLambertMaterial": "206e9f05",
-    "life:MeshLambertMaterial": "cf7a5457",
-    "lifeShadow:MeshBasicMaterial": "d36a694",
-    "life:MeshBasicMaterial": "e2953fe6"
+    "life:MeshLambertMaterial": "f377f7e2",
+    "lifeShadow:MeshBasicMaterial": "47ea87a5"
    }
   }
  }

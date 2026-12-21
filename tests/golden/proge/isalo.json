@@ -43,7 +43,7 @@
    }
   },
   "isalo/crash/cs": {
-   "digest": "ed7b586f508a0cc1e3413ffd",
+   "digest": "8e7c1a2435a0db2f7d6850eb",
    "lead": 2615.5,
    "car0": [
     -2211.09,
@@ -57,43 +57,43 @@
    }
   },
   "isalo/formula/cs": {
-   "digest": "107dfb4054964efb0005cd46",
-   "lead": 2680.1,
+   "digest": "e6d92dc1cc9630686acfa6ca",
+   "lead": 2679.1,
    "car0": [
-    -2243.59,
-    1344.7
+    -2267.8,
+    1358.49
    ],
    "cover": {
     "dmg": 1,
-    "loose": 6,
+    "loose": 8,
     "rescues": 0,
     "repairs": 0
    }
   },
   "isalo/lm/cs": {
-   "digest": "a6bdf748bd3286cb1bb967d4",
-   "lead": 2679.1,
+   "digest": "0071cc1ee63495dd9a451705",
+   "lead": 2674.3,
    "car0": [
-    -2267.81,
-    1358.5
+    -2264.35,
+    1355.12
    ],
    "cover": {
     "dmg": 1,
-    "loose": 7,
+    "loose": 9,
     "rescues": 0,
     "repairs": 0
    }
   },
   "isalo/car/cs": {
-   "digest": "afe141882be8f2edc02e6770",
-   "lead": 2610.6,
+   "digest": "7c17bdfce35ff5ace116c1f9",
+   "lead": 2604.8,
    "car0": [
-    -2205.71,
-    1304.03
+    -2142.27,
+    1229.93
    ],
    "cover": {
-    "dmg": 0.51,
-    "loose": 5,
+    "dmg": 1,
+    "loose": 10,
     "rescues": 0,
     "repairs": 0
    }
@@ -153,25 +153,25 @@
  },
  "world": {
   "isalo": {
-   "meshes": 469,
-   "verts": 769933,
-   "instances": 1273,
+   "meshes": 481,
+   "verts": 807912,
+   "instances": 6392,
    "props": 0,
-   "crowd": 84,
-   "world": "eafaa7dc",
+   "crowd": 85,
+   "world": "47a76896",
    "propsHash": "811c9dc5",
    "floor": null,
    "groups": {
-    "-:MeshLambertMaterial": "92a6be80",
-    "crowd:MeshLambertMaterial": "bbf55e50",
+    "-:MeshLambertMaterial": "779c25f6",
+    "crowd:MeshLambertMaterial": "6e03b00d",
     "rob:MeshLambertMaterial": "9973640e",
     "flags:MeshLambertMaterial": "c3d43254",
     "ao:MeshBasicMaterial": "a63406a8",
     "tyremarks:MeshBasicMaterial": "356f0607",
     "roadwear:MeshLambertMaterial": "9d76c6be",
-    "life:MeshLambertMaterial": "bd4336a3",
-    "lifeShadow:MeshBasicMaterial": "1e1501c3",
-    "life:MeshBasicMaterial": "c8dc7e11"
+    "life:MeshLambertMaterial": "dfa7e2be",
+    "lifeShadow:MeshBasicMaterial": "7ad437ef",
+    "life:MeshBasicMaterial": "af6e76a0"
    }
   }
  }

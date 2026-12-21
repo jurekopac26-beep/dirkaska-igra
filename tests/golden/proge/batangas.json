@@ -43,11 +43,11 @@
    }
   },
   "batangas/crash/cs": {
-   "digest": "78d90f0aa39ed87ee8abfda2",
+   "digest": "6a4c8f1b2e0b989b74e836a2",
    "lead": 4915.1,
    "car0": [
-    -323.02,
-    132.22
+    -327.4,
+    129.69
    ],
    "cover": {
     "dmg": 1,
@@ -57,35 +57,35 @@
    }
   },
   "batangas/formula/cs": {
-   "digest": "f5dbc382f1da07cd01deec29",
-   "lead": 6019.3,
+   "digest": "1ea6fbb706e339ccc9bcdca0",
+   "lead": 6023.6,
    "car0": [
-    -101.65,
-    -28.14
+    -82.73,
+    -37.07
    ],
    "cover": {
     "dmg": 1,
-    "loose": 3,
+    "loose": 7,
     "rescues": 0,
     "repairs": 1
    }
   },
   "batangas/lm/cs": {
-   "digest": "d0ca8248ccb8b2ed5c161232",
-   "lead": 5987.4,
+   "digest": "0ef08bb3ae400f0a8316b8a8",
+   "lead": 5983.3,
    "car0": [
-    -126.17,
-    -11.77
+    -155.87,
+    3.61
    ],
    "cover": {
     "dmg": 1,
-    "loose": 5,
+    "loose": 4,
     "rescues": 0,
     "repairs": 1
    }
   },
   "batangas/car/cs": {
-   "digest": "40d494591259d921e211b024",
+   "digest": "81896a9a549e73f1c365f6e4",
    "lead": 5276.8,
    "car0": [
     39.3,
@@ -153,16 +153,16 @@
  },
  "world": {
   "batangas": {
-   "meshes": 415,
-   "verts": 479316,
+   "meshes": 407,
+   "verts": 476318,
    "instances": 7786,
    "props": 53,
    "crowd": 15,
-   "world": "49ad9be6",
+   "world": "3778123c",
    "propsHash": "39305b14",
    "floor": "68505fb2/7196",
    "groups": {
-    "-:MeshLambertMaterial": "f834d049",
+    "-:MeshLambertMaterial": "1ad206fb",
     "-:MeshBasicMaterial": "6ad8f5c7",
     "roadside-orchard:MeshLambertMaterial": "927fd400",
     "batangas service roads:MeshLambertMaterial": "de62ed5d",
@@ -172,7 +172,7 @@
     "jet smoke:MeshBasicMaterial": "684b759b",
     "flags:MeshLambertMaterial": "ddfd266b",
     "ao:MeshBasicMaterial": "b3bdaf67",
-    "roadwear:MeshLambertMaterial": "10b2a42a",
+    "roadwear:MeshLambertMaterial": "4ba775ef",
     "worn:MeshLambertMaterial": "22b595e7",
     "brakeBoards:MeshLambertMaterial": "cca82653",
     "life:MeshLambertMaterial": "776f3d9b",

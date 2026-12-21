@@ -1,10 +1,10 @@
 {
  "sim": {
   "killar/race/cs": {
-   "digest": "09ea780fea9cbc33e2643e73",
+   "digest": "94fa7af8c60db6ea915937ea",
    "lead": 1899.1,
    "car0": [
-    -1172.22,
+    -1172.2,
     -1027.56
    ],
    "cover": {
@@ -43,53 +43,53 @@
    }
   },
   "killar/crash/cs": {
-   "digest": "97fb19211f5fb0a9b120e817",
+   "digest": "535ff584987b49c02c0a7e5e",
    "lead": 1899.2,
    "car0": [
-    -1200.98,
-    -1041.61
+    -1177.22,
+    -1030.26
    ],
    "cover": {
-    "dmg": 0.78,
+    "dmg": 0.84,
     "loose": 3,
     "rescues": 0,
     "repairs": 0
    }
   },
   "killar/formula/cs": {
-   "digest": "d3ccb0d6a6f58d9af6c6c2d8",
+   "digest": "78165dbf247ec91e793c380e",
    "lead": 1874,
    "car0": [
-    -1230.37,
-    -1057.8
+    -1196.68,
+    -1039
    ],
    "cover": {
-    "dmg": 0.38,
-    "loose": 2,
+    "dmg": 0.4,
+    "loose": 5,
     "rescues": 0,
     "repairs": 0
    }
   },
   "killar/lm/cs": {
-   "digest": "27d196959ca7b3b06a2be8df",
+   "digest": "6305f27dd34d3d744e4a76a2",
    "lead": 1852.3,
    "car0": [
-    -1158.36,
-    -1023.84
+    -1151.15,
+    -1019.92
    ],
    "cover": {
-    "dmg": 0.41,
+    "dmg": 0.42,
     "loose": 2,
     "rescues": 0,
     "repairs": 0
    }
   },
   "killar/car/cs": {
-   "digest": "6bc42b10e45861dcc958dafd",
+   "digest": "6376a6abb74991c1dbe9d1ac",
    "lead": 1899.2,
    "car0": [
-    -1087.27,
-    -972.87
+    -1087.25,
+    -972.86
    ],
    "cover": {
     "dmg": 0.7,
@@ -103,12 +103,12 @@
   "killar/cs": {
    "finished": 13,
    "cars": 13,
-   "winner": 127.81,
+   "winner": 127.8,
    "spins": 0,
-   "walls": 2,
+   "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "06e4af125fb81dfafb559d30"
+   "digest": "b1c0d94bf7514a0ed964e990"
   },
   "killar/cs/rain": {
    "finished": 13,
@@ -138,7 +138,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "a7b65739dc0fb7c599977160"
+   "digest": "8c8c868cd725dfc80576a681"
   },
   "killar/cs/car": {
    "finished": 13,
@@ -148,7 +148,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "f27e6b542efb01aa0caa51a1"
+   "digest": "4955dade275fc18e635bea72"
   }
  },
  "world": {

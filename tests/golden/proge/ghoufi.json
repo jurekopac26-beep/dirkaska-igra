@@ -43,11 +43,11 @@
    }
   },
   "ghoufi/crash/cs": {
-   "digest": "3d085aa0f8e1c911a11e07dd",
-   "lead": 711.4,
+   "digest": "6baa5cb44d74fe404ad26ee3",
+   "lead": 711.9,
    "car0": [
-    -341.01,
-    377.34
+    -333.24,
+    372.5
    ],
    "cover": {
     "dmg": 0.76,
@@ -57,11 +57,11 @@
    }
   },
   "ghoufi/formula/cs": {
-   "digest": "52d9a909716af62b331995ee",
+   "digest": "2c9b01d57350fb0f7c23b34e",
    "lead": 711.3,
    "car0": [
     -340.97,
-    377.27
+    377.26
    ],
    "cover": {
     "dmg": 1,
@@ -71,7 +71,7 @@
    }
   },
   "ghoufi/lm/cs": {
-   "digest": "4ab400d65dafa0e2d8e31a34",
+   "digest": "857c4994e7f9c951e63fa51f",
    "lead": 711.3,
    "car0": [
     -340.98,
@@ -85,11 +85,11 @@
    }
   },
   "ghoufi/car/cs": {
-   "digest": "6ad8ba40c107e292a7fb9cbc",
+   "digest": "f0d7134c394763f52ed326e4",
    "lead": 711.4,
    "car0": [
     -341.01,
-    377.34
+    377.35
    ],
    "cover": {
     "dmg": 0.52,
@@ -138,7 +138,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "ca871f5f0f17bbd895d88936"
+   "digest": "51ea0ec32b604924fb6fff91"
   },
   "ghoufi/cs/car": {
    "finished": 13,

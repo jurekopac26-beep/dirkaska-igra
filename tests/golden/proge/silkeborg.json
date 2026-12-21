@@ -43,25 +43,25 @@
    }
   },
   "silkeborg/crash/cs": {
-   "digest": "a5d75668d605f5a036afd357",
-   "lead": 2936.6,
+   "digest": "dec7bf06dedb338f092f2fca",
+   "lead": 2936.3,
    "car0": [
-    -114.88,
-    -67.16
+    -106.01,
+    -63.2
    ],
    "cover": {
     "dmg": 0.66,
-    "loose": 6,
+    "loose": 5,
     "rescues": 0,
     "repairs": 1
    }
   },
   "silkeborg/formula/cs": {
-   "digest": "dedb78b5aa752b84f51db582",
-   "lead": 3422.1,
+   "digest": "f3aed086508a714654b777fc",
+   "lead": 3422.9,
    "car0": [
-    -199.65,
-    19.02
+    -203.9,
+    16.08
    ],
    "cover": {
     "dmg": 1,
@@ -71,21 +71,21 @@
    }
   },
   "silkeborg/lm/cs": {
-   "digest": "157b9601331eef9d51936f46",
-   "lead": 3362.1,
+   "digest": "68b8fa9c8892fd36769c4027",
+   "lead": 3362.7,
    "car0": [
-    -229.76,
-    -29.56
+    -234.27,
+    -16.62
    ],
    "cover": {
     "dmg": 1,
-    "loose": 7,
+    "loose": 9,
     "rescues": 1,
     "repairs": 1
    }
   },
   "silkeborg/car/cs": {
-   "digest": "1b6a272b44898f39ca31c9ce",
+   "digest": "023f7b8604b2a850cfbb4f37",
    "lead": 3143,
    "car0": [
     -147.54,

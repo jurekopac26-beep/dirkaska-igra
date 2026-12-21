@@ -43,7 +43,7 @@
    }
   },
   "lombok/crash/cs": {
-   "digest": "f600e3f015f716ed2e421d73",
+   "digest": "7fe68e56f1dee2f5d3c1a87a",
    "lead": 6365.4,
    "car0": [
     344.78,
@@ -57,39 +57,39 @@
    }
   },
   "lombok/formula/cs": {
-   "digest": "da7bbb0f8e0b5189724dd38f",
+   "digest": "8758c3c199fee9dc9e41de4c",
    "lead": 7877.4,
    "car0": [
-    50.96,
-    944.66
+    13.8,
+    964.78
    ],
    "cover": {
-    "dmg": 1,
+    "dmg": 0.96,
     "loose": 6,
     "rescues": 1,
     "repairs": 1
    }
   },
   "lombok/lm/cs": {
-   "digest": "0d586c8ae50f5d2306ead037",
-   "lead": 7779.2,
+   "digest": "38e11bc9b51594bfcb9f40f1",
+   "lead": 7780.7,
    "car0": [
-    -222.06,
-    1090.63
+    -237.96,
+    1092.86
    ],
    "cover": {
-    "dmg": 0.76,
-    "loose": 3,
+    "dmg": 0.75,
+    "loose": 2,
     "rescues": 0,
     "repairs": 1
    }
   },
   "lombok/car/cs": {
-   "digest": "46558750de3f68ce0beef001",
+   "digest": "d1dba151713d4ea985872132",
    "lead": 6730.9,
    "car0": [
-    363.24,
-    182.41
+    362.4,
+    182.84
    ],
    "cover": {
     "dmg": 0.76,
@@ -153,33 +153,34 @@
  },
  "world": {
   "lombok": {
-   "meshes": 797,
-   "verts": 1131114,
-   "instances": 5473,
+   "meshes": 1271,
+   "verts": 1141333,
+   "instances": 38637,
    "props": 51,
    "crowd": 19,
-   "world": "5b61e728",
+   "world": "c8307976",
    "propsHash": "b21d4ce1",
-   "floor": "1feaa0d3/8596",
+   "floor": "c7e0ee6c/8596",
    "groups": {
-    "-:MeshLambertMaterial": "54e821ef",
+    "-:MeshLambertMaterial": "88d0c608",
     "-:MeshBasicMaterial": "36ac0d23",
-    "lombok service roads:MeshLambertMaterial": "a91d8",
+    "lombok service roads:MeshLambertMaterial": "90d4d7d4",
     "lombok dirt tracks:MeshLambertMaterial": "84b255eb",
-    "lombok sea:MeshPhongMaterial": "e0562dd5",
-    "-:MeshPhongMaterial": "a0e351b",
-    "rsFar:MeshBasicMaterial": "24a38444",
+    "lombok tussocks:MeshLambertMaterial": "25f76337",
+    "lombok sea:MeshPhongMaterial": "9d3f4fbd",
+    "-:MeshPhongMaterial": "336642e",
+    "rsFar:MeshBasicMaterial": "dc6c7bd3",
     "rob:MeshLambertMaterial": "f2beaec8",
     "crowd:MeshLambertMaterial": "5443521",
     "jet smoke:MeshBasicMaterial": "684b759b",
     "flags:MeshLambertMaterial": "3ac86444",
-    "ao:MeshBasicMaterial": "996abd27",
+    "ao:MeshBasicMaterial": "a0a38b59",
     "roadwear:MeshLambertMaterial": "2e0a12e7",
     "worn:MeshLambertMaterial": "9aafa2a6",
-    "brakeBoards:MeshLambertMaterial": "58f893ab",
-    "life:MeshLambertMaterial": "af79e71f",
-    "lifeShadow:MeshBasicMaterial": "a68f0d40",
-    "life:MeshBasicMaterial": "3423b5ed",
+    "brakeBoards:MeshLambertMaterial": "9021a0d7",
+    "life:MeshLambertMaterial": "691654da",
+    "lifeShadow:MeshBasicMaterial": "c63172f4",
+    "life:MeshBasicMaterial": "fbabd631",
     "people:MeshLambertMaterial": "5f7ed2fe",
     "umbrellas:MeshLambertMaterial": "80253bfd",
     "standSteps:MeshLambertMaterial": "6915e29c",

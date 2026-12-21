@@ -43,7 +43,7 @@
    }
   },
   "marrakesh/crash/cs": {
-   "digest": "4114e6a29cff09c870d9c456",
+   "digest": "c1c776d1864b8b2161ecf97c",
    "lead": 1930.6,
    "car0": [
     -223.63,
@@ -57,35 +57,35 @@
    }
   },
   "marrakesh/formula/cs": {
-   "digest": "27b8e5d17d6844142f88d3cd",
-   "lead": 2166.2,
+   "digest": "0827e1497968c0398ff4fae3",
+   "lead": 2176.1,
    "car0": [
-    -431.08,
-    -613.05
+    -446.3,
+    -603.63
    ],
    "cover": {
     "dmg": 1,
-    "loose": 7,
+    "loose": 4,
     "rescues": 0,
     "repairs": 0
    }
   },
   "marrakesh/lm/cs": {
-   "digest": "58d2c6b2b43c478ba7a5e9fd",
-   "lead": 2115.5,
+   "digest": "ec2c49e0da94c5786774519e",
+   "lead": 2135.8,
    "car0": [
-    -252.75,
-    -667.98
+    -231.96,
+    -689.63
    ],
    "cover": {
     "dmg": 1,
-    "loose": 7,
-    "rescues": 0,
+    "loose": 9,
+    "rescues": 1,
     "repairs": 0
    }
   },
   "marrakesh/car/cs": {
-   "digest": "52acc6decd0f7304f2271afb",
+   "digest": "949e8d44df46ba3766efa23a",
    "lead": 1941.6,
    "car0": [
     -236.65,

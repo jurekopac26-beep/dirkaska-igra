@@ -43,53 +43,53 @@
    }
   },
   "lusail/crash/cs": {
-   "digest": "352451914d1c9742bc91b48c",
+   "digest": "cdb32f784d9c0d651bed7fd3",
    "lead": 8153.7,
    "car0": [
-    102.6,
-    -538.8
+    99.02,
+    -477.73
    ],
    "cover": {
-    "dmg": 0.72,
-    "loose": 3,
+    "dmg": 1,
+    "loose": 6,
     "rescues": 0,
     "repairs": 1
    }
   },
   "lusail/formula/cs": {
-   "digest": "0e2e21153854b655c76d4f1a",
-   "lead": 10160.1,
+   "digest": "46d745c337e7bb89eb835fb4",
+   "lead": 10160.4,
    "car0": [
-    616.38,
-    -405.49
+    583.02,
+    -329.99
    ],
    "cover": {
     "dmg": 1,
-    "loose": 8,
+    "loose": 5,
     "rescues": 0,
     "repairs": 1
    }
   },
   "lusail/lm/cs": {
-   "digest": "4f66cf71219ea91f478989c0",
-   "lead": 10067.8,
+   "digest": "ccdf24f0581329ff27bfd04c",
+   "lead": 10067.5,
    "car0": [
-    609.97,
-    -387.84
+    637.52,
+    -453.7
    ],
    "cover": {
-    "dmg": 0.75,
-    "loose": 2,
+    "dmg": 1,
+    "loose": 4,
     "rescues": 0,
     "repairs": 1
    }
   },
   "lusail/car/cs": {
-   "digest": "0117ed614cfd11eac58edd60",
+   "digest": "d4f2e8c04156be1cf56333a3",
    "lead": 8535.6,
    "car0": [
-    245.28,
-    -760.73
+    246.83,
+    -762.43
    ],
    "cover": {
     "dmg": 0.77,

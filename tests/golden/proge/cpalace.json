@@ -15,7 +15,7 @@
    }
   },
   "cpalace/demo/cs": {
-   "digest": "75b7ce182921a6bc584bbd2b",
+   "digest": "19e5066241c62c98d77d2894",
    "lead": 2322.1,
    "car0": [
     -297.39,
@@ -43,7 +43,7 @@
    }
   },
   "cpalace/crash/cs": {
-   "digest": "801697faf39b374673df6724",
+   "digest": "9d5fb2b61153a828a4813e42",
    "lead": 4716.7,
    "car0": [
     -429.45,
@@ -57,35 +57,35 @@
    }
   },
   "cpalace/formula/cs": {
-   "digest": "bf6035438e33cfc05efa42a3",
-   "lead": 5668.6,
+   "digest": "5401105ebb1b71e20b5260ff",
+   "lead": 5655.1,
    "car0": [
-    -99.06,
-    -390.15
+    -78.1,
+    -387.03
    ],
    "cover": {
-    "dmg": 0.84,
-    "loose": 3,
+    "dmg": 0.69,
+    "loose": 2,
     "rescues": 0,
     "repairs": 1
    }
   },
   "cpalace/lm/cs": {
-   "digest": "a000f744c353780c687c7934",
-   "lead": 5619.7,
+   "digest": "56ccd3fb2b5e8da183bf84a0",
+   "lead": 5604.9,
    "car0": [
-    -118.89,
-    -393.71
+    -149.91,
+    -405.66
    ],
    "cover": {
-    "dmg": 0.98,
+    "dmg": 0.95,
     "loose": 3,
     "rescues": 0,
     "repairs": 1
    }
   },
   "cpalace/car/cs": {
-   "digest": "d4fcbc1adcad0d0ac2430f0b",
+   "digest": "1176d4de337cfc8ed3dc2266",
    "lead": 5123.3,
    "car0": [
     -330.51,
@@ -108,7 +108,7 @@
    "walls": 2,
    "rescues": 0,
    "nan": false,
-   "digest": "a2d2bd74afcf76c24877b141"
+   "digest": "c16a5f34cc5a328321e3a148"
   },
   "cpalace/cs/rain": {
    "finished": 13,

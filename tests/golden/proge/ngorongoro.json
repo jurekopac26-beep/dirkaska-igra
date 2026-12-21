@@ -43,11 +43,11 @@
    }
   },
   "ngorongoro/crash/cs": {
-   "digest": "96f0951dab9199f869c182e0",
+   "digest": "a00636d2f22150a5339f9f8e",
    "lead": 1862.4,
    "car0": [
-    613.46,
-    1086.58
+    610.21,
+    1082.9
    ],
    "cover": {
     "dmg": 0.75,
@@ -57,44 +57,44 @@
    }
   },
   "ngorongoro/formula/cs": {
-   "digest": "94a0492c2c457ae5e94ded45",
+   "digest": "f25ff4646013f89b405d5e0a",
    "lead": 2027.9,
    "car0": [
-    605.7,
-    1116.6
+    606.34,
+    1112.2
    ],
    "cover": {
-    "dmg": 0.62,
+    "dmg": 0.63,
     "loose": 1,
     "rescues": 1,
     "repairs": 0
    }
   },
   "ngorongoro/lm/cs": {
-   "digest": "81da8d863e94a8bdbac57791",
+   "digest": "0ecc60e39af1d1531be60c3a",
    "lead": 1990.7,
    "car0": [
-    606.83,
-    1112.16
+    606.14,
+    1109.24
    ],
    "cover": {
-    "dmg": 0.6,
+    "dmg": 0.57,
     "loose": 1,
     "rescues": 1,
     "repairs": 0
    }
   },
   "ngorongoro/car/cs": {
-   "digest": "494cfb2cb648a91172ae9dcd",
+   "digest": "67b518a7ebb7f19bb38e0681",
    "lead": 1862.6,
    "car0": [
-    556.25,
-    907.35
+    561.67,
+    964.7
    ],
    "cover": {
-    "dmg": 1,
-    "loose": 5,
-    "rescues": 0,
+    "dmg": 0.8,
+    "loose": 3,
+    "rescues": 1,
     "repairs": 0
    }
   }
@@ -104,11 +104,11 @@
    "finished": 13,
    "cars": 13,
    "winner": 89.93,
-   "spins": 1,
-   "walls": 3,
-   "rescues": 1,
+   "spins": 0,
+   "walls": 4,
+   "rescues": 0,
    "nan": false,
-   "digest": "e565d1ac4b6d0a52dd2b864f"
+   "digest": "7cb5d070495eb2c10df7b989"
   },
   "ngorongoro/cs/rain": {
    "finished": 13,
@@ -153,16 +153,16 @@
  },
  "world": {
   "ngorongoro": {
-   "meshes": 1165,
-   "verts": 977390,
-   "instances": 9836,
+   "meshes": 1148,
+   "verts": 972406,
+   "instances": 11095,
    "props": 63,
    "crowd": 77,
-   "world": "6af8a38d",
+   "world": "fba6bafa",
    "propsHash": "752dbb08",
    "floor": "cae8594e/6860",
    "groups": {
-    "-:MeshLambertMaterial": "a40a979e",
+    "-:MeshLambertMaterial": "549116e3",
     "sideRoads:MeshLambertMaterial": "d8397acd",
     "-:MeshBasicMaterial": "88683b4d",
     "ng_buffalo:MeshLambertMaterial": "f1052b04",

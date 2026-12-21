@@ -43,49 +43,49 @@
    }
   },
   "hakone/crash/cs": {
-   "digest": "773d8bfdd88752e762c4adb9",
-   "lead": 1996.9,
+   "digest": "5c7892fbbad2a2edad31174f",
+   "lead": 1989.4,
    "car0": [
-    -1642.43,
-    31.3
+    -1623.79,
+    62.59
    ],
    "cover": {
-    "dmg": 0.89,
-    "loose": 3,
+    "dmg": 1,
+    "loose": 5,
     "rescues": 0,
     "repairs": 0
    }
   },
   "hakone/formula/cs": {
-   "digest": "1162c7c41c946722abdfc7ff",
-   "lead": 2254.8,
+   "digest": "6676661c8d19e067f602c7ac",
+   "lead": 2255.1,
    "car0": [
-    -1690.65,
-    -121.74
+    -1702.93,
+    -118.76
    ],
    "cover": {
     "dmg": 1,
-    "loose": 6,
+    "loose": 5,
     "rescues": 0,
     "repairs": 0
    }
   },
   "hakone/lm/cs": {
-   "digest": "0e284987f9bf60f601de5f09",
+   "digest": "4bfc1e6a986a651136c4c803",
    "lead": 2212,
    "car0": [
-    -1641.61,
-    -66.96
+    -1636.26,
+    -80.25
    ],
    "cover": {
-    "dmg": 0.58,
-    "loose": 2,
+    "dmg": 0.55,
+    "loose": 1,
     "rescues": 0,
     "repairs": 0
    }
   },
   "hakone/car/cs": {
-   "digest": "7ea0a293cb8fa7c0bca3a0aa",
+   "digest": "148c998b270fbf660fb821d5",
    "lead": 2001.2,
    "car0": [
     -1646.32,
@@ -118,17 +118,17 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "8e46024ded5db1583a9ef62f"
+   "digest": "cc2804b277f467994e3f9faa"
   },
   "hakone/cs/formula": {
    "finished": 21,
    "cars": 21,
-   "winner": 727.16,
+   "winner": 731.7,
    "spins": 0,
-   "walls": 3,
+   "walls": 5,
    "rescues": 0,
    "nan": false,
-   "digest": "f85b5a602e15e58772ad652d"
+   "digest": "e38bc00279e124807b1e1ca5"
   },
   "hakone/cs/lm": {
    "finished": 21,
@@ -138,17 +138,17 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "f657736af10f82bec927f935"
+   "digest": "ade93b57f62259000a9a8838"
   },
   "hakone/cs/car": {
    "finished": 21,
    "cars": 21,
    "winner": 823.26,
    "spins": 0,
-   "walls": 5,
+   "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "ef27f66e0f15be7c8f0c957c"
+   "digest": "ca6959093790f6025213f5ba"
   }
  },
  "world": {

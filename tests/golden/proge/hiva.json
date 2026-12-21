@@ -43,21 +43,21 @@
    }
   },
   "hiva/crash/cs": {
-   "digest": "6e50bf1cec5a402a12381cf6",
+   "digest": "1fdc80acd1f174a9006bb3da",
    "lead": 1885.4,
    "car0": [
-    616.87,
-    -90.95
+    624.52,
+    -92.17
    ],
    "cover": {
-    "dmg": 0.93,
+    "dmg": 0.96,
     "loose": 3,
     "rescues": 0,
     "repairs": 0
    }
   },
   "hiva/formula/cs": {
-   "digest": "17ce8e6b27a64fbd7467408e",
+   "digest": "c914a5bfff0a4ffe044857eb",
    "lead": 2071.1,
    "car0": [
     471.99,
@@ -71,28 +71,28 @@
    }
   },
   "hiva/lm/cs": {
-   "digest": "111c881e56a47be550318e19",
-   "lead": 2038.8,
+   "digest": "3f47026bc48762f28c9b1820",
+   "lead": 2038.7,
    "car0": [
-    521,
-    40.01
+    512.96,
+    40.12
    ],
    "cover": {
-    "dmg": 0.71,
+    "dmg": 0.74,
     "loose": 2,
     "rescues": 0,
     "repairs": 0
    }
   },
   "hiva/car/cs": {
-   "digest": "a4eddd8a3747b96d3570721f",
-   "lead": 1886.7,
+   "digest": "5584012eead94faa69963c56",
+   "lead": 1887,
    "car0": [
-    637.7,
-    -81.04
+    639.87,
+    -79.64
    ],
    "cover": {
-    "dmg": 0.9,
+    "dmg": 0.93,
     "loose": 3,
     "rescues": 0,
     "repairs": 0
