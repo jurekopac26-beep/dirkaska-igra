@@ -11,6 +11,7 @@ Legendarni spust s prelaza Katu-Jaryk (Кату-Ярык) v Republiki Altaj v Ru
 - **Sovoznik** (kot na Ouninpohji) bere opombe za progo: vseh sedem lasnic, ovinke od ena do šest in dolžine ravnin.
 - Med vožnjo se pod uro izpišejo kraji (Prelaz Katu-Jaryk · 1.206 m, Pečine pod robom, Serpentina 1–7 z višino, Prečka nad Čulišmanom, Pečine nad dolino, Dolina Čulišmana · 684 m; pečini sta iz OpenStreetMap, 17 in 39 m od ceste), komentator pa omeni vsakega.
 - **Prelet proge**: pred spustom (ob startu iz menija, ne po »Ponovi spust«) TV kamera v 11,5 s preleti progo od starta do cilja: s planote čez rob kanjona, nad pobočjem z lasnicami in nad prečenjem v dolino, z napisi START, Prelaz Katu-Jaryk, Sedem serpentin, Prečka nad Čulišmanom in CILJ z nadmorsko višino. Tap ali katera koli tipka ga preskoči, izklopi se v Nastavitvah (Prelet proge pred startom), kot na Pikes Peaku.
+- **Poti ob cesti** (21. 12. 2026, `js/world-katu-obcestje.js`; samo slika, vožnja nespremenjena): iz OpenStreetMap je narisanih vseh sedem izogibališč ob lasnicah (razširjena bankina iz istega makadama), kolovozi z dvema kolesnicama, pešpoti k razgledišču in slapu ter oba konca nove ceste v gradnji (širok pas sveže zemlje). OpenStreetMap jim širine ne pove, zato je ocenjena po vrsti poti: izogibališče do 4,2 m, kolovoz 3 m, pešpot 1,2 m, cesta v gradnji 8 m. Drevesa in grmi na njih se ne rišejo. Test: `tests/katu-obcestje.test.js`.
 
 Okolica:
 
