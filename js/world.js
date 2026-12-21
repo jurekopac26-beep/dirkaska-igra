@@ -1464,7 +1464,7 @@ const World = (function () {
   // vsi leni svetovi (testi, ki gradijo poljubne proge: tests/browser/lib.mjs openGame; v igri ga ne kliče nič)
   function needAll() { return typeof Leno === 'undefined' ? Promise.resolve() : Leno.loadSeq(Leno.keys('svet-')); }
   function need(theme) {
-    if (!theme || EXT[theme]) return Promise.resolve();
+    if (!theme) return Promise.resolve();   // (not EXT[theme]: a pass has the passes' shared builder, js/world-prelaz.js, before its own lazy one)
     const ks = lazyKeys(theme);
     return ks.length ? Leno.loadSeq(ks) : Promise.resolve();
   }
@@ -1478,7 +1478,7 @@ const World = (function () {
     T = track; THEME = (track.def && track.def.theme) || 'lake'; CSX = THEME === 'forest' || THEME === 'italia' || THEME === 'kamp'; ROCK_SMOOTH = CSX; SEA = (track.def && track.def.sea) || null; RIVER = track.def.river || null; RW = track.def.riverW || 26; CASTLE = track.def.castle || null; buildHash();
     for (const f of SYNC) f();   // (the worlds in files of their own: the track being built, its theme, the detail tier)
     for (const k in KEEP) if (!KEEP[k].includes(THEME)) { if (k === 'NR') NR = null; else API[k] = null; }   // free the last build's grids this world does not keep (World.keep(key, theme) in the world files: tools/razdeli-proge.mjs)
-    if (!EXT[THEME] && lazyTags(THEME).length) throw new Error('World.build: the world of \'' + THEME + '\' is not loaded (World.need first)');   // (a real track's builder loads only when needed, World.need: never the default world in its place)
+    if (lazyTags(THEME).length) throw new Error('World.build: the world of \'' + THEME + '\' is not loaded (World.need first)');   // (a real track's builder loads only when needed, World.need: never the default world or the passes' shared one in its place)
     if (EXT[THEME]) { const F = API.flags; if (F) F.begin(); const o = EXT[THEME](scene, tex, opts, extAPI()); if (F) F.done(o); return finish(o, tex); }   // a world built in a file of its own (js/world-<theme>.js: World.ext[theme], with the helpers of extAPI); its flags waving in one mesh (js/world-zastave.js)
     const R = rng(4242);
     hillN = valueNoise2(77, 60);

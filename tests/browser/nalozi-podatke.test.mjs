@@ -24,7 +24,7 @@ const has = (page) => page.evaluate((D) => Object.fromEntries(Object.entries(D).
 const scripts = (page) => page.evaluate(() => [...document.scripts].map(s => s.getAttribute('src') || '').filter(s => /js\/data\//.test(s)).map(s => s.split('?')[0]));
 try {
   // 2. zagon na Jezeru: podatkov 13 prog ni; izbira proge Hiva jih naloži (samo njene) in dirka se začne
-  { const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', { track: 'jezero', quality: 'normal', detail: 'med', shadows: 1, camera: 'chase' }, phone, opts);
+  { const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', { track: 'jezero', quality: 'normal', detail: 'med', shadows: 1, camera: 'chase' }, phone, { ...opts, lazy: true });
     await page.waitForFunction(() => window.__game && window.__game.screen, null, { timeout: 180000 });
     const h0 = await has(page), s0 = await scripts(page), teme = await page.evaluate(() => NaloziPodatke.teme().length);
     T.check('zagon na Jezeru: podatki prog niso naloženi (Hiva, El Jem, Livorno, Hakone), nobena js/data/<tema>.js med skriptami', !Object.values(h0).some(Boolean) && !s0.some(s => lazy.some(l => l.href === s)) && teme === tema.length, JSON.stringify({ h0, s0, teme }));
@@ -36,7 +36,7 @@ try {
     T.check('brez napak na strani', !errors.length, errors.slice(0, 3).join(' | '));
     await ctx.close(); }
   // 3. zagon na progi s svojimi podatki (El Jem v nastavitvah): podatki naloženi pred prvo gradnjo sveta, igra se zažene
-  { const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', { track: 'eljem', quality: 'normal', detail: 'med', shadows: 1, camera: 'chase' }, phone, opts);
+  { const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', { track: 'eljem', quality: 'normal', detail: 'med', shadows: 1, camera: 'chase' }, phone, { ...opts, lazy: true });
     await page.waitForFunction(() => window.__game && window.__game.screen, null, { timeout: 180000 });
     const h = await has(page), w = await page.evaluate(() => !!(Render.world && Render.world.root) && document.getElementById('ld-msg').textContent);
     T.check('zagon na El Jemu: podatki El Jema naloženi, svet zgrajen, drugi ne', h.eljem && !h.hiva && !h.livorno && !!w, JSON.stringify({ h, w }));

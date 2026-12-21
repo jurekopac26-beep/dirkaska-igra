@@ -34,7 +34,7 @@ const ok = (c, m) => { if (!c) { fails++; console.log('FAIL ' + m); } };
   // World.need in World.needAll v js/world.js; World.build vrže napako, ko svet ni naložen
   const w = fs.readFileSync(path.join(ROOT, 'js/world.js'), 'utf8');
   ok(/return \{ build, need, needAll,/.test(w), 'js/world.js: World.need, World.needAll');
-  ok(/if \(!EXT\[THEME\] && lazyTags\(THEME\)\.length\) throw/.test(w), 'js/world.js: World.build brez naloženega sveta ne gradi splošnega sveta');
+  ok(/if \(lazyTags\(THEME\)\.length\) throw/.test(w), 'js/world.js: World.build brez naloženega sveta ne gradi splošnega sveta');
   console.log(fails ? `svet-odvisnosti: ${fails} FAIL` : `svet-odvisnosti: OK (${M.lazy.length} lenih, ${Object.keys(M.tracks).length} pravih prog)`);
   process.exit(fails ? 1 : 0);
 })().catch(e => { console.log('FAIL ' + (e && e.stack || e)); process.exit(1); });
