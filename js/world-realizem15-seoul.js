@@ -8,6 +8,11 @@
 //  - four benches by the road (nodes 14138452844, 14143393984, 14138496087, 14138496086);
 //  - the bicycle docking station (node 11155393006, capacity=12): twelve plain docks in a row, no bicycles, no words, no colours of anyone;
 //  - past the finish: a shelter (node 13948974301) and two benches (nodes 14138585850, 14138585849).
+//  - the paths for walkers within 60 m of the road (highway=footway, path, steps in SE_DATA.roads, so they follow the data when the tool
+//    writes it again): paved paths, level across their width and cut into the slope; the wooden boardwalks (OSM's bridge=boardwalk) as
+//    planks on posts with a railing on the side of the valley; the steps as steps. Where OSM has a path along the road inside the race's
+//    barriers (the walkers' way at the edge of the park road, 2.4 km), it runs right behind them, like the world's own points; it stops at
+//    the other streets, at the buildings and where it crosses the road.
 // Not drawn again (the world has them): the tower and the building at its foot, the pavilion, the bus park, the old city wall and the other
 //   walls, the bus stops, the crossings and the signals, the buildings, the other streets, and the world's own six points (three lookouts,
 //   a stone, a statue, a shelter).
@@ -16,18 +21,19 @@
 //   building the world draws (way 1554012455) stands in the middle of the deck's outline, so laid on that ground they read as a painted
 //   slope, not as level ground (a question in the PR); what OSM has inside the outline of that building (five benches, drinking water, a
 //   waste basket, two bollards, a lookout); the fitness station's third bench (node 14325223293: it falls against the wall of a building
-//   the world draws); the side paths and steps (#779); boards, guideposts and maps (words); cafes, restaurants and offices (venues);
+//   the world draws); boards, guideposts and maps (words); cafes, restaurants and offices (venues);
 //   statues, artwork and memorials (the legal filter); a bollard in the woods, a gate in the road, a water tap and four benches before the
 //   start.
 // Assumed (said in the PR): the benches are plain seats without backs, lengthwise to the road (no direction is mapped); the two benches
 //   14138496087 and 14138496086 lie inside the race's barriers and are moved out behind them, like the world's own points; the docks stand
 //   lengthwise to the road; the jump boxes (their number, size and place: OSM maps only the station's outline and kind); the colours of the
-//   flowers.
+//   flowers; the paths' widths (2 m a footway, 1.6 m a path, 1.8 m the steps, 2 m a boardwalk; OSM has a width for a few only), their pale paving,
+//   the steps' run (0.6 m) and the boardwalks' railing.
 // Data: © OpenStreetMap contributors, ODbL 1.0 (README.md, »Zasluge«).
 (function () {
   'use strict';
   if (typeof World === 'undefined' || !World.api || !World.ext || !World.ext.seoul) return;
-  const API = World.api, { box, gable, inPoly, nrGround, nrNear, rng, vary } = API;
+  const API = World.api, { box, gable, inPoly, nrDist, nrGround, nrNear, rng, vary } = API;
 
   // Metres from the tool's first point (the world's own frame), x east, z south.
   const BEDS = [   // [OSM way, outline]
@@ -46,6 +52,7 @@
   const PLY = [0.66, 0.54, 0.38], PLYT = [0.74, 0.62, 0.44], POST = [0.62, 0.16, 0.12], TILE = [0.27, 0.28, 0.3], SOIL = [0.4, 0.31, 0.22], LEAF = [0.27, 0.42, 0.2];
   const FLOWERS = [[0.86, 0.5, 0.6], [0.92, 0.88, 0.82], [0.9, 0.78, 0.3], [0.78, 0.36, 0.42]];
 
+  const PAVE = [0.5, 0.485, 0.45], KERB = [0.42, 0.41, 0.38], EARTH = [0.47, 0.41, 0.32], PLANK = [0.47, 0.385, 0.29], BEAM = [0.42, 0.31, 0.22], STEP = [0.56, 0.545, 0.51], RISER = [0.38, 0.37, 0.35];
   const len = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
   // A triangle cut at the middle of its longest side until no side is longer than `max`: a side is always halved, so neighbours (and the rim)
   // meet in the same points.
@@ -103,6 +110,62 @@
       box(g, x, y + 0.4, z, L, 0.06, 0.42, T.hd[i], WOODD, WOOD);
       for (const a of [-L / 2 + 0.18, L / 2 - 0.18]) box(g, x + T.tx[i] * a, y - 0.1, z + T.tz[i] * a, 0.07, 0.5, 0.34, T.hd[i], METAL);
     };
+
+    /* ---- the paths for walkers: paved paths, wooden boardwalks and steps, along OSM's lines ---- */
+    {
+      const NEAR = 60, RAIL = 32, DS = 2.5, GAP = 1.4;   // (m from the road: the last path drawn, the last railing; the pieces' length; the paths moved out start this far behind the barrier, past the lamps)
+      const p2 = (f) => { const r = []; for (let k = 0; k + 1 < f.length; k += 2) r.push([f[k], f[k + 1]]); return r; };
+      const isPath = (h) => /^(footway|path|steps)$/.test(h), streets = [];
+      for (const [hw, , wd, br, fl] of SE_DATA.roads) if (!isPath(hw) && br !== 2 && br !== '2' && !/pedestrian|cycleway|track|corridor/.test(hw)) {   // (the other streets: as wide as the world draws them)
+        const w = (parseFloat(wd) || (hw === 'service' ? 4 : hw === 'residential' ? 5.5 : hw === 'unclassified' ? 6 : 9)) / 2 + 0.4, q = p2(fl); for (let k = 0; k + 1 < q.length; k++) streets.push([q[k], q[k + 1], w]); }
+      const onStreet = (x, z) => streets.some(([a, b, w]) => { const vx = b[0] - a[0], vz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * vx + (z - a[1]) * vz) / (vx * vx + vz * vz || 1))); return (x - a[0] - vx * t) ** 2 + (z - a[1] - vz * t) ** 2 < w * w; });
+      const taken = new Map(); let way = 0; st.paths = 0; st.decks = 0; st.steps = 0; st.moved = 0;   // (taken: the places right behind the barrier that have a path already, and whose)
+      for (const [hw, , wd, br, fl] of SE_DATA.roads) {
+        way++; if (!isPath(hw) || br === 2 || br === '2') continue;
+        const deck = (br === 1 || br === '1') && hw !== 'steps', wood = br === 1 || br === '1', W2 = (parseFloat(wd) || (hw === 'footway' || deck ? 2 : hw === 'steps' ? 1.8 : 1.6)) / 2, src = p2(fl), P = [];
+        for (let k = 0; k + 1 < src.length; k++) { const a = src[k], b = src[k + 1], n = Math.max(1, Math.round(len(a, b) / DS)); for (let q = 0; q < n || (q === n && k === src.length - 2); q++) P.push([a[0] + (b[0] - a[0]) * q / n, a[1] + (b[1] - a[1]) * q / n]); }
+        // each point: where it stands (moved out behind the barrier where the race has its place), or null
+        const Q = P.map(([x, z], k) => {
+          const n = nrNear(x, z), i = n.i, dd = n.dd, lat = n.lat; if (i < 0) return nrDist(x, z) > NEAR ? null : { x, z, d: 99 };
+          if (dd > NEAR) return null; if (dd >= W2 + 0.5) return { x, z, d: dd };
+          const u = P[Math.max(0, k - 1)], v = P[Math.min(P.length - 1, k + 1)], l = len(u, v) || 1;
+          if (Math.abs((v[0] - u[0]) * T.tx[i] + (v[1] - u[1]) * T.tz[i]) / l < 0.75) return null;   // (it crosses the road)
+          const p = place(x, z, GAP + W2); return { x: p.x, z: p.z, d: GAP, i, sd: p.sd, m: 1 };
+        });
+        // across: the line's normal; the height: level across, on the higher edge, so that the hill does not come through
+        for (let k = 0; k < Q.length; k++) { const q = Q[k]; if (!q) continue; const u = Q[k - 1] && len([Q[k - 1].x, Q[k - 1].z], [q.x, q.z]) < 6 ? Q[k - 1] : q, v = Q[k + 1] && len([Q[k + 1].x, Q[k + 1].z], [q.x, q.z]) < 6 ? Q[k + 1] : q, l = Math.hypot(v.x - u.x, v.z - u.z) || 1;
+          q.nx = -(v.z - u.z) / l * W2; q.nz = (v.x - u.x) / l * W2; q.ga = floor(q.x + q.nx, q.z + q.nz); q.gb = floor(q.x - q.nx, q.z - q.nz); q.g = floor(q.x, q.z);
+          q.y = Math.max(q.ga, q.gb, q.g) + (deck ? 0.3 : 0.05); }
+        for (let k = 0; k + 1 < Q.length; k++) {
+          const a = Q[k], b = Q[k + 1]; if (!a || !b) continue;
+          const l = Math.hypot(b.x - a.x, b.z - a.z), mx = (a.x + b.x) / 2, mz = (a.z + b.z) / 2; if (l < 0.2 || l > 5) continue;   // (over 5 m: it jumps from one side of the road to the other)
+          if (inBld(mx, mz) || inBld(a.x, a.z) || inBld(b.x, b.z) || onStreet(mx, mz) || inRace(mx, mz) || Math.abs(a.y - b.y) > l * 1.2 && !wood && hw !== 'steps') continue;
+          if (a.m && b.m) { const key = a.sd + ':' + Math.round(((a.i + b.i) / 2) * T.ds / DS); if ((taken.get(key) || way) !== way) continue; taken.set(key, way); st.moved += l; }
+          const g = scen.get(mx, mz), A = [a.x + a.nx, a.y, a.z + a.nz], B = [a.x - a.nx, a.y, a.z - a.nz], C = [b.x - b.nx, b.y, b.z - b.nz], D = [b.x + b.nx, b.y, b.z + b.nz], mid3 = [mx, Math.min(a.y, b.y) - 1, mz];
+          const at = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, p[2] + (q[2] - p[2]) * t], low = (p, y) => [p[0], y, p[2]];
+          if (hw === 'steps') {
+            const n = Math.max(1, Math.round(l / 0.6)), up = b.y >= a.y, c = wood ? PLANK : STEP, r = wood ? BEAM : RISER;
+            for (let q = 0; q < n; q++) { const h = a.y + (b.y - a.y) * (up ? q + 1 : q) / n, h0 = a.y + (b.y - a.y) * (up ? q : q + 1) / n, e0 = low(at(A, D, q / n), h), e1 = low(at(B, C, q / n), h), e2 = low(at(B, C, (q + 1) / n), h), e3 = low(at(A, D, (q + 1) / n), h), cc = vary(c, R, 0.06);
+              g.quadUp(e0, e1, e2, e3, [cc, cc, cc, cc]); if (h - h0 > 0.02) { const [p, s] = up ? [e0, e1] : [e3, e2]; g.quadO(p, s, low(s, h0 - 0.05), low(p, h0 - 0.05), r, [mx, h - 0.5, mz]); } }
+            st.steps += l;
+          } else if (deck) {
+            const n = Math.max(1, Math.round(l / 1.25)); for (let q = 0; q < n; q++) { const cc = vary(PLANK, R, 0.16); g.quadUp(at(A, D, q / n), at(B, C, q / n), at(B, C, (q + 1) / n), at(A, D, (q + 1) / n), [cc, cc, cc, cc]); }
+            st.decks += l;
+          } else { const base = hw === 'footway' || a.m ? PAVE : EARTH, cc = vary(base, R, 0.07); g.quadUp(A, B, C, D, [cc, cc, cc, cc]); st.paths += l; }
+          // the sides: down to the ground on the side that hangs over it; the boardwalk's beam, its posts and its railing on the valley's side
+          const edge = deck || wood ? BEAM : KERB, va = a.ga + b.ga <= a.gb + b.gb;
+          for (const [p, q, gp, gq, valley] of [[A, D, a.ga, b.ga, va], [B, C, a.gb, b.gb, !va]]) {
+            const dp = deck ? 0.28 : p[1] - gp + 0.06, dq = deck ? 0.28 : q[1] - gq + 0.06; if (Math.max(dp, dq) > 0.16) g.quadO(p, q, low(q, q[1] - dq), low(p, p[1] - dp), edge, mid3);
+            if (!deck || !valley || Math.min(a.d, b.d) > RAIL) continue;
+            const gy = Math.min(gp, p[1] - 0.2) - 0.2; box(g, p[0], gy, p[2], 0.11, p[1] - gy + 1.05, 0.11, Math.atan2(q[2] - p[2], q[0] - p[0]), BEAM, null, true);
+            for (const [h, t] of [[1.05, 0.09], [0.55, 0.06]]) for (const o of [0, 1]) { const y0 = h - (o ? t : 0), e = [q[0], q[1] + y0, q[2]], f = [p[0], p[1] + y0, p[2]];
+              if (o) g.quadO(f, e, [q[0], q[1] + h, q[2]], [p[0], p[1] + h, p[2]], WOODD, mid3); else { const w = 0.05 / W2, ix = (p[0] - (p === A ? B : A)[0]) / 2 * w, iz = (p[2] - (p === A ? B : A)[2]) / 2 * w; g.quadUp([f[0] - ix, f[1], f[2] - iz], [f[0] + ix, f[1], f[2] + iz], [e[0] + ix, e[1], e[2] + iz], [e[0] - ix, e[1], e[2] - iz], [WOOD, WOOD, WOOD, WOOD]); } }
+          }
+          exclPush(mx, mz, W2 + 0.35);
+        }
+      }
+      for (const k of ['paths', 'decks', 'steps', 'moved']) st[k] = Math.round(st[k]);
+    }
 
     /* ---- the benches: a plain seat on two legs ---- */
     for (const [id, x0, z0] of BENCHES) {
