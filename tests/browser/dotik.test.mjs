@@ -1,6 +1,6 @@
 // Upravljanje na dotik (O-1-31, točka 9) on a small phone (320 x 568, both ways) and a tablet (768 x 1024, both ways), a touch screen
 // (hasTouch, isMobile), the default controls (Nastavitve · Kontrole: Gumbi):
-//   1. the menu by taps: Single race · Race · Race! from the new menu, each tapped button on the screen
+//   1. the menu by taps: Single race (straight to the tracks) · Race! from the new menu, each tapped button on the screen
 //   2. in the race (once the player drives, after the flying start): the driving buttons (left, right, brake, gas), the pause and the flag
 //      on the screen, big enough for a finger, apart from each other and from the HUD, each the topmost element at its middle (nothing over it)
 //   3. touches held on the buttons (CDP touch events, as a finger): the brake slows the car, the gas speeds it up, left and right (with the
@@ -47,7 +47,7 @@ for (const [w, h] of SIZES) {
 
   // 1. the menu by taps
   let menuOk = true, menuWhy = [];
-  for (const act of ['single', 'mode:race', 'race-single']) {
+  for (const act of ['single', 'race-single']) {
     const sel = `[data-act="${act}"] >> visible=true`;
     try {
       await page.waitForSelector(sel, { timeout: 30000 });
@@ -58,7 +58,7 @@ for (const [w, h] of SIZES) {
   }
   let raced = false;
   if (menuOk) raced = await page.waitForFunction(() => window.__game.race && window.__game.screen === 'none' && window.__game.phase === 'racing' && !document.getElementById('touch').classList.contains('ap') && !document.getElementById('touch').classList.contains('off'), null, { timeout: 240000 }).then(() => true, () => false);
-  T.check(`${tag}: the menu by taps (Single race · Race · Race!), each button on the screen; the race runs, the player drives`, menuOk && raced, menuWhy.join(' | ') || (raced ? '' : 'no race in the player\'s hands'));
+  T.check(`${tag}: the menu by taps (Single race · Race!), each button on the screen; the race runs, the player drives`, menuOk && raced, menuWhy.join(' | ') || (raced ? '' : 'no race in the player\'s hands'));
   if (!raced) { await ctx.close(); continue; }
   await gameWait(1.5);   // (the start's messages away)
 
