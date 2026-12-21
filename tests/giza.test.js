@@ -62,6 +62,24 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
     want.every(x => M.includes(x)) && /'Velika piramida': \[51\.84, 138\.5/.test(world) && /'Druga piramida': \[53\.13, 136\.4/.test(world) && /'Tretja piramida': \[51\.2, 61/.test(world),
     M.join(', '));
 }
+{
+  // the markings across the road: tools/giza/build.py on_road() writes metres after the start line, js/world-giza.js adds the start's own place
+  // back (sAt): a crossing at s metres along the line must be drawn at s. OSM has none here today, so the function runs on made-up nodes
+  // (python3 without numpy: only S0 and on_road are taken out of build.py)
+  const py = `import ast, json, sys
+src = open(sys.argv[1], encoding='utf-8').read(); g = {'J': json.loads(sys.argv[2])}
+keep = [n for n in ast.parse(src).body if (isinstance(n, ast.FunctionDef) and n.name == 'on_road') or (isinstance(n, ast.Assign) and getattr(n.targets[0], 'id', '') == 'S0')]
+exec(compile(ast.Module(keep, []), 'build.py', 'exec'), g); print(json.dumps(g['on_road']()))`;
+  const S = [100, 247, 1247, 5000], J = { ways: [[0, 3000, 0, 'service'], [3000, 9000, 0, 'primary']],
+    onRoad: [[S[0], 'crossing', 'zebra'], [S[1], 'crossing', 'uncontrolled'], [S[2], 'stop', ''], [S[3], 'crossing', 'zebra'], [6000, 'crossing', 'unknown'], [6100, 'calming', 'bump']] };
+  const r = require('child_process').spawnSync('python3', ['-I', '-c', py, path.join(ROOT, 'tools', 'giza', 'build.py'), JSON.stringify(J)], { encoding: 'utf8' });
+  const out = r.status === 0 ? JSON.parse(r.stdout) : [], at = out.map(q => T.startS + q[0]);
+  const world = fs.readFileSync(path.join(ROOT, 'js', 'world-giza.js'), 'utf8');
+  check('markings across the road: a crossing or a stop line from OSM is drawn where it stands along the road (within 2 m, the step of the centre line), not the start\'s 247 m further on',
+    out.length === 4 && at.every((s, i) => Math.abs(s - S[i]) < 2) && out.map(q => q[1]).join() === '0,0,1,0' && out[0][2] === 0 && out[3][2] === 1 &&
+    /sAt = \(d\) => clamp\(sStart \+ d,/.test(world) && /LD\.onRoad \|\| \[\]\)\.map\(\(\[d, k, x\]\) => \[sAt\(d\), k, x\]\)/.test(world),
+    r.status === 0 ? `start ${T.startS.toFixed(1)} m; ${S.join(', ')} -> ${at.map(s => s.toFixed(1)).join(', ')}` : `python3: ${r.error ? r.error.message : r.stderr}`);
+}
 
 // 2. the ways to drive it
 {

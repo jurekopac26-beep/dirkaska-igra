@@ -183,17 +183,18 @@ HEAD = """/* Giza (theme 'giza'): the scenery data for js/world-giza.js (metres,
 var GZ_DATA = """
 
 def on_road():
-    """the markings across the road, from OSM's nodes on the lap's own ways (J['onRoad']): [s, kind, x]. kind 0: a marked pedestrian crossing
+    """the markings across the road, from OSM's nodes on the lap's own ways (J['onRoad']): [d, kind, x], d in metres after
+    the start line, as js/world-giza.js reads it (J has the metres from the line's first point, S0 before the start line). kind 0: a marked pedestrian crossing
     (crossing = zebra / uncontrolled; one of unknown marking is left out), x 1 on a primary or secondary road (its stripes longer); kind 1 a
     stop sign, 2 a give-way sign: x the lane the line lies across, 1 the lap's own, -1 the oncoming one (OSM has the sign's place, not its
     direction: the junction it stands at is taken to be the nearer end of the route's way there). Speed bumps are not drawn"""
     ends = sorted(set([round(w[0]) for w in J['ways']] + [round(w[1]) for w in J['ways']])); out = []
     for s, kind, det in J['onRoad']:
         if kind == 'crossing' and det in ('zebra', 'uncontrolled'):
-            hw = next((w[3] for w in J['ways'] if w[0] <= s <= w[1]), ''); out.append([s, 0, 1 if hw in ('primary', 'secondary', 'trunk') else 0])
+            hw = next((w[3] for w in J['ways'] if w[0] <= s <= w[1]), ''); out.append([round(s - S0, 1), 0, 1 if hw in ('primary', 'secondary', 'trunk') else 0])
         elif kind in ('stop', 'give_way'):
             ahead = min([e - s for e in ends if e >= s] or [1e9]); behind = min([s - e for e in ends if e < s] or [1e9])
-            out.append([s, 1 if kind == 'stop' else 2, 1 if ahead <= behind else -1])
+            out.append([round(s - S0, 1), 1 if kind == 'stop' else 2, 1 if ahead <= behind else -1])
     return out
 
 def build_world():
