@@ -14,7 +14,7 @@
   if (typeof World === 'undefined' || !World.api) return;
   const API = World.api;
   const {
-    Chunks, GB, IChunks, NRC, RB, TAU, addShore, atS, atSf, box, clamp, cone, crH, crowdCtx, crowdFinish, crowdRun, cyl, gable,
+    Chunks, GB, IChunks, NRC, RB, TAU, addShore, atS, atSf, box, clamp, cone, crH, crowdCtx, crowdFinish, crowdRun, cyl,
     ico, inPoly, lerp, nrDem, nrDist, nrFarCut, nrGH, nrGround, nrLC, nrLCf, nrLump, nrNear, nrPrep, nrShade, nrTileGeo, nrTileOn, rng, shoreBand,
     sstep, valueNoise2, vary, waterMat, waterline
   } = API;
@@ -293,11 +293,73 @@
     const WALL = [[0.42, 0.78, 0.74], [0.96, 0.84, 0.36], [0.94, 0.62, 0.66], [0.6, 0.82, 0.46], [0.46, 0.64, 0.86], [0.96, 0.95, 0.92], [0.94, 0.62, 0.34]];
     const ROOF = [[0.62, 0.3, 0.22], [0.3, 0.5, 0.36], [0.62, 0.64, 0.64], [0.3, 0.42, 0.6]];
     const WIN = [[0.3, 0.32, 0.34], [0.42, 0.36, 0.3], [0.36, 0.44, 0.48]];
+    const FRAME = [[0.95, 0.95, 0.92], [0.9, 0.86, 0.74], [0.36, 0.5, 0.62], [0.52, 0.38, 0.27]], DOOR = [[0.44, 0.3, 0.2], [0.3, 0.44, 0.56], [0.34, 0.46, 0.36], [0.8, 0.79, 0.75]], SLAB = [0.68, 0.66, 0.62], RUST = [0.5, 0.31, 0.22];
+    // a roof of two slopes with no chimney (the town lies at 9.5 degrees north). zinc: corrugated metal, its sheets side by side from the ridge
+    // down to the eave, a shade apart, some gone to rust; else courses of tiles. The gable ends in the wall's colour, a board along the eave
+    const roof2 = (g, cx, cy, cz, L, D, h, rot, col, colEnd, zinc) => {
+      const c = Math.cos(rot), s = Math.sin(rot), P = (lx, ly, lz) => [cx + lx * c - lz * s, cy + ly, cz + lx * s + lz * c], inn = [cx, cy + h * 0.3, cz], up = 0.14;
+      for (const sd of [-1, 1]) {
+        if (zinc) {
+          const n = Math.max(3, Math.min(26, Math.round(L / 0.95)));
+          for (let k = 0; k < n; k++) {
+            const l0 = (k / n - 0.5) * L, l1 = ((k + 1) / n - 0.5) * L, q = crH(cx + k, cz + sd, 17), f = (k % 2 ? 0.93 : 1.04) * (sd > 0 ? 0.97 : 1), cc = (q < 0.09 ? RUST : col).map(v => v * f);
+            g.quadO(P(l0, up, sd * D / 2), P(l0, h + up, 0), P(l1, h + up, 0), P(l1, up, sd * D / 2), cc, inn);
+          }
+        } else {
+          const n = Math.max(3, Math.min(9, Math.round(Math.hypot(D / 2, h) / 1.0)));
+          for (let k = 0; k < n; k++) { const t0 = k / n, t1 = (k + 1) / n, f = k === 0 ? 0.86 : k % 2 ? 0.93 : 1.03; g.quadO(P(-L / 2, h * t0 + up, sd * D / 2 * (1 - t0)), P(-L / 2, h * t1 + up, sd * D / 2 * (1 - t1)), P(L / 2, h * t1 + up, sd * D / 2 * (1 - t1)), P(L / 2, h * t0 + up, sd * D / 2 * (1 - t0)), col.map(v => v * f), inn); }
+        }
+        g.quadO(P(-L / 2, 0, sd * D / 2), P(L / 2, 0, sd * D / 2), P(L / 2, up, sd * D / 2), P(-L / 2, up, sd * D / 2), col.map(v => v * 0.7), inn);   // (the eave's board)
+        g.triO(P(sd * L / 2, 0, -D / 2), P(sd * L / 2, 0, D / 2), P(sd * L / 2, h + up, 0), colEnd, inn);
+      }
+      box(g, cx, cy + h + up - 0.06, cz, L, 0.12, 0.34, rot, col.map(v => v * 0.82), null, true);   // (the ridge)
+    };
+    // is there room for a porch: behind the barrier, off the side roads and the water, not in a neighbour's house
+    const room = (x, z, bx, bz) => {
+      const n = nrNear(x, z); if ((n.i >= 0 && n.dd < 0.7) || inSR(x, z) || seaD(x, z) > -0.5) return false;
+      for (const b of LD.bld) { if (b[0] === bx && b[1] === bz) continue; const dx = x - b[0], dz = z - b[1], c = Math.cos(b[4]), s = Math.sin(b[4]); if (Math.abs(dx * c + dz * s) < b[2] / 2 + 0.2 && Math.abs(dz * c - dx * s) < b[3] / 2 + 0.2) return false; }
+      return true;
+    };
+    // a house: windows in frames bay by bay, a door toward the road, a plinth, a roof of corrugated metal or a flat concrete one; some of the
+    // smaller ones with a porch toward the road, some of two floors with a balcony. Every choice by the place's hash (R runs on as before)
     const house = (g, bx, bz, Lb, Wb, ang, y0, hh, flat, wc) => {
       box(g, bx, y0 - 0.5, bz, Lb, hh + 0.5, Wb, ang, wc, vary([0.72, 0.68, 0.62], R, 0.05), true);
-      for (let f = 1; f <= Math.round(hh / 3.1); f++) box(g, bx, y0 + f * 3.1 - 1.9, bz, Lb + 0.05, 1.0, Wb + 0.05, ang, WIN[Math.floor(crH(bx, bz, 13) * WIN.length)], null, true);   // (the rows of windows)
-      if (flat) box(g, bx, y0 + hh, bz, Lb, 0.6, Wb, ang, wc.map(v => v * 0.92), [0.7, 0.64, 0.58]);
-      else gable(g, bx, y0 + hh, bz, Lb + 0.8, Wb + 0.8, Math.min(1.6, Wb * 0.14), ang, ROOF[Math.floor(crH(bx, bz, 14) * ROOF.length)], wc);
+      const ca = Math.cos(ang), sa = Math.sin(ang), nf = Math.max(1, Math.round(hh / 3.1)), fh = hh / nf, H = (k) => crH(bx, bz, k), inn = [bx, y0 + hh / 2, bz], small = Lb * Wb < 170;
+      const fr = FRAME[Math.floor(H(18) * FRAME.length)], pane = WIN[Math.floor(H(13) * WIN.length)], dc = DOOR[Math.floor(H(19) * DOOR.length)], plinth = wc.map(v => v * 0.72);
+      // the four faces: the outward direction, the face's length and its distance from the middle; a point on one: u along, y up, o out of the wall
+      const F = [[ca, sa, Wb, Lb / 2], [-ca, -sa, Wb, Lb / 2], [-sa, ca, Lb, Wb / 2], [sa, -ca, Lb, Wb / 2]], at = (f, u, y, o) => [bx + f[0] * (f[3] + o) - f[1] * u, y, bz + f[1] * (f[3] + o) + f[0] * u];
+      const quad = (f, u, w, y, h, o, c) => g.quadO(at(f, u - w / 2, y, o), at(f, u + w / 2, y, o), at(f, u + w / 2, y + h, o), at(f, u - w / 2, y + h, o), c, inn);
+      const d0 = nrDist(bx, bz), fd = F.map(f => { const p = at(f, 0, 0, 0.1); return nrDist(p[0], p[2]); }), front = fd.indexOf(Math.min(...fd));
+      F.forEach((f, k) => {
+        if (fd[k] > d0 + 0.55 * f[3]) return;   // (the back, away from the road: never seen)
+        const n = Math.max(1, Math.floor((f[2] - 0.6) / 2.7)), bay = f[2] / n, dq = k === front ? Math.floor(H(20) * n) : -1, p0 = at(f, 0, 0, 0.3), yG = Math.max(y0, nrGround(p0[0], p0[2]));
+        quad(f, 0, f[2], y0 - 0.4, 0.95, 0.03, plinth);
+        for (let fl = 0; fl < nf; fl++) for (let q = 0; q < n; q++) {
+          const u = (q + 0.5 - n / 2) * bay, y = y0 + fl * fh;
+          if (fl === 0 && q === dq && yG - y0 < fh - 2.3) { quad(f, u, 1.24, yG, 2.24, 0.05, fr); quad(f, u, 0.96, yG + 0.04, 2.06, 0.09, dc); continue; }
+          if (!small && k !== front && H(30 + q + fl * 7) < 0.15) continue;
+          const w = Math.min(1.25, bay * 0.55); if (w < 0.5 || (fl === 0 && yG - y0 > 1.0)) continue;
+          quad(f, u, w + 0.26, y + 0.98, 1.36, 0.05, fr); quad(f, u, w, y + 1.1, 1.12, 0.09, pane);
+          if (w > 0.8) quad(f, u, 0.07, y + 1.1, 1.12, 0.12, fr);   // (the window's bar)
+        }
+        if (k !== front || !small) return;
+        const len = f[2] - 0.3, dp = 1.7, ok = [-0.5, 0, 0.5].every(t => { const p = at(f, t * len, 0, dp + 0.2); return room(p[0], p[2], bx, bz) && Math.abs(nrGround(p[0], p[2]) - y0) < 0.7; });
+        if (!ok || len < 3 || Math.abs(yG - y0) > 0.6) return;
+        const rot = Math.atan2(f[0], -f[1]), posts = Math.max(2, Math.round(len / 2.8) + 1), post = (y, h) => { for (let q = 0; q < posts; q++) { const p = at(f, (q / (posts - 1) - 0.5) * (len - 0.2), 0, dp - 0.1); box(g, p[0], y, p[2], 0.13, h, 0.13, rot, fr, null, true); } };
+        const mid = at(f, 0, 0, dp / 2), kind = H(21);
+        if (nf > 1 && kind < 0.4) {   // a balcony along the front on posts, a rail round it
+          post(y0 - 0.5, fh + 0.4); box(g, mid[0], y0 + fh - 0.12, mid[2], len, 0.16, dp, rot, SLAB, null);
+          const e = at(f, 0, 0, dp - 0.06); box(g, e[0], y0 + fh + 0.9, e[2], len, 0.08, 0.08, rot, fr, null);
+          for (let q = 0, m = Math.round(len / 0.5); q <= m; q++) quad(f, (q / m - 0.5) * (len - 0.1), 0.06, y0 + fh, 0.92, dp - 0.06, fr);
+        } else if (kind < 0.75) {   // a porch: a floor of concrete, posts, a lean-to of corrugated metal
+          const hi = Math.min(fh, 3.1) - 0.1, lo = hi - 0.42, col = ROOF[Math.floor(H(14) * ROOF.length)], m = Math.max(3, Math.round(len / 0.95)), o1 = dp + 0.25;
+          box(g, mid[0], y0 - 0.6, mid[2], len, 0.72, dp, rot, SLAB, null, true); post(y0, lo);
+          for (let q = 0; q < m; q++) { const u0 = (q / m - 0.5) * (len + 0.3), u1 = ((q + 1) / m - 0.5) * (len + 0.3), cc = (crH(bx + q, bz, 23) < 0.1 ? RUST : col).map(v => v * (q % 2 ? 0.93 : 1.04)); g.quadUp(at(f, u0, y0 + hi, 0), at(f, u1, y0 + hi, 0), at(f, u1, y0 + lo, o1), at(f, u0, y0 + lo, o1), [cc, cc, cc, cc]); }
+          quad(f, 0, len + 0.3, y0 + lo - 0.12, 0.13, o1, col.map(v => v * 0.7));
+        }
+      });
+      if (flat) { box(g, bx, y0 + hh, bz, Lb + 0.5, 0.22, Wb + 0.5, ang, SLAB, [0.7, 0.66, 0.6]); box(g, bx, y0 + hh + 0.22, bz, Lb - 0.1, 0.3, Wb - 0.1, ang, wc.map(v => v * 0.92), [0.62, 0.59, 0.54], true); }
+      else roof2(g, bx, y0 + hh, bz, Lb + 0.9, Wb + 0.9, Math.max(0.7, Math.min(1.9, Wb * 0.16)), ang, ROOF[Math.floor(H(14) * ROOF.length)], wc, true);
     };
     /* the colonial town by the bay (docs/proge/portobelo.md, »Raziskava«; OSM's kind and height): the church (kind 1) white plastered under a
        red tile roof, its bell tower at the end toward the road; the king's customs house (the one OSM gives two floors, 1630s) of pale coral
@@ -322,7 +384,7 @@
         const hh = 9.5, tw = Math.min(6.5, Wb * 0.3);
         box(g, bx, y0 - 0.6, bz, Lb, hh + 0.6, Wb, ang, LIME, LIME, true);
         box(g, bx, y0 - 0.6, bz, Lb + 0.1, 1.1, Wb + 0.1, ang, [0.7, 0.68, 0.64], null, true);   // (the grey plinth)
-        gable(g, bx, y0 + hh, bz, Lb + 0.6, Wb + 0.8, Math.min(4.5, Wb * 0.22), ang, TILE, LIME);
+        roof2(g, bx, y0 + hh, bz, Lb + 0.6, Wb + 0.8, Math.min(4.5, Wb * 0.22), ang, TILE, LIME);
         const [fx, fz] = at(toRoad * (Lb / 2 + 0.05), 0); box(g, fx, y0, fz, 0.2, 4.2, 2.6, ang, [0.4, 0.28, 0.2], null, true);   // (the door)
         const [tx, tz] = at(toRoad * (Lb / 2 - tw / 2), Wb / 2 - tw / 2 + 0.6), th = 19;   // (the bell tower on the front corner)
         box(g, tx, y0 - 0.6, tz, tw, th + 0.6, tw, ang, LIME, LIME, true);
@@ -341,7 +403,7 @@
         box(g, ox, y0 + 2.9, oz, Lb / nA * 0.36, 0.45, 0.12, ang, DARK, null, true);   // (the head of the arch, stepped in)
         box(g, ox, y0 + hh / 2 + 0.9, oz, 1.0, 1.5, 0.12, ang, [0.36, 0.3, 0.26], null, true);   // the windows above
       }
-      gable(g, bx, y0 + hh, bz, Lb + 0.8, Wb + 0.8, Math.min(3, Wb * 0.16), ang, TILE, CORAL);
+      roof2(g, bx, y0 + hh, bz, Lb + 0.8, Wb + 0.8, Math.min(3, Wb * 0.16), ang, TILE, CORAL);
     };
     const off = new GB();   // (what stands on a side road: drawn here and never shown, so that R runs on as before)
     for (const [bx, bz, Lb, Wb, ang, Hb, k0] of LD.bld) {
