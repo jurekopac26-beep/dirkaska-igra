@@ -33,6 +33,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Dodelava: Gudauri, Gruzija (`gudauri`) | biketraveler | `dodelava/gudauri` | #1259 | Ready; biketraveler od 11. 12. (prej partyslo); 14. 12. spojen `main` 3fd12e8, povezani testi zeleni; čaka golden (world) in Združevanje. |
 | Popravek rdečega `main`: `kariera-pot` (s1-cesta), `keepOut` v world-gore, reference world/perf (Matej 7570662366) | biketraveler | `popravek/rdec-main-10-12` | ob vpisu | v delu 10. 12. |
 | Zbirna meni: #1012, #1112, #954, #1086, #1122, #1048, #1169 | biketraveler | `zbirna/meni-bt-28-11` | #1194 | osnutek; veja usklajena z `main` 11. 12., čaka teste in Združevanje. |
+| Ujarrás: čim bolj kot v resnici (prehod, pokopališče, ulica; `js/world-ujarras-zeleznica.js`) | jure.kopac26 | `dodelava/ujarras-resnica` | ob vpisu | v delu 21. 12.; kartica `ujarras-prehod-7-12`; ne posega v kodo #1678 |
 | Menijski test razdeljen na tri dele (`menu`, `menu-2`, `menu-3`) | biketraveler | `test/menu-razdelitev` | #1613 | v delu 11. 12. (spoj z main) |
 | Sakhir, Bahrajn: dodelava po merilu (P1006; prelet pred startom odstranjen, 2.0) | biketraveler | `dodelava/sakhir-merilo` | #1725 | od 9. 12. |
 | Atlas s pokali na stopnjah (O-28-2), do 15. 12. | biketraveler | `kariera/atlas-izvedba` | #1572 | P905 9. 12.: korak 1 (svet po #1554, pragovi 9/20/33/46, prvenstva 5/6/7) v pregledu. Odprto: križišče krog ali T (vprašanje na #1625). |
