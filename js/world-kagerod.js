@@ -122,18 +122,44 @@
     // (the alders on its banks: kgTrees, where the canopy map has them)
   }
 
-  // LK.extra: the river, the buildings round the paddock (OSM outlines as boxes: the small ones as Skåne builds, a white limewashed render,
+  // a building by the paddock on its OSM outline (the outline is all the map has: its roof, doors and windows are Skåne's plain workshop of
+  // one storey, docs/proge/kagerod-raziskava.md, »Gradnja ob cesti«): a grey plinth, a saddle roof (low over the hall, steeper over the
+  // small ones) a little over the walls, on the long side towards the track roll-up doors and between them windows, windows alone on the other
+  // side, a door in the gable end; the hall's cladding in bays with a strip of daylight sheets under the eaves. No signs
+  function kgShed(g, x, y, z, L, W, rot, h, wc, rc, low) {
+    const hall = L * W > 700, rise = W * (hall ? 0.13 : 0.3), ev = Math.max(hall ? 5 : 2.9, h - rise * (hall ? 0.5 : 0.7)), c = Math.cos(rot), s = Math.sin(rot);
+    const at = (a, b) => [x + a * c - b * s, z + a * s + b * c], dim = (v, k) => v.map(q => q * k), GL = [0.2, 0.25, 0.31], FR = [0.9, 0.9, 0.88], DR = [0.5, 0.53, 0.56];
+    const on = (a, sd, y0, w, hh, col, t) => { const [px, pz] = at(a, sd * W / 2); box(g, px, y + y0, pz, w, hh, 2 * t, rot, col, col); };   // (a plate t proud of the long wall)
+    box(g, x, low - 0.6, z, L + 0.16, y + 0.95 - low, W + 0.16, rot, [0.52, 0.52, 0.5], [0.52, 0.52, 0.5], true);   // (the plinth, down to the lowest corner of the ground)
+    box(g, x, y, z, L, ev, W, rot, wc, null, true); gable(g, x, y + ev, z, L + 0.7, W + 0.9, rise, rot, rc, wc);
+    const f = [1, -1].map(sd => { const [px, pz] = at(0, sd * (W / 2 + 3)); return nrDist(px, pz); }), face = f[0] <= f[1] ? 1 : -1, bay = hall ? 5.5 : 4.1, n = Math.max(2, Math.round((L - 1) / bay)), b0 = (L - 1) / n;
+    for (const sd of [-1, 1]) {
+      on(0, sd, ev - 0.16, L + 0.5, 0.16, dim(wc, 0.55), 0.3);   // (the eave's gutter)
+      if (hall) { on(0, sd, ev - 1.35, L - 1.2, 0.8, [0.7, 0.78, 0.8], 0.05); for (let k = 0; k <= n; k++) on(-L / 2 + 0.5 + k * b0, sd, 0.35, 0.22, ev - 0.5, dim(wc, 0.8), 0.08); }
+      for (let k = 0; k < n; k++) {
+        const a = -L / 2 + 0.5 + (k + 0.5) * b0, [qx, qz] = at(a, sd * (W / 2 + 0.4)), gy = nrGround(qx, qz) - y; if (gy > 0.9) continue;   // (the ground outside this bay, from the floor: none where the bank stands against the wall)
+        if (sd === face && k % 3 === 1) { const dw = Math.min(b0 - 0.7, 3.8), dt = Math.min(ev - (hall ? 1.7 : 0.45), 3.9), d0 = Math.min(0.05, gy), dh = dt - d0; on(a, sd, d0, dw + 0.3, dh + 0.15, dim(wc, 0.62), 0.07); for (let q = 0; q < 4; q++) on(a, sd, d0 + q * dh / 4, dw, dh / 4 - 0.06, dim(DR, q % 2 ? 1 : 1.12), 0.12); }
+        else { const ww = hall ? 2.2 : 1.3, wh = 1.15; on(a, sd, 1.25, ww + 0.24, wh + 0.24, FR, 0.05); on(a, sd, 1.37, ww, wh, GL, 0.09); on(a, sd, 1.37, 0.09, wh, FR, 0.12); }
+      }
+    }
+    for (const e of [-1, 1]) { const [px, pz] = at(e * L / 2, -W * 0.18); box(g, px, y + 0.05, pz, 0.16, 2.15, 1.05, rot, dim(DR, 0.7), dim(DR, 0.7)); }
+  }
+
+  // LK.extra: the river, the buildings round the paddock (OSM outlines: the small ones as Skåne builds, a white limewashed render,
   // yellow or red brick, not the Falu-red boards of the north (docs/proge/kagerod-raziskava.md, »Gradnja ob cesti«); grey cladding on the
   // big halls; black, grey or red-tiled roofs); before the crowds and the trees, which keep clear of them
   function kgExtra(o) {
     const { scen, exclPush, CR } = o, sk = API.T.def.sk || {}, R = rng(5623), st = { river: 0, culverts: 0, alders: 0, buildings: 0 };
     kgRiver(o, st);
     const b6 = sk.bld || [], WALL = [[0.92, 0.91, 0.87], [0.84, 0.72, 0.44], [0.62, 0.3, 0.22], [0.7, 0.71, 0.72]], ROOF = [[0.17, 0.17, 0.19], [0.32, 0.33, 0.35], [0.55, 0.22, 0.15]];
+    let wc1 = null, rc1 = null;
     for (let k = 0; k < b6.length; k += 6) {
       const [x, z, L, W, deg, h] = b6.slice(k, k + 6), rot = deg * Math.PI / 180, c = Math.cos(rot), s = Math.sin(rot);
-      let y = 1e9; for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) y = Math.min(y, nrGround(x + (a * L * c - b * W * s) / 2, z + (a * L * s + b * W * c) / 2));
-      const wc = h > 6 ? WALL[3] : WALL[Math.floor(R() * 3)], rc0 = ROOF[h > 6 ? 1 : Math.floor(R() * 3)], rc = KGS === 'winter' ? [0.93, 0.94, 0.97] : rc0;   // (in winter: snow on the roofs)
-      box(scen.get(x, z), x, y - 0.4, z, L, h + 0.4, W, rot, wc, rc, true);
+      let low = 1e9, top = -1e9; for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const q = nrGround(x + (a * L * c - b * W * s) / 2, z + (a * L * s + b * W * c) / 2); low = Math.min(low, q); top = Math.max(top, q); }
+      const y = low + (top - low) * 0.6;   // (the floor on sloping ground: cut into it above, on its plinth below)
+      const wing = k > 0 && Math.hypot(x - b6[k - 6], z - b6[k - 5]) < b6[k - 4] / 2;   // (the short wing of the L before it: its walls and roof)
+      const wc = wing ? wc1 : h > 6 ? WALL[3] : WALL[Math.floor(R() * 3)], rc0 = wing ? rc1 : ROOF[h > 6 ? 1 : Math.floor(R() * 3)]; wc1 = wc; rc1 = rc0; const rc = KGS === 'winter' ? [0.93, 0.94, 0.97] : rc0;   // (in winter: snow on the roofs)
+      kgShed(scen.get(x, z), x, y, z, L, W, rot, h, wc, rc, low);
       exclPush(x, z, Math.hypot(L, W) / 2 + 2); CR.avoid(x, z, Math.hypot(L, W) / 2 + 1); st.buildings++;
     }
     // the farms and houses 60-470 m out, where they stand (sk.farm: OSM outlines, an L- or U-shaped farm in its wings round the yard), in
@@ -333,6 +359,17 @@
   }
 
   World.keep('NR', 'kagerod');   // (its grids kept between its builds; World.build frees the others')
+  // the soft shade at the foot of the walls (js/world.js aoWorld, added after this build): its picture is uploaded upside down (flipY), so the
+  // dark edge lies out on the grass and the foot is clear. Turned round here on this track's own strips, once, before the first frame (not
+  // on the shared picture; nothing to do once that is put right)
+  function kgFoot(out) {
+    const d = out.dyn, e0 = d.ext; let done = false;
+    d.ext = (t, car, cam, race) => {
+      if (!done) { done = true; out.root.traverse(m => { if (m.name !== 'ao' || !m.material.map || !m.material.map.flipY) return; const u = m.geometry.attributes.uv; for (let k = 1; k < u.array.length; k += 2) u.array[k] = 1 - u.array[k]; u.needsUpdate = true; }); }
+      if (e0) e0(t, car, cam, race);
+    };
+  }
+
   World.ext.kagerod = (scene, tex, opts) => {
     KGS = opts && opts.season === 'winter' ? 'winter' : 'summer';
     kgSeason(API.rbLook.kagerod, KGS === 'winter');
@@ -343,6 +380,7 @@
       out.root.traverse(o => { if (!o.userData.stranska) return; sm = sm || o.material.clone(); sm.map = tex.makadam; o.material = sm; const c = o.geometry.attributes.color, a = c.array; for (let k = 0; k < a.length; k++) a[k] *= 0.6; c.needsUpdate = true; });
       out.season = KGS; out.paintFor = (s) => (s === 'winter' ? 'winter' : 'summer');   // (built again when the winter comes or goes: render.js worldStale)
       if (KGS === 'winter') kgWinterAfter(out, tex);
+      kgFoot(out);
     }
     return out;
   };

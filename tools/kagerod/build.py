@@ -139,8 +139,11 @@ def scenery():
     river = [round(v * 2) / 2 for v in riv]
     # the buildings by the circuit (OSM, within 60 m): [x, z, length, width, angle (deg), height]; not where the game's pit lane runs
     bld = []
+    # (way 1489083264 is an L, its rectangle in the JSON 40 % too big: the long wing, and the short one run in under the long one's ridge)
+    WINGS = {(-245.4, -199.5): [-246.5, -196.3, 30.3, 11.0, 34, 5.5, -251.9, -207.6, 12.5, 8.8, -55, 5.4]}
     for b in J['bld']:
         x, z, l, w, ang, hgt, kind, s, d = b
+        if (x, z) in WINGS: bld += WINGS[(x, z)]; continue
         if -175 < (s if s < LEN - 200 else s - LEN) < 310 and 0 < d < 14 + 6 + math.hypot(l, w) / 2: continue   # (in the way of the pit lane: the game's lane is wider than the real one)
         hh = 7.5 if l * w > 500 else 5.5 if l * w > 100 else 3.2
         bld += [round(x, 1), round(z, 1), round(l, 1), round(w, 1), round(math.degrees(ang)), hh]
