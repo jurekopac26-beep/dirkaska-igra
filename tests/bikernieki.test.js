@@ -132,7 +132,7 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
   for (const L of [D.FENCES, D.WALLS, D.ROWS]) for (const W of L) for (let q = 1; q + 1 < W.length; q += 2) if (near(W[q], W[q + 1]).off > 65) far++;
   for (const W of D.FENCES) for (let q = 1; q + 3 < W.length; q += 2) { const n = Math.max(1, Math.ceil(Math.hypot(W[q + 2] - W[q], W[q + 3] - W[q + 1]))); for (let t = 0; t <= n; t++) if (onRoad(W[q] + (W[q + 2] - W[q]) * t / n, W[q + 1] + (W[q + 3] - W[q + 1]) * t / n)) road++; }
   const code = src.replace(/\/\/.*$/gm, ''), iP = html.indexOf('js/world-bikernieki-poti.js'), iO = html.indexOf('js/world-bikernieki-ograje.js'), iD = html.indexOf('js/world-bikernieki-dan.js');
-  check('fences: over 7 km of OSM fences within ~62 m, open on the other raceways; 8 walls, 11 tree rows, the small things; the forest's draws untouched; loaded after the paths',
+  check('fences: over 7 km of OSM fences within ~62 m, open on the other raceways; 8 walls, 11 tree rows, the small things; draws of the forest untouched; loaded after the paths',
     sum(D.FENCES) > 7000 && ok(D.FENCES, 2) && D.WALLS.length === 8 && ok(D.WALLS, 3) && D.ROWS.length === 11 && ok(D.ROWS, 1) && !far && !road &&
     D.TREES.length === 10 && D.LAMPS.length === 4 && D.HYDR.length === 4 && D.CABS.length === 4 && D.ROOFS.length === 2 && D.BOX.length === 1 &&
     !/exclPush|\.avoid/.test(code) && iP > 0 && iO > iP && iD > iO,
