@@ -591,6 +591,18 @@ Najboljše čase si lahko izmenjaš s prijatelji brez strežnika in brez računa
 
 Lestvica sprejme do 40 prijateljev; prostor naredi tisti, od katerega povezave ni bilo najdlje. Ključ za podpis nastane ob prvem pošiljanju in je del profila: izvoz in uvoz profila (Nastavitve) ga preneseta na drug telefon, kjer si za prijatelje isti igralec. Lestvica potrebuje brskalnik s spletno kriptografijo in stiskanjem (`crypto.subtle`, `CompressionStream`); drugje gumba *Friends* ni.
 
+## Svetovna lestvica
+
+Najboljši časi kronometrov in kvalifikacijskih letečih krogov (brez tekmecev) na pravih progah vseh igralcev na enem strežniku (načrt in pravila: `docs/svetovna-lestvica.md`; strežnik `streznik/svetovna-lestvica/`, logika igre `js/svet.js`). Dokler igra ne pozna naslova strežnika (`Svet.CFG.url`), je vse skrito in igra ničesar ne pošlje.
+
+**Pridružitev:** v Nastavitvah (razdelek **Svetovna lestvica**) ali v zavihku *World* pogleda *Friends* na izbiri proge: soglasje (vzdevek, časi in posnetki voženj gredo na strežnik v EU), nato vzdevek (filter na strežniku; neprimeren je skrit do pregleda). Brez pridružitve igra ničesar ne pošlje, lestvico pa lahko gledaš.
+
+**Kje so časi:** na izbiri proge zavihek *World* ob *Friends* (prvih 5, ležeče 6, tvoja vrstica zlata in »#3 of 8«; značka mesta ob najboljšem času); na **Lestvici** pri vsaki progi razdelek **Svet** (prvih 100, tvoja vrstica; ob tujem vozniku **Duh** prenese njegovo vožnjo in začne vožnjo proti njemu, **Skrij** ga skrije samo na tej napravi, **Pokaži skrite voznike** jih vrne, **Prijavi** prijavi vzdevek; pokonci brez stolpcev Avto in Zaostanek); na rezultatih vrstica »Svet: #3 od 8 (čaka na preverjanje)«.
+
+**Pošiljanje:** po novem najboljšem času kronometra ali kvalifikacijskega kroga igra pošlje podpisan zapis vožnje (vnos, čas, avto, pogoji). Brez povezave ali ob napaki strežnika čas počaka v vrsti (`tdgp-sl-vrsta`, ponovni poskus od 1 minute do 1 ure; ob odprtju menija, dogodku `online` in po vožnji); zadnje lestvice so v `tdgp-sl-cache` z napisom »stanje ob …«. Med dirko igra na strežnik ne čaka.
+
+**Nastavitve:** sodelovanje (*Izstopi*), vzdevek, id igralca, časi v vrsti, **Izbriši moje podatke na svetovni lestvici** (vse na strežniku in v igri) in povezava na pravilnik o zasebnosti (`zasebnost.html`, v angleščini `privacy.html`; brez skript, upravljavec in kontakt dopolni skrbnik pred objavo).
+
 ## Igralni plošček
 
 Igro lahko igraš z igralnim ploščkom (Xbox, PlayStation ali drug plošček s standardno razporeditvijo), ki ga povežeš s telefonom ali računalnikom (Bluetooth ali kabel). Ob prvem pritisku se pokaže kratko navodilo, gumbi na zaslonu pa se skrijejo (ko se dotakneš zaslona, se vrnejo).
@@ -710,7 +722,7 @@ Vsak avto ima svoj motor, sestavljen iz vžigov njegovih valjev: štirivaljnik L
 
 ## Vozni park
 
-V igri je **54 vozil** v desetih kategorijah, od karta s 30 KM do pošastnega tovornjaka s 1496 KM. Vsa so izmišljena: imena, oblike in napisi ne posnemajo nobene prave znamke. Vsako ima svoj 3D model, svoje vozne lastnosti (Moč, Oprijem, Lahkost, Drift), svoj zvok motorja (od dvovaljnika in dvotaktnega motorja karta do V12, rotacijskega motorja, hibrida, elektromotorja in turbo dizla tovornjaka) in se ob trkih razbija po delih (glej **Razpadanje vozil**).
+V igri je **57 vozil** v desetih kategorijah, od karta s 30 KM do pošastnega tovornjaka s 1496 KM. Vsa so izmišljena: imena, oblike in napisi ne posnemajo nobene prave znamke. Vsako ima svoj 3D model, svoje vozne lastnosti (Moč, Oprijem, Lahkost, Drift), svoj zvok motorja (od dvovaljnika in dvotaktnega motorja karta do V12, rotacijskega motorja, hibrida, elektromotorja in turbo dizla tovornjaka) in se ob trkih razbija po delih (glej **Razpadanje vozil**).
 
 - **Izbira:** na vrhu zaslona za izbiro avta sta vrstici s kategorijami in z vozili izbrane kategorije (v karieri s ceno ali kljukico, če je vozilo že tvoje). ◀ ▶ listata po vozilih kategorije (pod imenom vozila piše npr. »Mali avti · 3/7«). Na igralnem plošku LB / RB listata po vozilih, X / Y pa po kategorijah. Enak vrstni red (in X / Y) velja pri izbiri avta za prvenstvo in v sobi dirke s prijatelji, v garaži kariere pa so vozila po kategorijah v istem vrstnem redu. V novem meniju na koraku s progo tap na avto (v 3D, z vetrom okoli njega; nad njim majhen napis z imenom modela) odpre garažo, njena puščica nazaj (in *IZBERI PROGO*) te vrne naravnost na isto progo, z avtom iz garaže, če je tvoj. Slika proge s kamero 1 je zemljevid poti od zgoraj (opis menija je v `README.md`, »Nov meni«). **Tap na avto** na vrtljivi plošči (pod njim piše »Tapni avto za garažo«) odpre garažo (`garaza.html`) s tem avtom v izbrani barvi; njena puščica nazaj te vrne na izbiro avta na isti avto, **Nazaj** pa potem tja, od koder si izbiro odprl (opis garaže je v `README.md`).
 - **Tekmeci:** z novimi vozili (razen SOKOL R in PANTER 6) vozijo vsi tekmeci isti model kot ti, vsak v svoji barvi in s svojo številko, tako kot s formulo in prototipom. Tovornjakov, limuzin in pošastnih tovornjakov je na progi manj, ker so veliki: TITAN in PREDSEDNIK največ 9, GOLJAT 7, KAMEN PUŠČAVA 5, TITAN CISTERNA 5 (polje samo iz tovornjakov s cisterno, brez dopolnitve), ZRCALNI VLAK 3 (samo vlaki, brez dopolnitve). Polje je vseeno polno (21 tekmecev, v Nürburgu 99): ta vozila so enakomerno razporejena po štartni vrsti (prvo na prvem mestu), ostala mesta zapolnijo počasnejši navadni avti s skoraj enakim tempom (krog na Nürburgu, Bathurstu in Spa): s TITAN-om in KAMNOM KOLIBRI in MIŠKA, z GOLJATOM BLISK 30 in KOLIBRI, s PREDSEDNIKOM BLISK 30, SKAKAČ 1600 in KOLIBRI (`fill` v opisu vozila; brez njega bi bilo polje manjše). S SOKOL R, PANTER 6 in starejšimi cestnimi avti dirkaš kot doslej proti KAZE RS, VORTEX 4WD, PICO TURBO in STREGA MR.
@@ -771,6 +783,9 @@ V igri je **54 vozil** v desetih kategorijah, od karta s 30 KM do pošastnega to
 | **BURJA R7** | 4WD | 394 KM | 1150 kg | 400.000 kovančkov | Relijski dirkač iz 80-ih, ogromno moči, rojen za drift. |
 | **ZMAJ 85** | 4WD | 476 KM | 1090 kg | 1.200.000 kovančkov | Relijska pošast skupine B iz leta 1985: kratka medosna razdalja in ogromna krila. |
 | **GAMS RH** | 4WD | 449 KM | 1260 kg | 1.000.000 kovančkov | Sodoben relijski hibrid: veliko krilo, odprtine na blatnikih, zračnik na strehi. Hibrid ga potiska iz ovinkov; na makadamu je najboljši v igri. |
+| **ZLATICA 90** | 4WD | 374 KM | 1200 kg | 500.000 kovančkov | Oglat relijski hečbek s petimi vrati z začetka 90-ih: najkrajši in najbolj okreten reli avto, na ravnini pa najpočasnejši. |
+| **SKOBEC 98** | 4WD | 347 KM | 1230 kg | 600.000 kovančkov | Relijska limuzina s štirimi vrati s konca 90-ih: ozki poševni žarometi, široka rešetka na pokrovu motorja in krilo na dveh nogah s trikotnima ploščama. Najmirnejši pri veliki hitrosti in za ZMAJEM 85 najhitrejši na ravnini, pospešuje pa počasneje. |
+| **MRMOT 02** | 4WD | 415 KM | 1240 kg | 650.000 kovančkov | Kompaktna relijska limuzina s štirimi vrati z začetka 2000-ih: nizek bokser, zajemalka na pokrovu motorja in visoko krilo. Najbolj uravnotežen reli avto; za GAMS RH najhitreje pospešuje. |
 
 ### Terenski
 
