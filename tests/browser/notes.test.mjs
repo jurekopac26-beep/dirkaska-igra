@@ -4,7 +4,7 @@
 // the police (POLICIJA, no total), the police's checkpoint, a time trial, Pikes Peak (its own class row), the driving school): high in the
 // top row (upright under the clock; the duel's and the police's lower, under the gap line and the panel under the clock's line), over nothing (also the column under the map: the pit stop's bar, the start's reaction, the big message, the splits, the toast; the pills at the left and in a race BOKSI, on its side under the clock, or in its place BOJ ZA MESTO out of the pits;
 // the pause and rescue buttons; the controls), measured once the HUD's face (ApexMenu) is loaded; (b) in a race:
-// Harju's and Montréal's chicanes blue with their own glyphs (upright), a red arrow before a slow corner; with the column under the map full (laid out by game.js hudCol: the
+// Montréal's chicanes blue with their own glyphs (upright), a red arrow before a slow corner; with the column under the map full (laid out by game.js hudCol: the
 // reaction, START!, the team radio, the toast) the sign over none of it, nor over the buttons and the controls; on Pikes Peak in a time
 // trial the same sign (its own pill is gone).
 //   node tests/browser/notes.test.mjs
@@ -101,9 +101,9 @@ try {
     const top = (o) => o.top <= (land ? 10 : o.pol ? 200 : 100);
     const txt = (o) => `${o.kind} '${o.cls}' ${o.key} top ${o.top}`;
 
-    // (Medvode's roundabout sign, checked here before: Medvode deleted 20. 12. 2026, no other track has a roundabout; the full column on Harju)
-    T.check(`${tag} harju: racing`, await go('harju') === 'racing');
+    // (the roundabout's sign went with Medvode, removed 20. 12. 2026; the bale chicane's with Harju, removed 22. 12. 2026)
     let a;
+    T.check(`${tag} montreal: racing`, await go('montreal') === 'racing');
 
     // the column under the map full in a race (hudCol lays it out: the reaction, START!, the team radio, the toast) and the sign shown: over
     // none of it, nor over the buttons (pause, rescue), the top left's rows or the controls
@@ -113,7 +113,7 @@ try {
       const R = $('h-react'); R.firstElementChild.textContent = 'REAKCIJA'; R.lastElementChild.textContent = '0,23 s'; R.className = 'show good';
       g.msg('START!', 'gold', 60); g.toast('Sedaj lahko spustiš plin, vse bo naredil sam.', 60000);
       const r = $('h-teamradio'); r.lastElementChild.textContent = 'Dober postanek. Si 5., G. Moretti je 12,3 s pred tabo.'; r.classList.add('on');
-      const T = g.race.track; g.noteAt((((T.startS + 540) % T.len) + T.len) % T.len, 15);   // (Harju: before the first bale chicane, its sign)
+      const T = g.race.track; g.noteAt((((T.startS + 1392) % T.len) + T.len) % T.len, 40);   // (Montréal: before its chicane, its sign)
       for (const id of ['h-note', 'h-react', 'h-msg', 'h-teamradio', 'toast']) $(id).style.transition = $(id).style.animation = 'none';
       for (let k = 0; k < 4; k++) await raf();
       const box = (e) => { if (!e) return null; for (let x = e; x; x = x.parentElement) { const c = getComputedStyle(x); if (c.display === 'none' || c.visibility === 'hidden' || +c.opacity <= 0.05) return null; } const b = e.getBoundingClientRect(); return b.width && b.height ? b : null; };
@@ -125,13 +125,9 @@ try {
       for (const id of ['h-note', 'h-react', 'h-msg', 'h-teamradio', 'toast']) $(id).style.transition = $(id).style.animation = '';
       g.noteAt(null); return out;
     });
-    T.check(`${tag} harju: the column under the map full (the reaction, START!, the radio, the toast): the sign over none of it, nor over the buttons and the controls`,
+    T.check(`${tag} montreal: the column under the map full (the reaction, START!, the radio, the toast): the sign over none of it, nor over the buttons and the controls`,
       !!full.note && !full.hits.length && full.shown.includes('h-react') && full.shown.includes('h-msg') && full.shown.includes('btn-pause') && full.shown.includes('c-gas'), JSON.stringify(full));
 
-    a = await at(540, 15);
-    T.check(`${tag} harju: before the first bale chicane (it had no sign) the blue sign, the chicane's glyph first right`, a.cls === 'show blue' && a.kind === 'chic' && a.d === P_CR && top(a), txt(a));
-
-    T.check(`${tag} montreal: racing`, await go('montreal') === 'racing');
     a = await at(1392, 40);
     T.check(`${tag} montreal: before the chicane (turns 3-4) the blue sign, first left`, a.cls === 'show blue' && a.kind === 'chic' && a.d === P_CL && top(a), txt(a));
     const s3 = await page.evaluate(() => { const T = window.__game.race.track, g = T.hudSigns().find(x => x.kind === 'corner' && x.sev === 3 && T.signAt(x.s0 - 20, 15) === x); return g ? g.s0 - 20 : null; });

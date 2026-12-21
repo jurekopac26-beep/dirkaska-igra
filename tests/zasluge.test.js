@@ -27,7 +27,7 @@ const { pathToFileURL } = require('url');
   const zam = Z.frozenLines(readme);
   assert.ok(zam.length >= 4, 'blok zamrznjenih prog v README (Vršič, Zürich)');
   for (const l of zam) assert.ok(!seen.has(l), `vrstica zamrznjene proge je tudi v docs/zasluge/${seen.get(l)}: ${l.slice(0, 80)}`);
-  assert.ok(list.length + zam.length >= 364, 'vse vrstice »Zasluge«');
+  assert.ok(list.length + zam.length >= 363, 'vse vrstice »Zasluge«');
   assert.strictEqual(Z.build(readme, list), readme, 'README.md »Zasluge« ni enak docs/zasluge: poženi node tools/zasluge.mjs');
   assert.strictEqual(Z.build(Z.build(readme, list), list), readme, 'sestavljanje je idempotentno');
   assert.ok(Z.run(ROOT, true).ok);

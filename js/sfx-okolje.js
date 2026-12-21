@@ -74,7 +74,6 @@
   const BELLS = {
     livorno: [[730, -1, 26], [1230, 1, 26], [3230, 1, 56], [4210, 1, 558], [6730, 1, 19], [17070, 1, 15], [17330, 1, 49], [17890, 1, 440]],   // (Livorno, Montenero, Antignano)
     nring: [[20380, 1, 236]],   // (Nürburg)
-    harju: [[50, 1, 239], [1430, 1, 452]],   // (Jyväskylä)
     chapman: [[-466, 1, 385]],   // (Hout Bay; the start moved 326 m up the road)
     chamarel: [[-150, 1, 591], [3670, -1, 26]],   // (Case Noyale by the coast, the village church of Chamarel by the junction)
     vaoala: [[715, -1, 76], [863, 1, 51]],   // (the two churches of Vaoala by the road)

@@ -4,9 +4,9 @@
 // words), the English the voice says (Core.codrvSay) and the captions in both languages with every note of the call, short enough for a
 // phone (Core.codrvCap: one line, a long one two), the road's own crests from its heights (none on a flat road; a crest, a jump, a big jump
 // as the hump grows: Rio do Rastro), a stage's own notes (def.notes: only in
-// the co-driver's words; Harju), the caution (a crest read with the bend behind it, a jump with a change of surface before a hairpin; Pikes
+// the co-driver's words; Katu-Jaryk), the caution (a crest read with the bend behind it, a jump with a change of surface before a hairpin; Pikes
 // Peak) and the time to work the notes out (all on roads that stay: one track a country, docs/proge-po-drzavah.md).
-// The rally stages' words: rally.test.js, katu.test.js; the HUD: browser/sovoznik.test.mjs.
+// A gravel descent's words: katu.test.js; the HUD: browser/sovoznik.test.mjs.
 //   node tests/sovoznik.test.js
 'use strict';
 const { loadCore } = require('./lib/core.js');
@@ -18,7 +18,7 @@ const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? '
 // 1. the roads: the 15 of the plan (Pikes Peak twice: tarmac and gravel) but those since moved to the test tracks (one track a country,
 // the user's choices of 5 and 6. 11. 2026: Vršič #394, Mount Buller and Sani #379; frozen until deleted), a new road on its own; no test
 // track, no road of the USA but Pikes Peak
-const PLAN = ['tianmen', 'rastro', 'vrsic', 'caracoles', 'chapman', 'harju', 'katu', 'pikes', 'pikesg'];   // (the plan's frozen roads, removed 20. 12. 2026, left out)
+const PLAN = ['tianmen', 'rastro', 'vrsic', 'caracoles', 'chapman', 'katu', 'pikes', 'pikesg'];   // (the plan's frozen roads, removed 20. 12. 2026, and Harju, 22. 12. 2026, left out)
 const ROADS = PLAN.filter(id => { const d = C.TRACKS.find(x => x.id === id); return d && !d.test; });
 const roads = C.TRACKS.filter(d => C.codrvRoad(d));
 {
@@ -104,15 +104,15 @@ check('time: the notes of a road worked out in under 60 ms (once at the start of
 
 // 6. (the roundabouts' checks went with Medvode, the only track with def.rings, removed 20. 12. 2026)
 
-// 7. a stage's own notes (def.notes, Harju: its chicanes): a note over its first hairpin in the co-driver's words read in its place (a
+// 7. a stage's own notes (def.notes): a note over its first hairpin in the co-driver's words read in its place (a
 // digit as a grade); one with a word he does not have or that is no note's start: not read, the hairpin stays
 {
-  const def = C.TRACKS.find(d => d.id === 'harju'), T = new C.Track(def), N0 = T.paceNotes(), d0 = T.startS;
+  const def = C.TRACKS.find(d => d.id === 'caracoles'), T = new C.Track(def), N0 = T.paceNotes(), d0 = T.startS;
   const hp = N0.find(c => c.toks[0] === 'hairpin' && notesOf(c.toks) === 1), a = Math.round(hp.s - d0) - 2, b = Math.round(hp.e - d0) + 2;
-  const run = (t) => new C.Track(Object.assign({}, def, { notes: def.notes.concat([[a, b, t]]) })).paceNotes(), at = (N) => N.find(c => Math.abs(c.s - hp.s) < 10);
+  const run = (t) => new C.Track(Object.assign({}, def, { notes: (def.notes || []).concat([[a, b, t]]) })).paceNotes(), at = (N) => N.find(c => Math.abs(c.s - hp.s) < 10);
   const same = ['narrow bit', 'and L 3', 'caution jump'].filter(t => JSON.stringify(run(t).map(c => c.toks)) === JSON.stringify(N0.map(c => c.toks)));
   const read = [['L 3', ['L', 3]], ['square R', ['square', 'R']], ['flat L long', ['flat', 'L', 'long']]].map(([t, w]) => { const x = at(run(t)); return { t, ok: !!x && JSON.stringify(x.toks.slice(0, w.length)) === JSON.stringify(w) && !x.toks.includes('hairpin'), say: x ? x.text : '-' }; });
-  check('Harju: a note of its own in the co-driver\'s words read in the hairpin\'s place; one with a word he does not have, not read (the hairpin stays)',
+  check('Caracoles: a note of its own in the co-driver\'s words read in the hairpin\'s place; one with a word he does not have, not read (the hairpin stays)',
     !!hp && same.length === 3 && read.every(x => x.ok), `the hairpin at ${a} m; the same calls with ${same.map(t => '"' + t + '"').join(' ') || '-'}; read: ${read.map(x => `"${x.t}" ${x.ok ? 'as' : 'NOT as'} "${x.say}"`).join(', ')}`);
 }
 

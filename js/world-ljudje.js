@@ -1580,7 +1580,6 @@
   const SITES = {
     bathurst: [['boksi', 70, -1], ['zar', 640, -1], ['gasilci', 1104, 1], ['vhod', 1976, -1], ['marsali', 2784, -1], ['foto', 4456, 1], ['oder', 4984, -1], ['tribuna', 5790, 1]],
     caracoles: [['kamp', 40, 1], ['piknik', 6152, 1], ['foto2', 10488, 1]],
-    harju: [['reli', 392, 1], ['oder', 1464, 1], ['foto2', 2144, 1]],
     katu: [['ogenj', 720, 1], ['kamp', 4544, -1]],
     montreal: [['gasilci', 136, 1], ['foto', 1736, 1], ['marsali', 2520, -1], ['marsali', 3232, -1], ['tribuna', 4064, 1]],
     nring: [['oder', 1950, 1], ['zar', 3300, -1], ['tv', 4720, 1], ['ogenj', 5640, -1], ['foto2', 7672, 1], ['gasilci', 8424, -1], ['ogenj', 9832, -1], ['oder', 11088, 1], ['piknik', 12392, -1], ['zar', 14624, -1], ['tv', 16350, -1], ['kamp', 17168, -1], ['telo', 18450, -1], ['marsali', 19976, -1]],
@@ -1593,13 +1592,13 @@
   // the fans' flags by the track's country (horizontal stripes, no emblems): Germany, Belgium (as stripes), Australia's green and gold, Finland
   const vert = (a) => Object.assign(a, { vert: true });
   const AU = { flag: [0x0f7a3a, 0xf2c21a, 0x0f7a3a], house: 'aus' }, US = { flag: [0xb22234, 0xf2f2f2, 0x3c3b6e], house: 'usa' }, CA = { flag: vert([0xd8262a, 0xf2f2f2, 0xd8262a]), house: 'usa' };
-  const SI = { flag: [0xf2f2f2, 0x1f4aa8, 0xd8262a], house: 'alp' }, FI = { flag: [0xf2f2f2, 0x1f4aa8, 0xf2f2f2], house: 'fin' };
+  const SI = { flag: [0xf2f2f2, 0x1f4aa8, 0xd8262a], house: 'alp' };
   const BR = { flag: [0x009c3b, 0xffdf00, 0x009c3b], house: 'sud' }, ZA = { flag: [0x007a4d, 0xffb612, 0xde3831], house: 'sud' };
   const FLAGS = {
     nring: { flag: DE, flag2: [0xd8262a, 0xf2f2f2, 0x1f4aa8], house: 'alp' }, spa: { flag: vert([0x15171c, 0xf2c21a, 0xd8262a]), team: 0xd8262a, house: 'alp' },
     rbring: { flag: [0xd8262a, 0xf2f2f2, 0xd8262a], house: 'alp' },
     bathurst: Object.assign({ seat: 0x1f63d8, team: 0x1f63d8 }, AU),
-    vrsic: SI, harju: FI, tianmen: { flag: [0xde2910, 0xffde00, 0xde2910], house: 'jpn' },
+    vrsic: SI, tianmen: { flag: [0xde2910, 0xffde00, 0xde2910], house: 'jpn' },
     pikes: US, pikesg: US,
     montreal: CA, rastro: BR, caracoles: { flag: [0xf2f2f2, 0xf2f2f2, 0xd52b1e], house: 'sud' }, chapman: ZA,
     katu: { flag: [0xf2f2f2, 0x1c3f94, 0xd8262a], house: 'rus' },

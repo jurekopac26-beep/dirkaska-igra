@@ -27,7 +27,7 @@ window.MenuZemlja = (function () {
   // the kind of each track (the user's of 26. 11. 2026): the colour of its country here and of the chosen card's frame (css/menu.css .v-*); a new track goes to one of the five
   const VRSTE = {
     dirkalisce: 'aguascalientes batangas bathurst bikernieki buriram kagerod kildare lombok lusail montreal nring pembrey quezaltepeque rbring riohondo sakhir sepang silkeborg sosnova spa tuzla zandvoort jezero toskana zurich hiva livorno',
-    sneg: 'koli medeu caracoles harju balea gudauri',
+    sneg: 'koli medeu caracoles balea gudauri',
     mivka: 'eljem ghoufi isalo',
     nevarne: 'killar mapileng tapini katu tianmen isuna',
     trava: 'vrsic izoard kotor sacalobra santoantao rastro llogara ella canaries portomoniz kanaba ngorongoro krasnahorka ujarras cusco savusavu chapman vaoala mombasa koror portobelo luanda pikes pikesg hakone seoul',

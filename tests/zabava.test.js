@@ -242,8 +242,8 @@ const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? '
   const mk = (id) => { const T = new C.Track(C.TRACKS.find(d => d.id === id)); return new C.Race(T, { numAI: 0, playerGrid: 1, laps: 1, phys: 'cs', seed: 1, playerModel: C.MODELS[4], tt: true }); };
   const ks = (r) => izzivi.plan(r).map(c => c.k).join(',');
   check('Caracoles: radar, timed section, drift zone (its hairpins), three golden posts in side roads', ks(mk('caracoles')) === 'radar,odsek,drift,smernik,smernik,smernik', ks(mk('caracoles')));
-  const jd = Object.assign({}, C.TRACKS.find(d => d.id === 'harju'), { jumpRec: { m: 57 } }), jr = new C.Race(new C.Track(jd), { numAI: 0, playerGrid: 1, laps: 1, phys: 'cs', seed: 1, playerModel: C.MODELS[4], tt: true });
-  check('Bathurst (a circuit): radar and section only; a track with a famous jump (Harju given one of 57 m): the jump', ks(mk('bathurst')) === 'radar,odsek' && izzivi.plan(jr).some(c => c.k === 'skok' && c.want === 57), ks(mk('bathurst')) + ' / ' + ks(jr));
+  const jd = Object.assign({}, C.TRACKS.find(d => d.id === 'katu'), { jumpRec: { m: 57 } }), jr = new C.Race(new C.Track(jd), { numAI: 0, playerGrid: 1, laps: 1, phys: 'cs', seed: 1, playerModel: C.MODELS[4], tt: true });
+  check('Bathurst (a circuit): radar and section only; a track with a famous jump (Katu-Jaryk given one of 57 m): the jump', ks(mk('bathurst')) === 'radar,odsek' && izzivi.plan(jr).some(c => c.k === 'skok' && c.want === 57), ks(mk('bathurst')) + ' / ' + ks(jr));
   const rb = mk('bathurst'), R = izzivi.plan(rb).find(c => c.k === 'radar');
   check('Bathurst\'s radar on the Conrod straight (about 4.9 km), the car\'s possible speed there 200-300 km/h', R.d > 4500 && R.d < 5600 && R.want * 3.6 > 200 && R.want * 3.6 < 300, Math.round(R.d) + ' m ' + Math.round(R.want * 3.6) + ' km/h');
   check('the stars: radar 0.95 of the possible: 2, 0.99: 3; section 1.05 of the ideal: 2, 1.3: none', izzivi.starsOf('radar', 0.95) === 2 && izzivi.starsOf('radar', 0.99) === 3 && izzivi.starsOf('odsek', 1.05) === 2 && izzivi.starsOf('odsek', 1.3) === 0);

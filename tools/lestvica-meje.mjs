@@ -4,7 +4,7 @@
 // checkpoints, each part's bound between them; the cars, the upgrades and the assists the game has. Made from the game's code only, no
 // player's data: the server reads it from its R2 (meje.json), put there at the deployment (wrangler r2 object put, the section »Namestitev«)
 // and after a new version of the game by the checking job (POST /v1/meje). Not kept in the repository: it is rebuilt from the code any time.
-//   node tools/lestvica-meje.mjs [--proge harju,spa] [--out meje.json]
+//   node tools/lestvica-meje.mjs [--proge katu,spa] [--out meje.json]
 import fs from 'node:fs';
 import url from 'node:url';
 import { createRequire } from 'node:module';

@@ -12,8 +12,8 @@ Ugotovitev: novost ne podvaja ničesar. Razširi relijskega sovoznika, ki že ob
   - Opombe združi: »into« pod 30 m, »and« pod 70 m, največ tri v klicu. Na koncu pove dolžino ravnine (100–500 m) ali »… to finish«.
   - Bere ga `js/game.js` (`codrvInit`, `updateCodrv`): klic gre ~2,4 s oziroma 55–170 m pred prvo opombo. Klic, ki ga avto prevozi, izpusti.
   - Govori `Comm.note()` v `js/comm.js` s sintezo govora v brskalniku: drug angleški glas kot komentator, hitreje. Komentator utihne, ko je klic blizu (`codrvSoon`), med policijskim radiem (`radioMode`) sovoznik molči.
-  - **Velja samo v kronometru na relijskih preizkušnjah in spustu** (`def.rally`, `def.descent`: Harju, Ouninpohja, Katu-Jaryk) in govori angleško v obeh jezikih.
-  - Stikalo je »Sovoznik na reliju (angleščina)« (`S.codrv`, privzeto vklop). Testi: `tests/rally.test.js`, `tests/katu.test.js`, `tests/browser/smoke.test.mjs`.
+  - **Velja samo v kronometru na relijskih preizkušnjah in spustu** (`def.rally`, `def.descent`: Katu-Jaryk) in govori angleško v obeh jezikih.
+  - Stikalo je »Sovoznik na reliju (angleščina)« (`S.codrv`, privzeto vklop). Testi: `tests/katu.test.js`, `tests/browser/smoke.test.mjs`.
 - **Znak ovinka v HUD** (`#h-note`; `updateNote` v `js/game.js`, `Track.hudSigns()` in `signAt()` v `js/core.js`):
   - Puščica za oster ovinek, lasnico, hiter ovinek, krožišče ali šikano, obarvana po ostrini 0–3. Je na vseh progah.
   - Stikalo je »Opozorila za ovinke« (`S.notes`). Znak nima številke ne besedila.
@@ -156,7 +156,7 @@ Ugotovitev: novost ne podvaja ničesar. Razširi relijskega sovoznika, ki že ob
   - meje lestvice (polmer → številka);
   - da ima vsaka beseda napisa prevod v obeh jezikih, vsaka beseda glasu posnetek (pri posnetih zvokih) in da je napis največ 24 znakov;
   - čas izračuna.
-- **`tests/rally.test.js` in `tests/katu.test.js`**: angleško besedilo relijskih preizkušenj ostane enako. Namerne spremembe (npr. »caution«) se zapišejo v test.
+- **`tests/katu.test.js`**: angleško besedilo relijskih preizkušenj ostane enako. Namerne spremembe (npr. »caution«) se zapišejo v test.
 - **`tests/browser/sovoznik.test.mjs`** (brskalnik, nov), na Rio do Rastro (prej na Vršiču) in Ouninpohji preveri:
   - da klic pride pred ovinkom na razdalji glede na hitrost;
   - da se napis pokaže, ugasne in ne prekrije ure (360 × 640 in 640 × 360);
