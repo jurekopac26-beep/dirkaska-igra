@@ -42,6 +42,17 @@ Podatke proge pripravi orodje `tools/proga/proga.py` (`python3 tools/proga/proga
 
 - **Izletna cona** (izmerjeno v igri 2. 12. 2026: `node tools/izletna-cona.js izoard`): pregrada do 3 m od roba asfalta na 0 % dolžine (v igri povprečno 7,7 m od roba): izletna cona je.
 
+## Poti in kolovozi (popravki realizma, 21. 12. 2026)
+
+- **Vir**: OpenStreetMap (glavni API, 21. 12. 2026, ODbL 1.0), do ~60 m od ceste; `js/world-izoard-poti.js`. Kar leži v igri na širšem cestišču, se konča pri ograji (ograja nima vrzeli, ker fizike ne spreminjamo): od ~2,1 km linij je narisanih ~1,2 km pešpoti, ~50 m asfaltnih poti ob obelisku, ~220 m kolovozov (dve kolesnici, vmes trava) in dvoje stopnic.
+- **Stranišče** za ciljem (way 1311941691): hiša je že bila, zdaj ima dvoje vrat in modro tablo z dvema figurama, brez napisov. **Parkirišče za motorje** (node 13898768932): bele črte in dva splošna motorja; premaknjeno 4 m naprej ob cesti, ker je stojalo za kolesa v igri za ograjo.
+- **Daljnovod**: transformator na lesenem drogu pri ~3,66 km in betonski drog pri ~0,6 km, kot v OpenStreetMap.
+- **Zidovi** (587253384, 1446932418, 587253382) so bili narisani že prej (`js/world-realizem12.js`).
+- **Privzeto, ne iz virov**: širine (pešpot 0,8 m, asfaltna pot in stopnice 1,5 m, kolovoz 2,5 m), barve, oblika vrat in table na stranišču, oblika transformatorja, videz in število motorjev.
+- **Znano, odprto**: oprema ob cesti (mizi, kažipoti, drog z antenami, klopi, stojalo, tabla) je v `js/world-izoard-obcestje.js` in v `js/world-realizem12.js`, zato je narisana dvakrat (na prelazu stojita po dva kažipota in dve tabli skupaj).
+- **Poraba** (`PERF_ONLY=izoard`, telefon): 170 klicev, največ 214; 406 tisoč oglišč, največ 517 tisoč (prej 172/217 in 405/519).
+- **Slike**: `docs/slike/realizem/izoard-{1920,3640,4700,4950}m-{pred,po}.webp`; stranišče od blizu `izoard-stranisce-blizu-po.webp` (posnetek za pregled, brez neba in senc, ne kamera igre).
+
 ## Dodelava do ravni Pikes Peak (november 2026)
 
 - **Melišča pod vrhom** (`js/world-izoard.js`, gradi `tools/proga/izoard-casse.py` iz predloge `tools/proga/izoard-casse.tpl.js`): od ~3,7 km do vrha je ob cesti (9–70 m od nje) posuto kamenje in nekaj večjih blokov iz bledega apnenca in rumenkaste breče; gostota po golosti tal (NDVI iz posnetka Sentinel-2 L2A 9. 7. 2025, celice 8 m, pragovi 0,28 / 0,21 / 0,14). Kamni so v geometriji tal (brez novih klicev risanja), vsak vogal njihovega vznožja na tleh pod njim (višina tal iste funkcije kot teren, zato sedejo tudi na teren IGN z veje `realizem/dem-1`), ne na cesti, ograjah ali parkiriščih; na najnižji grafiki tretjina. Gostota zmanjšana za proračun oglišč (2/3/5 na celico, mali kamni tristrani, bloki petstrani; #1248, 9. 12.).

@@ -167,5 +167,15 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
     `${SC.length} cells from ${Math.round(Math.min(...q.map(o => o.s - T.startS)))} m, farthest ${Math.max(...q.map(o => Math.abs(o.d))).toFixed(0)} m; ${NE.length} needles`);
 }
 
+// the paths and tracks by the road (js/world-izoard-poti.js): OpenStreetMap's ways, its data read as text; the meshes are the browser's
+{
+  const fs = require('fs'), path = require('path'), rd = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8'), src = rd('js/world-izoard-poti.js');
+  const W = [...src.matchAll(/^    (\['(?:p|pa|s|k)', \d+, .*\]),$/gm)].map(m => JSON.parse(m[1].replace(/'/g, '"')));
+  let far = 0; for (const w of W) for (let k = 2; k + 1 < w.length; k += 2) { const q = T.query(w[k], w[k + 1], 0, {}); far = Math.max(far, Math.abs(q.d)); }
+  check('paths: OpenStreetMap ways of all four kinds, whole points, by the road, the file in the page after the pass',
+    W.length === 30 && ['p', 'pa', 's', 'k'].every(k => W.some(w => w[0] === k)) && W.every(w => w.length >= 6 && w.length % 2 === 0) && far < 75
+      && rd('index.html').indexOf('js/world-izoard-poti.js') > rd('index.html').indexOf('js/world-prelaz.js'), `${W.length} runs, farthest ${far.toFixed(0)} m`);
+}
+
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exitCode = bad ? 1 : 0;
