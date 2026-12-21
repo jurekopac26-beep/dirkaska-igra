@@ -74,6 +74,7 @@
     if (se > 0) { const gs = sstep(0.4, 0.7, P.n2(x * 1.5, z * 1.5)); r = lerp(r, lerp(0.56, 0.36, gs), se * 0.75); g = lerp(g, lerp(0.55, 0.48, gs), se * 0.75); b = lerp(b, lerp(0.51, 0.22, gs), se * 0.75); }
     const st = Math.max(rk * 0.9, sstep(0.78, 0.55, ny) * 0.9); r = lerp(r, 0.47 + m * 0.06, st); g = lerp(g, 0.43 + m * 0.05, st); b = lerp(b, 0.37 + m * 0.05, st);
     r = lerp(r, 0.2, wa); g = lerp(g, 0.29, wa); b = lerp(b, 0.33, wa);   // (the water: Lake Ashi's surface in the corridor is the ground itself, levelled, hkFix)
+    const bd = API.hkBarva && API.hkBarva(x, z, h); if (bd) { r = lerp(r, 0.42 + m * 0.08, bd); g = lerp(g, 0.41 + m * 0.08, bd); b = lerp(b, 0.37 + m * 0.07, bd); }   // (a river's or stream's bed: gravel)
     if (dd < 4) { const t = sstep(4, 0.5, dd) * 0.45; r = lerp(r, su ? 0.4 : 0.5, t); g = lerp(g, su ? 0.5 : 0.47, t); b = lerp(b, su ? 0.24 : 0.3, t); }
     HKC[0] = r; HKC[1] = g; HKC[2] = b; return HKC;
   }
@@ -116,7 +117,8 @@
   let HKR = null;   // { cells: Map of 16 m cells -> [segment] (on the ground), all: the same of every stretch out of the tunnels, segs: [[x0, z0, y0, x1, z1, y1]], hills: the far ends' hills, lakeY: Lake Ashi's level above the start line }
   function hkFix(x, z, h, dd) {
     if (dd > 60 && API.vrLC(x, z) === 5 && Math.abs(API.vrDem(x, z) - HKR.lakeY) < 8) return HKR.lakeY - 0.15;   // (Lake Ashi in the corridor: its surface flat, the land's made-up relief off it)
-    if (dd < 1.2) return h;
+    if (dd < 1.2) return API.hkTla ? API.hkTla(x, z, h, dd) : h;
+    if (API.hkTla) h = API.hkTla(x, z, h, dd);   // (the rivers, the bypass, the car parks: js/world-hakone-popravki.js)
     const r = hkBench(x, z, h, dd);
     return dd > 30 && HKR.hills.length ? hkHill(x, z, r) : r;
   }
@@ -392,6 +394,7 @@
         ends.push(e); if (e.far) hills.push(e);
       }
       HKR = { cells, all, segs, ends, hills, lakeY: D.far.lakeH - base }; P.hfix = hkFix;
+      if (API.hkPriprava) API.hkPriprava(T, def, at);
     }
 
     /* ---- terrain tiles ---- */
@@ -788,6 +791,7 @@
     }
 
     if (API.hkDodelava) API.hkDodelava({ T, scen, excluded, exclPush, inRect, onBr, out, def, at });   // (the finishing pass: js/world-hakone-dodelava.js)
+    if (API.hkPopravki) API.hkPopravki({ T, scen, exclPush, inRect, out, def, at, root, tex });   // (the bypass, rivers, car parks, signals: js/world-hakone-popravki.js)
 
     /* ---- the torii at Hatajuku (HK_DATA.gates, the one by the road): two vermilion pillars, the black-topped beam with its ends turned up, the
        tie beam ---- */
