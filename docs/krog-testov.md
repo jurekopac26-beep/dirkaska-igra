@@ -70,6 +70,11 @@ ne preskakuj in ne izklapljaj: sprememba samo izbere, kateri nabor teče pri kat
   »Igra v brskalniku« je zelen, ko so zeleni vsi deli kroga, ki je tekel. Uspel kratek krog shrani artefakt `kratek-<odtis>`: krog iste
   kode ga upošteva samo, ko je tudi sam vrste `proge` (krog na `main` po združitvi takega pull requesta odpade); `koda-<odtis>` (celoten
   nabor) velja za vsako vrsto.
+- **Hitri krog** (O-8-8, 8. 12. 2026; posel »Hitri krog (k/8)«): pull request in potisk na `main` vrste `vse` poženeta samo povezane teste spremenjenih
+  datotek (`node tests/run.js --related --quiet --files <datoteke> --shard k/8`), celoten nabor ponoči in ob ročnem zagonu. Od 9. 12. na 4 delih, od 11. 12. na 8 delih (#1738: 4 deli presežejo 30 min;
+  matrika, deli po času testov `SECS`, `fail-fast: false`, `timeout-minutes: 45`); del brez testov konča zelen. »Igra v brskalniku« je zelen, ko so
+  zeleni vsi 8 delov. Cilj do 30 min (UKAZ 23.40); `golden.yml` teče samo v Združevanju, enkrat na sveženj. Posel Koda (korak »Golden v PR«) opozori
+  (`::warning::` in povzetek), če pull request spreminja `tests/golden/`; golden v PR ne gre (`docs/varcevanje.md`, točka 5).
 - **Čas kratkega kroga** (meritve 9. 11. 2026 z eno progo, Bâlea, preračunano na stroj srednje hitrosti; `PROGA_SECS`, delež na progo
   iz `SECS` s 43 pravimi progami): z eno progo smoke 526 s (z vsemi progami 1684 s), memory 548 s (3661), perf 111 s (2034), gfx 71 s
   (950), world 39 s (970). Brskalniški testi nove proge (datoteka proge, `index.html`, prevodi, reference, poti) so v 3 delih po ~16–17
@@ -144,3 +149,4 @@ Nestabilna `m45` in `cars-ui`: fiksni zamiki zamenjani s čakanjem na stanje (za
 - **Preskok po imenih spremenjenih datotek** (samo `.md` proti prejšnjemu commitu): odtis primerja vso kodo z že preverjeno, zato zajame tudi
   združitev na `main` in ne zgreši kode, ki je prišla iz drugega pull requesta. Razvrstitev po vrsti spremembe (9. 11. 2026) zato na `main` primerja
   z zadnjim uspešnim krogom, ne s prejšnjim commitom.
+- **Zaščite pull requesta** (9. 12. 2026, Matej): posel `Zaščite` v `tests.yml` (`tools/ci-zascite.js`, test `tests/ci-zascite.test.js`; tečejo tudi osnutki) zavrne PR, katerega commit spremeni `tests/golden/**`, pa ga ni napisal `golden.yml` (avtor github-actions[bot], zadeva »golden: osvežitev (Actions)«; O-1-32), in commit s sporočilom z imenom modela (CLAUDE.md). `posnetki.yml` teče samo na PR z oznako `posnetki` (in ročno na veji, primerja z `main`).
