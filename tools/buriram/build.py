@@ -190,6 +190,22 @@ COMM = {
 OSM_WALLS = [[-77.0, -69.3, -56.0, -110.8, -43.7, -168.2], [-41.7, -172.8, -30.4, -244.5, -31.4, -277.8],
          [-29.4, -290.6, -43.2, -322.4, -52.4, -339.3, -64.7, -352.6, -91.9, -373.1, -165.7, -411.0]]   # (OSM, the data's frame)
 
+# the residential roads (OSM highway=residential, API extract of 21. 12. 2026, the data's frame; cut at 300 m from the centre line, where the
+# terrain ends): the five of the village by the hairpin, then the four farther out: [1 unpaved (OSM surface=unpaved) or 0, x, z, ...]
+OSM_RES = [[0, -85.5, -1107.4, -92.8, -1103.9, -102.9, -1103.3, -161.9, -1105.1],   # w323214069
+           [0, -69.5, -1152.1, -158.7, -1152.1],   # w323214070
+           [0, -64.1, -1194.0, -152.4, -1204.9],   # w323214071
+           [0, -60.4, -1219.7, -146.1, -1231.8],   # w323214072
+           [0, -53.8, -1265.3, -141.4, -1277.1],   # w323214073
+           [0, 86.4, 74.7, 78.0, 113.8],   # w968640432
+           [0, 320.9, -75.4, 284.9, -77.4, 281.5, -77.9, 278.6, -77.3, 276.6, -74.6, 275.2, -52.6, 274.1, -33.3, 273.4, -31.0, 270.8, -28.8, 268.3, -28.1, 154.3, -29.6],   # w323211523
+           [1, 78.0, 113.8, 73.4, 155.4, 70.5, 181.2, 62.5, 282.7, 62.6, 294.8],   # w595610915
+           [0, 30.0, -1353.6, 22.1, -1355.0, -39.6, -1363.2, -92.7, -1370.2, -127.9, -1374.9, -207.8, -1379.2, -309.1, -1379.4, -351.3, -1371.7, -390.4, -1366.5, -405.3, -1373.6, -412.8, -1386.8, -413.2, -1391.8, -416.7, -1441.6, -419.3, -1478.3, -427.4, -1490.3, -432.5, -1493.0]   # w175384958
+           ]
+# the gates (OSM barrier=gate) on the roads to the circuit's grounds: n10750423863 (access=private) on w1156001162, n11171309342 (access=no) on
+# w1205415902: [x, z, the point of the road before it, the point after it]
+OSM_GATES = [[250.9, -819.5, 285.0, -814.6, 248.3, -819.9], [-543.5, -881.9, -548.9, -890.8, -538.1, -872.9]]
+
 def scenery():
     M = 560; c = 16
     x0 = math.floor((P[:, 0].min() - M) / c) * c; z0 = math.floor((P[:, 1].min() - M) / c) * c
@@ -243,7 +259,11 @@ def scenery():
     # straight and Turns 4 and 11-12; OSM gives no height: a plain plastered wall of 2.2 m, the builder's): [n, x0, z0, x1, z1, ...]
     walls = []
     for q in OSM_WALLS: q = mv(q); walls += [len(q) // 2] + q
-    return D, LC, dict(bld=bld, svc=svc, lakes=LK, wet=wetl, walls=walls)
+    # the residential roads: [n, 1 unpaved or 0, x0, z0, x1, z1, ...]; the gates: [x, z, the road's direction (deg, x to z)]
+    res = []; gates = []
+    for r in OSM_RES: q = mv(r[1:]); res += [len(q) // 2, r[0]] + q
+    for g in OSM_GATES: gates += mv(g[:2]) + [round(math.degrees(math.atan2(g[5] - g[3], g[4] - g[2])))]
+    return D, LC, dict(bld=bld, svc=svc, lakes=LK, wet=wetl, walls=walls, res=res, gates=gates)
 
 # ---- the horizon (def.far for Riverside's rsFar): the highest ground in rings round the circuit (the plateau's low swells, the woods and
 # the villages on it, the town of Buriram to the east) ----
@@ -302,7 +322,8 @@ var TRACK_DEFS = TRACK_DEFS || [];
   // filled, 16 m cells, heights above the finish line), land cover (lc, 16 m cells: 0 the lawns and the grass, 1 the trees, 2 the rice
   // fields, the wetlands and the pond, 3 the car parks and the villages: ESA WorldCover, the canopy height and OSM), and sk: the building
   // behind the end of the pit building (bld: [x, z, length, width, angle (deg), height]: OSM), the service roads round the circuit (svc:
-  // [points, x, z, ...]: OSM), the pond in the infield (lakes: [name, x, z, ...]: OSM), the wetlands (wet: [x, z, ...]: OSM); the horizon
+  // [points, x, z, ...]: OSM), the pond in the infield (lakes: [name, x, z, ...]: OSM), the wetlands (wet: [x, z, ...]: OSM), the residential
+  // roads (res: [points, 1 unpaved or 0, x, z, ...]: OSM) and the gates (gates: [x, z, the road's direction (deg)]: OSM); the horizon
   // (far: the highest ground in rings round the circuit, Copernicus DEM, for Riverside's rsFar).
   // The names: plain descriptions only (no names of people, firms, races or the circuit).
   // Data: the OSM-derived data in this file under the ODbL 1.0; the heights: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and

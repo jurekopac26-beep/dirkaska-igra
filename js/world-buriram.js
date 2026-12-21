@@ -76,10 +76,12 @@
   // the service roads round the circuit (def.sk.svc: OSM's highway=service and =unclassified): plain asphalt 5 m wide on the ground, its two
   // edges every 4 m (the terrain under them), 8 cm over it and drawn over it; not inside the barriers nor within 4 m past them (the
   // run-offs are the builder's), the trees and the people off them
-  function brWays({ root, exclPush, CR, naCesti }, S, HW, col, map, name, st) {
+  // DIRT: the residential roads' format (def.sk.res: [points, 1 unpaved or 0, x, z, ...]), the unpaved ones in this colour
+  function brWays({ root, exclPush, CR, naCesti }, S, HW, paved, map, name, st, DIRT) {
     const rb = new RB(true), na = (p) => !!naCesti && naCesti(p[0], p[1], -1.8);   // (on a side road's asphalt: World.cesta's, def.stranske)
     for (let k = 0; k < S.length;) {
-      const n = S[k], p = []; for (let q = 0; q < n; q++) p.push([S[k + 1 + q * 2], S[k + 2 + q * 2]]); k += 1 + n * 2;
+      const n = S[k], col = DIRT && S[k + 1] ? DIRT : paved, p = []; if (DIRT) k++;
+      for (let q = 0; q < n; q++) p.push([S[k + 1 + q * 2], S[k + 2 + q * 2]]); k += 1 + n * 2;
       const pts = []; for (let q = 0; q + 1 < n; q++) { const [ax, az] = p[q], [bx, bz] = p[q + 1], m = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 4)); for (let t = 0; t < m; t++) pts.push([lerp(ax, bx, t / m), lerp(az, bz, t / m)]); }
       pts.push(p[n - 1]);
       let prev = -1, along = 0; const on = naCesti ? pts.map(na) : null;
@@ -265,6 +267,7 @@
   function brExtra(o) {
     const { scen, exclPush, CR, root, out, tex } = o, sk = API.T.def.sk || {}, R = rng(8137), st = { road: 0, lakes: 0, reeds: 0, main: 0, buildings: 0, far: 0, way: [] };
     brWays(o, sk.svc || [], 2.5, [0.9, 0.9, 0.92], tex.asphalt, 'buriram service roads', st);
+    brWays(o, sk.res || [], 2.5, [0.94, 0.93, 0.91], tex.asphalt, 'buriram residential roads', st, [1.5, 1.16, 0.86]);   // (OSM highway=residential: the village by the hairpin and the roads farther out; the unpaved one the plateau's reddish earth)
     const way = st.way; delete st.way;   // the animals of js/world-zivali.js keep off the service roads (flat on the ground: its cells do not show them)
     out.lifeAvoid = (x, z, r) => { const d2 = (r + 4) * (r + 4); for (let k = 0; k < way.length; k += 2) if ((way[k] - x) ** 2 + (way[k + 1] - z) ** 2 < d2) return true; return false; };
     brWater(o, st);
@@ -285,6 +288,15 @@
         const x0 = wl[k + 1 + 2 * j], z0 = wl[k + 2 + 2 * j], x1 = wl[k + 3 + 2 * j], z1 = wl[k + 4 + 2 * j], L = Math.hypot(x1 - x0, z1 - z0), x = (x0 + x1) / 2, z = (z0 + z1) / 2;
         box(scen.get(x, z), x, Math.min(nrGround(x0, z0), nrGround(x1, z1)) - 0.3, z, L + 0.2, 2.5, 0.25, Math.atan2(z1 - z0, x1 - x0), WCOL, WTOP, true); st.walls++;
       }
+    }
+    // the two gates on the roads to the circuit's grounds (OSM barrier=gate, def.sk.gates; OSM gives no size: a plain closed steel gate across
+    // a road of 5 m, the builder's): two posts, three rails
+    const gt = sk.gates || [], STEEL = [0.62, 0.64, 0.66]; st.gates = 0;
+    for (let k = 0; k < gt.length; k += 3) {
+      const x = gt[k], z = gt[k + 1], a = (gt[k + 2] + 90) * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), g = scen.get(x, z), y = nrGround(x, z);
+      for (const e of [-2.6, 2.6]) box(g, x + c * e, nrGround(x + c * e, z + s * e) - 0.3, z + s * e, 0.16, 1.8, 0.16, a, STEEL, STEEL, true);
+      for (const h of [0.35, 0.8, 1.25]) box(g, x, y + h, z, 5.1, 0.07, 0.06, a, STEEL, STEEL);
+      exclPush(x, z, 4); CR.avoid(x, z, 3); st.gates++;
     }
     if (API.T.def.far && API.rsFar) { out.dyn.far = API.rsFar(root, API.T.def.far, 'summer', 6, brFarCol); st.far = 1; }   // (World.update: no car, back where it was built)
     if (World.ext.buriramDan) st.dan = World.ext.buriramDan(o);   // (the race day: js/world-buriram-dan.js)
@@ -309,6 +321,10 @@
       flags: { stand: [{ th: 0.8, tm: 0.2 }, { th: 0.7, tm: 0.15, rb: 0.15 }], ga: { th: 0.8, tm: 0.2 }, camp: { th: 0.85, tm: 0.15 }, pole: 'th', podium: 'th' },
       vid: [], poles: [-250, 200, 1], runoff: ['BURIRAM', 'ISAN', 'THAILAND'], straight: [-260, 160, 1],
       farm: { wall: [0.94, 0.92, 0.86], roof: [0.62, 0.3, 0.22], end: [0.9, 0.88, 0.82], barn: [0.55, 0.45, 0.35], barnRoof: [0.62, 0.3, 0.22], barnEnd: [0.52, 0.42, 0.32] },
+      // (no fans' lots on the residential roads: OSM's, laid after the lots; a lot reaches 11 m, the road 2.5 m)
+      lotOk: (x, z) => { const S = (API.T.def.sk || {}).res || []; for (let k = 0; k < S.length; k += 2 + S[k] * 2) for (let q = 1; q < S[k]; q++) {
+        const j = k + q * 2, dx = S[j + 2] - S[j], dz = S[j + 3] - S[j + 1], t = clamp(((x - S[j]) * dx + (z - S[j + 1]) * dz) / (dx * dx + dz * dz || 1), 0, 1);
+        if (Math.hypot(x - S[j] - dx * t, z - S[j + 1] - dz * t) < 13.5) return false; } return true; },
       tvSkip: [1, 10], recov: [0, 2, 11], photo: [0, 2, 4, 8, 11], jets: [TH[0], [0.97, 0.97, 0.97], TH[2]],   // (TV towers at the big corners, not at the two kinks)
       // (the dry season, as in colMod below: the mown verge inside the barriers yellowed too, its stripes kept)
       verge: (cols, pr, nb) => { const H = World.buriramHooks, D = H && typeof H.dry === 'function' ? H.dry() : null; if (D) for (let k = 0; k <= nb + 1; k++) cols[k] = D.map(cols[k].slice(), 0); },

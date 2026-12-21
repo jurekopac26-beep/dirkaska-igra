@@ -95,6 +95,10 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
   let nr = 0, np = 0, inb = 0, short = 0; for (let k = 0; k < sk.svc.length;) { const m = sk.svc[k]; nr++; if (m < 2) short++;
     for (let q = 0; q < m; q++) { const qq = near(sk.svc[k + 1 + q * 2], sk.svc[k + 2 + q * 2]); np++; if (Math.abs(qq.lat) < (qq.lat > 0 ? T.br[qq.i] : T.bl[qq.i])) inb++; } k += 1 + m * 2; }
   check('scenery: 20 or more service roads (OSM), each of 2 points or more, at least 80 % of their points outside the barriers', nr >= 20 && !short && inb / np <= 0.2, `${nr} roads, ${np} points, ${inb} inside the barriers`);
+  const past = (x, z) => { const q = near(x, z); return Math.abs(q.lat) - (q.lat > 0 ? T.br[q.i] : T.bl[q.i]); };   // (m outside the barrier)
+  let rr = 0, dirt = 0, rMin = 1e9; for (let k = 0; k < sk.res.length; k += 2 + sk.res[k] * 2) { rr++; dirt += sk.res[k + 1]; for (let q = 0; q < sk.res[k]; q++) rMin = Math.min(rMin, past(sk.res[k + 2 + q * 2], sk.res[k + 3 + q * 2])); }
+  const gPast = []; for (let k = 0; k < sk.gates.length; k += 3) gPast.push(past(sk.gates[k], sk.gates[k + 1]));
+  check('scenery: 9 residential roads (OSM; one of them unpaved) and 2 gates, all 20 m or more outside the barriers', rr === 9 && dirt === 1 && rMin > 20 && gPast.length === 2 && gPast.every(d => d > 20), `${rr} roads, ${dirt} unpaved, nearest ${rMin.toFixed(0)} m; gates ${gPast.map(d => d.toFixed(0)).join(', ')} m`);
   const words = JSON.stringify([def.name, def.desc, def.en, def.names, def.stands.map(s => s[7]), def.say]);
   check('names: only places and plain descriptions (no name of the circuit, its owners, races or sponsors)', !/chang|united|international|arena|formula|grand prix|\bgp\b|superbike|motogp/i.test(words));
 }
