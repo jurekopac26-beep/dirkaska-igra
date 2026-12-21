@@ -71,8 +71,8 @@ Node: `trki`, `poskodbe`, `debris`, `shards`, `deli`, `golden` zeleni lokalno (8
 Iz pregleda 8. 12. (nič blokirajočega):
 
 - Rešeno 8. 12.: `DEF.dmgDet` je 1 (kot v zasnovi P1.1), zato so »Podrobne« privzete tudi brez delujočega `localStorage`; preklop v7 ostane (vrstice Razbijanja nazaj na 0). `tests/browser/lib.mjs` pripne `dmgDet: 0` (obstoječi testi ostanejo pri starem videzu, zasnova P1.13), `perf.test.mjs` meri z `dmgDet: 1`; testi s svežim profilom (`settings` `null`) tečejo s »Podrobne«.
-- `xPhys` ima `glass: 1` tudi pri »Samo videz«: polja `glassN`, `glassReq`, `glassK` se zapišejo, vožnja ostane enaka (`GLASS.mu` samo pri Vklop).
-- `setCrash`: preklop »Podrobnosti poškodb« med popravilom v boksih lahko za hip spet izriše stare udrtine (`rep` se ne prenese).
+- Rešeno 21. 12.: `xPhys` ima `glass: 1` tudi pri »Samo videz« in tako ostane (steklo na cesti je videz, posnetek `vnos.js` hrani cel `XR`). Polja `glassN`, `glassReq`, `glassK` se zapišejo, vožnja je enaka: `GLASS.mu` velja samo pri Vklop (`dmgMode` 2). Dokaz v `tests/debris.test.js` (»Samo videz, a field over the glass«): dirka 8 avtov, 25 s, zaplata položena in prevožena, stanje vseh avtov bit za bitom enako kot s steklom izklopljenim (razen treh polj `glass*`); enkratni preizkus iste dirke z Vklop pade, test torej spremembo oprijema zazna.
+- Rešeno 21. 12.: `setCrash` med popravilom v boksih. Izmerjeno: starih udrtin v polni globini preklop ni izrisal, je pa avtu v popravilu pustil samo 8 od njegovih udrtin in popravilo začel znova (avto je bil po preklopu videti bolj popravljen kot pred njim); pri več tekmecih v boksih hkrati sta bila drugi in tretji (v tistem trenutku še ena mreža) takoj cela. Popravek v `js/render.js`: `setCrash` pogleda avta z `rep` ne gradi znova (mehaniki nadaljujejo, kjer so bili; konec postanka avto tako ali tako zgradi na novo v novem načinu, `repairN`). Samo izris. Test: `tests/browser/repair.test.mjs`, »Nastavitve mid-repair« (štirje avti v boksih, preklop podrobnosti, 5 točk).
 
 ## Blokira: »Podrobne« čez mejo risanja (8. 12.)
 

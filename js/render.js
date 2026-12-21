@@ -8378,6 +8378,7 @@ const Render = (function () {
     const all = XC.body !== wasB || (XC.body && XC.detail !== wasD);
     if (views.length) for (let k = 0; k < views.length; k++) {   // (switched during a race: the race's cars built again, as a repair does; the safety car and the police keep theirs, held elsewhere too)
       const v = views[k]; if (!curRace || curRace.cars.indexOf(v.car) < 0) continue;
+      if (v.rep) continue;   // (in the pit crew's hands, repairStep: its view stays as it is, the repair goes on from where it was; the stop's end builds the car afresh in the new mode, frame: repairN. Built again here it took 8 of its dents and started the repair anew; a rival still one mesh that frame came back whole at once)
       if (!all) { const xt = xTab(v.car) && !!v.kit, cut = xt && !!XC.glass; if (!!v.xt === xt && !!(v.body.material.defines && 'XT_CUT' in v.body.material.defines) === cut) continue; }   // (xGlass alone: only a damage table's car whose table or cut changed)
       const nv = makeView(v.car); nv.sk = v.sk; nv.acc = v.acc; if (v.dLog || v.dRe) nv.dRe = (v.dLog || []).concat(v.dRe || []).slice(-40); disposeView(v, debrisRes()); views[k] = nv; }
   }

@@ -6,7 +6,7 @@
 //   node tests/debris.test.js
 'use strict';
 const { loadCore } = require('./lib/core.js');
-const { DT } = require('./lib/sim.js');
+const { DT, withRandom, raceState } = require('./lib/sim.js');
 
 const C = loadCore();
 let bad = 0, n = 0;
@@ -78,5 +78,23 @@ check('glass on, damage Vklop: a knock lays a patch where it hit (within 1 m), t
 check('glass on, damage Samo videz: the patch lies there, the car on it grips as on the road (glassK 1 all the way)', gLook.first.n === 1 && (gLook.first.gk == null || gLook.first.gk === 1) && gLook.gMin === 1, JSON.stringify(gLook.first) + ' min ' + gLook.gMin);
 check('braking on the glass (Vklop): less grip, the car slowed less in 0.5 s than off it', gOn.vOn > gOn.vOff + 0.1, `after 0.5 s ${gOn.vOn.toFixed(2)} m/s on it, ${gOn.vOff.toFixed(2)} m/s off it`);
 check('driven over three times: a quarter scattered each pass (0.75, 0.56, 0.42)', gOn.ks.join() === '0.75,0.563,0.422', gOn.ks.join(', '));
+// Samo videz, a whole start with the glass on (xPhys in a local race) and off: a rival in the field knocked hard enough to break a pane, the
+// field behind it drives over the patch. The drive is the same bit for bit: the whole state (raceState) but the glass's own three fields
+function glassField(on) {
+  C.setCrash(on ? { glass: 1 } : {});
+  try { return withRandom(11, () => {
+    const r = new C.Race(T, { numAI: 7, playerGrid: 8, laps: 3, playerModel: SOKOL, assist: 2, seed: 3, difficulty: 1, damage: 1 }); r.start();
+    const P = r.player; let laid = 0, over = 0, t = 0;
+    for (; t < 25; t += DT) {
+      P.inThr = 1; P.inBrk = 0; P.inSteer = 0; r.step(DT);
+      if (Math.abs(t - 4) < DT / 2) { const L = r.cars.filter(c => !c.isPlayer).sort((a, b) => b.dist - a.dist)[0]; C.applyDamage(L, 0.1, L.m.len * 0.5, 0); }   // (the leader's front, at 4 s: its glass in the others' way)
+      const G = r.glass || []; laid = Math.max(laid, G.length); for (const p of G) if (p.on.length || p.k < 1) over = 1;
+    }
+    return { laid, over, state: raceState(r).replace(/(^|;)glass(K|N|Req)=[^;|\n]*/g, '') };
+  }); } finally { C.setCrash({}); }
+}
+{ const a = glassField(true), b = glassField(false);
+  check('Samo videz, a field over the glass: the patch laid and driven over, every car drives bit for bit as with the glass off', a.laid >= 1 && a.over === 1 && b.laid === 0 && a.state === b.state,
+    `laid ${a.laid}, driven over ${a.over}, without ${b.laid}, state ${a.state === b.state ? 'equal' : 'differs at ' + [...a.state].findIndex((ch, i) => ch !== b.state[i])} (${a.state.length} characters)`); }
 console.log(`\n${n - bad}/${n} checks passed`);
 process.exit(bad ? 1 : 0);
