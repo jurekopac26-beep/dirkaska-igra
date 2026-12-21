@@ -255,9 +255,14 @@
     for (const [x, z] of MASTS) exclPush(x, z, 4);
     for (const [x, z] of TABLES) exclPush(x, z, 3);
     exclPush(KIOSK[0], KIOSK[1], 11); exclPush((BRIDGE[0][0] + BRIDGE[1][0]) / 2, (BRIDGE[0][1] + BRIDGE[1][1]) / 2, 8);
+    for (const { o } of PARKS) {   // (nothing grows or lies on the car parks and the lay-bys)
+      for (let x = -81; x < 25; x += 6) for (let z = 819; z < 969; z += 6) if (inPoly(o, x, z)) exclPush(x, z, 4.5); }
+    for (const q of PATHS) if (q[0] === 4 || q[0] === 2) for (let k = 1; k + 3 < q.length; k += 2) { const dx = q[k + 2] - q[k], dz = q[k + 3] - q[k + 1], m = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 4));   // (nor on the lanes and the tracks in sight of the road)
+      for (let i = 0; i < m; i++) { const x = q[k] + dx * i / m, z = q[k + 1] + dz * i / m; if (vrDist(x, z) < 120) exclPush(x, z, q[0] === 4 ? 2.8 : 1.6); } }
+    for (const [s, sd] of LAYBYS) for (const u of [-8, -4, 0, 4, 8]) { const i = Math.round((T.startS + s + u) / T.ds); exclPush(T.px[i] + T.nx[i] * sd * (T.w + 2), T.pz[i] + T.nz[i] * sd * (T.w + 2), 3); }
     st = { culverts: 0, spruce: 0, mugo: 0, juniper: 0, rose: 0, huts: 0, stalls: 0, big: 0, station: 0, chalets: 0, balconies: 0, kiosk: 0, parapet: 0, bridge: 0, boulders: 0,
       meteo: 0, fencePosts: 0, masts: 0, tables: 0, brook: 0, cascade: 0, decks: 0, piers: 0,
-      paths: 0, crags: 0, cragsRock: 0, cragsWall: 0, lcRock: 0, lcScree: 0, farRock: 0 };
+      paths: 0, gravel: 0, crags: 0, cragsRock: 0, cragsWall: 0, lcRock: 0, lcScree: 0, farRock: 0 };
     BEDS = []; P.gul = P.gul.filter(g => { const B = bedOf(g); if (B) BEDS.push(B); return !B; });
     if (BEDS.length) { const was = P.hfix; P.hfix = was ? (x, z, h, dd) => bedFix(x, z, was(x, z, h, dd), dd) : bedFix; }
     // (the terrain grid is filled lazily and the shared builder has read some of it already: those cells around the beds are read again)
@@ -364,7 +369,7 @@
     st.station++;
   }
 
-  LOOK.extra = ({ scen, root, out, excluded, inLake, onSide }) => {
+  LOOK.extra = ({ scen, root, out, P, excluded, inLake, onSide, vergeAt }) => {
     const RL = rng(LOOK.seed + 71), G = (x, z) => caGround(x, z), lake = lakeOf();
     let lc = [STN.c[0], STN.c[1] + 150];   // (the lake's middle: the balconies' side)
     if (lake) { let sx = 0, sz = 0, n = 0; for (let k = 1; k + 1 < lake.length; k += 2) { sx += lake[k]; sz += lake[k + 1]; n++; } lc = [sx / n, sz / n]; }
@@ -496,7 +501,7 @@
         carry = (carry - len) % 11; if (carry < 0) carry += 11; } }
     decks(scen);
     brook(root, out, scen);
-    paths(root, out, excluded, inLake);
+    paths(root, P, inLake, topOf(T, vergeAt));
     outcrops(scen, T, excluded, inLake, onSide);
     out.balea = st;   // (what was planted and built: the tests)
   };
@@ -656,7 +661,7 @@
   /* ---- the paths and tracks (PATHS): an earth ribbon on the ground, its width and colour by the kind (OSM gives no width: a path ~0.9 m,
      a faint one ~0.6 m, a track ~2.8 m with its grassy middle, the paved footway ~1.6 m); one mesh, off the road, the lake and the buildings ---- */
   // the distance from a point to the nearest path's or lane's edge (its half width by the kind as paths() draws it), hashed: no rock on them
-  const PHW = [0.45, 0.3, 1.4, 0.8, 1.6, 1.3];
+  const PHW = [0.45, 0.3, 1.4, 0.8, 2.6, 1.3];
   let PH = null;
   function pathNear(x, z) {
     const C = 24;
@@ -672,15 +677,66 @@
     return best;
   }
 
-  function paths(root, out, excluded, inLake) {
+  // the colour a gravel or an earth is to have, over the shared gravel texture's own brown: the Făgăraș's crystalline schists crumble grey
+  const tint = (r, g, b) => [r / 0.57, g / 0.48, b / 0.38];
+
+  // the drawn ground: by the road the verge (js/world-prelaz.js: vergeAt), which lies over the terrain's mesh; the terrain everywhere else
+  const topOf = (T, vergeAt) => (x, z) => {
+    const g = caGround(x, z); if (!vergeAt || vrDist(x, z) > 24) return g;
+    const n = vrNear(x, z), i = n.i, lat = n.lat, a = Math.abs(lat); if (i < 1 || i > T.N - 2 || a > (lat > 0 ? T.br : T.bl)[i] + 1.9) return g;
+    const tx = T.px[i + 1] - T.px[i - 1], tz = T.pz[i + 1] - T.pz[i - 1], l2 = tx * tx + tz * tz || 1, t = Math.max(-0.5, Math.min(0.5, ((x - T.px[i]) * tx + (z - T.pz[i]) * tz) / l2));
+    return Math.max(g, T.hy[i] + (T.hy[i + 1] - T.hy[i - 1]) * t + vergeAt(i, lat > 0 ? 1 : -1, a));
+  };
+
+  /* ---- the car parks by the lake (OpenStreetMap: amenity=parking, the outlines; the first surface=gravel, the second without a surface, drawn
+     the same) with their aisles, and the lay-bys (highway=rest_area, nodes: metres after the start line, the length and the depth by eye):
+     gravel sheets on the ground, cut along the outline and the asphalt's edge ---- */
+  const PARKS = [
+    { o: [-37.1, 901.1, -43.6, 883.8, -47.3, 870, -50.5, 852.9, -51.5, 840.4, -51.3, 834.4, -46.5, 828.1, -37.5, 820.2, -33.8, 820, -22.2, 829.2, -7.4, 840.8, -1.5, 845.4, 4.5, 847.3, 11.7, 848.1, 19.6, 848.6, 24.2, 854.2, 16.9, 858.8, 5.8, 866.5, -3.4, 873.2, -10.5, 880.5, -17, 888, -24.5, 896.3, -28.9, 900.3],
+      a: [-49.4, 816.8, -44.2, 823.8, -38.3, 827.8, -6.9, 849.3, 6.9, 858.8] },
+    { o: [-80.9, 912.3, -48.9, 898.9, -37.2, 924.8, -23.4, 953.6, -57.5, 968.4],
+      a: [-70, 905.4, -57.9, 932.3, -54.1, 941.1, -50.8, 944.5, -47, 944.5, -42.6, 943.7, -39.7, 941.5, -38.3, 938.4, -38.2, 935, -56, 896.8] }];
+  const inPoly = (o, x, z) => { let c = false; for (let i = 0, j = o.length - 2; i < o.length; j = i, i += 2) if ((o[i + 1] > z) !== (o[j + 1] > z) && x < (o[j] - o[i]) * (z - o[i + 1]) / (o[j + 1] - o[i + 1]) + o[i]) c = !c; return c; };
+  const LAYBYS = [[1428, 1], [1502, 1], [1658, 1], [3226, 1], [3438, 1]];
+  function gravel(B, T, P, top) {
+    const E = T.w + 0.12, H = (x, z) => P.n2(x * 0.21 + 9, z * 0.21 - 4);
+    const segs = (L, x, z) => { let best = 1e9; for (let k = 0; k + 3 < L.length; k += 2) { const ax = L[k], az = L[k + 1], dx = L[k + 2] - ax, dz = L[k + 3] - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1e-9))); best = Math.min(best, Math.hypot(x - ax - dx * t, z - az - dz * t)); } return best; };
+    const cut = (p, k, v, sg) => {   // (Sutherland-Hodgman against one side of a cell)
+      const r = []; for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length], da = (a[k] - v) * sg, db = (b[k] - v) * sg; if (da >= 0) r.push(a); if ((da > 0 && db < 0) || (da < 0 && db > 0)) { const t = da / (da - db); r.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); } } return r; };
+    const sheet = (poly, aisle) => {
+      const p = [];
+      for (let k = 0; k < poly.length; k++) { const a = poly[k], b = poly[(k + 1) % poly.length], m = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 3));   // (the outline in short steps, slightly ragged; never on the asphalt)
+        for (let i = 0; i < m; i++) { let x = a[0] + (b[0] - a[0]) * i / m, z = a[1] + (b[1] - a[1]) * i / m; const j = (H(x * 3, z * 3) - 0.5) * 0.9; x += j; z -= j;
+          if (vrDist(x, z) < E + 6) { const n = vrNear(x, z), q = n.i; if (q >= 0 && q < T.N - 1 && Math.abs(n.lat) < E) { const d = (n.lat > 0 || (aisle && aisle.right) ? E : -E) - n.lat; x += T.nx[q] * d; z += T.nz[q] * d; } }
+          p.push([x, z]); } }
+      let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const [x, z] of p) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+      const C = API.VRC, G = P.G, cell = (ax, az, c) => {
+        let q = cut(cut(cut(cut(p, 0, ax, 1), 0, ax + c, -1), 1, az, 1), 1, az + c, -1); q = q.filter((v, i) => { const w = q[(i + 1) % q.length]; return Math.hypot(v[0] - w[0], v[1] - w[1]) > 1e-3; });
+        if (q.length < 3) return;
+        const v0 = B.pos.length / 3;
+        for (const [x, z] of q) { const t = aisle ? Math.max(0, 1 - segs(aisle.l, x, z) / 4.5) : 0, k = 0.86 + 0.16 * H(x, z) + 0.14 * t; { const a = vrDist(x, z); B.pos.push(x, top(x, z) + (a > 20 ? 0.08 : a > T.w + 1.5 ? 0.17 : 0.06), z); } B.col.push(...tint(0.51 * k, 0.485 * k, 0.44 * k)); B.uv.push(x / 4, -z / 4); }
+        for (const [a, b, d] of THREE.ShapeUtils.triangulateShape(q.map(v => new THREE.Vector2(v[0], v[1])), [])) B.idx.push(v0 + a, v0 + b, v0 + d); };
+      for (let j = Math.floor((z0 - G.z0) / C); j * C + G.z0 < z1; j++) for (let i = Math.floor((x0 - G.x0) / C); i * C + G.x0 < x1; i++) {
+        const ax = G.x0 + i * C, az = G.z0 + j * C;
+        if (vrDist(ax + C / 2, az + C / 2) > 18) cell(ax, az, C); else for (const u of [0, 1, 2]) for (const v of [0, 1, 2]) cell(ax + u * C / 3, az + v * C / 3, C / 3); }
+      st.gravel++;
+    };
+    for (const { o, a } of PARKS) { const q = []; for (let k = 0; k < o.length; k += 2) q.push([o[k], o[k + 1]]); sheet(q, { l: a, right: o === PARKS[1].o }); }
+    for (const [s, sd] of LAYBYS) { const q = [], L = 13, at = (u, d) => { const i = Math.round((T.startS + s + u) / T.ds); return [T.px[i] + T.nx[i] * sd * d, T.pz[i] + T.nz[i] * sd * d]; };
+      const i = Math.round((T.startS + s) / T.ds), D = Math.min(T.w + 4.2, (sd > 0 ? T.br : T.bl)[i] - 0.5);
+      for (let u = -L; u <= L; u += 2) q.push(at(u, E)); for (let u = L - 2; u > -L; u -= 2) { const e = Math.min(1, (L - Math.abs(u)) / 8); q.push(at(u, E + (D - E) * e * e * (3 - 2 * e))); }
+      sheet(q, null); }
+  }
+
+  function paths(root, P, inLake, top) {
     if (!TEX || !TEX.makadam || !PATHS.length) return;
-    const STEP = 3, TAPER = 12, DIRT = [0.62, 0.62, 0.58], FAINT = [0.56, 0.58, 0.48], RUT = [0.68, 0.68, 0.64], MID = [0.5, 0.55, 0.36], PAVE = [0.7, 0.69, 0.66], LANE = [0.78, 0.78, 0.78], GRIT = [0.7, 0.68, 0.62];
+    const STEP = 3, TAPER = 12, DIRT = tint(0.42, 0.385, 0.33), FAINT = tint(0.39, 0.38, 0.29), RUT = tint(0.45, 0.42, 0.365), MID = tint(0.33, 0.36, 0.21), PAVE = tint(0.5, 0.48, 0.44), LANE = [0.78, 0.78, 0.78], WORN = [0.62, 0.61, 0.58], GRIT = tint(0.49, 0.465, 0.42), PALE = tint(0.6, 0.56, 0.49);
     const PROF = [   // (the cross-sections: few vertices, the phone's budget; a: on the asphalt's own mesh; y: the lift, the lanes over the paths that cross them)
       { o: [-0.45, 0.45], c: [DIRT, DIRT] },
       { o: [-0.3, 0.3], c: [FAINT, FAINT] },
       { o: [-1.4, -0.3, 0.3, 1.4], c: [RUT, MID, MID, RUT] },
       { o: [-0.8, 0.8], c: [PAVE, PAVE] },
-      { o: [-1.6, 0, 1.6], c: [LANE, LANE, LANE], a: 1, y: 0.12 },
+      { o: [-2, -1.7, 0, 1.7, 2], c: [WORN, LANE, LANE, LANE, WORN], a: 1, y: 0.12 },
       { o: [-1.3, 0, 1.3], c: [GRIT, GRIT, GRIT], y: 0.1 }];
     const segD = (x, z, skip) => {   // (the distance to the nearest other line: where a path ends on another one, it goes on)
       let best = 1e9;
@@ -692,6 +748,11 @@
     // (what a path stops at: the asphalt of a side road to its edge, the buildings' own footprints (not the plants' round room about
     // them: a lane runs by a house's wall, a path up to its door), the weather station's fence and the kiosk; the bridge's deck lies on it)
     const onStub = (x, z) => { const r = API.vrStubAt && API.vrStubAt(x, z, 0.3); return !!r && Math.abs(r.u) < r.hw + 0.2; };
+    // (the mouth of a side road from def.stranske: the track goes on where it fades out)
+    const onSide2 = (x, z) => (T.def.stranske || []).some(r => { const g = r[6]; let l = 0, tot = 0; for (let k = 2; k + 1 < g.length; k += 2) tot += Math.hypot(g[k] - g[k - 2], g[k + 1] - g[k - 1]);
+      for (let k = 2; k + 1 < g.length; k += 2) { const ax = g[k - 2], az = g[k - 1], dx = g[k] - ax, dz = g[k + 1] - az, L = Math.hypot(dx, dz) || 1e-9, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (L * L)));
+        if (Math.hypot(x - ax - dx * t, z - az - dz * t) < 1 && l + L * t < tot - 5) return true; l += L; }
+      return false; });
     const solid = (x, z) => Math.hypot(x - METEO[0], z - METEO[1]) < 5.5 || Math.hypot(x - KIOSK[0], z - KIOSK[1]) < 4.5 ||
       own.some(b => { const dx = x - b.x, dz = z - b.z, c = Math.cos(b.ang), s = Math.sin(b.ang);
         return Math.abs(c * dx + s * dz) < b.L / 2 + 0.6 && Math.abs(-s * dx + c * dz) < b.W / 2 + 0.6; });
@@ -699,31 +760,40 @@
     for (const q of PATHS) {
       const pr = PROF[q[0]], n = pr.o.length, pts = [], B = G[pr.a && TEX.asphalt ? 1 : 0];
       for (let k = 1; k + 3 < q.length; k += 2) { const ax = q[k], az = q[k + 1], bx = q[k + 2], bz = q[k + 3], m = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / STEP));
-        for (let i = k > 1 ? 1 : 0; i <= m; i++) pts.push([ax + (bx - ax) * i / m, az + (bz - az) * i / m]); }
+        for (let i = k > 1 ? 1 : 0; i <= m; i++) { const x = ax + (bx - ax) * i / m, z = az + (bz - az) * i / m, l = pts[pts.length - 1];
+          if (l && Math.min(vrDist(x, z), vrDist(l[0], l[1])) < 16) for (const t of [1 / 3, 2 / 3]) pts.push([l[0] + (x - l[0]) * t, l[1] + (z - l[1]) * t]);   // (by the road in steps of a metre: over the verge)
+          pts.push([x, z]); } }
+      const D = [0]; for (let i = 1; i < pts.length; i++) D.push(D[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
       // why each point is out: 0 in, 1 it meets something (the asphalt's edge, the side road, the water, a building or the bridge), 2 the far ground
       const why = pts.map(([x, z]) => { const d = vrDist(x, z);
         if (d > 380) return 2;
-        if ((d < 30 && vrNear(x, z).d < T.w + 0.25) || onStub(x, z) || inLake(x, z) || solid(x, z)) return 1;
+        if ((d < 30 && vrNear(x, z).d < T.w + 0.25) || onStub(x, z) || onSide2(x, z) || inLake(x, z) || solid(x, z) || (!pr.a && PARKS.some(p => inPoly(p.o, x, z)))) return 1;
         return 0; });
       for (let i0 = 0; i0 < pts.length; i0++) {
         if (why[i0]) continue;
         let i1 = i0; while (i1 + 1 < pts.length && !why[i1 + 1]) i1++;
         if (i1 > i0) {   // (a run: its ends go on where they meet the road, a lane, the water, a building or another path; else the path fades out in the grass, as the real ones do)
           const open = (i, o) => { const j = i + o; if (j >= 0 && j < pts.length) return why[j] !== 1; return segD(pts[i][0], pts[i][1], q) > 2.5; };
-          const o0 = open(i0, -1), o1 = open(i1, 1), len = (i1 - i0) * STEP;
-          let prev = -1;
+          const o0 = open(i0, -1), o1 = open(i1, 1), len = D[i1] - D[i0], wide = (i, o) => { const p = pts[i + o]; return !!p && (pr.a ? onStub(p[0], p[1]) : onSide2(p[0], p[1])); }, w0 = wide(i0, -1), w1 = wide(i1, 1);
+          let prev = -1, ps = -1;
           for (let i = i0; i <= i1; i++) {
             const [x, z] = pts[i], e = pts[Math.min(pts.length - 1, i + 1)], w = pts[Math.max(0, i - 1)], el = Math.hypot(e[0] - w[0], e[1] - w[1]) || 1, nx = -(e[1] - w[1]) / el, nz = (e[0] - w[0]) / el;
-            const fa = o0 ? Math.min(1, (i - i0) * STEP / Math.min(TAPER, len / 2)) : 1, fb = o1 ? Math.min(1, (i1 - i) * STEP / Math.min(TAPER, len / 2)) : 1, f = 0.2 + 0.8 * Math.min(fa, fb);
+            const mo = Math.max(w0 ? 1 - (D[i] - D[i0]) / (pr.a ? 12 : 24) : 0, w1 ? 1 - (D[i1] - D[i]) / (pr.a ? 12 : 24) : 0, 0), pale = pr.a ? 0 : mo;
+            const fa = o0 ? Math.min(1, (D[i] - D[i0]) / Math.min(TAPER, len / 2)) : 1, fb = o1 ? Math.min(1, (D[i1] - D[i]) / Math.min(TAPER, len / 2)) : 1, f = (0.2 + 0.8 * Math.min(fa, fb)) * (1 + (pr.a ? 0.2 : 0.35) * mo);   // (a lane widens to the junction's asphalt, a track to its mouth, whose pale gravel wears off along it)
             const v0 = B.pos.length / 3;
-            for (let j = 0; j < n; j++) { const ex = x + nx * pr.o[j] * f, ez = z + nz * pr.o[j] * f; B.pos.push(ex, caGround(ex, ez) + (pr.y || 0.07), ez); B.col.push(...pr.c[j]); B.uv.push(ex / 4, -ez / 4); }
-            if (prev >= 0) { for (let j = 0; j + 1 < n; j++) B.idx.push(prev + j, prev + j + 1, v0 + j + 1, prev + j, v0 + j + 1, v0 + j); st.paths += STEP; }
+            for (let j = 0; j < n; j++) { const ex = x + nx * pr.o[j] * f, ez = z + nz * pr.o[j] * f; B.pos.push(ex, top(ex, ez) + (pr.y || 0.07), ez); B.col.push(...pr.c[j].map((v, q) => v + (PALE[q] - v) * pale)); B.uv.push(ex / 4, -ez / 4); }
+            if (prev >= 0) { for (let j = 0; j + 1 < n; j++) B.idx.push(prev + j, prev + j + 1, v0 + j + 1, prev + j, v0 + j + 1, v0 + j); st.paths += D[i] - D[i - 1]; }
             prev = v0;
+            if (pr.a) {   // (the lane's gravel shoulders, under it)
+              const S = G[0], s0 = S.pos.length / 3;
+              for (const sd of [-1, 1]) for (const w of [1.85, 2.45 + 0.35 * P.n2(x * 0.3 + sd * 7, z * 0.3)]) { const o = sd * f * w, ex = x + nx * o, ez = z + nz * o; S.pos.push(ex, top(ex, ez) + 0.06, ez); S.col.push(...GRIT); S.uv.push(ex / 4, -ez / 4); }
+              if (ps >= 0) for (const k of [0, 2]) S.idx.push(ps + k, ps + k + 1, s0 + k + 1, ps + k, s0 + k + 1, s0 + k); ps = s0; }
           }
         }
         i0 = i1;
       }
     }
+    gravel(G[0], T, P, top);
     G.forEach((B, a) => {
       if (!B.idx.length) return;
       const geo = new THREE.BufferGeometry();
