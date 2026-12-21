@@ -26,12 +26,6 @@ var TRACK_DEFS = TRACK_DEFS || [];
     id: 'bathurst', name: 'Bathurst, Avstralija', theme: 'bathurst', laps: 2, halfWidth: 5.5, leftHand: true,   // (leftHand: Australia keeps left, the endless drive's traffic, js/core.js Traffic)
     desc: 'Proga po javnih cestah na hribu nad mestom Bathurst v Avstraliji, v pravem merilu: 6,2 km in 172 m višinske razlike. Ostri levi na koncu ciljne ravnine, strm vzpon (do 16 %) na greben, zavoji med betonskimi zidovi na vrhu hriba, strm spust skozi esse, dolga ravnina navzdol z grbino in šikana pred zadnjim zavojem. Evkaliptusovi gozdovi in navijači s šotori na hribu. Podatki: © OpenStreetMap (ODbL), Copernicus DEM, ESA WorldCover.',
     en: { name: 'Bathurst, Australia', desc: 'A circuit on the public roads round the hill above the town of Bathurst in Australia, at full scale: 6.2 km and 172 m of height difference. A tight left at the end of the main straight, a steep climb (up to 16 %) to the ridge, corners between concrete walls along the top of the hill, a steep drop through the esses, a long straight downhill over a hump and a chicane before the last corner. Eucalyptus woods and fans camping on the hill. Data: © OpenStreetMap (ODbL), Copernicus DEM, ESA WorldCover.' },   // (the English page: Jezik · Language)
-    // the commentator's own lines for a race round the hill (Comm; a circuit's 'intro' and 'go', js/game.js ownLine): the town on the plain, the
-    // climb, the walls on top, the gum woods; no names of the circuit's corners, its races or people
-    comm: {
-      intro: ["Good day and welcome to {track}! {laps} laps up and over the hill above the town, {cars} cars, and you start {grid}.", "Welcome to {track}! A climb to the ridge, the walls on top and the long run down, {laps} laps of it, and you line up {grid}.", "Here we are on the hill above {track}, the town spread out on the plain below. {cars} cars, {laps} laps, and you start {grid}."],
-      go: ["Lights out, and the pack races down to Turn One!", "And they're away, next stop the climb up the hill!", "Green light! {cars} cars charging for the first corner!"],
-    },
     start: [0, 0], runoff: 0.8, inner: 3.5, side: 4, gradeForce: true, elevSmooth: 12, realKm: 6.213, runoffTarmac: true,
     elev: BAT_H.map((h, i) => [i / BAT_H.length, h / 10]),
     // the walls close to the road (metres after the start line): along the climb, between the walls on top of the hill and down the esses,
@@ -41,21 +35,31 @@ var TRACK_DEFS = TRACK_DEFS || [];
     wide: [[230, 300, 1, 9], [5330, 5520, 1, 12], [5890, 5990, 1, 9]],
     // the HUD's corner signs (Core hudSigns), m after the start line: 'chicane' and 'ring' blue, 'bend' a named fast bend
     hudSigns: [[5348, 5510, 'chicane']],   // the Chase
-    // named places ([HUD label, x, z, the commentator's lines]): the turns by their numbers only
+    // the commentator's own lines on this circuit (Comm; js/game.js ownLine): a one-lap race (the Short length), two laps and more ('intro') and
+    // the start ('go'): the town on the plain, the climb, the walls on top; no names of the circuit's corners, its races or people
+    comm: {
+      introOne: ["Welcome to {track}! One lap of six kilometres round the hill above the town, and you start {grid}.", "Here we are on the main straight at {track}. {cars} cars, one lap up the mountain and back down, and you line up {grid}.", "Welcome to {track}! One lap, a climb to the ridge between the walls and a long run down, and you start {grid}."],
+      intro: ["Good day and welcome to {track}! {laps} laps up and over the hill above the town, {cars} cars, and you start {grid}.", "Welcome to {track}! A climb to the ridge, the walls on top and the long run down, {laps} laps of it, and you line up {grid}.", "Here we are on the hill above {track}, the town spread out on the plain below. {cars} cars, {laps} laps, and you start {grid}."],
+      go: ["Lights out, and the pack races down to Turn One!", "And they're away, next stop the climb up the hill!", "Green light! {cars} cars charging for the first corner!"],
+    },
+    // named places ([HUD label, x, z, the commentator's lines]): the turns by their numbers only, and six places on the hill by what they are
+    // (OpenStreetMap, 7-32 m from the road: the vineyard, the footbridge over the road, the water reservoir, the campground on the slope,
+    // the lookout over the town at the top and the orchard by the long straight; no names of people, firms or events)
     names: [
       ["Zavoj 1", -255.5, -21.4, ["Turn one, hard on the brakes at the bottom of the hill!", "Into Turn One, and the climb begins!", "Turn one, a tight left, then up the mountain!"]],
-      ["Kamp ob vzponu", -276.3, 241.4, ["Tents and campers all along the climb, the fans are up early!", "Past the campground on the hill, the fans are cheering!", "Up past the tents, the whole hill is one big campsite!"]],
+      ["Vinograd ob klancu", -385, 827, ["Vines on the slope beside us as we climb!", "Past the vineyard, the hill gets steeper!", "Rows of vines on the left, and up we go!"]],
       ["Zavoj 2", -448.8, 1056.6, ["Turn two, the first of the mountain corners!", "Right through Turn Two, still climbing!", "Up through Turn Two!"]],
+      ["Lesena brv", -627, 1046, ["Under the wooden footbridge!", "The little footbridge over the road, flat out beneath it!", "Under the footbridge, the walls close in!"]],
+      ["Vodni rezervoar", -810, 936, ["Past the water reservoir, high above the town!", "The reservoir on the hillside, keep climbing!", "By the reservoir, the steepest part of the climb!"]],
       ["Zavoj 4", -900.4, 973.4, ["Turn four, steep and tight, cut into the hill!", "Climbing hard through Turn Four!", "Turn four, the slowest corner on the way up!"]],
       ["Zavoj 5", -830.9, 1120.4, ["Along the ridge now, walls on both sides!", "Turn five, no room for mistakes up here!", "Turn five, the walls are close on both sides!"]],
-      ["Kamp na grebenu", -1006.2, 1345.1, ["Along the ridge, past the campers under the gum trees!", "Tents on the ridge, and the fans have the best seats in the house!", "Past the camp on the ridge, still climbing!"]],
+      ["Kamp na pobočju", -1006, 1336, ["The campers on the hillside are on their feet!", "Past the campground, tents all over the slope!", "The hillside camp, and the road keeps rising!"]],
       ["Zavoj 7", -954.4, 1786.9, ["Over the top of the mountain!", "Turn seven, the highest part of the lap!", "Turn seven, the fans are camped on the hill!"]],
-      ["Razgledišče", -695.5, 1881.2, ["From the lookout up here you can see the whole town on the plain below!", "Past the lookout, the top of the hill, the town far below!", "The view from up here stretches across the plain, but no time to enjoy it!"]],
+      ["Razgledišče", -723, 1807, ["The lookout at the top, the whole town below us!", "Past the lookout, what a view over the plains!", "Right at the summit, the town spread out down there!"]],
       ["Zavoj 8", -627.3, 1828.3, ["Turn eight, over the crest and blind!", "Over the top and down the other side!", "Turn eight, and now the road drops away!"]],
       ["Zavoj 11", -453.6, 1908.8, ["Down through the steep esses!", "Turn eleven, plunging downhill!", "Through the dip, the car goes light!"]],
       ["Zavoj 15", -170.1, 2126.5, ["Turn fifteen, the last of the mountain!", "A tight left, and onto the long straight!", "Turn fifteen, a good exit is everything here!"]],
-      ["Sadovnjak", 5.4, 1588.6, ["Past the orchard, flat out down the long straight!", "Rows of fruit trees flashing by, foot to the floor!", "Down past the orchard, the fastest part of the lap!"]],
-      ["Kamp ob potoku", 123.3, 947.5, ["Past the campers by the creek, still flat out!", "The motorhomes by the creek, and the chicane is coming up fast!", "Past the camp by the creek, get ready to brake!"]],
+      ["Sadovnjak", 5, 1578, ["Past the orchard, top speed on the long straight!", "The orchard flashing by, flat out!", "Down past the orchard, still accelerating!"]],
       ["Zavoj 16", 242.0, 594.1, ["Flat out down the long straight, then the chicane!", "Turn sixteen, the hardest braking of the lap!", "Into the chicane at the end of the straight!"]],
       ["Zavoj 18", 244.7, 56.9, ["The last corner, Turn Eighteen!", "Turn eighteen, and onto the main straight!", "Through the last corner, the lap is nearly done!"]],
     ],
