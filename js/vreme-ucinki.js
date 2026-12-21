@@ -68,13 +68,14 @@
     x.beginPath(); x.arc(cx, cy, 3.5, 0, Math.PI * 2); x.fillStyle = 'rgba(255,255,255,0.75)'; x.fill();   // (where the stone hit: crushed glass)
     const hud = document.getElementById('hud'); if (hud) hud.prepend(c); else document.body.appendChild(c); return c;
   }
+  function depthOf(w) { const d = w.depth != null ? +w.depth : Math.ceil((+w.snow || 0) - 1e-9); return d > 0 ? Math.min(3, Math.round(d)) : 0; }   // (as VremeUrnik.depthOf: the snow's whole depth 1..3)
   function step(race, w) {
     const R = typeof Render !== 'undefined' ? Render : root.Render, T = race && race.track, scene = R && R.scene, world = R && R.world;
     if (!T || !scene || !w) return;
-    const s = Math.max(0, Math.min(1, +w.s || 0)), op = w.snow ? DEPTH[w.snow] * s : w.hail ? HAIL * s : 0;
+    const s = Math.max(0, Math.min(1, +w.s || 0)), d = depthOf(w), op = d ? DEPTH[d] * s : w.hail ? HAIL * s : 0;   // (d: the whole depth, not w.snow: a fraction on a piece's ramp)
     if (mesh && (mesh.userData.T !== T || mesh.userData.world !== world)) { scene.remove(mesh); mesh.geometry.dispose(); mesh.material.dispose(); mesh = null; }
     if (op > 0.01 && !mesh && root.THREE) { mesh = build(T, world, scene); covered = -1; }
-    if (mesh && op > 0.01 && covered !== (w.snow | 0)) cover(mesh, w.snow | 0);
+    if (mesh && op > 0.01 && covered !== d) cover(mesh, d);
     if (mesh) { mesh.visible = op > 0.01; mesh.material.opacity = op; }
     if (w.hail && s > 0.3 && !cracked && typeof document !== 'undefined') { cracked = true; if (!crack) crack = drawCrack(); crack.style.display = 'block'; }
   }

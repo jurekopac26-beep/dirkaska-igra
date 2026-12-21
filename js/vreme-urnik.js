@@ -40,13 +40,13 @@
   // rainbow; prep: a thunderstorm's build-up to come (0..1); k: the piece's kind ('' sun)
   function at(U, f) {
     f = clamp(f, 0, 1);
-    const o = { k: '', s: 0, rain: 0, storm: 0, hail: 0, snow: 0, bow: 0, prep: 0 };
+    const o = { k: '', s: 0, rain: 0, storm: 0, hail: 0, snow: 0, depth: 0, bow: 0, prep: 0 };   // (snow: the falling snow, depth × strength; depth: the piece's whole depth 1..3)
     for (const p of U) {
       const s = Math.min(1, (f - p.od) / RAMP + 1, (p.do - f) / RAMP + 1);   // (full inside, falling to 0 a RAMP outside each end)
       if (p.k === 'nevihta' && f < p.od && f > p.od - PREP) o.prep = Math.max(o.prep, (f - p.od + PREP) / PREP);
       if (s <= 0 || s < o.s) continue;
       const K = KINDS[p.k]; o.k = p.k; o.s = s;
-      o.rain = (K.rain || 0) * s; o.storm = K.storm && s > 0.5 ? 1 : 0; o.hail = K.hail ? s : 0; o.snow = K.snow ? K.snow * s : 0; o.bow = K.bow && s > 0.5 ? 1 : 0;
+      o.rain = (K.rain || 0) * s; o.storm = K.storm && s > 0.5 ? 1 : 0; o.hail = K.hail ? s : 0; o.snow = K.snow ? K.snow * s : 0; o.depth = K.snow || 0; o.bow = K.bow && s > 0.5 ? 1 : 0;
     }
     return o;
   }
@@ -54,11 +54,13 @@
   // road by its depth (a dusting: as a cold road, COLD.road 0.7; a layer: 0.46, as the snowy tarmac of the game; deep: 0.35, packed snow,
   // the sources 22–38 % of dry), hail on the road 0.7 on top of its rain's water (the ice balls roll under the tyres); s: the piece's strength
   const SNOW_G = [1, 0.7, 0.46, 0.35], HAIL_G = 0.7;
+  // the snow's whole depth (1..3) of a weather: at()'s depth; w.snow alone is the depth times the strength (a fraction on a piece's ramp)
+  function depthOf(w) { const d = w.depth != null ? +w.depth : Math.ceil((+w.snow || 0) - 1e-9); return d > 0 ? Math.min(3, Math.round(d)) : 0; }
   function grip(w) {
     if (!w) return 1;
-    const g = w.snow ? SNOW_G[w.snow] : w.hail ? HAIL_G : 1, s = Math.max(0, Math.min(1, +w.s || 0));
+    const d = depthOf(w), g = d ? SNOW_G[d] : w.hail ? HAIL_G : 1, s = Math.max(0, Math.min(1, +w.s || 0));
     return +(1 - (1 - g) * s).toFixed(4);
   }
-  const api = { IDS, KINDS, NIGHT, DAWN, DUSK, SNOW_G, HAIL_G, has, urnik, sunShare, day, at, grip };
+  const api = { IDS, KINDS, NIGHT, DAWN, DUSK, SNOW_G, HAIL_G, has, urnik, sunShare, day, at, grip, depthOf };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.VremeUrnik = api;
 })(typeof window !== 'undefined' ? window : this);

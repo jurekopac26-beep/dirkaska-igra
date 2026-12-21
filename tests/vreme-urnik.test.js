@@ -53,6 +53,22 @@ check('oprijem: sonce in dež 1', V.grip(V.at(U, 0.5)) === 1 && V.grip(V.at(U, 0
 check('oprijem: sneg globlji = manj', V.grip({ snow: 1, s: 1 }) === 0.7 && V.grip({ snow: 2, s: 1 }) === 0.46 && V.grip({ snow: 3, s: 1 }) >= 0.22 && V.grip({ snow: 3, s: 1 }) <= 0.38);
 check('oprijem: toča 0,7, pride postopoma', V.grip({ hail: 1, s: 1 }) === 0.7 && V.grip({ hail: 1, s: 0.5 }) === 0.85);
 check('oprijem: Pikes Peak zvečer na snegu', V.grip(V.at(PK, 0.88)) < 1, V.grip(V.at(PK, 0.88)));
+// a snow piece comes and goes over its ramp: the grip is a number all the way (never NaN: at()'s snow is a fraction there, its depth whole),
+// falling from 1 to the depth's grip and back, for every depth
+{
+  let ok = true, worst = '';
+  for (let d = 1; d <= 3; d++) {
+    const S = V.urnik({ vremeUrnik: [{ od: 0.4, do: 0.5, k: 'sneg' + d }] }); let p = 1;
+    for (let f = 0.37; f <= 0.53; f += 0.0005) {
+      const w = V.at(S, f), g = V.grip(w), in1 = f < 0.4, out = f > 0.5;
+      if (!Number.isFinite(g) || g > 1 || g < V.SNOW_G[d] - 1e-9 || (in1 && g > p + 1e-9) || (out && g < p - 1e-9) || (w.s > 0 && w.depth !== d) || V.depthOf(w) !== (w.s > 0 ? d : 0)) { ok = false; worst = `sneg${d} f ${f.toFixed(4)} g ${g}`; }
+      p = g;
+    }
+    if (V.grip(V.at(S, 0.45)) !== V.SNOW_G[d]) { ok = false; worst = `sneg${d} v polni moči`; }
+  }
+  for (let f = 0.8; f <= 0.95; f += 0.0005) if (!Number.isFinite(V.grip(V.at(PK, f)))) { ok = false; worst = `Pikes f ${f.toFixed(4)}`; }
+  check('oprijem: sneg pride in gre postopoma (število na vsej rampi, nikoli NaN)', ok, worst);
+}
 
 console.log(`\n${n - bad}/${n} OK`);
 process.exit(bad ? 1 : 0);
