@@ -19,4 +19,3 @@ Dirko je vozil avtopilot (Asia Cup, 1. dirka, Sepang, 2 kroga, 20 avtov); v boks
 
 - **Zakaj 22 in ne 23 prog v CIRCUIT**: prvi seznam (17. 12.) jih je imel 23 z Nordschleife; ta je bila še isti dan prestavljena v OPEN ROADS (Europe Cup). Nobena od 22 ni zamrznjena.
 - **Brez postanka je odstop**: s prazno posodo se avto ustavi in ne dobi točk.
-- **Odprto**: v izbiri avtov del avtov (npr. KOLIBRI, KUNA S, OSA R, LISICA) nima slike, samo ime; slike so za 33 avtov (`assets/menu/kariera/avti/`).

@@ -7,7 +7,8 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
-| Kariera po maketi P862: meni kariere (pokali Asia/America/Europe/World/Electric, CIRCUIT 22 prog: Nordschleife je v OPEN ROADS, odklep po zvezdicah) | biketraveler | `kariera/meni-po-maketi` | #1776 | osvežen 21. 12.: spoj svežega `main`, meni v angleški igri v angleščini, posnetki v `docs/kariera-p862.md`. Čaka »ok« uporabnika, nato »Ready«. |
+| Kariera po maketi P862: meni kariere (pokali Asia/America/Europe/World/Electric, CIRCUIT 22 prog: Nordschleife je v OPEN ROADS, odklep po zvezdicah) | biketraveler | `kariera/meni-po-maketi` | #1776 | osvežen 21. 12.: spoj svežega `main`, meni v angleški igri v angleščini, posnetki v `docs/kariera-p862.md`. »Ok« uporabnika 21. 12., čaka Združevanje. |
+| Kariera: slike avtov v izbiri za pokal (26 manjkajočih, zdaj vseh 59) | biketraveler | `kariera/slike-avtov` | brez PR (nad 100 odprtih) | pripravljeno 21. 12., nadaljuje vejo #1776; na `main` po njem. |
 | Popravek rdečega `main`: kit.test.js (medved), odsevnika iz `avti-realizem.js` (#1618) v četrtinah | biketraveler | `popravek-main-kit-medved` | #1795 | Ready 21. 12.: odsevnika na `bumperR`, kit in povezani zeleni |
 | Popravek `main`: zvok v dirki (telefon Android: brez zvoka na vseh progah, v garaži zvok dela; Koordinacija 20. 12.) | biketraveler | `popravek/zvok-main` | #1793 | osnutek 20. 12.: samozagon konteksta med dirko + utrditev odklepa; povezani 12/12, sound, zvok-dirka, menu-zvok zeleni |
 | Ngorongoro: optimizacija ngFar, prelet proge | biketraveler | `dodelava/ngorongoro` | #1245 | v delu 15. 12. (biketraveler): spoj svežega `main`, rdeči testi, nato Ready |
