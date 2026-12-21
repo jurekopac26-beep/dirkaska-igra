@@ -386,6 +386,7 @@ def osm(C, G, box, X, Z, name):
         if W > L: L, W, e = W, L, e2
         hgt = r.get('height') or (r.get('num_floors') or 0) * 3.0 or 0
         kind = 1 if L * W < 30 else 2 if L * W > 260 else 0   # 1 a kiosk or shed, 0 a house or hut, 2 a big house (a hotel, a hall)
+        if any(math.hypot(cx - a, cz - b) < 3 for a, b in C.get('rusevine', ())): kind = 3   # 3 a ruin (OpenStreetMap: ruins=yes, not in Overture's data; def `rusevine`: their middles [x, z])
         bld.append([round(cx, 1), round(cz, 1), round(L, 1), round(W, 1), round(math.atan2(e[1], e[0]), 2), round(float(hgt), 1), kind])
     lakes, streams = [], []
     for r in overture('base', 'water', box, ['id', 'subtype', 'class', 'geometry'], name):

@@ -907,6 +907,12 @@
     "gauss": 2.5,
     "razmik": 13,
     "polmer": 6.5,
+    "rusevine": [
+      [
+        -61.6,
+        172.7
+      ]
+    ],
     "visine": {
       "mediana": 50,
       "glajenje": 30,

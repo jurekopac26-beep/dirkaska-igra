@@ -69,6 +69,9 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   check('data: the two viewpoints (OpenStreetMap) beside the road at hairpins 2 and 6, where the world puts their walls and cars on the bends\' outside; no power line, no lakes, no cable car',
     views.length === 2 && views.every(v => v.d < 30) && views[0].k === 1 && views[1].k === 5 && !(def.power || []).length && !(def.lakes || []).length && !(def.cables || []).length,
     views.map(v => `${v.d.toFixed(1)} m from the road at ${v.s.toFixed(0)} m (hairpin ${v.k + 1})`).join(', '));
+  const ruins = (def.bld || []).filter(b => b[6] === 3).map(b => near(b[0], b[1]));
+  check('data: one ruin (OpenStreetMap: a shed, ruins=yes), beside the road at 200-230 m', ruins.length === 1 && ruins[0][0] < 20 && ruins[0][1] > 200 && ruins[0][1] < 230,
+    ruins.map(([d, s]) => `${d.toFixed(1)} m from the road at ${s.toFixed(0)} m`).join(', '));
   const F = def.farDem, nf = F.nx * F.nz, wet = F.lake.reduce((s, v, k) => s + (k % 2 ? v : 0), 0);
   check('data: the far view (~9 km round on a 250 m grid, heights 2 bytes a node, the bay as runs of wet nodes)', Buffer.from(F.b64, 'base64').length === 2 * nf && F.lake.reduce((a, b) => a + b, 0) === nf && F.cell === 250 && wet > 300 && F.lo < 0,
     `${F.nx}x${F.nz}, lowest ${F.lo} m, ${wet} wet nodes`);
