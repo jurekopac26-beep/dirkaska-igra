@@ -200,7 +200,7 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 | Nova proga: Poljska (ena proga iz države; 2–3 predlogi ceste na strani Odločitve) | partyslo (rezerva croatiadata) | v delu 25. 11. |
 | Nova proga: Chamarel, Mavricij (rezerva uporabnika 13. 11.; veja `proga/chamarel`) | partyslo (rezerva croatiadata) | raziskava 25. 11.; kartica na strani Odločitve |
 | Nova proga: Bosna in Hercegovina (ena proga iz države; 2–3 predlogi ceste na strani Odločitve) | partyslo (rezerva croatiadata) | raziskava 25. 11.; kartica na strani Odločitve |
-| Dodelava: Stavrovouni, Ciper (`stavrovouni`, veja `dodelava/stavrovouni`, prej PR #1092; O-8-7) | partyslo | osnutek; spoj svežega `main` 21. 12., povezani testi |
+| Dodelava: Stavrovouni, Ciper (`stavrovouni`, veja `dodelava/stavrovouni`, prej PR #1092; O-8-7) | partyslo | #1661, `v-delu:partyslo`; 22. 12. odmrznjena po odločitvi uporabnika (A), v meniju; po združitvi `golden.yml` (Združevanje); nizek zid čaka vir |
 | Nova proga: Šipka, Bolgarija (A Šipka, B Trigrad, C Melnik na strani Odločitve) | partyslo (rezerva croatiadata) | PR #1095 (osnutek, podatki A); čaka »ok« (kartica proge-bolgarija-pot) |
 | Nova proga: Armenija (ena proga iz države; 2–3 predlogi ceste na strani Odločitve) | partyslo (rezerva croatiadata) | raziskava 25. 11. |
 | Orodje za prekrivanje `tools/prekrivanje.mjs` (odprti PR z isto progo ali datoteko, račun lastnika; `docs/odlocitve.md`, »Brez dvojnega dela«, točka 3) | croatiadata | #1089 osnutek, test OK 25. 11. |

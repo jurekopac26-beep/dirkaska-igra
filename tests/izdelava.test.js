@@ -17,8 +17,7 @@ const none = ids.filter(id => !fs.existsSync(path.join(dir, id + '.js')) && SOON
 check('every id a track of the game (js/tracks/<id>.js)', !none.length, none.join(' '));
 const frozen = ids.filter(id => fs.existsSync(path.join(dir, id + '.js')) && /\b(test|pending): *true/.test(fs.readFileSync(path.join(dir, id + '.js'), 'utf8')));
 // (Zürich: rated ahead, while #1757 brings it to main; the menu shows a dash on any frozen track, js/menu.js: the coordination, 14. 12. 2026)
-// (Stavrovouni: main's rating of 14. 12., from SOON above; its track file still says pending: true, until the user takes it off)
-const AHEAD = ['zurich', 'stavrovouni'];
+const AHEAD = ['zurich'];
 check('none on a frozen track (but those rated ahead)', frozen.every(id => AHEAD.includes(id)), frozen.join(' '));
 const odd = Object.entries(P).filter(([, v]) => !(Number.isInteger(v) && v >= 0 && v <= 100));
 check('a whole per cent, 0 to 100', !odd.length, JSON.stringify(odd));

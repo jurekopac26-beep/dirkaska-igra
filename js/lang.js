@@ -525,7 +525,7 @@
     ...P('montreal'),
     ...P('killar'),
     ...P('giza'),
-    'Golo pobočje': 'Bare Slope', 'Pod samostanom': 'Below the Monastery', 'Štiri serpentine': 'Four Hairpins',   // (Stavrovouni, pending: the HUD, the flyover; Serpentina N and the heights by the rules of Lang.place)
+    ...P('stavrovouni'),
     'Konec asfalta': 'Pavement Ends', 'Konec makadama': 'Back on Asphalt',   // (the Moki Dugway; Razgledisce is in the dictionary already, from the Santa Monica Mountains road)
     'Radijska antena': 'Radio Antenna', 'Jezero Waiau': 'Lake Waiau', 'Vrhnji greben': 'Summit Ridge',   // (Mauna Kea; the Hawaiian names, Puʻu Haukea and Puʻu Wēkiu, stay as they are)
     'Reka Tambo': 'Tambo River', 'Vrh vzpona': 'Top of the Climb',   // (the Great Alpine Road; the creeks, Mount Elizabeth and Ash Range Road stay as they are)
