@@ -13,7 +13,7 @@
   'use strict';
   if (typeof World === 'undefined' || !World.api) return;
   const API = World.api;
-  const { Chunks, IChunks, TAU, box, brookMat, clamp, gable, lerp, nrDist, nrGround, nrLC, nrLCf, nrNear, rng, sstep } = API;
+  const { Chunks, IChunks, RB, TAU, box, brookMat, clamp, gable, lerp, nrDist, nrGround, nrLC, nrLCf, nrNear, rng, sstep } = API;
   // the text boards: place names (the village, the municipality, the villages and the ridge round the circuit, the river, the region, the
   // country), the grandstands' names (def.stands) and the start line's
   const KG_BAN = [['KÅGERÖD', '#005293', '#fff', '#fecb00'], ['SKÅNE', '#c8102e', '#fff', '#fecb00'], ['START · MÅL', '#16181c', '#fff', '#fecb00'], ['SVERIGE', '#005293', '#fecb00', '#fecb00'],
@@ -61,13 +61,13 @@
     const T = API.T, NRN = API.NRN, pd = T.def.pit, sd = pd && pd[0] < 0 ? -1 : 1;
     return (x, z, h) => {   // (NRN: the nearest road sample of the point being built, its offset and its distance past the barriers: js/world.js nrH)
       h = pad0(x, z, h);
-      if (pd && NRN.i >= 0) {   // the ground under the pit lane level with it all along (the builder levels it by the pit building), easing out 10 m past it
+      if (pd && NRN.i >= 0) {   // the ground under the pit lane level with it all along (the builder levels it by the pit building), easing out 10 m past it, by the garages past their apron
         const s = NRN.i * T.ds, p = T.pitAt(s), q = NRN.lat * sd;
-        if (p && q > 0) { const f = sstep(p.o + 14, p.o + 4, q); if (f > 0) h = lerp(h, T.elevAt(API.wrapS(s)).y - 0.14, f); }
+        if (p && q > 0) { const a = API.wrapS(s - API.T.startS + 140), e = 12 * sstep(0, 25, a) * sstep(280, 255, a), f = sstep(p.o + 14 + e, p.o + 4 + e, q); if (f > 0) h = lerp(h, T.elevAt(API.wrapS(s)).y - 0.14, f); }
       }
       if (!kgRiv.size) return h;
       const d = kgRivDist(x, z); if (d >= 11) return h;
-      return h - 1.5 * sstep(1, 5, NRN.dd) * sstep(11, 2, d);   // (the river bed: not inside the barriers)
+      return h - 1.9 * sstep(1, 5, NRN.dd) * sstep(11, 4, d);   // (the river bed: not inside the barriers)
     };
   }
 
@@ -80,21 +80,29 @@
   }
 
   // the Vege å (def.sk.river: from upstream east of the circuit to downstream north-west, through its two culverts under the circuit): the
-  // water brown with peat, level across its bed (a little over its lowest point, eased along the course; the bed's sides cut it into its
-  // banks), flowing downstream (js/world.js's brookMat: out.dyn.brook), its banks mud and rank grass; concrete headwalls at the culverts'
+  // water brown with peat, level across its bed (over all of the ground's 8 m grid under it, eased along the course), its banks laid over
+  // that grid in rows of their own, running out into the ground, flowing downstream (js/world.js's brookMat: out.dyn.brook), its banks mud and rank grass; concrete headwalls at the culverts'
   // mouths (where the course goes under the road: within 3 m past its barriers); within 240 m of the road
-  function kgRiver({ root, scen, exclPush, excluded, CR, out }, st) {
+  function kgRiver({ root, tex, scen, exclPush, excluded, CR, out }, st) {
     const rv = (API.T.def.sk || {}).river || []; if (rv.length < 4) return;
     const pts = [];   // the course resampled every 3 m
     for (let k = 0; k + 3 < rv.length; k += 2) { const ax = rv[k], az = rv[k + 1], bx = rv[k + 2], bz = rv[k + 3], l = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.ceil(l / 3));
       for (let m = 0; m < n; m++) pts.push([ax + (bx - ax) * m / n, az + (bz - az) * m / n]); }
     pts.push([rv[rv.length - 2], rv[rv.length - 1]]);
     const n = pts.length, nrm = pts.map((p, k) => { const a = pts[Math.max(0, k - 1)], b = pts[Math.min(n - 1, k + 1)], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1; return [-dz / l, dx / l]; });
-    const bed = pts.map(([x, z], k) => { let m = 1e9; for (const o of [-2, -1, 0, 1, 2]) m = Math.min(m, nrGround(x + nrm[k][0] * o, z + nrm[k][1] * o)); return m; });
+    const bed = pts.map(([x, z], k) => { let m = 1e9; for (const o of [-2, -1, 0, 1, 2]) m = Math.min(m, nrGround(x + nrm[k][0] * o, z + nrm[k][1] * o)); return m; }), run = (a, w, f) => a.map((v, k) => f(a.slice(Math.max(0, k - w), k + w + 1)));
     const lvS = bed.map((v, k) => { let s = 0, c = 0; for (let q = Math.max(0, k - 6); q <= Math.min(n - 1, k + 6); q++) { s += bed[q]; c++; } return s / c; });   // (the bed eased along the course)
-    const lv = bed.map((v, k) => Math.max(lvS[k], v + 0.1) + 0.25);   // (the water's level: over the bed everywhere)
-    const wg = new Chunks(512, true), HW = 3.2, BW = 5.2, mud = [0.27, 0.25, 0.17], rank = [0.33, 0.39, 0.2], tea = [0.32, 0.25, 0.12], deep = [0.12, 0.1, 0.05], conc = [0.6, 0.6, 0.58];
+    const top = pts.map(([x, z], k) => { let m = -1e9; for (const o of [-1.8, -0.9, 0, 0.9, 1.8]) m = Math.max(m, nrGround(x + nrm[k][0] * o, z + nrm[k][1] * o)); return Math.min(m, bed[k] + 1.2); });
+    const lv = run(run(top, 2, a => Math.max(...a)), 2, a => a.reduce((s, v) => s + v, 0) / a.length).map(v => v + 0.08);   // (the water's level: over the ground everywhere in its middle)
+    const wg = new Chunks(512, true), HW = 3.2, BW = 5.2, tea = [0.32, 0.25, 0.12], deep = [0.12, 0.1, 0.05], conc = [0.6, 0.6, 0.58];
     const under = (x, z) => { const q = nrNear(x, z); return q.i >= 0 && q.dd < 3; }, far = (x, z) => nrDist(x, z) > 240;
+    // the banks: from under the water's edge up its mud to the rank grass and out into the ground (offset past the middle, over the water, over the ground)
+    const wet = KGS === 'winter' ? [[0.6, 0.56, 0.5], [0.82, 0.78, 0.7], [1.15, 1.12, 1.05], [1.4, 1.42, 1.45]] : [[0.42, 0.38, 0.28], [0.62, 0.6, 0.38], [0.55, 0.85, 0.36], [0.5, 0.95, 0.36]];
+    const BR = [[1.9, 0.02, 0.04, 0, 0], [2.6, 0.05, 0.05, 0.8, 0], [3.2, 0.12, 0.07, 0.85, 1], [4.2, 0.14, 0.07, 0.4, 2], [6.2, -9, 0.06, 0, 3]], tiles = new Map();
+    const bank = (rb, k, sd) => { const P = [], C = [], U = [];
+      for (const [o, w, g, al, c] of BR) { const e = o + (o > 2 ? 0.3 * Math.sin(k * 0.9 + sd * 2) + 0.2 * Math.sin(k * 2.3 + sd) : 0) + (o > 4 ? 0.5 * Math.sin(k * 0.47 + sd * 3) : 0), x = pts[k][0] + nrm[k][0] * sd * e, z = pts[k][1] + nrm[k][1] * sd * e, f = 1 + 0.1 * Math.sin(k * 1.7 + o * 3);
+        P.push([x, Math.max(lv[k] + w, nrGround(x, z) + g), z]); C.push([wet[c][0] * f, wet[c][1] * f, wet[c][2] * f, al]); U.push([x / 3, z / 3]); }
+      return sd > 0 ? rb.row(P, C, U) : rb.row(P.reverse(), C.reverse(), U.reverse()); };
     const mouth = []; for (let k = 0; k < n - 1; k++) if (under(pts[k][0], pts[k][1]) !== under(pts[k + 1][0], pts[k + 1][1])) mouth.push(pts[k]);   // (white water by them)
     let dist = 0;
     for (let k = 0; k < n - 1; k++) {
@@ -107,17 +115,19 @@
         exclPush(cx, cz, 5); CR.avoid(cx, cz, 4); st.culverts++; }
       if (ua || ub) continue;
       const l = Math.hypot(bx - ax, bz - az) || 1, [nax, naz] = nrm[k], [nbx, nbz] = nrm[k + 1];
-      const W = (x, z, nx, nz, o, y) => [x + nx * o, y, z + nz * o], Gb = (x, z, nx, nz, o, dy) => { const X = x + nx * o, Z = z + nz * o; return [X, nrGround(X, Z) + dy, Z]; };
+      const W = (x, z, nx, nz, o, y) => [x + nx * o, y, z + nz * o];
       const g = wg.get(ax, az), w0 = W(ax, az, nax, naz, -HW, lv[k]), m0 = W(ax, az, nax, naz, 0, lv[k]), w1 = W(ax, az, nax, naz, HW, lv[k]), w2 = W(bx, bz, nbx, nbz, HW, lv[k + 1]), m1 = W(bx, bz, nbx, nbz, 0, lv[k + 1]), w3 = W(bx, bz, nbx, nbz, -HW, lv[k + 1]);
-      const sp = Math.max(clamp((lvS[k] - lvS[k + 1]) / l / 0.06, 0, 1), mouth.some(c => (c[0] - ax) ** 2 + (c[1] - az) ** 2 < 49) ? 0.7 : 0), S2 = 2 * Math.round(sp * 10), d1 = d0 + l;   // (steep, or by a culvert: white water)
+      const sp = Math.max(clamp(((lvS[k] - lvS[k + 1]) / l - 0.05) / 0.1, 0, 1), mouth.some(c => (c[0] - ax) ** 2 + (c[1] - az) ** 2 < 36) ? 0.35 : 0), S2 = 2 * Math.round(sp * 10), d1 = d0 + l;   // (steep, or a little by a culvert: white water; elsewhere the lowland stream runs smooth)
       g.quadUp(w0, m0, m1, w3, [tea, deep, deep, tea], [[S2, d0], [S2 + 0.5, d0], [S2 + 0.5, d1], [S2, d1]]); g.quadUp(m0, w1, w2, m1, [deep, tea, tea, deep], [[S2 + 0.5, d0], [S2 + 1, d0], [S2 + 1, d1], [S2 + 0.5, d1]]);   // (paler at the sides, dark in the middle)
-      const b = scen.get(ax, az);
-      for (const sd of [-1, 1]) b.quadUp(Gb(ax, az, nax, naz, sd * (HW - 0.8), 0.05), Gb(ax, az, nax, naz, sd * BW, 0.05), Gb(bx, bz, nbx, nbz, sd * BW, 0.05), Gb(bx, bz, nbx, nbz, sd * (HW - 0.8), 0.05), [mud, rank, rank, mud]);
+      const key = Math.floor(ax / 256) + ',' + Math.floor(az / 256); let rb = tiles.get(key); if (!rb) tiles.set(key, rb = new RB(true, true));
+      for (const sd of [-1, 1]) rb.link(bank(rb, k, sd), bank(rb, k + 1, sd), 0, BR.length - 1);
       if (k % 2 === 0) exclPush(ax, az, BW + 0.8);   // (no tree in the water)
       CR.block((ax + bx) / 2, (az + bz) / 2, l + 0.4, BW * 2 + 0.6, Math.atan2(bz - az, bx - ax));   // (nobody standing in it)
       st.river += l;
     }
     out.dyn.brook = { uT: { value: 0 } }; wg.addTo(root, kgWaterMat(out.dyn.brook), false, true);   // (World.update makes it flow)
+    const bm = new THREE.MeshLambertMaterial({ map: tex.makadam, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
+    for (const rb of tiles.values()) { const m = new THREE.Mesh(rb.geometry(), bm); m.geometry.attributes.color.noSeason = true; m.receiveShadow = true; m.renderOrder = 1; m.name = 'river-bank'; root.add(m); }
     st.river = Math.round(st.river);
     // (the alders on its banks: kgTrees, where the canopy map has them)
   }
@@ -345,6 +355,9 @@
     // buttercup's yellow and the fields' colours: render.js only half-whitens a plant's upright blades, so they stood pale yellow-green on
     // the snow. In a Skåne December the meadow's grass is dead: the tussocks stand straw and grey-brown out of a thin snow (SMHI: a few cm,
     // for short spells), the flat patches (the litter, the fields' soil and crops) are under it. Their colours set here, as built, the season left off them.
+    const flat = (g) => { const N = g.attributes.normal, P = g.attributes.position, I = g.index, n = I ? I.count : P.count, at = q => I ? I.getX(q) : q, S = new Set();   // (the flat patches: sunk under the snow, or they lay on it as hard white polygons)
+      for (let q = 0; q + 2 < n; q += 3) { const a = at(q), b = at(q + 1), c = at(q + 2); if (Math.min(N.getY(a), N.getY(b), N.getY(c)) > 0.8) S.add(a).add(b).add(c); }
+      for (const v of S) P.setY(v, P.getY(v) - 1); if (S.size) P.needsUpdate = true; };
     const KG_DRY = [[0.74, 0.66, 0.5], [0.64, 0.56, 0.43], [0.56, 0.5, 0.42], [0.68, 0.65, 0.58]];   // (straw, tawny, grey-brown, bleached grey)
     out.root.traverse(o => {
       if (!o.isMesh || !o.userData.rob || !o.geometry) return; const ca = o.geometry.attributes.color, N = o.geometry.attributes.normal; if (!ca || ca.noSeason) return;
@@ -354,6 +367,7 @@
         const L = (r + g + b) / 3, d = KG_DRY[Math.floor(u * 4) % 4], k = Math.min(1.12, Math.max(0.8, 0.7 + L * 0.8)), s = sstep(0.55, 1, up) * 0.6;   // (lighter as built: lighter straw; their tops a little snowed)
         ca.setXYZ(v, lerp(d[0] * k, 0.92, s), lerp(d[1] * k, 0.95, s), lerp(d[2] * k, 0.99, s));
       }
+      if (N) flat(o.geometry);
       ca.noSeason = true; ca.needsUpdate = true;
     });
   }
@@ -370,6 +384,24 @@
     };
   }
 
+  // the pit apron's two ends (js/world-rbring.js ends it square across the lane): its asphalt narrowing over 24 m to the lane alone
+  function kgApron(out) {
+    const T = API.T, sd = T.def.pit[0] < 0 ? -1 : 1, [q0, q1] = API.rbLook.kagerod.pitBox, w = API.wrapS, P = [], C = [], U = [], I = [], L = 24, n = 12;
+    for (const [q, d] of [[q0 - 20, -1], [q1 + 20, 1]]) {
+      let pr = -1;
+      for (let k = 0; k <= n; k++) {
+        const s = w(T.startS + q + d * (k ? L * k / n : -3)), i = T.idx(s), p = T.pitAt(s); if (!p) break;
+        const b = (sd > 0 ? T.br : T.bl)[i], f = 1 - sstep(0, 1, k / n), y = T.elevAt(s).y, r = P.length / 3;
+        for (const o of [lerp(p.o - 3.4, b + 0.45, f), p.o - 3.4, p.o + 3.4, lerp(p.o + 3.4, b + 18, f)]) { const x = T.px[i] + T.nx[i] * sd * o, z = T.pz[i] + T.nz[i] * sd * o; let h = y + (k ? 0.028 : 0.015); if (o > p.o + 3.5) for (const a of [-3, -1.5, 0, 1.5, 3]) for (const b of [-3, -1.5, 0, 1.5]) h = Math.max(h, nrGround(x + a, z + b) + 0.03);   // (over the odd terrain point standing out by its edge)
+          P.push(x, h, z); C.push(1, 1, 1); U.push(x / 8, -z / 8); }
+        if (pr >= 0) for (const e of [0, 2]) { const a = pr + e, c = r + e; if (sd * d > 0) I.push(a, a + 1, c + 1, a, c + 1, c); else I.push(a, c + 1, a + 1, a, c, c + 1); }
+        pr = r;
+      }
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals();
+    const m = new THREE.Mesh(g, out.asphaltMat); m.receiveShadow = true; m.name = 'apron-ends'; out.root.add(m); if (g.attributes.normal.getY(0) < 0) console.warn('kagerod: apron ends face down');
+  }
+
   World.ext.kagerod = (scene, tex, opts) => {
     KGS = opts && opts.season === 'winter' ? 'winter' : 'summer';
     kgSeason(API.rbLook.kagerod, KGS === 'winter');
@@ -379,6 +411,7 @@
       let sm = null;
       out.root.traverse(o => { if (!o.userData.stranska) return; sm = sm || o.material.clone(); sm.map = tex.makadam; o.material = sm; const c = o.geometry.attributes.color, a = c.array; for (let k = 0; k < a.length; k++) a[k] *= 0.6; c.needsUpdate = true; });
       out.season = KGS; out.paintFor = (s) => (s === 'winter' ? 'winter' : 'summer');   // (built again when the winter comes or goes: render.js worldStale)
+      kgApron(out);
       if (KGS === 'winter') kgWinterAfter(out, tex);
       kgFoot(out);
     }
