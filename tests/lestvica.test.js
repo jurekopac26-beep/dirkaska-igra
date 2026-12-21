@@ -6,7 +6,9 @@
 //    link of another kind: not taken; a broken friend's packet in a good link is left out, the rest taken
 // 3. the bound (the fastest a run could be): on every real track the winner of the reference races (tests/golden/races.json: the usual
 //    field, the formulas, the prototypes, the newer road car) is more than 1.2 times slower, and the bound at least 0.35 times the
-//    winner's time; the run from the police to the building at the top shorter than the whole road
+//    winner's time (but for a track driven in its own slow vehicle, def.vehicle with def.aiVmax, Tapini's tanker: its autopilot keeps to
+//    11 m/s, while the bound is the fastest car's; the user's choice of 22. 12. 2026, tapini-lestvica-1365-2112); the run from the
+//    police to the building at the top shorter than the whole road
 // 4. merging: each time the best its owner ever sent; the same link twice changes nothing; an older packet after a newer one spoils
 //    nothing (the nickname of the newest); the player's own link; a hidden friend (and the player's yes); times faster than the bound
 //    dropped; at most 40 friends (the one heard from longest ago goes) and 1000 times
@@ -112,20 +114,21 @@ const repack = (o) => L.pack(J(o));
 
   // 3. the bound
   {
-    const ids = trackIds(C), table = L.keyTable(C.TRACKS), low = [], high = [];
+    const ids = trackIds(C), table = L.keyTable(C.TRACKS), low = [], high = [], slow = [];
     let pairs = 0, minR = 9, maxR = 0;
     for (const id of ids) {
       const d = C.TRACKS.find(x => x.id === id), T = new C.Track(d), tt = !!d.timeTrial;
+      const capped = !!(d.vehicle && d.aiVmax);   // (the 0.35 check only: the reference is the autopilot held to def.aiVmax; the 1.2 check holds here too)
       const b = T.open ? L.bound(T, { kind: tt ? 'tt' : 'up' }, C.MODELS) : L.bound(T, { kind: 'lap' }, C.MODELS) * (id === 'nring' || id === 'livorno' || id === 'hakone' ? 1 : 2);   // (the reference races: two laps, one of the long ones as in tests/races.test.js)
       for (const v of ['cs', 'cs/formula', 'cs/lm', 'cs/car']) {
         const g = GOLD[id + '/' + v]; if (!g || !(g.winner > 0)) continue;
         pairs++; const r = g.winner / b; minR = Math.min(minR, r); maxR = Math.max(maxR, r);
         if (!(r > 1.2)) low.push(id + '/' + v + ' ' + g.winner + ' s, bound ' + b.toFixed(1) + ' s');
-        if (!(b >= 0.35 * g.winner)) high.push(id + '/' + v + ' ' + g.winner + ' s, bound ' + b.toFixed(1) + ' s');
+        if (!(b >= 0.35 * g.winner)) (capped ? slow : high).push(id + '/' + v + ' ' + g.winner + ' s, bound ' + b.toFixed(1) + ' s');
       }
     }
     check(`every real track: the reference winners are more than 1.2 times slower than the bound (${pairs} races, ${minR.toFixed(2)}..${maxR.toFixed(2)})`, pairs > ids.length * 2 && !low.length, low.join('; '));
-    check('every real track: the bound is at least 0.35 times the winner\'s time', !high.length, high.join('; '));
+    check(`every real track: the bound is at least 0.35 times the winner's time${slow.length ? ' (not asked of a track\'s own slow vehicle: ' + slow.join('; ') + ')' : ''}`, !high.length, high.join('; '));
     const vr = C.TRACKS.find(x => x.id === 'vrsic'), TV = new C.Track(vr), bp = L.bound(TV, table.get('vrsic-police@cs'), C.MODELS), bu = L.bound(TV, table.get('vrsic@cs'), C.MODELS);
     const bh = L.bound(TV, { kind: 'police' }, C.MODELS), bt = L.bound(TV, table.get('vrsic-tt@cs'), C.MODELS), share = (vr.hideout.s) / (TV.finishS - TV.startS);
     check('the run from the police: to the building at the top (def.hideout), the others from the start to the finish', bp > 0 && Math.abs(bp / bu - share) < 0.02 && bh === bp && bt === bu, bp.toFixed(1) + ' s, ' + bu.toFixed(1) + ' s, the building at ' + share.toFixed(3) + ' of the road');
