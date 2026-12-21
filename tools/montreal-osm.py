@@ -3,8 +3,8 @@
 
   python3 -I tools/montreal-osm.py <izvoz1.osm> [<izvoz2.osm> ...]
 
-Zapiše: trees (posamezna drevesa), fur.bench/picnic_table/gate/lift_gate/bus_stop/bicycle_parking [x, z, smer k poti ali vzdolž
-nje] in lines [vrsta, [točke]] (ograje, žive meje, verige). Vse v 400 m od sredinske črte. Zidov in betonskih ograj ob progi ne
+Zapiše: trees (posamezna drevesa), fur.bench/picnic_table/gate/lift_gate/bus_stop/bicycle_parking/bicycle_rental [x, z, smer k poti
+ali vzdolž nje] in lines [vrsta, [točke]] (ograje, žive meje, verige). Vse v 400 m od sredinske črte. Zidov in betonskih ograj ob progi ne
 prenaša (te so v def.walls), ograj mostov in njihovih klančin tudi ne. Okvir igre: x = X0 + dolžina * KX, z = Z0 - širina * KY, določen iz 331 parov istih točk (srednji odmik 0,26 m).
 """
 import json, math, os, re, sys
@@ -67,12 +67,12 @@ def main(files):
     D['trees'] = T
     up = [r[3] for r in D['roads'] if r[2] > 0]
     F = D['fur']
-    for cl, k in (('bench', 'amenity'), ('picnic_table', 'leisure'), ('gate', 'barrier'), ('lift_gate', 'barrier'), ('bus_stop', 'highway'), ('bicycle_parking', 'amenity')):
+    for cl, k in (('bench', 'amenity'), ('picnic_table', 'leisure'), ('gate', 'barrier'), ('lift_gate', 'barrier'), ('bus_stop', 'highway'), ('bicycle_parking', 'amenity'), ('bicycle_rental', 'amenity')):
         out = []
         for x, z in (p[:2] for p in add(F.get(cl, []), pick(k, cl, R_PREDMET))):
             d, fx, fz, al = nearest(x, z, paths)
             to = math.atan2(fz - z, fx - x) if d > 0.3 else al + math.pi / 2
-            out.append([x, z, round(al if cl in ('gate', 'lift_gate', 'picnic_table') else to, 2)])
+            out.append([x, z, round(al if cl in ('gate', 'lift_gate', 'picnic_table', 'bicycle_rental') else to, 2)])
         F[cl] = out
     L = []
     for w, (nd, t) in ways.items():

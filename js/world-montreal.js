@@ -785,6 +785,7 @@
     // OSM's own street furniture round the circuit: inside the barriers knockable, outside it as scenery (hydrants, bollards, benches, signs)
     const F = C.D.fur || {}, KN = { fire_hydrant: 'hydrant', bollard: 'bollard', waste_basket: 'bin', street_lamp: 'lamp', traffic_signals: 'signal' };
     const steel = [0.5, 0.52, 0.55], wood = [0.5, 0.36, 0.22];
+    const inBld = (x, z) => (C.D.bld || []).some(b => K.inPoly(b[4], x, z));   // (OSM also maps what stands under a building's roof)
     for (const cl in F) for (const [x, z, f] of F[cl]) {
       const q = near(x, z);
       if (q.d < -0.7 && Math.abs(q.lat) > w + 0.8 && KN[cl]) { prop(KN[cl], x, z, 0); continue; }
@@ -807,6 +808,17 @@
         for (const k of [-1, 1]) box(g, px + dx * k, y, pz + dz * k, 0.05, 0.8, 0.05, f, steel, null, true); box(g, px, y + 0.8, pz, 0.75, 0.05, 0.05, f, steel); } }
       else if (cl === 'information' || cl === 'stop' || cl === 'give_way') { box(g, x, y, z, 0.07, 2.2, 0.07, 0, [0.4, 0.4, 0.42]); box(g, x, y + 1.6, z, 0.06, 0.6, 0.6, hash(x, z) * TAU, cl === 'stop' ? [0.85, 0.1, 0.1] : [0.2, 0.4, 0.75]); }
       else if (cl === 'drinking_water') cyl(g, x, y, z, 0.2, 0.95, 6, [0.3, 0.45, 0.35], [0.5, 0.52, 0.55]);
+      else if (cl === 'vending_machine') {   // (a plain drinks machine, its front to the circuit; no signs. OSM's toilets are all rooms inside the buildings: not drawn)
+        if (C.excluded(x, z) || inBld(x, z)) continue; const i = T.nearestIdx(x, z), a = Math.atan2(T.tz[i], T.tx[i]), sg = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i] > 0 ? -1 : 1, nx = T.nx[i] * sg, nz = T.nz[i] * sg;
+        box(g, x, y, z, 0.95, 1.85, 0.8, a, [0.27, 0.43, 0.62], [0.7, 0.72, 0.74], true); box(g, x + nx * 0.41, y + 0.55, z + nz * 0.41, 0.78, 1.15, 0.04, a, [0.86, 0.88, 0.9], null, true); }
+      else if (cl === 'waste_basket') cyl(g, x, y, z, 0.26, 0.9, 8, [0.3, 0.42, 0.34], [0.22, 0.24, 0.24]);
+      else if (cl === 'street_lamp') { const i = T.nearestIdx(x, z), sg = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i] > 0 ? -1 : 1, a = Math.atan2(T.nz[i] * sg, T.nx[i] * sg);   // (a path lamp, its arm to the circuit)
+        cyl(g, x, y, z, 0.09, 6.2, 6, steel, steel, 0.06); box(g, x + Math.cos(a) * 0.6, y + 6.1, z + Math.sin(a) * 0.6, 1.3, 0.1, 0.22, a, steel, [0.86, 0.86, 0.8]); }
+      else if (cl === 'bicycle_rental') {   // (a bicycle hire station: a rail along the path, eight docks and a pay post; no signs)
+        if (C.excluded(x, z) || inBld(x, z)) continue; const cx = Math.cos(f), cz = Math.sin(f);
+        box(g, x, y, z, 7.4, 0.08, 0.5, f, [0.52, 0.54, 0.56]);
+        for (let e = -3.15; e < 3.2; e += 0.9) box(g, x + cx * e, y + 0.08, z + cz * e, 0.14, 0.72, 0.3, f, [0.64, 0.66, 0.68], [0.25, 0.47, 0.7], true);
+        box(g, x - cx * 4.1, y, z - cz * 4.1, 0.35, 1.7, 0.25, f, [0.58, 0.6, 0.62], [0.25, 0.47, 0.7], true); exclPush(x, z, 4.2); }
     }
     // OSM's fences, railings, hedges and chains in the park (D.lines): posts and rails every 3 m; not where a side road's leg, a stand or a house is
     for (const [kind, pts] of C.D.lines || []) for (let k = 0; k + 1 < pts.length; k++) {

@@ -7,7 +7,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
-| Montréal: okolica po OpenStreetMap (posamezna drevesa, klopi, mize, zapornice, ograje v parku) | jure.kopac26 | `dodelava/montreal-resnica` | #1851 | osnutek, povezani testi zeleni 21. 12.; brez pregrad (#1373), tribun (#1534) in barv tal (#763) |
+| Montréal: okolica po OpenStreetMap (posamezna drevesa, klopi, mize, zapornice, ograje v parku, postaje za kolesa) | jure.kopac26 | `dodelava/montreal-resnica` | #1851 | osnutek, lokalno pregledan 21. 12. (povezani in brskalniški testi Montréala zeleni, čaka samo referenca sveta); brez pregrad (#1373), tribun (#1534) in barv tal (#763) |
 | Popravek rdečega `main`: kit.test.js (medved), odsevnika iz `avti-realizem.js` (#1618) v četrtinah | biketraveler | `popravek-main-kit-medved` | #1795 | Ready 21. 12.: odsevnika na `bumperR`, kit in povezani zeleni |
 | Popravek `main`: zvok v dirki (telefon Android: brez zvoka na vseh progah, v garaži zvok dela; Koordinacija 20. 12.) | biketraveler | `popravek/zvok-main` | #1793 | osnutek 20. 12.: samozagon konteksta med dirko + utrditev odklepa; povezani 12/12, sound, zvok-dirka, menu-zvok zeleni |
 | Ngorongoro: optimizacija ngFar, prelet proge | biketraveler | `dodelava/ngorongoro` | #1245 | v delu 15. 12. (biketraveler): spoj svežega `main`, rdeči testi, nato Ready |
