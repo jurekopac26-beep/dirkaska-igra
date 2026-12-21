@@ -26,18 +26,20 @@
     [0.78, 0.1, 0.16], [0.13, 0.28, 0.55], [0.92, 0.92, 0.9], [0.98, 0.62, 0.2]];   // the fans' shirts: orange above all, white, navy, black and grey, the flag's red and blue
   const ZV_SANDC = [2.3, 1.56, 2.7];   // (the dunes' sand over the grass picture: pale, not green, so the grass shader leaves it)
   const ZV_DEPTH = 1.8;   // (a pond's bed: this much under the ground round it)
-  let SAND = () => 0, POND = null;   // (the sand's mask and the ponds' of the build under way: colMod makes them, the pad, the verges and LK.extra use them)
+  let SAND = () => 0, SCRUB = () => 0, POND = null;   // (the sand's mask, the scrub's (LK.scrub: OSM natural=scrub, js/world-zandvoort-obcestje.js) and the ponds' of the build under way: colMod makes them, the pad, the verges and LK.extra use them)
 
   // the sand in the dunes (def.sk.sand: OSM outlines) as a soft mask, 4 m cells: 0 outside .. 1 inside, a cell's blur at the edges
-  function zvSand(def) {
-    const polys = (def.sk && def.sk.sand) || []; if (!polys.length) return () => 0;
+  const zvSand = (def) => zvMask(((def.sk && def.sk.sand) || []).map(p => [p]));
+  // (a mask of areas, each a list of outlines, even-odd together: an outline inside another is a hole)
+  function zvMask(areas) {
+    const polys = areas.flat(); if (!polys.length) return () => 0;
     let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9;
     for (const p of polys) for (let k = 0; k < p.length; k += 2) { x0 = Math.min(x0, p[k]); x1 = Math.max(x1, p[k]); z0 = Math.min(z0, p[k + 1]); z1 = Math.max(z1, p[k + 1]); }
     const C = 4; x0 -= 2 * C; z0 -= 2 * C; const nx = Math.ceil((x1 - x0) / C) + 3, nz = Math.ceil((z1 - z0) / C) + 3, M = new Float32Array(nx * nz);
     for (let j = 0; j < nz; j++) {   // (scanlines: each outline even-odd across the row through the cells' centres)
       const z = z0 + (j + 0.5) * C;
-      for (const p of polys) {
-        const xs = []; for (let k = 0, n = p.length; k < n; k += 2) { const ax = p[k], az = p[k + 1], bx = p[(k + 2) % n], bz = p[(k + 3) % n]; if ((az > z) !== (bz > z)) xs.push(ax + (z - az) * (bx - ax) / (bz - az)); }
+      for (const a of areas) {
+        const xs = []; for (const p of a) for (let k = 0, n = p.length; k < n; k += 2) { const ax = p[k], az = p[k + 1], bx = p[(k + 2) % n], bz = p[(k + 3) % n]; if ((az > z) !== (bz > z)) xs.push(ax + (z - az) * (bx - ax) / (bz - az)); }
         xs.sort((a, b) => a - b);
         for (let q = 0; q + 1 < xs.length; q += 2) for (let i = Math.max(0, Math.ceil((xs[q] - x0) / C - 0.5)); i < nx && x0 + (i + 0.5) * C < xs[q + 1]; i++) M[j * nx + i] = 1;
       }
@@ -203,13 +205,24 @@
     const dune = (x, z) => nrLC(x, z) === 2 && !(PO && PO.f(x, z) > 0.05) && SAND(x, z) < 0.5;
     for (let z = z0 - 150; z < z1 + 150; z += 7) for (let x = x0 - 150; x < x1 + 150; x += 7) {   // the bushes
       const bx = x + (R() - 0.5) * 6, bz = z + (R() - 0.5) * 6, rr = R(), th = P.n1(bx * 0.9 + 330, bz * 0.9 - 120);
-      if (th < 0.52 || rr > sstep(0.52, 0.72, th) * 0.8 || !dune(bx, bz)) continue;
+      if (th < 0.52 || rr > sstep(0.52, 0.72, th) * 0.4 || !dune(bx, bz) || SCRUB(bx, bz) > 0.3) continue;   // (half as many outside the mapped scrub)
       const q = nrNear(bx, bz); if (q.i < 0 || q.dd < 12 || nrDist(bx, bz) > 140 || excluded(bx, bz) || P.pad(bx, bz, 0) !== 0) continue;
       const h = 1.8 + R() * 1.6, w = h * (1.3 + R() * 0.5), cv = 0.9 + R() * 0.2, y = nrGround(bx, bz);
       bush.add(bx, y - h * 0.32, bz, R() * TAU, w, h, [1.42 * cv, 1.02 * cv, 1.7 * cv]);
       exclPush(bx, bz, w * 0.4); CR.avoid(bx, bz, w * 0.5); st.bushes++;
     }
-    bush.addTo(root, false);
+    // the mapped scrub (LK.scrub): thickets of simpler bushes, closer together, from 5 m past the barriers to 75 m out, thinner further from
+    // the road; their own random stream
+    const R2 = rng(5659), thick = new IChunks(API.nrTreeGeo(3), new THREE.MeshLambertMaterial({ vertexColors: true }), 384);   // (one lump each: they are many)
+    for (let z = z0 - 120; z < z1 + 120; z += 6) for (let x = x0 - 120; x < x1 + 120; x += 6) {
+      const bx = x + (R2() - 0.5) * 5.4, bz = z + (R2() - 0.5) * 5.4, rr = R2(); if (SCRUB(bx, bz) < 0.5) continue;
+      const q = nrNear(bx, bz); if (q.i < 0 || q.dd < 5) continue;
+      const nd = nrDist(bx, bz), lc = nrLC(bx, bz); if (nd > 75 || rr > lerp(0.7, 0.2, sstep(20, 65, nd)) || lc === 1 || lc === 3 || SAND(bx, bz) > 0.5 || (PO && PO.f(bx, bz) > 0.05) || excluded(bx, bz) || P.pad(bx, bz, 0) !== 0) continue;
+      const h = 1.3 + R2() * 1.7, w = h * (1.4 + R2() * 0.6), cv = 0.86 + R2() * 0.26, dry = R2() * 0.25;
+      thick.add(bx, nrGround(bx, bz) - h * 0.32, bz, R2() * TAU, w, h, [(1.3 + dry) * cv, 1.0 * cv, (1.6 - dry) * cv]);
+      exclPush(bx, bz, w * 0.4); CR.avoid(bx, bz, w * 0.5); st.scrub++;
+    }
+    bush.addTo(root, false); thick.addTo(root, false);
     for (let z = z0 - 40; z < z1 + 40; z += 5) for (let x = x0 - 40; x < x1 + 40; x += 5) {   // the marram grass
       const tx = x + (R() - 0.5) * 4.6, tz = z + (R() - 0.5) * 4.6, dr = P.n2(tx * 0.35 - 80, tz * 0.35 + 210);
       if (dr < 0.42 || R() > sstep(0.42, 0.64, dr) * 0.7) continue;
@@ -247,7 +260,7 @@
   // LK.extra: the ponds, the dunes' grass and bushes, the buildings by the circuit (OSM outlines as boxes: red-brown brick, white render, grey
   // cladding on the big halls; dark tiles, orange pantiles, flat grey roofs); before the crowds and the trees, which keep clear of them
   function zvExtra(o) {
-    const { root, scen, exclPush, CR, out } = o, sk = API.T.def.sk || {}, R = rng(5653), st = { ponds: 0, water: 0, reeds: 0, bushes: 0, marram: 0, buildings: 0 };
+    const { root, scen, exclPush, CR, out } = o, sk = API.T.def.sk || {}, R = rng(5653), st = { ponds: 0, water: 0, reeds: 0, bushes: 0, scrub: 0, marram: 0, buildings: 0 };
     const tm = tuftWindMat(out.dyn.wind || (out.dyn.wind = { value: 0 })), tu = new IChunks(tuftGeo(false), tm, 512);   // (one material, the clumps of both in big chunks: a few draws)
     zvPonds(o, st, tu);
     zvDunes(o, st, tu);
@@ -273,7 +286,7 @@
       farm: { wall: [0.56, 0.28, 0.2], roof: [0.2, 0.2, 0.22], end: [0.54, 0.27, 0.19], barn: [0.3, 0.3, 0.3], barnRoof: [0.62, 0.3, 0.16], barnEnd: [0.29, 0.29, 0.29] },   // a brick house under dark tiles, a dark barn under orange pantiles
       tvSkip: [1, 3, 4, 6, 7, 8, 10, 11], recov: [0, 9], photo: [0, 2, 5, 12], jets: [[0.8, 0.1, 0.15], [0.97, 0.97, 0.97], [0.1, 0.25, 0.6]],   // (TV towers at the hairpin, the banked left, the right into the valley, the chicane, the last corner)
       colMod: (P) => {   // the dunes at the end of the summer: marram grass grey-green and straw, the scrub darker, sand blown out of them; the circuit's lawns
-        const sand = SAND = zvSand(API.T.def); POND = zvPond(API.T.def);
+        const sand = SAND = zvSand(API.T.def); SCRUB = zvMask(API.rbLook.zandvoort.scrub || []); POND = zvPond(API.T.def);
         const PO = POND;
         return (x, z, c, dd) => {
           const n = P.n5(x * 0.55 + 700, z * 0.55), m = P.n3(x * 1.6 + 300, z * 1.6), k = 0.94 + (n - 0.5) * 0.16 + (m - 0.5) * 0.1;
@@ -282,7 +295,7 @@
             if (g0 > 0) { c[0] = lerp(c[0], 0.98 * k, g0); c[1] = lerp(c[1], 1.03 * k, g0); c[2] = lerp(c[2], 0.9 * k, g0); } }
           const hf = nrLCf(x, z, 2); let bo = 0;
           if (hf > 0) {   // the dunes: marram grass grey-green, straw where it is dry, the scrub of sea buckthorn and creeping willow darker; blow-outs of sand
-            const dry = sstep(0.38, 0.7, P.n1(x * 0.7 + 40, z * 0.7 - 60)), sc = sstep(0.55, 0.78, P.n2(x * 0.9 - 130, z * 0.9 + 70)), v = 0.94 + 0.12 * m;
+            const dry = sstep(0.38, 0.7, P.n1(x * 0.7 + 40, z * 0.7 - 60)), sc = Math.max(sstep(0.55, 0.78, P.n2(x * 0.9 - 130, z * 0.9 + 70)) * 0.7, SCRUB(x, z) * 0.9), v = 0.94 + 0.12 * m;
             let r = lerp(1.42, 1.76, dry), g = lerp(1.03, 1.08, dry), b = lerp(1.62, 1.58, dry);   // (over the olive grass picture: grey-green, straw)
             r = lerp(r, 0.9, sc * 0.75); g = lerp(g, 0.72, sc * 0.75); b = lerp(b, 1.06, sc * 0.75);
             c[0] = lerp(c[0], r * v, hf * 0.85); c[1] = lerp(c[1], g * v, hf * 0.85); c[2] = lerp(c[2], b * v, hf * 0.85);

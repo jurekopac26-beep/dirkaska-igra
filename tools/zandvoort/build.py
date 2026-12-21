@@ -219,7 +219,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     id: 'zandvoort', name: 'Zandvoort, Nizozemska', theme: 'zandvoort', laps: 3, halfWidth: 5.5,
     desc: %(desc)s,
     en: { name: 'Zandvoort, Netherlands', desc: %(desc_en)s },
-    start: [0, 0], runoff: 1.0, inner: 4, side: 6, gradeForce: true, elevSmooth: 10, realKm: %(real)s,
+    start: [0, 0], runoff: 1.0, roadWear: 0.5, inner: 4, side: 6, gradeForce: true, elevSmooth: 10, realKm: %(real)s,
     // the commentator's own lines for the race round it (Comm; game.js ownLine 'intro' and 'go' of a circuit): the dunes of Kennemerland by
     // the North Sea, the 4.3 km and two banked corners, the wind off the sea (docs/proge/zandvoort.md, Raziskava kraja)
     comm: {
