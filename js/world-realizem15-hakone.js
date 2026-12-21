@@ -13,10 +13,10 @@
 //  - marked pedestrian crossings on the road itself (highway=crossing with markings, 17 nodes): white stripes.
 // Not drawn again (the world has them): buildings, railway, platforms, torii, the paving of the old road, lakes, rivers, trees,
 //  utility poles.
-// Not drawn at all (said in the PR): car parks, streams, culverts, waterfalls, pipelines, the substation and its feeders, power
-//  lines whose spans stay farther than 60 m and the two lines beyond the towers above, traffic signals (nodes only, no masts),
-//  guard rails, hedges, the bypass road and its viaducts (no deck heights), side roads, paths and steps (#779), boards and
-//  anything with text, shops and other premises, unmarked crossings, bus stops farther than 16 m.
+// Since 21. 12. 2026 in js/world-hakone-popravki.js: car parks, streams, culverts, waterfalls, traffic signals, the bypass road.
+// Not drawn at all (said in the PR): pipelines, the substation and its feeders, power lines whose spans stay farther than 60 m and the
+//  two lines beyond the towers above, guard rails, hedges, side roads, paths and steps (#779), boards and anything with text, shops
+//  and other premises, unmarked crossings, bus stops farther than 16 m.
 // Assumed (said in the PR): OSM has no heights for the towers → 29.5 m (66 kV), 32.5 m (77 kV three-level), 37 m (77 kV donau);
 //  the shape of n4116178947 (no design tag) as its neighbours; the sag of the wires (catenary constant 1500 m, less where a wire
 //  would come closer than 7 m to the game's ground or 9 m to its road); a tower whose wires could not keep that distance even
