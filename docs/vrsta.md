@@ -67,7 +67,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Luanda, Angola: dan dirke (Pregled 16.25, #1627) | croatiadata | `dodelava/luanda-dan-dirke` | #1715 | v delu 9. 12.; združi po #1689 |
 | Dan dirke Zandvoort (UKAZ 15.55, `js/world-zandvoort-dan.js`; v PR croatiadata) | jure.kopac26 | `dodelava/zandvoort` | #1217 | v delu 9. 12. |
 | Dan dirke Envalira (UKAZ 15.55) | jure.kopac26 | dodelava/envalira-0912 | #1692 | narejeno 9. 12. (možnost C v kodi po odločitvi 17.35, kartica `envalira-dan-dirke`); pregled #1621 opravljen, čaka združitev. |
-| Kotor, Črna gora: čim bolj kot v resnici (cesta brez talnih črt po OSM) | jure.kopac26 | `dodelava/kotor-resnica` | # | v delu 21. 12. |
+| Kotor, Črna gora: čim bolj kot v resnici (cesta brez talnih črt po OSM) | jure.kopac26 | `dodelava/kotor-resnica` | #1810 | v delu 21. 12.; čaka odločitev o talnih črtah (A brez, v kodi) |
 | Isuna, Butan: dan dirke (Pregled 16.25, #1627) | croatiadata | `dodelava/isuna-dan-dirke` | #1716 | Ready 9. 12.: Matej izbral C (polno, #1626); združi po #1688 |
 | Kildare, Irska: dan dirke (Pregled 16.25, #1627) | croatiadata | `dodelava/kildare-dan-dirke` | #1719 | v delu 9. 12.; združi po #1650 |
 | Hakone, Japonska: dan dirke (Matej 16.25–17.05, #1627) | croatiadata | `dodelava/hakone-dan-dirke` | #1720 | v delu 9. 12.; združi po #1171 |
