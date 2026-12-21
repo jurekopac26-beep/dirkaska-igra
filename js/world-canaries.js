@@ -37,8 +37,8 @@
   };
 
   /* ---- the beach of the bay at Canaries (OpenStreetMap natural=beach; game metres: x east, z south from the start line) ---- */
-  /* CN_DATA (tools/canaries/build.py from OpenStreetMap, ODbL 1.0, read 15. 12. 2026; not by hand) */
-  const CN = {"streets":[[4.0,0,-301.1,79.5,-251.4,48.4,-230.6,34.9,-204.2,17.5,-190.2,8.1],[4.0,0,-285.7,98.8,-258.1,81.5,-238.7,68.1,-215.3,52.9,-174.9,27.3,-190.2,8.1,-195.2,0.6,-199.9,-6.8,-227.6,11.5,-231.5,14.0,-261.8,33.1,-311.7,64.6],[4.0,0,-238.7,68.1,-251.4,48.4,-251.9,47.6,-261.8,33.1],[3.2,0,-233.9,423.8,-248.2,411.1,-282.9,387.9],[1.8,1,-212.5,-29.8,-225.1,-46.0,-247.5,-75.1],[4.0,0,-206.1,278.1,-201.1,290.3,-193.9,303.7,-160.6,348.1,-147.5,367.4,-131.6,379.4,-114.8,382.7,-93.3,383.1,-80.2,381.9,-62.4,374.6,-46.9,365.8,-10.5,342.8,3.4,336.3,25.3,330.0,54.4,320.7,73.0,317.4,84.2,318.4,95.2,321.8,120.3,342.2,132.9,350.1,158.4,368.1,257.9,442.5,294.4,477.3,313.7,492.0,338.4,509.9,413.6,550.3,493.0,597.8,552.2,636.0,595.9,663.4,617.1,678.1,628.4,684.7,694.0,732.5,708.8,746.6,723.4,767.1,747.3,799.1,786.9,851.5,792.0,860.7,797.5,888.7],[4.0,0,-199.9,-6.8,-205.3,-15.8,-207.6,-18.0,-211.7,-21.3,-213.0,-24.9,-212.5,-29.8],[4.0,0,-190.6,88.8,-167.2,120.7],[4.0,0,-174.9,27.3,-156.9,49.7,-153.3,54.4,-153.1,57.1,-154.4,61.1,-158.2,66.2,-167.7,74.0,-169.0,76.7,-168.9,79.9,-164.1,91.6,-162.4,100.4,-163.3,105.6,-165.3,113.2,-167.2,120.7,-145.1,153.4,-125.7,194.0,-94.1,217.8,-72.9,234.4,-31.6,259.5,-26.9,261.8,-18.0,264.7,33.0,282.6],[4.0,0,-174.9,27.3,-161.4,18.0,-150.3,8.2,-144.5,3.3,-140.1,1.1,-138.8,0.3,-138.4,-1.1,-138.6,-2.8,-139.4,-3.9,-143.3,-8.2],[4.0,0,-145.1,153.4,-178.4,174.5,-182.5,173.8,-188.9,168.4,-211.9,136.5,-231.9,110.2,-244.1,98.4,-258.1,81.5],[4.6,0,-138.2,214.4,-147.6,212.8,-163.8,212.6,-173.8,209.8,-191.2,201.9,-207.8,194.9,-215.2,189.9,-225.9,180.3,-234.2,168.0,-285.7,98.8,-301.1,79.5,-311.7,64.6],[4.0,0,-117.8,148.0,-110.9,148.5,-99.8,149.2,-87.8,149.4,-77.2,148.3,-73.4,148.7,-68.5,151.8],[4.0,0,-94.1,217.8,-90.5,213.2,-85.1,210.5,-74.8,208.2,-64.7,207.4,-54.8,205.9],[3.2,0,-82.4,-65.2,-84.6,-67.2,-83.9,-68.5,-82.1,-68.1,-79.4,-68.4,-77.5,-68.0,-73.6,-69.4,-67.5,-71.4,-65.9,-71.9,-58.6,-66.0,-54.9,-62.5,-53.1,-63.8,-51.2,-62.1,-49.7,-60.2,-48.4,-61.0,-44.0,-67.1],[4.0,0,-68.5,151.8,-64.1,167.3,-59.7,172.1,-56.2,167.7,-51.1,156.4,-49.2,149.0,-52.3,141.2,-61.2,120.2,-63.9,108.3],[4.0,0,-59.7,172.1,-37.7,184.2,-21.9,188.7,-8.6,194.3],[4.0,0,-49.5,-6.0,-39.5,19.3,-31.9,41.9,-28.4,59.8,-27.1,83.1,-23.3,100.4],[4.0,0,959.0,-585.6,915.5,-605.2,876.1,-626.3,841.3,-640.6,817.0,-651.2,789.0,-657.2,782.2,-667.0]],"beach":[-94.6,-182.3,-119.0,-119.3,-188.9,-49.8,-257.7,-1.4,-326.0,45.3,-364.9,55.6,-378.6,33.8,-365.8,35.3,-353.3,35.8,-335.1,28.4,-316.0,18.9,-291.2,1.2,-226.5,-44.9,-225.1,-46.0,-223.4,-47.3,-179.0,-83.9,-150.3,-112.7],"pier":[-226.5,-44.9,-249.2,-73.8,-247.5,-75.1,-246.1,-76.2,-223.4,-47.3,-225.1,-46.0],"greens":[[0,-244.4,45.8,-248.0,48.2,-237.6,63.8,-234.0,61.5],[1,-141.3,303.2,-140.6,298.0,-111.3,267.9,-83.0,235.6,-63.0,249.0,-46.8,260.1,-38.1,264.0,-30.0,267.2,-21.9,269.6,-15.6,271.2,-10.0,272.8,-5.3,275.9,-3.2,278.5,-2.9,283.7,-3.8,287.9,-6.0,292.6,-9.1,298.6,-16.5,305.3,-23.0,311.2,-30.4,315.6,-42.3,321.5,-53.2,326.1,-71.9,333.6,-89.8,339.5,-99.7,341.5,-108.4,341.9,-115.4,341.6,-124.1,340.0,-126.8,338.0,-130.9,334.6,-135.2,327.8,-137.8,323.0,-139.9,315.0,-141.6,307.5],[0,-260.5,33.3,-251.9,47.6,-243.8,42.6,-253.5,28.5]]};
+  /* CN_DATA (tools/canaries/build.py from OpenStreetMap, ODbL 1.0, read 21. 12. 2026; not by hand) */
+  const CN = {"ways":[[0,4.0,3,1,-280.4,66.5,-251.4,48.4,-230.6,34.9,-204.2,17.5,-190.2,8.1],[0,4.0,3,3,-270.0,88.9,-258.1,81.5,-238.7,68.1,-215.3,52.9,-174.9,27.3,-190.2,8.1,-195.2,0.6,-199.9,-6.8,-227.6,11.5,-231.5,14.0,-261.8,33.1,-286.7,48.9],[0,4.0,1,1,-238.7,68.1,-251.4,48.4,-251.9,47.6,-261.8,33.1],[1,1.8,1,0,-212.5,-29.8,-225.1,-46.0,-247.5,-75.1],[0,4.0,1,1,-199.9,-6.8,-205.3,-15.8,-207.6,-18.0,-211.7,-21.3,-213.0,-24.9,-212.5,-29.8],[0,4.0,0,1,-190.6,88.8,-167.2,120.7],[0,4.0,1,0,-174.9,27.3,-161.4,18.0,-150.3,8.2,-144.5,3.3,-140.1,1.1,-138.8,0.3,-138.4,-1.1,-138.6,-2.8,-139.4,-3.9,-143.3,-8.2],[4,9,1,3,-167.9,246.0],[0,4.0,1,1,-145.1,153.4,-178.4,174.5,-182.5,173.8,-188.9,168.4,-211.9,136.5,-231.9,110.2,-244.1,98.4,-258.1,81.5],[0,4.6,1,3,-138.2,214.4,-147.6,212.8],[0,4.0,1,1,-125.7,194.0,-145.1,153.4,-167.2,120.7,-165.3,113.2,-163.3,105.6,-162.4,100.4,-164.1,91.6,-168.9,79.9,-169.0,76.7,-167.7,74.0,-158.2,66.2,-154.4,61.1,-153.1,57.1,-153.3,54.4,-156.9,49.7,-174.9,27.3],[0,4.0,1,3,-125.7,194.0,-94.1,217.8,-83.5,226.1],[0,4.0,1,1,-117.8,148.0,-110.9,148.5,-99.8,149.2,-87.8,149.4,-77.2,148.3,-73.4,148.7,-68.5,151.8],[0,4.0,1,0,-94.1,217.8,-90.5,213.2,-85.1,210.5,-74.8,208.2,-64.7,207.4,-54.8,205.9],[4,9,1,3,-75.6,16.5,-68.3,48.2,-71.4,62.3,-77.4,73.5,-88.1,83.2,-128.1,99.4,-134.8,105.2,-136.9,113.2,-132.6,125.3,-117.8,148.0,-113.4,158.6,-115.3,171.4,-125.7,194.0,-138.2,214.4,-167.9,246.0],[0,4.0,1,0,-68.5,151.8,-64.1,167.3,-59.7,172.1,-56.2,167.7,-51.1,156.4,-49.2,149.0,-52.3,141.2,-61.2,120.2,-63.9,108.3],[0,4.0,1,0,-59.7,172.1,-37.7,184.2,-21.9,188.7,-8.6,194.3],[0,4.0,2,0,-49.5,-6.0,-39.5,19.3,-31.9,41.9,-28.4,59.8,-27.1,83.1,-23.3,100.4],[1,3.4,1,0,-44.0,-67.1,-48.4,-61.0,-49.7,-60.2,-51.2,-62.1,-53.1,-63.8,-54.9,-62.5,-58.6,-66.0,-65.9,-71.9,-67.5,-71.4,-73.6,-69.4,-77.5,-68.0,-79.4,-68.4,-82.1,-68.1,-83.9,-68.5,-84.6,-67.2,-82.4,-65.2],[0,4.0,2,0,0.3,2.6,22.7,19.7,47.2,59.4],[1,3.4,2,0,348.7,-32.6,325.2,20.8,315.1,24.1],[2,3.0,2,3,595.3,36.0,599.0,16.7,568.4,-10.0,521.9,-177.5],[3,1.1,2,0,718.1,42.0,729.7,75.3,716.1,96.2,696.4,111.0,651.5,125.9,619.0,125.4,607.3,136.0,611.0,144.4,625.4,154.5,666.0,154.5,703.3,157.2,736.4,172.0,765.2,178.9,812.2,169.4,811.1,162.5,799.4,153.5,799.4,147.6,819.6,99.4,826.0,77.1,816.4,57.0,816.4,48.0,843.6,22.0,858.6,7.1,885.8,5.0,909.3,11.4,924.2,9.8],[1,3.4,3,3,758.5,-824.0,727.1,-848.4],[2,3.0,2,3,792.6,-412.1,751.1,-423.9,692.7,-410.1,613.8,-431.3,577.6,-474.6],[3,1.1,2,3,858.1,-1041.6,824.6,-1032.2,801.1,-1041.3,773.1,-1074.4,759.4,-1106.8,764.0,-1142.9,782.2,-1185.1,805.7,-1203.2,785.2,-1231.8,779.5,-1239.3],[2,3.0,3,1,863.9,-1307.7,867.8,-1304.7,894.1,-1274.1,915.9,-1255.6],[2,3.0,2,1,899.3,-1060.1,906.4,-1049.8,929.9,-1035.9,961.2,-1017.8],[2,3.0,1,0,929.9,-1035.9,903.1,-1021.1],[0,4.0,2,0,959.0,-585.6,915.5,-605.2,876.1,-626.3,841.3,-640.6,817.0,-651.2,789.0,-657.2,782.2,-667.0],[1,3.4,2,3,984.1,-726.1,932.0,-730.9,814.2,-780.6,783.9,-788.5],[2,3.0,2,3,984.1,-100.5,993.0,-100.5,1012.3,-88.3,1048.0,-68.2,1061.9,-67.6,1097.1,-77.2,1125.4,-81.4,1155.3,-82.5,1193.2,-86.3],[1,3.4,2,1,1000.7,-1138.3,997.6,-1146.7,997.3,-1156.3,996.7,-1167.1,990.9,-1175.1,985.4,-1187.1,983.6,-1197.2,975.8,-1207.6,963.2,-1219.7,915.9,-1255.6],[2,3.0,1,1,1032.2,-935.5,1020.9,-938.7,1013.5,-944.0,993.8,-964.5,974.4,-991.7,961.2,-1017.8],[2,3.0,1,1,1032.2,-935.5,1065.0,-925.5],[3,1.1,2,3,1060.2,-306.5,1075.3,-300.9,1093.6,-304.4,1109.5,-286.2,1130.2,-258.0,1158.0,-238.6,1184.0,-212.2,1215.4,-192.8,1231.9,-187.7],[2,3.0,1,1,1065.0,-925.5,1081.2,-919.7,1091.6,-913.5,1101.6,-906.7,1111.2,-899.5,1118.0,-893.9,1125.3,-883.5],[2,3.0,2,0,1090.3,-799.1,1112.1,-769.5,1116.8,-723.4,1117.5,-671.9,1108.9,-653.6,1104.9,-645.0],[2,3.0,1,1,1108.9,-653.6,1196.9,-744.3],[2,3.0,1,1,1125.3,-883.5,1168.7,-824.4],[2,3.0,3,0,1190.7,-110.6,1178.7,-116.9,1152.1,-127.6,1097.1,-138.7,1077.9,-148.2,1040.0,-179.0,1014.9,-197.0,1003.7,-210.8,976.5,-221.4,949.3,-236.8,923.4,-255.7,889.1,-278.0,861.9,-311.5,838.8,-329.1,832.9,-332.0],[2,3.0,1,1,1196.9,-744.3,1200.6,-764.4,1168.7,-824.4],[3,1.1,3,3,1242.5,-202.2,1229.0,-223.4,1208.8,-251.0,1188.2,-275.6,1186.4,-292.1,1194.7,-312.1,1208.8,-327.3,1218.3,-345.5,1216.0,-357.3,1206.5,-364.9,1207.7,-373.7,1220.1,-376.1,1239.0,-378.4,1256.0,-372.6],[2,3.0,2,3,1532.6,-840.4,1539.1,-835.3,1545.7,-830.4,1546.0,-822.6,1549.2,-812.3,1552.4,-807.6,1558.5,-801.9,1562.0,-795.8,1568.9,-788.4,1573.6,-784.0,1575.9,-780.0,1580.5,-777.1,1583.1,-771.6,1588.3,-762.1,1598.8,-755.2,1605.7,-751.8,1620.8,-744.3,1633.0,-737.7,1648.3,-729.0,1646.6,-678.9,1650.1,-671.7,1653.9,-666.8,1657.9,-662.5,1662.0,-657.9,1667.2,-653.8,1671.8,-651.2,1676.8,-650.1,1680.2,-648.7,1685.5,-646.3,1691.3,-641.2,1695.6,-638.0,1699.1,-634.8,1702.6,-629.6,1712.7,-621.9,1720.2,-617.5,1726.3,-613.5,1728.8,-612.4],[4,9,1,3,1848.0,-981.1,1851.3,-977.5,1856.2,-971.2,1859.3,-961.5,1859.4,-952.5,1862.3,-929.3,1865.8,-912.9,1879.4,-894.3,1905.5,-874.4,1945.5,-850.8,1991.3,-837.0,2021.7,-825.5,2031.9,-822.7,2037.5,-822.1],[4,9,1,3,2027.7,-1108.6,2028.8,-1055.3,2033.6,-1032.1,2046.7,-1016.3,2060.0,-1002.7,2061.0,-993.7,2059.1,-986.5,2055.4,-980.7,2050.3,-977.4,2042.3,-972.5,2023.6,-960.7,2020.9,-956.2,2018.5,-950.9,2019.0,-943.5,2022.3,-934.9,2035.9,-914.0,2044.8,-890.6,2051.7,-851.8]],"beach":[-94.6,-182.3,-119.0,-119.3,-188.9,-49.8,-257.7,-1.4,-326.0,45.3,-364.9,55.6,-378.6,33.8,-365.8,35.3,-353.3,35.8,-335.1,28.4,-316.0,18.9,-291.2,1.2,-226.5,-44.9,-225.1,-46.0,-223.4,-47.3,-179.0,-83.9,-150.3,-112.7],"pier":[-226.5,-44.9,-249.2,-73.8,-247.5,-75.1,-246.1,-76.2,-223.4,-47.3,-225.1,-46.0],"greens":[[0,-244.4,45.8,-248.0,48.2,-237.6,63.8,-234.0,61.5],[1,-141.3,303.2,-140.6,298.0,-111.3,267.9,-83.0,235.6,-63.0,249.0,-46.8,260.1,-38.1,264.0,-30.0,267.2,-21.9,269.6,-15.6,271.2,-10.0,272.8,-5.3,275.9,-3.2,278.5,-2.9,283.7,-3.8,287.9,-6.0,292.6,-9.1,298.6,-16.5,305.3,-23.0,311.2,-30.4,315.6,-42.3,321.5,-53.2,326.1,-71.9,333.6,-89.8,339.5,-99.7,341.5,-108.4,341.9,-115.4,341.6,-124.1,340.0,-126.8,338.0,-130.9,334.6,-135.2,327.8,-137.8,323.0,-139.9,315.0,-141.6,307.5],[0,-260.5,33.3,-251.9,47.6,-243.8,42.6,-253.5,28.5]],"graves":null};
   /* CN_DATA end */
   const pairs = (f) => { const r = []; for (let i = 0; i + 1 < f.length; i += 2) r.push([f[i], f[i + 1]]); return r; };
   const BEACH = pairs(CN.beach), PIER = pairs(CN.pier);
@@ -66,7 +66,7 @@
     return (b[j * n + i] * (1 - u) + b[j * n + i + 1] * u) * (1 - v) + (b[(j + 1) * n + i] * (1 - u) + b[(j + 1) * n + i + 1] * u) * v; }
   // the lanes' segments in cells of 20 m: what lies on a lane (a tree, a shrub)
   const LC = 20, LH = new Map();
-  for (const st of CN.streets) { const w = st[0], f = st.slice(2);
+  for (const st of CN.ways) { const w = st[1], f = st.slice(4);
     for (let i = 0; i + 3 < f.length; i += 2) { const sg = [f[i], f[i + 1], f[i + 2], f[i + 3], w / 2];
       for (let j = Math.floor((Math.min(sg[1], sg[3]) - 4) / LC); j <= Math.floor((Math.max(sg[1], sg[3]) + 4) / LC); j++)
         for (let k = Math.floor((Math.min(sg[0], sg[2]) - 4) / LC); k <= Math.floor((Math.max(sg[0], sg[2]) + 4) / LC); k++) { const key = k + ',' + j; if (!LH.has(key)) LH.set(key, []); LH.get(key).push(sg); } } }
@@ -85,13 +85,14 @@
   // the band between the asphalt and the barrier (dd 0) and the first metre past it: not a lawn but the floor under the band's grass and bushes
   // (OSM natural=wood up to the road): shaded olive, leaf litter and patches of the island's red-brown clay (an assumption: no source
   // gives the soil's colour by the road; docs/proge/canaries-raziskava.md), in patches of a few metres
-  const LITTER = [0.25, 0.35, 0.13], CLAY = [0.45, 0.33, 0.22];
+  const LITTER = [0.22, 0.31, 0.12], CLAY = [0.45, 0.33, 0.22];
   const vh = (i, j, c) => { let h = Math.imul(i | 0, 73856093) ^ Math.imul(j | 0, 19349663) ^ Math.imul(c, 83492791); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
   const vn = (x, z, c) => { const i = Math.floor(x), j = Math.floor(z), u = x - i, v = z - j, su = u * u * (3 - 2 * u), sv = v * v * (3 - 2 * v);
     return (vh(i, j, c) * (1 - su) + vh(i + 1, j, c) * su) * (1 - sv) + (vh(i, j + 1, c) * (1 - su) + vh(i + 1, j + 1, c) * su) * sv; };
   LOOK.gcol = (x, z, A, c, dd) => {
-    if (dd != null && dd < 1.5 && A > 2) { const k = (dd <= 0 ? 1 : 1 - dd / 1.5) * Math.min(1, (A - 2) / 1.5), n = vn(x / 4.5, z / 4.5, 3), e = Math.max(0, Math.min(1, (vn(x / 3, z / 3, 7) - 0.66) / 0.14));
-      for (let q = 0; q < 3; q++) c[q] += ((LITTER[q] + (CLAY[q] - LITTER[q]) * e) * (0.88 + 0.24 * n) - c[q]) * k * 0.7; }
+    const out = hc && nearHouse(x, z) ? 14 : 1.5;   // (by the houses it fades out over the yards: no edge of two greens along the barrier)
+    if (dd != null && dd < out && A > 2) { const k = (dd <= 0 ? 1 : 1 - dd / out) * Math.min(1, (A - 2) / 1.5), n = vn(x / 4.5, z / 4.5, 3), e = Math.max(0, Math.min(1, (vn(x / 3, z / 3, 7) - 0.66) / 0.14));
+      for (let q = 0; q < 3; q++) c[q] += ((LITTER[q] + (CLAY[q] - LITTER[q]) * e) * (0.88 + 0.24 * n) - c[q]) * k * 0.8; }
     if (!MB) { MB = mask(BEACH, 5); MF = dmask(BEACH, 30); MG = GREENS.map(g => { const R = g.R; let cx = 0, cz = 0, ex = 1, ez = 0, best = 0, el = 0;
       for (const [px, pz] of R) { cx += px; cz += pz; } cx /= R.length; cz /= R.length;
       for (let i = 0; i < R.length; i++) { const [ax, az] = R[i], [bx, bz] = R[(i + 1) % R.length], l = Math.hypot(bx - ax, bz - az); if (l > best) { best = l; ex = (bx - ax) / l; ez = (bz - az) / l; } }
@@ -284,7 +285,7 @@
     crown1(g, x, y + 0.75 * sz, z, 4, 0.9 * sz, 0.55 * sz, 0.45 * sz, 0.5 * sz, c2, BUSH, q * 9 + 0.6);
     st.bush++;
   }
-  function roadside(scen, excluded, onSide) {
+  function roadside(scen, excluded, onSide, verge) {
     if (!onSide || !T || !T.idx) return;
     const G = (x, z) => caGround(x, z), base = PP.D.base;
     const chunk = (x, z) => { const g = scen.map.get(Math.floor(x / scen.size) + ',' + Math.floor(z / scen.size)); return g && !g.empty ? g : null; };
@@ -305,22 +306,22 @@
     }
     // the band between the asphalt and the barrier (on the outside of the bends up to ~11 m wide): OpenStreetMap's wood (natural=wood)
     // reaches the road almost all the way, so no mown lawn here but the roadside's tall grass and ferns, a narrow strip by the edge left short
-    // (its ditch); thicker towards the forest. Outside the village and the hamlet, off the lanes and the green
+    // (its ditch); thicker towards the forest. In the village and within 9 m of a house the yards' edge: low grass, a garden shrub here and there
+    // by the barrier. Off the lanes and the green
     for (let s = s0 + 25; s < sF - 25; s += 2.1) for (const side of [-1, 1]) {
-      if (village(s)) continue;
-      const i = T.idx(s), ed = T.wa ? T.wa[i] : T.w, band = (side > 0 ? T.br[i] : T.bl[i]) - ed; if (band < 1.6) continue;
+      const inV = village(s), i = T.idx(s), ed = T.wa ? T.wa[i] : T.w, band = (side > 0 ? T.br[i] : T.bl[i]) - ed; if (band < 1.6) continue;
       for (let k = 0; k < 3; k++) {
         const f = hh(Math.round(s * 10) + k * 7919, side + 57), q2 = hh(Math.round(s * 13) + k * 104729, side + 61);   // (f: across the band, 0 by the ditch, 1 at the barrier)
-        if (q2 > 0.12 + 0.38 * f) continue;
+        if (q2 > 0.14 + 0.36 * f) continue;
         const d = ed + 1.2 + f * (band - 0.6), along = (hh(Math.round(s * 17) + k, side + 67) - 0.5) * 1.6;
         const x = T.px[i] + T.nx[i] * side * d + T.tx[i] * along, z = T.pz[i] + T.nz[i] * side * d + T.tz[i] * along;
-        if (excluded(x, z) || inHouse(x, z, 4) || onLane(x, z, 1.5) || inPoly(PIER, x, z) || GREENS.some(gr => inPoly(gr.R, x, z))) continue;
+        if (excluded(x, z) || inHouse(x, z, inV ? 1.5 : 4) || onLane(x, z, 1.5) || inPoly(PIER, x, z) || GREENS.some(gr => inPoly(gr.R, x, z))) continue;
         const g = chunk(x, z); if (!g) continue;
-        const y = G(x, z); if (y + base < 2.5 || slope(x, z) > 1.3) continue;
-        const q = hh(Math.round(s * 3) + k, side + 71), yard = nearHouse(x, z);   // (by the houses: the grass alone, lower)
-        if (yard) { if (q2 < 0.1 + 0.2 * f) tallGrass(g, x, y, z, 0.8 + 0.6 * q, q2 * 7 + q); }
-        else if (d - ed > 2.6 && q2 < 0.1 + 0.4 * f) bushMound(g, x, y, z, 0.8 + 0.7 * f * q + 0.3 * f, q2 * 7 + q);
-        else if (q2 < 0.06 + 0.12 * f) fernClump(g, x, y, z, q2 * 9 + q);
+        const y = Math.max(G(x, z), verge ? T.hy[i] + verge(i, side, d) - 0.03 : -1e9); if (y + base < 2.5 || slope(x, z) > 1.3) continue;   // (on the verge's drawn top: the terrain lies lower under it)
+        const q = hh(Math.round(s * 3) + k, side + 71), yard = inV || inHouse(x, z, 9);
+        if (yard) { if (f > 0.55 && q2 < 0.09) shrub(g, x, y, z, q); else if (q2 < 0.22 + 0.24 * f) tallGrass(g, x, y, z, 0.45 + 0.5 * q, q2 * 7 + q); }
+        else if (d - ed > 2.6 && q2 < 0.06 + 0.28 * f) bushMound(g, x, y, z, 0.8 + 0.7 * f * q + 0.3 * f, q2 * 7 + q);
+        else if (q2 < 0.09 + 0.3 * f) fernClump(g, x, y, z, q2 * 9 + q);
         else tallGrass(g, x, y, z, 0.9 + 1.1 * f * q + 0.2 * q, q2 * 7 + q);
       }
     }
@@ -350,26 +351,55 @@
     }
   }
 
-  /* ---- the village's lanes and the bay's pier (OpenStreetMap: CN.streets, CN.pier; tools/canaries/build.py). The lanes: ribbons of their
-     width laid on the ground (2.5 m steps), the asphalt grey and patched, the path down to the pier concrete; no markings (the island's
-     village lanes have none); where a lane meets the highway it stops at the road's edge. The pier: a concrete deck on piles 1.3 m over
-     the sea, its low kerbs, the bollards, two fishing boats tied up alongside (afloat) ---- */
-  const ASPH = [0.4, 0.4, 0.39], PATCH = [0.33, 0.33, 0.32], PATH = [0.63, 0.61, 0.57];
-  function lanes(scen, excluded) {
-    const G = (x, z) => caGround(x, z), lift = 0.14, off = (x, z) => { const n = vrNear(x, z); return (n.i >= 0 && n.dd < 0.3) || excluded(x, z, 2) || inPoly(PIER, x, z) || caGround(x, z) + PP.D.base < 0.25; };   // (not under the houses' circles: the lanes run between them)
+  /* ---- the roads beside the track and the bay's pier (OpenStreetMap: CN.ways, CN.pier; tools/canaries/build.py). Every road and path of the
+     map within the haze's reach, drawn as far as the haze hides it: [surface, width, end, end, x, z, ...]. A ribbon laid on the ground, mitred
+     in its bends, seven columns: soft ground, edge, wheel track, crown, wheel track, edge, soft ground. The surfaces: 0 worn patched asphalt, 1
+     concrete in slabs, 2 the island's red-brown earth with two wheel tracks and a grassy crown, 3 a trodden path, 4 the coast road past the
+     track's ends (asphalt, its lines). A road that meets the track begins under World.cesta.stranske's strip (def.stranske). No lines on
+     the lanes (the map tags none) ---- */
+  const ROAD = [[0.4, 0.4, 0.39], [0.52, 0.51, 0.47], [0.32, 0.25, 0.185], [0.34, 0.27, 0.2], [0.33, 0.33, 0.34]], EDGE = [0.4, 0.4, 0.24], CROWN = [0.28, 0.32, 0.16], MOUTH = 30;
+  function lanes(scen) {
     let n = 0;
-    for (const st of CN.streets) { const hw = st[0] / 2, col0 = st[1] ? PATH : ASPH, f = st.slice(2), P = [];
-      for (let i = 0; i + 1 < f.length; i += 2) P.push([f[i], f[i + 1]]);
-      for (let i = 0; i + 1 < P.length; i++) { const [ax, az] = P[i], [bx, bz] = P[i + 1], l = Math.hypot(bx - ax, bz - az); if (l < 0.1) continue;
-        const ux = (bx - ax) / l, uz = (bz - az) / l, nx = -uz * hw, nz = ux * hw, m = Math.max(1, Math.ceil(l / 2.5));
-        // (the corners: each segment reaches half a width past its ends, under the next)
-        const e0 = i > 0 ? -hw : 0, e1 = i + 2 < P.length ? hw : 0;
-        for (let k = 0; k < m; k++) { const t0 = e0 + (l - e0 + e1) * k / m, t1 = e0 + (l - e0 + e1) * (k + 1) / m;
-          const x0 = ax + ux * t0, z0 = az + uz * t0, x1 = ax + ux * t1, z1 = az + uz * t1;
-          if (off(x0, z0) || off(x1, z1) || off(x0 + nx, z0 + nz) || off(x0 - nx, z0 - nz) || off(x1 + nx, z1 + nz) || off(x1 - nx, z1 - nz)) continue;
-          const q = hh(Math.round(x0 * 3), Math.round(z0 * 3)), c = st[1] ? vary(col0, rng(q * 1e5 | 0), 0.03) : (q < 0.18 ? PATCH : [col0[0] + (q - 0.5) * 0.04, col0[1] + (q - 0.5) * 0.04, col0[2] + (q - 0.5) * 0.035]);
-          const A = [x0 - nx, G(x0 - nx, z0 - nz) + lift, z0 - nz], B = [x0 + nx, G(x0 + nx, z0 + nz) + lift, z0 + nz], C = [x1 + nx, G(x1 + nx, z1 + nz) + lift, z1 + nz], D = [x1 - nx, G(x1 - nx, z1 - nz) + lift, z1 - nz];
-          const mx = (x0 + x1) / 2, mz = (z0 + z1) / 2; scen.get(mx, mz).quadO(A, B, C, D, c, [mx, Math.min(A[1], B[1], C[1], D[1]) - 2, mz]); n++; } } }
+    const wet = PP.D.base + 0.25;
+    CN.ways.forEach((st, wi) => {
+      const kind = st[0], hw0 = st[1] / 2, e0 = st[2], e1 = st[3], f = st.slice(4), P = [], K = [0];
+      for (let i = 0; i + 1 < f.length; i += 2) if (!P.length || Math.hypot(f[i] - P[P.length - 1][0], f[i + 1] - P[P.length - 1][1]) > 0.4) P.push([f[i], f[i + 1]]);
+      if (P.length < 2) return;
+      for (let i = 1; i < P.length; i++) K.push(K[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
+      const L = K[K.length - 1], u0 = e0 === 2 && hw0 >= 1.5 ? MOUTH : 0, u1 = e1 === 2 && hw0 >= 1.5 ? L - MOUTH : L; if (u1 - u0 < 1) return;
+      const at = (u) => { let k = 1; while (k < P.length - 1 && K[k] < u) k++; const t = (u - K[k - 1]) / (K[k] - K[k - 1]); return [P[k - 1][0] + (P[k][0] - P[k - 1][0]) * t, P[k - 1][1] + (P[k][1] - P[k - 1][1]) * t]; };
+      const soft = kind === 3 ? 0.35 : 0.8, m = Math.max(1, Math.ceil((u1 - u0) / 2.6)), base = 0.1 + 0.012 * (wi % 5);
+      let prev = null;
+      for (let k = 0; k <= m; k++) {
+        const u = u0 + (u1 - u0) * k / m, [x, z] = at(u), a = at(u - 1.6), b = at(u + 1.6), l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l, nz = (b[0] - a[0]) / l;
+        const nr = vrNear(x, z), dd = nr.i >= 0 ? nr.dd : 1e9;
+        if (dd < 0.3 || inPoly(PIER, x, z)) { prev = null; continue; }   // (on the track or its verge; on the pier's deck)
+        const far = dd > 70, hw = hw0, O = far ? [-hw, 0, hw] : [-hw - soft, -hw, -hw * 0.5, 0, hw * 0.5, hw, hw + soft];
+        const lift = base - (u0 && u - u0 < 6 ? 0.1 * (1 - (u - u0) / 6) : 0), q = hh(Math.round(x * 3), Math.round(z * 3)), slab = Math.floor(u / 5), sq = hh(slab, wi), ps = hh(Math.floor(u / 9), wi + 50);
+        const C0 = ROAD[kind], row = [];
+        for (let j = 0; j < O.length; j++) {
+          const X = x + nx * O[j], Z = z + nz * O[j], g = caGround(X, Z), s = far ? (j === 1 ? 3 : 1) : j; let c, y = g + lift;
+          if (!far && (j === 0 || j === 6)) { c = EDGE; y = g - 0.04; }
+          else if (kind === 2) c = s === 3 ? CROWN : s === 1 || s === 5 ? [C0[0] * 0.92, C0[1] * 0.98, C0[2] * 0.95] : [C0[0] * 1.12, C0[1] * 1.08, C0[2] * 1.05];
+          else if (kind === 1) { const v = 0.94 + 0.12 * sq; c = [C0[0] * v, C0[1] * v, C0[2] * v]; }
+          else if (kind === 0) { const v = (ps < 0.2 && (s < 3) === (ps < 0.1) ? 0.8 : 1) * (s === 1 || s === 5 ? 1.08 : 1); c = [C0[0] * v, C0[1] * v, C0[2] * v]; }
+          else c = C0;
+          const w = 0.96 + 0.08 * q; row.push([X, y, Z, [c[0] * w, c[1] * w, c[2] * w], g]);
+        }
+        // (level across: the middle never under its two edges, the ground between them does not show through)
+        if (!far) { const lo = Math.max(row[1][1], row[5][1]) - 0.35; for (let j = 1; j < 6; j++) row[j][1] = Math.max(row[j][1], Math.min(lo, row[j][4] + 0.25)); }
+        const under = row.some(v => v[4] < wet);
+        if (prev && !under && prev.length === row.length) {
+          const mx = x, mz = z, g = scen.get(mx, mz), lo = Math.min(row[0][1], prev[0][1]) - 6;
+          for (let j = 0; j + 1 < row.length; j++) { const A = prev[j], B = prev[j + 1], C = row[j + 1], D = row[j], c = [0, 1, 2].map(i => (A[3][i] + B[3][i] + C[3][i] + D[3][i]) / 4);
+            g.quadO(A, B, C, D, c, [mx, lo, mz]); }
+          if (kind === 4) for (const o of [-hw + 0.35, hw - 0.35]) { const p = prev.p, ax = p[0] + p[2] * o, az = p[1] + p[3] * o, bx = x + nx * o, bz = z + nz * o, y0 = caGround(ax, az) + lift + 0.05, y1 = caGround(bx, bz) + lift + 0.05;
+            g.quadO([ax - p[2] * 0.07, y0, az - p[3] * 0.07], [ax + p[2] * 0.07, y0, az + p[3] * 0.07], [bx + nx * 0.07, y1, bz + nz * 0.07], [bx - nx * 0.07, y1, bz - nz * 0.07], [0.86, 0.86, 0.84], [mx, lo, mz]); }
+          n++;
+        }
+        if (under) prev = null; else { prev = row; prev.p = [x, z, nx, nz]; }
+      }
+    });
     return n;
   }
   function pier(scen) {
@@ -395,7 +425,7 @@
     st.piers++;
   }
 
-  LOOK.extra = ({ scen, out, excluded, onSide }) => {
+  LOOK.extra = ({ scen, out, excluded, onSide, verge }) => {
     const RL = rng(LOOK.seed + 71), G = (x, z) => caGround(x, z);
     for (const b of own) {
       const g = scen.get(b.x, b.z), c = Math.cos(b.ang), s = Math.sin(b.ang), at = (u, v) => [b.x + c * u - s * v, b.z + s * u + c * v];
@@ -454,8 +484,8 @@
         boat(scen.get(x, z), x, G(x, z) - 0.05, z, rot, col, band); placed.push([x, z]); st.boats++;
       }
     }
-    st.lanes = lanes(scen, excluded || (() => false)); pier(scen);
-    roadside(scen, excluded || (() => false), onSide);
+    st.lanes = lanes(scen); pier(scen);
+    roadside(scen, excluded || (() => false), onSide, verge);
     out.canaries = st;   // (what was planted and built: the tests)
   };
 

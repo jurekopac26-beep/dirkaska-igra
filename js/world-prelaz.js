@@ -1373,7 +1373,7 @@
       sh.addTo(root, true);
     }
 
-    if (L.extra) L.extra({ scen, root, out, P, excluded, onSide, matV, CR, crSoft, excl, exclPush, hold, inLake, fans, sStart, sFin, padF, pulls });   // (a pass's own landmarks, built by its own file: js/world-medeu.js)
+    if (L.extra) L.extra({ scen, root, out, P, excluded, onSide, verge: vergeAt, matV, CR, crSoft, excl, exclPush, hold, inLake, fans, sStart, sFin, padF, pulls });   // (a pass's own landmarks, built by its own file: js/world-medeu.js)
 
     /* ---- the puddles of a race in the rain (T.puddles; as Sani Pass') ---- */
     if (T.puddles && T.puddles.length) {
