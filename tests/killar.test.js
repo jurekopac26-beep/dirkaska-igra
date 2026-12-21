@@ -267,6 +267,22 @@ check('track: the HUD knows the places in order (Killar, the Chenab, the Hangrun
     `${r.cars.filter(c => c.finished).length}/2 in ${t.toFixed(0)} s, people hit ${hits}, longest stand ${standMax.toFixed(1)} s, falls ${r.cars.reduce((a, c) => a + (c.falls || 0), 0)}, ${r.tf.veh.length} vehicles`);
 }
 
+// 7b. the right-hander round the spur's nose (2.65-2.75 km; the road's line there, js/tracks/killar.js): the rear-driven cars with the least grip on
+//     gravel (lm, bizon) drifted out over the edge at 2.72 km on the autopilot in the rain, and to 0.1 m from it in the dry (21. 12. 2026)
+{
+  const out = [];
+  for (const id of ['lm', 'bizon']) for (const rain of [1, 0]) {
+    Math.random = seeded(3);
+    const r = new C.Race(T, opts({ tt: true, numAI: 0, playerGrid: 1, playerModel: C.MODELS.find(m => m.id === id), rain })), P = r.player; r.start();
+    let t = 0, k = 0, dMin = 9;
+    while (!P.finished && t < 600) { Math.random = seeded(5000 + (++k)); C.aiControl(P, r, DT); r.step(DT); t += DT; const s = P.q.s - T.startS; if (s > 2600 && s < 2800) dMin = Math.min(dMin, P.q.d); }
+    out.push({ id, rain, dMin, falls: P.falls || 0, fin: P.finished });
+  }
+  Math.random = orig;
+  check('the right-hander round the spur at 2.7 km: the cars with the least grip on gravel (lm, bizon) hold the road on the autopilot in the rain and in the dry: no fall, at least 1 m from the drop\'s edge', out.every(x => x.fin && !x.falls && x.dMin > -(T.w + 0.2)),
+    out.map(x => `${x.id} ${x.rain ? 'rain' : 'dry'}: ${x.dMin.toFixed(1)} m, falls ${x.falls}`).join('; ') + ` (the edge at ${(-T.w - 1.2).toFixed(1)} m)`);
+}
+
 // 8. the medal times of the time trial (dry and wet): gold < silver < bronze, the rain slower; gold is the stock rally car on the autopilot x 1.01
 {
   const M = def.medals, asc = (a) => Array.isArray(a) && a.length === 3 && a[0] < a[1] && a[1] < a[2];
