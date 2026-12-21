@@ -37,21 +37,21 @@
     a.needsUpdate = true;
   };
 
-  // the hedges of OpenStreetMap (tools/vaoala/vaoala.json, walls: barrier=hedge), in the game's metres (the extract's frame + 1.1, -1.1)
+  // the hedges of OpenStreetMap (tools/vaoala/vaoala.json, walls: barrier=hedge), in the game's metres (WGS84 on the game's origin)
   const HEDGES = [
-    [-342.6, 487.4, -323, 495.4],
-    [-428.7, 445.6, -316.5, 490.8],
-    [-339.8, 528.8, -323, 495.4],
+    [-342.8, 487.7, -323.2, 495.7],
+    [-428.9, 445.9, -316.7, 491.1],
+    [-340.0, 529.1, -323.2, 495.7],
   ];
 
   // more of OpenStreetMap's own, in the same frame: the two shade houses of the market garden behind the produce shops of Letava
   // (landuse=greenhouse_horticulture, ~26 x 6 m each), the two produce shops (shop=greengrocer: their stalls go between the shop and the
   // road; the shops themselves are the shared world's houses), the village's court in Vaoala (leisure=pitch, sport=basketball) and the
   // three rows of trees (natural=tree_row; OpenStreetMap gives no species: breadfruit, the common shade tree of the villages, an assumption)
-  const SHADE = [[-81.9, 290.9, -56.2, 276.7, -53.0, 282.5, -78.7, 296.7], [-85.4, 284.5, -59.8, 270.3, -56.5, 276.2, -82.2, 290.4]];
+  const SHADE = [[-82.2, 289.8, -56.5, 275.6, -53.3, 281.4, -79.0, 295.5], [-85.8, 283.4, -60.0, 269.3, -56.8, 275.1, -82.5, 289.2]];
   const SHOPS = [[-91.0, 291.0], [-102.9, 302.0]];
-  const COURT = [-371.2, 612.3, -332.4, 628.3, -338.6, 643.5, -377.5, 627.5];
-  const ROWS = [[-221.0, 531.7, -241.8, 579.1], [-288.4, 514.7, -297.9, 546.4], [-298.0, 484.1, -315.2, 547.4, -310.0, 564.0]];
+  const COURT = [-371.9, 609.6, -333.0, 625.5, -339.3, 640.6, -378.2, 624.7];
+  const ROWS = [[-221.5, 529.4, -242.4, 576.5], [-288.9, 512.5, -298.5, 544.0], [-298.6, 482.0, -315.8, 544.9, -310.7, 561.5]];
   const box = World.box;
 
   const mix = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)], sh = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
@@ -102,15 +102,14 @@
     const A = [p[0], p[1]], B = [p[2], p[3]], D = [p[6], p[7]], ux = B[0] - A[0], uz = B[1] - A[1], vx = D[0] - A[0], vz = D[1] - A[1];
     const nu = Math.max(1, Math.round(Math.hypot(ux, uz) / 4)), nv = Math.max(1, Math.round(Math.hypot(vx, vz) / 3)), H = 2.6;
     const P = (i, j) => [A[0] + ux * i / nu + vx * j / nv, A[1] + uz * i / nu + vz * j / nv];
-    let y0 = Infinity; for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) { const [x, z] = P(i, j); y0 = Math.min(y0, caGround(x, z)); }
-    const top = y0 + H; let n = 0;
+    const top = (x, z) => caGround(x, z) + H; let n = 0;   // (the net follows the slope: a level one ran into the hill at its upper end)
     for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) {
       const [ax, az] = P(i, j), [bx, bz] = P(i + 1, j), [cx, cz] = P(i + 1, j + 1), [dx, dz] = P(i, j + 1), mx = (ax + cx) / 2, mz = (az + cz) / 2;
       if (!clear(mx, mz, 1.2)) continue; const g = get(mx, mz); if (!g) continue; n++;
-      quad2(g, [ax, top, az], [bx, top, bz], [cx, top, cz], [dx, top, dz], (i + j) % 2 ? CLOTH : CLOTH2);
-      const side = (x0, z0, x1, z1) => quad2(g, [x0, caGround(x0, z0) + 0.4, z0], [x1, caGround(x1, z1) + 0.4, z1], [x1, top, z1], [x0, top, z0], CLOTH);
+      quad2(g, [ax, top(ax, az), az], [bx, top(bx, bz), bz], [cx, top(cx, cz), cz], [dx, top(dx, dz), dz], (i + j) % 2 ? CLOTH : CLOTH2);
+      const side = (x0, z0, x1, z1) => quad2(g, [x0, caGround(x0, z0) + 0.4, z0], [x1, caGround(x1, z1) + 0.4, z1], [x1, top(x1, z1), z1], [x0, top(x0, z0), z0], CLOTH);
       if (j === 0) side(ax, az, bx, bz); if (j === nv - 1) side(dx, dz, cx, cz); if (i === 0) side(ax, az, dx, dz); if (i === nu - 1) side(bx, bz, cx, cz);
-      for (const [x, z] of [[ax, az], [bx, bz], [cx, cz], [dx, dz]]) if (clear(x, z, 0.6)) { const y = caGround(x, z); cyl(g, x, y - 0.2, z, 0.05, top - y + 0.2, 4, POST); }
+      for (const [x, z] of [[ax, az], [bx, bz], [cx, cz], [dx, dz]]) if (clear(x, z, 0.6)) { const y = caGround(x, z); cyl(g, x, y - 0.2, z, 0.05, H + 0.2, 4, POST); }
     }
     return n;
   }
