@@ -7,7 +7,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
-| Garaža: animacije menjave za dele brez kode (relijske luči, strešna zajemalka, antena, vlečne kljuke, lovilci blata, žaluzije, streha, zatemnitev, sončni pas, črte) v novem modulu `js/garage-anim-deli.js` | biketraveler | `garaza/animacije-deli` | #1857 | osnutek 21. 12.: vrstica zasedena pred kodo; priklop v `js/garage3d.js` minimalen (stik s #1766). |
+| Garaža: animacije menjave za dele brez kode (relijske luči, strešna zajemalka, antena, vlečne kljuke, lovilci blata, žaluzije, streha, zatemnitev, sončni pas, črte) v novem modulu `js/garage-anim-deli.js` | biketraveler | `garaza/animacije-deli` | #1857 | koda 21. 12.: 10 delov v `js/garage-anim-deli.js`, povezani testi zeleni, »Ready for review«. Priklop v `js/garage3d.js` na 4 mestih (stik s #1766). |
 | Popravek rdečega `main`: kit.test.js (medved), odsevnika iz `avti-realizem.js` (#1618) v četrtinah | biketraveler | `popravek-main-kit-medved` | #1795 | Ready 21. 12.: odsevnika na `bumperR`, kit in povezani zeleni |
 | Popravek `main`: zvok v dirki (telefon Android: brez zvoka na vseh progah, v garaži zvok dela; Koordinacija 20. 12.) | biketraveler | `popravek/zvok-main` | #1793 | osnutek 20. 12.: samozagon konteksta med dirko + utrditev odklepa; povezani 12/12, sound, zvok-dirka, menu-zvok zeleni |
 | Ngorongoro: optimizacija ngFar, prelet proge | biketraveler | `dodelava/ngorongoro` | #1245 | v delu 15. 12. (biketraveler): spoj svežega `main`, rdeči testi, nato Ready |

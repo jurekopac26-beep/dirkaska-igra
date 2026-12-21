@@ -171,3 +171,4 @@ Nov modul `js/garage-anim-deli.js` (`GarageAnimDeli`), priklop v `js/garage3d.js
 - Odstopanje od tabele zgoraj: relijske luči gredo z vozička (ne iz predala), vse trde z eno roko (staro stanje je »brez dela«, ni kaj odnesti).
 - Meje: v meniju na `main` teh delov še ni (`EL` v `js/garage.js`), predstave tečejo prek `Garage3D.fitPart`; avto brez kompleta (`M.kit`) nosi siv zaboj; zatemnitev nima mreže (odtenek stekla riše `js/render.js`, ko ga bo).
 - Test: `tests/browser/garage-anim-deli.test.mjs`.
+- Slike (Kolibri): `docs/slike/garaza-animacije-deli-trdi-1.webp`, `-trdi-2.webp`, `-folije.webp`.
