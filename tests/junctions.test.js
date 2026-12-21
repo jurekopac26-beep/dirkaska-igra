@@ -25,7 +25,7 @@ const NAMED = { chapman: ['Military Road'], vrsic: ['Borovška cesta', 'Koroška
 
 // every track with side roads is on the list (an open road), the others have none
 // (some side roads are closed at the road's edge, def.sideClosed: the barrier straight across their mouths)
-check('tracks: the open roads with side roads that can be driven into are these eight', C.TRACKS.filter(d => d.sideRoads && d.sideRoads.length && !d.sideClosed).map(d => d.id).sort().join() === IDS.slice().sort().join() && C.TRACKS.filter(d => d.sideRoads).every(d => d.open),
+check('tracks: the open roads with side roads that can be driven into are these nine', C.TRACKS.filter(d => d.sideRoads && d.sideRoads.length && !d.sideClosed).map(d => d.id).sort().join() === IDS.slice().sort().join() && C.TRACKS.filter(d => d.sideRoads).every(d => d.open),
   C.TRACKS.filter(d => d.sideRoads && !d.sideClosed).map(d => d.id + ' ' + d.sideRoads.length).join(', ') + '; closed at the road: ' + C.TRACKS.filter(d => d.sideRoads && d.sideClosed).map(d => d.id + ' ' + d.sideRoads.length).join(', '));
 
 for (const id of IDS) {

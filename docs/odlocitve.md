@@ -18,7 +18,7 @@ Kratka pravila so v `CLAUDE.md`. Tu so citati odločitev uporabnika, datumi in u
   - Monte Carlo: zaradi pravno spornih imen ovinkov in stavb.
   - Rio de Janeiro (resnično dirkališče): odločitev 5. 11. 2026 (ena proga na državo).
   - Mount Baldy, Beartooth, Big Sur, Monterey, Palomar Mountain in Uncompahgre: odločitev 5. 11. 2026 (proge iz ZDA razen Pikes Peaka med testne).
-  - Vršič: odločitev 6. 11. 2026 (»Vršič, daj v test.«; iz Slovenije ostane Medvode); misija 01.
+  - Vršič: odločitev 6. 11. 2026 (»Vršič, daj v test.«; iz Slovenije ostane Medvode); misija 01. Od 21. 12. 2026 ni več za izbris: ostane zamrznjena proga (O-21-2).
   - Longford, Mount Hotham, Newcastle in Townsville: odločitev 6. 11. 2026 (»Vse ostale daj v test«); misije 02, 19, 35 in 48.
   - Great Alpine Road: izbira uporabnika 9. 11. 2026 ob ~2.15 prek Mateja (iz Avstralije ostane Bathurst); misija 47.
   - Zürich (mestna proga): odločitev uporabnika 7. 11. 2026: »Proga je dobra ampak zgradbe in ceste niso take kot v zurichu. Prestavi progo v test«.
@@ -473,3 +473,9 @@ Zgodovina; novejša odločitev je pred starejšo (npr. O-1-28, O-2-2 za število
 - **O-13-4** Začeti progi Stavrovouni, Ciper (#1661) in El Castaño, Venezuela (#1701) se dokončata. Delo prevzame croatiadata (postavki 49 in 50 v `docs/zaloga-croatiadata.md`).
 - **O-13-5** »Vse do 1.0 izida«: vse nezamrznjene proge dosežejo oceno 1 (merilo `docs/dodelava-prog.md`) do izida 1.0 (1. 2. 2027), ne samo do 23. 12.
 - **O-13-6** »Trki in gneča; 30; avti, promet, avti v garaži to naj bo prioritetno delo«. Vrstni red: 1. rdeč `main`; 2. trki in gneča, 30 ur (#1391, #1595, #1596, #608, #1319, #1192); 3. »vsi avti naj se posodobijo«: vseh 46 avtov na `main` na raven kolibrija (#1077 je del tega), novih avtov ni; 4. izboljšave avtov; 5. promet (#1402) in regije; 6. garaža (#1508, #1514–#1516, #1520, #1556, #1583; pri #1699 najprej odločitev). #1583 je »Zbirka: garaža«: začeti avti iz nje se po O-13-1 odstranijo (zaloga croatiadata, postavke 36–38), garaža in izboljšava kolibri ostaneta. Velja tudi po 15. 12. (nadomešča O-28-3 za te teme). Organizira jure.kopac26 (tabla #382).
+
+## Odločitve 21. 12. 2026 (stran Odločitve; izbris zamrznjenih prog, PR #1756)
+
+- **O-21-1** Izbris zamrznjenih prog (`izbris_obseg_2112`, odgovor A): Zürich ostane, avti ostanejo, kot so.
+- **O-21-2** »Vrsic naj ostane zamrznena proga« (`vrsic_osvezitev_2112`): Vršič ni več »Za izbris«; ostane v igri zamrznjen (`test: true`), brez sprememb, z misijo 01. PR #1754 (osvežitev Vršiča) počaka.
+- Po obeh odločitvah PR #1756 izbriše 43 prog (seznam v `docs/igra.md` na vrhu); zamrznjene ostanejo Jezero, Toskana, Vršič in Zürich.
