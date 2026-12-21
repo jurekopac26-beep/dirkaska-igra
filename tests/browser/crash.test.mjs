@@ -472,9 +472,9 @@ try {
   // fleet.test.mjs 4c's, the old way's)
   const po = await run({ xBody: 1, xGlass: 1, xPaint: 1, xParts: 1 }, async () => {
     const g = window.__game, wait = (ms) => new Promise(r => setTimeout(r, ms)), mode = async (md) => { g.resume(); g.onAction('to-title'); await wait(250); g.onAction('to-track'); await wait(300);
-      document.querySelector('[data-track="izoard"] .tc-mode button[data-v="' + md + '"]').click(); await wait(200); };
+      document.querySelector('[data-track="vrsic"] .tc-mode button[data-v="' + md + '"]').click(); await wait(200); };
     await mode('police');
-    g.onAction('start'); for (let k = 0; k < 1200 && !(g.race && g.race.track.def.id === 'izoard' && g.race.pol); k++) await wait(100);
+    g.onAction('start'); for (let k = 0; k < 1200 && !(g.race && g.race.track.def.id === 'vrsic' && g.race.pol); k++) await wait(100);
     g.pause(); const R = g.race, P = R.player;
     for (let i = 0; i < 40 && !R.pol.cars.length; i++) g.sim(0.25, true);
     Render.frame(1 / 60, 1, P, 'chase', { noFx: true });

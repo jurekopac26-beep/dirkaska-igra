@@ -18,13 +18,13 @@ const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? '
 const has = (k) => Object.prototype.hasOwnProperty.call(Lang.EN, k);
 
 // the list
-M.add({ id: '99', title: 'Vaja: na vrh', track: 'balea', story: 'x', goal: 'x' });
+M.add({ id: '99', title: 'Vaja: na vrh', track: 'vrsic', story: 'x', goal: 'x' });
 check('the list: by number, the practice one last', M.DEFS.map(d => d.id).join() === M.DEFS.filter(d => !d.test).map(d => d.id).sort().join() + ',vaja' && M.DEFS.map(d => d.id).indexOf('99') === M.DEFS.length - 2, M.DEFS.map(d => d.id).join());
 M.DEFS.splice(M.DEFS.findIndex(d => d.id === '99'), 1);
-// (no mission may run on a test track: the frozen test tracks were removed on 20. 12. 2026, the user's decision; Jezero and Toskana stay)
-const ON_TEST_TRACK = {};
+// (no other mission may run on a test track: the frozen test tracks but Vršič and Zürich were removed in #1756, the user's decision; Jezero and Toskana stay)
+const ON_TEST_TRACK = { '01': 'vrsic' };
 // (the missions on the removed tracks: kept for 2.0 (docs/misije.md), not in the list, not started)
-const WAIT = { '01': 'vrsic', '02': 'newcastle', '06': 'mulholland', '07': 'sani', '08': 'ouninpohja', '11': 'maunakea', '17': 'troisrivieres', '19': 'townsville', '23': 'marrakesh', '30': 'baldy', '34': 'toronto', '35': 'newcastle', '37': 'bangsaen', '39': 'monterey', '46': 'uncompahgre', '47': 'greatalpine', '48': 'longford', '49': 'suzuka', '50': 'medvode', '51': 'cpalace', '52': 'bigsur', '55': 'beartooth' };
+const WAIT = { '02': 'newcastle', '06': 'mulholland', '07': 'sani', '08': 'ouninpohja', '11': 'maunakea', '17': 'troisrivieres', '19': 'townsville', '23': 'marrakesh', '30': 'baldy', '34': 'toronto', '35': 'newcastle', '37': 'bangsaen', '39': 'monterey', '46': 'uncompahgre', '47': 'greatalpine', '48': 'longford', '49': 'suzuka', '50': 'medvode', '51': 'cpalace', '52': 'bigsur', '55': 'beartooth' };
 for (const d of M.DEFS) {
   const T = Core.TRACKS.find(t => t.id === d.track);
   if (!T && WAIT[d.id] === d.track) { check(`mission ${d.id}: its track removed, it waits for 2.0 (not in the game)`, !M.inGame(d) && !M.start(d.id)); continue; }

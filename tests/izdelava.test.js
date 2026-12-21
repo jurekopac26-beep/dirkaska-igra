@@ -16,8 +16,8 @@ check('each track once', ids.length === new Set(ids).size && ids.length === Obje
 const none = ids.filter(id => !fs.existsSync(path.join(dir, id + '.js')) && SOON.indexOf(id) < 0);
 check('every id a track of the game (js/tracks/<id>.js)', !none.length, none.join(' '));
 const frozen = ids.filter(id => fs.existsSync(path.join(dir, id + '.js')) && /\b(test|pending): *true/.test(fs.readFileSync(path.join(dir, id + '.js'), 'utf8')));
-// (none rated ahead since the frozen tracks were removed, 20. 12. 2026)
-const AHEAD = [];
+// (Zürich: rated ahead, while #1757 brings it to main; the menu shows a dash on any frozen track, js/menu.js: the coordination, 14. 12. 2026)
+const AHEAD = ['zurich'];
 check('none on a frozen track (but those rated ahead)', frozen.every(id => AHEAD.includes(id)), frozen.join(' '));
 const odd = Object.entries(P).filter(([, v]) => !(Number.isInteger(v) && v >= 0 && v <= 100));
 check('a whole per cent, 0 to 100', !odd.length, JSON.stringify(odd));

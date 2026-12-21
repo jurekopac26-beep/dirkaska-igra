@@ -36,7 +36,7 @@ function until(r, fn, s, slide) {   // steps until fn() or s seconds; the player
 // 2. the wear: a clean run ~0.24 (two roads of different lengths), a lap of a circuit ~4 times the usual tyres
 {
   const run = (id, o) => { const T = track(id), r = race(Object.assign({ numAI: 0, laps: 1, tt: !!T.open }, o), T); r.start(); const P = r.player; let t = 0; while (!P.finished && t < 900) { C.aiControl(P, r, DT); r.step(DT); t += DT; } return P; };
-  const A = run('pikes'), B = run('caracoles');
+  const A = run('pikes'), B = run('vrsic');
   const ok = (P) => P.kt.w.every(w => w > 0.19 && w < 0.29);
   check('a clean run up a road: each tyre ~0.24 worn at the finish, whatever the road\'s length', ok(A) && ok(B), `Mount Baldy ${f2(A.kt.w)}; Vršič ${f2(B.kt.w)}`);
   const S = run('spa', { tyres: true }), O = run('spa', { tyres: true, tyreRule: undefined, wheelRule: undefined }), k = S.kt.w[0] / O.ty.wear;

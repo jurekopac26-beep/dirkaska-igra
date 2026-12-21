@@ -21,7 +21,7 @@ const f1 = (x) => (Number.isFinite(x) ? x.toFixed(1) : String(x));
   const on = new C.Race(T, { numAI: 3, playerGrid: 4, laps: 3, phys: 'cs', seed: 3, radio: true });
   const one = new C.Race(T, { numAI: 3, playerGrid: 4, laps: 1, phys: 'cs', seed: 3, radio: true });
   const tt = new C.Race(track('pikes'), { numAI: 0, playerGrid: 1, laps: 1, phys: 'cs', seed: 3, radio: true });
-  const road = new C.Race(track('izoard'), { numAI: 1, playerGrid: 2, laps: 1, phys: 'cs', seed: 3, radio: true, traffic: true });
+  const road = new C.Race(track('vrsic'), { numAI: 1, playerGrid: 2, laps: 1, phys: 'cs', seed: 3, radio: true, traffic: true });
   check('off (the default), in a time trial, on the open road, in one lap: no clock; on: every car\'s', !off.mk && !tt.mk && !road.mk && !one.mk && !!on.mk && on.cars.every(c => Array.isArray(on.mk.t.get(c))) && on.gap(on.cars[0], on.cars[1]) === null, '');
 }
 

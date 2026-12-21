@@ -1593,13 +1593,13 @@
   // the fans' flags by the track's country (horizontal stripes, no emblems): Germany, Belgium (as stripes), Australia's green and gold, Finland
   const vert = (a) => Object.assign(a, { vert: true });
   const AU = { flag: [0x0f7a3a, 0xf2c21a, 0x0f7a3a], house: 'aus' }, US = { flag: [0xb22234, 0xf2f2f2, 0x3c3b6e], house: 'usa' }, CA = { flag: vert([0xd8262a, 0xf2f2f2, 0xd8262a]), house: 'usa' };
-  const FI = { flag: [0xf2f2f2, 0x1f4aa8, 0xf2f2f2], house: 'fin' };
+  const SI = { flag: [0xf2f2f2, 0x1f4aa8, 0xd8262a], house: 'alp' }, FI = { flag: [0xf2f2f2, 0x1f4aa8, 0xf2f2f2], house: 'fin' };
   const BR = { flag: [0x009c3b, 0xffdf00, 0x009c3b], house: 'sud' }, ZA = { flag: [0x007a4d, 0xffb612, 0xde3831], house: 'sud' };
   const FLAGS = {
     nring: { flag: DE, flag2: [0xd8262a, 0xf2f2f2, 0x1f4aa8], house: 'alp' }, spa: { flag: vert([0x15171c, 0xf2c21a, 0xd8262a]), team: 0xd8262a, house: 'alp' },
     rbring: { flag: [0xd8262a, 0xf2f2f2, 0xd8262a], house: 'alp' },
     bathurst: Object.assign({ seat: 0x1f63d8, team: 0x1f63d8 }, AU),
-    harju: FI, tianmen: { flag: [0xde2910, 0xffde00, 0xde2910], house: 'jpn' },
+    vrsic: SI, harju: FI, tianmen: { flag: [0xde2910, 0xffde00, 0xde2910], house: 'jpn' },
     pikes: US, pikesg: US,
     montreal: CA, rastro: BR, caracoles: { flag: [0xf2f2f2, 0xf2f2f2, 0xd52b1e], house: 'sud' }, chapman: ZA,
     katu: { flag: [0xf2f2f2, 0x1c3f94, 0xd8262a], house: 'rus' },

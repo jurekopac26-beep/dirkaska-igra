@@ -4,7 +4,7 @@
 //     in the career's garage (tdgp-career, garage.cars), the career still off
 //  2. the garage opened again from the game with another colour in its address (the settings' red): its own paint kept, not overwritten
 //  3. the game's race on Jezero: the car blue, the springs on it (5 cm lower), number 42
-//  4. the run from the police on Izoard: the same car;  5. mission 06 in the JELEN GT: the JELEN GT from the garage (its paint, part, number)
+//  4. the run from the police on Vršič: the same car;  5. mission 06 in the JELEN GT: the JELEN GT from the garage (its paint, part, number)
 //   node tests/browser/garaza-dirka.test.mjs
 import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
 
@@ -38,12 +38,12 @@ try {
   T.check('the race with the career off: the car in the garage\'s paint (blue), not the settings\' red', r.id === 'pico' && r.color === 0x1c5fd6, JSON.stringify({ id: r.id, color: (r.color >>> 0).toString(16) }));
   T.check('the race with the career off: the garage\'s part on the car (the springs 5 cm lower), its number', r.deli && r.deli.vzmeti === 16 && r.low === 0.05 && r.num === 42, JSON.stringify({ deli: r.deli, low: r.low, num: r.num }));
 
-  // 4. the run from the police on Izoard: the same garage car
+  // 4. the run from the police on Vršič: the same garage car
   const pol = await page.evaluate(async () => {
     const g = window.__game, wait = (ms) => new Promise(r => setTimeout(r, ms));
     g.resume(); g.onAction('to-title'); await wait(250); g.onAction('to-track'); await wait(300);
-    document.querySelector('[data-track="izoard"] .tc-mode button[data-v="police"]').click(); await wait(200);
-    g.onAction('start'); for (let k = 0; k < 1200 && !(g.race && g.race.track.def.id === 'izoard' && g.race.pol); k++) await wait(100);
+    document.querySelector('[data-track="vrsic"] .tc-mode button[data-v="police"]').click(); await wait(200);
+    g.onAction('start'); for (let k = 0; k < 1200 && !(g.race && g.race.track.def.id === 'vrsic' && g.race.pol); k++) await wait(100);
     const P = g.race.player; return { pol: !!g.race.pol, id: P.m.id, color: P.color, deli: P.deli, low: P.dLower, num: P.num };
   });
   T.check('the run from the police with the career off: the garage\'s car (blue, the springs, number 42)', pol.pol && pol.id === 'pico' && pol.color === 0x1c5fd6 && pol.deli && pol.deli.vzmeti === 16 && pol.low === 0.05 && pol.num === 42, JSON.stringify(Object.assign(pol, { color: (pol.color >>> 0).toString(16) })));

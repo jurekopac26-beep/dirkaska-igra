@@ -75,7 +75,7 @@ Načrt za 33 posebnih misij. Odločitve so iz pogovora z uporabnikom (29. 10. 20
 | 7 · vleka, žaromet, led, baterija | 04, 08, 17, 26 | 10–14 | končano (PR #233) |
 | 8 · ostalo, garaže in naslovnica | 11, 23, 29, 40, 45; 6 garaž po poklicu, ploščica MISSIONS | 18–25 | narejeno (PR #325, veja `misije/skupina-8`, osnutek do vrste; Predaja, del 2) |
 
-Po odločitvi uporabnika (20. 12. 2026, PR #1756) so zamrznjene testne proge izbrisane, z njimi proge teh misij (misija čaka 2.0, v igri skrita: `inGame` v `js/missions.js` skrije misijo, katere proge ni): **01, 02, 06, 07, 08, 11, 17, 19, 23, 30, 34, 35, 37, 39, 46, 47, 48, 49, 50, 51, 52 in 55**. Misij ne brišemo (koda in testi ostanejo do odločitve za 2.0). Misija »Vaja: na vrh« (`vaja`) je na progi Bâlea (`balea`, prej na izbrisani progi Santa Monica Mountains).
+Po odločitvi uporabnika (20. 12. 2026, PR #1756) so zamrznjene testne proge izbrisane, z njimi proge teh misij (misija čaka 2.0, v igri skrita: `inGame` v `js/missions.js` skrije misijo, katere proge ni): **02, 06, 07, 08, 11, 17, 19, 23, 30, 34, 35, 37, 39, 46, 47, 48, 49, 50, 51, 52 in 55**. Misija 01 ostane na Vršiču (`vrsic`), ki po odločitvi uporabnika (21. 12. 2026) ostane v igri. Misij ne brišemo (koda in testi ostanejo do odločitve za 2.0). Misija »Vaja: na vrh« (`vaja`) je na progi Bâlea (`balea`, prej na izbrisani progi Santa Monica Mountains).
 
 ## Predaja
 - Po skupini 1: sistem in misija 06 sta narejena. Naslednja je skupina 2 (ogenj): gasilski avto C iz `v2.glb` (THREE je r128, `GLTFLoader` ni v repozitoriju: avto zgradi iz preprostih teles po merah v `v2.json` ali `blender/gas.py`), ogenj, curek vode, gašenje s prstom.

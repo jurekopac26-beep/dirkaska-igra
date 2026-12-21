@@ -81,7 +81,7 @@ const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? '
   check('the cut: a twelfth of the field (22: 2, 100: 9, 12: 1, 6: 1), never the last one left', elim.cutN(22, 22) === 2 && elim.cutN(100, 100) === 9 && elim.cutN(12, 12) === 1 && elim.cutN(6, 6) === 1 && elim.cutN(22, 2) === 1 && elim.cutN(22, 1) === 0);
   check('22 cars: 11 cuts, the last at 345 s (about 6 min); 100 cars: 11 cuts of 9', elim.cutsOf(22) === 11 && elim.lastCut(22) === 345 && elim.cutsOf(100) === 11, elim.cutsOf(22) + ' ' + elim.lastCut(22) + ' ' + elim.cutsOf(100));
   check('the laps of a circuit: enough for the cuts (Bathurst 6.2 km: 4 laps at 40 m/s, a 2 km track more), never under 3', elim.lapsFor(6213, 22) === 3 || elim.lapsFor(6213, 22) === 4 ? elim.lapsFor(2000, 22) > elim.lapsFor(6213, 22) && elim.lapsFor(50000, 22) === 3 : false, elim.lapsFor(6213, 22) + ' ' + elim.lapsFor(2000, 22));
-  check('the mode: wherever a race is (a circuit, Izoard), not on a time trial only (Harju)', elim.modes({}, ['race']).join() === 'elim' && elim.modes({}, ['race', 'tt', 'traffic']).join() === 'elim' && elim.modes({}, ['tt']).length === 0);
+  check('the mode: wherever a race is (a circuit, Vršič), not on a time trial only (Harju)', elim.modes({}, ['race']).join() === 'elim' && elim.modes({}, ['race', 'tt', 'traffic']).join() === 'elim' && elim.modes({}, ['tt']).length === 0);
   const ctxE = { md: 'elim', on: false, cr: -1, mis: false, school: false, chal: false, nv: false, tt: false, nAI: 21 };
   check('its options: the player in the middle of the grid, no fuel, no radio; not online, not a championship round, not a mission', elim.opts(Object.assign({ track: { open: false, len: 6213 } }, ctxE)).playerGrid === 11 && elim.opts(Object.assign({ track: { open: false, len: 6213 } }, ctxE)).fuel === false &&
     elim.opts(Object.assign({ track: { open: true } }, ctxE)).laps === undefined && !elim.opts(Object.assign({ track: {} }, ctxE, { on: true })) && !elim.opts(Object.assign({ track: {} }, ctxE, { cr: 0 })) && !elim.opts(Object.assign({ track: {} }, ctxE, { mis: true })));
@@ -236,7 +236,7 @@ const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? '
   trener.stop(); delete window.__zabava; delete global.Core;
 }
 
-// 7. the challenges by the road: placed by the shape (Caracoles: radar, section, drift zone, golden posts; Toskana, a test track, none; Bathurst: radar, section; a track
+// 7. the challenges by the road: placed by the shape (Caracoles: radar, section, drift zone, golden posts; Vršič, a test track since 6. 11. 2026, none; Bathurst: radar, section; a track
 // with a famous jump: the jump), measured as the car passes, stars and records
 {
   const mk = (id) => { const T = new C.Track(C.TRACKS.find(d => d.id === id)); return new C.Race(T, { numAI: 0, playerGrid: 1, laps: 1, phys: 'cs', seed: 1, playerModel: C.MODELS[4], tt: true }); };
@@ -273,12 +273,12 @@ const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? '
   check('records: a slower pass keeps the record, a faster one beats it (REKORD said)', Math.abs(r1 - rad.want * 0.95) < 0.01 && Math.abs(r2 - rad.want * 0.99) < 0.01 && msgs.some(t => /REKORD/.test(t)), r1.toFixed(2) + ' ' + r2.toFixed(2));
   check('a golden post found once stays found (not counted again)', izzivi.found.size === 1);
   izzivi.stop(); delete window.__zabava;
-  check('on a real track, off: online, a mission, the driving school, a test track (Toskana)', izzivi.fits(r, {}) && !izzivi.fits(r, { on: true }) && !izzivi.fits(r, { mis: true }) && !izzivi.fits(r, { school: true }) && !izzivi.fits(mk('toskana'), {}));
+  check('on a real track, off: online, a mission, the driving school, a test track (Vršič)', izzivi.fits(r, {}) && !izzivi.fits(r, { on: true }) && !izzivi.fits(r, { mis: true }) && !izzivi.fits(r, { school: true }) && !izzivi.fits(mk('vrsic'), {}));
 }
 
-// 8. the pursuit: Izoard with its traffic, the player's car a patrol car, the fugitive 150 m up the road; caught, escaped by distance and by time
+// 8. the pursuit: Vršič with its traffic, the player's car a patrol car, the fugitive 150 m up the road; caught, escaped by distance and by time
 {
-  const T = new C.Track(C.TRACKS.find(d => d.id === 'izoard'));
+  const T = new C.Track(C.TRACKS.find(d => d.id === 'vrsic'));
   const placeAt = (c, s) => { const i = T.idx(s), off = T.rl[i]; c.place(T.px[i] + T.nx[i] * off, T.pz[i] + T.nz[i] * off, T.hd[i]); if (T.hasElev) c.y = c.py = T.hy[i]; c.q = T.query(c.x, c.z, i, c.q); c.sPrev = c.q.s; c.vx = c.vz = 0; };
   const ctx = { md: 'lov', on: false, cr: -1, mis: false, school: false, chal: false, nv: false, track: T };
   check('the mode: wherever the duel in the traffic is; its options: one rival, the player behind it, traffic, no flying start', lov.modes({}, ['race', 'tt', 'traffic']).join() === 'lov' && lov.modes({}, ['race']).length === 0 && lov.opts(ctx).numAI === 1 && lov.opts(ctx).traffic === true && lov.opts(ctx).flying === 0 && !lov.opts(Object.assign({}, ctx, { on: true })));

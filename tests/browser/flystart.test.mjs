@@ -2,7 +2,7 @@
 // begins it is already under way: the cars in one line up the road, ~10 s from the player's car at the back to the leader, the player's car
 // 3 s of its pace below the start line on the autopilot, three amber lights in the middle (#h-fly), one going out at each whole second, under
 // them LETEČI START ČEZ 3 SEKUNDE…, 2 SEKUNDI…, 1 SEKUNDO… (the commentator only counts: Three! Two! One!), and the moment it is over the line the lights gone, VOZIŠ TI! (The race has started!) and the
-// player's own car (the touch controls' autopilot mark off). No one passes until then. Izoard's race and Pikes Peak's (22 cars; its short road below the line: slower)
+// player's own car (the touch controls' autopilot mark off). No one passes until then. Vršič's race and Pikes Peak's (22 cars; its short road below the line: slower)
 // and the one circuit with a flying start, the Nordschleife's Circuit race (def.flyStart: 100 cars, the column closer together, ~30 s long);
 // the time trial on the same road keeps its standing start, a circuit's race its lights, and so does a championship round on the Nordschleife.
 //   node tests/browser/flystart.test.mjs
@@ -32,7 +32,7 @@ try {
     g.resume();
     return { out, at, kept, msg0, t0, lead: +lead.toFixed(1), d0: +d0.toFixed(0), fly: r.opts.flying, lch: !!r.lch, tt: r.timeTrial, cars: r.cars.length, lights: $('h-lights').classList.contains('show') };
   });
-  for (const id of ['izoard', 'pikes', 'nring']) {
+  for (const id of ['vrsic', 'pikes', 'nring']) {
     await startTrack(page, id, id === 'nring' ? null : 'race');
     const r = await look(), lits = r.out.map(o => o.lit).join(''), N = id === 'nring' ? 100 : 22, E = Math.min(10 / 12 * (N - 1), 30);   // (E: the column's length, s)
     T.check(`${id}: the race begins at once, no lights, the ${N} cars in one line (the player's car at the back, ~${Math.round(E)} s behind the leader, below the start line)`,
@@ -42,7 +42,7 @@ try {
       JSON.stringify(r.out) + ' ' + JSON.stringify(r.at));
   }
   // the same road's time trial and a circuit's race: the standing start with the lights, as ever
-  for (const [id, mode] of [['izoard', 'tt'], ['jezero', null]]) {
+  for (const [id, mode] of [['vrsic', 'tt'], ['jezero', null]]) {
     await startTrack(page, id, mode);
     const r = await page.evaluate(() => { const g = window.__game; return { fly: g.race.opts.flying || 0, phase: g.phase, lights: document.getElementById('h-lights').classList.contains('show') }; });
     T.check(`${id}${mode ? ' (' + mode + ')' : ''}: no flying start, the lights`, !r.fly && (r.phase === 'intro' || r.phase === 'lights'), JSON.stringify(r));
@@ -56,7 +56,7 @@ try {
     const fly = ['flyThree', 'flyTwo', 'flyOne', 'flyGo'], keys = ['intro', 'introOne', 'introPass', 'goPass'].concat(fly, Core.TRACKS.filter(d => d.comm).flatMap(d => own.filter(k => d.comm[k]).map(k => k + '@' + d.id)));
     for (const n of [22, 100]) for (const key of keys) {
       const len = (key.includes('@') ? Core.TRACKS.find(d => d.id === key.split('@')[1]).comm[key.split('@')[0]] : null), L = len ? len.length : 8;
-      for (let i = 0; i < L; i++) { Math.random = () => (i + 0.5) / L; const it = Comm.say(key, { track: 'Izoard', laps: 2, grid: Comm.ordinal(n), cars: Comm.words(n), rivals: Comm.words(n - 1) }, 9); if (it) out.push(it.text), fly.includes(key) && flyOut.push(it.text); }
+      for (let i = 0; i < L; i++) { Math.random = () => (i + 0.5) / L; const it = Comm.say(key, { track: 'Vršič', laps: 2, grid: Comm.ordinal(n), cars: Comm.words(n), rivals: Comm.words(n - 1) }, 9); if (it) out.push(it.text), fly.includes(key) && flyOut.push(it.text); }
     }
     Math.random = r0; Comm.stop(); Comm.setEnabled(false);
     return { avail: Comm.available(), n: out.length, bad: [...new Set(out)].filter(t => /[{}]|\s[,.!?]|\s\s|^\s|[.!?] [a-z]|[Tt]hirteen cars|[Tt]welve rivals/.test(t)), fly: [...new Set(flyOut)], flyBad: flyOut.filter(t => /[Ll]ights|[Gg]reen/.test(t)),
