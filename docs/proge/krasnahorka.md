@@ -33,7 +33,24 @@ Popravki realizma 21. 12. 2026 (biketraveler, `keepOut` in `poti` v `js/world-kr
 - **24 kolovozov, poti in pešpoti** do 70 m od ceste;
 - **razgledišči** pri cesti in pod gradom: pas pogleda brez dreves; **opuščeni rov** (kamnit portal v nasipu), **trije geodetski mejniki**.
 
-Predpostavke (OSM jih ne pove): širine poti (kolovoz 2,5 m, steza 0,8 m, pešpot 1,5 m), gramoz na P2, mere rova, videz mejnikov. Ni narisano: gradbišče (stanje ni znano) in izogibališča (mere potrdi uporabnik). Poraba v merjenju `tools/perf-gore-slika.mjs`: 132 → 135 klicev, 304 → 309 tisoč oglišč.
+Predpostavke (OSM jih ne pove): širine poti (kolovoz 2,5 m, steza 0,8 m, pešpot 1,5 m), gramoz na P2, mere rova, videz mejnikov. Ni narisano: gradbišče (stanje ni znano) in izogibališča (glej spodaj). Poraba v merjenju `tools/perf-gore-slika.mjs`: 132 → 135 klicev, 304 → 309 tisoč oglišč.
+
+**Teren pod gradom** (21. 12. 2026): `js/world-gore.js` ni bral `pads` iz sloga proge, zato je bil grad do 18 m globoko v hribu (višinski model ima v sebi tudi stavbo). Zdaj stoji na treh ravnih ploščadih, vozišče je nespremenjeno; test `tests/browser/krasnahorka.test.mjs`. S kamero za avtom se do cilja razlika skoraj ne vidi (največ 1,5 % slike, pri s 3318), zato je slika iz proste kamere: `docs/slike/realizem/krasnahorka-grad-teren.webp`.
+
+**Izogibališča po OSM**: samo točke `highway=passing_place` z oznako `direction`; **dolžine in širine OSM nima** (tudi cesta je brez `width`, ima `lanes=1`). Poti v OSM so narisane proti smeri dirke; stran je sklep iz `direction` in vožnje po desni.
+
+| s (m) | OSM točka | `direction` | stran v smeri dirke |
+|---|---|---|---|
+| 226 | 9848742238 | forward | leva |
+| 571 | 9848742251 | backward | desna |
+| 731 | 10863454030 | backward | desna |
+| 938 | 10863454066 | backward | desna |
+| 1528 | 10863454065 | backward | desna |
+| 1718 | 11251644448 | backward | desna |
+| 1829 | 9848742297 | forward | leva |
+| 2028 | 29776759 | forward | leva |
+
+Možnosti (`docs/slike/realizem/krasnahorka-izogibalisca.webp`, s ≈ 552 in 1810; mere 2 in 3 so **predpostavke**): **1** brez, kot zdaj (cesta v igri je z 9,2 m že širša od enopasovne z izogibališčem); **2** dolžina 15 m, 2,5 m čez rob, klina 5 m; **3** dolžina 25 m, 3 m čez rob, klina 9 m. Možnosti 2 in 3 se vidita samo z začasnim stikalom `?izog=2` ali `?izog=3`; privzeto je 1. Spremeni se samo videz, oprijem ostane kot na bankini. Po odločitvi se stikalo odstrani.
 
 | Prej | Potem |
 |---|---|
