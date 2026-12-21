@@ -640,7 +640,7 @@
   "tests/espinazo.test.js": "4ba2ae4a3310574b",
   "tests/greatalpine.test.js": "93e4b6303773d1b8",
   "tests/haivan.test.js": "e5fe7490dd1c5f5b",
-  "tests/hotham.test.js": "9c35161f67af97c4",
+  "tests/hotham.test.js": "532d3a695dc55cf0",
   "tests/iroha.test.js": "b9f650777b47df1b",
   "tests/longford.test.js": "f69a4eb30e3a682a",
   "tests/longyearbyen.test.js": "610c15bd1d96396f",
@@ -966,6 +966,11 @@
    "datum": "2026-11-24",
    "proga": "longyearbyen",
    "razlog": "zbrisi progo norveska, proga je prevec ravna, ni na ledu ampak na asfaltu (tabla #382, komentar 7121179904, 24. 11. 2026)"
+  },
+  {
+   "datum": "2026-12-05",
+   "proga": "hotham",
+   "razlog": "uporabnik 5. 12. 2026 ob 1.47 na strani Odločitve računa partyslo (»Odločitve 5. 12.«, https://claude.ai/artifact/7xgmT7k8e3nkpDh9xrtXHK, dokument odgovori/trki-m1-1391-ok): »Ok: M1 v pregled in na main; dovolim seme Hotham 11 → 29« (vprašanje »Trki M1: ok za jedro trkov Realistično?«, PR #1391); spremenjeno je samo seme pregona v tests/hotham.test.js, proga in igra ostaneta nespremenjeni"
   }
  ]
 }
