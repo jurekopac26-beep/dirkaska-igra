@@ -8,11 +8,11 @@
      the stream w560265854 (waterway=stream, no width tagged) from some 65 m up the slope on the left, under the road at about 3873 m of
      the race, along the road's right side and down to the Paro Chhu: water 1.5 m wide (assumed) in a bed of grey gravel with stones,
      on the ground as it is. It is cut at the asphalt of the road and of the side road there (def.sideRoads 3), where it runs under them;
-     the bridge w615398503 (the road itself, bridge=yes, layer=1, about 24 m, no width, parapet nor material tagged): the stone edge of its
+     the bridge w615398503 (the road itself, bridge=yes, layer=1, about 24 m, no width, parapet nor material tagged): the stone parapet of its
      deck along the asphalt on both sides, from the stream's crossing to the bridge's end in OSM (the two are mapped some 10 m apart);
      left out across the side road's mouth.
-       a) the edge alone, 14 cm high (drawn: the verge past it can be driven on, so nothing stands there one would drive through),
-       b) a low stone parapet, 50 cm, c) the stream without the bridge's edge (World.isunaPotok.most, or ?isunaMost=b).
+       b) a low stone parapet, 50 cm (drawn, the user's choice of 21. 12. 2026; it has no collision, a car leaving the asphalt there drives through it),
+       a) the edge alone, 14 cm high, c) the stream without the bridge's edge (World.isunaPotok.most, or ?isunaMost=a).
    All of it is scenery: no def.riverBeds nor def.bridges, so the ground, the driving, the physics and the barriers are unchanged.
    Data: © OpenStreetMap contributors, ODbL 1.0 (README.md, »Zasluge«), 21. 12. 2026
    =================================================================================================================================== */
@@ -29,7 +29,7 @@
   const WATER = [0.1, 0.14, 0.135], FOAM = [0.32, 0.37, 0.36], GRAVEL = [0.27, 0.25, 0.21], STONE = [0.5, 0.49, 0.46], EDGE = [0.6, 0.58, 0.54];
   const KERB = { a: [0.14, 0.32], b: [0.5, 0.4] };   // the bridge's edge: its height and width (the water ends at its outer face)
   const q = typeof location !== 'undefined' && /[?&]isunaMost=([abc])/.exec(location.search);
-  const CO = World.isunaPotok = { most: q ? q[1] : 'a', stats: null };
+  const CO = World.isunaPotok = { most: q ? q[1] : 'b', stats: null };
 
   // OSM's few points as a stream runs: every corner cut twice (Chaikin), its ends kept
   const bends = (L) => { for (let t = 0; t < 2; t++) { const o = [L[0], L[1]];
