@@ -4,7 +4,7 @@
 # Both stay outside the repository. --vpisi writes the block CN_DATA into js/world-canaries.js and the rows `stranske` into
 # js/tracks/canaries.js. What it reads (names never):
 #   every way a car or a person uses (highway but the main road itself) within REACH of the track, cut there; a way of the map that
-#   goes on is drawn on until the haze hides it, so none stops half way;
+#   goes on is drawn on until it is out of view, so none stops half way;
 #   the pier, the beach, the village's green and its playing field, the cemetery.
 import json, math, os, re, sys, xml.etree.ElementTree as ET
 
@@ -12,7 +12,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.pat
 sys.path.insert(0, os.path.join(ROOT, 'tools', 'proga'))
 from lib import Geo
 G = Geo(13.905972, -61.0656946)   # the track's origin (its start line), as in its data: x east, z south, metres
-REACH = 210.0                     # (m from the centre line; the haze closes at about 200 m)
+REACH = 210.0                     # (m from the centre line; past it the forest and the slopes hide the ends from the chase camera)
 MOUTH = 30.0                      # a junction's first metres are World.cesta.stranske's (js/tracks/canaries.js), the ribbon takes over there
 # the map has no width tags here: the usual widths of the island's lanes (an assumption, docs/proge/canaries-raziskava.md)
 WIDTH = {'unclassified': 4.6, 'residential': 4.0, 'living_street': 3.6, 'service': 3.4, 'track': 3.0, 'footway': 1.8, 'path': 1.1}
@@ -80,7 +80,7 @@ def main():
                 j = i
                 while j + 1 < len(D) and ok[j + 1]: j += 1
                 if j > i:
-                    # the ends: 0 the way ends here in the map, 1 it joins another way, 2 it begins at the track, 3 cut in the haze
+                    # the ends: 0 the way ends here in the map, 1 it joins another way, 2 it begins at the track, 3 cut at the reach, out of view
                     def end(q, rf): return 3 if q else (2 if near(N[rf])[0] < 4 else 1) if rf in main_ else 1 if use[rf] > 1 else 0
                     e0, e1 = end(i > 0, R[0]), end(j < len(D) - 1, R[-1])
                     pts = [D[k] for k in range(i, j + 1) if idx[k] is not None or k in (i, j)]

@@ -352,8 +352,9 @@
   }
 
   /* ---- the roads beside the track and the bay's pier (OpenStreetMap: CN.ways, CN.pier; tools/canaries/build.py). Every road and path of the
-     map within the haze's reach, drawn as far as the haze hides it: [surface, width, end, end, x, z, ...]. A ribbon laid on the ground, mitred
-     in its bends, seven columns: soft ground, edge, wheel track, crown, wheel track, edge, soft ground. The surfaces: 0 worn patched asphalt, 1
+     map within 210 m of the track, cut only where the forest or the slope hides
+     the end from the chase camera: [surface, width, end, end, x, z, ...]. A ribbon laid on the ground, mitred in its bends,
+     seven columns: soft ground, edge, wheel track, crown, wheel track, edge, soft ground. The surfaces: 0 worn patched asphalt, 1
      concrete in slabs, 2 the island's red-brown earth with two wheel tracks and a grassy crown, 3 a trodden path, 4 the coast road past the
      track's ends (asphalt, its lines). A road that meets the track begins under World.cesta.stranske's strip (def.stranske). No lines on
      the lanes (the map tags none) ---- */
@@ -486,6 +487,9 @@
     }
     st.lanes = lanes(scen); pier(scen);
     roadside(scen, excluded || (() => false), onSide, verge);
+    // the view over the bay at the start: the haze thinner there (2.2 x the reach, about 500 m), so the sea below shows, and back to the
+    // track's own haze in the forest from ~330 m on, where the trees close the view (x, z of the camera; js/render.js, the fog)
+    out.fogAt = (x, z) => { const t = Math.min(1, Math.max(0, (Math.hypot(x + 65, z + 106) - 170) / 160)); return 2.2 - 1.2 * t * t * (3 - 2 * t); };
     out.canaries = st;   // (what was planted and built: the tests)
   };
 
