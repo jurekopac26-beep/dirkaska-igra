@@ -16,7 +16,7 @@
   if (typeof World === 'undefined' || !World.api) return;
   const API = World.api, lk = API.rbLook && API.rbLook.tuzla;
   if (!lk || !lk.extra || !lk.build) return;
-  const { GB, NRC, NRN, RB, box, clamp, nrFar, nrGCol, nrGH, nrGround, sstep } = API;
+  const { GB, NRC, NRN, RB, box, clamp, nrFar, nrGCol, nrGH, nrGround, nrNear, sstep } = API;
 
   // the mouths: d the tunnel's place along the lap (m after the start line), p the mouth, n the tunnel's axis out of it, r the service road
   // from the mouth on (OSM), up its rise, over the service road that passes over the cut behind the wall (metres from the start line, x east, z south)
@@ -147,21 +147,27 @@
         const r = road.row(pts, E.map(() => col), E.map((e) => [e / 4, on / 4])); if (last >= 0) road.link(last, r, 0, 4); last = r;
       }
     }
-    // the service road over it, as js/world-tuzla.js draws it (5 m of asphalt, 8 cm over the ground), only where the ground under it is cut and 6 m on
+    // the service road over it, as js/world-tuzla.js draws it (5 m of asphalt, 8 cm over the ground), only where the ground under it is cut and 6 m on;
+    // a piece none of whose rows js/world-tuzla.js draws (tzRoads: no road within 4 m past the barriers plus half its width) is left out: it
+    // would begin and end in the grass, the land over the cut is enough there
     const R = M.over, W = []; let al = 0;
     for (let k = 2; k < R.length; k += 2) {
       const dx = R[k] - R[k - 2], dz = R[k + 1] - R[k - 1], l = Math.hypot(dx, dz), n = Math.ceil(l / 2), ux = -dz / l, uz = dx / l;
       for (let q = k === 2 ? 0 : 1; q <= n; q++) {
         const x = R[k - 2] + dx * q / n, z = R[k - 1] + dz * q / n; if (q) al += l / n;
         if (Math.hypot(x - M.p[0], z - M.p[1]) > 34) { W.push(null); continue; }
+        const nn = nrNear(x, z), base = !(nn.i >= 0 && nn.dd < 6.5);
         const row = [-2.5, 0, 2.5].map((e) => { const px = x + ux * e, pz = z + uz * e; return [px, natH(px, pz) + 0.1, pz]; });
-        W.push({ row, al, cut: row.some((p) => p[1] - nrGround(p[0], p[2]) > 0.12) });
+        W.push({ row, al, base, cut: row.some((p) => p[1] - nrGround(p[0], p[2]) > 0.12) });
       }
     }
-    let prev = -1; W.forEach((w, k) => {
-      if (!w || !W.slice(Math.max(0, k - 3), k + 4).some((e) => e && e.cut)) { prev = -1; return; }
-      const r = road.row(w.row, [col, col, col], [-2.5, 0, 2.5].map((e) => [e / 4, w.al / 4])); if (prev >= 0) road.link(prev, r, 0, 2); prev = r;
-    });
+    const draw = W.map((w, k) => !!w && W.slice(Math.max(0, k - 3), k + 4).some((e) => e && e.cut));
+    for (let k = 0; k < W.length; k++) {
+      if (!draw[k]) continue;
+      let e = k; while (e + 1 < W.length && draw[e + 1]) e++;
+      if (W.slice(k, e + 1).some((w) => w.base)) { let prev = -1; for (let q = k; q <= e; q++) { const w = W[q], r = road.row(w.row, [col, col, col], [-2.5, 0, 2.5].map((c) => [c / 4, w.al / 4])); if (prev >= 0) road.link(prev, r, 0, 2); prev = r; } }
+      k = e;
+    }
   }
 
   function helipads(o) {
