@@ -139,11 +139,16 @@
     for (const [what, x, z, hd, sd, i] of marks) {
       const g = scen.get(x, z), y = G(x, z), c = Math.cos(hd), s = Math.sin(hd), nx = -s * sd, nz = c * sd;   // (nx, nz: the way from the road out to it)
       if (what === 'view') {   // a viewpoint: a paved terrace beside the road, a low whitewashed parapet with a basalt coping on its outer edge, two benches
-        const yy = T.hy[i] - 0.25;
+        const yy = T.hy[i] - 0.25, yt = yy + 0.08;   // (yt: the top of the paving)
+        // the paving (the user's decision of 21. 12. 2026: paved, as described, not grass): stone slabs from just past the road's barrier to the
+        // parapet, down into the ground where it falls away; for the look only, out of the cars' reach
+        for (let k = -3; k <= 3; k++) for (let q = 0; q < 2; q++) { const u = k * 1.6, v = q ? 2.4 : -1.6, px = x + c * u + nx * v, pz = z + s * u + nz * v, t = 0.97 + ((k + q) & 1) * 0.06;
+          const lo = Math.min(yy, G(px + nx * 2, pz + nz * 2), G(px - nx * 2, pz - nz * 2), G(px, pz)) - 0.35;
+          box(g, px, lo, pz, 1.6, yt - lo, 4, hd, stoneP, [0.5 * t, 0.485 * t, 0.455 * t]); }
         for (let k = -3; k <= 3; k++) { const u = k * 1.6, px = x + c * u + nx * 4.4, pz = z + s * u + nz * 4.4;
           box(g, px, Math.min(yy, G(px, pz)) - 0.6, pz, 1.7, yy - Math.min(yy, G(px, pz)) + 1.5, 0.4, hd, white, basalt); }
         for (const u of [-2.6, 2.6]) { const bx = x + c * u + nx * 2.6, bz = z + s * u + nz * 2.6;
-          box(g, bx, yy, bz, 1.7, 0.45, 0.45, hd, [0.5, 0.36, 0.22]); box(g, bx + nx * 0.22, yy + 0.45, bz + nz * 0.22, 1.7, 0.45, 0.07, hd, [0.5, 0.36, 0.22]); }
+          box(g, bx, yt, bz, 1.7, 0.45, 0.45, hd, [0.5, 0.36, 0.22]); box(g, bx + nx * 0.22, yt + 0.45, bz + nz * 0.22, 1.7, 0.45, 0.07, hd, [0.5, 0.36, 0.22]); }
         st.views++;
       } else if (what === 'shrine') {   // a wayside shrine: a small whitewashed pillar with a niche under a little tiled roof
         box(g, x, y - 0.3, z, 0.8, 1.9, 0.6, hd, white);
