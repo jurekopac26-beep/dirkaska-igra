@@ -291,6 +291,6 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 | 10.28 | #1569 | Dodelava: Sosnová, Češka (komentator `comm.introOne`, dež `rainP: 0.35`; `komentator/sosnova`) | biketraveler | Ready for review; merge `main` brez sporov, `stamp --check` OK. |
 | 10.27 | #1617 | Dodelava: Mombasa, Kenija (`mombasa-dodelava`): ulična fronta starega dela, svetilnik Ras Serani, imena po OSM. | biketraveler | Ready for review 9. 12.; prenesen popravek križišč iz #1339 (zaprt), golden po združitvi v Actions. |
 | 13. 12. | #1750 | Popravek rdečega `main` 38626f2: `memory3` poslušalci rastejo, `app` »no reload« (`claude/rdec-main-13-12`, O-12-1) | jure.kopac26 | osnutek; prvi v oknu 23.30, za njim #1643. |
-| 21. 12. | — | Dodelava: Mombasa, Kenija – mesto ob cesti čim bolj kot v resnici (`dodelava/mombasa-resnica`): stranske ceste in krožišči po OSM, pločniki, okna hiš | jure.kopac26 | v delu 21. 12.; osnutek PR, golden naredi `golden.yml`. |
+| 21. 12. | #1813 | Dodelava: Mombasa, Kenija – mesto ob cesti čim bolj kot v resnici (`dodelava/mombasa-resnica`): stranske ceste in krožišči po OSM, pločniki, okna hiš | jure.kopac26 | osnutek; `test:related` 25/25, čaka golden (`golden.yml`) in odločitev o pločniku A/B/C. |
 
 Zgodovina (vrstni red 4. in 7. 11., premiki 10. 11., stari prevzemi, odprti PR drugih računov): `docs/arhiv/vrsta-zgodovina.md`.
