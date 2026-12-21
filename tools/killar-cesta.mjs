@@ -94,7 +94,8 @@ for (let m = 0; m < M; m++) { const r = tt(B0, m); today[m] = r.time; if (m === 
 const SHOW = [4, 9, 7, 1, 0].filter(m => m < M);
 // ---- what the line's parts share: the quiet places, the draws, the bends, the drops, the relief across (as killarCross, at KT) ----
 const kH = T0.k, Q = [[0, S0 + 45], [T0.finishS - 20, T0.len], ...T0.cpS.map(c => [c - 8, c + 8]), ...(B0.def.bridges || []).map(([a, b]) => [S0 + a - 10, S0 + b + 10]),
-  ...[1150, 2642].map(d => [S0 + d - 22, S0 + d + 22])];   // (the passing places: js/world-killar.js def.pulls)
+  ...(B0.def.quiet || []).map(([a, b]) => [S0 + a, S0 + b]),   // (21. 12. 2026: the tight right-hander round the spur: on ruts and dips the lm car lost its grip there and went over the edge)
+  ...(B0.def.pulls || []).map(d => [S0 + d - 22, S0 + d + 22])];   // (the passing places: js/world-killar.js def.pulls)
 const rng = (s) => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const kRange = (a, b) => { let lo = 0, hi = 0; for (let j = idx(a); j <= idx(b); j++) { lo = Math.min(lo, kH[j]); hi = Math.max(hi, kH[j]); } return [lo, hi]; };
 const dropIn = (a, b, sd) => (B0.def.drops || []).some(([x, y, q]) => q === sd && b >= S0 + x && a <= S0 + y);
@@ -106,7 +107,7 @@ const reliefOf = (ruts) => (s, d) => { let y = 0, sl = 0;   // (the ruts, ridges
 // 2-3 % one way or the other, the steps between them smoothed over ~15 m: in a right-hander tighter than 150 m the right side lower
 // (banked into the bend), in such a left-hander the left; where a drop is on one side (within 20 m) the hill's side lower 2 of 3 (in a bend
 // into the hill always), toward the drop at most 1 % (0.5-0.9 %); none at the quiet places (on to the samples whose span reaches them, eased
-// in over 15 m) and from 20 m before to 40 m after a crest (eased over 15 m: the take-off and the landing on the road as it is). It never lifts the road (its
+// in over 15 m) and from 20 m before to 40 m after a crest (on to the samples too, eased over 15 m: the take-off and the landing on the road as it is). It never lifts the road (its
 // higher side at the road's height, the lower side down, closed by a bank at the edge): where it and the ruts add up to more than the
 // ruts' limits (15 % across, 0.36 m deep where the cars drive, below) or toward a drop's edge, within its last 1.8 m, to more than 0.9 %, less of
 // it there (the ruts stay). Every 10 m from the road's start, tenths of a percent at 1 (crestS: the crests, m along the road)
@@ -122,7 +123,7 @@ function camberFor(crestS, ruts) {
   }
   const box = (a, r) => { const o = new Float64Array(N); for (let i = 0; i < N; i++) { let t = 0; for (let d = -r; d <= r; d++) t += a[clamp(i + d, 0, N - 1)]; o[i] = t / (2 * r + 1); } return o; };
   const ease = (x) => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }, tilt = box(box(tl, 3), 3);
-  const zones = Q.map(([a, b]) => [a - CS, b + CS, 15, 15]).concat(crestS.map(c => [c - 20, c + 40, 15, 15]));
+  const zones = Q.map(([a, b]) => [a - CS, b + CS, 15, 15]).concat(crestS.map(c => [c - 20 - CS, c + 40 + CS, 15, 15]));
   for (let i = 0; i < N; i++) { const s = i * ds; let f = 1; for (const [a, b, ra, rb] of zones) f = Math.min(f, ease(s < a ? (a - s) / ra : s > b ? (s - b) / rb : 0));
     let c = tilt[i] * f; if (dropIn(s - 20, s + 20, -1)) c = Math.min(c, 0.009); if (dropIn(s - 20, s + 20, 1)) c = Math.max(c, -0.009); tilt[i] = c; }
   const camber = []; for (let k = 0; k < nC; k++) { const f = Math.min(N - 1, k * CS / ds), i = Math.min(N - 2, Math.floor(f)); camber.push(Math.round((tilt[i] + (tilt[i + 1] - tilt[i]) * (f - i)) / KT * 1000) || 0); }

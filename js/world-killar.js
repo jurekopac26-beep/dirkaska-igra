@@ -944,7 +944,7 @@
       const nm = (n) => T.names.find(q => q.n.startsWith(n));   // the place boards
       if (UNK) {   // Killar: the river's and the stream's boards, the road's (the next towns: Kishtwar), the warnings
         for (const [n, k, o] of [['Reka Chenab', 0, -30], ['Hangrung', 1, -60]]) { const q = nm(n); if (q) sign(sStart + q.d + o, 1, k, null, null, 3.2, 0.8, 2.7); }
-        sign(sStart + 60, 1, 7, null, null, 3.0, 0.75, 2.6); sign(sStart + 400, 1, 4, null, null, 3.0, 0.75, 2.6); sign(sStart + 1700, 1, 3, null, null, 3.0, 0.75, 2.6); sign(sStart + 2900, 1, 4, null, null, 3.0, 0.75, 2.6); sign(sStart + 3500, 1, 5, null, null, 3.0, 0.75, 2.6);
+        sign(sStart + 60, 1, 7, null, null, 3.0, 0.75, 2.6); sign(sStart + 400, 1, 4, null, null, 3.0, 0.75, 2.6); sign(sStart + 1700, 1, 3, null, null, 3.0, 0.75, 2.6); sign(sStart + 2953, 1, 4, null, null, 3.0, 0.75, 2.6); sign(sStart + 3553, 1, 5, null, null, 3.0, 0.75, 2.6);
       } else {
       for (const [n, k, o] of [['Soteska', 1, 20], ['Slap Bear', 0, -40], ['Alpine', 2, -50], ['Velik plaz', 5, -40]]) { const q = nm(n); if (q) sign(sStart + q.d + o, 1, k, null, null, 3.2, 0.8, 2.7); }
       sign(sStart + 60, 1, 7, null, null, 3.0, 0.75, 2.6); sign(sStart + 1500, 1, 4, null, null, 3.0, 0.75, 2.6); sign(sStart + 3800, 1, 4, null, null, 3.0, 0.75, 2.6);   // US 550 SOUTH, FALLING ROCK
@@ -1175,8 +1175,8 @@
           unBeast(scen.get(x, z), x, unGround(x, z) - 0.04, z, h, kind, sc, RA, male, RA() < 0.55); nBeast++; }
         exclPush(b.x, b.z, 9); out.marks['beast' + kind + '@' + sa] = [b.x, b.z]; };
       if (UNK) {   // Killar: bands of blue sheep (the bharal, built as the bighorn) on the rocky slopes, the villagers' goats
-        band(600, 950, 0, 5, 0.45, 1.0, null); band(2300, 2650, 0, 4, 0.45, 1.0, null); band(3600, 3900, 0, 5, 0.45, 1.0, null);
-        band(1300, 1600, 1, 6, 0.3, 1.2, null); band(3000, 3300, 1, 5, 0.3, 1.2, null);
+        band(600, 950, 0, 5, 0.45, 1.0, null); band(2300, 2650, 0, 4, 0.45, 1.0, null); band(3653, 3953, 0, 5, 0.45, 1.0, null);
+        band(1300, 1600, 1, 6, 0.3, 1.2, null); band(3053, 3353, 1, 5, 0.3, 1.2, null);
       } else {
       band(1350, 1700, 0, 5, 0.45, 1.0, null);   // bighorn sheep
       band(3150, 3500, 0, 6, 0.45, 1.0, null);
