@@ -604,6 +604,15 @@
     }
     return Q;
   }
+  // the outline a roof is laid over: the inner corners of small steps and notches (up to 1.6 m deep) left out, so it only grows and always covers the walls
+  function smooth(P) {
+    const Q = P.slice();
+    for (let i = 0; i < Q.length && Q.length > 4;) {
+      const n = Q.length, a = Q[(i + n - 1) % n], b = Q[i], c = Q[(i + 1) % n], l = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1, w = (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]);
+      if (w < 0 && -w / l < 1.6 && !Q.some(p => p !== a && p !== b && p !== c && inside([a, b, c], p[0], p[1]))) { Q.splice(i, 1); i = Math.max(0, i - 2); } else i++;
+    }
+    return clean(Q);
+  }
 
   World.ext = World.ext || {};
   World.ext.livornoOkolica = function (o) {
@@ -638,6 +647,7 @@
     }
     // the roof over an outline: sloping up from the eaves (0.35 m out) to a level top; flat with a parapet for the flats
     function roof(g, P, y, flats, rc, wall, k) {
+      if (!flats) P = smooth(P);
       const eave = flats ? P : inset(P, -0.35) || P; let top = null, d = 0;
       if (!flats) for (const t of [3, 2.2, 1.5, 1, 0.6]) if ((top = inset(eave, t))) { d = t; break; }
       if (flats) top = inset(P, 0.3);
