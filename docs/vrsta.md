@@ -7,7 +7,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
-| Montréal, Kanada: izletna cona, pregrade na več kot 3 m (odločitev `montreal-izletna` 14. 12., izbira 2; 87 % → 21 %) | jure.kopac26 | `pregled-proge/montreal` | #1373 | v delu 14. 12. (prej partyslo); koda, testi in slike gotovi, čaka CI, golden `world` in Združevanje |
+| Montréal, Kanada: izletna cona, pregrade na več kot 3 m (odločitev `montreal-izletna` 14. 12., izbira 2; 87 % → 21 %) | jure.kopac26 | `pregled-proge/montreal` | #1373 | Ready 21. 12. (`main` združen, povezani testi 21/21); čaka CI, golden `world` in Združevanje |
 | Popravek rdečega `main`: kit.test.js (medved), odsevnika iz `avti-realizem.js` (#1618) v četrtinah | biketraveler | `popravek-main-kit-medved` | #1795 | Ready 21. 12.: odsevnika na `bumperR`, kit in povezani zeleni |
 | Popravek `main`: zvok v dirki (telefon Android: brez zvoka na vseh progah, v garaži zvok dela; Koordinacija 20. 12.) | biketraveler | `popravek/zvok-main` | #1793 | osnutek 20. 12.: samozagon konteksta med dirko + utrditev odklepa; povezani 12/12, sound, zvok-dirka, menu-zvok zeleni |
 | Ngorongoro: optimizacija ngFar, prelet proge | biketraveler | `dodelava/ngorongoro` | #1245 | v delu 15. 12. (biketraveler): spoj svežega `main`, rdeči testi, nato Ready |
