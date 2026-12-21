@@ -67,7 +67,7 @@ Svet je bit za bitom enak (`world.test`: livorno, nring, pikes, hakone, lombok, 
 | hakone | 11,0 → 9,3 | 13,3 → 13,5 |
 | lombok | 12,2 → 8,0 | 14,2 → 14,6 |
 
-Znamenitost iz Blenderja (`js/znamenitost.js`), naložena med gradnjo, gre v svet šele po zadnjem kosu (`World.afterBuild`), na isto mesto med predmeti kot prej (isalo, hiva, luanda, eljem, mombasa, portobelo, isuna enako referenci).
+Znamenitost iz Blenderja (`js/znamenitost.js`), naložena med gradnjo, gre v svet šele po prvi narisani sliki sveta (`World.afterBuild`), na isto mesto med predmeti kot prej (isalo, hiva, luanda, eljem, mombasa, portobelo, isuna, cusco enako referenci).
 
 Najdaljši kos je zdaj sam graditelj sveta (EXT). Nadaljnje deljenje bi zahtevalo `yield` znotraj vsakega graditelja.
 
