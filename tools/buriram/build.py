@@ -81,14 +81,18 @@ DESC_EN = ('A circuit among the rice fields of north-east Thailand near Buriram:
            'season, green and golden rice fields with sugar palms, grandstands by the track and the pits (drive in and the mechanics fix your car).')
 
 # ---- the pits (Core.Track.pitAt): the lane on the left of the main straight (the outside: OSM's pit lane, ~12 m from the centre line, and
-# the pit building under the main grandstand there), from after the last corner to before Turn 1's brakes (the real lane leaves before Turn
-# 12 and comes back after Turn 1); the 13 crews' boxes in the middle of the pit building, the player's the 7th; the garages along the lane
-# (OSM: the main grandstand's building ~215 m, its front ~28 m from the centre line, and the building after it); the pit wall 2.5 m past
-# the road's edge ----
-PIT = [-15, -220, 150, -55]   # (the player's box: the 7th crew's, -60 .. -50 m: Core's crewBoxes, the box centres pitRow[0] + 5 + 10 k)
+# the pit building under the main grandstand there), all of it as the real lane runs (PIT_WAY, OSM; the user's choice, 21 Dec 2026): it leaves
+# ~195 m before Turn 12, runs round the outside of that corner (up to ~38 m from the centre line), by the garages and round the outside of
+# Turn 1, and comes back ~200 m after it; the lane lies 5 m behind the barrier (Core), so WALLS draws its way; the 13 crews' boxes in the middle of the pit building, the player's the 7th; the garages along the lane
+# (OSM: the main grandstand's building ~215 m, its front ~28 m from the centre line, and the building after it) ----
+PIT = [-15, -480, 482, -55, 40]   # (the player's box: the 7th crew's, -60 .. -50 m: Core's crewBoxes, the box centres pitRow[0] + 5 + 10 k)
+PIT_LANES = [45, 75]   # (OSM: the way in leaves the road's edge ~40 m before, the way out is back on it ~75 m after)
 PIT_ROW = [-120, 0]
 PIT_BOX = [-160, 120, -1]   # (the garages: World's RB_LOOK.buriram.pitBox; the crews' 13 open; the main grandstand behind and above them: World's brMain)
-WALLS = [[-220, 150, -1, 2.5]]   # the pit wall along the lane
+# the barrier between the circuit and the lane, each stretch easing into the next (the ease before its start; the last one's easing out after):
+# before Turn 12, out round it, the pit wall along the garages 2.5 m past the road's edge, out round Turn 1 (7 m of run-off there: the real lane
+# runs up to ~8 m nearer to the road at its apex; the game keeps the room for a car that runs wide), the way out
+WALLS = [[-480, -262, -1, 3.5, 30], [-262, -128, -1, 26, 50], [-128, 262, -1, 2.5, 100], [262, 446, -1, 7, 56], [446, 482, -1, 2.5, 74]]
 # the barriers moved out (def.wide) where OSM's grandstands stand back from the road: the roofed stand after Turn 1 (its front ~20 m from
 # the centre line), the bleachers before and after the hairpin and outside Turns 9-11 (behind them a grass verge out to the stands' fronts)
 WIDE = [[545, 770, -1, 5], [1110, 1230, -1, 12], [1610, 1700, -1, 14], [3495, 3525, -1, 12], [3785, 3950, -1, 14]]
@@ -189,7 +193,7 @@ COMM = {
 
 CROWN_D = 90   # the trees by the canopy height so far from the lap's centre line (m)
 # the way into the pits and out of them (OSM highway=raceway, way 677379784: from the last left, round outside Turn 12, by the garages and
-# out past Turn 1 onto the straight), [x, z, ...] from the finish line: drawn where it runs outside the game's barriers only
+# out past Turn 1 onto the straight), [x, z, ...] from the finish line: what PIT and WALLS follow (tests/buriram.test.js measures it)
 PIT_WAY = [252.6, -121.4, 261.1, -96.9, 267.5, -74.5, 269.5, -53.2, 284.3, 106.9, 282.7, 127.4, 275.9, 139.2, 266, 146.1, 251.2, 149.9, 242, 149.5, 196.4, 135.8, 186.9, 132.4, 178.6, 127.4, 166, 115.3, 116.6, 73.1, 91.9, 57.5, -252.7, -109, -259.8, -114.1, -264.6, -118.9, -269.3, -127.1, -271.8, -136.4, -272.1, -147.3, -269.7, -182, -266.2, -201.6, -261, -219, -223.7, -332.6, -197.5, -403.4]
 
 def scenery():
@@ -334,9 +338,10 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // the commentator's own lines for the race (game.js ownLine): the plateau of Isan, its rice fields round the circuit, flat and hot
     comm: %(comm)s,
     turns: %(turns)s,   // the apexes of Turns 1-12 (their number boards): the right at the end of the straight, the left kink, the hairpin, the left before the pond, the tight left, the long left by the pond, the right to the north, the right by the wetland, the long right, the left on the east side, the right kink, the tight right
-    pit: %(pit)s,   // pit lane on the left of the main straight: [centre offset to the right (negative: the left), from, to, the player's box] (metres from the finish line)
+    pit: %(pit)s,   // pit lane on the left of the main straight: [centre offset to the right (negative: the left), from, to, the player's box, the way in's length] (metres from the finish line): the real lane, round the outside of Turns 12 and 1
+    pitLanes: %(lanes)s,   // the deceleration and the acceleration lane beside the circuit (m)
     pitRow: %(row)s,   // the first and the last of the 13 crews' boxes (the garages: RB_LOOK.buriram.pitBox)
-    walls: %(walls)s,   // the pit wall 2.5 m past the road's edge along the lane
+    walls: %(walls)s,   // the barrier between the circuit and the pit lane (the lane 5 m behind it): before Turn 12, out round it, the pit wall by the garages, out round Turn 1, the way out
     wide: %(wide)s,   // the barriers back behind wide verges by the grandstands: after Turn 1, before and after the hairpin, outside Turns 9-11
     // grandstands [from, to, side (-1 left, 1 right), rows, roof, sections, orange, name, front (m from the centre line, OSM)]: the roofed stand after Turn 1, the bleachers before and after the hairpin and outside Turns 9-11 (the main grandstand over the pits: World's own)
     stands: %(stands)s,
@@ -352,7 +357,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
 })();
 ''' % dict(km='%.2f' % (LEN / 1000), brh=brh, h0='%.1f' % H0, hmin='%.0f' % H.min(), hmax='%.0f' % H.max(), desc=json.dumps(DESC, ensure_ascii=False),
            desc_en=json.dumps(DESC_EN, ensure_ascii=False), real=REAL_KM, names='\n'.join(names), comm=json.dumps(COMM, ensure_ascii=False), turns=turns,
-           pit=json.dumps(PIT), row=json.dumps(PIT_ROW), walls=json.dumps(WALLS), wide=json.dumps(WIDE), stands=js(STANDS).replace(',', ', '), drs=json.dumps(DRS),
+           pit=json.dumps(PIT), row=json.dumps(PIT_ROW), lanes=json.dumps(PIT_LANES), walls=json.dumps(WALLS), wide=json.dumps(WIDE), stands=js(STANDS).replace(',', ', '), drs=json.dumps(DRS),
            sectors=json.dumps(SECTORS), dem=js(D), lc=js(LC), sk=js(SK), far=js(FAR), pts=pts)
     path = os.path.join(ROOT, 'js', 'tracks', 'buriram.js')
     # (def.stranske, the roads that meet the track: tools/cesta/izvoz.py wrote them into the file: kept)
