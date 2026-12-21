@@ -7,7 +7,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
-| Katu-Jaryk: popravki realizma (izogibališča, 6 stranskih cest, vrata kampa, tuš) | biketraveler | `realizem-popravek/katu` | brez PR: nad 100 odprtih | slike ok za `main` (uporabnik 21. 12., prek Koordinacije); čaka `golden.yml` in Združevanje. **Pred združitvijo**: ista izogibališča in del poti riše tudi #1824 (obdrži se en izris), ista vrstica `SB.emit` je v #1435. |
+| Katu-Jaryk: popravki realizma (vrata kampa, tuš, tekstura makadama na 4 priključkih) | biketraveler | `realizem-popravek/katu` | brez PR: nad 100 odprtih | 21. 12.: izogibališča in 6 stranskih cest umaknjeni (ostanejo iz #1824, odločitev uporabnika); povezani testi 23/23. Čaka združitev #1824, nato Združevanje; ista vrstica `SB.emit` je v #1435. |
 | Popravek rdečega `main`: kit.test.js (medved), odsevnika iz `avti-realizem.js` (#1618) v četrtinah | biketraveler | `popravek-main-kit-medved` | #1795 | Ready 21. 12.: odsevnika na `bumperR`, kit in povezani zeleni |
 | Popravek `main`: zvok v dirki (telefon Android: brez zvoka na vseh progah, v garaži zvok dela; Koordinacija 20. 12.) | biketraveler | `popravek/zvok-main` | #1793 | osnutek 20. 12.: samozagon konteksta med dirko + utrditev odklepa; povezani 12/12, sound, zvok-dirka, menu-zvok zeleni |
 | Ngorongoro: optimizacija ngFar, prelet proge | biketraveler | `dodelava/ngorongoro` | #1245 | v delu 15. 12. (biketraveler): spoj svežega `main`, rdeči testi, nato Ready |
