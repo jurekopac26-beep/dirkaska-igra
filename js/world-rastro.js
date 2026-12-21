@@ -372,7 +372,13 @@
        over the hairpins, the car park; the road closed farther on ---- */
     {
       arch(sFin, 1, [0.95, 0.95, 0.95], [0.1, 0.1, 0.12]);
-      const sdP = padF.sd, [sx, sz, si] = onSide(sFin + 18, sdP, 3.2), sy = caGround(sx, sz), gs = scen.get(sx, sz), tl = 0.9, W2 = 7, H2 = W2 / 8;   // the viewpoint's sign: a board on posts leaning back
+      // the viewpoint's sign (a board on posts leaning back): on the side the map has the viewpoint on (def.mirante), at the first place past the
+      // line where the whole board stands clear of the map's side roads (SC.krogi) and street lamps; without a free place where it stood before
+      const sdP = padF.sd, iF = T.idx(sFin), sdM = mir ? ((mir.x - T.px[iF]) * T.nx[iF] + (mir.z - T.pz[iF]) * T.nz[iF] > 0 ? 1 : -1) : sdP;
+      const sgFree = ([x, z, i]) => [-2.9, 0, 2.9].every(o => { const qx = x + T.nx[i] * o, qz = z + T.nz[i] * o;
+        return !(SC && SC.krogi.some(k => Math.hypot(qx - k[0], qz - k[1]) < k[2] + 1)) && !(def.svetilke || []).some(l => Math.hypot(qx - l[0], qz - l[1]) < 4); });
+      let sg = null; for (const sd of [sdM, -sdM]) for (const o of [18, 24, 30, 36, 42, 12]) { if (sg) break; const q = onSide(sFin + o, sd, 3.2); if (sgFree(q)) sg = q; }
+      const [sx, sz, si] = sg || onSide(sFin + 18, sdP, 3.2), sy = caGround(sx, sz), gs = scen.get(sx, sz), tl = 0.9, W2 = 7, H2 = W2 / 8;
       for (const o of [-2.9, 2.9]) { const px = sx + T.nx[si] * o, pz = sz + T.nz[si] * o; box(gs, px, sy, pz, 0.26, 1.3, 0.26, T.hd[si], [0.36, 0.24, 0.14]); box(gs, px + T.tx[si] * H2 * Math.sin(tl), sy, pz + T.tz[si] * H2 * Math.sin(tl), 0.26, 1.25 + H2 * Math.cos(tl), 0.26, T.hd[si], [0.36, 0.24, 0.14]); }
       box(gs, sx + T.tx[si] * 0.35, sy - 0.3, sz + T.tz[si] * 0.35, 1.5, 0.65, W2 + 1.1, T.hd[si], [0.42, 0.36, 0.32], [0.5, 0.44, 0.38]);
       { const [v0, v1] = row(6); bannerQ(sx, sy + 1.2, sz, T.tx[si], T.tz[si], W2, H2, v0, v1, 0, 1, null, tl); }

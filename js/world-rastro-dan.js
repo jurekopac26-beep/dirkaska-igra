@@ -115,7 +115,9 @@
     {
       const s1 = sFin, sd = calmer(s1 + 8, Math.min(sMax, s1 + 50), 6);
       for (const side of [-1, 1]) front(s1 - 72, s1 + 16, side, 1.5);
-      const b = pt(s1 + 2, sd, 1.1); if (ok(b, 0.5)) crowdPut(CR, b.x, b.y, b.z, -b.ox * 0.6 - b.tx * 0.8, -b.oz * 0.6 - b.tz * 0.8, { col: VEST, staff: true, pose: 5 }, 1);
+      // (the flag marshal: at the line, back along the road where a side road of the map leaves there, K.excl's sc circles: at least 2.5 m off their rim)
+      const offRoad = (p) => !K.excl.some(e => e.sc && (p.x - e.x) ** 2 + (p.z - e.z) ** 2 < (e.r + 2.5) ** 2);
+      const b = [2, -2, -6, -10, -14].map(d => pt(s1 + d, sd, 1.1)).find(p => ok(p, 0.5) && offRoad(p)) || pt(s1 + 2, sd, 1.1); if (ok(b, 0.5)) crowdPut(CR, b.x, b.y, b.z, -b.ox * 0.6 - b.tx * 0.8, -b.oz * 0.6 - b.tz * 0.8, { col: VEST, staff: true, pose: 5 }, 1);
       if (opt !== 'C') { vehicles(Math.min(sMax, s1 + 20), sd, 4.5, [ambulance, fire]);
         const p = spot(s1 - 40, s1 - 10, -sd, [6.5, 8.5, 10.5], 2.3, 3.5, 0.8); if (p) canopy(p); }
       for (let k = 0; k < 4; k++) marshal(pt(Math.min(sMax, s1 + 12 + k * 2), k % 2 ? -sd : sd, 1.3));
