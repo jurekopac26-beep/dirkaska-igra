@@ -52,7 +52,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Promet Podsaharska Afrika (12 vozil, zasluge v README) | partyslo | `promet/regija-afr` | #1411 | vse v zbirni #1649; od 9. 12. |
 | Buriram: dan dirke (UKAZ 15.55, `js/world-buriram-dan.js`) v PR partyslo | jure.kopac26 | `dodelava/buriram` | #1630 | privzeto B (srednje) po Matejevi odločitvi 9. 12. ob 17.35; čaka CI in Združevanje |
 | Tapini: dan dirke, svoj graditelj `js/world-tapini-dan.js` (UKAZ 15.55) | jure.kopac26 | `podaljsava/tapini` | #1691 | narejeno 9. 12.; kartica `tapini-dan-dirke` (A/B/C) čaka »ok« |
-| Kanaba: čim bolj kot v resnici (poti OSM enkrat, krajevna tabla) | jure.kopac26 | `dodelava/kanaba-resnica` | – | v delu 21. 12.; samo deli, ki jih #1534, #1540, #1647 in #788 ne spreminjajo |
+| Kanaba: čim bolj kot v resnici (poti OSM enkrat, krajevna tabla) | jure.kopac26 | `dodelava/kanaba-resnica` | #1820 | v delu 21. 12.; samo deli, ki jih #1534, #1540, #1647 in #788 ne spreminjajo |
 | Santo Antão, Zelenortski otoki: dan dirke (#1627) | croatiadata | `dodelava/santoantao-dan-dirke` | #1718 | Ready 9. 12. (C); združi po #1637 |
 | Dokumenti: pregled cilja 70 prog | jure.kopac26 | docs/cilj-70-prog | #1543 | od 9. 12. |
 | Buriram: zvok po kraju (14,96° s. š., 165 m), P1005; ostalo merilo v #1630 | biketraveler | `dodelava/buriram-merilo` | #1724 | v delu 9. 12. |
