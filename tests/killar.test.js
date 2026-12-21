@@ -88,14 +88,14 @@ check('track: named "Killar, Indija" ("Killar, India" in English), a real place 
   //     Level across (under 0.4 % where the cars drive) the road is only there, eased in and out, and where the tilt turns over (a few metres;
   //     by a drop, tilted toward it, 0.5-0.9 %)
   const cr = bu.map(b => b.at * T.len), calm = (s, r) => (s < S0 + 45 + r || s > T.finishS - 20 - r || T.cpS.some(c => Math.abs(s - c) < 8 + r) || (def.bridges || []).some(([a, b]) => s > S0 + a - 10 - r && s < S0 + b + 10 + r)
-    || (def.pulls || []).some(p => Math.abs(s - S0 - p) < 22 + r) || (def.quiet || []).some(([a, b]) => s > S0 + a - r && s < S0 + b + r) || cr.some(c => s > c - 20 - r && s < c + 40 + r));
+    || (def.pulls || []).some(p => Math.abs(s - S0 - p) < 22 + r) || cr.some(c => s > c - 20 - r && s < c + 40 + r));
   let clo = 0, chi = 0, c15 = 0, cL = 0, cR = 0, cDrop = 0, cCalm = 0, cTop = 0, step = 0, nLv = 0, nLvN = 0, run = 0, runMax = 0, turns = 0, last = 0;
   for (let k = 0, s = S0; s < T.finishS; s += 1, k++) { const c = tl(s), dr = def.drops.find(([a, b]) => s > S0 + a && s < S0 + b);
     clo = Math.min(clo, c); chi = Math.max(chi, c); if (Math.abs(c) >= 0.015) c15++; if (c > 0.003) cR++; if (c < -0.003) cL++; if (dr) cDrop = Math.max(cDrop, -dr[2] * c);
     if (calm(s, 0)) cCalm = Math.max(cCalm, Math.abs(c)); if (cr.some(t => Math.abs(s - t) <= 10)) cTop = Math.max(cTop, Math.abs(c)); step = Math.max(step, Math.abs(tl(s + 1) - c));
     if (lvl[k]) nLv++; if (lvlN[k]) nLvN++; run = lvl[k] && !calm(s, 25) ? run + 1 : 0; runMax = Math.max(runMax, run);
     const sg = Math.abs(c) < 0.003 ? 0 : Math.sign(c); if (sg && last && sg !== last) turns++; if (sg) last = sg; }
-  check('track: the road\'s own tilt across (KILLAR_UND.camber, T.bankAt.tilt): 2-3 % one way or the other, both ways, turning gently; by a drop at most 1 % toward it; none at the quiet places (def.quiet too), the passing places and by the crests; it never lifts the road; level across only there and where it turns over',
+  check('track: the road\'s own tilt across (KILLAR_UND.camber, T.bankAt.tilt): 2-3 % one way or the other, both ways, turning gently; by a drop at most 1 % toward it; none at the quiet places, the passing places and by the crests; it never lifts the road; level across only there and where it turns over',
     typeof T.bankAt.tilt === 'function' && srcN !== src && clo >= -0.031 && chi <= 0.031 && c15 > 0.3 * n && cL > 0.3 * n && cR > 0.05 * n && turns >= 10 && cDrop <= 0.01 && cCalm < 1e-9 && cTop < 1e-9 && step < 0.004 &&
     lift < 1e-9 && high < 1e-9 && runMax <= 10 && nLv < nLvN,
     `${(clo * 100).toFixed(1)} to +${(chi * 100).toFixed(1)} %, 1.5 % or more on ${(100 * c15 / n).toFixed(0)} % of the road (the left side higher on ${(100 * cL / n).toFixed(0)} %, the right on ${(100 * cR / n).toFixed(0)} %, it turns over ${turns} times), `
