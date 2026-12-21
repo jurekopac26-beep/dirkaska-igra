@@ -2,7 +2,8 @@
    WORLD — Izoard, France: the furniture along the D902 under the col (docs/proge/izoard.md, »Oprema ob cesti«), on top of the shared world of
    the passes (js/world-prelaz.js, PL_LOOK.izoard; its hooks pre and extra wrapped). Places from OpenStreetMap (ODbL 1.0, read 22. 11. 2026);
    all generic: no names, letters or signs on the plates and the board. At the col: the rack the bicycles hang on
-   by the saddle, the walkers' guideposts and the board, the wooden benches and the picnic tables in the larch wood, the small mast on the slope.
+   by the saddle, the walkers' guideposts and the board, the wooden benches and the picnic tables in the larch wood, the small mast on the slope, and the
+   asphalt paths with their two flights of steps up to the col's obelisk (read 21. 12. 2026).
    Graphics only, into the scenery's chunks (no new draw calls); the driving, physics and def.hills untouched. The game's road and its barriers
    are wider than the real road: what OpenStreetMap puts inside them is moved out past the barrier (docs/proge/izoard.md, Približki).
    ========================================================================= */
@@ -31,6 +32,17 @@
   ];
   const CLEAR = { table: 1.8, post: 0.9, mast: 1.5, bench: 1.2, rack: 1.0, board: 1.2 };   // past the barrier (m)
   const ROOM = { table: 2.6, post: 1.2, mast: 2.0, bench: 1.6, rack: 3.2, board: 1.6 };    // the trees and the houses kept off (m)
+
+  // the paths to the obelisk (surface=asphalt) and the two flights of steps (step_count=8, handrail=no, up towards the obelisk; paving stones);
+  // the widths are not in the map: 1.5 m. The game's ground (Copernicus DEM, ~30 m) rises only ~0.2 m over a flight: the treads follow it, low
+  const PATHS = [
+    [[1010.8, 1908.7], [1021.8, 1909.7], [1030.6, 1907.4], [1034.8, 1906.9]],   // w1332426573
+    [[1031.7, 1899.0], [1030.6, 1907.4], [1029.6, 1915.3], [1028.7, 1922.7]],   // w1332426568
+    [[1021.8, 1909.7], [1029.6, 1915.3], [1033.7, 1916.8]],                     // w1332426571
+    [[1036.1, 1916.9], [1043.9, 1917.4]],                                       // w1332426569
+  ];
+  const STEPS = [[[1034.8, 1906.9], [1037.6, 1907.2]], [[1033.7, 1916.8], [1036.1, 1916.9]]];   // w1332426572, w1332426570
+  const PATH_W = 1.5, ASPH = [0.45, 0.45, 0.46], TREAD = [[0.7, 0.67, 0.62], [0.6, 0.57, 0.52]];
 
   const WOOD = [0.56, 0.43, 0.29], WOOD_T = [0.63, 0.5, 0.34], WOOD_D = [0.42, 0.32, 0.22], PLATE = [0.74, 0.63, 0.45], PANEL = [0.8, 0.77, 0.68];
   const STEEL = [0.62, 0.64, 0.67], MAST = [0.7, 0.71, 0.72], ANT = [0.86, 0.86, 0.84], TYRE = [0.17, 0.17, 0.18], SADDLE = [0.22, 0.22, 0.23];
@@ -66,15 +78,34 @@
     if (!T) T = API.T; if (!T) return r;
     placed = place(o.blds);
     for (const p of placed) o.exclPush(p.x, p.z, ROOM[p.k]);
+    for (const l of PATHS.concat(STEPS)) along(l, 1.5, (x, z) => { if (clearOf(x, z)) o.exclPush(x, z, 1.3); });
     return r;
   };
   LK.extra = function (o) {
     const r = base ? base.call(this, o) : undefined;
     if (!T) T = API.T; if (!T) return r;
-    const st = lay(o, placed || place(null));
+    const st = lay(o, placed || place(null)); obeliskPaths(o, st);
     if (o.out) { if (o.out.izoard) o.out.izoard.roadside = st; else o.out.izoardRoadside = st; }
     return r;
   };
+
+  // points along a polyline every `step` metres at most: f(x, z, the direction's unit vector)
+  function along(l, step, f) {
+    for (let k = 1; k < l.length; k++) { const [x0, z0] = l[k - 1], [x1, z1] = l[k], L = Math.hypot(x1 - x0, z1 - z0), n = Math.ceil(L / step);
+      for (let j = k > 1 ? 1 : 0; j <= n; j++) f(x0 + (x1 - x0) * j / n, z0 + (z1 - z0) * j / n, (x1 - x0) / L, (z1 - z0) / L); }
+  }
+  const clearOf = (x, z) => { const n = near(x, z); return !n || Math.abs(n.lat) > bar(n.i, n.sd) + 0.4; };   // (past the game's barrier)
+  function obeliskPaths({ scen }, st) {
+    const h = PATH_W / 2; st.paths = 0; st.steps = 0;
+    for (const l of PATHS) { let q = null;
+      along(l, 0.8, (x, z, ux, uz) => { const e = [-h, 0, h].map((v) => { const px = x - uz * v, pz = z + ux * v; return [px, caGround(px, pz) + 0.05, pz]; });
+        const ok = clearOf(x, z);
+        if (ok && q) { const g = scen.get(x, z); for (const a of [0, 1]) g.quadUp(q[a], q[a + 1], e[a + 1], e[a], [ASPH, ASPH, ASPH, ASPH]); st.paths++; }
+        q = ok ? e : null; }); }
+    for (const [[x0, z0], [x1, z1]] of STEPS) { const L = Math.hypot(x1 - x0, z1 - z0), a = Math.atan2(z1 - z0, x1 - x0), y0 = caGround(x0, z0) + 0.05, y1 = caGround(x1, z1) + 0.1;
+      for (let j = 0; j < 8; j++) { const f = (j + 0.5) / 8, x = x0 + (x1 - x0) * f, z = z0 + (z1 - z0) * f, top = Math.max(y0 + (y1 - y0) * (j + 1) / 8, caGround(x, z) + 0.04);
+        box(scen.get(x, z), x, top - 0.4, z, L / 8, 0.4, PATH_W, a, TREAD[1], TREAD[j & 1]); st.steps++; } }
+  }
 
   function lay({ scen }, list) {
     const st = { table: 0, post: 0, mast: 0, bench: 0, rack: 0, board: 0, bikes: 0 };

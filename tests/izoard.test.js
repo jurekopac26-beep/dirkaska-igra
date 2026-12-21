@@ -165,6 +165,11 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
     SC.length > 300 && SC.every(c => c[2] >= 1 && c[2] <= 3) && q.every(o => Math.abs(o.d) < 75 && o.s - T.startS > 3500) && NE.length >= 40 && NE.every(n => n.length === 4 && n[2] >= 5 && n[2] <= 20)
       && /js\/world-izoard\.js/.test(rd('index.html')) && /js\/sfx-izoard\.js/.test(rd('index.html')),
     `${SC.length} cells from ${Math.round(Math.min(...q.map(o => o.s - T.startS)))} m, farthest ${Math.max(...q.map(o => Math.abs(o.d))).toFixed(0)} m; ${NE.length} needles`);
+  // the markings as OpenStreetMap has them (docs/proge/izoard.md, »Talne črte in poti na prelazu«); the furniture drawn by one file only
+  const pl = rd('js/world-prelaz.js'), look = pl.slice(pl.indexOf('\n    izoard: {'), pl.indexOf('\n    izoard: {') + 4000), cyc = /cycle: \[\[(-?\d+), (\d+), (-?1),/.exec(look), nc = /noCentre: (\d+)/.exec(look);
+  const r12 = rd('js/world-realizem12.js'), iz = r12.slice(r12.indexOf('\n    izoard: {'), r12.indexOf('\n  };', r12.indexOf('\n    izoard: {')));
+  check('markings: no centre line before the col, the cycle lane\'s line on the right (uphill) as far as the second bridge; the roadside furniture not drawn twice',
+    nc && +nc[1] === 4906 && cyc && +cyc[2] === 3572 && +cyc[3] === 1 && +nc[1] < T.finishS - T.startS && /walls: \[/.test(iz) && !/\bpts:/.test(iz), `centre line from ${nc && nc[1]} m, cycle lane to ${cyc && cyc[2]} m`);
 }
 
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
