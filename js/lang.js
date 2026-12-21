@@ -506,7 +506,7 @@
     ...P('canaries'),
     ...P('savusavu'),
     ...P('vaoala'),
-    'Ravnina proti obokom': 'Plain to the Arches', 'Zid arheološkega območja': 'Old Site Wall', 'Ostri levi za areno': 'Tight Left Behind the Arena', 'Levi v mesto': 'Left into Town', 'Glavno križišče': 'Main Crossroads', 'Ostri ovinek': 'Tight Bend', 'Dolgi vsek': 'Long Rock Cut', 'Dolina Hangrung Nale': 'Hangrung Nala Valley', 'Gozd pod robom': 'Forest below the Rim', 'Vznožje stene': 'Foot of the Wall',   // (zbirka: nazivi Giza, Killar, Ngorongoro po spojitvi z main)
+    'Ravnina proti obokom': 'Plain to the Arches', 'Zid arheološkega območja': 'Old Site Wall', 'Ostri levi za areno': 'Tight Left Behind the Arena', 'Levi v mesto': 'Left into Town', 'Glavno križišče': 'Main Crossroads', 'Ostri ovinek': 'Tight Bend', 'Dolgi vsek': 'Long Rock Cut', 'Dolina Hangrung Nale': 'Hangrung Nala Valley',   // (zbirka: nazivi Giza, Killar po spojitvi z main)
     'Serpentine': 'Switchbacks', 'Žičnica': 'Chairlift', 'Do žičnice': 'To the chairlift',   // (Mount Baldy: the hairpins and the chairlift at the top on the HUD, the results of an escape)
     'Ronski ledenik': 'Rhône Glacier', 'Pod prelazom Furka': 'Below the Furka Pass', 'Na vrh': 'To the top',   // (Furka, frozen: the HUD, the results of an escape)
     'Pogled na Gletsch': 'View of Gletsch', 'Ledeniško jezero': 'Glacier lake', 'Galenstock': 'Galenstock', 'Furkastock': 'Furkastock',   // (Furka, frozen)
