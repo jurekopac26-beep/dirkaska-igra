@@ -7914,7 +7914,7 @@ const Core = (function () {
       // last one it could make a rival comes in when that costs it no extra stop (0 to 1.5: the stops spread over the laps)
       if (opts.fuel && track.def.pit && !track.open && !this.timeTrial) {
         this.fuelLaps = opts.fuelTank > 0 ? opts.fuelTank * this.laps : 1.3 * (track.def.laps || 3);   // (opts.fuelTank: the tank as a share of this race, career: 0.6, one stop a race)
-        this.fuelRate = 1 / (this.fuelLaps * track.len / 38); this.fuelDnf = !!opts.fuelDnf;
+        this.fuelRate = opts.fuelTank > 0 ? 1 / (this.fuelLaps * track.len / 38) : 1 / (1.3 * track.len * (track.def.laps || 3) / 38); this.fuelDnf = !!opts.fuelDnf;
         this.cars.forEach((c, i) => { c.fuel = 1; c.tankKg = fuelTank(c.m); c.fuelKg = c.tankKg; c.fuelD = 0; c.fuelPm = this.fuelRate / 38; c.fuelK = (i % 4) * 0.5; });
       }
       // strategies (opts.strat, the game's long and endurance races: STRAT): with tyres and compounds on a circuit with pits, two laps or more
