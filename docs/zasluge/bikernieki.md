@@ -3,3 +3,4 @@
 - Višine in teren Biķerniekov: Copernicus DEM GLO-30 (prek [Copernicus DEM na AWS](https://registry.opendata.aws/copernicus-dem/)): produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
 - Raba tal Biķerniekov: © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium, licenca [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - Gozd in višine pod krošnjami na progi Biķernieki: High Resolution Canopy Height Maps (Meta in World Resources Institute, 2024), licenca [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- Območje Natura 2000 »Linezers« (LV0525200) v raziskavi proge Biķernieki: EEA EUNIS ([eunis.eea.europa.eu](https://eunis.eea.europa.eu/sites/LV0525200)), ponovna uporaba po pogojih EEA (CC BY 4.0).
