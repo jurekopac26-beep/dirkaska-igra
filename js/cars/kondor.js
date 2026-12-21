@@ -37,7 +37,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // wide mouth; the indicators beside it, ahead of the front wheels, on the tail's face and the mirrors; the rally lamps
       aero: { xf: 2.38, xr: -2.4, w: 0.78, yf: 0.23, yr: 0.3, sill: [-1.12, 0.87], ws: 0.98, ys: 0.28, exh: [0.5, 0.045] },
       hauba: { x0: 0.98, x1: 1.92, w: 0.8, bulge: 0.8, cells: 3 },
-      maska: { x: 2.383, y0: 0.38, lean: 0, yc: 0.38, w: 1.1, h: 0.22, part: 'bumperF' },
+      maska: { x: 2.383, y0: 0.38, lean: 0, yc: 0.38, w: 1.1, h: 0.22, comb: 1.4, part: 'bumperF' },
       zmigavci: { front: { x: 2.383, y: 0.47, z: 0.68, w: 0.14, h: 0.03, part: 'bumperF' }, side: { x: 1.85, y: 0.62, z: 0.99, hosts: ['fenderL', 'fenderR'] },
         rear: { x: -2.402, y: 0.5, z: 0.68, part: 'bumperR' }, mirror: { x: 0.7555, y: 0.92, z: 0.99, w: 0.11, parts: ['mirrorL', 'mirrorR'] } },
       relijske_luci: { bumper: [2.385, 0.38, 0.3], nose: [2.364, 0.64], intake: [2.385, 0.38, 1.1, 0.22], roof: [0.14, 0.6], pod: [2.36, 0.64, 0.86, 0.62], part: 'bumperF' },
@@ -61,7 +61,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // (js/deli/barve.js) the paint, the stripes and the stickers (bonnet, roof, tail deck, the sides beside the start number), the sun strip, the filler
       barva: {}, zatemnitev: {}, luc_pod_avtom: {}, gume: {},
       crte: { z: [0.29, 0.47], x: [[-2.16, -1.88], [-0.82, 0.14], [0.96, 2.22]] },
-      nalepke: { side: [[-0.8, 0.5], [1.72, 1.94], [-2.25, -1.98]], y: [0.46, 0.76], hood: { x: [1.0, 1.9], z: [0.31, 0.6] }, roof: { x: [-0.8, -0.27] } },
+      nalepke: { side: [[-0.2, 0.5], [1.72, 1.94], [-2.25, -1.98]], y: [0.46, 0.72], hood: { x: [1.0, 1.9], z: [0.31, 0.6] }, roof: { x: [-0.8, -0.27] } },
       soncni_pas: { x: [0.2, 0.32] }, zamasek: { x: -1.3, y: 0.8, z: 0.976, r: 0.045 },
       celjusti: { r: [0.075, 0.15], a: [70, 125] },
       // (js/deli/skriti.js) on the engine's block (the air filter, the turbo, the chip), on the boot's floor (the battery), at the wheels
