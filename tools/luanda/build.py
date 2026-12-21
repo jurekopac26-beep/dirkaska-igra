@@ -9,6 +9,7 @@ from scipy import ndimage
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
 J = json.load(open(os.path.join(HERE, 'luanda.json')))
+DEC = json.load(open(os.path.join(HERE, 'osm-dec.json')))   # (fresher OSM data, 21. 12. 2026: the crossings and lights on the lap's ways, the car parks)
 STEP = J['step']; LINE = np.array(J['line']).reshape(-1, 2); H = np.array(J['h']); L = J['length']; NP = len(LINE)
 
 def sidx(s): return max(0, min(NP - 1, int(round(s / STEP))))   # (an open road: no wrap)
@@ -165,7 +166,7 @@ HEAD = """/* Luanda (theme 'luanda'): the scenery data for js/world-luanda.js (m
    (0 unknown), kind: 0 house, 1 church, 2 tower, 3 castle, 4 shed, 5 commercial, 6 public, 7 greenhouse, 8 ruin, 9 flats]; walls [0 wall,
    1 retaining, 2 hedge, 3 fence, 4 guard rail, [x, z, ...]]; coast (the land on the left of each line); cliffs (the lower side on the right);
    rail [bridge, tunnel, [x, z, ...]]; marks [label, kind, s, d, outline]; trees [x, z, kind]; bridges [s0, s1] (the road on a bridge);
-   onRoad [s, kind, x]: OSM's nodes on the lap's own ways (kind 0 a marked pedestrian crossing, x 1 on a primary or secondary road; 1 a stop
+   onRoad [d after the start, kind, x]: OSM's nodes on the lap's own ways (kind 0 a marked pedestrian crossing, x 1 on a primary or secondary road; 1 a stop
    sign, 2 a give-way sign, x the lane the line lies across: 1 the lap's own, -1 the oncoming one). Data: © OpenStreetMap contributors (ODbL 1.0: the
    derived data here under the ODbL 1.0); Copernicus DEM GLO-30 (produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence
    and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved); ESA WorldCover 2021 (CC BY 4.0); Meta and
@@ -173,18 +174,68 @@ HEAD = """/* Luanda (theme 'luanda'): the scenery data for js/world-luanda.js (m
 var LU_DATA = """
 
 def on_road():
-    """the markings across the road, from OSM's nodes on the lap's own ways (J['onRoad']): [s, kind, x]. kind 0: a marked pedestrian crossing
-    (crossing = zebra / uncontrolled; one of unknown marking is left out), x 1 on a primary or secondary road (its stripes longer); kind 1 a
+    """the markings across the road, from OSM's nodes on the lap's own ways (DEC['naCesti']): [d, kind, x], d metres after the start line. kind 0: a marked pedestrian crossing
+    (crossing = zebra / uncontrolled / marked; one of unknown marking is left out), x 1 on a primary or secondary road (its stripes longer); kind 1 a
     stop sign, 2 a give-way sign: x the lane the line lies across, 1 the lap's own, -1 the oncoming one (OSM has the sign's place, not its
     direction: the junction it stands at is taken to be the nearer end of the route's way there). Speed bumps are not drawn"""
     ends = sorted(set([round(w[0]) for w in J['ways']] + [round(w[1]) for w in J['ways']])); out = []
-    for s, kind, det in J['onRoad']:
-        if kind == 'crossing' and det in ('zebra', 'uncontrolled'):
-            hw = next((w[3] for w in J['ways'] if w[0] <= s <= w[1]), ''); out.append([s, 0, 1 if hw in ('primary', 'secondary', 'trunk') else 0])
+    for s, kind, det in DEC['naCesti']:
+        if kind == 'crossing' and det in ('zebra', 'uncontrolled', 'marked'):
+            hw = next((w[3] for w in J['ways'] if w[0] <= s <= w[1]), ''); out.append([round(s - S0), 0, 1 if hw in ('primary', 'secondary', 'trunk') else 0])
         elif kind in ('stop', 'give_way'):
             ahead = min([e - s for e in ends if e >= s] or [1e9]); behind = min([s - e for e in ends if e < s] or [1e9])
-            out.append([s, 1 if kind == 'stop' else 2, 1 if ahead <= behind else -1])
+            out.append([round(s - S0), 1 if kind == 'stop' else 2, 1 if ahead <= behind else -1])
     return out
+
+def lanes():
+    """the lanes of the lap's own (one-way) carriageway: [s, lanes] where they change; 0 where OSM has none (the last 75 m)"""
+    out = []
+    for w in J['ways']:
+        n = int(w[4] or 0)
+        if not out or out[-1][1] != n: out.append([round(w[0], 1), n])
+    return out
+
+def opposite():
+    """the road's other carriageway (J['roads']: a primary or tertiary road one way against the race): every 10 m the crossing of the line's
+    normal with it, runs of [s, offset (- = left), lanes], the points that lie on a straight line between their neighbours left out"""
+    cand = [(np.array(r[8], float).reshape(-1, 2), int(r[1] or 0)) for r in J['roads'] if r[0] in ('primary', 'tertiary')]
+    runs, run, last = [], [], None
+    for s in np.arange(0, L, 10.0):
+        i = min(NP - 2, max(1, sidx(s))); p = LINE[i]; t = LINE[i + 1] - LINE[i - 1]; t = t / np.hypot(*t); n = np.array([-t[1], t[0]]); hit = []
+        for c, ln in cand:
+            for a, b in zip(c[:-1], c[1:]):
+                d = b - a; det = n[1] * d[0] - n[0] * d[1]
+                if abs(det) < 1e-9 or (d @ t) > -0.7 * np.hypot(*d): continue
+                w = a - p; u = (w[1] * d[0] - w[0] * d[1]) / det; v = (n[0] * w[1] - n[1] * w[0]) / det
+                if 0 <= v <= 1 and -38 < u < -5: hit.append((u, ln))
+        best = min(hit, key=lambda h: abs(h[0] - last) if last is not None else -h[0]) if hit else None
+        if best is None or (last is not None and abs(best[0] - last) > 6):
+            if len(run) > 4: runs.append(run)
+            run = []; last = None
+            if best is None: continue
+        run.append([float(s), round(float(best[0]), 1), best[1]]); last = best[0]
+    if len(run) > 4: runs.append(run)
+    out = []
+    for r in runs:
+        k = [r[0]]
+        for j in range(1, len(r) - 1):
+            a, b = k[-1], r[j + 1]
+            if r[j][2] != k[-1][2] or any(abs(a[1] + (b[1] - a[1]) * (q[0] - a[0]) / (b[0] - a[0]) - q[1]) > 0.3 for q in r if a[0] < q[0] < b[0]): k.append(r[j])
+        out.append(k + [r[-1]])
+    return out
+
+def car_parks():
+    """OSM's car parks by the road; those on its left from 2.8 km on are left out: that stretch of the seafront road has since been mapped ~11 m
+    nearer to the sea than the game's line (an older export) has it, so they would lie on the road"""
+    out = []
+    for _, xy in DEC['parkirisca']:
+        c = np.array(xy, float).reshape(-1, 2).mean(0); i = min(NP - 2, max(1, int(np.argmin(np.hypot(*(LINE - c).T))))); t = LINE[i + 1] - LINE[i - 1]
+        left = t[0] * (c[1] - LINE[i, 1]) - t[1] * (c[0] - LINE[i, 0]) < 0
+        if not (left and i * STEP > 2800): out.append([round(v, 1) for v in np.array(xy, float).ravel()])
+    return out
+
+# concrete blocks between the two carriageways (OSM barrier=block, ways 530916963 and 530916950, 21. 12. 2026), metres along the road's line
+BLOCKS = [[1672, 1900], [2250, 2333]]
 
 def build_world():
     P = LINE; M = 800
@@ -229,6 +280,9 @@ def build_world():
         'bridges': [[round(a_, 1), round(b_, 1)] for a_, b_ in J['bridges']],
         'onRoad': on_road(),
         'cannons': CANNONS,
+        'pas': lanes(), 'nas': opposite(), 'loc': BLOCKS,
+        'sem': [r[0] for r in DEC['naCesti'] if r[1] == 'traffic_signals'],
+        'park': car_parks(),
     }
     src = HEAD + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n'
     path = os.path.join(ROOT, 'js', 'data', 'luanda.js'); open(path, 'w').write(src)

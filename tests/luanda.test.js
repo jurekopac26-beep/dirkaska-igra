@@ -113,5 +113,14 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
     `gold ${M.cs[0]} s, autopilot ${P.finishTime ? (P.finishTime * 1.01).toFixed(1) : '-'} s`);
 }
 
+// 6. the carriageways from OSM: the lanes, the opposite one to the left, the crossings in metres after the start, none on the wrong side
+{
+  const root = path.join(__dirname, '..'), W = new Function(fs.readFileSync(path.join(root, 'js', 'data', 'luanda.js'), 'utf8') + '; return LU_DATA;')(), up = (a) => a.every((v, i) => !i || v[0] > a[i - 1][0]), txt = fs.readFileSync(path.join(root, 'js', 'world-luanda.js'), 'utf8');
+  check('lanes: LD.pas rises along the lap, 1 to 5 lanes (0 = not known)', W.pas.length > 3 && W.pas[0][0] === 0 && up(W.pas) && W.pas.every(([s, n]) => s < T.len && n >= 0 && n <= 5), `${W.pas.length} stretches`);
+  check('opposite carriageway: LD.nas to the left of the lap, 1 to 5 lanes, the runs apart', W.nas.length > 0 && W.nas.every((r, i) => up(r) && r.every(([, o, n]) => o < -4 && n >= 1 && n <= 5) && (!i || r[0][0] > W.nas[i - 1].slice(-1)[0][0])), `${W.nas.length} runs`);
+  check('crossings: metres after the start, on the lap', W.onRoad.length > 0 && up(W.onRoad) && W.onRoad.every(([d]) => d > 0 && d < T.raceLen), `${W.onRoad.length}`);
+  check('the world draws them, and no centre line on the one-way road', /LD\.pas/.test(txt) && /LD\.nas/.test(txt) && /LD\.sem/.test(txt) && !/CL\[i\]/.test(txt));
+}
+
 console.log(`\n${n - bad}/${n} OK`);
 process.exit(bad ? 1 : 0);
