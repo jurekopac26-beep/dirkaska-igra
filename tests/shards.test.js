@@ -15,7 +15,9 @@ const path = require('path');
 const RUN = path.join(__dirname, 'run.js');
 let bad = 0, n = 0;
 const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
-const run = (...a) => spawnSync(process.execPath, [RUN, ...a], { encoding: 'utf8' });
+// (the shares as one test at a time deals them, whatever the session's TEST_JOBS and TEST_BROWSER_JOBS; par: as tests.yml's browser job, two at once)
+const run = (...a) => { const env = { ...process.env }; delete env.TEST_JOBS; delete env.TEST_BROWSER_JOBS; return spawnSync(process.execPath, [RUN, ...a], { encoding: 'utf8', env }); };
+const par = (...a) => spawnSync(process.execPath, [RUN, ...a], { encoding: 'utf8', env: { ...process.env, TEST_JOBS: '2', TEST_BROWSER_JOBS: '2' } });
 const lines = (r) => r.stdout.trim().split('\n').filter(Boolean);
 
 // 1. every suite, 1-10 shares: each test in exactly one share
@@ -50,6 +52,19 @@ const lines = (r) => r.stdout.trim().split('\n').filter(Boolean);
   check('the workflow\'s browser shares agree (the full suite\'s job and the short round\'s): the matrix 1..n, --shard k/n and the job\'s name k/n', B.ok && K.ok, `${B.txt}; ${K.txt}`);
   const head = lines(run('browser', '--shard', `1/${n || 4}`, '--list'))[0] || '', m = /the shares: ([\d, ]+) min/.exec(head), mins = m ? m[1].split(', ').map(Number) : [];
   check(`the browser tests in ${n} shares about as long as each other (the longest at most 15 % over the mean)`, n > 1 && mins.length === n && Math.max(...mins) <= 1.15 * mins.reduce((a, b) => a + b, 0) / n, head);
+  // two at once (TEST_BROWSER_JOBS 2, tests.yml): still each test in exactly one share, the alone ones (perf, memory, memory2) each in a
+  // share of its own (the longest first: shares 1-3), and no share longer than the longest of them or 15 % over the mean
+  const all = lines(run('browser', '--list')), got = [], alone = ['browser/perf.test.mjs', 'browser/memory.test.mjs', 'browser/memory2.test.mjs'];
+  let pmins = [], solo = true;
+  for (let k = 1; k <= (n || 4); k++) {
+    const [h, ...fs_] = lines(par('browser', '--shard', `${k}/${n || 4}`, '--list'));
+    if (k === 1) pmins = (/the shares: ([\d, ]+) min/.exec(h) || [, ''])[1].split(', ').map(Number);
+    if (fs_.some(f => alone.includes(f)) && fs_.length > 1) solo = false;
+    got.push(...fs_);
+  }
+  const once = got.length === all.length && all.every(f => got.filter(g => g === f).length === 1), mean = pmins.reduce((a, b) => a + b, 0) / pmins.length;
+  check(`two at once: the browser tests in ${n} shares, each in one, the alone ones by themselves, the longest share at most the longest alone test or 15 % over the mean`,
+    once && solo && pmins.length === n && Math.max(...pmins) <= Math.max(1.15 * mean, ...pmins.slice(0, 3)), `shares ${pmins.join(', ')} min`);
 }
 
 // 3. SECS: every long browser test has its time; no name in it that is not in the list (a renamed or dropped test)
@@ -72,11 +87,11 @@ const lines = (r) => r.stdout.trim().split('\n').filter(Boolean);
   const cases = [
     ['docs/proge/medvode.md', ['testne-proge.test.js', 'medvode.test.js', 'medvode-props.test.js', 'medvode-fence.test.js', 'fleet.test.js', 'browser/medvode-castle.test.mjs', 'browser/medvode-fence.test.mjs', 'browser/medvode-net.test.mjs', 'browser/medvode-props.test.mjs']],
     ['js/world-montreal.js', ['stamp.test.js', 'razdelitev.test.js', 'montreal.test.js', 'browser/world.test.mjs', 'browser/world2.test.mjs', 'browser/gfx.test.mjs', 'browser/gfx2.test.mjs']],
-    ['js/core.js', ['stamp.test.js', 'menu-lens.test.js', 'golden.test.js', 'repro.test.js', 'cilj-odprte-ceste.test.js', 'nova.test.js', 'trki.test.js', 'padec.test.js', 'kariera.test.js', 'kariera-pot.test.js', 'rally.test.js', 'sovoznik.test.js', 'sovoznik-glas.test.js', 'weather.test.js', 'oprijem.test.js', 'zgumirana-linija.test.js', 'ljudje-mesta.test.js', 'katu.test.js', 'serpentine.test.js', 'start.test.js', 'grid.test.js', 'rivals-n.test.js', 'oblika-avta.test.js', 'quick.test.js', 'neskoncna.test.js', 'videz.test.js', 'cisterna.test.js', 'zrcalni.test.js', 'rezervna-kolesa.test.js', 'browser/repro.test.mjs', 'browser/padec.test.mjs']],
+    ['js/core.js', ['stamp.test.js', 'menu-lens.test.js', 'golden.test.js', 'repro.test.js', 'cilj-odprte-ceste.test.js', 'vnos.test.js', 'lestvica-preveri.test.js', 'nova.test.js', 'teza.test.js', 'trki.test.js', 'padec.test.js', 'kariera.test.js', 'kariera-pot.test.js', 'rally.test.js', 'sovoznik.test.js', 'sovoznik-glas.test.js', 'weather.test.js', 'oprijem.test.js', 'zgumirana-linija.test.js', 'ljudje-mesta.test.js', 'katu.test.js', 'serpentine.test.js', 'start.test.js', 'grid.test.js', 'rivals-n.test.js', 'debris.test.js', 'odpadli-deli.test.js', 'oblika-avta.test.js', 'quick.test.js', 'zaviranje.test.js', 'neskoncna.test.js', 'kronometer.test.js', 'videz.test.js', 'cisterna.test.js', 'zrcalni.test.js', 'rezervna-kolesa.test.js', 'browser/repro.test.mjs', 'browser/padec.test.mjs']],
     ['tests/browser/quick.test.mjs', ['quick.test.js', 'browser/quick.test.mjs']],   // (and the Node test of its theme)
-    ['README.md', ['viri.test.js', 'fleet.test.js']],
+    ['README.md', ['zasluge.test.js', 'viri.test.js', 'fleet.test.js']],
     ['tools/carshots.mjs', []],
-    ['assets/maps/corner-spa.webm', ['testne-proge.test.js', 'menu-corner.test.js', 'browser/menu.test.mjs']],   // (an asset: its tests by RELATED only, not the track's by its name)
+    ['assets/maps/corner-spa.webm', ['testne-proge.test.js', 'menu-corner.test.js', 'browser/menu.test.mjs', 'browser/menu-2.test.mjs', 'browser/menu-3.test.mjs']],   // (an asset: its tests by RELATED only, not the track's by its name)
     ['assets/tracks/gozd.webp', ['testne-proge.test.js', 'meni-jeziki.test.js']],   // (a test track's picture: the freeze, CLAUDE.md »Testne proge«, and the menu's pictures, O-2-22)
   ];
   const off = cases.map(([f, want]) => [f, rel(f)]).filter(([f, got], i) => got.join() !== cases[i][1].join());
@@ -127,11 +142,12 @@ const lines = (r) => r.stdout.trim().split('\n').filter(Boolean);
 }
 
 // 8. every .md a test reads by its name (a name ending in .md on a line that reads a file) is in KODA_MD: a change to it then runs every
-// test (the code's fingerprint changes), not only the documents' test
+// test (the code's fingerprint changes), not only the documents' test; a test of MD_TESTS runs on every change of a document anyway
 {
   const kodaMd = ((/const KODA_MD = \[([^\]]*)\]/.exec(fs.readFileSync(RUN, 'utf8')) || [])[1] || '').match(/'[^']+'/g) || [], base = kodaMd.map(q => path.basename(q.slice(1, -1)));
+  const mdTests = (((/const MD_TESTS = \[([^\]]*)\]/.exec(fs.readFileSync(RUN, 'utf8')) || [])[1] || '').match(/'[^']+'/g) || []).map(q => q.slice(1, -1));
   const stray = [];
-  for (const d of ['', 'lib', 'browser']) for (const f of fs.readdirSync(path.join(__dirname, d)).filter(f => /\.m?js$/.test(f))) {
+  for (const d of ['', 'lib', 'browser']) for (const f of fs.readdirSync(path.join(__dirname, d)).filter(f => /\.m?js$/.test(f) && !mdTests.includes(path.posix.join(d, f)))) {
     for (const l of fs.readFileSync(path.join(__dirname, d, f), 'utf8').split('\n')) {
       if (!/readFile/.test(l) || /^\s*\/\//.test(l)) continue;
       for (const m of l.matchAll(/['"`]([^'"`]*\.md)['"`]/g)) if (!base.includes(path.basename(m[1]))) stray.push(`${path.join(d, f)}: ${m[1]}`);
