@@ -76,6 +76,9 @@ WALLS = [[-190, 150, 1, 2.5]]
 STANDS = [[25, 75, -1, 6, 0, 2, 0, 'PEMBREY'], [1385, 1420, -1, 5, 0, 2, 0, 'CYMRU']]
 SECTORS = [700, 1450]
 REAL_KM = 2.3
+# the service road that crosses the lap (OSM highway=service, no surface or width: 4 m of asphalt, assumed; class 0: no paint, as OSM shows
+# none): tools/pembrey/obcestje.py writes the rows [m, side, class, width, one-way, end (0 fades, 1 joins the car park), [x, z, ...], asphalt]
+STRANSKE = [[888.5, 1, 0, 4, 0, 1, [171.3, 115.6, 170.9, 116.1, 152.5, 147.5], 1], [888.5, -1, 0, 4, 0, 0, [171.3, 115.6, 201.1, 68.3, 240.7, 8.6, 253.1, -3.8, 256.8, -5.6], 1]]
 
 def f1(v): return ('%.1f' % v).rstrip('0').rstrip('.') if abs(v - round(v)) > 1e-9 else str(int(round(v)))
 
@@ -253,6 +256,9 @@ var TRACK_DEFS = TRACK_DEFS || [];
     stands: %(stands)s,
     zaslon: { d: 21, side: -1, off: 16 },   // the big screen (js/world-zaslon.js) by the grandstand on the left, turned towards the cars coming (node tools/zaslon-mesto.mjs pembrey)
     sectors: %(sectors)s,   // the three sectors of the timing screens: the north end and the infield, the east side and the hairpin, the long straight and the long right
+    // roads for the look only (package Realizem E, World.cesta.stranske; tools/pembrey/obcestje.py from OpenStreetMap, ODbL): the service
+    // road that crosses the track [m after the start line, side, class, width, one-way, end, [x, z, ...], asphalt]; nobody drives there
+    stranske: %(stranske)s,
     dem: %(dem)s,
     lc: %(lc)s,
     sk: %(sk)s,
@@ -264,7 +270,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
   });
 })();
 ''' % dict(km='%.2f' % (LEN / 1000), start=json.dumps(at(0)).replace(',', ', '), peh=peh, desc=json.dumps(DESC, ensure_ascii=False), comm=', '.join('%s: %s' % (k, json.dumps(v, ensure_ascii=False)) for k, v in COMM.items()), desc_en=json.dumps(DESC_EN, ensure_ascii=False), real=REAL_KM, names='\n'.join(names), turns=turns,
-           pit=json.dumps(PIT), row=json.dumps(PIT_ROW), walls=json.dumps(WALLS), stands=js(STANDS).replace(',', ', '), sectors=json.dumps(SECTORS), dem=js(D), lc=js(LC), sk=js(SK), far=js(FAR), nfar=len(FAR_R), rfar='%g' % (FAR_R[-1] / 1000), pts=pts)
+           pit=json.dumps(PIT), row=json.dumps(PIT_ROW), walls=json.dumps(WALLS), stands=js(STANDS).replace(',', ', '), sectors=json.dumps(SECTORS), stranske=js(STRANSKE), dem=js(D), lc=js(LC), sk=js(SK), far=js(FAR), nfar=len(FAR_R), rfar='%g' % (FAR_R[-1] / 1000), pts=pts)
     path = os.path.join(ROOT, 'js', 'tracks', 'pembrey.js'); open(path, 'w').write(src)
     print('wrote', path, len(src.encode()) // 1024, 'KB;', NP, 'points, %.1f m;' % LEN, len(hk), 'heights; dem', D['nx'], 'x', D['nz'], '; lc', LC['nx'], 'x', LC['nz'],
           len(LC['rle']), 'chars; buildings', len(SK['bld']) // 7)
