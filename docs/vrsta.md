@@ -74,7 +74,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Bathurst, Avstralija: dodelava po merilu (prelet proge, P1003) | biketraveler | `dodelava/bathurst-merilo` | #1723 | v delu 9. 12. |
 | Kotor, Črna gora: dan dirke (Pregled 16.25, #1627) | biketraveler | `dodelava/kotor-dan-dirke` | #1713 | v delu 9. 12. |
 | Izoard, Francija: dodelava z dnem dirke (`js/world-izoard-dan.js`) | partyslo | `dodelava/izoard` | #1248 | v delu 18. 12.: spojen `main`, proračun telefona. Živa pot je #1248 (#1323 ima starejši Izoard). |
-| Medeu čim bolj kot v resnici: svetilke, zidovi, ograje, vodnjak, skale po OSM (`js/world-medeu-resnica.js`; dopolnjuje #1203 in #1728) | jure.kopac26 | `dodelava/medeu-resnica` | brez (h-03) | v delu 21. 12. |
+| Medeu čim bolj kot v resnici: svetilke, zidovi, ograje, vodnjak, skale po OSM (`js/world-medeu-resnica.js`; dopolnjuje #1203 in #1728) | jure.kopac26 | `dodelava/medeu-resnica` | brez (h-03) | 21. 12.: povezani 12/12, perf, gfx in cesta zeleni; `world` za medeu čaka novo referenco (`golden.yml`). |
 
 ## Različica 1.0 (odločitev uporabnika 7. 11. 2026)
 - Nova mapa, misije in vse zraven: **različica 2.0**, pred izidom gumb NEUPORABNO (9. 11.).
