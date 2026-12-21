@@ -126,9 +126,9 @@ function police(seed, tx, own, wreck) {
 {
   let first = null, esc = 0, rams = 0, bent = 0;
   // (semena so bila do 21. 12. 11, 12 in 13: v vseh treh je igralec ujet (brez vleke, `pull: 0`, v dveh od treh). Vleka pobegov ne zmanjša:
-  // na semenih 11–40 pobegne v 18 od 30 lovov s privzeto vleko in v 17 od 30 brez nje, zato trojica s to mero, dva pobega od treh:
-  // 11 (ujet; dvojčki spodaj so na njem), 15 in 16 (pobeg))
-  for (const seed of [11, 15, 16]) {
+  // na semenih 11–40 pobegne v 18 od 30 lovov s privzeto vleko in v 17 od 30 brez nje. Odločitev uporabnika 21. 12. (stran Odločitve,
+  // »semena«, možnost A): semena kot pri Baldyju, 14, 15 in 16; dvojčki spodaj so na prvem, 14)
+  for (const seed of [14, 15, 16]) {
     const a = police(seed, null); if (!first) first = a;
     if (a.escaped) esc++; rams += a.rams; bent += a.polPulled;
     check(`policija (Chapman's Peak, lahko, seme ${seed}, privzeta vleka): lov se razplete (pobeg ali ujet), stanja končna`, a.fin && a.busted !== a.escaped && a.t < 300 && a.nan === 0 && a.resc <= 2,
@@ -137,15 +137,15 @@ function police(seed, tx, own, wreck) {
       `v lovu ${(a.hunt * 100).toFixed(0)} %, do 150 m ${(a.near * 100).toFixed(0)} %, trkov ${a.rams}, patrulj največ ${a.maxCars}, stopnja ${a.heat.toFixed(1)}, dogodki ${JSON.stringify(a.evs)}`);
   }
   check('policija: v treh lovih vsaj dva pobega, vsaj 6 trkov in vsaj ena patrulja z zvitim sprednjim vogalom', esc >= 2 && rams >= 6 && bent >= 1, `pobegov ${esc}/3, trkov ${rams}, patrulj z zvitim vogalom ${bent}`);
-  const b = police(11, { pull: 0 }), t = twin(first, b);
+  const b = police(14, { pull: 0 }), t = twin(first, b);
   check('policija: dvojček »Samo moj avto« je do prvega zvitega vogala enak do bita, potem se razide', t.ok, `prvi zvit vogal na koraku ${first.firstPull} / ${b.firstPull}, razhod na koraku ${t.d}`);
   // »Samo moj avto« velja tudi za patrulje: igralčevega avta tu ne vleče (noPull, s `pull: 0` teče enako kot b), zato dvojčka
   // lahko razdvoji samo vleka patrulje; brez oznake patrulj v js/core.js (_aiS) bi ostala enaka do konca
-  const o = police(11, null, true), dp = diverge(o, b);
+  const o = police(14, null, true), dp = diverge(o, b);
   check('policija: »Samo moj avto« velja tudi za patrulje (igralca ne vleče: dvojčka razdvoji šele zvit vogal patrulje)', o.firstPol > 0 && o.firstPol === b.firstPol && dp >= o.firstPol,
     `prva patrulja z zvitim vogalom na koraku ${o.firstPol} / ${b.firstPol}, razhod na koraku ${dp}`);
   // patrulja, ki je nihče ne krmili (uničena se ustavlja sama): privzeto jo vleče, s »Samo moj avto« ne (oznaka patrulj v Police.step)
-  const w1 = police(11, null, false, true), w0 = police(11, { pull: 0 }, false, true);
+  const w1 = police(14, null, false, true), w0 = police(14, { pull: 0 }, false, true);
   check('policija: uničene patrulje z zvitim vogalom, ki se ustavlja sama, s »Samo moj avto« ne vleče (privzeto jo)', w1.wrRoll >= 30 && w1.wrXd > 0 && w0.wrRoll >= 30 && w0.wrXd === 0,
     `privzeto: ${w1.wrRoll} korakov ustavljanja, z vleko ${w1.wrXd} korakov; »Samo moj avto«: ${w0.wrRoll} korakov ustavljanja, z vleko ${w0.wrXd}`);
 }
