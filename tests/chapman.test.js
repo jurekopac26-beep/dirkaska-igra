@@ -224,5 +224,9 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
     all.every(x => x.onK && x.g1 <= 40 && x.wall <= 1 && x.dmg === 0), all.map(x => `${x.sR} m: ${f(x.g1)} g${x.wall ? ', touch ' + f(x.wall) + ' m/s' : ''}${x.dmg ? ', damage ' + f(x.dmg, 2) : ''}${x.onK ? '' : ', not in the side road'}`).join('; '));
 }
 
+// 10. the fort by the road is a ruin (OpenStreetMap): its buildings ruins (kind 4) and a bunker (5), no houses
+{ const k = (n) => def.bld.filter(b => b[6] === n).length;
+  check('East Fort: five of its buildings ruins, one a bunker, no other kind but houses and sheds', k(4) === 5 && k(5) === 1 && k(0) + k(3) === def.bld.length - 6, `${k(4)} ruins, ${k(5)} bunker, ${k(0)} houses, ${k(3)} sheds`); }
+
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exitCode = bad ? 1 : 0;

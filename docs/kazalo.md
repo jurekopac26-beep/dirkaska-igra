@@ -357,7 +357,7 @@ Naslovi `/*  <naslov>`: telesa avtov `car body definitions`, nova vozila `the ne
 | *beartooth* | *Beartooth, ZDA (test)* | beartooth | `js/world-beartooth.js` (`buildBeartooth`) |
 | *bigsur* | *Big Sur, ZDA (test)* | bigsur | `js/world-bigsur.js` (`buildBigSur`) |
 | caracoles | Los Caracoles, Čile | caracoles | `js/world-caracoles.js` (`buildCaracoles`) |
-| chapman | Chapman's Peak, Južna Afrika | chapman | `js/world-chapman.js` (`buildChapman`) |
+| chapman | Chapman's Peak, Južna Afrika | chapman | `js/world-chapman.js` (`buildChapman`), `js/world-chapman-obcestje.js` (topovi, ruševine, koši, znaki stop, drobno) |
 | cpalace | Crystal Palace, Anglija | cpalace | `js/world-rbring.js` (`buildRbring`) in `js/world-cpalace.js` (lastni deli: `cpPrep`, `cpPark`, `cpTrees`, videz v `RB_LOOK` prek `API.rbLook`) |
 | dades | Dadès, Maroko | dades | `js/world-dades.js` (`buildDades`: teren v rdečih in okrastih barvah, reka z oazo in tekočo vodo, zidovi med kraki serpentin kot v `js/world-prelaz.js` prek `API.caBank`, rdeče-beli parapeti, ploščate hiše iz nabite zemlje, razgledišča; podatki `tools/dades/build.py`) |
 | *detroit* | *Detroit, ZDA (test)* | detroit | `js/world-detroit.js` (`buildDetroit`) |

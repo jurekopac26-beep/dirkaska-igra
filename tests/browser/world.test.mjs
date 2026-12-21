@@ -44,6 +44,10 @@ try {
         for (const [sd, i, j, off] of Render.world.hillProbe.nets) for (let k = Math.max(0, i - 2); k < Math.min(T.N, j + 2); k++) if (H && H.on[sd > 0 ? 1 : 0][k]) { n++; worst = Math.min(worst, off - H.lim[sd > 0 ? 1 : 0][k]); }
         return { nets: Render.world.hillProbe.nets.length, n, worst }; });
       T.check('chapman: the cars\' soft limit on a hill at least 0.5 m short of a rockfall net (they never reach its posts and mesh)', nc.nets > 0 && nc.n > 0 && nc.worst >= 0.5, `${nc.nets} nets, ${nc.n} samples of a hill by one, the least room ${nc.worst.toFixed(2)} m`); }
+    if (id === 'chapman' && !update) { const r = await page.evaluate(() => { const s = Render.world.stats, P = World.api.chapmanRoadside.places(), T = window.__game.race.track; let near = 99;   // (OpenStreetMap's things beside the road, js/world-chapman-obcestje.js: how near the drivable part they stand)
+        for (const p of P.items) { const q = T.query(p.x, p.z, -1, {}); near = Math.min(near, Math.abs(q.d) - (q.d > 0 ? T.br[q.i] : T.bl[q.i])); }
+        return { r: s.roadside, limits: s.limits, near }; });
+      T.check('chapman: the cannons, ruins, bins and signs OpenStreetMap has, none on the drivable part', r.limits === 8 && r.r.cannon === 8 && r.r.ruins === 7 && r.r.bunker === 1 && r.r.bin === 19 && r.r.stop === 2 && r.r.give === 1 && r.near > 0.3, `${r.limits} speed limits, ${JSON.stringify(r.r)}, the nearest ${r.near.toFixed(2)} m past the barrier line`); }
     const fp = await page.evaluate(async () => {
       if (Render.world.landmarkLoad) await Render.world.landmarkLoad;   // (a landmark made in Blender, js/znamenitost.js: its model loaded first, else the fingerprint depends on how fast it came, e.g. Hiva after Isuna)
       for (let k = 0; k < 2; k++) await new Promise(r => requestAnimationFrame(r));   // (a frame of the new world drawn first: what follows the camera is set, e.g. Pikes Peak's shadow casters and haze, however long its first frame took)

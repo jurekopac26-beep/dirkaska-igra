@@ -130,6 +130,9 @@
     const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return (chATex = t);
   }
   const CH_BOARDS = [['HOUT BAY', '#6b3f22'], ['EAST FORT', '#6b3f22'], ['NOORDHOEK  →', '#1f5a3a'], ['THE SENTINEL', '#6b3f22']];
+  // the speed limits as OpenStreetMap has them (maxspeed on the road's parts, the signs' nodes): [metres after the start line, side (-1 left: for the cars
+  // going up, 1 right: coming down), the atlas's cell (3: 40, 5: 20)]; 20 by the forts and at the end, 40 elsewhere
+  const CH_LIMITS = [[165, -1, 3], [360, 1, 3], [360, -1, 5], [1096, 1, 5], [1098, -1, 3], [1431, 1, 3], [4238, -1, 5], [4238, 1, 3]];
   function chAtlas2() {   // the small signs: row 0, two chevrons (black and white) and the rockfall warning (a red triangle, falling rocks, no words); rows 4-5,
     // the brown place boards and the green direction board (two a row, 512 x 128)
     if (chA2Tex) return chA2Tex;
@@ -141,8 +144,15 @@
       x.fillStyle = '#fff'; x.beginPath(); x.moveTo(x0 + 64, 30); x.lineTo(x0 + 104, 106); x.lineTo(x0 + 24, 106); x.closePath(); x.fill();
       x.fillStyle = '#16181c'; x.beginPath(); x.moveTo(x0 + 40, 104); x.lineTo(x0 + 58, 56); x.lineTo(x0 + 66, 104); x.closePath(); x.fill();   // the slope
       for (const [cx, cy, r] of [[78, 60, 7], [88, 78, 6], [74, 92, 8]]) { x.beginPath(); x.arc(x0 + cx, cy, r, 0, TAU); x.fill(); } }   // the rocks
-    { const x0 = 384; x.fillStyle = '#f4f4f0'; x.beginPath(); x.arc(x0 + 64, 64, 60, 0, TAU); x.fill(); x.strokeStyle = '#d42a1e'; x.lineWidth = 14; x.beginPath(); x.arc(x0 + 64, 64, 52, 0, TAU); x.stroke();   // a speed limit: 60
-      txt('60', x0 + 64, 68, 58, '#16181c', 90); }
+    { const x0 = 384; x.fillStyle = '#f4f4f0'; x.beginPath(); x.arc(x0 + 64, 64, 60, 0, TAU); x.fill(); x.strokeStyle = '#d42a1e'; x.lineWidth = 14; x.beginPath(); x.arc(x0 + 64, 64, 52, 0, TAU); x.stroke();   // a speed limit: 40
+      txt('40', x0 + 64, 68, 58, '#16181c', 90); }
+    { const x0 = 640; x.fillStyle = '#f4f4f0'; x.beginPath(); x.arc(x0 + 64, 64, 60, 0, TAU); x.fill(); x.strokeStyle = '#d42a1e'; x.lineWidth = 14; x.beginPath(); x.arc(x0 + 64, 64, 52, 0, TAU); x.stroke();   // 20
+      txt('20', x0 + 64, 68, 58, '#16181c', 90); }
+    const oct = (x0, y0, r, col) => { x.fillStyle = col; x.beginPath(); for (let k = 0; k < 8; k++) { const a = (k + 0.5) / 8 * TAU; x.lineTo(x0 + 64 + Math.cos(a) * r, y0 + 64 + Math.sin(a) * r); } x.closePath(); x.fill(); };
+    const tri = (x0, y0, m, col) => { x.fillStyle = col; x.beginPath(); x.moveTo(x0 + 4 + m * 1.7, y0 + 10 + m); x.lineTo(x0 + 124 - m * 1.7, y0 + 10 + m); x.lineTo(x0 + 64, y0 + 118 - m * 2); x.closePath(); x.fill(); };
+    oct(768, 0, 62, '#f4f4f0'); oct(768, 0, 57, '#c8261c'); txt('STOP', 768 + 64, 67, 40, '#f4f4f0', 100);   // stop
+    tri(896, 0, 0, '#d42a1e'); tri(896, 0, 13, '#f4f4f0');   // give way
+    for (const x0 of [384, 640]) { x.fillStyle = '#84878c'; x.beginPath(); x.arc(x0 + 64, 128 + 64, 60, 0, TAU); x.fill(); } oct(768, 128, 62, '#84878c'); tri(896, 128, 0, '#84878c');   // row 1: their grey backs
     { const x0 = 512; x.fillStyle = '#6b3f22'; x.fillRect(x0 + 4, 4, 120, 120); x.strokeStyle = '#f1e6cc'; x.lineWidth = 5; x.strokeRect(x0 + 10, 10, 108, 108);   // a view point: a brown board, a camera and the hills (no words)
       x.fillStyle = '#f1e6cc'; x.beginPath(); x.moveTo(x0 + 18, 104); x.lineTo(x0 + 48, 70); x.lineTo(x0 + 66, 88); x.lineTo(x0 + 86, 60); x.lineTo(x0 + 110, 104); x.closePath(); x.fill();
       x.fillRect(x0 + 40, 26, 48, 30); x.fillRect(x0 + 54, 20, 20, 8); x.fillStyle = '#6b3f22'; x.beginPath(); x.arc(x0 + 64, 41, 10, 0, TAU); x.fill(); }
@@ -218,6 +228,8 @@
     stubExcl(exclPush);   // (nothing grows or stands on the side roads)
     for (const S of T.stubs || []) { const H = S.hill, ds = S.Lend / Math.max(1, S.n - 1); if (H) for (let si = 0; si < 2; si++) for (let j = 0; j < S.n; j++) if (H.on[si][j]) {   // (nor on a hill beside one, Track.hill: up to 0.6 m past its soft limit, where the cars drive)
       const sd = si ? 1 : -1, l = H.lim[si][j], u = sd * (T.stubHw(S, j * ds, sd) + S.lim + l / 2); exclPush(S.x[j] - S.tz[j] * u, S.z[j] + S.tx[j] * u, l / 2 + 1.1); } }
+    const RS = API.chapmanRoadside, tollI = def.toll != null ? T.idx(sStart + def.toll) : -1;   // (the cannons, ruins, bins, tables ...: js/world-chapman-obcestje.js)
+    if (RS) RS.pre({ excluded, exclPush, views, toll: tollI >= 0 ? [T.px[tollI], T.pz[tollI]] : null });
     for (const b of blds) exclPush(b.x, b.z, Math.hypot(b.L, b.W) / 2 + 2.5);
     for (const v of views) exclPush(v.x, v.z, v.r + 2);
     const sea = (x, z) => chGround(x, z) < seaY + 0.3;
@@ -362,6 +374,9 @@
         const A = [cx + ox - ux * hw, cy + oy, cz + oz - uz * hw], B = [cx + ox + ux * hw, cy + oy, cz + oz + uz * hw], C = [B[0] + kx, B[1] + ky, B[2] + kz], D = [A[0] + kx, A[1] + ky, A[2] + kz];
         (gb || ban).quadO(A, B, C, D, W1, [cx + kx / 2 - tx * ca * f, cy + ky / 2 + sa * f, cz + kz / 2 - tz * ca * f], [[u0, v0], [u1, v0], [u1, v1], [u0, v1]]); }
     };
+    const plate = (cx, cy, cz, tx, tz, W, cell) => { for (const f of [1, -1]) {   // a traffic sign's plate facing (tx, tz): the sign (atlas row 0) in front, its grey back (row 1) behind
+      const ux = tz * W / 2 * f, uz = -tx * W / 2 * f, x = cx + tx * 0.02 * f, z = cz + tz * 0.02 * f, u0 = cell / 8, v1 = f > 0 ? 1 : 7 / 8, v0 = v1 - 1 / 8;
+      ban2.quadO([x - ux, cy, z - uz], [x + ux, cy, z + uz], [x + ux, cy + W, z + uz], [x - ux, cy + W, z - uz], W1, [cx - tx * f, cy + W / 2, cz - tz * f], [[u0, v0], [u0 + 1 / 8, v0], [u0 + 1 / 8, v1], [u0, v1]]); } };
     const row = (k) => [1 - (k + 1) / 8, 1 - k / 8];
     const board = (k) => { const v1 = 1 - (4 + Math.floor(k / 2)) / 8; return [v1 - 1 / 8, v1, (k % 2) * 0.5, (k % 2) * 0.5 + 0.5]; };
     const arch = (s, rowK, postCol, beamCol) => {   // gantry over the road (as Los Caracoles')
@@ -381,6 +396,7 @@
     {
       const RB = rng(3021), walls = [[0.96, 0.95, 0.92], [0.94, 0.9, 0.8], [0.9, 0.9, 0.88], [0.92, 0.86, 0.74], [0.97, 0.96, 0.94]], roofs = [[0.36, 0.38, 0.4], [0.62, 0.3, 0.2], [0.24, 0.26, 0.3], [0.52, 0.5, 0.48], [0.66, 0.36, 0.24]], woods = [[0.42, 0.3, 0.2], [0.56, 0.42, 0.28]];
       for (const b of blds) {
+        if (RS && b.kind >= 4) continue;   // (the ruins and the bunker: js/world-chapman-obcestje.js)
         const g = scen.get(b.x, b.z), c = Math.cos(b.ang), s = Math.sin(b.ang); let lo = 1e9, hi = -1e9;
         for (const [u, v] of [[-b.L / 2, -b.W / 2], [b.L / 2, -b.W / 2], [b.L / 2, b.W / 2], [-b.L / 2, b.W / 2], [0, 0]]) { const y = chGround(b.x + c * u - s * v, b.z + s * u + c * v); lo = Math.min(lo, y); hi = Math.max(hi, y); }
         if (b.kind === 3) { const mc = vary([0.8, 0.78, 0.74], RB, 0.1); box(g, b.x, lo - 0.3, b.z, b.L, hi - lo + 2.8, b.W, b.ang, mc, null, true); }
@@ -389,6 +405,7 @@
         CR.block(b.x, b.z, b.L + 1, b.W + 1, b.ang); nBld++;
       }
     }
+    const rsStats = RS ? RS.lay({ scen, gH: chGround, plate, avoid: (x, z, r) => CR.avoid(x, z, r) }) : null;
 
     /* ---- START (Hout Bay, by the beach): the gantry with the lights, the timing hut, the road closed behind; the checkpoints; the FINISH at the view
        point: a chequered gantry, the brown sign with the altitude, the green board on to Noordhoek, the road closed farther on ---- */
@@ -460,7 +477,7 @@
        outside of the sharp bends; a marker post every ~50 m where there is neither (knockable where it fits: caProps) ---- */
     /* ---- the side roads' cones across their mouths, the rails and gates at their ends, the streets' names (stubProps) ---- */
     out.stubStats = stubProps({ scen, out, root, gH: chGround, loc: { closed: 'ROAD CLOSED', gate: 'CLOSED' }, posts: 'none' });
-    let nRail = 0, nWall = 0, nNet = 0;
+    let nRail = 0, nWall = 0, nNet = 0, nLim = 0;
     {
       const mkPosts = [], need = [new Uint8Array(N), new Uint8Array(N)];
       for (const c of T.corners) if (c.sev >= 2) { const sd = -c.dir > 0 ? 1 : 0; for (let k = Math.max(0, c.i0 - 6); k <= Math.min(N - 1, c.i1 + 6); k++) need[sd][k] = 1; }
@@ -497,7 +514,10 @@
       }
       const sign = (s, side, cell, face) => { const [px, pz, ii] = onSide(s, side, Math.max(0.9, hillOut(T.idx(s), side > 0 ? 1 : 0) + 0.5)); if (excluded(px, pz)) return; const py = chGround(px, pz), u0 = cell / 8;   // a sign on a post beside the road (atlas row 0), facing the cars coming (face 1: up the road)
         box(scen.get(px, pz), px, py - 0.2, pz, 0.08, 2.2, 0.08, T.hd[ii], [0.6, 0.61, 0.63]); bannerQ(px, py + 1.3, pz, -T.tx[ii] * face, -T.tz[ii] * face, 0.8, 0.8, 7 / 8, 1, u0, u0 + 1 / 8, ban2); exclPush(px, pz, 1.2); CR.avoid(px, pz, 0.6); };
-      for (const d of [70, 1240, 2330, 3480]) { sign(sStart + d, -1, 3, 1); sign(sStart + d + 25, 1, 3, -1); }   // the speed limit, both ways (on the left of the road: they drive on the left)
+      for (const [d, side, cell] of CH_LIMITS) { let q = null;   // the speed limits, for the cars going up on the left, for those coming down on the right (up to 15 m along the road off a side road or a lay-by)
+        for (let k = 0; k <= 15 && !q; k++) for (const u of k ? [k, -k] : [0]) { const s = sStart + d + u, c = onSide(s, side, Math.max(0.9, hillOut(T.idx(s), side > 0 ? 1 : 0) + 0.5)); if (!excluded(c[0], c[1])) { q = c; break; } }
+        if (!q) continue; const [px, pz, ii] = q, py = chGround(px, pz), hx = T.tx[ii] * side, hz = T.tz[ii] * side, up = Math.max(0, Math.min(5, T.hy[ii] - py - 0.3)); nLim++;   // (up: behind the sea wall the ground falls away, so a longer post)
+        box(scen.get(px, pz), px - hx * 0.07, py - 0.2, pz - hz * 0.07, 0.08, 2.7 + up, 0.08, T.hd[ii], [0.6, 0.61, 0.63]); plate(px, py + 1.75 + up, pz, hx, hz, 0.8, cell); exclPush(px, pz, 1.2); CR.avoid(px, pz, 0.6); }
       for (const v of views) sign(v.i * T.ds - 70, -1, 4, 1);   // a view point ahead
       for (const c of T.corners) { if (c.sev < 3) continue;   // chevrons on the outside of the sharp bends, facing the cars coming in (both ways)
         const out_ = -c.dir, sm = (c.i0 + c.i1) / 2 * T.ds;
@@ -716,10 +736,10 @@
     scen.addTo(sceneryGroup, matV, true, true);
     fac.addTo(sceneryGroup, ouCutMat(new THREE.MeshLambertMaterial({ map: tex.facade, vertexColors: true }), cut), true, true);
     const bm = addM(ban, new THREE.MeshLambertMaterial({ map: chAtlas(cpAlt, fmtAlt(T.altAt(T.hy[T.finishIdx]))), side: THREE.FrontSide }), true); if (bm) bm.castShadow = false;
-    const bm2 = addM(ban2, new THREE.MeshLambertMaterial({ map: chAtlas2(), side: THREE.FrontSide }), true); if (bm2) bm2.castShadow = false;
+    const bm2 = addM(ban2, new THREE.MeshLambertMaterial({ map: chAtlas2(), alphaTest: 0.5, side: THREE.FrontSide }), true); if (bm2) bm2.castShadow = false;
     crowdFinish(CR, root, out);
     if (World.ext && World.ext.goreRob) World.ext.goreRob({ excluded, root, out }, 'chapman', { gH: chGround, slope: chSlope, bad: (x, z) => sea(x, z) || vrLC(x, z) === 4 });   // (the roadside ground for the chase camera: js/world-chase-bt15.js)
-    out.stats = { plants: nPlants, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, walls: +(nWall / (2 * N)).toFixed(3), parapet: nRail, nets: nNet, views: views.length, baboons: nBab, kelp: nKelp, boats: nBoat, overhangs: nOver, sideRoads: out.stubStats.n };   // (read by the tests)
+    out.stats = { plants: nPlants, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, walls: +(nWall / (2 * N)).toFixed(3), parapet: nRail, nets: nNet, views: views.length, baboons: nBab, kelp: nKelp, boats: nBoat, overhangs: nOver, sideRoads: out.stubStats.n, limits: nLim, roadside: rsStats };   // (read by the tests)
     return out;
   }
 
