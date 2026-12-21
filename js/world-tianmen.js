@@ -318,6 +318,8 @@
     const addM = (g, mat, cast) => { if (g.empty) return null; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.castShadow = !!cast; m.matrixAutoUpdate = false; root.add(m); return m; };
     const onBr = new Uint8Array(N), sw = 0.5, X0 = T.cross[0] || null;
     if (def.loopBridge) for (let s = sStart + def.loopBridge[0]; s <= sStart + def.loopBridge[1]; s += T.ds / 2) onBr[T.idx(s)] = 1;
+    const onSb = new Uint8Array(N);   // (def.obcestje.streamBr: the short bridges over the stream, only their parapets: the ground runs on under the road)
+    for (const [a, b] of (def.obcestje || {}).streamBr || []) for (let s = sStart + a; s <= sStart + b; s += T.ds / 2) onSb[T.idx(s)] = 1;
     const vProf = (i, side) => { const bar = side > 0 ? T.br[i] : T.bl[i], e = w;
       if (onBr[i]) return [[e + sw, -0.02], [bar - 0.45, -0.02], [bar + 0.58, -0.02], [bar + 0.62, -1.3], [bar + 0.68, -1.4]];
       const y = T.hy[i], gAt = (o) => { const q = side * o; return tmGround(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) - y; }, lift = (o, h) => [o, Math.max(h, gAt(o) + 0.05)];
@@ -517,7 +519,7 @@
         const Q = (i, y, e) => { const o = side * (bar[i] + 0.12 + (e || 0)); return [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o]; };
         for (let i = 0; i < N - 1; i++) {
           const g = scen.get(T.px[i], T.pz[i]), both = (a) => a[i] && a[i + 1];
-          if (both(onBr)) {   // the bridge: a concrete parapet
+          if (both(onBr) || both(onSb)) {   // the bridges: a concrete parapet
             const a = Q(i, -0.1, -0.05), b = Q(i + 1, -0.1, -0.05), c = Q(i + 1, 0.95, -0.05), d = Q(i, 0.95, -0.05), a2 = Q(i, -0.1, 0.4), b2 = Q(i + 1, -0.1, 0.4), c2 = Q(i + 1, 0.95, 0.4), d2 = Q(i, 0.95, 0.4), inn = Q(i, 0.4, 0.18);
             g.quadO(a, b, c, d, [0.7, 0.69, 0.66], inn); g.quadO(a2, b2, c2, d2, [0.6, 0.59, 0.56], inn); g.quadO(d, c, c2, d2, [0.78, 0.76, 0.72], inn);
           } else if (nd[i] && nd[i + 1] && bk[i] && bk[i + 1]) {   // concrete: blocks striped white and black round a hairpin, a plain low wall under the bridge
@@ -527,10 +529,10 @@
             const a = Q(i, 0.45), b = Q(i + 1, 0.45), c = Q(i + 1, 0.8), d = Q(i, 0.8), ins = Q(i, 0.6, 3), ino = Q(i, 0.6, -3);
             g.quadO(a, b, c, d, steel, ins); g.quadO(a, b, c, d, steelB, ino);
             if (i % 2 === 0) { const p = Q(i, -0.35, 0.14); box(g, p[0], p[1], p[2], 0.13, 1.13, 0.13, T.hd[i], postC, null, true); }
-          } else if (!nd[i] && !onBr[i] && i % 25 === 0 && i > 2 && i < iE - 2) mkPosts.push([i, side]);
+          } else if (!nd[i] && !onBr[i] && !onSb[i] && i % 25 === 0 && i > 2 && i < iE - 2) mkPosts.push([i, side]);
         }
       }
-      out.barKind = (i, side) => { const si = side > 0 ? 1 : 0; return onBr[i] ? 1 : need[si][i] ? (blk[si][i] ? 1 : 0) : -1; };   // (Render: what stands on the barrier line at sample i: 1 the bridge's parapet, the hairpins' concrete blocks and the low walls under the bridge, 0 the W-beam, -1 nothing)
+      out.barKind = (i, side) => { const si = side > 0 ? 1 : 0; return onBr[i] || onSb[i] ? 1 : need[si][i] ? (blk[si][i] ? 1 : 0) : -1; };   // (Render: what stands on the barrier line at sample i: 1 the bridge's parapet, the hairpins' concrete blocks and the low walls under the bridge, 0 the W-beam, -1 nothing)
       const kp = caProps(out, mkPosts, (i, side) => vp[side > 0 ? 1 : 0][i]).spots;
       for (const sp2 of mkPosts) { if (kp.has(sp2)) continue;
         const [i, side] = sp2, o = side * ((side > 0 ? T.br[i] : T.bl[i]) + 0.42), p = [T.px[i] + T.nx[i] * o, T.hy[i], T.pz[i] + T.nz[i] * o], g = scen.get(p[0], p[2]);
@@ -613,16 +615,17 @@
 
     /* ---- by the road (def.obcestje: OpenStreetMap's, 23. 11. 2026): the footway along the ridge (pale stone, a step where the ground falls), the
        viewpoint at its end (a paved terrace, a railing on the three far sides), the mast (a grey three-legged lattice, 15 m: OpenStreetMap gives
-       no height), the bus stop below the finish (a pole and a blank blue plate), the concrete heads of the culverts under the road; each
+       no height), the bus stop below the finish (a pole and a blank blue plate), the concrete heads of the culverts under the road, the paved
+       area at the top (where the ground carries it), the escalators' tunnel mouth (its size an estimate), the short flights to the 999 steps; each
        past the barrier, clear of the buildings, out of the forest ---- */
     let nSide = 0;
     { const S = def.obcestje || {}, RS = rng(5233), stone = [0.7, 0.68, 0.64], rail = [0.55, 0.57, 0.6], conc = [0.66, 0.65, 0.62], dark = [0.07, 0.07, 0.08], stl = [0.58, 0.6, 0.63];
       const clear = (x, z, m) => { const n = vrNear(x, z); return !(n.i >= 0 && n.dd < m) && !excluded(x, z); };
-      const away = (x, z, m) => { for (let k = 0; k < 14; k++) { const n = vrNear(x, z); if (n.i < 0 || n.dd >= m) return excluded(x, z) ? null : [x, z, n.i];
+      const away = (x, z, m) => { for (let k = 0; k < 24; k++) { const n = vrNear(x, z); if (n.i < 0 || n.dd >= m) return excluded(x, z) ? null : [x, z, n.i];
         const i = n.i, sd = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i] >= 0 ? 1 : -1; x += T.nx[i] * sd * 0.5; z += T.nz[i] * sd * 0.5; } return null; };
       for (const L of S.path || []) { let on = 0;
         for (let k = 0; k + 3 < L.length; k += 2) { const ax = L[k], az = L[k + 1], dx = L[k + 2] - ax, dz = L[k + 3] - az, Ls = Math.hypot(dx, dz), m = Math.max(1, Math.round(Ls / 3)), ro = Math.atan2(dz, dx);
-          for (let q = 0; q < m; q++) { const f0 = q / m, f1 = (q + 1) / m, x = ax + dx * (f0 + f1) / 2, z = az + dz * (f0 + f1) / 2; if (!clear(x, z, 0.8)) continue;
+          for (let q = 0; q < m; q++) { const f0 = q / m, f1 = (q + 1) / m, x = ax + dx * (f0 + f1) / 2, z = az + dz * (f0 + f1) / 2; if (!clear(x, z, 0.8) || tmSlope(x, z) > 1) continue;   // (none on a cliff face)
             const ga = tmGround(ax + dx * f0, az + dz * f0), gb = tmGround(ax + dx * f1, az + dz * f1), top = Math.max(ga, gb) + 0.06, bot = Math.min(ga, gb) - 0.3;
             box(scen.get(x, z), x, bot, z, Ls / m + 0.25, top - bot, 1.6, ro, vary(stone, RS, 0.06), null, true); exclPush(x, z, 1.8); on = 1; } }
         nSide += on; }
@@ -649,6 +652,42 @@
         const L = Math.hypot(x - ox, z - oz) || 1, ux = (x - ox) / L, uz = (z - oz) / L, ro = Math.atan2(uz, ux), y = tmGround(x, z), g = scen.get(x, z);
         box(g, x, y - 0.7, z, 0.45, 1.75, 3.2, ro, conc); box(g, x + ux * 0.23, y - 0.25, z + uz * 0.23, 0.04, 0.8, 1.0, ro, dark);
         exclPush(x, z, 2.5); nSide++; }
+      // beyond the end of the road (its low wall) the barrier's width no longer counts
+      const eX = T.px[iE], eZ = T.pz[iE], eTx = T.tx[iE], eTz = T.tz[iE], open = (x, z, m) => { const n = vrNear(x, z); return !(n.i >= 0 && n.dd < m) || (x - eX) * eTx + (z - eZ) * eTz > 2.2; };
+      for (const [x0, z0, xi, zi] of S.portal || []) { const p = away(x0, z0, 1.2); if (!p) continue; const [x, z] = p, L = Math.hypot(xi - x0, zi - z0), ux = (xi - x0) / L, uz = (zi - z0) / L, ro = Math.atan2(uz, ux), g = scen.get(x, z), y = tmGround(x, z);
+        const put = (a, o, cy, sa, sy, so, col) => box(g, x + ux * a - uz * o, cy, z + uz * a + ux * o, sa, sy, so, ro, col, null, true);   // (a: into the slope, o: across)
+        for (const o of [-2.3, 2.3]) put(1.8, o, y - 0.8, 3.6, 4.0, 0.6, conc);
+        put(1.6, 0, y + 3.1, 4.0, 0.7, 5.8, stone); put(1.9, 0, y - 0.1, 3.2, 3.2, 4.0, dark); put(0.1, 0, y - 0.5, 2.2, 0.56, 4.0, stone);
+        exclPush(x + ux * 1.5, z + uz * 1.5, 4.5); nSide++; }
+      const tread = [0.74, 0.72, 0.67], riser = [0.56, 0.55, 0.52]; let yT = null;   // (stone as the 999 steps'; a flight starts at the height the one before it ended)
+      (S.stairs || []).forEach(([x0, z0, x1, z1, W], k, all) => { const L = Math.hypot(x1 - x0, z1 - z0), ux = (x1 - x0) / L, uz = (z1 - z0) / L; if (!open(x0, z0, 0.5)) return;
+        const yA = yT == null ? tmGround(x0, z0) + 0.06 : yT, yB = Math.max(yA + 0.3, k === all.length - 1 ? st.y0 : tmGround(x1, z1) + 0.1), m = Math.max(2, Math.round((yB - yA) / 0.15)), ro = Math.atan2(uz, ux), n = Math.max(1, Math.round(W / 4));
+        for (let q = 0; q < m; q++) for (let v = 0; v < n; v++) {   // (each step a block down into the ground, ~4 m wide pieces)
+          const a = (q + 0.5) * L / m, o = ((v + 0.5) / n - 0.5) * W, x = x0 + ux * a - uz * o, z = z0 + uz * a + ux * o, top = yA + (yB - yA) * (q + 1) / m, bot = Math.min(top - 0.4, tmGround(x, z) - 0.5);
+          box(scen.get(x, z), x, bot, z, L / m, top - bot, W / n, ro, riser, tread, true); }
+        yT = yB; for (let v = 0; v < n; v++) { const o = ((v + 0.5) / n - 0.5) * W; exclPush((x0 + x1) / 2 - uz * o, (z0 + z1) / 2 + ux * o, L / 2 + 0.5); } nSide++; });
+      for (const A of S.area || []) { const C = 2, n = A.length / 2, softs = new Set(); let on = 0, x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
+        for (let k = 0; k < n; k++) { x0 = Math.min(x0, A[k * 2]); x1 = Math.max(x1, A[k * 2]); z0 = Math.min(z0, A[k * 2 + 1]); z1 = Math.max(z1, A[k * 2 + 1]); }
+        const inside = (x, z) => { let c = false; for (let k = 0, j = n - 1; k < n; j = k++) { const ax = A[k * 2], az = A[k * 2 + 1], bx = A[j * 2], bz = A[j * 2 + 1]; if (az > z !== bz > z && x < (bx - ax) * (z - az) / (bz - az) + ax) c = !c; } return c; };
+        // a corner only one cell has (cell k, the way to its middle o, w3) goes onto that cell's middle, so a slanting edge is not a staircase
+        const tip = (k, o, w3) => { const a = Math.sign(-o), b = Math.sign(-w3) * nx; return !K[k + a] && !K[k + b] && !K[k + a + b]; };
+        const snap = (x, z) => { let best = 1e9, px = x, pz = z;   // (a corner outside the area or close to its edge goes onto the edge)
+          for (let k = 0, j = n - 1; k < n; j = k++) { const ax = A[k * 2], az = A[k * 2 + 1], dx = A[j * 2] - ax, dz = A[j * 2 + 1] - az, f = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz), 0, 1), ex = ax + dx * f, ez = az + dz * f, d = Math.hypot(x - ex, z - ez); if (d < best) { best = d; px = ex; pz = ez; } }
+          return best < 0.7 || !inside(x, z) ? [px, pz] : [x, z]; };
+        const at = (x, z, k, o, w3) => { let [px, pz] = snap(x, z); if (tip(k, o, w3) && px === x && pz === z) { px += o; pz += w3; } const v = vrNear(px, pz), i = v.i;   // (along the barrier the edge follows it, 1.6 m out; over the ground's creases)
+          if (i >= 0 && v.dd < 1.6 && !open(px, pz, 1.6)) { const q = ((px - T.px[i]) * T.nx[i] + (pz - T.pz[i]) * T.nz[i] >= 0 ? 1 : -1) * (1.6 - v.dd); px += T.nx[i] * q; pz += T.nz[i] * q; }
+          let y = tmGround(px, pz); for (const [u, w2] of [[0.8, 0], [-0.8, 0], [0, 0.8], [0, -0.8]]) y = Math.max(y, tmGround(px + u, pz + w2) - 0.05);
+          return [px, y + 0.08, pz]; };
+        const nx = Math.ceil((x1 - x0) / C), nz = Math.ceil((z1 - z0) / C), K = new Uint8Array(nx * nz);   // (the cells; then without the pieces of less than 25 cells, broken off by the slopes)
+        for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const mx = x0 + (i + 0.5) * C, mz = z0 + (j + 0.5) * C; if (inside(mx, mz) && open(mx, mz, 1) && tmSlope(mx, mz) <= 0.3) K[j * nx + i] = 1; }
+        for (let k0 = 0; k0 < K.length; k0++) if (K[k0] === 1) { const q = [k0]; K[k0] = 2;
+          for (let h = 0; h < q.length; h++) { const i = q[h] % nx, j = (q[h] - i) / nx; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const u = i + a, v = j + b; if (u >= 0 && v >= 0 && u < nx && v < nz && K[v * nx + u] === 1) { K[v * nx + u] = 2; q.push(v * nx + u); } } }
+          if (q.length < 25) for (const k of q) K[k] = 0; }
+        for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const k = j * nx + i; if (!K[k]) continue; const x = x0 + i * C, z = z0 + j * C, mx = x + C / 2, mz = z + C / 2;
+          const c = vary(stone, RS, 0.035); scen.get(mx, mz).quadUp(at(x, z, k, 1, 1), at(x, z + C, k, 1, -1), at(x + C, z + C, k, -1, -1), at(x + C, z, k, -1, 1), [c, c, c, c]); on++;
+          softs.add(Math.floor(mx / 6) + ',' + Math.floor(mz / 6)); }
+        for (const k of softs) { const [a, b] = k.split(','); crSoft.add(exclPush(a * 6 + 3, b * 6 + 3, 3.8)); }   // (no plants on it; people may stand there)
+        out.paved = (out.paved || 0) + on * C * C; if (on) nSide++; }
     }
 
     if (World.ext && World.ext.tianmenDan) World.ext.tianmenDan({ scen, CR, excl, crSoft, N, sStart, sFin, onBr, padS, padF }, { gy: tmGround, near: vrNear, slope: tmSlope, exclPush, onSide });   // the race day: js/world-tianmen-dan.js

@@ -164,5 +164,21 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   check('commentator: at least 15 named places with lines of their own (as Pikes Peak)', said.length >= 15, `${said.length} of ${def.names.length}`);
 }
 
+// by the road (def.obcestje, OpenStreetMap): the two stream bridges short and inside the race, each with its culvert's heads near it; the escalators'
+// tunnel mouth, the flights and the viewpoints past the barrier (or beyond the end of the road)
+{
+  const S = def.obcestje, near = (x, z) => { let b = 1e9, k = 0; for (let i = 0; i < T.px.length; i++) { const d = Math.hypot(T.px[i] - x, T.pz[i] - z); if (d < b) { b = d; k = i; } } return [b, k]; };
+  const br = S.streamBr || [], okBr = br.length === 2 && br.every(([a, b]) => { const i = T.idx(T.startS + (a + b) / 2);
+    return a > 0 && b > a && b - a <= 25 && b < T.raceLen && S.culv.some(c => Math.hypot((c[0] + c[2]) / 2 - T.px[i], (c[1] + c[3]) / 2 - T.pz[i]) < 25); });
+  check('by the road: the two bridges over the stream at the ends of its culverts', okBr, br.map(b => b.join('-') + ' m').join(', '));
+  const e = T.px.length - 1, past = (x, z) => { const [d, i] = near(x, z), side = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i]; return d > (side > 0 ? T.br[i] : T.bl[i]) || (x - T.px[e]) * T.tx[e] + (z - T.pz[e]) * T.tz[e] > 0; };
+  const pts = [...S.view, ...S.stairs.map(p => p.slice(0, 2))], inn = pts.filter(p => !past(p[0], p[1]));
+  check('by the road: viewpoints and flights past the barrier', S.view.length === 2 && S.stairs.length === 2 && !inn.length, inn.length ? 'on the road: ' + inn.join(' | ') : `${pts.length} places`);
+  // (the mouth's node lies inside the barrier line; the world moves it out in steps of 0.5 m, at most 24 of them, to 1.2 m past it)
+  const [pd, pi] = near(S.portal[0][0], S.portal[0][1]), po = (S.portal[0][0] - T.px[pi]) * T.nx[pi] + (S.portal[0][1] - T.pz[pi]) * T.nz[pi], move = (po > 0 ? T.br[pi] : T.bl[pi]) + 1.2 - pd;
+  check('by the road: the tunnel mouth off the asphalt, near enough to the barrier to be moved past it', S.portal.length === 1 && pd > T.w && move < 11, `${pd.toFixed(1)} m from the centre line, moved ${Math.max(0, move).toFixed(1)} m`);
+  check('by the road: the paved area at the top is one closed outline', S.area.length === 1 && S.area[0].length >= 6 && S.area[0].length % 2 === 0 && S.area[0].every(Number.isFinite), `${S.area[0].length / 2} points`);
+}
+
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exitCode = bad ? 1 : 0;
