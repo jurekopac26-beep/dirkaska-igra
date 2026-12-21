@@ -126,11 +126,11 @@
   "jsMs": 0.89
  },
  "sosnova": {
-  "calls": 212,
-  "maxCalls": 263,
-  "kverts": 438,
-  "maxKverts": 613,
-  "jsMs": 1.44
+  "calls": 198,
+  "maxCalls": 244,
+  "kverts": 424,
+  "maxKverts": 597,
+  "jsMs": 0.53
  },
  "izoard": {
   "calls": 172,
@@ -147,11 +147,11 @@
   "jsMs": 0.81
  },
  "kildare": {
-  "calls": 250,
-  "maxCalls": 274,
-  "kverts": 693,
-  "maxKverts": 761,
-  "jsMs": 1.63
+  "calls": 230,
+  "maxCalls": 265,
+  "kverts": 634,
+  "maxKverts": 743,
+  "jsMs": 0.62
  },
  "sacalobra": {
   "calls": 247,

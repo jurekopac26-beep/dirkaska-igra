@@ -2198,59 +2198,59 @@
   }
  },
  "sosnova/crash/cs": {
-  "digest": "4ce1c51b412ad0506c2313c5",
-  "lead": 2167.2,
+  "digest": "8223e743d8d3578250a4640b",
+  "lead": 1612.1,
   "car0": [
-   -3.44,
-   2.67
+   122.44,
+   -34.38
   ],
   "cover": {
    "dmg": 0.83,
    "loose": 5,
    "rescues": 0,
-   "repairs": 1
+   "repairs": 0
   }
  },
  "sosnova/formula/cs": {
-  "digest": "56b1e8205b9f95ece8d98c30",
-  "lead": 2995.5,
+  "digest": "34cbd29bc664a31ea2049ac4",
+  "lead": 1762.7,
   "car0": [
-   -238.34,
-   -156.98
+   136.72,
+   16.49
   ],
   "cover": {
    "dmg": 1,
    "loose": 7,
    "rescues": 1,
-   "repairs": 1
+   "repairs": 0
   }
  },
  "sosnova/lm/cs": {
-  "digest": "82e1560b3901100ff9bd2619",
-  "lead": 2963.1,
+  "digest": "3cf58aca5518e75c6a2cc57f",
+  "lead": 1736.7,
   "car0": [
-   -261.93,
-   -111.55
+   156.1,
+   -9.09
   ],
   "cover": {
    "dmg": 0.88,
    "loose": 3,
    "rescues": 1,
-   "repairs": 1
+   "repairs": 0
   }
  },
  "sosnova/car/cs": {
-  "digest": "3ce52292dfd1f7cb545a4ceb",
-  "lead": 2825.7,
+  "digest": "17c527502c01aa63982a9c3d",
+  "lead": 1648.9,
   "car0": [
-   -244.81,
-   -149.02
+   145.6,
+   10.14
   ],
   "cover": {
    "dmg": 0.59,
    "loose": 1,
    "rescues": 0,
-   "repairs": 1
+   "repairs": 0
   }
  },
  "izoard/race/cs": {
@@ -2450,21 +2450,21 @@
   }
  },
  "kildare/race/cs": {
-  "digest": "39479ca23dbdecf0db245aa0",
-  "lead": 1628.3,
+  "digest": "7ab00da29abf2fa47fe6ead5",
+  "lead": 1623.5,
   "car0": [
-   -294.75,
-   54.82
+   -287.2,
+   53.44
   ],
   "cover": {
-   "dmg": 0,
+   "dmg": 0.01,
    "loose": 0,
    "rescues": 0,
    "repairs": 0
   }
  },
  "kildare/demo/cs": {
-  "digest": "d26d2fb7fd3e47af4ca07c6c",
+  "digest": "70d68071f930344cf442113e",
   "lead": 1711.6,
   "car0": [
    -232.16,
@@ -2478,11 +2478,11 @@
   }
  },
  "kildare/upg/cs": {
-  "digest": "79efa49826cd33baac3395b4",
-  "lead": 1706.8,
+  "digest": "a76f217681b4e32534794497",
+  "lead": 1706.6,
   "car0": [
-   -278.13,
-   -4.77
+   -277.35,
+   -5.07
   ],
   "cover": {
    "dmg": 0,
@@ -2492,59 +2492,59 @@
   }
  },
  "kildare/crash/cs": {
-  "digest": "696f386e5a8a8bb2ef2a0497",
-  "lead": 2199,
+  "digest": "5136bf140b52974d6ad3f5cb",
+  "lead": 1613.8,
   "car0": [
-   -289.67,
-   51.34
+   -176.76,
+   28.2
   ],
   "cover": {
    "dmg": 0.59,
    "loose": 2,
    "rescues": 0,
-   "repairs": 1
+   "repairs": 0
   }
  },
  "kildare/formula/cs": {
-  "digest": "0cd1821d91c629307da6f130",
-  "lead": 2865.3,
+  "digest": "91e09d4372dec501a73cf22d",
+  "lead": 1687.5,
   "car0": [
-   -43.59,
-   -108.33
+   -247.26,
+   42.07
   ],
   "cover": {
-   "dmg": 0.76,
+   "dmg": 0.77,
    "loose": 5,
    "rescues": 1,
-   "repairs": 1
+   "repairs": 0
   }
  },
  "kildare/lm/cs": {
-  "digest": "84a979a21e71fab615ca0a28",
-  "lead": 2848.9,
+  "digest": "f00be20e0e88a0be440eb0e0",
+  "lead": 1672.2,
   "car0": [
-   -55.13,
-   -138.44
+   -257,
+   49.14
   ],
   "cover": {
-   "dmg": 0.74,
+   "dmg": 0.75,
    "loose": 4,
    "rescues": 1,
-   "repairs": 1
+   "repairs": 0
   }
  },
  "kildare/car/cs": {
-  "digest": "671b9ff5ec7f61b45c5e7094",
-  "lead": 2743.6,
+  "digest": "dc68d1186520aa31ae337786",
+  "lead": 1613.8,
   "car0": [
-   -74.19,
-   -191.06
+   -169.44,
+   30.36
   ],
   "cover": {
    "dmg": 1,
    "loose": 5,
    "rescues": 1,
-   "repairs": 1
+   "repairs": 0
   }
  },
  "sacalobra/race/cs": {
