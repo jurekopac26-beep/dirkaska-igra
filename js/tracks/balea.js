@@ -35,7 +35,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     en: { name: 'Bâlea, Romania', desc: 'The Transfăgărășan up the glacial Bâlea valley in Romania: four hairpins to Bâlea Lake at 2,034 m. The last 3.5 km of the road over the Făgăraș Mountains, from 1,802 m among alpine pastures, dwarf pine, rocks and scree, under the rocky ridge. A race against rivals, a time trial, a duel in the traffic and a run from the police.', escTo: 'To the lake' },
     runoff: 0.55, inner: 3.0, side: 3.4, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 6,
     elev: BALEA_H.map((h, i) => [i / (BALEA_H.length - 1), h / 10]),
-    // medal times of the time trial (s), dry and in the rain, in summer and in winter (winter: the cold tarmac or the snow, docs/dez-sneg.md): the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: Circuit Superstars physics)
+    // medal times of the time trial (s), dry and in the rain, in summer and in winter (winter: the cold tarmac or the snow, docs/dez-sneg.md): the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: arcade physics)
     medals: { cs: [111, 117, 126], wet: { cs: [135, 141, 152] }, winter: { cs: [130, 137, 147], wet: { cs: [162, 170, 182] } } },
     // the traffic of the open road (the duel, the run from the police): [car, van, bus, motorbike, truck] and a cyclist every so many metres each way; a
     // summer tourist road: cars and campers, very many motorbikes, a few coaches, hardly any trucks
