@@ -18,7 +18,7 @@
 // stamps' change goes into it too).
 // Generated files are made again instead of merged by hand: README »Zasluge« (from docs/zasluge/*.md by tools/zasluge.mjs, after every
 // merge; a README.md conflict inside »Zasluge« is no conflict, and a line an older branch still put into README »Zasluge« goes into
-// docs/zasluge/), js/lang.js pair by pair (both sides put a 'sl': 'en' pair on the same line: both kept; the same key changed
+// docs/zasluge/; its block of the frozen tracks is merged from both sides and never lost), js/lang.js pair by pair (both sides put a 'sl': 'en' pair on the same line: both kept; the same key changed
 // differently on both sides stays a conflict; a track's texts are in js/lang/<id>.js), the stamps by stamp.js as above.
 // What is left is listed (file, line of each hunk) and the merge stays open: resolve it, then node tools/stamp.js --strip and --check,
 // git add, git commit --no-edit. Exit code: 0 merged (or already up to date), 1 conflicts left, 2 an error (e.g. uncommitted changes).
@@ -85,6 +85,22 @@ const ZAS_DIR = path.join(ROOT, 'docs', 'zasluge');
 const zasOn = () => !!ZAS && fs.existsSync(ZAS_DIR);
 const show = (rev, f) => { const r = git(['show', rev + ':' + f]); return r.code ? null : r.out + '\n'; };
 const zasCut = (t) => { const m = /(^|\n)## Zasluge[^\n]*(\n|$)/.exec(t); return m ? m.index + m[1].length : -1; };
+// the block of the frozen tracks' credits (between its two marks in README »Zasluge«, not in docs/zasluge): kept from the sides, because
+// tools/zasluge.mjs only copies the one README.md has. A side without the block (an older branch, or one that lost it) never removes it.
+const frozenOf = (t) => (t && ZAS && ZAS.frozen ? ZAS.frozen(t).split('\n').slice(0, -1) : []);
+const frozenSides = () => {
+  const base = theirs && git(['merge-base', before, theirs]).out;
+  return { o: frozenOf(show(before, 'README.md')), b: base ? frozenOf(show(base, 'README.md')) : [], t: frozenOf(show(theirs, 'README.md')) };
+};
+// the block of the merge: { lines, left } (left: the first lines of the conflicts in it, 1-based)
+function frozenMerged() {
+  const { o, b, t } = frozenSides();
+  if (!o.length || !t.length) return { lines: o.length ? o : t, left: [] };
+  const r = resolveHunk('README.md', o, b, t);
+  if (r) return { lines: r, left: [] };
+  const body = (x) => x.slice(1, -1);   // (the marks stay outside the conflict, so that tools/zasluge.mjs still finds the block)
+  return { lines: [o[0], '<<<<<<< HEAD', ...body(o), '||||||| osnova', ...body(b), '=======', ...body(t), '>>>>>>> ' + ref, o[o.length - 1]], left: [2] };
+}
 const zasLines = (t) => { const i = t == null ? -1 : zasCut(t); return i < 0 ? [] : t.slice(i).split('\n').filter(l => l.startsWith('- ')); };
 // a side without docs/zasluge (a branch from before it) put its credits into README »Zasluge«: its new and removed lines go to
 // docs/zasluge (a new line into the file of the track it names, else after the line before it, else splosno.md)
@@ -94,13 +110,14 @@ function zasMigrate() {
   const files = new Map();   // name -> lines
   for (const f of fs.readdirSync(ZAS_DIR).filter(f => f.endsWith('.md'))) files.set(f.slice(0, -3), fs.readFileSync(path.join(ZAS_DIR, f), 'utf8').split('\n').filter(l => l.trim()));
   const where = (l) => [...files].find(([, ls]) => ls.includes(l));
+  const { o: frozenO, t: frozenT } = frozenSides();
   const touched = new Set(), baseL = zasLines(show(base, 'README.md'));
   for (const side of [before, theirs]) {
     if (git(['ls-tree', '-d', side, 'docs/zasluge']).out) continue;   // (its README »Zasluge« is made from its docs/zasluge)
     const sideL = zasLines(show(side, 'README.md'));
     for (const l of baseL.filter(x => !sideL.includes(x))) { const w = where(l); if (w) { w[1].splice(w[1].indexOf(l), 1); touched.add(w[0]); } }
     sideL.forEach((l, k) => {
-      if (baseL.includes(l) || where(l)) return;
+      if (baseL.includes(l) || where(l) || frozenO.includes(l) || frozenT.includes(l)) return;
       const m = /js\/tracks\/([a-z0-9]+)\.js|docs\/proge\/([a-z0-9]+)[.-]|js\/world-([a-z0-9]+)[.-]|js\/lang\/([a-z0-9]+)\.js/.exec(l);
       const id = m && (m[1] || m[2] || m[3] || m[4]);
       let prev = null;
@@ -120,8 +137,15 @@ function zasMigrate() {
 const zasluge = () => {
   if (!zasOn()) return [];
   const moved = zasMigrate();
+  // a merge without a conflict in README.md takes a side's lost block as removed: put back (not after a fast-forward: nothing of ours)
+  const full = path.join(ROOT, 'README.md'), text = fs.readFileSync(full, 'utf8');
+  let back = false;
+  if (!frozenOf(text).length && git(['merge-base', '--is-ancestor', before, theirs]).code !== 0) {
+    const { o, t } = frozenSides(), block = o.length ? o : t;
+    if (block.length) { fs.writeFileSync(full, text.replace(/\n*$/, '\n') + block.join('\n') + '\n'); back = true; }
+  }
   const r = ZAS.run(ROOT);
-  return r.changed ? [...moved, 'README.md'] : moved;
+  return r.changed || back ? [...moved, 'README.md'] : moved;
 };
 const made = (files) => (!files.length ? '' : '; znova ustvarjeno: ' + files.join(', '));
 
@@ -327,7 +351,9 @@ for (const file of order(conflicts())) {
     const pre = readmeText();
     if (pre !== null) {
       const r = resolveFile(file, pre), full = path.join(ROOT, file);
-      fs.writeFileSync(full, r.text.replace(/\n*$/, '\n\n') + '## Zasluge\n');
+      const head = r.text.replace(/\n*$/, '\n\n') + '## Zasluge\n', fz = frozenMerged();
+      fs.writeFileSync(full, head + (fz.lines.length ? fz.lines.join('\n') + '\n' : ''));
+      r.left.push(...fz.left.map(n => head.split('\n').length - 1 + n));
       if (r.left.length) leftovers.push({ file, lines: r.left });
       else if (leftovers.some(l => l.file.startsWith('docs/zasluge/'))) leftovers.push({ file, why: 'po rešitvi docs/zasluge poženi node tools/zasluge.mjs' });
       else { git(['add', '--', file]); resolved.push(file); }

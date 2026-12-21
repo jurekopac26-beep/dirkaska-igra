@@ -6,7 +6,8 @@
 // Also: a real conflict in a page (left marked, without stamps, exit 1), a merge without conflicts that brings a stamp (taken off into
 // the merge commit), a link to a deleted file (printed), a fast-forward, an up-to-date branch and uncommitted changes (exit 2). The
 // generated files: js/lang.js merged pair by pair (the same key changed differently stays a conflict), README »Zasluge« made again from
-// docs/zasluge after the merge, and an older branch's README »Zasluge« line moved into docs/zasluge.
+// docs/zasluge after the merge, and an older branch's README »Zasluge« line moved into docs/zasluge; README's block of the frozen
+// tracks is never lost.
 'use strict';
 const { spawnSync } = require('child_process');
 const fs = require('fs'), os = require('os'), path = require('path'), assert = require('assert');
@@ -214,6 +215,59 @@ try {
   assert.match(r.stdout, /znova ustvarjeno: docs\/zasluge\/t1\.md/);
   assert.match(read('README.md'), /\n- a\n- b\n- c \(js\/tracks\/t1\.js\)\n$/);
   assert.strictEqual(zas(true).status, 0);
+
+  // 4g. README's block of the frozen tracks (between its marks, not in docs/zasluge) stays: a conflict in »Zasluge«, a conflict in the
+  // text above, a side without the block, a block changed on one side, and changed differently on both (a conflict inside the marks)
+  const [FB, FE] = ['FROZEN_BEGIN', 'FROZEN_END'].map(n => new RegExp(`export const ${n} = '([^']+)'`).exec(fs.readFileSync(ZAS, 'utf8'))[1]);
+  const count = (s) => read('README.md').split(s).length - 1;
+  const block = (...l) => [FB, ...l, FE, ''].join('\n');
+  const readmeEdit = (a, b) => { assert.ok(read('README.md').includes(a), a); write('README.md', read('README.md').replace(a, b)); };
+  const branch = (name, from, edit) => { git('checkout', '-q', '-b', name, from); edit(); zas(); commit(name, '--strip'); };
+  const intact = (...l) => {
+    assert.strictEqual(count('zamrznjene-proge'), 2, 'blok zamrznjenih prog');
+    assert.ok(read('README.md').endsWith('\n' + block(...l)), read('README.md'));
+    assert.strictEqual(zas(true).status, 0);
+    assert.strictEqual(git('status', '--porcelain'), '');
+  };
+  const merged = (into, from, ...l) => {
+    git('checkout', '-q', into);
+    r = tool(from);
+    assert.strictEqual(r.status, 0, r.stdout + r.stderr);
+    intact(...l);
+  };
+  branch('f0', 'z0', () => write('README.md', read('README.md') + block('- f1', '- f2')));
+  branch('f1', 'f0', () => write('docs/zasluge/p1.md', '- p1\n'));
+  branch('f2', 'f0', () => write('docs/zasluge/p2.md', '- p2\n'));
+  merged('f1', 'f2', '- f1', '- f2');   // (both added a line at the same place of »Zasluge«: README.md in conflict)
+  assert.match(r.stdout, /rešeni spori: README\.md/);
+  assert.match(read('README.md'), /\n- a\n- p1\n- p2\n- b\n/);
+  branch('f3', 'f0', () => { write('docs/zasluge/p3.md', '- p3\n'); readmeEdit('- f2\n', '- f2 (nov)\n'); });
+  merged('f1', 'f3', '- f1', '- f2 (nov)');
+  branch('f4', 'f0', () => { write('docs/zasluge/p4.md', '- p4\n'); readmeEdit(block('- f1', '- f2'), ''); });   // (lost it earlier)
+  assert.strictEqual(count('zamrznjene-proge'), 0);
+  git('branch', 'f4b', 'f4');
+  merged('f4', 'f2', '- f1', '- f2');
+  merged('f2', 'f4b', '- f1', '- f2');
+  git('branch', 'f5', 'f4b');
+  branch('f6', 'f0', () => write('js/a.js', 'var A = 6;\n'));
+  merged('f5', 'f6', '- f1', '- f2');   // (README.md not in conflict)
+  // the text above in conflict: the merge stays open, the block is there already
+  branch('f7', 'f0', () => readmeEdit('besedilo', 'besedilo 7'));
+  branch('f8', 'f0', () => readmeEdit('besedilo', 'besedilo 8'));
+  r = tool('f7');
+  assert.strictEqual(r.status, 1, r.stdout + r.stderr);
+  assert.deepStrictEqual(conflicted(), ['README.md']);
+  assert.ok(read('README.md').endsWith(block('- f1', '- f2')));
+  git('merge', '--abort');
+  // the same line of the block changed differently: a conflict inside the marks, listed with its line
+  branch('f9', 'f0', () => readmeEdit('- f2\n', '- f2 (9)\n'));
+  branch('f10', 'f0', () => readmeEdit('- f2\n', '- f2 (10)\n'));
+  r = tool('f9');
+  assert.strictEqual(r.status, 1, r.stdout + r.stderr);
+  assert.strictEqual(count('zamrznjene-proge'), 2);
+  const at = +/README\.md \(1 del, vrstica (\d+)\)/.exec(r.stdout)[1];
+  assert.match(read('README.md').split('\n')[at - 1], /^<<<<<<</);
+  git('merge', '--abort');
 
   // 5. a fast-forward: main's commits stay as they are
   git('checkout', '-q', 'ff');
