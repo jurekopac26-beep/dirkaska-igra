@@ -141,9 +141,10 @@ try {
       RG.meshes === 3 && RG.verts < 70000 && RG.wall > 0 && RG.wall < 2000 && RG.main < 90 && RG.tris < 160000, JSON.stringify({ meshes: RG.meshes, verts: RG.verts, wall: RG.wall, main: RG.main, tris: RG.tris }));
     // the cabinet before the car and the colour circles: every thing to tap on the screen in the first view, clear of the page's buttons,
     // at least 40 x 40 px to a tap (the small ones' places grown round their middles: pick)
-    const FR = await page.evaluate(() => { const G = Garage3D, st = document.getElementById('g-stage').getBoundingClientRect(), low = document.getElementById('g-low').getBoundingClientRect(), head = document.querySelector('.g-head').getBoundingClientRect();
+    const FR = await page.evaluate(() => { const G = Garage3D, st = document.getElementById('g-stage').getBoundingClientRect(), low = document.getElementById('g-low').getBoundingClientRect(), head = document.querySelector('.g-head').getBoundingClientRect(),
+        row = document.getElementById('g-demo').getBoundingClientRect().height;   // (19. 12., odločitev B »Trak ostane«: the picture fitted as without the MOCKUP row, the row and the buttons under it over the regal's top: the line at the top is the one without the row)
       const keys = ['mq0', 'mq1', 'mq2', 'service', 'lift', ...[0, 1, 2, 3, 4, 5, 6, 7].map(i => 'col' + i), 'rgl:TURBO', 'rgl:SNOW', 'rgl:GT WING', ...G.drawers.els.map(e => 'drw:' + e)], out = {};
-      for (const k of keys) { const b = G.box(k), cx = b.x + b.w / 2, cy = b.y + b.h / 2, h = G.pick(cx, cy); out[k] = { on: cx > 0 && cx < st.width && cy > head.bottom - st.top && cy < low.top - st.top, hit: h && h.key === k, w: Math.round(b.w), h: Math.round(b.h) }; }
+      for (const k of keys) { const b = G.box(k), cx = b.x + b.w / 2, cy = b.y + b.h / 2, h = G.pick(cx, cy); out[k] = { on: cx > 0 && cx < st.width && cy > head.bottom - st.top - row && cy < low.top - st.top, hit: h && h.key === k, w: Math.round(b.w), h: Math.round(b.h) }; }
       return out; });
     // (the user's decision 15. 12., N15: the cabinet's drawers flat across the screen, the four inner ones on it, the four outer ones
     // (maska, celjusti, nalepke, zavore) hidden past its sides as on the user's picture: these must be off the screen and still picked)
@@ -868,12 +869,14 @@ try {
     for (const [w, h] of [[640, 360], [915, 412]]) {
       await viewport(w, h, 600);
       // (P-CI 18. 12.: on a loaded machine the camera can still be on its way to the new frame after 600 ms: the same measure again, up to 4 s)
-      let lay; for (let t = 0; t < 9; t++) { if (t) await page.waitForTimeout(500); lay = await page.evaluate(() => { const r = (id) => document.getElementById(id).getBoundingClientRect(), app = document.getElementById('g-app').getBoundingClientRect(), top = r('g-track').bottom - app.top, low = r('g-prev').top - app.top;
+      let lay; for (let t = 0; t < 9; t++) { if (t) await page.waitForTimeout(500); lay = await page.evaluate(() => { const r = (id) => document.getElementById(id).getBoundingClientRect(), app = document.getElementById('g-app').getBoundingClientRect(), top = r('g-track').bottom - app.top - r('g-demo').height, low = r('g-prev').top - app.top;   // (the top line as without the MOCKUP row: odločitev B 19. 12.)
         const car = Garage3D.box('car'), b = ['mq0', 'mq1', 'mq2', 'service', 'col0', 'col7'].map(k => Garage3D.box(k)), d = Garage3D.drawers.els.map(e => Garage3D.box('drw:' + e)), wing = Garage3D.box('rgl:DOUBLE WING');
         const nm = [...document.querySelectorAll('.g-cb .nm')];
         // (the wing on the regal whole on the screen and to tap: no page button over its middle, its top near the top buttons; 18. 12.: lying at 640 x 360 it
         // stands beside the top buttons, its foot ~6 px over their line, so the old »foot no more than 4 px over it« failed though it was whole and free)
-        const gl = Garage3D.renderer.domElement, gr = gl.getBoundingClientRect(), wel = wing && document.elementFromPoint(gr.left + wing.x + wing.w / 2, gr.top + wing.y + wing.h / 2), wtap = !!wing && wing.y >= 0 && wel === gl && wing.y < top + 0.15 * innerHeight;
+        const gl = Garage3D.renderer.domElement, gr = gl.getBoundingClientRect(),
+          // (odločitev B 19. 12.: the MOCKUP row lies over the regal's top: the wing tapped at the middle of its part under the row, at least 10 px of it free)
+          wy0 = wing && Math.max(gr.top + wing.y, r('g-demo').bottom), wy1 = wing && gr.top + wing.y + wing.h, wel = wing && document.elementFromPoint(gr.left + wing.x + wing.w / 2, (wy0 + wy1) / 2), wtap = !!wing && wing.y >= 0 && wy1 - wy0 >= 10 && wel === gl && wing.y < top + 0.15 * innerHeight;
         return { car: __garage.S.car, top: Math.round(top), low: Math.round(low), carY: car && [Math.round(car.y), Math.round(car.y + car.h)], b: b.map(x => x && [Math.round(x.y), Math.round(x.y + x.h)]), wing: wing && [Math.round(wing.y), Math.round(wing.h)], cam: [...Garage3D.camera.position.toArray().map(v => +v.toFixed(2)), Garage3D._dbg.zoom, +Garage3D.camera.fov.toFixed(1)],
           drw: Math.round(Math.max(...d.map(x => x ? x.y + x.h : 1e9))), names: nm.map(n => n.textContent), nmw: nm.map(n => [n.style.fontSize, n.scrollWidth, n.clientWidth, Math.round(n.parentElement.getBoundingClientRect().width)]),
           why: [!!car && car.y >= top - 2 && car.y + car.h <= low, b.every(x => x && x.y >= top && x.y + x.h <= low), d.every(x => x && x.y + x.h <= low + 2), wtap,
