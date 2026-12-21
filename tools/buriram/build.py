@@ -1,7 +1,7 @@
 # Buriram, Tajska: the game's track file from the track data (tools/buriram/buriram.json and its PNG grids, made by tools/proga-podatki.py).
 #   python3 -I tools/buriram/build.py   -> js/tracks/buriram.js (centre line, heights, names, pits, stands, terrain, land cover, scenery data, horizon)
 # Edit the names, the pits, the stands and the text here, not in the generated file. Plan: docs/nove-proge-1-0.md (Del 3, A15), the track: docs/proge/buriram.md.
-import base64, json, math, os
+import base64, json, math, os, re
 import numpy as np
 from PIL import Image
 from scipy import ndimage
@@ -187,8 +187,10 @@ COMM = {
            'Green light! The pack charges across the plateau!', 'Go, go, go! The race is on in Isan!'],
 }
 
-OSM_WALLS = [[-77.0, -69.3, -56.0, -110.8, -43.7, -168.2], [-41.7, -172.8, -30.4, -244.5, -31.4, -277.8],
-         [-29.4, -290.6, -43.2, -322.4, -52.4, -339.3, -64.7, -352.6, -91.9, -373.1, -165.7, -411.0]]   # (OSM, the data's frame)
+CROWN_D = 90   # the trees by the canopy height so far from the lap's centre line (m)
+# the way into the pits and out of them (OSM highway=raceway, way 677379784: from the last left, round outside Turn 12, by the garages and
+# out past Turn 1 onto the straight), [x, z, ...] from the finish line: drawn where it runs outside the game's barriers only
+PIT_WAY = [252.6, -121.4, 261.1, -96.9, 267.5, -74.5, 269.5, -53.2, 284.3, 106.9, 282.7, 127.4, 275.9, 139.2, 266, 146.1, 251.2, 149.9, 242, 149.5, 196.4, 135.8, 186.9, 132.4, 178.6, 127.4, 166, 115.3, 116.6, 73.1, 91.9, 57.5, -252.7, -109, -259.8, -114.1, -264.6, -118.9, -269.3, -127.1, -271.8, -136.4, -272.1, -147.3, -269.7, -182, -266.2, -201.6, -261, -219, -223.7, -332.6, -197.5, -403.4]
 
 def scenery():
     M = 560; c = 16
@@ -239,11 +241,14 @@ def scenery():
         if r[3] == 2 or r[0] not in ('service', 'unclassified'): continue
         q = mv(r[-1]); svc += [len(q) // 2] + q
     wetl = [[round(v * 2) / 2 for v in mv(r)] for r in WET]
-    # the walls round the infield's grounds (OSM barrier=wall, ways 1327506912, 1327506913 and 1327506915, some 30-75 m right of the back
-    # straight and Turns 4 and 11-12; OSM gives no height: a plain plastered wall of 2.2 m, the builder's): [n, x0, z0, x1, z1, ...]
-    walls = []
-    for q in OSM_WALLS: q = mv(q); walls += [len(q) // 2] + q
-    return D, LC, dict(bld=bld, svc=svc, lakes=LK, wet=wetl, walls=walls)
+    # the trees along the lap (within CROWN_D m of its centre line): one where the canopy height (Meta / WRI, 10 m cells) says 4 m or more,
+    # as high as it says: [x, z, height, ...]; the woods' random trees start farther out (BR_WOODS.near in js/world-buriram.js)
+    crowns = []; jj, ii = np.nonzero(a3 >= 4)
+    for j, i in zip(jj, ii):
+        x = g3['x0'] + (i + 0.5) * g3['cell']; z = g3['z0'] + (j + 0.5) * g3['cell']
+        if np.hypot(P[:, 0] - x, P[:, 1] - z).min() < CROWN_D and not any(inside(p, np.array([x]), np.array([z]))[0] for p in [pairs(L[1:]) for L in LK]):
+            crowns += [round(float(x)), round(float(z)), int(a3[j, i])]
+    return D, LC, dict(bld=bld, svc=svc, lakes=LK, wet=wetl, crowns=crowns, pitw=[len(PIT_WAY) // 2] + PIT_WAY)
 
 # ---- the horizon (def.far for Riverside's rsFar): the highest ground in rings round the circuit (the plateau's low swells, the woods and
 # the villages on it, the town of Buriram to the east) ----
@@ -302,7 +307,9 @@ var TRACK_DEFS = TRACK_DEFS || [];
   // filled, 16 m cells, heights above the finish line), land cover (lc, 16 m cells: 0 the lawns and the grass, 1 the trees, 2 the rice
   // fields, the wetlands and the pond, 3 the car parks and the villages: ESA WorldCover, the canopy height and OSM), and sk: the building
   // behind the end of the pit building (bld: [x, z, length, width, angle (deg), height]: OSM), the service roads round the circuit (svc:
-  // [points, x, z, ...]: OSM), the pond in the infield (lakes: [name, x, z, ...]: OSM), the wetlands (wet: [x, z, ...]: OSM); the horizon
+  // [points, x, z, ...]: OSM), the pond in the infield (lakes: [name, x, z, ...]: OSM), the wetlands (wet: [x, z, ...]: OSM), the trees within
+  // 90 m of the lap (crowns: [x, z, height, ...]: the canopy height), the
+  // way into the pits and out (pitw: [points, x, z, ...]: OSM); the horizon
   // (far: the highest ground in rings round the circuit, Copernicus DEM, for Riverside's rsFar).
   // The names: plain descriptions only (no names of people, firms, races or the circuit).
   // Data: the OSM-derived data in this file under the ODbL 1.0; the heights: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and
@@ -347,7 +354,11 @@ var TRACK_DEFS = TRACK_DEFS || [];
            desc_en=json.dumps(DESC_EN, ensure_ascii=False), real=REAL_KM, names='\n'.join(names), comm=json.dumps(COMM, ensure_ascii=False), turns=turns,
            pit=json.dumps(PIT), row=json.dumps(PIT_ROW), walls=json.dumps(WALLS), wide=json.dumps(WIDE), stands=js(STANDS).replace(',', ', '), drs=json.dumps(DRS),
            sectors=json.dumps(SECTORS), dem=js(D), lc=js(LC), sk=js(SK), far=js(FAR), pts=pts)
-    path = os.path.join(ROOT, 'js', 'tracks', 'buriram.js'); open(path, 'w').write(src)
+    path = os.path.join(ROOT, 'js', 'tracks', 'buriram.js')
+    # (def.stranske, the roads that meet the track: tools/cesta/izvoz.py wrote them into the file: kept)
+    keep = re.search(r'    // roads for the look only \(package Realizem E.*?\n    stranske: [^\n]*\n', open(path).read(), re.S) if os.path.exists(path) else None
+    if keep: src = src.replace('    points: [', keep.group(0) + '    points: [', 1)
+    open(path, 'w').write(src)
     print('wrote', path, len(src.encode()) // 1024, 'KB;', NP, 'points, %.1f m;' % LEN, len(hk), 'heights (%.1f .. %.1f m above the finish line, %.1f m a.s.l.);' % (hk.min() - H0, hk.max() - H0, H0),
           'dem', D['nx'], 'x', D['nz'], 'lo %.1f step %.2f' % (D['lo'], D['step']), '; lc', LC['nx'], 'x', LC['nz'], len(LC['rle']), 'chars; buildings', len(SK['bld']) // 6,
           '; service roads', sum(1 for _ in svc_iter(SK['svc'])), '; lakes', len(SK['lakes']), '; wetlands', len(SK['wet']))

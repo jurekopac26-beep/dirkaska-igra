@@ -71,10 +71,20 @@
       let h = sp === 0 ? 11 + r2 * 8 : sp === 1 ? 9 + r2 * 8 : 1.6 + r2 * 2; if (far) h *= 1.06;
       return [sp, h, h * (sp === 0 ? 0.95 + r3 * 0.15 : sp === 1 ? 1.05 + r3 * 0.3 : 1.3 + r3 * 0.4)];
     },
+    // along the lap (90 m of its centre line: tools/buriram/build.py, CROWN_D) no random trees: one where the canopy height says a tree, as high
+    // as it says (def.sk.crowns: [x, z, height, ...], its 10 m cells: 3 m either way), mostly rain trees; a sugar palm among those of 9 m and more
+    near: 90, at(R) {
+      const C = (API.T.def.sk || {}).crowns || [], out = [];
+      for (let k = 0; k < C.length; k += 3) {
+        const h = C[k + 2] * (0.95 + R() * 0.1), sp = h >= 9 && R() < 0.3 ? 0 : 1;
+        out.push([C[k] + (R() - 0.5) * 6, C[k + 1] + (R() - 0.5) * 6, sp, h, h * (sp === 0 ? 1 : 1.05 + R() * 0.3)]);
+      }
+      return out;
+    },
   };
 
   // the service roads round the circuit (def.sk.svc: OSM's highway=service and =unclassified): plain asphalt 5 m wide on the ground, its two
-  // edges every 4 m (the terrain under them), 8 cm over it and drawn over it; not inside the barriers nor within 4 m past them (the
+  // edges every 4 m (the terrain under them), 8 cm over it and drawn over it; up to 0.5 m from the barriers, not inside them (the
   // run-offs are the builder's), the trees and the people off them
   function brWays({ root, exclPush, CR, naCesti }, S, HW, col, map, name, st) {
     const rb = new RB(true), na = (p) => !!naCesti && naCesti(p[0], p[1], -1.8);   // (on a side road's asphalt: World.cesta's, def.stranske)
@@ -86,7 +96,7 @@
       for (let q = 0; q < pts.length; q++) {
         const [x, z] = pts[q], a = pts[Math.max(0, q - 1)], b = pts[Math.min(pts.length - 1, q + 1)], dx = b[0] - a[0], dz = b[1] - a[1], dl = Math.hypot(dx, dz) || 1;
         if (q) along += Math.hypot(x - pts[q - 1][0], z - pts[q - 1][1]);
-        const nn = nrNear(x, z); if (nn.i >= 0 && nn.dd < 4 + HW) { prev = -1; continue; }
+        const nn = nrNear(x, z); if (nn.i >= 0 && nn.dd < 0.5 + HW) { prev = -1; continue; }
         if (on && on[q] && on[Math.max(0, q - 1)] && on[Math.min(pts.length - 1, q + 1)]) { prev = -1; continue; }   // (the side road is drawn there already; one step over its end, no gap)
         const nx = -dz / dl, nz = dx / dl, row = [-HW, HW].map(o => { const px = x + nx * o, pz = z + nz * o; return [px, nrGround(px, pz) + 0.08, pz]; });   // (left to right in the way's direction: (nx, nz) its right)
         const r = rb.row(row, [col, col], row.map((e, j) => [j * HW / 2, along / 4]));
@@ -265,6 +275,7 @@
   function brExtra(o) {
     const { scen, exclPush, CR, root, out, tex } = o, sk = API.T.def.sk || {}, R = rng(8137), st = { road: 0, lakes: 0, reeds: 0, main: 0, buildings: 0, far: 0, way: [] };
     brWays(o, sk.svc || [], 2.5, [0.9, 0.9, 0.92], tex.asphalt, 'buriram service roads', st);
+    brWays(o, sk.pitw || [], 3, [0.82, 0.82, 0.85], tex.asphalt, 'buriram pit way', st);   // (the real way into the pits and out, where it runs outside the barriers: for the look, nobody drives there)
     const way = st.way; delete st.way;   // the animals of js/world-zivali.js keep off the service roads (flat on the ground: its cells do not show them)
     out.lifeAvoid = (x, z, r) => { const d2 = (r + 4) * (r + 4); for (let k = 0; k < way.length; k += 2) if ((way[k] - x) ** 2 + (way[k + 1] - z) ** 2 < d2) return true; return false; };
     brWater(o, st);
@@ -277,14 +288,6 @@
       let y = 1e9; for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) y = Math.min(y, nrGround(x + (a * L * c - b * W * s) / 2, z + (a * L * s + b * W * c) / 2));
       box(scen.get(x, z), x, y - 0.4, z, L, h + 0.4, W, rot, WALL[Math.floor(R() * 2)], ROOF[Math.floor(R() * 2)], true);
       exclPush(x, z, Math.hypot(L, W) / 2 + 2); CR.avoid(x, z, Math.hypot(L, W) / 2 + 1); st.buildings++;
-    }
-    // the walls round the infield's grounds (OSM barrier=wall, def.sk.walls): plastered, 2.2 m (OSM gives no height), a box a segment
-    const wl = sk.walls || [], WCOL = [0.9, 0.88, 0.82], WTOP = [0.78, 0.76, 0.72]; st.walls = 0;
-    for (let k = 0; k < wl.length; k += 1 + 2 * wl[k]) {
-      for (let j = 0; j + 1 < wl[k]; j++) {
-        const x0 = wl[k + 1 + 2 * j], z0 = wl[k + 2 + 2 * j], x1 = wl[k + 3 + 2 * j], z1 = wl[k + 4 + 2 * j], L = Math.hypot(x1 - x0, z1 - z0), x = (x0 + x1) / 2, z = (z0 + z1) / 2;
-        box(scen.get(x, z), x, Math.min(nrGround(x0, z0), nrGround(x1, z1)) - 0.3, z, L + 0.2, 2.5, 0.25, Math.atan2(z1 - z0, x1 - x0), WCOL, WTOP, true); st.walls++;
-      }
     }
     if (API.T.def.far && API.rsFar) { out.dyn.far = API.rsFar(root, API.T.def.far, 'summer', 6, brFarCol); st.far = 1; }   // (World.update: no car, back where it was built)
     if (World.ext.buriramDan) st.dan = World.ext.buriramDan(o);   // (the race day: js/world-buriram-dan.js)

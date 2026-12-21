@@ -92,6 +92,11 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
   check('scenery: the pond on the inside of the lefts of Turns 4-6 (on their left, 2.2-2.8 km; outside the lap\'s loop), the three wetlands in the infield (inside the loop), all outside the barriers',
     pond.length >= 8 && inPoly(pond, pc[0], pc[1]) && pq.lat < 0 && pq.d > 2200 && pq.d < 2800 && loops(pc) === 0 && outside(pond) && wet.length === 3 && wet.every(w => w.length >= 4 && loops(mid(w)) === 1 && outside(w)),
     `the pond ${pond.length} points, by ${Math.round(pq.d)} m, ${Math.round(-pq.lat)} m left of the centre line; wetlands ${wet.map(w => w.length).join(', ')} points`);
+  const cr = sk.crowns, ct = []; for (let k = 0; k < cr.length; k += 3) ct.push([Math.abs(near(cr[k], cr[k + 1]).lat), cr[k + 2]]);
+  check('scenery: the trees along the lap by the canopy height (40 or more within 90 m, 4-25 m high, none nearer than 45 m); the walls of the infield only once (js/world-realizem15-buriram.js)',
+    cr.length % 3 === 0 && ct.length >= 40 && ct.every(([d, h]) => d >= 45 && d <= 91 && h >= 4 && h <= 25) && !sk.walls, `${ct.length} trees, the nearest ${Math.min(...ct.map(c => c[0])).toFixed(0)} m`);
+  const pw = poly(sk.pitw, 1).map(p => near(p[0], p[1])), po = pw.filter(q => q.lat < 0 && -q.lat > T.bl[q.i]).length;
+  check('scenery: the real way of the pits (OSM) on the left of the track, some of it outside the barriers', sk.pitw[0] === pw.length && pw.length >= 20 && po >= 5 && pw.every(q => q.lat < 2), `${pw.length} points, ${po} outside the barriers`);
   let nr = 0, np = 0, inb = 0, short = 0; for (let k = 0; k < sk.svc.length;) { const m = sk.svc[k]; nr++; if (m < 2) short++;
     for (let q = 0; q < m; q++) { const qq = near(sk.svc[k + 1 + q * 2], sk.svc[k + 2 + q * 2]); np++; if (Math.abs(qq.lat) < (qq.lat > 0 ? T.br[qq.i] : T.bl[qq.i])) inb++; } k += 1 + m * 2; }
   check('scenery: 20 or more service roads (OSM), each of 2 points or more, at least 80 % of their points outside the barriers', nr >= 20 && !short && inb / np <= 0.2, `${nr} roads, ${np} points, ${inb} inside the barriers`);
