@@ -62,6 +62,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Kanaba, Uganda: dan dirke (UKAZ 15.55) | jure.kopac26 | `dodelava/kanaba` | #1599 | v delu 9. 12.: veja `dodelava/kanaba-dan-dirke` spojena v #1599, odločitev C (9. 12.). |
 | Rio do Rastro: dan dirke ob cesti (UKAZ 15.55, `js/world-rastro-dan.js`) | jure.kopac26 | `dodelava/rastro` | #1639 | v delu 9. 12.; kartica `rastro-dan-dirke` (A privzeto) |
 | Quezaltepeque: dan dirke (UKAZ 15.55) | jure.kopac26 | `dodelava/quezaltepeque-2` | #1634 | narejeno 9. 12., čaka Združevanje (kartica `quezaltepeque-dan-dirke`) |
+| Quezaltepeque: čim bolj kot v resnici (podlage servisnih cest in hiše po OSM) | jure.kopac26 | `dodelava/quezaltepeque-resnica` | ob vpisu | v delu 21. 12.; datotek in vrstic iz #1552, #1548 in #1582 se ne dotika |
 | Sepang, Malezija: dan dirke (P990) | biketraveler | `dodelava/sepang-dan-dirke` | #1706 | Ready 9. 12.; golden prek golden.yml |
 | Krásna Hôrka: dan dirke (UKAZ 15.55), v PR croatiadata | jure.kopac26 | `dodelava/krasnahorka` | #1235 | v delu 9. 12. |
 | Luanda, Angola: dan dirke (Pregled 16.25, #1627) | croatiadata | `dodelava/luanda-dan-dirke` | #1715 | v delu 9. 12.; združi po #1689 |
