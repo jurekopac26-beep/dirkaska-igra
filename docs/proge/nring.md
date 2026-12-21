@@ -41,6 +41,7 @@ Iz OpenStreetMap (ODbL), pas do 60 m, `tools/proga/nring-predmeti.py` (zamik pro
   - **Širina ceste** (`widths`, izbira C »vmes«): na pol poti med OSM in dosedanjimi 11 m, najmanj 9 m, prehodi 30 m, kjer OSM širine nima, ostane 11 m. Po krogu 9,1–11,5 m (povprečje 9,9 m; OSM večinoma 7,6–8,5 m). Zadnjih ~750 m pred ciljem najmanj 9,8 m namesto 9 m: tam stoji štartna vrsta 100 avtov in najširša vozila sicer ne bi bila cela na asfaltu.
   - **Mivka** (`gravelStrips`, izbira B): ob levem robu 3,86–4,01, 14,44–14,54 in 15,29–15,40 km, od robnika do ograje; zavira kot vsaka mivka v igri.
   - **Brv** (`brU`, izbira B): 3 m po OSM namesto 6,5 m. To je gozdna pot pod progo pri ~4,02 km blizu Aremberga; prejšnji zapis »pri Breidscheidu« je bil napačen. Most pri ~19,7 km ostane 6,5 m, ker mu OSM širine ne da.
+- **Pregled grafike (21. 12.)**: mivka ima svoje zrno (slika peska, prej obarvan asfalt), odsevni stebrički ne stojijo več v mivki (5 jih je odpadlo), modri in zeleni parkirani avti so svetlejši.
 - Slike pred/po: `docs/slike/nring-resnica/`.
 
 ## Realizem G → S → E (partyslo, 9. 12. 2026)

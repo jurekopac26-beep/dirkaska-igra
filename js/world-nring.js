@@ -177,12 +177,13 @@
     const naMivki = (x, z) => { if (!T.gstrip) return false; const n = nrNear(x, z), g = n.i >= 0 ? T.gstrip[n.lat > 0 ? 1 : 0] : null; if (!g) return false;   // (on the sand or by its edge: no grass there)
       const k = Math.round(6 / ds); return n.dd < 0.5 && (g[n.i] || g[(n.i + k) % N] || g[(n.i - k + N) % N]) > 0; };
     if (T.gstrip) {
-      const sMat = new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+      for (let k = out.props.length - 1; k >= 0; k--) { const p = out.props[k]; if (p.kind === 'post' && naMivki(p.x, p.z)) { out.props.splice(k, 1); if (out.propStats) out.propStats.posts--; } }   // (no roadside post stands in the sand)
+      const sMat = new THREE.MeshLambertMaterial({ map: tex.sand, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });   // (the sand's own grain: World's sand picture)
       for (const [a, b, side, wd] of def.gravelStrips) {
         const gs = new RB(true), i0 = T.idx(sAt(a)), n = Math.round((b - a) / ds), bar = side > 0 ? T.br : T.bl; let pr = -1;
         for (let k = 0; k <= n; k++) {
           const i = (i0 + k) % N, w = T.wAt(i), f = clamp(Math.min(k, n - k) * ds / 14, 0, 1), o0 = w + (kerb[side > 0 ? 1 : 0][i] ? T.curbW : 0.06), o3 = Math.max(o0 + 0.3, Math.min(w + T.curbW + wd, bar[i] - 0.45) - (1 - Math.sqrt(1 - (1 - f) * (1 - f))) * (wd - 1));
-          const o1 = Math.min(o3 - 0.1, Math.max(o0 + 0.1, w + 1.2)), o2 = lerp(o1, o3, 0.35), os = [o0, o1, o2, o3], q = (o) => { const p = P.n7(i * ds * 0.9 + o, o * 5) - 0.5, e = 0.78 + 0.22 * sstep(0, 2.2, o - o0), m = (1.55 + p * 0.3 + 0.06 * Math.sin(i * 0.8 + o * 1.7)) * e; return [m, m * 0.92, m * 0.74]; };
+          const o1 = Math.min(o3 - 0.1, Math.max(o0 + 0.1, w + 1.2)), o2 = lerp(o1, o3, 0.35), os = [o0, o1, o2, o3], q = (o) => { const p = P.n7(i * ds * 0.9 + o, o * 5) - 0.5, e = 0.78 + 0.22 * sstep(0, 2.2, o - o0), m = (0.9 + p * 0.2 + 0.04 * Math.sin(i * 0.8 + o * 1.7)) * e; return [m * 0.95, m * 0.95, m]; };
           if (side < 0) os.reverse();
           const p = os.map(o => Pt(i, side * o, vergeAt(i, side, o) + 0.035)), rw = gs.row(p, os.map(q), p.map(c => [c[0] / 2.5, -c[2] / 2.5]));
           if (pr >= 0) gs.link(pr, rw, 0, 3); pr = rw;
@@ -473,7 +474,7 @@
        (All hashed, no draws from R: the forest elsewhere stays as it was; the race day's things are already placed, nothing goes on top of them.) ---- */
     const lone = [], nPr = { park: 0, cars: 0, things: 0 }; out.predmeti = nPr;
     {
-      const pk = new Chunks(512, true), PC = [[0.86, 0.86, 0.88], [1.42, 1.3, 1.1]], CARS = [[0.9, 0.9, 0.9], [0.72, 0.75, 0.8], [0.7, 0.16, 0.14], [0.2, 0.38, 0.68], [0.82, 0.8, 0.7], [0.32, 0.52, 0.36]];
+      const pk = new Chunks(512, true), PC = [[0.86, 0.86, 0.88], [1.42, 1.3, 1.1]], CARS = [[0.9, 0.9, 0.9], [0.72, 0.75, 0.8], [0.78, 0.2, 0.17], [0.3, 0.5, 0.82], [0.82, 0.8, 0.7], [0.44, 0.68, 0.48]];
       const cut = (q, f) => { const r = []; for (let a = 0; a < q.length; a++) { const p = q[a], n = q[(a + 1) % q.length], u = f(p), v = f(n); if (u >= 0) r.push(p); if ((u >= 0) !== (v >= 0)) { const t = u / (u - v); r.push([p[0] + (n[0] - p[0]) * t, p[1] + (n[1] - p[1]) * t]); } } return r; };
       for (const K of parks) {
         const col = PC[K.kind], tone = (x, z) => { const k = 0.93 + P.n3(x, z) * 0.14; return [col[0] * k, col[1] * k, col[2] * k]; }, V = (p) => [p[0], nrGround(p[0], p[1]) + 0.08, p[1]];
