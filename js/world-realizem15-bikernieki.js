@@ -13,8 +13,9 @@
 // loop 8 m, street 14 m, service roads and tracks 3.6 m, footways 1.8 m, paths 1.2 m), the colours, the pale gravel of the untagged service
 // roads and footways, the form of the gates.
 // Not drawn: ways in tunnels under the lap, steps, paths with trail_visibility=bad, gates on raceways or on ways not drawn, fences (the lap has
-// the builder's own), true outlines of buildings and bleachers (the circuit's own boxes and five stands stand there), car parks, gravel beds
-// (the builder's own), ditches, benches, bins, lamps, towers, tree rows.
+// the builder's own; the others: js/world-bikernieki-ograje.js), true outlines of buildings and bleachers (the circuit's own boxes and five stands stand there), car parks, gravel beds
+// (the builder's own), ditches, lamps; benches and bins are in js/world-bikernieki-poti.js, towers and
+// tree rows in js/world-bikernieki-ograje.js.
 // The two forest tracks that the collective Realizem E (#779) puts into the track file as side roads (`stranske`) are left to it: when the
 // track has `stranske`, ways 256784391 and 38218947 are skipped here (no double drawing, whichever lands first).
 // No names anywhere: only OSM's way and node numbers. Data: © OpenStreetMap contributors, ODbL 1.0 (README.md, »Zasluge«); x east and z south

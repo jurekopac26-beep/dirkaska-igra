@@ -5,7 +5,7 @@
    Sakhir, Sepang and Quezaltepeque and the walls Sakhir and Quezaltepeque have behind their first line. (Kågeröd: the one thing OSM has
    more is the fence round its grounds, whose course its own note calls uncertain: not drawn. Kildare, Aguascalientes, Río Hondo: OSM has
    no fence or wall within 60 m of their laps. Biķernieki: most of its fences follow the track where the game's barriers stand and the
-   rest are short spurs: not drawn. The wall, tyre wall or guard rail OSM has nearest the road is a circuit's own protective line, which
+   rest are drawn by js/world-bikernieki-ograje.js. The wall, tyre wall or guard rail OSM has nearest the road is a circuit's own protective line, which
    the builder's barriers are: never drawn a second time.) Each circuit's part is chained onto its look's build hook
    (API.rbLook.<id>.build, after a world's own): the walls and the fences' posts go into the scenery's chunks, a circuit's chain link
    into one mesh (as Silkeborg's own fences). Loaded after

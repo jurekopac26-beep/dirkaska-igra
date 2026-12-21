@@ -118,6 +118,21 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
   }
   check('paths: none drawn twice (faint paths and steps here, the rest by Realizem 15)', drawn > 0 && !dup, `${drawn} drawn, ${dup} on Realizem 15's ways`);
 }
+// 5d. the fences, the tree rows and the power line (tools/bikernieki/ograje.py, OSM): the fence runs within 60 m of the circuit, the rows within
+// 166 m, the line's towers in order (no span over 500 m) and none by the road; loaded after the paths
+{
+  const fs = require('fs'), path = require('path'), src = fs.readFileSync(path.join(__dirname, '..', 'js', 'world-bikernieki-ograje.js'), 'utf8');
+  const D = new Function(src.slice(src.indexOf('// ---- DATA'), src.indexOf('// ---- END DATA')) + 'return { FENCES, ROWS, POWER };')();
+  const len = (F) => F.reduce((a, f) => { for (let q = 0; q + 3 < f.length; q += 2) a += Math.hypot(f[q + 2] - f[q], f[q + 3] - f[q + 1]); return a; }, 0);
+  let far = 0; for (const f of D.FENCES) for (let q = 0; q < f.length; q += 2) if (near(f[q], f[q + 1]).off > 61) far++;
+  const rowOff = Math.max(...D.ROWS.map(r => { let b = 1e9; for (let q = 0; q < r.length; q += 2) b = Math.min(b, near(r[q], r[q + 1]).off); return b; }));
+  const P = []; for (let k = 0; k < D.POWER.length; k += 4) P.push(D.POWER.slice(k, k + 4));
+  const span = Math.max(...P.slice(1).map((p, k) => Math.hypot(p[0] - P[k][0], p[1] - P[k][1]))), clear = Math.min(...P.map(p => near(p[0], p[1]).off));
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8'), iP = html.indexOf('js/world-bikernieki-poti.js'), iO = html.indexOf('js/world-bikernieki-ograje.js'), iD = html.indexOf('js/world-bikernieki-dan.js');
+  check('fences, tree rows, power line: over 7 km of OSM fences within 60 m, over 2 km of rows within 166 m, 10 towers clear of the road, no span over 500 m; loaded after the paths',
+    len(D.FENCES) > 7000 && !far && len(D.ROWS) > 2000 && rowOff < 167 && P.length === 10 && P.every(p => p[2] === 0 || (p[2] > 20 && p[2] < 45)) && clear > 80 && span < 500 && iO > iP && iD > iO,
+    `${Math.round(len(D.FENCES))} m of fences (${far} points past 61 m), ${Math.round(len(D.ROWS))} m of rows (to ${Math.round(rowOff)} m), ${P.length} towers (nearest ${Math.round(clear)} m), longest span ${Math.round(span)} m`);
+}
 // 6. a whole race: 12 AI and the player on the autopilot, 2 laps, everyone to the finish without a rescue; in the rain 10-25 % slower (a third less grip in the wet: docs/dez-sneg.md)
 const race = (rain) => {
   const orig = Math.random; Math.random = seeded(3);
