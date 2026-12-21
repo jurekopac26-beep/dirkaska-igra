@@ -311,51 +311,109 @@
       ico(g, cx - Math.cos(ang) * 6, y + 17, cz - Math.sin(ang) * 6, 5, 0.8, [0.6, 0.55, 0.5], R, 0.02);
     }
 
-    /* ---- the railway along the shore (Antignano to Romito, where it runs within 60 m): ballast, two rails, the catenary's masts; the railway's
-       bridge over the road in Ardenza ---- */
+    /* ---- the railway along the shore (Antignano to Romito, where it runs within 150 m of the road): ballast, two rails, the catenary's masts; its
+       bridges (OSM's bridge) as stone viaducts, the one over the road in Ardenza with a steel span at a slant, banks up to it ---- */
     {
-      const bal = [0.58, 0.54, 0.5], rl = [0.36, 0.33, 0.3];
+      const bal = [0.58, 0.54, 0.5], rl = [0.36, 0.33, 0.3], st = [0.68, 0.6, 0.49], stD = [0.52, 0.45, 0.36], bank = [0.43, 0.43, 0.27];
+      const SEEN = 150, roadD = (x, z) => { const i = T.nearestIdx(x, z); return Math.hypot(T.px[i] - x, T.pz[i] - z); };
+      // over the road in Ardenza (def.brU) the track's bridge stands 6.6 m over the asphalt; the heights' model has no banks: up to it
+      // at 2.5 % on both sides
+      const UP = (def.brU || []).map(([x, z]) => [x, z, T.hy[T.nearestIdx(x, z)] + 6.6]);
+      const rise = (x, z, h) => { for (const [ux, uz, uy] of UP) h = Math.max(h, uy - 0.025 * Math.max(0, Math.hypot(x - ux, z - uz) - 20)); return h; };
+      // a piece of track: its point at s metres along it, its top of the ground there; a bridge's deck straight from end to end (no steeper than
+      // 2.5 %: an end at a tunnel's mouth reads the hill's height)
+      const piece = (brg, fl) => {
+        const n = fl.length / 2, at = [0]; for (let k = 1; k < n; k++) at.push(at[k - 1] + Math.hypot(fl[2 * k] - fl[2 * k - 2], fl[2 * k + 1] - fl[2 * k - 1]));
+        const len = at[n - 1];
+        const P = (s) => { let k = 1; while (k < n - 1 && at[k] < s) k++; const ax = fl[2 * k - 2], az = fl[2 * k - 1], bx = fl[2 * k], bz = fl[2 * k + 1], f = (s - at[k - 1]) / (at[k] - at[k - 1] || 1);
+          return [ax + (bx - ax) * f, az + (bz - az) * f, Math.atan2(bz - az, bx - ax)]; };
+        let ya = nrGround(fl[0], fl[1]), yb = nrGround(fl[2 * n - 2], fl[2 * n - 1]); if (brg) { ya = Math.min(ya, yb + 0.025 * len); yb = Math.min(yb, ya + 0.025 * len); }
+        return { n, at, len, P, Y: (s, x, z) => rise(x, z, brg ? ya + (yb - ya) * s / (len || 1) : nrGround(x, z)) };
+      };
+      const quad = (g, a, b, c, d, col, y) => g.quadO(a, b, c, d, col, [(a[0] + c[0]) / 2, y, (a[2] + c[2]) / 2]);
       for (const [brg, tun, fl] of LD.rail) {
-        if (tun) continue;
-        const pts = []; for (let k = 0; k + 1 < fl.length; k += 2) pts.push([fl[k], fl[k + 1]]);
-        let acc = 0;
-        for (let k = 0; k + 1 < pts.length; k++) {
-          const [ax, az] = pts[k], [bx, bz] = pts[k + 1], len = Math.hypot(bx - ax, bz - az); if (len < 0.5) continue;
-          const mx = (ax + bx) / 2, mz = (az + bz) / 2; if (nrDist(mx, mz) > 62) { acc += len; continue; }
-          const ang = Math.atan2(bz - az, bx - ax), g = scen.get(mx, mz);
-          // (in pieces of at most 6 m, each at its own ground: one box over a segment of up to 170 m lay flat at the midpoint's height, a grey slab
-          // in the air or under the slope; the ballast down to the lower end of its piece, so no gap shows between two pieces on a grade)
-          const np = Math.max(1, Math.ceil(len / 6)), pl = len / np;
-          for (let q = 0; q < np; q++) { const f0 = q / np, f1 = (q + 1) / np, fm = (f0 + f1) / 2, cx = ax + (bx - ax) * fm, cz = az + (bz - az) * fm;
-            if (nrDist(cx, cz) > 62) continue;
-            const y = nrGround(cx, cz), lo = Math.min(y, nrGround(ax + (bx - ax) * f0, az + (bz - az) * f0), nrGround(ax + (bx - ax) * f1, az + (bz - az) * f1)) - 0.3;
-            box(g, cx, lo, cz, pl + 0.2, y + 0.32 - lo, 3.2, ang, bal, null, true);
-            for (const o of [-0.72, 0.72]) box(g, cx - Math.sin(ang) * o, y + 0.32, cz + Math.cos(ang) * o, pl + 0.1, 0.16, 0.08, ang, rl, null, true); }
-          for (let t = (50 - acc % 50) % 50; t < len; t += 50) { const px = ax + (bx - ax) * t / len - Math.sin(ang) * 2.6, pz = az + (bz - az) * t / len + Math.cos(ang) * 2.6, py = nrGround(px, pz);
-            box(g, px, py - 0.2, pz, 0.25, 6.8, 0.25, ang, [0.6, 0.62, 0.64]); box(g, px + Math.sin(ang) * 1.3, py + 6.1, pz - Math.cos(ang) * 1.3, 0.12, 0.12, 2.8, ang, [0.6, 0.62, 0.64]); exclPush(px, pz, 1.5); }
-          acc += len;
+        if (tun || fl.length < 4) continue;
+        const { n, at, len, P, Y } = piece(brg, fl);
+        // the ballast and the rails, in pieces of at most 6 m, each at its own height: the ballast down to the ground, but thin on a viaduct or bank
+        for (let k = 0; k + 1 < n; k++) {
+          const sl = at[k + 1] - at[k]; if (sl < 0.5) continue;
+          const np = Math.max(1, Math.ceil(sl / 6)), pl = sl / np;
+          for (let q = 0; q < np; q++) {
+            const s0 = at[k] + q * pl, s1 = s0 + pl, [cx, cz, ang] = P(s0 + pl / 2), d = nrDist(cx, cz); if (d > SEEN) continue;
+            const [x0, z0] = P(s0), [x1, z1] = P(s1), g0 = nrGround(x0, z0), g1 = nrGround(x1, z1), y = Y(s0 + pl / 2, cx, cz), h = y - nrGround(cx, cz), up = h > 1.2, g = scen.get(cx, cz);
+            const lo = up ? y - 0.05 : Math.min(y, g0, g1) - 0.3, sn = Math.sin(ang), cs = Math.cos(ang);
+            const Q = (s, o, yy) => { const [x, z, a] = P(s); return [x - Math.sin(a) * o, yy, z + Math.cos(a) * o]; };
+            if (d <= 62) {
+              box(g, cx, lo, cz, pl + 0.2, y + 0.32 - lo, 3.2, ang, bal, null, true);
+              for (const o of [-0.72, 0.72]) box(g, cx - sn * o, y + 0.32, cz + cs * o, pl + 0.1, 0.16, 0.08, ang, rl, null, true);
+            } else {   // (farther out: the ballast's top and sides, each rail its top alone)
+              quad(g, Q(s0, -1.6, y + 0.32), Q(s1, -1.6, y + 0.32), Q(s1, 1.6, y + 0.32), Q(s0, 1.6, y + 0.32), bal, lo);
+              for (const o of [-1.6, 1.6]) quad(g, Q(s0, o, lo), Q(s1, o, lo), Q(s1, o, y + 0.32), Q(s0, o, y + 0.32), bal, y);
+              for (const o of [-0.72, 0.72]) quad(g, Q(s0, o - 0.06, y + 0.46), Q(s1, o - 0.06, y + 0.46), Q(s1, o + 0.06, y + 0.46), Q(s0, o + 0.06, y + 0.46), rl, lo);
+            }
+            if (up && !brg) {   // the bank up to the deck in Ardenza
+              const y0 = Y(s0, x0, z0), y1 = Y(s1, x1, z1);
+              for (const sd of [-1, 1]) quad(g, Q(s0, sd * 1.8, y0), Q(s1, sd * 1.8, y1), Q(s1, sd * (1.8 + 0.8 * Math.max(0, y1 - g1)), g1 - 0.3), Q(s0, sd * (1.8 + 0.8 * Math.max(0, y0 - g0)), g0 - 0.3), bank, g0 - 2);
+              quad(g, Q(s0, -1.8, y0), Q(s1, -1.8, y1), Q(s1, 1.8, y1), Q(s0, 1.8, y0), bank, g0 - 2);
+            }
+            exclPush(cx, cz, up ? 3 + 0.8 * h : 3.5);
+          }
+        }
+        // the catenary's masts
+        for (let t = 25; t < len; t += 50) { const [x, z, ang] = P(t); if (nrDist(x, z) > SEEN || roadD(x, z) < 11) continue;
+          const y = Y(t, x, z), up = y - nrGround(x, z) > 1.2, o = up ? 1.75 : 2.6, px = x - Math.sin(ang) * o, pz = z + Math.cos(ang) * o, py = up ? y : nrGround(px, pz), g = scen.get(px, pz);
+          box(g, px, py - 0.2, pz, 0.25, 6.8, 0.25, ang, [0.6, 0.62, 0.64]); box(g, px + Math.sin(ang) * o / 2, py + 6.1, pz - Math.cos(ang) * o / 2, 0.12, 0.12, o + 0.2, ang, [0.6, 0.62, 0.64]); exclPush(px, pz, 1.5); }
+        // a bridge as a stone viaduct: piers about every 10 m and an arch between two, open where the road passes under the steel span
+        if (!brg) continue;
+        // over the road: a steel bridge along the track (the road passes under it at a slant), its two plate girders; the viaduct's piers at its ends
+        for (let s0 = 0; s0 < len - 0.5; s0 += 3) {
+          const s1 = Math.min(len, s0 + 3), [mx, mz] = P((s0 + s1) / 2); if (roadD(mx, mz) >= 10.5 || Y((s0 + s1) / 2, mx, mz) - nrGround(mx, mz) < 3) continue;
+          const g = scen.get(mx, mz), V = (s, o, dy) => { const [x, z, a] = P(s); return [x - Math.sin(a) * o, Y(s, x, z) + dy, z + Math.cos(a) * o]; }, my = Y((s0 + s1) / 2, mx, mz);
+          for (const o of [-1.8, 1.8]) g.quadO(V(s0, o, -0.9), V(s1, o, -0.9), V(s1, o, 0.75), V(s0, o, 0.75), [0.36, 0.38, 0.4], [mx, my, mz]);
+          g.quadO(V(s0, -1.8, -0.9), V(s1, -1.8, -0.9), V(s1, 1.8, -0.9), V(s0, 1.8, -0.9), [0.27, 0.29, 0.31], [mx, my, mz]);
+        }
+        const runs = []; for (let s = 0, a = null; ; s = Math.min(len, s + 1)) { const [x, z] = P(s), ok = roadD(x, z) >= 9.5; if (ok && a === null) a = s; if (a !== null && (!ok || s >= len)) { if (s - a > 3) runs.push([a, s]); a = null; } if (s >= len) break; }
+        for (const [a, b] of runs) {
+          const m = Math.max(1, Math.round((b - a) / 10)), w = (b - a) / m;
+          const hAt = (s) => { const [x, z] = P(s); return Y(s, x, z) - nrGround(x, z); };
+          const stands = []; for (let j = 0; j < m; j++) { const s0 = a + j * w, [x, z] = P(s0 + w / 2); stands.push(nrDist(x, z) <= SEEN && Math.max(hAt(s0), hAt(s0 + w / 2), hAt(s0 + w)) > 1.2); }
+          for (let j = 0; j <= m; j++) {   // the piers
+            if (!stands[j] && !stands[j - 1]) continue;
+            const s = Math.max(a + 0.8, Math.min(b - 0.8, a + j * w)), [x, z, ang] = P(s), gy = nrGround(x, z), top = Y(s, x, z); if (top - gy < 0.6) continue;
+            box(scen.get(x, z), x, gy - 0.6, z, 1.6, top - gy + 0.56, 3.6, ang, st, null, true);
+          }
+          for (let j = 0; j < m; j++) {   // the arches: their faces (the spandrels) and the vault under them
+            if (!stands[j]) continue;
+            const s0 = a + j * w, [mx, mz] = P(s0 + w / 2), g = scen.get(mx, mz), gm = nrGround(mx, mz), crown = Y(s0 + w / 2, mx, mz) - 0.7, spring = Math.max(crown - (w - 1.6) / 2, Math.min(crown, gm + 0.3)), S = 6;
+            const col = [], e = (u) => { const s = s0 + 0.8 + (w - 1.6) * u / S, [x, z, ang] = P(s), v = 2 * u / S - 1; return [x, z, ang, spring + (crown - spring) * Math.sqrt(Math.max(0, 1 - v * v)), Y(s, x, z)]; };
+            for (let u = 0; u <= S; u++) col.push(e(u));
+            const V = (c, o, y) => [c[0] - Math.sin(c[2]) * o, y, c[1] + Math.cos(c[2]) * o];
+            for (let u = 0; u < S; u++) { const p = col[u], q = col[u + 1];
+              for (const sd of [-1, 1]) g.quadO(V(p, sd * 1.8, p[3]), V(q, sd * 1.8, q[3]), V(q, sd * 1.8, q[4]), V(p, sd * 1.8, p[4]), st, [(p[0] + q[0]) / 2, p[4], (p[1] + q[1]) / 2]);
+              g.quadO(V(p, -1.8, p[3]), V(q, -1.8, q[3]), V(q, 1.8, q[3]), V(p, 1.8, p[3]), stD, [(p[0] + q[0]) / 2, p[4], (p[1] + q[1]) / 2]);
+            }
+          }
         }
       }
       // the tunnels' mouths within sight of the road (Calafuria, Romito): a stone headwall across the track, the dark opening in its face; the
-      // track's open end met there a tunnel's way (LD.rail's tun) and stopped in the air before
+      // track's open end met there a tunnel's way (LD.rail's tun) and stopped in the air before. Off a viaduct the mouth stands where the hill
+      // rises over the track
       const tEnds = []; for (const [, tun, fl] of LD.rail) if (tun && fl.length >= 4) tEnds.push([fl[0], fl[1]], [fl[fl.length - 2], fl[fl.length - 1]]);
-      for (const [, tun, fl] of LD.rail) {
+      for (const [brg, tun, fl] of LD.rail) {
         if (tun || fl.length < 4) continue;
-        for (const [ex, ez, px, pz] of [[fl[0], fl[1], fl[2], fl[3]], [fl[fl.length - 2], fl[fl.length - 1], fl[fl.length - 4], fl[fl.length - 3]]]) {
-          if (nrDist(ex, ez) > 62 || !tEnds.some(([tx, tz]) => Math.hypot(tx - ex, tz - ez) < 3)) continue;
-          const dl = Math.hypot(ex - px, ez - pz) || 1, dx = (ex - px) / dl, dz = (ez - pz) / dl, ang = Math.atan2(dz, dx), y = nrGround(ex, ez), g = scen.get(ex, ez);
+        const { len, P, Y } = piece(brg, fl);
+        for (const end of [0, 1]) {
+          let s = end ? len : 0; const [x, z] = P(s); if (!tEnds.some(([tx, tz]) => Math.hypot(tx - x, tz - z) < 3)) continue;
+          for (let q = 0; q < 20 && brg; q++) { const [px, pz] = P(s); if (nrGround(px, pz) <= Y(s, px, pz) + 4) break; s += end ? -3 : 3; }
+          const [ex, ez, a] = P(s), ang = end ? a : a + Math.PI; if (nrDist(ex, ez) > SEEN) continue;
+          const dx = Math.cos(ang), dz = Math.sin(ang), y = Y(s, ex, ez), g = scen.get(ex, ez);
           box(g, ex + dx * 0.8, y - 1, ez + dz * 0.8, 1.6, 9.4, 12, ang, [0.66, 0.6, 0.5], [0.58, 0.53, 0.45]);
           box(g, ex - dx * 0.06, y - 0.3, ez - dz * 0.06, 0.12, 6.3, 5.2, ang, [0.07, 0.07, 0.08], null, true);
           exclPush(ex, ez, 8);
         }
       }
-      for (const [x, z] of def.brU || []) {   // the railway over the road at Ardenza Terra: a steel deck on stone abutments
-        const i = T.nearestIdx(x, z), hd = T.hd[i], cx = T.px[i], cz = T.pz[i], y = T.hy[i], span = T.bl[i] + T.br[i] + 6, off = (T.br[i] - T.bl[i]) / 2, g = scen.get(cx, cz);
-        const mx = cx + T.nx[i] * off, mz = cz + T.nz[i] * off;
-        box(g, mx, y + 5.4, mz, 9, 1.2, span, hd, [0.36, 0.38, 0.4], [0.5, 0.48, 0.44]);
-        for (const sd of [-1, 1]) { const o = sd > 0 ? T.br[i] + 2.2 : -(T.bl[i] + 2.2), px = cx + T.nx[i] * o, pz = cz + T.nz[i] * o; box(g, px, y - 0.6, pz, 10, 6.6, 3.2, hd, [0.72, 0.64, 0.52], null, true); }
-        exclPush(mx, mz, span / 2 + 6);
-      }
+      // (no vegetation around the crossing in Ardenza)
+      for (const [x, z] of def.brU || []) exclPush(x, z, (T.bl[T.nearestIdx(x, z)] + T.br[T.nearestIdx(x, z)]) / 2 + 9);
     }
 
     /* ---- the road's bridges over the coves and the streams: a stone deck under the road and its verges, piers down to the ground every ~25 m ---- */
