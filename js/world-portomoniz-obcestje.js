@@ -52,7 +52,7 @@
 
   // the street lamps: the whole ER101 is lit (lit=yes) but the map has no single lamp, so their places are by rule: every 30 m, on the side whose
   // barrier is nearer the road, just past it. LAMPS: 0 none, 1 the built-up stretches only, 2 the whole road (the user's choice, 21. 12. 2026)
-  const LAMPS = 2, LIT = [[640, 760], [3514, 4040]], LAMP_GAP = 30, LAMP_FAR = 11.5;   // (metres after the start; no lamp where both barriers are farther out)
+  const LAMPS = 2, LIT = [[640, 760], [3514, 4040]], LAMP_GAP = 30, LAMP_FAR = 11.5, LAMP_DROP = 2.5;   // (metres after the start; no lamp where both barriers are farther out)
   // the power line (power=minor_line, cables=3, w1583398646): one span between two poles (n14407432834; n14407432830, material=steel), high over
   // the hairpins; both poles moved past the road's barrier, up the slope (on the map they stand by the road's edge). [x, z, steel, height]: the
   // upper one taller and the wires taut, as they drop 84 m to the lower one: over the asphalt by the upper pole at least 6 m
@@ -172,8 +172,9 @@
 
     // (from here on their own random numbers: what stood before stays as it was)
     const R2 = rng(5310 + 1221), galv = [0.6, 0.62, 0.63], pine = [0.42, 0.34, 0.26];
-    // the street lamps: a galvanised mast, a short arm towards the road, a flat head
-    for (const [x, z, sd, i] of lampSpots()) { const g = scen.get(x, z), y = surfY(x, z), y1 = Math.max(y, T.hy[i]) + 7.6, ix = -T.nx[i] * sd, iz = -T.nz[i] * sd, rot = Math.atan2(iz, ix);
+    // the street lamps: a galvanised mast, a short arm towards the road, a flat head. None where the ground at its place lies more than LAMP_DROP
+    // under the road (below a retaining wall, in a hairpin's hollow): no mast grows up from down there (its place stays kept off, the scenery as it was)
+    for (const [x, z, sd, i] of lampSpots()) { const g = scen.get(x, z), y = surfY(x, z); if (T.hy[i] - y > LAMP_DROP) continue; const y1 = Math.max(y, T.hy[i]) + 7.6, ix = -T.nx[i] * sd, iz = -T.nz[i] * sd, rot = Math.atan2(iz, ix);
       cyl(g, x, y - 0.3, z, 0.1, y1 - y + 0.3, 5, galv, null, 0.055);
       ouRod(g, [x, y1 - 0.1, z], [x + ix * 1.6, y1 + 0.25, z + iz * 1.6], 0.04, galv, 4);
       box(g, x + ix * 1.85, y1 + 0.2, z + iz * 1.85, 0.7, 0.12, 0.26, rot, galv, [0.5, 0.52, 0.53]);
