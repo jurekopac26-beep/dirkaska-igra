@@ -61,8 +61,10 @@ var TRACK_DEFS = TRACK_DEFS || [];
     id: 'montreal', name: 'Montréal, Kanada', theme: 'montreal', laps: 3, halfWidth: HW,
     desc: 'Proga po parkovnih cestah umetnega otoka Île Notre-Dame sredi reke sv. Lovrenca v Montréalu, v pravem merilu: 4,361 km in 14 zavojev v smeri urinega kazalca. Ciljna ravnina z boksi ob veslaškem kanalu, levo-desno na začetku kroga, šikane med betonskimi zidovi, lasnica ob nekdanjih razstavnih paviljonih, dolga ravnina do zadnje šikane z zidom ob izhodu. Na otoku so križišča z otoškimi cestami: semaforji nad cesto, znaki STOP, hidranti in svetilke, vse se da zbiti. Geodetska kupola na sosednjem otoku, mostovi, ladje na reki in nebotičniki Montréala. Podatki: © OpenStreetMap (ODbL), Copernicus DEM, ESA WorldCover.',
     en: { name: 'Montréal, Canada', desc: 'A circuit on the park roads of the artificial island of Île Notre-Dame in the St. Lawrence at Montréal, at full scale: 4.361 km and 14 turns, clockwise. The pit straight beside the rowing basin, a left-right at the start of the lap, chicanes between concrete walls, the hairpin by the old exhibition pavilions, the long straight to the last chicane with a wall at its exit. The island\'s roads cross the circuit: traffic lights over the road, STOP signs, hydrants and street lamps, all of them knockable. A geodesic dome on the next island, bridges, ships on the river and the towers of Montréal. Data: © OpenStreetMap (ODbL), Copernicus DEM, ESA WorldCover.' },   // (the English page: Jezik · Language)
-    // the commentator's own lines on this circuit (Comm: instead of the Nordschleife's one-lap welcome; a race of more laps keeps the shared 'intro')
+    // the commentator's own lines (game.js ownLine): 'intro' for a race of several laps, 'go' for the start, 'introOne' for one lap (instead of the Nordschleife's welcome)
     comm: {
+      intro: ['Welcome to {track}, on an island in the middle of the St. Lawrence! {laps} laps, {cars} cars, and you line up {grid} on the grid.', 'Good day from {track}! Park roads, chicanes and concrete walls. {laps} laps ahead, and you start from {grid}.', 'Here we are on the island at {track}! {cars} cars, {laps} laps, and the walls are close. You start {grid}.'],
+      go: ['Lights out, and away they go down to Turn One!', "And they're off! {cars} cars heading for the first chicane!", 'Green light! The whole field charges along the rowing basin!'],
       introOne: ['Welcome to {track}, on an island in the middle of the St. Lawrence! One lap of four point three kilometres, and you start {grid}.', 'Here we are on Île Notre-Dame. One lap, fourteen turns between the concrete walls, and you line up {grid}.', 'Welcome to {track}! Chicanes, a hairpin and a long straight by the rowing basin. One lap, and you start {grid}.'],
     },
     start: [0, 0], runoff: 0.5, inner: 2.5, side: 2.5, realKm: 4.361, runoffTarmac: true,
@@ -91,14 +93,23 @@ var TRACK_DEFS = TRACK_DEFS || [];
       ['Zavoj 6', -393, -105.3, ['Turn six, left!', 'Into Turn Six, slow left!', 'Turn six, the next chicane!']],
       ['Zavoj 7', -476.9, -118, ['Turn seven, right and onto the straight!', 'Turn seven, a good exit matters here!', 'Out of Turn Seven!']],
       ['Zavoj 8', -457.9, -761.5, ['Turn eight, under the bridge and into the chicane!', 'Turn eight, right!', 'Turn eight, the kerbs fly!']],
-      ['Zavoj 9', -402.3, -778.8, ['Turn nine, left and the wall on the exit!', 'Turn nine, careful on the exit!', 'Through Turn Nine!']],
+      ['Zavoj 9', -402.3, -778.8, ['Turn nine, left and the wall on the exit!', 'Turn nine, careful on the exit!', 'Through Turn Nine!', 'Turn nine, past the little bridge named after this very corner!']],   // (OSM way 45558421: the concrete bridge of the park road beside the corner, named after it)
       ['Zavoj 10', -333.1, -1383.6, ['The hairpin, Turn Ten!', 'Turn ten, the hardest braking of the lap!', 'Round the hairpin by the old pavilions!']],
       ['Zavoj 11', -301.2, -1278.2, ['Turn eleven, flat out!', 'Out of the hairpin and up through Turn Eleven!', 'Turn eleven, a kink!']],
       ['Zavoj 12', -160.8, -925.3, ['Turn twelve, the kink onto the long straight!', 'Turn twelve, and the long straight!', 'Down the long straight past the rowing basin!']],
       ['Zavoj 13', -18.9, -239.9, ['Turn thirteen, the last chicane!', 'Hard on the brakes for Turn Thirteen!', 'Into the last chicane!']],
       ['Zavoj 14', -43.5, -215.5, ['Turn fourteen, mind the wall on the exit!', 'Turn fourteen, the wall is right there!', 'Out of the last chicane, kissing the wall!']],
-      { n: 'veslaški kanal', x: 30, z: -560, hud: false, say: ['Along the rowing basin!', 'Flat out past the rowing basin!', 'The rowing basin beside the straight!'] },
-      { n: 'paviljoni', x: -300, z: -1180, hud: false, say: ['Past the old exhibition pavilions!', 'The pavilions of the old world fair!', 'Past the pavilions towards the hairpin!'] },
+      // the island's places beside the road (OpenStreetMap, in js/data/montreal.js: x, z the nearest point of each, all within 60 m of the
+      // road; the generic names, no person's): the beach chalet, the marsh, the Canadian pavilion, the river, the bridge between the islands,
+      // the Tunisian and the other pavilions before the hairpin, the lagoon inside the island, the rowing basin beside the back straight
+      { n: 'plaža', x: -51.5, z: 438, hud: false, say: ['Past the beach, the chalet behind the trees!', 'The island beach just over there, swimmers on the sand!', 'Along the beach on the right!'] },
+      { n: 'močvirje', x: -358.9, z: 105.4, hud: false, say: ['Past the marsh, reeds right beside the barrier!', 'The marsh in the middle of the island!', 'Along the reeds, the geese will not be impressed!'] },
+      { n: 'kanadski paviljon', x: -493.1, z: -166.3, hud: false, say: ['Past the Canadian pavilion!', 'Out of Turn Seven, past the Canadian pavilion!', 'The Canadian pavilion right beside the road!'] },
+      { n: 'reka sv. Lovrenca', x: -539.1, z: -480.2, hud: false, say: ['The St. Lawrence right beside the road!', 'Along the river, the water just past the barrier!', 'Flat out by the river, ships out on the St. Lawrence!'] },
+      { n: 'most med otokoma', x: -484.1, z: -661.9, hud: false, say: ['Under the bridge between the two islands!', 'Through the shadow of the bridge to the next island!', 'Under the island bridge and on to Turn Eight!'] },
+      { n: 'paviljoni', x: -325.4, z: -1159.5, hud: false, say: ['Past the old exhibition pavilions!', 'The pavilions of the old world fair!', 'Past the pavilions towards the hairpin!', 'Past the Tunisian pavilion, the hairpin is coming!'] },
+      { n: 'laguna', x: -189.1, z: -964.9, hud: false, say: ['Along the lagoon inside the island!', 'Past the lagoon, the willows over the water!', 'The lagoon on the right, nearly at Turn Twelve!'] },
+      { n: 'veslaški kanal', x: -73.6, z: -611, hud: false, say: ['Along the rowing basin!', 'Flat out past the rowing basin!', 'The rowing basin beside the straight!', 'Two kilometres of rowing basin beside the back straight!'] },
     ],
     turns: [[38.5,444],[95.7,512.5],[-218.5,360.8],[-210.1,306.7],[-346.3,153.4],[-393,-105.3],[-476.9,-118],[-457.9,-761.5],[-402.3,-778.8],[-333.1,-1383.6],[-301.2,-1278.2],[-160.8,-925.3],[-18.9,-239.9],[-43.5,-215.5]],   // the apexes of Turns 1-14
     // between the grandstands and the road (OpenStreetMap: the ways in front of the stands, outside the barriers; World yardWorld):
