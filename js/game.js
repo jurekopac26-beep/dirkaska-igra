@@ -915,6 +915,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     garWant = null; clearTimeout(garT);   // (closed while still loading: not opened when it is ready)
     if (!garOn) return;
     garOn = false; garF.classList.add('off'); garF.setAttribute('aria-hidden', 'true'); try { window.focus(); } catch (_) { }
+    Sfx.resume();   // (back from the garage, its own sound: the game's ready again)
     if (window.MenuIzbor) MenuIzbor.nazaj.drop('garaza');
     careerLoad(); last = performance.now();
     const o = garCtx; garCtx = null; garageBack({ o, avto: r && r.car, naprej: r && r.naprej });
@@ -5868,7 +5869,9 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     _rxV.set(P.x, (P.y || 0) + 2.6, P.z).project(cam);
     const on = _rxV.z > -1 && _rxV.z < 1 && Math.abs(_rxV.x) < 1 && Math.abs(_rxV.y) < 1;
     B.classList.toggle('show', on); if (!on) return;
-    B.style.left = ((_rxV.x + 1) / 2 * w).toFixed(1) + 'px'; B.style.top = ((1 - _rxV.y) / 2 * h).toFixed(1) + 'px';
+    let top = (1 - _rxV.y) / 2 * h; const LT = $('h-lights');   // (the start lights still on show, 1.1 s after the green: the figures under them, room for rxIn's 1.5x)
+    if (LT.classList.contains('show')) top = Math.max(top, LT.getBoundingClientRect().bottom - H.getBoundingClientRect().top + 8 + B.offsetHeight * 1.25);
+    B.style.left = ((_rxV.x + 1) / 2 * w).toFixed(1) + 'px'; B.style.top = top.toFixed(1) + 'px';
     B.style.opacity = Math.min(1, rxT / RX_FADE).toFixed(3);
   }
   function updateHUD(dt) {
@@ -7623,7 +7626,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     launch(fn) {
       if (!owned(Core.MODELS[S.car].id)) { toast(tr('Ta avto še ni tvoj: kupi ga v izbiri avta.'), 3000); return; }
       if (S.control === 'tilt') enableTilt(true);
-      Comm.unlock(); champRun = false; school = null;
+      Sfx.resume(); Comm.unlock(); champRun = false; school = null;   // (the sound unlocked in the tap itself: the race starts later, after the loading and the intro)
       ensureTrack(S.track, () => fn(startRace));
     },
     setLast(id) { S.lastTrack = id; save(); },
@@ -7741,12 +7744,13 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       pd.addEventListener('touchstart', (e) => e.preventDefault(), o); pd.addEventListener('touchmove', (e) => e.preventDefault(), o);
       window.addEventListener('keydown', photoKey); }
     $('btn-rescue').addEventListener('click', (e) => { e.preventDefault(); if (race && phase === 'racing') { race.rescue(race.player); pitFree(race.player, false); race.player.locked = false; $('btn-rescue').classList.add('off'); } });
-    document.addEventListener('visibilitychange', () => { if (document.hidden) { pause(); Input.buzzOff(); Sfx.suspend(); stSave(); } else checkUpdate(); });   // (the motor off also where pause does nothing: the results)
+    document.addEventListener('visibilitychange', () => { if (document.hidden) { pause(); Input.buzzOff(); Sfx.suspend(); stSave(); } else { checkUpdate(); Sfx.resume(); } });   // (shown again: the sound back, the race's stays silent while paused)   // (the motor off also where pause does nothing: the results)
     window.addEventListener('pagehide', () => { if (mp) Net.close(true); });   // (closing the game: the friend hears it at once, not only when the connection times out)
     window.addEventListener('pageshow', (e) => { if (e.persisted && mp) netLeave(); });   // (back from the browser's page cache: that room is closed)
     const unlock = () => Sfx.resume();
     window.addEventListener('touchend', unlock, { passive: true });
     window.addEventListener('pointerup', unlock, { passive: true });
+    window.addEventListener('click', unlock, true); window.addEventListener('keydown', unlock, true);   // (a keyboard or a pad's click also unlocks)
     window.addEventListener('resize', () => {
       Render.resize(); mm.w = 0; buildMinimap(); Input.layout(); fitSegs();
       if (screen === 'car') { for (const row of [$('car-cats'), $('car-strip')]) chipInView(row, row.querySelector('.sel')); carTapLay(); }   // (turned: the chosen chips in the middle again, the car's tap over it)

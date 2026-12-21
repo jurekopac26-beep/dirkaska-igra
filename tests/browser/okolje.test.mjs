@@ -162,6 +162,7 @@ try {
   const cnt = (id, z) => Z[id] ? Z[id].rows.filter(r => r[2] === z).length : 0, list = (z) => ids.filter(id => has(id, z));
   const sets = JSON.stringify({ krave: list('krave'), ovce: list('ovce'), mesto: list('mesto'), razglas: list('razglas') });
   T.check('Spa: its herds of cows by the road, the announcer by the stands; Red Bull Ring: cows', cnt('spa', 'krave') >= 3 && has('spa', 'razglas') && has('rbring', 'krave'), sets);
+  T.check('Ngorongoro: its own herds by the road (js/world-ngorongoro.js ngLife): the gnus, the zebras, the buffalo, the crowned cranes', cnt('ngorongoro', 'gnuji') >= 2 && cnt('ngorongoro', 'zebre') >= 2 && has('ngorongoro', 'bivoli') && has('ngorongoro', 'žerjavi'), JSON.stringify(Z.ngorongoro && Z.ngorongoro.rows.filter(r => /gnuji|zebre|bivoli|žerjavi/.test(r[2]))));
   T.check('Isalo: its zebu herds by the road (a moo, no bells), the climate at the road\'s real 819-852 m', cnt('isalo', 'zebuji') >= 3 && !has('isalo', 'krave') && Z.isalo.alt > 810 && Z.isalo.alt < 860, JSON.stringify({ alt: Z.isalo && Z.isalo.alt, zebu: cnt('isalo', 'zebuji') }));
   T.check('Montréal: the town (its traffic, its pigeons) and the announcer; Bathurst: the announcer, no town', has('montreal', 'mesto') && has('montreal', 'razglas') && has('bathurst', 'razglas') && !has('bathurst', 'mesto'), sets);
   T.check('Marrakesh: the town (its traffic, its pigeons) and the announcer; Bathurst: the announcer, no town', has('marrakesh', 'mesto') && has('marrakesh', 'razglas') && has('bathurst', 'razglas') && !has('bathurst', 'mesto'), sets);
