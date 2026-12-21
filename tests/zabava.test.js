@@ -236,13 +236,13 @@ const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? '
   trener.stop(); delete window.__zabava; delete global.Core;
 }
 
-// 7. the challenges by the road: placed by the shape (Caracoles: radar, section, drift zone, golden posts; Vršič, a test track since 6. 11. 2026, none; Bathurst: radar, section; Ouninpohja
-// its famous jump), measured as the car passes, stars and records
+// 7. the challenges by the road: placed by the shape (Caracoles: radar, section, drift zone, golden posts; Bathurst: radar, section; Vršič and Ouninpohja
+// are frozen, as if deleted, O-28-56), measured as the car passes, stars and records
 {
   const mk = (id) => { const T = new C.Track(C.TRACKS.find(d => d.id === id)); return new C.Race(T, { numAI: 0, playerGrid: 1, laps: 1, phys: 'cs', seed: 1, playerModel: C.MODELS[4], tt: true }); };
   const ks = (r) => izzivi.plan(r).map(c => c.k).join(',');
   check('Caracoles: radar, timed section, drift zone (its hairpins), three golden posts in side roads', ks(mk('caracoles')) === 'radar,odsek,drift,smernik,smernik,smernik', ks(mk('caracoles')));
-  check('Bathurst (a circuit): radar and section only; Ouninpohja: its famous jump (57 m)', ks(mk('bathurst')) === 'radar,odsek' && izzivi.plan(mk('ouninpohja')).some(c => c.k === 'skok' && c.want === 57), ks(mk('bathurst')) + ' / ' + ks(mk('ouninpohja')));
+  check('Bathurst (a circuit): radar and section only', ks(mk('bathurst')) === 'radar,odsek', ks(mk('bathurst')));
   const rb = mk('bathurst'), R = izzivi.plan(rb).find(c => c.k === 'radar');
   check('Bathurst\'s radar on the Conrod straight (about 4.9 km), the car\'s possible speed there 200-300 km/h', R.d > 4500 && R.d < 5600 && R.want * 3.6 > 200 && R.want * 3.6 < 300, Math.round(R.d) + ' m ' + Math.round(R.want * 3.6) + ' km/h');
   check('the stars: radar 0.95 of the possible: 2, 0.99: 3; section 1.05 of the ideal: 2, 1.3: none', izzivi.starsOf('radar', 0.95) === 2 && izzivi.starsOf('radar', 0.99) === 3 && izzivi.starsOf('odsek', 1.05) === 2 && izzivi.starsOf('odsek', 1.3) === 0);
@@ -272,12 +272,12 @@ const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? '
   check('records: a slower pass keeps the record, a faster one beats it (REKORD said)', Math.abs(r1 - rad.want * 0.95) < 0.01 && Math.abs(r2 - rad.want * 0.99) < 0.01 && msgs.some(t => /REKORD/.test(t)), r1.toFixed(2) + ' ' + r2.toFixed(2));
   check('a golden post found once stays found (not counted again)', izzivi.found.size === 1);
   izzivi.stop(); delete window.__zabava;
-  check('on a real track, off: online, a mission, the driving school, a test track (Vršič)', izzivi.fits(r, {}) && !izzivi.fits(r, { on: true }) && !izzivi.fits(r, { mis: true }) && !izzivi.fits(r, { school: true }) && !izzivi.fits(mk('vrsic'), {}));
+  check('on a real track, off: online, a mission, the driving school', izzivi.fits(r, {}) && !izzivi.fits(r, { on: true }) && !izzivi.fits(r, { mis: true }) && !izzivi.fits(r, { school: true }));
 }
 
-// 8. the pursuit: Vršič with its traffic, the player's car a patrol car, the fugitive 150 m up the road; caught, escaped by distance and by time
+// 8. the pursuit: Los Caracoles with its traffic (Vršič is frozen, O-28-56), the player's car a patrol car, the fugitive 150 m up the road; caught, escaped by distance and by time
 {
-  const T = new C.Track(C.TRACKS.find(d => d.id === 'vrsic'));
+  const T = new C.Track(C.TRACKS.find(d => d.id === 'caracoles'));
   const placeAt = (c, s) => { const i = T.idx(s), off = T.rl[i]; c.place(T.px[i] + T.nx[i] * off, T.pz[i] + T.nz[i] * off, T.hd[i]); if (T.hasElev) c.y = c.py = T.hy[i]; c.q = T.query(c.x, c.z, i, c.q); c.sPrev = c.q.s; c.vx = c.vz = 0; };
   const ctx = { md: 'lov', on: false, cr: -1, mis: false, school: false, chal: false, nv: false, track: T };
   check('the mode: wherever the duel in the traffic is; its options: one rival, the player behind it, traffic, no flying start', lov.modes({}, ['race', 'tt', 'traffic']).join() === 'lov' && lov.modes({}, ['race']).length === 0 && lov.opts(ctx).numAI === 1 && lov.opts(ctx).traffic === true && lov.opts(ctx).flying === 0 && !lov.opts(Object.assign({}, ctx, { on: true })));

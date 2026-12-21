@@ -20,10 +20,10 @@ const FREE = new Set(['cpalace wall', 'longford band']);   // (hung in the air: 
 try {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'high', shadows: 1, camera: 'chase', zoom: 1.2, carV: 2, color: 5 }, { width: 640, height: 360 });
   const ids = await page.evaluate(() => Core.TRACKS.filter(d => d.pit && !d.open && !d.test).map(d => d.id));
-  // (the five of the first version: Toronto, Bang Saen and Trois-Rivières are test tracks since 5. 11. 2026, Longford, Newcastle and Townsville since 6. 11. 2026;
+  // (the four of the first version still in the game: Toronto, Bang Saen and Trois-Rivières are test tracks since 5. 11. 2026, Longford, Newcastle and Townsville since 6. 11. 2026;
   // the new tracks N1-N8 add Silkeborg, Kågeröd, Pembrey, Bikernieki, Zandvoort, Tuzla, Sepang, Lombok, Buriram, Sakhir, Lusail and Río Hondo, 11. 11. 2026)
-  const OLD = ['spa', 'rbring', 'bathurst', 'cpalace', 'montreal'];
-  T.check('the circuits with pits (the test tracks left out): the five of the first version and those of the new tracks', OLD.every(id => ids.includes(id)), `${ids.length}: ${ids.join(', ')}`);
+  const OLD = ['spa', 'rbring', 'bathurst', 'montreal'];
+  T.check('the circuits with pits (the test tracks left out): the four of the first version still in the game and those of the new tracks', OLD.every(id => ids.includes(id)), `${ids.length}: ${ids.join(', ')}`);
   const res = [];
   for (const id of ids) {
     await startTrack(page, id);

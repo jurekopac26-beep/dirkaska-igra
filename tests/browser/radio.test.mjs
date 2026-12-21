@@ -1,4 +1,4 @@
-// The team radio and the strategy in the game (Nastavitve · Radio ekipe, on by default; Toskana, the player on autopilot): every car's own
+// The team radio and the strategy in the game (Nastavitve · Radio ekipe, on by default; Quezaltepeque, the player on autopilot): every car's own
 // tyres (Car.kt) do not last three laps there, the engineer calls the stop; on the car's set (as in a race with a friend) at the line the
 // engineer's message in the box at the top of the HUD with the radio's click: the gaps to the cars ahead and behind, on the last lap
 // "Zadnji krog!"; in a race with fuel (6 laps) the window for the stop, on the lap it must be made BOKSI V TEM KROGU with the place the stop
@@ -13,7 +13,7 @@ const T = checker('team radio and strategy');
 const srv = await serve();
 const browser = await launch();
 try {
-  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', track: 'toskana', weather: 'dry', radio: 1, damage: 0 }, { width: 390, height: 844 }, { seed: 13 });
+  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', track: 'quezaltepeque', weather: 'dry', radio: 1, damage: 0 }, { width: 390, height: 844 }, { seed: 13 });
   const setUp = () => page.evaluate(() => { window.__clicks = 0; if (!Sfx.radio.__t) { const o = Sfx.radio; Sfx.radio = function () { window.__clicks++; return o.apply(this, arguments); }; Sfx.radio.__t = 1; }
     window.__msgs = []; if (!window.__mo) { window.__mo = new MutationObserver((recs) => { for (const r of recs) for (const n of r.addedNodes) { const t = n.textContent; if (t) window.__msgs.push(t); } }); window.__mo.observe(document.getElementById('h-msg'), { childList: true, subtree: true }); } });
   // on, two seconds at a time (paused, on autopilot), two drawn frames after each (the radio speaks from the HUD's frames), until fn (it may
@@ -29,18 +29,18 @@ try {
   const shown = () => page.waitForFunction(() => document.getElementById('h-teamradio').classList.contains('on'), null, { timeout: 10000, polling: 'raf' }).catch(() => {});
   const lang = (l) => page.evaluate((l) => { const g = window.__game; g.pause(); g.onAction('to-settings'); document.querySelector(`[data-set="lang"] button[data-v="${l}"]`).click(); g.onAction('settings-done'); g.resume(); }, l);
 
-  // 1. three laps. Every car with its own tyres (Car.kt, worn as the KOLIBRI's since 1. 11. 2026): on Toskana they do not last three laps,
+  // 1. three laps. Every car with its own tyres (Car.kt, worn as the KOLIBRI's since 1. 11. 2026): on Quezaltepeque they do not last three laps,
   // at the second lap's line the engineer calls the stop. Then the race again on the car's set (Car.kt off, as in a race with a friend: the
   // usual wear, no stop): at the second lap's line the gaps (the box at the top, its click)
-  await startTrack(page, 'toskana');
+  await startTrack(page, 'quezaltepeque');
   await setUp();
   const kt0 = await page.evaluate(() => !!window.__game.race.player.kt);
   await until((g) => g.race.player.lap >= 2 && g.teamRadio.log.length > 0, 60);
   const r0 = await radio();
-  T.check('every car with its own tyres (Car.kt): on Toskana they do not last three laps, at the second lap\'s line "Gume ne bodo zdržale do cilja. Boksi v tem krogu!" with the place the stop gives',
+  T.check('every car with its own tyres (Car.kt): on Quezaltepeque they do not last three laps, at the second lap\'s line "Gume ne bodo zdržale do cilja. Boksi v tem krogu!" with the place the stop gives',
     kt0 && /^Gume ne bodo zdržale do cilja\. Boksi v tem krogu! Po postanku boš (\d+\., .+ bo \d+,\d s pred tabo|še vedno prvi)\. Dobiš (mehke|srednje|trde) gume\.$/.test(r0.log[0]), JSON.stringify({ kt0, r0 }));
   await page.evaluate(() => window.__game.onAction('to-title'));
-  await startTrack(page, 'toskana');
+  await startTrack(page, 'quezaltepeque');
   await setUp();
   await page.evaluate(() => { window.__game.race.player.kt = null; });   // (the set: the usual wear)
   await until((g) => g.race.player.lap >= 2 && g.teamRadio.log.length > 0, 60);
@@ -91,7 +91,7 @@ try {
   // 5. six laps with fuel: the window for the stop at the second lap's line; on the lap it must be made BOKSI V TEM KROGU with the place it
   // gives; the stop made as told: after it the place
   await page.evaluate(() => { const g = window.__game; g.onAction('to-title'); g.onAction('to-settings'); document.querySelector('[data-set="fuel"] button[data-v="1"]').click(); document.querySelector('[data-set="length"] button[data-v="long"]').click(); g.onAction('settings-done'); });
-  await startTrack(page, 'toskana');
+  await startTrack(page, 'quezaltepeque');
   await page.evaluate(() => { window.__game.race.player.kt = null; });   // (every car offline has a tyre each of its own since 1. 11. 2026, Car.kt, on a circuit worn four times as fast: the stop for the fuel checked on a car without them, as in a race with a friend, as tests/browser/hud.test.mjs does)
   await setUp();
   // (the first lap's burn depends on the traffic in it: a lap of 56 s burns 0.30 of the tank, one of 61 s or more 0.34, and from 0.34 the plan
@@ -114,7 +114,7 @@ try {
 
   // 6. switched off: no clock, no radio
   await page.evaluate(() => { const g = window.__game; g.onAction('to-title'); g.onAction('to-settings'); document.querySelector('[data-set="radio"] button[data-v="0"]').click(); g.onAction('settings-done'); });
-  await startTrack(page, 'toskana');
+  await startTrack(page, 'quezaltepeque');
   await until((g) => g.race.player.lap >= 3, 120);
   const off = await page.evaluate(() => ({ mk: !!window.__game.race.mk, log: window.__game.teamRadio.log, on: document.getElementById('h-teamradio').classList.contains('on'), pause: (() => { const g = window.__game; g.pause(); const v = !document.getElementById('pause-strat').classList.contains('off'); g.resume(); return v; })(), stored: JSON.parse(localStorage.getItem('tdgp-settings')).radio }));
   T.check('switched off in the settings: no radio, no strategy in the pause menu (kept)', !off.mk && !off.log.length && !off.on && !off.pause && off.stored === 0, JSON.stringify(off));

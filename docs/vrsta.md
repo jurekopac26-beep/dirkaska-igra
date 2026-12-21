@@ -7,6 +7,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
+| Livorno (#1663): spori z `main` in zbirno (#1311) | jure.kopac26 | `dodelava/livorno-svetloba` | #1663 | v delu 21. 12.: spori razrešeni, sledijo povezani testi |
 | Popravek rdečega `main`: kit.test.js (medved), odsevnika iz `avti-realizem.js` (#1618) v četrtinah | biketraveler | `popravek-main-kit-medved` | #1795 | Ready 21. 12.: odsevnika na `bumperR`, kit in povezani zeleni |
 | Popravek `main`: zvok v dirki (telefon Android: brez zvoka na vseh progah, v garaži zvok dela; Koordinacija 20. 12.) | biketraveler | `popravek/zvok-main` | #1793 | osnutek 20. 12.: samozagon konteksta med dirko + utrditev odklepa; povezani 12/12, sound, zvok-dirka, menu-zvok zeleni |
 | Ngorongoro: optimizacija ngFar, prelet proge | biketraveler | `dodelava/ngorongoro` | #1245 | v delu 15. 12. (biketraveler): spoj svežega `main`, rdeči testi, nato Ready |
@@ -208,7 +209,6 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 | `test:related`: nadaljevanje po prekinitvi, razporeditev (`tests/run.js`, veja `ci/related-pospesi`) | biketraveler | PR #1541, CI zelen; ukaz Mateja 9. 12. »HITREJE« |
 
 ## Vrsta (vrstni red od 7. 11. 2026 ob 17.00)
-| 10.29 | #1663 | Dan dirke Livorno: ograje, trakovi, reditelji za črto ograje (`js/world-livorno-dan.js`, veja `dodelava/livorno-svetloba`, UKAZ 15.55) | jure.kopac26 | v delu 9. 12.; PR računa croatiadata, poglavje »Dan dirke« v opisu. |
 
 **Nov vrstni red 16. 11. 2026** (odločitvi uporabnika 16. 11. 2026 ob ~2.47 »uporabi vse 4 predloge« in ob ~2.52 »Sprememba. Proge naj gredo na main cimprej«, prek Mateja; `docs/odlocitve.md`, »Seje«; velja pred načrtom 11. 11. in tabelo spodaj, kjer si nasprotujeta). En PR naenkrat na `main`, »Ready for review« imata samo prva dva v vrsti; vsak račun ima eno sejo Združevanje.
 1. Majhni PR, ki zmanjšajo spore (jure.kopac26 po vrsti): #698 Popravki 15. 11. (združen) → zbirni PR pravil 12.–17. 11. (#664 + #674 + #701 v enem, odločitev uporabnika 17. 11. ob ~3.00: pravila enkrat na dan) → #709; majhni PR drugih računov enako, po vrsti na tabli.
@@ -244,6 +244,7 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 | 10.20 | #672 Svetovna lestvica 1: ponovljivost | igra zapiše vnos vožnje (`js/vnos.js`), `tools/lestvica-preveri.mjs` ga ponovi v Node; fizika vožnje nespremenjena. | croatiadata | svež `main` spojen 9. 12., `Vnos.MAXH` 16 MB; Ready for review |
 | 10.20 | #688 Svetovna lestvica 2: strežnik | strežnik za lestvico (`streznik/svetovna-lestvica`), drugi v verigi #672 → #688 → #743; fizika vožnje se ne spremeni | partyslo | svež `main` spojen 19. 12. (#672 je na `main`); naslednji #743 |
 | 10.20 | — Meni: uvod 8 prog (rezervacija) | `window.INTRO` (država, glasba, vrh, oznake) za Kildare, Furka, Tuzla, Mombasa, Sa Calobra, Silkeborg, Aguascalientes, Ngorongoro; veja `nove-proge/meni-uvod` (odločitev uporabnika 26. 11. ob 12.33, #382 7190873788) | partyslo | v delu od 26. 11. |
+| 10.21 | #1175 | Analiza kroga (I12, možnost A; nadaljuje #511): obarvan minizemljevid, nasvet pod uro, na rezultatih 3 najslabši ovinki | biketraveler | osnutek; čaka »ok« na slike prej/potem (kartica `i12-analiza-prej-potem`). |
 | 10.19 | #1086 Meni: zvoki uvoda se odklopijo | `make()` v `js/menu.js` je za vsak uvod pustil priklopljen Audio in vozlišča (pregled 22. 11.); `free()` ob koncu, test `menu-zvok` | biketraveler | osnutek, svež `main` (25. 11.) |
 | 10.22 | #1236 | Dodelava: Mã Pí Lèng, Vietnam (`dodelava/mapileng`) | biketraveler | popravek rdečih testov; svež `main` spojen 9. 12. |
 | 10.27 | #1629 | Meni: preleti kamere 2 (`meni/kamere-1`, sklad #1194 → #1629 → #1635) | biketraveler | 12. 12.: spojen svež `zbirna/meni-bt-28-11` (= `main`), `js/routes.js` po progah; Ready in združitev prepusti Združevanju. |
@@ -266,6 +267,7 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 | 10.28 | #663 | Najboljše vožnje: 10 najboljših kronometrov na progo in vreme, deljenje `.rrp` (`najboljse-voznje`) | croatiadata | osnutek, testi zeleni 4. 12. na svežem `main`; »Ready for review« ob mestu med prvima dvema, »Squash and merge«. |
 | 10.29 | #1276 | Nov avto KONDOR GT (super, FR; `avto-kondor`), vzporedno z JAZBEC R in VOLK RS | biketraveler | osnutek; ob konfliktu skupnih seznamov ohrani vrstice vseh treh avtov. |
 | 10.27 | #1199 | Dodelava: Isuna, Butan (`dodelava/isuna`) | biketraveler | osnutek; svež `main` spojen 9. 12. (popoldne); Ready for review. |
+| 10.28 | #1220 (v zbirki #1311) | Dodelava proge Livorno, Italija (`js/tracks/livorno.js`): raziskava kraja, komentator, živali, prelet | biketraveler | »ok« uporabnika 28. 11. (tudi komentatorske vrstice), premik v vrsto 28. 11. (»Da, premakni«); osnutek, osvetlitev počaka na reset Fable |
 | 10.28 | #1671 | Dodelava: Termas de Río Hondo, Argentina (zvoki okolja Gran Chaca; `dodelava/riohondo-2`) | biketraveler | Svež `main` spojen 9. 12. (P979), ožji krog in `stamp --check` zelena; Ready. |
 | 9. 12. | #1274 | Grafika: luči prometa (`grafika/luci-prometa`) | biketraveler | Spoj `main`, perf.json iz `main`; Sa Calobra 295 klicev / 897 tisoč oglišč. Ready for review; lokalnih 9 od 18 brskalniških testov zelenih (20 min), ostalo CI. |
 | 10.27 | #1526 | Pikes Peak: ovinek »Ovinek pod vrhom« (ime samo iz OSM; `pravno/pikes-ovinek`); odobril uporabnik 4. 12. | biketraveler | osnutek; spojen svež `main`, `test:related` 19/19 in `stamp --check` OK 4. 12.; »Ready for review« ob mestu med prvima dvema. |

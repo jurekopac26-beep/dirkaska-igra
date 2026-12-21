@@ -26,7 +26,7 @@ const stints = (p, N) => p.at.map((x, i) => x - (i ? p.at[i - 1] : 0)).concat([N
 
 // 1. off: a race of the usual length (no opts.strat), one lap, a circuit without pits, no compounds, a time trial: no plans, the wear as ever
 {
-  const plain = mk('spa', { laps: 2, strat: undefined }), no = mk('spa', { laps: 2, strat: false }), one = mk('spa', { laps: 1 }), nopit = mk('suzuka', { laps: 4 }), nocmp = mk('spa', { compounds: false });
+  const plain = mk('spa', { laps: 2, strat: undefined }), no = mk('spa', { laps: 2, strat: false }), one = mk('spa', { laps: 1 }), nopit = mk('sosnova', { laps: 4 }), nocmp = mk('spa', { compounds: false });
   const tt = new C.Race(track('pikes'), Object.assign({}, base, { numAI: 0, playerGrid: 1, laps: 1, strat: true, tt: true }));
   const none = (r) => !r.strat && r.wst.wk === 1 && r.cars.every(c => !c.st);
   check('off (a race of the usual length), one lap, no pits, no compounds, a time trial: no plans, the wear x1, every car\'s tyres as before',
@@ -53,7 +53,7 @@ const stints = (p, N) => p.at.map((x, i) => x - (i ? p.at[i - 1] : 0)).concat([N
 // stops on laps 1 to N - 1, each stint within the wear cap, the window around each stop; both kinds of plans, several sequences and start
 // tyres, the stops over several laps; each rival on its plan's first compound
 {
-  const races = [['spa', 2], ['bathurst', 2], ['spa', 3], ['newcastle', 2]].map(([id, k]) => ({ id, r: mk(id, { laps: lapsOf(id, k) }) }));
+  const races = [['spa', 2], ['bathurst', 2], ['spa', 3], ['silkeborg', 2]].map(([id, k]) => ({ id, r: mk(id, { laps: lapsOf(id, k) }) }));
   const rows = [], okAll = [];
   for (const { id, r } of races) {
     const N = r.laps, G = r.strat, AI = AIof(r), P = AI.map(c => c.st.p);
@@ -96,7 +96,7 @@ const stints = (p, N) => p.at.map((x, i) => x - (i ? p.at[i - 1] : 0)).concat([N
 // 6. the stop (a long race at Newcastle, 10 laps): asked at the way in on the planned lap (not a lap before, however many others are on their
 // way in); behind the safety car within the window; with heavy damage at once; never on the last lap
 {
-  const r = mk('newcastle', { flags: true }), T = r.track, L = T.len, P0 = T.def.pit, N = r.laps, AI = AIof(r);
+  const r = mk('silkeborg', { flags: true }), T = r.track, L = T.len, P0 = T.def.pit, N = r.laps, AI = AIof(r);
   const at = (c, lap, m) => { c.dist = lap * L + P0[1] - m; c.vx = c.vz = 0; c.pitWant = false; r._stratStep(c); return c.pitWant; };   // (m metres before the way in on that lap)
   const A = AI.find(c => c.st.at[0] >= 2), B = AI.find(c => c.st.win[0][0] < c.st.at[0]);
   const early = at(A, A.st.at[0] - 1, 60), on = at(A, A.st.at[0], 60), far = at(A, A.st.at[0], 400);
@@ -121,7 +121,7 @@ const stints = (p, N) => p.at.map((x, i) => x - (i ? p.at[i - 1] : 0)).concat([N
     if (o.line != null) r.wst.line = o.line;
     c.inPit = true; c.pitState = 'repair'; c.pitT = 0; c.pitDur = 0; const n0 = c.ty.n; r.pitStep(c, DT, false); return c.ty.n === n0 + 1 && c.pitState === 'done' && c.ty.wear === 0;
   };
-  const r = mk('newcastle', {}), N = r.laps, AI = AIof(r), G = r.strat;
+  const r = mk('silkeborg', {}), N = r.laps, AI = AIof(r), G = r.strat;
   const A = AI.find(c => c.st.p.at.length === 2), pA = txt(A), s1 = stop(r, A, A.st.p.at[0], { k: 1 });
   const goesOn = s1 && A.ty.c === A.st.p.seq[1] && A.st.at.join() === A.st.p.at.slice(1).join() && A.st.seq === A.st.p.seq.slice(1) && A.st.hist.join('') === A.st.p.seq.slice(0, 2) && A.st.laps.join() === String(A.st.p.at[0]);
   const B = AI.find(c => c.st.p.at.length === 1 && c.st.p.at[0] >= 3), pB = txt(B), s2 = stop(r, B, 1, { k: 1 });
@@ -143,7 +143,7 @@ const stints = (p, N) => p.at.map((x, i) => x - (i ? p.at[i - 1] : 0)).concat([N
 // 8. a long race at Crystal Palace (4 laps) to the line: the rivals stop as planned (or as made again), each its own sets; no tyre bursts;
 // every car to the line; the stops in the results (every set, every stop's lap)
 {
-  const r = mk('cpalace', { flags: true, chars: true }), P = r.player, AI = AIof(r); r.start();
+  const r = mk('bikernieki', { flags: true, chars: true }), P = r.player, AI = AIof(r); r.start();
   let t = 0, k = 0; const burst = new Set(), maxW = new Map();
   while (t < 900 && !r.cars.every(c => c.finished)) {
     Math.random = seeded(3000 + (++k));

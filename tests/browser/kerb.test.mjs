@@ -14,6 +14,13 @@
 //    outline), the same on every build; the other circuits keep their plain opaque line.
 //   node tests/browser/kerb.test.mjs
 import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
+import { createRequire } from 'node:module';
+
+// Toskana is frozen since 28. 11. 2026 (as if deleted, O-28-56), and the worn kerb and edge line are hers alone (world.js ITA): nothing to check
+// until she is playable again
+if (!createRequire(import.meta.url)('../lib/core.js').loadCore().TRACKS.some(d => d.id === 'toskana')) {
+  console.log('SKIP kerb: Toskana is frozen (O-28-56), its kerb is not built'); process.exit(0);
+}
 
 const T = checker('Toskana kerb: worn outer edge, gravel shoulder under it');
 const srv = await serve();
@@ -140,7 +147,7 @@ try {
   const a2 = await ch.page.evaluate(MEASURE);
   // the same on every build: the track again (another track in between, so that the world is really built a second time), Math.random changed
   await ch.page.evaluate(() => { Math.random = () => 0.987654; });
-  await startTrack(ch.page, 'jezero');
+  await startTrack(ch.page, 'spa');
   await startTrack(ch.page, 'toskana');
   const b = await ch.page.evaluate(MEASURE), built = await ch.page.evaluate(() => window.__built);
   T.check('the world is really built a second time (the second start of the track is not skipped)', built.filter(id => id === 'toskana').length === 2, built.join(', '));

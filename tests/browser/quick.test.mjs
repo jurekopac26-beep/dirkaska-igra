@@ -1,6 +1,6 @@
 // The quick entry (hitri vstop, sklop 3 of docs/orodje-za-napake.md): an address ?proga=<id>&nacin=<way>&t=<s>&vreme=suho|dez&avto=<id>
 // opens the game straight on a race. Bathurst from the new menu (as a player's phone has it): the race at once, no menu, no qualifying.
-// Vršič in the traffic, in the rain, in the BIZON 70, driven on to 20 s after the start: there and paused.
+// Rio do Rastro in the traffic, in the rain, in the BIZON 70, driven on to 20 s after the start: there and paused.
 // An unknown track: the title, a toast that names what is not valid.
 // The Nordschleife with tekmeci=21&lod=0: 22 cars, LOD off; Spa with tekmeci=30: 31 cars from the flying start (as the menu's Opponents).
 //   node tests/browser/quick.test.mjs
@@ -23,12 +23,12 @@ try {
     T.check('no errors on the page', !errors.length, errors.slice(0, 3).join(' | '));
     await ctx.close();
   }
-  // 2. Vršič, the traffic, rain, a car, t: driven on to 20 s and paused there
+  // 2. Rio do Rastro, the traffic, rain, a car, t: driven on to 20 s and paused there
   {
-    const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html?proga=vrsic&nacin=promet&vreme=dez&avto=bizon&t=20', {}, { width: 360, height: 640 });
+    const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html?proga=rastro&nacin=promet&vreme=dez&avto=bizon&t=20', {}, { width: 360, height: 640 });
     await there(page);
     const s = await state(page);
-    T.check('?proga=vrsic&nacin=promet&vreme=dez&avto=bizon: the duel in the traffic, wet, in the BIZON 70, the choices kept as the menus keep them', s.track === 'vrsic' && s.tf && s.rain === 1 && s.car === 'bizon' && s.S.mode === 'traffic' && s.S.weather === 'rain', JSON.stringify(s));
+    T.check('?proga=rastro&nacin=promet&vreme=dez&avto=bizon: the duel in the traffic, wet, in the BIZON 70, the choices kept as the menus keep them', s.track === 'rastro' && s.tf && s.rain === 1 && s.car === 'bizon' && s.S.mode === 'traffic' && s.S.weather === 'rain', JSON.stringify(s));
     T.check('&t=20: the race 20 s after the start, paused there (the pause screen)', s.phase === 'racing' && s.time >= 20 && s.time < 20.1 && s.screen === 'pause', JSON.stringify({ phase: s.phase, time: s.time, screen: s.screen }));
     T.check('the loading screen gone', await page.evaluate(() => document.getElementById('loading').classList.contains('off')));
     T.check('no errors on the page', !errors.length, errors.slice(0, 3).join(' | '));

@@ -1,4 +1,4 @@
-// The sky's show: at night the stars and the moon over the horizon (the replay's TV cameras), the windows of the buildings lit (Riviera's facades) and
+// The sky's show: at night the stars and the moon over the horizon (the replay's TV cameras), the windows of the buildings lit (Lusail's buildings) and
 // dark by day; the morning (Jutro) with its mist in the valleys (Spa: layers over the low land) and none on a flat
 // world; a rainbow after the rain by day (none at night); a thunderstorm (Nevihta): rain, lightning (a flash, the thunder after it) and at
 // night the lamps' streaks on the wet road; an endurance race's time of day moved on smoothly (the light between day and night, the
@@ -10,12 +10,12 @@ const T = checker('sky');
 const srv = await serve();
 const browser = await launch();
 try {
-  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', track: 'riviera', tod: 'night' }, { width: 844, height: 390 });
+  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', track: 'lusail', tod: 'night' }, { width: 844, height: 390 });
   const frames = (n) => page.evaluate((n) => new Promise(res => { let k = 0; const f = () => (++k >= n ? res() : requestAnimationFrame(f)); requestAnimationFrame(f); }), n);
   const show = () => page.evaluate(() => Render.show);
 
-  // 1. night at Riviera: the windows lit; a TV camera sees the stars and the moon
-  await startTrack(page, 'riviera');
+  // 1. night at Lusail: the windows lit; a TV camera sees the stars and the moon
+  await startTrack(page, 'lusail');
   await page.evaluate(() => { window.__game.sim(4, true); window.__game.S.camera = 'tv'; }); await frames(6);
   const n1 = await show();
   await page.evaluate(() => { window.__game.S.camera = 'chase'; }); await frames(3);
@@ -42,7 +42,7 @@ try {
   // 4. a thunderstorm at night: rain, lightning with its flash and the thunder after it, the lamps' streaks on the wet road
   await page.evaluate(() => { window.__thunder = []; Render.onThunder = (d, v) => window.__thunder.push([+d.toFixed(2), +v.toFixed(2)]);
     document.querySelector('[data-set="weather"] button[data-v="storm"]').click(); });
-  await startTrack(page, 'riviera');
+  await startTrack(page, 'lusail');
   const st = await page.evaluate(async () => { const g = window.__game; g.sim(3, true); let flash = 0, streaks = 0, bolt = false;
     for (let k = 0; k < 900 && window.__thunder.length < 2; k++) { await new Promise(r => requestAnimationFrame(r)); const s = Render.show; flash = Math.max(flash, s.flashMax); streaks = Math.max(streaks, s.streaks); bolt = bolt || s.bolt; }
     return { rain: g.race.rain, storm: g.race.storm, show: Render.show, flash, streaks, bolt, thunder: window.__thunder }; });
@@ -53,14 +53,14 @@ try {
   const s0 = await show();
   T.check('the storm over with the dry weather: no more lightning', !s0.storm, JSON.stringify(s0));
 
-  // 5. the morning: mist over Spa's valleys (Eau Rouge), none on flat Riviera; the brook's water flows
+  // 5. the morning: mist over Spa's valleys (Eau Rouge), none on flat Lusail; the brook's water flows
   await page.evaluate(() => document.querySelector('[data-set="tod"] button[data-v="dawn"]').click());
   await frames(3);
   const m0 = await show();
   await startTrack(page, 'spa'); await frames(4);
   const m1 = await show(), br = await page.evaluate(() => { const b = Render.world.dyn.brook; return b ? b.uT.value : null; });
   const br2 = await page.waitForFunction((v) => Render.world.dyn.brook.uT.value !== v && Render.world.dyn.brook.uT.value, br, { timeout: 30000 }).then(h => h.jsonValue()).catch(() => page.evaluate(() => Render.world.dyn.brook.uT.value));   // (the next frames)
-  T.check('the morning: the mist in Spa\'s valleys (layers over the low land), none on flat Riviera', m0.dawn && m0.mist === 0 && m1.dawn && m1.mist >= 2 && m1.mistTop > 0, JSON.stringify({ m0, m1 }));
+  T.check('the morning: the mist in Spa\'s valleys (layers over the low land), none on flat Lusail', m0.dawn && m0.mist === 0 && m1.dawn && m1.mist >= 2 && m1.mistTop > 0, JSON.stringify({ m0, m1 }));
   T.check('the Eau Rouge brook: its water flows (its own clock on)', br != null && br2 > br, JSON.stringify({ br, br2 }));
 
   T.check('no page errors (no shader errors)', errors.length === 0, errors.slice(0, 5).join(' | '));
