@@ -64,3 +64,17 @@ Višine: Copernicus DEM GLO-30 (© DLR/ESA); raba tal ESA WorldCover 2021 (CC BY
 ## Popravek po pregledu (9. 12. 2026, croatiadata)
 - Pregled #1197 (partyslo, 8. 12.): 3 od 8 zanimivosti (Stara vas, Hiše v skali, Zadnje ruševine) so imele lego iz `js/world-ghoufi.js`, ne iz virov, odmiki »22–62 m« pa niso bili izmerjeni na OSM. Odstranjene iz `names[]` in `fly`; ostane 5 zanimivosti OSM.
 - Vklesana bivališča in skalne plasti v `js/world-ghoufi.js` ostanejo kot privzeti videz: viri [1][2][4][5] opisujejo, da so, mere, število in lega so domneva. Spletni viri 4–11 so bili prebrani samo kot izvlečki iskalnika (Wikipedija iz seje 9. 12. spet ni bila dosegljiva).
+
+## Popravek realizma (21. 12. 2026)
+OSM (glavni API, prenos 21. 12. 2026), do 60 m od ceste; razdalja je do osi ceste, metri od začetka poti 308263161 (start igre je na 235 m).
+
+| Pot OSM | Kaj | Razdalja | Metri |
+|---|---|---|---|
+| 335697911 | reka, `width=60` | 22 m | 735 |
+| 1130863921 | pečina (`natural=cliff`) | 36 m | 790–1433 |
+| 1130863922 | pečina | 12 m | 1525–1613 |
+| 1130863923 | oporni zid (`barrier=retaining_wall`) | 6 m | 1433–1469 |
+| 1130863924 | parkirišče | 3 m | 1432–1469 |
+| 1130863920 | parkirišče | 4 m | 2179–2224 |
+
+Nobena od teh poti nima višine ali podlage. Nižja stran pečine in opornega zidu je po pravilu OSM desno od smeri črte. Pečina 520857122 je 65 m od ceste, zato ni narisana.
