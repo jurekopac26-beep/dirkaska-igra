@@ -1,7 +1,7 @@
 // WORLD — Vaoala, Samoa: the footpaths and the car park of OpenStreetMap beside the road (docs/proge/vaoala.md, »Ob cesti«), on top of
 // js/world-vaoala.js; loaded after it. The side roads and their mouths are the shared world's (def.stranske, World.cesta.stranske).
-// Graphics only: the terrain, the road, its invisible barriers and the driving are untouched. Drawn only into the scenery chunks the shared
-// world already fills (no draw call more). The places are OpenStreetMap's (highway=path, amenity=parking), laid on the game's origin (WGS84, the
+// Graphics only: the terrain, the road, its invisible barriers and the driving are untouched. The paths are drawn only into the scenery
+// chunks the shared world already fills (no draw call more); the car park may open one of its own. The places are OpenStreetMap's (highway=path, amenity=parking), laid on the game's origin (WGS84, the
 // track lies 0.2 m off the map in the median). OpenStreetMap gives no surface or width: trodden red-brown earth 1.2 m wide and pale gravel are
 // assumptions (the soil's colour as the shoulders of the road, World.cesta.PROGE.vaoala).
 // Data: © OpenStreetMap contributors, ODbL 1.0 (README.md, »Zasluge«).
@@ -58,6 +58,11 @@
     const chunk = (x, z) => { const g = scen.map.get(Math.floor(x / scen.size) + ',' + Math.floor(z / scen.size)); return g && !g.empty ? g : null; };
     const clear = (x, z) => { const n = vrNear(x, z); return n.i < 0 || Math.abs(n.lat) > (n.lat > 0 ? T.br[n.i] : T.bl[n.i]) + 1.9; };   // (the road's verge is drawn to 1.9 m past the barrier's line)
     const at = (x, z) => [x, caGround(x, z) + LIFT, z];
+    const n = 8;
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+      const P = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]].map(([a, b]) => at(...inPark(a / n, b / n))), g = scen.get((P[0][0] + P[2][0]) / 2, (P[0][2] + P[2][2]) / 2);
+      const t = 0.92 + 0.16 * rpHash(i, j + 91), c = GRAVEL.map(v => v * t); up(g, P[0], P[1], P[2], c, c, c); up(g, P[0], P[2], P[3], c, c, c); st.park++;
+    }
     PATHS.forEach((p, pi) => {
       let prev = null;
       rows(p).forEach((q, i) => {
@@ -72,11 +77,6 @@
         prev = row;
       });
     });
-    const n = 8;
-    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
-      const P = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]].map(([a, b]) => at(...inPark(a / n, b / n))), g = chunk((P[0][0] + P[2][0]) / 2, (P[0][2] + P[2][2]) / 2); if (!g) continue;
-      const t = 0.92 + 0.16 * rpHash(i, j + 91), c = GRAVEL.map(v => v * t); up(g, P[0], P[1], P[2], c, c, c); up(g, P[0], P[2], P[3], c, c, c); st.park++;
-    }
     if (k.out) k.out.vaoalaPoti = st;
   };
 })();
