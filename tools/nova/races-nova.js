@@ -1,4 +1,4 @@
-// Full AI races on every track (Circuit Superstars physics; 12 AI + the player on autopilot; Pikes Peak: time trial), to the finish,
+// Full AI races on every track (arcade physics; 12 AI + the player on autopilot; Pikes Peak: time trial), to the finish,
 // in the dry and in the rain ('/rain': every car with the wet grip, the AI's pace from it), with the player in the formula car
 // ('/formula': every car a formula, as in the game) and in the prototype ('/lm': every car a prototype), and in one of the newer road
 // cars ('/car': the V8, the electric car and the truck in turn, by the track's place in the list; the rivals in their own cars).
