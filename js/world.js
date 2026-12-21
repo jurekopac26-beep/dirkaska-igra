@@ -4072,7 +4072,8 @@ const World = (function () {
     if (aoTexC) return aoTexC;
     const c = document.createElement('canvas'); c.width = 4; c.height = 64; const x = c.getContext('2d'), img = x.createImageData(4, 64);
     for (let j = 0; j < 64; j++) { const t = j / 63, a = Math.round(255 * Math.pow(1 - t, 1.5)); for (let i = 0; i < 4; i++) { const o = (j * 4 + i) * 4; img.data[o + 3] = a; } }
-    x.putImageData(img, 0, 0); aoTexC = new THREE.CanvasTexture(c); aoTexC.wrapS = aoTexC.wrapT = THREE.ClampToEdgeWrapping; return aoTexC;
+    x.putImageData(img, 0, 0); aoTexC = new THREE.CanvasTexture(c); aoTexC.flipY = false;   // the canvas's row 0 (the dark one) is v 0, the strip's foot at the wall (flipped, the dark band lay a metre out from the wall and the foot was clear)
+    aoTexC.wrapS = aoTexC.wrapT = THREE.ClampToEdgeWrapping; return aoTexC;
   }
   function aoWorld(o, tex) {
     const gh0 = o.groundH; if (!gh0) return;
