@@ -52,16 +52,38 @@
     };
   }
 
-  // gorse: a low round bush (an icosahedron squashed, its foot in the ground), dark green, yellow with flowers in spring and summer; one
+  // the patches of the ground (dry and damp grass, sand, the pines' needles: js/world-chase-bt39.js, js/world-chase-bt78.js) with a soft edge:
+  // in the middle most of their colour, at the rim none, so the grass changes over a metre or two instead of along a hard line. As bt6's
+  // soil (the same arguments, the same number of draws from R), in meshes of its own, see-through, one per 512 m
+  API.peKrpe = (root) => {
+    const map = new Map();
+    const soil = (scen, gH, gx, gz, rr, col, R, lift) => {
+      const k = 7, a0 = R() * TAU, up = lift || 0.05, key = Math.floor(gx / 512) + ',' + Math.floor(gz / 512), P = [];
+      let g = map.get(key); if (!g) map.set(key, g = new GB(false, true));
+      const m = (col[0] + col[1] + col[2]) / 3, q3 = [lerp(col[0], m * 1.02, 0.12) * 0.94, lerp(col[1], m, 0.12) * 0.94, lerp(col[2], m * 0.9, 0.12) * 0.94], ca = [...q3, 0.7], cr = [...q3, 0], ctr = [gx, gH(gx, gz) + up + 0.02, gz];
+      for (let q = 0; q < k; q++) { const a = a0 + q / k * TAU, r = rr * 1.12 * (0.75 + R() * 0.45), x = gx + Math.cos(a) * r, z = gz + Math.sin(a) * r * 0.85; P.push([x, gH(x, z) + up, z]); }
+      for (let q = 0; q < k; q++) g.triO(ctr, P[q], P[(q + 1) % k], ca, [gx, ctr[1] - 5, gz], cr, cr);
+    };
+    return { soil, done() {
+      const mat = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+      for (const g of map.values()) { if (g.empty) continue; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.name = 'krpe'; root.add(m); }
+    } };
+  };
+
+  // gorse: a low uneven bush (an icosahedron of 80 faces, its corners pushed in and out, squashed, its foot in the ground), dark green, lighter
+  // on top, small yellow flowers scattered over the upper half; one
   // instanced mesh per 512 m (IChunks), on the open grass of the old airfield in clumps (the noise), 12-58 m past the barriers, not by the
   // pit lane, the buildings, the stands
   function peBushGeo() {
-    const g = new THREE.IcosahedronGeometry(0.5, 0).toNonIndexed(), p = g.attributes.position, c = [], R = rng(6023);
-    for (let k = 0; k < p.count; k++) p.setY(k, Math.max(-0.1, p.getY(k)) + 0.4);
-    for (let k = 0; k < p.count; k += 3) { const top = p.getY(k) + p.getY(k + 1) + p.getY(k + 2) > 1.5, fl = top && R() < 0.4, v = 0.8 + R() * 0.35;   // (the flowers on a few faces on top, among the spines)
-      const col = fl ? [0.66 * v, 0.6 * v, 0.1] : [0.17 * v, 0.27 * v, 0.1 * v];
-      for (let q = 0; q < 3; q++) c.push(col[0], col[1], col[2]); }
-    g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); g.computeVertexNormals(); return g;
+    const s0 = new THREE.IcosahedronGeometry(0.5, 1), s = s0.index ? s0.toNonIndexed() : s0, p = s.attributes.position, R = rng(6023), V = new Map(), P = [], C = [];
+    const at = (k) => { const x = p.getX(k), y = p.getY(k), z = p.getZ(k), key = [x, y, z].map((v) => Math.round(v * 100)).join();   // (one corner, one push: no gaps between the faces)
+      if (!V.has(key)) { const f = 0.8 + R() * 0.38; V.set(key, { q: [x * f, Math.max(-0.1, y * f) + 0.4, z * f], v: 0.8 + R() * 0.4, fl: y > 0.05 && R() < 0.26 }); } return V.get(key); };
+    for (let k = 0; k < p.count; k += 3) {
+      const F = [at(k), at(k + 1), at(k + 2)]; if (F.every((f) => f.q[1] < 0.31)) continue;   // (the underside: in the ground)
+      for (const f of F) { P.push(...f.q); const t = f.v * (0.62 + f.q[1] * 0.55); C.push(...(f.fl ? [0.5 * t, 0.46 * t, 0.1] : [0.19 * t, 0.29 * t, 0.12 * t])); }
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.computeVertexNormals(); return g;
   }
   function peGorse({ root, excluded, exclPush, CR }, st) {
     const T = API.T, P = API.NR, pd = T.def.pit, PSD = pd && pd[0] < 0 ? -1 : 1, R = rng(6029);
@@ -100,7 +122,37 @@
     return (h, d, a) => peFarCol(h, d, L ? L.charCodeAt(F.r.indexOf(d) * F.na + (a % F.na)) : 3);
   };
 
-  // LK.extra: the gorse, the buildings round the paddock and by the pits (OSM outlines as boxes: white or grey render under dark slate,
+  // a building on its OSM outline (L along rot, W across, h to the ridge) under a gabled roof, the ridge along the longer side; what OSM does
+  // not say (the windows, the doors) kept plain and small, no writing. The hall (kind 5): profiled cladding, a shallow roof with light
+  // panels, two roller doors on the side towards the road; the others: rendered walls on a dark plinth, windows, a door
+  function peHisa(g, x, z, y, L0, W0, rot0, h, wc, rc, hall, sd) {
+    const turn = W0 > L0, L = turn ? W0 : L0, W = turn ? L0 : W0, rot = rot0 + (turn ? Math.PI / 2 : 0), c = Math.cos(rot), s = Math.sin(rot);
+    const rise = Math.min(hall ? W * 0.09 : W * 0.24, h * 0.42), e = h - rise, ov = hall ? 0.15 : 0.35, dk = (q, k) => q.map((v) => v * k);
+    const pt = (a, u, b) => [x + a * c - b * s, y + u, z + a * s + b * c], mid = pt(0, e * 0.5, 0), low = pt(0, -9, 0);
+    box(g, x, y - 0.4, z, L, e + 0.4, W, rot, wc, wc, true);
+    for (const q of [-1, 1]) {   // the gables, the roof's two slopes with their overhang, the ridge
+      g.triO(pt(q * L / 2, e, -W / 2), pt(q * L / 2, e, W / 2), pt(q * L / 2, h, 0), wc, mid);
+      const yo = e - rise * ov * 2 / W, A = L / 2 + ov, B = W / 2 + ov;
+      g.quadO(pt(-A, yo + 0.06, q * B), pt(A, yo + 0.06, q * B), pt(A, h + 0.06, 0), pt(-A, h + 0.06, 0), rc, low, null, [dk(rc, 0.9), dk(rc, 0.9), dk(rc, 1.08), dk(rc, 1.08)]);
+      g.quadO(pt(-A, yo - 0.12, q * B), pt(A, yo - 0.12, q * B), pt(A, yo + 0.06, q * B), pt(-A, yo + 0.06, q * B), dk(rc, 0.7), mid);   // (the gutter)
+      const roof = (a0, a1, t0, t1, col) => { const R_ = (a, t) => pt(a, lerp(h, yo, t) + 0.1, q * B * t); g.quadO(R_(a0, t1), R_(a1, t1), R_(a1, t0), R_(a0, t0), col, low); };
+      if (hall) for (let a = -L / 2 + 3; a < L / 2 - 2; a += 5.6) roof(a, a + 1, 0.2, 0.82, [0.66, 0.71, 0.72]);   // (the light panels)
+      else for (let t = 0.2; t < 0.95; t += 0.2) roof(-A, A, t, t + 0.03, dk(rc, 0.8));   // (the courses of the slates)
+      const wall = (a0, a1, u0, u1, col, out) => { const b = q * (W / 2 + (out || 0.03)); g.quadO(pt(a0, u0, b), pt(a1, u0, b), pt(a1, u1, b), pt(a0, u1, b), col, mid); };
+      if (hall) {
+        for (let a = -L / 2 + 0.6; a < L / 2 - 0.3; a += 1.2) wall(a, a + 0.22, 0.5, e, dk(wc, 0.86));
+        if (q === sd) for (const a of [-L * 0.24, L * 0.24]) { wall(a - 2.1, a + 2.1, 0, 4.2, dk(wc, 0.62), 0.05); for (let u = 0.35; u < 4; u += 0.5) wall(a - 2, a + 2, u, u + 0.4, [0.62, 0.64, 0.65], 0.07); }
+      } else {
+        const n = Math.max(2, Math.round(L / 2.8));
+        for (let k = 0; k < n; k++) { const a = (-0.5 + (k + 0.5) / n) * L;
+          if (q === sd && k === Math.floor(n / 2)) { wall(a - 0.55, a + 0.55, 0, 2.1, dk(wc, 0.7), 0.04); wall(a - 0.45, a + 0.45, 0, 2.0, [0.2, 0.25, 0.3], 0.06); }
+          else { wall(a - 0.68, a + 0.68, 0.92, 2.13, dk(wc, 0.76), 0.04); wall(a - 0.6, a + 0.6, 1.0, 2.05, [0.2, 0.26, 0.31], 0.06); } }
+      }
+      wall(-L / 2, L / 2, -0.4, hall ? 0.5 : 0.3, hall ? [0.5, 0.5, 0.48] : dk(wc, 0.55), 0.045);   // (the plinth)
+    }
+  }
+
+  // LK.extra: the gorse, the buildings round the paddock and by the pits (OSM outlines, peHisa: white or grey render under dark slate,
   // the hall in green-grey cladding; the marshals' huts round the lap, white with a band of windows under a flat roof), the horizon;
   // before the crowds and the trees, which keep clear of them
   function peExtra(o) {
@@ -117,7 +169,9 @@
         exclPush(x, z, Math.hypot(Lh, Wh) / 2 + 1.5); CR.avoid(x, z, Math.hypot(Lh, Wh) / 2 + 0.5); st.huts++; continue;
       }
       const wc = kind === 5 ? [0.56, 0.6, 0.56] : WALL[Math.floor(R() * 3)], rc = kind === 5 ? [0.4, 0.43, 0.42] : ROOF[Math.floor(R() * 2)];
-      box(g, x, y - 0.4, z, L, h + 0.4, W, rot, wc, rc, true);
+      const qn = nrNear(x, z), lx = W > L ? -Math.cos(rot) : -Math.sin(rot), lz = W > L ? -Math.sin(rot) : Math.cos(rot);   // (across the ridge)
+      const sd = qn.i >= 0 && (T.px[qn.i] - x) * lx + (T.pz[qn.i] - z) * lz < 0 ? -1 : 1;   // (the side towards the road: the doors)
+      peHisa(g, x, z, y, L, W, rot, h, wc, rc, kind === 5, sd);
       exclPush(x, z, Math.hypot(L, W) / 2 + 2); CR.avoid(x, z, Math.hypot(L, W) / 2 + 1); st.buildings++;
     }
     // the fences (def.sk.fence, OSM barrier=fence): the perimeter fence between the circuit and the pine forest, the paddock's; chain link
@@ -175,6 +229,8 @@
         const f = nrLCf(x, z, 2);   // the fields: pasture, a silage field cut paler
         if (f > 0) { const cut = sstep(0.55, 0.7, P.n1(x * 0.3 + 900, z * 0.3)), col = cut > 0.5 ? [1.12, 1.1, 0.7] : [0.86, 1.04, 0.74];
           c[0] = lerp(c[0], c[0] * col[0], f * 0.8); c[1] = lerp(c[1], c[1] * col[1], f * 0.8); c[2] = lerp(c[2], c[2] * col[2], f * 0.8); }
+        const wd = nrLCf(x, z, 1);   // under the pines: the brown litter of needles, moss and grass through it
+        if (wd > 0) { const t = wd * (0.42 + (m - 0.5) * 0.5); c[0] = lerp(c[0], 0.33, t); c[1] = lerp(c[1], 0.27, t); c[2] = lerp(c[2], 0.17, t); }
         const a = nrLCf(x, z, 3);   // the paddock and the old aprons: the concrete grey through the grass
         if (a > 0) { const g = 0.5 + (m - 0.5) * 0.1; c[0] = lerp(c[0], g, a * 0.55); c[1] = lerp(c[1], g, a * 0.55); c[2] = lerp(c[2], g * 0.97, a * 0.55); }
       } },

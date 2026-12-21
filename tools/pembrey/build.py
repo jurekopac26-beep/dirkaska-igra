@@ -123,6 +123,12 @@ FENCES = [   # (OSM way id, [x, z, ...]): see scenery()
     (999853117, [175.3, 147.8, 185.3, 148.7, 188.9, 150.3, 308.2, 203.5, 315.9, 206.9, 335.1, 215.4]),
 ]
 
+BLD2 = [   # three more buildings of the paddock (OSM, footprints as minimum rectangles; not in pembrey.json: further than its 60 m or drawn later): (OSM way id, [x, z, length, width, angle (deg)])
+    (999853096, [106.5, 162.0, 13.0, 12.6, 30]),
+    (999853100, [166.8, 190.7, 10.1, 6.1, -63]),
+    (1546857197, [58.8, 106.1, 9.5, 6.1, -31]),
+]
+
 def scenery():
     M = 560; c = 16
     x0 = math.floor((P[:, 0].min() - M) / c) * c; z0 = math.floor((P[:, 1].min() - M) / c) * c
@@ -161,6 +167,7 @@ def scenery():
         hh = hgt if hgt > 2 else 7.0 if l * w > 300 else 2.7 if l * w < 12 else 4.2
         k = 4 if l * w < 12 else 5 if l * w > 300 else 0
         bld += [round(x, 1), round(z, 1), round(l, 1), round(w, 1), round(math.degrees(ang)), round(hh, 1), k]
+    for _, q in BLD2: bld += [*q, 4.2, 0]   # (no height or levels in OSM: one storey under a gabled roof)
     # the fences (OSM barrier=fence, the ways' ids; game metres): the circuit's perimeter fence 26-103 m left of the lap from ~176 m to
     # ~2040 m, between it and the pine forest, and the paddock's fences on the right (~800-1040 m, ~1900-2200 m); pembrey.json's walls
     # hold only their pieces within 30 m. Untagged in OSM: drawn as chain link 2 m high on posts; World leaves them out inside the
@@ -220,7 +227,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
   // Scenery data for the world builder (js/world-pembrey.js on js/world-rbring.js): terrain (dem: the same model, 16 m cells, heights above the
   // start line in 0.25 m steps), land cover (lc, 16 m cells: 0 the airfield's grass and the meadows, 1 the pine woods, 2 fields, 3 the paddock,
   // the car parks and the old aprons: OSM, ESA WorldCover, the canopy), and sk: bld, the buildings by the circuit ([x, z, length, width,
-  // angle (deg), height, kind (0 a building of the paddock, 4 a marshals' post, 5 a hall)]: OSM outlines as boxes; the pit garages are the
+  // angle (deg), height, kind (0 a building of the paddock, 4 a marshals' post, 5 a hall)]: OSM outlines, gabled roofs; the pit garages are the
   // game's own, where the real ones stand).
   // The names: plain descriptions only (no names of people, firms, aircraft, events or the circuit).
   // Data: the OSM-derived data in this file under the ODbL 1.0; the heights: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and

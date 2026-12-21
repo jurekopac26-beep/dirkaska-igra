@@ -47,7 +47,7 @@
         const c = lc ? lc(x, z) : 0; if (C.skipLC && C.skipLC(c)) continue;
         const y = gT(x, z), s = slope(x, z); if (!(y > T.hy[i] - C.drop) || !(y < T.hy[i] + C.rise) || s > C.maxSl) continue;
         const P = C.pick(R, oo - bar, s, c), h = R(); if (!P) continue;
-        if (P.k === 'p') { soil(soft, gT, x, z, P.r, P.col, R, 0.05); st.zaplate++; }
+        if (P.k === 'p') { (C.soil || soil)(soft, gT, x, z, P.r, P.col, R, 0.05); st.zaplate++; }
         else if (P.k === 'g') { cushion(soft.get(x, z), x, y, z, P.w * (0.8 + h * 0.5), P.h * (0.8 + h * 0.5), P.col, R); st.grmi++; }
         else { tuft(soft.get(x, z), x, y, z, P.w * (0.8 + h * 0.4), P.h * (0.8 + h * 0.5), P.col, R, 5); st.sopi++; }
       }
@@ -128,7 +128,7 @@
     const pitI = (i) => !!T.pitAt && (T.pitAt(i * ds) || T.pitAt(i * ds + 25) || T.pitAt(i * ds - 25)) || (T.pitLead ? T.pitLead(i * ds) >= 0 : false);
     const pit = (i, sd) => !!pd && sd === PSD && pitI(i);
     const bad = (x, z) => { if (excluded(x, z)) return true; if (!PSD) return false; const q = nrNear(x, z); return q.i >= 0 && Math.sign(q.lat) === PSD && pitI(q.i); };
-    const R = rng(78200), soft = softScen(root, matV), st = { rob: 0 };
+    const R = rng(78200), soft = softScen(root, matV), st = { rob: 0 }, K = API.peKrpe ? API.peKrpe(root) : null, krpa = K ? K.soil : soil;   // (krpa: Pembrey's own patches, soft at the rim: js/world-pembrey.js)
     // the worn edge on the verge's first row (rbVerge: 0 at the road's edge, -0.04 m 1.2 m out), the patch's centre at least 0.3 m in
     const vH = (x, z) => { const q = nrNear(x, z); if (q.i < 0) return nrGround(x, z); const o = Math.abs(q.lat);
       return T.hy[q.i] + bankY(q.i, q.lat) - 0.04 * clamp((o - w) / 1.2, 0, 1); };
@@ -139,10 +139,10 @@
       const a = (R() - 0.5) * 2.2, x = T.px[i] + T.nx[i] * sd * o + T.tx[i] * a, z = T.pz[i] + T.nz[i] * sd * o + T.tz[i] * a;
       const q = nrNear(x, z); if (q.i < 0 || gap(q.i, i, N, true) * ds > 6 || q.lat * sd < 0 || Math.abs(q.lat) < e0 || bad(x, z)) continue;
       const col = R() < 0.55 ? C3(R, PB.sand[0], PB.sand[1]) : C3(R, PB.worn[0], PB.worn[1]);
-      soil(soft, vH, x, z, Math.min(0.5, 0.28 + R() * 0.3, o - e0 + 0.15), col, R, 0.035); st.rob++;
+      krpa(soft, vH, x, z, Math.min(0.5, 0.28 + R() * 0.3, o - e0 + 0.15), col, R, 0.035); st.rob++;
     }
-    Object.assign(st, band(soft, nrNear, nrGround, bad, nrLC, R, Object.assign({ skip: pit }, PBF)));
-    soft.done(); ctx.out.robBt78 = st;
+    Object.assign(st, band(soft, nrNear, nrGround, bad, nrLC, R, Object.assign({ skip: pit, soil: krpa }, PBF)));
+    soft.done(); if (K) K.done(); ctx.out.robBt78 = st;
   };
   const LP = (API.rbLook || {}).pembrey;
   if (LP) chain(LP, (ctx) => { try { pembrey(ctx); } catch (e) { console.error('chase-bt78 (pembrey):', e); } });

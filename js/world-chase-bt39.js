@@ -74,6 +74,7 @@
     const hV = (i0) => (x, z) => { const q = nrNear(x, z), j = q.i >= 0 && gap(q.i, i0, N) < 12 ? q.i : i0, sd = q.lat >= 0 ? 1 : -1; return hAt(j, sd, Math.abs(q.lat)); };
     const st = { zaplate: 0, pesek: 0, sopi: 0 };
     const R = rng(39101), soft = softScen(root, matV), step = 5.0;
+    const K = API.peKrpe ? API.peKrpe(root) : null, soil = K ? K.soil : BT.soil;   // (Pembrey's own patches, soft at the rim: js/world-pembrey.js)
     for (let i = 0; i < N; i += Math.max(1, Math.round(step / ds))) for (const sd of [-1, 1]) {
       if (pit(i, sd)) continue;
       const bar = sd > 0 ? T.br[i] : T.bl[i], gv = sd > 0 ? T.gravR : T.gravL, trap = !!(gv && gv[i]);
@@ -115,6 +116,7 @@
         const Pp = c === 1 ? P(R, PB.needle[0], PB.needle[1], 1.6 * k, 1.4 * k) : u < 0.4 ? P(R, PB.dry[0], PB.dry[1], 1.6 * k, 1.6 * k)
           : u < 0.9 ? P(R, PB.grassD[0], PB.grassD[1], 1.6 * k, 1.6 * k) : P(R, PB.sand[0], PB.sand[1], 1.2 * k, 1.0 * k);   // (bare sand one in ten)
         soil(soft, gT, x, z, Pp.r, Pp.col, R, 0.06); return 'pas'; } }, {});
+    if (K) K.done();
     if (ctx.out) { ctx.out.robBt39 = st; ctx.out.bregBt39 = breg; ctx.out.pasBt39 = pas; }
   };
   const LP = (API.rbLook || {}).pembrey;
