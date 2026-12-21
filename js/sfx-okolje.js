@@ -43,7 +43,6 @@
   PLACE.santoantao = [17.15, 672]; SEA.add('santoantao');   // (Santo Antão: the start line, y = 0, 672 m, js/tracks/santoantao.js; the Atlantic ~3 km north; on a line of its own, apart from the other tracks' additions to PLACE)
   const TROP = new Set(['portobelo']);   // (the tropics, no winter: the insects sing all year; only the tracks researched for it, docs/proge/portobelo.md)
   PLACE.kotor = [42.404, 609];   // (Kotor: the start line, 609 m in Copernicus GLO-30, y = 0; on a line of its own, apart from the other tracks' additions to PLACE)
-  PLACE.koli = [63.10, 159]; PLACE.ngorongoro = [-3.16, 2177];   // (Koli, Ngorongoro: kot v zbirki, na svoji vrstici zaradi spojitve z main)
   // the open heath and fields with the skylark's song flight over them (spring to August; in the game only in summer) (Silkeborg: OSM's heath, scrub and sand by the
   // road, docs/proge/silkeborg-raziskava.md)
   const HEATH = new Set(['silkeborg']);
@@ -60,7 +59,6 @@
     ouninpohja: [[1476, 1676, 0.5], [8534, 8734, 0.5]],   // (Ouni, Kakaristo: a farm, the junction in the fields; js/world.js OB)
     livorno: [[-400, 400, 1], [3250, 3750, 1], [4300, 4580, 0.5], [7330, 7590, 0.5], [16500, 17300, 1]],   // (Livorno, Montenero, Savolano, Castellaccio, Antignano)
     nring: [[7850, 8050, 0.5], [20100, 20500, 0.5]],   // (Breidscheid, Nürburg)
-    koli: [[1820, 2120, 0.5]],   // (Ylä-Koli at the top: a few houses round the finish, no church bells)
     // (Kanaba: the trading centre at the gap, its kiosks and 37 houses of def.bld; no church within 600 m of the road in OSM, so 0.7: no
     // bells; the hamlets of def.bld at 2.74, 3.99 and 4.67 km; docs/proge/kanaba.md »Zvok«)
     kanaba: [[2370, 2485, 0.7], [2735, 2795, 0.5], [3990, 4020, 0.5], [4665, 4715, 0.5]],
