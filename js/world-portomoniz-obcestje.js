@@ -5,8 +5,8 @@
    the square, the planted bed of the roundabout above, past the road's room, and the third viewpoint (a small terrace on the slope, a low
    whitewashed parapet with a basalt coping towards the sea, a bench). After SQUARE_B (the user's choice in the PR: (a) without, (b) with) also
    the square's paving beside the road, the cobbled place below it and the lit steps down the slope. Places and surfaces from OpenStreetMap
-   (ODbL 1.0, read 22. 11. and 21. 12. 2026; the ids by each list). Since 21. 12. also the street lamps in the town and by the
-   roundabout above, the power line's span over the hairpins, the two beds, the wall and the drinking-water tap in the town; all generic: no names, letters or signs. Graphics only, into the scenery's chunks (no
+   (ODbL 1.0, read 22. 11. and 21. 12. 2026; the ids by each list). Since 21. 12. also the street lamps along the
+   whole road, the power line's span over the hairpins, the two beds, the wall and the drinking-water tap in the town; all generic: no names, letters or signs. Graphics only, into the scenery's chunks (no
    draw call of its own); no def.zebras (the traffic's and the walkers' AI keep to the road as it was), the driving, physics and def.hills
    untouched
    ========================================================================= */
@@ -51,8 +51,8 @@
   const STEPS = [282.7, -685.6, 281.4, -672.6, 280.1, -667, 279.8, -660.2, 282.6, -649.4, 284, -624.8];
 
   // the street lamps: the whole ER101 is lit (lit=yes) but the map has no single lamp, so their places are by rule: every 30 m, on the side whose
-  // barrier is nearer the road, just past it. LAMPS (the user's choice): 0 none, 1 the built-up stretches only, 2 the whole road
-  const LAMPS = 1, LIT = [[640, 760], [3514, 4040]], LAMP_GAP = 30, LAMP_FAR = 11.5;   // (metres after the start; no lamp where both barriers are farther out)
+  // barrier is nearer the road, just past it. LAMPS: 0 none, 1 the built-up stretches only, 2 the whole road (the user's choice, 21. 12. 2026)
+  const LAMPS = 2, LIT = [[640, 760], [3514, 4040]], LAMP_GAP = 30, LAMP_FAR = 11.5;   // (metres after the start; no lamp where both barriers are farther out)
   // the power line (power=minor_line, cables=3, w1583398646): one span between two poles (n14407432834; n14407432830, material=steel), high over
   // the hairpins; both poles moved past the road's barrier, up the slope (on the map they stand by the road's edge). [x, z, steel, height]: the
   // upper one taller and the wires taut, as they drop 84 m to the lower one: over the asphalt by the upper pole at least 6 m
