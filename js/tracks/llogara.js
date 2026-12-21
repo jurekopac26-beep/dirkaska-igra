@@ -32,7 +32,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     en: { name: 'Llogara, Albania', desc: 'Llogara above the Ionian Sea in Albania: 4 km of the old SH8 over the pass, not through the new tunnel. From 894 m up six hairpins through the forest of black pine and fir, past the old concrete bunkers to the saddle of Qafa e Llogarasë (1,027 m), across the top past the viewpoint, the restaurants and the monument, and down the open south face with the whole coast below, past the wayside shrine and the seventh hairpin to the paragliders\' launch at 905 m. A race against rivals, a time trial, a duel in the traffic and a run from the police.', escTo: 'Over the pass' },
     runoff: 0.55, inner: 3.0, side: 3.4, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 6,
     elev: LLOGARA_H.map((h, i) => [i / (LLOGARA_H.length - 1), h / 10]),
-    // medal times of the time trial (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: Circuit Superstars physics)
+    // medal times of the time trial (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: arcade physics)
     medals: { cs: [135, 142, 153], wet: { cs: [160, 168, 181] } },
     // the traffic of the open road (the duel, the run from the police): [car, van, bus, motorbike, truck] and a cyclist every so many metres each way; the old road over
     // the pass in summer: the holidaymakers' cars, many minibuses and coaches, motorbikes, a few trucks (the through traffic goes by the tunnel)
@@ -42,9 +42,9 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // named places ({ n: HUD label, d: metres after the start line, say: the commentator's lines }; the HUD's English: js/lang.js, Lang.place)
     names: [
       {"n": "Serpentina 1 · 916 m", "d": 230.0, "say": ["Hairpin one, and up into the pines!", "Into the first hairpin, five more to come in the forest!"]},
-      {"n": "Serpentina 2 · 921 m", "d": 326.0},
+      {"n": "Serpentina 2 · 921 m", "d": 326.0, "say": ["Straight into hairpin two, no breather in between!", "Hairpin two, past the spring trough by the road!"]},
       {"n": "Serpentina 3 · 933 m", "d": 449.0, "say": ["Hairpin three, the legs stacked right on top of each other!", "Round hairpin three, the road doubling back above you!"]},
-      {"n": "Serpentina 4 · 940 m", "d": 545.0},
+      {"n": "Serpentina 4 · 940 m", "d": 545.0, "say": ["Hairpin four, the pines and the firs closing in!", "Round hairpin four, the next leg just a few metres above!"]},
       {"n": "Serpentina 5 · 970 m", "d": 840.0, "say": ["Past the spring on the left and into hairpin five!", "Hairpin five, by the fountain in the trees!"]},
       {"n": "Serpentina 6 · 975 m", "d": 929.0, "say": ["Hairpin six, the last one on this side!", "The last hairpin up through the forest!"]},
       {"n": "Bunkerji · 1.026 m", "d": 1532.0, "say": ["Past the old concrete bunkers among the pines!", "The bunkers either side, nearly at the top!"]},

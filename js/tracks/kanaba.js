@@ -23,13 +23,14 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // ---- its own, once in the shared lists (tools/razdeli-proge.mjs): look (render.js), say, rainP (game.js), cloudTh, roadWear, grassNat, lawn, bbClassic (world.js), zivali (world-zivali.js)
     look: { fog: 0xc9d2d0, sun: 0xfff2dc, sunI: 1.2, sky: 0x9fbfe0, gnd: 0x4f6a34, hemiI: 0.65, tint: [0.99, 1.02, 0.98], sat: 1.08, sunOff: [60, 95, -35], split: [[0.97, 1.0, 1.04], [1.04, 1.01, 0.95]] },   // Kanaba: a bright highland morning, the haze over the lakes and the volcanoes, green terraces on red soil
     say: 'the Kanaba gap',
+    zivali: { a: ['monkeyB', 'colobus', 'baboon'], t: ['hiveLog', 'logPile', 'stumps'] },   // (Echuya forest: blue monkeys, black-and-white colobus, a small troop of baboons; the log hives of its beekeeping, the firewood and the cut poles; docs/proge/kanaba.md »Živali«)
     id: 'kanaba', name: 'Kanaba, Uganda', theme: 'kanaba', open: true, leftHand: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 4.5,
     desc: 'Cesta proti Kisoru čez prelaz Kanaba v gorovju Kigezi na jugozahodu Ugande: od 2.313 m po grebenu, skozi kotanjo in na prelaz (2.343 m), kjer se odpre pogled na vulkane Virunga, nato po ovinkih zahodnega pobočja med terasastimi polji do 2.195 m. Vozi se po levi. Zelena polja na rdeči prsti, evkaliptusi in hiše s pločevinastimi strehami. Dirka s tekmeci, vožnja na čas, dvoboj v prometu in beg pred policijo.',
     en: { name: 'Kanaba, Uganda', desc: 'The road to Kisoro over the Kanaba gap in the Kigezi highlands of south-western Uganda: from 2,313 m along the ridge, through a dip and up to the gap (2,343 m), where the Virunga volcanoes come into view, then down the bends of the western slope between the terraced fields to 2,195 m. Drive on the left. Green fields on red soil, eucalyptus trees and houses with tin roofs. A race against rivals, a time trial, a duel in the traffic and a run from the police.', escTo: 'To Kisoro' },
     maxRivals: 85,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the ~190 m of road past the line
     runoff: 0.55, inner: 3.0, side: 3.4, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 6,
     elev: KANABA_H.map((h, i) => [i / (KANABA_H.length - 1), h / 10]),
-    // medal times of the time trial (s), dry and in the rain, in summer and in winter (winter: the cold tarmac, docs/dez-sneg.md): the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: Circuit Superstars physics)
+    // medal times of the time trial (s), dry and in the rain, in summer and in winter (winter: the cold tarmac, docs/dez-sneg.md): the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: arcade physics)
     medals: {cs:[155,163,175],wet:{cs:[187,196,211]},winter:{cs:[181,190,205],wet:{cs:[221,231,249]}}},
     // the traffic of the open road (the duel, the run from the police): [car, van, bus, motorbike, truck] and a cyclist every so many metres each way; the
     // road to the border: many minibuses and motorbikes (the boda-bodas), lorries, few private cars, cyclists with their loads
@@ -45,6 +46,9 @@ var TRACK_DEFS = TRACK_DEFS || [];
       {"n": "Vas Kanaba", "d": 2490.0, "say": ["Through Kanaba village, the kiosks right by the road!", "Past the little shops of Kanaba village, people on the roadside!"]},
       {"n": "Serpentina 1", "d": 4350.0, "say": ["The tightest bend of the road! Hard on the brakes!", "Round the hairpin, and down to the line!"]},
     ],
+    // the course flyover before a fresh time trial (Render.pkFly, as on Pikes Peak): its captions, [metres after the start line (-1: the finish), name]
+    // (the places of names[] that lie apart; the viewpoint at d 2424 is between the gap and the village, too close to both for a caption of its own)
+    fly: [[0, 'START'], [880, 'Kotanja'], [2340, 'Prelaz Kanaba'], [2490, 'Vas Kanaba'], [-1, 'CILJ']],
     // the commentator's own lines on this road (Comm: instead of Vršič's)
     comm: {
       introPass: ["Welcome to {track}! {cars} cars, five kilometres over the Kanaba gap, and you start {grid}.", "Here we are high in the Kigezi hills. A race over the gap and down the other side, and you line up {grid}.", "Welcome to Kanaba! {cars} cars on the closed road, and you start {grid}."],
