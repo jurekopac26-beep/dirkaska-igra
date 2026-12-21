@@ -103,7 +103,7 @@
   LOOK.pre = ({ P, blds }) => {
     PP = P; own = blds.splice(0, blds.length); hc = new Set();
     for (const b of own) { const i0 = Math.floor(b.x / HC), j0 = Math.floor(b.z / HC); for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) hc.add(hKey(i0 + di, j0 + dj)); }
-    st = { rain: 0, emergent: 0, fruit: 0, palm: 0, banana: 0, houses: 0, piers: 0, verandas: 0, boats: 0, fern: 0, heli: 0, wild: 0, croton: 0, culverts: 0, shelters: 0 };
+    st = { rain: 0, emergent: 0, fruit: 0, palm: 0, banana: 0, houses: 0, piers: 0, verandas: 0, boats: 0, fern: 0, heli: 0, wild: 0, croton: 0, culverts: 0, toilets: 0 };
   };
   LOOK.treeGeo = () => [rainGeo(), palmGeo(), bananaGeo()];   // (the kinds own, own + 1, own + 2 of LOOK.tree)
 
@@ -168,13 +168,12 @@
      undergrowth are the shared chase packages' (js/world-chase-bt8.js, bt38.js); here the taller plants of the road's edge, 1.5-14 m off
      the asphalt: in the forest tree ferns (Cyathea), heliconias (the red bracts of the wild ones on the wet slopes) and wild bananas; in
      the village and the hamlet the gardens' crotons and hibiscus; the two culverts where OpenStreetMap's streams pass under the road (their
-     concrete parapets); a bus shelter at the village and one at the hamlet (an assumption: the island's minibuses stop along the highway,
-     OpenStreetMap maps no stops here). Only into the scenery chunks the world already fills (no new draw call), but the two shelters and
-     the culverts ---- */
+     concrete parapets). No bus stops: OpenStreetMap maps none by the road here (the village's one is 193 m from it, before the start). Only into
+     the scenery chunks the world already fills (no new draw call), but the culverts ---- */
   const hh = (a, b) => { let h = Math.imul(a | 0, 73856093) ^ Math.imul(b | 0, 19349663); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
   const FERN = [0.2, 0.38, 0.12], FERN2 = [0.27, 0.44, 0.15], TRUNKF = [0.22, 0.18, 0.14], HELI = [0.2, 0.4, 0.13], BRACT = [0.84, 0.16, 0.1], BRACTY = [0.92, 0.74, 0.16];
   const WILD = [0.3, 0.5, 0.15], WILDS = [0.4, 0.46, 0.24], CROTON = [[0.6, 0.24, 0.12], [0.68, 0.56, 0.14], [0.28, 0.4, 0.12], [0.52, 0.16, 0.18]], HIB = [0.14, 0.3, 0.1];
-  const CONC2 = [0.66, 0.64, 0.6], SHELTER = [[0.86, 0.82, 0.62], [0.6, 0.78, 0.82], [0.9, 0.74, 0.6]];
+  const CONC2 = [0.66, 0.64, 0.6];
   function leaf(g, A, B, C, D, col) { const m = [(A[0] + C[0]) / 2, (A[1] + C[1]) / 2, (A[2] + C[2]) / 2]; g.quadO(A, B, C, D, col, [m[0], m[1] - 1, m[2]]); g.quadO(A, B, C, D, col, [m[0], m[1] + 1, m[2]]); }
   // a crown of n fronds from (x, y, z): each out L, its middle up by lift, its tip down by drop, wd wide
   function crown(g, x, y, z, n, L, lift, drop, wd, c1, c2, a0) {
@@ -198,20 +197,23 @@
     if (hib) for (let k = 0; k < 4; k++) { const a = q * 13 + k * 1.6; box(g, x + Math.cos(a) * w * 0.6, y + 0.65 + 0.12 * (k % 2), z + Math.sin(a) * w * 0.6, 0.18, 0.12, 0.18, a, BRACT); }
     st.croton++;
   }
+  // the village and the hamlet by the road: OpenStreetMap's landuse=residential within 18 m of the centre line (ways 671531405, 671531406 and
+  // 671531429, the village; 257746939, La Verdure), [from, to] in metres from the start line, on the left (-1) and on the right (1)
+  const HOMES = { '-1': [[-160, 255], [489, 621], [2635, 2811]], 1: [[-160, 233], [495, 655], [2647, 2833]] };
   function roadside(scen, excluded, onSide) {
     if (!onSide || !T || !T.idx) return;
     const G = (x, z) => caGround(x, z), base = PP.D.base;
     const chunk = (x, z) => { const g = scen.map.get(Math.floor(x / scen.size) + ',' + Math.floor(z / scen.size)); return g && !g.empty ? g : null; };
     const inHouse = (x, z, r) => own.some(b => Math.abs(b.x - x) < b.L / 2 + b.W / 2 + r && Math.abs(b.z - z) < b.L / 2 + b.W / 2 + r && Math.hypot(b.x - x, b.z - z) < Math.max(b.L, b.W) / 2 + r);
     const slope = (x, z) => Math.hypot(G(x + 1, z) - G(x - 1, z), G(x, z + 1) - G(x, z - 1)) / 2;
-    const village = (s) => s < 330 || (s > 2560 && s < 2860);
-    const s0 = T.startS || 0, sF = T.finishS || T.len;
+    const s0 = T.startS || 0, sF = T.finishS || T.len, village = (s, side) => HOMES[side].some(([a, b]) => s - s0 >= a && s - s0 <= b);
     for (let s = s0 + 25; s < sF - 25; s += 2.9) for (const side of [-1, 1]) {
       const q = hh(Math.round(s * 10), side + 31), q2 = hh(Math.round(s * 7), side + 43), o = 1.6 + q * q * 12.5, [x, z] = onSide(s, side, o);
       if (excluded(x, z)) continue;
       const g = chunk(x, z); if (!g) continue;
       const y = G(x, z); if (y + base < 2.5 || slope(x, z) > 1.1 || inHouse(x, z, 1.2)) continue;
-      if (village(s) || nearHouse(x, z)) { if (q2 < 0.34) shrub(g, x, y, z, q); else if (q2 < 0.42 && o > 3) wildBanana(g, x, y, z, 2.2 + q, q); continue; }
+      if (village(s, side) || nearHouse(x, z)) { if (q2 < 0.34) shrub(g, x, y, z, q); else if (q2 < 0.42 && o > 3) wildBanana(g, x, y, z, 2.2 + q, q); continue; }
+      if (API.vrLC(x, z) === 0) continue;   // (OpenStreetMap's grass and grassland: the tufts of the shared packages only)
       const hi = y + base > 70;
       if (q2 < (hi ? 0.2 : 0.1)) treeFern(g, x, y, z, 2 + 3 * q, q);
       else if (q2 < (hi ? 0.36 : 0.3)) heliconia(g, x, y, z, q);
@@ -227,20 +229,23 @@
           for (const side of [-1, 1]) { const [cx, cz] = onSide(sc, side, 1.15), cy = G(cx, cz); box(scen.get(cx, cz), cx, cy - 0.3, cz, 7, 1.05, 0.32, hd, vary(CONC2, rng(i + side), 0.04));
             for (const e of [-3.6, 3.6]) { const [ex, ez] = [cx + Math.cos(hd) * e, cz + Math.sin(hd) * e]; box(scen.get(ex, ez), ex, G(ex, ez) - 0.3, ez, 0.4, 1.25, 0.4, hd, [0.9, 0.9, 0.88]); } }
           st.culverts++; } } }
-    // the bus shelters: on the left of the northbound road (the island drives on the left), on the first level spot near s
-    for (const sw of [150, 2720]) for (let d = 0; d < 80; d += 4) {
-      const sc = sw + d, [x, z] = onSide(sc, -1, 2.2); if (excluded(x, z) || slope(x, z) > 0.25 || inHouse(x, z, 2)) continue;
-      const i = T.idx(sc), hd = T.hd[i], g = scen.get(x, z), y = G(x, z), c = Math.cos(hd), s = Math.sin(hd), nx = -s, nz = c, at = (u, v) => [x + c * u + nx * v, z + s * u + nz * v];
-      const wall = SHELTER[st.shelters % SHELTER.length], tin = [0.62, 0.24, 0.17], [bx, bz] = at(0, -1.1);
-      box(g, x, y - 0.3, z, 3.4, 0.45, 2.0, hd, CONC);   // (the slab)
-      box(g, bx, y, bz, 3.4, 2.3, 0.18, hd, wall, null, true);   // (the back wall, away from the road)
-      for (const u of [-1.6, 1.6]) { const [px, pz] = at(u, -0.4); box(g, px, y, pz, 0.16, 2.3, 1.3, hd, wall, null, true); }
-      const [kx, kz] = at(0, -0.75); box(g, kx, y + 0.42, kz, 2.8, 0.08, 0.4, hd, [0.55, 0.4, 0.26]);   // (the bench)
-      const A = at(-1.9, -1.4), B = at(1.9, -1.4), C2 = at(1.9, 1.0), D = at(-1.9, 1.0);
-      g.quadO([A[0], y + 2.45, A[1]], [B[0], y + 2.45, B[1]], [C2[0], y + 2.2, C2[1]], [D[0], y + 2.2, D[1]], tin, [x, y, z]);
-      g.quadO([A[0], y + 2.45, A[1]], [B[0], y + 2.45, B[1]], [C2[0], y + 2.2, C2[1]], [D[0], y + 2.2, D[1]], vary(tin, rng(7), 0.1), [x, y + 5, z]);
-      st.shelters++; break;
-    }
+  }
+
+  /* ---- the public toilets (OpenStreetMap amenity=toilets, node 6837308077, 583 m from the start line on the left, 22 m from the road), on
+     OSM's point. The big house whose outline it touches (way 400260623) is not drawn: a corner of it reaches the game's wider road (js/world-prelaz.js, blds),
+     so the cabin stands free. OSM gives no size and no look: a small block cabin, 2.5 x 2 x 2.6 m, light walls, a lean-to tin roof (assumed) ---- */
+  const WC = { x: 338.26, z: -57.14, rot: -1.39, L: 2.5, W: 2.0, H: 2.35 };
+  function toilet(scen) {
+    const { x, z, rot, L, W, H } = WC, g = scen.get(x, z), c = Math.cos(rot), s = Math.sin(rot), at = (u, v) => [x + c * u - s * v, z + s * u + c * v];
+    let lo = 1e9, hi = -1e9; for (const [u, v] of [[-L / 2, -W / 2], [L / 2, -W / 2], [L / 2, W / 2], [-L / 2, W / 2]]) { const y = caGround(...at(u, v)); lo = Math.min(lo, y); hi = Math.max(hi, y); }
+    const y0 = hi + 0.12, wall = [0.93, 0.91, 0.84], tin = [0.66, 0.68, 0.7];
+    box(g, x, lo - 0.4, z, L + 0.3, y0 - lo + 0.4, W + 0.3, rot, CONC, null, true);   // (the slab)
+    box(g, x, y0, z, L, H, W, rot, wall, null, true);
+    const [dx, dz] = at(-L / 2 - 0.02, 0.35), [wx, wz] = at(-L / 2 - 0.02, -0.55); box(g, dx, y0, dz, 0.06, 2.0, 0.85, rot, DOOR, null, true); box(g, wx, y0 + 1.6, wz, 0.06, 0.35, 0.5, rot, DARK, null, true);   // (on the end towards the road: the door, a vent)
+    const A = at(-L / 2 - 0.3, -W / 2 - 0.1), B = at(L / 2 + 0.3, -W / 2 - 0.1), C = at(L / 2 + 0.3, W / 2 + 0.3), D = at(-L / 2 - 0.3, W / 2 + 0.3), yh = y0 + H + 0.32, yl = y0 + H + 0.02;   // (a slope to the east)
+    const roof = [[A[0], yh, A[1]], [B[0], yh, B[1]], [C[0], yl, C[1]], [D[0], yl, D[1]]]; g.quadO(...roof, tin, [x, y0, z]); g.quadO(...roof, tin.map(q => q * 0.7), [x, y0 + 9, z]);
+    for (const e of [-L / 2, L / 2]) { const p = at(e, -W / 2), q = at(e, W / 2); g.quadO([p[0], y0 + H - 0.05, p[1]], [q[0], y0 + H - 0.05, q[1]], [q[0], y0 + H + 0.05, q[1]], [p[0], yh - 0.01, p[1]], wall, [x, y0, z]); }   // (the ends of the walls up to the slope)
+    st.toilets++;
   }
 
   LOOK.extra = ({ scen, out, excluded, onSide }) => {
@@ -302,6 +307,7 @@
         boat(scen.get(x, z), x, G(x, z) - 0.05, z, rot, col, band); placed.push([x, z]); st.boats++;
       }
     }
+    toilet(scen);
     roadside(scen, excluded || (() => false), onSide);
     out.canaries = st;   // (what was planted and built: the tests)
   };

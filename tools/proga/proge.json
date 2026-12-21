@@ -1312,6 +1312,7 @@
     "dalec": 9000,
     "dalec_celica": 250,
     "drevesa": 0,
+    "osm_raba": true,
     "ime_h": "CANARIES_H"
   },
   "savusavu": {

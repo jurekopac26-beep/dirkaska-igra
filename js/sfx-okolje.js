@@ -55,7 +55,7 @@
   // the villages the world has no lamp zones for: [from, to, how much of a village (1 a village, 0.5 a hamlet)], metres from the start
   // (kept here, not in the tracks' files: the places from OpenStreetMap, tools/zvoki-pasovi.mjs --osm, and tools/livorno/livorno.json)
   const VAS = {
-    canaries: [[-60, 330, 1], [2560, 2860, 0.5]],   // (the village of Canaries by the bay, the hamlet on the ridge; docs/proge/canaries-raziskava.md)
+    canaries: [[-160, 255, 1], [489, 655, 0.5], [2635, 2833, 0.5]],   // (OSM's landuse=residential by the road: the village of Canaries by the bay, its houses above the bay, the hamlet on the ridge; docs/proge/canaries-raziskava.md)
     ouninpohja: [[1476, 1676, 0.5], [8534, 8734, 0.5]],   // (Ouni, Kakaristo: a farm, the junction in the fields; js/world.js OB)
     livorno: [[-400, 400, 1], [3250, 3750, 1], [4300, 4580, 0.5], [7330, 7590, 0.5], [16500, 17300, 1]],   // (Livorno, Montenero, Savolano, Castellaccio, Antignano)
     nring: [[7850, 8050, 0.5], [20100, 20500, 0.5]],   // (Breidscheid, Nürburg)

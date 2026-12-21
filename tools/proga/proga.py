@@ -514,6 +514,9 @@ def main():
         j = json.loads(fetch(S2 + scene + scene.split('/')[-2] + '.json', 's2/' + scene.split('/')[-2] + '.json'))['properties']
         meta = (j['view:sun_azimuth'], j['view:sun_elevation'])
     lc, cls, cnt = landcover(C, G, geo, D, lakes, scene)
+    if C.get('osm_raba'):   # (OpenStreetMap's woods and grass over it: osm_raba.py, tools/<id>/raba.json)
+        import osm_raba
+        cls = osm_raba.overlay(cls, lc['x0'], lc['z0'], lc['cell'], G, list(zip(x, z)), json.load(open(osm_raba.raba_path(tid)))); lc['rle'] = rle64(cls); cnt = {k_: int(np.sum(cls == k_)) for k_ in range(8)}
     col = colours(C, G, geo, D, scene, meta) if scene else None
     fard = far(C, G, x, z, D)
     tr = trees(C, G, x, z)

@@ -3,7 +3,7 @@
 // 3.29 km after the start line, each as far as the band reaches. Hooked by wrapping PL_LOOK.canaries.pre (their room: no tree, palm or rock on them) and .extra
 // (the drawing), loaded after js/world-prelaz.js.
 // Drawn (OSM ways, highway=path, no width, no surface mapped): 674452325 (right), 676207396 (right), 676208698 (left).
-// Not drawn again (the game has them): the toilets 6837308077 (a house of def.bld), the streams 676207395, 676208705, 676208708, 1162916426,
+// Not drawn again (the game has them): the toilets 6837308077 (js/world-canaries.js), the streams 676207395, 676208705, 676208708, 1162916426,
 //   1162916428 and their culverts 1162916427, 1162916429 (def.streams).
 // Not drawn at all, said in the pull request: the viewpoints 6167221187 and 9559231587 (bare points); the beach 671531402 (only its tip at
 //   55 m); the gallery 6837300825 (a business); the grass, the grassland, the wood and the houses' land (the ground and the forest have them);

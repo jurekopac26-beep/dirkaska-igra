@@ -28,7 +28,7 @@
   let S = null;
   const plan = () => {
     const sStart = T.startS, sFin = T.finishS, sMax = (T.N - 3) * T.ds, hp = (T.def && T.def.curves || []).map(([d]) => sStart + d);
-    return { sStart, sFin, sMax, hp, vill: [[Math.max(20, sStart - 120), 330], [2560, 2860]],
+    return { sStart, sFin, sMax, hp, vill: [[Math.max(20, sStart - 120), sStart + 255], [sStart + 2635, sStart + 2833]],
       ends: [Math.max(14, sStart - 110), Math.min(sMax - 10, sFin + 140)] };
   };
   // a point 'ex' beyond the barrier line on 'side' at s: position, the road's direction (rot), the outward unit vector

@@ -55,8 +55,16 @@ check('track: no drop to fall into (falling over the edge is Killar\'s alone: th
   const rows = D.rows.length === D.nz && D.rows.every(([a, k]) => a >= 0 && a + k <= D.nx), cellsNear = D.rows.reduce((s, r) => s + r[1], 0), res = Buffer.from(D.res, 'base64').length === cellsNear;
   let cells = 0, maxC = 0; const cnt = new Array(8).fill(0);
   for (let p = 0; p < L.rle.length;) { const s = A64.indexOf(L.rle[p++]); let k = (s & 7) + 1; if ((s & 7) === 7) { let e; do { e = A64.indexOf(L.rle[p++]); k += e; } while (e === 63 && p < L.rle.length); } cells += k; maxC = Math.max(maxC, s >> 3); cnt[s >> 3] += k; }
-  check('data: the terrain rows and residuals, the land cover cell for cell (the forest most, shrubs, the villages)', rows && res && cells === L.nx * L.nz && maxC <= 7 && cnt[1] > cells / 2 && cnt[2] > 1000 && cnt[3] > 100,
+  check('data: the terrain rows and residuals, the land cover cell for cell (the forest most, shrubs, the villages)', rows && res && cells === L.nx * L.nz && maxC <= 7 && cnt[1] > cells * 0.7 && cnt[2] > 300 && cnt[3] > 100,
     `dem ${D.nx}x${D.nz}, lc ${L.nx}x${L.nz} (${cells} cells: grass ${cnt[0]}, forest ${cnt[1]}, shrubs ${cnt[2]}, built ${cnt[3]}, scree ${cnt[7]})`);
+  // OpenStreetMap's woods and grass over the satellite's (tools/proga/osm_raba.py): no shrubs left in the wood by the road, grass where OSM maps it
+  const lcAt = (() => { const a = []; for (let p = 0; p < L.rle.length;) { const s = A64.indexOf(L.rle[p++]); let k = (s & 7) + 1; if ((s & 7) === 7) { let e; do { e = A64.indexOf(L.rle[p++]); k += e; } while (e === 63 && p < L.rle.length); } while (k--) a.push(s >> 3); } return (x, z) => a[Math.floor((z - L.z0) / L.cell) * L.nx + Math.floor((x - L.x0) / L.cell)]; })();
+  const near = (d, off) => { const i = T.idx(T.startS + d); return lcAt(T.px[i] + T.nx[i] * off, T.pz[i] + T.nz[i] * off); };
+  let wood = 0, all = 0, grass = 0; for (let d = 900; d < 2200; d += 20) for (const o of [-40, 40]) { all++; if (near(d, o) === 1) wood++; }
+  for (let d = 260; d < 410; d += 10) if (near(d, -22) === 0 || near(d, 22) === 0) grass++;
+  check('data: OpenStreetMap\'s wood along the ridge and its grass above the village', wood > all * 0.9 && grass >= 8, `wood ${wood}/${all}, grass ${grass}/15`);
+  const src = require('fs').readFileSync(require('path').join(__dirname, '../js/world-canaries.js'), 'utf8');
+  check('world: the toilets where OpenStreetMap maps them (node 6837308077), no bus shelters (it maps none by the road)', /toilet\(scen\);/.test(src) && !/shelters\+\+/.test(src));
   check('data: the ground\'s satellite colours, one (RGB 5-6-5) per terrain cell near the road', Buffer.from(def.col.b64, 'base64').length === 2 * cellsNear, `${cellsNear} cells`);
   check('data: one small lake and no cable car', (def.lakes || []).length === 1 && !(def.cables || []).length && !(def.pylons || []).length);
   const F = def.farDem, nf = F.nx * F.nz, wet = F.lake.reduce((s, v, k) => s + (k % 2 ? v : 0), 0);

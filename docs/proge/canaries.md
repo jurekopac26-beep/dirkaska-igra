@@ -16,6 +16,7 @@ Okolica (skupna okolica prelazov `buildPrelaz` v `js/world-prelaz.js`, lasten sv
 
 - **Deževni gozd**: drevesa 8–22 m z vitkim deblom, vejami in široko krošnjo, posamezna velikanska nad krošnjami (22–28 m); višina po karti višin krošenj (Meta/WRI), najvišji gozd med 900 in 1.500 m.
 - **Vas ob zalivu**: hiše iz OSM kot lesene karibske hiše: pisane stene, pločevinaste štirikapne strehe s progami in rjastimi ploščami, betonski stebri na pobočju, veranda proti cesti z ograjo, polkna; večje hiše z zidanim pritličjem; pločevinaste lope. Ob hišah bananovci, palme in sadno drevje. Na plaži zaliva do 7 lesenih pirogov.
+- **Gozd, travniki, vas**: gozd in travniki iz OSM čez satelitsko rabo tal, meje vasi po OSM, javno stranišče pri 583 m levo (lega iz OSM, videz približek); avtobusnih postaj ob cesti OSM nima, zato jih ni.
 - **Palme**: kokosove palme ob obali in pod ~25 m.
 - **Morje**: Karibsko morje pod obalo na levi (ravnina morja na 0 m); obzorje je pravi teren ~9 km naokoli (Copernicus DEM).
 - **Cesta**: bela prekinjena sredinska črta (3 m / 9 m, v serpentini neprekinjena) in bele robne črte, kot na otoku; prst, ki jo dež spere na cesto, zakrpan in na robovih načet asfalt (`CESTE.canaries` v `js/world-cesta.js`); jeklena ograja nad prepadi, kjer teren pada (padca čez rob ni).
