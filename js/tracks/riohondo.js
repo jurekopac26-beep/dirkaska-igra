@@ -61,8 +61,8 @@ var TRACK_DEFS = TRACK_DEFS || [];
     pitRow: [-60, 60],   // the first and the last of the 13 crews' boxes (the garages: RB_LOOK.riohondo.pitBox)
     walls: [[-200, 175, -1, 2.5]],   // the pit wall 2.5 m past the road's edge along the lane
     wide: [[350, 465, -1, 16]],   // the barriers back behind a wide run-off by the grandstands on the outside of Turns 1-2
-    // grandstands [from, to, side (-1 left, 1 right), rows, roof, sections, orange, name]: the two on the outside of Turns 1-2
-    stands: [[358, 400, -1, 12, 0, 2, 0, "LAS TERMAS"], [406, 458, -1, 14, 1, 2, 0, "SANTIAGO"]],
+    // grandstands [from, to, side (-1 left, 1 right), rows, roof, sections, orange, name, front (m from the centre line)]: the two on the outside of Turns 1-2
+    stands: [[354, 402, -1, 12, 0, 2, 0, "LAS TERMAS", 92], [406, 455, -1, 14, 1, 2, 0, "SANTIAGO", 65]],
     zaslon: { d: 28, side: 1, off: 18 },   // the big screen (js/world-zaslon.js) across from the pits on the right of the main straight, turned towards the cars coming down it (node tools/zaslon-mesto.mjs riohondo)
     drs: [[14, -60, 60, 1], [4, -100, 80, 5]],   // the DRS zones: [turn, detection, activation (metres from that turn), the next turn]: the main straight from Turn 14 to Turn 1, the long straight from Turn 4 to the hairpin
     sectors: [1300, 3250],   // the three sectors of the timing screens: the first corners to the long straight, the long straight and the east side, the infield and the main straight

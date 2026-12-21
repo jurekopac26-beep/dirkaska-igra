@@ -2,9 +2,9 @@
    WORLD — Termas de Río Hondo, Argentina: what stands by the circuit on the plain (grafika ob progi), from OpenStreetMap, on
    js/world-riohondo.js (the builder's hook LK.extra wrapped: what is here is laid out first, so the monte's trees and the crowds keep
    clear of it, then js/world-riohondo.js's own parts: the service roads, the lake, the horizon).
-   Drawn: the mobile phone mast north-west of the circuit (OSM n4046808828, man_made=mast, tower:type=communication, 185 m from the
+   Drawn: the mobile phone mast south-east of the circuit (OSM n4046808828, man_made=mast, tower:type=communication, 218 m from the
      track): a slender triangular lattice mast held by three sets of guy wires, three panel antennas at its top; the weather radar
-     south-east of the circuit (OSM n10860838021, man_made=tower, tower:type=radar, 163 m from the track): a square lattice tower with a
+     north-east of the circuit (OSM n10860838021, man_made=tower, tower:type=radar, 374 m from the track): a square lattice tower with a
      platform as wide as the dome and the white dome of the radar on it; the three residential streets by the circuit (OSM highway=residential w170936293,
      w341878325, w692872515), as OSM runs them, earth (no surface tag: assumed unpaved, like the one residential street OSM tags here).
      Sizes (OSM has no height, width or material here: assumed): the mast 30 m, its faces 0.6 m, galvanised steel, its guys anchored
@@ -13,8 +13,9 @@
      ground round the foot of the mast and the tower (no trees, no people).
    Not drawn: the houses along the streets, their fences and gates (another time); the operator's name and the radar's network's name
      (no names, docs: Pravna varnost).
-   Data: OpenStreetMap (© OpenStreetMap contributors, ODbL), the main API, 2026-11-23; metres, origin = the start line, x east, z south
-   (tools/riohondo/riohondo.json's lat0/lon0); tools/obcestje/riohondo.data.json.
+   Data: OpenStreetMap (© OpenStreetMap contributors, ODbL), the main API, 2026-11-23 (checked 2026-12-21); metres, origin = the finish line, x
+   east, z south: tools/riohondo/riohondo.json's frame (lat0/lon0) moved by its line[96], line[97], as tools/riohondo/build.py moves the
+   lap (until 21. 12. 2026 not moved here: everything stood 240 m too far to the north-west); tools/obcestje/riohondo.data.json.
    ===================================================================================================================================== */
 (function () {
   'use strict';
@@ -23,11 +24,11 @@
   if (!LK || typeof LK.extra !== 'function') return;
 
   const STREETS = [   // x, z, ... (OSM w170936293, w341878325, w692872515)
-    [191.9, 283.5, 430.6, 337.1, 513.9, 351.3, 544.1, 353.0, 557.5, 352.3, 569.3, 350.5, 602.7, 341.9, 628.8, 331.5, 649.5, 319.9, 687.3, 293.2, 729.4, 259.0, 829.3, 168.6],
-    [705.2, 85.4, 262.8, -10.7, 257.7, -10.2, 253.7, -6.0, 250.5, 5.5, 191.9, 283.5, 167.0, 403.6, 150.8, 491.3],
-    [542.1, 285.9, 523.1, 283.2, 206.2, 215.7]
+    [418.0, 364.2, 656.7, 417.8, 740.0, 432.0, 770.2, 433.7, 783.6, 433.0, 795.4, 431.2, 828.8, 422.6, 854.9, 412.2, 875.6, 400.6, 913.4, 373.9, 955.5, 339.7, 1055.4, 249.3],
+    [931.3, 166.1, 488.9, 70.0, 483.8, 70.5, 479.8, 74.7, 476.6, 86.2, 418.0, 364.2, 393.1, 484.3, 376.9, 572.0],
+    [768.2, 366.6, 749.2, 363.9, 432.3, 296.4]
   ];
-  const MAST = [152.3, 315.1], RADAR = [1027.7, -1038.5];
+  const MAST = [378.3, 395.8], RADAR = [1253.8, -957.8];
   const GALV = [0.68, 0.7, 0.72], GALV_D = [0.56, 0.58, 0.6], GUY = [0.42, 0.43, 0.44], WHITE = [0.97, 0.97, 0.96], PANEL = [0.9, 0.9, 0.88];
   const EARTH = [0.9, 0.82, 0.74], SW = 3;   // (the streets: pale grey-brown earth on the sand texture; half their width)
   const hash = (i, j) => { let h = Math.imul(i | 0, 374761393) + Math.imul(j | 0, 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
