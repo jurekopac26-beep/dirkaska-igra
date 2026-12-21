@@ -28,7 +28,7 @@ Spremenjeno: uvoza in parkirišči Halfway ter Devil's Playground sta makadamska
 - Obcestno parkirišče Boulder Park (d 5350, desno): na pravi strani ni ravnega prostora.
 - Servisne ceste pri d 274, 460, 2048 in 2119: na teh mestih so že Forest Road 330 in 334 ter Ski Area Road.
 - Razgledišče pri d 4443: je že Bottomless Pit.
-- Parkirišče Devil's Playground je v OSM desno, v igri ostane levo (premik bi posegel v teren, ki ga urejajo drugi PR).
+- Parkirišče Devil's Playground je v OSM desno, v igri za zdaj levo. **Naloga za pozneje** (odločitev 21. 12., možnost B): premik na desno, ko bodo drugi PR za Pikes na `main`.
 
 ## Meje
 
