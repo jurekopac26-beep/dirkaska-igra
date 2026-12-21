@@ -544,7 +544,7 @@
     const altAt = (i) => T.hy[i] + base;
     // the verge's cross-section per sample and side (5 points: [offset, height above the road]): the stony shoulder, the ditch past the barrier line, onto the
     // ground: the strip along the road (exact: ktHx) begins at its outer edge
-    const SB = stubGeo({ gCol: ktGCol, gravC: [0.9, 0.84, 0.76], shC: [0.66, 0.6, 0.48], line: 'none' });   // the side roads: the tracks and the camps' roads (their surfaces in the road's chunks below)
+    const SB = stubGeo({ gCol: ktGCol, gravC: [0.9, 0.84, 0.76], shC: [0.66, 0.6, 0.48], line: 'none', gravV: true, vUV: (x, z) => [x / 5, -z / 5] });   // the side roads: the tracks and the camps' roads (their surfaces in the road's chunks below; the gravel's texture in world metres: not drawn out at a shallow mouth)
     const vProf = (i, side) => { const bar = side > 0 ? T.br[i] : T.bl[i], y = T.hy[i], ex = (o) => { const q = side * o; return ktHx(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) - y; };
       const ms = stubVerge(SB, i, side, w + 0.6, bar); if (ms) return ms;   // (a side road's mouth: no ditch, the verge at its surface)
       return [[w + 0.6, -0.03], [Math.max(w + 1.2, bar - 0.7), clamp(ex(Math.max(w + 1.2, bar - 0.7)) + 0.05, -0.12, 0.3)], [bar + 0.45, clamp(ex(bar + 0.45) - 0.25, -1, -0.42)],
@@ -566,6 +566,16 @@
           if (k === 4) { const X = sX[si][i]; return X ? [X[0][7], X[0][8], X[0][9]] : ktGCol(x, z); }   // (as the strip's own first point)
           const sl = k === 2 ? ktSlope(x, z) : 0; return ktCol(x, z, T.hy[i] + y, 1 / Math.sqrt(1 + sl * sl), Math.max(0, o - bar)).slice(); })); } return a; });
       const wuv = (p) => [p[0] / 10, -p[2] / 10];
+      // the passing places (def.passing: OpenStreetMap highway=passing_place; [metres after the start line, side]): a gravel apron KTPW m wide beside the road
+      // on the outside of the bend, full 7 m to either side and eased out by 15 m. Only drawn, on the verge as it lies (in the road's chunks: no draw calls
+      // of its own); the barrier stands well behind it already
+      const KTPW = 3, kPass = [], vAt = (q, o) => { for (let k = 1; k < 5; k++) if (o <= q[k][0]) return q[k - 1][1] + (q[k][1] - q[k - 1][1]) * clamp((o - q[k - 1][0]) / Math.max(1e-6, q[k][0] - q[k - 1][0]), 0, 1); return q[4][1]; };
+      for (const [m, side] of def.passing || []) { const si = side > 0 ? 1 : 0, s0 = T.startS + m, W = (i) => Math.min(KTPW * sstep(15, 7, Math.abs(i * T.ds - s0)), vp[si][i][1][0] - w);
+        for (let i = T.idx(s0 - 15); i < T.idx(s0 + 15); i++) kPass.push([i, side, si, W(i), W(i + 1)]); }
+      const passing = (gb, c0, c1) => { for (const [i, side, si, wi, wj] of kPass) { if (i < c0 || i >= c1 || wi + wj < 0.05) continue;
+        const row = (i, W) => [0, 0.6, Math.max(0.6, W - 0.5), Math.max(0.6, W)].map((e, k) => { const o = w + Math.min(e, W), l = k === 3 ? 0.005 : 0.035, c = shade(i, side * (w - 0.1)), f = k === 3 ? 0.86 : 0.96;
+          return [Pt(i, side * o, o < w + 0.6 ? 0.02 : vAt(vp[si][i], o) + l), [c[0] * f, c[1] * f, c[2] * f], [(side * o + w) / tileL, i * T.ds / tileL]]; });
+        const a = row(i, wi), b = row(i + 1, wj); for (let k = 0; k < 3; k++) gb.quadUp(a[k][0], a[k + 1][0], b[k + 1][0], b[k][0], [a[k][1], a[k + 1][1], b[k + 1][1], b[k][1]], [a[k][2], a[k + 1][2], b[k + 1][2], b[k][2]]); } };
       for (let c0 = 0; c0 < N - 1; c0 += 60) {
         const gr = new GB(true), gv = new GB(true);
         for (let i = c0; i < Math.min(c0 + 60, N - 1); i++) {
@@ -579,7 +589,8 @@
               gv.quadUp(a, b, c, d, [ci[k], ci[k + 1], cj[k + 1], cj[k]], [wuv(a), wuv(b), wuv(c), wuv(d)]); }
           }
         }
-        SB.emit(c0, c0 + 60, gr, gr, new GB());   // (the side roads whose junctions are in this chunk: gravel, as the road)
+        SB.emit(c0, c0 + 60, gr, gr, new GB(), gr);   // (the side roads whose junctions are in this chunk: gravel, as the road)
+        passing(gr, c0, c0 + 60);
         addM(gr, rMat); addM(gv, gMat);
       }
       // a white line of lime across the road at the start and at the flying finish, a thinner one at each checkpoint
@@ -673,9 +684,11 @@
        ribbons and a cairn beside it, the viewpoints at the edge of the canyon (OpenStreetMap) with people looking out ---- */
     {
       const RT = rng(7831), vanC = [[0.36, 0.42, 0.28], [0.86, 0.86, 0.84], [0.3, 0.42, 0.58], [0.62, 0.6, 0.5], [0.2, 0.36, 0.3]];
+      const onStub = (x, z) => (T.stubs || []).some(S => { for (let t = 0; t <= S.Lend; t += 1.5) { const q = T.stubPt(S.k, t, {}); if (Math.hypot(q.x - x, q.z - z) < S.hw + 2.4) return true; } return false; });
       for (const p of parks) { const hh = T.hd[p.i], c = Math.cos(hh), sn = Math.sin(hh), cols = Math.max(3, Math.floor(p.r * 1.1 / 3.4)), rows = p.r > 14 ? 3 : 2;   // rows of cars across the plot, 3.4 m apart
         for (let k = 0; k < cols * rows; k++) { const a = ((k % cols) - (cols - 1) / 2) * 3.4, b = (Math.floor(k / cols) - (rows - 1) / 2) * 7.5, x = p.x - sn * b + c * a, z = p.z + c * b + sn * a; if (ktNear(x, z).dd < 1.5 || ktRiv(x, z) > -6) continue;
-          if (RT() < 0.45) ktUaz(scen.get(x, z), x, ktGround(x, z), z, hh + PI / 2 + (RT() - 0.5) * 0.2, vary(vanC[Math.floor(RT() * vanC.length)], RT, 0.15)); else carPk(x, z, hh + PI / 2 + (RT() - 0.5) * 0.2, vary(fans[Math.floor(RT() * fans.length)], RT, 0.25)); }
+          const uaz = RT() < 0.45, rot = hh + PI / 2 + (RT() - 0.5) * 0.2, col = uaz ? vary(vanC[Math.floor(RT() * vanC.length)], RT, 0.15) : vary(fans[Math.floor(RT() * fans.length)], RT, 0.25); if (onStub(x, z)) continue;   // (the way in left free)
+          if (uaz) ktUaz(scen.get(x, z), x, ktGround(x, z), z, rot, col); else carPk(x, z, rot, col); }
         for (let k = 0; k < 14; k++) { const x = p.x + (RT() - 0.5) * p.r * 1.8, z = p.z + (RT() - 0.5) * p.r * 1.8; if (ktNear(x, z).dd < 1) continue; person(x, z, RT() * TAU); } }
       // the pass sign: a blue board on two posts beside the road, facing the cars arriving from the plateau
       { const [sx, sz, si] = onSide(sTop - 70, 1, 2.6), sy = ktGround(sx, sz), gs = scen.get(sx, sz), W2 = 6.4, H2 = 1.0;
@@ -706,9 +719,17 @@
       for (const f of (def.pois && def.pois.fence) || []) { const L = f.g; if (L.length < 2 || ktDist(L[0][0], L[0][1]) > 200) continue;
         for (let k = 0; k + 1 < L.length; k++) { const [ax, az] = L[k], [bx, bz] = L[k + 1], len = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(len / 3)), rot = Math.atan2(bz - az, bx - ax);
           for (let q = 0; q < n; q++) { const t0 = q / n, t1 = (q + 1) / n, x0 = ax + (bx - ax) * t0, z0 = az + (bz - az) * t0, x1 = ax + (bx - ax) * t1, z1 = az + (bz - az) * t1, mx = (x0 + x1) / 2, mz = (z0 + z1) / 2;
-            if (ktNear(mx, mz).dd < 0.8 || ktRiv(mx, mz) > -2) continue;
+            if (ktNear(mx, mz).dd < 0.8 || ktRiv(mx, mz) > -2 || (gate && Math.hypot(mx - gate.g[0][0], mz - gate.g[0][1]) < 2.4)) continue;   // (open at the camp's gate)
             const g = scen.get(mx, mz), y0 = ktGround(x0, z0), ym = ktGround(mx, mz);
             box(g, x0, y0 - 0.2, z0, 0.14, 1.5, 0.14, rot, wd); for (const hh of [0.55, 1.1]) box(g, mx, ym + hh, mz, len / n, 0.1, 0.06, rot, wd); } } }
+      // the gate's two leaves, open into the camp: hung on the posts either side of the gap in the fence
+      const gf = gate && ((def.pois && def.pois.fence) || []).filter(f => f.g.length > 1 && Math.hypot(f.g[0][0] - gate.g[0][0], f.g[0][1] - gate.g[0][1]) < 0.5);
+      if (gf && gf.length > 1) { const [gx, gz] = gate.g[0], i = T.nearestIdx(gx, gz), ax = gx - T.px[i], az = gz - T.pz[i], al = Math.hypot(ax, az) || 1; out.marks.campGate = [gx, gz];
+        for (const f of gf.slice(0, 2)) { const len = Math.hypot(f.g[1][0] - gx, f.g[1][1] - gz), st = len / Math.max(1, Math.round(len / 3)), dx = (f.g[1][0] - gx) / len, dz = (f.g[1][1] - gz) / len, hx = gx + dx * st, hz = gz + dz * st;
+          let vx = ax / al - dx * 0.3, vz = az / al - dz * 0.3; const vl = Math.hypot(vx, vz); vx /= vl; vz /= vl;
+          const lw = st - 0.25, cx = hx + vx * lw / 2, cz = hz + vz * lw / 2, rot = Math.atan2(vz, vx), y = ktGround(hx, hz), g = scen.get(hx, hz);
+          box(g, hx, y - 0.2, hz, 0.18, 1.9, 0.18, rot, wd); for (const hh of [0.4, 0.85, 1.3]) box(g, cx, y + hh, cz, lw, 0.12, 0.05, rot, wd);
+          box(g, hx + vx * (lw - 0.06), y + 0.32, hz + vz * (lw - 0.06), 0.1, 1.15, 0.07, rot, wd); } }
     }
 
     /* ---- more of the pass and the valley (OpenStreetMap): the tourists' camps (tents round a fire, a yurt or two at a tourist base, their cars), the wooden
@@ -739,6 +760,12 @@
         box(g, x, y - 0.2, z, 1.2, 2.5, 1.3, rot, [0.56, 0.42, 0.28], null, true); box(g, x, y + 2.28, z, 1.5, 0.12, 1.6, rot, [0.38, 0.36, 0.34]);
         box(g, x + c * 0.62, y, z + sn * 0.62, 0.06, 1.9, 0.75, rot, [0.44, 0.32, 0.2]);
         exclPush(x, z, 2.2); CR.avoid(x, z, 1.6); (out.marks.privies || (out.marks.privies = [])).push([x, z]); }
+      // the camp's shower (OpenStreetMap amenity=shower): a plank cabin with its water tank on the roof, warmed by the sun
+      for (const [x, z] of def.showers || []) { if (ktDist(x, z) > 380 || ktRiv(x, z) > -3 || ktNear(x, z).dd < 2) continue;
+        const i = T.nearestIdx(x, z), rot = Math.atan2(T.pz[i] - z, T.px[i] - x), y = ktGround(x, z), g = scen.get(x, z), c = Math.cos(rot), sn = Math.sin(rot);
+        box(g, x, y - 0.2, z, 1.5, 2.45, 1.6, rot, [0.6, 0.47, 0.32], null, true); box(g, x, y + 2.23, z, 1.8, 0.1, 1.9, rot, [0.4, 0.37, 0.34]);
+        box(g, x, y + 2.33, z, 1.0, 0.62, 1.2, rot, [0.24, 0.32, 0.42], null, true); box(g, x + c * 0.77, y, z + sn * 0.77, 0.06, 1.95, 0.8, rot, [0.36, 0.5, 0.56]);
+        exclPush(x, z, 2.4); CR.avoid(x, z, 1.8); (out.marks.showers || (out.marks.showers = [])).push([x, z]); }
       // the footbridge over the Chulyshman, its paid gate
       const FB = def.footbridge;
       if (FB) {
@@ -943,7 +970,7 @@
     const bm2 = addM(ban2, new THREE.MeshLambertMaterial({ map: ktAtlas2(), side: THREE.FrontSide }), true); if (bm2) bm2.castShadow = false;
     crowdFinish(CR, root, out);
     if (World.ext && World.ext.goreRob) World.ext.goreRob({ excluded, root, out }, 'katu', { gH: ktGround, slope: ktSlope, lc: ktLC, near: ktNear, bad: (x, z) => ktRiv(x, z) > -4 });   // (the roadside ground for the chase camera: js/world-chase-bt14.js)
-    out.stats = { trees: nTrees, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, rails: +(nRail / (2 * N)).toFixed(3), foam: nFoam, sideRoads: out.stubStats.n };   // (read by the tests)
+    out.stats = { trees: nTrees, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, rails: +(nRail / (2 * N)).toFixed(3), foam: nFoam, sideRoads: out.stubStats.n, passing: (def.passing || []).length };   // (read by the tests)
     return out;
   }
 
