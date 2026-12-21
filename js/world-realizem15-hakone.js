@@ -13,9 +13,10 @@
 //  - marked pedestrian crossings on the road itself (highway=crossing with markings, 17 nodes): white stripes.
 // Not drawn again (the world has them): buildings, railway, platforms, torii, the paving of the old road, lakes, rivers, trees,
 //  utility poles.
-// Not drawn at all (said in the PR): car parks, streams, culverts, waterfalls, pipelines, the substation and its feeders, power
-//  lines whose spans stay farther than 60 m and the two lines beyond the towers above, traffic signals (nodes only, no masts),
-//  guard rails, hedges, the bypass road and its viaducts (no deck heights), side roads, paths and steps (#779), boards and
+// Drawn by js/world-hakone-okolica.js (called from here): rivers, streams, waterfalls, car parks, paths, steps, signals, blank boards.
+// Not drawn at all (said in the PR): culverts, pipelines, the substation and its feeders, power
+//  lines whose spans stay farther than 60 m and the two lines beyond the towers above,
+//  guard rails, hedges, the bypass road and its viaducts (no deck heights), side roads,
 //  anything with text, shops and other premises, unmarked crossings, bus stops farther than 16 m.
 // Assumed (said in the PR): OSM has no heights for the towers → 29.5 m (66 kV), 32.5 m (77 kV three-level), 37 m (77 kV donau);
 //  the shape of n4116178947 (no design tag) as its neighbours; the sag of the wires (catenary constant 1500 m, less where a wire
@@ -318,5 +319,6 @@
 
     st.clearRoad = Math.round(st.clearRoad * 10) / 10; st.clearGround = Math.round(st.clearGround * 10) / 10;
     out.r15 = st;
+    if (API.hkOkolica) API.hkOkolica({ T, chunkFor, keep, blocked, bar, onBr, out });   // rivers, streams, car parks, steps, paths, small things (js/world-hakone-okolica.js)
   };
 })();
