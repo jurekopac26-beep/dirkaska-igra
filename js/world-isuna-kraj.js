@@ -19,6 +19,9 @@
      prayer flags (not in OSM: placed by the custom at sacred places, an approximation): strings of five-coloured flags (lungta: blue,
      white, red, green, yellow) and tall upright banners on poles (darchor, waving: js/world-zastave.js) by the bridge's car park and along the road there, below
      the temple (white ones, manidar), by the chorten and the lhakhang;
+     the ground floors that trade, by the road in the village (OSM: one shop, three places to eat, points only), on the houses they stand in:
+     a stone step, a timber front with a door and windows, a sheet-metal canopy on posts, crates of fruit or a bench; a kiosk and the
+     toilets by the road (OSM points): a timber hut with a hatch, a whitewashed one with two doors; no writing, forms and sizes assumed;
      terraced fields where ESA WorldCover 2021 (10 m, CC BY 4.0) has cropland (class 40), sampled to strips about 8 m × 18 m: each strip
      cut into level fields stepping down the slope (harvested rice and wheat stubble, ploughed earth, some green), earth and stone risers.
    Not changed: driving, physics, def.sideRoads, def.hills, js/world-isuna.js, js/world-isuna-obcestje.js, js/world-gore.js.
@@ -38,6 +41,10 @@
   // the cropland strips (ESA WorldCover 2021, class 40): [x west end, x east end, z middle] (18.4 m deep in z), flat
   const CROP = [-3600.3,-3559.1,119.8,-3559.1,-3526.1,119.8,-3616.8,-3575.6,138.2,-3575.6,-3534.4,138.2,-3616.8,-3575.6,156.6,-3575.6,-3550.9,156.6,-3616.8,-3592.1,175,-3443.7,-3402.5,193.5,-3402.5,-3377.8,193.5,-3583.8,-3542.6,211.9,-3542.6,-3526.1,211.9,-3468.5,-3427.3,211.9,-3427.3,-3386,211.9,-3386,-3344.8,211.9,-3344.8,-3303.6,211.9,-3303.6,-3287.2,211.9,-3608.6,-3567.3,230.3,-3567.3,-3534.4,230.3,-3476.7,-3435.5,230.3,-3435.5,-3394.3,230.3,-3394.3,-3353.1,230.3,-3353.1,-3311.9,230.3,-3311.9,-3270.7,230.3,-3592.1,-3567.3,248.8,-3476.7,-3435.5,248.8,-3435.5,-3394.3,248.8,-3394.3,-3353.1,248.8,-3353.1,-3311.9,248.8,-3311.9,-3270.7,248.8,-3616.8,-3575.6,267.2,-3575.6,-3534.4,267.2,-3534.4,-3493.2,267.2,-3493.2,-3452,267.2,-3452,-3410.8,267.2,-3410.8,-3369.6,267.2,-3369.6,-3328.4,267.2,-3328.4,-3287.2,267.2,-3105.9,-3064.6,267.2,-3064.6,-3039.9,267.2,-3616.8,-3575.6,285.6,-3575.6,-3534.4,285.6,-3534.4,-3493.2,285.6,-3493.2,-3452,285.6,-3452,-3410.8,285.6,-3410.8,-3369.6,285.6,-3369.6,-3328.4,285.6,-3105.9,-3064.6,285.6,-3064.6,-3023.4,285.6,-3023.4,-2982.2,285.6,-3616.8,-3575.6,304,-3575.6,-3534.4,304,-3534.4,-3493.2,304,-3493.2,-3452,304,-3452,-3410.8,304,-3410.8,-3369.6,304,-3369.6,-3328.4,304,-3188.3,-3147.1,304,-3147.1,-3105.9,304,-3081.1,-3039.9,304,-3039.9,-2998.7,304,-2998.7,-2957.5,304,-3616.8,-3575.6,322.5,-3575.6,-3534.4,322.5,-3534.4,-3493.2,322.5,-3493.2,-3452,322.5,-3452,-3410.8,322.5,-3410.8,-3369.6,322.5,-3196.5,-3155.3,322.5,-3155.3,-3114.1,322.5,-3114.1,-3097.6,322.5,-3048.2,-3007,322.5,-3007,-2965.8,322.5,-2965.8,-2941,322.5,-3616.8,-3575.6,340.9,-3550.9,-3509.7,340.9,-3509.7,-3468.5,340.9,-3468.5,-3427.3,340.9,-3427.3,-3386,340.9,-3204.7,-3163.5,340.9,-3163.5,-3122.3,340.9,-3122.3,-3089.4,340.9,-3616.8,-3600.3,359.3,-3575.6,-3542.6,359.3,-3534.4,-3493.2,359.3,-3493.2,-3452,359.3,-3452,-3410.8,359.3,-3410.8,-3369.6,359.3,-3369.6,-3353.1,359.3,-3237.7,-3196.5,359.3,-3196.5,-3155.3,359.3,-3155.3,-3114.1,359.3,-3114.1,-3072.9,359.3,-3616.8,-3600.3,377.8,-3592.1,-3550.9,377.8,-3550.9,-3509.7,377.8,-3509.7,-3468.5,377.8,-3468.5,-3427.3,377.8,-3427.3,-3386,377.8,-3386,-3344.8,377.8,-3344.8,-3311.9,377.8,-3295.4,-3254.2,377.8,-3254.2,-3213,377.8,-3213,-3171.8,377.8,-3171.8,-3130.6,377.8,-3130.6,-3089.4,377.8,-3608.6,-3567.3,396.2,-3567.3,-3526.1,396.2,-3526.1,-3484.9,396.2,-3484.9,-3443.7,396.2,-3443.7,-3402.5,396.2,-3402.5,-3361.3,396.2,-3361.3,-3320.1,396.2,-3320.1,-3278.9,396.2,-3278.9,-3237.7,396.2,-3237.7,-3196.5,396.2,-3196.5,-3155.3,396.2,-2743.2,-2710.3,396.2,-3616.8,-3575.6,414.6,-3575.6,-3534.4,414.6,-3534.4,-3493.2,414.6,-3493.2,-3452,414.6,-3452,-3410.8,414.6,-3410.8,-3369.6,414.6,-3369.6,-3328.4,414.6,-3328.4,-3287.2,414.6,-3287.2,-3262.4,414.6,-3229.5,-3196.5,414.6,-2751.5,-2710.3,414.6,-2710.3,-2693.8,414.6,-3616.8,-3575.6,433,-3575.6,-3534.4,433,-3534.4,-3493.2,433,-3493.2,-3452,433,-3452,-3410.8,433,-3410.8,-3369.6,433,-3369.6,-3328.4,433,-3122.3,-3081.1,433,-3081.1,-3064.6,433,-2743.2,-2702,433,-2702,-2685.6,433,-3616.8,-3575.6,451.5,-3575.6,-3534.4,451.5,-3534.4,-3493.2,451.5,-3493.2,-3452,451.5,-3452,-3427.3,451.5,-3122.3,-3081.1,451.5,-3081.1,-3039.9,451.5,-2743.2,-2702,451.5,-2702,-2669.1,451.5,-3616.8,-3575.6,469.9,-3575.6,-3534.4,469.9,-3534.4,-3493.2,469.9,-3493.2,-3476.7,469.9,-3130.6,-3089.4,469.9,-3089.4,-3048.2,469.9,-3048.2,-3023.4,469.9,-2726.8,-2685.6,469.9,-2685.6,-2652.6,469.9,-2471.3,-2430.1,469.9,-2430.1,-2413.6,469.9,-3616.8,-3575.6,488.3,-3575.6,-3534.4,488.3,-3534.4,-3517.9,488.3,-3130.6,-3089.4,488.3,-3089.4,-3048.2,488.3,-3048.2,-3007,488.3,-3007,-2982.2,488.3,-2710.3,-2669.1,488.3,-2652.6,-2619.6,488.3,-2529,-2487.8,488.3,-2487.8,-2446.6,488.3,-2446.6,-2413.6,488.3,-3616.8,-3583.8,506.8,-3114.1,-3072.9,506.8,-3015.2,-2982.2,506.8,-2660.8,-2619.6,506.8,-2619.6,-2578.4,506.8,-2578.4,-2537.2,506.8,-2537.2,-2496,506.8,-2496,-2454.8,506.8,-2454.8,-2413.6,506.8,-3089.4,-3072.9,525.2,-3015.2,-2990.5,525.2,-2644.4,-2603.1,525.2,-2603.1,-2561.9,525.2,-2561.9,-2520.7,525.2,-2520.7,-2479.5,525.2,-2479.5,-2438.3,525.2,-2438.3,-2421.8,525.2,-2627.9,-2586.7,543.6,-2586.7,-2553.7,543.6,-2545.5,-2504.3,543.6,-2504.3,-2463,543.6,-2463,-2446.6,543.6,-2586.7,-2561.9,562,-2545.5,-2504.3,562,-2504.3,-2479.5,562];
   const DEEP = 18.4;
+  // the ground floors that trade (OSM nodes 11933013872 a shop, 11933012273, 11933012274 and 11933013873 places to eat; no names used): the house
+  // of def.bld each stands in or against [x, z, its units along the face to the road: 0 a shop, 1 a place to eat]
+  const TRADE = [[-3408.1, 92.5, [1, 0]], [-3292.3, 153.8, [1]], [-3328.8, 125.3, [1]]];
+  const KIOSK = { x: -2800.6, z: 387.3, L: 4, W: 3 }, WC = { x: -1891.5, z: 136.1, L: 3.6, W: 2.6 };   // (OSM nodes 11933024770 and 11933024771, points only: the sizes assumed)
 
   // ---- colours ----
   const WHITE = [0.9, 0.88, 0.82], STONE = [0.5, 0.48, 0.44], TIMBER = [0.46, 0.28, 0.16], CORNICE = [0.5, 0.2, 0.12], DARK = [0.12, 0.1, 0.09];
@@ -48,7 +55,7 @@
 
   const hash = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
   const tint = (c, f) => [c[0] * f, c[1] * f, c[2] * f];
-  const st = { houses: 0, temples: 0, flags: 0, banners: 0, fields: 0, footbridge: 0 };
+  const st = { trade: 0, huts: 0, houses: 0, temples: 0, flags: 0, banners: 0, fields: 0, footbridge: 0 };
 
   // the footprint's lowest and highest ground
   const lowHigh = (x, z, L, W, ang) => { const c = Math.cos(ang), s = Math.sin(ang); let lo = 1e9, hi = -1e9;
@@ -86,12 +93,12 @@
     // the open loft: posts at the corners and the gap's dark inside
     box(g, x, top, z, Lu - 0.5, 1.0, Wu - 0.5, ang, LOFT, null, true);
     const n = vrNear(x, z), tx = n.i >= 0 ? T.px[n.i] : x, tz = n.i >= 0 ? T.pz[n.i] : z + 1, f = faceTo(x, z, ang, tx, tz);
-    const fw = f < 2 ? L : W, bw = f < 2 ? W : L;
+    const fw = f < 2 ? L : W, bw = f < 2 ? W : L, trade = TRADE.find(q => near(b, q, 1.5));
     // the windows: small ones below, a row above; the rabsel on the face to the road
     for (const ff of [0, 1, 2, 3]) {
       const wl = ff < 2 ? L : W, nW = Math.max(1, Math.floor(wl / 4));
       for (let k = 0; k < nW; k++) { const u = (k + 0.5) * wl / nW - wl / 2;
-        panel(g, x, z, ang, L, W, ff, u, base + 0.9, 0.8, 1.0, 0.03, DARK);
+        if (!(trade && ff === f)) panel(g, x, z, ang, L, W, ff, u, base + 0.9, 0.8, 1.0, 0.03, DARK);
         if (fl > 1 && !(ff === f && fw > 5)) panel(g, x, z, ang, Lu, Wu, ff, u, top - 0.4 - 1.9, 1.2, 1.2, 0.03, DARK); }
     }
     if (fl > 1 && fw > 5) { const w = Math.min(fw * 0.6, 9), y = top - 0.4 - 2.3;
@@ -104,7 +111,86 @@
     if (r(8) < 0.5) { const c = Math.cos(ra), s = Math.sin(ra), o = rL * 0.3 * (r(9) < 0.5 ? 1 : -1), px = x + c * o, pz = z + s * o, py = top + 1.0 + rh;
       cyl(g, px, py - 0.2, pz, 0.04, 2.6, 4, TIMBER);
       flag2(g, [px, py + 2.3, pz], [px + 0.55 * s, py + 2.3, pz - 0.55 * c], 0.4, r(10) < 0.6 ? LUNGTA[1] : LUNGTA[Math.floor(r(11) * 5)]); }
+    if (trade) tradeFloor(g, x, z, ang, L, W, f, base, trade[2], i);
     st.houses++; void bw;
+  }
+
+  // a box on a face: u along it, o the middle's distance out from the wall
+  function faceBox(g, x, z, ang, L, W, face, u, o, y, w, h, d, col, colTop) {
+    const c = Math.cos(ang), s = Math.sin(ang), v = (face === 0 || face === 2 ? 1 : -1) * ((face < 2 ? W : L) / 2 + o), lx = face < 2 ? u : v, lz = face < 2 ? v : u;
+    box(g, x + lx * c - lz * s, y, z + lx * s + lz * c, face < 2 ? w : d, h, face < 2 ? d : w, ang, col, colTop || null, true);
+  }
+  // the world's place of such a point, on the ground
+  function facePt(x, z, ang, L, W, face, u, o) {
+    const c = Math.cos(ang), s = Math.sin(ang), v = (face === 0 || face === 2 ? 1 : -1) * ((face < 2 ? W : L) / 2 + o), lx = face < 2 ? u : v, lz = face < 2 ? v : u;
+    return [x + lx * c - lz * s, z + lx * s + lz * c];
+  }
+  // a sheet sloping out from a face (a canopy, a raised shutter), seen from above and below: y0 at o0, y1 at o1
+  function sheet(g, x, z, ang, L, W, face, u, w, o0, y0, o1, y1, col, under) {
+    const P = (a, o, y) => { const p = facePt(x, z, ang, L, W, face, a, o); return [p[0], y, p[1]]; };
+    const a = P(u - w / 2, o0, y0), b = P(u + w / 2, o0, y0), c = P(u + w / 2, o1, y1), d = P(u - w / 2, o1, y1), m = P(u, (o0 + o1) / 2, (y0 + y1) / 2);
+    g.quadO(a, b, c, d, col, [m[0], m[1] - 1, m[2]]); g.quadO(a, d, c, b, under, [m[0], m[1] + 1, m[2]]);
+  }
+
+  // ---- a ground floor that trades (its form and sizes assumed: OSM gives a point only): a stone step along the face to the road, a timber front
+  // with a door and a window under a painted lintel, a sheet-metal canopy on posts; crates of fruit before a shop, a bench before a place to eat.
+  // No writing on it. The step and the canopy are 1.4 m deep, less where the road is near ----
+  const FRUIT = [[0.78, 0.2, 0.12], [0.36, 0.5, 0.18], [0.82, 0.56, 0.16]];
+  function tradeFloor(g, x, z, ang, L, W, f, base, units, i) {
+    const fw = f < 2 ? L : W, all = Math.min(fw - 0.8, units.length * 6), w = all / units.length, wood = tint(TIMBER, 0.95), roof = ROOFS[(i * 3 + 2) % ROOFS.length];
+    let gap = 1e9, lo = base;
+    for (const u of [-all / 2, 0, all / 2]) { const p = facePt(x, z, ang, L, W, f, u, 0), q = facePt(x, z, ang, L, W, f, u, 1.4); gap = Math.min(gap, vrNear(p[0], p[1]).dd); lo = Math.min(lo, vrGround(q[0], q[1])); }
+    const D = clamp(gap - 1.6, 0.5, 1.4), yc = base + 2.55;
+    faceBox(g, x, z, ang, L, W, f, 0, D / 2, lo - 0.3, all, base - lo + 0.2, D, tint(STONE, 0.95), tint(STONE, 1.15));
+    if (base - lo > 0.3 && D > 1) faceBox(g, x, z, ang, L, W, f, 0, D + 0.17, lo - 0.3, all * 0.4, (base - lo) / 2 + 0.25, 0.34, STONE, tint(STONE, 1.1));
+    sheet(g, x, z, ang, L, W, f, 0, all + 0.4, 0, yc + 0.1, D + 0.15, yc - 0.3, roof, tint(TIMBER, 0.6));
+    for (let k = 0; k <= units.length; k++) faceBox(g, x, z, ang, L, W, f, (k / units.length - 0.5) * (all - 0.2), D - 0.1, base - 0.1, 0.1, 2.34, 0.1, wood);
+    units.forEach((eat, k) => {
+      st.trade++;
+      const u = (k + 0.5) * w - all / 2, sd = k % 2 ? -1 : 1, ud = u - sd * (w / 2 - 0.85), ww = w - 2.1, uw = u + sd * (w / 2 - 0.35 - ww / 2);
+      faceBox(g, x, z, ang, L, W, f, u, 0.05, base, w - 0.2, 2.3, 0.1, tint(wood, eat ? 1 : 0.88));
+      faceBox(g, x, z, ang, L, W, f, u, 0.08, base + 2.12, w - 0.2, 0.22, 0.16, CORNICE);
+      panel(g, x, z, ang, L, W, f, ud, base, 0.95, 2.05, 0.11, DARK);
+      for (const h of [-1, 1]) panel(g, x, z, ang, L, W, f, uw + h * ww / 4, base + 0.75, ww / 2 - 0.08, 1.25, 0.11, DARK);
+      if (D < 1) return;
+      if (eat) { faceBox(g, x, z, ang, L, W, f, uw, 0.4, base + 0.36, ww, 0.06, 0.34, tint(wood, 1.25)); for (const h of [-1, 1]) faceBox(g, x, z, ang, L, W, f, uw + h * (ww / 2 - 0.15), 0.4, base - 0.1, 0.08, 0.46, 0.3, wood); }
+      else for (let q = 0; q < 3; q++) faceBox(g, x, z, ang, L, W, f, uw + (q - 1) * ww / 3, 0.42, base - 0.1, ww / 3 - 0.1, 0.5 + 0.1 * (q % 2), 0.5, tint(wood, 1.2), FRUIT[q]);
+    });
+  }
+
+  // the same on a house js/world-gore.js drew itself (its ground floor starts 0.3 m above the highest ground at the walls)
+  function shopFront(g, b, i) {
+    const trade = TRADE.find(q => near(b, q, 1.5)); if (!trade) return;
+    const T = API.T, n = vrNear(b.x, b.z); if (n.i < 0) return;
+    tradeFloor(g, b.x, b.z, b.ang, b.L, b.W, faceTo(b.x, b.z, b.ang, T.px[n.i], T.pz[n.i]), lowHigh(b.x, b.z, b.L, b.W, b.ang)[1] + 0.3, trade[2], i);
+  }
+
+  // ---- the two small ones that stand by themselves, their fronts to the road (forms and sizes assumed) ----
+  const facing = (o) => { const T = API.T, n = vrNear(o.x, o.z); return n.i >= 0 ? Math.atan2(T.pz[n.i] - o.z, T.px[n.i] - o.x) - Math.PI / 2 : 0; };
+  // the kiosk: a timber hut on a stone plinth, a wide hatch with a counter, its shutter propped open, a sheet-metal roof sloping back
+  function kiosk(ctx) {
+    const { x, z, L, W } = KIOSK, g = ctx.scen.get(x, z), ang = facing(KIOSK), [lo, hi] = lowHigh(x, z, L, W, ang), y = hi + 0.2;
+    box(g, x, lo - 0.3, z, L + 0.3, y - lo + 0.3, W + 0.3, ang, STONE, tint(STONE, 1.1), true);
+    box(g, x, y, z, L, 2.4, W, ang, tint(TIMBER, 1.1), null, true);
+    panel(g, x, z, ang, L, W, 0, 0, y + 0.95, L - 1, 1.15, 0.02, DARK);
+    faceBox(g, x, z, ang, L, W, 0, 0, 0.2, y + 0.87, L - 0.8, 0.07, 0.42, tint(TIMBER, 1.4));
+    faceBox(g, x, z, ang, L, W, 0, 0, 0.03, y, L, 0.12, 0.06, CORNICE);
+    sheet(g, x, z, ang, L, W, 0, 0, L - 0.9, 0.03, y + 2.14, 0.95, y + 2.3, tint(TIMBER, 1.25), tint(TIMBER, 0.8));
+    panel(g, x, z, ang, L, W, 3, 0.3, y, 0.85, 1.95, 0.02, tint(TIMBER, 0.65));
+    sheet(g, x, z, ang, L, W, 0, 0, L + 0.7, 0.7, y + 2.85, -W - 0.4, y + 2.42, ROOFS[2], tint(TIMBER, 0.6));
+    faceBox(g, x, z, ang, L, W, 0, 0, -0.06, y + 2.4, L, 0.3, 0.1, tint(TIMBER, 0.9));
+    st.huts++;
+  }
+  // the toilets: whitewashed, two doors, a low gable roof of sheet metal, a vent pipe
+  function toilets(ctx) {
+    const { x, z, L, W } = WC, g = ctx.scen.get(x, z), ang = facing(WC), [lo, hi] = lowHigh(x, z, L, W, ang), y = hi + 0.2;
+    box(g, x, lo - 0.3, z, L + 0.3, y - lo + 0.3, W + 0.3, ang, STONE, tint(STONE, 1.1), true);
+    box(g, x, y, z, L, 2.3, W, ang, WHITE, null, true);
+    box(g, x, y + 2.0, z, L + 0.06, 0.3, W + 0.06, ang, CORNICE, null, true);
+    for (const sd of [-1, 1]) { panel(g, x, z, ang, L, W, 0, sd * L / 4, y, 0.8, 1.9, 0.02, TIMBER); panel(g, x, z, ang, L, W, sd > 0 ? 2 : 3, 0, y + 1.5, 0.6, 0.35, 0.02, DARK); }
+    gable(g, x, y + 2.3, z, L + 0.8, W + 0.9, 0.6, ang, ROOFS[0], tint(WHITE, 0.95));
+    const p = facePt(x, z, ang, L, W, 1, 0.8, 0.1); cyl(g, p[0], y, p[1], 0.05, 3.3, 5, tint(STEEL, 0.9));
+    st.huts++;
   }
 
   // a cloth seen from both sides: its top edge a → b, h down
@@ -245,6 +331,7 @@
     for (const c of CELLS) push(c.x, c.z, Math.max(c.lx, c.lz) * 0.6);
     push(TAMCHOG.x, TAMCHOG.z, 24);
     push(CHORTEN[0], CHORTEN[1], 8);
+    push(KIOSK.x, KIOSK.z, 5); push(WC.x, WC.z, 4.5);
     for (let t = 0; t <= 1.001; t += 0.125) push(FOOT[0] + (FOOT[2] - FOOT[0]) * t, FOOT[1] + (FOOT[3] - FOOT[1]) * t, 4);
   }
   const near = (b, p, d) => Math.hypot(b.x - p[0], b.z - p[1]) < d;
@@ -254,7 +341,7 @@
     const T = API.T, blds = ctx.blds || [];
     let ch = null, lh = null;
     blds.forEach((b, i) => {
-      if (!b.own) return;
+      if (!b.own) { shopFront(ctx.scen.get(b.x, b.z), b, i); return; }   // (gore drew this house itself)
       const g = ctx.scen.get(b.x, b.z);
       if (near(b, CHORTEN, 2)) { ch = chorten(g, b.x, b.z, Math.min(b.L, b.W), b.ang); ch.x = b.x; ch.z = b.z; return; }
       if (near(b, LHAKHANG, 2)) { lh = lhakhang(g, b.x, b.z, b.L, b.W, b.ang, 2, 0.6); lh.x = b.x; lh.z = b.z; lh.b = b; return; }
@@ -293,6 +380,7 @@
       for (let k = 0; k < 4; k++) { const u = (k - 1.5) * 3, v = b.W / 2 + 4, px = b.x + u * c2 - v * s2, pz = b.z + u * s2 + v * c2;
         if (vrNear(px, pz).dd < 6) continue; darchor(ctx, px, pz, 8, LUNGTA[k % 5], b.ang); } }
     footbridge(ctx);
+    kiosk(ctx); toilets(ctx);
     roadFlags(ctx);
     terraces(ctx, CELLS || fieldCells());
     World.isunaKraj = { stats: Object.assign({}, st), tamchog: { x: TAMCHOG.x, z: TAMCHOG.z, ang, y: tm.base }, vas: lh ? { x: lh.x, z: lh.z, y: lh.base } : null };
