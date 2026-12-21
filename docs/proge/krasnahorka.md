@@ -33,7 +33,7 @@ Popravki realizma 21. 12. 2026 (biketraveler, `keepOut` in `poti` v `js/world-kr
 - **24 kolovozov, poti in pešpoti** do 70 m od ceste;
 - **razgledišči** pri cesti in pod gradom: pas pogleda brez dreves; **opuščeni rov** (kamnit portal v nasipu), **trije geodetski mejniki**.
 
-Predpostavke (OSM jih ne pove): širine poti (kolovoz 2,5 m, steza 0,8 m, pešpot 1,5 m), gramoz na P2, mere rova, videz mejnikov. Ni narisano: gradbišče (stanje ni znano) in izogibališča (glej spodaj). Poraba v merjenju `tools/perf-gore-slika.mjs`: 132 → 135 klicev, 304 → 309 tisoč oglišč.
+Predpostavke (OSM jih ne pove): širine poti (kolovoz 2,5 m, steza 0,8 m, pešpot 1,5 m), gramoz na P2, mere rova, videz mejnikov. Ni narisano: gradbišče (stanje ni znano) in izogibališča (odločitev uporabnika, glej spodaj). Poraba v merjenju `tools/perf-gore-slika.mjs`: 132 → 135 klicev, 304 → 309 tisoč oglišč.
 
 **Teren pod gradom** (21. 12. 2026): `js/world-gore.js` ni bral `pads` iz sloga proge, zato je bil grad do 18 m globoko v hribu (višinski model ima v sebi tudi stavbo). Zdaj stoji na treh ravnih ploščadih, vozišče je nespremenjeno; test `tests/browser/krasnahorka.test.mjs`. S kamero za avtom se do cilja razlika skoraj ne vidi (največ 1,5 % slike, pri s 3318), zato je slika iz proste kamere: `docs/slike/realizem/krasnahorka-grad-teren.webp`.
 
@@ -50,7 +50,7 @@ Predpostavke (OSM jih ne pove): širine poti (kolovoz 2,5 m, steza 0,8 m, pešpo
 | 1829 | 9848742297 | forward | leva |
 | 2028 | 29776759 | forward | leva |
 
-Možnosti (`docs/slike/realizem/krasnahorka-izogibalisca.webp`, s ≈ 552 in 1810; mere 2 in 3 so **predpostavke**): **1** brez, kot zdaj (cesta v igri je z 9,2 m že širša od enopasovne z izogibališčem); **2** dolžina 15 m, 2,5 m čez rob, klina 5 m; **3** dolžina 25 m, 3 m čez rob, klina 9 m. Možnosti 2 in 3 se vidita samo z začasnim stikalom `?izog=2` ali `?izog=3`; privzeto je 1. Spremeni se samo videz, oprijem ostane kot na bankini. Po odločitvi se stikalo odstrani.
+**Odločitev uporabnika 21. 12. 2026: brez izogibališč** (možnost 1; cesta v igri je z 9,2 m že širša od enopasovne z izogibališčem). Zavrnjeni možnosti s predpostavljenimi merami (15 m in 2,5 m čez rob; 25 m in 3 m čez rob) sta samo še na sliki `docs/slike/realizem/krasnahorka-izogibalisca.webp`, v kodi ju ni.
 
 | Prej | Potem |
 |---|---|

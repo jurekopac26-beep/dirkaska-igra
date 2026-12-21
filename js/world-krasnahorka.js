@@ -273,23 +273,6 @@
     for (const [x, z, dirs] of VIEWS) { excl(x, z, 6); for (const [dx, dz] of dirs) for (let d = 8; d <= 40; d += 6) excl(x + dx * d, z + dz * d, 3 + d * 0.12); }
   }
 
-  // the passing places (OSM highway=passing_place, their nodes on the road's line): [s, side (1: right of the race's way, from the node's direction)].
-  // OSM has no sizes: two assumed ones, [length, width past the asphalt, taper], drawn only with the temporary switch ?izog=2 or 3 (without it:
-  // none, as before) until the user decides (docs/proge/krasnahorka.md). The look only: the grip there stays the verge's.
-  const IZOG = [[226, -1], [571, 1], [731, 1], [938, 1], [1528, 1], [1718, 1], [1829, -1], [2028, -1]], IZOGM = { 2: [15, 2.5, 5], 3: [25, 3, 9] };
-  function izogibalisca(ctx, tex) {
-    const M = IZOGM[new URLSearchParams(location.search).get('izog')]; if (!M) return;
-    const A = World.api, T = A.T, [L, w, tp] = M, rb = new A.RB(true, false), Q = {}, F = [0, 0.33, 0.67, 1], H = L / 2 + tp;
-    for (const [s0, sd] of IZOG) { let pi = -1;
-      for (let d = -H; d <= H + 0.01; d += H / 24) {
-        const s = T.startS + s0 + d, i = T.idx(s), f = s / T.ds - i, j = Math.min(T.N - 1, i + 1), m = (a) => a[i] + (a[j] - a[i]) * f, hw = T.wAt(i), e = Math.max(0.02, w * Math.min(1, (H - Math.abs(d)) / tp));
-        const pts = F.map(q => { const o = sd * (hw - 0.35 + (e + 0.35) * q), x = m(T.px) + m(T.nx) * o, z = m(T.pz) + m(T.nz) * o; return [x, T.yAt(T.query(x, z, i, Q)) + 0.045, z]; });
-        const r = rb.row(pts, F.map(q => { const c = 0.86 - 0.12 * q; return [c, c, c]; }), F.map(q => [(hw + e * q) / 4, s / 4])); if (pi >= 0) rb.link(pi, r, 0, 3); pi = r;
-      } }
-    const mesh = new THREE.Mesh(rb.geometry(), new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6, side: THREE.DoubleSide }));
-    mesh.receiveShadow = true; mesh.matrixAutoUpdate = false; mesh.updateMatrix(); mesh.name = 'izogibalisca'; ctx.root.add(mesh);
-  }
-
   function poti(ctx, tex) {
     const A = World.api, { box, RB } = A, T = A.T, gH = ctx.out.groundH, scen = ctx.scen, FADE = 20, U = 2.5;
     const solid = new RB(true, false), fading = new RB(true, true);
@@ -355,6 +338,6 @@
     bldOmit: (x, z) => Math.hypot(x - DX - CX, z - DZ - CZ) < 58,   // (the castle's own and the chapel below the gate: castle() and okolica() draw them)
     keepOut,
     tileR2: 400,   // (the coarse terrain out to the village below the castle: its houses stand 225–370 m from the road)
-    extra: (ctx) => { castle(ctx); okolica(ctx); poti(ctx, tex); izogibalisca(ctx, tex); if (World.ext.krasnahorkaDan) World.ext.krasnahorkaDan(ctx); },   // (the race day: js/world-krasnahorka-dan.js)
+    extra: (ctx) => { castle(ctx); okolica(ctx); poti(ctx, tex); if (World.ext.krasnahorkaDan) World.ext.krasnahorkaDan(ctx); },   // (the race day: js/world-krasnahorka-dan.js)
   });
 })();

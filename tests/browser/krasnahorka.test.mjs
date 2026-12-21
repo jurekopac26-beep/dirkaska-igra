@@ -1,7 +1,6 @@
 // Krásna Hôrka, Slovaška: the ground under the castle (js/world-krasnahorka.js, style.pads, laid by js/world-gore.js):
 // 1. level at the heights the castle is built on: the terrain model has the castle itself in it, a hill up to 18 m too high that buried its walls
 // 2. the road and the ground beside it up to the barrier untouched by the pads
-// 3. the passing places of the temporary switch ?izog= not drawn without it
 //   node tests/browser/krasnahorka.test.mjs
 import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
 
@@ -19,12 +18,10 @@ try {
       return +off.toFixed(2);
     });
     let up = -1e9; for (let i = T.idx(T.finishS - 200); i < T.N; i++) for (let d = -T.w; d <= T.w; d += T.w / 4) up = Math.max(up, W.groundH(T.px[i] + T.nx[i] * d, T.pz[i] + T.nz[i] * d) - T.hy[i]);
-    let izog = 0; W.root.traverse(o => { if (o.name === 'izogibalisca') izog++; });
-    return { pads, up: +up.toFixed(2), izog };
+    return { pads, up: +up.toFixed(2) };
   });
   T.check('the ground under the castle is level at its three heights (within 2 m where the plots meet)', r.pads.every(v => v < 2), `off by up to ${r.pads.join(', ')} m`);
   T.check('the ground stays under the road by the castle', r.up < 0.05, `highest ${r.up} m over it`);
-  T.check('no passing places without the switch', r.izog === 0, `${r.izog} meshes`);
   T.check('no errors on the page', !errors.length, errors.slice(0, 3).join(' | '));
 } finally { await browser.close(); await srv.close(); }
 T.done();
