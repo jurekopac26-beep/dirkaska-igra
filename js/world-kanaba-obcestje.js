@@ -132,10 +132,11 @@
         for (let f = 0; f < 4; f++) { const a = B[f], b = B[(f + 1) % 4]; scen.get(tx, tz).quadO(a, b, top, top, tc, [tx, g + H * 0.3, tz]); } st.tufts++; } }
   }
 
-  /* ---- the place sign at the village's lower end (OSM n3959532495, traffic_sign=city_limit, name=Kanaba, mapped on the road's middle line): for the
-     traffic up from Kisoro, on its left (they drive on the left), so the race passes its grey back. Its face: the Uganda Traffic Signs Manual's
-     G22.1, a white plate 3.1 : 1 with a black edge and black letters. Not in the sources, so assumed: which way it faces (from where the village
-     lies), the plate's size, its two steel posts, its place across the road (the corner signs' line, clear of the rail) ---- */
+  /* ---- the place sign at the village's lower end (OSM n3959532495, traffic_sign=city_limit, name=Kanaba, mapped on the road's middle line): on the
+     race's right, its face to the race (the user's choice, 21. 12. 2026; on the real road, where they drive on the left, it more likely faces the
+     traffic up from Kisoro: the village lies before it). Its face: the Uganda Traffic Signs Manual's G22.1, a white plate 3.1 : 1 with a black edge
+     and black letters. Not in the sources, so assumed: the plate's size, its two steel posts, its place across the road (the corner signs' line,
+     clear of the rail) ---- */
   const SIGN = { x: -1584.5, z: -902.6, w: 1.55, h: 0.5, up: 1.75 };
   const S_WHITE = [0.9, 0.9, 0.88], S_INK = [0.07, 0.07, 0.07], S_STEEL = [0.5, 0.51, 0.52];
   // the letters' strokes on a 4 x 6 grid: [u0, v0, u1, v1] from a letter's lower left corner
@@ -143,7 +144,7 @@
     B: [[0, 0, 0, 6], [0, 6, 3, 6], [0, 3.2, 3, 3.2], [0, 0, 3.2, 0], [3.2, 3.2, 3.2, 6], [3.6, 0, 3.6, 3.2]] };
   function signAt() {
     const n = near(SIGN.x, SIGN.z); if (!n) return null; const o = bar(n.i, 1) + SIGN_LINE, p = at(n.s, o, 0);
-    return { x: p[0], z: p[2], fx: T.tx[n.i], fz: T.tz[n.i], s: n.s, o };
+    return { x: p[0], z: p[2], fx: -T.tx[n.i], fz: -T.tz[n.i], s: n.s, o };
   }
   function laySign(scen, st) {
     const p = signAt(); if (!p) return; const { x, z, fx, fz } = p, g = scen.get(x, z), rx = fz, rz = -fx;   // (r: to the right of someone facing the plate)
