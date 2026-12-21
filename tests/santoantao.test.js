@@ -159,7 +159,7 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
 {
   const ctx = { navigator: { language: 'en' }, localStorage: { getItem() { return null; }, setItem() {} }, document: { documentElement: {}, querySelectorAll() { return []; }, addEventListener() {} } };
   ctx.window = ctx; vm.createContext(ctx);
-  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js', 'lang.js'), 'utf8'), ctx);
+  vm.runInContext(require('./lib/lang-vir.js')(), ctx);
   ctx.Lang.set('en');
   const en = T.names.map(q => ctx.Lang.place(q.n));
   check('names: the HUD\'s places in English (Delgadim · 652 m, Top of the Ridge · 710 m, Hairpin 1 · 680 m, the rock wall, the bare rock and the crest, Ribeira Grande · 343 m)', en[0] === 'Delgadim · 652 m' && en.includes('Top of the Ridge · 710 m') &&
