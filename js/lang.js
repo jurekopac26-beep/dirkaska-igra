@@ -153,6 +153,11 @@
     'Čez črto: zaviraj prej.': 'Over the line: brake sooner.', 'Ustavil si se {0} m pred črto, preveč.': 'You stopped {0} m before the line, too far.', 'Mimo okvirja: ustavi se v njem.': 'Outside the box: stop inside it.',
     'Čez sredino ceste: ostani v svojem pasu.': 'Over the centre line: keep to your lane.', 'Avto ni poravnan s cesto.': 'The car is not lined up with the road.', 'Napačna smer: otok mora biti na levi.': 'Wrong way: keep the island on your left.',
     'Čez rdečo tablo: zaviraj takoj.': 'Past the red board: brake at once.',
+    // the sheets CIRCUIT and OPEN ROADS (js/menu.js v25: the cards, the car picker)
+    'Kariera · {0} % · nadaljuj': 'Career · {0} % · continue', 'Nazaj na zemljevid kariere': 'Back to the career map', '{0} pokalov · {1} prog': '{0} cups · {1} tracks', '{0}/{1} pokalov': '{0}/{1} cups',
+    'mešano vreme': 'mixed weather', '1 avto': '1 car', 'izberi 2 avta': 'pick 2 cars', 'izberi 4 avte': 'pick 4 cars', 'NADALJUJ': 'CONTINUE', 'ZNOVA': 'AGAIN', 'ZAKLENJENO': 'LOCKED', 'še {0} ★': '{0} ★ to go',
+    'po ŠOLI · 1. stopnja': 'after SCHOOL · stage 1', 'po ŠOLI · 1. in 2. stopnja': 'after SCHOOL · stages 1 and 2', 'Izberi avte': 'Choose cars', 'Izberi 1 avto': 'Choose 1 car', 'Izberi 2 avta': 'Choose 2 cars', 'Izberi 4 avte': 'Choose 4 cars',
+    'Vozil boš en avto.': 'You will drive one car.', 'Dirke voziš po vrsti z izbranimi avti.': 'You drive the races in turn with the chosen cars.',
     // Prvič na cesti (the first start: the controls, the test drive, the first race, what comes next)
     'Prvič na cesti': 'First time on the road', 'Izberi upravljanje in ga preizkusi na kratki vožnji po progi Štajerska, Avstrija. Pozneje ga lahko spremeniš v Nastavitvah.': 'Choose your controls and try them on a short drive at Styria, Austria. You can change them later in the Settings.',
     'Levi palec: levo in desno. Desni: plin in zavora.': 'Left thumb: left and right. Right thumb: throttle and brake.', 'Volan na zaslonu spodaj levo, plin in zavora desno.': 'A wheel on the screen bottom left, throttle and brake on the right.',

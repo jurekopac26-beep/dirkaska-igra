@@ -1750,11 +1750,12 @@
   const KV_AVTI = ['muscle', 'kaze', 'pico', 'rally', 'sokol', 'vortex', 'jastreb', 'lev', 'ev', 'miska', 'blisk', 'zmaj'];
   const KV_POOL = [0, 1, 2, 3].flatMap(j => ['sportni', 'dirkalni', 'super', 'reli', 'klasika', 'mali', 'elektricni', 'teren', 'posebni', 'tovornjaki']
     .map(k => KCLS_AVTI[k][j]).filter(Boolean));   // (all 33 pictures, the classes interleaved, the racing ones first: 19. 12., the user)
-  const kvKm = (x) => (Math.round(x * 100) / 100).toFixed(2).replace(/\.?0+$/, '').replace('.', ',');
-  function kvVr(e) {   // (the weather in Slovenian, as the mock-up)
+  // (v25's words: Slovenian as the mock-up, in the English game by js/lang.js' dictionary)
+  const tr = (t, ...a) => Lang.tr(t, ...a), kvKm = (x) => Lang.dec((Math.round(x * 100) / 100).toFixed(2).replace(/\.?0+$/, ''));
+  function kvVr(e) {
     const v = [...new Set(e.dirke.map(d => d.vreme).filter(Boolean))];
-    if (v.length === 1) return '<span class="kv-wx">' + wxIcon(v[0] === 'dez' ? 'rain' : 'dry') + (v[0] === 'dez' ? 'Dež' : 'Suho') + '</span>';
-    return '<span class="kv-wx">' + ['dry', 'change', 'rain'].map(wxIcon).join('') + 'mešano vreme</span>';
+    if (v.length === 1) return '<span class="kv-wx">' + wxIcon(v[0] === 'dez' ? 'rain' : 'dry') + tr(v[0] === 'dez' ? 'Dež' : 'Suho') + '</span>';
+    return '<span class="kv-wx">' + ['dry', 'change', 'rain'].map(wxIcon).join('') + tr('mešano vreme') + '</span>';
   }
   // (19. 12., the user: a cup's stars are drawn too, won gold, the rest grey; World's 20 in two rows of 10)
   const kvSt = (z, m) => '<span class="kv-st' + (m > 3 ? ' m' + (m > 10 ? ' m2' : '') : '') + '">' + Array.from({ length: m }, (_, i) => '<i' + (i < z ? ' class="on"' : '') + '>★</i>').join('') + '</span>';
@@ -1766,11 +1767,11 @@
     // (19. 12., the user: option 1 for every card, maketa c1/r1: dark left with flags and a car, the corner fading in on the right, cars per event in a pill)
     const ct = e.tracks.map(trackById).find(hasCorner), bg = ct ? 'assets/maps/corner-' + ct.id + '.webp' : art;
     const car = L ? (KVA.get(L) || KVA.set(L, kvAvti(L)).get(L))[i] : '', cimg = car ? '<span class="kv-cars"><span class="kcar kv-own"><img src="' + KV + 'avti/' + car + '.webp" alt="" loading="lazy"></span></span>' : '';   // (19. 12.: every card its own car, kvAvti)
-    const nav = cup ? 4 : tt ? 1 : 2, avt = '<span class="kv-avt">' + (nav === 1 ? '1 avto' : nav === 2 ? 'izberi 2 avta' : 'izberi 4 avte') + '</span>';
+    const nav = cup ? 4 : tt ? 1 : 2, avt = '<span class="kv-avt">' + tr(nav === 1 ? '1 avto' : nav === 2 ? 'izberi 2 avta' : 'izberi 4 avte') + '</span>';
     const nm = cup ? esc(kkNm(e)) : esc(t.name) + (t.country ? ', ' + esc(t.country) : '');
     const lap = cup ? e.dirke.length + KVI.races : (tt ? 1 : d0.laps) + KVI.lap;
-    const lab = g.tip === 'nadaljuj' ? 'NADALJUJ' : g.tip === 'znova' ? 'ZNOVA' : 'START';
-    const btn = lk ? '<i class="kv-bigl">' + KVI.lock + '</i><div class="kv-go need" aria-disabled="true">' + KVI.lock + (e.odklep ? e.odklep.done + '/' + e.odklep.of + ' pokalov' : cup ? 'po ŠOLI · ' + (kkKat === 'cesta' ? '1. in 2. stopnja' : '1. stopnja') : e.zs || e.prag ? 'še ' + ((m) => e.zs ? m : Math.max(1, m))(Math.max(0, (e.prag | 0) - (((kkV() || {}).zvezdice || {}).done | 0))) + ' ★' : 'ZAKLENJENO') + '</div>'
+    const lab = g.tip === 'nadaljuj' ? tr('NADALJUJ') : g.tip === 'znova' ? tr('ZNOVA') : 'START';
+    const btn = lk ? '<i class="kv-bigl">' + KVI.lock + '</i><div class="kv-go need" aria-disabled="true">' + KVI.lock + (e.odklep ? tr('{0}/{1} pokalov', e.odklep.done, e.odklep.of) : cup ? tr(kkKat === 'cesta' ? 'po ŠOLI · 1. in 2. stopnja' : 'po ŠOLI · 1. stopnja') : e.zs || e.prag ? tr('še {0} ★', ((m) => e.zs ? m : Math.max(1, m))(Math.max(0, (e.prag | 0) - (((kkV() || {}).zvezdice || {}).done | 0)))) : tr('ZAKLENJENO')) + '</div>'
       : '<button class="kv-go" data-act="kkgo:' + esc(e.id) + '">' + (cup ? KVI.cup : tt ? KVI.stop : KVI.go) + lab + ' <span class="dt">·</span> <span class="km">' + kvKm(e.km) + ' km</span></button>';
     return '<div class="kv-card n1 ' + (cup ? 'cup' : tt ? 'tt' : 'tr') + (lk ? ' lkd' : '') + (e.id === 'k-world' || e.id === 'o-world' ? ' world' : '') + (/^o-(oceania|africa)$/.test(e.id) ? ' hi' : '') + (cup || kkKat !== 'cesta' ? ' rw' : '') + '" data-id="' + esc(e.id) + '">' +
       '<i class="kv-art" style="background-image:url(' + bg + ')"></i><i class="kv-fade"></i>' + cimg +
@@ -1784,10 +1785,10 @@
     const nx = k.dogodki.find(e => e.stanje !== 'zaklenjen' && (e.zvezdice | 0) < e.max);
     const act = !pc ? 'kktest' : zap ? 'kksola' : nx ? 'kkgo:' + esc(nx.id) : 'kkatlas';   // (18. 12., the user: at 0 % the TEST career ~30 %, above it the next event)
     const o = kkKat === 'cesta';
-    return '<div class="kv-hero"><img class="kv-3d" src="' + KV + (o ? 'openroads' : 'circuit') + '-3d.webp" alt=""><div class="kv-bar"><button class="kv-back" data-act="kkatlas" aria-label="Nazaj na zemljevid kariere">' + KVI.back + '</button>' +
-      '<button class="kv-kar" data-act="' + act + '">Kariera · ' + pc + ' % · nadaljuj</button>' + moneyPill() + '</div></div>' +
-      '<div class="kv-eh"><i class="kv-ei">' + (o ? KVI.eo : KVI.ei) + '</i><span class="kv-et"><b class="kv-en">' + (o ? 'OPEN ROADS' : 'CIRCUIT') + '</b><small class="kv-es">' + k.pokali + ' pokalov · ' + k.proge + ' prog</small></span>' +
-      '<span class="kv-est">★ <b>' + done + '/' + max + '</b></span><button class="kv-x" data-act="close-sheet" aria-label="Zapri">×</button></div>';
+    return '<div class="kv-hero"><img class="kv-3d" src="' + KV + (o ? 'openroads' : 'circuit') + '-3d.webp" alt=""><div class="kv-bar"><button class="kv-back" data-act="kkatlas" aria-label="' + tr('Nazaj na zemljevid kariere') + '">' + KVI.back + '</button>' +
+      '<button class="kv-kar" data-act="' + act + '">' + tr('Kariera · {0} % · nadaljuj', pc) + '</button>' + moneyPill() + '</div></div>' +
+      '<div class="kv-eh"><i class="kv-ei">' + (o ? KVI.eo : KVI.ei) + '</i><span class="kv-et"><b class="kv-en">' + (o ? 'OPEN ROADS' : 'CIRCUIT') + '</b><small class="kv-es">' + tr('{0} pokalov · {1} prog', k.pokali, k.proge) + '</small></span>' +
+      '<span class="kv-est">★ <b>' + done + '/' + max + '</b></span><button class="kv-x" data-act="close-sheet" aria-label="' + tr('Zapri') + '">×</button></div>';
   }
   function krogSheet() {
     const k0 = kkV(); if (!k0) return '';
@@ -1821,11 +1822,11 @@
   }
   function kAvSheet() {
     if (!kAv) return '';
-    const n = kAv.n, S0 = kAv.sel, w = n === 1 ? '1 avto' : n === 2 ? '2 avta' : '4 avte';
-    return '<div class="sheet-bg" data-act="kav-x"><div class="sheet kav" role="dialog" aria-label="Izberi avte"><h2>Izberi ' + w + '</h2>' +
-      '<p class="kav-n">' + (n === 1 ? 'Vozil boš en avto.' : 'Dirke vozi&scaron; po vrsti z izbranimi avti.') + ' <b>' + S0.length + ' / ' + n + '</b></p><div class="kav-list">' +
+    const n = kAv.n, S0 = kAv.sel, w = tr(n === 1 ? 'Izberi 1 avto' : n === 2 ? 'Izberi 2 avta' : 'Izberi 4 avte');
+    return '<div class="sheet-bg" data-act="kav-x"><div class="sheet kav" role="dialog" aria-label="' + tr('Izberi avte') + '"><h2>' + w + '</h2>' +
+      '<p class="kav-n">' + tr(n === 1 ? 'Vozil boš en avto.' : 'Dirke voziš po vrsti z izbranimi avti.') + ' <b>' + S0.length + ' / ' + n + '</b></p><div class="kav-list">' +
       kAvL(kAv.cat).map(c => { const i = S0.indexOf(c.id); return '<button class="kav-c' + (i >= 0 ? ' on' : '') + '" data-act="kav-t:' + esc(c.id) + '">' + (KV_SLIKE.has(c.id) ? '<img src="assets/menu/kariera/avti/' + esc(c.id) + '.webp" alt="" loading="lazy">' : '') + '<span>' + esc(c.name) + '</span>' + (i >= 0 ? '<b>' + (i + 1) + '</b>' : '') + '</button>'; }).join('') +
-      '</div><div class="row"><button data-act="kav-x">Nazaj</button><button class="go" data-act="kav-go"' + (S0.length ? '' : ' disabled') + '>START</button></div></div></div>';
+      '</div><div class="row"><button data-act="kav-x">' + tr('Nazaj') + '</button><button class="go" data-act="kav-go"' + (S0.length ? '' : ' disabled') + '>START</button></div></div></div>';
   }
   function creditsSheet() {   // where the menu's pictures of the Earth and its land come from, as their licences ask
     return '<div class="sheet-bg" data-act="close-sheet"><div class="sheet credits" role="dialog" aria-label="Credits"><h2>Credits</h2><dl>' +
