@@ -75,10 +75,42 @@
     const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
   }
 
+  /* ---- the two car parks (def.pulls; OpenStreetMap: a surface car park of ~58 x 16 m along the road at s ~4414, a small one at the end of
+     the short access road at s ~3030): a worn, stony surface laid on the builder's level plots, a way in (from the
+     access roads, def.stranske: the small one's from the end of its own, the bigger one's by the map's short link from the one at s ~4368), a few cars in light paint, parked square to the road. [half the length, half the width, the
+     cars' places along it, the way in: from, to along it, from, to across it, or the link's points x, z]. The surface's material is not in the source ---- */
+  const PARKS = [[20, 7, [-13, -7.5, 4.5, 10], [2358.3, 991.2, 2371.2, 979.5, 2380.6, 965.6]], [6, 5.5, [-2.6, 2.4], [-11, -6, -6.5, -2.5]]], PARK_C = [0.47, 0.44, 0.41];
+  const PARK_CARS = [[0.92, 0.92, 0.9], [0.62, 0.74, 0.86], [0.82, 0.8, 0.7], [0.74, 0.76, 0.78]];   // (light paint only)
+  function carParks(scen, pulls, st) {
+    const R = rng(LOOK.seed + 1201), G = caGround;
+    pulls.forEach((p, q) => {
+      const [hl, hw, cars, way] = PARKS[q] || PARKS[1], hd = T.hd[p.i], c = Math.cos(hd), s = Math.sin(hd), i = p.i;
+      const sd = (p.x - T.px[i]) * T.nx[i] + (p.z - T.pz[i]) * T.nz[i] > 0 ? 1 : -1, nx = -s * sd, nz = c * sd;   // (nx, nz: away from the road)
+      const at = (u, v) => [p.x + c * u + nx * v, p.z + s * u + nz * v];
+      const cell = (u, v, w) => {   // a piece w x w m of the surface, on the ground, never over the road
+        const P4 = [[u, v], [u + w, v], [u + w, v + w], [u, v + w]].map(([a, b]) => at(a, b)); if (P4.some(([x, z]) => vrNear(x, z).dd < 0.3)) return;
+        const V = P4.map(([x, z]) => [x, G(x, z) + 0.06, z]), m = at(u + w / 2, v + w / 2), k = 0.94 + R() * 0.12;
+        scen.get(m[0], m[1]).quadO(V[0], V[1], V[2], V[3], PARK_C.map(a => a * k), [m[0], V[0][1] - 5, m[1]]); st.parkCells++;
+      };
+      for (let u = -hl; u < hl - 0.01; u += 2) for (let v = -hw; v < hw - 0.01; v += 2) cell(u, v, 2);
+      if (way.length < 6) for (let u = way[0]; u < way[1]; u += 1) for (let v = way[2]; v < way[3]; v += 1) cell(u, v, 1);
+      else for (let a = 0; a + 3 < way.length; a += 2) {   // (4 m wide, laid in pieces ~1.5 m long)
+        const x0 = way[a], z0 = way[a + 1], dx = way[a + 2] - x0, dz = way[a + 3] - z0, l = Math.hypot(dx, dz), m = Math.ceil(l / 1.5), ex = -dz / l, ez = dx / l;
+        const pt = (k, o) => { const x = x0 + dx * k / m + ex * o, z = z0 + dz * k / m + ez * o; return [x, G(x, z) + 0.05, z]; };
+        for (let k = 0; k < m; k++) for (const o of [-2, 0]) { const A = pt(k, o), B = pt(k + 1, o), D = pt(k + 1, o + 2), E = pt(k, o + 2), h = 0.94 + R() * 0.12;
+          if ([A, B, D, E].some(v => vrNear(v[0], v[2]).dd < 0.3)) continue;
+          scen.get(A[0], A[2]).quadO(A, B, D, E, PARK_C.map(v => v * h), [A[0], A[1] - 5, A[2]]); st.parkCells++; }
+      }
+      cars.forEach((u, k) => { const [x, z] = at(u, 1.5 + R() * 0.6); if (vrNear(x, z).dd < 3) return;
+        parkedCar(scen.get(x, z), x, G(x, z) + 0.07, z, hd + Math.PI / 2 * (R() < 0.5 ? 1 : -1), PARK_CARS[(k + q * 2) % PARK_CARS.length], [1, 3, 0, 5][(k + q) % 4]); st.parkCars++; });
+      st.parks++;
+    });
+  }
+
   /* ---- the viewpoint and the cane, after the rest of the road is built ---- */
-  LOOK.extra = function ({ scen, root, out, P, excluded, matV, CR }) {
+  LOOK.extra = function ({ scen, root, out, P, excluded, matV, CR, pulls }) {
     const G = (x, z) => caGround(x, z), dens = Math.min(1, LOD.dens != null ? LOD.dens : 1);
-    const st = { views: 0, cane: 0, churches: 0 }, basalt = [0.3, 0.29, 0.28], basaltT = [0.38, 0.36, 0.34];
+    const st = { views: 0, cane: 0, churches: 0, parks: 0, parkCars: 0, parkCells: 0 }, basalt = [0.3, 0.29, 0.28], basaltT = [0.38, 0.36, 0.34];
     for (const [what, x, z, hd, sd, i, bl, bw] of marks) {
       const g = scen.get(x, z), c = Math.cos(hd), s = Math.sin(hd), nx = -s * sd, nz = c * sd;   // (nx, nz: the way from the road out to it)
       if (what === 'view') {   // the viewpoint: a paved lay-by beside the road, a low parapet of dark basalt blocks on its outer edge
@@ -117,6 +149,7 @@
       }
       tc.addTo(root, true);
     }
+    carParks(scen, pulls, st);
     st.dan = danLevel(); if (st.dan) raceDay(scen, out, CR, excluded, st.dan, st);
     farLod(root, out, st);
     out.chamarel = st;   // (what was built: the tests)
