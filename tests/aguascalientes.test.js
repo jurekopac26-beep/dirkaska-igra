@@ -136,6 +136,7 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
   check('scenery: the public roads and the pond outside (OSM) 200-330 m from the road, on the world\'s ground, no hall on them; the pond in its hollow; the real hall first and the largest',
     (sk.ceste || []).length >= 4 && pond.length >= 8 && Math.min(...od) >= 200 && Math.max(...od) <= 330 && !clash && pondY < -8 && pondY > -14 && ind.every((v, k) => k % 6 !== 2 || k === 2 || v < ind[2]),
     `${(sk.ceste || []).length} roads, ${Math.min(...od).toFixed(0)}-${Math.max(...od).toFixed(0)} m, ${clash} halls on them, the pond at ${pondY} m, the largest hall ${ind[2]} m`);
+  check('scenery: the national road (white lines on it, agCrte): its two carriageways are the two ways of 3.75 m half-width', (sk.ceste || []).filter(([hw]) => hw === 3.75).length === 2);
   const words = JSON.stringify([def.name, def.desc, def.en, def.names, def.stands.map(s => s[7])]);
   check('names: only places and plain descriptions (no name of the circuit, its races, sponsors or the airport)', !/autódromo|autodromo|racing circuit|raceway|formula|grand prix|\bgp\b|nascar|speedway|aeropuerto|airport|jes[uú]s ter[aá]n/i.test(words));
 }

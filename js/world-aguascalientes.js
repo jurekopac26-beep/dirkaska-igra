@@ -214,7 +214,7 @@
       }
       exclPush(mx, mz, 9); CR.exclAdd(mx, mz, 7);
     }
-    agHalls(K); agRibnik(K);
+    agHalls(K); agRibnik(K); agCrte(K);
     if (World.ext.aguascalientesDan) World.ext.aguascalientesDan(K);   // (the race day: js/world-aguascalientes-dan.js)
   }
   // the industrial estates north and east of the circuit (def.sk.ind, tools/aguascalientes/build.py: OSM's landuse=industrial where ESA
@@ -226,6 +226,27 @@
     const A = sk.svc || [], out = (sk.ceste || []).map(([hw, p]) => ({ p, hw, k: 0.86 }));
     for (let k = 0; k < A.length; k += 1 + 2 * A[k]) out.push({ p: A.slice(k + 1, k + 1 + 2 * A[k]), hw: 3, k: 0.8 });
     return out;
+  }
+  // the national road's white lines (the user's choice, 21 December; OSM has no markings): both edges and a dashed line between the two lanes
+  // of each carriageway (the 3.75 m half-width ones), 4 m pieces on the ground, left out across the other roads; their own mesh (one draw
+  // call), pulled in front of the asphalt, which has a polygon offset of its own (merged into the scenery they broke up from ~60 m on)
+  function agCrte(K) {
+    const { root, nrGround } = K, R = agCeste(K.def.sk || {}), W = [0.9, 0.9, 0.87], g = new GB();
+    for (const r of R) if (r.hw === 3.75) {
+      const p = r.p, across = (x, z) => R.some((q) => q !== r && q.p.some((v, i) => { if (i % 2 || i + 3 >= q.p.length) return false; const ax = q.p[i], az = q.p[i + 1], ex = q.p[i + 2] - ax, ez = q.p[i + 3] - az, t = Math.max(0, Math.min(1, ((x - ax) * ex + (z - az) * ez) / (ex * ex + ez * ez || 1))); return Math.hypot(ax + ex * t - x, az + ez * t - z) < q.hw + 0.5; }));
+      let s0 = 0;
+      for (let i = 0; i + 3 < p.length; i += 2) {
+        const dx = p[i + 2] - p[i], dz = p[i + 3] - p[i + 1], L = Math.hypot(dx, dz) || 1, ux = dx / L, uz = dz / L;
+        const P = (d, o) => { const x = p[i] + ux * d - uz * o, z = p[i + 1] + uz * d + ux * o; return [x, nrGround(x, z) + 0.09, z]; };
+        const bar = (a, b, o) => { const M = P((a + b) / 2, o); if (across(M[0], M[2])) return; g.quadO(P(a, o - 0.1), P(b, o - 0.1), P(b, o + 0.1), P(a, o + 0.1), W, [M[0], M[1] - 5, M[2]]); };
+        for (let d = 0; d < L; d += 4) { bar(d, Math.min(L, d + 4), -3.4); bar(d, Math.min(L, d + 4), 3.4); }
+        for (let d = (12 - s0 % 12) % 12; d < L; d += 12) bar(d, Math.min(L, d + 5), 0);   // (5 m on, 7 m off, carried on over the bends)
+        s0 += L;
+      }
+    }
+    if (g.empty) return;
+    const m = new THREE.Mesh(g.geometry(), new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -6 }));
+    m.receiveShadow = true; root.add(m);
   }
   // the pond outside Turn 2 (OSM natural=water): a flat sheet of silty water merged into the scenery; the ground rises through it at the shore
   function agRibnik(K) {
