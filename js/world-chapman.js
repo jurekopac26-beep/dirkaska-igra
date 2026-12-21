@@ -387,8 +387,10 @@
         if (isRuin(b)) { CR.block(b.x, b.z, b.L + 1, b.W + 1, b.ang); continue; }   // (East Fort's ruins: walls without a roof, below)
         const g = scen.get(b.x, b.z), c = Math.cos(b.ang), s = Math.sin(b.ang); let lo = 1e9, hi = -1e9;
         for (const [u, v] of [[-b.L / 2, -b.W / 2], [b.L / 2, -b.W / 2], [b.L / 2, b.W / 2], [-b.L / 2, b.W / 2], [0, 0]]) { const y = chGround(b.x + c * u - s * v, b.z + s * u + c * v); lo = Math.min(lo, y); hi = Math.max(hi, y); }
-        if (isWc(b)) { box(g, b.x, lo - 0.3, b.z, b.L, hi - lo + 2.9, b.W, b.ang, [0.72, 0.64, 0.52], null, true); box(g, b.x, hi + 2.6, b.z, b.L + 0.5, 0.18, b.W + 0.5, b.ang, [0.4, 0.4, 0.4], [0.5, 0.49, 0.46], true);   // a public toilet: a small plain block under a flat roof, a door at each end
-          for (const u of [-0.3, 0.3]) box(g, b.x + c * b.L * u, hi, b.z + s * b.L * u, 0.9, 2.0, b.W + 0.08, b.ang, [0.3, 0.36, 0.3], null, true); }
+        if (isWc(b)) {   // a public toilet: a small plain block under a flat roof, a door at each end, dug into the slope; under its floor a stone footing
+          const fy = Math.min(chGround(b.x, b.z), lo + 1.6), bx = (y, L, h, W, col, top) => box(g, b.x, y, b.z, L, h, W, b.ang, col, top || null, true);
+          bx(lo - 0.3, b.L + 0.3, fy - lo + 0.3, b.W + 0.3, [0.5, 0.48, 0.44]); bx(fy, b.L, 2.5, b.W, [0.72, 0.64, 0.52]); bx(fy + 2.5, b.L + 0.5, 0.18, b.W + 0.5, [0.4, 0.4, 0.4], [0.5, 0.49, 0.46]);
+          for (const u of [-0.3, 0.3]) box(g, b.x + c * b.L * u, fy, b.z + s * b.L * u, 0.9, 2.0, b.W + 0.08, b.ang, [0.3, 0.36, 0.3], null, true); }
         else if (b.kind === 3) { const mc = vary([0.8, 0.78, 0.74], RB, 0.1); box(g, b.x, lo - 0.3, b.z, b.L, hi - lo + 2.8, b.W, b.ang, mc, null, true); }
         else { const fl = b.hgt > 6.5 || b.L * b.W > 260 ? 2 : 1;
           vrHouse(g, fac.get(b.x, b.z), b.x, lo, hi, b.z, b.ang, b.L, b.W, fl, { wall: walls[Math.floor(RB() * walls.length)], wood: woods[Math.floor(RB() * 2)], roof: vary(roofs[Math.floor(RB() * roofs.length)], RB, 0.1) }); }
