@@ -7,7 +7,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
-| Llogara kot v resnici: tri stranske poti, znak stop, bori, ukrivljeni od vetra (naročilo koordinacije 21. 12.) | jure.kopac26 | `dodelava/llogara-resnica` | še brez PR (h-03, h-04) | narejeno 21. 12., povezani testi zeleni; ne posega v podaljšavo #1539. PR čaka odločitev, slike v `docs/slike/llogara-obcestje/` |
+| Llogara kot v resnici: tri stranske poti, znak stop, bori, ukrivljeni od vetra (naročilo koordinacije 21. 12.) | jure.kopac26 | `dodelava/llogara-resnica` | #1860 | osnutek; narejeno 21. 12., povezani testi zeleni; ne posega v podaljšavo #1539. Čaka golden in odločitev o nagibu borov, slike v `docs/slike/llogara-obcestje/` |
 | Popravek rdečega `main`: kit.test.js (medved), odsevnika iz `avti-realizem.js` (#1618) v četrtinah | biketraveler | `popravek-main-kit-medved` | #1795 | Ready 21. 12.: odsevnika na `bumperR`, kit in povezani zeleni |
 | Popravek `main`: zvok v dirki (telefon Android: brez zvoka na vseh progah, v garaži zvok dela; Koordinacija 20. 12.) | biketraveler | `popravek/zvok-main` | #1793 | osnutek 20. 12.: samozagon konteksta med dirko + utrditev odklepa; povezani 12/12, sound, zvok-dirka, menu-zvok zeleni |
 | Ngorongoro: optimizacija ngFar, prelet proge | biketraveler | `dodelava/ngorongoro` | #1245 | v delu 15. 12. (biketraveler): spoj svežega `main`, rdeči testi, nato Ready |
