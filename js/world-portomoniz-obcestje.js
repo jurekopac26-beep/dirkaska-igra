@@ -54,8 +54,9 @@
   // barrier is nearer the road, just past it. LAMPS (the user's choice): 0 none, 1 the built-up stretches only, 2 the whole road
   const LAMPS = 1, LIT = [[640, 760], [3514, 4040]], LAMP_GAP = 30, LAMP_FAR = 11.5;   // (metres after the start; no lamp where both barriers are farther out)
   // the power line (power=minor_line, cables=3, w1583398646): one span between two poles (n14407432834; n14407432830, material=steel), high over
-  // the hairpins; both poles moved past the road's barrier, up the slope (on the map they stand by the road's edge)
-  const POWER = [[360.7, -403.2, 0], [220.0, -520.5, 1]];
+  // the hairpins; both poles moved past the road's barrier, up the slope (on the map they stand by the road's edge). [x, z, steel, height]: the
+  // upper one taller and the wires taut, as they drop 84 m to the lower one: over the asphalt by the upper pole at least 6 m
+  const POWER = [[360.7, -403.2, 0, 15], [220.0, -520.5, 1, 10.5]];
   // two planted beds by the finish (landuse=flowerbed, w1503606678, w1503606677), a wall (barrier=wall, w1229147479), the tap (n12520720172)
   const BEDS2 = [[1019.2, -814.6, 1023.2, -816.4, 1026.2, -819, 1024.8, -812.8, 1024.8, -810.4, 1018.8, -810.6],
     [1058.6, -825.9, 1066.4, -819.9, 1068.2, -816.4, 1065.7, -816, 1063.8, -817, 1061.7, -822.1]];
@@ -91,7 +92,7 @@
       if (n && Math.abs(n.lat) < bar(n.i, n.sd) + 0.3) continue;   // (in a hairpin: another leg's room)
       L.push([x, z, sd, i]); } return L; };
   // the poles' places: on the road's left, the slope above it
-  const poleSpots = () => POWER.map(([x, z, steel]) => { const n = near(x, z); if (!n) return [x, z, steel]; const d = -(bar(n.i, -1) + 0.9) - n.lat; return [x + T.nx[n.i] * d, z + T.nz[n.i] * d, steel]; });
+  const poleSpots = () => POWER.map(([x, z, steel, h]) => { const n = near(x, z); if (!n) return [x, z, steel, h]; const d = -(bar(n.i, -1) + 0.9) - n.lat; return [x + T.nx[n.i] * d, z + T.nz[n.i] * d, steel, h]; });
 
   /* ---- before the terrain: the shared builder's and the road's own trees, houses and verges kept off the furniture's places ---- */
   const basePre = LK.pre;
@@ -179,11 +180,11 @@
       st.lamps++; }
     // the power line: the wooden and the steel pole, a cross-arm square to the wires, the three wires hanging between them
     { const P = poleSpots(), dx = P[1][0] - P[0][0], dz = P[1][1] - P[0][1], L = Math.hypot(dx, dz), ux = dx / L, uz = dz / L, rot = Math.atan2(uz, ux) + Math.PI / 2, H = [];
-      for (const [x, z, steel] of P) { const g = scen.get(x, z), y = caGround(x, z), h = 10.5, c = steel ? galv : pine;
+      for (const [x, z, steel, h] of P) { const g = scen.get(x, z), y = caGround(x, z), c = steel ? galv : pine;
         cyl(g, x, y - 0.6, z, 0.17, h + 0.6, 6, c, c, 0.11); box(g, x, y + h - 0.5, z, 1.9, 0.12, 0.12, rot, c);
         for (const o of [-0.85, 0, 0.85]) cyl(g, x - uz * o, y + h - (o ? 0.38 : 0), z + ux * o, 0.06, 0.22, 5, [0.62, 0.55, 0.48], null);
         H.push(y + h); st.poles++; }
-      const SEG = 14, SAG = L * 0.022;
+      const SEG = 14, SAG = L * 0.012;
       for (const o of [-0.85, 0, 0.85]) { const p = (f) => [P[0][0] + dx * f - uz * o, H[0] + (H[1] - H[0]) * f - SAG * 4 * f * (1 - f) + (o ? -0.16 : 0.22), P[0][1] + dz * f + ux * o];
         for (let k = 0; k < SEG; k++) { const a = p(k / SEG), b = p((k + 1) / SEG); ouRod(scen.get((a[0] + b[0]) / 2, (a[2] + b[2]) / 2), a, b, 0.022, [0.2, 0.2, 0.21], 3); }
         st.wires++; } }
