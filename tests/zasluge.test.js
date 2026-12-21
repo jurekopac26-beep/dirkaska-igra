@@ -25,9 +25,9 @@ const { pathToFileURL } = require('url');
   const readme = fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8');
   // zamrznjene proge: njihove vrstice ostanejo v README (blok med oznakama), v docs/zasluge zanje ni datotek
   const zam = Z.frozenLines(readme);
-  assert.ok(zam.length === 0, 'blok zamrznjenih prog v README je prazen (zamrznjene proge so izbrisane)');
+  assert.ok(zam.length >= 2, 'blok zamrznjenih prog v README (Zürich)');
   for (const l of zam) assert.ok(!seen.has(l), `vrstica zamrznjene proge je tudi v docs/zasluge/${seen.get(l)}: ${l.slice(0, 80)}`);
-  assert.ok(list.length + zam.length >= 360, 'vse vrstice »Zasluge«');
+  assert.ok(list.length + zam.length >= 362, 'vse vrstice »Zasluge«');
   assert.strictEqual(Z.build(readme, list), readme, 'README.md »Zasluge« ni enak docs/zasluge: poženi node tools/zasluge.mjs');
   assert.strictEqual(Z.build(Z.build(readme, list), list), readme, 'sestavljanje je idempotentno');
   assert.ok(Z.run(ROOT, true).ok);
