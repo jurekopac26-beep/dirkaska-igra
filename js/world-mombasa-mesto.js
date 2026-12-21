@@ -12,6 +12,7 @@
     const { T, N, RC, dS, PtF, wAtF, barF, vergeAt, tek, stranske, naCesti, root, tex } = o, { RB, crH } = A, ds = T.ds;
     const KERB = [1.0, 0.98, 0.94], KERB_D = [0.45, 0.43, 0.4], PAV = [0.74, 0.7, 0.65], UV = 5 /* (slabs of ~0.4 by 0.8 m) */;
     const mat = new THREE.MeshLambertMaterial({ map: tex.paving, vertexColors: true }), st = { m: 0, meshes: 0 };
+    const straight = (a, b, c) => [1, 4].every(k => Math.abs(a[k][0] + c[k][0] - 2 * b[k][0]) + Math.abs(a[k][1] + c[k][1] - 2 * b[k][1]) + Math.abs(a[k][2] + c[k][2] - 2 * b[k][2]) < 0.06);
     // the distance of a point to the nearest side road's edge (def.stranske: x, z along its middle)
     const kStr = (x, z) => {
       let b = 1e9;
@@ -28,7 +29,10 @@
         for (const run of tek(si, 2, c0, Math.min(c0 + RC, N - 1))) {
           let rows = [];
           const lay = () => {   // (a piece shorter than ~10 m is left out)
-            if (rows.length > 5 || (rows.length > 1 && (rows[0].z || rows[rows.length - 1].k))) { let prev = -1; for (const q of rows) { const r = g.row(q.p, q.c, q.u); if (prev >= 0) { g.link(prev, r, 0, 5); st.m += ds; } prev = r; } }
+            if (rows.length > 5 || (rows.length > 1 && (rows[0].z || rows[rows.length - 1].k))) { let prev = -1; rows.forEach((q, n) => {
+              st.m += n ? ds : 0; if (n % 2 && n < rows.length - 1 && straight(rows[n - 1].p, q.p, rows[n + 1].p)) return;   // (every other row on a straight)
+              const r = g.row(q.p, q.c, q.u); if (prev >= 0) g.link(prev, r, 0, 5); prev = r;
+            }); }
             rows = [];
           };
           for (const f of run) {
@@ -50,12 +54,12 @@
     return st;
   };
 
-  // the windows of a house (its centre, length, width, angle, the ground's height, the height of its walls): 1.2 by 1.3 m, one every ~3 m
+  // the windows of a house (its centre, length, width, angle, the ground's height, the height of its walls): 1.2 by 1.3 m, one every ~3.5 m
   World.ext.mombasaOkna = function (g, bx, bz, Lb, Wb, ang, y0, hh, col) {
     const ca = Math.cos(ang), sa = Math.sin(ang), inn = [bx, y0 + hh / 2, bz], fl = Math.round(hh / 3.1);
     const P = (x, y, z) => [bx + x * ca - z * sa, y, bz + x * sa + z * ca];
     for (const [D, H, ax] of [[Lb, Wb / 2 + 0.05, 0], [Wb, Lb / 2 + 0.05, 1]]) {
-      const n = Math.max(1, Math.floor(D / 3)), s = D / n, w = Math.min(1.2, s * 0.5) / 2;
+      const n = Math.max(1, Math.floor(D / 3.5)), s = D / n, w = Math.min(1.2, s * 0.5) / 2;
       for (const q of [-1, 1]) for (let f = 1; f <= fl; f++) for (let k = 0; k < n; k++) {
         const u = -D / 2 + (k + 0.5) * s, y = y0 + f * 3.1 - 2.05, V = (t, h) => (ax ? P(q * H, h, t) : P(t, h, q * H));
         g.quadO(V(u - w, y), V(u + w, y), V(u + w, y + 1.3), V(u - w, y + 1.3), col, inn);
