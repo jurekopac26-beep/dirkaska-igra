@@ -24,7 +24,7 @@
   let T; API.sync.push(() => { ({ T } = API); });
 
   const STOP = [-668.8, -1118.1], TRACK = [0.385, 0.923], TRACK_HW = 1.75;   // (the sign's node, metres from the finish point: x east, z south; the way the track leaves the road; half its width with the edge)
-  const TOP = 60, LEE = Math.atan2(0.6, 0.8), LEAN = 0.13, LOW = 0.75;       // (metres below the road's highest point; the turn that points a tree's +x to the north-east; the lean; the height against an upright pine's)
+  const TOP = 60, LEE = Math.atan2(0.6, 0.8), LEAN = 0.35, LOW = 0.75;       // (metres below the road's highest point; the turn that points a tree's +x to the north-east; the lean; the height against an upright pine's)
 
   // the side roads the pass's own two (def.sideRoads) leave out: [the OSM way, 1: two wheel ruts (tracktype=grade2), its points from the road
   // outwards, metres from the finish point: x, z]
