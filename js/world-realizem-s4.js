@@ -1,10 +1,6 @@
 /* =====================================================================================================================================
-   WORLD — Realizem, skupina 4 (docs/realizem-predlogi/skupina-4.md, the user's choices of 4. 12. 2026): what OpenStreetMap has beside three
-   of the roads, up to 60 m out, on the worlds' own builders (World.ext.koli, .chapman, .livorno wrapped: what is here is added to their root).
-   Koli, Finska (predlog 3): the wooden low-voltage poles and their cable, OSM power=minor_line w397349119 and w399349249 (the poles
-     n4001424807, n4001424808, n4001424809 material=wood, the pole transformer n4020853300 power=transformer); OSM maps only some of the
-     poles, so the line's poles are set along its mapped course at even spans of at most 50 m (assumed: the span, the pole 9 m tall, one
-     bundled cable hung 8.3 m up and sagging 0.5 m in the middle of each span); only the line's runs within 62 m of the road.
+   WORLD — Realizem, skupina 4 (docs/realizem-predlogi/skupina-4.md, the user's choices of 4. 12. 2026): what OpenStreetMap has beside two
+   of the roads, up to 60 m out, on the worlds' own builders (World.ext.chapman, .livorno wrapped: what is here is added to their root).
    Chapman's Peak (predlog 3): the traffic mirror n11262423187 (highway=traffic_mirror) and the surveillance cameras n11263963347,
      n11262157104, n11262423158 (man_made=surveillance, surveillance:type=camera) and n4698737675 (surveillance=outdoor): a round mirror on
      a grey post, a white camera on a grey pole with an arm over the road side (generic: OSM has no make, height or shape; assumed: the
@@ -17,29 +13,22 @@
    Each thing at its OSM spot; one closer to the road than its edge and 1.2 m is moved out to that (the map's few metres of error), facing
    the road. Its own mesh (one per world, vertex colours), no textures; the seeded race's random stream untouched (World.api.ownRnd).
    Data: OpenStreetMap (© OpenStreetMap contributors, ODbL), the main API, 2026-12-04; metres, origin = the start line, x east, z south
-   (fitted to the game's road on the OSM roads: Livorno by tools/livorno/livorno.json's lat0/lon0, the others shifted, 1-2 m median).
+   (fitted to the game's road on the OSM roads: Livorno by tools/livorno/livorno.json's lat0/lon0, Chapman's Peak shifted, 1-2 m median).
    ===================================================================================================================================== */
 (function () {
   'use strict';
   if (typeof World === 'undefined' || !World.api || !World.ext) return;
   const A = World.api;
 
-  // Koli: the line's runs [x, z, transformer]; the poles between the mapped ones on the mapped course, at most 50 m apart
-  const KOLI = [
-    [[166.7, 314.8, 0], [168.5, 297.7, 0], [141.2, 259.6, 0], [113.9, 221.6, 0], [86.5, 183.6, 0], [59.2, 145.5, 0], [31.9, 107.4, 0], [4.6, 69.4, 0], [-22.7, 31.4, 0],
-      [-50.1, -6.7, 0], [-77.4, -44.8, 0], [-104.7, -82.8, 0], [-122.9, -122.0, 0], [-141.1, -161.1, 0]],
-    [[166.7, 314.8, 0], [214.3, 311.5, 0], [261.9, 308.2, 0], [309.6, 304.9, 0], [357.2, 301.6, 0], [404.8, 298.2, 0]],
-    [[595.3, 285.0, 0], [642.9, 281.7, 1], [685.2, 278.0, 0], [727.5, 274.4, 0]]
-  ];
   // Chapman's Peak: [x, z, 0 mirror / 1 camera]
   const CHAPMAN = [[-466.5, 3207.2, 0], [424.0, 1006.3, 1], [-484.0, 3234.7, 1], [-406.9, 3215.7, 1], [-69.6, -114.6, 1]];
   // Livorno: the shrines [x, z]
   const LIVORNO = [[1116.7, 248.7], [578.1, 1855.5], [674.4, -44.8], [1768.6, 1177.3], [1867.1, 1259.6], [1567.8, 858.3], [1476.5, 684.4], [1917.6, 1397.0], [1910.4, 1388.3]];
 
-  const WOOD = [0.37, 0.31, 0.25], CABLE = [0.16, 0.16, 0.17], STEEL = [0.6, 0.61, 0.63], BOXG = [0.56, 0.58, 0.58], WHITE = [0.86, 0.87, 0.86],
+  const STEEL = [0.6, 0.61, 0.63], WHITE = [0.86, 0.87, 0.86],
     GLASS = [0.66, 0.74, 0.82], RIM = [0.82, 0.34, 0.16], PLASTER = [0.86, 0.79, 0.66], NICHE = [0.34, 0.28, 0.23], TILE = [0.64, 0.35, 0.24];
 
-  // a closed square tube from a to b (4 sides), thickness t: the cable's pieces, the camera's arm
+  // a closed square tube from a to b (4 sides), thickness t: the camera's arm
   function tube(g, a, b, t, col) {
     const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], L = Math.hypot(dx, dy, dz) || 1;
     let ux = -dz, uz = dx; const lh = Math.hypot(ux, uz) || 1; ux = ux / lh * t / 2; uz = uz / lh * t / 2;   // (sideways, level)
@@ -75,26 +64,6 @@
   }
 
   const BUILD = {
-    koli(out, T, g) {
-      const gH = out.groundH, st = { poles: 0, spans: 0 }, seen = new Set();
-      for (const run of KOLI) {
-        const tops = run.map(([x, z, tr]) => {
-          const y = gH(x, z), key = x + ',' + z;
-          if (!seen.has(key)) {
-            seen.add(key); st.poles++;
-            A.cyl(g, x, y - 0.3, z, 0.13, 9.3, 6, WOOD, WOOD, 0.1);
-            if (tr) A.box(g, x + 0.45, y + 5.2, z, 0.7, 1.1, 0.8, 0, BOXG, BOXG);   // (the pole transformer, its tank on the pole's side)
-          }
-          return [x, y + 8.3, z];
-        });
-        for (let k = 0; k + 1 < tops.length; k++) {   // the cable: 6 pieces a span, sagging 0.5 m in the middle
-          const a = tops[k], b = tops[k + 1], P = (u) => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u - 2 * u * (1 - u), a[2] + (b[2] - a[2]) * u];
-          for (let q = 0; q < 6; q++) tube(g, P(q / 6), P((q + 1) / 6), 0.05, CABLE);
-          st.spans++;
-        }
-      }
-      return st;
-    },
     chapman(out, T, g) {
       const gH = out.groundH, st = { mirrors: 0, cameras: 0 };
       for (const [x0, z0, cam] of CHAPMAN) {

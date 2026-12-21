@@ -1,7 +1,7 @@
 // The sky and the haze by the track's biome (js/render-biom.js, Realizem rastje A): the track files and js/render-biom.js run as index.html
 // runs them (in its order); every track the table names is on main, real and not frozen; a frozen track (test: true, pending: true) and a
 // track the table does not name keep their look as it was; a look's own zenith and haze stay its own; only the copied default's sun and
-// shade change; Koli's winter sun stands 14.3° up in the south (noon in mid-February at 63.1° N).
+// shade change.
 //   node tests/render-biom.test.js
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
@@ -41,10 +41,6 @@ for (const id of Object.keys(RB.OF)) {
 const other = after.filter(d => !RB.OF[d.id] || was.get(d.id)[2]);
 const same = other.filter(d => JSON.stringify(d.look || null) === JSON.stringify(was.get(d.id)[1]));
 check(`the ${other.length} other tracks (frozen ones too) keep their look`, same.length === other.length, other.filter(d => !same.includes(d)).map(d => d.id).join(', '));
-
-// Koli: noon, mid-February (declination -12.6°), 63.1° N: 90 - 63.1 - 12.6 = 14.3° up, due south (+z)
-const K = after.find(d => d.id === 'koli').look, el = Math.atan2(K.sunOff[1], Math.hypot(K.sunOff[0], K.sunOff[2])) * 180 / Math.PI;
-check('koli: the winter sun 14.3° up (±0.5°), due south', Math.abs(el - 14.3) < 0.5 && K.sunOff[0] === 0 && K.sunOff[2] > 0, el.toFixed(2) + '°');
 
 console.log(`\n${n - bad}/${n} OK`);
 process.exit(bad ? 1 : 0);
