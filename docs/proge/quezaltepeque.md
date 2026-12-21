@@ -10,8 +10,8 @@ Dirkališče v gričih med Quezaltepequejem in San Juan Opicom severozahodno od 
 - **Dlje od ceste** (poceni za telefon): teren iz višin in obzorje v desetih obročih do ~11,5 km (griči doline in ognjenik nad San Salvadorjem); morja s proge ni videti.
 - **Imena in komentator:** poleg enajstih ovinkov še **pogled na ognjenik** (za 1. ovinkom cesta pelje proti jugovzhodu, naravnost proti ognjeniku), **razgledna točka** (odprta tribuna na bregu pred zadnjim lasničnim), **uvoz v bokse** in **glavna tribuna**; vsako ime ima tri vrstice komentatorja. Lastne vrstice za uvod, štart in dež (`comm`) ter prelet s petimi kraji (`fly`).
 - **Imena:** samo zemljepisna (mesta, vasi, lavino polje, pokrajina, država) in opisna. Imen dirkališča, podjetij, sponzorjev in prireditev v igri ni.
-- **Stranske ceste:** servisne in neklasificirane ceste so preproste površine na terenu brez črt, za ograjami (dostopi do tribun in boksov).
-- **Približki:** višine so iz satelitskega modela, od katerega sta odšteti višina krošenj in stavb, zglajene in omejene na 6 % naklona. Stavbe so škatle po tlorisu iz OSM (brez velikih hal nad 100 m). Lava je iz OSM (gola skala) in rabe tal, mehko zlita s travo.
+- **Stranske ceste:** servisne in neklasificirane ceste so preproste površine na terenu brez črt, za ograjami (dostopi do tribun in boksov). Podlaga servisnih cest (21. 12.) je po oznaki `surface` iz OSM (`sk.svs`): 3 od 12 so tlakovane, 5 neutrjenih (zemlja), 4 brez oznake ostanejo asfalt.
+- **Približki:** višine so iz satelitskega modela, od katerega sta odšteti višina krošenj in stavb, zglajene in omejene na 6 % naklona. Stavbe so po tlorisu iz OSM (brez velikih hal nad 100 m); nizka dvokapna pločevinasta streha z napuščem, okna in vrata (21. 12.) so **predpostavka** po preprosti gradnji v državi, ker OSM zanje tu nima oznak. Razgledni stolp ostane, kot je bil. Lava je iz OSM (gola skala) in rabe tal, mehko zlita s travo.
 - **Viri:** © OpenStreetMap (ODbL 1.0), Copernicus DEM GLO-30, ESA WorldCover 2021, višina krošenj Meta in WRI (glej »Zasluge« v `README.md`). Orodji: `tools/proga-podatki.py` (nastavitve `tools/quezaltepeque/config.json`) in `tools/quezaltepeque/build.py`.
 - **Test:** `tests/quezaltepeque.test.js` (ime, dolžina, smer in zavitost, ovinki po vrsti in smeri, najožji 8. ovinek, razdalja med kraki, višine in nakloni, boksi, izletne cone, tribune za ograjo, teren, raba tal in lava, stavbe in servisne ceste, obzorje, imena, dirka v suhem in v dežju).
 
@@ -40,3 +40,10 @@ Odtenek rastja po meritvah (vzorec `docs/realizem/paket-g.md` na zbirni `zbirna/
 ## Dan dirke
 
 `js/world-quezaltepeque-dan.js` (samo ta proga, 9. 12. 2026, PR #1634; po fotografijah El Jabalíja na Wikimedia Commons, samo za zgled): paddock za boksi, stožci in redarji ob uvozu in izvozu boksov, gasilsko vozilo in rešilec ob 1. ovinku, ljudje za ograjo zunaj 1. ovinka, parkirišče na travi levo od ravnine za boksi (d 330–470 m). Vse za ograjo, brez trkov, brez napisov in znamk; vse v skupnih kosih pokrajine in skupni množici (brez lastnih klicev risanja). Izbira A (privzeta; `?qzdan=b|c` za slike): 6 ekip, 12 ljudi, 24 avtov; 266 klicev, 572 tisoč oglišč (meja 300 / 900 tisoč; golden osveži `golden.yml`). Vprašanje in slike: `docs/vprasanja.md`, `quezaltepeque-dan-dirke`.
+
+## Hiše in podlaga stranskih cest (21. 12. 2026)
+
+- **Prej:** hiše gladke škatle z ravno streho, vse servisne ceste asfalt. **Zdaj:** hiše z dvokapno streho, okni, vrati in temnejšim podnožjem (`qzHouse`, v skupnih kosih pokrajine, brez lastnega klica risanja); ceste s podlago iz OSM (`qzWays`, en klic risanja več: tlakovane).
+- **Obremenitev** (`PERF_ONLY=quezaltepeque node tests/browser/perf.test.mjs`): 240 klicev, 443 tisoč oglišč (meja 300 / 900 tisoč). Fizika, trasa, robniki in peščene cone nespremenjeni.
+- **Stranski učinek:** nova oblika hiš premakne nekaj palm, drobne opreme in živali tudi drugje ob progi (verjetno iskanje prostih mest, ki bere že postavljeno geometrijo; ceste tega ne povzročijo); razlika je v vsakem zagonu enaka.
+- **Slike** (levo prej, desno zdaj): `docs/slike/quezaltepeque/hise-ceste-pred-po.webp`.
