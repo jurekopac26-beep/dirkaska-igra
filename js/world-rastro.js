@@ -248,6 +248,15 @@
     const edgeTone = (i) => { let sd = 1; for (const u of SC.ustja) if (i * T.ds >= u[0] - T.ds && i * T.ds <= u[1] + T.ds) sd = u[2]; const d = sd * w - T.rl[i]; return 0.8 - 0.13 * Math.exp(-d * d / 5.5); };   // (the asphalt's tone at its edge on the mouth's side: shade below)
     const SC = World.cesta && World.cesta.stranske && def.stranske ? World.cesta.stranske(T, def.stranske, { tla: caGround, rob: vergeAt, ton: edgeTone, odprta: true, drzava: 'Brazilija' }) : null;
     if (SC) { out.cestaRob = SC.ustja.slice(); for (const k of SC.krogi) exclPush(k[0], k[1], k[2]).sc = 1; out.stranske = SC.n; }
+    // the map's passing places (def.izogibalisca: [x, z] on the centre line, side, length, width in metres): the asphalt widened between the
+    // edge line and the barrier, for the look only (the model's edge, the barrier and the grip stay; its spots are kept free of bushes)
+    const IZ = (def.izogibalisca || []).map(([x, z, side, len, wid]) => {
+      const c = T.nearestIdx(x, z), h = Math.round(len / 2 / T.ds), tp = Math.max(1, Math.round(10 / T.ds)), a = c - h, b = c + h, bar = side > 0 ? T.br : T.bl, r = [];
+      for (let i = a; i <= b; i++) r.push([i, Math.max(0.02, Math.min(wid, bar[i] - w - 0.35) * sstep(0, tp, Math.min(i - a, b - i)))]);
+      for (const [i, q] of r) if (i % 2 === 0) exclPush(T.px[i] + T.nx[i] * side * (w + q / 2), T.pz[i] + T.nz[i] * side * (w + q / 2), q / 2 + 1).sc = 1;
+      return { side, a, b, r };
+    });
+    out.cestaCelo = IZ.map(q => [q.a * T.ds, q.b * T.ds, q.side]);
     const PtF = (f, o, y) => { const a = Math.floor(f), t = f - a; if (t < 1e-4) return Pt(a, o, y); const p = Pt(a, o, y), q = Pt(a + 1, o, y); return [lerp(p[0], q[0], t), lerp(p[1], q[1], t), lerp(p[2], q[2], t)]; };   // (a point at a fractional station)
     {
       const offs = [-w, -w * 0.5, 0, w * 0.5, w], tileL = 8;
@@ -282,6 +291,14 @@
         if (SC) { const gb = new RB(true); SC.robovi(gb, c0, Math.min(c0 + 60, N), rrGCol); addM(gb, gMat); }   // (the side roads' shoulders: the ground's colour and material)
       }
       if (SC) { const sM = aMat.clone(); for (const g of SC.asfalt(RB, rrGCol)) { const m = addM(g, sM); if (m) m.userData.stranska = 1; } }   // (their strips: a clone of the asphalt's material)
+      if (IZ.length) { const gi = new GB(true), iM = aMat.clone(); iM.polygonOffset = true; iM.polygonOffsetFactor = -1; iM.polygonOffsetUnits = -2;   // (the passing places: one mesh, a clone of the asphalt's material)
+        const lay = (i, side, d) => Math.max(vergeAt(i, side, d) + 0.03, lerp(0.02, -0.06, (d - w) / 3));   // (a slight fall to the outside, never under the verge)
+        for (const { side, r } of IZ) for (let k = 0; k + 1 < r.length; k++) {
+          const row = ([i, q]) => [0, 1 / 3, 2 / 3, 1].map(t => { const d = w - 0.02 + q * t, y = lay(i, side, d), s = shade(i, side * w)[0] - (t === 1 ? 0.12 : 0.07); return { p: Pt(i, side * d, y), c: [s, s, s * 1.02], uv: [(side * d + w) / tileL, i * T.ds / tileL], f: Pt(i, side * (d + 0.12), vergeAt(i, side, d + 0.12) - 0.03) }; });
+          const A = row(r[k]), B = row(r[k + 1]);
+          for (let t = 0; t < 3; t++) gi.quadUp(A[t].p, A[t + 1].p, B[t + 1].p, B[t].p, [A[t].c, A[t + 1].c, B[t + 1].c, B[t].c], [A[t].uv, A[t + 1].uv, B[t + 1].uv, B[t].uv]);
+          gi.quadUp(A[3].p, A[3].f, B[3].f, B[3].p, [A[3].c, A[3].c, B[3].c, B[3].c], [A[3].uv, A[3].uv, B[3].uv, B[3].uv]); }   // (the asphalt's broken outer edge down to the verge)
+        addM(gi, iM); }
       const gq = new GB(true), gw = new GB(), uM = Math.round(w * 2 / 0.8) / 16, W1 = [1, 1, 1];   // chequered start and finish lines, a white line at each checkpoint
       for (const s0 of [sStart, sFin]) { const a = atSf(s0 - 0.8, -w), b = atSf(s0 - 0.8, w), c = atSf(s0 + 0.8, w), d = atSf(s0 + 0.8, -w), y = (p) => T.hy[p[3]] + 0.045;
         gq.quadUp([a[0], y(a), a[1]], [b[0], y(b), b[1]], [c[0], y(c), c[1]], [d[0], y(d), d[1]], [W1, W1, W1, W1], [[0, 0], [uM, 0], [uM, 0.5], [0, 0.5]]); }
@@ -435,6 +452,10 @@
         if (onBr[i] || excluded(x, z) || LP.some(q => (q[0] - x) ** 2 + (q[1] - z) ** 2 < 36)) continue;
         LP.push([x, z]); World.cesta.svetilka(scen.get(x, z), x, caGround(x, z), z, Math.atan2(-sg * T.nz[i], -sg * T.nx[i])); exclPush(x, z, 1.2).sc = 1; CR.avoid(x, z, 0.7); nLamp++;
       } }
+
+    // the map's gates on the farm ways beside the road (def.vrata: [x, z, the way the leaf runs (radians), width])
+    let nVrata = 0;
+    if (World.cesta && World.cesta.vrata) for (const [x, z, a, vw] of def.vrata || []) { World.cesta.vrata(scen.get(x, z), x, caGround(x, z), z, a, vw); exclPush(x, z, vw / 2 + 0.8).sc = 1; CR.avoid(x, z, vw / 2 + 0.5); nVrata++; }
 
     /* ---- the bends' signs (CURVA and the number) 30 m before each, on the right, facing the cars coming up; three chevrons on the outside of each
        hairpin; the place boards (the waterfall, the mist warning on the ladder, the plateau) ---- */
@@ -593,7 +614,7 @@
     }
     crowdFinish(CR, root, out);
     if (World.ext && World.ext.goreRob) World.ext.goreRob({ excluded, root, out }, 'rastro', { gH: caGround, slope: caSlope, near: vrNear, lc: vrLC, prof: (i, sd) => vp[sd > 0 ? 1 : 0][i] });   // (the roadside ground for the chase camera: js/world-chase-bt15.js)
-    out.stats = { trees: nTrees, araucarias: nArauc, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, rails: +(nRail / (2 * N)).toFixed(3), falls: nFalls, mist: out.dyn.rrMist.L.length, stranske: SC ? SC.n : 0, stebricki: nStb, svetilke: nLamp };   // (read by the tests)
+    out.stats = { trees: nTrees, araucarias: nArauc, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, rails: +(nRail / (2 * N)).toFixed(3), falls: nFalls, mist: out.dyn.rrMist.L.length, stranske: SC ? SC.n : 0, stebricki: nStb, svetilke: nLamp, izogibalisca: IZ.length, vrata: nVrata };   // (read by the tests)
     return out;
   }
 
