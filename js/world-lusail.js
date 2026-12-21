@@ -120,8 +120,9 @@
   // turned half way), at either end of a stretch and where the ground between would part from the straight line by more than 2 cm (the flat
   // desert: most of the 8 m points are not needed); not inside the barriers nor within 4 m past them (the run-offs are the builder's), the
   // trees and the people off them (at every 8 m point)
+  const LU_SVC_HW = [1.75, 2.75];   // (half the width of a service road and of an unclassified one)
   function luRoads({ root, tex, exclPush, CR }, st) {
-    const sk = API.T.def.sk || {}, S = sk.svc || [], K = sk.svk || [], rb = new RB(true), COL = [[0.86, 0.85, 0.85], [0.8, 0.79, 0.8]], HWS = [1.75, 2.75];
+    const sk = API.T.def.sk || {}, S = sk.svc || [], K = sk.svk || [], rb = new RB(true), COL = [[0.86, 0.85, 0.85], [0.8, 0.79, 0.8]], HWS = LU_SVC_HW;
     let col = COL[0], HW = HWS[0];
     const rowAt = (q, pts, al) => {   // (left to right in the way's direction: (nx, nz) its right)
       const [x, z] = pts[q], a = pts[Math.max(0, q - 1)], b = pts[Math.min(pts.length - 1, q + 1)], dx = b[0] - a[0], dz = b[1] - a[1], dl = Math.hypot(dx, dz) || 1, nx = -dz / dl, nz = dx / dl;
@@ -255,10 +256,18 @@
   }
 
   // the footprints OSM draws as sculptures (def.sk.nad: [height, n, x, z, ...], no form nor height there): each a low, thin, pale flat roof
-  // over its footprint (its top, its shaded underside, its edge) on slender posts 1.2 m in from the edge, some 9 m apart; the ground under
-  // it kept clear of the trees and the crowd
+  // over its footprint (its top, its shaded underside, its edge) on slender posts 1.2 m in from the edge, some 9 m apart, none on a service
+  // road that runs under it (def.sk.svc: the post moved on along the edge to the road's side); the ground under it kept clear of the trees
+  // and the crowd
   function luCanopies({ scen, exclPush, CR }, st) {
-    const B = (API.T.def.sk || {}).nad || [], TOP = [0.9, 0.88, 0.83], EDGE = [0.94, 0.93, 0.9], UND = [0.58, 0.56, 0.52], POST = [0.82, 0.81, 0.78];
+    const sk = API.T.def.sk || {}, B = sk.nad || [], S = sk.svc || [], K = sk.svk || [], TOP = [0.9, 0.88, 0.83], EDGE = [0.94, 0.93, 0.9], UND = [0.58, 0.56, 0.52], POST = [0.82, 0.81, 0.78];
+    const onRoad = (x, z) => {   // (on a service road's asphalt or within 0.5 m of it)
+      for (let k = 0, w = 0; k < S.length; k += 1 + S[k] * 2, w++) for (let q = 0, hw = LU_SVC_HW[K[w] ? 1 : 0] + 0.5; q + 1 < S[k]; q++) {
+        const ax = S[k + 1 + q * 2], az = S[k + 2 + q * 2], dx = S[k + 3 + q * 2] - ax, dz = S[k + 4 + q * 2] - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
+        if (Math.hypot(x - ax - dx * t, z - az - dz * t) < hw) return true;
+      }
+      return false;
+    };
     for (let k = 0; k < B.length;) {
       const h = B[k], n = B[k + 1], P = []; for (let q = 0; q < n; q++) P.push([B[k + 2 + q * 2], B[k + 3 + q * 2]]); k += 2 + n * 2;
       let y = 1e9, cx = 0, cz = 0, ar = 0;
@@ -267,7 +276,7 @@
       for (let q = 0; q < n; q++) {
         const [ax, az] = P[q], [bx, bz] = P[(q + 1) % n], dx = bx - ax, dz = bz - az, l = Math.hypot(dx, dz) || 1, ux = dx / l, uz = dz / l, ix = -uz * sg, iz = ux * sg;   // (ix, iz: towards the outline's inside)
         g.quadO([ax, y0, az], [bx, y0, bz], [bx, y1, bz], [ax, y1, az], EDGE, [(ax + bx) / 2 + ix, (y0 + y1) / 2, (az + bz) / 2 + iz]);
-        for (let t = 1.2; t < l; t += 1) { if (acc >= 9 && l - t > 0.8) { const x = ax + ux * t + ix * 1.2, z = az + uz * t + iz * 1.2, gy = nrGround(x, z); cyl(g, x, gy - 0.2, z, 0.14, y0 - gy + 0.2, 6, POST); acc = 0; } acc += 1; }
+        for (let t = 1.2; t < l; t += 1) { if (acc >= 9 && l - t > 0.8) { const x = ax + ux * t + ix * 1.2, z = az + uz * t + iz * 1.2; if (!onRoad(x, z)) { const gy = nrGround(x, z); cyl(g, x, gy - 0.2, z, 0.14, y0 - gy + 0.2, 6, POST); acc = 0; } } acc += 1; }
         acc += Math.min(1.2, l);
       }
       const tri = THREE.ShapeUtils.triangulateShape(P.map(([a, b]) => new THREE.Vector2(a, b)), []);
