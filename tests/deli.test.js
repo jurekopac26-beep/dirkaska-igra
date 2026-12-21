@@ -80,10 +80,13 @@ for (const M of MS) { const S0 = R.kitInfo(M.id), mo = M.def.mounts;
 const NDEL = process.env.DELI_DEL ? +process.env.DELI_DEL.split('/')[1] : Math.max(1, Math.min(4, require('os').cpus().length)),
   share = (k) => C.MODELS.filter(m => m.kit && m.def.mounts).filter((m, i) => i % NDEL === k);
 if (process.env.DELI_DEL) { const k = +process.env.DELI_DEL.split('/')[0], ws = []; console.warn = (m) => ws.push(String(m));
-  const got = kitLoop(loadRender().Render, share(k)); got.warns = ws; console.log('DELI_DEL ' + JSON.stringify(got)); process.exit(0); }
+  const got = kitLoop(loadRender().Render, share(k)); got.warns = ws;
+  if (process.stdout._handle && process.stdout._handle.setBlocking) process.stdout._handle.setBlocking(true);   // (the line is over 100 kB: written to a pipe asynchronously, process.exit cut it off on a busy machine; as tests/run.js)
+  console.log('DELI_DEL ' + JSON.stringify(got)); process.exit(0); }
 const delWorker = (k) => new Promise((ok, no) => { const ch = require('child_process').spawn(process.execPath, [__filename], { env: Object.assign({}, process.env, { DELI_DEL: k + '/' + NDEL }), stdio: ['ignore', 'pipe', 'pipe'] });
   let out = '', err = ''; ch.stdout.on('data', (d) => { out += d; }); ch.stderr.on('data', (d) => { err += d; });
-  ch.on('close', (code) => { const line = out.split('\n').find(l => l.startsWith('DELI_DEL ')); if (code === 0 && line) ok(JSON.parse(line.slice(9))); else no(new Error(`share ${k}/${NDEL}: exit ${code} ${err.slice(-400)}`)); }); });
+  ch.on('close', (code) => { const line = out.split('\n').find(l => l.startsWith('DELI_DEL ')); let got = null; try { got = JSON.parse(line.slice(9)); } catch (e) { err += ' ' + String(e.message).slice(0, 200); }
+    if (code === 0 && got) ok(got); else no(new Error(`share ${k}/${NDEL}: exit ${code} ${err.slice(-400)}`)); }); });
 const PARTS = []; for (let k = 1; k < NDEL; k++) PARTS.push(delWorker(k));
 check('the defs: none skipped (mounts a known key)', !C.DEFS_SKIPPED.length, C.DEFS_SKIPPED.map(s => s.id + ': ' + s.why).join('; ') || 'none');
 check('KOLIBRI\'s mounts: krilo (on the spoiler), zarometi (the lamps\' parts), platisca; ogledala, vrata, zavore, matice (js/deli/bok.js)', MO.krilo && MO.krilo.part === 'spoiler' && MO.zarometi && MO.zarometi.hosts.join() === 'headL,headR' && !!MO.platisca &&
