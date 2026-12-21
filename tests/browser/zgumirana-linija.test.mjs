@@ -115,15 +115,10 @@ try {
     const sh = await page.evaluate((at) => { const Z = window.__zl, N = window.__game.race.track.N, i0 = (at - 22 + N) % N; Z.place(i0); const on = Z.shot(i0, 14, 32, true), off = Z.shot(i0, 14, 32, false); return { on, off }; }, s0.at);
     T.check('from the camera behind the car: the layer in sight, one draw call more than without it', sh.on.vis && sh.on.n >= 2 && sh.on.calls === sh.off.calls + 1, JSON.stringify({ calls: [sh.on.calls, sh.off.calls], pts: sh.on.n }));
     T.check('... and the road on the player\'s line darker with it', sh.on.lum > 0 && sh.on.lum < sh.off.lum - 3, `luminance ${sh.on.lum.toFixed(1)} with the layer, ${sh.off.lum.toFixed(1)} without`);
-    // the lap's pieces (render.js rubberLap, RUB_LAP): one draw range over those this side of the fog's end, none of them left out
-    const dr = await page.evaluate(() => {
-      const ln = Render.scene.getObjectByName('rubberline'), g = ln.geometry, pc = ln.userData.pcs, L = g.index.count / 2, a = g.drawRange.start, n = g.drawRange.count;
-      const p = Render.camera.position, f = Render.scene.fog ? Render.scene.fog.far + 20 : Infinity; let near = 0, drawn = 0, lost = 0, sum = 0;
-      for (const q of pc) { const on = q.c.distanceTo(p) - q.r < f, in_ = (q.a - a + L) % L + q.n <= n; sum += q.n; if (on) near++; if (in_) drawn++; if (on && !in_) lost++; }
-      return { K: pc.length, L, a, n, near, drawn, lost, whole: sum === L, fog: isFinite(f) ? Math.round(f) : -1 };
-    });
-    T.check('the lap is drawn as one range of its pieces: all those within the fog\'s reach, the longest stretch past it left out', dr.whole && dr.K > 1 && dr.a >= 0 && dr.a < dr.L && dr.n > 0 && dr.a + dr.n <= 2 * dr.L && dr.lost === 0 && dr.drawn >= dr.near && (dr.near < dr.K ? dr.n < dr.L : dr.n === dr.L),
-      `${dr.drawn} of ${dr.K} pieces drawn (${dr.near} within ${dr.fog} m), indices ${dr.a}..${dr.a + dr.n} of ${dr.L}`);
+    // the lap's arc (render.js rubberArc): the frame just drawn left the draw range on the arc in sight, short of the whole lap
+    const dr = await page.evaluate(() => { const ln = Render.scene.getObjectByName('rubberline'), g = ln.geometry; return { L: ln.userData.lapIdx, len: g.index.count, a: g.drawRange.start, n: g.drawRange.count }; });
+    T.check('the lap is drawn as one range: only the arc in sight, not the whole lap', dr.len === 2 * dr.L && dr.a >= 0 && dr.a < dr.L && dr.n > 0 && dr.n < dr.L && dr.a + dr.n <= dr.len,
+      `indices ${dr.a}..${dr.a + dr.n} of ${dr.L}`);
   }
 
   // 2. Tianmen, an open road the player has driven: their measured line; the layer in the dry without a race laying it, gone in the rain
