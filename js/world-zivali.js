@@ -288,7 +288,7 @@
   /* ---------------- which life where: the species and the things of each track's country and region ----------------
      a: the animals (each in the company its kind keeps: SOC), t: the things in the woods, open: animals also out on open ground
      (deserts, pastures above the tree line: away from the road and from anything built), city: only the woods of a park, fewer of them,
-     nizka: false: none at NIZKA (a track already at the phone budget's edge) */
+     nizka: false: none at NIZKA (a track already at the phone budget's edge), gost: the glades' density (default 1; less where the vertex budget is tight) */
   /* how each species keeps company (the user: »živali niso vse vedno v skupini, lahko sta po 2 moški in ženska, 3-10 odvisno katere živali«):
      one: the share alone, pair: the share of a male and a female (M, F: their kinds where they look apart), herd: [min, max] the size of a herd
      (the rest of the time), led by lead (default the male), the others rest (one kind or a choice); yp of them young: y (a kind of its own,
@@ -886,7 +886,7 @@
     }
 
     // 2) the glades along the road: a thing of the place, or animals as their kind keeps company (alone ones walk or graze)
-    const step = (Z.city ? 100 : 36) / LOD.dens;   // (a try every ~36 m of road: a spot every ~50-80 m, most of them one animal or two; the lower tiers fewer)
+    const step = (Z.city ? 100 : 36) / LOD.dens / (Z.gost || 1);   // (a try every ~36 m of road: a spot every ~50-80 m, most of them one animal or two; the lower tiers fewer)
     let nStep = 0;
     for (let s = L0 + R() * step; s < L1; s += step * (0.7 + R() * 0.6), nStep++) for (let tr = 0; tr < 4; tr++) {   // (up to four tries at each step: either side, near or farther)
       const deep = false;   // (the user: »samo na vidnih mestih«: none deep in the woods any more, all near the road where the chase camera sees them)
