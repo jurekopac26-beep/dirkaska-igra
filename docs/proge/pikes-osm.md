@@ -32,4 +32,8 @@ Spremenjeno: uvoza in parkirišči Halfway ter Devil's Playground sta makadamska
 
 ## Meje
 
-Brez lastnega klica risanja (vse gre v kose scenerije), lasten naključni niz (drugo se ne premakne). Fizika, trasa, robniki in peščene cone (`curbAt`, `gravelAt`) so nespremenjeni.
+Brez lastnega klica risanja (vse gre v kose scenerije), lasten naključni niz. Zaradi dveh novih servisnih cest se nekaj skal in grmov ob cesti razporedi drugače kot prej. Nove stavbe stojijo za ograjo, zunaj vozne površine, zato nimajo trkov. Fizika, trasa, robniki in peščene cone (`curbAt`, `gravelAt`) so nespremenjeni.
+
+Referenca sveta (`tests/golden`) se za `pikes` in `pikesg` spremeni; osveži jo `golden.yml`.
+
+![Pred in po: Halfway (1008 m) in Devil's Playground (4028 m)](../slike/dodelava/pikes-osm-pred-po.webp)
