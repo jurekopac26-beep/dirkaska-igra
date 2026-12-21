@@ -12,13 +12,16 @@
      the side road w29093554 (highway=unclassified, lanes=1, surface=paved, smoothness=bad: patched asphalt), the concrete paths
      w709383930, w709383931, w709383932, the compacted footway w1032037824, the earth footways w68247887 and w1492010506, the service
      way w172247912 (surface=ground);
+     from 21. 12. 2026 (OSM of that day) also w309669615 (tertiary, asphalt, 2 lanes), the track w91906085 (tracktype=grade5) and the main
+     road PE-28G northwards from the junction (w82315404), and the speed bump n10252467931 (paint across the road only);
      the fortress wall's ruins w480271264, w480271265 (barrier=wall, ruins=yes): low courses of stone with gaps.
    Assumed (not in OSM): the hedges a) clipped, 1.3 m high and 1 m wide, or b) grown free, 2.2 m and 1.5 m (World.cuscoObcestje.hedge);
-     the ruins up to 1.2 m; the widths: side road 3.4 m, concrete paths 1.6 m, footways 1-1.2 m, service way 3 m.
+     the ruins up to 1.2 m; the widths: side road 3.4 m, concrete paths 1.6 m, footways 1-1.2 m, service way 3 m, w309669615 6 m, w91906085 2.6 m, PE-28G 7 m;
+     the bump's paint.
    Where a way meets the road it stops at the asphalt's edge (and at the car park's), laid over the verge on a low fill of earth (the
    ditch under it); its other ends and where it is not drawn further fade into the ground.
-   Not drawn: the locked gate w1120930471 and the gate n6668272936 on the concrete path (both on the game's verge, as the hedges there),
-   the track w83070427, the speed bump, the ticket booth, the toilets, the bins, the board, the parking by the street (w709383928).
+   Not drawn: the locked gate w1120930471 (on the game's verge, as the hedges there), the track w83070427, the ticket booth, the toilets, the bins, the board, the parking by the street (w709383928).
+   The gate n6668272936, the bus stop, the retaining walls, tree rows, woods and further buildings: js/world-cusco-realizem.js.
    No def.sideRoads, stubs or gaps: driving, physics and def.hills are unchanged.
    Data: © OpenStreetMap contributors, ODbL 1.0 (README.md, »Zasluge«), 22. 11. 2026
    =================================================================================================================================== */
@@ -45,11 +48,18 @@
     [3, -311.3, -264.3, -323.0, -276.4, -336.7, -288.7, -363.4, -334.8, -387.8, -377.5, -408.7, -413.3, -450.6, -438.7],   // w68247887
     [3, -174.1, -607.0, -175.8, -635.1, -176.1, -686.1],   // w1492010506 (from the road)
     [4, -192.3, -604.6, -197.8, -607.5, -205.5, -602.6, -212.0, -583.6, -216.1, -573.4, -227.6, -528.8, -225.5, -523.4, -216.3, -515.6, -206.6, -502.0, -205.0, -494.6,
-      -207.2, -488.3, -226.1, -467.2, -235.9, -441.9, -242.9, -419.9] ];   // w172247912 (from the road)
+      -207.2, -488.3, -226.1, -467.2, -235.9, -441.9, -242.9, -419.9],   // w172247912 (from the road)
+    [5, 267.6, -1058.3, 277.8, -1032.0, 310.0, -936.3, 318.5, -921.3, 323.1, -916.8, 329.9, -910.1, 352.3, -896.6, 381.1, -881.8, 393.9, -864.8, 399.6, -845.3,
+      404.7, -821.8, 412.2, -811.9],   // w309669615 (from the road, s 1776)
+    [6, 591.4, -1255.6, 578.4, -1256.6, 573.7, -1259.2, 570.0, -1261.2, 563.6, -1268.8, 559.4, -1281.9, 550.0, -1302.7, 535.9, -1322.5, 513.9, -1336.7, 494.0, -1357.5,
+      476.2, -1375.9],   // w91906085 (from the road, s 2384)
+    [7, 1035.2, -1364.9, 1037.6, -1345.1, 1051.7, -1206.0, 1061.3, -1095.5] ];   // w82315404 (PE-28G northwards, from the junction, s 2926)
+  const BUMP = 656;   // n10252467931 (traffic_calming=bump): metres after the start
   const RUINS = [[-150.7, -539.2, -143.3, -539.3, -143.1, -517.5, -137.5, -517.6], [-136.2, -565.5, -136.6, -545.6, -128.9, -545.4]];   // w480271264, w480271265
   // the ways' kinds: half width, the soft edge beyond it, colour (times the map), on the asphalt map, metres drawn from the way's start
   const WK = [[1.7, 0.45, [0.74, 0.73, 0.7], 1, 150], [0.8, 0.15, [0.56, 0.555, 0.52], 0, 200], [0.6, 0.3, [0.5, 0.44, 0.34], 0, 200],
-    [0.5, 0.35, [0.5, 0.42, 0.3], 0, 130], [1.5, 0.5, [0.53, 0.44, 0.32], 0, 130]];
+    [0.5, 0.35, [0.5, 0.42, 0.3], 0, 130], [1.5, 0.5, [0.53, 0.44, 0.32], 0, 130],
+    [3, 0.45, [0.62, 0.61, 0.59], 1, 190], [1.3, 0.5, [0.52, 0.43, 0.31], 0, 140], [3.5, 0.45, [0.6, 0.6, 0.6], 1, 190]];
   // the hedges: their cross-section (across -1..1, up 0..1), height, width, how much the size wanders
   const HP = {
     a: { P: [[-0.92, 0], [-1, 0.25], [-1, 0.85], [-0.85, 1], [0.85, 1], [1, 0.85], [1, 0.25], [0.92, 0]], H: 1.3, W: 1.0, j: 0.05 },
@@ -202,6 +212,11 @@
       }
       if (drawn) st.ways++;
     }
+    // the speed bump: a painted strip across the asphalt, yellow and dark bars (the paint is assumed); the road under it stays flat
+    { const s0 = T.startS + BUMP, i = T.idx(s0), e = (T.wAt ? T.wAt(i) : T.w) - 0.25, n = 12, g = gbAt(T.px[i], T.pz[i], 0, 0);
+      const at = (k, o) => { const f = (s0 + k) / T.ds, a = Math.floor(f), t = f - a, m = (A) => A[a] + (A[a + 1] - A[a]) * t; return [m(T.px) + m(T.nx) * o, m(T.hy) + 0.035, m(T.pz) + m(T.nz) * o]; };
+      for (let q = 0; q < n; q++) { const o0 = -e + 2 * e * q / n, o1 = -e + 2 * e * (q + 1) / n, c = q % 2 ? [0.2, 0.2, 0.2] : [0.86, 0.68, 0.14];
+        g.quadUp(at(-0.6, o0), at(0.6, o0), at(0.6, o1), at(-0.6, o1), [c, c, c, c], [[o0 / 3, 0], [o0 / 3, 0.4], [o1 / 3, 0.4], [o1 / 3, 0]]); } st.bump = 1; }
     const mats = {};
     const mat = (asph, fade) => { const key = (asph ? 'a' : 'g') + (fade ? 'f' : 'o');
       return mats[key] || (mats[key] = new THREE.MeshLambertMaterial(Object.assign({ map: asph ? asphT : grit, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 },
