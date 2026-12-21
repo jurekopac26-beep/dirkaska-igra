@@ -51,7 +51,7 @@ try {
   const hw = await page.evaluate(async () => { const r = await Napake.rrp.pisi(); return r ? (await Napake.rrp.beri(r.blob)).H.wx : null; });
   T.check('the file\'s header: the weather at the start and the shower (suho,ploha), not the rain at its end', /^suho,ploha(,|$)/.test(hw || ''), String(hw));
   await act('rp-here'); await page.waitForTimeout(300);
-  const at = async (t) => { await page.evaluate((t) => window.__game.rpSeek(t), t); await page.waitForTimeout(250); return wx(); };
+  const at = async (t) => { await page.evaluate((t) => window.__game.rpSeek(t), t); await page.waitForFunction(() => { const P = window.__game.replay; return P && P.tl === P.t; }, null, { timeout: 60000 }); return wx(); };   // (once the replay has drawn a frame at t, tl: a slow machine needs more than a fixed wait)
   const a = await at(2), b = await at(30);
   await act('rp-exit'); await page.waitForTimeout(300);
   const w1 = await wx();
