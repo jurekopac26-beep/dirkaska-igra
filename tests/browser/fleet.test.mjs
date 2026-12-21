@@ -347,7 +347,7 @@ try {
       for (const n of lost) { const p = PT[n]; if (p.wh != null || p.tl) continue; const Rr = U.ranges[n]; if (!v.kit.dead[n]) dead.push(n);   // (a trailer's part, tl: its look's, not the kit's)
         const at = Rr.o[1] > Rr.o[0] ? Rr.o[0] : Rr.i[0]; for (const [s, e] of [Rr.o, Rr.i]) for (let i = s; i < e; i++) if (pa[i * 3] !== pa[at * 3] || pa[i * 3 + 1] !== pa[at * 3 + 1] || pa[i * 3 + 2] !== pa[at * 3 + 2]) { notOne.push(n); break; } }
       for (const d of R.debris.filter(q => q.car === P.id)) {
-        const p = PT[d.part], ms = []; if (p && p.tl) continue;   // (a trailer's tyre: its look's piece, rezervna-kolesa.test.mjs)
+        const p = PT[d.part], ms = []; if (p && p.tl) continue;   // (a trailer's tyre: its look's piece)
         if (d.mesh && d.mesh.traverse) d.mesh.traverse(o => { if (o.isMesh) ms.push(o); });
         if (ms.length !== 1) { pieces.push(d.part + ': ' + ms.length + ' meshes'); continue; }
         const mm = ms[0], gg = mm.geometry; if (!gg.boundingBox) gg.computeBoundingBox();
