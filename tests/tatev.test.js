@@ -3,7 +3,7 @@
 // about 7.2 km: from the gorge's western rim (~1215 m) down the slope to the natural rock bridge over the river (~1013 m, the road's lowest
 // point), along the river past the warm spring and up the hairpins of the eastern wall towards Tatev (~1440 m). Its data as
 // tools/kratke/build.py wrote it and the short roads' world (js/world-kratke.js) reads it: the terrain's rows, the land cover's run-length
-// code (7 classes), the information board, the shrine and the café by the road, the far view's grid. A whole race (12 AI + the player on
+// code (7 classes), the information board, the café by the road, the far view's grid. A whole race (12 AI + the player on
 // autopilot): every car finishes and pulls up in its own slot past the line; a whole duel in the traffic on autopilot: both reach the finish
 // and the traffic keeps moving. The medal times of the time trial: the stock rally car on the autopilot. The places on the HUD in English
 // (js/lang.js, Lang.place).
@@ -59,7 +59,7 @@ check('track: the run-up for the grid behind the start (~200 m) and the room for
 }
 
 // 3. the data for the road's own world (tools/kratke/build.py): the terrain rows, the land cover cell for cell, the information board, the
-// shrine and the café within 60 m of the road (the camera's band), the far view's grid
+// café within 60 m of the road (the camera's band), the far view's grid
 {
   const D = def.dem, L = def.lc, A64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
   const rows = D.rows.length === D.nz && D.rows.every(([a, k]) => a >= 0 && a + k <= D.nx), cellsNear = D.rows.reduce((s, r) => s + r[1], 0), res = Buffer.from(D.res, 'base64').length === cellsNear;
@@ -68,8 +68,8 @@ check('track: the run-up for the grid behind the start (~200 m) and the room for
   check('data: the terrain rows and residuals, the land cover cell for cell (grass, trees and shrubs most of it)', rows && res && cells === L.nx * L.nz && maxC <= 6 && cnt[0] + cnt[1] + cnt[2] > cells / 2,
     `dem ${D.nx}x${D.nz}, lc ${L.nx}x${L.nz} (${cells} cells: grass ${cnt[0]}, trees ${cnt[1]}, shrubs ${cnt[2]}, built ${cnt[3]}, bare ${cnt[4]}, fields ${cnt[6]})`);
   const M = (def.marks || []).map(m => Object.assign({ k: m[2] }, sOf(m))), b = (def.boards || []).map(sOf);
-  check('data: the shrine and the café, the information board, by the road (the board within 60 m, the ruins\' shrine on the slope above within 90 m) on the race\'s stretch',
-    M.map(m => m.k).sort().join(',') === 'cafe,shrine' && M.concat(b).every(m => Math.abs(m.d) < 90 && m.s > 0 && m.s < T.raceLen) && b.every(m => Math.abs(m.d) < 60) && b.length === 1,
+  check('data: the café and the information board by the road (within 60 m; the ruins on the slope above are a ruin of def.bld, kind 3) on the race\'s stretch',
+    M.map(m => m.k).sort().join(',') === 'cafe' && M.concat(b).every(m => Math.abs(m.d) < 90 && m.s > 0 && m.s < T.raceLen) && b.every(m => Math.abs(m.d) < 60) && b.length === 1,
     M.concat(b).map(m => `${m.k || 'board'} ${Math.round(m.s)} m/${m.d.toFixed(1)}`).join(', '));
   const F = def.farDem, nf = F.nx * F.nz;
   check('data: the far view (~24 km round on a 300 m grid, heights 2 bytes a node; no lakes)',
