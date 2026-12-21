@@ -37,7 +37,10 @@ Iz OpenStreetMap (ODbL), pas do 60 m, `tools/proga/nring-predmeti.py` (zamik pro
 - **Parkirišča**: 15 (od 60 m² naprej), asfalt ali makadam po OSM, na njih stojijo avti. Od ceste se najbolj vidijo pri ~1,91–2,04, ~7,96–8,03, ~14,22–14,36 in ~19,11–19,19 km. Na njih ni gozda ne šopov trave, ograja ob Döttinger Höhe se pred njimi konča.
 - **Privzeto, ne po viru**: višina stolpov (20 m) in velikost samostojnih dreves; OSM ju nima.
 - **Proračun**: drevesa 90 318 → 90 090, risanje v mejah (`tests/browser/perf.test.mjs`); brez novih ljudi, brez trkov, vožnja enaka.
-- **Odprto** (spremeni vožnjo, zato samo predlog): po OSM je cesta večinoma široka 7,6–8,5 m (Breidscheid 9, ~17,1 km 10, Karussell 11, Döttinger Höhe 12), v igri povsod 11 m; mivka ob ~4,00, ~14,46 in ~15,30 km (`gravelAt`). Brv v gozdu pri Breidscheidu je v igri široka 6,5 m, po OSM 3 m.
+- **Odločitve uporabnika 21. 12.** (rob asfalta in podlaga se spremenita, jedro fizike ne); širine in mivko izračuna `tools/proga/nring-sirina.py`:
+  - **Širina ceste** (`widths`, izbira C »vmes«): na pol poti med OSM in dosedanjimi 11 m, najmanj 9 m, prehodi 30 m, kjer OSM širine nima, ostane 11 m. Po krogu 9,1–11,5 m (povprečje 9,9 m; OSM večinoma 7,6–8,5 m). Zadnjih ~750 m pred ciljem najmanj 9,8 m namesto 9 m: tam stoji štartna vrsta 100 avtov in najširša vozila sicer ne bi bila cela na asfaltu.
+  - **Mivka** (`gravelStrips`, izbira B): ob levem robu 3,86–4,01, 14,44–14,54 in 15,29–15,40 km, od robnika do ograje; zavira kot vsaka mivka v igri.
+  - **Brv** (`brU`, izbira B): 3 m po OSM namesto 6,5 m. To je gozdna pot pod progo pri ~4,02 km blizu Aremberga; prejšnji zapis »pri Breidscheidu« je bil napačen. Most pri ~19,7 km ostane 6,5 m, ker mu OSM širine ne da.
 - Slike pred/po: `docs/slike/nring-resnica/`.
 
 ## Realizem G → S → E (partyslo, 9. 12. 2026)

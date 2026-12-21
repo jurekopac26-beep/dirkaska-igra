@@ -61,14 +61,14 @@
     const bowl = (i) => T.bank && T.bank[i] > 0.08;
     const kerb = [new Uint8Array(N), new Uint8Array(N)];
     for (let i = 0; i < N; i++) if (T.curb[i]) { const k = T.k[i]; for (const side of [-1, 1]) { const inside = side * k > 0; if (bowl(i) && side === T.bankSide[i]) continue; if (inside || Math.abs(k) > 1 / 55) kerb[side > 0 ? 1 : 0][i] = 1; } }
-    const CH = 128, offs = [-w, -w * 2 / 3, -w / 3, 0, w / 3, w * 2 / 3, w], tileL = 8;
+    const CH = 128, offs = (i) => { const h = T.wAt(i); return [-h, -h * 2 / 3, -h / 3, 0, h / 3, h * 2 / 3, h]; }, tileL = 8;   // (the road's width changes along the lap: def.widths, T.wAt)
     // asphalt tone: resurfaced sections of 120-260 m (seams across the road), the rubbered racing line, darker still in the braking zones of the slower corners
     const secT = new Float32Array(N), brk = new Float32Array(N);
     for (let i0 = 0, k = 0; i0 < N; k++) { const n = 60 + Math.floor(crH(k, 3, 91) * 70), t = 0.9 + crH(k, 5, 91) * 0.17; for (let i = i0; i < Math.min(N, i0 + n); i++) secT[i] = t; i0 += n; }
     for (const c of T.corners) if (c.sev >= 2) for (let k = -60; k <= 6; k++) { const i = (c.i0 + k + N) % N, f = k < -10 ? sstep(-60, -12, k) : sstep(6, -10, k); if (f > brk[i]) brk[i] = f; }
-    const shade = (i, o) => { const rl = (T.gl || T.rl)[i]; let k = (0.8 - (0.15 + 0.1 * brk[i]) * Math.exp(-((o - rl) * (o - rl)) / 5)) * secT[i]; if (Math.abs(o) > w * 0.92) k -= 0.03;
+    const shade = (i, o) => { const rl = (T.gl || T.rl)[i]; let k = (0.8 - (0.15 + 0.1 * brk[i]) * Math.exp(-((o - rl) * (o - rl)) / 5)) * secT[i]; if (Math.abs(o) > T.wAt(i) * 0.92) k -= 0.03;
       return [k, k, k * 1.02]; };
-    const vergeRow = (i, side) => {   // cross-section beyond the road edge: [offset, height above the road], lifted onto the ground where it rises
+    const vergeRow = (i, side) => { const w = T.wAt(i);   // cross-section beyond the road edge: [offset, height above the road], lifted onto the ground where it rises
       const bar = side > 0 ? T.br[i] : T.bl[i], y = T.hy[i] + nrBankY(i, side * w), lift = (o, h) => { const q = side * o, g = nrGround(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) + 0.06 - y; return [o, Math.max(h, g)]; };
       return [[w, 0.0], [w + 1.2, -0.04], lift(Math.max(w + 1.8, bar - 0.4), -0.1), lift(bar + 0.8, -0.16), lift(bar + 3.2, -0.4)];
     };
@@ -88,8 +88,8 @@
       let pr = -1, pl = -1, pk = [-1, -1];
       for (let ii = c0; ii <= Math.min(c0 + CH, N); ii++) {
         const i = ii % N, v = ii * ds / tileL;
-        const r = gr.row(offs.map(o => Pt(i, o, 0.02)), offs.map(o => shade(i, o)), offs.map(o => [(o + w) / tileL, v]));
-        if (pr >= 0) gr.link(pr, r, 0, offs.length - 1); pr = r;
+        const w = T.wAt(i), os = offs(i), r = gr.row(os.map(o => Pt(i, o, 0.02)), os.map(o => shade(i, o)), os.map(o => [(o + T.w) / tileL, v]));
+        if (pr >= 0) gr.link(pr, r, 0, os.length - 1); pr = r;
         const wl = [0.94, 0.94, 0.9], l = gl.row([Pt(i, -w + 0.2, 0.034), Pt(i, -w + 0.5, 0.034), Pt(i, w - 0.5, 0.034), Pt(i, w - 0.2, 0.034)], [wl, wl, wl, wl]);
         if (pl >= 0) { const bs = bowl(i) ? T.bankSide[i] : 0; if (bs >= 0) gl.link(pl, l, 0, 1); if (bs <= 0) gl.link(pl, l, 2, 3); } pl = l;   // (no edge line along a bowl's concrete)
         for (const side of [-1, 1]) {
@@ -164,12 +164,31 @@
       let gb = null, pb = -1;
       for (let ii = 0; ii <= N; ii++) {   // (one mesh per bowl: culled apart)
         const i = ii % N; if (!bowl(i)) { if (gb) addM(gb, qMat); gb = null; pb = -1; continue; }
-        const os = (T.bankSide[i] < 0 ? [0, 1, 2, 3] : [3, 4, 5, 6]).map(k => offs[k]), gu = (o) => { const k = 0.7 + 0.3 * sstep(0.1, 1.6, w - o * T.bankSide[i]); return [k, k, k * 0.98]; };
+        const w = T.wAt(i), of = offs(i), os = (T.bankSide[i] < 0 ? [0, 1, 2, 3] : [3, 4, 5, 6]).map(k => of[k]), gu = (o) => { const k = 0.7 + 0.3 * sstep(0.1, 1.6, w - o * T.bankSide[i]); return [k, k, k * 0.98]; };
         if (!gb) gb = new RB(true);
         const r = gb.row(os.map(o => Pt(i, o, 0.024)), os.map(gu), os.map(o => [o / 6, ii * ds / 6]));
         if (pb >= 0) gb.link(pb, r, 0, 3); pb = r;
       }
       if (gb) addM(gb, qMat);
+    }
+
+    /* ---- the sand on the outside of three bends (def.gravelStrips by OpenStreetMap; Core: gravel there): from the kerb's outer edge to its width or
+       just before the barrier, on the verge's own profile; raked patches of lighter and darker sand, darker along the kerb, the ends drawn in ---- */
+    const naMivki = (x, z) => { if (!T.gstrip) return false; const n = nrNear(x, z), g = n.i >= 0 ? T.gstrip[n.lat > 0 ? 1 : 0] : null; if (!g) return false;   // (on the sand or by its edge: no grass there)
+      const k = Math.round(6 / ds); return n.dd < 0.5 && (g[n.i] || g[(n.i + k) % N] || g[(n.i - k + N) % N]) > 0; };
+    if (T.gstrip) {
+      const sMat = new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+      for (const [a, b, side, wd] of def.gravelStrips) {
+        const gs = new RB(true), i0 = T.idx(sAt(a)), n = Math.round((b - a) / ds), bar = side > 0 ? T.br : T.bl; let pr = -1;
+        for (let k = 0; k <= n; k++) {
+          const i = (i0 + k) % N, w = T.wAt(i), f = clamp(Math.min(k, n - k) * ds / 14, 0, 1), o0 = w + (kerb[side > 0 ? 1 : 0][i] ? T.curbW : 0.06), o3 = Math.max(o0 + 0.3, Math.min(w + T.curbW + wd, bar[i] - 0.45) - (1 - Math.sqrt(1 - (1 - f) * (1 - f))) * (wd - 1));
+          const o1 = Math.min(o3 - 0.1, Math.max(o0 + 0.1, w + 1.2)), o2 = lerp(o1, o3, 0.35), os = [o0, o1, o2, o3], q = (o) => { const p = P.n7(i * ds * 0.9 + o, o * 5) - 0.5, e = 0.78 + 0.22 * sstep(0, 2.2, o - o0), m = (1.55 + p * 0.3 + 0.06 * Math.sin(i * 0.8 + o * 1.7)) * e; return [m, m * 0.92, m * 0.74]; };
+          if (side < 0) os.reverse();
+          const p = os.map(o => Pt(i, side * o, vergeAt(i, side, o) + 0.035)), rw = gs.row(p, os.map(q), p.map(c => [c[0] / 2.5, -c[2] / 2.5]));
+          if (pr >= 0) gs.link(pr, rw, 0, 3); pr = rw;
+        }
+        addM(gs, sMat);
+      }
     }
 
     let nDecals = 0;
@@ -191,7 +210,7 @@
           if (t < 0.7) { const hw = 3.2 + RD() * 1.1; put(i, Math.max(2, Math.round(hw / ds)), (RD() - 0.5) * 1.6, hw, Math.floor(RD() * 16), 0.62 + RD() * 0.33, 3); }   // words (the cell's 2:1)
           else put(i, 1, (RD() - 0.5) * 4, 1.8 + RD() * 0.4, t < 0.85 ? 16 + Math.floor(RD() * 4) : 20 + Math.floor(RD() * 4), 0.7 + RD() * 0.25, 3); }   // signs, flags
         if (RD() < 0.11) put(i, 5 + Math.floor(RD() * 4), (RD() - 0.5) * 6, 1.2 + RD() * 0.6, 24 + Math.floor(RD() * 2), 0.9, 1);   // tar snakes
-        if (RD() < 0.07) { const hw = 1.5 + RD() * 1.2; put(i, 2 + Math.floor(RD() * 6), (RD() < 0.5 ? -1 : 1) * (w - 0.8 - hw) * RD(), hw, 28 + Math.floor(RD() * 4), 1, 0); }   // repair patches
+        if (RD() < 0.07) { const hw = 1.5 + RD() * 1.2; put(i, 2 + Math.floor(RD() * 6), (RD() < 0.5 ? -1 : 1) * (T.wAt(i) - 0.8 - hw) * RD(), hw, 28 + Math.floor(RD() * 4), 1, 0); }   // repair patches
       }
       for (const c of T.corners) if (c.sev >= 2) for (let n = RD() < 0.6 ? 2 : 1; n > 0; n--) put((c.i0 - 8 - Math.floor(RD() * 22) + N) % N, 10 + Math.floor(RD() * 5), (RD() - 0.5) * 1.2, 1.25, 26 + (RD() < 0.35 ? 1 : 0), 0.55 + RD() * 0.3, 2, true);   // tyre marks into the corner
       dcs.sort((a, b) => a[6] - b[6]);   // (patches under tar under tyre marks under paint)
@@ -201,7 +220,7 @@
         const cu = cell % 4, cv = Math.floor(cell / 4), u0 = cu / 4 + 1 / 512, u1 = (cu + 1) / 4 - 1 / 512, vt = 1 - cv / 8 - 1 / 1024, vb = 1 - (cv + 1) / 8 + 1 / 1024, col = [1, 1, 1, a];
         let pr = -1;
         for (let k = 0; k <= n; k++) {
-          const i = (i0 + k) % N, cc = clamp((fol ? (T.gl || T.rl)[i] : 0) + c, -(w - 0.7 - hw), w - 0.7 - hw), v = vb + (vt - vb) * k / n;
+          const i = (i0 + k) % N, lm = Math.max(0, T.wAt(i) - 0.5 - hw), cc = clamp((fol ? (T.gl || T.rl)[i] : 0) + c, -lm, lm), v = vb + (vt - vb) * k / n;
           const r = rb.row([Pt(i, cc - hw, 0.05), Pt(i, cc + hw, 0.05)], [col, col], [[u0, v], [u1, v]]);
           if (pr >= 0) rb.link(pr, r, 0, 1); pr = r;
         }
@@ -305,14 +324,14 @@
 
     const crB1 = excl.length;
     /* ---- bridges: the track on bridges over the roads (concrete parapets above), and two bridges over the track ---- */
-    for (const [x, z] of def.brU || []) {
+    for (const [x, z, wd = 6.5] of def.brU || []) {   // (wd: the deck's width)
       const i = T.nearestIdx(x, z), hd = T.hd[i], cx = T.px[i], cz = T.pz[i], y = T.hy[i], nx = T.nx[i], nz = T.nz[i], L = T.bl[i] + T.br[i] + 14, off = (T.br[i] - T.bl[i]) / 2, g = scen.get(cx, cz);
       const mx = cx + nx * off, mz = cz + nz * off;
-      box(g, mx, y + 6.6, mz, 6.5, 1.1, L, hd, [0.64, 0.64, 0.62], [0.52, 0.5, 0.46]);   // deck (a forest road over the track)
-      for (const f of [-1, 1]) box(g, mx + T.tx[i] * 3.1 * f, y + 7.7, mz + T.tz[i] * 3.1 * f, 0.25, 1.0, L, hd, [0.7, 0.7, 0.68]);   // parapets
+      box(g, mx, y + 6.6, mz, wd, 1.1, L, hd, [0.64, 0.64, 0.62], [0.52, 0.5, 0.46]);   // deck (a forest road over the track)
+      for (const f of [-1, 1]) box(g, mx + T.tx[i] * (wd / 2 - 0.15) * f, y + 7.7, mz + T.tz[i] * (wd / 2 - 0.15) * f, 0.25, 1.0, L, hd, [0.7, 0.7, 0.68]);   // parapets
       for (const sd of [-1, 1]) { const o = sd > 0 ? T.br[i] + 3 : -(T.bl[i] + 3), px = cx + nx * o, pz = cz + nz * o, gy = Math.min(nrGround(px, pz), y);   // abutments
-        box(g, px, gy - 1, pz, 7, y + 6.6 - gy + 1, 4.5, hd, [0.6, 0.6, 0.58], [0.5, 0.5, 0.48]); }
-      board(mx - T.tx[i] * 3.3, y + 6.62, mz - T.tz[i] * 3.3, T.tx[i], T.tz[i], Math.min(16, L - 4), 1.05, BAN + 1);
+        box(g, px, gy - 1, pz, wd + 0.5, y + 6.6 - gy + 1, 4.5, hd, [0.6, 0.6, 0.58], [0.5, 0.5, 0.48]); }
+      board(mx - T.tx[i] * (wd / 2 + 0.05), y + 6.62, mz - T.tz[i] * (wd / 2 + 0.05), T.tx[i], T.tz[i], Math.min(16, L - 4), 1.05, BAN + 1);
       exclPush(mx, mz, L / 2 + 6);
     }
     for (const b of P.br) {   // the track on a bridge over a road: the deck under the road and its verges, the abutments, and the road down in its cutting (nrH)
@@ -591,7 +610,7 @@
       G.col = G.cov = P.edge = null;   // (build only)
     }
 
-    if (World.ext && World.ext.goreRob && World.ext.goreRob.LOOK && World.ext.goreRob.LOOK.nring) World.ext.goreRob({ excluded, root, out }, 'nring', { gH: nrGround, slope: nrSlope, lc: nrLC, near: nrNear, bad: (x, z) => naPark(x, z, 0.5) });   // (the roadside ground: js/world-chase-bt17.js)
+    if (World.ext && World.ext.goreRob && World.ext.goreRob.LOOK && World.ext.goreRob.LOOK.nring) World.ext.goreRob({ excluded: (x, z) => excluded(x, z) || naMivki(x, z), root, out }, 'nring', { gH: nrGround, slope: nrSlope, lc: nrLC, near: nrNear, bad: (x, z) => naPark(x, z, 0.5) });   // (the roadside ground: js/world-chase-bt17.js)
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
     scen.addTo(sceneryGroup, matV, true, true);
     const bm = addM(ban, new THREE.MeshLambertMaterial({ map: atlas })); if (bm) bm.castShadow = false;

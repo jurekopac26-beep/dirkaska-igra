@@ -29,7 +29,7 @@
   const run = (G, L) => {
     const T = API.T, { root, matV } = G, excluded = G.excluded || (() => false), gT = G.gT, near = G.near, lc = G.lc;
     if (!root || !matV || !T || !T.br || !gT || !near) return null;
-    const bankY = G.bankY || (() => 0), N = T.px.length, w = T.w, cw = T.curbW || 1, ds = T.ds;
+    const bankY = G.bankY || (() => 0), N = T.px.length, cw = T.curbW || 1, ds = T.ds;   // (the road's edge: T.wAt, it follows def.widths)
     const pd = T.def && T.def.pit, PSD = pd ? (pd[0] < 0 ? -1 : 1) : 0;
     const pitI = (i) => !!T.pitAt && (T.pitAt(i * ds) || T.pitAt(i * ds + 25) || T.pitAt(i * ds - 25)) || (T.pitLead ? T.pitLead(i * ds) >= 0 : false);
     const pit = (i, sd) => !!pd && sd === PSD && pitI(i);
@@ -39,7 +39,7 @@
     // the builders' kerbs (js/world-nring.js, js/world-rbring.js): inside of every bend, outside only in the tighter ones
     const curbAt = (i, sd) => !!(T.curb && T.curb[i]) && (sd * T.k[i] > 0 || Math.abs(T.k[i]) > 1 / 70);
     // the verge as the builders lay it (js/world-nring.js, js/world-rbring.js; as js/world-chase-bt53.js): [offset, height above the road]
-    const yV = (i, sd, o) => { const y = T.hy[i] + bankY(i, sd * o); return y + (o <= w ? 0 : o >= w + 1.2 ? -0.04 : -0.04 * (o - w) / 1.2); };
+    const yV = (i, sd, o) => { const w = T.wAt(i), y = T.hy[i] + bankY(i, sd * o); return y + (o <= w ? 0 : o >= w + 1.2 ? -0.04 : -0.04 * (o - w) / 1.2); };
     const at = (i, sd, o) => [T.px[i] + T.nx[i] * sd * o, T.pz[i] + T.nz[i] * sd * o];
     const st = { rob: 0, zaplate: 0 };
     const soft = softScen(root, matV);
@@ -50,7 +50,7 @@
         const wd = wander(R), sh = wander(R); let prev = null;
         for (let i = 0; i <= N; i += step) {
           const ii = i % N, s = ii * ds, bar = sd > 0 ? T.br[ii] : T.bl[ii];
-          const o0 = w + (curbAt(ii, sd) ? cw : 0.04) + 0.02, o1 = o0 + L.edgeW[0] + wd(s) * (L.edgeW[1] - L.edgeW[0]);
+          const o0 = T.wAt(ii) + (curbAt(ii, sd) ? cw : 0.04) + 0.02, o1 = o0 + L.edgeW[0] + wd(s) * (L.edgeW[1] - L.edgeW[0]);
           let ok = !pit(ii, sd) && !ro(ii, sd) && bar - o1 > 0.6;
           if (ok) { const [cx, cz] = at(ii, sd, o1 + 0.5), c = lc ? lc(cx, cz) : 0; if (skip(c) || excluded(cx, cz)) ok = false;
             else { const q = near(cx, cz); if (q.i < 0 || gap(q.i, ii, N) > 12 || q.lat * sd < 0) ok = false; } }

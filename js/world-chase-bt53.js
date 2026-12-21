@@ -35,7 +35,7 @@
   const edges = (ctx, G, L) => {
     const T = API.T, { root, matV } = G, excluded = G.excluded || (() => false), gT = G.gT, near = G.near, lc = G.lc;
     if (!root || !matV || !T || !T.br || !gT || !near) return null;
-    const bankY = G.bankY || (() => 0), N = T.px.length, w = T.w, cw = T.curbW || 1, ds = T.ds;
+    const bankY = G.bankY || (() => 0), N = T.px.length, cw = T.curbW || 1, ds = T.ds;   // (the road's edge: T.wAt, it follows def.widths)
     const pd = T.def && T.def.pit, PSD = pd ? (pd[0] < 0 ? -1 : 1) : 0;
     const pitI = (i) => !!T.pitAt && (T.pitAt(i * ds) || T.pitAt(i * ds + 25) || T.pitAt(i * ds - 25)) || (T.pitLead ? T.pitLead(i * ds) >= 0 : false);
     const pit = (i, sd) => !!pd && sd === PSD && pitI(i);
@@ -44,7 +44,7 @@
       for (let d = -m; d <= m; d += Math.max(1, Math.round(4 / ds))) if (gv[(i + d + N) % N]) return true; return false; };
     const skip = (c) => c === 3 || c === 6;
     // the verge as the builders draw it (js/world-nring.js vergeRow, js/world-rbring.js rbVerge): [offset, height above the road]
-    const prof = (i, sd) => { const bar = sd > 0 ? T.br[i] : T.bl[i], y = T.hy[i], bk = (o) => bankY(i, sd * o), lift = (o, h) => [o, Math.max(h, gT(T.px[i] + T.nx[i] * sd * o, T.pz[i] + T.nz[i] * sd * o) + 0.06 - y - bk(o))];
+    const prof = (i, sd) => { const w = T.wAt(i), bar = sd > 0 ? T.br[i] : T.bl[i], y = T.hy[i], bk = (o) => bankY(i, sd * o), lift = (o, h) => [o, Math.max(h, gT(T.px[i] + T.nx[i] * sd * o, T.pz[i] + T.nz[i] * sd * o) + 0.06 - y - bk(o))];
       return [[w, 0.0], [w + 1.2, -0.04], lift(Math.max(w + 1.8, bar - 0.4), -0.1), lift(bar + 0.8, -0.16), lift(bar + 3.2, -0.4)]; };
     const hAt = (i, sd, o) => { const Q = prof(i, sd); let k = 0; while (k < Q.length - 2 && Q[k + 1][0] < o) k++; const a = Q[k], b = Q[k + 1];
       return T.hy[i] + bankY(i, sd * o) + a[1] + (b[1] - a[1]) * clamp((o - a[0]) / Math.max(1e-3, b[0] - a[0]), 0, 1); };
@@ -54,7 +54,7 @@
     { const R = rng(L.seed), soft = softScen(root, matV), step = L.step;
       for (let i = 0; i < N; i += Math.max(1, Math.round(step / ds))) for (const sd of [-1, 1]) {
         if (pit(i, sd) || ro(i, sd)) continue;
-        const bar = sd > 0 ? T.br[i] : T.bl[i], e0 = w + (T.curb && T.curb[i] ? cw : 0.05) + 0.5, e1 = bar - 0.45, g = hV(i);
+        const bar = sd > 0 ? T.br[i] : T.bl[i], e0 = T.wAt(i) + (T.curb && T.curb[i] ? cw : 0.05) + 0.5, e1 = bar - 0.45, g = hV(i);
         const [bx, bz] = at(i, sd, bar + 4, 0), c = lc ? lc(bx, bz) : 0; if (skip(c)) continue;
         const own = (x, z) => { const q = near(x, z); return q.i >= 0 && gap(q.i, i, N) * ds < 12 && q.dd <= 0 && Math.abs(q.lat) > e0 - 0.3 && Math.abs(q.lat) < bar - 0.3 && q.lat * sd > 0 && !excluded(x, z); };
         if (e1 - e0 > 0.9) for (let k = 0, n = (e1 - e0) > 3 ? 2 : 1; k < n; k++) {
