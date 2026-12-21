@@ -15,7 +15,7 @@
   if (L === '0') return;   // (the vehicles as their files draw them: for the before / after pictures)
   if (!['a', 'b', 'c'].includes(L)) L = 'c';
   const RANK = { a: 1, b: 2, c: 3 }[L];
-  // vozila: cesta (odsevniki; tablica, kjer je še ni: plate false, ko jo avto že ima), zaprto (zaobljeno steklo), ogl (manjkajoče ogledalo: x, y, z), ty (tablica: y), plate false: brez
+  // vozila: cesta (odsevniki; odsev: del, na katerem sta (sicer ju razvrsti telo: pri MEDVEDU bi padla v četrtini, ki ne bi več ležali ravno); tablica, kjer je še ni: plate false, ko jo avto že ima), zaprto (zaobljeno steklo), ogl (manjkajoče ogledalo: x, y, z), ty (tablica: y), plate false: brez
   const T = {
     bizon:    { cesta: false, zaprto: false },
     blisk:    { cesta: false, zaprto: false },
@@ -34,7 +34,7 @@
     levk:     { cesta: true, plate: false, zaprto: false },
     levs:     { cesta: true, zaprto: true },
     lisica:   { cesta: true, plate: false, zaprto: false },
-    medved:   { cesta: true, plate: false, zaprto: true },
+    medved:   { cesta: true, plate: false, zaprto: true, odsev: 'bumperR' },
     merjasec: { cesta: true, zaprto: true },
     miska:    { cesta: true, zaprto: true, ogl: true },
   };
@@ -64,7 +64,7 @@
     const S = K.body.secs.slice().sort((a, b) => a[0] - b[0]), R = S[0], N = S[S.length - 1];
     const xr = R[0] - 0.006, yb = R[2], yt = R[3], w = R[1];
     if (o.cesta) {   // A: the red reflectors low on the tail's corners
-      for (const sd of [-1, 1]) K.rect(xr, yb + 0.12, sd * w * 0.78, 0.07, 0.035, RED, { dir: '-x' });
+      for (const sd of [-1, 1]) K.rect(xr, yb + 0.12, sd * w * 0.78, 0.07, 0.035, RED, o.odsev ? { dir: '-x', host: o.odsev } : { dir: '-x' });
     }
     if (RANK >= 2 && o.cesta && o.plate !== false) {   // B: the rear plate, no text (a thin dark frame, the blue band on its left)
       const y = o.ty != null ? o.ty : yb + 0.33 * (yt - yb), x = xr - 0.004;
