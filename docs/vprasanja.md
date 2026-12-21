@@ -390,6 +390,8 @@ Livorno, dan dirke ob cesti (`js/world-livorno-dan.js`, po virih v `README.md`, 
 2. B: lažje: samo letve s trakom na stranskih cestah in 4 reditelji ob startu.
 3. C: več: A in še plastični vodni pregradi ob obali Antignana, trak ob startu, bale slame na zunanji strani lasnic (zgodovinski namig, za Livorno ni potrjen).
 
+Odločeno 21. 12.: **A** (privzeto v kodi, brez spremembe).
+
 ## Preklic
 
 Ko uporabnik reče »prekliči zbiranje vprašanj« ali spremeni ure, seja na računu (in vsakem drugem, kjer je nastavljeno) izbriše ali spremeni štiri opravila (`list_triggers`, nato `delete_trigger` ali `update_trigger`), sejo zbiranja arhivira (`archive_session`) in tu v Stanju zapiše datum. Stran ostane.
