@@ -1,6 +1,6 @@
 // Štajerska, Avstrija: the circuit at Spielberg in the Styrian hills (4.318 km, 10 turns, clockwise; docs/proge/rbring.md). The layout at its
 // real length, clockwise, a closed circuit of 2 laps; its ten turns (def.turns: their boards) each on the road in their order round the lap,
-// each turning its way (Turn 2 a left kink, Turns 6 and 7 the fast lefts, the rest rights); the named places only "Zavoj N" (no names of
+// each turning its way (Turn 2 a left kink, Turns 6 and 7 the fast lefts, the rest rights); the named turns only "Zavoj N" (no names of
 // people, the circuit's owners or sponsors in the game's text); the heights from the Austrian terrain model (the top of the hill at Turn 3
 // ~64 m over the start line, the climb from Turn 1 up to ~12 %, nowhere down steeper than ~9 %, the main straight the lowest); the pits on
 // the right of the main straight; the three DRS zones of the race (detection 160 m before Turn 1, 40 m before Turn 3, 120 m before Turn 10);
@@ -33,8 +33,9 @@ const apex = def.turns.map(([x, z]) => near(x, z).d);   // (Turns 1-10, metres a
 }
 
 // 2. the ten turns: their apexes (def.turns) on the road in their order round the lap; each turning its way within 50 m of its apex (+ left,
-// - right): Turn 2 a left kink, Turns 6 and 7 the fast lefts, the hairpin of Turn 3 and Turn 4 the tightest rights; the HUD's places only
-// "Zavoj N" (the turns by their numbers, as the rules want: no names of people, places of sponsors), each with the commentator's lines
+// - right): Turn 2 a left kink, Turns 6 and 7 the fast lefts, the hairpin of Turn 3 and Turn 4 the tightest rights; the HUD's turns only
+// "Zavoj N" (by their numbers, as the rules want: no names of people, places of sponsors), each with the commentator's lines; between them the
+// places beside the road within 60 m ({ n, d, say }: streams, a pond, woods, a wayside shrine), in their order round the lap
 {
   const turn = (d) => { let a = 0; for (let e = -50; e <= 50; e += T.ds) a += T.k[at(d + e)] * T.ds; return -a * 180 / Math.PI; };
   const deg = apex.map(turn), want = [[-1, 55], [1, 8], [-1, 110], [-1, 100], [-1, 15], [1, 60], [1, 60], [-1, 20], [-1, 55], [-1, 55]];
@@ -43,10 +44,12 @@ const apex = def.turns.map(([x, z]) => near(x, z).d);   // (Turns 1-10, metres a
     apex.map((d, k) => `T${k + 1} ${Math.round(d)} m`).join(', '));
   check('turns: each its way: rights 1, 3 (the hairpin), 4, 5, 8, 9, 10; lefts 2 (a kink), 6 and 7 (the fast lefts)', deg.every((a, k) => Math.sign(a) === want[k][0] && Math.abs(a) >= want[k][1]),
     deg.map((a, k) => `T${k + 1} ${a > 0 ? 'L' : 'R'} ${Math.abs(Math.round(a))}°`).join(', '));
-  const nm = def.names.map(([s, x, z]) => ({ s, q: near(x, z) }));
-  check('names: the HUD\'s places only "Zavoj N" (1, 2, 3, 4, 6, 7, 9, 10), each on its turn\'s apex, each with 2 or more lines for the commentator',
+  const nm = def.names.filter(Array.isArray).map(([s, x, z]) => ({ s, q: near(x, z) })), pl = def.names.filter(c => !Array.isArray(c));
+  check('names: the HUD\'s turns only "Zavoj N" (1, 2, 3, 4, 6, 7, 9, 10), each on its turn\'s apex, each with 2 or more lines for the commentator',
     nm.map(p => p.s).join('|') === 'Zavoj 1|Zavoj 2|Zavoj 3|Zavoj 4|Zavoj 6|Zavoj 7|Zavoj 9|Zavoj 10' && nm.every(p => Math.abs(p.q.d - apex[+p.s.slice(6) - 1]) < 5 && p.q.off < 3)
-      && def.names.every(c => Array.isArray(c[3]) && c[3].length >= 2), nm.map(p => `${p.s} ${Math.round(p.q.d)} m`).join(', '));
+      && def.names.filter(Array.isArray).every(c => Array.isArray(c[3]) && c[3].length >= 2), nm.map(p => `${p.s} ${Math.round(p.q.d)} m`).join(', '));
+  check('names: the places beside the road, each somewhere on the lap, in their order, each with 2 or more lines for the commentator',
+    pl.length > 0 && pl.every((p, k) => typeof p.n === 'string' && p.d > 0 && p.d < T.len && (!k || p.d > pl[k - 1].d) && Array.isArray(p.say) && p.say.length >= 2), pl.map(p => `${p.n} ${p.d} m`).join(', '));
   const words = JSON.stringify([def.name, def.desc, def.en, def.names, def.stands.map(s => s[7]), def.say]);
   check('names: in the game\'s text no names of people, the circuit\'s owners, races or sponsors (Lauda, Rindt, Domenig, Red Bull, A1-Ring, Österreichring, Grand Prix, Formula, MotoGP)',
     !/lauda|laude|rindt|domenig|red ?bull|\bA1\b|österreichring|grand prix|\bgp\b|formula|formel|motogp/i.test(words));
@@ -94,9 +97,9 @@ const apex = def.turns.map(([x, z]) => near(x, z).d);   // (Turns 1-10, metres a
   check('gravel strips: 2.5 m wide, on the left past the exits of Turns 9 and 10, nowhere else', !!G && wd === 2.5 && s9 > 20 && s10 > 20 && all === cells(0, apex[8] - 20, apex[9] + 90),
     G ? `Turn 9 ${s9} cells, Turn 10 ${s10}, all ${all}, ${wd} m` : 'none');
   check('sectors: the TV sectors at 0, 1.4 km and 3 km', (T.sectors || []).join() === '0,1400,3000');
-  check('grandstands: Start-Ziel (covered, the wing on it), Steiermark, Berg (15 sections, orange), T3 (orange), Nord (covered), T9, T10 (covered)',
+  check('grandstands: Start-Ziel (covered, the wing on it), Steiermark, Berg (13 sections, orange), T3 (orange), Nord (covered), T9, T10 (covered)',
     def.stands.map(s => s[7]).join() === 'START · ZIEL,STEIERMARK,BERG,T3,NORD,T9,T10' && def.stands.filter(s => s[4]).map(s => s[7]).join() === 'START · ZIEL,NORD,T10'
-      && def.stands.filter(s => s[6]).map(s => s[7]).join() === 'BERG,T3' && def.stands[2][5] === 15 && Array.isArray(def.wing));
+      && def.stands.filter(s => s[6]).map(s => s[7]).join() === 'BERG,T3' && def.stands[2][5] === 13 && Array.isArray(def.wing));
 }
 
 // 6. a whole race on autopilot: 21 AI and the player, 2 laps, in the dry and in the rain; every car to the finish; nobody put back (no rescue

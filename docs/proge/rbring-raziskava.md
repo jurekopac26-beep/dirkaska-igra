@@ -67,6 +67,14 @@ Izmerjeno 9. 12. 2026 iz OSM (`building=grandstand`, stavba boksov), projicirano
 
 Vir: © OpenStreetMap contributors (ODbL), poti 312030921, 312030917, 118364945, 604402038, 1228485529, 565072384, 1077517159, 1077423719, 1077423720, 118364939.
 
+## Okolica za ogradami (OSM, 21. 12.)
+Izsek 14,745–14,7725 V, 47,2115–47,2300 S; podatke pripravi `tools/rbring/obcestje.py`, riše jih `js/world-rbring-obcestje.js`. Rišemo do ~70 m od proge in samo zunaj ograd igre; predorov, boksov in paddocka se ne dotakne.
+- **Rišemo**: `highway=service` (ceste okoli dirkališča, `service=emergency_access` za redarje), `track`, `path`, `footway` in javne ceste; `natural=shingle` (prod), `natural=scrub` (grmovje), `barrier=wall`, `tyres` in `fence` (samo 5 m ali več za ogrado igre), `amenity=parking`.
+- **Ocenjeno** (v OSM ni mer): servisne ceste 3,8 m, redarske 3,2 m, makadam 2,5 m, javne 5,5 m, pešpoti 1,6 m; zid 1 m, ograja 1,8 m, grmi 0,8–1,8 m.
+- **Trasa**: črta v igri se ujema z OSM; oznake `width` za progo v OSM ni, zato širina ostane 13 m.
+- **Ograde v igri proti zidovom v OSM** (od sredine; v igri večinoma 10,7–11,5 m, na izletnih pasovih 22–27,5 m). Blizu tudi v resnici: start 9–10 m, desno 1400–2100 7,5–11 m, desno 3240–3600 7–10 m. V resnici precej dlje: levo 720–960 (17–50 m), desno 420–1240 (15–58 m), levo 1200–1340 (16–27 m), levo 1380–2040 (12–17 m), levo 2160–2900 (30–55 m), desno 2580–3120 (32–59 m), levo 3120–3300 (37–53 m), levo 3660–3960 (23–60 m), desno 3720–3860 (20–56 m). Premik ograd bi spremenil vožnjo, zato **čaka odločitev uporabnika**.
+- **Gledalci**: cone na travi `ga` ležijo večinoma na produ in cestah iz OSM, zato jih tam ni več (v preizkusu 36, prej 149); šotori, stojnice in stranišča se izognejo produ in cestam od 12 m za ogrado naprej.
+
 ## Viri in licence
 - © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) (API 0.6, izsek 14,745–14,785 V, 47,207–47,232 S, november 2026).
 - © offene Daten Österreichs – Digitales Geländemodell (DGM) Österreich (geoland.at), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
