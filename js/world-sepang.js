@@ -112,7 +112,7 @@
   // round the circuit (def.okolica: OSM, tools/sepang/okolica.py): the link roads of the short circuits and the real pit entry road (12 m of
   // race asphalt with white edge lines), the footpaths (2.2 m of pale paving), the helipads (a concrete disc 25 cm over the ground, a white
   // ring and the H), the wire fences (2.2 m, a post every 3 m); the roads up to the barriers (the second pit lane along the
-  // back straight runs under them: its outer half is seen), the fences from 3 m past them on, open where a road crosses.
+  // back straight behind its own wall: def.walls, 4450-4846 m), the fences from 3 m past them on, open where a road crosses.
   // The roads and paths one mesh, the fences one, the rest in the scenery's chunks
   function spOkolica({ root, tex, scen, exclPush, excluded, CR }, st) {
     const O = API.T.def.okolica; if (!O) return;
