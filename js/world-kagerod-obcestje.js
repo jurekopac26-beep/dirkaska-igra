@@ -10,8 +10,10 @@
      assumed, like the one track OSM tags surface=gravel).
      Sizes (OSM has no height, width or fence_type here: assumed): the fence 1.8 m, its galvanised steel posts 8 cm, the wires at
      0.45, 1.0 and 1.55 m; the gates 1.6 m high and as wide as the road; the service roads 3.5 m, the tracks 2.6 m.
-   Kept open (docs/realizem.md: only from sources): the roads in their culverts under the circuit (OSM tunnel=yes); the fence stops where
-     a road crosses it with no gate in OSM; no road within 15 m of the track (its run-offs, gravel beds and paddock: the builder's own).
+   Where a road meets the track, its first metres are def.stranske's (js/tracks/kagerod.js: the strip over the run-off, the open barrier,
+     the race day's posts across it); the ribbons here carry on from there, and stop at the pit complex, the stands and the buildings.
+     By the Vege å they keep off its banks. Their ground is kept clear (LK.build) before the builder sets up its posts and towers.
+   Kept open (docs/realizem.md: only from sources): the fence stops where a road crosses it with no gate in OSM.
    Not drawn: the paddock's asphalt area (OSM area=yes: js/world-rbring.js' own paddock), the circuit's raceways, the secondary road 109
      (113 m and more, behind the forest), the river (js/world-kagerod.js).
    Data: OpenStreetMap (© OpenStreetMap contributors, ODbL), the main API, 2026-11-23; metres, origin = the start line, x east, z south
@@ -63,37 +65,89 @@
     for (const [s0, t0, s1, t1] of [[-1, -1, 1, -1], [1, -1, 1, 1], [1, 1, -1, 1], [-1, 1, -1, -1]]) g.quadO(P(a, s0, t0), P(a, s1, t1), P(b, s1, t1), P(b, s0, t0), col, mid);
   }
 
+  // what a road stops at: the pit complex (the apron and the garages), the stands, the circuit's buildings
+  function blocks() {
+    const T = A.T, def = T.def, L = T.len, zones = [], b6 = (def.sk || {}).bld || [], bld = [];
+    if (LK.pitBox) zones.push([LK.pitBox[0] - 22, LK.pitBox[1] + 22, LK.pitBox[2], 29]);
+    for (const [a, b, sd, rows] of def.stands || []) zones.push([a - 3, b + 3, sd, rows * 0.95 + 6]);
+    for (let k = 0; k + 5 < b6.length; k += 6) { const h = b6[k + 4] * Math.PI / 180; bld.push([b6[k], b6[k + 1], b6[k + 2] / 2 + 0.6, b6[k + 3] / 2 + 0.6, Math.cos(h), Math.sin(h)]); }
+    return (x, z) => {
+      for (const b of bld) { const dx = x - b[0], dz = z - b[1]; if (Math.abs(dx * b[4] + dz * b[5]) < b[2] && Math.abs(dz * b[4] - dx * b[5]) < b[3]) return true; }
+      const q = A.nrNear(x, z); if (q.i < 0) return false;
+      const s = ((q.i * T.ds - T.startS) % L + L) % L;
+      return zones.some(([a, b, sd, dep]) => (q.lat < 0 ? -1 : 1) === sd && q.dd < dep && ((s >= a && s <= b) || (s - L >= a && s - L <= b)));
+    };
+  }
+  // the points of a way, every 2.5 m
+  const along = (W) => {
+    const pts = [];
+    for (let q = 2; q + 3 < W.length; q += 2) {
+      const ax = W[q], az = W[q + 1], bx = W[q + 2], bz = W[q + 3], m = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 2.5));
+      for (let t = q > 2 ? 1 : 0; t <= m; t++) pts.push(ax + (bx - ax) * t / m, az + (bz - az) * t / m);
+    }
+    return pts;
+  };
+  const built = LK.build;
+  LK.build = function (b) {
+    if (built) built(b);
+    const stop = blocks();
+    for (const W of WAYS) { const p = along(W); for (let k = 0; k < p.length; k += 2) { const x = p[k], z = p[k + 1], n = A.nrNear(x, z); if (n.i < 0 || n.dd < 2.9 || n.dd > 60 || stop(x, z)) continue; b.exclPush(x, z, W[1] + 1.5); b.CR.avoid(x, z, W[1] + 0.8); } }
+  };
+
   const base = LK.extra;
   LK.extra = function (o) { const mine = lay(o); const st = base(o) || {}; st.roadside = mine; return st; };
 
   function lay(o) {
-    const { root, scen, exclPush, excluded, CR, tex } = o, { RB, box, nrGround, nrNear } = A;
+    const { root, scen, exclPush, CR, tex } = o, { RB, box, nrGround, nrNear } = A;
     const st = { ways: 0, wayM: 0, posts: 0, gates: 0, meshes: 0 };
     const past = (x, z, m) => { const n = nrNear(x, z); return n.i < 0 || n.dd >= m; };
-    const later = [], keep = (x, z, r) => later.push(x, z, r), free = (x, z) => !(excluded && excluded(x, z));
+    const later = [], keep = (x, z, r) => later.push(x, z, r), stop = blocks();
+    const rv = (A.T.def.sk || {}).river || [], bank = (x, z) => { let d = 99; for (let k = 0; k + 3 < rv.length; k += 2) d = Math.min(d, segD(x, z, rv[k], rv[k + 1], rv[k + 2], rv[k + 3])); return ease(d - 5.1, 0.9); };   // (0 on the banks of the Vege å, 1 off them)
     const TILE = 240, tiles = [new Map(), new Map()];
-    const rbAt = (s, x, z) => { const key = Math.floor(x / TILE) + ',' + Math.floor(z / TILE); let rb = tiles[s].get(key); if (!rb) tiles[s].set(key, rb = new RB(true)); return rb; };
+    const rbAt = (s, x, z) => { const key = Math.floor(x / TILE) + ',' + Math.floor(z / TILE); let rb = tiles[s].get(key); if (!rb) tiles[s].set(key, rb = new RB(true, true)); return rb; };
 
-    // the roads: a ribbon on the ground, cut where it comes within 15 m of the track
+    // the roads: rows of points across, every 2.5 m along, on the ground, see-through at the edges, so the gravel runs out into the grass.
+    // A service road: two paler wheel lines on it; a track: two wheel ruts and the grass between them; the asphalt one: a firm edge.
+    // They run up to the barriers (there the strips of def.stranske take over: the first BAR m fade in over them); a free end (one that
+    // meets no other road drawn here, the edge of the data) fades out over FADE m, one at a building over 3 m: none ends with a hard edge
+    const FADE = 20, BAR = 8;
+    const SEC = [   // [across (m from the edge when below 0, else from the middle), shade, alpha]
+      [[0.45, 0.9, 0], [-0.2, 0.93, 0.92], [1.0, 1.05, 1], [0.6, 1.05, 1], [0, 0.93, 0.96]],   // a gravel service road
+      [[0.3, 0.92, 0], [-0.1, 0.96, 0.85], [0.95, 1.04, 0.95], [0.5, 1.0, 0.85], [0.28, 0.9, 0.22], [0, 0.9, 0.12]],   // a track
+      [[0.12, 0.9, 0], [-0.05, 0.94, 1], [0.8, 0.98, 1], [0, 1.03, 1]]];   // asphalt
+    const across = (k, hw) => { const H = SEC[k].map(([d, f, a], j) => [j < 2 ? hw + d : d, f, a]); return H.map(([d, f, a]) => [-d, f, a]).concat(H.slice(0, -1).reverse()); };
+    const joined = (W, x, z) => { for (const V of WAYS) if (V !== W) for (let q = 2; q + 3 < V.length; q += 2) if (segD(x, z, V[q], V[q + 1], V[q + 2], V[q + 3]) < 1.5) return true; return false; };
+    const patch = (x, z) => {   // (soft patches ~9 m across, 0 … 1)
+      const u = x / 9, v = z / 9, i = Math.floor(u), j = Math.floor(v), fu = u - i, fv = v - j, su = fu * fu * (3 - 2 * fu), sv = fv * fv * (3 - 2 * fv);
+      const a = hash(i, j), b = hash(i + 1, j), c = hash(i, j + 1), d = hash(i + 1, j + 1); return a + (b - a) * su + (c - a) * sv + (a - b - c + d) * su * sv;
+    };
+    const ease = (d, F) => { const t = Math.max(0, Math.min(1, d / F)); return t * t * (3 - 2 * t); };
     for (const W of WAYS) {
-      const s = W[0], col = WC[s], hw = W[1], U = 3, pts = [];
-      for (let q = 2; q + 3 < W.length; q += 2) {
-        const ax = W[q], az = W[q + 1], bx = W[q + 2], bz = W[q + 3], L = Math.hypot(bx - ax, bz - az), m = Math.max(1, Math.ceil(L / 2.5));
-        for (let t = q > 2 ? 1 : 0; t <= m; t++) pts.push(ax + (bx - ax) * t / m, az + (bz - az) * t / m);
+      const s = W[0], col = WC[s], hw = W[1], U = s ? 3 : 6, pts = along(W), S = [0], X = across(s ? 2 : hw < 1.5 ? 1 : 0, hw), nX = X.length;
+      const n = pts.length / 2, why = new Uint8Array(n), al = new Float64Array(n);   // why it is cut there: 1 the barrier, 2 a building
+      for (let k = 0; k < n; k++) {
+        const x = pts[2 * k], z = pts[2 * k + 1]; if (k) S.push(S[k - 1] + Math.hypot(x - pts[2 * k - 2], z - pts[2 * k - 1]));
+        why[k] = !past(x, z, hw + 0.4) ? 1 : stop(x, z) ? 2 : 0;
       }
-      let prev = null, pi = -1, prb = null, along = 0, pAl = 0;
-      for (let k = 0; k < pts.length; k += 2) {
-        const x = pts[k], z = pts[k + 1];
-        if (k) along += Math.hypot(x - pts[k - 2], z - pts[k - 1]);
-        if (!past(x, z, 15) || !free(x, z)) { prev = null; continue; }   // (not in the run-offs and the gravel beds: the builder's own)
-        const k0 = Math.max(0, k - 2), k1 = Math.min(pts.length - 2, k + 2), dx = pts[k1] - pts[k0], dz = pts[k1 + 1] - pts[k0 + 1], dl = Math.hypot(dx, dz) || 1;
-        const nx = -dz / dl, nz = dx / dl, f = 0.93 + 0.12 * hash(Math.round(x / 4), Math.round(z / 4)), c = col.map(v => v * f);
-        const row = [-hw, hw].map(e => [x + nx * e, nrGround(x + nx * e, z + nz * e) + 0.1 + 0.01 * s, z + nz * e]);
-        const cols = [c, c], uvs = [[-hw / U, along / U], [hw / U, along / U]], rb = rbAt(s, x, z);
+      // the alpha along: from the nearest cut or free end, one pass forwards, one back
+      const run = (k0, k1, dk, end) => { let c = end ? -1e9 : S[k0], F = FADE; for (let k = k0; k !== k1; k += dk) { if (why[k]) { c = S[k]; F = why[k] === 1 ? BAR : 3; } const a = ease(Math.abs(S[k] - c), F); al[k] = dk > 0 ? a : Math.min(al[k], a); } };
+      run(0, n, 1, joined(W, W[2], W[3])); run(n - 1, -1, -1, joined(W, W[W.length - 2], W[W.length - 1]));
+      let prev = null, pi = -1, prb = null;
+      for (let k = 0; k < n; k++) {
+        const x = pts[2 * k], z = pts[2 * k + 1]; if (why[k]) { prev = null; continue; }
+        const k0 = Math.max(0, k - 1), k1 = Math.min(n - 1, k + 1), dx = pts[2 * k1] - pts[2 * k0], dz = pts[2 * k1 + 1] - pts[2 * k0 + 1], dl = Math.hypot(dx, dz) || 1, nx = -dz / dl, nz = dx / dl;
+        const wob = s ? 0 : 0.35 * (patch(x + 300, z * 1.7) - 0.5), f = 0.94 + 0.12 * patch(x, z);   // (a gravel road's edge is not a ruled line)
+        const row = [], cols = [], uvs = [];
+        X.forEach(([e0, sh, a], j) => {
+          const e = j < 2 ? e0 - wob : j > nX - 3 ? e0 + wob : e0, px = x + nx * e, pz = z + nz * e;
+          row.push([px, nrGround(px, pz) + 0.09 + 0.01 * s, pz]); cols.push([col[0] * f * sh, col[1] * f * sh, col[2] * f * sh, a * al[k] * bank(px, pz)]); uvs.push([e / U, S[k] / U]);
+        });
+        const rb = rbAt(s, x, z);
         if (prev && rb !== prb) pi = rb.row(prev[0], prev[1], prev[2]);
         const r = rb.row(row, cols, uvs);
-        if (prev) { rb.link(pi, r, 0, 1); st.wayM += along - pAl; } else st.ways++;
-        prev = [row, cols, uvs]; pi = r; prb = rb; pAl = along; keep(x, z, hw + 1);
+        if (prev) { rb.link(pi, r, 0, nX - 1); st.wayM += S[k] - S[k - 1]; } else st.ways++;
+        prev = [row, cols, uvs]; pi = r; prb = rb; keep(x, z, hw + 1);
+        if (k % 2 === 0 && !past(x, z, 45)) CR.avoid(x, z, hw + 0.4);
       }
     }
 
@@ -129,8 +183,8 @@
 
     for (let k = 0; k < later.length; k += 3) exclPush(later[k], later[k + 1], later[k + 2]);
     tiles.forEach((T, s) => {
-      const mat = new THREE.MeshLambertMaterial({ map: s ? tex.asphalt : tex.sand, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 });
-      for (const rb of T.values()) { if (rb.empty) continue; const m = new THREE.Mesh(rb.geometry(), mat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'roadside-ways'; root.add(m); st.meshes++; }
+      const mat = new THREE.MeshLambertMaterial({ map: s ? tex.asphalt : tex.makadam, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 });
+      for (const rb of T.values()) { if (rb.empty) continue; const m = new THREE.Mesh(rb.geometry(), mat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'roadside-ways'; m.renderOrder = 1; root.add(m); st.meshes++; }
     });
     return st;
   }
