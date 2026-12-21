@@ -3942,41 +3942,41 @@
  "manchewe/cs": {
   "finished": 1,
   "cars": 1,
-  "winner": 59.89,
+  "winner": 60.53,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "33f45a8c8d62cbc3183e68a7"
+  "digest": "c79bd4513436ab24b010dc59"
  },
  "manchewe/cs/rain": {
   "finished": 1,
   "cars": 1,
-  "winner": 71.14,
+  "winner": 73.77,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "e4cf5f915a5a320848a33299"
+  "digest": "8a2c84546676064395dee36c"
  },
  "yungas/cs": {
   "finished": 1,
   "cars": 1,
-  "winner": 65.28,
-  "spins": 0,
-  "walls": 1,
-  "rescues": 0,
-  "nan": false,
-  "digest": "92a3c0de34c970681c0582d9"
- },
- "yungas/cs/rain": {
-  "finished": 1,
-  "cars": 1,
-  "winner": 77.33,
+  "winner": 69.65,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "017f585361ff4fbbbb554163"
+  "digest": "d9e02e50c657935c7201ab98"
+ },
+ "yungas/cs/rain": {
+  "finished": 1,
+  "cars": 1,
+  "winner": 83.63,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "3f155cc4f0b9c4a5278d25d3"
  }
 }

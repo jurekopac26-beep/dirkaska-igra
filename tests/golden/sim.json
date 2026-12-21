@@ -7756,11 +7756,11 @@
   }
  },
  "manchewe/race/cs": {
-  "digest": "1c66dd19299be1375e82cf6a",
-  "lead": 490.5,
+  "digest": "6a50d80134022fe217877a71",
+  "lead": 484.5,
   "car0": [
-   -6.08,
-   -67.44
+   -11.87,
+   -68.91
   ],
   "cover": {
    "dmg": 0,
@@ -7784,11 +7784,11 @@
   }
  },
  "manchewe/upg/cs": {
-  "digest": "399514864018d5933463762e",
-  "lead": 502.4,
+  "digest": "9dda1cfca722275fd210ecab",
+  "lead": 461.6,
   "car0": [
-   5.65,
-   -65.42
+   -32.04,
+   -79.6
   ],
   "cover": {
    "dmg": 0,
@@ -7798,11 +7798,11 @@
   }
  },
  "manchewe/crash/cs": {
-  "digest": "bc4cb4c1979f03b5a0a4598d",
-  "lead": 466.5,
+  "digest": "78b4f5cd10656d98e8225b63",
+  "lead": 459.2,
   "car0": [
-   -27.94,
-   -76.88
+   -33.99,
+   -80.93
   ],
   "cover": {
    "dmg": 0.19,
@@ -7812,11 +7812,11 @@
   }
  },
  "yungas/race/cs": {
-  "digest": "ba67b0fde9f9456804001f41",
-  "lead": 434.8,
+  "digest": "e9b8deb561dd2bb0a57dde52",
+  "lead": 404.9,
   "car0": [
-   167.87,
-   -350.28
+   145.1,
+   -335.6
   ],
   "cover": {
    "dmg": 0,
@@ -7826,11 +7826,11 @@
   }
  },
  "yungas/demo/cs": {
-  "digest": "acb921a22fa23be1f0f76a31",
-  "lead": 460.2,
+  "digest": "b6a71e9baa1183fb2ef1a098",
+  "lead": 455.5,
   "car0": [
-   192.25,
-   -350.18
+   187.58,
+   -350.43
   ],
   "cover": {
    "dmg": 0,
@@ -7840,11 +7840,11 @@
   }
  },
  "yungas/upg/cs": {
-  "digest": "ea8f5a6597f7521907ae3b02",
-  "lead": 437,
+  "digest": "b5eefac1fce884cdea7d7e66",
+  "lead": 414.6,
   "car0": [
-   170.12,
-   -356.61
+   149.6,
+   -344.26
   ],
   "cover": {
    "dmg": 0,
@@ -7854,11 +7854,11 @@
   }
  },
  "yungas/crash/cs": {
-  "digest": "07770352f31f328b234f08a9",
-  "lead": 403.3,
+  "digest": "faef41edbc2307e8221242ce",
+  "lead": 371.8,
   "car0": [
-   144.8,
-   -334.03
+   140.84,
+   -302.81
   ],
   "cover": {
    "dmg": 0.19,
