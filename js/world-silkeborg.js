@@ -36,13 +36,38 @@
       return false;
     });
   }
-  // a line [x, z, ...] with its corners rounded (each cut twice, by up to 6 m): a ribbon's inner edge stays smooth round OSM's nodes
+  // a line of points [x, z, half width] with its corners rounded (each cut twice, by up to 6 m): a ribbon's inner edge stays smooth round OSM's nodes
   const rounded = (p) => {
-    for (let t = 0; t < 2; t++) { const q = [p[0], p[1]], n = p.length;
-      for (let k = 2; k + 2 < n; k += 2) for (const j of [k - 2, k + 2]) { const dx = p[j] - p[k], dz = p[j + 1] - p[k + 1], u = Math.min(0.25, 6 / (Math.hypot(dx, dz) || 1)); q.push(p[k] + dx * u, p[k + 1] + dz * u); }
-      q.push(p[n - 2], p[n - 1]); p = q; }
+    for (let t = 0; t < 2; t++) { const q = [p[0]], n = p.length;
+      for (let k = 1; k + 1 < n; k++) for (const j of [k - 1, k + 1]) { const a = p[k], b = p[j], u = Math.min(0.25, 6 / (Math.hypot(b[0] - a[0], b[1] - a[1]) || 1)); q.push(a.map((v, i) => v + (b[i] - v) * u)); }
+      q.push(p[n - 1]); p = q; }
     return p;
   };
+  // the asphalt off the lap ([[kind, half width, [x, z, ...]], ...]) as LK.pads' ribbons: the pieces of a kind that meet end to end run on as one,
+  // so there is no notch at the join; where a narrower one meets a wider one it widens to it over 15 m
+  function ribbons(L) {
+    const S = 15, same = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 0.5, end = (p) => p[p.length - 1];
+    let Q = L.map(([kind, hw, p]) => { const o = []; for (let k = 0; k < p.length; k += 2) o.push([p[k], p[k + 1], hw]); return { kind, hw, p: o }; });
+    const widen = (p, w) => { const [a, b] = p, d = Math.hypot(b[0] - a[0], b[1] - a[1]), t = Math.min(1, S / d); return [[a[0], a[1], w], ...(t < 1 ? [[a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2]]] : []), ...p.slice(1)]; };
+    Q = Q.map(({ kind, hw, p }, i) => {
+      for (let e = 0; e < 2; e++) { const w = Math.max(hw, ...Q.filter((q, j) => j !== i && q.kind === kind && (same(q.p[0], p[0]) || same(end(q.p), p[0]))).map(q => q.hw)); if (w > hw) p = widen(p, w); p = p.slice().reverse(); }
+      return { kind, p };
+    });
+    for (let i = 0; i < Q.length; i++) for (let j = i + 1; j < Q.length; j++) {
+      const a = Q[i], b = Q[j]; if (a.kind !== b.kind) continue;
+      if (same(a.p[0], b.p[0]) || same(a.p[0], end(b.p))) a.p.reverse();
+      if (!same(end(a.p), b.p[0])) { if (!same(end(a.p), end(b.p))) continue; b.p.reverse(); }
+      a.p = a.p.concat(b.p.slice(1)); Q.splice(j, 1); j = i;
+    }
+    return Q.map(({ kind, p }) => {
+      if (p.length > 3 && same(p[0], end(p))) {   // (a ring: its seam in the middle of its longest straight, not in a corner)
+        const n = p.length - 1; let m = 0, D = 0; for (let k = 0; k < n; k++) { const d = Math.hypot(p[k + 1][0] - p[k][0], p[k + 1][1] - p[k][1]); if (d > D) { D = d; m = k; } }
+        const c = p[m].map((v, i) => (v + p[m + 1][i]) / 2); p = [c, ...p.slice(m + 1, n), ...p.slice(0, m + 1), c];
+      }
+      p = rounded(p);
+      return { p: p.flatMap(q => [q[0], q[1]]), w: p.map(q => q[2]), hw: Math.max(...p.map(q => q[2])), k: SK_PADK[kind] };
+    });
+  }
   let TAR = () => false;   // (the circuit's asphalt off the lap, of the build under way: LK.pads makes it, the verges use it)
   const nordic = (f, c, u0, u1, v0, v1) => ({ grid: [[0, u0, u1, 1], [0, v0, v1, 1], [[f, c, f], [c, c, c], [f, c, f]]] });   // (a Nordic cross: World.flagMesh's grid, the cross c from u0 to u1 along the flag (0 at the pole) and from v0 to v1 down it, the field f)
   const DK = nordic([0.78, 0.06, 0.16], [0.95, 0.95, 0.94], 12 / 37, 16 / 37, 12 / 28, 16 / 28);   // the Danish flag: a white Nordic cross on red
@@ -156,7 +181,7 @@
     silkeborg: { ban: SK_BAN, at: SK_AT, nums: 0, shirts: SK_SHIRTS, smoke: false, camps: 0, seC: [1.12, 1.02, 0.86], gravel: true, noVid: true,
       pitBox: [-40, 90, 1], vg: [0.95, 0.98, 0.8], edge: [1.12, 1.0, 0.88], mow: 0.5,   // (the pit building on the right of the straight; the verge drier at the end of the summer, worn sandy by the asphalt; fainter mowing stripes)
       woods: SK_WOODS, extra: skExtra,
-      pads: (def) => { const L = (def.sk && def.sk.pads) || []; TAR = onLines(L.filter(q => !q[0])); return L.map(([kind, hw, p]) => ({ p: rounded(p), hw, k: SK_PADK[kind] })); },   // the asphalt off the lap
+      pads: (def) => { const L = (def.sk && def.sk.pads) || []; TAR = onLines(L.filter(q => !q[0])); return ribbons(L); },   // the asphalt off the lap
       fl: { dk: DK }, ck: 2,   // (ck: chunks twice as big: from most places much of the short circuit is in view)
       flags: { stand: [{ dk: 0.7, tm: 0.3 }, { dk: 0.55, tm: 0.25, rb: 0.2 }], ga: { dk: 0.6, tm: 0.25, rb: 0.15 }, camp: { dk: 0.7, tm: 0.3 }, pole: 'dk', podium: 'dk' },
       vid: [], poles: [-150, 150, -1], runoff: ['SILKEBORG', 'JYLLAND', 'DANMARK'], straight: [-150, 120, -1],
