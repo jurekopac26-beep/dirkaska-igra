@@ -21,16 +21,16 @@
 #        name      (za korak lang) ime proge »Kraj, Država« (glava js/lang/<id>.js)
 #        en        (za korak lang) angleščina besedil na HUD: {"oznaka kraja": "English", "Do cilja": "To the finish", ...}
 #   2. Python: numpy in pillow sta v seji; pip install --break-system-packages scipy rasterio
-#   3. python3 -I tools/proga-podatki.py tools/<id>/config.json RAW [osm] [route] [data] [lang] [cover]   (brez korakov: osm, route, data, lang)
+#   3. python3 -I tools/proga-podatki.py tools/<id>/config.json RAW [osm] [route] [data] [cover] [lang]   (brez korakov: osm, route, data, lang)
 #        RAW: mapa ZUNAJ repozitorija za surove prenose (npr. scratchpad seje): RAW/osm/ (kosi), RAW/<id>-osm.json, RAW/<id>-route.json,
 #        RAW/<id>-ground.npz (predpomnilnik tal). Korak data piše tools/<id>/<id>.json (opis vsakega ključa v njegovem "about") ter
 #        dem.png, far.png, lc.png, lu.png, chm.png, col.png. Ponovni zagon prenese samo, česar še ni v RAW.
-#        Korak lang napiše angleščino besedil proge v js/lang/<id>.js (kraji `places` in `en` iz config.json; kraj brez angleščine dobi
-#        prazen niz, ki ga test lang-proge zavrne) in doda <script src="js/lang/<id>.js"> pred js/lang.js v index.html. Obstoječe
-#        datoteke ne prepiše. Besedila proge so samo v njeni datoteki: js/lang.js se za novo progo ne spreminja.
 #        Korak cover (realizem, paket G: docs/realizem/paket-g.md) prebere že narejeni tools/<id>/<id>.json (črto in izhodišče) in mu
 #        doda samo ključ "cover" in mrežo col.png: deleže razredov ESA WorldCover v pasu ob cesti po odsekih, levo in desno, ter barve
 #        tal iz letnega mozaika Sentinel-2. Drugih ključev ne spremeni in OSM ne prenaša znova; korak data naredi isto sam.
+#        Korak lang napiše angleščino besedil proge v js/lang/<id>.js (kraji `places` in `en` iz config.json; kraj brez angleščine dobi
+#        prazen niz, ki ga test lang-proge zavrne) in doda <script src="js/lang/<id>.js"> pred js/lang.js v index.html. Obstoječe
+#        datoteke ne prepiše. Besedila proge so samo v njeni datoteki: js/lang.js se za novo progo ne spreminja.
 #   4. Preveri pot na sliki (npr. preprost izris `line` in `places`) in v viru o progi; popravi točke v config.json in ponovi route + data.
 #
 # Kaj nastane (podrobno v "about" izhoda): sredinska črta vsakih ~5 m (OSM, vogali zaobljeni), višine ceste (Copernicus DEM GLO-30, ki je
@@ -1026,9 +1026,9 @@ def step_lang(raw):
     print('linked', tag, 'in index.html (before js/lang.js; then node tools/stamp.js)')
 
 def main():
-    if len(sys.argv) < 3: print(__doc__ or 'usage: python3 -I tools/proga-podatki.py tools/<id>/config.json RAW [osm] [route] [data] [lang] [cover]'); sys.exit(2)
+    if len(sys.argv) < 3: print(__doc__ or 'usage: python3 -I tools/proga-podatki.py tools/<id>/config.json RAW [osm] [route] [data] [cover] [lang]'); sys.exit(2)
     C.update(load_config(sys.argv[1])); raw = sys.argv[2]; os.makedirs(raw, exist_ok=True)
-    steps = [a for a in sys.argv[3:] if a in ('osm', 'route', 'data', 'lang', 'cover')] or ['osm', 'route', 'data', 'lang']
+    steps = [a for a in sys.argv[3:] if a in ('osm', 'route', 'data', 'cover', 'lang')] or ['osm', 'route', 'data', 'lang']
     if 'osm' in steps: step_osm(raw)
     if 'route' in steps: step_route(raw)
     if 'data' in steps: step_data(raw)

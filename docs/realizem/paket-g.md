@@ -49,12 +49,14 @@ Pred `main`: 2–3 možnosti s slikami naenkrat in slike zdaj in potem (Spa, Bel
 
 ### Kosi 2–4: v igri (13. 11. 2026)
 
-- **`js/world-rastje.js`** (`World.rastje`): velja samo za prave proge (`prava`: brez `test` in `pending`, ne Suzuka, Irohazaka, Medvode) **z meritvami** v `MERITVE` (`aktivna`). Meritve imajo Spa (predogled v G0), Rio do Rastro (G2, spodaj), Chapman's Peak, Nürburg in Tianmen (vsi spodaj); ostale proge so do številke enake, dokler ne dobijo meritev v G1–G4. Nobenega klica risanja ali oglišča več: barve gredo na barvo materiala (en množilnik) ali, na gorski cesti, v barve oglišč, svetloba na številke teme, prehod na barve, ki jih rob trave že ima.
+- **`js/world-rastje.js`** (`World.rastje`): velja samo za prave proge (`prava`: brez `test` in `pending`, ne Suzuka, Irohazaka, Medvode) **z meritvami** v `MERITVE` (`aktivna`). Meritve imajo Spa (predogled v G0), Chapman's Peak, Nürburg in Tianmen (vsi spodaj); ostale proge so do številke enake, dokler ne dobijo meritev v G1–G4. Nobenega klica risanja ali oglišča več: barve gredo na barvo materiala (en množilnik) ali, na gorski cesti, v barve oglišč, svetloba na številke teme, prehod na barve, ki jih rob trave že ima.
 - **Kos 2, kompleti in barve**: `PODNEBJA` (Köppen–Geiger) našteje vrste dreves podnebja kot oblike, ki jih graditelji že rišejo (»mehke krogle« ostanejo); deleži in barve pridejo iz meritev. `MERITVE.spa`: pas 8–60 m, drevesa 33,7 % (`393e34`), trava 9,3 % (`4c5143`), pozidano 57,0 % (`5d5951`: izletne cone in boksi); okvir proge lat 50,44406, lon 5,965126 (gozd iz `def.lc` poravnan na drevesa WorldCover, korelacija 0,69, ker OSM iz okolja ni dosegljiv). `barve()` izmeri, kakšno barvo igra zdaj riše (drevesa: barve oglišč vrst × barve primerkov; trava: barva tal na odprtem v pasu 8–60 m × povprečje slike trave) in materialu tal (`gMat`) in dreves (`tMat`) da odtenek meritve, svetlost ostane (`mnozilnik`; izmerjene barve so od zgoraj, skozi zrak, s sencami, zato svetlost ni prava za oko ob cesti). Moč `MOC` (0 nič, 1 ves odtenek) je uporabnikova izbira: 0,35 (spodaj »Odločitev: moč 35 %«).
 - **Kos 3, svetloba**: `look(t, def)` v `applyTheme` (`js/render.js`, `lookDef` iz gradnje sveta): poletno opoldansko sonce na širini proge (90° − |lat| + 23,44°), zračna masa 1/sin višine in Rayleighova optična globina (0,052 / 0,098 / 0,236) premakneta barvo in moč sonca proti soncu v zenitu. Spa: višina 63°, sonce za ~1 % šibkejše in za ~2 % manj modro; nebo in ton proge ostaneta.
 - **Kos 4, prehod**: `prehod(c, g, u)` v robu trave ob ograji Spa (`js/world-spa.js`): pasovi košnje preidejo v barvo pobočja čez širino roba (malo ob cesti, vse na koncu), namesto ostrega roba na zadnjih dveh točkah.
 
 ### G2 · Rio do Rastro, Brazilija (13. 11. 2026)
+
+**Ni v #763** (21. 12. 2026): proga je predlagana za izbris (#1756), zato njene spremembe niso vključene; če ostane, so v commitu `6303e6cb`. Spodaj je zapis meritve.
 
 Prva proga prehoda (v tabeli prog v `docs/realizem.md` ima samo paket G; E pride s svojim sklopom, #657).
 
@@ -146,4 +148,3 @@ Veja `realizem/g-quezaltepeque` (osnova `zbirna/realizem-g`), jure.kopac26, PR #
 - **Odtenek (izbira A, 8. 12. 2026, privzet brez stikala):** odtenek tal ×1,113 / 0,967 / 1,293 in listja ×1,045 / 0,979 / 1,355; lava in tla ob hišah izvzeta (`QZ_TLA`). 235 klicev, 424 tisoč oglišč, kot prej.
 - **Možnost B** (drevesa po višini krošenj) ni izbrana; 9. 12. odstranjena.
 - **Odprto:** referenca sveta za `quezaltepeque` se osveži samo z `golden.yml`; prekrivanje z `dodelava/quezaltepeque` (#1323) v `js/world-quezaltepeque.js`.
-

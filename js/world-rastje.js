@@ -44,8 +44,6 @@
   const MERITVE = {
     spa: { podnebje: 'Cfb', lat: 50.44406, lon: 5.965126, delez: { drevesa: 0.337, trava: 0.093, pozidano: 0.570 },
       barva: { drevesa: 0x393e34, trava: 0x4c5143, pozidano: 0x5d5951 } },
-    rastro: { podnebje: 'Cfb', lat: -28.395383, lon: -49.543494, delez: { drevesa: 0.653, trava: 0.311, pozidano: 0.036 },
-      barva: { drevesa: 0x333c2f, trava: 0x464638, pozidano: 0x5a574c }, drevesa: ['listavec', 'aravkarija', 'palma', 'drevesna praprot', 'bambus'] },
     chapman: { podnebje: 'Csb', lat: -34.048739, lon: 18.361913, delez: { drevesa: 0.324, grmovje: 0.314, trava: 0.328, pozidano: 0.028, golo: 0.003, voda: 0.004 },
       barva: { drevesa: 0x373b27, grmovje: 0x434031, trava: 0x474532, odprto: 0x454232, pozidano: 0x5e5b4e, golo: 0x6f685e },
       drevesa: ['pinija', 'fynbos', 'protea', 'resa', 'restio'], odsek: 49.84,
