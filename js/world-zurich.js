@@ -23,15 +23,37 @@
   API.sync.push(() => { ({ T } = API); });
   const LAKE = 0;   // the lake's and the Limmat's level: the track's heights are metres above the lake (405.9 m)
 
+  // ---- the leaves' texture (256 x 256, tiles, a tile ~3.3 m of a crown; the trees' material below): some 1500 leaves over one another, each with its
+  // own light (r, a lighter midrib, darker at its edge) and number (g), the dark of the crown's inside in the gaps; painted once ----
+  let LEAF = null;
+  function zhLeafTex() {
+    if (LEAF) return LEAF;
+    const N = 256, d = new Uint8Array(N * N * 4), R = rng(1221);
+    for (let i = 0; i < N * N; i++) { d[i * 4] = 70; d[i * 4 + 1] = 235; d[i * 4 + 3] = 255; }
+    for (let q = 0; q < 1500; q++) {
+      const cx = R() * N, cz = R() * N, a = R() * TAU, ca = Math.cos(a), sa = Math.sin(a), l = 7 + R() * 4.5, w = l * (0.44 + R() * 0.16), b = 0.4 + 0.42 * (q / 1500) + R() * 0.22, id = Math.floor(R() * 256);
+      for (let j = -12; j <= 12; j++) for (let i = -12; i <= 12; i++) {
+        const u = (i * ca + j * sa) / l, v = (j * ca - i * sa) / w, e = Math.abs(v) / Math.max(0.01, 1 - u * u); if (Math.abs(u) >= 1 || e > 1) continue;
+        const k = (((Math.floor(cz) + j + N) % N) * N + (Math.floor(cx) + i + N) % N) * 4;
+        d[k] = Math.min(255, 255 * b * (1.08 - 0.3 * e * e + (e < 0.14 ? 0.1 : 0))); d[k + 1] = id;
+      }
+    }
+    LEAF = new THREE.DataTexture(d, N, N, THREE.RGBAFormat); LEAF.wrapS = LEAF.wrapT = THREE.RepeatWrapping; LEAF.magFilter = THREE.LinearFilter; LEAF.minFilter = THREE.LinearMipmapLinearFilter; LEAF.generateMipmaps = true; LEAF.needsUpdate = true;
+    return LEAF;
+  }
+
   // ---- the trees (unit height 1, instanced; OSM's leaf_type, genus / species: tools/zurich/side.py's kinds): 0 a broadleaved tree (a lime's,
   // a maple's crown: a main mass and three lobes on a clear trunk), 1 a plane (wider and flatter, lighter leaves, a pale mottled trunk),
-  // 2 a conifer (three stacked cones) ----
+  // 2 a conifer (three stacked cones), 3 a maple (genus Acer: a round, full, darker crown, set low), 4 a horse chestnut (Aesculus: a tall broad
+  // dome of dark leaves nearly down to the ground on a short thick trunk) ----
   function zhTreeGeo(kind) {
     const g = new GB(), R = rng(1218 + kind), rs = API.ROCK_SMOOTH; API.ROCK_SMOOTH = true;
     const lobes = (c, y, r, sy, n, o, lr, ly, lsy) => { ico(g, 0, y, 0, r, sy, c, R, 0.16);
       for (let q = 0; q < n; q++) { const a = (q + R() * 0.4) / n * TAU, k = 0.9 + R() * 0.2; ico(g, Math.cos(a) * o * k, ly + (R() - 0.5) * 0.06, Math.sin(a) * o * k, lr * k, lsy, [c[0] * (0.92 + R() * 0.12), c[1] * (0.92 + R() * 0.12), c[2] * 0.95], R, 0.16); } };
-    if (kind === 0) { cyl(g, 0, -0.02, 0, 0.032, 0.42, 4, [0.36, 0.31, 0.26], null, 0.022); lobes([0.29, 0.41, 0.19], 0.7, 0.3, 0.95, 3, 0.19, 0.23, 0.6, 0.9); }
-    else if (kind === 1) { cyl(g, 0, -0.02, 0, 0.036, 0.4, 4, [0.56, 0.53, 0.44], null, 0.026); lobes([0.31, 0.43, 0.2], 0.66, 0.33, 0.72, 3, 0.25, 0.24, 0.58, 0.72); }
+    if (kind === 0) { cyl(g, 0, -0.02, 0, 0.032, 0.62, 4, [0.36, 0.31, 0.26], null, 0.022); lobes([0.29, 0.41, 0.19], 0.7, 0.3, 0.95, 3, 0.19, 0.23, 0.6, 0.9); }
+    else if (kind === 1) { cyl(g, 0, -0.02, 0, 0.036, 0.6, 4, [0.56, 0.53, 0.44], null, 0.026); lobes([0.31, 0.43, 0.2], 0.66, 0.33, 0.72, 3, 0.25, 0.24, 0.58, 0.72); }
+    else if (kind === 3) { cyl(g, 0, -0.02, 0, 0.03, 0.55, 4, [0.34, 0.31, 0.27], null, 0.022); lobes([0.25, 0.39, 0.16], 0.62, 0.35, 1.02, 3, 0.12, 0.27, 0.5, 0.9); }
+    else if (kind === 4) { cyl(g, 0, -0.02, 0, 0.042, 0.5, 4, [0.33, 0.28, 0.24], null, 0.032); lobes([0.21, 0.34, 0.14], 0.6, 0.36, 1.08, 4, 0.2, 0.25, 0.42, 1); }
     else { cyl(g, 0, -0.02, 0, 0.03, 0.2, 4, [0.33, 0.27, 0.22], null, 0.02); const c = [0.16, 0.29, 0.17];
       for (const [y, r, h] of [[0.14, 0.3, 0.42], [0.4, 0.23, 0.36], [0.64, 0.14, 0.38]]) cyl(g, 0, y, 0, r, h, 6, [c[0] * (0.8 + y * 0.4), c[1] * (0.8 + y * 0.4), c[2] * (0.8 + y * 0.4)], null, 0); }
     API.ROCK_SMOOTH = rs;
@@ -513,7 +535,16 @@
           const wd = Math.min(5, wn * 0.32), h0 = HA + 1.6, h1 = hn + rh * 0.62 - wd * 0.75, ex = (bw[0] - aw[0]) / ll, ez = (bw[1] - aw[1]) / ll, ux = nx * fl, uz = nz * fl;
           win(aw, bw, ux, uz, ll, h0, h1, wd, ll - 1.25); nEnd++;
           for (const t of [-wd / 6, wd / 6]) { const at = (dt, h) => [aw[0] + ex * (ll / 2 + t + dt) + ux * 0.1, y + h, aw[1] + ez * (ll / 2 + t + dt) + uz * 0.1];   // (its two stone mullions: three lights)
-            g.quadO(at(-0.13, h0), at(0.13, h0), at(0.13, h1 + wd * 0.35), at(-0.13, h1 + wd * 0.35), ST, inn); } } }
+            g.quadO(at(-0.13, h0), at(0.13, h0), at(0.13, h1 - wd * 0.05), at(-0.13, h1 - wd * 0.05), ST, inn); }
+          // (its tracery: a stone frame, the three lights' pointed arches, over them a rose, a ring of eight with a cross of thin bars)
+          const Wt = (u, h) => [aw[0] + ex * (ll / 2 + u) + ux * 0.12, y + h, aw[1] + ez * (ll / 2 + u) + uz * 0.12];
+          const bar = (u0, ha, u1, hb, t) => { const du = u1 - u0, dh = hb - ha, l = Math.hypot(du, dh) || 1, p = -dh / l * t, q = du / l * t; g.quadO(Wt(u0 - p, ha - q), Wt(u1 - p, hb - q), Wt(u1 + p, hb + q), Wt(u0 + p, ha + q), ST, inn); };
+          for (const s of [-1, 1]) { bar(s * wd / 2, h0, s * wd / 2, h1, 0.16); bar(s * wd / 2, h1, 0, h1 + wd * 0.75, 0.16); }
+          bar(-wd / 2 - 0.3, h0, wd / 2 + 0.3, h0, 0.2);
+          const hs = h1 - wd * 0.05, hr0 = h1 + wd * 0.27, rr = wd * 0.15;
+          for (const c of [-wd / 3, 0, wd / 3]) for (const s of [-1, 1]) bar(c + s * wd / 6, hs - wd * 0.12, c, hs + wd * 0.08, 0.09);
+          for (let q = 0; q < 8; q++) { const a = (q + 0.5) / 8 * TAU, b = (q + 1.5) / 8 * TAU; bar(Math.cos(a) * rr, hr0 + Math.sin(a) * rr, Math.cos(b) * rr, hr0 + Math.sin(b) * rr, 0.09); }
+          bar(-rr, hr0, rr, hr0, 0.05); bar(0, hr0 - rr, 0, hr0 + rr, 0.05); } }
       const nc = Math.max(6, Math.round(Math.hypot(wn / 2, rh) / 1.05)), hr = rng((Math.round(o.x * 10) * 73856093) ^ (Math.round(o.z * 10) * 19349663)), SL2 = vary(SL, hr, 0.06), inR = Q(0, hn + rh * 0.3, 0);
       for (const [sd, cc] of [[-1, SL], [1, SL2]]) for (let k = 0; k < nc; k++) {
         const t0 = k / nc, t1 = (k + 1) / nc, f = k === 0 ? 0.82 : k === nc - 1 ? 0.88 : k % 2 ? 0.93 : 1.04, cb = cc.map(c => c * f), e0 = sd * (wn / 2 + 0.35) * (1 - t0), e1 = sd * (wn / 2 + 0.35) * (1 - t1);
@@ -1265,23 +1296,34 @@
     const WIND = { value: 0 }; out.dyn.wind = WIND;
     tMat.onBeforeCompile = (sh) => {
       sh.uniforms.uWind = WIND;
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uWind;').replace('#include <begin_vertex>', '#include <begin_vertex>\n' +
+      // the leaves: a small texture of leaves laid over the crowns in metres (zhLeafTex: r their light, g each leaf's own number; by the side the
+      // surface faces, one look-up), with broad clumps of light and shade, darker underneath, and whole leaves missing where the surface turns away
+      // from the camera, so the outline is ragged; not on the trunks (by the distance from the tree's axis, so in every season)
+      sh.uniforms.uLeaf = { value: zhLeafTex() };
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uLeaf;\nvarying vec4 vLf;\nvarying vec3 vLn;\nvarying vec2 vLh;')
+        .replace('#include <color_fragment>', '#include <color_fragment>\nvec3 lfN = abs( vLn );\nvec2 lfU = lfN.y > lfN.x && lfN.y > lfN.z ? vLf.xz : ( lfN.x > lfN.z ? vLf.zy : vLf.xy );\nvec4 lfT = texture2D( uLeaf, lfU * 0.3 );\n' +
+        'if ( vLh.y > 0.046 || vLh.x > 0.64 ) {\nfloat lfA = sin( vLf.x * 2.1 + sin( vLf.y * 1.7 ) ) * sin( vLf.y * 2.4 + sin( vLf.z * 1.9 ) ) * sin( vLf.z * 2.2 + 1.3 );\n' +
+        'if ( vLf.w < 0.06 + 0.5 * lfT.g + 0.14 * lfA ) discard;\n' +
+        'diffuseColor.rgb *= ( 0.36 + 0.86 * lfT.r + 0.18 * lfA ) * mix( 0.7, 1.12, smoothstep( 0.3, 0.8, vLh.x ) );\n}');
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uWind;\nvarying vec4 vLf;\nvarying vec3 vLn;\nvarying vec2 vLh;')
+        .replace('#include <project_vertex>', '#include <project_vertex>\nvLh = vec2( position.y, length( position.xz ) );\nvLn = normal;\nvLf = vec4( position, abs( dot( normalize( transformedNormal ), normalize( mvPosition.xyz ) ) ) );\n' +
+        '#ifdef USE_INSTANCING\nvLf.xyz = position * vec3( length( instanceMatrix[0].xyz ), length( instanceMatrix[1].xyz ), length( instanceMatrix[2].xyz ) ) + instanceMatrix[3].zxy * 0.37;\n#endif').replace('#include <begin_vertex>', '#include <begin_vertex>\n' +
         '#ifdef USE_INSTANCING\nfloat wPh = instanceMatrix[3].x * 0.07 + instanceMatrix[3].z * 0.05;\n#else\nfloat wPh = 0.0;\n#endif\n' +
         'float wK = position.y * position.y * 0.014;\ntransformed.x += wK * sin( uWind * 1.1 + wPh );\ntransformed.z += wK * 0.6 * sin( uWind * 0.83 + wPh * 1.7 );');
     };
     tMat.customProgramCacheKey = () => 'zhTreeWind';
-    const TK = [0, 1, 2].map(k => new IChunks(zhTreeGeo(k), tMat, 256));
-    // OSM's kinds and crowns (tools/zurich/side.py: every tree within 150 m, the near ones' too): a plane's shape for genus Platanus, a conifer's
-    // for leaf_type=needleleaved, else a broadleaved crown; diameter_crown (64 trees) sets the crown's width and, by it, the height
+    const TK = [0, 1, 2, 3, 4].map(k => new IChunks(zhTreeGeo(k), tMat, 256));
+    // OSM's kinds and crowns (tools/zurich/side.py: every tree within 150 m, the near ones' too): a plane's shape for genus Platanus, a maple's
+    // for Acer, a horse chestnut's for Aesculus, a conifer's for leaf_type=needleleaved, else a broadleaved crown; diameter_crown (64 trees) sets the crown's width and, by it, the height
     const OSMT = new Map(), okey = (x, z) => Math.round(x) + ',' + Math.round(z);
     for (const t of (ZD.side && ZD.side.trees) || []) OSMT.set(okey(t[0], t[1]), t);
     const osmT = (x, z) => { for (const [a, b] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) { const t = OSMT.get(okey(x + a, z + b)); if (t) return t; } return null; };
-    const CROWN = [0.84, 0.98, 0.6];   // (the unit trees' crown widths)
+    const CROWN = [0.84, 0.98, 0.6, 0.78, 0.9];   // (the unit trees' crown widths)
     const treeSz = (sp, x, z, dc) => { const hq = crH(x, z, 28);
-      if (dc > 0 && sp < 2) { const h = Math.min(26, Math.max(7, dc * 1.2 + 3)); return [h, dc / CROWN[sp], 1]; }
+      if (dc > 0 && sp !== 2) { const h = Math.min(26, Math.max(7, dc * 1.2 + 3)); return [h, dc / CROWN[sp], 1]; }
       const h = sp === 2 ? 11 + hq * 7 : 10 + hq * 6; return [h, h * (sp === 2 ? 0.6 : 0.67 / CROWN[sp]), 0]; };   // (untagged: a crown ~0.67 of the height across, as the tagged ones' (median ~10 m across, 15 m high))
-    const spOf = (kd) => (kd === 'p' ? 1 : kd === 'c' ? 2 : 0);
-    let nOsmCrown = 0; const nTrK = [0, 0, 0];
+    const spOf = (kd) => (kd === 'p' ? 1 : kd === 'c' ? 2 : kd === 'm' ? 3 : kd === 'k' ? 4 : 0);
+    let nOsmCrown = 0; const nTrK = [0, 0, 0, 0, 0];
     let nTrees = 0;
     const TG = new Set(), tgK = (x, z) => Math.floor(x / 5) + ',' + Math.floor(z / 5), OT = new Map(), otK = (x, z) => Math.floor(x / 6) + ',' + Math.floor(z / 6);
     const nearTree = (x, z) => { for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) if (TG.has(tgK(x + a * 5, z + b * 5))) return true; return false; };
@@ -1309,6 +1351,9 @@
       const d = nrDist(x, z); if (d <= 58 || ZT.has(okey(x, z)) || d > 150 || isWater(x, z) || inMark(x, z) || !freeAt(x, z, 0.5) || onSideSt(x, z)) continue;
       const sp = spOf(kd), [hgt, wid, o] = treeSz(sp, x, z, dc); plant(sp, x, z, hgt, wid, [0.95, 1, 0.95]); exclPush(x, z, 3); osmAt(x, z); nSideT++; nOsmCrown += o;
     }
+    // OSM's woods with a leaf_type (ZD.side.woods): the share of conifers among the land cover's trees there (mixed: a third); elsewhere broadleaved
+    const WOODS = ((ZD.side && ZD.side.woods) || []).map(([k, fl]) => { const p = flat2(fl), X = p.map(q => q[0]), Z = p.map(q => q[1]); return { p, f: k === 'c' ? 1 : k === 'x' ? 0.34 : 0, x0: Math.min(...X), x1: Math.max(...X), z0: Math.min(...Z), z1: Math.max(...Z) }; });
+    const conif = (x, z) => { for (const w of WOODS) if (x > w.x0 && x < w.x1 && z > w.z0 && z < w.z1 && inPoly(w.p, x, z)) return w.f; return 0; };
     let nLcT = 0; const LCR = 100;   // (the land cover's woods and parks on to 100 m, where OSM maps no tree within 6 m: OSM's trees at their places)
     {
       const Lt = NRC * 32;
@@ -1319,8 +1364,8 @@
           const x = xx + (crH(xx, zz, 22) - 0.5) * 5, z = zz + (crH(xx, zz, 23) - 0.5) * 5; if (nrDist(x, z) > LCR) continue;
           const cl = nrLC(x, z), p = cl === 1 ? 0.7 : cl === 2 ? 0.22 : 0; if (crH(x, z, 24) > p) continue;
           const nn = nrNear(x, z); if (nn.i >= 0 && nn.dd < 2.5) continue; if (excluded(x, z) || isWater(x, z) || seaD(x, z) > -3 || inMark(x, z) || nearOsmT(x, z)) continue;
-          const hq = crH(x, z, 25), cv = 0.86 + crH(x, z, 27) * 0.26, sp = crH(x, z, 26) < 0.7 ? 0 : 1, hgt = sp ? 11 + hq * 7 : 10 + hq * 6;
-          plant(sp, x, z, hgt, hgt * (sp ? 0.72 : 0.62), [cv, cv, cv * 0.96]); nLcT++;
+          const hq = crH(x, z, 25), cv = 0.86 + crH(x, z, 27) * 0.26, sp = crH(x, z, 26) < conif(x, z) ? 2 : 0, hgt = sp ? 12 + hq * 8 : 10 + hq * 6;
+          plant(sp, x, z, hgt, hgt * (sp ? 0.6 : 0.62 + 0.14 * crH(x, z, 29)), [cv, cv, cv * 0.96]); nLcT++;
         }
       }
     }
@@ -1382,11 +1427,20 @@
       const colF = (h, x, z) => { const t = clamp(h / 300, 0, 1), k = 0.9 + crH(Math.floor(x / 200), Math.floor(z / 200), 3) * 0.15, town = h < 80 ? 0.6 : 0.2;
         return [lerp(lerp(0.44, 0.3, t), 0.66, town) * k, lerp(lerp(0.5, 0.42, t), 0.62, town) * k, lerp(lerp(0.34, 0.27, t), 0.56, town) * k]; };
       const inner = (x, z) => x > P.x0 + 200 && x < P.x1 - 200 && z > P.z0 + 200 && z < P.z1 - 200 && nrDist(x, z) < 560;
-      for (let j = 0; j + 1 < n; j++) for (let i = 0; i + 1 < n; i++) {
-        const x = F.x0 + (i + 1) * F.cell, z = F.z0 + (j + 1) * F.cell; if (inner(x, z)) continue;
-        const q = (a, b) => { const xx = F.x0 + (a + 0.5) * F.cell, zz = F.z0 + (b + 0.5) * F.cell, hv = H(a, b); return [xx, hv <= F.lo + 0.01 ? LAKE - 3 : hv - (inner(xx, zz) ? 14 : 0.3), zz]; };
-        const A = q(i, j), B2 = q(i + 1, j), C = q(i + 1, j + 1), Dd = q(i, j + 1); if (Math.max(A[1], B2[1], C[1], Dd[1]) < LAKE - 0.5) continue;
+      // (beyond ~5 km 400 m cells: a third of the vertices; on the seam the fine cells' middle points lie on the coarse cells' edges, so no gap)
+      const c0 = [2 * Math.round((-F.x0 / F.cell - 26) / 2), 2 * Math.round((-F.z0 / F.cell - 26) / 2)], c1 = [c0[0] + 52, c0[1] + 52];
+      const q0 = (a, b) => { const xx = F.x0 + (a + 0.5) * F.cell, zz = F.z0 + (b + 0.5) * F.cell, hv = H(a, b); return [xx, hv <= F.lo + 0.01 ? LAKE - 3 : hv - (inner(xx, zz) ? 14 : 0.3), zz]; };
+      const q = (a, b) => { const v = q0(a, b), inA = a >= c0[0] && a <= c1[0], inB = b >= c0[1] && b <= c1[1];
+        if ((a === c0[0] || a === c1[0]) && inB && b & 1) v[1] = (q0(a, b - 1)[1] + q0(a, b + 1)[1]) / 2;
+        else if ((b === c0[1] || b === c1[1]) && inA && a & 1) v[1] = (q0(a - 1, b)[1] + q0(a + 1, b)[1]) / 2;
+        return v; };
+      const cell = (i, j, w) => {
+        const x = F.x0 + (i + (w + 1) / 2) * F.cell, z = F.z0 + (j + (w + 1) / 2) * F.cell; if (inner(x, z)) return;
+        const A = q(i, j), B2 = q(i + w, j), C = q(i + w, j + w), Dd = q(i, j + w); if (Math.max(A[1], B2[1], C[1], Dd[1]) < LAKE - 0.5) return;
         gf.quadUp(A, Dd, C, B2, [colF(A[1], A[0], A[2]), colF(Dd[1], Dd[0], Dd[2]), colF(C[1], C[0], C[2]), colF(B2[1], B2[0], B2[2])]);
+      };
+      for (let j = 0; j + 1 < n; j += 2) for (let i = 0; i + 1 < n; i += 2) {
+        if (i >= c0[0] && i < c1[0] && j >= c0[1] && j < c1[1]) { cell(i, j, 1); cell(i + 1, j, 1); cell(i, j + 1, 1); cell(i + 1, j + 1, 1); } else cell(i, j, 2);
       }
       const fm = addM(gf, matV); if (fm) fm.castShadow = false;
     }

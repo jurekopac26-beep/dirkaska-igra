@@ -9,10 +9,11 @@ The race's own ways are left out (those OSM ways that are not among zurich.json'
 {"ways": [[highway, lanes, width, surface, flags, backward lanes (-1: none), [x, z, ...], [crossings: metres along the way, ...]], ...],
  "foot": [[kind 0 footway / path / pavement, 1 cycle track, 2 steps, width (0: by kind), surface, [x, z, ...]], ...],
  "ped": [[surface, [x, z, ...]], ...], "portal": [[x, z, dx, dz, half width], ...], "trams": [[x, z, ...], ...],
- "lamps": [[x, z], ...], "trees": [[x, z, kind, crown], ...]}
+ "lamps": [[x, z], ...], "trees": [[x, z, kind, crown], ...], "woods": [[kind, [x, z, ...]], ...]}
 (metres, the route's frame; surface 0 asphalt, 1 setts, 2 paving slabs, 3 concrete, 4 gravel; flags 1 one way, 2 bridge, 4 a cycle lane on
 the left, 8 on the right, 16 a bus lane, 32 a parking aisle or a drive (no markings); a portal's dx, dz: into the tunnel; a tree's kind
-l lime, p plane, c conifer, b other broadleaved, '' unknown; its crown: diameter_crown in m, 0 untagged). Data: © OpenStreetMap contributors (ODbL 1.0)."""
+l lime, p plane, m maple, k horse chestnut, c conifer, b other broadleaved, '' unknown; its crown: diameter_crown in m, 0 untagged; a wood's
+kind by its leaf_type: b broadleaved, c needleleaved, x mixed). Data: © OpenStreetMap contributors (ODbL 1.0)."""
 import json, math, os, sys
 import xml.etree.ElementTree as ET
 import numpy as np
@@ -27,6 +28,10 @@ SURF = {'sett': 1, 'cobblestone': 1, 'unhewn_cobblestone': 1, 'stone': 1, 'pavin
 MARKED = ('marked', 'zebra', 'uncontrolled', 'traffic_signals')
 REACH, CLIP, FREACH, OREACH = 230.0, 250.0, 160.0, 150.0
 
+def wood(t):
+    """A wood or forest that says what leaves its trees have."""
+    return (t.get('natural') == 'wood' or t.get('landuse') == 'forest') and t.get('leaf_type') in ('broadleaved', 'needleleaved', 'mixed')
+
 def read(raw):
     nodes, ntag, ways, rels = {}, {}, {}, {}
     for f in sorted(os.listdir(raw)):
@@ -39,7 +44,7 @@ def read(raw):
                 el.clear()
             elif el.tag == 'way':
                 t = {c.get('k'): c.get('v') for c in el if c.tag == 'tag'}
-                if 'highway' in t or t.get('railway') == 'tram': ways[int(el.get('id'))] = ([int(c.get('ref')) for c in el if c.tag == 'nd'], t)
+                if 'highway' in t or t.get('railway') == 'tram' or wood(t): ways[int(el.get('id'))] = ([int(c.get('ref')) for c in el if c.tag == 'nd'], t)
                 el.clear()
             elif el.tag == 'relation':
                 t = {c.get('k'): c.get('v') for c in el if c.tag == 'tag'}
@@ -116,7 +121,7 @@ def main(raw):
         return out
     flat = lambda refs: [round(v, 1) for n in refs for v in pos(n)]
     num = lambda v: v if v and v.replace('.', '', 1).isdigit() else ''
-    out = {'ways': [], 'foot': [], 'ped': [], 'portal': [], 'trams': [], 'lamps': [], 'trees': []}
+    out = {'ways': [], 'foot': [], 'ped': [], 'portal': [], 'trams': [], 'lamps': [], 'trees': [], 'woods': []}
     nOwn = 0; tunnelEnds = {}
     opened = {}   # node -> the open drivable ways' half widths there (for the tunnels' mouths)
     for wid, (refs, t) in sorted(ways.items()):
@@ -199,10 +204,15 @@ def main(raw):
         if t.get('highway') == 'street_lamp' and dn(n) <= OREACH: out['lamps'].append([round(x, 1), round(z, 1)])
         elif t.get('natural') == 'tree' and dn(n) <= OREACH:
             g = (t.get('genus', '') + ' ' + t.get('species', '') + ' ' + t.get('taxon', '')).lower()
-            kd = 'l' if 'tilia' in g else 'p' if 'platanus' in g else 'c' if t.get('leaf_type') == 'needleleaved' else 'b' if t.get('leaf_type') == 'broadleaved' or g.strip() else ''
+            kd = 'l' if 'tilia' in g else 'p' if 'platanus' in g else 'm' if 'acer' in g.split() else 'k' if 'aesculus' in g else 'c' if t.get('leaf_type') == 'needleleaved' else 'b' if t.get('leaf_type') == 'broadleaved' or g.strip() else ''
             try: dc = min(30.0, max(0.0, float(t.get('diameter_crown', '0').replace('m', '').strip())))   # (the crown's width, m: 0 untagged)
             except ValueError: dc = 0.0
             out['trees'].append([round(x, 1), round(z, 1), kd, round(dc, 1)])
+    # the woods with their leaf_type, within 150 m
+    for wid, (refs, t) in sorted(ways.items()):
+        refs = [n for n in refs if n in nodes]
+        if wood(t) and len(refs) > 3 and refs[0] == refs[-1] and min(dn(n) for n in refs) <= OREACH:
+            out['woods'].append([{'broadleaved': 'b', 'needleleaved': 'c', 'mixed': 'x'}[t['leaf_type']], flat(refs[:-1])])
     path = os.path.join(HERE, 'zurich-side.json'); json.dump(out, open(path, 'w'), separators=(',', ':'))
     tot = lambda rows, k: round(sum(sum(math.hypot(r[k][i + 2] - r[k][i], r[k][i + 3] - r[k][i + 1]) for i in range(0, len(r[k]) - 3, 2)) for r in rows))
     print('wrote', path, os.path.getsize(path) // 1024, 'KB;', len(out['ways']), 'street pieces', tot(out['ways'], 6), 'm (the race\'s own', nOwn, 'left out),',
