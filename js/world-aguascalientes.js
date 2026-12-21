@@ -119,7 +119,7 @@
         return { h: 1.1, c: [Fd, F, F, [0.95, 0.95, 0.92], Wd] };
       },
       road: (i, o, k) => Math.min(1.04, k * 1.14 + 0.05),
-      pads: (def) => (def.pads || []).map(([ov, p]) => ({ p, hw: ov ? 7 : 5, k: ov ? 1.0 : 0.74 })),
+      pads: (def) => (def.pads || []).map(([ov, p]) => ({ p, hw: ov ? 7 : 5, k: ov ? 1.0 : 0.74 })).concat(agCeste(def.sk || {})),   // (and the roads outside)
       colMod: (P) => (x, z, c) => {   // the plain in the dry season: golden grass, olive where it holds green, pale dust patches, greener along the ditches
         const n = P.n5(x * 0.55 + 410, z * 0.55), m = P.n3(x * 1.6 - 220, z * 1.6), k = 0.94 + (n - 0.5) * 0.2 + (m - 0.5) * 0.12, fm = nrLCf(x, z, 0);
         { const L = (c[0] + c[1] + c[2]) / 3, w = 0.85 + 0.15 * sstep(0.4, 0.7, P.n3(x * 0.7 + 60, z * 0.7 - 130));   // (most of it straw and tan: the green only a tint left in it)
@@ -172,6 +172,7 @@
       for (let s = s0; s <= s1; s += 5) for (let Y = 5; Y < depth; Y += 10) { const [x, z] = atSf(s, side * (front + Y)); exclPush(x, z, 9); CR.exclAdd(x, z, 7); }
       for (let s = s0 + 10; s < s1; s += 25) { const [x, z] = atSf(s, side * (front + 15)); crowdPts.push(x, z, 0.9); }
     };
+    { const [o, a, b] = K.def.pit; for (let s = a; s <= b; s += 8) { const [x, z] = atSf(s, o); exclPush(x, z, 13); } }   // (no tree on the pit lane, nor its crown over it)
     { const A = AG_STAND, fl = handed(A.low[0], A.side); let n = 0;
       for (const [part, [sa, sb], cap] of [['low', A.low, 'capLow'], ['bay', A.suites, 'cap']]) {
         put(M[cap], bent(sa, A.side, A.front, false), fl);
@@ -213,12 +214,29 @@
       }
       exclPush(mx, mz, 9); CR.exclAdd(mx, mz, 7);
     }
-    agHalls(K);
+    agHalls(K); agRibnik(K);
     if (World.ext.aguascalientesDan) World.ext.aguascalientesDan(K);   // (the race day: js/world-aguascalientes-dan.js)
   }
   // the industrial estates north and east of the circuit (def.sk.ind, tools/aguascalientes/build.py: OSM's landuse=industrial where ESA
-  // WorldCover has it built up; OSM has no outlines there, so the halls stand on a grid along the estates' blocks): low halls of pale
+  // WorldCover has it built up; OSM has one outline there, the first and largest hall; the others stand on a grid along the estates' blocks): low halls of pale
   // concrete block under shallow gabled sheet-metal roofs, a roller door in a long side; merged into the scenery (no draw calls of their own)
+  // the roads outside the circuit (OSM, tools/aguascalientes/okolica.py): the service roads (sk.svc: the access road along the outside of the
+  // lap) and the public ones (sk.ceste: the national road's two carriageways, the road in the east), drawn by the shared builder's LK.pads
+  function agCeste(sk) {
+    const A = sk.svc || [], out = (sk.ceste || []).map(([hw, p]) => ({ p, hw, k: 0.86 }));
+    for (let k = 0; k < A.length; k += 1 + 2 * A[k]) out.push({ p: A.slice(k + 1, k + 1 + 2 * A[k]), hw: 3, k: 0.8 });
+    return out;
+  }
+  // the pond outside Turn 2 (OSM natural=water): a flat sheet of silty water merged into the scenery; the ground rises through it at the shore
+  function agRibnik(K) {
+    const { scen, exclPush, CR } = K, [y, ...p] = (K.def.sk && K.def.sk.ribnik) || []; if (!p.length) return;
+    const m = p.length / 2, cx = p.reduce((a, v, i) => a + (i % 2 ? 0 : v), 0) / m, cz = p.reduce((a, v, i) => a + (i % 2 ? v : 0), 0) / m, g = scen.get(cx, cz);
+    for (let i = 0; i < m; i++) { const j = (i + 1) % m; g.triO([cx, y, cz], [p[i * 2], y, p[i * 2 + 1]], [p[j * 2], y, p[j * 2 + 1]], [0.4, 0.45, 0.42], [cx, y - 5, cz]); }
+    for (let i = 0; i < m; i++) for (let t = 0; t < 1; t += 0.2) for (const f of [0.25, 0.6, 0.9]) {   // (no trees or people in it)
+      const j = (i + 1) % m, x = cx + (p[i * 2] + (p[j * 2] - p[i * 2]) * t - cx) * f, z = cz + (p[i * 2 + 1] + (p[j * 2 + 1] - p[i * 2 + 1]) * t - cz) * f;
+      exclPush(x, z, 14); CR.exclAdd(x, z, 12);
+    }
+  }
   let agInd = [];
   const AG_HW = [[0.88, 0.86, 0.8], [0.82, 0.82, 0.8], [0.91, 0.9, 0.87], [0.85, 0.78, 0.65]], AG_HR = [[0.74, 0.76, 0.78], [0.83, 0.84, 0.85], [0.62, 0.67, 0.72]];
   function agHalls(K) {
@@ -236,11 +254,11 @@
       { const sd = hs < 0.5 ? -1 : 1, o = sd * (hw + 0.06), dw = Math.min(5, l * 0.18), u0 = (hs * 7 % 1 - 0.5) * (hl - dw - 2);   // the roller door
         const D = (u, y) => [x + ux * u + vx * o, y, z + uz * u + vz * o], gy = nrGround(x + ux * u0 + vx * o, z + uz * u0 + vz * o);
         g.quadO(D(u0 - dw / 2, gy - 0.2), D(u0 + dw / 2, gy - 0.2), D(u0 + dw / 2, gy + 4.6), D(u0 - dw / 2, gy + 4.6), [0.6, 0.61, 0.62], I); }
-      exclPush(x, z, Math.hypot(hl, hw) + 6); CR.exclAdd(x, z, Math.hypot(hl, hw)); agInd.push(x, z);
+      exclPush(x, z, Math.hypot(hl, hw) + 6); CR.exclAdd(x, z, Math.hypot(hl, hw)); agInd.push(x, z, Math.max(45, Math.hypot(hl, hw) + 27));
     }
   }
   API.rbLook.aguascalientes.build = agBuild;
-  API.rbLook.aguascalientes.lotOk = (x, z) => { for (let k = 0; k < agInd.length; k += 2) if (Math.hypot(agInd[k] - x, agInd[k + 1] - z) < 45) return false; return true; };   // (no fans' lots on the estates)
+  API.rbLook.aguascalientes.lotOk = (x, z) => { for (let k = 0; k < agInd.length; k += 3) if (Math.hypot(agInd[k] - x, agInd[k + 1] - z) < agInd[k + 2]) return false; return true; };   // (no fans' lots on the estates)
   // the horizon's colours by height (m a.s.l.) and distance: the dry plain, the scrub on the low hills, the oak woods higher up, the haze
   function agFarCol(h, d) {
     let c = h < 1900 ? [0.68, 0.6, 0.45] : h < 2050 ? [0.55, 0.5, 0.38] : [0.4, 0.42, 0.33];
