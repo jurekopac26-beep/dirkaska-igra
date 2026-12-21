@@ -45,6 +45,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Optimizacija po progah, nato izletna cona (8.–9. 12.) | partyslo | ob vpisu | ob vpisu | od 6. 12. |
 | Tapini: dodelava po merilu (zvoki okolja: podnebje, ptici kraja; P1001) | biketraveler | dodelava/tapini-merilo | #1727 | v delu 9. 12. |
 | Trki: M1 jedro (#1391), nato realizem (#608), do 15. 12. | biketraveler | `trki/m1-jedro`, nato `trki/realizem` | #1391, #608 | prevzem 14. 12. (prej partyslo, croatiadata): #1391 spojen svež `main` `ee40a6d`; reference osveži `golden.yml`. |
+| Trki: vzdržljivost ~100 udarcev, praska ob prvem dotiku, zaviranje tekmecev za počasnim avtom (odločitev uporabnika 14. 12.; prekrivanje s #608, #1595, #1596 v opisu PR) | biketraveler | `trki/100-udarcev-2` (prej `trki/100-udarcev`) | #1755 → nov PR | 21. 12. čista veja iz `main` brez `tests/golden/**` (odločitev uporabnika, možnost A); reference osveži `golden.yml`. |
 | Cusco: dan dirke (UKAZ 15.55) | jure.kopac26 | `podaljsava/cusco` | #1680 | v delu 9. 12.; kartica `cusco-dan-dirke` |
 | Stabilnost CI: nestabilni testi (telefon FPS Jezero/Toskana, sovoznik Rio do Rastro, `page.goto`); `concurrency` za PR po #1740 | partyslo | `ci/stabilnost-testov` | #1742 | osnutek 12. 12. (odobritev uporabnika, predloga 9 in 10): telefon in sovoznik v `ALONE`, navigacija 180 s; naslednje: `concurrency` po #1740 (PR poteki ga že imajo) |
 | Promet Podsaharska Afrika (12 vozil, zasluge v README) | partyslo | `promet/regija-afr` | #1411 | vse v zbirni #1649; od 9. 12. |
