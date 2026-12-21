@@ -127,6 +127,7 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 
 | Tema | Račun | Kdaj / pogoj |
 |---|---|---|
+| Luanda, Angola: premik trase, Marginal je od ~2,8 km v OSM ~11 m bliže morju (»ok« na strani Odločitve 21. 12.) | prosto | ločena naloga, po združitvi #1822; pred začetkom preveri še #1784 in #1061 |
 | Zbirka: optimizacija (9 prog), PR #1624, osvežena na svež `main` 9. 12. | biketraveler | čaka na zeleni CI; golden samo v Actions. |
 | Kamera za avtom, tla ob cesti, skupina 117: Hakone (PR #1171, `grafika/chase-bt117`) | biketraveler | Ready 9. 12.; main spojen, test:related 17/17; golden `perf.json` (gneča Spa) osveži golden.yml. |
 | Kamera za avtom, tla ob cesti, skupina 52 (drugi prehod): Koli, Pikes Peak (makadam) (`js/world-chase-bt52.js`) | biketraveler | v delu 21. 11. |
