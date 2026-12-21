@@ -1,14 +1,14 @@
 // The birds over a track. A circuit (World.noAnimals: the menu's group circuit, not the frozen ones) has none, as it has no animals (the
-// user's choice of 4. 12. 2026): Biķernieki, Buriram, Nürburg and Aguascalientes fly none through the game's own frames; a road (Rio do
-// Rastro, Medvode) and a frozen track (Jezero) fly theirs. The kind of bird by the track's country (the def's ptice in the track's file,
-// BIRD_KIND in js/render.js; the sources in docs/ptice.md): the black vulture's circling over Rio do Rastro (a few on flat wings round a slow
+// user's choice of 4. 12. 2026): Biķernieki, Buriram, Nürburg and Aguascalientes fly none through the game's own frames; a road (Ujarrás,
+// Medvode) and a frozen track (Jezero) fly theirs. The kind of bird by the track's country (the def's ptice in the track's file,
+// BIRD_KIND in js/render.js; the sources in docs/ptice.md): the black vulture's circling over Ujarrás (a few on flat wings round a slow
 // middle, black, white by the wingtips); the common crane's wedge (a V with the lead at its point, every bird beating) is written for Nürburg
 // and Kågeröd, circuits, so the game does not fly it: its form is checked through the test's own steps (birdsInfo().step). A track without
 // a kind and a frozen one keep the plain flock; all in the one draw call, within the 16 birds.
 //   node tests/browser/ptice.test.mjs
 import { serve, launch, openGame, checker } from './lib.mjs';
 
-const WANT = { nring: 'wedge', aguascalientes: 'soar', bikernieki: null, buriram: null, rastro: 'soar', medvode: null, jezero: null };
+const WANT = { nring: 'wedge', aguascalientes: 'soar', bikernieki: null, buriram: null, ujarras: 'soar', medvode: null, jezero: null };
 const CIRC = ['nring', 'aguascalientes', 'bikernieki', 'buriram'];   // (circuits: no birds)
 const T = checker('the kind of bird by the country');
 const srv = await serve();

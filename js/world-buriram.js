@@ -91,7 +91,7 @@
         const nx = -dz / dl, nz = dx / dl, row = [-HW, HW].map(o => { const px = x + nx * o, pz = z + nz * o; return [px, nrGround(px, pz) + 0.08, pz]; });   // (left to right in the way's direction: (nx, nz) its right)
         const r = rb.row(row, [col, col], row.map((e, j) => [j * HW / 2, along / 4]));
         if (prev >= 0) rb.link(prev, r, 0, 1); prev = r;
-        if (q % 2 === 0) { exclPush(x, z, HW + 1.5); if (nn.i >= 0 && nn.dd < 70) CR.avoid(x, z, HW + 0.5); }
+        if (q % 2 === 0) { exclPush(x, z, HW + 1.5); if (nn.i >= 0 && nn.dd < 70) { CR.avoid(x, z, HW + 0.5); st.way.push(x, z); } }
         st.road += 4;
       }
     }
@@ -263,8 +263,10 @@
   // LK.extra: the service roads, the pond and the wetlands, the main grandstand, the building behind the pits (an OSM outline as a box:
   // white render, a grey roof), the horizon; before the crowds and the trees, which keep clear of them
   function brExtra(o) {
-    const { scen, exclPush, CR, root, out, tex } = o, sk = API.T.def.sk || {}, R = rng(8137), st = { road: 0, lakes: 0, reeds: 0, main: 0, buildings: 0, far: 0 };
+    const { scen, exclPush, CR, root, out, tex } = o, sk = API.T.def.sk || {}, R = rng(8137), st = { road: 0, lakes: 0, reeds: 0, main: 0, buildings: 0, far: 0, way: [] };
     brWays(o, sk.svc || [], 2.5, [0.9, 0.9, 0.92], tex.asphalt, 'buriram service roads', st);
+    const way = st.way; delete st.way;   // the animals of js/world-zivali.js keep off the service roads (flat on the ground: its cells do not show them)
+    out.lifeAvoid = (x, z, r) => { const d2 = (r + 4) * (r + 4); for (let k = 0; k < way.length; k += 2) if ((way[k] - x) ** 2 + (way[k + 1] - z) ** 2 < d2) return true; return false; };
     brWater(o, st);
     const tm = tuftWindMat(out.dyn.wind || (out.dyn.wind = { value: 0 })), tu = new IChunks(tuftGeo(false), tm, 512);   // (one material, the tufts in big chunks: a few draws)
     brMarsh(o, st, tu); tu.addTo(root, false);
@@ -276,7 +278,16 @@
       box(scen.get(x, z), x, y - 0.4, z, L, h + 0.4, W, rot, WALL[Math.floor(R() * 2)], ROOF[Math.floor(R() * 2)], true);
       exclPush(x, z, Math.hypot(L, W) / 2 + 2); CR.avoid(x, z, Math.hypot(L, W) / 2 + 1); st.buildings++;
     }
+    // the walls round the infield's grounds (OSM barrier=wall, def.sk.walls): plastered, 2.2 m (OSM gives no height), a box a segment
+    const wl = sk.walls || [], WCOL = [0.9, 0.88, 0.82], WTOP = [0.78, 0.76, 0.72]; st.walls = 0;
+    for (let k = 0; k < wl.length; k += 1 + 2 * wl[k]) {
+      for (let j = 0; j + 1 < wl[k]; j++) {
+        const x0 = wl[k + 1 + 2 * j], z0 = wl[k + 2 + 2 * j], x1 = wl[k + 3 + 2 * j], z1 = wl[k + 4 + 2 * j], L = Math.hypot(x1 - x0, z1 - z0), x = (x0 + x1) / 2, z = (z0 + z1) / 2;
+        box(scen.get(x, z), x, Math.min(nrGround(x0, z0), nrGround(x1, z1)) - 0.3, z, L + 0.2, 2.5, 0.25, Math.atan2(z1 - z0, x1 - x0), WCOL, WTOP, true); st.walls++;
+      }
+    }
     if (API.T.def.far && API.rsFar) { out.dyn.far = API.rsFar(root, API.T.def.far, 'summer', 6, brFarCol); st.far = 1; }   // (World.update: no car, back where it was built)
+    if (World.ext.buriramDan) st.dan = World.ext.buriramDan(o);   // (the race day: js/world-buriram-dan.js)
     return st;
   }
 
@@ -293,7 +304,7 @@
 
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
     buriram: { ban: BR_BAN, at: BR_AT, nums: 12, numC: ['#a51931', '#fff', '#fff'], shirts: BR_SHIRTS, smoke: false, camps: 0, farms: 0, seC: [1.08, 1.04, 0.92], gravel: false, noVid: true,
-      pitBox: [-160, 120, -1], mow: 0.7,   // (the pit garages on the left of the main straight, under the main grandstand; fainter mowing stripes; no farms by the circuit)
+      pitBox: [-160, 120, -1], mow: 0.3, vg: [0.96, 0.98, 0.76],   // (the pit garages on the left of the main straight, under the main grandstand; the coarse tropical turf hardly shows the mower's stripes; no farms by the circuit)
       woods: BR_WOODS, extra: brExtra, pad: brPad, lane: true, fl: { th: TH }, ck: 2,   // (ck: chunks twice as big: fewer draws where much of the circuit is in view)
       flags: { stand: [{ th: 0.8, tm: 0.2 }, { th: 0.7, tm: 0.15, rb: 0.15 }], ga: { th: 0.8, tm: 0.2 }, camp: { th: 0.85, tm: 0.15 }, pole: 'th', podium: 'th' },
       vid: [], poles: [-250, 200, 1], runoff: ['BURIRAM', 'ISAN', 'THAILAND'], straight: [-260, 160, 1],
@@ -315,6 +326,10 @@
           const fm = nrLCf(x, z, 0), pd = nrLCf(x, z, 2), se = nrLCf(x, z, 3), far = sstep(6, 22, dd);
           const lawn = fm * sstep(150, 70, dd) * 0.8;   // (the lawns by the track: no fields, no hay)
           if (lawn > 0) { c[0] = lerp(c[0], 0.97 * v, lawn); c[1] = lerp(c[1], 1.07 * v, lawn); c[2] = lerp(c[2], 0.84 * v, lawn); }
+          if (lawn > 0) {   // (the turf of the tropics, coarse and uneven: paler, yellower beds where the red soil of the plateau drains fast, deeper green in the hollows)
+            const d = sstep(0.4, 0.7, P.n4(x * 0.07 + 90, z * 0.07)) * lawn * 0.8, g = sstep(0.55, 0.8, P.n2(x * 0.16 + 510, z * 0.16)) * lawn * 0.3;
+            c[0] = lerp(c[0], 1.2 * v, d) * (1 - 0.1 * g); c[1] = lerp(c[1], 1.05 * v, d) * (1 - 0.04 * g); c[2] = lerp(c[2], 0.74 * v, d) * (1 - 0.12 * g);
+          }
           const w = WET.length ? wet(x, z) : 0;
           if (pd > 0) { const t = pd * far * (1 - w); if (t > 0) { const q = paddy(x, z, P); c[0] = lerp(c[0], q[0] * v, t); c[1] = lerp(c[1], q[1] * v, t); c[2] = lerp(c[2], q[2] * v, t); } }
           if (w > 0) { const t = w * 0.8; c[0] = lerp(c[0], 0.64 * v, t); c[1] = lerp(c[1], 0.74 * v, t); c[2] = lerp(c[2], 0.46 * v, t); }

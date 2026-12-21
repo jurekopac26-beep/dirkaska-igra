@@ -2,7 +2,7 @@
 
 Odločitev uporabnika 24. 11. 2026 (tabla #382, komentar 7120588492). Veja `grafika/ptice-zivali-bt`.
 **Stanje 25. 11.:** točke 1–3 so v kodi (PR #1060). Točka 4: v kodi sta dve vrsti, ki ju potrjujejo prebrani viri [1]–[18]
-(žerjav v klinu: Nürburg, Kågeröd; črni jastreb v kroženju: Aguascalientes, Quezaltepeque, Ujarrás, Rio do Rastro). Viri [19]–[38] iz okolja
+(žerjav v klinu: Nürburg, Kågeröd; črni jastreb v kroženju: Aguascalientes, Quezaltepeque, Ujarrás). Viri [19]–[38] iz okolja
 niso dosegljivi (glej »Predaja«), zato druge vrste ostajajo zunaj kode.
 **Stanje 4. 12.:** Matej je izbral možnost 2: dirkališča so brez živali **in brez ptic** (glej »Dirkališča brez ptic (4. 12.)«). Zapis odločitve
 je seja prejela v nalogi koordinacije croatiadata; na tabli #382 in v `docs/odlocitve.md` ga 4. 12. še ni.
@@ -130,7 +130,7 @@ Predlog je delovna domneva seje, **ne vir**. Vsaka vrstica potrebuje vir za kraj
   testna ali zamrznjena ima sedanjo ptico (ob morju galeba).
 - `ptice: 'zerjav'` (Nürburg, Kågeröd): klin 9–16 ptic, vodilna na konici, druge izmenično levo in desno za njo, vse mahajo ves čas
   [1] [2] [3]. Pravi klini štejejo do 400 ptic; meja je 16 ptic razreda `Birds`. Nürburg in Kågeröd sta dirkališči: od 4. 12. klina igra ne pokaže.
-- `ptice: 'jastreb'` (Aguascalientes, Quezaltepeque, Ujarrás, Rio do Rastro): 3–7 ptic kroži v termiki, vsaka na svojem krogu (7–19 m),
+- `ptice: 'jastreb'` (Aguascalientes, Quezaltepeque, Ujarrás): 3–7 ptic kroži v termiki, vsaka na svojem krogu (7–19 m),
   vse v isto smer, nagnjene v zavoj; ravna krila, vsakih 4–9 s sekunda hitrih plitvih zamahov; črne, bele lise ob konicah kril [10] [11] [12].
 - Jata vrste pride cela ali je ni (če je v zraku premalo prostih ptic, počaka). Velikost ptice je enaka kot prej (za razpone kril ni prebranega vira).
 - Brez vrste ostanejo: Finska (Koli in Harju sta zimski, Ouninpohja testna; žerjavi so pozimi na jugu), Cusco (za višino nad 3000 m ni vira),
@@ -148,14 +148,14 @@ Predlog je delovna domneva seje, **ne vir**. Vsaka vrstica potrebuje vir za kraj
 - Ptice: `birds.off` v `js/render.js` je res tudi na dirkališču (prej samo `def.noBirds`); `birds.rare` je odstranjen. Ptic se ne
   računa in ne riše (nič oglišč).
 - **Posledica:** klin žerjavov (Nürburg, Kågeröd) in jastrebi nad Aguascalientesom in Quezaltepequejem, potrjeni 26. 11.
-  (`ptice-vrste-1060`), se v igri ne pokažejo več; jastrebi ostanejo nad cestama Ujarrás in Rio do Rastro. Polje `ptice` v teh štirih
+  (`ptice-vrste-1060`), se v igri ne pokažejo več; jastrebi ostanejo nad cesto Ujarrás. Polje `ptice` v teh štirih
   progah in vrsta `zerjav` v `BIRD_KIND` ostaneta zapisana (oblika klina je še preverjena v testu), da se vrsta lahko uporabi na cesti.
 - **Odprto (zvoki):** ptičje petje, galebi ob morju in golobi (`zivali.city`: Hiva, Montreal) v `js/sfx-okolje.js` na dirkališčih
   ostanejo, ker odločitev govori o živalih in pticah na sliki. Če naj utihnejo tudi ti, je to ločena odločitev.
 - Slike pred/po (jata je za sliko »pred« pripeljana pred avto): `docs/slike/bikernieki/ptice-325m-pred.webp`, `-po.webp`;
   `docs/slike/buriram/ptice-600m-pred.webp`, `-po.webp`.
 - Test `tests/browser/ptice.test.mjs`: Nürburg, Aguascalientes, Biķernieki in Buriram v 13 s sličic igre ne narišejo nobene ptice;
-  Rio do Rastro, Medvode in Jezero (zamrznjena) jih.
+  Ujarrás, Medvode in Jezero (zamrznjena) jih.
 
 ## Predaja (naslednja seja)
 
