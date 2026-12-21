@@ -1,66 +1,154 @@
 // WORLD — realizem 15: Koror, Palau (docs/realizem.md, »Postopek za vse proge«)
-// What OpenStreetMap maps within 60 m of the road that the world does not draw yet: the furniture of the park by the lagoon 0.60–0.65 km after
-// the start line (the picnic tables, the two shelters, the fitness station, the toilets, the showers) and the shower by the water at 0.28 km. Hooked by
-// wrapping PL_LOOK.koror.pre (their room: no palm, tree or rock on them) and .extra (the drawing), loaded after js/world-prelaz.js.
-// In the game the park's shore and the shower's spot are still lagoon (the elevation model has them under the sea; OSM's coastline 23715425
-//   runs outside them), so nothing stands there yet: each piece is drawn once the ground under it is dry land (package G, the terrain).
-// Drawn (OSM nodes):
-//   picnic tables (amenity=picnic_table) 6139875158, 6139893755, 6139893753 (right, 29–39 m) and 6139898039 (left, 43 m);
-//   shelters (amenity=shelter, no shelter_type) 6139893756 and 6139893750 (left, 35 and 57 m);
-//   the fitness station (leisure=fitness_station, no fitness_station=*) 6139893749 (right, 14 m);
-//   toilets (amenity=toilets) 6139901317 (left, 22 m);
-//   showers (amenity=shower) 9530541686 and 9530541685 (left, 20 and 46 m), 9530541684 (0.28 km, left, 19 m).
-// Not drawn again (the game has them): the stream 548645036 (def.streams), the pond 548387865 (def.lakes), the dock 9530541655 (a house of def.bld).
-// Not drawn at all, said in the pull request: the picnic tables 6139893752 and 6139893754 and the toilets 9530541683 (on the game's road,
-//   0–3 m from its centre line); the playground 1164303722 (no equipment, no surface mapped); the slide 9530541664 (height=10, its form and
-//   its direction not mapped); the floating piers 1034571514 and 1034571515 (from 53 and 60 m: nearly all beyond the band); the islet
-//   904153255 (the terrain is untouched); the steps 655298668; the village green 655298669 and the park 1164303721 (the ground is green
-//   already); the viewpoint 6139874057 (a bare point); the businesses (food, lodging, a shop); the names.
-// Assumed and said so in the pull request (OSM maps the points only): the tables of wood, 1.8 m, along the road; the shelters open pavilions
-//   (a 4 × 4 m slab, four posts, a gable roof of corrugated iron in the island's colours, L.roofs); the fitness station a frame of galvanised
-//   bars (three posts, two bars); the toilets a painted block hut (3.2 × 2.6 m), its door to the road, a roof of corrugated iron; the showers
-//   a steel pole with its arm and head on a concrete pad. Each turned along the road.
-// Room (exclPush): their footprints and 0.8 m round them; none within 2 m of the road's barrier line, in the sea or in the pond.
-// Drawn into the scenery chunks (scen.get): no new draw calls, only vertices. The terrain, the road and the driving are untouched.
+// The shore on both sides of the bridge as OpenStreetMap maps it, which the world does not draw: the elevation model has it under the sea and
+// the bridge's stations (def.bridges) drop the game's ground to the sea floor beside the parapets. Hooked by wrapping PL_LOOK.koror.pre (the
+// room: no palm, tree, mangrove or rock on it) and .extra (the drawing), loaded after js/world-prelaz.js.
+// OSM -> the game's metres: tools/proga/geo.py's plane, then moved by (-5.66, -14.66), as the road's line was; checked on 516 buildings of
+//   def.bld (median 0.05 m off) and on the road's line. (Until 21. 12. 2026 the points here lay 5.7 m and 14.7 m off, all of them in the lagoon.)
+// Drawn (m after the start line; m from the road's centre line, right or left of it):
+//   the ground: the park's shore (coastline 23715425, 0.55-0.68 km and on beside the causeway) and Babeldaob's southern tip by the bridge
+//     (coastlines 436485187 and 100733897, 0.13-0.34 km): laid only where it stands above the game's own ground;
+//   the service roads in the park 181309697, 181309698, 655297251 and the road to the houses on the tip 181309695 (its part past the game's side road);
+//   the pavilions (amenity=shelter, shelter_type=gazebo, on their footprints) 1034571505, 1034571506, 1034571507 in the park, 548645018,
+//     548645019, 548645020 on the tip; the houses there 1034571511, 548645021, 548645016 (def.bld has all nine; the world leaves out what stands in the sea);
+//   picnic tables (amenity=picnic_table) 6139875158, 6139893755, 6139893753 (right, 46-55 m), 6139893752, 6139893754 (right, 16-18 m), 6139898039 (left, 27 m);
+//   the fitness station (leisure=fitness_station) 6139893749 (right, 30 m); the toilets (amenity=toilets) 9530541683 (0.28 km, right, 14 m);
+//   the shower (amenity=shower) 9530541685 (left, 31 m).
+// Left out by the check in place(): the toilets 6139901317 and the showers 9530541686, 9530541684 (4-7 m from the centre line: on the game's wider
+//   road or at its wall). Not drawn: the shelters' points 6139893756 and 6139893750 (the pavilions' footprints are the same shelters); the house
+//   1034571513 (on the game's road); the playground 1164303722 (no equipment, no surface mapped); the slide 9530541664 (its form and direction not
+//   mapped); the piers 1034571508, 1034571514, 1034571515; the steps 655298668; the viewpoint 6139874057; the trees (none mapped); the names.
+// Assumed (OSM maps outlines and points only): the shore 0.35 m above the sea and the lawn 1.4 m; the tables of wood, 1.8 m, along the road; the
+//   pavilions open: a slab, posts about 3 m apart, a gable roof of corrugated iron in the island's colours (L.roofs); the houses one storey under the
+//   same iron; the fitness station a frame of galvanised bars; the toilets a painted block hut (3.2 x 2.6 m); the shower a steel pole on a pad.
+// Drawn into the scenery chunks (scen.get): no new draw calls, only vertices. The game's terrain, the road and the driving are untouched.
 // Data: © OpenStreetMap contributors, ODbL 1.0 (README.md, »Zasluge«).
 (function () {
   'use strict';
   if (typeof World === 'undefined' || !World.api || !World.api.PL_LOOK || !World.api.PL_LOOK.koror) return;
   const API = World.api, L = API.PL_LOOK.koror;
-  const { box, caGround, caH, cyl, gable, rng, vrNear, vrWater } = API;
+  const { box, caGround, caH, cyl, gable, lerp, rng, rpHash, sstep, vrNear, vrWater } = API;
   let T; API.sync.push(() => { ({ T } = API); });
 
-  // [node, kind, x, z]: 0 picnic table, 1 shelter, 2 fitness station, 3 toilets, 4 shower
+  // [node, kind, x, z]: 0 picnic table, 1 fitness station, 2 toilets, 3 shower
   const ITEMS = [
-    [6139875158, 0, -565.0, 206.1], [6139893755, 0, -571.1, 209.5], [6139893753, 0, -575.1, 221.2], [6139898039, 0, -532.4, 282.1],
-    [6139893756, 1, -533.9, 274.4], [6139893750, 1, -533.5, 298.0],
-    [6139893749, 2, -597.0, 248.3],
-    [6139901317, 3, -582.3, 281.9],
-    [9530541686, 4, -587.1, 281.7], [9530541685, 4, -580.3, 307.3], [9530541684, 4, -248.0, 130.8],
+    [6139875158, 0, -570.6, 191.4], [6139893755, 0, -576.7, 194.8], [6139893753, 0, -580.7, 206.6], [6139893752, 0, -552.5, 226.6], [6139893754, 0, -561.9, 228.0], [6139898039, 0, -538.0, 267.4],
+    [6139893749, 1, -602.6, 233.7],
+    [6139901317, 2, -587.9, 267.2], [9530541683, 2, -261.8, 99.9],
+    [9530541686, 3, -592.8, 267.0], [9530541685, 3, -586.0, 292.6], [9530541684, 3, -253.7, 116.1],
   ];
-  const ROOM = [1.2, 2.9, 1.2, 2.2, 0.75], HALF = [0.85, 2.2, 0.3, 1.5, 0.5];   // the footprint's radius; its half-depth across the road
+  const ROOM = [1.2, 1.2, 2.2, 0.75], HALF = [0.85, 0.3, 1.5, 0.5];   // the footprint's radius; its half-depth across the road
   const CLEAR = 2.0;
+  // [way, 0 pavilion / 1 house, x, z, length, width, angle]: the footprints (as def.bld's rows)
+  const BLD = [
+    [1034571505, 0, -566.6, 282.1, 11.0, 5.2, 3.1], [1034571506, 0, -540.7, 288.1, 11.4, 5.2, -0.35], [1034571507, 0, -543.4, 256.1, 10.5, 3.8, 1.31],
+    [548645018, 0, -322.1, 91.2, 8.2, 6.0, 3.1], [548645019, 0, -319.9, 99.8, 8.2, 6.0, 3.1], [548645020, 0, -317.4, 109.2, 8.2, 6.0, -0.04],
+    [1034571511, 1, -229.4, 72.7, 26.1, 7.3, -0.29], [548645021, 1, -257.7, 59.9, 21.4, 12.5, 2.92], [548645016, 1, -278.6, 138.5, 17.0, 10.3, 2.72],
+  ];
+  // the shores: [x, z, ...] round the land, and how many of the ring's edges are coastline (the rest closes it inland, on the game's own ground)
+  const LAND = [
+    { edges: 38, p: [-570.5, 172.4, -575.5, 174.0, -603.0, 199.7, -641.5, 233.6, -699.3, 277.8, -733.7, 301.1, -754.5, 314.3, -764.7, 328.7, -777.1, 343.7, -765.7, 364.4, -728.7, 337.1, -700.3, 340.0, -639.6, 317.4, -606.5, 317.4,
+      -597.3, 308.1, -581.8, 292.3, -554.0, 292.7, -539.8, 303.9, -525.3, 299.1, -521.4, 312.6, -520.9, 317.5, -526.2, 322.4, -524.8, 325.9, -517.9, 320.1, -518.7, 312.2, -528.2, 280.7, -534.8, 266.2, -536.1, 258.7,
+      -533.8, 245.7, -525.3, 245.6, -537.8, 219.4, -550.1, 222.0, -568.7, 224.6, -576.2, 213.8, -578.4, 202.7, -562.6, 188.9] },
+    { edges: 15, p: [-112.9, 14.4, -302.6, 63.1, -340.5, 69.7, -330.4, 122.8, -334.8, 124.9, -332.6, 130.8, -317.2, 147.9, -312.1, 153.6, -303.1, 160.8, -283.7, 191.7, -277.2, 202.9, -273.5, 200.2, -300.9, 157.0, -214.1, 127.9,
+      -198.7, 112.7, -165.2, 98.1] },
+  ];
+  // the service roads [x, z, ...]
+  const PATHS = [
+    [-609.9, 217.2, -596.1, 229.7, -589.5, 241.0, -583.7, 253.5, -582.1, 260.3, -582.0, 266.3, -538.5, 274.3],
+    [-729.3, 322.5, -732.5, 313.3, -732.0, 310.2, -730.4, 307.4, -683.3, 276.3, -636.0, 238.3, -620.0, 225.5, -609.9, 217.2, -582.1, 191.7, -575.4, 185.9],
+    [-582.0, 266.3, -583.2, 272.4, -585.0, 277.3, -589.0, 283.2, -594.2, 289.0, -601.4, 293.7, -620.3, 301.8, -653.8, 310.3, -696.5, 321.5, -702.7, 321.4],
+    [-161.3, 46.6, -255.9, 74.5, -319.9, 71.4],
+  ];
+  const SHORE = 0.35, LAWN = 1.4, DEEP = -1.8, RISE = 5, SKIRT = 6, WAY = 2.2;
+  const GRASS = [0.3, 0.38, 0.19], DRY = [0.42, 0.43, 0.25], SAND = [0.58, 0.53, 0.4], WET = [0.36, 0.34, 0.27], ASPH = [0.36, 0.36, 0.35];
   const WOOD = [0.5, 0.36, 0.22], WOOD_TOP = [0.6, 0.45, 0.3], CONC = [0.66, 0.64, 0.6], CONC_TOP = [0.74, 0.72, 0.68], POST = [0.8, 0.78, 0.74],
-    WALL = [0.86, 0.84, 0.78], STEEL = [0.66, 0.68, 0.7], DOOR = [0.34, 0.52, 0.6];
+    WALL = [0.86, 0.84, 0.78], STEEL = [0.66, 0.68, 0.7], DOOR = [0.34, 0.52, 0.6], GLASS = [0.14, 0.17, 0.2];
+  let SEA = 0;
+  const mix = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
 
-  function place({ P, exclPush }) {
-    const items = [];
+  // metres from the shore: + on the land, - out in the water
+  function shore(R, x, z) {
+    const p = R.p, n = p.length / 2; let ins = false, m = 1e9;
+    for (let i = 0; i < n; i++) {
+      const j = (i + 1) % n, xi = p[2 * i], zi = p[2 * i + 1], dx = p[2 * j] - xi, dz = p[2 * j + 1] - zi;
+      if ((zi > z) !== (zi + dz > z) && x < xi + dx * (z - zi) / dz) ins = !ins;
+      if (i >= R.edges) continue;
+      const t = Math.max(0, Math.min(1, ((x - xi) * dx + (z - zi) * dz) / (dx * dx + dz * dz)));
+      m = Math.min(m, Math.hypot(x - xi - dx * t, z - zi - dz * t));
+    }
+    return ins ? m : -m;
+  }
+  // the laid ground's height; beside the road never above 0.8 m under it (the bridge's wall stands over it)
+  function landY(R, x, z, sd) {
+    const y = SEA + (sd >= 0 ? lerp(SHORE, LAWN, sstep(0, RISE, sd)) : lerp(SHORE, DEEP, sstep(0, SKIRT, -sd))), n = vrNear(x, z);
+    return n.i >= 0 && n.dd < 12 ? Math.min(y, n.h - 0.8) : y;
+  }
+  // the ground a thing stands on: the laid one or the game's, the higher
+  function ground(x, z, base) {
+    let y = (base || caGround)(x, z);
+    for (const R of LAND) { const sd = shore(R, x, z); if (sd > -SKIRT) y = Math.max(y, landY(R, x, z, sd)); }
+    return y;
+  }
+
+  // the laid ground on a 6 m grid over each ring and the skirt beyond it, where it stands above the game's
+  function land(scen) {
+    const S = 6;
+    for (const R of LAND) {
+      const X = R.p.filter((_, i) => !(i & 1)), Z = R.p.filter((_, i) => i & 1), x0 = Math.min(...X) - SKIRT - S, z0 = Math.min(...Z) - SKIRT - S;
+      const nx = Math.ceil((Math.max(...X) + SKIRT + S - x0) / S) + 1, nz = Math.ceil((Math.max(...Z) + SKIRT + S - z0) / S) + 1, V = [];
+      for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
+        const x = x0 + i * S + (rpHash(i, j) - 0.5) * 1.5, z = z0 + j * S + (rpHash(j, i + 50) - 0.5) * 1.5, sd = shore(R, x, z), v = [x, 0, z]; V.push(v); v.sd = sd;
+        if (sd < -SKIRT - 9) continue;   // (out in the water)
+        const n = vrNear(x, z); v[1] = landY(R, x, z, sd); v.over = v[1] > caGround(x, z) + 0.05 && !(n.i >= 0 && n.dd < 1);
+        const k = 0.9 + 0.2 * rpHash(i + 9, j + 4), c = sd < 0 ? mix(SAND, WET, sstep(0, 4, -sd)) : mix(SAND, GRASS, sstep(1, 5, sd)), q = sd > 4 ? 0.7 * rpHash(Math.floor(x / 17) + 3, Math.floor(z / 17) + 7) * rpHash(i + 31, j + 17) : 0; v.c = mix(c, DRY, q).map(a => a * k);
+      }
+      for (let j = 0; j + 1 < nz; j++) for (let i = 0; i + 1 < nx; i++) {
+        const a = V[j * nx + i], b = V[j * nx + i + 1], c = V[(j + 1) * nx + i], d = V[(j + 1) * nx + i + 1];
+        if (!(a.c && b.c && c.c && d.c) || Math.max(a.sd, b.sd, c.sd, d.sd) < -SKIRT || !(a.over || b.over || c.over || d.over)) continue;
+        scen.get(a[0], a[2]).quadUp(a, b, d, c, [a.c, b.c, d.c, c.c]);
+      }
+    }
+  }
+  // the service roads: a strip on the laid ground in pieces of up to 5 m, none under the game's road or where the ground is the game's
+  function paths(scen) {
+    for (const p of PATHS) for (let k = 0; k + 3 < p.length; k += 2) {
+      const dx = p[k + 2] - p[k], dz = p[k + 3] - p[k + 1], len = Math.hypot(dx, dz), n = Math.ceil(len / 5), ux = dx / len, uz = dz / len;
+      const row = (q) => { const x = p[k] + dx * q / n, z = p[k + 1] + dz * q / n; return [-WAY, WAY].map(w => { const a = x - uz * w, b = z + ux * w; return [a, ground(a, b) + 0.09, b]; }); };
+      for (let q = 0; q < n; q++) {
+        const mx = p[k] + dx * (q + 0.5) / n, mz = p[k + 1] + dz * (q + 0.5) / n, v = vrNear(mx, mz);
+        if ((v.i >= 0 && v.dd < WAY + 1.5) || caGround(mx, mz) > SEA + LAWN - 0.1 || !LAND.some(R => shore(R, mx, mz) > 2)) continue;
+        const a = row(q), b = row(q + 1); scen.get(mx, mz).quadUp(a[0], a[1], b[1], b[0], [ASPH, ASPH, ASPH, ASPH]);
+      }
+    }
+  }
+
+  const corners = (b) => { const c = Math.cos(b.ang), s = Math.sin(b.ang); return [[0, 0], [-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => [b.x + c * u * b.L / 2 - s * v * b.W / 2, b.z + s * u * b.L / 2 + c * v * b.W / 2]); };
+  function place({ P, exclPush, blds }) {
+    SEA = P.sea !== null ? P.sea : 0;
+    const items = [], room = [], houses = [], own = [];
     for (const [, kind, x, z] of ITEMS) {
-      if (P.sea !== null && caH(x, z) < P.sea + 0.4) continue;   // (in the lagoon; before the terrain, so on caH, which keeps nothing: caGround would
-      // fill the terrain's grid before the walls' banks are known)
+      if (ground(x, z, caH) < SEA + 0.3) continue;   // (before the terrain, so on caH, which keeps nothing: caGround would fill the terrain's grid before the walls' banks are known)
       if (vrWater(x, z).e > -ROOM[kind] - 1) continue;   // (in the pond, the stream)
       const v = vrNear(x, z); if (v.i < 0 || v.dd < CLEAR + HALF[kind]) continue;
-      const i = v.i, side = v.lat > 0 ? 1 : -1;
-      items.push({ kind, x, z, side, rot: Math.atan2(T.tz[i], T.tx[i]), e: exclPush(x, z, ROOM[kind] + 0.8) });
+      const i = v.i; items.push({ kind, x, z, side: v.lat > 0 ? 1 : -1, rot: Math.atan2(T.tz[i], T.tx[i]) }); own.push(exclPush(x, z, ROOM[kind] + 0.8));
     }
-    return items;
+    for (const [, kind, x, z, Lb, Wb, ang] of BLD) {
+      const b = { kind, x, z, L: Lb, W: Wb, ang };
+      if (blds.some(q => Math.hypot(q.x - x, q.z - z) < 1)) continue;   // (the world draws it itself)
+      if (corners(b).some(([a, c]) => { const v = vrNear(a, c); return v.i >= 0 && v.dd < 0.8; })) continue;   // (clear of the road's wall)
+      houses.push(b); own.push(exclPush(x, z, Math.hypot(Lb, Wb) / 2 + 1));
+    }
+    for (const R of LAND) { const X = R.p.filter((_, i) => !(i & 1)), Z = R.p.filter((_, i) => i & 1);   // (nothing of the lagoon's, the mangroves, on the laid ground)
+      for (let x = Math.min(...X); x < Math.max(...X) + 8; x += 8) for (let z = Math.min(...Z); z < Math.max(...Z) + 8; z += 8) if (shore(R, x, z) > -3 && caH(x, z) < SEA + 0.4) room.push(exclPush(x, z, 6)); }
+    return { items, houses, own: own.concat(room) };
   }
 
   // the place's frame (u along the road, v across it, +v to the road's right) and the ground under its footprint
   function site(o, hu, hv) {
     const c = Math.cos(o.rot), s = Math.sin(o.rot), at = (u, v) => [o.x + u * c - v * s, o.z + u * s + v * c];
+    const laid = ground(o.x, o.z, () => -1e9) > caGround(o.x, o.z);   // (on the laid ground: the bank of the road at a corner does not lift the floor)
     let lo = 1e9, hi = -1e9;
-    for (const [u, v] of [[-hu, -hv], [hu, -hv], [hu, hv], [-hu, hv], [0, 0]]) { const [x, z] = at(u, v), y = caGround(x, z); lo = Math.min(lo, y); hi = Math.max(hi, y); }
+    for (const [u, v] of [[-hu, -hv], [hu, -hv], [hu, hv], [-hu, hv], [0, 0]]) { const [x, z] = at(u, v), y = ground(x, z, laid ? () => -1e9 : caGround); lo = Math.min(lo, y); hi = Math.max(hi, y); }
     return { at, lo, hi };
   }
 
@@ -74,17 +162,26 @@
     }
   }
 
-  function shelter(g, o, R) {
-    const { at, lo, hi } = site(o, 2, 2), top = hi + 0.12, r = o.rot, [x, z] = at(0, 0);
-    box(g, x, lo - 0.25, z, 4, top - lo + 0.25, 4, r, CONC, CONC_TOP, true);   // (the slab)
-    for (const u of [-1.78, 1.78]) for (const v of [-1.78, 1.78]) { const [px, pz] = at(u, v); box(g, px, top, pz, 0.16, 2.5, 0.16, r, POST, null, true); }   // (the posts)
-    box(g, x, top + 2.5, z, 4.3, 0.14, 4.3, r, POST);   // (the eaves)
-    gable(g, x, top + 2.64, z, 4.7, 4.7, 1.2, r, L.roofs[Math.floor(R() * L.roofs.length)], POST);
+  // a pavilion on its footprint: the slab, the posts along its long sides, the eaves, the roof
+  function pavilion(g, b, R) {
+    const { at, lo, hi } = site({ x: b.x, z: b.z, rot: b.ang }, b.L / 2, b.W / 2), top = hi + 0.12, r = b.ang, hu = b.L / 2 - 0.22, hv = b.W / 2 - 0.22, n = Math.max(1, Math.round(2 * hu / 3));
+    box(g, b.x, lo - 0.25, b.z, b.L, top - lo + 0.25, b.W, r, CONC, CONC_TOP, true);
+    for (let k = 0; k <= n; k++) for (const v of [-hv, hv]) { const [px, pz] = at(-hu + 2 * hu * k / n, v); box(g, px, top, pz, 0.16, 2.5, 0.16, r, POST, null, true); }
+    box(g, b.x, top + 2.5, b.z, b.L, 0.14, b.W, r, POST);
+    gable(g, b.x, top + 2.64, b.z, b.L + 0.6, b.W + 0.6, b.W * 0.27, r, L.roofs[Math.floor(R() * L.roofs.length)], POST);
+  }
+  // a house of one storey: the plinth, the walls, the windows on the long sides, the roof
+  function house(g, b, R) {
+    const { at, lo, hi } = site({ x: b.x, z: b.z, rot: b.ang }, b.L / 2, b.W / 2), base = hi + 0.3, r = b.ang, n = Math.max(2, Math.round(b.L / 4));
+    box(g, b.x, lo - 0.25, b.z, b.L + 0.2, base - lo + 0.25, b.W + 0.2, r, CONC, null, true);
+    box(g, b.x, base, b.z, b.L, 3, b.W, r, WALL, null, true);
+    for (const f of [-1, 1]) for (let k = 0; k < n; k++) { const [x, z] = at(b.L * ((k + 0.5) / n - 0.5), f * (b.W / 2 + 0.03)); box(g, x, base + 1, z, 1.2, 1.1, 0.06, r, GLASS, null, true); }
+    gable(g, b.x, base + 3, b.z, b.L + 0.8, b.W + 0.8, b.W * 0.25, r, L.roofs[Math.floor(R() * L.roofs.length)], WALL);
   }
 
   function fitness(g, o) {
     const { at, lo, hi } = site(o, 1.05, 0.1), y = (lo + hi) / 2, r = o.rot;
-    for (const [u, h] of [[-1, 2.3], [0, 2.3], [1, 1.6]]) { const [x, z] = at(u, 0), gy = caGround(x, z) - 0.15; cyl(g, x, gy, z, 0.055, y + h - gy, 6, STEEL, STEEL); }   // (the posts)
+    for (const [u, h] of [[-1, 2.3], [0, 2.3], [1, 1.6]]) { const [x, z] = at(u, 0), gy = ground(x, z) - 0.15; cyl(g, x, gy, z, 0.055, y + h - gy, 6, STEEL, STEEL); }   // (the posts)
     { const [x, z] = at(-0.5, 0); box(g, x, y + 2.17, z, 1.0, 0.05, 0.05, r, STEEL); }   // (the high bar)
     { const [x, z] = at(0.5, 0); box(g, x, y + 1.47, z, 1.0, 0.05, 0.05, r, STEEL); }   // (the low bar)
   }
@@ -105,18 +202,20 @@
     { const [hx, hz] = at(0, -o.side * 0.02); cyl(g, hx, top + 2.14, hz, 0.1, 0.08, 6, STEEL, STEEL, 0.07); }   // (the head)
   }
 
-  const DRAW = [table, shelter, fitness, toilets, shower];
+  const DRAW = [table, fitness, toilets, shower];
   const pre0 = L.pre, extra0 = L.extra; let cur = null;
   L.pre = function (k) { if (pre0) pre0.call(this, k); cur = place(k); };
   L.extra = function (k) {
     if (extra0) extra0.call(this, k);
     if (!cur) return;
-    const items = cur, r0 = items.map(o => o.e.r); cur = null;
-    for (const o of items) o.e.r = 0;
-    const ok = items.filter(o => !k.excluded(o.x, o.z) && !(k.P.sea !== null && caGround(o.x, o.z) < k.P.sea + 0.4));   // (a house, a crowd or a plot of
-    // the game's on the spot, or the finished terrain's lagoon: not drawn)
-    items.forEach((o, i) => { o.e.r = r0[i]; });
+    const { items, houses, own } = cur, r0 = own.map(e => e.r); cur = null;
+    for (const e of own) e.r = 0;
+    const ok = items.filter(o => !k.excluded(o.x, o.z)), okB = houses.filter(b => !k.excluded(b.x, b.z));   // (a house, a crowd or a plot of the game's on the spot: not drawn)
+    own.forEach((e, i) => { e.r = r0[i]; });
+    land(k.scen); paths(k.scen);
     const R = rng(L.seed + 1503);
+    for (const b of okB) (b.kind ? house : pavilion)(k.scen.get(b.x, b.z), b, R);
     for (const o of ok) DRAW[o.kind](k.scen.get(o.x, o.z), o, R);
+    if (k.out && k.out.marks) k.out.marks.park = { items: ok.length, houses: okB.length };   // (for the tests)
   };
 })();
