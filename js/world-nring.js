@@ -407,6 +407,7 @@
       for (const sd of [-1, 1]) run(200, T.len - 250, sd, { rows: 2, dens: 0.06, clump: 0.95, strip: false, label: 'NR groups' });
       for (const e of CR.circ) exclPush(e.x, e.z, e.r);   // the forest keeps clear of them
     }
+    if (World.ext.nringVrata) World.ext.nringVrata({ scen, CR, gy: nrGround, near: nrNear, slope: nrSlope, exclPush });   // the gates on the service roads, the walls at Breidscheid (js/world-nring-ograje.js)
     const dan = World.ext.nringDan ? World.ext.nringDan({ scen, CR, gy: nrGround, near: nrNear, slope: nrSlope, excluded, exclPush, posts: mPosts, ustja: SC && SC.ustja, FANS, sAt, roomSide }) : { n: 0 };   // the race day (its own builder; the trees keep off it)
     // Döttinger Höhe: a farm fence along the fields on both sides of the long straight (wooden posts, two rails)
     for (const side of [-1, 1]) { let pv = null;
@@ -438,6 +439,8 @@
         acc += seg;
       }
     }
+
+    if (World.ext.nringCatch) World.ext.nringCatch({ scen, fenceC, fence, kind, rez: SC && SC.rez, sStart, bank: nrBankY });   // the long catch fences where the map has them, on the same line and in the same chunks
 
     /* ---- the forest: spruce and beech where OpenStreetMap has woods, bushes on the scrub, lone trees on the meadows; young trees and scrub along the
        edges of the woods and in the strip between the track and the forest behind it (a closed 'green hell' corridor). Stands differ in colour: yellow-green

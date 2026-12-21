@@ -52,3 +52,15 @@ Svoj graditelj `js/world-nring-dan.js` (`World.ext.nringDan`, kliče ga `js/worl
 - Zastavica `NRING_DAN` (0 izklop, 1 A služba, 2 B + zapore dovozov, 3 C + tabori; privzeto 3). Za slike `?nringdan=<0-3>` (`tools/shot.mjs --q nringdan=N`).
 - Brez dodatnih gledalcev (samo osebje), brez napisov in znakov; vse v obstoječih kosih `scen` in množici (brez novih klicev risanja), za ograjami, brez trkov.
 - Slike možnosti: `docs/slike/nring-dan-dirke/` (`brez-`, `A-`, `B-`, `C-15245`; `A-`, `C-14215` Brünnchen).
+
+## Ograje, zapornice in zid (samo videz, biketraveler, 21. 12. 2026)
+
+Svoj graditelj `js/world-nring-ograje.js`, podatki v `js/tracks/nring.js` (`catch`, `gates`, `zid`, dva nova vnosa v `stranske`). Vse stoji za črto trkov, trki in črta nespremenjeni; brez novih materialov.
+- **Lovilne ograje**: 19 odsekov, ~8,9 km, visoke 3 m (OSM `barrier=fence`, `height=3`), na isti črti kot dosedanje ograje pred gledalci; ni jih ob ustjih, na mostovih in ob zidu T13.
+- **12 zapornic in 6 vrat** (OSM `lift_gate`, `gate`); točke, ki ležijo na črti ograje ali tik nad podvozom, so premaknjene za ograjo.
+- **Betonski zid Breidscheid**: dva odseka na levi (7875–7967 m in 7984–8177 m).
+- **Uvoza** pri 2047 m in 4060 m (desno). Pri 482, 1852, 1904, 4024 in 9995 m ustja ni: poti se proge ne dotaknejo ali jo križajo po mostu oziroma pod njo.
+- **Poravnava**: OSM je na igrino črto poravnan krajevno (zamik do ~12 m); brez nje pridejo nekatere ograje in zapornice na napačno stran.
+- **Ostane** (trki, Fable): žična ograja vrste 3 in zunanji armco.
+- Meritev: povprečno 181 klicev in 395 tisoč oglišč na sličico, v gneči 168 in 446 tisoč (prej 176/387 in 162/439). Drevesa ob progi so po novem drugače razporejena, ker se umikajo novim predmetom.
+- Slike: `docs/slike/realizem/nring-ograje-pred.webp`, `nring-ograje-po.webp`.
