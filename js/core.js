@@ -9707,7 +9707,7 @@ const Core = (function () {
       if (T.open) i = clamp(i, 3, T.N - 4);   // not into the wall at an end of the road
       let hz = KR && c.aiHz && !c.aiHz.far && c.aiHz.o.q ? c.aiHz : null;   // (Realistična, stopped close behind a car across the road: pushed to the side past it, where its way round leads, hz.off)
       if (hz) { const Lw = T.open ? 0 : T.len; let g = hz.o.q.s - s; if (Lw && (g > Lw / 2 || g < -Lw / 2)) g -= Lw * Math.round(g / Lw); if (!(g > -15 && g < 60)) hz = c.aiHz = null; }   // (an old one, of a car driven by hand since or put back far from it: not that car's side of the road)
-      const off = hz ? T.rl[hz.o.q.i] + hz.off : T.rl[i] * 0.5;
+      const off = hz ? (c.uRl || T.rl)[hz.o.q.i] + hz.off : T.rl[i] * 0.5;   // (hz.off is from c's own line, aiHazard's RL: the player's where the rivals drive it, Race._voznja)
       c.place(T.px[i] + T.nx[i] * off, T.pz[i] + T.nz[i] * off, T.hd[i]); if (T.hasElev) { c.y = c.py = T.hy[i]; if (T.open) c.roadY = c.y; }
       c.locked = false;
       c.q = T.query(c.x, c.z, i, c.q); c.sPrev = c.q.s;
