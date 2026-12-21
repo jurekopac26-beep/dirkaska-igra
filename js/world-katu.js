@@ -909,6 +909,7 @@
           } else if (!nd[i] && i % 25 === 0 && i > 2 && i < iE - 2 && !SB.mouthV[side > 0 ? 1 : 0][i]) mkPosts.push([i, side]);
         }
       }
+      out.barKind = (i, side) => { const nd = need[side > 0 ? 1 : 0]; return nd[i] && (nd[i + 1] || nd[i - 1]) ? 1 : -1; };   // (Render: what stands on the barrier line at sample i: 1 the concrete parapet, -1 nothing)
       const kp = katuProps(out, mkPosts, (i, side) => vp[side > 0 ? 1 : 0][i]).spots;   // knockable where they fit on the verge; the rest stay fixed beside the barrier line
       for (const sp of mkPosts) { if (kp.has(sp)) continue;
         const [i, side] = sp, o = side * ((side > 0 ? T.br[i] : T.bl[i]) + 0.42), p = [T.px[i] + T.nx[i] * o, T.hy[i], T.pz[i] + T.nz[i] * o], g = scen.get(p[0], p[2]);
@@ -940,7 +941,7 @@
     for (const e of CR.circ) exclPush(e.x, e.z, e.r);   // the trees keep clear of the crowds
 
     /* ---- the woods (instanced per 96 m chunk): larch and stone pine on the plateau and the shady slopes, birches at the edges, poplars and willows down by
-       the river; shrubs dotted over the steppe slopes, junipers on the rocks; lone larches out on the steppe. Right up to the ditch, thinner farther out ---- */
+       the river; shrubs dotted over the steppe slopes, junipers on the rocks; lone larches out on the steppe, lone stone pines on the steppe and the rock at the plateau edge. Right up to the ditch, thinner farther out ---- */
     const tMatT = ktSway(ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut), WIND);   // (the crowns sway in the wind)
     const tk = [0, 1, 2, 3, 4, 5].map(k => new IChunks(ktTreeGeo(k), tMatT, 96));
     let nTrees = 0;
@@ -972,6 +973,7 @@
           else sp = r3 < 0.5 ? 4 : r3 < 0.85 ? 0 : 2;
           if (grove) sp = r3 < 0.68 ? 0 : r3 < 0.92 ? 1 : 2;   // (a grove's trees: the forest's mix)
           if (low > 0.5 && (sp === 0 || sp === 2) && r4 < 0.6) sp = r4 < 0.35 ? 3 : 2;   // (down by the river: poplars, willows and birches)
+          if (A > 1100 && c !== 1 && (sp === 0 || (c === 4 && r3 > 0.85))) sp = 1;   // (the steppe and the rock at the plateau edge: lone stone pines, not larches; Plantarium, Katu-Yaryk pass)
           const far = hd > 90 ? 1.15 : 1;
           let hgt, wid, col;
           if (sp === 0) { hgt = 15 + r4 * 13; wid = hgt * (0.42 + r2 * 0.12); col = r2 < 0.3 ? [0.92, 0.98, 0.9] : r2 < 0.8 ? [1, 1, 1] : [1.08, 1.06, 0.92]; }

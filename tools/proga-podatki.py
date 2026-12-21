@@ -18,14 +18,19 @@
 #        driveExtra (neobvezno) dodatne vrste OSM highway, po katerih sme pot (npr. ["pedestrian"]: ulica brez avtov, ki je na dirki zaprta)
 #        drive     (neobvezno) dodatne vrste OSM highway, po katerih sme pot (npr. ["track"] za zadnji makadamski del do znamenitosti)
 #        osmStep   (neobvezno) velikost kosov OSM v stopinjah [dlat, dlon], privzeto [0.03, 0.025] (API: največ 50.000 točk na zahtevo)
+#        name      (za korak lang) ime proge »Kraj, Država« (glava js/lang/<id>.js)
+#        en        (za korak lang) angleščina besedil na HUD: {"oznaka kraja": "English", "Do cilja": "To the finish", ...}
 #   2. Python: numpy in pillow sta v seji; pip install --break-system-packages scipy rasterio
-#   3. python3 -I tools/proga-podatki.py tools/<id>/config.json RAW [osm] [route] [data] [cover]   (brez korakov: osm, route, data)
+#   3. python3 -I tools/proga-podatki.py tools/<id>/config.json RAW [osm] [route] [data] [cover] [lang]   (brez korakov: osm, route, data, lang)
 #        RAW: mapa ZUNAJ repozitorija za surove prenose (npr. scratchpad seje): RAW/osm/ (kosi), RAW/<id>-osm.json, RAW/<id>-route.json,
 #        RAW/<id>-ground.npz (predpomnilnik tal). Korak data piše tools/<id>/<id>.json (opis vsakega ključa v njegovem "about") ter
 #        dem.png, far.png, lc.png, lu.png, chm.png, col.png. Ponovni zagon prenese samo, česar še ni v RAW.
 #        Korak cover (realizem, paket G: docs/realizem/paket-g.md) prebere že narejeni tools/<id>/<id>.json (črto in izhodišče) in mu
 #        doda samo ključ "cover" in mrežo col.png: deleže razredov ESA WorldCover v pasu ob cesti po odsekih, levo in desno, ter barve
 #        tal iz letnega mozaika Sentinel-2. Drugih ključev ne spremeni in OSM ne prenaša znova; korak data naredi isto sam.
+#        Korak lang napiše angleščino besedil proge v js/lang/<id>.js (kraji `places` in `en` iz config.json; kraj brez angleščine dobi
+#        prazen niz, ki ga test lang-proge zavrne) in doda <script src="js/lang/<id>.js"> pred js/lang.js v index.html. Obstoječe
+#        datoteke ne prepiše. Besedila proge so samo v njeni datoteki: js/lang.js se za novo progo ne spreminja.
 #   4. Preveri pot na sliki (npr. preprost izris `line` in `places`) in v viru o progi; popravi točke v config.json in ponovi route + data.
 #
 # Kaj nastane (podrobno v "about" izhoda): sredinska črta vsakih ~5 m (OSM, vogali zaobljeni), višine ceste (Copernicus DEM GLO-30, ki je
@@ -37,11 +42,12 @@
 # Viri: OSM API (api.openstreetmap.org; overpass-api.de je v oblačnih sejah blokiran), Copernicus DEM GLO-30, ESA WorldCover 2021 z
 # letnim mozaikom Sentinel-2 in Meta/WRI višina krošenj na AWS (rasterio bere samo potrebne dele datotek). Licence so v "sources"
 # izhoda (za README, »Zasluge«).
-import heapq, json, math, os, sys, time, urllib.error, urllib.request
+import heapq, json, math, os, re, sys, time, urllib.error, urllib.request
 import xml.etree.ElementTree as ET
 import numpy as np
 from PIL import Image, ImageDraw
-from scipy import ndimage
+try: from scipy import ndimage
+except ImportError: ndimage = None   # (only the step lang runs without it; the other steps need scipy, see 2.)
 
 os.environ.setdefault('GDAL_DISABLE_READDIR_ON_OPEN', 'EMPTY_DIR')
 if os.path.exists('/root/.ccr/ca-bundle.crt'): os.environ.setdefault('CURL_CA_BUNDLE', '/root/.ccr/ca-bundle.crt')
@@ -990,14 +996,44 @@ def step_data(raw):
     write_data(path, data)
     print('wrote', path, os.path.getsize(path) // 1024, 'KB; grids:', ', '.join('%s %d KB' % (g['file'], os.path.getsize(os.path.join(out_dir, g['file'])) // 1024) for g in grids.values()))
 
+def js_str(v): return "'" + v.replace('\\', '\\\\').replace("'", "\\'") + "'"
+
+def step_lang(raw):
+    # the track's own English (js/lang/<id>.js; tests/lang-proge.test.js): the HUD's places and the texts of config "en", and its
+    # <script> before js/lang.js in index.html; an existing file is left as it is (written by hand after the first run)
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); tid = C['id']
+    path = os.path.join(root, 'js', 'lang', tid + '.js'); en = dict(C.get('en') or {}); keys = []
+    for p in C.get('places') or []:
+        if p[0] not in keys: keys.append(p[0])
+    for k in en:
+        if k not in keys: keys.append(k)
+    if os.path.exists(path): print('kept', path)
+    else:
+        rows = ''.join('    %s: %s,\n' % (js_str(k), js_str(en.get(k, ''))) for k in keys)
+        miss = [k for k in keys if not en.get(k)]
+        open(path, 'w', encoding='utf8').write(
+            '/* %s: the English of its words on the HUD and of its escape (Lang.tr, Lang.place). Loads before js/lang.js (index.html). */\n'
+            '(function (g) {\n  const t = {\n%s  };\n  (g.LangProge = g.LangProge || {})[%s] = t;\n'
+            "  if (typeof module !== 'undefined' && module.exports) module.exports = t;\n"
+            "})(typeof window !== 'undefined' ? window : globalThis);\n" % (C.get('name', tid), rows, js_str(tid)))
+        print('wrote', path, len(keys), 'texts' + ('; no English yet (config "en"): ' + ', '.join(miss) if miss else ''))
+    html_path = os.path.join(root, 'index.html'); html = open(html_path, encoding='utf8').read()
+    tag, lang = '<script src="js/lang/%s.js"></script>' % tid, '<script src="js/lang.js"></script>'
+    if tag in html: return
+    nxt = [m for m in re.finditer(r'<script src="js/lang/([\w-]+)\.js"></script>', html) if m.group(1) > tid]   # (the files in abc order)
+    i = nxt[0].start() if nxt else html.index(lang); j = html.rfind('\n', 0, i) + 1
+    open(html_path, 'w', encoding='utf8').write(html[:j] + tag + '\n' + html[j:])
+    print('linked', tag, 'in index.html (before js/lang.js; then node tools/stamp.js)')
+
 def main():
-    if len(sys.argv) < 3: print(__doc__ or 'usage: python3 -I tools/proga-podatki.py tools/<id>/config.json RAW [osm] [route] [data] [cover]'); sys.exit(2)
+    if len(sys.argv) < 3: print(__doc__ or 'usage: python3 -I tools/proga-podatki.py tools/<id>/config.json RAW [osm] [route] [data] [cover] [lang]'); sys.exit(2)
     C.update(load_config(sys.argv[1])); raw = sys.argv[2]; os.makedirs(raw, exist_ok=True)
-    steps = [a for a in sys.argv[3:] if a in ('osm', 'route', 'data', 'cover')] or ['osm', 'route', 'data']
+    steps = [a for a in sys.argv[3:] if a in ('osm', 'route', 'data', 'cover', 'lang')] or ['osm', 'route', 'data', 'lang']
     if 'osm' in steps: step_osm(raw)
     if 'route' in steps: step_route(raw)
     if 'data' in steps: step_data(raw)
     elif 'cover' in steps: step_cover()   # (the data step makes the cover itself)
+    if 'lang' in steps: step_lang(raw)
 
 if __name__ == '__main__':
     main()
