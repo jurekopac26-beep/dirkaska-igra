@@ -801,16 +801,16 @@
   }
  },
  "ngorongoro": {
-  "meshes": 1165,
-  "verts": 977390,
-  "instances": 9836,
+  "meshes": 1148,
+  "verts": 972406,
+  "instances": 11095,
   "props": 63,
   "crowd": 77,
-  "world": "6af8a38d",
+  "world": "fba6bafa",
   "propsHash": "752dbb08",
   "floor": "cae8594e/6860",
   "groups": {
-   "-:MeshLambertMaterial": "a40a979e",
+   "-:MeshLambertMaterial": "549116e3",
    "sideRoads:MeshLambertMaterial": "d8397acd",
    "-:MeshBasicMaterial": "88683b4d",
    "ng_buffalo:MeshLambertMaterial": "f1052b04",

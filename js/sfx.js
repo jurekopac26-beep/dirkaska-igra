@@ -1347,7 +1347,17 @@ const Sfx = (function () {
   const falls = (c) => !!(c.fall && c.fall.b);
 
   // per-frame update
+  // a context left suspended or interrupted while the race runs (a phone: the screen locked and back, the system's audio taken by another
+  // app or the speech, a resume refused before the first tap): resumed again from the race's frames, at most once a second, while the
+  // page is shown (the page's earlier tap allows it); without it the race stayed silent until a tap, the garage having its own context
+  let reTry = 0;
+  function heal() {
+    if (!running || (typeof document !== 'undefined' && document.hidden)) return;
+    const t = performance.now(); if (t - reTry < 1000) return; reTry = t;
+    try { const p = ctx.resume(); if (p && p.catch) p.catch(() => { }); } catch (_) { }
+  }
   function update(race, player, view, revInput) {
+    if (ctx && ctx.state !== 'running' && ctx.state !== 'closed') heal();
     if (!ctx || ctx.state !== 'running' || !player) return;
     const tNow = ctx.currentTime, dt = clamp(tNow - lastT, 0, 0.1), tU = performance.now(); lastT = tNow;
     const M = player.m, fb = falls(player);
