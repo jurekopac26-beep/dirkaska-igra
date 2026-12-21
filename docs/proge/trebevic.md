@@ -26,9 +26,11 @@ Okolica: skupna okolica prelazov `buildPrelaz` (`js/world-prelaz.js`) z videzom 
   - stari kamnolom (stena in razsuti bloki) in ruševine utrdbe Draguljac (zidovi z vrzelmi) po obrisih iz OpenStreetMap;
   - vrv žičnice nad gozdom;
   - hiše iz obrisov 1234 stavb iz OpenStreetMap, s strehami iz rdeče in rjave opeke, generične in brez napisov.
+  - stranske ceste iz OpenStreetMap (pet uvozov na desni pri 525, 1492, 2612, 2846 in 3062 m, `stranske` v `js/tracks/trebevic.js`): samo videz, fizika vožnje je enaka;
+  - obcestje po OpenStreetMap (`js/world-trebevic-obcestje.js`): manjkajoči kosi stare bob steze do ~60 m od ceste (~710 m v 9 kosih, vsi za ograjo), obrisa dveh zapuščenih startnih hišic, parkirišče pri razgledišču, klopi, senčnici, kažipoti, koš in postajališče, vse brez napisov;
 - **Obzorje**: pravi teren ~9 km naokoli (Copernicus DEM) s sarajevsko kotlino in meglico pod goro.
 - **Cesta**: bela prekinjena sredinska črta, jeklene ograje. Nobenih imen podjetij ali znakov služb.
 - **Živali**: srne in lisice v gozdu.
-- **Približki**: drevje, skale in gledalci so razporejeni po rabi tal in legi ob cesti, ne po resničnih legah. Hiše, korito bob steze, brv in ruševine so preproste oblike po obrisih.
+- **Približki**: drevje, skale in gledalci so razporejeni po rabi tal in legi ob cesti, ne po resničnih legah. Hiše, korito bob steze, brv in ruševine so preproste oblike po obrisih. V OpenStreetMap ob tej cesti ni robnikov, prehodov in pločnikov, zato jih ni. Širina ceste v igri je ~6 m; OpenStreetMap ima na delih oznako 2,5 m (ozka gozdna cesta), kar bi spremenilo vožnjo.
 
 Podatke proge pripravi orodje `tools/proga/proga.py` (`python3 tools/proga/proga.py trebevic --zapisi`, nastavitve v `tools/proga/proge.json`, pot izbrana s `tools/trebevic/config.json`). Vire glej v `README.md` pod »Zasluge«.

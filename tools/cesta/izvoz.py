@@ -72,6 +72,9 @@ PROGE = {'nring': dict(start=(230, 290), trk=12.0, kinds={'raceway'}), 'montreal
          # drops Gudauri's two by itself (the entries stay)
          'furka': dict(predmeti=False, izpusti=[(4346, -1)]), 'balea': dict(izpusti=[(267, 1), (2233, 1)]), 'gudauri': dict(predmeti=False, izpusti=[(849, 1), (3660, -1)]),
          'ella': dict(predmeti=False),
+         # Trebević: the lane under the old bobsleigh track's double bend (2135 m, right) is the track's own landmark (js/world-trebevic.js),
+         # drawn there with the bridge over it
+         'trebevic': dict(predmeti=False, izpusti=[(2136, 1)]),
          # Rio do Rastro: a farm track that runs along the road inside the barrier's line (3180 m, left) and a 22 m stub that curls back
          # beside the finish's wide verge (4132 m, right)
          'rastro': dict(izpusti=[(3180, -1), (4132, 1)]),
