@@ -566,16 +566,6 @@
           if (k === 4) { const X = sX[si][i]; return X ? [X[0][7], X[0][8], X[0][9]] : ktGCol(x, z); }   // (as the strip's own first point)
           const sl = k === 2 ? ktSlope(x, z) : 0; return ktCol(x, z, T.hy[i] + y, 1 / Math.sqrt(1 + sl * sl), Math.max(0, o - bar)).slice(); })); } return a; });
       const wuv = (p) => [p[0] / 10, -p[2] / 10];
-      // the passing places (def.passing: OpenStreetMap highway=passing_place; [metres after the start line, side]): a gravel apron KTPW m wide beside the road
-      // on the outside of the bend, full 7 m to either side and eased out by 15 m. Only drawn, on the verge as it lies (in the road's chunks: no draw calls
-      // of its own); the barrier stands well behind it already
-      const KTPW = 3, kPass = [], vAt = (q, o) => { for (let k = 1; k < 5; k++) if (o <= q[k][0]) return q[k - 1][1] + (q[k][1] - q[k - 1][1]) * clamp((o - q[k - 1][0]) / Math.max(1e-6, q[k][0] - q[k - 1][0]), 0, 1); return q[4][1]; };
-      for (const [m, side] of def.passing || []) { const si = side > 0 ? 1 : 0, s0 = T.startS + m, W = (i) => Math.min(KTPW * sstep(15, 7, Math.abs(i * T.ds - s0)), vp[si][i][1][0] - w);
-        for (let i = T.idx(s0 - 15); i < T.idx(s0 + 15); i++) kPass.push([i, side, si, W(i), W(i + 1)]); }
-      const passing = (gb, c0, c1) => { for (const [i, side, si, wi, wj] of kPass) { if (i < c0 || i >= c1 || wi + wj < 0.05) continue;
-        const row = (i, W) => [0, 0.6, Math.max(0.6, W - 0.5), Math.max(0.6, W)].map((e, k) => { const o = w + Math.min(e, W), l = k === 3 ? 0.005 : 0.035, c = shade(i, side * (w - 0.1)), f = k === 3 ? 0.86 : 0.96;
-          return [Pt(i, side * o, o < w + 0.6 ? 0.02 : vAt(vp[si][i], o) + l), [c[0] * f, c[1] * f, c[2] * f], [(side * o + w) / tileL, i * T.ds / tileL]]; });
-        const a = row(i, wi), b = row(i + 1, wj); for (let k = 0; k < 3; k++) gb.quadUp(a[k][0], a[k + 1][0], b[k + 1][0], b[k][0], [a[k][1], a[k + 1][1], b[k + 1][1], b[k][1]], [a[k][2], a[k + 1][2], b[k + 1][2], b[k][2]]); } };
       for (let c0 = 0; c0 < N - 1; c0 += 60) {
         const gr = new GB(true), gv = new GB(true);
         for (let i = c0; i < Math.min(c0 + 60, N - 1); i++) {
@@ -590,7 +580,6 @@
           }
         }
         SB.emit(c0, c0 + 60, gr, gr, new GB(), gr);   // (the side roads whose junctions are in this chunk: gravel, as the road)
-        passing(gr, c0, c0 + 60);
         addM(gr, rMat); addM(gv, gMat);
       }
       // a white line of lime across the road at the start and at the flying finish, a thinner one at each checkpoint
@@ -970,7 +959,7 @@
     const bm2 = addM(ban2, new THREE.MeshLambertMaterial({ map: ktAtlas2(), side: THREE.FrontSide }), true); if (bm2) bm2.castShadow = false;
     crowdFinish(CR, root, out);
     if (World.ext && World.ext.goreRob) World.ext.goreRob({ excluded, root, out }, 'katu', { gH: ktGround, slope: ktSlope, lc: ktLC, near: ktNear, bad: (x, z) => ktRiv(x, z) > -4 });   // (the roadside ground for the chase camera: js/world-chase-bt14.js)
-    out.stats = { trees: nTrees, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, rails: +(nRail / (2 * N)).toFixed(3), foam: nFoam, sideRoads: out.stubStats.n, passing: (def.passing || []).length };   // (read by the tests)
+    out.stats = { trees: nTrees, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, rails: +(nRail / (2 * N)).toFixed(3), foam: nFoam, sideRoads: out.stubStats.n };   // (read by the tests)
     return out;
   }
 
