@@ -30,6 +30,16 @@ Viri: OpenStreetMap (© OpenStreetMap contributors, ODbL: sredinska črta, raba 
 - **Stavbe in imena**: vseh 32 imen v `names[]` ima že vrstice, stavb je v igri 127 (vrstica v `docs/dodelava-prog.md` je bila zastarela). Komentator (`comm`) je v #1267 (biketraveler), tu ga ne podvajam.
 - **Sliki pred/po** (gozd ob ograji, 13,5 km, za avtom): `docs/slike/dodelava/nring-ograja-pred.webp`, `nring-ograja-po.webp` (drugo ime kot v #1267, brez spora ob združevanju).
 
+## Predmeti in parkirišča ob progi (jure.kopac26, 21. 12. 2026)
+
+Iz OpenStreetMap (ODbL), pas do 60 m, `tools/proga/nring-predmeti.py` (zamik proge glede na OSM je upoštevan po kraju); podatki `predmeti` in `parkirisca` v `js/tracks/nring.js`, risanje v `js/world-nring.js`.
+- **Predmeti**: 10 zapornic in 3 vrata na dovozih, kamnit križ Schwedenkreuz (~3,54 km, desno, 2,9 m), 2 radijska stolpa (~0,28 in ~2,02 km), 21 samostojnih dreves.
+- **Parkirišča**: 15 (od 60 m² naprej), asfalt ali makadam po OSM, na njih stojijo avti. Od ceste se najbolj vidijo pri ~1,91–2,04, ~7,96–8,03, ~14,22–14,36 in ~19,11–19,19 km. Na njih ni gozda ne šopov trave, ograja ob Döttinger Höhe se pred njimi konča.
+- **Privzeto, ne po viru**: višina stolpov (20 m) in velikost samostojnih dreves; OSM ju nima.
+- **Proračun**: drevesa 90 318 → 90 090, risanje v mejah (`tests/browser/perf.test.mjs`); brez novih ljudi, brez trkov, vožnja enaka.
+- **Odprto** (spremeni vožnjo, zato samo predlog): po OSM je cesta večinoma široka 7,6–8,5 m (Breidscheid 9, ~17,1 km 10, Karussell 11, Döttinger Höhe 12), v igri povsod 11 m; mivka ob ~4,00, ~14,46 in ~15,30 km (`gravelAt`). Brv v gozdu pri Breidscheidu je v igri široka 6,5 m, po OSM 3 m.
+- Slike pred/po: `docs/slike/nring-resnica/`.
+
 ## Realizem G → S → E (partyslo, 9. 12. 2026)
 
 Po `docs/realizem.md` (»Kaj najprej« G → S → E), samo iz virov; poravnava na OSM raceway (`tools/cesta/osm.py`), proga v igri je ponekod 10–17 m vstran od OSM, zato se vzorči z lokalnim zamikom proge.
