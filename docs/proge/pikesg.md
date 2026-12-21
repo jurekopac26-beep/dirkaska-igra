@@ -39,6 +39,14 @@ Zgodovinski vzpon na Pikes Peak po makadamu, kot pred letom 2011, ko je bil več
 - **V igri** (`js/world-pikes.js`, `PKS2`): tla obdržijo svojo svetlost, odtenek pa vzamejo iz teh barv (65–75 %); pod gozdno mejo sivo rjava namesto zelene, v tundri sivo rjava namesto rdečkaste, proti vrhu granit. Sneg, prašni rob in senčenje ostanejo. Od odločitve 9. 12. enako tudi asfaltna `pikes` (`docs/proge/pikes.md`). Gostota gozda nespremenjena (proračun risanja).
 - **Slike** (kamera za avtom, 300–5900 m): `docs/slike/realizem/pikesg-pred.webp`, `pikesg-po.webp`.
 
+## Dan dirke (makadam, 10. 12. 2026)
+
+- **Raziskava.** V letih makadama (pred 2011) so gledalci stali samo na določenih mestih ob cesti (pri startu, na piknik prostoru na polovici, pri smučišču, na 9. milji, ob vrhu), tam so tudi kampirali; na gramozu je nevarnost leteč kamen, zato redarji gledalce držijo za ograjo iz pregrad. Viri (samo dejstva): stran organizatorja dirke s pogostimi vprašanji (mesta za gledalce in kampiranje), mestni turistični vodnik (asfaltiranje 2002–2011, gramoz), članek lokalnega časopisa 29. 6. 2014 (pravila za gledalce). Brez slik in zemljevidov iz virov.
+- **V igri** (`js/world-pikesg.js`, `World.ext.pikesgDan`, kliče ga `pkHistoric` v `js/world-pikes.js`, samo `pikesg`): prenosna stranišča v vrsti, enobarvni šotori, stožci ob robu, redarji v svetlečih jopičih in lesene pregrade (A-noge, deske oranžno-bele). Pri startu za gnečo gledalcev (start in boksi so že polni), pri cilju in na petih mestih za gledalce (1000, 1959, 2620, 3990, 5310 m). Besednjak kot asfaltni dan dirke (#1702, `js/world-pikes-dan.js`), a preprosteje, kot v letih makadama: brez jeklenih ograj, zastavic in modrih oblazinjenih pregrad. Nič ne trči, vse je v obstoječih kosih sveta.
+- **Možnosti** (`?pikesgDan=a|b|c|0`, privzeto C): A samo start in cilj (5 stranišč, 2 šotora, 9 stožcev, 5 redarjev); B še mesta za gledalce (18, 7, 18, 10); C kot B in 12 pregrad; 0 brez.
+- **Obremenitev** (`tools/obremenitev.mjs pikesg`): klici risanja enaki kot prej (največ 210), oglišč +1,3 tisoč (največ 645 tisoč).
+- **Slike** (kamera za avtom, ležeče, pred in po): `docs/slike/pikesg-dan-dirke-50m-pred-po.webp` (start: šotor, stranišče, pregrada), `docs/slike/pikesg-dan-dirke-3962m-pred-po.webp` (mesto za gledalce: šotor in stranišča).
+
 ## Vir
 
 - **Pot in višine**: postavitev in višine (`points`, `elev` v `js/tracks/pikes.js`) sta ročno narisani, pomanjšana različica (~6,2 km, ~440 m vzpona) resnične ceste; ne uporabljata podatkov OpenStreetMap ne višinskega modela. Resnične številke (19,99 km, 156 ovinkov, start na 2862 m, vrh na 4301 m) so splošno znana zemljepisna dejstva.
