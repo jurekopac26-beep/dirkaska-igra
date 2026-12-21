@@ -125,9 +125,10 @@
    areas had their own portable toilets, a canopy or two and a marshal with cones at the entrance; wooden sawhorse barricades closed the
    areas' ends. pkHistoric already has the hay bales, drums, fences, cars and huts, pkRaceOps the marshal posts and the rescue vehicles,
    pkFans5 the camps: this adds only what was missing, in the same vocabulary as the paved road's race day (js/world-pikes-dan.js, #1702),
-   period plain: no steel fences, no feather flags, no blue padded barrier, no scaffold. The user chooses (docs/vprasanja.md, `pikesg-dan-dirke`): a, the start and the finish only; b, a + the designated areas; c (default), b + the sawhorses that close the walkways at the
-   ends of the start crowd and of every area; ?pikesgDan=a|b|c|0 for the screenshots. Static scenery in the builder's chunks (no new material, no new draw call), at or beyond
-   the barrier line, nothing collides; the marshals are crowd staff. Own random stream.
+   period plain: no steel fences, no feather flags, no blue padded barrier, no scaffold. The user chooses (docs/vprasanja.md, `pikesg-dan-dirke`):
+   a, the start and the finish only; b, a + the designated areas; c (default), b + the sawhorses that close the walkways at the ends of the start
+   crowd and of every area; ?pikesgDan=a|b|c|0 for the screenshots. Static scenery in the builder's chunks (no new material, no new draw call),
+   at or beyond the barrier line, nothing collides; the marshals are crowd staff. Own random stream.
    ========================================================================= */
 (function () {
   'use strict';
@@ -205,13 +206,13 @@
 
     /* ---- the designated spectator areas (b): toilets, a canopy, a marshal and cones at the entrance; (c) sawhorses at the far end ---- */
     if (o === 'a') return;
-    for (const [d, n] of [[1000, 3], [1959, 2], [2620, 3], [3990, 3], [5310, 2]]) {
+    for (const [d, n, b0 = -50, b1 = 170] of [[1000, 3], [1959, 2], [2620, 3], [3990, 3], [5310, 2, -58, 162]]) {   // b0, b1: the sawhorses (5310: in the gaps between the snow banks and the boulders)
       const s0 = sStart + d; if (s0 > sFin - 60) continue;
       const sd = calmer(s0 - 30, s0 + 60, 6);
       toilets(s0 - 40, s0 + 40, n, sd, [5, 6.5, 8, 10]);
       const p = spot(s0 - 20, s0 + 60, sd, [6.5, 8.5, 10.5], 2.3, 3.5, 1); if (p) canopy(p, TENTS[(d / 10 | 0) % TENTS.length]);
       conesRow(s0 - 44, 3, sd, 0.4, 2.4); marshal(pt(s0 - 38, sd, 1.9), 0);
-      if (o === 'c') for (const s of [s0 - 50, s0 + 170]) { const q = spot(s - 6, s + 6, sd, [1.6, 2.4, 3.2], 1.1, 1.2, 0.8); if (q) sawhorse(q, Math.atan2(q.oz, q.ox)); }   // across the walkway beside the road
+      if (o === 'c') for (const s of [s0 + b0, s0 + b1]) { const q = spot(s - 6, s + 6, sd, [1.6, 2.4, 3.2], 1.1, 1.2, 0.8); if (q) sawhorse(q, Math.atan2(q.oz, q.ox)); }   // across the walkway beside the road
     }
   };
 })();

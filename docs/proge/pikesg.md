@@ -45,6 +45,7 @@ Zgodovinski vzpon na Pikes Peak po makadamu, kot pred letom 2011, ko je bil več
 - **V igri** (`js/world-pikesg.js`, `World.ext.pikesgDan`, kliče ga `pkHistoric` v `js/world-pikes.js`, samo `pikesg`): prenosna stranišča v vrsti, enobarvni šotori, stožci ob robu, redarji v svetlečih jopičih in lesene pregrade (A-noge, deske oranžno-bele). Pri startu za gnečo gledalcev (start in boksi so že polni), pri cilju in na petih mestih za gledalce (1000, 1959, 2620, 3990, 5310 m). Besednjak kot asfaltni dan dirke (#1702, `js/world-pikes-dan.js`), a preprosteje, kot v letih makadama: brez jeklenih ograj, zastavic in modrih oblazinjenih pregrad. Nič ne trči, vse je v obstoječih kosih sveta.
 - **Možnosti** (`?pikesgDan=a|b|c|0`, privzeto C): A samo start in cilj (5 stranišč, 2 šotora, 9 stožcev, 5 redarjev); B še mesta za gledalce (18, 7, 18, 10); C kot B in 12 pregrad; 0 brez.
 - **Obremenitev** (`tools/obremenitev.mjs pikesg`): klici risanja enaki kot prej (največ 210), oglišč +1,3 tisoč (največ 645 tisoč).
+- **Slike možnosti** (66, 950, 3940 in 5250 m): `docs/slike/pikesg-dan-dirke-a.webp`, `-b.webp`, `-c.webp`; vprašanje `pikesg-dan-dirke` v `docs/vprasanja.md`.
 - **Slike** (kamera za avtom, ležeče, pred in po): `docs/slike/pikesg-dan-dirke-50m-pred-po.webp` (start: šotor, stranišče, pregrada), `docs/slike/pikesg-dan-dirke-3962m-pred-po.webp` (mesto za gledalce: šotor in stranišča).
 
 ## Vir
