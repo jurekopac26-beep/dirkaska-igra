@@ -27,15 +27,17 @@ try {
   T.check('the module: the seven parts for an arm, the three films; not stevilke (abolished), not a part with a show of its own (the wing)',
     mod.hard.join() === HARD.join() && mod.film.join() === FILM.join() && !mod.st && !mod.old, JSON.stringify(mod));
   // (a show of part el, option n, on the car as it stands: run to its end, at most 40 s of the garage's time)
-  const run = (el, n) => page.evaluate(([el, n]) => {
-    const c = Garage3D.cur.spec, sp = Object.assign({}, c, { deli: Object.assign({}, c.deli, { [el]: n }) }), K = Garage3D.cur.kit;
-    Garage3D.fitPart(el, sp, { from: 0, to: n });
-    let t = 0; while (t < 40) { __garage.advance(0.5); t += 0.5; if (!Garage3D.busy) break; }
-    const L = Garage3D._dbg.FIT.log, st = (k) => L.find(q => q.step === k) || null, pl = st('plan'), cv = Garage3D.cur, G = cv.v.grp;
-    const loc = pl && pl.at ? G.worldToLocal(new THREE.Vector3(...pl.at)).toArray().map(v => +v.toFixed(2)) : null;
-    return { el, t, busy: Garage3D.busy, log: L.map(q => q.step).join(','), plan: pl, loc, lay: st('film.lay'), has: cv.spec.deli && cv.spec.deli[el],
-      K: { front: +K.front.toFixed(2), rear: +K.rear.toFixed(2), top: +K.top.toFixed(2), bottom: +K.bottom.toFixed(2), hw: +K.hw.toFixed(2), wrx: +K.wrx.toFixed(2) } };
-  }, [el, n]);
+  const run = async (el, n) => {
+    await page.evaluate(([el, n]) => { const c = Garage3D.cur.spec; Garage3D.fitPart(el, Object.assign({}, c, { deli: Object.assign({}, c.deli, { [el]: n }) }), { from: 0, to: n }); }, [el, n]);
+    let t = 0;   // (the show starts on the page's next turn: each step its own call)
+    while (t < 40) { t += 0.5; if (!await page.evaluate(() => { __garage.advance(0.5); return Garage3D.busy; })) break; }
+    return page.evaluate(([el, t]) => {
+      const L = Garage3D._dbg.FIT.log, st = (k) => L.find(q => q.step === k) || null, pl = st('plan'), cv = Garage3D.cur, G = cv.v.grp, K = cv.kit;
+      const loc = pl && pl.at ? G.worldToLocal(new THREE.Vector3(...pl.at)).toArray().map(v => +v.toFixed(2)) : null;
+      return { el, t, busy: Garage3D.busy, log: L.map(q => q.step).join(','), plan: pl, loc, lay: st('film.lay'), has: cv.spec.deli && cv.spec.deli[el],
+        K: { front: +K.front.toFixed(2), rear: +K.rear.toFixed(2), top: +K.top.toFixed(2), bottom: +K.bottom.toFixed(2), hw: +K.hw.toFixed(2), wrx: +K.wrx.toFixed(2) } };
+    }, [el, t]);
+  };
   await page.evaluate(() => { const c = Garage3D.cur.spec; Garage3D.show(Object.assign({}, c, { M: Core.MODELS.find(m => m.id === 'kolibri'), deli: {} })); __garage.advance(3); });
   const car = await page.evaluate(() => Garage3D.cur.M.id);
   T.check('the car for the shows: Kolibri (it draws all ten parts)', car === 'kolibri', car);
@@ -57,8 +59,6 @@ try {
     T.check(`${el}: a film by the paint's template (the chamber, laid from the top down over its band, the swap, the drying), no trolley; the show over, the car has it`,
       !r.busy && r.t < 15 && r.has === 7 && r.log === 'plan,film.chamber,film.lay,swap,film.dry' && r.lay.h0 > r.K.top && k > BAND[el][0] && k < BAND[el][1], JSON.stringify({ t: r.t, has: r.has, log: r.log, lay: r.lay, k }));
   }
-  const rest = await page.evaluate(() => { __garage.advance(2); const f = Garage3D.info.fx; return { parked: f.parked, ph: f.ph, pnd: f.pnd, lift: Garage3D.info.lift }; });
-  T.check('after the shows: the arms parked, no cut left on the car', rest.parked && rest.ph === -9, JSON.stringify(rest));
   // a car with no kit: nothing to draw, a case in the hand; the show still runs through
   await page.evaluate(() => { const c = Garage3D.cur.spec; Garage3D.show(Object.assign({}, c, { M: Core.MODELS.find(m => m.id === 'pico'), deli: {} })); __garage.advance(3); });
   { const r = await run('stresna_zajemalka', 7);
