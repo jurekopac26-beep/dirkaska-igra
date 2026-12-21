@@ -66,13 +66,13 @@ Od 5. 11. 2026 ostane oblika dreves »mehke krogle«.
 | 1 | Pikes Peak, ZDA (asfalt in makadam) | 3,0 | G | rastje; cesta je namenoma skrajšana na 6,3 km in paket tega ne spreminja |
 | 1 | Tianmen, Kitajska | 3,3 | G (rastje, teren) | pobočja so travnata, v resnici je do ceste gost gozd |
 | 2 | Livorno, Italija | 3,5 | S → E → G | stavbe so pravokotniki, višino ima 20 od 1442; manjkajo svetilke (178), postajališča (48) in robniki; namesto borovcev in makije je gola zemlja |
-| 2 | Rio do Rastro, Brazilija | 3,7 | G | pri 3,9 km je enakomerna trava, v resnici je ob cesti več kot pol gozda |
+| 2 | Rio do Rastro, Brazilija | 3,7 | G | pri 3,9 km je enakomerna trava, v resnici je ob cesti več kot pol gozda (8. 12. ovrženo: WorldCover 10 m na planoti 4–14 % drevja, OSM 2 %; 9. 12.: v igri je bilo na planoti 34–52 % krošenj, araukarije na travišču redčene na 10–21 %; `docs/proge/rastro-raziskava.md`) |
 | 2 | Spa, Belgija | 3,8 | G → S → E (asfalt) | stavbe so sive škatle brez oken, 85 % brez višine iz podatkov; trava je v pasovih košnje, v resnici je ob progi veliko gozda |
 | 3 | Montréal, Kanada | 4,0 | S → E | paviljoni so poenostavljeni; umetnin ob progi ne delamo |
 | 3 | Štajerska, Avstrija | 4,0 | S | tribune in boksi niso na pravih obrisih (v OSM je 7 tribun z obrisi) |
 | 3 | Chapman's Peak, Južna Afrika | 4,0 | G (teren) → E | višinski model s 30 m zgladi pečine nad morjem |
 | 4 | Bâlea, Romunija | 4,3 | S → E | koče in postaja žičnice po obrisih iz OSM (dodelava 5. 12.); E: stranski poti iz OSM izpuščeni (breg igre), svetilk in postajališč ni (9. 12.) |
-| 4 | Katu-Jaryk, Rusija | 4,3 | G | macesni so povsod enako gosti |
+| 4 | Katu-Jaryk, Rusija | 4,3 | G | rešeno: na stepi in skalah ob robu planote posamične cedre (Plantarium), #1670 |
 | 4 | Los Caracoles, Čile | 4,3 | S | hotel ob jezeru in koče so preproste škatle |
 
 **Zamrznjene proge** (`test: true` ali `pending: true`; Suzuka, Medvode, Great Alpine Road, Crystal Palace, Marrakesh, Irohazaka in druge) niso na seznamu in se ne urejajo, ker gredo pred izidom v izbris (O-6-2).
@@ -123,7 +123,7 @@ Vsak od E, S in G ima najprej korak z orodjem in graditeljem (E0, S0, G0), nato 
 
 **Ta ocena ni pravni nasvet.** Velja povsod:
 - v igri ni imen, logotipov, napisov in znamk;
-- umetnin in kipov ne delamo nikjer, tudi kjer bi jih zakon dovolil;
+- umetnin in kipov ne delamo nikjer, tudi kjer bi jih zakon dovolil (izjema: Sfinga v Gizi, odločitev 2. 12. 2026, vrstica Egipt);
 - stavbe so samo od zunaj.
 
 Kjer piše »ni preverjeno«, je ocena iz drugotnih virov ali splošnega znanja. Tam znamenitosti ostanejo generične, dokler ni preverjeno.
@@ -151,6 +151,7 @@ Mestne proge po središču velikih mest ostanejo generične (`CLAUDE.md`). Stavb
 | Kitajska | Tianmen | ni preverjeno: čl. 24(10), dopolnitev 2020; prodajna raba ni potrjena | Nebeška vrata so naravna jama, ne delo |
 | Slovaška | Krásna Hôrka | ni preverjeno: §42 zakona 185/2015 (dela, trajno postavljena na javnem mestu); prodajna raba ni potrjena. Grad je srednjeveški (avtorske pravice so potekle), obnova po požaru 2012 še traja | grad po obrisu iz OSM in višinah, cel kot pred požarom, samo od zunaj, brez napisov, kipov, grbov in okrasja (odločitev 15. 11. 2026) |
 | Peru | Cusco | ni preverjeno: inkovski zidovi Sacsayhuamána (15. st.) niso avtorsko varovani; ali zakon o kulturni dediščini omejuje prodajno rabo podob, ni preverjeno | zidovi po poteku iz OSM, kamni izmišljeni; kipa nad mestom ni |
+| Egipt | Giza | ni preverjeno: piramide in Sfinga so stare več kot 4000 let (avtorske pravice ne veljajo); ali zakon o starinah (117/1983) omejuje prodajno rabo podob, ni preverjeno | piramide in Sfinga poenostavljeno po obrisih iz OSM in merah iz meritev, brez napisov in okrasja; **Sfinga ostane** (odločitev Mateja 2. 12. 2026 ob 17.00, #1161) |
 
 Viri (8. 11. 2026):
 - zakoni prek WIPO Lex in nacionalnih zbirk predpisov;
