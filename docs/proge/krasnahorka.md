@@ -27,6 +27,16 @@ Dodelava 8. 12. 2026 (croatiadata, O-28-6, merilo Pikes Peak): **15 imen** po OS
 
 Kaj o cesti pove OSM: zgornji del II/549 (od starta do doline) je **enopasovna cesta, odprta novembra 2022**, z osmimi izogibališči (s ≈ 226, 571, 731, 937, 1530, 1720, 1829, 2029), za vozila do 6 m in 3,5 t, gladek asfalt, **od 1. 11. do 30. 4. zaprta** in pozimi ne pluženi; spodnji del je dvopasoven, skozi vas omejitev 50 km/h. Igra ima cesto širšo (9,2 m). Odločitev 9. 12. (»krasnahorka-sirina«, možnost 2: en pas z izogibališči) je bila preizkušena 9. 12. in ni uveljavljena: OSM ima `lanes=1` brez `width` (od s ≈ −176 do 2435; dvopasovni del od 2435 naprej), osem izogibališč (`highway=passing_place`) pri s ≈ 225, 570, 730, 935, 1530, 1720, 1829, 2024. V dirki 13 avtov (3–8 semen, logika tekmecev nespremenjena) pri 4 m (polovica 2,0; ožja kot 3,25 m po OSM) tekmec v vsaki dirki zleti s ceste v Serpentini 3 (s ≈ 1776) in stoji 3,5 s, dokler ga ne rešijo redarji. Pri 4,8 m se to zgodi v 2 dirkah od 8, pri 5,6 m v 1 od 8, pri 9,2 m v nobeni. Zato do nove odločitve (#1626) cesta ostane 9,2 m. Gradbišči iz OSM (s ≈ 2580–2830 in 3125–3245) nista narisani, ker njuno stanje danes ni znano.
 
+Dodelava 21. 12. 2026 (jure.kopac26, čim bolj kot v resnici), vse po legah iz OSM:
+- **sredinska črta** primerjana s svežim OSM: povprečni odmik 0,8–2,7 m, največ 7,4 m, zato nespremenjena; stavb v 120 m od ceste so v OSM štiri, nobena ne manjka;
+- **parkirišče za avtobuse** ob dovozni cesti h gradu (asfalt po obrisu, črte), dovoz, pločnik, **stopnice z ograjo** na levi, makadamske poti pod gradom, majhna stavba ob parkirišču;
+- **osem izogibališč** kot peščen pas ob asfaltu (samo videz; `gravelAt` in `curbAt` nista spremenjena);
+- **zaprt vhod v rov** pri s ≈ 826; znak prepovedi in moder znak brez napisov, oba obrnjena proti nasprotnemu prometu;
+- **bankine in stranske ceste** v bledi sivkasti barvi apnenca (prej rdečkaste), brez snežnih kolov (cesta je pozimi zaprta);
+- **gozd** gostejši (`forest` 0,34, prej 0,14) s podrastjo: ESA WorldCover ima ob zgornjem delu skoraj povsod drevje, OSM med s ≈ 750 in 2200 grmičevje.
+
+Barva apnenca, velikost izogibališč (14 × 1,5 m) in videz vhoda v rov so približek: OSM ima samo lego.
+
 Pregled grafike (O-28-6, točka 5): **sonce z jugovzhoda** (`sunOff`, kot v resnici na 48,6° S; prej s severozahoda, zato je bil grad s ceste v senci in siv), **kamnit okvir vrat** vhodnega stolpa, višji parapet ob vratih, **skale golega hriba** od 9 m od ceste (do 90), da se goli apnenčasti hrib vidi s kamere za avtom. Poraba: 116 klicev, 205 tisoč oglišč.
 
 Tla ob cesti od 2,5 do 55 m ureja PR #1150 (chase), tu niso podvojena. Fizika vožnje nespremenjena.

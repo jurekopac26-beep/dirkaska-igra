@@ -120,8 +120,7 @@
       g.quadO([px - ux * 0.4, 39, pz - uz * 0.4], [px + ux * 0.4, 39, pz + uz * 0.4], [px + ux * 0.4, 40.4, pz + uz * 0.4], [px - ux * 0.4, 40.4, pz - uz * 0.4], WIN, [gx, 40, gz]); }
   }
 
-  /* ---- the road's surroundings after OpenStreetMap (dodelava 28. 11. 2026, docs/proge/krasnahorka.md): all in the new frame (the start's metres) ----
-     The ground 2.5–55 m past the asphalt (the meadows' patches, the forest's litter) is js/world-chase-bt94.js's (#1150): nothing here lies on it. */
+  /* ---- the road's surroundings after OpenStreetMap (dodelava 28. 11. 2026, docs/proge/krasnahorka.md): all in the new frame (the start's metres) ---- */
   // the village Krásnohorské Podhradie below the castle: the OSM buildings 225–370 m from the road, [x, z, length, width, angle] each (the 103 of 837)
   const VAS = [-1712,1595,16.4,14.1,3.13,-1713,1576,12.6,11.9,0.01,-1696,1577,12.1,6,-1.55,-1710,1558,12.5,12.2,0.03,-1738,1557,14.1,13,1.6,-1738,1576,11.9,11.4,0.07,-1735,1538,12.2,11.3,0.03,-1709,1541,12.9,12.3,0.03,-1693,1538,6.5,6.1,3.1,-1707,1521,12.2,12.1,1.61,-1733,1499,11.9,11.3,0.07,-1734,1518,12,11.5,3.13,-1746,1520,7.5,5,-1.53,-1685,1461,6.7,4.7,-0.09,-1714,1448,10.7,5.9,-2.97,-1719,1441,9.7,4.1,0.09,-1748,1427,5.7,5.5,0.27,-1733,1450,10,5.2,-1.43,-1749,1403,16.4,10.6,-0.24,-1737,1398,6,5.5,-0.22,-1728,1423,14.4,13.5,-3,-1690,1381,16.6,5.3,1.39,-1692,1371,5.2,3.9,-0.18,-1737,1366,6.6,4.2,-0.24,-1747,1378,12.9,10,2.91,-1746,1351,10.9,10,-1.22,-1686,1345,8.2,6.8,3.01,-1712,1332,14.9,10,-1.73,-1690,1311,4.9,4.6,3.14,-1699,1298,16.3,7,-1.45,-1710,1298,6.8,5,-1.62,-1707,1309,5.6,4.6,1.33,-1726,1308,24.1,5.8,1.51,-1741,1306,26.9,12.8,1.45,-1728,1294,7.5,4.7,-0.07,-1723,1243,10.1,7.6,3.12,-1745,1264,5.7,4.6,2.78,-1705,1231,19.7,11.6,-1.61,-1708,1187,6.6,5.6,1.45,-1707,1199,18.4,5.6,1.45,-1670,1181,17.8,16.5,0.25,-1650,1193,8.4,4.2,1.68,-1634,1205,16.3,6.7,0.48,-1612,1224,7.9,5.5,0.2,-1642,1233,6.6,3.2,1.42,-1674,1263,12.2,5.5,1.61,-1662,1269,10.5,3.8,-1.95,-1683,1280,8.1,4.1,1.61,-1661,1292,9.3,7.1,3.06,-1642,1290,11.8,9.5,0.02,-1679,1300,13,9.3,-3.07,-1684,1322,6.4,6.3,-3.09,-1684,1333,10,6.9,1.53,-1685,1404,4.5,4.5,-3.12,-1681,1416,11.1,8.5,-0.2,-1678,1444,7.9,5.1,1.32,-1649,1502,12.9,12.8,3.13,-1669,1520,8.3,6.6,1.62,-1647,1522,12.9,12.7,-3.07,-1674,1540,15,12.5,-3.11,-1670,1552,6.7,4.6,0.03,-1648,1541,12.4,12.3,-3.11,-1082,1663,5.5,5.2,2.13,-1073,1670,18.1,7.7,-2.58,-1062,1660,11.3,9.9,-2.53,-1016,1639,10.3,10.2,-0.43,-1001,1630,22.2,6.6,-0.43,-1648,1561,12.1,11.9,-1.52,-1673,1560,12.1,11.7,0.03,-1674,1578,12.3,12,-3.12,-1646,1579,12.7,12.1,-3.11,-1672,1596,12.4,12,-3.11,-1641,1632,40.2,18.5,-0.05,-1634,1660,9.5,6.8,-1.61,-1615,1657,13.5,12.7,-0.04,-1579,1672,22,10.1,2.42,-1565,1675,7.7,4,-0.92,-1553,1653,5.5,4.1,-0.8,-1590,1665,5.7,4.5,-0.26,-1586,1647,13,10.7,2.58,-1567,1641,20,9.6,-2.4,-1529,1671,7.8,7.3,-1.25,-1518,1690,5.6,3.8,2,-1529,1698,6.6,5.1,0.41,-1547,1691,5.8,5.7,-2.75,-1534,1692,6.2,4.3,0.39,-1551,1702,16.2,10.3,1.96,-1533,1709,17.1,10.4,2,-1516,1719,11.4,10,1.97,-1568,1734,12.1,12.1,0.18,-1570,1694,11.7,10.1,-0.92,-1567,1686,5.6,5.3,-2.46,-1611,1686,12.8,8.9,1.46,-1614,1704,11.8,11.8,1.44,-1624,1684,6.1,6.1,-1.67,-1649,1685,8.3,3,-0.05,-1548,1752,6.8,3.6,-3.1,-1541,1752,6.5,4.1,0.06,-1522,1750,13,11.5,-1.53,-1500,1750,6.2,5.8,-1.33,-1478,1716,7.5,4.3,1.54,-1499,1727,10.9,10.2,-1.2,-1503,1709,6.6,4.6,1.95];
   // the guard rail on the right after the first hairpins (OSM barrier=guard_rail, 97 m), the bridge over the brook (OSM bridge, 5 m)
@@ -133,6 +132,22 @@
   // the two marked hiking trails that meet there (OSM route=hiking: yellow 8734, green 5719): a coloured bar between white), a fire hydrant; the picnic place in the wood at the start (leisure=picnic_table, leisure=firepit, amenity=waste_basket)
   const STOPS = [[-773.3, 910.2, -791.8, 906.0], [-1206.3, 1331.3, -1237.2, 1318.2], [-1266.0, 1311.6, -1291.2, 1302.8]], BOARDS = [[-18, -5.9]], GUIDE = [-1175.1, 1320.6], HYDRANT = [-1257.9, 1317.3];
   const PICNIC = { table: [-39.2, 24.4], fire: [-37.0, 22.6], bin: [-39.9, 21.1] };
+  // the coaches' car park P2 under the castle and what belongs to it (OSM amenity=parking, tourist_bus; its asphalt one-way road, the footways, the steps
+  // with a handrail on the left, the unpaved footpath on to the castle and round its hill, the small building beside it, 6.7 x 4.4 m); metres of the start's frame
+  const P2 = [[-917.5, 1002.4], [-957.8, 1096.2], [-960.5, 1095], [-967.2, 1098.6], [-969.7, 1097.7], [-938.6, 1024.6], [-940.3, 1023.7], [-930.1, 999.8], [-925.7, 1001.8], [-920.3, 1000.9]];
+  const P2ROAD = [[-880.3, 963.8], [-890.2, 958.9], [-900.4, 954.3], [-908.5, 954.6], [-913.6, 957.9], [-917.4, 964.4], [-918.1, 973.8], [-919.8, 992.6], [-922.6, 1001.1], [-938.2, 1036.3], [-951.9, 1069], [-960.1, 1087.9], [-965.4, 1102], [-964.4, 1106], [-962.4, 1109.1], [-954.6, 1114.4], [-939.2, 1120.6]];
+  const WALKS = [[[-973.2, 1103.8], [-966.6, 1089.3], [-963.6, 1079.7], [-930.7, 997.9], [-922.6, 1001.1]], [[-965.4, 1102], [-973.2, 1103.8]]];
+  const STEPS = [[-973.2, 1103.8], [-974.6, 1107], [-976.1, 1110.6], [-979.7, 1118.6]];
+  const PATHS = [[[-979.7, 1118.6], [-981.6, 1123.3], [-984.9, 1130.7], [-988.5, 1137], [-991.7, 1142.8], [-995.9, 1148.1], [-999.2, 1154], [-1004.4, 1161.5], [-1009.6, 1166.9], [-1015.3, 1171.9], [-1024, 1177.9], [-1041.6, 1186.5], [-1067, 1198.2], [-1089.3, 1212.8], [-1118, 1239.8], [-1139.9, 1266.2], [-1148.4, 1274.8], [-1162.9, 1267]],
+    [[-1222.3, 1248.3], [-1226.6, 1247.2], [-1230.9, 1248], [-1236.2, 1257.5], [-1247.9, 1277.1], [-1254.4, 1291.7], [-1261.7, 1308.4]], [[-1204.1, 1319.8], [-1246, 1304.4], [-1247.6, 1303], [-1254.4, 1291.7]]];
+  const HUT = [-926.8, 992.7, 6.7, 4.4];   // (its long side along the car park's: 1.17 rad)
+  // the two traffic signs on the left (OSM traffic_sign): no vehicles with a blank plate under it, a blank blue square; the closed adit in the slope 20 m left of the road (man_made=adit, disused)
+  const NOVEH = [-795.8, 786.8], BLUE = [-789.7, 826.4], ADIT = [-484.1, -35.3];
+  // the passing places: metres after the start, the side (1 = right in the race's direction)
+  const BAYS = [[226, 1], [571, 1], [731, 1], [937, 1], [1530, 1], [1719, -1], [1829, 1], [2028, -1]];
+  // a polyline cut into steps of at most d m: f(x, z) on each
+  const along = (pts, d, f) => { for (let i = 0; i + 1 < pts.length; i++) { const [ax, az] = pts[i], [bx, bz] = pts[i + 1], n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / d)); for (let k = i ? 1 : 0; k <= n; k++) f(ax + (bx - ax) * k / n, az + (bz - az) * k / n); } };
+  const inP2 = (x, z) => { let c = false; for (let i = 0, j = P2.length - 1; i < P2.length; j = i++) { const [ax, az] = P2[i], [bx, bz] = P2[j]; if ((az > z) !== (bz > z) && x < (bx - ax) * (z - az) / (bz - az) + ax) c = !c; } return c; };
   const CHAPEL = [-1390.3, 1399.5];   // (the wayside chapel under the castle: def.bld's, drawn here)
   const hash = (i, j) => { let h = Math.imul(i, 374761393) + Math.imul(j, 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 
@@ -194,6 +209,44 @@
       for (let k = 0; k < 8; k++) { const b = k / 8 * Math.PI * 2; box(g, fx + Math.cos(b) * 0.55, fy, fz + Math.sin(b) * 0.55, 0.32, 0.22, 0.24, b, st, st); }
       cyl(g, fx, fy, fz, 0.42, 0.12, 8, [0.2, 0.18, 0.16]);
       const [bx, bz] = PICNIC.bin, by = gH(bx, bz) - 0.1; box(g, bx, by, bz, 0.07, 0.9, 0.07, 0, [0.45, 0.46, 0.48], null, true); cyl(g, bx, by + 0.45, bz + 0.06, 0.2, 0.45, 8, [0.4, 0.44, 0.4]); }
+    // the coaches' car park: asphalt over the ground in 2 m cells, bay lines across it; its road, the footways and the footpath as strips (up to the edge of the race's own asphalt, never over it)
+    { const ASPH = [0.4, 0.4, 0.41], ASPH2 = [0.44, 0.44, 0.45], PAVE = [0.6, 0.59, 0.56], DIRT = [0.46, 0.42, 0.33], LINE = [0.86, 0.86, 0.84];
+      // the drawn ground: the verge's profile beside the road (it lies over the terrain there), else the terrain
+      const top = (x, z) => { let h = gH(x, z); const n = near(x, z); if (n.i >= 0) { const at = (i) => T.hy[i] + ctx.out.propFloor({ i, d: n.lat }, true), dx = x - T.px[n.i], dz = z - T.pz[n.i], f = (Math.cos(T.hd[n.i]) * dx + Math.sin(T.hd[n.i]) * dz) / T.ds, j = T.idx((n.i + (f < 0 ? -1 : 1)) * T.ds), k = Math.min(1, Math.abs(f)); h = Math.max(h, at(n.i) * (1 - k) + at(j) * k); } return h; };
+      const quad = (a, b, c, d, y, col) => { const m = [(a[0] + b[0] + c[0] + d[0]) / 4, (a[1] + b[1] + c[1] + d[1]) / 4], P = ([x, z]) => [x, top(x, z) + y, z];
+        const n = near(m[0], m[1]); if (n.i >= 0 && Math.abs(n.lat) < T.wAt(n.i) + 0.1) return; scen.get(m[0], m[1]).quadO(P(a), P(b), P(c), P(d), col, [m[0], top(m[0], m[1]) - 5, m[1]]); };
+      const strip = (pts, w, y, col, col2) => { const Q = []; along(pts, 1.6, (x, z) => Q.push([x, z]));
+        const E = Q.map((q, i) => { const a = Q[Math.max(0, i - 1)], b = Q[Math.min(Q.length - 1, i + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / L * w / 2, nz = (b[0] - a[0]) / L * w / 2; return [[q[0] - nx, q[1] - nz], q, [q[0] + nx, q[1] + nz]]; });
+        for (let i = 0; i + 1 < E.length; i++) for (const k of [0, 1]) quad(E[i][k], E[i + 1][k], E[i + 1][k + 1], E[i][k + 1], y, col2 && hash(i >> 1, k) < 0.4 ? col2 : col); };
+      const [ox, oz] = P2[0], pl = Math.hypot(P2[1][0] - ox, P2[1][1] - oz), ux = (P2[1][0] - ox) / pl, uz = (P2[1][1] - oz) / pl, at = (u, v) => [ox + ux * u - uz * v, oz + uz * u + ux * v];   // (u along its long side, v across it)
+      for (let u = -4; u < 110; u += 2) for (let v = -24; v < 24; v += 2) { const [x, z] = at(u + 1, v + 1); if (inP2(x, z)) quad(at(u, v), at(u + 2, v), at(u + 2, v + 2), at(u, v + 2), 0.05, ASPH); }
+      strip(P2ROAD, 4.4, 0.07, ASPH2);
+      for (const w of WALKS) strip(w, 1.8, 0.1, PAVE); for (const p of PATHS) strip(p, 1.5, 0.05, DIRT, [0.44, 0.4, 0.31]);
+      for (let u = 6; u < 96; u += 4.2) for (const v of [2.2, 4.2, 6.2]) { const a = at(u, v), b = at(u, v + 2), m = at(u, v + 1); if (inP2(...a) && inP2(...b)) quad(a, b, at(u + 0.12, v + 2), at(u + 0.12, v), 0.12, LINE); }
+      // the passing places (OSM highway=passing_place, no signs mapped): the verge worn to gravel beside the asphalt, 14 m long and 1.5 m wide with tapered ends; to look at only
+      for (const [m, sd] of BAYS) { const E = []; for (let k = 0; k <= 12; k++) { const i = T.idx(T.startS + m + (k - 6) * 1.6), w = T.wAt(i) + 0.15, o = w + 0.35 + 1.4 * Math.min(1, Math.min(k, 12 - k) / 2.5); E.push([w, (w + o) / 2, o].map(d => [T.px[i] + T.nx[i] * d * sd, T.pz[i] + T.nz[i] * d * sd])); }
+        for (let k = 0; k < 12; k++) for (const q of [0, 1]) quad(E[k][q], E[k + 1][q], E[k + 1][q + 1], E[k][q + 1], 0.045, hash(k, q + m) < 0.4 ? [0.43, 0.41, 0.36] : [0.45, 0.43, 0.38]); }
+      // the steps with the handrail on the left going up
+      const S = []; along(STEPS, 0.45, (x, z) => S.push([x, z])); const rl = [0.55, 0.56, 0.58];
+      for (let i = 0; i + 1 < S.length; i++) { const [x, z] = S[i], r = Math.atan2(S[i + 1][1] - z, S[i + 1][0] - x), g = scen.get(x, z), y = gH(x, z); box(g, x, y - 0.35, z, 0.5, 0.45, 1.7, r, [0.62, 0.61, 0.58], [0.72, 0.71, 0.68], true);
+        const hx = x + Math.sin(r) * 0.9, hz = z - Math.cos(r) * 0.9, q = S[i + 1], hy = y + 1.0, qy = gH(q[0], q[1]) + 1.0; if (i % 4 === 0) box(g, hx, y - 0.2, hz, 0.05, 1.2, 0.05, r, rl, null, true);
+        const kx = q[0] + Math.sin(r) * 0.9, kz = q[1] - Math.cos(r) * 0.9; g.quadO([hx, hy - 0.04, hz], [kx, qy - 0.04, kz], [kx, qy + 0.04, kz], [hx, hy + 0.04, hz], rl, [x, y + 0.5, z]); g.quadO([hx, hy - 0.04, hz], [kx, qy - 0.04, kz], [kx, qy + 0.04, kz], [hx, hy + 0.04, hz], rl, [hx * 2 - x, y + 0.5, hz * 2 - z]); }
+      // the building: one low storey, plain plaster (OSM gives only its outline)
+      const [x, z, L, W] = HUT, a = Math.atan2(uz, ux), g = scen.get(x, z); let y = 1e9; for (const p of [-1, 1]) for (const q of [-1, 1]) y = Math.min(y, gH(x + p * L / 2 * ux - q * W / 2 * uz, z + p * L / 2 * uz + q * W / 2 * ux));
+      box(g, x, y - 0.4, z, L, 3.1, W, a, [0.86, 0.84, 0.78], [0.86, 0.84, 0.78], true); gable(g, x, y + 2.7, z, L + 0.5, W + 0.6, 1.5, a, [0.45, 0.3, 0.25], [0.86, 0.84, 0.78]); ctx.CR.block(x, z, L + 1, W + 1, a); }
+    // no vehicles (OSM SK:B1: the white disc with the red rim) with its blank plate (SK:E12), and the blank blue square: both on the left and turned to the traffic coming the other way, as signs on that side are
+    { const face = (x, z, hd) => { const fx = Math.cos(hd), fz = Math.sin(hd), y = gH(x, z) - 0.2, g = scen.get(x, z); box(g, x, y, z, 0.07, 2.7, 0.07, 0, [0.62, 0.63, 0.65], null, true); return { g, x, y, z, fx, fz, ux: -fz, uz: fx }; };
+      const plate = (q, h, w2, h2, d, col, back) => { const P = (u, v) => [q.x + q.ux * u + q.fx * d, q.y + h + v, q.z + q.uz * u + q.fz * d]; q.g.quadO(P(-w2, -h2), P(w2, -h2), P(w2, h2), P(-w2, h2), col, [q.x + (back ? q.fx : -q.fx), q.y + h, q.z + (back ? q.fz : -q.fz)]); };
+      const grey = [0.5, 0.52, 0.53], wh = [0.95, 0.95, 0.94];
+      { const [x, z, hd] = verge(NOVEH[0], NOVEH[1], 1.0), q = face(x, z, hd); oct(q.g, x, q.y + 2.4, z, q.ux, q.uz, q.fx, q.fz, 0.34, 0.05, [0.78, 0.09, 0.09]); oct(q.g, x, q.y + 2.4, z, q.ux, q.uz, q.fx, q.fz, 0.25, 0.06, wh); oct(q.g, x, q.y + 2.4, z, q.ux, q.uz, -q.fx, -q.fz, 0.34, 0.05, grey);
+        plate(q, 1.85, 0.3, 0.14, 0.05, wh); plate(q, 1.85, 0.3, 0.14, -0.05, grey, true); }
+      { const [x, z, hd] = verge(BLUE[0], BLUE[1], 1.0), q = face(x, z, hd); plate(q, 2.35, 0.3, 0.3, 0.05, wh); plate(q, 2.35, 0.27, 0.27, 0.06, [0.1, 0.27, 0.62]); plate(q, 2.35, 0.3, 0.3, -0.05, grey, true); } }
+    // the closed adit: a stone portal in the slope, its mouth shut with a rusty steel door, facing the road
+    { const [x, z] = ADIT, n = near(x, z), g = scen.get(x, z), y = gH(x, z) - 0.4, st = [0.62, 0.61, 0.57], st2 = [0.7, 0.69, 0.65];
+      const r = n.i >= 0 ? Math.atan2(T.pz[n.i] - z, T.px[n.i] - x) : 0, fx = Math.cos(r), fz = Math.sin(r), wx = -fz, wz = fx;
+      for (const t of [-1.15, 1.15]) box(g, x + wx * t, y, z + wz * t, 0.8, 2.7, 0.5, r, st, st2, true);
+      box(g, x, y + 2.3, z, 0.8, 0.55, 2.8, r, st, st2); box(g, x - fx * 1.1, y, z - fz * 1.1, 1.8, 2.5, 2.6, r, [0.42, 0.47, 0.27], [0.4, 0.48, 0.26], true);
+      box(g, x - fx * 0.05, y, z - fz * 0.05, 0.4, 2.3, 1.8, r, [0.42, 0.27, 0.2], null, true); ctx.CR.block(x, z, 3, 3.4, r); }
     { const [x, z] = verge(HYDRANT[0], HYDRANT[1], 1.0), y = gH(x, z) - 0.1, g = scen.get(x, z);
       cyl(g, x, y, z, 0.11, 0.75, 8, [0.78, 0.14, 0.12]); cone(g, x, y + 0.75, z, 0.13, 0.14, 8, [0.78, 0.14, 0.12], [0.7, 0.12, 0.1], 0); }
 
@@ -221,15 +274,20 @@
 
   World.ext.krasnahorka = (scene, tex, opts) => World.gore.build(scene, tex, opts, {
     seed: 1717, snow: 'none',
-    road: { line: 'none' },
-    trees: { kinds: ['broad'], forest: 0.14 },
+    // (the shoulders, the gravel road and the side roads: the pale grey-buff of limestone, not the red-brown of the other ranges)
+    road: { line: 'none', shoulder: [0.66, 0.74, 0.84], gravel: [0.62, 0.7, 0.8] },
+    poles: null,   // (snow poles stand along the ski roads; none on this one, 300-450 m above the sea)
+    // the broadleaf wood after ESA WorldCover's tree cover, with the low growth of the scrub OSM has along the middle of the road; no crown over the road (nearK)
+    trees: { kinds: ['broad'], forest: 0.34, h: [6, 13], young: 0.12, nearK: 0.45 },
+    keepOut: (push) => { for (const [pts, r] of [[P2ROAD, 4], ...WALKS.map(w => [w, 2]), [STEPS, 2.2], ...PATHS.map(p => [p, 1.8])]) along(pts, r, (x, z) => push(x, z, r));
+      for (let x = -970; x < -916; x += 6) for (let z = 1000; z < 1100; z += 6) if (inP2(x, z)) push(x, z, 6); push(HUT[0], HUT[1], 6); push(ADIT[0], ADIT[1], 4); },
     skiers: 0, nets: false, snowbanks: false,
     animals: [],
     rails: false, fans: 0.3,
     pads: () => [{ x: -512, z: 324, r: 38, b: 24, h: 32.5 }, { x: -464, z: 336, r: 12, b: 16, h: 31.5 }, { x: -456, z: 305, r: 10, b: 14, h: 31 }]
       .map(p => ({ ...p, x: p.x + DX, z: p.z + DZ, h: p.h + DY })),
     excl: [[CX + DX, CZ + DZ, 60]],
-    bldOmit: (x, z) => Math.hypot(x - DX - CX, z - DZ - CZ) < 58,   // (the castle's own and the chapel below the gate: castle() and okolica() draw them)
+    bldOmit: (x, z) => Math.hypot(x - DX - CX, z - DZ - CZ) < 58 || Math.hypot(x - HUT[0], z - HUT[1]) < 5,   // (the castle's own, the chapel below the gate and the building by the coaches' car park: castle() and okolica() draw them)
     tileR2: 400,   // (the coarse terrain out to the village below the castle: its houses stand 225–370 m from the road)
     extra: (ctx) => { castle(ctx); okolica(ctx); if (World.ext.krasnahorkaDan) World.ext.krasnahorkaDan(ctx); },   // (the race day: js/world-krasnahorka-dan.js)
   });
