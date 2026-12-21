@@ -73,7 +73,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Ngorongoro, Tanzanija: dan dirke (odločitev `dd-ngorongoro`; Pregled 16.25, #1627) | croatiadata (prevzel od partyslo) | `dodelava/ngorongoro-dan-dirke` | #1729 | C (Matej 9. 12.), Ready; združi neodvisno |
 | Bathurst, Avstralija: dodelava po merilu (prelet proge, P1003) | biketraveler | `dodelava/bathurst-merilo` | #1723 | v delu 9. 12. |
 | Kotor, Črna gora: dan dirke (Pregled 16.25, #1627) | biketraveler | `dodelava/kotor-dan-dirke` | #1713 | v delu 9. 12. |
-| Boksi na krožnih progah: Kildare, Sosnová (Nürburg brez boksov, odločeno 26. 11.) | partyslo | `boksi/krozne-proge` | #1081 | v delu 18. 12.: spojen svež `main` (spori samo v golden, vzeti z `main`); potreben `golden.yml`. |
+| Boksi na krožnih progah: Kildare, Sosnová (Nürburg brez boksov, odločeno 26. 11.) | partyslo | `boksi/krozne-proge` | #1081 | 21. 12.: spojen svež `main`, povezani testi zeleni (53/53); golden za obe progi je v veji iz `golden.yml` (19. 12.). Posel `Zaščite` bo predvidoma rdeč zaradi dveh starih commitov z golden. |
 | Izoard, Francija: dodelava z dnem dirke (`js/world-izoard-dan.js`) | partyslo | `dodelava/izoard` | #1248 | v delu 18. 12.: spojen `main`, proračun telefona. Živa pot je #1248 (#1323 ima starejši Izoard). |
 
 ## Različica 1.0 (odločitev uporabnika 7. 11. 2026)
