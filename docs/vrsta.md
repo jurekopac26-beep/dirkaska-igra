@@ -58,7 +58,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Testi, nato lestvica na Cloudflare (rok 9. 12., #1391 M1) | croatiadata | ob vpisu | ob vpisu | od 6. 12. |
 | CI: hitri krog (O-8-8): dokumenti usklajeni z 8 deli (#1738) | biketraveler | ci/hitri-krog-4 | ta PR | osnutek, 9. 12. |
 | Dodelava Katu-Jaryk (cedre, pečini, komentator; OSM) | biketraveler | dodelava/katu-2 | #1670 | Ready for review 9. 12.; spojen svež main. |
-| Optimizacija: Katu-Jaryk, Rusija (manj klicev risanja) | partyslo | `optimizacija/katu` | #1435 | v delu 18. 12.: spojen svež `main`, golden z `main`; potreben `golden.yml`. |
+| Optimizacija: Katu-Jaryk, Rusija (manj klicev risanja) | partyslo | `optimizacija/katu` | #1435 | v delu 21. 12.: spojen svež `main`, povezani testi zeleni, −18 % oglišč (povp.) še drži; potreben `golden.yml`. |
 | Dan dirke Aguascalientes (UKAZ 15.55) | jure.kopac26 | `dodelava/aguascalientes` | #1608 (partyslo) | v delu 9. 12. |
 | Kanaba, Uganda: dan dirke (UKAZ 15.55) | jure.kopac26 | `dodelava/kanaba` | #1599 | v delu 9. 12.: veja `dodelava/kanaba-dan-dirke` spojena v #1599, odločitev C (9. 12.). |
 | Rio do Rastro: dan dirke ob cesti (UKAZ 15.55, `js/world-rastro-dan.js`) | jure.kopac26 | `dodelava/rastro` | #1639 | v delu 9. 12.; kartica `rastro-dan-dirke` (A privzeto) |
