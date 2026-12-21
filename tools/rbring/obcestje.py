@@ -7,7 +7,7 @@ Uporaba (glavni API vrne vse predmete okvira v obliki XML):
 
 Metri: izhodišče = štartna črta, x vzhod, z jug. Preslikava iz zemljepisnih koordinat je prilagojena točkam proge
 (js/tracks/rbring.js, iste OSM črte; največje odstopanje 0,08 m). Vzame, kar je do R metrov od osi proge; črte poenostavi na 0,25 m.
-Kaj leži znotraj ograj igre, odreže šele igra (ograje so del vožnje in ostanejo, kjer so).
+Kaj leži znotraj ograj igre, odreže šele igra (ograde so na zidovih iz OSM, kolikor gre: tools/rbring/ograde.mjs).
 """
 import math, os, re, sys
 import xml.etree.ElementTree as ET

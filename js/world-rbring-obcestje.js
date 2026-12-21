@@ -8,8 +8,8 @@
      on the scrub (natural=scrub); the car park (amenity=parking: asphalt).
    Assumed (OSM has no sizes): the service roads 3.8 m wide, the lanes 3.2 m, the unpaved ones 2.5 m, the public roads 5.5 m, the footways
      1.6 m; the walls 1 m high, the fence 1.8 m; the bushes 0.8-1.8 m high, one to about 30 m2.
-   Kept as it was: the driving (the barriers, the run-offs, the kerbs and the 2024 gravel strips are js/tracks/rbring.js's and the builder's):
-     what OSM has inside the game's barriers is left out, and an outer wall is drawn only where it stands 5 m or more behind them. The
+   The barriers stand on OSM's walls (RBR_WIDE in js/tracks/rbring.js, tools/rbring/ograde.mjs); the kerbs, the 2024 gravel strips and the pits
+     are js/tracks/rbring.js's and the builder's: what OSM has inside the game's barriers is left out (the gravel beds there too), and an outer wall is drawn only where it stands 5 m or more behind them. The
      tunnels (layer < 0) are not drawn, and nothing is in the pits: the lane, the building and the paddock are the builder's.
    Data: OpenStreetMap (© OpenStreetMap contributors, ODbL), the main API; tools/rbring/obcestje.py makes the lists below; metres, origin =
    the start line, x east, z south; the lines simplified to 0.25 m.
