@@ -204,6 +204,24 @@
     quezaltepeque: { ban: QZ_BAN, at: QZ_AT, nums: 11, numC: ['#0047ab', '#fff', '#fff'], shirts: QZ_SHIRTS, smoke: false, camps: 0, farms: 0, seC: [1.04, 1.06, 0.9], gravel: false, noVid: true,
       pitBox: [-72, 72, 1], mow: 0.7,   // (the pit building on the right of the main straight, its garages; fainter mowing stripes; no farms by the circuit)
       woods: QZ_WOODS, extra: qzExtra, lane: true, fl: { sv: SV }, ck: 2,   // (ck: chunks twice as big: fewer draws where much of the circuit is in view)
+      /* the level pit ground (pitBox: up to 70 m right of the main straight) reached the leg after Turn 4, 55-70 m from the straight and some
+         6 m lower, and lay as a mound of grass over its asphalt (1008-1046 m). Inside that leg's barriers the ground is the road's own again;
+         behind its right barrier (950-1030 m) it stays level for 8 m and climbs to the pit's level by 18 m,
+         so no node of the 8 m ground grid lifts the verge over the paved run-off at the barrier line */
+      pad: (base) => { let leg = null, bb = null; return (x, z, h) => {
+        const v = base(x, z, h), T = API.T;
+        if (!leg) { leg = []; bb = [1e9, -1e9, 1e9, -1e9]; for (let m = 944; m <= 1066; m += 2) { const i = T.idx(T.startS + m); leg.push(i);
+          bb = [Math.min(bb[0], T.px[i] - 60), Math.max(bb[1], T.px[i] + 60), Math.min(bb[2], T.pz[i] - 60), Math.max(bb[3], T.pz[i] + 60)]; } }
+        if (x < bb[0] || x > bb[1] || z < bb[2] || z > bb[3]) return v;
+        let j = -1, dj = 60; for (const i of leg) { const d = Math.hypot(x - T.px[i], z - T.pz[i]); if (d < dj) { dj = d; j = i; } }
+        if (j < 0 || j === leg[0] || j === leg[leg.length - 1]) return v;
+        const sd = (x - T.px[j]) * T.nx[j] + (z - T.pz[j]) * T.nz[j] > 0, t = dj - (sd ? T.br[j] : T.bl[j]); if (t <= 0) return h;
+        const B = lerp(h, v, sstep(12, 28, t)); if (!sd) return B;
+        const n = nrNear(x, z), i = n.i; if (i < 0) { n.dd = 999; return B; }   // (dd as World's nrH leaves it for the grid)
+        const mi = ((i * T.ds - T.startS) % T.len + T.len) % T.len, k = mi < 200 || mi > T.len - 200 ? sstep(1, 6, n.d - (n.lat > 0 ? T.br[i] : T.bl[i])) : 1;   // (by the straight's own barrier: its ground as it was)
+        const mj = ((j * T.ds - T.startS) % T.len + T.len) % T.len, w = sstep(946, 960, mj) * sstep(1034, 1020, mj);   // (from 1030 m the pit building stands at the barrier: its ground as the pad has it)
+        return lerp(B, lerp(v, lerp(T.hy[j] - 0.3, v, sstep(8, 18, t)), k), w);
+      }; },
       flags: { stand: [{ sv: 0.8, rb: 0.2 }, { sv: 0.7, tm: 0.15, rb: 0.15 }], ga: { sv: 0.8, tm: 0.2 }, camp: { sv: 0.85, tm: 0.15 }, pole: 'sv', podium: 'sv' },
       vid: [], poles: [-70, 70, -1], runoff: ['QUEZALTEPEQUE', 'EL SALVADOR', 'OPICO'], straight: [-250, 300, -1],
       farm: { wall: [0.94, 0.92, 0.86], roof: [0.6, 0.3, 0.2], end: [0.9, 0.88, 0.82], barn: [0.55, 0.45, 0.35], barnRoof: [0.6, 0.3, 0.2], barnEnd: [0.52, 0.42, 0.32] },

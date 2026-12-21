@@ -47,3 +47,10 @@ Odtenek rastja po meritvah (vzorec `docs/realizem/paket-g.md` na zbirni `zbirna/
 - **Obremenitev** (`PERF_ONLY=quezaltepeque node tests/browser/perf.test.mjs`): 240 klicev, 443 tisoč oglišč (meja 300 / 900 tisoč). Fizika, trasa, robniki in peščene cone nespremenjeni.
 - **Stranski učinek:** nova oblika hiš premakne nekaj palm, drobne opreme in živali tudi drugje ob progi (verjetno iskanje prostih mest, ki bere že postavljeno geometrijo; ceste tega ne povzročijo); razlika je v vsakem zagonu enaka.
 - **Slike** (levo prej, desno zdaj): `docs/slike/quezaltepeque/hise-ceste-pred-po.webp`.
+
+## Krak za boksi brez travnatega nasipa (21. 12. 2026)
+
+- **Napaka (tudi na `main`):** ravnina boksov (`pitBox`, do 70 m desno od ciljne ravnine) je segla do kraka po 4. ovinku, ki teče 55–70 m od ravnine in okoli 6 m nižje, in ga pri 1008–1046 m prekrila s travnatim nasipom do 4 m nad asfaltom; avto je vozil pod travo.
+- **Zdaj** (`pad` v videzu proge, `js/world-quezaltepeque.js`; skupni graditelj nespremenjen): med ograjama kraka so tla spet cestna; za desno ograjo (950–1030 m) ostanejo 8 m ravna in se do 18 m dvignejo na raven boksov, zato rob travnika ne sega več čez asfaltno izletno cono. Ob ograji ciljne ravnine in ob stavbi boksov (od ~1030 m) so tla, kot so bila.
+- **Fizika, trasa, ograje nespremenjene;** spremeni se samo višina tal pokrajine (golden sveta osveži `golden.yml`). Obremenitev: 239 klicev, 446 tisoč oglišč (meja 300 / 900 tisoč).
+- **Slike** (levo prej, desno zdaj, 1015 m in 1030 m): `docs/slike/quezaltepeque/krak-boksi-pred-po.webp`.
