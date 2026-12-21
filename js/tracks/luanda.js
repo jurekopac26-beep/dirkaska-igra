@@ -31,6 +31,10 @@ var TRACK_DEFS = TRACK_DEFS || [];
     medals: {cs:[86,90,97],wet:{cs:[98,103,111]},winter:{cs:[96,100,108],wet:{cs:[116,122,131]}}},
     // the traffic of the open road (the duel, the run from the police): the share of each kind of vehicle [car, van, bus, motorbike, truck], a cyclist every so many metres each way
     traffic: { mix: [0.6, 0.18, 0.1, 0.08, 0.04], bike: 3000 },
+    // the lap's three signalled junctions and its marked crossings (OpenStreetMap, ODbL), for the open road's traffic and people on foot:
+    // tfSignals [metres after the start line, the cycle s, its offset s, the stop line metres before it]; zebras: metres after the start line
+    tfSignals: [[3080, 60, 0, 2], [3917, 60, 20, 14], [4191, 60, 40, 2]],
+    zebras: [1392, 1535, 1873, 2331, 2713, 3132, 3600, 3907, 4143],
     police: { label: 'POLÍCIA', band: '#1b3f8f', text: '#ffffff' }, escTo: 'Do konca zaliva',
     // named places ({ n: HUD label, d: metres after the start line, say: the commentator's lines })
     names: [

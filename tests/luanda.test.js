@@ -48,6 +48,12 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   check('world: the two cannons of OSM (historic=cannon) within 60 m of the road and off it, by the fort (<60 m of its OSM outline), built in World.ext.luanda',
     can.length === 2 && can.every(c => c.edge > 5 && c.road < 60 && c.fort < 60) && /LD\.cannons/.test(w) && /cannons: nCan/.test(w) && /World\.ext\.luanda\s*=/.test(w),
     can.map(c => `road ${c.road.toFixed(0)} m (edge ${c.edge.toFixed(0)}), fort ${c.fort.toFixed(0)} m`).join('; '));
+  // OSM's crossings, traffic signals and stop lines (21. 12.), in metres after the start line; a signal's second number is its direction, 0 = for the lap
+  const zeb = (D.onRoad || []).filter(o => o[1] === 0), stop = (D.onRoad || []).filter(o => o[1] === 3).map(o => o[0]);
+  const lap = (D.signals || []).filter(q => !q[1]).map(q => q[0]);
+  check('world: 9 crossings, 5 traffic signals and 3 stop lines of OSM, a stop line up to 20 m before each signal of the lap',
+    zeb.length === 9 && (D.signals || []).length === 5 && lap.length === 3 && stop.length === 3 && lap.every((d, k) => d > stop[k] && d - stop[k] < 20) && /LD\.signals/.test(w),
+    `${zeb.length} crossings; signals ${(D.signals || []).map(q => q.join('/')).join(', ')}; stop lines ${stop.join(', ')}`);
   // (the Marginal: the road from the place »Ob zalivu« on; the real wall of OSM by the bay of Samba behind the start, podaljšava 9. 12., stays)
   const marS = (T.names.find(q => q.n === 'Ob zalivu') || { d: 0 }).d - 100;
   const onMarginal = (fl) => { for (let i = 0; i < fl.length; i += 2) { let b = 1e9, bi = 0; for (let k = 0; k < T.N; k++) { const d = Math.hypot(T.px[k] - fl[i], T.pz[k] - fl[i + 1]); if (d < b) { b = d; bi = k; } }

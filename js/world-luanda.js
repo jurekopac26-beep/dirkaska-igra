@@ -343,6 +343,22 @@
       }
     }
 
+    /* ---- the traffic signals of the junctions (OSM highway=traffic_signals; LD.signals): a steel post just behind the barrier, one head with
+       its three lenses under their hoods, facing the drivers it is for, off the side roads' asphalt: at the
+       corner on the right of its own road (the lap's: moved back, a side road's: on). Merged into the scenery's tiles: no draw calls of its own ---- */
+    let nSig = 0;
+    for (const [d0, deg] of LD.signals || []) {
+      const edge = (d) => { const i = T.idx(sAt(d)), o = T.br[i] + 0.7; return [i, o, T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o]; }, onSR = (d) => { const e = edge(d); return inSR(e[2], e[3]); };
+      const w = deg ? 1 : -1; let d = d0; if (deg) for (let k = 0; k < 30 && !onSR(d); k++) d++;
+      for (let k = 0; k < 40 && (onSR(d) || onSR(d - w)); k++) d += w;
+      const [i, o] = edge(d), x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o, y = nrGround(x, z), g = scen.get(x, z), a = deg * Math.PI / 180;
+      const fx = -T.tx[i] * Math.cos(a) + T.nx[i] * Math.sin(a), fz = -T.tz[i] * Math.cos(a) + T.nz[i] * Math.sin(a), ang = Math.atan2(fz, fx);   // (towards the drivers)
+      const st = [0.56, 0.58, 0.6], dk = [0.1, 0.1, 0.11], bx = (f, h, l, t, w, c) => box(g, x + fx * f, y + h, z + fz * f, l, t, w, ang, c, c, true);
+      cyl(g, x, y - 0.3, z, 0.07, 3.9, 6, st, st, 0.06); bx(0, 0, 0.3, 0.14, 0.3, [0.5, 0.5, 0.48]);
+      bx(0.1, 2.68, 0.04, 1.12, 0.52, dk); bx(0.24, 2.76, 0.26, 0.96, 0.32, dk);
+      [[3.44, [0.86, 0.13, 0.1]], [3.13, [0.62, 0.42, 0.1]], [2.82, [0.1, 0.4, 0.24]]].forEach(([h, c]) => { bx(0.376, h, 0.014, 0.22, 0.22, c); bx(0.45, h + 0.23, 0.17, 0.025, 0.26, dk); });
+      exclPush(x, z, 1.5); CR.avoid(x, z, 1); nSig++;
+    }
     /* ---- the two old cannons on the slope under the fortress, by the road (OSM historic=cannon; LD.cannons): an iron barrel on a wooden
        carriage with two wheels, on a low stone plinth, aimed away from the fortress (down the slope) ---- */
     let nCan = 0;
@@ -526,7 +542,7 @@
     const rob = World.ext.luandaRob ? World.ext.luandaRob({ scen, excluded, seaD, inFort, root, out }) : null;   // (the roadside ground from the camera behind the car: js/world-realizem-bt4.js)
     scen.addTo(sceneryGroup, matV, true, true);
     crowdFinish(CR, root, out);
-    out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, fill: nFill, stone: nStone, fans: nFans, cannons: nCan, rocks: out.rocks, rob, dan };   // (read by the tests)
+    out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, fill: nFill, stone: nStone, fans: nFans, cannons: nCan, signals: nSig, rocks: out.rocks, rob, dan };   // (read by the tests)
     if (SC) Object.assign(out.stats, { stranske: SC.n, stebricki: nPost });
     return out;
   }

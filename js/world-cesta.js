@@ -95,7 +95,7 @@
   }
   /* ---- the markings across the road by the country's rules (C: crte's), for the builders' lines' meshes. items: [s (the track's own
      metres), kind: 0 a pedestrian crossing (the third: 1 on a main road, its stripes longer), 1 a stop line, 2 a give-way line (the third:
-     the lane, 1 the lap's own, -1 the oncoming one)]. o.rob: the inner side of the builder's edge lines (m in from the road's edge),
+     the lane, 1 the lap's own, -1 the oncoming one), 3 a stop line across the whole of a one-way road]. o.rob: the inner side of the builder's edge lines (m in from the road's edge),
      o.sred: half its centre line's width. Returns kosi: the pieces on the road [s0, s1, offset0, offset1, 0] a rectangle (s0 < s1),
      [s0, s1, offset0, offset1, 1] a triangle (its base at s0, its point at s1: towards the driver who gives way); brez: [from, to]
      along the road where the centre line is left out (through a crossing).
@@ -109,6 +109,7 @@
         const a = C.prehod[0], b = C.prehod[1], L = C.prehod[x ? 3 : 2], half = w - rob - 0.17, n = Math.max(1, Math.floor((2 * half + b) / (a + b)));
         for (let k = 0; k < n; k++) { const oc = (k - (n - 1) / 2) * (a + b); kosi.push([s - L / 2, s + L / 2, oc - a / 2, oc + a / 2, 0]); }
         brez.push([s - L / 2 - 0.5, s + L / 2 + 0.5]);
+      } else if (kind === 3) { kosi.push([s - C.stop, s, -(w - rob), w - rob, 0]); brez.push([s - C.stop - 0.5, s + 0.5]);   // (a one-way road: across all its lanes)
       } else if (kind === 1 || kind === 2) {
         const sd = x < 0 ? -1 : 1, lo = sd > 0 ? sred + 0.07 : -(w - rob), hi = sd > 0 ? w - rob : -(sred + 0.07);
         if (kind === 1) kosi.push(sd > 0 ? [s - C.stop, s, lo, hi, 0] : [s, s + C.stop, lo, hi, 0]);

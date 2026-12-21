@@ -2,7 +2,7 @@
 #   python3 -I tools/luanda/build.py track   -> js/tracks/luanda.js (centre line, heights, widths, names, the open road's four ways to drive it)
 #   python3 -I tools/luanda/build.py world   -> js/data/luanda.js (the scenery data for js/world-luanda.js)
 # Edit the track's names, widths, medals and description here, not in the generated files. The track: docs/proge/luanda.md.
-import base64, json, math, os, sys
+import re, base64, json, math, os, sys
 import numpy as np
 from PIL import Image
 from scipy import ndimage
@@ -49,6 +49,17 @@ EN_NAMES = {'Zaliv Samba': 'Samba Bay', 'Praça da República': 'Praça da Repú
 FLY = [(0, 'START'), (40, 'Zaliv Samba'), (836, 'Zaliv Praia do Bispo'), (2010, 'Chicala'), (2753, 'Trdnjava'), (3676, 'Marginal'), (-1, 'CILJ')]
 # the two old cannons on the slope under the fortress, by the road (OSM historic=cannon, nodes 7246393405 and 7246393398; x, z in the frame of LINE)
 CANNONS = [[806.0, -2155.3], [784.4, -2171.4]]
+# the marked pedestrian crossings on the lap's own carriageway (OSM highway=crossing with crossing=zebra / uncontrolled / marked; OSM read 21. 12. 2026):
+# [metres after the start line, node]: the node's own place projected onto LINE. Left out: the nodes of side streets and of the opposite carriageway,
+# those without a marking, and the further nodes of a footway that crosses the lap once (way 1431197948: its node on the lap's own way is the one here)
+CROSSINGS = [[1392.3, 5154403232], [1535.4, 5154403233], [1872.6, 5643883685], [2330.9, 4562773903], [2712.7, 4562777576], [3132.4, 4851608122],
+             [3600.2, 5132972102], [3907.1, 4330111061], [4143.0, 6281890270]]
+# the traffic signals of the junctions on the lap (OSM highway=traffic_signals): [metres after the start line, the way it faces: degrees from straight
+# back down the lap towards the right, node]. The nodes stand on their roads' lines, OSM has no post: the builder puts it behind the barrier on the
+# right, at the corner on the right of the road it is for, as they drive on the right (3119: the cross street, 3156: the link road)
+SIGNALS = [[3079.9, 0, 10290695222], [3119.1, 90, 5891924742], [3156.2, 39, 5132971613], [3917.2, 0, 2026274098], [4190.8, 0, 2173005281]]
+# the stop line before each signal the lap itself has (metres after the start line; the second one before the crossing that comes ahead of its signal)
+STOPS = [3077.4, 3903.0, 4188.3]
 
 DESC = ('Mestna proga v Luandi, glavnem mestu Angole: po obalni cesti ob zalivih Samba in Praia do Bispo, po ulici pod gričem in okoli njega, mimo stare portugalske trdnjave '
         'na griču iz 16. stoletja in po obalni cesti ob zalivu do konca nabrežja. Dirka s tekmeci, vožnja proti uri, dvoboj v prometu ali beg pred policijo.')
@@ -59,6 +70,10 @@ DESC_EN = ('A city course in Luanda, the capital of Angola: along the shore road
 MEDALS = {'cs': [86, 90, 97], 'wet': {'cs': [98, 103, 111]}, 'winter': {'cs': [96, 100, 108], 'wet': {'cs': [116, 122, 131]}}}
 
 def f1(v): return ('%.1f' % v).rstrip('0').rstrip('.') if abs(v - round(v)) > 1e-9 else str(int(round(v)))
+
+def tf_signals():
+    lap = [s[0] for s in SIGNALS if s[1] == 0]
+    return [[round(d), 60, 20 * k, round(d - STOPS[k])] for k, d in enumerate(lap)]
 
 def build_track():
     P = LINE
@@ -101,6 +116,10 @@ var TRACK_DEFS = TRACK_DEFS || [];
     medals: %(medals)s,
     // the traffic of the open road (the duel, the run from the police): the share of each kind of vehicle [car, van, bus, motorbike, truck], a cyclist every so many metres each way
     traffic: { mix: [0.6, 0.18, 0.1, 0.08, 0.04], bike: 3000 },
+    // the lap's three signalled junctions and its marked crossings (OpenStreetMap, ODbL), for the open road's traffic and people on foot:
+    // tfSignals [metres after the start line, the cycle s, its offset s, the stop line metres before it]; zebras: metres after the start line
+    tfSignals: %(tfsig)s,
+    zebras: %(zebras)s,
     police: { label: 'POLÍCIA', band: '#1b3f8f', text: '#ffffff' }, escTo: 'Do konca zaliva',
     // named places ({ n: HUD label, d: metres after the start line, say: the commentator's lines })
     names: [
@@ -126,8 +145,12 @@ var TRACK_DEFS = TRACK_DEFS || [];
 })();
 ''' % dict(km='%.2f' % ((S1 - S0) / 1000), luh=luh, desc=json.dumps(DESC, ensure_ascii=False), desc_en=json.dumps(DESC_EN), a0=int(round(H[sidx(S0)])), a1=int(round(H[sidx(S1)])),
            start=json.dumps(xz(S0)), finish=json.dumps(xz(S1)), cps=json.dumps(cps), widths=json.dumps(widths()), medals=json.dumps(MEDALS, separators=(',', ':')).replace('"', ''),
-           names='\n'.join(names), pts=pts, fly='[' + ', '.join('[%d, %s]' % (d, json.dumps(t, ensure_ascii=False).replace('"', "'")) for d, t in FLY) + ']')
-    path = os.path.join(ROOT, 'js', 'tracks', 'luanda.js'); open(path, 'w').write(src)
+           names='\n'.join(names), pts=pts, tfsig=json.dumps(tf_signals()), zebras=json.dumps([round(c[0]) for c in CROSSINGS]), fly='[' + ', '.join('[%d, %s]' % (d, json.dumps(t, ensure_ascii=False).replace('"', "'")) for d, t in FLY) + ']')
+    path = os.path.join(ROOT, 'js', 'tracks', 'luanda.js')
+    # the side roads (def.stranske) are written into the file by tools/cesta/izvoz.py: carried over as they are
+    m = re.search(r'    // roads for the look only .*?\n    stranske: [^\n]*\n', open(path).read(), re.S) if os.path.exists(path) else None
+    if m: src = src.replace('    points: [', m.group(0) + '    points: [', 1)
+    open(path, 'w').write(src)
     print('wrote', path, len(src) // 1024, 'KB;', NP, 'points, the race', round(S1 - S0), 'm')
 
 # ---- the scenery data for js/world-luanda.js (js/data/luanda.js: var LU_DATA) ----
@@ -165,26 +188,18 @@ HEAD = """/* Luanda (theme 'luanda'): the scenery data for js/world-luanda.js (m
    (0 unknown), kind: 0 house, 1 church, 2 tower, 3 castle, 4 shed, 5 commercial, 6 public, 7 greenhouse, 8 ruin, 9 flats]; walls [0 wall,
    1 retaining, 2 hedge, 3 fence, 4 guard rail, [x, z, ...]]; coast (the land on the left of each line); cliffs (the lower side on the right);
    rail [bridge, tunnel, [x, z, ...]]; marks [label, kind, s, d, outline]; trees [x, z, kind]; bridges [s0, s1] (the road on a bridge);
-   onRoad [s, kind, x]: OSM's nodes on the lap's own ways (kind 0 a marked pedestrian crossing, x 1 on a primary or secondary road; 1 a stop
-   sign, 2 a give-way sign, x the lane the line lies across: 1 the lap's own, -1 the oncoming one). Data: © OpenStreetMap contributors (ODbL 1.0: the
+   onRoad [d, kind, x], d metres after the start line: OSM's nodes on the lap's own carriageway (kind 0 a marked pedestrian crossing, x 1 on a
+   primary road; 3 the stop line of a signal, across the whole one-way road); signals [d, a]: OSM's traffic signals, the post behind the barrier on the
+   right, facing a degrees from straight back down the lap towards the right. Data: © OpenStreetMap contributors (ODbL 1.0: the
    derived data here under the ODbL 1.0); Copernicus DEM GLO-30 (produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence
    and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved); ESA WorldCover 2021 (CC BY 4.0); Meta and
    World Resources Institute, High Resolution Canopy Height Maps (CC BY 4.0). Only geographic and descriptive labels. */
 var LU_DATA = """
 
 def on_road():
-    """the markings across the road, from OSM's nodes on the lap's own ways (J['onRoad']): [s, kind, x]. kind 0: a marked pedestrian crossing
-    (crossing = zebra / uncontrolled; one of unknown marking is left out), x 1 on a primary or secondary road (its stripes longer); kind 1 a
-    stop sign, 2 a give-way sign: x the lane the line lies across, 1 the lap's own, -1 the oncoming one (OSM has the sign's place, not its
-    direction: the junction it stands at is taken to be the nearer end of the route's way there). Speed bumps are not drawn"""
-    ends = sorted(set([round(w[0]) for w in J['ways']] + [round(w[1]) for w in J['ways']])); out = []
-    for s, kind, det in J['onRoad']:
-        if kind == 'crossing' and det in ('zebra', 'uncontrolled'):
-            hw = next((w[3] for w in J['ways'] if w[0] <= s <= w[1]), ''); out.append([s, 0, 1 if hw in ('primary', 'secondary', 'trunk') else 0])
-        elif kind in ('stop', 'give_way'):
-            ahead = min([e - s for e in ends if e >= s] or [1e9]); behind = min([s - e for e in ends if e < s] or [1e9])
-            out.append([s, 1 if kind == 'stop' else 2, 1 if ahead <= behind else -1])
-    return out
+    """the markings across the road, in metres after the start line (world-luanda.js adds the start's own): [d, kind, x]. kind 0: a marked
+    pedestrian crossing, x 1 as the whole lap runs on primary roads (its stripes longer); kind 3: a signal's stop line"""
+    return sorted([[c[0], 0, 1] for c in CROSSINGS] + [[d, 3, 1] for d in STOPS])
 
 def build_world():
     P = LINE; M = 800
@@ -228,6 +243,7 @@ def build_world():
         'trees': [[t[0], t[1], t[2]] for t in J['trees']],
         'bridges': [[round(a_, 1), round(b_, 1)] for a_, b_ in J['bridges']],
         'onRoad': on_road(),
+        'signals': [s[:2] for s in SIGNALS],
         'cannons': CANNONS,
     }
     src = HEAD + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n'
