@@ -41,6 +41,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     police: { label: 'POLÍCIA', band: '#1d3f8f', text: '#f4f6fa' }, escTo: 'Do morja',   // (and the results of an escape: 'Do morja v ...')
     // named places ({ n: HUD label, d: metres after the start line, say: the commentator's lines }; the HUD's English: js/lang.js, Lang.place)
     names: [
+      {"n": "Gozd · 400 m", "d": 610.0, "say": ["Into the trees, the shade of the wood before the first hairpin!", "Through the little wood, the ocean showing between the trunks!"]},
       {"n": "Serpentina 1 · 390 m", "d": 694.0, "say": ["Hairpin one, and there is the ocean below!", "Into the first hairpin, seven more on the way down to the sea!"]},
       {"n": "Serpentina 2 · 369 m", "d": 923.0, "say": ["Hairpin two, and the cliffs dropping into the ocean beyond!", "Round hairpin two, black rock and white surf far below!"]},
       {"n": "Serpentina 3 · 319 m", "d": 1415.0, "say": ["Hairpin three, down between the terraces!", "Round hairpin three, the town still a long way below!"]},
@@ -52,6 +53,8 @@ var TRACK_DEFS = TRACK_DEFS || [];
       {"n": "Razgledišče · 180 m", "d": 2693.0, "say": ["The viewpoint over the coast on the left!", "Past the second viewpoint, the surf on the black rocks below!"]},
       {"n": "Serpentina 7 · 147 m", "d": 2941.0, "say": ["Hairpin seven, the islet and its lighthouse out in the sea!", "Round hairpin seven, the islet just off the point!"]},
       {"n": "Serpentina 8 · 128 m", "d": 3211.0, "say": ["Hairpin eight, the last one!", "Into the last hairpin, and down to the town!"]},
+      {"n": "Gozd · 114 m", "d": 3328.0, "say": ["Through the wood below the last hairpin!", "Under the trees, the town just below now!"]},
+      {"n": "Ribeira do Porto Moniz · 82 m", "d": 3560.0, "say": ["Over the stream, it runs under the road into the town!", "Across the Ribeira do Porto Moniz, in among the first houses!"]},
       {"n": "Porto Moniz · 29 m", "d": 3980.0, "say": ["Into Porto Moniz and the line by the roundabout!", "Down among the white houses, and the line!"]},
     ],
     // the commentator's own lines on this road (Comm: instead of Vršič's)
