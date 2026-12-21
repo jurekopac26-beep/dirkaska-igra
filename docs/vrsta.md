@@ -291,6 +291,6 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 | 10.28 | #1569 | Dodelava: Sosnová, Češka (komentator `comm.introOne`, dež `rainP: 0.35`; `komentator/sosnova`) | biketraveler | Ready for review; merge `main` brez sporov, `stamp --check` OK. |
 | 10.27 | #1617 | Dodelava: Mombasa, Kenija (`mombasa-dodelava`): ulična fronta starega dela, svetilnik Ras Serani, imena po OSM. | biketraveler | Ready for review 9. 12.; prenesen popravek križišč iz #1339 (zaprt), golden po združitvi v Actions. |
 | 13. 12. | #1750 | Popravek rdečega `main` 38626f2: `memory3` poslušalci rastejo, `app` »no reload« (`claude/rdec-main-13-12`, O-12-1) | jure.kopac26 | osnutek; prvi v oknu 23.30, za njim #1643. |
-| 21. 12. | #1844 | Termas de Río Hondo: obcestje, tribuni in uvoz v bokse po OSM (`dodelava/riohondo-resnica`; ločeno od #1709) | jure.kopac26 | osnutek; `stamp --check` OK, `test:related` 21/21; odprta odločitev o razdalji tribun (v opisu PR). |
+| 21. 12. | #1844 | Termas de Río Hondo: obcestje, tribuni in uvoz v bokse po OSM (`dodelava/riohondo-resnica`; ločeno od #1709) | jure.kopac26 | osnutek; `stamp --check` OK, `test:related` 21/21; tribuni na razdalji iz OSM (odločitev uporabnika 21. 12.); manjka golden (`golden.yml`). |
 
 Zgodovina (vrstni red 4. in 7. 11., premiki 10. 11., stari prevzemi, odprti PR drugih računov): `docs/arhiv/vrsta-zgodovina.md`.
