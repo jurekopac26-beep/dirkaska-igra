@@ -402,6 +402,40 @@
     const m = new THREE.Mesh(g, out.asphaltMat); m.receiveShadow = true; m.name = 'apron-ends'; out.root.add(m); if (g.attributes.normal.getY(0) < 0) console.warn('kagerod: apron ends face down');
   }
 
+  // the snowdrifts of the winter: the wind's low banks at the foot of the barriers on both sides, 0.1-0.5 m high, rising, falling and dying out
+  // along them (thin snow on the ground, SMHI; drifts where a fence stops it). Drawn only: the barriers and the ground the cars drive on are
+  // as they were. None along the pits, in the side roads' mouths (def.stranske) nor where the barrier stands close to the road. One mesh
+  function kgDrifts(out) {
+    const T = API.T, def = T.def, N = T.N, ds = T.ds, st = Math.max(1, Math.round(3 / ds)), pitS = def.pit[0] < 0 ? -1 : 1, P = [], C = [], I = [];
+    const FOOT = [0.83, 0.86, 0.91], TOP = [0.85, 0.875, 0.92], roads = (def.stranske || []).map(q => q[6]);
+    const byRoad = (x, z) => roads.some(L => { for (let k = 0; k + 3 < L.length; k += 2) { const ax = L[k], az = L[k + 1], bx = L[k + 2] - ax, bz = L[k + 3] - az, f = clamp(((x - ax) * bx + (z - az) * bz) / (bx * bx + bz * bz || 1), 0, 1); if (Math.hypot(x - ax - bx * f, z - az - bz * f) < 5) return true; } return false; });
+    const wave = (s, a) => 0.5 + 0.5 * Math.sin(s * TAU * Math.round(T.len / a) / T.len + a), pitBy = (s) => T.pitAt(s) || T.pitAt(s + 25) || T.pitAt(s - 25);   // (whole waves in a lap: no step at the start line)
+    for (const side of [-1, 1]) {
+      const sec = (i) => {
+        const s = i * ds, bar = side > 0 ? T.br[i] : T.bl[i]; if (bar - T.w < 3.2 || (side === pitS && pitBy(s))) return null;
+        const at = (o) => [T.px[i] + T.nx[i] * side * o, T.pz[i] + T.nz[i] * side * o], [mx, mz] = at(bar); if (byRoad(mx, mz)) return null;
+        const u = 0.5 * wave(s, side > 0 ? 97 : 83) + 0.4 * wave(s, side > 0 ? 41 : 53) + 0.1 * wave(s, 23), H = 0.5 * sstep(0.22, 0.85, u); if (H < 0.05) return null;
+        const vr = API.rbVerge(i, side), vh = (o) => { let k = 1; while (k < vr.length - 1 && o > vr[k][0]) k++; const a = vr[k - 1], b = vr[k]; return T.hy[i] + lerp(a[1], b[1], clamp((o - a[0]) / Math.max(1e-3, b[0] - a[0]), 0, 1)); };
+        const wd = Math.min(0.5 + H * 3, bar - T.w - 1.6), o1 = bar - 0.12;   // (its long slope towards the road, its crest close to the barrier)
+        return [[o1 - wd, -0.03], [o1 - wd * 0.62, H * 0.42], [o1 - wd * 0.25, H * 0.95], [o1, H]].map(([o, h]) => { const [x, z] = at(o); return [x, vh(o) + h, z]; });
+      };
+      let a = null; const n = Math.ceil(N / st);
+      for (let k = 0; k <= n; k++) {
+        const b = sec(k === n ? 0 : k * st), r = P.length / 3;
+        if (b) b.forEach((v, j) => { P.push(v[0], v[1], v[2]); C.push(...(j ? TOP : FOOT)); });
+        if (a != null && b) for (let j = 0; j < 3; j++) { const p = a + j, q = r + j; if (side > 0) I.push(p, p + 1, q + 1, p, q + 1, q); else I.push(p, q + 1, p + 1, p, q, q + 1); }
+        a = b ? r : null;
+      }
+    }
+    if (!I.length) return;
+    const g = new THREE.BufferGeometry(), col = new THREE.Float32BufferAttribute(C, 3); col.noSeason = true;   // (snow already: render.js seasonWorld leaves it)
+    g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', col); g.setIndex(I); g.computeVertexNormals();
+    const nv = g.attributes.normal, n0 = new THREE.Vector3(), down = nv.getY(0) < 0;   // (soft snow: its foot lit as the flat snow it runs out into, its slope half-way, or the low sun drew it as a hard white strip)
+    for (let v = 0; v < nv.count; v++) { const k = [1, 0.7, 0.55, 0.6][v % 4]; n0.set(nv.getX(v) * (1 - k), lerp(nv.getY(v), 1, k), nv.getZ(v) * (1 - k)).normalize(); nv.setXYZ(v, n0.x, n0.y, n0.z); }
+    const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true })); m.receiveShadow = true; m.name = 'zameti'; out.root.add(m);
+    if (down) console.warn('kagerod: drifts face down');
+  }
+
   World.ext.kagerod = (scene, tex, opts) => {
     KGS = opts && opts.season === 'winter' ? 'winter' : 'summer';
     kgSeason(API.rbLook.kagerod, KGS === 'winter');
@@ -412,7 +446,7 @@
       out.root.traverse(o => { if (!o.userData.stranska) return; sm = sm || o.material.clone(); sm.map = tex.makadam; o.material = sm; const c = o.geometry.attributes.color, a = c.array; for (let k = 0; k < a.length; k++) a[k] *= 0.6; c.needsUpdate = true; });
       out.season = KGS; out.paintFor = (s) => (s === 'winter' ? 'winter' : 'summer');   // (built again when the winter comes or goes: render.js worldStale)
       kgApron(out);
-      if (KGS === 'winter') kgWinterAfter(out, tex);
+      if (KGS === 'winter') { kgWinterAfter(out, tex); kgDrifts(out); }
       kgFoot(out);
     }
     return out;
