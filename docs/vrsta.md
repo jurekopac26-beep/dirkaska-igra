@@ -127,7 +127,7 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 | Tema | Račun | Kdaj / pogoj |
 |---|---|---|
 | Zbirka: optimizacija (9 prog), PR #1624, osvežena na svež `main` 9. 12. | biketraveler | čaka na zeleni CI; golden samo v Actions. |
-| Golden po progah (`zbirna/golden-po-progah-2`, nadomešča #1548) | biketraveler | v delu 21. 12.: čista veja iz svežega `main`, golden z `main` nespremenjen prenesen v `tests/golden/proge/`; osnutek, ob združitvi enkratna izjema za »Zaščite«. |
+| Golden po progah (PR #1848, `zbirna/golden-po-progah-2`, nadomešča #1548) | biketraveler | v delu 21. 12.: čista veja iz svežega `main`, golden z `main` nespremenjen prenesen v `tests/golden/proge/`; osnutek, ob združitvi enkratna izjema za »Zaščite«. |
 | Kamera za avtom, tla ob cesti, skupina 117: Hakone (PR #1171, `grafika/chase-bt117`) | biketraveler | Ready 9. 12.; main spojen, test:related 17/17; golden `perf.json` (gneča Spa) osveži golden.yml. |
 | Kamera za avtom, tla ob cesti, skupina 52 (drugi prehod): Koli, Pikes Peak (makadam) (`js/world-chase-bt52.js`) | biketraveler | v delu 21. 11. |
 | Kamera za avtom, tla ob cesti, skupina 43 (drugi prehod): Luanda, Portobelo (`js/world-chase-bt43.js`, v #821) | biketraveler | PR #884, vprašanje `chase-skupina-43` 21. 11. |
