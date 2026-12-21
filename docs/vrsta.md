@@ -7,6 +7,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
+| Hot lap v 1.0 (izjema, odločitev uporabnika 22. 12.): gumb na naslovnici menija | partyslo | `hot-lap` | #1191 | Ready 22. 12.: povezani testi in deli menija zeleni; skupne datoteke `js/menu.js`, `css/menu.css`, `js/lang.js` |
 | Popravek rdečega `main`: kit.test.js (medved), odsevnika iz `avti-realizem.js` (#1618) v četrtinah | biketraveler | `popravek-main-kit-medved` | #1795 | Ready 21. 12.: odsevnika na `bumperR`, kit in povezani zeleni |
 | Popravek `main`: zvok v dirki (telefon Android: brez zvoka na vseh progah, v garaži zvok dela; Koordinacija 20. 12.) | biketraveler | `popravek/zvok-main` | #1793 | osnutek 20. 12.: samozagon konteksta med dirko + utrditev odklepa; povezani 12/12, sound, zvok-dirka, menu-zvok zeleni |
 | Ngorongoro: optimizacija ngFar, prelet proge | biketraveler | `dodelava/ngorongoro` | #1245 | v delu 15. 12. (biketraveler): spoj svežega `main`, rdeči testi, nato Ready |
@@ -205,7 +206,6 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 | Nova proga: Armenija (ena proga iz države; 2–3 predlogi ceste na strani Odločitve) | partyslo (rezerva croatiadata) | raziskava 25. 11. |
 | Orodje za prekrivanje `tools/prekrivanje.mjs` (odprti PR z isto progo ali datoteko, račun lastnika; `docs/odlocitve.md`, »Brez dvojnega dela«, točka 3) | croatiadata | #1089 osnutek, test OK 25. 11. |
 | Nova proga: El Castaño, Venezuela (rezerva uporabnika 13. 11.; pot in zanimivosti na kartici Odločitve, veja `proga/el-castano`) | partyslo (rezerva croatiadata) | v delu od 25. 11. |
-| Hot lap: kratek način za najboljši krog brez tekmecev (docs/svetovna-lestvica.md, svetovna-lestvica-obseg) | croatiadata | 1.0; Matej 26. 11. (komentar 7205740929) |
 | `test:related`: nadaljevanje po prekinitvi, razporeditev (`tests/run.js`, veja `ci/related-pospesi`) | biketraveler | PR #1541, CI zelen; ukaz Mateja 9. 12. »HITREJE« |
 
 ## Vrsta (vrstni red od 7. 11. 2026 ob 17.00)
@@ -262,8 +262,6 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 | 10.28 | #1088 | Grafika: rezerva telefonskega proračuna Batangas, Río Hondo (`grafika/rezerva-batangas-riohondo-bt`) | croatiadata | osnutek; pogled nespremenjen, zlate vrednosti 2 prog. |
 | 9. 12. | #1680 | Podaljšava: Cusco, Peru na ~1:30 (`podaljsava/cusco`) | jure.kopac26 | spojen svež `main` (merge, 9. 12.); čaka CI in Ready. |
 | 10.27 | #1615 | Zbirka: komentator po progah, 15 prog (`zbirna/komentator`) | biketraveler | spojen svež `main`, rdeči Katu test je že popravljen na `main`; čaka zeleni CI. |
-| 10.28 | #1048 | Kronometer na vseh progah (`kronometer/vse-proge`) | biketraveler | osnutek; »ok« uporabnika 4. 12.; spor s #1191 rešen, gre **prvi**, takoj za njim #1191. |
-| 10.29 | #1191 | Hot lap: najboljši krog brez tekmecev (O-28-12; `hot-lap`) | partyslo | osnutek; svež `main` spojen 11. 12. (spora `vrsta.md`, `tests/run.js` rešena); vsebuje #1048, združi **po** #1048; »ok« uporabnika 28. 11. in 4. 12. |
 | 10.28 | #1589 | Zavetrje: tretja možnost »Samo s polnim plinom« v Nastavitvah, privzeto ostane Vklop (`fizika/zavetrje-poln-plin-2`; nadomešča #1062, odločitev 6. 12.) | jure.kopac26 | osnutek; `slip.test.js` 12/12, privzeto do bita kot `main`; pred združitvijo svež `main`. |
 | 10.28 | #663 | Najboljše vožnje: 10 najboljših kronometrov na progo in vreme, deljenje `.rrp` (`najboljse-voznje`) | croatiadata | osnutek, testi zeleni 4. 12. na svežem `main`; »Ready for review« ob mestu med prvima dvema, »Squash and merge«. |
 | 10.29 | #1276 | Nov avto KONDOR GT (super, FR; `avto-kondor`), vzporedno z JAZBEC R in VOLK RS | biketraveler | osnutek; ob konfliktu skupnih seznamov ohrani vrstice vseh treh avtov. |

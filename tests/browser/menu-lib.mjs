@@ -25,7 +25,7 @@ try {
     await page.click(`.izb-sheet.nu [data-t="${id}"]`); await page.click(`.izb-sheet.nu [data-sel="${id}"]`);
     await page.waitForFunction((id) => { const d = Menu.debug(); return d.nu && d.screen === 'track' && d.list[d.trackIdx] === id && !document.getElementById('menu-host').shadowRoot.querySelector('.izb-sheet'); }, id, { timeout: 15000 });
   };
-  // Single race's eight modes, behind NEUPORABNO since 14. 12. 2026 (the title's Single race: straight to Circuit race's tracks): its sheet,
+  // Single race's nine modes, behind NEUPORABNO since 14. 12. 2026 (the title's Single race: straight to Circuit race's tracks): its sheet,
   // SINGLE RACE on top, the modes in the main menu's frame (from the title); the sheet's step taken back out of the history (history.go,
   // js/menu-izbor.js NAZAJ) before the next tap
   const modes = async (page) => {

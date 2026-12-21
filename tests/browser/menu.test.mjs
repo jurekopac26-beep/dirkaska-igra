@@ -22,7 +22,7 @@ await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     const { ctx, page, errors } = await open();
     await ready(page);
     const t = await ev(page, 'return { tiles: [...root.querySelectorAll(".tile b")].map(e => e.textContent), small: [...root.querySelectorAll(".tsmall span")].map(e => e.textContent), sub: root.querySelector(".t-single small").textContent, logo: root.querySelector(".logo").textContent };');
-    T.check('the title: Single race, Multiplayer, Career; Settings and Leaderboard; the logo', JSON.stringify(t.tiles) === '["SINGLE RACE","MULTIPLAYER","CAREER"]' && t.small.includes('Settings') && t.small.includes('Leaderboard') && /REAL ROADS ATLAS\s*RACING GAME/i.test(t.logo), JSON.stringify(t));
+    T.check('the title: Single race, Multiplayer, Career; Hot lap, NEUPORABNO, Settings and Leaderboard; the logo', JSON.stringify(t.tiles) === '["SINGLE RACE","MULTIPLAYER","CAREER"]' && t.small.join().startsWith('Hot lap,NEUPORABNO,') && t.small.includes('Settings') && t.small.includes('Leaderboard') && /REAL ROADS ATLAS\s*RACING GAME/i.test(t.logo), JSON.stringify(t));
     {   // Full screen: not in the row of small buttons any more but the blue icon in the top right corner, a tap on and a tap off (the user, 14. 12. 2026)
       const corner = 'const b = root.querySelector(".fs-corner"); if (!b) return null; const q = b.getBoundingClientRect(), hit = root.elementFromPoint(q.x + q.width / 2, q.y + q.height / 2); return { on: b.classList.contains("on"), pressed: b.getAttribute("aria-pressed"), fs: !!document.fullscreenElement, top: Math.round(q.top), right: Math.round(innerWidth - q.right), w: Math.round(q.width), hit: !!hit && hit.closest(".fs-corner") === b, bg: getComputedStyle(b).backgroundImage };';
       await page.evaluate(() => Promise.all(document.getAnimations().filter(a => a.animationName === 'scr-in').map(a => a.finished.catch(() => 0))));   // (the screen's entry, scr-in: +8 px from below until it ends)
@@ -41,6 +41,12 @@ await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
       await ready(o.page);
       const g = await ev(o.page, first);
       T.check('a fresh player (no track saved): the game\'s own track is the first real one of Circuit race, the one on the title', g.real && g.race && g.game === g.id, JSON.stringify(g));
+      // (Hot lap on the title, in 1.0 as an exception: a tap straight to its circuits, not behind NEUPORABNO; the user, 22. 12. 2026)
+      await click(o.page, 'hot');
+      const hl = await ev(o.page, 'const d = Menu.debug(), T = d.list.map(id => Core.TRACKS.find(x => x.id === id)); return { screen: d.screen, mode: d.mode, nu: d.nu, n: d.list.length, bad: T.filter(x => !x || x.test || x.pending || x.open || x.timeTrial).map(x => x && x.id) };');
+      await o.page.click('.thead [data-act="back"]');
+      const hb = await o.page.evaluate(() => { const d = Menu.debug(); return d.screen + '/' + d.titleSub; });
+      T.check('the title\'s Hot lap: straight to its tracks, real circuits only, not behind NEUPORABNO; back: the title', hl.screen === 'track' && hl.mode === 'hot' && !hl.nu && hl.n > 0 && !hl.bad.length && hb === 'title/null', JSON.stringify([hl, hb]));
       await o.ctx.close();
     }
 
