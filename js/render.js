@@ -4143,7 +4143,33 @@ const Render = (function () {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 4)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
     g.computeVertexNormals();
-    const o = new THREE.Mesh(g, m); o.receiveShadow = true; o.renderOrder = 1; return o;
+    const o = new THREE.Mesh(g, m); o.receiveShadow = true; o.renderOrder = 1; rubberArc(o, nc, idx); return o;
+  }
+  // (a lap's rubber drawn as the arc of the lap in sight only, still one mesh and one draw call: its rows in pieces of RUB_K, each
+  // piece's sphere tested against the view (and the fog's end, as rubberRoad's pieces) just before it is drawn; the arc from the first
+  // piece in sight to the last, round the largest run of pieces out of it. The index twice over, so that an arc over the lap's start is one
+  // range too. Without it the whole lap (~34k vertices on a 5 km circuit) was drawn in every frame, behind the camera too)
+  const RUB_K = 32, _rbM = new THREE.Matrix4(), _rbF = new THREE.Frustum(), _rbP = new THREE.Vector3();
+  function rubberArc(o, nc, idx) {
+    const g = o.geometry, nq = 6 * (nc - 1), Q = idx.length / nq, C = Math.ceil(Q / RUB_K), a = g.attributes.position.array, sp = [], vis = new Uint8Array(C);
+    for (let c = 0; c < C; c++) {   // (piece c: the rows c*RUB_K .. its last transition's far row)
+      const v0 = c * RUB_K * nc, v1 = (Math.min(Q, (c + 1) * RUB_K) + 1) * nc, b = new THREE.Box3(), s = new THREE.Sphere();
+      for (let v = v0; v < v1; v++) b.expandByPoint(_rbP.set(a[v * 3], a[v * 3 + 1], a[v * 3 + 2]));
+      sp.push(b.getBoundingSphere(s));
+    }
+    g.setIndex(idx.concat(idx)); g.setDrawRange(0, idx.length);
+    o.userData.lapIdx = idx.length;   // (the lap's own indices: the index holds them twice)
+    o.onBeforeRender = (r, sc, cam) => {
+      _rbM.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); _rbF.setFromProjectionMatrix(_rbM); _rbP.setFromMatrixPosition(cam.matrixWorld);
+      const f = sc.fog ? sc.fog.far + 20 : Infinity; let n = 0;
+      for (let c = 0; c < C; c++) { const s = sp[c]; vis[c] = s.center.distanceTo(_rbP) - s.radius < f && _rbF.intersectsSphere(s) ? 1 : 0; n += vis[c]; }
+      if (!n) { g.setDrawRange(0, 0); return; }
+      if (n === C) { g.setDrawRange(0, Q * nq); return; }
+      let gs = 0, gl = 0;   // (the largest run of pieces out of sight, round the lap: gs its first piece, gl its length)
+      for (let c = 0; c < C; c++) if (!vis[c] && vis[(c + C - 1) % C]) { let l = 0; while (!vis[(c + l) % C]) l++; if (l > gl) { gl = l; gs = c; } }
+      const a0 = (gs + gl) % C, a1 = (gs + C - 1) % C, t0 = a0 * RUB_K, t1 = Math.min(Q, (a1 + 1) * RUB_K) + (a1 < a0 ? Q : 0);
+      g.setDrawRange(t0 * nq, (t1 - t0) * nq);
+    };
   }
   // (an open road's rubber along the player's line GL: a row at every sample, none off the asphalt, in pieces of RUB_CH samples under one plain
   // Object3D: a Group's renderOrder would be its pieces' group order)
@@ -4186,7 +4212,7 @@ const Render = (function () {
       if (!rbTex) rbTex = Tex.rubber();
       const m = new THREE.MeshPhongMaterial({ map: rbTex, vertexColors: true, transparent: true, depthWrite: false, shininess: 36, specular: 0x000000, polygonOffset: true, polygonOffsetFactor: -1.5, polygonOffsetUnits: -1.5 });
       rbLn = road ? rubberRoad(T, GL, m) : rubberLap(T, GL, m);
-      rbLn.name = 'rubberline'; rbLn.matrixAutoUpdate = false; rbLn.userData = { w: world, k: -1, gl: GL, m, road }; scene.add(rbLn);
+      rbLn.name = 'rubberline'; rbLn.matrixAutoUpdate = false; Object.assign(rbLn.userData, { w: world, k: -1, gl: GL, m, road }); scene.add(rbLn);
     }
     if (rbLn) {
       const ud = rbLn.userData;
@@ -10484,7 +10510,7 @@ const Render = (function () {
   // what was Blizu is Srednje now, Blizu closer still, Daleč about the old Srednje; Oddaljenost's steps as ever); on its side as ever, 30
   const CHASE_UP = 46 * 1.1 / 1.4;
   function chaseStep(c, dt, h, spd, pitZ, k2, x, z) {
-    // in a drift, look along the direction of travel, with a lazy swing (Circuit Superstars: the view reads the drift along the
+    // in a drift, look along the direction of travel, with a lazy swing (arcade physics: the view reads the drift along the
     // travel, so a sliding car shows its angle)
     // (the new physics, Car.stepNova: the car slides into a quick corner itself, NVK.attT, and the view follows the travel closely, 0.08 s
     // behind: the car ~22 deg against the view above 50 deg/s of its turn, three quarters of it the car's own slide, as the reference video
@@ -10760,7 +10786,7 @@ const Render = (function () {
     const places = (T) => (T && T.def.fly) || (themeId === 'pikes' ? PL : null);   // ([metres after the start line (-1: the finish), caption]: Pikes Peak's above, a track's own def.fly)
     const shot = { px: 0, py: 0, pz: 0, tx: 0, ty: 0, tz: 0, fov: 50, fogD: 80, near: 2, gy: 0 }, res = { shot, k: -1, a: 0 };
     function build(T) {
-      const PL = places(T), TL = themeId === 'pikes' ? 196 : Infinity;   // TL: the tree line, metres above the start (Pikes Peak's; elsewhere trees all the way)
+      const PL = places(T), TL = themeId === 'pikes' ? 196 : (T && T.def.flyTL != null ? T.hy[T.idx(T.startS)] + T.def.flyTL : Infinity);   // TL: the tree line, metres above the start (Pikes Peak's, a track's own def.flyTL; elsewhere trees all the way)
       const G = world.groundH, s0 = T.startS, s1 = T.finishS, n = Math.ceil((s1 - s0) / STEP) + 1, sAt = (j) => Math.min(s1, s0 + j * STEP);
       const road = (s) => { const f = clamp(s, 0, T.len - 1) / T.ds, i = Math.min(T.N - 2, Math.floor(f)), u = f - i; return [lerp(T.px[i], T.px[i + 1], u), lerp(T.hy[i], T.hy[i + 1], u), lerp(T.pz[i], T.pz[i + 1], u)]; };
       const mid = (s) => {   // the course's middle line: the road averaged over +-150 m (less towards the ends: there the start line, the finish itself)
