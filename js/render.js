@@ -5697,6 +5697,7 @@ const Render = (function () {
      at speed, sparks from its plank touching the road (in bursts, more over a kerb, a shower on landing). The particles only for the cars
      round the view ---------------- */
   const RING_N = 32;   // (the points of a brake disc's ring, carFx)
+  const _ringM = new THREE.Matrix4(), _ringM2 = new THREE.Matrix4(), _ringB = new THREE.Box3();
   function carFx(v, c, dt, live) {
     const f = v.cfx || (v.cfx = { heat: 0, thr: 0, pop: 0, pt: 0, sh: false, sc: 0, pl: 0 }), M = c.m, R = Math.random;
     if (!v.axW) { const sc = M.len / 4.4; v.axW = v.pk ? v.pk.w.value : v.wf.length && v.wr.length ? { x: v.wf[0].position.x, y: v.wr[0].position.x, z: v.wf[0].position.y } : { x: M.a * sc * 0.98 + 0.05, y: -M.b * sc * 0.98, z: M.rw }; }
@@ -5715,7 +5716,13 @@ const Render = (function () {
     { const k = Core.sstep(0.06, 0.8, f.heat);
       if (k > 0.01) {
         const r = 0.44 * W.z, d = c.delta || 0, cd = Math.cos(d), sn = Math.sin(d), a = k * Math.max(night, 0.85), sz = 0.035 + 0.03 * k;
-        for (const sd of [-1, 1]) { const oz = sd * 0.13;
+        if (v.ringOz == null) {   // (1 cm past the wheel's outer face, so the tyre never covers the ring on any car; the wheel's half width measured once)
+          let hw = 0.13; const w = v.wf[0];
+          if (w) { w.updateWorldMatrix(true, true); const inv = _ringM.copy(w.matrixWorld).invert(); hw = 0;
+            w.traverse(o => { if (o.geometry) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); const b = _ringB.copy(o.geometry.boundingBox).applyMatrix4(_ringM2.multiplyMatrices(inv, o.matrixWorld)); hw = Math.max(hw, Math.abs(b.min.z), Math.abs(b.max.z)); } });
+            hw = hw > 0.02 && hw < 0.6 ? hw * Math.abs(w.scale.z) : 0.13; }
+          v.ringOz = hw + 0.01; }
+        for (const sd of [-1, 1]) { const oz = sd * v.ringOz;
           for (let i = 0; i < RING_N; i++) { const t = i * 6.2832 / RING_N, ox = Math.cos(t) * r;
             at(W.x + ox * cd - oz * sn, W.z + Math.sin(t) * r, sd * wz + ox * sn + oz * cd); glows.add(_pkE.x, _pkE.y, _pkE.z, sz, 1.0, 0.8 + 0.12 * k, 0.2 + 0.1 * k, a); } } } }
     if (!live) return;
