@@ -63,7 +63,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Rio do Rastro: dan dirke ob cesti (UKAZ 15.55, `js/world-rastro-dan.js`) | jure.kopac26 | `dodelava/rastro` | #1639 | v delu 9. 12.; kartica `rastro-dan-dirke` (A privzeto) |
 | Quezaltepeque: dan dirke (UKAZ 15.55) | jure.kopac26 | `dodelava/quezaltepeque-2` | #1634 | narejeno 9. 12., čaka Združevanje (kartica `quezaltepeque-dan-dirke`) |
 | Sepang, Malezija: dan dirke (P990) | biketraveler | `dodelava/sepang-dan-dirke` | #1706 | Ready 9. 12.; golden prek golden.yml |
-| Katu-Jaryk, Rusija: poti ob cesti in izogibališča iz OSM | jure.kopac26 | `dodelava/katu-resnica` | #PR | osnutek 21. 12.; `js/world-katu.js` in `js/tracks/katu.js` nespremenjena (zasedena z #1435, #763, #758, #1323) |
+| Katu-Jaryk, Rusija: poti ob cesti in izogibališča iz OSM | jure.kopac26 | `dodelava/katu-resnica` | #1824 | osnutek 21. 12.; `js/world-katu.js` in `js/tracks/katu.js` nespremenjena (zasedena z #1435, #763, #758, #1323) |
 | Krásna Hôrka: dan dirke (UKAZ 15.55), v PR croatiadata | jure.kopac26 | `dodelava/krasnahorka` | #1235 | v delu 9. 12. |
 | Luanda, Angola: dan dirke (Pregled 16.25, #1627) | croatiadata | `dodelava/luanda-dan-dirke` | #1715 | v delu 9. 12.; združi po #1689 |
 | Dan dirke Zandvoort (UKAZ 15.55, `js/world-zandvoort-dan.js`; v PR croatiadata) | jure.kopac26 | `dodelava/zandvoort` | #1217 | v delu 9. 12. |
