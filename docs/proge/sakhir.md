@@ -12,7 +12,7 @@ Dirkališče v puščavi na jugu otoka Bahrajn pri Sakhirju, v pravi postavitvi 
 - **Stranske ceste** (Realizem E, `docs/realizem/paket-e.md`, »E, stranske ceste na progah skupine 569e«): 26 servisnih cest iz OpenStreetMap (prenos 17. 11. 2026, `def.stranske`) se priključi na progo, samo za videz do ~60 m: trak asfalta skozi odprtino v ograji (na koncu zbledi v pesek), čez odprtino vrsta oranžnih stebričkov; nevidna ograja, model proge in vožnja ostanejo. Talnih črt ni (servisne ceste jih ne dobijo; Bahrajn nima vrstice v tabeli črt). Druge postavitve dirkališča (`highway=raceway`) niso stranske ceste; servisne ceste dlje od proge ostanejo preproste asfaltne površine na terenu (kjer bi segle na trak stranske ceste, odpadejo). Izpuščene so dve cesti po izletni coni (1816 m desno, 4727 m levo) in ena brez odprtine v ograji (1680 m desno).
 - **Približki:** vogali v vozliščih OSM so zaobljeni (Gauss 5 m); v 10. ovinku ima OSM okoli temena le nekaj vozlišč, zato bi bil na naši črti ožji (polmer ~10 m) od lasnice 1. ovinka, ki je v resnici najpočasnejši ovinek kroga: njegova ukrivljenost je zglajena (Gauss 12 m, skupni zavoj in oba konca ostaneta, črta se premakne največ 3,7 m: `smooth_bend` v `tools/sakhir/build.py`, kot pri Tuzli), polmer na sredini ceste je ~15 m. Ciljna ravnina je poravnana, strmine so omejene na 4,5 % (naša zglajena cesta 4,7 %); višine so iz satelitskega modela, od katerega sta odšteti višina krošenj in stavb (±1 m), grbine ograj, tribun in nasipov ob cesti so odstranjene; višine stavb so ocenjene, kjer jih OSM nima; mlada drevesa in grmi so po rabi tal, palme po OSM. Naše izletne cone so ponekod širše od pravih: tri stavbe iz OSM, ki bi stale v njih, so izpuščene. Zavitost na naši zglajeni črti je ~264 °/km.
 - **Viri:** © OpenStreetMap (ODbL 1.0), Copernicus DEM GLO-30, ESA WorldCover 2021, višina krošenj Meta in WRI (glej »Zasluge« v `README.md`). Orodji: `tools/proga-podatki.py` (nastavitve `tools/sakhir/config.json`) in `tools/sakhir/build.py`.
-- **Test:** `tests/sakhir.test.js` (ime, dolžina, smer in zavitost, ovinki po vrsti in smeri, lasnica 1. ovinka najožja, zglajeni 10. ovinek, višine in strmine, ravna ciljna ravnina, boksi, izletne cone, tribune, stavba boksov in stolp, stavbe, servisne ceste in steza za pospeševanje, stebri reflektorjev, palme, ribniki, imena, dirka v suhem in v dežju).
+- **Test:** `tests/sakhir.test.js` (ime, dolžina, smer in zavitost, ovinki po vrsti in smeri, lasnica 1. ovinka najožja, zglajeni 10. ovinek, višine in strmine, ravna ciljna ravnina, boksi, izletne cone, tribune, stavba boksov in stolp, stavbe, servisne ceste in steza za pospeševanje, stebri reflektorjev, ulične svetilke, betonski zidovi ob progi, palme, ribniki, imena, dirka v suhem in v dežju).
 
 ## Raziskava kraja (dodelava 2, 9. 12. 2026)
 
@@ -21,6 +21,17 @@ Dirkališče v puščavi na jugu otoka Bahrajn pri Sakhirju, v pravi postavitvi 
 - Višine (Copernicus DEM GLO-30): najnižje ~0 m pri s 180, najvišje 15,5 m nad ciljem pri T4 (s ~1330), dolina T8 0,9 m, T13 14,6 m; cilj ~7,8 m n. m.
 - Komentator: vsaka od 16 zanimivosti ima zdaj 3–4 vrstice s tem, kar je ob njej res (strani preverjene po OSM), in lasten pozdrav za en krog (`comm.introOne`). Imen tribun, prireditev in podjetij (npr. umetnina z imenom podjetja pri s 940) ne omenjamo.
 - Tla in nočna svetloba (odločitev 9. 12., možnost 2): zlat pesek z izrazitejšimi valovi vetra, temnejši grušč v lisah; ponoči topla, mehka svetloba s 126 stebrov iz OSM (splošnih 9 m drogov igre tu ni). Lege stebrov so po OSM; odtenek peska in barva luči sta oceni (javni viri dajo le razred tal »golo«, ESA WorldCover).
+
+## Popravki realizma (21. 12. 2026)
+
+Samo videz, vse lege iz OSM (ODbL); črta ograj, trki in vožnja so enaki.
+
+- **Ulične svetilke:** 280 svetilk ob servisnih cestah do 60 m od proge (`def.sk.lamp`, `highway=street_lamp`; `skLamps`), glava nad cesto. Tiste, ki bi stale znotraj ograj igre, se ne narišejo. Ponoči ne svetijo.
+- **Beton ob progi:** kjer je v OSM zid (`barrier=wall`) do 4 m od ograje igre, je namesto jeklene ograje beton z mrežo: 14 odsekov, 3,8 km (`wallS`; vrzeli do 40 m so zaprte). Desno s 996–1322 je samo mreža (`netS`).
+- **Obodni zidovi in ograje:** še 3,3 km zidov in 110 m ograj do 60 m (`SK13` v `js/world-realizem13.js`).
+- **Vrata:** 4 zaprta vrata na servisnih cestah (`barrier=gate`; s 330 in 4430 levo, 2592 in 3110 desno).
+- **Ocene (vira ni):** OSM nima višin teh predmetov in drugega javnega vira nismo našli. Svetilke 8 m, zidovi, ograje in vrata 2 m (kot drugod v igri); barve in oblika svetilk so prav tako ocena.
+- **Obremenitev (telefon, NIZKA):** 190 klicev risanja (največ 209), 365 tisoč oglišč (največ 433 tisoč).
 
 ## Dan dirke (9. 12. 2026, P988; možnost C v #1625, odločitev 17.45)
 
