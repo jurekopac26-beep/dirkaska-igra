@@ -292,5 +292,6 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 | 10.27 | #1617 | Dodelava: Mombasa, Kenija (`mombasa-dodelava`): ulična fronta starega dela, svetilnik Ras Serani, imena po OSM. | biketraveler | Ready for review 9. 12.; prenesen popravek križišč iz #1339 (zaprt), golden po združitvi v Actions. |
 | 13. 12. | #1750 | Popravek rdečega `main` 38626f2: `memory3` poslušalci rastejo, `app` »no reload« (`claude/rdec-main-13-12`, O-12-1) | jure.kopac26 | osnutek; prvi v oknu 23.30, za njim #1643. |
 | 21. 12. | #1825 | Isuna, Butan: potok in mostiček pred zadnjimi hišami po OSM (`dodelava/isuna-resnica`); hiše in kiosk ureja `realizem-popravek/isuna` | jure.kopac26 | osnutek; rob mostu: zidec 50 cm (odločitev 21. 12.); pred »Ready« `golden.yml`. |
+| 21. 12. | brez PR | Isuna, Butan: trk zidca na mostičku, avto se od njega odbije (odločitev B, 21. 12.); `js/world-isuna-potok.js`, s 3867–3903 | brez lastnika: nova seja za trke (samo Fable 5.2; trke vodi partyslo) | ni začeto; šele ko je #1825 na `main`; svoji testi, tudi `races`, in `golden.yml`. |
 
 Zgodovina (vrstni red 4. in 7. 11., premiki 10. 11., stari prevzemi, odprti PR drugih računov): `docs/arhiv/vrsta-zgodovina.md`.
