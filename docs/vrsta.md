@@ -72,7 +72,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Hakone, Japonska: dan dirke (Matej 16.25–17.05, #1627) | croatiadata | `dodelava/hakone-dan-dirke` | #1720 | v delu 9. 12.; združi po #1171 |
 | Ngorongoro, Tanzanija: dan dirke (odločitev `dd-ngorongoro`; Pregled 16.25, #1627) | croatiadata (prevzel od partyslo) | `dodelava/ngorongoro-dan-dirke` | #1729 | C (Matej 9. 12.), Ready; združi neodvisno |
 | Bathurst, Avstralija: dodelava po merilu (prelet proge, P1003) | biketraveler | `dodelava/bathurst-merilo` | #1723 | v delu 9. 12. |
-| Bâlea – resnica (okolica čim bolj po resničnem kraju, odločitev 15. 12.) | jure.kopac26 | `dodelava/balea-resnica` | #1802 | končano 21. 12., lokalni testi zeleni; PR odprt z izjemo uporabnika (h-03, h-04). Odprto: svetloba in nebo A/B/C |
+| Bâlea – resnica (okolica čim bolj po resničnem kraju, odločitev 15. 12.) | jure.kopac26 | `dodelava/balea-resnica` | #1802 | končano 21. 12., lokalni testi zeleni; PR odprt z izjemo uporabnika (h-03, h-04). Svetloba in nebo: ostane A (21. 12.) |
 | Kotor, Črna gora: dan dirke (Pregled 16.25, #1627) | biketraveler | `dodelava/kotor-dan-dirke` | #1713 | v delu 9. 12. |
 | Izoard, Francija: dodelava z dnem dirke (`js/world-izoard-dan.js`) | partyslo | `dodelava/izoard` | #1248 | v delu 18. 12.: spojen `main`, proračun telefona. Živa pot je #1248 (#1323 ima starejši Izoard). |
 
