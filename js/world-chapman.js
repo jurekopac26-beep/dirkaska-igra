@@ -466,7 +466,7 @@
       const lohi = (x, z, r) => { let lo = 1e9, hi = -1e9; for (const [u, v] of [[0, 0], [r, r], [-r, r], [r, -r], [-r, -r]]) { const y = chGround(x + u, z + v); lo = Math.min(lo, y); hi = Math.max(hi, y); } return [lo, hi]; };
       const flat = (x, z, r) => {   // the flattest place within 9 m of (x, z) on the same side of the road (the terrain model smooths the small terraces the tables stand on), or null on a slope
         const n0 = vrNear(x, z); let best = null, bs = 1e9;
-        for (let q = 0; q <= 6; q++) for (let a = 0; a < (q ? 12 : 1); a++) { const u = x + Math.cos(a * PI / 6) * q * 1.5, v = z + Math.sin(a * PI / 6) * q * 1.5, n = vrNear(u, v); if (n0.i >= 0 && n.i >= 0 && (n.lat > 0) !== (n0.lat > 0)) continue;
+        for (let q = 0; q <= 6; q++) for (let a = 0; a < (q ? 12 : 1); a++) { const u = x + Math.cos(a * PI / 6) * q * 1.5, v = z + Math.sin(a * PI / 6) * q * 1.5, n = vrNear(u, v); if ((n0.i >= 0 && n.i >= 0 && (n.lat > 0) !== (n0.lat > 0)) || onStub(u, v, r)) continue;
           if (n.i >= 0 && n.dd < Math.max(0.9, hillOut(n.i, n.lat > 0 ? 1 : 0) + 0.5) + r) continue; const [lo, hi] = lohi(u, v, 1), s = hi - lo + q * 0.06; if (hi - lo < 0.9 && s < bs) { bs = s; best = [u, v]; } }
         return best; };
       for (const [x0, z0, cc] of OSM.mize || []) { const f = flat(x0, z0, 1.2), p = f && spot(f[0], f[1], 1.2); if (!p) continue;   // a table and its two benches, on a slab where the ground slopes
