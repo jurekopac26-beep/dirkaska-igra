@@ -97,3 +97,18 @@ Vzrok potrjen z meritvijo (`PERF_DET=0|1 PERF_ONLY=… node tests/browser/perf.t
 Ostane: sacalobra 903 tisoč oglišč (meja 900, »Preproste« 894). Razlika je igralčev avto: gostejša karoserija za udrtine (`xDensity` 0,13: 13,7 tisoč oglišč namesto 4,6). To je videz poškodb igralca, zato odločitev (slike): gostota 0,16 na NIZKI (okoli 4 tisoč manj) ali 3 tisoč oglišč manj na progi.
 
 Ostane tudi `gneca-spa` (101 avto): 243 do 258 klicev proti meji 236 (referenca s »Preprostimi«, pod trdo mejo 300); izid se med zagoni spreminja, ker se spremeni potek dirke. Celoten perf po `XUN` in `XLT_S` 0,1: 85 od 88 zelenih (sacalobra oglišča, mombasa 252, gneca-spa 243); po `XLT_S` 0,05 merjeno samo pet prog in gneča.
+
+### Poln lokalni zagon (21. 12., `main` `a713525`)
+
+`world` 120/120, `world2` 129/129, `crash` 216/216, `repair` 30/30. `perf` 85 od 89: sacalobra (864 tisoč oglišč), mombasa (170 klicev), silkeborg (294) in batangas (287) so zdaj pod mejami; rdeče so štiri točke proti referenci proge, vse daleč pod trdo mejo 300 klicev in 900 tisoč oglišč:
+
+| proga | izmerjeno (največ) | meja iz reference | na `main` |
+| --- | --- | --- | --- |
+| livorno | 194 klicev, 485 tisoč | 191 klicev | 169, 482 tisoč |
+| trebevic | 221 klicev, 494 tisoč | 474 tisoč | 199, 413 tisoč |
+| giza | 112 klicev, 250 tisoč | 105 klicev, 247 tisoč | 91, 206 tisoč |
+| gneca-spa | 259 klicev | 238 klicev | (znano od 8. 12.) |
+
+Vzrok ni dražji izris, ampak drug potek dirke: steklo na cesti pri Vklop vzame oprijem (namen M2), zato so avti na šestih merilnih mestih drugje in v drugi gneči kot takrat, ko so bile reference posnete. Dokaz (Trebević, ista meritev po mestih): veja brez stekla in s »Preprostimi« da natanko številke z `main` (139/324, 145/316, 199/381, 161/413, 144/338, 146/380); s steklom 138/329 … 221/494. »Podrobne« same dodajo okoli 10 tisoč oglišč (gostejša karoserija igralca) in v testu še premaknejo potek dirke, ker izris jemlje iz istega semenskega `Math.random` kot jedro (samo v testu; v igri seme ni pripeto).
+
+Popravek v kodi ni potreben; reference teh štirih vrstic v `tests/golden/perf.json` so posnete s starim potekom in jih osveži `golden.yml` na tej veji (samo Združevanje). Do takrat je `perf` na PR rdeč.
