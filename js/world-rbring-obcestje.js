@@ -366,12 +366,17 @@
     for (const Q of GRAVEL) drape(1, Q.slice(1), 3, BED, 0.05, 2.5, 0.5, (x, z) => !stand(x, z, 8) && !pits(x, z), (x, z) => { beds.push(x, z); st.bedCells++; });
     for (const Q of PARK) drape(0, Q.slice(1), 6, ASP, 0.05, 3, 3, (x, z) => !pits(x, z) && !excluded(x, z), (x, z) => { parks.push(x, z); st.parkCells++; });
 
-    // the ways: rows of two across, every 2.5 m, on the ground; cut where they run inside the barriers or under a stand
+    // the ways: rows of two across, every 2.5 m, on the ground; cut where they run inside the barriers or under a stand, and where
+    // a side road of the track's own (def.stranske, World.cesta's strip) already lies
+    const laid = (x, z, m) => (def.stranske || []).some(r => { const Q = r[6];
+      for (let k = 0; k + 3 < Q.length; k += 2) { const dx = Q[k + 2] - Q[k], dz = Q[k + 3] - Q[k + 1], t = Math.max(0, Math.min(1, ((x - Q[k]) * dx + (z - Q[k + 1]) * dz) / (dx * dx + dz * dz || 1)));
+        if (Math.hypot(x - Q[k] - t * dx, z - Q[k + 1] - t * dz) < m) return true; }
+      return false; });
     for (const W of WAYS) {
       const [hw, mt, col] = WK[W[0]], U = 3, P = along(W, 2.5); let prev = null, al = 0;
       for (let k = 0; k < P.length; k += 2) {
         const x = P[k], z = P[k + 1]; if (k) al += Math.hypot(x - P[k - 2], z - P[k - 1]);
-        if (!past(x, z, hw + 1.2) || stand(x, z, hw) || pits(x, z)) { prev = null; continue; }
+        if (!past(x, z, hw + 1.2) || stand(x, z, hw) || pits(x, z) || laid(x, z, hw + 0.6)) { prev = null; continue; }
         const a = Math.max(0, k - 2), b = Math.min(P.length - 2, k + 2), dx = P[b] - P[a], dz = P[b + 1] - P[a + 1], dl = Math.hypot(dx, dz) || 1, nx = -dz / dl, nz = dx / dl;
         const cur = { p: [-hw, hw].map(f => [x + nx * f, nrGround(x + nx * f, z + nz * f) + 0.1, z + nz * f]), uv: [[-hw / U, al / U], [hw / U, al / U]], al, rb: rbAt(mt, x, z), i: -1 };
         cur.i = cur.rb.row(cur.p, [col, col], cur.uv);
