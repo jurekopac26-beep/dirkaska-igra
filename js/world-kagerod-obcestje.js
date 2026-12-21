@@ -58,6 +58,7 @@
   const hash = (i, j) => { let h = Math.imul(i | 0, 374761393) + Math.imul(j | 0, 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
   const segD = (x, z, ax, az, bx, bz) => { const dx = bx - ax, dz = bz - az, L = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / L)); return Math.hypot(x - ax - t * dx, z - az - t * dz); };
   const onWay = (x, z, m) => WAYS.some(W => { for (let q = 2; q + 3 < W.length; q += 2) if (segD(x, z, W[q], W[q + 1], W[q + 2], W[q + 3]) < W[1] + m) return true; return false; });
+  const CONC = [0.6, 0.6, 0.58], CONC_T = [0.68, 0.68, 0.65], DARK = [0.05, 0.05, 0.06];
   // a square beam from a to b (a wire, a gate's rail): its four sides
   function beam(g, a, b, r, col) {
     const dx = b[0] - a[0], dz = b[2] - a[2], L = Math.hypot(dx, dz) || 1, ux = -dz / L * r, uz = dx / L * r, mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
@@ -87,10 +88,15 @@
     }
     return pts;
   };
+  // the service road under the circuit (OSM w401177319, tunnel=yes, layer -1): its two ramps' last metres, out of the ways that meet it
+  // (w401177315, w401177309), to the barrier. In OSM the northern end lies ~12 m from the track's middle; here that is still the run-off,
+  // so the mouth stands at the barrier (the same line, 14 m further out); the ground is not dug: the walls rise to the headwall instead
+  const TUN = [[-225.0, -246.3, -225.1, -256.0], [-226.2, -302.0, -226.5, -293.0]];
   const built = LK.build;
   LK.build = function (b) {
     if (built) built(b);
     const stop = blocks();
+    for (const [ax, az, bx, bz] of TUN) for (let t = 0; t <= 1; t += 0.25) { const x = ax + (bx - ax) * t, z = az + (bz - az) * t; b.exclPush(x, z, 4); b.CR.avoid(x, z, 3.2); }
     for (const W of WAYS) { const p = along(W); for (let k = 0; k < p.length; k += 2) { const x = p[k], z = p[k + 1], n = A.nrNear(x, z); if (n.i < 0 || n.dd < 2.9 || n.dd > 60 || stop(x, z)) continue; b.exclPush(x, z, W[1] + 1.5); b.CR.avoid(x, z, W[1] + 0.8); } }
   };
 
@@ -149,6 +155,24 @@
         prev = [row, cols, uvs]; pi = r; prb = rb; keep(x, z, hw + 1);
         if (k % 2 === 0 && !past(x, z, 45)) CR.avoid(x, z, hw + 0.4);
       }
+    }
+
+    // the underpass's two mouths: the ramp getting darker towards the tunnel, a wall on each side rising to the headwall by the barrier
+    for (const [ax, az, bx, bz] of TUN) {
+      const L = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / L, uz = (bz - az) / L, rot = Math.atan2(uz, ux), hw = 1.75, rb = rbAt(1, ax, az), n = 10, X = [-hw, 0, hw]; let pr = -1;
+      for (let k = 0; k <= n; k++) {
+        const d = L * k / n, x = ax + ux * d, z = az + uz * d, f = 1 - 0.86 * ease(d, L), al = ease(d, 3);
+        const row = rb.row(X.map(e => [x - uz * e, nrGround(x - uz * e, z + ux * e) + 0.12, z + ux * e]), X.map(() => [WC[1][0] * f, WC[1][1] * f, WC[1][2] * f, al]), X.map(e => [e / 3, d / 3]));
+        if (pr >= 0) rb.link(pr, row, 0, 2); pr = row;
+      }
+      for (let k = 0; k < 5; k++) for (const sd of [-1, 1]) {
+        const d = L * (k + 0.5) / 5, x = ax + ux * d - uz * sd * (hw + 0.15), z = az + uz * d + ux * sd * (hw + 0.15), h = 0.25 + 0.95 * (k + 1) / 5;
+        box(scen.get(x, z), x, nrGround(x, z) - 0.4, z, L / 5 + 0.03, h + 0.4, 0.3, rot, CONC, CONC_T, true);
+      }
+      const x = bx + ux * 0.15, z = bz + uz * 0.15, g = scen.get(x, z), y = nrGround(x, z);
+      box(g, x, y - 0.4, z, 0.3, 1.9, 2 * hw + 0.9, rot, CONC, CONC_T, true);
+      box(g, x - ux * 0.17, y, z - uz * 0.17, 0.04, 1.15, 2 * hw - 0.1, rot, DARK, DARK, true);   // (the tunnel behind it)
+      st.mouths = (st.mouths || 0) + 1; keep(ax + ux * L / 2, az + uz * L / 2, L / 2 + 1);
     }
 
     // the fence: a post every 3 m, three wires to the next; open where a road crosses it
