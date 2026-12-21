@@ -56,7 +56,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Dokumenti: pregled cilja 70 prog | jure.kopac26 | docs/cilj-70-prog | #1543 | od 9. 12. |
 | Buriram: zvok po kraju (14,96° s. š., 165 m), P1005; ostalo merilo v #1630 | biketraveler | `dodelava/buriram-merilo` | #1724 | v delu 9. 12. |
 | Testi, nato lestvica na Cloudflare (rok 9. 12., #1391 M1) | croatiadata | ob vpisu | ob vpisu | od 6. 12. |
-| Mã Pí Lèng, Vietnam: dan dirke (#1627) | biketraveler | `dodelava/mapileng-dan-dirke` | #1717 | C (odločeno 11. 12.), v kodi privzeto; združi po #1681 |
+| Mã Pí Lèng, Vietnam: dan dirke (#1627) | jure.kopac26 | `dodelava/mapileng-dan-dirke` | #1717 | C (odločeno 11. 12.), v kodi privzeto; svež `main` spojen 21. 12. |
 | CI: hitri krog (O-8-8): dokumenti usklajeni z 8 deli (#1738) | biketraveler | ci/hitri-krog-4 | ta PR | osnutek, 9. 12. |
 | Dodelava Katu-Jaryk (cedre, pečini, komentator; OSM) | biketraveler | dodelava/katu-2 | #1670 | Ready for review 9. 12.; spojen svež main. |
 | Dan dirke Aguascalientes (UKAZ 15.55) | jure.kopac26 | `dodelava/aguascalientes` | #1608 (partyslo) | v delu 9. 12. |
