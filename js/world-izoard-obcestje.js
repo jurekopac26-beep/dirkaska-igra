@@ -28,12 +28,14 @@
     ['post', 996.4, 1926.7],    // n11212859690 information=guidepost
     ['board', 994.7, 1926.7],   // n12326896488 information=board
     ['bench', 990.3, 1958.7],   // n13898731598 amenity=bench, backrest=no, material=wood
+    ['moto', 1002.6, 1905.8],   // n13898768932 amenity=motorcycle_parking (read 21. 12. 2026), 4 m on along the road: clear of the rack moved out past the barrier
   ];
-  const CLEAR = { table: 1.8, post: 0.9, mast: 1.5, bench: 1.2, rack: 1.0, board: 1.2 };   // past the barrier (m)
-  const ROOM = { table: 2.6, post: 1.2, mast: 2.0, bench: 1.6, rack: 3.2, board: 1.6 };    // the trees and the houses kept off (m)
+  const WC = [992.7, 1919.1];   // w1311941691 building=yes, amenity=toilets: the house itself stands in def.bld, its doors and its plate here
+  const CLEAR = { moto: 2.3, table: 1.8, post: 0.9, mast: 1.5, bench: 1.2, rack: 1.0, board: 1.2 };   // past the barrier (m)
+  const ROOM = { moto: 3.4, table: 2.6, post: 1.2, mast: 2.0, bench: 1.6, rack: 3.2, board: 1.6 };    // the trees and the houses kept off (m)
 
   const WOOD = [0.56, 0.43, 0.29], WOOD_T = [0.63, 0.5, 0.34], WOOD_D = [0.42, 0.32, 0.22], PLATE = [0.74, 0.63, 0.45], PANEL = [0.8, 0.77, 0.68];
-  const STEEL = [0.62, 0.64, 0.67], MAST = [0.7, 0.71, 0.72], ANT = [0.86, 0.86, 0.84], TYRE = [0.17, 0.17, 0.18], SADDLE = [0.22, 0.22, 0.23];
+  const STEEL = [0.62, 0.64, 0.67], LINE = [0.9, 0.9, 0.88], MAST = [0.7, 0.71, 0.72], ANT = [0.86, 0.86, 0.84], TYRE = [0.17, 0.17, 0.18], SADDLE = [0.22, 0.22, 0.23];
   const FRAMES = [[0.82, 0.2, 0.16], [0.9, 0.9, 0.88], [0.22, 0.46, 0.8]];
 
   const near = (x, z) => { const n = vrNear(x, z); if (n.i < 0) return null; return { i: n.i, lat: n.lat, sd: n.lat >= 0 ? 1 : -1 }; };
@@ -41,14 +43,14 @@
   const hitB = (blds, x, z, r) => (blds || []).some((b) => { const c = Math.cos(b.ang), s = Math.sin(b.ang), dx = x - b.x, dz = z - b.z;
     return Math.abs(dx * c + dz * s) < b.L / 2 + r && Math.abs(-dx * s + dz * c) < b.W / 2 + r; });
 
-  let placed = null;
+  let placed = null, wc = null;
   function place(blds) {
     const out = [];
     for (const [k, x0, z0] of ITEMS) {
       const n = near(x0, z0); if (!n) continue;
-      const i = n.i, lim = bar(i, n.sd) + CLEAR[k]; let x = x0, z = z0;
+      const i = Math.min(T.N - 1, n.i + (k === 'moto' ? Math.round(4 / T.ds) : 0)), lim = bar(i, n.sd) + CLEAR[k]; let x = x0 + T.px[i] - T.px[n.i], z = z0 + T.pz[i] - T.pz[n.i];
       if (Math.abs(n.lat) < lim) { const d = n.sd * lim - n.lat; x += T.nx[i] * d; z += T.nz[i] * d; }
-      const a = Math.atan2(T.tz[i], T.tx[i]), foot = k === 'rack' ? [-2.6, 0, 2.6] : [0];
+      const a = Math.atan2(T.tz[i], T.tx[i]), foot = k === 'rack' ? [-2.6, 0, 2.6] : k === 'moto' ? [-1.6, 0, 1.6] : [0];
       const hit = (px, pz) => foot.some((u) => hitB(blds, px + Math.cos(a) * u, pz + Math.sin(a) * u, 0.5));
       if (hit(x, z)) {   // (clear of a house: along the road first, up to 12 m, else farther out)
         let ok = false;
@@ -64,7 +66,7 @@
   LK.pre = function (o) {
     const r = basePre ? basePre.call(this, o) : undefined;
     if (!T) T = API.T; if (!T) return r;
-    placed = place(o.blds);
+    placed = place(o.blds); wc = (o.blds || []).find((b) => Math.hypot(b.x - WC[0], b.z - WC[1]) < 3) || null;
     for (const p of placed) o.exclPush(p.x, p.z, ROOM[p.k]);
     return r;
   };
@@ -72,12 +74,13 @@
     const r = base ? base.call(this, o) : undefined;
     if (!T) T = API.T; if (!T) return r;
     const st = lay(o, placed || place(null));
+    if (wc) st.wc = toilet(o.scen, wc);
     if (o.out) { if (o.out.izoard) o.out.izoard.roadside = st; else o.out.izoardRoadside = st; }
     return r;
   };
 
   function lay({ scen }, list) {
-    const st = { table: 0, post: 0, mast: 0, bench: 0, rack: 0, board: 0, bikes: 0 };
+    const st = { table: 0, post: 0, mast: 0, bench: 0, rack: 0, board: 0, moto: 0, bikes: 0 };
     for (const p of list) {
       const { k, x, z, a, sd } = p, c = Math.cos(a), s = Math.sin(a), g = scen.get(x, z), y = caGround(x, z) - 0.04;
       const at = (u, v) => [x + c * u - s * v, z + s * u + c * v];   // (u along the road, v across it: +v the side of OpenStreetMap's +lat)
@@ -102,6 +105,10 @@
         cyl(g, x, y, z, 0.22, 9, 8, MAST, MAST, 0.13);
         for (let j = 0; j < 3; j++) { const h = a + j * 2.094, ch = Math.cos(h), sh = Math.sin(h);
           box(g, x + ch * 0.34, y + 6.9, z + sh * 0.34, 0.3, 1.3, 0.1, h + Math.PI / 2, ANT, ANT); }
+      } else if (k === 'moto') {   // three bays marked with white lines, across the road's line; two motorbikes on their side stands
+        for (const u of [-1.65, -0.55, 0.55, 1.65]) { const e = [[u - 0.05, -1.1], [u + 0.05, -1.1], [u + 0.05, 1.1], [u - 0.05, 1.1]].map(([a1, b1]) => { const [lx, lz] = at(a1, b1); return [lx, caGround(lx, lz) + 0.05, lz]; });
+          g.quadUp(e[0], e[1], e[2], e[3], [LINE, LINE, LINE, LINE]); }
+        motorbike(g, at, -1.1, sd, FRAMES[0]); motorbike(g, at, 1.1, sd, FRAMES[2]);
       } else if (k === 'rack') {   // a steel bar ~1.1 m high on three posts, along the road
         const yb = y + 1.1;
         for (const u of [-2.4, 0, 2.4]) { const [px, pz] = at(u, 0); box(g, px, caGround(px, pz) - 0.04, pz, 0.06, yb - caGround(px, pz) + 0.04, 0.06, a, STEEL, STEEL); }
@@ -110,6 +117,31 @@
       }
     }
     return st;
+  }
+
+  // the toilets at the col: the house of def.bld (js/world-prelaz.js draws it: stone below, timber above), on its long side to the road two plank
+  // doors in stone frames where a hut has windows, between them a blue plate with two figures (no letters)
+  function toilet(scen, b) {
+    const n = vrNear(b.x, b.z); if (n.i < 0) return null;
+    const c = Math.cos(b.ang), s = Math.sin(b.ang), f = (T.px[n.i] - b.x) * -s + (T.pz[n.i] - b.z) * c >= 0 ? 1 : -1, g = scen.get(b.x, b.z);
+    let hi = -1e9; for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1], [0, 0]]) hi = Math.max(hi, caGround(b.x + c * u * b.L / 2 - s * v * b.W / 2, b.z + s * u * b.L / 2 + c * v * b.W / 2));
+    const put = (u, d, y, su, sy, sv, col, top) => { const v = f * (b.W / 2 + d); box(g, b.x + c * u - s * v, y, b.z + s * u + c * v, su, sy, sv, b.ang, col, top); };
+    const BLUE = [0.14, 0.32, 0.62], WHITE = [0.94, 0.94, 0.92], FRAME = [0.7, 0.67, 0.61], DOOR = [0.36, 0.44, 0.33];
+    for (const q of [-1, 1]) { const u = q * b.L * 0.28; put(u, 0.05, hi - 0.6, 1.5, 0.62, 0.7, FRAME); put(u, 0.05, hi, 1.36, 2.75, 0.2, FRAME); put(u, 0.1, hi + 0.02, 1.04, 2.2, 0.16, DOOR); }
+    put(0, 0.06, hi + 1.55, 1.24, 1.24, 0.14, BLUE);
+    for (const [u, w] of [[-0.28, 0.2], [0.28, 0.34]]) { put(u, 0.14, hi + 2.38, 0.17, 0.17, 0.04, WHITE); put(u, 0.14, hi + 1.95, w, 0.4, 0.04, WHITE); put(u, 0.14, hi + 1.65, 0.16, 0.3, 0.04, WHITE); }
+    return [b.x, b.z];
+  }
+
+  // a parked motorbike (u along the road, its nose away from it), leaning on its side stand: generic, no marks
+  function motorbike(g, at, u, sd, col) {
+    const [gx, gz] = at(u, 0), y = caGround(gx, gz), P = (a, h, w) => { const [px, pz] = at(u + (w || 0) + h * 0.14, sd * a); return [px, y + h, pz]; };
+    for (const a of [-0.72, 0.7]) for (let j = 0; j < 8; j++) { const t0 = j / 8 * 2 * Math.PI, t1 = (j + 1) / 8 * 2 * Math.PI, q0 = P(a + 0.27 * Math.cos(t0), 0.33 + 0.27 * Math.sin(t0)), q1 = P(a + 0.27 * Math.cos(t1), 0.33 + 0.27 * Math.sin(t1));
+      ouRod(g, q0, q1, 0.06, TYRE, 3); }
+    const R = (a0, h0, a1, h1, r, c1, n) => ouRod(g, P(a0, h0), P(a1, h1), r, c1, n || 4);
+    R(-0.72, 0.33, -0.2, 0.5, 0.05, STEEL); R(0.7, 0.33, 0.42, 0.95, 0.045, STEEL); R(-0.25, 0.42, 0.28, 0.42, 0.19, STEEL, 6);   // (the swing arm, the fork, the engine)
+    R(-0.12, 0.8, 0.4, 0.86, 0.17, col, 6); R(-0.78, 0.84, -0.12, 0.78, 0.11, SADDLE, 5); R(0.4, 0.86, 0.56, 0.72, 0.13, col, 5);   // (the tank, the seat, the headlight's cowl)
+    ouRod(g, P(0.36, 1.02, -0.36), P(0.36, 1.02, 0.36), 0.025, SADDLE, 3); ouRod(g, P(-0.05, 0.35), P(-0.05, 0.02, 0.24), 0.02, STEEL, 3);
   }
 
   // a bicycle hung by the saddle on the bar (u along the bar), nose down ~15°: its front wheel on the ground, away from the road
