@@ -9486,7 +9486,7 @@ const Render = (function () {
     let rs = P.seed * 7919 + 17; const rnd = () => { rs = (rs * 16807) % 2147483647; return rs / 2147483647; };
     const toPx = (a, b) => [(a - u0) * k + mg, (v1 - b) * k + mg];
     if (!xtCv) xtCv = document.createElement('canvas'); if (xtCv.width < W || xtCv.height < H) { xtCv.width = Math.max(xtCv.width, W); xtCv.height = Math.max(xtCv.height, H); }
-    const tx = xtCv.getContext('2d'); tx.setTransform(1, 0, 0, 1, 0, 0); tx.globalCompositeOperation = 'source-over'; tx.clearRect(0, 0, W, H);
+    const tx = xtCv.getContext('2d', { willReadFrequently: true }); tx.setTransform(1, 0, 0, 1, 0, 0); tx.globalCompositeOperation = 'source-over'; tx.clearRect(0, 0, W, H);
     // the mask: the pane's own pixels (its triangles, a hair wider: no seams)
     const path = () => { tx.beginPath(); for (let j = 0; j < P.tu.length; j += 6) { for (let q = 0; q < 3; q++) { const pp = toPx(P.tu[j + q * 2], P.tu[j + q * 2 + 1]); q ? tx.lineTo(pp[0], pp[1]) : tx.moveTo(pp[0], pp[1]); } tx.closePath(); } };
     tx.fillStyle = '#fff'; tx.strokeStyle = '#fff'; tx.lineWidth = 1.5; path(); tx.fill(); tx.stroke();
