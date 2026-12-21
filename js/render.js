@@ -3854,10 +3854,10 @@ const Render = (function () {
   }
   // the overcast of a changing day (race.wst.plan, Race._weather): the sky greys 60-90 s before the first drops (the rain due within the next
   // minute counts in full, the one due in 1-2 minutes less and less) and clears in about a minute after the last (the rain of the last minute,
-  // fading). At the time t: the race's own, a replay's (opt.rp.t); worked out at most every half second. No plan (a constant day): none
+  // fading). At the time t: the race's own, a replay's (opt.rp.t); worked out at most every half second. Not a changing day (wst.med): none
   function planRain(P, t) { let r = P[0].r0; for (const p of P) { if (t < p.at) break; r = p.r0 + (p.r1 - p.r0) * clamp((t - p.at) / p.dur, 0, 1); } return r; }
   function ovcOf(R, t) {
-    const P = R && R.wst && R.wst.plan; if (!P || !P.length || !(t > -1e8)) return 0;
+    const P = R && R.wst && R.wst.med && R.wst.plan; if (!P || !P.length || !(t > -1e8)) return 0;
     if (R === ovcR && P === ovcP && Math.abs(t - ovcT) < 0.5) return ovcV;
     let o = 0;
     for (let d = -60; d <= 120; d += 4) { const K = d < 0 ? 1 - sstep(0, 60, -d) : d <= 60 ? 1 : 1 - sstep(0, 60, d - 60); if (K > 0.001) o = Math.max(o, planRain(P, t + d) * K); }
@@ -4518,8 +4518,9 @@ const Render = (function () {
   function asStep() {   // (every frame: the sun, the time of day, the rain)
     const r = skyW(), k = (0.065 + 0.085 * sstep(0, 0.5, todK)) * (1 - sstep(0.5, 0.8, todK)) * (1 - r);   // (by todK: stronger in the low sun, gone into the night)
     asU.uAsS.value.set(sunOff[0], sunOff[1], sunOff[2]).normalize(); asU.uAsC.value.copy(sun.color).multiplyScalar(k);
-    // the wet patches by the road's water as it is (Race water, smooth; wetW: in steps): the whole road wet at 0.3, as dark as before from 0.5
+    // the wet patches by the road's water as it is (Race water, smooth; wetW: in steps): the whole road wet at 0.3, as dark as before from 0.5; not a changing day (wst.med): the whole road at once, as dark as it is wet
     const R = curRace, w = wetW > 0 ? clamp(R && R.water != null ? R.water : wetW, 0, 1) : 0;
+    if (!(R && R.wst && R.wst.med)) { asU.uAsW.value = 1.06; asU.uAsD.value = 0.36 * clamp(wetW, 0, 1); asU.uAsR.value = 0; return; }
     asU.uAsW.value = -0.06 + 1.12 * sstep(0, 0.3, w); asU.uAsD.value = w > 0 ? 0.36 * (0.6 + 0.4 * sstep(0, 0.5, w)) : 0; asU.uAsR.value = 0.3 * (1 - sstep(0.3, 0.6, w));
     if (w > 0 && scene.fog) asU.uAsK.value.copy(scene.fog.color).multiplyScalar(0.9);
   }
@@ -5517,7 +5518,7 @@ const Render = (function () {
     { const D = world && world.dyn; if (D && D.vrFin) D.vrFin.visible = !race.pol; if (D && D.vrHide) { D.vrHide.grp.visible = !!race.pol; hideDoor(D.vrHide, 0); D.vrHide.t = 0; } }   // (Vršič: the race's finish, or the building the run from the police ends in, its door up)
     particles.clear(); sparkP.clear(); skids.clear(); skids.log = null; setOldMarks(null); if (sandRuts) sandRuts.clear(); cam.init = false;   // (a time trial's old runs: the game puts them back, setOldMarks)
     if (crackWarm) { crackWarm.userData.drawn = false; scene.add(crackWarm); }   // (drawn once, then taken out: frame)
-    if (race.wst && race.wst.plan) { dryLine(race, true); puddles(race, true); precompile(); }   // (a changing day: the dry line and the puddles made now, hidden, their shaders compiled at the start, not as the rain comes)
+    if (race.wst && race.wst.med) { dryLine(race, true); puddles(race, true); precompile(); }   // (a changing day: the dry line and the puddles made now, hidden, their shaders compiled at the start, not as the rain comes)
   }
   // the run from the police over: the player has driven into the building at the top (pol.goal, the event 'hideout'): a TV camera outside, down
   // the road from its door and over to the road's side, looks at it as the car disappears inside and the roller door comes down (rdDoor); the

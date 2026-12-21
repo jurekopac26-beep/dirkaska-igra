@@ -43,8 +43,8 @@ try {
     ui.before.wing === 'Malo,Srednje*,Veliko' && ui.before.gear === 'Kratke,Srednje*,Dolge' && /Menljivo/.test(ui.before.weather) && ui.after.wing === 'Malo*,Srednje,Veliko' && ui.after.gear === 'Kratke,Srednje,Dolge*'
     && ui.S === '{"rbring":{"wing":0,"gear":2}}' && /Štajerska, Avstrija: malo krila, dolge prestave/.test(ui.toast), JSON.stringify(ui));
 
-  // 2. a race where the rain starts at 20 s (dry, slicks at the start)
-  await page.evaluate(() => { window.__game.wxNext = { rain: 0, wx: { at: 20, dur: 15, to: 1 } }; });
+  // 2. a race where the rain starts at 20 s (dry, slicks at the start); a list: a changing day (wst.med), its look with it
+  await page.evaluate(() => { window.__game.wxNext = { rain: 0, wx: [{ at: 20, dur: 15, to: 1 }] }; });
   await startTrack(page, 'rbring');
   // (six laps, not the track's two: the autopilot comes in for the rain tyres at the end of a lap and may miss the way in at the end of the
   // first, where the whole field comes in too; run 1591 of the pull request 404 found it in the second lap still on slicks. In a race of two

@@ -23,8 +23,9 @@ try {
         const R = { wet: 0, fin: 0, sh: 0, n: new Set(), bad: [] };
         for (let k = 0; k < 600; k++) {
           const p = window.__game.wxPlanOf(L), X = p.wx;
-          if (p.rain === 1) { R.wet++; if (Array.isArray(X) || X.to !== 0) R.bad.push('wet'); continue; }
-          if (!Array.isArray(X)) { R.fin++; if (X.to !== 1) R.bad.push('fin'); continue; }
+          if (!Array.isArray(X)) { R.bad.push('list'); continue; }
+          if (p.rain === 1) { R.wet++; if (X.length !== 1 || X[0].to !== 0) R.bad.push('wet'); continue; }
+          if (X.length === 1) { R.fin++; if (X[0].to !== 1) R.bad.push('fin'); continue; }
           R.sh++; R.n.add(X.length);
           let last = 0; for (let i = 0; i < X.length; i++) { const q = X[i];
             if (i % 4 === 3) { if (q.at !== 0 || q.to !== 0) R.bad.push('end'); continue; }
@@ -40,6 +41,16 @@ try {
   T.check('the plan: wet at the start ~15 %, showers ~60 % where the race is long enough (at most 1, 2, 3 by its length), in time order, none overlapping',
     ['normal', 'long', 'endurance'].every(L => P[L].wet > 0.1 && P[L].wet < 0.2 && P[L].bad.length === 0 && P[L].n.every(x => x % 4 === 0 && x <= 4 * MAX[L]) && (P[L].sh === 0 || (P[L].sh > 0.5 && P[L].sh < 0.7)))
     && P.endurance.sh > 0.5, JSON.stringify(P));
+
+  // 1b. a changing day only on its six tracks (the user, 16. 12. 2026): a plan (a list) there, elsewhere one change as before (one point),
+  // and at any other choice (random too) none
+  const M = await page.evaluate(() => { const g = window.__game, w0 = g.S.weather, out = { plan: [], one: 0, odd: [], rnd: 0 };
+    try { for (const d of Core.TRACKS) {
+      g.S.weather = 'change'; const x = g.weatherOf(d).wx;
+      if (Array.isArray(x)) out.plan.push(d.id); else if (x && x.at > 0) out.one++; else if (!d.timeTrial) out.odd.push(d.id);
+      for (const w of ['random', 'dry', 'rain']) { g.S.weather = w; if (g.weatherOf(d).wx) out.rnd++; } } } finally { g.S.weather = w0; }
+    return out; });
+  T.check('a changing day (a plan) only on the six tracks, one change elsewhere, none at another choice', M.plan.every(i => ['caracoles', 'hakone', 'livorno', 'nring', 'pikes', 'tatev'].includes(i)) && ['caracoles', 'hakone', 'livorno', 'nring', 'tatev'].every(i => M.plan.includes(i)) && M.one > 0 && M.odd.length === 0 && M.rnd === 0, JSON.stringify(M));
 
   // 2. a race with a shower from 5 s: the replay so far at 2 s dry, at 30 s wet; its end gives the race its weather back
   await page.evaluate(() => { window.__game.wxNext = { rain: 0, wx: [{ at: 5, dur: 10, to: 0.6 }, { at: 40, dur: 10, to: 0 }] }; });

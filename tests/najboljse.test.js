@@ -75,7 +75,7 @@ const near = (a, b, e) => Number.isFinite(a) && Number.isFinite(b) && Math.abs(a
 
   // 1. the rules of a valid run: the tool's (RULES), the same numbers
   const diff = Object.keys(NB.RULES).filter(k => NB.RULES[k] !== V.RULES[k]);
-  check('pravila veljavne vožnje so pravila orodja (tools/voznja.mjs RULES)', !diff.length && Object.keys(NB.RULES).length === 10, diff.join(', '));
+  check('pravila veljavne vožnje so pravila orodja (tools/voznja.mjs RULES)', !diff.length && Object.keys(NB.RULES).length === 11, diff.join(', '));
   // the time trials of the real tracks are all open roads (a lap of a circuit is not a run the game keeps)
   const hasTT = (d) => !!(d.timeTrial || (d.modes && d.modes.indexOf('tt') >= 0));
   const ttDefs = C.TRACKS.filter(d => !d.test && !d.pending && hasTT(d)), krozne = ttDefs.filter(d => !new C.Track(d).open).map(d => d.id);
@@ -141,8 +141,10 @@ const near = (a, b, e) => Number.isFinite(a) && Number.isFinite(b) && Math.abs(a
     [vr({}), 'suho'], [vr({ rain: 0.6 }), 'mokro'], [vr({ wx: 'dez' }), 'mokro'], [vr({ season: 'winter' }), 'suho·zima'], [vr({ rain: 1, season: 'winter' }), 'mokro·zima'],
     [vr({ wxs: { r0: 0, r1: 1, at: 150, dur: 10 } }), 'suho'],              // (the rain only after the run)
     [vr({ wxs: { r0: 0, r1: 1, at: 50, dur: 10 } }), null],                 // (the rain in the run)
-    [vr({ wxs: { r0: 0, r1: 1, at: -30, dur: 10 } }, 10, 100), null],       // (the road getting wet: till 130 s after the rain's full)
-    [vr({ wxs: { r0: 0, r1: 1, at: -30, dur: 10 } }, 115, 200), 'mokro'],   // (from 130 s after the rain's full: wet)
+    [vr({ wxs: { r0: 0, r1: 1, at: -30, dur: 10 } }, 10, 100), null],       // (the road getting wet: till 40 s after the rain's full)
+    [vr({ wxs: { r0: 0, r1: 1, at: -30, dur: 10 } }, 25, 100), 'mokro'],    // (from 40 s after the rain's full: wet)
+    [vr({ wxp: [{ r0: 0, r1: 1, at: -30, dur: 10 }] }, 25, 100), null],     // (a changing day, wxp: the road wet more slowly, till 130 s)
+    [vr({ wxp: [{ r0: 0, r1: 1, at: -30, dur: 10 }] }, 115, 200), 'mokro'],
     [vr({ wxp: [{ r0: 0, r1: 0.6, at: -400, dur: 10 }, { r0: 0.6, r1: 0, at: 50, dur: 10 }] }), null],   // (a plan of more points: a later change in the run)
     [vr({ wxs: { r0: 1, r1: 0, at: -300, dur: 10 } }), 'suho'],             // (dried: 240 s per unit of rain gone)
     [vr({ wxs: { r0: 1, r1: 0, at: -200, dur: 10 } }), null],

@@ -62,15 +62,14 @@ const f3 = (x) => (Number.isFinite(x) ? x.toFixed(3) : String(x));
     `grip ${f3(P.wet)} vs ${f3(P2.wet)}, lap ${f3(P.lapTimes[0])} vs ${f3(P2.lapTimes[0])}, wear ${f3(P.ty.wear)}`);
 }
 
-// 4. a changing weather: the rain starts at 30 s (from none to full in 20 s), the road wet in about two minutes (docs/vreme-med-dirko.md);
-// later it stops and the road dries, the racing line first
+// 4. a changing weather: the rain starts at 30 s (from none to full in 20 s); later it stops and the road dries, the racing line first
 {
   Math.random = seeded(12);
   const T = track('grom'), r = new C.Race(T, { numAI: 0, playerGrid: 1, laps: 30, playerModel: C.MODELS[4], phys: 'cs', seed: 3, tyres: true, weather: { at: 30, dur: 20, to: 1 } });
   r.start(); const P = r.player, W = r.wst, log = {}; let t = 0, evs = [];
   const at = (s) => { while (t < s) { C.aiControl(P, r, DT); r.step(DT); t += DT; if (W.ev !== evs.length) evs.push(W.evK); } return { rain: r.rain, water: r.water, line: r.lineWater }; };
-  log.a = at(29); log.b = at(70); log.c = at(240);
-  check('changing weather: dry until the rain starts, then wet in about two minutes ("rain" event)', log.a.rain === 0 && log.a.water === 0 && log.b.rain > 0.5 && log.b.water > 0.1 && log.b.water < 0.9 && log.c.water === 1 && evs.join() === 'rain',
+  log.a = at(29); log.b = at(45); log.c = at(120);
+  check('changing weather: dry until the rain starts, then wet in about a minute ("rain" event)', log.a.rain === 0 && log.a.water === 0 && log.b.rain > 0.5 && log.b.water > 0.1 && log.b.water < 0.9 && log.c.water === 1 && evs.join() === 'rain',
     JSON.stringify(log) + ' ' + evs.join());
   Math.random = seeded(13);
   const r2 = new C.Race(T, { numAI: 0, playerGrid: 1, laps: 30, playerModel: C.MODELS[4], phys: 'cs', seed: 3, rain: 1, weather: { at: 10, dur: 10, to: 0 } });
@@ -96,7 +95,7 @@ const f3 = (x) => (Number.isFinite(x) ? x.toFixed(3) : String(x));
     W.plan.length === 2 && n0 && n0.wet && n0.t === 20 && a.rain === 0.6 && a.water > 0.15 && a.k === 0 && n1 && !n1.wet && n1.t === 180 && b.rain === 0 && b.k === 1 && b.water === 0 && evs.join() === 'rain,dry',
     JSON.stringify({ n0, a, n1, b, evs }));
   const r1 = new C.Race(T, { numAI: 0, playerGrid: 1, laps: 30, playerModel: C.MODELS[4], phys: 'cs', seed: 3, weather: { at: 30, dur: 20, to: 1 } });
-  check('a single point: a plan of one, as before', r1.wst.plan.length === 1 && r1.wst.wx === r1.wst.plan[0] && r1.wst.wx.r0 === 0 && r1.wst.wx.r1 === 1, JSON.stringify(r1.wst.plan));
+  check('a single point (the tracks without a changing day): a plan of one, as before; a list: a changing day (wst.med)', !r1.wst.med && W.med && r1.wst.plan.length === 1 && r1.wst.wx === r1.wst.plan[0] && r1.wst.wx.r0 === 0 && r1.wst.wx.r1 === 1, JSON.stringify(r1.wst.plan));
   // a shower: drizzle, the rain strengthens, it eases, dry (each turn once: rain, heavy, ease, dry)
   const r2 = new C.Race(T, { numAI: 0, playerGrid: 1, laps: 30, playerModel: C.MODELS[4], phys: 'cs', seed: 3, tyres: true, weather: [{ at: 10, dur: 20, to: 0.3 }, { at: 60, dur: 20, to: 1 }, { at: 150, dur: 20, to: 0.25 }, { at: 0, dur: 20, to: 0 }] });
   r2.start(); const W2 = r2.wst, e2 = []; let t2 = 0;
@@ -104,6 +103,10 @@ const f3 = (x) => (Number.isFinite(x) ? x.toFixed(3) : String(x));
   check('a shower: the rain strengthens and eases once each (rain, heavy, ease, dry)', e2.join() === 'rain,heavy,ease,dry' && r2.rain === 0, e2.join());
   // the AI's profile (Race._prof) at most every 2 s while the water rises (PROF_DT); the plan's end of the rain (Race._wxDryIn: the AI on
   // slicks stays out when it is under a minute away)
+  // the road wet: a single point as before, in about a minute; a list (a changing day, docs/vreme-med-dirko.md) in about two
+  const wt = [{ at: 5, dur: 10, to: 1 }, [{ at: 5, dur: 10, to: 1 }]].map(X => { const q = new C.Race(T, { numAI: 0, playerGrid: 1, laps: 30, playerModel: C.MODELS[4], phys: 'cs', seed: 3, weather: X }); q.start();
+    let s = 0; while (q.water < 1 && s < 300) { C.aiControl(q.player, q, DT); q.step(DT); s += DT; } return Math.round(s); });
+  check('the road wet in about a minute from a single point, in about two from a list', wt[0] > 30 && wt[0] < 75 && wt[1] > 100 && wt[1] < 170, wt.join(' / ') + ' s');
   const r3 = new C.Race(T, { numAI: 0, playerGrid: 1, laps: 30, playerModel: C.MODELS[4], phys: 'cs', seed: 3, weather: [{ at: 5, dur: 10, to: 1 }, { at: 60, dur: 20, to: 0 }] });
   r3.start(); let np = 0, t3 = 0, dIn = []; const op = r3._prof.bind(r3); r3._prof = () => { np++; return op(); };
   while (t3 < 90) { C.aiControl(r3.player, r3, DT); r3.step(DT); t3 += DT; if (Math.abs(r3.time - 30) < DT / 2 || Math.abs(r3.time - 70) < DT / 2) dIn.push(Math.round(r3._wxDryIn())); }
