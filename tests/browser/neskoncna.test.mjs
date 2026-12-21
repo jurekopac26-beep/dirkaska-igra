@@ -32,7 +32,8 @@ try {
   // race, so the camera stood on the grid while the car drove off: the user's report of 10. 11. 2026, »the intro stays, the game never starts«)
   for (const how of ['quick', 'menu']) {
     const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html' + (how === 'quick' ? '?proga=bathurst&nacin=neskoncno' : ''), { difficulty: 1 }, { width: 360, height: 800 }, { menu: true, touch: true, startCam: true });
-    if (how === 'menu') for (const act of ['single', 'mode:endless', 'race-single']) { await page.click(`[data-act="${act}"] >> visible=true`, { timeout: 60000 }); await page.waitForTimeout(400); }
+    if (how === 'menu') for (const act of ['nu', 'modes', 'mode:endless', 'race-single'])   // (the modes behind NEUPORABNO since 14. 12. 2026)
+      { await page.click(`[data-act="${act}"] >> visible=true`, { timeout: 60000 }); await page.waitForTimeout(400); }
     // (the time driven counts from the line on: the flying start's run up to it first)
     const at = (sec) => page.waitForFunction((sec) => { const r = window.__game.race; return !!(r && r.en && (r.en.time > sec || r.en.over)); }, sec, { timeout: 240000 });
     const look = () => page.evaluate(() => {
