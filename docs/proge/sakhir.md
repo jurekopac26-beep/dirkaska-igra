@@ -13,3 +13,30 @@ Dirkališče v puščavi na jugu otoka Bahrajn pri Sakhirju, v pravi postavitvi 
 - **Približki:** vogali v vozliščih OSM so zaobljeni (Gauss 5 m); v 10. ovinku ima OSM okoli temena le nekaj vozlišč, zato bi bil na naši črti ožji (polmer ~10 m) od lasnice 1. ovinka, ki je v resnici najpočasnejši ovinek kroga: njegova ukrivljenost je zglajena (Gauss 12 m, skupni zavoj in oba konca ostaneta, črta se premakne največ 3,7 m: `smooth_bend` v `tools/sakhir/build.py`, kot pri Tuzli), polmer na sredini ceste je ~15 m. Ciljna ravnina je poravnana, strmine so omejene na 4,5 % (naša zglajena cesta 4,7 %); višine so iz satelitskega modela, od katerega sta odšteti višina krošenj in stavb (±1 m), grbine ograj, tribun in nasipov ob cesti so odstranjene; višine stavb so ocenjene, kjer jih OSM nima; mlada drevesa in grmi so po rabi tal, palme po OSM. Naše izletne cone so ponekod širše od pravih: tri stavbe iz OSM, ki bi stale v njih, so izpuščene. Zavitost na naši zglajeni črti je ~264 °/km.
 - **Viri:** © OpenStreetMap (ODbL 1.0), Copernicus DEM GLO-30, ESA WorldCover 2021, višina krošenj Meta in WRI (glej »Zasluge« v `README.md`). Orodji: `tools/proga-podatki.py` (nastavitve `tools/sakhir/config.json`) in `tools/sakhir/build.py`.
 - **Test:** `tests/sakhir.test.js` (ime, dolžina, smer in zavitost, ovinki po vrsti in smeri, lasnica 1. ovinka najožja, zglajeni 10. ovinek, višine in strmine, ravna ciljna ravnina, boksi, izletne cone, tribune, stavba boksov in stolp, stavbe, servisne ceste in steza za pospeševanje, stebri reflektorjev, palme, ribniki, imena, dirka v suhem in v dežju).
+
+## Raziskava kraja (dodelava 2, 9. 12. 2026)
+
+- Vir: OpenStreetMap, API 0.6, izsek okoli proge, prenesen 9. 12. 2026 (ODbL; zasluge v `README.md`). Overpass in Nominatim nista bila dosegljiva, zato samo neposredni izsek.
+- Do 60 m od proge (s = metri za startno črto): glavna tribuna s 225–280 (desno), vrste palm in zelenice s 600–720 in 800–1020, tribuna prvega ovinka s 735–820 (levo), tribuni na klancu s 1135–1196, ribnik s 1566 (desno, T5), pesek in prod ob esih s 1706–1796, pesek s 2811, ribnik s 4022 (desno, T13), helikopterski pristajalni ploščadi s 3556–3582 (desno, T12), tribune zadnjih ovinkov s 4907–5107, 126 svetilnih drogov.
+- Višine (Copernicus DEM GLO-30): najnižje ~0 m pri s 180, najvišje 15,5 m nad ciljem pri T4 (s ~1330), dolina T8 0,9 m, T13 14,6 m; cilj ~7,8 m n. m.
+- Komentator: vsaka od 16 zanimivosti ima zdaj 3–4 vrstice s tem, kar je ob njej res (strani preverjene po OSM), in lasten pozdrav za en krog (`comm.introOne`). Imen tribun, prireditev in podjetij (npr. umetnina z imenom podjetja pri s 940) ne omenjamo.
+- Tla in nočna svetloba (odločitev 9. 12., možnost 2): zlat pesek z izrazitejšimi valovi vetra, temnejši grušč v lisah; ponoči topla, mehka svetloba s 126 stebrov iz OSM (splošnih 9 m drogov igre tu ni). Lege stebrov so po OSM; odtenek peska in barva luči sta oceni (javni viri dajo le razred tal »golo«, ESA WorldCover).
+
+## Dan dirke (9. 12. 2026, P988; možnost C v #1625, odločitev 17.45)
+
+- Prostih (licenciranih) fotografij dneva dirke na Wikimedia Commons ni, zato samo opis po virih: formula1.com, »Hidden heroes: the marshals who make Bahrain happen« (prostovoljni redarji v oranžnem, 1155 v letu 2015); gdnonline (zdravniška ekipa 90 ljudi, 7 reševalnih vozil, 2 helikopterja); fia.com 2023 in gdnonline 2019 (150 gasilcev, 100 redarjev za odvoz).
+- V igri (`js/world-sakhir-dan.js`, lasten graditelj): na vsaki redarski postaji 3 redarji v oranžnem in 2 gasilna aparata, ob njej bel šotor za senco; za velikimi ovinki rdeči gasilski pick-upi, na prvem in zadnjem gasilsko vozilo; bela reševalna vozila z rdečim pasom pri T1, T4 in T10 z rdeče-belimi vodnimi ovirami in stožci; zdravniški helikopter na ploščadi desno pri T12 (lega po OSM, s 3556–3582); za 1. ovinkom 5 belih šotorov s po 4 ljudmi (možnost C).
+- Brez napisov, znakov in imen; gledalcev samo pri šotorih za T1; vse je negibno in brez trkov (za ograjo). Obremenitev: klicev risanja enako, +1–4 tisoč oglišč.
+
+## Raziskava kraja (dodelava, 28. 11. in 2. 12. 2026)
+
+Odločitve O-28-6, O-28-7 in O-1-14/3; merilo v `docs/dodelava-prog.md`. Samo dejstva iz OSM in javnih višinskih modelov ter rabe tal (CLAUDE.md, Pravna varnost).
+
+- **Lega:** puščava v južnem delu otoka Bahrajn pri Sakhirju, jugozahodno od Maname (OSM). Cilj na 7,8 m nad morjem, krog med 8 in 23 m (Copernicus DEM GLO-30, `SK_H`).
+- **Relief:** nizka, valovita planota; v igri nizki grebeni na obzorju (`def.far`, DEM) in kotanja s klancema 4. in 13. ovinka (DEM).
+- **Tla:** odprta puščava, pesek in kamenje (ESA WorldCover 2021: razred golih tal, razred 2 v `lc`); zelene trate samo ob tribunah, stavbah in ribnikih (WorldCover, OSM).
+- **Vreme:** `rainP` 0,05 in brez snega (že na `main`, nespremenjeno).
+- **Rastje:** zunaj zasajenih površin golo (WorldCover); palme in mlada drevesa samo ob cestah, parkiriščih in stavbah (OSM `natural=tree`, višina krošenj Meta in WRI). V igri že tako (`skTreeGeo`, `def.sk.trees`).
+- **Gradnja ob cesti (do 60 m, OSM):** glavna tribuna s šotorskimi strehami ob ciljni ravnini (34 m), tribuna pri 1. ovinku (36 m), stavba boksov, steza za pospeševanje ob zadnji ravnini za 10. ovinkom (~30 m), trije ribniki na notranji strani (52–65 m od ceste pri 4., 11. in 12. ovinku), 126 stebrov reflektorjev okoli proge. Okrogli stolp za 1. ovinkom je ~92 m od ceste, zunaj pasu zanimivosti.
+- **Še odprto (vrzel iz `docs/dodelava-prog.md`):** svetloba pod reflektorji (`look`, senčilniki: grafika, ne ta tema); prelet (`def.fly` samo za odprte ceste); svoj veter v `sfx`; stranske ceste v PR #1135 (partyslo).
+- **Viri:** OSM (ODbL), Copernicus DEM GLO-30, ESA WorldCover 2021, Meta in WRI (glej zgoraj in »Zasluge« v `README.md`).
