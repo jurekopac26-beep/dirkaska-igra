@@ -4,12 +4,15 @@
 // conflict (the same line of a .md changed on both sides). The tool resolves the mechanical ones (the page by node tools/stamp.js --merge,
 // the rest by itself) and leaves only the real conflict (exit 1); without it the merge is committed (exit 0) and no page carries a stamp.
 // Also: a real conflict in a page (left marked, without stamps, exit 1), a merge without conflicts that brings a stamp (taken off into
-// the merge commit), a link to a deleted file (printed), a fast-forward, an up-to-date branch and uncommitted changes (exit 2).
+// the merge commit), a link to a deleted file (printed), a fast-forward, an up-to-date branch and uncommitted changes (exit 2). The
+// generated files: js/lang.js merged pair by pair (the same key changed differently stays a conflict), README »Zasluge« made again from
+// docs/zasluge after the merge, and an older branch's README »Zasluge« line moved into docs/zasluge.
 'use strict';
 const { spawnSync } = require('child_process');
 const fs = require('fs'), os = require('os'), path = require('path'), assert = require('assert');
 
 const TOOL = path.join(__dirname, '..', 'tools', 'spoji-main.mjs'), STAMP = path.join(__dirname, '..', 'tools', 'stamp.js');
+const ZAS = path.join(__dirname, '..', 'tools', 'zasluge.mjs');
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'spoji-main-'));
 const env = { ...process.env, GIT_CONFIG_NOSYSTEM: '1', GIT_AUTHOR_NAME: 'T', GIT_AUTHOR_EMAIL: 't@t', GIT_COMMITTER_NAME: 'T', GIT_COMMITTER_EMAIL: 't@t' };
 const git = (...a) => {
@@ -144,6 +147,74 @@ try {
   assert.deepStrictEqual(stamps(), []);
   git('merge', '--abort');
 
+  // 4d. js/lang.js: both sides changed the same dictionary line (a pair each): both pairs kept; the same key changed differently: a conflict
+  git('checkout', '-q', '-b', 'l0', 'main');
+  write('js/lang.js', "var T = {\n  'a': 'A', 'b': 'B',\n};\n");
+  commit('l0', '--strip');
+  git('checkout', '-q', '-b', 'l1', 'l0');
+  write('js/lang.js', "var T = {\n  'a': 'A', 'b': 'B', 'c': 'C',\n};\n");
+  commit('l1', '--strip');
+  git('checkout', '-q', '-b', 'l2', 'l0');
+  write('js/lang.js', "var T = {\n  'a': 'A', 'd': 'D', 'b': 'B',\n};\n");
+  commit('l2', '--strip');
+  git('checkout', '-q', 'l1');
+  r = tool('l2');
+  assert.strictEqual(r.status, 0, r.stdout + r.stderr);
+  assert.strictEqual(read('js/lang.js'), "var T = {\n  'a': 'A', 'd': 'D', 'b': 'B', 'c': 'C',\n};\n");
+  git('checkout', '-q', '-b', 'l3', 'l0');
+  write('js/lang.js', "var T = {\n  'a': 'A1', 'b': 'B',\n};\n");
+  commit('l3', '--strip');
+  git('checkout', '-q', '-b', 'l4', 'l0');
+  write('js/lang.js', "var T = {\n  'a': 'A2', 'b': 'B',\n};\n");
+  commit('l4', '--strip');
+  r = tool('l3');
+  assert.strictEqual(r.status, 1, r.stdout + r.stderr);
+  assert.deepStrictEqual(conflicted(), ['js/lang.js']);
+  assert.match(r.stdout, /isti ključ spremenjen na obeh straneh/);
+  git('merge', '--abort');
+
+  // 4e. README »Zasluge« made from docs/zasluge: both sides add a file of their own (and one changes the text above): merged, made again
+  const zas = (check) => spawnSync(process.execPath, ['--input-type=module', '-e',
+    `import { run } from ${JSON.stringify(require('url').pathToFileURL(ZAS).href)}; const r = run(${JSON.stringify(dir)}, ${!!check}); process.exit(r.ok ? 0 : 1);`], { encoding: 'utf8' });
+  git('checkout', '-q', '-b', 'z0', 'main');
+  write('README.md', '# Igra\n\nbesedilo\n\n## Zasluge\n');
+  write('docs/zasluge/splosno.md', '- a\n');
+  write('docs/zasluge/x.md', '- b\n');
+  assert.strictEqual(zas().status, 0);
+  commit('z0', '--strip');
+  git('checkout', '-q', '-b', 'z1', 'z0');
+  write('docs/zasluge/p1.md', '- p1\n');
+  write('README.md', read('README.md').replace('besedilo', 'besedilo 1'));
+  zas(); commit('z1', '--strip');
+  git('checkout', '-q', '-b', 'z2', 'z0');
+  write('docs/zasluge/p2.md', '- p2\n');
+  zas(); commit('z2', '--strip');
+  git('checkout', '-q', 'z1');
+  r = tool('z2');
+  assert.strictEqual(r.status, 0, r.stdout + r.stderr);
+  assert.strictEqual(git('status', '--porcelain'), '');
+  assert.match(read('README.md'), /^# Igra\n\nbesedilo 1\n\n## Zasluge\n\n[^\n]*\n\n- a\n- p1\n- p2\n- b\n$/);
+  assert.strictEqual(zas(true).status, 0, 'README »Zasluge« enak docs/zasluge');
+
+  // 4f. a branch from before docs/zasluge (its credit a line of README »Zasluge«) merges main that has it: the line moves to docs/zasluge
+  git('checkout', '-q', '-b', 'o0', 'main');
+  write('README.md', '# Igra\n\n## Zasluge\n\n- a\n- b\n');
+  commit('o0', '--strip');
+  git('checkout', '-q', '-b', 'onov', 'o0');
+  write('docs/zasluge/splosno.md', '- a\n- b\n');
+  zas(); commit('onov', '--strip');
+  git('checkout', '-q', '-b', 'ostar', 'o0');
+  write('js/tracks/t1.js', 'var T1 = 1;\n');
+  write('README.md', read('README.md') + '- c (js/tracks/t1.js)\n');
+  commit('ostar', '--strip');
+  r = tool('onov');
+  assert.strictEqual(r.status, 0, r.stdout + r.stderr);
+  assert.strictEqual(git('status', '--porcelain'), '');
+  assert.strictEqual(read('docs/zasluge/t1.md'), '- c (js/tracks/t1.js)\n');
+  assert.match(r.stdout, /znova ustvarjeno: docs\/zasluge\/t1\.md/);
+  assert.match(read('README.md'), /\n- a\n- b\n- c \(js\/tracks\/t1\.js\)\n$/);
+  assert.strictEqual(zas(true).status, 0);
+
   // 5. a fast-forward: main's commits stay as they are
   git('checkout', '-q', 'ff');
   r = tool('main');
@@ -155,7 +226,7 @@ try {
   r = tool('main');
   assert.strictEqual(r.status, 2, r.stdout + r.stderr);
   assert.match(r.stderr, /neshranjene spremembe/);
-  console.log('OK: spoji-main reši spore v straneh (stamp.js --merge), dodanih vrsticah in seznamih testov, odstrani žige starejše veje, pravi spor pusti');
+  console.log('OK: spoji-main reši spore v straneh (stamp.js --merge), dodanih vrsticah in seznamih testov, odstrani žige starejše veje, spoji js/lang.js po parih, znova sestavi »Zasluge«, pravi spor pusti');
 } finally {
   fs.rmSync(dir, { recursive: true, force: true });
 }

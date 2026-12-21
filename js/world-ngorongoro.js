@@ -162,25 +162,60 @@
     const g = new THREE.BufferGeometry(), nv = P0.length / 3;
     g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P0), 3)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(C), 3));
     g.setAttribute('aHz', new THREE.BufferAttribute(new Float32Array(nv).fill(0.5), 1)); g.setIndex(I); g.computeVertexNormals();
+    // drawn by sectors (O-3-14, the phones): the triangles sorted into NG_FS sectors of azimuth round the road's middle, the index twice over so
+    // that any run of sectors (round past the west too) is one range; ngFarUpdate boxes each sector's vertices where they are drawn and
+    // ngFarCull draws only the run of sectors the camera's frustum touches (the same picture, one call, about half the vertices)
+    let mx = 0, mz = 0; for (let q = 0; q < T.N; q++) { mx += T.px[q]; mz += T.pz[q]; } mx /= T.N; mz /= T.N;
+    const S = NG_FS, nt = I.length / 3, ts = new Uint8Array(nt), so = new Uint32Array(S + 1);
+    for (let t = 0; t < nt; t++) { let x = 0, z = 0; for (let e = 0; e < 3; e++) { const v = I[3 * t + e]; x += P0[3 * v]; z += P0[3 * v + 2]; }
+      const s = Math.min(S - 1, Math.floor((Math.atan2(z / 3 - mz, x / 3 - mx) + PI) / TAU * S)); ts[t] = s; so[s + 1]++; }
+    for (let s = 0; s < S; s++) so[s + 1] += so[s];   // (so[s]: the sector's first triangle; so[S] = all of them)
+    const I2 = nv < 65536 ? new Uint16Array(6 * nt) : new Uint32Array(6 * nt), at = so.slice(0, S);
+    for (let t = 0; t < nt; t++) { const o = 3 * at[ts[t]]++; I2[o] = I[3 * t]; I2[o + 1] = I[3 * t + 1]; I2[o + 2] = I[3 * t + 2]; }
+    I2.copyWithin(3 * nt, 0, 3 * nt); g.setIndex(new THREE.BufferAttribute(I2, 1)); g.setDrawRange(0, 3 * nt);
+    const SV = [], SO = new Uint32Array(S + 1), seen = new Int16Array(nv).fill(-1);   // (each sector's vertices, once each)
+    for (let s = 0; s < S; s++) { for (let k = 3 * so[s]; k < 3 * so[s + 1]; k++) { const v = I2[k]; if (seen[v] !== s) { seen[v] = s; SV.push(v); } } SO[s + 1] = SV.length; }
     const U = { uHz: { value: new THREE.Color(0xc8d6e2) } }, mt = new THREE.MeshLambertMaterial({ vertexColors: true, fog: false });
     mt.onBeforeCompile = (sh) => { sh.uniforms.uHz = U.uHz;
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aHz;\nvarying float vHz;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvHz = aHz;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uHz;\nvarying float vHz;').replace('#include <dithering_fragment>', '#include <dithering_fragment>\ngl_FragColor.rgb = mix( gl_FragColor.rgb, uHz, vHz );'); };
     mt.customProgramCacheKey = () => 'irFar';   // (the same program as irFar's)
     const mesh = new THREE.Mesh(g, mt); mesh.frustumCulled = false; mesh.renderOrder = -50; mesh.matrixAutoUpdate = false; mesh.name = 'ngFar';
-    mesh.onBeforeRender = (r, sc) => { if (sc && sc.fog) U.uHz.value.copy(sc.fog.color); };
-    return { mesh, P0: Float32Array.from(P0), rim: Float32Array.from(RIM), cx: 1e9, cy: 0, cz: 0, cf: 0, herds: nHerd, specks: nSpeck };
+    const out = { mesh, P0: Float32Array.from(P0), rim: Float32Array.from(RIM), cx: 1e9, cy: 0, cz: 0, cf: 0, herds: nHerd, specks: nSpeck,
+      S, nt, so, sv: Uint32Array.from(SV), svo: SO, bx: new Float32Array(6 * S), vis: new Uint8Array(S), full: true };
+    mesh.onBeforeRender = (r, sc, cam) => { if (sc && sc.fog) U.uHz.value.copy(sc.fog.color); ngFarCull(out, cam); };
+    return out;
+  }
+  const NG_FS = 36, NG_M4 = new THREE.Matrix4(), NG_FR = new THREE.Frustum(), NG_BX = new THREE.Box3();
+  function ngFarCull(F, cam) {   // the run of sectors the camera sees (the largest run of hidden ones left out, round past the end); none: nothing
+    const g = F.mesh.geometry, S = F.S, B = F.bx, vis = F.vis;
+    if (F.full || !cam || !cam.projectionMatrix) { g.setDrawRange(0, 3 * F.nt); return; }
+    NG_FR.setFromProjectionMatrix(NG_M4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse).multiply(F.mesh.matrixWorld));
+    let n = 0;
+    for (let s = 0; s < S; s++) { const o = 6 * s; NG_BX.min.set(B[o] - 2, B[o + 1] - 2, B[o + 2] - 2); NG_BX.max.set(B[o + 3] + 2, B[o + 4] + 2, B[o + 5] + 2);
+      vis[s] = B[o] <= B[o + 3] && NG_FR.intersectsBox(NG_BX) ? 1 : 0; n += vis[s]; }
+    if (n === S) { g.setDrawRange(0, 3 * F.nt); return; }
+    if (!n) { g.setDrawRange(0, 0); return; }
+    let best = 0, end = 0;
+    for (let k = 0, run = 0; k < 2 * S; k++) { if (vis[k % S]) run = 0; else if (++run > best) { best = run; end = k; } }
+    const s0 = (end + 1) % S, s1 = s0 + S - best, t0 = F.so[s0], t1 = s1 <= S ? F.so[s1] : F.nt + F.so[s1 - S];
+    g.setDrawRange(3 * t0, 3 * (t1 - t0));
   }
   function ngFarUpdate(F, cam) {   // as irFarUpdate: each node drawn just inside the camera's far end, in its direction; the haze lighter (the floor 2-3 km off a
     F.mesh.visible = true;          // fifth in it, the far rim 15-20 km off about half); no camera: back to the nodes' own places (the world test's pose)
     const g = F.mesh.geometry, pa = g.attributes.position, ha = g.attributes.aHz;
-    if (!cam) { if (F.cx !== 1e9) { pa.array.set(F.P0); ha.array.fill(0.5); pa.needsUpdate = ha.needsUpdate = true; F.cx = 1e9; } return; }
-    const c = cam.position; if (Math.abs(c.x - F.cx) + Math.abs(c.y - F.cy) + Math.abs(c.z - F.cz) < 0.5 && cam.far === F.cf) return;
+    if (!cam) { F.full = true; if (F.cx !== 1e9) { pa.array.set(F.P0); ha.array.fill(0.5); pa.needsUpdate = ha.needsUpdate = true; F.cx = 1e9; } return; }
+    F.full = false; const c = cam.position; if (Math.abs(c.x - F.cx) + Math.abs(c.y - F.cy) + Math.abs(c.z - F.cz) < 0.5 && cam.far === F.cf) return;
     F.cx = c.x; F.cy = c.y; F.cz = c.z; F.cf = cam.far;
     const p = pa.array, hz = ha.array, P0 = F.P0, R0 = cam.far - 70, R1 = cam.far - 6;
     for (let v = 0, k = 0; k < P0.length; v++, k += 3) { const dx = P0[k] - c.x, dy = P0[k + 1] - c.y, dz = P0[k + 2] - c.z, D = Math.max(1, Math.hypot(dx, dy, dz)), r = R0 + (R1 - R0) * (1 - Math.exp(-Math.max(0, D - 400) / 3000)), f = r / D;
       p[k] = c.x + dx * f; p[k + 1] = c.y + dy * f; p[k + 2] = c.z + dz * f; hz[v] = Math.max(F.rim[v], 0.14 + 0.5 * (1 - Math.exp(-Math.max(0, D - 500) / 7000))); }
     pa.needsUpdate = ha.needsUpdate = true;
+    const B = F.bx, sv = F.sv, svo = F.svo;   // (each sector's box where its vertices are drawn now, for ngFarCull)
+    for (let s = 0; s < F.S; s++) { let x0 = 1e9, y0 = 1e9, z0 = 1e9, x1 = -1e9, y1 = -1e9, z1 = -1e9;
+      for (let q = svo[s]; q < svo[s + 1]; q++) { const k = 3 * sv[q], x = p[k], y = p[k + 1], z = p[k + 2];
+        if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (z < z0) z0 = z; if (z > z1) z1 = z; }
+      B[6 * s] = x0; B[6 * s + 1] = y0; B[6 * s + 2] = z0; B[6 * s + 3] = x1; B[6 * s + 4] = y1; B[6 * s + 5] = z1; }
   }
 
   // the road's setts: rough grey-brown blocks (~22 x 15 cm) in courses across the road, a shade each, the edges worn round (lit from one
@@ -916,6 +951,7 @@
             if (srGap(T.px[i] + T.nx[i] * o1, T.pz[i] + T.nz[i] * o1) > 1.2 && srGap(T.px[i] + T.nx[i] * o2, T.pz[i] + T.nz[i] * o2) > 1.2) mkPosts.push([i, side]); }
         }
       }
+      out.barKind = (i, side) => { const nd = need[side > 0 ? 1 : 0]; return nd[i] && (nd[i + 1] || nd[i - 1]) ? 1 : -1; };   // (Render: what stands on the barrier line at sample i: 1 the low dry-stone wall, -1 nothing)
       const kp = ngProps(out, mkPosts, (i, side) => vp[side > 0 ? 1 : 0][i]).spots;
       for (const sp of mkPosts) { if (kp.has(sp)) continue;
         const [i, side] = sp, o = side * ((side > 0 ? T.br[i] : T.bl[i]) + 0.42), p = [T.px[i] + T.nx[i] * o, T.hy[i], T.pz[i] + T.nz[i] * o], g = scen.get(p[0], p[2]);
@@ -943,6 +979,8 @@
       for (const sd of [-1, 1]) { run(sStart - 40, sStart + 30, sd, { rows: 1, dens: 0.4, label: 'NG start' }); run(sFin - 40, sFin + 14, sd, { rows: 1, dens: 0.4, label: 'NG finish' }); }
       T.cpS.forEach((s0) => { const i = T.idx(s0), side = T.br[i] > T.bl[i] ? 1 : -1; run(s0 - 12, s0 + 10, side, { rows: 1, dens: 0.35, label: 'NG cp' }); });
     }
+    // the race day beside the road (js/world-ngorongoro-dan.js: its own builder, behind its flag)
+    const dan = World.ext.ngorongoroDan ? World.ext.ngorongoroDan({ scen, sStart, sFin, CR, crSoft, excl, exclPush, fans, padF, gy: caGround, near: vrNear, safari: ngSafari }) : null;
     for (const e of CR.circ) exclPush(e.x, e.z, e.r);
 
     /* ---- the plants (instanced per 96 m chunk): on the grassy walls tufts of grass near the road, a shrub now and then, euphorbias on the steep
@@ -950,7 +988,7 @@
        by the streams; none on the bare rock ---- */
     const tMatT = ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut);
     const tk = [0, 1, 2, 3, 4].map(k => new IChunks(ngTreeGeo(k), tMatT, 96));
-    let nTrees = 0, nShrubs = 0;
+    let nTrees = 0, nShrubs = 0, nRim = 0;
     {
       const G = P.G, Lt = VRC * VRT, maxT = Math.round(50000 * dens), RT = rng(4841), SP = 4 / Math.sqrt(dens), base = P.D.base;
       grid: for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) {
@@ -959,17 +997,22 @@
         for (let zz = za; zz < za + Lt - 0.01; zz += SP) for (let xx = xa; xx < xa + Lt - 0.01; xx += SP) {
           const x = xx + (RT() - 0.5) * SP * 0.9, z = zz + (RT() - 0.5) * SP * 0.9, r1 = RT(), r2 = RT(), r3 = RT(), r4 = RT();
           const hd = vrDist(x, z); if (hd > LOD.radius(240)) continue;
-          const c = vrLC(x, z), sd = segD(ST, x, z), p = c === 1 ? 0.35 : c === 2 ? 0.26 : c === 0 ? (sd < 8 ? 0.2 : 0.06) : c >= 5 ? 0.12 : c === 3 ? 0.03 : 0.006;
+          // the rim's band (docs/proge/ngorongoro-raziskava.md): under the rim, 2060-2180 m, the misty montane forest the map has as a strip by the
+          // road (Cassipourea, Nuxia, Albizia, crotons), denser and with a thicket under it and along its edges; above and below it the dry wall
+          const c = vrLC(x, z), sd = segD(ST, x, z), y0 = caGround(x, z) + base, rim = y0 > 2060 && y0 < 2180 ? sstep(2060, 2085, y0) * (1 - sstep(2160, 2180, y0)) : 0;   // (soft edges at both ends)
+          const edge = rim && c === 2 ? vrLCf(x, z, 1) : 0;
+          const p = c === 1 ? 0.35 + 0.25 * rim : c === 2 ? 0.26 + 0.16 * rim + 0.3 * edge : c === 0 ? (sd < 8 ? 0.2 : 0.06) : c >= 5 ? 0.12 : c === 3 ? 0.03 : 0.006;
           if (r1 > p) continue;
           const nn = vrNear(x, z); if (nn.i >= 0 && nn.dd < 2.4) continue; if (nn.i >= 0 && nn.dd < 6 && r2 < 0.3) continue;
           if (excluded(x, z) || segD(PA, x, z) < 1.2) continue;
           const sl = caSlope(x, z); if (sl > 1.25 || (sl > 0.7 && r2 < (sl - 0.7) / 0.55)) continue;
           const y = caGround(x, z), low = y + base < 1950;
-          const sp = c === 1 ? (r3 < 0.75 ? 0 : r3 < 0.9 ? 3 : 1) : c === 2 ? (r3 < 0.6 ? 3 : r3 < 0.75 ? 2 : r3 < 0.85 && low ? 1 : 4)
+          const sp = c === 1 ? (rim ? (r3 < 0.66 ? 0 : 3) : r3 < 0.75 ? 0 : r3 < 0.9 ? 3 : 1)
+            : c === 2 ? (edge > 0.05 && r3 < 0.18 + 0.4 * edge ? 0 : rim && r3 < 0.75 ? 3 : r3 < 0.6 ? 3 : r3 < 0.75 ? 2 : r3 < 0.85 && low ? 1 : 4)
             : c === 0 ? (r3 < 0.72 ? 4 : r3 < 0.86 ? 3 : sl > 0.45 ? 2 : low && r3 > 0.97 ? 1 : 4) : (r3 < 0.7 ? 4 : 3);
           if (sp === 4 && hd > LOD.radius(70)) continue;
           let hgt, wid, col;
-          if (sp === 0) { hgt = 8 + r4 * 6; wid = hgt * 0.9; col = [0.95 + r2 * 0.1, 1, 0.95]; }
+          if (sp === 0) { hgt = (c === 2 ? 5 : 8) + r4 * 6; wid = hgt * 0.9; col = rim ? [0.97 + r2 * 0.08, 1, 0.97 + r2 * 0.06] : [0.95 + r2 * 0.1, 1, 0.95]; if (rim) nRim++; }   // (in the mist belt the crowns a touch greyer: the lichens on them)
           else if (sp === 1) { hgt = 5 + r4 * 4; wid = hgt * 1.35; col = [0.94 + r2 * 0.12, 1, 0.94]; }
           else if (sp === 2) { hgt = 3.5 + r4 * 3; wid = hgt * 0.75; col = [0.95 + r2 * 0.1, 1, 0.95]; nShrubs++; }
           else if (sp === 3) { hgt = 1.0 + r4 * 1.3; wid = 1.0 + r2 * 1.3; col = [0.92 + r3 * 0.16, 0.95 + r4 * 0.1, 0.9]; nShrubs++; }
@@ -1036,8 +1079,8 @@
     const bm = addM(ban, new THREE.MeshLambertMaterial({ map: ngAtlas(cpAlt, fmtAlt(T.altAt(T.hy[T.finishIdx]))), side: THREE.FrontSide }), true); if (bm) bm.castShadow = false;
     const bm2 = addM(ban2, new THREE.MeshLambertMaterial({ map: ngAtlas2(), side: THREE.FrontSide }), true); if (bm2) bm2.castShadow = false;
     crowdFinish(CR, root, out);
-    out.stats = { trees: nTrees, shrubs: nShrubs, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, rails: +(nRail / (2 * N)).toFixed(3), lay: !!lay, far: !!FAR,
-      herds: FAR ? FAR.herds : 0, specks: FAR ? FAR.specks : 0, animals: life.animals, groups: life.groups, species: life.species, crossers: life.crossers };   // (read by the tests)
+    out.stats = { trees: nTrees, shrubs: nShrubs, rimTrees: nRim, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, rails: +(nRail / (2 * N)).toFixed(3), lay: !!lay, far: !!FAR,
+      dan, herds: FAR ? FAR.herds : 0, specks: FAR ? FAR.specks : 0, animals: life.animals, groups: life.groups, species: life.species, crossers: life.crossers };   // (read by the tests)
     out.life = life.L;   // (the animals' state: the tests drive it)
     return out;
   }

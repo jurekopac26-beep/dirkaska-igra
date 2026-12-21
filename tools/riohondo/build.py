@@ -66,6 +66,18 @@ NAMES = [
     ('Levi na ciljno ravnino', 4520, ['The left of Turn 14, onto the main straight!', 'Left, and the last corner of the lap!', 'Through Turn 14, a good exit is vital!']),
     ('Ciljna ravnina', 4640, ['Down the main straight, the pits on the left!', 'Flat out along the main straight!', 'The main straight, the lap is nearly done!']),
 ]
+# the commentator's own lines for the race here (game.js ownLine: def.comm; the shared ones where a key is missing): the welcome and the start,
+# from the place (docs/proge/riohondo.md, »Raziskava za dodelavo«): the plain of the Gran Chaco, the reservoir on the river Dulce, the hot
+# springs of the town, a dry warm climate; introOne: the welcome of a race of one lap (its length, its 14 turns, the kilometre straight)
+COMM = {
+    'intro': ['Welcome to {track}, out on the plain of the Gran Chaco! {cars} cars, {run}, and you start {grid}.',
+              'Good afternoon from {track}, by the great reservoir on the river Dulce. We have {run} ahead, and you line up {grid}.',
+              'Here we are at {track}, the spa town on the dry plain of Santiago del Estero! {cars} cars, {run}, and you start {grid}.'],
+    'go': ['Lights out, and away they go towards Turn 1!', "And they're off, down the main straight to the grandstands!", 'Green light! The pack charges into the long right!'],
+    'introOne': ["Welcome to {track}, out on the plain of the Gran Chaco! One lap of four point eight kilometres, {cars} cars, and you start {grid}.",
+                 "Here we are by the big lake behind the dam. Fourteen turns and a kilometre-long straight, one lap, and you line up {grid}.",
+                 "Welcome to {track}! A warm afternoon, dry grass and the monte all round. One lap, and you start {grid}."],
+}
 # the apexes of the circuit's 14 turns (their number boards, TV towers, photographers, recovery: World.rbring): 1 and 2 the long right at the
 # end of the main straight, 3 the tight left, 4 the right onto the long straight, 5 the hairpin, 6 the fast left, 7 and 8 the long right on
 # the east side, 9 the left into the infield, 10 the quick right, 11 the long left, 12 the right kink, 13 the tight right, 14 the left onto
@@ -280,12 +292,11 @@ var TRACK_DEFS = TRACK_DEFS || [];
     start: [0, 0], runoff: 1.1, inner: 4.2, side: 6, gradeForce: true, elevSmooth: 10, realKm: %(real)s, runoffTarmac: true,
     elev: RH_H.map((h, i) => [i / RH_H.length, h / 10]),
     // named places ([HUD label, x, z, the commentator's lines]): the corners by plain descriptions, in their order round the lap
+    // the commentator's own welcome and start (game.js ownLine; the place's: docs/proge/riohondo.md)
+    comm: %(comm)s,
     names: [
 %(names)s
     ],
-    comm: {
-      introOne: ["Welcome to {track}, out on the plain of the Gran Chaco! One lap of four point eight kilometres, {cars} cars, and you start {grid}.", "Here we are by the big lake behind the dam. Fourteen turns and a kilometre-long straight, one lap, and you line up {grid}.", "Welcome to {track}! A warm afternoon, dry grass and the monte all round. One lap, and you start {grid}."],
-    },
     turns: %(turns)s,   // the apexes of Turns 1-14 (their number boards): the long right's two apexes, the tight left, the right onto the long straight, the hairpin, the fast left, the long right's two parts, the left into the infield, the quick right, the long left, the right kink, the tight right, the left onto the main straight
     pit: %(pit)s,   // pit lane on the left of the main straight: [centre offset to the right (negative: the left), from, to, the player's box] (metres from the finish line)
     pitRow: %(row)s,   // the first and the last of the 13 crews' boxes (the garages: RB_LOOK.riohondo.pitBox)
@@ -304,7 +315,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
   });
 })();
 ''' % dict(km='%.2f' % (LEN / 1000), brh=brh, h0='%.1f' % H0, hmin='%.0f' % H.min(), hmax='%.0f' % H.max(), desc=json.dumps(DESC, ensure_ascii=False),
-           desc_en=json.dumps(DESC_EN, ensure_ascii=False), real=REAL_KM, names='\n'.join(names), turns=turns,
+           desc_en=json.dumps(DESC_EN, ensure_ascii=False), real=REAL_KM, names='\n'.join(names), comm=json.dumps(COMM, ensure_ascii=False), turns=turns,
            pit=json.dumps(PIT), row=json.dumps(PIT_ROW), walls=json.dumps(WALLS), wide=json.dumps(WIDE), stands=js(STANDS).replace(',', ', '), drs=json.dumps(DRS),
            sectors=json.dumps(SECTORS), dem=js(D), lc=js(LC), sk=js(SK), far=js(FAR), pts=pts)
     path = os.path.join(ROOT, 'js', 'tracks', 'riohondo.js'); open(path, 'w').write(src)
