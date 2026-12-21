@@ -65,7 +65,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Sepang, Malezija: dan dirke (P990) | biketraveler | `dodelava/sepang-dan-dirke` | #1706 | Ready 9. 12.; golden prek golden.yml |
 | Krásna Hôrka: dan dirke (UKAZ 15.55), v PR croatiadata | jure.kopac26 | `dodelava/krasnahorka` | #1235 | v delu 9. 12. |
 | Luanda, Angola: dan dirke (Pregled 16.25, #1627) | croatiadata | `dodelava/luanda-dan-dirke` | #1715 | v delu 9. 12.; združi po #1689 |
-| Luanda, Angola: vozišči, pasovi in prehodi po OSM | jure.kopac26 | `dodelava/luanda-resnica` | osnutek | v delu 21. 12.: samo deli, ki jih #1784 in #1061 ne spreminjata |
+| Luanda, Angola: vozišči, pasovi in prehodi po OSM | jure.kopac26 | `dodelava/luanda-resnica` | #1822 (osnutek) | v delu 21. 12.: samo deli, ki jih #1784 in #1061 ne spreminjata |
 | Dan dirke Zandvoort (UKAZ 15.55, `js/world-zandvoort-dan.js`; v PR croatiadata) | jure.kopac26 | `dodelava/zandvoort` | #1217 | v delu 9. 12. |
 | Dan dirke Envalira (UKAZ 15.55) | jure.kopac26 | dodelava/envalira-0912 | #1692 | narejeno 9. 12. (možnost C v kodi po odločitvi 17.35, kartica `envalira-dan-dirke`); pregled #1621 opravljen, čaka združitev. |
 | Isuna, Butan: dan dirke (Pregled 16.25, #1627) | croatiadata | `dodelava/isuna-dan-dirke` | #1716 | Ready 9. 12.: Matej izbral C (polno, #1626); združi po #1688 |
