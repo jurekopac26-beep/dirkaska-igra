@@ -7,7 +7,8 @@
    the drifts of sand warmer; luGround), the watered lawns and gardens by the buildings and the roads (def.lc: OpenStreetMap), the date
    palms in rows along the roads and in the gardens (def.sk.tr: OpenStreetMap), the shade trees, the garden shrubs and the desert's grey
    scrub (luTreeGeo), the service roads round the circuit (def.sk.svc: OpenStreetMap) as plain asphalt on the ground at their class's width
-   (def.sk.svk), the buildings by the circuit (def.sk.bld: OpenStreetMap; those of no rectangle by their outline, def.sk.bldo), the paddock building behind the garages (def.sk.pitb) with its glass front, the Qatari flag among
+   (def.sk.svk), the buildings by the circuit (def.sk.bld: OpenStreetMap; those of no rectangle by their outline, def.sk.bldo), the low
+   flat roofs on posts over the footprints OSM draws as sculptures (def.sk.nad), the paddock building behind the garages (def.sk.pitb) with its glass front, the Qatari flag among
    the fans' flags (World.flagMesh's serrated band, look.serr), maroon turn numbers, the flat horizon with the towers of the new town by the
    sea (def.far: Riverside's rsFar). Only place names on its boards (no names of the circuit, its people, races or sponsors).
    ========================================================================= */
@@ -253,6 +254,30 @@
     }
   }
 
+  // the footprints OSM draws as sculptures (def.sk.nad: [height, n, x, z, ...], no form nor height there): each a low, thin, pale flat roof
+  // over its footprint (its top, its shaded underside, its edge) on slender posts 1.2 m in from the edge, some 9 m apart; the ground under
+  // it kept clear of the trees and the crowd
+  function luCanopies({ scen, exclPush, CR }, st) {
+    const B = (API.T.def.sk || {}).nad || [], TOP = [0.9, 0.88, 0.83], EDGE = [0.94, 0.93, 0.9], UND = [0.58, 0.56, 0.52], POST = [0.82, 0.81, 0.78];
+    for (let k = 0; k < B.length;) {
+      const h = B[k], n = B[k + 1], P = []; for (let q = 0; q < n; q++) P.push([B[k + 2 + q * 2], B[k + 3 + q * 2]]); k += 2 + n * 2;
+      let y = 1e9, cx = 0, cz = 0, ar = 0;
+      for (let q = 0; q < n; q++) { const [ax, az] = P[q], [bx, bz] = P[(q + 1) % n]; y = Math.min(y, nrGround(ax, az)); cx += ax / n; cz += az / n; ar += ax * bz - bx * az; }
+      const sg = ar > 0 ? 1 : -1, g = scen.get(cx, cz), y1 = y + h, y0 = y1 - 0.45; let acc = 9;
+      for (let q = 0; q < n; q++) {
+        const [ax, az] = P[q], [bx, bz] = P[(q + 1) % n], dx = bx - ax, dz = bz - az, l = Math.hypot(dx, dz) || 1, ux = dx / l, uz = dz / l, ix = -uz * sg, iz = ux * sg;   // (ix, iz: towards the outline's inside)
+        g.quadO([ax, y0, az], [bx, y0, bz], [bx, y1, bz], [ax, y1, az], EDGE, [(ax + bx) / 2 + ix, (y0 + y1) / 2, (az + bz) / 2 + iz]);
+        for (let t = 1.2; t < l; t += 1) { if (acc >= 9 && l - t > 0.8) { const x = ax + ux * t + ix * 1.2, z = az + uz * t + iz * 1.2, gy = nrGround(x, z); cyl(g, x, gy - 0.2, z, 0.14, y0 - gy + 0.2, 6, POST); acc = 0; } acc += 1; }
+        acc += Math.min(1.2, l);
+      }
+      const tri = THREE.ShapeUtils.triangulateShape(P.map(([a, b]) => new THREE.Vector2(a, b)), []);
+      for (const [a, b, c] of tri) for (const [yy, col, iy] of [[y1, TOP, y1 - 1], [y0, UND, y0 + 1]]) g.triO([P[a][0], yy, P[a][1]], [P[b][0], yy, P[b][1]], [P[c][0], yy, P[c][1]], col, [cx, iy, cz]);
+      const inP = (x, z) => { let r = false; for (let q = 0; q < n; q++) { const [ax, az] = P[q], [bx, bz] = P[(q + 1) % n]; if ((az > z) !== (bz > z) && x < (bx - ax) * (z - az) / (bz - az) + ax) r = !r; } return r; };
+      for (let x = Math.min(...P.map(p => p[0])) + 2; x < Math.max(...P.map(p => p[0])); x += 5) for (let z = Math.min(...P.map(p => p[1])) + 2; z < Math.max(...P.map(p => p[1])); z += 5) if (inP(x, z)) { exclPush(x, z, 4.5); CR.avoid(x, z, 4.5); }
+      st.canopies++;
+    }
+  }
+
   // the horizon (def.far, Riverside's rsFar): the flat desert in its pale haze, the new town's towers by the sea to the east greyer and bluer
   const luFarCol = (h, d) => {
     const c = h < 22 ? [0.72, 0.64, 0.5] : h < 50 ? [0.64, 0.61, 0.56] : [0.56, 0.59, 0.64], f = (1 - Math.exp(-d / 9000)) * 0.9;
@@ -260,10 +285,10 @@
   };
 
   // LK.extra: the service roads, the paddock building, the buildings by the circuit (OSM outlines as boxes, those of no rectangle by their own outline: white, sand and stone-coloured
-  // render, flat pale roofs; the taller ones with bands of windows on their long walls, the big ones all round), the palms and the lone
+  // render, flat pale roofs; the taller ones with bands of windows on their long walls, the big ones all round), the low roofs over OSM's sculptures (luCanopies), the palms and the lone
   // trees, the horizon; before the crowds and the builder's trees, which keep clear of them. The glass of all of them one draw
   function luExtra(o) {
-    const { scen, exclPush, CR, root, out, tex } = o, sk = API.T.def.sk || {}, R = rng(9317), st = { road: 0, buildings: 0, trees: 0, far: 0 }, fac = new GB(true);
+    const { scen, exclPush, CR, root, out, tex } = o, sk = API.T.def.sk || {}, R = rng(9317), st = { road: 0, buildings: 0, canopies: 0, trees: 0, far: 0 }, fac = new GB(true);
     luRoads(o, st);
     luPaddock(o, st, fac);
     const b6 = sk.bld || [], WALL = [[0.94, 0.93, 0.9], [0.88, 0.82, 0.7], [0.8, 0.76, 0.66]], ROOF = [[0.8, 0.79, 0.76], [0.62, 0.63, 0.64]], GLASS = [[0.8, 0.86, 0.94], [0.72, 0.76, 0.8]];
@@ -278,6 +303,7 @@
       exclPush(x, z, Math.hypot(L, W) / 2 + 2); CR.avoid(x, z, Math.hypot(L, W) / 2 + 1); st.buildings++;
     }
     luOutlines(o, st, fac, R, WALL, ROOF, GLASS);
+    luCanopies(o, st);
     if (!fac.empty) { const m = new THREE.Mesh(fac.geometry(), new THREE.MeshLambertMaterial({ map: tex.facade, vertexColors: true })); m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'lusail glass fronts'; root.add(m); }
     luLoneTrees(o, st);
     if (API.T.def.far && API.rsFar) { out.dyn.far = API.rsFar(root, API.T.def.far, 'summer', 6, luFarCol); st.far = 1; }   // (World.update: no car, back where it was built)

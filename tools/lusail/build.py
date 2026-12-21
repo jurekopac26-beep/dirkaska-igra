@@ -1,5 +1,6 @@
 # Lusail, Katar: the game's track file from the track data (tools/lusail/lusail.json and its PNG grids, made by tools/proga-podatki.py; the
-# lawns, the sand, the car parks and the palms cut out of the same OSM download by tools/lusail/zelenje.py: zel.png, palme.json).
+# lawns, the sand, the car parks and the palms cut out of the same OSM download by tools/lusail/zelenje.py: zel.png, palme.json; the six
+# footprints of sculptures: nadstresnice.json).
 #   python3 -I tools/lusail/build.py   -> js/tracks/lusail.js (centre line, heights, names, pits, stands, terrain, land cover, scenery data, horizon)
 # Edit the names, the pits, the stands and the text here, not in the generated file. Plan: docs/nove-proge-1-0.md (Del 3, A18), the track: docs/proge/lusail.md.
 import base64, json, math, os
@@ -207,7 +208,10 @@ def scenery():
     for k in range(0, len(T) - 1, 2):
         x, z = T[k], T[k + 1]; d = dline(x, z)
         if d > 18 and (d <= 130 or (k // 2) % 3 == 0): tr += [x, z]
-    return D, LC, dict(bld=bld, bldo=bldo, pitb=pitb, svc=svc, svk=svk, tr=tr)
+    # the low flat roofs on posts over the six footprints OSM draws as sculptures (nadstresnice.json; their height assumed): nad: [height, n, x0, z0, ...]
+    nad = []
+    for o in json.load(open(os.path.join(HERE, 'nadstresnice.json')))['nad']: nad += [o[1], (len(o) - 2) // 2] + o[2:]
+    return D, LC, dict(bld=bld, bldo=bldo, nad=nad, pitb=pitb, svc=svc, svk=svk, tr=tr)
 
 # ---- the horizon (def.far for Riverside's rsFar): the highest ground in rings round the circuit (the flat coastal desert, the new town of
 # Lusail and its towers by the sea to the east, Doha's to the south) ----
@@ -266,6 +270,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
   // filled, 16 m cells, heights above the finish line), land cover (lc, 16 m cells: 0 the desert's gravel plain, 1 the lawns and the
   // gardens, 2 the sand, 3 the paved car parks and the town: ESA WorldCover and OSM, tools/lusail/zelenje.py), and sk: the buildings by the
   // circuit (bld: [x, z, length, width, angle (deg), height]: OSM; bldo: those of no rectangle by their outline, [height, n, x, z, ...]), the
+  // low flat roofs on posts over the six footprints OSM draws as sculptures (nad: [height (assumed), n, x, z, ...]), the
   // paddock building behind the garages (pitb: a box), the service roads round the circuit (svc: [points, x, z, ...], svk: their class, 0
   // service, 1 unclassified: OSM), the palms and the other lone trees (tr: [x, z, ...]: OSM); the horizon (far: the
   // highest ground in rings round the circuit, Copernicus DEM, for Riverside's rsFar).
@@ -280,7 +285,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     say: 'Lusail', rainP: 0.04,
     roadWear: 0.2, grassNat: 0.5, lawn: [0.95, 1.06, 0.82],
     zivali: { a: ['camel'], t: [], open: true },
-    id: 'lusail', name: 'Lusail, Katar', theme: 'lusail', laps: 2, halfWidth: 6,
+    id: 'lusail', name: 'Lusail, Katar', theme: 'lusail', laps: 2, halfWidth: 5.7,   // (OSM's paved area of the track, area:highway=raceway, every 25 m: median 11.4 m)
     desc: %(desc)s,
     en: { name: 'Lusail, Qatar', desc: %(desc_en)s },
     start: [0, 0], runoff: 1.3, inner: 5, side: 7, gradeForce: true, elevSmooth: 10, realKm: %(real)s, runoffTarmac: true, offSurface: 'gravel',
