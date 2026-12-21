@@ -209,6 +209,8 @@
             const r = gf.row(p, [W1, W1], [[acc / 3, 0], [acc / 3, 1]]); if (pr >= 0) gf.link(pr, r, 0, 1); pr = r; } }
         addM(gf, fMat); }
     }
+    out.barKind = () => 1;   // (Render: concrete blocks all the way on both sides: a wall strike breaks grit off)
+    if (SC) { const bk0 = out.barKind, rz = SC.rez; out.barKind = (i, side) => (rz[side > 0 ? 1 : 0][i] & 1 ? -1 : bk0(i, side)); }   // (Render: nothing stands on the barrier line across a side road's mouth, World.cesta.stranske's openings: -1)
     const scen = new Chunks(192);
     for (const [i, sg] of [[0, -1], [N - 1, 1]]) { const ex = T.px[i] + T.tx[i] * sg * 1.0, ez = T.pz[i] + T.tz[i] * sg * 1.0;
       for (let o = -T.bl[i]; o <= T.br[i]; o += 2.05) { const bx = ex + T.nx[i] * o, bz = ez + T.nz[i] * o; box(scen.get(bx, bz), bx, T.hy[i] - 0.1, bz, 0.7, 0.92, 1.95, T.hd[i], [0.8, 0.8, 0.78], CON); } }
@@ -542,6 +544,24 @@
       wm.position.set(F.x0 + F.n * F.cell / 2, RIVER, F.z0 + F.n * F.cell / 2); wm.matrixAutoUpdate = false; wm.updateMatrix(); root.add(wm);
     }
 
+    /* ---- the horizon (SD.ring, Riverside's rsFar): the mountains round the city's basin beyond the fog (Bukhansan's granite tops and
+       Dobongsan to the north, Bugaksan and Inwangsan nearer, Gwanaksan and Cheonggyesan to the south, Achasan to the east), the city's
+       skyline between them in its haze ---- */
+    let nFar = 0;
+    if (SD.ring && API.rsFar) {
+      const F = SD.ring, cls = atob(F.cls), NA = F.na, win = opts.season === 'winter';
+      const HAZE = [0.76, 0.8, 0.85], CITY = [0.6, 0.62, 0.64], HILL = [0.25, 0.32, 0.22], TOP = [0.58, 0.57, 0.54];
+      const seFarCol = (h, d, a) => {
+        const k = Math.max(0, F.r.indexOf(d)), c0 = cls.charCodeAt(k * NA + (a % NA));
+        let c = c0 === 0 ? CITY : c0 === 2 && h > 560 ? TOP : HILL;
+        if (win && c0 === 2) c = c.map((v, i) => lerp(v, [0.93, 0.94, 0.96][i], sstep(560, 720, h) * 0.7));   // (the snow in the gullies of the granite in winter)
+        const f = (1 - Math.exp(-d / 15000)) * 0.88;   // (the haze over the basin: the far ranges pale, the near hills dark)
+        return c.map((v, i) => lerp(v, HAZE[i], f));
+      };
+      let hm = 0; for (let i = 0; i < N; i++) hm += T.hy[i];
+      out.dyn.far = API.rsFar(root, F, 'summer', hm / N + 6, seFarCol); nFar = 1;   // (World.update: no car, back where it was built)
+    }
+
     /* ---- the terrain tiles and the verges ---- */
     let nTiles = 0;
     {
@@ -573,7 +593,7 @@
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
     scen.addTo(sceneryGroup, matV, true, true);
     crowdFinish(CR, root, out);
-    out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, landmarks: nMark, wall: Math.round(nWall), lamps: nLamp, stops: nStop, towers: nTower, fans: nFans };   // (read by the tests)
+    out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, landmarks: nMark, wall: Math.round(nWall), lamps: nLamp, stops: nStop, towers: nTower, fans: nFans, far: nFar };   // (read by the tests)
     if (SC) Object.assign(out.stats, { stranske: SC.n, stebricki: nPost });
     return out;
   }

@@ -202,6 +202,8 @@
           for (const v of [-1.35, 1.35]) box(g, x - s * v, y, z + c * v, 4.8, 0.9, 1.1, rot, C.track, C.track, true);
           box(g, x, y + 0.8, z, 4.2, 0.9, 2.4, rot, C.cat, C.cat, true); box(g, x - c * 0.6, y + 1.7, z - s * 0.6, 1.9, 1.3, 2.2, rot, C.glass, C.cat, true);
           box(g, x + c * 3.0, y, z + s * 3.0, 0.3, 1.1, 4.4, rot, C.yellow, C.yellow, true); keep(x, z, 4.5); st.cat = 1; } } }
+    // the race day beside it (js/world-envalira-dan.js): fences and people behind the banks, marshals, recovery, the paddock
+    if (World.ext.envaliraDan) st.dan = World.ext.envaliraDan({ scen, CR, excluded, keep, gy, ringD, out, foot, inDem, mx, mz, T, parks: (sk.park || []).map((p) => pairs(p)) });
     return st;
   }
 

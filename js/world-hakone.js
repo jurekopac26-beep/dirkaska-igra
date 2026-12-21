@@ -552,6 +552,8 @@
           }
         }
       }
+      out.barKind = (i, side) => (onBr[i] ? 1 : need[side > 0 ? 1 : 0][i] ? 0 : -1);   // (Render: what stands on the barrier line at sample i: 1 a bridge's concrete parapet, 0 the white W-beam, -1 nothing)
+      if (SC) { const bk0 = out.barKind, rz = SC.rez; out.barKind = (i, side) => (rz[side > 0 ? 1 : 0][i] & 1 ? -1 : bk0(i, side)); }   // (Render: nothing stands on the barrier line across a side road's mouth, World.cesta.stranske's openings: -1)
     }
 
     /* ---- the buildings (HK_DATA.bld, OpenStreetMap's within 60 m): each moved back off the road where it stood inside the barrier line (its side
@@ -796,6 +798,8 @@
       gpv.addTo(root, pMat, false, true);
     }
 
+    if (API.hkDodelava) API.hkDodelava({ T, scen, excluded, exclPush, inRect, onBr, out, def, at });   // (the finishing pass: js/world-hakone-dodelava.js)
+
     /* ---- the torii at Hatajuku (HK_DATA.gates, the one by the road): two vermilion pillars, the black-topped beam with its ends turned up, the
        tie beam ---- */
     if (D) for (const gt of D.gates) if (!gt[4]) {
@@ -808,6 +812,7 @@
       exclPush(x, z, hw + 2); out.marks.torii = [x, z];
     }
 
+    if (World.ext.hakoneDan) World.ext.hakoneDan.build({ scen, CR, exclPush, excluded: (x, z) => excluded(x, z) || inRect(x, z), onBr, sStart, at, railD: hkRailD, krogi: SC ? SC.krogi : [], ustja: SC ? SC.ustja : [] });   // the race day (js/world-hakone-dan.js; off until the »ok«)
     /* ---- spectators: the start, a few groups at the Ōhiradai hairpin, the summit, the Seven Bends and Sanmaibashi (CLAUDE.md: few on the real tracks) ---- */
     yield;
     {
