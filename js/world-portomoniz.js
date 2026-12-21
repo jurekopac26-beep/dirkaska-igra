@@ -18,8 +18,8 @@
 
   /* ---- the look: Madeira's north coast in summer: the green of the terraces and the woods, the dark basalt of the cliffs and the scree, the
      orange tile roofs; Portugal's road markings (white, the centre line dashed 4 m / 10 m) and signs (the red chevrons, the warning triangles) ---- */
-  // (lineK 99: the road's lines and shoulder in one mesh each, roadChunk 40: the asphalt and the verges in shorter chunks, culled sooner; the phone's
-  // budget with the coast and the race day: 288 draw calls, 879k vertices at the busiest place, 18. 12., from #1459)
+  // (lineK 99: the road's lines and shoulder in one mesh each, roadChunk 30: the asphalt and the verges in shorter chunks, culled sooner; the phone's
+  // budget with the coast and the race day: 276 draw calls, 875k vertices at the busiest place, 21. 12., from #1459)
   const LOOK = API.PL_LOOK.portomoniz = {
     seed: 5310, lineK: 99, roadChunk: 30, board: 'PORTO MONIZ', sub: 'MADEIRA', banner: ['SANTA · PORTO MONIZ', '465 M → 29 M · 8 CURVAS'],
     grass: [0.33, 0.46, 0.21], grassDry: [0.49, 0.49, 0.3], grassLush: [0.26, 0.44, 0.17], shrub: [0.15, 0.26, 0.12],
