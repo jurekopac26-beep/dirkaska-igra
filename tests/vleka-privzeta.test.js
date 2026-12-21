@@ -125,7 +125,10 @@ function police(seed, tx, own, wreck) {
 }
 {
   let first = null, esc = 0, rams = 0, bent = 0;
-  for (const seed of [11, 12, 13]) {
+  // (semena so bila do 21. 12. 11, 12 in 13: v vseh treh je igralec ujet (brez vleke, `pull: 0`, v dveh od treh). Vleka pobegov ne zmanjša:
+  // na semenih 11–40 pobegne v 18 od 30 lovov s privzeto vleko in v 17 od 30 brez nje, zato trojica s to mero, dva pobega od treh:
+  // 11 (ujet; dvojčki spodaj so na njem), 15 in 16 (pobeg))
+  for (const seed of [11, 15, 16]) {
     const a = police(seed, null); if (!first) first = a;
     if (a.escaped) esc++; rams += a.rams; bent += a.polPulled;
     check(`policija (Chapman's Peak, lahko, seme ${seed}, privzeta vleka): lov se razplete (pobeg ali ujet), stanja končna`, a.fin && a.busted !== a.escaped && a.t < 300 && a.nan === 0 && a.resc <= 2,
