@@ -7,7 +7,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
-| Pembrey – resnica (proga, cesta in okolica po virih, uporabnik 15. 12.) | jure.kopac26 | `dodelava/pembrey-resnica` | — | veja pripravljena 21. 12.; PR čaka, ker je odprtih 156 (h-03) in 36 na računu (h-04) |
+| Pembrey – resnica (proga, cesta in okolica po virih, uporabnik 15. 12.) | jure.kopac26 | `dodelava/pembrey-resnica` | #1801 | osnutek 21. 12. (izjema od h-03, h-04: uporabnik); čaka »ok« za izletne cone in golden prek `golden.yml` |
 | Popravek rdečega `main`: kit.test.js (medved), odsevnika iz `avti-realizem.js` (#1618) v četrtinah | biketraveler | `popravek-main-kit-medved` | #1795 | Ready 21. 12.: odsevnika na `bumperR`, kit in povezani zeleni |
 | Popravek `main`: zvok v dirki (telefon Android: brez zvoka na vseh progah, v garaži zvok dela; Koordinacija 20. 12.) | biketraveler | `popravek/zvok-main` | #1793 | osnutek 20. 12.: samozagon konteksta med dirko + utrditev odklepa; povezani 12/12, sound, zvok-dirka, menu-zvok zeleni |
 | Ngorongoro: optimizacija ngFar, prelet proge | biketraveler | `dodelava/ngorongoro` | #1245 | v delu 15. 12. (biketraveler): spoj svežega `main`, rdeči testi, nato Ready |
