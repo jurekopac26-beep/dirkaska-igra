@@ -469,12 +469,13 @@ try {
       const paused = Object.assign({ rebuilt: mats.every(([m, v]) => m.version > v), saved: JSON.parse(localStorage.getItem('tdgp-settings') || '{}').shadows,
         seg: [...document.querySelectorAll('[data-set="shadows"] button')].map(b => b.dataset.v + (b.classList.contains('sel') ? '*' : '')).join(' ') }, g.adapt);
       document.querySelector('[data-set="shadows"] button[data-v="1"]').click(); await wait(300);   // the player turns them back on
-      return { lite0, decided, paused, back: g.adapt };
+      return { lite0, decided, paused, back: g.adapt, cars: g.race.cars.length };
     });
     const { lite0: l, decided: d, paused: p, back: b } = r;
-    T.check('slow device: the cheaper shadows first, at a pause, still shadows', l.pending === 'lite' && l.after && !l.lite && l.fx === 2 && l.dyn <= 0.6,
-      `after ${l.t} s: pending ${l.pending}, cheaper before ${l.lite}, after the pause ${l.after}, effects level ${l.fx}, resolution x${(l.dyn || 0).toFixed(2)}`);
-    T.check('slow device: fewer effects, resolution down, then shadows off decided (not yet switched mid-race)', d.pending === 'off' && d.lite && d.fx === 2 && d.dyn <= 0.6 && d.shadowsOn && /brez senc/.test(d.toast),
+    const atMin = (v) => Math.abs(v - (r.cars >= 12 ? 0.8 : 0.6)) < 1e-6;   // (down to the lowest resolution and never under it: x0.6, in a crowd of 12 cars or more x0.8, O-1-13)
+    T.check('slow device: the cheaper shadows first, at a pause, still shadows', l.pending === 'lite' && l.after && !l.lite && l.fx === 2 && atMin(l.dyn),
+      `after ${l.t} s: pending ${l.pending}, cheaper before ${l.lite}, after the pause ${l.after}, effects level ${l.fx}, resolution x${(l.dyn || 0).toFixed(2)}, ${r.cars} cars`);
+    T.check('slow device: fewer effects, resolution down, then shadows off decided (not yet switched mid-race)', d.pending === 'off' && d.lite && d.fx === 2 && atMin(d.dyn) && d.shadowsOn && /brez senc/.test(d.toast),
       `after ${d.t} s: effects level ${d.fx}, resolution x${d.dyn.toFixed(2)}, pending ${d.pending}, shadows still on ${d.shadowsOn}, message "${d.toast}"`);
     T.check('at the pause: shadows off for this visit, materials rebuilt, saved setting kept, Nastavitve shows it', !p.shadowsOn && p.auto && !p.pending && p.rebuilt && p.saved === 1 && p.seg === '0* 1',
       `shadows on ${p.shadowsOn}, auto ${p.auto}, materials rebuilt ${p.rebuilt}, saved ${p.saved}, buttons "${p.seg}"`);

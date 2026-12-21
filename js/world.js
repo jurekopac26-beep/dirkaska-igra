@@ -3624,22 +3624,23 @@ const World = (function () {
   // a build in steps (Render.buildWorldSteps: the frames between them drawn, the longest one at a race's start shorter): World.begin starts it, World.step
   // runs it to its next pause (false once it is done), then World.build with the same scene and track (through every file's wrapper of it) takes its
   // world, the same one bit for bit, as one whole build makes it
-  // World.afterBuild(fn): fn once the build in steps is over (after every wrapper of World.build, a microtask later), at once when none is under way
-  // (js/znamenitost.js: a landmark loaded meanwhile goes in last, as with one whole build)
-  let PEND = null, WAIT = null;
+  // World.afterBuild(fn): fn once the world built in steps has had its first frame with a camera (after every wrapper of World.update, a microtask later),
+  // at once when none is under way (js/znamenitost.js: a landmark loaded meanwhile goes in last, as with one whole build: after what the first frame
+  // adds too, js/world-dolina-bt.js)
+  let PEND = null, WAIT = null, FRESH = null;   // (FRESH: the world built in steps, not drawn yet)
   function drain(g) { for (;;) { const r = g.next(); if (r.done) return r.value; } }
   // a builder of World.ext may be a generator too (pauses between its heavy pieces, as buildG's): isGen tells its result; extThen(r, f): f on the world it builds,
   // a generator again when it is one (a wrapper of such a builder: js/world-realizem1.js); drain: its world at once (a builder that builds with another's)
   function isGen(r) { return !!r && typeof r.next === 'function' && typeof r[Symbol.iterator] === 'function' && !r.isObject3D; }
   function extThen(r, f) { return isGen(r) ? (function* () { return f(yield* r); })() : f(r); }
-  function afterBuild(fn) { if (PEND) (WAIT = WAIT || []).push(fn); else fn(); }
-  function flush() { const w = WAIT; WAIT = null; if (w) Promise.resolve().then(() => { for (const f of w) f(); }); }
+  function afterBuild(fn) { if (PEND || FRESH) (WAIT = WAIT || []).push(fn); else fn(); }
+  function flush() { const w = WAIT; WAIT = null; FRESH = null; if (w) Promise.resolve().then(() => { for (const f of w) f(); }); }
   function build(scene, track, tex, opts) {
     const P = PEND; PEND = null;
     try {
-      if (P && P.scene === scene && P.track === track) return P.done ? P.value : drain(P.g);
+      if (P && P.scene === scene && P.track === track) { const out = P.done ? P.value : drain(P.g); FRESH = out; return out; }
       return drain(buildG(scene, track, tex, opts));
-    } finally { flush(); }
+    } finally { if (!FRESH) flush(); }
   }
   function begin(scene, track, tex, opts) { flush(); PEND = { scene, track, g: buildG(scene, track, tex, opts), done: false, value: undefined }; }
   function step() {
@@ -5296,6 +5297,7 @@ const World = (function () {
 
   function update(out, t, car, cam, rp, race) {   // (race: the cars and the traffic, for a world of its own file (d.ext))
     if (!out) return;
+    if (cam && out === FRESH) flush();
     const d = out.dyn, tw = rp ? rp.t : t;   // (a replay, rp: the spectators on its timeline, back, paused or slower as it goes (js/game.js replayFrame); the rest on the clock)
     if (d.fade && cam) {   // Styria circuit: the wing fades out while the camera is inside it (the high kino / iso views over Start-Ziel)
       const f = d.fade, p = cam.position, P = f.poly; let inside = p.y < f.yTop, sg = 0;
