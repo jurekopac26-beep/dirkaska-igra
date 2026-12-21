@@ -33,11 +33,12 @@
   const METAL = [0.6, 0.62, 0.65], PANEL = [0.72, 0.73, 0.7], POST = [0.58, 0.6, 0.62], CONC = [0.76, 0.76, 0.74];   // (CONC: the builder's concrete)
   // where a wall or a fence may stand: past the circuit's own barriers (2.5 m clear of them), not by the pit lane, not by a grandstand of the
   // builder's (def.stands: its side, 8 m to either end)
-  const keeper = ({ T, def, sAt }) => {
+  const keeper = ({ T, def, sAt }, pitSide) => {   // (pitSide: only the pit lane's own side of the pits' stretch is left free: gates)
     const st = (def.stands || []).map(([a, b, sd]) => [sAt(a - 8), b - a + 16, sd]);
     return (x, z) => {
       const i = T.nearestIdx(x, z), o = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i], s = i * T.ds;
-      if (Math.abs(o) <= (o > 0 ? T.br[i] : T.bl[i]) + 2.5 || T.pitAt(s)) return false;
+      const p = T.pitAt(s);
+      if (Math.abs(o) <= (o > 0 ? T.br[i] : T.bl[i]) + 2.5 || (p && !(pitSide && p.sd * o < 0))) return false;
       for (const [s0, w, sd] of st) if (sd * o > 0 && (((s - s0) % T.len) + T.len) % T.len <= w) return false;
       return true;
     };
@@ -82,10 +83,11 @@
   // fences, js/world-silkeborg.js; OSM has no heights); the posts in the scenery's chunks, the mesh of all of them in one mesh; the trees, the
   // lots and the people 2 m off them. Not where the builder's own debris fence stands in front (ownFence), nor a run shorter than 9 m that
   // such a cut leaves
-  function fences(K, list) {
-    const { scen, nrGround, exclPush, CR, root } = K, { GB, box } = API, fg = new GB(true), keep = keeper(K), own = ownFence(K);
+  function fences(K, list, gated) {   // (gated: the lines among them that are gates, held to the gates' own rule by the pits)
+    const { scen, nrGround, exclPush, CR, root } = K, { GB, box } = API, fg = new GB(true), strict = keeper(K), side = keeper(K, true), own = ownFence(K);
     const post = (x, z, rot) => box(scen.get(x, z), x, nrGround(x, z) - 0.2, z, 0.08, 2.35, 0.08, rot, POST);
     for (const f of list) {
+      const keep = gated && gated.includes(f) ? side : strict;
       const P = [];   // (the line in pieces of about 3 m: x0, z0, x1, z1, length, direction)
       for (let k = 2; k < f.length; k += 2) {
         const ax = f[k - 2], az = f[k - 1], bx = f[k], bz = f[k + 1], L = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(L / 3)), rot = Math.atan2(bz - az, bx - ax);
@@ -112,7 +114,7 @@
   // gates across a service road ([x, z, the road's direction (deg)], ...), shut: two leaves of chain link 2.8 m wide in a steel frame, 2 m high
   // like the fences (an estimate: OSM has no height)
   function gates(K, list) {
-    const { scen, nrGround } = K, { box } = API, keep = keeper(K), H = 2.8, lines = [];
+    const { scen, nrGround } = K, { box } = API, keep = keeper(K, true), H = 2.8, lines = [];
     for (const [x, z, deg] of list) {
       const r = deg * Math.PI / 180 + Math.PI / 2, c = Math.cos(r), s = Math.sin(r); if (!keep(x - c * H, z - s * H) || !keep(x + c * H, z + s * H)) continue;
       const g = scen.get(x, z), y = nrGround(x, z); lines.push([x - c * H, z - s * H, x + c * H, z + s * H]);
@@ -299,7 +301,7 @@
   chain('sosnova', (K) => { for (const f of SO13.wall) wall(K, f, 3, PANEL); fences(K, SO13.fence); });
   chain('pembrey', (K) => { fences(K, PE13.fence); });
   chain('zandvoort', (K) => { fences(K, ZA13.fence); });
-  chain('sakhir', (K) => { for (const f of SK13.wall) wall(K, f, 2, CONC); fences(K, [...SK13.fence, ...gates(K, SK13.gate)]); });
+  chain('sakhir', (K) => { for (const f of SK13.wall) wall(K, f, 2, CONC); const g = gates(K, SK13.gate); fences(K, [...SK13.fence, ...g], g); });
   chain('sepang', (K) => { fences(K, SP13.fence); });
   chain('quezaltepeque', (K) => { for (const f of QZ13.wall) wall(K, f, 2, CONC); fences(K, QZ13.fence); });
 })();
