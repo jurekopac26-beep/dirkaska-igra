@@ -113,7 +113,7 @@ Načrt za orodje, s katerim uporabnik med igranjem označi napake in jih pošlje
 **Besedilo za pogovor** (Kopiraj besedilo; isto besedilo je tudi spodaj na sliki):
 
 ```
-RRA-NAPAKE v=<žig> proga=<id> način=<način>/<vreme> naprava=<model> <širina>x<višina>
+RRA-NAPAKE v=<žig> proga=<id> način=<način>/<vreme> naprava=<model> <širina>x<višina> [zvok=izklopljen ali zvok=<stanje>/<vzrok>/obnovljen:<n>, samo če je zvok izklopljen ali ga je igra popravljala]
 #1 00:18.2 K1 s=412m modra »Tekmeci vozijo v koloni preveč skupaj« v_krogu=[tekmec#3, tekmec#5]
 #2 00:41.327 K2 s=1284m rdeča »Sledi gum sredi ravnine« v_krogu=[sledi_gum, cesta:412-431]
 ```
