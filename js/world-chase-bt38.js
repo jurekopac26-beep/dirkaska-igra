@@ -42,28 +42,31 @@
      forest, the red earth showing through ---- */
   const CNV = { step: 3.4, share: 0.6, foot: 0.25,
     patch: (R) => { const r = R();
-      return r < 0.4 ? { col: vary(mix3([0.54, 0.43, 0.31], [0.57, 0.45, 0.33], R()), R, 0.015), r: 0.9 + R() * 1.1 }   // (red-brown earth)
-        : r < 0.7 ? { col: vary(mix3([0.46, 0.52, 0.28], [0.5, 0.54, 0.3], R()), R, 0.015), r: 1.0 + R() * 1.2 }   // (lush grass)
-        : { col: vary(mix3([0.56, 0.53, 0.45], [0.6, 0.56, 0.47], R()), R, 0.015), r: 0.7 + R() * 0.9 }; },   // (andesite grit)
+      return r < 0.18 ? { col: vary(mix3([0.5, 0.36, 0.25], [0.54, 0.39, 0.27], R()), R, 0.015), r: 0.8 + R() * 0.9 }   // (red-brown earth)
+        : r < 0.88 ? { col: vary(mix3([0.3, 0.45, 0.17], [0.36, 0.5, 0.2], R()), R, 0.015), r: 1.0 + R() * 1.4 }   // (lush grass)
+        : { col: vary(mix3([0.5, 0.48, 0.42], [0.54, 0.51, 0.44], R()), R, 0.015), r: 0.6 + R() * 0.7 }; },   // (andesite grit)
     tuft: (R) => vary(mix3([0.26, 0.44, 0.15], [0.34, 0.5, 0.2], R()), R, 0.03) };
   const CNB = { step: 4.5, n: 2, reach: 8, share: 0.7, maxSl: 1.6, sl: 1.0, bushShare: 0.35,
     patch: (R, sl) => { const r = R();
-      return sl > 0.9 && r < 0.55 ? { col: vary(mix3([0.54, 0.42, 0.3], [0.57, 0.44, 0.32], R()), R, 0.015), r: 0.9 + R() * 1.1 }   // (the cutting's red earth)
-        : r < 0.45 ? { col: vary(mix3([0.5, 0.45, 0.33], [0.53, 0.47, 0.35], R()), R, 0.015), r: 1.0 + R() * 1.3 }   // (leaf litter)
-        : { col: vary(mix3([0.44, 0.51, 0.27], [0.48, 0.53, 0.29], R()), R, 0.015), r: 1.0 + R() * 1.2 }; },   // (grass)
+      return sl > 0.9 && r < 0.55 ? { col: vary(mix3([0.5, 0.36, 0.25], [0.54, 0.39, 0.27], R()), R, 0.015), r: 0.9 + R() * 1.1 }   // (the cutting's red earth)
+        : r < 0.45 ? { col: vary(mix3([0.42, 0.37, 0.25], [0.45, 0.39, 0.27], R()), R, 0.015), r: 1.0 + R() * 1.3 }   // (leaf litter)
+        : { col: vary(mix3([0.31, 0.45, 0.18], [0.36, 0.49, 0.21], R()), R, 0.015), r: 1.0 + R() * 1.2 }; },   // (grass)
     tuft: (R) => vary(mix3([0.26, 0.44, 0.15], [0.34, 0.5, 0.2], R()), R, 0.03),
     bush: (R) => vary(R() < 0.6 ? [0.18, 0.33, 0.13] : [0.22, 0.37, 0.16], R, 0.025) };   // (the undergrowth: green, not dark)
   const CNF = { step: 6, share: 0.45, from: 8, to: 55, drop: 6, maxSl: 1.3,
     patch: (R, o) => { const r = R(), k = 1 + 0.5 * Math.min(1, (o - 8) / 47);
-      return r < 0.45 ? { col: vary(mix3([0.5, 0.46, 0.34], [0.53, 0.48, 0.36], R()), R, 0.015), r: (1.6 + R() * 1.5) * k }   // (leaf litter)
-        : r < 0.8 ? { col: vary(mix3([0.45, 0.5, 0.28], [0.48, 0.52, 0.3], R()), R, 0.015), r: (1.6 + R() * 1.6) * k }   // (grass)
-        : { col: vary([0.55, 0.44, 0.32], R, 0.015), r: (1.2 + R() * 1.2) * k }; } };   // (the red earth showing through)
+      return r < 0.45 ? { col: vary(mix3([0.42, 0.38, 0.26], [0.45, 0.4, 0.28], R()), R, 0.015), r: (1.6 + R() * 1.5) * k }   // (leaf litter)
+        : r < 0.8 ? { col: vary(mix3([0.32, 0.45, 0.18], [0.36, 0.48, 0.21], R()), R, 0.015), r: (1.6 + R() * 1.6) * k }   // (grass)
+        : { col: vary([0.5, 0.36, 0.25], R, 0.015), r: (1.2 + R() * 1.2) * k }; } };   // (the red earth showing through)
   if (LK && LK.canaries) chain(LK.canaries, (ctx) => {
     if (!ctx.out) return;
     const gT = API.caGround || API.vrGround, ex = ctx.excluded || (() => false);
-    ctx.out.robBt38 = verge(ctx.root, ctx.matV, gT, 38101, muted(CNV));
-    ctx.out.bregBt38 = bank(ctx.root, ctx.matV, gT, ex, 38102, muted(CNB));
-    ctx.out.pasBt38 = band(ctx.root, ctx.matV, gT, API.vrNear, ex, 38103, muted(Object.assign({ tuft: () => [0, 0, 0] }, CNF)));
+    // (the patches darkened, not muted to grey: muted they showed as pale grey blots on the green, and the ground under them carries the grit's
+    // darker picture, the patches none; the tufts muted as before; 15. 12.)
+    const dim = (C) => { const M = muted(C); return Object.assign({}, M, { patch: (R, a, b) => { const P = C.patch(R, a, b); return { col: P.col.map(v => v * 0.74), r: P.r }; } }); };
+    ctx.out.robBt38 = verge(ctx.root, ctx.matV, gT, 38101, dim(CNV));
+    ctx.out.bregBt38 = bank(ctx.root, ctx.matV, gT, ex, 38102, dim(CNB));
+    ctx.out.pasBt38 = band(ctx.root, ctx.matV, gT, API.vrNear, ex, 38103, dim(Object.assign({ tuft: () => [0, 0, 0] }, CNF)));
   });
 
   /* ---- El Jem: docs/proge/eljem.md: »oljke in palme na suhih okrastih tleh, betonske ločilne ograje mestnih cest«. On the strip between
