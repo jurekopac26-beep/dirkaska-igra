@@ -7,6 +7,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
+| Obcestje D: dokument `docs/obcestje-d.md` (samo dokument) | biketraveler | `grafika/obcestje-d` | #1529 | Ready; osnova `main`, **združiti po #1125** (vsa koda v razliki je njegova); 22. 12. (partyslo) spojen svež `main`, povezani testi zeleni. |
 | Notranjost MIŠKE na ravni KOLIBRIJA (sedeži, volan, armaturna plošča, pedala, ročica, obloge, tla) | partyslo | `notranjost/miska` | #1927 | Ready 22. 12.: popravek po pregledu (zadnja klop znotraj sten zadnjih kolotekov), spojen svež `main`; brskalniška `cars-ui` in `garage` v CI, golden prek `golden.yml` |
 | CI hitreje: poteki samo za Ready PR, »Meja telefona« po oznaki, Hitri krog s toliko deli, kot jih rabi (uporabnik 22. 12.) | jure.kopac26 | `popravek/ci-hitreje` | #1918 | Ready 22. 12.: samo `.github/workflows/`, povezani testi in actionlint zeleni |
 | Rdeč `main`: nestabilna testa `perf` (`gneca-spa`, 243 klicev ob meji 238) in `denar` (obvestilo izgine po 6 s); samo testa, `docs/nestabilni-testi.md`, 16 in 17 | partyslo | `popravek/gneca-spa-nestabilen` | #1835 | popravljeno 21. 12.: Spa v 8 od 8 zagonih 204 (največ 212); meja in golden ista |
@@ -257,6 +258,7 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 | 10.27 | #1629 | Meni: preleti kamere 2 (`meni/kamere-1`, sklad #1194 → #1629 → #1635) | biketraveler | 12. 12.: spojen svež `zbirna/meni-bt-28-11` (= `main`), `js/routes.js` po progah; Ready in združitev prepusti Združevanju. |
 | 10.25 | #1314 | Promet brez kolesarjev in motoristov (`promet/brez-kolesarjev`; odločitev 29. 11.) | partyslo | osnutek, testi zeleni; »Ready for review« ob mestu med prvima dvema, pred združitvijo svež `main`. |
 | 10.26 | #1169 | Meni, kamera 1: proga cela od začetka, zemljevidi 12 prog (`meni/kamera1`) | partyslo | osnutek, testi zeleni; »Ready for review« ob mestu med prvima dvema, pred združitvijo svež `main`. |
+| 10.27 | #1125 | Livorno: obcestje AAA V4 (ograje, drevoredi, robniki, znaki iz OSM; `js/world-obcestje.js`; `grafika/aaa-e0-v4`) | biketraveler | **odobril uporabnik 4. 12.** (#382, 7397280663); 9. 12. spojen svež `main`, Ready for review; pripelje Združevanje. |
 | 10.27 | #1385 | CI: opis PR (Lastnik, Predaja) in oznaka v-delu (`tools/opis-pr.js`) | biketraveler | Ready 9. 12.; spojen z `main`, testi zeleni. |
 | 10.27 | #1196 | Dodelava proge Luanda, Angola (`dodelava/luanda`) | biketraveler | Matej odobril za Združevanje, ko je CI zelen; pregled 9. 12. (jure.kopac26): komentator brez imena trga po lokalu. |
 | 10.28 | #1573 | Kariera Atlas: tovorni depo in letališče na zemljevidu #1572 (`kariera/atlas-mesta`, na `kariera/atlas-izvedba`) | biketraveler | Ready for review; dirka depoja (11. 12.) in TV snemanje letališča (helikopter, letalo) priklopljena. Ostane: podnaslov P905, angleški zemljevid z #1572. |
