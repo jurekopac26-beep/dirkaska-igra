@@ -490,10 +490,13 @@ const Napake = (function () {
   const cas = (t) => { const u = Math.max(0, Math.round(t * 1000)); return Math.floor(u / 60000) + ':' + p2(Math.floor(u / 1000) % 60) + '.' + String(u % 1000).padStart(3, '0'); };   // (1:23.456, as the game's clock)
   // everything the report says: the moments, the race's flags not marked (where the player was), the race, the device, the text's lines
   const ena = (t) => String(t).replace(/\s*\n\s*/g, ' / ');   // (a note in one line of the text: its lines joined by " / ")
-  // the race's sound, only where it was not simply heard (Sfx.health): turned off in the settings, or built anew and why (a phone without sound)
+  // the race's sound, always (Sfx.health), so that a phone without it says why: on or off in the settings, the state of the sound's context, its
+  // sample rate and clock (its time, and how fast it went in the race: 1 as it should), the gains during the race (all/race/under the commentator), the
+  // loudest at the way out, how many times it was built anew and why, the last refusal. A report without zvok= comes from an old js/sfx.js
   function zvok() {
     let h = null; try { h = Sfx.health(); } catch (_) { }
-    return !h || h.state === 'none' ? '' : !h.on ? ' zvok=izklopljen' : h.rebuilt || h.why ? ' zvok=' + h.state + '/' + h.why + '/obnovljen:' + h.rebuilt : '';
+    if (!h) return '';
+    return ' zvok=' + (h.on ? 'vklop' : 'izklopljen') + ',' + h.state + ',' + h.hz + 'Hz,ura=' + h.time + 's×' + (h.rate < 0 ? '?' : h.rate) + ',jakost=' + (h.out || '?') + ',vrh=' + h.top + ',obnovljen=' + h.rebuilt + (h.why ? '/' + h.why : '') + (h.err ? ',napaka=' + h.err : '');
   }
   function porocilo() {
     if (!Z.meta && G) { Z.meta = G.meta(); Z.map = G.map(); }
