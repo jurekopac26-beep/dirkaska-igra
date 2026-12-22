@@ -45,7 +45,7 @@ try {
   let r = run(tmp);
   check('the old way brought back: the tool takes it (exit 0)', r.status === 0, said(r));
   check("EN_NAME: Spa's (the same as in its file) and Livorno's gone from js/game.js, the rest of it as it was", lineOf('js/game.js', /const EN_NAME = \{/) === en0, lineOf('js/game.js', /const EN_NAME = \{/).slice(0, 200));
-  check("Livorno's English name in its file (say), in the block of its own settings", /^    say: 'Livorno',$/m.test(rd('js/tracks/livorno.js')) && rd('js/tracks/livorno.js').includes('tools/razdeli-proge.mjs'));
+  check("Livorno's English name in its file (say), in the block of its own settings", /^    say: 'Livorno',( rainP: [0-9.]+,)?$/m.test(rd('js/tracks/livorno.js')) && rd('js/tracks/livorno.js').includes('tools/razdeli-proge.mjs'));
   check("GRASS_NAT: Spa's gone, the rest of it as it was", lineOf('js/world.js', /const GRASS_NAT = \{/) === gn0, lineOf('js/world.js', /const GRASS_NAT = \{/));
   check("the grid freed the old way: World.keep('LV', 'livorno') before World.ext.livorno, the line gone from World.build",
     /World\.keep\('LV', 'livorno'\);[^\n]*\n\s*World\.ext\.livorno =/.test(rd('js/world-livorno.js')) && !rd('js/world.js').includes("API.LV = null"));

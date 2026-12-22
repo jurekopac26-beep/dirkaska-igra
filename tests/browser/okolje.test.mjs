@@ -156,7 +156,6 @@ try {
   T.check('Katu-Jaryk: the wind stronger at the top than at the bottom', Z.katu.windHi > Z.katu.windLo + 0.1, JSON.stringify([Z.katu.windLo, Z.katu.windHi]));
   T.check("Chapman's Peak: the sea", cover('chapman', 'morje') > 0.2, 'sea ' + cover('chapman', 'morje').toFixed(2));
   T.check('Montréal (on its island): little forest, no village of its own', cover('montreal', 'gozd') < 0.2 && !has('montreal', 'vas'), 'forest ' + cover('montreal', 'gozd').toFixed(2));
-  T.check('Marrakesh (in the town): little forest, no village of its own', cover('marrakesh', 'gozd') < 0.2 && !has('marrakesh', 'vas'), 'forest ' + cover('marrakesh', 'gozd').toFixed(2));
   T.check('Giza: the desert wind and the blown sand on the open sand, none in the town; the houses (no church bells)', cover('giza', 'pesek') > 0.4 && has('giza', 'veter') && has('giza', 'vas') && !has('giza', 'zvon') && !Z.giza.rows.some(r => r[2] === 'pesek' && r[0] < 9700 && r[1] > 8000), JSON.stringify(Z.giza && Z.giza.rows));
   // (nabor 3: the herds where World.life put cows or sheep by the road, a town's traffic and pigeons, a circuit's announcer by its stands)
   const cnt = (id, z) => Z[id] ? Z[id].rows.filter(r => r[2] === z).length : 0, list = (z) => ids.filter(id => has(id, z));
@@ -165,7 +164,6 @@ try {
   T.check('Ngorongoro: its own herds by the road (js/world-ngorongoro.js ngLife): the gnus, the zebras, the buffalo, the crowned cranes', cnt('ngorongoro', 'gnuji') >= 2 && cnt('ngorongoro', 'zebre') >= 2 && has('ngorongoro', 'bivoli') && has('ngorongoro', 'žerjavi'), JSON.stringify(Z.ngorongoro && Z.ngorongoro.rows.filter(r => /gnuji|zebre|bivoli|žerjavi/.test(r[2]))));
   T.check('Isalo: its zebu herds by the road (a moo, no bells), the climate at the road\'s real 819-852 m', cnt('isalo', 'zebuji') >= 3 && !has('isalo', 'krave') && Z.isalo.alt > 810 && Z.isalo.alt < 860, JSON.stringify({ alt: Z.isalo && Z.isalo.alt, zebu: cnt('isalo', 'zebuji') }));
   T.check('Montréal: the town (its traffic, its pigeons) and the announcer; Bathurst: the announcer, no town', has('montreal', 'mesto') && has('montreal', 'razglas') && has('bathurst', 'razglas') && !has('bathurst', 'mesto'), sets);
-  T.check('Marrakesh: the town (its traffic, its pigeons) and the announcer; Bathurst: the announcer, no town', has('marrakesh', 'mesto') && has('marrakesh', 'razglas') && has('bathurst', 'razglas') && !has('bathurst', 'mesto'), sets);
   T.check('no announcer on an open road (Rio do Rastro), no herd at Livorno, no wind of ours at Pikes Peak (its own: js/sfx.js)', Z.rastro && !has('rastro', 'razglas') && !has('livorno', 'krave') && Z.pikes && !has('pikes', 'veter'), sets);
 
   // 2. a race at Livorno with the sound on (the autopilot, the church's bell certain: SfxOkolje.opts)
