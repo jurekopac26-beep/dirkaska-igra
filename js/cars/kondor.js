@@ -266,6 +266,103 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             for (let i = -2; i <= 2; i++) K.rect(2.226, 0.48, i * 0.17, 0.012, 0.34, ALU, inn({ dir: 'x' }));
             K.box(2.27, 0.685, 0, 0.04, 0.02, 0.06, 0, ALU, ALU, true, IN);
           } }
+        // ---- the underside, for the garage's view from below (the lift): no paint on it, never dented (sub-range 'dno' of the body). The
+        //      V12 in front, the drive at the back. From the nose: the tray under the radiator with the guard's plate, the bay open from
+        //      below between the wheel houses (the sump, the cross-member with the lower arms), the gearbox running into the backbone's
+        //      recess between the two floors (the prop shaft and both pipes in it, each through a middle silencer: the lanes of the pipes
+        //      seen under the open bonnet), the floor rising over the rear axle (the differential on its cross-member, the half shafts,
+        //      the lower arms), the tank's foot behind the axle, the silencer across the tail to the four tips. The stock exhaust makes
+        //      room for the garage's (K.fitted.auspuh: its drum across the tail, its own pipes forward: mounts.auspuh).
+        //      Visoki: the rack and its rods, the arms' second legs, the shafts' boots and joints, the gearbox's mount, the brake and
+        //      fuel lines, the hand brake's cables, the floors' ribs, the jacking points, the straps, the sump's plug and fins ----
+        { const PAN = [0.075, 0.075, 0.08], PAN2 = [0.1, 0.1, 0.108], STL = [0.2, 0.2, 0.215], ALU = [0.46, 0.47, 0.49], ALU2 = [0.36, 0.37, 0.39], EXH = [0.4, 0.38, 0.35], RUB = [0.05, 0.05, 0.055], CU = [0.46, 0.33, 0.2], TNK = [0.3, 0.31, 0.33];
+          const hi = K.hi, WZ = 0.64, TB = 0.38, FY = 0.28, HY = 0.318, CY = 0.45, RZ = 0.45, EY = 0.29, EZ = 0.7;   // (WZ: the wheel houses' inner walls, TB their foot; FY: the floors at the sills' foot; HY: the high floor (the recess's roof, under the bay and the luggage), CY: over the rear axle; RZ: the recess's half width; EY, EZ: the tail's edge strips)
+          const X0 = -1.17, X1 = 0.92, XR = -1.93, XF = 1.68, XC = -1.72, PZ = 0.39, PY = 0.262;   // (the cabin's floors between the wheel houses, the houses' far ends, the channel's rear wall; the pipes' lanes)
+          const fc = (pts, col, out) => { const [a, b, c] = pts, u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+            const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+            K.face(n[0] * out[0] + n[1] * out[1] + n[2] * out[2] < 0 ? pts.slice().reverse() : pts, col); };
+          const DN = [0, -1, 0];
+          const pan = (x0, x1, y, z0, z1, col, y1, zb0, zb1) => fc([[x0, y, z0], [x1, y1 == null ? y : y1, zb0 == null ? z0 : zb0], [x1, y1 == null ? y : y1, zb1 == null ? z1 : zb1], [x0, y, z1]], col || PAN, DN);   // (a strip of the floor, seen from below: at y, or falling to y1 at x1)
+          const rise = (x, y0, y1, z0, z1, dx, col) => fc([[x, y0, z0], [x, y1, z0], [x, y1, z1], [x, y0, z1]], col || PAN, [dx, 0, 0]);   // (a step in it, across)
+          const wall = (x0, x1, y0, y1, z, dz, col) => fc([[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]], col || PAN, [0, 0, dz]);   // (a step in it, along)
+          // (an open-topped trough hanging under the floor: its foot x0 .. x1, half width w round zc, at y0; its four walls flare by e up to y1)
+          const tub = (x0, x1, zc, w, y0, y1, e, col, colB) => { const a = [[x0, y0, zc - w], [x1, y0, zc - w], [x1, y0, zc + w], [x0, y0, zc + w]], b = [[x0 - e, y1, zc - w - e], [x1 + e, y1, zc - w - e], [x1 + e, y1, zc + w + e], [x0 - e, y1, zc + w + e]];
+            fc(a, colB || col, DN);
+            for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; fc([a[i], a[j], b[j], b[i]], col, [(a[i][0] + a[j][0]) / 2 - (x0 + x1) / 2, 0, (a[i][2] + a[j][2]) / 2 - zc]); } };
+          const tube = (a, b, r, col, n) => K.cyl(a, b, r, col, { n, capA: null, capB: null });
+          const strap = (x, y0, y1, z) => { fc([[x, y0, z - 0.015], [x, y1, z - 0.015], [x, y1, z + 0.015], [x, y0, z + 0.015]], RUB, [-1, 0, 0]);   // (a rubber hanger up to the floor, seen from behind; Visoki: from the front too)
+            if (hi) fc([[x + 0.002, y0, z - 0.015], [x + 0.002, y1, z - 0.015], [x + 0.002, y1, z + 0.015], [x + 0.002, y0, z + 0.015]], RUB, [1, 0, 0]); };
+          const fit = (K.fitted && K.fitted.auspuh) || 0, own = fit === 6 || fit >= 9, mid = fit === 12 || fit === 15, LZ = -1;   // (own: the garage's exhaust with its own pipes; LZ: the side of its single tip, js/deli/zadaj.js's L_)
+          K.part('body', () => {
+            // the floor: the tail (its edges at the shell's foot, the silencer's room between them), between the rear wheel houses with
+            // the channel over the axle, the cabin's two floors and the backbone's recess, the bay's roof, the nose's tray
+            pan(-2.4, XR, HY, -EZ, EZ);
+            for (const sd of [-1, 1]) {
+              pan(-2.4, -2.26, EY, sd * EZ, sd * 0.8, PAN, EY, sd * EZ, sd * 0.868); pan(-2.26, XR, EY, sd * EZ, sd * 0.868, PAN, EY, sd * EZ, sd * 0.894);
+              wall(-2.4, XR, EY, HY, sd * EZ, -sd);
+              rise(XR, HY, TB, sd * WZ, sd * EZ, -1); rise(XR, EY, TB, sd * EZ, sd * 0.894, -1);   // behind the rear wheels
+              wall(XR, XC, HY, TB, sd * WZ, -sd);   // under the houses' walls
+              pan(X0, X1, FY, sd * RZ, sd * 0.904, PAN, FY, sd * RZ, sd * 0.918);   // the cabin's floor on this side, to the sill
+              wall(X0, X1, FY, HY, sd * RZ, -sd, PAN2);   // the recess's wall
+              rise(X0, FY, CY, sd * RZ, sd * WZ, -1); rise(X0, FY, TB, sd * WZ, sd * 0.904, -1);   // the floor's ends at the wheel houses
+              rise(X1, FY, HY, sd * RZ, sd * WZ, 1); rise(X1, FY, TB, sd * WZ, sd * 0.918, 1);
+              wall(X1, XF, HY, TB, sd * WZ, -sd);
+              rise(XF, FY, TB, sd * WZ, sd * 0.918, 1); }   // ahead of the front wheels
+            pan(XR, XC, HY, -WZ, WZ); rise(XC, HY, CY, -WZ, WZ, 1); pan(XC, X0, CY, -WZ, WZ, PAN2); rise(X0, HY, CY, -RZ, RZ, -1);   // the channel over the axle
+            pan(X0, X1, HY, -RZ, RZ, PAN2);   // the recess's roof: the backbone
+            pan(X1, XF, HY, -WZ, WZ, PAN2); rise(XF, FY, HY, -WZ, WZ, -1);   // over the bay
+            pan(XF, 1.95, FY, -0.918, 0.918); pan(1.95, 2.26, FY, -0.74, 0.74, PAN, 0.25); pan(2.26, 2.38, 0.25, -0.74, 0.74, PAN, 0.23, -0.72, 0.72);   // the nose's tray (the bumper's corners hollow beside it: the garage's kits fix into them)
+            pan(1.98, 2.24, 0.273, -0.5, 0.5, ALU2, 0.248);   // the guard's plate under the radiator
+            tub(1.15, 1.95, 0, 0.14, 0.235, HY, 0.03, ALU, ALU2);   // the V12's sump
+            tub(0.3, 1.09, 0, 0.11, 0.24, HY, 0.035, ALU2, ALU);   // the bell housing and the gearbox behind it
+            K.bar([0.3, 0.292, 0], [-1.465, 0.34, 0], 0.02, STL, { n: hi ? 6 : 3 });   // the prop shaft
+            K.cyl([-1.55, 0.34, -0.11], [-1.55, 0.34, 0.11], 0.085, ALU2, { n: hi ? 8 : 6 });   // the differential, on the axle's line
+            K.box(1.3, 0.2, 0, 0.09, 0.035, 1.1, 0, STL, null, false);   // the front cross-member, under the sump
+            K.box(-1.55, 0.2, 0, 0.08, 0.03, 0.62, 0, STL, null, false);   // the rear one, under the differential
+            tub(-1.98, -1.76, 0, 0.28, 0.262, HY, 0.02, TNK, [0.26, 0.27, 0.29]);   // the tank's foot, behind the axle, between the pipes
+            for (const sd of [-1, 1]) {
+              K.bar([-1.55, 0.34, sd * 0.11], [-1.55, 0.35, sd * 0.7], 0.016, STL, { n: hi ? 5 : 3 });   // the half shafts
+              K.bar([-1.55, 0.215, sd * 0.31], [-1.55, 0.22, sd * 0.7], 0.014, STL, { n: 3 });   // the rear lower arms (under the pipes)
+              K.bar([1.3, 0.218, sd * 0.55], [1.3, 0.225, sd * 0.7], 0.016, STL, { n: 3 }); }   // the front lower arms
+            K.bar([X0, FY - 0.006, 0.56], [X1, FY - 0.006, 0.56], 0.005, CU, { n: 3 });   // the brake line along the floor
+            if (!own) {   // the stock pipes: from the manifolds' feet along the recess, each through its middle silencer, under the half shafts
+              for (const sd of [-1, 1]) { const far = fit && sd !== LZ && fit !== 3 && fit !== 4;   // (the garage's drum across the tail: a short one stops short of this side)
+                tube([0.86, 0.27, sd * PZ], [far ? XR + 0.03 : fit ? -2.12 : -2.05, PY, sd * PZ], 0.033, EXH, hi ? 8 : 6);
+                if (far) tube([XR + 0.03, PY, sd * PZ], [-2.12, PY, sd * 0.14], 0.033, EXH, hi ? 8 : 6);
+                K.cyl([-0.25, PY, sd * PZ], [-0.75, PY, sd * PZ], 0.052, EXH, { n: hi ? 8 : 6 });
+                for (const x of [0.4, -0.9]) strap(x, PY + 0.02, HY, sd * PZ);
+                if (!fit) { strap(-2.1, 0.29, HY, sd * 0.2);
+                  for (const z of [0.5, 0.62]) tube([-2.1, 0.26, sd * z], [-2.24, 0.26, sd * z], 0.03, EXH, hi ? 6 : 4); } }   // to the four tips
+              if (!fit) K.cyl([-2.1, 0.258, -0.665], [-2.1, 0.258, 0.665], 0.06, EXH, { n: hi ? 8 : 6 });   // the silencer across the tail
+            } else for (const sd of [-1, 1]) {   // (the garage's own pipes: the manifolds' feet into their front ends; a single pipe's far bank under the gearbox)
+              const x1 = fit === 6 ? -0.2 : 0.6, z1 = fit === 12 ? sd * 0.036 : fit === 15 ? 0 : (fit === 6 || fit === 9 ? LZ : sd) * 0.224;
+              if (mid || z1 * sd > 0) tube([0.86, 0.27, sd * PZ], [x1, 0.264, z1], 0.024, EXH, hi ? 5 : 4);
+              else { const xm = fit === 6 ? 0.42 : 0.74; tube([0.86, 0.27, sd * PZ], [xm, 0.214, sd * 0.02], 0.024, EXH, hi ? 5 : 4); tube([xm, 0.214, sd * 0.02], [x1, 0.264, z1], 0.024, EXH, hi ? 5 : 4); } }
+            if (hi) {
+              K.cyl([1.44, 0.215, -0.3], [1.44, 0.215, 0.3], 0.016, ALU2, { n: 6, capA: null, capB: null });   // the steering rack under the sump, its boots and track rods
+              for (const sd of [-1, 1]) {
+                K.cyl([1.44, 0.215, sd * 0.3], [1.44, 0.215, sd * 0.39], 0.026, RUB, { n: 5, capA: null, capB: null, r2: 0.012 });
+                K.bar([1.44, 0.215, sd * 0.39], [1.42, 0.25, sd * 0.7], 0.008, STL, { n: 3 });
+                K.bar([1.0, 0.25, sd * 0.4], [1.3, 0.222, sd * 0.68], 0.013, STL, { n: 4 });   // the front arms' rear legs
+                K.bar([-1.36, 0.25, sd * 0.3], [-1.55, 0.22, sd * 0.68], 0.013, STL, { n: 3 });   // the rear arms' second legs
+                K.cyl([-1.55, 0.3405, sd * 0.12], [-1.55, 0.342, sd * 0.21], 0.04, RUB, { n: 6, capA: null, capB: null, r2: 0.022 });   // the shafts' boots
+                K.cyl([-1.55, 0.3485, sd * 0.6], [-1.55, 0.35, sd * 0.69], 0.022, RUB, { n: 6, capA: null, capB: null, r2: 0.04 });
+                K.bar([X0, FY - 0.006, 0.56], [-1.3, CY - 0.008, sd * 0.62], 0.005, CU, { n: 3 }); K.bar([X1, FY - 0.006, 0.56], [1.1, HY - 0.008, sd * 0.62], 0.005, CU, { n: 3 });   // the brake lines to the wheels
+                K.bar([-0.3, HY - 0.008, sd * 0.05], [-1.4, 0.4, sd * 0.62], 0.004, STL, { n: 3 });   // the hand brake's cables
+                for (const z of [0.58, 0.74]) tub(-0.95, 0.7, sd * z, 0.02, FY - 0.009, FY, 0.012, PAN2);   // the floors' pressed ribs
+                for (const x of [-0.9, 0.65]) K.box(x, FY - 0.006, sd * 0.85, 0.09, 0.012, 0.05, 0, STL, null, false);   // the jacking points under the sills
+                K.bar([0.5, 0.236, sd * 0.1], [0.5, FY - 0.004, sd * 0.5], 0.014, STL, { n: 3 });   // the gearbox's mount, across the recess to the floors
+                pan(-0.82, -0.18, HY - 0.004, sd * PZ - 0.058, sd * PZ + 0.058, ALU);   // the heat shields over the middle silencers
+                if (!own) for (const x of [0.84, -0.21, -0.79]) K.cyl([x, x > 0 ? 0.27 : PY, sd * PZ], [x - 0.012, x > 0 ? 0.27 : PY, sd * PZ], 0.042, STL, { n: 6 });   // the pipes' flanges
+              }
+              K.bar([-1.76, 0.3, -0.2], [1.15, 0.3, -0.2], 0.006, [0.13, 0.13, 0.14], { n: 3 });   // the fuel line from the tank to the engine
+              for (const x of [0.3, -1.465]) K.cyl([x, x < -1 ? 0.34 : 0.292, 0], [x - 0.05, x < -1 ? 0.3415 : 0.2935, 0], 0.032, STL, { n: 6 });   // the shaft's joints
+              for (const x of [-1.92, -1.82]) pan(x - 0.012, x + 0.012, 0.26, -0.305, 0.305, STL);   // the tank's straps
+              K.cyl([1.55, 0.227, 0], [1.55, 0.235, 0], 0.016, STL, { n: 6, capB: null });   // the sump's plug
+              for (const x of [1.22, 1.36, 1.74, 1.88]) pan(x - 0.008, x + 0.008, 0.233, -0.13, 0.13, ALU);   // its fins
+              K.cyl([-1.635, 0.34, 0], [-1.66, 0.34, 0], 0.07, ALU, { n: 8, capB: null, capA: ALU });   // the differential's cover
+            }
+          }, { sub: 'dno', noCrush: true }); }
         for (const id of ['vzmeti', 'amortizerji', 'stabilizatorji', 'dim_gum']) K.deli(id, () => {});   // (the hidden parts, stock: none)
       },
     },
