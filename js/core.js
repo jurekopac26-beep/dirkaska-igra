@@ -3129,7 +3129,7 @@ const Core = (function () {
       this.pol = this.police = this.pos = this.propKnock = this.propKnockV = this.propSnd = this.propSndV = this.relT = this.rescued = this.revNo = this.rl = 0;
       this.rpPit = this.rpmTarget = this.rubber = this.sc = this.sec = this.secEv = this.secN = this.secPB = this.secS = this.secT = this.skCap = this.st = 0;
       this.stripe = this.stripeCol = this.tankKg = this.tfEdge = this.tfFol = this.tfHi = this.tfLo = this.tfPen = this.tfStk = this.tfVg = this.tfVgS = 0;
-      this.tow = this.ty = this.uLim = this.uRl = this.uT = this.vprof = this.wedgeT = this.wreck = this.xrK = this.zbOut = this.zbT = 0;
+      this.tow = this.ty = this.uLim = this.uRl = this.uT = this.vprof = this.wedgeT = this.wings = this.wreck = this.xrK = this.zbOut = this.zbT = 0;
       this.cSr = this.color = this.csKs = this.vAngP = 0;
       for (const k of Object.keys(this)) this[k] = undefined;
       // The numbers that are, sooner or later, not whole (same day, same page). A field first written with a small integer is an integer
@@ -3166,7 +3166,7 @@ const Core = (function () {
       this.tracG = U ? TRAC_G * U.trac : TRAC_G; this.brakeG = U ? BRAKE_G * U.brake : BRAKE_G; this.aeroK = (U ? U.aeroK : 0) + (SU ? SETUP_AEROK[sw] : 0);
       if (model.tracK) this.tracG *= model.tracK; if (model.brakeK) this.brakeG *= model.brakeK;   // (the formula, the prototype, the electric car's launch)
       if (WT) { this.arc = Object.assign({}, this.arc, { amax: this.arc.amax * WT.grip, tz: WT.turn }); this.brakeG *= WT.brk; this.tracG *= WT.trac; }
-      if (model.aero) { this.aeroK += model.aero; this.aeroK0 = this.aeroK; }   // the formula, the prototype (aeroK0: with both wings)
+      if (model.aero) { this.aeroK += model.aero; this.aeroK0 = this.aeroK; this.wings = { z: [0, 0, 0, 0] }; }   // the formula, the prototype (aeroK0: with both wings; wings: what they have taken, partDz)
       this.upg = U ? { motor: upgLv(opts.upg, 'motor'), gume: upgLv(opts.upg, 'gume'), zavore: upgLv(opts.upg, 'zavore'), aero: upgLv(opts.upg, 'aero') } : null;
       this.upgGrip = U ? U.grip : 0;   // autopilot / AI corner-speed scale (0 = stock car)
       this.m = model;
@@ -3802,20 +3802,23 @@ const Core = (function () {
   // the roof's sag (roofDmg 0..1, the renderer's) by the damage: from model.roof0 (def.phys.roof0; 0.4 without one) to 95 %; the Kolibri's from
   // 0 (the user's: its roof, what the camera behind it sees most, more caved in with every per cent)
   const roofOf = (c) => { const r0 = c.m.roof0; return r0 == null ? clamp((c.dmg - 0.4) / 0.55, 0, 1) : clamp((c.dmg - r0) / (0.95 - r0), 0, 1); };   // (without one: exactly as it always was, to the last bit)
-  const knock = (c, amt, lx, lz) => { const k = knockK(c); if (HITS.log) HITS.log(c, amt, k); applyDamage(c, amt * k, lx, lz); };
+  const knock = (c, amt, lx, lz) => { const k = knockK(c); if (HITS.log) HITS.log(c, amt, k); applyDamage(c, amt * k, lx, lz, c.dmgK ? 1 : (c.m.knockK || 1) / k); };
   // Damage: overall 0..1 plus zones (0 front, 1 rear, 2 left = -z, 3 right = +z). lx/lz = local impact point
   // (x forward, z to the right); without a point the hit is spread over the whole car (hard landing).
-  function applyDamage(c, amt, lx, lz) {
+  // The parts that carry downforce (partDz) break as before the ~100 knocks (docs/igra.md, »Luči in maska«): c.wings.z, their own zones, take a
+  // knock's whole strength, wk times amt (a direct blow: 1), the car itself only its share
+  function applyDamage(c, amt, lx, lz, wk) {
     if (!c.dmgMode || !(amt > 0) || c.pitG) return;   // (on the pit road: no damage, see Race.pitStep)
     if (c.dmgK) amt *= c.dmgK;   // (the run from the police: the patrol cars' reinforced bumpers, the player's car a little tougher)
     if (c.m.dmgK) amt *= c.m.dmgK;   // (a vehicle's own toughness, model.dmgK: a truck's frame, a kart's tubes)
     const d0 = c.dmg;
     c.dmg = Math.min(1, c.dmg + amt);
-    if (lx == null) { for (let k = 0; k < 4; k++) c.dz[k] = Math.min(1, c.dz[k] + amt * 0.6); c.roofDmg = Math.max(c.roofDmg, roofOf(c)); spareOff(c); if (c.wreck) { wheelRule(c, d0, amt); if (c.kt) ktFire(c, d0, amt, -1); wreckCheck(c); } return; }
+    const wz = c.wings ? c.wings.z : null, aw = amt * (wk || 1);
+    if (lx == null) { for (let k = 0; k < 4; k++) { c.dz[k] = Math.min(1, c.dz[k] + amt * 0.6); if (wz) wz[k] = Math.min(1, wz[k] + aw * 0.6); } c.roofDmg = Math.max(c.roofDmg, roofOf(c)); spareOff(c); if (c.wreck) { wheelRule(c, d0, amt); if (c.kt) ktFire(c, d0, amt, -1); wreckCheck(c); } return; }
     if (c.kt) ktHit(c, amt, lx, lz, d0);   // (the Kolibri's tyres)
     const M = c.m, hl = M.len * 0.5, hw = M.wid * 0.5;
     const zone = Math.abs(lx) / hl >= Math.abs(lz) / hw ? (lx >= 0 ? 0 : 1) : (lz < 0 ? 2 : 3);
-    c.dz[zone] = Math.min(1, c.dz[zone] + amt * 1.7);
+    c.dz[zone] = Math.min(1, c.dz[zone] + amt * 1.7); if (wz) wz[zone] = Math.min(1, wz[zone] + aw * 1.7);
     if (c.dents.length < 24) c.dents.push({ lx, lz, amt });
     if (XR.glass && amt >= GLASS.amt && (c.glassN || 0) < GLASS.perCar) {   // (Razbijanje: šipe: a pane broken by it, its glass on the road there: Race._glassStep)
       c.glassN = (c.glassN || 0) + 1; const gh = Math.cos(c.h), gs = Math.sin(c.h); (c.glassReq || (c.glassReq = [])).push(c.x + lx * gh - lz * gs, c.z + lx * gs + lz * gh); }
@@ -3839,7 +3842,7 @@ const Core = (function () {
       const P = PT[name];
       if (P.spare) { if (c.dmg >= SPARE.off) detachPart(c, name, P); continue; }   // (a spare wheel: by the car's damage alone, SPARE)
       if (maskHeld(c, name, P)) continue;
-      if (P.wh != null ? c.dmgMode === 2 && !(c.wreck && c.wreck.rule) && c.cd[P.wh] >= 0.7 && c.dmg >= 0.75 : c.dz[P.z] >= P.th || (P.corner != null && c.cd[P.corner] >= (P.cth || 0.55))) detachPart(c, name, P);
+      if (P.wh != null ? c.dmgMode === 2 && !(c.wreck && c.wreck.rule) && c.cd[P.wh] >= 0.7 && c.dmg >= 0.75 : partDz(c, name, P) >= P.th || (P.corner != null && c.cd[P.corner] >= (P.cth || 0.55))) detachPart(c, name, P);
     }
     if (c.wreck) { wheelRule(c, d0, amt); wreckCheck(c); }
   }
@@ -3967,7 +3970,11 @@ const Core = (function () {
   const MASK = { bumperF: 1, hood: 1, cover: 1, fenderL: 1, fenderR: 1, quarterL: 1, quarterR: 1, bumperR: 1, trunk: 1, tailgate: 1, spoiler: 1, wing: 1 }, MASK_DMG = 0.7;   // (applyDamage: the face and the tail stay on till 70 %; the renderer's damage table too, xTabHit; the rear quarters as the front wings, the user, 14. 12. 2026: of the side only a door comes off before that (and a mirror))
   // part `name` (its entry P) of the face or the tail held on (not lost, not hanging loose: the renderer asks too) till the car is 70 % gone;
   // a part that carries downforce on a car that has it (an aero car's wing or splitter): never held
-  const maskHeld = (c, name, P) => !!MASK[name] && !c.tfv && !(c.dmg >= MASK_DMG) && !(c.aeroK0 != null && ((P && P.df != null) ? P.df : c.m.parts ? 0 : WING[name]) > 0);
+  const dfOf = (c, name, P) => c.aeroK0 == null ? 0 : ((P && P.df != null) ? P.df : c.m.parts ? 0 : WING[name]) || 0;   // (its share of that downforce; 0: none)
+  const maskHeld = (c, name, P) => !!MASK[name] && !c.tfv && !(c.dmg >= MASK_DMG) && !(dfOf(c, name, P) > 0);
+  // how battered the zone a part goes by is (it comes off at P.th, hangs loose before that, the renderer): the car's own, for a part that
+  // carries downforce its own (c.wings: the knocks' whole strength, applyDamage)
+  const partDz = (c, name, P) => c.wings && dfOf(c, name, P) > 0 ? c.wings.z[P.z] : c.dz[P.z];
   // detachable parts: damage zone + threshold, mass (kg), collision radius, thickness, local position (fraction of half length/width), height
   const PARTS = {
     mirrorL: { z: 2, th: 0.35, m: 1, r: 0.2, h: 0.1, lx: 0.15, lz: -1.12, y: 0.95 },
@@ -9433,7 +9440,7 @@ const Core = (function () {
     }
     repairCar(c) {   // good as new: body, panels, lamps, glass; the renderer rebuilds the car when repairN changes (shown bit by bit over the stop before it: REPAIR)
       c.dmg = 0; c.dz = [0, 0, 0, 0]; c.dents = []; c.cd = [0, 0, 0, 0]; c.lightOut = [0, 0, 0, 0]; c.lamp1 = 0; c.glassN = 0; c.lost = {}; c.detach = []; c.winOut = [0, 0, 0, 0]; c.roofDmg = 0;
-      if (c.aeroK0 != null) c.aeroK = c.aeroK0;   // (new wings)
+      if (c.aeroK0 != null) { c.aeroK = c.aeroK0; if (c.wings) c.wings.z.fill(0); }   // (new wings)
       if (c.wreck) wreck0(c.wreck);   // (a kit vehicle: its wheels back on, no wreck to shed; a retirement stays)
       if (c.flt) { c.flt.pw = -1; c.flt.pk = 0; }   // (failures: a new tyre for a cut one)
       c.repairN = (c.repairN || 0) + 1;
@@ -9450,7 +9457,7 @@ const Core = (function () {
       const k = c.dmg > NEED_DMG ? NEED_DMG / c.dmg : 1, M = c.m, hl = M.len * 0.5, hw = M.wid * 0.5;
       c.dmg *= k; c.roofDmg *= k; for (let i = 0; i < 4; i++) { c.dz[i] *= k; c.cd[i] *= k; }
       c.lightOut = [0, 0, 0, 0]; c.lamp1 = 0; c.glassN = 0; c.winOut = [0, 0, 0, 0]; c.lost = {}; c.detach = [];
-      if (c.aeroK0 != null) c.aeroK = c.aeroK0;   // (new wings)
+      if (c.aeroK0 != null) { c.aeroK = c.aeroK0; if (c.wings) c.wings.z.fill(0); }   // (new wings)
       if (W) wreck0(W);
       c.dents = []; [[hl * 0.85, 0], [-hl * 0.85, 0], [0, -hw], [0, hw]].forEach(([lx, lz], i) => { if (c.dz[i] > 0.03) c.dents.push({ lx, lz, amt: Math.min(0.35, c.dz[i] / 1.7) }); });   // (applyDamage's zone takes 1.7 x a knock)
       c.repairN = (c.repairN || 0) + 1;
@@ -10091,7 +10098,7 @@ const Core = (function () {
 
   return { ways, EN, Endless, setCrash, XR, setTest, TX, PM: { FULL: PM_FULL, WRECK: PM_WRECK, amt: pmAmt, GEN: PM_GEN }, KV, KV_IDS, XROLL, crashCollide, CRASH, G, clamp, lerp, wrapPi, sstep, rng, LAUNCH, launchSev, PIT_LAUNCH, Track, BB, RUB, TCOLD, noteGrade, codrvSay, codrvCap, codrvRoad, CD_CAP, CD_EN, CD_MAX, CD_MAX2, TRACK_DEF, PIKES_DEF, TRACKS, MODELS, PROMET, PROMET_SKIPPED, PROMET_SETS, prometOf, prometKeys, prometAdd: registerPromet, ASSISTS, autoBrake, AB, Car, Race, wallCollide, carCollide, aiControl, stubDrive, stubPlace, DRIVER_NAMES, driverChar, UPG, upgMods, upgStats, applyDeli, dressOnly, lookWire, lookRead, CSK, CSP, CSASSIST, CSSURF, NVK, NVASSIST,
     aiDriver, CHAMPS, CHAMP_PTS, PLAYER_KEY, champPoints, champTable, champKeys, tyreFor, TYRE_GRIP, TYRE_BRK, WET, WET_BRK, COLD, TYRE_CMP, cmpFor, STRAT, TYRE_WORN, TYRE_CLIFF, TYRE_BURST, TYRE_WMAX, tyreCliff, tyreCliff4, tyreWear4, tyreW4, TW4, RAIN_STOP, CAREER, careerPrize, careerCarK, careerUpgPrice,
-    TEZA, DEFS, DEFS_SKIPPED, CATS, SND_KINDS, PARTS, PART_SETS, partsOf, SPARE, applyDamage, HITS, hitsOf, rawOf, knockK, AIF, careerWear, detachPart, DEB, KT, ktGrip, ktWear, wreckCar, maskHeld, aiModel, fieldSize, statsOf, ARC, heirOf, fuelTank, REPAIR, repairU, BAY, RED, LOD, quickArgs, HAPTIC, CREW_U, Haptic, PIT_V, stopDur, stopJobs, keepTyres, NEED_DMG, TLK, tlPlace, tlPose, voznjaFaze, voznjaIzSloga, voznjaOdmik,
+    TEZA, DEFS, DEFS_SKIPPED, CATS, SND_KINDS, PARTS, PART_SETS, partsOf, SPARE, applyDamage, HITS, hitsOf, rawOf, knockK, AIF, careerWear, detachPart, DEB, KT, ktGrip, ktWear, wreckCar, maskHeld, partDz, aiModel, fieldSize, statsOf, ARC, heirOf, fuelTank, REPAIR, repairU, BAY, RED, LOD, quickArgs, HAPTIC, CREW_U, Haptic, PIT_V, stopDur, stopJobs, keepTyres, NEED_DMG, TLK, tlPlace, tlPose, voznjaFaze, voznjaIzSloga, voznjaOdmik,
     MAN, manRev, DRAG, PWR_MULT };
 })();
 
