@@ -7,7 +7,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
-| Garaža: deli GADA 7L (izpuh iz garaže, 35. mesto od 38; dodelil #382) | biketraveler | `garaza/gad-deli` | #1885 | 22. 12.: mesto `auspuh` (35 od 38), pregled delov 15/15; povezani testi tečejo |
+| Garaža: deli GADA 7L (izpuh iz garaže, 35. mesto od 38; dodelil #382) | biketraveler | `garaza/gad-deli` | #1885 | 22. 12.: mesto `auspuh` (35 od 38), pregled delov 15/15, povezani testi 8 od 8; čaka CI in Združevanje |
 | Popravek rdečega `main`: kit.test.js (medved), odsevnika iz `avti-realizem.js` (#1618) v četrtinah | biketraveler | `popravek-main-kit-medved` | #1795 | Ready 21. 12.: odsevnika na `bumperR`, kit in povezani zeleni |
 | Popravek `main`: zvok v dirki (telefon Android: brez zvoka na vseh progah, v garaži zvok dela; Koordinacija 20. 12.) | biketraveler | `popravek/zvok-main` | #1793 | osnutek 20. 12.: samozagon konteksta med dirko + utrditev odklepa; povezani 12/12, sound, zvok-dirka, menu-zvok zeleni |
 | Ngorongoro: optimizacija ngFar, prelet proge | biketraveler | `dodelava/ngorongoro` | #1245 | v delu 15. 12. (biketraveler): spoj svežega `main`, rdeči testi, nato Ready |
