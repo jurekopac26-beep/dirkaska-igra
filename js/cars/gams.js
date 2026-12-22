@@ -37,12 +37,46 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         flapR: { z: 3, th: 0.5, m: 1, r: 0.25, h: 0.03, lx: -0.85, lz: 0.84, y: 0.22 },
       },
       over: { trunk: { lx: -0.93, y: 0.98 }, hood: { lx: 0.72, y: 0.86 }, wing: { lx: -0.88, y: 1.42 } } },
-    // where the garage's parts go (js/deli.js, look units): the wing over the roof's rear edge, in the wing's part (in place of the big wing
-    // on its endplates); the head lamps where the slim lamps are, in the lamps' parts; the rims on its wheels
+    // where the garage's parts go (js/deli.js, look units; the contract in docs/deli.md): the wing over the roof's rear edge, in the wing's part
+    // (in place of the big wing on its endplates); the head lamps where the slim lamps are, in the lamps' parts; the rims on its wheels
     mounts: {
       krilo: { x: -1.72, w: 0.6, part: 'wing' },
       zarometi: { x: 2.122, y0: 0.62, lean: 0, zc: 0.53, yc: 0.62, s: 0.32, hosts: ['headL', 'headR'], depth: 0.04 },
       platisca: {},
+      // (js/deli/spredaj.js) the bumpers' faces, the splitter's foot (the stock splitter), the sills between the box arches; the bonnet between
+      // the louvres; the black band between the lamps; the indicators over the corner intakes, ahead of the front arches, under the tail lamps
+      aero: { xf: 2.12, xr: -2.09, w: 0.79, yf: 0.28, yr: 0.32, sill: [-0.93, 0.84], ws: 0.87, ys: 0.25, exh: [0.6, 0.06] },
+      hauba: { x0: 0.95, x1: 1.98, w: 0.54 },
+      maska: { x: 2.121, y0: 0.62, lean: 0, yc: 0.62, w: 0.7, h: 0.05 },
+      zmigavci: { front: { x: 2.122, y: 0.52, z: 0.7, w: 0.12, h: 0.03, part: 'body' }, side: { x: 1.82, y: 0.66, z: 0.884, host: 'body' },
+        rear: { x: -2.082, y: 0.5, z: 0.7, part: 'bumperR' }, mirror: { x: 0.7105, y: 1.0, z: 0.97, w: 0.12, parts: ['mirrorL', 'mirrorR'] } },
+      relijske_luci: { bumper: [2.119, 0.42, 0.42], nose: [2.106, 0.64], intake: [2.129, 0.44, 1.1, 0.22], roof: [-0.09, 0.58], pod: [2.109, 0.52, 0.78, 0.62], part: 'bumperF' },
+      // (js/deli/zadaj.js) the lamps in the tail's corners, the bar across the tailgate's lower panel; the big pipe on the right; that panel
+      // (the loft's end cap: face) and the glass; the tow points; the flaps behind the wheels
+      zadnje_luci: { x: -2.066, zc: 0.6, yc: 0.82, w: 0.14, h: 0.3, s: 1.1, shape: [[-0.18, 0.085], [-0.18, -0.085], [0.18, -0.085], [0.18, 0.085]], hosts: ['tailL', 'tailR'], bar: { x: -2.083, y: 0.86, w: 0.36, part: 'trunk' } },
+      auspuh: { x: -2.12, y: 0.27, z: -0.6, r: 0.06, len: 0.22, part: 'bumperR', drum: 0.245, pipe: 0.262 },
+      prtljaznik: { x: [-2.08, -2.02], glass: -1.72, w: 0.38, face: [-2.08, 0.6, 1.0], cells: 7, part: 'trunk' },
+      vlecne_kljuke: { f: [2.124, 0.39, -0.56], r: [-2.09, 0.38, 0.35] },
+      lovilci_blata: { x: [0.86, -1.76], z: [0.67, 0.89], y: [0.32, 0.06], sill: [-0.9, 0.8, 0.28, 0.86], part: 'body', parts: ['fenderL', 'fenderR', 'flapL', 'flapR'] },
+      // (js/deli/streha.js) the scoop in its part, up to the green lamp; the aerials beside the start number and behind it; the louvres on the
+      // rear glass. No streha: the scoop, the green lamp and the start number fill the short roof up to the wing
+      stresna_zajemalka: { x: -0.06, z: 0, back: -0.58, part: 'scoop' },
+      antena: { x: -1.42, z: 0.4, fin: [-1.4, 0], front: [-0.14, 0.46], part: 'body' },
+      zaluzije: { x0: -2.0, y0: 1.062, x1: -1.76, y1: 1.326, w: 0.52 },
+      // (js/deli/bok.js) the stock mirrors; the doors inside their shut lines, the handles over the peaks, the glass from the door's rear edge
+      ogledala: { x: 0.66, y: 1.0, z: 0.97, w: 0.12, h: 0.09, d: 0.15, z0: 0.8 },
+      vrata: { x: [-0.36, 0.77], y: [0.43, 0.9], handle: [-0.22, 0.83, 0.911, 0.15, 0.028], win: [[-0.33, 0.08], [0.3, 0.08], [0.03, 0.6], [0.03, 0.9], [-0.33, 0.9]], frame: [-0.37, -0.33, 0.9, 0.98], netIn: 0.004 },
+      zavore: { s: 1 }, matice: { k: 5, r: 0.2 },
+      // (js/deli/barve.js) the stripes beside the scoop and the start number; the decals on the doors over the peaks, ahead of the front arches,
+      // on the quarters; the sun strip; the calipers; the fuel cap on the right rear quarter (none stock)
+      barva: {}, zatemnitev: {}, luc_pod_avtom: {}, gume: {},
+      crte: { x: [[-1.75, 2.2]], z: [0.3, 0.45] },
+      nalepke: { side: [[-0.34, 0.7], [1.76, 1.95], [-0.92, -0.4]], y: [0.6, 0.86], hood: { x: [1.2, 1.95], z: [0.06, 0.28] }, roof: { x: [-1.54, -1.3] } },
+      soncni_pas: { x: [-0.04, 0.1] }, zamasek: { x: -1.86, y: 0.8, z: 0.892, r: 0.045 },
+      celjusti: { r: [0.085, 0.16], a: [70, 125] },
+      // (js/deli/skriti.js) the filter for the airbox beside the engine, the battery and the turbo in the stock ones' places, the chip at the bulkhead
+      filter_zraka: { x: 1.5, y: 0.405, z: 0.4 }, akumulator: { x: 1.1, y: 0.41, z: 0.44 }, turbo: { x: 1.82, y: 0.45, z: 0.05, ic: [1.93, 0.32, 0] }, cip: { x: 0.93, y: 0.62, z: -0.12 },
+      vzmeti: { in: 0.15, top: 0.7 }, amortizerji: { in: 0.15, top: 0.7 }, stabilizatorji: { in: 0.15, floor: 0.27 }, dim_gum: {},
     },
     // the look: a loft through the sections below (look units = metres: the centre of mass at x 0, the axles at 1.27 / -1.36), the standard
     // regions split it into the parts (bumpers, bonnet, tailgate with its glass, fenders, quarters, doors with their glass), the details on
@@ -92,26 +126,29 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         // the nose: the slim lamps on its corners (each a part of its own; the garage's lamps in their place: K.deli, mounts.zarometi), the
         // black band between them
         K.deli('zarometi', () => { for (const sd of [-1, 1]) K.headLamp(2.122, 0.62, sd * 0.53, 0.05, { shape: 'rect', w: 0.32, h: 0.06, ring: null, host: sd < 0 ? 'headL' : 'headR' }); });
-        K.rect(2.121, 0.62, 0, 0.7, 0.05, B);
+        K.deli('maska', () => K.rect(2.121, 0.62, 0, 0.7, 0.05, B));
+        // (the garage's aero kit: one with canards takes the dive planes' place, one with a rear lip or a diffuser the tail's box and fins)
+        const kit = K.fitted && K.fitted.aero;
         // the front bumper: the big mouth, the intakes in its corners, the splitter and the dive planes
         K.part('bumperF', () => {
           K.grille(2.121, 0.44, 0, 1.2, 0.24, { slats: 3 });
           for (const sd of [-1, 1]) K.rect(2.118, 0.38, sd * 0.72, 0.16, 0.18, B);
-          K.box(2.06, 0.2, 0, 0.2, 0.035, 1.74, 0, B);
-          for (const sd of [-1, 1]) K.box(2.04, 0.34, sd * 0.78, 0.18, 0.02, 0.14, 0, B);
+          const blade = () => K.box(2.06, 0.2, 0, 0.2, 0.035, 1.74, 0, B);
+          K.deli('aero', blade); if (kit === 2 || kit === 4) blade();   // (skirts or a diffuser alone: the car's own blade stays)
+          if (![9, 11, 12, 14, 16].includes(kit)) for (const sd of [-1, 1]) K.box(2.04, 0.34, sd * 0.78, 0.18, 0.02, 0.14, 0, B);
         }, { hinge: [[2.06, 0.3, -0.7], [2.06, 0.3, 0.7]] });
         // the tail: thin lamps on its corners in black surrounds (each a part of its own, on the quarters), a lit bar under them on each
         // corner running down; the open tail under them: the dark mesh, the diffuser's fins, the big pipe on the right, the tow strap
-        for (const sd of [-1, 1]) { const tp = sd < 0 ? 'tailL' : 'tailR';
+        K.deli('zadnje_luci', () => { for (const sd of [-1, 1]) { const tp = sd < 0 ? 'tailL' : 'tailR';
           K.rect(-2.085, 0.86, sd * 0.6, 0.38, 0.09, B, { dir: '-x', part: tp });
           K.tailLamp(-2.09, 0.86, sd * 0.6, 0.34, 0.045, { host: tp });
-          K.tailLamp(-2.09, 0.74, sd * 0.74, 0.05, 0.2, { host: tp }); }
+          K.tailLamp(-2.09, 0.74, sd * 0.74, 0.05, 0.2, { host: tp }); } });
         K.part('bumperR', () => {
           K.grille(-2.085, 0.45, 0, 1.2, 0.22, { dir: -1, slats: 4, col: DK });
-          K.box(-2.02, 0.2, 0, 0.16, 0.13, 1.5, 0, B);
-          for (const z of [-0.45, -0.15, 0.15, 0.45]) K.box(-2.1, 0.2, z, 0.12, 0.12, 0.02, 0, B);
-          K.exhaust(-2.12, 0.27, 0.6, 0.06, 0.22);
-          K.rect(-2.087, 0.33, -0.62, 0.05, 0.06, K.rgb(0xf2c200), { dir: '-x' });
+          if (!kit || kit <= 3) K.box(-2.02, 0.2, 0, 0.16, 0.13, 1.5, 0, B);
+          if (!kit || kit <= 3) for (const z of [-0.45, -0.15, 0.15, 0.45]) K.box(-2.1, 0.2, z, 0.12, 0.12, 0.02, 0, B);
+          K.deli('auspuh', () => K.exhaust(-2.12, 0.27, 0.6, 0.06, 0.22));
+          K.deli('vlecne_kljuke', () => K.rect(-2.087, 0.33, -0.62, 0.05, 0.06, K.rgb(0xf2c200), { dir: '-x' }));
         }, { hinge: [[-2.05, 0.3, -0.7], [-2.05, 0.3, 0.7]] });
         // the wing: a big plank at the roof's rear edge, its tall endplates running down the C-pillars to the shoulders (a part of its own;
         // the garage's wing in its place: K.deli, mounts.krilo)
@@ -126,18 +163,25 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         // the roof scoop, the hybrid's green safety lamp behind it
         K.part('scoop', () => {
           const ring = (x, hw, h) => { const y0 = L.topY(x, 0) - 0.012; return [[x, y0, -hw], [x, y0 + h, -hw * 0.75], [x, y0 + h, hw * 0.75], [x, y0, hw]]; };
-          K.skin([ring(-0.06, 0.17, 0.07), ring(-0.48, 0.13, 0.012)], B, D, B);
+          K.deli('stresna_zajemalka', () => K.skin([ring(-0.06, 0.17, 0.07), ring(-0.48, 0.13, 0.012)], B, D, B));
         }, { noCrush: true });
         K.box(-0.62, L.topY(-0.62, 0) - 0.01, 0, 0.05, 0.04, 0.08, 0, K.rgb(0x22e04a));
         // the mudflaps (a face each way): behind the front wheels (the fenders'), behind the rear ones (their own parts)
         const flap = (x, y, z, w, h) => { K.rect(x + 0.006, y, z, w, h, DK, { dir: 'x' }); K.rect(x - 0.006, y, z, w, h, DK, { dir: '-x' }); };
-        for (const sd of [-1, 1]) {
+        K.deli('lovilci_blata', () => { for (const sd of [-1, 1]) {
           K.part(sd < 0 ? 'fenderL' : 'fenderR', () => flap(0.86, 0.19, sd * 0.78, 0.22, 0.26));
           K.part(sd < 0 ? 'flapL' : 'flapR', () => flap(-1.76, 0.2, sd * 0.79, 0.24, 0.3), { noDent: true, hinge: [[-1.76, 0.34, sd * 0.67], [-1.76, 0.34, sd * 0.91]] });
-        }
+        } });
         // the black door mirrors, the wipers on the cowl
-        for (const sd of [-1, 1]) K.mirror(0.66, 1.0, sd * 0.97, { col: B });
+        K.deli('ogledala', () => { for (const sd of [-1, 1]) K.mirror(0.66, 1.0, sd * 0.97, { col: B }); });
         for (const z of [-0.36, 0.2]) K.bar([0.83, 0.99, z - 0.26], [0.78, 1.02, z + 0.26], 0.01, B, { n: 4, part: 'wiperFront' });   // (a part: both blades come off together)
+        // the garage's parts with no stock piece to replace: the bonnet's vents and scoops, the indicators, the extra lamps, the tailgate's
+        // pieces and its glass's louvres, the aerials, the doors' handles and nets, the stripes, the decals, the sun strip, the fuel cap, the
+        // calipers, the chip and the suspension
+        K.part('hood', () => K.deli('hauba', () => {}));
+        K.part('trunk', () => { K.deli('prtljaznik', () => {}); K.deli('zaluzije', () => {}); });
+        K.part('body', () => K.deli('antena', () => {}));
+        for (const id of ['zmigavci', 'relijske_luci', 'vrata', 'crte', 'nalepke', 'soncni_pas', 'zamasek', 'celjusti', 'cip', 'vzmeti', 'amortizerji', 'stabilizatorji', 'dim_gum']) K.deli(id, () => {});
         K.hinge('hood', [0.82, 0.97, -0.6], [0.82, 0.97, 0.6]);
         K.hinge('trunk', [-1.72, 1.38, -0.55], [-1.72, 1.38, 0.55]);
         K.hinge('doorL', [0.66, 0.4, -0.88], [0.66, 0.85, -0.88]); K.hinge('doorR', [0.66, 0.4, 0.88], [0.66, 0.85, 0.88]);
@@ -226,17 +270,19 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.cyl([1.13, 0.66, -0.28], [1.13, 0.66, 0.28], 0.06, AL, ob(6, { capA: AL2, capB: AL2 }));   // (the plenum, its runners)
           for (const z of [-0.21, -0.07, 0.07, 0.21]) K.bar([1.14, 0.65, z], [1.24, 0.6, z], 0.03, AL, ob(3));
           for (const z of [-0.21, -0.07, 0.07, 0.21]) K.bar([1.69, 0.6, z], [1.8, 0.52, z * 0.45 + 0.02], 0.024, EX, ob(3));   // (the exhaust's pipes, the turbo, the downpipe)
+          K.deli('turbo', () => {
           K.cyl([1.84, 0.5, -0.07], [1.84, 0.5, 0.06], 0.075, EX, ob(6, { capA: [0.3, 0.22, 0.17], capB: null }));
-          K.cyl([1.84, 0.5, 0.06], [1.84, 0.5, 0.15], 0.07, AL, ob(6, { capA: null, capB: AL2 }));
+          K.cyl([1.84, 0.5, 0.06], [1.84, 0.5, 0.15], 0.07, AL, ob(6, { capA: null, capB: AL2 })); });
           K.bar([1.82, 0.44, -0.04], [1.73, 0.315, -0.04], 0.028, EX, ob(3)); K.bar([1.73, 0.315, -0.04], [0.84, 0.315, 0.1], 0.028, EX, ob(3));
+          K.deli('filter_zraka', () => {
           K.box(1.66, 0.46, 0.46, 0.3, 0.17, 0.2, 0, [0.07, 0.07, 0.075], DKG, true, o);   // (the airbox, its duct into the compressor)
-          K.bar([1.74, 0.56, 0.37], [1.84, 0.5, 0.15], 0.04, HO, ob(3));
+          K.bar([1.74, 0.56, 0.37], [1.84, 0.5, 0.15], 0.04, HO, ob(3)); });
           K.box(2.045, 0.3, 0, 0.04, 0.2, 0.76, 0, AL, AL2, true, o);   // (the intercooler low in the mouth, the radiator behind it, its fan)
           K.box(1.985, 0.3, 0, 0.05, 0.4, 0.84, 0, [0.42, 0.44, 0.47], DKG, true, o);
           K.discX(1.958, 0.5, -0.2, 0.16, 6, [0.12, 0.12, 0.13], -1, o);
           K.cyl([1.42, 0.47, -0.31], [1.42, 0.47, -0.53], 0.15, AL2, ob(6, { r2: 0.11, capA: null, capB: AL }));   // (the gearbox on the block's left end)
           K.box(0.87, 0.7, -0.4, 0.05, 0.07, 0.2, 0, TK, HO, true, o);   // (the pedal box's fluid pots, as one)
-          K.box(0.96, 0.33, 0.44, 0.2, 0.15, 0.13, 0, [0.08, 0.08, 0.09], [0.16, 0.16, 0.18], true, o);   // (the battery, small, low by the bulkhead)
+          K.deli('akumulator', () => K.box(0.96, 0.33, 0.44, 0.2, 0.15, 0.13, 0, [0.08, 0.08, 0.09], [0.16, 0.16, 0.18], true, o));   // (the battery, small, low by the bulkhead)
           K.box(-1.0, 0.31, 0, 0.2, 0.27, 0.72, 0, [0.16, 0.16, 0.18], [0.24, 0.24, 0.26], true, o);   // (the hybrid's unit, its cables to the tunnel)
           for (const z of [-0.06, 0.06]) K.bar([-0.9, 0.44, z], [-0.62, 0.42, z], 0.014, OR, ob(3));
           if (K.hi) {   // (Visoki: the throttle at the plenum's left end, the charge pipe out of the compressor down to the intercooler and back along the
@@ -292,9 +338,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             K.bar([0.96, 0.27, 0.2], [-1.0, 0.27, 0.2], 0.03, EXH, { n: 3 });
             K.bar([-1.0, 0.27, 0.2], [-1.3, 0.38, 0.36], 0.03, EXH, { n: 3 });
             K.bar([-1.3, 0.38, 0.36], [-1.6, 0.285, 0.55], 0.03, EXH, { n: 3 });
-            if (!(K.fitted && K.fitted.auspuh)) {   // (a garage exhaust brings its own drum)
-              K.bar([-1.6, 0.285, 0.56], [-1.9, 0.285, 0.56], 0.06, EXH, { n: 4 });
-              K.bar([-1.9, 0.285, 0.56], [-2.0, 0.27, 0.6], 0.045, EXH, { n: 3 }); }
+            const own = !(K.fitted && K.fitted.auspuh);   // (a garage exhaust brings its own drum: the pipe goes on across to it)
+            K.bar([-1.6, 0.285, 0.56], own ? [-1.9, 0.285, 0.56] : [-1.7, 0.27, 0.4], own ? 0.06 : 0.03, EXH, { n: 4 });
+            K.bar(own ? [-1.9, 0.285, 0.56] : [-1.7, 0.27, 0.4], own ? [-2.0, 0.27, 0.6] : [-1.82, 0.26, 0.15], own ? 0.045 : 0.03, EXH, { n: 3 });
             if (hi) {
               tub(0.72, 0.93, 0, 0.09, 0.262, FY, 0.015, ALU2);   // the transfer box behind the gearbox
               tub(-0.82, -0.4, -0.42, 0.24, 0.262, FY, 0.02, KEV);   // the tank's guard, left of the tunnel
