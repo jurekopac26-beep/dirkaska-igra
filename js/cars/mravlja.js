@@ -45,6 +45,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         crush: { x0: 0, x1: 0, z: 0 } },                                                // (no roof to crush: the driver stays as he is)
       wheels: { style: 'kart', w: 0.13, wR: 0.2, rimK: 0.5, rim: [0.8, 0.68, 0.3], gap: 0.03, arch: false },
       regions: 'none',
+      hi: true,                                                                         // (Visoki: the engine's small details, in the inner block; the shell as Normalni's)
       build(K) {
         const P = K.paint, S = K.strp, B = K.black, FR = [0.6, 0.62, 0.66], DK = [0.14, 0.14, 0.15], AL = [0.7, 0.71, 0.74], SEAT = [0.11, 0.11, 0.11];
         const Y = 0.056, R = 0.016;                                                       // the frame tubes' centre height and radius
@@ -96,6 +97,84 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.rect(-0.08, 0.255, -0.437, 0.29, 0.23, B, { dir: '-z' }); K.rect(-0.08, 0.255, -0.383, 0.29, 0.23, B, { dir: 'z' });
           bar([-0.08, 0.12, -0.38], [-0.08, Y, -0.3], 0.012, FR);
         });
+        // ---- the engine in detail (a kart has no bonnet: the shell above stays as it is, triangle for triangle; this is the inner block,
+        // drawn once a part hangs loose or is off): a water-cooled two-stroke single: the cylinder's foot and the head's studs, the plug, its
+        // cap and lead to the coil, the reed block and the silencer's two inlets, the exhaust's flange and springs, the electric starter and
+        // its battery on the left rail, the fuel's pulse pump and lines, the cooling circuit (the pump on the axle's belt, the two hoses
+        // behind the seat, the radiator's header tank, cap and catch bottle), the chain, the engine's mount. Visoki (K.hi): the clamps, the
+        // nuts, the sensors and their wires, the ignition box and its loom, the fins of the radiator's core ----
+        K.inner(() => K.part('body', () => {
+          const ST = [0.5, 0.51, 0.54], HOSE = [0.1, 0.2, 0.52], WIRE = [0.11, 0.11, 0.12], RED = [0.7, 0.1, 0.08], FUEL = [0.78, 0.72, 0.3], WHT = [0.88, 0.88, 0.84], CASE = [0.17, 0.17, 0.19];
+          const ringN = (n) => Array.from({ length: n }, (_, i) => [Math.cos(i * 2 * Math.PI / n), Math.sin(i * 2 * Math.PI / n)]);
+          const line = (path, r, col, n) => K.sweep(ringN(n || 3), path, col, { scale: () => r });   // a hose, a cable, a wire along its path
+          // the cylinder: its foot on the crankcase, the head's four studs, the water outlet behind the head, the plug, its cap, the lead down to the coil
+          K.box(-0.19, 0.18, 0.37, 0.135, 0.012, 0.135, 0, ST, null, true);
+          for (const a of [-1, 1]) for (const b of [-1, 1]) K.box(-0.155 + a * 0.03, 0.34, 0.37 + b * 0.03, 0.016, 0.014, 0.016, 0, ST, null, true);
+          K.cyl([-0.2, 0.33, 0.365], [-0.25, 0.345, 0.36], 0.016, ST, { n: 5, capA: null });
+          K.cyl([-0.155, 0.345, 0.37], [-0.151, 0.373, 0.37], 0.011, WHT, { n: 5, capA: null });
+          K.cyl([-0.151, 0.373, 0.37], [-0.146, 0.405, 0.37], 0.016, RED, { n: 5, capA: null });
+          line([[-0.147, 0.4, 0.37], [-0.2, 0.42, 0.365], [-0.3, 0.36, 0.36], [-0.335, 0.16, 0.36]], 0.006, WIRE);
+          K.box(-0.33, 0.1, 0.36, 0.04, 0.06, 0.05, 0, CASE);                             // the coil (behind the crankcase)
+          // the exhaust: its flange on the cylinder, the two springs that hold the header on it
+          K.cyl([-0.1415, 0.2707, 0.4021], [-0.12, 0.26, 0.42], 0.034, ST, { n: 6, capA: null });
+          bar([-0.1316, 0.3043, 0.4103], [-0.0794, 0.2719, 0.4538], 0.004, ST); bar([-0.1645, 0.2707, 0.4297], [-0.1069, 0.2439, 0.4699], 0.004, ST);
+          // the intake: the reed block between the crankcase and the carburettor, the throttle's slide and its cable to the right pedal, the silencer's two inlets
+          K.box(-0.1025, 0.105, 0.345, 0.015, 0.07, 0.08, 0, ST);
+          K.cyl([-0.07, 0.19, 0.34], [-0.068, 0.225, 0.34], 0.014, ST, { n: 5, capA: null });
+          line([[-0.068, 0.225, 0.34], [-0.02, 0.25, 0.3], [0.2, 0.1, 0.275], [0.565, 0.13, 0.11]], 0.005, WIRE);
+          for (const z of [0.31, 0.37]) K.cyl([0.055, 0.125, z], [0.085, 0.125, z], 0.02, CASE, { n: 5, capA: null, capB: [0.05, 0.05, 0.055] });
+          // the fuel: the tank's cap, the line to the pulse pump on the right rail, from it over the silencer to the carburettor
+          K.cyl([0.34, 0.16, -0.055], [0.34, 0.175, -0.055], 0.028, CASE, { n: 6, capA: null });
+          K.box(0.1, 0.072, 0.3, 0.05, 0.04, 0.03, 0, AL);
+          line([[0.29, 0.08, 0.1], [0.24, 0.075, 0.2], [0.15, 0.08, 0.285], [0.125, 0.092, 0.3]], 0.006, FUEL);
+          line([[0.09, 0.112, 0.3], [0.07, 0.2, 0.265], [-0.04, 0.205, 0.31], [-0.055, 0.19, 0.36]], 0.006, FUEL);
+          // the cooling circuit: the radiator's header tank, its cap, the catch bottle at its front and the overflow tube to it
+          K.box(-0.08, 0.39, -0.41, 0.33, 0.022, 0.06, 0, AL, null, true);
+          K.cyl([0.03, 0.412, -0.41], [0.03, 0.43, -0.41], 0.02, ST, { n: 6, capA: null });
+          K.cyl([0.115, 0.17, -0.41], [0.115, 0.29, -0.41], 0.026, WHT, { n: 6, capA: null });
+          K.cyl([0.115, 0.29, -0.41], [0.115, 0.305, -0.41], 0.012, CASE, { n: 4, capA: null });
+          line([[0.05, 0.418, -0.41], [0.115, 0.4, -0.41], [0.115, 0.305, -0.41]], 0.005, WHT);
+          // (the pump on its bracket at the left rail, driven off the axle by a belt)
+          K.cyl([-0.4, 0.115, -0.36], [-0.4, 0.115, -0.31], 0.034, AL, { n: 6 });
+          K.box(-0.4, 0.07, -0.33, 0.03, 0.02, 0.05, 0, FR, null, true);
+          K.cyl([-0.4, 0.115, -0.31], [-0.4, 0.115, -0.296], 0.018, CASE, { n: 6, capA: null });
+          K.cyl([-0.52, 0.14, -0.31], [-0.52, 0.14, -0.296], 0.032, CASE, { n: 6 });
+          bar([-0.4, 0.133, -0.303], [-0.52, 0.172, -0.303], 0.004, B); bar([-0.4, 0.097, -0.303], [-0.52, 0.108, -0.303], 0.004, B);
+          // (the hoses: the radiator's foot to the pump; the pump behind the seat to the cylinder; the head behind the seat to the radiator's top)
+          const hLow = [[-0.245, 0.15, -0.41], [-0.31, 0.14, -0.415], [-0.375, 0.125, -0.405], [-0.4, 0.115, -0.362]];
+          const hIn = [[-0.4, 0.149, -0.335], [-0.49, 0.205, -0.31], [-0.62, 0.2, -0.25], [-0.62, 0.2, 0.22], [-0.5, 0.2, 0.262], [-0.32, 0.22, 0.27], [-0.215, 0.235, 0.338]];
+          const hOut = [[-0.25, 0.345, 0.36], [-0.34, 0.33, 0.275], [-0.5, 0.27, 0.262], [-0.62, 0.24, 0.22], [-0.62, 0.24, -0.25], [-0.5, 0.3, -0.36], [-0.35, 0.36, -0.41], [-0.245, 0.36, -0.41]];
+          for (const h of [hLow, hIn, hOut]) line(h, 0.013, HOSE, 4);
+          // the electrics: the battery strapped on the left rail, its terminals, the starter on the crankcase behind the cylinder, the cable
+          // to it along the cross tube, the earth to the frame
+          K.box(0.1, 0.072, -0.325, 0.11, 0.08, 0.06, 0, CASE, [0.24, 0.24, 0.27]);
+          K.box(0.1, 0.072, -0.325, 0.02, 0.084, 0.064, 0, [0.3, 0.32, 0.36], null, true);
+          K.box(0.07, 0.152, -0.325, 0.018, 0.014, 0.018, 0, RED, null, true); K.box(0.13, 0.152, -0.325, 0.018, 0.014, 0.018, 0, ST, null, true);
+          K.cyl([-0.285, 0.208, 0.32], [-0.285, 0.208, 0.415], 0.027, [0.22, 0.22, 0.24], { n: 6, capA: ST, capB: ST });
+          line([[0.07, 0.166, -0.325], [0.07, 0.1, -0.28], [0.185, 0.085, -0.26], [0.185, 0.085, 0.26], [-0.1, 0.085, 0.262], [-0.26, 0.17, 0.268], [-0.285, 0.208, 0.318]], 0.005, RED);
+          bar([0.13, 0.166, -0.325], [0.17, 0.075, -0.3], 0.005, WIRE);
+          // the engine's mount under the crankcase, the chain's two runs to the axle's sprocket
+          K.box(-0.21, 0.034, 0.37, 0.23, 0.016, 0.17, 0, ST);
+          K.bar([-0.31, 0.166, 0.309], [-0.52, 0.21, 0.309], 0.007, [0.32, 0.32, 0.34], { n: 4 }); K.bar([-0.31, 0.08, 0.309], [-0.52, 0.07, 0.309], 0.007, [0.32, 0.32, 0.34], { n: 4 });
+          if (K.hi) {
+            const clamp = (p, q) => { const d = [q[0] - p[0], q[1] - p[1], q[2] - p[2]], k = 0.014 / (Math.hypot(d[0], d[1], d[2]) || 1);   // a hose clamp at p (towards q)
+              K.bar([p[0] + d[0] * k * 0.5, p[1] + d[1] * k * 0.5, p[2] + d[2] * k * 0.5], [p[0] + d[0] * k * 1.5, p[1] + d[1] * k * 1.5, p[2] + d[2] * k * 1.5], 0.016, AL, { n: 5 }); };
+            for (const h of [hLow, hIn, hOut]) { clamp(h[0], h[1]); clamp(h[h.length - 1], h[h.length - 2]); }
+            for (const z of [-0.1, 0.1]) K.box(-0.62, 0.183, z, 0.032, 0.074, 0.008, 0, WIRE);   // (the two hoses tied together behind the seat)
+            for (const a of [-1, 1]) for (const b of [-1, 1]) K.box(-0.19 + a * 0.054, 0.192, 0.37 + b * 0.054, 0.014, 0.01, 0.014, 0, AL, null, true);   // the cylinder's base nuts
+            for (const x of [-0.28, -0.14]) K.box(x, 0.02, 0.3, 0.03, 0.02, 0.05, 0, FR);   // the mount's clamps under the rail
+            K.cyl([-0.0833, 0.2757, 0.4517], [-0.0764, 0.2991, 0.4574], 0.006, AL, { n: 4, capA: null });   // the exhaust's temperature probe, the head's water sensor: their wires to the front panel
+            K.cyl([-0.225, 0.34, 0.362], [-0.225, 0.362, 0.362], 0.006, AL, { n: 4, capA: null });
+            line([[-0.0764, 0.2991, 0.4574], [-0.02, 0.272, 0.305], [0.2, 0.115, 0.268], [0.44, 0.2, 0.05]], 0.004, WIRE);
+            bar([-0.225, 0.362, 0.362], [-0.02, 0.272, 0.305], 0.004, WIRE);
+            line([[-0.12, 0.1, 0.29], [-0.05, 0.09, 0.265], [0.075, 0.09, 0.288]], 0.005, WIRE);   // the pump's pulse line from the crankcase
+            line([[0.34, 0.175, -0.055], [0.3, 0.2, -0.09], [0.28, 0.07, -0.11]], 0.004, WHT);   // the tank's breather
+            K.cyl([0.215, 0.076, 0.223], [0.18, 0.078, 0.257], 0.012, WHT, { n: 5 });       // the fuel filter in the line
+            K.box(-0.02, 0.072, -0.32, 0.07, 0.035, 0.045, 0, CASE, [0.24, 0.24, 0.27]);     // the ignition box behind the battery, its loom behind the seat to the coil
+            line([[-0.055, 0.09, -0.32], [-0.38, 0.09, -0.275], [-0.62, 0.165, -0.25], [-0.62, 0.165, 0.22], [-0.45, 0.24, 0.27], [-0.36, 0.24, 0.34], [-0.335, 0.16, 0.35]], 0.004, WIRE);
+            for (const y of [0.19, 0.255, 0.32]) { K.rect(-0.08, y, -0.439, 0.29, 0.006, [0.3, 0.31, 0.33], { dir: '-z' }); K.rect(-0.08, y, -0.381, 0.29, 0.006, [0.3, 0.31, 0.33], { dir: 'z' }); }   // the core's fins
+          }
+        }));
         // ---- the driver in the seat, leaning back with it: helmet, suit, gloves on the wheel, boots on the pedals ----
         K.driver(-0.42, 0.86, 0, { r: 0.13, lean: 0.38, suit: K.shade(P, 0.45), band: S, hands: [0.1, 0.5, 0.155], knee: [0.1, 0.36, 0.17], feet: [0.55, 0.12, 0.12] });   // (the suit a darker shade of the kart's colour: he stands out from it)
         // ---- the front fairing (the nose cone over the front bumper) and its front panel: 'nose' ----

@@ -246,6 +246,7 @@ Kategorije po vrsti v eni seji (varčni način, odločitev uporabnika 1. 11. 202
   - BIZON (odprt Can-Am): brez žarometov, smernikov, relijskih luči, ogledal, vrat, stekla in strehe (sončni pas, zatemnitev, antena, žaluzije), brez `auspuh` (megafoni prosto pod odprtim repom) in `filter_zraka` (lijaki za lok).
   - STRELICA (formula 1961): samo krilo, maska v ustih nosu, ogledali na zaslonu, kolesa, barve in skriti deli (akumulator v nosu); vsega drugega avto nima (luči, karoserija ob kolesih, vrata, streha).
   - MRAVLJA (kart): kolesa, zavore, matice, barva, luč pod avtom, gume, čeljusti, dim gum (`dim_gum.w`: široke zadnje gume).
+    - Motor v podrobnostih (22. 12. 2026): kart nima haube, zato je lupina enaka do trikotnika (1390), podrobnosti vodno hlajenega dvotaktnega enovaljnika (svečka in tuljava, jezičkasti ventil, prirobnica in vzmeti izpuha, zaganjalnik z akumulatorjem, črpalka goriva s cevmi, hladilni krog s črpalko na osi, veriga) pa so v notranjem bloku `body` (718, na Visokih 1018 trikotnikov), ki se nariše, ko kak del visi ali odpade. Skritih mest iz garaže nima, nič ni zasedeno.
   - Mesta, ki so morala biti krajša ali drugje: TIGER `maska.comb` 1,25 in krajši pasovi `nalepke` (bočni plameni čez tri prereze lofta so imeli +556); TORNADO in KOZOROG `nalepke` med prerezi lofta; KOZOROG `aero.w` 0,87 (kanarde sicer 10 cm v nosu), `aero.yr` 0,28 (prečna letev difuzorja nad konico izpuha na levi), `krilo.front` −1,55 (plavut prototipa krila 16 za žaluzijami).
 
 ### Tovornjaki (`kamen`, veja `deli/avti-tovornjaki`)
