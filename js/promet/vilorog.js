@@ -19,7 +19,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
     stats: { power: 4, grip: 3, weight: 4, drift: 4 },
     price: 0, pk: 'ta1',
     snd: { kind: 'v8', hz: 0.9, turbo: 0, loud: 1 },
-    partNames: { tailgate: 'tailgate', headL: 'left head lamp', headR: 'right head lamp',
+    partNames: { grille: 'front grille', tailgate: 'tailgate', headL: 'left head lamp', headR: 'right head lamp',
       tailL: 'left tail lamp', tailR: 'right tail lamp', plate: 'number plate', wiperFront: 'windscreen wiper', aerial: 'aerial' },
     // the truck's set (the bumpers, the doors, the mirrors) and the pickup's own: the bonnet, the tailgate, each lamp, the plate on
     // the rear step bumper (one pair of doors: a regular cab)
@@ -27,8 +27,10 @@ var PROMET_DEFS = PROMET_DEFS || [];
       extra: {
         hood: { lx: 0.65 },
         tailgate: { z: 1, th: 0.7, m: 14, rW: 0.45, h: 0.08, lx: -1.07, lz: 0, f: 0.35 },
-        headL: { z: 0, th: 0.42, corner: 0, cth: 0.4, m: 1, r: 0.16, h: 0.07, lx: 0.9, lz: -0.68, y: 1.1 },
-        headR: { z: 0, th: 0.42, corner: 1, cth: 0.4, m: 1, r: 0.16, h: 0.07, lx: 0.9, lz: 0.68, y: 1.1 },
+        // (the grille between the lamps: a part of its own, as a race car's: its and the lamps' thresholds by the mass, Traffic._dent: off in a head-on hit at about 50 km/h, not yet at 30)
+        grille: { z: 0, th: 0.132, m: 2.5, r: 0.44, h: 0.04, lx: 0.91, lz: 0, y: 1 },
+        headL: { z: 0, th: 0.15, corner: 0, cth: 0.142, m: 1, r: 0.16, h: 0.07, lx: 0.9, lz: -0.68, y: 1.1 },
+        headR: { z: 0, th: 0.15, corner: 1, cth: 0.142, m: 1, r: 0.16, h: 0.07, lx: 0.9, lz: 0.68, y: 1.1 },
         tailL: { z: 1, th: 0.42, corner: 2, cth: 0.4, m: 1, r: 0.15, h: 0.05, lx: -1.07, lz: -0.9, y: 1.08 },
         tailR: { z: 1, th: 0.42, corner: 3, cth: 0.4, m: 1, r: 0.15, h: 0.05, lx: -1.07, lz: 0.9, y: 1.08 },
         plate: { z: 1, th: 0.4, m: 1, r: 0.17, h: 0.02, lx: -1.1, lz: 0, y: 0.535, on: 'bumperR' },
@@ -119,9 +121,10 @@ var PROMET_DEFS = PROMET_DEFS || [];
           K.headLamp(2.3935, 1.1, sd * 0.68, 0.07, { shape: 'rect', w: 0.26, h: 0.2, ring: B, host: hz });
           K.rect(2.3895, 1.1, sd * 0.68, 0.24, 0.18, [0.05, 0.05, 0.055], { part: 'body' });   // (its socket, dark: seen once the lamp is knocked out)
           K.rect(2.3985, 1.1, sd * 0.68, 0.2, 0.012, [0.7, 0.72, 0.76], { host: hz }); } });
-        K.deli('maska', () => { K.rect(2.4005, 1.0, 0, 0.98, 0.46, GR, { part: 'body' });
+        K.rect(2.405 + 0.002, 1.0, 0, 0.88, 0.38, B, { part: 'body' });   // (the grille's opening, dark: seen once the grille is knocked off)
+        K.part('grille', () => K.deli('maska', () => { K.rect(2.4005, 1.0, 0, 0.98, 0.46, GR, { part: 'grille' });
           K.grille(2.405, 1.0, 0, 0.88, 0.38, { slats: 1, col: B, slatCol: GR });
-          K.rect(2.407, 1.08, 0, 0.9, 0.07, GR, { part: 'body' }); });
+          K.rect(2.407, 1.08, 0, 0.9, 0.07, GR, { part: 'grille' }); }));
         // ---- the front bumper (steel, a fleet truck's: no fog lamps): the plate, the intake under it; the indicators at the lamps' outer ends and the
         //      repeaters on the fenders; the black lips under the bumpers (the garage's: K.deli) ----
         K.part('bumperF', () => {

@@ -18,14 +18,16 @@ var PROMET_DEFS = PROMET_DEFS || [];
     stats: { power: 3, grip: 4, weight: 10, drift: 3 },
     price: 0, pk: 'ta1',
     snd: { kind: 'i4', hz: 1.05, turbo: 0, loud: 0.66 },
-    partNames: { spoiler: 'roof spoiler', headL: 'left head lamp', headR: 'right head lamp', tailL: 'left tail lamp', tailR: 'right tail lamp',
+    partNames: { grille: 'front grille', spoiler: 'roof spoiler', headL: 'left head lamp', headR: 'right head lamp', tailL: 'left tail lamp', tailR: 'right tail lamp',
       plate: 'number plate', wiperFront: 'windscreen wiper', wiperRear: 'rear wiper', aerial: 'aerial' },
     // (lx / lz: the part's place as a share of the half length / half width; f: its height, (y - y0) / (ht - y0))
     parts: { set: 'car', ht: 1.69, y0: 0.21, drop: ['fenderL', 'fenderR', 'quarterL', 'quarterR'],
       extra: {
         spoiler: { z: 1, th: 0.6, m: 2, r: 0.42, h: 0.05, lx: -0.93, lz: 0, f: 0.98 },
-        headL: { z: 0, th: 0.42, corner: 0, cth: 0.4, m: 1.2, r: 0.2, h: 0.08, lx: 0.95, lz: -0.65, f: 0.38 },
-        headR: { z: 0, th: 0.42, corner: 1, cth: 0.4, m: 1.2, r: 0.2, h: 0.08, lx: 0.95, lz: 0.65, f: 0.38 },
+        // (the grille between the lamps: a part of its own, as a race car's: its and the lamps' thresholds by the mass, Traffic._dent: off in a head-on hit at about 50 km/h, not yet at 30)
+        grille: { z: 0, th: 0.249, m: 1.5, r: 0.33, h: 0.04, lx: 0.98, lz: 0, y: 0.74 },
+        headL: { z: 0, th: 0.283, corner: 0, cth: 0.268, m: 1.2, r: 0.2, h: 0.08, lx: 0.95, lz: -0.65, f: 0.38 },
+        headR: { z: 0, th: 0.283, corner: 1, cth: 0.268, m: 1.2, r: 0.2, h: 0.08, lx: 0.95, lz: 0.65, f: 0.38 },
         tailL: { z: 1, th: 0.42, corner: 2, cth: 0.4, m: 1, r: 0.16, h: 0.06, lx: -0.99, lz: -0.8, f: 0.44 },
         tailR: { z: 1, th: 0.42, corner: 3, cth: 0.4, m: 1, r: 0.16, h: 0.06, lx: -0.99, lz: 0.8, f: 0.44 },
         plate: { z: 1, th: 0.4, m: 1, r: 0.17, h: 0.02, lx: -0.99, lz: 0, f: 0.32, on: 'trunk' },
@@ -133,7 +135,10 @@ var PROMET_DEFS = PROMET_DEFS || [];
           const xs = 1.95, ws = L.prop(xs, 'w') + 0.005;   // (the wrap: the lens swept back along the fender)
           K.rect(xs, y + 0.01, sd * ws, 0.18, 0.08, LENS, { dir: fz(sd), host: hz });
           K.rect(xs - 0.02, y + 0.01, sd * (ws + 0.001), 0.06, 0.04, AMB, { dir: fz(sd), host: hz }); } });
-        K.deli('maska', () => K.grille(N(0.74) + 0.004, 0.74, 0, 0.66, 0.11, { slats: 3, frame: K.shade(P, 0.9) }));
+        K.rect(N(0.74) + 0.007, 0.74, 0, 0.66, 0.11, K.black, { part: 'body' });   // (the grille's opening, dark: on the body, seen once the grille is knocked off)
+        K.part('grille', () => K.deli('maska', () => {   // (its slats and frame: what K.grille draws, the opening left to the body: the budget)
+          for (let i = 1; i <= 3; i++) K.rect(N(0.74) + 0.01, 0.685 + 0.11 * i / 4, 0, 0.66 * 0.96, 0.014, [0.16, 0.16, 0.17], { part: 'grille' });
+          for (const s of [-1, 1]) K.rect(N(0.74) + 0.012, 0.74 + s * 0.048, 0, 0.68, 0.014, K.shade(P, 0.9), { part: 'grille' }); }));
         // ---- the front bumper: the wide lower intake, the plate over it, the fog lamps in black pods at its corners ----
         K.part('bumperF', () => {
           K.grille(2.123, 0.39, 0, 0.92, 0.14, { slats: 3 });
@@ -192,7 +197,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
           const CH = K.chrome, badge = (x, y, dir, host) => { const o = { host }, sg = dir;
             K.discX(x, y, 0, 0.03, 8, CH, sg, o); K.discX(x + sg * 0.001, y, 0, 0.022, 8, D, sg, o);
             face([[x + sg * 0.002, y - 0.014, -0.012], [x + sg * 0.002, y + 0.014, 0], [x + sg * 0.002, y - 0.014, 0.012]], CH, [sg, 0, 0], o); };
-          badge(N(0.74) + 0.012, 0.74, 1, 'body'); badge(F(0.88) - 0.007, 0.88, -1, 'trunk');
+          badge(N(0.74) + 0.012, 0.74, 1, 'grille'); badge(F(0.88) - 0.007, 0.88, -1, 'trunk');
           K.rect(N(0.808) + 0.006, 0.808, 0, 0.7, 0.012, CH, { part: 'body' });
           if (!vrata) for (const sd of [-1, 1]) K.box(0.16, 0.871, sd * (L.prop(0.16, 'w') + 0.011), 0.11, 0.016, 0.012, 0, [0.12, 0.12, 0.13], null, false, { host: sd < 0 ? 'doorL' : 'doorR' });
           for (const sd of [-1, 1]) LD.top([[1.12, sd * 0.77], [1.99, sd * 0.7], [1.99, sd * 0.707], [1.12, sd * 0.777]], D, 0.004);   // (the bonnet's shut lines)

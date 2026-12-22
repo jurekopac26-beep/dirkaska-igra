@@ -19,14 +19,16 @@ var PROMET_DEFS = PROMET_DEFS || [];
     stats: { power: 4, grip: 4, weight: 8, drift: 3 },
     price: 0, pk: 'ta1',
     snd: { kind: 'diesel', hz: 0.85, turbo: 0.8, loud: 1.0 },
-    partNames: { spoiler: 'roof spoiler', headL: 'left head lamp', headR: 'right head lamp', tailL: 'left tail lamp', tailR: 'right tail lamp',
+    partNames: { grille: 'front grille', spoiler: 'roof spoiler', headL: 'left head lamp', headR: 'right head lamp', tailL: 'left tail lamp', tailR: 'right tail lamp',
       plate: 'number plate', wiperFront: 'windscreen wiper', wiperRear: 'rear wiper', aerial: 'aerial' },
     parts: { set: 'car', ht: 1.78, y0: 0.26, drop: ['fenderL', 'fenderR', 'quarterL', 'quarterR'],   // (the four fenders the body's: they dent, they never come off)
       extra: {   // (lx, lz: fractions of the half length 2.15 and half width 0.9 (look units); y = y0 + f * (ht - y0))
         spoiler: { z: 1, th: 0.6, m: 2, r: 0.45, h: 0.05, lx: -0.92, lz: 0, f: 0.97 },
+        // (the grille between the lamps: a part of its own, as a race car's: its and the lamps' thresholds by the mass, Traffic._dent: off in a head-on hit at about 50 km/h, not yet at 30)
+        grille: { z: 0, th: 0.132, m: 2.5, r: 0.41, h: 0.04, lx: 0.98, lz: 0, y: 0.78 },
         // (the head lamps parts of their own: a hit on their corner knocks one out of the lamp face)
-        headL: { z: 0, th: 0.42, corner: 0, cth: 0.4, m: 1, r: 0.18, h: 0.08, lx: 0.98, lz: -0.62, f: 0.355 },
-        headR: { z: 0, th: 0.42, corner: 1, cth: 0.4, m: 1, r: 0.18, h: 0.08, lx: 0.98, lz: 0.62, f: 0.355 },
+        headL: { z: 0, th: 0.15, corner: 0, cth: 0.142, m: 1, r: 0.18, h: 0.08, lx: 0.98, lz: -0.62, f: 0.355 },
+        headR: { z: 0, th: 0.15, corner: 1, cth: 0.142, m: 1, r: 0.18, h: 0.08, lx: 0.98, lz: 0.62, f: 0.355 },
         // (the tail lamps likewise, out of the tailgate's corners; the number plate and the rear wiper mounted on the tailgate (on: they
         // turn with it when it hangs open, go with it when it goes); the front wipers on the cowl; the aerial on the roof's right rear)
         tailL: { z: 1, th: 0.42, corner: 2, cth: 0.4, m: 1, r: 0.16, h: 0.05, lx: -0.98, lz: -TL.z / 0.9, f: (TL.y - 0.26) / 1.52 },
@@ -135,7 +137,8 @@ var PROMET_DEFS = PROMET_DEFS || [];
             K.discX(HL.x + 0.0055, HL.y, z0 + dz, Math.min(0.05, HL.h * 0.42), 6, [0.7, 0.72, 0.76], 1, { host: hz });
             K.discX(HL.x + 0.0065, HL.y, z0 + dz, 0.018, 4, [1, 0.99, 0.94], 1, { host: hz }); } }
           });
-        K.deli('maska', () => K.grille(2.104, 0.775, 0, 0.82, 0.19, { slats: 4 }));   // (the nose panel's: the body; the garage's grille in its place: mounts.maska)
+        K.rect(2.104 + 0.002, 0.775, 0, 0.82, 0.19, K.black, { part: 'body' });   // (the grille's opening, dark: seen once the grille is knocked off)
+        K.part('grille', () => K.deli('maska', () => K.grille(2.104, 0.775, 0, 0.82, 0.19, { slats: 4 })));   // (the garage's grille in its place: mounts.maska)
         // ---- the front bumper ----
         K.part('bumperF', () => {
           K.grille(2.153, 0.42, 0, 1.0, 0.1, { slats: 2 });

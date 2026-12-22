@@ -18,14 +18,16 @@ var PROMET_DEFS = PROMET_DEFS || [];
     stats: { power: 4, grip: 5, weight: 7, drift: 3 },
     price: 0, pk: 'ta1',
     snd: { kind: 'i4', hz: 1.05, turbo: 0.6, loud: 0.7 },
-    partNames: { spoiler: 'roof spoiler', headL: 'left head lamp', headR: 'right head lamp', tailL: 'left tail lamp', tailR: 'right tail lamp',
+    partNames: { grille: 'front grille', spoiler: 'roof spoiler', headL: 'left head lamp', headR: 'right head lamp', tailL: 'left tail lamp', tailR: 'right tail lamp',
       plate: 'number plate', wiperFront: 'windscreen wiper', wiperRear: 'rear wiper', aerial: 'aerial' },
     parts: { set: 'car', ht: 1.68, y0: 0.26, drop: ['fenderL', 'fenderR', 'quarterL', 'quarterR'],
       extra: {
         spoiler: { z: 1, th: 0.6, m: 2, r: 0.45, h: 0.05, lx: -0.92, lz: 0, f: 0.97 },
+        // (the grille between the lamps: a part of its own, as a race car's: its and the lamps' thresholds by the mass, Traffic._dent: off in a head-on hit at about 50 km/h, not yet at 30)
+        grille: { z: 0, th: 0.191, m: 2.5, r: 0.4, h: 0.04, lx: 0.98, lz: 0, y: 0.75 },
         // (the head lamps parts of their own: a hit on their corner knocks one out of the lamp face)
-        headL: { z: 0, th: 0.42, corner: 0, cth: 0.4, m: 1, r: 0.18, h: 0.08, lx: 0.98, lz: -0.62, f: 0.4 },
-        headR: { z: 0, th: 0.42, corner: 1, cth: 0.4, m: 1, r: 0.18, h: 0.08, lx: 0.98, lz: 0.62, f: 0.4 },
+        headL: { z: 0, th: 0.217, corner: 0, cth: 0.206, m: 1, r: 0.18, h: 0.08, lx: 0.98, lz: -0.62, f: 0.4 },
+        headR: { z: 0, th: 0.217, corner: 1, cth: 0.206, m: 1, r: 0.18, h: 0.08, lx: 0.98, lz: 0.62, f: 0.4 },
         // (the tail lamps likewise, out of the tailgate's corners; the number plate and the rear wiper mounted on the tailgate (on: they
         // turn with it when it hangs open, go with it when it goes); the front wipers on the cowl; the aerial on the roof's right rear)
         tailL: { z: 1, th: 0.42, corner: 2, cth: 0.4, m: 1, r: 0.16, h: 0.05, lx: -0.98, lz: -TL.z / 0.9, f: (TL.y - 0.26) / 1.38 },
@@ -148,12 +150,12 @@ var PROMET_DEFS = PROMET_DEFS || [];
             K.discX(HL.x + 0.0055, HL.y - 0.075, z0 + sd * dz, 0.034, 6, [0.7, 0.72, 0.76], 1, { host: hz });
             K.discX(HL.x + 0.0065, HL.y - 0.075, z0 + sd * dz, 0.014, 4, [1, 0.99, 0.94], 1, { host: hz }); }
           K.rect(HL.x + 0.0058, HL.y + 0.081, z0, 0.26, 0.01, [0.97, 0.98, 1], { host: hz }); } });
-        K.deli('maska', () => { const GX = 2.105, gy = 0.745, hex = [[-0.3, 0.12], [0.3, 0.12], [0.4, 0], [0.32, -0.11], [-0.32, -0.11], [-0.4, 0]];
-          K.face(hex.map(([z, y]) => [GX + 0.002, gy + y, z]), [0.07, 0.07, 0.075], { part: 'body' });
+        K.part('grille', () => K.deli('maska', () => { const GX = 2.105, gy = 0.745, hex = [[-0.3, 0.12], [0.3, 0.12], [0.4, 0], [0.32, -0.11], [-0.32, -0.11], [-0.4, 0]];
+          K.face(hex.map(([z, y]) => [GX + 0.002, gy + y, z]), [0.07, 0.07, 0.075], { part: 'body' });   // (the grille's opening, dark: on the body, seen once the grille is knocked off)
           for (let i = 0; i < 6; i++) { const p = hex[i], q = hex[(i + 1) % 6], o = 0.016;
-            face([[GX + 0.004, gy + p[1], p[0]], [GX + 0.004, gy + q[1], q[0]], [GX + 0.004, gy + q[1] * (1 + o / 0.12), q[0] * (1 + o / 0.4)], [GX + 0.004, gy + p[1] * (1 + o / 0.12), p[0] * (1 + o / 0.4)]], [0.72, 0.74, 0.77], [1, 0, 0], { part: 'body' }); }
+            face([[GX + 0.004, gy + p[1], p[0]], [GX + 0.004, gy + q[1], q[0]], [GX + 0.004, gy + q[1] * (1 + o / 0.12), q[0] * (1 + o / 0.4)], [GX + 0.004, gy + p[1] * (1 + o / 0.12), p[0] * (1 + o / 0.4)]], [0.72, 0.74, 0.77], [1, 0, 0], { part: 'grille' }); }
           for (const y of [-0.06, -0.02, 0.02, 0.06]) { const hw = 0.38 - Math.abs(y) * 0.6;
-            K.rect(GX + 0.004, gy + y, 0, hw * 2 - 0.04, 0.012, [0.2, 0.2, 0.21], { part: 'body' }); } });
+            K.rect(GX + 0.004, gy + y, 0, hw * 2 - 0.04, 0.012, [0.2, 0.2, 0.21], { part: 'grille' }); } }));
         // ---- the front bumper: its intake, the plate, the fog lamps; the indicators (on the bumper, the repeaters on the fenders), the
         //      silver skid plates under the bumpers (the garage's: K.deli, mounts.zmigavci, mounts.aero) ----
         K.part('bumperF', () => {

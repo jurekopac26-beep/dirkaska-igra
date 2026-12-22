@@ -19,12 +19,14 @@ var PROMET_DEFS = PROMET_DEFS || [];
     stats: { power: 1, grip: 5, weight: 9, drift: 4 },
     price: 0, pk: 'ta1',
     snd: { kind: 'i4', hz: 1.15, turbo: 0, loud: 0.6 },
-    partNames: { headL: 'left head lamp', headR: 'right head lamp', tailL: 'left tail lamp', tailR: 'right tail lamp',
+    partNames: { grille: 'front grille', headL: 'left head lamp', headR: 'right head lamp', tailL: 'left tail lamp', tailR: 'right tail lamp',
       plate: 'number plate', wiperFront: 'windscreen wiper', wiperRear: 'rear wiper', aerial: 'aerial' },
     parts: { set: 'car', ht: 1.55, y0: 0.18, drop: ['fenderL', 'fenderR', 'quarterL', 'quarterR'],
       extra: {
-        headL: { z: 0, th: 0.42, corner: 0, cth: 0.4, m: 1, r: 0.16, h: 0.08, lx: 0.99, lz: -0.68, f: 0.41 },
-        headR: { z: 0, th: 0.42, corner: 1, cth: 0.4, m: 1, r: 0.16, h: 0.08, lx: 0.99, lz: 0.68, f: 0.41 },
+        // (the grille between the lamps: a part of its own, as a race car's: its and the lamps' thresholds by the mass, Traffic._dent: off in a head-on hit at about 50 km/h, not yet at 30)
+        grille: { z: 0, th: 0.352, m: 1.5, r: 0.21, h: 0.04, lx: 0.99, lz: 0, y: 0.72 },
+        headL: { z: 0, th: 0.4, corner: 0, cth: 0.38, m: 1, r: 0.16, h: 0.08, lx: 0.99, lz: -0.68, f: 0.41 },
+        headR: { z: 0, th: 0.4, corner: 1, cth: 0.38, m: 1, r: 0.16, h: 0.08, lx: 0.99, lz: 0.68, f: 0.41 },
         tailL: { z: 1, th: 0.42, corner: 2, cth: 0.4, m: 1, r: 0.15, h: 0.05, lx: -0.97, lz: -0.8, f: 0.44 },
         tailR: { z: 1, th: 0.42, corner: 3, cth: 0.4, m: 1, r: 0.15, h: 0.05, lx: -0.97, lz: 0.8, f: 0.44 },
         plate: { z: 1, th: 0.4, m: 1, r: 0.17, h: 0.02, lx: -0.98, lz: 0, f: 0.41, on: 'trunk' },
@@ -108,7 +110,8 @@ var PROMET_DEFS = PROMET_DEFS || [];
           K.headLamp(1.687, 0.735, z, 0.075, { n: 8, d: 0.05, ring: B, ringW: 0.014, host: hz });   // (okrogli zarometi)
           K.rect(1.6835, 0.735, z, 0.17, 0.17, [0.05, 0.05, 0.055], { part: 'body' });
           K.rect(1.6905, 0.64, z + sd * 0.07, 0.07, 0.03, AMB, { part: 'bumperF' }); } });
-        K.deli('maska', () => { K.grille(1.686, 0.72, 0, 0.42, 0.09, { slats: 2 }); K.rect(1.6875, 0.775, 0, 0.42, 0.012, [0.82, 0.83, 0.86], { part: 'body' }); });
+        K.rect(1.686 + 0.002, 0.72, 0, 0.42, 0.09, K.black, { part: 'body' });   // (the grille's opening, dark: seen once the grille is knocked off)
+        K.part('grille', () => K.deli('maska', () => { K.grille(1.686, 0.72, 0, 0.42, 0.09, { slats: 2 }); K.rect(1.6875, 0.775, 0, 0.42, 0.012, [0.82, 0.83, 0.86], { part: 'grille' }); }));
         K.part('bumperF', () => {
           K.grille(1.703, 0.33, 0, 0.98, 0.15, { slats: 2 });
           K.rect(1.704, 0.45, 0, 0.34, 0.09, WH);
