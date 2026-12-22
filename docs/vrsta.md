@@ -8,6 +8,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
 | KOZOROG TC: podrobna notranjost (a), nato prikaz poškodb v garaži (b, po #1868); samo `js/cars/kozorog.js` | biketraveler | `notranjost/kozorog` | #1893 | (a) notranjost narejena 22. 12., PR Ready; (b) poškodbe v garaži sledijo v isti veji, ko je #1868 na `main` |
+| kozorog: motorni prostor na ravni KOLIBRIJA (tabla #382, 22. 12.) | biketraveler | `masina/kozorog` | #1987 | osnutek 22. 12., po #1893: prečni štirivaljnik s turbom in deli v notranjem bloku (1380 → 1752, Visoki 2425), zunanjost enaka; `deli-pregled kozorog` 15/15 |
 | Popravek rdečega `main`: kit.test.js (medved), odsevnika iz `avti-realizem.js` (#1618) v četrtinah | biketraveler | `popravek-main-kit-medved` | #1795 | Ready 21. 12.: odsevnika na `bumperR`, kit in povezani zeleni |
 | Popravek `main`: zvok v dirki (telefon Android: brez zvoka na vseh progah, v garaži zvok dela; Koordinacija 20. 12.) | biketraveler | `popravek/zvok-main` | #1793 | osnutek 20. 12.: samozagon konteksta med dirko + utrditev odklepa; povezani 12/12, sound, zvok-dirka, menu-zvok zeleni |
 | Ngorongoro: optimizacija ngFar, prelet proge | biketraveler | `dodelava/ngorongoro` | #1245 | v delu 15. 12. (biketraveler): spoj svežega `main`, rdeči testi, nato Ready |
