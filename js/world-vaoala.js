@@ -204,7 +204,9 @@
     if (ex0) ex0.call(this, k);
     const { scen, excluded, onSide } = k, def = T.def, nHouse = houses(k);
     // only the scenery chunks the shared world already fills: a new chunk would be a new draw call (and one more in the shadow pass)
-    const chunk = (x, z) => { const g = scen.map.get(Math.floor(x / scen.size) + ',' + Math.floor(z / scen.size)); return g && !g.empty ? g : null; };
+    // (and the chunks of the houses: the shared world filled them with its huts before the houses became this file's instances, so the plants in them stay)
+    const hCh = new Set(HOUSES.map(b => Math.floor(b.x / scen.size) + ',' + Math.floor(b.z / scen.size)));
+    const chunk = (x, z) => { const key = Math.floor(x / scen.size) + ',' + Math.floor(z / scen.size), g = hCh.has(key) ? scen.get(x, z) : scen.map.get(key); return g && (!g.empty || hCh.has(key)) ? g : null; };
     let seed = 7711; const r_ = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
     // the houses (OpenStreetMap, def.bld) in a 40 m grid, to tell a village garden from the bush
     const hg = new Map(); for (const b of def.bld || []) { const key = Math.floor(b[0] / 40) + ',' + Math.floor(b[1] / 40); (hg.get(key) || hg.set(key, []).get(key)).push(b); }
