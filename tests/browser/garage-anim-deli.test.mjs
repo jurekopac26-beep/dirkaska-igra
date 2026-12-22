@@ -33,8 +33,9 @@ try {
     while (t < 40) { t += 0.5; if (!await page.evaluate(() => { __garage.advance(0.5); return Garage3D.busy; })) break; }
     return page.evaluate(([el, t]) => {
       const L = Garage3D._dbg.FIT.log, st = (k) => L.find(q => q.step === k) || null, pl = st('plan'), cv = Garage3D.cur, G = cv.v.grp, K = cv.kit;
-      const loc = pl && pl.at ? G.worldToLocal(new THREE.Vector3(...pl.at)).toArray().map(v => +v.toFixed(2)) : null;
-      return { el, t, busy: Garage3D.busy, log: L.map(q => q.step).join(','), plan: pl, loc, lay: st('film.lay'), has: cv.spec.deli && cv.spec.deli[el], lit: [cv.head, cv.tailG].map(q => q && q[0] ? +q[0].material.opacity.toFixed(2) : null),
+      // (the plan's spot is measured from the turntable's middle)
+      const loc = pl && pl.at ? G.worldToLocal(new THREE.Vector3(...pl.at).add(new THREE.Vector3().setFromMatrixPosition(cv.root.parent.matrixWorld))).toArray().map(v => +v.toFixed(2)) : null;
+      return { el, t, busy: Garage3D.busy, log: L.map(q => q.step).join(','), plan: pl, loc, lay: st('film.lay'), flash: L.filter(q => q.step === 'deli.flash').map(q => q.lit), has: cv.spec.deli && cv.spec.deli[el], lit: [cv.head, cv.tailG].map(q => q && q[0] ? +q[0].material.opacity.toFixed(2) : null),
         K: { front: +K.front.toFixed(2), rear: +K.rear.toFixed(2), top: +K.top.toFixed(2), bottom: +K.bottom.toFixed(2), hw: +K.hw.toFixed(2), wrx: +K.wrx.toFixed(2) } };
     }, [el, t]);
   };
@@ -53,7 +54,7 @@ try {
       !r.busy && r.t < 30 && r.has === 7 && r.plan && r.plan.real && !r.plan.regal && i('cart.in') >= 0 && i('grab') > i('cart.in') && i('swap') > i('grab') && i('deli.snap') === i('swap') + 1 && i('deli.look') > i('put') && i('cart.out') > i('deli.look'),
       JSON.stringify({ t: r.t, has: r.has, log: r.log, real: r.plan && r.plan.real }));
     T.check(`${el}: at its own place on the car`, !!r.loc && r.plan.hit && WHERE[el](r.loc, r.K), JSON.stringify({ loc: r.loc, K: r.K, out: r.plan && r.plan.out }));
-    if (el === 'relijske_luci') T.check('relijske_luci: after the flashes the car\'s lamps are on again, as before the show', lit0[0] > 0 && lit0[1] > 0 && r.lit.join() === lit0.join(), JSON.stringify({ before: lit0, after: r.lit }));
+    if (el === 'relijske_luci') T.check('relijske_luci: the car\'s lamps flash twice, then are as before the show', lit0[0] != null && r.flash.length === 2 && r.flash.every(q => q > 0.1) && r.lit.join() === lit0.join(), JSON.stringify({ before: lit0, flash: r.flash, after: r.lit }));
   }
   const BAND = { soncni_pas: [0.6, 0.9], zatemnitev: [0.35, 0.65], crte: [-1, 0.01] };   // (the lower edge of the film's band, of the car's height)
   for (const el of FILM) {
