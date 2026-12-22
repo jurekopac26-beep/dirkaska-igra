@@ -98,7 +98,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         engine: [2.05, 1.2], crush: { x0: 0.72, x1: 2.58, z: 1.12 }, cage: true },     // (the engine under the cab; only the cab's roof crushes)
       wheels: { style: 'truck', w: 0.34, wR: 0.36, gap: 0.06, rim: [0.84, 0.85, 0.87] },
       regions: 'none',
-      hi: true, budgetHi: { inner: 1650 },   // (Nastavitve · Detajli avtov: Visoki: the underside's small parts, see the end of build: all of it the inner block, 1635; the outer shell as it was, within the general 2400)
+      hi: true, budgetHi: { inner: 1650 },   // (Nastavitve · Detajli avtov: Visoki: the underside's small parts, see the end of build: all of it the inner block, 1649 with the cabin; the outer shell as it was, within the general 2400)
       build(K) {
         const P = K.paint, S = K.strp, B = K.black, D = [0.16, 0.16, 0.17], CH = K.chrome, G = K.GLASS, FRM = [0.2, 0.2, 0.22];
         // ---- the cab: the doors (side and window) in their parts, glass in the door and the windscreen; its rear wall; the front face
@@ -199,11 +199,33 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           for (const sd of [-1, 1]) { K.box(-2.84, 0.66, sd * 0.45, 0.16, 0.14, 0.1, 0, FRM); K.rect(-2.951, 0.72, sd * 0.95, 0.12, 0.06, [0.75, 0.05, 0.04], { dir: '-x' }); }
         }, { hinge: [[-2.8, 0.72, -0.45], [-2.8, 0.72, 0.45]] });
         // ---- inside (seen once a part is off): the seats, the dashboard, the wheel; the engine under the cab, the radiator behind the grille ----
-        K.seat(2.0, 1.62, -0.55, { w: 0.55, back: 0.75 }); K.seat(2.0, 1.62, 0.55, { w: 0.55, back: 0.75 });
-        K.box(2.55, 1.6, 0, 0.35, 0.35, 2.2, 0, D, null, false, { inner: true, part: 'body' });
-        K.cyl([2.42, 1.98, -0.55], [2.32, 2.12, -0.55], 0.22, [0.1, 0.1, 0.11], { n: 8, inner: true, part: 'body' });
+        //      (the inner block is full: 1200 with the underside, the CISTERNA's too, so no hidden face here: the seats and the radiator
+        //      without a bottom, the dashboard without its front and bottom; Visoki, 1649 of 1650: the gear lever, the pedals, the glove box)
+        { const IN = { inner: true, part: 'body' }, DZ = -0.55, SEAT = [0.3, 0.29, 0.28], BLK = [0.06, 0.06, 0.065], LIT = [0.42, 0.47, 0.5], SCR = [0.1, 0.24, 0.3];
+          const F = (pts, col, out) => { const [a, b, c] = pts, u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];   // (a flat face seen from the side `out` points to)
+            const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+            K.face(n[0] * out[0] + n[1] * out[1] + n[2] * out[2] < 0 ? pts.slice().reverse() : pts, col, IN); };
+          // the seats on their boxes down to the floor (1.2)
+          for (const z of [DZ, -DZ]) { K.box(2.0, 1.2, z, 0.5, 0.42, 0.55, 0, D, SEAT, true, IN);
+            K.plate([[1.8, 1.6, z - 0.275], [1.636, 2.332, z - 0.245], [1.636, 2.332, z + 0.245], [1.8, 1.6, z + 0.275]], 0.1, SEAT, IN); }
+          // the dashboard, its face leaning back; on it (dt: up the face 0..1) the driver's dark panel with two lit dials, the middle's screen
+          const dt = (t, z, q) => [2.36 + 0.11 * t - 0.958 * q, 1.6 + 0.37 * t + 0.285 * q, z], BK = [-0.958, 0.285, 0];
+          const pane = (z, w, t0, t1, q, col) => F([dt(t0, z - w / 2, q), dt(t0, z + w / 2, q), dt(t1, z + w / 2, q), dt(t1, z - w / 2, q)], col, BK);
+          F([[2.47, 1.97, -1.1], [2.47, 1.97, 1.1], [2.725, 1.97, 1.1], [2.725, 1.97, -1.1]], D, [0, 1, 0]); pane(0, 2.2, 0, 1, 0, D);
+          for (const sd of [-1, 1]) F([[2.36, 1.6, sd * 1.1], [2.725, 1.6, sd * 1.1], [2.725, 1.97, sd * 1.1], [2.47, 1.97, sd * 1.1]], D, [0, 0, sd]);
+          pane(DZ, 0.46, 0.34, 0.94, 0.004, BLK); for (const s of [-1, 1]) pane(DZ + s * 0.11, 0.15, 0.46, 0.82, 0.008, LIT);
+          pane(0.02, 0.34, 0.36, 0.92, 0.004, SCR);
+          // the wheel: a thin rim round its column (from the front only its upper half: the dashboard hides the rest), the spokes, the column
+          { const C = [2.31, 2.11, DZ], ax = [0.581, -0.814], at = (i, q, d) => { const a = i / 8 * Math.PI * 2; return [C[0] + Math.sin(a) * 0.814 * q + ax[0] * d, C[1] + Math.sin(a) * 0.581 * q + ax[1] * d, C[2] + Math.cos(a) * q]; };
+            for (let i = 0; i < 8; i++) { const q = [at(i, 0.185, 0), at(i + 1, 0.185, 0), at(i + 1, 0.225, 0), at(i, 0.225, 0)]; F(q, BLK, [-0.581, 0.814, 0]); if (i < 4) F(q, BLK, [0.581, -0.814, 0]); }
+            F([at(4.2, 0.19, 0.004), at(3.8, 0.19, 0.004), at(0.2, 0.19, 0.004), at(-0.2, 0.19, 0.004)], BLK, [-0.581, 0.814, 0]);
+            F([at(4, 0.03, 0.006), at(0, 0.03, 0.006), at(6.1, 0.19, 0.006), at(5.9, 0.19, 0.006)], BLK, [-0.581, 0.814, 0]);
+            K.bar(at(0, 0, 0.01), at(0, 0, 0.27), 0.04, BLK, { n: 3, inner: true, part: 'body' }); }
+          if (K.hi) { K.bar([2.28, 1.2, 0.02], [2.18, 1.72, 0.0], 0.022, BLK, { n: 3, inner: true, part: 'body' });
+            for (const dz of [-0.14, 0, 0.14]) F([[2.5, 1.24, DZ + dz - 0.035], [2.5, 1.24, DZ + dz + 0.035], [2.56, 1.38, DZ + dz + 0.035], [2.56, 1.38, DZ + dz - 0.035]], [0.42, 0.42, 0.44], [-0.9, 0.4, 0]);
+            pane(0.62, 0.5, 0.12, 0.6, 0.004, [0.2, 0.2, 0.21]); } }
         K.engine(1.85, 0.7, 0, { l: 1.15, w: 0.8, h: 0.5, inner: true });
-        K.box(2.68, 1.2, 0, 0.12, 0.7, 1.7, 0, [0.12, 0.12, 0.13], null, false, { inner: true, part: 'body' });
+        K.box(2.68, 1.2, 0, 0.12, 0.7, 1.7, 0, [0.12, 0.12, 0.13], null, true, { inner: true, part: 'body' });
         // ---- the underside (the garage's view from below; all of it the 'dno' range of the body's INNER block, so the outer shell and
         //      its budget are as they were; never crushed; nothing below the
         //      differential's 0.38, so the ground clearance stays the front lip's). A truck's: the cab's floor and the front module's
