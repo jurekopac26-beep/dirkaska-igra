@@ -9,7 +9,8 @@
 // A track's own files: js/tracks/<id>.js, js/data/<id>.js, js/lang/<id>.js (its words in English), js/world-<theme>.js (a theme of real tracks only; with it the tracks of that
 // theme and those whose world builds with it, World.ext.<theme>), tests/<id>[-x].test.js, tests/browser/<id>[-x].test.mjs, tools/<id>/**,
 // a picture or a video of assets/ or maketa-menija/ with the id in its name (assets/tracks/<id>-rain.webp, assets/maps/corner-<id>.webm),
-// a new flag (assets/flags/<country>.svg added). A variant of a changed track (def.variantOf) goes with it.
+// a new flag (assets/flags/<country>.svg added). A variant of a changed track (def.variantOf) goes with it. A track's references
+// (tests/golden/proge/<id>.json, tests/lib/golden.js) only with the track's own files changed (or its variant's track's).
 //   const { razvrsti } = require('./lib/krog.js'); razvrsti({ base, head, kodaMd }) -> { vrsta, proge, datoteke, zakaj }
 'use strict';
 const { spawnSync } = require('child_process');
@@ -143,7 +144,7 @@ function crashAt(stara, nova, { P }) {
 const SKUPNE = {
   'index.html': strani, 'garaza.html': strani, 'js/lang.js': prevodi,
   'js/routes.js': tabele(), 'js/menu-data.js': tabele(['window.MENU.globe']), 'js/menu.js': tabele(['FLAG_FILES']), 'tools/menu-globe.mjs': tabele(['SUBUNITS']),
-  'tests/golden/sim.json': json, 'tests/golden/races.json': json, 'tests/golden/world.json': json, 'tests/golden/perf.json': json,
+  'tests/golden/perf.json': json,
   'tools/menu-corners.json': json, 'maketa-menija/orodja/proge_igra.json': json,
   'tests/run.js': seznamTestov, 'tests/lib/sim.js': crashAt,
 };
@@ -174,15 +175,17 @@ function razvrsti({ base, head = 'HEAD', cwd = ROOT, kodaMd = [] } = {}) {
     if ((m = /^tests\/(?:browser\/)?([a-z0-9]+)(?:-[\w-]+)?\.test\.m?js$/.exec(f)) && V[m[1]]) return { ids: [m[1]] };
     if ((m = /^tools\/([\w-]+)\//.exec(f)) && V[m[1]]) return { ids: [m[1]] };
     if (/^assets\/flags\/[\w-]+\.svg$/.test(f) && st === 'A') return { zastava: path.basename(f, '.svg') };
+    if ((m = /^tests\/golden\/proge\/([\w-]+)\.json$/.exec(f))) return { ref: m[1] };
     if (/^(assets|maketa-menija)\//.test(f) && !SKUPNE[f]) { const ids = [...new Set(deli(f).filter(p => V[p]))]; if (ids.length) return { ids }; }
     return null;
   }
 
-  const P = new Set(), vse = [], skupne = [], zastave = [];
+  const P = new Set(), vse = [], skupne = [], zastave = [], ref = [];
   for (const e of koda) {
     const o = lastnik(e.f, e.st);
     if (!o) { if (SKUPNE[e.f]) skupne.push(e); else vse.push(`${e.f}: shared code (not a track's own file)`); continue; }
     if (o.zastava) { zastave.push(o.zastava); continue; }
+    if (o.ref) { ref.push(Object.assign({ id: o.ref }, e)); continue; }
     const test = o.ids.filter(id => V[id].test || (B[id] && B[id].test));
     if (test.length) { vse.push(`${e.f}: a test track's (${test.join(', ')}; frozen, CLAUDE.md »Testne proge«)`); continue; }
     const gone = o.ids.filter(id => !H[id]);
@@ -191,6 +194,7 @@ function razvrsti({ base, head = 'HEAD', cwd = ROOT, kodaMd = [] } = {}) {
     for (const id of o.z || []) if (H[id] && !H[id].test) P.add(id);   // (a test track's world built with it: frozen, never tested, CLAUDE.md »Testne proge«)
   }
   for (const id of [...P]) for (const d of Object.values(H)) if (d.variantOf === id && !d.test) P.add(d.id);
+  for (const e of ref) if (e.st === 'D' || !P.has(e.id)) vse.push(`${e.f}: ${e.st === 'D' ? 'a track\'s references deleted' : `the references of a track not changed itself (${e.id})`}`);
   const Pt = new Set([...P, ...[...P].map(id => H[id].theme).filter(Boolean)]);
   for (const e of skupne) {
     if (e.st !== 'M') { vse.push(`${e.f}: a shared file ${e.st === 'A' ? 'added' : 'deleted'}`); continue; }
