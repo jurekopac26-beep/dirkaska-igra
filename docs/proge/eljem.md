@@ -49,3 +49,9 @@ Viri kot zgoraj: raba tal in stavbe iz OSM (`tools/eljem/eljem.json`), višine C
   - Rastje ostane redko, ker ob cesti ni vira za posamezna drevesa.
   - Višin hiš OSM nima.
   - Ni številk ovinkov (ni uradnega štetja).
+
+## Dodelava 22. 12. 2026 (»kot v resnici«, odločitve uporabnika)
+- **Stranske ceste: možnost A.** 23 priključkov po OSM (`stranske` v `js/tracks/eljem.js`), samo videz; slika prej/potem `docs/slike/dodelava/eljem-stranske.webp`.
+- **Hiše: možnost A.** Samo hiše s tlorisi iz OSM (312 tlorisov, do 12 m od ceste 34); praznin ob ulicah ne zapolnjujemo z izmišljenimi hišami.
+- **Ograji proge: možnost A.** Ostaneta, kjer sta (6–14 m od asfalta); izletna cona, `gravelAt` in `curbAt` nespremenjeni.
+- **Vrzeli po virih:** OSM tu nima posameznih dreves, svetilk, postajališč ne višin stavb; ostanejo, kot so.
