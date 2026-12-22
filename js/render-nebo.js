@@ -10,7 +10,7 @@
    - the shade: lit by that blue sky (the hemisphere light a little bluer), a little deeper under a low sun;
    - the mist in the valleys: a second, shallow layer of js/render-megla.js's haze (def.megla's stays), thin in the afternoon, a little
      thicker towards the evening. The numbers (DOL) are this file's assumption, by eye.
-   Every other track (no def.sonce, test: true, pending: true), the rain, the dusk and the night, winter: as they were.
+   Every other track (no def.sonce, test: true, pending: true), and winter: as they were (the rain, the dusk and the night: only the sun's direction and the haze, barely seen).
    Render.ext.nebo: { ura(def), season(def), zenith(color, def), warm(U, def, k), light(D, def, id, r), dol(def) }
    ========================================================================= */
 (function () {
