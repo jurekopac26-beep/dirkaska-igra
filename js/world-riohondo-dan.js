@@ -51,7 +51,9 @@
     const claim = (p, r, rp) => { mine.push([p.x, p.z, r]); exclPush(p.x, p.z, r + 1.5); av.push([p.x, p.z, rp == null ? r : rp]); return p; };
     const lowY = (p, r) => Math.min(p.y, nrGround(p.x + r, p.z), nrGround(p.x - r, p.z), nrGround(p.x, p.z + r), nrGround(p.x, p.z - r));
     // the first free place for a thing of radius r between sa and sb on 'side', tried at the offsets exs
-    const spot = (sa, sb, side, exs, r, dd) => { for (let s = sa; s <= sb; s += 3) for (const ex of exs) { const p = pt(s, side, ex); if (free(p, r, dd)) return claim(p, r); } return null; };
+    // (clr: also clear of the builder's small things, its photographers behind the barrier first of all: they stand before we are called, so our keep-out does not move them)
+    const clear = (p, r) => !CR.avoidL.some((a) => (p.x - a[0]) ** 2 + (p.z - a[1]) ** 2 < (r + a[2]) ** 2);
+    const spot = (sa, sb, side, exs, r, dd, clr) => { for (let s = sa; s <= sb; s += 3) for (const ex of exs) { const p = pt(s, side, ex); if (free(p, r, dd) && (!clr || clear(p, r))) return claim(p, r); } return null; };
     const G = (p) => scen.get(p.x, p.z);
 
     /* ---- the pieces ---- */
@@ -59,12 +61,14 @@
     const man = (x, z, fx, fz, col, pose) => { if (nrNear(x, z).dd < 1.5 || (excluded(x, z) && !ours(x, z))) return false; const ok = crowdPut(CR, x, nrGround(x, z), z, fx, fz, { col, staff: true, pose }, 1); if (ok) st.people++; return ok; };
     const marshal = (p, k) => man(p.x, p.z, -p.ox, -p.oz, k % 2 ? HIO : HIY, 0);
     const lightBar = (g, x, y, z, rot, c2) => box(g, x, y, z, 0.24, 0.12, 1.2, rot, WHITE, c2, true);
+    // the shared parked car paints about one roof in five black (by the place's hash): a service vehicle's roof stays white, a thin cap (lx: its middle along the car)
+    const roofCap = (g, p, y, rot, lx, len) => box(g, p.x + Math.cos(rot) * lx, y, p.z + Math.sin(rot) * lx, len, 0.04, 1.46, rot, WHITE, null, true);
     const ambulance = (p, rot) => {   // a white van, a red band along it, a light bar
-      const g = G(p), y = lowY(p, 1.4) + 0.02; parkedCar(g, p.x, y, p.z, rot, WHITE, 4);
+      const g = G(p), y = lowY(p, 1.4) + 0.02; parkedCar(g, p.x, y, p.z, rot, WHITE, 4); roofCap(g, p, y + 1.81, rot, -0.4, 3.7);
       box(g, p.x, y + 0.82, p.z, 4.52, 0.2, 1.94, rot, RED, null, true); lightBar(g, p.x + Math.cos(rot) * 0.6, y + 1.86, p.z + Math.sin(rot) * 0.6, rot, RED); st.amb++;
     };
     const police = (p, rot) => {   // a light pick-up: white, a blue band, a light bar on the cab
-      const g = G(p), y = lowY(p, 1.4) + 0.02; parkedCar(g, p.x, y, p.z, rot, WHITE, 5);
+      const g = G(p), y = lowY(p, 1.4) + 0.02; parkedCar(g, p.x, y, p.z, rot, WHITE, 5); roofCap(g, p, y + 1.56, rot, 0.24, 1.08);
       box(g, p.x, y + 0.78, p.z, 4.75, 0.16, 1.9, rot, BLUE, null, true); lightBar(g, p.x + Math.cos(rot) * 0.4, y + 1.62, p.z + Math.sin(rot) * 0.4, rot, BLUE); st.police++;
     };
     const fireEngine = (p, rot) => {   // a red fire engine: a cab, the body with its lockers, a white band, a light bar, the wheels
@@ -111,7 +115,7 @@
         claim(pt(s, side, 2.6), 4.5, 3);
         continue;
       }
-      const p = spot(s - 12, s + 24, side, [6, 8, 10.5], what === 'fire' ? 3.4 : 2.7, 4); if (!p) continue;
+      const p = spot(s - 12, s + 24, side, [6, 8, 10.5], what === 'fire' ? 4.5 : 2.7, 4, what === 'fire'); if (!p) continue;
       const rot = Math.atan2(-p.oz, -p.ox) + (R() - 0.5) * 0.3;   // nose to the track: out in a moment
       if (what === 'fire') fireEngine(p, rot); else ambulance(p, rot);
       marshal(pt(p.s + 3.5, side, 3.6), 0);
