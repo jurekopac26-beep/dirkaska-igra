@@ -74,7 +74,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Bathurst, Avstralija: dodelava po merilu (prelet proge, P1003) | biketraveler | `dodelava/bathurst-merilo` | #1723 | v delu 9. 12. |
 | Kotor, Črna gora: dan dirke (Pregled 16.25, #1627) | biketraveler | `dodelava/kotor-dan-dirke` | #1713 | v delu 9. 12. |
 | Izoard, Francija: dodelava z dnem dirke (`js/world-izoard-dan.js`) | partyslo | `dodelava/izoard` | #1248 | v delu 18. 12.: spojen `main`, proračun telefona. Živa pot je #1248 (#1323 ima starejši Izoard). |
-| PREDSEDNIK: motorni prostor na ravni KOLIBRIJA (vzdolžni V8; odločitev 22. 12.) | jure.kopac26 | `masina/predsednik` | PR_ST | osnutek 22. 12.: notranji blok 844 → 1390, Visoki 1748, zunanjost enaka; kit, fleet, deli-pregled 14/14 zeleni |
+| PREDSEDNIK: motorni prostor na ravni KOLIBRIJA (vzdolžni V8; odločitev 22. 12.) | jure.kopac26 | `masina/predsednik` | #1992 | osnutek 22. 12.: notranji blok 844 → 1390, Visoki 1748, zunanjost enaka; kit, fleet, deli-pregled 14/14 zeleni |
 
 ## Različica 1.0 (odločitev uporabnika 7. 11. 2026)
 - Nova mapa, misije in vse zraven: **različica 2.0**, pred izidom gumb NEUPORABNO (9. 11.).
