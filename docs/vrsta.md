@@ -7,7 +7,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
-| Aguascalientes: okolica po OSM (dovozna in državna cesta, ribnik, prava hala); dan dirke je #1764 | jure.kopac26 | `dodelava/aguascalientes-resnica` | #1847 | osnutek 21. 12.: črte na državni cesti (možnost B) dodane; čaka CI |
+| Aguascalientes: okolica po OSM (dovozna in državna cesta, ribnik, prava hala); dan dirke je #1764 | jure.kopac26 | `dodelava/aguascalientes-resnica` | #1847 | Ready 22. 12.: svež `main` spojen, povezani 23/23, zaščite in `stamp` v redu. Gre za #1764 (skupaj preizkušena, brez prekrivanja); pred združitvijo `golden.yml` (world Aguascalientes, namerna sprememba) |
 | Rdeč `main`: nestabilna testa `perf` (`gneca-spa`, 243 klicev ob meji 238) in `denar` (obvestilo izgine po 6 s); samo testa, `docs/nestabilni-testi.md`, 16 in 17 | partyslo | `popravek/gneca-spa-nestabilen` | #1835 | popravljeno 21. 12.: Spa v 8 od 8 zagonih 204 (največ 212); meja in golden ista |
 | Popravek rdečega `main`: kit.test.js (medved), odsevnika iz `avti-realizem.js` (#1618) v četrtinah | biketraveler | `popravek-main-kit-medved` | #1795 | Ready 21. 12.: odsevnika na `bumperR`, kit in povezani zeleni |
 | Popravek `main`: v dirki na telefonu (Android) še vedno ni zvoka, #1793 ni pomagal | jure.kopac26 | `popravek/zvok-dirka-telefon` | #1865 | osnutek 22. 12.: dirka sama preverja zvok, glasnost popravi, mrtev kontekst zgradi znova; v emulaciji napake ni, zato potrdi šele preizkus na telefonu |
