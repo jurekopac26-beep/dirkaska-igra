@@ -93,7 +93,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     // standard regions (race) cut it into the parts: the front lid (hood), the engine cover (trunk), the doors with their glass, the fenders,
     // the quarters with the haunches, the nose and the tail (bumpers). On top: the nose's ducts and lamps, the splitter, the top-exit
     // exhausts, the active wing on its struts (wing), the light bar, the diffuser. Livery: the paint, carbon below and on the roof, a pin line
-    look: { hi: true, budget: { inner: 2000 }, budgetHi: { inner: 2400 },   // (the inner block, drawn only once a lid opens or a part is off: the cabin as KOLIBRI's (1400 / 1750), the V8, the hybrid's parts and the front's bay; Visoki adds only to it)
+    look: { hi: true, budget: { inner: 2050 }, budgetHi: { inner: 2450 },   // (the inner block, drawn only once a lid opens or a part is off: the cabin as KOLIBRI's (1400 / 1750), the V8, the hybrid's parts and the front's bay; Visoki adds only to it)
       body: { len: 4.7, wid: 1.98, roofY: 1.12, wz: 0.16,
         //       x      w      yb     ybelt  wt     yt     cr     kind  tuck
         secs: [[-2.35, 0.83, 0.38, 0.76, 0.78, 0.88, 0, 'b', 0.05],      // the tail's face: the light bar, the black mesh under it
@@ -303,7 +303,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             K.box(-0.92, 0.27, sd * 0.6, 0.34, 0.26, 0.05, 0, AL2, AL3, false, o);                                             // (the side intake's cooler, its hose to the engine)
             K.bar([-1.05, 0.32, sd * 0.58], [-1.16, 0.3, sd * 0.14], 0.024, HO, ob(4)); }
           K.box((X0 + X1) / 2, 0.6, 0, 0.45, 0.095, 0.13, 0, CF, [0.18, 0.18, 0.19], false, o);                                // (the plenum in the V, the throttle at its rear)
-          K.cyl([-1.2, 0.648, 0], [-1.28, 0.655, -0.01], 0.042, AL, ob(6, { capA: null, capB: AL2 }));
+          K.cyl([-1.2, 0.648, 0], [-1.27, 0.655, 0], 0.042, AL, ob(6, { capA: null, capB: AL2 }));
+          K.bar([-1.245, 0.67, 0], [-1.19, 0.8, -0.04], 0.034, HO, ob(6));                                                     // (its elbow up to the air filter's duct, the garage's too)
           K.cyl([X0, 0.36, 0], [-1.31, 0.36, 0], 0.185, OR, ob(10, { capA: null, capB: AL3 }));                                 // (the hybrid's motor in the bell housing, the gearbox and its end cover)
           K.cyl([-1.31, 0.36, 0], [-1.84, 0.36, 0], 0.165, AL2, ob(8, { r2: 0.125, capA: null, capB: AL3 }));
           K.box(-1.53, 0.5, 0.02, 0.24, 0.2, 0.36, 0, AL, AL2, false, o);                                                      // (the inverter on it, its leads to the motor and forward to the battery and the front axle)
@@ -313,9 +314,10 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.box(-1.5, 0.4, 0.45, 0.13, 0.17, 0.13, 0, TK, [0.74, 0.74, 0.68], false, o);
           K.box(-2.06, 0.42, 0, 0.05, 0.09, 1.1, 0, AL3, null, true, o);                                                       // (the tail's cross beam)
           K.deli('filter_zraka', () => { K.box(-1.5, 0.7, -0.08, 0.24, 0.12, 0.2, 0, CF, [0.18, 0.18, 0.19], false, o);      // (the air filter's box over the inverter, its duct to the throttle)
-            K.bar([-1.38, 0.765, -0.06], [-1.27, 0.665, -0.01], 0.042, HO, ob(6)); });
-          K.deli('cip', () => { K.box(-1.6, 0.76, 0.17, 0.1, 0.035, 0.07, 0, [0.06, 0.06, 0.065], AL3, false, o);              // (the engine's control box on its bracket)
-            K.bar([-1.6, 0.7, 0.17], [-1.6, 0.765, 0.17], 0.012, AL2, ob(3)); });
+            K.bar([-1.38, 0.765, -0.06], [-1.17, 0.815, -0.04], 0.042, HO, ob(6)); });
+          K.box(-1.6, 0.7, 0.2, 0.07, 0.1, 0.05, 0, AL2, null, true, o);                                                       // (the control box's stand on the inverter; the gearbox's bracket, where a garage's turbo sits)
+          K.deli('cip', () => K.box(-1.6, 0.8, 0.2, 0.1, 0.035, 0.07, 0, [0.06, 0.06, 0.065], AL3, false, o));
+          K.bar([-1.75, 0.42, 0.08], [-1.75, 0.555, 0.36], 0.022, AL3, ob(4)); K.box(-1.75, 0.545, 0.36, 0.1, 0.018, 0.08, 0, AL3, null, false, o);
           // (in front) the front axle's motor with its shafts and its orange box, the lead back through the bulkhead; the wheels' housings
           K.cyl([1.43, 0.34, -0.2], [1.43, 0.34, 0.2], 0.12, AL2, ob(8, { capA: AL3, capB: AL3 }));
           K.bar([1.43, 0.34, -0.57], [1.43, 0.34, 0.57], 0.024, HO, ob(4));
