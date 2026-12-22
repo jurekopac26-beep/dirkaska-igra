@@ -321,13 +321,16 @@ try {
       // loose: the part with the biggest outer range, its zone at 65 % of its threshold (not one of the face or the tail, which hang loose
       // only once the car is 70 % gone: Core.maskHeld)
       // (not a spare wheel: it rocks by the car's damage, not by its zone, Core.SPARE: rezervna-kolesa.test.mjs; KAMEN's are its biggest)
+      // A part that carries downforce (df on a model with aero: the sports cars' wings, noses, bumpers) goes by its own zone, which takes the
+      // knocks' whole strength (Core.partDz, P.wings): the car's zone at that 65 % must leave it in place (early), its own then loosens it
       const parts = Object.keys(U.ranges).filter(n => n !== 'body' && PT[n] && !PT[n].spare && !Core.maskHeld(P, n, PT[n])), lp = parts.sort((a, b) => (U.ranges[b].o[1] - U.ranges[b].o[0]) - (U.ranges[a].o[1] - U.ranges[a].o[0]))[0], LR = U.ranges[lp];
-      const P0 = Float32Array.from(pa); P.dz[PT[lp].z] = Math.max(P.dz[PT[lp].z], 0.65 * PT[lp].th); F(1);
+      const PL = PT[lp], z65 = 0.65 * PL.th, P0 = Float32Array.from(pa); P.dz[PL.z] = Math.max(P.dz[PL.z], z65); F(1);
+      const wing = Core.partDz(P, lp, PL) < z65, early = wing && !!v.kit.ajar[lp]; if (wing) { P.wings.z[PL.z] = z65; F(1); }
       let lmx = 0, lrig = 0; const idx = []; for (const [s, e] of [LR.o, LR.i]) for (let i = s; i < e; i++) idx.push(i);
       for (const i of idx) lmx = Math.max(lmx, Math.hypot(pa[i * 3] - P0[i * 3], pa[i * 3 + 1] - P0[i * 3 + 1], pa[i * 3 + 2] - P0[i * 3 + 2]));
       for (let q = 0; q < 300; q++) { const i = idx[(q * 7919) % idx.length], j = idx[(q * 104729 + 17) % idx.length];
         lrig = Math.max(lrig, Math.abs(Math.hypot(P0[i * 3] - P0[j * 3], P0[i * 3 + 1] - P0[j * 3 + 1], P0[i * 3 + 2] - P0[j * 3 + 2]) - Math.hypot(pa[i * 3] - pa[j * 3], pa[i * 3 + 1] - pa[j * 3 + 1], pa[i * 3 + 2] - pa[j * 3 + 2]))); }
-      const loose = { part: lp, ajar: !!(v.kit.ajar[lp] && !P.lost[lp]), moved: +lmx.toFixed(3), rigid: lrig < 1e-4, full: geo.drawRange.count === U.N };   // (full: the inner block shows through the gap)
+      const loose = { part: lp, wing, early, df: !!(M.aero && PL.df > 0), ajar: !!(v.kit.ajar[lp] && !P.lost[lp]), moved: +lmx.toFixed(3), rigid: lrig < 1e-4, full: geo.drawRange.count === U.N };   // (full: the inner block shows through the gap)
       // the body's lowest point over the road (the car's frame, its sag applied: the live outer shell, not what it has lost) and its corners
       const hw = E.body.hw, X = [M.a, M.a, -M.b, -M.b], Z = [-hw, hw, -hw, hw], corner = () => X.map((x, k) => v.sagQ ? new THREE.Vector3(x, 0, Z[k]).applyQuaternion(v.sagQ).add(v.sagP).y : 0);
       const live = (f) => { const dv = v.kit.deadV, w = new THREE.Vector3(); let mn = 1e9; for (let i = 0; i < U.outerN; i++) { if (dv && dv[i]) continue; w.set(pa[i * 3], pa[i * 3 + 1], pa[i * 3 + 2]); if (f) w.applyQuaternion(v.sagQ).add(v.sagP); mn = Math.min(mn, w.y); } return mn; };
@@ -398,8 +401,11 @@ try {
   await page.setViewportSize({ width: 844, height: 390 });
   console.log(`info the wrecks: ${((Date.now() - t5) / 1000).toFixed(0)} s for ${R5.length} vehicles`);
   T.check('each part\'s range centroid within 0.35 m of where the core throws its piece from (the part table\'s lx, lz, y)', R5.every(r => !r.far.length), R5.filter(r => r.far.length).slice(0, 4).map(r => r.id + ': ' + r.far.slice(0, 4).join(', ')).join(' | '));
-  T.check('a part hanging loose (its zone at 65 % of its threshold): its ranges turned once, rigidly (the shell and its lining together), the inner block drawn (no gap into nothing)', R5.every(r => r.loose.ajar && r.loose.moved > 0.005 && r.loose.rigid && r.loose.full),
-    R5.map(r => `${r.id} ${r.loose.part} ${r.loose.ajar ? 'loose' : 'not loose'} ${r.loose.moved} m${r.loose.rigid ? '' : ' NOT RIGID'}${r.loose.full ? '' : ' (inner block not drawn)'}`).slice(0, 6).join(', '));
+  const lOk = (r) => r.loose.ajar && r.loose.moved > 0.005 && r.loose.rigid && r.loose.full, wOk = (r) => r.loose.wing === r.loose.df && !r.loose.early;   // (the ones that fail named first)
+  T.check('a part hanging loose (its zone at 65 % of its threshold): its ranges turned once, rigidly (the shell and its lining together), the inner block drawn (no gap into nothing)', R5.every(lOk),
+    R5.filter(r => !lOk(r)).concat(R5.filter(lOk)).map(r => `${r.id} ${r.loose.part} ${r.loose.ajar ? 'loose' : 'not loose'} ${r.loose.moved} m${r.loose.rigid ? '' : ' NOT RIGID'}${r.loose.full ? '' : ' (inner block not drawn)'}`).slice(0, 6).join(', '));
+  T.check('a part that carries downforce, and only such a part, goes by its own zone (the knocks\' whole strength): the car\'s zone at 65 % of its threshold leaves it in place', R5.every(wOk),
+    R5.filter(r => !wOk(r)).concat(R5.filter(r => wOk(r) && r.loose.wing)).map(r => `${r.id} ${r.loose.part}${r.loose.wing ? '' : ' by the car\'s zone'}${r.loose.df ? '' : ' (no downforce)'}${r.loose.early ? ' LOOSE by the car\'s zone' : ''}`).slice(0, 8).join(', ') || 'none among these vehicles');
   T.check('the rear bumper off alone: a tail lamp on the body (kitInfo tailHost: the part of the shell\'s surface nearest it) stays lit; the front left wheel off alone: that corner down, no point of the shell left on the car in the road (>= 7 mm over it)',
     R5.every(r => (!r.one.bumperR || r.one.tailOk) && (!r.one.wheel || ((r.one.fl < -0.01 || (!r.one.sag && r.one.rest <= 0.02)) && r.one.low >= 0.007))),
     R5.map(r => `${r.id} tail ${r.one.host.L}/${r.one.host.R} lit ${r.one.lit.join('') || '-'} of ${r.one.keep.join('') || '-'}${r.one.wheel ? `, FL ${r.one.fl.toFixed(3)} lowest ${r.one.low.toFixed(3)}${r.one.sag ? '' : ' (no room to sag: ' + r.one.rest.toFixed(3) + ')'}` : ''}`).slice(0, 6).join(' | '));
