@@ -205,7 +205,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             K.rect(-2.175, 0.86, sd * 0.58, 0.05, 0.05, REV, { dir: '-x', host: h }); } } };
         K.deli('zadnje_luci', () => tails(true), (n) => { if (n) tails(false); });
         K.face([[-2.176, 0.40, -0.21], [-2.176, 0.40, 0.21], [-2.173, 0.51, 0.21], [-2.173, 0.51, -0.21]], W, { part: 'plate' });   // the plate in the bumper (a part of its own, on it)
-        let exG = 0;   // (the garage's exhaust fitted: its option; the underbody's stock silencer and pipe give way to it)
+        let exG = 0;   // (the garage's exhaust fitted: its option; the underbody's stock silencer shrinks into its drum)
         K.part('bumperR', () => {
           K.rect(-2.172, 0.31, 0, 1.3, 0.08, D, { dir: '-x' });   // the dark valance
           exG = K.deli('auspuh', () => K.exhaust(-2.19, 0.26, -0.45, 0.06, 0.22, { n: K.hi ? 8 : 6 }));   // (the garage's in its place: mounts.auspuh, mirrored)
@@ -264,7 +264,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           }, { noCrush: true, inner: true });
           const o = { inner: true, part: 'body' }, ob = (n, x) => Object.assign({ n }, x || {}, o), hi = K.hi;
           const ST = [0.2, 0.2, 0.22], ST2 = [0.33, 0.33, 0.36], AL = [0.6, 0.61, 0.64], AL2 = [0.48, 0.49, 0.52], EX = [0.44, 0.32, 0.24], SL = [0.5, 0.5, 0.52], TK = [0.17, 0.17, 0.18], CU = [0.5, 0.38, 0.22], RB = [0.07, 0.07, 0.08];
-          const gp = exG === 6 || exG >= 9, nb = hi ? 5 : 4, nt = hi ? 4 : 3;   // (gp: a garage system with its own pipes forward; the bars' sides)
+          const nb = hi ? 5 : 4, nt = hi ? 4 : 3;   // (the bars' sides)
           const dn = (pts, col) => F(pts, col, DN, o), strap = (x0, x1, z0, z1, y, col) => dn([[x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1]], col);
           const run = (pts, r, col, n) => { for (let i = 0; i + 1 < pts.length; i++) K.bar(pts[i], pts[i + 1], r, col, ob(n)); };
           // the saddle tank: a lobe each side ahead of the rear axle (the garage's long pipes pass between it and the tunnel), two straps each
@@ -284,15 +284,16 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             K.bar([-1.2, 0.19, s * 0.3], [-1.27, 0.225, s * 0.62], 0.014, ST2, ob(nt)); K.bar([-1.345, 0.19, s * 0.3], [-1.27, 0.225, s * 0.62], 0.014, ST2, ob(nt));
             if (hi) K.bar([-0.93, 0.196, s * 0.52], [-1.25, 0.225, s * 0.62], 0.012, ST2, ob(nt)); }
           // the exhaust: on from the pipe under the gearbox, the catalyst in the tunnel's mouth, back along the tunnel, under the right half
-          // shaft, into the silencer; the garage's systems take its rear silencer's place, the ones with their own pipes the pipe's as well
+          // shaft, into the silencer. Under a garage's exhaust the same triangles (a visible part leaves the inner block's count as it is: tests/deli.test.js):
+          // the silencer and its link shrink into the garage's drum (inside every option's), its hangers move onto it
           run([[0.84, 0.262, 0.12], [0.72, 0.256, 0.062], [0.6, 0.255, 0.06]], 0.028, EX, nb);
           K.cyl([0.6, 0.255, 0.06], [0.36, 0.255, 0.06], 0.042, EX, ob(hi ? 8 : 6, { r2: 0.042 }));
           if (hi) strap(0.3, 0.66, -0.02, 0.1, TY - 0.004, AL);   // (the heat shield over it)
-          if (!gp) { run([[0.36, 0.255, 0.06], [-0.6, 0.255, 0.06], [-0.85, 0.212, 0.06], [-1.0, 0.186, 0.075], [-1.12, 0.178, 0.17], [-1.5, 0.178, 0.2], [-1.86, 0.193, 0.11], [-1.91, 0.195, 0.1]], 0.028, SL, nb);
-            K.box(-0.3, 0.28, 0.06, 0.02, TY - 0.28, 0.03, 0, RB, null, true, o); K.box(-1.5, 0.2, 0.2, 0.02, 0.014, 0.05, 0, RB, null, true, o); }   // (its hangers)
-          if (!exG) { K.cyl([-1.92, 0.195, -0.5175], [-1.92, 0.195, 0.135], 0.055, SL, ob(hi ? 10 : 8));
-            K.bar([-1.93, 0.215, -0.45], [-1.975, 0.258, -0.45], 0.032, SL, ob(nb));
-            for (const z of [-0.42, 0.04]) K.box(-1.856, 0.186, z, 0.02, 0.04, 0.035, 0, RB, null, true, o); }
+          run([[0.36, 0.255, 0.06], [-0.6, 0.255, 0.06], [-0.85, 0.212, 0.06], [-1.0, 0.186, 0.075], [-1.12, 0.178, 0.17], [-1.5, 0.178, 0.2], [-1.86, 0.193, 0.11], [-1.91, 0.195, 0.1]], 0.028, SL, nb);
+            K.box(-0.3, 0.28, 0.06, 0.02, TY - 0.28, 0.03, 0, RB, null, true, o); K.box(-1.5, 0.2, 0.2, 0.02, 0.014, 0.05, 0, RB, null, true, o);   // (its hangers)
+          K.cyl([-1.92, 0.195, exG ? -0.2 : -0.5175], [-1.92, 0.195, exG ? 0.12 : 0.135], exG ? 0.05 : 0.055, SL, ob(hi ? 10 : 8));
+          if (exG) K.bar([-1.92, 0.195, -0.15], [-1.92, 0.195, -0.05], 0.03, SL, ob(nb)); else K.bar([-1.93, 0.215, -0.45], [-1.975, 0.258, -0.45], 0.032, SL, ob(nb));
+          for (const z of exG ? [-0.15, 0.06] : [-0.42, 0.04]) K.box(-1.856, 0.186, z, 0.02, 0.04, 0.035, 0, RB, null, true, o);
           // the sump guard: an alloy plate under the engine and the gearbox, turned up to the bumper; its slots and bolts
           K.box(1.415, 0.178, 0, 0.67, 0.012, 0.8, 0, AL, AL, false, o); dn([[1.75, 0.178, -0.4], [1.98, 0.214, -0.36], [1.98, 0.214, 0.36], [1.75, 0.178, 0.4]], AL);
           if (hi) { for (const z of [-0.2, 0, 0.2]) strap(1.3, 1.62, z - 0.03, z + 0.03, 0.1775, AL2);
