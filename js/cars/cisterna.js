@@ -288,6 +288,32 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       }
     }
     for (const sd of [-1, 1]) { B.box(-8.8, 1.1, sd * 1.04, 3.9, 0.05, 0.42, BLK); if (!sh) B.box(-10.78, 0.68, sd * 1.04, 0.02, 0.8, 0.4, BLK); }
+    // ---- the underside (the garage's view from below; only the full look). A tank semi-trailer's: the kingpin under its plate, two more
+    //      cross members in the bogie; at each axle the hangers under the rails, the trailing arms, the air bellows on their seats, the
+    //      dampers, the brake chambers and drums; two air reservoirs under the walkway; the air line and the cable along the rails; the
+    //      tank's unloading: a pipe down from each compartment, forward or back under the cross members to four capped valves side by
+    //      side behind the left rail. Nothing below the axles' beams ----
+    if (full) {
+      const STL = 0x3a3a3e, ALU = 0x8a8c90, RUB = 0x242426, PIPE = 0x6e5a4a, CU = 0x8a5a34, n6 = { n: 6, caps: false };
+      B.cyl([0, 0.98, 0], [0, 0.965, 0], 0.11, STL, { n: 8 }); B.cyl([0, 0.965, 0], [0, 0.87, 0], 0.045, ALU, { n: 8 });   // the kingpin, its flange
+      for (const x of [-8.15, -9.45]) B.box(x, 1.06, 0, 0.1, 0.12, 1.9, DK);
+      for (const ax of [-7.5, -8.8, -10.1]) for (const sd of [-1, 1]) {
+        B.box(ax + 0.45, 0.84, sd * 0.5, 0.1, 0.28, 0.12, FRM);                                             // the hanger
+        B.cyl([ax + 0.45, 0.74, sd * 0.5], [ax - 0.05, 0.57, sd * 0.5], 0.04, STL, { n: 5, caps: false });  // the trailing arm
+        B.box(ax - 0.22, 0.6, sd * 0.5, 0.36, 0.04, 0.14, STL);                                             // the bellows' seat behind the axle
+        B.cyl([ax - 0.28, 0.62, sd * 0.5], [ax - 0.28, 0.98, sd * 0.5], 0.12, RUB, { n: 8, caps: false });  // the air bellows
+        B.cyl([ax + 0.1, 0.58, sd * 0.6], [ax + 0.42, 0.92, sd * 0.6], 0.03, ALU, { n: 5, caps: false });   // the damper
+        B.cyl([ax - 0.14, 0.53, sd * 0.3], [ax - 0.32, 0.53, sd * 0.3], 0.08, STL, { n: 6 });                 // the brake chamber
+        B.cyl([ax, 0.5, sd * 0.74], [ax, 0.5, sd * 0.86], 0.22, RUSTD, { n: 8 });                           // the drum
+      }
+      for (const x of [-3.85, -5.55]) { B.cyl([x + 0.55, 1.04, 0.78], [x - 0.55, 1.04, 0.78], 0.13, ALU, { n: 8 }); for (const d of [-0.35, 0.35]) B.box(x + d, 1.04, 0.62, 0.05, 0.05, 0.1, DK); }   // the air reservoirs
+      B.box(-5.2, 0.97, 0.4, 10.0, 0.02, 0.02, CU); B.box(-5.2, 0.97, -0.4, 10.0, 0.02, 0.02, RUB);        // the air line, the cable
+      // the unloading pipes: [the compartment's x, the pipe's z, its valve's x]
+      for (const [cx, z, ox] of [[COVERS[0], -0.3, -3.55], [COVERS[1], 0.1, -3.85], [COVERS[2], -0.1, -4.15], [COVERS[3], -0.3, -4.45]]) {
+        B.cyl([cx, 1.26, z], [cx, 0.92, z], 0.05, PIPE, n6); B.cyl([cx, 0.92, z], [ox, 0.92, z], 0.05, PIPE, n6); B.cyl([ox, 0.92, z], [ox, 0.92, -0.66], 0.05, PIPE, n6);
+        B.box(ox, 0.92, -0.64, 0.13, 0.13, 0.1, RUST); B.cyl([ox, 0.92, -0.69], [ox, 0.92, -0.74], 0.062, ALU, { n: 6 });   // the valve, its cap
+      }
+    }
     // the rear rack: its floor, posts and the shelf on them; four spare tyres side by side under the shelf, strapped down (no cans on it:
     // the user's decision of 9. 11. 2026, docs/titan-cisterna.md). The tyres are the core's parts tlSpare1..4 (spare, tl: from half the
     // rig's damage the stack rocks on the rack, at 80 % they come off; the user's decision of 9. 11. 2026, docs/deli.md »Rezervno kolo«):
@@ -387,12 +413,31 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       hi: true,   // (Nastavitve · Detajli avtov: Visoki: the TITAN's small things on its engine and the rig's own on its gear, rig(K))
       // (its inner block, drawn only once a door opens, a pane breaks or a part is off: the cab (1372), the TITAN's engine under it (516) and
       // the rig's own gear on that engine, rig(K); Visoki: the TITAN's engine's details and the rig's)
-      budget: { inner: 2000 }, budgetHi: { inner: 2700 },
+      budget: { outer: 2500, inner: 2000 }, budgetHi: { outer: 3050, inner: 2700 },   // (outer: the TITAN's underside and the rig's own, the 'dno' range)
       build(K) {
         // (the TITAN's own steering wheel, a plain puck, left out here: the cab's wheel with its rim and spokes is drawn below)
         { const cyl = K.cyl; K.cyl = (a, b, r, col, o) => { if (!(o && o.inner && r === 0.22 && a[1] > 1.9)) cyl(a, b, r, col, o); };
           try { K.lookOf('titan').build(K); } finally { K.cyl = cyl; } }
         cab(K); rig(K);
+        // ---- the underside's own (the garage's view from below; the 'dno' range of the body, never crushed; the TITAN's underside is its
+        //      look's): the take-off's cover under the gearbox's left, the unloading pump's casing, its delivery pipe back under the cross
+        //      members inside the left rail to the trailer's coupling on a bracket. Visoki: the pipe's clamps, the pump's drain cock, the
+        //      coupling plate's ribs, lock and release handle. Nothing below the differential's 0.38 ----
+        { const IRN = [0.3, 0.31, 0.33], PMP = [0.16, 0.24, 0.4], ALU = [0.52, 0.53, 0.56], RST = [0.42, 0.28, 0.2], STL = [0.2, 0.2, 0.215];
+          K.part('body', () => {
+            K.box(0.95, 0.424, -0.23, 0.15, 0.012, 0.13, 0, IRN);
+            K.cyl([0.878, 0.57, -0.23], [0.752, 0.57, -0.23], 0.057, PMP, { n: 6 });
+            K.bar([0.76, 0.555, -0.25], [0.6, 0.535, -0.3], 0.024, RST, { n: 5 }); K.bar([0.6, 0.535, -0.3], [-1.2, 0.535, -0.3], 0.024, RST, { n: 5 });
+            K.cyl([-1.18, 0.535, -0.3], [-1.3, 0.535, -0.3], 0.042, ALU, { n: 6 });
+            K.box(-1.2, 0.535, -0.36, 0.04, 0.05, 0.1, 0, STL);
+            if (K.hi) {
+              for (const x of [0.25, -0.75]) K.box(x, 0.548, -0.3, 0.03, 0.03, 0.07, 0, STL);
+              K.box(0.82, 0.508, -0.23, 0.03, 0.02, 0.03, 0, ALU);
+              for (const sd of [-1, 1]) K.box(-1.8, 0.88, sd * 0.22, 0.9, 0.04, 0.04, 0, IRN);
+              K.box(-1.8, 0.88, 0, 0.18, 0.04, 0.14, 0, STL);
+              K.bar([-1.8, 0.88, 0], [-1.8, 0.88, -0.74], 0.012, ALU, { n: 4 });
+            }
+          }, { sub: 'dno', noCrush: true }); }
         const R1 = [0.45, 0.24, 0.12], R2 = [0.36, 0.18, 0.09];
         K.part('body', () => {
           for (const sd of [-1, 1]) {
