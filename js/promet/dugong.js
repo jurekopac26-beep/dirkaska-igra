@@ -126,11 +126,11 @@ var PROMET_DEFS = PROMET_DEFS || [];
         }
         // ---- the nose ----
         const HL = { x: 3.114, y: 0.88, z: 0.68, w: 0.3, h: 0.18 };
-        // (behind the grille and the lamps, once they and their skin are off: the radiator's slats and two dark sockets, 3.5 and 4 cm behind the skin; drawn only once a part hangs loose or is off)
-        { const HOLE = { part: 'body', inner: true, sub: 'hole' }, x = (y) => 3.115 - (y - 0.62) * 0.0326;
+        // (behind the grille and the lamps, once they and their skin are off: the radiator's slats and two dark sockets, 3.5 and 4 cm behind the skin; behind the skin until then; in this build's free share of the triangle budget; the lining's colour: a darker one is glass to the shader)
+        { const SOCK = { part: 'body', inner: !K.hi, sub: 'hole' }, HOLE = { part: 'body', inner: false, sub: 'hole' }, x = (y) => 3.115 - (y - 0.62) * 0.0326;
           const q = (a, b, w, d) => [[x(a) + d, a, -w], [x(a) + d, a, w], [x(b) + d, b, w], [x(b) + d, b, -w]];
-          for (let i = 0; i < 9; i++) face(q(0.57 + i * 0.0553, 0.57 + (i + 1) * 0.0553, 0.49, -0.035), i % 2 ? [0.5, 0.52, 0.55] : [0.07, 0.07, 0.08], [1, 0, 0], HOLE);
-          for (const sd of [-1, 1]) face([[0.57, 0.48], [0.57, 0.93], [1.068, 0.935], [1.068, 0.48]].map(([y, z]) => [x(y) - 0.04, y, sd * z]), [0.05, 0.05, 0.055], [1, 0, 0], HOLE); }
+          for (let i = 0; i < 9; i++) face(q(0.57 + i * 0.0553, 0.57 + (i + 1) * 0.0553, 0.49, -0.035), i % 2 ? [0.5, 0.52, 0.55] : [0.16, 0.15, 0.14], [1, 0, 0], HOLE);
+          for (const sd of [-1, 1]) face([[0.57, 0.48], [0.57, 0.93], [1.068, 0.935], [1.068, 0.48]].map(([y, z]) => [x(y) - 0.04, y, sd * z]), [0.16, 0.15, 0.14], [1, 0, 0], SOCK); }
         K.deli('zarometi', () => { for (const sd of [-1, 1]) { const hz = sd < 0 ? 'headL' : 'headR', z0 = sd * HL.z;
           K.headLamp(HL.x, HL.y, z0, 0.08, { shape: 'rect', w: HL.w, h: HL.h, ring: B, host: hz });
           K.rect(HL.x - 0.0035, HL.y, z0, HL.w - 0.02, HL.h - 0.02, [0.05, 0.05, 0.055], { host: hz });   // (its socket, dark: seen once the lamp is knocked out)

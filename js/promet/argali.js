@@ -130,11 +130,11 @@ var PROMET_DEFS = PROMET_DEFS || [];
         }
         // ---- the nose: two round head lamps in black bezels (parts of their own) at the ends of a horizontal grille, the amber indicators
         //      under them; a bar in paint over the grille ----
-        // (behind the grille and the lamps, once they and their skin are off: the radiator's slats and two dark sockets, 3.5 and 4 cm behind the skin; drawn only once a part hangs loose or is off)
-        { const HOLE = { part: 'body', inner: true, sub: 'hole' }, x = (y) => 1.82 - (y - 0.64) * 0.1579;
+        // (behind the grille and the lamps, once they and their skin are off: the radiator's slats and two dark sockets, 3.5 and 4 cm behind the skin; behind the skin until then; in this build's free share of the triangle budget; the lining's colour: a darker one is glass to the shader)
+        { const HOLE = { part: 'body', inner: !K.hi, sub: 'hole' }, x = (y) => 1.82 - (y - 0.64) * 0.1579;
           const q = (a, b, w, d) => [[x(a) + d, a, -w], [x(a) + d, a, w], [x(b) + d, b, w], [x(b) + d, b, -w]];
-          for (let i = 0; i < 9; i++) face(q(0.59 + i * 0.0464, 0.59 + (i + 1) * 0.0464, 0.45, -0.035), i % 2 ? [0.5, 0.52, 0.55] : [0.07, 0.07, 0.08], [1, 0, 0], HOLE);
-          for (const sd of [-1, 1]) face([[0.59, 0.44], [0.59, 0.76], [1.008, 0.77], [1.008, 0.44]].map(([y, z]) => [x(y) - 0.04, y, sd * z]), [0.05, 0.05, 0.055], [1, 0, 0], HOLE); }
+          for (let i = 0; i < 9; i++) face(q(0.59 + i * 0.0464, 0.59 + (i + 1) * 0.0464, 0.45, -0.035), i % 2 ? [0.5, 0.52, 0.55] : [0.16, 0.15, 0.14], [1, 0, 0], HOLE);
+          for (const sd of [-1, 1]) face([[0.59, 0.44], [0.59, 0.76], [1.008, 0.77], [1.008, 0.44]].map(([y, z]) => [x(y) - 0.04, y, sd * z]), [0.16, 0.15, 0.14], [1, 0, 0], HOLE); }
         K.deli('zarometi', () => { for (const sd of [-1, 1]) { const hz = sd < 0 ? 'headL' : 'headR', z = sd * 0.58, y = 0.84;
           K.headLamp(fx(y), y, z, 0.085, { ring: B, host: hz });
           K.discX(fx(y) - 0.003, y, z, 0.11, 12, [0.05, 0.05, 0.055], 1, { host: hz });

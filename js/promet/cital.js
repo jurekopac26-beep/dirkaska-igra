@@ -118,11 +118,12 @@ var PROMET_DEFS = PROMET_DEFS || [];
           K.at(A.x, A.y + A.r, z, () => { for (let i = 0; i < n; i++) { const b0 = a0 + (Math.PI - 2 * a0) * i / n, b1 = a0 + (Math.PI - 2 * a0) * (i + 1) / n;
             face([Q(b0, r0), Q(b1, r0), Q(b1, r1), Q(b0, r1)], D, [0, 0, sd]); } }, { part: 'body' });
         }
-        // (behind the grille and the lamps, once they and their skin are off: the radiator's slats and two dark sockets, 3.5 and 4 cm behind the skin; drawn only once a part hangs loose or is off)
-        { const HOLE = { part: 'body', inner: true, sub: 'hole' }, x = (y) => 1.688 - (y - 0.535) * 0.0593;
+        // (behind the grille and the lamps, once they and their skin are off: the radiator's slats and two dark sockets, 3.5 and 4 cm behind the skin; behind the skin until then; in this build's free share of the triangle budget; the lining's colour: a darker one is glass to the shader)
+        { const HOLE = { part: 'body', inner: !K.hi, sub: 'hole' }, x = (y) => 1.688 - (y - 0.535) * 0.0593;
           const q = (a, b, w, d) => [[x(a) + d, a, -w], [x(a) + d, a, w], [x(b) + d, b, w], [x(b) + d, b, -w]];
-          for (let i = 0; i < 9; i++) face(q(0.485 + i * 0.0342, 0.485 + (i + 1) * 0.0342, 0.34, -0.035), i % 2 ? [0.5, 0.52, 0.55] : [0.07, 0.07, 0.08], [1, 0, 0], HOLE);
-          for (const sd of [-1, 1]) face([[0.485, 0.33], [0.485, 0.645], [0.793, 0.65], [0.793, 0.33]].map(([y, z]) => [x(y) - 0.04, y, sd * z]), [0.05, 0.05, 0.055], [1, 0, 0], HOLE); }
+          face(q(0.485, 0.7928, 0.34, -0.04), [0.16, 0.15, 0.14], [1, 0, 0], HOLE);
+          for (let i = 0; i < 2; i++) face(q(0.5466 + i * 0.1231, 0.6081 + i * 0.1231, 0.34, -0.035), [0.5, 0.52, 0.55], [1, 0, 0], HOLE);
+          for (const sd of [-1, 1]) face([[0.485, 0.33], [0.485, 0.645], [0.793, 0.65], [0.793, 0.33]].map(([y, z]) => [x(y) - 0.04, y, sd * z]), [0.16, 0.15, 0.14], [1, 0, 0], HOLE); }
         K.deli('zarometi', () => { for (const sd of [-1, 1]) { const hz = sd < 0 ? 'headL' : 'headR', z = sd * 0.5;
           K.headLamp(1.687, 0.71, z, 0.08, { pts: [[-0.13, -0.05], [0.12, -0.055], [0.15, 0.0], [0.12, 0.06], [-0.13, 0.045]], d: 0.05, ring: B, ringW: 0.012, host: hz });
           K.rect(1.6925, 0.69, z + sd * 0.1, 0.07, 0.022, AMB, { host: hz }); } });

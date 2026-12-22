@@ -133,11 +133,11 @@ var PROMET_DEFS = PROMET_DEFS || [];
         }
         // ---- the nose: slim trapezoid head lamps, their inner ends turned down (their own outline, parts of their own), a white light
         //      strip along each top, the indicator at the outer end; a slim slot between them in the body-coloured bar, a wider one under ----
-        // (behind the grille and the lamps, once they and their skin are off: the radiator's slats and two dark sockets, 3.5 and 4 cm behind the skin; drawn only once a part hangs loose or is off)
-        { const HOLE = { part: 'body', inner: true, sub: 'hole' }, x = (y) => 2.055 - (y - 0.57) * 0.1176;
+        // (behind the grille and the lamps, once they and their skin are off: the radiator's slats and two dark sockets, 3.5 and 4 cm behind the skin; behind the skin until then; in this build's free share of the triangle budget; the lining's colour: a darker one is glass to the shader)
+        { const HOLE = { part: 'body', inner: !K.hi, sub: 'hole' }, x = (y) => 2.055 - (y - 0.57) * 0.1176;
           const q = (a, b, w, d) => [[x(a) + d, a, -w], [x(a) + d, a, w], [x(b) + d, b, w], [x(b) + d, b, -w]];
-          for (let i = 0; i < 9; i++) face(q(0.52 + i * 0.0326, 0.52 + (i + 1) * 0.0326, 0.35, -0.035), i % 2 ? [0.5, 0.52, 0.55] : [0.07, 0.07, 0.08], [1, 0, 0], HOLE);
-          for (const sd of [-1, 1]) face([[0.52, 0.34], [0.52, 0.7], [0.813, 0.72], [0.813, 0.34]].map(([y, z]) => [x(y) - 0.04, y, sd * z]), [0.05, 0.05, 0.055], [1, 0, 0], HOLE); }
+          for (let i = 0; i < 9; i++) face(q(0.52 + i * 0.0326, 0.52 + (i + 1) * 0.0326, 0.35, -0.035), i % 2 ? [0.5, 0.52, 0.55] : [0.16, 0.15, 0.14], [1, 0, 0], HOLE);
+          for (const sd of [-1, 1]) face([[0.52, 0.34], [0.52, 0.7], [0.813, 0.72], [0.813, 0.34]].map(([y, z]) => [x(y) - 0.04, y, sd * z]), [0.16, 0.15, 0.14], [1, 0, 0], HOLE); }
         K.deli('zarometi', () => { for (const sd of [-1, 1]) { const hz = sd < 0 ? 'headL' : 'headR', z = sd * 0.52;
           K.headLamp(2.037, 0.735, z, 0.07, { pts: [[-0.17, -0.04], [0.15, -0.04], [0.18, 0.0], [0.17, 0.04], [-0.17, 0.04]], ring: B, lean: 0.08, host: hz });
           K.rect(2.033, 0.74, z, 0.34, 0.08, [0.05, 0.05, 0.055], { host: hz });   // (its socket: seen once the lamp is knocked out)

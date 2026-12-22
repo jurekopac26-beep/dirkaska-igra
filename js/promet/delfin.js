@@ -123,11 +123,12 @@ var PROMET_DEFS = PROMET_DEFS || [];
             face([Q(b0, r0), Q(b1, r0), Q(b1, r1), Q(b0, r1)], K.shade(P, 0.8), [0, 0, sd]); } }, { part: 'body' });
         }
         // ---- nos: sirsi zarometi (svoji deli; temno lezisce za njimi) s svetlo crto spodaj, med njimi kromirana maska s tremi letvami ----
-        // (behind the grille and the lamps, once they and their skin are off: the radiator's slats and two dark sockets, 3.5 and 4 cm behind the skin; drawn only once a part hangs loose or is off)
-        { const HOLE = { part: 'body', inner: true, sub: 'hole' }, x = (y) => 1.863 - (y - 0.54) * 0.0862;
+        // (behind the grille and the lamps, once they and their skin are off: the radiator's slats and two dark sockets, 3.5 and 4 cm behind the skin; behind the skin until then; in this build's free share of the triangle budget; the lining's colour: a darker one is glass to the shader)
+        { const HOLE = { part: 'body', inner: false, sub: 'hole' }, x = (y) => 1.863 - (y - 0.54) * 0.0862;
           const q = (a, b, w, d) => [[x(a) + d, a, -w], [x(a) + d, a, w], [x(b) + d, b, w], [x(b) + d, b, -w]];
-          for (let i = 0; i < 9; i++) face(q(0.49 + i * 0.0364, 0.49 + (i + 1) * 0.0364, 0.29, -0.035), i % 2 ? [0.5, 0.52, 0.55] : [0.07, 0.07, 0.08], [1, 0, 0], HOLE);
-          for (const sd of [-1, 1]) face([[0.49, 0.28], [0.49, 0.677], [0.818, 0.685], [0.818, 0.28]].map(([y, z]) => [x(y) - 0.04, y, sd * z]), [0.05, 0.05, 0.055], [1, 0, 0], HOLE); }
+          face(q(0.49, 0.8176, 0.29, -0.04), [0.16, 0.15, 0.14], [1, 0, 0], HOLE);
+          for (let i = 0; i < 3; i++) face(q(0.5368 + i * 0.0936, 0.5836 + i * 0.0936, 0.29, -0.035), [0.5, 0.52, 0.55], [1, 0, 0], HOLE);
+          for (const sd of [-1, 1]) face([[0.49, 0.28], [0.49, 0.677], [0.818, 0.685], [0.818, 0.28]].map(([y, z]) => [x(y) - 0.04, y, sd * z]), [0.16, 0.15, 0.14], [1, 0, 0], HOLE); }
         K.deli('zarometi', () => { for (const sd of [-1, 1]) { const hz = sd < 0 ? 'headL' : 'headR';
           K.headLamp(1.855, 0.73, sd * 0.49, 0.06, { shape: 'rect', w: 0.36, h: 0.11, ring: D, host: hz });
           K.rect(1.8515, 0.73, sd * 0.49, 0.34, 0.1, [0.05, 0.05, 0.055], { host: hz });

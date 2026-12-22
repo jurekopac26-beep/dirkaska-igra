@@ -145,11 +145,12 @@ var PROMET_DEFS = PROMET_DEFS || [];
         //      swept out and down, and the main lamp lower on the face; a hexagonal grille between them, its frame in silver (the garage's
         //      head lamps and grille in their places: K.deli, mounts.zarometi, maska) ----
         const HL = { x: 2.102, y: 0.775, z: 0.6 };
-        // (behind the grille and the lamps, once they and their skin are off: the radiator's slats and two dark sockets, 3.5 and 4 cm behind the skin; drawn only once a part hangs loose or is off)
-        { const HOLE = { part: 'body', inner: true, sub: 'hole' }, x = (y) => 2.105 - (y - 0.64) * 0.0625;
+        // (behind the grille and the lamps, once they and their skin are off: the radiator's slats and two dark sockets, 3.5 and 4 cm behind the skin; behind the skin until then; in this build's free share of the triangle budget; the lining's colour: a darker one is glass to the shader)
+        { const HOLE = { part: 'body', inner: false, sub: 'hole' }, x = (y) => 2.105 - (y - 0.64) * 0.0625;
           const q = (a, b, w, d) => [[x(a) + d, a, -w], [x(a) + d, a, w], [x(b) + d, b, w], [x(b) + d, b, -w]];
-          for (let i = 0; i < 9; i++) face(q(0.59 + i * 0.0309, 0.59 + (i + 1) * 0.0309, 0.43, -0.035), i % 2 ? [0.5, 0.52, 0.55] : [0.07, 0.07, 0.08], [1, 0, 0], HOLE);
-          for (const sd of [-1, 1]) face([[0.59, 0.42], [0.59, 0.82], [0.868, 0.83], [0.868, 0.42]].map(([y, z]) => [x(y) - 0.04, y, sd * z]), [0.05, 0.05, 0.055], [1, 0, 0], HOLE); }
+          face(q(0.59, 0.8681, 0.43, -0.04), [0.16, 0.15, 0.14], [1, 0, 0], HOLE);
+          for (let i = 0; i < 2; i++) face(q(0.6456 + i * 0.1112, 0.7012 + i * 0.1112, 0.43, -0.035), [0.5, 0.52, 0.55], [1, 0, 0], HOLE);
+          for (const sd of [-1, 1]) face([[0.59, 0.42], [0.59, 0.82], [0.868, 0.83], [0.868, 0.42]].map(([y, z]) => [x(y) - 0.04, y, sd * z]), [0.16, 0.15, 0.14], [1, 0, 0], HOLE); }
         K.deli('zarometi', () => { for (const sd of [-1, 1]) { const hz = sd < 0 ? 'headL' : 'headR', z0 = sd * HL.z;
           K.headLamp(HL.x, HL.y, z0, 0.08, { polys: [[[-0.16, 0.098], [0.15, 0.085], [0.17, 0.06], [-0.16, 0.08]], [[-0.07, -0.03], [0.1, -0.03], [0.1, -0.12], [-0.07, -0.12]]], ringW: 0.01, ring: B, host: hz });
           K.rect(HL.x - 0.0035, HL.y - 0.075, z0 + sd * 0.015, 0.2, 0.11, [0.05, 0.05, 0.055], { host: hz });

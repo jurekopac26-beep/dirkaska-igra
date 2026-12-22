@@ -131,11 +131,11 @@ var PROMET_DEFS = PROMET_DEFS || [];
         K.deli('streha', () => { for (const x of [-2.1, -1.4, -0.7, 0, 0.7])   // (the high roof's cross ribs)
           LD.top([[x - 0.03, -0.7], [x + 0.03, -0.7], [x + 0.03, 0.7], [x - 0.03, 0.7]], K.shade(P, 0.86), 0.004); });
         // ---- the nose: lamps in its corners (parts of their own), the grille between them under the bonnet's edge ----
-        // (behind the grille and the lamps, once they and their skin are off: the radiator's slats and two dark sockets, 3.5 and 4 cm behind the skin; drawn only once a part hangs loose or is off)
-        { const HOLE = { part: 'body', inner: true, sub: 'hole' }, x = (y) => 2.56 - (y - 0.66) * 0.2619;
+        // (behind the grille and the lamps, once they and their skin are off: the radiator's slats and two dark sockets, 3.5 and 4 cm behind the skin; behind the skin until then; in this build's free share of the triangle budget; the lining's colour: a darker one is glass to the shader)
+        { const HOLE = { part: 'body', inner: false, sub: 'hole' }, x = (y) => 2.56 - (y - 0.66) * 0.2619;
           const q = (a, b, w, d) => [[x(a) + d, a, -w], [x(a) + d, a, w], [x(b) + d, b, w], [x(b) + d, b, -w]];
-          for (let i = 0; i < 9; i++) face(q(0.61 + i * 0.0509, 0.61 + (i + 1) * 0.0509, 0.48, -0.035), i % 2 ? [0.5, 0.52, 0.55] : [0.07, 0.07, 0.08], [1, 0, 0], HOLE);
-          for (const sd of [-1, 1]) face([[0.61, 0.47], [0.61, 0.85], [1.068, 0.87], [1.068, 0.47]].map(([y, z]) => [x(y) - 0.04, y, sd * z]), [0.05, 0.05, 0.055], [1, 0, 0], HOLE); }
+          for (let i = 0; i < 9; i++) face(q(0.61 + i * 0.0509, 0.61 + (i + 1) * 0.0509, 0.48, -0.035), i % 2 ? [0.5, 0.52, 0.55] : [0.16, 0.15, 0.14], [1, 0, 0], HOLE);
+          for (const sd of [-1, 1]) face([[0.61, 0.47], [0.61, 0.85], [1.068, 0.87], [1.068, 0.47]].map(([y, z]) => [x(y) - 0.04, y, sd * z]), [0.16, 0.15, 0.14], [1, 0, 0], HOLE); }
         K.deli('zarometi', () => { for (const sd of [-1, 1]) { const hz = sd < 0 ? 'headL' : 'headR', y = 0.92, x = N(y) + 0.008, z = sd * 0.64;
           const ln = (N(y - 0.05) - N(y + 0.05)) / 0.1;
           K.headLamp(x + 0.004, y, z, 0.1, { pts: [[-0.16, -0.08], [0.13, -0.08], [0.15, 0.08], [-0.16, 0.09]], d: 0.03, lean: ln, ring: B, ringW: 0.014, ringD: 0.03, host: hz });

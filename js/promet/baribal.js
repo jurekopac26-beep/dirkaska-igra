@@ -124,11 +124,11 @@ var PROMET_DEFS = PROMET_DEFS || [];
         }
         // ---- the nose: narrow lamps drawn out along the face (parts of their own), a flat lens strip and a light bar under it; one wide
         //      grey frame between them round the grille, two bars across it ----
-        // (behind the grille and the lamps, once they and their skin are off: the radiator's slats and two dark sockets, 3.5 and 4 cm behind the skin; drawn only once a part hangs loose or is off)
-        { const HOLE = { part: 'body', inner: true, sub: 'hole' }, x = (y) => 2.41 - (y - 0.74) * 0.0526;
+        // (behind the grille and the lamps, once they and their skin are off: the radiator's slats and two dark sockets, 3.5 and 4 cm behind the skin; behind the skin until then; in this build's free share of the triangle budget; the lining's colour: a darker one is glass to the shader)
+        { const HOLE = { part: 'body', inner: !K.hi, sub: 'hole' }, x = (y) => 2.41 - (y - 0.74) * 0.0526;
           const q = (a, b, w, d) => [[x(a) + d, a, -w], [x(a) + d, a, w], [x(b) + d, b, w], [x(b) + d, b, -w]];
-          for (let i = 0; i < 9; i++) face(q(0.69 + i * 0.0464, 0.69 + (i + 1) * 0.0464, 0.52, -0.035), i % 2 ? [0.5, 0.52, 0.55] : [0.07, 0.07, 0.08], [1, 0, 0], HOLE);
-          for (const sd of [-1, 1]) face([[0.69, 0.51], [0.69, 0.855], [1.108, 0.86], [1.108, 0.51]].map(([y, z]) => [x(y) - 0.04, y, sd * z]), [0.05, 0.05, 0.055], [1, 0, 0], HOLE); }
+          for (let i = 0; i < 9; i++) face(q(0.69 + i * 0.0464, 0.69 + (i + 1) * 0.0464, 0.52, -0.035), i % 2 ? [0.5, 0.52, 0.55] : [0.16, 0.15, 0.14], [1, 0, 0], HOLE);
+          for (const sd of [-1, 1]) face([[0.69, 0.51], [0.69, 0.855], [1.108, 0.86], [1.108, 0.51]].map(([y, z]) => [x(y) - 0.04, y, sd * z]), [0.16, 0.15, 0.14], [1, 0, 0], HOLE); }
         K.deli('zarometi', () => { for (const sd of [-1, 1]) { const hz = sd < 0 ? 'headL' : 'headR';
           K.headLamp(2.3935, 1.04, sd * 0.67, 0.06, { shape: 'rect', w: 0.3, h: 0.1, ring: B, host: hz });
           K.rect(2.3895, 1.04, sd * 0.67, 0.28, 0.09, [0.05, 0.05, 0.055], { host: hz });   // (its socket, dark: seen once the lamp is knocked out)
