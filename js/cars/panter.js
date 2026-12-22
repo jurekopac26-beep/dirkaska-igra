@@ -263,7 +263,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           const dial = (x, y, z, rr, n, col) => { const q = []; for (let i = 0; i < n; i++) { const a = (i + 0.5) / n * Math.PI * 2; q.push([x, y + Math.cos(a) * rr, z + Math.sin(a) * rr]); } face(q, col, BK); };
           // the carpet: the floor, the low tunnel (the shift rod's, no shaft in it), the toe board, the +2 seats' pan over the gearbox, the
           // bulkhead to the engine and the shelf on it under the rear window
-          face([[-1.3, 0.2, 0.7], [0.7, 0.2, 0.7], [0.7, 0.2, -0.7], [-1.3, 0.2, -0.7]], CARP, UP);
+          face([[-1.3, 0.202, 0.7], [0.7, 0.202, 0.7], [0.7, 0.202, -0.7], [-1.3, 0.202, -0.7]], CARP, UP);
           brick(-0.72, 0.68, 0.198, 0.268, -0.08, 0.08, CARP, CARP, [[1, 0, 0], [-1, 0, 0]]);
           for (const sd of [-1, 1]) face([[0.02, 0.204, sd * 0.13], [0.02, 0.204, sd * 0.6], [0.56, 0.204, sd * 0.6], [0.56, 0.204, sd * 0.13]], MAT, UP);   // (the front mats)
           face([[0.57, 0.2, -0.7], [0.57, 0.2, 0.7], [0.7, 0.44, 0.7], [0.7, 0.44, -0.7]], CARP, [-1, 0.5, 0]);
