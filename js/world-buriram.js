@@ -85,9 +85,13 @@
 
   // the service roads round the circuit (def.sk.svc: OSM's highway=service and =unclassified): plain asphalt 5 m wide on the ground, its two
   // edges every 4 m (the terrain under them), 8 cm over it and drawn over it; up to 0.5 m from the barriers, not inside them (the
-  // run-offs are the builder's), the trees and the people off them
+  // run-offs are the builder's), the trees and the people off them. Along the flag poles (RB_LOOK's poles, 1.4 m past the barrier) its edge
+  // keeps 2 m off the barrier (3.5 m of the road left at the narrowest); a gap round the legs of the big screen (def.zaslon, js/world-zaslon.js)
   function brWays({ root, exclPush, CR, naCesti }, S, HW, col, map, name, st) {
     const rb = new RB(true), na = (p) => !!naCesti && naCesti(p[0], p[1], -1.8);   // (on a side road's asphalt: World.cesta's, def.stranske)
+    const T = API.T, L = T.len, PL = API.rbLook.buriram.poles, zs = T.def.zaslon, zi = zs ? T.idx((((T.startS || 0) + zs.d) % L + L) % L) : -1;
+    const zx = zs ? T.px[zi] + T.nx[zi] * zs.side * zs.off : 0, zz = zs ? T.pz[zi] + T.nz[zi] * zs.side * zs.off : 0;
+    const byPoles = (i) => { let d = i * T.ds - (T.startS || 0); if (d > L / 2) d -= L; else if (d < -L / 2) d += L; return d > PL[0] - 4 && d < PL[1] + 4; };
     for (let k = 0; k < S.length;) {
       const n = S[k], p = []; for (let q = 0; q < n; q++) p.push([S[k + 1 + q * 2], S[k + 2 + q * 2]]); k += 1 + n * 2;
       const pts = []; for (let q = 0; q + 1 < n; q++) { const [ax, az] = p[q], [bx, bz] = p[q + 1], m = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 4)); for (let t = 0; t < m; t++) pts.push([lerp(ax, bx, t / m), lerp(az, bz, t / m)]); }
@@ -98,9 +102,14 @@
         if (q) along += Math.hypot(x - pts[q - 1][0], z - pts[q - 1][1]);
         const nn = nrNear(x, z); if (nn.i >= 0 && nn.dd < 0.5 + HW) { prev = -1; continue; }
         if (on && on[q] && on[Math.max(0, q - 1)] && on[Math.min(pts.length - 1, q + 1)]) { prev = -1; continue; }   // (the side road is drawn there already; one step over its end, no gap)
-        const nx = -dz / dl, nz = dx / dl, row = [-HW, HW].map(o => { const px = x + nx * o, pz = z + nz * o; return [px, nrGround(px, pz) + 0.08, pz]; });   // (left to right in the way's direction: (nx, nz) its right)
-        const r = rb.row(row, [col, col], row.map((e, j) => [j * HW / 2, along / 4]));
-        if (prev >= 0) rb.link(prev, r, 0, 1); prev = r;
+        const nx = -dz / dl, nz = dx / dl, ed = [-HW, HW];
+        if (nn.i >= 0 && nn.dd < HW + 2 && byPoles(nn.i)) {   // (the edge towards the lap, drawn in)
+          const c = nx * T.nx[nn.i] * PL[2] + nz * T.nz[nn.i] * PL[2], lat = ((x - T.px[nn.i]) * T.nx[nn.i] + (z - T.pz[nn.i]) * T.nz[nn.i]) * PL[2];
+          if (lat > 0 && Math.abs(c) > 0.8) ed[c > 0 ? 0 : 1] = -Math.sign(c) * (nn.dd - 2);
+        }
+        const row = ed.map(o => { const px = x + nx * o, pz = z + nz * o; return [px, nrGround(px, pz) + 0.08, pz]; });   // (left to right in the way's direction: (nx, nz) its right)
+        if (zs && Math.hypot(x - zx, z - zz) < 6) prev = -1;
+        else { const r = rb.row(row, [col, col], ed.map(o => [(o + HW) / 4, along / 4])); if (prev >= 0) rb.link(prev, r, 0, 1); prev = r; }
         if (q % 2 === 0) { exclPush(x, z, HW + 1.5); if (nn.i >= 0 && nn.dd < 70) { CR.avoid(x, z, HW + 0.5); st.way.push(x, z); } }
         st.road += 4;
       }
