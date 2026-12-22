@@ -1206,14 +1206,29 @@
   // holds goes round with it: the dog on its leash walks round it, not across), then the walk to the other end; its place at a time tt
   const PACE = { per: 7.2, turn: 0.25, d: 1.6 };
   function pace(s, tt) {
+    if (s.path) return stroll(s.path, tt);
     const fc = s.face && s.face !== 'road' ? s.face : [1, 0], L0 = Math.hypot(fc[0], fc[1]) || 1, ux = fc[0] / L0, uz = fc[1] / L0;
     const u = ((tt / PACE.per) % 1 + 1) % 1, back = u >= 0.5, h = back ? u * 2 - 1 : u * 2, w = Math.max(0, (h - PACE.turn) / (1 - PACE.turn)), d = (back ? 1 - 2 * w : 2 * w - 1) * PACE.d;
     return { a: s.a + ux * d, b: s.b + uz * d, ux, uz, back, turn: Math.min(1, h / PACE.turn) };
+  }
+  // a walker on a footpath (world-potke.js, its act's path W: pts [[a, b], …], cum, L, v, tr, off, ph): there and back along the path at its
+  // speed, a turn on the spot at each end (as the pacer's, pace's shape: walking forwards from its start to its end, back from its end), off: beside
+  // the path's middle (a couple side by side); its heading from the path a little before and after (round the bends softly)
+  function strollAt(W, d) {
+    const P = W.pts, c = W.cum; d = clamp(d, 0, W.L); let k = 1; while (k < P.length - 1 && c[k] < d) k++;
+    const f = (d - c[k - 1]) / ((c[k] - c[k - 1]) || 1); return [P[k - 1][0] + (P[k][0] - P[k - 1][0]) * f, P[k - 1][1] + (P[k][1] - P[k - 1][1]) * f];
+  }
+  function stroll(W, tt) {
+    const tw = W.L / W.v, per = 2 * (W.tr + tw), u = ((tt / per) % 1 + 1) % 1, back = u >= 0.5, h = (back ? u - 0.5 : u) * per;
+    const w = Math.max(0, h - W.tr) / tw, d = (back ? 1 - w : w) * W.L, p = strollAt(W, d), q1 = strollAt(W, d - 0.8), q2 = strollAt(W, d + 0.8);
+    let ux = q2[0] - q1[0], uz = q2[1] - q1[1]; const l = Math.hypot(ux, uz) || 1; ux /= l; uz /= l; const o = W.off || 0;
+    return { a: p[0] - uz * o, b: p[1] + ux * o, ux, uz, back, turn: Math.min(1, h / W.tr) };
   }
   const pacing = (s) => !s.still && (s.pose === 'walk' || s.pose === 'carryWalk') && !!MOTION[s.pose];
   // at the alert: the way out (each person its reaction time d0 and its speed v); a pacer from where it is then, not its pacing's middle
   function planOut(p, al) {
     const st = p.st, R = st.run, Fe = st.fence, segs = [], t1 = al + p.d0;
+    if (st.act && st.act.path) return [{ t0: al, t1: 1e9, s: st.act, act: true, fence: true }];   // (a walker on a footpath: on its way, looking at the car)
     const pc = pacing(st.act) ? pace(st.act, al + p.ph * 17 + (p.po || 0)) : null;   // (a pacer: where it is then, facing the way it walks then)
     const A = pc ? Object.assign({}, st.act, { a: pc.a, b: pc.b, face: (pc.turn >= 0.5) !== pc.back ? [pc.ux, pc.uz] : [-pc.ux, -pc.uz] }) : st.act;
     const turn = (s) => pc ? Object.assign(s, { ff: pc.back ? [pc.ux, pc.uz] : [-pc.ux, -pc.uz], fk: pc.turn * pc.turn * (3 - 2 * pc.turn), tf: al }) : s;   // (and turning from its facing then to the stop's: poseOne)
@@ -1236,6 +1251,7 @@
   }
   // ~4 s after the car has passed: back to what it was doing, at a walk (from wherever it is now)
   function planBack(p, Sc, t) {
+    if (p.st.act && p.st.act.path) { p.segs = [{ t0: t, t1: 1e9, s: p.st.act, act: true }]; return t; }   // (a walker on a footpath: it never stopped)
     const now = segAt(p, Sc, t), A = p.st.act, from = now.mv ? lerpPlace(now.mv, clamp((t - now.t0) / (now.t1 - now.t0), 0, 1)) : at0(now.s), segs = [];
     const tb = t + p.bd, mv0 = now.mv, da = mv0 ? mv0.to.a - mv0.from.a : 0, db = mv0 ? mv0.to.b - mv0.from.b : 0;   // (still on its way: it stops where it is, facing the way it went, what it holds in its hands)
     segs.push(mv0 ? { t0: t, t1: tb, s: Object.assign({}, from, { pose: 'stand', face: Math.abs(da) + Math.abs(db) > 1e-3 ? [da, db] : null }), show: mv0.hold, fence: !!now.fence } : { t0: t, t1: tb, s: now.s, fence: !!now.fence });
@@ -1284,8 +1300,8 @@
         const m = MOTION[pose], tt = t + p.ph * 17 + (p.po || 0);   // (p.po: a pacer's clock set back on its return, planBack)
         if (m && m.alt) { let u = 0.5 - 0.5 * Math.cos((tt * m.hz) * TAU); if (m.snap) u = u * u * (3 - 2 * u); J = mixJ(poseJ(pose, s.t || 0), poseJ(m.alt, 0), u); }
         else if (m && (pose === 'walk' || pose === 'carryWalk')) {   // pacing back and forth along its facing (carrying a crate, a tyre, the dog on its leash)
-          const pc = pace(s, tt), k = pc.turn * pc.turn * (3 - 2 * pc.turn); placeOf(Sc, { a: pc.a, b: pc.b, y: s.y || 0 }, _w);
-          yaw = (pc.back ? F.yaw(pc.ux, pc.uz) : F.yaw(-pc.ux, -pc.uz)) + Math.PI * k; J = poseJ(pose, tt * 4.6);   // (turning round from the way it came)
+          const tp = s.path ? t + s.path.ph : tt, pc = pace(s, tp), k = pc.turn * pc.turn * (3 - 2 * pc.turn); placeOf(Sc, { a: pc.a, b: pc.b, y: s.y || 0 }, _w);   // (a footpath's walkers: their own clock, a couple's the same)
+          yaw = (pc.back ? F.yaw(pc.ux, pc.uz) : F.yaw(-pc.ux, -pc.uz)) + Math.PI * k; J = poseJ(pose, tp * (s.path ? STRIDE.walk * s.path.v : 4.6));   // (turning round from the way it came)
         }
         else if (m) J = poseJ(pose, (s.t || 0) + tt * m.rate);
         else { J = poseJ(pose, s.t || 0); J.look = (J.look || 0) + 0.35 * Math.sin(tt * 0.37) * Math.sin(tt * 0.11 + 1.3); J.lean = (J.lean || 0) + 0.02 * Math.sin(tt * 0.6); }
@@ -1574,6 +1590,9 @@
     smokeStep(W, t, false); umbStep(W);
   }
 
+  // scenes that find their own places (fn(o, T, groundH, def) → [{ name, s, side, seed, build(C, F), box?, clear?, path? }]): world-potke.js
+  const EXTRA = [];
+
   /* ---------------- where: the scenes of each real track [scene, metres after the start line, side (+1 right, -1 left), options] ---------------- */
   // (the 12 proposals' places from the pictures; the others found by tools/ljudje/mesta.mjs --plan: a straight before, the barrier near, flat ground,
   // no other road, building or stand there; a circuit's pit wall added by itself: def.pit)
@@ -1825,11 +1844,49 @@
         let d = 1.5; while (d > -1 && A.clearance(e0.p[0] + tx * s * 2.6 + e0.f[0] * d, e0.p[2] + tz * s * 2.6 + e0.f[1] * d) < 1.0) d -= 0.5;
         way([[e0.p[0] + tx * s * 2.6 + e0.f[0] * d, e0.p[2] + tz * s * 2.6 + e0.f[1] * d], [e1.p[0] + tx * s * 2.6 - e1.f[0] * wo, e1.p[2] + tz * s * 2.6 - e1.f[1] * wo]], 4, AR_COL.pave); }
       // the strip in front: paved from the stand's front to a metre off the barrier (the vendors' walkway)
+      // (def.standWalk, a track's own cross-sections there, from its map: [from, to, bands] for the stand whose middle lies between from and to
+      // (metres after the start line); the bands from the stand's front outwards, each [kind, width]: kind 0 pavers, 1 grass (the ground as it
+      // is), 2 a tarmac service lane, 3 concrete; one width may be null: what is left to a metre off the barrier (concrete as the last band: to the wall's foot). Between the lane and pavers or
+      // concrete a kerb, white lines along the lane's edges, a gully at the kerb every 24 m. A stand without one: the plain strip, as before)
+      const sw = def.standWalk && def.standWalk.find(w => (f.s >= w[0] && f.s <= w[1]) || (f.s - T.len >= w[0] && f.s - T.len <= w[1]));
+      if (sw) { const bands = sw[2], fixed = bands.reduce((a, b) => a + (b[1] || 0), 0), flex = bands.some(b => b[1] == null), toWall = bands.length && bands[bands.length - 1][0] === 3 ? 0.35 : 1.0;   // (concrete last: on to the wall's foot)
+        const BH = [0.08, 0, 0.065, 0.08], BC = [AR_COL.pave, null, [0.3, 0.3, 0.31], [0.7, 0.7, 0.68]], KERB = [0.8, 0.8, 0.78], LINE = [0.93, 0.93, 0.9], GUL = [0.1, 0.1, 0.11];
+        // (the heights: the ground's mesh is coarser than its height function. Hard from the stand's foot: on the chord from the foot to the wall, as the plain strip; beyond grass:
+        // the highest of the ground there and 2.5 m round it)
+        const hard = bands.length && bands[0][0] !== 1, gy = (x, z) => gr(x, z, 0);
+        const at = (e, s, h) => { const x = e.p[0] + e.f[0] * s, z = e.p[2] + e.f[1] * s; let y = gy(x, z);
+          if (hard && e.ch) y = Math.max(y, e.ch[0] + (e.ch[1] - e.ch[0]) * Math.min(1, Math.max(0, (s - 0.1) / e.ch[2])));
+          else for (const [a, b] of [[2.5, 0], [-2.5, 0], [0, 2.5], [0, -2.5]]) y = Math.max(y, gy(x + e.f[0] * a - e.f[1] * b, z + e.f[1] * a + e.f[0] * b));
+          return [x, y + h, z]; };
+        const rib = (g, p, c, I, O, h, col, uv) => g.quad(at(p.e, I(p), h), at(c.e, I(c), h), at(c.e, O(c), h), at(p.e, O(p), h), up, col, null, uv || PLU);
+        let prev = null, d = 0;
+        for (let k = 0; k < Fr.length; k++) {
+          const e = Fr[k]; let gap = 0, hit = false; for (let s = 0.25; s <= 60; s += 0.25) { if (A.clearance(e.p[0] + e.f[0] * s, e.p[2] + e.f[1] * s) < toWall) { hit = true; break; } gap = s; }
+          if (k) d += Math.hypot(e.p[0] - Fr[k - 1].p[0], e.p[2] - Fr[k - 1].p[2]);
+          let cur = null;
+          if (hit || !flex) { const E = [0.1], lim = hit ? gap : 1e9; let s = 0.1; for (const b of bands) { s = Math.min(lim, s + (b[1] == null ? Math.max(0, gap - 0.1 - fixed) : b[1])); E.push(s); } if (hit && toWall < 1 && E.length > 1 && E[E.length - 1] > E[E.length - 2]) E[E.length - 1] += 0.6; cur = { e, E, d }; if (hit && gap > 0.2) e.ch = [gy(e.p[0] + e.f[0] * 0.1, e.p[2] + e.f[1] * 0.1), gy(e.p[0] + e.f[0] * gap, e.p[2] + e.f[1] * gap), gap - 0.1];
+            if (E[E.length - 1] > 1) clear(e.p[0] + e.f[0] * E[E.length - 1] / 2, e.p[2] + e.f[1] * E[E.length - 1] / 2, E[E.length - 1] / 2 + 1.5); }
+          if (cur && prev && !e.gap) { const g = sbAt(e.p[0], e.p[2]), grate = Math.floor(cur.d / 24) !== Math.floor(prev.d / 24);
+            for (let j = 0; j < bands.length; j++) { const kind = bands[j][0], w0 = prev.E[j + 1] - prev.E[j], w1 = cur.E[j + 1] - cur.E[j]; if (!BC[kind] || w0 < 0.3 || w1 < 0.3) continue;
+              const h = BH[kind], I = (q) => q.E[j], O = (q) => q.E[j + 1], vw = Math.min(1, Math.max(w0, w1) / 6);
+              rib(g, prev, cur, I, O, h, BC[kind], kind === 0 ? [[prev.d / 4, kv(KIT.pave, 0)], [cur.d / 4, kv(KIT.pave, 0)], [cur.d / 4, kv(KIT.pave, vw)], [prev.d / 4, kv(KIT.pave, vw)]] : null);
+              if (kind !== 2) continue;
+              if (Math.min(w0, w1) >= 2) { rib(g, prev, cur, (q) => q.E[j] + 0.22, (q) => q.E[j] + 0.34, h + 0.012, LINE); rib(g, prev, cur, (q) => q.E[j + 1] - 0.34, (q) => q.E[j + 1] - 0.22, h + 0.012, LINE); }
+              for (const [nb, sg, B] of [[bands[j - 1], -1, I], [bands[j + 1], 1, O]]) { if (!nb || (nb[0] !== 0 && nb[0] !== 3)) continue;   // the kerb: its top, its face to the lane; the gully beside it
+                const nw0 = sg < 0 ? prev.E[j] - prev.E[j - 1] : prev.E[j + 2] - prev.E[j + 1], nw1 = sg < 0 ? cur.E[j] - cur.E[j - 1] : cur.E[j + 2] - cur.E[j + 1]; if (nw0 < 0.3 || nw1 < 0.3) continue;
+                rib(g, prev, cur, (q) => B(q) - 0.09 + sg * 0.09, (q) => B(q) + 0.09 + sg * 0.09, 0.16, KERB);
+                g.quad(at(prev.e, B(prev), h), at(cur.e, B(cur), h), at(cur.e, B(cur), 0.16), at(prev.e, B(prev), 0.16), [-sg * e.f[0], 0, -sg * e.f[1]], KERB, null, PLU);
+                if (grate) { const a0 = at(e, B(cur) - sg * 0.08, h + 0.014), a1 = at(e, B(cur) - sg * 0.5, h + 0.014), l = Math.hypot(e.p[0] - prev.e.p[0], e.p[2] - prev.e.p[2]) || 1, ux = (prev.e.p[0] - e.p[0]) / l * 0.6, uz = (prev.e.p[2] - e.p[2]) / l * 0.6;
+                  g.quad(a0, a1, [a1[0] + ux, a1[1], a1[2] + uz], [a0[0] + ux, a0[1], a0[2] + uz], up, GUL, null, PLU);
+                  for (let b = 1; b < 4; b++) { const w = b / 4; g.quad([a0[0] + ux * (w - 0.04), a0[1] + 0.004, a0[2] + uz * (w - 0.04)], [a1[0] + ux * (w - 0.04), a1[1] + 0.004, a1[2] + uz * (w - 0.04)], [a1[0] + ux * (w + 0.04), a1[1] + 0.004, a1[2] + uz * (w + 0.04)], [a0[0] + ux * (w + 0.04), a0[1] + 0.004, a0[2] + uz * (w + 0.04)], up, AR_COL.steel, null, PLU); } }
+              } } }
+          prev = cur;
+        } }
       { let prev = null, d = 0;
         for (let k = 0; k < Fr.length; k++) {
-          const e = Fr[k]; let gap = 0; for (let s = 0.5; s <= 14; s += 0.5) { if (A.clearance(e.p[0] + e.f[0] * s, e.p[2] + e.f[1] * s) < 1.0) break; gap = s; }
+          const e = Fr[k]; let gap = 0; for (let s = 0.5; s <= (def.standApron || 14); s += 0.5) { if (A.clearance(e.p[0] + e.f[0] * s, e.p[2] + e.f[1] * s) < 1.0) break; gap = s; }   // (def.standApron: at most so wide, a stand far behind the barrier)
           if (k) d += Math.hypot(e.p[0] - Fr[k - 1].p[0], e.p[2] - Fr[k - 1].p[2]);
-          const cur = gap >= 1.0 ? { i: [e.p[0] + e.f[0] * 0.1, 0, e.p[2] + e.f[1] * 0.1], o: [e.p[0] + e.f[0] * gap, 0, e.p[2] + e.f[1] * gap], d } : null;
+          const cur = !sw && gap >= 1.0 ? { i: [e.p[0] + e.f[0] * 0.1, 0, e.p[2] + e.f[1] * 0.1], o: [e.p[0] + e.f[0] * gap, 0, e.p[2] + e.f[1] * gap], d } : null;
           if (cur) { cur.i[1] = gr(cur.i[0], cur.i[2], 0) + 0.07; cur.o[1] = gr(cur.o[0], cur.o[2], 0) + 0.07; clear((cur.i[0] + cur.o[0]) / 2, (cur.i[2] + cur.o[2]) / 2, gap / 2 + 1.5); }
           if (cur && prev && !e.gap) sbAt(e.p[0], e.p[2]).quad(prev.i, cur.i, cur.o, prev.o, up, AR_COL.pave, null, [[prev.d / 4, kv(KIT.pave, 0)], [cur.d / 4, kv(KIT.pave, 0)], [cur.d / 4, kv(KIT.pave, 1)], [prev.d / 4, kv(KIT.pave, 1)]]);
           if (k && !e.gap) { const a = Fr[k - 1], l = Math.hypot(e.p[0] - a.p[0], e.p[2] - a.p[2]);   // (the trees in front of it gone: every 4 m along its front, to the barrier)
@@ -2405,9 +2462,10 @@
   World.people = function (o) {
     const A = World.api, T = A.T, def = T && T.def;
     if (!def || def.test || !o || !o.root || typeof o.groundH !== 'function') return null;
-    const list = (SITES[def.id] || []).slice();
+    const list = (SITES[def.id] || []).slice(), extra = [];
+    for (const fn of EXTRA) { const r = fn(o, T, o.groundH, def); if (r) extra.push(...r); }   // (scenes of their own places: the footpaths' walkers, world-potke.js)
     // (no scene at the player's box on a circuit: its world builds the team stands on the pit wall's strip, the renderer seats the engineer and the crews)
-    if (!list.length && !(STANDS && hasStands(o))) return null;
+    if (!list.length && !extra.length && !(STANDS && hasStands(o))) return null;
     const t0 = performance.now(), LOD = A.LOD, gH = o.groundH, K0 = FLAGS[def.id] || {}, hsh = Math.abs([...def.id].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) | 0, 7));
     const W = { T, scenes: [], frame: 0, wx: 0.8, wz: 0.6, smoke: null, q: {}, hint: -1, cs: null, v: 0, lt: 0,
       rShow: LOD.tier >= 2 ? 650 : LOD.tier === 1 ? 420 : 280, rPpl: LOD.tier >= 2 ? 240 : LOD.tier === 1 ? 170 : 120, rPose: LOD.tier >= 2 ? 200 : LOD.tier === 1 ? 150 : 110 };
@@ -2462,6 +2520,13 @@
       addScene(name, F, s, sd, d, C, si, at);
     });
     if (STANDS) standsOf(o, T, gH, LOD, hsh, list.length, addScene, stats, circles);
+    extra.forEach((d, k) => {   // EXTRA's scenes: their place (s, side) and their build their own; P.noUm: no umbrella (a hand busy, the dog's leash)
+      seed(1000 + (d.seed || 5) * 7919 + hsh + (900 + k) * 31);
+      const F = frame(T, gH, d.s, d.side), C = ctxOf(F); d.build(C, F);
+      const Sc = addScene(d.name, F, d.s, d.side, d, C, list.length + 500 + k, Math.round(d.s - (T.startS || 0)), d.box);
+      for (const p of Sc.people) if (p.P.noUm) p.um = false;
+      stats.scenes[stats.scenes.length - 1].path = !!d.path;
+    });
     if (!W.scenes.length) return null;
     if (nPuff) {   // the smoke of every scene of this world: one instanced mesh (ROAD DECAL ORDER: blended over the road's decals, as Longford's)
       const M = W.smoke = new THREE.InstancedMesh(puffGeo(), new THREE.MeshLambertMaterial({ transparent: true, opacity: 0.32, depthWrite: false }), nPuff);
@@ -2493,5 +2558,5 @@
   };
   // the kit for more scene types in files of their own (js/world-ljudje2.js, js/world-ljudje3.js): the scenes, the props, more hand things, hats and poses, the motions, the
   // places, the scene's own random numbers (seeded per scene by World.people: a scene's build uses rnd and pick only), the palettes
-  World.peopleKit = { S, L, ITEMX, POSEX, MOTION, RATE, SITES, FLAGS, STAFF_SCENES, HATX, SUMMER, BUSY_HANDS, rnd, pick, seed, box, cyl, sph, grp, bar, item, pal: { SKIN, HAIR, SHIRT, PANTS } };
+  World.peopleKit = { EXTRA, S, L, ITEMX, POSEX, MOTION, RATE, SITES, FLAGS, STAFF_SCENES, HATX, SUMMER, BUSY_HANDS, rnd, pick, seed, box, cyl, sph, grp, bar, item, pal: { SKIN, HAIR, SHIRT, PANTS } };
 })();

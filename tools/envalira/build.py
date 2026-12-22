@@ -114,15 +114,17 @@ def scenery():
             for k in range(4): votes[k] += (cls == k)
     lc = votes.argmax(0).astype(np.uint8)
     LC = dict(x0=x0, z0=z0, nx=lnx, nz=lnz, cell=c, rle=rle_lc(lc))
-    # the buildings by the ring (OSM, within 60 m): [x, z, length, width, angle (deg), height]; OSM gives one height (4.5 m), the others by size
-    bld = []
-    for b in J['bld']:
-        x, z, l, w, ang, hgt, kind, s, d = b
-        hh = hgt if hgt > 0 else 7.0 if l * w > 300 else 4.5 if l * w > 100 else 3.2
-        bld += [round(x, 1), round(z, 1), round(l, 1), round(w, 1), round(math.degrees(ang)), hh]
+    # the buildings by the ring (OSM, within 60 m): [x, z, length, width, angle (deg), height]; OSM gives one height (4.5 m), the others by size;
+    # bldP: the ones whose OSM outline is not a rectangle ([index in bld, height, x, z, ...]: the world builds them on their outline, not as a box)
     ok, more = okolica()   # (the fuel stations' roofs: on their columns (sk.can), not boxes)
-    bld = [v for k in range(0, len(bld), 6) for v in bld[k:k + 6] if all(math.hypot(bld[k] - c[0], bld[k + 1] - c[1]) > 3 for c in ok['can'])]
-    return D, LC, dict(bld=bld + more, **ok)
+    outl = {i: o for i, o in J.get('bldOutline', [])}; bld, bldP = [], []
+    for i, b in enumerate(J['bld']):
+        x, z, l, w, ang, hgt, kind, s, d = b
+        if not all(math.hypot(x - c[0], z - c[1]) > 3 for c in ok['can']): continue
+        hh = hgt if hgt > 0 else 7.0 if l * w > 300 else 4.5 if l * w > 100 else 3.2
+        if i in outl: bldP.append([len(bld) // 6, hh] + [round(v, 1) for v in outl[i]])
+        bld += [round(x, 1), round(z, 1), round(l, 1), round(w, 1), round(math.degrees(ang)), hh]
+    return D, LC, dict(bld=bld + more, bldP=bldP, **ok)
 
 # ---- by the ring (sk.road, sk.park, sk.pist, sk.pow, sk.can, sk.side; more of sk.bld): OpenStreetMap through its API (tools/envalira/osm-okolica.json,
 #      24. 11. 2026), the same projection as the track data (lat0, lon0) ----
@@ -218,7 +220,8 @@ var TRACK_DEFS = TRACK_DEFS || [];
   // a.s.l.): nearly level, 10 m between the lowest and the highest point.
   // Scenery data for the world builder (js/world-envalira.js on js/world-rbring.js): terrain (dem: the same model, 16 m cells, heights above the
   // start line in 1.5 m steps), land cover (lc, 16 m cells: 0 open, 3 built-up and car parks: OSM, ESA WorldCover), and sk: the buildings by
-  // the ring ([x, z, length, width, angle (deg), height]: OSM outlines as boxes).
+  // the ring ([x, z, length, width, angle (deg), height]: OSM outlines as boxes; bldP: [index in bld, height, x, z, ...]: the outline of one that
+  // is not a rectangle, built on it).
   // The names: plain descriptions only (no names of people, firms, events or the circuit).
   // Data: the OSM-derived data in this file under the ODbL 1.0; the heights: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and
   // © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved; the land cover:
