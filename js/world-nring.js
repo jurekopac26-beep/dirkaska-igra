@@ -6,6 +6,12 @@
 (function () {
   'use strict';
   if (typeof World === 'undefined' || !World.api) return;
+  /* the measured plants and ground (js/world-rastje.js, MERITVE: what the numbers are; the frame of js/geo.js as it is, 0.57 with no shift and no better within 10 m, def.lc being OSM's woods in 16 m cells, which OSM of
+     15. 11. 2026 still matches) */
+  if (World.rastje && World.rastje.MERITVE && !World.rastje.MERITVE.nring) {
+    World.rastje.MERITVE.nring = { podnebje: 'Cfb', lat: 50.33792, lon: 6.950668, delez: { drevesa: 0.755, trava: 0.184, pozidano: 0.061 },
+      barva: { drevesa: 0x394036, trava: 0x4a5041, pozidano: 0x57564f } };
+  }
   const API = World.api;
   const {
     Chunks, GB, IChunks, NRC, NRT, RB, TAU, atS, atSf, box, parkedCar, clamp, cone, crH, crowdAt, crowdCtx, crowdFinish, crowdRun, crowdUV, cyl, gable,

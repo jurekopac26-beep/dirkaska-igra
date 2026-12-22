@@ -774,7 +774,9 @@
   /* ---------------- the build: World.life(o) at the end of every world's build ---------------- */
   const LIVE_R = 150;   // (a live one farther than this from the camera is hidden: one draw call less)
   // the menu's group 'circuit' (js/menu.js, gr): not a test track, a rally, a descent against the clock or an open road
-  World.noAnimals = (d) => !!d && !d.test && !d.pending && !(d.rally || d.descent && d.timeTrial) && !d.open;
+  const circuit = (d) => !!d && !d.test && !d.pending && !(d.rally || d.descent && d.timeTrial) && !d.open;
+  // a circuit without animals: one that says so itself (def.noAnimals, js/tracks/<id>.js) or, where World.noAnimals.all is given, one it takes
+  World.noAnimals = (d) => circuit(d) && (!!d.noAnimals || !!(World.noAnimals.all && World.noAnimals.all(d)));
   World.life = function (o) {
     const A = World.api, T = A.T, def = T && T.def; if (!def || def.test || !o || !o.root) return null;
     const Z = ZIV[def.id]; if (!Z || (Z.nizka === false && World.api.LOD.tier === 0)) return null;
@@ -939,4 +941,6 @@
   World.woods = (o) => o.woods || (o.woods = woods(o));   // (the woods once per world: World.life's glades cut from it, and the forest of the ambient sounds, js/sfx-okolje.js)
   World.woodsGen = function* (o, late) { if (!o.woods) { const W = yield* woodsGen(o, late); if (!o.woods) o.woods = W; } return o.woods; };   // (the same, in slices)
   World.lifeSoc = SOC; World.lifeScenes = SCENE;
+  // every circuit (the user's choice of 24. 11. 2026: »dirkališča brez živali«); Hiva and Spa say it themselves, in their own change (PR #2077)
+  World.noAnimals.all = (d) => d.id !== 'hiva' && d.id !== 'spa';
 })();

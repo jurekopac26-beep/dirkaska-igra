@@ -6,6 +6,12 @@
 (function () {
   'use strict';
   if (typeof World === 'undefined' || !World.api) return;
+  /* the measured plants and ground (js/world-rastje.js, MERITVE: what the numbers are; the frame of js/geo.js, 0.85 with no shift, the best within 60 m; its built-up land, under 20 cells, has no colour and takes Rio do
+     Rastro's concrete, which no ground of its uses) */
+  if (World.rastje && World.rastje.MERITVE && !World.rastje.MERITVE.tianmen) {
+    World.rastje.MERITVE.tianmen = { podnebje: 'Cfa', lat: 29.06208, lon: 110.480365, delez: { drevesa: 0.847, trava: 0.139, pozidano: 0.002 },
+      barva: { drevesa: 0x374539, trava: 0x566255, pozidano: 0x5a574c }, drevesa: ['listavec', 'bor', 'bambus'] };
+  }
   const API = World.api;
   const {
     CAN, Chunks, GB, IChunks, TAU, VRC, VRT, atSf, box, caH, caProps, caTileOn, clamp, crowdCtx, crowdFinish, crowdPut, crowdRun, cyl, gable,

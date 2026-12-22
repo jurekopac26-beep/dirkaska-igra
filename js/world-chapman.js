@@ -6,6 +6,14 @@
 (function () {
   'use strict';
   if (typeof World === 'undefined' || !World.api) return;
+  /* the measured plants and ground (js/world-rastje.js, MERITVE: what the numbers are; the frame of js/geo.js as it is, def.lc's class the same as WorldCover's in 92.6 % of the band's cells, in fewer with any shift) */
+  if (World.rastje && World.rastje.MERITVE && !World.rastje.MERITVE.chapman) {
+    World.rastje.MERITVE.chapman = { podnebje: 'Csb', lat: -34.048739, lon: 18.361913, delez: { drevesa: 0.324, grmovje: 0.314, trava: 0.328, pozidano: 0.028, golo: 0.003, voda: 0.004 },
+      barva: { drevesa: 0x373b27, grmovje: 0x434031, trava: 0x474532, odprto: 0x454232, pozidano: 0x5e5b4e, golo: 0x6f685e },
+      drevesa: ['pinija', 'fynbos', 'protea', 'resa', 'restio'], odsek: 49.84,
+      trave: ['---78--199998799997737899999999998989--026--6--835000-9999966454500044000136327001132000000000000035',
+        '21-779999998013983075799869897----9-----2----7--4613-20288-424839----2549659644464785013000000000019'] };
+  }
   const API = World.api;
   const {
     CAN, Chunks, GB, IChunks, TAU, VRC, VRT, atSf, box, caCar, caNear, caProps, clamp, cone, crowdCtx, crowdFinish, crowdPut, crowdRun, cyl, ico,
