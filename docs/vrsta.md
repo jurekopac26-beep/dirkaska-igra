@@ -76,7 +76,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Izoard, Francija: dodelava z dnem dirke (`js/world-izoard-dan.js`) | partyslo | `dodelava/izoard` | #1248 | v delu 18. 12.: spojen `main`, proračun telefona. Živa pot je #1248 (#1323 ima starejši Izoard). |
 | VRAN 01: podrobna notranjost (raven Kolibrija; samo blok notranjosti v `js/cars/vran.js`) | partyslo | `notranjost/vran` | #1912 | koda narejena, lokalni testi zeleni (22. 12.); »Ready«, čaka CI in združitev; golden samo v Actions. |
 | Motorni prostor VRANA (`vran`) na ravni KOLIBRIJA: V8 in vse okrog njega; samo notranji blok v `js/cars/vran.js` | partyslo | `masina/vran` | #1967 | osnutek 22. 12.: koda narejena; na `main` po #1912 (ista datoteka). |
-| Podvozje VRANA (`vran`) za pogled od spodaj v garaži; samo podobmočje `dno` v `js/cars/vran.js` | partyslo | `podvozje/vran` | #2002 | osnutek 22. 12.: dno v notranjem bloku (22 trikotnikov, meja nespremenjena), zunanja lupina kot prej; vidno s pogledom iz #1966; na `main` po #1967 (ista datoteka). |
+| VRAN 01 (`vran`): motorni prostor, notranjost in dno za pogled od spodaj (notranji blok; `js/cars/vran.js`); nadomesti #1967 | partyslo | `podvozje/vran` | #2002 | osnutek 22. 12.: vse skupaj obrezano na mejo 1400 / 1750 (znotraj 1399 / 1750, zunaj 971 nespremenjeno); pogled od spodaj pride z #1966 |
 
 ## Različica 1.0 (odločitev uporabnika 7. 11. 2026)
 - Nova mapa, misije in vse zraven: **različica 2.0**, pred izidom gumb NEUPORABNO (9. 11.).
