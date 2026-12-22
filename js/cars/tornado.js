@@ -224,7 +224,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             face([c(p, -1, EY), c(q, -1, EY), c(q, 1, EY), c(p, 1, EY)], col || EXH, [0, -1, 0]);
             for (const s of [-1, 1]) face([c(p, s, EY), c(q, s, EY), c(q, s, FY), c(p, s, FY)], col || EXH, [nx * s, 0, nz * s]); };
           K.part('body', () => {
-            face([[XN, 0.12, -0.925], [2.34, 0.102, -0.87], [2.34, 0.102, 0.87], [XN, 0.12, 0.925]], PAN2, [0, -1, 0]);   // the pan under the nose, to the splitter
+            face([[XN, 0.12, -0.925], [2.325, 0.102, -0.872], [2.325, 0.102, 0.872], [XN, 0.12, 0.925]], PAN2, [0, -1, 0]);   // the pan under the nose, to the splitter
             wall(XN, 0.12, BY, -1); pan(XF, BY, XN, BY, -WZ, WZ, PAN2); wall(XF, FY, BY, 1);   // the bay between the front wheels
             for (const sd of [-1, 1]) { pan(XR, FY, XF, FY, sd * TW, sd * 0.95);   // the sheet floor, each side of the tunnel
               face([[XR, FY, sd * TW], [XF, FY, sd * TW], [XF, TY, sd * TW], [XR, TY, sd * TW]], PAN, [0, 0, -sd]); }   // (the tunnel's walls)
