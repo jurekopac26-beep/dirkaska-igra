@@ -56,11 +56,16 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     // the open cockpit (its sides cut down at the elbows; lined, floored, a bulkhead at each end), the scuttle with the aero screen, the
     // bonnet ('cover': its sides and top, the louvres, two leather straps); the oval radiator cowl ('nose') a skin from the bonnet's front
     // ring to an ellipse, a chrome bezel, the grille. In 'body': the driver (leather helmet and goggles, white overalls) at a wooden wheel,
-    // his seat, the axles and springs bare between the body and the wheels, the exhaust out of the bonnet's right side along the body, the
+    // his seat, the cockpit's fittings (the dashboard across the bulkhead: the big rev counter and a small dial each side, red needles; the
+    // floor boards, the shaft's cover between the feet, three pedals, the outside gear lever in its gate and the hand brake on the right, the
+    // sides' aluminium panels; Visoki, look.hi: two more dials, their rims and ticks, the magneto switch, toggles, the starter button, the
+    // brass fuel pump, the elbow pads, the seat's bolsters, the wheel's hub and the column's stays, the driver's legs to the pedals), the
+    // axles and springs bare between the body and the wheels, the exhaust out of the bonnet's right side along the body, the
     // start number in a white roundel on each side of the cockpit. Inside (seen once a part is off): the straight eight with its blower, the
     // radiator, the fuel tank in the tail, the frame rails, the gearbox, the shaft and the rear axle's differential, a firewall at each end
     // of the cockpit. No lamps (a Grand Prix car: none to light)
     look: {
+      hi: true,   // (Visoki: the cockpit's small details, the driver's legs: the player's and the showroom's car only)
       body: { len: 3.7, wid: 1.35, roofY: 1.1,
         //       x      w      yb     ybelt  wt     yt     cr     kind  tuck
         // (as few sections as the shapes need: every segment is paid for by the field and by each piece on the road (the field under a wreck))
@@ -82,6 +87,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         const P = K.paint, S = K.strp, G = K.GLASS, CH = K.chrome, TUCK = K.shade(P, 0.55), STEEL = [0.4, 0.41, 0.43], DK = [0.1, 0.1, 0.11];
         const LEATHER = [0.32, 0.17, 0.08], HELMET = [0.58, 0.4, 0.22], SUIT = [0.88, 0.86, 0.8], WHITE = [0.95, 0.95, 0.93], EXH = [0.36, 0.34, 0.32], WOOD = [0.46, 0.27, 0.12];
         const ALU = [0.62, 0.63, 0.66], GRILLE = [0.06, 0.06, 0.065], WALL = [0.44, 0.44, 0.46], SEAT = [0.34, 0.13, 0.08], SEC = K.body.secs;
+        const HI = !!K.hi, BK = [9, 0.6, 0], RED = [0.8, 0.1, 0.07], BRASS = [0.72, 0.55, 0.22], BOARD = [0.33, 0.22, 0.12], PANEL = [0.4, 0.41, 0.43];   // (BK: a point ahead: a face listed with it faces back, towards the driver)
         const ringOf = (q) => { const [x, w, yb, ybelt, wt, yt, cr, , tk] = q;   // (a section's ring as the loft makes it: the cowl's skin starts on it, the firewalls fill it)
           return [[x, yb, w * 0.93], [x, yb + tk, w], [x, ybelt, w], [x, yt, wt], [x, yt + cr, wt * 0.38], [x, yt + cr, -wt * 0.38], [x, yt, -wt], [x, ybelt, -w], [x, yb + tk, -w], [x, yb, -w * 0.93]]; };
         // ---- the shell: the paint; the bottom tuck darker; the cockpit open on top (its sides, lined, cut down at the elbows) ----
@@ -125,29 +131,77 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         K.hinge('cover', [0.42, 0.88, -0.3], [0.42, 0.88, 0.3]);
         K.hinge('tail', [-0.75, 0.27, -0.35], [-0.75, 0.27, 0.35]);
         // ---- the scuttle: the tiny three-piece aero screen (one-sided, facing out: the driver sees out over and through it) in a chrome
-        //      frame; the dashboard (an engine-turned panel, two dials) on the bulkhead at the cockpit's front ----
+        //      frame; the dashboard, the floor, the pedals and the levers (the cockpit's fittings, all inside the body's own walls) ----
         K.part('body', () => {
           const sc = [[0.098, -0.152], [0.145, -0.1], [0.145, 0.1], [0.098, 0.152]], lo = (p) => [p[0] + 0.025, 0.886, p[1]], hi = (p) => [p[0], 0.955, p[1]];
           for (let i = 0; i < 3; i++) { const a = sc[i], b = sc[i + 1]; K.face([lo(b), lo(a), hi(a), hi(b)], G); }
           K.sweep([[0, 0.008], [-0.007, -0.004], [0.007, -0.004]], sc.map(hi).map(p => [p[0], p[1] + 0.004, p[2]]), CH);
           for (const p of [sc[0], sc[3]]) K.bar(lo(p), hi(p), 0.007, CH, { n: 3 });
-          K.rect(0.076, 0.815, 0, 0.42, 0.1, [0.6, 0.6, 0.58], { dir: '-x' });
-          for (const z of [-0.09, 0.09]) K.face([0, 1, 2, 3, 4, 5].map(i => [0.073, 0.815 + Math.sin(i * Math.PI / 3) * 0.034, z - Math.cos(i * Math.PI / 3) * 0.034]), [0.9, 0.88, 0.8]);
+          // the dashboard across the bulkhead under the scuttle's arch: the big rev counter in the middle, a small dial each side (Visoki:
+          // two more, chrome rims, the scales' ticks; the magneto switch, two toggles, the starter's button, the brass hand pump of the
+          // fuel pressure on the right)
+          const X = 0.076, FACE = [0.9, 0.88, 0.8], INK = [0.07, 0.07, 0.08];
+          K.face([[X, 0.7, -0.3], [X, 0.7, 0.3], [X, 0.815, 0.29], [X, 0.872, 0.11], [X, 0.872, -0.11], [X, 0.815, -0.29]], [0.6, 0.6, 0.58]);
+          const dial = (z, y, r, nt, an) => { const big = r > 0.04, pt = (x, a, q, s) => [x, y + Math.sin(a) * q + Math.cos(a) * s, z + Math.cos(a) * q - Math.sin(a) * s], hw = r * 0.05;
+            if (HI) K.discX(X - 0.002, y, z, r + 0.007, big ? 12 : 8, CH, -1);
+            K.discX(X - 0.004, y, z, r, HI ? (big ? 12 : 8) : big ? 8 : 6, FACE, -1);
+            if (HI) for (let i = 0; i < nt; i++) { const a = Math.PI * (1.25 - 1.5 * i / (nt - 1)); K.g.quadO(pt(X - 0.0055, a, r * 0.7, -hw), pt(X - 0.0055, a, r * 0.7, hw), pt(X - 0.0055, a, r * 0.94, hw), pt(X - 0.0055, a, r * 0.94, -hw), INK, BK); }
+            K.g.triO(pt(X - 0.007, an, -r * 0.18, -hw * 1.3), pt(X - 0.007, an, -r * 0.18, hw * 1.3), pt(X - 0.007, an, r * 0.86, 0), RED, BK); };
+          dial(0, 0.79, 0.056, 9, 1.95); dial(-0.135, 0.785, 0.03, 5, 2.6); dial(0.135, 0.785, 0.03, 5, 1.2);
+          if (HI) { dial(-0.225, 0.785, 0.03, 5, 0.7); dial(0.225, 0.785, 0.03, 5, 2.2);
+            K.discX(X - 0.002, 0.727, -0.21, 0.017, 8, CH, -1); K.bar([X - 0.003, 0.727, -0.21], [X - 0.024, 0.742, -0.2], 0.005, INK, { n: 3 });
+            for (const z of [-0.13, -0.085]) K.bar([X, 0.727, z], [X - 0.022, 0.738, z], 0.004, CH, { n: 3 });
+            K.discX(X - 0.002, 0.727, 0.085, 0.013, 6, CH, -1); K.discX(X - 0.004, 0.727, 0.085, 0.008, 6, RED, -1);
+            K.cyl([X, 0.73, 0.2], [X - 0.05, 0.73, 0.2], 0.012, BRASS, { n: 6, capA: null }); K.bar([X - 0.05, 0.73, 0.2], [X - 0.085, 0.73, 0.2], 0.004, CH, { n: 3 });
+            K.cyl([X - 0.082, 0.73, 0.2], [X - 0.1, 0.73, 0.2], 0.013, INK, { n: 6 }); }
+          // the floor boards under the feet; the cover over the shaft between them; the sides' aluminium panels (Visoki: a leather pad at
+          // each elbow, the boards' seams)
+          K.g.quadO([-0.56, 0.291, -0.31], [0.075, 0.291, -0.31], [0.075, 0.291, 0.31], [-0.56, 0.291, 0.31], BOARD, [0, -9, 0]);
+          K.g.quadO([-0.19, 0.405, -0.045], [0.075, 0.405, -0.045], [0.075, 0.405, 0.045], [-0.19, 0.405, 0.045], K.shade(ALU, 0.72), [0, -9, 0]);
+          K.g.quadO([-0.19, 0.34, -0.06], [-0.19, 0.34, 0.06], [-0.19, 0.405, 0.045], [-0.19, 0.405, -0.045], PANEL, BK);
+          for (const sd of [-1, 1]) {
+            K.g.quadO([-0.19, 0.291, sd * 0.075], [0.075, 0.291, sd * 0.075], [0.075, 0.405, sd * 0.045], [-0.19, 0.405, sd * 0.045], PANEL, [0, 0.3, 0]);
+            K.g.quadO([-0.74, 0.345, sd * 0.356], [0.07, 0.345, sd * 0.356], [0.07, 0.62, sd * 0.356], [-0.74, 0.62, sd * 0.356], PANEL, [0, 0.5, sd * 9]);
+            if (HI) { K.box(-0.4, 0.6, sd * 0.342, 0.4, 0.07, 0.026, 0, LEATHER, null, true);
+              for (const z of [0.14, 0.23]) K.g.quadO([-0.19, 0.295, sd * z - 0.004], [0.075, 0.295, sd * z - 0.004], [0.075, 0.295, sd * z + 0.004], [-0.19, 0.295, sd * z + 0.004], K.shade(BOARD, 0.5), [0, -9, 0]); }
+          }
+          // the pedals at the bulkhead: the clutch, the brake, the throttle (pads facing back and up; Visoki: their arms to the floor)
+          for (const [z, w, h] of [[-0.17, 0.055, 0.06], [0.085, 0.055, 0.06], [0.185, 0.032, 0.085]]) {
+            K.g.quadO([0.04, 0.365, z - w / 2], [0.04, 0.365, z + w / 2], [0.058, 0.365 + h, z + w / 2], [0.058, 0.365 + h, z - w / 2], STEEL, [9, -9, z]);
+            if (HI) K.bar([0.07, 0.291, z], [0.05, 0.365 + h / 2, z], 0.006, DK, { n: 3 });
+          }
+          // the gear lever in its tower by the right hip (Visoki: the gate's slots), the hand brake's long lever ahead of it by the right wall
+          K.box(-0.4, 0.291, 0.3, 0.11, 0.12, 0.06, 0, PANEL, ALU, true);
+          K.bar([-0.4, 0.411, 0.3], [-0.378, 0.555, 0.292], 0.007, STEEL, { n: HI ? 4 : 3 });
+          K.cyl([-0.38, 0.545, 0.293], [-0.374, 0.582, 0.29], 0.017, INK, { n: HI ? 6 : 4 });
+          K.bar([0.035, 0.291, 0.318], [-0.03, 0.6, 0.318], 0.008, STEEL, { n: HI ? 4 : 3 });
+          if (HI) { for (const z of [0.286, 0.314]) K.g.quadO([-0.44, 0.4125, z - 0.004], [-0.36, 0.4125, z - 0.004], [-0.36, 0.4125, z + 0.004], [-0.44, 0.4125, z + 0.004], INK, [0, -9, 0]);
+            K.g.quadO([-0.404, 0.4125, 0.286], [-0.396, 0.4125, 0.286], [-0.396, 0.4125, 0.314], [-0.404, 0.4125, 0.314], INK, [0, -9, 0]);
+            K.cyl([-0.03, 0.6, 0.318], [-0.044, 0.667, 0.318], 0.013, INK, { n: 6 });
+            K.g.triO([0.085, 0.291, 0.33], [-0.02, 0.291, 0.33], [0.035, 0.4, 0.33], STEEL, [0, 0.3, 9]); }
         });
         // ---- the driver: a tan leather helmet, dark goggles, white overalls, a red scarf, his hands at ten to two on the
         //      big wooden wheel in front of his chest (the cockpit's own wheel, eye.wheel, is further on: from the seat this one is under the
         //      dashboard's edge); the seat ----
         const XH = -0.45, YH = 1.0, RH = 0.112, bt = 25 * Math.PI / 180, C = [-0.18, 0.658], RW = 0.19;
         const rim = (a) => [C[0] + RW * Math.sin(a) * Math.sin(bt), C[1] + RW * Math.sin(a) * Math.cos(bt), RW * Math.cos(a)];
-        K.driver(XH, YH, 0, { r: RH, helmet: HELMET, band: HELMET, suit: SUIT, glove: [0.3, 0.18, 0.1], neck: [0.62, 0.08, 0.06], lean: 0.2, hands: rim(Math.PI / 6) });
+        K.driver(XH, YH, 0, Object.assign({ r: RH, helmet: HELMET, band: HELMET, suit: SUIT, glove: [0.3, 0.18, 0.1], neck: [0.62, 0.08, 0.06], lean: 0.2, hands: rim(Math.PI / 6) },
+          HI ? { feet: [-0.04, 0.4, 0.17], knee: [-0.17, 0.6, 0.27], boot: [0.2, 0.12, 0.07] } : null));   // (Visoki: his legs, the knees apart round the wheel, the boots on the pedals)
         K.part('body', () => {
           for (let i = 0; i < 8; i++) K.bar(rim(i * Math.PI / 4), rim((i + 1) * Math.PI / 4), 0.014, WOOD, { n: 3 });
           for (const a of [0, Math.PI, Math.PI * 1.5]) K.bar(C.concat([0]), rim(a), 0.008, ALU, { n: 3 });
           K.bar(C.concat([0]), [C[0] + 0.45 * Math.cos(bt), C[1] - 0.45 * Math.sin(bt), 0], 0.016, DK, { n: 4 });
+          if (HI) { const A = [Math.cos(bt), -Math.sin(bt)], on = (d) => [C[0] + A[0] * d, C[1] + A[1] * d, 0];   // (Visoki: the hub's boss and nut, the column's stays from the dashboard)
+            K.cyl(on(-0.022), on(0.03), 0.032, ALU, { n: 8 }); K.cyl(on(-0.034), on(-0.022), 0.013, CH, { n: 6, capB: null });
+            for (const sd of [-1, 1]) K.bar([0.072, 0.7, sd * 0.05], on(0.24), 0.006, STEEL, { n: 3 }); }
         }, { noCrush: true, noDent: true });
         K.part('body', () => {
           K.box(-0.36, 0.285, 0, 0.34, 0.055, 0.4, 0, SEAT);
           K.plate([[-0.54, 0.33, -0.2], [-0.54, 0.33, 0.2], [-0.64, 0.78, 0.18], [-0.64, 0.78, -0.18]], 0.06, SEAT);
+          if (HI) { const S2 = K.shade(SEAT, 0.8);   // (Visoki: the cushion's and the back's bolsters, the roll along the back's top)
+            for (const sd of [-1, 1]) { K.box(-0.36, 0.34, sd * 0.185, 0.32, 0.05, 0.05, 0, S2, null, true);
+              K.plate([[-0.515, 0.345, sd * 0.2], [-0.455, 0.36, sd * 0.24], [-0.565, 0.75, sd * 0.22], [-0.615, 0.775, sd * 0.18]], 0.03, S2); }
+            K.cyl([-0.648, 0.785, -0.18], [-0.648, 0.785, 0.18], 0.035, S2, { n: 6 }); }
         });
         // ---- the start number in a white roundel on each side of the cockpit ----
         K.part('body', () => K.deli('nalepke', () => { for (const sd of [-1, 1]) {   // (the garage's decals in their place: mounts.nalepke)
