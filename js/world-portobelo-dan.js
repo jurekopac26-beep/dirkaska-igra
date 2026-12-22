@@ -5,8 +5,8 @@
    house fronts of the old town, white pop-up canopies at the start and the finish, a police pick-up (white, a blue band, a light bar) and an
    ambulance (white, a red band) at each end, portable toilets, marshals in orange vests at the bends, and in the town a few people on white plastic
    chairs under umbrellas against the sun and the rain, with a shaved-ice cart and a food stall under a canopy. No lettering, no emblems.
-   Three looks (World.pbDanMoznost, docs/vprasanja.md »Portobelo: dan dirke«): 'A' the closure only, 'B' the closure and the town (the default:
-   nearest to the sources), 'C' as B with fenced spectator points by the fort and at the bends.
+   Three looks (World.pbDanMoznost, docs/vprasanja.md »Portobelo: dan dirke«): 'A' the closure only, 'B' the closure and the town,
+   'C' (the default, the user's choice of 23. 12. 2026) as B with fenced spectator points by the fort and at the bends.
    Everything is static scenery in the builder's chunks (no new material, no new draw call of its own) and stands beyond the barrier line, on land
    (never on the bay), off the houses, the fort and the side roads' own ground except the closures: out of the cars' reach, nothing here collides.
    People go into the builder's instanced crowd (staff: shown on every device). Own random stream: the builder's is not drawn from. */
@@ -17,7 +17,7 @@
   let T; API.sync.push(() => { ({ T } = API); });
 
   World.ext.portobeloDan = function (K) {
-    const M = String(World.pbDanMoznost || 'B').toUpperCase(), withTown = M !== 'A', withPoints = M === 'C';
+    const M = String(World.pbDanMoznost || 'C').toUpperCase(), withTown = M !== 'A', withPoints = M === 'C';
     const R = rng(16840), { scen, CR, excluded, exclPush, seaD, inFort, ustja, sStart, sFin } = K, PI = Math.PI;
     const sMax = (T.N - 3) * T.ds, gy = nrGround, dd = (x, z) => nrNear(x, z).dd;
     const WHITE = [0.94, 0.94, 0.92], ORANGE = [0.96, 0.42, 0.08], POLE = [0.55, 0.55, 0.56], STEEL = [0.68, 0.7, 0.72], TAPE = [0.98, 0.84, 0.1];
