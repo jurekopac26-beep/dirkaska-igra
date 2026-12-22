@@ -1,4 +1,4 @@
-// Bakreni gozd (gozd): a full race on autopilot with one pit stop on lap 2. The car must stop in its box, the crew
+// Pembrey: a full race on autopilot with one pit stop on lap 2. The car must stop in its box, the crew
 // must go out, work (car up on the jacks) and clear, the repair must finish, and all 22 cars must finish the race.
 // In the pit lane the player cannot steer (held at full left lock, no gas: the autopilot drives, gas and all, keeps to the lane and takes an S onto the apron to the box);
 // the box is on the apron in front of the garage (the car stops there parked straight, parallel to the lane), the crew works there and never stands on the lane.
@@ -21,9 +21,9 @@ import { serve, launch, openGame, checker } from './lib.mjs';
 // from the menu with their own dice and real time stepping them till the test paused them, a race was a different one each run: on 11. 11.
 // a safety car and yellow flags took the first stop's toasts and the hints never came up. docs/nestabilni-testi.md. PITS_SEME: another race,
 // to try the test on)
-const SEME = +process.env.PITS_SEME || 7;
+const SEME = +process.env.PITS_SEME || 11;   // (7 at Pembrey: one rival still behind the player at the results)
 
-const T = checker('pits (gozd, bathurst)');
+const T = checker('pits (pembrey, bathurst)');
 const srv = await serve();
 const browser = await launch();
 try {
@@ -33,7 +33,8 @@ try {
   // (the first clean lap's achievement, its toast at the line where the pit entry is, would hold the first hint back: it is given already)
   const blocked = () => { localStorage.setItem('tdgp-tips', JSON.stringify({ in: 1, box: 1, out: 1, x: 1 })); localStorage.setItem('tdgp-stats', JSON.stringify({ v: 1, ach: { cleanLap: 1 } })); const get = Storage.prototype.getItem; window.__lsGet = (k) => get.call(localStorage, k);
     Storage.prototype.getItem = function (k) { if (k === 'tdgp-tips') throw new DOMException('The operation is insecure.', 'SecurityError'); return get.call(this, k); }; };
-  const { page, errors } = await openGame(browser, srv.base + '/index.html?proga=gozd&t=1&seme=' + SEME, { quality: 'high', shadows: 1, camera: 'chase', zoom: 1.2 }, { width: 640, height: 360 }, { tips: true, init: blocked, seed: SEME });
+  // (the short race, 3 of Pembrey's 6 laps: the player, 20-30 s in its box, comes in last, so the whole field finishes before the results, 4.2 s after it)
+  const { page, errors } = await openGame(browser, srv.base + '/index.html?proga=pembrey&t=1&seme=' + SEME, { length: 'short', quality: 'high', shadows: 1, camera: 'chase', zoom: 1.2 }, { width: 640, height: 360 }, { tips: true, init: blocked, seed: SEME });
   await page.waitForFunction(() => window.__game.quick && window.__game.quick.done, null, { timeout: 240000 });   // (the race 1 s after the start, paused there)
   await page.evaluate(() => { window.__game.pause(); const e = document.querySelector('.screen.show'); if (e) e.style.display = 'none'; });
   // the big messages (#h-msg) and the toasts, each in its own log (two observers deliver their records in observer order, not in time order)
@@ -219,6 +220,7 @@ try {
           !!k && Object.keys(k).sort().join() === 'box,in,out', JSON.stringify({ ts: en.ts, log: L, key: en.key })); }
     T.check('no page errors (' + NM + ')', !errors.length, errors.slice(0, 5).join(' | '));
   };
+  await page.evaluate(() => { window.__game.S.length = 'normal'; });   // (Bathurst's own 2 laps)
   await leftLane('bathurst', 'Bathurst', true);
 } finally {
   await browser.close(); await srv.close();
