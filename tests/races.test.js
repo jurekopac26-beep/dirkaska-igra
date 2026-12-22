@@ -2,6 +2,7 @@
 // in the dry and in the rain ('/rain': every car with the wet grip, the AI's pace from it), with the player in the formula car
 // ('/formula': every car a formula, as in the game) and in the prototype ('/lm': every car a prototype), and in one of the newer road
 // cars ('/car': the V8, the electric car and the truck in turn, by the track's place in the list; the rivals in their own cars).
+// On a track with its own vehicle (def.vehicle, Tapini's tanker) the player drives that one, in the dry and in the rain only.
 // Checks that every car finishes and compares with tests/golden/races.json: the exact result (finish order, finish times
 // and the final state of every car, as a digest) must be the same. When it is not, the other values show how big the
 // change is: spins (at most 2 more than the reference), wall contacts, rescues and the winner's time (within +-3 %).
@@ -13,7 +14,7 @@ const fs = require('fs');
 const path = require('path');
 const { loadCore } = require('./lib/core.js');
 const crypto = require('crypto');
-const { DT, trackIds, PHYSICS, NEW_CARS, seeded, raceState } = require('./lib/sim.js');
+const { DT, trackIds, PHYSICS, NEW_CARS, seeded, raceState, ownModel } = require('./lib/sim.js');
 
 const FILE = path.join(__dirname, 'golden', 'races.json');
 const update = process.argv.includes('--update');
@@ -55,8 +56,10 @@ const out = {}; let bad = 0; const t0 = Date.now();
 const model = (id) => C.MODELS.find(m => m.id === id);
 for (const tid of trackIds(C)) for (const phys of PHYSICS) for (const v of ['', 'rain', 'formula', 'lm', 'car']) {
   const rain = v === 'rain' ? 1 : 0, key = `${tid}/${phys}` + (v ? '/' + v : '');
+  const own = ownModel(C, tid);   // (a track's own vehicle, def.vehicle: the player drives it in the game whatever the chosen car, as in tests/golden.test.js)
+  if (own && v && v !== 'rain') continue;   // (no other car to put the player in)
   if (only.length && !only.every(o => key.split('/').includes(o))) { if (ref[key]) out[key] = ref[key]; continue; }
-  const r = race(tid, phys, rain, v === 'formula' || v === 'lm' ? model(v) : v === 'car' ? model(NEW_CARS[C.TRACKS.findIndex(d => d.id === tid) % NEW_CARS.length]) : null); out[key] = r;
+  const r = race(tid, phys, rain, v === 'formula' || v === 'lm' ? model(v) : v === 'car' ? model(NEW_CARS[C.TRACKS.findIndex(d => d.id === tid) % NEW_CARS.length]) : own); out[key] = r;
   const g = ref[key], why = [], dry = rain && !C.TRACKS.find(d => d.id === tid).ice && (out[`${tid}/${phys}`] || ref[`${tid}/${phys}`]);   // (a track on ice: the rain does not count for its grip, core.js COLD.ice)
   if (r.nan) why.push('NaN in car state');
   if (r.finished !== r.cars) why.push(`only ${r.finished}/${r.cars} finished`);
