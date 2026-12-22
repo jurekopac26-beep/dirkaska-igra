@@ -7,7 +7,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
-| Zürich, Švica: zelena trasa (odločitev 14. 12., `docs/proge/zurich-zelena.webp`) čez Walchebrücke in Quaibrücke, 7,0 km; proga odmrznjena; stranske ulice do 150 m po OSM; 15. 12. mostova, lipe, višine in strehe po OSM | jure.kopac26 | `dodelava/zurich-limmat` | #1757 pripravljen | sedmi krog 21. 12. potisnjen (krošnje po vrstah iz OSM, krogovičje v oknu cerkve, redkejši daljni teren). Čaka CI, slike golden prek golden.yml in Združevanje |
+| Zürich, Švica: zelena trasa (odločitev 14. 12., `docs/proge/zurich-zelena.webp`) čez Walchebrücke in Quaibrücke, 7,0 km; proga odmrznjena; stranske ulice do 150 m po OSM; 15. 12. mostova, lipe, višine in strehe po OSM | jure.kopac26 | `dodelava/zurich-cista` | #1989 pripravljen | čista veja 22. 12. nadomešča #1757 (zaprt, stara veja ostane); gneča na Bahnhofquaiu pod mejo. Čaka odločitev o vpisu odmrznitve v `testne-proge.json` (»Zaščite«), golden.yml in Združevanje |
 | Popravek rdečega `main`: kit.test.js (medved), odsevnika iz `avti-realizem.js` (#1618) v četrtinah | biketraveler | `popravek-main-kit-medved` | #1795 | Ready 21. 12.: odsevnika na `bumperR`, kit in povezani zeleni |
 | Popravek `main`: zvok v dirki (telefon Android: brez zvoka na vseh progah, v garaži zvok dela; Koordinacija 20. 12.) | biketraveler | `popravek/zvok-main` | #1793 | osnutek 20. 12.: samozagon konteksta med dirko + utrditev odklepa; povezani 12/12, sound, zvok-dirka, menu-zvok zeleni |
 | Ngorongoro: optimizacija ngFar, prelet proge | biketraveler | `dodelava/ngorongoro` | #1245 | v delu 15. 12. (biketraveler): spoj svežega `main`, rdeči testi, nato Ready |
