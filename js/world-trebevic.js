@@ -158,6 +158,7 @@
       const g = scen.get(x, z), gy = G(x, z), h = 1.5 + R() * 3.5;
       gbox(g, x, gy - 2.5, z, len * 0.8 + 1 + R() * 2, h + 2.5, 1.8 + R() * 2.2, hd + (R() - 0.5) * 0.5, vary(lime, R, 0.09), vary([0.62, 0.63, 0.58], R, 0.08)); st.cliffs++;
     });
+    if (World.ext.trebevicDan) World.ext.trebevicDan({ scen, excluded, out, roadDist, marks });   // the race day beside the road (js/world-trebevic-dan.js)
     out.trebevic = st;   // (what was built: the tests)
   };
 
