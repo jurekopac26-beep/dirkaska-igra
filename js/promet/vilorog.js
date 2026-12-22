@@ -127,9 +127,9 @@ var PROMET_DEFS = PROMET_DEFS || [];
         K.deli('zarometi', () => { for (const sd of [-1, 1]) { const hz = sd < 0 ? 'headL' : 'headR';
           K.headLamp(2.4007, 1.1, sd * 0.68, 0.07, { pts: [[-0.13, -0.1], [0.13, -0.1], [0.13, 0.1], [-0.13, 0.1]], lean: 0.039, ring: B, host: hz });   // (leaning with the panel, in front of its paint)
           K.rect(2.4057, 1.1, sd * 0.68, 0.2, 0.012, [0.7, 0.72, 0.76], { host: hz }); } });
-        K.part('grille', () => K.deli('maska', () => { K.rect(2.4005, 1.0, 0, 0.98, 0.46, GR, { part: 'grille' });
-          K.grille(2.405, 1.0, 0, 0.88, 0.38, { slats: 1, col: B, slatCol: GR });
-          K.rect(2.407, 1.08, 0, 0.9, 0.07, GR, { part: 'grille' }); }));
+        K.part('grille', () => K.deli('maska', () => { K.rect(2.4045, 1.0, 0, 0.98, 0.46, GR, { part: 'grille' });
+          K.grille(2.409, 1.0, 0, 0.88, 0.38, { slats: 1, col: B, slatCol: GR });
+          K.rect(2.411, 1.08, 0, 0.9, 0.07, GR, { part: 'grille' }); }));
         // ---- the front bumper (steel, a fleet truck's: no fog lamps): the plate, the intake under it; the indicators at the lamps' outer ends and the
         //      repeaters on the fenders; the black lips under the bumpers (the garage's: K.deli) ----
         K.part('bumperF', () => {
