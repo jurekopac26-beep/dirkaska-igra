@@ -16,7 +16,7 @@
   const API = World.api, { box, caGround, clamp, cone, cyl, parkedCar, rng } = API;
   let T; API.sync.push(() => { ({ T } = API); });
 
-  const MOZNOST = 'C';   // default C (Matej, 9. 12.); 'A', 'B' or 'C': docs/slike/trebevic-dan-dirke/
+  const MOZNOST = 'A';   // default A (the user's decision, 22. 12.; C before, 9. 12.); 'A', 'B' or 'C': docs/slike/trebevic-dan-dirke/
 
   World.ext.trebevicDan = function ({ scen, excluded, out, roadDist, marks }) {
     const M = MOZNOST === 'A' ? 1 : MOZNOST === 'C' ? 3 : 2, R = rng(5207), PI = Math.PI;
