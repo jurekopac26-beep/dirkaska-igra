@@ -84,6 +84,35 @@ const f3 = (x) => (Number.isFinite(x) ? x.toFixed(3) : String(x));
   check('changing weather: on the drier racing line the grip is better than off it', gOn > gOff + 0.03, `on the line ${f3(gOn)}, off it ${f3(gOff)}`);
 }
 
+// 4b. a plan of points (a shower in the race): dry, the rain, its end; the forecast's next turn; a single point as before
+{
+  Math.random = seeded(21);
+  const T = track('grom'), r = new C.Race(T, { numAI: 0, playerGrid: 1, laps: 30, playerModel: C.MODELS[4], phys: 'cs', seed: 3, tyres: true, weather: [{ at: 20, dur: 40, to: 0.6 }, { at: 120, dur: 60, to: 0 }] });
+  r.start(); const P = r.player, W = r.wst, evs = []; let t = 0;
+  const at = (s) => { while (t < s) { C.aiControl(P, r, DT); r.step(DT); t += DT; if (W.ev !== evs.length) evs.push(W.evK); } return { rain: +r.rain.toFixed(3), water: +r.water.toFixed(3), k: W.k }; };
+  const n0 = r.wxNext(), a = at(80), n1 = r.wxNext(), b = at(400);
+  check('a plan of points: the shower comes and goes (rain 0.6, then dry; the road wet, then dry), the forecast names each turn',
+    W.plan.length === 2 && n0 && n0.wet && n0.t === 20 && a.rain === 0.6 && a.water > 0.15 && a.k === 0 && n1 && !n1.wet && n1.t === 180 && b.rain === 0 && b.k === 1 && b.water === 0 && evs.join() === 'rain,dry',
+    JSON.stringify({ n0, a, n1, b, evs }));
+  const r1 = new C.Race(T, { numAI: 0, playerGrid: 1, laps: 30, playerModel: C.MODELS[4], phys: 'cs', seed: 3, weather: { at: 30, dur: 20, to: 1 } });
+  check('a single point (the tracks without a changing day): a plan of one, as before; a list: a changing day (wst.med)', !r1.wst.med && W.med && r1.wst.plan.length === 1 && r1.wst.wx === r1.wst.plan[0] && r1.wst.wx.r0 === 0 && r1.wst.wx.r1 === 1, JSON.stringify(r1.wst.plan));
+  // a shower: drizzle, the rain strengthens, it eases, dry (each turn once: rain, heavy, ease, dry)
+  const r2 = new C.Race(T, { numAI: 0, playerGrid: 1, laps: 30, playerModel: C.MODELS[4], phys: 'cs', seed: 3, tyres: true, weather: [{ at: 10, dur: 20, to: 0.3 }, { at: 60, dur: 20, to: 1 }, { at: 150, dur: 20, to: 0.25 }, { at: 0, dur: 20, to: 0 }] });
+  r2.start(); const W2 = r2.wst, e2 = []; let t2 = 0;
+  while (t2 < 260) { C.aiControl(r2.player, r2, DT); r2.step(DT); t2 += DT; if (W2.ev !== e2.length) e2.push(W2.evK); }
+  check('a shower: the rain strengthens and eases once each (rain, heavy, ease, dry)', e2.join() === 'rain,heavy,ease,dry' && r2.rain === 0, e2.join());
+  // the AI's profile (Race._prof) at most every 2 s while the water rises (PROF_DT); the plan's end of the rain (Race._wxDryIn: the AI on
+  // slicks stays out when it is under a minute away)
+  // the road wet: a single point as before, in about a minute; a list (a changing day, docs/vreme-med-dirko.md) in about two
+  const wt = [{ at: 5, dur: 10, to: 1 }, [{ at: 5, dur: 10, to: 1 }]].map(X => { const q = new C.Race(T, { numAI: 0, playerGrid: 1, laps: 30, playerModel: C.MODELS[4], phys: 'cs', seed: 3, weather: X }); q.start();
+    let s = 0; while (q.water < 1 && s < 300) { C.aiControl(q.player, q, DT); q.step(DT); s += DT; } return Math.round(s); });
+  check('the road wet in about a minute from a single point, in about two from a list', wt[0] > 30 && wt[0] < 75 && wt[1] > 100 && wt[1] < 170, wt.join(' / ') + ' s');
+  const r3 = new C.Race(T, { numAI: 0, playerGrid: 1, laps: 30, playerModel: C.MODELS[4], phys: 'cs', seed: 3, weather: [{ at: 5, dur: 10, to: 1 }, { at: 60, dur: 20, to: 0 }] });
+  r3.start(); let np = 0, t3 = 0, dIn = []; const op = r3._prof.bind(r3); r3._prof = () => { np++; return op(); };
+  while (t3 < 90) { C.aiControl(r3.player, r3, DT); r3.step(DT); t3 += DT; if (Math.abs(r3.time - 30) < DT / 2 || Math.abs(r3.time - 70) < DT / 2) dIn.push(Math.round(r3._wxDryIn())); }
+  check('changing weather: the AI\'s profile at most every 2 s, the plan\'s end of the rain known (Race._wxDryIn)', np > 3 && np <= 90 / 2 + 1 && dIn.join() === '50,10' && r3._wxDryIn() === 0, `${np} profiles in 90 s, rain ends in ${dIn.join(' / ')} s`);
+}
+
 // 5. the AI's pit stops for tyres: the rain starts on the second lap of the Red Bull Ring (pits beside the start straight)
 {
   Math.random = seeded(3);
