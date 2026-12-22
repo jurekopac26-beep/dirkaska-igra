@@ -131,6 +131,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
         }
         // ---- the nose: slim wedge head lamps (their own outline, parts of their own), a slot grille between them ----
         K.deli('zarometi', () => { for (const sd of [-1, 1]) { const hz = sd < 0 ? 'headL' : 'headR';
+          K.rect(1.951, 0.79, sd * 0.56, 0.32, 0.09, [0.05, 0.05, 0.055], { host: hz });   // (okvir luči, temen: odpade z njo)
           K.headLamp(1.955, 0.79, sd * 0.56, 0.1, { pts: [[-0.16, -0.04], [0.13, -0.045], [0.17, -0.01], [0.17, 0.035], [-0.16, 0.05]], ring: B, host: hz });
    // (its socket: seen once the lamp is knocked out)
           for (const dz of [-0.07, 0.07]) {

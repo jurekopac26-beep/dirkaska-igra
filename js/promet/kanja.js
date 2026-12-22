@@ -139,10 +139,9 @@ var PROMET_DEFS = PROMET_DEFS || [];
           K.rect(1.6838, 0.748, sd * 0.49, 0.29, 0.01, [0.96, 0.97, 1], { host: hz });   // (the daytime strip along its top)
           K.rect(1.6838, 0.684, sd * 0.56, 0.12, 0.01, AMB, { host: hz }); } });
         K.deli('maska', () => {
-          // za masko in zarometoma: temna notranjost z rebri hladilnika, 4 cm za plocevino
+          // za masko in zarometoma: temna notranjost (brez reber: proracun trikotnikov), 4 cm za plocevino
           const hx = (y) => 1.685 - (y - 0.535) * 0.1 - 0.04, hq = (y0, y1, w, d) => [[hx(y0) + d, y0, -w], [hx(y0) + d, y0, w], [hx(y1) + d, y1, w], [hx(y1) + d, y1, -w]];
           face(hq(0.5, 0.785, 0.645, 0), [0.05, 0.05, 0.055], [1, 0, 0], HOLE);
-          for (const y of [0.586, 0.651, 0.717]) face(hq(y, y + 0.022, 0.44, 0.005), [0.3, 0.31, 0.34], [1, 0, 0], HOLE);
           K.grille(1.677, 0.69, 0, 0.66, 0.075, { slats: 2, part: 'grille' }); K.rect(1.6842, 0.735, 0, 0.66, 0.008, [0.92, 0.93, 0.95], { part: 'grille' }); });   // (the wide grille; the light bar over it between the lamps)
         // ---- the front bumper: a wide low intake with three slats, the plate over it, round fog lamps in the bumper's corners; the indicators
         K.part('bumperF', () => {
@@ -286,7 +285,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
         K.box(1.24, 0.69, 0, 0.3, 0.05, 0.42, 0, [0.62, 0.63, 0.66], null, false, { inner: true, part: 'body' });
         { const o = { inner: true, part: 'body' };   // (round the engine: the battery, the air filter's drum, the strut tops, the brake fluid's reservoir)
           K.deli('akumulator', () => K.box(0.98, 0.42, 0.44, 0.2, 0.17, 0.14, 0, [0.08, 0.08, 0.09], [0.16, 0.16, 0.18], true, o));   // (the garage's hidden parts in their places: K.deli, js/deli/skriti.js)
-          K.deli('filter_zraka', () => K.cyl([1.0, 0.56, -0.43], [1.0, 0.7, -0.43], 0.085, [0.1, 0.1, 0.11], Object.assign({ n: 6, capA: null, capB: [0.62, 0.63, 0.66] }, o)));
+          K.deli('filter_zraka', () => K.cyl([1.0, 0.56, -0.43], [1.0, 0.7, -0.43], 0.085, [0.1, 0.1, 0.11], Object.assign({ n: 5, capA: null, capB: [0.62, 0.63, 0.66] }, o)));
           for (const id of ['turbo', 'cip', 'vzmeti', 'amortizerji', 'stabilizatorji', 'dim_gum']) K.deli(id, () => {});
           for (const sd of [-1, 1]) K.box(1.15, 0.5, sd * 0.56, 0.1, 0.3, 0.1, 0, [0.2, 0.2, 0.22], [0.5, 0.5, 0.53], true, o);
           K.box(0.92, 0.6, -0.2, 0.06, 0.1, 0.06, 0, [0.9, 0.82, 0.4], [0.12, 0.12, 0.13], true, o); }

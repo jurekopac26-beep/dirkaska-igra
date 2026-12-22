@@ -147,6 +147,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
         //      under it in the housing; between them a body-coloured panel with a single thin black slot)
         K.deli('zarometi', () => { for (const sd of [-1, 1]) { const hz = sd < 0 ? 'headL' : 'headR', y = 0.75, z = sd * 0.47;   // (each lamp a part of its own)
           K.discX(1.6905, y, z, 0.135, 10, CL, 1, { host: hz });   // (the housing)
+          K.rect(1.6835, y, z, 0.25, 0.25, [0.05, 0.05, 0.055], { host: hz });   // (okvir luči, temen: odpade z njo)
           K.headLamp(1.692, y + 0.01, z, 0.088, { ring: B, host: hz });
           if (K.hi) K.discX(1.6955, y + 0.01, z, 0.055, 8, [0.7, 0.72, 0.76], 1, { host: hz });
           if (K.hi) K.discX(1.6965, y + 0.01, z, 0.02, 6, [1, 0.99, 0.94], 1, { host: hz });

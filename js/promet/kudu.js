@@ -121,6 +121,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
         // ---- the nose: head lamps swept back and up at their outer ends (parts of their own), each with a projector and a lamp band
         //      under it; a big trapezoid grille between and under them, grey, three bars across ----
         K.deli('zarometi', () => { for (const sd of [-1, 1]) { const hz = sd < 0 ? 'headL' : 'headR', z = sd * 0.66;
+          K.rect(2.385, 1.0, z, 0.3, 0.11, [0.05, 0.05, 0.055], { host: hz });   // (okvir luči, temen: odpade z njo)
           K.headLamp(2.389, 1.0, z, 0.06, { pts: [[-0.16, -0.04], [0.1, -0.06], [0.17, 0.0], [0.15, 0.06], [-0.16, 0.035]], d: 0.05, ring: B, ringW: 0.012, host: hz });
           K.discX(2.3935, 1.0, z - sd * 0.06, 0.042, 8, [0.7, 0.72, 0.76], 1, { host: hz });
           K.discX(2.3945, 1.0, z - sd * 0.06, 0.016, 6, [1, 0.99, 0.94], 1, { host: hz });

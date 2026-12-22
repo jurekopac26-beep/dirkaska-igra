@@ -133,6 +133,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
         //      the plate under it (the garage's head lamps and grille: mounts.zarometi, maska) ----
         const HY = 0.795, HZ = 0.48, HP = [[-0.16, -0.045], [0.16, -0.045], [0.175, 0], [0.16, 0.045], [-0.16, 0.045], [-0.175, 0]];
         K.deli('zarometi', () => { for (const sd of [-1, 1]) { const hz = sd < 0 ? 'headL' : 'headR';
+          K.rect(1.6815, HY, sd * HZ, 0.36, 0.1, [0.05, 0.05, 0.055], { host: hz });   // (okvir luči, temen: odpade z njo)
           K.headLamp(1.6855, HY, sd * HZ, 0.06, { pts: HP, ring: B, ringW: 0.01, host: hz });
           K.discX(1.6905, HY, sd * (HZ - 0.06), 0.036, 8, [0.7, 0.72, 0.76], 1, { host: hz });   // (behind the lens the projector's bowl, its bulb)
           } });

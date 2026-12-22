@@ -162,6 +162,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
         //      daytime bar over it, the indicator at the outer end (parts of their own); a wide grille of three slats under them; the
         //      bumper with a black intake, small fog lamps in black pods at its ends and a silver skid plate under it ----
         K.deli('zarometi', () => { for (const sd of [-1, 1]) { const hz = sd < 0 ? 'headL' : 'headR', z = sd * 0.5;
+          K.rect(1.873, 0.833, z + sd * 0.005, 0.35, 0.075, [0.05, 0.05, 0.055], { host: hz });   // (okvir luči, temen: odpade z njo)
           K.headLamp(1.877, 0.835, z, 0.06, { pts: [[-0.16, -0.025], [0.13, -0.035], [0.17, 0], [0.155, 0.028], [-0.15, 0.032]], d: 0.05, ring: B, ringW: 0.01, host: hz });
           K.discX(1.883, 0.83, z - sd * 0.04, 0.026, 5, [0.72, 0.74, 0.78], 1, { host: hz });
           if (K.hi) K.discX(1.884, 0.83, z - sd * 0.04, 0.012, 5, [1, 0.99, 0.94], 1, { host: hz });

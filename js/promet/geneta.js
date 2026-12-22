@@ -135,15 +135,15 @@ var PROMET_DEFS = PROMET_DEFS || [];
         }
         // ---- the nose: wide low rectangular head lamps on the lamp face (parts of their own: no chrome bar, a dark surround), a body-coloured
         K.deli('zarometi', () => { for (const sd of [-1, 1]) { const hz = sd < 0 ? 'headL' : 'headR';
+          K.rect(1.6765, 0.705, sd * 0.47, 0.36, 0.085, [0.05, 0.05, 0.055], { host: hz });   // (okvir luči, temen: odpade z njo)
           K.headLamp(1.68, 0.705, sd * 0.47, 0.07, { pts: [[-0.19, 0.045], [0.19, 0.045], [0.155, -0.04], [-0.155, -0.04]], ring: D, host: hz });   // (slim, angular)
           K.discX(1.6855, 0.7, sd * 0.42, 0.03, 8, [0.7, 0.72, 0.76], 1, { host: hz }); K.discX(1.6865, 0.7, sd * 0.42, 0.013, 6, [1, 0.99, 0.94], 1, { host: hz });
           K.rect(1.6858, 0.742, sd * 0.47, 0.36, 0.012, [0.98, 0.98, 1], { host: hz });   // (the light strip along its top)
           K.rect(1.6855, 0.685, sd * 0.53, 0.09, 0.016, AMB, { host: hz }); } });
         K.deli('maska', () => {
-          // za masko in zarometoma: temna notranjost z rebri hladilnika, 4 cm za plocevino
+          // za masko in zarometoma: temna notranjost (brez reber: proracun trikotnikov), 4 cm za plocevino
           const hx = (y) => 1.685 - (y - 0.535) * 0.0962 - 0.04, hq = (y0, y1, w, d) => [[hx(y0) + d, y0, -w], [hx(y0) + d, y0, w], [hx(y1) + d, y1, w], [hx(y1) + d, y1, -w]];
           face(hq(0.5, 0.795, 0.645, 0), [0.05, 0.05, 0.055], [1, 0, 0], HOLE);
-          for (const y of [0.589, 0.656, 0.724]) face(hq(y, y + 0.022, 0.44, 0.005), [0.3, 0.31, 0.34], [1, 0, 0], HOLE);
           K.grille(1.679, 0.7, 0, 0.5, 0.05, { slats: 1, part: 'grille' }); });   // (the slot between the lamps: the body's)
         // ---- the front bumper: a wide low intake with three slats, the plate over it, round fog lamps in the bumper's corners; the indicators
         K.part('bumperF', () => {
@@ -289,7 +289,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
         K.box(1.24, 0.69, 0, 0.3, 0.05, 0.42, 0, [0.62, 0.63, 0.66], null, false, { inner: true, part: 'body' });
         { const o = { inner: true, part: 'body' };
           K.deli('akumulator', () => K.box(0.98, 0.42, 0.44, 0.2, 0.17, 0.14, 0, [0.08, 0.08, 0.09], [0.16, 0.16, 0.18], true, o));
-          K.deli('filter_zraka', () => K.cyl([1.0, 0.56, -0.43], [1.0, 0.7, -0.43], 0.085, [0.1, 0.1, 0.11], Object.assign({ n: 6, capA: null, capB: [0.62, 0.63, 0.66] }, o)));
+          K.deli('filter_zraka', () => K.cyl([1.0, 0.56, -0.43], [1.0, 0.7, -0.43], 0.085, [0.1, 0.1, 0.11], Object.assign({ n: 5, capA: null, capB: [0.62, 0.63, 0.66] }, o)));
           for (const id of ['turbo', 'cip', 'vzmeti', 'amortizerji', 'stabilizatorji', 'dim_gum']) K.deli(id, () => {});
           for (const sd of [-1, 1]) K.box(1.15, 0.5, sd * 0.56, 0.1, 0.3, 0.1, 0, [0.2, 0.2, 0.22], [0.5, 0.5, 0.53], true, o);
           K.box(0.92, 0.6, -0.2, 0.06, 0.1, 0.06, 0, [0.9, 0.82, 0.4], [0.12, 0.12, 0.13], true, o); }

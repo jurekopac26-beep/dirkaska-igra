@@ -138,6 +138,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
         }
         // ---- the nose: the square head lamps on the near-vertical lamp face (parts of their own), the grille between them ----
         K.deli('zarometi', () => { for (const sd of [-1, 1]) { const hz = sd < 0 ? 'headL' : 'headR';
+          K.rect(1.7227, 0.8, sd * 0.45, 0.22, 0.14, [0.05, 0.05, 0.055], { host: hz });   // (okvir luči, temen: odpade z njo)
           K.headLamp(1.726, 0.8, sd * 0.45, 0.1, { pts: [[-0.1, -0.06], [0.1, -0.06], [0.1, 0.06], [-0.1, 0.06]], ring: B, ringW: 0.012, host: hz });
           for (const [dz, r] of [[0.04, 0.045], [-0.05, 0.034]]) {
             K.discX(1.732, 0.8, sd * (0.45 + dz), r, 8, [0.7, 0.72, 0.76], 1, { host: hz });

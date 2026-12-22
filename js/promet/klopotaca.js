@@ -133,10 +133,9 @@ var PROMET_DEFS = PROMET_DEFS || [];
 
           } } });
         K.deli('maska', () => {
-          // za masko in zarometoma: temna notranjost z rebri hladilnika, 4 cm za plocevino
+          // za masko in zarometoma: temna notranjost (brez reber: proracun trikotnikov), 4 cm za plocevino
           const hx = (y) => 2.11 - (y - 0.615) * 0.0758 - 0.04, hq = (y0, y1, w, d) => [[hx(y0) + d, y0, -w], [hx(y0) + d, y0, w], [hx(y1) + d, y1, w], [hx(y1) + d, y1, -w]];
           face(hq(0.58, 0.945, 0.755, 0), [0.05, 0.05, 0.055], [1, 0, 0], HOLE);
-          for (const y of [0.69, 0.773, 0.857]) face(hq(y, y + 0.022, 0.51, 0.005), [0.3, 0.31, 0.34], [1, 0, 0], HOLE);
           K.grille(fx(0.73), 0.73, 0, 1.02, 0.25, { slats: 3, part: 'grille' }); K.rect(fx(0.865), 0.865, 0, 0.88, 0.03, SIL, { part: 'grille' });   // (the big grille, a chrome bar along its top between the lamps)
           K.rect(fx(0.6) + 0.002, 0.6, 0, 0.9, 0.014, SIL, { part: 'grille' });   // (and a thin one under it)
         });

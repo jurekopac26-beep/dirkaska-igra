@@ -133,6 +133,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
         // ---- the nose: a grey panel across between round head lamps (parts of their own), a grille of three bars in it; the indicators
         //      under the lamps; the steel bumper (grey, unpainted) standing off the nose, the plate in its middle ----
         K.deli('zarometi', () => { for (const sd of [-1, 1]) { const hz = sd < 0 ? 'headL' : 'headR', z = sd * 0.66;
+          K.discX(2.39, 0.97, z, 0.1, 8, [0.05, 0.05, 0.055], 1, { host: hz });   // (okvir luči, temen: odpade z njo)
           K.headLamp(2.393, 0.97, z, 0.06, { shape: 'round', r: 0.09, ring: GR, host: hz });
           K.discX(2.3975, 0.97, z, 0.045, 8, [0.72, 0.74, 0.78], 1, { host: hz });
           K.rect(2.3955, 0.85, z, 0.18, 0.045, AMB, { host: hz }); } });

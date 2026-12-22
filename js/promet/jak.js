@@ -132,6 +132,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
           K.rect(1.632, 0.92, 0, 0.76, 0.2, B, { part: 'grille' });
           K.grille(1.636, 0.92, 0, 0.72, 0.17, { slats: 2, col: B, slatCol: K.shade(P, 0.85), part: 'grille' }); });
         K.deli('zarometi', () => { for (const sd of [-1, 1]) { const hz = sd < 0 ? 'headL' : 'headR';
+          K.rect(1.636, 0.92, sd * 0.56, 0.3, 0.14, [0.05, 0.05, 0.055], { host: hz });   // (okvir luči, temen: odpade z njo)
           K.headLamp(1.64, 0.92, sd * 0.56, 0.05, { pts: [[-0.14, -0.06], [0.14, -0.06], [0.14, 0.06], [-0.12, 0.06]], ring: GR, ringW: 0.01, host: hz });
                     K.discX(1.647, 0.92, sd * 0.6, 0.016, 6, [1, 0.99, 0.94], 1, { host: hz }); } });
         K.deli('zmigavci', () => { for (const sd of [-1, 1]) { K.rect(1.648, 0.83, sd * 0.56, 0.1, 0.04, AMB, { host: sd < 0 ? 'headL' : 'headR' });

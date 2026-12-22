@@ -108,6 +108,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
             face([Q(b0, r0), Q(b1, r0), Q(b1, r1), Q(b0, r1)], D, [0, 0, sd]); } }, { part: 'body' });
         }
         K.deli('zarometi', () => { for (const sd of [-1, 1]) { const hz = sd < 0 ? 'headL' : 'headR', z = sd * 0.5;
+          K.rect(1.6835, 0.735, z, 0.17, 0.17, [0.05, 0.05, 0.055], { host: hz });   // (okvir luči, temen: odpade z njo)
           K.headLamp(1.687, 0.735, z, 0.075, { n: 8, d: 0.05, ring: B, ringW: 0.014, host: hz });   // (okrogli zarometi)
           K.rect(1.6905, 0.64, z + sd * 0.07, 0.07, 0.03, AMB, { part: 'bumperF' }); } });
         K.deli('maska', () => {

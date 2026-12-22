@@ -137,7 +137,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
           // za masko in zarometoma: temna notranjost z rebri hladilnika, 4 cm za plocevino
           const hx = (y) => 2.105 - (y - 0.64) * 0.0455 - 0.04, hq = (y0, y1, w, d) => [[hx(y0) + d, y0, -w], [hx(y0) + d, y0, w], [hx(y1) + d, y1, w], [hx(y1) + d, y1, -w]];
           face(hq(0.605, 0.97, 0.74, 0), [0.05, 0.05, 0.055], [1, 0, 0], HOLE);
-          for (const y of [0.715, 0.798, 0.882]) face(hq(y, y + 0.022, 0.5, 0.005), [0.3, 0.31, 0.34], [1, 0, 0], HOLE);
+          { const y = 0.798; face(hq(y, y + 0.022, 0.5, 0.005), [0.3, 0.31, 0.34], [1, 0, 0], HOLE); }
           K.grille(2.104, 0.82, 0, 0.74, 0.16, { slats: 4, part: 'grille' }); });
         K.part('bumperF', () => {
           K.grille(2.153, 0.42, 0, 1.0, 0.1, { slats: 1 });

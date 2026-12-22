@@ -135,6 +135,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
         //      panel between them with one slim slot (the garage's head lamps and grille: K.deli, mounts.zarometi, maska) ----
         const HY = 0.76, HZ = 0.46, HP = [[-0.14, -0.06], [0.1, -0.065], [0.16, 0], [0.15, 0.07], [-0.12, 0.065]];
         K.deli('zarometi', () => { for (const sd of [-1, 1]) { const hz = sd < 0 ? 'headL' : 'headR';
+          K.rect(1.6815, HY, sd * (HZ + 0.01), 0.29, 0.13, [0.05, 0.05, 0.055], { host: hz });   // (okvir luči, temen: odpade z njo)
           K.headLamp(1.6855, HY, sd * HZ, 0.06, { pts: HP, ring: B, ringW: 0.012, host: hz });
           for (const dz of [-0.07, 0.05]) {   // (behind the lens the main and the dipped beam's bowls)
             K.discX(1.6905, HY, sd * (HZ + dz), 0.04, 8, [0.7, 0.72, 0.76], 1, { host: hz });

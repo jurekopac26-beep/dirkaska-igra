@@ -131,7 +131,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
           // za masko in zarometoma: temna notranjost z rebri hladilnika, 4 cm za plocevino
           const hx = (y) => 1.863 - (y - 0.54) * 0.0862 - 0.04, hq = (y0, y1, w, d) => [[hx(y0) + d, y0, -w], [hx(y0) + d, y0, w], [hx(y1) + d, y1, w], [hx(y1) + d, y1, -w]];
           face(hq(0.505, 0.83, 0.618, 0), [0.05, 0.05, 0.055], [1, 0, 0], HOLE);
-          for (const y of [0.603, 0.677, 0.752]) face(hq(y, y + 0.022, 0.42, 0.005), [0.3, 0.31, 0.34], [1, 0, 0], HOLE);
+          for (const y of [0.603, 0.752]) face(hq(y, y + 0.022, 0.42, 0.005), [0.3, 0.31, 0.34], [1, 0, 0], HOLE);
           K.grille(1.856, 0.7, 0, 0.5, 0.07, { slats: 2, part: 'grille' }); K.rect(1.8575, 0.74, 0, 0.5, 0.008, CR, { part: 'grille' }); });
         // ---- sprednji odbijac: siroka nizka odprtina, tablica nad njo, pravokotne meglenke; smerniki; crni rob spodaj ----
         K.part('bumperF', () => {

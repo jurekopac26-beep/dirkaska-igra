@@ -194,7 +194,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
           K.deli('akumulator', () => K.box(1.7, 0.85, 0.48, 0.26, 0.2, 0.17, 0, [0.08, 0.08, 0.09], [0.16, 0.16, 0.18], true, o));
           K.deli('filter_zraka', () => K.box(1.72, 0.88, -0.48, 0.3, 0.18, 0.22, 0, [0.1, 0.1, 0.11], [0.14, 0.14, 0.15], true, o));
           for (const id of ['turbo', 'cip', 'vzmeti', 'amortizerji', 'stabilizatorji', 'dim_gum']) K.deli(id, () => {});
-          K.rect(2.84, 0.9, 0, 1.5, 0.6, K.shade(P, 0.62), od('x'));
+          K.rect(2.84, 0.9, 0, 1.5, 0.6, [0.08, 0.08, 0.085], od('x'));   // (sega za masko in luci: temna, ne v barvi)
           K.box(2.8, 0.62, 0, 0.05, 0.48, 1.1, 0, [0.42, 0.44, 0.47], null, true, o);
           for (const y of [0.7, 0.8, 0.9, 1.0]) K.rect(2.8265, y, 0, 1.06, 0.016, [0.12, 0.12, 0.13], od('x'));
           K.rect(-2.93, 0.54, 0, 1.7, 0.16, K.shade(P, 0.62), od('-x')); }

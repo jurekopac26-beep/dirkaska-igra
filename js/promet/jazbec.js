@@ -136,6 +136,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
         //      narrow slot of a grille under a bright bar; under it a wide trapezoidal intake in the bumper, the plate over it, upright
         //      black inlets at the corners with the fog lamps ----
         K.deli('zarometi', () => { for (const sd of [-1, 1]) { const hz = sd < 0 ? 'headL' : 'headR', z = sd * 0.5;
+          K.rect(1.6855, 0.712, z + sd * 0.02, 0.36, 0.075, [0.05, 0.05, 0.055], { host: hz });   // (okvir luči, temen: odpade z njo)
           K.headLamp(1.689, 0.715, z, 0.07, { pts: [[-0.17, -0.02], [0.18, -0.035], [0.2, 0.035], [-0.15, 0.03]], d: 0.05, ring: B, ringW: 0.01, host: hz });
           K.rect(1.694, 0.735, z + sd * 0.02, 0.3, 0.01, [1, 0.99, 0.94], { host: hz });   // (the lit strip)
           K.discX(1.6935, 0.712, z - sd * 0.03, 0.036, 6, [0.86, 0.87, 0.88], 1, { host: hz });   // (one reflector: the two were not seen from behind)
