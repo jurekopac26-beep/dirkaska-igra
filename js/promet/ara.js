@@ -67,6 +67,9 @@ var PROMET_DEFS = PROMET_DEFS || [];
         for (const s of 'LR') R.push({ part: 'mirror' + s, x: [0.55, 1.1], y: [0.8, 1.2], side: s, out: true, points: true });
         for (const s of 'LR') R.push({ part: 'door' + s, x: [XB, XD0], bands: ['side', 'window'], y: [0.3, 1.55], side: s },
           { part: 'door2' + s, x: [XD1, XB], bands: ['side', 'window'], y: [0.3, 1.55], side: s });
+        // (the lamp face's skin leaves with the parts on it: its middle with the grille, its sides with the lamps: nothing of it left to cover the dark openings behind them in a dent; y out of reach: the shell's panels only, never a primitive)
+        R.push({ part: 'grille', x: [2.025, 2.055], bands: ['crown'], y: [-9, -8] });
+        for (const s of 'LR') R.push({ part: 'head' + s, x: [2.025, 2.055], bands: ['edge'], side: s, y: [-9, -8] });
         R.push({ part: 'bumperF', x: [1.57, 2.5], bands: ['tuck', 'side'], y: [-1, 0.55] }, { part: 'bumperF', x: [2.055, 2.5], bands: ['window', 'edge', 'crown'] });
         R.push({ part: 'bumperR', x: [-2.5, -1.73], bands: ['tuck', 'side'], y: [-1, 0.57] }, { part: 'bumperR', x: [-2.5, -2.36], bands: ['window', 'edge', 'crown'] });
         for (const s of 'LR') R.push({ part: 'body', x: [XD0, 2.055], bands: ['tuck', 'side', 'window'], y: [-1, 1.0], side: s });   // (the front fenders: the body's, never off)
@@ -131,15 +134,20 @@ var PROMET_DEFS = PROMET_DEFS || [];
         }
         // ---- the nose: slim trapezoid head lamps, their inner ends turned down (their own outline, parts of their own), a white light
         //      strip along each top, the indicator at the outer end; a slim slot between them in the body-coloured bar, a wider one under ----
+        // (behind the grille and the lamps, once they and their skin are off: the radiator's slats and two dark sockets, 3.5 and 4 cm behind the skin; drawn only once a part hangs loose or is off)
+        { const HOLE = { part: 'body', inner: true, sub: 'hole' }, x = (y) => 2.055 - (y - 0.57) * 0.1176;
+          const q = (a, b, w, d) => [[x(a) + d, a, -w], [x(a) + d, a, w], [x(b) + d, b, w], [x(b) + d, b, -w]];
+          for (let i = 0; i < 9; i++) face(q(0.52 + i * 0.0326, 0.52 + (i + 1) * 0.0326, 0.34, -0.035), i % 2 ? [0.5, 0.52, 0.55] : [0.07, 0.07, 0.08], [1, 0, 0], HOLE);
+          for (const sd of [-1, 1]) face([[0.52, 0.33], [0.52, 0.7], [0.813, 0.72], [0.813, 0.33]].map(([y, z]) => [x(y) - 0.04, y, sd * z]), [0.05, 0.05, 0.055], [1, 0, 0], HOLE); }
         K.deli('zarometi', () => { for (const sd of [-1, 1]) { const hz = sd < 0 ? 'headL' : 'headR', z = sd * 0.52;
           K.headLamp(2.037, 0.735, z, 0.07, { pts: [[-0.17, -0.045], [0.18, -0.045], [0.18, 0.045], [-0.15, 0.045], [-0.17, 0.02]], ring: B, lean: 0.06, host: hz });
-          K.rect(2.033, 0.74, z, 0.34, 0.08, [0.05, 0.05, 0.055], { part: 'body' });   // (its socket: seen once the lamp is knocked out)
+          K.rect(2.033, 0.74, z, 0.34, 0.08, [0.05, 0.05, 0.055], { host: hz });   // (its socket: seen once the lamp is knocked out)
           K.rect(2.043, 0.738, z - sd * 0.02, 0.24, 0.05, [0.7, 0.72, 0.76], { host: hz });   // (the wide reflector behind the lens)
           K.rect(2.041, 0.705, z + sd * 0.01, 0.3, 0.008, [0.95, 0.95, 0.92], { host: hz });
           K.rect(2.042, 0.745, z + sd * 0.145, 0.05, 0.03, AMB, { host: hz }); } });
         K.deli('maska', () => K.part('grille', () => { K.grille(2.04, 0.7, 0, 0.62, 0.1, { slats: 3 }); K.rect(2.046, 0.765, 0, 1.3, 0.022, [0.8, 0.81, 0.83]);
           K.grille(2.051, 0.6, 0, 0.7, 0.04, { slats: 0 }); }));
-        K.rect(2.0406, 0.7, 0, 0.595, 0.092, K.black, { part: 'body' }); if (K.hi) K.rect(2.0406, 0.7, 0, 0.595, 0.092, [0.12, 0.12, 0.13], { dir: '-x', part: 'grille' }); if (K.hi) K.rect(2.0418, 0.7, 0, 0.496, 0.06, [0.4, 0.41, 0.43], { part: 'body' });   // (behind the grille, once it is off: the dark opening, the radiator)   // (the grille of three slats, the bright bar joining the lamps over it, a slim slot under)
+        if (K.hi) K.rect(2.0406, 0.7, 0, 0.595, 0.092, [0.12, 0.12, 0.13], { dir: '-x', part: 'grille' });   // (the grille's back)
         // ---- the front bumper: a wide lower trapezoid intake (two slats), the plate in it, fog lamps in slim black bezels by its corners ----
         K.part('bumperF', () => {
           face([[2.073, 0.28, -0.62], [2.073, 0.28, 0.62], [2.073, 0.4, 0.58], [2.073, 0.4, -0.58]], B, [1, 0, 0]);

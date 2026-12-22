@@ -60,6 +60,9 @@ var PROMET_DEFS = PROMET_DEFS || [];
         const R = [];
         for (const s of 'LR') R.push({ part: 'mirror' + s, x: [1.9, 2.4], y: [1.3, 2.1], side: s, out: true, points: true });
         for (const s of 'LR') R.push({ part: 'door' + s, x: [0.72, 2.08], bands: ['side', 'window'], y: [0.85, 2.25], side: s });
+        // (the lamp face's skin leaves with the parts on it: its middle with the grille, its sides with the lamps: nothing of it left to cover the dark openings behind them in a dent; y out of reach: the shell's panels only, never a primitive)
+        R.push({ part: 'grille', x: [2.315, 2.325], bands: ['crown'], y: [-9, -8] });
+        for (const s of 'LR') R.push({ part: 'head' + s, x: [2.315, 2.325], bands: ['edge'], side: s, y: [-9, -8] });
         R.push({ part: 'bumperF', x: [1.7, 2.5], bands: ['tuck', 'side'], y: [-1, 0.74] }, { part: 'bumperF', x: [2.325, 2.5], bands: ['window', 'edge', 'crown'] });
         R.push({ part: 'bumperR', x: [-3.3, -2.6], bands: ['tuck', 'side'], y: [-1, 0.8] });
         R.push({ part: 'tailgate', x: [-3.3, -3.12], bands: ['window', 'edge', 'crown'], top: true });
@@ -116,10 +119,15 @@ var PROMET_DEFS = PROMET_DEFS || [];
         const xf = (y) => 2.325 - (y - 0.76) / 0.77 * 0.01 + 0.004;
         K.deli('maska', () => K.part('grille', () => { K.grille(xf(1.18), 1.18, 0, 1.3, 0.2, { slats: 3, col: B, slatCol: K.shade(P, 0.85) });
           K.rect(xf(1.38), 1.38, 0, 1.5, 0.03, K.shade(P, 0.8)); }));
-        K.rect(xf(1.18) + 0.0006, 1.18, 0, 1.248, 0.184, K.black, { part: 'body' }); if (K.hi) K.rect(xf(1.18) + 0.0006, 1.18, 0, 1.248, 0.184, [0.12, 0.12, 0.13], { dir: '-x', part: 'grille' }); if (K.hi) K.rect(xf(1.18) + 0.0018, 1.18, 0, 1.04, 0.12, [0.4, 0.41, 0.43], { part: 'body' });   // (behind the grille, once it is off: the dark opening, the radiator)
+        if (K.hi) K.rect(xf(1.18) + 0.0006, 1.18, 0, 1.248, 0.184, [0.12, 0.12, 0.13], { dir: '-x', part: 'grille' });   // (the grille's back)
+        // (behind the grille and the lamps, once they and their skin are off: the radiator's slats and two dark sockets, 3.5 and 4 cm behind the skin; drawn only once a part hangs loose or is off)
+        { const HOLE = { part: 'body', inner: true, sub: 'hole' }, x = (y) => 2.325 - (y - 0.76) * 0.013;
+          const q = (a, b, w, d) => [[x(a) + d, a, -w], [x(a) + d, a, w], [x(b) + d, b, w], [x(b) + d, b, -w]];
+          for (let i = 0; i < 9; i++) face(q(0.71 + i * 0.0898, 0.71 + (i + 1) * 0.0898, 0.56, -0.035), i % 2 ? [0.5, 0.52, 0.55] : [0.07, 0.07, 0.08], [1, 0, 0], HOLE);
+          for (const sd of [-1, 1]) face([[0.71, 0.55], [0.71, 0.92], [1.518, 0.925], [1.518, 0.55]].map(([y, z]) => [x(y) - 0.04, y, sd * z]), [0.05, 0.05, 0.055], [1, 0, 0], HOLE); }
         K.deli('zarometi', () => { for (const sd of [-1, 1]) { const hz = sd < 0 ? 'headL' : 'headR';
           K.headLamp(xf(0.92), 0.92, sd * 0.62, 0.06, { shape: 'rect', w: 0.34, h: 0.16, ring: B, host: hz });
-          K.rect(xf(0.92) - 0.004, 0.92, sd * 0.62, 0.32, 0.14, [0.05, 0.05, 0.055], { part: 'body' });
+          K.rect(xf(0.92) - 0.004, 0.92, sd * 0.62, 0.32, 0.14, [0.05, 0.05, 0.055], { host: hz });
           for (const dz of [-0.08, 0.06]) {
             K.discX(xf(0.92) + 0.0045, 0.92, sd * (0.62 + dz), 0.045, 8, [0.7, 0.72, 0.76], 1, { host: hz });
             K.discX(xf(0.92) + 0.0055, 0.92, sd * (0.62 + dz), 0.016, 6, [1, 0.99, 0.94], 1, { host: hz }); } } });
@@ -246,7 +254,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
           for (const id of ['turbo', 'cip', 'vzmeti', 'amortizerji', 'stabilizatorji', 'dim_gum']) K.deli(id, () => {}); }
         // ---- behind the face: the radiator, its support; the dash's top under the windscreen (matte) ----
         { const o = { inner: true, part: 'body' };
-          K.rect(2.29, 1.1, 0, 1.7, 0.7, K.shade(P, 0.62), Object.assign({ dir: 'x' }, o));
+          K.rect(2.29, 1.1, 0, 1.7, 0.7, [0.15, 0.15, 0.16], Object.assign({ dir: 'x' }, o));
           K.box(2.2, 0.95, 0, 0.06, 0.5, 1.2, 0, [0.42, 0.44, 0.47], null, true, o); }
         { const A = [2.25, 1.57, 0], E = [1.98, 1.6, 0], o = { part: 'body', noCrush: true };
           for (const sd of [1, -1]) { const B2 = [2.25, 1.57, sd * 0.3], C = [2.24, 1.55, sd * 0.9], D2 = [1.98, 1.6, sd * 0.9], f = (p) => K.face(sd > 0 ? p : p.slice().reverse(), K.lining, o);

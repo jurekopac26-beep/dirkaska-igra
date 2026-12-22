@@ -64,6 +64,9 @@ var PROMET_DEFS = PROMET_DEFS || [];
         for (const s of 'LR') R.push({ part: 'mirror' + s, x: [0.4, 1.1], y: [0.62, 1.16], side: s, out: true, points: true });
         for (const s of 'LR') R.push({ part: 'door' + s, x: [XB, XD0], bands: ['side', 'window'], y: [0.31, 1.47], side: s },
           { part: 'door2' + s, x: [XD1, XB], bands: ['side', 'window'], y: [0.31, 1.47], side: s });
+        // (the lamp face's skin leaves with the parts on it: its middle with the grille, its sides with the lamps: nothing of it left to cover the dark openings behind them in a dent; y out of reach: the shell's panels only, never a primitive)
+        R.push({ part: 'grille', x: [1.838, 1.863], bands: ['crown'], y: [-9, -8] });
+        for (const s of 'LR') R.push({ part: 'head' + s, x: [1.838, 1.863], bands: ['edge', 'window'], side: s, y: [-9, -8] });
         R.push({ part: 'bumperF', x: [1.35, 2.4], bands: ['tuck', 'side'], y: [-1, 0.53] }, { part: 'bumperF', x: [1.863, 2.4], bands: ['window', 'edge', 'crown'] });
         R.push({ part: 'bumperR', x: [-2.4, -1.44], bands: ['tuck', 'side'], y: [-1, 0.62] }, { part: 'bumperR', x: [-2.4, -1.854], bands: ['window', 'edge', 'crown'] });
         for (const s of 'LR') R.push({ part: 'body', x: [XD0, 1.863], bands: ['tuck', 'side', 'window'], y: [-1, 0.95], side: s });
@@ -120,9 +123,14 @@ var PROMET_DEFS = PROMET_DEFS || [];
             face([Q(b0, r0), Q(b1, r0), Q(b1, r1), Q(b0, r1)], K.shade(P, 0.8), [0, 0, sd]); } }, { part: 'body' });
         }
         // ---- nos: sirsi zarometi (svoji deli; temno lezisce za njimi) s svetlo crto spodaj, med njimi kromirana maska s tremi letvami ----
+        // (behind the grille and the lamps, once they and their skin are off: the radiator's slats and two dark sockets, 3.5 and 4 cm behind the skin; drawn only once a part hangs loose or is off)
+        { const HOLE = { part: 'body', inner: true, sub: 'hole' }, x = (y) => 1.863 - (y - 0.54) * 0.0862;
+          const q = (a, b, w, d) => [[x(a) + d, a, -w], [x(a) + d, a, w], [x(b) + d, b, w], [x(b) + d, b, -w]];
+          for (let i = 0; i < 9; i++) face(q(0.49 + i * 0.0364, 0.49 + (i + 1) * 0.0364, 0.29, -0.035), i % 2 ? [0.5, 0.52, 0.55] : [0.07, 0.07, 0.08], [1, 0, 0], HOLE);
+          for (const sd of [-1, 1]) face([[0.49, 0.28], [0.49, 0.677], [0.818, 0.685], [0.818, 0.28]].map(([y, z]) => [x(y) - 0.04, y, sd * z]), [0.05, 0.05, 0.055], [1, 0, 0], HOLE); }
         K.deli('zarometi', () => { for (const sd of [-1, 1]) { const hz = sd < 0 ? 'headL' : 'headR';
           K.headLamp(1.855, 0.73, sd * 0.49, 0.06, { shape: 'rect', w: 0.36, h: 0.11, ring: D, host: hz });
-          K.rect(1.8515, 0.73, sd * 0.49, 0.34, 0.1, [0.05, 0.05, 0.055], { part: 'body' });
+          K.rect(1.8515, 0.73, sd * 0.49, 0.34, 0.1, [0.05, 0.05, 0.055], { host: hz });
           for (const dz of [0.4, 0.53]) { K.discX(1.8605, 0.735, sd * dz, 0.034, 8, [0.7, 0.72, 0.76], 1, { host: hz });
             K.discX(1.8615, 0.735, sd * dz, 0.015, 6, [1, 0.99, 0.94], 1, { host: hz }); }
           K.rect(1.8608, 0.684, sd * 0.49, 0.32, 0.012, [0.96, 0.97, 1], { host: hz });
@@ -130,7 +138,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
         K.deli('maska', () => K.part('grille', () => { K.grille(1.856, 0.71, 0, 0.5, 0.09, { slats: 3 });
           for (const y of [0.663, 0.757]) K.rect(1.8575, y, 0, 0.52, 0.01, CR);
           for (const sd of [-1, 1]) K.rect(1.8575, 0.71, sd * 0.255, 0.01, 0.1, CR); }));
-        K.rect(1.8566, 0.71, 0, 0.48, 0.083, K.black, { part: 'body' }); K.rect(1.8566, 0.71, 0, 0.48, 0.083, [0.12, 0.12, 0.13], { dir: '-x', part: 'grille' }); if (K.hi) K.rect(1.8578, 0.71, 0, 0.4, 0.054, [0.4, 0.41, 0.43], { part: 'body' });   // (behind the grille, once it is off: the dark opening, the radiator)
+        K.rect(1.8566, 0.71, 0, 0.48, 0.083, [0.12, 0.12, 0.13], { dir: '-x', part: 'grille' });   // (the grille's back)
         // ---- sprednji odbijac: siroka nizka odprtina, tablica nad njo, pravokotne meglenke; smerniki; crni rob spodaj ----
         K.part('bumperF', () => {
           K.grille(1.878, 0.33, 0, 0.8, 0.12, { slats: 3 });

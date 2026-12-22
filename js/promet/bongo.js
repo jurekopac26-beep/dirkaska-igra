@@ -63,6 +63,9 @@ var PROMET_DEFS = PROMET_DEFS || [];
         for (const s of 'LR') R.push({ part: 'mirror' + s, x: [0.75, 1.1], y: [1.1, 1.42], side: s, out: true, points: true });
         for (const s of 'LR') R.push({ part: 'door' + s, x: [-0.02, 0.98], bands: ['side', 'window'], y: [0.5, 1.85], side: s });
         for (const s of 'LR') R.push({ part: 'quarter' + s, x: [-0.99, -0.02], bands: ['side', 'window'], y: [0.5, 1.85], side: s });
+        // (the lamp face's skin leaves with the parts on it: its middle with the grille, its sides with the lamps: nothing of it left to cover the dark openings behind them in a dent; y out of reach: the shell's panels only, never a primitive)
+        R.push({ part: 'grille', x: [2.385, 2.405], bands: ['crown'], y: [-9, -8] });
+        for (const s of 'LR') R.push({ part: 'head' + s, x: [2.385, 2.405], bands: ['edge', 'window'], side: s, y: [-9, -8] });
         R.push({ part: 'bumperF', x: [1.934, 2.6], bands: ['tuck', 'side'], y: [-1, 0.72] }, { part: 'bumperF', x: [2.405, 2.6], bands: ['window', 'edge', 'crown'] });
         R.push({ part: 'bumperR', x: [-2.9, -2.0137], bands: ['tuck', 'side'], y: [-1, 0.62] });
         R.push({ part: 'hood', x: [1.066, 2.385], bands: ['window', 'edge', 'crown'], top: true });   // (the bonnet ends at the lamp face's top: the face stays with the body)
@@ -129,14 +132,19 @@ var PROMET_DEFS = PROMET_DEFS || [];
         }
         // ---- the nose: narrow slanted head lamps on the raked face (parts of their own), each with a projector and a lamp band; a
         //      low wide grille under them, black with one light bar, a light strip between the lamps ----
+        // (behind the grille and the lamps, once they and their skin are off: the radiator's slats and two dark sockets, 3.5 and 4 cm behind the skin; drawn only once a part hangs loose or is off)
+        { const HOLE = { part: 'body', inner: true, sub: 'hole' }, x = (y) => 2.405 - (y - 0.74) * 0.0667;
+          const q = (a, b, w, d) => [[x(a) + d, a, -w], [x(a) + d, a, w], [x(b) + d, b, w], [x(b) + d, b, -w]];
+          for (let i = 0; i < 9; i++) face(q(0.69 + i * 0.0376, 0.69 + (i + 1) * 0.0376, 0.49, -0.035), i % 2 ? [0.5, 0.52, 0.55] : [0.07, 0.07, 0.08], [1, 0, 0], HOLE);
+          for (const sd of [-1, 1]) face([[0.69, 0.48], [0.69, 0.855], [1.028, 0.86], [1.028, 0.48]].map(([y, z]) => [x(y) - 0.04, y, sd * z]), [0.05, 0.05, 0.055], [1, 0, 0], HOLE); }
         K.deli('zarometi', () => { for (const sd of [-1, 1]) { const hz = sd < 0 ? 'headL' : 'headR', z = sd * 0.68;
           K.headLamp(2.398, 0.95, z, 0.06, { pts: [[-0.16, -0.03], [0.08, -0.05], [0.16, 0.04], [-0.16, 0.05]], d: 0.05, ring: B, ringW: 0.012, host: hz });
-          K.rect(2.393, 0.95, z, 0.32, 0.1, [0.05, 0.05, 0.055], { part: 'body' });   // (its socket, dark: seen once the lamp is knocked out)
+          K.rect(2.393, 0.95, z, 0.32, 0.1, [0.05, 0.05, 0.055], { host: hz });   // (its socket, dark: seen once the lamp is knocked out)
           K.discX(2.4005, 0.95, z - sd * 0.05, 0.046, 8, [0.72, 0.74, 0.78], 1, { host: hz });
           K.rect(2.4005, 0.915, z, 0.26, 0.012, [0.95, 0.96, 1], { host: hz }); } });   // (the lamp band)
         K.deli('maska', () => K.part('grille', () => { K.grille(2.406, 0.84, 0, 0.9, 0.2, { slats: 1, col: B, slatCol: LT });
           K.rect(2.405, 0.955, 0, 0.5, 0.03, LT); }));
-        K.rect(2.4066, 0.84, 0, 0.864, 0.184, K.black, { part: 'body' }); K.rect(2.4066, 0.84, 0, 0.864, 0.184, [0.12, 0.12, 0.13], { dir: '-x', part: 'grille' }); if (K.hi) K.rect(2.4078, 0.84, 0, 0.72, 0.12, [0.4, 0.41, 0.43], { part: 'body' });   // (behind the grille, once it is off: the dark opening, the radiator)   // (the bar in paint across the grille's top)
+        K.rect(2.4066, 0.84, 0, 0.864, 0.184, [0.12, 0.12, 0.13], { dir: '-x', part: 'grille' });   // (the grille's back)
         // ---- the front bumper: the plate, the round fog lamps in black pods, a wide intake under the plate; the indicators at the lamps'
         //      outer ends and the repeaters on the fenders; the black lips under the bumpers (the garage's: K.deli) ----
         K.part('bumperF', () => {
