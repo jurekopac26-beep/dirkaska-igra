@@ -69,7 +69,7 @@ def main():
     for q in (a, b):
         side = 1 if (q[1][0] - q[0][0]) * -(v[1] - u[1]) + (q[1][1] - q[0][1]) * (v[0] - u[0]) > 0 else -1
         g = LineString(q).intersection(view); g = g if g.geom_type == 'LineString' else list(g.geoms)[0]
-        rows.append([s, side, 0, 4, 0, 0, flat(g.coords), 1])
+        rows.append([s, side, 0, 4, 0, 0, flat(g.coords), 0, 1])
     print('links', len(links), 'pads', [len(p) // 2 for p in pads], 'ways', len(ways), '%.0f m' % sum(LineString(list(zip(w[2::2], w[3::2]))).length for w in ways))
     print('STRANSKE =', json.dumps(rows))
     if '--vpisi' in sys.argv:

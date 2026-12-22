@@ -154,15 +154,15 @@
  "world": {
   "isalo": {
    "meshes": 481,
-   "verts": 807912,
+   "verts": 808016,
    "instances": 6392,
    "props": 0,
    "crowd": 85,
-   "world": "47a76896",
+   "world": "e06f711f",
    "propsHash": "811c9dc5",
    "floor": null,
    "groups": {
-    "-:MeshLambertMaterial": "779c25f6",
+    "-:MeshLambertMaterial": "edb9151",
     "crowd:MeshLambertMaterial": "6e03b00d",
     "rob:MeshLambertMaterial": "9973640e",
     "flags:MeshLambertMaterial": "c3d43254",
