@@ -7,12 +7,19 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
+| Rdeč `main`: nestabilna testa `perf` (`gneca-spa`, 243 klicev ob meji 238) in `denar` (obvestilo izgine po 6 s); samo testa, `docs/nestabilni-testi.md`, 16 in 17 | partyslo | `popravek/gneca-spa-nestabilen` | #1835 | popravljeno 21. 12.: Spa v 8 od 8 zagonih 204 (največ 212); meja in golden ista |
+| Popravek rdečega `main`: kit.test.js (medved), odsevnika iz `avti-realizem.js` (#1618) v četrtinah | biketraveler | `popravek-main-kit-medved` | #1795 | Ready 21. 12.: odsevnika na `bumperR`, kit in povezani zeleni |
+| Popravek `main`: v dirki na telefonu (Android) še vedno ni zvoka, #1793 ni pomagal | jure.kopac26 | `popravek/zvok-dirka-telefon` | #1865 | osnutek 22. 12.: dirka sama preverja zvok, glasnost popravi, mrtev kontekst zgradi znova; v emulaciji napake ni, zato potrdi šele preizkus na telefonu |
+| Popravek `main`: zvok v dirki (telefon Android: brez zvoka na vseh progah, v garaži zvok dela; Koordinacija 20. 12.) | biketraveler | `popravek/zvok-main` | #1793 | osnutek 20. 12.: samozagon konteksta med dirko + utrditev odklepa; povezani 12/12, sound, zvok-dirka, menu-zvok zeleni |
+| Ngorongoro: optimizacija ngFar, prelet proge | biketraveler | `dodelava/ngorongoro` | #1245 | v delu 15. 12. (biketraveler): spoj svežega `main`, rdeči testi, nato Ready |
 | Hitrejše združevanje: »Zasluge« v `docs/zasluge/`, opozorilo za golden v PR, `spoji-main` znova ustvari ustvarjene datoteke ob sporu (uporabnik 19. 12.) | partyslo | `claude/hitrejse-zdruzevanje` | #1788 | osnutek, povezani testi zeleni 19. 12. |
 | Popravek rdečega `main` 12b5860: `menu-3` puščica › (nočni »Testi«, run 50240477942, 7/10) | biketraveler | `popravek/menu3-puscica-18-12` | #1781 | Ready 18. 12., prvi v oknu Združevanja: čas obrata od prve sličice obrata (CI: prva sličica 2,2 s); povezani 4/4, menu-3 5× 125/125. |
 | Popravek rdečega `main` ed56ee7: `saver.test.mjs` (demo na meniju med nalaganjem proge; krožni JSON v izpisu) | biketraveler | `claude/saver-test-17-12` | #1778 | PR 17. 12.: demo med nalaganjem vozil prometa; saver 6/6, povezani 12/12. |
+| Popravek rdečega `main`: nestabilni `pitsound`, `online` (pursuit beg), `drag` (luči, Testi 50589839128); `saver` že v #1778 | jure.kopac26 | `popravek/rdec-main-12-17` | #1777 | v delu 20. 12.: spojen svež `main` (O-12-1, O-12-9) |
 | Zatik ob zagonu: ozadje glavnega menija (prelet proge) zmrzne ~1,7 s po prikazu menija (prijava uporabnika 16. 12., telefon) | biketraveler | `ccr/zatik-ob-zagonu-1612` | #1773 | veja potisnjena 16. 12. (P847): vzrok predgradnja garaže, najdaljša sličica 5654 → 233 ms; PR #1773 (osnutek) odprt na prošnjo uporabnika. |
 | Popravek rdečega `main` bae430a: `perf.test.mjs` v hitrem krogu čez vse proge (~44 min) preseže 45 min dela 1/8 | biketraveler | `popravek/perf-hitri-krog` | #1767 | v delu 15. 12.; hitri krog: perf samo 2 najtežji (perf.json) + Jezero + spremenjene proge; lokalno 4 testi OK, perf 1 min |
 | Popravek rdečega `main`: zemljevid Atlas na telefonu (`atlas-telefon`, P806) | biketraveler | `popravek/atlas-telefon` | #1770 | v delu 15. 12.: tla brez šuma na piko, brez MSAA ob grobem kazalcu; lokalno razmerje 0,38 (prej 0,56), meja testa nespremenjena. |
+| Reli avti ZLATICA 90 (prej DIHUR 90), SKOBEC 98, MRMOT 02 (prej SVIZEC 02) na `main` (odločitev uporabnika 14. 12.; SKOBEC in SVIZEC tudi v #1551) | biketraveler | `reli-avti/kragulj` | #1763 | v delu 14. 12., testi zeleni Prevzem biketraveler 15. 12. |
 | Meni kamere (PR #1643): spoj z `main` | biketraveler | `meni/kamere-cd-2` | #1643 | v delu 11. 12. (prej croatiadata) |
 | Kamera pred štartom: brez uvoda tri oranžne lučke, kamera za avtom od daleč do običajne ob zeleni (uporabnik, 13. 12.) | jure.kopac26 | `claude/kamera-start-13-12` | #1747 | prevzem 14. 12., spori razrešeni |
 | Popravek rdečega `main` e2fa8a5: `testne-proge.test.js` (#1746 je spremenil zamrznjeni `greatalpine.test.js`); promet vozila ne na proge `test: true` | partyslo | `claude/popravek-main-greatalpine-12-13` | #1748 | v delu 13. 12. |
@@ -31,6 +38,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Menijski test razdeljen na tri dele (`menu`, `menu-2`, `menu-3`) | biketraveler | `test/menu-razdelitev` | #1613 | v delu 11. 12. (spoj z main) |
 | Sakhir, Bahrajn: dodelava po merilu (P1006; prelet pred startom odstranjen, 2.0) | biketraveler | `dodelava/sakhir-merilo` | #1725 | od 9. 12. |
 | Atlas s pokali na stopnjah (O-28-2), do 15. 12. | biketraveler | `kariera/atlas-izvedba` | #1572 | P905 9. 12.: korak 1 (svet po #1554, pragovi 9/20/33/46, prvenstva 5/6/7) v pregledu. Odprto: križišče krog ali T (vprašanje na #1625). |
+| Los Caracoles, Čile: dodelava (zvok odmeva po kraju `caEcho`, svet, razlaga) | biketraveler | `dodelava/caracoles` | #1648 | v delu 18. 12.: spoj svežega `main`, popravki rdečih testov; prevzel od partyslo 11. 12. |
 | Chamarel, Mavricij: dan dirke (P992) | biketraveler | `dodelava/chamarel-dan-dirke` | #1714 | v delu 9. 12. |
 | Koror: dan dirke (UKAZ 15.55, `js/world-koror-dan.js`) | jure.kopac26 | `podaljsava/koror` | #1687 | v delu 9. 12. |
 | Dodelava Bathurst (P935): 6 zanimivosti OSM z vrsticami (16 skupaj); daljni razgled opuščen, ni viden iz kamere | biketraveler | `dodelava/bathurst-p935` | #1700 | v pregledu 9. 12. |
@@ -282,8 +290,14 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 | 10.27 | #1509 | Mokra cesta B (`grafika/mokra-cesta`) | biketraveler | Ready 9. 12.; ni med prvima dvema, ostane po vrsti v paketu Združevanja do Matejevega »ok«. `cesta.test.mjs` potrdi CI. |
 | 10.27 | #1619 | Zbirna obcestje: #1535 in #1536 (obcestje B, brez podatkov v OSM), samo docs (`zbirna/obcestje`) | biketraveler | odprt, ni osnutek; `stamp --check` OK, `test:related` 10/10; prvotna PR (zaprta) vrstic nimata več. |
 | 10.28 | #1692 | Dodelava: Envalira, Andora (`dodelava/envalira-0912`) | jure.kopac26 | odprt, ni osnutek; `envalira.test.js` 12/12, `menu.test` 322/322, `stamp --check` OK. |
+| 10.27 | #1618 | Zbirka: zelene dodelave biketraveler 8. 12. (#1260 Koror, #1254 Porto Moniz, #1541 test:related, `js/avti-realizem.js` iz #1591 »Avti za dirko A«; `zbirna/dodelave-bt-8-12`) | biketraveler | svež `main` spojen 9. 12., golden iz `main` (osveži `golden.yml`); »Ready for review« ob mestu med prvima dvema. |
 | 10.28 | #1569 | Dodelava: Sosnová, Češka (komentator `comm.introOne`, dež `rainP: 0.35`; `komentator/sosnova`) | biketraveler | Ready for review; merge `main` brez sporov, `stamp --check` OK. |
 | 10.27 | #1617 | Dodelava: Mombasa, Kenija (`mombasa-dodelava`): ulična fronta starega dela, svetilnik Ras Serani, imena po OSM. | biketraveler | Ready for review 9. 12.; prenesen popravek križišč iz #1339 (zaprt), golden po združitvi v Actions. |
 | 13. 12. | #1750 | Popravek rdečega `main` 38626f2: `memory3` poslušalci rastejo, `app` »no reload« (`claude/rdec-main-13-12`, O-12-1) | jure.kopac26 | osnutek; prvi v oknu 23.30, za njim #1643. |
+| 21. 12. | #1783 #1779 #1683 #1503 #1501 | Osvežitev PR s spori, lihi, skupina A (tabla #382, točka 3) | partyslo | seja teče. |
+| 21. 12. | #1319 #1191 #1095 #1061 #685 | Osvežitev PR s spori, lihi, skupina B (točka 3) | partyslo | seja teče. |
+| 21. 12. | — | Zapiranje zastarelih PR po h-03/h-04/h-09 (točka 4) | partyslo | seja teče; veje ostanejo. |
+| 21. 12. | #1596 | Lokalni pregled pred golden (točka 6); #1254, #1330, #1422, #1622 pregledani prej isti dan | partyslo | seja teče. |
+| 21. 12. | #1833 | Lokalni pregled Ready PR iz `realizem-popravek/koror` (točka 7) | partyslo | seja teče; poročilo v #1625. |
 
 Zgodovina (vrstni red 4. in 7. 11., premiki 10. 11., stari prevzemi, odprti PR drugih računov): `docs/arhiv/vrsta-zgodovina.md`.
