@@ -71,7 +71,7 @@ try {
   }), [H.flags || [], pk]);
   const sum = {
     datoteka: name,
-    glava: { track: H.track, name: H.name, mode: H.mode, wx: H.wx, ver: H.ver, verTu: here, dev: H.dev, devIme: H.devIme, date: new Date(H.date).toISOString(), n: H.n, laps: H.laps, tt: !!H.tt,
+    glava: { track: H.track, name: H.name, mode: H.mode, wx: H.wx, ver: H.ver, verTu: here, dev: H.dev, devIme: H.devIme, zvok: H.zvok || '', date: new Date(H.date).toISOString(), n: H.n, laps: H.laps, tt: !!H.tt,
       vzorci: head.nf, t0: +head.t0.toFixed(3), t1: +head.t1.toFixed(3), avti: H.cars.map((c, j) => ({ k: j, ime: ime(j), name: c.name, model: c.m, grid: c.grid })) },
     zastavice: info.flags.map(f => ({ n: f.n, t: +f.t.toFixed(3), lap: f.lap, s: f.s })),
     samodejne: info.auto.map(f => ({ kind: f.kind, t: +f.t.toFixed(3), avto: ime(f.k), opis: f.opis, lap: f.lap, s: f.s })),
@@ -127,6 +127,7 @@ try {
   const G = sum.glava, txt = [
     `${name}: ${G.name} (${G.track}) · ${G.mode} · ${G.wx} · ${G.n} avtov · ${clock(G.t0)}–${clock(G.t1)} (${G.vzorci} vzorcev)`,
     `naprava ${G.devIme || G.dev} · ${G.date} · različica ${G.ver}` + (G.ver === here ? ' (ista kot tu)' : /^[0-9a-f]{8}$/.test(G.ver) ? ` (tu ${here}; commit: node tools/stamp.js --find ${G.ver})` : ` (tu ${here}; posnetek iz igre brez žigov, npr. lokalne)`),
+    ...(G.zvok ? [`zvok ${G.zvok}`] : []),
     `zastavice med dirko: ${sum.zastavice.length}`, ...sum.zastavice.map(f => `  ⚑${f.n} ${clock(f.t)} K${f.lap} s=${f.s}m`),
     `samodejne zastavice: ${sum.samodejne.length}`, ...sum.samodejne.map(f => `  ${clock(f.t)} K${f.lap} s=${f.s}m ${f.kind} ${f.avto} »${f.opis}«`),
     `padci čez rob: ${sum.padci.length}`, ...sum.padci.map(f => `  ${clock(f.t0)}–${clock(f.t1)} K${f.lap} s=${f.s}m padec ${f.avto} »pada ${(f.t1 - f.t0).toFixed(1).replace('.', ',')} s, trdih udarcev: ${f.udarci}«`),
