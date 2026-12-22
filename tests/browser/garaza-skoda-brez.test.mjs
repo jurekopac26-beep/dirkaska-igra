@@ -68,6 +68,7 @@ try {
   const ok = await page.waitForFunction(() => { const k = JSON.parse(localStorage.getItem('tdgp-career') || '{}').skoda, s = k && k.pico; return document.getElementById('g-popravi').hidden && (!s || !(s.dmg > 0.005)); }, null, { timeout: 90000 }).then(() => true, () => false);
   const z = await st();
   T.check('Popravi: the damage gone, kept so, the career still off', ok && z.on === false, JSON.stringify({ sk: z.sk, on: z.on }));
+  await page.waitForFunction(() => GarazaOsnova.prazen(__garage.G.cur.spec.skoda), null, { timeout: 150000 }).catch(() => {});   // (the car itself at the service's end, its animation over)
   const cel = await page.evaluate(() => { const c = __garage.G.cur; return { st: GarazaOsnova.stanje(c.spec.skoda), luc: Array.from(c.v.lightBroken || []), okna: Array.from(c.v.winBroken || []) }; });
   T.check('Popravi: the car whole again (lamps, glass; the state for a car\'s file: cel)', cel.st.cel === true && !cel.st.deli.length && !cel.luc.some(Boolean) && !cel.okna.some(Boolean), JSON.stringify(cel).slice(0, 300));
   T.check('no page errors', errors.length === 0, errors.slice(0, 5).join(' | '));
