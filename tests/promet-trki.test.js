@@ -130,6 +130,22 @@ for (const real of [0, 1]) {
   check('placed on the road again (the endless drive): whole, its Car given up', had && !v.car && !tf.pmCars.includes(v) && !v.dmg && !v.wreck);
 }
 
+// one too heavy to be knocked off its lane (the semi, 32 t) that lost a part: its driver brakes to a stop, stands a while and drives on; one
+// only brushed drives on at once
+{
+  const r = race(TRACK), tf = r.tf, G = C.PM.GEN[5], v = tf.veh.find(o => o.kind === 2 && !o.off) || tf.veh.find(o => o.kind === 1);
+  const run = (kmh) => {
+    tf._whole(v); v.st = 0; v.pm = null; v.kind = 2; v.p = 5; v.len = G.len; v.wid = G.wid; v.mass = G.mass; v.v = 10; v.stopT = 0; v.stopS = -1;
+    for (const o of tf.veh) if (o !== v) o.off = true;
+    const l = G.len / 2; tf._dent(v, kmh * KMH, v.x + Math.cos(v.h) * l, v.z + Math.sin(v.h) * l, 1300);
+    let t = 0, s0 = v.s, stop = -1, go = -1, far = 0, st = v.st;
+    for (; t < 14; t += 1 / 60) { tf._drive(v, 1 / 60); st = Math.max(st, v.st); if (stop < 0 && v.v < 0.1) { stop = t; far = Math.abs(v.s - s0); } else if (stop >= 0 && go < 0 && v.v > 0.5) go = t; }
+    return { stop, go, far, st };
+  };
+  const a = run(110), b = run(60);
+  check('a semi that lost its bumper brakes to a stop, stands and drives on; only brushed it drives on', a.st === 0 && a.stop > 1 && a.stop < 4 && a.go - a.stop > 5 && a.go - a.stop < 9 && b.stop < 0, `stopped in ${f2(a.stop)} s and ${f2(a.far)} m, stood ${f2(a.go - a.stop)} s; brushed: ${b.stop < 0 ? 'no stop' : 'stopped'}`);
+}
+
 // the same seed, the same damage
 {
   const one = () => { const k = knock(isCar, 'front', 50 * KMH, 30 * KMH, 0); return JSON.stringify([k.dmg, k.v.dz, k.own]); };

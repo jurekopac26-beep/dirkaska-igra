@@ -48,10 +48,24 @@ try {
     for (let i = 0; i < 14; i++) Render.frame(1 / 60, 1, P, 'chase', {});
     const V = L.filter(v => v.car).map(v => Render.viewOf(v.car)).filter(Boolean);
     return { n: L.length, hurt: L.filter(v => v.dmg > 0.1 && v.dz[0] > v.dz[1]).length, pieces: D.length - d0, V: V.length, numbers: V.filter(w => w.dec && w.dec.visible).length }; });
-  const c = await st(), l1 = await links();
+  const c = await st();
   if (shots) await page.screenshot({ path: shots + '/promet-mnozica.png' });
+  // a van, a bus and a semi (no models of their own) hit head-on at 100 km/h of closing speed: their shells' faces stove in, the parts that
+  // came off not drawn on them any more (aDim's mask) but lying on the road; the same meshes as before (the twelve whole again first: they
+  // hold all the places for a full Car, PM.FULL)
+  const big = await page.evaluate(() => { const g = window.__game, tf = g.race.tf, P = g.race.player, T = g.race.track, s0 = P.q.i * T.ds, D = g.race.debris, mask = (o) => o.lost.filter(x => x > 0).length;
+    const L = [1, 2, 5].map(p => tf.veh.find(v => !v.off && !v.dmg && !v.pm && (v.p || 0) === p && v.kind === (p === 5 ? 2 : p))).filter(Boolean); let a = 12;
+    for (const v of tf.pmCars.slice()) tf._whole(v);
+    for (const v of L) { v.s = (s0 + a + v.len / 2 + T.len) % T.len; v.v = 0; tf._pose(v, 0); a += v.len + 3; }
+    const show = () => { for (let i = 0; i < 4; i++) Render.frame(1 / 60, 1, P, 'chase', {}); return Render.roadInfo().sh; };
+    const A = show(); for (const v of L) { tf._dent(v, 100 / 3.6, v.x + Math.cos(v.h) * v.len / 2, v.z + Math.sin(v.h) * v.len / 2, 1300); if (v.car) tf._pmSync(v); }
+    const B = show(), k = ['van', 'bus', 'truck'];
+    return { kinds: L.map(v => v.p), parts: k.map(n => B[n].parts), drawn: k.map(n => B[n].n), before: k.map(n => mask(A[n])), lost: k.map(n => mask(B[n])), deep: k.map(n => +B[n].deep.toFixed(2)), off: L.map(v => v.car ? Object.values(v.car.lost).filter(Boolean).length : 0), pieces: D.filter(d => L.some(v => d.car === 500 + v.id)).length }; });
+  const l1 = await links();
+  if (shots) await page.screenshot({ path: shots + '/promet-veliki.png' });
   T.check('twelve hit at once: all of them damaged at the front, pieces on the road', many.n === 12 && many.hurt === 12 && many.pieces > 0, JSON.stringify(many));
   T.check('the nearest of them full views, at most four, the others crushed shells, their pieces drawn too', c.views >= 1 && c.views <= 4 && c.crush >= many.n - c.views && c.bits > 0, JSON.stringify(c));
+  T.check('a van, a bus and a semi head-on: crushed shells without the parts that came off, those on the road', big.kinds.length === 3 && big.parts.every(n => n > 5) && big.lost.every((n, i) => n > big.before[i]) && big.deep.every(x => x > 0.1) && big.off.every(n => n >= 3) && big.pieces >= 9, JSON.stringify(big));
   T.check('no start number on a vehicle of the traffic', many.V >= 1 && many.numbers === 0, JSON.stringify(many));
   T.check('no shader compiled at a hit (the picture would stop for it)', l1 === l0, l0 + ' → ' + l1);
   T.check('no errors', errors.length === 0, errors.join(' | '));
