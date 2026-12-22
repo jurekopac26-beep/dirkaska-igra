@@ -79,6 +79,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Kotor, Črna gora: dan dirke (Pregled 16.25, #1627) | biketraveler | `dodelava/kotor-dan-dirke` | #1713 | v delu 9. 12. |
 | Izoard, Francija: dodelava z dnem dirke (`js/world-izoard-dan.js`) | partyslo | `dodelava/izoard` | #1248 | v delu 18. 12.: spojen `main`, proračun telefona. Živa pot je #1248 (#1323 ima starejši Izoard). |
 | Podvozje KOLIBRIJA (`kolibri`) za pogled od spodaj v garaži: dno, prečni motor z menjalnikom in polosema, izpuh, rezervoar, zadnja prema; del `body` notranjega bloka v `js/cars/kolibri.js` | jure.kopac26 | `podvozje/kolibri` | #2044 | osnutek 22. 12.: dno narejeno (51 trikotnikov), lupina enaka, notranji blok 1394/1400 (Visoki 1750/1750). Čaka #1966 (pogled od spodaj) in pregled lastnika. |
+| GAD 7L: podrobna notranjost (raven Kolibrija, odprt kokpit; samo `js/cars/gad.js`); na `main` za #1885 | jure.kopac26 | `notranjost/gad` | #1897 | Ready 22. 12.: notranjost narejena, svež `main` z #1885 vlit, povezani testi; čaka CI in Združevanje |
 
 ## Različica 1.0 (odločitev uporabnika 7. 11. 2026)
 - Nova mapa, misije in vse zraven: **različica 2.0**, pred izidom gumb NEUPORABNO (9. 11.).
