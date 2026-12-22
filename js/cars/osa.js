@@ -49,7 +49,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     // standard regions split it into the parts (bumpers, bonnet, tailgate with its glass, fenders, quarters, doors with their glass), the
     // details on top (KIT API v1, render.js). Seen from the chase camera: the black roof and spoiler, the wide arches, the light strip
     look: {
-      budget: { inner: 1400 },   // (its cabin: the dashboard with its dials, the wheel, the buckets, the doors' cards: the inner block over a car's 800; drawn only once a door opens, a pane breaks or a part is off)
+      budget: { inner: 2100 },   // (its cabin: the dashboard with its dials, the wheel, the buckets, the doors' cards; its engine bay: the turbo four with all around it: the inner block over a car's 800; drawn only once a door opens, a pane breaks or a part is off)
       body: { len: 4.13, wid: 1.84, roofY: 1.44,
         door: [0.765, -0.705],                                         // (the long door of a three-door: from the front arch to the B-pillar)
         lamps: [[2.072, 0.555, 0.5], [-2.075, 0.84, 0.56]],          // (the glow: the head lamps, the tail lamps on the corners, not the strip)
@@ -196,7 +196,78 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             K.box(0.12, 0.68, z - sd * 0.03, 0.12, 0.012, 0.04, 0, BLK, PL3, true, oo);
             K.rect(0.42, 0.83, z - sd * 0.003, 0.1, 0.03, [0.45, 0.46, 0.5], Object.assign({ dir }, oo));
             K.rect(0.5, 0.53, z - sd * 0.003, 0.16, 0.12, [0.05, 0.05, 0.055], Object.assign({ dir }, oo)); } }
-        K.engine(1.565, 0.38, 0, { l: 0.5, w: 0.66, h: 0.48 });
+        // ---- under the bonnet (the inner block: seen once the bonnet opens or is off): its own engine on the level of the Kolibri's bay:
+        // a transverse turbo four ahead of the front axle, its gearbox on the left and the angle drive for the rear wheels behind it;
+        // the exhaust side and the turbo forward (to the radiator), the intake at the bulkhead; the battery over the gearbox, the air box ahead of it
+        { const IN = { inner: true, part: 'body' }, AL = [0.62, 0.63, 0.66], AL2 = [0.5, 0.51, 0.54], HO = [0.1, 0.1, 0.11], BK = [0.17, 0.17, 0.18], BK2 = [0.24, 0.24, 0.26],
+            EX = [0.44, 0.32, 0.24], TK = [0.86, 0.86, 0.8], RD = [0.7, 0.12, 0.1], YL = [0.9, 0.74, 0.1];
+          const box = (x, y, z, bx, by, bz, c, ct) => K.box(x, y, z, bx, by, bz, 0, c, ct || c, true, IN);
+          const cyl = (a, b, r, c, n, r2) => K.cyl(a, b, r, c, Object.assign({ n: n || 6, r2 }, IN)), bar = (a, b, r, c, n, r2) => K.bar(a, b, r, c, Object.assign({ n: n || 4, r2 }, IN));
+          // the bulkhead, the chassis rails, the strut tops
+          K.rect(1.088, 0.62, 0, 1.24, 0.6, [0.2, 0.2, 0.22], Object.assign({ dir: 'x' }, IN));
+          for (const sd of [-1, 1]) { box(1.6, 0.4, sd * 0.56, 0.7, 0.08, 0.06, K.shade(P, 0.5));
+            cyl([1.175, 0.74, sd * 0.66], [1.175, 0.77, sd * 0.66], 0.06, AL2, 6); }
+          // the engine: the sump, the block, the head, the valve cover with its four coils and their loom, the yellow oil cap (its smoke rises from here)
+          box(1.45, 0.3, 0.03, 0.26, 0.12, 0.3, BK);
+          box(1.45, 0.42, 0.08, 0.3, 0.3, 0.5, AL2);
+          box(1.45, 0.72, 0.08, 0.34, 0.07, 0.5, AL);
+          box(1.45, 0.79, 0.08, 0.3, 0.05, 0.46, BK, BK2);
+          for (const z of [-0.04, 0.06, 0.16, 0.26]) box(1.44, 0.84, z, 0.05, 0.022, 0.05, HO, BK2);
+          bar([1.39, 0.848, -0.08], [1.39, 0.848, 0.28], 0.008, HO, 4);
+          K.engine(1.565, 0.81, -0.11, { l: 0.05, w: 0.07, h: 0.05, col: BK, cover: YL });
+          bar([1.6, 0.6, -0.1], [1.63, 0.82, -0.12], 0.006, YL, 3);
+          // its right end: the timing cover, the crank pulley, the alternator, the belt, the engine mount
+          box(1.45, 0.42, 0.34, 0.28, 0.4, 0.02, BK);
+          cyl([1.45, 0.4, 0.35], [1.45, 0.4, 0.38], 0.07, HO);
+          cyl([1.66, 0.56, 0.2], [1.66, 0.56, 0.33], 0.055, AL);
+          bar([1.45, 0.47, 0.365], [1.66, 0.61, 0.345], 0.008, HO, 3);
+          box(1.45, 0.64, 0.44, 0.12, 0.05, 0.16, AL2);
+          // the exhaust side (forward): the four runners under their heat shield, the turbo (the turbine, the compressor, the wastegate can), the down pipe under the engine
+          for (const z of [-0.07, 0.03, 0.13, 0.23]) bar([1.62, 0.745, z], [1.71, 0.69, 0.11 + (z - 0.08) * 0.3], 0.022, EX, 3);
+          K.rect(1.67, 0.778, 0.08, 0.12, 0.4, AL, Object.assign({ dir: 'y' }, IN)); K.rect(1.731, 0.745, 0.08, 0.4, 0.066, AL, Object.assign({ dir: 'x' }, IN));
+          cyl([1.74, 0.63, 0.08], [1.74, 0.63, 0.16], 0.07, EX, 8);
+          cyl([1.74, 0.63, -0.01], [1.74, 0.63, 0.07], 0.065, AL, 8);
+          cyl([1.8, 0.55, 0.19], [1.8, 0.55, 0.25], 0.03, AL2, 5); bar([1.8, 0.55, 0.19], [1.76, 0.6, 0.15], 0.006, AL, 3);
+          bar([1.76, 0.6, 0.16], [1.74, 0.33, 0.26], 0.036, EX, 5); bar([1.74, 0.33, 0.26], [1.2, 0.3, 0.26], 0.036, EX, 5);
+          cyl([1.6, 0.47, -0.05], [1.67, 0.47, -0.05], 0.04, HO, 5);
+          // the intake side (at the bulkhead): the plenum with its four runners, the throttle on its right end
+          cyl([1.2, 0.74, -0.12], [1.2, 0.74, 0.3], 0.045, BK, 6);
+          for (const z of [-0.07, 0.03, 0.13, 0.23]) bar([1.2, 0.74, z], [1.285, 0.752, z], 0.026, BK2, 3);
+          bar([1.2, 0.74, 0.3], [1.2, 0.74, 0.36], 0.035, AL, 5);
+          // the charge air: the compressor to the intercooler low in the nose, and back along the right rail to the throttle
+          box(1.97, 0.3, 0, 0.05, 0.16, 0.7, AL, AL2);
+          bar([1.78, 0.6, 0.02], [1.95, 0.4, -0.2], 0.03, AL);
+          bar([1.95, 0.42, 0.3], [1.6, 0.52, 0.56], 0.03, AL); bar([1.6, 0.52, 0.56], [1.25, 0.66, 0.5], 0.03, AL); bar([1.25, 0.66, 0.5], [1.2, 0.74, 0.36], 0.03, HO);
+          // the gearbox on the left, the angle drive with the shaft to the rear axle, the two drive shafts
+          cyl([1.45, 0.5, -0.17], [1.45, 0.5, -0.47], 0.15, AL, 8, 0.1);
+          box(1.22, 0.34, -0.08, 0.14, 0.16, 0.3, AL2);
+          bar([1.15, 0.4, -0.08], [1.09, 0.38, -0.04], 0.03, AL2);
+          bar([1.2, 0.4, -0.23], [1.175, 0.38, -0.62], 0.02, HO, 4); bar([1.2, 0.4, 0.07], [1.175, 0.38, 0.62], 0.02, HO, 4);
+          // the battery over the gearbox (its two posts, the red lead), the fuse box behind it
+          box(1.43, 0.66, -0.42, 0.19, 0.18, 0.24, BK, BK2);
+          box(1.43, 0.84, -0.5, 0.03, 0.015, 0.03, RD); box(1.43, 0.84, -0.34, 0.03, 0.015, 0.03, HO);
+          bar([1.43, 0.85, -0.5], [1.3, 0.72, -0.24], 0.008, RD, 3);
+          box(1.22, 0.62, -0.25, 0.14, 0.08, 0.1, BK, BK2);
+          // the air box ahead of it: its snorkel to the nose, the duct with the air meter to the compressor
+          box(1.74, 0.56, -0.42, 0.28, 0.18, 0.26, BK, BK2);
+          K.rect(1.74, 0.69, -0.289, 0.28, 0.012, AL2, Object.assign({ dir: 'z' }, IN));
+          bar([1.88, 0.66, -0.42], [1.99, 0.62, -0.3], 0.035, HO, 5);
+          bar([1.74, 0.69, -0.29], [1.74, 0.63, -0.01], 0.035, HO, 5); bar([1.74, 0.682, -0.25], [1.74, 0.672, -0.2], 0.042, AL2, 5);
+          // the brakes: the servo on the bulkhead before the driver, the master cylinder, the fluid reservoir with its yellow cap
+          cyl([1.09, 0.76, -0.38], [1.16, 0.76, -0.38], 0.1, HO, 8);
+          bar([1.16, 0.76, -0.38], [1.25, 0.76, -0.38], 0.025, AL);
+          box(1.22, 0.785, -0.38, 0.07, 0.055, 0.07, TK, YL);
+          // the bottles: the coolant on the right (its cap), the washer on the left (its blue cap)
+          box(1.76, 0.6, 0.48, 0.16, 0.15, 0.16, TK); cyl([1.76, 0.75, 0.48], [1.76, 0.765, 0.48], 0.03, HO, 5);
+          box(1.2, 0.56, -0.56, 0.14, 0.2, 0.09, TK); cyl([1.2, 0.76, -0.56], [1.2, 0.775, -0.56], 0.025, [0.15, 0.3, 0.7], 5);
+          // the cooling pack: the radiator with its tank and dark fins, the shroud with two fans, the two hoses; the slam panel with the latch, the crash bar
+          box(1.9, 0.32, 0, 0.04, 0.38, 0.72, [0.42, 0.44, 0.47]); box(1.9, 0.7, 0, 0.05, 0.03, 0.74, BK);
+          for (const dz of [-0.24, 0, 0.24]) K.rect(1.921, 0.51, dz, 0.2, 0.34, [0.25, 0.26, 0.28], Object.assign({ dir: 'x' }, IN));
+          K.rect(1.878, 0.51, 0, 0.7, 0.36, BK, Object.assign({ dir: '-x' }, IN));
+          for (const z of [-0.17, 0.17]) { K.discX(1.875, 0.51, z, 0.15, 8, HO, -1, IN); K.discX(1.873, 0.51, z, 0.04, 4, AL2, -1, IN); }
+          bar([1.88, 0.7, 0.24], [1.62, 0.76, 0.3], 0.025, HO); bar([1.88, 0.36, -0.25], [1.6, 0.44, -0.1], 0.025, HO);
+          box(1.95, 0.7, 0, 0.06, 0.02, 1.0, K.shade(P, 0.62)); box(1.95, 0.72, 0, 0.04, 0.02, 0.06, HO);
+          box(2.0, 0.48, 0, 0.05, 0.08, 1.0, AL2); }
       },
     },
   });

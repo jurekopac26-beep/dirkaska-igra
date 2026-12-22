@@ -35,7 +35,7 @@ Videz (vprašanje `novi-avti-videz`): LOS V8 kot **karavan** (priporočeno, dolg
 
 ## Model za kamero za avtom
 Kamera za avtom je visoko in daleč (vozilo je na zaslonu majhno), zato štejejo obris, streha, zadek, luči in kolesa, ne drobni detajli. Proračun KIT: avto 1400 / 800 trikotnikov (zunanja lupina / notranji del), kolesa po obstoječih pravilih; notranjost samo preprost sedež in voznik.
-- **OSA R**: kratek zadek, velik strešni spojler, široki blatniki, pas luči čez ves zadek, dva izpuha na straneh.
+- **OSA R**: kratek zadek, velik strešni spojler, široki blatniki, pas luči čez ves zadek, dva izpuha na straneh. Motorni prostor (22. 12., notranji blok, `look.budget.inner` 2100; brez `look.hi`, zato brez Visokega): prečni turbo štirivaljnik pred sprednjo osjo (korito, blok, glava, pokrov ventilov s štirimi tuljavami, rumen pokrovček olja), izpušna stran s turbom spredaj, sesalni zbiralnik ob požarni steni, hladilnik polnilnega zraka v nosu s cevmi, menjalnik levo s kotnim gonilom in gredmi, akumulator nad menjalnikom, ohišje filtra pred njim, zavorni servo s posodico, posodi hladilne tekočine in pralne tekočine, hladilnik z ventilatorjema in cevema, nosilca, prečnik.
 - **LOS V8**: dolga streha s strešnimi nosilci (karavan) ali kratek zadek z robom (limuzina), širok difuzor, štirje izpuhi.
 - **NOSOROG E**: keson s tovorom in rezervnim kolesom (pickup) ali visoka streha s košaro (SUV); vrstica luči na strehi, velika kolesa, visoko podvozje, pas luči spredaj in zadaj.
 - **ŠAKAL D**: širok paket blatnikov, veliko zadnje krilo, nizek prednji odbijač, nalepke s številko; dim gum je že v igri.
