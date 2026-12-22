@@ -5132,7 +5132,7 @@ const Core = (function () {
       if (o === c || o === thr || o.pitG || o.inPit) continue;
       let d = o.dist - c.dist; if (Lw && (d > Lw / 2 || d < -Lw / 2)) d -= Lw * Math.round(d / Lw);   // (a circuit: a car laps apart where it is on the track, J14 in docs/pregled-jedra.md)
       if (X) d = tlGap(c, o, d); if (d < -(c.m.len + o.m.len) * 0.5 - 1 || d > gt + (thr.m.len + o.m.len) * 0.5) continue;
-      if (d > 22.5 + X && d > aifOf(race).look * (Math.max(0, c.vl) - Math.max(0, o.vl))) continue;   // (AIF: the car ahead seen from far: in that lane only a car c closes on as fast counts, not one driving away)
+      if (g > 22 && d > 22.5 + X && d > aifOf(race).look * (Math.max(0, c.vl) - Math.max(0, o.vl))) continue;   // (AIF: only with the car ahead seen from far (over 22 m): in that lane only a car c closes on as fast counts, not one driving away; nearer, every car up to beside it, as before AIF)
       if (Math.abs((X ? tlD(o, w) : o.q.d) - w) < (c.m.wid + o.m.wid) * 0.5 + 0.4) return true;
     }
     return false;
