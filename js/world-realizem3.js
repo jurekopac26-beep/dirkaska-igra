@@ -14,9 +14,11 @@
   const wrap = (id, fn) => {
     const base = World.ext[id]; if (!base) return;
     World.ext[id] = function (scene, tex, opts, api) {
-      const out = base.call(this, scene, tex, opts, api);
-      if (trackId(api) === id) try { fn(out, (api && api.T) || World.api.T); } catch (e) { console.error('realizem3 (' + id + '):', e); }
-      return out;
+      const on = trackId(api) === id;
+      return World.api.extThen(base.call(this, scene, tex, opts, api), (out) => {   // (a world built over several frames: what follows waits for it)
+        if (on) try { fn(out, (api && api.T) || World.api.T); } catch (e) { console.error('realizem3 (' + id + '):', e); }
+        return out;
+      });
     };
   };
 

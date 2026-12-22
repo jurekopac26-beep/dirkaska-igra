@@ -41,7 +41,7 @@ try {
   putIn('js/game.js', 'EN_NAME', "spa: 'Spa', livorno: 'Livorno'");   // (Spa's as it is in its file; Livorno's new)
   putIn('js/world.js', 'GRASS_NAT', 'spa: 0.85');
   edit('js/world.js', '    for (const k in KEEP)', "    if (THEME !== 'livorno') API.LV = null;                          // (and Livorno's)\n    for (const k in KEEP)");
-  edit('js/world-rbring.js', '  function buildRbring(', "  function cpTest() { return T.len; }   // (a part of Crystal Palace's, added the old way)\n  function buildRbring(");
+  edit('js/world-rbring.js', '  function* buildRbring(', "  function cpTest() { return T.len; }   // (a part of Crystal Palace's, added the old way)\n  function* buildRbring(");
   let r = run(tmp);
   check('the old way brought back: the tool takes it (exit 0)', r.status === 0, said(r));
   check("EN_NAME: Spa's (the same as in its file) and Livorno's gone from js/game.js, the rest of it as it was", lineOf('js/game.js', /const EN_NAME = \{/) === en0, lineOf('js/game.js', /const EN_NAME = \{/).slice(0, 200));
@@ -84,13 +84,13 @@ try {
   lk = lineOf('js/tracks/spa.js', LK);
   check("--seznam=spa: Spa's split from the list, the rest of its look as it was; a second run changes nothing", r.status === 0 && lk.includes('fog: 0x123456') && lk.includes(', split: [[0.9, 1.0, 1.1], [1.1, 1.0, 0.9]] },') && run(tmp, '--check').status === 0, said(r) || lk);
   // a part of Crystal Palace's changed the old way (in js/world-rbring.js, as a branch from before the split brings it): only with a choice
-  edit('js/world-rbring.js', '  function buildRbring(', "  function cpTest() { return T.len + 1; }   // (a part of Crystal Palace's, changed the old way)\n  function buildRbring(");
+  edit('js/world-rbring.js', '  function* buildRbring(', "  function cpTest() { return T.len + 1; }   // (a part of Crystal Palace's, changed the old way)\n  function* buildRbring(");
   r = run(tmp);
   check("Crystal Palace's part changed the old way: no choice, no change (exit 2)", r.status === 2 && said(r).includes('world-cpalace.js cpTest') && rd('js/world-rbring.js').includes('T.len + 1') && !rd('js/world-cpalace.js').includes('T.len + 1'), said(r));
   r = run(tmp, '--seznam=cpalace');
   check('--seznam=cpalace: the changed part in js/world-cpalace.js, gone from js/world-rbring.js', r.status === 0 && rd('js/world-cpalace.js').includes('{ return T.len + 1; }') && !rd('js/world-cpalace.js').includes('{ return T.len; }') && !rd('js/world-rbring.js').includes('cpTest'), said(r));
   // what the shared builder reads of a part, and what it exported of it the old way: exported by the part, taken from API by the builder
-  edit('js/world-rbring.js', '  function buildRbring(', '  function rbKart() { return rioKartGeo(); }   // (the builder reads a part of Rio\'s it did not)\n  function buildRbring(');
+  edit('js/world-rbring.js', '  function* buildRbring(', '  function rbKart() { return rioKartGeo(); }   // (the builder reads a part of Rio\'s it did not)\n  function* buildRbring(');
   edit('js/world-rbring.js', '  Object.assign(API, { ', '  Object.assign(API, { rioGround, ');
   r = run(tmp);
   const rioEx = lineOf('js/world-rio.js', /^  Object\.assign\(API, \{/), rbTake = lineOf('js/world-rbring.js', /^  const \{ .*\} = API;.*razdeli-proge/);
@@ -98,14 +98,14 @@ try {
     r.status === 0 && /\brioGround\b.*\brioKartGeo\b/.test(rioEx) && /\brioKartGeo\b/.test(rbTake) && !/\brioGround\b/.test(lineOf('js/world-rbring.js', /^  Object\.assign\(API, \{/)) && run(tmp, '--check').status === 0, said(r) || rioEx);
   // a let of a part read by the shared builder: World.api would hold its value at the load only, so not exported (exit 2, no change)
   const rb1 = rd('js/world-rbring.js');
-  edit('js/world-rbring.js', '  function buildRbring(', '  function rbW() { return RIO_W; }\n  function buildRbring(');
+  edit('js/world-rbring.js', '  function* buildRbring(', '  function rbW() { return RIO_W; }\n  function* buildRbring(');
   r = run(tmp);
   check("js/world-rbring.js reads RIO_W, a let of js/world-rio.js: an error (exit 2), no change", r.status === 2 && said(r).includes('RIO_W') && !lineOf('js/world-rio.js', /^  Object\.assign\(API, \{/).includes('RIO_W'), said(r));
   wr('js/world-rbring.js', rb1);
   // parts of Rio's the old way: a destructured const, a spread and a ternary of helpers it did not take from API yet; a statement of the part
   // file's own kept when the tool makes the file again
   edit('js/world-rio.js', '  API.rbLook = ', '  if (!API.rioSeen) API.rioSeen = 1;   // (a statement of its own)\n  API.rbLook = ');
-  edit('js/world-rbring.js', '  function buildRbring(', '  const [RIO_Q1, RIO_Q2] = [1, 2];   // (destructured)\n  function rioQ(k) { return [...atS(RIO_Q1, 0), k ? vary: wrapS, RIO_Q2]; }\n  function buildRbring(');
+  edit('js/world-rbring.js', '  function* buildRbring(', '  const [RIO_Q1, RIO_Q2] = [1, 2];   // (destructured)\n  function rioQ(k) { return [...atS(RIO_Q1, 0), k ? vary: wrapS, RIO_Q2]; }\n  function* buildRbring(');
   r = run(tmp);
   const rio = rd('js/world-rio.js'), take = lineOf('js/world-rio.js', /^  const \{ .*\} = API;/);
   check("the destructured const and the function in js/world-rio.js, gone from js/world-rbring.js; atS (in a spread), vary and wrapS taken from API; its own statement kept",

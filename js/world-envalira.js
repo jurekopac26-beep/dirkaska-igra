@@ -223,12 +223,11 @@
       } },
   });
   World.keep('NR', 'envalira');   // (its grids kept between its builds; World.build frees the others')
-  World.ext.envalira = (scene, tex, opts) => {
-    const out = World.ext.rbring(scene, tex, opts);   // (the shared builder: js/world-rbring.js)
+  World.ext.envalira = (scene, tex, opts) => API.extThen(World.ext.rbring(scene, tex, opts), (out) => {   // (the shared builder: js/world-rbring.js, a generator)
     if (out) {
       out.forceSeason = 'winter';   // (snow all year: js/render.js seasonWorld)
       if (out.asphaltMat && out.asphaltMat.color) out.asphaltMat.color.setRGB(ICE[0], ICE[1], ICE[2]);
     }
     return out;
-  };
+  });
 })();

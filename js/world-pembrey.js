@@ -186,5 +186,5 @@
     out.root.traverse((m) => { if (m.isMesh && !m.isInstancedMesh && m.name === 'rob' && m.userData.rob && m.visible && m.matrix.equals(I) && m.parent.matrix.equals(I) && m.parent.parent === out.root) { if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere(); L.push(m); } });
     if (L.length && out.root.matrix.equals(I)) out.cullFog = L;
   };
-  World.ext.pembrey = (scene, tex, opts) => { const out = World.ext.rbring(scene, tex, opts); try { peMerge(out.root, 128); peFog(out); } catch (e) { console.error('pembrey merge:', e); } return out; };   // (the shared builder: js/world-rbring.js)
+  World.ext.pembrey = (scene, tex, opts) => API.extThen(World.ext.rbring(scene, tex, opts), (out) => { try { peMerge(out.root, 128); peFog(out); } catch (e) { console.error('pembrey merge:', e); } return out; });   // (the shared builder: js/world-rbring.js, a generator)
 })();
