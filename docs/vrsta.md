@@ -8,6 +8,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
 | Notranjost PREDSEDNIKA na ravni KOLIBRIJA (prevzeto iz vrste biketraveler, tabla #382); samo `js/cars/predsednik.js` | jure.kopac26 | `notranjost/predsednik` | osnutek | 22. 12.: notranjost narejena, polje strehe enako kot prej, povezani testi; čaka na pregled in Združevanje. |
+| PREDSEDNIK: podvozje za pogled od spodaj v garaži (samo `js/cars/predsednik.js`; po #1938) | jure.kopac26 | `podvozje/predsednik` | sledi | v delu 22. 12.: dno narejeno (Normalni +487, Visoki +653 trikotnikov zunaj), povezani testi tečejo |
 | Popravek rdečega `main`: kit.test.js (medved), odsevnika iz `avti-realizem.js` (#1618) v četrtinah | biketraveler | `popravek-main-kit-medved` | #1795 | Ready 21. 12.: odsevnika na `bumperR`, kit in povezani zeleni |
 | Popravek `main`: zvok v dirki (telefon Android: brez zvoka na vseh progah, v garaži zvok dela; Koordinacija 20. 12.) | biketraveler | `popravek/zvok-main` | #1793 | osnutek 20. 12.: samozagon konteksta med dirko + utrditev odklepa; povezani 12/12, sound, zvok-dirka, menu-zvok zeleni |
 | Ngorongoro: optimizacija ngFar, prelet proge | biketraveler | `dodelava/ngorongoro` | #1245 | v delu 15. 12. (biketraveler): spoj svežega `main`, rdeči testi, nato Ready |
