@@ -490,12 +490,17 @@ const Napake = (function () {
   const cas = (t) => { const u = Math.max(0, Math.round(t * 1000)); return Math.floor(u / 60000) + ':' + p2(Math.floor(u / 1000) % 60) + '.' + String(u % 1000).padStart(3, '0'); };   // (1:23.456, as the game's clock)
   // everything the report says: the moments, the race's flags not marked (where the player was), the race, the device, the text's lines
   const ena = (t) => String(t).replace(/\s*\n\s*/g, ' / ');   // (a note in one line of the text: its lines joined by " / ")
+  // the race's sound, only where it was not simply heard (Sfx.health): turned off in the settings, or built anew and why (a phone without sound)
+  function zvok() {
+    let h = null; try { h = Sfx.health(); } catch (_) { }
+    return !h || h.state === 'none' ? '' : !h.on ? ' zvok=izklopljen' : h.rebuilt || h.why ? ' zvok=' + h.state + '/' + h.why + '/obnovljen:' + h.rebuilt : '';
+  }
   function porocilo() {
     if (!Z.meta && G) { Z.meta = G.meta(); Z.map = G.map(); }
     const items = Z.items, meta = Z.meta || {}, d0 = Z.d0 || new Date();
     const done = pokrite(), zast = G ? G.flags().map((f, j) => ({ t: f.t, n: j + 1 })).filter(f => !done.has(f.n - 1)).map(f => Object.assign(f, G.where(f.t) || {})) : [];
     const w = items.length ? items[0].w : window.innerWidth, h = items.length ? items[0].h : window.innerHeight;
-    const glava = 'RRA-NAPAKE v=' + (meta.ver || '?') + ' proga=' + (meta.track || '?') + ' način=' + (meta.mode || '?') + '/' + (meta.wx || '?') + ' naprava=' + (meta.dev || devKoda()) + ' ' + w + 'x' + h + (meta.file ? ' posnetek=' + meta.file.replace(/\s+/g, '_') : '');   // (an opened file: the device it was driven on)
+    const glava = 'RRA-NAPAKE v=' + (meta.ver || '?') + ' proga=' + (meta.track || '?') + ' način=' + (meta.mode || '?') + '/' + (meta.wx || '?') + ' naprava=' + (meta.dev || devKoda()) + ' ' + w + 'x' + h + (meta.file ? ' posnetek=' + meta.file.replace(/\s+/g, '_') : zvok());   // (an opened file: the device it was driven on)
     const vrstice = items.map(it => {
       const pre = '#' + it.n + ' ' + clock(it.t, 3) + ' K' + it.lap + ' s=' + it.s + 'm', car = it.car && it.car !== 'ti' ? ' avto=' + it.car : '';
       const l = (it.belezka && it.belezka.text ? [pre + ' beležka »' + ena(it.belezka.text) + '«' + car] : []).concat(it.zapisi.map(z => pre + ' ' + z.barva + ' »' + ena(z.text) + '«' + car + ' v_krogu=[' + (z.v || []).join(', ') + ']'));
