@@ -1,6 +1,6 @@
 // Stavrovouni: an open road with four ways to drive it on one card, as Bâlea and Jebel Hafeet (def.modes: the race, the time trial, the duel
 // in the traffic and the run from the police). The road: the real line of the road up the lone, dry limestone hill of Stavrovouni above the
-// plain of Larnaca (Cyprus), at full scale and about 4.5 km: from the foot of the hill (~325 m) up the bare slope and the five hairpins of the
+// plain of Larnaca (Cyprus), at full scale and about 4.5 km: from the foot of the hill (~325 m) up the bare slope and the four hairpins of the
 // last kilometre to the line below the monastery on the top (~636 m). Its data as tools/proga writes it and the shared world of the passes
 // (js/world-prelaz.js, with the monastery's buildings, dome and bell tower in js/world-stavrovouni.js) reads it: the terrain's rows, the land
 // cover's run-length code (8 classes: the scrub and the dry grass nearly all of it, pines in places), the satellite colours (one RGB 5-6-5 per
