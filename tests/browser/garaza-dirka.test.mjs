@@ -18,7 +18,7 @@ try {
   await page.waitForFunction(() => window.__garage && Garage3D.ready, null, { timeout: 180000 });
   const g1 = await page.evaluate(() => {
     const G = window.__garage; G.hold = true;
-    G.doPaint(2); G.S.cars.pico.num = 42; G.fit('vzmeti', [3, 3]);   // (the number saved with the part)
+    G.paintNow(2); G.S.cars.pico.num = 42; G.fit('vzmeti', [3, 3]);   // (the number saved with the part)
     const k = JSON.parse(localStorage.getItem('tdgp-career') || 'null'), r = k && k.garage && k.garage.cars && k.garage.cars.pico;
     return { mode: G.S.mode, on: k && k.on, color: r && r.color, deli: r && r.deli, num: r && r.num };
   });
