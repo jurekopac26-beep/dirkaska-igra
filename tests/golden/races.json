@@ -52,52 +52,52 @@
  "nring/cs": {
   "finished": 21,
   "cars": 21,
-  "winner": 439.1,
+  "winner": 439.49,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "5992386284eba2a58b403e75"
+  "digest": "c3aebc5c57be7d099b8ce766"
  },
  "nring/cs/rain": {
   "finished": 21,
   "cars": 21,
-  "winner": 506.41,
+  "winner": 506.97,
   "spins": 0,
-  "walls": 1,
+  "walls": 2,
   "rescues": 0,
   "nan": false,
-  "digest": "738be665fc55085e0a024a8a"
+  "digest": "d8b49e38c1d51fbfcf9e2e8c"
  },
  "nring/cs/formula": {
   "finished": 21,
   "cars": 21,
-  "winner": 363.84,
+  "winner": 364.11,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "185adf0951c69c16fbbcc3a3"
+  "digest": "bb62ea6f73c0c4a5bc10d9b5"
  },
  "nring/cs/lm": {
   "finished": 21,
   "cars": 21,
-  "winner": 366.18,
+  "winner": 366.43,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "eb35aecc39e37f685d55ac4d"
+  "digest": "7f5c1edbf04a8477da62d6a8"
  },
  "nring/cs/car": {
   "finished": 21,
   "cars": 21,
-  "winner": 435.09,
+  "winner": 438.15,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "81ed13bd61240c26907b83ae"
+  "digest": "42c29677e51e85f8a2ad168f"
  },
  "spa/cs": {
   "finished": 13,
@@ -2452,52 +2452,52 @@
  "killar/cs": {
   "finished": 13,
   "cars": 13,
-  "winner": 127.8,
+  "winner": 129.97,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "b1c0d94bf7514a0ed964e990"
+  "digest": "66b2541490a62d4d897ff0d2"
  },
  "killar/cs/rain": {
   "finished": 13,
   "cars": 13,
-  "winner": 155.57,
+  "winner": 159.77,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "a5fab134a38447fdc4ff52b2"
+  "digest": "ea424f8ff06eab4338d536d3"
  },
  "killar/cs/formula": {
   "finished": 13,
   "cars": 13,
-  "winner": 129.72,
+  "winner": 132.37,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "48709fb16c222004eca73f37"
+  "digest": "f61cc52306e4f5f8e1b978d1"
  },
  "killar/cs/lm": {
   "finished": 13,
   "cars": 13,
-  "winner": 129.62,
+  "winner": 133,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "8c8c868cd725dfc80576a681"
+  "digest": "bfaeeb8c2c758fd5d2b05a7b"
  },
  "killar/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 127.84,
+  "winner": 130.84,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "4955dade275fc18e635bea72"
+  "digest": "caf8deae4b807f5499fe3870"
  },
  "luanda/cs": {
   "finished": 13,
