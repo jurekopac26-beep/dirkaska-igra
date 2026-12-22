@@ -26,6 +26,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Reli avti ZLATICA 90 (prej DIHUR 90), SKOBEC 98, MRMOT 02 (prej SVIZEC 02) na `main` (odločitev uporabnika 14. 12.; SKOBEC in SVIZEC tudi v #1551) | biketraveler | `reli-avti/kragulj` | #1763 | v delu 14. 12., testi zeleni Prevzem biketraveler 15. 12. |
 | Meni kamere (PR #1643): spoj z `main` | biketraveler | `meni/kamere-cd-2` | #1643 | v delu 11. 12. (prej croatiadata) |
 | Kamera pred štartom: brez uvoda tri oranžne lučke, kamera za avtom od daleč do običajne ob zeleni (uporabnik, 13. 12.) | jure.kopac26 | `claude/kamera-start-13-12` | #1747 | prevzem 14. 12., spori razrešeni |
+| PEŠČENJAK: motorni prostor na ravni KOLIBRIJA (vzdolžni V8 za kabino; odločitev uporabnika 22. 12.) | jure.kopac26 | `masina/pescenjak` | #1946 | osnutek 22. 12.: zunanjost enaka (1390), notranji blok 532 → 1081, Visoki 1468; pregled delov 15/15, povezani testi. |
 | Popravek rdečega `main` e2fa8a5: `testne-proge.test.js` (#1746 je spremenil zamrznjeni `greatalpine.test.js`); promet vozila ne na proge `test: true` | partyslo | `claude/popravek-main-greatalpine-12-13` | #1748 | v delu 13. 12. |
 | Popravek rdečega `main` 78a75f7: `greatalpine.test.js` policija (promet vozila #1649 zadržijo patrulje) | partyslo | `popravek/greatalpine-promet-12-12` | #1746 | v delu 12. 12. |
 | Popravek rdečega `main` 31063c3: `police.test.js` (promet vozila #1649 zadržijo patrulje) | partyslo | `popravek/rdec-main-12-12` | #1745 | v delu 12. 12. |
@@ -86,6 +87,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Motorni prostor VRANA (`vran`) na ravni KOLIBRIJA: V8 in vse okrog njega; samo notranji blok v `js/cars/vran.js` | partyslo | `masina/vran` | #1967 | nadomešča ga #2002 (vsebuje ta motor); po združitvi #2002 se zapre. |
 | VRAN 01 (`vran`): motorni prostor, notranjost in dno za pogled od spodaj (notranji blok; `js/cars/vran.js`); nadomesti #1967 | partyslo | `podvozje/vran` | #2002 | 22. 12.: v meji 1400 / 1750 (znotraj 1399 / 1750, zunaj 971 nespremenjeno), spojen svež `main`; na `main` po #1912; pogled od spodaj pride z #1966 |
 | GAD 7L: podrobna notranjost (raven Kolibrija, odprt kokpit; samo `js/cars/gad.js`); na `main` za #1885 | jure.kopac26 | `notranjost/gad` | #1897 | Ready 22. 12.: notranjost narejena, svež `main` z #1885 vlit, povezani testi; čaka CI in Združevanje |
+| PEŠČENJAK: podvozje za pogled od spodaj v garaži (samo `js/cars/pescenjak.js`; po #1946) | jure.kopac26 | `podvozje/pescenjak` | #2021 | osnutek 22. 12.: zbirni PR za avto, vsebuje tudi #1941 (notranjost) in #1946 (motorni prostor). Zunanja lupina s kabino 1960 / 2200 (kabina obrezana 788 → 570 zaradi garažnih delov na Visokih), notranji blok 1279 / 1400, Visoki 1738 / 1750; čaka Združevanje (golden). |
 
 ## Različica 1.0 (odločitev uporabnika 7. 11. 2026)
 - Nova mapa, misije in vse zraven: **različica 2.0**, pred izidom gumb NEUPORABNO (9. 11.).
