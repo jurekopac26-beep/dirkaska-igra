@@ -2,7 +2,7 @@
 #   python3 -I tools/luanda/build.py track   -> js/tracks/luanda.js (centre line, heights, widths, names, the open road's four ways to drive it)
 #   python3 -I tools/luanda/build.py world   -> js/data/luanda.js (the scenery data for js/world-luanda.js)
 # Edit the track's names, widths, medals and description here, not in the generated files. The track: docs/proge/luanda.md.
-import base64, json, math, os, sys
+import base64, json, math, os, re, sys
 import numpy as np
 from PIL import Image
 from scipy import ndimage
@@ -102,6 +102,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     medals: %(medals)s,
     // the traffic of the open road (the duel, the run from the police): the share of each kind of vehicle [car, van, bus, motorbike, truck], a cyclist every so many metres each way
     traffic: { mix: [0.6, 0.18, 0.1, 0.08, 0.04], bike: 3000 },
+    oneWay: true,   // (the whole course is one-way in OSM, oneway=yes on every way of its line: every vehicle goes the race's way, on two lanes, the slower one on the right)
     police: { label: 'POLÍCIA', band: '#1b3f8f', text: '#ffffff' }, escTo: 'Do konca zaliva',
     // named places ({ n: HUD label, d: metres after the start line, say: the commentator's lines })
     names: [
@@ -128,7 +129,11 @@ var TRACK_DEFS = TRACK_DEFS || [];
 ''' % dict(km='%.2f' % ((S1 - S0) / 1000), luh=luh, desc=json.dumps(DESC, ensure_ascii=False), desc_en=json.dumps(DESC_EN), a0=int(round(H[sidx(S0)])), a1=int(round(H[sidx(S1)])),
            start=json.dumps(xz(S0)), finish=json.dumps(xz(S1)), cps=json.dumps(cps), widths=json.dumps(widths()), medals=json.dumps(MEDALS, separators=(',', ':')).replace('"', ''),
            names='\n'.join(names), pts=pts, fly='[' + ', '.join('[%d, %s]' % (d, json.dumps(t, ensure_ascii=False).replace('"', "'")) for d, t in FLY) + ']')
-    path = os.path.join(ROOT, 'js', 'tracks', 'luanda.js'); open(path, 'w').write(src)
+    path = os.path.join(ROOT, 'js', 'tracks', 'luanda.js')
+    # the rows another tool keeps in this file (tools/cesta/izvoz.py: stranske, svetilke, postaje, with their comment) stay as they are
+    kept = re.search(r'    // roads for the look only .*?\n(?:    //.*\n)*?(?:    (?:stranske|svetilke|postaje): .*\n)+', open(path).read()) if os.path.exists(path) else None
+    if kept: src = src.replace('    points: [', kept.group(0) + '    points: [', 1)
+    open(path, 'w').write(src)
     print('wrote', path, len(src) // 1024, 'KB;', NP, 'points, the race', round(S1 - S0), 'm')
 
 # ---- the scenery data for js/world-luanda.js (js/data/luanda.js: var LU_DATA) ----

@@ -88,6 +88,10 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
 {
   const orig = Math.random; Math.random = seeded(3);
   const r = new C.Race(T, opts({ numAI: 1, playerGrid: 2, traffic: true, damage: 2 })), P = r.player; r.start();
+  // the course is one-way in OpenStreetMap (oneway=yes on every way of its line): def.oneWay, nobody drives against the race
+  const way = r.tf.veh.filter(v => v.dir < 0).length;
+  check('traffic: a one-way road (def.oneWay), every vehicle goes the race\'s way', def.oneWay === true && r.tf.ow && r.tf.veh.length > 8 && !way,
+    `${r.tf.veh.length} vehicles, ${way} against the race`);
   let t = 0, k = 0;
   while (t < 600 && r.cars.some(c => !c.finished)) {
     Math.random = seeded(7000 + (++k));
