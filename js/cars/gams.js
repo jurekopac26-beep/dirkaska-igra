@@ -63,7 +63,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         eye: { x: -0.4, y: 1.15 },
         decalX: -1.0, decalY: 1.46, decalS: 0.55,                    // (the start number on the roof, behind the scoop)
       },
-      budget: { inner: 1600 }, budgetHi: { inner: 1600 },   // (the cabin's detail lives in the inner block: drawn only once a part is off or a pane broken)
+      budget: { inner: 2000 }, budgetHi: { inner: 2300 },   // (the cabin's detail and the engine bay live in the inner block: drawn only once a part is off, the bonnet open or a pane broken)
       wheels: { style: 'std', spokes: 5, w: 0.25, rim: [0.66, 0.52, 0.3], cap: [0.2, 0.2, 0.21], gap: 0.05 },
       build(K) {
         const P = K.paint, S = K.strp, B = K.black, G = K.GLASS, D = [0.09, 0.09, 0.1], DK = [0.13, 0.13, 0.14];
@@ -143,7 +143,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         K.hinge('doorL', [0.66, 0.4, -0.88], [0.66, 0.85, -0.88]); K.hinge('doorR', [0.66, 0.4, 0.88], [0.66, 0.85, 0.88]);
         // ---- inside (the inner block: seen once a door opens, a pane breaks or a part is off): a rally car's stripped cabin. The two
         //      buckets (K.seat: the roof field's room is measured from their backs, crash.test.mjs; everything added here stays under
-        //      them, nothing hangs from the roof), the roll cage, the transverse four in the bay, the spare wheel as before ----
+        //      them, nothing hangs from the roof), the roll cage, the transverse four in the bay (its bay below), the spare wheel as before ----
         for (const sd of [-1, 1]) K.seat(-0.42, 0.48, sd * 0.37, { w: 0.48, back: 0.74, col: [0.1, 0.1, 0.11] });
         { const IN = { inner: true, part: 'body' }, CB = [0.085, 0.085, 0.095], CB2 = [0.15, 0.15, 0.165], CB3 = [0.24, 0.24, 0.26], AL = [0.6, 0.61, 0.64], FLR = [0.42, 0.43, 0.45];
           const BLK = [0.035, 0.035, 0.04], BELT = [0.72, 0.1, 0.07], CLOTH = [0.2, 0.2, 0.225], LIT = [0.25, 0.85, 0.95], BK = [-1, 0, 0], DZ = -0.37;
@@ -232,6 +232,61 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           [[0.62, 0.62, -0.64], [0.1, cy, -0.48]], [[0.62, 0.62, 0.64], [0.1, cy, 0.48]], [[0.1, cy, -0.48], [-0.85, cy, -0.52]], [[0.1, cy, 0.48], [-0.85, cy, 0.52]],
           [[-0.85, cy, -0.52], [-1.7, 0.6, -0.62]], [[-0.85, cy, 0.52], [-1.7, 0.6, 0.62]]], 0.022, CG, { n: 4, noCrush: true, noDent: true });
         K.engine(1.45, 0.34, 0, { l: 0.5, w: 0.62, h: 0.42 });
+        // ---- the engine bay (KOLIBRI's level, this car's own engine): the 1.6 turbo four across the bay (K.engine: the block, the head's
+        //      cover, the intake's duct over it). The plenum behind the head with its four runners and the throttle at its left end; the
+        //      exhaust's four pipes down the head's front into the turbo (the turbine's housing, the compressor's), the downpipe under the
+        //      block into the tunnel; the airbox on the right with its duct to the compressor, the charge pipe to the intercooler in the
+        //      nose and back along the left side to the throttle; the gearbox on the block's left end; the radiator behind the intercooler
+        //      with its fan and hoses; the bulkhead with the pedal box's three fluid pots, the header tank, the control unit's box, the small
+        //      battery; the washer's bottle. The hybrid's unit is where such a car carries it, low behind the seats ahead of the spare
+        //      wheel: its sealed box, the orange cables, the two coolant pipes. All of it in the inner block: seen once the bonnet opens
+        //      or a part is off, under the bonnet's skin, clear of the wheel tubs ----
+        { const o = { inner: true, part: 'body' }, ob = (n, x) => Object.assign({ n }, x || {}, o), od = (dir) => Object.assign({ dir }, o);
+          const AL = [0.62, 0.63, 0.66], AL2 = [0.5, 0.51, 0.54], HO = [0.1, 0.1, 0.11], DKG = [0.2, 0.2, 0.22], EX = [0.44, 0.32, 0.24], TK = [0.86, 0.86, 0.8], RD = [0.7, 0.12, 0.1], OR = [0.95, 0.45, 0.05], BL = [0.15, 0.3, 0.7];
+          K.rect(0.83, 0.58, 0, 1.6, 0.56, K.shade(K.paint, 0.55), od('x'));   // (the bulkhead)
+          K.cyl([1.13, 0.66, -0.28], [1.13, 0.66, 0.28], 0.06, AL, ob(8, { capA: AL2, capB: AL2 }));   // (the plenum, its runners, the throttle)
+          for (const z of [-0.21, -0.07, 0.07, 0.21]) K.bar([1.14, 0.65, z], [1.24, 0.6, z], 0.03, AL, ob(4));
+          K.cyl([1.13, 0.66, -0.28], [1.13, 0.66, -0.37], 0.042, AL2, ob(6, { capA: null, capB: DKG }));
+          for (const z of [-0.21, -0.07, 0.07, 0.21]) K.bar([1.69, 0.6, z], [1.8, 0.52, z * 0.45 + 0.02], 0.024, EX, ob(4));   // (the exhaust's pipes, the turbo, the downpipe)
+          K.cyl([1.84, 0.5, -0.07], [1.84, 0.5, 0.06], 0.075, EX, ob(8, { capA: [0.3, 0.22, 0.17], capB: null }));
+          K.cyl([1.84, 0.5, 0.06], [1.84, 0.5, 0.15], 0.07, AL, ob(8, { capA: null, capB: AL2 }));
+          K.bar([1.82, 0.44, -0.04], [1.73, 0.315, -0.04], 0.028, EX, ob(4)); K.bar([1.73, 0.315, -0.04], [0.84, 0.315, 0.1], 0.028, EX, ob(4));
+          K.box(1.66, 0.46, 0.46, 0.3, 0.17, 0.2, 0, [0.07, 0.07, 0.075], DKG, true, o);   // (the airbox, its duct into the compressor; the charge pipe out and down to the intercooler)
+          K.bar([1.74, 0.56, 0.37], [1.84, 0.5, 0.15], 0.04, HO, ob(K.hi ? 6 : 4));
+          K.bar([1.9, 0.46, 0.1], [2.02, 0.4, 0.3], 0.032, AL, ob(4));
+          K.box(2.045, 0.3, 0, 0.04, 0.2, 0.76, 0, AL, AL2, true, o);   // (the intercooler low in the mouth, the radiator behind it, its fan; the pipe back to the throttle)
+          K.box(1.985, 0.3, 0, 0.05, 0.4, 0.84, 0, [0.42, 0.44, 0.47], DKG, true, o);
+          K.discX(1.958, 0.5, -0.2, 0.16, 8, [0.12, 0.12, 0.13], -1, o);
+          K.bar([2.02, 0.4, -0.34], [1.78, 0.62, -0.44], 0.032, AL, ob(4)); K.bar([1.78, 0.62, -0.44], [1.13, 0.66, -0.4], 0.032, AL, ob(4));
+          K.bar([1.96, 0.66, 0.3], [1.68, 0.61, 0.27], 0.026, HO, ob(4)); K.bar([1.96, 0.36, -0.28], [1.71, 0.42, -0.26], 0.026, HO, ob(4));   // (the top and the bottom hose)
+          K.cyl([1.42, 0.47, -0.31], [1.42, 0.47, -0.53], 0.15, AL2, ob(8, { r2: 0.11, capA: null, capB: AL }));   // (the gearbox on the block's left end)
+          for (let i = 0; i < 3; i++) K.box(0.87, 0.7, -0.47 + i * 0.075, 0.05, 0.07, 0.05, 0, TK, HO, true, o);   // (the pedal box's fluid pots: front and rear brakes, the clutch)
+          K.cyl([0.92, 0.58, 0.14], [0.92, 0.73, 0.14], 0.05, AL, ob(6, { capA: null, capB: HO }));   // (the header tank; the control unit's box; the battery, small, low by the bulkhead)
+          K.box(0.89, 0.6, -0.12, 0.1, 0.11, 0.2, 0, HO, DKG, true, o);
+          K.box(0.96, 0.33, 0.44, 0.2, 0.15, 0.13, 0, [0.08, 0.08, 0.09], [0.16, 0.16, 0.18], true, o);
+          K.box(1.9, 0.34, -0.58, 0.12, 0.18, 0.1, 0, [0.8, 0.84, 0.88], BL, true, o);   // (the washer's bottle)
+          K.box(-1.0, 0.31, 0, 0.2, 0.27, 0.72, 0, [0.16, 0.16, 0.18], [0.24, 0.24, 0.26], true, o);   // (the hybrid's unit, its cables to the tunnel, its coolant pipes)
+          for (const z of [-0.06, 0.06]) K.bar([-0.9, 0.44, z], [-0.62, 0.42, z], 0.014, OR, ob(3));
+          for (const z of [-0.28, -0.22]) K.bar([-0.9, 0.52, z], [-0.87, 0.34, z - 0.3], 0.012, BL, ob(3));
+          if (K.hi) {   // (Visoki: the coils on the cover and their loom, the oil's cap, the strut tops and the brace across, the alternator and the crank's
+            //         pulley, the drive shafts, the second fan and the radiator's cap, the oil cooler, the battery's terminals and its live lead,
+            //         the loom along the bulkhead, the wastegate's can, the pots' lines, the hybrid's warning plate and its plug)
+            for (const z of [-0.21, -0.07, 0.07, 0.21]) K.box(1.275, 0.71, z, 0.05, 0.035, 0.05, 0, HO, DKG, true, o);
+            K.bar([1.275, 0.752, -0.23], [1.275, 0.752, 0.23], 0.008, HO, ob(3)); K.bar([1.275, 0.752, -0.23], [0.94, 0.7, -0.12], 0.008, HO, ob(3));
+            K.cyl([1.62, 0.71, -0.12], [1.62, 0.735, -0.12], 0.03, [0.9, 0.75, 0.1], ob(6, { capA: null, capB: [0.9, 0.75, 0.1] }));
+            for (const sd of [-1, 1]) { K.box(1.27, 0.58, sd * 0.58, 0.12, 0.23, 0.12, 0, DKG, AL, true, o); }
+            K.bar([1.27, 0.795, -0.58], [1.27, 0.795, 0.58], 0.014, AL, ob(4));
+            K.cyl([1.62, 0.5, 0.31], [1.62, 0.5, 0.37], 0.05, AL, ob(6, { capA: null, capB: AL2 })); K.cyl([1.45, 0.42, 0.31], [1.45, 0.42, 0.345], 0.07, HO, ob(8, { capA: null, capB: DKG }));
+            K.bar([1.27, 0.33, 0.31], [1.27, 0.33, 0.7], 0.02, [0.3, 0.3, 0.32], ob(4)); K.bar([1.27, 0.33, -0.53], [1.27, 0.33, -0.7], 0.02, [0.3, 0.3, 0.32], ob(4));
+            K.discX(1.958, 0.5, 0.2, 0.16, 8, [0.12, 0.12, 0.13], -1, o); K.cyl([1.985, 0.7, 0.3], [1.985, 0.722, 0.3], 0.024, AL, ob(6, { capA: null, capB: DKG }));
+            K.box(2.045, 0.52, -0.22, 0.03, 0.12, 0.26, 0, [0.3, 0.3, 0.32], AL2, true, o);
+            K.box(0.9, 0.48, 0.44, 0.03, 0.02, 0.03, 0, RD, null, true, o); K.box(1.02, 0.48, 0.44, 0.03, 0.02, 0.03, 0, AL, null, true, o);
+            K.bar([0.9, 0.495, 0.44], [0.9, 0.66, 0.0], 0.008, RD, ob(3));
+            K.bar([0.845, 0.8, -0.6], [0.845, 0.8, 0.6], 0.012, HO, ob(3));
+            K.cyl([1.9, 0.6, -0.04], [1.9, 0.6, 0.02], 0.035, AL2, ob(6, { capA: AL, capB: AL })); K.bar([1.9, 0.6, -0.04], [1.86, 0.55, -0.05], 0.006, AL, ob(3));
+            for (let i = 0; i < 3; i++) K.bar([0.87, 0.7, -0.47 + i * 0.075], [0.85, 0.52, -0.42 + i * 0.03], 0.005, AL, ob(3));
+            K.rect(-0.8995, 0.5, 0.18, 0.1, 0.08, [0.95, 0.8, 0.1], od('x')); K.box(-0.9, 0.4, 0, 0.03, 0.06, 0.2, 0, OR, null, true, o);
+          } }
         K.tyre(-1.45, 0.4, 0, { axis: 'y', w: 0.2, inner: true, part: 'body' });   // the spare wheel lying in the boot
       },
     },
