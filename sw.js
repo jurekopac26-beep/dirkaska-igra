@@ -6,7 +6,8 @@
 //   tools/stamp.js), so a saved copy of those is never out of date: they come from the saved copies first. The stamp is the file's own
 //   (its contents), and it is checked before a copy is kept: right after a publish the server can still answer a new address with the old
 //   file, which would otherwise stay under the new stamp for good (popravek/zvok-main-3: the old js/sfx.js, no sound in any race). Copies
-//   kept before this check are checked once, a wrong one is fetched again. Without stamps (the
+//   kept before this check are checked once; a wrong one is fetched again and stays, in use too, until the right file has arrived: without
+//   internet the game would otherwise lack the file. Without stamps (the
 //   repository's page, e.g. on a local server) they come from the network first, and the saved copies only without internet.
 // - A new index.html is saved only together with everything it links (and the fonts its stylesheets name), so the saved game is
 //   always complete; files it no longer links are then removed. Each copy of the game (its own folder) keeps its own saved files.
@@ -53,14 +54,26 @@ async function stamped(u, req) {   // (req: the page's own request, sent as it i
   if (again && again.ok) { r = again; buf = await r.arrayBuffer(); if (await fits(u, buf)) return { r: keep(r, buf), right: true }; }
   return { r: new Response(buf, { headers: { 'Content-Type': r.headers.get('Content-Type') || 'application/octet-stream' } }), right: false };
 }
-// a kept copy, if it is right (one kept before the check: checked now, and kept as checked or removed)
+// a kept copy, and is it right (one kept before the check: checked now; right: kept as checked, wrong: left as it is until the right file replaces it)
 async function kept(c, u) {
   const hit = await c.match(u, { ignoreVary: true });
-  if (!hit || !STAMPED.test(new URL(u).search) || hit.headers.get(CHECKED)) return hit;
+  if (!hit || !STAMPED.test(new URL(u).search) || hit.headers.get(CHECKED)) return { hit, right: !!hit };
   const buf = await hit.arrayBuffer();
-  if (!(await fits(u, buf))) { await c.delete(u, { ignoreVary: true }); return undefined; }
+  if (!(await fits(u, buf))) return { hit: new Response(buf, { headers: { 'Content-Type': hit.headers.get('Content-Type') || 'application/octet-stream' } }), right: false };
   await c.put(u, keep(hit, buf)).catch(() => { });
-  return keep(hit, buf);
+  return { hit: keep(hit, buf), right: true };
+}
+// a stamped file the game asks for: the right kept copy, else the network's; a wrong kept copy only when the network has no right one
+async function file(e) {
+  const req = e.request, u = req.url, c = await caches.open(CACHE).catch(() => null);
+  const { hit, right } = c ? await kept(c, u).catch(() => ({})) : {};
+  if (right) return hit;
+  try {
+    if (!/\.(?:js|css)$/.test(new URL(u).pathname)) { const r = await fetch(req); return r.ok || !hit ? r : hit; }   // (music and videos: asked for in parts, as they are)
+    const n = await stamped(u, req);
+    if (hit && n.right) e.waitUntil(c.put(u, n.r.clone()).catch(() => { }));   // (in the wrong one's place)
+    return n.right || !hit ? n.r : hit;
+  } catch (err) { if (hit) return hit; throw err; }   // (no internet)
 }
 
 // save a page with everything it links (what is saved already is not fetched again), then drop what it no longer needs.
@@ -70,7 +83,7 @@ function save(html) {
   queue = queue.then(async () => {
     const c = await caches.open(CACHE), want = linked(html);
     const get = async (u) => {
-      if (await kept(c, u)) return;
+      if ((await kept(c, u)).right) return;
       if (STAMPED.test(new URL(u).search)) {
         const n = await stamped(u); if (!n.right) throw new Error('not saved: ' + u);   // (still the old file: the next visit tries again)
         await c.put(u, n.r); return;
@@ -134,10 +147,7 @@ self.addEventListener('fetch', (e) => {
     return;
   }
   if (PICTURE.test(url.pathname)) { e.respondWith(picture(e)); return; }
-  if (STAMPED.test(url.search)) {
-    e.respondWith(caches.open(CACHE).then(c => kept(c, req.url)).catch(() => null).then(hit => hit || (/\.(?:js|css)$/.test(url.pathname) ? stamped(req.url, req).then(n => n.r) : fetch(req))));   // (music and videos: asked for in parts, as they are)
-    return;
-  }
+  if (STAMPED.test(url.search)) { e.respondWith(file(e)); return; }
   // anything else (manifest, icons): the network (keeping the saved copy fresh), else the saved copy
   e.respondWith(fetch(req).then((res) => {
     if (res.ok && EXTRA.some(u => abs(u) === url.origin + url.pathname)) { const copy = res.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put(url.origin + url.pathname, copy))); }
