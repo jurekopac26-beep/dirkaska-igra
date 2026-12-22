@@ -205,7 +205,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           }
         }
         if (K.hi) K.driver(-0.30, 1.11, -0.36, { inner: true, r: 0.12, lean: 0.25, hands: [0.32, 0.98, 0.15], feet: [0.7, 0.35, 0.11], suit: [0.14, 0.16, 0.2], helmet: [0.93, 0.93, 0.9] });
-        // cabin: the dashboard and its dials, the wheel, the buckets, the rear bench, the hydraulic hand brake, the four door cards
+        // cabin: the dashboard and its dials, the wheel, the buckets, the rear bench, the hydraulic hand brake, the four door cards (each with its handle)
         { const IN = { inner: true, part: 'body' }, PL = [0.11, 0.11, 0.12], PL2 = [0.17, 0.17, 0.18], PL3 = [0.23, 0.23, 0.24], SEAT = [0.22, 0.26, 0.44], SEAT2 = [0.1, 0.1, 0.11];
           const CARP = [0.075, 0.075, 0.08], BLK = [0.04, 0.04, 0.045], BK = [-1, 0, 0], inn = (x) => Object.assign({ n: 4 }, IN, x);
           K.face([[-1.65, 0.265, 0.78], [0.78, 0.265, 0.78], [0.78, 0.265, -0.78], [-1.65, 0.265, -0.78]], CARP, IN);
@@ -214,7 +214,6 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.skin([-0.78, -0.14, 0.14, 0.78].map(prof), (k, e) => e === 2 || e === 3 ? PL2 : PL, PL, PL, IN);
           const DZ = -0.36;
           K.box(0.6, 0.865, DZ, 0.16, 0.07, 0.34, 0, PL, PL, true, IN);
-          K.face([[0.52, 0.935, DZ - 0.17], [0.52, 0.935, DZ + 0.17], [0.68, 0.935, DZ + 0.17], [0.68, 0.935, DZ - 0.17]], PL, IN);
           for (const dz of [-0.065, 0.065]) { const z = DZ + dz, r = 0.048;
             K.discX(0.518, 0.82, z, r + 0.008, 8, [0.6, 0.61, 0.64], -1, IN); K.discX(0.516, 0.82, z, r, 8, BLK, -1, IN);
             for (let i = 0; i < 5; i++) { const a = Math.PI * (1.25 - i * 0.375), c = Math.cos(a), sn = Math.sin(a);
@@ -236,9 +235,12 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             K.skin(rings, [0.05, 0.05, 0.055], null, null, IN);
             for (const a of [0, Math.PI, -Math.PI / 2]) K.bar(at(a, 0.04, 0), at(a, R - rr, 0), 0.011, PL2, inn());
             K.cyl(at(0, 0, -0.01), at(0, 0, 0.02), 0.045, PL, inn({ n: 6, capB: [0.25, 0.25, 0.27] }));
-            K.cyl(at(0, 0, 0.02), [0.57, 0.84, DZ], 0.028, PL, inn({ n: 6 })); }
+            K.cyl(at(0, 0, 0.02), [0.57, 0.84, DZ], 0.028, PL, inn({ n: 6, capA: null, capB: null })); }   // (the column's ends: in the hub, in the dash)
           for (const sd of [-1, 1]) { const z = sd * 0.36, x0 = -0.25;
             K.box(x0, 0.37, z, 0.46, 0.13, 0.42, 0, SEAT2, SEAT, true, IN);
+            for (const s2 of [-1, 1]) { const xa = x0 - 0.23, xb = x0 + 0.22, A = [0.50, z + s2 * 0.15], T = [0.555, z + s2 * 0.2], B = [0.50, z + s2 * 0.21], p = (x, q) => [x, q[0], q[1]];   // (the cushion's side bolsters: a wedge on each edge)
+              face([p(xa, A), p(xb, A), p(xb, T), p(xa, T)], SEAT2, [0, 0.6, -s2], IN); face([p(xa, T), p(xb, T), p(xb, B), p(xa, B)], SEAT2, [0, 0.3, s2], IN);
+              face([p(xb, A), p(xb, B), p(xb, T)], SEAT2, [1, 0, 0], IN); face([p(xa, A), p(xa, B), p(xa, T)], SEAT2, BK, IN); }
             K.plate([[x0 - 0.25, 0.52, z - 0.18], [x0 - 0.25, 0.52, z + 0.18], [x0 - 0.38, 1.10, z + 0.162], [x0 - 0.38, 1.10, z - 0.162]], 0.09, SEAT, IN);
             for (const s2 of [-1, 1]) K.plate([[x0 - 0.22, 0.55, z + s2 * 0.2], [x0 - 0.3, 0.57, z + s2 * 0.2], [x0 - 0.4, 1.0, z + s2 * 0.19], [x0 - 0.32, 1.0, z + s2 * 0.19]], 0.06, SEAT2, IN);
             K.plate([[x0 - 0.37, 1.02, z - 0.11], [x0 - 0.37, 1.02, z + 0.11], [x0 - 0.39, 1.12, z + 0.1], [x0 - 0.39, 1.12, z - 0.1]], 0.07, SEAT2, IN);
@@ -248,7 +250,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           for (const sd of [-1, 1]) K.plate([[-1.27, 0.97, sd * 0.32 - 0.09], [-1.27, 0.97, sd * 0.32 + 0.09], [-1.29, 1.06, sd * 0.32 + 0.085], [-1.29, 1.06, sd * 0.32 - 0.085]], 0.06, SEAT2, IN);
           K.face([[-1.30, 0.98, 0.7], [-1.30, 0.98, -0.7], [-1.62, 0.98, -0.68], [-1.62, 0.98, 0.68]], PL, IN);
           K.box(0.2, 0.37, 0, 0.32, 0.1, 0.2, 0, PL2, PL, true, IN);
-          K.cyl([0.22, 0.47, 0], [0.22, 0.51, 0], 0.045, PL, inn({ n: 5, r2: 0.02 }));
+          K.cyl([0.22, 0.47, 0], [0.22, 0.51, 0], 0.045, PL, inn({ n: 5, r2: 0.02, capA: null }));
           K.bar([0.22, 0.49, 0], [0.19, 0.65, 0], 0.008, [0.5, 0.5, 0.52], inn());
           K.box(0.188, 0.645, 0, 0.04, 0.04, 0.04, 0, BLK, [0.9, 0.9, 0.9], true, IN);
           K.box(-0.05, 0.37, -0.1, 0.08, 0.06, 0.05, 0, PL, PL, true, IN);   // (a hydraulic hand brake)
@@ -266,6 +268,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             K.rect(-0.65, 0.74, z, 0.6, 0.26, PL, Object.assign({ dir }, oo));
             K.rect(-0.66, 0.75, z - sd * 0.002, 0.46, 0.1, SEAT, Object.assign({ dir }, oo));
             K.box(-0.66, 0.65, z - sd * 0.03, 0.36, 0.05, 0.06, 0, PL2, PL2, true, oo);
+            K.rect(-0.42, 0.81, z - sd * 0.003, 0.08, 0.03, [0.45, 0.46, 0.5], Object.assign({ dir }, oo));
             K.bar([-0.88, 0.75, z - sd * 0.004], [-0.83, 0.71, z - sd * 0.04], 0.008, PL3, { n: 3, inner: true, host }); } }
         // the roll cage's main hoop and rear stays, inside the posts
         for (const sd of [-1, 1]) {
