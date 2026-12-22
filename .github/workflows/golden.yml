@@ -4,6 +4,9 @@
 # Zagon: gh api -X POST repos/<lastnik>/<repozitorij>/actions/workflows/golden.yml/dispatches -f ref=main -f 'inputs[pr]=<številka ali veja>'
 # Vhod »proge« (neobvezen): id-ji prog z vejico, brez presledkov: osvežijo se samo njihovi vnosi, drugi ostanejo; prazen = vse proge.
 #   Dodaj: -f 'inputs[proge]=spa,balea'. Ob spremembi skupne kode (js/core.js, js/render.js …) pusti prazno.
+#   Preverba (tools/golden-seznam.js) ustavi zagon pred čakanjem v vrsti, če na seznamu manjka proga, ki jo veja spreminja, ali če veja spreminja
+#   skupno kodo; izpiše cel seznam za nov zagon. Vhod »izjema« (neobvezen): razlog, zakaj je krajši seznam vseeno prav; preverba potem samo opozori.
+#   Dodaj: -f 'inputs[izjema]=skupna koda je bila že osvežena v celoti'.
 # Hkrati tečeta največ 2 osvežitvi, druge čakajo v vrsti (concurrency pri poslu golden).
 # Pozor: push z GITHUB_TOKEN ne sproži drugih potekov (Testi se na veji ne zaženejo sami): po osvežitvi zaženi Testi
 # ročno (workflow_dispatch) na tej veji.
@@ -20,6 +23,11 @@ on:
         type: string
         required: false
         default: ''
+      izjema:
+        description: 'Namerna izjema: razlog, zakaj osvežitev samo teh prog zadošča (prazno = seznam mora biti popoln)'
+        type: string
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -30,6 +38,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
+      contents: read
       pull-requests: read
     outputs:
       ref: ${{ steps.veja.outputs.ref }}
@@ -55,6 +64,23 @@ jobs:
           echo "ref=$ref" >> "$GITHUB_OUTPUT"
           echo "mesto=$(( $(printf '%s' "$ref" | cksum | cut -d' ' -f1) % 2 ))" >> "$GITHUB_OUTPUT"
           echo "Veja: $ref; proge: ${IZBRANE:-vse}" | tee -a "$GITHUB_STEP_SUMMARY"
+      # orodje je z main (tudi za starejše veje), zgodovina vseh vej brez vsebin datotek (sparse-checkout: filter blob:none)
+      - if: ${{ inputs.proge != '' }}
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          sparse-checkout: |
+            js
+            tools
+            tests/lib
+      - if: ${{ inputs.proge != '' }}
+        name: Seznam prog je popoln
+        shell: bash   # (pipefail: izhod orodja, ne tee)
+        env:
+          REF: ${{ steps.veja.outputs.ref }}
+          IZBRANE: ${{ inputs.proge }}
+          IZJEMA: ${{ inputs.izjema }}
+        run: node tools/golden-seznam.js origin/main "origin/$REF" "$IZBRANE" "$IZJEMA" | tee -a "$GITHUB_STEP_SUMMARY"
 
   golden:
     name: Osvežitev golden
