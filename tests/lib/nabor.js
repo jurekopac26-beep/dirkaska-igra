@@ -7,8 +7,9 @@
 //   // @run 90 s              how long it takes on GitHub (as SECS and NODE_SECS in tests/run.js; without it DEF_SECS)
 //   // @run with ^js/foo\.js$  related to the files of this regular expression too (as RELATED in tests/run.js)
 //   // @run never: <reason>   in no suite
-// No test drops out unseen: a file *.test.js or *.test.mjs in the wrong folder with no reason, a name in FLEET or IZVZETI with no file, an
-// @run line that is none of these: tests/run.js stops with an error (napake), tests/shards.test.js fails.
+// No test drops out unseen: a file *.test.* anywhere under tests/ that is not one of the two kinds (another folder, a subfolder, another
+// ending) and has no reason, a name in FLEET or IZVZETI with no file, an @run line that is none of these or is not in the comment at the top:
+// tests/run.js stops with an error (napake), tests/shards.test.js fails.
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -52,24 +53,33 @@ const IZVZETI = {
   'tapini.test.js': PREJ + ' (passes)',
 };
 
-// the @run lines of the comment at the top of a test
+// the @run lines of the comment at the top of a test (vrh), and the numbers of the lines with an @run that does not count (drugje): below the
+// top, after code, in a block comment, not written as "// @run"
 function oznake(src) {
-  const out = [];
-  for (const l of src.split('\n')) {
-    if (!/^\s*(\/\/|$)|^#!|^'use strict';/.test(l)) break;
-    const m = /^\/\/ @run\b\s*(.*?)\s*$/.exec(l);
-    if (m) out.push(m[1]);
-  }
-  return out;
+  const vrh = [], drugje = [];
+  let glava = true;
+  src.split('\n').forEach((l, i) => {
+    if (!/^\s*(\/\/|$)|^#!|^'use strict';/.test(l)) glava = false;
+    const m = glava && /^\/\/ @run\b\s*(.*?)\s*$/.exec(l);
+    if (m) vrh.push(m[1]);
+    else if (/^\s*(\/\/+|\/?\*+)\s*@run\b|[;,{}()[\]]\s*\/[/*]+\s*@run\b/.test(l)) drugje.push(i + 1);
+  });
+  return { vrh, drugje };
+}
+// every file *.test.* under the folder, its subfolders too (by code units)
+function datoteke(dir, pre = '') {
+  return fs.readdirSync(path.join(dir, pre), { withFileTypes: true })
+    .flatMap(e => e.isDirectory() ? datoteke(dir, pre + e.name + '/') : /\.test\.[^/]+$/.test(e.name) ? [pre + e.name] : []).sort();
 }
 // dir: the tests' folder. SUITES, the times and the related files the tests say themselves, IZVZETI with the tests' own, and what is wrong
 function nabor(dir = path.join(__dirname, '..'), fleet = FLEET, izvzeti = IZVZETI) {
   const SUITES = { node: [], fleet: [], browser: [] }, secs = {}, related = [], ven = Object.assign({}, izvzeti), napake = [];
-  const list = (d, pre) => fs.readdirSync(path.join(dir, d)).filter(f => /\.test\.m?js$/.test(f)).map(f => pre + f);
-  const all = [...list('', ''), ...list('browser', 'browser/')].sort();   // (by code units)
+  const all = datoteke(dir);
   for (const f of all) {
+    const { vrh, drugje } = oznake(fs.readFileSync(path.join(dir, f), 'utf8'));
+    if (drugje.length) napake.push(`${f}: @run in line ${drugje.join(', ')} does not count: write it as "// @run …" in the comment at the top of the file`);
     let vFleet = fleet.includes(f);
-    for (const o of oznake(fs.readFileSync(path.join(dir, f), 'utf8'))) {
+    for (const o of vrh) {
       let m;
       if (o === 'fleet') vFleet = true;
       else if ((m = /^(\d+) s$/.exec(o)) && +m[1]) secs[f] = +m[1];
@@ -77,7 +87,7 @@ function nabor(dir = path.join(__dirname, '..'), fleet = FLEET, izvzeti = IZVZET
       else if ((m = /^with (\S+)$/.exec(o))) { try { related.push([new RegExp(m[1]), [f]]); } catch (e) { napake.push(`${f}: ${e.message}`); } }
       else napake.push(`${f}: "@run ${o}" is none of: fleet, <n> s, with <regular expression>, never: <reason>`);
     }
-    const suite = vFleet ? 'fleet' : /^[^/]+\.js$/.test(f) ? 'node' : /^browser\/.*\.mjs$/.test(f) ? 'browser' : '';
+    const mapa = /^[^/]+\.test\.js$/.test(f) ? 'node' : /^browser\/[^/]+\.test\.mjs$/.test(f) ? 'browser' : '', suite = mapa && vFleet ? 'fleet' : mapa;
     if (f in ven) { if (vFleet) napake.push(`${f}: in fleet and in no suite at once`); if (!String(ven[f] || '').trim()) napake.push(`${f}: in no suite without a reason`); }
     else if (suite) SUITES[suite].push(f);
     else napake.push(`${f}: in no suite (node: tests/*.test.js, browser: tests/browser/*.test.mjs) and no reason: move it, or "// @run never: <reason>" at its top`);

@@ -176,7 +176,8 @@ Test daj v `tests/<ime>.test.js` (nabor `node`) ali `tests/browser/<ime>.test.mj
 // @run never: <razlog>    v nobenem naboru
 ```
 
-(Pojasnila na desni niso del vrstice.) Test v napačni mapi, izjema brez razloga ali neznana oznaka: `tests/run.js` se ustavi z napako, `shards.test.js` pade.
+(Pojasnila na desni niso del vrstice.) Test (`*.test.*`) v drugi mapi, podmapi ali z drugo
+končnico, izjema brez razloga, neznana oznaka ali `@run` drugje kot v komentarju na vrhu: `tests/run.js` se ustavi z napako, `shards.test.js` pade.
 
 **Spor v odprti veji, ki ima v `tests/run.js` še stari seznam `SUITES`** (pred 22. 12. 2026): ob spoju `main` vzemi blok `SUITES` z `main`
 (`const NABOR = …`), svojih testov ne vpisuj nazaj. Če veja v tej datoteki ni spremenila ničesar drugega, je dovolj
