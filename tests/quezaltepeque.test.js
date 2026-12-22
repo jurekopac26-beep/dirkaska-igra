@@ -89,6 +89,7 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
   const sv = ways(sk.svc);
   check('scenery: 3 or more service roads (OSM), each of 2 points or more, at most a quarter of their points inside the barriers (the marshals\' ways to the track: World draws the roads only past the barriers)',
     sv.nr >= 3 && !sv.short && sv.inb / sv.np <= 0.25, `${sv.nr} roads, ${sv.np} points, ${sv.inb} inside the barriers`);
+  check('scenery: a surface for every service road (def.sk.svs, OSM: 0 none, 1 unpaved, 2 paving stones)', Array.isArray(sk.svs) && sk.svs.length === sv.nr && sk.svs.every(v => v === 0 || v === 1 || v === 2), `${(sk.svs || []).length} of ${sv.nr}`);
   const words = JSON.stringify([def.name, def.desc, def.en, def.names, def.stands.map(s => s[7])]);
   check('names: only places and plain descriptions (no name of the circuit, its races or sponsors)', !/racing circuit|raceway|formula|grand prix|\bgp\b|superbike|karting|speedway/i.test(words));
 }

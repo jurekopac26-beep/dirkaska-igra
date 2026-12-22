@@ -6,7 +6,7 @@
    Its own parts (the builder's hooks LK.woods, LK.extra, LK.fl, LK.colMod): the trees of the valley (the broadleaf trees, the palms, the
    bushes: qzTreeGeo), its grass green in the wet tropics with the dry season's yellow in patches, the old lava flow (def.sk.lava: OSM's
    bare rock) black-brown and rough on the ground with only scrub on it, the volcano and the ranges on the horizon (def.far: Riverside's
-   rsFar), the service roads round the circuit (def.sk.svc: OpenStreetMap) as plain asphalt on the ground, the houses and the marshals'
+   rsFar), the service roads round the circuit (def.sk.svc: OpenStreetMap) with the surface OSM tags (def.sk.svs), the houses and the marshals'
    huts by the circuit (def.sk.bld: OpenStreetMap), the flag of El Salvador among the fans' flags, blue turn numbers. Only place names on
    its boards (no names of the circuit, its people, races or sponsors).
    ========================================================================= */
@@ -116,13 +116,15 @@
     },
   };
 
-  // the service roads round the circuit (def.sk.svc, sk.trk: OSM's highway=service and =track): plain asphalt 5 m wide (and compacted
-  // earth 3.5 m wide) on the ground, three points across every 4 m (the terrain under it), 8 cm over it and drawn over
-  // it; not inside the barriers nor within 4 m past them (the run-offs are the builder's), the trees and the people off them
-  function qzWays({ root, exclPush, CR, naCesti }, S, HW, col, map, name, st) {
-    const rb = new RB(true), na = (p) => !!naCesti && naCesti(p[0], p[1], -1.8);   // (on a side road's asphalt: World.cesta's, def.stranske)
-    for (let k = 0; k < S.length;) {
-      const n = S[k], p = []; for (let q = 0; q < n; q++) p.push([S[k + 1 + q * 2], S[k + 2 + q * 2]]); k += 1 + n * 2;
+  // the service roads round the circuit (def.sk.svc, sk.trk: OSM's highway=service and =track): 5 m wide with OSM's surface (def.sk.svs: 0 asphalt,
+  // 1 unpaved, 2 paving stones; the tracks: compacted earth 3.5 m wide) on the ground, three points across every 4 m (the terrain under it), 6-10 cm
+  // over it (paving stones over the asphalt where they meet, the unpaved ones under it) and drawn over it, one mesh per surface; not inside the
+  // barriers nor within 4 m past them (the run-offs are the builder's), the trees and the people off them
+  function qzWays({ root, exclPush, CR, naCesti, tex }, sk, st) {
+    const SF = [[tex.asphalt, 'quezaltepeque service roads', 0.08, [0.9, 0.9, 0.92]], [tex.sand, 'quezaltepeque dirt tracks', 0.06, [0.98, 0.8, 0.66]], [tex.paving, 'quezaltepeque paved service roads', 0.1, [0.8, 0.79, 0.77]]];
+    const RBS = SF.map(() => new RB(true)), svs = sk.svs || [], na = (p) => !!naCesti && naCesti(p[0], p[1], -1.8);   // (on a side road's asphalt: World.cesta's, def.stranske)
+    for (const [S, HW, of] of [[sk.svc || [], 2.5, (w) => svs[w] || 0], [sk.trk || [], 1.75, () => 1]]) for (let k = 0, w = 0; k < S.length; w++) {
+      const sf = of(w), rb = RBS[sf], lift = SF[sf][2], col = SF[sf][3], n = S[k], p = []; for (let q = 0; q < n; q++) p.push([S[k + 1 + q * 2], S[k + 2 + q * 2]]); k += 1 + n * 2;
       const pts = []; for (let q = 0; q + 1 < n; q++) { const [ax, az] = p[q], [bx, bz] = p[q + 1], m = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 4)); for (let t = 0; t < m; t++) pts.push([lerp(ax, bx, t / m), lerp(az, bz, t / m)]); }
       pts.push(p[n - 1]);
       let prev = -1, along = 0; const on = naCesti ? pts.map(na) : null;
@@ -131,16 +133,44 @@
         if (q) along += Math.hypot(x - pts[q - 1][0], z - pts[q - 1][1]);
         const nn = nrNear(x, z); if (nn.i >= 0 && nn.dd < 4 + HW) { prev = -1; continue; }
         if (on && on[q] && on[Math.max(0, q - 1)] && on[Math.min(pts.length - 1, q + 1)]) { prev = -1; continue; }   // (the side road is drawn there already; one step over its end, no gap)
-        const nx = -dz / dl, nz = dx / dl, row = [-HW, 0, HW].map(o => { const px = x + nx * o, pz = z + nz * o; return [px, nrGround(px, pz) + 0.08, pz]; });   // (left to right in the way's direction: (nx, nz) its right)
+        const nx = -dz / dl, nz = dx / dl, row = [-HW, 0, HW].map(o => { const px = x + nx * o, pz = z + nz * o; return [px, nrGround(px, pz) + lift, pz]; });   // (left to right in the way's direction: (nx, nz) its right)
         const r = rb.row(row, [col, col, col], row.map((e, j) => [j * HW / 4, along / 4]));
         if (prev >= 0) rb.link(prev, r, 0, 2); prev = r;
         if (q % 2 === 0) { exclPush(x, z, HW + 1.5); if (nn.i >= 0 && nn.dd < 70) CR.avoid(x, z, HW + 0.5); }
         st.road += 4;
       }
     }
-    if (rb.empty) return;
-    const m = new THREE.Mesh(rb.geometry(), new THREE.MeshLambertMaterial({ map, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
-    m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = name; root.add(m);
+    SF.forEach(([map, name, lift], i) => {
+      const mesh = () => {
+        const m = new THREE.Mesh(RBS[i].geometry(), new THREE.MeshLambertMaterial({ map, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -25 * lift, polygonOffsetUnits: -50 * lift }));
+        m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = name; root.add(m);
+      };
+      if (!RBS[i].empty) { if (i === 2) API.ownRnd(mesh); else mesh(); }   // (the paving: one mesh more, named without Math.random, a seeded race runs as before)
+    });
+  }
+
+  // A house on its OSM outline (length L along rot, width W, h to the ridge): OSM has no roof, door or window tags here, so these are assumed, as
+  // the country's plain houses and halls are built: rendered walls with a darker foot, a low sheet-metal roof with the eaves out over the
+  // walls, its sheets a little lighter and darker, a door and windows on both long sides. In the scenery's own chunk: no draw of its own.
+  function qzHouse(g, x, y, z, L, W, rot, h, wall, roof) {
+    const c = Math.cos(rot), s = Math.sin(rot), P = (a, b, e) => [x + a * c - b * s, y + e, z + a * s + b * c], inn = P(0, 0, h / 2);
+    const al = L >= W, A = al ? L : W, B = al ? W : L, Q = al ? P : (a, b, e) => P(b, a, e), hx = A / 2, hz = B / 2;   // (Q: a along the ridge, b across it)
+    const rise = Math.min(1.3, hz * 0.22), ev = h - rise, ov = Math.min(0.6, 0.25 + B * 0.03), dr = rise * ov / hz, foot = wall.map(v => v * 0.62), GL = [0.17, 0.21, 0.25], FR = [0.98, 0.97, 0.94], DO = [0.36, 0.25, 0.17];
+    for (const q of [-1, 1]) {
+      g.quadO(Q(-hx, q * hz, -0.4), Q(hx, q * hz, -0.4), Q(hx, q * hz, ev), Q(-hx, q * hz, ev), wall, inn);
+      g.quadO(Q(q * hx, -hz, -0.4), Q(q * hx, hz, -0.4), Q(q * hx, hz, ev), Q(q * hx, -hz, ev), wall, inn);
+      g.quadO(Q(q * hx, -hz, ev), Q(q * hx, hz, ev), Q(q * hx, 0, h), Q(q * hx, 0, h), wall, inn);   // (the gable)
+      g.quadO(Q(-hx, q * (hz + 0.04), -0.4), Q(hx, q * (hz + 0.04), -0.4), Q(hx, q * (hz + 0.04), 0.5), Q(-hx, q * (hz + 0.04), 0.5), foot, inn);
+      g.quadO(Q(q * (hx + 0.04), -hz, -0.4), Q(q * (hx + 0.04), hz, -0.4), Q(q * (hx + 0.04), hz, 0.5), Q(q * (hx + 0.04), -hz, 0.5), foot, inn);
+      const X = hx + ov, Z = q * (hz + ov), n = Math.max(2, Math.round(2 * X / 2.2));   // (the roof's sheets, ~2.2 m wide)
+      for (let i = 0; i < n; i++) { const a = -X + 2 * X * i / n, b = -X + 2 * X * (i + 1) / n, m = [1, 0.96, 1.03][i % 3]; g.quadO(Q(a, 0, h + 0.1), Q(b, 0, h + 0.1), Q(b, Z, ev - dr + 0.1), Q(a, Z, ev - dr + 0.1), roof.map(v => v * m), inn); }
+      const dk = roof.map(v => v * 0.6);
+      g.quadO(Q(-X, Z, ev - dr + 0.1), Q(X, Z, ev - dr + 0.1), Q(X, Z, ev - dr - 0.08), Q(-X, Z, ev - dr - 0.08), dk, inn);   // (the eaves' edge, the gables' boards)
+      for (const e of [-1, 1]) g.quadO(Q(e * X, 0, h + 0.1), Q(e * X, Z, ev - dr + 0.1), Q(e * X, Z, ev - dr - 0.08), Q(e * X, 0, h - 0.08), dk, inn);
+      const pane = (a, w, e0, e1, col) => { for (const [d, m, cc] of [[0.05, 0.09, FR], [0.09, 0, col]]) g.quadO(Q(a - w / 2 - m, q * (hz + d), e0 - m), Q(a + w / 2 + m, q * (hz + d), e0 - m), Q(a + w / 2 + m, q * (hz + d), e1 + m), Q(a - w / 2 - m, q * (hz + d), e1 + m), cc, inn); };
+      const bays = Math.max(1, Math.floor((A - 0.8) / 3.2)), dw = A / bays, dq = Math.floor(bays / 2), top = Math.min(2.15, ev - 0.35);
+      for (let i = 0; i < bays; i++) { const a = -hx + dw * (i + 0.5); if (i === dq) pane(a, 1, 0.12, top, DO); else pane(a, 1.3, 1, top, GL); }
+    }
   }
 
   // the horizon (def.far, Riverside's rsFar): the valley's fields and groves, the wooded slopes of the San Salvador volcano and the ranges
@@ -154,14 +184,15 @@
   // LK.extra: the service roads, the houses and the huts by the circuit (OSM outlines as boxes: white or pale render, a grey or rusty red
   // roof of sheet metal), the horizon; before the crowds and the trees, which keep clear of them
   function qzExtra(o) {
-    const { scen, exclPush, CR, root, out, tex } = o, sk = API.T.def.sk || {}, R = rng(7341), st = { road: 0, buildings: 0, far: 0 };
-    qzWays(o, sk.svc || [], 2.5, [0.9, 0.9, 0.92], tex.asphalt, 'quezaltepeque service roads', st);
-    qzWays(o, sk.trk || [], 1.75, [0.98, 0.8, 0.66], tex.sand, 'quezaltepeque dirt tracks', st);
+    const { scen, exclPush, CR, root, out } = o, sk = API.T.def.sk || {}, R = rng(7341), st = { road: 0, buildings: 0, far: 0 };
+    qzWays(o, sk, st);
     const b6 = sk.bld || [], WALL = [[0.94, 0.93, 0.9], [0.9, 0.88, 0.82]], ROOF = [[0.5, 0.52, 0.54], [0.56, 0.3, 0.22]];
+    const part = (k) => { for (let q = 0; q < b6.length; q += 6) if (q !== k && Math.hypot(b6[q] - b6[k], b6[q + 1] - b6[k + 1]) < 4) return true; return false; };   // (the observation tower: OSM's parts one on the other; its colours: js/world-realizem15-quezaltepeque.js)
     for (let k = 0; k < b6.length; k += 6) {
       const [x, z, L, W, deg, h] = b6.slice(k, k + 6), rot = deg * Math.PI / 180, c = Math.cos(rot), s = Math.sin(rot);
       let y = 1e9; for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) y = Math.min(y, nrGround(x + (a * L * c - b * W * s) / 2, z + (a * L * s + b * W * c) / 2));
-      box(scen.get(x, z), x, y - 0.4, z, L, h + 0.4, W, rot, WALL[Math.floor(R() * 2)], ROOF[Math.floor(R() * 2)], true);
+      const wall = WALL[Math.floor(R() * 2)], roof = ROOF[Math.floor(R() * 2)];
+      if (part(k)) box(scen.get(x, z), x, y - 0.4, z, L, h + 0.4, W, rot, wall, roof, true); else qzHouse(scen.get(x, z), x, y, z, L, W, rot, h, wall, roof);
       exclPush(x, z, Math.hypot(L, W) / 2 + 2); CR.avoid(x, z, Math.hypot(L, W) / 2 + 1); st.buildings++;
     }
     if (API.T.def.far && API.rsFar) { out.dyn.far = API.rsFar(root, API.T.def.far, 'summer', 6, qzFarCol); st.far = 1; }   // (World.update: no car, back where it was built)
@@ -173,6 +204,24 @@
     quezaltepeque: { ban: QZ_BAN, at: QZ_AT, nums: 11, numC: ['#0047ab', '#fff', '#fff'], shirts: QZ_SHIRTS, smoke: false, camps: 0, farms: 0, seC: [1.04, 1.06, 0.9], gravel: false, noVid: true,
       pitBox: [-72, 72, 1], mow: 0.7,   // (the pit building on the right of the main straight, its garages; fainter mowing stripes; no farms by the circuit)
       woods: QZ_WOODS, extra: qzExtra, lane: true, fl: { sv: SV }, ck: 2,   // (ck: chunks twice as big: fewer draws where much of the circuit is in view)
+      /* the level pit ground (pitBox: up to 70 m right of the main straight) reached the leg after Turn 4, 55-70 m from the straight and some
+         6 m lower, and lay as a mound of grass over its asphalt (1008-1046 m). Inside that leg's barriers the ground is the road's own again;
+         behind its right barrier (950-1030 m) it stays level for 8 m and climbs to the pit's level by 18 m,
+         so no node of the 8 m ground grid lifts the verge over the paved run-off at the barrier line */
+      pad: (base) => { let leg = null, bb = null; return (x, z, h) => {
+        const v = base(x, z, h), T = API.T;
+        if (!leg) { leg = []; bb = [1e9, -1e9, 1e9, -1e9]; for (let m = 944; m <= 1066; m += 2) { const i = T.idx(T.startS + m); leg.push(i);
+          bb = [Math.min(bb[0], T.px[i] - 60), Math.max(bb[1], T.px[i] + 60), Math.min(bb[2], T.pz[i] - 60), Math.max(bb[3], T.pz[i] + 60)]; } }
+        if (x < bb[0] || x > bb[1] || z < bb[2] || z > bb[3]) return v;
+        let j = -1, dj = 60; for (const i of leg) { const d = Math.hypot(x - T.px[i], z - T.pz[i]); if (d < dj) { dj = d; j = i; } }
+        if (j < 0 || j === leg[0] || j === leg[leg.length - 1]) return v;
+        const sd = (x - T.px[j]) * T.nx[j] + (z - T.pz[j]) * T.nz[j] > 0, t = dj - (sd ? T.br[j] : T.bl[j]); if (t <= 0) return h;
+        const B = lerp(h, v, sstep(12, 28, t)); if (!sd) return B;
+        const n = nrNear(x, z), i = n.i; if (i < 0) { n.dd = 999; return B; }   // (dd as World's nrH leaves it for the grid)
+        const mi = ((i * T.ds - T.startS) % T.len + T.len) % T.len, k = mi < 200 || mi > T.len - 200 ? sstep(1, 6, n.d - (n.lat > 0 ? T.br[i] : T.bl[i])) : 1;   // (by the straight's own barrier: its ground as it was)
+        const mj = ((j * T.ds - T.startS) % T.len + T.len) % T.len, w = sstep(946, 960, mj) * sstep(1034, 1020, mj);   // (from 1030 m the pit building stands at the barrier: its ground as the pad has it)
+        return lerp(B, lerp(v, lerp(T.hy[j] - 0.3, v, sstep(8, 18, t)), k), w);
+      }; },
       flags: { stand: [{ sv: 0.8, rb: 0.2 }, { sv: 0.7, tm: 0.15, rb: 0.15 }], ga: { sv: 0.8, tm: 0.2 }, camp: { sv: 0.85, tm: 0.15 }, pole: 'sv', podium: 'sv' },
       vid: [], poles: [-70, 70, -1], runoff: ['QUEZALTEPEQUE', 'EL SALVADOR', 'OPICO'], straight: [-250, 300, -1],
       farm: { wall: [0.94, 0.92, 0.86], roof: [0.6, 0.3, 0.2], end: [0.9, 0.88, 0.82], barn: [0.55, 0.45, 0.35], barnRoof: [0.6, 0.3, 0.2], barnEnd: [0.52, 0.42, 0.32] },
