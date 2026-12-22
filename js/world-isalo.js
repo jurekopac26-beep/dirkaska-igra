@@ -173,12 +173,19 @@
     const finA = dFin + 60, startArea = (i) => { const d = dS(i * ds); return d < 140 || (d > dFin - 100 && d < finA); };   // (the walls end 60 m past the line: the plain beyond it has the bank)
     const kindAt = (i) => (startArea(i) ? 1 : 0);   // 0 the low bank, 1 white wall and fence
     const rMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
-    const bank = [0.8, 0.6, 0.42], bankT = [0.86, 0.74, 0.48], wh = [0.92, 0.92, 0.9], whD = [0.74, 0.74, 0.72];
-    const wallRow = (gr, f, side, k) => {
+    const bank = [0.76, 0.54, 0.37], bankT = [0.8, 0.62, 0.43], wh = [0.92, 0.92, 0.9], whD = [0.74, 0.74, 0.72];
+    // the earth of the bank is loose: from sample to sample its crest is up to 8 cm lower, its outer foot up to 0.5 m wider, its colour between
+    // the pale sand, the red earth and dry grass (look only: the barrier line stays); vis: 0 … 1, the bank sinks into the ground at a side road's mouth
+    const bankR = [0.78, 0.48, 0.32], bankG = [0.76, 0.66, 0.4], mixB = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
+    const wallRow = (gr, f, side, k, vis = 1) => {
       const i = Math.floor(f), bar = barF(f, side), tone = 0.94 + crH(i >> 3, side, 73) * 0.1;
       let p, c;
       if (k === 1) { const o = side * (bar + 0.1), o2 = side * (bar + 0.5); p = [PtF(f, o, -0.5), PtF(f, o, 1.07), PtF(f, o, 1.15), PtF(f, o2, 1.15)]; c = [whD, wh, wh, wh]; }
-      else { const o = side * (bar - 0.4), o1 = side * (bar + 0.2), o2 = side * (bar + 1.4); p = [PtF(f, o, -0.1), PtF(f, o1, 0.62), PtF(f, o2, 0.62), PtF(f, side * (bar + 2.4), -0.3)]; c = [bank.map(v => v * tone), bankT.map(v => v * tone), bankT.map(v => v * tone), bank.map(v => v * tone * 0.9)]; }
+      else {
+        const o = side * (bar - 0.4), o1 = side * (bar + 0.2), o2 = side * (bar + 1.4), h = (q) => lerp(-0.2, 0.62 - 0.08 * crH(i, side, q), vis), rd = 0.55 * crH(i, side, 76), gs = 0.5 * crH(i, side, 77);
+        p = [PtF(f, o, lerp(-0.25, -0.1, vis)), PtF(f, o1, h(74)), PtF(f, o2, h(75)), PtF(f, side * (bar + 2.4 + 0.5 * crH(i, side, 78)), -0.3)];
+        c = [mixB(bank, bankR, 0.4 + rd), mixB(bankT, bankR, rd), mixB(bankT, bankG, gs), mixB(bank, bankG, gs)].map((q, n) => q.map(v => v * tone * (n === 3 ? 0.9 : 1)));
+      }
       if (side < 0) { p = p.reverse(); c = c.slice().reverse(); }
       return gr.row(p, c);
     };
@@ -186,10 +193,12 @@
       const gr = new RB();
       for (const side of [-1, 1]) for (const run of tek(side > 0 ? 1 : 0, 1, c0, Math.min(c0 + RC, N - 1))) {
         let prev = -1, pk = -1;
-        for (const f of run) {
+        const f0 = run.z0 ? run[0] : -1e9, f1 = run.z1 ? run[run.length - 1] : 1e9, vis = (f) => sstep(0, 4, Math.min(f - f0, f1 - f) * ds);   // (the bank's end at a mouth: 4 m, one more station inside it)
+        const fs = run.slice(); for (const x of [f0 + 2 / ds, f1 - 2 / ds]) if (x > run[0] && x < run[run.length - 1] && !run.includes(x)) fs.push(x); fs.sort((a, b) => a - b);
+        for (const f of fs) {
           const i = fA(f) + (f >= N - 1 ? 1 : 0), k = kindAt(i);
-          if (prev >= 0 && k !== pk) { gr.link(prev, wallRow(gr, f, side, pk), 0, 3); prev = -1; }
-          const r = wallRow(gr, f, side, k); if (prev >= 0) gr.link(prev, r, 0, 3); prev = r; pk = k;
+          if (prev >= 0 && k !== pk) { gr.link(prev, wallRow(gr, f, side, pk, vis(f)), 0, 3); prev = -1; }
+          const r = wallRow(gr, f, side, k, vis(f)); if (prev >= 0) gr.link(prev, r, 0, 3); prev = r; pk = k;
         }
       }
       addM(gr, rMat, true);
@@ -448,7 +457,24 @@
         addM(gv, gMat);
       }
       if (SR) {
-        const sMat = aMat.clone(); for (const g of SR.asfalt(RB, API.nrGCol)) { const m = addM(g, sMat); if (m) m.userData.stranska = 1; }
+        // the side roads here are dirt tracks (OpenStreetMap: highway=track, no surface given), not asphalt: the ground's material, each row of the strip
+        // widened to nine columns: soft edges in the ground's colour, two wheel ruts 1.5 m apart, dry grass between them away from the mouth
+        const mix = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)], rut = [1.04, 0.8, 0.58], loose = [0.92, 0.64, 0.44], hay = [0.8, 0.7, 0.42];
+        const ends = def.stranske.map(r => r[6].slice(-2));   // (a strip fades into the ground over its last 6 m)
+        class Kolovoz extends RB {
+          row(p) {
+            const hw = Math.hypot(p[4][0] - p[0][0], p[4][2] - p[0][2]) / 2, c = p[2], e = Math.min(0.62, 0.75 / hw), E = [-1, -0.86, -e, -e * 0.55, 0, e * 0.55, e, 0.86, 1];
+            const pts = E.map(v => { const t = (v + 1) * 2, k = Math.min(3, Math.floor(t)), q = t - k, a = p[k], b = p[k + 1]; return [lerp(a[0], b[0], q), lerp(a[1], b[1], q), lerp(a[2], b[2], q)]; });
+            const fd = Math.max(...ends.map(q => sstep(6, 0.5, Math.hypot(c[0] - q[0], c[2] - q[1])))), sredi = sstep(1, 5, nrDist(c[0], c[2]) - 7), h = crH(Math.round(c[0]), Math.round(c[2]), 79);
+            const cols = pts.map((q, k) => {
+              const gc = API.nrGCol(q[0], q[2]), m = Math.min(k, 8 - k);
+              const v = m === 0 ? mix(loose, gc, 0.75 * sredi) : m === 1 ? mix(loose, gc, 0.2 * sredi) : m === 2 ? rut : mix(loose, mix(hay, gc, 0.3), sredi * (m === 3 ? 0.35 : 0.65 + 0.3 * h));
+              return mix(v, gc, fd); });
+            return super.row(pts, cols, pts.map(q => [q[0] / 14, -q[2] / 14]));
+          }
+          link(a, b) { return super.link(a, b, 0, 8); }
+        }
+        for (const g of SR.asfalt(Kolovoz, API.nrGCol)) { const m = addM(g, gMat); if (m) m.userData.stranska = 1; }
         nStb = SR.predmeti((x, z) => { const g = scen.get(x, z); return { quadO: (...a) => g.quadO(...a), triO: (...a) => g.triO(...a), quadUp() {}, triUp() {} }; }); out.stebricki = SR.stebricki;
       }
       G.col = G.cov = P.edge = null;   // (build only)
