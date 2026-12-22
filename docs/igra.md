@@ -224,6 +224,7 @@ Tekmec je avto pred sabo videl šele z 22 m in zaviral pod ~11 m, zato se je v v
 - **Ovinek:** ali je počasni avto v napoto, presoja po idealni liniji na mestu počasnega avta (ne po trenutnem bočnem položaju, ki se skozi ovinek spreminja); tam izbere tudi stran prehitevanja.
 - **Skrit počasni avto:** poleg najbližjega avta si zapomni najbližjega veliko počasnejšega (`aiSlow`), tudi če je za enako hitrim tekmecem, ki se mu ta umakne šele zadnji hip.
 - **Prečno stoječ avto** (po zasuku) šteje toliko širši, kolikor je dolg (`aiAcross`).
+- **Beg pred policijo** je, kot je bil: tam pravilo ne velja (`race.pol`), ker policijski avto v igralca zapelje namenoma in pred njim ne zavira od daleč.
 
 Meritev `node tools/trki/naleti.js <proga> <krogov> <semena>` (12 tekmecev; nalet = udarec zadnjega v sprednjega, trd = zapiralna hitrost ≥ 8 m/s; `GORIVO=0` brez porabe goriva, `RAZLAGA=1` izpiše trde nalete), na dirko, prej → potem:
 

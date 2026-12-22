@@ -5132,7 +5132,7 @@ const Core = (function () {
       if (o === c || o === thr || o.pitG || o.inPit) continue;
       let d = o.dist - c.dist; if (Lw && (d > Lw / 2 || d < -Lw / 2)) d -= Lw * Math.round(d / Lw);   // (a circuit: a car laps apart where it is on the track, J14 in docs/pregled-jedra.md)
       if (X) d = tlGap(c, o, d); if (d < -(c.m.len + o.m.len) * 0.5 - 1 || d > gt + (thr.m.len + o.m.len) * 0.5) continue;
-      if (d > 22.5 + X && d > AIF.look * (Math.max(0, c.vl) - Math.max(0, o.vl))) continue;   // (AIF: the car ahead seen from far: in that lane only a car c closes on as fast counts, not one driving away)
+      if (d > 22.5 + X && d > aifOf(race).look * (Math.max(0, c.vl) - Math.max(0, o.vl))) continue;   // (AIF: the car ahead seen from far: in that lane only a car c closes on as fast counts, not one driving away)
       if (Math.abs((X ? tlD(o, w) : o.q.d) - w) < (c.m.wid + o.m.wid) * 0.5 + 0.4) return true;
     }
     return false;
@@ -5146,6 +5146,8 @@ const Core = (function () {
   // vT <= vl + sqrt(2 a (gap - half lengths - gap0 - re closing)); a m/s^2 well under the brakes' own (the brake controller ramps in), re the scan's age.
   // Only above dv of closing speed: a train of cars at racing speed follows as before. The AI's decisions only, no driving physics.
   const AIF = { look: 2.5, dv: 8.8, a: 6.5, a2: 9.5, gap: 1.5, re: 0.2, vy: 2.2, t: 0.4, lat: 0.35 };
+  // the run from the police (race.pol) as before it: a patrol car is after the player to hit them, it does not brake for them from afar
+  const AIF_POL = { ...AIF, look: 0, dv: Infinity }, aifOf = (race) => race.pol ? AIF_POL : AIF;
   const aiAcross = (o, T) => Math.abs(Math.sin(o.h - T.hd[o.q.i])) * Math.max(0, o.m.len - o.m.wid) * 0.5 || 0;   // (a car standing across the road after a spin: how much wider than its width it is in the way)
   // a very big field (more than LOD.min cars, with the player, not online): an AI car away from the player is worked out at a lower rate, its AI,
   // physics, walls, tow, debris and progress every k-th step over the time since its last one (Race._lodPlan): at the full rate within LOD.a m
@@ -5214,7 +5216,7 @@ const Core = (function () {
     return o;
   }
   function aiDrive(c, race, dt) {
-    const T = race.track, M = c.m, A = c.assist, RL = c.uRl || T.rl;   // (the racing line, or the player's: Race._voznja)
+    const T = race.track, M = c.m, A = c.assist, RL = c.uRl || T.rl, AF = aifOf(race);   // (the racing line, or the player's: Race._voznja)
     const q = c.q;
     const v = Math.max(0, c.vl);
     const N = T.N;
@@ -5229,13 +5231,13 @@ const Core = (function () {
       const ix = (o) => BD ? race.cars.indexOf(o) : 0;   // (level on the side: the first of race.cars, as the loop over all of them)
       // a circuit: a car laps apart (one lapping c, or lapped by it) where it is on the track, its gap less the whole laps between them: a slow,
       // stopped or damaged car a lap down in the way too (J14 in docs/pregled-jedra.md; before, only the dist of the race counted and the AI drove into it)
-      const Lw = T.open ? 0 : T.len, far = Math.max(22.5, AIF.look * v + 0.5);   // (far: the longest look-ahead at this speed, AIF)
+      const Lw = T.open ? 0 : T.len, far = Math.max(22.5, AF.look * v + 0.5);   // (far: the longest look-ahead at this speed, AIF)
       const see = (o, gap) => {
         if (X) gap = tlGap(c, o, gap);
         const closing = v - Math.max(0, o.vl);
-        if (gap < -8 || gap > Math.max(22, AIF.look * closing)) return;   // (AIF: a much slower car is seen from further away)
+        if (gap < -8 || gap > Math.max(22, AF.look * closing)) return;   // (AIF: a much slower car is seen from further away)
         const lat = (X && gap > 0 ? tlD(o, q.d) : o.q.d) - q.d;   // (a rig ahead: its tractor or its trailer, tlD)
-        const fr = closing > AIF.dv, wL = (M.aiLat || 3.2) + (fr ? aiAcross(o, T) : 0), inWay = gap > 0 && (Math.abs(lat) < wL || (fr && !X && Math.abs(o.q.d - RL[o.q.i] - c.aiOff) < wL));
+        const fr = closing > AF.dv, wL = (M.aiLat || 3.2) + (fr ? aiAcross(o, T) : 0), inWay = gap > 0 && (Math.abs(lat) < wL || (fr && !X && Math.abs(o.q.d - RL[o.q.i] - c.aiOff) < wL));
         if (inWay && (closing > -1 || gap < 7) && gap < tgap) { threat = o; tgap = gap; }   // (M.aiLat: a wide vehicle sees a car further to its side as in its way; AIF: a much slower car also where c's own line takes it by the time it is there, the racing line at that car and c's offset from it: through a bend the two are not side by side as now)
         if (inWay && fr && gap < sgap) { slow = o; sgap = gap; }   // (AIF: the nearest much slower car in the way, also one beyond a nearer car of c's own pace that pulls out around it at the last moment)
         if (Math.abs(gap) < (M.len + o.m.len) * 0.5 + 1 && Math.abs(lat) > 1.2 && !o.pitG && !o.inPit && !c.pol) { if (lat > 0) { if (!aU || o.q.d < aU.q.d || (BD && o.q.d === aU.q.d && ix(o) < ix(aU))) aU = o; } else if (!aD || o.q.d > aD.q.d || (BD && o.q.d === aD.q.d && ix(o) < ix(aD))) aD = o; }   // (a car alongside, on either side: the nearest; the steering below keeps clear of it; a patrol car goes for the player as ever)
@@ -5264,7 +5266,7 @@ const Core = (function () {
       else if (threat && threat.vl > 3 && !dnf(threat) && c.flyA !== undefined && race.flyOn) { target = c.laneBias; c.passing = 0; }   // (the flying start's column: no overtaking while it holds; a stopped car is passed)
       else if (threat && c.aiHold === threat) { target = c.laneBias; c.passing = 0; }   // (no room to pass on the paved road: in line behind it)
       else if (threat && !(c.chr && aiWaits(c, threat, race, v))) {
-        const fr = !X && v - Math.max(0, threat.vl) > AIF.dv, rlHere = RL[fr ? threat.q.i : q.i];   // (AIF, a much slower car: the line and the road's width at it, where the pass is, not here)
+        const fr = !X && v - Math.max(0, threat.vl) > AF.dv, rlHere = RL[fr ? threat.q.i : q.i];   // (AIF, a much slower car: the line and the road's width at it, where the pass is, not here)
         const oPos = X ? tlD(threat, q.d) : threat.q.d;
         if (race.slip && c.tow > 0.3 && tgap > 10 + 1.6 * Math.max(0, v - threat.vl) && (c.vprof || race.vprof)[T.idx(q.s + 40 + v * 3.2)] > v - 1) { target = clamp(oPos - rlHere, -2 * T.w, 2 * T.w); c.passing = 0; }   // the slipstream: in the wake first, gaining on it; out of it in time
         else {
@@ -5385,7 +5387,7 @@ const Core = (function () {
     { const o = c.aiThreat, bx = !!KC && !race.pol && !c.inPit, f0 = txv('aiFol', race.cars.length > LOD.min ? LOD.fol : -1, NVK.aiFolM, c), fol = bx && f0 < 0 ? RB_FOL : f0, g0 = (o && fol >= 0 ? Math.max(M.aiGap || 3, (M.len + o.m.len) * 0.5 + fol) : (M.aiGap || 3)) + (race.slip && (c.vprof || race.vprof)[T.idx(q.s + 20 + v * 2.5)] < v - 3 ? 0.12 * v : 0); if (o && !gT && c.aiGap < g0 + 6 && Math.abs((race._tlX ? tlD(o, q.d) : o.q.d) - q.d) < (M.aiFol || 2.1)) vT = Math.min(vT, bx ? Math.max(0, Math.max(0, o.vl) + (c.aiGap - g0) * 0.8) : Math.max(0, o.vl) + Math.max(0, c.aiGap - g0) * 0.8);
       if (o && c.aiHold === o) { const g1 = Math.max(g0, (M.len + o.m.len) / 2 + 2); if (c.aiGap < g1 + 6) vT = Math.min(vT, Math.max(0, Math.max(0, o.vl) + (c.aiGap - g1) * 0.8)); } }   // (the slipstream on: a braking zone 2.5 s ahead, a time gap to the car ahead too, the tow brings it up faster; M.aiFol: a wide vehicle follows one further to its side; Trki: ravni odbijači: square ends do not nest into a car ahead, so the gap is bumper to bumper, RB_FOL at least, and a car too close drops back, never below a stop; c.aiHold: no room beside it, whatever its side: a car's length and 2 m back, dropping back from alongside)
     { const o = c.aiSlow, dv = o ? v - Math.max(0, o.vl) : 0, og = c.aiSlowGap;   // (AIF: a much slower car in the way and no time to clear it by the side: brake by the braking distance to it)
-      if (o && dv > AIF.dv && !gT && !c.pitG && !c.inPit) { const hl = (M.len + o.m.len) * 0.5, need = (M.wid + o.m.wid) * 0.5 + aiAcross(o, T) + AIF.lat, X = race._tlX, od = X ? tlD(o, q.d) : o.q.d, rl = X ? q.d - c.aiOff : RL[o.q.i];
+      if (o && dv > AF.dv && !gT && !c.pitG && !c.inPit) { const hl = (M.len + o.m.len) * 0.5, need = (M.wid + o.m.wid) * 0.5 + aiAcross(o, T) + AIF.lat, X = race._tlX, od = X ? tlD(o, q.d) : o.q.d, rl = X ? q.d - c.aiOff : RL[o.q.i];
         const latN = Math.abs(od - q.d), latP = Math.abs(od - rl - c.aiOff), lat = og > 22 ? latP : Math.min(latN, latP), tc = Math.abs(c.aiOffT - c.aiOff) / AIF.vy + AIF.t;   // (beside it now, and where c's line and offset take it by then; tc: the time its offset takes to get to the pass's)
         if (lat < need) vT = Math.min(vT, Math.max(0, o.vl) + Math.sqrt(2 * (c.passing && Math.abs(od - rl - c.aiOffT) >= need && (og - hl) / dv > tc ? AIF.a2 : AIF.a) * Math.min(1, c.brakeG / BRAKE_G || 1) * Math.max(0, og - hl - AIF.gap - AIF.re * dv))); } }   // (out to pass it with time to clear: on, braking only at the last moment, a2)
     if (c.tfFol) { const F = c.tfFol, g = (F.o.m ? F.o.q.s : race.tf.loop ? race.tf._rs(F.o.s, q.s) : F.o.s) - q.s - M.len / 2 - F.len / 2; vT = Math.min(vT, Math.sqrt(F.vs * F.vs + 10 * Math.max(0, g - 8))); }   // (the open road: no way past yet, behind it)   // right behind someone with no gap yet: follow, don't ram (M.aiGap: the formula keeps a longer gap)
