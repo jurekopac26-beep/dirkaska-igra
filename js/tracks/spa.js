@@ -16,6 +16,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     say: 'Spa', rainP: 0.5,
     cloudTh: 0.22, grassNat: 0.85, lawn: [0.95, 1.0, 0.95],
     zivali: { a: ['roe', 'boar', 'fox', 'cowB', 'hare'], t: ['huntStand', 'logPile', 'fallenTree', 'stumps', 'feedRack'], open: true },
+    noAnimals: true,   // (a circuit has no animals: the user's choice of 24. 11. 2026, World.noAnimals, js/world-zivali.js)
     id: 'spa', name: 'Spa, Belgija', theme: 'spa', laps: 2, halfWidth: 6.5,
     desc: 'Prava proga v Belgiji v pravem merilu (7 km) skozi gozdove Arden: lasnica La Source, spust do Eau Rouge in strm vzpon Raidillon (do 16 %), dolga ravnina Kemmel, Les Combes in Malmedy na vrhu (469 m), dvojni levi ovinek Pouhon, hitri Blanchimont in šikana Bus Stop pred ciljem, za njo pa boksi (zapelji vanje in mehaniki ti popravijo avto). 102 m višinske razlike, dva kroga proti 21 tekmecem. Podatki: \u00a9 OpenStreetMap (ODbL), relief Valonije (SPW, CC BY 4.0).',
     en: { name: 'Spa, Belgium', desc: 'The real circuit in Belgium at full scale (7 km) through the forests of the Ardennes: the La Source hairpin, down to Eau Rouge and the steep climb of Raidillon (up to 16 %), the long Kemmel straight, Les Combes and Malmedy at the top (469 m), the double left of Pouhon, the fast Blanchimont and the Bus Stop chicane before the line, with the pits behind it (drive in and the mechanics fix your car). 102 m of height difference, two laps against 21 rivals. Data: © OpenStreetMap (ODbL), relief of Wallonia (SPW, CC BY 4.0).' },   // (the English page: Jezik · Language)

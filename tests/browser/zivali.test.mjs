@@ -11,7 +11,8 @@
 //   node tests/browser/zivali.test.mjs
 import { serve, launch, openGame, checker } from './lib.mjs';
 
-const TRACKS = ['nring', 'katu', 'bathurst', 'spa', 'caracoles', 'medvode'];   // (Spa in Irohazaka's place, a test track since 12. 11. 2026; Medvode: scenes at their real places with things of their own, its stork that flies off; Katu-Jaryk in Vršič's place, a test track since 6. 11. 2026; Ouninpohja, a test track since 8. 11. 2026, has no animals' scenes)
+const CIRC = ['nring', 'bathurst', 'spa'];   // (circuits: no animals since 24. 11. 2026, the user's choice; their glades keep only the things; which of them already, World.noAnimals says: a circuit still with its animals takes the ordinary checks)
+const TRACKS = ['katu', 'caracoles', 'medvode'];   // (Spa in Irohazaka's place, a test track since 12. 11. 2026; Medvode: scenes at their real places with things of their own, its stork that flies off; Katu-Jaryk in Vršič's place, a test track since 6. 11. 2026; Ouninpohja, a test track since 8. 11. 2026, has no animals' scenes)
 // (how many glades a track must have: Katu-Jaryk's ladder of hairpins keeps each leg's run-off short of the middle between the legs since the
 // serpentines' barriers of Track._buildEdges (limitNear, 6. 11. 2026), so fewer spots fit between them: 5 glades, before 11)
 const MIN = { katu: 4 };
@@ -20,9 +21,18 @@ const srv = await serve();
 const browser = await launch();
 try {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', detail: 'high', shadows: 1, camera: 'chase' }, { width: 640, height: 360 }, { seed: 7 });
-  for (const id of TRACKS.concat(['jezero'])) {
+  let bare = 0;
+  for (const id of CIRC.concat(TRACKS, ['jezero'])) {
     await page.goto(srv.base + '/index.html?proga=' + id + '&t=0.5', { timeout: 300000 });
     await page.waitForFunction(() => window.__game && window.__game.quick && window.__game.quick.done, null, { timeout: 300000 });
+    if (await page.evaluate(() => World.noAnimals(window.__game.race.track.def))) {
+      bare++;
+      const c = await page.evaluate(() => { const w = Render.world, st = w.lifeStats, grp = w.root.getObjectByName('life'); let moving = 0;
+        if (grp) grp.traverse(m => { const u = m.isMesh && m.material.userData; if (u && (u.U || u.herd || u.soft)) moving++; });
+        return { animals: st ? st.animals : 0, groups: st ? st.groups : 0, live: st ? st.live : 0, things: st ? st.things : 0, moving, roos: !!(w.dyn && w.dyn.roos), no: World.noAnimals(window.__game.race.track.def) }; });
+      T.check(`${id}: a circuit has no animals, no other road without them (no scene, no herd, no live one, no kangaroos; its glades keep their things)`, CIRC.includes(id) && c.no && !c.animals && !c.groups && !c.live && !c.moving && !c.roos, JSON.stringify(c));
+      continue;
+    }
     const r = await page.evaluate((id) => {
       const w = Render.world, st = w.lifeStats, Z = World.lifeTable[id], SOC = World.lifeSoc, SC = World.lifeScenes[id], A = World.api, T = window.__game.race.track;
       const grp = w.root.getObjectByName('life'); let meshes = 0, liveMeshes = 0, verts = 0, herdMeshes = 0, herdAnimals = 0;
@@ -104,6 +114,7 @@ try {
     for (const k of ['kamp', 'avtodomi', 'navijaci']) { const gl = new World.GB(); A.campLot(gl, () => 0, 0, 0, 0.3, k, 1); out.push(gl.P.length / 3); }   // (where the circuits' car parks were: one 16 m lot of each kind)
     return out;
   });
+  T.check('at least one circuit is without animals', bare > 0, bare + ' of ' + CIRC.length);
   T.check('the parked car: six kinds, each under 400 vertices', car.slice(0, 6).every(n => n > 100 && n < 400), car.slice(0, 6).join(', '));
   T.check('the car parks\' lite car: under 200 vertices (the full one\'s outline and glasshouse, no rims, bumpers, lights or shadow)', car[6] > 60 && car[6] < 200 && car[6] < Math.min(...car.slice(0, 6)), String(car[6]));
   T.check('where the car parks were: a 16 m lot of the fans\' camp, of motorhomes and caravans, of the fans\' area, each under 800 vertices (fewer than the 7-10 cars it replaces)', car.slice(7).every(n => n > 150 && n < 800), car.slice(7).join(', '));

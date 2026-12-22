@@ -1,10 +1,10 @@
 // WORLD — realizem 15: Hiva, Uzbekistan (docs/realizem.md, »Postopek za vse proge«)
 // What OpenStreetMap maps within 60 m of the road and the track's own world (js/world-hiva.js) does not draw yet.
 // Hooked by a few calls in the track's own builder (js/world-hiva.js; this file loads right after it and is called while the world is built):
-// World.api.hvSurf (the road's surface along the lap), hvPad (the ground under the pond), hvBush (the bushes of the scrub), hvFree (no trees on the water, the parking and the small things), hvHouse (the building by
-// the pond) and hvDraw (all the rest).
-// Drawn: the pond (way 699881027: level water, the ground under it and round it shaped to that level), the building on its western shore
-// by its own outline instead of the world's box over the water (way 785693077), the ground of the park (785714852) with the dry fountain
+// World.api.hvSurf (the road's surface along the lap), hvPad (the ground under the pond), hvBush (the bushes of the scrub), hvFree (no trees on the water, the parking and the small things)
+// and hvDraw (all the rest).
+// Drawn: the pond (way 699881027: level water, the ground under it and round it shaped to that level), the ground under
+// the building on its western shore (way 785693077; the building itself by its outline in js/world-hiva.js, `bo`), the ground of the park (785714852) with the dry fountain
 // (785693079), of the asphalt parking (785714853), of the seven gardens (380415572, 380415576, 380415577, 380415578, 380415580, 380415582,
 // 380415583), of the three grass areas (785714839, 785714840, 1038066627) and of the paved square (380277865), the walls (380415570,
 // 1039133969, 1039133970, 1039133976, 1039133980, 1039133981, 1092293978) and the fences (1039133971, 1039133972, 1039133982) as far as
@@ -63,7 +63,6 @@
     [-55.8, 240.6, -20.7, 251.3, -27.2, 275.3]];
   const SHELTERS = [[202, 278.6], [125.4, 253.1], [53.6, 229.1], [-37, 181.6], [-7.2, 85.8]];
   const BENCHES = [[73.8, -70], [83.8, -93.9], [86, -106.2]];
-  const WIN = [[0.3, 0.28, 0.26], [0.36, 0.32, 0.28], [0.28, 0.36, 0.4]];   // (the windows of the world's houses)
   // the surface along the road (metres from the first station of the track): 1 paving stones, 2 unpaved (way 790667343); elsewhere asphalt
   const SURF = [[71, 236, 1], [422, 573, 2]];
   A.hvSurf = (s) => { for (const [a, b, k] of SURF) if (s >= a && s < b) return k; return 0; };
@@ -225,27 +224,6 @@
         const h = 0.8 + crH(xx, zz, 64) * 1.1, v = 0.86 + crH(xx, zz, 65) * 0.24; plant(3, x, z, h, h * 1.25, [v * 1.04, v, v * 0.9]);
       }
     }
-  };
-
-  /* ---- the building by the pond (way 785693077) by its outline; the height, the colours and the windows as the world's house box ---- */
-  A.hvHouse = (g, bx, bz, y0, hh, wc, R) => {
-    if (Math.abs(bx - 299) > 0.5 || Math.abs(bz + 557.1) > 0.5) return false;
-    R();   // (the one draw of the world's house box: the colours of the houses after it stay as they were)
-    const n = HOUSE.length, win = WIN[Math.floor(A.crH(bx, bz, 13) * WIN.length)], par = wc.map(v => v * 0.93);
-    let sa = 0, yb = y0 - 0.5;
-    for (let i = 0; i < n; i++) { const p = HOUSE[i], q = HOUSE[(i + 1) % n]; sa += p[0] * q[1] - q[0] * p[1]; yb = Math.min(yb, nrGround(p[0], p[1]) - 0.3, nrGround((p[0] + q[0]) / 2, (p[1] + q[1]) / 2) - 0.3); }
-    const lv = [[yb, wc]]; for (let f = 1; f <= Math.round(hh / 3.1); f++) { const a = y0 + f * 3.1 - 1.9; lv.push([a, win], [a + 0.9, wc]); }   // (the rows of windows)
-    lv.push([y0 + hh, par], [y0 + hh + 0.5, null]);
-    for (let i = 0; i < n; i++) {
-      const p = HOUSE[i], q = HOUSE[(i + 1) % n], l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, s = sa > 0 ? 1 : -1, ox = s * (q[1] - p[1]) / l, oz = -s * (q[0] - p[0]) / l;   // (out of the building)
-      for (let k = 0; k + 1 < lv.length; k++) {
-        const ya = lv[k][0], yc = lv[k + 1][0];
-        g.quadO([p[0], ya, p[1]], [q[0], ya, q[1]], [q[0], yc, q[1]], [p[0], yc, p[1]], lv[k][1], [(p[0] + q[0]) / 2 - ox, (ya + yc) / 2, (p[1] + q[1]) / 2 - oz]);
-      }
-    }
-    const top = [0.72, 0.64, 0.52], yt = y0 + hh + 0.5;
-    for (const [a, b, c] of tris(HOUSE)) g.triUp([a[0], yt, a[1]], [b[0], yt, b[1]], [c[0], yt, c[1]], [top, top, top]);
-    return true;
   };
 
   /* ---- the rest, into the scenery chunks: the ground patches, the water, the walls, the fences, the shelters, the benches ---- */
