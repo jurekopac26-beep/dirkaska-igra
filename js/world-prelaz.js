@@ -74,7 +74,7 @@
       seed: 4500, board: 'SA CALOBRA', sub: 'SERRA DE TRAMUNTANA', banner: ['CARRETERA DE SA CALOBRA', 'MA-2141 · SERRA DE TRAMUNTANA'],
       grass: [0.5, 0.5, 0.38], grassDry: [0.6, 0.57, 0.45], grassLush: [0.38, 0.44, 0.27], shrub: [0.22, 0.27, 0.16],
       rock: [0.6, 0.59, 0.56], rockWarm: [0.66, 0.58, 0.48], lichen: [0.48, 0.48, 0.43], scree: [0.62, 0.61, 0.57],
-      bank: [0.52, 0.42, 0.33], flowers: 0.3,   // (the steep banks by the road: the red earth of the karst, terra rossa; few flowers in the dry summer)
+      bank: [0.52, 0.42, 0.33], flowers: 0.3, roadK: 3, plantLo: 1, plantBig: 1,   // (the steep banks by the road: the red earth of the karst, terra rossa; few flowers in the dry summer)
       sat: 0.35, satV: 1.1, snowLine: 9000, snowC: [1.0, 1.02, 1.06],
       rockCols: [[0.56, 0.55, 0.52], [0.62, 0.61, 0.57], [0.5, 0.49, 0.47], [0.63, 0.56, 0.46], [0.56, 0.52, 0.45], [0.6, 0.59, 0.56]],   // (the limestone: pale grey, a little ochre)
       centre: [0.95, 0.95, 0.92], dash: [3.5, 9], solidNear: 40,   // (the Spanish centre line: 3.5 m dashes, 9 m gaps; solid through the hairpins)
@@ -419,6 +419,7 @@
     // the macchia (mastic, wild olive, holm oak scrub: dark rounded clumps), 7 a tussock of càrritx (a fountain of stiff leaves, straw at the
     // tips), 8 holm oak (a dense rounded crown of the darkest green on a short trunk)
     const g = new GB(), R = rng(4140 + kind), rs = API.ROCK_SMOOTH;
+    const NOG = { triO() {}, triON() {} };   // (kind 9: lumps drawn into nothing, their randoms still drawn, so the others stay as they were)
     if (kind === 0 && L.trop) {   // (L.trop: a broadleaf of the tropical forest instead: a slim pale trunk under a wide, lumpy, bright crown)
       cyl(g, 0, 0, 0, 0.035, 0.5, 5, [0.42, 0.38, 0.32]);
       API.ROCK_SMOOTH = true; const col = [0.13, 0.27, 0.1];
@@ -454,9 +455,10 @@
       cone(g, 0, 0.84, 0, 0.04, 0.16, 4, col, tip, 0.4);
     } else {
       API.ROCK_SMOOTH = true; const col = kind === 1 ? [0.1, 0.2, 0.11] : kind === 6 ? [0.16, 0.23, 0.12] : [0.2, 0.28, 0.2], n = kind === 1 ? 6 : kind === 6 ? 5 : 4;
-      for (let k = 0; k < n; k++) { const a = k / n * TAU + R() * 0.5, d = k ? 0.32 : 0; ico(g, Math.cos(a) * d, 0.4 - d * 0.45, Math.sin(a) * d, 0.32, 0.7, vary(col, R, 0.18), R, 0.35); }
+      for (let k = 0; k < n; k++) { const a = k / n * TAU + R() * 0.5, d = k ? 0.32 : 0; ico(kind === 9 && (!k || k === 2) ? NOG : g, Math.cos(a) * d, 0.4 - d * 0.45, Math.sin(a) * d, 0.32, 0.7, vary(col, R, 0.18), R, 0.35); }
     }
-    if (kind === 9) {   // a light clump of scrub (two lumps: the banks between Kotor's legs, many of them, L.bkCap)
+    if (kind === 9) {   // a light clump of scrub (two lumps: the banks between Kotor's legs, many of them, L.bkCap), with two of the generic four above (not their
+      // middle one, inside this bigger one and never seen, nor the one opposite this second one: the phone's load, the busiest place's most-drawn mesh, 72 -> 48 vertices)
       API.ROCK_SMOOTH = true; const col = [0.17, 0.24, 0.12];
       ico(g, 0, 0.42, 0, 0.38, 0.72, vary(col, R, 0.12), R, 0.3); ico(g, 0.32, 0.34, 0.14, 0.27, 0.75, vary(col, R, 0.16), R, 0.35);
     }
@@ -733,8 +735,11 @@
       const wuv = (p) => [p[0] / 10, -p[2] / 10];
       const solid = (s) => hairS.some(h => Math.abs(s - h) < L.solidNear) || s < sStart + 20 || s > sFin - 10;
       const osmR = PRESEK && L.osmBrezSred && L.osmBrezSred[PRESEK], brezSred = (s) => !!osmR && osmR.some(r => s > sStart + r[0] * (sFin - sStart) && s < sStart + r[1] * (sFin - sStart));
+      const rK = L.roadK || 1;   // (L.roadK: the asphalt, its lines and the shoulder in chunks of rK road chunks, fewer draws; the verge, heavier, stays at one)
+      let gr0, gl0, gs0;
       for (let c0 = 0, RC = L.roadChunk || 60; c0 < N - 1; c0 += RC) {   // (L.roadChunk: longer chunks, fewer draw calls)
-        const gr0 = new GB(true), gl0 = new GB(), gs0 = new GB(true), gv0 = new GB(true);
+        if (c0 % (RC * rK) === 0) { gr0 = new GB(true); gl0 = new GB(); gs0 = new GB(true); }
+        const gv0 = new GB(true);
         if (SR) { const cE = Math.min(c0 + RC, N - 1);   // (with side roads: the white edge lines open at their mouths, then broken across them where the rules say so)
           for (const si of [0, 1]) { const o0 = si ? w - 0.45 : -(w - 0.3), o1 = si ? w - 0.3 : -(w - 0.45);
             for (const run of SR.tek(si, 2, c0, cE)) for (let k = 0; k + 1 < run.length; k++) { const f0 = run[k], f1 = run[k + 1], g = FB && fadeI[Math.floor(f0)] ? FB.gl : gl0;
@@ -771,7 +776,7 @@
           }
         }
         SB.emit(c0, c0 + RC, gr0, gs0, gl0);   // (the side roads that meet the road in this chunk)
-        addM(gr0, aMat); addM(gl0, lMat); addM(gs0, sMat); addM(gv0, gMat);
+        if ((c0 + RC) % (RC * rK) === 0 || c0 + RC >= N - 1) { addM(gr0, aMat); addM(gl0, lMat); addM(gs0, sMat); } addM(gv0, gMat);
         if (SR) { const gb = new API.RB(true); SR.robovi(gb, c0, Math.min(c0 + RC, N), plGCol); addM(gb, gMat); }   // (the side roads' shoulders: the ground's colour and the verges' material)
       }
       if (SR) { const sM = aMat.clone(); for (const g of SR.asfalt(API.RB, plGCol)) { const m = addM(g, sM); if (m) m.userData.stranska = 1; } }   // (their strips: a clone of the asphalt's material)
@@ -1292,8 +1297,9 @@
     const pMat = ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut);
     const wMat = tuftWindMat(out.dyn.wind || (out.dyn.wind = { value: 0 })), wB = wMat.onBeforeCompile; ouCutMat(wMat, cut);   // (the grass: in the wind, and the cut)
     { const cB = wMat.onBeforeCompile; wMat.onBeforeCompile = (sh) => { wB(sh); cB(sh); }; wMat.customProgramCacheKey = () => 'tuftWindCut'; wMat.side = THREE.FrontSide; }
-    const plo = L.plantLo && LOD.tier === 0;   // (L.plantLo, Furka's: on NIZKA the flower cushions and the stones lighter, at the same spots, as Beartooth's)
-    const pk = [0, 1, 2, 3].map(k => new IChunks(plo && (k === 1 || k === 3) ? API.ownRnd(() => API.btPlantGeo(k, true)) : API.btPlantGeo(k), k === 0 ? wMat : pMat, k === 3 ? 64 : 96));
+    const plo = !!L.plantLo && LOD.tier === 0;   // (L.plantLo, Furka's: on NIZKA the flower cushions and the stones lighter, at the same spots, as Beartooth's)
+    const big = plo && !!L.plantBig;   // (L.plantBig, with plantLo: the grass and the boulders in bigger chunks too, fewer draws)
+    const pk = [0, 1, 2, 3].map(k => new IChunks(plo && (k === 1 || k === 3) ? API.ownRnd(() => API.btPlantGeo(k, true)) : API.btPlantGeo(k), k === 0 ? wMat : pMat, k === 3 ? 64 : !big ? 96 : k === 0 ? 128 : k === 2 ? 192 : 96));
     const flowerC = [[1.0, 0.92, 0.35], [0.66, 0.5, 0.95], [1, 1, 1], [0.95, 0.5, 0.75], [0.5, 0.65, 1.0]];
     let nPlants = 0;
     {

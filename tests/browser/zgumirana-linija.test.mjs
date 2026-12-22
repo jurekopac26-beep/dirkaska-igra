@@ -115,6 +115,10 @@ try {
     const sh = await page.evaluate((at) => { const Z = window.__zl, N = window.__game.race.track.N, i0 = (at - 22 + N) % N; Z.place(i0); const on = Z.shot(i0, 14, 32, true), off = Z.shot(i0, 14, 32, false); return { on, off }; }, s0.at);
     T.check('from the camera behind the car: the layer in sight, one draw call more than without it', sh.on.vis && sh.on.n >= 2 && sh.on.calls === sh.off.calls + 1, JSON.stringify({ calls: [sh.on.calls, sh.off.calls], pts: sh.on.n }));
     T.check('... and the road on the player\'s line darker with it', sh.on.lum > 0 && sh.on.lum < sh.off.lum - 3, `luminance ${sh.on.lum.toFixed(1)} with the layer, ${sh.off.lum.toFixed(1)} without`);
+    // the lap's arc (render.js rubberArc): the frame just drawn left the draw range on the arc in sight, short of the whole lap
+    const dr = await page.evaluate(() => { const ln = Render.scene.getObjectByName('rubberline'), g = ln.geometry; return { L: ln.userData.lapIdx, len: g.index.count, a: g.drawRange.start, n: g.drawRange.count }; });
+    T.check('the lap is drawn as one range: only the arc in sight, not the whole lap', dr.len === 2 * dr.L && dr.a >= 0 && dr.a < dr.L && dr.n > 0 && dr.n < dr.L && dr.a + dr.n <= dr.len,
+      `indices ${dr.a}..${dr.a + dr.n} of ${dr.L}`);
   }
 
   // 2. Tianmen, an open road the player has driven: their measured line; the layer in the dry without a race laying it, gone in the rain
