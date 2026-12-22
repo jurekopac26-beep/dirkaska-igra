@@ -132,7 +132,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
           for (let i = 0; i < 9; i++) face(q(0.74 + i * 0.0384, 0.74 + (i + 1) * 0.0384, 0.45, -0.02), i % 2 ? [0.5, 0.52, 0.55] : [0.07, 0.07, 0.08], [1, 0, 0], HOLE);
           for (const sd of [-1, 1]) face([[0.74, 0.44], [0.74, 0.73], [1.078, 0.72], [1.086, 0.44]].map(([y, z]) => [x(y) - 0.025, y, sd * z]), [0.05, 0.05, 0.055], [1, 0, 0], HOLE);
           K.part('grille', () => {   // (the grille: a part of its own, off in a head-on knock)
-            K.rect(1.638, 0.92, 0, 0.9, 0.2, B);
+            K.rect(1.647, 0.92, 0, 0.9, 0.2, B);   // (its frame, all of it ahead of the front panel, which leans back: cut by the panel it had a step at each side)
             K.grille(1.646, 0.92, 0, 0.86, 0.17, { slats: 2, col: B, slatCol: K.shade(P, 0.85) });
             K.rect(1.638, 0.92, 0, 0.9, 0.2, [0.14, 0.14, 0.15], { dir: '-x', inner: true });   // (its back, seen when it lies face down)
           });
