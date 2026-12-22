@@ -113,7 +113,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     // ('wing': the tail's top behind the glass and the lip on it), the glass hatch the 'trunk'
     look: {
       hi: true,   // (Nastavitve · Detajli avtov: Visoki: the small things under the bonnet, at the end of build)
-      engine: [1.0, 0.62], budget: { inner: 1800 }, budgetHi: { inner: 2600 },   // (its engine bay and its cabin, as KOLIBRI's: the pad with its dials, the wheel, the buckets, the doors' cards: the inner block over a car's 800; drawn only once a door hangs, a pane breaks or a part is off)
+      engine: [1.0, 0.62], budget: { inner: 1400 }, budgetHi: { inner: 1750 },   // (its engine bay and its cabin, as KOLIBRI's: the pad with its dials, the wheel, the buckets, the doors' cards: the inner block over a car's 800; drawn only once a door hangs, a pane breaks or a part is off)
       body: { len: 4.29, wid: 1.76, roofY: 1.23,
         //       x       w      yb    ybelt  wt     yt     cr     kind  tuck
         secs: [[-2.145, 0.75, 0.31, 0.6, 0.68, 0.925, 0.03, 'b', 0.12],     // the tail's face (its corners rounded off; the ducktail's lip on it)
@@ -294,65 +294,71 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           face([[0.48, 0.212, -0.76], [0.48, 0.212, 0.76], [0.62, 0.5, 0.76], [0.62, 0.5, -0.76]], CARP, [-1, 0.4, 0]);
           face([[-0.93, 0.212, -0.7], [-0.93, 0.212, 0.7], [-0.97, 0.52, 0.7], [-0.97, 0.52, -0.7]], CARP, [1, 0.1, 0]);
           face([[-0.97, 0.52, 0.7], [-0.97, 0.52, -0.7], [-1.5, 0.52, -0.6], [-1.5, 0.52, 0.6]], CARP, UP);
-          K.box(-0.14, 0.212, 0, 1.48, 0.193, 0.22, 0, CARP, PL2, true, IN);
+          face([[-0.88, 0.405, -0.11], [-0.88, 0.405, 0.11], [0.6, 0.405, 0.11], [0.6, 0.405, -0.11]], PL2, UP);
+          for (const sd of [-1, 1]) face([[-0.88, 0.212, sd * 0.11], [0.6, 0.212, sd * 0.11], [0.6, 0.405, sd * 0.11], [-0.88, 0.405, sd * 0.11]], CARP, [0, 0, sd]);
           // the dashboard's pad (rolled top and knee edge) before the block, the dials' cowl
           const prof = (z) => [[0.2, 0.85], [0.135, 0.845], [0.1, 0.815], [0.1, 0.67], [0.135, 0.6], [0.2, 0.57]].map(([x, y]) => [x, y, z]);
-          K.skin([-0.76, -0.14, 0.14, 0.76].map(prof), (k, e) => e === 2 ? PL2 : PL, PL, PL, IN);
+          K.skin([-0.76, 0.76].map(prof), (k, e) => e === 2 ? PL2 : PL, PL, PL, IN);
           K.box(0.125, 0.845, DZ, 0.15, 0.03, 0.48, 0, PL, PL, true, IN);
-          // the dials: a ring, the black face, the white marks (the rev counter's last one red), the red needle
-          const GX = 0.097, dial = (y, z, r, n, nt, na, red) => { const p = (a, k, t) => [GX - 0.004, y + Math.sin(a) * r * k + Math.cos(a) * t, z + Math.cos(a) * r * k - Math.sin(a) * t];
-            K.discX(GX, y, z, r + 0.007, n, ALU, -1, IN); K.discX(GX - 0.002, y, z, r, n, BLK, -1, IN);
-            for (let i = 0; i < nt; i++) { const a = Math.PI * (1.25 - i * 1.5 / (nt - 1)); face([p(a, 0.7, -0.003), p(a, 0.7, 0.003), p(a, 0.95, 0.003), p(a, 0.95, -0.003)], red && i === nt - 1 ? RED : WH, BK); }
+          // the dials: a ring, the black face, the white marks (three; High: all, the rev counter's last one red), the red needle
+          const GX = 0.097, hexX = (x, y, z, r, n, col) => { const pts = []; for (let i = 0; i < n; i++) { const a = (i + 0.5) / n * Math.PI * 2; pts.push([x, y + Math.cos(a) * r, z + Math.sin(a) * r]); } face(pts, col, BK); };
+          const dial = (y, z, r, n, nt, na, red) => { const p = (a, k, t) => [GX - 0.004, y + Math.sin(a) * r * k + Math.cos(a) * t, z + Math.cos(a) * r * k - Math.sin(a) * t];
+            hexX(GX, y, z, r + 0.007, n, ALU); hexX(GX - 0.002, y, z, r, n, BLK);
+            for (let i = 0; i < nt; i++) { const a = Math.PI * (1.25 - i * 1.5 / (nt - 1)); face([p(a, 0.66, 0), p(a, 0.95, 0.0045), p(a, 0.95, -0.0045)], red && i === nt - 1 ? RED : WH, BK); }
             face([p(na, 0, -0.004), p(na, 0, 0.004), [GX - 0.005, y + Math.sin(na) * r * 0.85, z + Math.cos(na) * r * 0.85]], RED, BK); };
-          dial(0.757, DZ, 0.05, 10, 7, Math.PI * 0.95, true); dial(0.757, DZ - 0.105, 0.038, 10, 5, Math.PI * 0.3); dial(0.757, DZ + 0.105, 0.038, 10, 5, Math.PI * 1.05);
-          dial(0.75, DZ - 0.186, 0.026, 8, 0, Math.PI * 0.6); dial(0.75, DZ + 0.186, 0.026, 8, 0, Math.PI * 0.4);
-          // the round vents at the pad's ends, the glovebox's lid with its catch
-          for (const z of [-0.69, 0.69]) { K.discX(GX, 0.765, z, 0.038, 8, PL3, -1, IN); K.discX(GX - 0.002, 0.765, z, 0.028, 8, BLK, -1, IN); }
-          K.rect(GX, 0.735, 0.4, 0.4, 0.11, PL, Object.assign({ dir: '-x' }, IN)); K.rect(GX - 0.002, 0.772, 0.4, 0.07, 0.014, PL3, Object.assign({ dir: '-x' }, IN));
+          const hi = K.hi, DN = hi ? 10 : 8;
+          dial(0.757, DZ, 0.05, DN, hi ? 7 : 3, Math.PI * 0.95, true); dial(0.757, DZ - 0.105, 0.038, DN, hi ? 5 : 3, Math.PI * 0.3); dial(0.757, DZ + 0.105, 0.038, DN, hi ? 5 : 3, Math.PI * 1.05);
+          dial(0.75, DZ - 0.186, 0.026, 6, 0, Math.PI * 0.6); dial(0.75, DZ + 0.186, 0.026, 6, 0, Math.PI * 0.4);
+          // the round vents at the pad's ends, the glovebox's lid (High: with its catch)
+          for (const z of [-0.69, 0.69]) { hexX(GX, 0.765, z, 0.038, 6, PL3); hexX(GX - 0.002, 0.765, z, 0.028, 6, BLK); }
+          K.rect(GX, 0.735, 0.4, 0.4, 0.11, PL, Object.assign({ dir: '-x' }, IN)); if (hi) K.rect(GX - 0.002, 0.772, 0.4, 0.07, 0.014, PL3, Object.assign({ dir: '-x' }, IN));
           // the centre stack, leaning from the pad down to the tunnel: two round vents, the radio with its display, three heater dials, a tray
           { const SX = -0.04, SY = 0.405, SDX = 0.14, SDY = 0.395, SL = Math.hypot(SDX, SDY), sn = [-SDY / SL, SDX / SL, 0];
             const sp = (s, z, e) => [SX + SDX * s + sn[0] * (e || 0.003), SY + SDY * s + sn[1] * (e || 0.003), z];
             const disc = (s, z, r, n, col, e) => { const pts = []; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; pts.push(sp(s + Math.sin(a) * r / SL, z + Math.cos(a) * r, e)); } face(pts, col, sn); };
             const quad = (s0, s1, z0, z1, col, e) => face([sp(s0, z0, e), sp(s0, z1, e), sp(s1, z1, e), sp(s1, z0, e)], col, sn);
-            K.skin([-0.14, 0.14].map(z => [[0.2, 0.8, z], [0.1, 0.8, z], [SX, SY, z], [0.2, SY, z]]), PL2, PL, PL, IN);
-            for (const z of [-0.068, 0.068]) { disc(0.88, z, 0.04, 8, PL3); disc(0.88, z, 0.03, 6, BLK, 0.005); }
+            face([[0.1, 0.8, -0.14], [0.1, 0.8, 0.14], [SX, SY, 0.14], [SX, SY, -0.14]], PL2, sn); for (const sd of [-1, 1]) face([[0.2, 0.8, sd * 0.14], [0.1, 0.8, sd * 0.14], [SX, SY, sd * 0.14], [0.2, SY, sd * 0.14]], PL, [0, 0, sd]);
+            for (const z of [-0.068, 0.068]) { disc(0.88, z, 0.04, 6, PL3); disc(0.88, z, 0.03, 6, BLK, 0.005); }
             quad(0.56, 0.74, -0.1, 0.1, BLK); quad(0.63, 0.71, -0.05, 0.05, [0.2, 0.7, 0.5], 0.005);
-            for (const z of [-0.078, 0.078]) disc(0.65, z, 0.013, 5, PL3, 0.005);
-            for (const z of [-0.075, 0, 0.075]) { disc(0.42, z, 0.026, 6, PL3); quad(0.43, 0.475, z - 0.003, z + 0.003, WH, 0.005); }
+            for (const z of [-0.075, 0, 0.075]) { disc(0.42, z, 0.026, 6, PL3); if (hi) quad(0.43, 0.475, z - 0.003, z + 0.003, WH, 0.005); }
             quad(0.1, 0.3, -0.09, 0.09, PL); }
-          // the wheel: its rim, three spokes, the boss, the column into the pad, the two stalks
+          // the wheel: its rim, three spokes, the boss, the column into the pad (High: the two stalks)
           { const C = [-0.02, 0.72, DZ], ax = [0.93, -0.37], R = 0.165, rr = 0.016, e2 = [-ax[1], ax[0]];
             const at = (a, q, d) => [C[0] + Math.sin(a) * e2[0] * q + ax[0] * d, C[1] + Math.sin(a) * e2[1] * q + ax[1] * d, C[2] + Math.cos(a) * q];
-            const rings = []; for (let i = 0; i <= 10; i++) { const a = i / 10 * Math.PI * 2; rings.push([[R - rr, -rr * 0.8], [R + rr, -rr * 0.8], [R, rr * 1.2]].map(([q, d]) => at(a, q, d))); }
+            const rings = []; const RN = hi ? 10 : 8; for (let i = 0; i <= RN; i++) { const a = i / RN * Math.PI * 2; rings.push([[R - rr, -rr * 0.8], [R + rr, -rr * 0.8], [R, rr * 1.2]].map(([q, d]) => at(a, q, d))); }
             K.skin(rings, [0.05, 0.05, 0.055], null, null, IN);
-            for (const a of [0, Math.PI, -Math.PI / 2]) K.bar(at(a, 0.04, 0), at(a, R - rr, 0), 0.012, PL2, inn());
-            K.cyl(at(0, 0, -0.012), at(0, 0, 0.02), 0.05, PL, inn({ n: 8, capA: PL3 }));
-            K.cyl(at(0, 0, 0.02), at(0, 0, 0.16), 0.03, PL, inn({ n: 6 }));
-            for (const s of [-1, 1]) K.bar(at(0, 0, 0.09), at(0, s * 0.13, 0.075), 0.008, PL2, inn({ n: 3 })); }
+            for (const a of [0, Math.PI, -Math.PI / 2]) K.bar(at(a, 0.04, 0), at(a, R - rr, 0), 0.012, PL2, inn({ n: 3 }));
+            K.cyl(at(0, 0, -0.012), at(0, 0, 0.02), 0.05, PL, inn({ n: 6, capA: PL3, capB: null }));
+            K.bar(at(0, 0, 0.02), at(0, 0, 0.16), 0.03, PL, inn());
+            if (hi) for (const s of [-1, 1]) K.bar(at(0, 0, 0.09), at(0, s * 0.13, 0.075), 0.008, PL2, inn({ n: 3 })); }
           // the pedals (the throttle the narrow one by the tunnel) and the rest for the left foot
           for (const [dz, w] of [[-0.24, 0.035], [-0.11, 0.03], [0, 0.03], [0.1, 0.02]]) face([[0.5, 0.27, DZ + dz - w], [0.5, 0.27, DZ + dz + w], [0.525, 0.36, DZ + dz + w], [0.525, 0.36, DZ + dz - w]], dz < -0.2 ? PL3 : ALU, [-0.9, 0.3, 0]);
-          // the seats: the cushion with its bolsters, the back with its wings, the head restraint; the belt
-          for (const sd of [-1, 1]) { const z = sd * 0.36;
-            K.box(-0.5, 0.215, z, 0.5, 0.115, 0.42, 0, LTH2, LTH, true, IN);
-            for (const s2 of [-1, 1]) K.box(-0.5, 0.3, z + s2 * 0.215, 0.48, 0.075, 0.07, 0, LTH2, LTH2, true, IN);
-            K.plate([[-0.72, 0.34, z - 0.19], [-0.72, 0.34, z + 0.19], [-0.86, 0.8, z + 0.17], [-0.86, 0.8, z - 0.17]], 0.09, LTH, IN);
-            for (const s2 of [-1, 1]) K.plate([[-0.69, 0.38, z + s2 * 0.21], [-0.77, 0.4, z + s2 * 0.21], [-0.88, 0.74, z + s2 * 0.195], [-0.8, 0.74, z + s2 * 0.195]], 0.06, LTH2, IN);
+          // the seats: one hollowed section across for the cushion between its bolsters, one for the back between its wings (the outer
+          // sides, the tops, the hollow), the head restraint; the belt
+          for (const sd of [-1, 1]) { const z = sd * 0.36, ST = [LTH2, LTH2, LTH, LTH2, LTH2];
+            const shell = (A, B, out) => { for (let i = 0; i < 5; i++) face([A[i], B[i], B[i + 1], A[i + 1]], ST[i], out[i]);   // (the end A: its two bolsters, the middle)
+              face([A[0], A[1], [A[1][0], A[1][1], A[2][2]], [A[0][0], A[0][1], A[2][2]]], LTH2, out[5]); face([A[5], A[4], [A[4][0], A[4][1], A[3][2]], [A[5][0], A[5][1], A[3][2]]], LTH2, out[5]); };
+            const cu = (x) => [[0.215, -0.25], [0.375, -0.245], [0.33, -0.165], [0.33, 0.165], [0.375, 0.245], [0.215, 0.25]].map(([y, w]) => [x, y, z + w]);
+            shell(cu(-0.25), cu(-0.74), [[0, 0, -1], UP, UP, UP, [0, 0, 1], [1, 0, 0]]); face([[-0.25, 0.215, z - 0.165], [-0.25, 0.215, z + 0.165], [-0.25, 0.33, z + 0.165], [-0.25, 0.33, z - 0.165]], LTH2, [1, 0, 0]);
+            const bk = (x, y, k) => [[-0.1, -0.24], [0.06, -0.235], [0, -0.15], [0, 0.15], [0.06, 0.235], [-0.1, 0.24]].map(([d, w]) => [x + d, y + d * 0.3, z + w * k]);
+            const FW = [1, 0.3, 0], b0 = bk(-0.7, 0.33, 1), b1 = bk(-0.83, 0.79, 0.86); shell(b1, b0, [[0, 0, -1], FW, FW, FW, [0, 0, 1], UP]);
+            face([b1[0], b1[5], b0[5], b0[0]], LTH2, BK); face([[b1[0][0], b1[0][1], b1[2][2]], b1[2], b1[3], [b1[5][0], b1[5][1], b1[3][2]]], LTH2, UP);   // (its back, the top's middle)
             K.plate([[-0.855, 0.76, z - 0.12], [-0.855, 0.76, z + 0.12], [-0.88, 0.88, z + 0.105], [-0.88, 0.88, z - 0.105]], 0.08, LTH2, IN);
             K.bar([-0.86, 0.84, z + sd * 0.19], [-0.45, 0.36, z - sd * 0.17], 0.012, [0.32, 0.32, 0.34], inn({ n: 3 })); }
           // on the tunnel: the lever in its gaiter, the handbrake, the lid between the seats
-          K.cyl([-0.2, 0.405, 0], [-0.2, 0.455, 0], 0.05, PL, inn({ n: 5, r2: 0.02 }));
-          K.bar([-0.2, 0.44, 0], [-0.225, 0.56, 0], 0.008, ALU, inn());
+          K.bar([-0.2, 0.405, 0], [-0.2, 0.455, 0], 0.05, PL, inn({ r2: 0.015 }));
+          K.bar([-0.2, 0.44, 0], [-0.225, 0.56, 0], 0.008, ALU, inn({ n: 3 }));
           K.box(-0.227, 0.555, 0, 0.042, 0.042, 0.042, 0, BLK, PL3, true, IN);
-          K.bar([-0.36, 0.415, 0.03], [-0.6, 0.5, 0.03], 0.014, PL3, inn());
+          K.bar([-0.36, 0.415, 0.03], [-0.6, 0.5, 0.03], 0.014, PL3, inn({ n: 3 }));
           K.box(-0.75, 0.405, 0, 0.22, 0.04, 0.2, 0, PL, LTH2, true, IN);
-          // the doors' cards (on the doors): the panel, its leather inset, the armrest, the catch, the speaker, the pull
+          // the doors' cards (on the doors): the panel, its leather inset, the armrest, the catch, the speaker
           for (const sd of [-1, 1]) { const host = sd < 0 ? 'doorL' : 'doorR', z = sd * 0.795, oo = { inner: true, host }, dir = sd < 0 ? 'z' : '-z';
             K.rect(0.06, 0.57, z, 1.04, 0.44, PL, Object.assign({ dir }, oo));
             K.rect(0.0, 0.66, z - sd * 0.002, 0.8, 0.13, LTH, Object.assign({ dir }, oo));
-            K.box(-0.05, 0.52, z - sd * 0.035, 0.55, 0.05, 0.07, 0, PL2, PL2, true, oo);
+            { const a = z - sd * 0.07, q = [[-0.325, 0.57, z], [0.225, 0.57, z], [0.225, 0.57, a], [-0.325, 0.57, a], [-0.325, 0.5, z], [0.225, 0.5, z]];   // (its top, the slope under it, its ends)
+              face([q[0], q[1], q[2], q[3]], PL2, UP, oo); face([q[3], q[2], q[5], q[4]], PL2, [0, -1, -sd], oo); face([q[0], q[3], q[4]], PL2, BK, oo); face([q[1], q[2], q[5]], PL2, [1, 0, 0], oo); }
             K.rect(0.4, 0.73, z - sd * 0.003, 0.09, 0.03, ALU, Object.assign({ dir }, oo));
-            K.rect(0.42, 0.43, z - sd * 0.003, 0.15, 0.12, [0.05, 0.05, 0.055], Object.assign({ dir }, oo));
-            K.bar([-0.3, 0.66, z - sd * 0.004], [-0.24, 0.57, z - sd * 0.04], 0.008, PL3, { n: 3, inner: true, host }); } }
+            K.rect(0.42, 0.43, z - sd * 0.003, 0.15, 0.12, [0.05, 0.05, 0.055], Object.assign({ dir }, oo)); } }
         // ---- under the bonnet (docs/deli.md; seen once it opens, hangs or is off): SOKOL's own engine, the short twin rotor along the car
         //      low behind the front axle: three iron plates with the two rotor housings between them, the front cover with its pulleys, the
         //      intake's plenum on top with its runners down the left, the exhaust manifold with the pair of small turbos on the right, the
@@ -362,42 +368,46 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         { const o = { inner: true, part: 'body' }, ob = (n, x) => Object.assign({ n: n < 5 ? n : n > 6 ? 6 : n - 1 }, x || {}, o), od = (dir) => Object.assign({ dir }, o);
           const AL = [0.62, 0.63, 0.66], AL2 = [0.5, 0.51, 0.54], IR = [0.27, 0.28, 0.3], HO = [0.1, 0.1, 0.11], HO2 = [0.17, 0.17, 0.18], EX = [0.44, 0.32, 0.24], TK = [0.86, 0.86, 0.8], ST = [0.15, 0.15, 0.16];
           const pipe = (pts, r, c, n) => { for (let i = 1; i < pts.length; i++) K.bar(pts[i - 1], pts[i], r, c, ob(n || 5)); };
+          // (a round body along x, its open end hidden, the front one capped from the rim: two triangles less a cap; a flat many-sided lid facing up)
+          const rx = (x0, x1, y, z, r, c, cap, n, r2) => { n = n || 6; K.bar([x0, y, z], [x1, y, z], r, c, Object.assign({ n, r2 }, o)); const e = r2 || r, pts = []; for (let i = 0; i < n; i++) { const t = (i + 0.5) / n * Math.PI * 2; pts.push([x1, y + Math.sin(t) * e, z - Math.cos(t) * e]); } K.face(pts, cap || c, o); };
+          const lid = (x, y, z, r, c, n) => { n = n || 6; const pts = []; for (let i = 0; i < n; i++) { const t = (i + 0.5) / n * Math.PI * 2; pts.push([x + Math.sin(t) * r, y, z + Math.cos(t) * r]); } K.face(pts, c, o); };
           // the bulkhead with the servo and the brake fluid; the gearbox's bell, down into the tunnel
           K.rect(0.635, 0.5, 0, 1.3, 0.54, K.shade(P, 0.6), od('x'));
-          K.cyl([0.64, 0.62, -0.36], [0.72, 0.62, -0.36], 0.095, HO2, ob(8, { capB: HO }));
+          rx(0.64, 0.72, 0.62, -0.36, 0.095, HO2, HO);
           K.box(0.79, 0.655, -0.36, 0.09, 0.05, 0.055, 0, TK, HO, true, o);
-          K.cyl([0.81, 0.375, 0], [0.63, 0.32, 0], 0.15, AL2, ob(8, { r2: 0.095 }));
+          K.bar([0.81, 0.375, 0], [0.63, 0.32, 0], 0.15, AL2, ob(8, { r2: 0.095 }));
           // the twin rotor: the irons (rear, middle, front), the housings between them, the front cover, the eccentric shaft's pulley
           for (const [x, l] of [[0.825, 0.05], [0.955, 0.05], [1.085, 0.05]]) K.box(x, 0.26, 0, l, 0.259, 0.36, 0, IR, AL2, true, o);
-          for (const x of [0.89, 1.02]) K.cyl([x - 0.04, 0.39, 0], [x + 0.04, 0.39, 0], 0.158, AL, ob(8));
+          for (const x of [0.89, 1.02]) K.bar([x - 0.04, 0.39, 0], [x + 0.04, 0.39, 0], 0.158, AL, ob(8));
           K.box(1.15, 0.28, 0, 0.08, 0.239, 0.3, 0, AL2, AL, true, o);
-          K.cyl([1.19, 0.35, 0], [1.22, 0.35, 0], 0.072, HO, ob(8, { capB: IR }));
+          rx(1.19, 1.22, 0.35, 0, 0.072, HO, IR);
           // the intake: the plenum across the top, its two runners down the left side, the throttle, the pipe from the intercooler
-          K.box(0.89, 0.555, -0.045, 0.19, 0.085, 0.15, 0, AL, AL, false, o);
+          K.box(0.89, 0.555, -0.045, 0.19, 0.085, 0.15, 0, AL, AL, true, o);
           for (const x of [0.845, 0.935]) pipe([[x, 0.6, -0.11], [x, 0.51, -0.235], [x, 0.4, -0.175]], 0.026, AL2);
-          K.cyl([0.985, 0.6, -0.03], [1.05, 0.6, -0.03], 0.036, AL2, ob(6));
+          K.bar([0.985, 0.6, -0.03], [1.06, 0.6, -0.03], 0.036, AL2, ob(6));
           pipe([[1.05, 0.6, -0.03], [1.62, 0.6, -0.11], [1.96, 0.41, -0.27]], 0.031, HO);
           // the exhaust: the manifold on the right, the downpipe back under the floor
           K.box(0.955, 0.33, 0.215, 0.26, 0.08, 0.075, 0, EX, EX, true, o);
-          pipe([[0.83, 0.42, 0.29], [0.72, 0.32, 0.25], [0.64, 0.235, 0.2]], 0.034, EX);
+          pipe([[0.83, 0.42, 0.29], [0.72, 0.32, 0.25], [0.64, 0.235, 0.2]], 0.034, EX, 3);
           // the pair of small turbos one behind the other (the hot half by the manifold, the cold half ahead of it), their pipe forward
           K.deli('turbo', () => {
-            for (const x of [0.875, 1.045]) { K.cyl([x - 0.045, 0.42, 0.3], [x + 0.012, 0.42, 0.3], 0.052, EX, ob(6, { capA: EX }));
-              K.cyl([x + 0.02, 0.42, 0.3], [x + 0.07, 0.42, 0.3], 0.062, AL, ob(8, { capA: AL2, capB: HO })); }
+            for (const x of [0.875, 1.045]) { K.cyl([x - 0.045, 0.42, 0.3], [x + 0.02, 0.42, 0.3], 0.052, EX, ob(6, { capB: null }));
+              rx(x + 0.02, x + 0.07, 0.42, 0.3, 0.062, AL, HO, 6); K.rect(x + 0.02, 0.42, 0.3, 0.1, 0.1, AL2, od('-x')); }
             pipe([[1.075, 0.37, 0.32], [1.6, 0.34, 0.39], [1.95, 0.34, 0.33]], 0.026, AL2); });
           // the air box on its mount, its snout forward, the duct across to the turbos
           K.deli('filter_zraka', () => { K.box(1.13, 0.522, -0.2, 0.22, 0.1, 0.15, 0, HO2, HO, true, o);
             pipe([[1.2, 0.56, -0.13], [1.24, 0.53, 0.16], [1.11, 0.42, 0.3]], 0.028, HO); });
           K.deli('akumulator', () => K.box(-1.78, 0.276, -0.5, 0.2, 0.17, 0.14, 0, HO, HO2, true, o));   // (in the boot: the weight off the nose)
+          const fan = (z) => { const pts = []; for (let i = 0; i < 8; i++) { const t = i / 8 * Math.PI * 2; pts.push([1.694, 0.4 + Math.cos(t) * 0.135, z + Math.sin(t) * 0.135]); } K.face(pts, HO, o); };
           // the nose: the radiator leaning on its panel, its fan, the hoses to the pump and back; the intercooler behind the mouth
           K.box(1.73, 0.22, 0, 0.045, 0.36, 0.72, 0, [0.3, 0.31, 0.33], HO, true, o);
           K.rect(1.7, 0.4, 0, 0.62, 0.32, HO2, od('-x'));
-          K.discX(1.694, 0.4, 0.15, 0.135, 8, HO, -1, o);
-          pipe([[1.71, 0.53, 0.24], [1.45, 0.51, 0.1], [1.18, 0.485, -0.02]], 0.02, HO);
-          pipe([[1.71, 0.27, -0.27], [1.4, 0.29, -0.2], [1.14, 0.34, -0.14]], 0.02, HO);
+          fan(0.15);
+          pipe([[1.71, 0.53, 0.24], [1.45, 0.51, 0.1], [1.18, 0.485, -0.02]], 0.02, HO, 3);
+          pipe([[1.71, 0.27, -0.27], [1.4, 0.29, -0.2], [1.14, 0.34, -0.14]], 0.02, HO, 3);
           K.box(1.98, 0.22, 0, 0.06, 0.2, 0.8, 0, AL2, AL, true, o);
           // the shell round it: the rails, the crash bar on their ends, the support panel's top, the aprons, the strut towers, the bottles
-          for (const sd of [-1, 1]) { K.box(1.34, 0.215, sd * 0.45, 1.38, 0.085, 0.075, 0, K.shade(P, 0.55), K.shade(P, 0.7), true, o);
+          for (const sd of [-1, 1]) { K.rect(1.34, 0.3, sd * 0.45, 1.38, 0.075, K.shade(P, 0.7), od('y')); for (const q of [-1, 1]) K.rect(1.34, 0.2575, sd * 0.45 + q * 0.0375, 1.38, 0.085, K.shade(P, 0.55), od(q > 0 ? 'z' : '-z'));
             K.rect(1.75, 0.42, sd * 0.64, 0.4, 0.36, K.shade(P, 0.6), od(sd < 0 ? 'z' : '-z'));
             K.box(1.2, 0.44, sd * 0.6, 0.15, 0.24, 0.11, 0, K.shade(P, 0.6), K.shade(P, 0.8), true, o); }
           K.box(2.055, 0.23, 0, 0.045, 0.1, 1.06, 0, ST, null, true, o);
@@ -405,48 +415,34 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.box(1.6, 0.3, -0.55, 0.12, 0.2, 0.11, 0, TK, [0.15, 0.3, 0.62], true, o);
           K.box(1.6, 0.3, 0.55, 0.12, 0.17, 0.11, 0, TK, HO, true, o);
           for (const id of ['cip', 'vzmeti', 'amortizerji', 'stabilizatorji', 'dim_gum']) K.deli(id, () => {});   // (the hidden parts: mounts)
-          // High: the small things on it all
-          if (K.hi) { const RD = [0.7, 0.12, 0.1], YE = [0.86, 0.7, 0.12], th = (pts, c, r) => pipe(pts, r || 0.006, c || HO, 3);
-            // the coils on the left rail with their four leads to the plugs (two to a rotor), the bolts round the front cover, the oil's filler, the dipstick
-            K.box(0.95, 0.3, -0.45, 0.2, 0.055, 0.06, 0, HO2, HO, false, o);
-            for (const x of [0.89, 1.02]) for (const y of [0.34, 0.41]) th([[x + (y > 0.4 ? 0.03 : -0.03), 0.345, -0.43], [x, y + 0.03, -0.29], [x, y, -0.15]], y > 0.4 ? RD : [0.12, 0.2, 0.5]);
-            for (const [y, z] of [[0.3, -0.13], [0.3, 0.13], [0.49, 0.13], [0.42, -0.135]]) K.discX(1.194, y, z, 0.011, 5, IR, 1, o);
-            K.cyl([1.15, 0.515, 0.05], [1.15, 0.555, 0.05], 0.022, HO, ob(6, { capB: YE }));
-            th([[0.955, 0.51, 0.06], [0.955, 0.64, 0.075]], AL); K.box(0.955, 0.635, 0.075, 0.012, 0.022, 0.03, 0, YE, YE, false, o);
-            // the filter's snout and its lid's clips, the water pump's pulley, the alternator with its pulley, the belt round the three pulleys, the oil filter
-            K.deli('filter_zraka', () => { pipe([[1.24, 0.57, -0.2], [1.42, 0.55, -0.26]], 0.034, HO);
-              for (const x of [1.07, 1.19]) K.box(x, 0.585, -0.278, 0.02, 0.03, 0.008, 0, AL, AL, false, o); });
-            K.cyl([1.19, 0.465, -0.07], [1.22, 0.465, -0.07], 0.042, HO, ob(6, { capB: AL }));
-            K.cyl([1.09, 0.44, -0.235], [1.19, 0.44, -0.235], 0.05, AL, ob(8, { capA: IR, capB: AL2 }));
-            K.cyl([1.19, 0.44, -0.235], [1.22, 0.44, -0.235], 0.026, HO, ob(6, { capB: AL }));
+          // High: the small things on it all, those in sight from above
+          if (K.hi) { const RD = [0.7, 0.12, 0.1], YE = [0.86, 0.7, 0.12], BL = [0.12, 0.2, 0.5], th = (pts, c, r) => pipe(pts, r || 0.006, c || HO, 3);
+            // the coils on the left rail with their four leads to the plugs (two to a rotor), the oil's filler
+            K.box(0.95, 0.3, -0.45, 0.2, 0.055, 0.06, 0, HO2, HO, true, o);
+            for (const x of [0.89, 1.02]) for (const y of [0.34, 0.41]) th([[x + (y > 0.4 ? 0.03 : -0.03), 0.345, -0.43], [x, y + 0.03, -0.29], [x, y, -0.15]], y > 0.4 ? RD : BL);
+            K.bar([1.15, 0.515, 0.05], [1.15, 0.555, 0.05], 0.022, HO, ob(4)); lid(1.15, 0.556, 0.05, 0.026, YE);
+            // the filter's snout, the alternator with its pulley, the belt round the pulleys
+            K.deli('filter_zraka', () => pipe([[1.24, 0.57, -0.2], [1.42, 0.55, -0.26]], 0.034, HO));
+            rx(1.09, 1.19, 0.44, -0.235, 0.05, AL, AL2); rx(1.19, 1.22, 0.44, -0.235, 0.026, HO, AL, 5);
             th([[1.208, 0.422, 0.012], [1.208, 0.507, -0.07], [1.208, 0.466, -0.235], [1.208, 0.414, -0.235], [1.208, 0.278, -0.01]], HO, 0.008);
-            K.cyl([1.06, 0.3, -0.18], [1.06, 0.3, -0.26], 0.038, [0.12, 0.2, 0.5], ob(8, { capB: [0.12, 0.2, 0.5] }));
-            // the plenum's ribs, the clamps on the pipes, the vacuum's lines with their valves
+            // the plenum's ribs, the turbos' two valves
             for (const x of [0.835, 0.89, 0.945]) K.rect(x, 0.6425, -0.045, 0.012, 0.13, AL2, od('y'));
-            for (const [x, y, z, r] of [[1.075, 0.6, -0.03, 0.034], [1.33, 0.587, -0.022, 0.034]]) K.cyl([x, y, z], [x + 0.014, y, z], r, AL, ob(6));
-            for (const z of [-0.1, -0.05, 0]) th([[0.81, 0.62, z], [0.74, 0.6, z + 0.03], [0.65, 0.64, z + 0.06]]);
-            for (const x of [0.86, 1.03]) { K.cyl([x + 0.015, 0.475, 0.335], [x + 0.055, 0.475, 0.335], 0.022, YE, ob(6, { capA: YE, capB: YE })); th([[x + 0.035, 0.49, 0.33], [x - 0.02, 0.56, 0.2], [0.93, 0.6, 0.02]]); }
-            // the brakes' master cylinder and its lines, the wipers' motor, the fuse box, the loom along the bulkhead
-            K.cyl([0.72, 0.62, -0.36], [0.86, 0.62, -0.36], 0.024, AL2, ob(6, { capB: IR }));
-            th([[0.84, 0.6, -0.36], [0.8, 0.45, -0.42], [0.8, 0.3, -0.46]], AL, 0.005); K.cyl([0.79, 0.704, -0.36], [0.79, 0.717, -0.36], 0.02, HO, ob(6, { capB: HO2 }));
-            K.cyl([0.64, 0.66, 0.2], [0.71, 0.66, 0.2], 0.036, IR, ob(6, { capB: AL2 }));
-            K.box(0.675, 0.52, 0.45, 0.075, 0.13, 0.2, 0, HO2, HO, false, o);
-            th([[0.71, 0.55, 0.54], [1.12, 0.55, 0.56], [1.5, 0.45, 0.6], [1.7, 0.5, 0.62]], HO, 0.01);
-            // the towers' tops with their nuts, a brace from each to the bulkhead
-            for (const sd of [-1, 1]) { K.cyl([1.2, 0.68, sd * 0.6], [1.2, 0.69, sd * 0.6], 0.046, AL2, ob(6, { capB: IR }));
-              K.bar([1.18, 0.7, sd * 0.585], [0.645, 0.745, sd * 0.24], 0.011, AL, ob(4));
-              // the oil coolers in the nose's corners, the bottles' caps
-              K.box(1.94, 0.24, sd * 0.56, 0.04, 0.15, 0.15, 0, AL2, AL, false, o);
-              K.cyl([1.6, sd < 0 ? 0.5 : 0.47, sd * 0.55], [1.6, sd < 0 ? 0.52 : 0.49, sd * 0.55], 0.024, HO, ob(6, { capB: sd < 0 ? [0.12, 0.3, 0.7] : HO2 })); }
-            // the radiator: its cap, the second fan, the fans' blades, both cores' fins; the horns
-            K.cyl([1.73, 0.58, 0.28], [1.73, 0.597, 0.28], 0.026, AL, ob(6, { capB: AL2 }));
-            K.discX(1.694, 0.4, -0.15, 0.135, 8, HO, -1, o); for (const z of [-0.15, 0.15]) K.discX(1.69, 0.4, z, 0.045, 6, AL2, -1, o);
+            for (const x of [0.86, 1.03]) rx(x + 0.015, x + 0.055, 0.475, 0.335, 0.022, YE, YE, 5);
+            // the brakes' master cylinder, the fluid's cap, the wipers' motor, the fuse box
+            K.bar([0.72, 0.62, -0.36], [0.86, 0.62, -0.36], 0.024, AL2, ob(4)); lid(0.79, 0.706, -0.36, 0.02, HO2);
+            rx(0.64, 0.71, 0.66, 0.2, 0.036, IR, AL2, 5);
+            K.box(0.675, 0.52, 0.45, 0.075, 0.13, 0.2, 0, HO2, HO, true, o);
+            // the towers' tops, a brace from each to the bulkhead; the oil coolers in the nose's corners, the bottles' caps
+            for (const sd of [-1, 1]) { lid(1.2, 0.682, sd * 0.6, 0.046, AL2); K.bar([1.18, 0.7, sd * 0.585], [0.645, 0.745, sd * 0.24], 0.011, AL, ob(3));
+              K.box(1.94, 0.24, sd * 0.56, 0.04, 0.15, 0.15, 0, AL2, AL, true, o);
+              lid(1.6, sd < 0 ? 0.502 : 0.472, sd * 0.55, 0.03, sd < 0 ? [0.12, 0.3, 0.7] : HO2); }
+            // the radiator: its cap, the second fan, the fans' hubs and blades, both cores' fins
+            lid(1.73, 0.582, 0.28, 0.026, AL2); fan(-0.15);
+            for (const z of [-0.15, 0.15]) { for (const a of [0.5, 2.07]) { const c = Math.cos(a), q = Math.sin(a), w = 0.012; K.face([[-w, -1], [w, -1], [w, 1], [-w, 1]].map(([u, v]) => [1.691, 0.4 + v * 0.12 * c - u * q, z + v * 0.12 * q + u * c]), IR, o); } K.rect(1.689, 0.4, z, 0.07, 0.07, AL2, od('-x')); }
             for (const y of [0.27, 0.32, 0.37]) K.rect(2.0115, y, 0, 0.74, 0.012, HO, od('x'));
-            for (const z of [-0.15, 0.15]) for (const a of [0.5, 2.07]) { const c = Math.cos(a) * 0.12, q = Math.sin(a) * 0.12; K.bar([1.688, 0.4 - c, z - q], [1.688, 0.4 + c, z + q], 0.005, IR, ob(3)); }
             for (const y of [0.29, 0.37, 0.45, 0.53]) K.rect(1.7535, y, 0, 0.68, 0.012, HO, od('x'));
-            for (const z of [-0.36, 0.36]) K.cyl([1.86, 0.46, z], [1.9, 0.46, z], 0.02, RD, ob(6, { r2: 0.042, capB: HO }));
-            // the battery's poles with their leads
-            K.deli('akumulator', () => { for (const [z, c] of [[-0.54, RD], [-0.46, HO]]) K.cyl([-1.73, 0.446, z], [-1.73, 0.462, z], 0.012, c, ob(5, { capB: c })); }); } }
+            // the battery's poles
+            K.deli('akumulator', () => { for (const [z, c] of [[-0.54, RD], [-0.46, HO2]]) lid(-1.73, 0.449, z, 0.014, c, 4); }); } }
       },
     },
   });
