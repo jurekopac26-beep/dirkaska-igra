@@ -346,7 +346,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   // number, the last step up's; streak = good windows in a row; trial = windows till a step up of the shadows is judged, upFrom = from what;
   // upLock = no more steps up of the shadows this visit; cap30 = a steady 30 frames a second on a phone short of ~45 (O-3-16 A, see adaptive()),
   // capSlow = windows in a row that call for it, capW = the window it came on, capNeed = windows before it is tried off, capTry = windows till that is judged
-  const perf = { sum: 0, n: 0, good: 0, slow: 0, pending: false, slowAvg: 0, check: 0, restore: false, keep: false, best: Infinity, need: 3, w: 0, upW: -9, streak: 0, trial: 0, upFrom: '', upLock: false, cap30: false, capSlow: 0, capW: 0, capNeed: 15, capTry: 0, bz: 0, busy: 0, sur: 0, fullBad: 0, fullLock: false, low: 0, fake: false };   // (bz, busy = the frames' own work on the main thread, summed and a window's mean; sur = windows in a row with a surplus, fullBad = short windows in a row under a phone's full shadows, fullLock = those not tried again this visit; low = windows at the floor of every cheap lever, see adaptive(); fake = fed by a test, __game.adaptFeed)
+  const perf = { sum: 0, n: 0, good: 0, slow: 0, pending: false, slowAvg: 0, check: 0, restore: false, keep: false, best: Infinity, need: 3, w: 0, upW: -9, streak: 0, trial: 0, upFrom: '', upLock: false, cap30: false, capSlow: 0, capW: 0, capNeed: 15, capTry: 0, bz: 0, busy: 0, sur: 0, fullBad: 0, fullLock: false, low: 0, lim30: 0, limD: 0, fake: false };   // (bz, busy = the frames' own work on the main thread, summed and a window's mean; sur = windows in a row with a surplus, fullBad = short windows in a row under a phone's full shadows, fullLock = those not tried again this visit; low = windows at the floor of every cheap lever, see adaptive(); lim30 = the resolution at which even frames of 33.3 ms began, 0 = none, limD = how far it fell since with no gain: a limit of the system's, see adaptive(); fake = fed by a test, __game.adaptFeed)
   let autoNoShadows = false;   // shadows switched off by adaptive() for this visit only (never saved: S.shadows keeps the player's choice)
   let autoShLite = false;   // the cheaper shadows chosen by adaptive() for this visit only (Render's settings.shadowLite)
   let autoShFull = false;   // a phone's full shadows, given by adaptive() for this visit only to one with a lasting surplus (docs/telefon-sence-svet.md)
@@ -2742,6 +2742,9 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   // (pause menu) goes straight to the race: the usual grid, the player at the back of it (PLAYER_GRID).
   let qual = null;   // { id, cr (a championship round, or -1), seed, rain, nAI, back, diff, phys, sims: { k, r, t, times }, lap, lapShown, newRec, wait, res: { grid, order, rows } }
   const qualiOn = (d) => !!S.quali && !isTT(d) && !d.open && !(mp && mp.race) && !/^(elim|lov|endless|drag)$/.test(modeSet(d));   // (Zabava: no lap to fly before the elimination race either, nor before the endless drive)   // (a race up an open road, Vršič: no lap to fly, straight to the grid)
+  // the same track driven again: its world built anew first when adaptive() lowered the tier meanwhile (docs/telefon-sence-svet.md). Not online
+  // (the others would wait), nor on the NEW VERSION's map, which stands on the world as built
+  function raceAgain(mode) { if (track && worldTier !== detailTier() && !(mp && mp.race) && !nv) ensureTrack(track.def.id, () => newRace(mode)); else newRace(mode); }
   function startRace() { qual = null; pkF.fresh = true; newRace(qualiOn(track.def) && !nv ? 'quali' : undefined); }   // the menus' Start: a new qualifying first, when it is on
   // a very big field (more than Q_BIG rivals, Nürburg's hundred): the rivals' laps worked out at Q_DT (a quarter of the work), in shorter turns
   // between the frames (the time looked at more often: a phone's frame keeps its budget); a lap at 30 Hz is Q_K slower than at the full rate,
@@ -7128,8 +7131,17 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     const avg = perf.sum / perf.n * 1000; perf.busy = perf.bz / perf.n; perf.sum = 0; perf.n = 0; perf.bz = 0; perf.w++;
     // the world a tier lower for the next race (decision of 22. 12. 2026, docs/telefon-sence-svet.md): 30 s of windows at the floor of every
     // cheap lever (the lowest resolution, every effect down: short of the screen's rate there, or held at the steady 30) without a full
-    // recovery between them. Only 'Samodejno', one tier a world, never mid-race: the world on the screen stays as built (worldTier)
-    const lowTick = () => { if (S.detail === 'auto' && autoTier > 0 && autoTier === worldTier && ++perf.low >= 15) { autoTier--; perf.low = 0; } };
+    // recovery between them. Only 'Samodejno', one tier a world, never mid-race: the world on the screen stays as built (worldTier).
+    // Not when the system itself holds the page at 30 (a phone's power saving, a 30 Hz screen): even frames of 33.3 ms with little work of
+    // their own, and still the same after the resolution fell by 0.2 or more (lim30: where they began, limD: the fall). A lighter world
+    // would gain nothing there. Quicker or busy windows end it, a slower one (a stall) does not; a slow one (over 36 ms) counts all the
+    // same. Under the game's own steady 30 (cap30) every window is ~33 ms: what was seen before it holds till the next try without it
+    if (!perf.cap30 && avg < 34.2) {
+      const k30 = Render.getDynScale();
+      perf.lim30 = avg < 32.8 || perf.busy > 16 ? 0 : Math.max(perf.lim30, k30); perf.limD = perf.lim30 ? perf.lim30 - k30 : 0;
+    }
+    const sys30 = avg < 36 && perf.limD > 0.2 - 1e-6;
+    const lowTick = () => { if (sys30) { perf.low = 0; return; } if (S.detail === 'auto' && autoTier > 0 && autoTier === worldTier && ++perf.low >= 15) { autoTier--; perf.low = 0; } };
     // a steady 30 frames a second (O-3-16, decision A, 8. 12. 2026): a phone that holds 30 is left alone (its windows are ~33 ms by
     // choice, not slow: nothing steps down, nothing back up); one that does not hold even 30 (over 36 ms) goes on down as before
     if (perf.cap30) { if (avg < 36) { perf.good = perf.slow = perf.streak = perf.sur = 0; lowTick(); return; } }
@@ -7181,6 +7193,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     // windows in a row or one under 50 frames a second (past the first, which holds the shaders' compile) take them away at the next break,
     // for the rest of the visit: on a phone they are the first to go, before the effects' and the resolution's own steps come back
     perf.sur = good && k >= 1 && fl === 0 && detailDistK >= 1 && perf.busy <= 8 && (vs.k <= 1 || avg <= 12.5) ? perf.sur + 1 : 0;
+    if (perf.pending === 'full' && !perf.sur) perf.pending = false;   // (a window without a surplus before the break: not given, another 60 s first)
     if (autoShFull) {
       perf.fullBad = good || perf.w - perf.upW <= 1 ? 0 : perf.fullBad + 1;
       if (!perf.pending && perf.w - perf.upW > 1 && (perf.fullBad >= 2 || avg > 20)) { perf.pending = 'back'; perf.upFrom = 'full'; perf.fullLock = true; }
@@ -7338,13 +7351,13 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       case 'comm-test': Comm.setSpeech(!!+S.sound); Comm.unlock(); Comm.test(); break;
       case 'eng-test': Comm.setSpeech(!!+S.sound); Comm.unlock(); Comm.test('eng'); break;   // (Glas inženirja: the engineer's voice)
       case 'start': if (!owned(Core.MODELS[S.car].id)) { toast(tr('Ta avto še ni tvoj: kupi ga v izbiri avta.'), 3000); break; } if (S.control === 'tilt') enableTilt(true); Comm.unlock(); champRun = false; school = null; ensureTrack(S.track, startRace); break;
-      case 'quali-go': newRace(); break;   // (the grid qualifying gave)
-      case 'quali-skip': qual = null; newRace(); break;
+      case 'quali-go': raceAgain(); break;   // (the grid qualifying gave)
+      case 'quali-skip': qual = null; raceAgain(); break;
       case 'resume': resume(); break;
-      case 'over-again': if (race && race.chal) chalGo(); else if (race && race.quali) newRace('quali'); else newRace(); break;   // (KONEC IGRE: the same race again, a championship's round too)
+      case 'over-again': if (race && race.chal) chalGo(); else raceAgain(race && race.quali ? 'quali' : undefined); break;   // (KONEC IGRE: the same race again, a championship's round too)
       case 'over-res': finishRace(); break;
       case 'restart': if (!owned(Core.MODELS[S.car].id)) { toast(tr('Ta avto še ni tvoj: kupi ga v izbiri avta.'), 3000); break; }   // (a rented car's race over: its rent given back at the results)
-        if (race && race.chal) chalGo(); else if (race && race.quali) newRace('quali'); else if (race && race.champ && (race.player.finished || race.isOut(race.player))) openChamp(); else if (track && worldTier !== detailTier() && !(mp && mp.race)) ensureTrack(track.def.id, () => newRace()); else newRace(); break;   // (qualifying: its lap again; a championship round already driven (or retired from) counts: on to the standings)
+        if (race && race.chal) chalGo(); else if (race && race.quali) raceAgain('quali'); else if (race && race.champ && (race.player.finished || race.isOut(race.player))) openChamp(); else raceAgain(); break;   // (qualifying: its lap again; a championship round already driven (or retired from) counts: on to the standings)
       case 'calibrate': Input.calibrate(); toast(tr('Sredina nagiba je nastavljena.')); break;
       case 'tilt-invert': S.tiltInvert = S.tiltInvert ? 0 : 1; save(); applySettings(); break;
       case 'fullscreen': goFullscreen(); break;
@@ -7833,7 +7846,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       window.__game = { get startCam() { return { v: scV, t: Render.startCam.t, T: Render.startCam.T, k: Render.startCamK() }; }, startCamForce: (v) => { scForce = v | 0; }, comm: Comm, get ver() { return gameVer(); }, get race() { return race; }, get demo() { return demo; }, get phase() { return phase; }, get pitAuto() { return { st: pa.st, t: pa.t, n: pa.n, stop: pa.stop, k: pa.k }; }, get pauseInfo() { return piInfo && JSON.parse(JSON.stringify(piInfo)); }, get stopsLog() { return tw && race ? race.cars.map(c => ({ name: c.name, me: c === race.player, n: tw.stops.get(c) || 0, sets: (tw.sets.get(c) || { h: [] }).h.slice() })) : null; }, get pitStop() { return { on: cst.on, ok: cst.ok, rows: cst.rows.slice(), sel: cst.sel && Object.assign({}, cst.sel), def: cst.def && Object.assign({}, cst.def), plan: cst.plan && Object.assign({}, cst.plan), tl: cst.tl, tl0: cst.tl0, h: cst.h, h0: cst.h0, he: cst.he }; }, msg: (t, c, d) => showMsg(t, c, d), toast: (t, ms, tag) => toast(t, ms, tag), get toastTag() { return toastTag; }, get pkFly() { return pkF.on ? { t: phaseT, k: pkF.k } : null; }, get loadMs() { return loadMs; }, get fr() { return { raf: fr.raf, drawn: fr.drawn, demo: fr.demo, hz: Math.round(1000 / vs.ms), k: vs.k }; }, get stats() { return JSON.parse(JSON.stringify(st)); }, ghostLink: null, profExport, ghShare: (id, how) => ghShare(id, how), marksOf: (id) => { const d = Core.TRACKS.find(x => x.id === id); return d ? mkGet(mkKey(d)).then(l => l.map(u => Array.from(u))) : Promise.resolve([]); }, marksFriendOf: (id) => { const d = Core.TRACKS.find(x => x.id === id); return d ? mkGet(MK_F + mkKey(d)).then(l => l.map(u => Array.from(u))) : Promise.resolve([]); }, get ghostF() { return ghFr && { name: ghFr.name, t: ghFr.t, lap: ghFr.g.lap }; }, get tower() { return tw && { rows: [...$('h-tower').querySelectorAll('.tw-r')].map(r => r.innerText.replace(/\s+/g, ' ').trim()), stops: race.cars.map(c => tw.stops.get(c) || 0) }; }, get repro() { return repro && { seed: repro.seed, on: !!(race && race.opts.repro) }; }, recSum: () => { if (!recd) return null; let h = 2166136261; for (const f of recd.frames) { const u = new Uint32Array(f.buffer, f.byteOffset, f.length); for (let i = 0; i < u.length; i++) h = Math.imul(h ^ u[i], 16777619); } return { n: recd.frames.length, h: (h >>> 0).toString(16) }; },   // (the recording's digest: the same race twice, the same frames)
         get quick() { return quick && { q: Object.assign({}, quick.q), done: quick.done }; }, get saver() { return saverOn(); }, get cap30() { return perf.cap30 || cap30F; }, set batLow(v) { batLow = !!v; renderSettings(); }, get screen() { return screen; }, get recFlags() { return recd ? recd.flags.map(f => Object.assign({}, f)) : null; }, S, onAction, pause, resume,
         get qual() { return qual && { id: qual.id, cr: qual.cr, seed: qual.seed, rain: qual.rain, sims: qual.sims ? qual.sims.k : 0, n: qual.nAI, lap: qual.lap, grid: qual.res ? qual.res.grid : 0 }; },
-        get adapt() { return { dyn: Render.getDynScale(), fx: Render.getFxLevel(), shadowsOn: shadowsOn(), lite: shadowLite(), autoLite: autoShLite, auto: autoNoShadows, trial: perf.trial, upLock: perf.upLock, best: perf.best, pending: perf.pending, restore: perf.restore, keep: perf.keep, check: perf.check, full: autoShFull, fullLock: perf.fullLock, sur: perf.sur, busy: perf.busy, low: perf.low, tier: detailTier(), worldTier, cap30: perf.cap30 }; },
+        get adapt() { return { dyn: Render.getDynScale(), fx: Render.getFxLevel(), shadowsOn: shadowsOn(), lite: shadowLite(), autoLite: autoShLite, auto: autoNoShadows, trial: perf.trial, upLock: perf.upLock, best: perf.best, pending: perf.pending, restore: perf.restore, keep: perf.keep, check: perf.check, full: autoShFull, fullLock: perf.fullLock, sur: perf.sur, busy: perf.busy, low: perf.low, limD: perf.limD, tier: detailTier(), worldTier, cap30: perf.cap30 }; },
         // (tests/browser/sence-svet.test.mjs: n windows of 2 s with frames of ms milliseconds and busy ms of their own work, in place of the real frames from then on)
         adaptFeed(ms, busy, n) { perf.fake = true; perf.sum = perf.n = perf.bz = 0; const w = perf.w + (n || 1); let i = 0; while (perf.w < w && i++ < 1e5) adaptive(ms / 1000, busy, true); return perf.w; },
         get net() { if (!mp) return null; const R = mp.race, F = R && [...R.cars.values()][0];   // (theirs, left, got: the first of the others)

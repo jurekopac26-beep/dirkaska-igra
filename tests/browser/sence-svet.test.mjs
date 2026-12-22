@@ -2,7 +2,7 @@
 // docs/telefon-sence-svet.md). adaptive() (js/game.js) is fed made-up 2 s windows (window.__game.adaptFeed: frames of so many ms, so many
 // ms of the frame's own work), so the rules are checked as written, whatever the test machine's own speed (software WebGL is slow):
 //   A. a phone (the pointer coarse), Jezero: the cheaper shadows to start with; windows without a surplus (the frame's own work over
-//      8 ms) never ask for the full ones; 30 windows with one in a row do, carried out only at a break (the pause); the first window after
+//      8 ms) never ask for the full ones; 30 windows with one in a row do, carried out only at a break (the pause), called off by a window without one before it; the first window after
 //      the step is not judged, one short window is forgiven, two in a row take them away at the next break for the rest of the visit.
 //      Then 15 windows at the floor of every cheap lever: 'Samodejno' a tier lower, the world on the screen as built; Znova builds it
 //      at the lower tier and the race runs
@@ -10,6 +10,8 @@
 //      tier lowered however long it is slow; the player's own Sence: never the full ones by themselves
 //   C. a computer (the pointer fine): no full shadows by this rule (it has its own, 'up'); the count of slow windows starts again
 //      once everything is whole
+//   D. a phone held at 30 by the system (33.4 ms frames with 4 ms of work, whatever the resolution): no tier lowered; slower than that: it is
+//   E. a phone slow because of its graphics chip (quicker at the lower resolution): a tier lower; Znova in qualifying builds that world too
 //   node tests/browser/sence-svet.test.mjs
 import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
 
@@ -40,6 +42,14 @@ const full = async (page) => { await feed(page, 16.7, 4, 30); return brk(page); 
   T.check('A: 29 windows with a surplus: not yet', a.sur === 29 && !a.pending, JSON.stringify(a));
   a = await feed(page, 16.7, 4, 1);
   T.check('A: the 30th: the full shadows asked for, not yet on', a.pending === 'full' && a.lite && !a.full, JSON.stringify(a));
+  a = await feed(page, 16.7, 12, 1);
+  T.check('A: asked for, then a window without a surplus before the break: called off', !a.pending && a.sur === 0 && !a.full, JSON.stringify(a));
+  a = await brk(page);
+  T.check('A: at the break then no full shadows', !a.full && a.lite && a.shadowsOn, JSON.stringify(a));
+  a = await feed(page, 16.7, 4, 29);
+  T.check('A: another 30 windows needed: 29 are not enough', a.sur === 29 && !a.pending, JSON.stringify(a));
+  a = await feed(page, 16.7, 4, 6);
+  T.check('A: asked for again, and kept while the surplus lasts', a.pending === 'full', JSON.stringify(a));
   a = await brk(page);
   T.check('A: at the break the full shadows', a.full && !a.lite && a.shadowsOn && !a.pending, JSON.stringify(a));
   a = await feed(page, 19.5, 4, 2);
@@ -123,6 +133,48 @@ const full = async (page) => { await feed(page, 16.7, 4, 30); return brk(page); 
   a = await feed(page, 16.7, 4, 400);
   T.check('C: everything whole again: the count starts again, the tier as it was', a.dyn === 1 && a.fx === 0 && a.low === 0 && a.tier === tier0 && a.worldTier === tier0, JSON.stringify(a));
   T.check('C: no page errors', errors.length === 0, errors.join(' | '));
+  await page.context().close();
+}
+
+// D. a phone, Jezero, the steady 30 of the system's own (its power saving): even frames of 33.4 ms with little work of their own
+{
+  const { page, errors } = await openGame(browser, srv.base + '/index.html', { track: 'jezero' }, { width: 390, height: 844 }, PHONE);
+  await page.evaluate(() => window.__game.adaptFeed(16.7, 12, 1));
+  await startTrack(page, 'jezero');
+  let a = await A(page);
+  const tier0 = a.tier;
+  if (tier0 > 0) {
+    a = await feed(page, 16.7, 4, 5); a = await feed(page, 24, 4, 1);   // (the saving comes on in the middle of a window)
+    a = await feed(page, 33.4, 4, 60);
+    T.check('D: 33.4 ms with 4 ms of work for two minutes, the steady 30 on: no tier lowered', a.tier === tier0 && a.low === 0 && a.cap30, JSON.stringify(a));
+    a = await brk(page);
+    a = await feed(page, 33.4, 4, 1); a = await feed(page, 34.8, 4, 1); a = await feed(page, 33.4, 4, 40);   // (the steady 30 tried off at the break; a stall)
+    T.check('D: nor after a break, with a stall in between', a.tier === tier0 && a.low === 0, JSON.stringify(a));
+    a = await feed(page, 45, 4, 20);
+    T.check('D: then slower than 30 for long: a tier lower', a.tier === tier0 - 1, JSON.stringify(a));
+  } else T.check('D: Samodejno already at Nizka on this machine: nothing to lower', a.tier === 0, JSON.stringify(a));
+  T.check('D: no page errors', errors.length === 0, errors.join(' | '));
+  await page.context().close();
+}
+
+// E. a phone, Jezero, short of the screen's rate because of its graphics chip (little work on the main thread): quicker as the
+// resolution falls, so no limit of the system's. The tier is lowered; Znova in qualifying builds the world at the lower tier too
+{
+  const { page, errors } = await openGame(browser, srv.base + '/index.html', { track: 'jezero', quali: 1 }, { width: 390, height: 844 }, PHONE);
+  await page.evaluate(() => window.__game.adaptFeed(16.7, 12, 1));
+  await startTrack(page, 'jezero');
+  let a = await A(page);
+  const tier0 = a.tier, q = () => page.evaluate(() => { const g = window.__game; return { quali: !!(g.race && g.race.quali), seed: g.qual && g.qual.seed }; }), q0 = await q();
+  T.check('E: the qualifying lap first', q0.quali, JSON.stringify(q0));
+  if (tier0 > 0) {
+    a = await feed(page, 33.4, 4, 3); a = await feed(page, 28, 4, 40);
+    T.check('E: 33.4 ms at first, 28 ms at the lower resolution: a tier lower', a.tier === tier0 - 1 && a.worldTier === tier0, JSON.stringify(a));
+    await page.evaluate(() => { const g = window.__game; g.pause(); g.onAction('restart'); });
+    await page.waitForFunction((t) => { const g = window.__game; return g.adapt.worldTier === t && g.race && g.phase !== 'done' && g.screen === 'none'; }, tier0 - 1, { timeout: 180000 });
+    const q1 = await q();
+    T.check('E: Znova in qualifying: the world at the lower tier, the same qualifying again', q1.quali && q1.seed === q0.seed, JSON.stringify([q0, q1]));
+  } else T.check('E: Samodejno already at Nizka on this machine: nothing to lower', a.tier === 0, JSON.stringify(a));
+  T.check('E: no page errors', errors.length === 0, errors.join(' | '));
   await page.context().close();
 }
 
