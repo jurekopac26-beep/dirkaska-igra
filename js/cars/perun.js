@@ -91,7 +91,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       celjusti: { r: [0.075, 0.14], a: [70, 125] },
       // (sklop 3 · skriti deli, js/deli/skriti.js) on the V12 behind the seats: the filter on its top's left front, the ECU on its right
       // front, the turbos on its rear; the battery in the front boot by the left wheel's housing; the struts and bars at the wheels
-      filter_zraka: { x: -1.15, y: 0.62, z: -0.2 }, akumulator: { x: 1.29, y: 0.22, z: -0.48 }, turbo: { x: -1.75, y: 0.45, z: 0.36, twin: [-0.06, 0.03] },
+      filter_zraka: { x: -1.11, y: 0.62, z: -0.2 }, akumulator: { x: 1.29, y: 0.22, z: -0.48 }, turbo: { x: -1.75, y: 0.45, z: 0.36, twin: [-0.06, 0.03] },
       cip: { x: -1.1, y: 0.68, z: 0.22 },
       vzmeti: { in: 0.19, top: 0.66 }, amortizerji: { in: 0.19, top: 0.66 }, stabilizatorji: { in: 0.18, floor: 0.2 }, dim_gum: {},
     },
