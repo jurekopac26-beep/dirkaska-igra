@@ -52,7 +52,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Realizem: popravki po progah | partyslo | `realizem-popravek/*` | #1837, #1840, #1841, #1843 | Ready 4, osnutkov 0 (22. 12.). |
 | Notranjost avtov na ravni KOLIBRIJA (en PR na avto) | biketraveler | `notranjost/*` | #1882, #1886, #1887, #1888, #1889, #1890, #1891, #1892, #1893, #1894, #1908, #1909, #1911, #1919, #1920, #1921, #1922, #1929 | Ready 18, osnutkov 0 (22. 12.). |
 | Notranjost avtov na ravni KOLIBRIJA (en PR na avto) | jure.kopac26 | `notranjost/*` | #1896, #1905, #1907, #1915, #1936, #1938, #1941, #1942, #1947 | Ready 0, osnutkov 9 (22. 12.). |
-| Notranjost avtov na ravni KOLIBRIJA (en PR na avto) | partyslo | `notranjost/*` | #1895, #1898, #1899, #1906, #1910, #1912, #1913, #1923, #1924, #1925, #1926, #1927, #1937, #1939 | Ready 12, osnutkov 2 (22. 12.). |
+| Notranjost avtov na ravni KOLIBRIJA (en PR na avto) | partyslo | `notranjost/*` | #1895, #1898, #1899, #1906, #1910, #1912, #1913, #1923, #1924, #1925, #1926, #1937, #1939 | Ready 11, osnutkov 2 (22. 12.). |
 | Trki: poškodbe vozil v prometu | partyslo | `trki/promet-*` | #1931, #1932, #1933, #1934, #1935 | Ready 0, osnutkov 5 (22. 12.). |
 | Motorni prostor avtov na ravni KOLIBRIJA (en PR na avto) | biketraveler | `masina/*` | #1950, #1951, #1953, #1957, #1958, #1961, #1964, #1965, #1968, #1977, #1986, #1987, #1991, #2000, #2005, #2007, #2012, #2030 | Ready 0, osnutkov 18 (22. 12.). |
 | Motorni prostor avtov na ravni KOLIBRIJA (en PR na avto) | jure.kopac26 | `masina/*` | #1940, #1943, #1945, #1946, #1948, #1949, #1955, #1969, #1973, #1979, #1980, #1981, #1992, #1995 | Ready 0, osnutkov 14 (22. 12.). |
