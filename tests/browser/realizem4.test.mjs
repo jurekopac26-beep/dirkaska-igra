@@ -29,16 +29,19 @@ try {
           let lo = 0, mid = 1, hi = 2; if (V[4] < V[1]) { lo = 1; mid = 0; } if (V[hi * 3 + 1] < V[mid * 3 + 1]) { const r = hi; hi = mid; mid = r; if (V[mid * 3 + 1] < V[lo * 3 + 1]) { const r2 = mid; mid = lo; lo = r2; } }
           feet.add(key(V[lo * 3], V[lo * 3 + 2]) + '|' + key(V[mid * 3], V[mid * 3 + 2]));
         } }); }
-      let quads = 0, onGround = 0, meshes = 0;
+      let quads = 0, onGround = 0, meshes = 0, foot = 255, far = 0;   // (foot, far: the shade's texture as drawn at the strip's wall side and at its far side)
       W.root.traverse(m => { if (m.name !== 'ao' || !m.geometry || !m.geometry.index) return; meshes++;
         const P = m.geometry.attributes.position.array, I = m.geometry.index.array;
+        if (I.length > 5) { const U = m.geometry.attributes.uv.array, mp = m.material.map, c = mp.image, D = c.getContext('2d').getImageData(0, 0, 1, c.height).data;
+          const al = v => D[Math.round((mp.flipY ? 1 - v : v) * (c.height - 1)) * 4 + 3]; foot = Math.min(foot, al(U[I[0] * 2 + 1])); far = Math.max(far, al(U[(I[0] + 3) * 2 + 1])); }
         for (let i = 0; i + 5 < I.length; i += 6) { const n = I[i]; quads++; if (feet.has(key(P[n * 3], P[n * 3 + 2]) + '|' + key(P[n * 3 + 3], P[n * 3 + 5]))) onGround++; } });
-      return { k4: k4 || null, ground: !!W.ground, quads, onGround, meshes };
+      return { k4: k4 || null, ground: !!W.ground, quads, onGround, meshes, foot, far };
     });
     T.check(`${id}: through the wrapper (World.stats.kamera4) and its ground found`, !!r.k4 && r.ground, JSON.stringify(r.k4));
     T.check(`${id}: no contact shade at the foot of the terrain's own steep faces`, r.onGround === 0, `${r.onGround} of ${r.quads} strips`);
     T.check(`${id}: the shade taken off there (at least ${least}), the walls and rocks keep theirs`, !!r.k4 && r.k4.aoGround >= least && r.k4.aoQuads - r.k4.aoGround === r.quads && r.quads > 300,
       r.k4 ? `${r.k4.aoGround} taken off, ${r.quads} kept in ${r.meshes} cells` : 'no kamera4');
+    T.check(`${id}: the contact shade is dark at the wall's foot and clear at the strip's far side`, r.foot === 255 && r.far === 0, `foot ${r.foot}, far ${r.far}`);
     if (id !== 'caracoles') continue;
     const w = await page.evaluate(async () => {
       const g = window.__game, W = Render.world, D = W.dyn.wet, frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))), mats = new Set();
