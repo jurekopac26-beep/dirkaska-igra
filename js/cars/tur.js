@@ -47,7 +47,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     // the end caps into the tailgate over the rear valance and the nose over the front bumper
     look: {
       hi: true,   // (Nastavitve · Detajli avtov: Visoki: the engine bay's small details, the end of build)
-      budget: { inner: 1700 }, budgetHi: { inner: 2150 },   // (the cabin and the engine bay together: the inner block over a big vehicle's 1200; drawn only once a door or the bonnet opens or a part is off)
+      budget: { inner: 1700 }, budgetHi: { outer: 2450, inner: 2150 },   // (the cabin and the engine bay together: the inner block over a big vehicle's 1200; Visoki outer: the stock shell 1838, its most with one of the garage's parts 2402, zarometi 4; drawn only once a door or the bonnet opens or a part is off)
       body: { len: 6.0, wid: 2.2, roofY: 2.15,
         //       x      w     yb    ybelt  wt    yt    cr    kind  tuck
         secs: [[-3.05, 1.02, 0.74, 1.3, 1.0, 1.38, 0.01, 'b', 0.12],    // the tailgate's face
