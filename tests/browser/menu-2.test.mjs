@@ -18,8 +18,9 @@ await menuTest('menu 2/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     const miss = []; page.on('response', (r) => { if (r.status() === 404) miss.push(new URL(r.url()).pathname); });
     await ready(page);
     // (Toskana is a test track (behind NEUPORABNO; Suzuka, here before, deleted 20. 12. 2026); here a real track of Italy beside Livorno, the list's one country of
-    // two tracks: one track per country (CLAUDE.md) leaves none else. The menu reads the flag as it makes a list)
-    await page.evaluate(() => { Core.TRACKS.find(d => d.id === 'toskana').test = false; });
+    // two tracks: one track per country (CLAUDE.md) leaves none else. The menu reads the flag as it makes a list. Toskana,
+    // no real place, has no place on the Earth and no count of corners in js/menu-data.js: given here, 21. 12. 2026)
+    await page.evaluate(() => { Core.TRACKS.find(d => d.id === 'toskana').test = false; MENU.globe.places.toskana = [43.4, 11.3]; MENU.ncorners.toskana = 12; });
     await click(page, 'single');
     const IZ = (n) => page.waitForFunction((n) => window.MenuIzbor && (n ? MenuIzbor.isOpen() && MenuIzbor.depth() === n : !MenuIzbor.isOpen() && !document.getElementById('menu-host').shadowRoot.querySelector('.izb')), n, { timeout: 10000 });
     const VIEW = `const q = (s) => root.querySelector(".izb " + s), all = (s) => [...root.querySelectorAll(".izb " + s)], tx = (e) => e ? e.textContent.replace(/\\s+/g, " ").trim() : null;
@@ -77,12 +78,12 @@ await menuTest('menu 2/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     await page.fill('.izb-q input', 'nurburg'); const s1 = await view();
     await page.press('.izb-q input', 'ArrowLeft'); await page.press('.izb-q input', 'ArrowRight');
     const s1k = await page.evaluate(() => { const d = Menu.debug(); return d.list[d.trackIdx] + ':' + MenuIzbor.isOpen(); });
-    await page.fill('.izb-q input', 'japan'); const s2 = await view();
+    await page.fill('.izb-q input', 'italy'); const s2 = await view();
     await page.fill('.izb-q input', 'spa belg'); const s3 = await view();
     await page.fill('.izb-q input', 'atlantis'); const s4 = await view();
     await page.click('.izb-qx'); const s5 = await view();
     const s5q = await ev(page, 'return root.querySelector(".izb-q input").value;');
-    T.check('the search: "nurburg" finds Nürburg (its flag before it), "japan" its tracks, "spa belg" Spa, "atlantis" nothing (No track found); the arrow keys stay the search\'s; the cross clears it, the countries back',
+    T.check('the search: "nurburg" finds Nürburg (its flag before it), "italy" its tracks, "spa belg" Spa, "atlantis" nothing (No track found); the arrow keys stay the search\'s; the cross clears it, the countries back',
       JSON.stringify(s1.rows.map(r => r[0])) === '["nring"]' && s1.found === '1 track' && s1.rows[0][4] && s1.rows[0][1] === 'done:' && s1k === 'spa:true' && JSON.stringify(s2.rows.map(r => r[0])) === JSON.stringify(jp.rows.map(r => r[0])) &&
       JSON.stringify(s3.rows.map(r => r[0])) === '["spa"]' && !s4.rows.length && /^No track found/.test(s4.none || '') && s5.tiles.length === g.tiles.length && s5q === '', JSON.stringify({ s1: s1.rows, s1k, s2: s2.rows.map(r => r[0]), s3: s3.rows.map(r => r[0]), s4: s4.none, s5: s5.tiles.length }));
     // the filters: only the four categories (Circuit, Open road, Rally, Ice, no length), each a button with its icon; one on (Circuit: the
@@ -147,9 +148,9 @@ await menuTest('menu 2/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     await page.click('[data-act="nu"] >> visible=true'); await IZ(1);
     const tl = await view(), nx = await ev(page, 'const s = root.querySelector(".izb-sheet"); return { nu: !!s && s.classList.contains("nu"), label: s && s.getAttribute("aria-label"), top: [...root.querySelectorAll(".izb-nu [data-act]")].map(e => e.dataset.act), cts: [...root.querySelectorAll(".izb .izb-ct")].map(e => e.firstChild.textContent), cups: (root.querySelector(".nu-bar.cup small") || {}).textContent || "" };');
     const ne = await page.evaluate(() => { const ds = Menu.debug().tracks.map(id => Core.TRACKS.find(d => d.id === id)); return { p: ds.filter(d => d.pending && !d.test).map(d => d.id), t: ds.filter(d => d.test).map(d => d.id) }; });
-    T.check(`NEUPORABNO's sheet: NEW VERSION · TEST 1, MISSIONS, CUPS (Home Cup · Short tracks) on top; then the tracks awaiting the choice (${ne.p.length}, PENDING) and the test tracks (${ne.t.length}, TEST), no countries`,
+    T.check(`NEUPORABNO's sheet: NEW VERSION · TEST 1, MISSIONS, CUPS (Home Cup) on top; then the tracks awaiting the choice (${ne.p.length}, PENDING) and the test tracks (${ne.t.length}, TEST), no countries`,
       tl.title === 'NEUPORABNO' && tl.sub === [ne.p.length ? ne.p.length + ' pending' : '', ne.t.length + ' test', 'not in version 1.0'].filter(Boolean).join(' · ') && nx.nu && /NEUPORABNO/.test(nx.label) && tl.depth === 1 &&
-      JSON.stringify(nx.top) === '["newver","modes","game:to-missions","game:to-champ-nu"]' && nx.cups === 'Home Cup · Short tracks' && JSON.stringify(nx.cts) === JSON.stringify((ne.p.length ? ['Pending · one per country stays'] : []).concat(['Test · to be removed'])) &&
+      JSON.stringify(nx.top) === '["newver","modes","game:to-missions","game:to-champ-nu"]' && nx.cups === 'Home Cup' && JSON.stringify(nx.cts) === JSON.stringify((ne.p.length ? ['Pending · one per country stays'] : []).concat(['Test · to be removed'])) &&
       JSON.stringify(tl.rows.map(r => r[0])) === JSON.stringify(ne.p.concat(ne.t)) && tl.rows.every(r => r[5] === (ne.t.includes(r[0]) ? 'TEST' : 'PENDING')) && !tl.tiles.length && ne.t.includes('jezero'),
       JSON.stringify({ title: tl.title, sub: tl.sub, nx, rows: tl.rows.map(r => r[0] + ':' + r[5]) }));
     await page.click('.izb-t[data-t="jezero"]'); await IZ(2);
@@ -177,7 +178,7 @@ await menuTest('menu 2/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     const recs = { 'spa@cs': { bestLap: 140.21, bestPos: 1 }, 'livorno@cs': { bestLap: 122.4, bestPos: 2 }, 'nring@cs': { bestLap: 431.5, bestPos: 5 } };
     const { ctx, page, errors } = await open({ track: 'spa', lastTrack: 'spa' }, null, { init: 'localStorage.setItem("tdgp-records", ' + JSON.stringify(JSON.stringify({ tracks: recs })) + ');' });
     await ready(page);
-    await page.evaluate(() => { Core.TRACKS.find(d => d.id === 'toskana').test = false; });   // (as in the quick list above: Toskana a real track of Italy here, beside Livorno)
+    await page.evaluate(() => { Core.TRACKS.find(d => d.id === 'toskana').test = false; MENU.globe.places.toskana = [43.4, 11.3]; MENU.ncorners.toskana = 12; });   // (as in the quick list above: Toskana a real track of Italy here, beside Livorno)
     await click(page, 'single');
     const earth = () => ev(page, EARTH);
     const place = (id) => page.evaluate((id) => { const p = (MENU.globe.places || {})[id], g = GEO.tracks[id]; return p || (g ? [g.lat0, g.lon0] : null); }, id);
@@ -511,10 +512,10 @@ await menuTest('menu 2/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     const { ctx, page, errors } = await open();
     await ready(page);
     await modes(page); await click(page, 'mode:trial');
-    const n0 = await page.evaluate(() => Menu.debug().list.length);
-    for (let k = 0; k < n0; k++) { const n = await ev(page, 'return root.querySelector(".where .w2").textContent;'); if (n === 'Katu-Jaryk') break; await click(page, 'track:1'); }
+    const n0 = await page.evaluate(() => Menu.debug().list.length);   // (the menu in English: the place's English name, Katu-Yaryk)
+    for (let k = 0; k < n0; k++) { const n = await ev(page, 'return root.querySelector(".where .w2").textContent;'); if (n === 'Katu-Yaryk') break; await click(page, 'track:1'); }
     const info = await ev(page, 'const tr = root.querySelector(".trow"); return { name: root.querySelector(".where .w2").textContent, gold: /^Gold time\\d+:\\d\\d\\.\\d\\d$/.test(tr.querySelector(".gt").textContent), opp: !!tr.querySelector(".opp") };');   // (Katu-Jaryk's own row, the first: the neighbour's, a circuit's time trial with no medal times, has its opponents, Kronometer na vseh progah)
-    T.check('Time trial: Katu-Jaryk, its Gold time first in the row (no opponents)', info.name === 'Katu-Jaryk' && info.gold && !info.opp, JSON.stringify(info));
+    T.check('Time trial: Katu-Jaryk, its Gold time first in the row (no opponents)', info.name === 'Katu-Yaryk' && info.gold && !info.opp, JSON.stringify(info));
     await click(page, 'race-single');
     await raceOn(page, 'katu').catch(() => null);
     const r = await page.evaluate(() => ({ id: __game.race && __game.race.track.def.id, tt: __game.race && !!__game.race.timeTrial }));
