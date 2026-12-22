@@ -7,10 +7,12 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
-| osa: podvozje za pogled od spodaj v garaži (odločitev 22. 12.: vsak avto svoja seja); po #1964 | biketraveler | `podvozje/osa` | #1988 | osnutek 22. 12.: dno 4×4 kot ločen del `dno` zunanje lupine (1078 → 1360 od 1400, Visoki 2136 od 2400, z največjim krilom 2344), ostalo enako; `deli-pregled osa` 14/14 |
-| osa: motorni prostor na ravni KOLIBRIJA (odločitev 22. 12.: vsak avto svoj motor, vsak avto svoja seja); po #1911 | biketraveler | `masina/osa` | #1964 | osnutek 22. 12.: prečni turbo štirivaljnik z deli v notranjem bloku (1210 → 2068, meja 2100), zunanjost enaka; `deli-pregled osa` 14/14 |
+| osa: podvozje za pogled od spodaj v garaži (odločitev 22. 12.: vsak avto svoja seja); po #1964 | biketraveler | `podvozje/osa` | #1988 | osnutek 22. 12.: dno v notranjem bloku (odločitev 14.20), kabina + motor + dno obrezani na 1378 / 1712 (meji 1400 / 1750); zunanja lupina 1078 kot prej |
+| osa: motorni prostor na ravni KOLIBRIJA (odločitev 22. 12.: vsak avto svoj motor, vsak avto svoja seja); po #1911 | biketraveler | `masina/osa` | #1964 | osnutek 22. 12.: prečni turbo štirivaljnik z deli v notranjem bloku; obrez na skupno mejo 1400 / 1750 je na veji `podvozje/osa` (#1988) |
 | Notranjost OSE R (`osa`) na ravni KOLIBRIJA: sedeži, volan, armatura s števci, pedala, prestavna ročica, obloge, tla; samo notranji blok v `js/cars/osa.js`. Nato poškodbe v garaži (po #1868) | biketraveler | `notranjost/osa` | #1911 | 22. 12.: notranjost narejena, PR Ready; poškodbe v garaži čakajo na #1868 |
+| Rdeč `main`: nestabilna testa `perf` (`gneca-spa`, 243 klicev ob meji 238) in `denar` (obvestilo izgine po 6 s); samo testa, `docs/nestabilni-testi.md`, 16 in 17 | partyslo | `popravek/gneca-spa-nestabilen` | #1835 | popravljeno 21. 12.: Spa v 8 od 8 zagonih 204 (največ 212); meja in golden ista |
 | Popravek rdečega `main`: kit.test.js (medved), odsevnika iz `avti-realizem.js` (#1618) v četrtinah | biketraveler | `popravek-main-kit-medved` | #1795 | Ready 21. 12.: odsevnika na `bumperR`, kit in povezani zeleni |
+| Popravek `main`: v dirki na telefonu (Android) še vedno ni zvoka, #1793 ni pomagal | jure.kopac26 | `popravek/zvok-dirka-telefon` | #1865 | osnutek 22. 12.: dirka sama preverja zvok, glasnost popravi, mrtev kontekst zgradi znova; v emulaciji napake ni, zato potrdi šele preizkus na telefonu |
 | Popravek `main`: zvok v dirki (telefon Android: brez zvoka na vseh progah, v garaži zvok dela; Koordinacija 20. 12.) | biketraveler | `popravek/zvok-main` | #1793 | osnutek 20. 12.: samozagon konteksta med dirko + utrditev odklepa; povezani 12/12, sound, zvok-dirka, menu-zvok zeleni |
 | Ngorongoro: optimizacija ngFar, prelet proge | biketraveler | `dodelava/ngorongoro` | #1245 | v delu 15. 12. (biketraveler): spoj svežega `main`, rdeči testi, nato Ready |
 | Hitrejše združevanje: »Zasluge« v `docs/zasluge/`, opozorilo za golden v PR, `spoji-main` znova ustvari ustvarjene datoteke ob sporu (uporabnik 19. 12.) | partyslo | `claude/hitrejse-zdruzevanje` | #1788 | osnutek, povezani testi zeleni 19. 12. |
@@ -294,5 +296,10 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 | 10.28 | #1569 | Dodelava: Sosnová, Češka (komentator `comm.introOne`, dež `rainP: 0.35`; `komentator/sosnova`) | biketraveler | Ready for review; merge `main` brez sporov, `stamp --check` OK. |
 | 10.27 | #1617 | Dodelava: Mombasa, Kenija (`mombasa-dodelava`): ulična fronta starega dela, svetilnik Ras Serani, imena po OSM. | biketraveler | Ready for review 9. 12.; prenesen popravek križišč iz #1339 (zaprt), golden po združitvi v Actions. |
 | 13. 12. | #1750 | Popravek rdečega `main` 38626f2: `memory3` poslušalci rastejo, `app` »no reload« (`claude/rdec-main-13-12`, O-12-1) | jure.kopac26 | osnutek; prvi v oknu 23.30, za njim #1643. |
+| 21. 12. | #1783 #1779 #1683 #1503 #1501 | Osvežitev PR s spori, lihi, skupina A (tabla #382, točka 3) | partyslo | seja teče. |
+| 21. 12. | #1319 #1191 #1095 #1061 #685 | Osvežitev PR s spori, lihi, skupina B (točka 3) | partyslo | seja teče. |
+| 21. 12. | — | Zapiranje zastarelih PR po h-03/h-04/h-09 (točka 4) | partyslo | seja teče; veje ostanejo. |
+| 21. 12. | #1596 | Lokalni pregled pred golden (točka 6); #1254, #1330, #1422, #1622 pregledani prej isti dan | partyslo | seja teče. |
+| 21. 12. | #1833 | Lokalni pregled Ready PR iz `realizem-popravek/koror` (točka 7) | partyslo | seja teče; poročilo v #1625. |
 
 Zgodovina (vrstni red 4. in 7. 11., premiki 10. 11., stari prevzemi, odprti PR drugih računov): `docs/arhiv/vrsta-zgodovina.md`.
