@@ -87,22 +87,36 @@
       const [hl, hw, cars, way] = PARKS[q] || PARKS[1], hd = T.hd[p.i], c = Math.cos(hd), s = Math.sin(hd), i = p.i;
       const sd = (p.x - T.px[i]) * T.nx[i] + (p.z - T.pz[i]) * T.nz[i] > 0 ? 1 : -1, nx = -s * sd, nz = c * sd;   // (nx, nz: away from the road)
       const at = (u, v) => [p.x + c * u + nx * v, p.z + s * u + nz * v];
+      // one convex piece of the surface (its corners x, z), cut along the drawn ground's own triangles (World's 5 m grid, as caGround) and laid
+      // `up` m above it: flat pieces across the grid's folds let the ground show through where the plot meets the slope
+      const { x0: gx, z0: gz } = API.VR.G, W = API.VRC, lay = (Q, up, col) => {
+        const X = Q.map(v => (v[0] - gx) / W), Z = Q.map(v => (v[1] - gz) / W), i1 = Math.floor(Math.max(...X)), j1 = Math.floor(Math.max(...Z));
+        for (let a = Math.floor(Math.min(...X)); a <= i1; a++) for (let b = Math.floor(Math.min(...Z)); b <= j1; b++) for (const k of [1, -1]) {   // (k 1: the cell's near triangle, -1: its far one)
+          let F = X.map((x, n) => [x - a, Z[n] - b]);
+          for (const f of [k > 0 ? (v => v[0]) : (v => 1 - v[0]), k > 0 ? (v => v[1]) : (v => 1 - v[1]), v => k * (1 - v[0] - v[1])]) {
+            const O = []; F.forEach((A, n) => { const B = F[(n + 1) % F.length], p = f(A), r = f(B); if (p >= 0) O.push(A); if (p * r < 0) { const t = p / (p - r); O.push([A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t]); } }); F = O;
+          }
+          if (F.length < 3) continue;
+          const V = F.map(v => { const x = gx + (a + v[0]) * W, z = gz + (b + v[1]) * W; return [x, G(x, z) + up, z]; }), g = scen.get(V[0][0], V[0][2]), ins = [V[0][0], V[0][1] - 5, V[0][2]];
+          for (let n = 2; n < V.length; n++) if (Math.abs((V[n - 1][0] - V[0][0]) * (V[n][2] - V[0][2]) - (V[n - 1][2] - V[0][2]) * (V[n][0] - V[0][0])) > 1e-4) g.triO(V[0], V[n - 1], V[n], col, ins);
+        }
+        st.parkCells++;
+      };
       const cell = (u, v, w) => {   // a piece w x w m of the surface, on the ground, never over the road
         const P4 = [[u, v], [u + w, v], [u + w, v + w], [u, v + w]].map(([a, b]) => at(a, b)); if (P4.some(([x, z]) => vrNear(x, z).dd < 0.3)) return;
-        const V = P4.map(([x, z]) => [x, G(x, z) + 0.06, z]), m = at(u + w / 2, v + w / 2), k = 0.94 + R() * 0.12;
-        scen.get(m[0], m[1]).quadO(V[0], V[1], V[2], V[3], PARK_C.map(a => a * k), [m[0], V[0][1] - 5, m[1]]); st.parkCells++;
+        const k = 0.94 + R() * 0.12; lay(P4, 0.07, PARK_C.map(a => a * k));
       };
       for (let u = -hl; u < hl - 0.01; u += 2) for (let v = -hw; v < hw - 0.01; v += 2) cell(u, v, 2);
       if (way.length < 6) for (let u = way[0]; u < way[1]; u += 1) for (let v = way[2]; v < way[3]; v += 1) cell(u, v, 1);
       else for (let a = 0; a + 3 < way.length; a += 2) {   // (4 m wide, laid in pieces ~1.5 m long)
         const x0 = way[a], z0 = way[a + 1], dx = way[a + 2] - x0, dz = way[a + 3] - z0, l = Math.hypot(dx, dz), m = Math.ceil(l / 1.5), ex = -dz / l, ez = dx / l;
-        const pt = (k, o) => { const x = x0 + dx * k / m + ex * o, z = z0 + dz * k / m + ez * o; return [x, G(x, z) + 0.05, z]; };
+        const pt = (k, o) => { const x = x0 + dx * k / m + ex * o, z = z0 + dz * k / m + ez * o; return [x, z]; };
         for (let k = 0; k < m; k++) for (const o of [-2, 0]) { const A = pt(k, o), B = pt(k + 1, o), D = pt(k + 1, o + 2), E = pt(k, o + 2), h = 0.94 + R() * 0.12;
-          if ([A, B, D, E].some(v => vrNear(v[0], v[2]).dd < 0.3)) continue;
-          scen.get(A[0], A[2]).quadO(A, B, D, E, PARK_C.map(v => v * h), [A[0], A[1] - 5, A[2]]); st.parkCells++; }
+          if ([A, B, D, E].some(v => vrNear(v[0], v[1]).dd < 0.3)) continue;
+          lay([A, B, D, E], 0.05, PARK_C.map(v => v * h)); }
       }
       cars.forEach((u, k) => { const [x, z] = at(u, 1.5 + R() * 0.6); if (vrNear(x, z).dd < 3) return;
-        parkedCar(scen.get(x, z), x, G(x, z) + 0.07, z, hd + Math.PI / 2 * (R() < 0.5 ? 1 : -1), PARK_CARS[(k + q * 2) % PARK_CARS.length], [1, 3, 0, 5][(k + q) % 4]); st.parkCars++; });
+        parkedCar(scen.get(x, z), x, G(x, z) + 0.08, z, hd + Math.PI / 2 * (R() < 0.5 ? 1 : -1), PARK_CARS[(k + q * 2) % PARK_CARS.length], [1, 3, 0, 5][(k + q) % 4]); st.parkCars++; });
       st.parks++;
     });
   }
