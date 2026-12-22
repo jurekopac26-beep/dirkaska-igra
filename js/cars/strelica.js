@@ -76,7 +76,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         engine: [-0.72, 0.52], engRear: true, crush: { x0: 0, x1: 0, z: 0 },   // (the V8's top under the cover; no roof: a crushed roof bends nothing)
       },
       wheels: { style: 'wire', w: 0.135, wR: 0.175, rimK: 0.62, arch: false },
-      hi: true, budget: { inner: 1400 }, budgetHi: { inner: 1750 },   // (the V8's bay in full and the underside, both in the inner block: 1295, Visoki 1747)
+      hi: true, budget: { outer: 1480, inner: 1400 }, budgetHi: { outer: 1480, inner: 1750 },   // (the V8's bay in full and the underside, both in the inner block: 1295, Visoki 1747; the open cockpit in the outer one, in sight from above)
       regions: [{ part: 'cover', x: [-2, -0.34], bands: ['window', 'edge', 'crown'] }],   // (for the loft's panels and decals: every primitive is in an explicit part)
       build(K) {
         const P = K.paint, S = K.strp, B = K.black, G = K.GLASS, CH = K.chrome, UND = K.shade(P, 0.55), WH = [0.95, 0.95, 0.93];
@@ -110,13 +110,39 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         K.driver(-0.13, 0.8, 0, { r: 0.125, lean: 0.6, suit: [0.7, 0.75, 0.82], band: P, hands: [0.27, 0.5, 0.14] });
         K.part('body', () => {
           const C = [0.27, 0.5, 0], u = [0.33, 0.944, 0], rr = 0.14, pt = (a) => [C[0] + u[0] * rr * Math.sin(a), C[1] + u[1] * rr * Math.sin(a), rr * Math.cos(a)];
-          for (let i = 0; i < 6; i++) K.bar(pt(i * Math.PI / 3), pt((i + 1) * Math.PI / 3), 0.013, WOOD, { n: 3 });
+          for (let i = 0; i < 10; i++) K.bar(pt(i * Math.PI / 5), pt((i + 1) * Math.PI / 5), 0.012, WOOD, { n: 3 });
           const b = [[0.47, 0], [0.455, 0.13], [0.405, 0.215], [0.29, 0.258]].map(([x, z]) => [x, L.topY(x, z) - 0.004, z]);
           const tp = [[-0.07, 0.125], [-0.068, 0.12], [-0.06, 0.1], [-0.04, 0.06]].map(([dx, dy], i) => [b[i][0] + dx, b[i][1] + dy, b[i][2]]);
           for (const sd of [-1, 1]) for (let i = 0; i < 3; i++) { const q = [b[i], b[i + 1], tp[i + 1], tp[i]].map(p => [p[0], p[1], sd * p[2]]), c = mid(q); face(q, G, [2 * c[0] - 0.1, c[1], 2 * c[2]]); }
           const fy = L.topY(0.66, 0) + 0.004, oc = []; for (let i = 0; i < 8; i++) oc.push([0.66 + Math.cos(i * Math.PI / 4) * 0.045, fy, Math.sin(i * Math.PI / 4) * 0.045]);
           face(oc, CH, [0.66, 2, 0]);   // (the fuel filler on the scuttle)
         });
+        // ---- the cockpit (an open car's: in the outer block, in sight from above): the alloy dashboard under the scuttle (the big rev counter
+        //      in the middle, two small dials a side), the wheel's three alloy spokes, hub and column, the seat's leather edge
+        //      behind his back, his thighs under the dashboard, the gear lever at his right hand, the space frame's tubes along the sides
+        //      (no belts: none on such a car) ----
+        K.part('body', () => {
+          const ALU = [0.5, 0.51, 0.54], DIAL = [0.04, 0.04, 0.045], LE = [0.4, 0.16, 0.09], FR = [0.42, 0.44, 0.48], TICK = [0.92, 0.92, 0.88], NEED = [0.92, 0.3, 0.1], EYE = [-3, 0.6, 0];
+          const X = 0.382, half = [[0.65, 0.09], [0.566, 0.222], [0.45, 0.3]];
+          face(half.map(([y, z]) => [X, y, z]).concat(half.slice().reverse().map(([y, z]) => [X, y, -z])), ALU, EYE);
+          const dial = (y, z, r, n, a, ticks) => { K.discX(X - 0.004, y, z, r + 0.006, n, CH, -1); K.discX(X - 0.007, y, z, r, n, DIAL, -1);
+            for (let i = 0; i < ticks; i++) { const t = -0.7 + i * (Math.PI + 1.4) / (ticks - 1), c = Math.cos(t), q = Math.sin(t);
+              face([[X - 0.009, y + q * r * 0.92, z - c * r * 0.92], [X - 0.009, y + q * r * 0.64 + c * 0.004, z - c * r * 0.64 + q * 0.004], [X - 0.009, y + q * r * 0.64 - c * 0.004, z - c * r * 0.64 - q * 0.004]], TICK, EYE); }
+            const c = Math.cos(a), q = Math.sin(a); face([[X - 0.011, y + q * r * 0.82, z - c * r * 0.82], [X - 0.011, y + c * 0.005, z + q * 0.005], [X - 0.011, y - c * 0.005, z - q * 0.005]], NEED, EYE); };
+          dial(0.578, 0, 0.05, 10, 2.1, 5);
+          for (const [y, z, a] of [[0.565, -0.105, 1.9], [0.53, -0.185, 0.8], [0.565, 0.105, 1.2], [0.53, 0.185, 2.3]]) dial(y, z, 0.027, 8, a, 0);
+          const C = [0.27, 0.5, 0], u = [0.33, 0.944], at = (a, q, d) => [C[0] + u[0] * q * Math.sin(a) + 0.944 * d, C[1] + u[1] * q * Math.sin(a) - 0.33 * d, q * Math.cos(a)];
+          for (const a of [0, Math.PI, -Math.PI / 2]) K.bar(at(a, 0.02, 0.006), at(a, 0.135, 0), 0.008, STEEL, { n: 3 });
+          K.cyl(at(0, 0, 0.012), at(0, 0, -0.008), 0.028, B, { n: 6, capA: null, capB: CH }); K.bar(at(0, 0, 0.012), at(0, 0, 0.12), 0.014, FR, { n: 5 });
+          const lip = [[-0.17, 0.235], [-0.265, 0.14], [-0.285, 0], [-0.265, -0.14], [-0.17, -0.235]];   // (the seat's edge: its face to his back, its rolled top)
+          for (let i = 0; i < 4; i++) { const [a, b] = [lip[i], lip[i + 1]], y = 0.585;
+            face([[a[0], y, a[1]], [b[0], y, b[1]], [b[0] + 0.12, y - 0.2, b[1]], [a[0] + 0.12, y - 0.2, a[1]]], LE, [1, 0.7, 0]);
+            face([[a[0], y, a[1]], [b[0], y, b[1]], [b[0] - 0.035, y - 0.012, b[1] * 1.04], [a[0] - 0.035, y - 0.012, a[1] * 1.04]], LE, [-0.2, 3, 0]); }
+          K.bar([0.17, 0.3, 0.262], [0.13, 0.46, 0.25], 0.007, CH, { n: 3 }); K.cyl([0.132, 0.45, 0.25], [0.124, 0.485, 0.248], 0.017, WOOD, { n: 5, capA: null });   // (the gear lever)
+          for (const sd of [-1, 1]) { K.bar([-0.33, 0.43, sd * 0.292], [X, 0.43, sd * 0.292], 0.012, FR, { n: 3 });
+            K.bar([-0.2, 0.17, sd * 0.29], [0.06, 0.43, sd * 0.292], 0.01, FR, { n: 3 }); K.bar([0.06, 0.43, sd * 0.292], [X, 0.17, sd * 0.29], 0.01, FR, { n: 3 }); }
+        });
+        for (const sd of [-1, 1]) K.cyl([0.08, 0.255, sd * 0.1], [0.395, 0.3, sd * 0.11], 0.068, [0.7, 0.75, 0.82], { n: 8, r2: 0.058, capA: null, capB: null, part: 'body', noCrush: true, noDent: true, sub: 'driver' });   // (his thighs)
         K.part('body', () => K.sweep(dia(0.017), [[-0.37, 0.56, -0.2], [-0.374, 0.83, -0.18], [-0.38, 0.925, -0.08], [-0.38, 0.925, 0.08], [-0.374, 0.83, 0.18], [-0.37, 0.56, 0.2]], CH), { noCrush: true, noDent: true });
         // ---- the mirrors on their stalks, on the cockpit's sides ----
         K.deli('ogledala', () => { for (const sd of [-1, 1]) K.mirror(0.33, 0.56, sd * 0.37, { w: 0.03, h: 0.05, d: 0.075, col: CH, arm: CH, z0: sd * 0.265 }); });   // (the garage's: mounts.ogledala)
