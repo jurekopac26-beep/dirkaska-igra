@@ -146,7 +146,7 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
 // 9. the dodelava (#1248): the flyover before the lights (def.fly: six stops up the road in order, each hairpin's caption at its own hairpin, the
 // ravine's at its sign), the tree line over the larches (def.flyTL: ~2250 m, where the marmots' whistles start too: js/sfx-izoard.js), the chamois
 // on the open slopes (def.zivali), the scree by the road under the col and the needles of the Casse Déserte (js/world-izoard.js: its data read as text,
-// the meshes themselves the browser's: tests/golden/world.json)
+// the meshes themselves the browser's: tests/golden/proge/izoard.json)
 {
   const fs = require('fs'), path = require('path'), rd = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
   const fly = def.fly || [], at = (s) => (s < 0 ? T.finishS - T.startS : s), hp = (c) => { const m = /^Serpentina (\d+)$/.exec(c); return m ? def.curves[+m[1] - 1] : null; };
