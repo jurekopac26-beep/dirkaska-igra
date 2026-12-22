@@ -60,7 +60,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Dokumenti: pregled cilja 70 prog | jure.kopac26 | docs/cilj-70-prog | #1543 | od 9. 12. |
 | Buriram: zvok po kraju (14,96° s. š., 165 m), P1005; ostalo merilo v #1630 | biketraveler | `dodelava/buriram-merilo` | #1724 | v delu 9. 12. |
 | Testi, nato lestvica na Cloudflare (rok 9. 12., #1391 M1) | croatiadata | ob vpisu | ob vpisu | od 6. 12. |
-| Podaljšava Ghoufi: 2,80 km, cesta končana na obeh koncih (izbira 2, 14. 12.) | biketraveler | `podaljsava/ghoufi` | #1677 | 14. 12.: nazaj na 2,80 km, zlata 72 s, spojen `main`; golden prek `golden.yml` (Združevanje) |
+| Podaljšava Ghoufi: 2,80 km, cesta končana na obeh koncih (izbira 2, 14. 12.) | biketraveler | `podaljsava/ghoufi` | #1677 | 14. 12.: nazaj na 2,80 km, zlata 72 s, 22. 12. spojen svež `main`; golden prek `golden.yml` (Združevanje) |
 | Ghoufi: dan dirke (UKAZ 15.55) | jure.kopac26 | `podaljsava/ghoufi` | #1677 | v delu 9. 12. |
 | CI: hitri krog (O-8-8): dokumenti usklajeni z 8 deli (#1738) | biketraveler | ci/hitri-krog-4 | ta PR | osnutek, 9. 12. |
 | Dodelava Katu-Jaryk (cedre, pečini, komentator; OSM) | biketraveler | dodelava/katu-2 | #1670 | Ready for review 9. 12.; spojen svež main. |
