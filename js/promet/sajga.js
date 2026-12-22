@@ -271,7 +271,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
         //      its posts, the inner aprons closing the front arches, the rails with the crash bar; the tail likewise ----
         { const o = { inner: true, part: 'body' }, ST = [0.15, 0.15, 0.16], od = (d) => Object.assign({ dir: d }, o);
           K.rect(1.61, 0.37, 0, 1.24, 0.3, K.shade(P, 0.62), od('x'));
-          K.box(1.65, 0.27, 0, 0.05, 0.41, 0.8, 0, [0.42, 0.44, 0.47], null, true, o);
+          K.box(1.65, 0.27, 0, 0.05, 0.41, 0.8, 0, [0.16, 0.165, 0.175], null, true, o);
           for (const y of [0.34, 0.42, 0.5, 0.58]) K.rect(1.6765, y, 0, 0.76, 0.016, [0.12, 0.12, 0.13], od('x'));
           for (const sd of [-1, 1]) {
             K.rect(1.636, 0.375, sd * 0.61, 0.07, 0.33, K.shade(P, 0.8), od('x'));

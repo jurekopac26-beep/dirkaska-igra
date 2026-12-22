@@ -301,7 +301,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
         // ---- the front's structure behind the bumper ----
         { const o = { inner: true, part: 'body' }, ST = [0.15, 0.15, 0.16], od = (d) => Object.assign({ dir: d }, o);
           K.rect(1.93, 0.46, 0, 1.59, 0.33, K.shade(P, 0.62), od('x'));   // (the support panel, the posts and the aprons in the body's paint, darker: steel)
-          K.box(1.986, 0.35, 0, 0.05, 0.45, 1.05, 0, [0.42, 0.44, 0.47], null, true, o);   // (the radiator's core, aluminium; dark fins across it)
+          K.box(1.986, 0.35, 0, 0.05, 0.45, 1.05, 0, [0.16, 0.165, 0.175], null, true, o);   // (the radiator's core, dark: a light one shows through the dark plate once dented; fins across it)
           for (const y of [0.43, 0.52, 0.61, 0.7]) K.rect(2.0125, y, 0, 1.0, 0.018, [0.12, 0.12, 0.13], od('x'));
           for (const sd of [-1, 1]) {
             K.rect(1.966, 0.465, sd * 0.79, 0.08, 0.36, K.shade(P, 0.8), od('x'));

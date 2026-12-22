@@ -278,7 +278,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
         //      step bumper ----
         { const o = { inner: true, part: 'body' }, ST = [0.15, 0.15, 0.16], od = (d) => Object.assign({ dir: d }, o);
           K.rect(2.38, 0.8, 0, 1.6, 0.6, K.shade(P, 0.62), od('x'));
-          K.box(2.4, 0.6, 0, 0.04, 0.44, 1.1, 0, [0.42, 0.44, 0.47], null, true, o);
+          K.box(2.4, 0.6, 0, 0.04, 0.44, 1.1, 0, [0.16, 0.165, 0.175], null, true, o);
           for (const y of [0.7, 0.8, 0.9]) K.rect(2.4215, y, 0, 1.06, 0.016, [0.12, 0.12, 0.13], od('x'));
           K.box(2.5, 0.5, 0, 0.06, 0.12, 1.6, 0, ST, null, true, o);
           K.rect(-2.8, 0.52, 0, 1.7, 0.16, K.shade(P, 0.62), od('-x')); }

@@ -290,7 +290,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
         // ---- the front's structure behind the bumper and the tail's (seen once a bumper hangs or is off) ----
         { const o = { inner: true, part: 'body' }, ST = [0.15, 0.15, 0.16], od = (d) => Object.assign({ dir: d }, o);
           K.rect(1.98, 0.48, 0, 1.4, 0.34, K.shade(P, 0.62), od('x'));
-          K.box(2.02, 0.32, 0, 0.05, 0.42, 0.94, 0, [0.42, 0.44, 0.47], null, true, o);
+          K.box(2.02, 0.32, 0, 0.05, 0.42, 0.94, 0, [0.16, 0.165, 0.175], null, true, o);
           for (const y of [0.4, 0.5, 0.6, 0.7]) K.rect(2.0465, y, 0, 0.9, 0.016, [0.12, 0.12, 0.13], od('x'));
           for (const sd of [-1, 1]) {
             K.rect(2.006, 0.5, sd * 0.71, 0.07, 0.34, K.shade(P, 0.8), od('x'));

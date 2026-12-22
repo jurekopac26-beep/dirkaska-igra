@@ -294,7 +294,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
         //      posts and the inner aprons, the crash bars front and rear, the rear panel ----
         { const o = { inner: true, part: 'body' }, ST = [0.15, 0.15, 0.16], od = (d) => Object.assign({ dir: d }, o);
           K.rect(1.98, 0.55, 0, 1.56, 0.36, K.shade(P, 0.62), od('x'));
-          K.box(2.02, 0.45, 0, 0.05, 0.46, 1.0, 0, [0.42, 0.44, 0.47], null, true, o);
+          K.box(2.02, 0.45, 0, 0.05, 0.46, 1.0, 0, [0.16, 0.165, 0.175], null, true, o);
           for (const y of [0.52, 0.6, 0.68, 0.76]) K.rect(2.0465, y, 0, 0.96, 0.016, [0.12, 0.12, 0.13], od('x'));
           for (const sd of [-1, 1]) {
             K.rect(2.02, 0.56, sd * 0.78, 0.07, 0.38, K.shade(P, 0.8), od('x'));
