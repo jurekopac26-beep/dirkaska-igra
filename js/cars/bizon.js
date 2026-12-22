@@ -95,6 +95,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         eye: { x: -0.11, y: 0.92, near: 0.1, tilt: 0.06, style: 'open' },   // (in the helmet, over the screen)
         decalX: 1.32, decalY: 0.691, decalRz: -0.11, decalS: 0.44, decalPart: 'nose',   // (the start number on the nose, between the fenders' bulges)
         engine: [-0.98, 0.72], engRear: true, crush: { x0: 0, x1: 0, z: 0 } },   // (the V8 under the cover; an open top: no roof to crush)
+      budget: { outer: 1480, inner: 1000 }, budgetHi: { inner: 1700 },   // (its engine bay and its underside (the sub-range 'dno', the view from below): the inner block over a car's 800 / 1200)
       wheels: { style: 'deep', w: 0.27, wR: 0.4, gap: 0.02, spokes: 6 },
       regions: [{ part: 'fenderL', x: [0.48, 1.51], bands: ['tuck', 'side', 'window'], side: 'L' }, { part: 'fenderR', x: [0.48, 1.51], bands: ['tuck', 'side', 'window'], side: 'R' },
         { part: 'nose', x: [0.48, 2.4] }, { part: 'cover', x: [-2.4, -0.4] }],   // (the loft's panels and decals; every primitive is in an explicit part)
@@ -333,6 +334,63 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           for (const sd of [-1, 1]) { K.bar([1.3, 0.2, sd * 0.25], [1.15, 0.22, sd * 0.62], 0.015, D, { n: 3 }); K.bar([1.0, 0.2, sd * 0.25], [1.15, 0.22, sd * 0.62], 0.015, D, { n: 3 });
             K.bar([1.12, 0.24, sd * 0.58], [1.05, 0.55, sd * 0.3], 0.02, [0.8, 0.55, 0.15], { n: 4 }); }
         }));
+        // ---- the underside (the garage's view from below, on the lift): the body's own sub-range 'dno' in the inner block, every panel
+        //      facing down; the stock car's outer shell and the rest of its inner block stay triangle for triangle. A mid-engined racer of
+        //      1970: the tub's flat alloy floor (the cockpit's skin, the fuel cells' pods with their access plates), the nose's floor
+        //      between the front wheels and the undertray under the radiator; behind the bulkhead the bay is open from below: its front
+        //      floor under the battery, the pods' floors beside the engine, the two lower frame rails back to the cross-member under the
+        //      transaxle, the sump's guard plate, the transaxle's and the gearbox's bottoms, the differential's housing at the shafts, the
+        //      reversed lower wishbones and the radius rods forward to the bulkhead, the megaphones' stays (open pipes: no silencer), the
+        //      gear linkage along the left rail, the brake pipes along the rails and the nose with a hose to each wheel, the track rods.
+        //      Clear of the garage's places (mounts): the springs at the wheels (z 0.595 from the seats up), the anti-roll bars 3.5 cm over
+        //      the floors at y 0.14 (x 1.03 / -1.13, z +-0.355), the battery's tray, the turbo on the right.
+        //      Visoki: the floor's stiffeners and jacking pads, the cells' drain plugs, the guard's bolts, the transaxle's drain plug, the
+        //      shafts' boots, the upper radius rods, the rack's gaiters, the collectors' clamps, the rod ends, the brake's tee ----
+        K.part('body', () => {
+          const hi = !!K.hi, FLR = [0.55, 0.56, 0.58], POD = [0.49, 0.5, 0.52], PLT = [0.4, 0.41, 0.43], FRM = [0.21, 0.21, 0.23], CU = [0.62, 0.43, 0.24], RUB = [0.1, 0.1, 0.11], ROD = [0.68, 0.69, 0.71];
+          const dn = (Q, col) => face(Q, col, [mid(Q)[0], -1, mid(Q)[2]]);   // (a panel facing the ground)
+          const pan = (x0, x1, y0, y1, z0, z1, col) => dn([[x0, y0, z0], [x1, y1, z0], [x1, y1, z1], [x0, y0, z1]], col);
+          pan(-0.4, 0.48, 0.124, 0.124, -0.43, 0.43, FLR);   // (the cockpit's floor)
+          for (const sd of [-1, 1]) {
+            pan(-0.4, 0.48, 0.124, 0.124, sd * 0.43, sd * 0.86, POD);   // (the fuel cells' pods)
+            pan(-0.26, 0.34, 0.121, 0.121, sd * 0.5, sd * 0.8, PLT);   // (... each cell's access plate)
+            pan(-0.89, -0.4, 0.14, 0.14, sd * 0.45, sd * 0.86, POD);   // (the pods' floors beside the engine: the oil tank, the fuel pump stand on them)
+          }
+          dn([[0.48, 0.124, -0.86], [0.79, 0.134, -0.89], [0.79, 0.134, 0.89], [0.48, 0.124, 0.86]], FLR);   // (the tub's front: under the pedals)
+          pan(0.79, 1.51, 0.14, 0.14, -0.27, 0.27, FLR);   // (the nose's floor between the front wheels: the anti-roll bar's clamps on it)
+          dn([[1.51, 0.134, -0.88], [2.02, 0.134, -0.74], [2.02, 0.134, 0.74], [1.51, 0.134, 0.88]], POD);   // (the undertray under the radiator)
+          pan(-0.635, -0.4, 0.14, 0.14, -0.45, 0.45, FLR);   // (the bay's front floor: the battery's tray on it)
+          pan(-1.1, -0.63, 0.131, 0.131, -0.19, 0.19, PLT);   // (the sump's guard plate)
+          pan(-1.64, -1.17, 0.15, 0.15, -0.13, 0.13, GBX); pan(-2.04, -1.68, 0.15, 0.15, -0.13, 0.13, GBX);   // (the transaxle's and the gearbox's bottoms)
+          K.cyl([-1.25, 0.3, -0.17], [-1.25, 0.3, 0.17], 0.09, GBX, { n: hi ? 8 : 6 });   // (the differential's housing: the shafts out of its flanks)
+          K.bar([-1.55, 0.136, -0.4], [-1.55, 0.136, 0.4], 0.014, FRM, { n: 4 });   // (the cross-member under the transaxle)
+          for (const sd of [-1, 1]) {
+            K.bar([-0.4, 0.14, sd * 0.4], [-1.55, 0.14, sd * 0.4], 0.014, FRM, { n: hi ? 5 : 4 });   // (the lower frame rail: the bulkhead to the cross-member)
+            K.bar([-1.45, 0.15, sd * 0.17], [-1.33, 0.19, sd * 0.6], 0.012, FRM, { n: 3 }); K.bar([-1.45, 0.15, sd * 0.17], [-1.17, 0.19, sd * 0.6], 0.012, FRM, { n: 3 });   // (the reversed lower wishbone: one pivot inboard, its base at the upright)
+            K.bar([-0.42, 0.17, sd * 0.62], [-1.22, 0.2, sd * 0.6], 0.011, ROD, { n: 3 });   // (the lower radius rod: the bulkhead to the upright)
+            K.bar([-1.6, 0.272, sd * 0.3], [-1.6, 0.25, sd * 0.13], 0.008, STEEL, { n: 3 });   // (the megaphone's stay on the transaxle's flank)
+            K.bar([-0.4, 0.165, sd * 0.4], [-1.2, 0.165, sd * 0.4], 0.005, CU, { n: 3 }); K.bar([-1.2, 0.165, sd * 0.4], [-1.22, 0.24, sd * 0.6], 0.008, RUB, { n: 3 });   // (the rear brake's pipe along the rail, its hose to the upright)
+            K.bar([0.79, 0.158, sd * 0.29], [1.32, 0.158, sd * 0.29], 0.005, CU, { n: 3 }); K.bar([1.32, 0.158, sd * 0.29], [1.27, 0.3, sd * 0.62], 0.008, RUB, { n: 3 });   // (the front brake's pipe along the nose, its hose round the spring)
+            K.bar([1.3, 0.28, sd * 0.3], [1.24, 0.28, sd * 0.62], 0.009, ROD, { n: 3 });   // (the track rod: the rack ahead of the axle)
+          }
+          K.bar([-0.4, 0.2, -0.42], [-1.62, 0.2, -0.42], 0.008, ROD, { n: 3 }); K.bar([-1.62, 0.2, -0.42], [-1.95, 0.2, -0.13], 0.008, ROD, { n: 3 });   // (the gear linkage: along the left rail to the gearbox)
+          if (hi) {
+            for (const x of [-0.18, 0.05, 0.28]) { pan(x - 0.015, x + 0.015, 0.116, 0.116, -0.42, 0.42, FLR);
+              face([[x - 0.015, 0.116, -0.42], [x - 0.015, 0.124, -0.42], [x - 0.015, 0.124, 0.42], [x - 0.015, 0.116, 0.42]], POD, [x - 1, 0.12, 0]); face([[x + 0.015, 0.116, -0.42], [x + 0.015, 0.124, -0.42], [x + 0.015, 0.124, 0.42], [x + 0.015, 0.116, 0.42]], POD, [x + 1, 0.12, 0]); }   // (the floor's stiffeners: a top-hat section riveted across)
+            for (const sd of [-1, 1]) {
+              for (const x of [-0.34, 0.42]) pan(x - 0.04, x + 0.04, 0.12, 0.12, sd * 0.62, sd * 0.74, PLT);   // (the jacking pads)
+              K.cyl([0.2, 0.121, sd * 0.65], [0.2, 0.111, sd * 0.65], 0.018, K.chrome, { n: 5, capA: null });   // (the cell's drain plug)
+              for (const x of [-1.06, -0.67]) pan(x - 0.012, x + 0.012, 0.127, 0.127, sd * 0.145, sd * 0.17, ROD);   // (the guard's bolts)
+              K.bar([-1.25, 0.31, sd * 0.17], [-1.25, 0.315, sd * 0.26], 0.05, RUB, { n: 5, r2: 0.03 }); K.bar([-1.25, 0.335, sd * 0.53], [-1.25, 0.34, sd * 0.61], 0.03, RUB, { n: 5, r2: 0.05 });   // (the shaft's boots: at the differential, at the hub)
+              K.bar([-0.42, 0.42, sd * 0.62], [-1.22, 0.46, sd * 0.6], 0.011, ROD, { n: 3 });   // (the upper radius rod)
+              K.bar([1.3, 0.28, sd * 0.3], [1.29, 0.28, sd * 0.38], 0.028, RUB, { n: 4, r2: 0.014 });   // (the rack's gaiter)
+              K.cyl([-1.31, 0.2245, sd * 0.3], [-1.35, 0.2255, sd * 0.3], 0.046, FRM, { n: 5, capA: null, capB: null });   // (the collector's clamp)
+              for (const e of [[-1.33, 0.19, 0.6], [-1.17, 0.19, 0.6], [-1.22, 0.2, 0.6]]) K.cyl([e[0], e[1] - 0.012, sd * e[2]], [e[0], e[1] + 0.012, sd * e[2]], 0.016, STEEL, { n: 4 });   // (the rod ends at the upright)
+            }
+            K.cyl([-1.5, 0.15, 0], [-1.5, 0.14, 0], 0.02, K.chrome, { n: 5, capA: null });   // (the transaxle's drain plug)
+            K.box(-0.44, 0.152, 0.4, 0.03, 0.026, 0.03, 0, CU);   // (the brake's tee at the bulkhead)
+          }
+        }, { sub: 'dno', noCrush: true, inner: true });
         for (const id of ['turbo', 'cip', 'vzmeti', 'amortizerji', 'stabilizatorji', 'dim_gum']) K.deli(id, () => {});   // (the other hidden parts: none stock)
       },
     },
