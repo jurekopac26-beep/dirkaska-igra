@@ -216,6 +216,36 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       K.box(1.6, 1.24, z - sd * 0.03, 0.7, 0.14, 0.05, 0, PL2, BLK, true, oo); }
   }
 
+  // Under the cab, on the TITAN's engine (its straight-six turbo-diesel, the gearbox behind it: js/cars/titan.js), what the rig with a full
+  // tank has over the bare tractor: the power take-off on the gearbox's left side with the tank's unloading pump behind it, the exhaust
+  // brake's flap in the down pipe (a long way down a mountain with 30 t behind), the trailer brakes' air: the drier on the left rail and
+  // its reservoir over it. All of it under the module's top and behind the garage's hidden parts' places (mounts: they stay free), in the
+  // inner block (seen once a part is off). Visoki (K.hi): the hoses, the air lines, the straps, the valves.
+  function rig(K) {
+    const IN = { inner: true, part: 'body' }, inn = (x) => Object.assign({}, IN, x);
+    const IR = [0.33, 0.34, 0.36], AL = [0.56, 0.57, 0.6], RU = [0.42, 0.28, 0.2], RB = [0.07, 0.07, 0.08], DK = [0.12, 0.12, 0.13], PB = [0.16, 0.24, 0.4], RES = [0.4, 0.42, 0.44], CU = [0.62, 0.4, 0.22];
+    K.box(0.95, 0.5, -0.23, 0.14, 0.14, 0.12, 0, IR, AL, false, IN);                              // the power take-off on the gearbox's left
+    K.cyl([0.88, 0.57, -0.23], [0.755, 0.57, -0.23], 0.052, PB, inn({ n: 6, capA: null }));       // the tank's unloading pump behind it
+    K.cyl([1.331, 0.851, 0.309], [1.248, 0.84, 0.308], 0.066, IR, inn({ n: 6 }));                 // the exhaust brake's flap housing in the down pipe
+    K.cyl([0.84, 0.72, -0.35], [0.84, 0.9, -0.35], 0.05, AL, inn({ n: 6, capA: DK }));            // the air drier's canister on the left rail
+    K.cyl([0.8, 1.02, -0.36], [1.22, 1.02, -0.36], 0.068, RES, inn({ n: 8 }));                    // the trailer brakes' air reservoir over it
+    if (K.hi) {
+      K.box(0.84, 0.69, -0.35, 0.12, 0.03, 0.12, 0, DK, null, false, IN);                         // the drier's base, its line up to the reservoir
+      K.bar([0.84, 0.9, -0.35], [0.84, 0.96, -0.36], 0.01, CU, inn({ n: 3 }));
+      K.bar([2.04, 0.82, -0.385], [1.26, 0.8, -0.4], 0.009, CU, inn({ n: 3 }));                   // the air line from the engine's compressor back along the rail ...
+      K.bar([1.26, 0.8, -0.4], [0.89, 0.86, -0.36], 0.009, CU, inn({ n: 3 }));                    // ... to the drier
+      for (const x of [0.9, 1.12]) K.cyl([x - 0.012, 1.02, -0.36], [x + 0.012, 1.02, -0.36], 0.073, DK, inn({ n: 8, capA: null, capB: null }));   // the reservoir's straps
+      K.box(1.01, 0.935, -0.36, 0.03, 0.02, 0.03, 0, CU, null, false, IN);                        // its drain valve
+      K.bar([1.22, 1.02, -0.36], [1.26, 1.06, -0.3], 0.009, RB, inn({ n: 3 }));                   // the line on to the trailer's couplings
+      K.bar([0.77, 0.6, -0.2], [0.745, 0.92, -0.22], 0.014, RB, inn({ n: 4 }));                   // the pump's two hoses up to the cab's back (to the tank)
+      K.bar([0.77, 0.6, -0.26], [0.745, 0.92, -0.28], 0.014, RB, inn({ n: 4 }));
+      K.cyl([1.02, 0.57, -0.25], [1.1, 0.57, -0.25], 0.022, AL, inn({ n: 6, capA: null }));       // the take-off's air cylinder (it shifts it in)
+      K.cyl([1.29, 0.93, 0.36], [1.29, 0.93, 0.44], 0.03, AL, inn({ n: 6 }));                     // the exhaust brake's air cylinder, its rod to the flap's lever
+      K.bar([1.29, 0.93, 0.36], [1.29, 0.86, 0.31], 0.007, AL, inn({ n: 3 }));
+      K.box(0.817, 0.6, -0.23, 0.012, 0.12, 0.12, 0, RU, null, false, IN);                        // the pump's flange, rusty as the rig
+    }
+  }
+
   // B.lo: 0 the look (the player's trailer, the previews), 1 the light look (a rival's: the phone's budget; fewer sides, no small parts, the
   // hoops and the tyres' rims in their colour on the tyres' sides), 2 the shadow (drawn only into the shadow map: the tank, the frame, the
   // wheels, the rack as blocks)
@@ -354,12 +384,15 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     // the tractor's look: the TITAN's (its shape, colours, chrome), a little rust low on it: the doors' lower edges, the steps, the bumper's lip
     look: {
       get body() { return titan().body; }, get wheels() { return titan().wheels; }, regions: 'none',
-      budget: { inner: 1400 },   // (its cab: the inner block over a truck's 1200, as KOLIBRI's cabin; drawn only once a door opens, a pane breaks or a part is off)
+      hi: true,   // (Nastavitve · Detajli avtov: Visoki: the TITAN's small things on its engine and the rig's own on its gear, rig(K))
+      // (its inner block, drawn only once a door opens, a pane breaks or a part is off: the cab (1372), the TITAN's engine under it (516) and
+      // the rig's own gear on that engine, rig(K); Visoki: the TITAN's engine's details and the rig's)
+      budget: { inner: 2000 }, budgetHi: { inner: 2700 },
       build(K) {
         // (the TITAN's own steering wheel, a plain puck, left out here: the cab's wheel with its rim and spokes is drawn below)
         { const cyl = K.cyl; K.cyl = (a, b, r, col, o) => { if (!(o && o.inner && r === 0.22 && a[1] > 1.9)) cyl(a, b, r, col, o); };
           try { K.lookOf('titan').build(K); } finally { K.cyl = cyl; } }
-        cab(K);
+        cab(K); rig(K);
         const R1 = [0.45, 0.24, 0.12], R2 = [0.36, 0.18, 0.09];
         K.part('body', () => {
           for (const sd of [-1, 1]) {
