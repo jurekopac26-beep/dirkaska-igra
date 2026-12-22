@@ -73,6 +73,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Ngorongoro, Tanzanija: dan dirke (odločitev `dd-ngorongoro`; Pregled 16.25, #1627) | croatiadata (prevzel od partyslo) | `dodelava/ngorongoro-dan-dirke` | #1729 | C (Matej 9. 12.), Ready; združi neodvisno |
 | Bathurst, Avstralija: dodelava po merilu (prelet proge, P1003) | biketraveler | `dodelava/bathurst-merilo` | #1723 | v delu 9. 12. |
 | Notranjost KAMNA PUŠČAVE na ravni KOLIBRIJA (sedeži, volan, armaturna plošča s števci, pedala, prestavna ročica, obloge vrat, tla; samo `js/cars/kamen.js`) | biketraveler | `notranjost/kamen` | #1921 | Ready 22. 12.: notranjost narejena, povezani testi zeleni. Karoserija, fizika in model trkov nespremenjeni; prikaz poškodb v garaži sledi v isti veji, ko je #1868 na `main`. |
+| Motorni prostor KAMNA PUŠČAVE na ravni KOLIBRIJA: vrstni šestvaljni turbodizel s kolektorjema, turbom, hladilnikom, akumulatorjema, filtrom, posodami in kabli; samo notranji blok v `js/cars/kamen.js` | biketraveler | `masina/kamen` | #1986 | osnutek 22. 12.: narejeno (notranji blok 1836 od 1900, Visoki 2208 od 2300; lupina 1830 / 1856 nespremenjena), pregled delov 15/15; na `main` po #1921 (ista datoteka) |
 | Kotor, Črna gora: dan dirke (Pregled 16.25, #1627) | biketraveler | `dodelava/kotor-dan-dirke` | #1713 | v delu 9. 12. |
 | Izoard, Francija: dodelava z dnem dirke (`js/world-izoard-dan.js`) | partyslo | `dodelava/izoard` | #1248 | v delu 18. 12.: spojen `main`, proračun telefona. Živa pot je #1248 (#1323 ima starejši Izoard). |
 
