@@ -111,6 +111,29 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
   const words = JSON.stringify([def.name, def.desc, def.en, def.names, def.stands.map(s => s[7])]);
   check('names: only places and plain descriptions (no name of the circuit, its races or sponsors)', !/racing circuit|raceway|formula|grand prix|\bgp\b|superbike|karting|speedway/i.test(words));
 }
+// 5a0. the circuit's other asphalt inside the lap (LINKS, btLinkPts and btLinkRow in js/world-batangas.js, run here on the track itself; OSM
+// highway=raceway): the shorter layout (part of w113961777) joins the road at both ends, turns right between them without crossing it, reaches
+// 25-40 m from it, about 193 m long (its OSM nodes); the asphalt of both links clear of the road and its white lines, no gap in the shorter layout's
+{
+  const fs = require('fs'), path = require('path'), src = fs.readFileSync(path.join(__dirname, '..', 'js', 'world-batangas.js'), 'utf8');
+  const m = /\n  const LINKS = \[[\s\S]*?\n  \];/.exec(src), f1 = /\n  function btLinkPts\(p\) \{[\s\S]*?\n  \}\n/.exec(src), f2 = /\n  function btLinkRow\([\s\S]*?\n  \}\n/.exec(src);
+  const { LINKS, btLinkPts, btLinkRow } = m && f1 && f2 ? new Function('lerp', `${m[0]}${f1[0]}${f2[0]}; return { LINKS, btLinkPts, btLinkRow };`)((a, b, t) => a + (b - a) * t) : { LINKS: [] };
+  const L = LINKS.map(({ HW, p }) => {
+    const pts = btLinkPts(p), at = pts.map(([x, z]) => near(x, z)); let len = 0, turn = 0, over = 0, rows = 0, gaps = 0, last = false;
+    pts.forEach(([x, z], q) => {
+      const a = pts[Math.max(0, q - 1)], b = pts[Math.min(pts.length - 1, q + 1)], dx = b[0] - a[0], dz = b[1] - a[1], dl = Math.hypot(dx, dz), nx = -dz / dl, nz = dx / dl;
+      if (q) len += Math.hypot(x - pts[q - 1][0], z - pts[q - 1][1]);
+      if (q && q < pts.length - 1) turn += Math.atan2((x - a[0]) * (b[1] - z) - (z - a[1]) * (b[0] - x), (x - a[0]) * (b[0] - x) + (z - a[1]) * (b[1] - z));
+      const w = btLinkRow(x, z, nx, nz, HW, (u, v) => near(u, v).off >= T.w + 0.05);
+      if (w) { if (rows && !last) gaps++; rows++; for (const o of w) if (near(x + nx * o, z + nz * o).off < T.w) over++; } last = !!w;
+    });
+    return { HW, from: at[0], to: at[at.length - 1], far: Math.max(...at.map(q => q.off)), left: Math.min(...at.map(q => q.lat)), len, turn: turn * 180 / Math.PI, over, rows, gaps };
+  });
+  const s = L[1];
+  check('the shorter layout (OSM w113961777): off the road at 1.99 km and back on it at 2.81 km (within 20 m), 180-200 m long, turning right, on the lap\'s right all the way, 25-40 m from it at the most; no asphalt of the two links over the road, the shorter layout\'s in one piece',
+    L.length === 2 && s.from.off < 2 && s.to.off < 2 && Math.abs(s.from.d - 1994) < 20 && Math.abs(s.to.d - 2810) < 20 && s.len > 180 && s.len < 200 && s.turn > 60 && s.left > -1 && s.far > 25 && s.far < 40 && L.every(l => l.rows > 5 && l.over === 0) && s.gaps === 0,
+    s && `${Math.round(s.from.d)} -> ${Math.round(s.to.d)} m, ${Math.round(s.len)} m, ${Math.round(s.turn)}° to the right, up to ${s.far.toFixed(1)} m from the road, ${L.map(l => l.rows).join(' + ')} rows, ${s.gaps} gaps`);
+}
 // 5a. the pit complex's level ground (btPad in js/world-batangas.js, run here on the track itself): off the leg that runs 62-78 m beside the
 // straight (it laid the grass up to 1.7 m over the road at 1.39-1.62 km), kept beside the straight; and the look takes it
 {

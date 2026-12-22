@@ -191,28 +191,51 @@
   }
   API.btHouse = btHouse;   // (js/world-batangas-obcestje.js: the houses farther out)
 
-  // the short link across the strip between the leg to the second corner's double and the run beside it (OSM highway=raceway w306992337, 36 m):
-  // the asphalt drawn from one road's edge to the other's under the closed barriers (the barriers and the driving unchanged; 5 m wide: assumed)
-  const LINK = [[-110, -185.8], [-108, -176.7], [-102.2, -170], [-94.2, -166.4], [-82.6, -165]];
+  // the circuit's other asphalt inside the lap (OSM highway=raceway), [x, z, ...] along its middle, HW half its width (OSM has no width: assumed):
+  // the short link across the strip between the leg to the second corner's double and the run beside it (w306992337, 36 m, 5 m wide); the
+  // shorter layout (w113961777, 193 m from junction to junction), leaving the lap to the right at 1.99 km and back on it at 2.81 km without the
+  // western legs (as wide as the lap). Drawn from one road's edge to the other's under the closed barriers (the barriers and the driving unchanged)
+  const LINKS = [
+    { HW: 2.5, p: [-110, -185.8, -108, -176.7, -102.2, -170, -94.2, -166.4, -82.6, -165] },
+    { HW: 6, p: [-110, -185.9, -149.1, -145.8, -163.5, -133, -182.2, -126.8, -192.2, -131.2, -198.6, -140.4, -201.1, -153.7, -196.9, -169.1, -172.5, -209] },
+  ];
+  // the middle of a link every ~2 m, its corners rounded like the lap's own line (tools/batangas/build.py: sigma 5 m, here 12 passes over the 2 m points; the ends kept)
+  function btLinkPts(p) {
+    let pts = []; const n = p.length / 2;
+    for (let q = 0; q + 1 < n; q++) { const ax = p[q * 2], az = p[q * 2 + 1], bx = p[q * 2 + 2], bz = p[q * 2 + 3], m = Math.max(1, Math.round(Math.hypot(bx - ax, bz - az) / 2)); for (let t = 0; t < m; t++) pts.push([lerp(ax, bx, t / m), lerp(az, bz, t / m)]); }
+    pts.push([p[n * 2 - 2], p[n * 2 - 1]]);
+    for (let k = 0; k < 12; k++) pts = pts.map((c, q) => q === 0 || q === pts.length - 1 ? c : [0, 1].map(j => (pts[q - 1][j] + 2 * c[j] + pts[q + 1][j]) / 4));
+    return pts;
+  }
+  // the part of a row across a link, o in [-HW, HW], that is off the lap's road: past its white line and its kerb. free(x, z): is it?
+  function btLinkRow(x, z, nx, nz, HW, free) {
+    const K = Math.ceil(HW * 4), ok = []; for (let k = -K; k <= K; k++) { const o = k / K * HW; ok.push(free(x + nx * o, z + nz * o) ? o : null); }
+    let a = 0, b = -1; for (let k = 0, s = -1; k <= ok.length; k++) { if (k < ok.length && ok[k] !== null) { if (s < 0) s = k; } else { if (s >= 0 && k - 1 - s > b - a) { a = s; b = k - 1; } s = -1; } }
+    return b - a < 1 ? null : [ok[a], ok[b]];
+  }
   function btLink({ root, exclPush, CR, tex }, st) {
-    const T = API.T, rb = new RB(true), HW = 2.5, col = [0.86, 0.86, 0.88], pts = []; let prev = -1, along = 0;
-    for (let q = 0; q + 1 < LINK.length; q++) for (let t = 0; t < 8; t++) pts.push([lerp(LINK[q][0], LINK[q + 1][0], t / 8), lerp(LINK[q][1], LINK[q + 1][1], t / 8)]);
-    pts.push(LINK[LINK.length - 1]);
-    for (let q = 0; q < pts.length; q++) {
-      const [x, z] = pts[q], a = pts[Math.max(0, q - 1)], b = pts[Math.min(pts.length - 1, q + 1)], dx = b[0] - a[0], dz = b[1] - a[1], dl = Math.hypot(dx, dz) || 1;
-      if (q) along += Math.hypot(x - pts[q - 1][0], z - pts[q - 1][1]);
-      if (Math.abs(nrNear(x, z).lat) < T.w + 0.4) { prev = -1; continue; }   // (not over the road and its white line)
-      const row = [-HW, 0, HW].map(o => { const px = x - dz / dl * o, pz = z + dx / dl * o, n = nrNear(px, pz), dd = n.dd, hn = n.hn; return [px, lerp(hn + 0.03, nrGround(px, pz) + 0.08, sstep(0, 1.2, dd)), pz]; });
-      const r = rb.row(row, [col, col, col], row.map((e, j) => [j * HW / 4, along / 4]));
-      if (prev >= 0) { rb.link(prev, r, 0, 2); st.link++; } prev = r;
-      if (q % 3 === 0) { exclPush(x, z, HW + 1); CR.avoid(x, z, HW + 0.5); }
+    const T = API.T, rb = new RB(true), col = [0.86, 0.86, 0.88], free = (x, z) => {   // (the kerbs: js/world-rbring.js, inside of every bend and outside in the tighter ones)
+      const n = nrNear(x, z), k = n.i >= 0 ? T.k[n.i] : 0, kerb = n.i >= 0 && T.curb[n.i] && (n.lat * k > 0 || Math.abs(k) > 1 / 70);
+      return n.i < 0 || Math.abs(n.lat) >= T.w + (kerb ? T.curbW : 0) + 0.05;
+    };
+    for (const { HW, p } of LINKS) {
+      const pts = btLinkPts(p), M = Math.max(2, Math.round(HW)); let prev = -1, along = 0;
+      for (let q = 0; q < pts.length; q++) {
+        const [x, z] = pts[q], a = pts[Math.max(0, q - 1)], b = pts[Math.min(pts.length - 1, q + 1)], dx = b[0] - a[0], dz = b[1] - a[1], dl = Math.hypot(dx, dz) || 1, nx = -dz / dl, nz = dx / dl;
+        if (q) along += Math.hypot(x - pts[q - 1][0], z - pts[q - 1][1]);
+        const w = btLinkRow(x, z, nx, nz, HW, free); if (!w) { prev = -1; continue; }
+        const row = [], uv = []; for (let k = 0; k <= M; k++) { const o = lerp(w[0], w[1], k / M), px = x + nx * o, pz = z + nz * o, n = nrNear(px, pz), dd = n.dd, hn = n.hn; row.push([px, lerp(hn + 0.03, nrGround(px, pz) + 0.08, sstep(0, 1.2, dd)), pz]); uv.push([o / 4, along / 4]); }
+        const r = rb.row(row, row.map(() => col), uv);
+        if (prev >= 0) { rb.link(prev, r, 0, M); st.link++; } prev = r;
+        if (q % 3 === 0) { const o = (w[0] + w[1]) / 2, h = (w[1] - w[0]) / 2; exclPush(x + nx * o, z + nz * o, h + 1); CR.avoid(x + nx * o, z + nz * o, h + 0.5); }
+      }
     }
     if (rb.empty) return;
     const m = new THREE.Mesh(rb.geometry(), new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
     m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'batangas link'; root.add(m);
   }
 
-  // LK.extra: the service roads, the link, the houses and the huts by the circuit (OSM outlines: btHouse), the horizon; before the crowds and the
+  // LK.extra: the service roads, the links, the houses and the huts by the circuit (OSM outlines: btHouse), the horizon; before the crowds and the
   // trees, which keep clear of them. A hut whose outline lies inside the game's barriers (two, on the wide run-offs at 0.35 and 3.03 km:
   // the cars drove through them) stands straight behind the barrier
   function btExtra(o) {
