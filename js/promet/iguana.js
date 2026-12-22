@@ -26,9 +26,9 @@ var PROMET_DEFS = PROMET_DEFS || [];
         door2R: { z: 3, th: 0.72, m: 9, r: 0.5, h: 0.08, lx: -0.265, lz: 1, y: 0.86 },
         // (the head lamps on the lamp face, the tail lamps on the boot lid's rear face, the plate on the lid (on: it turns with it, goes with
         // it); the front wipers on the cowl; the aerial on the roof's right rear)
-        headL: { z: 0, th: 0.3, corner: 0, cth: 0.29, m: 1, r: 0.17, h: 0.06, lx: 0.915, lz: -0.6, y: 0.74 },
-        headR: { z: 0, th: 0.3, corner: 1, cth: 0.29, m: 1, r: 0.17, h: 0.06, lx: 0.915, lz: 0.6, y: 0.74 },
-        grille: { z: 0, th: 0.26, m: 3, r: 0.45, h: 0.04, lx: 0.915, lz: 0, y: 0.68 },   // (the grille between the lamps: its own piece, off in a head-on knock; the radiator behind it stays)
+        headL: { z: 0, th: 0.42, corner: 0, cth: 0.4, m: 1, r: 0.17, h: 0.06, lx: 0.915, lz: -0.6, y: 0.74 },
+        headR: { z: 0, th: 0.42, corner: 1, cth: 0.4, m: 1, r: 0.17, h: 0.06, lx: 0.915, lz: 0.6, y: 0.74 },
+        grille: { z: 0, th: 0.4, m: 3, r: 0.45, h: 0.04, lx: 0.915, lz: 0, y: 0.68 },   // (the grille between the lamps: its own piece, off in a head-on knock; the radiator behind it stays)
         tailL: { z: 1, th: 0.42, corner: 2, cth: 0.4, m: 1, r: 0.16, h: 0.05, lx: -1.05, lz: -0.66, y: 0.88 },
         tailR: { z: 1, th: 0.42, corner: 3, cth: 0.4, m: 1, r: 0.16, h: 0.05, lx: -1.05, lz: 0.66, y: 0.88 },
         plate: { z: 1, th: 0.4, m: 1, r: 0.17, h: 0.02, lx: -1.06, lz: 0, y: 0.705, on: 'trunk' },

@@ -26,9 +26,9 @@ var PROMET_DEFS = PROMET_DEFS || [];
       extra: {   // (lx, lz: fractions of the half length 2.15 and half width 0.9 (look units); y = y0 + f * (ht - y0))
         spoiler: { z: 1, th: 0.6, m: 2, r: 0.45, h: 0.05, lx: -0.92, lz: 0, f: 0.97 },
         // (the head lamps parts of their own: a hit on their corner knocks one out of the lamp face)
-        headL: { z: 0, th: 0.17, corner: 0, cth: 0.16, m: 1, r: 0.18, h: 0.08, lx: 0.98, lz: -0.62, f: 0.42 },
-        headR: { z: 0, th: 0.17, corner: 1, cth: 0.16, m: 1, r: 0.18, h: 0.08, lx: 0.98, lz: 0.62, f: 0.42 },
-        grille: { z: 0, th: 0.15, m: 2, r: 0.13, h: 0.04, lx: 0.98, lz: 0, y: 0.74 },   // (the closed nose panel: its own piece, off in a head-on knock; the bay behind it stays)
+        headL: { z: 0, th: 0.42, corner: 0, cth: 0.4, m: 1, r: 0.18, h: 0.08, lx: 0.98, lz: -0.62, f: 0.42 },
+        headR: { z: 0, th: 0.42, corner: 1, cth: 0.4, m: 1, r: 0.18, h: 0.08, lx: 0.98, lz: 0.62, f: 0.42 },
+        grille: { z: 0, th: 0.4, m: 2, r: 0.13, h: 0.04, lx: 0.98, lz: 0, y: 0.74 },   // (the closed nose panel: its own piece, off in a head-on knock; the bay behind it stays)
         // (the tail lamps likewise, out of the tailgate's corners; the number plate and the rear wiper mounted on the tailgate (on: they
         // turn with it when it hangs open, go with it when it goes); the front wipers on the cowl; the aerial on the roof's right rear)
         tailL: { z: 1, th: 0.42, corner: 2, cth: 0.4, m: 1, r: 0.16, h: 0.05, lx: -0.98, lz: -TL.z / 0.9, f: (TL.y - 0.26) / 1.44 },

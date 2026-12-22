@@ -24,9 +24,9 @@ var PROMET_DEFS = PROMET_DEFS || [];
     parts: { set: 'car', ht: 2.02, y0: 0.26, drop: ['fenderL', 'fenderR', 'quarterL', 'quarterR'],   // (the four fenders the body's: they dent, they never come off)
       extra: {   // (lx, lz: fractions of the half length 2.15 and half width 0.9 (look units); y = y0 + f * (ht - y0))
         // (the head lamps parts of their own: a hit on their corner knocks one out of the lamp face)
-        headL: { z: 0, th: 0.15, corner: 0, cth: 0.14, m: 1, r: 0.18, h: 0.08, lx: 0.98, lz: -0.62, f: 0.307 },
-        headR: { z: 0, th: 0.15, corner: 1, cth: 0.14, m: 1, r: 0.18, h: 0.08, lx: 0.98, lz: 0.62, f: 0.307 },
-        grille: { z: 0, th: 0.13, m: 3, r: 0.41, h: 0.04, lx: 0.98, lz: 0, y: 0.775 },   // (the grille between the lamps: its own piece, off in a head-on knock; the radiator behind it stays)
+        headL: { z: 0, th: 0.42, corner: 0, cth: 0.4, m: 1, r: 0.18, h: 0.08, lx: 0.98, lz: -0.62, f: 0.307 },
+        headR: { z: 0, th: 0.42, corner: 1, cth: 0.4, m: 1, r: 0.18, h: 0.08, lx: 0.98, lz: 0.62, f: 0.307 },
+        grille: { z: 0, th: 0.4, m: 3, r: 0.41, h: 0.04, lx: 0.98, lz: 0, y: 0.775 },   // (the grille between the lamps: its own piece, off in a head-on knock; the radiator behind it stays)
         // (the tail lamps likewise, out of the tailgate's corners; the number plate and the rear wiper mounted on the tailgate (on: they
         // turn with it when it hangs open, go with it when it goes); the front wipers on the cowl; the aerial on the roof's right rear)
         tailL: { z: 1, th: 0.42, corner: 2, cth: 0.4, m: 1, r: 0.16, h: 0.05, lx: -0.98, lz: -TL.z / 0.9, f: (TL.y - 0.26) / 1.76 },

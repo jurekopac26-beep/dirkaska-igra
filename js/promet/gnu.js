@@ -28,9 +28,9 @@ var PROMET_DEFS = PROMET_DEFS || [];
       extra: {
         hood: { lx: 0.69 },
         tailgate: { z: 1, th: 0.7, m: 14, rW: 0.45, h: 0.08, lx: -1.02, lz: 0, f: 0.35 },
-        headL: { z: 0, th: 0.2, corner: 0, cth: 0.19, m: 1, r: 0.16, h: 0.08, lx: 0.95, lz: -0.71, y: 0.98 },
-        headR: { z: 0, th: 0.2, corner: 1, cth: 0.19, m: 1, r: 0.16, h: 0.08, lx: 0.95, lz: 0.71, y: 0.98 },
-        grille: { z: 0, th: 0.17, m: 3, r: 0.46, h: 0.04, lx: 0.95, lz: 0, y: 0.96 },   // (the grille between the lamps: its own piece, off in a head-on knock; the radiator behind it stays)
+        headL: { z: 0, th: 0.42, corner: 0, cth: 0.4, m: 1, r: 0.16, h: 0.08, lx: 0.95, lz: -0.71, y: 0.98 },
+        headR: { z: 0, th: 0.42, corner: 1, cth: 0.4, m: 1, r: 0.16, h: 0.08, lx: 0.95, lz: 0.71, y: 0.98 },
+        grille: { z: 0, th: 0.4, m: 3, r: 0.46, h: 0.04, lx: 0.95, lz: 0, y: 0.96 },   // (the grille between the lamps: its own piece, off in a head-on knock; the radiator behind it stays)
         tailL: { z: 1, th: 0.42, corner: 2, cth: 0.4, m: 1, r: 0.15, h: 0.05, lx: -1.02, lz: -0.9, y: 0.95 },
         tailR: { z: 1, th: 0.42, corner: 3, cth: 0.4, m: 1, r: 0.15, h: 0.05, lx: -1.02, lz: 0.9, y: 0.95 },
         plate: { z: 1, th: 0.4, m: 1, r: 0.17, h: 0.02, lx: -1.06, lz: 0, y: 0.535, on: 'bumperR' },

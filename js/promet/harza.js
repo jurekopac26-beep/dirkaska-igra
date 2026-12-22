@@ -23,9 +23,9 @@ var PROMET_DEFS = PROMET_DEFS || [];
     parts: { set: 'car', ht: 1.5, y0: 0.2, drop: ['fenderL', 'fenderR', 'quarterL', 'quarterR'],   // (the four fenders the body's: they dent, they never come off)
       extra: {
         // (the head lamps parts of their own: a hit on their corner knocks one out of the lamp face)
-        headL: { z: 0, th: 0.27, corner: 0, cth: 0.26, m: 1, r: 0.16, h: 0.08, lx: 0.99, lz: -0.67, f: 0.43 },
-        headR: { z: 0, th: 0.27, corner: 1, cth: 0.26, m: 1, r: 0.16, h: 0.08, lx: 0.99, lz: 0.67, f: 0.43 },
-        grille: { z: 0, th: 0.24, m: 2, r: 0.28, h: 0.04, lx: 0.99, lz: 0, y: 0.775 },   // (the closed nose panel: its own piece, off in a head-on knock; the bay behind it stays)
+        headL: { z: 0, th: 0.42, corner: 0, cth: 0.4, m: 1, r: 0.16, h: 0.08, lx: 0.99, lz: -0.67, f: 0.43 },
+        headR: { z: 0, th: 0.42, corner: 1, cth: 0.4, m: 1, r: 0.16, h: 0.08, lx: 0.99, lz: 0.67, f: 0.43 },
+        grille: { z: 0, th: 0.4, m: 2, r: 0.28, h: 0.04, lx: 0.99, lz: 0, y: 0.775 },   // (the closed nose panel: its own piece, off in a head-on knock; the bay behind it stays)
         // (the tail lamps upright on the rear corners; the number plate and the rear wiper on the tailgate (on: they turn with it when it
         // hangs open, go with it when it goes); the front wipers on the cowl; the aerial on the roof's right rear)
         tailL: { z: 1, th: 0.42, corner: 2, cth: 0.4, m: 1, r: 0.15, h: 0.05, lx: -0.98, lz: -0.87, f: 0.43 },

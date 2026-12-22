@@ -24,9 +24,9 @@ var PROMET_DEFS = PROMET_DEFS || [];
         spoiler: { z: 1, th: 0.6, m: 2, r: 0.45, h: 0.05, lx: -0.91, lz: 0, f: 0.95 },
         // (the head lamps parts of their own, on the lamp face; the tail lamps on the tailgate's corners, the plate and the rear wiper on
         // the tailgate (on: they turn with it, go with it); the front wipers on the cowl; the aerial on the roof's right rear)
-        headL: { z: 0, th: 0.3, corner: 0, cth: 0.29, m: 1, r: 0.18, h: 0.06, lx: 0.978, lz: -0.65, f: 0.43 },
-        headR: { z: 0, th: 0.3, corner: 1, cth: 0.29, m: 1, r: 0.18, h: 0.06, lx: 0.978, lz: 0.65, f: 0.43 },
-        grille: { z: 0, th: 0.26, m: 2, r: 0.35, h: 0.04, lx: 0.978, lz: 0, y: 0.79 },   // (the grille between the lamps: its own piece, off in a head-on knock; the radiator behind it stays)
+        headL: { z: 0, th: 0.42, corner: 0, cth: 0.4, m: 1, r: 0.18, h: 0.06, lx: 0.978, lz: -0.65, f: 0.43 },
+        headR: { z: 0, th: 0.42, corner: 1, cth: 0.4, m: 1, r: 0.18, h: 0.06, lx: 0.978, lz: 0.65, f: 0.43 },
+        grille: { z: 0, th: 0.4, m: 2, r: 0.35, h: 0.04, lx: 0.978, lz: 0, y: 0.79 },   // (the grille between the lamps: its own piece, off in a head-on knock; the radiator behind it stays)
         tailL: { z: 1, th: 0.42, corner: 2, cth: 0.4, m: 1, r: 0.16, h: 0.05, lx: -0.98, lz: -0.69, f: 0.48 },
         tailR: { z: 1, th: 0.42, corner: 3, cth: 0.4, m: 1, r: 0.16, h: 0.05, lx: -0.98, lz: 0.69, f: 0.48 },
         plate: { z: 1, th: 0.4, m: 1, r: 0.17, h: 0.02, lx: -0.985, lz: 0, f: 0.39, on: 'trunk' },

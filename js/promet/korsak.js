@@ -25,9 +25,9 @@ var PROMET_DEFS = PROMET_DEFS || [];
     parts: { set: 'car', ht: 1.7, y0: 0.2, drop: ['fenderL', 'fenderR', 'quarterL', 'quarterR'],   // (the four fenders the body's: they dent, they never come off)
       extra: {
         // (the head lamps parts of their own: a hit on their corner knocks one out of the lamp face)
-        headL: { z: 0, th: 0.4, corner: 0, cth: 0.38, m: 1, r: 0.14, h: 0.08, lx: 0.986, lz: -0.64, f: 0.38 },
-        headR: { z: 0, th: 0.4, corner: 1, cth: 0.38, m: 1, r: 0.14, h: 0.08, lx: 0.986, lz: 0.64, f: 0.38 },
-        grille: { z: 0, th: 0.35, m: 2, r: 0.25, h: 0.04, lx: 0.986, lz: 0, y: 0.81 },   // (the grille between the lamps: its own piece, off in a head-on knock; the radiator behind it stays)
+        headL: { z: 0, th: 0.42, corner: 0, cth: 0.4, m: 1, r: 0.14, h: 0.08, lx: 0.986, lz: -0.64, f: 0.38 },
+        headR: { z: 0, th: 0.42, corner: 1, cth: 0.4, m: 1, r: 0.14, h: 0.08, lx: 0.986, lz: 0.64, f: 0.38 },
+        grille: { z: 0, th: 0.4, m: 2, r: 0.25, h: 0.04, lx: 0.986, lz: 0, y: 0.81 },   // (the grille between the lamps: its own piece, off in a head-on knock; the radiator behind it stays)
         // (the tail lamps lying on the rear frame under the drop gate, the number plate between them (the frame's: the bumper's part);
         // the front wipers at the windscreen's foot; the aerial on the cab roof's right)
         tailL: { z: 1, th: 0.42, corner: 2, cth: 0.4, m: 1, r: 0.16, h: 0.05, lx: -0.99, lz: -0.71, f: 0.14 },
