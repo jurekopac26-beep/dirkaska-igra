@@ -7,16 +7,15 @@
    light car with its amber beacon. No lettering, no emblems, no names; no spectators added (the pass world's own crowds stay as they are).
    Everything stands beyond the barrier line (the stone parapets) and off every other leg of the road: nothing here collides. Static scenery in
    the builder's own chunks (no new material, no new draw call); the marshals go into the builder's instanced crowd as staff.
-   Options (docs/vprasanja.md, card sacalobra-dan-dirke), index.html?…&dan=a|b|c: c (the default, the user's choice of 22. 12.) the ends and the
-   discs only, nothing at the hairpins; a also a marshal post at every other hairpin; b a post at every hairpin, with tape on the inside too
-   (the default from 14. 12. to 22. 12.); 0 none (pictures). */
+   Options (docs/vprasanja.md, card sacalobra-dan-dirke), index.html?…&dan=a|b|c: b (the default, chosen 14. 12.) a marshal post at every
+   hairpin, with tape on the inside too; a the ends, the discs and a post at every other hairpin; c the ends and the discs only; 0 none (pictures). */
 (function () {
   'use strict';
   if (typeof World === 'undefined' || !World.api || !World.api.PL_LOOK || !World.api.PL_LOOK.sacalobra) return;
   const API = World.api, { box, caGround, clamp, crAt, crowdPut, cyl, parkedCar, vrNear } = API;
   let T; API.sync.push(() => { ({ T } = API); });
   const LOOK = API.PL_LOOK.sacalobra;
-  const opt = () => { try { const v = new URLSearchParams(location.search).get('dan'); return v === 'a' || v === 'b' || v === '0' ? v : 'c'; } catch (_) { return 'c'; } };
+  const opt = () => { try { const v = new URLSearchParams(location.search).get('dan'); return v === 'a' || v === 'c' || v === '0' ? v : 'b'; } catch (_) { return 'b'; } };
 
   const RED = [0.86, 0.12, 0.1], YEL = [0.97, 0.8, 0.12], BEIGE = [0.86, 0.78, 0.6], WHITE = [0.94, 0.94, 0.92], INK = [0.16, 0.16, 0.17];
   const STEEL = [0.66, 0.68, 0.7], POLE = [0.56, 0.57, 0.58], TAPE = [0.9, 0.16, 0.12], AMBER = [1, 0.62, 0.1], HIO = [1, 0.5, 0.08];
