@@ -113,9 +113,9 @@ Pred zagonom seje na PR dodaj oznako `v-delu:<račun>`; PR z oznako drugega rač
 
 | Račun (`v-delu`) | Odprti PR | Od tega Ready | Osnutki |
 |---|---|---|---|
-| biketraveler | 73 | 34 | 39 |
+| biketraveler | 72 | 34 | 38 |
 | jure.kopac26 | 38 | 13 | 25 |
-| partyslo | 63 | 14 | 49 |
+| partyslo | 64 | 14 | 50 |
 | croatiadata | 4 | 1 | 3 |
 | — (brez oznake) | 26 | 2 | 24 |
 
