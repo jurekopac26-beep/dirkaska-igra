@@ -7,7 +7,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
-| Chapman's Peak: čim bolj kot v resnici (mize, brv, ruševine, prehodi, omejitve po OSM) | jure.kopac26 | `dodelava/chapman-resnica` | #1807 | v delu 21. 12.; nato povezani testi, golden prek `golden.yml` |
+| Chapman's Peak: čim bolj kot v resnici (mize, brv, ruševine, prehodi, omejitve po OSM) | jure.kopac26 | `dodelava/chapman-resnica` | #1807 | 22. 12.: spojen svež `main`, 16 miz potrjenih; pred združitvijo nov golden prek `golden.yml` (`world` chapman) |
 | Rdeč `main`: nestabilna testa `perf` (`gneca-spa`, 243 klicev ob meji 238) in `denar` (obvestilo izgine po 6 s); samo testa, `docs/nestabilni-testi.md`, 16 in 17 | partyslo | `popravek/gneca-spa-nestabilen` | #1835 | popravljeno 21. 12.: Spa v 8 od 8 zagonih 204 (največ 212); meja in golden ista |
 | Popravek rdečega `main`: kit.test.js (medved), odsevnika iz `avti-realizem.js` (#1618) v četrtinah | biketraveler | `popravek-main-kit-medved` | #1795 | Ready 21. 12.: odsevnika na `bumperR`, kit in povezani zeleni |
 | Popravek `main`: v dirki na telefonu (Android) še vedno ni zvoka, #1793 ni pomagal | jure.kopac26 | `popravek/zvok-dirka-telefon` | #1865 | osnutek 22. 12.: dirka sama preverja zvok, glasnost popravi, mrtev kontekst zgradi znova; v emulaciji napake ni, zato potrdi šele preizkus na telefonu |
