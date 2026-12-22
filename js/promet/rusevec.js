@@ -139,7 +139,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
           for (const dz of [-0.07, 0.05]) {
             K.discX(2.3935, 0.98, sd * 0.62 + sd * dz, 0.038, 6, [0.7, 0.72, 0.76], 1, { host: hz });
             K.discX(2.3945, 0.98, sd * 0.62 + sd * dz, 0.014, 4, [1, 0.99, 0.94], 1, { host: hz }); } } });
-        K.part('grille', () => K.deli('maska', () => { K.rect(2.388, 0.98, 0, 0.94, 0.07, B, { part: 'grille' });
+        K.part('grille', () => K.deli('maska', () => { K.rect(2.392, 0.98, 0, 0.94, 0.07, B, { part: 'grille' });
           K.grille(2.397, 0.835, 0, 1.2, 0.17, { slats: 3 }); }));
         // ---- the front bumper: the plate, the intakes beside it, the fog lamps; the indicators at the lamps' outer ends and the
         //      repeaters on the fenders; the black lips under the bumpers (the garage's: K.deli) ----

@@ -142,7 +142,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
           const xs = 1.95, ws = L.prop(xs, 'w') + 0.005;   // (the wrap: the lens swept back along the fender)
           K.rect(xs, y + 0.01, sd * ws, 0.18, 0.08, LENS, { dir: fz(sd), host: hz });
           K.rect(xs - 0.02, y + 0.01, sd * (ws + 0.001), 0.06, 0.04, AMB, { dir: fz(sd), host: hz }); } });
-        K.part('grille', () => K.deli('maska', () => K.grille(N(0.74) + 0.004, 0.74, 0, 0.66, 0.11, { slats: 3, frame: K.shade(P, 0.9) })));
+        K.part('grille', () => K.deli('maska', () => K.grille(N(0.74) + 0.008, 0.74, 0, 0.66, 0.11, { slats: 3, frame: K.shade(P, 0.9) })));
         // ---- the front bumper: the wide lower intake, the plate over it, the fog lamps in black pods at its corners ----
         K.part('bumperF', () => {
           K.grille(2.123, 0.39, 0, 0.92, 0.14, { slats: 3 });

@@ -139,8 +139,8 @@ var PROMET_DEFS = PROMET_DEFS || [];
           K.rect(2.505, 0.93, z, 0.36, 0.15, [0.05, 0.05, 0.055], { host: hz });   // (the lamp's dark rim: goes with it)
           K.discX(2.5135, 0.935, z - sd * 0.07, 0.05, 8, [0.7, 0.72, 0.76], 1, { host: hz });
           K.discX(2.5145, 0.935, z - sd * 0.07, 0.02, 6, [1, 0.99, 0.94], 1, { host: hz }); } });
-        K.part('grille', () => K.deli('maska', () => { K.grille(2.512, 0.9, 0, 0.84, 0.2, { slats: 2, col: B, slatCol: GR });
-          K.rect(2.514, 1.01, 0, 0.84, 0.022, GR, { part: 'grille' }); }));   // (the grille's top frame)
+        K.part('grille', () => K.deli('maska', () => { K.grille(2.516, 0.9, 0, 0.84, 0.2, { slats: 2, col: B, slatCol: GR });
+          K.rect(2.518, 1.01, 0, 0.84, 0.022, GR, { part: 'grille' }); }));   // (the grille's top frame)
         // ---- the front bumper (grey): the plate, the intake under it; the indicators under the lamps and the repeaters on the fenders;
         //      the black lips under the bumpers (the garage's: K.deli) ----
         K.part('bumperF', () => {
