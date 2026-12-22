@@ -1,7 +1,7 @@
 /* Vehicle 'nosorogmt' — NOSOROG MT: a monster truck with a closed panel van shell on a tube chassis (invented; no real model). Signature
    features: 1) a tall closed van body, no side glass behind the doors, a sliding side door, 2) a short sloping nose under a raked
    windscreen, 3) twin rear doors with their windows, 4) a roof rack with a lamp bar, a tube bull bar, a stripe along the sides, 5) chrome
-   rims in huge flotation tyres. L 5.00 W 3.20 H 3.30, wheelbase 3.40 (m). (GOLJAT's chassis and physics.) */
+   rims in huge flotation tyres. L 5.00 W 3.20 H 3.28, wheelbase 3.40 (m). (GOLJAT's chassis and physics.) */
 var VEHICLE_DEFS = VEHICLE_DEFS || [];
 (function () {
   'use strict';
@@ -17,7 +17,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     expect: { t100: [4.45, 4.95], vmax: [150, 158], latG: [1.89, 1.99], d100: [28.2, 31.2] },   // (measured 4.71 / 152 / 1.94 / 29.7)
     snd: { kind: 'v8s', hz: 0.74, loud: 1.4 },
     partNames: { tailgate: 'rear doors', headL: 'left head lamps', headR: 'right head lamps', tailL: 'left tail lamp', tailR: 'right tail lamp' },
-    parts: { set: 'none', ht: 3.3, y0: 1.2,
+    parts: { set: 'none', ht: 3.28, y0: 1.2,
       extra: {
         hood: { lx: 0.83, f: 0.3, y: 2.18 },
         doorL: { lx: 0.4, lz: -0.7, f: 0.3, y: 2.15 },
@@ -104,8 +104,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         K.part('body', () => {
           for (const sd of [-1, 1]) K.bar([-2.2, 3.22, sd * 0.86], [0.6, 3.22, sd * 0.86], 0.03, D, { n: 4 });   // (the roof rack: two rails, cross bars, its feet)
           for (const x of [-2.1, -1.3, -0.5, 0.3]) { K.bar([x, 3.22, -0.86], [x, 3.22, 0.86], 0.025, D, { n: 4 }); for (const sd of [-1, 1]) K.bar([x, 3.12, sd * 0.86], [x, 3.22, sd * 0.86], 0.025, D, { n: 4 }); }
-          K.box(0.62, 3.2, 0, 0.14, 0.12, 1.6, 0, D);
-          for (let i = 0; i < 4; i++) K.rect(0.692, 3.26, -0.54 + i * 0.36, 0.26, 0.08, LED, { dir: 'x' });
+          K.box(0.62, 3.16, 0, 0.14, 0.12, 1.6, 0, D);   // (its top at 3.28: under the garage lane's beams)
+          for (let i = 0; i < 4; i++) K.rect(0.692, 3.22, -0.54 + i * 0.36, 0.26, 0.08, LED, { dir: 'x' });
         });
         // ---- the flares over all four wheels ----
         K.part('body', () => { for (const X of [K.fx, K.rx]) for (const sd of [-1, 1]) K.flare(X, 0.92, 1.03, sd * 1.07, sd * 1.25, FLR, { a0: 0.75, a1: Math.PI - 0.75, n: 5 }); });
