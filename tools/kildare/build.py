@@ -103,7 +103,7 @@ DESC_EN = ('A short rallycross track at the circuit in County Kildare in the eas
            'walls, a grandstand, a footbridge over the track, the pit garages, the tower by the line, the roads of the circuit\'s other '
            'layouts and a power line.')
 
-# ---- no pits: a rallycross race has no stops (the circuit's pit lane, right of the finish straight, and its garages stand as they are) ----
+# ---- the pits: the circuit's pit lane, right of the finish straight, as OSM maps it (def.pit, def.pitRow: in the template below) ----
 # grandstands [from, to, side, rows, roof, sections, orange, name]: the circuit's grandstand by the gravel right after the start (OSM: left
 # of the straight, 31 m from the line; the game's tiers where it stands, its OSM box left out of the buildings), from 48 m: the footbridge's
 # steps come down just before it (OSM: 40 m)
