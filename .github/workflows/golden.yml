@@ -1,5 +1,5 @@
 # Ročna osvežitev zlatih datotek (O-1-18, odločitev uporabnika): odpre izbrano vejo, požene npm ci in npm run golden:update
-# (tests/golden/*.json: golden, races, world, perf) in, če se datoteke spremenijo, commita in pusha na isto vejo.
+# (tests/golden/*.json: golden, races, world, perf, trki) in, če se datoteke spremenijo, commita in pusha na isto vejo.
 # Vhod »pr«: številka pull requesta iz tega repozitorija ali ime veje. Veje main in pull requestov iz forkov ne osvežuje.
 # Zagon: gh api -X POST repos/<lastnik>/<repozitorij>/actions/workflows/golden.yml/dispatches -f ref=main -f 'inputs[pr]=<številka ali veja>'
 # Pozor: push z GITHUB_TOKEN ne sproži drugih potekov (Testi se na veji ne zaženejo sami): po osvežitvi zaženi Testi
@@ -59,6 +59,7 @@ jobs:
       - run: npm run golden:update
         env:
           TEST_SLOW: 2
+      - run: node tests/trki.test.js --update   # (trki.json: golden:update ga ne zapiše; odločitev uporabnika 21. 12., #1794)
       - id: sprememba
         name: Spremenjene datoteke
         run: |
