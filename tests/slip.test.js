@@ -67,13 +67,15 @@ const f2 = (x) => (Number.isFinite(x) ? x.toFixed(2) : String(x));
     `after 12 s flat out ${f2(alone)} km/h alone, ${f2(towed)} km/h in the tow`);
 }
 
-// 4. the AI: with the slipstream the rivals pass each other more often (8 of them, 3 laps of the Red Bull Ring, four races: at least 1.3 times as
-// often), all to the line, the winner no slower. (With the knocks of the versions, Trki med avti, seeds 1-8: 67 passes without the slipstream and
-// 96 with it; the old knock 60 and 115)
+// 4. the AI: with the slipstream the rivals pass each other more often (8 of them, 3 laps of rbring, Styria), all to the line, the winner no
+// slower. 32 races and at least 1.1 times as often: how many passes a race has is mostly chance (10 a race, give or take 4). Measured 22. 12.
+// 2026, seeds 1-32: 331 passes without the slipstream and 407 with it (1.23 times; before the ~100 knocks a car lasts 310 and 348,
+// 1.12). The check had 1.3 times in four races before: drawn from these 32, four races met that only in 39 % of the draws (before the ~100: 29 %),
+// and in 14 % with no effect of the slipstream at all; 32 races meet 1.1 times in 93 % of the draws, and in 13 % with no effect
 {
   const T = track('rbring'), stat = (slip) => {
     let passes = 0, fin = 0, all = 0; const win = [];
-    for (let sd = 1; sd <= 4; sd++) {
+    for (let sd = 1; sd <= 32; sd++) {
       Math.random = seeded(sd * 31);
       const r = new C.Race(T, { numAI: 8, noPlayer: true, laps: 3, assist: 2, phys: 'cs', seed: sd, difficulty: 1, slip });
       r.start();
@@ -91,9 +93,10 @@ const f2 = (x) => (Number.isFinite(x) ? x.toFixed(2) : String(x));
     return { passes, fin, all, win };
   };
   const off = stat(false), on = stat(true);
-  check('the AI: with the slipstream the rivals pass each other more often (1.3 times or more), all to the line, the winner no slower',
-    on.passes >= 1.3 * off.passes && off.passes > 0 && on.fin === on.all && on.win.every((w, i) => w <= off.win[i] + 0.5),
-    `passes ${off.passes} without, ${on.passes} with; finished ${on.fin}/${on.all}; winners ${off.win.map(f2).join(' ')} s vs ${on.win.map(f2).join(' ')} s`);
+  const slower = on.win.map((w, i) => w - off.win[i]);
+  check('the AI: with the slipstream the rivals pass each other more often (1.1 times or more in 32 races), all to the line, the winner no slower',
+    on.passes >= 1.1 * off.passes && off.passes > 160 && on.fin === on.all && off.fin === off.all && slower.length === 32 && slower.every(x => x <= 0.5),
+    `passes ${off.passes} without, ${on.passes} with; finished ${on.fin}/${on.all}; the winner at most ${f2(Math.max(...slower))} s slower with it`);
 }
 
 // 5. Suzuka: one DRS zone down the start / finish straight (detection before the last chicane, open from after the Final Curve to the braking
