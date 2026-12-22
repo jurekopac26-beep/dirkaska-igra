@@ -261,8 +261,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             K.box(x0, 0.33, z, 0.44, 0.13, 0.42, 0, VIN2, VIN, true, IN);
             K.plate([[x0 - 0.19, 0.44, z - 0.2], [x0 - 0.19, 0.44, z + 0.2], [x0 - 0.315, 0.97, z + 0.185], [x0 - 0.315, 0.97, z - 0.185]], 0.09, VIN, IN);
             F([[x0 - 0.15, 0.5, z - 0.12], [x0 - 0.15, 0.5, z + 0.12], [x0 - 0.24, 0.89, z + 0.11], [x0 - 0.24, 0.89, z - 0.11]], VIN2, [1, 0, 0], IN); }
-          K.box(-0.78, 0.31, 0, 0.34, 0.13, 0.94, 0, VIN2, VIN, true, IN);
-          K.plate([[-0.9, 0.42, -0.47], [-0.9, 0.42, 0.47], [-0.99, 0.83, 0.45], [-0.99, 0.83, -0.45]], 0.09, VIN, IN);
+          K.box(-0.78, 0.31, 0, 0.34, 0.13, 0.92, 0, VIN2, VIN, true, IN);
+          K.plate([[-0.9, 0.42, -0.46], [-0.9, 0.42, 0.46], [-0.99, 0.83, 0.45], [-0.99, 0.83, -0.45]], 0.09, VIN, IN);
           F([[-0.86, 0.47, -0.36], [-0.86, 0.47, 0.36], [-0.931, 0.79, 0.35], [-0.931, 0.79, -0.35]], VIN2, [1, 0, 0], IN);
           // the tunnel's furniture: the long lever (its rubber gaiter, the rod, the black knob), the hand brake between the seats, behind
           // it, on Visoki, the two small levers (the starter, the choke)
