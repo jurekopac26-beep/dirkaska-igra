@@ -167,7 +167,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         crush: { x0: -0.3, x1: 1.12, z: 1.06 }, cage: true },
       wheels: { style: 'knob', w: 0.42, rimK: 0.48, rim: [0.8, 0.8, 0.78], gap: 0.1 },
       regions: 'none',
-      budget: { inner: 1750 },   // (its engine bay: the straight six with its turbo, pipes, radiator and batteries: the inner block over a big vehicle's 1200; no Visoki here, so KOLIBRI's Visoki 1750; drawn only once the bonnet opens or a part is off)
+      hi: true,                  // (Visoki: the finer parts of the underbody and the wheels; the cab, the bonnet and the inner block as on Normalni; its shell's 3000: the underbody and the garage's wing)
+      budget: { inner: 1750 }, budgetHi: { outer: 3000, inner: 1750 },   // (its engine bay: the straight six with its turbo, pipes, radiator and batteries: the inner block over a big vehicle's 1200; drawn only once the bonnet opens or a part is off)
       build(K) {
         const BLACK = K.rgb(0x0c0d0f);   // (the cab's black: always black, whatever the paint; the livery's stripe stays the player's)
         const P = BLACK, S = K.strp, B = K.black, G = K.GLASS, CH = K.chrome, D = [0.15, 0.15, 0.16], FRM = [0.19, 0.19, 0.2], STL = [0.34, 0.35, 0.37];
@@ -294,6 +295,101 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.box(-3.12, 0.8, 0, 0.12, 0.16, 0.22, 0, RED);
           for (const sd of [-1, 1]) K.rect(-3.131, 0.93, sd * 0.8, 0.22, 0.06, [0.85, 0.08, 0.06], { dir: '-x' });
         }, { hinge: [[-3.0, 0.9, -0.8], [-3.0, 0.9, 0.8]] });
+        // ---- the underbody (the garage's view from below on the lift): a sub-region of its own, 'dno', of the outer shell. It changes nothing
+        //      from the side and from above: its plates face down only, what is round lies between the frame rails, behind the tanks or the
+        //      wheels, its upper halves are left out ('half'). The finer parts (dampers, stabilisers, lines, bolts) on Visoki only (K.hi) ----
+        { const PAN = [0.085, 0.085, 0.09], PAN2 = [0.12, 0.12, 0.125], IRON = [0.2, 0.2, 0.215], EXH = [0.4, 0.38, 0.35], ALU = [0.46, 0.47, 0.49], RUB = [0.05, 0.05, 0.055], CU = [0.46, 0.33, 0.2];
+          const F = K.fitted || {}, hi = !!K.hi;
+          const fc = (pts, col, out) => { const [a, b, c] = pts, u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+            const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+            K.face(n[0] * out[0] + n[1] * out[1] + n[2] * out[2] < 0 ? pts.slice().reverse() : pts, col); };
+          const pan = (x0, y0, x1, y1, z0, z1, col) => fc([[x0, y0, z0], [x1, y1, z0], [x1, y1, z1], [x0, y0, z1]], col, [0, -1, 0]);   // a plate facing down (its slope along x)
+          const wall = (x, y0, y1, z0, z1, d, col) => fc([[x, y0, z0], [x, y0, z1], [x, y1, z1], [x, y1, z0]], col, [d, 0, 0]);         // a plate facing along x
+          const beam = (x, w, y0, y1, z0, z1, col) => { pan(x - w / 2, y0, x + w / 2, y0, z0, z1, col); for (const d of [-1, 1]) wall(x + d * w / 2, y0, y1, z0, z1, d, col); };   // a cross beam: its bottom and its two faces
+          // the lower half of a pipe between two points (level across): n faces of the half circle, its ends if asked for
+          const half = (a, b, r, col, n, ends) => { const dx = b[0] - a[0], dz = b[2] - a[2], l = Math.hypot(dx, dz) || 1, sx = -dz / l, sz = dx / l;
+            const P0 = (p, i) => { const t = Math.PI * i / n, c = Math.cos(t) * r; return [p[0] + sx * c, p[1] - Math.sin(t) * r, p[2] + sz * c]; };
+            for (let i = 0; i < n; i++) { const t = Math.PI * (i + 0.5) / n; fc([P0(a, i), P0(b, i), P0(b, i + 1), P0(a, i + 1)], col, [sx * Math.cos(t), -Math.sin(t), sz * Math.cos(t)]); }
+            if (ends) for (const [p, d] of [[a, -1], [b, 1]]) { const q = []; for (let i = 0; i <= n; i++) q.push(P0(p, i)); fc(q, col, [d * dx, 0, d * dz]); } };
+          const disc = (p, r, col, n, ax, d) => { const q = []; for (let i = 0; i < n; i++) { const t = 2 * Math.PI * (i + 0.5) / n, c = Math.cos(t) * r, e = Math.sin(t) * r; q.push(ax === 'z' ? [p[0] + c, p[1] + e, p[2]] : [p[0] + c, p[1], p[2] + e]); }
+            fc(q, col, ax === 'z' ? [0, 0, d] : [0, d, 0]); };   // a round plate (across z or level)
+          K.part('body', () => {
+            // the cab's floor with its pressed ribs, the splash plates of the wings between the rails and the tyres
+            for (const sd of [-1, 1]) {
+              pan(-0.375, 1.298, 1.22, 1.298, sd * 0.4, sd * 1.165, PAN);
+              for (const x of hi ? [-0.2, 0.1, 0.4, 0.7, 1.0] : [0, 0.8]) pan(x - 0.05, 1.285, x + 0.05, 1.285, sd * 0.56, sd * 1.08, PAN2);
+              pan(1.22, 1.17, 2.9, 1.17, sd * 0.4, sd * 0.78, PAN);
+              pan(1.22, 1.17, 1.46, 1.17, sd * 0.78, sd * 1.19, PAN); pan(2.56, 1.17, 2.92, 1.17, sd * 0.78, sd * 1.15, PAN);
+            }
+            pan(-0.375, 1.298, 1.3, 1.298, -0.4, 0.4, PAN);
+            // the frame's cross members; the engine's guard under its sump, folded up at both ends
+            for (const x of [1.06, -0.24, -0.7, -1.5]) beam(x, 0.1, 0.95, 1.05, -0.4, 0.4, FRM);
+            const GD = [[1.64, 0.96], [1.76, 0.86], [2.36, 0.86], [2.6, 0.95], [2.8, 0.96]];
+            for (let i = 0; i < 4; i++) pan(GD[i][0], GD[i][1], GD[i + 1][0], GD[i + 1][1], -0.38, 0.38, i === 1 ? ALU : IRON);
+            if (hi) for (const x of [1.92, 2.06, 2.2]) pan(x - 0.025, 0.858, x + 0.025, 0.858, -0.26, 0.26, B);   // (its cooling slots)
+            // the gearbox over the rear cross member, the transfer box where the two shafts meet
+            half([1.36, 1.1, 0], [0.86, 1.08, 0], hi ? 0.138 : 0.15, ALU, hi ? 5 : 3, true);
+            K.box(1.57, 0.77, 0.02, 0.17, 0.2, 0.36, 0, ALU);
+            pan(1.52, 0.766, 1.62, 0.766, -0.08, 0.12, IRON);
+            // the exhaust: from the engine's side into the drum on its two hangers, back between the rails, across to both stacks (over the tanks)
+            half([1.3, 1.13, 0.62], [1.3, 1.13, 0.4], 0.04, EXH, 3); half([1.3, 1.13, 0.42], [0.96, 1.05, 0.25], 0.045, EXH, 3);
+            half([0.96, 1.06, 0.25], [0.12, 1.06, 0.25], 0.105, EXH, hi ? 6 : 4, true);
+            for (const x of [0.8, 0.28]) { if (hi) half([x - 0.02, 1.06, 0.25], [x + 0.02, 1.06, 0.25], 0.112, IRON, 6); wall(x - 0.02, 1.06, 1.297, 0.12, 0.15, -1, RUB); wall(x + 0.02, 1.06, 1.297, 0.12, 0.15, 1, RUB); }
+            half([0.12, 1.06, 0.25], [-0.56, 1.06, 0.25], 0.045, EXH, 3); half([-0.56, 1.03, -0.42], [-0.56, 1.03, 0.42], 0.05, EXH, 3);
+            for (const sd of [-1, 1]) disc([-0.56, 1.1, sd * 0.98], 0.074, B, 8, 'y', -1);   // (the stacks' lower ends)
+            // the shafts' joints, the long shaft's centre bearing in its yoke under the cross member
+            K.cyl([1.44, 0.836, 0], [1.485, 0.839, 0], 0.085, IRON, { n: 6, capB: null });
+            K.cyl([K.rx + 0.2, 0.6, 0], [K.rx + 0.34, 0.61, 0], 0.11, IRON, { n: 6, r2: 0.075, capA: null });
+            K.cyl([K.fx - 0.2, 0.6, 0.06], [K.fx - 0.32, 0.66, 0.06], 0.11, IRON, { n: 6, r2: 0.075, capA: null });
+            pan(-0.75, 0.61, -0.65, 0.61, -0.1, 0.1, IRON); for (const d of [-1, 1]) for (const sd of [-1, 1]) wall(-0.7 + d * 0.05, 0.61, 0.95, sd * 0.07, sd * 0.12, d, IRON);
+            // the differentials' covers
+            K.cyl([K.rx - 0.2, 0.62, 0], [K.rx - 0.27, 0.62, 0], 0.18, ALU, { n: hi ? 10 : 6, r2: 0.13, capA: null });
+            K.cyl([K.fx + 0.18, 0.59, 0], [K.fx + 0.24, 0.59, 0], 0.14, ALU, { n: hi ? 10 : 6, r2: 0.1, capA: null });
+            for (const sd of [-1, 1]) {
+              // the leaf springs under the rails (two leaves, the axle's plate with its bolts, the hangers), the drums and the brake chambers
+              for (const [ax, ys, yp] of [[K.fx, 0.73, 0.55], [K.rx, 0.76, 0.535]]) {
+                const z0 = sd * 0.41, z1 = sd * 0.49;
+                if (!F.vzmeti) {
+                  const L = [[-0.55, 0.92], [-0.28, ys + 0.05], [0, ys], [0.28, ys + 0.05], [0.55, 0.92]];
+                  for (let i = 0; i < 4; i++) { const [a, ya] = L[i], [b, yb] = L[i + 1]; pan(ax + a, ya, ax + b, yb, z0, z1, STL);
+                    for (const [z, d] of [[z0, -sd], [z1, sd]]) fc([[ax + a, ya, z], [ax + b, yb, z], [ax + b, yb + 0.05, z], [ax + a, ya + 0.05, z]], IRON, [0, 0, d]); }
+                  if (hi) pan(ax - 0.3, ys + 0.03, ax, ys - 0.025, z0, z1, IRON); if (hi) pan(ax, ys - 0.025, ax + 0.3, ys + 0.03, z0, z1, IRON);
+                }
+                if (hi) beam(ax, 0.2, yp, yp + 0.03, sd * 0.37, sd * 0.53, STL); else pan(ax - 0.1, yp, ax + 0.1, yp, sd * 0.37, sd * 0.53, STL);
+                if (hi) for (const d of [-1, 1]) wall(ax + d * 0.56, 0.9, 0.95, z0, z1, d, IRON);
+                disc([ax, 0.65, sd * 0.8], 0.25, IRON, hi ? 12 : 8, 'z', -sd); if (hi) disc([ax, 0.65, sd * 0.79], 0.17, STL, 8, 'z', -sd);
+                half([ax - 0.33, 0.72, sd * 0.64], [ax - 0.14, 0.72, sd * 0.64], 0.075, ALU, hi ? 5 : 3, true);
+              }
+              // the arms that hold the axles, the tanks' straps, the air tanks between the rails behind the fuel tanks
+              if (hi) K.bar([K.fx - 0.04, 0.6, sd * 0.32], [1.46, 0.92, sd * 0.35], 0.03, IRON, { n: 4 });
+              if (hi) K.bar([K.rx + 0.06, 0.78, sd * 0.12], [K.rx + 0.52, 0.93, sd * 0.36], 0.03, IRON, { n: 4 });
+              for (const x of [-1.26, -0.7]) pan(x - 0.03, 0.694, x + 0.03, 0.694, sd * 0.51, sd * 0.93, IRON);
+              half([-1.4, 1.0, sd * 0.24], [-0.8, 1.0, sd * 0.24], 0.1, sd < 0 ? ALU : STL, hi ? 5 : 4, true);
+              // the main brake line along the rail
+              half([1.4, 0.965, sd * 0.385], [-2.2, 0.965, sd * 0.385], 0.012, CU, 2);
+            }
+            K.bar([K.fx + 0.16, 0.5, -0.8], [K.fx + 0.16, 0.5, 0.8], 0.025, STL, { n: 4 });   // the track rod
+            if (!hi) return;
+            // ---- Visoki: the dampers, the stabilisers, the drag link with its damper, the brake hoses, the guard's bolts and ribs, the drains ----
+            for (const sd of [-1, 1]) {
+              for (const [ax, d] of [[K.fx, -1], [K.rx, 1]]) {
+                if (!F.amortizerji) { K.cyl([ax + d * 0.12, 0.6, sd * 0.6], [ax + d * 0.2, 0.86, sd * 0.58], 0.04, B, { n: 6 }); K.cyl([ax + d * 0.2, 0.86, sd * 0.58], [ax + d * 0.24, 1.0, sd * 0.57], 0.02, STL, { n: 4, capA: null, capB: null }); }
+                if (!F.stabilizatorji) K.bar([ax - d * 0.24, 0.52, sd * 0.56], [ax - d * 0.06, 0.55, sd * 0.6], 0.02, STL, { n: 4 });
+                K.bar([ax - 0.2, 0.76, sd * 0.62], [ax - 0.16, 0.92, sd * 0.42], 0.012, RUB, { n: 4 });                                        // the hose to the chamber
+                for (const e of [-1, 1]) for (const z of [0.4, 0.5]) disc([ax + e * 0.07, (ax === K.fx ? 0.55 : 0.535) - 0.004, sd * z], 0.018, B, 6, 'y', -1);   // the U bolts' nuts
+              }
+              for (const x of [1.8, 2.32]) for (const z of [0.14, 0.33]) pan(x - 0.015, 0.856, x + 0.015, 0.856, sd * z - 0.015, sd * z + 0.015, B);
+              pan(1.78, 0.855, 2.34, 0.855, sd * 0.29, sd * 0.31, IRON);
+              pan(-1.0, 0.692, -0.94, 0.692, sd * 0.69, sd * 0.75, B);                                                                         // the fuel tank's drain
+              for (const x of [-1.22, -0.98]) half([x - 0.015, 1.0, sd * 0.24], [x + 0.015, 1.0, sd * 0.24], 0.105, IRON, 4);                   // the air tanks' straps
+              half([1.3, 1.12, sd * 0.37], [-0.36, 1.12, sd * 0.37], 0.012, sd < 0 ? CU : RUB, 2);                                              // the fuel line and the loom along the rails
+            }
+            if (!F.stabilizatorji) for (const [ax, d] of [[K.fx, -1], [K.rx, 1]]) K.bar([ax - d * 0.24, 0.52, -0.56], [ax - d * 0.24, 0.52, 0.56], 0.02, STL, { n: 4 });
+            K.bar([K.fx + 0.22, 0.62, 0.7], [K.fx + 0.22, 0.66, -0.3], 0.022, IRON, { n: 4 }); K.cyl([K.fx + 0.22, 0.56, 0.05], [K.fx + 0.22, 0.56, 0.45], 0.035, B, { n: 6 });
+            half([K.rx + 0.22, 0.745, 0.05], [K.rx + 0.22, 0.745, 0.4], 0.01, CU, 2);
+            pan(0.16, 1.186, 0.92, 1.186, 0.12, 0.38, ALU);                                                                                    // the heat shield over the drum
+          }, { sub: 'dno', noCrush: true });
+        }
         // ---- inside (the inner block: seen once a door opens, a pane breaks or a part is off): the cabin (the rubber mat and the tunnel,
         //      the dashboard with its dials, the big wheel, three seats: the driver, the navigator, the mechanic between them; the gear
         //      lever, the pedals, the doors' cards), the roll cage; the engine under the bonnet, the radiator behind the grille ----
