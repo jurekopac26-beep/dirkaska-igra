@@ -180,7 +180,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           { const C = [0.13, 0.93, DZ], ax = [0.6, -0.8], R = 0.16, rr = 0.017, e2 = [-ax[1], ax[0]], NS = hi ? 8 : 6;
             const at = (a, q, d) => [C[0] + Math.sin(a) * e2[0] * q + ax[0] * d, C[1] + Math.sin(a) * e2[1] * q + ax[1] * d, C[2] + Math.cos(a) * q];
             const rings = []; for (let i = 0; i <= NS; i++) { const a = i / NS * Math.PI * 2; rings.push([[R - rr, -rr * 0.8], [R + rr, -rr * 0.8], [R, rr * 1.2]].map(([q, d]) => at(a, q, d))); }
-            K.skin(rings, (k) => k === 2 ? [0.9, 0.75, 0.1] : [0.07, 0.07, 0.075], null, null, IN);
+            K.skin(rings, (k) => k === (hi ? 2 : 1) ? [0.9, 0.75, 0.1] : [0.07, 0.07, 0.075], null, null, IN);
             for (const a of [0, Math.PI, -Math.PI / 2]) K.bar(at(a, 0.04, 0), at(a, R - rr, 0), 0.012, AL, inn({ n: 3 }));
             K.cyl(at(0, 0, -0.012), at(0, 0, 0.02), 0.05, CB, inn({ n: 6, capA: CB2, capB: null }));
             K.bar(at(0, 0, 0.02), [0.42, 0.76, DZ], 0.026, CB2, inn()); }
@@ -266,7 +266,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           const fc = (pts, col, out) => { const [a, b, c] = pts, u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
             const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
             K.face(n[0] * out[0] + n[1] * out[1] + n[2] * out[2] < 0 ? pts.slice().reverse() : pts, col); };
-          const pan = (x0, y0, x1, y1, w, col, w0) => fc([[x0, y0, -w], [x1, y1, -w], [x1, y1, w], [x0, y0, w]].map(p => w0 == null ? p : [p[0], p[1], p[2] < 0 ? w0 : p[2]]), col || PAN, [0, -1, 0]);   // (a strip of the floor from x0 to x1, half width w (w0 .. w with w0), seen from below)
+          const pan = (x0, y0, x1, y1, w, col, w0) => fc([[x0, y0, -w], [x1, y1, -w], [x1, y1, w], [x0, y0, w]].map(p => w0 == null ? p : [p[0], p[1], p[2] * w < 0 ? w0 : p[2]]), col || PAN, [0, -1, 0]);   // (a strip of the floor from x0 to x1, half width w (w0 .. w with w0), seen from below)
           const wall = (x, y0, y1, w, dx) => fc([[x, y0, -w], [x, y1, -w], [x, y1, w], [x, y0, w]], PAN, [dx, 0, 0]);
           // (an open-topped trough hanging under the floor: its foot x0 .. x1, half width w round zc, at y0; its four walls flare by e up to y1)
           const tub = (x0, x1, zc, w, y0, y1, e, col, colB) => { const a = [[x0, y0, zc - w], [x1, y0, zc - w], [x1, y0, zc + w], [x0, y0, zc + w]], b = [[x0 - e, y1, zc - w - e], [x1 + e, y1, zc - w - e], [x1 + e, y1, zc + w + e], [x0 - e, y1, zc + w + e]];

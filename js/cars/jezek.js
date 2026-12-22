@@ -311,11 +311,11 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           bx(1.33, 0.3, 0.38, 0.3, 0.26, 0.1, AL2, AL);
           // the inverter: the case on the motor, the two high-voltage cables from it down to the battery under the floor
           bx(1.42, 0.62, 0, 0.36, 0.1, 0.46, AL);
-          for (const z of [-0.12, 0.12]) K.bar([1.26, 0.7, z], [0.98, 0.34, z], 0.022, OR, o({ n: 3 }));
+          for (const z of [-0.12, 0.12]) K.bar([1.26, 0.7, z], [1.1, 0.34, z], 0.022, OR, o({ n: 3 }));
           // the coolant loop: the radiator's core behind the fascia, the tank; the brake servo on the bulkhead before the driver
           K.rect(1.832, 0.48, 0, 1.04, 0.3, AL, o({ dir: '-x' }));
           bx(1.66, 0.46, -0.44, 0.15, 0.15, 0.13, WHT);
-          K.cyl([1.09, 0.76, -0.42], [1.17, 0.76, -0.42], 0.1, GR, o({ n: 6, capA: null, r2: 0.085 }));
+          K.cyl([0.99, 0.76, -0.42], [1.17, 0.76, -0.42], 0.1, GR, o({ n: 6, capA: null, r2: 0.085 }));
           bx(1.85, 0.7, 0, 0.06, 0.03, 1.3, DK);   // the slam panel
           if (K.hi) {   // (Visoki: the inverter's fins and connector block, the phase leads, the converter, the fan, the pump, the compressor, the hoses, the bottles, the strut tops, the crash beam)
             for (const z of [-0.19, -0.05, 0.05, 0.19]) K.box(1.42, 0.72, z, 0.3, 0.016, 0.014, 0, AL2, AL, true, IN);
@@ -389,7 +389,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
               for (const x of [-0.39, 0, 0.39]) fc([[x - 0.02, 0.1655, -0.56], [x + 0.02, 0.1655, -0.56], [x + 0.02, 0.1655, 0.56], [x - 0.02, 0.1655, 0.56]], BAT2, [0, -1, 0]);   // the case's pressed ribs
               for (const sd of [-1, 1]) {
                 fc([[-0.8, 0.1665, sd * 0.62], [0.82, 0.1665, sd * 0.62], [0.82, 0.1665, sd * 0.66], [-0.8, 0.1665, sd * 0.66]], ALU2, [0, -1, 0]);   // the case's frame, its side rails bolted to the sills
-                K.bar([0.8, 0.196, sd * 0.12], [0.98, 0.34, sd * 0.12], 0.022, OR, { n: 3 });   // the high-voltage cables, up to the inverter's (the bay's)
+                K.bar([0.8, 0.196, sd * 0.12], [1.1, 0.34, sd * 0.12], 0.022, OR, { n: 3 });   // the high-voltage cables, up to the inverter's (the bay's)
                 K.bar([0.8, 0.2, sd * 0.3], [1.5, 0.215, sd * 0.33], 0.012, RUB, { n: 3 });   // the case's coolant hoses, forward along the tray to the pump
                 K.bar([-0.86, 0.2, sd * 0.7], [0.86, 0.2, sd * 0.7], 0.005, CU, { n: 3 });   // the brake lines along the sills
                 for (const x of [-0.8, 0.78]) fc([[x - 0.045, 0.196, sd * 0.733], [x + 0.045, 0.196, sd * 0.733], [x + 0.045, 0.196, sd * 0.757], [x - 0.045, 0.196, sd * 0.757]], STL, [0, -1, 0]); }   // the jacking points under the sills
