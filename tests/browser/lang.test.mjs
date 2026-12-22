@@ -11,7 +11,7 @@ const T = checker('lang');
 const srv = await serve();
 const browser = await launch();
 try {
-  const { page, errors } = await openGame(browser, srv.base + '/index.html', { lang: 'en', quality: 'normal', shadows: 0, camera: 'chase', track: 'zandvoort', car: 0, mode: 'tt' }, { width: 390, height: 844 });   // (mode tt: Pikes Peak's tab on the leaderboard is its time trial's)
+  const { page, errors } = await openGame(browser, srv.base + '/index.html', { lang: 'en', quality: 'normal', shadows: 0, camera: 'chase', track: 'zandvoort', car: 0, mode: 'race' }, { width: 390, height: 844 });   // (a race: Zandvoort has a time trial too, mode tt would choose it)
   const act = (a) => page.evaluate((a) => window.__game.onAction(a), a);
   const txt = (id) => page.evaluate((id) => document.getElementById(id).textContent, id);
   // the Slovenian left on what is shown (the screen on show, the HUD in a race, the toast): words with č, š, ž but the names of the
@@ -67,8 +67,9 @@ try {
   // 5. the leaderboard, the championship, the career, a friend's race
   await act('to-title'); await page.waitForTimeout(150); await act('to-board'); await page.waitForTimeout(250);
   const b5 = await txt('board-body'), s5 = await slovene();
-  await page.evaluate(() => document.querySelector('[data-board="pikes"]').click()); await page.waitForTimeout(200);
+  await page.evaluate(() => { window.__game.S.mode = 'tt'; document.querySelector('[data-board="pikes"]').click(); }); await page.waitForTimeout(200);   // (mode tt: Pikes Peak's tab is its time trial's)
   const b5p = await txt('board-body'), s5p = await slovene();
+  await page.evaluate(() => { window.__game.S.mode = 'race'; });
   T.check('leaderboard in English (a circuit\'s records, a time trial\'s board)', /^Records · Zandvoort, Netherlands · 3 laps/.test(b5) && /Best lap/.test(b5) && /No times on this track yet\. Drive the climb/.test(b5p) && !s5.length && !s5p.length, JSON.stringify({ b5, b5p, s5, s5p }));
   const champCards = () => page.evaluate(() => ({ cards: [...document.querySelectorAll('.ch-card h3')].map(h => h.textContent).join('/'), meta: document.querySelector('.ch-card .tmeta').textContent, go: document.getElementById('ch-go').textContent, diff: document.getElementById('ch-diff').textContent }));
   await act('to-champ'); await page.waitForTimeout(250);
