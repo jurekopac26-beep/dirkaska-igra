@@ -79,8 +79,9 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Bathurst, Avstralija: dodelava po merilu (prelet proge, P1003) | biketraveler | `dodelava/bathurst-merilo` | #1723 | v delu 9. 12. |
 | Kotor, Črna gora: dan dirke (Pregled 16.25, #1627) | biketraveler | `dodelava/kotor-dan-dirke` | #1713 | v delu 9. 12. |
 | Izoard, Francija: dodelava z dnem dirke (`js/world-izoard-dan.js`) | partyslo | `dodelava/izoard` | #1248 | v delu 18. 12.: spojen `main`, proračun telefona. Živa pot je #1248 (#1323 ima starejši Izoard). |
+| Notranjost PEŠČENJAKA na ravni KOLIBRIJA (prevzeto iz čakalne vrste biketraveler, tabla #382); samo notranjost v `js/cars/pescenjak.js` | jure.kopac26 | `notranjost/pescenjak` | #1941 | 22. 12.: notranjost narejena in obrezana pod mejo (kabina 862 + notranji blok 532 = 1394 ≤ 1400; zunanja lupina 1390 → 2178, `look.budget` 2200), trki nespremenjeni. Svež `main` vlit; čaka Združevanje (golden). |
 | GAD 7L: podrobna notranjost (raven Kolibrija, odprt kokpit; samo `js/cars/gad.js`); na `main` za #1885 | jure.kopac26 | `notranjost/gad` | #1897 | Ready 22. 12.: notranjost narejena, svež `main` z #1885 vlit, povezani testi; čaka CI in Združevanje |
-| PEŠČENJAK: podvozje za pogled od spodaj v garaži (samo `js/cars/pescenjak.js`; po #1946) | jure.kopac26 | `podvozje/pescenjak` | #2021 | osnutek 22. 12.: dno v notranjem bloku (Normalni +198, Visoki +270 trikotnikov; meja 1400 / 1750), zunanja lupina enaka kot pred delom |
+| PEŠČENJAK: podvozje za pogled od spodaj v garaži (samo `js/cars/pescenjak.js`; po #1946) | jure.kopac26 | `podvozje/pescenjak` | #2021 | osnutek 22. 12.: zbirni PR za avto, vsebuje tudi #1941 (notranjost) in #1946 (motorni prostor). Zunanja lupina s kabino 2178 / 2200, notranji blok 1279 / 1400, Visoki 1738 / 1750; čaka Združevanje (golden). |
 
 ## Različica 1.0 (odločitev uporabnika 7. 11. 2026)
 - Nova mapa, misije in vse zraven: **različica 2.0**, pred izidom gumb NEUPORABNO (9. 11.).
