@@ -17,7 +17,7 @@ Dirkališče v sipinah ob Severnem morju severno od Zandvoorta (Severna Holandij
 
 Primerjava proge z OpenStreetMap (glavni API, 22. 12. 2026). Vožnja, črta, širina ceste in ograje so nespremenjene; spremeni se samo videz.
 
-- **Velike stavbe** (`def.stavbe`, riše `js/world-zandvoort-stavbe.js`): štiri stavbe stojijo na svojih pravih tlorisih. Stavba s 1.556 m² desno pri ~1.000–1.060 m je prej manjkala. Tri stavbe desno pri ~3.900 m (624, 772 in 240 m²) so bile prej škatle.
+- **Velike stavbe** (`def.stavbe`, riše `js/world-zandvoort-stavbe.js`): štiri stavbe stojijo na svojih pravih tlorisih. Stavba s 1.556 m² desno pri ~1.000–1.060 m je prej manjkala. Tri stavbe desno pri ~3.900 m (624, 772 in 240 m²) so bile prej škatle. Zidovi segajo vsaj 0,4 m pod najnižja tla vzdolž vsega zidu, ne samo pod vogali.
 - **Glavna tribuna** stoji od 45 m pred črto do 32 m za njo (prej do 40 m), 17,1 m od sredine ceste (OSM `building=grandstand`).
 - **Gumeni zid** levo na zunanji strani šikane, 3.261–3.315 m (`def.tyres`, OSM `barrier=tyres`): videz ograje na isti črti; trk je enak kot prej.
 - **Ocenjeno, ker OSM tega nima:** višine stavb (7,5 m nad 500 m², sicer 5,5 m), svetla obloga, ravne strehe in okna.

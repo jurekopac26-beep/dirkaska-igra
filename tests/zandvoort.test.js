@@ -3,10 +3,11 @@
 // banked corners (the banked left after the pits, the banked last corner onto the straight), the road tilted up to the outside of each;
 // the heights (the dunes: the highest after the crest, the lowest by the chicane); the pits on the right of the main straight past the start
 // line; the run-offs (wider than 3 m past the asphalt along most of the lap); the scenery data (terrain, land cover, the ponds in the dune
-// valleys off the road, the sand, the buildings, the big ones on their outlines, the tyre wall); a whole AI race in the dry and in the rain.
+// valleys off the road, the sand, the buildings, the big ones on their outlines, their walls reaching into the ground, the tyre wall); a whole AI race in the dry and in the rain.
 //   node tests/zandvoort.test.js
 'use strict';
-const { loadCore } = require('./lib/core.js');
+const fs = require('fs'), path = require('path');
+const { loadCore, ROOT, pageScripts } = require('./lib/core.js');
 const { DT, seeded } = require('./lib/sim.js');
 
 const C = loadCore();
@@ -107,6 +108,32 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
     B.length === 4 && Math.max(...areas) > 1400 && B.every(b => b.length % 2 === 1 && b.length >= 9 && b[0] >= 4 && b[0] <= 9) && out >= 2, `${areas.join(', ')} m², nearest wall ${out.toFixed(1)} m past the barriers`);
   check('the main stand from 45 m before the line to 32 m after it (OSM), its front behind the barrier; one tyre wall on the left outside the chicane, 40 to 70 m long',
     SB[0] === -45 && SB[1] === 32 && SB[8] > T.bl[T.idx(T.startS)] && ty.length === 1 && ty[0][2] === -1 && ty[0][0] > 3200 && ty[0][1] < 3350 && ty[0][1] - ty[0][0] >= 40 && ty[0][1] - ty[0][0] <= 70, JSON.stringify([SB.slice(0, 2), ty]));
+}
+// 6b. the big buildings stand on the ground: the world's own builder (js/world-zandvoort-stavbe.js) on the world's own ground (the page's
+// scripts in Node; the circuit's build stopped as soon as its ground is ready, LK.pad: nothing is drawn). Every wall's foot, read from the
+// triangles it made, at least 0.3 m under the ground everywhere along the wall (every 0.25 m, not only at the corners: until 22. 12. 2026
+// one hung up to 0.19 m over a dip between two of them), its plinth's edge over the ground
+{
+  const THREE = require(path.join(ROOT, 'js', 'vendor', 'three.r128.min.js')), all = pageScripts(path.join(ROOT, 'index.html')), k = all.findIndex(s => /(^|\/)core\.js$/.test(s));
+  const src = all.filter((s, i) => i <= k || /^js\/world(-harju|-zandvoort|-zandvoort-stavbe|-rbring)?\.js$/.test(s)).map(s => fs.readFileSync(path.join(ROOT, s), 'utf8')).join('\n;\n');
+  const W = new Function('THREE', 'module', 'exports', src + '\n;return { Core, World };')(THREE, { exports: {} }, {}), A = W.World.api, LK = A.rbLook.zandvoort, pad = LK.pad, STOP = {};
+  const wd = W.Core.TRACKS.find(d => d.id === 'zandvoort'); let ready = false;
+  LK.pad = (p) => { A.NR.pad = pad(p); throw STOP; };
+  try { W.World.build(new THREE.Scene(), new W.Core.Track(wd), {}, { tier: 0 }); } catch (e) { if (e !== STOP) throw e; ready = true; }
+  const g = new W.World.GB(), st = W.World.ext.zandvoortStavbe({ scen: { get: () => g }, exclPush() {}, CR: { avoid() {} } }), V = g.P;
+  let walls = 0, foot = 1e9, edge = 1e9, where = '';
+  for (const B of wd.stavbe) { const m = (B.length - 1) / 2;
+    for (let i = 0; i < m; i++) { const j = (i + 1) % m, x0 = B[1 + 2 * i], z0 = B[2 + 2 * i], dx = B[1 + 2 * j] - x0, dz = B[2 + 2 * j] - z0, L = Math.hypot(dx, dz); if (L < 0.05) continue;
+      // the wall's own triangles (all three corners on its line): the lowest and the next height at each end
+      const ends = [[], []];
+      for (let q = 0; q < V.length; q += 9) { const c = [0, 3, 6].map(o => { const X = V[q + o] - x0, Z = V[q + o + 2] - z0; return [(X * dx + Z * dz) / L, Math.abs(X * dz - Z * dx) / L, V[q + o + 1]]; });
+        if (c.some(([u, d]) => d > 0.005 || u < -0.005 || u > L + 0.005)) continue;
+        for (const [u, , y] of c) if (u < 0.005) ends[0].push(y); else if (u > L - 0.005) ends[1].push(y); }
+      const two = ends.map(e => { const s = e.sort((a, b) => a - b); return [s[0], s.find(y => y > s[0] + 0.01)]; }); walls++;
+      for (let u = 0, n = Math.ceil(L / 0.25); u <= n; u++) { const f = u / n, x = x0 + dx * f, z = z0 + dz * f, y = A.nrGround(x, z), a = y - (two[0][0] + (two[1][0] - two[0][0]) * f), b = two[0][1] + (two[1][1] - two[0][1]) * f - y;
+        if (!(a >= foot)) { foot = a; where = `${x.toFixed(1)}, ${z.toFixed(1)}`; } if (!(b >= edge)) edge = b; } } }
+  check('the big buildings stand on the ground: every wall\'s foot at least 0.3 m under the ground all along it, the plinth\'s edge over the ground', ready && st.buildings === 4 && walls >= 16 && foot >= 0.3 && edge > 0,
+    `${walls} walls, the shallowest foot ${foot.toFixed(2)} m under the ground (at ${where}), the plinth's edge at least ${edge.toFixed(2)} m over it`);
 }
 // 7. a whole race: 12 AI and the player on the autopilot, 2 laps, everyone to the finish without a rescue; in the rain 10-25 % slower (a third less grip in the wet: docs/dez-sneg.md) (seed
 // 13: with seed 11 a car spun in the rain in the melee off the grid, came to rest against the pit wall facing back and held the player

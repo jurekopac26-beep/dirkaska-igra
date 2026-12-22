@@ -22,7 +22,9 @@
       const h = B[0], P = []; for (let k = 1; k < B.length; k += 2) P.push([B[k], B[k + 1]]);
       const n = P.length; let area = 0, cx = 0, cz = 0, lo = 1e9, hi = -1e9;
       P.forEach(([x, z], i) => { const q = P[(i + 1) % n], y = nrGround(x, z); area += x * q[1] - q[0] * z; cx += x / n; cz += z / n; lo = Math.min(lo, y); hi = Math.max(hi, y); });
-      const sg = area > 0 ? 1 : -1, y0 = lo - 0.4, top = (lo + hi) / 2 + h, roof = top - 0.45, wall = WALL[bi % 2], g = scen.get(cx, cz), n0 = g.P.length;
+      // (the walls' foot: under the lowest ground along the walls, every 0.5 m or less: between two corners it can dip under both)
+      let foot = lo; P.forEach(([x, z], i) => { const q = P[(i + 1) % n], m = Math.ceil(Math.hypot(q[0] - x, q[1] - z) / 0.5); for (let k = 1; k < m; k++) foot = Math.min(foot, nrGround(x + (q[0] - x) * k / m, z + (q[1] - z) * k / m)); });
+      const sg = area > 0 ? 1 : -1, y0 = foot - 0.4, top = (lo + hi) / 2 + h, roof = top - 0.45, wall = WALL[bi % 2], g = scen.get(cx, cz), n0 = g.P.length;
       for (let i = 0; i < n; i++) {
         const a = P[i], b = P[(i + 1) % n], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 0.05) continue;
         const tx = (b[0] - a[0]) / L, tz = (b[1] - a[1]) / L, ox = tz * sg, oz = -tx * sg;   // (o: out of the building)
