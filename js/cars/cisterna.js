@@ -232,6 +232,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       K.bar([0.77, 0.6, -0.26], [0.745, 0.92, -0.28], 0.014, RB, inn({ n: 3 }));
       K.bar([1.29, 0.93, 0.4], [1.29, 0.86, 0.31], 0.012, AL, inn({ n: 3 }));                     // the exhaust brake's air cylinder to the flap's lever
       K.box(0.817, 0.6, -0.23, 0.012, 0.12, 0.12, 0, RU, null, false, IN);                        // the pump's flange, rusty as the rig
+      K.face([[2.38, 1.0, 0.27], [1.96, 1.0, 0.27], [1.96, 0.914, 0.38], [2.38, 0.914, 0.38]], [0.62, 0.63, 0.66], IN);   // the heat shield over the front of the exhaust log (it closes the space under the garage's bigger turbos)
     }
   }
 
@@ -406,12 +407,13 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       build(K) {
         // (the TITAN's look at the Normalni's detail on the Visoki too: its engine's small things would fill the inner block's limit, the
         // cab's and the rig's own are drawn in their place. Visoki: the TITAN's own steering wheel, a plain puck, left out: the cab's wheel
-        // with its rim and spokes is drawn below)
-        { const cyl = K.cyl, hi = K.hi; K.hi = false; if (hi) K.cyl = (a, b, r, col, o) => { if (!(o && o.inner && r === 0.22 && a[1] > 1.9)) cyl(a, b, r, col, o); };
-          try { K.lookOf('titan').build(K); } finally { K.cyl = cyl; K.hi = hi; } }
+        // with its rim and spokes is drawn below. The TITAN's underside, its 'dno' range, is left out: the rig has only its own, below;
+        // the user's decision of 22. 12. 2026)
+        { const cyl = K.cyl, part = K.part, hi = K.hi; K.hi = false; K.part = (id, fn, o) => { if (!(o && o.sub === 'dno')) return part(id, fn, o); }; if (hi) K.cyl = (a, b, r, col, o) => { if (!(o && o.inner && r === 0.22 && a[1] > 1.9)) cyl(a, b, r, col, o); };
+          try { K.lookOf('titan').build(K); } finally { K.cyl = cyl; K.part = part; K.hi = hi; } }
         cab(K); rig(K);
         // ---- the underside's own (the garage's view from below; the 'dno' range of the body's inner block, never crushed; the TITAN's
-        //      underside is its look's), cut to the inner block's limit (the take-off and the pump are rig(K)'s): the pump's delivery pipe
+        //      underside is left out above), cut to the inner block's limit (the take-off and the pump are rig(K)'s): the pump's delivery pipe
         //      back under the cross members inside the left rail; Visoki: the trailer's coupling on its bracket at the pipe's end, the
         //      pipe's clamps. Nothing below the differential's 0.38 ----
         { const ALU = [0.52, 0.53, 0.56], RST = [0.42, 0.28, 0.2], STL = [0.2, 0.2, 0.215];
