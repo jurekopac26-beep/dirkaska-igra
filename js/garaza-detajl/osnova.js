@@ -155,6 +155,8 @@
         o.visible = !skrit && !u.skrito; if (kn || !o.geometry.attributes.position || !(c || o.geometry.userData.gdP)) return;
         const rel = new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld), id = rel.elements.every((e, i) => Math.abs(e - (i % 5 ? 0 : 1)) < 1e-6);
         udri(THREE, o.geometry, c, K, id ? null : rel, u.cona || null); }); }
+    // lastni prikaz avta (neobvezno): userData.skoda(stanje) na vrnjenem objektu, ob vsaki spremembi (dirka, Popravi, pranje)
+    for (const root of gd.obj) if (typeof root.userData.skoda === 'function') { try { root.userData.skoda(stanje(cv.spec.skoda)); } catch (e) { if (window.console) console.warn('garaza-detajl ' + cv.M.id + ' skoda: ' + e.message); } }
     if (stek) for (const cona of ['spredaj', 'zadaj', 'levo', 'desno']) { const a = Math.max(c && c[cona] || 0, lost.indexOf('steklo-' + cona) >= 0 ? 0.7 : 0);
       if (a >= 0.45) { const l = razpoke(THREE, cv, cona, a); if (l) { v.bodyG.add(l); gd.crte.push(l); } } }
     gd.stanje = s || d ? { nacin: vse ? 'dirka' : nacin, udrtine: !!s, skriti: lost.slice(), kolesa: kol.map(Boolean), razpoke: gd.crte.length, udarci: d ? (d.udarci || []).length : 0, umazanija: d ? d.k : null } : null;
@@ -168,7 +170,7 @@
     uporabi(THREE, cv);
     nalozi(cv.M.id, (fn) => {
       const gd = cv.gd; if (!fn || !gd || !gd.ziv) return; let G = null;
-      try { G = fn(THREE, { car: definicija(cv.M.id) || cv.M, skoda: cv.spec.skoda || null, kakovost: o.kakovost || 'visoka', deli: cv.spec.deli || null }); } catch (e) { if (window.console) console.warn('garaza-detajl ' + cv.M.id + ': ' + e.message); return; }
+      try { G = fn(THREE, { car: definicija(cv.M.id) || cv.M, skoda: cv.spec.skoda || null, stanje: stanje(cv.spec.skoda), kakovost: o.kakovost || 'visoka', deli: cv.spec.deli || null }); } catch (e) { if (window.console) console.warn('garaza-detajl ' + cv.M.id + ': ' + e.message); return; }
       if (!G || !G.isObject3D) return;
       const W = new THREE.Group(); W.userData.mats = G.userData.mats; G.userData.mats = null;
       for (const ch of G.children.slice()) if (/^kolo-\d$/.test(ch.userData.del || '')) W.add(ch);
@@ -193,6 +195,15 @@
   // umazanija v garaži povsem enaka kot na dirki (Matej 5. 12. 2026: »prenesi vse poškodbe in umazanije povsem enake«): s posnetkom dirke
   // njegova vrednost brez preračunavanja; brez posnetka (samo obraba iz cond) prah ceste kot doslej; opran: nič
   function umazanija(d, cond) { const cl = (x) => Math.max(0, Math.min(1, +x || 0)); return d ? cl(d.k) : (1 - cl(cond && Number.isFinite(+cond.clean) ? cond.clean : 1)) * 0.75; }
+  // stanje avta za datoteko avta (ctx.stanje in klic userData.skoda): isto, kar kaže osnova, v eni obliki; brez posnetka je avto cel.
+  // Samo branje (kopije): cel, dmg, cona, deli (vsi manjkajoči deli, tudi stekla in luči), manjka(ime), kolesa, praske, umazanija, blato, streha, udarci
+  function stanje(s) {
+    const d = dirkaOf(s), p = prazen(s), c = !p && s.cona || {}, n1 = (x) => Math.max(0, Math.min(1, +x || 0)), deli = p ? [] : (s.lost || []).slice();
+    const cona = {}; for (const k of CONE) cona[k] = n1(c[k]);
+    return { cel: p, dmg: p ? 0 : n1(s.dmg), cona, deli, manjka: (ime) => deli.indexOf(ime) >= 0, kolesa: [0, 1, 2, 3].map(k => !p && !!(s.kolesa && s.kolesa[k])),
+      praske: p ? 0 : n1(d ? d.scr : s.praske), umazanija: d ? n1(d.k) : 0, blato: d ? n1(d.blato) : 0, streha: p ? 0 : n1(d ? d.roof : c.streha),
+      udarci: !p && d && Array.isArray(d.udarci) ? d.udarci.map(u => ({ lx: +u.lx || 0, lz: +u.lz || 0, amt: +u.amt || 0, streha: !!u.top })) : [] };
+  }
   function skoda(THREE, cv, s) { if (!cv || !cv.gd) return; cv.spec.skoda = s || null; uporabi(THREE, cv); }
-  window.GarazaOsnova = { CONE, DEL, NACINI, get nacin() { return nacin; }, set nacin(n) { if (NACINI.indexOf(n) >= 0) nacin = n; }, ima, nalozi, zdruzi, gradnik, dodaj, odstrani, skoda, uporabi, prazen, popravljeno, oprano, dirkaOf, stej, umazanija };
+  window.GarazaOsnova = { CONE, DEL, NACINI, get nacin() { return nacin; }, set nacin(n) { if (NACINI.indexOf(n) >= 0) nacin = n; }, ima, nalozi, zdruzi, gradnik, dodaj, odstrani, skoda, uporabi, prazen, popravljeno, oprano, dirkaOf, stanje, stej, umazanija };
 })();

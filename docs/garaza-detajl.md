@@ -14,7 +14,7 @@ Skupna pogodba sej P52–P58 (dogovor: #1162). Spremembe pogodbe samo po dogovor
 window.GarazaDetajl = window.GarazaDetajl || {};
 GarazaDetajl['<id>'] = function (THREE, ctx) { … return THREE.Object3D; };
 ```
-- `ctx = { car, skoda, kakovost }`: `car` definicija avta, `skoda` posnetek škode ali `null`, `kakovost` `'visoka'` ali `'nizka'`.
+- `ctx = { car, skoda, stanje, kakovost }`: `car` definicija avta, `skoda` surov posnetek škode ali `null`, `stanje` isto v obliki za branje (spodaj, »Kako avto doda prikaz škode«), `kakovost` `'visoka'` ali `'nizka'`.
 - Vrnjeni objekt je v koordinatah avta: **x naprej, y gor, levo je −z**, tla y = 0. Mere beri iz `ctx.car` (definicija, kot jo pozna jedro: `a`, `b` osi od težišča, `rw` polmer kolesa, `wid` širina, `len` dolžina), ne ugibaj.
 - Vsebina: notranjost (sedeži, volan, armatura), motor ali prtljažnik, zavorni diski in čeljusti, platišča, luči, izpuh, reže med ploščami. **Brez logotipov, napisov in znamk.** Vse po virih (`docs/realizem.md`).
 - Barve: nobene črne ali zelo temne; gume in notranjost temno sive.
@@ -37,12 +37,26 @@ GarazaDetajl['<id>'] = function (THREE, ctx) { … return THREE.Object3D; };
 
 ### Enako stanje kot na cilju (odločitev 4. 12.)
 Avto v garaži je enako razbit in umazan kot na cilju dirke. Posnetek ima zato še blok `dirka` (`Render.stanjeOf` ob koncu dirke):
-`{ k, blato, scr, udarci: [[amt, lx, lz, …]] (do 96), lost, luc, okna, wl, roof, dmg, dz, cd }`.
+`{ k, blato, scr, udarci: [{ lx, lz, amt, top?, old?, sc? }] (do 96, po vrsti), lost, luc, okna, wl, roof, dmg, dz, cd }`.
 - Garaža (`Render.garageState`) na avtu ponovi iste udarce (`applyDent`), iste izgubljene dele, kolesa, steklo in luči; umazanija, blato in praske so iste vrednosti kot na cilju. Prikaz je tedaj vedno poln (način `dirka`), ne glede na `?skoda`.
 - Nepopravljeno: udarci prejšnje dirke ostanejo in se dodajo novi; popravilo v boksu jih izbriše. Umazanija je vedno tista z zadnjega cilja.
 - **Popravi** / »Karoserija« pusti umazanijo (`GarazaOsnova.popravljeno`), **Pranje** pusti škodo (`GarazaOsnova.oprano`); oboje izbriše posnetek.
 - Dirka se ne spremeni: `js/render.js` udarce samo zapiše (`udLog`). Približek: pri novem načinu razbijanja (`xOn`) garaža udrtine ponovi s starim `applyDent` (isti kraji in moč, oblika malo drugačna).
 - Prikaz je splošen (`GarazaOsnova.uporabi`): udrtine po conah na osnovnem in podrobnem modelu, skriti izgubljeni deli in kolesa, praske, razpoke stekla. Datoteki avta za škodo ni treba narediti nič razen oznak.
+
+## Kako avto doda prikaz škode
+Skupni del (PR #1868) prenese stanje s cilja dirke v garažo za **vsak** avto, tudi brez kariere; ostane do »Popravi«, servisa ali pranja (brez ponastavitve ob ponovnem odprtju garaže). Osnovni model se ponovi sam. Datoteka avta doda samo svoje:
+1. **Oznake** (dovolj za večino): `userData.cona` na vsakem kosu (udre se s cono), `userData.del` na kosih, ki z delom odpadejo (»Oznake delov«). Osnova jih udre in skrije sama.
+2. **Stanje za branje**: `ctx.stanje` ali `GarazaOsnova.stanje(ctx.skoda)`:
+   `{ cel, dmg, cona: { spredaj, zadaj, levo, desno, streha }, deli: [imena], manjka(ime), kolesa: [4× bool], praske, umazanija, blato, streha, udarci: [{ lx, lz, amt, streha }] }` (vse 0..1; `lx` naprej, `lz` desno od sredine avta, v metrih; kopija, ne spreminjaj posnetka).
+3. **Lasten prikaz** (neobvezno, npr. počena armatura, viseč izpuh): na vrnjeni objekt daj `userData.skoda = function (stanje) { … }`. Osnova jo pokliče po nalaganju in ob vsaki spremembi (Popravi, pranje, servis; takrat `stanje.cel === true`), zato mora znati prikaz tudi vrniti v celo stanje.
+```js
+const G = B.konec();
+G.userData.skoda = (st) => { razpoka.visible = st.cona.spredaj > 0.5; izpuh.rotation.z = st.manjka('odbijac-zadaj') ? 0.2 : 0; };
+return G;
+```
+- Samo prikaz: datoteka avta ne piše v shrambo, ne spreminja `ctx.skoda` in ne kliče `Render.garageState`. Fizika vožnje in model trkov ostaneta.
+- Preverjeno z dirko s trkom (`tests/browser/garaza-skoda-brez.test.mjs`): karoserija garaže se od tiste na cilju razlikuje za manj kot 1 cm, luči, stekla, deli, kolesa, praske in umazanija so enaki.
 
 ## Gradnik
 ```js
