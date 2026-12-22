@@ -2231,6 +2231,7 @@ const Core = (function () {
     { m: 1.5, brk: 0.84, grip: 0.95, trac: 0.78, turn: 0.76, kI: 1.16 }];
   const tezaOf = (k) => TEZA[k | 0] || null;
   const tezaTl = (D, k) => Object.assign({}, D, { mass: D.mass * k }, D.next ? { next: tezaTl(D.next, k) } : null);
+  const PARK_G = 0.68;   // the share of a car's brakeG its stop past the finish line of an open road takes, the air's drag in it (measured: 17.6-18.7 m/s2 from 43-60 m/s; Race._progressOpen's slots)
   const TRAC_G = 1.8, BRAKE_G = 2.6; // high-class SWGP2 cars brake at ~2.8-3.0 g peak (incl. slide), weak cars ~2.2 g
 
   // ---- car upgrades (free, chosen before a race): 4 levels each. upgMods(levels) -> multipliers, applied to a CLONE of the model ----
@@ -9485,11 +9486,16 @@ const Core = (function () {
         // (the slots for the whole field: 13 cars as ever, a bigger one closer together still, never past the end of the road). A big field
         // whose slots on a side come closer than its longest car (Pikes Peak's summit, 22 cars; a field of long vehicles sooner): two rows a
         // side, the outer one off the asphalt as far as the barrier lets it (a wide vehicle's side no farther out than a 1.9 m car's), filled
-        // from the top down (the winner in the farthest slot: nobody then drives past a parked car or across the inner row to the outer one)
+        // from the top down (the winner in the farthest slot: nobody then drives past a parked car or across the inner row to the outer one).
+        // The usual field on a road too short for its 13 slots: none nearer than its car can stop from its speed over the line (55 m/s: ~90 m,
+        // the first one was at 38 m: the car rolled on into the next ones' slots), and the cars after it share what is left of the road, never
+        // closer on a side than the longest car (the last ones, clamped to the road's end, stood in one another)
         if (!this.timeTrial) { const X = this._gTl, room = T.len - 20 - T.finishS, nP = X ? Math.max(1, this._gridN - 1) : Math.max(12, this._gridN - 1), st = Math.min(9, (room - 38) / nP), a0 = X ? Math.min(70, room - nP * st) : st < 9 ? room - nP * st : nP > 12 ? Math.min(70, room - nP * st) : 70;   // (semi-trailers, _gTl: the slots for its own field, the last within the road)
-          let L = 0, W = 0; if (X) { L = X.nose + X.tail; W = X.wid; } else if (nP > 12) for (const o of this.cars) { L = Math.max(L, o.m.len || 4.4); W = Math.max(W, o.m.wid || 1.9); }   // (the field's longest and widest car; a rig: its tractor's nose to its trailer's tail)
+          let L = 0, W = 0; if (X) { L = X.nose + X.tail; W = X.wid; } else for (const o of this.cars) { L = Math.max(L, o.m.len || 4.4); W = Math.max(W, o.m.wid || 1.9); }   // (the field's longest and widest car; a rig: its tractor's nose to its trailer's tail)
           const two = (nP > 12 || !!X) && 2 * st < L + 0.8, k = two ? Math.max(0, nP - nA + 1) : nA - 1, sd = k % 2 ? -1 : 1;
-          const pi = T.idx(c.parkS = Math.min(T.len - 20, T.finishS + a0 + st * k)), bar = sd > 0 ? T.br[pi] : T.bl[pi], xw = (w) => Math.max(0, w / 2 - 0.95);   // (xw: a car wider than 1.9 m that much further in, its outer side where a 1.9 m one's is)
+          let at = a0 + st * k; if (!X && nP === 12 && room < 177) { const v = c.speed || 0, n = Math.max(0, nP + 1 - nA); let p = 0; for (const o of F) if (o !== c && o.parkS != null) p = Math.max(p, o.parkS - T.finishS);   // (n: the slots still to come after this one, p: the last one given)
+            at = Math.max(nA > 1 ? p + Math.min(9, (room - p) / (n + 1)) : a0, Math.min(v * v / (2 * PARK_G * c.brakeG * this.wxB * G) + 3, room - n * (L + 0.8) / 2)); }
+          const pi = T.idx(c.parkS = Math.min(T.len - 20, T.finishS + at)), bar = sd > 0 ? T.br[pi] : T.bl[pi], xw = (w) => Math.max(0, w / 2 - 0.95);   // (xw: a car wider than 1.9 m that much further in, its outer side where a 1.9 m one's is)
           const out = (w) => T.def.barrier ? Math.min(T.wAt(pi) + 1.4 - xw(w), bar - 0.4 - w / 2) : Math.min(T.wAt(pi) + 1.4, bar - 1.3) - xw(w);   // (the outer row's slot of a car w wide; def.barrier: its side 0.4 m off the barrier)
           c.parkD = sd * (two ? ((k >> 1) % 2 ? out(c.m.wid || 1.9) : Math.min(T.wAt(pi) - 1.5, out(W) - W - 0.5)) : this.tf || T.def.barrier ? out(c.m.wid || 1.9) : T.wAt(pi) - 1.5); }   // (the open road, def.barrier's run-off: off the asphalt as far as the barrier lets it, clear of the traffic; the inner row clear of the outer one's widest)
       }

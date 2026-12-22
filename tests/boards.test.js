@@ -6,8 +6,8 @@
 // 3. a board on the verge falls over when a car hits it (physics level: Core only; World puts them in its props, browser/boards.test.mjs):
 // Spa's 200 m board before La Source as World makes it (Core 'bboard', every board on the verge of the circuit set into the race), a car
 // driven into it over the grass from 180 km/h (~160 at the blow): the board wakes, tips over and comes to rest lying in the grass a few metres on, off the asphalt;
-// the car loses a little speed (not most of it) and takes a small dent; every other board stands as it stood; the same run twice gives
-// the same result bit for bit
+// the car loses a little speed (not most of it) and takes a small dent (a small blow, of which the car takes what its durability says);
+// every other board stands as it stood; the same run twice gives the same result bit for bit
 //   node tests/boards.test.js
 'use strict';
 const { loadCore } = require('./lib/core.js');
@@ -79,15 +79,15 @@ console.log('zones / boards: ' + sum.join(', '));
     r.start(); P.locked = false; r.setProps(props ? list : [], null);
     const i = T.idx(B.s - 30); P.place(T.px[i] + T.nx[i] * B.lat, T.pz[i] + T.nz[i] * B.lat, T.hd[i]); P.y = P.py = T.hy[i]; P.roadY = P.y; P.q = T.query(P.x, P.z, i, P.q); P.vx = Math.cos(P.h) * V0; P.vz = Math.sin(P.h) * V0;
     const b = props ? r.props[k] : null, d0 = P.dmg, spd = [];
-    let hit = -1, minUp = 1, slept = -1;
+    let hit = -1, minUp = 1, slept = -1, blow = 0; C.HITS.log = (c, amt) => { if (c === P) blow += amt; };   // (blow: the knocks as a whole car's, before its durability)
     for (let s = 0; s < 120 * 8; s++) {
       Math.random = seeded(900 + s); P.inThr = 0.4; P.inBrk = 0; P.inSteer = 0;
       r.step(DT); spd.push(P.speed);
       if (b) { minUp = Math.min(minUp, 1 - 2 * (b.qx * b.qx + b.qz * b.qz)); if (hit < 0 && !b.sleep) hit = s; if (hit >= 0 && slept < 0 && b.sleep) slept = s; }
       if (hit >= 0 && s === hit + 18) { const j = T.idx(B.s + 60); P.place(T.px[j], T.pz[j], T.hd[j]); P.y = P.py = T.hy[j]; P.roadY = P.y; P.q = T.query(P.x, P.z, j, P.q); P.vx = Math.cos(P.h) * 40; P.vz = Math.sin(P.h) * 40; }   // (then on along the road's middle, clear of the boards)
-      if (hit >= 0 && s === hit + 12) P.dmgHit = P.dmg - d0;
+      if (hit >= 0 && s === hit + 12) { P.dmgHit = P.dmg - d0; P.blow = blow; }
     }
-    Math.random = orig;
+    Math.random = orig; C.HITS.log = null;
     return { r, P, b, hit, minUp, spd, slept };
   };
   const ctl = run(false), a = run(true), a2 = run(true), b = a.b, P = a.P;
@@ -97,8 +97,10 @@ console.log('zones / boards: ' + sum.join(', '));
     a.hit > 0 && a.minUp < 0.2 && up < 0.6 && a.slept > a.hit && (a.slept - a.hit) * DT < 6, `hit after ${(a.hit * DT).toFixed(2)} s, its up axis ${up.toFixed(2)} (1: standing; the most ${a.minUp.toFixed(2)}), ${a.slept > 0 ? 'at rest ' + ((a.slept - a.hit) * DT).toFixed(1) + ' s after the blow' : 'still moving'}`);
   check('... and lies in the grass beside the road (off the asphalt and the kerb, low on the ground), a few metres on from where it stood',
     lat > edge + 0.3 && above < h0 - 0.3 && rest > 1 && rest < 15, `${(lat - edge).toFixed(2)} m past the kerb, its middle ${above.toFixed(2)} m above the road (standing ${h0} m), ${rest.toFixed(1)} m from its place`);
-  check('the car: a little slower (1-5 % against the same run without the boards, 0.1 s after the blow), a small dent (0.5-8 %)',
-    loss > 1 && loss < 5 && P.dmgHit > 0.005 && P.dmgHit < 0.08, `${loss.toFixed(2)} % slower (${(ctl.spd[hs] * 3.6).toFixed(0)} > ${(a.spd[hs] * 3.6).toFixed(0)} km/h), damage +${(100 * P.dmgHit).toFixed(1)} %`);
+  const share = C.knockK(P) * (P.m.dmgK || 1);   // (what this car takes of a blow: the user's of 14. 12. 2026, a car lasts ~100 knocks: core.js HITS, knockK; docs/igra.md »Vzdržljivost«)
+  check('the car: a little slower (1-5 % against the same run without the boards, 0.1 s after the blow), a small dent (a blow of 0.5-8 %, of which the car takes its share)',
+    loss > 1 && loss < 5 && P.blow > 0.005 && P.blow < 0.08 && P.dmgHit > 0 && Math.abs(P.dmgHit - P.blow * share) < 1e-12,
+    `${loss.toFixed(2)} % slower (${(ctl.spd[hs] * 3.6).toFixed(0)} > ${(a.spd[hs] * 3.6).toFixed(0)} km/h), a blow of ${(100 * P.blow).toFixed(1)} %, damage +${(100 * P.dmgHit).toFixed(3)} % (${P.m.id} takes ${share.toFixed(4)} of a blow)`);
   const moved = a.r.props.filter((o, j) => j !== k && (!o.sleep || o.x !== list[j].x || o.z !== list[j].z || o.qw !== Math.cos(-list[j].yaw / 2)));
   check('every other board stands as it stood (asleep, not moved)', !moved.length, moved.length ? `${moved.length} moved` : `${list.length - 1} boards`);
   const st = (x) => JSON.stringify(x.r.props.map(o => [o.x, o.y, o.z, o.qx, o.qy, o.qz, o.qw, o.sleep])) + JSON.stringify([x.P.x, x.P.z, x.P.vx, x.P.vz, x.P.dmg]);
