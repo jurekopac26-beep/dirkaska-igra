@@ -23,3 +23,13 @@ Po virih: OpenStreetMap (ODbL, pobrano 28. 11. 2026 prek `api.openstreetmap.org/
 - **Ceste (OSM):** secondary → trunk → tertiary ob starem delu → servisna cesta pod trdnjavo → residential → tertiary obalna cesta (en pas v vsako smer od d≈2140).
 - **Pred dodelavo (slike `docs/slike/dodelava/mombasa-pred.webp`):** pri 640 m široki prazni peščeni robovi, hiše daleč zadaj (manjka ulična fronta starega dela); pri 2130 m suha tla s palmami, brez svetilnika. Moji odprti PR #1145 in #1174 (biketraveler) delata drobne predmete ob tleh 7–38 m; ta dodelava jih ne podvaja.
 - **Narejeno v dodelavi (`dodelava/mombasa`):** ulična fronta d 280–1110 na obeh straneh (`js/world-mombasa.js`, 58 hiš): hiše tik za pločnikom, pravokotno na cesto, vrzeli tam, kjer pridejo stranske ulice iz OSM (`LD.streets` iz `build.py`); v središču 3–5 nadstropij, v starem delu (od d≈410) 2–3 nadstropja z apnenim ometom (kremna, oker, bleda), ravne strehe, lesena vrata na cesto in na ~60 % hiš lesen balkon v prvem nadstropju s streho. Spodnji svetilnik Ras Serani (OSM n1297508051) kot okrogel bel kovinski stolp ~12 m z galerijo in lanterno (javni seznami svetilnikov: bel okrogel kovinski stolp, 1902; NGA Pub. 112). S kamere za avtom ga skoraj ni videti: stoji 36 m levo od ceste, od zadaj ga zakriva stavba iz OSM. Nova imena na zaslonu in napisi preleta (zgoraj).
+
+## Mesto ob cesti (21. 12. 2026)
+
+Samo videz: sredinska črta, širine, ograje, podlage in fizika so iste (`tests/mombasa.test.js` primerja progo s stranskimi cestami in brez njih). Peščene cone in robniki proge (`gravelAt`, `curbAt`) niso premaknjeni.
+
+- **Stranske ceste (OSM):** 30 pravih priključkov in križišč (`def.stranske`, `tools/cesta/izvoz.py`) z asfaltom, zaobljenimi vogali, prekinjeno robno črto in odprto ograjo z zaporami; prileganje podatkom OSM: mediana 0,3 m, 99 % do 3 m. `tools/mombasa/build.py` vrstice ohrani.
+- **Krožišči (OSM):** pri d≈270 (pot 734532819) in d≈1290 (pot 26525638) je narisan tudi del kroga onkraj ograje (`RING` v `js/world-mombasa-obcestje.js`). Trate se umaknejo stranskim cestam.
+- **Pločniki in robniki (približek):** v mestnem delu do d = 1350 m (`js/world-mombasa-mesto.js`): meter prahu ob asfaltu, nizek betonski robnik, za njim tlak vse do ograje, odprt pri stranskih cestah in krožiščih (tam ostane pesek). Samo videz: podlaga za avte je ista kot prej. OSM tu pločnikov nima vrisanih; širina, tlak in robnik so ocena.
+- **Okna hiš (približek):** posamezna okna (1,2 × 1,3 m na ~3,5 m, po nadstropjih) namesto temnih pasov okoli cele hiše; obrisi in višine hiš so nespremenjeni.
+- **Odločitev o pločniku (21. 12. 2026): B**, tlak do ograje (`docs/slike/dodelava/mombasa-plocnik.webp`; A je bil pas 2,2 m ob cesti, C samo pesek kot prej).

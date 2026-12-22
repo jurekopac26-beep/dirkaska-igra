@@ -64,6 +64,12 @@
      [2.5, 1259.0, 426.9, 1259.8, 436.3, 1262.5, 444.7, 1266.1, 451.0, 1272.0, 453.3, 1277.9, 452.5, 1284.0, 449.0, 1291.6, 443.6, 1294.6, 440.3, 1295.3, 436.4, 1295.2, 432.0, 1293.2, 425.3, 1290.2, 418.6]],
     [[3.0, 1190.2, 1126.9, 1196.6, 1119.3]]];
 
+  // the rings of the two roundabouts the race road passes on one side (OSM ways 734532819, 26525638; half the width first, closed): the part beyond
+  // the barriers; the third (31149505) is among the roads above
+  const RING = [
+    [[3.1, 369.0, 84.4, 373.0, 82.5, 376.8, 82.0, 382.9, 83.2, 387.4, 86.5, 390.9, 92.9, 390.8, 97.9, 387.9, 105.1, 381.3, 109.5, 377.2, 109.8, 369.0, 107.1, 363.6, 99.6, 363.1, 95.4, 365.9, 87.5, 369.0, 84.4]],
+    [[3.5, 1121.3, 268.7, 1122.4, 259.5, 1129.5, 249.8, 1136.7, 244.9, 1145.3, 242.9, 1157.2, 245.6, 1166.3, 253.7, 1171.3, 263.1, 1172.8, 271.5, 1169.0, 280.3, 1156.1, 291.0, 1146.9, 292.5, 1136.7, 289.0, 1128.5, 284.4, 1123.8, 277.6, 1121.3, 268.7]]];
+
   // the colours (multiplying the pictures: the grass's is a bright green, ~0.34 0.57 0.23): dusty asphalt, the red earth (murram), the lawns
   // a dull green with dry patches, ~0.30 0.38 0.17 and ~0.48 0.44 0.24 (the golf course a little greener, fewer dry patches)
   const PK_ASP = [0.96, 0.92, 0.86], PK_MUR = [0.92, 0.64, 0.48], LW_GREEN = [[0.87, 0.67, 0.75], [0.8, 0.7, 0.68]], LW_DRY = [1.4, 0.77, 1.06];
@@ -82,7 +88,7 @@
 
   let last = null;   // (the last build's numbers, for the stats)
   World.ext.mombasaOb = function (o) {
-    const { eh, EHC, exclPush, seaD, inFort, root, tex } = o, { RB, nrGround, nrNear } = A, G = A.NR.G, X0 = G.x0, Z0 = G.z0;
+    const { eh, EHC, exclPush, seaD, inFort, root, tex, stranske } = o, { RB, nrGround, nrNear } = A, G = A.NR.G, X0 = G.x0, Z0 = G.z0;
     const st = { parkCells: 0, lawnCells: 0, pondCells: 0, roadCells: 0, stalls: 0, lines: 0, meshes: 0, pondDrop: [] };
     const ddAt = (x, z) => { const n = nrNear(x, z); return n.i < 0 ? 99 : n.dd; };
     // what is laid goes into a mesh per outline and material (0 asphalt, 1 murram, 2 lawn, 3 water): 11 meshes, each out of the draw when out of the frame
@@ -151,17 +157,19 @@
     const held = new Set(), hold = (x, z, r) => { const e = { x, z, r, held: true };
       for (let a = Math.floor((x - r) / EHC); a <= Math.floor((x + r) / EHC); a++) for (let b = Math.floor((z - r) / EHC); b <= Math.floor((z + r) / EHC); b++) { const k = a + ',' + b; let Lc = eh.get(k); if (!Lc) eh.set(k, Lc = []); Lc.push(e); held.add(k); } };
     for (const Q of PARK) lay(Q, PARK_B ? 1 : 0, PARK_B ? murramAt : asphaltAt, 0.08, PARK_B ? 4 : 3, (x, z, C) => { exclPush(x, z, 0.75 * C); st.parkCells++; }, [[fNear, 1, 0.05], [fFar, 4, 0.5], [fSea, 1, 0.3]]);
-    for (const Q of LAWN) lay(Q.slice(1), 2, lawnAt(Q[0]), 0.06, 5, (x, z, C) => { hold(x, z, 0.75 * C); st.lawnCells++; }, [[fNear, 1, 0.05], [Q[0] ? fGolf : fFar, 4, 0.5], [fSea, 1, 0.3]]);
+    const segO = (W, x, z) => { let b = 1e9; for (let k = 1; k + 3 < W.length; k += 2) { const ax = W[k], az = W[k + 1], vx = W[k + 2] - ax, vz = W[k + 3] - az, t = Math.max(0, Math.min(1, ((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz || 1))); b = Math.min(b, Math.hypot(x - ax - vx * t, z - az - vz * t)); } return b; };
+    const SRW = (stranske || []).map(c => [c[3] / 2 + 0.3].concat(c[6]));   // (the side roads' strips, def.stranske: no lawn on them)
+    const fStr = (x, z) => { let b = 1e9; for (const W of SRW) b = Math.min(b, segO(W, x, z) - W[0]); return b; };
+    for (const Q of LAWN) lay(Q.slice(1), 2, lawnAt(Q[0]), 0.06, 5, (x, z, C) => { hold(x, z, 0.75 * C); st.lawnCells++; }, [[fNear, 1, 0.05], [fStr, 1, 0.05], [Q[0] ? fGolf : fFar, 4, 0.5], [fSea, 1, 0.3]]);
     for (const Q of POND) { let lo = 1e9, hi = -1e9;   // (whole: off the barriers and the sea only)
       lay(Q, 3, W1, 0.12, 8, (x, z, C) => { exclPush(x, z, 0.75 * C); st.pondCells++; const h = nrGround(x, z); lo = Math.min(lo, h); hi = Math.max(hi, h); }, [[fNear, 1, 0.05], [fSea, 1, 0.3]]);
       if (hi >= lo) st.pondDrop.push(Math.round((hi - lo) * 100) / 100); }
 
     // the roads to the car parks: asphalt as the car parks' (a little darker), off the car parks and the lawns, a mesh per car park's roads
-    const segO = (W, x, z) => { let b = 1e9; for (let k = 1; k + 3 < W.length; k += 2) { const ax = W[k], az = W[k + 1], vx = W[k + 2] - ax, vz = W[k + 3] - az, t = Math.max(0, Math.min(1, ((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz || 1))); b = Math.min(b, Math.hypot(x - ax - vx * t, z - az - vz * t)); } return b; };
     const fWays = (Ws) => (x, z) => { let b = -1e9; for (const W of Ws) b = Math.max(b, W[0] - segO(W, x, z)); return b; };
     const fOut = (x, z) => { let b = 1e9; for (const Q of PARK) b = Math.min(b, segD(Q, x, z) * (inQ(Q, x, z) ? -1 : 1)); for (const Q of LAWN) b = Math.min(b, segD(Q.slice(1), x, z) * (inQ(Q.slice(1), x, z) ? -1 : 1)); return b; };
     const roadAt = (x, z) => asphaltAt(x, z).map(c => c * 0.9);
-    for (const Ws of ROAD) { if (!Ws.length) continue;
+    for (const Ws of ROAD.concat(RING)) { if (!Ws.length) continue;
       let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9;
       for (const W of Ws) for (let k = 1; k < W.length; k += 2) { x0 = Math.min(x0, W[k] - W[0]); x1 = Math.max(x1, W[k] + W[0]); z0 = Math.min(z0, W[k + 1] - W[0]); z1 = Math.max(z1, W[k + 1] + W[0]); }
       lay([x0, z0, x1, z0, x1, z1, x0, z1], 0, roadAt, 0.07, 3, (x, z, C) => { exclPush(x, z, 0.75 * C); st.roadCells++; }, [[fWays(Ws), 1, 0.05], [fOut, 1, 0.05], [fNear, 1, 0.05], [fFar, 4, 0.5], [fSea, 1, 0.3]]);
@@ -216,7 +224,8 @@
       const m = new THREE.Mesh(rb.geometry(), matOf(mt)); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = MAT[mt][1]; root.add(m); st.meshes++;
     }
     last = st;
-    return { open: () => { for (const k of held) eh.set(k, eh.get(k).filter(e => !e.held)); held.clear(); } };   // (the lawns' circles out of the hash again)
+    const fRing = fWays([].concat(...RING, ROAD[2]));
+    return { naCesti: (x, z) => fRing(x, z) > -1.5, open: () => { for (const k of held) eh.set(k, eh.get(k).filter(e => !e.held)); held.clear(); } };   // (the lawns' circles out of the hash again)
   };
 
   // the numbers into the world's stats (read by the tests)
