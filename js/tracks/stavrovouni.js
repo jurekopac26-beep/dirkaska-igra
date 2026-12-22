@@ -30,7 +30,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     en: { name: 'Stavrovouni, Cyprus', desc: 'Stavrovouni, a lone dry hill at the eastern edge of the foothills below Troodos, between Nicosia and Larnaca: 4.5 km of a narrow road from the foot at 325 m over the bare slopes of scrub and the odd pine, in hairpins through the last kilometre, to the monastery on the summit at 640 m. One lane each way, a steel barrier on the drop side.', escTo: 'To the top' },
     runoff: 0.55, inner: 3.0, side: 3.4, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 6,
     elev: STAVROVOUNI_H.map((h, i) => [i / (STAVROVOUNI_H.length - 1), h / 10]),
-    // medal times of the time trial (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: Circuit Superstars physics)
+    // medal times of the time trial (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: the game's classic physics)
     medals: { cs: [143, 150, 161], wet: { cs: [173, 182, 195] } },
     // the traffic of the open road (the duel, the run from the police): [car, van, bus, motorbike, truck] and a cyclist every so many metres each way; the road
     // up to the monastery: the visitors' cars, a van, the odd coach, no lorries, cyclists now and then (a favourite climb from the plain)

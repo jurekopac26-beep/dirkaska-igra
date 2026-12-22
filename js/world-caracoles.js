@@ -287,7 +287,7 @@
     const excl = [], eh = new Map(), EHC = 32;   // exclusion circles (buildings, crowds, plots) for the plants and the boulders, hashed
     const exclPush = (x, z, r) => { const e = { x, z, r }; excl.push(e); for (let a = Math.floor((x - r) / EHC); a <= Math.floor((x + r) / EHC); a++) for (let b = Math.floor((z - r) / EHC); b <= Math.floor((z + r) / EHC); b++) { const k = a + ',' + b; let L = eh.get(k); if (!L) eh.set(k, L = []); L.push(e); } return e; };
     const excluded = (x, z, signs) => { const L = eh.get(Math.floor(x / EHC) + ',' + Math.floor(z / EHC)); if (!L) return false; for (let k = 0; k < L.length; k++) { const e = L[k], dx = x - e.x, dz = z - e.z; if (signs && e.soft) continue; if (dx * dx + dz * dz < e.r * e.r) return true; } return false; };
-    // the gravel escape areas on the outside of the bends (def.escape) and the hotel's service road past the finish (def.access) as polygons: nothing
+    // the gravel escape areas on the outside of the bends (def.escape) and the service road past the finish (def.access) as polygons: nothing
     // grows, lies or stands on them but the curves' signs (soft: excluded(x, z, true) leaves them out)
     const inPoly = (P, x, z) => { let c = false; for (let a = 0, b = P.length - 1; a < P.length; b = a++) if ((P[a][1] > z) !== (P[b][1] > z) && x < (P[b][0] - P[a][0]) * (z - P[a][1]) / (P[b][1] - P[a][1]) + P[a][0]) c = !c; return c; };
     const ACC = def.access, accPoly = ACC ? (() => { const p = ACC.p, n = p.length, L = [], Rr = [];
