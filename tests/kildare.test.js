@@ -1,7 +1,7 @@
 // Kildare, Ireland: the rallycross lap of the circuit in County Kildare north-west of Naas, tarmac and gravel (1.14 km, clockwise;
 // docs/proge/kildare.md). The layout clockwise, almost flat; its corners by plain descriptions in their order round the lap, each turning
-// its way; the heights; the gravel (def.surf): its two runs where OSM has them, no kerbs on them and less grip; no pits (a rallycross race
-// has no stops), the pit wall along the finish straight and the barriers nowhere folding back on themselves (def.walls on the insides of
+// its way; the heights; the gravel (def.surf): its two runs where OSM has them, no kerbs on them and less grip; the pits (def.pit,
+// def.pitRow: 13 boxes), the pit wall along the finish straight and the barriers nowhere folding back on themselves (def.walls on the insides of
 // the tight bends); the run-offs grass (def.noGravel); the scenery data (terrain, land cover, the grandstand, the footbridge over the lap,
 // the pit garages and the tower by the line, the circuit's other raceways, the power lines, the hills on the horizon); a whole AI race in
 // the dry and in the rain.
