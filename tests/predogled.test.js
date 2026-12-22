@@ -8,6 +8,7 @@
 //    is not such a video kept, main untouched; a second run, an older menu, a tree with a part missing, a folder not under the site, a link
 //    in the tree: nothing taken, nothing written
 // 3. the whole build in a repository of its own (an origin with two pull requests' heads, node tools/predogled.mjs <site> --prs <list>):
+// (sizes 1.4-1.5 MB: the fixture carries the real js/menu.js, js/menu-data.js and sw.js, which grow)
 //    main with all its videos, the preview with the new menu without main's, its page stamped with the list in (the workflow's
 //    --check-stamped passes), the preview with an older menu as it was; under a short limit the lighter preview still goes in
 // 4. shareAssets: the same files of assets/ out (not the media, not what the pages and stylesheets name), the list, sw.js with its handler
@@ -255,6 +256,7 @@ try {
 } catch (e) { check('shareAssets on trees in a temp folder', false, String(e && e.stack || e).split('\n').slice(0, 3).join(' | ')); }
 
 // 3. the whole build: a repository of its own, its origin with the pull requests' heads
+// (sizes 1.4-1.5 MB: the fixture carries the real js/menu.js, js/menu-data.js and sw.js, which grow)
 const repo = path.join(tmp, 'repo'), origin = path.join(tmp, 'origin.git');
 // (without the caller's GIT_* and GAME_ROOT: from a git hook GIT_DIR would point git at the real repository)
 const ENV = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^GIT_/.test(k) && k !== 'GAME_ROOT'));
