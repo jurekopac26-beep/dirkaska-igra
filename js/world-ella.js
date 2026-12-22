@@ -50,7 +50,7 @@
     const sh = vrLCf(x, z, 2) * 0.7; R = lerp(R, 0.26, sh); G = lerp(G, 0.35, sh); B = lerp(B, 0.14, sh);
     const se = vrLCf(x, z, 3) * 0.55; R = lerp(R, 0.52, se); G = lerp(G, 0.37, se); B = lerp(B, 0.26, se);
     const te = vrLCf(x, z, 6); if (te > 0) { const rw = 0.5 + 0.5 * Math.sin(A * 1.3 + P.n2(x, z) * 2); R = lerp(R, lerp(0.2, 0.31, rw), te); G = lerp(G, lerp(0.37, 0.5, rw), te); B = lerp(B, lerp(0.11, 0.17, rw), te); }
-    const fl = vrLCf(x, z, 7) * 0.85; if (fl > 0) { const pt = P.c5(x * 1.4, z * 1.4); R = lerp(R, lerp(0.34, 0.5, pt), fl); G = lerp(G, lerp(0.47, 0.48, pt), fl); B = lerp(B, lerp(0.16, 0.24, pt), fl); }
+    const fl = vrLCf(x, z, 7) * 0.85; if (fl > 0) { const pt = P.c5(x * 1.4, z * 1.4); R = lerp(R, lerp(0.42, 0.52, pt), fl); G = lerp(G, lerp(0.36, 0.38, pt), fl); B = lerp(B, lerp(0.19, 0.24, pt), fl); }   // (the red-brown tilled earth between the rows)
     const ba = Math.max(vrLCf(x, z, 4), sstep(0.7, 0.9, m) * 0.25); R = lerp(R, 0.42, ba); G = lerp(G, 0.4, ba); B = lerp(B, 0.37, ba);
     R += (f - 0.5) * 0.07; G += (f - 0.5) * 0.07; B += (f - 0.5) * 0.04;
     const st = sstep(0.7, 0.42, ny) * (dd < 30 ? 0.9 : 0.5) * (1 - 0.55 * fo);   // the steep faces: red earth of the cuts, the grey rock showing through
@@ -349,7 +349,9 @@
     const edgeTone = (i) => { let sd = 1; for (const u of SC.ustja) if (i * T.ds >= u[0] - T.ds && i * T.ds <= u[1] + T.ds) sd = u[2]; const o = sd * w, d = o - T.rl[i]; return (0.75 - 0.12 * Math.exp(-d * d / 5.5)) * (0.96 + 0.08 * P.n2(T.px[i] * 0.5 + o, T.pz[i] * 0.5)); };   // (the asphalt's tone at its edge on the mouth's side)
     const drzava = String(def.name || '').split(',').pop().trim();   // (no lines of its own country in World.cesta.CRTE: no paint at the mouths, below)
     const SC = World.cesta && World.cesta.stranske && def.stranske ? World.cesta.stranske(T, def.stranske, { tla: caGround, rob: vergeAt, ton: edgeTone, odprta: true, drzava }) : null;
-    if (SC) { out.cestaRob = SC.ustja.slice(); for (const k of SC.krogi) exclPush(k[0], k[1], k[2]).sc = 1; out.stranske = SC.n; }
+    if (SC) { out.cestaRob = SC.ustja.slice(); for (const k of SC.krogi) exclPush(k[0], k[1], k[2]).sc = 1; out.stranske = SC.n;
+      // (SC.krogi begin behind the barrier's line: the mouths too, from the road's edge on, so that no tuft stands on their asphalt)
+      for (const r of def.stranske) { const p = r[6]; let left = 24; for (let k = 0; k + 3 < p.length && left > 0; k += 2) { const l = Math.hypot(p[k + 2] - p[k], p[k + 3] - p[k + 1]), n = Math.min(l, left); for (let u = 0; u < n; u += 2) exclPush(p[k] + (p[k + 2] - p[k]) * u / l, p[k + 1] + (p[k + 3] - p[k + 1]) * u / l, r[3] / 2 + (24 - left + u < 11 ? 2.4 : 1.4)).sc = 1; left -= n; } } }
     const PtF = (f, o, y) => { const a = Math.floor(f), t = f - a; if (t < 1e-4) return Pt(a, o, y); const p = Pt(a, o, y), q = Pt(a + 1, o, y); return [lerp(p[0], q[0], t), lerp(p[1], q[1], t), lerp(p[2], q[2], t)]; };   // (a point at a fractional station)
     let nWall = 0;
     {
@@ -429,7 +431,7 @@
       const e = exclPush(x, z, Math.max(L1, L2) + 6); crSoft.add(e); return [x, y, z, i];
     };
     const person = (x, z, ro, col) => crowdPut(CR, x, caGround(x, z), z, -Math.sin(ro), Math.cos(ro), { col: col || fans[Math.floor(R() * fans.length)] }, 1);
-    const carCols = [[0.92, 0.92, 0.9], [0.62, 0.62, 0.6], [0.16, 0.16, 0.18], [0.7, 0.1, 0.1], [0.82, 0.78, 0.66], [0.22, 0.32, 0.5], [0.95, 0.95, 0.94]];
+    const carCols = [[0.92, 0.92, 0.9], [0.62, 0.62, 0.6], [0.5, 0.56, 0.6], [0.7, 0.1, 0.1], [0.82, 0.78, 0.66], [0.22, 0.32, 0.5], [0.95, 0.95, 0.94]];
     const tukCols = [[0.5, 0.12, 0.14], [0.14, 0.38, 0.22], [0.16, 0.3, 0.58], [0.86, 0.64, 0.12], [0.62, 0.62, 0.6], [0.74, 0.14, 0.12], [0.1, 0.22, 0.42]];
     const pastel = [[0.93, 0.89, 0.76], [0.94, 0.93, 0.89], [0.93, 0.84, 0.56], [0.64, 0.79, 0.86], [0.68, 0.83, 0.64], [0.92, 0.72, 0.64], [0.8, 0.73, 0.86], [0.86, 0.68, 0.44], [0.96, 0.95, 0.9]];
 
@@ -549,8 +551,13 @@
       for (const [x0, z0, kind] of def.poi || []) {
         const n = vrNear(x0, z0); if (n.i < 0) continue; const i = n.i, side = (x0 - T.px[i]) * T.nx[i] + (z0 - T.pz[i]) * T.nz[i] > 0 ? 1 : -1, s = i * T.ds;
         if (s < 20 || s > T.len - 20 || onBr[i]) continue;
-        const [x, z] = n.dd < 3 || n.dd > 14 ? onSide(s, side, 3.2) : [x0, z0]; if (excluded(x, z) || vrNear(x, z).dd < 2) continue;
+        const [x, z] = n.dd < 3 ? onSide(s, side, 3.2) : [x0, z0]; if (excluded(x, z) || vrNear(x, z).dd < 2) continue;   // (at its own place on the map; one mapped on the game's wider road moves off it)
         const y = caGround(x, z), g = scen.get(x, z), hd = T.hd[i], ox = T.nx[i] * side, oz = T.nz[i] * side, col = vary(pastel[Math.floor(R() * pastel.length)], R, 0.05), rf = vary([[0.5, 0.33, 0.24], [0.24, 0.4, 0.3], [0.55, 0.56, 0.58], [0.2, 0.34, 0.56]][Math.floor(R() * 4)], R, 0.05);
+        if (kind === 3) {   // the place of worship by the road (OSM: a point without a denomination): a small white shrine, open to the road, on a stone step under an orange roof
+          box(g, x, y - 0.5, z, 2.6, 0.75, 2.6, hd, [0.56, 0.54, 0.5], [0.64, 0.62, 0.58]); box(g, x + ox * 0.7, y + 0.25, z + oz * 0.7, 2.0, 1.9, 0.2, hd, [0.95, 0.94, 0.9]);
+          for (const u of [-0.95, 0.95]) box(g, x + T.tx[i] * u, y + 0.25, z + T.tz[i] * u, 0.16, 1.9, 1.6, hd, [0.95, 0.94, 0.9]);
+          hipRoof(g, x, y + 2.15, z, 2.8, 2.6, 0.9, hd, [0.8, 0.42, 0.16]); box(g, x + ox * 0.3, y + 0.25, z + oz * 0.3, 1.2, 0.6, 0.5, hd, [0.86, 0.72, 0.4], [0.94, 0.86, 0.6]);
+          exclPush(x, z, 2.8); CR.block(x, z, 3, 3, hd); nStalls++; continue; }
         box(g, x + ox * 1.0, y - 0.4, z + oz * 1.0, 3.6, 3.0, 2.4, hd, col, col);   // the kiosk: its open front to the road (dark), a lean-to roof over it on two posts
         box(g, x + ox * (-0.22), y + 0.5, z + oz * (-0.22), 2.6, 1.6, 0.06, hd, [0.15, 0.13, 0.12], null, true);
         const ra = [x - ox * 1.3, y + 2.75, z - oz * 1.3]; box(g, ra[0], ra[1], ra[2], 4.0, 0.1, 2.0, hd, rf, rf);
@@ -838,6 +845,30 @@
       }
       tea.addTo(root, false);
     }
+    /* ---- the fields by the road (land cover class 7: OSM's farmland, WorldCover's crops): plots of ~22 m, each with its own crop in low rows
+       along the contour, the red earth between them; a plot in six lies fallow. The crops themselves are generic: OSM names none ---- */
+    let nCrop = 0;
+    if (def.lc) {
+      // a clump 1.5 m along its row: two low leafy heaps, 5 vertices each (the row reads as plants, not as a bar)
+      const fb = new AB(), top = [0.36, 0.47, 0.19], sd = [0.2, 0.29, 0.11];
+      for (const [cx, cz, w, h] of [[-0.38, 0.04, 0.3, 1], [0.4, -0.05, 0.27, 0.82]]) {
+        const a = fb.v(cx, h, cz, 0, 1, 0, top), e = [[-1.35, -0.2], [0.1, -1], [1.35, 0.25], [-0.15, 1]].map(([x, z]) => fb.v(cx + x * w, 0, cz + z * w, x * 0.5, 0.6, z * 0.8, sd));
+        for (let k = 0; k < 4; k++) fb.t(a, e[k], e[(k + 1) % 4], [cx, 0.2, cz]);
+      }
+      const crop = new IChunks(fb.geometry(), tMatT, 96), L = def.lc, RF = rng(5871), PL = 22, maxC = Math.round(7000 * Math.min(1, dens)), reach = LOD.radius(60), tint = [[1, 1, 1], [0.86, 1, 0.84], [1.2, 1.08, 0.78], [0.82, 0.94, 1.04]];
+      plots: for (let pz = L.z0 + PL / 2; pz < L.z0 + L.nz * L.cell; pz += PL) for (let px = L.x0 + PL / 2; px < L.x0 + L.nx * L.cell; px += PL) {
+        if (vrDist(px, pz) > reach + PL) continue; const r0 = RF(), r1 = RF(), r2 = RF(); if (r0 < 0.16) continue;
+        const gx = caGround(px + 6, pz) - caGround(px - 6, pz), gz = caGround(px, pz + 6) - caGround(px, pz - 6), yaw = Math.hypot(gx, gz) > 0.4 ? Math.atan2(-gx, -gz) : r1 * 3, c = Math.cos(yaw), s = Math.sin(yaw);
+        const tc = tint[Math.floor(r1 * tint.length)], hgt = 0.3 + r2 * 0.35, gap = 1.3 + r0 * 0.4;
+        for (let v = -PL / 2 + 0.9; v < PL / 2 - 0.6; v += gap) for (let u = -PL / 2 + 1.2; u < PL / 2 - 0.8; u += 1.55) {
+          const q = RF(), q2 = RF(), x = px + c * u + s * (v + (q2 - 0.5) * 0.16), z = pz - s * u + c * (v + (q2 - 0.5) * 0.16); if (q < 0.07 || vrLC(x, z) !== 7 || vrDist(x, z) > reach) continue;
+          const nn = vrNear(x, z); if ((nn.i >= 0 && nn.dd < 4.2) || excluded(x, z) || stNear(x, z).d < 2.5 || caSlope(x, z) > 0.75) continue;
+          crop.add(x, caGround(x, z) - 0.05, z, yaw + (q2 - 0.5) * 0.5, 0.85 + q * 0.3, hgt * (0.75 + q2 * 0.5), [tc[0] * (0.88 + q * 0.24), tc[1] * (0.92 + q * 0.16), tc[2]]);
+          if (++nCrop >= maxC) break plots;
+        }
+      }
+      crop.addTo(root, false);
+    }
     tk.forEach((t, k) => t.addTo(root, LOD.tier > 0 || k < 4));   // (NIZKA: the shrubs and the tufts cast no shadow)
 
     /* ---- the stones: grey gneiss boulders at the foot of the cuts and in the forest, crags where the slope is steep ---- */
@@ -869,9 +900,9 @@
     const bm = addM(ban, new THREE.MeshLambertMaterial({ map: eAtlas(cpAlt, fmtAlt(T.altAt(T.hy[T.finishIdx]))), side: THREE.FrontSide }), true); if (bm) bm.castShadow = false;
     const bm2 = addM(ban2, new THREE.MeshLambertMaterial({ map: eAtlas2(), side: THREE.FrontSide }), true); if (bm2) bm2.castShadow = false;
     crowdFinish(CR, root, out);
-    if (World.ext && World.ext.goreRob) World.ext.goreRob({ excluded, root, out }, 'ella', { gH: caGround, slope: caSlope, bad: (x, z) => stNear(x, z).d < 4 });   // (the roadside ground for the chase camera: js/world-chase-bt12.js)
+    if (World.ext && World.ext.goreRob) World.ext.goreRob({ excluded, inSR, root, out }, 'ella', { gH: caGround, slope: caSlope, bad: (x, z) => stNear(x, z).d < 4 });   // (the roadside ground for the chase camera: js/world-chase-bt12.js)
     out.stats = { trees: nTrees, shrubs: nShrubs, tea: nTea, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, rails: +(nRail / (2 * N)).toFixed(3), walls: nWall, water: nWater,
-      culverts: culv.length, bridges: P.gul.length, stops: nStops, stalls: nStalls, views: views.length, parks: parks.length, lanes: nLane, steps: nStep, footbridges: nFoot, zebras: nCross, far: !!FAR };   // (read by the tests)
+      culverts: culv.length, bridges: P.gul.length, stops: nStops, stalls: nStalls, crops: nCrop, views: views.length, parks: parks.length, lanes: nLane, steps: nStep, footbridges: nFoot, zebras: nCross, far: !!FAR };   // (read by the tests)
     if (SC) Object.assign(out.stats, { stranske: SC.n, stebricki: nStb });
     return out;
   }

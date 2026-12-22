@@ -94,7 +94,8 @@
     const green = (x, z) => { const c = vrLC(x, z); return c === 0 || c === 2; };
     const edge = (x, z) => { let a = 0; for (const [u, v] of [[10, 0], [-10, 0], [0, 10], [0, -10]]) if (vrLC(x + u, z + v) === 1) a++; return a / 4; };
     // the verge between the asphalt and the barrier: tussocks of the wet grass, the red laterite bare between them
-    inner(gH, 57201, 2, (x, z) => (green(x, z) ? 0.85 : 0.35) * grp(x, z, 50, 19), (x, y, z, R) => {
+    const sr = ctx.inSR || (() => false);   // (none on a side road's mouth)
+    inner(gH, 57201, 2, (x, z) => sr(x, z) ? 0 : (green(x, z) ? 0.85 : 0.35) * grp(x, z, 50, 19), (x, y, z, R) => {
       const h = R();
       if (R() < 0.18) { soil(S, () => y, x, z, 0.7 + h * 0.8, vary(EL.lat, R, 0.02), R, 0.04); st.laterit++; }
       else { tuft(S.get(x, z), x, y, z, 0.4 + h * 0.34, 0.5 + h * 0.5, vary(mix3(EL.gr, EL.gr2, R()), R, 0.03), R, 5); st.trava++; }
