@@ -5,7 +5,8 @@
    Its own parts (the builder's hooks LK.woods, LK.extra, LK.fl, LK.colMod): the trees of the plateau (coconut palms, the broadleaf mango
    trees, the bushes: btTreeGeo), its grass lush green in the wet tropics with the sugar cane's yellow-green in the fields and the red-brown
    earth bare in a few patches, the hills and the mountains on the horizon (def.far: Riverside's rsFar), the service roads round the circuit
-   (def.sk.svc: OpenStreetMap) as plain asphalt on the ground, the houses and the marshals' huts by the circuit (def.sk.bld: OpenStreetMap),
+   (def.sk.svc: OpenStreetMap) as plain asphalt on the ground, the houses and the marshals' huts by the circuit (def.sk.bld: OpenStreetMap; btHouse),
+   the pit complex's level ground kept off the other legs (btPad), the closed link across the infield (btLink),
    the Philippine flag among the fans' flags, red turn numbers. Only place names on its boards (no names of the circuit, its people, races
    or sponsors).
    ========================================================================= */
@@ -136,17 +137,100 @@
     return ms[0];
   }
 
-  // LK.extra: the service roads, the houses and the huts by the circuit (OSM outlines as boxes: white or pale render, a grey or rusty red
-  // roof), the horizon; before the crowds and the trees, which keep clear of them
+  // the ground of the pit complex (LK.pitBox's level pad, js/world-rbring.js: up to 70 m beside the main straight) only on the straight's own
+  // side: the leg from Turn 4 to the three lefts runs 62-78 m from the straight, and the pad laid the grass up to 1.7 m over its asphalt and its
+  // right barrier (1.39-1.62 km). Where another leg is the nearest, the pad starts 2 m behind that leg's barrier and is whole 9 m behind it
+  function btPad(pad0) {
+    const T = API.T, mod = (v) => ((v % T.len) + T.len) % T.len, FROM = -300, SPAN = 480;   // (the straight and its two ends: -300 ... 180 m from the start line)
+    return (x, z, h) => {
+      const p = pad0(x, z, h); if (p === h) return h;
+      const n = nrNear(x, z), dd = n.dd; if (n.i < 0) { n.dd = 999; return p; }   // (nrNear's one shared answer: left as js/world.js nrH leaves it)
+      if (mod(n.i * T.ds - T.startS - FROM) <= SPAN) return p;
+      return lerp(h, p, sstep(2, 9, dd));
+    };
+  }
+
+  // a house of the province at (x, z), its walls L x W x h, turned by rot: rendered or bare concrete-block walls, a low-pitched roof of
+  // corrugated sheet metal with wide eaves (gabled, or hipped on some of the squarer ones), a door and windows on its long sides; under
+  // 26 m² a hut (one low slope, an open window towards the circuit: face, +1 or -1 along its own z). near: the sheets of the roof drawn.
+  // OSM has only the outlines: the shapes and the colours are assumed (docs/proge/batangas.md)
+  const HWALL = [[0.93, 0.92, 0.88], [0.9, 0.85, 0.74], [0.66, 0.65, 0.62], [0.78, 0.86, 0.8], [0.9, 0.78, 0.68], [0.76, 0.83, 0.88]];
+  const HROOF = [[0.64, 0.66, 0.68], [0.55, 0.3, 0.22], [0.6, 0.44, 0.34], [0.3, 0.46, 0.36], [0.34, 0.44, 0.6], [0.64, 0.66, 0.68]];
+  const hsh = (a, b) => { const v = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return v - Math.floor(v); };
+  function btHouse(g, x, y, z, L, W, h, rot, near, face) {
+    if (W > L) { [L, W] = [W, L]; rot += Math.PI / 2; face = 0; }
+    const c = Math.cos(rot), s = Math.sin(rot), P = (a, b, d) => [x + a * c - d * s, y + b, z + a * s + d * c], inn = P(0, h * 0.5, 0);
+    const r1 = hsh(Math.round(x), Math.round(z)), r2 = hsh(Math.round(z), Math.round(x)), hut = L * W < 26, hx = L / 2, hz = W / 2;
+    const wc = hut ? HWALL[0] : HWALL[Math.floor(r1 * 6)], rc = hut ? HROOF[r2 < 0.6 ? 0 : 1] : HROOF[Math.floor(r2 * 6)], dk = (v, f) => v.map(q => q * f);
+    const e = hut ? 0.35 : 0.7, sl = hut ? 0.12 : 0.3, up = hut ? W * sl : hz * sl, hip = !hut && L < W * 1.5 && r1 * 7 % 1 < 0.5;   // (e: the eaves; sl: the slope)
+    for (const [a0, d0, a1, d1] of [[-hx, -hz, hx, -hz], [hx, -hz, hx, hz], [hx, hz, -hx, hz], [-hx, hz, -hx, -hz]]) {   // the walls, the hut's up to its slope
+      const t0 = h + (hut ? (d0 + hz) * sl : 0), t1 = h + (hut ? (d1 + hz) * sl : 0);
+      g.quadO(P(a0, -0.6, d0), P(a1, -0.6, d1), P(a1, t1, d1), P(a0, t0, d0), wc, inn);
+    }
+    const ex = hx + e, ez = hz + e, y0 = h - e * sl, top = h + up, under = P(0, -50, 0);   // the roof: seen from above only
+    if (hut) g.quadO(P(-ex, y0 + 0.04, -ez), P(ex, y0 + 0.04, -ez), P(ex, h + up + e * sl + 0.04, ez), P(-ex, h + up + e * sl + 0.04, ez), rc, under);
+    else {
+      const rx = hip ? Math.max(0.3, ex - ez) : ex, n = near && !hip ? Math.max(2, Math.min(14, Math.round(ex * 2 / 1.6))) : 1;
+      for (const sd of [-1, 1]) for (let k = 0; k < n; k++) {   // (the sheets a shade lighter and darker in turn)
+        const f = (sd < 0 ? 1 : 0.92) * (n > 1 ? (k % 2 ? 0.94 : 1.04) : 1), a = k / n * 2 - 1, b = (k + 1) / n * 2 - 1;
+        g.quadO(P(a * ex, y0, sd * ez), P(b * ex, y0, sd * ez), P(b * rx, top, 0), P(a * rx, top, 0), dk(rc, f), under);
+      }
+      for (const sd of [-1, 1]) {
+        if (hip) g.triO(P(sd * ex, y0, -ez), P(sd * ex, y0, ez), P(sd * rx, top, 0), dk(rc, 0.86), under);
+        else g.triO(P(sd * hx, h, -hz), P(sd * hx, h, hz), P(sd * hx, top, 0), wc, inn);
+      }
+    }
+    const pane = (sd, a, w, b0, b1, col) => g.quadO(P(a - w / 2, b0, sd * (hz + 0.04)), P(a + w / 2, b0, sd * (hz + 0.04)), P(a + w / 2, b1, sd * (hz + 0.04)), P(a - w / 2, b1, sd * (hz + 0.04)), col, inn);
+    const GL = [0.24, 0.3, 0.34], DOOR = [0.44, 0.3, 0.2];
+    if (hut) { pane(face || 1, 0, L * 0.6, h * 0.4, h * 0.78, GL); pane(-(face || 1), 0, 0.85, 0, Math.min(2, h - 0.3), DOOR); return; }
+    const nw = Math.max(2, Math.min(near ? 6 : 3, Math.round(L / 3.4))), fl = h >= 5 ? 2 : 1, fh = h / fl;
+    for (const sd of [-1, 1]) for (let f = 0; f < fl; f++) for (let k = 0; k < nw; k++) {
+      const a = ((k + 0.5) / nw - 0.5) * L * 0.94, door = f === 0 && sd > 0 && k === (nw >> 1);
+      if (door) pane(sd, a, 1, 0, 2.05, DOOR); else pane(sd, a, 1.3, f * fh + fh * 0.36, f * fh + fh * 0.75, GL);
+    }
+  }
+  API.btHouse = btHouse;   // (js/world-batangas-obcestje.js: the houses farther out)
+
+  // the short link across the strip between the leg to the second corner's double and the run beside it (OSM highway=raceway w306992337, 36 m):
+  // the asphalt drawn from one road's edge to the other's under the closed barriers (the barriers and the driving unchanged; 5 m wide: assumed)
+  const LINK = [[-110, -185.8], [-108, -176.7], [-102.2, -170], [-94.2, -166.4], [-82.6, -165]];
+  function btLink({ root, exclPush, CR, tex }, st) {
+    const T = API.T, rb = new RB(true), HW = 2.5, col = [0.86, 0.86, 0.88], pts = []; let prev = -1, along = 0;
+    for (let q = 0; q + 1 < LINK.length; q++) for (let t = 0; t < 8; t++) pts.push([lerp(LINK[q][0], LINK[q + 1][0], t / 8), lerp(LINK[q][1], LINK[q + 1][1], t / 8)]);
+    pts.push(LINK[LINK.length - 1]);
+    for (let q = 0; q < pts.length; q++) {
+      const [x, z] = pts[q], a = pts[Math.max(0, q - 1)], b = pts[Math.min(pts.length - 1, q + 1)], dx = b[0] - a[0], dz = b[1] - a[1], dl = Math.hypot(dx, dz) || 1;
+      if (q) along += Math.hypot(x - pts[q - 1][0], z - pts[q - 1][1]);
+      if (Math.abs(nrNear(x, z).lat) < T.w + 0.4) { prev = -1; continue; }   // (not over the road and its white line)
+      const row = [-HW, 0, HW].map(o => { const px = x - dz / dl * o, pz = z + dx / dl * o, n = nrNear(px, pz), dd = n.dd, hn = n.hn; return [px, lerp(hn + 0.03, nrGround(px, pz) + 0.08, sstep(0, 1.2, dd)), pz]; });
+      const r = rb.row(row, [col, col, col], row.map((e, j) => [j * HW / 4, along / 4]));
+      if (prev >= 0) { rb.link(prev, r, 0, 2); st.link++; } prev = r;
+      if (q % 3 === 0) { exclPush(x, z, HW + 1); CR.avoid(x, z, HW + 0.5); }
+    }
+    if (rb.empty) return;
+    const m = new THREE.Mesh(rb.geometry(), new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
+    m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'batangas link'; root.add(m);
+  }
+
+  // LK.extra: the service roads, the link, the houses and the huts by the circuit (OSM outlines: btHouse), the horizon; before the crowds and the
+  // trees, which keep clear of them. A hut whose outline lies inside the game's barriers (two, on the wide run-offs at 0.35 and 3.03 km:
+  // the cars drove through them) stands straight behind the barrier
   function btExtra(o) {
-    const { scen, exclPush, CR, root, out, tex } = o, sk = API.T.def.sk || {}, R = rng(7341), st = { road: 0, buildings: 0, far: 0 };
+    const { scen, exclPush, CR, root, out, tex } = o, T = API.T, sk = T.def.sk || {}, st = { road: 0, buildings: 0, moved: 0, link: 0, far: 0 };
     btWays(o, sk.svc || [], 2.5, [0.9, 0.9, 0.92], tex.asphalt, 'batangas service roads', st);
     btWays(o, sk.trk || [], 1.75, [0.98, 0.8, 0.66], tex.sand, 'batangas dirt tracks', st);
-    const b6 = sk.bld || [], WALL = [[0.94, 0.93, 0.9], [0.9, 0.88, 0.82]], ROOF = [[0.5, 0.52, 0.54], [0.56, 0.3, 0.22]];
+    btLink(o, st);
+    const b6 = sk.bld || [];
     for (let k = 0; k < b6.length; k += 6) {
-      const [x, z, L, W, deg, h] = b6.slice(k, k + 6), rot = deg * Math.PI / 180, c = Math.cos(rot), s = Math.sin(rot);
+      let [x, z, L, W, deg, h] = b6.slice(k, k + 6); const rot = deg * Math.PI / 180, c = Math.cos(rot), s = Math.sin(rot), need = Math.hypot(L, W) / 2 + 0.8;
+      let n = nrNear(x, z), face = 0;
+      if (n.i >= 0) {
+        const sg = n.lat > 0 ? 1 : -1, nx = T.nx[n.i] * sg, nz = T.nz[n.i] * sg;
+        if (n.dd <= 0) { for (let q = 0; q < 60 && nrNear(x, z).dd < need; q++) { x += nx * 0.5; z += nz * 0.5; } st.moved++; }
+        face = nx * -s + nz * c > 0 ? -1 : 1;   // (its own z axis is (-s, c): the side towards the circuit)
+      }
       let y = 1e9; for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) y = Math.min(y, nrGround(x + (a * L * c - b * W * s) / 2, z + (a * L * s + b * W * c) / 2));
-      box(scen.get(x, z), x, y - 0.4, z, L, h + 0.4, W, rot, WALL[Math.floor(R() * 2)], ROOF[Math.floor(R() * 2)], true);
+      btHouse(scen.get(x, z), x, y, z, L, W, h, rot, true, face);
       exclPush(x, z, Math.hypot(L, W) / 2 + 2); CR.avoid(x, z, Math.hypot(L, W) / 2 + 1); st.buildings++;
     }
     if (API.T.def.far && API.rsFar) { out.dyn.far = btFar(root, API.T.def.far); st.far = 1; }   // (World.update: no car, back where it was built)
@@ -156,7 +240,7 @@
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
     batangas: { ban: BT_BAN, at: BT_AT, nums: 13, numC: ['#ce1126', '#fff', '#fff'], shirts: BT_SHIRTS, smoke: false, camps: 0, farms: 0, seC: [1.04, 1.06, 0.9], gravel: false, noVid: true,
       pitBox: [-175, 30, 1], mow: 0.7,   // (the pit buildings on the right of the main straight, their garages; fainter mowing stripes; no farms by the circuit)
-      woods: BT_WOODS, extra: btExtra, lane: true, fl: { ph: PH }, ck: 2, postSh: false, mowStep: 2, wearCell: 512, lineCh: 2,   // (ck: chunks twice as big: fewer draws where much of the circuit is in view; postSh, mowStep: the phone's budget, js/world-rbring.js)
+      pad: btPad, woods: BT_WOODS, extra: btExtra, lane: true, fl: { ph: PH }, ck: 2, postSh: false, mowStep: 2, wearCell: 512, lineCh: 2,   // (ck: chunks twice as big: fewer draws where much of the circuit is in view; postSh, mowStep: the phone's budget, js/world-rbring.js)
       flags: { stand: [{ ph: 0.8, rb: 0.2 }, { ph: 0.7, tm: 0.15, rb: 0.15 }], ga: { ph: 0.8, tm: 0.2 }, camp: { ph: 0.85, tm: 0.15 }, pole: 'ph', podium: 'ph' },
       vid: [], poles: [-170, 30, -1], runoff: ['BATANGAS', 'ROSARIO', 'PILIPINAS'], straight: [-200, 300, -1],
       farm: { wall: [0.94, 0.92, 0.86], roof: [0.6, 0.3, 0.2], end: [0.9, 0.88, 0.82], barn: [0.55, 0.45, 0.35], barnRoof: [0.6, 0.3, 0.2], barnEnd: [0.52, 0.42, 0.32] },
