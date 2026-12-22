@@ -124,7 +124,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             fc(a, colB || col, DN);
             for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; fc([a[i], a[j], b[j], b[i]], col, [(a[i][0] + a[j][0]) / 2 - (x0 + x1) / 2, 0, (a[i][2] + a[j][2]) / 2 - zc]); } };
           // (a motor's belly: the lower part of a drum across the car, up to yt, with its two ends)
-          const belly = (x, y, r, z0, z1, yt, col, colE) => { const n = hi ? 8 : 5, t = Math.asin(Math.min(1, (y - yt) / r)), P2 = [];
+          const belly = (x, y, r, z0, z1, yt, col, colE) => { const n = hi ? 7 : 5, t = Math.asin(Math.min(1, (y - yt) / r)), P2 = [];
             for (let i = 0; i <= n; i++) { const a = Math.PI + t + (Math.PI - 2 * t) * i / n; P2.push([x + Math.cos(a) * r, y + Math.sin(a) * r]); }
             for (let i = 0; i < n; i++) { const [a, b] = [P2[i], P2[i + 1]]; fc([[a[0], a[1], z0], [b[0], b[1], z0], [b[0], b[1], z1], [a[0], a[1], z1]], col, [(a[0] + b[0]) / 2 - x, (a[1] + b[1]) / 2 - y, 0]); }
             if (colE) { fc(P2.map(p => [p[0], p[1], z0]), colE, [0, 0, -1]); fc(P2.map(p => [p[0], p[1], z1]), colE, [0, 0, 1]); } };
@@ -159,37 +159,37 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             rods([[0.98, fy(0.98) - 0.004, -0.5], [0.94, fy(0.9) - 0.004, -0.77], [0.05, fy(0.05) - 0.004, -0.77], [-1.05, fy(-1) - 0.004, -0.77], [-1.1, fy(-1) - 0.004, -0.5]], 0.0045, CU);
             if (hi) {
               const o6 = (x, y, z, r, col, h) => K.cyl([x, y - h, z], [x, y, z], r, col, { n: 6, capB: null });   // (a plug standing out; a bolt's flat head)
-              const hx = (x, y, z, r, col) => fc([0, 1, 2, 3, 4, 5].map(i => [x + Math.cos(i * Math.PI / 3) * r, y - 0.0015, z + Math.sin(i * Math.PI / 3) * r]), col, DN);
+              const hx = (x, y, z, r, col, n) => { n = n || 4; fc(Array.from({ length: n }, (_, i) => [x + Math.cos(i * 2 * Math.PI / n) * r, y - 0.0015, z + Math.sin(i * 2 * Math.PI / n) * r]), col, DN); };
               // the pack: the ribs pressed across it, the two joints, its bolts along the rails, the breather valves, the service lid
               for (const x of [-0.86, -0.62, -0.38, -0.14, 0.22, 0.46, 0.7]) pan(py, x - 0.03, x + 0.03, -0.6, 0.6, PK2, 0.0012);
               for (const z of [-0.23, 0.23]) for (const [x0, x1] of [[B0, 0.05], [0.05, B1]]) pan(py, x0, x1, z - 0.006, z + 0.006, STL, 0.002);
               for (const s of [-1, 1]) for (let i = 0; i < 9; i++) { const x = B0 + 0.06 + i * 0.227; pan(py, x - 0.009, x + 0.009, s * (BW + 0.025) - 0.009, s * (BW + 0.025) + 0.009, STL, 0.0015); }
               for (const z of [-0.5, -0.25, 0, 0.25, 0.5]) for (const x of [B1 + 0.02, B0 - 0.02]) pan(py, x - 0.009, x + 0.009, z - 0.009, z + 0.009, STL, 0.0015);
-              for (const [x, z] of [[-0.74, -0.42], [-0.74, 0.42], [0.58, -0.42], [0.58, 0.42]]) hx(x, py(x), z, 0.022, RUB);
+              for (const [x, z] of [[-0.74, -0.42], [-0.74, 0.42], [0.58, -0.42], [0.58, 0.42]]) hx(x, py(x), z, 0.022, RUB, 6);
               pan(py, -0.05, 0.13, -0.15, 0.15, AL, 0.0015); for (const x of [-0.035, 0.115]) for (const z of [-0.135, 0.135]) pan(py, x - 0.007, x + 0.007, z - 0.007, z + 0.007, STL, 0.0028);
               // the sills: the jacks' rubber feet on their plates, the plugs, the cooling pipes down the right one
               for (const s of [-1, 1]) { for (const x of [0.78, -0.88]) { pan(fy, x - 0.07, x + 0.07, s * 0.735, s * 0.84, PAN2, 0.002); K.cyl([x, ft(x) + 0.002, s * 0.79], [x, fy(x), s * 0.79], 0.032, RUB, { n: 6, capB: null }); }
                 for (const x of [0.45, 0, -0.45]) hx(x, fy(x), s * 0.81, 0.012, STL); }
               for (const z of [0.752, 0.768]) rods([[0.94, fy(0.94) - 0.005, z], [0.05, fy(0.05) - 0.005, z], [-1.03, fy(-1) - 0.005, z]], 0.006, z > 0.76 ? RUB : AL2);
               // the leads: orange from the pack's ends up to the two motors; the hoses beside them
-              rods([[B1 + 0.05, 0.302, -0.1], [F0 + 0.03, 0.33, -0.12], [XF - 0.08, 0.36, -0.2]], 0.011, HV, 4); rods([[B1 + 0.05, 0.302, -0.06], [F0 + 0.03, 0.33, -0.08], [XF - 0.08, 0.36, -0.14]], 0.011, HV, 4);
-              rods([[B0 - 0.05, 0.302, -0.1], [R1 - 0.03, 0.33, -0.12], [XR + 0.09, 0.36, -0.26]], 0.013, HV, 4); rods([[B0 - 0.05, 0.302, -0.05], [R1 - 0.03, 0.33, -0.07], [XR + 0.09, 0.36, -0.1]], 0.013, HV, 4);
-              rods([[F0 + 0.02, 0.34, 0.34], [XF - 0.1, 0.35, 0.32], [XF + 0.24, 0.35, 0.33], [F1 - 0.01, 0.34, 0.3]], 0.012, RUB, 4); rods([[R1 - 0.02, 0.35, 0.36], [XR + 0.06, 0.36, 0.33]], 0.012, RUB, 4);
+              rods([[B1 + 0.05, 0.302, -0.1], [F0 + 0.03, 0.33, -0.12], [XF - 0.08, 0.36, -0.2]], 0.011, HV); rods([[B1 + 0.05, 0.302, -0.06], [F0 + 0.03, 0.33, -0.08], [XF - 0.08, 0.36, -0.14]], 0.011, HV);
+              rods([[B0 - 0.05, 0.302, -0.1], [R1 - 0.03, 0.33, -0.12], [XR + 0.09, 0.36, -0.26]], 0.013, HV); rods([[B0 - 0.05, 0.302, -0.05], [R1 - 0.03, 0.33, -0.07], [XR + 0.09, 0.36, -0.1]], 0.013, HV);
+              rods([[F0 + 0.02, 0.34, 0.34], [XF - 0.1, 0.35, 0.32], [XF + 0.24, 0.35, 0.33], [F1 - 0.01, 0.34, 0.3]], 0.012, RUB); rods([[R1 - 0.02, 0.35, 0.36], [XR + 0.06, 0.36, 0.33]], 0.012, RUB);
               // the motors' ribs, the gears' flanges and drain plugs
-              for (const z of [-0.26, -0.12, 0.02]) belly(XF + 0.04, 0.43, 0.132, z - 0.006, z + 0.006, RY, AL2);
-              for (const z of [-0.28, -0.06, 0.04]) belly(XR - 0.06, 0.44, 0.1545, z - 0.006, z + 0.006, RY, AL2);
+              for (const z of [-0.26, 0.02]) belly(XF + 0.04, 0.43, 0.132, z - 0.006, z + 0.006, RY, AL2);
+              for (const z of [-0.28, 0.04]) belly(XR - 0.06, 0.44, 0.1545, z - 0.006, z + 0.006, RY, AL2);
               for (const [x, y, z] of [[XF + 0.03, 0.294, 0.18], [XR - 0.04, 0.29, 0.21]]) { o6(x, y, z, 0.016, STL, 0.004); for (const dx of [-0.13, 0.13]) for (const dz of [-0.06, 0.06]) hx(x + dx * 0.9, y, z + dz, 0.009, STL); }
               // the steering rack behind the front axle, its boots and rods; the anti-roll bars with their clamps and links; the toe links behind
               tube([XF - 0.2, 0.352, -0.34], [XF - 0.2, 0.352, 0.34], 0.024, AL2, 6); tub(XF - 0.235, XF - 0.165, -0.2, 0.05, 0.322, 0.35, 0.004, AL);
               for (const [xb, y, l] of [[XF + 0.235, 0.315, XF + 0.05], [XR + 0.225, 0.315, XR + 0.05]]) { rod([xb, y, -0.52], [xb, y, 0.52], 0.012, RUB, 5);
                 for (const s of [-1, 1]) { rod([xb, y, s * 0.52], [l, y + 0.012, s * 0.61], 0.011, RUB, 4); at(xb - 0.024, xb + 0.024, 0.3015, 0.3015, s * 0.36 - 0.018, s * 0.36 + 0.018, AL); } }
               for (const s of [-1, 1]) {
-                tube([XF - 0.2, 0.352, s * 0.34], [XF - 0.2, 0.35, s * 0.47], 0.032, RUB, 6, 0.014); rod([XF - 0.2, 0.35, s * 0.47], [XF - 0.14, 0.34, s * HZ], 0.01, STL, 4);
+                tube([XF - 0.2, 0.352, s * 0.34], [XF - 0.2, 0.35, s * 0.47], 0.032, RUB, 5, 0.014); rod([XF - 0.2, 0.35, s * 0.47], [XF - 0.14, 0.34, s * HZ], 0.01, STL, 4);
                 rod([XR - 0.25, 0.34, s * 0.4], [XR - 0.15, 0.335, s * HZ], 0.011, AL2, 4);
                 for (const [x, y, z] of [[XF, 0.37, s > 0 ? 0.266 : -0.341], [XR, 0.38, s > 0 ? 0.301 : -0.361]]) {
-                  tube([x, y, z], [x, y - 0.004, z + s * 0.09], 0.054, RUB, 6, 0.031); tube([x, 0.352, s * (HZ - 0.09)], [x, 0.35, s * (HZ - 0.02)], 0.03, RUB, 6, 0.048);   // the shafts' boots
+                  tube([x, y, z], [x, y - 0.004, z + s * 0.09], 0.054, RUB, 5, 0.031); tube([x, 0.352, s * (HZ - 0.09)], [x, 0.35, s * (HZ - 0.02)], 0.03, RUB, 5, 0.048);   // the shafts' boots
                   tub(x - 0.06, x + 0.06, s * (HZ - 0.01), 0.012, 0.297, 0.375, 0.002, AL2); o6(x, 0.297, s * (HZ - 0.01), 0.012, STL, 0.006);   // the uprights, their ball joints
-                  for (const d of [-1, 1]) { tube([x + d * 0.27, 0.318, s * 0.405], [x + d * 0.27, 0.318, s * 0.455], 0.024, RUB, 5); hx(x + d * 0.24, 0.31, s * 0.43, 0.011, AL); }   // the arms' bushes, the subframe's bolts
+                  for (const d of [-1, 1]) { tube([x + d * 0.27, 0.318, s * 0.405], [x + d * 0.27, 0.318, s * 0.455], 0.024, RUB, 4); hx(x + d * 0.24, 0.31, s * 0.43, 0.011, AL); }   // the arms' bushes, the subframe's bolts
                   rods([[x - 0.3, 0.325, s * 0.5], [x - 0.12, 0.345, s * 0.6], [x - 0.07, 0.35, s * HZ]], 0.005, RUB, 3); }   // the brake hoses
                 // the trays' fasteners and slots, the pan's ribs to the diffuser
                 for (const [x, z] of [[1.95, 0.74], [2.2, 0.74], [1.87, 0.3], [2.2, 0.3], [-2.1, 0.74], [-2.28, 0.74], [-1.92, 0.35], [-2.28, 0.35]]) hx(x, py(x), s * z, 0.011, AL);
