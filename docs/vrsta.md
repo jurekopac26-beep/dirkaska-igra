@@ -76,6 +76,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Izoard, Francija: dodelava z dnem dirke (`js/world-izoard-dan.js`) | partyslo | `dodelava/izoard` | #1248 | v delu 18. 12.: spojen `main`, proračun telefona. Živa pot je #1248 (#1323 ima starejši Izoard). |
 | Notranjost LEVA S (`levs`) na ravni KOLIBRIJA: sedeži, volan, armatura s števci, pedala, prestavna ročica, obloge, tla; samo notranji blok v `js/cars/levs.js`; nato poškodbe v garaži po #1868 | biketraveler | `notranjost/levs` | #1908 | 22. 12.: notranjost narejena, Ready; poškodbe v garaži čakajo #1868 |
 | Motorni prostor LEVA S (`levs`) na ravni KOLIBRIJA: prečni štirivaljnik s kolektorjema, menjalnik, hladilnik s cevema, akumulator, filter, posode, kabli; samo notranji blok v `js/cars/levs.js` | biketraveler | `masina/levs` | #1968 | osnutek 22. 12.: narejeno (notranji blok 1696 od 1750, Visoki 2058 od 2100; lupina 1410 / 1444 nespremenjena); na `main` po #1908 (ista datoteka) |
+| Podvozje LEVA S (`levs`) za pogled od spodaj v garaži (samo `js/cars/levs.js`; po #1968) | biketraveler | `podvozje/levs` | #1997 | osnutek 22. 12.: narejeno (lupina 1410 → 1478 od 1480, Visoki 1444 → 2182 od 2400; notranji blok nespremenjen); na `main` po #1968 (ista datoteka) |
 
 ## Različica 1.0 (odločitev uporabnika 7. 11. 2026)
 - Nova mapa, misije in vse zraven: **različica 2.0**, pred izidom gumb NEUPORABNO (9. 11.).

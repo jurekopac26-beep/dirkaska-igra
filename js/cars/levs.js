@@ -455,7 +455,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; fc([a[i], a[j], b[j], b[i]], col, [(a[i][0] + a[j][0]) / 2 - (x0 + x1) / 2, 0, (a[i][2] + a[j][2]) / 2 - zc]); } };
           const fy = (x) => 0.235 + (0.78 - x) * 0.01 / 1.735;   // (the cabin's pan: rising a little to the rear, as the sills)
           K.part('body', () => {
-            pan(1.52, 0.235, 0.72, 1.84, 0.15, 0.5); pan(0.78, 0.235, WZ, 1.52, 0.235, WZ);   // under the nose to the bumper's foot; the bay's, between the wheel houses
+            pan(1.52, 0.235, 0.6, 1.84, 0.15, 0.3); pan(0.78, 0.235, WZ, 1.52, 0.235, WZ);   // under the nose to the bumper's foot; the bay's, between the wheel houses
             for (const sd of [-1, 1]) { fc([[0.78, 0.235, sd * 0.11], [-0.955, 0.245, sd * 0.11], [-0.955, 0.245, sd * SW], [0.78, 0.235, sd * SW]], PAN);   // the cabin's, either side of the tunnel
               fc([[0.78, 0.235, sd * 0.11], [-0.955, 0.245, sd * 0.11], [-0.955, 0.33, 0], [0.78, 0.32, 0]], PAN2); }   // the tunnel
             pan(-1.08, 0.33, WZ, -0.955, 0.245, WZ);   // rising over the rear axle; between the wheel houses; under the tail (Visoki: out to the bumper's corners)
