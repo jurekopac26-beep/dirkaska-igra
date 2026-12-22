@@ -109,7 +109,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     look: {
       // its cabin (the dashboard with its screen and dials, the wheel, the seats, the doors' cards): the inner block over a car's 800 / the
       // Visoki 1200; drawn only once a door opens, a pane breaks or a part is off. The outer as js/avti-realizem.js gives a car without a budget of its own
-      budget: { outer: 1480, inner: 1900 }, budgetHi: { inner: 2250 },   // (the inner: the cabin and the bay with the drive unit)
+      budget: { outer: 1480, inner: 1900 }, budgetHi: { inner: 2250 },   // (the inner: the cabin and the bay with the drive unit; the outer: the underside with it, see the end of build)
       body: { len: 3.95, wid: 1.78, roofY: 1.5,
         //       x       w      yb    ybelt  wt    yt    cr    kind  tuck
         secs: [[-1.97, 0.74, 0.3, 0.86, 0.68, 0.93, 0.03, 'b', 0.12],    // the tail: the tailgate's lower panel (the bumper under it), round in plan
@@ -353,6 +353,73 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         { const A = [1.05, 1.02, 0], E = [0.8, 0.965, 0], o = { part: 'body', noCrush: true };
           for (const sd of [1, -1]) { const B = [1.05, 1.02, sd * 0.3], C = [1.04, 0.97, sd * 0.8], D = [0.8, 0.965, sd * 0.8], f = (p) => K.face(sd > 0 ? p : p.slice().reverse(), K.lining, o);
             f([E, D, C]); f([E, C, B]); f([E, B, A]); } }
+        // ---- the underside, for the garage's view from below (the lift): no paint on it, never dented (sub-range 'dno' of the body). An
+        //      electric with its motor and its drive in front: no tank, no exhaust, no shaft under the cabin. From the nose: the tray under
+        //      the bumper and the drive unit (its case's foot through it), a bay each side of it open up to the wheel house (the half shaft
+        //      and the lower arm in it), the cross-member behind, the cabin's flat pan with the battery's case under it from sill to sill,
+        //      the rear axle's bays with the twist beam across under the pan and its trailing arms, the tray under the boot and the bumper.
+        //      Visoki: the case's ribs, frame and bolts, the high-voltage cables forward to the inverter and back to the charge port, the
+        //      coolant hoses, the brake lines and the hand brake's cables, the arms' rear legs, the track rods, the shafts' boots, the
+        //      beam's spring pans, the trays' slots and screws, the jacking points ----
+        { const PAN = [0.075, 0.075, 0.08], PAN2 = [0.1, 0.1, 0.108], TRAY = [0.13, 0.13, 0.14], STL = [0.2, 0.2, 0.215], ALU = [0.46, 0.47, 0.49], ALU2 = [0.36, 0.37, 0.39], BAT = [0.3, 0.31, 0.33], BAT2 = [0.25, 0.26, 0.28], RUB = [0.05, 0.05, 0.055], CU = [0.46, 0.33, 0.2];
+          const Z0 = 0.36, WZ = 0.625, YC = 0.37, hi = K.hi;   // (Z0: the middle trays' edge; WZ: the wheel houses' inner walls; YC: the bays' ceiling)
+          const fc = (pts, col, out) => { const [a, b, c] = pts, u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+            const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+            K.face(n[0] * out[0] + n[1] * out[1] + n[2] * out[2] < 0 ? pts.slice().reverse() : pts, col); };
+          const pan = (x0, y0, x1, y1, w, col) => fc([[x0, y0, -w], [x1, y1, -w], [x1, y1, w], [x0, y0, w]], col || PAN, [0, -1, 0]);   // (a strip of the floor from x0 to x1, half width w, seen from below)
+          // (an open-topped trough hanging under the floor: its foot x0 .. x1, half width w round zc, at y0; its four walls flare by e up to y1)
+          const tub = (x0, x1, zc, w, y0, y1, e, col, colB) => { const a = [[x0, y0, zc - w], [x1, y0, zc - w], [x1, y0, zc + w], [x0, y0, zc + w]], b = [[x0 - e, y1, zc - w - e], [x1 + e, y1, zc - w - e], [x1 + e, y1, zc + w + e], [x0 - e, y1, zc + w + e]];
+            fc(a, colB || col, [0, -1, 0]);
+            for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; fc([a[i], a[j], b[j], b[i]], col, [(a[i][0] + a[j][0]) / 2 - (x0 + x1) / 2, 0, (a[i][2] + a[j][2]) / 2 - zc]); } };
+          // (an axle's bays: the middle tray x0 .. x1 at y (the garage's bars stand on it: mounts.stabilizatorji.floor), each side of it the
+          // floor up at YC out to the wheel house, a wall down to the tray and one at each end down to the pans ya, yb next to it)
+          const bays = (x0, x1, y, ya, yb) => { for (const sd of [-1, 1]) {
+            fc([[x0, YC, sd * Z0], [x1, YC, sd * Z0], [x1, YC, sd * WZ], [x0, YC, sd * WZ]], PAN2, [0, -1, 0]);
+            fc([[x0, y, sd * Z0], [x1, y, sd * Z0], [x1, YC, sd * Z0], [x0, YC, sd * Z0]], PAN, [0, 0, sd]);
+            fc([[x0, ya, sd * Z0], [x0, ya, sd * WZ], [x0, YC, sd * WZ], [x0, YC, sd * Z0]], PAN, [1, 0, 0]);
+            fc([[x1, yb, sd * Z0], [x1, yb, sd * WZ], [x1, YC, sd * WZ], [x1, YC, sd * Z0]], PAN, [-1, 0, 0]); } };
+          K.part('body', () => {
+            pan(1.86, 0.256, 1.94, 0.286, 0.64, TRAY); pan(1.63, 0.224, 1.86, 0.256, 0.68, TRAY);   // the tray under the nose, to the bumper's foot
+            pan(1.2, 0.232, 1.63, 0.224, Z0, TRAY); pan(0.89, 0.232, 1.2, 0.232, Z0, TRAY);   // under the drive unit, between the front bays
+            bays(0.89, 1.63, 0.232, 0.214, 0.224);
+            fc([[0.89, 0.214, -Z0], [0.89, 0.214, Z0], [0.89, 0.232, Z0], [0.89, 0.232, -Z0]], PAN, [1, 0, 0]);
+            pan(-0.91, 0.214, 0.89, 0.214, 0.76);   // the cabin's flat pan, between the sills
+            fc([[-0.91, 0.214, -Z0], [-0.91, 0.214, Z0], [-0.91, 0.232, Z0], [-0.91, 0.232, -Z0]], PAN, [-1, 0, 0]);
+            pan(-1.65, 0.232, -0.91, 0.232, Z0); bays(-1.65, -0.91, 0.232, 0.232, 0.214);   // over the twist beam, between the rear bays
+            pan(-1.8, 0.246, -1.65, 0.232, 0.72, TRAY); pan(-1.92, 0.268, -1.8, 0.246, 0.68, TRAY);   // the tray under the boot and the bumper
+            tub(-0.78, 0.8, 0, 0.6, 0.166, 0.214, 0.022, BAT2, BAT);   // the battery's case under the cabin (the carpet's flat floor over it)
+            tub(1.24, 1.52, 0.02, 0.27, 0.196, 0.232, 0.02, ALU2, ALU);   // the drive unit's case through its tray
+            tub(0.98, 1.06, 0, 0.33, 0.19, 0.232, 0.01, STL);   // the cross-member behind it, the lower arms' feet on its ends
+            for (const sd of [-1, 1]) {
+              K.bar([1.26, 0.33, sd * Z0], [1.26, 0.31, sd * 0.62], 0.022, STL, { n: hi ? 6 : 3 });   // the half shafts, out of the unit to the hubs (the bay's own inside them)
+              K.bar([1.03, 0.218, sd * 0.34], [1.26, 0.215, sd * 0.62], 0.014, STL, { n: hi ? 4 : 3 });   // the front lower arms
+              K.bar([-0.86, 0.192, sd * 0.52], [-1.28, 0.3, sd * 0.6], 0.022, STL, { n: hi ? 4 : 3 }); }   // the twist beam's trailing arms, their feet under the pan's end
+            K.bar([-1.04, 0.2, -0.56], [-1.04, 0.2, 0.56], 0.028, STL, { n: hi ? 6 : 3 });   // the beam across
+            if (hi) {
+              for (const x of [-0.52, -0.26, 0, 0.26, 0.52]) tub(x - 0.012, x + 0.012, 0, 0.56, 0.16, 0.166, 0.006, BAT2);   // the case's pressed ribs
+              for (const sd of [-1, 1]) {
+                K.box(0.01, 0.166, sd * 0.64, 1.62, 0.04, 0.036, 0, ALU2, null, false);   // its frame's side rails, bolted to the sills
+                for (let i = 0; i < 6; i++) K.cyl([-0.7 + i * 0.284, 0.158, sd * 0.64], [-0.7 + i * 0.284, 0.166, sd * 0.64], 0.011, ALU, { n: 4, capB: null });
+                K.bar([0.8, 0.196, sd * 0.12], [0.98, 0.34, sd * 0.12], 0.022, OR, { n: 4 });   // the high-voltage cables, up to the inverter's (the bay's)
+                K.bar([0.8, 0.2, sd * 0.3], [1.5, 0.215, sd * 0.33], 0.012, RUB, { n: 3 });   // the case's coolant hoses, forward along the tray to the pump
+                K.bar([-0.86, 0.2, sd * 0.7], [0.86, 0.2, sd * 0.7], 0.005, CU, { n: 3 });   // the brake lines along the sills, to the wheels
+                K.bar([0.86, 0.2, sd * 0.7], [1.2, 0.33, sd * 0.6], 0.005, CU, { n: 3 }); K.bar([-0.86, 0.2, sd * 0.7], [-1.2, 0.31, sd * 0.6], 0.005, CU, { n: 3 });
+                K.bar([-0.8, 0.2, sd * 0.66], [-1.24, 0.33, sd * 0.61], 0.006, RUB, { n: 3 });   // the hand brake's cables
+                K.bar([1.03, 0.212, sd * 0.2], [1.03, 0.218, sd * 0.34], 0.012, STL, { n: 3 });
+                K.bar([0.94, 0.222, sd * 0.4], [1.26, 0.215, sd * 0.62], 0.012, STL, { n: 4 });   // the arms' rear legs
+                K.bar([1.42, 0.26, sd * Z0], [1.36, 0.275, sd * 0.62], 0.008, STL, { n: 3 });   // the track rods
+                K.cyl([1.26, 0.329, sd * 0.38], [1.26, 0.323, sd * 0.45], 0.048, RUB, { n: 6, capA: null, capB: null, r2: 0.03 });   // the shafts' boots
+                K.cyl([1.26, 0.316, sd * 0.53], [1.26, 0.311, sd * 0.6], 0.03, RUB, { n: 6, capA: null, capB: null, r2: 0.048 });
+                K.cyl([-1.2, 0.262, sd * 0.5], [-1.2, 0.29, sd * 0.5], 0.062, STL, { n: 8, capB: null, r2: 0.075 });   // the springs' pans on the beam's arms
+                for (const x of [-0.8, 0.78]) K.box(x, 0.196, sd * 0.745, 0.09, 0.018, 0.024, 0, STL, null, false);   // the jacking points under the sills
+                for (const x of [1.3, 1.44, 1.58]) K.box(x, 0.2265, sd * 0.31, 0.012, 0.003, 0.012, 0, ALU, null, false);   // the trays' screws
+                for (const x of [-1.86, -1.7]) K.box(x, 0.236, sd * 0.6, 0.012, 0.003, 0.012, 0, ALU, null, false); }
+              K.bar([-0.78, 0.196, 0.42], [-1.0, 0.25, 0.48], 0.018, OR, { n: 4 }); K.bar([-1.0, 0.25, 0.48], [-1.5, 0.36, 0.6], 0.018, OR, { n: 4 });   // the charge port's cable (the right rear quarter)
+              for (const z of [-0.4, -0.2, 0, 0.2, 0.4]) fc([[1.68, 0.2285, z - 0.035], [1.8, 0.2455, z - 0.035], [1.8, 0.2455, z + 0.035], [1.68, 0.2285, z + 0.035]], PAN, [0, -1, 0]);   // the nose tray's cooling slots
+              for (const z of [-0.36, -0.12, 0.12, 0.36]) fc([[-1.84, 0.2515, z - 0.012], [-1.7, 0.2345, z - 0.012], [-1.7, 0.2345, z + 0.012], [-1.84, 0.2515, z + 0.012]], STL, [0, -1, 0]);   // the rear tray's ribs
+              K.box(0.01, 0.158, 0, 0.1, 0.008, 0.16, 0, ALU, null, false);   // the case's service plate
+            }
+          }, { sub: 'dno', noCrush: true }); }
       },
     },
   });
