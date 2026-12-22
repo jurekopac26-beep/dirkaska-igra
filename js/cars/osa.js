@@ -201,9 +201,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
                 // the brake lines across to the wheels, their hoses
                 bar([0.8, 0.352, -0.14], [0.8, 0.352, sd * 0.5], 0.005, CU, 3); bar([0.8, 0.352, sd * 0.5], [1.1, 0.3, sd * AX], 0.007, RUB, 3);
                 bar([-0.98, 0.352, -0.14], [-0.98, 0.352, sd * 0.5], 0.005, CU, 3); bar([-0.98, 0.352, sd * 0.5], [-1.33, 0.31, sd * AX], 0.007, RUB, 3);
-                // the tank's straps, the jacking points under the sills, the floor's pressed ribs
+                // the tank's straps, the floor's pressed ribs
                 for (const x of [-0.84, -0.64]) pan(x - 0.014, 0.243, x + 0.014, 0.243, sd * 0.38 - 0.21, sd * 0.38 + 0.21, STL);
-                for (const x of [-0.3, 0.6]) K.box(x, 0.25, sd * 0.76, 0.1, 0.015, 0.03, 0, STL, null, false);
                 for (const z of [0.3, 0.52]) tub(-0.4, 0.66, sd * z, 0.018, 0.256, FY, 0.012, PAN2); }
               bar([0.74, 0.258, -0.14], [0.8, 0.352, -0.14], 0.005, CU, 3); bar([-0.5, 0.258, -0.14], [-0.52, 0.352, -0.14], 0.005, CU, 3); bar([-0.52, 0.352, -0.14], [-0.98, 0.352, -0.14], 0.005, CU, 3);   // (the line's risers to the raised floor)
               bar([-0.53, 0.3, 0.2], [-0.5, 0.258, 0.14], 0.006, TNK, 3); bar([-0.5, 0.258, 0.14], [0.74, 0.258, 0.14], 0.006, TNK, 3); bar([0.74, 0.258, 0.14], [1.15, 0.35, 0.34], 0.006, TNK, 3);   // the fuel line from the tank to the engine
@@ -223,10 +222,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
               // the differential's rear cover and its mount, the cross-members' side rails
               K.box(-1.52, 0.25, -0.03, 0.03, 0.13, 0.13, 0, ALU2, null, false);
               for (const sd of [-1, 1]) bar([-1.2, 0.3, sd * 0.46], [-1.57, 0.3, sd * 0.46], 0.02, STL, 4);
-              // the guard: its cooling slots, the oil drain's hatch, its bolts
+              // the guard: its cooling slots, the oil drain's hatch (no bolts: Visoki with the largest wing stays within the outer budget)
               for (const z of [-0.3, -0.18, 0.18, 0.3]) pan(1.62, 0.233, 1.8, 0.233, z - 0.02, z + 0.02, RUB);
               pan(1.4, 0.233, 1.5, 0.233, -0.02, 0.08, [0.2, 0.2, 0.21]);
-              for (const x of [1.33, 1.87]) for (const z of [-0.44, 0, 0.44]) K.box(x, 0.2315, z, 0.016, 0.004, 0.016, 0, SHD, null, false);
             }
           }, { sub: 'dno', noCrush: true }); }
         // ---- inside (the inner block: seen once a door opens, a pane breaks or a part is off): the cabin on the level of the Kolibri's

@@ -7,7 +7,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
-| osa: podvozje za pogled od spodaj v garaži (odločitev 22. 12.: vsak avto svoja seja); po #1964 | biketraveler | `podvozje/osa` | #1988 | osnutek 22. 12.: dno 4×4 kot ločen del `dno` zunanje lupine (1078 → 1360 od 1400, Visoki 2256 od 2400), ostalo enako; `deli-pregled osa` 14/14 |
+| osa: podvozje za pogled od spodaj v garaži (odločitev 22. 12.: vsak avto svoja seja); po #1964 | biketraveler | `podvozje/osa` | #1988 | osnutek 22. 12.: dno 4×4 kot ločen del `dno` zunanje lupine (1078 → 1360 od 1400, Visoki 2136 od 2400, z največjim krilom 2344), ostalo enako; `deli-pregled osa` 14/14 |
 | osa: motorni prostor na ravni KOLIBRIJA (odločitev 22. 12.: vsak avto svoj motor, vsak avto svoja seja); po #1911 | biketraveler | `masina/osa` | #1964 | osnutek 22. 12.: prečni turbo štirivaljnik z deli v notranjem bloku (1210 → 2068, meja 2100), zunanjost enaka; `deli-pregled osa` 14/14 |
 | Notranjost OSE R (`osa`) na ravni KOLIBRIJA: sedeži, volan, armatura s števci, pedala, prestavna ročica, obloge, tla; samo notranji blok v `js/cars/osa.js`. Nato poškodbe v garaži (po #1868) | biketraveler | `notranjost/osa` | #1911 | 22. 12.: notranjost narejena, PR Ready; poškodbe v garaži čakajo na #1868 |
 | Popravek rdečega `main`: kit.test.js (medved), odsevnika iz `avti-realizem.js` (#1618) v četrtinah | biketraveler | `popravek-main-kit-medved` | #1795 | Ready 21. 12.: odsevnika na `bumperR`, kit in povezani zeleni |
