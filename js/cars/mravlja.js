@@ -91,9 +91,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         // ---- the seat, the steering ----
         // the seat: a moulded glass-fibre tub (a thin shell: its lining seen from inside, the gel coat from outside): the pan from its front
         // lip, the back up to the shoulder blades, the sides wrapping the hips and the ribs. SP: [the middle line's x, y; the side's edge
-        // x, y; the flat's half width; the edge's half width] from the lip to the back's top
-        const SP = [[-0.06, 0.135, -0.06, 0.135, 0.15, 0.19], [-0.12, 0.118, -0.1, 0.21, 0.165, 0.207], [-0.3, 0.112, -0.2, 0.31, 0.165, 0.212],
-          [-0.365, 0.15, -0.27, 0.4, 0.165, 0.218], [-0.44, 0.38, -0.36, 0.5, 0.165, 0.225], [-0.53, 0.6, -0.5, 0.615, 0.14, 0.2]];
+        // x, y; the flat's half width; the edge's half width] from the lip to the back's top (the hips' pocket deep and wide enough for K.driver's pelvis box: x to -0.405, z to 0.17)
+        const SP = [[-0.06, 0.135, -0.06, 0.135, 0.15, 0.19], [-0.12, 0.118, -0.1, 0.21, 0.17, 0.207], [-0.33, 0.112, -0.2, 0.31, 0.177, 0.212],
+          [-0.418, 0.15, -0.27, 0.4, 0.177, 0.218], [-0.452, 0.38, -0.36, 0.5, 0.172, 0.225], [-0.53, 0.6, -0.5, 0.615, 0.14, 0.2]];
         const LINE = [0.2, 0.2, 0.22], wall = (i, s, t) => { const p = SP[i]; return [p[0] + (p[2] - p[0]) * t, p[1] + (p[3] - p[1]) * t, s * (p[4] + (p[5] - p[4]) * t)]; };
         const both = (q, cin, cout) => { K.face(q, cin); K.face(q.slice().reverse(), cout); };   // (q: counter-clockwise seen from inside the tub)
         K.part('body', () => {
