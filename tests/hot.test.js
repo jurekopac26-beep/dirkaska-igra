@@ -34,7 +34,7 @@ const ctxOf = (d, o) => Object.assign({ md: 'hot', on: false, tt: false, quali: 
   check('a flying start from the straight before the line (Track.qualiBack), no flying-start rolling grid', o.qualiBack === ctx.track.qualiBack() && o.qualiBack >= 120 && o.flying === 0, o.qualiBack + ' m');
   check(hot.K.laps + ' timed laps', o.laps === hot.K.laps && hot.K.laps >= 1);
   check('only the lap: no fuel, strategy, flags, rivals\' characters, slipstream, faults, radio', ['fuel', 'strat', 'flags', 'chars', 'slip', 'faults', 'radio'].every(k => o[k] === false));
-  for (const [what, x] of [['the race', { md: 'race' }], ['online', { on: true }], ['a championship round', { cr: 0 }], ['a mission', { mis: {} }], ['the driving school', { school: {} }], ['a challenge', { chal: {} }], ['qualifying', { quali: true }], ['a time trial', { tt: true }]])
+  for (const [what, x] of [['the race', { md: 'race' }], ['online', { on: true }], ['a championship round', { cr: 0 }], ['a career\'s depot race', { depo: true }], ['a mission', { mis: {} }], ['the driving school', { school: {} }], ['a challenge', { chal: {} }], ['qualifying', { quali: true }], ['a time trial', { tt: true }]])
     check('not in ' + what, hot.opts(ctxOf(d, x)) === null);
   const race = {}; hot.made(race, ctx); const r2 = {}; hot.made(r2, ctxOf(d, { md: 'race' }));
   check('made: the race is marked as Hot lap (its own record key, js/game.js recKey)', race.zbMode === 'hot' && r2.zbMode === undefined);

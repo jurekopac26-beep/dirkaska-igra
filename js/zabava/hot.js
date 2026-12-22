@@ -19,8 +19,8 @@
     // circuits only (a lap from the line to the line): a track with a race, not an open road or a time trial; not the test tracks or
     // those awaiting the user's choice (frozen, CLAUDE.md)
     modes: (d, L) => (L.indexOf('race') >= 0 && !d.open && !d.timeTrial && !d.test && !d.pending ? ['hot'] : []),
-    // (not a championship's round, a mission, the driving school, a challenge, online: those are races of their own whatever the mode)
-    mine: (ctx) => ctx.md === 'hot' && !ctx.on && !(ctx.cr >= 0) && !ctx.mis && !ctx.school && !ctx.chal && !ctx.nv && !ctx.tt && !ctx.quali && !ctx.track.open,
+    // (not a championship's round, a career's depot race, a mission, the driving school, a challenge, online: those are races of their own whatever the mode)
+    mine: (ctx) => ctx.md === 'hot' && !ctx.on && !(ctx.cr >= 0) && !ctx.depo && !ctx.mis && !ctx.school && !ctx.chal && !ctx.nv && !ctx.tt && !ctx.quali && !ctx.track.open,
     opts(ctx) {
       if (!this.mine(ctx)) return null;
       return { numAI: 0, numSet: undefined, playerGrid: 1, aiOrder: undefined, qualiBack: ctx.track.qualiBack(), laps: K.laps, flying: 0, traffic: false, police: false,
