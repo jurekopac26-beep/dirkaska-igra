@@ -7,7 +7,6 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
-| Garaža: poškodovan in umazan avto po dirki, enako kot na cilju, tudi brez kariere (koda iz zaprtih #1549 in #1556; odločitev uporabnika, #382 21. 12.) | biketraveler | `garaza/skoda-po-dirki` | #1868 | Ready 22. 12., skupni del »prenos škode«, prvi na `main`: garaža enaka cilju po pravem trku (tudi saje), `GarazaOsnova.stanje` za datoteke avtov. `garaza-skoda-brez` 13/13, `garaza-detajl` 37/37; brskalniške potrdi CI |
 | CI hitreje: poteki samo za Ready PR, »Meja telefona« po oznaki, Hitri krog s toliko deli, kot jih rabi (uporabnik 22. 12.) | jure.kopac26 | `popravek/ci-hitreje` | #1918 | Ready 22. 12.: samo `.github/workflows/`, povezani testi in actionlint zeleni |
 | Rdeč `main`: nestabilna testa `perf` (`gneca-spa`, 243 klicev ob meji 238) in `denar` (obvestilo izgine po 6 s); samo testa, `docs/nestabilni-testi.md`, 16 in 17 | partyslo | `popravek/gneca-spa-nestabilen` | #1835 | popravljeno 21. 12.: Spa v 8 od 8 zagonih 204 (največ 212); meja in golden ista |
 | Popravek rdečega `main`: kit.test.js (medved), odsevnika iz `avti-realizem.js` (#1618) v četrtinah | biketraveler | `popravek-main-kit-medved` | #1795 | Ready 21. 12.: odsevnika na `bumperR`, kit in povezani zeleni |
@@ -43,6 +42,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Atlas s pokali na stopnjah (O-28-2), do 15. 12. | biketraveler | `kariera/atlas-izvedba` | #1572 | P905 9. 12.: korak 1 (svet po #1554, pragovi 9/20/33/46, prvenstva 5/6/7) v pregledu. Odprto: križišče krog ali T (vprašanje na #1625). |
 | Los Caracoles, Čile: dodelava (zvok odmeva po kraju `caEcho`, svet, razlaga) | biketraveler | `dodelava/caracoles` | #1648 | v delu 18. 12.: spoj svežega `main`, popravki rdečih testov; prevzel od partyslo 11. 12. |
 | Chamarel, Mavricij: dan dirke (P992) | biketraveler | `dodelava/chamarel-dan-dirke` | #1714 | v delu 9. 12. |
+| Garaža: poškodovan in umazan avto po dirki, enako kot na cilju, tudi brez kariere (koda iz zaprtih #1549 in #1556; odločitev uporabnika, #382 21. 12.) | biketraveler | `garaza/skoda-po-dirki` | #1868 | Ready 22. 12., skupni del »prenos škode«, prvi na `main`: garaža enaka cilju po pravem trku (tudi saje), `GarazaOsnova.stanje` za datoteke avtov. `garaza-skoda-brez` 13/13, `garaza-detajl` 37/37; brskalniške potrdi CI |
 | Koror: dan dirke (UKAZ 15.55, `js/world-koror-dan.js`) | jure.kopac26 | `podaljsava/koror` | #1687 | v delu 9. 12. |
 | Dodelava Bathurst (P935): 6 zanimivosti OSM z vrsticami (16 skupaj); daljni razgled opuščen, ni viden iz kamere | biketraveler | `dodelava/bathurst-p935` | #1700 | v pregledu 9. 12. |
 | Bathurst: dan dirke (UKAZ 15.55), graditelj `js/world-bathurst-dan.js` v #1700 | jure.kopac26 | `dodelava/bathurst-p935` | #1700 | narejeno 9. 12. (59dfbaf), čaka kartico `bathurst-dan-dirke` in združitev #1700 |
