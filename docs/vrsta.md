@@ -7,7 +7,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
-| Garaža: animacije menjave za dele brez kode (relijske luči, strešna zajemalka, antena, vlečne kljuke, lovilci blata, žaluzije, streha, zatemnitev, sončni pas, črte) v novem modulu `js/garage-anim-deli.js` | biketraveler | `garaza/animacije-deli` | #1857 | koda 21. 12.: 10 delov v `js/garage-anim-deli.js`, povezani testi zeleni, »Ready for review«. Priklop v `js/garage3d.js` na 4 mestih (stik s #1766). |
+| Garaža: animacije menjave za dele brez kode (relijske luči, strešna zajemalka, antena, vlečne kljuke, lovilci blata, žaluzije, streha, zatemnitev, sončni pas, črte) v novem modulu `js/garage-anim-deli.js` | biketraveler | `garaza/animacije-deli` | #1857 | Ready 22. 12.: 10 delov, spojen svež `main`, luči po predstavi relijskih luči popravljene (pregled partyslo); čaka CI in Združevanje. Priklop v `js/garage3d.js` na 4 mestih (stik s #1766). |
 | CI hitreje: poteki samo za Ready PR, »Meja telefona« po oznaki, Hitri krog s toliko deli, kot jih rabi (uporabnik 22. 12.) | jure.kopac26 | `popravek/ci-hitreje` | #1918 | Ready 22. 12.: samo `.github/workflows/`, povezani testi in actionlint zeleni |
 | Rdeč `main`: nestabilna testa `perf` (`gneca-spa`, 243 klicev ob meji 238) in `denar` (obvestilo izgine po 6 s); samo testa, `docs/nestabilni-testi.md`, 16 in 17 | partyslo | `popravek/gneca-spa-nestabilen` | #1835 | popravljeno 21. 12.: Spa v 8 od 8 zagonih 204 (največ 212); meja in golden ista |
 | Popravek rdečega `main`: kit.test.js (medved), odsevnika iz `avti-realizem.js` (#1618) v četrtinah | biketraveler | `popravek-main-kit-medved` | #1795 | Ready 21. 12.: odsevnika na `bumperR`, kit in povezani zeleni |
