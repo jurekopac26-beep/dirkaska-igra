@@ -6554,9 +6554,29 @@ const Render = (function () {
   const rdPick = (a, u) => a[Math.min(a.length - 1, Math.floor(u * a.length))];
   function rdMaterial() {   // glossy paint for the traffic, the instance's colour where the vertices carry the code (see crewMaterial)
     const m = new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 60, specular: 0x3a3a3a });
-    m.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <color_vertex>', '#include <color_vertex>\n#ifdef USE_INSTANCING_COLOR\n  { vec3 c0 = color.rgb; vColor.rgb = c0;\n    if (c0.g < 0.002 && abs(c0.r - c0.b) < 0.002 && c0.r > 0.004) vColor.rgb = instanceColor.rgb * c0.r;\n  }\n#endif'); };
-    m.customProgramCacheKey = () => 'road-paint'; return m;
+    m.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <color_vertex>', '#include <color_vertex>\n#ifdef USE_INSTANCING_COLOR\n  { vec3 c0 = color.rgb; vColor.rgb = c0;\n    if (c0.g < 0.002 && abs(c0.r - c0.b) < 0.002 && c0.r > 0.004) vColor.rgb = instanceColor.rgb * c0.r;\n  }\n#endif')
+      .replace('#include <common>', 'attribute vec4 aCrush;\nattribute vec2 aDim;\n#include <common>')
+      .replace('#include <beginnormal_vertex>', RD_CRUSH_N).replace('#include <begin_vertex>', '#include <begin_vertex>\n  transformed += rdOff;'); };
+    m.customProgramCacheKey = () => 'road-paint-crush'; return m;
   }
+  // a vehicle of the traffic hit, on its shell (the instanced meshes; the Core's v.dz: front, rear, left, right): the struck end pushed in
+  // towards the middle and crumpled, a struck side stove in. aCrush: how deep each (the mesh's units; updateRoad's put), aDim: its half
+  // length and half width. x ahead, y up, z to the right. No call more: thirty crushed cost what thirty whole do. The shadow: the whole one's
+  const RD_CRUSH_N = ['vec3 rdOff = vec3(0.0);', 'float rdK = 0.0;', 'vec2 rdW = vec2(0.0);',
+    'if (aCrush.x + aCrush.y + aCrush.z + aCrush.w > 0.0) {',
+    '  float u = position.x / max(aDim.x, 0.001), w = position.z / max(aDim.y, 0.001);',
+    '  rdW = vec2(sin(position.y * 9.0 + w * 5.3 + u * 2.0), sin(u * 7.1 + position.y * 6.0 + w * 3.7));',
+    '  float f = smoothstep(0.2, 1.0, u), r = smoothstep(0.2, 1.0, -u), l = smoothstep(0.15, 1.0, -w), g = smoothstep(0.15, 1.0, w);',
+    '  rdOff.x = (r * aCrush.y - f * aCrush.x) * (1.0 + 0.3 * rdW.x);',
+    '  rdOff.z = (l * aCrush.z - g * aCrush.w) * (1.0 + 0.3 * rdW.y);',
+    '  float kx = (f * aCrush.x + r * aCrush.y) / max(aDim.x, 0.001), kz = (l * aCrush.z + g * aCrush.w) / max(aDim.y, 0.001);',
+    '  rdK = min(1.0, 3.0 * kx + 2.6 * kz);',
+    '  rdOff.y = rdK * rdW.y * 0.05 * smoothstep(0.25, 0.8, position.y) - min(0.12, 0.3 * rdK) * smoothstep(0.5, 1.4, position.y);',
+    '}', '#include <beginnormal_vertex>',
+    'objectNormal = normalize(objectNormal + rdK * vec3(rdW.x * 0.55, rdW.x * rdW.y * 0.35, rdW.y * 0.55));'].join('\n');
+  // (the traffic-only vehicles hit: of their full Cars the PM_VIEWS nearest the camera drawn whole as the race's cars (with twelve race
+  // cars and more: PM_VIEWS_G), the others, and every other kind, crushed on their shells; within PM_VIEW_D (m), one drawn kept PM_VIEW_H longer)
+  const PM_VIEWS = 4, PM_VIEWS_G = 3, PM_VIEW_D = 130, PM_VIEW_H = 15, RD_CRUSH = { x: 0.36, xm: 0.95, z: 0.4, zm: 0.42 };
   function rdMerge(geos) {   // non-indexed geometries (position, normal, colour) into one
     const gs = geos.map(g => g.index ? g.toNonIndexed() : g), n = gs.reduce((a, g) => a + g.attributes.position.count, 0), P = new Float32Array(n * 3), N = new Float32Array(n * 3), C = new Float32Array(n * 3);
     let o = 0; for (const g of gs) { P.set(g.attributes.position.array, o); N.set(g.attributes.normal.array, o); C.set(g.attributes.color.array, o); o += g.attributes.position.count * 3; }
@@ -6907,7 +6927,12 @@ const Render = (function () {
       road = null; }
     if (!race || !race.tf) return;
     const grp = new THREE.Group(), matP = rdMaterial(), mat = crewMaterial(false), matS = crewMaterial(true), matL = new THREE.MeshLambertMaterial({ vertexColors: true }), meshes = [];
-    const mk = (geo, n, mt, cast) => { const im = new THREE.InstancedMesh(geo, mt, n); im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); im.frustumCulled = false; im.castShadow = !!cast; im.receiveShadow = true;
+    const mk = (geo, n, mt, cast) => {
+      if (mt === matP) {   // (the paint's crush, rdMaterial: each mesh its own; a twin: the first's points with its own)
+        if (geo.attributes.aCrush) { const g = new THREE.BufferGeometry(); for (const k of ['position', 'normal', 'color']) g.setAttribute(k, geo.attributes[k]); if (geo.index) g.setIndex(geo.index); geo = g; }
+        const a = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4), b = new THREE.InstancedBufferAttribute(new Float32Array(n * 2).fill(1), 2);
+        a.setUsage(THREE.DynamicDrawUsage); b.setUsage(THREE.DynamicDrawUsage); geo.setAttribute('aCrush', a); geo.setAttribute('aDim', b); }
+      const im = new THREE.InstancedMesh(geo, mt, n); im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); im.frustumCulled = false; im.castShadow = !!cast; im.receiveShadow = true;
       for (let i = 0; i < n; i++) { im.setMatrixAt(i, _zero); im.setColorAt(i, _pc.setRGB(1, 1, 1)); } im.instanceColor.setUsage(THREE.DynamicDrawUsage); im.count = 0; grp.add(im); meshes.push(im); return im; };   // (the colours before the count goes to 0: three sizes them by it)
     // (the endless drive: in each mesh as many places as the window's pool has vehicles for it, never fewer than a race has; at x4 the
     // window can put more of a kind round the camera than a race's road, Tianmen up to 12 buses within 90 m and 13 beyond, and a vehicle
@@ -7066,10 +7091,20 @@ const Render = (function () {
     // rear fog lamp on the driver's side: the road's middle, the right with def.leftHand)
     const fgR = Math.max(curRace && curRace.opts && curRace.opts.mist ? 1 : 0, world && world.dyn.pkWx ? world.dyn.pkWx.mist || 0 : 0), fgTop = dawn && vfog ? vfog.top : -1e9, fgSd = T.def && T.def.leftHand ? 1 : -1;
     // the vehicles
-    const V = Q.V, KT = Q.KT, cnt = new Map(); let nv = 0, nyl = 0, nind = 0; const cg = new Map();
+    const V = Q.V, KT = Q.KT, cnt = new Map(); let nv = 0, nyl = 0, nind = 0, ncr = 0; const cg = new Map();
     const put = (im, v, col, roll, lift) => { const i = cnt.get(im) || 0; if (i >= im.instanceMatrix.count) return false; cnt.set(im, i + 1);
       const pitch = v.st === 0 ? Math.atan((T.grade ? T.grade[v.i] || 0 : 0) * v.dir) : 0, y = (world && world.groundH && v.st > 0 ? Math.max(v.y, world.groundH(v.x, v.z)) : v.y) + (lift || 0);
-      _re.set(roll || 0, -v.h, pitch, 'YZX'); _rq.setFromEuler(_re); _rv.set(v.x, y, v.z); _rm.compose(_rv, _rq, _rs); im.setMatrixAt(i, _rm); im.setColorAt(i, _pc.setHex(col)); return true; };
+      _re.set(roll || 0, -v.h, pitch, 'YZX'); _rq.setFromEuler(_re); _rv.set(v.x, y, v.z); _rm.compose(_rv, _rq, _rs); im.setMatrixAt(i, _rm); im.setColorAt(i, _pc.setHex(col));
+      const A = im.geometry.attributes.aCrush; if (A) { const D = v.dmg > 0 ? v.dz : null, hl = v.len / 2, hw = v.wid / 2, a = A.array, b = im.geometry.attributes.aDim.array, C = RD_CRUSH;   // (hit: crushed, rdMaterial)
+        const kx = D ? Math.min(C.x * hl, C.xm) / _rs.x : 0, kz = D ? Math.min(C.z * hw, C.zm) / _rs.z : 0;
+        a[i * 4] = D ? kx * Math.min(1, D[0]) : 0; a[i * 4 + 1] = D ? kx * Math.min(1, D[1]) : 0; a[i * 4 + 2] = D ? kz * Math.min(1, D[2]) : 0; a[i * 4 + 3] = D ? kz * Math.min(1, D[3]) : 0;
+        b[i * 2] = hl / _rs.x; b[i * 2 + 1] = hw / _rs.z; if (D) ncr++; }
+      return true; };
+    const up = (im) => { im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; const g = im.geometry.attributes; if (g.aCrush) { g.aCrush.needsUpdate = true; g.aDim.needsUpdate = true; } };
+    // (the traffic-only vehicles' full Cars drawn whole: the nearest)
+    const PV = Q.pmV, want = new Set(); { const L = [];
+      for (const v of tf.pmCars || []) { const c = v.car; if (!c || v.off || v.hid) continue; const d = Math.hypot(v.x - cx, v.z - cz) - (PV.has(c) ? PM_VIEW_H : 0); if (d < PM_VIEW_D) L.push([d, c]); }
+      L.sort((a, b) => a[0] - b[0]); for (let k = 0, n = Math.min(L.length, R.cars.length >= 12 ? PM_VIEWS_G : PM_VIEWS); k < n; k++) want.add(L[k][1]); }
     // (the endless drive: a vehicle outside the sun's shadow box, as the last shadow pass had it, in its mesh's twin without the shadow; the
     // margin: half its length, its shadow and a frame's way)
     const TW = Q.tw, FR = Q.far, sc = sun.shadow.camera, shOn = TW.size > 0 && renderer.shadowMap.enabled && sun.castShadow;
@@ -7080,7 +7115,7 @@ const Render = (function () {
     for (const v of tf.veh) {
       if (v.off || v.hid) continue; const dx = v.x - cx, dz = v.z - cz, d2 = dx * dx + dz * dz; if (d2 > far) continue;
       const K = v.kind, u = v.col, lay = v.st > 0 && K >= 3, fr = FR && d2 > RD_FAR * RD_FAR, ci = rdKt(u, KT.length), pq = v.pm && Q.PM.get(v.pm), kt = K === 0 && !pq ? KT[ci] : null;   // (fr: far away, the endless drive's stand-in; kt: a car's kit type)
-      if (pq && v.car) { nv++; continue; }   // (hit: its full view, below)
+      if (pq && v.car && want.has(v.car)) { nv++; continue; }   // (hit, among the nearest: its full view, below; the others crushed on their shells)
       if (kt && Q.hit.has(v)) { nv++; continue; }   // (knocked: a full car of its type, rdHits)
       const ok = pq ? pmPut(pq, v, d2) : K === 0 ? put(fr ? FR.car[kt ? kt.g : ci] : sw(V.car[ci], v), v, kt ? rdKitCol(kt, u) : rdPick(RD_CAR, (u * 13.7) % 1)) : K === 1 ? put(fr ? FR.van : sw(V.van, v), v, rdPick(RD_VAN, u)) :
         K === 2 ? (v.p === 5 ? put(fr ? FR.truck : sw(V.truck, v), v, rdPick(RD_TRUCK, u)) : v.p === 6 ? put(fr ? FR.box : sw(V.box, v), v, rdPick(RD_BOX, u)) : put(fr ? FR.bus : sw(V.bus, v), v, rdPick(RD_BUS, u))) :
@@ -7108,14 +7143,15 @@ const Render = (function () {
           for (const sd of [-1, 1]) for (let j = 0; j < 5; j++) { const [x, z] = at(-4.9 + j * 2.3, sd * (v.wid / 2 + 0.01)); glows.add(x, wy, z, 1.25, 1.0, 0.8, 0.48, wa); } }
         if (v.ind && v.st === 0) { nind++; if ((time + v.id * 0.137) % 0.7 < 0.38) { const sd = v.ind * v.dir, lw = K === 3 ? 0.14 : v.wid / 2 + 0.04; for (const e of [hl + 0.03, -hl - 0.03]) { const [x, z] = at(e, sd * lw); glows.add(x, hy + 0.06, z, 1.1, 1.0, 0.6, 0.0, 1.0); } } } }
     }
-    for (const q of Q.PM.values()) for (const im of [q.near, q.far]) { im.count = cnt.get(im) || 0; if (im.count) { im.instanceMatrix.needsUpdate = true; im.instanceColor.needsUpdate = true; } }
+    for (const q of Q.PM.values()) for (const im of [q.near, q.far]) { im.count = cnt.get(im) || 0; if (im.count) up(im); }
+    Q.n.crush = ncr;
     // a traffic-only vehicle hit: a full view of its Car (its dents, its parts off, its glass cracked, a wheel off: as the race's cars), gone with it
-    for (const c of tf.pmCars ? tf.pmCars.map(v => v.car) : []) if (c && !Q.pmV.has(c)) { const w = makeView(c); views.push(w); Q.pmV.set(c, w); }
-    for (const [c, w] of Q.pmV) if (!c.tfv || c.tfv.car !== c || c.tfv.off) { const k = views.indexOf(w); if (k >= 0) views.splice(k, 1); disposeView(w, debrisRes()); Q.pmV.delete(c); }
+    for (const c of want) if (!PV.has(c)) { const w = makeView(c); views.push(w); PV.set(c, w); }
+    for (const [c, w] of PV) if (!want.has(c) || !c.tfv || c.tfv.car !== c || c.tfv.off) { const k = views.indexOf(w); if (k >= 0) views.splice(k, 1); disposeView(w, debrisRes()); Q.pmV.delete(c); }
     rdHits(Q, R, cx, cz);
     for (const im of [...V.car, V.van, V.bus, V.truck, V.box, V.moto, V.bike]) { im.count = cnt.get(im) || 0; im.visible = im.count > 0; if (im.count) {   // (an empty mesh not drawn: no call for nothing)
-      im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; } }
-    for (const im of FR ? [...TW.values(), ...FR.car, FR.van, FR.bus, FR.truck, FR.box, FR.moto] : TW.values()) { im.count = cnt.get(im) || 0; im.visible = im.count > 0; if (im.count) { im.instanceMatrix.needsUpdate = true; im.instanceColor.needsUpdate = true; } }   // (the twins and the stand-ins: drawn only when used)
+      up(im); } }
+    for (const im of FR ? [...TW.values(), ...FR.car, FR.van, FR.bus, FR.truck, FR.box, FR.moto] : TW.values()) { im.count = cnt.get(im) || 0; im.visible = im.count > 0; if (im.count) up(im); }   // (the twins and the stand-ins: drawn only when used)
     // the people: the Core's (on foot; a rider thrown off), the riders on their bicycles and motorbikes, an officer by each parked patrol car
     const P = Q.P, NP = Q.NP; let np = 0, nd = 0, nl = 0, nb = 0, ndead = 0; const pg = new Map();
     const gy = (x, z, y) => world && world.groundH ? Math.max(y - 0.5, world.groundH(x, z)) : y;
@@ -7334,7 +7370,7 @@ const Render = (function () {
     return Math.abs(d) < (d > 0 ? T.br[i] : T.bl[i]) ? Math.max(y + 0.02, G ? G(x, z) : -1e9) : G ? Math.max(y - 0.5, G(x, z)) : y;
   }
   function atS2(T, s, d) { const f = clamp(s / T.ds, 0, T.N - 1.001), i = Math.floor(f), t = f - i, j = i + 1; return [T.px[i] + (T.px[j] - T.px[i]) * t + (T.nx[i] + (T.nx[j] - T.nx[i]) * t) * d, T.pz[i] + (T.pz[j] - T.pz[i]) * t + (T.nz[i] + (T.nz[j] - T.nz[i]) * t) * d]; }
-  function roadInfo() { return road ? { veh: road.n.veh, ped: road.n.ped, pol: road.pol.size, pm: [...road.PM.values()].reduce((o, q) => (o.near += q.near.count, o.tris = Math.max(o.tris, q.near.geometry.attributes.position.count / 3), o), { near: 0, far: road.pmFar ? road.pmFar.count : 0, tris: 0, views: road.pmV.size, old: road.V.car.reduce((n, m) => n + m.count, 0) }), spikes: road.S.count, lampOn: [...road.pol.values()].some(v => v.polLamps && v.polLamps.some(l => l.material === matPolOn)),
+  function roadInfo() { return road ? { veh: road.n.veh, ped: road.n.ped, pol: road.pol.size, pm: [...road.PM.values()].reduce((o, q) => (o.near += q.near.count, o.tris = Math.max(o.tris, q.near.geometry.attributes.position.count / 3), o), { near: 0, far: road.pmFar ? road.pmFar.count : 0, tris: 0, views: road.pmV.size, crush: road.n.crush || 0, old: road.V.car.reduce((n, m) => n + m.count, 0) }), spikes: road.S.count, lampOn: [...road.pol.values()].some(v => v.polLamps && v.polLamps.some(l => l.material === matPolOn)),
     heli: !!road.heli && road.heli.heli.visible, beam: !!road.heli && road.heli.cone.visible, vans: road.V.pvan.count, motos: road.V.pmoto.count, logs: road.LG.count, officers: road.n.off,
     bikes: road.V.bike.count, boxes: road.V.box.count, blood: road.BL.count, dead: road.n.dead, dogs: road.DG.count, leashes: road.LS.count / 2, groups: road.n.grp, cycGroups: road.n.cgrp, yielding: road.n.yld, indicators: road.n.ind,
     chk: road.ck ? { cop: road.n.cop, drv: road.n.drv, paddle: road.ck.PD.count, cones: road.ck.CN.count, board: road.ck.sign.visible, box: road.ck.box.visible ? +road.ck.box.material.opacity.toFixed(2) : 0 } : null,
@@ -7995,6 +8031,11 @@ const Render = (function () {
   // the core's piece d a mesh of its own (or none to draw, or not yet: a kit car's part not off on its view until its next frame)
   function syncPiece(d, byId) {
     const v = byId.get(d.car);
+    if (!v && d.car >= 500 && curRace.tf && curRace.tf.pmCars) {   // (a traffic-only vehicle's Car not drawn whole, updateRoad: its piece a plain panel in its paint, a wheel dark)
+      const o = curRace.tf.pmCars.find(q => q.car && q.car.id === d.car); if (!o) { d.mesh = true; return; }
+      const r = d.r || 0.3, g = d.wh ? new THREE.CylinderGeometry(r, r, 0.2, 10).rotateX(Math.PI / 2) : new THREE.BoxGeometry(r * 1.7, Math.max(0.04, Math.min(0.12, d.h || 0.06)), r * 0.9);
+      const m = new THREE.Mesh(g, new THREE.MeshPhongMaterial({ color: d.wh ? 0x1c1c1e : o.pc, shininess: d.wh ? 10 : 60, specular: 0x3a3a3a })); m.rotation.order = 'YXZ'; m.castShadow = true; m.receiveShadow = true;
+      scene.add(m); d.mesh = m; debrisMeshes.push(d); return; }
     if (v && v.kit) { const m = kitDebrisMesh(v, d); if (m === null) return; if (!m) { d.mesh = true; return; } scene.add(m); d.mesh = m; debrisMeshes.push(d); return; }
     const src = v && v.parts && v.parts[d.part];
     if (!src || src.userData.xGone) { d.mesh = true; return; }   // (xGone: a mirror Razbijanje · nov način already put on the road, xMirror)

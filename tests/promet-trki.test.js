@@ -1,0 +1,96 @@
+// Trki vozil v prometu (#1627, jedro): every vehicle of the traffic takes its damage (Traffic._dent), not only a few traffic-only cars.
+// The law: the knock's energy by the two weights and the speed the two close at (PM.amt), so a head-on knock (the two speeds added)
+// breaks more than one from behind (their difference), a bus or a truck takes little of a car and gives a lot, a motorbike and a bicycle
+// are broken at once. Where hit, there damaged (v.dz: front, rear, left, right). Both touches: the old one and Realistična's.
+//   node tests/promet-trki.test.js
+'use strict';
+const { loadCore } = require('./lib/core.js');
+const { seeded } = require('./lib/sim.js');
+
+const C = loadCore();
+let bad = 0, n = 0;
+const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
+const opts = (o) => Object.assign({ numAI: 1, playerGrid: 2, laps: 1, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 11, difficulty: 1, damage: 2, traffic: true }, o);
+const race = (id, o) => { Math.random = seeded(3); const r = new C.Race(new C.Track(C.TRACKS.find(d => d.id === id)), opts(o)); r.start(); return r; };
+const TRACK = ['cusco', 'caracoles', 'rastro', 'riohondo'].find(id => C.TRACKS.some(d => d.id === id));
+const KMH = 1 / 3.6, f2 = (x) => (+x || 0).toFixed(2), zmax = (v) => v.dz ? v.dz.indexOf(Math.max(...v.dz)) : -1;
+
+// the law itself
+{
+  const A = C.PM.amt, u = 50 * KMH;
+  check('the law: nothing under a touch, more with speed', A(3, 1300, 1300) === 0 && A(u, 1300, 1300) > 0 && A(2 * u, 1300, 1300) > 3 * A(u, 1300, 1300), `${f2(A(u, 1300, 1300))} at 50, ${f2(A(2 * u, 1300, 1300))} at 100 km/h`);
+  check('the law: by the two weights (a bus takes little of a car, a car a lot of a bus; a bicycle the most)',
+    A(u, 12500, 1300) < A(u, 2400, 1300) && A(u, 2400, 1300) < A(u, 1300, 1300) && A(u, 1300, 1300) < A(u, 1300, 12500) && A(u, 1300, 1300) < A(u, 290, 1300) && A(u, 290, 1300) < A(u, 90, 1300),
+    `bus ${f2(A(u, 12500, 1300))}, van ${f2(A(u, 2400, 1300))}, car ${f2(A(u, 1300, 1300))}, motorbike ${f2(A(u, 290, 1300))}, bicycle ${f2(A(u, 90, 1300))}; a car hit by a bus ${f2(A(u, 1300, 12500))}`);
+}
+
+// one knock of the player's car into a vehicle of the traffic, through the game's own touch (Traffic._hitVeh): where 'front' (head-on,
+// the car coming the other way), 'rear' (the car from behind), 'side' (into its left side); u: the car's speed, vv: the vehicle's (m/s)
+function knock(pick, where, u, vv, real) {
+  C.setTest(real ? { cv: 6 } : null);
+  const r = race(TRACK), tf = r.tf, P = r.player, v = tf.veh.find(pick);
+  if (!v) { C.setTest(null); return null; }
+  for (const o of tf.veh) if (o !== v) o.nc = 9;   // (the others out of the touch)
+  v.v = vv; tf._pose(v, 0);
+  const ch = Math.cos(v.h), sh = Math.sin(v.h), gap = 0.12;
+  let x, z, h;
+  if (where === 'front') { const d = (v.len + P.m.len) / 2 - gap; x = v.x + ch * d; z = v.z + sh * d; h = v.h + Math.PI; }
+  else if (where === 'rear') { const d = (v.len + P.m.len) / 2 - gap; x = v.x - ch * d; z = v.z - sh * d; h = v.h; }
+  else { const d = (v.wid + P.m.len) / 2 - gap; x = v.x - sh * d; z = v.z + ch * d; h = v.h - Math.PI / 2; }
+  P.place(x, z, h); P.vx = Math.cos(h) * u; P.vz = Math.sin(h) * u; P.w = 0;
+  const d0 = P.dmg || 0;
+  tf._hitVeh(P, v);
+  C.setTest(null);
+  return { v, tf, r, P, dmg: v.dmg || 0, zone: zmax(v), car: !!v.car, own: (P.dmg || 0) - d0 };
+}
+const isCar = (v) => v.kind === 0 && v.st === 0 && !v.off, kind = (k, p) => (v) => v.kind === k && (p == null || v.p === p) && v.st === 0 && !v.off;
+
+for (const real of [0, 1]) {
+  const tag = real ? 'Realistična' : 'the old touch', u = 50 * KMH, vv = 30 * KMH;
+  const F = knock(isCar, 'front', u, vv, real), R = knock(isCar, 'rear', u, vv, real), S = knock(isCar, 'side', u, 0, real), F0 = knock(isCar, 'front', u, 0, real);
+  check(`${tag}: head-on, the face broken`, F && F.dmg > 0 && F.zone === 0, F && `dmg ${f2(F.dmg)}, zones ${F.v.dz.map(f2).join(' ')}`);
+  check(`${tag}: from behind, the tail broken`, R && R.dmg > 0 && R.zone === 1, R && `dmg ${f2(R.dmg)}, zones ${R.v.dz.map(f2).join(' ')}`);
+  check(`${tag}: into its side, the side broken`, S && S.dmg > 0 && S.zone >= 2, S && `dmg ${f2(S.dmg)}, zones ${S.v.dz.map(f2).join(' ')}`);
+  check(`${tag}: head-on by the speed the two close at (50 + 30 against 50 - 30 km/h from behind, 50 + 0 standing)`, F && R && F0 && F.dmg > F0.dmg && F0.dmg > R.dmg && F.dmg > 2 * R.dmg, F && R && F0 && `head-on ${f2(F.dmg)}, standing ${f2(F0.dmg)}, from behind ${f2(R.dmg)}`);
+  const H = knock(isCar, 'front', 60 * KMH, 60 * KMH, real);
+  check(`${tag}: head-on at 60 + 60 km/h a wreck`, H && H.dmg >= C.PM.WRECK && H.v.wreck === 1 && H.v.st !== 0, H && `dmg ${f2(H.dmg)}, wreck ${H.v.wreck}, st ${H.v.st}`);
+  // by the weights: the same knock into a bus, a van, a motorbike
+  const B = knock(kind(2), 'front', u, 0, real), V = knock(kind(1), 'front', u, 0, real), M = knock(kind(3), 'front', u, 0, real);
+  const L = [['bus/truck', B], ['van', V], ['car', F0], ['motorbike', M]].filter(e => e[1]);
+  check(`${tag}: the same knock by the weights (the heavier, the less broken)`, L.length >= 3 && L.every((e, i) => i === 0 || e[1].dmg > L[i - 1][1].dmg) && L.every(e => e[1].dmg > 0 || e[0] === 'bus/truck'), L.map(e => `${e[0]} ${f2(e[1].dmg)}`).join(', '));
+  const Bk = knock(kind(4), 'front', u, 0, real);
+  if (Bk) check(`${tag}: a bicycle run over: broken and off its lane`, Bk.dmg > 0.5 && Bk.v.st !== 0, `dmg ${f2(Bk.dmg)}`);
+}
+
+// vehicle against vehicle (a loose one into another, Traffic._bump): both broken, by the other's weight
+{
+  const r = race(TRACK), tf = r.tf, L = tf.veh.filter(isCar), a = L[0], b = L[1];
+  if (a && b) {
+    for (const o of tf.veh) if (o !== a && o !== b) o.nc = 9;
+    b.v = 0; tf._pose(b, 0); tf._knock(a);
+    const ch = Math.cos(b.h), sh = Math.sin(b.h), d = (a.len + b.len) / 2 - 0.15;
+    a.x = b.x + ch * d; a.z = b.z + sh * d; a.h = b.h + Math.PI; a.vx = -ch * 16; a.vz = -sh * 16; a.w = 0;
+    tf._bump(a, b);
+    check('a loose vehicle into another head-on: both broken at the face', a.dmg > 0 && b.dmg > 0 && zmax(a) === 0 && zmax(b) === 0, `${f2(a.dmg)} and ${f2(b.dmg)}`);
+  } else check('a loose vehicle into another', false, 'no two cars');
+}
+
+// many at once: every vehicle of the traffic hit keeps its damage (more than the full Cars' count); given back to the traffic, whole again
+{
+  const r = race(TRACK), tf = r.tf, L = tf.veh.filter(v => !v.off && v.st === 0);
+  for (const v of L) tf._dent(v, 14, v.x + Math.cos(v.h) * v.len / 2, v.z + Math.sin(v.h) * v.len / 2, 1300);
+  const hit = L.filter(v => v.dmg > 0), kinds = new Set(hit.map(v => v.kind));
+  check('many at once: all of them broken, of every kind, the full Cars at most PM.FULL', hit.length > C.PM.FULL && hit.length >= L.filter(v => v.mass < 5000).length && kinds.size >= 3 && tf.pmCars.length <= C.PM.FULL, `${hit.length} of ${L.length} broken, kinds ${[...kinds].sort().join(',')}, full Cars ${tf.pmCars.length}`);
+  const v = hit.find(o => !o.car) || hit[0]; v.off = 1; tf._recycle(v);
+  check('given back to the traffic: whole again', !v.dmg && (!v.dz || v.dz.every(x => x === 0)) && !v.wreck);
+  // the race's own cars untouched by all of it
+  check('the race cars\' own damage untouched', r.cars.every(c => !(c.dmg > 0)));
+}
+
+// the same seed, the same damage
+{
+  const one = () => { const k = knock(isCar, 'front', 50 * KMH, 30 * KMH, 0); return JSON.stringify([k.dmg, k.v.dz, k.own]); };
+  check('the same knock, the same damage', one() === one());
+}
+console.log(`\n${n - bad}/${n} OK`);
+process.exit(bad ? 1 : 0);

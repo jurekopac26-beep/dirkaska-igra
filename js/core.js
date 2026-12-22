@@ -3966,7 +3966,7 @@ const Core = (function () {
   const MASK = { bumperF: 1, hood: 1, cover: 1, fenderL: 1, fenderR: 1, quarterL: 1, quarterR: 1, bumperR: 1, trunk: 1, tailgate: 1, spoiler: 1, wing: 1 }, MASK_DMG = 0.7;   // (applyDamage: the face and the tail stay on till 70 %; the renderer's damage table too, xTabHit; the rear quarters as the front wings, the user, 14. 12. 2026: of the side only a door comes off before that (and a mirror))
   // part `name` (its entry P) of the face or the tail held on (not lost, not hanging loose: the renderer asks too) till the car is 70 % gone;
   // a part that carries downforce on a car that has it (an aero car's wing or splitter): never held
-  const maskHeld = (c, name, P) => !!MASK[name] && !(c.dmg >= MASK_DMG) && !(c.aeroK0 != null && ((P && P.df != null) ? P.df : c.m.parts ? 0 : WING[name]) > 0);
+  const maskHeld = (c, name, P) => !!MASK[name] && !c.tfv && !(c.dmg >= MASK_DMG) && !(c.aeroK0 != null && ((P && P.df != null) ? P.df : c.m.parts ? 0 : WING[name]) > 0);
   // detachable parts: damage zone + threshold, mass (kg), collision radius, thickness, local position (fraction of half length/width), height
   const PARTS = {
     mirrorL: { z: 2, th: 0.35, m: 1, r: 0.2, h: 0.1, lx: 0.15, lz: -1.12, y: 0.95 },
@@ -5487,7 +5487,16 @@ const Core = (function () {
     { len: 16.5, wid: 2.55, mass: 32000, v0: [8.5, 11.5], lat: 1.5, acc: 0.45, dec: 2.0, lane: 0.53, dl: 0.55 },   // 5 a truck and its semi-trailer (Los Caracoles: def.traffic; a big vehicle as the bus, kind 2, on these figures)
     { len: 8.0, wid: 2.45, mass: 7500, v0: [11, 14.5], lat: 1.65, acc: 0.8, dec: 2.2, lane: 0.5, dl: 0.95 },   // 6 a box truck (7.5 t, no trailer: deliveries; kind 2 on these figures, no bus stops)
   ];
-  const PM_FULL = 4, PM_FAR = 120, PM_IMP = 3.5, PM_DMG = 0.016;   // (as a race car hit by the traffic: _hitVeh) the traffic-only vehicles' full Cars: at most, the distance one gives its place up past (m), a knock's least speed (m/s), its damage per m/s over it
+  // a vehicle of the traffic hit (Traffic._dent; the user, 22. 12. 2026: »ob trkih se razbijejo vsa vozila v prometu, posebej ob čelnih«): its
+  // damage by the crash's energy for each of its kilograms. imp: how fast the two close (m/s; both speeds count, two head-on at 50 km/h each
+  // close at 100); mo: the other's weight. u (m/s): the speed into a solid wall that would do the same to it, u^2 = imp^2 / 2 x mo / (ms + mo)
+  // (two of one weight: half the closing speed each; a bus struck by a car far less than the car, a motorbike or a bicycle nearly all of
+  // it); nothing under PM_U0 (the old least knock of 3.5 m/s between two of one weight), all of it (1) PM_UT over that: two cars closing at 50 km/h a
+  // third (the face stove in, the bumper, a lamp and the windscreen gone), at 70 a wreck, from 80 all of it. PM_FULL: the traffic-only vehicles' full Cars
+  // at most (their state: zones, corners, lamps, glass, parts; the renderer draws the nearest few whole, the rest crushed on their shells);
+  // PM_FAR: the distance one gives its place up past (m); PM_WRECK: a vehicle without a Car this much destroyed is a wreck that stays there
+  const PM_FULL = 12, PM_FAR = 120, PM_IMP = 3.5, PM_U0 = PM_IMP / 2, PM_UT = 11, PM_WRECK = 0.75;
+  const pmAmt = (imp, ms, mo) => clamp((imp * imp * 0.5 * mo / (ms + mo) - PM_U0 * PM_U0) / (PM_UT * PM_UT), 0, 1.6);
   const TF_PED = 75;   // kg: a person
   const TF_HIT_PEN = 5;   // s: the time penalty in the duel for running over someone on foot or on a bicycle
   const TF_VMAX = 19.4, TF_VTOWN = 13.9;   // m/s: the traffic's top speed, 70 km/h on the open road, 50 km/h in the villages
@@ -5878,27 +5887,36 @@ const Core = (function () {
     }
     _dead(v) { return !!(v.rider && (v.rider.st === 'dead' || v.rider.st === 'hit')); }   // (a bicycle whose rider lies dead by it: it lies there for good)
     // a vehicle knocked loose (st 1): out of its group; a moment without contacts when it was knocked out of a car's way (nc s)
-    // a traffic-only vehicle hit (imp: the speed of the contact, m/s; px, pz: where): from the first real knock a full Car of its model,
-    // damaged as a race car (applyDamage, dmgMode 2: its zones dented, its lamps, glass, panels, a wheel torn off), its pieces on the road
-    // (Race.spawnDebris). PM_FULL at most: a further one takes the place of the one farthest from the race cars (past PM_FAR), else it stays
-    // as it was (the renderer's instanced copy). A wheel off: a wreck, it stays where it is
-    _dent(v, imp, px, pz) {
-      if (!(imp > PM_IMP)) return;
+    // a vehicle hit (imp: how fast the two close, m/s; px, pz: where; mo: the other's weight, a car's without one): its damage by the crash's
+    // energy (pmAmt). Every vehicle keeps its own: v.dmg (0..1) and v.dz (front, rear, left, right, as a car's zones; the renderer crushes
+    // its shell by them); one of them PM_WRECK destroyed is a wreck: knocked off its lane, it stays where it stops. A traffic-only vehicle
+    // (v.pm) besides a full Car of its model from the first real knock, damaged as a race car (applyDamage, dmgMode 2: its zones dented, its
+    // lamps, glass, panels, a wheel torn off; its face and tail by their zones, not held till 70 %: maskHeld), its pieces on the road
+    // (Race.spawnDebris). PM_FULL at most: a further one takes the place of the one farthest from the race cars (past PM_FAR; that one
+    // keeps its v.dmg and v.dz), else it goes on without a Car. A wheel off: a wreck. None of the race's or the traffic's random numbers drawn
+    _dent(v, imp, px, pz, mo) {
+      const amt = pmAmt(imp, v.mass, mo || 1300); if (!(amt > 0)) return;
+      const ch = Math.cos(v.h), sh = Math.sin(v.h), dx = px - v.x, dz = pz - v.z, lx = dx * ch + dz * sh, lz = -dx * sh + dz * ch;
       let c = v.car;
-      if (!c) {
-        const L = this.pmCars;
+      if (!c && v.pm) {
+        const L = this.pmCars; let ok = true;
         if (L.length >= PM_FULL) {
           let far = -1, fd = PM_FAR * PM_FAR;
           for (let k = 0; k < L.length; k++) { const o = L[k]; let d = 1e12; for (const q of this.cl) d = Math.min(d, (q.x - o.x) * (q.x - o.x) + (q.z - o.z) * (q.z - o.z)); if (d > fd) { fd = d; far = k; } }
-          if (far < 0) return;
-          L[far].car = null; L.splice(far, 1);
+          if (far < 0) ok = false; else { L[far].car = null; L.splice(far, 1); }
         }
-        c = v.car = new Car(v.pm, { id: 500 + v.id, name: v.pm.name, color: v.pc, skill: 1, assist: CSK.aiAssist, phys: this.race.opts.phys });
-        c.dmgMode = 2; c.tfv = v; c.x = v.x; c.z = v.z; c.y = v.y; c.h = v.h; L.push(v); this._pmSync(v);
+        if (ok) {
+          c = v.car = new Car(v.pm, { id: 500 + v.id, name: v.pm.name, color: v.pc, skill: 1, assist: CSK.aiAssist, phys: this.race.opts.phys });
+          c.dmgMode = 2; c.tfv = v; c.x = v.x; c.z = v.z; c.y = v.y; c.h = v.h; L.push(v); this._pmSync(v);
+          if (v.dmg > 0) { c.dmg = Math.min(1, v.dmg); for (let k = 0; k < 4; k++) c.dz[k] = v.dz[k]; }   // (one that lost its Car, hit again: on from where it was)
+        }
       }
-      const ch = Math.cos(v.h), sh = Math.sin(v.h), dx = px - v.x, dz = pz - v.z;
-      applyDamage(c, (imp - PM_IMP) * PM_DMG * clamp(1300 / v.mass, 0.6, 1.6), dx * ch + dz * sh, -dx * sh + dz * ch);
-      if (WHEELS.some(n => c.lost[n])) { if (v.st === 0) this._knock(v); v.wreck = 1; }
+      const D = v.dz || (v.dz = [0, 0, 0, 0]);
+      if (c) { applyDamage(c, amt, lx, lz); v.dmg = c.dmg; for (let k = 0; k < 4; k++) D[k] = c.dz[k];
+        if (WHEELS.some(n => c.lost[n])) { if (v.st === 0) this._knock(v); v.wreck = 1; } }
+      else { const zone = Math.abs(lx) * v.wid >= Math.abs(lz) * v.len ? (lx >= 0 ? 0 : 1) : (lz < 0 ? 2 : 3);   // (as applyDamage's zones)
+        v.dmg = Math.min(1, (v.dmg || 0) + amt); D[zone] = Math.min(1, D[zone] + amt * 1.7); }
+      if (v.dmg >= PM_WRECK && !v.wreck) { if (v.st === 0) this._knock(v); v.wreck = 1; }
     }
     _pmSync(v) {   // its Car where the vehicle is (the last place as its previous one: the renderer draws it between the two); its pieces off onto the road
       const c = v.car; if (!c) return;
@@ -5920,7 +5938,7 @@ const Core = (function () {
       for (const o of g ? g.m : [v]) {
         if (o.rider) { const k = this.ped.indexOf(o.rider); if (k >= 0) this.ped.splice(k, 1); o.rider = null; }
         if (o.car) { const k = this.pmCars.indexOf(o); if (k >= 0) this.pmCars.splice(k, 1); o.car = null; }
-        o.off = false; o.st = 0; o.wreck = 0; o.s = s + o.dir * (n - 1 - (g ? g.m.indexOf(o) : 0)) * TF_PACE; o.d = o.dT = this._lane(o); o.v = Math.min(o.v0, this._vpAt(o)) * 0.7; o.w = 0; o.t = 0; o.wait = 0; o.pass = null; o.stopS = -1; o.stopT = 0; o.lean = 0;
+        o.off = false; o.st = 0; o.wreck = 0; o.dmg = 0; if (o.dz) o.dz.fill(0); o.s = s + o.dir * (n - 1 - (g ? g.m.indexOf(o) : 0)) * TF_PACE; o.d = o.dT = this._lane(o); o.v = Math.min(o.v0, this._vpAt(o)) * 0.7; o.w = 0; o.t = 0; o.wait = 0; o.pass = null; o.stopS = -1; o.stopT = 0; o.lean = 0;
         o.sv = 0; o.sdT = 0; o.yl = 0; o.ind = 0;
         this._pose(o, 0);
       }
@@ -5974,7 +5992,7 @@ const Core = (function () {
     _winPlace(v, s, l) {   // (as _recycle: on its lane, at its pace)
       if (v.rider) { const k = this.ped.indexOf(v.rider); if (k >= 0) this.ped.splice(k, 1); v.rider = null; }
       v.lane = l || 0; v.lcW = 0; v.lcTo = -1; v.sb = 0;
-      v.off = false; v.st = 0; v.wreck = 0; v.s = s; v.d = v.dT = this._lane(v); v.v = Math.min(v.v0, this._vpAt(v)) * 0.85; v.w = 0; v.t = 0; v.wait = 0; v.pass = null; v.stopS = -1; v.stopT = 0; v.lean = 0;
+      v.off = false; v.st = 0; v.wreck = 0; v.dmg = 0; if (v.dz) v.dz.fill(0); v.s = s; v.d = v.dT = this._lane(v); v.v = Math.min(v.v0, this._vpAt(v)) * 0.85; v.w = 0; v.t = 0; v.wait = 0; v.pass = null; v.stopS = -1; v.stopT = 0; v.lean = 0;
       v.sv = 0; v.sdT = 0; v.yl = 0; v.ind = 0; v.nc = 0; v.horn = 0; v.acc = 0; v.gap = 1e9; v.brake = false; v.enM = null; v.q.i = -1;
       this._pose(v, 0);
     }
@@ -5987,7 +6005,7 @@ const Core = (function () {
       const vrel = (a.vx - b.vx) * nx + (a.vz - b.vz) * nz; if (vrel >= 0) return;
       const J = -(this.race.pol ? 1.05 : 1.3) * vrel / tot;   // (the run from the police: no bounce, CRASH)
       a.vx += J * nx * ia; a.vz += J * nz * ia;
-      if (a.pm) this._dent(a, -vrel, hit[3], hit[4]); if (b.pm) this._dent(b, -vrel, hit[3], hit[4]);
+      this._dent(a, -vrel, hit[3], hit[4], b.mass); this._dent(b, -vrel, hit[3], hit[4], a.mass);
       if (b.st === 0 && J * ib > 1.2) { this._knock(b); b.vx += -J * nx * ib; b.vz += -J * nz * ib; b.w += (this.R() - 0.5) * 1.2; if (b.kind >= 3) this._throwRider(b, a.vx, a.vz); }
       else if (b.st === 1) { b.vx -= J * nx * ib; b.vz -= J * nz * ib; b.x -= nx * pen * ib / tot; b.z -= nz * pen * ib / tot; }
     }
@@ -6031,7 +6049,7 @@ const Core = (function () {
       if (v.st === 1) { v.vx -= J * bnx * ib; v.vz -= J * bnz * ib; v.w -= rnb * J / Ib; }
       else { const tx = this.T.tx[v.i], tz = this.T.tz[v.i]; v.v = Math.max(0, v.v - (J * bnx * ib * tx + J * bnz * ib * tz) * v.dir); }
       c.hitCar = Math.max(c.hitCar, imp); c.fxCar = Math.max(c.fxCar || 0, imp); c.contactX = bpx; c.contactZ = bpz;
-      if (v.pm) this._dent(v, imp, bpx, bpz);
+      this._dent(v, imp, bpx, bpz, ma);
       if (imp > 3.5 && v.kind < 4 && !c.net) { const dx = bpx - c.x, dz = bpz - c.z; knock(c, (imp - 3.5) * 0.016 * clamp(mb / 1300, 0.4, 1.8), dx * cha + dz * sha, -dx * sha + dz * cha); }
       if (imp > 3 && v.kind < 3) this._event('crash', c, bpx, bpz);
       v.horn = Math.max(v.horn, v.kind < 4 ? 1.5 : 0);
@@ -6086,6 +6104,7 @@ const Core = (function () {
       else if (v.st === 0) v.v = Math.max(0, v.v + dl * v.dir);
       const imp = vn;
       c.hitCar = Math.max(c.hitCar, imp); c.fxCar = Math.max(c.fxCar || 0, imp); c.contactX = px; c.contactZ = pz;
+      this._dent(v, imp, px, pz, ma);
       if (imp > 3.5 && v.kind < 4) { const dx = px - c.x, dz = pz - c.z, ch = Math.cos(c.h), sh = Math.sin(c.h); knock(c, (imp - 3.5) * 0.016 * clamp(mb / 1300, 0.4, 1.8), dx * ch + dz * sh, -dx * sh + dz * ch); }
       if (imp > 3 && v.kind < 3) this._event('crash', c, px, pz);
       v.horn = Math.max(v.horn, v.kind < 4 ? 1.5 : 0);
@@ -6124,7 +6143,7 @@ const Core = (function () {
         kTake(c, Px, Pz, rax, raz, ma, Ia, K, null, ka); }
       if (!c.air) c.csKc = clamp((c.csKc || 0) + (R() - 0.5) * 0.24, -CSK.tapMax, CSK.tapMax);
       knock(c, 0.02 + 0.001 * sp, Math.max(lx, c.m.len * 0.3), lz);
-      this._knock(v, 0.8); R(); v.w = wb; v.vx = bx; v.vz = bz;   // (the spin by the push alone, none when the touch does not close; the number drawn stays, so the traffic's count matches cv 1)
+      this._knock(v, 0.8); this._dent(v, vn, px, pz, ma); R(); v.w = wb; v.vx = bx; v.vz = bz;   // (the spin by the push alone, none when the touch does not close; the number drawn stays, so the traffic's count matches cv 1)
       this._throwRider(v, vx, vz, c, true);
       c.fxCar = Math.max(c.fxCar || 0, 2.5); c.contactX = px; c.contactZ = pz;
       return sp - Math.hypot(c.vx, c.vz);
@@ -6154,7 +6173,7 @@ const Core = (function () {
       if (v.st === 0 && (dvb > 0.6 || (v.kind >= 3 && dvb > 0.3))) { this._knock(v); v.w = 0; if (v.kind >= 3) this._throwRider(v, c.vx, c.vz, c); }
       c.vx += Px * ia; c.vz += Pz * ia; c.w += dwa;
       crashLoss(c, dva, dwa, Px, Pz, ma, bpx, bpz);
-      if (v.pm) this._dent(v, imp, bpx, bpz);
+      this._dent(v, imp, bpx, bpz, ma);
       if (v.st === 2 && dvb > 0.15) { v.st = 1; v.t = 0; }   // (a knocked one standing there: shoved, it slides again)
       if (v.st === 1) { v.vx -= Px * ib; v.vz -= Pz * ib; v.w -= (rnb * J + rtb * Jt) / Ib; if (dvb > 6 || imp > 9) v.wreck = 1; }
       else if (v.st === 0) { v.v = Math.max(0, v.v - (Px * ib * T.tx[v.i] + Pz * ib * T.tz[v.i]) * v.dir); }
@@ -6181,7 +6200,7 @@ const Core = (function () {
       const ch = Math.cos(c.h), sh = Math.sin(c.h), lx = (px - c.x) * ch + (pz - c.z) * sh, lz = -(px - c.x) * sh + (pz - c.z) * ch, sd = lz >= 0 ? 1 : -1, k = 1.2 + 0.07 * sp;
       if (!c.net) { c.vx *= f; c.vz *= f; } if (!c.air) { const kc = clamp((c.csKc || 0) + (R() - 0.5) * 0.24, -CSK.tapMax, CSK.tapMax); if (!c.net) c.csKc = kc; }   // (a friend's car online: its own phone slows it; the same draws as there)
       if (!c.net) knock(c, 0.02 + 0.001 * sp, Math.max(lx, c.m.len * 0.3), lz);
-      this._knock(v, 0.8); v.w = (R() - 0.5) * 9; v.vx = vx * 0.5 - sh * sd * k; v.vz = vz * 0.5 + ch * sd * k;
+      this._knock(v, 0.8); this._dent(v, sp, px, pz, c.m.mass); v.w = (R() - 0.5) * 9; v.vx = vx * 0.5 - sh * sd * k; v.vz = vz * 0.5 + ch * sd * k;
       this._throwRider(v, vx, vz, c, true);
       c.fxCar = Math.max(c.fxCar || 0, 2.5); c.contactX = px; c.contactZ = pz;
       return sp * (1 - f);
@@ -10040,7 +10059,7 @@ const Core = (function () {
     return q;
   }
 
-  return { ways, EN, Endless, setCrash, XR, setTest, TX, KV, KV_IDS, XROLL, crashCollide, CRASH, G, clamp, lerp, wrapPi, sstep, rng, LAUNCH, launchSev, PIT_LAUNCH, Track, BB, RUB, TCOLD, noteGrade, codrvSay, codrvCap, codrvRoad, CD_CAP, CD_EN, CD_MAX, CD_MAX2, TRACK_DEF, PIKES_DEF, TRACKS, MODELS, PROMET, PROMET_SKIPPED, PROMET_SETS, prometOf, prometKeys, prometAdd: registerPromet, ASSISTS, autoBrake, AB, Car, Race, wallCollide, carCollide, aiControl, stubDrive, stubPlace, DRIVER_NAMES, driverChar, UPG, upgMods, upgStats, applyDeli, dressOnly, lookWire, lookRead, CSK, CSP, CSASSIST, CSSURF, NVK, NVASSIST,
+  return { ways, EN, Endless, setCrash, XR, setTest, TX, PM: { FULL: PM_FULL, WRECK: PM_WRECK, amt: pmAmt }, KV, KV_IDS, XROLL, crashCollide, CRASH, G, clamp, lerp, wrapPi, sstep, rng, LAUNCH, launchSev, PIT_LAUNCH, Track, BB, RUB, TCOLD, noteGrade, codrvSay, codrvCap, codrvRoad, CD_CAP, CD_EN, CD_MAX, CD_MAX2, TRACK_DEF, PIKES_DEF, TRACKS, MODELS, PROMET, PROMET_SKIPPED, PROMET_SETS, prometOf, prometKeys, prometAdd: registerPromet, ASSISTS, autoBrake, AB, Car, Race, wallCollide, carCollide, aiControl, stubDrive, stubPlace, DRIVER_NAMES, driverChar, UPG, upgMods, upgStats, applyDeli, dressOnly, lookWire, lookRead, CSK, CSP, CSASSIST, CSSURF, NVK, NVASSIST,
     aiDriver, CHAMPS, CHAMP_PTS, PLAYER_KEY, champPoints, champTable, champKeys, tyreFor, TYRE_GRIP, TYRE_BRK, WET, WET_BRK, COLD, TYRE_CMP, cmpFor, STRAT, TYRE_WORN, TYRE_CLIFF, TYRE_BURST, TYRE_WMAX, tyreCliff, tyreCliff4, tyreWear4, tyreW4, TW4, RAIN_STOP, CAREER, careerPrize, careerCarK, careerUpgPrice,
     TEZA, DEFS, DEFS_SKIPPED, CATS, SND_KINDS, PARTS, PART_SETS, partsOf, SPARE, applyDamage, HITS, hitsOf, rawOf, knockK, AIF, careerWear, detachPart, DEB, KT, ktGrip, ktWear, wreckCar, maskHeld, aiModel, fieldSize, statsOf, ARC, heirOf, fuelTank, REPAIR, repairU, BAY, RED, LOD, quickArgs, HAPTIC, CREW_U, Haptic, PIT_V, stopDur, stopJobs, keepTyres, NEED_DMG, TLK, tlPlace, tlPose, voznjaFaze, voznjaIzSloga, voznjaOdmik,
     MAN, manRev, DRAG, PWR_MULT };

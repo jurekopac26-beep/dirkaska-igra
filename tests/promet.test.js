@@ -38,7 +38,7 @@ check('their length and width the model\'s', v0 && Math.abs(v0.len - v0.pm.len) 
 {
   const r = race('cusco'), tf = r.tf, v = pmOf(r)[0], mx = v.x + Math.cos(v.h) * v.len * 0.5, mz = v.z + Math.sin(v.h) * v.len * 0.5;
   tf._dent(v, 3, mx, mz);
-  check('a soft knock (under PM_IMP): nothing', !v.car);
+  check('a soft knock (under PM_IMP): nothing', !v.car && !v.dmg);
   tf._dent(v, 12, mx, mz);
   const c = v.car;
   check('a knock: a full Car of its model, damaged at the front', c && c.m === v.pm && c.dmg > 0 && (c.dz ? c.dz[0] > 0 : true), c ? `dmg ${c.dmg.toFixed(3)}` : '');
@@ -46,9 +46,10 @@ check('their length and width the model\'s', v0 && Math.abs(v0.len - v0.pm.len) 
   for (let k = 0; k < 60 && !v.wreck; k++) tf._dent(v, 30, v.x + Math.cos(v.h) * 1.2 - Math.sin(v.h) * 0.8, v.z + Math.sin(v.h) * 1.2 + Math.cos(v.h) * 0.8), tf._pmSync(v);
   check('hit hard again and again: a wheel off, a wreck', v.wreck === 1 && ['wheelFL', 'wheelFR', 'wheelRL', 'wheelRR'].some(w => c.lost[w]), `dmg ${c.dmg.toFixed(2)}`);
   check('its parts off on the road as pieces', !r.debris || r.debris.length > deb0, r.debris ? `${deb0} -> ${r.debris.length}` : 'no debris list');
-  const others = pmOf(r).filter(o => o !== v).slice(0, 6);
+  const others = pmOf(r).filter(o => o !== v);
   for (const o of others) tf._dent(o, 12, o.x, o.z);
-  check('at most PM_FULL full Cars at once', tf.pmCars.length <= 4 && tf.pmCars.every(o => o.car), `${tf.pmCars.length}`);
+  check('at most PM_FULL full Cars at once', tf.pmCars.length <= C.PM.FULL && tf.pmCars.length >= Math.min(C.PM.FULL, others.length) && tf.pmCars.every(o => o.car), `${tf.pmCars.length} of ${others.length + 1} hit`);
+  check('every one hit keeps its damage, with a full Car or without', others.every(o => o.dmg > 0), others.map(o => o.dmg.toFixed(2)).join(' '));
 }
 console.log(`\n${n - bad}/${n} OK`);
 process.exit(bad ? 1 : 0);
