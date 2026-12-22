@@ -90,6 +90,8 @@
     const mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; mesh.renderOrder = -49; mesh.matrixAutoUpdate = false; mesh.name = 'dolina'; mesh.visible = false;
     mesh.onBeforeRender = (r, sc) => { if (sc && sc.fog) U.uHz.value.copy(sc.fog.color); };
     out.root.add(mesh);
+    const ch = out.root.children, at = ch.findIndex(c => /^znamenitost:/.test(c.name));   // (before the landmark's model whichever came first: a world built in steps has its model before the first frame, js/world.js)
+    if (at >= 0 && at < ch.length - 1) { ch.pop(); ch.splice(at, 0, mesh); }
     const hz = (F && F.hz) || (land && land.hz) || [0.3, 0.5];
     return { mesh, P0, rim, cx: 1e9, cy: 0, cz: 0, cf: 0, hz };
   }
