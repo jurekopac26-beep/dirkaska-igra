@@ -24,6 +24,7 @@
      the loop's bridge over its own road (bend 90: Track.cross), the 999 steps up to the cave and the cave itself, a great arch through the
      wall of the mountain with the sky behind it, a cable car over the hairpins, the far mountains and the town down in the valley, the tour
      buses at both ends. Only place names: no operator, no tickets, no adverts, no names of events. */
+  let TMS = null;   // the footway along the cliff (def.stena, tmStena): its points every ~4 m and the deck's heights; tmH cuts its ledge into the slope
   let TMC = null;   // the cave and its steps (buildTianmen): tmH cuts the ground through the arch and levels it under the steps
   function tmH(x, z) {   // terrain height: Los Caracoles' (caH), the floor through the cave and down behind it, the slope of the steps
     let h = caH(x, z); const ddK = CAN.i >= 0 ? CAN.dd : 999;
@@ -34,12 +35,23 @@
       if (k > 0) { const P = API.VR, B = 28, t = (h + (P.n2(x * 0.7, z * 0.7) - 0.5) * 16) / B, f = t - Math.floor(t);
         h = Math.min(h + k * ((f < 0.78 ? f / 0.78 * 0.22 : 0.22 + (f - 0.78) / 0.22 * 0.78) - f + 0.28) * B, CAN.i >= 0 ? CAN.env : 1e9); }
     }
+    if (TMS && x > TMS.x0 && x < TMS.x1 && z > TMS.z0 && z < TMS.z1) {   // (the ledge: cut down to the deck, never filled up to it)
+      let b = 1e9, y = 0; for (const p of TMS.p) { const q = (p[0] - x) * (p[0] - x) + (p[1] - z) * (p[1] - z); if (q < b) { b = q; y = p[2]; } }
+      b = Math.sqrt(b); if (h > y - 0.6) h = lerp(h, y - 0.6, sstep(14, 7, b));
+    }
     const C = TMC; if (!C) return h;
     const dx = x - C.x, dz = z - C.z, a = dx * C.ux + dz * C.uz, l = Math.abs(dz * C.ux - dx * C.uz);
     if (a > -8 && l < C.w / 2 + 26) h = lerp(h, Math.min(h, C.y - 0.4 - Math.max(0, a - C.d) * 0.6), sstep(C.w / 2 + 26, C.w / 2 - 2, l) * sstep(-8, 4, a));
     const S = C.st, ex = x - S.x0, ez = z - S.z0, al = ex * S.ux + ez * S.uz, q = Math.abs(ez * S.ux - ex * S.uz);
     if (al > -10 && al < S.L + 10 && q < 16) h = lerp(h, S.y0 + (S.y1 - S.y0) * clamp(al / S.L, 0, 1) - 0.35, sstep(16, 5, q) * sstep(-10, 0, al) * sstep(S.L + 10, S.L, al));
     return h;
+  }
+  function tmStena(L) {   // the cliff footway's deck: OpenStreetMap's line every ~4 m [x, z, y], on the public model's heights, evened out over ~40 m
+    if (!L || L.length < 4) return null;
+    const p = []; for (let k = 0; k + 3 < L.length; k += 2) { const n = Math.max(1, Math.round(Math.hypot(L[k + 2] - L[k], L[k + 3] - L[k + 1]) / 4)); for (let i = k ? 1 : 0; i <= n; i++) p.push([lerp(L[k], L[k + 2], i / n), lerp(L[k + 1], L[k + 3], i / n)]); }
+    const h = p.map(q => API.vrDem(q[0], q[1])), X = p.map(q => q[0]), Z = p.map(q => q[1]);
+    p.forEach((q, i) => { let s = 0, w = 0; for (let j = Math.max(0, i - 5); j <= Math.min(p.length - 1, i + 5); j++) { const k = 6 - Math.abs(j - i); s += h[j] * k; w += k; } q.push(s / w + 0.6); });
+    return { p, x0: Math.min(...X) - 15, x1: Math.max(...X) + 15, z0: Math.min(...Z) - 15, z1: Math.max(...Z) + 15 };
   }
   function tmGH(i, j) {   // terrain height at grid vertex (i, j), computed once (VR.G)
     const G = API.VR.G; i = clamp(i, 0, G.nx - 1); j = clamp(j, 0, G.nz - 1); const k = j * G.nx + i; let h = G.h[k];
@@ -235,7 +247,7 @@
     const R = rng(3911), N = T.N, w = T.w, dens = opts.density || 1, def = T.def, PI = Math.PI;
     const root = new THREE.Group(); scene.add(root);
     const out = { root, dyn: {}, groundH: tmGround, camFloor: tmGround, props: [], farClip: true, ownTex: [], dust: [0.6, 0.57, 0.5] };
-    TMC = null; vrPrep();
+    TMC = null; TMS = null; vrPrep(); TMS = tmStena(def.stena);
     const P = API.VR, iE = N - 1, sStart = T.startS, sFin = T.finishS, base = P.D.base;
     P.c1 = valueNoise2(811, 150); P.c2 = valueNoise2(812, 64); P.c3 = valueNoise2(813, 40); P.c4 = valueNoise2(814, 120); P.c5 = valueNoise2(815, 26); P.c6 = valueNoise2(816, 9);
     P.fin = [T.px[T.finishIdx], T.pz[T.finishIdx]];
@@ -444,7 +456,8 @@
       for (let o = -T.bl[iE]; o <= T.br[iE]; o += 2.05) { const bx = eX + T.nx[iE] * o, bz = eZ + T.nz[iE] * o; box(scen.get(bx, bz), bx, T.hy[iE] - 0.1, bz, 0.6, 0.8, 1.95, T.hd[iE], [0.8, 0.79, 0.76], [0.86, 0.85, 0.82]); }
     }
 
-    /* ---- the 999 steps from the end of the road up to the cave: pale stone flights with landings, a handrail each side ---- */
+    /* ---- the 999 steps from the end of the road up to the cave: pale stone, a handrail each side and one up the middle
+       (OpenStreetMap, way 345999260: handrail:left, :right and :center; step_count 890) ---- */
     let nSteps = 0;
     {
       const g = scen.get(st.x0, st.z0), wS = 3.2, stone = [0.74, 0.72, 0.67], riser = [0.56, 0.55, 0.52], qx = -st.uz, qz = st.ux, n = Math.round(st.L / 0.26);
@@ -456,7 +469,7 @@
         for (const o of [-wS, wS]) gk.quadO(P0(a0, o, y0 - 1.2), P0(a1, o, y1 - 1.2), P0(a1, o, y1), P0(a0, o, y0), riser, P0((a0 + a1) / 2, 0, y1));
         nSteps++;
       }
-      for (const o of [-wS - 0.1, wS + 0.1]) { const A = [st.x0 + qx * o, st.y0 + 1.0, st.z0 + qz * o], B = [st.x0 + st.ux * st.L + qx * o, st.y1 + 1.0, st.z0 + st.uz * st.L + qz * o]; ouRod(g, A, B, 0.04, [0.82, 0.8, 0.74], 4);
+      for (const o of [-wS - 0.1, 0, wS + 0.1]) { const A = [st.x0 + qx * o, st.y0 + 1.0, st.z0 + qz * o], B = [st.x0 + st.ux * st.L + qx * o, st.y1 + 1.0, st.z0 + st.uz * st.L + qz * o]; ouRod(g, A, B, 0.04, [0.82, 0.8, 0.74], 4);
         for (let a = 0; a <= st.L; a += 4) { const y = st.y0 + (st.y1 - st.y0) * a / st.L, px = st.x0 + st.ux * a + qx * o, pz = st.z0 + st.uz * a + qz * o; box(scen.get(px, pz), px, y, pz, 0.12, 1.0, 0.12, Math.atan2(st.uz, st.ux), [0.82, 0.8, 0.74], null, true); } }
       const [v0, v1, u0, u1] = board(2), bx = st.x0 - st.ux * 3 + qx * (wS + 1.2), bz = st.z0 - st.uz * 3 + qz * (wS + 1.2), by = tmGround(bx, bz);   // the board at their foot
       box(g, bx, by - 0.2, bz, 0.1, 2.4, 0.1, 0, [0.6, 0.61, 0.63]); bannerQ(bx, by + 1.5, bz, -st.ux, -st.uz, 2.6, 0.65, v0, v1, u0, u1, ban2);
@@ -466,7 +479,7 @@
        the arch through it (57 m wide, 131 m high: upright sides, a rounded crown), its faces streaked and stained, the soffit darker; star-shaped
        about the arch's middle, so each face is a ring of quads from the arch's edge out to the wall's ---- */
     {
-      const g = new GB(), C = TMC, qx = -uz, qz = ux, hw = C.w / 2, Hh = CV.h, Wd = 300, top = Hh + 75, bot = -55, cy = Hh * 0.46, RS = rng(3951), M = 72;
+      const g = new GB(), C = TMC, qx = -uz, qz = ux, hw = C.w / 2, Hh = CV.h, Wd = 300, top = Hh + 75, bot = -88, cy = Hh * 0.46, RS = rng(3951), M = 72;
       const hole = (t) => {   // the arch's outline at angle t round (0, cy): [l, y]
         const dx = Math.cos(t), dy = Math.sin(t); let best = 1e9, out = null;
         const seg = (a, b) => { const ex = b[0] - a[0], ey = b[1] - a[1], den = dx * ey - dy * ex; if (Math.abs(den) < 1e-9) return; const s = (a[0] * ey - (a[1] - cy) * ex) / den, u = (a[0] * dy - (a[1] - cy) * dx) / den; if (s > 0 && u >= 0 && u <= 1 && s < best) { best = s; out = [dx * s, cy + dy * s]; } };
@@ -565,7 +578,8 @@
     let nCab = 0;
     {
       const stl = [0.5, 0.52, 0.55], rope = [0.12, 0.12, 0.13], gnd = (x, z) => (vrDist(x, z) < 420 ? tmGround(x, z) : farAt(x, z));
-      for (const L of def.cables || []) {
+      (def.cables || []).forEach((L, li) => {
+        const big = ((def.cabOs || [])[li] || 0) > 12, cw = big ? 3.4 : 2.3, cd = big ? 2.3 : 2.0;   // (a cabin for 26 people is longer than one for a few)
         const n = L.length / 2, tops = [];
         for (let k = 0; k < n; k++) { const x = L[2 * k], z = L[2 * k + 1]; if (vrDist(x, z) > 1200) { tops.push(null); continue; }
           let px = x, pz = z; const nn = vrNear(px, pz); if (nn.i >= 0 && nn.dd < 4) { px += 9; pz += 9; }
@@ -581,8 +595,56 @@
           for (const sd of [-3.4, 3.4]) { const g = scen.get((a[0] + b[0]) / 2, (a[2] + b[2]) / 2), A = [a[0] + qx * sd, a[1], a[2] + qz * sd], B = [b[0] + qx * sd, b[1], b[2] + qz * sd];
             ouRod(g, A, B, 0.05, rope, 3);
             for (let t = 55 + 40 * (sd > 0 ? 1 : 0); t < Ls - 20; t += 110) { const f = t / Ls, cx = lerp(A[0], B[0], f), cz = lerp(A[2], B[2], f), cy = lerp(A[1], B[1], f) - 0.6 * Math.sin(f * PI), gg = scen.get(cx, cz), ro = Math.atan2(dz, dx);
-              ouRod(gg, [cx, cy, cz], [cx, cy - 1.6, cz], 0.04, stl, 3); box(gg, cx, cy - 4.1, cz, 2.3, 2.4, 2.0, ro, [0.86, 0.2, 0.16], [0.9, 0.9, 0.9], false); box(gg, cx, cy - 3.2, cz, 2.34, 0.9, 2.04, ro, [0.14, 0.18, 0.22]); nCab++; } }
+              ouRod(gg, [cx, cy, cz], [cx, cy - 1.6, cz], 0.04, stl, 3); box(gg, cx, cy - 4.1, cz, cw, 2.4, cd, ro, [0.86, 0.2, 0.16], [0.9, 0.9, 0.9], false); box(gg, cx, cy - 3.2, cz, cw + 0.04, 0.9, cd + 0.04, ro, [0.14, 0.18, 0.22]); nCab++; } }
         }
+      });
+    }
+
+    /* ---- the streams down the ladder of hairpins (def.streams, OpenStreetMap): a ribbon of water ~1.6 m wide in a bed of wet grey stones (one can jump over a
+       stream in OpenStreetMap: the width an assumption within that), each edge on its own ground, whiter where it falls; not on the road (the culverts and the
+       two bridges). The mesh is named 'brook': the sounds by the road hear it (js/sfx-okolje.js) ---- */
+    let nBrook = 0;
+    if (tex.water && (def.streams || []).length) {
+      const pos = [], col = [], uv = [], idx = [], STEP = 3, CLEAR = [0.3, 0.36, 0.32], FOAM = [0.6, 0.65, 0.65];
+      def.streams.forEach((q, si) => {
+        const p = []; for (let k = 0; k + 3 < q.length; k += 2) { const n = Math.max(1, Math.ceil(Math.hypot(q[k + 2] - q[k], q[k + 3] - q[k + 1]) / STEP)); for (let i = k ? 1 : 0; i <= n; i++) p.push([lerp(q[k], q[k + 2], i / n), lerp(q[k + 1], q[k + 3], i / n)]); }
+        const y = p.map(([x, z]) => tmGround(x, z)); let prev = -1, pb = null;
+        for (let i = 0; i < p.length; i++) {
+          const a = p[Math.max(0, i - 1)], b = p[Math.min(p.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l, nz = (b[0] - a[0]) / l, w = Math.sin(i * 0.9 + si * 2) * 0.5, x = p[i][0] + nx * w, z = p[i][1] + nz * w;
+          if (vrNear(x, z).dd < 1.6 || (Math.abs((x - st.x0) * st.uz - (z - st.z0) * st.ux) < 5 && (x - st.x0) * st.ux + (z - st.z0) * st.uz > -4)) { prev = -1; pb = null; continue; }   // (nor under the steps)
+          const u = Math.max(0, i - 2), v = Math.min(p.length - 1, i + 2), f = clamp((Math.abs(y[v] - y[u]) / (Math.hypot(p[v][0] - p[u][0], p[v][1] - p[u][1]) || 1) - 0.25) / 0.4, 0, 1);
+          const at = (o, up) => { const ex = x + nx * o, ez = z + nz * o; return [ex, tmGround(ex, ez) + up, ez]; }, bed = [at(-2, 0.05), at(2, 0.05)], n0 = pos.length / 3;
+          for (const o of [0.8, -0.8]) { const e = at(o, 0.12); pos.push(...e); col.push(...CLEAR.map((c, k) => lerp(c, FOAM[k], f))); uv.push(e[0] / 9, -e[2] / 9); }
+          if (prev >= 0) { idx.push(prev, prev + 1, n0 + 1, prev, n0 + 1, n0); nBrook += STEP; const sh = 0.3 + 0.1 * rpHash(i, 91 + si), bc = [sh, sh * 0.99, sh * 0.94]; scen.get(x, z).quadUp(pb[0], pb[1], bed[1], bed[0], [bc, bc, bc, bc]); }
+          for (const sd of [-1, 1]) { const o = sd * (1.1 + 0.9 * rpHash(i, 93 + sd + si * 3)), e = at(o, 0), r = 0.16 + 0.34 * rpHash(i, 97 + sd + si * 3), g = 0.42 + 0.16 * rpHash(i, 101 + sd); box(scen.get(e[0], e[2]), e[0], e[1] - 0.1, e[2], r * 2, r * 1.3, r * 1.5, rpHash(i, 103 + sd) * PI, [g, g * 0.99, g * 0.95]); }
+          exclPush(x, z, 2.4); prev = n0; pb = bed;
+        }
+      });
+      if (idx.length) {
+        const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
+        const mat = new THREE.MeshPhongMaterial({ map: tex.water, vertexColors: true, shininess: 70, specular: 0x2a3a44, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 });
+        // (of the lake's blue picture only its light and dark, the ripples: shallow water over grey stones has their colour, the vertices')
+        mat.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', 'diffuseColor.rgb *= 0.35 + 1.7 * dot( texture2D( map, vUv ).rgb, vec3( 0.3, 0.59, 0.11 ) );'); };
+        mat.customProgramCacheKey = () => 'tm-brook';
+        const m = new THREE.Mesh(geo, mat);
+        m.name = 'brook'; m.receiveShadow = true; m.matrixAutoUpdate = false; root.add(m); out.dyn.water = tex.water;
+      }
+    }
+
+    /* ---- the footway along the cliff below the cave (def.stena, OpenStreetMap: bridge=yes, wood and concrete): planks on concrete beams, a railing each side,
+       concrete legs down to the rock where it falls away; its ledge is cut into the slope (tmH). Its width is not mapped (2 m assumed) ---- */
+    let nStena = 0;
+    if (TMS) {
+      const S = TMS.p, wood = [0.47, 0.37, 0.27], con = [0.66, 0.65, 0.61], rail = [0.6, 0.53, 0.43], E = S.map((p, i) => { const a = S[Math.max(0, i - 1)], b = S[Math.min(S.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]; });
+      const Q = (i, o, up) => [S[i][0] + E[i][0] * o, S[i][2] + up, S[i][1] + E[i][1] * o];
+      for (let i = 0; i < S.length; i++) {
+        const [x, z, y] = S[i], g = scen.get(x, z); exclPush(x, z, 3);
+        for (const o of [-1, 1]) { const c = Q(i, o, 0), gy = tmGround(c[0], c[2]); box(g, c[0], y, c[2], 0.12, 1.1, 0.12, 0, rail, null, true); if (y - 0.4 - gy > 0.3) box(g, c[0], gy - 0.5, c[2], 0.35, y + 0.1 - gy, 0.35, 0, con); }
+        if (!i) continue;
+        const k = 0.92 + 0.16 * rpHash(i, 107), wc = wood.map(c => c * k); g.quadUp(Q(i - 1, -1.1, 0), Q(i - 1, 1.1, 0), Q(i, 1.1, 0), Q(i, -1.1, 0), [wc, wc, wc, wc]);
+        for (const o of [-1.1, 1.1]) g.quadO(Q(i - 1, o, -0.4), Q(i, o, -0.4), Q(i, o, 0), Q(i - 1, o, 0), con, Q(i, 0, -0.2));
+        for (const o of [-1, 1]) for (const up of [0.55, 1.1]) ouRod(g, Q(i - 1, o, up), Q(i, o, up), 0.04, rail, 4);
+        nStena += Math.hypot(x - S[i - 1][0], z - S[i - 1][1]);
       }
     }
 
@@ -766,7 +828,7 @@
     crowdFinish(CR, root, out);
     if (World.ext && World.ext.goreRob) World.ext.goreRob({ excluded, root, out }, 'tianmen', { gH: tmGround, slope: tmSlope });   // (the roadside ground for the chase camera: js/world-chase-bt13.js)
     const nLod = tmFarLod(root, pk, out);   // (NIZKA: the far plants lighter)
-    out.stats = { plants: nPlants, farLod: nLod, farChunks: out.farChunks, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, rails: +(nRail / (2 * N)).toFixed(3), steps: nSteps, cabins: nCab, side: nSide, town: nTown, mist: out.mist };   // (read by the tests)
+    out.stats = { plants: nPlants, farLod: nLod, farChunks: out.farChunks, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, rails: +(nRail / (2 * N)).toFixed(3), steps: nSteps, cabins: nCab, brook: nBrook, stena: Math.round(nStena), side: nSide, town: nTown, mist: out.mist };   // (read by the tests)
     return out;
   }
 

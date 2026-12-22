@@ -164,5 +164,17 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   check('commentator: at least 15 named places with lines of their own (as Pikes Peak)', said.length >= 15, `${said.length} of ${def.names.length}`);
 }
 
+// the mountain above the finish as OpenStreetMap and the public heights have it (22. 12. 2026): the cave's floor 82 m over the square (1,300 and 1,218 m)
+// and at the steps' top; the cliff walkway below the cave, clear of the road; the bigger cabins on the short cable car only
+{
+  const st = def.steps, cv = def.cave, L = def.stena || [], O = def.cabOs || [], near = (x, z) => { let d = 1e9; for (let i = 0; i < T.px.length; i++) d = Math.min(d, Math.hypot(T.px[i] - x, T.pz[i] - z)); return d; };
+  check('cave: its floor at the steps\' top, 82 m over the square', Math.abs(st.y[1] - st.y[0] - 82) < 1 && Math.abs(cv.y - st.y[1]) < 1, `${(st.y[1] - st.y[0]).toFixed(1)} m`);
+  let len = 0, dmin = 1e9; for (let i = 0; i < L.length; i += 2) { dmin = Math.min(dmin, near(L[i], L[i + 1])); if (i) len += Math.hypot(L[i] - L[i - 2], L[i + 1] - L[i - 1]); }
+  check('cliff walkway: as long as on the map (~290 m), nowhere near the road', Math.abs(len - 289) < 8 && dmin > 60, `${len.toFixed(0)} m, ${dmin.toFixed(0)} m from the road`);
+  check('cable cars: people in a cabin for each of them', O.length === (def.cables || []).length && O.every(o => o >= 0 && o <= 40), O.join(', '));
+  const B = def.streams || [], by = B.map(b => { let d = 1e9; for (let i = 2; i < b.length; i += 2) for (let k = 0; k <= 10; k++) d = Math.min(d, near(b[i - 2] + (b[i] - b[i - 2]) * k / 10, b[i - 1] + (b[i + 1] - b[i - 1]) * k / 10)); return d; });
+  check('streams: the three of the map', B.length === 3 && B.every(b => b.length >= 6 && b.length % 2 === 0 && b.every(Number.isFinite)), by.map(d => d.toFixed(0) + ' m').join(', ') + ' from the road');
+}
+
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exitCode = bad ? 1 : 0;
