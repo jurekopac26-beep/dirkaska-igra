@@ -221,7 +221,7 @@ check('the racing cars and trucks on circuits', ['dirkalni', 'tovornjaki'].every
       car.money += C.careerPrize(1, 8, km * 1000, diff, id); wins++;
       take(K.poDirki(car, { track, pos: 1, car: id, cat: catOf(id), km }, P)); buy();
     };
-    const lapsKm = (c, id) => K.km(byId.get(id)) * (c.laps || Math.max(1, byId.get(id).laps || 1));
+    const lapsKm = (c, id) => K.km(byId.get(id)) * ((c.krogi && c.krogi[id]) || c.laps || Math.max(1, byId.get(id).laps || 1));
     const classCups = () => {
       if (strategy !== 'cheap') return;
       for (const id of car.cars.slice()) {

@@ -7,7 +7,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
-| Kariera po maketi P862: meni kariere (pokali Asia/America/Europe/World/Electric, CIRCUIT 22 prog: Nordschleife je v OPEN ROADS, odklep po zvezdicah) | biketraveler | `kariera/meni-po-maketi` | #1776 | osvežen 21. 12.: spoj svežega `main`, meni v angleški igri v angleščini, posnetki v `docs/kariera-p862.md`. Čaka »ok« uporabnika, nato »Ready«. |
+| Kariera po maketi P862: meni kariere (pokali Asia/America/Europe/World/Electric, CIRCUIT 22 prog: Nordschleife je v OPEN ROADS, odklep po zvezdicah) | partyslo (22. 12., prej biketraveler) | `kariera/meni-po-maketi` | #1776 | 22. 12. vsebuje tudi #1775 (krogi dirkališč po stopnji) in svež `main`; stopnje štejejo kroge po #1775, dirke menija po dolžini proge. Ready; golden na `main` po združitvi. |
 | Notranjost MIŠKE na ravni KOLIBRIJA (sedeži, volan, armaturna plošča, pedala, ročica, obloge, tla) | partyslo | `notranjost/miska` | #1927 | Ready 22. 12.: popravek po pregledu (zadnja klop znotraj sten zadnjih kolotekov), spojen svež `main`; brskalniška `cars-ui` in `garage` v CI, golden prek `golden.yml` |
 | CI hitreje: poteki samo za Ready PR, »Meja telefona« po oznaki, Hitri krog s toliko deli, kot jih rabi (uporabnik 22. 12.) | jure.kopac26 | `popravek/ci-hitreje` | #1918 | Ready 22. 12.: samo `.github/workflows/`, povezani testi in actionlint zeleni |
 | Rdeč `main`: nestabilna testa `perf` (`gneca-spa`, 243 klicev ob meji 238) in `denar` (obvestilo izgine po 6 s); samo testa, `docs/nestabilni-testi.md`, 16 in 17 | partyslo | `popravek/gneca-spa-nestabilen` | #1835 | popravljeno 21. 12.: Spa v 8 od 8 zagonih 204 (največ 212); meja in golden ista |

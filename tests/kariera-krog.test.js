@@ -141,5 +141,13 @@ check('a v1 save still migrates', K.migrate({ v: 1, on: true, money: 1 }).v === 
     JSON.stringify(a1) === JSON.stringify(d1) && lv.every((d, i) => !i || (d[0] > lv[i - 1][0] && d[1] > lv[i - 1][1])), lv.map(d => d[1].toFixed(3)).join(' '));
 }
 
+// both laps rules side by side (game.js picks by `krog`): the stages' events by the track (KROGI), CIRCUIT and OPEN ROADS by the round
+{
+  const st = P.vse.filter(c => c.krogi), kr = P.krog.vse.concat(P.cesta.vse);
+  check('laps: the stages\' events { track: laps } without `krog`, the CIRCUIT and OPEN ROADS events one number a round with `krog`',
+    st.length > 0 && P.vse.every(c => !c.krog) && st.every(c => !Array.isArray(c.krogi) && Object.keys(c.krogi).every(id => c.tracks.includes(id) && c.krogi[id] >= 1))
+      && kr.length > 0 && kr.every(c => c.krog && Array.isArray(c.krogi) && c.krogi.length === c.tracks.length && c.krogi.every(x => x >= 1)), st.length + ' + ' + kr.length);
+}
+
 console.log(`\n${n - bad}/${n} OK`);
 process.exit(bad ? 1 : 0);
