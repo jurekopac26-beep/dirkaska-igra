@@ -30,6 +30,6 @@ Samo videz: sredinska črta, širine, ograje, podlage in fizika so iste (`tests/
 
 - **Stranske ceste (OSM):** 30 pravih priključkov in križišč (`def.stranske`, `tools/cesta/izvoz.py`) z asfaltom, zaobljenimi vogali, prekinjeno robno črto in odprto ograjo z zaporami; prileganje podatkom OSM: mediana 0,3 m, 99 % do 3 m. `tools/mombasa/build.py` vrstice ohrani.
 - **Krožišči (OSM):** pri d≈270 (pot 734532819) in d≈1290 (pot 26525638) je narisan tudi del kroga onkraj ograje (`RING` v `js/world-mombasa-obcestje.js`). Trate se umaknejo stranskim cestam.
-- **Pločniki in robniki (približek):** v mestnem delu do d = 1350 m (`js/world-mombasa-mesto.js`): meter prahu ob asfaltu, nizek betonski robnik, tlakovan pločnik do 3,2 m od asfalta, odprt pri stranskih cestah. OSM tu pločnikov nima vrisanih; širina, tlak in robnik so ocena.
+- **Pločniki in robniki (približek):** v mestnem delu do d = 1350 m (`js/world-mombasa-mesto.js`): meter prahu ob asfaltu, nizek betonski robnik, za njim tlak vse do ograje, odprt pri stranskih cestah in krožiščih (tam ostane pesek). Samo videz: podlaga za avte je ista kot prej. OSM tu pločnikov nima vrisanih; širina, tlak in robnik so ocena.
 - **Okna hiš (približek):** posamezna okna (1,2 × 1,3 m na ~3,5 m, po nadstropjih) namesto temnih pasov okoli cele hiše; obrisi in višine hiš so nespremenjeni.
-- **Odprta odločitev – pločnik** (`docs/slike/dodelava/mombasa-plocnik.webp`): A ob cesti, 2,2 m (narejeno, priporočeno), B tlak do ograje, C samo pesek (kot prej).
+- **Odločitev o pločniku (21. 12. 2026): B**, tlak do ograje (`docs/slike/dodelava/mombasa-plocnik.webp`; A je bil pas 2,2 m ob cesti, C samo pesek kot prej).

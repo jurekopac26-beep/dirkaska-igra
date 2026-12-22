@@ -1,12 +1,12 @@
 /* Mombasa: the town by the road (docs/proge/mombasa.md, »Mesto ob cesti«; look only, the track model, the barriers and the surfaces the cars
    drive on stay as they are). Two pieces called by js/world-mombasa.js:
-   - World.ext.mombasaPlocnik: the pavements of the town part: a strip of dust along the asphalt, a low concrete kerb and a paved footway up to
+   - World.ext.mombasaPlocnik: the pavements of the town part: a strip of dust along the asphalt, a low concrete kerb and paving all the way to
      the barriers, open where the side roads and the roundabouts' rings come in. OpenStreetMap maps no pavements here: an approximation.
    - World.ext.mombasaOkna: a house's windows one by one on its four walls (they were dark bands round the whole house). */
 'use strict';
 (() => {
   const A = World.api;
-  const DO = 1350, PRAH = 1.0, SIR = 3.2;   // to d = 1350 m (the end of the built-up part); the kerb 1.0 m from the asphalt's edge, the footway to 3.2 m
+  const DO = 1350, PRAH = 1.0;   // to d = 1350 m (the end of the built-up part); the kerb 1.0 m from the asphalt's edge, the paving from it to the barrier
 
   World.ext.mombasaPlocnik = function (o) {
     const { T, N, RC, dS, PtF, wAtF, barF, vergeAt, tek, stranske, naCesti, root, tex } = o, { RB, crH } = A, ds = T.ds;
@@ -36,8 +36,10 @@
             rows = [];
           };
           for (const f of run) {
-            const w = wAtF(f), a = w + PRAH, b = Math.min(barF(f, side) - 0.1, w + SIR), i = Math.round(f), m = PtF(f, side * (a + b) / 2, 0), e = PtF(f, side * b, 0);
-            if (dS(f * ds) > DO || b - a < 0.7 || kStr(m[0], m[2]) < 0.4 || kStr(e[0], e[2]) < 0.4 || naCesti(m[0], m[2])) { lay(); continue; }
+            const w = wAtF(f), a = w + PRAH, b = barF(f, side) - 0.1, i = Math.round(f), n = Math.ceil((b - a) / 2.2);
+            let prost = dS(f * ds) <= DO && b - a >= 0.7;   // (a point every ~1 m across: clear of the side roads and the rings)
+            for (let k = 1; prost && k <= 2 * n; k++) { const q = PtF(f, side * (a + (b - a) * k / (2 * n)), 0); prost = kStr(q[0], q[2]) >= 0.4 && !naCesti(q[0], q[2]); }
+            if (!prost) { lay(); continue; }
             const ya = vergeAt(i, side, a), yb = vergeAt(i, side, b), t = 0.92 + 0.12 * crH(i >> 2, side, 91), pc = PAV.map(v => v * t), v = f * ds / UV;
             let p = [[a, ya - 0.02], [a + 0.02, ya + 0.1], [a + 0.26, ya + 0.1], [a + 0.27, ya + 0.08], [b, Math.max(yb, ya) + 0.08], [b, yb - 0.1]], c = [KERB_D, KERB, KERB, pc, pc, KERB_D];
             if (side < 0) { p = p.reverse(); c = c.reverse(); }
