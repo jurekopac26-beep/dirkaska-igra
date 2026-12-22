@@ -420,13 +420,23 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           // the tank in the tail (right of the silencer), its two straps, its plug
           tub(-1.8, -1.48, 0.185, 0.28, -0.2, 0.62, TNK); for (const z of [0.02, 0.4]) dn(-1.81, -1.47, 0.182, 0.182, z - 0.018, z + 0.018, UA); K.cyl([-1.72, 0.176, 0.2], [-1.72, 0.186, 0.2], 0.022, IR, { n: 5, capB: null });
           // the exhaust from the header's pipe (the bay's): across under the shaft, the first box, back over the left to the silencer and the
-          // tip; its heat shield on the pan, the hangers. With the garage's (js/deli/zadaj.js: its pipes start at x 0.6, y 0.13) only the elbow
+          // tip; its heat shield on the pan, the hangers. With the garage's (js/deli/zadaj.js; as many triangles each: tests/deli.test.js) a
+          // silencer alone (1-5, 7, 8) hangs on the stock pipe, led into its drum; a system with its own pipes (6, 9-16: from x 0.6, y 0.13
+          // back to the tips) gets the elbow down to them, a resonator on the left one, the braces over them and their hangers
           dn(-0.62, 0.36, 0.2345, 0.2345, -0.34, -0.11, SIL);
-          if (K.fitted && K.fitted.auspuh) { tube([0.64, 0.272, 0.162], [0.6, 0.13, 0.205], 0.03, EXH); can([0.6, 0.13, 0.235], [0.6, 0.13, -0.235], 0.032, EXH, 6); }
+          const GX = (K.fitted && K.fitted.auspuh) | 0, hanger = (x, y, z, t) => { tube([x, y, z], [x, t, z - 0.02], 0.012, RU, 3); tube([x, y, z + 0.03], [x, y, z - 0.05], 0.007, IR, 3); };
+          if (GX === 6 || GX > 8) { const zt = GX === 12 ? -0.09 : GX === 15 ? 0 : -0.52, x0 = GX === 6 ? -0.2 : 0.6, two = GX !== 6 && GX !== 9;
+            const at = (x) => { const k = (x0 - x) / (x0 + 1.86); return [x, 0.13 + 0.07 * k, zt * (0.4 + 0.6 * k)]; };   // (the garage's left pipe at x)
+            tube([0.64, 0.272, 0.162], [0.61, 0.17, 0.18], 0.03, EXH); tube([0.61, 0.17, 0.18], [0.6, 0.13, 0.16], 0.03, EXH); can([0.6, 0.13, two ? 0.235 : 0.19], [0.6, 0.13, -0.235], 0.032, EXH);
+            const brace = (x) => { const p = at(x), y = p[1] + 0.032, a = Math.min(p[2] - 0.05, -0.13); tube([x, y, a], [x, y, two ? -a : 0.05], 0.009, IR); };
+            if (GX === 6) tube([0.6, 0.13, -0.208], [-0.2, 0.13, -0.208], 0.028, EXH); else brace(0.35);
+            for (const x of [-0.25, -0.62, -0.93, -1.36]) brace(x);
+            can(at(-0.3), at(-0.58), 0.046, SIL); for (const [x, t] of [[-0.25, 0.238], [-0.62, 0.238], [-1.43, 0.28]]) { const p = at(x); hanger(x, p[1] + 0.032, Math.min(p[2] - 0.03, -0.12), t); } }
           else { tube([0.64, 0.272, 0.162], [0.56, 0.198, 0.15], 0.03, EXH); tube([0.56, 0.198, 0.15], [0.3, 0.186, -0.22], 0.03, EXH); tube([0.3, 0.186, -0.22], [0.14, 0.186, -0.225], 0.03, EXH);
             can([0.14, 0.186, -0.225], [-0.22, 0.186, -0.225], 0.055, SIL); tube([-0.22, 0.186, -0.225], [-0.74, 0.19, -0.23], 0.028, EXH); tube([-0.74, 0.19, -0.23], [-1.26, 0.198, -0.47], 0.028, EXH); tube([-1.26, 0.198, -0.47], [-1.46, 0.2, -0.5], 0.028, EXH);
-            can([-1.46, 0.2, -0.505], [-1.8, 0.2, -0.505], 0.076, SIL); tube([-1.8, 0.2, -0.51], [-1.87, 0.2, -0.52], 0.03, EXH);
-            for (const [x, y, z, t] of [[-0.45, 0.21, -0.25, 0.238], [-1.42, 0.21, -0.46, 0.3], [-1.7, 0.26, -0.6, 0.28]]) { tube([x, y, z], [x, t, z - 0.02], 0.012, RU, 3); tube([x, y, z + 0.03], [x, y, z - 0.05], 0.007, IR, 3); } }
+            if (GX) { can([-1.46, 0.2, -0.505], [-1.68, 0.2, -0.5], 0.046, SIL); tube([-1.68, 0.2, -0.5], [-1.87, 0.15, -0.44], 0.03, EXH); }   // (its resonator, then into the garage's drum)
+            else { can([-1.46, 0.2, -0.505], [-1.8, 0.2, -0.505], 0.076, SIL); tube([-1.8, 0.2, -0.51], [-1.87, 0.2, -0.52], 0.03, EXH); }
+            hanger(-0.45, 0.21, -0.25, 0.238); hanger(-1.42, 0.21, -0.46, 0.3); hanger(-1.7, GX ? 0.235 : 0.26, GX ? -0.5 : -0.6, 0.28); }
           // the brake lines along the left rail and out to the wheels, the hand brake's two cables from the tunnel
           tube([0.62, 0.232, -0.52], [-0.88, 0.232, -0.52], 0.006, CU, 3); tube([-0.88, 0.232, -0.52], [-0.98, 0.3, -0.6], 0.006, CU, 3); tube([-0.885, 0.23, -0.52], [-0.885, 0.23, 0.52], 0.006, CU, 3); tube([-0.885, 0.23, 0.52], [-0.98, 0.3, 0.6], 0.006, CU, 3);
           for (const sd of [-1, 1]) { tube([0.66, 0.255, sd * 0.47], [1.08, 0.3, sd * 0.6], 0.006, CU, 3); tube([-0.3, 0.234, sd * 0.07], [-0.88, 0.228, sd * 0.4], 0.007, RU, 3); }
