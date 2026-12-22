@@ -6,6 +6,7 @@
 // prints nothing, the summary how many passed. --koda: the code's fingerprint, the same when only documents (.md) change, not when the code
 // or a .md a test reads (KODA_MD) does; every .md a test reads by its name is in KODA_MD. --dokumenti: the tests that read .md files they do
 // not name (MD_TESTS), every test that lists the repository's files among them, each in a suite too, and GitHub's job Dokumenti runs them.
+// The suites from the folders (tests/lib/nabor.js): every test file in exactly one suite or in none with its reason.
 //   node tests/shards.test.js
 'use strict';
 const { spawnSync } = require('child_process');
@@ -94,7 +95,7 @@ const lines = (r) => r.stdout.trim().split('\n').filter(Boolean);
     ['assets/maps/corner-spa.webm', ['testne-proge.test.js', 'menu-corner.test.js', 'browser/menu.test.mjs', 'browser/menu-2.test.mjs', 'browser/menu-3.test.mjs']],   // (an asset: its tests by RELATED only, not the track's by its name)
     ['assets/tracks/gozd.webp', ['testne-proge.test.js', 'meni-jeziki.test.js']],   // (a test track's picture: the freeze, CLAUDE.md »Testne proge«, and the menu's pictures, O-2-22)
   ];
-  const off = cases.map(([f, want]) => [f, rel(f)]).filter(([f, got], i) => got.join() !== cases[i][1].join());
+  const off = cases.map(([f, want]) => [f, rel(f)]).filter(([f, got], i) => got.slice().sort().join() !== cases[i][1].slice().sort().join());
   check('--related --files: a file\'s tests by name (a track\'s description, a world of its own), the big shared files by RELATED, a changed test itself (and its theme\'s), the .md files the brand check; none for an unrelated tool; an asset\'s by RELATED only; where the test tracks\' files are, the freeze',
     !off.length, off.map(([f, got]) => `${f}: ${got.join(', ') || 'none'}`).join('; '));
   // (a pull request of one car: the tests over every car only on it (AVTI, tests/lib/avti.js), the same tests; anything shared: every car)
@@ -208,6 +209,29 @@ const lines = (r) => r.stdout.trim().split('\n').filter(Boolean);
   check(`a new track's short round in the workflow's ${k} browser shares: each within 30 min on GitHub (PROGA_SECS)`, k > 1 && mins.length === k && Math.max(...mins) <= 30, head);
   const slabo = [['--kratek', '--list'], ['--kratek', 'balea', 'fleet', '--list'], ['--kratek', 'balea', '--related', '--list'], ['--kratek', 'balea', '--koda']].map(a => ({ a: a.join(' '), r: run(...a) }));
   check('a bad --kratek (no track, the fleet suite, with --related or --koda): an error (exit 2), nothing run', slabo.every(x => x.r.status === 2 && !x.r.stdout.trim()), slabo.map(x => `${x.a}: exit ${x.r.status}`).join(', '));
+}
+
+// 11. the suites from the folders (tests/lib/nabor.js): every *.test.js and *.test.mjs of tests/ and tests/browser/ in exactly one suite or in
+// none with a reason, in the order of the names; in a folder of its own: what a new test says at its top (@run), and what is an error
+{
+  const { nabor } = require('./lib/nabor.js'), N = nabor(), all = Object.values(N.SUITES).flat(), ven = Object.keys(N.izvzeti);
+  const disk = ['', 'browser/'].flatMap(d => fs.readdirSync(path.join(__dirname, d)).filter(f => /\.test\.m?js$/.test(f)).map(f => d + f));
+  const off = disk.filter(f => all.filter(t => t === f).length + ven.filter(t => t === f).length !== 1), red = Object.values(N.SUITES).every(l => l.join() === l.slice().sort().join());
+  const isti = ['node', 'fleet', 'browser'].every(s => lines(run(s, '--list')).join() === N.SUITES[s].join());
+  check('every test file in exactly one suite, or in none with its reason (tests/lib/nabor.js); each suite in the order of the names', !N.napake.length && !off.length && all.length + ven.length === disk.length && red && isti,
+    [...N.napake, off.length ? 'not exactly once: ' + off.join(', ') : ''].filter(Boolean).join('; ') || `node ${N.SUITES.node.length}, fleet ${N.SUITES.fleet.length}, browser ${N.SUITES.browser.length}, in none ${ven.length}`);
+  const dir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'nabor-')), put = (f, t = '') => fs.writeFileSync(path.join(dir, f), t);
+  try {
+    fs.mkdirSync(path.join(dir, 'browser'));
+    put('b.test.js', "// x\n// @run 90 s\n// @run with ^js/foo\\.js$\n'use strict';\nlet x;\n// @run fleet\n"); put('a.test.js'); put('B.test.js'); put('lib.js'); put('browser/v.test.mjs', '// @run fleet\n'); put('browser/c.test.mjs'); put('n.test.mjs', '// @run never: by hand\n');
+    const g = nabor(dir, [], {});
+    check('a new test: in its suite by its folder, with what the comment at its top says (@run fleet, 90 s, with, never: reason); code units, not a locale', !g.napake.length && g.SUITES.node.join() === 'B.test.js,a.test.js,b.test.js' && g.SUITES.fleet.join() === 'browser/v.test.mjs'
+      && g.SUITES.browser.join() === 'browser/c.test.mjs' && g.secs['b.test.js'] === 90 && g.related.length === 1 && g.related[0][0].test('js/foo.js') && g.izvzeti['n.test.mjs'] === 'by hand', JSON.stringify(g));
+    const err = (f, t, fl = [], iz = {}) => { put(f, t); const e = nabor(dir, fl, iz).napake; fs.rmSync(path.join(dir, f)); return e.length === 1; };
+    const slabo = { 'the wrong folder': err('x.test.mjs', ''), 'the wrong folder (browser)': err('browser/x.test.js', ''), 'never without a reason': err('x.test.js', '// @run never:\n'), 'an unknown @run': err('x.test.js', '// @run flet\n'),
+      'IZVZETI without a reason': err('x.test.js', '', [], { 'x.test.js': '' }), 'FLEET without a file': err('x.test.js', '', ['y.test.js']), 'IZVZETI without a file': err('x.test.js', '', [], { 'y.test.js': 'r' }) };
+    check('a test in no suite without a reason, a name without a file, an unknown @run line: an error', Object.values(slabo).every(Boolean), Object.keys(slabo).filter(k => !slabo[k]).join(', ') || Object.keys(slabo).join(', '));
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 }
 
 console.log(`\n${n - bad}/${n} checks passed`);

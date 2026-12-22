@@ -112,7 +112,7 @@ Seja, ki jo je ustvarila druga seja, orodja `create_session` nima. Takrat obvest
 - Vsi viri odprti in v »Zasluge«; nič iz Googla.
 - `tests/golden/perf.json`: nova proga pod ~300 klicev in ~900 tisoč oglišč (`maxCalls`, `maxKverts`), druge proge nespremenjene.
 - Sliki za meni, `node tests/browser/menu.test.mjs`, `menu-2.test.mjs`, `menu-3.test.mjs` zelen.
-- Test proge, `tests/run.js`, `tests/README.md`, `docs/kazalo.md`, `node tools/stamp.js`.
+- Test proge (`tests/run.js` ga najde sam), `tests/README.md`, `docs/kazalo.md`, `node tools/stamp.js`.
 
 ## Recept (dopolni vsaka seja; do ~1 stran)
 - **Izhodišče:** `README.md` »Nova proga«; `docs/kazalo.md` (Proge in graditelji sveta, Testi po temah); hitri vstop `index.html?proga=<id>` (`tests/README.md`).
