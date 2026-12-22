@@ -4830,6 +4830,7 @@ const Garage3D = (function () {
     if (UND.e > 0.5 && UND.cv) return UND.e > 0.98 ? undPick(x, y) : null;   // (N18: the camera under the car)
     // (the plain view from below: no menus; the lift (a finger's 14 px round its thin arms, the car not before it) takes the car down)
     if (SPV.on) { _rv2.set(x / W * 2 - 1, 1 - y / H * 2); _rc.setFromCamera(_rv2, camera); const hit = cur && _rc.intersectObject(cur.v.grp, true).find(h => h.object.visible);
+      if (LIFT.mesh) LIFT.mesh.geometry.boundingSphere = LIFT.mesh.geometry.boundingBox = null;   // (bounds measured while the arms were down would miss them up here)
       for (const [i, j] of [[0, 0], [14, 0], [-14, 0], [0, 14], [0, -14]]) { const lh = liftRay(x + i, y + j); if (lh != null && !(hit && hit.distance < lh)) return { key: 'lift', kind: 'lift' }; }
       return { key: 'pod', kind: 'pod' }; }
     // (a box the tap is in: the smallest (a small thing before a big one's box); none: the nearest middle of those grown to 44 x 44 px)
@@ -9369,8 +9370,9 @@ const Garage3D = (function () {
   function ownBottom(cv) {
     const lk = cv.M && cv.M.def && cv.M.def.look; if (lk && lk.ownBottom != null) return (cv.ownOut = !!lk.ownBottom);
     if (cv.spec && OPEN_UND[cv.spec.M.id]) return (cv.ownOut = true);
+    cv.root.updateWorldMatrix(true, true);   // (first: a car just shown stands on the turntable, away from the middle, its matrices not yet set)
     const L = [], ub = cv.under, bb = new THREE.Box3().setFromObject(ub), R = new THREE.Raycaster(), up = new V3(0, 1, 0), n = new V3();
-    cv.root.updateMatrixWorld(true); cv.v.bodyG.traverseVisible(o => { if (o.isMesh && o !== ub && o !== cv.dno) L.push(o); });
+    cv.v.bodyG.traverseVisible(o => { if (o.isMesh && o !== ub && o !== cv.dno) L.push(o); });
     const hits = (far) => { let hit = 0; R.far = far;
       for (let i = 0; i < 9; i++) for (let j = 0; j < 5; j++) { R.set(_uv.set(lerp(bb.min.x, bb.max.x, (i + 0.5) / 9), bb.min.y - 0.05, lerp(bb.min.z, bb.max.z, (j + 0.5) / 5)), up);
         const h = R.intersectObjects(L)[0]; if (h && h.face && n.copy(h.face.normal).transformDirection(h.object.matrixWorld).y < -0.3) hit++; }
