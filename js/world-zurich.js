@@ -19,8 +19,8 @@
     ico, inPoly, lerp, nrDem, nrDist, nrGH, nrGround, nrLC, nrLCf, nrNear, nrPrep, nrShade, nrTileGeo, nrTileOn, rng, shoreBand,
     sstep, valueNoise2, vary, waterMat, waterline
   } = API;
-  let T;   // (World's, for the build under way)
-  API.sync.push(() => { ({ T } = API); });
+  let T, LOD;   // (World's, for the build under way)
+  API.sync.push(() => { ({ T, LOD } = API); });
   const LAKE = 0;   // the lake's and the Limmat's level: the track's heights are metres above the lake (405.9 m)
 
   // ---- the leaves' texture (256 x 256, tiles, a tile ~3.3 m of a crown; the trees' material below): some 1500 leaves over one another, each with its
@@ -313,8 +313,9 @@
     const GRAN = [0.72, 0.71, 0.68], FACE = [0.36, 0.36, 0.35], SETT = [0.47, 0.46, 0.44], STEEL = [0.62, 0.61, 0.58], GROOVE = [0.16, 0.16, 0.16], YEL = [0.92, 0.78, 0.16];
     const KC = [GRAN, GRAN, FACE, FACE, SETT, SETT], KO = [-0.1, 0.12, 0.12, 0.16, 0.16, 0.46];   // (from the edge in: the granite top, its face's shadow, the gutter of setts)
     const quad = (g, a0, a1, b0, b1, c) => { const r0 = g.row([a0, a1], [c, c]), r1 = g.row([b0, b1], [c, c]); g.link(r0, r1, 0, 1); };
+    const roadG = [];   // (a chunk's asphalt: drawn with its asphalt pavements in one piece, added with the verges below)
     for (let c0 = 0; c0 < N; c0 += RC) {
-      const gr = new RB(true), gl = new RB(); let pr = -1, pk = -1, pt = -1, ptk = 0;
+      const gr = new RB(true), gl = new RB(); let pr = -1, pk = -1, pt = -1, ptk = 0; roadG.push(gr);
       for (let ii = c0; ii <= Math.min(c0 + RC, N); ii++) {
         const i = ii % N, w = T.wAt(i), offs = [-w, -w / 2, 0, w / 2, w], v = ii * ds / tileL;
         const r = gr.row(offs.map(o => Pt(i, o, 0.02)), offs.map(o => shade(i, o, w)), offs.map(o => [(o + w) / tileL, v])); if (pr >= 0) gr.link(pr, r, 0, 4); pr = r;
@@ -338,7 +339,7 @@
       for (const s of CRS) { const i = T.idx(s); if (i < c0 || i >= c0 + RC) continue;   // the crossings: bars of 0.5 m, 0.5 m apart, across the road
         const w = T.wAt(i), D = lanesN(i) >= 4 ? 4 : 3, nb = Math.floor(2 * w - 0.5);
         for (let q = 0; q < nb; q++) { const o = -(nb - 0.5) / 2 + q; quad(gl, PtF(s - D / 2, o, 0.034), PtF(s - D / 2, o + 0.5, 0.034), PtF(s + D / 2, o, 0.034), PtF(s + D / 2, o + 0.5, 0.034), YEL); } }
-      addM(gr, aMat); addM(gl, lMat);
+      addM(gl, lMat);
     }
     {   // the chequered line on the Utoquai
       const gq = new GB(true), i = T.startIdx, w = T.wAt(i), uM = Math.round(w * 2 / 0.8) / 16, HYp = (p) => T.hy[p[3]];
@@ -380,7 +381,7 @@
       return [[w, 0.0], [w + 0.6, 0.0], lift(Math.max(w + 0.9, bar - 0.2), 0.0), lift(bar + 0.8, 0.0), lift(bar + 3.0, -0.12)];
     };
 
-    const scen = new Chunks(192), scenN = new Chunks(192);   // (scenN: the small street furniture, casting no shadow: from the chase camera's height it would be a speck)
+    const scen = new Chunks(256), scenN = new Chunks(256), scenW = LOD.tier === 0 ? scenN : scen;   // (scenN: the small street furniture, casting no shadow: from the chase camera's height it would be a speck; scenW: the tram's poles and wires, with it on NIZKA)
     const CR = crowdCtx({ gH: nrGround, near: (x, z) => nrNear(x, z).dd, maxSlope: 0.5 });
     let nBld = 0, nMark = 0, nCan = 0, nEnd = 0; const CAN = new Set((ZD.street && ZD.street.canopy) || []);
 
@@ -865,7 +866,7 @@
     const fMat = (t) => hjCutMat(new THREE.MeshLambertMaterial({ map: t, vertexColors: true }), cut), matB = hjCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut);
     for (const t of [ZF.alt, ZF.hist, ZF.com, ZF.gnd]) { ownTex(t); out.winMaps.push(t); }   // (their windows lit at night: Render's litWindows)
     facC.addTo(root, fMat(tex.facade), true, true); FA.addTo(root, fMat(ZF.alt), true, true); FH.addTo(root, fMat(ZF.hist), true, true); FM.addTo(root, fMat(ZF.com), true, true);
-    gfl.addTo(root, fMat(ZF.gnd), true, true); roofs.addTo(root, fMat(ownTex(zhRoofTex())), true, true); flC.addTo(root, fMat(ownTex(zhGravelTex())), false, true);
+    gfl.addTo(root, fMat(ZF.gnd), true, true); roofs.addTo(root, fMat(ownTex(zhRoofTex())), LOD.tier > 0, true);   // (NIZKA: the roofs cast no shadow, the walls up to the eaves do) flC.addTo(root, fMat(ownTex(zhGravelTex())), false, true);
 
     /* ---- the side streets: OSM's whole (tools/zurich/side.py, ZD.side: within 230 m of the line, each on to 250 m, so none ends in the open
        where the chase camera sees it; user 15. 12.), drawn as the race's road is: the race's asphalt (its material, its colour), OSM's setts and
@@ -875,13 +876,13 @@
        and their overhead line, the bridges on their decks, the tunnels' mouths (the ramp's walls, the dark of the tunnel); the footways, the
        pavements, the cycle tracks and the steps (within 160 m) and the pedestrian areas in their surfaces; beyond 165 m (the fog, behind the
        houses) the surfaces alone ---- */
-    let nStreet = 0, nTramS = 0, nCrossS = 0, nPortal = 0, nFoot = 0, nPed = 0, nWireS = 0, nLineS = 0, nKerbS = 0, onSideSt = () => false, sideAt = () => null;
+    let nStreet = 0, nTramS = 0, nCrossS = 0, nPortal = 0, nFoot = 0, nPed = 0, nWireS = 0, nLineS = 0, nKerbS = 0, onSideSt = () => false, sideAt = () => null, sideGp = null;
     {
       const SD = ZD.side || { ways: [], foot: [], ped: [], portal: [], trams: [] };
       const ga = new Chunks(256, true), gp = new Chunks(256, true), gk = new Chunks(256);   // (the asphalt: aMat; setts, slabs: the ground's paving, gMat; the markings, kerbs, rails: lMat)
       const ACOL = [0.77, 0.77, 0.785], FCOL = [0.8, 0.8, 0.81], PCOL = [null, [0.6, 0.57, 0.53], [0.8, 0.78, 0.74], [0.82, 0.82, 0.8], [0.78, 0.72, 0.6]], PUV = [0, 1 / 3.5, 1 / 14, 1 / 28, 1 / 2];
       const WHITE = [0.9, 0.9, 0.87], CONC = [0.62, 0.61, 0.58], DARK = [0.06, 0.06, 0.07], STEP = [0.66, 0.64, 0.6], NOSE = [0.44, 0.43, 0.41];
-      const REACH = 230, FD = 165, UP = [0, 1, 0];
+      const REACH = 230, FD = 165, FS = 30, UP = [0, 1, 0];   // (FS: beyond it from the race the side streets' fine parts are drawn in fewer pieces: the kerb as its granite alone, a tram's rail as its steel alone, every third nose of the steps; nothing of OSM's is left out)
       const surfOf = (sf) => (sf ? [gp, PCOL[sf], PUV[sf]] : [ga, ACOL, 1 / 8]);   // ([chunks, colour, UV per metre]: the asphalt's 8 m tile as the race's)
       // an up-facing triangle with the up normal (the strips on a slope no longer shade in facets), its UVs the world's
       const tUp = (g, a, b, c, ca, cb, cc, us) => {
@@ -1030,7 +1031,9 @@
             nStreet++;
             if (!r.kerb || dl > FD) continue;
             for (const sd of [1, -1]) { const ex = mx + px * sd * r.W, ez = mz + pz * sd * r.W; if (!keep(ex, ez, tx, tz) || onOther(ex, ez, n) || (dk && deckOut([ex, ez]) < 0.5)) continue;   // the race's kerb, from the edge in
-              band(gk.get(mx, mz), x0, z0, x1, z1, NN, [sd * (r.W + 0.1), sd * (r.W - 0.12), sd * (r.W - 0.16), sd * (r.W - 0.46)], r.lift + 0.014, [GRAN, FACE, SETT], 0, hf); nKerbS++; }
+              if (dl > FS) band(gk.get(mx, mz), x0, z0, x1, z1, NN, [sd * (r.W + 0.1), sd * (r.W - 0.16)], r.lift + 0.014, [GRAN], 0, hf);
+              else band(gk.get(mx, mz), x0, z0, x1, z1, NN, [sd * (r.W + 0.1), sd * (r.W - 0.12), sd * (r.W - 0.16), sd * (r.W - 0.46)], r.lift + 0.014, [GRAN, FACE, SETT], 0, hf);
+              nKerbS++; }
           }
         }
         // the lane lines and the crossings (the lines stop 3.5 m short of a crossing, short of another street and off the trams' tracks)
@@ -1048,7 +1051,7 @@
           nCrossS++; }
       });
       // the trams' tracks in the side streets: the race's grooved rails (two per track, metre gauge, each its steel head and its groove)
-      const RAIL = [[-0.565, STEEL], [-0.495, GROOVE], [-0.46, null], [0.46, GROOVE], [0.495, STEEL], [0.565, null]];
+      const RAIL = [[-0.565, STEEL], [-0.495, GROOVE], [-0.46, null], [0.46, GROOVE], [0.495, STEEL], [0.565, null]], RAILF = [[-0.565, STEEL], [-0.46, null], [0.46, STEEL], [0.565, null]];
       const wireP = [], WH = 6.3;
       TR.forEach((pts) => { const VN = vnorm(pts), tr = { pts, VN }, at = along(tr), tot = tr.acc[tr.acc.length - 1];
         for (let k = 0; k + 1 < pts.length; k++) {
@@ -1056,20 +1059,20 @@
           const tx = (bx - ax) / len, tz = (bz - az) / len;
           for (let t = 0, h = 4; t < len; t += h) { h = stepAt(ax + tx * t, az + tz * t) > 1 ? 4 : 1; const t1 = Math.min(len, t + h + 0.05), x0 = ax + tx * t, z0 = az + tz * t, x1 = ax + tx * t1, z1 = az + tz * t1, mx = (x0 + x1) / 2, mz = (z0 + z1) / 2;
             const na = lerpN(VN[k], VN[k + 1], t / len), nb = lerpN(VN[k], VN[k + 1], t1 / len), NN = [na[0], na[1], nb[0], nb[1]];
-            if (nrDist(mx, mz) > FD || !keep(mx, mz, tx, tz)) continue; const sa = streetAt(mx, mz, -1, 0.5), y = sa ? sa[0].lift + 0.024 : 0.075;
-            band(gk.get(mx, mz), x0, z0, x1, z1, NN, RAIL.map(q => q[0]), y, RAIL.map(q => q[1]), 0, yOf(sa && sa[0])); nTramS++; }
+            const dl = nrDist(mx, mz); if (dl > FD || !keep(mx, mz, tx, tz)) continue; const sa = streetAt(mx, mz, -1, 0.5), y = sa ? sa[0].lift + 0.024 : 0.075, RL = dl > FS ? RAILF : RAIL;
+            band(gk.get(mx, mz), x0, z0, x1, z1, NN, RL.map(q => q[0]), y, RL.map(q => q[1]), 0, yOf(sa && sa[0])); nTramS++; }
         }
         // the overhead line: a span every ~34 m (on poles at the street's edges, or 3.6 m off a track of its own), the contact wire over the track
         let prev = null;
         for (let s = 2; s < tot; s += 34) { const [x, z] = at(s, 0); if (nrDist(x, z) > FD || isWater(x, z) || nrNear(x, z).dd < 6) { prev = null; continue; }
           const sa = streetAt(x, z, -1, 0.5), y = nrGround(x, z) + WH;
-          if (prev) { const [px0, pz0, py0] = prev, l = Math.hypot(x - px0, z - pz0); box(scen.get(x, z), (x + px0) / 2, (y + py0) / 2, (z + pz0) / 2, l, 0.04, 0.04, Math.atan2(z - pz0, x - px0), [0.16, 0.16, 0.17], [0.16, 0.16, 0.17]); }
+          if (prev) { const [px0, pz0, py0] = prev, l = Math.hypot(x - px0, z - pz0); box(scenW.get(x, z), (x + px0) / 2, (y + py0) / 2, (z + pz0) / 2, l, 0.04, 0.04, Math.atan2(z - pz0, x - px0), [0.16, 0.16, 0.17], [0.16, 0.16, 0.17]); }
           prev = [x, z, y]; wireP.push(sa ? [sa[1][0], sa[1][1], sa[2][0], sa[2][1], sa[0].W + 0.7] : [x, z, at(s, 1)[0] - x, at(s, 1)[1] - z, 3.6]); }
       });
       {   // the spans: the poles at the two edges (one per 3 m: the tracks of one street share them), the wire across
         const seen = new Map(), pc = [0.42, 0.44, 0.45], wc = [0.16, 0.16, 0.17], has = (x, z) => { for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const [a, b] of seen.get(key(Math.floor(x / 3) + i, Math.floor(z / 3) + j)) || []) if (Math.hypot(a - x, b - z) < 3) return true; return false; };
         for (const [cx, cz, nx, nz, w] of wireP) { const A = [cx + nx * w, cz + nz * w], B = [cx - nx * w, cz - nz * w]; if (has(...A) && has(...B)) continue;
-          const g = scen.get(cx, cz), y = nrGround(cx, cz) + WH + 0.25;
+          const g = scenW.get(cx, cz), y = nrGround(cx, cz) + WH + 0.25;
           for (const [x, z] of [A, B]) { if (has(x, z) || !freeAt(x, z, 0.4) || nrNear(x, z).dd < 4) continue; const q = key(Math.floor(x / 3), Math.floor(z / 3)); let a = seen.get(q); if (!a) seen.set(q, a = []); a.push([x, z]);
             cyl(g, x, nrGround(x, z) - 0.2, z, 0.12, WH + 1.1, 6, pc, pc); exclPush(x, z, 1.0); }
           box(g, cx, y, cz, 2 * w, 0.04, 0.04, Math.atan2(nz, nx), wc, wc); nWireS++; }
@@ -1093,10 +1096,10 @@
           const [ax, az] = pts[k], [bx, bz] = pts[k + 1], len = Math.hypot(bx - ax, bz - az); if (len < 0.2) continue;
           const tx = (bx - ax) / len, tz = (bz - az) / len;
           for (let t = 0, h = 4; t < len; t += h) { const t1 = Math.min(len, t + h + 0.05), x0 = ax + tx * t, z0 = az + tz * t, x1 = ax + tx * t1, z1 = az + tz * t1, mx = (x0 + x1) / 2, mz = (z0 + z1) / 2;
-            if (nrDist(mx, mz) > FD || isWater(mx, mz) || nrNear(mx, mz).dd < 3.5 || inBld(mx, mz)) continue;
+            const dl = nrDist(mx, mz); if (dl > FD || isWater(mx, mz) || nrNear(mx, mz).dd < 3.5 || inBld(mx, mz)) continue;
             const na = lerpN(VN[k], VN[k + 1], t / len), nb = lerpN(VN[k], VN[k + 1], t1 / len), NN = [na[0], na[1], nb[0], nb[1]];
-            if (kd === 2) { band(gk.get(mx, mz), x0, z0, x1, z1, NN, [W, -W], 0.035, [STEP], 0, surfY);
-              for (let e = Math.ceil(ss + t / 0.35) * 0.35 - ss; e < t1; e += 0.35) { const ex = ax + tx * e, ez = az + tz * e, n2 = lerpN(VN[k], VN[k + 1], e / len); band(gk.get(mx, mz), ex, ez, ex + tx * 0.07, ez + tz * 0.07, [n2[0], n2[1], n2[0], n2[1]], [W, -W], 0.045, [NOSE], 0, surfY); } }
+            if (kd === 2) { band(gk.get(mx, mz), x0, z0, x1, z1, NN, [W, -W], 0.035, [STEP], 0, surfY); const nd = dl > FS ? 1.05 : 0.35;
+              for (let e = Math.ceil(ss + t / nd) * nd - ss; e < t1; e += nd) { const ex = ax + tx * e, ez = az + tz * e, n2 = lerpN(VN[k], VN[k + 1], e / len); band(gk.get(mx, mz), ex, ez, ex + tx * 0.07, ez + tz * 0.07, [n2[0], n2[1], n2[0], n2[1]], [W, -W], 0.045, [NOSE], 0, surfY); } }
             else band(gS.get(mx, mz), x0, z0, x1, z1, NN, [W, -W], 0.035, [col], us, surfY);
             drew = true; }
           ss += len;
@@ -1118,7 +1121,7 @@
           drew = true; }
         if (drew) nPed++;
       }
-      ga.addTo(root, aMat, false, true); gp.addTo(root, gMat, false, true); gk.addTo(root, lMat, false, true);
+      ga.addTo(root, aMat, false, true); gk.addTo(root, lMat, false, true); sideGp = gp;   // (the paving: added with the quays' below, in the same cells)
     }
 
     /* ---- the start: a gantry over the road with its five lights (no words); the crowd behind the fences, few ---- */
@@ -1281,14 +1284,14 @@
         const s0 = sAt(d), i = T.idx(s0); if (onBridgeS(s0) || bend[i] || !tramI[i]) { poles.push(null); continue; }
         const pp = []; for (const side of [-1, 1]) { const o = side * ((side > 0 ? T.br[i] : T.bl[i]) + 1.3), x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o; pp.push(freeAt(x, z, 0.6) ? [x, z, o] : null); }
         if (!pp[0] || !pp[1]) { poles.push(null); continue; }
-        const g = scen.get(T.px[i], T.pz[i]), y = T.hy[i];
+        const g = scenW.get(T.px[i], T.pz[i]), y = T.hy[i];
         for (const [x, z] of pp) { cyl(g, x, nrGround(x, z) - 0.2, z, 0.14, HP + 0.2, 6, pc, pc); CR.avoid(x, z, 0.5); exclPush(x, z, 1.2); nPole++; }
         box(g, T.px[i] + T.nx[i] * (pp[0][2] + pp[1][2]) / 2, y + HW + 0.25, T.pz[i] + T.nz[i] * (pp[0][2] + pp[1][2]) / 2, 0.05, 0.05, pp[1][2] - pp[0][2], T.hd[i], wc, wc);
         poles.push([i, d]);
       }
       for (let k = 0; k + 1 < poles.length; k++) { const A = poles[k], B = poles[k + 1]; if (!A || !B) continue;   // (the contact wires over the two tracks, between spans)
         for (const o of tracksAt(A[0])) { const a = Pt(A[0], o, HW), b = Pt(B[0], o, HW), len = Math.hypot(b[0] - a[0], b[2] - a[2]);
-          box(scen.get(a[0], a[2]), (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, len, 0.04, 0.04, Math.atan2(b[2] - a[2], b[0] - a[0]), wc, wc); } }
+          box(scenW.get(a[0], a[2]), (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, len, 0.04, 0.04, Math.atan2(b[2] - a[2], b[0] - a[0]), wc, wc); } }
     }
 
     /* ---- the trees: OSM's (the street trees and the quay's), the parks' and the gardens' from the land cover, within 60 m ---- */
@@ -1475,7 +1478,7 @@
             vsf[si][i] = f < 0 ? 0 : f; nVs[f < 0 ? 0 : f]++; } }
       }
       for (let c0 = 0; c0 < N; c0 += RC) {
-        const gv = new RB(true), ga = new RB(true), pv = [null, null];   // (the asphalt's pavements: aMat; the others: the ground's paving, gMat)
+        const gv = new RB(true), ga = roadG[c0 / RC], pv = [null, null];   // (the asphalt's pavements: aMat, in the road's own piece; the others: the ground's paving, gMat)
         for (let ii = c0; ii <= Math.min(c0 + RC, N); ii++) {
           const i = ii % N, ip = (ii - 1 + N) % N;
           for (const side of [-1, 1]) {
@@ -1489,7 +1492,7 @@
         }
         addM(gv, gMat); addM(ga, aMat);
       }
-      const gp = new Chunks(256, true);
+      const gp = sideGp;
       for (const q4 of quayStrips) gp.get(q4[0][0], q4[0][2]).quadUp(q4[0], q4[1], q4[2], q4[3], q4.map(p => API.nrGCol(p[0], p[2]).slice()), q4.map(p => [p[0] / 14, -p[2] / 14]));
       gp.addTo(root, gMat, false, true);
       G.col = G.cov = P.edge = null;   // (build only)
