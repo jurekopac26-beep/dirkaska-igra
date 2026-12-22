@@ -117,6 +117,14 @@ try {
   const still = await page.evaluate(() => ({ izid: !!document.getElementById('sola-izid'), screen: window.__game.screen }));
   T.check('the results stay until a button (no automatic return)', still.izid, JSON.stringify(still));
 
+  // 5b. a phone on its side: both buttons on the screen without scrolling, the panel too
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.waitForTimeout(400);
+  const ph = await page.evaluate(() => { const I = document.getElementById('sola-izid');
+    return { b: [...I.querySelectorAll('.btn')].map(e => { const r = e.getBoundingClientRect(), h = document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2); return r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth && (h === e || e.contains(h)); }), over: I.scrollHeight - I.clientHeight }; });
+  T.check('the results at 844×390: Ponovi and Nazaj on the screen without scrolling', ph.b.length === 2 && ph.b.every(Boolean) && ph.over <= 0, JSON.stringify(ph));
+  await page.setViewportSize({ width: 1280, height: 720 });
+
   // 6. Ponovi: the drive again, the results gone, the HUD back
   await page.click('#sola-izid [data-act="sola-go"]');
   await page.waitForFunction(() => !document.getElementById('sola-izid') && window.__game.race && window.__game.race.track.def.id === 'sola' && ['intro', 'lights', 'racing'].includes(window.__game.phase), null, { timeout: 120000 });

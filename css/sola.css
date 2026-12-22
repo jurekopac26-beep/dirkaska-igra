@@ -145,3 +145,20 @@ body.sola-voz { --map-w: clamp(120px, 28vh, 250px); --map-h: calc(var(--map-w) *
 #sola-izid .sola-rows em { font-style: normal; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
 #sola-izid .sola-btns { display: flex; gap: 10px; justify-content: center; margin-top: clamp(12px, 2.6vh, 22px); }
 #sola-izid .sola-btns .btn { min-width: 8em; }
+/* a phone on its side: two columns, at the left the title, the numbers and the buttons, at the right the tasks (they scroll by themselves on a
+   very low screen): the buttons are on the screen without scrolling */
+@media (orientation: landscape) and (max-height: 500px) {
+  #sola-izid { padding: calc(8px + var(--st, 0px)) calc(12px + var(--sr, 0px)) calc(8px + var(--sb, 0px)) calc(12px + var(--sl, 0px)); overflow: hidden; }
+  #sola-izid .sola-iz { display: grid; grid-template: auto auto 1fr auto / minmax(0, 1fr) minmax(0, 1.05fr); column-gap: clamp(14px, 3vw, 28px); width: min(800px, 100%);
+    max-height: calc(100vh - 16px - var(--st, 0px) - var(--sb, 0px)); padding: 12px clamp(12px, 2.4vw, 22px); }
+  #sola-izid .sola-iz > * { grid-column: 1; }
+  #sola-izid h2 { font-size: clamp(20px, 7vh, 30px); }
+  #sola-izid .sola-grid { flex-wrap: wrap; align-content: center; gap: 6px; margin-top: 8px; }
+  #sola-izid .sola-grid div { flex: 1 1 40%; padding: 6px 4px; }
+  #sola-izid .sola-grid b { font-size: clamp(14px, 4.6vh, 20px); }
+  #sola-izid .sola-rows { grid-column: 2; grid-row: 1 / -1; align-self: center; margin: 0; min-height: 0; max-height: 100%; overflow-y: auto; overscroll-behavior: contain; }
+  #sola-izid .sola-rows li { padding: 3px 4px; font-size: 13px; line-height: 1.22; }
+  #sola-izid .sola-rows li:first-child { border-top: 0; }
+  #sola-izid .sola-btns { margin-top: 10px; }
+  #sola-izid .sola-btns .btn { flex: 1; min-width: 0; padding-left: 8px; padding-right: 8px; }
+}
