@@ -267,6 +267,7 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 | 10.28 | #1088 | Grafika: rezerva telefonskega proračuna Batangas, Río Hondo (`grafika/rezerva-batangas-riohondo-bt`) | croatiadata | osnutek; pogled nespremenjen, zlate vrednosti 2 prog. |
 | 9. 12. | #1680 | Podaljšava: Cusco, Peru na ~1:30 (`podaljsava/cusco`) | jure.kopac26 | spojen svež `main` (merge, 9. 12.); čaka CI in Ready. |
 | 10.27 | #1615 | Zbirka: komentator po progah, 15 prog (`zbirna/komentator`) | biketraveler | spojen svež `main`, rdeči Katu test je že popravljen na `main`; čaka zeleni CI. |
+| 10.28 | #1394 | AI v dežju: `aiPace` v dežju pojema, brez plina pri polnem volanu, samo vožnja tekmecev (`popravek-voznje/ai-dez`) | jure.kopac26 | osnutek; spojen svež `main` 9. 12., golden z `main`; čaka `golden.yml` in zeleni CI. |
 | 10.28 | #1589 | Zavetrje: tretja možnost »Samo s polnim plinom« v Nastavitvah, privzeto ostane Vklop (`fizika/zavetrje-poln-plin-2`; nadomešča #1062, odločitev 6. 12.) | jure.kopac26 | osnutek; `slip.test.js` 12/12, privzeto do bita kot `main`; pred združitvijo svež `main`. |
 | 10.28 | #663 | Najboljše vožnje: 10 najboljših kronometrov na progo in vreme, deljenje `.rrp` (`najboljse-voznje`) | croatiadata | osnutek, testi zeleni 4. 12. na svežem `main`; »Ready for review« ob mestu med prvima dvema, »Squash and merge«. |
 | 10.29 | #1276 | Nov avto KONDOR GT (super, FR; `avto-kondor`), vzporedno z JAZBEC R in VOLK RS | biketraveler | osnutek; ob konfliktu skupnih seznamov ohrani vrstice vseh treh avtov. |
