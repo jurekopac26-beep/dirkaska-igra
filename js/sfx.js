@@ -15,7 +15,7 @@ const Sfx = (function () {
   function create(hint) {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return false;
-    try { ctx = new AC({ latencyHint: hint || 'interactive' }); } catch (_) { try { ctx = new AC(); } catch (e) { return false; } }
+    try { ctx = new AC({ latencyHint: hint || 'interactive' }); } catch (_) { try { ctx = new AC(); } catch (e) { W.err = errName(e); return false; } }
     master = ctx.createGain(); master.gain.value = enabled ? volume : 0;
     const comp = ctx.createDynamicsCompressor();
     comp.threshold.value = -14; comp.knee.value = 10; comp.ratio.value = 4; comp.attack.value = 0.004; comp.release.value = 0.2;
@@ -1325,7 +1325,7 @@ const Sfx = (function () {
 
   function resume() {
     if (!ctx && !create()) return;
-    if (ctx.state !== 'running') { try { const p = ctx.resume(); if (p && p.catch) p.catch(() => { }); } catch (_) { } }   // (refused: heal and watch try again)
+    if (ctx.state !== 'running') { try { const p = ctx.resume(); if (p && p.catch) p.catch((e) => { W.err = errName(e); }); } catch (e) { W.err = errName(e); } }   // (refused: heal and watch try again)
     idleKick();
   }
   function setEnabled(v) { enabled = !!v; if (master) master.gain.setTargetAtTime(enabled ? volume : 0, ctx.currentTime, 0.05); if (!enabled) pitFreeAll(); idleKick(); }
@@ -1375,7 +1375,7 @@ const Sfx = (function () {
   function heal() {
     if (!running || (typeof document !== 'undefined' && document.hidden)) return;
     const t = performance.now(); if (t - reTry < 1000) return; reTry = t;
-    try { const p = ctx.resume(); if (p && p.catch) p.catch(() => { }); } catch (_) { }
+    try { const p = ctx.resume(); if (p && p.catch) p.catch((e) => { W.err = errName(e); }); } catch (e) { W.err = errName(e); }
   }
   // is the race really heard? (popravek 22. 12.: still no sound in any race on a phone, while the garage and the menu's music, each with a
   // context of its own, played.) Once a second while the race runs, the sound is on and the page is shown: the context runs, its clock goes
@@ -1384,7 +1384,8 @@ const Sfx = (function () {
   // clock stands, silence or not a number at its end) is not waited for any longer: closed, and a new one built with all the voices, with the
   // larger buffer ('playback': a phone too slow for the small one gets its sound too). Each further try waits twice as long (3, 6, ... 96 s),
   // a new race or the end of a pause starts from 3 s again
-  const W = { t: 0, clock: 0, bad: 0, tries: 0, n: 0, peak: -1, why: '' };
+  const W = { t: 0, clock: 0, bad: 0, tries: 0, n: 0, peak: -1, why: '', err: '', rate: -1, top: 0, out: '' };
+  const errName = (e) => String((e && (e.name || e.message)) || e).replace(/\s+/g, '_').slice(0, 40);   // (the last refusal of the sound, for the report: health)
   let ear = null, earB = null;
   function regain(g, v) { if (g.gain.value > v * 0.5) return; g.gain.cancelScheduledValues(0); g.gain.setValueAtTime(v, ctx.currentTime); W.why = 'gain'; }
   function peakOut() {   // the loudest sample at the way out now (-1: this browser cannot say; NaN: broken)
@@ -1401,12 +1402,13 @@ const Sfx = (function () {
     const t = performance.now(), el = t - W.t; if (W.t && el < 1000) return;
     const c = ctx.currentTime, dc = c - W.clock, first = !W.t || el > 5000; W.t = t; W.clock = c;
     if (first) { W.bad = 0; return; }   // (after a pause or a long frame: measured from now on)
+    W.rate = dc / (el / 1000); W.out = [master, bus, duck].map(g => +g.gain.value.toFixed(2)).join('/');
     let ok = ctx.state === 'running';
     if (!ok) W.why = ctx.state;
     else if (dc < el / 2000) { ok = false; W.why = 'clock'; }
     else {
       regain(master, volume); regain(bus, 1);
-      W.peak = peakOut(); if (W.peak === 0 || W.peak !== W.peak) { ok = false; W.why = 'silent'; }
+      W.peak = peakOut(); if (W.peak > W.top) W.top = W.peak; if (W.peak === 0 || W.peak !== W.peak) { ok = false; W.why = 'silent'; }
     }
     if (ok) { W.bad = 0; return; }
     if (++W.bad >= 3 * 2 ** Math.min(5, W.tries)) { W.tries++; rebuild(); }
@@ -1887,7 +1889,8 @@ const Sfx = (function () {
   const engines = () => ctx && eng ? { player: { kind: eng.kind, f: +eng.o.frequency.value.toFixed(1), boost: +eng.boost.toFixed(2), pops: eng.pops, bov: eng.bov || 0 }, shifts,
     ai: ai.map(v => ({ kind: v.car && v.car.m.sndP ? v.car.m.sndP.kind : v.kind, car: v.car ? v.car.name : null, dop: +v.dop.toFixed(3), gain: +v.out.gain.value.toFixed(4) })) } : null;
   // how the race's sound stands (the tests; Napake's report): the context, its gains, the last peak heard, how often it was built anew and why
-  const health = () => ({ on: enabled, state: ctx ? ctx.state : 'none', master: master ? +master.gain.value.toFixed(3) : 0, bus: bus ? +bus.gain.value.toFixed(3) : 0, peak: +W.peak.toFixed(4), rebuilt: W.n, why: W.why });
+  const health = () => ({ on: enabled, state: ctx ? ctx.state : 'none', master: master ? +master.gain.value.toFixed(3) : 0, bus: bus ? +bus.gain.value.toFixed(3) : 0, peak: +W.peak.toFixed(4), rebuilt: W.n, why: W.why,
+    hz: ctx ? ctx.sampleRate : 0, time: ctx ? +ctx.currentTime.toFixed(1) : 0, rate: +W.rate.toFixed(2), top: +W.top.toFixed(4), out: W.out, err: W.err });   // (rate: how fast its clock went in the race, 1 as it should; top: the loudest heard; out: the gains on the way out during the race)
   const api = { health, resume, setEnabled, setRunning, setDuck, suspend, audio: () => ctx, update,   // (audio: the context, for the co-driver's recorded voice, Comm)
     crash, beep, click, radio, shiftPop, shift, engines, thunder, get thunders() { return thunders; }, knock, wrench, silence, levels, siren, carHorn, thud, pop, radioOpen, radioClose, radioBed, probe, KINDS: Object.keys(KITS), get ready() { return !!ctx && ctx.state === 'running'; } };
   window.Sfx = api;
