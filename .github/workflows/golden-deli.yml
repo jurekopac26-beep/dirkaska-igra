@@ -162,6 +162,7 @@ jobs:
       - name: Commit in push
         env:
           REF: ${{ inputs.ref }}
+          OSNOVA: ${{ needs.razdeli.outputs.sha }}
         run: |
           git add -A tests/golden
           if git diff --cached --quiet; then echo "Golden je že sveže: nič za commit." | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; fi
@@ -169,7 +170,18 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit -q -m 'golden: osvežitev (Actions)'
-          if ! git push origin "HEAD:refs/heads/$REF"; then
-            git pull --rebase origin "$REF" && git push origin "HEAD:refs/heads/$REF"
-          fi
+          # golden velja samo za izmerjeno kodo (OSNOVA): na veji so med osveževanjem lahko prišli le golden in dokumenti. Vsak ukaz je v svoji
+          # vrstici (brez &&), da napaka ustavi posel; rebase gre na isti FETCH_HEAD, ki je preverjen; veja se lahko premakne še med tem, zato 3 poskusi
+          potisnjeno=
+          for poskus in 1 2 3; do
+            git fetch origin "refs/heads/$REF"
+            prepisana=
+            git merge-base --is-ancestor "$OSNOVA" FETCH_HEAD || prepisana=1
+            if [ -n "$prepisana" ]; then echo "Veja $REF je bila med osveževanjem prepisana: golden ni potisnjen, zaženi osvežitev znova." | tee -a "$GITHUB_STEP_SUMMARY"; exit 1; fi
+            drugo=$(git diff --no-renames --name-only "$OSNOVA" FETCH_HEAD -- . ':(exclude)tests/golden' ':(exclude)docs')
+            if [ -n "$drugo" ]; then printf 'Na veji %s se je med osveževanjem spremenila koda: golden (izmerjen na stari) ni potisnjen, zaženi osvežitev znova. Spremenjeno:\n%s\n' "$REF" "$drugo" | tee -a "$GITHUB_STEP_SUMMARY"; exit 1; fi
+            git rebase FETCH_HEAD
+            if git push origin "HEAD:refs/heads/$REF"; then potisnjeno=1; break; fi
+          done
+          if [ -z "$potisnjeno" ]; then echo "Push na vejo $REF ni uspel: golden ni potisnjen." | tee -a "$GITHUB_STEP_SUMMARY"; exit 1; fi
           echo "Osvežen golden na veji $REF: $(git rev-parse --short HEAD)" | tee -a "$GITHUB_STEP_SUMMARY"

@@ -81,7 +81,7 @@ ne preskakuj in ne izklapljaj: sprememba samo izbere, kateri nabor teče pri kat
   celoti). Dve osvežitvi × 3 dele = 6 poslov, testom ostane 14 (Hitri krog jih rabi 8 in nekaj kratkih); s 4 deli bi jih 12. Prej 71–172 min (7 zagonov),
   po delih ocena ~25–60 min in čakanje na prost stroj (ocena, še ne izmerjeno).
 - **Odmrznitev prek `golden.yml`** (22. 12. 2026, uporabnik: »Vpis prek golden.yml«, Zürich): vhoda `odmrzni` (en id) in `razlog` (odločitev z datumom),
-  samo skupaj in samo na izrecno prošnjo uporabnika za to progo, dodata v isti commit vpis v `tests/golden/testne-proge.json`; združitev se ustavi, če se
+  samo skupaj in samo na izrecno prošnjo uporabnika za to progo (razlog jo mora imenovati, veja jo mora spreminjati, sicer se zagon ustavi), dodata v isti commit vpis v `tests/golden/testne-proge.json`; združitev se ustavi, če se
   spremeni katera druga zamrznjena proga. Brez njiju datoteka ostane enaka.
 - **Samo en avto** (22. 12. 2026, uporabnik: pull request enega avta ali ene proge preveri samo ta avto ali to progo): če so spremenjene samo lastne
   datoteke avtov (`js/cars/<id>.js`) in dokumenti, Hitri krog požene iste povezane teste, `deli`, `fleet` in `browser/garage` pa samo s temi avti

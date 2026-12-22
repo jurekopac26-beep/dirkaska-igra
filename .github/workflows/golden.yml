@@ -10,7 +10,8 @@
 #   Dodaj: -f 'inputs[izjema]=skupna koda je bila že osvežena v celoti'.
 # Vhoda »odmrzni« (en id) in »razlog« (odločitev uporabnika z datumom), samo skupaj in samo na izrecno prošnjo uporabnika za to progo: v isti commit gre
 #   še tests/golden/testne-proge.json (node tests/testne-proge.test.js --dovoli <id> "<razlog>"); druge zamrznjene proge ostanejo enake. Brez njiju se
-#   datoteka ne spremeni. Dodaj: -f 'inputs[odmrzni]=<id>' -f 'inputs[razlog]=<odločitev, datum>'.
+#   datoteka ne spremeni. Razlog mora imenovati to progo (id; velike črke, naglasi in presledki ne štejejo: »Zürich« = zurich) in veja jo mora
+#   spreminjati, sicer se zagon ustavi. Dodaj: -f 'inputs[odmrzni]=<id>' -f 'inputs[razlog]=<odločitev, datum>'.
 # Hkrati tečeta največ 2 osvežitvi, druge čakajo v vrsti (concurrency pri poslu golden).
 # Pozor: push z GITHUB_TOKEN ne sproži drugih potekov (Testi se na veji ne zaženejo sami): po osvežitvi zaženi Testi
 # ročno (workflow_dispatch) na tej veji.
@@ -38,7 +39,7 @@ on:
         required: false
         default: ''
       razlog:
-        description: 'Odločitev uporabnika za odmrznitev, z datumom (npr. »uporabnik 22. 12. 2026: …«)'
+        description: 'Odločitev uporabnika za odmrznitev, z imenom proge in datumom (npr. »uporabnik 22. 12. 2026: …«)'
         type: string
         required: false
         default: ''
@@ -85,7 +86,7 @@ jobs:
           echo "mesto=$(( $(printf '%s' "$ref" | cksum | cut -d' ' -f1) % 2 ))" >> "$GITHUB_OUTPUT"
           echo "Veja: $ref; proge: ${IZBRANE:-vse}${ODMRZNI:+; odmrznjena: $ODMRZNI}" | tee -a "$GITHUB_STEP_SUMMARY"
       # orodje je z main (tudi za starejše veje), zgodovina vseh vej brez vsebin datotek (sparse-checkout: filter blob:none)
-      - if: ${{ inputs.proge != '' }}
+      - if: ${{ inputs.proge != '' || inputs.odmrzni != '' }}
         uses: actions/checkout@v5
         with:
           fetch-depth: 0
@@ -101,6 +102,14 @@ jobs:
           IZBRANE: ${{ inputs.proge }}
           IZJEMA: ${{ inputs.izjema }}
         run: node tools/golden-seznam.js origin/main "origin/$REF" "$IZBRANE" "$IZJEMA" | tee -a "$GITHUB_STEP_SUMMARY"
+      - if: ${{ inputs.odmrzni != '' }}
+        name: Odmrznitev je za to progo
+        shell: bash   # (pipefail: izhod orodja, ne tee)
+        env:
+          REF: ${{ steps.veja.outputs.ref }}
+          ODMRZNI: ${{ inputs.odmrzni }}
+          RAZLOG: ${{ inputs.razlog }}
+        run: node tools/golden-seznam.js odmrzni origin/main "origin/$REF" "$ODMRZNI" "$RAZLOG" | tee -a "$GITHUB_STEP_SUMMARY"
 
   golden:
     name: Osvežitev golden

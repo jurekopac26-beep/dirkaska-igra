@@ -9,7 +9,7 @@ const { spawnSync } = require('child_process');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { preveri } = require('../tools/golden-seznam.js');
+const { preveri, odmrznitev } = require('../tools/golden-seznam.js');
 const { DELOV, razdeli, pripravi, zdruzi } = require('../tools/golden-deli.js');
 
 let bad = 0;
@@ -82,6 +82,23 @@ try {
     primer('izbrisana proga: samo polna osvežitev', () => { rm('js/tracks/ccc.js'); put('index.html', skr(SKRIPTE.filter(s => s !== 'tracks/ccc'))); }, 'aaa', { ok: false, skupne: 1 });
     primer('sim.js: samo CRASH_AT spremenjene proge', () => { vec('js/tracks/aaa.js')(); put('tests/lib/sim.js', get('tests/lib/sim.js').replace('aaa: 1', 'aaa: 2')); }, 'aaa', { ok: true });
     primer('sim.js: kaj drugega', () => { vec('js/tracks/aaa.js')(); put('tests/lib/sim.js', get('tests/lib/sim.js').replace('DT = 1', 'DT = 2')); }, 'aaa', { ok: false, skupne: 1 });
+    for (const f of ['tests/golden.test.js', 'tests/races.test.js', 'tests/lib/golden.js', 'tests/lib/core.js', 'tests/browser/world.test.mjs', 'tests/browser/perf.test.mjs', 'tests/browser/lib.mjs', 'package.json']) {
+      const s = primer(`${f} (meri reference): vpliva na vse`, () => put(f, 'x'), 'aaa', { ok: false, skupne: 1 });
+      check('  sporočilo imenuje datoteko', s.includes(f), s);
+    }
+
+    // odmrznitev: razlog imenuje progo (brez velikih črk, naglasov, presledkov), veja jo spreminja
+    git('checkout', '-q', '-B', 'veja', 'osnova');
+    put('js/tracks/zurich.js', track('zurich')); put('docs/proge/sacalobra.md', 'x'); put('tests/golden/proge/bbb.json', '{}'); commit('odmrznitev');
+    const odm = (id, razlog) => odmrznitev({ osnova: 'main', glava: 'veja', id, razlog, cwd: dir });
+    const RZ = 'uporabnik 22. 12. 2026: »Vpis prek golden.yml« (odmrznitev proge Zürich za dodelavo, #1989)';
+    check('odmrzni: pravi razlog za zurich velja (Zürich, tudi razstavljen naglas, ZURICH, id)', [RZ, RZ.normalize('NFD'), '22. 12.: ZURICH', '22. 12.: zurich'].every(r => odm('zurich', r).ok), odm('zurich', RZ).sporocilo);
+    check('  ime iz več besed (Sa Calobra)', odm('sacalobra', '22. 12.: Sa Calobra').ok);
+    check('  razlog brez proge, za drugo progo ali z daljšo besedo: ustavljeno', ['uporabnik 22. 12. 2026: »Vpis prek golden.yml«', '22. 12.: Hakone', '22. 12.: zurichberg'].every(r => /razlog ne imenuje proge zurich/.test(odm('zurich', r).sporocilo) && !odm('zurich', r).ok));
+    check('  veja proge ne spreminja (samo njen golden ali nič): ustavljeno', ['bbb', 'aaa'].every(id => !odm(id, `22. 12.: ${id}`).ok && /ne spreminja/.test(odm(id, `22. 12.: ${id}`).sporocilo)));
+    const zo = (...a) => spawnSync('node', [path.join(KOREN, 'tools', 'golden-seznam.js'), 'odmrzni', ...a], { cwd: dir, encoding: 'utf8' }).status;
+    check('  ukazna vrstica: izhod 0, 1 in 2', zo('main', 'veja', 'zurich', RZ) === 0 && zo('main', 'veja', 'aaa', RZ) === 1 && zo('main', 'veja', 'zurich', '') === 2 && zo('main', 'veja', 'zurich') === 2);
+
     // samo spremembe veje: kar je medtem prišlo na main, ne šteje
     git('checkout', '-q', 'main'); vec('js/core.js')(); commit('main naprej');
     primer('nov commit na main ne šteje (merge-base)', vec('js/tracks/ccc.js'), 'ccc', { ok: true });
@@ -90,6 +107,7 @@ try {
       && zagon('main', 'ni-take', 'aaa').status === 2 && zagon('main').status === 2);
     const g = fs.readFileSync(path.join(KOREN, '.github', 'workflows', 'golden.yml'), 'utf8');
     check('golden.yml: preverba v poslu Veja, pred poslom golden, samo s seznamom', /^  veja:[\s\S]*if: \$\{\{ inputs\.proge != '' \}\}\n\s+name: Seznam prog je popoln[\s\S]*node tools\/golden-seznam\.js origin\/main "origin\/\$REF" "\$IZBRANE" "\$IZJEMA"[\s\S]*^  golden:/m.test(g));
+    check('golden.yml: odmrzni se preveri v poslu Veja, tudi brez seznama prog', /- if: \$\{\{ inputs\.proge != '' \|\| inputs\.odmrzni != '' \}\}\n\s+uses: actions\/checkout[\s\S]*- if: \$\{\{ inputs\.odmrzni != '' \}\}\n\s+name: Odmrznitev je za to progo\n\s+shell: bash[\s\S]*node tools\/golden-seznam\.js odmrzni origin\/main "origin\/\$REF" "\$ODMRZNI" "\$RAZLOG"[\s\S]*^  golden:/m.test(g));
   }
 
   // 2. golden-pretvori
@@ -252,6 +270,39 @@ try {
     check('  oba vhoda gresta do --dovoli in združitve prek env; vpis v poslu brez pravice pisanja', /\n\s+odmrzni: \$\{\{ inputs\.odmrzni \}\}\n\s+razlog: \$\{\{ inputs\.razlog \}\}/.test(g)
       && w.includes('\n          [ -n "$ODMRZNI" ] || exit 0\n          rm -rf golden-orodje ') && w.includes('\n          node tests/testne-proge.test.js --dovoli "$ODMRZNI" "$RAZLOG"\n') && w.indexOf('--dovoli "') < w.indexOf('\n  del:') && w.includes('zdruzi "$NACRT" golden-izhod "$ODMRZNI" "$RAZLOG"'));
     check('  commit samo za tests/golden, sporočilo kot prej', /git add -A tests\/golden\n/.test(w) && /git commit -q -m 'golden: osvežitev \(Actions\)'/.test(w));
+
+    // korak »Commit in push« iz golden-deli.yml v plitvem klonu, kot ga požene GitHub (bash -e): kaj pristane na veji, če se je med osveževanjem premaknila
+    const korak = w.match(/- name: Commit in push\n[\s\S]*?\n {8}run: \|\n((?: {10}.*\n?|\n)+)/)[1].replace(/^ {10}/gm, '');
+    const potisni = (medtem, { hook = '', osvezeno = 'nov\n' } = {}) => {   // medtem(r): commiti drugih na veji po izmeri; hook: pre-push v klonu
+      const r = repo(), klon = r.dir + '-klon', povzetek = r.dir + '-povzetek';
+      mape.push(klon, povzetek);
+      r.put('js/core.js', '1\n'); r.put('docs/a.md', '1\n'); r.put('tests/golden/perf.json', 'star\n'); r.put('tests/golden/trki.json', '1\n'); r.commit('prej'); r.put('js/core.js', '2\n'); r.commit('osnova');
+      r.git('checkout', '-q', '-b', 'veja'); const osnova = r.git('rev-parse', 'HEAD');
+      r.git('clone', '-q', '--depth', '1', '-b', 'veja', 'file://' + r.dir, klon);
+      medtem(r); r.git('checkout', '-q', 'main');
+      fs.writeFileSync(path.join(klon, 'tests', 'golden', 'perf.json'), osvezeno);
+      if (hook) fs.writeFileSync(path.join(klon, '.git', 'hooks', 'pre-push'), '#!/bin/sh\n' + hook.replaceAll('$ORIGIN', r.dir), { mode: 0o755 });
+      const prej = r.git('rev-parse', 'veja');
+      const z = spawnSync('bash', ['-e', '-c', korak], { cwd: klon, encoding: 'utf8', env: { ...process.env, REF: 'veja', OSNOVA: osnova, GITHUB_STEP_SUMMARY: povzetek } });
+      return { izhod: z.status, isto: r.git('rev-parse', 'veja') === prej, na: (f) => r.git('show', 'veja:' + f), izpis: z.stdout + z.stderr };
+    };
+    const drugi = (...f) => (r) => { for (const [x, t] of f) r.put(x, t); r.commit('medtem'); };
+    const p1 = potisni(() => {}), p2 = potisni(drugi(['docs/a.md', '2'], ['tests/golden/trki.json', '2']));
+    check('push: veja je ista: golden potisnjen', p1.izhod === 0 && !p1.isto && p1.na('tests/golden/perf.json') === 'nov', p1.izpis);
+    check('  medtem samo docs in golden: potisnjen za njimi', p2.izhod === 0 && p2.na('tests/golden/perf.json') === 'nov' && p2.na('docs/a.md') === '2' && p2.na('tests/golden/trki.json') === '2', p2.izpis);
+    const p0 = potisni(() => {}, { osvezeno: 'star\n' });
+    check('  golden enak: brez commita, izhod 0', p0.izhod === 0 && p0.isto, p0.izpis);
+    const ustavi = (ime, p, vzorec) => check(`  ${ime}: izhod ni 0, nič potisnjeno`, p.izhod !== 0 && p.isto && vzorec.test(p.izpis) && !/Osvežen golden/.test(p.izpis), `${p.izhod} ${p.izpis}`);
+    ustavi('medtem spremenjena koda', potisni(drugi(['js/core.js', '3'], ['docs/a.md', '2'])), /spremenila koda[\s\S]*js\/core\.js/);
+    ustavi('medtem koda premaknjena v docs', potisni((r) => { r.git('mv', 'js/core.js', 'docs/core.js'); r.commit('medtem'); }), /spremenila koda[\s\S]*js\/core\.js/);
+    ustavi('medtem veja vrnjena na starejši commit', potisni((r) => r.git('reset', '-q', '--hard', 'HEAD^')), /prepisana/);
+    ustavi('medtem isti golden drugače (konflikt)', potisni(drugi(['tests/golden/perf.json', 'tuj'])), /CONFLICT/);
+    ustavi('push zavrnjen', potisni(() => {}, { hook: 'exit 1\n' }), /Push na vejo veja ni uspel/);
+    // drug commit pride med preverbo in pushem (prvi push je zavrnjen): preveri se znova
+    const vmes = (f) => `[ -e .git/bilo ] && exit 0\ntouch .git/bilo\nunset GIT_DIR\ncd "$ORIGIN" && git checkout -q veja && echo 9 > ${f} && git -c user.name=t -c user.email=t@t -c commit.gpgsign=false commit -qam vmes && git checkout -q main\n`;
+    const p3 = potisni(() => {}, { hook: vmes('docs/a.md') }), p4 = potisni(() => {}, { hook: vmes('js/core.js') });
+    check('  premik med preverbo in pushem: docs gre skozi v drugem poskusu, koda ustavi', p3.izhod === 0 && p3.na('docs/a.md') === '9' && p3.na('tests/golden/perf.json') === 'nov'
+      && p4.izhod !== 0 && p4.na('js/core.js') === '9' && p4.na('tests/golden/perf.json') === 'star', p3.izpis + p4.izpis);
   }
 } finally {
   for (const d of mape) fs.rmSync(d, { recursive: true, force: true });
