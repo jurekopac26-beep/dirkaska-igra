@@ -75,7 +75,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Kotor, Črna gora: dan dirke (Pregled 16.25, #1627) | biketraveler | `dodelava/kotor-dan-dirke` | #1713 | v delu 9. 12. |
 | Izoard, Francija: dodelava z dnem dirke (`js/world-izoard-dan.js`) | partyslo | `dodelava/izoard` | #1248 | v delu 18. 12.: spojen `main`, proračun telefona. Živa pot je #1248 (#1323 ima starejši Izoard). |
 | PERUN: motorni prostor na ravni KOLIBRIJA (V12 v notranjem bloku, odločitev 22. 12.) | jure.kopac26 | `masina/perun` | #1949 | osnutek 22. 12.: lupina enaka (1358), notranji blok 730 → 1351, Visoki 1675; pregled delov 15/15 |
-| PERUN: podvozje za pogled od spodaj v garaži (samo `js/cars/perun.js`; po #1949) | jure.kopac26 | `podvozje/perun` | sledi | v delu 22. 12.: dno narejeno (Normalni +240, Visoki +584 trikotnikov), povezani testi tečejo |
+| PERUN: podvozje za pogled od spodaj v garaži (samo `js/cars/perun.js`; po #1949) | jure.kopac26 | `podvozje/perun` | #2029 | osnutek 22. 12.: dno narejeno (Normalni +274, Visoki +606 trikotnikov), pregled delov 15/15; čaka na #1949 |
 
 ## Različica 1.0 (odločitev uporabnika 7. 11. 2026)
 - Nova mapa, misije in vse zraven: **različica 2.0**, pred izidom gumb NEUPORABNO (9. 11.).
