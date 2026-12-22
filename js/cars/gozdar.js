@@ -255,7 +255,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             if (hi) for (const s of [-1, 1]) fc([[x0, ya, zc + s * 0.04], [x1, yb, zc + s * 0.04], [x1, y1, zc + s * 0.04], [x0, y1, zc + s * 0.04]], PAN2, [0, 0, s]); };
           K.part('body', () => {
             pan(2.05, YE, 2.3, 0.64, 0.9); pan(0.74, YE, 2.05, YE, 0.74);   // the floors: under the nose (over the skid plate), the bay's between the wheels
-            pan(-0.64, YC, 0.74, YC, 0.85);   // the cab's
+            pan(-0.66, YC, 0.76, YC, 0.85);   // the cab's (the lowest: 2 cm under its neighbours, no gap at the joints)
             pan(-0.86, YB, -0.64, YB, 1.0); pan(-1.94, YB, -0.86, YB, 0.74, PAN2); pan(-2.4, YB, -1.94, YB, 1.0);   // the bed's: ahead of the rear wheels, between them, the tail's
             for (const sd of [-1, 1]) { rail(0.74, 2.2, sd * ZF, 0.5, 0.53, YE); rail(-1.98, -0.64, sd * ZR, 0.56, 0.56, YB); }   // the frame's rails
             K.bar([0.27, 0.585, 0], [RX + 0.2, 0.42, 0], 0.035, STL, { n: hi ? 4 : 3 });   // the shaft to the differential
