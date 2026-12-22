@@ -1,6 +1,6 @@
 /* Sa Calobra, Spain: the race day beside the road (docs/proge/sacalobra.md, »Dan dirke«), on the shared pass world's hook (js/world-prelaz.js:
-   PL_LOOK.sacalobra.extra, after the cliffs of js/world-sacalobra.js). What a closed stage on the Ma-2141 shows, by the sources (the road is shut
-   for a historic rally every March; FIA Appendix I control signs; the Spanish marshals' guidance on public safety): the road closed at both
+   PL_LOOK.sacalobra.extra, after the cliffs of js/world-sacalobra.js). What a closed stage on the Ma-2141 shows, by the sources (the
+   international rules for the control signs; the marshals' guidance on public safety): the road closed at both
    ends (a no-entry disc and a row of steel crowd fences beside the road), the control discs of 70 cm on posts (yellow: the zone begins, red: the
    control, beige: the zone ends; ~25 m apart; the yellow ~100 m before the flying finish, the stop ~200 m after it), red tape where the public
    may not stand (the outside of the hairpins, the run from the finish to the stop), marshals in orange hi-vis at the posts, the organiser's

@@ -99,10 +99,10 @@
     [206, 368.7, 760.6, 369.3, 779, 369.7, 795.2, 371, 839.9], [96, 371, 839.9, 371.7, 863, 372.3, 881.9], [149, 372.3, 881.9, 373.2, 913, 373.6, 928.4, 373.9, 936.8],
     [0, 373.9, 936.8, 374.3, 950.4], [5, 374.3, 950.4, 374.3, 951.6], [46, 374.3, 951.6, 374.5, 958.9, 374.7, 965.9, 374.9, 969.9], [183, 374.9, 969.9, 375.5, 992.7, 376.8, 1037.6]];
   const STAIR_W = 3.5;   // (the map gives no width: the rest spots' footways start ~4.5 m from its line, so ~3.5 m (a guess, docs/proge/medeu.md))
-  // its rest spots: a short footway off the stair [from x, z, to x, z, 1 a bench there (amenity=bench) or 0 a platform (leisure=yes)]; the
+  // its rest spots: a short footway off the stair [from x, z, to x, z, 1 a bench there (amenity=bench) or 0 a platform (leisure=yes), 1 no footway drawn here]; the
   // two highest (by the road) have their footways from js/world-medeu-obcestje.js
   const REST = [[367.2, 708.5, 373.2, 709, 0], [367.5, 718.4, 363, 718.2, 1], [367.7, 730.9, 374.4, 730.6, 1], [368.4, 750.7, 362.1, 750.9, 1], [369.3, 779, 373.6, 778.6, 1],
-    [369.7, 795.2, 363, 796.5, 0], [371.7, 863, 366.8, 863.3, 0], [373.2, 913, 376.8, 913, 0], [373.6, 928.4, 368, 928.8, 0]];
+    [369.7, 795.2, 363, 796.5, 0], [371.7, 863, 366.8, 863.3, 0], [373.2, 913, 376.8, 913, 0, 1], [373.6, 928.4, 368, 928.8, 0, 1]];
   const LAMP = [[367.4, 767.3]];   // (highway=street_lamp by the stair)
   // the terraces at the dam's foot: the retaining walls (barrier=retaining_wall; the low side on the right of the way, OSM's rule) and the two
   // asphalt footways along them (width 4 m, as the map has it); x, z, ...
@@ -388,9 +388,9 @@
       // the rest spots: a short concrete footway out of the stair to a paved square; a bench (a plain seat with a backrest, facing the stair)
       // where the map has one
       st.rests = 0;
-      for (const [sx, sz, ex, ez, bench] of REST) {
+      for (const [sx, sz, ex, ez, bench, own] of REST) {
         const L = Math.hypot(ex - sx, ez - sz), ux = (ex - sx) / L, uz = (ez - sz) / L, a = Math.atan2(uz, ux), g = scen.get(ex, ez), y = G(ex, ez);
-        if (L > STAIR_W / 2 + 0.5) { const x0 = sx + ux * STAIR_W / 2, z0 = sz + uz * STAIR_W / 2, x1 = ex - ux * 1.2, z1 = ez - uz * 1.2, w = 0.8, nx = -uz * w, nz = ux * w;
+        if (!own && L > STAIR_W / 2 + 0.5) { const x0 = sx + ux * STAIR_W / 2, z0 = sz + uz * STAIR_W / 2, x1 = ex - ux * 1.2, z1 = ez - uz * 1.2, w = 0.8, nx = -uz * w, nz = ux * w;
           g.quadO([x0 + nx, G(x0 + nx, z0 + nz) + 0.06, z0 + nz], [x1 + nx, G(x1 + nx, z1 + nz) + 0.06, z1 + nz], [x1 - nx, G(x1 - nx, z1 - nz) + 0.06, z1 - nz], [x0 - nx, G(x0 - nx, z0 - nz) + 0.06, z0 - nz], walk, [(x0 + x1) / 2, y - 2, (z0 + z1) / 2]); }
         box(g, ex, y - 0.4, ez, 2.6, 0.47, 2.6, a, con, walk, true);
         if (bench) {   // (its legs, its seat, its backrest on the side away from the stair)

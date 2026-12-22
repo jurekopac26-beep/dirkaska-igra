@@ -52,7 +52,7 @@ Podatke proge pripravi orodje `tools/proga/proga.py` (`python3 tools/proga/proga
 
 ## Dan dirke (9. 12. 2026, jure.kopac26, `js/world-sacalobra-dan.js`)
 
-- Viri: FIA, Mednarodni športni pravilnik, dodatek I (kontrolni znaki 70 cm: rumen začetek cone, rdeč kontrola, bež konec, ~25 m narazen; rumen ~100 m pred letečim ciljem, stop ~200 m za njim); navodila za redarje (oranžni jopiči, rdeč trak, kjer gledalci ne smejo stati); OSM za cesto Ma-2141. Fotografij nismo uporabili.
+- Viri: mednarodna pravila za kontrolne znake (premer 70 cm: rumen začetek cone, rdeč kontrola, bež konec, ~25 m narazen; rumen ~100 m pred letečim ciljem, stop ~200 m za njim); navodila za redarje (oranžni jopiči, rdeč trak, kjer gledalci ne smejo stati); OSM za cesto Ma-2141. Fotografij nismo uporabili.
 - V resnici se vozi navzgor (od pristanišča do Ma-10), v igri navzdol: razporeditev je postavljena na začetek in cilj igre.
 - Zapore na obeh koncih (znak prepovedi, jeklene ograje), znaki na drogovih, rdeč trak, redarji, vozilo organizatorja z rumeno lučjo; vse za zidci, brez trkov, brez novih gledalcev, brez napisov.
 - Možnosti `?dan=a|b|c|0`; kartica `sacalobra-dan-dirke`: uporabnik je 14. 12. izbral 2 (`b`, redar pri vsakem ozkem ovinku, trak tudi na notranji strani), zdaj privzeto. Obremenitev (14. 12.): klici 291 → 291, oglišča 855,3k → 859,0k.
