@@ -61,14 +61,15 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     // sides' aluminium panels; Visoki, look.hi: two more dials, their rims and ticks, the magneto switch, toggles, the starter button, the
     // brass fuel pump, the elbow pads, the seat's bolsters, the wheel's hub and the column's stays, the driver's legs to the pedals), the
     // axles and springs bare between the body and the wheels, the exhaust out of the bonnet's right side along the body, the
-    // start number in a white roundel on each side of the cockpit. Underneath (the garage's view from below): the aluminium undertray, the
-    // frame's rails and cross members, the sump and the gearbox down through it, the open bay over the rear axle (the tank's belly, the
-    // differential, the torque tube, the radius rods, the rear springs), the brake pipe; Visoki: the sump's fins, drain plugs, louvres, the
-    // tray's seams, the tank's straps and drain, the fuel pipe, the differential's cover. Inside (seen once a part is off): the straight eight with its blower, its
+    // start number in a white roundel on each side of the cockpit. Underneath (the garage's view from below; in the inner block): the aluminium undertray, the
+    // body's flanges and cross members, the sump and the gearbox down through it, the open bay over the rear axle (the tank's belly, the
+    // shaft and the differential, the radius rods, the rear springs), the brake pipe; Visoki: the sump's fins, drain plugs, louvres, the
+    // tray's seams, the tank's straps and drain, the fuel pipe. Inside (seen once a part is off): the straight eight with its blower, its
     // carburettor, magneto, plugs, manifolds, hoses, oil tank and battery (the engine bay at KOLIBRI's level), the radiator, the fuel tank in the tail, the frame rails, the gearbox, the shaft and the rear axle's differential, a firewall at each end
     // of the cockpit. No lamps (a Grand Prix car: none to light)
     look: {
       hi: true,   // (Visoki: the cockpit's small details, the driver's legs: the player's and the showroom's car only)
+      budget: { inner: 1400 }, budgetHi: { inner: 1750 },   // (the underside is in the inner block: over a car's 800 / 1200, as KOLIBRI's)
       body: { len: 3.7, wid: 1.35, roofY: 1.1,
         //       x      w      yb     ybelt  wt     yt     cr     kind  tuck
         // (as few sections as the shapes need: every segment is paid for by the field and by each piece on the road (the field under a wreck))
@@ -236,33 +237,33 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         K.cyl([-1.28, 0.8, 0], [-1.28, 0.835, 0], 0.05, CH, { n: 6, capA: null, part: 'tail' });
         K.part('tail', () => K.deli('krilo', () => {}));
         for (const id of ['crte', 'celjusti']) K.deli(id, () => {});   // (the garage's stripes, the body's calipers: none stock)
-        // ---- the underside (the garage's view from below, the car on the lift): everything here faces down or inwards and stays at or
-        //      above the sill's line and inside the body's plan, so the car from the side and from above is the same. The aluminium
-        //      undertray (the floor's own underside, 2.6 cm up in the frame) from the cowl to the cockpit's back and under the tail's point;
-        //      the frame's side rails and five cross members under it; the sump and the gearbox down through it; between the cockpit and
-        //      the tail's tray the open bay over the rear axle: the fuel tank's belly, the differential on the axle, the torque tube
-        //      to it, the radius rods and the rear springs; the brake pipe along the left rail and out along both axles; two brackets
-        //      under the side pipe; the front springs' undersides ----
+        // ---- the underside (the garage's view from below, the car on the lift; user's decision 22. 12.: in the INNER block, the outer
+        //      shell as it was). It joins what the inner block has already: the frame's rails, the crankcase, the gearbox, the shaft, the
+        //      rear axle's differential, the fuel tank across the tail. The aluminium undertray (the floor's own underside, 2.6 cm up from
+        //      the sill) from the cowl to the cockpit's back, the tail's own underside in the tuck's paint; the body's bottom flanges and
+        //      five cross members under the tray; the sump and the gearbox down through it; between the cockpit and the tail's tray the
+        //      open bay over the rear axle (its walls and roof the tail's): the tank's belly, the shaft to the differential, the radius
+        //      rods and the rear springs beside the rails; the brake pipe along the left side and out along both axles; two brackets
+        //      under the side pipe; the front springs' undersides. Nothing lower than the sill's line ----
         {
-          const PAN = [0.47, 0.48, 0.51], RAIL = [0.17, 0.17, 0.19], XM = [0.25, 0.25, 0.27], PIPE = [0.62, 0.36, 0.2], TANK = [0.58, 0.55, 0.48], FIN = K.shade(ALU, 0.55);
+          const PAN = [0.47, 0.48, 0.51], RAIL = [0.17, 0.17, 0.19], XM = [0.25, 0.25, 0.27], PIPE = [0.62, 0.36, 0.2], FIN = K.shade(ALU, 0.55);
           const sv = (x, i) => { let j = 0; while (j < SEC.length - 2 && x > SEC[j + 1][0]) j++; const a = SEC[j], b = SEC[j + 1]; return a[i] + (b[i] - a[i]) * (x - a[0]) / (b[0] - a[0]); };
           const sill = (x) => sv(x, 2), half = (x) => sv(x, 1) * 0.93;   // (the body's bottom edge: its height and its half width at x)
           const dn = (a, b, c, d, col) => K.g.quadO(a, b, c, d, col, [(a[0] + c[0]) / 2, 9, (a[2] + c[2]) / 2]);   // (a point above: the face looks down)
           const strip = (x0, x1, z0, z1, dy, col) => dn([x0, sill(x0) + dy, z0], [x1, sill(x1) + dy, z0], [x1, sill(x1) + dy, z1], [x0, sill(x0) + dy, z1], col);   // (a flat piece dy over the sill's line)
           const wall = (a, b, y1, col, pt) => K.g.quadO(a, b, [b[0], y1, b[2]], [a[0], y1, a[2]], col, pt);   // (from the edge a-b straight up to y1, its back to pt)
-          const XB = -1.2, TOP = 0.5, UP = 0.026;   // (the bay's rear edge, its roof; the tray's height over the sill)
+          const XB = -1.22, TOP = 0.5, UP = 0.026;   // (the bay's rear edge behind the differential, its roof; the tray's height over the sill)
           const xs = [-0.75, -0.45, -0.15, 0.08, 0.4, 1.52];
-          // the tail's tray (with the tail), the bay's walls and roof (the tail's inside: with it)
+          // the tail's tray (with the tail), the bay's walls and roof (the tail's inside: with it; its front is the cockpit's back firewall)
           K.part('tail', () => {
             for (const [x0, x1] of [[-1.85, -1.58], [-1.58, XB]]) dn([x0, sill(x0) + 0.004, -(half(x0) - 0.003)], [x1, sill(x1) + 0.004, -(half(x1) - 0.003)], [x1, sill(x1) + 0.004, half(x1) - 0.003], [x0, sill(x0) + 0.004, half(x0) - 0.003], TUCK);   // the tail's own underside, in the tuck's paint: the one piece of all this a low look from behind can meet
             const wB = half(XB) - 0.003, wM = half(-1.15) - 0.003, wF = half(-0.75) - 0.003;
             dn([XB, TOP, -wB], [-0.75, TOP, -wF], [-0.75, TOP, wF], [XB, TOP, wB], K.lining);
             wall([XB, sill(XB) + 0.004, -wB], [XB, sill(XB) + 0.004, wB], TOP, K.lining, [-9, 0.4, 0]);
-            wall([-0.75, sill(-0.75) + 0.003, -wF], [-0.75, sill(-0.75) + 0.003, wF], TOP, K.lining, [9, 0.4, 0]);
             for (const sd of [-1, 1]) { wall([XB, sill(XB), sd * wB], [-1.15, sill(-1.15), sd * wM], TOP, K.lining, [-1, 0.4, sd * 9]); wall([-1.15, sill(-1.15), sd * wM], [-0.75, sill(-0.75), sd * wF], TOP, K.lining, [-1, 0.4, sd * 9]); }
-          });
+          }, { inner: true });
           K.part('body', () => {
-            // the undertray, the side rails (a flange at the sill, a web up to the tray), the cross members
+            // the undertray, the body's bottom flanges (at the sill, a web up to the tray), the cross members (under the frame's rails)
             for (let i = 0; i < xs.length - 1; i++) { const x0 = xs[i], x1 = xs[i + 1], w0 = half(x0), w1 = half(x1);
               dn([x0, sill(x0) + UP, -(w0 - 0.003)], [x1, sill(x1) + UP, -(w1 - 0.003)], [x1, sill(x1) + UP, w1 - 0.003], [x0, sill(x0) + UP, w0 - 0.003], PAN);
               for (const sd of [-1, 1]) { const a = [x0, sill(x0) + 0.003, sd * (w0 - 0.05)], b = [x1, sill(x1) + 0.003, sd * (w1 - 0.05)];
@@ -273,41 +274,36 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             const lump = (x0, x1, w, col) => { strip(x0, x1, -w, w, 0.003, col);
               wall([x0, sill(x0) + 0.003, -w], [x0, sill(x0) + 0.003, w], sill(x0) + UP, col, [9, 0.3, 0]); wall([x1, sill(x1) + 0.003, -w], [x1, sill(x1) + 0.003, w], sill(x1) + UP, col, [-9, 0.3, 0]);
               for (const sd of [-1, 1]) K.g.quadO([x0, sill(x0) + 0.003, sd * w], [x1, sill(x1) + 0.003, sd * w], [x1, sill(x1) + UP, sd * w], [x0, sill(x0) + UP, sd * w], col, [(x0 + x1) / 2, 0.3, 0]); };
-            lump(0.58, 1.1, 0.105, ALU); lump(0.17, 0.44, 0.085, ALU);
-            // the fuel tank's belly in the bay (the tank itself is inside, across the tail), its ends
-            const R = 0.193, arc = [-60, -30, 0, 30, 60].map(t => [-0.98 + R * Math.sin(t * Math.PI / 180), 0.58 - R * Math.cos(t * Math.PI / 180)]);
-            for (let i = 0; i < 4; i++) dn([arc[i][0], arc[i][1], -0.285], [arc[i + 1][0], arc[i + 1][1], -0.285], [arc[i + 1][0], arc[i + 1][1], 0.285], [arc[i][0], arc[i][1], 0.285], TANK);
-            for (const sd of [-1, 1]) for (let i = 1; i < 4; i++) K.g.triO([arc[0][0], arc[0][1], sd * 0.285], [arc[i][0], arc[i][1], sd * 0.285], [arc[i + 1][0], arc[i + 1][1], sd * 0.285], K.shade(TANK, 0.8), [-0.98, 0.45, 0]);
-            // the differential on the rear axle, the torque tube from the cockpit's back to its nose, the radius rods, the rear springs
-            K.cyl([-1.1, 0.345, -0.075], [-1.1, 0.345, 0.075], 0.064, STEEL, { n: HI ? 10 : 6 });
-            K.cyl([-0.752, 0.352, 0], [-1.045, 0.347, 0], 0.03, STEEL, { n: 5, r2: 0.042, capA: null, capB: null });
-            for (const sd of [-1, 1]) { K.bar([-1.1, 0.322, sd * 0.215], [-0.752, 0.287, sd * 0.25], 0.01, [0.3, 0.31, 0.33], { n: 3 });
-              dn([-1.13, 0.288, sd * 0.2475], [-0.77, 0.288, sd * 0.2475], [-0.77, 0.288, sd * 0.2925], [-1.13, 0.288, sd * 0.2925], STEEL);
-              for (const z of [0.2475, 0.2925]) wall([-1.13, 0.288, sd * z], [-0.77, 0.288, sd * z], 0.31, STEEL, [-0.95, 0.3, sd * 0.27]); }
-            // the brake pipe: along the left rail, out under both axles to the wheels
+            lump(0.58, 1.1, 0.105, ALU); lump(0.17, 0.44, 0.104, ALU);
+            // in the bay (the tank, the shaft, the differential and the rails are the inner block's own): the radius rods from the axle
+            // to the cockpit's back, a leaf spring outside each rail (its underside, its outer edge)
+            for (const sd of [-1, 1]) { K.bar([-1.1, 0.318, sd * 0.15], [-0.762, 0.292, sd * 0.165], 0.01, [0.3, 0.31, 0.33], { n: 3 });
+              dn([-1.13, 0.288, sd * 0.279], [-0.77, 0.288, sd * 0.279], [-0.77, 0.288, sd * 0.302], [-1.13, 0.288, sd * 0.302], STEEL);
+              wall([-1.13, 0.288, sd * 0.302], [-0.77, 0.288, sd * 0.302], 0.31, STEEL, [-0.95, 0.3, 0]); }
+            // the brake pipe: along the left side, out under both axles to the wheels
             for (const [x0, x1] of [[-0.75, -0.45], [-0.45, 0.08], [0.08, 0.4], [0.4, 1.3]]) strip(x0, x1, -0.2, -0.188, 0.016, PIPE);
             dn([-1.094, 0.311, -0.2], [-0.75, sill(-0.75) + 0.016, -0.2], [-0.75, sill(-0.75) + 0.016, -0.188], [-1.094, 0.311, -0.188], PIPE);
-            for (const sd of [-1, 1]) dn([-1.106, 0.311, sd * 0.075], [-1.094, 0.311, sd * 0.075], [-1.094, 0.311, sd * 0.5], [-1.106, 0.311, sd * 0.5], PIPE);
+            for (const sd of [-1, 1]) dn([-1.106, 0.311, sd * 0.132], [-1.094, 0.311, sd * 0.132], [-1.094, 0.311, sd * 0.5], [-1.106, 0.311, sd * 0.5], PIPE);
             dn([1.294, 0.307, -0.5], [1.306, 0.307, -0.5], [1.306, 0.307, 0.5], [1.294, 0.307, 0.5], PIPE);
             // the side pipe's brackets from the body, the front springs' undersides
             for (const x of [0.2, -0.6]) { const y = 0.395 - 0.02 * (0.45 - x) / 1.95 - 0.0475; dn([x - 0.012, y, 0.366], [x + 0.012, y, 0.366], [x + 0.012, y, 0.445], [x - 0.012, y, 0.445], DK); }
             for (const sd of [-1, 1]) dn([0.91, 0.25, sd * 0.245], [1.69, 0.25, sd * 0.245], [1.69, 0.25, sd * 0.295], [0.91, 0.25, sd * 0.295], STEEL);
             if (HI) {
               // Visoki: the sump's fins and its plug, the gearbox's plug, louvres in the tray beside the sump, the tray's seams, the tank's
-              // straps and drain, the differential's rear cover, the fuel pipe along the right rail, unions on the brake pipe
+              // straps and drain, the differential's plug, the fuel pipe along the right side, unions on the brake pipe
               for (let i = 0; i < 6; i++) strip(0.63 + i * 0.075, 0.645 + i * 0.075, -0.095, 0.095, 0.0022, FIN);
               strip(1.03, 1.055, -0.013, 0.013, 0.0014, BRASS); strip(0.29, 0.315, -0.013, 0.013, 0.0022, BRASS);
               for (const sd of [-1, 1]) for (let i = 0; i < 5; i++) strip(0.64 + i * 0.09, 0.67 + i * 0.09, sd * 0.13, sd * 0.19, UP - 0.002, RAIL);
               for (const x of [-0.15, 0.4, 0.96]) strip(x - 0.003, x + 0.003, -(half(x) - 0.052), half(x) - 0.052, UP - 0.0015, XM);
-              const arc2 = arc.map((p, i) => [-0.98 + (R + 0.004) * Math.sin((-60 + i * 30) * Math.PI / 180), 0.58 - (R + 0.004) * Math.cos((-60 + i * 30) * Math.PI / 180)]);
-              for (const z of [-0.15, 0.15]) for (let i = 0; i < 4; i++) dn([arc2[i][0], arc2[i][1], z - 0.016], [arc2[i + 1][0], arc2[i + 1][1], z - 0.016], [arc2[i + 1][0], arc2[i + 1][1], z + 0.016], [arc2[i][0], arc2[i][1], z + 0.016], XM);
-              K.cyl([-0.98, 0.39, 0.195], [-0.98, 0.37, 0.195], 0.013, BRASS, { n: 5, capA: null });
-              K.cyl([-1.1, 0.345, 0], [-1.186, 0.345, 0], 0.052, STEEL, { n: 8, r2: 0.03, capA: null });
+              const arc = [-60, -30, 0, 30, 60].map(t => [-0.98 + 0.199 * Math.sin(t * Math.PI / 180), 0.58 - 0.199 * Math.cos(t * Math.PI / 180)]);   // (round the tank's belly, clear of it)
+              for (const z of [-0.15, 0.15]) for (let i = 0; i < 4; i++) dn([arc[i][0], arc[i][1], z - 0.016], [arc[i + 1][0], arc[i + 1][1], z - 0.016], [arc[i + 1][0], arc[i + 1][1], z + 0.016], [arc[i][0], arc[i][1], z + 0.016], XM);
+              K.cyl([-0.98, 0.4, 0.195], [-0.98, 0.37, 0.195], 0.013, BRASS, { n: 5, capA: null });
+              dn([-1.113, 0.288, -0.013], [-1.087, 0.288, -0.013], [-1.087, 0.288, 0.013], [-1.113, 0.288, 0.013], BRASS);
               for (const [x0, x1] of [[-0.75, -0.45], [-0.45, 0.08], [0.08, 0.4], [0.4, 0.62]]) strip(x0, x1, 0.19, 0.2, 0.016, BRASS);
               dn([-0.98, 0.372, 0.19], [-0.75, sill(-0.75) + 0.016, 0.19], [-0.75, sill(-0.75) + 0.016, 0.2], [-0.98, 0.372, 0.2], BRASS);
               for (const [x, z] of [[1.287, -0.194], [-0.74, -0.194]]) strip(x, x + 0.026, z - 0.013, z + 0.013, 0.0145, BRASS);
             }
-          });
+          }, { inner: true });
         }
         // ---- inside (seen once a part is off): the straight eight with its blower and cam cover, the radiator, the gearbox, the shaft, the
         //      rear axle's differential, the fuel tank across the tail, the frame rails, the firewalls (the scuttle's front, the cockpit's back) ----
