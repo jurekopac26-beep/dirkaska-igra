@@ -7,7 +7,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
-| Trki: čelna poškodba modelov prometa, skupina 3 od 4 (`js/promet/` lamantin–rakun, 46 modelov; naloga #1627, uporabnik 22. 12.) | partyslo | `trki/promet-modeli-3` | #1931 | koda gotova 22. 12., osnutek do skupnega pregleda: maska in oba žarometa odpadejo pri ~50 km/h. Odbijač, pokrov in steklo določa jedro (`trki/promet-vsi`, #1932). |
+| Trki: čelna poškodba modelov prometa, skupina 3 od 4 (`js/promet/` lamantin–rakun, 46 modelov; naloga #1627, uporabnik 22. 12.) | partyslo | `trki/promet-modeli-3` | #1931 | koda gotova 22. 12., osnutek do skupnega pregleda: maska in oba žarometa odpadejo pri 37–50 km/h po novem zakonu jedra (`trki/promet-vsi`, #1932), zato v `main` skupaj z njim ali za njim. Odbijač, pokrov in steklo določa jedro. |
 | Popravek rdečega `main`: kit.test.js (medved), odsevnika iz `avti-realizem.js` (#1618) v četrtinah | biketraveler | `popravek-main-kit-medved` | #1795 | Ready 21. 12.: odsevnika na `bumperR`, kit in povezani zeleni |
 | Popravek `main`: zvok v dirki (telefon Android: brez zvoka na vseh progah, v garaži zvok dela; Koordinacija 20. 12.) | biketraveler | `popravek/zvok-main` | #1793 | osnutek 20. 12.: samozagon konteksta med dirko + utrditev odklepa; povezani 12/12, sound, zvok-dirka, menu-zvok zeleni |
 | Ngorongoro: optimizacija ngFar, prelet proge | biketraveler | `dodelava/ngorongoro` | #1245 | v delu 15. 12. (biketraveler): spoj svežega `main`, rdeči testi, nato Ready |
