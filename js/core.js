@@ -5498,6 +5498,23 @@ const Core = (function () {
   // hit that hard this near a wheel's middle (m) takes the wheel off
   const PM_FULL = 12, PM_FAR = 120, PM_IMP = 3.5, PM_U0 = PM_IMP / 2, PM_UT = 11, PM_WRECK = 0.75, PM_WHEEL = 0.9;
   const pmAmt = (imp, ms, mo) => clamp((imp * imp * 0.5 * mo / (ms + mo) - PM_U0 * PM_U0) / (PM_UT * PM_UT), 0, 1.6);
+  // the traffic's vans, buses and trucks have no models of their own (one shell of each kind for every track: js/render.js, RD_PART). PM_GEN:
+  // what a full Car of one needs (_dent), by its figures (TFK's index, v.p): its axles and wheels and the parts of its shell that come off,
+  // in the part tables' format (expandParts; the wheels as every kit's). th, cth: against the zone's 1.7 x pmAmt, the weights already in it:
+  // struck head-on by a car a van loses its lamps, the bumper and the bonnet's lid from 47, 52 and 65 km/h closing, a box truck the lamps, the
+  // bumper and the grille from 53, 68 and 77, a bus the lamps and the bumper from 60 and 78, a semi's tractor all three from 70, 86 and 96
+  const pmLamps = (th, y, z, yt, zt) => { const L = {}; [['headL', 0.99, -z, y], ['headR', 0.99, z, y], ['tailL', -0.99, -zt, yt], ['tailR', -0.99, zt, yt]].forEach(([n, lx, lz, h], k) => {
+    L[n] = { z: k >> 1, th, corner: k, cth: th, m: 1, r: 0.17, h: 0.1, lx, lz, y: h }; }); return L; };
+  const PM_GEN = {};
+  for (const [p, name, a, b, rw, ht, lamps, parts] of [
+    [1, 'kombi', 1.75, 1.85, 0.36, 2.05, pmLamps(0.36, 0.72, 0.68, 0.9, 0.86), { bumperF: { th: 0.46, y: 0.4 }, bumperR: { th: 0.46, y: 0.4 }, hood: { th: 0.75, lx: 0.85, y: 1.1 } }],
+    [2, 'avtobus', 3.9, 3.4, 0.52, 3.16, pmLamps(0.14, 0.75, 0.72, 0.95, 0.84), { bumperF: { th: 0.26, y: 0.5 }, bumperR: { th: 0.26, y: 0.5 } }],
+    [5, 'vlačilec', 7.3, 7.2, 0.52, 3.98, pmLamps(0.06, 0.8, 0.78, 0.8, 0.8), { bumperF: { th: 0.11, y: 0.45 }, grille: { z: 0, th: 0.15, m: 5, rW: 0.35, h: 0.06, lx: 0.99, lz: 0, y: 1.1 } }],
+    [6, 'dostavni tovornjak', 3.0, 1.7, 0.48, 3.6, pmLamps(0.18, 0.85, 0.73, 0.85, 0.8), { bumperF: { th: 0.32, y: 0.45 }, bumperR: { th: 0.32, y: 0.45 }, grille: { z: 0, th: 0.42, m: 4, rW: 0.32, h: 0.06, lx: 0.99, lz: 0, y: 1.0 } }],
+  ]) {
+    const { len, wid, mass } = TFK[p], ph = { len, wid, a, b, rw };
+    PM_GEN[p] = { id: 'tf' + p, name, mass, len, wid, kI: 1.3, idle: 800, kit: true, parts: expandParts({ set: 'none', ht, y0: 0.3, extra: Object.assign(lamps, parts) }, ph) };
+  }
   const TF_PED = 75;   // kg: a person
   const TF_HIT_PEN = 5;   // s: the time penalty in the duel for running over someone on foot or on a bicycle
   const TF_VMAX = 19.4, TF_VTOWN = 13.9;   // m/s: the traffic's top speed, 70 km/h on the open road, 50 km/h in the villages
@@ -5890,15 +5907,16 @@ const Core = (function () {
     // a vehicle hit (imp: how fast the two close, m/s; px, pz: where; mo: the other's weight, a car's without one): its damage by the crash's
     // energy (pmAmt). Every vehicle keeps its own: v.dmg (0..1) and v.dz (front, rear, left, right, as a car's zones; the renderer crushes
     // its shell by them); one of them PM_WRECK destroyed is a wreck: knocked off its lane, it stays where it stops. A traffic-only vehicle
-    // (v.pm) besides a full Car of its model from the first real knock, damaged as a race car (applyDamage, dmgMode 2: its zones dented, its
-    // lamps, glass, panels, a wheel torn off; its face and tail by their zones, not held till 70 %: maskHeld), its pieces on the road
-    // (Race.spawnDebris). PM_FULL at most: a further one takes the place of the one farthest from the race cars (past PM_FAR; that one
-    // keeps its v.dmg and v.dz), else it goes on without a Car. A wheel off: a wreck. None of the race's or the traffic's random numbers drawn
+    // (v.pm), a van, a bus or a truck (PM_GEN) besides a full Car of its model from the first real knock, damaged as a race car (applyDamage,
+    // dmgMode 2: its zones dented, its lamps, glass, panels, a wheel torn off; its face and tail by their zones, not held till 70 %: maskHeld),
+    // its pieces on the road (Race.spawnDebris). PM_FULL at most: a further one takes the place of the one farthest from the race cars (past
+    // PM_FAR; that one keeps its v.dmg and v.dz), else it goes on without a Car. A wheel off: a wreck. None of the race's or the traffic's
+    // random numbers drawn
     _dent(v, imp, px, pz, mo) {
       const amt = pmAmt(imp, v.mass, mo || 1300); if (!(amt > 0)) return;
       const ch = Math.cos(v.h), sh = Math.sin(v.h), dx = px - v.x, dz = pz - v.z, lx = dx * ch + dz * sh, lz = -dx * sh + dz * ch;
-      let c = v.car;
-      if (!c && v.pm) {
+      let c = v.car; const M = v.pm || PM_GEN[v.p];
+      if (!c && M) {
         const L = this.pmCars; let ok = true;
         if (L.length >= PM_FULL) {
           let far = -1, fd = PM_FAR * PM_FAR;
@@ -5906,7 +5924,7 @@ const Core = (function () {
           if (far < 0) ok = false; else { L[far].car = null; L.splice(far, 1); }
         }
         if (ok) {
-          c = v.car = new Car(v.pm, { id: 500 + v.id, name: v.pm.name, color: v.pc, skill: 1, assist: CSK.aiAssist, phys: this.race.opts.phys });
+          c = v.car = new Car(M, { id: 500 + v.id, name: M.name, color: v.pm ? v.pc : 0xffffff, skill: 1, assist: CSK.aiAssist, phys: this.race.opts.phys });
           c.dmgMode = 2; c.tfv = v; c.x = v.x; c.z = v.z; c.y = v.y; c.h = v.h; L.push(v); this._pmSync(v);
           if (v.dmg > 0) { c.dmg = Math.min(1, v.dmg); for (let k = 0; k < 4; k++) c.dz[k] = v.dz[k]; }   // (one that lost its Car, hit again: on from where it was)
         }
@@ -5927,6 +5945,8 @@ const Core = (function () {
       c.x = v.x; c.z = v.z; c.y = v.y; c.h = v.h; c.vx = v.vx; c.vz = v.vz; c.w = v.w;
       if (c.detach.length) { if (this.race.spawnDebris) for (const n of c.detach) this.race.spawnDebris(c, n, this.RD); c.detach.length = 0; }
     }
+    // a vehicle put back on the road (_recycle, _winPlace): whole again, its full Car (_dent) given up
+    _whole(v) { if (v.car) { const k = this.pmCars.indexOf(v); if (k >= 0) this.pmCars.splice(k, 1); v.car = null; } v.wreck = 0; v.dmg = 0; if (v.dz) v.dz.fill(0); }
     // a vehicle knocked loose (st 1): out of its group; a moment without contacts when it was knocked out of a car's way (nc s)
     _knock(v, nc) { v.st = 1; v.t = 0; v.yl = 0; v.ind = 0; v.nc = nc || 0; if (v.grp) { const m = v.grp.m, k = m.indexOf(v); if (k >= 0) m.splice(k, 1); v.grp = null; } }
     // off the far end (or a wreck left far behind): back at the other end, when it is clear there and out of sight of the race cars; a
@@ -5941,8 +5961,7 @@ const Core = (function () {
       for (const o of this.veh) if (o !== v && !o.off && o.dir === v.dir && Math.abs(o.s - s) < 45 + len) return;
       for (const o of g ? g.m : [v]) {
         if (o.rider) { const k = this.ped.indexOf(o.rider); if (k >= 0) this.ped.splice(k, 1); o.rider = null; }
-        if (o.car) { const k = this.pmCars.indexOf(o); if (k >= 0) this.pmCars.splice(k, 1); o.car = null; }
-        o.off = false; o.st = 0; o.wreck = 0; o.dmg = 0; if (o.dz) o.dz.fill(0); o.s = s + o.dir * (n - 1 - (g ? g.m.indexOf(o) : 0)) * TF_PACE; o.d = o.dT = this._lane(o); o.v = Math.min(o.v0, this._vpAt(o)) * 0.7; o.w = 0; o.t = 0; o.wait = 0; o.pass = null; o.stopS = -1; o.stopT = 0; o.lean = 0;
+        this._whole(o); o.off = false; o.st = 0; o.s = s + o.dir * (n - 1 - (g ? g.m.indexOf(o) : 0)) * TF_PACE; o.d = o.dT = this._lane(o); o.v = Math.min(o.v0, this._vpAt(o)) * 0.7; o.w = 0; o.t = 0; o.wait = 0; o.pass = null; o.stopS = -1; o.stopT = 0; o.lean = 0;
         o.sv = 0; o.sdT = 0; o.yl = 0; o.ind = 0;
         this._pose(o, 0);
       }
@@ -5996,7 +6015,7 @@ const Core = (function () {
     _winPlace(v, s, l) {   // (as _recycle: on its lane, at its pace)
       if (v.rider) { const k = this.ped.indexOf(v.rider); if (k >= 0) this.ped.splice(k, 1); v.rider = null; }
       v.lane = l || 0; v.lcW = 0; v.lcTo = -1; v.sb = 0;
-      v.off = false; v.st = 0; v.wreck = 0; v.dmg = 0; if (v.dz) v.dz.fill(0); v.s = s; v.d = v.dT = this._lane(v); v.v = Math.min(v.v0, this._vpAt(v)) * 0.85; v.w = 0; v.t = 0; v.wait = 0; v.pass = null; v.stopS = -1; v.stopT = 0; v.lean = 0;
+      this._whole(v); v.off = false; v.st = 0; v.s = s; v.d = v.dT = this._lane(v); v.v = Math.min(v.v0, this._vpAt(v)) * 0.85; v.w = 0; v.t = 0; v.wait = 0; v.pass = null; v.stopS = -1; v.stopT = 0; v.lean = 0;
       v.sv = 0; v.sdT = 0; v.yl = 0; v.ind = 0; v.nc = 0; v.horn = 0; v.acc = 0; v.gap = 1e9; v.brake = false; v.enM = null; v.q.i = -1;
       this._pose(v, 0);
     }
@@ -10063,7 +10082,7 @@ const Core = (function () {
     return q;
   }
 
-  return { ways, EN, Endless, setCrash, XR, setTest, TX, PM: { FULL: PM_FULL, WRECK: PM_WRECK, amt: pmAmt }, KV, KV_IDS, XROLL, crashCollide, CRASH, G, clamp, lerp, wrapPi, sstep, rng, LAUNCH, launchSev, PIT_LAUNCH, Track, BB, RUB, TCOLD, noteGrade, codrvSay, codrvCap, codrvRoad, CD_CAP, CD_EN, CD_MAX, CD_MAX2, TRACK_DEF, PIKES_DEF, TRACKS, MODELS, PROMET, PROMET_SKIPPED, PROMET_SETS, prometOf, prometKeys, prometAdd: registerPromet, ASSISTS, autoBrake, AB, Car, Race, wallCollide, carCollide, aiControl, stubDrive, stubPlace, DRIVER_NAMES, driverChar, UPG, upgMods, upgStats, applyDeli, dressOnly, lookWire, lookRead, CSK, CSP, CSASSIST, CSSURF, NVK, NVASSIST,
+  return { ways, EN, Endless, setCrash, XR, setTest, TX, PM: { FULL: PM_FULL, WRECK: PM_WRECK, amt: pmAmt, GEN: PM_GEN }, KV, KV_IDS, XROLL, crashCollide, CRASH, G, clamp, lerp, wrapPi, sstep, rng, LAUNCH, launchSev, PIT_LAUNCH, Track, BB, RUB, TCOLD, noteGrade, codrvSay, codrvCap, codrvRoad, CD_CAP, CD_EN, CD_MAX, CD_MAX2, TRACK_DEF, PIKES_DEF, TRACKS, MODELS, PROMET, PROMET_SKIPPED, PROMET_SETS, prometOf, prometKeys, prometAdd: registerPromet, ASSISTS, autoBrake, AB, Car, Race, wallCollide, carCollide, aiControl, stubDrive, stubPlace, DRIVER_NAMES, driverChar, UPG, upgMods, upgStats, applyDeli, dressOnly, lookWire, lookRead, CSK, CSP, CSASSIST, CSSURF, NVK, NVASSIST,
     aiDriver, CHAMPS, CHAMP_PTS, PLAYER_KEY, champPoints, champTable, champKeys, tyreFor, TYRE_GRIP, TYRE_BRK, WET, WET_BRK, COLD, TYRE_CMP, cmpFor, STRAT, TYRE_WORN, TYRE_CLIFF, TYRE_BURST, TYRE_WMAX, tyreCliff, tyreCliff4, tyreWear4, tyreW4, TW4, RAIN_STOP, CAREER, careerPrize, careerCarK, careerUpgPrice,
     TEZA, DEFS, DEFS_SKIPPED, CATS, SND_KINDS, PARTS, PART_SETS, partsOf, SPARE, applyDamage, HITS, hitsOf, rawOf, knockK, AIF, careerWear, detachPart, DEB, KT, ktGrip, ktWear, wreckCar, maskHeld, aiModel, fieldSize, statsOf, ARC, heirOf, fuelTank, REPAIR, repairU, BAY, RED, LOD, quickArgs, HAPTIC, CREW_U, Haptic, PIT_V, stopDur, stopJobs, keepTyres, NEED_DMG, TLK, tlPlace, tlPose, voznjaFaze, voznjaIzSloga, voznjaOdmik,
     MAN, manRev, DRAG, PWR_MULT };

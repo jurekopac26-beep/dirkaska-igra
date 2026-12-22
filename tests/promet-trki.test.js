@@ -103,6 +103,33 @@ for (const real of [0, 1]) {
   } else check('the traffic-only models', false, 'none loaded');
 }
 
+// the vans, the buses and the trucks (no models of their own: the core's PM.GEN): head-on at 100 km/h closing each loses its lamps and what
+// its shell's face has (the bumper, the bonnet or the grille), the pieces on the road; the heavier it is, the harder that takes; from
+// behind its tail's; none of the race's or the traffic's numbers drawn; back on the road whole again (the endless drive's too)
+{
+  const r = race(TRACK), tf = r.tf, v = tf.veh.find(o => o.kind === 2 && !o.off) || tf.veh.find(o => o.kind === 1), G = C.PM.GEN;
+  const twin = race(TRACK), D0 = r.debris.length;
+  const hit = (p, imp, end) => {
+    const M = G[p]; tf._whole(v); v.st = 0; v.pm = null; v.p = p; v.len = M.len; v.wid = M.wid; v.mass = M.mass; r.debris.length = 0;
+    const l = end * M.len / 2; tf._dent(v, imp, v.x + Math.cos(v.h) * l, v.z + Math.sin(v.h) * l, 1300); tf._pmSync(v); return v.car; };
+  const N = { 1: 'van', 2: 'bus', 5: 'semi', 6: 'box truck' }, out = [], tail = [], first = [];
+  let ok = true, okT = true;
+  for (const p of [1, 2, 5, 6]) {
+    let c = hit(p, 100 * KMH, 1); const L = c ? Object.keys(c.lost).filter(k => c.lost[k]) : [];
+    if (!c || !['headL', 'headR', 'bumperF'].every(k => c.lost[k]) || (G[p].parts.grille && !c.lost.grille) || (G[p].parts.hood && !c.lost.hood) || L.some(k => /^tail|^bumperR|^wheelR/.test(k)) || r.debris.length !== L.length) ok = false;
+    out.push(`${N[p]} ${L.length} off, ${r.debris.length} pieces`);
+    c = hit(p, 100 * KMH, -1); if (!c || !c.lost.tailL || !c.lost.tailR || c.lost.headL || c.lost.bumperF || (G[p].parts.bumperR && !c.lost.bumperR)) { okT = false; tail.push(N[p]); }
+    let k = 20; for (; k < 300; k++) { c = hit(p, k * KMH, 1); if (c && c.lost.bumperF) break; } first.push([G[p].mass, k, N[p]]);
+  }
+  check('van, bus, semi, box truck head-on at 100 km/h closing: the lamps and the face\'s parts off, their pieces on the road', ok, out.join('; '));
+  check('the same from behind: the tail\'s parts off, the face whole', okT, tail.join(', '));
+  first.sort((a, b) => a[0] - b[0]);
+  check('the heavier, the faster it takes for the front bumper', first.every((e, i) => !i || e[1] > first[i - 1][1]), first.map(e => `${e[2]} ${e[1]} km/h`).join(', '));
+  check('none of the traffic\'s numbers drawn', tf.R() === twin.tf.R() && D0 === 0);
+  hit(1, 100 * KMH, 1); const had = !!v.car && tf.pmCars.includes(v); tf._winPlace(v, v.s, 0);
+  check('placed on the road again (the endless drive): whole, its Car given up', had && !v.car && !tf.pmCars.includes(v) && !v.dmg && !v.wreck);
+}
+
 // the same seed, the same damage
 {
   const one = () => { const k = knock(isCar, 'front', 50 * KMH, 30 * KMH, 0); return JSON.stringify([k.dmg, k.v.dz, k.own]); };
