@@ -510,8 +510,10 @@
       if (k === 4 || k === 5) continue;
       const pts = flat2(fl);
       for (let q = 0; q + 1 < pts.length; q++) {
-        const [ax, az] = pts[q], [bx, bz] = pts[q + 1], len = Math.hypot(bx - ax, bz - az); if (len < 0.6) continue;
-        const mx = (ax + bx) / 2, mz = (az + bz) / 2, nn = nrNear(mx, mz); if (nn.i >= 0 && nn.dd < 1.2 || nrDist(mx, mz) > 60) continue;
+        const [ax, az] = pts[q], [bx, bz] = pts[q + 1], len0 = Math.hypot(bx - ax, bz - az); if (len0 < 0.6) continue;
+        const cx = (ax + bx) / 2, cz = (az + bz) / 2, inRoad = (x, z) => { const nn = nrNear(x, z); return nn.i >= 0 && nn.dd < 1.2; }; if (inRoad(cx, cz) || nrDist(cx, cz) > 60) continue;
+        const ux = (bx - ax) / len0, uz = (bz - az) / len0, reach = (sg) => { for (let d = 0.5; d < len0 / 2; d += 0.5) if (inRoad(cx + ux * sg * d, cz + uz * sg * d)) return d - 0.5; return inRoad(cx + ux * sg * len0 / 2, cz + uz * sg * len0 / 2) ? Math.max(0, len0 / 2 - 0.5) : len0 / 2; };
+        const r0 = reach(-1), r1 = reach(1), whole = r0 + r1 >= len0 - 1e-9, len = whole ? len0 : r0 + r1, mx = whole ? cx : cx + ux * (r1 - r0) / 2, mz = whole ? cz : cz + uz * (r1 - r0) / 2; if (len < 0.6) continue;   // (cut back where an end reaches over the race's barriers)
         const y = nrGround(mx, mz), ang = Math.atan2(bz - az, bx - ax), g = scen.get(mx, mz);
         if (k === 2) box(g, mx, y - 0.2, mz, len + 0.3, 1.4, 1.0, ang, vary([0.26, 0.36, 0.2], R, 0.08), [0.3, 0.42, 0.22], true);
         else if (k === 3) box(g, mx, y, mz, len + 0.1, 1.2, 0.08, ang, [0.3, 0.32, 0.33], null, true);
