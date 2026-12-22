@@ -442,10 +442,10 @@
  },
  "vaoala": {
   "calls": 151,
-  "maxCalls": 157,
+  "maxCalls": 156,
   "kverts": 358,
   "maxKverts": 479,
-  "jsMs": 1.34
+  "jsMs": 0.91
  },
  "krasnahorka": {
   "calls": 117,
@@ -565,13 +565,13 @@
  },
  "gneca-spa": {
   "cars": 101,
-  "calls": 203,
-  "maxCalls": 211,
+  "calls": 204,
+  "maxCalls": 212,
   "kverts": 427,
   "maxKverts": 530,
   "fill": 0.2,
   "maxFill": 0.8,
-  "jsMs": 3.13,
+  "jsMs": 1.25,
   "quiet": 89
  },
  "gneca-killar": {
@@ -597,15 +597,15 @@
   "maxCalls": 286,
   "kverts": 471,
   "maxKverts": 585,
-  "jsMs": 4.86,
-  "jsMs1": 0.88,
+  "jsMs": 3.07,
+  "jsMs1": 0.62,
   "cars": 68.1,
-  "x": 5.52,
+  "x": 4.94,
   "limits": {
    "maxCalls": 320,
    "maxKverts": 664,
    "cars": 72.5,
-   "x": 7.73
+   "x": 6.92
   }
  },
  "izjema-gneca-spa-visoka": {
