@@ -7,7 +7,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
-| Notranjost MEDVEDA na ravni KOLIBRIJA (#382, 22. 12.) | partyslo | `notranjost/medved` | osnutek | 22. 12.: začeto, samo notranji blok `js/cars/medved.js` |
+| Notranjost MEDVEDA na ravni KOLIBRIJA (#382, 22. 12.) | partyslo | `notranjost/medved` | #1925 | 22. 12.: kabina v notranjem bloku `js/cars/medved.js` narejena (1384 od 1400 trikotnikov), sliki pred in po; čaka golden in združitev |
 | Popravek rdečega `main`: kit.test.js (medved), odsevnika iz `avti-realizem.js` (#1618) v četrtinah | biketraveler | `popravek-main-kit-medved` | #1795 | Ready 21. 12.: odsevnika na `bumperR`, kit in povezani zeleni |
 | Popravek `main`: zvok v dirki (telefon Android: brez zvoka na vseh progah, v garaži zvok dela; Koordinacija 20. 12.) | biketraveler | `popravek/zvok-main` | #1793 | osnutek 20. 12.: samozagon konteksta med dirko + utrditev odklepa; povezani 12/12, sound, zvok-dirka, menu-zvok zeleni |
 | Ngorongoro: optimizacija ngFar, prelet proge | biketraveler | `dodelava/ngorongoro` | #1245 | v delu 15. 12. (biketraveler): spoj svežega `main`, rdeči testi, nato Ready |
