@@ -1,5 +1,6 @@
 // Zaščite pull requesta v CI (tools/ci-zascite.js, posel »Zaščite« v .github/workflows/tests.yml), v repozitoriju z lastnimi commiti:
-// golden samo od golden.yml (avtor in zadeva), brez imen modelov v sporočilu, združitveni commiti se ne štejejo, izhod in sporočilo skripte.
+// golden samo od golden.yml (avtor in zadeva), edina izjema je zapis uporabnikovega dovoljenja za eno zamrznjeno progo (testne-proge.json, kot ga
+// naredi --dovoli), brez imen modelov v sporočilu, združitveni commiti se ne štejejo, izhod in sporočilo skripte.
 //   node tests/ci-zascite.test.js
 'use strict';
 const { spawnSync } = require('child_process');
@@ -30,9 +31,25 @@ const primer = (ime, pricakovano, delaj) => {   // veja iz osnove z enim commito
   check(ime, ok, ok ? '' : `izhod ${r.status}: ${r.stderr.trim()}`);
   return r;
 };
+// zapis dovoljenja s pravim varovalom zamrznjenih prog (kopija tests/testne-proge.test.js v tem repozitoriju; progi »prva« in »druga«): popravek
+// testa proge prva, --dovoli prva "<prošnja>", nato še sprememba seznama (dodaj), vse v enem commitu
+const SEZNAM = 'tests/golden/testne-proge.json';
+const varovalo = (...args) => spawnSync('node', ['tests/testne-proge.test.js', ...args], { cwd: dir, encoding: 'utf8' });
+const dovoli = (dodaj = () => {}) => {
+  put('tests/prva.test.js', '2\n');
+  const r = varovalo('--dovoli', 'prva', 'uporabnik 22. 12. 2026: popravi test proge prva');
+  if (r.status !== 0) throw new Error(`--dovoli: ${r.stderr}`);
+  const s = JSON.parse(fs.readFileSync(path.join(dir, SEZNAM), 'utf8'));
+  dodaj(s, s.dovoljenja[s.dovoljenja.length - 1]);
+  put(SEZNAM, JSON.stringify(s, null, 1) + '\n');
+  commit('Test proge prva po dovoljenju uporabnika');
+};
 try {
   git(['init', '-q', '-b', 'main']);
   put('tests/golden/a.json', '{}\n'); put('js/a.js', '1\n');
+  put('tests/testne-proge.test.js', fs.readFileSync(path.join(__dirname, 'testne-proge.test.js'), 'utf8'));
+  for (const id of ['prva', 'druga']) { put(`js/tracks/${id}.js`, `({ id: '${id}', test: true });\n`); put(`tests/${id}.test.js`, '1\n'); }
+  varovalo('--dovoli', 'vse', 'osnova');
   git(['add', '-A']); commit('osnova');
   git(['tag', 'osnova']);
 
@@ -44,6 +61,28 @@ try {
   primer('zadeva golden.yml, a človek: zavrnjen', false, () => { put('tests/golden/a.json', '{"a":4}\n'); commit('golden: osvežitev (Actions)'); });
   primer('nova datoteka v tests/golden/podmapa od človeka: zavrnjen', false, () => { put('tests/golden/p/b.json', '{}\n'); git(['add', '-A']); commit('nova golden'); });
   primer('bot spremeni samo druge datoteke: v redu', true, () => { put('js/a.js', '5\n'); commit('golden: osvežitev (Actions)', BOT); });
+
+  // edina izjema (uporabnik, 22. 12. 2026): zapis dovoljenja za eno zamrznjeno progo; vse drugo v tests/golden ostane zaklenjeno
+  primer('zapis dovoljenja za eno zamrznjeno progo (--dovoli): v redu', true, () => dovoli());
+  check('  in varovalo zamrznjenih prog je s tem zapisom zeleno', varovalo().status === 0, varovalo().stdout.trim().split('\n').pop());
+  for (const [ime, zakajNe, dodaj] of [
+    ['še drug posnetek v tests/golden', /drugo datoteko/, () => put('tests/golden/a.json', '{"a":5}\n')],
+    ['prstni odtis brez dovoljenja', /eno dovoljenje/, (s) => s.dovoljenja.pop()],
+    ['dve dovoljenji', /eno dovoljenje/, (s, d) => s.dovoljenja.push({ ...d, proga: 'druga' })],
+    ['spremenjeno staro dovoljenje', /eno dovoljenje/, (s) => { s.dovoljenja[0].razlog = 'drugo'; }],
+    ['odtis druge proge', /js\/tracks\/druga\.js/, (s) => { s.datoteke['js/tracks/druga.js'] = '0'; }],
+    ['izbrisan odtis druge proge', /tests\/druga\.test\.js/, (s) => { delete s.datoteke['tests/druga.test.js']; }],
+    ['dovoljenje za vse proge', /eno progo/, (s, d) => { d.proga = 'vse'; }],
+    ['dovoljenje brez prošnje', /prošnje/, (s, d) => { d.razlog = ' '; }],
+    ['dovoljenje brez datuma', /datuma/, (s, d) => { delete d.datum; }],
+    ['proga umaknjena s seznama', /seznam prog/, (s) => s.proge.shift()],
+  ]) {
+    const r = primer(`zapis dovoljenja, a ${ime}: zavrnjen`, false, () => dovoli(dodaj));
+    check('  napaka pove zakaj', zakajNe.test(r.stderr), r.stderr.trim().split('ne velja: ').pop());
+  }
+  primer('seznam, ki ni JSON: zavrnjen', false, () => { put(SEZNAM, '{\n'); commit('seznam'); });
+  primer('izbrisan seznam: zavrnjen', false, () => { git(['rm', '-q', SEZNAM]); commit('brez seznama'); });
+
   const r2 = primer('Co-Authored-By z modelom (Opus): zavrnjen', false, () => { put('js/a.js', '6\n'); commit('Popravek\n\nCo-Authored-By: Claude Opus 4 <noreply@anthropic.com>'); });
   check('  napaka imenuje model', /Opus/.test(r2.stderr), r2.stderr.trim());
   for (const ime of ['Sonnet 5.5', 'haiku', 'Fable 5.2']) {
