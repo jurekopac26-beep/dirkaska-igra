@@ -1372,14 +1372,14 @@
   }
  },
  "montreal/race/cs": {
-  "digest": "19f8d82f7ece418ae6f55b3f",
-  "lead": 2230,
+  "digest": "9b011f55dca6dadb7321b99e",
+  "lead": 2230.1,
   "car0": [
-   -463.47,
-   -746.58
+   -463.31,
+   -747.27
   ],
   "cover": {
-   "dmg": 0.08,
+   "dmg": 0.01,
    "loose": 0,
    "rescues": 0,
    "repairs": 0
@@ -1442,21 +1442,21 @@
   }
  },
  "montreal/lm/cs": {
-  "digest": "d368b9c03edb9f08695d3254",
-  "lead": 8443.1,
+  "digest": "316acc53ca3634dee1897694",
+  "lead": 8441.9,
   "car0": [
-   -322.39,
-   -1108.03
+   -338.9,
+   -998.11
   ],
   "cover": {
-   "dmg": 0.73,
-   "loose": 2,
+   "dmg": 0.9,
+   "loose": 5,
    "rescues": 0,
    "repairs": 1
   }
  },
  "montreal/car/cs": {
-  "digest": "b2f9299bbdc7019f37691ad2",
+  "digest": "d634e220f082432eb1962ddf",
   "lead": 7047.7,
   "car0": [
    -350.86,

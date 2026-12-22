@@ -712,12 +712,12 @@
  "montreal/cs/rain": {
   "finished": 13,
   "cars": 13,
-  "winner": 240.82,
+  "winner": 240.91,
   "spins": 0,
-  "walls": 2,
+  "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "93b809c1f0c2b7ed5d43f4e4"
+  "digest": "5d3cb7b648cd51aa5d980f3a"
  },
  "montreal/cs/formula": {
   "finished": 13,
@@ -742,12 +742,12 @@
  "montreal/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 211.33,
+  "winner": 211.02,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "01f78c7cd9a79f85da68e4d1"
+  "digest": "74b439b764a139619f987e7f"
  },
  "marrakesh/cs": {
   "finished": 13,
