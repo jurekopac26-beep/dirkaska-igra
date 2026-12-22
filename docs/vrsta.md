@@ -7,7 +7,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
-| Vaoala, Samoa: podaljšava na ~1:30 (čista veja, nadomešča #1690) | biketraveler | `podaljsava/vaoala-2` | PR sledi | v delu 22. 12.: samo razlika do `main`, brez golden; nato `golden.yml` (Združevanje) |
+| Vaoala, Samoa: podaljšava na ~1:30 (čista veja, nadomešča #1690) | biketraveler | `podaljsava/vaoala-2` | #1914 | v delu 22. 12.: samo razlika do `main`, brez golden; nato `golden.yml` (Združevanje) |
 | Realizem: Vaoala, Samoa – stavbe po OSM | biketraveler | `realizem/vaoala-o315` | #1490 | prevzeto 22. 12. (po dodelitvi jure.kopac26); po podaljšavi Vaoale svež `main`, nato `golden.yml` |
 | Popravek rdečega `main`: kit.test.js (medved), odsevnika iz `avti-realizem.js` (#1618) v četrtinah | biketraveler | `popravek-main-kit-medved` | #1795 | Ready 21. 12.: odsevnika na `bumperR`, kit in povezani zeleni |
 | Popravek `main`: zvok v dirki (telefon Android: brez zvoka na vseh progah, v garaži zvok dela; Koordinacija 20. 12.) | biketraveler | `popravek/zvok-main` | #1793 | osnutek 20. 12.: samozagon konteksta med dirko + utrditev odklepa; povezani 12/12, sound, zvok-dirka, menu-zvok zeleni |
