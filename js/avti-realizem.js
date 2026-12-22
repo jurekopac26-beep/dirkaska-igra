@@ -15,10 +15,10 @@
   if (L === '0') return;   // (the vehicles as their files draw them: for the before / after pictures)
   if (!['a', 'b', 'c'].includes(L)) L = 'c';
   const RANK = { a: 1, b: 2, c: 3 }[L];
-  // vozila: cesta (odsevniki; odsev: del, na katerem sta (sicer ju razvrsti telo: pri MEDVEDU bi padla v četrtini, ki ne bi več ležali ravno); tablica, kjer je še ni: plate false, ko jo avto že ima), zaprto (zaobljeno steklo), ogl (manjkajoče ogledalo: x, y, z), ty (tablica: y), plate false: brez
+  // vozila: cesta (odsevniki; odsev: del, na katerem sta (sicer ju razvrsti telo: pri MEDVEDU bi padla v četrtini, ki ne bi več ležali ravno); tablica, kjer je še ni: plate false, ko jo avto že ima), zaprto (zaobljeno steklo), ogl (manjkajoče ogledalo: x, y, z), ty (tablica: y), plate false: brez, brisalci false: brez skupnih brisalcev (BLISK: dirkalnik iz 30-ih z majhnim vetrobranom)
   const T = {
     bizon:    { cesta: false, zaprto: false },
-    blisk:    { cesta: false, zaprto: false },
+    blisk:    { cesta: false, zaprto: false, brisalci: false },
     gad:      { cesta: true, plate: false, zaprto: false },
     gams:     { cesta: true, zaprto: true },
     goljat:   { cesta: false, zaprto: true, ogl: true },
@@ -78,7 +78,7 @@
     }
     if (RANK >= 3 && K.hi) {   // C, the player's car only: wipers, an aerial, door handles, a rear wiper
       const gi = S.findIndex(s => s[7] === 'gf');
-      if (gi >= 0 && S[gi + 1]) { const x = S[gi + 1][0] - 0.03;
+      if (o.brisalci !== false && gi >= 0 && S[gi + 1]) { const x = S[gi + 1][0] - 0.03;
         for (const z of [-0.32, 0.18]) { try { K.bar([x, K.topY(x, z) + 0.01, z], [x - 0.06, K.topY(x - 0.06, z + 0.4) + 0.01, z + 0.4], 0.009, K.black, { n: 4 }); } catch (e) {} } }
       const ri = S.findIndex(s => s[7] === 'r');
       if (o.zaprto && ri >= 0) { const x = S[ri][0] + 0.1; try { const y = K.topY(x, 0.35); K.bar([x, y, 0.35], [x - 0.12, y + 0.38, 0.35], 0.004, K.black, { n: 3 }); } catch (e) {} }   // (the aerial: not out of an open cockpit; the LEV and the KOZOROG draw their own)
