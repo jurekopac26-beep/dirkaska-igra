@@ -9,8 +9,10 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 |---|---|---|---|---|
 | OREL GT3: podrobna notranjost (raven Kolibrija), nato prikaz poškodb v garaži po #1868 (samo `js/cars/orel.js`) | biketraveler | `notranjost/orel` | #1892 | 22. 12.: (a) notranjost narejena (notranji blok 766 → 1268 trikotnikov, zunanja lupina enaka); (b) po združitvi #1868 |
 | Motorni prostor OREL-a GT3 (`orel`) na ravni KOLIBRIJA: V10 za kabino; samo notranji blok v `js/cars/orel.js` | biketraveler | `masina/orel` | #1958 | osnutek 22. 12.: narejeno (notranji blok 1756 od 1800, Visoki 2074 od 2100; lupina 1372 nespremenjena); na `main` po #1892 (ista datoteka) |
-| Podvozje OREL-a GT3 (`orel`) za pogled od spodaj v garaži; samo podobmočje `dno` v `js/cars/orel.js` | biketraveler | `podvozje/orel` | #2006 (osnutek) | 22. 12.: narejeno (dno 76 trikotnikov, zunaj 1448 od 1460; Visoki 444, 1816 od 2400; avto brez dna enak). Na `main` po #1958 (ista datoteka) |
+| Podvozje OREL-a GT3 (`orel`) za pogled od spodaj v garaži; samo podobmočje `dno` v `js/cars/orel.js` | biketraveler | `podvozje/orel` | #2006 (osnutek) | 22. 12.: po odločitvi dno v notranjem bloku, obrezano na mejo (26 trikotnikov; notranji blok 1782 od 1800, Visoki 2100 od 2100; lupina 1372 kot prej). Na `main` po #1958 (ista datoteka) |
+| Rdeč `main`: nestabilna testa `perf` (`gneca-spa`, 243 klicev ob meji 238) in `denar` (obvestilo izgine po 6 s); samo testa, `docs/nestabilni-testi.md`, 16 in 17 | partyslo | `popravek/gneca-spa-nestabilen` | #1835 | popravljeno 21. 12.: Spa v 8 od 8 zagonih 204 (največ 212); meja in golden ista |
 | Popravek rdečega `main`: kit.test.js (medved), odsevnika iz `avti-realizem.js` (#1618) v četrtinah | biketraveler | `popravek-main-kit-medved` | #1795 | Ready 21. 12.: odsevnika na `bumperR`, kit in povezani zeleni |
+| Popravek `main`: v dirki na telefonu (Android) še vedno ni zvoka, #1793 ni pomagal | jure.kopac26 | `popravek/zvok-dirka-telefon` | #1865 | osnutek 22. 12.: dirka sama preverja zvok, glasnost popravi, mrtev kontekst zgradi znova; v emulaciji napake ni, zato potrdi šele preizkus na telefonu |
 | Popravek `main`: zvok v dirki (telefon Android: brez zvoka na vseh progah, v garaži zvok dela; Koordinacija 20. 12.) | biketraveler | `popravek/zvok-main` | #1793 | osnutek 20. 12.: samozagon konteksta med dirko + utrditev odklepa; povezani 12/12, sound, zvok-dirka, menu-zvok zeleni |
 | Ngorongoro: optimizacija ngFar, prelet proge | biketraveler | `dodelava/ngorongoro` | #1245 | v delu 15. 12. (biketraveler): spoj svežega `main`, rdeči testi, nato Ready |
 | Hitrejše združevanje: »Zasluge« v `docs/zasluge/`, opozorilo za golden v PR, `spoji-main` znova ustvari ustvarjene datoteke ob sporu (uporabnik 19. 12.) | partyslo | `claude/hitrejse-zdruzevanje` | #1788 | osnutek, povezani testi zeleni 19. 12. |
@@ -294,5 +296,10 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 | 10.28 | #1569 | Dodelava: Sosnová, Češka (komentator `comm.introOne`, dež `rainP: 0.35`; `komentator/sosnova`) | biketraveler | Ready for review; merge `main` brez sporov, `stamp --check` OK. |
 | 10.27 | #1617 | Dodelava: Mombasa, Kenija (`mombasa-dodelava`): ulična fronta starega dela, svetilnik Ras Serani, imena po OSM. | biketraveler | Ready for review 9. 12.; prenesen popravek križišč iz #1339 (zaprt), golden po združitvi v Actions. |
 | 13. 12. | #1750 | Popravek rdečega `main` 38626f2: `memory3` poslušalci rastejo, `app` »no reload« (`claude/rdec-main-13-12`, O-12-1) | jure.kopac26 | osnutek; prvi v oknu 23.30, za njim #1643. |
+| 21. 12. | #1783 #1779 #1683 #1503 #1501 | Osvežitev PR s spori, lihi, skupina A (tabla #382, točka 3) | partyslo | seja teče. |
+| 21. 12. | #1319 #1191 #1095 #1061 #685 | Osvežitev PR s spori, lihi, skupina B (točka 3) | partyslo | seja teče. |
+| 21. 12. | — | Zapiranje zastarelih PR po h-03/h-04/h-09 (točka 4) | partyslo | seja teče; veje ostanejo. |
+| 21. 12. | #1596 | Lokalni pregled pred golden (točka 6); #1254, #1330, #1422, #1622 pregledani prej isti dan | partyslo | seja teče. |
+| 21. 12. | #1833 | Lokalni pregled Ready PR iz `realizem-popravek/koror` (točka 7) | partyslo | seja teče; poročilo v #1625. |
 
 Zgodovina (vrstni red 4. in 7. 11., premiki 10. 11., stari prevzemi, odprti PR drugih računov): `docs/arhiv/vrsta-zgodovina.md`.
