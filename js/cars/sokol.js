@@ -422,15 +422,15 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             for (const x of [0.89, 1.02]) for (const y of [0.34, 0.41]) th([[x + (y > 0.4 ? 0.03 : -0.03), 0.345, -0.43], [x, y + 0.03, -0.29], [x, y, -0.15]], y > 0.4 ? RD : BL);
             K.bar([1.15, 0.515, 0.05], [1.15, 0.555, 0.05], 0.022, HO, ob(4)); lid(1.15, 0.556, 0.05, 0.026, YE);
             // the filter's snout, the alternator with its pulley, the belt round the pulleys
-            K.deli('filter_zraka', () => pipe([[1.24, 0.57, -0.2], [1.42, 0.55, -0.26]], 0.034, HO));
+            K.deli('filter_zraka', () => { pipe([[1.24, 0.57, -0.2], [1.42, 0.55, -0.26]], 0.034, HO, 7);   // (its lid's two clips, over the top and down the side)
+              for (const x of [1.07, 1.19]) { K.rect(x, 0.6235, -0.2, 0.014, 0.15, AL2, od('y')); K.rect(x, 0.604, -0.2765, 0.014, 0.036, AL2, od('-z')); } });
             rx(1.09, 1.19, 0.44, -0.235, 0.05, AL, AL2); rx(1.19, 1.22, 0.44, -0.235, 0.026, HO, AL, 5);
             th([[1.208, 0.422, 0.012], [1.208, 0.507, -0.07], [1.208, 0.466, -0.235], [1.208, 0.414, -0.235], [1.208, 0.278, -0.01]], HO, 0.008);
             // the plenum's ribs, the turbos' two valves
             for (const x of [0.835, 0.89, 0.945]) K.rect(x, 0.6425, -0.045, 0.012, 0.13, AL2, od('y'));
             for (const x of [0.86, 1.03]) rx(x + 0.015, x + 0.055, 0.475, 0.335, 0.022, YE, YE, 5);
-            // the brakes' master cylinder, the fluid's cap, the wipers' motor, the fuse box
+            // the brakes' master cylinder, the fluid's cap, the fuse box
             K.bar([0.72, 0.62, -0.36], [0.86, 0.62, -0.36], 0.024, AL2, ob(4)); lid(0.79, 0.706, -0.36, 0.02, HO2);
-            rx(0.64, 0.71, 0.66, 0.2, 0.036, IR, AL2, 5);
             K.box(0.675, 0.52, 0.45, 0.075, 0.13, 0.2, 0, HO2, HO, true, o);
             // the towers' tops, a brace from each to the bulkhead; the oil coolers in the nose's corners, the bottles' caps
             for (const sd of [-1, 1]) { lid(1.2, 0.682, sd * 0.6, 0.046, AL2); K.bar([1.18, 0.7, sd * 0.585], [0.645, 0.745, sd * 0.24], 0.011, AL, ob(3));
