@@ -232,6 +232,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       K.bar([0.77, 0.6, -0.26], [0.745, 0.92, -0.28], 0.014, RB, inn({ n: 3 }));
       K.bar([1.29, 0.93, 0.4], [1.29, 0.86, 0.31], 0.012, AL, inn({ n: 3 }));                     // the exhaust brake's air cylinder to the flap's lever
       K.box(0.817, 0.6, -0.23, 0.012, 0.12, 0.12, 0, RU, null, false, IN);                        // the pump's flange, rusty as the rig
+      K.face([[2.38, 1.0, 0.27], [1.96, 1.0, 0.27], [1.96, 0.914, 0.38], [2.38, 0.914, 0.38]], [0.62, 0.63, 0.66], IN);   // the heat shield over the front of the exhaust log (it closes the space under the garage's bigger turbos)
     }
   }
 

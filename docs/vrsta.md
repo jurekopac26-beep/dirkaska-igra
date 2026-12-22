@@ -80,7 +80,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Kotor, Črna gora: dan dirke (Pregled 16.25, #1627) | biketraveler | `dodelava/kotor-dan-dirke` | #1713 | v delu 9. 12. |
 | Izoard, Francija: dodelava z dnem dirke (`js/world-izoard-dan.js`) | partyslo | `dodelava/izoard` | #1248 | v delu 18. 12.: spojen `main`, proračun telefona. Živa pot je #1248 (#1323 ima starejši Izoard). |
 | Motorni prostor TITANA na ravni KOLIBRIJA (#382, 22. 12.) | jure.kopac26 | `masina/titan` | #1980 | 22. 12.: vrstni šestvaljni turbodizel z deli v notranjem bloku `js/cars/titan.js` (1178 od 1200, Visoki 1678 od 1700), zunanjost enaka; osnutek. Po združitvi z #1891 dvigniti `budget.inner` cisterne (1888). |
-| Motorni prostor TITANA s cisterno na ravni KOLIBRIJA (#382, 22. 12.) | biketraveler | `masina/cisterna` | #2012 | 22. 12.: TITANOV motor in cisternini deli (odgon s črpalko, motorna zavora, zrak prikolice), notranji blok obrezan na 1380 od 1400, Visoki 1701 od 1750 (po #2035); osnutek. Na `main` po #1891 in #1980. |
+| Motorni prostor TITANA s cisterno na ravni KOLIBRIJA (#382, 22. 12.) | biketraveler | `masina/cisterna` | #2012 | 22. 12.: TITANOV motor in cisternini deli (odgon s črpalko, motorna zavora, zrak prikolice), notranji blok obrezan na 1380 od 1400, Visoki 1703 od 1750 (po #2035); osnutek. Na `main` po #1891 in #1980. |
 | GAD 7L: podrobna notranjost (raven Kolibrija, odprt kokpit; samo `js/cars/gad.js`); na `main` za #1885 | jure.kopac26 | `notranjost/gad` | #1897 | Ready 22. 12.: notranjost narejena, svež `main` z #1885 vlit, povezani testi; čaka CI in Združevanje |
 
 ## Različica 1.0 (odločitev uporabnika 7. 11. 2026)
