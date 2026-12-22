@@ -2797,7 +2797,7 @@ const Render = (function () {
     bodyG.add(dec);
     if (M.body === 'formula') { dec.scale.set(0.36, 1, 0.36); dec.rotation.z = -0.075; }   // (on the chassis in front of the cockpit)
     if (def.decalY != null) dec.position.y = def.decalY + 0.012; if (def.decalRz) dec.rotation.z = def.decalRz; if (def.decalS) dec.scale.set(def.decalS, 1, def.decalS);   // (the new bodies: on a sloping bonnet or nose)
-    if (KE && KE.deli && DELI.clean(car.deli, M).streha) dec.visible = false;   // (a sunroof fitted, js/deli/streha.js: no start number over its glass, the user's)
+    if (car.tfv || KE && KE.deli && DELI.clean(car.deli, M).streha) dec.visible = false;   // (a vehicle of the traffic: no start number; a sunroof fitted, js/deli/streha.js: none over its glass, the user's)
     if (M.body === 'rally') {
       const sxr = M.len / def.len, szr = M.wid / def.wid;
       for (const sd of [-1, 1]) {
@@ -6574,9 +6574,10 @@ const Render = (function () {
     '  rdOff.y = rdK * rdW.y * 0.05 * smoothstep(0.25, 0.8, position.y) - min(0.12, 0.3 * rdK) * smoothstep(0.5, 1.4, position.y);',
     '}', '#include <beginnormal_vertex>',
     'objectNormal = normalize(objectNormal + rdK * vec3(rdW.x * 0.55, rdW.x * rdW.y * 0.35, rdW.y * 0.55));'].join('\n');
-  // (the traffic-only vehicles hit: of their full Cars the PM_VIEWS nearest the camera drawn whole as the race's cars (with twelve race
-  // cars and more: PM_VIEWS_G), the others, and every other kind, crushed on their shells; within PM_VIEW_D (m), one drawn kept PM_VIEW_H longer)
-  const PM_VIEWS = 4, PM_VIEWS_G = 3, PM_VIEW_D = 130, PM_VIEW_H = 15, RD_CRUSH = { x: 0.36, xm: 0.95, z: 0.4, zm: 0.42 };
+  // (the traffic-only vehicles hit: of their full Cars the PM_VIEWS nearest the camera drawn whole as the race's cars (on the lowest
+  // tier: PM_VIEWS_L; with twelve race cars and more one fewer), the others, and every other kind, crushed on their shells; within PM_VIEW_D (m),
+  // one drawn kept PM_VIEW_H longer: rdPmViews)
+  const PM_VIEWS = 4, PM_VIEWS_L = 2, PM_VIEW_D = 130, PM_VIEW_H = 15, RD_CRUSH = { x: 0.36, xm: 0.95, z: 0.4, zm: 0.42 }, RD_LAMP = 0.25;
   function rdMerge(geos) {   // non-indexed geometries (position, normal, colour) into one
     const gs = geos.map(g => g.index ? g.toNonIndexed() : g), n = gs.reduce((a, g) => a + g.attributes.position.count, 0), P = new Float32Array(n * 3), N = new Float32Array(n * 3), C = new Float32Array(n * 3);
     let o = 0; for (const g of gs) { P.set(g.attributes.position.array, o); N.set(g.attributes.normal.array, o); C.set(g.attributes.color.array, o); o += g.attributes.position.count * 3; }
@@ -6634,6 +6635,34 @@ const Render = (function () {
     const g = new GB(), K = [0.08, 0.08, 0.09], B = RD_MG, L = M.len, W = M.wid, bx = (x, y, z, sx, sy, sz, col, top) => World.box(g, x, y, z, sx, sy, sz, 0, col, top || col, true);
     bx(0, 0, 0, L * 0.78, 0.4, W * 0.94, K); bx(0, 0.24, 0, L, 0.54, W, B); bx(-L * 0.07, 0.78, 0, L * 0.48, 0.5, W * 0.84, GLASS, B); return g.geometry();
   }
+  // the pieces off the traffic-only vehicles that are drawn on their shells (their Cars no views, updateRoad): two instanced meshes for all of
+  // them, a buckled panel and a wheel, so forty cost what one does. RD_BIT: a panel's length along its car and its width across it (in the
+  // Core's piece's radii r), its colour (none: the vehicle's paint). At most RD_BIT_N (the dead ones go first), those near the camera drawn
+  const RD_BIT_N = 64, RD_BIT_D = 150, RD_BIT_W = [0.33, 0.24], RD_BIT = [[/^bumper/, 0.55, 2], [/^hood/, 1.3, 1.6], [/^trunk/, 0.9, 1.7], [/^tailgate/, 1.2, 1.7], [/^door/, 1.6, 1.3], [/^quarter/, 1.5, 1], [/^side/, 1.8, 1.2], [/^mirror/, 0.9, 1.2], [/^spoiler/, 0.5, 2.6],
+    [/^head/, 1.1, 1.9, 0xdfe4e8], [/^tail/, 1.1, 1.9, 0xb02018], [/^plate/, 0.7, 2.9, 0xe9e9e6], [/^wiper/, 0.1, 2, 0x2a2b2d], [/^aerial/, 2, 0.15, 0x2a2b2d], [/^guard/, 1.4, 2, 0x2a2b2d], [/^sign/, 1, 2.4, 0xf4f4f2], [/^roofRack/, 1.5, 1.2, 0x2a2b2d]];
+  function rdBitGeo() {   // the panel, 1 x 1 x 1, lying flat: its corners cut, its middle raised (sheet metal bent), painted outside, dark inside
+    const g = new THREE.BoxGeometry(1, 1, 1, 3, 1, 3), p = g.attributes.position, n = g.attributes.normal, C = new Float32Array(p.count * 3); g.deleteAttribute('uv');
+    for (let i = 0; i < p.count; i++) { const u = p.getX(i) * 2, w = p.getZ(i) * 2, k = 1 - (u * u + w * w) / 2, cut = Math.abs(u) > 0.99 && Math.abs(w) > 0.99;
+      C.set(n.getY(i) < -0.5 ? [0.16, 0.16, 0.17] : RD_MG, i * 3); p.setXYZ(i, u / 2 * (cut ? 0.8 : 1), (p.getY(i) > 0 ? 0.3 : 0) - 0.5 + 0.7 * k, w / 2 * (cut ? 0.86 : 1)); }
+    g.setAttribute('color', new THREE.BufferAttribute(C, 3)); g.computeVertexNormals(); return g;
+  }
+  function rdBitWheelGeo() { const g = new GB(); wheelInto(g, 0, 0, 0, RD_BIT_W[0], RD_BIT_W[1], [0.08, 0.08, 0.09], [0.62, 0.64, 0.68]); return g.geometry().rotateX(-Math.PI / 2); }   // (RD_BIT_W, its radius and width: a wheel's own size, its rim and spokes stand out by millimetres; its axle upright: lying flat, as the core has it)
+  function rdBit(d, col) {   // the core's piece d of such a vehicle painted col
+    const w = d.wh ? 1 : 0, t = RD_BIT.find(q => q[0].test(d.part)) || [0, 1.7, 0.9], r = d.r || 0.3, h = d.h || 0.06, y = w ? h : Math.max(h, t[3] == null ? 0.1 : 0.03);
+    road.bits.L.push({ d, w, col: w ? 0xffffff : t[3] == null ? col : t[3], x: w ? r / RD_BIT_W[0] : r * t[1], y: w ? y / RD_BIT_W[1] : y, z: w ? r / RD_BIT_W[0] : r * t[2], up: (y - h) / 2 });
+  }
+  function rdBits() {   // every frame (syncDebris): the pieces where the core has them now; a dead one gone, but for Razbijanje · nov način (XC.parts), as the others
+    if (!road || !road.bits) return;
+    const L = road.bits.L, M = road.bits.m, n = [0, 0], cx = camera.position.x, cz = camera.position.z, f = camera.getWorldDirection(_rax);
+    for (let i = L.length - 1; i >= 0; i--) { const d = L[i].d; if (d.dead && !(XC.parts && (d.rest || d.ground))) L.splice(i, 1); }
+    while (L.length > RD_BIT_N) L.splice(Math.max(0, L.findIndex(b => b.d.dead)), 1);
+    for (const b of L) { const d = b.d, dx = d.x - cx, dz = d.z - cz; if (dx * dx + dz * dz > RD_BIT_D * RD_BIT_D || dx * f.x + dz * f.z < -4) continue;   // (far away, behind the camera)
+      _re.set(d.rx, -d.yaw, d.rz, 'YXZ'); _rq.setFromEuler(_re); _rv.set(d.x, d.y + b.up, d.z); _rs.set(b.x, b.y, b.z); _rm.compose(_rv, _rq, _rs);
+      M[b.w].setMatrixAt(n[b.w], _rm); M[b.w].setColorAt(n[b.w]++, _pc.setHex(b.col)); }
+    _rs.set(1, 1, 1);
+    M.forEach((im, k) => { im.count = n[k]; im.visible = n[k] > 0; im.castShadow = tierNow > 0; if (n[k]) { im.instanceMatrix.needsUpdate = true; im.instanceColor.needsUpdate = true; } });   // (the lowest tier: no shadow, as the kit cars' pieces)
+    road.n.bits = n[0] + n[1];
+  }
   // the traffic's own cars (js/cars/promet.js, window.PROMET_SPECS): each a type of its own, its kit body as the race cars' (the paint the
   // colour code, the glass in its vertices), its four wheels (rivals' detail, the left ones mirrored) and its tail lamps unlit. The outer
   // block only (outerN): an intact car. Light colours only (no black nor very dark ones): the type's own paint, else RD_KIT
@@ -6666,14 +6695,14 @@ const Render = (function () {
     bx(0, 0, 0, Ln * 0.78, 0.4, Wd * 0.94, K); bx(0, 0.24, 0, Ln, yb - 0.24, Wd, B); bx(-Ln * 0.05, yb, 0, Ln * 0.5, H - yb, Wd * 0.84, GLASS, B);
     return g.geometry();
   }
-  // a kit car of the traffic knocked (v.st > 0) within RD_HIT.r of the view's centre: its instance swapped for a full car of its type (a view,
-  // as the race's cars: the kit's dents, glass, lamps and loose panels), a ghost Core.Car never stepped by the race, posed on the vehicle every
-  // frame; a race car touching it (closing speed over 3.5 m/s, as carKnockFx) dents it where they meet, the Core's knock amount; at most RD_HIT.n
-  // at once, dropped when the vehicle goes (recycled, hidden) or the view moves on. Only the look: the Core's push and the vehicle's path as they were
-  const RD_HIT = { n: 3, r: 60, again: 0.3, imp: 3.5 };
+  // a kit car of the traffic hit (v.dmg, a track without traffic-only vehicles) within RD_HIT.r of the view's centre: its instance swapped for a
+  // full car of its type (a view, as the race's cars: the kit's dents, glass, lamps and loose panels), a ghost Core.Car never stepped by the race,
+  // posed on the vehicle every frame, damaged as much as the Core's vehicle and where that was hit (v.dmg, v.dz); at most RD_HIT.n at once (on the
+  // lowest tier PM_VIEWS_L; the others crushed on their shells), dropped when the vehicle goes (recycled, hidden) or the view moves on. Only the look
+  const RD_HIT = { n: 3, r: 60 };
   function rdGhost(v, t) {
-    const c = new Core.Car(t.M, { id: 200 + (v.id || 0) % 50, name: t.M.name, color: rdKitCol(t, v.col) }); c.promet = true; rdGhostPose(c, v);
-    const w = makeView(c); views.push(w); return { car: c, view: w, t: -1e9 };
+    const c = new Core.Car(t.M, { id: 200 + (v.id || 0) % 50, name: t.M.name, color: rdKitCol(t, v.col) }); c.tfv = v; rdGhostPose(c, v);
+    const w = ownRnd(() => makeView(c)); views.push(w); return { car: c, view: w, d: 0, z: [0, 0, 0, 0] };   // (d, z: the damage it shows already)
   }
   function rdGhostPose(c, v) {
     const vx = v.st === 0 ? Math.cos(v.h) * (v.v || 0) : v.vx || 0, vz = v.st === 0 ? Math.sin(v.h) * (v.v || 0) : v.vz || 0;
@@ -6682,23 +6711,44 @@ const Render = (function () {
   }
   function rdHitDrop(H, v, g) { const k = views.indexOf(g.view); if (k >= 0) views.splice(k, 1); disposeView(g.view, debrisRes()); H.delete(v); }   // (its loose panels on the road stay drawable)
   function rdHitPose() { const Q = road; if (Q && Q.hit) for (const [v, g] of Q.hit) rdGhostPose(g.car, v); }   // (before updateCars: the view where the vehicle is this frame)
+  // the traffic-only vehicles hit, the nearest: a full view of its Car (its dents, its parts off, its glass cracked, a wheel off: as the
+  // race's cars), gone with it. Before updateCars, so that a view is posed in the frame it is made in; one made a frame, the nearest first
+  // (the others wait on their crushed shells: updateRoad; their pieces with them: syncPiece)
+  function rdPmViews() {
+    const Q = road, R = curRace; if (!Q || !R || !R.tf) return;
+    const PV = Q.pmV, W = Q.pmW, cx = cam.vcx || 0, cz = cam.vcz || 0, L = []; W.clear();
+    for (const v of R.tf.pmCars || []) { const c = v.car; if (!c || v.off || v.hid) continue; const d = Math.hypot(v.x - cx, v.z - cz) - (PV.has(c) ? PM_VIEW_H : 0); if (d < PM_VIEW_D) L.push([d, c]); }
+    L.sort((a, b) => a[0] - b[0]); for (let k = 0, n = Math.min(L.length, (tierNow === 0 ? PM_VIEWS_L : PM_VIEWS) - (R.cars.length >= 12 ? 1 : 0)); k < n; k++) W.add(L[k][1]);
+    for (const [c, w] of PV) if (!W.has(c)) { const k = views.indexOf(w); if (k >= 0) views.splice(k, 1); disposeView(w, debrisRes()); PV.delete(c); }   // (its loose panels on the road stay drawable)
+    for (const c of W) if (!PV.has(c)) { const w = ownRnd(() => makeView(c)); views.push(w); PV.set(c, w); break; }
+  }
+  // the shaders a wreck in the traffic shows first (its body's with the panes cut out, its cracked glass's, its charred wheels', the shards'),
+  // each in a degenerate triangle in the race's first frame, as crackWarm, and never freed: a wreck's own materials go with its view and took
+  // their programs along, so every hit compiled them again, in its own frame
+  let rdWarmG = null;
+  function rdWarm() {
+    if (!rdWarmG) ownRnd(() => {
+      const g = new THREE.BufferGeometry(), cv = document.createElement('canvas'); cv.width = cv.height = 1; rdWarmG = new THREE.Group();
+      for (const [k, n] of [['position', 3], ['normal', 3], ['color', 3], ['uv', 2]]) g.setAttribute(k, new THREE.Float32BufferAttribute(new Float32Array(3 * n), n));
+      for (const m of [dirtyCarMat(true), xtGlassMat(new THREE.CanvasTexture(cv)), matWheel.clone()]) { const o = new THREE.Mesh(g, m); o.frustumCulled = false; o.onAfterRender = () => { rdWarmG.userData.drawn = true; }; rdWarmG.add(o); }
+      if (!xSh) xShardsMake(); });
+    rdWarmG.userData.drawn = false; scene.add(rdWarmG); if (xSh.parent !== scene) scene.add(xSh);
+  }
   function rdHits(Q, R, cx, cz) {
-    const H = Q.hit, KT = Q.KT, r2 = RD_HIT.r * RD_HIT.r;
+    const H = Q.hit, KT = Q.KT, r2 = RD_HIT.r * RD_HIT.r, n = tierNow === 0 ? Math.min(RD_HIT.n, PM_VIEWS_L) : RD_HIT.n; let made = false;
     for (const [v, g] of H) if (v.off || v.hid || (v.x - cx) ** 2 + (v.z - cz) ** 2 > r2 * 2.25) rdHitDrop(H, v, g);
     if (!KT.length) return;
     for (const v of R.tf.veh) {
-      if (v.off || v.hid || v.kind !== 0 || v.pm || v.st === 0 && !H.has(v) || (v.x - cx) ** 2 + (v.z - cz) ** 2 > r2) continue;
-      let g = H.get(v); const ch = Math.cos(v.h), sh = Math.sin(v.h);
-      for (const c of R.cars) {
-        const dx = c.x - v.x, dz = c.z - v.z, rr = (c.m.len + v.len) / 2 + 0.4; if (dx * dx + dz * dz > rr * rr) continue;
-        if (!g) { if (H.size >= RD_HIT.n) break; g = rdGhost(v, KT[rdKt(v.col, KT.length)]); H.set(v, g); }
-        const vs = Math.hypot(v.vx || 0, v.vz || 0), imp = Math.max(Math.hypot((c.vx || 0) - (v.vx || 0), (c.vz || 0) - (v.vz || 0)), g.t < 0 ? vs * 1.6 : 0);   // (the first knock: the vehicle thrown off as fast as it was hit, about)
-        if (imp < RD_HIT.imp || time - g.t < RD_HIT.again) { if (g.t < 0) g.t = time; continue; }
-        g.t = time; const M = g.car.m, hl = M.len / 2, hw = M.wid / 2; let lx = dx * ch + dz * sh, lz = -dx * sh + dz * ch;   // (the race car's centre in the vehicle's frame: the contact on its outline towards it)
-        if (Math.abs(lx) / hl >= Math.abs(lz) / hw) { lz = Math.max(-hw, Math.min(hw, lz)); lx = Math.sign(lx) * hl; } else { lx = Math.max(-hl, Math.min(hl, lx)); lz = Math.sign(lz) * hw; }
-        Core.applyDamage(g.car, (imp - RD_HIT.imp) * 0.016 * (M.knockK || 1), lx, lz);
-        if (g.car.detach) g.car.detach.length = 0; if (g.car.glassReq) g.car.glassReq.length = 0;   // (the Core's flying pieces and glass on the road: the race's, not a ghost's)
-      }
+      if (v.off || v.hid || v.kind !== 0 || v.pm || !(v.dmg > 0) || (v.x - cx) ** 2 + (v.z - cz) ** 2 > r2) continue;
+      let g = H.get(v); if (!g) { if (made || H.size >= n) continue; made = true; g = rdGhost(v, KT[rdKt(v.col, KT.length)]); H.set(v, g); }   // (one made a frame)
+      const add = v.dmg - g.d; if (add < 0.004) continue;
+      const M = g.car.m, hl = M.len / 2, hw = M.wid / 2, ch = Math.cos(v.h), sh = Math.sin(v.h), D = v.dz; let k = 0, q = null, b = 100;   // (k: the side hit since, as the Core's zones: front, rear, left, right)
+      for (let j = 1; j < 4; j++) if (D[j] - g.z[j] > D[k] - g.z[k]) k = j;
+      for (const c of R.cars) { const d = (c.x - v.x) ** 2 + (c.z - v.z) ** 2; if (d < b) { b = d; q = c; } }
+      const dx = q ? q.x - v.x : 0, dz = q ? q.z - v.z : 0, lx = dx * ch + dz * sh, lz = -dx * sh + dz * ch;   // (where on that side: towards the race car at it; hit by another vehicle: its middle)
+      g.d = v.dmg; for (let j = 0; j < 4; j++) g.z[j] = D[j];
+      if (k < 2) Core.applyDamage(g.car, add, k ? -hl : hl, Math.max(-hw, Math.min(hw, lz))); else Core.applyDamage(g.car, add, Math.max(-hl, Math.min(hl, lx)) * 0.98, k === 2 ? -hw : hw);
+      if (g.car.detach) g.car.detach.length = 0; if (g.car.glassReq) g.car.glassReq.length = 0;   // (the Core's flying pieces and glass on the road: the race's, not a ghost's)
     }
   }
   function rdVanGeo(col) {   // a van: the box, the bonnet, the windscreen, side windows by the cab, lights, bumpers, wheels (5.3 x 2.0 m); col: its paint (else the colour code)
@@ -6985,8 +7035,10 @@ const Render = (function () {
     const far = race.en ? { car: nk ? [0, 1, 2].map(g => mk(rdFarKitGeo(KT.filter(t => t.g === g)), nf('f' + g, 60), matP, false)) : [mk(rdFarGeo('car', 'pico'), nf('c0', 40), matP, false), mk(rdFarGeo('car', 'vortex'), nf('c1', 40), matP, false), mk(rdFarGeo('car', 'kaze'), nf('c2', 24), matP, false)],
       van: mk(rdFarGeo('van'), nf(1, 24), matP, false), bus: mk(rdFarGeo('bus'), nf(2, 8), matP, false), truck: mk(rdFarGeo('truck'), nf('t', 20), matP, false), box: mk(rdFarGeo('box'), nf('b', 12), matP, false), moto: mk(rdFarGeo('moto'), nf(3, 12), matP, false) } : null;   // (and the stand-ins far away, rdFarGeo)
     if (far) for (const im of [...far.car, far.van, far.bus, far.truck, far.box, far.moto]) im.visible = false;
+    const bits = ownRnd(() => ({ L: [], m: [mk(rdBitGeo(), RD_BIT_N, matP, true), mk(rdBitWheelGeo(), RD_BIT_N, matP, true)] })); for (const im of bits.m) im.visible = false;   // (the pieces of the vehicles drawn on their shells: rdBits)
     scene.add(grp);
-    road = { grp, meshes, mats: [matP, mat, matS, matL, matLs, matB], V, KT, PM, pmFar, pmV: new Map(), tw, far, P, NP, S, LG, SK, SKB, DG, DL, LS, BL, heli, extra, ck, men: new Map(), pol: new Map(), hit: new Map(), n: { veh: 0, ped: 0, off: 0, grp: 0, cgrp: 0, yld: 0, ind: 0, dead: 0, cop: 0, drv: 0 }, arrest: null };
+    road = { grp, meshes, mats: [matP, mat, matS, matL, matLs, matB], V, KT, PM, pmFar, bits, pmV: new Map(), pmW: new Set(), tw, far, P, NP, S, LG, SK, SKB, DG, DL, LS, BL, heli, extra, ck, men: new Map(), pol: new Map(), hit: new Map(), n: { veh: 0, ped: 0, off: 0, grp: 0, cgrp: 0, yld: 0, ind: 0, dead: 0, cop: 0, drv: 0 }, arrest: null };
+    rdWarm();
   }
   function rdPoolTex() {   // the searchlight's pool of light: a soft disc
     const cv = document.createElement('canvas'); cv.width = cv.height = 64; const g = cv.getContext('2d'), gr = g.createRadialGradient(32, 32, 2, 32, 32, 31);
@@ -7101,10 +7153,6 @@ const Render = (function () {
         b[i * 2] = hl / _rs.x; b[i * 2 + 1] = hw / _rs.z; if (D) ncr++; }
       return true; };
     const up = (im) => { im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; const g = im.geometry.attributes; if (g.aCrush) { g.aCrush.needsUpdate = true; g.aDim.needsUpdate = true; } };
-    // (the traffic-only vehicles' full Cars drawn whole: the nearest)
-    const PV = Q.pmV, want = new Set(); { const L = [];
-      for (const v of tf.pmCars || []) { const c = v.car; if (!c || v.off || v.hid) continue; const d = Math.hypot(v.x - cx, v.z - cz) - (PV.has(c) ? PM_VIEW_H : 0); if (d < PM_VIEW_D) L.push([d, c]); }
-      L.sort((a, b) => a[0] - b[0]); for (let k = 0, n = Math.min(L.length, R.cars.length >= 12 ? PM_VIEWS_G : PM_VIEWS); k < n; k++) want.add(L[k][1]); }
     // (the endless drive: a vehicle outside the sun's shadow box, as the last shadow pass had it, in its mesh's twin without the shadow; the
     // margin: half its length, its shadow and a frame's way)
     const TW = Q.tw, FR = Q.far, sc = sun.shadow.camera, shOn = TW.size > 0 && renderer.shadowMap.enabled && sun.castShadow;
@@ -7115,7 +7163,7 @@ const Render = (function () {
     for (const v of tf.veh) {
       if (v.off || v.hid) continue; const dx = v.x - cx, dz = v.z - cz, d2 = dx * dx + dz * dz; if (d2 > far) continue;
       const K = v.kind, u = v.col, lay = v.st > 0 && K >= 3, fr = FR && d2 > RD_FAR * RD_FAR, ci = rdKt(u, KT.length), pq = v.pm && Q.PM.get(v.pm), kt = K === 0 && !pq ? KT[ci] : null;   // (fr: far away, the endless drive's stand-in; kt: a car's kit type)
-      if (pq && v.car && want.has(v.car)) { nv++; continue; }   // (hit, among the nearest: its full view, below; the others crushed on their shells)
+      if (pq && v.car && Q.pmV.has(v.car)) { nv++; continue; }   // (hit, among the nearest: its full view, rdPmViews; the others crushed on their shells)
       if (kt && Q.hit.has(v)) { nv++; continue; }   // (knocked: a full car of its type, rdHits)
       const ok = pq ? pmPut(pq, v, d2) : K === 0 ? put(fr ? FR.car[kt ? kt.g : ci] : sw(V.car[ci], v), v, kt ? rdKitCol(kt, u) : rdPick(RD_CAR, (u * 13.7) % 1)) : K === 1 ? put(fr ? FR.van : sw(V.van, v), v, rdPick(RD_VAN, u)) :
         K === 2 ? (v.p === 5 ? put(fr ? FR.truck : sw(V.truck, v), v, rdPick(RD_TRUCK, u)) : v.p === 6 ? put(fr ? FR.box : sw(V.box, v), v, rdPick(RD_BOX, u)) : put(fr ? FR.bus : sw(V.bus, v), v, rdPick(RD_BUS, u))) :
@@ -7126,28 +7174,26 @@ const Render = (function () {
       // (amber, blinking on the side it moves over to: pulling over for the police, back into its lane, round something)
       if (d2 < 120 * 120 && K < 4) { const ch = Math.cos(v.h), sh = Math.sin(v.h), hl = (kt ? kt.M.len : v.len) / 2 - 0.05, hw = K === 3 ? 0 : (kt ? kt.M.wid : v.wid) * 0.36, hy = v.y + (K === 2 ? 0.75 : 0.62);
         const at = (lx, lz) => [v.x + ch * lx - sh * lz, v.z + sh * lx + ch * lz], haz = v.st > 0 && K < 3 && time % 0.9 < 0.45;
+        const CL = v.car && v.car.lightOut, D = v.dmg > 0 ? v.dz : null, on = (e, sd) => { if (!D) return true; const k = e > 0 ? 0 : 2; return CL ? !(sd <= 0 && CL[k] || sd >= 0 && CL[k + 1]) : D[k / 2] < RD_LAMP; };   // (a smashed lamp is out: by its Car, else by how hard that end was hit)
         for (const sd of K === 3 ? [0] : [-1, 1]) {
-          if (dusk && v.st === 0) { const [x, z] = at(hl, sd * hw); glows.add(x, hy, z, 0.95, 1.0, 0.88, 0.62, 0.17 * rl); }
-          if (v.brake || dusk || haz) { const [x, z] = at(-hl, sd * hw); glows.add(x, hy + 0.1, z, v.brake ? 1.6 : 0.9, 1.0, 0.15, 0.08, v.brake ? 0.85 : 0.28 * rl); }
-          if (haz) for (const e of [hl, -hl]) { const [x, z] = at(e, sd * (hw + 0.1)); glows.add(x, hy, z, 1.3, 1.0, 0.55, 0.08, 0.9); }
+          if (dusk && v.st === 0 && on(1, sd)) { const [x, z] = at(hl, sd * hw); glows.add(x, hy, z, 0.95, 1.0, 0.88, 0.62, 0.17 * rl); }
+          if ((v.brake || dusk || haz) && on(-1, sd)) { const [x, z] = at(-hl, sd * hw); glows.add(x, hy + 0.1, z, v.brake ? 1.6 : 0.9, 1.0, 0.15, 0.08, v.brake ? 0.85 : 0.28 * rl); }
+          if (haz) for (const e of [hl, -hl]) if (on(e, sd)) { const [x, z] = at(e, sd * (hw + 0.1)); glows.add(x, hy, z, 1.3, 1.0, 0.55, 0.08, 0.9); }
         }
         // reversing: white at the back while it moves backwards (backing off after a knock, rolling back loose); in fog: two low lamps at the front
         // (warm white, a yellow tint on a third), one red at the back; a bus's windows lit warm inside at dusk and at night (not a truck's)
         const fwd = v.st === 0 ? v.v : (v.vx || 0) * ch + (v.vz || 0) * sh;
-        if (fwd < -0.4 && K < 3) for (const sd of [-1, 1]) { const [x, z] = at(-hl - 0.02, sd * hw * 0.55); glows.add(x, hy + 0.04, z, 1.05, 1.0, 0.97, 0.9, 0.75); }
+        if (fwd < -0.4 && K < 3) for (const sd of [-1, 1]) if (on(-1, sd)) { const [x, z] = at(-hl - 0.02, sd * hw * 0.55); glows.add(x, hy + 0.04, z, 1.05, 1.0, 0.97, 0.9, 0.75); }
         const fg = Math.max(fgR, v.y < fgTop ? 1 : 0);
         if (fg > 0.15 && v.st === 0 && K < 3) { const yel = u > 0.67, a = Math.min(1, fg) * (dusk ? 0.7 : 0.55);
-          for (const sd of [-1, 1]) { const [x, z] = at(hl + 0.02, sd * (v.wid * 0.4)); glows.add(x, v.y + 0.38, z, 1.0, 1.0, yel ? 0.82 : 0.95, yel ? 0.35 : 0.82, a); }
-          const [x, z] = at(-hl - 0.02, fgSd * hw); glows.add(x, hy + 0.02, z, 1.5, 1.0, 0.1, 0.06, Math.min(1, fg) * 0.95); }
+          for (const sd of [-1, 1]) if (on(1, sd)) { const [x, z] = at(hl + 0.02, sd * (v.wid * 0.4)); glows.add(x, v.y + 0.38, z, 1.0, 1.0, yel ? 0.82 : 0.95, yel ? 0.35 : 0.82, a); }
+          if (on(-1, fgSd)) { const [x, z] = at(-hl - 0.02, fgSd * hw); glows.add(x, hy + 0.02, z, 1.5, 1.0, 0.1, 0.06, Math.min(1, fg) * 0.95); } }
         if (dusk && K === 2 && v.p !== 5 && d2 < 90 * 90) { const wy = v.y + 2.1, wa = 0.26 * rl;
           for (const sd of [-1, 1]) for (let j = 0; j < 5; j++) { const [x, z] = at(-4.9 + j * 2.3, sd * (v.wid / 2 + 0.01)); glows.add(x, wy, z, 1.25, 1.0, 0.8, 0.48, wa); } }
         if (v.ind && v.st === 0) { nind++; if ((time + v.id * 0.137) % 0.7 < 0.38) { const sd = v.ind * v.dir, lw = K === 3 ? 0.14 : v.wid / 2 + 0.04; for (const e of [hl + 0.03, -hl - 0.03]) { const [x, z] = at(e, sd * lw); glows.add(x, hy + 0.06, z, 1.1, 1.0, 0.6, 0.0, 1.0); } } } }
     }
     for (const q of Q.PM.values()) for (const im of [q.near, q.far]) { im.count = cnt.get(im) || 0; if (im.count) up(im); }
     Q.n.crush = ncr;
-    // a traffic-only vehicle hit: a full view of its Car (its dents, its parts off, its glass cracked, a wheel off: as the race's cars), gone with it
-    for (const c of want) if (!PV.has(c)) { const w = makeView(c); views.push(w); PV.set(c, w); }
-    for (const [c, w] of PV) if (!want.has(c) || !c.tfv || c.tfv.car !== c || c.tfv.off) { const k = views.indexOf(w); if (k >= 0) views.splice(k, 1); disposeView(w, debrisRes()); Q.pmV.delete(c); }
     rdHits(Q, R, cx, cz);
     for (const im of [...V.car, V.van, V.bus, V.truck, V.box, V.moto, V.bike]) { im.count = cnt.get(im) || 0; im.visible = im.count > 0; if (im.count) {   // (an empty mesh not drawn: no call for nothing)
       up(im); } }
@@ -7370,7 +7416,7 @@ const Render = (function () {
     return Math.abs(d) < (d > 0 ? T.br[i] : T.bl[i]) ? Math.max(y + 0.02, G ? G(x, z) : -1e9) : G ? Math.max(y - 0.5, G(x, z)) : y;
   }
   function atS2(T, s, d) { const f = clamp(s / T.ds, 0, T.N - 1.001), i = Math.floor(f), t = f - i, j = i + 1; return [T.px[i] + (T.px[j] - T.px[i]) * t + (T.nx[i] + (T.nx[j] - T.nx[i]) * t) * d, T.pz[i] + (T.pz[j] - T.pz[i]) * t + (T.nz[i] + (T.nz[j] - T.nz[i]) * t) * d]; }
-  function roadInfo() { return road ? { veh: road.n.veh, ped: road.n.ped, pol: road.pol.size, pm: [...road.PM.values()].reduce((o, q) => (o.near += q.near.count, o.tris = Math.max(o.tris, q.near.geometry.attributes.position.count / 3), o), { near: 0, far: road.pmFar ? road.pmFar.count : 0, tris: 0, views: road.pmV.size, crush: road.n.crush || 0, old: road.V.car.reduce((n, m) => n + m.count, 0) }), spikes: road.S.count, lampOn: [...road.pol.values()].some(v => v.polLamps && v.polLamps.some(l => l.material === matPolOn)),
+  function roadInfo() { return road ? { veh: road.n.veh, ped: road.n.ped, pol: road.pol.size, pm: [...road.PM.values()].reduce((o, q) => (o.near += q.near.count, o.tris = Math.max(o.tris, q.near.geometry.attributes.position.count / 3), o), { near: 0, far: road.pmFar ? road.pmFar.count : 0, tris: 0, views: road.pmV.size, crush: road.n.crush || 0, bits: road.n.bits || 0, old: road.V.car.reduce((n, m) => n + m.count, 0) }), spikes: road.S.count, lampOn: [...road.pol.values()].some(v => v.polLamps && v.polLamps.some(l => l.material === matPolOn)),
     heli: !!road.heli && road.heli.heli.visible, beam: !!road.heli && road.heli.cone.visible, vans: road.V.pvan.count, motos: road.V.pmoto.count, logs: road.LG.count, officers: road.n.off,
     bikes: road.V.bike.count, boxes: road.V.box.count, blood: road.BL.count, dead: road.n.dead, dogs: road.DG.count, leashes: road.LS.count / 2, groups: road.n.grp, cycGroups: road.n.cgrp, yielding: road.n.yld, indicators: road.n.ind,
     chk: road.ck ? { cop: road.n.cop, drv: road.n.drv, paddle: road.ck.PD.count, cones: road.ck.CN.count, board: road.ck.sign.visible, box: road.ck.box.visible ? +road.ck.box.material.opacity.toFixed(2) : 0 } : null,
@@ -8025,17 +8071,15 @@ const Render = (function () {
       if (remesh.has(d)) { remesh.delete(d); ownRnd(() => syncPiece(d, byId || (byId = viewsById()))); if (!d.mesh) remesh.add(d); continue; }
       syncPiece(d, byId || (byId = viewsById()));
     }
-    syncDebrisAfter();
+    syncDebrisAfter(); rdBits();
   }
   const viewsById = () => { const m = new Map(); for (const q of views) if (!m.has(q.car.id)) m.set(q.car.id, q); return m; };   // (the race's cars, the patrol cars, the safety car)
   // the core's piece d a mesh of its own (or none to draw, or not yet: a kit car's part not off on its view until its next frame)
   function syncPiece(d, byId) {
     const v = byId.get(d.car);
-    if (!v && d.car >= 500 && curRace.tf && curRace.tf.pmCars) {   // (a traffic-only vehicle's Car not drawn whole, updateRoad: its piece a plain panel in its paint, a wheel dark)
-      const o = curRace.tf.pmCars.find(q => q.car && q.car.id === d.car); if (!o) { d.mesh = true; return; }
-      const r = d.r || 0.3, g = d.wh ? new THREE.CylinderGeometry(r, r, 0.2, 10).rotateX(Math.PI / 2) : new THREE.BoxGeometry(r * 1.7, Math.max(0.04, Math.min(0.12, d.h || 0.06)), r * 0.9);
-      const m = new THREE.Mesh(g, new THREE.MeshPhongMaterial({ color: d.wh ? 0x1c1c1e : o.pc, shininess: d.wh ? 10 : 60, specular: 0x3a3a3a })); m.rotation.order = 'YXZ'; m.castShadow = true; m.receiveShadow = true;
-      scene.add(m); d.mesh = m; debrisMeshes.push(d); return; }
+    if (!v && d.car >= 500 && curRace.tf && curRace.tf.pmCars) {   // (a traffic-only vehicle's Car not drawn whole, updateRoad: its piece a plain panel in its paint or a wheel, one of rdBits')
+      const o = curRace.tf.pmCars.find(q => q.car && q.car.id === d.car); if (o && road && road.pmW.has(o.car)) return;   // (its view still to come, rdPmViews: from it, then)
+      d.mesh = true; if (o && road && road.bits) rdBit(d, o.pc); return; }
     if (v && v.kit) { const m = kitDebrisMesh(v, d); if (m === null) return; if (!m) { d.mesh = true; return; } scene.add(m); d.mesh = m; debrisMeshes.push(d); return; }
     const src = v && v.parts && v.parts[d.part];
     if (!src || src.userData.xGone) { d.mesh = true; return; }   // (xGone: a mirror Razbijanje · nov način already put on the road, xMirror)
@@ -9476,6 +9520,7 @@ const Render = (function () {
     });
     return (v.xtP = T);
   }
+  const xtGlassMat = (tex) => new THREE.MeshPhongMaterial({ map: tex, alphaTest: 0.5, side: THREE.DoubleSide, specular: 0x6a6a6a, shininess: 90, envMap: envTex, combine: THREE.MixOperation, reflectivity: 0.22 });   // (a car's broken glass: xtInit, rdWarm)
   // the car's broken glass mesh (made with its first broken pane): the body's own points and normals, its own uv into one picture
   function xtInit(v) {
     if (v.xtO) return v.xtO;
@@ -9488,8 +9533,7 @@ const Render = (function () {
       const tex = new THREE.CanvasTexture(cv); tex.anisotropy = v.car.isPlayer ? 4 : 1;
       const g = new THREE.BufferGeometry(); g.setAttribute('position', geo.attributes.position); g.setAttribute('normal', geo.attributes.normal); g.setAttribute('uv', new THREE.BufferAttribute(uvA, 2));
       const idx = new (N > 65535 ? Uint32Array : Uint16Array)(Math.max(3, nI)); g.setIndex(new THREE.BufferAttribute(idx, 1)); g.setDrawRange(0, 0); g.computeBoundingSphere();
-      const mat = new THREE.MeshPhongMaterial({ map: tex, alphaTest: 0.5, side: THREE.DoubleSide, specular: 0x6a6a6a, shininess: 90, envMap: envTex, combine: THREE.MixOperation, reflectivity: 0.22 });
-      const mesh = new THREE.Mesh(g, mat); mesh.castShadow = false; mesh.receiveShadow = false; v.bodyG.add(mesh);
+      const mesh = new THREE.Mesh(g, xtGlassMat(tex)); mesh.castShadow = false; mesh.receiveShadow = false; v.bodyG.add(mesh);
       return (v.xtO = { cv, cx, tex, g, idx, mesh, S });
     });
   }
@@ -11129,9 +11173,10 @@ const Render = (function () {
     time += dt;
     const cdt = opt && opt.rdt != null ? opt.rdt : dt;   // (the replay: the recording's own step, dt × its speed, 0 while it stands: the pit crew and the film camera on that clock)
     if (crackWarm && crackWarm.parent && crackWarm.userData.drawn) scene.remove(crackWarm);   // (the crack decals' shader compiled: attachRace)
+    if (rdWarmG && rdWarmG.parent && rdWarmG.userData.drawn) scene.remove(rdWarmG);   // (and the wrecks': rdWarm)
     updateCrew(cdt);   // (first: it sets how far the player's car is up on the jacks)
     updateFlags();
-    rdHitPose();
+    rdPmViews(); rdHitPose();
     farRb = 0; updateCars(dt, alpha, opt);
     hypeStep(Math.min(dt, 0.1));
     updateRoad(dt);

@@ -1,6 +1,7 @@
 // Promet JA (docs/promet-juzna-amerika.md): the traffic-only vehicles of South America's tracks (js/promet/*.js, Core.PROMET) drawn: near
 // as their kit body's shell (instanced, colour-coded paint), far as boxes of their size; none of the old traffic cars on such a track; one
 // hit, a full view of its Car (dents, parts off, a wheel off) in place of its instance; within the draw calls' and vertices' limits; no errors.
+// A pile-up of twelve: the nearest four full views, the others crushed shells, their pieces two instanced meshes, no shader compiled at the hit.
 // None of them loaded at the start, only before the race on Caracoles (docs/promet-regije.md).
 // Pictures: PROMET_SLIKE=dir saves the chase view before and after the hit (docs/vprasanja.md).
 import { serve, launch, openGame, startTrack, simulate, checker } from './lib.mjs';
@@ -15,6 +16,7 @@ try {
   const pmLoaded = () => page.evaluate(() => ({ n: Core.PROMET.length, js: document.querySelectorAll('script[src*="js/promet/"]').length }));
   const s0 = await pmLoaded();
   T.check('no region\'s traffic vehicles loaded at the start', s0.n === 0 && s0.js === 0, JSON.stringify(s0));
+  await page.evaluate(() => { window.__links = 0; for (const C of [window.WebGL2RenderingContext, window.WebGLRenderingContext]) if (C) { const f = C.prototype.linkProgram; C.prototype.linkProgram = function (p) { window.__links++; return f.call(this, p); }; } });
   await startTrack(page, 'caracoles', 'traffic');
   const s1 = await pmLoaded();
   T.check('Južna Amerika\'s loaded before the race on Caracoles', s1.n >= 12 && s1.js >= 12, JSON.stringify(s1));
@@ -26,6 +28,7 @@ try {
   const a = await st();
   T.check('the traffic on Caracoles is the traffic-only vehicles, drawn (near or far), none of the old cars', a.pmOnly && a.near + a.far > 0 && a.old === 0, JSON.stringify(a));
   if (shots) await page.screenshot({ path: shots + '/promet-cel.png' });
+  const links = () => page.evaluate(() => window.__links), l0 = await links();
   // the nearest one hit hard, until a wheel is off
   const hit = await page.evaluate(() => { const g = window.__game, tf = g.race.tf, P = g.race.player;
     const v = tf.veh.filter(v => v.pm && !v.off).sort((a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z))[0];
@@ -36,6 +39,21 @@ try {
   T.check('a hit vehicle is a full view of its Car, a wreck with a wheel off', hit.car && hit.wreck === 1 && b.views >= 1, JSON.stringify([hit, b]));
   T.check('its Car drawn where the vehicle is (its previous place there too, not the origin)', hit.at >= 0 && hit.at < 1, JSON.stringify(hit));
   if (shots) await page.screenshot({ path: shots + '/promet-poskodovan.png' });
+  // twelve of them put round the player's car, all hit in the front at 50 km/h of closing speed in one step (mo: the mass of the car that hit)
+  const many = await page.evaluate(() => { const g = window.__game, tf = g.race.tf, P = g.race.player, T = g.race.track, s0 = P.q.i * T.ds; g.pause(); const e = document.querySelector('.screen.show'); if (e) e.style.display = 'none'; let a = 10, b = 14;
+    const L = tf.veh.filter(v => v.pm && !v.off && !v.dmg && v.kind === 0).slice(0, 12);
+    for (const v of L) { const o = v.dir > 0 ? a : b; v.s = (s0 + o + v.len / 2 + T.len) % T.len; v.v = 0; tf._pose(v, 0); if (v.dir > 0) a += v.len + 2.5; else b += v.len + 2.5; }
+    const D = g.race.debris, d0 = D.length;
+    for (const v of L) { tf._dent(v, 50 / 3.6, v.x + Math.cos(v.h) * v.len / 2, v.z + Math.sin(v.h) * v.len / 2, 1300); if (v.car) tf._pmSync(v); }
+    for (let i = 0; i < 14; i++) Render.frame(1 / 60, 1, P, 'chase', {});
+    const V = L.filter(v => v.car).map(v => Render.viewOf(v.car)).filter(Boolean);
+    return { n: L.length, hurt: L.filter(v => v.dmg > 0.1 && v.dz[0] > v.dz[1]).length, pieces: D.length - d0, V: V.length, numbers: V.filter(w => w.dec && w.dec.visible).length }; });
+  const c = await st(), l1 = await links();
+  if (shots) await page.screenshot({ path: shots + '/promet-mnozica.png' });
+  T.check('twelve hit at once: all of them damaged at the front, pieces on the road', many.n === 12 && many.hurt === 12 && many.pieces > 0, JSON.stringify(many));
+  T.check('the nearest of them full views, at most four, the others crushed shells, their pieces drawn too', c.views >= 1 && c.views <= 4 && c.crush >= many.n - c.views && c.bits > 0, JSON.stringify(c));
+  T.check('no start number on a vehicle of the traffic', many.V >= 1 && many.numbers === 0, JSON.stringify(many));
+  T.check('no shader compiled at a hit (the picture would stop for it)', l1 === l0, l0 + ' → ' + l1);
   T.check('no errors', errors.length === 0, errors.join(' | '));
 } finally { await browser.close(); srv.close(); }
 T.done();
