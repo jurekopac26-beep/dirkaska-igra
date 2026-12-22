@@ -31,7 +31,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     walls: [[7902, 9928.8, -1, 3.4], [7902, 9928.8, 1, 3.4]],   // in the town the houses close in (metres after the start line, side, metres past the road edge)
     elev: GZ_H.map((h, i) => [i / (GZ_H.length - 1), h / 10]),
     widths: [[-247.0, 4.5], [3883, 4.5], [3907, 5.5], [5751, 5.5], [5775, 4.8], [6506, 4.8], [6530, 5.5], [7890, 5.5], [7914, 4.6], [9423, 4.6], [9447, 5.4], [9928.8, 5.4]],
-    // medal times of the time trial (s), dry and in the rain, in summer and in winter: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: Circuit Superstars physics)
+    // medal times of the time trial (s), dry and in the rain, in summer and in winter: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: arcade physics)
     medals: {cs:[267,280,301],wet:{cs:[309,324,349]},winter:{cs:[302,317,341],wet:{cs:[361,379,408]}}},
     // the traffic of the open road (the duel, the run from the police): the share of each kind of vehicle [car, van, bus, motorbike, truck], a cyclist every so many metres each way
     traffic: { mix: [0.58, 0.2, 0.12, 0.06, 0.04], bike: 4000 },
