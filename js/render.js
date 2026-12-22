@@ -3345,6 +3345,7 @@ const Render = (function () {
   /* ---------------- module state ---------------- */
   let envTex = null, renderer, scene, camera, sun, hemi, tex, world = null, sparkP = null, glows = null, curTrack = null, curRace = null;
   const EXT = {};   // (other files' parts of the renderer: EXT.vecer, the evening races' lights, js/render-vecer.js)
+  EXT.sled = (max, fade) => { const s = new Skids(max, fade); s.noLog = true; s.mesh.name = 'makadamSled'; scene.add(s.mesh); return s; };   // (a fading set of marks for another file: the gravel's trail on the asphalt, js/makadam-prehodi.js)
   const DUST0 = { rate: 1, life: 1, size: 1, s0: 1, rise: 1, alpha: 1, drag: 1, col: [0.84, 0.69, 0.48] };
   const SNOW_DUST = [0.93, 0.95, 0.99];   // (winter: the powder snow off a gravel road)   // the dust cloud off gravel and dirt (a track's def.dust overrides it)
   let dust = null;
@@ -3447,7 +3448,7 @@ const Render = (function () {
       world.root.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { picsOf(m, pics); if (m.userData) picsOf(m.userData, pics); m.dispose(); }); if (o.isInstancedMesh) o.dispose(); });   // (instanced: its instance buffers; userData: the season's pictures off the material now, seasonWorld: the snow's own copy in summer, the grass under it in winter)
       if (world.ownTex) world.ownTex.forEach(t => t.dispose());   // textures made for that track only (the shared ones stay cached)
       const sh = sharedTex(); pics.forEach(t => { if (!sh.has(t)) t.dispose(); });   // the track's pictures off the GPU too (a board atlas a builder keeps for its next build goes up again then)
-      if (skids) skids.clear(); if (sandRuts) sandRuts.clear();
+      if (skids) skids.clear(); if (sandRuts) sandRuts.clear(); if (EXT.makadam) EXT.makadam.clear();
       setOldMarks(null);
     }
     clearPropMeshes();
@@ -5523,7 +5524,7 @@ const Render = (function () {
     setupRoad(race);   // (the open road: its traffic, people and patrol cars)
     setupCrew(race);
     { const D = world && world.dyn; if (D && D.vrFin) D.vrFin.visible = !race.pol; if (D && D.vrHide) { D.vrHide.grp.visible = !!race.pol; hideDoor(D.vrHide, 0); D.vrHide.t = 0; } }   // (Vršič: the race's finish, or the building the run from the police ends in, its door up)
-    particles.clear(); sparkP.clear(); skids.clear(); skids.log = null; setOldMarks(null); if (sandRuts) sandRuts.clear(); cam.init = false;   // (a time trial's old runs: the game puts them back, setOldMarks)
+    particles.clear(); sparkP.clear(); skids.clear(); skids.log = null; setOldMarks(null); if (sandRuts) sandRuts.clear(); if (EXT.makadam) EXT.makadam.clear(); cam.init = false;   // (a time trial's old runs: the game puts them back, setOldMarks)
     if (crackWarm) { crackWarm.userData.drawn = false; scene.add(crackWarm); }   // (drawn once, then taken out: frame)
   }
   // the run from the police over: the player has driven into the building at the top (pol.goal, the event 'hideout'): a TV camera outside, down
@@ -7516,7 +7517,7 @@ const Render = (function () {
       for (let k = 0; k < F.length; k += 3) { const dx = F[k] - cx, dz = F[k + 2] - cz; if (dx * dx + dz * dz < 160 * 160) streaks.add(F[k], F[k + 1], F[k + 2], 1.0, 0.8, 0.52, a, 1.8, 12, k * 0.13); }
     }
     streaks.end(); if (streaks.n) { const U = streaks.mat.uniforms; U.uT.value = time % 1000; U.uFog.value.set(scene.fog.near, scene.fog.far); U.uRip.value = wk > 0 ? 1 : 0; }   // (dry: only the pits' sheen, no ripples)
-    skids.flush(); if (sandRuts) { sandRuts.tick(performance.now() / 1000); sandRuts.flush(); }
+    skids.flush(); if (sandRuts) { sandRuts.tick(performance.now() / 1000); sandRuts.flush(); } if (EXT.makadam) EXT.makadam.flush(performance.now() / 1000);
   }
 
   /* ---------------- detachable parts, broken lamps, debris ---------------- */
@@ -10074,6 +10075,8 @@ const Render = (function () {
       }
     }
     const slide = Math.max(0, c.latR - 1.0) / 3.5 + c.spin * 0.9 + (c.lock ? 0.55 : 0) + (c.inHand > 0.5 && spd > 5 ? 0.45 : 0);
+    const cold = snowy() || !!(curTrack && curTrack.def && curTrack.def.ice);   // (snow, ice: no gravel's trail, EXT.makadam)
+    const mkOn = !!EXT.makadam && !(curTrack && curTrack.def && (curTrack.def.test || curTrack.def.pending));   // (the frozen tracks stay as they are)
     const rainy = wetW > 0.1, near = !rainy || Math.hypot(x - (cam.vcx || 0), z - (cam.vcz || 0)) < 140;   // (rain: spray only where it can be seen, the particles are shared)
     const ls = c.lch && !c.lch.done && c.lch.t >= 0 ? (1 - c.lch.k) / Core.LAUNCH.depth : 0, lv = ls > 0.1 ? 0.8 : 2.5;   // the start: a late reaction's wheelspin (0..1, Core LAUNCH): rubber and smoke from the first metres
     const ruts = !!(curRace && curRace.timeTrial && c === curRace.player), xm = v.wm.length ? v.kit.E.W.xm : null;
@@ -10101,6 +10104,7 @@ const Render = (function () {
       else if (v.rk) v.rk[k] = null;
       // skid marks
       const onHard = surf <= 1 || (rainy && surf === 4) || surf >= 7 || c.inPit;   // (rain: the paving sprays like the asphalt; the cobbles are a road; the pit road is paved: no dust off it)
+      if (mkOn) EXT.makadam.kolo(v, k, surf, px, pz, yb, rainy, cold, !!c.isPlayer);   // (the gravel the tyres carry onto the asphalt: a trail that fades, js/makadam-prehodi.js)
       const runOff = surf === 3 && curTrack && curTrack.free;   // (the new map's run-offs: sandRuts above, no other marks)
       const skidOn = intens > 0.14 && spd > lv && !(rainy && onHard) && !runOff;   // (no rubber laid on a wet road)
       const off = offRoad(c, wi, surf), rut = !skidOn && ruts && spd > 2 && off && !runOff;   // (a time trial: off the road every wheel leaves its rut, fainter than a slide's)
