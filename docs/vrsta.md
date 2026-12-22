@@ -7,7 +7,6 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
-| Štajerska, Avstrija: okolica in ograde po OSM (`js/world-rbring-obcestje.js`, `RBR_WIDE`) | jure.kopac26 | `dodelava/rbring-resnica` | #1834 | osnutek 21. 12.: ograde na črte iz OSM (odločitev B), dirke enake referencam; ostane golden (`world`) za rbring prek `golden.yml` |
 | CI hitreje: poteki samo za Ready PR, »Meja telefona« po oznaki, Hitri krog s toliko deli, kot jih rabi (uporabnik 22. 12.) | jure.kopac26 | `popravek/ci-hitreje` | #1918 | Ready 22. 12.: samo `.github/workflows/`, povezani testi in actionlint zeleni |
 | Rdeč `main`: nestabilna testa `perf` (`gneca-spa`, 243 klicev ob meji 238) in `denar` (obvestilo izgine po 6 s); samo testa, `docs/nestabilni-testi.md`, 16 in 17 | partyslo | `popravek/gneca-spa-nestabilen` | #1835 | popravljeno 21. 12.: Spa v 8 od 8 zagonih 204 (največ 212); meja in golden ista |
 | Popravek rdečega `main`: kit.test.js (medved), odsevnika iz `avti-realizem.js` (#1618) v četrtinah | biketraveler | `popravek-main-kit-medved` | #1795 | Ready 21. 12.: odsevnika na `bumperR`, kit in povezani zeleni |
@@ -31,7 +30,6 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Popravek rdečega `main` 16a7687: brskalniški testi v CI po eden (`TEST_BROWSER_JOBS` 1), ponovna namestitev brskalnika ob napaki apt | partyslo | `claude/popravek-main-12-12` | ob vpisu | v delu 12. 12. |
 | Pravila 12. 12.: pospešitev združevanja (O-12-1 do O-12-10) | partyslo | `pravila/2026-12-12` | #1743 | v delu 12. 12. |
 | Nürburg: dan dirke (P1000, po zgledu #1702) | partyslo | dodelava/nring-2 | #1587 (partyslo) | v delu 18. 12. (partyslo): spojen main, proračun telefona (klici, oglišča). |
-| Nürburg: predmeti in parkirišča ob progi po OSM (samo deli, ki jih drugi PR ne urejajo; odločitev uporabnika 21. 12.) | jure.kopac26 | `dodelava/nring-resnica` | #1830 | osnutek 21. 12.: širina ceste, mivka in brv po odločitvah uporabnika narejene; čaka osvežitev golden (Združevanje). |
 | Popravek rdečega `main` 65ad11e: hitri krog v 8 delih (pod 30 min), referenca world za medeu (#1624) | biketraveler | `claude/rdec-main-hitri-krog` | #1738 | v delu 11. 12. |
 | Ella: dan dirke (UKAZ 15.55), v PR croatiadata | jure.kopac26 | `dodelava/ella` | #1631 | v delu 9. 12. |
 | Dodelava Spa, Belgija: rdeč CI (referenca world za spa) | biketraveler | `dodelava/spa-jk` | #1586 | 15. 12.: spojen `main`, referenca world za spa osvežena; čaka Združevanje (`menu-3` v CI nestabilen, lokalno 2× zelen). |
@@ -68,7 +66,6 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Kanaba, Uganda: dan dirke (UKAZ 15.55) | jure.kopac26 | `dodelava/kanaba` | #1599 | v delu 9. 12.: veja `dodelava/kanaba-dan-dirke` spojena v #1599, odločitev C (9. 12.). |
 | Rio do Rastro: dan dirke ob cesti (UKAZ 15.55, `js/world-rastro-dan.js`) | jure.kopac26 | `dodelava/rastro` | #1639 | v delu 9. 12.; kartica `rastro-dan-dirke` (A privzeto) |
 | Quezaltepeque: dan dirke (UKAZ 15.55) | jure.kopac26 | `dodelava/quezaltepeque-2` | #1634 | narejeno 9. 12., čaka Združevanje (kartica `quezaltepeque-dan-dirke`) |
-| Quezaltepeque: čim bolj kot v resnici (podlage servisnih cest in hiše po OSM) | jure.kopac26 | `dodelava/quezaltepeque-resnica` | #1829 | v delu 21. 12.; datotek in vrstic iz #1552, #1548 in #1582 se ne dotika |
 | Sepang, Malezija: dan dirke (P990) | biketraveler | `dodelava/sepang-dan-dirke` | #1706 | Ready 9. 12.; golden prek golden.yml |
 | Krásna Hôrka: dan dirke (UKAZ 15.55), v PR croatiadata | jure.kopac26 | `dodelava/krasnahorka` | #1235 | v delu 9. 12. |
 | Luanda, Angola: dan dirke (Pregled 16.25, #1627) | croatiadata | `dodelava/luanda-dan-dirke` | #1715 | v delu 9. 12.; združi po #1689 |
