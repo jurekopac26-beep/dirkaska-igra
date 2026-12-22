@@ -8,7 +8,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
 | JEŽEK E: podrobna notranjost (raven Kolibrija), nato prikaz poškodb v garaži po #1868 (samo `js/cars/jezek.js`) | biketraveler | `notranjost/jezek` | #1922 | v delu 22. 12.: (a) notranjost; (b) po združitvi #1868 |
-| jezek: motorni prostor na ravni KOLIBRIJA (odločitev 22. 12.: vsak avto svoj motor, vsak avto svoja seja) | biketraveler | `masina/jezek` | #PR | osnutek 22. 12., po #1922: električni pogonski sklop v notranjem bloku (1222 → 1858, Visoki 2202), zunanjost enaka; `deli-pregled jezek` 15/15 |
+| jezek: motorni prostor na ravni KOLIBRIJA (odločitev 22. 12.: vsak avto svoj motor, vsak avto svoja seja) | biketraveler | `masina/jezek` | #1965 | osnutek 22. 12., po #1922: električni pogonski sklop v notranjem bloku (1222 → 1858, Visoki 2202), zunanjost enaka; `deli-pregled jezek` 15/15 |
 | Popravek rdečega `main`: kit.test.js (medved), odsevnika iz `avti-realizem.js` (#1618) v četrtinah | biketraveler | `popravek-main-kit-medved` | #1795 | Ready 21. 12.: odsevnika na `bumperR`, kit in povezani zeleni |
 | Popravek `main`: zvok v dirki (telefon Android: brez zvoka na vseh progah, v garaži zvok dela; Koordinacija 20. 12.) | biketraveler | `popravek/zvok-main` | #1793 | osnutek 20. 12.: samozagon konteksta med dirko + utrditev odklepa; povezani 12/12, sound, zvok-dirka, menu-zvok zeleni |
 | Ngorongoro: optimizacija ngFar, prelet proge | biketraveler | `dodelava/ngorongoro` | #1245 | v delu 15. 12. (biketraveler): spoj svežega `main`, rdeči testi, nato Ready |
