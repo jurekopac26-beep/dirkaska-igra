@@ -161,3 +161,11 @@ Predaja za kodo (po odgovoru na `garaza-klik-deli-izbira`, priporočena 1): v `j
 Odgovor 23. 11. 2026 (`garaza-klik-deli-izbira`): **možnost 1**, sedanji meni delov (zavihki in 4 ploščice), pokonci spodaj, ležeče desno spodaj (`bottom:8px; right:10px; width:min(470px,50%); scale(.84)`), da odprti del ostane viden. Koda po zgornji predaji.
 
 Narejeno 23. 11. 2026: tap na karoserijo poišče del po trikotniku (`partAt`, območja `ranges`; brez območja ugib po škatli `partZone`, samo meni), meni `hauba`/`vrata`/`prtljaznik` (`.bot` pokonci, `.side` ležeče), del se odpre na tečaju v 0,4 s (`openPart`, `hinged`, hauba prek `bonnet()`), zapre se ob `closeMenu`, nakupu, menjavi avta. Deli samo videz.
+
+## Pogled od spodaj (22. 12. 2026, veja `garaza/pogled-spodaj`)
+
+Odločitev uporabnika 22. 12.: gumb v garaži (`#g-und`, 44 × 44 px, pod zvokom) dvigne avto na dvigalo in kamero spusti pod avto, pogled navzgor na dno; nazaj isti gumb, gumb nazaj, Escape ali telefonov Nazaj (garaža ostane odprta, zapre jo šele naslednji). Samo garaža; kamera v dirki ostane `chase`.
+
+- Koda: `Garage3D.under(on)`, `isUnder` (`UND`, `underView`, `underIn`, `underOut` v `js/garage3d.js`). Dvig 1,9 m, visoka vozila nižje (vrh avta do 4,3 m, najmanj 1,08 m). Pokonci kamera pod enim koncem gleda po dolžini, ležeče počez. Vlečenje kroži pod avtom. Vsaka druga animacija (menjava avta, servis, deli) pogled najprej zapusti (`play`).
+- Svetloba: samo med pogledom je močnejša svetloba od tal (`undK`), brez nove luči.
+- Dno: temna plošča pod avtom (`cv.under`) je v tem pogledu siva. Ko model avta dobi svoje dno (seje `podvozje/<id>`), se plošča sama skrije: `ownBottom` pošlje 45 žarkov od spodaj, dovolj je 27 zadetkov ploskev, obrnjenih navzdol, do 0,5 m nad ploščo. Pregled: `Garage3D.ownBottom`.

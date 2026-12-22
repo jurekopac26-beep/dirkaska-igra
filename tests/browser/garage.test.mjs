@@ -7,7 +7,7 @@
 // the part), buying (coins, the tyres on offer, the stock part back), the parts put on by the ring's arms (off the regal, out of a drawer,
 // on the trolley: sklops 7 and 8), the four upgrades from the parts (the chip over the car: MOČ
 // with its bolt, x kW → y kW); the service by the arms (its price by the wear and the car's worth; the PICO, the FORMULA, the KAMEN
-// lorry; at its end the chip: STANJE with its wrench, x % → 100 %), the paint in the glass chamber; the English page;
+// lorry; at its end the chip: STANJE with its wrench, x % → 100 %), the paint in the glass chamber; the view from below (its button, back); the English page;
 // every car of the game's fleet with all its parts (the lift's pads); the wide vehicles' way in and out; the garage opened from the
 // game's car screen and its back and Izberi progo buttons. The animations run on a clock the test steps itself (software WebGL is
 // slow). Zero page errors allowed.
@@ -69,6 +69,28 @@ try {
   const menuDom = () => page.evaluate(() => { const m = document.getElementById('g-menu'); return { on: m.classList.contains('on'), bot: m.classList.contains('bot'), tabs: [...m.querySelectorAll('.g-mt button')].map(b => [b.querySelector('b').textContent, b.querySelector('small').textContent.replace(/\u00a0/g, ' '), b.classList.contains('sel')]),
     tiles: [...m.querySelectorAll('.g-tl')].map(b => ({ n: b.querySelector('b') ? b.querySelector('b').textContent : b.getAttribute('aria-label'), p: b.querySelector('i') ? b.querySelector('i').textContent.replace(/\u00a0/g, ' ') : '', sel: b.classList.contains('sel'), fit: b.classList.contains('fit'), old: !!b.querySelector('s') })),
     buy: m.querySelector('.buy') && m.querySelector('.buy').textContent.replace(/\u00a0/g, ' '), can: m.querySelector('.buy') && !m.querySelector('.buy').disabled, stock: !!m.querySelector('[data-mact="stock"]'), rect: m.getBoundingClientRect().toJSON() }; });
+  // the view from below (»Pogled od spodaj«): its button puts the car up and the camera under it, looking up at its bottom; the same
+  // button, the back button, Escape and the phone's Back take it down again, the garage still there; a swap leaves it by itself
+  {
+    const st = () => page.evaluate(() => { const c = Garage3D.camera, d = c.getWorldDirection(new THREE.Vector3()), b = Garage3D._dbg.carBox, r = Garage3D._dbg.rig, B = document.getElementById('g-und'), q = B.getBoundingClientRect();
+      const k = typeof b === 'function' ? b() : b, e = document.elementFromPoint(q.x + q.width / 2, q.y + q.height / 2);
+      return { under: Garage3D.isUnder, lift: Garage3D.info.lift, w: q.width, h: q.height, top: B === e || B.contains(e), on: B.getAttribute('aria-pressed'), name: B.getAttribute('aria-label'), cam: c.position.toArray().map(v => +v.toFixed(3)), up: +d.y.toFixed(3),
+        in: c.position.x > k.x0 && c.position.x < k.x1 && Math.abs(c.position.z) < k.hw + 0.1 && c.position.y < k.bot - 0.7 && c.position.y > 0.1, rig: [r.pitch, r.dist, r.tx, r.ty, r.tz, r.fov], menu: !!__garage.menu }; });
+    const near = (a, b) => a.every((v, i) => Math.abs(v - b[i]) < 1e-3), s0 = await st(), out = {};
+    const home = (s) => !s.under && s.lift < 0.001 && s.on === 'false' && near(s.rig, s0.rig) && s.cam[1] > 1;
+    const seen = (s) => s.under && s.in && s.up > 0.5 && s.lift > 1 && s.on === 'true';
+    await page.click('#g-und'); await run(); const u = await st();
+    T.check('the view from below: its button at least 40 x 40 px, on top; pressed, the car up on the lift, the camera under it (within its length and width, over the floor), looking up at its bottom', s0.w >= 40 && s0.h >= 40 && s0.top && s0.name === 'Pogled od spodaj' && home(s0) && seen(u), JSON.stringify({ s0, u }));
+    await page.evaluate(() => __garage.onTap(206, 300)); out.tap = await st();
+    await page.click('#g-und'); await run(); out.button = await st();
+    const leave = async (k, f) => { await page.click('#g-und'); await run(); out['in_' + k] = seen(await st()); await f(); await page.waitForFunction(() => !Garage3D.isUnder, null, { timeout: 30000 }); await run(); out[k] = await st(); };
+    await leave('back', () => page.click('.g-foot .g-btn-back')); await leave('escape', () => page.keyboard.press('Escape')); await leave('phone', () => page.evaluate(() => { history.back(); }));
+    T.check('the view from below: a tap on the car opens no menu; left by the same button, the back button, Escape and the phone\'s Back: the car down, the camera where it was, the garage still there', out.tap.under && !out.tap.menu && home(out.button) && out.in_back && home(out.back) && out.in_escape && home(out.escape) && out.in_phone && home(out.phone) && /garaza\.html/.test(page.url()), JSON.stringify(out));
+    await viewport(915, 412, 100); await page.click('#g-und'); await run(); const w = await st(); await viewport(412, 915, 100); await page.evaluate(() => { __garage.advance(0.1); }); const t = await st();
+    await page.evaluate(() => { const c = __garage.S.car; window.__was = c; __garage.pickCar(__garage.ORDER.find(id => id !== c)); }); await run(); const v = await st();
+    await page.evaluate(() => { __garage.pickCar(window.__was); }); await run();
+    T.check('the view from below lying down too, aimed again when the phone is turned; another car chosen: first out of it, then the swap', seen(w) && w.top && w.w >= 40 && seen(t) && home(v), JSON.stringify({ w, t, v }));
+  }
   // (the last fit by the arms (sklops 7 and 8): its steps (Garage3D's FIT.log), its plan, where the old part went, the arms parked, the regal
   // in the picture still, the parts back on the regal, the trolley, the chip)
   // (a fit's log: its steps; of the wheels' show (all four wheels, a job each) also: where each old part was put, the wheels changed, the
@@ -766,6 +788,20 @@ try {
     await page.waitForTimeout(300);
     const b = await page.evaluate(() => ({ screen: __game.screen, car: Core.MODELS[__game.S.car].id, name: document.getElementById('car-name').textContent, url: location.search, on: document.getElementById('car-garage').classList.contains('on') }));
     T.check('the garage\'s back button: the game\'s car screen again, on the TITAN (the address plain again)', b.screen === 'car' && b.car === 'titan' && b.name === 'TITAN' && b.url === '' && b.on, JSON.stringify(b));
+  }
+  // the phone's Back in the garage over the game: from the view from below it only leaves the view, the next one closes the garage
+  {
+    await page.evaluate(() => { __game.onAction('car-garage'); });
+    const fr = page.frame({ url: /garaza\.html\?vgrajena=1/ });
+    await fr.waitForFunction(() => __garageEmbed.shown && Garage3D.ready && __garage.S.car === 'titan', null, { timeout: 60000 });
+    await fr.evaluate(() => { __garage.onAct('under'); }); await run(fr);
+    const on = await fr.evaluate(() => Garage3D.isUnder && Garage3D.info.lift > 1);
+    await page.evaluate(() => { history.back(); }); await fr.waitForFunction(() => !Garage3D.isUnder, null, { timeout: 30000 }); await run(fr); await page.waitForTimeout(200);
+    const s1 = await page.evaluate(() => ({ off: document.getElementById('garaza').classList.contains('off'), screen: __game.screen })), l1 = await fr.evaluate(() => Garage3D.info.lift);
+    await page.evaluate(() => { history.back(); });
+    const shut = await page.waitForFunction(() => document.getElementById('garaza').classList.contains('off') && __game.screen === 'car', null, { timeout: 60000 }).then(() => true, () => false);
+    T.check('the phone\'s Back in the garage over the game: from below only back to the garage (still open, the car down), the next one the game\'s car screen', on && !s1.off && l1 < 0.001 && shut, JSON.stringify({ on, s1, l1, shut }));
+    await page.waitForTimeout(300);
   }
   // the garage's Izberi progo: grey on a car not the player's (the TITAN: buy or rent it first, answer 3 of 2. 11.); on the player's
   // car the game again, on its track screen with that car
