@@ -11294,7 +11294,8 @@ const Render = (function () {
   function stanjeOf(c) {
     const v = views && views.find(w => w.car === c); if (!v) return null;
     return { k: v.dirtU ? r3(v.dirtU.value) : 0, blato: v.dirtW ? r3(v.dirtW.value) : 0, scr: v.scrU ? r3(v.scrU.value) : 0, strgi: v.xtSc ? v.xtSc.a.map(r3) : null,
-      udarci: (v.udLog || []).map(d => Object.assign({}, d)).concat(udCaka(v, c)), xOn: !!v.xOn };
+      udarci: (v.udLog || []).map(d => Object.assign({}, d)).concat(udCaka(v, c)), xOn: !!v.xOn,
+      char: v.charU && v.charU.value.w > 0 ? [r3(v.charU.value.x), r3(v.charU.value.y), r3(v.charU.value.z), v.fire ? 1 : r3(v.charU.value.w)] : null };   // (char: the soot of a wreck or a fire, round its seat; on fire at the finish: burnt out, as it stands there after it)
   }
   // (the knocks of the last steps before the finish, not drawn yet: the core's c.dents wait for the next frame; read, not taken)
   function udCaka(v, c) { const L = []; if (!c.isPlayer || v.rep) return L;
@@ -11308,6 +11309,7 @@ const Render = (function () {
   }
   function garageUndo(v) {
     const U = v.gsUndo; if (!U) return; v.gsUndo = null;
+    if (v.charU && v.charU.value.w > 0) { v.charU.value.w = 0; try { charParts(v, 0); } catch (e) { /* (no parts to clean) */ } v.lampsOut = false; }   // (the soot off, before the materials go back)
     const add = []; v.grp.traverse(o => { if (!U.kids.has(o)) add.push(o); });
     for (const o of add) { if (o.parent) o.parent.remove(o); if (o.geometry && !o.geometry.userData.keep) o.geometry.dispose(); }
     for (const [o, vi] of U.vis) o.visible = vi; for (const [o, m] of U.mats) o.material = m;
@@ -11331,6 +11333,10 @@ const Render = (function () {
     } catch (e) { if (window.console) console.warn('garageState: ' + e.message); }
     v.car = car0;
     if (v.dirtU && Number.isFinite(s.k)) v.dirtU.value = s.k; if (v.dirtW && Number.isFinite(s.blato)) v.dirtW.value = s.blato;
+    // the soot (a wreck's, a fire's: v.charU as the race left it, the panels' with it; burnt a while: no cracks left on the glass, every lamp out, as engineFx)
+    const ch = Array.isArray(s.char) && s.char.length === 4 && s.char.every(Number.isFinite) && s.char[3] > 0 ? s.char : null;
+    if (ch && v.charU) { const w = Math.min(1, ch[3]), c1 = v.car; v.car = c;
+      try { v.charU.value.set(ch[0], ch[1], ch[2], w); charParts(v, w); if (w >= 0.6) { for (const q of v.crack || []) if (q) q.visible = false; lampsBurnt(v); } } catch (e) { if (window.console) console.warn('garageState: ' + e.message); } v.car = c1; }
     if (v.scrU && Number.isFinite(s.scr)) v.scrU.value = s.scr; if (v.scrS && Array.isArray(s.strgi)) { const S = v.xtSc || (v.xtSc = { a: [0, 0], t: [-1e9, -1e9], n: [0, 0], dn: [0, 0] }); S.a[0] = s.strgi[0] || 0; S.a[1] = s.strgi[1] || 0; }
     return true;
   }

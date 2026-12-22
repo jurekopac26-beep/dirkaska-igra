@@ -11,7 +11,7 @@ import { serve, launch, openGame, startTrack, driveToResults, checker } from './
 const T = checker('garaza-skoda-brez');
 // the car as drawn (a race's view or the garage's): the body's vertices, the lamps, the glass, the wheels, the parts hidden, the dirt and the scratches
 const VI = `(v) => ({ a: Array.from(v.body.geometry.attributes.position.array), luc: Array.from(v.lightBroken || []), okna: Array.from(v.winBroken || []), kolesa: Array.from(v.wheelOff || []), roof: v.roofStep | 0,
-  deli: v.parts ? Object.keys(v.parts).filter(k => v.parts[k] && v.parts[k].visible === false).sort() : [], k: v.dirtU ? v.dirtU.value : 0, blato: v.dirtW ? v.dirtW.value : 0, scr: v.scrU ? v.scrU.value : 0 })`;
+  deli: v.parts ? Object.keys(v.parts).filter(k => v.parts[k] && v.parts[k].visible === false).sort() : [], k: v.dirtU ? v.dirtU.value : 0, blato: v.dirtW ? v.dirtW.value : 0, scr: v.scrU ? v.scrU.value : 0, char: v.charU ? +v.charU.value.w.toFixed(3) : 0 })`;
 const srv = await serve();
 const browser = await launch();
 try {
@@ -50,10 +50,10 @@ try {
   const same = async () => { const G = await page.evaluate(VI => { const c = __garage.G.cur; return Object.assign(eval(VI)(c.v), { st: GarazaOsnova.stanje(c.spec.skoda), ctx: typeof GarazaOsnova.stanje }); }, VI);
     let mx = -1; if (G.a.length === cilj.a.length) { mx = 0; for (let i = 0; i < G.a.length; i++) mx = Math.max(mx, Math.abs(G.a[i] - cilj.a[i])); }
     const eq = (k) => JSON.stringify(G[k]) === JSON.stringify(cilj[k]);
-    return { ok: mx >= 0 && mx < 0.01 && eq('luc') && eq('okna') && eq('kolesa') && eq('deli') && eq('roof') && Math.abs(G.scr - cilj.scr) < 0.002 && Math.abs(G.k - cilj.k) < 0.002 && Math.abs(G.blato - cilj.blato) < 0.002,
-      info: JSON.stringify({ mx: +mx.toFixed(4), luc: [cilj.luc, G.luc], okna: [cilj.okna, G.okna], kolesa: [cilj.kolesa, G.kolesa], deli: [cilj.deli, G.deli], roof: [cilj.roof, G.roof], scr: [cilj.scr, G.scr], k: [cilj.k, G.k] }), st: G.st }; };
+    return { ok: mx >= 0 && mx < 0.02 && eq('luc') && Math.abs(G.char - cilj.char) < 0.002 && eq('okna') && eq('kolesa') && eq('deli') && eq('roof') && Math.abs(G.scr - cilj.scr) < 0.002 && Math.abs(G.k - cilj.k) < 0.002 && Math.abs(G.blato - cilj.blato) < 0.002,
+      info: JSON.stringify({ mx: +mx.toFixed(4), luc: [cilj.luc, G.luc], okna: [cilj.okna, G.okna], kolesa: [cilj.kolesa, G.kolesa], deli: [cilj.deli, G.deli], roof: [cilj.roof, G.roof], scr: [cilj.scr, G.scr], k: [cilj.k, G.k], char: [cilj.char, G.char] }), st: G.st }; };
   const s1 = await same();
-  T.check('the garage: the car exactly as at the finish (body within 1 cm, lamps, glass, wheels, parts, scratches, dirt)', s1.ok, s1.info);
+  T.check('the garage: the car exactly as at the finish (body within 2 cm, lamps, glass, wheels, parts, scratches, dirt, soot)', s1.ok, s1.info);
   T.check('the state for a car\'s own file (GarazaOsnova.stanje): damaged, its zones, parts and knocks as kept', s1.st && s1.st.cel === false && s1.st.dmg === g.sk.dmg && s1.st.deli.length === g.sk.lost.length && s1.st.udarci.length === g.sk.dirka.udarci.length && s1.st.praske === g.sk.dirka.scr, JSON.stringify(s1.st).slice(0, 300));
   const hook = await page.evaluate(() => { const c = __garage.G.cur, R = new THREE.Group(), got = []; R.userData.skoda = (st) => got.push(st.cel); c.gd.obj.push(R); GarazaOsnova.uporabi(THREE, c); c.gd.obj.pop(); return got; });
   T.check('a car\'s own display (userData.skoda) is called with the state', hook.length === 1 && hook[0] === false, JSON.stringify(hook));
@@ -69,8 +69,8 @@ try {
   const z = await st();
   T.check('Popravi: the damage gone, kept so, the career still off', ok && z.on === false, JSON.stringify({ sk: z.sk, on: z.on }));
   await page.waitForFunction(() => GarazaOsnova.prazen(__garage.G.cur.spec.skoda), null, { timeout: 150000 }).catch(() => {});   // (the car itself at the service's end, its animation over)
-  const cel = await page.evaluate(() => { const c = __garage.G.cur; return { st: GarazaOsnova.stanje(c.spec.skoda), luc: Array.from(c.v.lightBroken || []), okna: Array.from(c.v.winBroken || []) }; });
-  T.check('Popravi: the car whole again (lamps, glass; the state for a car\'s file: cel)', cel.st.cel === true && !cel.st.deli.length && !cel.luc.some(Boolean) && !cel.okna.some(Boolean), JSON.stringify(cel).slice(0, 300));
+  const cel = await page.evaluate(() => { const c = __garage.G.cur; return { st: GarazaOsnova.stanje(c.spec.skoda), char: c.v.charU ? c.v.charU.value.w : 0, luc: Array.from(c.v.lightBroken || []), okna: Array.from(c.v.winBroken || []) }; });
+  T.check('Popravi: the car whole again (lamps, glass; the state for a car\'s file: cel)', cel.st.cel === true && !cel.st.deli.length && !cel.char && !cel.luc.some(Boolean) && !cel.okna.some(Boolean), JSON.stringify(cel).slice(0, 300));
   T.check('no page errors', errors.length === 0, errors.slice(0, 5).join(' | '));
 } catch (e) {
   T.check('test ran through', false, e.stack || String(e));

@@ -37,7 +37,7 @@ GarazaDetajl['<id>'] = function (THREE, ctx) { … return THREE.Object3D; };
 
 ### Enako stanje kot na cilju (odločitev 4. 12.)
 Avto v garaži je enako razbit in umazan kot na cilju dirke. Posnetek ima zato še blok `dirka` (`Render.stanjeOf` ob koncu dirke):
-`{ k, blato, scr, udarci: [{ lx, lz, amt, top?, old?, sc? }] (do 96, po vrsti), lost, luc, okna, wl, roof, dmg, dz, cd }`.
+`{ k, blato, scr, udarci: [{ lx, lz, amt, top?, old?, sc? }] (do 96, po vrsti), lost, luc, okna, wl, roof, dmg, dz, cd, char? }` (`char`: saje razbitine ali požara, `[x, y, z, širjenje]`).
 - Garaža (`Render.garageState`) na avtu ponovi iste udarce (`applyDent`), iste izgubljene dele, kolesa, steklo in luči; umazanija, blato in praske so iste vrednosti kot na cilju. Prikaz je tedaj vedno poln (način `dirka`), ne glede na `?skoda`.
 - Nepopravljeno: udarci prejšnje dirke ostanejo in se dodajo novi; popravilo v boksu jih izbriše. Umazanija je vedno tista z zadnjega cilja.
 - **Popravi** / »Karoserija« pusti umazanijo (`GarazaOsnova.popravljeno`), **Pranje** pusti škodo (`GarazaOsnova.oprano`); oboje izbriše posnetek.
@@ -48,7 +48,7 @@ Avto v garaži je enako razbit in umazan kot na cilju dirke. Posnetek ima zato �
 Skupni del (PR #1868) prenese stanje s cilja dirke v garažo za **vsak** avto, tudi brez kariere; ostane do »Popravi«, servisa ali pranja (brez ponastavitve ob ponovnem odprtju garaže). Osnovni model se ponovi sam. Datoteka avta doda samo svoje:
 1. **Oznake** (dovolj za večino): `userData.cona` na vsakem kosu (udre se s cono), `userData.del` na kosih, ki z delom odpadejo (»Oznake delov«). Osnova jih udre in skrije sama.
 2. **Stanje za branje**: `ctx.stanje` ali `GarazaOsnova.stanje(ctx.skoda)`:
-   `{ cel, dmg, cona: { spredaj, zadaj, levo, desno, streha }, deli: [imena], manjka(ime), kolesa: [4× bool], praske, umazanija, blato, streha, udarci: [{ lx, lz, amt, streha }] }` (vse 0..1; `lx` naprej, `lz` desno od sredine avta, v metrih; kopija, ne spreminjaj posnetka).
+   `{ cel, dmg, cona: { spredaj, zadaj, levo, desno, streha }, deli: [imena], manjka(ime), kolesa: [4× bool], praske, umazanija, blato, saje, streha, udarci: [{ lx, lz, amt, streha }] }` (vse 0..1; `lx` naprej, `lz` desno od sredine avta, v metrih; kopija, ne spreminjaj posnetka).
 3. **Lasten prikaz** (neobvezno, npr. počena armatura, viseč izpuh): na vrnjeni objekt daj `userData.skoda = function (stanje) { … }`. Osnova jo pokliče po nalaganju in ob vsaki spremembi (Popravi, pranje, servis; takrat `stanje.cel === true`), zato mora znati prikaz tudi vrniti v celo stanje.
 ```js
 const G = B.konec();
@@ -56,7 +56,7 @@ G.userData.skoda = (st) => { razpoka.visible = st.cona.spredaj > 0.5; izpuh.rota
 return G;
 ```
 - Samo prikaz: datoteka avta ne piše v shrambo, ne spreminja `ctx.skoda` in ne kliče `Render.garageState`. Fizika vožnje in model trkov ostaneta.
-- Preverjeno z dirko s trkom (`tests/browser/garaza-skoda-brez.test.mjs`): karoserija garaže se od tiste na cilju razlikuje za manj kot 1 cm, luči, stekla, deli, kolesa, praske in umazanija so enaki.
+- Preverjeno z dirko s trkom (`tests/browser/garaza-skoda-brez.test.mjs`): karoserija garaže se od tiste na cilju razlikuje za manj kot 2 cm, luči, stekla, deli, kolesa, praske, umazanija in saje so enaki.
 
 ## Gradnik
 ```js

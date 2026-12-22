@@ -201,7 +201,7 @@
     const d = dirkaOf(s), p = prazen(s), c = !p && s.cona || {}, n1 = (x) => Math.max(0, Math.min(1, +x || 0)), deli = p ? [] : (s.lost || []).slice();
     const cona = {}; for (const k of CONE) cona[k] = n1(c[k]);
     return { cel: p, dmg: p ? 0 : n1(s.dmg), cona, deli, manjka: (ime) => deli.indexOf(ime) >= 0, kolesa: [0, 1, 2, 3].map(k => !p && !!(s.kolesa && s.kolesa[k])),
-      praske: p ? 0 : n1(d ? d.scr : s.praske), umazanija: d ? n1(d.k) : 0, blato: d ? n1(d.blato) : 0, streha: p ? 0 : n1(d ? d.roof : c.streha),
+      praske: p ? 0 : n1(d ? d.scr : s.praske), umazanija: d ? n1(d.k) : 0, blato: d ? n1(d.blato) : 0, saje: !p && d && Array.isArray(d.char) ? n1(d.char[3]) : 0, streha: p ? 0 : n1(d ? d.roof : c.streha),
       udarci: !p && d && Array.isArray(d.udarci) ? d.udarci.map(u => ({ lx: +u.lx || 0, lz: +u.lz || 0, amt: +u.amt || 0, streha: !!u.top })) : [] };
   }
   function skoda(THREE, cv, s) { if (!cv || !cv.gd) return; cv.spec.skoda = s || null; uporabi(THREE, cv); }
