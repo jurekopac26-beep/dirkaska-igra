@@ -1,6 +1,6 @@
 // Portobelo: an open road on the Caribbean coast of Panama (def.open, the four ways to drive it on one card as Chapman's Peak: the race,
 // the time trial, the duel in the traffic and the run from the police), along the bay of Portobelo, past the old coral-stone fort by the
-// water and through the old town: 2.4-2.8 km in the real scale (OSM, Copernicus DEM), the fort by the road at 25-75 % of the race
+// water and through the old town: 3.7-4.1 km in the real scale (OSM, Copernicus DEM), the fort by the road at 25-75 % of the race
 // (docs/proge/portobelo.md).
 // A whole race on autopilot (12 AI + the player): every car reaches the line; a whole duel in the traffic: both reach the line, no one on
 // foot knocked down. The medal times of the time trial: the stock rally car on the autopilot.
