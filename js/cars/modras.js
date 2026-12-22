@@ -103,7 +103,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     // head lamps' slope, its sides, the face with the intakes) is the front bumper's and the bonnet ends behind it; the deck (the glass engine
     // cover: glass slopes either side of the clear middle, the V10's top seen through it, the black vent behind) is the boot lid ('trunk')
     look: {
-      budget: { inner: 1500 }, budgetHi: { inner: 1500 },   // (its cabin: the dashboard, the display, the console, the wheel, the bucket seats, the doors' cards: the inner block over a car's 800 / 1200, as KOLIBRI's; drawn only once a door opens, a pane breaks or a part is off)
+      budget: { inner: 1400 }, budgetHi: { inner: 1750 },   // (its cabin: the dashboard, the display, the console, the wheel, the bucket seats, the doors' cards: the inner block over a car's 800 / 1200, as KOLIBRI's; drawn only once a door opens, a pane breaks or a part is off)
       body: { len: 4.52, wid: 1.93, roofY: 1.175, wz: 0.16,
         //       x      w      yb    ybelt  wt     yt     cr      kind  tuck
         secs: [[-2.26, 0.87, 0.24, 0.82, 0.77, 0.955, -0.015, 'b', 0.08],     // the tail: the deck's lip over the tail lamps, the diffuser's kick under it
@@ -250,6 +250,13 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           const pl = (q, d, col) => face(q.map(([u, v]) => at(u, v, d)), col, n, IN);
           return { at, pl, qd: (u, v, w, h, d, col) => pl([[u - w / 2, v - h / 2], [u + w / 2, v - h / 2], [u + w / 2, v + h / 2], [u - w / 2, v + h / 2]], d, col),
             hx: (u, v, r, d, col, k = 0.8) => pl([[u - r, v], [u - r / 2, v - r * k], [u + r / 2, v - r * k], [u + r, v], [u + r / 2, v + r * k], [u - r / 2, v + r * k]], d, col) }; };
+        // a pad on a surface, without the faces nobody sees: q a polygon in the frame F, its face at d1, its edges down to d0 (no back); a block
+        // of a side profile q [[x, y] ...] across z (z0 to z1): the edges in es only, its two sides with ends
+        const pad = (F, q, d0, d1, col) => { const m = q.reduce((a, [u, v]) => [a[0] + u / q.length, a[1] + v / q.length], [0, 0]), c = F.at(m[0], m[1], (d0 + d1) / 2); F.pl(q, d1, col);
+          q.forEach(([u, v], i) => { const [s, t] = q[(i + 1) % q.length], e = F.at((u + s) / 2, (v + t) / 2, (d0 + d1) / 2); face([F.at(u, v, d0), F.at(s, t, d0), F.at(s, t, d1), F.at(u, v, d1)], col, [e[0] - c[0], e[1] - c[1], e[2] - c[2]], IN); }); };
+        const block = (q, z0, z1, col, es, ends) => { const cx = q.reduce((a, p) => a + p[0] / q.length, 0), cy = q.reduce((a, p) => a + p[1] / q.length, 0);
+          for (const i of es) { const [a, b] = q[i], [c, d] = q[(i + 1) % q.length]; face([[a, b, z0], [c, d, z0], [c, d, z1], [a, b, z1]], col, [(a + c) / 2 - cx, (b + d) / 2 - cy, 0], IN); }
+          if (ends) for (const [z, n] of [[z0, -1], [z1, 1]]) face(q.map(([x, y]) => [x, y, z]), col, [0, 0, n], IN); };
         // -- the dashboard: right under the shell's top face, its thin front to the seats with the vents
         { const prof = (z, k) => [[0.19, 0.612], [0.17, 0.565], [0.2, 0.5], [0.36, 0.43], [0.8, 0.43], [0.8, 0.8]].map(([x, y]) => [x + k, y, z]);
           K.skin([prof(-0.8, 0.05), prof(-0.68, 0), prof(0.68, 0), prof(0.8, 0.05)], (k, e) => e === 1 || e === 2 ? PL2 : PL, PL, PL, IN);
@@ -270,19 +277,19 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.skin(rim, B, null, null, IN);
           for (const [u, v] of [[-0.148, 0.012], [0.148, 0.012]]) K.bar(F.at(u * 0.25, 0, 0), F.at(u, v, 0), 0.012, PL3, inn({ n: 4 }));
           K.bar(F.at(0, -0.03, 0), F.at(0, -0.12, 0), 0.014, PL3, inn({ n: 4 }));
-          K.cyl(F.at(0, 0, -0.012), F.at(0, 0, 0.02), 0.05, PL, inn({ n: 6, capB: PL2 })); F.hx(0, 0, 0.016, 0.022, ALU);
+          K.cyl(F.at(0, 0, -0.012), F.at(0, 0, 0.02), 0.05, PL, inn({ n: 6, capA: null, capB: PL2 })); F.hx(0, 0, 0.016, 0.022, ALU);
           F.qd(0.034, -0.03, 0.014, 0.012, 0.022, RED);   // (the driving mode's switch)
           for (const sd of [-1, 1]) F.pl([[sd * 0.07, 0.0], [sd * 0.115, -0.03], [sd * 0.128, 0.06], [sd * 0.09, 0.055]], -0.03, ALU);
-          K.cyl(F.at(0, 0, -0.012), [0.24, 0.57, DZ], 0.03, PL, inn({ n: 5 })); }
+          K.cyl(F.at(0, 0, -0.012), [0.24, 0.57, DZ], 0.03, PL, inn({ n: 5, capA: null, capB: null })); }
         // -- the middle console: from the dashboard down to the tunnel
-        K.plate([[0.24, 0.6, 0], [0.01, 0.405, 0], [0.01, 0.2, 0], [0.5, 0.2, 0], [0.5, 0.6, 0]], 0.27, PL, IN);
+        block([[0.24, 0.6], [0.01, 0.405], [0.01, 0.2], [0.5, 0.2], [0.5, 0.6]], -0.135, 0.135, PL, [0, 1, 3, 4], true);
         K.box(-0.32, 0.15, 0, 0.7, 0.25, 0.23, 0, PL, PL2, true, IN);
         { const F = frame(0.125, 0.5025, 0, 0.7626, 0.6468);
           F.qd(0, 0.048, 0.225, 0.1, 0.002, B); F.qd(0, 0.048, 0.2, 0.08, 0.004, [0.06, 0.1, 0.16]);   // (the screen: the map, the strip of its menu)
           F.pl([[-0.09, 0.02], [-0.01, 0.045], [0.02, 0.08], [0.01, 0.08], [-0.02, 0.05], [-0.09, 0.03]], 0.005, [0.35, 0.6, 0.85]); F.qd(0.075, 0.048, 0.03, 0.066, 0.005, PL3);
           F.qd(0, -0.034, 0.225, 0.04, 0.002, PL3);
           for (let i = -2; i <= 2; i++) K.bar(F.at(i * 0.042, -0.04, 0.002), F.at(i * 0.042, -0.026, 0.022), 0.006, ALU, inn({ n: 3 }));   // (the toggles)
-          F.hx(0, -0.096, 0.042, 0.002, ALU); F.hx(0, -0.096, 0.033, 0.004, B); K.plate([[-0.024, -0.118], [0.024, -0.118], [0.03, -0.078], [-0.03, -0.078]].map(([u, v]) => F.at(u, v, 0.014)), 0.012, RED, IN); }   // (the start button under its flap)
+          F.hx(0, -0.096, 0.042, 0.002, ALU); F.hx(0, -0.096, 0.033, 0.004, B); pad(F, [[-0.024, -0.118], [0.024, -0.118], [0.03, -0.078], [-0.03, -0.078]], 0.008, 0.02, RED); }   // (the start button under its flap)
         { const T = frame(-0.3, 0.4, 0, 1, 0);
           for (const [u, col] of [[-0.05, PL3], [0, ALU], [0.05, PL3]]) T.hx(u, 0.2, 0.022, 0.003, col);   // (M, P, R)
           T.qd(0, 0.12, 0.05, 0.035, 0.003, B); K.box(-0.18, 0.4, 0, 0.022, 0.014, 0.03, 0, ALU, null, true, IN);   // (the handbrake's switch)
@@ -297,15 +304,17 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         // -- the bucket seats and the belts
         for (const sd of [-1, 1]) { const z = sd * 0.36, F = frame(-0.42, 0.31, z, -0.389, 0.921, -1), W = [];
           K.box(-0.2, 0.157, z, 0.5, 0.1, 0.44, 0, B, null, true, IN);
-          K.plate([[-0.42, 0.29, z], [0.02, 0.32, z], [0.05, 0.25, z], [-0.42, 0.24, z]], 0.3, SEAT, IN);   // (the cushion, its thigh bolsters)
-          for (const s of [-1, 1]) K.plate([[-0.44, 0.36, z + s * 0.195], [0.0, 0.375, z + s * 0.195], [0.05, 0.25, z + s * 0.195], [-0.44, 0.24, z + s * 0.195]], 0.085, PL2, IN);
+          block([[-0.42, 0.29], [0.02, 0.32], [0.05, 0.25], [-0.42, 0.24]], z - 0.15, z + 0.15, SEAT, [0, 1]);   // (the cushion, its thigh bolsters)
+          for (const s of [-1, 1]) block([[-0.44, 0.36], [0.0, 0.375], [0.05, 0.25], [-0.44, 0.24]], z + s * 0.195 - 0.0425, z + s * 0.195 + 0.0425, PL2, [0, 1], true);
           for (const [u, v] of [[0.2, 0], [0.25, 0.14], [0.25, 0.32], [0.14, 0.44], [0.11, 0.58], [-0.11, 0.58], [-0.14, 0.44], [-0.25, 0.32], [-0.25, 0.14], [-0.2, 0]]) W.push(F.at(u, v, -0.03));
           K.plate(W, 0.06, PL, IN);
-          K.plate([[-0.14, 0], [0.14, 0], [0.15, 0.3], [0.1, 0.4], [-0.1, 0.4], [-0.15, 0.3]].map(([u, v]) => F.at(u, v, 0.015)), 0.045, SEAT, IN);
+          pad(F, [[-0.14, 0], [0.14, 0], [0.15, 0.3], [0.1, 0.4], [-0.1, 0.4], [-0.15, 0.3]], 0, 0.0375, SEAT);
           for (const v of [0.1, 0.19, 0.28]) for (const s of [-1, 1]) F.pl([[0, v - 0.01], [s * 0.12, v + 0.02], [s * 0.12, v + 0.028], [0, v - 0.002]], 0.047, B);   // (the arrow-shaped seams)
-          for (const s of [-1, 1]) { K.skin([[0.02, 0.05], [0.16, 0.1], [0.32, 0.075], [0.42, 0.02]].map(([v, d]) => [F.at(s * 0.14, v, 0.0), F.at(s * (v > 0.4 ? 0.13 : 0.24), v, 0.0), F.at(s * (v > 0.4 ? 0.13 : 0.215), v, d)]), SEAT, SEAT, SEAT, IN);
+          for (const s of [-1, 1]) { const R = [[0.02, 0.05], [0.16, 0.1], [0.32, 0.075], [0.42, 0.02]].map(([v, d]) => [F.at(s * 0.14, v, 0), F.at(s * (v > 0.4 ? 0.13 : 0.24), v, 0), F.at(s * (v > 0.4 ? 0.13 : 0.215), v, d)]);
+            for (let k = 0; k < 3; k++) for (const [i, j] of [[1, 2], [2, 0]]) face([R[k][i], R[k][j], R[k + 1][j], R[k + 1][i]], SEAT, i === 1 ? [0, 0, s] : [0.921, 0.389, -s], IN);
+            face(R[0], SEAT, [0.389, -0.921, 0], IN); face(R[3], SEAT, [-0.389, 0.921, 0], IN);
             F.qd(s * 0.055, 0.435, 0.06, 0.022, 0.002, B); }   // (the wings; the harness' slots)
-          K.plate([[-0.085, 0.47], [0.085, 0.47], [0.075, 0.565], [-0.075, 0.565]].map(([u, v]) => F.at(u, v, 0.015)), 0.035, SEAT, IN);
+          pad(F, [[-0.085, 0.47], [0.085, 0.47], [0.075, 0.565], [-0.075, 0.565]], 0, 0.0325, SEAT);
           F.hx(0, 0.517, 0.024, 0.034, PL2);
           K.bar([-0.62, 0.83, sd * 0.66], [-0.5, 0.3, sd * 0.63], 0.014, PL3, inn({ n: 3 })); K.bar([-0.42, 0.24, z - sd * 0.25], [-0.36, 0.41, z - sd * 0.225], 0.013, PL3, inn({ n: 3 })); K.box(-0.355, 0.4, z - sd * 0.222, 0.03, 0.035, 0.03, 0, RED, null, true, IN); }   // (the belt on its reel, the buckle)
         // -- the doors' cards
