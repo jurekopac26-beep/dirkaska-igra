@@ -19,7 +19,7 @@ izbrati. Detajlno narejena kot KOLIBRI in naj se tudi tako podrobno poškodujejo
   odbijač in pokrov prometa odpadeta po svoji coni, ne šele pri 70 % (`maskHeld`). S polnim pogledom (`makeView`, `road.pmV`) se nariše najbližjih nekaj (4, pri 12 ali več avtih v dirki 3,
   na nizki stopnji 2), druga so zmečkana na lupini (`rdPmViews`, `aCrush`), njihovi kosi so instance (`rdBits`). Fizika vožnje se ne spreminja.
 - Splošna vozila brez svojega modela (kombi, avtobus, tovornjak s priklopnikom, manjši tovornjak; `PM_GEN` v `js/core.js`) imajo samo tabelo delov: luči, odbijača, maska, pokrov, kolesa.
-  Vedno se narišejo na lupini; odpadli deli so na njej skriti (`aPart`, maska v `aDim`). Čelno z avtom odpadejo luči in odbijač pri skupaj: kombi 47 in 52 km/h, manjši tovornjak 53 in 68,
+  Cela so na navadni lupini, poškodovana na svoji gostejši (`road.VH`, `rdShell`), kjer so odpadli deli skriti (`aPart`, maska v `aDim`). Čelno z avtom odpadejo luči in odbijač pri skupaj: kombi 47 in 52 km/h, manjši tovornjak 53 in 68,
   avtobus 60 in 78, tovornjak s priklopnikom 70 in 86. Vozilo, ki ostane na pasu, a izgubi del, zavre (`v.hb`, 5 m/s²), stoji 6 s z utripalkami in odpelje.
 - Barve: `colors` brez črnih in zelo temnih (test: svetlost ≥ 0,22).
 - Testi: `tests/promet.test.js` (jedro), `tests/browser/promet.test.mjs` (risanje, trk; `PROMET_SLIKE=<mapa>` shrani sliki).
