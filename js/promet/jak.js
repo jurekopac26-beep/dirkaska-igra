@@ -255,7 +255,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
           K.deli('akumulator', () => K.box(0.62, 0.8, 0.5, 0.2, 0.16, 0.14, 0, [0.08, 0.08, 0.09], [0.16, 0.16, 0.18], true, o));
           K.deli('filter_zraka', () => K.box(0.62, 0.8, -0.5, 0.2, 0.16, 0.18, 0, [0.1, 0.1, 0.11], [0.14, 0.14, 0.15], true, o));
           for (const id of ['turbo', 'cip', 'vzmeti', 'amortizerji', 'stabilizatorji', 'dim_gum']) K.deli(id, () => {});
-          K.box(1.58, 0.92, 0, 0.04, 0.24, 0.9, 0, [0.42, 0.44, 0.47], null, true, o);
+          K.box(1.58, 0.8, 0, 0.04, 0.24, 0.9, 0, [0.16, 0.165, 0.175], null, true, o);
           K.rect(1.62, 0.66, 0, 1.4, 0.24, K.shade(P, 0.6), Object.assign({ dir: 'x' }, o));
           K.rect(-2.15, 0.62, 0, 1.4, 0.2, CH, Object.assign({ dir: '-x' }, o)); }
         // ---- the dashboard's top (the outer shell, matte): from the windscreen's foot back over the dash ----

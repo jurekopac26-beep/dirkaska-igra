@@ -7,11 +7,11 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
-| Trki: čelna poškodba modelov prometa, skupina 2 od 4 (`js/promet/` gazela–lama, 46 modelov; naloga #1627, uporabnik 22. 12.) | partyslo | `trki/promet-modeli-2` | #1935 | koda končana 22. 12. (maska in luči odpadejo pri ~50 km/h), osnutek; jedro dela `trki/promet-vsi` (#1932). |
 | Popravek rdečega `main`: kit.test.js (medved), odsevnika iz `avti-realizem.js` (#1618) v četrtinah | biketraveler | `popravek-main-kit-medved` | #1795 | Ready 21. 12.: odsevnika na `bumperR`, kit in povezani zeleni |
 | Popravek `main`: zvok v dirki (telefon Android: brez zvoka na vseh progah, v garaži zvok dela; Koordinacija 20. 12.) | biketraveler | `popravek/zvok-main` | #1793 | osnutek 20. 12.: samozagon konteksta med dirko + utrditev odklepa; povezani 12/12, sound, zvok-dirka, menu-zvok zeleni |
 | Ngorongoro: optimizacija ngFar, prelet proge | biketraveler | `dodelava/ngorongoro` | #1245 | v delu 15. 12. (biketraveler): spoj svežega `main`, rdeči testi, nato Ready |
 | Hitrejše združevanje: »Zasluge« v `docs/zasluge/`, opozorilo za golden v PR, `spoji-main` znova ustvari ustvarjene datoteke ob sporu (uporabnik 19. 12.) | partyslo | `claude/hitrejse-zdruzevanje` | #1788 | osnutek, povezani testi zeleni 19. 12. |
+| Trki: čelna poškodba modelov prometa, skupina 2 od 4 (`js/promet/` gazela–lama, 46 modelov; naloga #1627, uporabnik 22. 12.) | partyslo | `trki/promet-modeli-2` | #1935 | Pregledano 22. 12. (skupno preverjanje), pripravljeno za Ready: pri ~50 km/h (enako težka avtomobila) odpadejo maska in oba žarometa. Na `main` za jedrom #1932. |
 | Popravek rdečega `main` 12b5860: `menu-3` puščica › (nočni »Testi«, run 50240477942, 7/10) | biketraveler | `popravek/menu3-puscica-18-12` | #1781 | Ready 18. 12., prvi v oknu Združevanja: čas obrata od prve sličice obrata (CI: prva sličica 2,2 s); povezani 4/4, menu-3 5× 125/125. |
 | Popravek rdečega `main` ed56ee7: `saver.test.mjs` (demo na meniju med nalaganjem proge; krožni JSON v izpisu) | biketraveler | `claude/saver-test-17-12` | #1778 | PR 17. 12.: demo med nalaganjem vozil prometa; saver 6/6, povezani 12/12. |
 | Popravek rdečega `main`: nestabilni `pitsound`, `online` (pursuit beg), `drag` (luči, Testi 50589839128); `saver` že v #1778 | jure.kopac26 | `popravek/rdec-main-12-17` | #1777 | v delu 20. 12.: spojen svež `main` (O-12-1, O-12-9) |
