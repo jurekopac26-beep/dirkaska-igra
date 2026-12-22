@@ -5414,12 +5414,15 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   // (1. 12., O-1-10: the running clock's width flips by 0.1 px with its digits, 101.38 and 101.48 px, tabular figures or not; the observer
   // saw the block change in 82 frames of 109 and the sign was placed again in each, 3 to 7 ms of layout on the phone's measure. Counted
   // now only from a whole pixel on, against the size it was last placed by; the co-driver's caption, placeCap, by the same two counts)
+  // (22. 12.: where the system rounds the letters to whole pixels (a computer's full hinting, CI) the digits make the block up to 3 px wider
+  // or narrower: the width counts from TIMES_W on; in the middle, under 2 px a side, inside the sign's 6 px off the block)
+  const TIMES_W = 4;
   let noteAt0 = '', timesRev = 0, timesRO = null, timesW = -9, timesH = -9, noteRev = 0;
   function timesWatch(B) {
     if (timesRO || !window.ResizeObserver) return;
     timesRO = new ResizeObserver((es) => {
       const e = es[es.length - 1], bs = e.borderBoxSize, s = bs && (bs[0] || bs), w = s ? s.inlineSize : e.contentRect.width, h = s ? s.blockSize : e.contentRect.height;
-      if (Math.abs(w - timesW) >= 1 || Math.abs(h - timesH) >= 1) { timesW = w; timesH = h; timesRev++; }
+      if (Math.abs(w - timesW) >= TIMES_W || Math.abs(h - timesH) >= 1) { timesW = w; timesH = h; timesRev++; }
     });
     timesRO.observe(B, { box: 'border-box' });
   }
