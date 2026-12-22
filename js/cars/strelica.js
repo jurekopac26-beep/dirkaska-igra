@@ -76,7 +76,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         engine: [-0.72, 0.52], engRear: true, crush: { x0: 0, x1: 0, z: 0 },   // (the V8's top under the cover; no roof: a crushed roof bends nothing)
       },
       wheels: { style: 'wire', w: 0.135, wR: 0.175, rimK: 0.62, arch: false },
-      hi: true, budget: { inner: 1400 }, budgetHi: { inner: 2050 },   // (the V8's bay in full and the underside, both in the inner block: 1295, Visoki 1981)
+      hi: true, budget: { inner: 1400 }, budgetHi: { inner: 1750 },   // (the V8's bay in full and the underside, both in the inner block: 1295, Visoki 1747)
       regions: [{ part: 'cover', x: [-2, -0.34], bands: ['window', 'edge', 'crown'] }],   // (for the loft's panels and decals: every primitive is in an explicit part)
       build(K) {
         const P = K.paint, S = K.strp, B = K.black, G = K.GLASS, CH = K.chrome, UND = K.shade(P, 0.55), WH = [0.95, 0.95, 0.93];
@@ -193,23 +193,14 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           if (K.hi) {   // (Visoki: the small parts)
             for (const sd of [-1, 1]) {
               for (let j = 0; j < 4; j++) { const x = -0.52 - 0.13 * j; rod([x, 0.515, sd * 0.075], [x, 0.526, sd * 0.11], 0.004, RUB); rod([x, 0.505, sd * 0.11], [x, 0.53, sd * 0.11], 0.008, BAK); }   // (the plug leads and caps)
-              K.cyl([-0.965, 0.505, sd * 0.125], [-0.965, 0.52, sd * 0.125], 0.018, CH, { n: 6, capA: null });   // (the oil filler on each cam cover, the cover's rib)
-              K.box(-0.7, 0.505, sd * 0.145, 0.46, 0.006, 0.014, 0, K.shade(CAM, 0.8), null, true);
-              K.cyl([-1.05, 0.33, sd * 0.125], [-1.05, 0.33, sd * 0.17], 0.04, RUB, { n: 6, capA: null });   // (the half shaft's rubber coupling at the box)
+              K.cyl([-0.965, 0.505, sd * 0.125], [-0.965, 0.52, sd * 0.125], 0.018, CH, { n: 5, capA: null });   // (the oil filler on each cam cover)
               rod([-0.72, 0.2, sd * 0.17], [-0.72, 0.153, sd * 0.222], 0.01, FR); rod([-0.43, 0.2, sd * 0.17], [-0.43, 0.146, sd * 0.247], 0.01, FR);   // (the engine mounts down to the frame)
               K.bar([-1.0, 0.155, sd * 0.2], [-1.0, 0.395, sd * 0.245], 0.012, FR, { n: 4 }); K.bar([-1.0, 0.395, sd * 0.245], [-1.45, 0.21, sd * 0.13], 0.011, FR, { n: 4 });   // (the frame's upright and diagonal,
               K.bar([-1.0, 0.395, sd * 0.245], [-1.15, 0.46, sd * 0.185], 0.012, FR, { n: 4 }); }   // the leg up to the coil-over's top)
             K.bar([-1.15, 0.46, -0.185], [-1.15, 0.46, 0.185], 0.012, FR, { n: 4 }); K.bar([-1.45, 0.372, -0.145], [-1.45, 0.372, 0.145], 0.012, FR, { n: 4 }); K.bar([-0.36, 0.14, -0.25], [-0.36, 0.14, 0.25], 0.012, FR, { n: 4 });
-            for (const x of [-1.16, -1.28, -1.4]) K.box(x, 0.2, 0, 0.012, 0.164, 0.252, 0, [0.5, 0.51, 0.53], null, true);   // (the gearbox: its ribs, its end cover)
-            K.cyl([-1.49, 0.28, 0], [-1.515, 0.28, 0], 0.07, ALU, { n: 6, r2: 0.06, capA: null });
+            K.cyl([-1.49, 0.28, 0], [-1.515, 0.28, 0], 0.07, ALU, { n: 6, r2: 0.06, capA: null });   // (the gearbox's end cover)
             K.cyl([-1.14, 0.29, -0.145], [-1.14, 0.36, -0.145], 0.024, BRASS, { n: 6, capA: null });   // (the fuel pump on the box, its line to the rail)
             rod([-1.14, 0.36, -0.145], [-1.03, 0.5, -0.06], 0.005, COP); rod([-1.03, 0.5, -0.06], [-0.96, 0.507, 0], 0.005, COP);
-            for (let j = 0; j < 4; j++) rod([-0.48 - 0.13 * j, 0.5, 0.05], [-0.48 - 0.13 * j, 0.532, 0], 0.004, CH);   // (the throttle levers, the cable from the cockpit)
-            rod([-0.47, 0.532, 0], [-0.345, 0.5, 0.06], 0.004, RUB);
-            K.cyl([-0.93, 0.268, 0.2], [-0.84, 0.268, 0.2], 0.014, CH, { n: 4 }); rod([-0.84, 0.268, 0.2], [-0.72, 0.39, 0.262], 0.005, RUB);   // (the starter's solenoid and cable)
-            K.cyl([-1.36, 0.47, 0], [-1.36, 0.488, 0], 0.022, CH, { n: 6, capA: null }); K.cyl([-0.38, 0.51, -0.13], [-0.38, 0.522, -0.13], 0.02, CH, { n: 6, capA: null });   // (the tanks' caps, the overflow)
-            rod([-0.38, 0.5, -0.16], [-0.36, 0.42, -0.26], 0.004, COP);
-            for (const x of [1.243, 1.288]) { K.cyl([x, 0.36, -0.205], [x, 0.37, -0.205], 0.021, B, { n: 6, capA: null }); rod([x, 0.31, -0.19], [1.224, 0.26, -0.17], 0.004, COP); }   // (the reservoirs' caps and lines)
           }
         }));
         K.box(-1.28, 0.16, 0, 0.42, 0.2, 0.24, 0, [0.42, 0.43, 0.45], null, false, { inner: true, part: 'body' });
