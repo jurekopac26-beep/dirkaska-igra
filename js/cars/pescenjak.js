@@ -214,10 +214,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           const NZ = [7, 8, 13].includes(K.fitted.crte) ? 0.988 : 0.982;   // (the garage's stripes along the sides, mounts.crte: the numbers over them)
           for (const s of [-1, 1]) K.number(0.5, 0.69, s * NZ, 0.24, { dir: s < 0 ? '-z' : 'z' });
           K.grille(-2.302, 0.83, 0, 0.56, 0.13, { dir: -1, slats: 2 });                                // the cooling outlet between the lamps
-          K.deli('auspuh', () => { K.exhaust(-2.315, 0.66, -0.36, 0.05, 0.2, { n: 6 });               // (the garage's: mounts.auspuh)
-            const o = { inner: true, part: 'body' }, ST = [0.4, 0.41, 0.43];   // (under the cover: the silencer across the tail's bay, a pipe to it from each bank's collector)
-            for (const s of [-1, 1]) K.bar([-1.36, 0.585, s * 0.35], [-2.0, 0.63, s * 0.33], 0.032, ST, Object.assign({ n: 5 }, o));
-            K.cyl([-2.045, 0.63, -0.41], [-2.045, 0.63, 0.4], 0.07, ST, Object.assign({ n: 6 }, o)); });
+          K.deli('auspuh', () => K.exhaust(-2.315, 0.66, -0.36, 0.05, 0.2, { n: 6 }));                // (the garage's: mounts.auspuh)
           K.cyl([-2.27, 0.57, -0.8], [-2.27, 0.57, 0.8], 0.042, S, { n: 6 });                          // the frame's rear bumper tube (under the tail), its brackets
           for (const s of [-1, 1]) K.bar([-2.27, 0.57, s * 0.42], [-2.1, 0.53, s * 0.42], 0.025, S, { n: 4 });
           K.plate([[-2.3, 0.6, 0.6], [-2.3, 0.6, -0.6], [-1.98, 0.44, -0.66], [-1.98, 0.44, 0.66]], 0.03, AL);   // the skid plate under the tail
@@ -325,7 +322,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         //      front (the belt) to the cabin, the gearbox behind it at the rear axle. Each bank's head and valve cover lean 45 degrees
         //      out of the block; the intake in the V (the plenum, a runner a cylinder, the throttle to the cabin: the duct from the
         //      filter on the deck's left); the exhaust under the heads (a stub a cylinder into each side's collector, back to the
-        //      silencer across the tail: the stock exhaust's, above). The radiator stands in the tail ahead of the cooling outlet, its fan
+        //      silencer across the tail). The radiator stands in the tail ahead of the cooling outlet, its fan
         //      on the engine's side, its hoses over and beside the gearbox; the dry sump's oil tank on the deck's right, the coolant's
         //      tank in the tail, the battery ahead of the engine. The garage's hidden parts' places (mounts) stay free: the turbo's snails
         //      beside the valve covers over the collectors, the intercooler over the gearbox, the control box ahead of the filter ----
@@ -351,6 +348,10 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             ib(-1.2, 0.672, s * 0.35, 0.08, 0.053, 0.06, ST, null, true);                                 // the bracket on it (the garage's turbo's snail sits here: mounts.turbo)
           }
           ib(-0.9, 0.84, 0, 0.7, 0.09, 0.24, PL);   // the plenum in the V
+          // the silencer across the tail's bay, a pipe to it from each bank's collector (a garage's exhaust's drum and pipes lie in them:
+          // a visible part leaves the inner block as it is)
+          for (const s of [-1, 1]) tube([-1.36, 0.585, s * 0.35], [-2.0, 0.63, s * 0.33], 0.032, [0.4, 0.41, 0.43], 5);
+          K.cyl([-2.045, 0.63, -0.42], [-2.045, 0.63, 0.42], 0.07, [0.4, 0.41, 0.43], io({ n: 6 }));
           K.cyl([-0.55, 0.885, 0], [-0.48, 0.885, 0], 0.045, ST, io({ n: 6, capA: null, capB: HS }));   // the throttle
           K.discX(-0.445, 0.54, 0, 0.07, 8, HS, 1, IN);    // the crank's pulley, the water pump's over it, the alternator beside
           K.discX(-0.445, 0.69, 0, 0.05, 6, AL, 1, IN);
