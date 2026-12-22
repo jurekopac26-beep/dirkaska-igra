@@ -75,7 +75,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Kotor, Črna gora: dan dirke (Pregled 16.25, #1627) | biketraveler | `dodelava/kotor-dan-dirke` | #1713 | v delu 9. 12. |
 | Izoard, Francija: dodelava z dnem dirke (`js/world-izoard-dan.js`) | partyslo | `dodelava/izoard` | #1248 | v delu 18. 12.: spojen `main`, proračun telefona. Živa pot je #1248 (#1323 ima starejši Izoard). |
 | Notranjost GOLJATA na ravni KOLIBRIJA (volan, števci, pedala, prestavna ročica, obloge vrat, tla, pasovi; samo `js/cars/goljat.js`) | jure.kopac26 | `notranjost/goljat` | #1896 | osnutek 22. 12.: notranjost dodana, povezani testi zeleni; čaka golden (Združevanje). Karoserija, fizika in model trkov nespremenjeni. |
-| Podvozje GOLJATA za pogled od spodaj (tla, rezervoar, zaščitna plošča, diferenciala, zavore, krmiljenje; samo `js/cars/goljat.js`) | jure.kopac26 | `podvozje/goljat` | #1993 | osnutek 22. 12., po #1896: pod-območje `dno` dodano (Visoki zunaj 1984 od 2400), zunanjost brez `dna` trikotnik za trikotnikom enaka; čaka golden (Združevanje). |
+| Podvozje GOLJATA za pogled od spodaj (tla, rezervoar, zaščitna plošča, diferenciala, zavore, krmiljenje; samo `js/cars/goljat.js`) | jure.kopac26 | `podvozje/goljat` | #1993 | osnutek 22. 12., po #1896: po odločitvi uporabnika je `dno` v notranjem bloku (znotraj 1102, Visoki 1202; meja 1400 / 1750), zunanja lupina trikotnik za trikotnikom enaka (1662 / 1688); čaka golden (Združevanje). |
 
 ## Različica 1.0 (odločitev uporabnika 7. 11. 2026)
 - Nova mapa, misije in vse zraven: **različica 2.0**, pred izidom gumb NEUPORABNO (9. 11.).

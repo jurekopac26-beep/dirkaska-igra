@@ -98,6 +98,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     // (the springs in the stripe colour). The livery: the paint, flames (the stripe colour) from the nose along the fenders onto the doors,
     // the name in block letters on the bed's sides and across the tailgate, the start number on the roof (the default)
     look: {
+      budget: { inner: 1400 }, budgetHi: { inner: 1750 },   // (the inner block over a big vehicle's 1200: the cab's inside and the underside, for the garage's view from below; not drawn while the truck is whole)
       body: { len: 5, wid: 3.2, roofY: 3.14,
         //       x     w     yb    ybelt  wt    yt    cr    kind  tuck
         secs: [[-0.45, 1.12, 1.3, 2.34, 0.97, 3.05, 0.06, 'r', 0.08],     // the cab's back wall (its cap: the rear window on it)
@@ -254,16 +255,17 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           for (const dx of [-0.24, 0.24]) { const x = K.rx + dx * 1.3;   // the rear shocks' tower (in the bed): a hoop over each pair, 0.3 m over the rails
             bar([x, 2.62, -0.5], [x, 2.62, 0.5], 0.05, null, 5); for (const sd of [-1, 1]) bar([x, 1.8, sd * 0.5], [x, 2.62, sd * 0.5], 0.045, null, 5); }
         });
-        // ---- the underside, for the garage's view from below (the lift): the sub-range 'dno' of the body (no paint or dirt on it; the rest
-        //      of the truck stays triangle for triangle). A 4x4 on a tube chassis: the cab's floor sheet, a dark closing panel under the
+        // ---- the underside, for the garage's view from below (the lift): the sub-range 'dno' of the body, in the INNER block (not in the
+        //      shell: nothing of it is drawn or counted while the truck is whole and on its wheels; no paint or dirt on it; the outer shell
+        //      stays triangle for triangle). A 4x4 on a tube chassis: the cab's floor sheet, a dark closing panel under the
         //      engine bay; the engine's skid plate between the rails, its lip up to the front cross tube; the fuel cell on two flat cross bars
         //      behind the cab, under the bed's front; the middle cross tubes and the four-links' upper links (the inner
         //      block's, a hair thicker here: from below they show); a cover on each differential, a brake disc with its caliper on each
         //      pinion (it brakes on the drive line), the brake line along the left rail with a hose to each caliper; a tie rod on each
         //      axle (it steers both). No exhaust under it: the open headers go up through the front fenders.
         //      Visoki: the floor's ribs, the skid plate's slots, the cell's straps, the fuel line along the right rail, the
-        //      shafts' slip joints, the steering rams on the tie rods, the axles' limit straps, the gearbox's pan (with any one of the
-        //      garage's parts on it, Visoki stays within its budget: the dearest adds 412 triangles, the underside 300 at most) ----
+        //      shafts' slip joints, the steering rams on the tie rods, the axles' limit straps, the gearbox's pan (196 triangles, Visoki 296; with the
+        //      dearest hidden part of the garage the inner block is 1314, Visoki 1438: look.budget) ----
         K.part('body', () => {
           const PAN = [0.15, 0.15, 0.16], RIB = [0.21, 0.21, 0.22], ST = [0.5, 0.5, 0.53], LN = [0.6, 0.61, 0.64], RED = [0.72, 0.1, 0.08], YEL = [0.85, 0.68, 0.1], FU = [0.24, 0.34, 0.6];
           const down = (x0, x1, z0, z1, y, col) => K.face([[x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1]], col);   // (a flat piece facing the road)
@@ -302,7 +304,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             }
             down(0.32, 0.88, -0.15, 0.15, 0.896, ST);                                            // the gearbox's pan
           }
-        }, { sub: 'dno', noCrush: true });
+        }, { sub: 'dno', noCrush: true, inner: true });
         // ---- the cab inside (in sight through the open windows: the outer shell): the roll cage, the seat, the driver in the middle (helmet,
         //      shoulders, arms: never crushed or dented); what the doors hide in the inner block (seen once a door is open or off): the
         //      cage's front legs, the seat's pedestal, the dashboard with its dials and switches, the steering wheel on its column, the
