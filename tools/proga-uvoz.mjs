@@ -106,7 +106,10 @@ async function cogOpen(u, dir) {
   const W = tags[256][0], H = tags[257][0], tw = tags[322][0], th = tags[323][0], comp = tags[259][0], pred = tags[317] ? tags[317][0] : 1, bps = tags[258][0], fmt = tags[339] ? tags[339][0] : 1;
   if (comp !== 8 && comp !== 32946) throw new Error('COG: compression ' + comp + ' not supported (only DEFLATE)');
   const scale = tags[33550], tie = tags[33922];   // ModelPixelScale, ModelTiepoint: [i, j, k, X, Y, Z]
-  const C = { u, W, H, tw, th, bps, fmt, pred, offs: tags[324], cnts: tags[325], ntx: Math.ceil(W / tw), x0: tie[3] - tie[0] * scale[0], y0: tie[4] + tie[1] * scale[1], dx: scale[0], dy: scale[1], tiles: new Map(), dir };
+  // x0, y0: the outer corner of the first pixel. GeoKey 1025 (GTRasterType) says what the tiepoint is: 1 (PixelIsArea, WorldCover) that corner,
+  // 2 (PixelIsPoint, Copernicus DEM) the first pixel's centre, half a pixel further in (~15 m; read as a corner, the terrain sat that far off)
+  const gk = tags[34735] || [], half = gk.some((v, q) => q >= 4 && q % 4 === 0 && v === 1025 && gk[q + 1] === 0 && gk[q + 3] === 2) ? 0.5 : 0;
+  const C = { u, W, H, tw, th, bps, fmt, pred, offs: tags[324], cnts: tags[325], ntx: Math.ceil(W / tw), x0: tie[3] - (tie[0] + half) * scale[0], y0: tie[4] + (tie[1] + half) * scale[1], dx: scale[0], dy: scale[1], tiles: new Map(), dir };
   return C;
 }
 async function cogTile(C, ti, tj) {
