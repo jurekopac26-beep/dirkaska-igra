@@ -136,5 +136,20 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
     Z ? `winter ${Z.cs.join('/')} s, snow ${Z.wet.cs.join('/')} s, autopilot ${Pz.finishTime ? Pz.finishTime.toFixed(1) : '-'} s` : 'no winter medals');
 }
 
+// 9. the side roads from OpenStreetMap (def.stranske, World.cesta.stranske, docs/realizem/paket-e.md) only for the look: the track's model the
+// same without them; each at most ~65 m into the land; where OpenStreetMap says surface=unpaved the light gravel (class 0), paved else
+{
+  const S = def.stranske || [], T0 = new C.Track(Object.assign({}, def, { stranske: undefined })), same = ['px', 'pz', 'hy', 'bl', 'br'].every(k => T0[k].length === T[k].length && T0[k].every((v, i) => v === T[k][i]));
+  const len = S.map(r => { let l = 0; for (let k = 2; k + 1 < r[6].length; k += 2) l += Math.hypot(r[6][k] - r[6][k - 2], r[6][k + 1] - r[6][k - 1]); return l; });
+  // (no strip through a house of def.bld: the strip's centre line sampled, the distance to the footprint more than half its width)
+  let gap = 1e9;
+  for (const r of S) for (let k = 0, p = r[6]; k + 3 < p.length; k += 2) for (let i = 0, m = Math.ceil(Math.hypot(p[k + 2] - p[k], p[k + 3] - p[k + 1]) * 2); i <= m; i++) {
+    const x = p[k] + (p[k + 2] - p[k]) * i / m, z = p[k + 1] + (p[k + 3] - p[k + 1]) * i / m;
+    for (const [bx, bz, L, W, a] of def.bld) { const c = Math.cos(a), s = Math.sin(a), u = (x - bx) * c + (z - bz) * s, v = (z - bz) * c - (x - bx) * s;
+      gap = Math.min(gap, Math.hypot(Math.max(0, Math.abs(u) - L / 2), Math.max(0, Math.abs(v) - W / 2)) - r[3] / 2); } }
+  check('road: the twelve side roads from OpenStreetMap only for the look: the model the same without them, 5-70 m long, eight of them unpaved, none through a house',
+    S.length === 12 && same && len.every(l => l > 5 && l < 70) && S.filter(r => r[2] === 0).length === 8 && gap > 0, `${S.length} roads, ${len.map(l => l.toFixed(0)).join(', ')} m, a house at ${gap.toFixed(1)} m`);
+}
+
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exitCode = bad ? 1 : 0;
