@@ -4,8 +4,8 @@
       shading; no seam on a frozen track, on a banked road (the overlay lies flat) or where the track has no gravel.
    2. Render.ext.makadam: what the tyres carry off the gravel. A wheel on gravel or bare earth picks up dust (full after PICK m); back on the
       asphalt, the kerbs or the paving it lays it down as a pale trail, fainter with every metre (gone after `doseg` m), and the trail itself
-      fades away over `cas` seconds. In the rain it is mud: darker. None on snow or ice. One mesh (js/render.js's Skids, a fading set), made
-      when the first trail is laid. */
+      fades away over `cas` seconds (80 m, 3 min: the user's choice C, 22. 12. 2026). In the rain it is mud: darker. None on snow or ice, none on
+      a frozen track (js/render.js's call). One mesh (js/render.js's Skids, a fading set), made when the first trail is laid. */
 (function () {
   'use strict';
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -36,9 +36,11 @@
 
   /* ---------------- 2. the trail ---------------- */
   if (typeof Render === 'undefined' || !Render.ext || !Render.ext.sled) return;
-  const PICK = 5, SEG = 0.8, JUMP = 8, MAX = 8000;
+  // the pieces: SEG m under the player's wheels; a rival's lie coarser on the hard road, SEG_R m, and only its rear wheels (k 0, 1) lay them, for
+  // the front ones too, which run on the same line. MAX of them: the fullest field (Kildare, 26 cars) lays ~15300 in 3 minutes; past it the oldest go first
+  const PICK = 5, SEG = 0.8, SEG_R = 2.5, JUMP = 8, MAX = 18000;
   const DRY = [0.6, 0.51, 0.39], MUD = [0.27, 0.215, 0.15];
-  const PALE = [0.8, 0.73, 0.62], O = { doseg: 40, cas: 60, moc: 0.38 };   // (the trail's reach in m, its life in s, its alpha where laid by a full tyre)
+  const PALE = [0.8, 0.73, 0.62], O = { doseg: 80, cas: 180, moc: 0.7 };   // (the trail's reach in m, its life in s, its alpha where laid by a full tyre)
   let S = null, gen = 1, stale = true, ton = DRY;
   const state = (v) => { let s = v.mk; if (!s || s.gen !== gen) s = v.mk = { gen, d: new Float32Array(6), x: new Float32Array(6), z: new Float32Array(6), on: new Uint8Array(6) }; return s; };
   const setup = () => {
@@ -46,23 +48,23 @@
     if (stale) { stale = false; const w = Render.world; S.onWorld(w); const m = w && w.root && w.root.getObjectByName('roadSeams'); const t = (m && m.userData.ton) || DRY; ton = [0, 1, 2].map(k => t[k] + (PALE[k] - t[k]) * 0.4); }   // (loose dust: paler than the packed road)
   };
   Render.ext.makadam = {
-    // a wheel k of the car's view v, on the ground at (px, pz), y over the track's height: surf as Core's (c.ws). wet: rain; cold: snow or ice
-    kolo(v, k, surf, px, pz, y, wet, cold) {
+    // a wheel k of the car's view v, on the ground at (px, pz), y over the track's height: surf as Core's (c.ws). wet: rain; cold: snow or ice; me: the player's car
+    kolo(v, k, surf, px, pz, y, wet, cold, me) {
       if (O.moc <= 0 || k > 5) return;
       const s = state(v);
       if (!s.on[k]) { s.on[k] = 1; s.x[k] = px; s.z[k] = pz; return; }
-      const d = Math.hypot(px - s.x[k], pz - s.z[k]);
-      if (d < SEG) return;
+      const d = Math.hypot(px - s.x[k], pz - s.z[k]), loose = surf === 3 || surf === 5 || surf === 6, hard = surf <= 1 || surf === 4 || surf >= 7;
+      if (d < (hard && !me ? SEG_R : SEG)) return;
       const x0 = s.x[k], z0 = s.z[k]; s.x[k] = px; s.z[k] = pz;
       if (d > JUMP) return;   // (a jump, a reset: no trail across it)
       const d0 = s.d[k];
-      if (surf === 3 || surf === 5 || surf === 6) { s.d[k] = cold ? 0 : Math.min(1, d0 + d / PICK); return; }
+      if (loose) { s.d[k] = cold ? 0 : Math.min(1, d0 + d / PICK); return; }
       if (d0 <= 0) return;
-      const hard = surf <= 1 || surf === 4 || surf >= 7;
       const d1 = Math.max(0, d0 - d / (hard ? O.doseg : 12)); s.d[k] = d1;   // (the grass wipes the tyres sooner)
       if (!hard || cold) return;
+      if (!me && k > 1) return;
       setup();
-      const c = wet ? MUD : ton, A = O.moc * (wet ? 0.85 : 1), a0 = A * Math.pow(d0, 1.3), a1 = A * Math.pow(d1, 1.3);
+      const c = wet ? MUD : ton, A = O.moc * (wet ? 0.85 : 1), al = (q) => { const a = A * Math.pow(q, 1.3); return me ? a : 1 - (1 - a) * (1 - a); }, a0 = al(d0), a1 = al(d1);   // (a rival's: as two trails, one over the other)
       if (a0 < 0.02) return;
       S.add(x0, z0, px, pz, 0.16, c[0], c[1], c[2], a0, a1, y, y);   // (a tyre wide)
     },
@@ -74,7 +76,4 @@
     nastavi(o) { Object.assign(O, o || {}); if (S) S.fade = O.cas; return Object.assign({}, O); },
     get stanje() { return { n: S ? S.n : 0, max: MAX, ton: ton.slice(), o: Object.assign({}, O) }; },
   };
-  // (the pictures of the options: ?sled=0 none, 2 a longer, stronger trail)
-  try { const q = new URLSearchParams(location.search).get('sled');
-    if (q === '0') O.moc = 0; else if (q === '2') Object.assign(O, { doseg: 80, cas: 180, moc: 0.7 }); } catch (e) { /* (no location) */ }
 })();

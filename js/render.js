@@ -10021,6 +10021,7 @@ const Render = (function () {
     }
     const slide = Math.max(0, c.latR - 1.0) / 3.5 + c.spin * 0.9 + (c.lock ? 0.55 : 0) + (c.inHand > 0.5 && spd > 5 ? 0.45 : 0);
     const cold = snowy() || !!(curTrack && curTrack.def && curTrack.def.ice);   // (snow, ice: no gravel's trail, EXT.makadam)
+    const mkOn = !!EXT.makadam && !(curTrack && curTrack.def && (curTrack.def.test || curTrack.def.pending));   // (the frozen tracks stay as they are)
     const rainy = wetW > 0.1, near = !rainy || Math.hypot(x - (cam.vcx || 0), z - (cam.vcz || 0)) < 140;   // (rain: spray only where it can be seen, the particles are shared)
     const ls = c.lch && !c.lch.done && c.lch.t >= 0 ? (1 - c.lch.k) / Core.LAUNCH.depth : 0, lv = ls > 0.1 ? 0.8 : 2.5;   // the start: a late reaction's wheelspin (0..1, Core LAUNCH): rubber and smoke from the first metres
     const ruts = !!(curRace && curRace.timeTrial && c === curRace.player), xm = v.wm.length ? v.kit.E.W.xm : null;
@@ -10048,7 +10049,7 @@ const Render = (function () {
       else if (v.rk) v.rk[k] = null;
       // skid marks
       const onHard = surf <= 1 || (rainy && surf === 4) || surf >= 7 || c.inPit;   // (rain: the paving sprays like the asphalt; the cobbles are a road; the pit road is paved: no dust off it)
-      if (EXT.makadam) EXT.makadam.kolo(v, k, surf, px, pz, yb, rainy, cold);   // (the gravel the tyres carry onto the asphalt: a trail that fades, js/makadam-prehodi.js)
+      if (mkOn) EXT.makadam.kolo(v, k, surf, px, pz, yb, rainy, cold, !!c.isPlayer);   // (the gravel the tyres carry onto the asphalt: a trail that fades, js/makadam-prehodi.js)
       const runOff = surf === 3 && curTrack && curTrack.free;   // (the new map's run-offs: sandRuts above, no other marks)
       const skidOn = intens > 0.14 && spd > lv && !(rainy && onHard) && !runOff;   // (no rubber laid on a wet road)
       const off = offRoad(c, wi, surf), rut = !skidOn && ruts && spd > 2 && off && !runOff;   // (a time trial: off the road every wheel leaves its rut, fainter than a slide's)
