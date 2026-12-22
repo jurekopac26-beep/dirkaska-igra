@@ -352,7 +352,9 @@
         for (let k = 0; k <= rows; k++) { const [x, z] = P(f0 + k * dep); if (excluded(x, z)) return false; gr.push(nrGround(x, z)); }
         S.push({ P, gr, f0 });
       }
-      const y = []; for (let k = 0; k < rows; k++) { let v = -1e9; for (const s of S) v = Math.max(v, s.gr[k], s.gr[k + 1]); y.push(Math.max(v + 0.25, k ? y[k - 1] + 0.32 : -1e9)); }   // (the steps level along the stand, over the bank's highest point under each)
+      const hi = new Array(rows + 1).fill(-1e9);   // the highest ground under each step's edge, every metre along the stand (a hump between two frames would stick out of the steps)
+      for (let u = 0; u <= n * 4; u++) { const q = crAt(sa + (sb - sa) * u / (n * 4)); if (!q) return false; const f0 = (side > 0 ? q.br : q.bl) + fr; for (let k = 0; k <= rows; k++) { const o = side * (f0 + k * dep); hi[k] = Math.max(hi[k], nrGround(q.px + q.nx * o, q.pz + q.nz * o)); } }
+      const y = []; for (let k = 0; k < rows; k++) { const v = Math.max(hi[k], hi[k + 1]); y.push(Math.max(v + 0.25, k ? y[k - 1] + 0.32 : -1e9)); }   // (the steps level along the stand, over the bank's highest point under each)
       for (let m = 0; m < n; m++) {
         const A = S[m], C = S[m + 1];
         for (let k = 0; k < rows; k++) {
@@ -364,8 +366,8 @@
         box(scen.get(mx, mz), mx, y[0] + 0.95, mz, Math.hypot(cx - ax, cz - az) + 0.05, 0.05, 0.05, Math.atan2(cz - az, cx - ax), RAIL, null, true);
         for (const [px, pz] of m ? [[cx, cz]] : [[ax, az], [cx, cz]]) { const g0 = nrGround(px, pz) - 0.1; box(scen.get(px, pz), px, g0, pz, 0.05, y[0] + 1 - g0, 0.05, 0, RAIL, null, true); }
       }
-      for (let m = 0; m + 1 < n; m += 2) {   // the shade sails: white cloth from the front posts up to the back ones, every 8 m
-        const A = S[m], C = S[m + 2], yf = y[0] + 2.7, yr = y[rows - 1] + 3.4, f = (Q, o, yy) => { const [x, z] = Q.P(o); return [x, yy, z]; };
+      for (let m = 0; m < n; m += 2) {   // the shade sails: white cloth from the front posts up to the back ones, every 8 m (an odd stand's last one 4 m)
+        const A = S[m], C = S[Math.min(m + 2, n)], yf = y[0] + 2.7, yr = y[rows - 1] + 3.4, f = (Q, o, yy) => { const [x, z] = Q.P(o); return [x, yy, z]; };
         const ob = rows * dep + 0.3, a0 = f(A, A.f0 + 0.2, yf), c0 = f(C, C.f0 + 0.2, yf), a1 = f(A, A.f0 + ob, yr), c1 = f(C, C.f0 + ob, yr), g = scen.get(a0[0], a0[2]);
         const mid = [(a0[0] + c1[0]) / 2, (yf + yr) / 2, (a0[2] + c1[2]) / 2];
         g.quadO(a0, c0, c1, a1, SAIL, [mid[0], mid[1] - 5, mid[2]]); g.quadO(a0, c0, c1, a1, [0.84, 0.84, 0.82], [mid[0], mid[1] + 5, mid[2]]);
