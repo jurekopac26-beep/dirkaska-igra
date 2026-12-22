@@ -148,7 +148,7 @@ check('track: the run-up for the grid behind the start (~220 m) and the room for
     `${r.cars.filter(c => c.finished).length}/2 in ${t.toFixed(0)} s, people hit ${hits}, longest stand ${standMax.toFixed(1)} s, ${r.tf.veh.length} vehicles`);
 }
 
-// 8. the medal times of the time trial (dry and wet): gold < silver < bronze, the rain slower; gold is the stock rally car on the autopilot x 1.01
+// 8. the medal times of the time trial (dry, wet and in winter): gold < silver < bronze, the rain slower; gold is the stock rally car on the autopilot x 1.01
 {
   const M = def.medals, asc = (a) => Array.isArray(a) && a.length === 3 && a[0] < a[1] && a[1] < a[2];
   const orig = Math.random; Math.random = seeded(3);
@@ -157,6 +157,14 @@ check('track: the run-up for the grid behind the start (~220 m) and the room for
   Math.random = orig;
   check('medals: gold < silver < bronze, dry and wet, the rain slower; gold = the stock rally car on the autopilot x 1.01', asc(M.cs) && asc(M.wet.cs) && M.wet.cs[0] > M.cs[0] && P.finished && Math.abs(P.finishTime * 1.01 - M.cs[0]) < 1.5,
     `dry ${M.cs.join('/')} s, wet ${M.wet.cs.join('/')} s, autopilot ${P.finishTime ? P.finishTime.toFixed(1) : '-'} s`);
+  // in winter (docs/dez-sneg.md): its own set, slower than the summer's, the snow slower still; gold = the same car's winter run x 1.01
+  const Z = M.winter; Math.random = seeded(3);
+  const rz = new C.Race(T, opts({ tt: true, numAI: 0, playerGrid: 1, winter: true })), Pz = rz.player; rz.start();
+  t = 0; k = 0; while (!Pz.finished && t < 600) { Math.random = seeded(5000 + (++k)); C.aiControl(Pz, rz, DT); rz.step(DT); t += DT; if (Pz.stuckT > 3 || Pz.wrongT > 3) rz.rescue(Pz); }
+  Math.random = orig;
+  check('winter medals: gold < silver < bronze, in winter and in the snow; slower than the summer\'s, the snow slowest; gold = the stock rally car\'s winter run x 1.01',
+    !!Z && asc(Z.cs) && asc(Z.wet.cs) && Z.cs[0] > M.cs[0] && Z.wet.cs[0] >= Z.cs[0] && Z.wet.cs[0] > M.wet.cs[0] && Pz.finished && Math.abs(Pz.finishTime * 1.01 - Z.cs[0]) < 1.5,
+    Z ? `winter ${Z.cs.join('/')} s, snow ${Z.wet.cs.join('/')} s, autopilot ${Pz.finishTime ? Pz.finishTime.toFixed(1) : '-'} s` : 'no winter medals');
 }
 
 // 9. the places on the HUD in English (js/lang.js, Lang.place): the hairpins and their altitudes by its rules, the memorial and the escape's
@@ -188,6 +196,18 @@ check('track: the run-up for the grid behind the start (~220 m) and the room for
   const src = fs.readFileSync(path.join(__dirname, '..', 'js', 'world-mapileng.js'), 'utf8');
   check('road: js/world-mapileng.js lays the side roads (World.cesta.stranske: their strips, shoulders, mouths and posts)',
     ['World.cesta.stranske(T, def.stranske', 'SR.asfalt(', 'SR.robovi(', 'SR.predmeti(', 'SR.rez['].every(k => src.includes(k)));
+}
+
+// the lane down to the hamlet and the paved area round the memorial (OpenStreetMap, ODbL): where they leave the road, and by it (60 m)
+{
+  const pairs = (a, k) => { const o = []; for (; k + 1 < a.length; k += 2) o.push(sOf([a[k], a[k + 1]])); return o; };
+  const L = (def.lanes || []).map(l => pairs(l, 2)), Z = (def.plazas || []).map(z => pairs(z, 0));
+  check('the lane to the hamlet under the start (def.lanes): one, 4.2 m of concrete, from the asphalt\'s edge at 25-60 m, away from it on one side',
+    L.length === 1 && def.lanes[0][0] === 4.2 && def.lanes[0][1] === 0 && L[0][0].s > 25 && L[0][0].s < 60 && Math.abs(L[0][0].d) < 6 && L[0].slice(1).every((q, k) => Math.sign(q.d) === Math.sign(L[0][0].d) && Math.abs(q.d) > Math.abs(L[0][k].d)),
+    L.map(l => `${l[0].s.toFixed(0)} m, d ${l.map(q => q.d.toFixed(0)).join(' ')}`).join('; '));
+  check('the paved area by the memorial (def.plazas): one, from the asphalt out to at most 60 m, at 820-900 m, on one side of the road',
+    Z.length === 1 && Math.min(...Z[0].map(q => Math.abs(q.d))) < 7 && Z[0].every(q => Math.abs(q.d) <= 60 && q.s > 800 && q.s < 920) && Math.min(...Z[0].map(q => q.s)) < 900,
+    Z.map(z => z.map(q => `${q.s.toFixed(0)}/${q.d.toFixed(0)}`).join(' ')).join('; '));
 }
 
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
