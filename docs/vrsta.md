@@ -14,7 +14,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Igra: avti, promet, načini in meni | jure.kopac26 | razne | #1061, #1302, #1501, #1762 | Ready 3, osnutkov 1 (22. 12.). |
 | Igra: avti, promet, načini in meni | partyslo | razne | #1077, #1081, #1191, #1314, #1594, #1791, #1917 | Ready 5, osnutkov 2 (22. 12.). |
 | Igra: avti, promet, načini in meni | croatiadata | razne | #666, #1067, #1323, #1733 | Ready 3, osnutkov 1 (22. 12.). Do 28. 12. jih vodi jure.kopac26. |
-| Zbirni PR | biketraveler | `zbirna/*` | #758, #1190, #1548, #1584, #1622, #1815, #1848 | Ready 3, osnutkov 4 (22. 12.). |
+| Zbirni PR | biketraveler | `zbirna/*` | #758, #1190, #1584, #1622, #1815 | Ready 2, osnutkov 3 (22. 12.). |
 | Zbirni PR | jure.kopac26 | `zbirna/*` | #763, #1130, #1311, #1534, #1550, #1551, #1552, #1553, #2067 | Ready 4, osnutkov 5 (22. 12.). |
 | Zbirni PR | partyslo | `zbirna/*` | #788, #1356, #1369, #1585, #1647, #1701 | Ready 3, osnutkov 3 (22. 12.). |
 | Zbirni PR | ni oznake | `zbirna/*` | #1666, #1672, #1673, #1674, #1675, #1676 | Ready 0, osnutkov 6 (22. 12.). |
@@ -57,7 +57,22 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Motorni prostor avtov na ravni KOLIBRIJA (en PR na avto) | biketraveler | `masina/*` | #1977, #2007, #2012 | Ready 0, osnutkov 3 (22. 12.). |
 | Motorni prostor avtov na ravni KOLIBRIJA (en PR na avto) | jure.kopac26 | `masina/*` | #1940, #1943, #1945, #1946, #1948, #1949, #1955, #1969, #1973, #1979, #1980, #1981, #1992, #1995 | Ready 0, osnutkov 14 (22. 12.). |
 | Vreme med dirko: ploha (jedro in posnetek) | jure.kopac26 | `vreme-med-dirko/jedro-cista` | #1962 | Ready (22. 12.). |
-| Podvozje in pogled od spodaj (en PR na avto) | biketraveler | `podvozje/*` | #1982, #1983, #1988, #1990, #1997, #1998, #2006, #2010, #2013, #2014, #2016, #2017, #2019, #2022, #2026, #2034, #2035, #2036 | Ready 0, osnutkov 18 (22. 12.). |
+| Podvozje in pogled od spodaj (en PR na avto) | biketraveler | `podvozje/*` | #2010, #2035, #2036 | Ready 0, osnutkov 3 (22. 12.). |
+| KAMEN PUŠČAVA: notranjost, motorni prostor in podvozje (en PR na avto) | biketraveler | `podvozje/kamen` | #2017 | Ready (22. 12.). |
+| RIS G: notranjost, motorni prostor in podvozje (en PR na avto) | biketraveler | `podvozje/ris` | #2022 | Ready (22. 12.). |
+| OSA R: notranjost, motorni prostor in podvozje (en PR na avto) | biketraveler | `podvozje/osa` | #1988 | Ready (22. 12.). |
+| OREL GT3: notranjost, motorni prostor in podvozje (en PR na avto) | biketraveler | `podvozje/orel` | #2006 | Ready (22. 12.). |
+| ZLATICA 90: notranjost, motorni prostor in podvozje (en PR na avto) | biketraveler | `podvozje/zlatica` | #2034 | Ready (22. 12.). |
+| KUNA S: notranjost, motorni prostor in podvozje (en PR na avto) | biketraveler | `podvozje/kuna` | #1983 | Osnutek (22. 12.). |
+| JEŽEK E: notranjost, motorni prostor in podvozje (en PR na avto) | biketraveler | `podvozje/jezek` | #2016 | Osnutek (22. 12.). |
+| JASTREB 6: notranjost, motorni prostor in podvozje (en PR na avto) | biketraveler | `podvozje/jastreb` | #2019 | Osnutek (22. 12.). Vključuje zaprti #1920. |
+| GOZDAR: notranjost, motorni prostor in podvozje (en PR na avto) | biketraveler | `podvozje/gozdar` | #1990 | Osnutek (22. 12.). |
+| GAMS RH: notranjost, motorni prostor in podvozje (en PR na avto) | biketraveler | `podvozje/gams` | #2026 | Osnutek (22. 12.). |
+| MERJASEC V8: notranjost, motorni prostor in podvozje (en PR na avto) | biketraveler | `podvozje/merjasec` | #1982 | Osnutek (22. 12.). |
+| JELEN GT: notranjost, motorni prostor in podvozje (en PR na avto) | biketraveler | `podvozje/jelen` | #1998 | Osnutek (22. 12.). |
+| LEV R: notranjost, motorni prostor in podvozje (en PR na avto) | biketraveler | `podvozje/lev` | #2013 | Osnutek (22. 12.). |
+| LEV S: notranjost, motorni prostor in podvozje (en PR na avto) | biketraveler | `podvozje/levs` | #1997 | Osnutek (22. 12.). Po #2036. |
+| KOZOROG TC: notranjost, motorni prostor in podvozje (en PR na avto) | biketraveler | `podvozje/kozorog` | #2014 | Osnutek (22. 12.). Po #1966. |
 | Podvozje in pogled od spodaj (en PR na avto) | jure.kopac26 | `podvozje/*` | #1976, #1985, #1993, #1994, #1996, #2008, #2015, #2021, #2025, #2044 | Ready 1, osnutkov 9 (22. 12.). |
 | Podvozje in pogled od spodaj (en PR na avto) | partyslo | `podvozje/*` | #1963, #1999, #2001, #2003, #2009, #2018, #2023, #2024, #2029, #2031, #2032, #2033, #2037, #2038, #2041, #2042, #2043 | Ready 9, osnutkov 8 (22. 12.). |
 | Podvozje in pogled od spodaj (en PR na avto) | jure.kopac26, partyslo (dve oznaki, nejasno) | `podvozje/*` | #1984, #2004, #2011 | Ready 0, osnutkov 3 (22. 12.). |
