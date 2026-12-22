@@ -1,6 +1,6 @@
 {
  "id": "zurich",
- "about": "Zürich, Švica (id zurich): city race from the lake up the hill, one lap anticlockwise: Utoquai along the lake, Feldeggstrasse to Kreuzplatz, up Klosbachstrasse and Bergstrasse, down Dolderstrasse, Hottingerstrasse and Rämistrasse back to the lake at Bellevue (the user's choice 7. 11. 2026: along the lake, then up the hill)",
+ "about": "Zürich, Švica (id zurich): city race from the lake up the hill and through the town, one lap anticlockwise: Utoquai along the lake, Feldeggstrasse to Kreuzplatz, up Klosbachstrasse and Bergstrasse, down Dolderstrasse and Hottingerstrasse to Heimplatz, Seilergraben to Central, over the Limmat (Neumühlequai, Walchebrücke), Bahnhofquai, Uraniastrasse, Bahnhofstrasse, Poststrasse, Fraumünsterstrasse and over the Quaibrücke back to the Utoquai (the user's choices 7. 11. 2026 and 14. 12. 2026: the green drawing, the pedestrian streets of the old town replaced by the nearest roads)",
  "box": [
   47.355,
   8.515,
@@ -86,20 +86,134 @@
    ""
   ],
   [
-   47.368,
-   8.5455,
-   "Rämistrasse",
-   "down to the lake"
+   47.3702,
+   8.5485,
+   "Heimplatz",
+   "Heimplatz, right (north)"
+  ],
+  [
+   47.374,
+   8.5463,
+   "Seilergraben",
+   "north along the east side of the old town"
+  ],
+  [
+   47.3768,
+   8.5442,
+   "Central",
+   "Central"
+  ],
+  [
+   47.37733,
+   8.54301,
+   "Neumühlequai",
+   "north along the east bank"
+  ],
+  [
+   47.37805,
+   8.54262,
+   "Neumühlequai",
+   ""
+  ],
+  [
+   47.37848,
+   8.54205,
+   "Walchebrücke",
+   "west over the Limmat"
+  ],
+  [
+   47.3779,
+   8.54161,
+   "Bahnhofquai",
+   "south along the river"
+  ],
+  [
+   47.375,
+   8.54185,
+   "Bahnhofquai",
+   ""
+  ],
+  [
+   47.37447,
+   8.54,
+   "Uraniastrasse",
+   "west"
+  ],
+  [
+   47.373,
+   8.53828,
+   "Bahnhofstrasse",
+   "south"
+  ],
+  [
+   47.37,
+   8.539,
+   "Bahnhofstrasse",
+   "Paradeplatz"
+  ],
+  [
+   47.36965,
+   8.54,
+   "Poststrasse",
+   "east"
+  ],
+  [
+   47.3695,
+   8.5407,
+   "Fraumünsterstrasse",
+   "south"
+  ],
+  [
+   47.36827,
+   8.54116,
+   "Fraumünsterstrasse",
+   ""
+  ],
+  [
+   47.36698,
+   8.54148,
+   "Fraumünsterstrasse",
+   ""
+  ],
+  [
+   47.36666,
+   8.5418,
+   "Bürkliplatz",
+   "Bürkliplatz"
+  ],
+  [
+   47.3668,
+   8.5424,
+   "Quaibrücke",
+   "east over the Limmat"
+  ],
+  [
+   47.367,
+   8.5437,
+   "Quaibrücke",
+   "Bellevue"
   ]
  ],
  "prefer": [
+  "Bahnhofquai",
+  "Bahnhofstrasse",
+  "Bellevueplatz",
   "Bergstrasse",
+  "Bürkliplatz",
+  "Central",
   "Dolderstrasse",
   "Feldeggstrasse",
+  "Fraumünsterstrasse",
+  "Heimplatz",
   "Hottingerstrasse",
   "Klosbachstrasse",
-  "Rämistrasse",
-  "Utoquai"
+  "Neumühlequai",
+  "Poststrasse",
+  "Quaibrücke",
+  "Seilergraben",
+  "Uraniastrasse",
+  "Utoquai",
+  "Walchebrücke"
  ],
  "geoRoads": [
   "Asylstrasse",
@@ -247,6 +361,54 @@
    [
     "w276558284"
    ]
+  ],
+  [
+   "Baročna uradna hiša",
+   "Baroque office building",
+   "civic",
+   [
+    "w50005678"
+   ]
+  ],
+  [
+   "Uradna hiša ob ulici",
+   "Office building by the street",
+   "civic",
+   [
+    "w78574925"
+   ]
+  ],
+  [
+   "Uradna hiša na vogalu",
+   "Office building on the corner",
+   "civic",
+   [
+    "w291221096"
+   ]
+  ],
+  [
+   "Cerkev na trgu",
+   "Church on a square",
+   "church",
+   [
+    "w89469961"
+   ]
+  ],
+  [
+   "Gotska cerkev",
+   "Gothic church",
+   "church",
+   [
+    "w89967877"
+   ]
+  ],
+  [
+   "Zvonik z zeleno konico",
+   "Bell tower with a green spire",
+   "tower",
+   [
+    "w1181160880"
+   ]
   ]
  ],
  "places": [
@@ -291,14 +453,44 @@
    3840
   ],
   [
-   "Rämistrasse",
+   "Seilergraben",
    null,
-   3870
+   4190
+  ],
+  [
+   "Central",
+   null,
+   4670
+  ],
+  [
+   "Walchebrücke",
+   null,
+   4985
+  ],
+  [
+   "Bahnhofquai",
+   null,
+   5035
+  ],
+  [
+   "Bahnhofstrasse",
+   null,
+   5770
+  ],
+  [
+   "Paradeplatz",
+   null,
+   6300
+  ],
+  [
+   "Quaibrücke",
+   null,
+   6805
   ],
   [
    "Bellevue",
    null,
-   4380
+   6975
   ]
  ],
  "driveExtra": [
@@ -307,6 +499,8 @@
  "dist": {
   "bld": 140,
   "grid": 300,
-  "water": 250
- }
+  "water": 250,
+  "roads": 150
+ },
+ "allowWays": []
 }

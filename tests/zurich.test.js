@@ -1,7 +1,8 @@
-// Zürich, Švica (track 'zurich', docs/proge/zurich.md): a city race from the lake up the hill (OpenStreetMap, tools/proga-podatki.py,
-// tools/zurich/build.py), no browser. The track: a closed circuit named after the place, one lap of 4.55 km (within the 1-5 km of a new track),
-// the quay by the lake and the climb of ~78 m up the hill, the places in the order of the lap, no names of people, the widths, no bridges, the
-// bends rounded to at least 13 m; then the game's race here: the field of 12 over 3 laps on the autopilot, no NaN, every car to the flag.
+// Zürich, Švica (track 'zurich', docs/proge/zurich.md): a city race from the lake up the hill and through the town (OpenStreetMap,
+// tools/proga-podatki.py, tools/zurich/build.py), no browser. The track: a closed circuit named after the place, not a test track any more (the
+// user's choice 14. 12. 2026: the new course and back in the game), one lap of 7.03 km, the quay by the lake and the climb of ~78 m up the hill,
+// the places in the order of the lap, no names of people, the widths, the two bridges (Walchebrücke, Quaibrücke), the bends rounded to at least
+// 13 m; then the game's race here: the field of 12 over 3 laps on the autopilot, no NaN, every car to the flag.
 //   node tests/zurich.test.js
 'use strict';
 const fs = require('fs');
@@ -16,10 +17,10 @@ const d = C.TRACKS.find(t => t.id === 'zurich'), T = new C.Track(d), N = T.N;
 const dOf = (label) => { const p = T.names.find(q => q.n === label); return p ? p.d : -1; };
 
 // ---- 1. the track ----
-check('track: a closed circuit named after the place (Zürich, Švica / Zürich, Switzerland), 3 laps, its own world, a test track (the user\'s decision 7. 11. 2026)',
-  d && d.name === 'Zürich, Švica' && d.en && d.en.name === 'Zürich, Switzerland' && !d.open && d.laps === 3 && d.theme === 'zurich' && d.test === true && !d.pending,
+check('track: a closed circuit named after the place (Zürich, Švica / Zürich, Switzerland), 3 laps, its own world, not a test track (the user\'s choice 14. 12. 2026)',
+  d && d.name === 'Zürich, Švica' && d.en && d.en.name === 'Zürich, Switzerland' && !d.open && d.laps === 3 && d.theme === 'zurich' && !d.test && !d.pending,
   d ? `${d.name} / ${d.en && d.en.name}, ${d.laps} laps, theme ${d.theme}` : 'no track');
-check('track: the lap 4.55 km within 1 % (within the 1-5 km of a new track)', Math.abs(T.len / 4549 - 1) < 0.01, `${T.len.toFixed(1)} m`);
+check('track: the lap 7.03 km within 1 % (the course the user chose 14. 12. 2026)', Math.abs(T.len / 7033 - 1) < 0.01, `${T.len.toFixed(1)} m`);
 let crossings = 0; for (const c of T.cross || []) crossings++;
 check('track: the centre line does not cross itself', crossings === 0, `${crossings}`);
 {
@@ -30,13 +31,15 @@ check('track: the centre line does not cross itself', crossings === 0, `${crossi
     lo > 1.8 && lo < 3.5 && hq < 3.5 && hi > 65 && hi < 85 && hTop > 60 && g < 0.13, `lowest ${lo.toFixed(1)} m, highest ${hi.toFixed(1)} m, steepest ${(g * 100).toFixed(1)} %`);
 }
 {
-  const order = ['Utoquai', 'Feldeggstrasse', 'Kreuzplatz', 'Klosbachstrasse', 'Römerhof', 'Dolderstrasse', 'Hottingerstrasse', 'Heimplatz', 'Bellevue'], D = order.map(dOf);
-  check('places in the order of the lap: Utoquai, Feldeggstrasse, Kreuzplatz, Klosbachstrasse, Römerhof, Dolderstrasse, Hottingerstrasse, Heimplatz, Bellevue',
+  const order = ['Utoquai', 'Feldeggstrasse', 'Kreuzplatz', 'Klosbachstrasse', 'Römerhof', 'Dolderstrasse', 'Hottingerstrasse', 'Heimplatz', 'Seilergraben', 'Central',
+    'Walchebrücke', 'Bahnhofquai', 'Bahnhofstrasse', 'Paradeplatz', 'Quaibrücke', 'Bellevue'], D = order.map(dOf);
+  check('places in the order of the lap: Utoquai, Feldeggstrasse, Kreuzplatz, Klosbachstrasse, Römerhof, Dolderstrasse, Hottingerstrasse, Heimplatz, Seilergraben, Central, Walchebrücke, Bahnhofquai, Bahnhofstrasse, Paradeplatz, Quaibrücke, Bellevue',
     D.every((v, k) => v >= 0 && (!k || v > D[k - 1])), order.map((p, k) => p + ' ' + Math.round(D[k])).join(', '));
 }
 {
   // the HUD's names: the places as they are, any descriptive ones (Slovenian words) with their English in js/lang.js; no names of people
-  const PLACES = new Set(['Utoquai', 'Feldeggstrasse', 'Kreuzplatz', 'Klosbachstrasse', 'Römerhof', 'Dolderstrasse', 'Hottingerstrasse', 'Heimplatz', 'Bellevue']);
+  const PLACES = new Set(['Utoquai', 'Feldeggstrasse', 'Kreuzplatz', 'Klosbachstrasse', 'Römerhof', 'Dolderstrasse', 'Hottingerstrasse', 'Heimplatz', 'Seilergraben',
+    'Central', 'Neumühlequai', 'Walchebrücke', 'Bahnhofquai', 'Uraniastrasse', 'Bahnhofstrasse', 'Paradeplatz', 'Fraumünsterstrasse', 'Quaibrücke', 'Bellevue']);
   const lang = fs.readFileSync(path.join(__dirname, '..', 'js', 'lang.js'), 'utf8'), miss = [];
   for (const p of T.names) if (!PLACES.has(p.n) && !lang.includes(`'${p.n}':`)) miss.push(p.n);
   const people = /Brun|Guisan|Bürkli|Escher|Zwingli|Pestalozzi/;
@@ -46,12 +49,16 @@ check('track: the centre line does not cross itself', crossings === 0, `${crossi
 }
 {
   let wmin = 1e9, wmax = 0; for (let i = 0; i < N; i++) { wmin = Math.min(wmin, T.wAt(i)); wmax = Math.max(wmax, T.wAt(i)); }
-  check('widths: the streets 10.8-12 m (Bergstrasse and Dolderstrasse up on the hill the narrowest, the quay and Rämistrasse the widest)',
+  check('widths: the streets 10.8-12 m (Bergstrasse, Dolderstrasse and the narrow streets down to the lake the narrowest, the quays, Central, Bahnhofstrasse and the Quaibrücke the widest)',
     wmin > 5.3 && wmin < 5.5 && wmax > 5.9 && wmax < 6.1, `${(2 * wmin).toFixed(1)}-${(2 * wmax).toFixed(1)} m`);
 }
 {
   const br = d.bridgesS || [];
-  check('bridges: none on the lap (the culvert on Bergstrasse is no bridge)', br.length === 0, br.map(([a, b]) => `${a.toFixed(0)}-${b.toFixed(0)} m`).join(', ') || 'none');
+  const wa = dOf('Walchebrücke'), qb = dOf('Quaibrücke');
+  check('bridges: two on the lap, over the Limmat (Walchebrücke, ~45 m) and the Quaibrücke (~120 m); the culvert on Bergstrasse no bridge',
+    br.length === 2 && br[0][0] > wa - 100 && br[0][1] < wa + 150 && br[0][1] - br[0][0] > 35 && br[0][1] - br[0][0] < 60
+      && br[1][0] > qb - 100 && br[1][1] < qb + 200 && br[1][1] - br[1][0] > 100 && br[1][1] - br[1][0] < 140,
+    br.map(([a, b]) => `${a.toFixed(0)}-${b.toFixed(0)} m`).join(', ') || 'none');
   let kmax = 0; for (let i = 0; i < N; i++) kmax = Math.max(kmax, Math.abs(T.k[i]));
   check('bends: the tightest radius at least ~12 m (the street corners rounded for the race)', 1 / kmax > 11.5, `${(1 / kmax).toFixed(1)} m`);
 }
@@ -66,7 +73,7 @@ check('track: the centre line does not cross itself', crossings === 0, `${crossi
     r.start();
     const n0 = r.cars.length;
     let k = 0, t = 0, nan = false, resc = 0;
-    for (; t < 900 && !r.cars.every(c => c.finished); t += DT) {
+    for (; t < 1500 && !r.cars.every(c => c.finished); t += DT) {
       Math.random = seeded(5000 + (++k)); C.aiControl(r.player, r, DT); r.step(DT);
       for (const c of r.cars) if (!c.finished && (c.stuckT > 3 || c.wrongT > 3)) { r.rescue(c); resc++; }
       if (k % 600 === 0 && !r.cars.every(c => [c.x, c.z, c.y || 0, c.speed, c.dist].every(Number.isFinite))) { nan = true; break; }
