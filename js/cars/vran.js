@@ -170,7 +170,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             fc(a, colB || col, [0, -1, 0]);
             for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; fc([a[i], a[j], b[j], b[i]], col, [(a[i][0] + a[j][0]) / 2 - (x0 + x1) / 2, 0, (a[i][2] + a[j][2]) / 2 - zc]); } };
           const memb = (x, w, z, y0, y1, col) => { pan(x - w, y0, x + w, y0, -z, z, col); for (const s of [-1, 1]) fc([[x + s * w, y0, -z], [x + s * w, y0, z], [x + s * w, y1, z], [x + s * w, y1, -z]], col, [s, 0, 0]); };   // (a cross member from rail to rail)
-          const pipe = (r, ...q) => { for (let i = 1; i < q.length; i++) K.bar(q[i - 1], q[i], r, EXH, { n: hi ? 6 : 4 }); }, thin = (a, b, r, col) => K.bar(a, b, r, col, { n: 3 }), rod = (a, b, r, col) => K.bar(a, b, r, col, { n: hi ? 5 : 3 });
+          const pipe = (r, ...q) => { for (let i = 1; i < q.length; i++) K.bar(q[i - 1], q[i], r, EXH, { n: hi ? 5 : 4 }); }, thin = (a, b, r, col) => K.bar(a, b, r, col, { n: 3 }), rod = (a, b, r, col) => K.bar(a, b, r, col, { n: hi ? 4 : 3 });
           const bolt = (x, y, z, r) => pan(x - r, y, x + r, y, z - r, z + r, EXH2);                                         // (a bolt's head on a plate)
           K.part('body', () => {
             // the pans: the cabin's and the load bay's, between the rear wheels, the tail's; between the front wheels, the nose's
@@ -185,7 +185,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             pan(1.74, 0.59, 2.0, 0.59, -0.38, 0.38, ALU2); pan(2.0, 0.59, 2.2, 0.66, -0.38, 0.38, ALU2); pan(1.7, 0.625, 1.74, 0.59, -0.38, 0.38, ALU2);
             tub(1.24, 1.68, 0.08, 0.12, 0.562, EY, 0.02, STL); tub(0.24, 0.8, 0, 0.1, 0.572, FY, 0.03, ALU, ALU2); tub(-0.1, 0.19, -0.09, 0.17, 0.54, FY, 0.02, ALU2, ALU);
             // the axles: the front one's tube, both differentials (the front one left of the engine), the shafts
-            K.bar([XF, AY, -HZ], [XF, AY, HZ], 0.05, AXL, { n: hi ? 8 : 5 });
+            K.bar([XF, AY, -HZ], [XF, AY, HZ], 0.05, AXL, { n: hi ? 6 : 5 });
             for (const [x, z, d, s] of [[XF, -0.22, -1, 0.49], [XR, 0, 1, 0.48]]) {
               K.cyl([x + d * 0.17, s, z], [x + d * 0.03, 0.455, z], 0.045, AXL, { n: hi ? 8 : 6, r2: 0.125, capA: null, capB: null });
               K.cyl([x + d * 0.03, 0.455, z], [x - d * 0.09, 0.45, z], 0.125, AXL, { n: hi ? 8 : 6, r2: 0.09, capA: null, capB: STL }); }
@@ -195,13 +195,13 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
               rod([0.78, 0.56, sd * 0.42], [XF - 0.03, 0.41, sd * 0.48], 0.02, STL); rod([-0.82, 0.56, sd * 0.42], [XR + 0.03, 0.41, sd * 0.54], 0.022, STL);
               for (const [x, y] of [[XF, EY], [XR, FY]]) {
                 if (!hi) K.bar([x, 0.49, sd * 0.56], [x, y, sd * 0.56], 0.052, SPR, { n: 5 });
-                else { const at = (i) => { const a = i * Math.PI / 2; return [x + 0.048 * Math.cos(a), 0.5 + (y - 0.51) * i / 9, sd * 0.56 + 0.048 * Math.sin(a)]; };
-                  for (let i = 0; i < 9; i++) thin(at(i), at(i + 1), 0.009, SPR);
-                  K.bar([x, 0.49, sd * 0.56], [x, y, sd * 0.56], 0.02, RUB, { n: 3 }); K.cyl([x, 0.485, sd * 0.56], [x, 0.5, sd * 0.56], 0.066, AXL, { n: 6, capB: null }); } } }
+                else { const at = (i) => { const a = i * Math.PI / 2; return [x + 0.048 * Math.cos(a), 0.5 + (y - 0.51) * i / 6, sd * 0.56 + 0.048 * Math.sin(a)]; };
+                  for (let i = 0; i < 6; i++) thin(at(i), at(i + 1), 0.009, SPR);
+                  K.cyl([x, 0.485, sd * 0.56], [x, 0.5, sd * 0.56], 0.066, AXL, { n: 6, capB: null }); } } }
             // the exhaust: the down pipes from the engine, the left one across ahead of the gearbox, the catalyst, the oval silencer, under
             // the cross member and over the axle, its end turned down behind the bumper; its hangers
             pipe(0.027, [1.0, EY, 0.24], [0.84, 0.585, 0.25], [0.7, 0.577, 0.27]); pipe(0.025, [1.0, EY, -0.24], [0.9, 0.592, -0.16], [0.84, 0.588, 0.24]);
-            K.cyl([0.7, 0.577, 0.27], [0.42, 0.577, 0.27], 0.047, EXH2, { n: hi ? 8 : 6 });
+            K.cyl([0.7, 0.577, 0.27], [0.42, 0.577, 0.27], 0.047, EXH2, { n: 6 });
             pipe(0.027, [0.42, 0.577, 0.27], [-0.32, 0.575, 0.26]);
             { const O = [[0.04, -0.08], [0.04, 0.08], [0, 0.115], [-0.04, 0.08], [-0.04, -0.08], [0, -0.115]];
               K.skin([-0.32, -0.78].map((x) => O.map(([y, z]) => [x, 0.57 + y, 0.245 + z])), EXH2, EXH, EXH); }
@@ -231,7 +231,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
               K.cyl([1.585, 0.415, -0.02], [1.585, 0.415, 0.24], 0.02, ALU, { n: 5 }); thin([1.585, 0.415, 0.24], [1.57, 0.43, 0.46], 0.008, EXH2);
               rod([1.61, 0.55, -0.4], [1.5, 0.485, 0.5], 0.014, STL); rod([-1.69, 0.55, 0.42], [-1.69, 0.485, -0.46], 0.014, STL); thin([-1.69, 0.485, -0.46], [XR, 0.47, -0.46], 0.018, AXL);
               // the shafts' joints; the differentials' covers bolted on, their drain plugs, the sump's and the cases'
-              for (const [a, b, r] of [[[0.2, 0.572, -0.22], [0.27, 0.567, -0.22], 0.038], [[XF - 0.23, 0.495, -0.22], [XF - 0.165, 0.49, -0.22], 0.04], [[-0.1, 0.568, 0], [-0.17, 0.563, 0], 0.04], [[XR + 0.23, 0.485, 0], [XR + 0.165, 0.48, 0], 0.042]]) K.cyl(a, b, r, ALU2, { n: 5 });
+              for (const [a, b, r] of [[[XF - 0.23, 0.495, -0.22], [XF - 0.165, 0.49, -0.22], 0.04], [[XR + 0.23, 0.485, 0], [XR + 0.165, 0.48, 0], 0.042]]) K.cyl(a, b, r, ALU2, { n: 5 });
               for (const [x, z, d] of [[XF + 0.09, -0.22, 1], [XR - 0.09, 0, -1]]) for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, y = 0.45 + 0.074 * Math.sin(a), zz = z + 0.074 * Math.cos(a); const q = x + d * 0.002, e = 0.008; fc([[q, y - e, zz - e], [q, y + e, zz - e], [q, y + e, zz + e], [q, y - e, zz + e]], ALU, [d, 0, 0]); }
               for (const [x, y, z] of [[1.46, 0.562, 0.08], [0.5, 0.572, 0], [0.165, 0.54, -0.2]]) bolt(x, y - 0.002, z, 0.014);
               for (const [x, z] of [[1.3, -0.02], [1.3, 0.18], [1.62, -0.02], [1.62, 0.18]]) bolt(x, 0.56, z, 0.009);
@@ -239,13 +239,13 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
               for (const z of [-0.24, 0, 0.24]) { pan(1.77, 0.588, 1.98, 0.588, z - 0.016, z + 0.016, ALU); pan(2.03, 0.599, 2.085, 0.618, z - 0.06, z + 0.06, [0.03, 0.03, 0.033]); }
               for (const sd of [-1, 1]) for (const x of [1.78, 1.96]) bolt(x, 0.588, sd * 0.35, 0.012);
               for (const sd of [-1, 1]) for (const x of [-0.04, 0.14]) bolt(x, 0.5255, sd * 0.35, 0.012);
-              // the tank's straps, its fuel line forward, the filler's pipe out to the left; the silencer's straps, the exhaust's flanges
+              // the tank's straps, its fuel line forward, the filler's pipe out to the left; the silencer's straps, the exhaust's flange
               for (const x of [-0.72, -0.4]) tub(x - 0.014, x + 0.014, -0.215, 0.132, 0.529, FY, 0.015, STL);
               thin([-0.26, 0.61, -0.32], [1.15, 0.61, -0.34], 0.006, RUB); K.bar([-0.84, 0.59, -0.33], [-1.02, 0.612, -0.66], 0.022, TNK, { n: 5 });
               for (const x of [-0.42, -0.68]) { pan(x - 0.012, 0.528, x + 0.012, 0.528, 0.162, 0.328, STL); }
-              for (const x of [0.71, -0.3]) K.cyl([x, 0.577, 0.27], [x + 0.014, 0.577, 0.27], 0.042, STL, { n: 6 });
+              K.cyl([0.71, 0.577, 0.27], [0.724, 0.577, 0.27], 0.042, STL, { n: 6 });
               pan(-0.8, 0.6195, 0.75, 0.6195, 0.13, 0.375, ALU2);                                                            // the heat shield over the pipe
-              for (const z of [-0.7, 0.7]) for (const [a, b] of [[-0.85, -0.3], [-0.1, 0.62]]) tub(a, b, z, 0.012, 0.614, FY, 0.01, PAN2);   // the floor's pressed ribs
+              for (const z of [-0.7, 0.7]) for (const [a, b] of [[-0.85, -0.3], [-0.1, 0.62]]) pan(a, 0.6195, b, 0.6195, z - 0.02, z + 0.02, PAN2);   // the floor's pressed ribs
             }
           }, { sub: 'dno', noCrush: true }); }
         // ---- inside (the inner block: seen once a part is off or hangs): the cabin (the carpet and the tunnel, the bulkhead behind the
