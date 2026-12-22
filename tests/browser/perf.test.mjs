@@ -81,9 +81,9 @@ async function newMap() {
 // screen the live puffs of smoke and dust cover, in screens (Render.fxStats().fill: the see-through sprites over each other are what the
 // phone's graphics chip pays for). As 'gneca-<id>' in perf.json: the busiest moment within +10 % +5 draw calls, +10 % +20k vertices, the
 // budget of CLAUDE.md on a real track, and the cover within +25 % +2 screens of its reference.
-//   PERF_ONLY=gneca node tests/browser/perf.test.mjs [--update]   only these
+//   PERF_ONLY=gneca node tests/browser/perf.test.mjs [--update]   only these (PERF_ONLY=gneca-spa: only that track's)
 const GNECA = ['nring', 'spa', 'killar'], GNECA_T = [6, 12, 20, 30];
-async function gneca() {
+async function gneca(ids) {
   const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', detail: 'low', shadows: 1, camera: 'chase', zoom: 1.2, rivals: 100, ...SHAKE }, { width: 844, height: 390 }, { seed: 12345 });
   await page.evaluate(() => {
     window.__gl = { calls: 0, verts: 0 };
@@ -91,11 +91,16 @@ async function gneca() {
     const P = Object.getPrototypeOf(gl), wrap = (name, count) => { const f = P[name]; if (!f) return; P[name] = function (...a) { window.__gl.calls++; window.__gl.verts += count(a); return f.apply(this, a); }; };
     wrap('drawElements', a => a[1]); wrap('drawArrays', a => a[2]); wrap('drawElementsInstanced', a => a[1] * a[4]); wrap('drawArraysInstanced', a => a[2] * a[3]);
   });
-  for (const id of GNECA) {
+  for (const id of ids) {
     await startTrack(page, id);
     const r = await page.evaluate(async (T) => {
       if (Render.world.landmarkLoad) await Render.world.landmarkLoad;
       const g = window.__game; let seed = 12345; Math.random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+      // the rubber and the marbles on the road (js/render.js) are meshes built the first time they show, each named by three.js with
+      // draws of Math.random, which the race shares. The real frames after the menu had them built already or not, by the machine's speed,
+      // and the race went one of several ways (Spa: 212 or 243 draw calls). Marked as another line's, they are always built again in the
+      // measured race, as when perf.json was recorded (docs/nestabilni-testi.md, 16)
+      for (const n of ['marbles', 'rubberline']) { const o = Render.scene.getObjectByName(n); if (o) o.userData.gl = NaN; }
       g.onAction('restart'); g.pause();
       const P = g.race.player, s = []; let t = 0, ms = 0, nf = 0;
       for (const at of T) {
@@ -277,7 +282,8 @@ try {
   }
   T.check('no page errors', !errors.length, errors.slice(0, 5).join(' | '));
   await ctx.close();   // (the tracks' game closed first: still running beside the new map's, it slowed that one's loading past page.goto's limit)
-  if (!only || only.includes('gneca')) await gneca();
+  const polja = GNECA.filter(id => !only || only.includes('gneca') || only.includes('gneca-' + id));
+  if (polja.length) await gneca(polja);
   if (!only || only.includes('newmap')) await newMap();
   if (ids.includes('spa') && (!only || only.includes('spa101'))) await crowd();
 } finally {
