@@ -35,7 +35,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       barva: {}, luc_pod_avtom: {}, gume: {}, celjusti: { r: [0.035, 0.07], a: [70, 125] }, dim_gum: { w: 0.2 },
     },
     // the look: no loft (a kart is tubes and plastic): every piece drawn in an explicit part (KIT API v1, render.js): the frame, the floor
-    // tray, the seat, the steering, the engine with its exhaust and the driver in 'body'; the front fairing with its front panel ('nose'), the
+    // tray, the seat, the steering, the engine with its exhaust and the driver in 'body' (its underbody for the garage's view from below in the inner block); the front fairing with its front panel ('nose'), the
     // side pods ('podL' / 'podR'), the plastic rear bumper on its tubes ('bumperR'). Look units = metres (body.len / wid: the vehicle's)
     look: {
       body: { len: 1.85, wid: 1.35, roofY: 1.0, wz: 0.1,
@@ -45,7 +45,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         crush: { x0: 0, x1: 0, z: 0 } },                                                // (no roof to crush: the driver stays as he is)
       wheels: { style: 'kart', w: 0.13, wR: 0.2, rimK: 0.5, rim: [0.8, 0.68, 0.3], gap: 0.03, arch: false },
       regions: 'none',
-      hi: true,                                                                         // (Visoki: the engine's small details, in the inner block; the shell as Normalni's)
+      hi: true,                                                                         // (Visoki: the engine's and the underbody's small details, in the inner block; the shell as Normalni's)
+      budget: { inner: 1150 }, budgetHi: { inner: 1600 },                               // (the engine and the underbody in detail, both in the inner block: 1056, Visoki 1508; with the garage's parts 1104, 1556)
       build(K) {
         const P = K.paint, S = K.strp, B = K.black, FR = [0.6, 0.62, 0.66], DK = [0.14, 0.14, 0.15], AL = [0.7, 0.71, 0.74], SEAT = [0.11, 0.11, 0.11];
         const Y = 0.056, R = 0.016;                                                       // the frame tubes' centre height and radius
@@ -173,6 +174,62 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             K.box(-0.02, 0.072, -0.32, 0.07, 0.035, 0.045, 0, CASE, [0.24, 0.24, 0.27]);     // the ignition box behind the battery, its loom behind the seat to the coil
             line([[-0.055, 0.09, -0.32], [-0.38, 0.09, -0.275], [-0.62, 0.165, -0.25], [-0.62, 0.165, 0.22], [-0.45, 0.24, 0.27], [-0.36, 0.24, 0.34], [-0.335, 0.16, 0.35]], 0.004, WIRE);
             for (const y of [0.19, 0.255, 0.32]) { K.rect(-0.08, y, -0.439, 0.29, 0.006, [0.3, 0.31, 0.33], { dir: '-z' }); K.rect(-0.08, y, -0.381, 0.29, 0.006, [0.3, 0.31, 0.33], { dir: 'z' }); }   // the core's fins
+          }
+        }));
+        // ---- the underbody (the garage's view from below; the inner block again, the shell above triangle for triangle as it was): a kart
+        // has no floor pan, springs, anti-roll bars or differential: what is under it is the floor tray's underside on its tabs, the nylon
+        // sliders under the rails, the steering's linkage (the column's foot bracket, its plate, the two tie rods to the stub axles' arms),
+        // the brake (the rod from the left pedal to the master cylinder beside the seat, its reservoir, the line to the rear caliper), the
+        // seat's posts and stays, the live axle's two bearing cassettes with the disc's and the sprocket's carriers, the exhaust's cradle
+        // with its two springs and the silencer's hanger on its rubber. Visoki (K.hi): the bolts' heads and washers, the rod ends, the
+        // axle's locking collars, the master cylinder's bracket ----
+        K.inner(() => K.part('body', () => {
+          const ST = [0.5, 0.51, 0.54], NY = [0.13, 0.13, 0.14], TRAY = [0.23, 0.23, 0.25], RIB = [0.3, 0.3, 0.33], WHT = [0.88, 0.88, 0.84], LINE = [0.42, 0.43, 0.46];
+          const head = (x, y, z, r, col) => K.face([0, 1, 2, 3, 4, 5].map(i => [x + r * Math.cos(i * Math.PI / 3), y, z + r * Math.sin(i * Math.PI / 3)]), col || ST);   // a bolt's head, a washer: a hexagon facing down
+          // the floor tray's underside, its two pressed ribs, the tabs it is bolted to (four on the rails, two on the front cross tube), the pedals' pivot bolts
+          K.rect(0.27, 0.047, 0, 0.78, 0.48, TRAY, { dir: '-y' });
+          for (const s of [-1, 1]) {
+            K.rect(0.27, 0.0455, s * 0.11, 0.66, 0.035, RIB, { dir: '-y' });
+            for (const x of [0.12, -0.08]) { K.rect(x, 0.044, s * 0.262, 0.04, 0.07, FR, { dir: '-y' }); head(x, 0.042, s * 0.252, 0.008); }
+            K.rect(0.68, 0.044, s * 0.12, 0.07, 0.04, FR, { dir: '-y' }); head(0.672, 0.042, s * 0.12, 0.008);
+            head(0.585, 0.045, s * 0.09, 0.007);
+            K.box(0.04, 0.028, s * 0.3, 0.2, 0.012, 0.036, 0, NY);                          // the slider under the rail (nylon: it takes the kerbs)
+            // the steering: the stub axle's arm, the tie rod to the column's plate
+            bar([0.53, 0.09, s * 0.431], [0.47, 0.09, s * 0.39], 0.008, ST);
+            K.bar([0.462, 0.09, s * 0.028], [0.47, 0.09, s * 0.39], 0.006, AL, { n: 4 });
+            // the seat: its post on the rail, its stay from the axle's bearing to its back
+            bar([-0.13, Y, s * 0.3], [-0.15, 0.14, s * 0.222], 0.008);
+            bar([-0.52, 0.16, s * 0.385], [-0.5, 0.4, s * 0.21], 0.007, AL);
+            K.cyl([-0.52, 0.14, s * 0.385], [-0.52, 0.14, s * 0.415], 0.04, AL, { n: 6 });   // the axle's bearing cassette
+          }
+          K.box(0.462, 0.05, 0, 0.03, 0.026, 0.05, 0, FR);                                 // the column's foot bracket on the tray, the plate the tie rods hang on
+          K.box(0.462, 0.076, 0, 0.03, 0.008, 0.07, 0, ST);
+          // the brake: the rod under the left boot back to the master cylinder (between the seat and the left rail), its reservoir, the line to the caliper
+          bar([0.585, 0.064, -0.13], [-0.14, 0.085, -0.25], 0.004, ST);
+          K.cyl([-0.14, 0.085, -0.25], [-0.22, 0.085, -0.25], 0.014, AL, { n: 5 });
+          K.box(-0.2, 0.099, -0.25, 0.03, 0.035, 0.03, 0, WHT);
+          K.sweep([[1, 0], [-0.5, 0.866], [-0.5, -0.866]], [[-0.22, 0.085, -0.25], [-0.34, 0.07, -0.265], [-0.47, 0.075, -0.255], [-0.52, 0.2, -0.232]], LINE, { scale: () => 0.005 });
+          // the axle: the disc's carrier, the sprocket's carrier (both inside of their plates)
+          K.cyl([-0.52, 0.14, -0.2], [-0.52, 0.14, -0.17], 0.032, ST, { n: 6, capA: null });
+          K.cyl([-0.52, 0.14, 0.27], [-0.52, 0.14, 0.3], 0.034, ST, { n: 6, capB: null });
+          // the exhaust: the cradle under the chamber on its post from the right rail, the two springs over it; the silencer's hanger and its rubber
+          bar([-0.46, Y, 0.36], [-0.47, 0.19, 0.44], 0.008);
+          K.box(-0.47, 0.19, 0.44, 0.05, 0.008, 0.07, 0, ST);
+          bar([-0.47, 0.196, 0.4], [-0.47, 0.29, 0.415], 0.003, ST); bar([-0.47, 0.196, 0.48], [-0.47, 0.29, 0.465], 0.003, ST);
+          bar([-0.63, Y, 0.3], [-0.66, 0.232, 0.4], 0.007);
+          K.box(-0.66, 0.225, 0.405, 0.03, 0.02, 0.03, 0, B);
+          if (K.hi) {
+            for (const s of [-1, 1]) {
+              head(0.53, 0.037, s * 0.42, 0.012);                                           // the kingpin's bolt
+              for (const p of [[0.47, 0.39], [0.462, 0.028]]) bar([p[0], 0.081, s * p[1]], [p[0], 0.099, s * p[1]], 0.009, ST);   // the tie rod's two ends
+              for (const x of [-0.03, 0.11]) head(x, 0.0265, s * 0.3, 0.007);               // the slider's bolts
+              for (const x of [-0.2, -0.33]) head(x, 0.008, s * 0.12, 0.014, AL);           // the seat's bolts: their wide washers under it
+              head(0.36, 0.045, s * 0.07, 0.007);                                           // the tank's strap
+              K.cyl([-0.52, 0.14, s * 0.355], [-0.52, 0.14, s * 0.375], 0.028, ST, { n: 6 });   // the axle's locking collar beside the bearing
+              for (const x of [-0.28, -0.14]) head(x, 0.0185, 0.3 + s * 0.02, 0.005);       // the engine mount's clamps: their bolts
+            }
+            head(0.462, 0.045, 0, 0.008);                                                   // the column's bracket through the tray
+            K.box(-0.18, 0.06, -0.268, 0.06, 0.011, 0.03, 0, FR);                           // the master cylinder's bracket on the left rail
           }
         }));
         // ---- the driver in the seat, leaning back with it: helmet, suit, gloves on the wheel, boots on the pedals ----

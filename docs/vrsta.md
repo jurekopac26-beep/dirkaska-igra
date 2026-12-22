@@ -75,6 +75,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Kotor, Črna gora: dan dirke (Pregled 16.25, #1627) | biketraveler | `dodelava/kotor-dan-dirke` | #1713 | v delu 9. 12. |
 | Izoard, Francija: dodelava z dnem dirke (`js/world-izoard-dan.js`) | partyslo | `dodelava/izoard` | #1248 | v delu 18. 12.: spojen `main`, proračun telefona. Živa pot je #1248 (#1323 ima starejši Izoard). |
 | MRAVLJA: motorni prostor na ravni KOLIBRIJA (odločitev uporabnika 22. 12.) | jure.kopac26 | `masina/mravlja` | #1945 | osnutek 22. 12.: lupina enaka (1390), notranji blok 718, Visoki 1018; naravnost iz `main` |
+| MRAVLJA: podvozje za pogled od spodaj v garaži (odločitev uporabnika 22. 12.) | jure.kopac26 | `podvozje/mravlja` | #PR | osnutek 22. 12.: lupina enaka (1390), notranji blok 1056, Visoki 1508; po #1945 |
 
 ## Različica 1.0 (odločitev uporabnika 7. 11. 2026)
 - Nova mapa, misije in vse zraven: **različica 2.0**, pred izidom gumb NEUPORABNO (9. 11.).
