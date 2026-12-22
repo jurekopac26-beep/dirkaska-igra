@@ -13,6 +13,8 @@
 // slow). Zero page errors allowed.
 //   node tests/browser/garage.test.mjs
 import { serve, launch, checker } from './lib.mjs';
+import avtiLib from '../lib/avti.js';
+const AVTI = avtiLib.avti();   // (AVTI: the parts over every car only on the changed ones)
 
 const T = checker('garage');
 const srv = await serve();
@@ -202,10 +204,10 @@ try {
   }
   // (the chamber down round every car of the fleet (the longest: the KAMEN lorry, the PREDSEDNIK; the widest): its glass clear of each)
   {
-    const clr = await page.evaluate(() => { const D = Garage3D._dbg, out = [];
-      for (const M of Core.MODELS) { Garage3D.show(Object.assign({}, Garage3D.cur.spec, { M })); __garage.advance(0.1); D.setChamber(1); __garage.advance(0.1); out.push([M.id, D.chamberClear(true)]); D.setChamber(0); __garage.advance(0.1); }
-      return out.sort((a, b) => a[1] - b[1]); });
-    T.check(`the chamber down round every car of the fleet (${clr.length}): its glass clear of each (the closest ${clr[0][0]}, ${clr[0][1]} m)`, clr.length > 20 && clr[0][1] >= 0.05, JSON.stringify(clr.slice(0, 5)));
+    const clr = await page.evaluate((avti) => { const D = Garage3D._dbg, out = [];
+      for (const M of Core.MODELS.filter(m => !avti.length || avti.includes(m.id))) { Garage3D.show(Object.assign({}, Garage3D.cur.spec, { M })); __garage.advance(0.1); D.setChamber(1); __garage.advance(0.1); out.push([M.id, D.chamberClear(true)]); D.setChamber(0); __garage.advance(0.1); }
+      return out.sort((a, b) => a[1] - b[1]); }, AVTI);
+    T.check(`the chamber down round every car of the fleet (${clr.length}): its glass clear of each (the closest ${clr[0][0]}, ${clr[0][1]} m)`, (AVTI.length ? clr.length === AVTI.length : clr.length > 20) && clr[0][1] >= 0.05, JSON.stringify(clr.slice(0, 5)));
   }
   await page.evaluate(() => { const S = __garage.S; Garage3D.show(Object.assign({}, Garage3D.cur.spec, { M: Core.MODELS.find(m => m.id === S.car), cond: S.cars[S.car].cond })); __garage.advance(0.5); });
 
@@ -617,10 +619,10 @@ try {
 
   // 7. every car of the game on the turntable, all its upgrades at the top level: built, the parts measured onto it
   {
-    const r = await page.evaluate(() => __garage.ORDER.map(id => Core.MODELS.find(m => m.id === id)).map(M => { Garage3D.show({ M, color: 0xd81f2a, stripe: true, upg: { motor: 3, gume: 3, zavore: 3, aero: 3 }, cond: { clean: 1, body: 1, engine: 1 } }); __garage.advance(0.1);
-      const i = Garage3D.info; return { id: M.id, ok: i.car === M.id && i.parts.gume >= 4 && i.parts.aero >= 2 && (M.ev || i.parts.motor >= 4) }; }));
+    const r = await page.evaluate((avti) => __garage.ORDER.filter(id => !avti.length || avti.includes(id)).map(id => Core.MODELS.find(m => m.id === id)).map(M => { Garage3D.show({ M, color: 0xd81f2a, stripe: true, upg: { motor: 3, gume: 3, zavore: 3, aero: 3 }, cond: { clean: 1, body: 1, engine: 1 } }); __garage.advance(0.1);
+      const i = Garage3D.info; return { id: M.id, ok: i.car === M.id && i.parts.gume >= 4 && i.parts.aero >= 2 && (M.ev || i.parts.motor >= 4) }; }), AVTI);
     const bad = r.filter(x => !x.ok);
-    T.check(`all ${r.length} cars with every part at level 3`, !bad.length, JSON.stringify(bad));
+    T.check(`all ${r.length} cars with every part at level 3`, r.length > 0 && !bad.length, JSON.stringify(bad));
     // the lift's pads planned on each of them (its parts too: the skirts, the light strips), the electric car up on it: its light's pool
     // and its shadow stay on the floor
     // (each pad: clear of its axle's tyres (15 cm), within its arm's reach, its top on the underside over it: the body's lowest over the
@@ -628,7 +630,7 @@ try {
     // height the side covers the rubber, rays from the side); 3 cm either way; a low racer under its floor: up to 5 cm into it, or as
     // low as the lift goes (the carriage at its lowest, the screw in); a car the lift was not made for (a lorry, a monster truck, a narrow
     // racer: its pads out of the arms' reach) lifted where the arms reach, its pads on what is over them)
-    const pl = await page.evaluate(() => __garage.ORDER.map(id => Core.MODELS.find(m => m.id === id)).map(M => { Garage3D.show({ M, color: 0xd81f2a, stripe: true, upg: { motor: 3, gume: 3, zavore: 3, aero: 3 }, cond: { clean: 1, body: 1, engine: 1 } });
+    const pl = await page.evaluate((avti) => __garage.ORDER.filter(id => !avti.length || avti.includes(id)).map(id => Core.MODELS.find(m => m.id === id)).map(M => { Garage3D.show({ M, color: 0xd81f2a, stripe: true, upg: { motor: 3, gume: 3, zavore: 3, aero: 3 }, cond: { clean: 1, body: 1, engine: 1 } });
       const D = Garage3D._dbg, cv = Garage3D.cur, p = D.liftPlan(cv), A = D.LIFT.arms, ms = [...cv.probe.meshes], rc = new THREE.Raycaster(), V = THREE.Vector3, bad = [];
       for (const k of ['aero', 'motor']) { const g = cv.parts[k]; if (g) g.traverse(o => { if (o.isMesh && o.visible && o !== g.userData.pool) ms.push(o); }); }
       if (p.pads.length !== 4 || !p.pads.every(q => q.every(Number.isFinite))) return { id: M.id, bad: ['pads ' + JSON.stringify(p.pads)] };
@@ -644,7 +646,7 @@ try {
         const g = top - u, low = cv.kit.bottom < 0.12 || u < 0.12, least = p.cc <= D.PAD.cmin + 1e-4 && p.post[i] <= D.PAD.min + 1e-4;
         if (g < -0.03 || (g > (low ? 0.05 : 0.03) && !(low && least))) bad.push(i + ': pad top ' + top.toFixed(3) + ' underside ' + u.toFixed(3)); });
       ms.forEach((m, i) => { m.material.side = sides[i]; });
-      return { id: M.id, bad }; })).then(a => a.filter(x => x.bad.length));
+      return { id: M.id, bad }; }), AVTI).then(a => a.filter(x => x.bad.length));
     const ev = await page.evaluate(() => { const M = Core.MODELS.find(m => m.id === 'ev'); Garage3D.show({ M, color: 0xd81f2a, stripe: true, upg: { motor: 3, gume: 3, zavore: 3, aero: 3 }, cond: { clean: 1, body: 1, engine: 1 } });
       Garage3D._dbg.raise(0.55); __garage.advance(0.1); const cv = Garage3D.cur, w = new THREE.Vector3(), b = new THREE.Vector3(); cv.parts.motor.userData.pool.getWorldPosition(w); cv.v.blob.getWorldPosition(b);
       const o = { lift: Garage3D.info.lift, pool: +w.y.toFixed(3), blob: +b.y.toFixed(3) }; Garage3D.show(cv.spec); __garage.advance(0.1); return o; });
@@ -691,7 +693,7 @@ try {
         out.ways[id] = { inWay: sum(w1), prevOut: sum(w0), z: +Garage3D.cur.root.position.z.toFixed(3), car: Garage3D.cur.M.id };
       }
       return out;
-    }, ['goljat', 'kamen', 'titan', 'pico', 'rally']);
+    }, AVTI.length ? [...AVTI.filter(id => id !== 'pico' && id !== 'rally'), 'pico', 'rally'] : ['goljat', 'kamen', 'titan', 'pico', 'rally']);
     const W = R.ways, ok = !Object.keys(R.hits).length && Object.values(W).every(q => q.z === 0 && (!q.inWay || !q.inWay.fade) && (!q.prevOut || !q.prevOut.fade));
     T.check(`the wide vehicles' way in and out (${R.frames} frames): no car through the regal; nothing steps aside; every car on the table's middle after`,
       ok, JSON.stringify(R));

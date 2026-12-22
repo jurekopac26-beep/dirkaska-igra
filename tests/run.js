@@ -103,7 +103,11 @@ let nProg = 0;   // (--kratek: how many tracks)
 // machine: races.test.js took 16 min there (it grows with every track: Bâlea alone 8 s), golden 10 min, deli 8 min, more on a slower one
 const NODE_SECS = { 'races.test.js': 1381, 'golden.test.js': 843, 'deli.test.js': 700, 'police.test.js': 224, 'browser/fleet.test.mjs': 1500, 'browser/cars-ui.test.mjs': 186 };
 let perfProg = 0;   // (the quick round's phone budget: how many tracks perf measures, below)
-const DEF_SECS = 60, secs = (f) => (f === 'browser/perf.test.mjs' && perfProg ? Math.round(PROGA_SECS[f][0] + perfProg * PROGA_SECS[f][1])
+// (the tests over every car, only on the changed ones (AVTI, tests/lib/avti.js): [s besides the cars, s a car] on GitHub)
+const AVTO_SECS = { 'deli.test.js': [20, 20], 'fleet.test.js': [60, 10], 'browser/garage.test.mjs': [500, 10] };
+let nAvtov = 0;
+const DEF_SECS = 60, secs = (f) => (nAvtov && AVTO_SECS[f] ? AVTO_SECS[f][0] + nAvtov * AVTO_SECS[f][1]
+  : f === 'browser/perf.test.mjs' && perfProg ? Math.round(PROGA_SECS[f][0] + perfProg * PROGA_SECS[f][1])
   : nProg && PROGA_SECS[f] ? Math.round(PROGA_SECS[f][0] + nProg * PROGA_SECS[f][1]) : SECS[f] || NODE_SECS[f] || DEF_SECS);
 // one share (k of n) of a list: the longest test first, each to the share with the least time so far (ties: the lower share), each share
 // then in the list's own order; the same list always gives the same shares
@@ -228,6 +232,7 @@ const RELATED = [
   [/^tests\/(imena|viri)\.test\.js$|^tests\/lib\/prepovedana-imena\.js$|^js\/cars\//, ['imena.test.js']],   // (the forbidden names in the game's texts, the word list tests/lib/prepovedana-imena.js; the sources of the tracks: viri.test.js)
   [/^tests\/viri\.test\.js$/, ['viri.test.js']],   // (every .md checked for a car maker's name)
   [/^tests\/run\.js$|^\.github\/workflows\//, ['shards.test.js', 'krog.test.js']],
+  [/^tests\/lib\/avti\.js$/, ['shards.test.js', 'deli.test.js', 'fleet.test.js', 'browser/garage.test.mjs']],   // (AVTI: the tests over every car only on the changed ones)
   [/^tests\/lib\/(krog|sim)\.js$/, ['krog.test.js']],   // (the sorting of a change for GitHub's tests, PROGE)
   [/^js\/missions(\.js$|\/)|^css\/missions\.css$/, ['missions.test.js', 'browser/missions.test.mjs']],   // (the special missions: the system and each mission's texts)
   [/^js\/missions\/kit\.js$/, ['m01.test.js', 'browser/m01.test.mjs', 'm49.test.js', 'browser/m49.test.mjs', 'm47.test.js', 'browser/m47.test.mjs', 'm46.test.js', 'browser/m46.test.mjs', 'm19.test.js', 'browser/m19.test.mjs', 'm35.test.js', 'browser/m35.test.mjs', 'm37.test.js', 'browser/m37.test.mjs', 'm48.test.js', 'browser/m48.test.mjs', 'm30.test.js', 'browser/m30.test.mjs', 'm33.test.js', 'browser/m33.test.mjs', 'm53.test.js', 'browser/m53.test.mjs', 'm07.test.js', 'browser/m07.test.mjs', 'm09.test.js', 'browser/m09.test.mjs', 'm43.test.js', 'browser/m43.test.mjs', 'm51.test.js', 'browser/m51.test.mjs', 'm52.test.js', 'browser/m52.test.mjs', 'm54.test.js', 'browser/m54.test.mjs', 'm06.test.js', 'browser/m06.test.mjs', 'm39.test.js', 'browser/m39.test.mjs', 'm50.test.js', 'browser/m50.test.mjs', 'm34.test.js', 'browser/m34.test.mjs', 'm55.test.js', 'browser/m55.test.mjs', 'm10.test.js', 'browser/m10.test.mjs', 'm02.test.js', 'browser/m02.test.mjs', 'm04.test.js', 'browser/m04.test.mjs', 'm08.test.js', 'browser/m08.test.mjs', 'm17.test.js', 'browser/m17.test.mjs', 'm26.test.js', 'browser/m26.test.mjs', 'm11.test.js', 'browser/m11.test.mjs', 'm23.test.js', 'browser/m23.test.mjs', 'm29.test.js', 'browser/m29.test.mjs', 'm40.test.js', 'browser/m40.test.mjs', 'm45.test.js', 'browser/m45.test.mjs']],   // (the missions' shared kit: the fire engine, the fire, the water, the aim; group 3's water, the boat, the skins; group 5's keys, towTrailer, tow, brakes, escort; group 6's ride, herd, trailer, hospital; group 7's road both ways)
@@ -384,6 +389,13 @@ if (opt.related) {
     if (ids.length) { process.env.PROGE = ids.join(','); nProg = ids.length; console.log(`${po.join(', ')}: only on ${ids.join(', ')} (${zakaj})`); }
     else console.log(`${po.join(', ')}: on every track (the change is not only tracks'); for a change of some tracks: PROGE=<id,id> npm run test:related`);
   }
+  // only cars' own files changed (js/cars/<id>.js; the user, 22. 12. 2026: a pull request of one car tests that car, not every one): the tests
+  // over every car (AVTO_SECS) only on them (AVTI, tests/lib/avti.js); every car at night. AVTI given: as given
+  const AVTI = require('./lib/avti.js'), poAvtih = list.filter(t => AVTO_SECS[t]);
+  if (poAvtih.length) {
+    const ids = AVTI.avti().length ? AVTI.avti() : AVTI.avtiIz(files, KODA_MD);
+    if (ids.length) { process.env.AVTI = ids.join(','); nAvtov = ids.length; console.log(`${poAvtih.join(', ')}: only the car${ids.length === 1 ? '' : 's'} ${ids.join(', ')} (AVTI); every car at night`); }
+  }
   // GitHub's quick round (--files, tests.yml »Hitri krog«, 15. 12. 2026, main c03aaf0 and bae430a red): the phone budget over every track takes
   // ~44 min there, its share has 45 (the quick round at most 30, CLAUDE.md), so a change of tests/golden/perf.json or of shared code was
   // cancelled every time (38626f2 on 13. 12. too). There it measures the two heaviest real tracks by perf.json (PERF_TEZKE, as
@@ -444,7 +456,7 @@ function prejsnji() {
   const tree = spawnSync('git', ['add', '-A'], o).status === 0 ? (spawnSync('git', ['write-tree'], o).stdout || '').trim() : '';
   try { fs.unlinkSync(idx); } catch (e) { /* gone */ }
   if (!/^[0-9a-f]{40,64}$/.test(tree)) return null;
-  const key = [tree, process.env.PROGE || '', process.env.GAME_ROOT || '', process.version].join(' ');
+  const key = [tree, process.env.PROGE || '', process.env.AVTI || '', process.env.GAME_ROOT || '', process.version].join(' ');
   let all = {};
   try { all = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { /* none yet */ }
   const mine = all[key] || {};
