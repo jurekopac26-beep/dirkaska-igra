@@ -120,6 +120,12 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   check('opposite carriageway: LD.nas to the left of the lap, 1 to 5 lanes, the runs apart', W.nas.length > 0 && W.nas.every((r, i) => up(r) && r.every(([, o, n]) => o < -4 && n >= 1 && n <= 5) && (!i || r[0][0] > W.nas[i - 1].slice(-1)[0][0])), `${W.nas.length} runs`);
   check('crossings: metres after the start, on the lap', W.onRoad.length > 0 && up(W.onRoad) && W.onRoad.every(([d]) => d > 0 && d < T.raceLen), `${W.onRoad.length}`);
   check('the world draws them, and no centre line on the one-way road', /LD\.pas/.test(txt) && /LD\.nas/.test(txt) && /LD\.sem/.test(txt) && !/CL\[i\]/.test(txt));
+  // (the two exports of OSM in one frame: the first osm-dec.json had the latitudes on the equatorial radius, everything up to ~13 m too far north)
+  const J = JSON.parse(fs.readFileSync(path.join(root, 'tools', 'luanda', 'luanda.json'), 'utf8')), DEC = JSON.parse(fs.readFileSync(path.join(root, 'tools', 'luanda', 'osm-dec.json'), 'utf8'));
+  check('osm-dec.json in the frame of luanda.json: its crossings and lights within 5 m of luanda.json\'s own, the blocks and lights on the lap',
+    DEC.naCesti.length === J.onRoad.length && DEC.naCesti.every(([s, k], i) => k === J.onRoad[i][1] && Math.abs(s - J.onRoad[i][0]) <= 5) &&
+    W.loc.length > 0 && W.loc.every(([a, b]) => a >= 0 && b > a && b < T.len) && W.sem.every((s) => s > 0 && s < T.len) && W.park.length === DEC.parkirisca.length,
+    `${DEC.naCesti.map(([s], i) => s - J.onRoad[i][0]).join(' ')} m; ${W.park.length} car parks`);
 }
 
 console.log(`\n${n - bad}/${n} OK`);

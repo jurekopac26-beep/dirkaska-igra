@@ -9,7 +9,7 @@ from scipy import ndimage
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
 J = json.load(open(os.path.join(HERE, 'luanda.json')))
-DEC = json.load(open(os.path.join(HERE, 'osm-dec.json')))   # (fresher OSM data, 21. 12. 2026: the crossings and lights on the lap's ways, the car parks)
+DEC = json.load(open(os.path.join(HERE, 'osm-dec.json')))   # (fresher OSM data, tools/luanda/osm-dec.py: the crossings and lights on the lap's ways, the car parks, the blocks)
 STEP = J['step']; LINE = np.array(J['line']).reshape(-1, 2); H = np.array(J['h']); L = J['length']; NP = len(LINE)
 
 def sidx(s): return max(0, min(NP - 1, int(round(s / STEP))))   # (an open road: no wrap)
@@ -225,17 +225,11 @@ def opposite():
     return out
 
 def car_parks():
-    """OSM's car parks by the road; those on its left from 2.8 km on are left out: that stretch of the seafront road has since been mapped ~11 m
-    nearer to the sea than the game's line (an older export) has it, so they would lie on the road"""
-    out = []
-    for _, xy in DEC['parkirisca']:
-        c = np.array(xy, float).reshape(-1, 2).mean(0); i = min(NP - 2, max(1, int(np.argmin(np.hypot(*(LINE - c).T))))); t = LINE[i + 1] - LINE[i - 1]
-        left = t[0] * (c[1] - LINE[i, 1]) - t[1] * (c[0] - LINE[i, 0]) < 0
-        if not (left and i * STEP > 2800): out.append([round(v, 1) for v in np.array(xy, float).ravel()])
-    return out
+    """OSM's car parks by the road (DEC['parkirisca']: outlines within 45 m of the line)"""
+    return [[round(v, 1) for v in np.array(xy, float).ravel()] for _, xy in DEC['parkirisca']]
 
-# concrete blocks between the two carriageways (OSM barrier=block, ways 530916963 and 530916950, 21. 12. 2026), metres along the road's line
-BLOCKS = [[1672, 1900], [2250, 2333]]
+# the row of concrete blocks between the two carriageways (OSM barrier=block, ways 530916963 and 530916950), metres along the road's line
+BLOCKS = DEC['bloki']
 
 def build_world():
     P = LINE; M = 800
