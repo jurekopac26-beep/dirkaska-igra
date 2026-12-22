@@ -7,7 +7,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
-| Zbirka grafika croatiadata (O-4-1): spoj z `main` (prej croatiadata) | jure.kopac26 | `zbirna/grafika-croatiadata` | #1552 | 21. 12.: spori razrešeni, popravljen prejšnji spoj 922932b, Rastro izpuščen (#1756). |
+| Zbirka grafika croatiadata (O-4-1): spoj z `main` (prej croatiadata) | jure.kopac26 | `zbirna/grafika-croatiadata` | #1552 | 22. 12.: spojen svež `main`, popravljen test `flystart` (`{run}`). Rdeč ostane golden sveta (osveži Združevanje) in »Zaščite« zaradi starih commitov (squash). |
 | CI hitreje: poteki samo za Ready PR, »Meja telefona« po oznaki, Hitri krog s toliko deli, kot jih rabi (uporabnik 22. 12.) | jure.kopac26 | `popravek/ci-hitreje` | #1918 | Ready 22. 12.: samo `.github/workflows/`, povezani testi in actionlint zeleni |
 | Rdeč `main`: nestabilna testa `perf` (`gneca-spa`, 243 klicev ob meji 238) in `denar` (obvestilo izgine po 6 s); samo testa, `docs/nestabilni-testi.md`, 16 in 17 | partyslo | `popravek/gneca-spa-nestabilen` | #1835 | popravljeno 21. 12.: Spa v 8 od 8 zagonih 204 (največ 212); meja in golden ista |
 | Popravek rdečega `main`: kit.test.js (medved), odsevnika iz `avti-realizem.js` (#1618) v četrtinah | biketraveler | `popravek-main-kit-medved` | #1795 | Ready 21. 12.: odsevnika na `bumperR`, kit in povezani zeleni |
