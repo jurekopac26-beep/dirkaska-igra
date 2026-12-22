@@ -147,9 +147,19 @@
     const base = World.ext.buriram; if (typeof base !== 'function' || !API.sstep || !API.lerp) return;
     let dry = false;   // (set for the length of a build: the shared builder asks the look for its colours without the build's options)
     World.buriramHooks = Object.assign(World.buriramHooks || {}, { dry: () => (dry ? BURIRAM_DRY : null) });
+    // (a world built over several frames: the season is told only while its builder runs, so a build in between does not see it)
+    const overFrames = function* (g, wet) {
+      for (;;) {
+        let r; dry = !wet;
+        try { r = g.next(); } finally { dry = false; }
+        if (r.done) { seasons(r.value, wet); return r.value; }
+        yield r.value;
+      }
+    };
     World.ext.buriram = function (scene, tex, opts, api) {
       const wet = wetOf(opts); let out; dry = !wet;
       try { out = base.call(this, scene, tex, opts, api); } finally { dry = false; }
+      if (API.isGen(out)) return overFrames(out, wet);
       seasons(out, wet); return out;
     };
   };
