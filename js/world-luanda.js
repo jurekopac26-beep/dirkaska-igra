@@ -224,6 +224,9 @@
       const mx = need.map((_, k) => Math.max(...need.slice(Math.max(0, k - 3), k + 4)));
       Rn.forEach((r, k) => { const w = mx.slice(Math.max(0, k - 3), k + 4); r.y = w.reduce((a, b) => a + b, 0) / w.length; exclPush(r.x, r.z, r.hw + 1.8).sc = 1; nNas++; });
     }
+    // (js/world-realizem7.js: does the line from a to b come on to the other carriageway? OSM's walls and fences are left out there)
+    out.naCesti = (ax, az, bx, bz) => { const n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az)));
+      for (let k = 0; k <= n; k++) { const x = lerp(ax, bx, k / n), z = lerp(az, bz, k / n); if (NAS.some(Rn => Rn.some(r => Math.hypot(x - r.x, z - r.z) < r.hw + 0.8))) return true; } return false; };
     const nasP = (r, u, y) => [r.x + r.nx * u, r.y + y, r.z + r.nz * u];
     const nasDraw = (gr, gl, c0) => {
       const kc = [0.74, 0.73, 0.7], kt = [0.84, 0.83, 0.79];
