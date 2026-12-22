@@ -216,6 +216,7 @@ Odločitev Mateja na tabli #382 (14. 11. 2026): »S1: prevzemi«. Veja je nareje
 - V kameri za avtom so hiše zunaj slike: OSM ima samo 7 hiš do 40 m od ceste, zgrajene so 27–37 m od nje. Vidijo se potke s prizori (npr. makadam s svetilkami pri 4300 m) in presledki v drevju, kjer gredo poti.
 
 **Livorno (`js/tracks/livorno.js`, `js/world-livorno.js`):**
+- **Od 22. 12. 2026 velja:** hiše v Livornu so po obrisih OSM iz `main` (#2051, `js/world-livorno-okolica.js`), tudi pešpoti in kolovozi; od paketa S ostanejo samo dovozne ceste (56 asfaltnih, 11 neasfaltiranih) in 25 parkirišč. Spodnje vrstice opisujejo stanje iz novembra.
 - 1113 od 1127 stavb gradi skupni graditelj (komplet Italije, slog `med`; 831 ob cesti): hiše, lope, garaže in bloki. Cerkve, gradovi, stolpi, ruševine, trgovine, javne stavbe in rastlinjaki ostanejo po starem.
 - Okolica iz OSM po pravilih S0:
   - v `yard` 34 poti do hiš, 46 asfaltnih poti (strnjeni odseki do 30 m od hiš) in 18 mestnih pločnikov, peš poti in stopnic brez oznake površine (narisani kot asfalt, `yard` vrsta 1);
