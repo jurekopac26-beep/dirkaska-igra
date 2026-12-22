@@ -87,7 +87,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     // bumper bar. The livery: the paint, a stripe band along the sides and round the back, the cab's roof and two bonnet stripes in the
     // stripe colour; the start number on the box's roof, on both doors and on the rear door
     look: {
-      budget: { inner: 1400 },   // (its cab's fittings: the dials, the wheel, the buckets, the doors' cards: the inner block over the big ones' 1200; drawn only once a door opens, a pane breaks or a part is off)
+      budget: { inner: 1400 }, budgetHi: { inner: 1400 },   // (its cab's fittings: the dials, the wheel, the buckets, the doors' cards: the inner block over the big ones' 1200; drawn only once a door opens, a pane breaks or a part is off)
       body: { len: 6.3, wid: 2.5, roofY: 3.05,
         //       x     w     yb    ybelt  wt    yt    cr    kind  tuck
         secs: [[-0.38, 1.17, 1.3, 2.2, 1.08, 2.99, 0.06, 'r', 0.06],    // the cab's rear wall (the box hides it)
