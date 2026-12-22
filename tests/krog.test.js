@@ -48,7 +48,8 @@ try {
   put('js/lang.js', "const EN = {\n  'AAA, Država': 'AAA, Country',\n  'BBB, Država': 'BBB, Country',\n};\n");
   put('js/routes.js', 'window.ROUTES = {"aaa":[[1,2]],"bbb":[[3,4]]};\n');
   put('js/menu.js', 'const FLAG_FILES = {"Država":"dr.svg"};\nfunction menu() {}\n');
-  put('tests/golden/sim.json', JSON.stringify({ 'aaa/race/cs': { digest: 'a1' }, 'bbb/race/cs': { digest: 'b1' }, 'ccc/race/cs': { digest: 'c1' } }, null, 1) + '\n');
+  put('tests/golden/proge/aaa.json', JSON.stringify({ sim: { 'aaa/race/cs': { digest: 'a1' } } }, null, 1) + '\n');
+  put('tests/golden/proge/bbb.json', JSON.stringify({ sim: { 'bbb/race/cs': { digest: 'b1' } } }, null, 1) + '\n'); put('tests/golden/proge/ccc.json', JSON.stringify({ sim: { 'ccc/race/cs': { digest: 'c1' } } }, null, 1) + '\n');
   put('tests/run.js', "const SUITES = {\n  node: ['golden.test.js', 'aaa.test.js', 'lang.test.js'],\n  browser: ['browser/smoke.test.mjs', 'browser/aaa-castle.test.mjs'],\n};\nconst SECS = { 'browser/smoke.test.mjs': 700, 'browser/aaa-castle.test.mjs': 90 };\n");
   put('tests/lib/sim.js', "// crash times\nconst CRASH_AT = { aaa: 12.5, 'bbb/x': 3 };\nmodule.exports = { CRASH_AT };\n");
   put('tests/aaa.test.js', 'aaa\n'); put('tests/browser/aaa-castle.test.mjs', 'aaa castle\n');
@@ -75,7 +76,7 @@ try {
     edit('js/tracks/aaa.js', "theme: 'gora'", "theme: 'gora', len: 2"); edit('docs/proge/aaa.md', '# AAA', '# AAA 2');
     put('assets/tracks/aaa.webp', 'a2'); put('assets/tracks/aaa-rain.webp', 'r'); put('assets/maps/corner-aaa.webm', 'v');
     edit('tests/aaa.test.js', 'aaa', 'aaa 2'); edit('tools/aaa/config.json', '{}', '{"a":1}');
-    edit('tests/golden/sim.json', '"a1"', '"a2"'); edit('js/routes.js', '"aaa":[[1,2]]', '"aaa":[[1,2],[5,6]]');
+    edit('tests/golden/proge/aaa.json', '"a1"', '"a2"'); edit('js/routes.js', '"aaa":[[1,2]]', '"aaa":[[1,2],[5,6]]');
     edit('js/lang.js', "  'BBB, Država'", "  'AAA opis': 'AAA description',   // (the description)\n  'BBB, Država'");
     edit('tests/run.js', "'browser/aaa-castle.test.mjs': 90", "'browser/aaa-castle.test.mjs': 120");
     edit('tests/lib/sim.js', 'aaa: 12.5', 'aaa: 13'); edit('tests/lib/sim.js', '// crash times', '// crash times\n// (aaa: later)');
@@ -86,7 +87,7 @@ try {
   };
   primer('a new track after all the others: its script lines, world, references, tests and their times, translations, route, flag, tools', () => {
     nova(false); edit('index.html', skr('world-kamp'), `${skr('world-kamp')}\n${skr('world-ddd')}`); put('js/world-ddd.js', 'World.ext.ddd = function () {};\n');
-    edit('tests/golden/sim.json', '"ccc/race/cs": {', '"ddd/race/cs": {\n  "digest": "d1"\n },\n "ccc/race/cs": {');
+    put('tests/golden/proge/ddd.json', JSON.stringify({ sim: { 'ddd/race/cs': { digest: 'd1' } } }, null, 1) + '\n');
     edit('tests/run.js', "'lang.test.js']", "'lang.test.js', 'ddd.test.js']"); edit('tests/run.js', "'browser/aaa-castle.test.mjs'],", "'browser/aaa-castle.test.mjs', 'browser/ddd-most.test.mjs'],");
     edit('tests/run.js', '90 };', "90, 'browser/ddd-most.test.mjs': 50 };");
     put('tests/ddd.test.js', 'ddd\n'); put('tests/browser/ddd-most.test.mjs', 'ddd\n');
@@ -101,7 +102,8 @@ try {
   primer('a test track\'s file (frozen)', () => edit('js/tracks/ttt.js', 'test: true', 'test: true, len: 1'), 'vse');
   primer('a test track\'s picture (frozen)', () => put('assets/tracks/ttt.webp', 't2'), 'vse');
   primer('a track deleted', () => { rm('js/tracks/ccc.js'); edit('index.html', skr('tracks/ccc') + '\n', ''); }, 'vse');
-  primer('a track and another track\'s reference', () => { edit('js/tracks/aaa.js', "theme: 'gora'", "theme: 'gora', len: 2"); edit('tests/golden/sim.json', '"b1"', '"b2"'); }, 'vse', ['aaa']);
+  primer('a track and another track\'s reference', () => { edit('js/tracks/aaa.js', "theme: 'gora'", "theme: 'gora', len: 2"); edit('tests/golden/proge/bbb.json', '"b1"', '"b2"'); }, 'vse', ['aaa']);
+  primer('a track\'s references alone (its own files the same)', () => edit('tests/golden/proge/aaa.json', '"a1"', '"a2"'), 'vse', []);
   primer('a track and a translation changed', () => { edit('js/tracks/aaa.js', "theme: 'gora'", "theme: 'gora', len: 2"); edit('js/lang.js', "'BBB, Country'", "'BBB, Land'"); }, 'vse', ['aaa']);
   primer('a track and a translation that is there already', () => { edit('js/tracks/aaa.js', "theme: 'gora'", "theme: 'gora', len: 2"); edit('js/lang.js', '};', "  'BBB, Država': 'BBB, Land',\n};"); }, 'vse', ['aaa']);
   primer('a track and a shared file gone', () => { edit('js/tracks/aaa.js', "theme: 'gora'", "theme: 'gora', len: 2"); rm('js/routes.js'); }, 'vse', ['aaa']);
