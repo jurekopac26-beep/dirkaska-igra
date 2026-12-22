@@ -44,13 +44,16 @@ try {
   const r1 = await Q.evaluate(async ([b64, SUM]) => {
     const sum = eval(SUM), blob = new Blob([Uint8Array.from(atob(b64), c => c.charCodeAt(0))]), { H, frames } = await Napake.rrp.beri(blob);
     const me = H.cars.find(c => c.pl) || {}, O = window.__game.race.opts;
-    return { sum: sum(frames), n: frames.length, track: H.track, ver: H.ver, mode: H.mode, wx: H.wx, w: H.w, nc: H.n, cars: H.cars.map(c => c.name), pl: H.cars.findIndex(c => c.pl), flags: H.flags, dev: H.dev, date: H.date, laps: H.laps, lap1: H.cars[0].lap,
+    return { sum: sum(frames), n: frames.length, track: H.track, ver: H.ver, mode: H.mode, wx: H.wx, w: H.w, nc: H.n, cars: H.cars.map(c => c.name), pl: H.cars.findIndex(c => c.pl), flags: H.flags, dev: H.dev, zvok: H.zvok, date: H.date, laps: H.laps, lap1: H.cars[0].lap,
       pf: me.pf || null, pfs: H.cars.filter(c => c.pf).length, ty: H.ty, wxs: H.wxs === undefined ? 'none' : H.wxs, upg: JSON.stringify(O.playerUpg || null), setup: JSON.stringify(O.playerSetup || null) };
   }, [b64, SUM]);
   T.check('read back: the same samples to the last bit (digest as __game.recSum), the header: Bathurst, the game\'s version, 22 cars as in the race, the player, the flag',
     r1.sum === r0.sum.h && r1.n === r0.sum.n && r1.track === 'bathurst' && r1.ver === r0.ver && r1.w === 7 && r1.nc === 22 && JSON.stringify(r1.cars) === JSON.stringify(r0.cars) && r1.pl === r0.pl &&
     r1.flags.length === 1 && Math.abs(r1.flags[0].t - r0.flags[0].t) < 1e-9 && /^race/.test(r1.mode) && /^suho/.test(r1.wx) && typeof r1.dev === 'string' && r1.date > 0,
     JSON.stringify({ r1: Object.assign({}, r1, { cars: r1.cars.length }), sum0: r0.sum, ver: r0.ver }));
+  // (a phone without sound: the file says how the sound of its race stood; the tests' settings have it off)
+  const ZV = /^izklopljen,(none|running|suspended),\d+Hz,ura=[\d.]+s×(\?|[\d.]+),jakost=\S+,vrh=[\d.]+\/(\?|[\d.]+),obnovljen=\d\S*,sfx=(lokalno|[0-9a-f]{8})$/;
+  T.check('the header says how the race\'s sound stood (zvok: the setting, the context, its clock, the gains, the loudest, built anew, js/sfx.js\'s stamp)', ZV.test(r1.zvok), String(r1.zvok));
   // (AI po tvoji liniji, tools/voznja.mjs: the player's car as the race built it, the tyres, a changing weather: none in the quick entry)
   T.check('the header for tools/voznja.mjs: the player\'s car (pf: its upgrades, set-up and assist as the race has them), no other car\'s; ty 1 (Bathurst\'s race with tyres); no wxs (the weather does not change)',
     r1.pf && JSON.stringify(r1.pf.upg) === r1.upg && JSON.stringify(r1.pf.setup) === r1.setup && 'deli' in r1.pf && 'fm' in r1.pf && Number.isInteger(r1.pf.as) && r1.pf.as >= 0 && r1.pfs === 1 && r1.ty === 1 && r1.wxs === 'none',
@@ -85,7 +88,7 @@ try {
   await P.waitForFunction(() => Napake.iskanje.done, null, { timeout: 60000, polling: 200 });
   const rep = await P.evaluate(() => Napake.porocilo().split('\n'));
   T.check('the tool on it: the scan done; the report\'s first line of the file (proga=bathurst, naprava of the file, posnetek=<name>), the race\'s flag in it (⚑1 … K1)',
-    /^RRA-NAPAKE v=\w+ proga=bathurst način=race/.test(rep[0]) && rep[0].includes(' posnetek=' + path.basename(file)) && rep.some(l => /^⚑1 \d\d:\d\d\.\d{3} K1 s=\d+m/.test(l)), rep.slice(0, 3).join(' | '));
+    /^RRA-NAPAKE v=\w+ proga=bathurst način=race/.test(rep[0]) && rep[0].includes(' posnetek=' + path.basename(file)) && rep[0].endsWith(' zvok=' + r1.zvok) && rep.some(l => /^⚑1 \d\d:\d\d\.\d{3} K1 s=\d+m/.test(l)), rep.slice(0, 3).join(' | '));
 
   // 5. pojdi: the replay at a time, another car followed: posed as recorded; its picture
   const o2 = await P.evaluate(async () => {
@@ -118,7 +121,7 @@ try {
   const js = fs.existsSync(path.join(tout, 'povzetek.json')) ? JSON.parse(fs.readFileSync(path.join(tout, 'povzetek.json'), 'utf8')) : null;
   const pics = fs.existsSync(tout) ? fs.readdirSync(tout).filter(f => f.endsWith('.png')) : [];
   T.check('tools/posnetek.mjs: the summary (Bathurst, 22 cars, the flag), povzetek.json with the report and the tool\'s own flags, a picture at 20 s',
-    res.code === 0 && /bathurst/.test(res.out) && js && js.glava.track === 'bathurst' && js.glava.n === 22 && js.zastavice.length === 1 && Array.isArray(js.samodejne) && /^RRA-NAPAKE/.test(js.porocilo) && pics.some(f => /^20\.0s-ti-lezece\.png$/.test(f)),
+    res.code === 0 && /bathurst/.test(res.out) && js && js.glava.track === 'bathurst' && js.glava.n === 22 && js.zastavice.length === 1 && Array.isArray(js.samodejne) && /^RRA-NAPAKE/.test(js.porocilo) && js.glava.zvok === r1.zvok && res.out.includes('zvok ' + r1.zvok) && pics.some(f => /^20\.0s-ti-lezece\.png$/.test(f)),
     JSON.stringify({ code: res.code, pics, out: res.out.split('\n').slice(0, 12) }));
   const zt = js && js.zatikanje, zv = zt ? zt.vzorci : [];
   T.check('tools/posnetek.mjs --zatikanje: the replay walked every 5 s, a frame\'s draw calls, vertices and time at each, the heaviest moments in zatikanje.txt',
