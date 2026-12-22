@@ -5494,8 +5494,9 @@ const Core = (function () {
   // it); nothing under PM_U0 (the old least knock of 3.5 m/s between two of one weight), all of it (1) PM_UT over that: two cars closing at 50 km/h a
   // third (the face stove in, the bumper, a lamp and the windscreen gone), at 70 a wreck, from 80 all of it. PM_FULL: the traffic-only vehicles' full Cars
   // at most (their state: zones, corners, lamps, glass, parts; the renderer draws the nearest few whole, the rest crushed on their shells);
-  // PM_FAR: the distance one gives its place up past (m); PM_WRECK: a vehicle without a Car this much destroyed is a wreck that stays there
-  const PM_FULL = 12, PM_FAR = 120, PM_IMP = 3.5, PM_U0 = PM_IMP / 2, PM_UT = 11, PM_WRECK = 0.75;
+  // PM_FAR: the distance one gives its place up past (m); PM_WRECK: a vehicle this much destroyed is a wreck that stays there; PM_WHEEL: a
+  // hit that hard this near a wheel's middle (m) takes the wheel off
+  const PM_FULL = 12, PM_FAR = 120, PM_IMP = 3.5, PM_U0 = PM_IMP / 2, PM_UT = 11, PM_WRECK = 0.75, PM_WHEEL = 0.9;
   const pmAmt = (imp, ms, mo) => clamp((imp * imp * 0.5 * mo / (ms + mo) - PM_U0 * PM_U0) / (PM_UT * PM_UT), 0, 1.6);
   const TF_PED = 75;   // kg: a person
   const TF_HIT_PEN = 5;   // s: the time penalty in the duel for running over someone on foot or on a bicycle
@@ -5886,7 +5887,6 @@ const Core = (function () {
       }
     }
     _dead(v) { return !!(v.rider && (v.rider.st === 'dead' || v.rider.st === 'hit')); }   // (a bicycle whose rider lies dead by it: it lies there for good)
-    // a vehicle knocked loose (st 1): out of its group; a moment without contacts when it was knocked out of a car's way (nc s)
     // a vehicle hit (imp: how fast the two close, m/s; px, pz: where; mo: the other's weight, a car's without one): its damage by the crash's
     // energy (pmAmt). Every vehicle keeps its own: v.dmg (0..1) and v.dz (front, rear, left, right, as a car's zones; the renderer crushes
     // its shell by them); one of them PM_WRECK destroyed is a wreck: knocked off its lane, it stays where it stops. A traffic-only vehicle
@@ -5912,7 +5912,10 @@ const Core = (function () {
         }
       }
       const D = v.dz || (v.dz = [0, 0, 0, 0]);
-      if (c) { applyDamage(c, amt, lx, lz); v.dmg = c.dmg; for (let k = 0; k < 4; k++) D[k] = c.dz[k];
+      if (c) { applyDamage(c, amt, lx, lz);
+        if (amt >= PM_WRECK) { const PT = partsOf(c.m);   // (one hit that alone wrecks it, at a wheel: that wheel off, however far from the corner it is, as a long van's)
+          for (const n of WHEELS) if (PT[n] && !c.lost[n] && Math.hypot(lx - PT[n].lx * c.m.len / 2, lz - PT[n].lz * c.m.wid / 2) < PM_WHEEL) detachPart(c, n, PT[n]); }
+        v.dmg = c.dmg; for (let k = 0; k < 4; k++) D[k] = c.dz[k];
         if (WHEELS.some(n => c.lost[n])) { if (v.st === 0) this._knock(v); v.wreck = 1; } }
       else { const zone = Math.abs(lx) * v.wid >= Math.abs(lz) * v.len ? (lx >= 0 ? 0 : 1) : (lz < 0 ? 2 : 3);   // (as applyDamage's zones)
         v.dmg = Math.min(1, (v.dmg || 0) + amt); D[zone] = Math.min(1, D[zone] + amt * 1.7); }
@@ -5924,6 +5927,7 @@ const Core = (function () {
       c.x = v.x; c.z = v.z; c.y = v.y; c.h = v.h; c.vx = v.vx; c.vz = v.vz; c.w = v.w;
       if (c.detach.length) { if (this.race.spawnDebris) for (const n of c.detach) this.race.spawnDebris(c, n, this.RD); c.detach.length = 0; }
     }
+    // a vehicle knocked loose (st 1): out of its group; a moment without contacts when it was knocked out of a car's way (nc s)
     _knock(v, nc) { v.st = 1; v.t = 0; v.yl = 0; v.ind = 0; v.nc = nc || 0; if (v.grp) { const m = v.grp.m, k = m.indexOf(v); if (k >= 0) m.splice(k, 1); v.grp = null; } }
     // off the far end (or a wreck left far behind): back at the other end, when it is clear there and out of sight of the race cars; a
     // group of cyclists all together once the last of them is off, in single file again

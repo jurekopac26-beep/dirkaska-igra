@@ -87,6 +87,22 @@ for (const real of [0, 1]) {
   check('the race cars\' own damage untouched', r.cars.every(c => !(c.dmg > 0)));
 }
 
+// every traffic-only model (js/promet/<id>.js: its parts' table, Core partsOf): head-on at 70 km/h closing its bumper and both head lamps
+// off and the windscreen broken; one very hard hit at a front wheel takes that wheel off, on a long van as on a small car
+{
+  const r = race(TRACK), tf = r.tf, v = tf.veh.find(o => o.pm), A = C.PROMET;
+  const hit = (M, imp, lx, lz) => {   // (one vehicle of the traffic as each model in turn, whole again; lx ahead, lz to its right, m)
+    v.car = null; tf.pmCars.length = 0; v.dmg = 0; v.dz = null; v.wreck = 0; v.st = 0; v.pm = M; v.len = M.len; v.wid = M.wid; v.mass = M.mass;
+    const ch = Math.cos(v.h), sh = Math.sin(v.h);
+    tf._dent(v, imp, v.x + ch * lx - sh * lz, v.z + sh * lx + ch * lz, 1300); return v.car; };
+  if (v && A && A.length) {
+    const face = A.filter(M => { const c = hit(M, 70 * KMH, M.len / 2, 0); return !(c && c.lost.bumperF && c.lost.headL && c.lost.headR && c.winOut[0]); });
+    check(`all ${A.length} models head-on at 70 km/h: the front bumper and both head lamps off, the windscreen broken`, !face.length, face.slice(0, 8).map(M => M.id).join(', '));
+    const whl = A.filter(M => ['wheelFL', 'wheelFR'].some(w => { const P = C.partsOf(M)[w], c = hit(M, 30, P.lx * M.len / 2, P.lz * M.wid / 2); return !(c && c.lost[w] && v.wreck === 1); }));
+    check(`all ${A.length} models hit very hard at a front wheel: that wheel off, a wreck`, !whl.length, whl.slice(0, 8).map(M => M.id).join(', '));
+  } else check('the traffic-only models', false, 'none loaded');
+}
+
 // the same seed, the same damage
 {
   const one = () => { const k = knock(isCar, 'front', 50 * KMH, 30 * KMH, 0); return JSON.stringify([k.dmg, k.v.dz, k.own]); };
