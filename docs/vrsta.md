@@ -7,7 +7,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
-| osa: motorni prostor na ravni KOLIBRIJA (odločitev 22. 12.: vsak avto svoj motor, vsak avto svoja seja); po #1911 | biketraveler | `masina/osa` | (osnutek) | osnutek 22. 12.: prečni turbo štirivaljnik z deli v notranjem bloku (1210 → 2068, meja 2100), zunanjost enaka; `deli-pregled osa` 14/14 |
+| osa: motorni prostor na ravni KOLIBRIJA (odločitev 22. 12.: vsak avto svoj motor, vsak avto svoja seja); po #1911 | biketraveler | `masina/osa` | #1964 | osnutek 22. 12.: prečni turbo štirivaljnik z deli v notranjem bloku (1210 → 2068, meja 2100), zunanjost enaka; `deli-pregled osa` 14/14 |
 | Notranjost OSE R (`osa`) na ravni KOLIBRIJA: sedeži, volan, armatura s števci, pedala, prestavna ročica, obloge, tla; samo notranji blok v `js/cars/osa.js`. Nato poškodbe v garaži (po #1868) | biketraveler | `notranjost/osa` | #1911 | 22. 12.: notranjost narejena, PR Ready; poškodbe v garaži čakajo na #1868 |
 | Popravek rdečega `main`: kit.test.js (medved), odsevnika iz `avti-realizem.js` (#1618) v četrtinah | biketraveler | `popravek-main-kit-medved` | #1795 | Ready 21. 12.: odsevnika na `bumperR`, kit in povezani zeleni |
 | Popravek `main`: zvok v dirki (telefon Android: brez zvoka na vseh progah, v garaži zvok dela; Koordinacija 20. 12.) | biketraveler | `popravek/zvok-main` | #1793 | osnutek 20. 12.: samozagon konteksta med dirko + utrditev odklepa; povezani 12/12, sound, zvok-dirka, menu-zvok zeleni |
