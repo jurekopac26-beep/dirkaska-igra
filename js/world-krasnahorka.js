@@ -180,6 +180,14 @@
       box(g, x, y, z, 0.07, 2.6, 0.07, 0, [0.62, 0.63, 0.65], null, true);
       oct(g, x, cy, z, ux, uz, -fx, -fz, 0.4, 0.05, [0.5, 0.52, 0.53]); oct(g, x, cy, z, ux, uz, fx, fz, 0.4, 0.05, wh); oct(g, x, cy, z, ux, uz, fx, fz, 0.36, 0.06, [0.76, 0.08, 0.08]);
       box(g, x + fx * 0.065, cy - 0.06, z + fz * 0.065, 0.44, 0.12, 0.01, Math.atan2(uz, ux), wh); }
+    // no vehicles (the white disc with the red rim) with its blank plate, and the blank blue square, grey on their backs
+    { const wh = [0.95, 0.95, 0.94], grey = [0.5, 0.52, 0.53];
+      const sign = ([x0, z0], put) => { const n = near(x0, z0), [x, z] = edge(n.i, -1, 1.0), hd = T.hd[n.i], fx = Math.cos(hd), fz = Math.sin(hd), ux = -fz, uz = fx, y = gH(x, z) - 0.2, g = scen.get(x, z); box(g, x, y, z, 0.07, 2.7, 0.07, 0, [0.62, 0.63, 0.65], null, true);
+        const disc = (h, r, d, col) => oct(g, x, y + h, z, ux, uz, d < 0 ? -fx : fx, d < 0 ? -fz : fz, r, Math.abs(d), col);
+        const plate = (h, w2, h2, d, col) => { const P = (u, v) => [x + ux * u + fx * d, y + h + v, z + uz * u + fz * d], s = Math.sign(d); g.quadO(P(-w2, -h2), P(w2, -h2), P(w2, h2), P(-w2, h2), col, [x - fx * s, y + h, z - fz * s]); };
+        put(disc, plate); };
+      sign(NOVEH, (disc, plate) => { disc(2.4, 0.34, 0.05, [0.78, 0.09, 0.09]); disc(2.4, 0.25, 0.06, wh); disc(2.4, 0.34, -0.05, grey); plate(1.85, 0.3, 0.14, 0.05, wh); plate(1.85, 0.3, 0.14, -0.05, grey); });
+      sign(BLUE, (disc, plate) => { plate(2.35, 0.3, 0.3, 0.05, wh); plate(2.35, 0.27, 0.27, 0.06, [0.1, 0.27, 0.62]); plate(2.35, 0.3, 0.3, -0.05, grey); }); }
     for (const [ox, oz] of BOARDS) { const [x, z, hd] = verge(ox, oz, 1.8), y = gH(x, z) - 0.2, g = scen.get(x, z), r = hd + Math.PI / 2, c = Math.cos(r), s = Math.sin(r);
       for (const t of [-0.7, 0.7]) box(g, x + c * t, y, z + s * t, 0.1, 2.0, 0.1, r, [0.42, 0.3, 0.2], null, true);
       box(g, x, y + 0.95, z, 1.6, 0.95, 0.08, r, [0.4, 0.29, 0.2], [0.36, 0.26, 0.18]); box(g, x, y + 1.95, z, 1.85, 0.12, 0.35, r, [0.36, 0.26, 0.18]); }
@@ -248,11 +256,21 @@
     ['f', 0, -1025.9, 1178, -1043.5, 1186.6, -1069, 1198.3, -1091.3, 1212.9, -1120.1, 1239.9, -1142, 1266.3, -1150.6, 1274.9, -1165.1, 1267.1],   // 1537276182
     ['f', 0, -1165.1, 1267.1, -1224.6, 1248.4, -1228.9, 1247.3, -1233.2, 1248, -1238.5, 1257.6, -1250.2, 1277.2, -1256.7, 1291.8, -1264.1, 1308.5],   // 1537314271
     ['f', 0, -1206.4, 1319.9, -1248.3, 1304.5, -1249.9, 1303.1, -1256.7, 1291.8],   // 1537314272
+    ['r', 0, -882, 963.9, -891.9, 959, -902.1, 954.3, -910.2, 954.7, -915.4, 957.9, -919.2, 964.5, -919.9, 973.9, -921.5, 992.7, -924.3, 1001.2, -940, 1036.3, -953.7, 1069.1, -961.9, 1088, -967.2, 1102.1, -966.2, 1106, -964.2, 1109.1, -956.4, 1114.5, -941, 1120.7],   // 1187075389 (through P2: closed to cars, so to look at only)
+    ['v', 0, -1237.1, 1274.2, -1183.9, 1290.6, -1176.3, 1290.4],   // 1537314273
+    ['k', 2, -1316.9, 1309.8, -1319, 1305.5, -1323.1, 1293.4, -1328.5, 1283.6, -1334.1, 1275.6, -1347.2, 1262.6, -1371.5, 1247.1],   // 1486339347 (the castle's new road, under construction in 2026: the trail cut, no paving yet)
     ['s', 0, -975, 1103.9, -976.4, 1107.1, -978, 1110.6, -981.5, 1118.7],   // 1537282645
   ];
-  const WAYC = { t: [2.5, [0.5, 0.5, 0.47]], p: [0.8, [0.48, 0.47, 0.43]], f: [1.5, [0.58, 0.58, 0.56]], s: [1.2, [0.56, 0.55, 0.51]] };
-  // the car park P2 (way 1537278790, 1152 m², for coaches; no surface in OSM: gravel assumed): its long side by the road and the far one
+  const WAYC = { t: [2.5, [0.5, 0.5, 0.47]], p: [0.8, [0.48, 0.47, 0.43]], f: [1.5, [0.58, 0.58, 0.56]], s: [1.2, [0.56, 0.55, 0.51]],
+    r: [4.4, [0.42, 0.46, 0.54]], v: [3.5, [0.42, 0.46, 0.54]], k: [5, [0.52, 0.56, 0.62]] };   // (r, v: asphalt service roads, k: a road under construction, its 5 m from OSM)
+  // the car park P2 (way 1537278790, 1152 m², for coaches; no surface in OSM: asphalt, as the road through it has): its four corners (its long side
+  // by the road and the far one) and its whole outline; the small building beside it (1547052390, only its outline is known): middle, length, width, angle
   const P2 = [[-919.2, 1002.5], [-959.6, 1096.3], [-971.6, 1097.7], [-931.9, 999.9]];
+  const P2O = [[-919.2, 1002.5], [-959.6, 1096.3], [-962.4, 1095.1], [-969, 1098.7], [-971.6, 1097.7], [-940.4, 1024.6], [-942.1, 1023.8], [-931.9, 999.9], [-927.4, 1001.8], [-922, 1001]];
+  const HUT = [-928.6, 993.05, 6.7, 4.4, 1.17];
+  // two traffic signs (OSM traffic_sign nodes 3105381468, SK:B1 with SK:E12, and 356429786, IP5; no inscriptions). Both nodes lie on the road's middle: the
+  // first stands where the way with the limits begins for the traffic coming the other way (1214398630), so on its right, our left, its back to us; the second assumed the same
+  const NOVEH = [-797.3, 786.8], BLUE = [-791.2, 826.5];
   const p2At = (t, f) => { const m = (a, b, k) => a + (b - a) * k, a = [m(P2[0][0], P2[1][0], t), m(P2[0][1], P2[1][1], t)], b = [m(P2[3][0], P2[2][0], t), m(P2[3][1], P2[2][1], t)]; return [m(a[0], b[0], f), m(a[1], b[1], f)]; };
   const inP2 = (x, z, e) => { let ok = true; for (let k = 0; k < 4; k++) { const a = P2[k], b = P2[(k + 1) % 4], dx = b[0] - a[0], dz = b[1] - a[1]; if ((dx * (z - a[1]) - dz * (x - a[0])) / Math.hypot(dx, dz) < -e) ok = false; } return ok; };
   const SURVEY = [[-115, -30.3], [-386.7, -104], [-880.9, 107.6]];   // (man_made=survey_point)
@@ -269,18 +287,24 @@
     for (let k = 0; k <= 12; k++) { const [x, z] = p2At(k / 12, 0.5), n = A.vrNear(x, z); if (n.i >= 0) A.VR.pads.push({ x, z, r: 8, b: 9, h: T.hy[n.i] - 0.25 }); excl(x, z, 9); }
     for (const W of WAYS) { const h = WAYC[W[0]][0] / 2; dense(W).forEach(([x, z]) => excl(x, z, h + 0.8)); }
     for (const [x, z] of SURVEY) excl(x, z, 1.5);
-    excl(ADIT[0], ADIT[1], 4);
+    excl(ADIT[0], ADIT[1], 4); excl(HUT[0], HUT[1], 6);
     for (const [x, z, dirs] of VIEWS) { excl(x, z, 6); for (const [dx, dz] of dirs) for (let d = 8; d <= 40; d += 6) excl(x + dx * d, z + dz * d, 3 + d * 0.12); }
   }
 
   function poti(ctx, tex) {
     const A = World.api, { box, RB } = A, T = A.T, gH = ctx.out.groundH, scen = ctx.scen, FADE = 20, U = 2.5;
     const solid = new RB(true, false), fading = new RB(true, true);
+    // the drawn ground: beside the road the verge's profile (it lies over the terrain there), else the terrain
+    const top = (x, z) => { let y = gH(x, z); const n = A.vrNear(x, z); if (n.i >= 0) { const at = (i) => T.hy[i] + ctx.out.propFloor({ i, d: n.lat }, true), f = (Math.cos(T.hd[n.i]) * (x - T.px[n.i]) + Math.sin(T.hd[n.i]) * (z - T.pz[n.i])) / T.ds, j = T.idx((n.i + (f < 0 ? -1 : 1)) * T.ds), k = Math.min(1, Math.abs(f)); y = Math.max(y, at(n.i) * (1 - k) + at(j) * k); } return y; };
+    const offRoad = (x, z) => { const n = A.vrNear(x, z); return n.i < 0 || Math.abs(n.lat) > T.wAt(n.i) + 0.15; };
     const free = (x, z, h) => { const n = A.vrNear(x, z); return (n.i < 0 || n.dd > h + 1) && !A.vrStubAt(x, z, h * 0.5) && !inP2(x, z, 0); };
     const tone = (c, x, z) => { const k = 0.94 + 0.12 * hash(Math.round(x), Math.round(z)); return [c[0] * k, c[1] * k, c[2] * k]; };
     for (const W of WAYS) {
       if (W[0] === 's') continue;
-      const [w, col] = WAYC[W[0]], h = w / 2, P = dense(W), n = P.length, ok = P.map(p => free(p[0], p[1], h)), s = [0];
+      // (paved: the asphalt service roads: up to the race's own asphalt and into P2, no soft edges)
+      const paved = W[0] === 'r' || W[0] === 'v', [w, col] = WAYC[W[0]], h = w / 2, P = dense(W), n = P.length, s = [0], gY = paved ? top : gH, up = paved ? 0.085 : 0.07;
+      const nrm = (k) => { const a0 = P[Math.max(0, k - 1)], a1 = P[Math.min(n - 1, k + 1)], dl = Math.hypot(a1[0] - a0[0], a1[1] - a0[1]) || 1; return [-(a1[1] - a0[1]) / dl, (a1[0] - a0[0]) / dl]; };
+      const ok = P.map(([x, z], k) => { if (!paved) return free(x, z, h); const [nx, nz] = nrm(k); return !inP2(x, z, -3) && !A.vrStubAt(x, z, 0) && offRoad(x, z) && offRoad(x + nx * h, z + nz * h) && offRoad(x - nx * h, z - nz * h); });
       for (let k = 1; k < n; k++) s.push(s[k - 1] + Math.hypot(P[k][0] - P[k - 1][0], P[k][1] - P[k - 1][1]));
       // cut: how far along the way from the nearest place where it is not drawn (the road, a side road, P2): its edge there is soft
       const cut = new Float64Array(n).fill(1e9); let c0 = -1e9;
@@ -289,16 +313,23 @@
       let prev = null;
       for (let k = 0; k < n; k++) {
         if (!ok[k]) { prev = null; continue; }
-        const [x, z] = P[k], a0 = P[Math.max(0, k - 1)], a1 = P[Math.min(n - 1, k + 1)], dl = Math.hypot(a1[0] - a0[0], a1[1] - a0[1]) || 1, nx = -(a1[1] - a0[1]) / dl, nz = (a1[0] - a0[0]) / dl;
-        const t = Math.min(1, W[1] & 1 ? s[k] / FADE : 1, W[1] & 2 ? (s[n - 1] - s[k]) / FADE : 1, (cut[k] - 1) / 4), al = t * t * (3 - 2 * t), c = tone(col, x, z), c4 = [c[0], c[1], c[2], al];
-        const cur = { row: [-h, h].map(f => [x + nx * f, gH(x + nx * f, z + nz * f) + 0.07, z + nz * f]), cols: [c4, c4], uvs: [[-h / U, s[k] / U], [h / U, s[k] / U]], al, rb: null, i: -1 };
-        if (prev) { const rb = prev.al < 1 || al < 1 ? fading : solid, pi = prev.rb === rb ? prev.i : rb.row(prev.row, prev.cols, prev.uvs); cur.rb = rb; cur.i = rb.row(cur.row, cur.cols, cur.uvs); rb.link(pi, cur.i, 0, 1); }
+        const [x, z] = P[k], [nx, nz] = nrm(k);
+        const t = paved ? 1 : Math.min(1, W[1] & 1 ? s[k] / FADE : 1, W[1] & 2 ? (s[n - 1] - s[k]) / FADE : 1, (cut[k] - 1) / 4), al = t * t * (3 - 2 * t), c = tone(col, x, z), c4 = [c[0], c[1], c[2], al];
+        const cur = { row: [-h, 0, h].map(f => [x + nx * f, gY(x + nx * f, z + nz * f) + up, z + nz * f]), cols: [c4, c4, c4], uvs: [-h, 0, h].map(f => [f / U, s[k] / U]), al, rb: null, i: -1 };
+        if (prev) { const rb = prev.al < 1 || al < 1 ? fading : solid, pi = prev.rb === rb ? prev.i : rb.row(prev.row, prev.cols, prev.uvs); cur.rb = rb; cur.i = rb.row(cur.row, cur.cols, cur.uvs); rb.link(pi, cur.i, 0, 2); }
         prev = cur; if (k % 3 === 0) ctx.CR.avoid(x, z, h + 0.3);
       }
     }
-    // P2: a strip of gravel, rows every ~3 m
-    { let pi = -1; const M = 34, F = [0, 0.25, 0.5, 0.75, 1];
-      for (let k = 0; k <= M; k++) { const pts = F.map(f => p2At(k / M, f)), i = solid.row(pts.map(([x, z]) => [x, gH(x, z) + 0.06, z]), pts.map(([x, z]) => tone([0.5, 0.55, 0.64], x, z)), pts.map(([x, z]) => [x / U, z / U])); if (pi >= 0) solid.link(pi, i, 0, 4); pi = i; } }
+    // P2: asphalt within its outline, a row across it every metre
+    { const [ox, oz] = P2O[0], L = Math.hypot(P2O[1][0] - ox, P2O[1][1] - oz), ux = (P2O[1][0] - ox) / L, uz = (P2O[1][1] - oz) / L, Q = P2O.map(([x, z]) => [(x - ox) * ux + (z - oz) * uz, (z - oz) * ux - (x - ox) * uz]);   // (along the long side, across it)
+      const u0 = Math.min(...Q.map(q => q[0])) + 0.05, u1 = Math.max(...Q.map(q => q[0])) - 0.05, M = Math.ceil(u1 - u0); let pi = -1;
+      for (let k = 0; k <= M; k++) { const u = u0 + (u1 - u0) * k / M; let v0 = 1e9, v1 = -1e9;
+        Q.forEach(([au, av], q) => { const [bu, bv] = Q[(q + 1) % Q.length]; if ((au > u) !== (bu > u)) { const v = av + (bv - av) * (u - au) / (bu - au); v0 = Math.min(v0, v); v1 = Math.max(v1, v); } });
+        const pts = [0, 0.25, 0.5, 0.75, 1].map(f => { const v = v0 + (v1 - v0) * f; return [ox + ux * u - uz * v, oz + uz * u + ux * v]; });
+        const i = solid.row(pts.map(([x, z]) => [x, top(x, z) + 0.06, z]), pts.map(([x, z]) => tone([0.4, 0.44, 0.52], x, z)), pts.map(([x, z]) => [x / U, z / U])); if (pi >= 0) solid.link(pi, i, 0, 4); pi = i; } }
+    // the building beside it: one low storey, plain plaster
+    { const [x, z, L, W, a] = HUT, c = Math.cos(a), s = Math.sin(a), g = scen.get(x, z); let y = 1e9; for (const u of [-L / 2, L / 2]) for (const v of [-W / 2, W / 2]) y = Math.min(y, gH(x + c * u - s * v, z + s * u + c * v));
+      box(g, x, y - 0.4, z, L, 3.1, W, a, [0.86, 0.84, 0.78], [0.86, 0.84, 0.78], true); A.gable(g, x, y + 2.7, z, L + 0.5, W + 0.6, 1.5, a, [0.45, 0.3, 0.25], [0.86, 0.84, 0.78]); ctx.CR.block(x, z, L + 1, W + 1, a); }
     const opt = { map: tex.sand, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 };
     for (const [rb, o] of [[solid, opt], [fading, { ...opt, transparent: true, depthWrite: false }]]) { if (rb.empty) continue;
       const m = new THREE.Mesh(rb.geometry(), new THREE.MeshLambertMaterial(o)); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'poti'; ctx.root.add(m); }
@@ -327,15 +358,18 @@
 
   World.ext.krasnahorka = (scene, tex, opts) => World.gore.build(scene, tex, opts, {
     seed: 1717, snow: 'none',
-    road: { line: 'none' },
-    trees: { kinds: ['broad'], forest: 0.14 },
+    // the castle's limestone in the verges and on the unpaved roads (the texture is brown: the colours only turn it pale); no snow poles: the road is
+    // closed from 1 November to 30 April and not ploughed (OSM access:conditional, snowplowing=no)
+    road: { line: 'none', shoulder: [0.66, 0.74, 0.84], gravel: [0.62, 0.7, 0.8] }, poles: null,
+    // the broadleaf wood after ESA WorldCover's tree cover, low growth in it; no crown over the road between the camera and the car (nearK)
+    trees: { kinds: ['broad'], forest: 0.34, h: [6, 13], young: 0.12, nearK: 0.45 },
     skiers: 0, nets: false, snowbanks: false,
     animals: [],
     rails: false, fans: 0.3,
     pads: () => [{ x: -512, z: 324, r: 38, b: 24, h: 32.5 }, { x: -464, z: 336, r: 12, b: 16, h: 31.5 }, { x: -456, z: 305, r: 10, b: 14, h: 31 }]
       .map(p => ({ ...p, x: p.x + DX, z: p.z + DZ, h: p.h + DY })),
     excl: [[CX + DX, CZ + DZ, 60]],
-    bldOmit: (x, z) => Math.hypot(x - DX - CX, z - DZ - CZ) < 58,   // (the castle's own and the chapel below the gate: castle() and okolica() draw them)
+    bldOmit: (x, z) => Math.hypot(x - DX - CX, z - DZ - CZ) < 58 || Math.hypot(x - HUT[0], z - HUT[1]) < 5,   // (the castle's own, the chapel below the gate and the building by P2: castle(), okolica() and poti() draw them)
     keepOut,
     tileR2: 400,   // (the coarse terrain out to the village below the castle: its houses stand 225–370 m from the road)
     extra: (ctx) => { castle(ctx); okolica(ctx); poti(ctx, tex); if (World.ext.krasnahorkaDan) World.ext.krasnahorkaDan(ctx); },   // (the race day: js/world-krasnahorka-dan.js)

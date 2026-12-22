@@ -33,7 +33,17 @@ Popravki realizma 21. 12. 2026 (biketraveler, `keepOut` in `poti` v `js/world-kr
 - **24 kolovozov, poti in pešpoti** do 70 m od ceste;
 - **razgledišči** pri cesti in pod gradom: pas pogleda brez dreves; **opuščeni rov** (kamnit portal v nasipu), **trije geodetski mejniki**.
 
-Predpostavke (OSM jih ne pove): širine poti (kolovoz 2,5 m, steza 0,8 m, pešpot 1,5 m), gramoz na P2, mere rova, videz mejnikov. Ni narisano: gradbišče (stanje ni znano) in izogibališča (odločitev uporabnika, glej spodaj). Poraba v merjenju `tools/perf-gore-slika.mjs`: 132 → 135 klicev, 304 → 309 tisoč oglišč.
+Predpostavke (OSM jih ne pove): širine poti (kolovoz 2,5 m, steza 0,8 m, pešpot 1,5 m), mere rova, videz mejnikov. Ni narisano: gradbišči s ≈ 2580–2830 in 3125–3245 (OSM ima samo obris) in izogibališča (odločitev uporabnika, glej spodaj). Poraba v merjenju `tools/perf-gore-slika.mjs`: 132 → 135 klicev, 304 → 309 tisoč oglišč.
+
+**Bližje resničnosti 22. 12. 2026** (partyslo; dopolni zgornje in prevzame združljivi del veje `dodelava/krasnahorka-resnica`, jure.kopac26). Samo videz, vožnja je nespremenjena:
+- **rob ceste in makadam** v barvi bledega apnenca grajskega hriba (prej oranžno rjava);
+- **brez snežnih kolov**: cesta je od 1. 11. do 30. 4. zaprta in ni plužena (`access:conditional`, `snowplowing=no`);
+- **gostejši listnati gozd** s podrastjem, kjer ima ESA WorldCover drevje; krošnje ne segajo med kamero in avto. Gostota je ocena, WorldCover je ne pove;
+- **P2** je asfalten in ima natančen obris iz OSM; dodani sta cesta skozenj (pot 1187075389) in **pritlična stavba** ob njem (obris 1547052390; prej dvonadstropna hiša z zeleno streho);
+- **dva prometna znaka** brez napisov: prepoved prometa z dopolnilno tablo pri s ≈ 2415 (vozlišče 3105381468) in moder kvadrat pri s ≈ 2455 (356429786);
+- **nova cesta h gradu v gradnji** pri s ≈ 3311 (pot 1486339347, 5 m, makadam; preverjeno v OSM 10. 7. 2026: trasa izkopana, brez asfalta) in servisna cesta ob grajskem parkirišču (1537314273).
+
+Predpostavke: asfalt na P2 (kot cesta skozenj; prej gramoz), širina cest 4,4 in 3,5 m, višina in videz stavbe. Vozlišči znakov ležita na osi ceste, zato je stran sklep: omejitve veljajo za pot 1214398630, ki se za promet proti startu začne tik pred prvim znakom, torej znak stoji na njegovi desni (naši levi) in nam kaže hrbet; za drugi znak je privzeto enako. Poraba (`tools/obremenitev.mjs`, 6 mest, največ): 138 → 139 klicev, 266 → 450 tisoč oglišč (gozd).
 
 **Teren pod gradom** (21. 12. 2026): `js/world-gore.js` ni bral `pads` iz sloga proge, zato je bil grad do 18 m globoko v hribu (višinski model ima v sebi tudi stavbo). Zdaj stoji na treh ravnih ploščadih, vozišče je nespremenjeno; test `tests/browser/krasnahorka.test.mjs`. S kamero za avtom se do cilja razlika skoraj ne vidi (največ 1,5 % slike, pri s 3318), zato je slika iz proste kamere: `docs/slike/realizem/krasnahorka-grad-teren.webp`.
 
@@ -56,9 +66,12 @@ Predpostavke (OSM jih ne pove): širine poti (kolovoz 2,5 m, steza 0,8 m, pešpo
 |---|---|
 | ![Odcep pri 512 m, prej](../slike/realizem/krasnahorka-490m-pred.webp) | ![Odcep pri 512 m, potem](../slike/realizem/krasnahorka-490m-po.webp) |
 | ![Opuščeni rov, prej](../slike/realizem/krasnahorka-805m-pred.webp) | ![Opuščeni rov, potem](../slike/realizem/krasnahorka-805m-po.webp) |
+| ![Makadamski odcep, prej](../slike/realizem/krasnahorka-1200m-pred.webp) | ![Makadamski odcep, potem](../slike/realizem/krasnahorka-1200m-po.webp) |
+| ![Znak in gozd, prej](../slike/realizem/krasnahorka-2390m-pred.webp) | ![Znak in gozd, potem](../slike/realizem/krasnahorka-2390m-po.webp) |
 | ![P2, prej](../slike/realizem/krasnahorka-2700m-pred.webp) | ![P2, potem](../slike/realizem/krasnahorka-2700m-po.webp) |
 | ![P2 in stopnice, prej](../slike/realizem/krasnahorka-2815m-pred.webp) | ![P2 in stopnice, potem](../slike/realizem/krasnahorka-2815m-po.webp) |
 | ![Kolovoz in poti, prej](../slike/realizem/krasnahorka-3235m-pred.webp) | ![Kolovoz in poti, potem](../slike/realizem/krasnahorka-3235m-po.webp) |
+| ![Cesta v gradnji, prej](../slike/realizem/krasnahorka-3300m-pred.webp) | ![Cesta v gradnji, potem](../slike/realizem/krasnahorka-3300m-po.webp) |
 
 Pregled grafike (O-28-6, točka 5): **sonce z jugovzhoda** (`sunOff`, kot v resnici na 48,6° S; prej s severozahoda, zato je bil grad s ceste v senci in siv), **kamnit okvir vrat** vhodnega stolpa, višji parapet ob vratih, **skale golega hriba** od 9 m od ceste (do 90), da se goli apnenčasti hrib vidi s kamere za avtom. Poraba: 116 klicev, 205 tisoč oglišč.
 
