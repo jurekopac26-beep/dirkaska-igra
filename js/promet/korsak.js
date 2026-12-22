@@ -62,6 +62,9 @@ var PROMET_DEFS = PROMET_DEFS || [];
         const XD0 = 1.45, XD1 = 0.3, R = [];
         for (const s of 'LR') R.push({ part: 'mirror' + s, x: [1.3, 1.6], y: [1.0, 1.35], side: s, out: true, points: true });
         for (const s of 'LR') R.push({ part: 'door' + s, x: [XD1, XD0], bands: ['side', 'window'], y: [0.29, 1.9], side: s });
+        // ploskev med pokrovom in odbijacem odpade z masko, vogala z zarometoma (v odprtini ne ostane barva)
+        R.push({ part: 'grille', x: [1.71, 1.735], bands: ['crown'], y: [-9, -8] });
+        for (const s of 'LR') R.push({ part: 'head' + s, x: [1.71, 1.735], bands: ['edge', 'window'], side: s, y: [-9, -8] });
         R.push({ part: 'bumperF', x: [1.29, 2.4], bands: ['tuck', 'side'], y: [-1, 0.5] }, { part: 'bumperF', x: [1.735, 2.4], bands: ['window', 'edge', 'crown'] });
         R.push({ part: 'bumperR', x: [-2.4, -1.17], bands: ['tuck', 'side'], y: [-1, 0.56] });   // (the rear frame under the drop gate)
         for (const s of 'LR') R.push({ part: 'body', x: [XD0, 1.735], bands: ['tuck', 'side', 'window'], y: [-1, 1.3], side: s });   // (the front corners: the body's, never off)
@@ -76,6 +79,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
         void S;
         const face = (pts, col, out, o) => { const [a, b, c] = pts, u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
           const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; K.face(n[0] * out[0] + n[1] * out[1] + n[2] * out[2] < 0 ? pts.slice().reverse() : pts, col, o); };
+        const HOLE = { part: 'body', inner: true, sub: 'hole' };   // (narisano sele, ko del visi ali odpade)
         // ---- the shell: paint; the bed (k 0) open on top (the kit lines it: floor, rims, the headboard); the cab's back wall (k 1); the
         //      door glass on the roof's segment and the windscreen's up to the A-pillar; the sills darker between the arches ----
         const L = K.loft(K.body.secs, (k, e, kind, at) => {
@@ -135,13 +139,16 @@ var PROMET_DEFS = PROMET_DEFS || [];
         // ---- the nose: the square head lamps on the near-vertical lamp face (parts of their own), the grille between them ----
         K.deli('zarometi', () => { for (const sd of [-1, 1]) { const hz = sd < 0 ? 'headL' : 'headR';
           K.headLamp(1.726, 0.8, sd * 0.45, 0.1, { pts: [[-0.1, -0.06], [0.1, -0.06], [0.1, 0.06], [-0.1, 0.06]], ring: B, ringW: 0.012, host: hz });
-          K.rect(1.7227, 0.8, sd * 0.45, 0.22, 0.14, [0.05, 0.05, 0.055], { part: 'body' });   // (its socket, dark: seen once the lamp is knocked out)
           for (const [dz, r] of [[0.04, 0.045], [-0.05, 0.034]]) {
             K.discX(1.732, 0.8, sd * (0.45 + dz), r, 8, [0.7, 0.72, 0.76], 1, { host: hz });
             K.discX(1.733, 0.8, sd * (0.45 + dz), r * 0.35, 6, [1, 0.99, 0.94], 1, { host: hz }); }
           K.rect(1.731, 0.705, sd * 0.45, 0.2, 0.03, AMB, { host: hz }); } });   // (the indicator under the lamp)
-        K.deli('maska', () => { K.grille(1.7245, 0.81, 0, 0.5, 0.09, { slats: 2, part: 'grille' });
-          K.rect(1.7257, 0.81, 0, 0.5, 0.09, [0.2, 0.21, 0.23]); });
+        K.deli('maska', () => {
+          // za masko in zarometoma: temna notranjost z rebri hladilnika, 4 cm za plocevino
+          const hx = (y) => 1.735 - (y - 0.51) * 0.0595 - 0.04, hq = (y0, y1, w, d) => [[hx(y0) + d, y0, -w], [hx(y0) + d, y0, w], [hx(y1) + d, y1, w], [hx(y1) + d, y1, -w]];
+          face(hq(0.475, 0.93, 0.62, 0), [0.05, 0.05, 0.055], [1, 0, 0], HOLE);
+          for (const y of [0.611, 0.716, 0.821]) face(hq(y, y + 0.022, 0.42, 0.005), [0.3, 0.31, 0.34], [1, 0, 0], HOLE);
+          K.grille(1.7245, 0.81, 0, 0.5, 0.09, { slats: 2, part: 'grille' }); });
         // ---- the front bumper: its intake, the plate; the repeaters, the black lips under the bumpers ----
         K.part('bumperF', () => {
           K.grille(1.753, 0.3, 0, 0.8, 0.08, { slats: 1 });

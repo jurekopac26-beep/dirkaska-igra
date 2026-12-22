@@ -65,6 +65,9 @@ var PROMET_DEFS = PROMET_DEFS || [];
         for (const s of 'LR') R.push({ part: 'door' + s, x: [XD1, XD0], bands: ['side', 'window'], y: [0.29, 1.5], side: s });
         for (const s of 'LR') R.push({ part: 'door2' + s, x: [XA, XE0], bands: ['side', 'window'], y: [0.29, 1.5], side: s },
           { part: 'door2' + s, x: [XE1, XA], bands: ['side', 'window'], y: [0.72, 1.5], side: s });   // (over the rear arch)
+        // ploskev med pokrovom in odbijacem odpade z masko, vogala z zarometoma (v odprtini ne ostane barva)
+        R.push({ part: 'grille', x: [1.675, 1.69], bands: ['crown'], y: [-9, -8] });
+        for (const s of 'LR') R.push({ part: 'head' + s, x: [1.675, 1.69], bands: ['edge', 'window'], side: s, y: [-9, -8] });
         R.push({ part: 'bumperF', x: [1.3, 2.4], bands: ['tuck', 'side'], y: [-1, 0.535] }, { part: 'bumperF', x: [1.69, 2.4], bands: ['window', 'edge', 'crown'] });
         R.push({ part: 'bumperR', x: [-2.4, -1.45], bands: ['tuck', 'side'], y: [-1, 0.535] }, { part: 'bumperR', x: [-2.4, -1.665], bands: ['window', 'edge', 'crown'] });
         for (const s of 'LR') R.push({ part: 'body', x: [XD0, 1.69], bands: ['tuck', 'side', 'window'], y: [-1, 0.95], side: s });
@@ -81,6 +84,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
         const XD0 = 0.72, XD1 = -0.16, XE0 = -0.24, XE1 = -0.97, XC = -0.98, XR = -0.75;
         const face = (pts, col, out, o) => { const [a, b, c] = pts, u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
           const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; K.face(n[0] * out[0] + n[1] * out[1] + n[2] * out[2] < 0 ? pts.slice().reverse() : pts, col, o); };
+        const HOLE = { part: 'body', inner: true, sub: 'hole' };   // (narisano sele, ko del visi ali odpade)
         // ---- the shell: paint; the side glass from the C-pillar to the A-pillar; the sills a shade darker between the arches; the
         //      windscreen and the tailgate's sloping window the loft's top there, in glass ----
         const L = K.loft(K.body.secs, (k, e, kind, at) => {
@@ -133,13 +137,16 @@ var PROMET_DEFS = PROMET_DEFS || [];
         //      black inlets at the corners with the fog lamps ----
         K.deli('zarometi', () => { for (const sd of [-1, 1]) { const hz = sd < 0 ? 'headL' : 'headR', z = sd * 0.5;
           K.headLamp(1.689, 0.715, z, 0.07, { pts: [[-0.17, -0.02], [0.18, -0.035], [0.2, 0.035], [-0.15, 0.03]], d: 0.05, ring: B, ringW: 0.01, host: hz });
-          K.rect(1.6855, 0.712, z + sd * 0.02, 0.36, 0.075, [0.05, 0.05, 0.055], { part: 'body' });
           K.rect(1.694, 0.735, z + sd * 0.02, 0.3, 0.01, [1, 0.99, 0.94], { host: hz });   // (the lit strip)
           K.discX(1.6935, 0.712, z - sd * 0.03, 0.036, 6, [0.86, 0.87, 0.88], 1, { host: hz });   // (one reflector: the two were not seen from behind)
           K.rect(1.693, 0.7, z + sd * 0.15, 0.05, 0.016, AMB, { host: hz }); } });
         K.deli('maska', () => {
-          K.grille(1.689, 0.7, 0, 0.5, 0.06, { slats: 1, frame: B, frameH: 0.01, part: 'grille' }); K.rect(1.6902, 0.7, 0, 0.5, 0.06, [0.05, 0.05, 0.055]); K.rect(1.6911, 0.7, 0, 0.44, 0.04, [0.3, 0.31, 0.34]);
-          K.rect(1.6925, 0.737, 0, 0.56, 0.014, CH);   // (the bright bar over the slot)
+          // za masko in zarometoma: temna notranjost z rebri hladilnika, 4 cm za plocevino
+          const hx = (y) => 1.69 - (y - 0.535) * 0.0588 - 0.04, hq = (y0, y1, w, d) => [[hx(y0) + d, y0, -w], [hx(y0) + d, y0, w], [hx(y1) + d, y1, w], [hx(y1) + d, y1, -w]];
+          face(hq(0.5, 0.79, 0.655, 0), [0.05, 0.05, 0.055], [1, 0, 0], HOLE);
+          for (const y of [0.587, 0.654, 0.72]) face(hq(y, y + 0.022, 0.45, 0.005), [0.3, 0.31, 0.34], [1, 0, 0], HOLE);
+          K.grille(1.689, 0.7, 0, 0.5, 0.06, { slats: 1, frame: B, frameH: 0.01, part: 'grille' });
+          K.rect(1.6925, 0.737, 0, 0.56, 0.014, CH, { part: 'grille' });   // (the bright bar over the slot)
         });
         K.part('bumperF', () => {
           face([[1.7025, 0.25, -0.44], [1.7025, 0.25, 0.44], [1.7025, 0.42, 0.33], [1.7025, 0.42, -0.33]], B, [1, 0, 0]);   // (the trapezoidal intake)

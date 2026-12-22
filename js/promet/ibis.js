@@ -63,6 +63,9 @@ var PROMET_DEFS = PROMET_DEFS || [];
         for (const s of 'LR') R.push({ part: 'mirror' + s, x: [0.4, 1.1], y: [0.62, 1.16], side: s, out: true, points: true });
         for (const s of 'LR') R.push({ part: 'door' + s, x: [XB, XD0], bands: ['side', 'window'], y: [0.31, 1.47], side: s },
           { part: 'door2' + s, x: [XD1, XB], bands: ['side', 'window'], y: [0.31, 1.47], side: s });
+        // ploskev med pokrovom in odbijacem odpade z masko, vogala z zarometoma (v odprtini ne ostane barva)
+        R.push({ part: 'grille', x: [1.838, 1.863], bands: ['crown'], y: [-9, -8] });
+        for (const s of 'LR') R.push({ part: 'head' + s, x: [1.838, 1.863], bands: ['edge', 'window'], side: s, y: [-9, -8] });
         R.push({ part: 'bumperF', x: [1.35, 2.4], bands: ['tuck', 'side'], y: [-1, 0.53] }, { part: 'bumperF', x: [1.863, 2.4], bands: ['window', 'edge', 'crown'] });
         R.push({ part: 'bumperR', x: [-2.4, -1.44], bands: ['tuck', 'side'], y: [-1, 0.62] }, { part: 'bumperR', x: [-2.4, -1.854], bands: ['window', 'edge', 'crown'] });
         for (const s of 'LR') R.push({ part: 'body', x: [XD0, 1.863], bands: ['tuck', 'side', 'window'], y: [-1, 0.95], side: s });
@@ -77,6 +80,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
         const XA = K.arches[1].x + K.arches[1].half, XB = K.arches[0].x - K.arches[0].half, fz = (sd) => sd < 0 ? '-z' : 'z';
         const face = (pts, col, out, o) => { const [a, b, c] = pts, u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
           const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; K.face(n[0] * out[0] + n[1] * out[1] + n[2] * out[2] < 0 ? pts.slice().reverse() : pts, col, o); };
+        const HOLE = { part: 'body', inner: true, sub: 'hole' };   // (narisano sele, ko del visi ali odpade)
         // ---- lupina: barva; stransko steklo od C-stebricka do A-stebricka, pragovi med loki temnejsi; vetrobransko in zadnje steklo zgoraj ----
         const L = K.loft(K.body.secs, (k, e, kind, at) => {
           if (e === 0 || e === 8) return at.arch ? B : at.x > XA && at.x < XB ? K.shade(P, 0.62) : DK;
@@ -121,12 +125,17 @@ var PROMET_DEFS = PROMET_DEFS || [];
         // ---- nos: sirsi zarometi (svoji deli; temno lezisce za njimi) s svetlo crto spodaj, med njimi kromirana maska s tremi letvami ----
         K.deli('zarometi', () => { for (const sd of [-1, 1]) { const hz = sd < 0 ? 'headL' : 'headR';
           K.headLamp(1.855, 0.73, sd * 0.49, 0.06, { shape: 'rect', w: 0.36, h: 0.11, ring: D, host: hz });
-          K.rect(1.8515, 0.73, sd * 0.49, 0.34, 0.1, [0.05, 0.05, 0.055], { part: 'body' });
+
           for (const dz of [0.4, 0.53]) { K.discX(1.8605, 0.735, sd * dz, 0.034, 8, [0.7, 0.72, 0.76], 1, { host: hz });
             K.discX(1.8615, 0.735, sd * dz, 0.015, 6, [1, 0.99, 0.94], 1, { host: hz }); }
           K.rect(1.8608, 0.684, sd * 0.49, 0.32, 0.012, [0.96, 0.97, 1], { host: hz });
           K.rect(1.8608, 0.735, sd * 0.635, 0.05, 0.07, AMB, { host: hz }); } });
-        K.deli('maska', () => { K.grille(1.856, 0.71, 0, 0.5, 0.09, { slats: 3, part: 'grille' }); K.rect(1.8572, 0.71, 0, 0.5, 0.09, [0.05, 0.05, 0.055]); K.rect(1.8581, 0.71, 0, 0.44, 0.059, [0.3, 0.31, 0.34]);
+        K.deli('maska', () => {
+          // za masko in zarometoma: temna notranjost z rebri hladilnika, 4 cm za plocevino
+          const hx = (y) => 1.863 - (y - 0.54) * 0.0862 - 0.04, hq = (y0, y1, w, d) => [[hx(y0) + d, y0, -w], [hx(y0) + d, y0, w], [hx(y1) + d, y1, w], [hx(y1) + d, y1, -w]];
+          face(hq(0.505, 0.83, 0.618, 0), [0.05, 0.05, 0.055], [1, 0, 0], HOLE);
+          for (const y of [0.603, 0.677, 0.752]) face(hq(y, y + 0.022, 0.42, 0.005), [0.3, 0.31, 0.34], [1, 0, 0], HOLE);
+          K.grille(1.856, 0.71, 0, 0.5, 0.09, { slats: 3, part: 'grille' });
           for (const y of [0.663, 0.757]) K.rect(1.8575, y, 0, 0.52, 0.01, CR, { part: 'grille' });
           for (const sd of [-1, 1]) K.rect(1.8575, 0.71, sd * 0.255, 0.01, 0.1, CR, { part: 'grille' }); });
         // ---- sprednji odbijac: siroka nizka odprtina, tablica nad njo, pravokotne meglenke; smerniki; crni rob spodaj ----

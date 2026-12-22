@@ -70,6 +70,9 @@ var PROMET_DEFS = PROMET_DEFS || [];
         const XD0 = 0.79, XD1 = -0.35, R = [];
         for (const s of 'LR') R.push({ part: 'mirror' + s, x: [0.41, 1.16], y: [0.69, 1.22], side: s, out: true, points: true });
         for (const s of 'LR') R.push({ part: 'door' + s, x: [XD1, XD0], bands: ['side', 'window'], y: [0.29, 1.5], side: s });
+        // ploskev med pokrovom in odbijacem odpade z masko, vogala z zarometoma (v odprtini ne ostane barva)
+        R.push({ part: 'grille', x: [1.672, 1.688], bands: ['crown'], y: [-9, -8] });
+        for (const s of 'LR') R.push({ part: 'head' + s, x: [1.672, 1.688], bands: ['edge', 'window'], side: s, y: [-9, -8] });
         R.push({ part: 'bumperF', x: [1.475, 2.4], bands: ['tuck', 'side'], y: [-1, 0.58] }, { part: 'bumperF', x: [1.688, 2.4], bands: ['window', 'edge', 'crown'] });
         R.push({ part: 'bumperR', x: [-2.4, -1.505], bands: ['tuck', 'side'], y: [-1, 0.58] }, { part: 'bumperR', x: [-2.4, -1.66], bands: ['window', 'edge', 'crown'] });
         for (const s of 'LR') R.push({ part: 'body', x: [XD0, 1.688], bands: ['tuck', 'side', 'window'], y: [-1, 1.05], side: s });   // (the front fenders: the body's, never off)
@@ -85,6 +88,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
         // a flat polygon facing out (its winding turned to the side out points to)
         const face = (pts, col, out, o) => { const [a, b, c] = pts, u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
           const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; K.face(n[0] * out[0] + n[1] * out[1] + n[2] * out[2] < 0 ? pts.slice().reverse() : pts, col, o); };
+        const HOLE = { part: 'body', inner: true, sub: 'hole' };   // (narisano sele, ko del visi ali odpade)
         // ---- the shell: paint; the side glass (from the D-pillar to the A-pillar), the tail lamps' strips black, the sills a shade darker
         //      between the arches; the windscreen and the tailgate's window the loft's top there, in glass (no lining) ----
         const L = K.loft(K.body.secs, (k, e, kind, at) => {
@@ -144,12 +148,15 @@ var PROMET_DEFS = PROMET_DEFS || [];
         K.deli('zarometi', () => { for (const sd of [-1, 1]) { const hz = sd < 0 ? 'headL' : 'headR', y = 0.75, z = sd * 0.47;   // (each lamp a part of its own)
           K.discX(1.6905, y, z, 0.135, 10, CL, 1, { host: hz });   // (the housing)
           K.headLamp(1.692, y + 0.01, z, 0.088, { ring: B, host: hz });
-          K.rect(1.6835, y, z, 0.25, 0.25, [0.05, 0.05, 0.055], { part: 'body' });   // (its socket, dark: seen once the lamp is knocked out)
           if (K.hi) K.discX(1.6955, y + 0.01, z, 0.055, 8, [0.7, 0.72, 0.76], 1, { host: hz });
           if (K.hi) K.discX(1.6965, y + 0.01, z, 0.02, 6, [1, 0.99, 0.94], 1, { host: hz });
           K.rect(1.694, y - 0.105, z, 0.12, 0.022, AMB, { host: hz }); } });
-        K.deli('maska', () => { K.grille(1.684, 0.82, 0, 0.5, 0.035, { slats: 1, part: 'grille' });
-          K.rect(1.6852, 0.82, 0, 0.5, 0.035, [0.05, 0.05, 0.055]); K.rect(1.6861, 0.82, 0, 0.44, 0.023, [0.3, 0.31, 0.34]); });   // (the nose panel's: the body; the garage's grille in its place: mounts.maska)
+        K.deli('maska', () => {
+          // za masko in zarometoma: temna notranjost z rebri hladilnika, 4 cm za plocevino
+          const hx = (y) => 1.688 - (y - 0.58) * 0.0492 - 0.04, hq = (y0, y1, w, d) => [[hx(y0) + d, y0, -w], [hx(y0) + d, y0, w], [hx(y1) + d, y1, w], [hx(y1) + d, y1, -w]];
+          face(hq(0.545, 0.905, 0.655, 0), [0.05, 0.05, 0.055], [1, 0, 0], HOLE);
+          for (const y of [0.653, 0.736, 0.819]) face(hq(y, y + 0.022, 0.45, 0.005), [0.3, 0.31, 0.34], [1, 0, 0], HOLE);
+          K.grille(1.684, 0.82, 0, 0.5, 0.035, { slats: 1, part: 'grille' }); });   // (the nose panel's: the body; the garage's grille in its place: mounts.maska)
         // ---- the front bumper: its intake, the plate; the indicators (on the bumper, the repeaters on the fenders), the black lips under
         //      the bumpers (the garage's: K.deli, mounts.zmigavci, mounts.aero) ----
         K.part('bumperF', () => {

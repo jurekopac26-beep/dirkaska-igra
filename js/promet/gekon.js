@@ -65,6 +65,9 @@ var PROMET_DEFS = PROMET_DEFS || [];
         for (const s of 'LR') R.push({ part: 'door' + s, x: [XD1, XD0], bands: ['side', 'window'], y: [0.29, 1.5], side: s });
         for (const s of 'LR') R.push({ part: 'door2' + s, x: [-0.81, XE0], bands: ['side', 'window'], y: [0.29, 1.5], side: s },
           { part: 'door2' + s, x: [XE1, -0.81], bands: ['side', 'window'], y: [0.72, 1.5], side: s });   // (over the rear arch)
+        // ploskev med pokrovom in odbijacem odpade z masko, vogala z zarometoma (v odprtini ne ostane barva)
+        R.push({ part: 'grille', x: [1.66, 1.686], bands: ['crown'], y: [-9, -8] });
+        for (const s of 'LR') R.push({ part: 'head' + s, x: [1.66, 1.686], bands: ['edge', 'window'], side: s, y: [-9, -8] });
         R.push({ part: 'bumperF', x: [1.27, 2.4], bands: ['tuck', 'side'], y: [-1, 0.53] }, { part: 'bumperF', x: [1.686, 2.4], bands: ['window', 'edge', 'crown'] });
         R.push({ part: 'bumperR', x: [-2.4, -1.39], bands: ['tuck', 'side'], y: [-1, 0.54] }, { part: 'bumperR', x: [-2.4, -1.665], bands: ['window', 'edge', 'crown'] });
         for (const s of 'LR') R.push({ part: 'body', x: [XD0, 1.686], bands: ['tuck', 'side', 'window'], y: [-1, 0.95], side: s });
@@ -80,6 +83,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
         const XD0 = 0.66, XD1 = -0.24, XE0 = -0.32, XE1 = -1.0, XQ = -1.26;
         const face = (pts, col, out, o) => { const [a, b, c] = pts, u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
           const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; K.face(n[0] * out[0] + n[1] * out[1] + n[2] * out[2] < 0 ? pts.slice().reverse() : pts, col, o); };
+        const HOLE = { part: 'body', inner: true, sub: 'hole' };   // (narisano sele, ko del visi ali odpade)
         // ---- the shell: paint; the side glass from the D-pillar to the A-pillar; the sills a shade darker between the arches; the
         //      windscreen and the raked hatch's window the loft's top there, in glass ----
         const L = K.loft(K.body.secs, (k, e, kind, at) => {
@@ -132,12 +136,15 @@ var PROMET_DEFS = PROMET_DEFS || [];
         //      trapezoid intake low in the bumper with round fog lamps at its corners ----
         K.deli('zarometi', () => { for (const sd of [-1, 1]) { const hz = sd < 0 ? 'headL' : 'headR', z = sd * 0.46;
           K.headLamp(1.681, 0.67, z, 0.09, { pts: [[-0.17, -0.045], [0.08, -0.055], [0.17, -0.01], [0.16, 0.05], [-0.06, 0.06], [-0.17, 0.02]], d: 0.05, ring: B, ringW: 0.012, host: hz });
-          K.rect(1.6775, 0.665, z + sd * 0.005, 0.32, 0.11, [0.05, 0.05, 0.055], { part: 'body' });
           K.discX(1.6865, 0.67, z - sd * 0.06, 0.04, 10, [0.7, 0.72, 0.76], 1, { host: hz });
           K.discX(1.6875, 0.67, z - sd * 0.06, 0.017, 8, [1, 0.99, 0.94], 1, { host: hz });
           K.rect(1.6865, 0.69, z + sd * 0.1, 0.06, 0.02, AMB, { host: hz }); } });
-        K.deli('maska', () => { K.grille(1.681, 0.6, 0, 0.44, 0.04, { slats: 1, part: 'grille' });
-          K.rect(1.6822, 0.6, 0, 0.44, 0.04, [0.05, 0.05, 0.055]); K.rect(1.6831, 0.6, 0, 0.387, 0.026, [0.3, 0.31, 0.34]); });
+        K.deli('maska', () => {
+          // za masko in zarometoma: temna notranjost z rebri hladilnika, 4 cm za plocevino
+          const hx = (y) => 1.686 - (y - 0.53) * 0.1083 - 0.04, hq = (y0, y1, w, d) => [[hx(y0) + d, y0, -w], [hx(y0) + d, y0, w], [hx(y1) + d, y1, w], [hx(y1) + d, y1, -w]];
+          face(hq(0.495, 0.77, 0.62, 0), [0.05, 0.05, 0.055], [1, 0, 0], HOLE);
+          for (const y of [0.578, 0.641, 0.704]) face(hq(y, y + 0.022, 0.42, 0.005), [0.3, 0.31, 0.34], [1, 0, 0], HOLE);
+          K.grille(1.681, 0.6, 0, 0.44, 0.04, { slats: 1, part: 'grille' }); });
         K.part('bumperF', () => {
           const T = [[-0.47, 0.27], [0.47, 0.27], [0.4, 0.45], [-0.4, 0.45]];   // (the trapezoid intake: wider at its foot)
           face(T.map(([z, y]) => [1.7035, y, z]), [0.05, 0.05, 0.055], [1, 0, 0]);

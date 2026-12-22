@@ -64,6 +64,9 @@ var PROMET_DEFS = PROMET_DEFS || [];
         for (const s of 'LR') R.push({ part: 'mirror' + s, x: [0.75, 1.1], y: [1.15, 1.5], side: s, out: true, points: true });
         for (const s of 'LR') R.push({ part: 'door' + s, x: [-0.02, 0.98], bands: ['side', 'window'], y: [0.5, 1.9], side: s });
         for (const s of 'LR') R.push({ part: 'quarter' + s, x: [-1.02, -0.02], bands: ['side', 'window'], y: [0.5, 1.9], side: s });
+        // ploskev med pokrovom in odbijacem odpade z masko, vogala z zarometoma (v odprtini ne ostane barva)
+        R.push({ part: 'grille', x: [2.38, 2.405], bands: ['crown'], y: [-9, -8] });
+        for (const s of 'LR') R.push({ part: 'head' + s, x: [2.38, 2.405], bands: ['edge', 'window'], side: s, y: [-9, -8] });
         R.push({ part: 'bumperF', x: [2.02, 2.65], bands: ['tuck', 'side'], y: [-1, 0.74] }, { part: 'bumperF', x: [2.405, 2.65], bands: ['window', 'edge', 'crown'] });
         R.push({ part: 'bumperR', x: [-2.9, -2.089], bands: ['tuck', 'side'], y: [-1, 0.62] });
         R.push({ part: 'hood', x: [1.13, 2.38], bands: ['window', 'edge', 'crown'], top: true });   // (the bonnet ends at the lamp face's top: the face stays with the body)
@@ -76,6 +79,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
         const XA = K.arches[1].x + K.arches[1].half, XB = K.arches[0].x - K.arches[0].half, fz = (sd) => sd < 0 ? '-z' : 'z';
         const face = (pts, col, out, o) => { const [a, b, c] = pts, u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
           const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; K.face(n[0] * out[0] + n[1] * out[1] + n[2] * out[2] < 0 ? pts.slice().reverse() : pts, col, o); };
+        const HOLE = { part: 'body', inner: true, sub: 'hole' };   // (narisano sele, ko del visi ali odpade)
         // ---- the shell: paint; the bed open on top (segment 1), the cab's back wall (2), the roof with the side glass (3), the windscreen
         //      (4); the sills a shade darker between the arches ----
         const L = K.loft(K.body.secs, (k, e, kind, at) => {
@@ -123,14 +127,18 @@ var PROMET_DEFS = PROMET_DEFS || [];
         //      between them, a thick bar in grey across its top joining the lamps ----
         K.deli('zarometi', () => { for (const sd of [-1, 1]) { const hz = sd < 0 ? 'headL' : 'headR';
           K.headLamp(2.389, 1.05, sd * 0.63, 0.06, { shape: 'rect', w: 0.3, h: 0.14, ring: B, host: hz });
-          K.rect(2.385, 1.05, sd * 0.63, 0.28, 0.13, [0.05, 0.05, 0.055], { part: 'body' });   // (its socket, dark: seen once the lamp is knocked out)
           K.rect(2.3925, 1.03, sd * 0.765, 0.022, 0.2, [1, 0.99, 0.95], { dir: 'x', host: hz });   // (the light bar, down past the lamp's foot)
           for (const dz of [-0.06, 0.06]) {
             K.discX(2.3935, 1.06, sd * 0.61 + sd * dz, 0.04, 4, [0.7, 0.72, 0.76], 1, { host: hz });
           } } });
-        K.deli('maska', () => { K.rect(2.388, 0.95, 0, 0.98, 0.34, B, { part: 'body' });
-          K.grille(2.397, 0.9, 0, 0.9, 0.2, { slats: 2, col: B, slatCol: [0.5, 0.51, 0.55], part: 'grille' }); K.rect(2.3982, 0.9, 0, 0.9, 0.2, [0.2, 0.21, 0.23]);
-          K.box(2.386, 1.0, 0, 0.03, 0.065, 0.98, 0, [0.58, 0.59, 0.63], [0.66, 0.67, 0.7], false, { part: 'body' }); });
+        K.deli('maska', () => {
+          // za masko in zarometoma: temna notranjost z rebri hladilnika, 4 cm za plocevino
+          const hx = (y) => 2.405 - (y - 0.76) * 0.061 - 0.04, hq = (y0, y1, w, d) => [[hx(y0) + d, y0, -w], [hx(y0) + d, y0, w], [hx(y1) + d, y1, w], [hx(y1) + d, y1, -w]];
+          face(hq(0.725, 1.17, 0.83, 0), [0.05, 0.05, 0.055], [1, 0, 0], HOLE);
+          for (const y of [0.859, 0.961, 1.063]) face(hq(y, y + 0.022, 0.56, 0.005), [0.3, 0.31, 0.34], [1, 0, 0], HOLE);
+          K.rect(2.388, 0.95, 0, 0.98, 0.34, B, { part: 'grille' });
+          K.grille(2.397, 0.9, 0, 0.9, 0.2, { slats: 2, col: B, slatCol: [0.5, 0.51, 0.55], part: 'grille' });
+          K.box(2.386, 1.0, 0, 0.03, 0.065, 0.98, 0, [0.58, 0.59, 0.63], [0.66, 0.67, 0.7], false, { part: 'grille' }); });
         // ---- the front bumper: the plate, the intakes beside it, the fog lamps; the indicators at the lamps' outer ends and the
         //      repeaters on the fenders; the black lips under the bumpers (the garage's: K.deli) ----
         K.part('bumperF', () => {

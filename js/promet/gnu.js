@@ -61,6 +61,9 @@ var PROMET_DEFS = PROMET_DEFS || [];
         const R = [];
         for (const s of 'LR') R.push({ part: 'mirror' + s, x: [0.75, 1.1], y: [1.1, 1.45], side: s, out: true, points: true });
         for (const s of 'LR') R.push({ part: 'door' + s, x: [-0.15, 0.98], bands: ['side', 'window'], y: [0.5, 1.75], side: s });
+        // ploskev med pokrovom in odbijacem odpade z masko, vogala z zarometoma (v odprtini ne ostane barva)
+        R.push({ part: 'grille', x: [2.385, 2.4], bands: ['crown'], y: [-9, -8] });
+        for (const s of 'LR') R.push({ part: 'head' + s, x: [2.385, 2.4], bands: ['edge', 'window'], side: s, y: [-9, -8] });
         R.push({ part: 'bumperF', x: [1.934, 2.6], bands: ['tuck', 'side'], y: [-1, 0.72] }, { part: 'bumperF', x: [2.4, 2.6], bands: ['window', 'edge', 'crown'] });
         R.push({ part: 'bumperR', x: [-2.6, -2.0137], bands: ['tuck', 'side'], y: [-1, 0.62] });
         R.push({ part: 'hood', x: [1.066, 2.38], bands: ['window', 'edge', 'crown'], top: true });   // (the bonnet ends at the lamp face's top: the face stays with the body)
@@ -73,6 +76,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
         const XA = K.arches[1].x + K.arches[1].half, XB = K.arches[0].x - K.arches[0].half, fz = (sd) => sd < 0 ? '-z' : 'z';
         const face = (pts, col, out, o) => { const [a, b, c] = pts, u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
           const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; K.face(n[0] * out[0] + n[1] * out[1] + n[2] * out[2] < 0 ? pts.slice().reverse() : pts, col, o); };
+        const HOLE = { part: 'body', inner: true, sub: 'hole' };   // (narisano sele, ko del visi ali odpade)
         // ---- the shell: paint; the bed open on top (segment 1), the cab's back wall (2), the roof with the side glass (3), the windscreen
         //      (4); the sills a shade darker between the arches ----
         const L = K.loft(K.body.secs, (k, e, kind, at) => {
@@ -119,18 +123,21 @@ var PROMET_DEFS = PROMET_DEFS || [];
         //      under it; a big trapezoid grille between and under them, grey, three bars across ----
         K.deli('zarometi', () => { for (const sd of [-1, 1]) { const hz = sd < 0 ? 'headL' : 'headR', z = sd * 0.66;
           K.headLamp(2.391, 0.98, z, 0.06, { pts: [[-0.14, -0.06], [0.14, -0.06], [0.14, 0.06], [-0.14, 0.06]], d: 0.05, ring: B, ringW: 0.012, host: hz });
-          K.rect(2.387, 0.98, z, 0.3, 0.13, [0.05, 0.05, 0.055], { part: 'body' });   // (its socket, dark: seen once the lamp is knocked out)
           K.discX(2.3955, 0.98, z - sd * 0.05, 0.045, 8, [0.7, 0.72, 0.76], 1, { host: hz });
           K.discX(2.3965, 0.98, z - sd * 0.05, 0.018, 6, [1, 0.99, 0.94], 1, { host: hz }); } });
-        K.deli('maska', () => { K.grille(2.397, 0.96, 0, 0.92, 0.17, { slats: 5, col: B, slatCol: GR, part: 'grille' }); K.rect(2.3982, 0.96, 0, 0.92, 0.17, [0.05, 0.05, 0.055]); K.rect(2.3991, 0.96, 0, 0.81, 0.112, [0.3, 0.31, 0.34]);
-          K.rect(2.399, 0.865, 0, 1.62, 0.02, GR, { part: 'body' }); });   // (the grille between the lamps; a grey strip under them across the nose)
+        K.deli('maska', () => {
+          // za masko in zarometoma: temna notranjost z rebri hladilnika, 4 cm za plocevino
+          const hx = (y) => 2.4 - (y - 0.72) * 0.0375 - 0.04, hq = (y0, y1, w, d) => [[hx(y0) + d, y0, -w], [hx(y0) + d, y0, w], [hx(y1) + d, y1, w], [hx(y1) + d, y1, -w]];
+          face(hq(0.685, 1.12, 0.815, 0), [0.05, 0.05, 0.055], [1, 0, 0], HOLE);
+          for (const y of [0.816, 0.916, 1.016]) face(hq(y, y + 0.022, 0.55, 0.005), [0.3, 0.31, 0.34], [1, 0, 0], HOLE);
+          K.grille(2.397, 0.96, 0, 0.92, 0.17, { slats: 5, col: B, slatCol: GR, part: 'grille' });
+          K.rect(2.399, 0.865, 0, 1.62, 0.02, GR, { part: 'grille' }); });   // (the grille between the lamps; a grey strip under them across the nose)
         // ---- the front bumper: the plate, the intakes beside it, the fog lamps; the indicators at the lamps' outer ends and the
         //      repeaters on the fenders; the black lips under the bumpers (the garage's: K.deli) ----
         K.part('bumperF', () => {
           K.box(2.43, 0.6, 0, 0.06, 0.2, 1.76, 0, GR, GR, false);   // (the bare steel bumper, grey)
           K.rect(2.461, 0.6, 0, 0.4, 0.13, WH);
-          K.grille(2.461, 0.53, 0, 0.6, 0.05, { slats: 1 });
-        });
+          K.grille(2.461, 0.53, 0, 0.6, 0.05, { slats: 1 }); });
         K.deli('zmigavci', () => { for (const sd of [-1, 1]) { K.rect(2.3915, 0.98, sd * 0.84, 0.06, 0.1, AMB, { host: sd < 0 ? 'headL' : 'headR' });
           K.rect(2.06, 0.9, sd * (L.prop(2.06, 'w') + 0.003), 0.06, 0.022, AMB, { dir: fz(sd), host: 'body' }); } });
         K.deli('aero', () => { K.box(2.42, 0.47, 0, 0.1, 0.05, 1.6, 0, B, null, false, { part: 'bumperF' }); K.box(-2.53, 0.44, 0, 0.08, 0.04, 1.5, 0, B, null, false, { part: 'bumperR' }); });
