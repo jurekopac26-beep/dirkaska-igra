@@ -349,8 +349,11 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             CY.forEach((x, i) => { const h = [x, 0.85, sd * 0.212], e = [-1.62, 0.69 + i * 0.008, sd * (0.33 + (i & 1) * 0.02)];   // (an intake runner, a header)
               if (hi) { const m = [x - 0.03, 0.82, sd * 0.275]; K.bar([x, 0.946, sd * 0.05], [x, 0.928, sd * 0.1], 0.018, AL, ob(5)); K.bar(h, m, 0.021, EX, ob(4)); K.bar(m, e, 0.021, EX, ob(4)); }
               else { face([[x - 0.025, 0.96, sd * 0.05], [x + 0.025, 0.96, sd * 0.05], [x + 0.025, 0.935, sd * 0.09], [x - 0.025, 0.935, sd * 0.09]], AL, [0, 1, 0], o); K.bar(h, e, 0.021, EX, ob(3)); } });
-            K.bar([-1.59, 0.706, sd * 0.34], [-1.74, 0.69, sd * 0.34], 0.045, EX, ob(6, { r2: 0.034 }));   // (the collector; down to the silencer, to the garage's pipe on that side (9 has the left one only, 15 one in the middle) or to its drum)
-            K.bar([-1.74, 0.69, sd * 0.34], !exG ? [-1.93, 0.47, sd * 0.28] : pp && (sd < 0 || exG > 9) ? [-1.8, 0.34, sd * (exG === 15 ? 0.02 : 0.075)] : [-2.1, 0.37, -0.2 + sd * 0.01], 0.034, EX, ob(6));
+            const p = [exG ? -1.77 : -1.74, 0.69, sd * 0.34], q = !exG ? [-1.93, 0.47, sd * 0.28] : pp && (sd < 0 || exG > 9) ? [-1.8, 0.34, sd * (exG === 15 ? 0.02 : 0.075)] : [-2.1, 0.37, -0.2 + sd * 0.01];
+            K.bar([-1.59, 0.706, sd * 0.34], p, 0.045, EX, ob(6, { r2: 0.034 }));   // (the collector; down to the silencer, to the garage's pipe on that side (9 has the left one only, 15 one in the middle) or to its drum)
+            K.bar(p, q, 0.034, EX, ob(6));
+            if (exG) { const l = Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]), at = (d) => p.map((v, i) => v + (q[i] - v) * d / l);   // (the garage's exhaust: a catalyst in each down pipe, together the triangles of the stock silencer and its stubs: the inner block stays as large)
+              K.cyl(at(0.06), at(0.26), 0.055, AL2, ob(7, { capA: EX, capB: EX })); }
             K.bar([-1.6, 0.955, sd * 0.226], [-0.84, 0.955, sd * 0.226], 0.009, HO, ob(3));   // (the coils' loom)
             K.bar([-1.95, 0.935, sd * 0.14], [-0.82, 0.965, sd * 0.53], 0.016, AL3, ob(4)); }   // (a brace over the bay)
           K.bar([-1.95, 0.93, -0.78], [-1.95, 0.93, 0.78], 0.02, AL3, ob(4));
@@ -392,7 +395,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
               K.bar([-1.62, 0.862, sd * 0.216], [-0.86, 0.862, sd * 0.216], 0.012, AL3, ob(4)); for (const z of [0.115, 0.185]) K.discX(-1.672, 0.925, sd * z, 0.03, 6, AL3, -1, o);
               K.bar([-1.58, 0.912, sd * 0.075], [-0.9, 0.912, sd * 0.075], 0.008, [0.7, 0.55, 0.2], ob(3)); K.box(-2.06, 0.5, sd * 0.45, 0.17, 0.08, 0.07, 0, AL3, null, true, o);
               K.bar([1.35, 0.7, sd * 0.45], [1.97, 0.54, sd * 0.45], 0.01, HO, ob(3)); for (const y of [0.19, 0.25, 0.31]) K.rect(2.115, y, sd * 0.55, 0.38, 0.008, [0.34, 0.35, 0.37], od('x')); }
-            K.bar([-1.692, gy, 0], [-1.715, gy, 0], gr + 0.01, AL3, ob(8)); if (!exG) for (const z of [-0.2, 0.2]) K.bar([-2, 0.42, z - 0.012], [-2, 0.42, z + 0.012], 0.114, AL3, ob(8));   // (the gearbox's flange, the silencer's bands)
+            K.bar([pp ? -1.73 : -1.692, gy, 0], [pp ? -1.753 : -1.715, gy, 0], gr + 0.01, AL3, ob(8)); if (!exG) for (const z of [-0.2, 0.2]) K.bar([-2, 0.42, z - 0.012], [-2, 0.42, z + 0.012], 0.114, AL3, ob(8));   // (the gearbox's flange, over the exhaust's pipes behind the garage's filter; the silencer's bands)
             K.cyl([-1.84, 0.9, -0.5], [-1.84, 0.925, -0.5], 0.032, YE, ob(6, { capA: null, capB: YE })); K.bar([-1.84, 0.7, -0.5], [-1.84, 0.73, -0.5], 0.078, AL3, ob(8));   // (the oil tank's cap and band)
             K.cyl([-0.86, 0.865, 0.52], [-0.86, 0.887, 0.52], 0.028, HO, ob(6, { capA: null, capB: HO })); K.cyl([1.12, 0.64, 0.4], [1.12, 0.665, 0.4], 0.032, [0.15, 0.4, 0.8], ob(6, { capA: null, capB: [0.15, 0.4, 0.8] }));   // (the coolant's cap, the washer's)
             K.box(1.1, 0.36, -0.53, 0.1, 0.1, 0.1, 0, AL, HO, true, o); for (const d of [0, 0.03]) K.bar([1.1 + d, 0.545, -0.36], [1.09 + d, 0.46, -0.51], 0.006, AL, ob(3));   // (the brakes' hydraulic block, two lines)
