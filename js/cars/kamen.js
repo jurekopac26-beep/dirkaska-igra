@@ -240,6 +240,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           const mix = (a, b, t) => [0, 1, 2].map(i => a[i] + (b[i] - a[i]) * t);
           const PIPE = [0.31, 0.27, 0.24], DRUM = [0.37, 0.35, 0.33], LN = [0.5, 0.42, 0.3], PAN = [0.24, 0.24, 0.25], HOSE = [0.11, 0.11, 0.12];
           down(1.25, 2.85, -1.2, 1.2, 1.32, PAN);                                                // under the engine bay and the wings (open lofts)
+          down(-0.38, 1.25, -1.11, 1.11, 1.296, PAN);                                            // the cab's floor
           down(-3.1, -0.48, -0.84, 0.84, 1.416, PAN);                                            // the service box's floor
           K.box(1.95, 1.0, 0, 1.2, 0.3, 0.5, 0, D);                                              // the engine's block between the rails, its sump
           K.box(2.1, 0.88, 0, 0.8, 0.12, 0.26, 0, PAN);
