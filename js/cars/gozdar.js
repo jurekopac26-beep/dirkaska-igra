@@ -241,8 +241,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         //      to the stock tip.
         //      Visoki: the bell housing, the gearbox's and the bed's cross-members, the shaft's joints, the differential's cover and nose, the axle's brake
         //      plates and spring seats, the track bar, the steering rack with its boots and rods, the brake lines (along the left rail,
-        //      across the axle, to the front wheels), the fuel line, the hand brake's cable, the starter, the sump's plug, the floors'
-        //      pressed ribs, the cab's mounts, the exhaust's hangers ----
+        //      across the axle, to the front wheels), the fuel line, the hand brake's cable, the starter, the sump's plug, the
+        //      exhaust's hangers (no more than that: with a garage part on, Visoki must stay within its 2400, tests/deli.test.js) ----
         { const PAN = [0.075, 0.075, 0.08], PAN2 = [0.1, 0.1, 0.108], STL = [0.2, 0.2, 0.215], ALU = [0.46, 0.47, 0.49], ALU2 = [0.36, 0.37, 0.39], EXH = [0.4, 0.38, 0.35], RUB = [0.05, 0.05, 0.055], CU = [0.46, 0.33, 0.2];
           const hi = K.hi, FX = K.fx, RX = K.rx, YC = 0.596, YB = 0.61, YE = 0.622, ZR = 0.26, ZF = 0.34;   // (the floors: the cab's, the bed's, the bay's; the rails' middles: rear, front)
           const fc = (pts, col, out) => { const [a, b, c] = pts, u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
@@ -265,7 +265,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             fc([[FX + 0.06, 0.4, -0.4], [2.05, 0.4, -0.5], [2.05, 0.4, 0.5], [FX + 0.06, 0.4, 0.4]], [0.16, 0.16, 0.17], [0, -1, 0]);   // the engine's guard, from the skid plate back to it
             tub(1.24, 1.47, 0, 0.14, 0.5, YE, 0.1, ALU2, ALU);   // the sump, behind the cross-member
             tub(0.3, 0.9, 0, 0.09, 0.58, YC, 0.03, ALU, ALU2);   // the gearbox's foot under the tunnel
-            K.bar([0.27, 0.585, 0], [RX + 0.2, 0.42, 0], 0.035, STL, { n: hi ? 8 : 4 });   // the shaft to the differential
+            K.bar([0.27, 0.585, 0], [RX + 0.2, 0.42, 0], 0.035, STL, { n: hi ? 6 : 4 });   // the shaft to the differential
             tub(-0.94, -0.7, 0, 0.17, 0.548, YB, 0.02, [0.06, 0.06, 0.065], [0.09, 0.09, 0.1]);   // the fuel cell's foot, between the rear rails
             if (hi) {
               tub(0.94, 1.12, 0, 0.12, 0.55, YE, 0.08, ALU);   // the bell housing
@@ -276,13 +276,11 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
               K.cyl([RX + 0.15, 0.42, 0], [RX + 0.22, 0.42, 0], 0.07, ALU2, { n: 6, capA: null, capB: null, r2: 0.05 });   // its nose
               K.bar([RX - 0.14, 0.5, -0.62], [RX - 0.14, 0.555, ZR], 0.014, STL, { n: 4 });   // the track bar, from the axle's left end to the right rail
               for (const sd of [-1, 1]) {
-                K.cyl([RX, 0.42, sd * 0.74], [RX, 0.42, sd * 0.765], 0.17, PAN2, { n: 8 });   // the brake plates at the axle's ends
+                K.cyl([RX, 0.42, sd * 0.74], [RX, 0.42, sd * 0.765], 0.17, PAN2, { n: 6 });   // the brake plates at the axle's ends
                 K.box(RX, 0.44, sd * 0.56, 0.12, 0.03, 0.1, 0, STL);   // the coil-overs' seats on the axle
-                K.box(sd * 0.3 - 0.3, 0.566, sd * 0.78, 0.1, 0.03, 0.1, 0, RUB); K.box(sd * 0.3 + 0.3, 0.566, -sd * 0.78, 0.1, 0.03, 0.1, 0, RUB);   // the cab's mounts
                 K.cyl([1.95, 0.56, sd * 0.3], [1.95, 0.555, sd * 0.42], 0.03, RUB, { n: 5, capA: null, capB: null, r2: 0.014 });   // the rack's boots, the track rods
                 K.bar([1.95, 0.555, sd * 0.42], [FX + 0.14, 0.46, sd * 0.76], 0.01, STL, { n: 3 });
-                K.bar([FX - 0.2, 0.6, -0.42], [FX - 0.02, 0.5, sd * 0.74], 0.005, CU, { n: 3 });   // the brake lines to the front wheels
-                for (const x of [-0.3, 0.3]) tub(x - 0.25, x + 0.25, sd * 0.55, 0.02, 0.588, YC, 0.012, PAN2); }   // the cab floor's pressed ribs
+                K.bar([FX - 0.2, 0.6, -0.42], [FX - 0.02, 0.5, sd * 0.74], 0.005, CU, { n: 3 }); }   // the brake lines to the front wheels
               K.cyl([1.95, 0.56, -0.3], [1.95, 0.56, 0.3], 0.02, ALU2, { n: 6, capA: null, capB: null });   // the steering rack
               K.bar([FX - 0.2, 0.6, -0.42], [-0.64, 0.585, -0.42], 0.005, CU, { n: 3 }); K.bar([-0.64, 0.585, -0.42], [RX + 0.07, 0.6, -0.33], 0.005, CU, { n: 3 });   // the brake line back along the left side
               K.bar([RX + 0.07, 0.6, -0.33], [RX + 0.06, 0.48, -0.2], 0.006, RUB, { n: 3 }); K.bar([RX + 0.058, 0.478, -0.7], [RX + 0.058, 0.478, 0.7], 0.005, CU, { n: 3 });   // its hose down to the axle, the line across it
@@ -290,14 +288,13 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
               for (const sd of [-1, 1]) K.bar([-0.05, 0.588, sd * 0.03], [RX + 0.03, 0.5, sd * 0.68], 0.004, STL, { n: 3 });   // the hand brake's cables
               K.cyl([1.02, 0.6, 0.25], [1.2, 0.6, 0.25], 0.045, STL, { n: 6 });   // the starter beside the bell housing
               K.cyl([1.3, 0.492, 0], [1.3, 0.5, 0], 0.016, STL, { n: 5, capB: null });   // the sump's plug
-              for (const x of [-1.7, -1.1]) tub(x - 0.02, x + 0.02, 0, 0.7, 0.6, YB, 0.008, PAN2);   // the bed floor's cross ribs
             }
           }, { sub: 'dno', noCrush: true });
           if (!(K.fitted && K.fitted.auspuh)) K.part('body', () => {
             const q = hi ? 5 : 3, pipe = (a, b, r) => K.bar(a, b, r || 0.026, EXH, { n: q });
             pipe([0.7, 0.57, -ZF], [-0.02, 0.535, -0.5]);   // the left bank's pipe from its collector to the silencer
             pipe([0.7, 0.57, ZF], [0.2, 0.535, -0.4]);   // the right bank's, crossing under the gearbox to join it
-            K.cyl([-0.02, 0.535, -0.5], [-0.52, 0.535, -0.5], 0.058, EXH, { n: hi ? 8 : 4 });   // the silencer under the cab's left
+            K.cyl([-0.02, 0.535, -0.5], [-0.52, 0.535, -0.5], 0.058, EXH, { n: hi ? 6 : 4 });   // the silencer under the cab's left
             pipe([-0.52, 0.535, -0.5], [-0.9, 0.578, -0.42]); pipe([-0.9, 0.578, -0.42], [-1.8, 0.578, -0.42]); pipe([-1.8, 0.578, -0.42], [-2.2, 0.5, -0.55]);   // the tail pipe over the axle to the stock tip
             if (hi) for (const [x, y, z, yf] of [[-0.08, 0.535, -0.5, YC], [-0.46, 0.535, -0.5, YC], [-1.75, 0.578, -0.42, YB], [-2.14, 0.512, -0.53, YB]]) K.box(x, y, z, 0.02, yf - y, 0.012, 0, RUB);   // its rubber hangers up to the floor
           }, { sub: 'dno', noCrush: true });
