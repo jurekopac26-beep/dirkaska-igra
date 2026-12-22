@@ -9,7 +9,7 @@ Okrasje ob cesti na dan dirke: `js/world-ghoufi-dan.js` (`World.ext.ghoufiDan`).
 - Zato je dan dirke narejen tako, kot bi na taki cesti verjetno izgledal, po splošnih varnostnih smernicah za ceste, zaprte za tekmovanje.
   - **Zapora:** na obeh koncih (cesta je na obeh koncih končana: za startom RN 31, za ciljem slepa zanka) stoji patruljno vozilo žandarmerije s sivimi oz. rdeče-belimi betonskimi bloki.
   - **Ob progi:** rdeče-bel trak na tankih količkih. Redarji v oranžnih in rumenih jopičih z gasilnikom.
-  - **Reševalno vozilo civilne zaščite:** belo z rdečim pasom. Stoji na startu, pred razgledno točko (Balcon), v prvem počivališču in na cilju.
+  - **Reševalno vozilo civilne zaščite:** belo z rdečim pasom. Stoji na startu, pred razgledno točko (Balcon), v zadnjem počivališču (~1950 m) in na cilju.
   - **Drugo:** nekaj enobarvnih nadstreškov za merilce.
   - **Brez:** napisov, znakov, sponzorjev in imen. Gledalcev čim manj: graditelj dirke ima svoje na startu, cilju in v ovinkih, ta datoteka jih doda samo v C (majhna skupina pred razgledno točko).
 - **Predpostavka:** barve vozil (žandarmerija svetla z zelenim pasom, reševalno vozilo belo z rdečim) niso potrjene iz vira z licenco. Popravi se jih v konstantah `GEND`, `GEND2` in `PCIV`.
@@ -20,7 +20,7 @@ Okrasje ob cesti na dan dirke: `js/world-ghoufi-dan.js` (`World.ext.ghoufiDan`).
 | | Kaj | Slike |
 |---|---|---|
 | A skromno | zapore na koncih, redarske točke, reševalna vozila | `docs/slike/ghoufi-dan-dirke/A-60.webp`, `A-615.webp` |
-| B srednje (priporočeno, privzeto) | A, trak, redar v vsakem ovinku, nadstreški na startu in cilju, reševalno vozilo v počivališču | `B-60.webp`, `B-615.webp` |
+| B srednje (priporočeno, privzeto) | A, trak, redar v vsakem ovinku, nadstreški na startu in cilju, reševalno vozilo v zadnjem počivališču | `B-60.webp`, `B-615.webp` |
 | C polno | B, več nadstreškov, stranišča, vozila ekip, majhna skupina gledalcev pred razgledno točko | `C-60.webp`, `C-615.webp` |
 
 - **Obremenitev** (`node tools/obremenitev.mjs ghoufi`, najtežji vzorec, B): na progi 2,80 km (14. 12.) 178 klicev in 579,3 tisoč oglišč. To je pod mejami v `tests/golden/perf.json`. Graditelj ne doda novega materiala, vse gre v obstoječe kose okolice.

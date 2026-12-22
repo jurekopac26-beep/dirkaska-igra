@@ -1,7 +1,7 @@
 /* Track definition 'ghoufi'. index.html loads the track files before js/core.js, in the order of the track menu. */
 var TRACK_DEFS = TRACK_DEFS || [];
 (function () {
-  // Ghoufi, Alžirija (Ghoufi, Algeria): a road of docs/gorske-proge.md (track 17), lengthened to ~1:30 along the same road (9. 12.). Made by tools/nova-proga.mjs; the data between the two marks by
+  // Ghoufi, Alžirija (Ghoufi, Algeria): a road of docs/gorske-proge.md (track 17), lengthened from 0.57 to 2.8 km (gold 72 s) along the same road (9. 12.). Made by tools/nova-proga.mjs; the data between the two marks by
   // tools/proga-uvoz.mjs from OpenStreetMap (© OpenStreetMap contributors, ODbL 1.0: the centre line, the side roads, the buildings, the lifts,
   // the ski runs, the water, the car parks), Copernicus DEM GLO-30 (the heights) and ESA WorldCover 2021 (the land cover, CC BY 4.0); derived data
   // under ODbL 1.0. One card, four ways to drive it (def.modes), as Vršič: a race against the rivals over the closed road, a time trial, a duel in
@@ -39,7 +39,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
       { n: 'Rob kanjona', d: 1135, say: ['Along the rock rim of the canyon!', 'The canyon rim right there, keep it on the road!'] },
       { n: 'Počivališče', d: 1225, say: ['Past the lay-by on the rim!', 'The lay-by flashes past, no stopping today!'] },
       { n: 'Pečina', d: 1380, say: ['The cliff drops away right beside the road!', 'Rock and air beside the tarmac here!'] },
-      { n: 'Zadnje počivališče', d: 1960, say: ['Past the last lay-by, the road runs on along the rim!', 'The last lay-by, and still a long way to the finish!'] },
+      { n: 'Zadnje počivališče', d: 1960, say: ['Past the last lay-by, the road runs on along the rim!', 'The last lay-by, eight hundred metres to the finish!'] },
     ],
     // the flight over the road before the race (js/render.js def.fly: metres after the start line, -1 the finish)
     fly: [[0, 'START'], [455, 'Palmov gaj oaze'], [615, 'Balcon de Ghoufi'], [1380, 'Pečina'], [1960, 'Zadnje počivališče'], [-1, 'CILJ']],
