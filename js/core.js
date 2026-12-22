@@ -5275,7 +5275,7 @@ const Core = (function () {
           const pw = (M.aiPass || 3.3) * (c.chr ? 1.08 - 0.16 * Math.min(1, aiAgg(c) + (threat.isPlayer && c.chr.zbMad > 0.3 ? 0.3 : 0)) : 1) + (fr ? aiAcross(threat, T) : 0), room = (s) => s > 0 ? roomR : roomL, dl = (fr ? rlHere + c.aiOff : q.d) - oPos;   // (aiPass: the formula passes wider; an aggressive driver a little closer)
           let side = Math.abs(dl) > 0.8 && room(Math.sign(dl)) > pw - 1 && !c.pol ? Math.sign(dl) : roomR > roomL ? 1 : -1;   // (already out on one side of it, with room there: that side, not across behind it)
           if (aiLaneBusy(c, race, threat, oPos + side * pw, tgap)) side = room(-side) > pw - 1 && !aiLaneBusy(c, race, threat, oPos - side * pw, tgap) ? -side : 0;   // (a car in that lane, alongside or beside the car ahead: the other side, or behind it in its wake)
-          target = clamp(oPos + side * pw - rlHere, -2 * wq, 2 * wq);
+          target = !side && dnf(threat) ? c.laneBias : clamp(oPos + side * pw - rlHere, -2 * wq, 2 * wq);   // (no lane free yet past a car out of the race: on its own line, not over behind it, where it stands)
           c.passing = side ? 1 : 0;
         }
       } else c.passing = 0;
