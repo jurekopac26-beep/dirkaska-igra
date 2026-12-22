@@ -7,9 +7,10 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
-| Notranjost KONDORJA GT na ravni KOLIBRIJA; nato poškodbe v garaži (po #1868) | biketraveler | `notranjost/kondor` | #1882 | 22. 12.: notranjost narejena, streha po udarcih enaka kot na `main`, vsebuje #1854 (gre prvi); poškodbe v garaži čakajo #1868 |
+| Notranjost KONDORJA GT na ravni KOLIBRIJA; nato poškodbe v garaži (po #1868) | biketraveler | `notranjost/kondor` | #1882 | 22. 12.: notranji blok obrezan na 949 (meja 1400, Visoki 1750), streha po udarcih enaka kot na `main`, `deli-pregled kondor` 15/15; vsebuje #1854 (gre prvi); poškodbe v garaži čakajo #1868 |
 | kondor: motorni prostor na ravni KOLIBRIJA (odločitev 22. 12.: vsak avto svoj motor, vsak avto svoja seja) | biketraveler | `masina/kondor` | #2007 | osnutek 22. 12., po #1882: V12 z deli v notranjem bloku (1257 → 1779, Visoki 2179), zunanjost enaka; `deli-pregled kondor` 15/15 |
 | Garaža: deli KONDORJA GT (35 delov po meri, seznam na #382) | biketraveler | `garaza/kondor-gt-deli` | #1854 | Ready 22. 12.: vseh 38 mest, pregled 15/15; čaka CI in Združevanje |
+| Notranjost MIŠKE na ravni KOLIBRIJA (sedeži, volan, armaturna plošča, pedala, ročica, obloge, tla) | partyslo | `notranjost/miska` | #1927 | Ready 22. 12.: popravek po pregledu (zadnja klop znotraj sten zadnjih kolotekov), spojen svež `main`; brskalniška `cars-ui` in `garage` v CI, golden prek `golden.yml` |
 | CI hitreje: poteki samo za Ready PR, »Meja telefona« po oznaki, Hitri krog s toliko deli, kot jih rabi (uporabnik 22. 12.) | jure.kopac26 | `popravek/ci-hitreje` | #1918 | Ready 22. 12.: samo `.github/workflows/`, povezani testi in actionlint zeleni |
 | Rdeč `main`: nestabilna testa `perf` (`gneca-spa`, 243 klicev ob meji 238) in `denar` (obvestilo izgine po 6 s); samo testa, `docs/nestabilni-testi.md`, 16 in 17 | partyslo | `popravek/gneca-spa-nestabilen` | #1835 | popravljeno 21. 12.: Spa v 8 od 8 zagonih 204 (največ 212); meja in golden ista |
 | Popravek rdečega `main`: kit.test.js (medved), odsevnika iz `avti-realizem.js` (#1618) v četrtinah | biketraveler | `popravek-main-kit-medved` | #1795 | Ready 21. 12.: odsevnika na `bumperR`, kit in povezani zeleni |
@@ -276,13 +277,9 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 | 10.28 | #1671 | Dodelava: Termas de Río Hondo, Argentina (zvoki okolja Gran Chaca; `dodelava/riohondo-2`) | biketraveler | Svež `main` spojen 9. 12. (P979), ožji krog in `stamp --check` zelena; Ready. |
 | 9. 12. | #1274 | Grafika: luči prometa (`grafika/luci-prometa`) | biketraveler | Spoj `main`, perf.json iz `main`; Sa Calobra 295 klicev / 897 tisoč oglišč. Ready for review; lokalnih 9 od 18 brskalniških testov zelenih (20 min), ostalo CI. |
 | 10.27 | #1526 | Pikes Peak: ovinek »Ovinek pod vrhom« (ime samo iz OSM; `pravno/pikes-ovinek`); odobril uporabnik 4. 12. | biketraveler | osnutek; spojen svež `main`, `test:related` 19/19 in `stamp --check` OK 4. 12.; »Ready for review« ob mestu med prvima dvema. |
-| 10.27 | #1562 | Dodelava proge Bâlea: koče, postaja žičnice, jezero po OSM (`dodelava/balea`, O-28-6) | partyslo | osnutek čaka »ok«; paket S in E narejena (9. 12., `3f94e6c`), spojen svež `main`, ožji krog zelen. |
-| 10.27 | #1615 | Zbirka: komentator po progah, 15 prog (`zbirna/komentator`) | biketraveler | spojen svež `main`, rdeči Katu test je že popravljen na `main`; čaka zeleni CI. |
 | 10.27 | #1619 | Zbirna obcestje: #1535 in #1536 (obcestje B, brez podatkov v OSM, samo docs; `zbirna/obcestje`) | jure.kopac26 | pregledan 9. 12. (samo docs, brez kršitev); spojen svež `main`; »Ready for review« ob mestu med prvima dvema. |
 | 10.27 | #1668 | Dodelava: Sosnová, Češka (`dodelava/sosnova-2`) | biketraveler | Ready for review 9. 12.; svež `main`, povezani testi zeleni (3/3), Matejev »ok« 9. 12. ob 4.06. |
-| 10.27 | #1562 | Dodelava proge Bâlea: koče, postaja žičnice, jezero po OSM (`dodelava/balea`, O-28-6) | partyslo | osnutek čaka »ok«; paket S in E narejena (9. 12., `3f94e6c`), spojen svež `main`, ožji krog zelen. |
 | 10.27 | #1691 | Podaljšava Tapini, Papua Nova Gvineja, ~0,98 km (`podaljsava/tapini`, vsebuje #1208) | jure.kopac26 | spojen svež `main` (9. 12.), golden vrnjen na `main`, nov naredi `golden.yml`. |
-| 10.27 | #1615 | Zbirka: komentator po progah, 15 prog (`zbirna/komentator`) | biketraveler | spojen svež `main`, rdeči Katu test je že popravljen na `main`; čaka zeleni CI. |
 | 10.28 | #1689 | Podaljšava proge: Luanda, Angola (`podaljsava/luanda`) | jure.kopac26 | svež `main` spojen 9. 12. (merge), golden iz `main` (novega naredi `golden.yml`); čaka CI. |
 | 10.28 | #1688 | Podaljšava: Isuna, Butan na ~1:30 (`podaljsava/isuna`) | jure.kopac26 | svež `main` spojen 9. 12., »Ready for review«; golden naredi `golden.yml`. |
 | 10.28 | #1657 | Dodelava: Biķernieki, Latvija (poti gozdnega parka iz OSM, komentator; `dodelava/bikernieki-poti`) | biketraveler | 9. 12. (P977): spojen svež `main`, rišejo se samo poti, ki jih Realizem 15 ne (slabo vidne, stopnice, oprema); golden prek `golden.yml`; Ready, združi Združevanje. |
