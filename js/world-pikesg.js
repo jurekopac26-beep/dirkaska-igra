@@ -158,7 +158,7 @@
     const taken = (x, z, r) => { for (const m of mine) if ((x - m[0]) ** 2 + (z - m[1]) ** 2 < (r + m[2]) ** 2) return true; return false; };
     const rough = (x, z, r) => { const a = gy(x + r, z), b = gy(x - r, z), c = gy(x, z + r), d = gy(x, z - r); return Math.max(a, b, c, d) - Math.min(a, b, c, d); };
     const free = (p, r, dd, mr) => near(p.x, p.z).dd >= dd && !hard(p.x, p.z) && !taken(p.x, p.z, r) && rough(p.x, p.z, r) <= mr;
-    const claim = (p, r) => { mine.push([p.x, p.z, r]); return p; };
+    const claim = (p, r) => { mine.push([p.x, p.z, r]); const e = { x: p.x, z: p.z, r: r + 1.6 }; K.excl.push(e); K.crSoft.add(e); return p; };   // (1.6: a boulder's own radius; soft: trees and boulders keep clear, the crowds stay as they are)
     const lowY = (p, r) => Math.min(p.y, gy(p.x + r, p.z), gy(p.x - r, p.z), gy(p.x, p.z + r), gy(p.x, p.z - r));
     const spot = (sa, sb, side, exs, r, dd, mr) => { for (let s = sa; s <= sb; s += 3) for (const ex of exs) { const p = pt(s, side, ex); if (free(p, r, dd, mr)) return claim(p, r); } return null; };
     const calmer = (sa, sb, ex) => { let a = 0, b = 0; for (let s = sa; s <= sb; s += 6) { const p = pt(s, 1, ex), q = pt(s, -1, ex); a += rough(p.x, p.z, 2.5) + (hard(p.x, p.z) ? 3 : 0); b += rough(q.x, q.z, 2.5) + (hard(q.x, q.z) ? 3 : 0); } return a <= b ? 1 : -1; };
