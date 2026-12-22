@@ -79,7 +79,7 @@ if tid=='riohondo':
     for wid,nds,tg in W:
         if tg.get('highway')=='residential':
             P=pts(nds)
-            if min(d2(*p) for p in P)<140: out.setdefault('STREETS',[]).append(('w'+wid,flat(rdp(P,0.25))))
+            if min(d2(*p) for p in P)<210: out.setdefault('STREETS',[]).append(('w'+wid,flat(rdp(P,0.25))))
     for nid,(la,lo,tg) in N.items():
         if tg.get('man_made') in('mast','tower'): x,z=xz(la,lo); out[tg['man_made']]=('n'+nid,r1(x),r1(z))
 json.dump(out,open(f'../{tid}.data.json','w'))
