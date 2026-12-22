@@ -584,7 +584,7 @@ Datoteke v `golden/` so posnetek pravilnega obnašanja. Če spremembo naredimo *
 dodamo drevesa na progo), jih osvežimo z `npm run golden:update` in spremembo razložimo v commitu. Pri preurejanju
 kode brez sprememb obnašanja se ne smejo spremeniti. Kadar sprememba zadeva le nekaj prog, osvežimo samo njihov svet
 (`WORLD_ONLY=montreal node tests/browser/world.test.mjs --update`) in obremenitev (`PERF_ONLY=montreal node tests/browser/perf.test.mjs --update`);
-vrednosti drugih prog ostanejo.
+vrednosti drugih prog ostanejo. V Actions isto za vse štiri vrste referenc naredi vhod `proge` (`golden.yml`: `-f 'inputs[proge]=montreal,spa'`; prazen = vse proge).
 
 `golden/trki.json` (različice trkov, `trki.test.js`) ni del `npm run golden:update`: po **namerni** spremembi ene od različic jo
 zapiše samo `node tests/trki.test.js --update`. Vnosi različic 1–5 (`sim`, `arc`, `soft`, `stunt`, `old`) so varovalo, da delo na
