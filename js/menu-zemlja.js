@@ -26,7 +26,7 @@ window.MenuZemlja = (function () {
   const FOV_UP = 60, FOV_SIDE = 2 * Math.atan(0.5 / (0.45 * Math.sqrt(DFAR * DFAR - 1))) / (Math.PI / 180);
   // the kind of each track (the user's of 26. 11. 2026): the colour of its country here and of the chosen card's frame (css/menu.css .v-*); a new track goes to one of the five
   const VRSTE = {
-    dirkalisce: 'aguascalientes batangas bathurst bikernieki buriram kagerod kildare lombok lusail montreal nring pembrey quezaltepeque rbring riohondo sakhir sepang silkeborg sosnova spa tuzla zandvoort jezero toskana zurich hiva livorno',
+    dirkalisce: 'aguascalientes batangas bathurst bikernieki buriram kagerod kildare lombok lusail montreal nring pembrey quezaltepeque rbring riohondo sakhir sepang silkeborg sosnova spa tuzla zandvoort jezero toskana london zurich hiva livorno',
     sneg: 'koli medeu caracoles balea gudauri',
     mivka: 'eljem ghoufi isalo',
     nevarne: 'killar mapileng tapini katu tianmen isuna',

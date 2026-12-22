@@ -479,4 +479,5 @@ Zgodovina; novejša odločitev je pred starejšo (npr. O-1-28, O-2-2 za število
 - **O-21-1** Izbris zamrznjenih prog (`izbris_obseg_2112`, odgovor A): Zürich ostane, avti ostanejo, kot so.
 - **O-21-2** »Vrsic naj ostane zamrznena proga« (`vrsic_osvezitev_2112`): Vršič ni več »Za izbris«; ostane v igri zamrznjen (`test: true`), brez sprememb, z misijo 01. PR #1754 (osvežitev Vršiča) počaka.
 - **O-21-3** Finska: ena proga (`finska_ena_proga_2112`, odgovor A, 22. 12. ob 0.04): ostane Koli, Harju v izbris v istem PR; misija 10 (Harju) čaka 2.0. Nadomešča »Harju ostane v igri, dokler Koli ni na `main`«.
-- Po teh odločitvah PR #1756 izbriše 44 prog (seznam v `docs/igra.md` na vrhu); zamrznjene ostanejo Jezero, Toskana, Vršič in Zürich.
+- **London ostane** (odločitev uporabnika, 22. 12., po seznamu izbrisa v PR #1756): ostane v igri zamrznjen (`pending: true`), brez sprememb, enak kot na `main`.
+- Po teh odločitvah PR #1756 izbriše 43 prog (seznam v `docs/igra.md` na vrhu); zamrznjene ostanejo Jezero, Toskana, Vršič, Zürich in London (`pending: true`).
