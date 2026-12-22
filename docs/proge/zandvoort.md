@@ -1,6 +1,6 @@
 # Zandvoort, Nizozemska
 
-[← Vse proge](../../README.md#proge) · proga `zandvoort` (`js/tracks/zandvoort.js`, okolica `js/world-zandvoort.js` na skupnem graditelju `js/world-rbring.js`; načrt v [`docs/nove-proge-1-0.md`](../nove-proge-1-0.md), linija B4)
+[← Vse proge](../../README.md#proge) · proga `zandvoort` (`js/tracks/zandvoort.js`, okolica `js/world-zandvoort.js` in `js/world-zandvoort-stavbe.js` na skupnem graditelju `js/world-rbring.js`; načrt v [`docs/nove-proge-1-0.md`](../nove-proge-1-0.md), linija B4)
 
 Dirkališče v sipinah ob Severnem morju severno od Zandvoorta (Severna Holandija), v pravi postavitvi in pravem merilu: **4,26 km** (4.252 m na naši črti), v smeri urinega kazalca, **3 krogi**, z boksi. Start in cilj sta na ciljni ravnini ob obali (OSM `raceway=finish`). Potek je iz OpenStreetMap, višine iz višinskega modela Copernicus GLO-30 (brez krošenj dreves in stavb): proga leži nizko med sipinami (start 4,7 m nad morjem), najvišje je za hitro eso, pred desnim v dolino (~1,5 km), najnižje pri šikani (~3,2 km), 8 m razpona, strmine do 4,9 %. Ovinka **nagnjeni levi** in **nagnjeni zadnji ovinek** sta nagnjena za ~18° (zunanji rob višje, `def.bank`). Med vožnjo se pod uro izpišejo opisna imena ovinkov in zanimivosti ob njih, 15 mest po vrsti kroga (Lasnica na koncu ravnine, Desni za boksi, Nagnjeni levi, Greben sipine, Hitra esa, Desni v dolino, Ostri desni, Igrišče za golf, Desni ob ribniku, Levi okoli sipine, Stolp v sipinah, Šikana, Desni pred zadnjim, Nagnjeni zadnji ovinek, Ciljna ravnina).
 
@@ -12,6 +12,17 @@ Dirkališče v sipinah ob Severnem morju severno od Zandvoorta (Severna Holandij
 - **Približki:** ovinki so zglajeni (Gauss 5 m), zato je naša črta 4.252 m; višine so iz satelitskega modela, od katerega sta odšteti višina krošenj in stavb (±1 m); nagib ovinkov (~18°) je ocenjen po javnih opisih proge; ribniki so v teren vrezani do ~1,8 m, gladina je ocenjena iz terena ob bregu in ostane pod prelivom iz kotanje (ribnik na pobočju globljega je zato plitvejši); višine stavb so ocenjene, kjer jih OSM nima; drevesa in grmi so po rabi tal, ne po pravih legah. Zavitost na naši zglajeni črti je ~378 °/km.
 - **Viri:** © OpenStreetMap (ODbL 1.0), Copernicus DEM GLO-30, ESA WorldCover 2021, višina krošenj Meta in WRI (glej »Zasluge« v `README.md`). Orodji: `tools/proga-podatki.py` (nastavitve `tools/zandvoort/config.json`) in `tools/zandvoort/build.py`.
 - **Test:** `tests/zandvoort.test.js` (ime, dolžina, smer in zavitost, ovinki po vrsti in smeri, nagib obeh nagnjenih ovinkov, višine in strmine, boksi, izletne cone, okolica, ribniki za ograjami, dirka v suhem in v dežju).
+
+## Stavbe, tribuna in gumeni zid po OSM (22. 12. 2026)
+
+Primerjava proge z OpenStreetMap (glavni API, 22. 12. 2026). Vožnja, črta, širina ceste in ograje so nespremenjene; spremeni se samo videz.
+
+- **Velike stavbe** (`def.stavbe`, riše `js/world-zandvoort-stavbe.js`): štiri stavbe stojijo na svojih pravih tlorisih. Stavba s 1.556 m² desno pri ~1.000–1.060 m je prej manjkala. Tri stavbe desno pri ~3.900 m (624, 772 in 240 m²) so bile prej škatle.
+- **Glavna tribuna** stoji od 45 m pred črto do 32 m za njo (prej do 40 m), 17,1 m od sredine ceste (OSM `building=grandstand`).
+- **Gumeni zid** levo na zunanji strani šikane, 3.261–3.315 m (`def.tyres`, OSM `barrier=tyres`): videz ograje na isti črti; trk je enak kot prej.
+- **Ocenjeno, ker OSM tega nima:** višine stavb (7,5 m nad 500 m², sicer 5,5 m), svetla obloga, ravne strehe in okna.
+- **Še odprto:** podhod za pešce (pri 224 m) in servisna podhoda (~3.655 m in ~4.021 m) potrebujejo izrez v terenu, videza portalov OSM nima; zid boksov sega v OSM do 386 m in zemljevid ima cesto široko 10 m (pri nas 11 m), a to bi spremenilo vožnjo; natančnejše nizozemske višine (AHN) iz te seje niso bile dosegljive, zato ostane Copernicus GLO-30; tri male hiške iz OSM (~3 × 3 m; pri ~1.040, ~2.018 in ~2.246 m) stojijo na ograji ali pred njo, tako je bilo že prej.
+- **Slike zdaj in potem:** 1.020 m: [prej](../slike/zandvoort-stavbe/pred-1020m.webp), [potem](../slike/zandvoort-stavbe/po-1020m.webp); 2.880 m: [prej](../slike/zandvoort-stavbe/pred-2880m.webp), [potem](../slike/zandvoort-stavbe/po-2880m.webp); 3.255 m: [prej](../slike/zandvoort-stavbe/pred-3255m.webp), [potem](../slike/zandvoort-stavbe/po-3255m.webp); 3.920 m: [prej](../slike/zandvoort-stavbe/pred-3920m.webp), [potem](../slike/zandvoort-stavbe/po-3920m.webp); 4.200 m: [prej](../slike/zandvoort-stavbe/pred-4200m.webp), [potem](../slike/zandvoort-stavbe/po-4200m.webp).
 
 ## Raziskava kraja (dodelava do ravni Pikes Peaka, 28. 11. 2026)
 

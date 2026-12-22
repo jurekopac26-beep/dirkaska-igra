@@ -73,9 +73,21 @@ PIT_ROW = [10, 175]
 PIT_BOX = [0, 186, 1]   # (the garages: World's RB_LOOK.zandvoort.pitBox)
 WALLS = [[-240, 255, 1, 2.5]]
 # grandstands [from, to, side, rows, roof, sections, orange, name]: the main stand opposite the pits (OSM building=grandstand), the stands on the
-# dunes outside the hairpin, outside the banked left and outside the banked last corner (the orange crowds of a home race)
-STANDS = [[-45, 40, -1, 10, 1, 4, 1, 'ZANDVOORT'], [330, 420, -1, 9, 0, 3, 1, 'NOORD-HOLLAND'], [790, 860, 1, 8, 0, 2, 1, 'KENNEMERLAND'], [3710, 3790, -1, 8, 0, 3, 1, 'NEDERLAND']]
+# dunes outside the hairpin, outside the banked left and outside the banked last corner (the orange crowds of a home race). The main stand on its
+# OSM outline (way 52473180: 45 m before the line to 32 m after it, its front 17.1 m from the centre line: the 9th number)
+STANDS = [[-45, 32, -1, 10, 1, 4, 1, 'ZANDVOORT', 17.1], [330, 420, -1, 9, 0, 3, 1, 'NOORD-HOLLAND'], [790, 860, 1, 8, 0, 2, 1, 'KENNEMERLAND'], [3710, 3790, -1, 8, 0, 3, 1, 'NEDERLAND']]
 SECTORS = [1450, 2900]
+# tyre walls (OSM barrier=tyres, ways 1318852316 and 1318852317: the only two): [from, to, side], the look of the barrier only
+TYRES = [[3261, 3315, -1]]
+# the big buildings on their real outlines (zandvoort.json, bldOutline: [index in bld, [x, z, ...]]; js/world-zandvoort-stavbe.js draws them; the
+# pit building (0) and the main stand (1) are the builder's); the height by the same rule as the boxes: 7.5 m over 500 m2, 5.5 m over 100 m2 (OSM has none)
+def outlines():
+    out = []
+    for k, p in J['bldOutline']:
+        if k < 2: continue
+        a = np.array(p).reshape(-1, 2); q = np.roll(a, -1, 0); m2 = abs(float((a[:, 0] * q[:, 1] - q[:, 0] * a[:, 1]).sum())) / 2
+        out.append([7.5 if m2 > 500 else 5.5] + [float(v) if v % 1 else int(v) for v in p])
+    return out
 REAL_KM = 4.259
 
 def f1(v): return ('%.1f' % v).rstrip('0').rstrip('.') if abs(v - round(v)) > 1e-9 else str(int(round(v)))
@@ -236,6 +248,8 @@ var TRACK_DEFS = TRACK_DEFS || [];
     pit: %(pit)s,   // pit lane on the right of the main straight: [centre offset to the right, from, to, the player's box] (metres from the finish line)
     pitRow: %(row)s,   // the first and the last of the 13 crews' boxes (the garages: RB_LOOK.zandvoort.pitBox)
     walls: %(walls)s,   // the pit wall 2.5 m past the road's edge along the lane
+    tyres: %(tyres)s,   // tyre walls [from, to, side] (OSM barrier=tyres): the look of the barrier outside the chicane, on the same line
+    stavbe: %(stavbe)s,   // the big buildings on their OSM outlines [height, x, z, ...] (js/world-zandvoort-stavbe.js)
     // grandstands [from, to, side (-1 left, 1 right), rows, roof, sections, orange, name]: the main stand opposite the pits, the stands on the dunes outside the hairpin, the banked left and the banked last corner
     stands: %(stands)s,
     zaslon: { d: -49, side: -1, off: 16.5 },   // the big screen (js/world-zaslon.js) by the grandstand on the left, turned towards the cars coming (node tools/zaslon-mesto.mjs zandvoort)
@@ -247,7 +261,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
   });
 })();
 ''' % dict(km='%.2f' % (LEN / 1000), zvh=zvh, desc=json.dumps(DESC, ensure_ascii=False), desc_en=json.dumps(DESC_EN, ensure_ascii=False), real=REAL_KM, names='\n'.join(names), turns=turns,
-           bank=json.dumps(BANK), pit=json.dumps(PIT), row=json.dumps(PIT_ROW), walls=json.dumps(WALLS), stands=js(STANDS).replace(',', ', '),
+           bank=json.dumps(BANK), pit=json.dumps(PIT), row=json.dumps(PIT_ROW), walls=json.dumps(WALLS), tyres=json.dumps(TYRES), stavbe=js(outlines()), stands=js(STANDS).replace(',', ', '),
            sectors=json.dumps(SECTORS), dem=js(D), lc=js(LC), sk=js(SK), pts=pts)
     path = os.path.join(ROOT, 'js', 'tracks', 'zandvoort.js'); open(path, 'w').write(src)
     print('wrote', path, len(src.encode()) // 1024, 'KB;', NP, 'points, %.1f m;' % LEN, len(hk), 'heights; dem', D['nx'], 'x', D['nz'], '; lc', LC['nx'], 'x', LC['nz'],

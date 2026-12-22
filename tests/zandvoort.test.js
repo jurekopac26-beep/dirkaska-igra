@@ -3,7 +3,7 @@
 // banked corners (the banked left after the pits, the banked last corner onto the straight), the road tilted up to the outside of each;
 // the heights (the dunes: the highest after the crest, the lowest by the chicane); the pits on the right of the main straight past the start
 // line; the run-offs (wider than 3 m past the asphalt along most of the lap); the scenery data (terrain, land cover, the ponds in the dune
-// valleys off the road, the sand, the buildings); a whole AI race in the dry and in the rain.
+// valleys off the road, the sand, the buildings, the big ones on their outlines, the tyre wall); a whole AI race in the dry and in the rain.
 //   node tests/zandvoort.test.js
 'use strict';
 const { loadCore } = require('./lib/core.js');
@@ -97,6 +97,16 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
     inGrid(def.dem) && inGrid(def.lc) && def.stands.map(s => s[7]).join() === 'ZANDVOORT,NOORD-HOLLAND,KENNEMERLAND,NEDERLAND' && sk.sand.length >= 5 && sk.bld.length / 6 >= 4,
     `${sk.sand.length} sand outlines, ${sk.bld.length / 6} buildings`);
   check('the ponds: the mask whole (its runs fill its cells), 8 or more ponds, each at least 3 m past the barriers', k === M.length && ponds >= 8 && clear >= 3, `${ponds} ponds, nearest ${clear.toFixed(1)} m past the barriers`);
+  // the big buildings on their OSM outlines (js/world-zandvoort-stavbe.js), the tyre wall (OSM barrier=tyres), the main stand's own place
+  const B = def.stavbe || [], SB = def.stands[0], ty = def.tyres || []; let out = 1e9; const areas = [];
+  for (const b of B) { let ar = 0; const m = (b.length - 1) / 2, X = (i) => b[1 + 2 * (i % m)], Z = (i) => b[2 + 2 * (i % m)];
+    for (let i = 0; i < m; i++) { ar += X(i) * Z(i + 1) - X(i + 1) * Z(i);
+      const L = Math.hypot(X(i + 1) - X(i), Z(i + 1) - Z(i)); for (let u = 0; u < L; u += 2) { const q = near(X(i) + (X(i + 1) - X(i)) * u / L, Z(i) + (Z(i + 1) - Z(i)) * u / L); out = Math.min(out, Math.abs(q.lat) - (q.lat > 0 ? T.br[q.i] : T.bl[q.i])); } }
+    areas.push(Math.round(Math.abs(ar / 2))); }
+  check('the big buildings: 4 outlines from OSM (the largest over 1,400 m²), 4 to 9 m high, every wall at least 2 m past the barriers',
+    B.length === 4 && Math.max(...areas) > 1400 && B.every(b => b.length % 2 === 1 && b.length >= 9 && b[0] >= 4 && b[0] <= 9) && out >= 2, `${areas.join(', ')} m², nearest wall ${out.toFixed(1)} m past the barriers`);
+  check('the main stand from 45 m before the line to 32 m after it (OSM), its front behind the barrier; one tyre wall on the left outside the chicane, 40 to 70 m long',
+    SB[0] === -45 && SB[1] === 32 && SB[8] > T.bl[T.idx(T.startS)] && ty.length === 1 && ty[0][2] === -1 && ty[0][0] > 3200 && ty[0][1] < 3350 && ty[0][1] - ty[0][0] >= 40 && ty[0][1] - ty[0][0] <= 70, JSON.stringify([SB.slice(0, 2), ty]));
 }
 // 7. a whole race: 12 AI and the player on the autopilot, 2 laps, everyone to the finish without a rescue; in the rain 10-25 % slower (a third less grip in the wet: docs/dez-sneg.md) (seed
 // 13: with seed 11 a car spun in the rain in the melee off the grid, came to rest against the pit wall facing back and held the player
