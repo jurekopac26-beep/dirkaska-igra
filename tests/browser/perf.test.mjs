@@ -167,6 +167,11 @@ async function gneca() {
     const r = await page.evaluate(async (T) => {
       if (Render.world.landmarkLoad) await Render.world.landmarkLoad;
       const g = window.__game; let seed = 12345; Math.random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+      // the rubber and the marbles on the road (js/render.js) are meshes built the first time they show, each named by three.js with
+      // draws of Math.random, which the race shares. The real frames after the menu had them built already or not, by the machine's speed,
+      // and the race went one of several ways (Spa: 212 or 243 draw calls). Marked as another line's, they are always built again in the
+      // measured race, as when perf.json was recorded (docs/nestabilni-testi.md, 16)
+      for (const n of ['marbles', 'rubberline']) { const o = Render.scene.getObjectByName(n); if (o) o.userData.gl = NaN; }
       g.onAction('restart'); g.pause();
       const P = g.race.player, s = []; let t = 0, ms = 0, nf = 0;
       for (const at of T) {
