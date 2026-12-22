@@ -597,7 +597,7 @@
   function doPaint(col) {
     const c = C(); if (!c || !COLORS[col] || col === c.color) return;
     if (!c.own) { ppOff(); c.color = col; save(); render(); queueThumbs([S.car]); G.paint(COLORS[col][0], stripeOf(c)); return; }   // (a car not bought: the same paint show, free, nothing else changed; user 18. 12. 2026: »vrni animacijo«)
-    lastCost = 0; ppArm(); c.color = col; c.cond.clean = 1; c.cond.body = 1; save(); render(); queueThumbs([S.car]);
+    lastCost = 0; ppArm(); c.color = col; c.cond.clean = 1; c.cond.body = 1; delete c.wreck; save(); render(); queueThumbs([S.car]);
     G.paint(COLORS[col][0], stripeOf(c));
   }
   // (the car at once in that colour, no show: N5, 15. 12. 2026; the tests' and a car's not owned)
