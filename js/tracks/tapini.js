@@ -19,10 +19,10 @@ var TRACK_DEFS = TRACK_DEFS || [];
     relief: { seed: 67, ruts: { h: 0.13, at: 0.95, w: 0.32, ridge: 0.45, cover: 0.9, g: 0.85 }, logs: { n: 1.2, n0: 2, len: [6, 11], gap: [0.3, 0.38], h: [0.11, 0.15], g: 0.8 },
       mud: { n: 10, r: [0.8, 2.4], g: 0.62 }, holes: { n: 8, r: [0.35, 0.8], h: [0.06, 0.14], wet: 0.5 }, wave: { h: 0.05, l: 8.5, twist: 0.8 },
       tilt: { amp: 0.03, l: 30 }, ai: { v: 9.5, k: 26, min: 4 } },
-    // medal times of the time trial (s), dry and in the rain (decision tapini-medalje = 1, 3. 12. 2026): the tanker on the slow autopilot (def.aiVmax,
-    // the procedure of tests/tapini.test.js in #1365; the 0.98 km road of 9. 12.: 85.0 s dry, 86.3 s rain) x 1.02 (gold); silver and bronze the gaps of
-    // tools/nova-proga.mjs (x 1.06/1.01, x 1.14/1.01 of the gold)
-    medals: {cs:[87,91,98],wet:{cs:[88,92,99]}},
+    // medal times of the time trial (s), dry and in the rain, in summer and in winter: the tanker on the slow autopilot (def.aiVmax) over the rugged road
+    // (def.relief; the user's decision of 22. 12. 2026, option B: the relief stays, new medals): 144.0 s dry, 177.5 s rain, 168.6 s winter, 203.3 s snow
+    // x 1.02 (gold), 1.15 (silver), 1.40 (bronze) (tools/nova-proga.mjs --medalje); before, without the relief's physics, 87/91/98 s
+    medals: {cs:[147,166,202],wet:{cs:[181,204,248]},winter:{cs:[172,194,236],wet:{cs:[207,234,285]}}},
     // the look of the light and the haze (render's theme for this road: js/render.js reads def.look when it has none of its own)
     look: { fog: 0xd6dcd4, sun: 0xfff2dc, sunI: 1.28, sky: 0xb4cff0, gnd: 0x5a5e40, hemiI: 0.62, tint: [1.0, 1.0, 1.0], sat: 1.04, sunOff: [-64, 96, -58], split: [[0.96, 0.99, 1.06], [1.04, 1.0, 0.95]] },
     // the places along the road (docs/proge/tapini.md; OSM): the road's name, the Loloipa's gorge on the right (the river ~208 m off and
