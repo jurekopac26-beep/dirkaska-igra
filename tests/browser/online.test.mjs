@@ -201,7 +201,8 @@ try {
   T.check('quick match: a third one taps and comes into the same room (up to 22); everyone sees the three, the host can start now', rE.role === 'guest' && rE.host === 'Cene' && /V sobi vas je 3 od 22/.test(room3.status) && /V sobi vas je 3 od 22/.test(d3) &&
     ['Cene', 'Dana', 'Eva'].every(n => room3.players.includes(n)) && room3.go && !room3.locked, `${JSON.stringify(rE)} | host: ${JSON.stringify(room3)} | Dana: ${d3}`);
   // the host starts before the room is full: the race is for the three; the next one to tap waits in a new room
-  for (const x of [C, D, E]) await x.page.evaluate(() => { window.__game.autoDrive = true; const t = document.getElementById('on-track'); if (t.value !== 'jezero' && window.__game.net.role === 'host') { t.value = 'jezero'; t.dispatchEvent(new Event('change')); } });
+  // (Krásna Hôrka: its race loads scripts of its own, the region's traffic; see the versions below)
+  for (const x of [C, D, E]) await x.page.evaluate(() => { window.__game.autoDrive = true; const t = document.getElementById('on-track'); if (t.value !== 'krasnahorka' && window.__game.net.role === 'host') { t.value = 'krasnahorka'; t.dispatchEvent(new Event('change')); } });
   await C.page.evaluate(() => window.__game.onAction('net-go'));
   const lockC = await C.page.evaluate(() => { const g = window.__game.net; return { locked: g.locked, grid: g.setup ? g.setup.grid : g.race ? g.race.grid : null }; });
   await tap(F);
@@ -231,7 +232,10 @@ try {
   T.check('quick match: two who tap at the same moment meet (one waits, one connects)', sC !== sD && [sC, sD].includes('host'), `${sC} / ${sD}`);
   await leave(C); await leave(D); await wait(1500);
   // a waiting place whose owner is gone without a word (a phone that lost its network): skipped after a few seconds
-  const ver = (await E.page.evaluate(() => window.__game.ver)).replace(/[^A-Za-z0-9]/g, '');
+  const vers = await Promise.all([C, D, E, F].map(q => q.page.evaluate(() => ({ v: window.__game.ver, n: document.querySelectorAll('script[src]').length }))));
+  T.check('the same game is the same version on every phone, whatever tracks each has driven (the scripts a race added do not count)',
+    vers.every(x => x.v === vers[0].v) && new Set(vers.map(x => x.n)).size > 1, JSON.stringify(vers));
+  const ver = vers[2].v.replace(/[^A-Za-z0-9]/g, '');
   for (let k = 0; ; k++) {   // (the place must really be the dead one's: OPEN, not ID-TAKEN while the last room's host still holds it)
     dead = new WebSocket(`ws://127.0.0.1:${port}/peerjs?key=peerjs&id=apex-racing-dirkaska-q${ver}-0&token=dead`);
     const first = await new Promise((res) => { dead.once('message', (m) => res(String(m))); dead.once('error', (e) => res('error ' + e.message)); dead.once('close', () => res('closed')); });
