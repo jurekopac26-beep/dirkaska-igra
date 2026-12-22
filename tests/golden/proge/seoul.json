@@ -8,7 +8,7 @@
     -81.16
    ],
    "cover": {
-    "dmg": 0.05,
+    "dmg": 0,
     "loose": 0,
     "rescues": 0,
     "repairs": 0
@@ -43,11 +43,11 @@
    }
   },
   "seoul/crash/cs": {
-   "digest": "91e0192763442e15eee747ea",
-   "lead": 1822.6,
+   "digest": "d178428afae6bfd3efb32156",
+   "lead": 1822.4,
    "car0": [
-    -948.41,
-    -98.6
+    -946.07,
+    -100.5
    ],
    "cover": {
     "dmg": 0.73,
@@ -57,11 +57,11 @@
    }
   },
   "seoul/formula/cs": {
-   "digest": "dc1a996d0f628fda110cc19a",
-   "lead": 2009.4,
+   "digest": "0b899788b667703214a309b3",
+   "lead": 2008.2,
    "car0": [
-    -1003.58,
-    100.37
+    -997.33,
+    84.16
    ],
    "cover": {
     "dmg": 1,
@@ -71,7 +71,7 @@
    }
   },
   "seoul/lm/cs": {
-   "digest": "ab29b2e34a70d7f663640b3f",
+   "digest": "f75fc8400b077eddbdf5f103",
    "lead": 1987.6,
    "car0": [
     -1002.34,
@@ -85,14 +85,14 @@
    }
   },
   "seoul/car/cs": {
-   "digest": "cb09fc1e6bb49d224bd2b971",
-   "lead": 1825.3,
+   "digest": "519acb44f27c9e7b6cff9139",
+   "lead": 1813.3,
    "car0": [
-    -965.53,
-    -83.55
+    -934.56,
+    -113.22
    ],
    "cover": {
-    "dmg": 0.63,
+    "dmg": 0.64,
     "loose": 1,
     "rescues": 0,
     "repairs": 0
@@ -153,21 +153,24 @@
  },
  "world": {
   "seoul": {
-   "meshes": 478,
-   "verts": 578962,
-   "instances": 27404,
+   "meshes": 571,
+   "verts": 683592,
+   "instances": 32867,
    "props": 0,
-   "crowd": 3,
-   "world": "ba774501",
+   "crowd": 18,
+   "world": "e666db70",
    "propsHash": "811c9dc5",
    "floor": null,
    "groups": {
-    "-:MeshLambertMaterial": "5e8a3a00",
-    "rsFar:MeshBasicMaterial": "34c5646e",
-    "crowd:MeshLambertMaterial": "bde162a5",
-    "ao:MeshBasicMaterial": "43379305",
-    "tyremarks:MeshBasicMaterial": "15fcf348",
-    "roadwear:MeshLambertMaterial": "155f6f79"
+    "-:MeshLambertMaterial": "d6a29f2a",
+    "rsFar:MeshBasicMaterial": "dc88c913",
+    "crowd:MeshLambertMaterial": "e3c669a0",
+    "ao:MeshBasicMaterial": "7ae58e66",
+    "tyremarks:MeshBasicMaterial": "61d99b4",
+    "roadwear:MeshLambertMaterial": "fbab8d1d",
+    "life:MeshLambertMaterial": "46db758e",
+    "lifeShadow:MeshBasicMaterial": "5fa62fe2",
+    "life:MeshBasicMaterial": "d0d2ceb9"
    }
   }
  }

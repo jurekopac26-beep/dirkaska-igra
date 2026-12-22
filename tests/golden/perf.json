@@ -95,14 +95,14 @@
   "maxCalls": 290,
   "kverts": 477,
   "maxKverts": 590,
-  "jsMs": 2.13
+  "jsMs": 1.34
  },
  "livorno": {
   "calls": 152,
   "maxCalls": 169,
   "kverts": 386,
   "maxKverts": 485,
-  "jsMs": 4.11
+  "jsMs": 2.55
  },
  "balea": {
   "calls": 161,
@@ -207,7 +207,7 @@
   "maxCalls": 180,
   "kverts": 434,
   "maxKverts": 509,
-  "jsMs": 2.38
+  "jsMs": 1.37
  },
  "ella": {
   "calls": 178,
@@ -217,11 +217,11 @@
   "jsMs": 2
  },
  "llogara": {
-  "calls": 168,
-  "maxCalls": 179,
-  "kverts": 486,
-  "maxKverts": 617,
-  "jsMs": 2.48
+  "calls": 179,
+  "maxCalls": 199,
+  "kverts": 458,
+  "maxKverts": 518,
+  "jsMs": 2.34
  },
  "portomoniz": {
   "calls": 232,
@@ -231,18 +231,18 @@
   "jsMs": 1.02
  },
  "seoul": {
-  "calls": 143,
-  "maxCalls": 156,
-  "kverts": 637,
-  "maxKverts": 711,
-  "jsMs": 1.21
+  "calls": 139,
+  "maxCalls": 152,
+  "kverts": 668,
+  "maxKverts": 765,
+  "jsMs": 0.84
  },
  "tuzla": {
-  "calls": 206,
-  "maxCalls": 258,
-  "kverts": 588,
-  "maxKverts": 752,
-  "jsMs": 1.74
+  "calls": 205,
+  "maxCalls": 256,
+  "kverts": 612,
+  "maxKverts": 762,
+  "jsMs": 1.15
  },
  "sepang": {
   "calls": 176,
@@ -340,7 +340,7 @@
   "maxCalls": 142,
   "kverts": 423,
   "maxKverts": 508,
-  "jsMs": 0.48
+  "jsMs": 0.68
  },
  "portobelo": {
   "calls": 125,
@@ -375,7 +375,7 @@
   "maxCalls": 181,
   "kverts": 481,
   "maxKverts": 565,
-  "jsMs": 1.23
+  "jsMs": 1.04
  },
  "batangas": {
   "calls": 234,
