@@ -7,7 +7,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
-| Zbirka telefon: zvok, HUD, delci, meni-video, start dirke, teren, zatikanje, enakomerne sličice | partyslo | `telefon/zbirna` | #1660 | Ready 22. 12. (odločitev uporabnika: združi, meritev na telefonu pozneje); svež `main`, vrstni red mrež pri cusco popravljen. Čaka golden sveta za 20 prog (redčenje vrstic v `js/world-rbring.js`, `golden.yml`). |
+| Notranjost MIŠKE na ravni KOLIBRIJA (sedeži, volan, armaturna plošča, pedala, ročica, obloge, tla) | partyslo | `notranjost/miska` | #1927 | Ready 22. 12.: popravek po pregledu (zadnja klop znotraj sten zadnjih kolotekov), spojen svež `main`; brskalniška `cars-ui` in `garage` v CI, golden prek `golden.yml` |
 | CI hitreje: poteki samo za Ready PR, »Meja telefona« po oznaki, Hitri krog s toliko deli, kot jih rabi (uporabnik 22. 12.) | jure.kopac26 | `popravek/ci-hitreje` | #1918 | Ready 22. 12.: samo `.github/workflows/`, povezani testi in actionlint zeleni |
 | Rdeč `main`: nestabilna testa `perf` (`gneca-spa`, 243 klicev ob meji 238) in `denar` (obvestilo izgine po 6 s); samo testa, `docs/nestabilni-testi.md`, 16 in 17 | partyslo | `popravek/gneca-spa-nestabilen` | #1835 | popravljeno 21. 12.: Spa v 8 od 8 zagonih 204 (največ 212); meja in golden ista |
 | Popravek rdečega `main`: kit.test.js (medved), odsevnika iz `avti-realizem.js` (#1618) v četrtinah | biketraveler | `popravek-main-kit-medved` | #1795 | Ready 21. 12.: odsevnika na `bumperR`, kit in povezani zeleni |
@@ -254,7 +254,6 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 | 10.27 | #1629 | Meni: preleti kamere 2 (`meni/kamere-1`, sklad #1194 → #1629 → #1635) | biketraveler | 12. 12.: spojen svež `zbirna/meni-bt-28-11` (= `main`), `js/routes.js` po progah; Ready in združitev prepusti Združevanju. |
 | 10.25 | #1314 | Promet brez kolesarjev in motoristov (`promet/brez-kolesarjev`; odločitev 29. 11.) | partyslo | osnutek, testi zeleni; »Ready for review« ob mestu med prvima dvema, pred združitvijo svež `main`. |
 | 10.26 | #1169 | Meni, kamera 1: proga cela od začetka, zemljevidi 12 prog (`meni/kamera1`) | partyslo | osnutek, testi zeleni; »Ready for review« ob mestu med prvima dvema, pred združitvijo svež `main`. |
-| 10.27 | #1424 | Telefon: meritev zatikanja na vseh progah, orodje in zapis, brez kode igre (`telefon/meritev-zatikanja`; vsebuje ugotovitve zaprtih #1421, #1425, #1426, #1447) | biketraveler | odobril uporabnik 4. 12.; osnutek, svež `main`; »Ready for review« ob mestu med prvima dvema. |
 | 10.27 | #1385 | CI: opis PR (Lastnik, Predaja) in oznaka v-delu (`tools/opis-pr.js`) | biketraveler | Ready 9. 12.; spojen z `main`, testi zeleni. |
 | 10.27 | #1196 | Dodelava proge Luanda, Angola (`dodelava/luanda`) | biketraveler | Matej odobril za Združevanje, ko je CI zelen; pregled 9. 12. (jure.kopac26): komentator brez imena trga po lokalu. |
 | 10.28 | #1573 | Kariera Atlas: tovorni depo in letališče na zemljevidu #1572 (`kariera/atlas-mesta`, na `kariera/atlas-izvedba`) | biketraveler | Ready for review; dirka depoja (11. 12.) in TV snemanje letališča (helikopter, letalo) priklopljena. Ostane: podnaslov P905, angleški zemljevid z #1572. |
@@ -297,6 +296,7 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 | 10.27 | #1618 | Zbirka: zelene dodelave biketraveler 8. 12. (#1260 Koror, #1254 Porto Moniz, #1541 test:related, `js/avti-realizem.js` iz #1591 »Avti za dirko A«; `zbirna/dodelave-bt-8-12`) | biketraveler | svež `main` spojen 9. 12., golden iz `main` (osveži `golden.yml`); »Ready for review« ob mestu med prvima dvema. |
 | 10.28 | #1569 | Dodelava: Sosnová, Češka (komentator `comm.introOne`, dež `rainP: 0.35`; `komentator/sosnova`) | biketraveler | Ready for review; merge `main` brez sporov, `stamp --check` OK. |
 | 10.27 | #1617 | Dodelava: Mombasa, Kenija (`mombasa-dodelava`): ulična fronta starega dela, svetilnik Ras Serani, imena po OSM. | biketraveler | Ready for review 9. 12.; prenesen popravek križišč iz #1339 (zaprt), golden po združitvi v Actions. |
+| 10.28 | #1879 | Meni: prelet (kamera 2) za Tuzlo, Medeu, Silkeborg, Trebević, Tatev, Zandvoort, Tapini, s kamero 1 in `assets/geo` (`meni/prelet-kamera2-2026-12-22`) | jure.kopac26 | 22. 12.: kamera 1 in `assets/geo` preneseni iz #1733 na svež `main`, vseh 7 preletov izrisanih na novo (CRF 38, 700 kbps) s cesto z `main`; nadomesti #1733 in Tapini iz #1131. |
 | 13. 12. | #1750 | Popravek rdečega `main` 38626f2: `memory3` poslušalci rastejo, `app` »no reload« (`claude/rdec-main-13-12`, O-12-1) | jure.kopac26 | osnutek; prvi v oknu 23.30, za njim #1643. |
 | 21. 12. | #1783 #1779 #1683 #1503 #1501 | Osvežitev PR s spori, lihi, skupina A (tabla #382, točka 3) | partyslo | seja teče. |
 | 21. 12. | #1319 #1191 #1095 #1061 #685 | Osvežitev PR s spori, lihi, skupina B (točka 3) | partyslo | seja teče. |
