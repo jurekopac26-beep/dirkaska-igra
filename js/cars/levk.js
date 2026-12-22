@@ -343,7 +343,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.box(0.365, 0.925, DZ, 0.15, 0.045, 0.4, 0, PL, null, false, o);
           xr(0.3385, 0.85, DZ, 0.36, 0.14, BLK);
           for (const dz of [-0.085, 0.085]) { const z = DZ + dz, y = 0.85, r = 0.052;
-            K.discX(0.337, y, z, r + 0.009, HI ? 14 : 8, BRIGHT, -1, o); K.discX(0.3355, y, z, r, HI ? 14 : 8, CREAM, -1, o);
+            K.discX(0.337, y, z, r + 0.009, HI ? 12 : 8, BRIGHT, -1, o); K.discX(0.3355, y, z, r, HI ? 12 : 8, CREAM, -1, o);
             F([[0.334, y - 0.005, z - 0.004], [0.334, y + 0.005, z + 0.004], [0.334, y + 0.036, z + (dz < 0 ? 0.026 : -0.018)]], NEEDLE, BK, o);
             if (HI) { for (let i = 0; i < 7; i++) { const a = Math.PI * (1.25 - i * 0.25), c = Math.cos(a), q = Math.sin(a);   // (the scale's ticks, the needle's cap)
                 F([[0.3348, y + q * r * 0.7 + c * 0.003, z + c * r * 0.7 - q * 0.003], [0.3348, y + q * r * 0.7 - c * 0.003, z + c * r * 0.7 + q * 0.003], [0.3348, y + q * r * 0.93 - c * 0.003, z + c * r * 0.93 + q * 0.003], [0.3348, y + q * r * 0.93 + c * 0.003, z + c * r * 0.93 - q * 0.003]], BLK, BK, o); }
@@ -362,11 +362,11 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             xr(0.334, 0.815, DZ, 0.07, 0.02, AMB); }                                               // (the trip display between the dials)
           // the steering wheel (left): a round rim square to its column, three spokes, the hub; the column down into the dashboard
           K.part('body', () => {
-            const C = [0.17, 0.82, DZ], ax = [0.885, -0.466], e2 = [0.466, 0.885], R = 0.17, N = HI ? 14 : 8;
+            const C = [0.17, 0.82, DZ], ax = [0.885, -0.466], e2 = [0.466, 0.885], R = 0.17, N = HI ? 12 : 8;
             const at = (a, q, d) => [C[0] + Math.sin(a) * e2[0] * q + ax[0] * d, C[1] + Math.sin(a) * e2[1] * q + ax[1] * d, C[2] + Math.cos(a) * q];
-            for (let i = 0; i < N; i++) K.bar(at(i / N * Math.PI * 2, R, 0), at((i + 1) / N * Math.PI * 2, R, 0), 0.016, K.lining, { n: HI ? 5 : 3 });   // (the lining's colour: matte, no glint off the rim)
+            for (let i = 0; i < N; i++) K.bar(at(i / N * Math.PI * 2, R, 0), at((i + 1) / N * Math.PI * 2, R, 0), 0.016, K.lining, { n: HI ? 4 : 3 });   // (the lining's colour: matte, no glint off the rim)
             for (const a of [0, Math.PI, -Math.PI / 2]) K.bar(at(a, 0.03, 0.02), at(a, R - 0.01, 0), 0.012, PL2, { n: 3 });
-            K.cyl(at(0, 0, -0.012), at(0, 0, 0.035), 0.044, PL, { n: HI ? 10 : 6, capA: PL2 });
+            K.cyl(at(0, 0, -0.012), at(0, 0, 0.035), 0.044, PL, { n: HI ? 8 : 6, capA: PL2 });
             K.bar(at(0, 0, 0.03), at(0, 0, 0.21), 0.02, D, { n: 3 });
             if (HI) for (const s2 of [-1, 1]) K.bar(at(0, 0, 0.08), [C[0] + ax[0] * 0.06, C[1] + ax[1] * 0.06 + 0.012, C[2] + s2 * 0.15], 0.007, K.lining, { n: 3 });   // (the stalks)
           });
