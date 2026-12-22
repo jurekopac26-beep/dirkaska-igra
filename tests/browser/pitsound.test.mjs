@@ -1,7 +1,7 @@
 // The pit stop's sounds (Sfx pitStep, the sound on). Offline (Sfx.probe renders each one in an OfflineAudioContext): finite, not
 // clipping (the four wheel guns together too), heard; a wheel gun's hammer rattling ~24 times a second while it works and not while
 // the nut spins free, the release whistle near 3 kHz, the car's thud low, the jacks' hiss high, the limiter chopped ~12 times a second.
-// Then a race with fuel at Newcastle, the player's stop on the autopilot, the renderer (the crew) and the sound stepped along with the
+// Then a race with fuel at Zandvoort, the player's stop on the autopilot, the renderer (the crew) and the sound stepped along with the
 // race: the limiter while the autopilot drives in the lane at the limit (not on the track, not in the
 // box, not once the player drives again, not with the race's sounds off), the fuel hose from the stop's start till the tank is full,
 // each wheel's gun on its nut twice (off, then on: eight bursts), each jack up and down with the car's thud as that end lands (as the
@@ -9,7 +9,7 @@
 //   node tests/browser/pitsound.test.mjs
 import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
 
-const T = checker('pit stop sounds (offline, Newcastle)');
+const T = checker('pit stop sounds (offline, Zandvoort)');
 const srv = await serve();
 const browser = await launch();
 try {
@@ -55,7 +55,7 @@ try {
   T.check('the limiter: a low buzz chopped ~12 times a second; the fuel hose: a low rush', O.limiter && Math.abs(O.limiter.chop.hz - 12.5) <= 1.5 && O.limiter.chop.depth > 0.5 && O.hose && O.hose.low > 0.3, JSON.stringify({ limiter: O.limiter, hose: O.hose }));
 
   // 2. the race (fuel on): to the pits at the end of the first lap, on the autopilot
-  await startTrack(page, 'newcastle');
+  await startTrack(page, 'quezaltepeque');
   await page.evaluate(() => { window.__game.pause(); const e = document.querySelector('.screen.show'); if (e) e.style.display = 'none'; Sfx.resume(); });
   const ready = await page.evaluate(() => Sfx.ready);
   if (!ready) T.check('sound running in this browser (skipped: no audio here)', true, 'AudioContext not running');
@@ -75,7 +75,7 @@ try {
         const pz = Tk.pitAt(P.q.s);
         if (!P.inPit && !P.pitAP && (P.repairN || 0) === s.rep0) { if (!pz && !P.pitG) { P.pitWant = true; } }   // (to the pits this lap)
         near = !!(pz || P.inPit || P.pitG);
-        if (!near && (P.repairN || 0) === s.rep0) { g.sim(0.5, true); unstick(); Render.scene.visible = false; Render.frame(0.1, 1, P, 'chase', {}); Sfx.update(g.race, P, null, 0); const L = Sfx.levels().pit; s.track.push(L.lim); continue; }
+        if (!near && (P.repairN || 0) === s.rep0) { g.sim(0.5, true); unstick(); Render.scene.visible = false; Render.frame(0.1, 1, P, 'chase', {}); Sfx.update(g.race, P, null, 0); const L = Sfx.levels().pit; if (!P.inPit && !P.pitAP) s.track.push(L.lim); continue; }   // (a coarse step can run on into the lane (a short circuit's way in just past pitAt's zone): that sample is the lane's, not the track's)
         if (!near) { done = true; break; }
         if (P.pitState === 'repair' && s.fuel0 == null) { s.fuel0 = P.fuel; s.pitDur = P.pitDur; }
         g.sim(0.05, true); unstick(); t += 0.05; Render.scene.visible = false; Render.frame(0.05, 1, P, 'chase', {}); Sfx.update(g.race, P, null, 0);

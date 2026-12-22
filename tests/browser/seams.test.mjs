@@ -1,9 +1,13 @@
 // The worn seam where the asphalt gives way to gravel (js/world.js gravelSeams, gravelSeamMasks): on Medvode (def.surf: the castle road) one overlay
 // mesh over every seam, drawn in one draw call; it covers each def.surf boundary across the whole road; just before the seam its asphalt is opaque
 // (the joint of the road's meshes never shows) and it fades in over the road's own asphalt (no hard edge where it starts); the same on a second
-// build; no overlay on other real tracks (Vršič, Spa).
+// build; no overlay on other real tracks (Rio do Rastro, Spa). (Medvode is frozen, as if deleted: O-28-56; skipped until it is playable.)
 //   node tests/browser/seams.test.mjs
 import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
+import { createRequire } from 'node:module';
+if (!createRequire(import.meta.url)('../lib/core.js').loadCore().TRACKS.some(d => d.id === 'medvode' && !d.test && !d.pending)) {   // (the seams are built only in js/world-medvode.js)
+  console.log('SKIP seams: Medvode is frozen (O-28-56), its seams are not built'); process.exit(0);
+}
 
 const T = checker('Medvode: the asphalt to gravel seam');
 const srv = await serve();
@@ -54,7 +58,7 @@ try {
   const b = await page.evaluate(() => { Render.buildWorld(window.__game.race.track, 1, 2); return true; }).then(fp);
   T.check('the same on a second build (vertices and mask)', b.n === 1 && b.hash === a.hash, `${a.hash} / ${b.hash}`);
 
-  for (const id of ['vrsic', 'spa']) {
+  for (const id of ['rastro', 'spa']) {
     await startTrack(page, id);
     const n = await page.evaluate(() => { let n = 0; Render.world.root.traverse(o => { if (o.name === 'roadSeams') n++; }); return n; });
     T.check(`no seam overlay on ${id}`, n === 0, `${n}`);

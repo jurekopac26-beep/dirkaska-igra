@@ -8,15 +8,15 @@
 //   node tests/browser/ljudje.test.mjs
 import { serve, launch, openGame, checker } from './lib.mjs';
 
-const TRACKS = ['nring', 'spa', 'bathurst', 'medvode', 'caracoles', 'rbring'];   // (Los Caracoles in Vršič's place: Vršič a test track since 6. 11. 2026; Medvode in Ouninpohja's: a test track since 8. 11. 2026)
-const CROWD_MAX = { nring: 600, spa: 1500, bathurst: 1500, medvode: 1500, caracoles: 1500, rbring: 2500 };   // (before #225: 11.706, 5.617, 4.198, 6.902, …; Nürburg hardly any: CR_KEEPT)
+const TRACKS = ['nring', 'spa', 'bathurst', 'caracoles', 'rbring'];   // (Los Caracoles in Vršič's place: Vršič a test track since 6. 11. 2026; Medvode, a test track, out: O-28-56)
+const CROWD_MAX = { nring: 600, spa: 1500, bathurst: 1500, caracoles: 1500, rbring: 2500 };   // (before #225: 11.706, 5.617, 4.198, 6.902, …; Nürburg hardly any: CR_KEEPT)
 const STANDS = ['spa', 'rbring'];   // (tracks with the world's own grandstands)
 const T = checker('people by the track');
 const srv = await serve();
 const browser = await launch();
 try {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', detail: 'high', shadows: 1, camera: 'chase' }, { width: 640, height: 360 }, { seed: 7 });
-  for (const id of TRACKS.concat(['jezero'])) {
+  for (const id of TRACKS) {
     await page.goto(srv.base + '/index.html?proga=' + id + '&t=0.5', { timeout: 300000 });
     await page.waitForFunction(() => window.__game && window.__game.quick && window.__game.quick.done, null, { timeout: 300000 });
     const r = await page.evaluate(() => {
@@ -44,7 +44,6 @@ try {
       out.stands = { steps: steps.length, painted, scenes: tribs.length, people: ppl, sat, off, seats: st.standSeats || 0, walk, wOn, wOff };
       return out;
     });
-    if (id === 'jezero') { T.check('a test track (Jezero Ring) has no people\'s scenes', !r.stats && !r.meshes, JSON.stringify(r)); continue; }
     T.check(`${id}: scenes with people`, !!r.stats && r.stats.scenes >= 1 && r.stats.people >= 4, JSON.stringify(r.stats));
     if (!r.stats) continue;
     if (STANDS.includes(id)) { T.check(`${id}: the grandstands in 3D (no painted crowd, steps and benches), a few people (at most 400) sitting on the benches, none in the air`,

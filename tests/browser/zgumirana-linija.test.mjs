@@ -5,7 +5,7 @@
 //    line, one mesh and one draw call, never off the asphalt, as dark as the race has laid it; the marbles beside that line;
 //  - an open road (Tianmen, the player's measured line): the layer is there in the dry without a race laying it, in pieces (the far ones
 //    not drawn), a few draw calls, and gone in the rain;
-//  - a frozen track (a test track, one being decided on) keeps the computed line: no player's line, the old layer.
+//  - (the frozen tracks, test tracks and ones being decided on, stay in the game as on main but the tests leave them out: O-28-56, decision C on #1275).
 // The player's car is set down before the place where the two lines are furthest apart; the same frame with the layer and without it
 // is compared (draw calls, the picture's pixels on the player's line).
 //   node tests/browser/zgumirana-linija.test.mjs
@@ -146,26 +146,8 @@ try {
     T.check('in the rain the layer is gone', wet.water > 0.6 && !wet.vis, JSON.stringify(wet));
   }
 
-  // 3. the frozen tracks keep the computed line: a test track or one being decided on (the first of each the game still has), and those
-  // frozen before they carry the mark (js/game.js GUMA_BREZ)
-  const ids = await page.evaluate(() => {
-    const D = Core.TRACKS, out = [], add = (d) => { if (d && !out.includes(d.id)) out.push(d.id); };
-    add(D.find(d => d.pending && !d.open)); add(D.find(d => d.test && !d.open)); for (const id of ['suzuka', 'medvode']) add(D.find(d => d.id === id && !d.test && !d.pending));
-    return out;
-  });
-  const frozen = [];
-  for (const id of ids) {
-    await startTrack(page, id);
-    await still();
-    frozen.push(await page.evaluate((id) => {
-      const Z = window.__zl, R = window.__game.race, Tk = R.track; for (let i = 0; i < 3; i++) Z.frame();
-      if (R.mb) { R.mb.d = -Math.log(1 - 0.8) * Core.RUB.n * Tk.len; R.step(1 / 120); for (let i = 0; i < 3; i++) Z.frame(); }
-      const ln = Render.scene.getObjectByName('rubberline');
-      return { id, same: Tk.gl === Tk.rl && Tk.gld === null, mb: !!R.mb, ln: !!ln && ln.visible, old: !ln || (ln.userData.gl === null && (!ln.isMesh || ln.geometry.attributes.position.count % 5 === 0)), mesh: !!ln && !!ln.isMesh };
-    }, id));
-  }
-  T.check('a frozen track keeps the computed line: no player\'s line; where a race lays rubber, the old layer (5 columns) along the computed line',
-    frozen.length > 0 && frozen.every(f => f.same && f.old && (!f.mb || (f.ln && f.mesh))), frozen.map(f => `${f.id}: ${f.same ? 'the computed line' : 'A LINE OF ITS OWN'}${f.mb ? (f.ln && f.mesh && f.old ? ', the old layer' : ', THE LAYER ' + JSON.stringify(f)) : f.ln ? ', A LAYER' : ', no layer'}`).join('; '));
+  // 3. (the frozen tracks, and Suzuka and Medvode of js/game.js GUMA_BREZ, frozen too, keep the computed line in the game; the tests leave
+  // them out: O-28-56, decision C on #1275)
 
   T.check('no page errors', !errors.length, errors.slice(0, 5).join(' | '));
 } catch (e) {

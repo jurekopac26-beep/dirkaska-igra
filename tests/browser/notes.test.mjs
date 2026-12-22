@@ -3,8 +3,8 @@
 // panel, with the column under the map; Nürburg's long lap, no tyres; qualifying on a track with pits: the tyres and KVALIFIKACIJE; a duel,
 // the police (POLICIJA, no total), the police's checkpoint, a time trial, Pikes Peak (its own class row), the driving school): high in the
 // top row (upright under the clock; the duel's and the police's lower, under the gap line and the panel under the clock's line), over nothing (also the column under the map: the pit stop's bar, the start's reaction, the big message, the splits, the toast; the pills at the left and in a race BOKSI, on its side under the clock, or in its place BOJ ZA MESTO out of the pits;
-// the pause and rescue buttons; the controls), measured once the HUD's face (ApexMenu) is loaded; (b) in a race: Medvode's
-// roundabout and Harju's and Monaco's chicanes blue with their own glyphs (upright), a red arrow before a slow corner; with the column under the map full (laid out by game.js hudCol: the
+// the pause and rescue buttons; the controls), measured once the HUD's face (ApexMenu) is loaded; (b) in a race: Montréal's,
+// Harju's and Bathurst's chicanes blue with their own glyphs (upright), a red arrow before a slow corner; with the column under the map full (laid out by game.js hudCol: the
 // reaction, START!, the team radio, the toast) the sign over none of it, nor over the buttons and the controls; on Pikes Peak in a time
 // trial the same sign (its own pill is gone).
 //   node tests/browser/notes.test.mjs
@@ -13,7 +13,6 @@ import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
 const T = checker('notes');
 const srv = await serve();
 const browser = await launch();
-const P_RING = 'M46.9 33.3 A15 15 0 0 0 32.8 17 M38.3 22.8 L32.8 17 L38.9 11.9 M25.7 18.4 A15 15 0 0 0 18.6 38.8 M20.8 31.1 L18.6 38.8 L11.1 36.1 M23.4 44.3 A15 15 0 0 0 44.6 40.2 M36.8 42.1 L44.6 40.2 L46 48';
 const P_CR = 'M22 56 V44 Q22 34 32 30 Q42 26 42 16 V12 M33 19 L42 10 L51 19', P_CL = 'M42 56 V44 Q42 34 32 30 Q22 26 22 16 V12 M13 19 L22 10 L31 19';
 try {
   // (a) the place: every HUD state filled with its longest texts, the sign shown (no transition); its box against every other visible box
@@ -102,10 +101,11 @@ try {
     const top = (o) => o.top <= (land ? 10 : o.pol ? 200 : 100);
     const txt = (o) => `${o.kind} '${o.cls}' ${o.key} top ${o.top}`;
 
-    T.check(`${tag} medvode: racing`, await go('medvode') === 'racing');
-    let a = await at(300, 20), b = await at(420, 15);
-    T.check(`${tag} medvode: 26 m before the first roundabout the blue sign, the roundabout's glyph, upright, in the top row; past it no blue`,
-      a.cls === 'show blue' && a.kind === 'ring' && a.d === P_RING && top(a) && !/blue/.test(b.cls), txt(a) + ' | 420 m: ' + txt(b));
+    // (Medvode and its roundabouts frozen, as deleted (O-28-56); no real track has a roundabout's sign: the first chicane at Montréal instead)
+    T.check(`${tag} montreal: racing`, await go('montreal') === 'racing');
+    let a = await at(874, 20), b = await at(1040, 15);
+    T.check(`${tag} montreal: 26 m before the first chicane the blue sign, the chicane's glyph first right, upright, in the top row; past it no blue`,
+      a.cls === 'show blue' && a.kind === 'chic' && a.d === P_CR && top(a) && !/blue/.test(b.cls), txt(a) + ' | 1040 m: ' + txt(b));
 
     // the column under the map full in a race (hudCol lays it out: the reaction, START!, the team radio, the toast) and the sign shown: over
     // none of it, nor over the buttons (pause, rescue), the top left's rows or the controls
@@ -115,7 +115,7 @@ try {
       const R = $('h-react'); R.firstElementChild.textContent = 'REAKCIJA'; R.lastElementChild.textContent = '0,23 s'; R.className = 'show good';
       g.msg('START!', 'gold', 60); g.toast('Sedaj lahko spustiš plin, vse bo naredil sam.', 60000);
       const r = $('h-teamradio'); r.lastElementChild.textContent = 'Dober postanek. Si 5., G. Moretti je 12,3 s pred tabo.'; r.classList.add('on');
-      const T = g.race.track; g.noteAt((((T.startS + 300) % T.len) + T.len) % T.len, 20);
+      const T = g.race.track; g.noteAt((((T.startS + 874) % T.len) + T.len) % T.len, 20);
       for (const id of ['h-note', 'h-react', 'h-msg', 'h-teamradio', 'toast']) $(id).style.transition = $(id).style.animation = 'none';
       for (let k = 0; k < 4; k++) await raf();
       const box = (e) => { if (!e) return null; for (let x = e; x; x = x.parentElement) { const c = getComputedStyle(x); if (c.display === 'none' || c.visibility === 'hidden' || +c.opacity <= 0.05) return null; } const b = e.getBoundingClientRect(); return b.width && b.height ? b : null; };
@@ -127,19 +127,20 @@ try {
       for (const id of ['h-note', 'h-react', 'h-msg', 'h-teamradio', 'toast']) $(id).style.transition = $(id).style.animation = '';
       g.noteAt(null); return out;
     });
-    T.check(`${tag} medvode: the column under the map full (the reaction, START!, the radio, the toast): the sign over none of it, nor over the buttons and the controls`,
+    T.check(`${tag} montreal: the column under the map full (the reaction, START!, the radio, the toast): the sign over none of it, nor over the buttons and the controls`,
       !!full.note && !full.hits.length && full.shown.includes('h-react') && full.shown.includes('h-msg') && full.shown.includes('btn-pause') && full.shown.includes('c-gas'), JSON.stringify(full));
 
     T.check(`${tag} harju: racing`, await go('harju') === 'racing');
     a = await at(540, 15);
     T.check(`${tag} harju: before the first bale chicane (it had no sign) the blue sign, the chicane's glyph first right`, a.cls === 'show blue' && a.kind === 'chic' && a.d === P_CR && top(a), txt(a));
 
-    T.check(`${tag} monaco: racing`, await go('monaco') === 'racing');
-    a = await at(2050, 40);
-    T.check(`${tag} monaco: before the Nouvelle Chicane the blue sign, first left`, a.cls === 'show blue' && a.kind === 'chic' && a.d === P_CL && top(a), txt(a));
+    // (Monaco frozen, as deleted (O-28-56): Bathurst's chicane on the long straight, first left)
+    T.check(`${tag} bathurst: racing`, await go('bathurst') === 'racing');
+    a = await at(5322, 20);
+    T.check(`${tag} bathurst: before the chicane on the long straight the blue sign, first left`, a.cls === 'show blue' && a.kind === 'chic' && a.d === P_CL && top(a), txt(a));
     const s3 = await page.evaluate(() => { const T = window.__game.race.track, g = T.hudSigns().find(x => x.kind === 'corner' && x.sev === 3 && T.signAt(x.s0 - 20, 15) === x); return g ? g.s0 - 20 : null; });
     a = s3 == null ? null : await at(s3, 15, true);
-    T.check(`${tag} monaco: 20 m before a slow corner the red arrow`, !!a && a.cls === 'show sev3' && a.kind === 'corner' && /^[rl][13]\|sev3$/.test(a.key) && top(a), a ? txt(a) : 'no slow corner');
+    T.check(`${tag} bathurst: 20 m before a slow corner the red arrow`, !!a && a.cls === 'show sev3' && a.kind === 'corner' && /^[rl][13]\|sev3$/.test(a.key) && top(a), a ? txt(a) : 'no slow corner');
     await page.evaluate(() => window.__game.noteAt(null));
 
     // Pikes Peak in a time trial: the corner sign as on every other road (#h-note; its own pill is gone), 20 m before a corner, in the top row

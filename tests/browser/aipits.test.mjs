@@ -1,4 +1,4 @@
-// The rivals in the pits on the HUD (game.js aiPitHUD; Core's Race.step brings a badly damaged AI car in for the repair): Detroit (5 laps,
+// The rivals in the pits on the HUD (game.js aiPitHUD; Core's Race.step brings a badly damaged AI car in for the repair): Aguascalientes (5 laps,
 // damage on, no team radio), the player on autopilot from the back of the grid, the other rivals' damage only for the looks (none of them
 // in for repairs but the ones hit here). The player waits 10 s at the start: last, so that the two cars just ahead of it are the field's last
 // two (in a field of 22 a badly damaged car slowing for the way in is passed by every car close behind it, 3 to 6 places, and would no longer
@@ -62,8 +62,8 @@ const wrongNotes = (w, word, prev) => {
 };
 
 try {
-  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'low', shadows: 0, camera: 'chase', track: 'detroit', damage: 2, radio: 0, fuel: 0, length: 'normal', weather: 'dry', tod: 'day', tower: 1 }, { width: 640, height: 360 }, { touch: true, seed: 11 });
-  await startTrack(page, 'detroit');
+  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'low', shadows: 0, camera: 'chase', track: 'aguascalientes', damage: 2, radio: 0, fuel: 0, length: 'normal', weather: 'dry', tod: 'day', tower: 1 }, { width: 640, height: 360 }, { touch: true, seed: 11 });
+  await startTrack(page, 'aguascalientes');
   await toRacing(page);
   await page.evaluate(() => { const g = window.__game; for (let k = 0; k < 40; k++) g.sim(0.25, false, 0, 0, 1); });   // (the player waits 10 s at the start, on the brake: last)
 

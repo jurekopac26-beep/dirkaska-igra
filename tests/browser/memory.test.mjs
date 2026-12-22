@@ -21,7 +21,7 @@ try {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'high', shadows: 1, camera: 'chase', zoom: 1.2, damage: 2 }, undefined, { seed: 777 });
   const all = await trackIds(page), ids = DEL === 'vse' || PROGE ? all : all.filter((_, i) => i % 2 === (DRUGI ? 1 : 0));   // (the half of this part)
   const measure = async () => {
-    await startTrack(page, 'jezero'); await simulate(page, 2);
+    await startTrack(page, 'sosnova'); await simulate(page, 2);   // (Jezero frozen, O-28-56: Sosnova, a short real closed track)
     return page.evaluate(async () => {
       const g = window.__game; g.pause();
       Render.setDebug({ allCars: true }); Render.frame(0, 1, g.race.player, g.S.camera, { noFx: true });   // (every car in the scene, one out of the view too: Render's carCull off)
@@ -39,7 +39,7 @@ try {
   // How hard the car hits depends on the traffic around it (the random numbers drawn on the tracks before, the real-time
   // frames in between): when no panel came off, the car is put back on the road and sent into the barrier again (at most 3 more times)
   const crashAndRepair = async () => {
-    await startTrack(page, 'gozd');
+    await startTrack(page, 'rbring');
     return page.evaluate(async () => {
       const g = window.__game, P = g.race.player, raf = () => new Promise(r => requestAnimationFrame(r));
       for (let i = 0; i < 40 && g.race.time < 6; i++) g.sim(0.5, true);
@@ -61,7 +61,7 @@ try {
   // nothing a car still draws; the next race the rest
   const kitWreck = async (id) => {
     const S0 = await page.evaluate((id) => { const g = window.__game, s = g.S.car; g.S.car = Core.MODELS.findIndex(m => m.id === id); return s; }, id);
-    await startTrack(page, 'gozd');
+    await startTrack(page, 'rbring');
     const r = await page.evaluate(async () => {
       const g = window.__game, P = g.race.player, raf = () => new Promise(r => requestAnimationFrame(r)); g.pause();
       g.sim(1, true); let pieces = 0, dead = 0, fire = 0, cracks = 0, sooted = 0;
@@ -91,7 +91,7 @@ try {
   const round = async (r) => {
     for (const id of ids) { await startTrack(page, id); await simulate(page, 3); }
     if (!DRUGI) { crash = await crashAndRepair(); kit = await kitWreck('raketa'); old = await kitWreck('kaze'); }   // (in the first part only)
-    await startTrack(page, 'gozd'); await simulate(page, 2);   // a restart on the same track
+    await startTrack(page, 'rbring'); await simulate(page, 2);   // a restart on the same track
     await carMenu();
     await page.evaluate(async () => { window.__game.onAction('to-title'); await new Promise(r => setTimeout(r, 1500)); });   // the title demo race
     rounds.push(await measure());

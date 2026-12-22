@@ -19,7 +19,7 @@
 //    hand-back (never back down), their place and size the same (opacity only); the pause button as ever.
 // Then on every circuit with pits (not the test tracks), POTRDI 1.5 s after the takeover: the side view and the box view as above, the way
 // out in the lane 1.2 m or more from the rail, its rise, the view behind the car at the hand-back.
-//   node tests/browser/pitcam.test.mjs            (PITCAM_ONLY=spa,cpalace: only those on the second part)
+//   node tests/browser/pitcam.test.mjs            (PITCAM_ONLY=spa,riohondo: only those on the second part)
 import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
 
 const T = checker('the pit stop\'s camera and the driving buttons (upright)');
@@ -165,7 +165,7 @@ try {
 
   // every circuit with pits
   let ids = await page.evaluate(() => Core.TRACKS.filter(d => d.pit && !d.open && !d.test).map(d => d.id));
-  T.check('the circuits with pits (the test tracks left out): the five of the first version and those of the new tracks', ['spa', 'rbring', 'bathurst', 'cpalace', 'montreal'].every(id => ids.includes(id)), `${ids.length}: ${ids.join(', ')}`);   // (the five of the first version: Toronto, Bang Saen and Trois-Rivières are test tracks since 5. 11. 2026, Longford, Newcastle and Townsville since 6. 11. 2026; the new tracks N1-N8 add twelve, 11. 11. 2026)
+  T.check('the circuits with pits (the test tracks left out): the five of the first version and those of the new tracks', ['spa', 'rbring', 'bathurst', 'riohondo', 'montreal'].every(id => ids.includes(id)), `${ids.length}: ${ids.join(', ')}`);   // (the five of the first version: Toronto, Bang Saen and Trois-Rivières are test tracks since 5. 11. 2026, Longford, Newcastle and Townsville since 6. 11. 2026; the new tracks N1-N8 add twelve, 11. 11. 2026)
   if (ONLY) ids = ids.filter(id => ONLY.includes(id));
   for (const id of ids) {
     if (id === 'bathurst') continue;

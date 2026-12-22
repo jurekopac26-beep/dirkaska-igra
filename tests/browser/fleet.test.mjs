@@ -13,7 +13,7 @@
 //    cockpit, a bed) from above and from behind, the front and the side at 55 degrees shows its lining, floor, bulkheads, never the
 //    background; the car's own colours: every vehicle in every player's and rival's colour, stripe on and off, no vertex but the glass
 //    within 0.06 of a glass colour (Render.kitGlassNear)
-//  - in a race (Bakreni gozd: a pit track, the pit crew knows the car), each vehicle as the player and as a rival: the draw calls of its
+//  - in a race (the Red Bull Ring: a pit track, the pit crew knows the car), each vehicle as the player and as a rival: the draw calls of its
 //    meshes alone (the rest of the scene hidden, frustum culling and carCull off, one frame, every pass counted as perf.test.mjs does): the player
 //    <= 14, a rival <= 9 (a 6x6's two middle wheels, look.wheels.mid, more: 18 / 11, each a mesh as the four, the player's with its
 //    shadow); the four wheels exactly on the physics' hubs (the front ones at M.a, the rear at -M.b, at rw, at +-hw; the left
@@ -195,9 +195,9 @@ try {
   });
   T.check(`the car's own colours off the glass: every vehicle in the ${COL.n} colours (${COL.player} the player's, ${COL.ai} the rivals'), stripe on and off`, COL.player >= 8 && COL.ai >= 20 && !COL.bad.length, COL.bad.slice(0, 4).join(' | '));
 
-  // ---- 4. in a race on Bakreni gozd: each vehicle as the player and as a rival ----
+  // ---- 4. in a race on the Red Bull Ring (its pits: the pit crew; Bakreni gozd frozen, O-28-56): each vehicle as the player and as a rival ----
   await page.evaluate((id) => { window.__game.S.car = Core.MODELS.findIndex(m => m.id === id); }, kits.length ? kits[0].id : 'rally');
-  await startTrack(page, 'gozd');
+  await startTrack(page, 'rbring');
   const R4 = [], SCR = new Set(['kolibri', 'pmestni', 'pobli', 'pkompaktnix', 'pdruzinski', 'pkompaktni', 'pmalix', 'postri', 'pkupex', 'pterenec', 'pokrogli', 'pelektricni', 'plimuzina']),
     bodyKey = (id) => SCR.has(id) ? 'body:dirtyCarCgS' : 'body:dirtyCarCg';   // (the KOLIBRI's body and the traffic's (render.js XT_MIN, they break as it): its side scrapes' own program, XT_SCR)
   for (const m of kits) {
@@ -292,7 +292,7 @@ try {
   T.check('no colour that is not glass within 0.06 of a glass colour (the paint and the stripe aside)', R4.every(r => !r.near), R4.filter(r => r.near).slice(0, 3).map(r => `${r.id}: ${r.near} vertices, e.g. ${r.nearC.map(c => c.toFixed(3))}`).join(' | '));
   T.check('the start number lit on every K.number panel (as many bars as the car\'s number has)', R4.every(r => r.num !== false), lim(r => r.num === false) || R4.filter(r => r.num).map(r => r.id).join(', '));
 
-  // ---- 4b. the wreck (stage B2), each vehicle as the player on Bakreni gozd (the pit crew knows the car), paused and stepped: a part hanging
+  // ---- 4b. the wreck (stage B2), each vehicle as the player on the Red Bull Ring (the pit crew knows the car), paused and stepped: a part hanging
   //          loose first (its zone at 65 % of its threshold: its ranges turned rigidly, the inner block drawn), the rear bumper and the
   //          front left wheel off alone (a tail lamp on the body stays lit; that corner down, nothing of the shell in the road), then
   //          Core.wreckCar, one step (the core throws the pieces), a frame: every lost part's ranges collapsed to one point, the whole buffer
@@ -413,14 +413,14 @@ try {
   T.check('the wheels off: hidden, a bare hub at each, the body down on its corners (by 0.6 rw, no point of its shell lower than 1 cm over the road; give or take 2 cm)', R5.every(r => !r.sag.wl || (r.sag.hidden === 4 && r.sag.hubs === 4 &&
     r.sag.corners.every(q => Math.abs(q - r.sag.want) <= 0.02) && r.sag.low >= 0.007)),
     R5.map(r => `${r.id} wl ${r.sag.wl} hidden ${r.sag.hidden} hubs ${r.sag.hubs} corners ${r.sag.corners.join(' ')} (want ${r.sag.want.toFixed(3)}, lowest ${r.sag.low == null ? '-' : r.sag.low.toFixed(3)})`).slice(0, 6).join(' | '));
-  T.check('60 frames on with the pit crew round the car (Bakreni gozd): the lost wheels stay hidden, the bits came once (no new burst)', R5.every(r => r.crew && !r.shown && r.after <= 40 && r.burst > 0),
+  T.check('60 frames on with the pit crew round the car (the Red Bull Ring): the lost wheels stay hidden, the bits came once (no new burst)', R5.every(r => r.crew && !r.shown && r.after <= 40 && r.burst > 0),
     R5.map(r => `${r.id} crew ${r.crew}, shown ${r.shown}, bits ${r.burst} then ${r.after}`).slice(0, 6).join(', '));
   T.check('the marshals\' refit (wreck.fix): the wheels back on, the body up, no bare hubs, nothing of the sag\'s offset left (it limped through a corner on its hubs first)', R5.every(r => !r.sag.wl || (r.refit.shown === 4 && r.refit.sagGone && !r.refit.hubs && r.refit.xz < 1e-9)), R5.map(r => r.id + ' ' + JSON.stringify(r.refit)).slice(0, 4).join(', '));
   T.check('a repair: the car built afresh (whole, its outer shell, every wheel on), its pieces on the road still drawn', R5.every(r => r.rebuilt && r.onRoad === r.nPieces), R5.map(r => `${r.id} rebuilt ${r.rebuilt}, ${r.onRoad}/${r.nPieces} pieces drawn`).slice(0, 6).join(', '));
   T.check('the wreck\'s materials keep their program keys (the body and its pieces \'dirtyCarCg\', the KOLIBRI\'s \'dirtyCarCgS\', any paint \'carCg\')', R5.every(r => r.keys.length && r.keys.every(k => k === bodyKey(r.id) || k === 'paint:carCg')), R5.filter(r => !r.keys.length || r.keys.some(k => k !== bodyKey(r.id) && k !== 'paint:carCg')).slice(0, 3).map(r => r.id + ' ' + r.keys.join(',')).join(' | ') || R5.map(r => r.id + ' ' + r.keys.join(',')).slice(0, 3).join(' | '));
 
   // ---- 4d. the wreck as a player sees it (stage B2: pictures at 844x390, the chase camera at zoom 1.2), each vehicle (the 11 too: the wreck
-  //          look is every vehicle's) as the player on Bakreni gozd, paused and stepped: the car whole, then Core.wreckCar and its fire
+  //          look is every vehicle's) as the player on Sosnova, paused and stepped: the car whole, then Core.wreckCar and its fire
   //          burning (frames of 0.1 s drawn with their effects at a lower resolution: cheap). Only the cars, their pieces and the effects are
   //          drawn (the world hidden: the background the fog's flat colour, so what differs or darkens is the car's own). From the same
   //          camera (the chase camera's pose pinned) at least 35 % of the car's screen box (its body's box projected) looks different; its
@@ -429,6 +429,9 @@ try {
   //          the car and its pieces drawn with at most the whole car's draw calls + 2 a piece + 1 a crack decal; what its pieces cost (the
   //          field under a wreck, section 5) ----
   const R6 = [], t7 = Date.now(), seen = kits.concat(models.filter(m => !m.kit));
+  // (its own race on Sosnova, no pits: on the Red Bull Ring, section 4's pit track, the wreck's box was a third the size and its smoke hardly
+  //  in sight; Bakreni gozd, where it ran, is frozen, O-28-56)
+  await startTrack(page, 'sosnova');
   await page.evaluate((on) => { window.__pics = on; Render.setDynScale(0.55); }, !!process.env.FLEET_PICS);   // (the frames between the pictures: a third of the pixels; Render.snapshot draws at full size)
   for (const m of seen) {
     const r = await page.evaluate((id) => {
@@ -516,9 +519,9 @@ try {
   //          freed but for what its pieces still use; its pieces gone too: freed then ----
   const t6 = Date.now(), PO = await page.evaluate(async () => {
     const g = window.__game, wait = (ms) => new Promise(r => setTimeout(r, ms)), mode = async (md) => { g.onAction('to-title'); await wait(250); g.onAction('to-track'); await wait(300);
-      document.querySelector('[data-track="vrsic"] .tc-mode button[data-v="' + md + '"]').click(); await wait(200); };
+      document.querySelector('[data-track="caracoles"] .tc-mode button[data-v="' + md + '"]').click(); await wait(200); };
     await mode('police');
-    g.onAction('start'); for (let k = 0; k < 1200 && !(g.race && g.race.track.def.id === 'vrsic' && g.race.pol); k++) await wait(100);
+    g.onAction('start'); for (let k = 0; k < 1200 && !(g.race && g.race.track.def.id === 'caracoles' && g.race.pol); k++) await wait(100);
     g.pause(); const R = g.race, P = R.player;
     for (let i = 0; i < 40 && !R.pol.cars.length; i++) g.sim(0.25, true);
     Render.frame(1 / 60, 1, P, 'chase', { noFx: true });
@@ -549,7 +552,7 @@ try {
   // wreck (Core.wreckCar: its pieces drawn alone over their count), as section 4 and 4d measure them)
   await page.evaluate(() => { window.__game.S.detail = 'low'; });
   let C5 = null, cap5;
-  for (const tid of ['jezero', 'nring']) {
+  for (const tid of ['spa', 'nring']) {
     await page.evaluate(() => { window.__game.S.car = Core.MODELS.findIndex(m => m.id === 'rally'); });
     await startTrack(page, tid);
     // (perf.test.mjs's very six frames: its camera shake on (its jitter draws from the race's Math.random) and after each sample its 30 steps
@@ -613,7 +616,7 @@ try {
       cap5 = PC.cap;
       T.check(`the NIZKA tier: of the kit's pieces on the road the nearest ${PC.cap} drawn (three wrecks at once, the farther ones hidden)`, PC.cap > 0 && PC.pieces > PC.cap && PC.shown === PC.cap && PC.nearest, JSON.stringify(PC));
     }
-    if (tid === 'jezero') {   // (the NIZKA tier against the costs of sections 4 / 4d, VISOKA: a rival's shadow its hull, a piece none)
+    if (tid === 'spa') {   // (the NIZKA tier against the costs of sections 4 / 4d, VISOKA: a rival's shadow its hull, a piece none)
       const W6 = new Map(R6.map(q => [q.id, q])), cmp = C5.map(q => { const r4 = R4.find(r => r.id === q.id), w6 = W6.get(q.id);
         return { id: q.id, hull: q.hull, ac: q.ac ? q.ac.verts : null, ac4: r4.ac.verts, pc: q.np ? q.pcs.verts / q.np : null, pc6: w6 && w6.n ? w6.pcs.verts / w6.n : null }; });
       const okT = (q) => q.ac != null && (q.hull ? q.ac < q.ac4 : q.ac <= q.ac4) && q.pc != null && q.pc6 != null && q.pc < q.pc6;
@@ -642,10 +645,10 @@ try {
     T.check(`${tid}: each vehicle's own field (a big vehicle's with its fill) within the phone budget (calls <= ${Math.round(maxC)}, vertices <= ${Math.round(maxV / 1000)}k; the default race: ${Math.max(...B.s.map(q => q.all[0]))} calls, rivals drawn per sample ${drawn} of ${B.nAI})`,
       rows.length === fields.length && !bad.length, (bad.length ? bad : worst).slice(0, 4).map(r => `${r.id} ${xN(r)}: ${r.calls} calls, ${Math.round(r.verts / 1000)}k`).join(', '));
     console.log(`info ${tid}: every rival of the field drawn in full (the worst case): ` + rows.map(r => `${r.id} ${xN(r)} ${r.allC} / ${Math.round(r.allV / 1000)}k`).join(', '));
-    if (tid === 'jezero') {   // the field under a wreck: the cap's 40 pieces on the road (all in view, each at its vehicle's own piece's cost: C5)
+    if (tid === 'spa') {   // the field under a wreck: the cap's 40 pieces on the road (all in view, each at its vehicle's own piece's cost: C5)
       console.log('info the NIZKA tier: per vehicle (player / rival calls, kverts; a piece of its wreck): ' + C5.map(q => `${q.id} ${q.pc.calls}/${q.ac ? q.ac.calls : '-'} ${(q.pc.verts / 1000).toFixed(1)}/${q.ac ? (q.ac.verts / 1000).toFixed(1) : '-'}; ${q.np ? (q.pcs.calls / q.np).toFixed(2) + ' calls ' + (q.pcs.verts / q.np / 1000).toFixed(2) + 'k' : '-'}`).join(', '));
       const wb = rows.filter(r => !r.pc || r.wC > maxC || r.wV > maxV), ww = rows.filter(r => r.pc).sort((a, b) => b.wV / maxV - a.wV / maxV).slice(0, 4);
-      T.check(`jezero under a wreck: each vehicle's own field and 40 of its pieces on the road (all in view; the NIZKA tier draws the nearest ${cap5}) within the phone budget (calls <= ${Math.round(maxC)}, vertices <= ${Math.round(maxV / 1000)}k)`,
+      T.check(`spa under a wreck: each vehicle's own field and 40 of its pieces on the road (all in view; the NIZKA tier draws the nearest ${cap5}) within the phone budget (calls <= ${Math.round(maxC)}, vertices <= ${Math.round(maxV / 1000)}k)`,
         rows.length === fields.length && !wb.length, (wb.length ? wb : ww).slice(0, 4).map(r => `${r.id} ${xN(r)} + 40 pieces (${r.pc ? r.pc[0].toFixed(2) + ' calls, ' + (r.pc[1] / 1000).toFixed(2) + 'k a piece' : 'not measured'}): ${r.wC} calls, ${Math.round(r.wV / 1000)}k`).join(', '));
     }
   }

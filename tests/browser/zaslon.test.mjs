@@ -6,7 +6,7 @@
 //    (the track and the cars, LIVE's red dot over it); what one picture costs (its draws, under PIC_CALLS); the TV director by the straight
 //    (World.zaslon.prep: a post for every 20 m, the posts checked with the world) made while the world was built (no hitch in the race)
 //  - the battery saver: the still instead (the face shows the standings), live again without it
-//  - a new world (Vršič, a road without pits): no screen there, the last one's target freed
+//  - a new world (Rio do Rastro, a road without pits): no screen there, the last one's target freed
 //  - Spa, NIZKA (the phone budget): the still only (no target made, no picture drawn), drawn again when the order changes
 //  - no names: every word written on the screen (the still's and the live picture's graphics) is a number, laps (3/12) or LIVE
 //   node tests/browser/zaslon.test.mjs
@@ -30,9 +30,9 @@ const words = (set) => [...set].filter(w => !/^(\d{1,3}|\d{1,3}\/\d{1,3}|LIVE)$/
 try {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'high', detail: 'high', shadows: 1, camera: 'chase', weather: 'dry', tod: 'day' }, { width: 844, height: 390 }, { seed: 303, init });
   const ZDA = ['baldy', 'beartooth', 'bigsur', 'detroit', 'maunakea', 'moki', 'monterey', 'mulholland', 'palomar', 'riverside', 'uncompahgre'];   // (the US tracks: going to test; a place left on a test track is harmless, the builder skips them)
-  const pl = await page.evaluate((ZDA) => { const S = World.zaslon.SPOT, pit = Core.TRACKS.filter(d => d.pit && !d.test && !ZDA.includes(d.id)).map(d => d.id);   // (a place in the list or the track's own, zaslon in its file)
+  const pl = await page.evaluate((ZDA) => { const S = World.zaslon.SPOT, pit = Core.TRACKS.filter(d => d.pit && !d.test && !d.pending && !ZDA.includes(d.id)).map(d => d.id);   // (a place in the list or the track's own, zaslon in its file)
     const has = Object.keys(S).concat(Core.TRACKS.filter(d => d.zaslon).map(d => d.id));
-    return { missing: pit.filter(id => !has.includes(id)), extra: has.filter(id => !pit.includes(id) && !Core.TRACKS.some(d => d.id === id && d.test)), n: pit.length }; }, ZDA);
+    return { missing: pit.filter(id => !has.includes(id)), extra: has.filter(id => !pit.includes(id) && Core.TRACKS.some(d => d.id === id && !d.test && !d.pending)), n: pit.length }; }, ZDA);
   T.check(`every real circuit with pits has the screen's place (${pl.n}), not the US tracks (going to test: Detroit, Monterey), no other track`, !pl.missing.length && !pl.extra.length,
     JSON.stringify(pl) + (pl.missing.length ? ' (a new track with pits: zaslon: { d, side, off } in its file, node tools/zaslon-mesto.mjs <id> finds the place)' : ''));
 
@@ -66,10 +66,10 @@ try {
   T.check('Bathurst, VISOKA: no picture drawn while the screen is out of the view (the car 1.5 km away), again once it is back in it', live.far === 0 && live.back > 0, JSON.stringify({ far: live.far, back: live.back }));
   T.check('the battery saver: the still on the face, no pictures drawn; live again without it', live.saver && !live.saver.live && live.saver.still && live.saver.feeds === 0 && live.saver.again, JSON.stringify(live.saver));
 
-  // a new world in the same page (Vršič: no pits): no screen, the last one's target freed
-  await startTrack(page, 'vrsic');
+  // a new world in the same page (Rio do Rastro: no pits; Vršič frozen, O-28-56): no screen, the last one's target freed
+  await startTrack(page, 'rastro');
   const nx = await page.evaluate(() => ({ none: !Render.world.dyn.zaslon && !Render.world.root.getObjectByName('zaslon'), freed: window.__zsFreed, txt: [...window.__zsTxt] }));
-  T.check('a road without pits (Vršič): no screen; the last world\'s screen freed (its target)', nx.none && nx.freed, JSON.stringify({ none: nx.none, freed: nx.freed }));
+  T.check('a road without pits (Rio do Rastro): no screen; the last world\'s screen freed (its target)', nx.none && nx.freed, JSON.stringify({ none: nx.none, freed: nx.freed }));
   const bad1 = words(new Set(nx.txt));
   T.check('no names on the screen: every word written (the still, the live picture\'s graphics) a number, laps or LIVE', nx.txt.length > 0 && !bad1.length, JSON.stringify({ n: nx.txt.length, bad: bad1.slice(0, 8) }));
   T.check('no page errors (VISOKA)', !errors.length, errors.slice(0, 5).join(' | '));

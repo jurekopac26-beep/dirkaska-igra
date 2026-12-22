@@ -3,7 +3,7 @@
 // (Race._flyColumn: the player at the back 3 s below the line, the column ~30 s long, most of it past the line), no start reaction (no lights),
 // then no NaN anywhere, every car on the move and over the line; and the 22-car races up two open roads as the game runs them (21 rivals, the
 // flying start's column): Pikes Peak (~40 m of road below the line) the whole way to the summit, every car at the finish in a slot of its own past the line (none past the end of the
-// road), and Vršič's first minute. The damage of the AI is printed (a big field crashes more at its start; not checked).
+// road), and Furka's first minute. The damage of the AI is printed (a big field crashes more at its start; not checked).
 //   node tests/field.test.js
 'use strict';
 const { loadCore } = require('./lib/core.js');
@@ -55,13 +55,13 @@ try {
     check('Pikes Peak: past the line a slot of its own for every car (none past the end of the road), all parked', new Set(S.map(s => s.toFixed(2))).size === 22 && S.every(s => s <= T.len - 20 + 1e-6) && fin.every(c => c.parked),
       `slots ${(Math.min(...S) - T.finishS).toFixed(0)}-${(Math.max(...S) - T.finishS).toFixed(0)} m past the line, the road ends ${(T.len - T.finishS).toFixed(0)} m past it`);
   }
-  // 3. Vršič: 22 cars, the first minute
+  // 3. Furka: 22 cars, the first minute
   {
     Math.random = seeded(3);
-    const r = race('vrsic', 21), t0 = Date.now(); r.start();
+    const r = race('furka', 21), t0 = Date.now(); r.start();
     const d0 = r.cars.map(c => c.dist); run(r, 60);
     const moved = r.cars.filter((c, i) => c.dist - d0[i] > 1000).length;
-    check('Vršič: 22 cars, after a minute no NaN, every car over 1 km up the road, none out', r.cars.length === 22 && finite(r) && moved === 22 && !r.cars.some(c => r.isOut(c)),
+    check('Furka: 22 cars, after a minute no NaN, every car over 1 km up the road, none out', r.cars.length === 22 && finite(r) && moved === 22 && !r.cars.some(c => r.isOut(c)),
       `${moved} over 1 km; ${hurt(r)}; ${((Date.now() - t0) / 1000).toFixed(1)} s`);
   }
 } finally { Math.random = orig; }

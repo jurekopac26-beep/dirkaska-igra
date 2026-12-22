@@ -1,8 +1,8 @@
 // The flags that wave (js/world-zastave.js; Grafika 02, the user's choice of 3. 11. 2026: »Zastave, ki plapolajo v vetru«). On the real
 // tracks a world's cloths are one mesh, waved in the vertex shader by the world's wind (out.dyn.wind, World.update: t % 1000): Spa's flags by
 // the grandstands and on the straight, a few thousand vertices in one draw call, casting no shadow; a flag's picture changes with the wind's
-// time (the rest of the world hidden; the same time twice the same picture); Irohazaka's finish flags a mesh of their own in the finish's group
-// (out.dyn.vrFin: hidden with it); (Newcastle, now a test track, stays as it was); the
+// time (the rest of the world hidden; the same time twice the same picture) (Irohazaka and Vršič, frozen: out of the game)
+// (Newcastle, now a test track, stays as it was); the
 // Red Bull Ring's builder's own mesh (rbFlags) with the marshals' flags in it; on NIZKA only the cloths within 70 m of the camera wave
 // (uFar); no errors (the program compiles).
 //   node tests/browser/zastave.test.mjs
@@ -45,12 +45,7 @@ try {
   T.check('Spa: the cloth on screen, and it moves with the wind (its picture at two times differs; the same time twice the same picture)',
     pic.cloth > pic.px * 0.02 && pic.same <= pic.px * 0.001 && pic.moved - pic.without > pic.px * 0.003, JSON.stringify(pic));
 
-  await startTrack(page, 'iroha');   // (Vršič, a test track, stays as it was: frozen)
-  ({ M } = await meshes(page));
-  const fin = M.find(q => q.in === 'vrFin'), st = M.find(q => q.in === 'root');
-  T.check('Irohazaka: the nobori in the world\'s mesh, the finish\'s chequered ones a mesh of their own in the finish\'s group (hidden with it)',
-    M.length === 2 && st && st.n >= 6 && fin && fin.n >= 10 && fin.wind, JSON.stringify(M));
-
+  // (the flags in a finish group of their own: only on Vršič and Irohazaka, both frozen, so out of the game)
   await startTrack(page, 'rbring');
   let stats; ({ M, stats } = await meshes(page));
   T.check('Štajerska: one mesh, the builder\'s own (its crowd\'s clock), the marshals\' flags in it too', M.length === 1 && stats > 0 && M[0].n > stats && !M[0].wind, JSON.stringify({ M, stats }));
