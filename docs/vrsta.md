@@ -7,7 +7,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
-| Notranjost MIŠKE na ravni KOLIBRIJA (sedeži, volan, armaturna plošča, pedala, ročica, obloge, tla) | partyslo | `notranjost/miska` | #1927 | 22. 12.: notranjost narejena (notranji blok 1033 od 1400 trikotnikov), test trkov zelen. Povezani testi niso končani: predaja novi seji |
+| Notranjost MIŠKE na ravni KOLIBRIJA (sedeži, volan, armaturna plošča, pedala, ročica, obloge, tla) | partyslo | `notranjost/miska` | #1927 | 22. 12.: notranjost narejena (notranji blok 1033 od 1400 trikotnikov), povezani testi 6/6 in test trkov zeleni. Ready; brskalniška `cars-ui` in `garage` v CI, golden prek `golden.yml` |
 | Popravek rdečega `main`: kit.test.js (medved), odsevnika iz `avti-realizem.js` (#1618) v četrtinah | biketraveler | `popravek-main-kit-medved` | #1795 | Ready 21. 12.: odsevnika na `bumperR`, kit in povezani zeleni |
 | Popravek `main`: zvok v dirki (telefon Android: brez zvoka na vseh progah, v garaži zvok dela; Koordinacija 20. 12.) | biketraveler | `popravek/zvok-main` | #1793 | osnutek 20. 12.: samozagon konteksta med dirko + utrditev odklepa; povezani 12/12, sound, zvok-dirka, menu-zvok zeleni |
 | Ngorongoro: optimizacija ngFar, prelet proge | biketraveler | `dodelava/ngorongoro` | #1245 | v delu 15. 12. (biketraveler): spoj svežega `main`, rdeči testi, nato Ready |
