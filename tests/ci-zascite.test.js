@@ -108,6 +108,14 @@ try {
   const p = wf('posnetki.yml');
   check('posnetki.yml: samo z oznako posnetki ali ročno', /contains\(github\.event\.pull_request\.labels\.\*\.name, 'posnetki'\)/.test(p) && /workflow_dispatch:/.test(p) && /labeled/.test(p));
   check('posnetki.yml: ni zagona ob potisku na main', !/^\s{2}push:/m.test(p));
+
+  // golden.yml: največ 2 osvežitvi hkrati (mesto iz imena veje), čakajoča se ne izgubi; vhodi gredo v ukaze samo prek env
+  const g = wf('golden.yml');
+  check('golden.yml: dve mesti, čakajoči zagoni v vrsti (queue: max), brez prekinitve', /% 2 \)\)" >> "\$GITHUB_OUTPUT"/.test(g)
+    && /group: golden-mesto-\$\{\{ needs\.veja\.outputs\.mesto \}\}\n\s+queue: max\n\s+cancel-in-progress: false/.test(g) && (g.match(/^\s*concurrency:/gm) || []).length === 1);
+  check('golden.yml: vhodi samo v env, if in concurrency, ne v ukazih', !g.split('\n').some((v) => /\$\{\{/.test(v) && !/^\s+(- )?([A-Z_]+|if|ref|mesto|group): \$?\S/.test(v)));
+  const vzorec = (/"\$IZBRANE" =~ (\S+) \]\]/.exec(g) || [])[1] || '$^', sme = (v) => new RegExp(vzorec).test(v);
+  check('golden.yml: vhod proge prazen ali id-ji z vejico, nič drugega', ['', 'spa', 'spa,balea,pikesg'].every(sme) && !['spa,', ',spa', 'spa balea', 'Spa', '$(id)', 'spa;ls', '--update'].some(sme), vzorec);
 } finally {
   fs.rmSync(dir, { recursive: true, force: true });
 }
