@@ -634,6 +634,7 @@
   function onTap(x, y) {
     const h = G.pick(x, y); G.sound(S.sound);
     if (!h) { closeMenu(); return; }
+    if (h.kind === 'zaslon') { closeMenu(); const V = window.GarageVidez; if (V && V.mon) V.mon.setClassic(!V.classic()); return; }   // (a monitor: both screens 3D <-> classic, nothing to open)
     if (h.kind === 'lift') { const m0 = !!menu; closeMenu(); if (!(m0 && G.under)) G.lift(); return; }   // (under the car with a menu open: the tap closes the menu first)
     if (h.kind === 'und') { if (h.key === 'und:kolesa' && !UND_TAGS && EL.gume) { openMenu({ el: 'gume', key: null, car: true }); return; } { const m0 = !!menu; closeMenu(); if (!m0 && G.under) G.lift(); } return; }   // (under the car: a wheel shows »Kolesa«; N20: the bare underside as anywhere else: the car down, the camera back)
     // (a head lamp on the car (Kolibri, 15. 12.: each lamp on its own): the first tap lights it and opens the lamps' menu, the second puts

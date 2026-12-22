@@ -1086,7 +1086,7 @@
     const h = pick0.apply(this, arguments); if (h && h.kind === 'car') return h;   // (the car in front first)
     if (h && h.kind === 'mq') { const b = Garage3D.box(h.key);   // a maquette (hidden, still a thing to tap) over a screen: only the middle third of its box is its own
       if (!b || (Math.abs(x - b.x - b.w / 2) < b.w / 6 && Math.abs(y - b.y - b.h / 2) < b.h / 6)) return h; }
-    if (__mon.hit(x, y)) { __mon.setClassic(!__mon.st.classic); return { key: 'zaslon', kind: 'zaslon' }; }
+    if (__mon.hit(x, y)) return { key: 'zaslon', kind: 'zaslon' };   // (only asked here: the tap itself switches the screens, garage.js onTap; a question that repainted both screens made every scan of the picture slow)
     return h;
   };
   const init0 = Garage3D.init;
