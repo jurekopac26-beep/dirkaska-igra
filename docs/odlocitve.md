@@ -473,3 +473,16 @@ Zgodovina; novejša odločitev je pred starejšo (npr. O-1-28, O-2-2 za število
 - **O-13-4** Začeti progi Stavrovouni, Ciper (#1661) in El Castaño, Venezuela (#1701) se dokončata. Delo prevzame croatiadata (postavki 49 in 50 v `docs/zaloga-croatiadata.md`).
 - **O-13-5** »Vse do 1.0 izida«: vse nezamrznjene proge dosežejo oceno 1 (merilo `docs/dodelava-prog.md`) do izida 1.0 (1. 2. 2027), ne samo do 23. 12.
 - **O-13-6** »Trki in gneča; 30; avti, promet, avti v garaži to naj bo prioritetno delo«. Vrstni red: 1. rdeč `main`; 2. trki in gneča, 30 ur (#1391, #1595, #1596, #608, #1319, #1192); 3. »vsi avti naj se posodobijo«: vseh 46 avtov na `main` na raven kolibrija (#1077 je del tega), novih avtov ni; 4. izboljšave avtov; 5. promet (#1402) in regije; 6. garaža (#1508, #1514–#1516, #1520, #1556, #1583; pri #1699 najprej odločitev). #1583 je »Zbirka: garaža«: začeti avti iz nje se po O-13-1 odstranijo (zaloga croatiadata, postavke 36–38), garaža in izboljšava kolibri ostaneta. Velja tudi po 15. 12. (nadomešča O-28-3 za te teme). Organizira jure.kopac26 (tabla #382).
+
+## Odločitve 22. 12. 2026 (uporabnik potrdil 10 predlogov za več PR na `main`; nadomeščajo starejše)
+
+1. Golden v svežnjih po 5–10 PR (en zagon `golden.yml` za vse v svežnju).
+2. Okno Združevanja vsako uro (nadomešča štiri okna na dan, O-12-4).
+3. Meja 25 »Ready for review« na račun na dan (nadomešča 10, O-12-10).
+4. Deli istega avta (notranjost, mašina, podvozje) gredo v eni integracijski veji.
+5. `auto_merge` za zelene PR brez skupnih datotek.
+6. Hitri CI samo za en avto ali eno progo.
+7. Ena seja vsako uro razrešuje spore v `docs/vrsta.md`.
+8. Najprej gredo zeleni PR, ki imajo `main` že spojen.
+9. Zastareli osnutki nad 24 h in podvojeni PR se zaprejo, veja ostane.
+10. partyslo ima za svoje PR drugo Združevanje (izjema od O-13-3).
