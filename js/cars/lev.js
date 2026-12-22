@@ -115,7 +115,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     // along each side, a sun strip, the number panels on the doors (generic: no marks)
     look: {
       hi: true,   // (Nastavitve · Detajli avtov: Visoki: the small details at the end of build, the driver, the tyres in 64)
-      budget: { outer: 1480, inner: 1400 }, budgetHi: { inner: 1750 },   // (the cabin's detail in the inner block; the outer as js/avti-realizem.js gives it)
+      budget: { outer: 1480, inner: 1920 }, budgetHi: { inner: 2400 },   // (the cabin's detail in the inner block; the outer as js/avti-realizem.js gives it)
       body: {
         //       x       w      yb     ybelt  wt     yt     cr     kind  tuck
         secs: [[-2.0, 0.76, 0.25, 0.48, 0.72, 0.53, 0.02, 'b', 0.09],       // the rally bumper's rear face (the end cap)
@@ -331,10 +331,50 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.rect(1.94, 0.27, 0, 1.4, 0.1, ST, od('x'));
           K.rect(-1.72, 0.42, 0, 1.4, 0.3, K.shade(P, 0.62), od('-x')); K.rect(-1.9, 0.3, 0, 1.4, 0.1, ST, od('-x'));
           K.deli('akumulator', () => K.box(1.05, 0.4, 0.5, 0.2, 0.17, 0.14, 0, [0.08, 0.08, 0.09], [0.16, 0.16, 0.18], true, o));   // (the garage's hidden parts in their places: K.deli, js/deli/skriti.js)
-          K.deli('filter_zraka', () => { if (K.hi) K.cyl([1.15, 0.62, -0.48], [1.15, 0.76, -0.48], 0.085, [0.1, 0.1, 0.11], Object.assign({ n: 6, capA: null, capB: [0.62, 0.63, 0.66] }, o)); });
+          K.deli('filter_zraka', () => { K.cyl([1.15, 0.62, -0.48], [1.15, 0.76, -0.48], 0.085, [0.1, 0.1, 0.11], Object.assign({ n: 6, capA: null, capB: [0.62, 0.63, 0.66] }, o)); });
           if (K.hi) { for (const sd of [-1, 1]) K.box(1.22, 0.5, sd * 0.6, 0.1, 0.28, 0.1, 0, [0.2, 0.2, 0.22], [0.5, 0.5, 0.53], true, o);
             K.box(0.95, 0.64, -0.24, 0.06, 0.1, 0.06, 0, [0.9, 0.82, 0.4], [0.12, 0.12, 0.13], true, o); }
-          for (const id of ['turbo', 'cip', 'vzmeti', 'amortizerji', 'stabilizatorji', 'dim_gum']) K.deli(id, () => {}); }
+          // ---- the engine (the inner block: seen once the bonnet is open or off): a transverse turbo four ahead of the front axle, its gearbox
+        //      on the left end; the exhaust manifold and the turbo on the block's front face, the intake plenum on the bulkhead side, the
+        //      charge pipe round the right end, the radiator and its fan behind the grille, the hoses, the bottles, the leads. The garage's
+        //      hidden parts keep their places: the filter by the left wing, the turbo before the block, the battery, the unit on the bulkhead ----
+        { const AL = [0.5, 0.51, 0.54], AL2 = [0.62, 0.63, 0.66], IR = [0.3, 0.3, 0.32], RU = [0.44, 0.31, 0.24], HO = [0.1, 0.1, 0.11], RD = [0.62, 0.12, 0.1], WH = [0.86, 0.86, 0.8];
+          const bx = (x, y, z, l, h, w, c, ct, nb) => K.box(x, y, z, l, h, w, 0, c, ct || c, nb !== false, o), tb = (a, b, r, c, n) => K.bar(a, b, r, c, Object.assign({ n: n || 5 }, o));
+          const cy = (a, b, r, c, n, cA, cB, r2) => K.cyl(a, b, r, c, Object.assign({ n, capA: cA || null, capB: cB || null }, r2 ? { r2 } : {}, o));
+          bx(1.4, 0.27, -0.33, 0.26, 0.27, 0.26, AL, AL2);                                   // the gearbox (the block's left end)
+          bx(1.4, 0.26, 0.09, 0.3, 0.34, 0.58, IR, IR); bx(1.4, 0.6, 0.09, 0.28, 0.1, 0.58, AL, AL2); bx(1.4, 0.7, 0.09, 0.2, 0.05, 0.54, RD, K.shade(RD, 1.2));   // the block, the head, the valve cover
+          cy([1.4, 0.75, 0.3], [1.4, 0.775, 0.3], 0.03, HO, 6, null, [0.2, 0.2, 0.22]);          // the oil filler's cap
+          for (let i = 0; i < 4; i++) { const z = -0.12 + i * 0.14;                           // the exhaust runners (forward and down to the collector), the intake runners (back to the plenum)
+            tb([1.54, 0.65, z], [1.6, 0.58, 0.05 + (z - 0.09) * 0.35], 0.022, RU, 4); tb([1.26, 0.65, z], [1.17, 0.64, z], 0.024, AL2, 4); }
+          bx(1.61, 0.52, 0.05, 0.05, 0.08, 0.2, RU, RU);                                     // the collector
+          K.deli('turbo', () => { cy([1.66, 0.5, 0.0], [1.66, 0.5, 0.07], 0.06, RU, 5, RU, RU); cy([1.66, 0.5, 0.07], [1.66, 0.5, 0.13], 0.055, AL2, 5, null, AL); });   // the stock turbo: the turbine's and the compressor's housings
+          tb([1.64, 0.46, 0.02], [1.6, 0.26, 0.04], 0.03, RU); tb([1.6, 0.26, 0.04], [1.27, 0.2, 0.04], 0.03, RU);   // the downpipe (under the block, to the tunnel)
+          cy([1.15, 0.64, -0.14], [1.15, 0.64, 0.34], 0.045, AL2, 6, AL, AL); cy([1.15, 0.64, 0.34], [1.15, 0.64, 0.4], 0.035, AL, 6, null, IR);   // the plenum, the throttle body on its right end
+          tb([1.15, 0.64, 0.4], [1.3, 0.62, 0.44], 0.028, AL2); tb([1.3, 0.62, 0.44], [1.6, 0.5, 0.44], 0.028, AL2); tb([1.6, 0.5, 0.44], [1.67, 0.48, 0.2], 0.028, AL2);   // the charge pipe (round the block's right end to the turbo)
+          tb([1.47, 0.7, -0.22], [1.64, 0.53, -0.06], 0.03, HO);                              // the turbo's intake pipe (from the filter's duct)
+          K.box(1.815, 0.3, 0, 0.04, 0.34, 0.68, 0, [0.16, 0.17, 0.19], IR, false, o); bx(1.815, 0.64, 0, 0.05, 0.035, 0.7, HO, [0.17, 0.17, 0.19]);   // the radiator's core and its top tank
+          cy([1.776, 0.47, -0.19], [1.756, 0.47, -0.19], 0.13, HO, 8, null, [0.2, 0.2, 0.22]);   // its fan (behind the support panel)
+          tb([1.8, 0.66, 0.3], [1.66, 0.69, 0.33], 0.02, HO); tb([1.66, 0.69, 0.33], [1.54, 0.67, 0.34], 0.02, HO);   // the top hose (to the thermostat housing on the head's right end)
+          tb([1.79, 0.33, -0.27], [1.66, 0.33, -0.24], 0.02, HO); tb([1.66, 0.33, -0.24], [1.55, 0.38, -0.16], 0.02, HO);   // the bottom hose (to the water pump)
+          bx(1.64, 0.5, 0.56, 0.12, 0.13, 0.1, WH, WH); cy([1.64, 0.63, 0.56], [1.64, 0.65, 0.56], 0.025, HO, 5, null, HO);   // the coolant's expansion tank
+          bx(1.64, 0.46, -0.56, 0.12, 0.13, 0.1, WH, WH); cy([1.64, 0.59, -0.56], [1.64, 0.61, -0.56], 0.022, [0.15, 0.3, 0.7], 5, null, [0.15, 0.3, 0.7]);   // the washer bottle
+          bx(1.1, 0.62, 0.3, 0.14, 0.06, 0.1, HO, [0.17, 0.17, 0.19]);                         // the fuse box
+          tb([1.05, 0.58, 0.47], [1.1, 0.66, 0.34], 0.008, [0.7, 0.1, 0.08], 3); tb([1.05, 0.58, 0.55], [1.25, 0.45, 0.4], 0.008, HO, 3);   // the battery's leads (to the fuse box; to the block: the earth)
+          cy([1.2, 0.42, 0.3], [1.2, 0.42, 0.4], 0.05, AL2, 6, AL, AL); cy([1.4, 0.34, 0.38], [1.4, 0.34, 0.41], 0.07, IR, 8, null, HO);   // the alternator, the crank pulley
+          tb([1.555, 0.5, 0.3], [1.57, 0.74, 0.3], 0.005, AL2, 3); bx(1.57, 0.74, 0.3, 0.02, 0.012, 0.03, [0.9, 0.78, 0.15], null, true);   // the dipstick and its handle
+          if (K.hi) {
+            for (let i = 0; i < 4; i++) { const z = -0.12 + i * 0.14; bx(1.4, 0.75, z, 0.05, 0.03, 0.05, HO, [0.18, 0.18, 0.2]);   // the coils on the cover, their loom
+              bx(1.17, 0.69, z, 0.03, 0.03, 0.02, [0.2, 0.2, 0.22], null); }                                                     // the injectors on the runners
+            tb([1.34, 0.77, -0.14], [1.34, 0.77, 0.32], 0.008, HO, 3); tb([1.34, 0.77, 0.32], [1.12, 0.69, 0.3], 0.008, HO, 3);
+            tb([1.4, 0.34, 0.415], [1.2, 0.42, 0.405], 0.012, HO, 3);                       // the belt
+            tb([1.22, 0.78, -0.6], [1.22, 0.78, 0.6], 0.016, AL2, 5); for (const sd of [-1, 1]) bx(1.22, 0.78, sd * 0.6, 0.08, 0.012, 0.08, AL, AL2);   // the strut brace (a rally car's) and its feet
+            bx(1.61, 0.6, 0.05, 0.07, 0.008, 0.24, AL2, AL2);                              // the manifold's heat shield
+            for (const z of [-0.3, 0.3]) bx(1.815, 0.675, z, 0.02, 0.012, 0.03, AL, null); cy([1.815, 0.675, 0.22], [1.815, 0.695, 0.22], 0.02, AL2, 5, null, AL);   // the radiator's brackets, its cap
+            tb([1.815, 0.69, 0.22], [1.66, 0.64, 0.5], 0.007, HO, 3);                        // the overflow hose (to the tank)
+            for (const z of [-0.2, 0.36]) bx(1.4, 0.36, z + (z < 0 ? -0.29 : 0.07), 0.1, 0.05, 0.08, [0.2, 0.2, 0.22], null);   // the engine's mounts (to the rails)
+            tb([0.95, 0.74, -0.24], [1.12, 0.7, -0.12], 0.007, HO, 3);                       // the brake servo's vacuum hose (to the plenum)
+          } }
+        for (const id of ['cip', 'vzmeti', 'amortizerji', 'stabilizatorji', 'dim_gum']) K.deli(id, () => {}); }
         // ---- Visoki (Nastavitve · Detajli avtov; the player's and the showroom's car on a computer): the small details. The handles'
         //      grips out of their recesses; the bonnet's shut lines and its pins; the tailgate's over the bumper; the plate framed, dark
         //      bars for its characters; an aerial on the roof's back; the driver at the wheel ----

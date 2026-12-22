@@ -75,6 +75,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Kotor, Črna gora: dan dirke (Pregled 16.25, #1627) | biketraveler | `dodelava/kotor-dan-dirke` | #1713 | v delu 9. 12. |
 | Izoard, Francija: dodelava z dnem dirke (`js/world-izoard-dan.js`) | partyslo | `dodelava/izoard` | #1248 | v delu 18. 12.: spojen `main`, proračun telefona. Živa pot je #1248 (#1323 ima starejši Izoard). |
 | Notranjost LEVA R (`lev`) na ravni KOLIBRIJA: sedeži, volan, armatura s števci, pedala, prestavna ročica, obloge, tla; samo notranji blok v `js/cars/lev.js`; nato poškodbe v garaži po #1868 | biketraveler | `notranjost/lev` | #1929 | 22. 12.: notranjost narejena, Ready; poškodbe v garaži čakajo #1868 |
+| Motorni prostor LEVA R (`lev`) na ravni KOLIBRIJA: prečni štirivaljnik s turbom, kolektorja, hladilnik s cevmi, posode, kabli; samo notranji blok v `js/cars/lev.js` | biketraveler | `masina/lev` | osnutek | osnutek 22. 12.: narejeno (notranji blok 1902 od 1920, Visoki 2377 od 2400; lupina nespremenjena), pregled delov 15/15; na `main` po #1929 (ista datoteka) |
 
 ## Različica 1.0 (odločitev uporabnika 7. 11. 2026)
 - Nova mapa, misije in vse zraven: **različica 2.0**, pred izidom gumb NEUPORABNO (9. 11.).
