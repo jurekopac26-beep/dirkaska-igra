@@ -593,7 +593,8 @@
     }
     road.addTo(root, aMat, false, true); path.addTo(root, new THREE.MeshLambertMaterial({ map: tex.paving, vertexColors: true }), false, true); mark.addTo(root, C.lMat, false, true);
     // street lamps along the roads (static: away from the circuit's junctions)
-    for (const [x, z, a] of lampAt) { if (near(x, z).d < 2 || C.excluded(x, z)) continue; const g = scen.get(x, z);
+    const realLamp = (D.fur && D.fur.street_lamp) || [];   // (a lamp OpenStreetMap maps stands for the generated ones beside it)
+    for (const [x, z, a] of lampAt) { if (near(x, z).d < 2 || C.excluded(x, z) || realLamp.some(l => Math.hypot(l[0] - x, l[1] - z) < 19)) continue; const g = scen.get(x, z);
       cyl(g, x, -0.2, z, 0.09, 8.6, 5, [0.55, 0.56, 0.58], null, 0.06); box(g, x + Math.cos(a) * 1.0, 8.2, z + Math.sin(a) * 1.0, 2.0, 0.1, 0.1, a, [0.55, 0.56, 0.58]); box(g, x + Math.cos(a) * 2.0, 8.0, z + Math.sin(a) * 2.0, 0.7, 0.2, 0.3, a, [0.4, 0.42, 0.45], [0.5, 0.52, 0.55]); }
     // the car parks: white bays and parked cars (the teams', the staff's on race day)
     const carG = mtCarGeo(), cars = new K.IChunks(carG, new THREE.MeshLambertMaterial({ vertexColors: true }), 192), R = rng(767);
