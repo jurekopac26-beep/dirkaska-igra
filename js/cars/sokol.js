@@ -113,8 +113,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     // ('wing': the tail's top behind the glass and the lip on it), the glass hatch the 'trunk'
     look: {
       hi: true,   // (Nastavitve · Detajli avtov: Visoki: the small things under the bonnet, at the end of build)
-      engine: [1.0, 0.62], budget: { inner: 1400 }, budgetHi: { inner: 1750 },   // (its engine bay and its cabin, as KOLIBRI's: the pad with its dials, the wheel, the buckets, the doors' cards: the inner block over a car's 800; drawn only once a door hangs, a pane breaks or a part is off)
-      body: { len: 4.29, wid: 1.76, roofY: 1.23,
+      budget: { inner: 1400 }, budgetHi: { inner: 1750 },   // (its engine bay and its cabin, as KOLIBRI's: the pad with its dials, the wheel, the buckets, the doors' cards: the inner block over a car's 800; drawn only once a door hangs, a pane breaks or a part is off)
+      body: { len: 4.29, wid: 1.76, roofY: 1.23, engine: [1.0, 0.62],
         //       x       w      yb    ybelt  wt     yt     cr     kind  tuck
         secs: [[-2.145, 0.75, 0.31, 0.6, 0.68, 0.925, 0.03, 'b', 0.12],     // the tail's face (its corners rounded off; the ducktail's lip on it)
           [-1.97, 0.84, 0.25, 0.69, 0.75, 0.905, 0.025, 'b', 0.12],        // the deck behind the glass
