@@ -249,6 +249,14 @@ Kategorije po vrsti v eni seji (varčni način, odločitev uporabnika 1. 11. 202
   - MRAVLJA (kart): kolesa, zavore, matice, barva, luč pod avtom, gume, čeljusti, dim gum (`dim_gum.w`: široke zadnje gume).
   - Mesta, ki so morala biti krajša ali drugje: TIGER `maska.comb` 1,25 in krajši pasovi `nalepke` (bočni plameni čez tri prereze lofta so imeli +556); TORNADO in KOZOROG `nalepke` med prerezi lofta; KOZOROG `aero.w` 0,87 (kanarde sicer 10 cm v nosu), `aero.yr` 0,28 (prečna letev difuzorja nad konico izpuha na levi), `krilo.front` −1,55 (plavut prototipa krila 16 za žaluzijami).
 
+- **SRŠEN 3** (22. 12. 2026, jure.kopac26, veja `deli/srsen`, po #1302; `js/cars/srsen.js`): notranjost, motorni prostor in podvozje na ravni KOLIBRIJA, po videzu manjših formul (splošno, brez kopije enega vozila, brez napisov in znamk). Zunanja lupina med vožnjo je enaka (1282 trikotnikov), notranji blok 1020 od 1400 (`look.budget.inner`).
+  - Nov del za razbijanje `cover` (pokrov motorja z zajemalko nad glavo, `parts.extra`, cona zadaj, `th` 0,8): ista lupina kot prej, zdaj svoj del; fizika vožnje se ne spremeni.
+  - Kokpit (nad temnim pokrovom odprtine): volan s ploščo, ročajema, zaslonom, lučkami prestavljanja, gumbi in lopaticama, voznikove podlahti in rokavice na njem, oblazinjen naslon okrog čelade, pasova, stikalna plošča desno, ročica razmerja zavor levo.
+  - Pod pokrovom: lok z zračno komoro, vrstni šestvaljnik (blok, pokrov ventilov s tuljavami, zbiralnik polnilnega zraka, šest izpušnih cevi v zbiralnik), turbopolnilnik nad zvonom, izpušna cev nad menjalnikom, menjalnik, ohišje diferenciala, zadnja blažilnika z vzmetema, stabilizator.
+  - Za nosom: sprednji del školjke z nosilci vilic, zavorna valja s posodicama, sprednja blažilnika. V bokih: nagnjena hladilnika s posodama in cevema, bočni cevi za trk, levo hladilnik polnilnega zraka, desno krmilna enota.
+  - Podvozje (`sub: 'dno'`): referenčna plošča, lesena deska z drsniki, robova poda, štiri rebra difuzorja. Slike: `Render.carShot({ id: 'srsen', cut: ['cover', 'nose', 'podL', 'podR'] })`; garaža pokrova formule ne odpre.
+  - Brez mest garažnih delov razen `celjusti` in `dim_gum` (kot prej); skriti deli (`turbo`, `akumulator`, `vzmeti` …) ostanejo odprta odločitev.
+
 ### Tovornjaki (`kamen`, veja `deli/avti-tovornjaki`)
 
 TITAN je imel mesta za dele od prvega sklopa (luči v odbijaču, brez razbijanja); razbijanje in vsa mesta je dobil 8. 11. 2026 v #322 (spodaj).
