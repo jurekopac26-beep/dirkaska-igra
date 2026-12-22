@@ -550,13 +550,13 @@
   }
   // a tap on the picture: a part of the regal (its element's menu, its option chosen), a drawer of the cabinet (its element's menu, it comes
   // out), a maquette (its car onto the table), the SERVICE button,
-  // a colour circle (the paint in that colour), the lift's plate (the car up or down), the car (its wheels: the tyres; its body: the
+  // a colour circle (the paint in that colour), the lift (the car up, seen from below; again: down), the car (its wheels: the tyres; its body: the
   // aero kits); elsewhere: the menu closed
   function onTap(x, y) {
     const h = G.pick(x, y); G.sound(S.sound);
     if (G.isUnder) { if (h && h.kind === 'lift') G.under(false); return; }   // (seen from below: no menus; the lift's plate takes it down)
     if (!h) { closeMenu(); return; }
-    if (h.kind === 'lift') { closeMenu(); G.lift(); return; }
+    if (h.kind === 'lift') { closeMenu(); G.under(true); return; }   // (the lift: the car up, seen from below)
     let m = null;
     if (h.kind === 'mq') { const id = cabinet()[h.i]; closeMenu(); if (id) pickCar(id); return; }   // (a maquette: its car onto the table)
     if (h.kind === 'service') m = { el: 'servis', key: h.key };

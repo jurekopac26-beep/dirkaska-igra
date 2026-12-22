@@ -7,7 +7,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
-| Garaža: pogled od spodaj (gumb dvigne avto, kamera pod avto; uporabnik 22. 12.) | biketraveler | `garaza/pogled-spodaj` | #1966 | osnutek 22. 12.: koda in test garaže; slike pred/po uporabniku pred `main` |
+| Garaža: pogled od spodaj (klik na dvigalo ali gumb, dno za vsak avto; uporabnik 22. 12.) | biketraveler | `garaza/pogled-spodaj` | #1966 | osnutek 22. 12.: koda, test garaže in skupno dno (`js/garaza-dno.js`), dokler ni `podvozje/<id>`; čaka »ok« uporabnika za `main` |
 | CI hitreje: poteki samo za Ready PR, »Meja telefona« po oznaki, Hitri krog s toliko deli, kot jih rabi (uporabnik 22. 12.) | jure.kopac26 | `popravek/ci-hitreje` | #1918 | Ready 22. 12.: samo `.github/workflows/`, povezani testi in actionlint zeleni |
 | Rdeč `main`: nestabilna testa `perf` (`gneca-spa`, 243 klicev ob meji 238) in `denar` (obvestilo izgine po 6 s); samo testa, `docs/nestabilni-testi.md`, 16 in 17 | partyslo | `popravek/gneca-spa-nestabilen` | #1835 | popravljeno 21. 12.: Spa v 8 od 8 zagonih 204 (največ 212); meja in golden ista |
 | Popravek rdečega `main`: kit.test.js (medved), odsevnika iz `avti-realizem.js` (#1618) v četrtinah | biketraveler | `popravek-main-kit-medved` | #1795 | Ready 21. 12.: odsevnika na `bumperR`, kit in povezani zeleni |
