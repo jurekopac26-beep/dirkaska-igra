@@ -12,16 +12,16 @@ const Sfx = (function () {
   let sirenV = null, radioV = null;   // the open road: the police siren (the nearest patrol car chasing), the police radio's static
   let lastCrash = 0, running = false;
 
-  function create() {
+  function create(hint) {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return false;
-    try { ctx = new AC({ latencyHint: 'interactive' }); } catch (_) { try { ctx = new AC(); } catch (e) { return false; } }
+    try { ctx = new AC({ latencyHint: hint || 'interactive' }); } catch (_) { try { ctx = new AC(); } catch (e) { return false; } }
     master = ctx.createGain(); master.gain.value = enabled ? volume : 0;
     const comp = ctx.createDynamicsCompressor();
     comp.threshold.value = -14; comp.knee.value = 10; comp.ratio.value = 4; comp.attack.value = 0.004; comp.release.value = 0.2;
     duck = ctx.createGain(); duck.gain.value = 1;   // under the commentator (setDuck): after the compressor, which would otherwise win most of the cut back
     master.connect(comp); comp.connect(duck); duck.connect(ctx.destination);
-    bus = ctx.createGain(); bus.gain.value = 0; bus.connect(master); // race sounds (muted when paused)
+    bus = ctx.createGain(); bus.gain.value = running ? 1 : 0; bus.connect(master); // race sounds (muted when paused)
     // noise buffer
     noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
     const d = noiseBuf.getChannelData(0);
@@ -67,7 +67,7 @@ const Sfx = (function () {
   };
   const CAR_ENG = { p206: 'i4', pico: 'i4t', vortex: 'b4t', kaze: 'i6t', strega: 'v6', rally: 'al4', formula: 'v10', muscle: 'v8', truck: 'v8t', lm: 'v8r', ev: 'ev' };
   const engKind = (c) => c.police ? 'v8' : CAR_ENG[c.m.id] || (c.m.ev ? 'ev' : c.m.snd === 'v8' ? 'v8' : 'i4');
-  const waves = {};
+  let waves = {};
   function engWave(k) {   // the wave of one engine cycle (cached per type)
     if (waves[k]) return waves[k];
     const E = ENG[k], H = 48, re = new Float32Array(H + 1), im = new Float32Array(H + 1), R = Core.rng(k.length * 131 + E.cyl * 7);
@@ -1289,7 +1289,7 @@ const Sfx = (function () {
      the browser). Nothing with the sound off ---- */
   const PREP_IDLE = 3, PREP_RACE = 1.5, PREP_FRAME = 2.5;
   let prepQ = null, waveQ = [], idleT = 0;
-  const prepRaces = new WeakSet();   // (the races already seen: raceKinds once each; not kept alive by it)
+  let prepRaces = new WeakSet();   // (the races already seen: raceKinds once each; not kept alive by it)
   const prepS = { slices: 0, ms: 0, max: 0 };   // (Sfx.levels: how it went)
   function prepInit() {
     prepQ = [['noise', () => kitNoiseGen(ctx)]];
@@ -1325,11 +1325,12 @@ const Sfx = (function () {
 
   function resume() {
     if (!ctx && !create()) return;
-    if (ctx.state !== 'running') { try { ctx.resume(); } catch (_) { } }
+    if (ctx.state !== 'running') { try { const p = ctx.resume(); if (p && p.catch) p.catch(() => { }); } catch (_) { } }   // (refused: heal and watch try again)
     idleKick();
   }
   function setEnabled(v) { enabled = !!v; if (master) master.gain.setTargetAtTime(enabled ? volume : 0, ctx.currentTime, 0.05); if (!enabled) pitFreeAll(); idleKick(); }
   function setRunning(v) { // race sounds audible?
+    if (v && !running) { W.t = 0; W.bad = 0; W.tries = 0; }   // (watch: from the start again)
     running = !!v;
     if (bus) bus.gain.setTargetAtTime(running ? 1 : 0, ctx.currentTime, running ? 0.08 : 0.03);
     idleKick();
@@ -1345,9 +1346,83 @@ const Sfx = (function () {
   // a car falling as a body down a slope (Padec čez rob, Core fallBody): its own step does not run, so its revs, its throttle and what was
   // under its wheels are still those of the edge it went over: its engine idles meanwhile, and no tyre or wheel of it is heard on a road
   const falls = (c) => !!(c.fall && c.fall.b);
+  // Los Caracoles: the engine's echo by the place (docs/proge/caracoles.md, Zvok): from the terrain the world draws (World's groundH, the
+  // Copernicus DEM GLO-30), how steeply the slopes rise beside the road within 600 m on either side, every 25 m, once per built world: loud under the
+  // rock wall over the river at the start and on the ladder and the traverses below the mountain, faint on the open Llano La Calavera and at Portillo
+  let caE = null;
+  function caEcho(T, W, s) {
+    if (!W || typeof W.groundH !== 'function' || !T.px) return 0.16;
+    if (!caE || caE.W !== W || caE.T !== T) {
+      const G = W.groundH, D = 25, n = Math.max(2, Math.ceil(T.len / D)), a = new Float32Array(n);
+      for (let k = 0; k < n; k++) {
+        const i = T.idx(Math.min(T.len - 0.01, k * D)), y = T.hy[i]; let m = 0;
+        for (const sd of [-1, 1]) for (let o = 40; o <= 600; o += 20) { const h = G(T.px[i] + T.nx[i] * sd * o, T.pz[i] + T.nz[i] * sd * o) - y; if (Number.isFinite(h) && h / o > m) m = h / o; }
+        a[k] = Core.sstep(0.15, 0.75, m);
+      }
+      const b = new Float32Array(n);   // (eased over ~100 m: no jumps between two samples)
+      for (let k = 0; k < n; k++) { let t = 0, c = 0; for (let j = Math.max(0, k - 2); j <= Math.min(n - 1, k + 2); j++) { t += a[j]; c++; } b[k] = t / c; }
+      caE = { W, T, b, D };
+    }
+    const f = Math.max(0, Math.min(caE.b.length - 1.001, s / caE.D)), k = Math.floor(f), u = f - k;
+    return 0.08 + 0.22 * (caE.b[k] + (caE.b[k + 1] - caE.b[k]) * u);
+  }
 
   // per-frame update
+  // a context left suspended or interrupted while the race runs (a phone: the screen locked and back, the system's audio taken by another
+  // app or the speech, a resume refused before the first tap): resumed again from the race's frames, at most once a second, while the
+  // page is shown (the page's earlier tap allows it); without it the race stayed silent until a tap, the garage having its own context
+  let reTry = 0;
+  function heal() {
+    if (!running || (typeof document !== 'undefined' && document.hidden)) return;
+    const t = performance.now(); if (t - reTry < 1000) return; reTry = t;
+    try { const p = ctx.resume(); if (p && p.catch) p.catch(() => { }); } catch (_) { }
+  }
+  // is the race really heard? (popravek 22. 12.: still no sound in any race on a phone, while the garage and the menu's music, each with a
+  // context of its own, played.) Once a second while the race runs, the sound is on and the page is shown: the context runs, its clock goes
+  // on (at least half as fast as the real one), the two gains on the way out stand where they belong, and something comes out of the last
+  // node (the player's engine is always heard). A gain that stands wrong is set again. A context dead for ~3 s (it refuses to resume, its
+  // clock stands, silence or not a number at its end) is not waited for any longer: closed, and a new one built with all the voices, with the
+  // larger buffer ('playback': a phone too slow for the small one gets its sound too). Each further try waits twice as long (3, 6, ... 96 s),
+  // a new race or the end of a pause starts from 3 s again
+  const W = { t: 0, clock: 0, bad: 0, tries: 0, n: 0, peak: -1, why: '' };
+  let ear = null, earB = null;
+  function regain(g, v) { if (g.gain.value > v * 0.5) return; g.gain.cancelScheduledValues(0); g.gain.setValueAtTime(v, ctx.currentTime); W.why = 'gain'; }
+  function peakOut() {   // the loudest sample at the way out now (-1: this browser cannot say; NaN: broken)
+    try {
+      if (!ear || ear.context !== ctx) { ear = ctx.createAnalyser(); ear.fftSize = 2048; duck.connect(ear); return -1; }
+      if (!earB) earB = new Float32Array(2048);
+      ear.getFloatTimeDomainData(earB);
+      let m = 0; for (let i = 0; i < earB.length; i++) { const a = Math.abs(earB[i]); if (!(a <= m)) m = a; if (m !== m) break; }
+      return m;
+    } catch (_) { return -1; }
+  }
+  function watch() {
+    if (!running || !enabled || (typeof document !== 'undefined' && document.hidden)) { W.t = 0; return; }
+    const t = performance.now(), el = t - W.t; if (W.t && el < 1000) return;
+    const c = ctx.currentTime, dc = c - W.clock, first = !W.t || el > 5000; W.t = t; W.clock = c;
+    if (first) { W.bad = 0; return; }   // (after a pause or a long frame: measured from now on)
+    let ok = ctx.state === 'running';
+    if (!ok) W.why = ctx.state;
+    else if (dc < el / 2000) { ok = false; W.why = 'clock'; }
+    else {
+      regain(master, volume); regain(bus, 1);
+      W.peak = peakOut(); if (W.peak === 0 || W.peak !== W.peak) { ok = false; W.why = 'silent'; }
+    }
+    if (ok) { W.bad = 0; return; }
+    if (++W.bad >= 3 * 2 ** Math.min(5, W.tries)) { W.tries++; rebuild(); }
+  }
+  function rebuild() {   // a new context in place of a dead one: every voice and every time of the old one let go
+    const old = ctx; W.n++; W.t = 0; W.bad = 0;
+    pitFreeAll(); waves = {};
+    if (!create('playback')) { ctx = old; return; }
+    samba = atmo = kitPl = plM = null; kitAI.fill(null); dFireV.fill(null); dScrV.fill(null); dLive.length = 0;
+    lastT = lastCrash = lastKnock = 0; duckOn = false; ear = null; prepQ = null; waveQ = []; prepRaces = new WeakSet();
+    try { const p = old.close(); if (p && p.catch) p.catch(() => { }); } catch (_) { }
+    resume();
+  }
   function update(race, player, view, revInput) {
+    if (ctx && race) watch();
+    if (ctx && ctx.state !== 'running' && ctx.state !== 'closed') heal();
     if (!ctx || ctx.state !== 'running' || !player) return;
     const tNow = ctx.currentTime, dt = clamp(tNow - lastT, 0, 0.1), tU = performance.now(); lastT = tNow;
     const M = player.m, fb = falls(player);
@@ -1440,7 +1515,7 @@ const Sfx = (function () {
     const pikes = !!(race && race.track && race.track.def && race.track.def.theme === 'pikes');   // (on asphalt and on the historic gravel road)
     const ech = race && race.track && race.track.def && race.track.def.echo;   // (a track's own stretches under rock walls, def.echo: [from, to (m after the start line), level])
     let ev = 0; if (ech && player.q) { const dq = player.q.s - race.track.startS; for (const z of ech) ev = Math.max(ev, z[2] * Core.sstep(z[0] - 30, z[0], dq) * (1 - Core.sstep(z[1], z[1] + 30, dq))); }
-    set(echo.send.gain, pikes ? Core.sstep(186, 198, player.roadY || 0) * 0.32 : ech ? ev : race && race.track && race.track.def && race.track.def.id === 'caracoles' ? 0.16 : race && race.track && race.track.def && race.track.def.id === 'balea' ? 0.12 : race && race.track && race.track.def && race.track.def.id === 'chapman' ? 0.1 : race && race.track && race.track.def && race.track.def.id === 'rastro' ? 0.16 * (1 - Core.sstep(338, 362, player.roadY || 0)) : 0, 0.6);   // (Chapman's Peak: off the rock cut on the mountain side, the sea on the other; Los Caracoles: off the rock walls of the ladder; Bâlea: off the glacial cirque's walls round the lake; Rio do Rastro: off the basalt wall of the Serra Geral on its hairpins, up to bend 17 (~1.344 m, roadY 334 above the old start at ~1.010 m), none on the open plateau (campos) above)
+    set(echo.send.gain, pikes ? Core.sstep(186, 198, player.roadY || 0) * 0.32 : ech ? ev : race && race.track && race.track.def && race.track.def.id === 'caracoles' ? caEcho(race.track, Wd, player.q ? player.q.s : 0) : race && race.track && race.track.def && race.track.def.id === 'balea' ? 0.12 : race && race.track && race.track.def && race.track.def.id === 'chapman' ? 0.1 : race && race.track && race.track.def && race.track.def.id === 'rastro' ? 0.16 * (1 - Core.sstep(338, 362, player.roadY || 0)) : 0, 0.6);   // (Chapman's Peak: off the rock cut on the mountain side, the sea on the other; Los Caracoles: off the rock walls of the ladder; Bâlea: off the glacial cirque's walls round the lake; Rio do Rastro: off the basalt wall of the Serra Geral on its hairpins, up to bend 17 (~1.344 m, roadY 334 above the old start at ~1.010 m), none on the open plateau (campos) above)
     { const tn = Wd && Wd.dyn && Wd.dyn.tunnel, sq = player.q ? player.q.s : -1e9;   // (in a tunnel: the ring of its walls)
       set(tun.send.gain, tn && (tn.test ? tn.test(player, 3) : tn.ranges ? tn.ranges.some(r => sq > r[0] - 3 && sq < r[1] + 3) : sq > tn.s0 - 3 && sq < tn.s1 + 3) ? 0.85 : 0, 0.08); }   // (Los Caracoles: two galleries, tn.ranges)
     set(stEcho.send.gain, 0.3 * standLevel(race && race.track, player.q ? player.q.s : -1e9), 0.12);   // (a grandstand's slap: STAND_ECHO)
@@ -1811,7 +1886,9 @@ const Sfx = (function () {
   // (tests: the engines as they sound now; a rival in a registered vehicle: its preset)
   const engines = () => ctx && eng ? { player: { kind: eng.kind, f: +eng.o.frequency.value.toFixed(1), boost: +eng.boost.toFixed(2), pops: eng.pops, bov: eng.bov || 0 }, shifts,
     ai: ai.map(v => ({ kind: v.car && v.car.m.sndP ? v.car.m.sndP.kind : v.kind, car: v.car ? v.car.name : null, dop: +v.dop.toFixed(3), gain: +v.out.gain.value.toFixed(4) })) } : null;
-  const api = { resume, setEnabled, setRunning, setDuck, suspend, audio: () => ctx, update,   // (audio: the context, for the co-driver's recorded voice, Comm)
+  // how the race's sound stands (the tests; Napake's report): the context, its gains, the last peak heard, how often it was built anew and why
+  const health = () => ({ on: enabled, state: ctx ? ctx.state : 'none', master: master ? +master.gain.value.toFixed(3) : 0, bus: bus ? +bus.gain.value.toFixed(3) : 0, peak: +W.peak.toFixed(4), rebuilt: W.n, why: W.why });
+  const api = { health, resume, setEnabled, setRunning, setDuck, suspend, audio: () => ctx, update,   // (audio: the context, for the co-driver's recorded voice, Comm)
     crash, beep, click, radio, shiftPop, shift, engines, thunder, get thunders() { return thunders; }, knock, wrench, silence, levels, siren, carHorn, thud, pop, radioOpen, radioClose, radioBed, probe, KINDS: Object.keys(KITS), get ready() { return !!ctx && ctx.state === 'running'; } };
   window.Sfx = api;
   return api;
