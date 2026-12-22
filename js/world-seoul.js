@@ -164,8 +164,9 @@
         for (let k = 1; k < n; k++) { const o = -w + k * 2 * w / n; g.quadUp(Pt(i, o - 0.075, y), Pt(i, o + 0.075, y), Pt(i + 2, o + 0.075, y), Pt(i + 2, o - 0.075, y), [WL, WL, WL, WL]); }
       }
       // the zebra crossings: bars 45 cm wide along the road, 4 m long, across the whole width; a stop line before those with traffic lights
-      const HY = (p) => T.hy[p[3]] + y;
-      const bar2 = (g, s0, s1, o0, o1) => { const a = atSf(s0, o0), b = atSf(s0, o1), c = atSf(s1, o1), d = atSf(s1, o0); g.quadUp([a[0], HY(a), a[1]], [b[0], HY(b), b[1]], [c[0], HY(c), c[1]], [d[0], HY(d), d[1]], [WL, WL, WL, WL]); };
+      // (their height between the samples as the asphalt's, not the nearest sample's: on a slope that one hid them under the asphalt)
+      const hyF = (s) => { const [i, j, t] = fr(s / ds); return lerp(T.hy[i], T.hy[j], t); };
+      const bar2 = (g, s0, s1, o0, o1) => { const a = atSf(s0, o0), b = atSf(s0, o1), c = atSf(s1, o1), d = atSf(s1, o0), y0 = hyF(s0) + 0.034, y1 = hyF(s1) + 0.034; g.quadUp([a[0], y0, a[1]], [b[0], y0, b[1]], [c[0], y1, c[1]], [d[0], y1, d[1]], [WL, WL, WL, WL]); };
       for (const c of CROSS) {
         if (c.s < 6 || c.s > L - 6) continue;
         const i = T.idx(c.s), w = T.wAt(i), g = gm.get(T.px[i], T.pz[i]);
@@ -174,9 +175,9 @@
       }
       bar2(gm.get(T.px[T.startIdx], T.pz[T.startIdx]), sStart - 0.25, sStart + 0.25, -T.wAt(T.startIdx), T.wAt(T.startIdx));   // (the start's line)
       gm.addTo(root, lMat, false, true);
-      const iF = T.idx(sFin), wF = T.wAt(iF), gq = new GB(true), uM = Math.round(wF * 2 / 0.8) / 16, HYp = (p) => T.hy[p[3]];   // the finish's chequered line
+      const iF = T.idx(sFin), wF = T.wAt(iF), gq = new GB(true), uM = Math.round(wF * 2 / 0.8) / 16, yA = hyF(sFin - 0.8) + 0.034, yC = hyF(sFin + 0.8) + 0.034;   // the finish's chequered line
       const a = atSf(sFin - 0.8, -wF), b = atSf(sFin - 0.8, wF), c = atSf(sFin + 0.8, wF), d = atSf(sFin + 0.8, -wF);
-      gq.quadUp([a[0], HYp(a) + 0.04, a[1]], [b[0], HYp(b) + 0.04, b[1]], [c[0], HYp(c) + 0.04, c[1]], [d[0], HYp(d) + 0.04, d[1]], [W1, W1, W1, W1], [[0, 0], [uM, 0], [uM, 0.5], [0, 0.5]]);
+      gq.quadUp([a[0], yA, a[1]], [b[0], yA, b[1]], [c[0], yC, c[1]], [d[0], yC, d[1]], [W1, W1, W1, W1], [[0, 0], [uM, 0], [uM, 0.5], [0, 0.5]]);
       tex.checker.repeat.set(1, 1); addM(gq, new THREE.MeshLambertMaterial({ map: tex.checker }));
     }
 
