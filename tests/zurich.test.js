@@ -2,13 +2,15 @@
 // tools/proga-podatki.py, tools/zurich/build.py), no browser. The track: a closed circuit named after the place, not a test track any more (the
 // user's choice 14. 12. 2026: the new course and back in the game), one lap of 7.03 km, the quay by the lake and the climb of ~78 m up the hill,
 // the places in the order of the lap, no names of people, the widths, the two bridges (Walchebrücke, Quaibrücke), the bends rounded to at least
-// 13 m; then the game's race here: the field of 12 over 3 laps on the autopilot, no NaN, every car to the flag.
+// 13 m; then the world built here (its flat roofs, no wall in
+// front of the barriers) and the game's race: the field of 12 over 3 laps on the autopilot, no NaN, every car to the flag.
 //   node tests/zurich.test.js
 'use strict';
 const fs = require('fs');
 const path = require('path');
 const { loadCore } = require('./lib/core.js');
 const { DT, seeded } = require('./lib/sim.js');
+const { buildWorld } = require('./lib/svet.js');
 
 const C = loadCore();
 let bad = 0, n = 0;
@@ -63,7 +65,51 @@ check('track: the centre line does not cross itself', crossings === 0, `${crossi
   check('bends: the tightest radius at least ~12 m (the street corners rounded for the race)', 1 / kmax > 11.5, `${(1 / kmax).toFixed(1)} m`);
 }
 
-// ---- 2. the race: the field over 3 laps ----
+// ---- 2. the world (built here, tests/lib/svet.js): the flat roofs there, nothing upright in front of the race's barriers ----
+{
+  const { T: W, scene, ctx } = buildWorld(C, 'zurich'), ZD = require('vm').runInContext('ZH_DATA', ctx), CELL = 20;
+  const key = (x, z) => Math.floor(x / CELL) + ',' + Math.floor(z / CELL), line = new Map(), flat = new Map();
+  for (let i = 0; i < W.N; i++) { const k = key(W.px[i], W.pz[i]); (line.get(k) || line.set(k, []).get(k)).push(i); }
+  const near = (x, z) => { let q = 1e9, j = -1; const a = Math.floor(x / CELL), b = Math.floor(z / CELL);
+    for (let u = -1; u < 2; u++) for (let v = -1; v < 2; v++) for (const i of line.get((a + u) + ',' + (b + v)) || []) { const e = (x - W.px[i]) ** 2 + (z - W.pz[i]) ** 2; if (e < q) { q = e; j = i; } }
+    return j; };
+  // the houses tagged with a flat roof in OSM, by the cell of their centre (the world leaves out outlines under 20 m²)
+  const houses = ZD.bld.filter((b, k) => ZD.roof[k] === '4' && b[2] * b[3] >= 20).map(b => ({ x: b[0], z: b[1], lo: 1e9, up: [] }));
+  for (const h of houses) { const k = key(h.x, h.z); (flat.get(k) || flat.set(k, []).get(k)).push(h); }
+  const front = new Map();
+  scene.traverse(m => {
+    if (!m.isMesh || m.isInstancedMesh) return;
+    const p = m.geometry.attributes.position, ix = m.geometry.index, n = ix ? ix.count : p.count, e = m.matrixWorld.elements;
+    const at = (k) => { const q = ix ? ix.getX(k) : k, x = p.getX(q), y = p.getY(q), z = p.getZ(q); return [e[0] * x + e[4] * y + e[8] * z + e[12], e[1] * x + e[5] * y + e[9] * z + e[13], e[2] * x + e[6] * y + e[10] * z + e[14]]; };
+    for (let t = 0; t + 2 < n; t += 3) {
+      const A = at(t), B = at(t + 1), D = at(t + 2);
+      const nx = (B[1] - A[1]) * (D[2] - A[2]) - (B[2] - A[2]) * (D[1] - A[1]), ny = (B[2] - A[2]) * (D[0] - A[0]) - (B[0] - A[0]) * (D[2] - A[2]), nz = (B[0] - A[0]) * (D[1] - A[1]) - (B[1] - A[1]) * (D[0] - A[0]);
+      const l = Math.hypot(nx, ny, nz); if (l < 1e-3) continue;
+      if (Math.abs(ny) / l > 0.6) {   // (a face that covers a house's centre: the lowest is the ground, a level one well above it its roof)
+        const x0 = Math.floor(Math.min(A[0], B[0], D[0]) / CELL), x1 = Math.floor(Math.max(A[0], B[0], D[0]) / CELL), z0 = Math.floor(Math.min(A[2], B[2], D[2]) / CELL), z1 = Math.floor(Math.max(A[2], B[2], D[2]) / CELL);
+        if ((x1 - x0) * (z1 - z0) > 100) continue;
+        for (let a = x0; a <= x1; a++) for (let b = z0; b <= z1; b++) for (const h of flat.get(a + ',' + b) || []) {
+          const s = (P, Q) => (Q[0] - P[0]) * (h.z - P[2]) - (Q[2] - P[2]) * (h.x - P[0]), u = s(A, B), v = s(B, D), w = s(D, A);
+          if (!(u >= 0 && v >= 0 && w >= 0 || u <= 0 && v <= 0 && w <= 0)) continue;
+          h.lo = Math.min(h.lo, A[1], B[1], D[1]); if (Math.abs(ny) / l > 0.999) h.up.push(A[1]);
+        }
+        continue;
+      }
+      const lo = Math.min(A[1], B[1], D[1]), hi = Math.max(A[1], B[1], D[1]); if (Math.abs(ny) / l > 0.3 || hi - lo < 1.5) continue;
+      for (const [P, Q] of [[A, B], [B, D], [D, A]]) { const c = Math.max(1, Math.ceil(Math.hypot(P[0] - Q[0], P[2] - Q[2])));
+        for (let q = 0; q <= c; q++) { const x = P[0] + (Q[0] - P[0]) * q / c, z = P[2] + (Q[2] - P[2]) * q / c, i = near(x, z); if (i < 0) continue;
+          const lat = (x - W.px[i]) * W.nx[i] + (z - W.pz[i]) * W.nz[i], bar = lat > 0 ? W.br[i] : W.bl[i];
+          if (Math.abs(lat) >= bar - 0.05 || lo - W.hy[i] > 4 || hi < W.hy[i]) continue;   // (overhead: the wires, the gantries; below the road: the bridges' own sides)
+          const k = Math.round(((i - W.idx(W.startS)) * W.ds + W.len) % W.len / 5) * 5 + (lat > 0 ? ' right' : ' left'), v = front.get(k); if (!v || v[0] > Math.abs(lat)) front.set(k, [Math.abs(lat), bar]); } }
+    }
+  });
+  const roofed = houses.filter(h => h.up.some(y => y > h.lo + 2.5)).length;
+  check('the world: the flat roofs are in the scene (over the centre of at least 9 in 10 of the houses OSM tags roof:shape=flat)', houses.length > 20 && roofed / houses.length >= 0.9, `${roofed} of ${houses.length}`);
+  check('the world: no wall stands in front of the race\'s barriers (T.bl, T.br), where the cars are stopped', !front.size,
+    [...front].slice(0, 12).map(([k, v]) => `${k} ${v[0].toFixed(1)} m of ${v[1].toFixed(1)}`).join(', ') + (front.size > 12 ? ` and ${front.size - 12} more` : ''));
+}
+
+// ---- 3. the race: the field over 3 laps ----
 {
   const orig = Math.random, M = C.MODELS[4];
   try {
