@@ -7,7 +7,6 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
-| Pikes Peak (makadam): dan dirke iz let makadama (`js/world-pikesg.js`, 1 vrstica v `js/world-pikes.js`) | partyslo | `claude/pikesg-dan-dirke-2` | #1849 | v delu 21. 12.: odločitev uporabnika C (22. 12.), že privzeto; čaka `golden.yml` |
 | Notranjost MIŠKE na ravni KOLIBRIJA (sedeži, volan, armaturna plošča, pedala, ročica, obloge, tla) | partyslo | `notranjost/miska` | #1927 | Ready 22. 12.: popravek po pregledu (zadnja klop znotraj sten zadnjih kolotekov), spojen svež `main`; brskalniška `cars-ui` in `garage` v CI, golden prek `golden.yml` |
 | CI hitreje: poteki samo za Ready PR, »Meja telefona« po oznaki, Hitri krog s toliko deli, kot jih rabi (uporabnik 22. 12.) | jure.kopac26 | `popravek/ci-hitreje` | #1918 | Ready 22. 12.: samo `.github/workflows/`, povezani testi in actionlint zeleni |
 | Rdeč `main`: nestabilna testa `perf` (`gneca-spa`, 243 klicev ob meji 238) in `denar` (obvestilo izgine po 6 s); samo testa, `docs/nestabilni-testi.md`, 16 in 17 | partyslo | `popravek/gneca-spa-nestabilen` | #1835 | popravljeno 21. 12.: Spa v 8 od 8 zagonih 204 (največ 212); meja in golden ista |
@@ -43,9 +42,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Sakhir, Bahrajn: dodelava po merilu (P1006; prelet pred startom odstranjen, 2.0) | biketraveler | `dodelava/sakhir-merilo` | #1725 | od 9. 12. |
 | Atlas s pokali na stopnjah (O-28-2), do 15. 12. | biketraveler | `kariera/atlas-izvedba` | #1572 | P905 9. 12.: korak 1 (svet po #1554, pragovi 9/20/33/46, prvenstva 5/6/7) v pregledu. Odprto: križišče krog ali T (vprašanje na #1625). |
 | Los Caracoles, Čile: dodelava (zvok odmeva po kraju `caEcho`, svet, razlaga) | biketraveler | `dodelava/caracoles` | #1648 | v delu 18. 12.: spoj svežega `main`, popravki rdečih testov; prevzel od partyslo 11. 12. |
-| Los Caracoles, Čile: popravki realizma po OSM (zasilne cone, propusti, dovoz in stavbi v Portillu, znak STOP) | partyslo | `realizem-popravek/caracoles` | #1840 | 22. 12. (prej biketraveler): svež `main` b511310 v veji; ostane samo `golden.yml` (Združevanje); `menu-3` popravlja #1839 |
 | Chamarel, Mavricij: dan dirke (P992) | biketraveler | `dodelava/chamarel-dan-dirke` | #1714 | v delu 9. 12. |
-| Chamarel, Mavricij: popravki realizma (odcepi, parkirišči, zapore) | partyslo | `realizem-popravek/chamarel` | #1837 | 22. 12. prevzel partyslo (prej biketraveler): spojen svež `main`; slike pred/po `docs/slike/chamarel-realizem/`; čaka CI in Združevanje |
 | Koror: dan dirke (UKAZ 15.55, `js/world-koror-dan.js`) | jure.kopac26 | `podaljsava/koror` | #1687 | v delu 9. 12. |
 | Dodelava Bathurst (P935): 6 zanimivosti OSM z vrsticami (16 skupaj); daljni razgled opuščen, ni viden iz kamere | biketraveler | `dodelava/bathurst-p935` | #1700 | v pregledu 9. 12. |
 | Bathurst: dan dirke (UKAZ 15.55), graditelj `js/world-bathurst-dan.js` v #1700 | jure.kopac26 | `dodelava/bathurst-p935` | #1700 | narejeno 9. 12. (59dfbaf), čaka kartico `bathurst-dan-dirke` in združitev #1700 |
@@ -212,7 +209,7 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 | Nova proga: Poljska (ena proga iz države; 2–3 predlogi ceste na strani Odločitve) | partyslo (rezerva croatiadata) | v delu 25. 11. |
 | Nova proga: Chamarel, Mavricij (rezerva uporabnika 13. 11.; veja `proga/chamarel`) | partyslo (rezerva croatiadata) | raziskava 25. 11.; kartica na strani Odločitve |
 | Nova proga: Bosna in Hercegovina (ena proga iz države; 2–3 predlogi ceste na strani Odločitve) | partyslo (rezerva croatiadata) | raziskava 25. 11.; kartica na strani Odločitve |
-| Dodelava: Stavrovouni, Ciper (`stavrovouni`, veja `dodelava/stavrovouni`, prej PR #1092; O-8-7) | partyslo | #1661, `v-delu:partyslo`; 22. 12. odmrznjena po odločitvi uporabnika (A), v meniju; po združitvi `golden.yml` (Združevanje); nizek zid čaka vir |
+| Nova proga: Ciper (ena proga iz države; 2–3 predlogi ceste na strani Odločitve) | partyslo (rezerva croatiadata) | raziskava 25. 11.; kartica na strani Odločitve |
 | Nova proga: Šipka, Bolgarija (A Šipka, B Trigrad, C Melnik na strani Odločitve) | partyslo (rezerva croatiadata) | PR #1095 (osnutek, podatki A); čaka »ok« (kartica proge-bolgarija-pot) |
 | Nova proga: Armenija (ena proga iz države; 2–3 predlogi ceste na strani Odločitve) | partyslo (rezerva croatiadata) | raziskava 25. 11. |
 | Orodje za prekrivanje `tools/prekrivanje.mjs` (odprti PR z isto progo ali datoteko, račun lastnika; `docs/odlocitve.md`, »Brez dvojnega dela«, točka 3) | croatiadata | #1089 osnutek, test OK 25. 11. |
