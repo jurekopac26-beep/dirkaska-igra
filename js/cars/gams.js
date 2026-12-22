@@ -63,7 +63,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         eye: { x: -0.4, y: 1.15 },
         decalX: -1.0, decalY: 1.46, decalS: 0.55,                    // (the start number on the roof, behind the scoop)
       },
-      budget: { inner: 1600 },   // (the cabin's detail lives in the inner block: drawn only once a part is off or a pane broken)
+      budget: { inner: 1600 }, budgetHi: { inner: 1600 },   // (the cabin's detail lives in the inner block: drawn only once a part is off or a pane broken)
       wheels: { style: 'std', spokes: 5, w: 0.25, rim: [0.66, 0.52, 0.3], cap: [0.2, 0.2, 0.21], gap: 0.05 },
       build(K) {
         const P = K.paint, S = K.strp, B = K.black, G = K.GLASS, D = [0.09, 0.09, 0.1], DK = [0.13, 0.13, 0.14];
