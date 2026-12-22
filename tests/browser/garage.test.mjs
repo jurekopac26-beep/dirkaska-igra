@@ -228,7 +228,7 @@ try {
   // found, the draw range left as it was
   {
     const o = await page.evaluate(async () => { const D = Garage3D._dbg, was = Garage3D.cur.spec, closed = ['formula', 'lm', 'kolibri', 'kozorog', 'skobec', 'strelica', 'mravlja', 'lev', 'zlatica', 'mrmot'], out = { bad: [], plain: 0, own: 0, box: {} };
-      const text = {}; await Promise.all(Core.MODELS.map(async M => { const r = await fetch('js/cars/' + M.id + '.js'); text[M.id] = r.ok ? await r.text() : ''; }));
+      const text = {}; await Promise.all(Core.MODELS.map(async M => { text[M.id] = M.def ? await (await fetch('js/cars/' + M.id + '.js')).text() : ''; }));
       const box = (cv, top, floor) => { const g = new THREE.Group(), P = new THREE.Box3().setFromObject(cv.under), w = P.max.x - P.min.x, d = P.max.z - P.min.z, m = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
         for (const y of [top, floor]) if (y) { const q = new THREE.Mesh(new THREE.BoxGeometry(w, 0.02, d), m); q.position.set((P.min.x + P.max.x) / 2, P.min.y + y, 0); g.add(q); } g.updateMatrixWorld(true); return D.ownBottom({ root: cv.root, under: cv.under, v: { bodyG: g } }); };
       const inBox = (cv, floor) => { const P = new THREE.Box3().setFromObject(cv.under), w = P.max.x - P.min.x, d = P.max.z - P.min.z, pos = [];
