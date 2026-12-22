@@ -177,5 +177,15 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
     `dry ${M.cs.join('/')} s, wet ${M.wet.cs.join('/')} s, autopilot ${P.finishTime ? P.finishTime.toFixed(1) : '-'} s`);
 }
 
+// O-3-14 (PR #1461): the scenery and the roofs drawn in small squares (three.js leaves out of the frame and the shadow what is out of them),
+// the far trees in small chunks; the road's chunks longer (fewer calls), the view from the chase camera the same (tools/shot.mjs: 0 %)
+{
+  const src = fs.readFileSync(path.join(__dirname, '..', 'js', 'world-seoul.js'), 'utf8');
+  check('Drawing: the scenery rebinned (seRebin) into squares, the roofs and plain ground floors in one mesh a chunk',
+    /seRebin\(scen, SE_BIN\)\.addTo/.test(src) && /seRebin\(\[roofs, gplain\], \d+\)\.addTo/.test(src) && !/\bscen\.addTo\(/.test(src));
+  const tk = +(src.match(/SE_TK = (\d+)/) || [])[1], tf = +(src.match(/SE_TF = (\d+)/) || [])[1], rc = +(src.match(/const RC = (\d+)/) || [])[1];
+  check('Drawing: tree chunks (near with shadows 192 m, far 96 m) and the road chunks (192 points)', tk === 192 && tf === 96 && rc === 192, `TK ${tk}, TF ${tf}, RC ${rc}`);
+}
+
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exitCode = bad ? 1 : 0;
