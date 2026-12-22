@@ -4,7 +4,7 @@ Odločitev Mateja na #1162 (3. 12. 2026): en nov avto na sejo do 50 avtov. Seja 
 
 | | |
 |---|---|
-| Datoteka | `js/cars/mroz.js` (KIT, `VEHICLE_DEFS.push`) |
+| Datoteka | `js/cars/mrozdirka.js` (KIT, `VEHICLE_DEFS.push`) |
 | Kategorija, red | `elektricni`, `ord` 5 (za VIDRO) |
 | Mere | 6,00 × 2,10 × 1,96 m, medosje 3,70 m, previsa 1,05 / 1,15 m |
 | Moč / masa | 600 kW / 3000 kg (200 W/kg), AWD, dva motorja, en prestavni |

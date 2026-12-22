@@ -1,4 +1,4 @@
-/* Vehicle 'mroz' — MROŽ E: a big electric double-cab pickup with a motor on each axle, the first electric off-roader (invented; no real
+/* Vehicle 'mrozdirka' — MROŽ E: a big electric double-cab pickup with a motor on each axle, the first electric off-roader (invented; no real
    model). Signature features: 1) the closed nose with a light bar across it and slim lamps on its corners (no grille), the skid plate
    under it, 2) the light bar across the tailgate, 3) the graphite sills (the battery's) with a thin ice-blue line over them, 4) the open bed
    with two crates strapped in it and the rails along its sides, 5) the roof rails and the graphite flares over the all-terrain tyres.
@@ -7,7 +7,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
 (function () {
   'use strict';
   VEHICLE_DEFS.push({
-    id: 'mroz', name: 'MROŽ E', cat: 'elektricni', ord: 5, drive: 'AWD',
+    id: 'mrozdirka', name: 'MROŽ E', cat: 'elektricni', ord: 5, drive: 'AWD',
     desc: 'Električni pickup 4x4 z dvema motorjema: zaprt nos s svetlobnim pasom, odprt keson.',
     // the AWD layer of the heavy ones (the TUR 6x6's, calmer): the instant torque of the two motors, tall and heavy: slow to turn in
     // (turn, kI), at home on dirt and grass (loose), a soft landing (landV)
@@ -16,7 +16,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     arc: { amax: 1.78, kv: 1.95, rmin: 5.6 },
     csp: { bx: 0.14, coast: -0.04, thr: 0.02, liftP: 0.08, pwr: 0.12, out: 1.2, turn: 0.9, w: 0.95, tv: 1.3 },
     stats: { power: 10, grip: 8, weight: 1, drift: 9 },
-    price: 110000, pk: 'open', field: ['mroz'], fieldN: 9, fill: ['pescenjak'],   // (a bigger race: 9 of its own, the rest a shorter off-roader, as TUR's: 99 long pickups do not fit an open road's finish, tests/rivals-n.test.js)
+    price: 110000, pk: 'open', field: ['mrozdirka'], fieldN: 9, fill: ['pescenjak'],   // (a bigger race: 9 of its own, the rest a shorter off-roader, as TUR's: 99 long pickups do not fit an open road's finish, tests/rivals-n.test.js)
     snd: { kind: 'ev', hz: 0.75, loud: 1.0 },
     expect: { t100: [3.05, 3.45], vmax: [189, 203], latG: [2.25, 2.35], d100: [25.0, 26] },   // (measured 3.25 / 196 / 2.30 / 25.9)
     partNames: { tailgate: 'tailgate', headL: 'left head lamp', headR: 'right head lamp', tailL: 'left tail lamp', tailR: 'right tail lamp' },

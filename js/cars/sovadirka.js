@@ -1,4 +1,4 @@
-/* Vehicle 'sova' — SOVA 55: a 1950s front-engined racing barchetta, an open two-seater for road races and sports-car races (invented;
+/* Vehicle 'sovadirka' — SOVA 55: a 1950s front-engined racing barchetta, an open two-seater for road races and sports-car races (invented;
    no real model). Signature features: 1) the headrest fairing behind the driver running into the tail, 2) the low wrap-round aeroscreen
    in front of the driver only, a tonneau over the passenger's seat, 3) the big oval egg-crate mouth, 4) the round lamps in the wings'
    ends, wire wheels, 5) the white roundels with the start number on the flanks and the big fuel filler on the tail. L 3.96 W 1.73 H 1.12,
@@ -10,7 +10,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
   // middle, v up; metres round z 0.54, y 0.645): every option takes this outline
   const ROUND = Array.from({ length: 12 }, (_, i) => [0.095 * Math.cos(i * Math.PI / 6), 0.095 * Math.sin(i * Math.PI / 6)]);
   VEHICLE_DEFS.push({
-    id: 'sova', name: 'SOVA 55', cat: 'klasika', ord: 4, drive: 'FR',
+    id: 'sovadirka', name: 'SOVA 55', cat: 'klasika', ord: 4, drive: 'FR',
     desc: 'Dirkalna barchetta iz 50-ih: vzglavnik za voznikom, nizek vetrobran in žična kolesa.',
     // the FR layer as GAD 7L's (GAD's settings, no new ones): lighter and less powerful (a straight six), narrow tyres, drum brakes
     phys: { mass: 900, a: 1.15, b: 1.14, kI: 1.08, kw: 190, redline: 6800, idle: 800, gears: [2.6, 1.8, 1.32, 1.05], final: 3.5, rw: 0.33, cDrag: 0.42, len: 3.96, wid: 1.73, steerMax: 0.62,
@@ -18,7 +18,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     arc: { amax: 1.58, kv: 1.9, rmin: 4.4 },
     csp: { bx: 0.14, coast: -0.044, thr: 0, liftP: 0.16, pwr: 0.12, out: 1.35, turn: 1.04, w: 0.97, tv: 1.05 },   // (the FR layer: lift-off and power rotation)
     stats: { power: 5, grip: 4, weight: 9, drift: 9 },
-    price: 50000, pk: 'ppo', field: ['sova'],
+    price: 50000, pk: 'ppo', field: ['sovadirka'],
     snd: { kind: 'i6', hz: 1.05, loud: 1.15 },
     expect: { t100: [3.58, 3.98], vmax: [217, 233], latG: [2.01, 2.11], d100: [26.7, 28.5] },   // (measured 3.78 / 225 / 2.06 / 27.6)
     partNames: { headL: 'left head lamp', headR: 'right head lamp', tailL: 'left tail lamp', tailR: 'right tail lamp', fairing: 'headrest fairing', screen: 'aeroscreen' },
