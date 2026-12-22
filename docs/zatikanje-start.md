@@ -383,6 +383,21 @@ Koda se ni spremenila; čaka Matejevo odločitev (videz).
   - **B, oddaljena mreža tudi v posnetku na startu** (ne v fotografskem načinu): tekmeci za 8 najbližjimi kameri in dlje od 33 m. Monako 201 / 890 tisoč, Batangas 243 / 887 tisoč. Oddaljeni avti so v povečavi malo svetlejši in brez drobnih delov (642 oziroma 688 pik razlike od 329 tisoč). Slike: `docs/slike/gneca-posnetek-monako.webp`, `docs/slike/gneca-posnetek-batangas.webp`.
   - **C, kot B, a že za 4 najbližjimi:** Monako 195 / 881 tisoč, Batangas 232 / 874 tisoč; razlika sega bliže kameri.
 - **3. 12., po spoju s svežim `main` (7642d2a).** Jezero, 16 avtov, 10 s, `--kup=14 --sklad=1`: `_qMain` ni več med 14 največjimi porabniki; ostanejo `stepCS` 38,6 + 14,2 KB na sličico, three.js pri izrisu ≈ 30,6 + 11,9, `kCollide` 23,9, `aiDrive` 22,3, `updateCars` 11,8, `Race._tow` 11,8. Povezani testi 47 od 47.
+## 22. 12.: `main` proti PR v gneči, ista dirka (#1319)
+
+16 avtov, telefon 844×390, NIZKA, za avtom; klici risanja in oglišča, `main` → PR. Dirka (položaji avtov) enaka.
+
+| Prizor | Klici | Oglišča |
+|---|---|---|
+| Spa, dan (12 s) | 240 → 207 | 474.786 → 474.798 |
+| Spa, noč (12 s) | 256 → 218 | 537.086 → 537.170 |
+| Nürburgring, dan (2, 10, 14 s) | 172, 141, 174 → 162, 130, 163 | +6 |
+| Killarney, noč (2, 10, 14 s) | 170, 173, 158 → 165, 168, 151 | +24 do +36 |
+
+Nova pot risanja proti stari v istem prizoru: večinoma 0–6 pik razlike od 329.160, največ 733 pik za 2/255. Sledi gum enake do bita. Vidna je samo odobrena sprememba dima (O-1-2, O-30-12).
+
+![Spa v gneči, zdaj in potem](slike/gneca-klici-spa.webp)
+
 ## 9. 12.: Spa z 1, 8, 16, 24 avti; indeks poizvedbe proge (#1318)
 Meritev `tools/gneca-slicica.mjs --proga=spa --tekmeci=0,7,15,23 --mesto=0 --sek=10 --kup=1` (telefon 844×390, dušenje 4×, leteči start, 10 s od 0,5 s); `main` e038c49 in veja fe99c4d v isti seriji, ena za drugo. Sličica ms (p95), fizika na korak ms, hitrost dirke, klici, oglišča v tisočih, največji porabnik KB na sličico.
 | avtov | `main` | veja |
