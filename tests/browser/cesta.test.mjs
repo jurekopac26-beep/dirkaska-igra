@@ -360,10 +360,10 @@ try {
     pk.cesta && pk.cesta.asfalt >= 30 && pk.road === pk.cesta.asfalt && pk.cesta.barva === 0 && pk.paint === 0 && pkx.own >= 1 && pkx.rob && pk.cesta.rob >= 80 && pk.mat && pk.mat.dirka === 0 && pk.mat.only && pk.mat.profil.join() === '4096,2',
     JSON.stringify({ cesta: pk.cesta, road: pk.road, paint: pk.paint, plain: pk.plain, mat: pk.mat, pkx }));
 
-  // the side roads of OpenStreetMap on the tracks of group 569a (package E, docs/realizem/paket-e.md): Buriram (a circuit) and
-  // Furka (an open road), each built by its own builder; a strip through each mouth, a row of posts across it, the track's
+  // the side roads of OpenStreetMap on the tracks of group 569a (package E, docs/realizem/paket-e.md): Biķernieki and Buriram circuits,
+  // Ella, Furka and Gudauri open roads, each built by its own builder; a strip through each mouth, a row of posts across it, the track's
   // model untouched; their countries have no lines of their own in World.cesta.CRTE (no public rules found): no paint at the mouths
-  for (const id of ['buriram', 'furka']) {
+  for (const id of ['bikernieki', 'buriram', 'ella', 'furka', 'gudauri']) {
     await startTrack(page, id);
     const q = await page.evaluate((id) => {
       const W = Render.world, T = window.__game.race.track, d = Core.TRACKS.find(t => t.id === id), F = new Core.Track(d), dr = d.name.slice(d.name.lastIndexOf(',') + 1).trim();
@@ -516,12 +516,12 @@ try {
       s5.pn === s5.posts && s5.prow === s5.n && s5.lone === 0 && s5.gMin >= 1 && s5.gMax <= 2.2 && s5.none === 0 && s5.off <= 0.03 && s5.road >= 0.5, JSON.stringify(s5));
   }
 
-  // the side roads of OpenStreetMap on the tracks of group 569f (package E, docs/realizem/paket-e.md): the circuit of Silkeborg (Zandvoort takes main's obcestje)
+  // the side roads of OpenStreetMap on the tracks of group 569f (package E, docs/realizem/paket-e.md): the circuits of Silkeborg and Zandvoort
   // on the shared builder (js/world-rbring.js), a strip through each mouth, a row of posts across it, the track's model untouched; nothing of
-  // the world's on the road past the fence line (Silkeborg's farm fences open where a road goes through)
-  //, no paint (Denmark's and the Netherlands' rows are not in World.cesta.CRTE, and a farm track or a service road has no lines);
-  // Sosnová and Tuzla: no side roads in its data, none built
-  for (const id of ['silkeborg', 'sosnova', 'tuzla']) {
+  // the world's on the road past the fence line (Silkeborg's farm fences open where a road goes through, Zandvoort's dune bushes, marram and
+  // reeds off it), no paint (Denmark's and the Netherlands' rows are not in World.cesta.CRTE, and a farm track or a service road has no lines);
+  // Sosnová and Tuzla: no side roads in OpenStreetMap by the circuit, none built
+  for (const id of ['silkeborg', 'zandvoort', 'sosnova', 'tuzla']) {
     await startTrack(page, id);
     const q = await page.evaluate((id) => {
       const W = Render.world, T = window.__game.race.track, d = Core.TRACKS.find(t => t.id === id), F = new Core.Track(d), dr = d.name.slice(d.name.lastIndexOf(',') + 1).trim(), S = d.stranske || [];
