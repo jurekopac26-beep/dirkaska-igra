@@ -30,18 +30,20 @@ Naloga: UKAZ 15.55 (#1627), v PR #1254 (veja `dodelava/portomoniz`, delo računa
 
 Novih gledalcev ni; ljudje (redarji, policist, gasilec; v C še snemalec na odru) so v instanciranem občinstvu kot osebje. Vklop: `?dd=A|B|C`, izklop `?dd=0`.
 
-## Obremenitev (`node tools/obremenitev.mjs portomoniz`, klici / oglišča)
+## Obremenitev (vzorci `perf.test.mjs`, klici / oglišča)
 
-| Vzorec | Prej | Potem (B) |
+Meritev 22. 12. (veja s svežim `main`); »brez« = `?dd=0`.
+
+| Vzorec | Brez dneva dirke | Z njim (B) |
 |---|---|---|
-| 0 | 272 / 849,1k | 272 / 860,0k |
-| 1 | 305 / 883,8k | 308 / 898,6k |
-| 2 | 249 / 599,7k | 251 / 606,2k |
-| 3 | 227 / 654,4k | 229 / 668,1k |
-| 4 | 239 / 668,7k | 239 / 686,5k |
-| 5 | 273 / 768,0k | 275 / 783,2k |
+| 0 | 257 / 810,3k | 257 / 821,2k |
+| 1 | 283 / 829,9k | 286 / 844,8k |
+| 2 | 241 / 589,7k | 243 / 596,2k |
+| 3 | 217 / 595,3k | 218 / 608,8k |
+| 4 | 223 / 577,7k | 223 / 592,7k |
+| 5 | 209 / 667,7k | 211 / 680,0k |
 
-Vzorec 1 je bil nad 300 klici že prej. Oglišča ostanejo pod 900k.
+Dan dirke doda največ 3 klice in ~15k oglišč; vse je pod 300 / 900k. `tools/obremenitev.mjs` na `main` 22. 12. kaže do 25 klicev preveč (vzorec 1: 311–315): prepiše `Render.scene.onBeforeRender` in s tem izklopi združevanje iz `js/perf-gore.js`. Zgornje številke so iz kopije orodja, ki ta klic ohrani in gume igralca izklopi kot test.
 
 ## Slike
 
