@@ -17,7 +17,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
     stats: { power: 4, grip: 5, weight: 5, drift: 4 },
     price: 0, pk: 'ta1',
     snd: { kind: 'i4', hz: 0.9, turbo: 1, loud: 0.7 },
-    partNames: { door2L: 'rear left door', door2R: 'rear right door', spoiler: 'roof spoiler', headL: 'left head lamp', headR: 'right head lamp', tailL: 'left tail lamp', tailR: 'right tail lamp',
+    partNames: { door2L: 'rear left door', door2R: 'rear right door', spoiler: 'roof spoiler', headL: 'left head lamp', headR: 'right head lamp', grille: 'front grille', tailL: 'left tail lamp', tailR: 'right tail lamp',
       plate: 'number plate', wiperFront: 'windscreen wiper', wiperRear: 'rear wiper', aerial: 'aerial' },
     parts: { set: 'car', ht: 1.62, y0: 0.26, drop: ['fenderL', 'fenderR', 'quarterL', 'quarterR'],   // (the four fenders the body's: they dent, they never come off)
       extra: {
@@ -25,8 +25,9 @@ var PROMET_DEFS = PROMET_DEFS || [];
         door2L: { z: 2, th: 0.72, m: 10, r: 0.5, h: 0.08, lx: -0.35, lz: -1, y: 0.98 },
         door2R: { z: 3, th: 0.72, m: 10, r: 0.5, h: 0.08, lx: -0.35, lz: 1, y: 0.98 },
         spoiler: { z: 1, th: 0.6, m: 2, r: 0.4, h: 0.05, lx: -0.94, lz: 0, f: 0.97 },
-        headL: { z: 0, th: 0.42, corner: 0, cth: 0.4, m: 1, r: 0.17, h: 0.08, lx: 0.99, lz: -0.68, f: 0.41 },
-        headR: { z: 0, th: 0.42, corner: 1, cth: 0.4, m: 1, r: 0.17, h: 0.08, lx: 0.99, lz: 0.68, f: 0.41 },
+        headL: { z: 0, th: 0.24, corner: 0, cth: 0.23, m: 1, r: 0.17, h: 0.08, lx: 0.99, lz: -0.68, f: 0.41 },
+        headR: { z: 0, th: 0.24, corner: 1, cth: 0.23, m: 1, r: 0.17, h: 0.08, lx: 0.99, lz: 0.68, f: 0.41 },
+        grille: { z: 0, th: 0.21, m: 2, r: 0.39, h: 0.04, lx: 0.99, lz: 0, y: 0.72 },   // (the grille between the lamps: its own piece, off in a head-on knock; the radiator behind it stays)
         tailL: { z: 1, th: 0.42, corner: 2, cth: 0.4, m: 1, r: 0.15, h: 0.05, lx: -0.98, lz: -0.76, f: 0.42 },
         tailR: { z: 1, th: 0.42, corner: 3, cth: 0.4, m: 1, r: 0.15, h: 0.05, lx: -0.98, lz: 0.76, f: 0.42 },
         plate: { z: 1, th: 0.4, m: 1, r: 0.17, h: 0.02, lx: -0.99, lz: 0, f: 0.36, on: 'trunk' },
@@ -159,11 +160,12 @@ var PROMET_DEFS = PROMET_DEFS || [];
         K.deli('zarometi', () => { for (const sd of [-1, 1]) { const hz = sd < 0 ? 'headL' : 'headR', z = sd * 0.5;
           K.headLamp(1.877, 0.835, z, 0.06, { pts: [[-0.16, -0.025], [0.13, -0.035], [0.17, 0], [0.155, 0.028], [-0.15, 0.032]], d: 0.05, ring: B, ringW: 0.01, host: hz });
           K.rect(1.873, 0.833, z + sd * 0.005, 0.35, 0.075, [0.05, 0.05, 0.055], { part: 'body' });
-          K.discX(1.883, 0.83, z - sd * 0.04, 0.026, 6, [0.72, 0.74, 0.78], 1, { host: hz });
+          K.discX(1.883, 0.83, z - sd * 0.04, 0.026, 5, [0.72, 0.74, 0.78], 1, { host: hz });
           if (K.hi) K.discX(1.884, 0.83, z - sd * 0.04, 0.012, 5, [1, 0.99, 0.94], 1, { host: hz });
           K.rect(1.8825, 0.857, z - sd * 0.01, 0.22, 0.009, [0.97, 0.97, 0.95], { host: hz });   // (the daytime bar)
           K.rect(1.8825, 0.826, z + sd * 0.125, 0.05, 0.025, AMB, { host: hz }); } });
-        K.deli('maska', () => K.grille(1.882, 0.72, 0, 0.78, 0.15, { slats: 3 }));
+        K.deli('maska', () => { K.grille(1.882, 0.72, 0, 0.78, 0.15, { slats: 3, part: 'grille' });
+          K.rect(1.8832, 0.72, 0, 0.78, 0.15, [0.2, 0.21, 0.23]); });
         K.part('bumperF', () => {
           K.grille(1.903, 0.45, 0, 0.8, 0.11, { slats: 2 });
           K.rect(1.904, 0.56, 0, 0.34, 0.08, WH);

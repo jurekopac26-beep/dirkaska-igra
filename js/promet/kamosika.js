@@ -17,12 +17,13 @@ var PROMET_DEFS = PROMET_DEFS || [];
     stats: { power: 1, grip: 5, weight: 9, drift: 4 },
     price: 0, pk: 'ta1',
     snd: { kind: 'ev', hz: 1.05, loud: 0.6 },
-    partNames: { headL: 'left head lamp', headR: 'right head lamp', tailL: 'left tail lamp', tailR: 'right tail lamp',
+    partNames: { headL: 'left head lamp', headR: 'right head lamp', grille: 'nose panel', tailL: 'left tail lamp', tailR: 'right tail lamp',
       plate: 'number plate', wiperFront: 'windscreen wiper', wiperRear: 'rear wiper', aerial: 'aerial' },
     parts: { set: 'car', ht: 1.55, y0: 0.18, drop: ['fenderL', 'fenderR', 'quarterL', 'quarterR'],
       extra: {
-        headL: { z: 0, th: 0.42, corner: 0, cth: 0.4, m: 1, r: 0.16, h: 0.08, lx: 0.99, lz: -0.68, f: 0.41 },
-        headR: { z: 0, th: 0.42, corner: 1, cth: 0.4, m: 1, r: 0.16, h: 0.08, lx: 0.99, lz: 0.68, f: 0.41 },
+        headL: { z: 0, th: 0.4, corner: 0, cth: 0.38, m: 1, r: 0.16, h: 0.08, lx: 0.99, lz: -0.68, f: 0.41 },
+        headR: { z: 0, th: 0.4, corner: 1, cth: 0.38, m: 1, r: 0.16, h: 0.08, lx: 0.99, lz: 0.68, f: 0.41 },
+        grille: { z: 0, th: 0.35, m: 2, r: 0.21, h: 0.04, lx: 0.99, lz: 0, y: 0.75 },   // (the closed nose panel: its own piece, off in a head-on knock; the bay behind it stays)
         tailL: { z: 1, th: 0.42, corner: 2, cth: 0.4, m: 1, r: 0.15, h: 0.05, lx: -0.97, lz: -0.8, f: 0.44 },
         tailR: { z: 1, th: 0.42, corner: 3, cth: 0.4, m: 1, r: 0.15, h: 0.05, lx: -0.97, lz: 0.8, f: 0.44 },
         plate: { z: 1, th: 0.4, m: 1, r: 0.17, h: 0.02, lx: -0.98, lz: 0, f: 0.41, on: 'trunk' },
@@ -106,7 +107,8 @@ var PROMET_DEFS = PROMET_DEFS || [];
           K.headLamp(1.687, 0.735, z, 0.075, { n: 8, d: 0.05, ring: B, ringW: 0.014, host: hz });   // (okrogli zarometi)
           K.rect(1.6835, 0.735, z, 0.17, 0.17, [0.05, 0.05, 0.055], { part: 'body' });
           K.rect(1.6905, 0.64, z + sd * 0.07, 0.07, 0.03, AMB, { part: 'bumperF' }); } });
-        K.deli('maska', () => K.rect(1.6875, 0.75, 0, 0.42, 0.06, K.shade(P, 0.9), { part: 'body' }));   // (electric: a closed panel)
+        K.deli('maska', () => { K.rect(1.6905, 0.75, 0, 0.42, 0.06, K.shade(P, 0.9), { part: 'grille' });
+          K.rect(1.6887, 0.75, 0, 0.42, 0.06, [0.05, 0.05, 0.055]); K.rect(1.6896, 0.75, 0, 0.37, 0.024, [0.3, 0.31, 0.34]); });   // (electric: a closed panel)
         K.part('bumperF', () => {
           K.grille(1.703, 0.33, 0, 0.98, 0.15, { slats: 2 });
           K.rect(1.704, 0.45, 0, 0.34, 0.09, WH);

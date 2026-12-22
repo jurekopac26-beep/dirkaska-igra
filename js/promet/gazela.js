@@ -17,14 +17,15 @@ var PROMET_DEFS = PROMET_DEFS || [];
     stats: { power: 3, grip: 5, weight: 6, drift: 4 },
     price: 0, pk: 'ta1',
     snd: { kind: 'i4', hz: 1.0, turbo: 0, loud: 0.65 },
-    partNames: { door2L: 'rear left door', door2R: 'rear right door', headL: 'left head lamp', headR: 'right head lamp', tailL: 'left tail lamp', tailR: 'right tail lamp',
+    partNames: { door2L: 'rear left door', door2R: 'rear right door', headL: 'left head lamp', headR: 'right head lamp', grille: 'front grille', tailL: 'left tail lamp', tailR: 'right tail lamp',
       plate: 'number plate', wiperFront: 'windscreen wiper', aerial: 'aerial' },
     parts: { set: 'car', ht: 1.46, y0: 0.18, drop: ['fenderL', 'fenderR', 'quarterL', 'quarterR'],
       extra: {
         door2L: { z: 2, th: 0.72, m: 9, r: 0.5, h: 0.08, lx: -0.247, lz: -1, y: 0.85 },
         door2R: { z: 3, th: 0.72, m: 9, r: 0.5, h: 0.08, lx: -0.247, lz: 1, y: 0.85 },
-        headL: { z: 0, th: 0.42, corner: 0, cth: 0.4, m: 1, r: 0.16, h: 0.08, lx: 0.99, lz: -0.67, f: 0.43 },
-        headR: { z: 0, th: 0.42, corner: 1, cth: 0.4, m: 1, r: 0.16, h: 0.08, lx: 0.99, lz: 0.67, f: 0.43 },
+        headL: { z: 0, th: 0.27, corner: 0, cth: 0.26, m: 1, r: 0.16, h: 0.08, lx: 0.99, lz: -0.67, f: 0.43 },
+        headR: { z: 0, th: 0.27, corner: 1, cth: 0.26, m: 1, r: 0.16, h: 0.08, lx: 0.99, lz: 0.67, f: 0.43 },
+        grille: { z: 0, th: 0.24, m: 2, r: 0.25, h: 0.04, lx: 0.99, lz: 0, y: 0.7 },   // (the grille between the lamps: its own piece, off in a head-on knock; the radiator behind it stays)
         tailL: { z: 1, th: 0.42, corner: 2, cth: 0.4, m: 1, r: 0.15, h: 0.05, lx: -0.98, lz: -0.7, f: 0.52 },
         tailR: { z: 1, th: 0.42, corner: 3, cth: 0.4, m: 1, r: 0.15, h: 0.05, lx: -0.98, lz: 0.7, f: 0.52 },
         plate: { z: 1, th: 0.4, m: 1, r: 0.17, h: 0.02, lx: -0.985, lz: 0, f: 0.41, on: 'trunk' },
@@ -123,7 +124,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
           K.discX(1.8615, 0.735, sd * 0.42, 0.016, 6, [1, 0.99, 0.94], 1, { host: hz });
           K.rect(1.8605, 0.73, sd * 0.57, 0.15, 0.045, [0.72, 0.74, 0.78], { host: hz });
           K.rect(1.8608, 0.772, sd * 0.5, 0.28, 0.01, AMB, { host: hz }); } });
-        K.deli('maska', () => { K.grille(1.856, 0.7, 0, 0.5, 0.07, { slats: 2 }); K.rect(1.8575, 0.74, 0, 0.5, 0.008, CR, { part: 'body' }); });
+        K.deli('maska', () => { K.grille(1.856, 0.7, 0, 0.5, 0.07, { slats: 2, part: 'grille' }); K.rect(1.8572, 0.7, 0, 0.5, 0.07, [0.05, 0.05, 0.055]); K.rect(1.8581, 0.7, 0, 0.44, 0.046, [0.3, 0.31, 0.34]); K.rect(1.8575, 0.74, 0, 0.5, 0.008, CR, { part: 'body' }); });
         // ---- sprednji odbijac: siroka nizka odprtina, tablica nad njo, pravokotne meglenke; smerniki; crni rob spodaj ----
         K.part('bumperF', () => {
           K.grille(1.878, 0.33, 0, 0.8, 0.12, { slats: 3 });

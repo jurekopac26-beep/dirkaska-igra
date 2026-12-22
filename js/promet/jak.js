@@ -20,7 +20,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
     stats: { power: 1, grip: 3, weight: 2, drift: 2 },
     price: 0, pk: 'ta1',
     snd: { kind: 'diesel', hz: 1.15, turbo: 0, loud: 0.9 },
-    partNames: { tailgate: 'tailgate', sideL: 'left drop side', sideR: 'right drop side', headL: 'left head lamp', headR: 'right head lamp',
+    partNames: { tailgate: 'tailgate', sideL: 'left drop side', sideR: 'right drop side', headL: 'left head lamp', headR: 'right head lamp', grille: 'front grille',
       tailL: 'left tail lamp', tailR: 'right tail lamp', plate: 'number plate', wiperFront: 'windscreen wiper', guard: 'cab guard' },
     // the truck's set (the bumpers, the doors, the mirrors) and the mini truck's own: the bed's drop sides and its tailgate (each hinged at
     // its foot), the guard over the cab's back, each lamp, the plate on the rear bumper
@@ -30,8 +30,9 @@ var PROMET_DEFS = PROMET_DEFS || [];
         sideR: { z: 1, th: 0.6, m: 10, rW: 0.4, h: 0.06, lx: -0.48, lz: 1, f: 0.35 },
         tailgate: { z: 1, th: 0.6, m: 8, rW: 0.4, h: 0.06, lx: -1.12, lz: 0, f: 0.35 },
         guard: { z: 1, th: 0.55, m: 4, r: 0.3, h: 0.05, lx: 0.18, lz: 0, y: 1.4 },
-        headL: { z: 0, th: 0.42, corner: 0, cth: 0.4, m: 1, r: 0.12, h: 0.06, lx: 0.88, lz: -0.75, y: 0.92 },
-        headR: { z: 0, th: 0.42, corner: 1, cth: 0.4, m: 1, r: 0.12, h: 0.06, lx: 0.88, lz: 0.75, y: 0.92 },
+        headL: { z: 0, th: 0.18, corner: 0, cth: 0.17, m: 1, r: 0.12, h: 0.06, lx: 0.88, lz: -0.75, y: 0.92 },
+        headR: { z: 0, th: 0.18, corner: 1, cth: 0.17, m: 1, r: 0.12, h: 0.06, lx: 0.88, lz: 0.75, y: 0.92 },
+        grille: { z: 0, th: 0.16, m: 2, r: 0.36, h: 0.04, lx: 0.88, lz: 0, y: 0.92 },   // (the grille between the lamps: its own piece, off in a head-on knock; the radiator behind it stays)
         tailL: { z: 1, th: 0.42, corner: 2, cth: 0.4, m: 1, r: 0.12, h: 0.05, lx: -1.14, lz: -0.86, y: 0.62 },
         tailR: { z: 1, th: 0.42, corner: 3, cth: 0.4, m: 1, r: 0.12, h: 0.05, lx: -1.14, lz: 0.86, y: 0.62 },
         plate: { z: 1, th: 0.4, m: 1, r: 0.15, h: 0.02, lx: -1.16, lz: 0, y: 0.47, on: 'bumperR' },
@@ -120,7 +121,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
         // ---- the nose: the front panel flat; a grille of two bars under it, rectangular head lamps on the cab's corners beside it (parts of their own),
         //      the indicators over them ----
         K.deli('maska', () => { K.rect(1.632, 0.92, 0, 0.76, 0.2, B, { part: 'body' });
-          K.grille(1.636, 0.92, 0, 0.72, 0.17, { slats: 2, col: B, slatCol: K.shade(P, 0.85) }); });
+          K.grille(1.636, 0.92, 0, 0.72, 0.17, { slats: 2, col: B, slatCol: K.shade(P, 0.85), part: 'grille' }); K.rect(1.6372, 0.92, 0, 0.72, 0.17, [0.05, 0.05, 0.055]); K.rect(1.6381, 0.92, 0, 0.634, 0.112, [0.3, 0.31, 0.34]); });
         K.deli('zarometi', () => { for (const sd of [-1, 1]) { const hz = sd < 0 ? 'headL' : 'headR';
           K.rect(1.636, 0.92, sd * 0.56, 0.3, 0.14, [0.05, 0.05, 0.055], { part: 'body' });   // (its socket, dark: seen once the lamp is knocked out)
           K.headLamp(1.64, 0.92, sd * 0.56, 0.05, { pts: [[-0.14, -0.06], [0.14, -0.06], [0.14, 0.06], [-0.12, 0.06]], ring: GR, ringW: 0.01, host: hz });

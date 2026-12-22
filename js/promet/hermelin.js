@@ -19,15 +19,16 @@ var PROMET_DEFS = PROMET_DEFS || [];
     stats: { power: 2, grip: 5, weight: 8, drift: 4 },
     price: 0, pk: 'ta1',
     snd: { kind: 'i3', hz: 1.12, turbo: 0.4, loud: 0.68 },
-    partNames: { door2L: 'rear left door', door2R: 'rear right door', spoiler: 'roof spoiler', headL: 'left head lamp', headR: 'right head lamp', tailL: 'left tail lamp', tailR: 'right tail lamp',
+    partNames: { door2L: 'rear left door', door2R: 'rear right door', spoiler: 'roof spoiler', headL: 'left head lamp', headR: 'right head lamp', grille: 'front grille', tailL: 'left tail lamp', tailR: 'right tail lamp',
       plate: 'number plate', wiperFront: 'windscreen wiper', wiperRear: 'rear wiper', aerial: 'aerial' },
     parts: { set: 'car', ht: 1.5, y0: 0.18, drop: ['fenderL', 'fenderR', 'quarterL', 'quarterR'],
       extra: {
         door2L: { z: 2, th: 0.72, m: 8, r: 0.5, h: 0.08, lx: -0.39, lz: -1, y: 0.9 },
         door2R: { z: 3, th: 0.72, m: 8, r: 0.5, h: 0.08, lx: -0.39, lz: 1, y: 0.9 },
         spoiler: { z: 1, th: 0.6, m: 2, r: 0.4, h: 0.05, lx: -0.89, lz: 0, f: 0.97 },
-        headL: { z: 0, th: 0.42, corner: 0, cth: 0.4, m: 1, r: 0.16, h: 0.08, lx: 0.99, lz: -0.68, f: 0.41 },
-        headR: { z: 0, th: 0.42, corner: 1, cth: 0.4, m: 1, r: 0.16, h: 0.08, lx: 0.99, lz: 0.68, f: 0.41 },
+        headL: { z: 0, th: 0.28, corner: 0, cth: 0.27, m: 1, r: 0.16, h: 0.08, lx: 0.99, lz: -0.68, f: 0.41 },
+        headR: { z: 0, th: 0.28, corner: 1, cth: 0.27, m: 1, r: 0.16, h: 0.08, lx: 0.99, lz: 0.68, f: 0.41 },
+        grille: { z: 0, th: 0.25, m: 2, r: 0.3, h: 0.04, lx: 0.99, lz: 0, y: 0.705 },   // (the grille between the lamps: its own piece, off in a head-on knock; the radiator behind it stays)
         tailL: { z: 1, th: 0.42, corner: 2, cth: 0.4, m: 1, r: 0.15, h: 0.05, lx: -0.97, lz: -0.8, f: 0.44 },
         tailR: { z: 1, th: 0.42, corner: 3, cth: 0.4, m: 1, r: 0.15, h: 0.05, lx: -0.97, lz: 0.8, f: 0.44 },
         plate: { z: 1, th: 0.4, m: 1, r: 0.17, h: 0.02, lx: -0.98, lz: 0, f: 0.41, on: 'trunk' },
@@ -142,7 +143,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
           K.discX(1.6925, 0.71, z - sd * 0.05, 0.035, 8, [0.7, 0.72, 0.76], 1, { host: hz });
           K.discX(1.6935, 0.71, z - sd * 0.05, 0.014, 6, [1, 0.99, 0.94], 1, { host: hz });
           K.rect(1.6925, 0.69, z + sd * 0.1, 0.07, 0.022, AMB, { host: hz }); } });
-        K.deli('maska', () => { K.grille(1.686, 0.705, 0, 0.6, 0.075, { slats: 2 }); K.rect(1.6875, 0.748, 0, 0.6, 0.012, [0.82, 0.83, 0.86], { part: 'body' }); });
+        K.deli('maska', () => { K.grille(1.686, 0.705, 0, 0.6, 0.075, { slats: 2, part: 'grille' }); K.rect(1.6872, 0.705, 0, 0.6, 0.075, [0.05, 0.05, 0.055]); K.rect(1.6881, 0.705, 0, 0.528, 0.05, [0.3, 0.31, 0.34]); K.rect(1.6875, 0.748, 0, 0.6, 0.012, [0.82, 0.83, 0.86], { part: 'body' }); });
         K.part('bumperF', () => {
           K.grille(1.703, 0.33, 0, 0.98, 0.15, { slats: 3 });
           K.rect(1.704, 0.45, 0, 0.34, 0.09, WH);
