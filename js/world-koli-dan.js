@@ -67,10 +67,12 @@
         g.quadO(P(r0, a0), P(r1, a0), P(r1, a1), P(r0, a1), col, [p.x + p.tx * 2, yc, p.z + p.tz * 2]);
         g.quadO(P(r0, a0), P(r1, a0), P(r1, a1), P(r0, a1), col, [p.x - p.tx * 2, yc, p.z - p.tz * 2]); } };
       ring(0.26, 0.32, RED, 0); ring(0.001, 0.26, YEL, 0); };
-    // the road barrier I1 swung aside: two posts and the boom along the shoulder in yellow and black blocks
-    const boom = (p) => { const g = G(p), y = lowY(p, 1) - 0.04, c = Math.cos(p.rot), s = Math.sin(p.rot);
-      box(g, p.x - c * 2.1, y, p.z - s * 2.1, 0.14, 1.08 + p.y - y, 0.14, p.rot, POLE, null, true); box(g, p.x + c * 2.1, y, p.z + s * 2.1, 0.08, 0.92 + p.y - y, 0.08, p.rot, POLE, null, true);
-      for (let k = 0; k < 6; k++) { const d = (k - 2.5) * 0.7; box(g, p.x + c * d, p.y + 0.92, p.z + s * d, 0.7, 0.12, 0.08, p.rot, k % 2 ? STRIPE : YEL, null, true); } };
+    // the road barrier I1 swung aside: two posts and the boom along the shoulder in yellow and black blocks, clear of the ploughed snowbank
+    // (up to ~1.7 m over the road: ctx.vergeY, js/world-gore.js), which would bury it from the ground up
+    const bankTop = (p, d) => { const i = T.idx(clamp(p.s + d, 2, sMax)); return ctx.vergeY ? ctx.vergeY(i, p.side, (p.side > 0 ? T.br[i] : T.bl[i]) + p.ex) : p.y; };
+    const boom = (p) => { const g = G(p), y = lowY(p, 1) - 0.04, h = Math.max(p.y, bankTop(p, -2.1), bankTop(p, 0), bankTop(p, 2.1)), c = Math.cos(p.rot), s = Math.sin(p.rot);
+      box(g, p.x - c * 2.1, y, p.z - s * 2.1, 0.14, 1.08 + h - y, 0.14, p.rot, POLE, null, true); box(g, p.x + c * 2.1, y, p.z + s * 2.1, 0.08, 0.92 + h - y, 0.08, p.rot, POLE, null, true);
+      for (let k = 0; k < 6; k++) { const d = (k - 2.5) * 0.7; box(g, p.x + c * d, h + 0.92, p.z + s * d, 0.7, 0.12, 0.08, p.rot, k % 2 ? STRIPE : YEL, null, true); } };
     const man = (x, z, fx, fz, col, pose) => { if (near(x, z) < 0.5) return false; const ok = crowdPut(CR, x, gy(x, z), z, fx, fz, { col, staff: true, pose: pose || 0 }, 1); if (ok) nPeople++; return ok; };
     const marshal = (p) => man(p.x, p.z, -p.ox + p.tx * 0.3, -p.oz + p.tz * 0.3, HIO, 0);
     const fan = (p) => man(p.x, p.z, -p.ox, -p.oz, pick(WINTER), R() < 0.5 ? 0 : 4);
@@ -112,10 +114,11 @@
     const group = (sa, sb, side, ex0, n) => { for (let k = 0; k < n * 5 && n > 0; k++) { const p = pt(sa + R() * (sb - sa), side, ex0 + R() * 1.8); if (!byRoad(p, 1.8, 1.4) || taken(p.x, p.z, 0.4)) continue; if (fan(p)) n--; } };
     const BN = (T.def && T.def.bends) || [];
 
-    /* ---- the start, in Koli village: the road shut behind the cars, the police, the ambulance, the control zone's yellow board, the timekeepers ---- */
+    /* ---- the start, in Koli village: the road shut behind the last car of the grid (131 m before the line), where the road drawn
+       begins (~188 m before it; the user's choice, 21. 12. 2026), the police, the ambulance, the control zone's yellow board, the timekeepers ---- */
     {
       const s0 = sStart;
-      closure(Math.max(10, s0 - 60), 1); either(Math.max(6, s0 - 56), s0 - 20, -1, 'police');
+      closure(Math.max(10, s0 - 200), 1); either(Math.max(6, s0 - 56), s0 - 20, -1, 'police');
       either(s0 + 30, s0 + 80, 1, 'amb'); boardAt(s0 - 24, s0 - 10, 1, YEL); postAny(s0 + 16, -1, true); postAny(s0 + 20, 1, false);   // (past the gantry's circle)
       if (B) tent(s0 + 8, s0 + 40, -1, TENTS[0]);
       if (C) { for (let k = 0; k < 3; k++) vehicle(s0 + 40 + k * 10, s0 + 120, -1, 'car'); group(s0 - 14, s0 + 4, -1, 2.6, 3); }
@@ -126,10 +129,11 @@
       if (boardAt(sr, sr + 30, 1, RBLUE, WHITE)) { boardAt(sr - 110, sr - 80, 1, YEL); postAny(sr + 3, 1, true); } }
 
     /* ---- the hairpins (over 100°): a marshal before each; with B the red tape of the no-go zone on the outside, the orange net and a few people
-       on the inside; with C also every tight bend of the rest of the road and the Jerontie turning ---- */
+       on the inside; with C also every tight bend of the rest of the road and the Jerontie turning; the last hairpin is 41 m past the finish
+       and has them too (the user's choice, 21. 12. 2026) ---- */
     {
       let k = 0;
-      for (const [d, , dir, deg] of BN) { const sc = sStart + d; if (sc > sFin + 40) continue;
+      for (const [d, , dir, deg] of BN) { const sc = sStart + d; if (sc > sFin + 60) continue;
         if (deg > 100) { postAny(sc - 30, -dir, true);
           if (B) { line(sc - 18, sc + 18, dir, 1.0, false); if (k === 0) { line(sc - 26, sc - 8, -dir, 1.6, true); group(sc - 24, sc - 10, -dir, 2.4, C ? 8 : 4); }
             else if (C) { line(sc - 20, sc - 6, -dir, 1.6, true); group(sc - 18, sc - 8, -dir, 2.4, 5); } }
