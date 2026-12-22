@@ -75,6 +75,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Kotor, Črna gora: dan dirke (Pregled 16.25, #1627) | biketraveler | `dodelava/kotor-dan-dirke` | #1713 | v delu 9. 12. |
 | Izoard, Francija: dodelava z dnem dirke (`js/world-izoard-dan.js`) | partyslo | `dodelava/izoard` | #1248 | v delu 18. 12.: spojen `main`, proračun telefona. Živa pot je #1248 (#1323 ima starejši Izoard). |
 | Notranjost TURA 6x6 na ravni KOLIBRIJA (sedeži, volan, armatura, pedala, prestavna ročica, obloge, tla; tabla #382) | partyslo | `notranjost/tur` | #1910 | Ready 22. 12.: lokalni povezani testi in test trkov zeleni, čaka CI in golden |
+| Motorni prostor TURA 6x6 na ravni KOLIBRIJA (V8, hladilnik, akumulator, filter, cevi; tabla #382) | partyslo | `masina/tur` | #1971 | osnutek 22. 12.: po #1910; lupina ista, notranji blok 1669 / 2101 trikotnikov |
 
 ## Različica 1.0 (odločitev uporabnika 7. 11. 2026)
 - Nova mapa, misije in vse zraven: **različica 2.0**, pred izidom gumb NEUPORABNO (9. 11.).
