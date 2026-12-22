@@ -26,7 +26,9 @@ Okolica: skupna okolica prelazov `buildPrelaz` (`js/world-prelaz.js`) z videzom 
   - pečine Pitine stijene (OSM: natural=cliff) za Draguljcem (~3,5–3,7 km, levo proti mestu, 9–60 m od ceste): sivi apnenčasti skalni pomoli po OSM-jevih črtah, gozd jih ne prekrije;
   - stari kamnolom (stena in razsuti bloki) in ruševine utrdbe Draguljac (zidovi z vrzelmi) po obrisih iz OpenStreetMap;
   - vrv žičnice nad gozdom;
-  - hiše iz obrisov 1234 stavb iz OpenStreetMap, s strehami iz rdeče in rjave opeke, generične in brez napisov.
+  - hiše iz obrisov 1234 stavb iz OpenStreetMap, s strehami iz rdeče in rjave opeke, generične in brez napisov;
+  - stranske ceste iz OpenStreetMap (pet uvozov na desni pri 525, 1492, 2612, 2846 in 3062 m, `stranske` v `js/tracks/trebevic.js`): samo videz, fizika vožnje je enaka; trije cestni stebrički, ki bi stali sredi uvozov, so izpuščeni;
+  - obcestje po OpenStreetMap (`js/world-trebevic-obcestje.js`): manjkajoči kosi stare bob steze do ~60 m od ceste (~710 m v 9 kosih, vsi za ograjo), obrisa dveh zapuščenih startnih hišic, parkirišče pri razgledišču, klopi, senčnici, kažipoti, koš in postajališče, vse brez napisov.
 - **Prelet** pred vožnjo na čas: Lasnice, Stara bob steza, Vidikovac, Draguljac, Pitine stijene.
 - **Števec lasnic** pri vožnji na čas (»OVINEK n/6«): šest lasnic po črti iz OpenStreetMap, oštevilčenih navzgor (pri ~1,0, 1,2, 1,3, 1,4, 1,8 in 2,1 km).
 - **Zvok**: veter ob cesti se ravna po pravi nadmorski višini (start 813 m) in po zavetju gozda.
@@ -34,6 +36,6 @@ Okolica: skupna okolica prelazov `buildPrelaz` (`js/world-prelaz.js`) z videzom 
 - **Obzorje**: pravi teren ~9 km naokoli (Copernicus DEM) s sarajevsko kotlino in meglico pod goro.
 - **Cesta**: bela prekinjena sredinska črta, jeklene ograje. Nobenih imen podjetij ali znakov služb.
 - **Živali**: srne in lisice v gozdu.
-- **Približki**: drevje, skale in gledalci so razporejeni po rabi tal in legi ob cesti, ne po resničnih legah. Hiše, korito bob steze z mostom, stranska cesta in ruševine so preproste oblike po obrisih.
+- **Približki**: drevje, skale in gledalci so razporejeni po rabi tal in legi ob cesti, ne po resničnih legah. Hiše, korito bob steze z mostom, stranske ceste in ruševine so preproste oblike po obrisih. V OpenStreetMap ob tej cesti ni robnikov, prehodov in pločnikov, zato jih ni. Širina ceste v igri je ~6 m; OpenStreetMap ima na delih oznako 2,5 m (ozka gozdna cesta), kar bi spremenilo vožnjo.
 
 Podatke proge pripravi orodje `tools/proga/proga.py` (`python3 tools/proga/proga.py trebevic --zapisi`, nastavitve v `tools/proga/proge.json`, pot izbrana s `tools/trebevic/config.json`). Vire glej v `README.md` pod »Zasluge«.
