@@ -383,6 +383,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           // the dashboard under its top: a flocked shell across the car, a little higher in the middle
           { const prof = (z, h) => [[0.82, 0.885], [0.36, 0.775 + h], [0.335, 0.72], [0.4, 0.62]].map(([x, y]) => [x, y, z]), R = [prof(-0.79, 0), prof(-0.2, 0.04), prof(0.2, 0.04), prof(0.79, 0)];
             for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) F([R[i][j], R[i + 1][j], R[i + 1][j + 1], R[i][j + 1]], FL, j ? BK : UP, IN); }
+          // (its ends and the bulkhead behind it: nothing of the engine bay seen under it through an open door)
+          for (const s of [-1, 1]) F([[0.82, 0.885, s * 0.79], [0.335, 0.72, s * 0.79], [0.82, 0.62, s * 0.79]], FL, [0, 0, s], IN);
+          q(0.815, 0.62, 0.885, -0.79, 0.79, FL);
           // a dial: its face, the ticks round it, the needle (a: 0 to the right, pi to the left)
           const dial = (x, y, z, r, face, tick, nt, na) => { K.discX(x - 0.002, y, z, r, 6, face, -1, IN);
             const at = (a, k, w) => [x - 0.0035, y + Math.sin(a) * r * k + Math.cos(a) * w, z + Math.cos(a) * r * k - Math.sin(a) * w];
@@ -443,7 +446,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           top(0.28, 0.62, 0.254, DZ - 0.24, DZ + 0.22, ALU);
           for (const [dz, w, h] of [[-0.12, 0.032, 0.42], [-0.01, 0.032, 0.42], [0.1, 0.024, 0.46]]) F([[0.63, 0.29, DZ + dz - w], [0.63, 0.29, DZ + dz + w], [0.67, h, DZ + dz + w], [0.67, h, DZ + dz - w]], ALU2, [-0.9, 0.3, 0], IN);
           F([[0.44, 0.26, 0.15], [0.44, 0.26, 0.6], [0.64, 0.42, 0.6], [0.64, 0.42, 0.15]], ALU, [-1, 1, 0], IN);
-          K.cyl([0.14, 0.308, 0.2], [0.14, 0.308, 0.5], 0.055, [0.8, 0.09, 0.07], inn({ capA: null, capB: CF }));
+          K.cyl([0.14, 0.29, 0.2], [0.14, 0.29, 0.5], 0.055, [0.8, 0.09, 0.07], inn({ capA: null, capB: CF }));   // (lying on the floor)
           // the front doors' flat panels (each leaves with its door): the pocket, the red pull strap
           for (const sd of [-1, 1]) { const z = sd * 0.8, oo = { dir: sd < 0 ? 'z' : '-z', inner: true, host: sd < 0 ? 'doorL' : 'doorR' };
             K.rect(0.3, 0.57, z, 0.94, 0.62, FL, oo); K.rect(0.42, 0.42, z - sd * 0.003, 0.42, 0.2, CF, oo); K.rect(0.02, 0.76, z - sd * 0.003, 0.17, 0.03, BELT, oo); }
