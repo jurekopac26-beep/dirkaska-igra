@@ -107,6 +107,8 @@ export async function openGame(browser, address, settings = {}, viewport = { wid
   // every track as the tests were written for; opts.sever: as the game, tests/browser/sever.test.mjs)
   await page.addInitScript(([raw, adapt, sc, tips, sever]) => { if (!sever) localStorage.setItem('tdgp-nosever', '1'); localStorage.setItem('tdgp-defaults-v2', '1'); localStorage.setItem('tdgp-defaults-v3', '1'); localStorage.setItem('tdgp-defaults-v4', '1'); localStorage.setItem('tdgp-defaults-v5', '1'); localStorage.setItem('tdgp-defaults-v6', '1'); localStorage.setItem('tdgp-nu1', '1'); if (!adapt) localStorage.setItem('tdgp-noadapt', '1'); if (!sc) localStorage.setItem('tdgp-nostartcam', '1'); if (raw !== null) localStorage.setItem('tdgp-settings', raw);
     if (!tips) localStorage.setItem('tdgp-tips', JSON.stringify({ in: 1, box: 1, out: 1 })); }, [raw, !!opts.adaptive, !!opts.startCam, !!opts.tips, !!opts.sever]);
+  // (tdgp-zvok-told: the note that the game's sound is off already shown this visit, the tests race with it off; opts.sndNote: not yet)
+  if (!opts.sndNote) await page.addInitScript(() => { try { sessionStorage.setItem('tdgp-zvok-told', '1'); } catch (_) { /* no storage */ } });
   // opts.seed: Math.random becomes a seeded generator. (The game still runs in real time, so this alone does not make a
   // run repeatable: a test that needs the same result every time also pauses the game and steps it itself.)
   if (opts.seed) await page.addInitScript((seed) => { let s = seed; Math.random = () => { s = (s * 16807) % 2147483647; return s / 2147483647; }; }, opts.seed);
