@@ -6,7 +6,7 @@
    and its crew in red vests; a few spectators (the builder's), no stands. No lettering, no emblems, no names. Everything is static scenery
    in the builder's chunks (no new material, no new draw call) and stands beyond the barrier line: out of the cars' reach, nothing here
    collides. Three looks for the Decisions page (docs/vprasanja.md, P-eljem-dan): World.ext.eljemDan.look = 'A' (nearest to the
-   sources), 'B' (default, decided 9. 12.: a rally stage: tape, cones, marshals and the Guard's cars only), 'C' (A with what the sources do not show for Tunisia:
+   sources), 'B' (default, decided 9. 12.: a rally stage: tape, cones, marshals, the Guard's and the marshals' cars and the ambulance with its crew; no tyres, flags or police), 'C' (A with what the sources do not show for Tunisia:
    steel crowd fences, water-filled barriers, canopies, toilets, pennants, a camera scaffold).
    Own random stream: the builder's is not drawn from. */
 (function () {
@@ -16,7 +16,7 @@
   let T; API.sync.push(() => { ({ T } = API); });
 
   const dan = World.ext.eljemDan = function (K) {
-    const look = dan.look === 'A' || dan.look === 'C' ? dan.look : 'B', town = look !== 'B', full = look === 'C';   // town: A and C (tyres, flags, police, ambulance); full: C only
+    const look = dan.look === 'A' || dan.look === 'C' ? dan.look : 'B', town = look !== 'B', full = look === 'C';   // town: A and C (tyres, flags, police); full: C only
     const R = rng(4417), { scen, CR, gy, nearDD, excluded, exclPush, naSR, sStart, sFin } = K;
     const sMax = (T.N - 3) * T.ds, PI = Math.PI, dFin = sFin - sStart, S = (d) => sStart + d;
     const WHITE = [0.94, 0.94, 0.92], RED = [0.84, 0.12, 0.1], STEEL = [0.68, 0.7, 0.72], POLE = [0.52, 0.52, 0.54], STAKE = [0.56, 0.46, 0.34], DARK = [0.22, 0.23, 0.25];
