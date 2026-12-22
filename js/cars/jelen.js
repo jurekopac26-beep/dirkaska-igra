@@ -238,6 +238,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           // luggage floor under the tailgate, over the axle
           top(0.215, -1.36, 0.13, -0.78, 0.78, CARP);
           bk(0.125, 0.215, 0.62, -0.8, 0.8, CARP);
+          face([[0.14, 0.215, -0.8], [0.14, 0.215, 0.8], [0.14, 0.7, 0.8], [0.14, 0.7, -0.8]], PL, [1, 0, 0], IN);   // (the bulkhead's face towards the engine: no carpet seen behind the V12 with the bonnet open)
           face([[-1.345, 0.215, -0.78], [-1.345, 0.215, 0.78], [-1.345, 0.44, 0.78], [-1.345, 0.44, -0.78]], CARP, [1, 0, 0], IN);
           top(0.44, -2.15, -1.345, -0.65, 0.65, D);
           // the tunnel between the seats, its top in hide; the console rising from it to the dashboard's middle
