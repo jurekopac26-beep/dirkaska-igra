@@ -77,10 +77,10 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         door: [0.95, -0.3], bumpF: 0.3, bumpR: 0.24, bumpY: [0.3, 0.46], cage: true,
         decalX: -0.02, decalY: 1.2, decalS: 0.5,                       // (the start number on the roof ahead of the duct)
         crush: { x0: -0.7, x1: 0.42, z: 0.55 } },                       // (the roof and the windscreen's top)
-      hi: true, budget: { outer: 1460, inner: 1800 }, budgetHi: { inner: 2100 },   // (its cockpit: the bucket with its harness, the wheel, the dashboard's display, the pedals, the console, the doors' cards: the inner
+      hi: true, budget: { inner: 1800 }, budgetHi: { inner: 2100 },   // (its cockpit: the bucket with its harness, the wheel, the dashboard's display, the pedals, the console, the doors' cards: the inner
                                  //  block over a car's 800; drawn only once a door opens, a pane breaks or a part is off)
                                  //  (and its engine bay, the V10 behind the cockpit: 1756 of 1800; Visoki, look.hi, 2074 of 2100; the outer shell as before)
-                                 //  (and its underside for the garage's lift, sub-range 'dno': 76 in the outer shell, 1448 of 1460; Visoki 444, 1816 of 2400)
+                                 //  (and its underside for the garage's lift, sub-range 'dno' in the inner block: 26, 1782 of 1800; Visoki 26, 2100 of 2100; the outer shell as before)
       wheels: { style: 'slick', w: 0.3, wR: 0.33, gap: 0.05 },
       build(K) {
         const P = K.paint, S = K.strp, B = K.black, D = K.dark, G = K.GLASS, RED = K.rgb(0xd0141a), MESH = [0.05, 0.05, 0.055];
@@ -257,69 +257,31 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         const hoop = (s) => [[[-0.72, 0.17, s * 0.8], [-0.72, 0.86, s * 0.84]], [[-0.72, 0.86, s * 0.84], [-0.7, 1.1, s * 0.48]], [[-0.7, 1.1, s * 0.48], [0.12, 1.12, s * 0.5]],
           [[0.12, 1.12, s * 0.5], [0.66, 0.66, s * 0.82]], [[-0.72, 0.45, s * 0.86], [0.6, 0.48, s * 0.84]]];   // (the main hoop, the roof and A-pillar bars, the door bars)
         K.cage(hoop(-1).concat(hoop(1), [[[-0.7, 1.1, -0.48], [-0.7, 1.1, 0.48]], [[-0.72, 0.17, 0.8], [-0.7, 1.1, -0.48]]]), 0.022, null, { n: 4 });
-        // ---- the underside, for the garage's view from below (the lift): no paint on it, never crushed (sub-range 'dno' of the body). A
-        //      mid-engined racing car with rear drive: a flat carbon floor from the splitter to the diffuser, the skid plank along its
-        //      middle, no shaft under the cockpit. The floor opens in a channel across at each axle: in the front one the chassis' foot
-        //      with the lower wishbones (flat blades) either side, in the rear one the sump's and the final drive's guard with the half
-        //      shafts and the lower wishbones. The exhaust is not down here: it runs over the diffuser to the tail's mesh (no garage
-        //      exhaust on this car). Visoki: the steering rack with its boots and track rods, the anti-roll bars with their links, the
-        //      brake lines to the wheels, the shafts' boots, the toe links, the four air jacks' feet, the fuel cell's plate with its
-        //      drain, the gearbox's hatch, the strakes ahead of the rear wheels, the floor's fasteners ----
-        { const CFL = [0.085, 0.085, 0.095], CFL2 = [0.115, 0.115, 0.125], PLK = [0.33, 0.23, 0.14], STL = [0.22, 0.22, 0.235], ALU = [0.48, 0.49, 0.51], ALU2 = [0.36, 0.37, 0.39], RUB = [0.05, 0.05, 0.055], CU = [0.46, 0.33, 0.2];
-          const WZ = 0.6, YF = 0.15, hi = K.hi;   // (WZ: just inside the wheel houses' inner walls; YF: the floor's height, the shell's foot)
-          const fc = (pts, col, out) => { const [a, b, c] = pts, u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
-            const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
-            K.face(n[0] * out[0] + n[1] * out[1] + n[2] * out[2] < 0 ? pts.slice().reverse() : pts, col); };
-          const DN = [0, -1, 0];
-          const pan = (x0, y0, x1, y1, w, col, zc) => fc([[x0, y0, (zc || 0) - w], [x1, y1, (zc || 0) - w], [x1, y1, (zc || 0) + w], [x0, y0, (zc || 0) + w]], col || CFL, DN);   // (a strip of the floor from x0 to x1, half width w, seen from below)
-          // (a channel across the floor at an axle: its two walls and its roof)
-          const chan = (x0, x1, yr) => { for (const [x, sg] of [[x0, 1], [x1, -1]]) fc([[x, YF, -WZ], [x, yr, -WZ], [x, yr, WZ], [x, YF, WZ]], CFL, [sg, 0, 0]); pan(x0, yr, x1, yr, WZ, CFL2); };
-          // (an open-topped trough hanging in a channel: its foot x0 .. x1, half width w round zc, at y0; its four walls flare by e up to y1)
-          const tub = (x0, x1, zc, w, y0, y1, e, col, colB) => { const a = [[x0, y0, zc - w], [x1, y0, zc - w], [x1, y0, zc + w], [x0, y0, zc + w]], b = [[x0 - e, y1, zc - w - e], [x1 + e, y1, zc - w - e], [x1 + e, y1, zc + w + e], [x0 - e, y1, zc + w + e]];
-            fc(a, colB || col, DN);
-            for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; fc([a[i], a[j], b[j], b[i]], col, [(a[i][0] + a[j][0]) / 2 - (x0 + x1) / 2, 0, (a[i][2] + a[j][2]) / 2 - zc]); } };
-          // (a wishbone's leg: a flat blade from the chassis to the upright, seen from below)
-          const blade = (a, b, w) => fc([[a[0] - w, a[1], a[2]], [a[0] + w, a[1], a[2]], [b[0] + w, b[1], b[2]], [b[0] - w, b[1], b[2]]], STL, DN);
+        // ---- the underside, for the garage's view from below (the lift): no paint on it, never crushed (sub-range 'dno' of the body, in the
+        //      INNER block: the outer shell is triangle for triangle the one before; drawn lean, in the room the cockpit and the engine
+        //      bay leave: 26 triangles, the same in Normalni and Visoki). A mid-engined racing car with rear drive: a flat carbon floor
+        //      from the splitter's heel to the diffuser's throat, the skid plank along its middle, no shaft under the cockpit. The floor
+        //      opens in a channel across at each axle (its roof only): in each the lower wishbones (a flat plate either side), in the
+        //      rear one the sump's and the final drive's guard too. The exhaust is not down here: it runs over the diffuser to the
+        //      tail's mesh (no garage exhaust on this car) ----
+        { const CFL = [0.085, 0.085, 0.095], CFL2 = [0.115, 0.115, 0.125], PLK = [0.33, 0.23, 0.14], STL = [0.22, 0.22, 0.235], ALU = [0.48, 0.49, 0.51];
+          const WZ = 0.6, YF = 0.15, DN = [0, -1, 0];   // (WZ: just inside the wheel houses' inner walls; YF: the floor's height, the shell's foot)
+          const fc = (pts, col) => { const [a, b, c] = pts, u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];   // (a face seen from below)
+            K.face(u[2] * v[0] - u[0] * v[2] > 0 ? pts.slice().reverse() : pts, col); };
+          const pan = (x0, y0, x1, y1, w, col) => fc([[x0, y0, -w], [x1, y1, -w], [x1, y1, w], [x0, y0, w]], col || CFL);   // (a strip of the floor from x0 to x1, half width w)
           const XF = K.arches[0].x, XR = K.arches[1].x, CH = 0.16;   // (the axles; a channel's half length)
           K.part('body', () => {
             pan(1.9, YF, 2.0, 0.1, 0.9); pan(XF + CH, YF, 1.9, YF, WZ);   // from the splitter's heel back, between the front wheel houses
-            chan(XF - CH, XF + CH, 0.25);
+            pan(XF - CH, 0.25, XF + CH, 0.25, WZ, CFL2);   // the front channel's roof
             pan(1.1, YF, XF - CH, YF, WZ); pan(-0.78, YF, 1.1, YF, 0.88);   // under the cockpit, sill to sill
             pan(XR + CH, YF, -0.78, YF, WZ);
-            chan(XR - CH, XR + CH, 0.29);
+            pan(XR - CH, 0.29, XR + CH, 0.29, WZ, CFL2);   // the rear channel's roof
             pan(-1.58, YF, XR - CH, YF, WZ); pan(-1.7, 0.12, -1.58, YF, 0.78);   // under the gearbox to the diffuser's throat
             pan(XR + CH, 0.144, XF - CH, 0.144, 0.15, PLK);   // the skid plank
-            tub(XF - 0.13, XF + 0.13, 0, 0.27, 0.165, 0.25, 0.02, CFL2, STL);   // the chassis' foot between the front wishbones
-            tub(XR - 0.12, XR + 0.12, 0, 0.19, 0.17, 0.29, 0.03, ALU2, ALU);   // the sump's and the final drive's guard
-            for (const sd of [-1, 1]) {
-              for (const dx of [-0.13, 0.13]) { blade([XF + dx, 0.2, sd * 0.29], [XF + dx * 0.15, 0.215, sd * 0.64], 0.016); blade([XR + dx, 0.21, sd * 0.22], [XR + dx * 0.15, 0.225, sd * 0.64], 0.016); }   // the lower wishbones
-              K.bar([XR, 0.25, sd * 0.2], [XR, 0.3, sd * 0.64], 0.02, STL, { n: hi ? 6 : 3 });   // the half shafts
-            }
-            if (hi) {
-              K.cyl([XF + 0.075, 0.215, -0.25], [XF + 0.075, 0.215, 0.25], 0.016, ALU2, { n: 6, capA: null, capB: null });   // the steering rack ahead of the axle, its boots and track rods
-              K.bar([XF - 0.09, 0.225, -0.5], [XF - 0.09, 0.225, 0.5], 0.009, STL, { n: 4 });   // the front anti-roll bar
-              K.bar([XR - 0.1, 0.24, -0.5], [XR - 0.1, 0.24, 0.5], 0.009, STL, { n: 4 });   // the rear one
-              for (const sd of [-1, 1]) {
-                K.cyl([XF + 0.075, 0.215, sd * 0.25], [XF + 0.075, 0.216, sd * 0.34], 0.024, RUB, { n: 5, capA: null, capB: null, r2: 0.011 });
-                K.bar([XF + 0.075, 0.216, sd * 0.34], [XF + 0.1, 0.225, sd * 0.64], 0.007, STL, { n: 3 });
-                K.bar([XF - 0.09, 0.225, sd * 0.5], [XF - 0.03, 0.218, sd * 0.56], 0.006, ALU, { n: 3 });   // the bars' drop links
-                K.bar([XR - 0.1, 0.24, sd * 0.5], [XR - 0.03, 0.228, sd * 0.56], 0.006, ALU, { n: 3 });
-                K.bar([XR + 0.1, 0.235, sd * 0.24], [XR + 0.09, 0.24, sd * 0.64], 0.007, STL, { n: 3 });   // the toe links
-                K.cyl([XR, 0.252, sd * 0.2], [XR, 0.262, sd * 0.3], 0.044, RUB, { n: 6, capA: null, capB: null, r2: 0.024 });   // the shafts' boots
-                K.cyl([XR, 0.288, sd * 0.54], [XR, 0.299, sd * 0.63], 0.024, RUB, { n: 6, capA: null, capB: null, r2: 0.044 });
-                K.bar([XF - 0.14, 0.24, sd * 0.28], [XF - 0.12, 0.235, sd * 0.62], 0.004, CU, { n: 3 });   // the brake lines to the wheels
-                K.bar([XR + 0.14, 0.275, sd * 0.2], [XR + 0.12, 0.26, sd * 0.62], 0.004, CU, { n: 3 });
-                tub(-0.74, XR + CH + 0.02, sd * 0.56, 0.006, 0.128, YF, 0.004, CFL2);   // the strakes ahead of the rear wheels
-                K.cyl([-0.62, 0.136, sd * 0.5], [-0.62, YF, sd * 0.5], 0.04, ALU, { n: 8, capB: null });   // the air jacks' feet: two behind the cockpit,
-              }
-              for (const z of [-0.3, 0.3]) K.cyl([1.02, 0.136, z], [1.02, YF, z], 0.04, ALU, { n: 8, capB: null });   // two under the footwell
-              pan(-0.7, 0.1465, -0.3, 0.1465, 0.36, ALU2, 0); pan(-0.69, 0.1455, -0.31, 0.1455, 0.13, PLK);   // the fuel cell's plate behind the seat, across the car (the plank over it)
-              K.cyl([-0.5, 0.139, 0.25], [-0.5, 0.1465, 0.25], 0.022, STL, { n: 6, capB: null });   // its drain
-              pan(-1.56, 0.1465, -1.38, 0.1465, 0.2, ALU2);   // the gearbox's hatch
-              for (const [x, w] of [[1.86, 0.52], [1.14, 0.52], [0.6, 0.8], [0.0, 0.8], [-0.74, 0.8], [-1.54, 0.52]]) for (const z of [-w, -w / 3, w / 3, w])   // the floor's fasteners
-                pan(x - 0.012, 0.1485, x + 0.012, 0.1485, 0.012, ALU, z);
-            }
-          }, { sub: 'dno', noCrush: true }); }
+            pan(XR - 0.12, 0.2, XR + 0.12, 0.2, 0.19, ALU);   // the sump's and the final drive's guard
+            for (const sd of [-1, 1]) for (const [x, zi] of [[XF, 0.29], [XR, 0.22]])   // the lower wishbones: a plate from the chassis to the upright
+              fc([[x - 0.13, 0.21, sd * zi], [x + 0.13, 0.21, sd * zi], [x, 0.225, sd * 0.64]], STL);
+          }, { sub: 'dno', noCrush: true, inner: true }); }
         // the engine bay (as KOLIBRI's, its own engine: a V10 lengthways behind the cockpit, under the engine cover; all in the inner block,
         // seen once the cover or the bonnet opens or goes): the crankcase (K.engine: the fire's and the smoke's seat, as before), the two
         // banks with their heads and valve covers, the plenum with its ten runners and the airbox under the roof's duct, five primaries a
