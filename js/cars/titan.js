@@ -98,7 +98,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         engine: [2.05, 1.2], crush: { x0: 0.72, x1: 2.58, z: 1.12 }, cage: true },     // (the engine under the cab; only the cab's roof crushes)
       wheels: { style: 'truck', w: 0.34, wR: 0.36, gap: 0.06, rim: [0.84, 0.85, 0.87] },
       regions: 'none',
-      hi: true, budgetHi: { outer: 3300 },   // (Nastavitve · Detajli avtov: Visoki: the underside's small parts, see the end of build; stock 2741, with the garage's heaviest single part (zarometi 4) 3249)
+      hi: true, budgetHi: { inner: 1650 },   // (Nastavitve · Detajli avtov: Visoki: the underside's small parts, see the end of build: all of it the inner block, 1635; the outer shell as it was, within the general 2400)
       build(K) {
         const P = K.paint, S = K.strp, B = K.black, D = [0.16, 0.16, 0.17], CH = K.chrome, G = K.GLASS, FRM = [0.2, 0.2, 0.22];
         // ---- the cab: the doors (side and window) in their parts, glass in the door and the windscreen; its rear wall; the front face
@@ -204,7 +204,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         K.cyl([2.42, 1.98, -0.55], [2.32, 2.12, -0.55], 0.22, [0.1, 0.1, 0.11], { n: 8, inner: true, part: 'body' });
         K.engine(1.85, 0.7, 0, { l: 1.15, w: 0.8, h: 0.5, inner: true });
         K.box(2.68, 1.2, 0, 0.12, 0.7, 1.7, 0, [0.12, 0.12, 0.13], null, false, { inner: true, part: 'body' });
-        // ---- the underside (the garage's view from below; all of it the 'dno' range of the body, never crushed; nothing below the
+        // ---- the underside (the garage's view from below; all of it the 'dno' range of the body's INNER block, so the outer shell and
+        //      its budget are as they were; never crushed; nothing below the
         //      differential's 0.38, so the ground clearance stays the front lip's). A truck's: the cab's floor and the front module's
         //      liners (the module is open below), the engine's crankcase and sump between the rails with the guard plate under the
         //      sump's deep end, the bell housing and the gearbox with its tail on the cross member (the stock shaft bolts to its
@@ -226,7 +227,6 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             K.box(1.85, 0.64, 0, 1.1, 0.34, 0.76, 0, ALU2);
             K.box(2.11, 0.47, 0, 0.5, 0.17, 0.48, 0, ALU); K.box(1.59, 0.57, 0, 0.54, 0.07, 0.48, 0, ALU);
             fc([[1.84, 0.44, -0.38], [2.62, 0.4, -0.38], [2.62, 0.4, 0.38], [1.84, 0.44, 0.38]], STL, [0, -1, 0]);
-            fc([[1.84, 0.44, -0.38], [2.62, 0.4, -0.38], [2.62, 0.4, 0.38], [1.84, 0.44, 0.38]], PAN, [0, 1, 0]);
             // the bell housing, the gearbox, its tail and the flange the shaft bolts to
             K.cyl([1.3, 0.78, 0], [1.18, 0.76, 0], 0.28, ALU2, { n: 8, capA: null, capB: null, r2: 0.22 });
             K.box(0.92, 0.56, 0, 0.52, 0.4, 0.38, 0, ALU);
@@ -271,7 +271,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
                 K.bar([2.0, 0.49, sd * 0.4], [2.0, 0.62, sd * 0.45], 0.012, STL, { n: 3 }); }
               for (const x of [0.8, 1.04]) K.box(x, 0.55, 0, 0.03, 0.42, 0.4, 0, ALU2);   // the gearbox's ribs
             }
-          }, { sub: 'dno', noCrush: true }); }
+          }, { sub: 'dno', noCrush: true, inner: true }); }
         for (const id of ['filter_zraka', 'akumulator', 'turbo', 'cip', 'vzmeti', 'amortizerji', 'stabilizatorji', 'dim_gum']) K.deli(id, () => {});   // (the hidden parts: none stock)
       },
     },
