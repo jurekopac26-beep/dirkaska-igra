@@ -8,6 +8,9 @@
 #   Preverba (tools/golden-seznam.js) ustavi zagon pred čakanjem v vrsti, če na seznamu manjka proga, ki jo veja spreminja, ali če veja spreminja
 #   skupno kodo; izpiše cel seznam za nov zagon. Vhod »izjema« (neobvezen): razlog, zakaj je krajši seznam vseeno prav; preverba potem samo opozori.
 #   Dodaj: -f 'inputs[izjema]=skupna koda je bila že osvežena v celoti'.
+# Vhoda »odmrzni« (en id) in »razlog« (odločitev uporabnika z datumom), samo skupaj in samo na izrecno prošnjo uporabnika za to progo: v isti commit gre
+#   še tests/golden/testne-proge.json (node tests/testne-proge.test.js --dovoli <id> "<razlog>"); druge zamrznjene proge ostanejo enake. Brez njiju se
+#   datoteka ne spremeni. Dodaj: -f 'inputs[odmrzni]=<id>' -f 'inputs[razlog]=<odločitev, datum>'.
 # Hkrati tečeta največ 2 osvežitvi, druge čakajo v vrsti (concurrency pri poslu golden).
 # Pozor: push z GITHUB_TOKEN ne sproži drugih potekov (Testi se na veji ne zaženejo sami): po osvežitvi zaženi Testi
 # ročno (workflow_dispatch) na tej veji.
@@ -26,6 +29,16 @@ on:
         default: ''
       izjema:
         description: 'Namerna izjema: razlog, zakaj osvežitev samo teh prog zadošča (prazno = seznam mora biti popoln)'
+        type: string
+        required: false
+        default: ''
+      odmrzni:
+        description: 'Zamrznjena proga, ki jo je uporabnik izrecno odmrznil (en id; samo skupaj z razlogom)'
+        type: string
+        required: false
+        default: ''
+      razlog:
+        description: 'Odločitev uporabnika za odmrznitev, z datumom (npr. »uporabnik 22. 12. 2026: …«)'
         type: string
         required: false
         default: ''
@@ -51,8 +64,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ inputs.pr }}
           IZBRANE: ${{ inputs.proge }}
+          ODMRZNI: ${{ inputs.odmrzni }}
+          RAZLOG: ${{ inputs.razlog }}
         run: |
           [[ "$IZBRANE" =~ ^([a-z0-9]+(,[a-z0-9]+)*)?$ ]] || { echo "Neveljaven vhod proge: samo id-ji [a-z0-9], ločeni z vejico, brez presledkov."; exit 1; }
+          if [ -n "$ODMRZNI$RAZLOG" ]; then
+            [[ "$ODMRZNI" =~ ^[a-z0-9]+$ && "$ODMRZNI" != vse ]] || { echo "Neveljaven vhod odmrzni: en id proge [a-z0-9] (ne »vse«), skupaj z vhodom razlog."; exit 1; }
+            [[ "$RAZLOG" =~ [0-9]{1,2}\.\ ?[0-9]{1,2}\. && ${#RAZLOG} -le 300 && ! "$RAZLOG" =~ [[:cntrl:]] ]] || { echo "Neveljaven vhod razlog: odločitev uporabnika z datumom (npr. 22. 12. 2026), ena vrstica, do 300 znakov."; exit 1; }
+          fi
           pr=$(printf '%s' "$PR" | sed 's/^#//; s/^[[:space:]]*//; s/[[:space:]]*$//')
           if printf '%s' "$pr" | grep -Eq '^[0-9]+$'; then
             ref=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$pr" --jq 'if .head.repo.full_name == "'"$GITHUB_REPOSITORY"'" then .head.ref else "FORK" end')
@@ -64,7 +83,7 @@ jobs:
           [ "$ref" != main ] || { echo "Veje main ne osvežujem (golden gre na main prek pull requesta)."; exit 1; }
           echo "ref=$ref" >> "$GITHUB_OUTPUT"
           echo "mesto=$(( $(printf '%s' "$ref" | cksum | cut -d' ' -f1) % 2 ))" >> "$GITHUB_OUTPUT"
-          echo "Veja: $ref; proge: ${IZBRANE:-vse}" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "Veja: $ref; proge: ${IZBRANE:-vse}${ODMRZNI:+; odmrznjena: $ODMRZNI}" | tee -a "$GITHUB_STEP_SUMMARY"
       # orodje je z main (tudi za starejše veje), zgodovina vseh vej brez vsebin datotek (sparse-checkout: filter blob:none)
       - if: ${{ inputs.proge != '' }}
         uses: actions/checkout@v5
@@ -100,3 +119,5 @@ jobs:
     with:
       ref: ${{ needs.veja.outputs.ref }}
       proge: ${{ inputs.proge }}
+      odmrzni: ${{ inputs.odmrzni }}
+      razlog: ${{ inputs.razlog }}

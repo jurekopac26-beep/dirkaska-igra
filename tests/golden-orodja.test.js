@@ -168,12 +168,12 @@ try {
     const IGRA = ['aaa', 'bbb', 'ccc', 'spa'], PERF0 = { jezero: { c: 1 }, aaa: { c: 1 }, bbb: { c: 1 }, stara: { c: 1 }, ccc: { c: 1 }, spa: { c: 1 }, 'gneca-spa': { c: 1 }, newmap: { c: 1 }, spa101: { c: 1 }, 'izjema-gneca-spa': { razlog: 'r' } };
     const slika = (d) => fs.readdirSync(d, { recursive: true }).filter(f => f.endsWith('.json')).sort().map(f => f + fs.readFileSync(path.join(d, f), 'utf8')).join();
     // zagon delov po načrtu: vsak del pripravi svojo kopijo, »osveži« svoje (vrednost 2), nato kvari(del n, mapa)
-    const primer = (izbrane, kvari = () => {}, popravi = (n) => n) => {
+    const primer = (izbrane, kvari = () => {}, popravi = (n) => n, zamrznjene = { p: 1 }, odmrzni = null) => {
       const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'golden-deli-')), G = path.join(dir, 'golden'), D = path.join(dir, 'deli');
       mape.push(dir);
       fs.mkdirSync(path.join(G, 'proge'), { recursive: true });
       for (const id of [...IGRA, 'stara']) fs.writeFileSync(path.join(G, 'proge', id + '.json'), zapis(proga(id, 1)));
-      fs.writeFileSync(path.join(G, 'perf.json'), zapis(PERF0)); fs.writeFileSync(path.join(G, 'trki.json'), zapis({ t: 1 })); fs.writeFileSync(path.join(G, 'testne-proge.json'), zapis({ p: 1 }));
+      fs.writeFileSync(path.join(G, 'perf.json'), zapis(PERF0)); fs.writeFileSync(path.join(G, 'trki.json'), zapis({ t: 1 })); fs.writeFileSync(path.join(G, 'testne-proge.json'), zapis(zamrznjene));
       const nacrt = razdeli(IGRA, izbrane, [...IGRA, 'stara']);
       if (!izbrane.length) nacrt.deli = [{ st: 1, od: 2, min: 1, proge: 'aaa,spa', perf: 'aaa,gneca-aaa,spa,gneca-spa,spa101' }, { st: 2, od: 2, min: 1, proge: 'bbb,ccc', perf: 'bbb,gneca-bbb,ccc,gneca-ccc,jezero,newmap' }];   // (stalna dva dela, neodvisno od ocen)
       for (const d of nacrt.deli) {
@@ -186,7 +186,8 @@ try {
         fs.writeFileSync(path.join(M, 'perf.json'), zapis(p));
         kvari(d.st, M);
       }
-      const prej = slika(G), r = zdruzi(G, popravi(nacrt), D);
+      if (odmrzni) { fs.mkdirSync(path.join(D, 'odmrzni'), { recursive: true }); fs.writeFileSync(path.join(D, 'odmrzni', 'testne-proge.json'), zapis(odmrzni.potem)); }
+      const prej = slika(G), r = zdruzi(G, popravi(nacrt), D, ...(odmrzni ? odmrzni.vhoda : []));
       return { ...r, G, enako: slika(G) === prej, perf: beri(path.join(G, 'perf.json')), je: (id) => fs.existsSync(path.join(G, 'proge', id + '.json')), get: (id) => beri(path.join(G, 'proge', id + '.json')) };
     };
     const uredi = (M, f, g) => { const p = path.join(M, f), o = beri(p); g(o); fs.writeFileSync(p, zapis(o)); };
@@ -218,11 +219,38 @@ try {
     check('združi: neizmerjen posebni vnos perf: opozorilo, s seznamom ostane star, pri vseh gre ven', !c.napake.length && !d.napake.length && c.perf.spa101.c === 1 && !d.perf.spa101
       && [c, d].every(r => r.opozorila.some(o => /spa101/.test(o))));
 
+    // odmrznitev: prava skripta --dovoli v majhnem repozitoriju, bbb ni več testna, ddd in eee ostaneta zamrznjeni
+    {
+      const { dir, put, je } = repo(), S = 'tests/golden/testne-proge.json', skripta = (...x) => spawnSync('node', ['tests/testne-proge.test.js', ...x], { cwd: dir, encoding: 'utf8' });
+      put('tests/testne-proge.test.js', fs.readFileSync(path.join(KOREN, 'tests', 'testne-proge.test.js'), 'utf8')); fs.mkdirSync(path.join(dir, 'tests', 'golden'), { recursive: true });
+      for (const id of ['bbb', 'ddd', 'eee']) { put(`js/tracks/${id}.js`, `World.track({ id: '${id}', test: true });\n`); put(`docs/proge/${id}.md`, id); }
+      skripta('--dovoli', 'vse', 'osnova'); const prej = beri(path.join(dir, S));
+      put('js/tracks/bbb.js', "World.track({ id: 'bbb' });\n"); put('docs/proge/bbb.md', 'nova');
+      const R = 'uporabnik 22. 12. 2026: »odmrzni; $(id) "bbb"«', rdec = skripta().status, e = skripta('--dovoli', 'bbb', R), potem = beri(path.join(dir, S)), kopija = () => JSON.parse(JSON.stringify(potem));
+      check('odmrznitev: --dovoli zapiše, test testne-proge je prej rdeč, potem zelen', je(S) && rdec === 1 && e.status === 0 && skripta().status === 0, e.stderr);
+      const z = (spremeni = () => {}, vhoda = ['bbb', R]) => { const o = kopija(); spremeni(o); return primer(['bbb'], undefined, undefined, prej, { potem: o, vhoda }); };
+      const v = z(), po = beri(path.join(v.G, 'testne-proge.json'));
+      check('  združi: samo ta proga gre s seznama, drugi zamrznjeni enaki, eno dovoljenje z razlogom', !v.napake.length && po.proge.join() === 'ddd,eee' && Object.keys(po.datoteke).length === 4
+        && Object.keys(po.datoteke).every(f => po.datoteke[f] === prej.datoteke[f]) && po.dovoljenja.length === 2 && po.dovoljenja[1].proga === 'bbb' && po.dovoljenja[1].razlog === R && v.spremenjene.join() === 'bbb', v.napake.join(' | '));
+      pade('odmrznitev spremeni datoteko druge zamrznjene proge', z(o => { o.datoteke['docs/proge/ddd.md'] = 'x'; }), /druge proge: docs\/proge\/ddd\.md/);
+      pade('odmrznitev odstrani drugo progo', z(o => { o.proge = ['eee']; }), /seznam drugih/);
+      pade('odmrznitev z drugim razlogom', z(undefined, ['bbb', 'drugo 1. 1.']), /dovoljenje/);
+      pade('odmrznitev nezamrznjene proge', z(undefined, ['aaa', R]), /aaa ni zamrznjena/);
+      pade('odmrznitev spremeni prejšnja dovoljenja', z(o => { o.dovoljenja[0].razlog = 'x'; }), /dovoljenje/);
+      pade('spremenjen seznam brez zahteve', z(undefined, []), /brez zahteve/);
+    }
+
     // delovna tokova
     const wf = (f) => fs.readFileSync(path.join(KOREN, '.github', 'workflows', f), 'utf8'), g = wf('golden.yml'), w = wf('golden-deli.yml');
     check('golden.yml: posel golden kliče golden-deli.yml z vejo in seznamom', /^  golden:[\s\S]*uses: \.\/\.github\/workflows\/golden-deli\.yml\n\s+with:\n\s+ref: \$\{\{ needs\.veja\.outputs\.ref \}\}\n\s+proge: \$\{\{ inputs\.proge \}\}/m.test(g));
     check('golden-deli.yml: združitev čaka vse dele, brez if (padel del = ni commita), pravica pisanja samo tu', /^  zdruzi:\n    name: .*\n    needs: \[razdeli, del\]/m.test(w) && !/^\s+(- )?if:/m.test(w)
       && (w.match(/contents: write/g) || []).length === 1 && w.indexOf('contents: write') > w.indexOf('\n  zdruzi:') && /fail-fast: false/.test(w));
+    const preveri = g.match(/^ {10}if \[ -n "\$ODMRZNI\$RAZLOG" \]; then\n[\s\S]*?^ {10}fi$/m)[0], sme = (ODMRZNI, RAZLOG) => spawnSync('bash', ['-e', '-c', preveri], { env: { ...process.env, ODMRZNI, RAZLOG } }).status === 0;
+    const D1 = 'uporabnik 22. 12. 2026: »Vpis prek golden.yml« $(exit 1) "';
+    check('golden.yml: odmrzni in razlog samo skupaj: en id (ne vse), razlog z datumom v eni vrstici', sme('', '') && sme('zurich', D1)
+      && ![['zurich', ''], ['', D1], ['vse', D1], ['zurich,rio', D1], ['Zurich', D1], ['$(id)', D1], ['--dovoli', D1], ['zurich', 'brez datuma'], ['zurich', D1 + '\nx'], ['zurich', D1 + 'x'.repeat(300)]].some(x => sme(...x)));
+    check('  oba vhoda gresta do --dovoli in združitve prek env; vpis v poslu brez pravice pisanja', /\n\s+odmrzni: \$\{\{ inputs\.odmrzni \}\}\n\s+razlog: \$\{\{ inputs\.razlog \}\}/.test(g)
+      && w.includes('\n          [ -n "$ODMRZNI" ] || exit 0\n          rm -rf golden-orodje ') && w.includes('\n          node tests/testne-proge.test.js --dovoli "$ODMRZNI" "$RAZLOG"\n') && w.indexOf('--dovoli "') < w.indexOf('\n  del:') && w.includes('zdruzi "$NACRT" golden-izhod "$ODMRZNI" "$RAZLOG"'));
     check('  commit samo za tests/golden, sporočilo kot prej', /git add -A tests\/golden\n/.test(w) && /git commit -q -m 'golden: osvežitev \(Actions\)'/.test(w));
   }
 } finally {

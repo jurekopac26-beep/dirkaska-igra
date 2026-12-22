@@ -2,9 +2,10 @@
 // enakim časom, vsak del osveži samo svoje proge, združitev vzame iz vsakega dela samo njegove vnose in ustavi, če kaj manjka.
 //   node tools/golden-deli.js razdeli [<proge>]        načrt (JSON v eni vrstici) za id-je z vejico; prazno = vse prave proge v tej mapi
 //   node tools/golden-deli.js pripravi <proge> <perf>  pred osvežitvijo dela: izbriše njegove vnose, da se vrednost, ki ni bila izmerjena, pozna
-//   node tools/golden-deli.js zdruzi <načrt> <mapa>    <mapa>/del-<n>/ = tests/golden po delu n; preveri in zapiše v tests/golden
+//   node tools/golden-deli.js zdruzi <načrt> <mapa> [<id> <razlog>]   <mapa>/del-<n>/ = tests/golden po delu n; preveri in zapiše v tests/golden
+//     <id> <razlog>: odmrznjena proga; <mapa>/odmrzni/testne-proge.json (zapisal jo je tests/testne-proge.test.js --dovoli) sme spremeniti samo njo
 //     izhod: 0 v redu, 1 združitev ali seznam ni v redu (nič zapisano), 2 argumenti
-// Vse teče v mapi veje (process.cwd()), orodje samo je lahko z main. testne-proge.json in trki.json se nikoli ne spremenita.
+// Vse teče v mapi veje (process.cwd()), orodje samo je lahko z main. trki.json se nikoli ne spremeni, testne-proge.json samo ob odmrznitvi.
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -46,8 +47,22 @@ function pripravi(dir, proge, perf) {
   fs.writeFileSync(f, zapis(p));
 }
 
+// napake v seznamu zamrznjenih prog po --dovoli <id>: spremeni se lahko samo, kar je te proge, in doda eno dovoljenje s tem razlogom
+function odmrznitev(prej, potem, id, razlog) {
+  if (!prej || !potem) return ['odmrznitev: testne-proge.json manjka'];
+  const n = [], od = (f) => f.replace(/\.[^./]+$/, '').toLowerCase().split(/[/\-_.]/), brez = (l) => (l || []).filter(x => x !== id);   // (od: kot tests/testne-proge.test.js)
+  const druge = new Set([...brez(prej.proge), ...brez(potem.proge)]), a = prej.datoteke || {}, b = potem.datoteke || {}, d = prej.dovoljenja || [], e = potem.dovoljenja || [];
+  if (!(prej.proge || []).includes(id) && !(potem.proge || []).includes(id)) n.push(`odmrznitev: ${id} ni zamrznjena proga`);
+  if (!enako(brez(prej.proge), brez(potem.proge))) n.push('odmrznitev: spremenjen seznam drugih zamrznjenih prog');
+  for (const f of new Set([...Object.keys(a), ...Object.keys(b)])) if (a[f] !== b[f] && (!od(f).includes(id) || od(f).some(x => druge.has(x)))) n.push(`odmrznitev: spremenjena datoteka druge proge: ${f}`);
+  const z = e[e.length - 1] || {};
+  if (e.length !== d.length + 1 || !enako(e.slice(0, -1), d) || z.proga !== id || z.razlog !== razlog.trim()) n.push('odmrznitev: dovoljenje ni eno samo, s to progo in tem razlogom');
+  for (const k of new Set([...Object.keys(prej), ...Object.keys(potem)])) if (!['proge', 'datoteke', 'dovoljenja'].includes(k) && !enako(prej[k], potem[k])) n.push(`odmrznitev: spremenjeno polje ${k}`);
+  return n;
+}
+
 // { napake, opozorila, spremenjene }: ob napakah ne zapiše ničesar
-function zdruzi(dir, nacrt, mapa) {
+function zdruzi(dir, nacrt, mapa, odmrzni = '', razlog = '') {
   const napake = [], opozorila = [], nekdanje = new Set(nacrt.nekdanje), osnova = {}, nove = {};
   for (const id of naDisku(dir)) osnova[id] = beri(datoteka(dir, id));
   const perf0 = beri(path.join(dir, 'perf.json')) || {}, perf = Object.assign({}, perf0), lastnik = {}, oblika = {};
@@ -85,19 +100,23 @@ function zdruzi(dir, nacrt, mapa) {
     for (const k of Object.keys(perf)) if (!lastnik[k] && !k.startsWith('izjema-')) { opozorila.push(`perf ${k}: ni več v igri, odstranjen`); delete perf[k]; }
     for (const id of Object.keys(osnova)) if (!nacrt.deli.some(d => seznam(d.proge).includes(id)) && !nekdanje.has(id)) napake.push(`${id}: proge ni v nobenem delu`);
   }
+  const testne = path.join(dir, 'testne-proge.json'), noveTestne = path.join(mapa, 'odmrzni', 'testne-proge.json');
+  if (odmrzni) napake.push(...odmrznitev(beri(testne), beri(noveTestne), odmrzni, razlog));
+  else if (fs.existsSync(noveTestne)) napake.push('odmrznitev brez zahteve: testne-proge.json');
   const spremenjene = Object.keys(nove).filter(id => !enako(osnova[id], nove[id])).sort();
   if (napake.length) return { napake, opozorila, spremenjene: [] };
   fs.mkdirSync(path.join(dir, 'proge'), { recursive: true });
   for (const id of spremenjene) fs.writeFileSync(datoteka(dir, id), zapis(nove[id]));
   if (nacrt.vse) for (const id of nekdanje) { opozorila.push(`${id}: ni več v igri, reference odstranjene`); fs.rmSync(datoteka(dir, id), { force: true }); }
   if (!enako(perf0, perf)) fs.writeFileSync(path.join(dir, 'perf.json'), zapis(perf));
+  if (odmrzni) fs.copyFileSync(noveTestne, testne);
   return { napake, opozorila, spremenjene };
 }
 
 module.exports = { DELOV, razdeli, pripravi, zdruzi };
 
 if (require.main === module) {
-  const [ukaz, a, b] = process.argv.slice(2), dir = path.join(process.cwd(), 'tests', 'golden');
+  const [ukaz, a, b, odmrzni, razlog] = process.argv.slice(2), dir = path.join(process.cwd(), 'tests', 'golden');
   const konec = (izhod, t) => { console.error(t); process.exit(izhod); };
   if (ukaz === 'razdeli') {
     if (VRSTE.some(v => fs.existsSync(path.join(dir, v + '.json')))) konec(1, 'Veja ima še stare tests/golden/{sim,races,world}.json: najprej spoji main in poženi node tools/golden-pretvori.js.');
@@ -105,9 +124,9 @@ if (require.main === module) {
     try { console.log(JSON.stringify(razdeli(lib('sim.js').trackIds(lib('core.js').loadCore()), seznam(a || ''), naDisku(dir)))); } catch (e) { konec(1, e.message); }
   } else if (ukaz === 'pripravi' && a != null && b) pripravi(dir, seznam(a), seznam(b));
   else if (ukaz === 'zdruzi' && a && b) {
-    const r = zdruzi(dir, JSON.parse(a), b);
+    const r = zdruzi(dir, JSON.parse(a), b, odmrzni, razlog);
     for (const o of r.opozorila) console.log('Opozorilo: ' + o);
     if (r.napake.length) konec(1, 'Združitev ustavljena, nič zapisano:\n' + r.napake.map(n => '  ' + n).join('\n'));
-    console.log(`Združeni deli: ${JSON.parse(a).deli.length}; proge s spremembo v sim, races ali world: ${r.spremenjene.join(', ') || 'nobena'}`);
-  } else konec(2, 'uporaba: node tools/golden-deli.js razdeli [<proge>] | pripravi <proge> <perf> | zdruzi <načrt> <mapa>');
+    console.log(`Združeni deli: ${JSON.parse(a).deli.length}; proge s spremembo v sim, races ali world: ${r.spremenjene.join(', ') || 'nobena'}${odmrzni ? `; odmrznjena: ${odmrzni}` : ''}`);
+  } else konec(2, 'uporaba: node tools/golden-deli.js razdeli [<proge>] | pripravi <proge> <perf> | zdruzi <načrt> <mapa> [<id> <razlog>]');
 }

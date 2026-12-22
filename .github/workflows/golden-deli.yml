@@ -15,6 +15,16 @@ on:
         type: string
         required: false
         default: ''
+      odmrzni:
+        description: 'Zamrznjena proga za vpis v testne-proge.json (prazno = brez vpisa)'
+        type: string
+        required: false
+        default: ''
+      razlog:
+        description: 'Odločitev uporabnika za odmrznitev, z datumom'
+        type: string
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -49,6 +59,23 @@ jobs:
           echo "nacrt=$nacrt" >> "$GITHUB_OUTPUT"
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           printf '%s' "$nacrt" | jq -r '.deli[] | "- Del \(.st)/\(.od), ocena \(.min) min: \(.proge)"' | tee -a "$GITHUB_STEP_SUMMARY"
+      # (tu in ne v združitvi: skripta je z veje, ta posel pa nima pravice pisanja; združitev preveri, da je spremenjena samo ta proga)
+      - name: Odmrznitev proge
+        env:
+          ODMRZNI: ${{ inputs.odmrzni }}
+          RAZLOG: ${{ inputs.razlog }}
+        run: |
+          [ -n "$ODMRZNI" ] || exit 0
+          rm -rf golden-orodje   # (njene tools/<proga>/ bi šle v seznam; ta posel je ne rabi več)
+          node tests/testne-proge.test.js --dovoli "$ODMRZNI" "$RAZLOG"
+          mkdir -p golden-izhod/odmrzni && cp tests/golden/testne-proge.json golden-izhod/odmrzni/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: golden-del-odmrzni
+          path: golden-izhod
+          if-no-files-found: ignore   # (brez odmrznitve)
+          retention-days: 3
+          overwrite: true
 
   del:
     name: Del ${{ matrix.del.st }}/${{ matrix.del.od }}
@@ -129,7 +156,9 @@ jobs:
         shell: bash   # (pipefail: izhod orodja, ne tee)
         env:
           NACRT: ${{ needs.razdeli.outputs.nacrt }}
-        run: node golden-orodje/tools/golden-deli.js zdruzi "$NACRT" golden-izhod 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+          ODMRZNI: ${{ inputs.odmrzni }}
+          RAZLOG: ${{ inputs.razlog }}
+        run: node golden-orodje/tools/golden-deli.js zdruzi "$NACRT" golden-izhod "$ODMRZNI" "$RAZLOG" 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Commit in push
         env:
           REF: ${{ inputs.ref }}
