@@ -294,9 +294,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.cyl(at(-0.012, 0, 0), at(0.04, 0, 0), 0.04, RIM, { n: 5, capB: null });
           K.bar(at(0.04, 0, 0), at(0.19, 0, 0), 0.022, FR, { n: 3 });
           K.bar(at(0, R, -0.016), at(0, R, 0.016), rr + 0.003, K.rgb(0xe8c020), { n: 3 });
-          // the pedals (clutch, brake, the tall throttle: a face each); the sequential lever in its gaiter and the hand brake on the tunnel
-          for (const [z, w, y0, y1] of [[-0.53, 0.035, 0.45, 0.57], [-0.38, 0.04, 0.45, 0.57], [-0.235, 0.024, 0.43, 0.6]]) {
-            Q([[0.845, y0, z - w], [0.845, y0, z + w], [0.885, y1, z + w], [0.885, y1, z - w]], AL, -1, 0.3, 0);   // (a face to the crew: the footwell is closed ahead)
+          // the pedals (clutch, brake, the tall throttle: a face each, hinged at the floor, narrower there); the sequential lever in its gaiter and the hand brake on the tunnel
+          for (const [z, w, y1] of [[-0.53, 0.035, 0.57], [-0.38, 0.04, 0.57], [-0.235, 0.024, 0.6]]) {
+            Q([[0.83, 0.398, z - w * 0.6], [0.83, 0.398, z + w * 0.6], [0.885, y1, z + w], [0.885, y1, z - w]], AL, -1, 0.3, 0);   // (a face to the crew: the footwell is closed ahead)
           }
           K.bar([0.52, 0.53, -0.03], [0.52, 0.615, -0.03], 0.05, RIM, { n: 4, r2: 0.018 });
           K.bar([0.52, 0.6, -0.03], [0.465, 0.9, -0.045], 0.011, CH, { n: 3 });
@@ -452,7 +452,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           // the dry sump's oil tank on the deck's right (its line to the pump at the block's front), the coolant's tank in the tail
           K.cyl([-0.64, 0.7, 0.41], [-0.64, 0.92, 0.41], 0.07, [0.62, 0.63, 0.66], io({ n: 6, capA: null }));
           tube([-0.58, 0.74, 0.41], [-0.47, 0.5, 0.14], 0.012, HS, 3);
-          ib(-1.9, 0.82, 0.36, 0.12, 0.13, 0.1, TK, null, true);
+          ib(-2.045, 0.82, 0.26, 0.12, 0.13, 0.1, TK, null, true);   // (on the radiator's face, beside its fan)
           // the radiator across the tail ahead of the cooling outlet: its core's fins and its fan on the engine's side; the upper hose from
           // the block's rear over the gearbox, the lower one beside it
           ib(-2.13, 0.72, 0, 0.05, 0.25, 0.62, [0.42, 0.44, 0.47], [0.2, 0.2, 0.22], true);
@@ -473,7 +473,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             K.cyl([-0.56, 0.52, -0.22], [-0.56, 0.42, -0.22], 0.04, [0.86, 0.86, 0.84], io({ n: 6, capA: null }));   // the oil filter under the block's front
             tube([-0.95, 0.6, -0.21], [-0.95, 0.76, -0.33], 0.006, ST, 3); ib(-0.95, 0.755, -0.335, 0.03, 0.012, 0.03, [0.9, 0.78, 0.1], null, true);   // the dipstick, its handle
             K.cyl([-0.64, 0.92, 0.41], [-0.64, 0.94, 0.41], 0.035, HS, io({ n: 6, capA: null })); tube([-0.7, 0.86, 0.41], [-1.0, 0.6, 0.2], 0.012, HS, 3);   // the oil tank's cap, its return line
-            K.cyl([-1.9, 0.95, 0.36], [-1.9, 0.97, 0.36], 0.03, HS, io({ n: 5, capA: null })); tube([-1.96, 0.9, 0.36], [-2.11, 0.955, 0.26], 0.008, HS, 3);   // the coolant tank's cap, its hose to the radiator
+            K.cyl([-2.045, 0.95, 0.26], [-2.045, 0.97, 0.26], 0.03, HS, io({ n: 5, capA: null })); tube([-2.045, 0.93, 0.21], [-2.11, 0.955, 0.12], 0.008, HS, 3);   // the coolant tank's cap, its hose to the radiator
             K.discX(-2.097, 0.845, 0, 0.035, 6, ST, 1, IN); K.cyl([-2.13, 0.97, -0.24], [-2.13, 0.985, -0.24], 0.025, HS, io({ n: 4, capA: null }));   // the fan's hub, the radiator's cap
             ib(-0.5, 0.93, 0, 0.05, 0.03, 0.06, HS, null, true);                                             // the throttle's sensor
             tube([-0.08, 0.72, -0.2], [-0.5, 0.815, -0.22], 0.008, HS, 3);                                    // the loom from the bulkhead to the coils
