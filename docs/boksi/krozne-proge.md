@@ -19,3 +19,4 @@ Odločitve uporabnika (13. in 14. 11. 2026): bokse imajo samo dirkališča v kro
 | Hakone, Japonska | ne: krog po javnih gorskih cestah | ne (gorska, odprta cesta) |
 
 - **Izjema Sosnová:** boksarska steza, boksarski zid in pomik depoja za 5,6 m niso v OSM: brez vira (izjema, odločitev Mateja 27. 11.); drugi deli proge ostanejo po OSM.
+- **Slike prej/potem** (levo `main`, desno veja): Kildare `kildare-boksi-prej-potem.webp` (zgoraj cilj, spodaj 1070 m), Sosnová `sosnova-boksi-prej-potem.png`.
