@@ -1515,7 +1515,7 @@
     const zs = Math.min(3, r.zvezdice | 0), stars = [0, 1, 2].map(i => '<i' + (i < zs ? ' class="on"' : '') + '>★</i>').join('');
     const chip = lk ? '<em class="chip lk">' + I.lock('currentColor') + 'LOCKED</em>' : '<em class="chip gold">' + (r.best ? 'BEST P' + r.best : 'OPEN') + '</em>';
     return '<div class="k-cls"><button class="k-ccard ' + r.stanje + '" data-act="kcup:' + esc(r.id) + '"' + (lk ? ' aria-disabled="true"' : '') + '><span class="kcc-bg" aria-hidden="true">' + bg + '</span>' +
-      '<span class="kcc-big" aria-hidden="true">' + esc(cls.toUpperCase()) + '</span><span class="kcc-cars" aria-hidden="true">' + cars + '</span><span class="kcc-avt">izberi 4 avte</span>' +
+      '<span class="kcc-big" aria-hidden="true">' + esc(cls.toUpperCase()) + '</span><span class="kcc-cars" aria-hidden="true">' + cars + '</span><span class="kcc-avt">' + Lang.tr('izberi 4 avte') + '</span>' +
       '<span class="kcc-tx"><span class="kcc-fl">' + flags + '<small>' + (r.km ? num(Math.round(r.km)) + ' km · ' : '') + r.tracks.length + ' races</small></span><b>' + esc(cls) + '</b>' +
       '<small>Class cup · Stage ' + (r.stopnja | 0) + ' · <span class="kcc-st">' + stars + '</span></small></span>' + chip + '</button>' +
       '<div class="kg-row">' + (lk ? '<span class="kg lk">Buy a car of this class</span>' : goals) + '</div></div>';
@@ -1527,7 +1527,7 @@
     h += '<div class="kp-prog"><b>STAGE ' + v.stopnja + ' OF ' + v.stopenj + ' · ' + esc(kStName(v, v.stopnja).toUpperCase()) + '</b><span class="bar"><b style="width:' + kPct(p.done, p.need) + '%"></b></span><small>' + esc(kNext(v)) + '</small></div>';
     h += '<div class="kp-tabs" role="tablist">' + v.stopnje.map(s => '<button role="tab" aria-selected="' + (s.n === n) + '" class="' + (s.odprta ? '' : 'lk') + '" data-act="kstage:' + s.n + '">' + (s.odprta ? '<i>' + s.n + '</i>' : I.lock('currentColor')) + '<span>' + esc(s.en.name) + '</span></button>').join('') + '</div>';
     h += '<div class="kp-list">' + (st.odprta ? '' : '<p class="kp-note">Finish ' + (p.need || 3) + ' cups of ' + esc(kStName(v, n - 1)) + ' in the top three to open this stage.</p>') + st.pokali.map(kCupRow).join('') + '</div>';
-    h += '<h3>Class cups</h3><p class="kp-note">One cup for each class of car, in a car of that class.</p><div class="kp-leg"><span>Tvoji avti:</span><span>Time trial <b>1 avto</b></span><span>Single race <b>izberi 2 avta</b></span><span>Cup <b>izberi 4 avte</b></span></div><div class="kp-list">' + v.razredi.slice().sort((a, b) => (a.stopnja | 0) - (b.stopnja | 0)).map(kClassRow).join('') + '</div>';
+    h += '<h3>Class cups</h3><p class="kp-note">One cup for each class of car, in a car of that class.</p><div class="kp-leg"><span>' + (Lang.cur === 'en' ? 'Your cars:' : 'Tvoji avti:') + '</span><span>Time trial <b>' + Lang.tr('1 avto') + '</b></span><span>Single race <b>' + Lang.tr('izberi 2 avta') + '</b></span><span>Cup <b>' + Lang.tr('izberi 4 avte') + '</b></span></div><div class="kp-list">' + v.razredi.slice().sort((a, b) => (a.stopnja | 0) - (b.stopnja | 0)).map(kClassRow).join('') + '</div>';
     h += '<div class="row"><button class="go" data-act="close-sheet">Done</button></div></div></div>';
     return h;
   }

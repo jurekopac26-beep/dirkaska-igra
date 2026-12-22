@@ -30,6 +30,29 @@ try {
   await page.click('.kv-x[data-act="close-sheet"]');
   const r2 = await open();
   T.check('the same cars when the sheet opens again', JSON.stringify(r2) === JSON.stringify(r), r2.map(c => c.img[0]).join(' '));
+  // the player's own picked cars of a cup (22. 12.): kept over a reload, and the next race's car after a race driven (Naprej: the standings)
+  const race = (id) => page.waitForFunction((t) => { const g = window.__game; return g.race && g.race.champ && g.race.track.def.id === t; }, id, { timeout: 40000 });
+  const cup = await page.evaluate(() => __game.kariera().krog.dogodki.find(e => e.id === 'k-asia').tracks);
+  const car = () => page.evaluate(() => Core.MODELS[__game.S.car].id);
+  await page.evaluate(() => __game.karieraStart('k-asia', 1, ['kaze', 'pico'])); await race(cup[0]);
+  const c1 = await car();
+  await page.reload(); await ready();
+  await page.evaluate(() => __game.karieraStart('k-asia'));   // (NADALJUJ: no picker)
+  await race(cup[0]);
+  const kept = await page.evaluate(() => JSON.parse(localStorage.getItem('tdgp-champ')).cars || null);
+  T.check('a cup going on after a reload: the picked cars kept', c1 === 'kaze' && JSON.stringify(kept) === '["kaze","pico"]' && await car() === 'kaze', JSON.stringify({ c1, kept, now: await car() }));
+  await page.evaluate(() => { const R = __game.race; R.player.finished = true; R.player.finishTime = R.time || 60; document.querySelector('[data-act="restart"]').click(); });
+  await page.waitForFunction(() => __game.screen === 'champ', null, { timeout: 15000 }).catch(() => {});
+  const st = await page.evaluate(() => ({ screen: __game.screen, n: (JSON.parse(localStorage.getItem('tdgp-champ')).rounds || []).length, my: document.getElementById('ch-mycar').textContent, pico: Core.MODELS.find(m => m.id === 'pico').name }));
+  T.check('after a race of the cup the standings show the next picked car', st.n === 1 && await car() === 'pico' && st.my === st.pico, JSON.stringify(st));
+  // the English game: the words of how many cars to pick, on Career path's class cups, in English
+  const en = await page.evaluate(async () => {
+    Lang.set('en'); window.MenuDolina = undefined;   // (the hub: the path without the valley, e.g. no WebGL)
+    const rt = document.getElementById('menu-host').shadowRoot, b = document.createElement('button');
+    b.dataset.act = 'kpot'; rt.getElementById('mn').appendChild(b); b.click(); await new Promise(q => setTimeout(q, 500));
+    return [...rt.querySelectorAll('.kp-leg, .kcc-avt')].map(e => e.textContent);
+  });
+  T.check('the class cups\' words of the cars in the English game', en.length > 1 && en.every(t => !/avt/i.test(t)), [...new Set(en)].join(' | '));
   T.check('no page errors', !errors.filter(e => !/^request failed: \S+\/assets\//.test(e)).length, errors.join(' | '));
 } finally { await browser.close(); await srv.close(); }
 T.done();
