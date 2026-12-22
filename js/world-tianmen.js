@@ -603,15 +603,30 @@
     /* ---- the streams down the ladder of hairpins (def.streams, OpenStreetMap): a ribbon of water ~1.6 m wide in a bed of wet grey stones (one can jump over a
        stream in OpenStreetMap: the width an assumption within that), each edge on its own ground, whiter where it falls; not on the road (the culverts and the
        two bridges). The mesh is named 'brook': the sounds by the road hear it (js/sfx-okolje.js) ---- */
-    let nBrook = 0;
+    let nBrook = 0, nSide = 0;
+    // the concrete heads of the culverts (def.obcestje.culv), just past the barrier: before the water, whose own circles keep things off the stream
+    out.marks.culv = [];
+    { const conc = [0.66, 0.65, 0.62], dark = [0.07, 0.07, 0.08];
+      for (const C of (def.obcestje || {}).culv || []) for (const e of [0, 1]) {
+        const ox = C[2 - e * 2], oz = C[3 - e * 2], L = Math.hypot(C[e * 2] - ox, C[e * 2 + 1] - oz) || 1, ux = (C[e * 2] - ox) / L, uz = (C[e * 2 + 1] - oz) / L; let x = C[e * 2], z = C[e * 2 + 1];
+        for (let k = 0; k < 12 && vrNear(x, z).dd < 1.2; k++) { x += ux * 0.25; z += uz * 0.25; }   // (an end the map has at the barrier itself: out past it)
+        if (vrNear(x, z).dd < 1 || excluded(x, z)) continue;
+        const ro = Math.atan2(uz, ux), y = tmGround(x, z), g = scen.get(x, z);
+        box(g, x, y - 0.7, z, 0.45, 1.75, 3.2, ro, conc); box(g, x + ux * 0.23, y - 0.25, z + uz * 0.23, 0.04, 0.8, 1.0, ro, dark);
+        exclPush(x, z, 2.5); out.marks.culv.push([x, z]); nSide++; }
+    }
     if (tex.water && (def.streams || []).length) {
       const pos = [], col = [], uv = [], idx = [], STEP = 3, CLEAR = [0.3, 0.36, 0.32], FOAM = [0.6, 0.65, 0.65];
       def.streams.forEach((q, si) => {
         const p = []; for (let k = 0; k + 3 < q.length; k += 2) { const n = Math.max(1, Math.ceil(Math.hypot(q[k + 2] - q[k], q[k + 3] - q[k + 1]) / STEP)); for (let i = k ? 1 : 0; i <= n; i++) p.push([lerp(q[k], q[k + 2], i / n), lerp(q[k + 1], q[k + 3], i / n)]); }
+        // (where it goes under the road or comes out: a point of its own at the culvert's mouth, not up to a step short of it)
+        const by = (a) => vrNear(a[0], a[1]).dd < 1.6;
+        for (let i = p.length - 1; i > 0; i--) { let a = p[i - 1], b = p[i]; const A = by(a); if (A === by(b)) continue; if (!A) [a, b] = [b, a];
+          for (let k = 0; k < 7; k++) { const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 1]; if (by(m)) a = m; else b = m; } p.splice(i, 0, [b[0], b[1], 1]); }
         const y = p.map(([x, z]) => tmGround(x, z)); let prev = -1, pb = null;
         for (let i = 0; i < p.length; i++) {
-          const a = p[Math.max(0, i - 1)], b = p[Math.min(p.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l, nz = (b[0] - a[0]) / l, w = Math.sin(i * 0.9 + si * 2) * 0.5, x = p[i][0] + nx * w, z = p[i][1] + nz * w;
-          if (vrNear(x, z).dd < 1.6 || (Math.abs((x - st.x0) * st.uz - (z - st.z0) * st.ux) < 5 && (x - st.x0) * st.ux + (z - st.z0) * st.uz > -4)) { prev = -1; pb = null; continue; }   // (nor under the steps)
+          const a = p[Math.max(0, i - 1)], b = p[Math.min(p.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l, nz = (b[0] - a[0]) / l, w = p[i][2] ? 0 : Math.sin(i * 0.9 + si * 2) * 0.5, x = p[i][0] + nx * w, z = p[i][1] + nz * w;
+          if ((!p[i][2] && by([x, z])) || (Math.abs((x - st.x0) * st.uz - (z - st.z0) * st.ux) < 5 && (x - st.x0) * st.ux + (z - st.z0) * st.uz > -4)) { prev = -1; pb = null; continue; }   // (nor under the steps)
           const u = Math.max(0, i - 2), v = Math.min(p.length - 1, i + 2), f = clamp((Math.abs(y[v] - y[u]) / (Math.hypot(p[v][0] - p[u][0], p[v][1] - p[u][1]) || 1) - 0.25) / 0.4, 0, 1);
           const at = (o, up) => { const ex = x + nx * o, ez = z + nz * o; return [ex, tmGround(ex, ez) + up, ez]; }, bed = [at(-2, 0.05), at(2, 0.05)], n0 = pos.length / 3;
           for (const o of [0.8, -0.8]) { const e = at(o, 0.12); pos.push(...e); col.push(...CLEAR.map((c, k) => lerp(c, FOAM[k], f))); uv.push(e[0] / 9, -e[2] / 9); }
@@ -646,6 +661,7 @@
         for (const o of [-1, 1]) for (const up of [0.55, 1.1]) ouRod(g, Q(i - 1, o, up), Q(i, o, up), 0.04, rail, 4);
         nStena += Math.hypot(x - S[i - 1][0], z - S[i - 1][1]);
       }
+      for (const [e, k] of [[0, 1], [S.length - 1, S.length - 2]]) scen.get(S[e][0], S[e][1]).quadO(Q(e, -1.1, -0.4), Q(e, 1.1, -0.4), Q(e, 1.1, 0), Q(e, -1.1, 0), con, Q(k, 0, -0.2));   // (the deck's two ends)
     }
 
     /* ---- the town in the valley (def.town: OpenStreetMap footprints, within the far mountains' ring): pale blocks of flats and houses, instanced ---- */
@@ -675,10 +691,9 @@
 
     /* ---- by the road (def.obcestje: OpenStreetMap's, 23. 11. 2026): the footway along the ridge (pale stone, a step where the ground falls), the
        viewpoint at its end (a paved terrace, a railing on the three far sides), the mast (a grey three-legged lattice, 15 m: OpenStreetMap gives
-       no height), the bus stop below the finish (a pole and a blank blue plate), the concrete heads of the culverts under the road; each
-       past the barrier, clear of the buildings, out of the forest ---- */
-    let nSide = 0;
-    { const S = def.obcestje || {}, RS = rng(5233), stone = [0.7, 0.68, 0.64], rail = [0.55, 0.57, 0.6], conc = [0.66, 0.65, 0.62], dark = [0.07, 0.07, 0.08], stl = [0.58, 0.6, 0.63];
+       no height), the bus stop below the finish (a pole and a blank blue plate), each past the barrier, clear of the buildings, out of
+       the forest (the culverts: with the streams, above) ---- */
+    { const S = def.obcestje || {}, RS = rng(5233), stone = [0.7, 0.68, 0.64], rail = [0.55, 0.57, 0.6], conc = [0.66, 0.65, 0.62], stl = [0.58, 0.6, 0.63];
       const clear = (x, z, m) => { const n = vrNear(x, z); return !(n.i >= 0 && n.dd < m) && !excluded(x, z); };
       const away = (x, z, m) => { for (let k = 0; k < 14; k++) { const n = vrNear(x, z); if (n.i < 0 || n.dd >= m) return excluded(x, z) ? null : [x, z, n.i];
         const i = n.i, sd = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i] >= 0 ? 1 : -1; x += T.nx[i] * sd * 0.5; z += T.nz[i] * sd * 0.5; } return null; };
@@ -707,10 +722,6 @@
       for (const [x0, z0] of S.stop || []) { const p = away(x0, z0, 1); if (!p) continue; const [x, z, i] = p, y = tmGround(x, z), g = scen.get(x, z), ro = Math.atan2(T.tz[i], T.tx[i]);
         ouRod(g, [x, y - 0.3, z], [x, y + 2.75, z], 0.04, rail, 5); box(g, x, y + 2.2, z, 0.6, 0.48, 0.04, ro, [0.12, 0.33, 0.66]);
         exclPush(x, z, 1.5); nSide++; }
-      for (const C of S.culv || []) for (const e of [0, 1]) { const x = C[e * 2], z = C[e * 2 + 1], ox = C[2 - e * 2], oz = C[3 - e * 2]; if (!clear(x, z, 1)) continue;
-        const L = Math.hypot(x - ox, z - oz) || 1, ux = (x - ox) / L, uz = (z - oz) / L, ro = Math.atan2(uz, ux), y = tmGround(x, z), g = scen.get(x, z);
-        box(g, x, y - 0.7, z, 0.45, 1.75, 3.2, ro, conc); box(g, x + ux * 0.23, y - 0.25, z + uz * 0.23, 0.04, 0.8, 1.0, ro, dark);
-        exclPush(x, z, 2.5); nSide++; }
     }
 
     if (World.ext && World.ext.tianmenDan) World.ext.tianmenDan({ scen, CR, excl, crSoft, N, sStart, sFin, onBr, padS, padF }, { gy: tmGround, near: vrNear, slope: tmSlope, exclPush, onSide });   // the race day: js/world-tianmen-dan.js
