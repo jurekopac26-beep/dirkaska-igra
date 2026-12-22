@@ -79,6 +79,9 @@ function cisternaTrack(id) {
     `narrow on ${Math.round(narrow / cnt * 100)} %, widest ${wOut.toFixed(2)} m outside the tight bends, ${wMax.toFixed(2)} m in them, brink ${brinkMax.toFixed(2)} m past the edge, rock ${rockMax.toFixed(2)} m at most`);
   // 5. the tanker on the autopilot
   const dry = tankerRun(C, T, def, 0);
+  // the trailer's mass on this road (def.trailerMass: part full where the full tank stalls in the rain, core roadModel), the model's own untouched
+  const tm = def.trailerMass || M.trailer.mass;
+  check('the trailer: the road\'s own mass (def.trailerMass, never over the full one) or the full one, the model itself not changed', tm <= M.trailer.mass && dry.P.tl.m.mass === tm && (dry.P.m === M) === !def.trailerMass && M.trailer.mass === 30000, `${tm} kg of ${M.trailer.mass} kg`);
   check('the tanker on the autopilot: at the finish, never over the edge, no rescue, the trailer never folded to its stop (under 80 degrees), no faster than def.aiVmax (1.5 m/s over it at most)',
     dry.time != null && dry.falls === 0 && dry.resc === 0 && dry.tl < 80 && dry.vmax <= (def.aiVmax || 99) + 1.5 && def.wideLine === true,
     `${dry.time ? dry.time.toFixed(1) : '-'} s, falls ${dry.falls}, rescues ${dry.resc}, trailer up to ${dry.tl.toFixed(0)} deg, top ${(dry.vmax * 3.6).toFixed(0)} km/h`);
