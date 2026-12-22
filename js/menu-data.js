@@ -764,8 +764,8 @@ window.MENU = {
    "start": "Tapini",
    "finish": "Owen Stanley Range",
    "alt": [
-    636,
-    590
+    637,
+    537
    ]
   },
   "tatev": {
