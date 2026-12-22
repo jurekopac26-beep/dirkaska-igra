@@ -104,9 +104,9 @@ let nProg = 0;   // (--kratek: how many tracks)
 const NODE_SECS = { 'races.test.js': 1381, 'golden.test.js': 843, 'deli.test.js': 700, 'police.test.js': 224, 'browser/fleet.test.mjs': 1500, 'browser/cars-ui.test.mjs': 186 };
 let perfProg = 0;   // (the quick round's phone budget: how many tracks perf measures, below)
 // (the tests over every car, only on the changed ones (AVTI, tests/lib/avti.js): [s besides the cars, s a car] on GitHub)
-const AVTO_SECS = { 'deli.test.js': [20, 20], 'fleet.test.js': [60, 10], 'browser/garage.test.mjs': [500, 10] };
-let nAvtov = 0;
-const DEF_SECS = 60, secs = (f) => (nAvtov && AVTO_SECS[f] ? AVTO_SECS[f][0] + nAvtov * AVTO_SECS[f][1]
+const AVTO_SECS = { 'deli.test.js': [20, 20], 'fleet.test.js': [60, 10], 'browser/garage.test.mjs': [70, 10] };
+let nAvtov = 0, vGarazi = false;   // (vGarazi: a changed car is used in the garage's own sections: they run too, its whole time)
+const DEF_SECS = 60, secs = (f) => (nAvtov && AVTO_SECS[f] && !(vGarazi && f === 'browser/garage.test.mjs') ? AVTO_SECS[f][0] + nAvtov * AVTO_SECS[f][1]
   : f === 'browser/perf.test.mjs' && perfProg ? Math.round(PROGA_SECS[f][0] + perfProg * PROGA_SECS[f][1])
   : nProg && PROGA_SECS[f] ? Math.round(PROGA_SECS[f][0] + nProg * PROGA_SECS[f][1]) : SECS[f] || NODE_SECS[f] || DEF_SECS);
 // one share (k of n) of a list: the longest test first, each to the share with the least time so far (ties: the lower share), each share
@@ -394,7 +394,7 @@ if (opt.related) {
   const AVTI = require('./lib/avti.js'), poAvtih = list.filter(t => AVTO_SECS[t]);
   if (poAvtih.length) {
     const ids = AVTI.avti().length ? AVTI.avti() : AVTI.avtiIz(files, KODA_MD);
-    if (ids.length) { process.env.AVTI = ids.join(','); nAvtov = ids.length; console.log(`${poAvtih.join(', ')}: only the car${ids.length === 1 ? '' : 's'} ${ids.join(', ')} (AVTI); every car at night`); }
+    if (ids.length) { process.env.AVTI = ids.join(','); nAvtov = ids.length; vGarazi = ids.some(id => AVTI.V_GARAZI.includes(id)); console.log(`${poAvtih.join(', ')}: only the car${ids.length === 1 ? '' : 's'} ${ids.join(', ')} (AVTI); every car at night`); }
   }
   // GitHub's quick round (--files, tests.yml »Hitri krog«, 15. 12. 2026, main c03aaf0 and bae430a red): the phone budget over every track takes
   // ~44 min there, its share has 45 (the quick round at most 30, CLAUDE.md), so a change of tests/golden/perf.json or of shared code was

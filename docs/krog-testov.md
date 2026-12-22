@@ -78,7 +78,8 @@ ne preskakuj in ne izklapljaj: sprememba samo izbere, kateri nabor teče pri kat
 - **Samo en avto** (22. 12. 2026, uporabnik: pull request enega avta ali ene proge preveri samo ta avto ali to progo): če so spremenjene samo lastne
   datoteke avtov (`js/cars/<id>.js`) in dokumenti, Hitri krog požene iste povezane teste, `deli`, `fleet` in `browser/garage` pa samo s temi avti
   (`AVTI=<id,id>`, `tests/lib/avti.js`; nastavi ga `tests/run.js --related`, tudi lokalno; neznan avto je napaka). `fleet` preveri še vozila, v katerih
-  polju avto dirka. Vse avte preveri noč. Promet, cisterna, dodatki `<id>-x.js` in skupna koda (tudi `js/garage3d.js`): vsi avti. Ena proga: kratek
+  polju avto dirka; `garage` ob tem izpusti splošne razdelke garaže (kamera, meniji, predali, barvanje, zasloni igre), razen če spremenjeni avto
+  nastopa v njih (`V_GARAZI`): 26 preverb v 47 s namesto 112 v ~10 min. Vse avte in razdelke preveri noč. Promet, cisterna, dodatki `<id>-x.js` in skupna koda (tudi `js/garage3d.js`): vsi avti. Ena proga: kratek
   krog (zgoraj).
 - **Čas kratkega kroga** (meritve 9. 11. 2026 z eno progo, Bâlea, preračunano na stroj srednje hitrosti; `PROGA_SECS`, delež na progo
   iz `SECS` s 43 pravimi progami): z eno progo smoke 526 s (z vsemi progami 1684 s), memory 548 s (3661), perf 111 s (2034), gfx 71 s

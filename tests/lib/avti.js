@@ -31,4 +31,6 @@ function avtiIz(files, kodaMd = []) {
   }
   return ids;
 }
-module.exports = { avti, samoAvti, avtiIz };
+// (cars with a file of their own that the garage's own sections use by name: tests/browser/garage.test.mjs, sections 3-9)
+const V_GARAZI = ['kozorog', 'titan', 'merjasec'];
+module.exports = { avti, samoAvti, avtiIz, V_GARAZI };
