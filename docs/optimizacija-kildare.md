@@ -14,3 +14,7 @@ Lastnik: partyslo (O-3-16)
 **Prekrivanje:** zbirka #1323 (croatiadata) spreminja nekaj vrstic `js/tracks/kildare.js` (realizem); teh vrstic ne spreminjaj, samo risanje in spajanje.
 
 **Konec:** `npm run test:related`, `node tools/stamp.js --check`, `npm run golden:update` na koncu; commit lokalno, push največ enkrat na uro.
+
+**jsMs (pregled #1433, #1627):** `LK.vStep` (`js/world-rbring.js`, zanka obcestja) in `farSeg` (`js/world-sosnova.js`, `soPower` iz `LK.extra`) tečeta samo ob gradnji sveta, ne na sličico. Lokalno (`PERF_ONLY=kildare`, isti stroj, izmenično): `main` 1,05–1,29 ms, veja 1,08–1,19 ms (en osamelec 2,05). Razlika 0,48 → 1,2 v `perf.json` je od stroja (0,48 iz CI, 1,2 lokalno); jsMs se samo izpiše. Kode ni treba premikati; `perf.json` naj zapiše `golden.yml`.
+
+**Meritev 18. 12.** (`PERF_ONLY=kildare`, po spoju svežega `main`): `main` 230 klicev (največ 265), 634 tisoč oglišč (največ 743). Veja s `ck: 2`: 230 (265), 575 tisoč (679), −9 % oglišč, klici enaki. Poskus `ck: 1`: 240 (288), 516 tisoč (640): manj oglišč, a več klicev, zato `ck: 2` (prostor za bokse #1081). `perf.json` in `world.json` naj zapiše `golden.yml`.
