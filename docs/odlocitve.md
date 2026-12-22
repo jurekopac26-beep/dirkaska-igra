@@ -473,3 +473,8 @@ Zgodovina; novejša odločitev je pred starejšo (npr. O-1-28, O-2-2 za število
 - **O-13-4** Začeti progi Stavrovouni, Ciper (#1661) in El Castaño, Venezuela (#1701) se dokončata. Delo prevzame croatiadata (postavki 49 in 50 v `docs/zaloga-croatiadata.md`).
 - **O-13-5** »Vse do 1.0 izida«: vse nezamrznjene proge dosežejo oceno 1 (merilo `docs/dodelava-prog.md`) do izida 1.0 (1. 2. 2027), ne samo do 23. 12.
 - **O-13-6** »Trki in gneča; 30; avti, promet, avti v garaži to naj bo prioritetno delo«. Vrstni red: 1. rdeč `main`; 2. trki in gneča, 30 ur (#1391, #1595, #1596, #608, #1319, #1192); 3. »vsi avti naj se posodobijo«: vseh 46 avtov na `main` na raven kolibrija (#1077 je del tega), novih avtov ni; 4. izboljšave avtov; 5. promet (#1402) in regije; 6. garaža (#1508, #1514–#1516, #1520, #1556, #1583; pri #1699 najprej odločitev). #1583 je »Zbirka: garaža«: začeti avti iz nje se po O-13-1 odstranijo (zaloga croatiadata, postavke 36–38), garaža in izboljšava kolibri ostaneta. Velja tudi po 15. 12. (nadomešča O-28-3 za te teme). Organizira jure.kopac26 (tabla #382).
+
+## Odločitve 21. 12. 2026 (uporabnik, stran Odločitve)
+
+- **Vreme med dirko, proge** (`vreme_seznam_spor_2112`): »B · naj ostane tako kot je: samo 6 prog«: ploha med dirko (#949) samo na progah Hakone, Nordschleife, Livorno, Caracoles, Tatev in Pikes Peak (odločitev 16. 12., tabla #382). Nadomešča »ok« istega dne na seznam iz `docs/vreme-med-dirko.md`, razdelek 8 (`vreme_seznam_2112`). #1769 (cel dan vremena po urniku) ostane zaprt, veja `vreme/nad-10km` ostane.
+- **»Zaščite« pri #949** (`vreme_zascite_2112`): squash-merge s čistim sporočilom kljub rdečemu poslu »Zaščite« (podpisi v petih starih commitih). Velja samo za ta PR in ta posel.
