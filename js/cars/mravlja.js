@@ -1,6 +1,10 @@
 /* Vehicle 'mravlja' — MRAVLJA: a racing kart, two-stroke behind the seat. Signature features: 1) the driver in full view in a moulded
    seat, 2) side pods between the wheels, 3) a front fairing and a nose bumper, 4) a rear bumper bar across the wheels, 5) the two-stroke
-   engine beside the seat with its exhaust. L 1.85 W 1.35 H 1.00, wheelbase 1.05, overhangs F 0.40 R 0.40 (m). */
+   engine beside the seat with its exhaust. L 1.85 W 1.35 H 1.00, wheelbase 1.05, overhangs F 0.40 R 0.40 (m).
+   The cockpit (a kart's is all in view: the outer shell): the moulded seat tub on its stays, the round wheel with its three flat spokes and
+   the lap timer on it (the kart's only instrument: a display with the revs' bar, no dials), the column on its support with the tie rods,
+   the brake (left) and the throttle (right) pedals as tube loops with their heel stops, rod and cable, the aluminium floor tray with its
+   grip strips, the tank between the legs with its cap and fuel line. No gear lever: one gear, the chain straight to the axle. */
 var VEHICLE_DEFS = VEHICLE_DEFS || [];
 (function () {
   'use strict';
@@ -45,10 +49,10 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         crush: { x0: 0, x1: 0, z: 0 } },                                                // (no roof to crush: the driver stays as he is)
       wheels: { style: 'kart', w: 0.13, wR: 0.2, rimK: 0.5, rim: [0.8, 0.68, 0.3], gap: 0.03, arch: false },
       regions: 'none',
-      hi: true,                                                                         // (Visoki: the engine's and the underbody's small details, in the inner block; the shell as Normalni's)
-      budget: { inner: 1150 }, budgetHi: { inner: 1600 },                               // (the engine and the underbody in detail, both in the inner block: 1056, Visoki 1508; with the garage's parts 1104, 1556)
+      hi: true,                                                                         // (Visoki: the cockpit's, the engine's and the underbody's small details; the cockpit's in if (K.hi) at the end, the player's and the showroom's kart only)
+      budget: { outer: 1750, inner: 1150 }, budgetHi: { inner: 1600 },                  // (a kart has no cabin to hide: its cockpit is the outer shell's (1750); the engine and the underbody in detail, both in the inner block: within a cabin's 1400, Visoki 1750)
       build(K) {
-        const P = K.paint, S = K.strp, B = K.black, FR = [0.6, 0.62, 0.66], DK = [0.14, 0.14, 0.15], AL = [0.7, 0.71, 0.74], SEAT = [0.11, 0.11, 0.11];
+        const P = K.paint, S = K.strp, B = K.black, FR = [0.6, 0.62, 0.66], DK = [0.14, 0.14, 0.15], AL = [0.7, 0.71, 0.74], SEAT = [0.11, 0.11, 0.11], HOSE2 = [0.8, 0.8, 0.76];
         const Y = 0.056, R = 0.016;                                                       // the frame tubes' centre height and radius
         const bar = (a, b, r, col, n) => K.bar(a, b, r || R, col || FR, { n: n || 3 });
         // ---- the frame (chrome-moly tubes on the ground), the axles, the floor tray: 'body' ----
@@ -68,19 +72,63 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.cyl([-0.52, 0.14, -0.21], [-0.52, 0.14, -0.2], 0.085, [0.45, 0.46, 0.48], { n: 8 });   // its brake disc, the caliper over it
           K.box(-0.52, 0.2, -0.205, 0.07, 0.05, 0.05, 0, DK);
           K.cyl([-0.52, 0.14, 0.3], [-0.52, 0.14, 0.31], 0.07, [0.22, 0.22, 0.23], { n: 8 });  // the sprocket
-          K.face([[0.66, 0.05, 0.24], [0.66, 0.05, -0.24], [-0.12, 0.05, -0.24], [-0.12, 0.05, 0.24]], [0.2, 0.2, 0.21]);   // the floor tray
-          for (const s of [-1, 1]) K.box(0.585, 0.06, s * 0.09, 0.05, 0.1, 0.07, 0, AL);   // the pedals
-          K.box(0.36, 0.05, 0, 0.17, 0.11, 0.2, 0, [0.82, 0.83, 0.8]);                    // the fuel tank (between the legs)
+          K.face([[0.66, 0.05, 0.24], [0.66, 0.05, -0.24], [-0.12, 0.05, -0.24], [-0.12, 0.05, 0.24]], [0.36, 0.37, 0.4]);   // the floor tray (aluminium)
+          for (const s of [-1, 1]) { const z = s * 0.12;
+            K.rect(0.53, 0.0515, s * 0.13, 0.14, 0.14, [0.09, 0.09, 0.1], { dir: 'y' });   // its grip strip under the heel, the heel stop behind it
+            K.box(0.452, 0.05, z, 0.012, 0.03, 0.1, 0, AL, null, true);
+            // the pedal (left the brake, right the throttle): a tube loop on its pivot at the frame's front, the boot's toe in it
+            bar([0.578, 0.062, z - 0.052], [0.598, 0.2, z - 0.052], 0.008, AL); bar([0.578, 0.062, z + 0.052], [0.598, 0.2, z + 0.052], 0.008, AL);
+            bar([0.598, 0.2, z - 0.052], [0.598, 0.2, z + 0.052], 0.008, AL); bar([0.578, 0.062, z - 0.065], [0.578, 0.062, z + 0.065], 0.011);
+          }
+          bar([0.585, 0.13, -0.172], [-0.33, 0.085, -0.265], 0.004, AL);                  // the brake's rod back to its master cylinder (by the left rail)
+          K.box(-0.37, 0.065, -0.265, 0.08, 0.035, 0.035, 0, DK, null, true);
+          bar([0.595, 0.19, 0.172], [0.2, 0.1, 0.29], 0.004, DK); bar([0.2, 0.1, 0.29], [0.06, 0.2, 0.33], 0.004, DK); bar([0.06, 0.2, 0.33], [-0.08, 0.18, 0.345], 0.004, DK);   // the throttle's cable to the carburettor
+          K.box(0.31, 0.05, 0, 0.17, 0.11, 0.2, 0, [0.82, 0.83, 0.8]);                    // the fuel tank (between the legs, behind the column's foot), its cap
+          K.cyl([0.3, 0.16, -0.05], [0.3, 0.173, -0.05], 0.026, [0.72, 0.1, 0.08], { n: 6, capA: null });
+          const HOSE = [0.8, 0.75, 0.35];                                                 // its fuel line to the carburettor (inside the right rail)
+          bar([0.3, 0.16, 0.06], [0.1, 0.065, 0.255], 0.005, HOSE); bar([0.1, 0.065, 0.255], [-0.1, 0.1, 0.265], 0.005, HOSE); bar([-0.1, 0.1, 0.265], [-0.09, 0.15, 0.325], 0.005, HOSE);
         });
         // ---- the seat, the steering ----
-        K.seat(-0.26, 0.13, 0, { w: 0.4, l: 0.34, back: 0.56, tilt: 0.38, col: SEAT, part: 'body' });
-        for (const s of [-1, 1]) { const q = [[-0.42, 0.09, s * 0.215], [-0.12, 0.09, s * 0.215], [-0.26, 0.3, s * 0.22], [-0.52, 0.46, s * 0.22]]; K.face(s > 0 ? q : q.reverse(), SEAT, { part: 'body' }); }   // its side bolsters
+        // the seat: a moulded glass-fibre tub (a thin shell: its lining seen from inside, the gel coat from outside): the pan from its front
+        // lip, the back up to the shoulder blades, the sides wrapping the hips and the ribs. SP: [the middle line's x, y; the side's edge
+        // x, y; the flat's half width; the edge's half width] from the lip to the back's top
+        const SP = [[-0.06, 0.135, -0.06, 0.135, 0.15, 0.19], [-0.12, 0.118, -0.1, 0.21, 0.165, 0.207], [-0.3, 0.112, -0.2, 0.31, 0.165, 0.212],
+          [-0.365, 0.15, -0.27, 0.4, 0.165, 0.218], [-0.44, 0.38, -0.36, 0.5, 0.165, 0.225], [-0.53, 0.6, -0.5, 0.615, 0.14, 0.2]];
+        const LINE = [0.2, 0.2, 0.22], wall = (i, s, t) => { const p = SP[i]; return [p[0] + (p[2] - p[0]) * t, p[1] + (p[3] - p[1]) * t, s * (p[4] + (p[5] - p[4]) * t)]; };
+        const both = (q, cin, cout) => { K.face(q, cin); K.face(q.slice().reverse(), cout); };   // (q: counter-clockwise seen from inside the tub)
         K.part('body', () => {
-          const C = [0.12, 0.5, 0], ax = [0.573, -0.819, 0], ub = [-0.819, -0.573, 0], rr = 0.15, pt = (a) => [C[0] + rr * (Math.sin(a) * ub[0]), C[1] + rr * Math.sin(a) * ub[1], rr * Math.cos(a)];
-          bar([0.41, 0.09, 0], C, 0.012, DK);                                              // the steering column
-          for (let i = 0; i < 8; i++) bar(pt(i / 8 * Math.PI * 2), pt((i + 1) / 8 * Math.PI * 2), 0.013, B, 3);   // the wheel's rim
-          for (const a of [0, Math.PI, Math.PI / 2]) bar(C, pt(a), 0.009, DK);              // its spokes (right, left, down)
-          K.cyl([C[0] - ax[0] * 0.02, C[1] - ax[1] * 0.02, 0], [C[0] + ax[0] * 0.03, C[1] + ax[1] * 0.03, 0], 0.035, DK, { n: 6 });   // the hub
+          for (let i = 0; i < SP.length - 1; i++) {
+            both([wall(i, 1, 0), wall(i, -1, 0), wall(i + 1, -1, 0), wall(i + 1, 1, 0)], LINE, SEAT);          // the pan, the back
+            both([wall(i, -1, 0), wall(i, -1, 1), wall(i + 1, -1, 1), wall(i + 1, -1, 0)], LINE, SEAT);        // the left side
+            both([wall(i, 1, 1), wall(i, 1, 0), wall(i + 1, 1, 0), wall(i + 1, 1, 1)], LINE, SEAT);            // the right side
+          }
+          for (const s of [-1, 1]) {   // its stays: from the rear bearing's hanger to the back's side, from the rail to the hip's
+            bar([-0.52, 0.14, s * 0.4], [-0.41, 0.43, s * 0.202], 0.008, AL); bar([-0.1, Y, s * 0.3], [-0.15, 0.22, s * 0.204], 0.008, AL);
+          }
+        });
+        // the steering: the wheel's plane across the column (UP: up in it, NN: its face's normal, to the driver): W(u right, v up, w to the driver)
+        const C = [0.12, 0.5, 0], ax = [0.573, -0.819, 0], UP = [0.819, 0.573], NN = [-0.573, 0.819], rr = 0.15;
+        const W = (u, v, w) => [C[0] + UP[0] * v + NN[0] * (w || 0), C[1] + UP[1] * v + NN[1] * (w || 0), u];
+        const wq = (u0, v0, u1, v1, w, col, back) => { const q = [W(u0, v0, w), W(u1, v0, w), W(u1, v1, w), W(u0, v1, w)]; K.face(q, col);   // (a flat patch facing the driver; back: its other face's colour)
+          if (back) K.face([W(u0, v1, -w), W(u1, v1, -w), W(u1, v0, -w), W(u0, v0, -w)], back); };
+        K.part('body', () => {
+          bar([0.41, 0.09, 0], C, 0.012, DK);                                              // the steering column, its support from the front cross tube (the bearing on it)
+          for (const s of [-1, 1]) bar([0.72, Y, s * 0.07], [0.255, 0.31, s * 0.012], 0.011);
+          K.box(0.25, 0.295, 0, 0.035, 0.04, 0.05, 0, AL);
+          for (const s of [-1, 1]) bar([0.405, 0.1, s * 0.02], [0.47, 0.1, s * 0.41], 0.007, AL);   // the tie rods from the column's foot to the stub axles' arms
+          const N = 12, rt = 0.014, rim = [];                                              // the wheel's rim: round, a kart's (30 cm)
+          for (let i = 0; i <= N; i++) { const a = (i % N + 0.5) / N * Math.PI * 2, cu = Math.cos(a), sv = Math.sin(a);
+            rim.push([W((rr + rt) * cu, (rr + rt) * sv, 0), W(rr * cu, rr * sv, rt), W((rr - rt) * cu, (rr - rt) * sv, 0), W(rr * cu, rr * sv, -rt)]); }
+          K.skin(rim, B, null, null, { smooth: true });
+          const SPK = K.shade(AL, 0.7);                                                    // its three flat spokes (right, left, down), the hub
+          wq(0.03, -0.013, 0.14, 0.013, 0.003, AL, SPK); wq(-0.14, -0.013, -0.03, 0.013, 0.003, AL, SPK); wq(-0.013, -0.14, 0.013, -0.03, 0.003, AL, SPK);
+          K.cyl([C[0] - ax[0] * 0.02, C[1] - ax[1] * 0.02, 0], [C[0] + ax[0] * 0.03, C[1] + ax[1] * 0.03, 0], 0.032, DK, { n: 8 });
+          // the lap timer on the wheel (a kart's only instrument): its case over the hub, the display with the revs' bar and the lap's digits, two buttons
+          K.plate([W(-0.06, 0.035, 0.02), W(0.06, 0.035, 0.02), W(0.06, 0.115, 0.02), W(-0.06, 0.115, 0.02)], 0.03, [0.17, 0.17, 0.19]);
+          wq(-0.046, 0.054, 0.046, 0.103, 0.036, [0.58, 0.65, 0.56]);
+          wq(-0.04, 0.092, 0.018, 0.099, 0.037, [0.12, 0.15, 0.12]);
+          for (let i = 0; i < 3; i++) wq(-0.036 + i * 0.026, 0.06, -0.018 + i * 0.026, 0.085, 0.037, [0.12, 0.15, 0.12]);
+          wq(-0.052, 0.039, -0.034, 0.049, 0.036, [0.75, 0.13, 0.1]); wq(0.034, 0.039, 0.052, 0.049, 0.036, [0.85, 0.85, 0.82]);
         });
         // ---- the two-stroke beside the seat (right), the chain to the axle, the exhaust along the side; the radiator (left) ----
         K.part('body', () => {
@@ -233,7 +281,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           }
         }));
         // ---- the driver in the seat, leaning back with it: helmet, suit, gloves on the wheel, boots on the pedals ----
-        K.driver(-0.42, 0.86, 0, { r: 0.13, lean: 0.38, suit: K.shade(P, 0.45), band: S, hands: [0.1, 0.5, 0.155], knee: [0.1, 0.36, 0.17], feet: [0.55, 0.12, 0.12] });   // (the suit a darker shade of the kart's colour: he stands out from it)
+        K.driver(-0.42, 0.86, 0, { r: 0.13, lean: 0.38, suit: K.shade(P, 0.45), band: S, hands: [0.1, 0.5, 0.155], knee: [0.1, 0.36, 0.17], feet: [0.53, 0.12, 0.12] });   // (the suit a darker shade of the kart's colour: he stands out from it; the toes at the pedals' loops)
         // ---- the front fairing (the nose cone over the front bumper) and its front panel: 'nose' ----
         K.part('nose', () => {
           const rings = [[0.6, 0.36, 0.065, 0.26], [0.72, 0.46, 0.05, 0.22], [0.84, 0.5, 0.045, 0.18], [0.91, 0.48, 0.05, 0.12], [0.935, 0.42, 0.07, 0.09]]   // (0.6..0.84: one slope, the number on it)
@@ -260,6 +308,33 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             return [[-0.69, 0.05, z], [-0.92, 0.05, z], [-0.925, 0.05 + 0.08 * t, z], [-0.88, 0.05 + 0.15 * t, z], [-0.72, 0.05 + 0.17 * t, z], [-0.69, 0.05 + 0.11 * t, z]]; });
           K.skin(rings, (k, e) => e === 3 || e === 4 ? P : e === 0 ? DK : K.shade(P, 0.78), K.shade(P, 0.78), K.shade(P, 0.78));
         }, { hinge: [[-0.7, 0.1, -0.6], [-0.7, 0.1, 0.6]] });
+        // ---- Visoki (look.hi): the cockpit's small details ----
+        if (K.hi) K.part('body', () => {
+          const LED = [[0.2, 0.8, 0.25], [0.2, 0.8, 0.25], [0.95, 0.8, 0.15], [0.95, 0.8, 0.15], [0.9, 0.15, 0.1]];
+          for (let i = 0; i < 5; i++) wq(-0.046 + i * 0.02, 0.106, -0.034 + i * 0.02, 0.112, 0.036, LED[i]);   // the timer's shift lights, its middle buttons
+          wq(-0.02, 0.039, -0.004, 0.049, 0.036, [0.32, 0.32, 0.35]); wq(0.004, 0.039, 0.02, 0.049, 0.036, [0.32, 0.32, 0.35]);
+          for (const [u, v] of [[0.019, 0], [-0.019, 0], [0, -0.019]]) wq(u - 0.005, v - 0.005, u + 0.005, v + 0.005, 0.0212, AL);   // the hub's three bolts
+          wq(0.06, -0.005, 0.115, 0.005, 0.004, DK); wq(-0.115, -0.005, -0.06, 0.005, 0.004, DK); wq(-0.005, -0.115, 0.005, -0.06, 0.004, DK);   // the spokes' slots
+          const mk = [86, 94].map(d => { const a = d * Math.PI / 180, cu = Math.cos(a), sv = Math.sin(a), t = 0.0165;                // the rim's mark at twelve o'clock
+            return [W((rr + t) * cu, (rr + t) * sv, 0), W(rr * cu, rr * sv, t), W((rr - t) * cu, (rr - t) * sv, 0), W(rr * cu, rr * sv, -t)]; });
+          K.skin(mk, [0.95, 0.8, 0.12]);
+          K.box(0.405, 0.085, 0, 0.03, 0.012, 0.07, 0, DK);                                // the column's arm at its foot, the tie rods' ends
+          for (const s of [-1, 1]) {
+            const z = s * 0.12;
+            K.box(0.47, 0.09, s * 0.41, 0.022, 0.02, 0.022, 0, DK, null, true);
+            bar([0.588, 0.13, z - 0.052], [0.588, 0.13, z + 0.052], 0.007, AL);            // the pedal's foot bar, its return spring
+            bar([0.581, 0.085, z + s * 0.062], [0.5, 0.058, z + s * 0.062], 0.004, [0.78, 0.78, 0.8]);
+            for (const x of [0.56, 0.24, -0.08]) K.rect(x, 0.0515, s * 0.215, 0.016, 0.016, [0.82, 0.82, 0.84], { dir: 'y' });   // the floor tray's bolts
+            // the seat: the rib pad on its side's lining, the stays' washers on the shell, the trim on the back's top edge
+            both(s > 0 ? [wall(3, s, 0.92), wall(3, s, 0.3), wall(4, s, 0.3), wall(4, s, 0.92)] : [wall(3, s, 0.3), wall(3, s, 0.92), wall(4, s, 0.92), wall(4, s, 0.3)], [0.33, 0.33, 0.36], SEAT);
+            K.rect(-0.41, 0.43, s * 0.2045, 0.032, 0.032, AL, { dir: s > 0 ? 'z' : '-z' }); K.rect(-0.15, 0.22, s * 0.2065, 0.032, 0.032, AL, { dir: s > 0 ? 'z' : '-z' });
+            bar(wall(5, s, 0), wall(5, s, 1), 0.006, [0.27, 0.27, 0.3]); bar(wall(5, s, 1), wall(4, s, 1), 0.006, [0.27, 0.27, 0.3]);
+          }
+          bar(wall(5, -1, 0), wall(5, 1, 0), 0.006, [0.27, 0.27, 0.3]);
+          K.cyl([-0.37, 0.1, -0.265], [-0.37, 0.13, -0.265], 0.014, [0.86, 0.86, 0.8], { n: 6, capA: null });   // the brake's reservoir, its hose to the caliper
+          bar([-0.41, 0.085, -0.265], [-0.5, 0.21, -0.215], 0.004, DK);
+          bar([0.3, 0.173, -0.05], [0.24, 0.2, -0.09], 0.004, HOSE2); bar([0.24, 0.2, -0.09], [0.225, 0.08, -0.115], 0.004, HOSE2);   // the tank's breather
+        });
         for (const id of ['celjusti', 'dim_gum']) K.deli(id, () => {});   // (the garage's calipers, the tyre smoke: none stock)
       },
     },
