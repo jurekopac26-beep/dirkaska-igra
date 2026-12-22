@@ -69,9 +69,9 @@ EN_NAMES = {'Proti amfiteatru': 'To the Amphitheatre', 'Ravnina proti obokom': '
 FLY = [[0, 'START'], [200, 'Ravnina proti obokom'], [470, 'Amfiteater'], [515, 'Ostri levi za areno'], [565, 'Trg ob areni'], [778, 'Glavno križišče'],
        [1000, 'Bele hiše na desni'], [2250, 'Iz mesta'], [2650, 'Med polji'], [3520, 'Zadnji kilometer'], [-1, 'CILJ']]
 
-DESC = ('Mestna in podeželska proga v El Jemu v Tuniziji: s ceste z jugozahoda naravnost proti rimskemu amfiteatru iz 3. stoletja (148 × 122 m, okoli 35.000 sedežev, na Unescovem seznamu od 1979), okoli njegove vzhodne strani tik ob '
+DESC = ('Mestna in podeželska proga v El Jemu v Tuniziji: s ceste z jugozahoda naravnost proti rimskemu amfiteatru iz 3. stoletja (148 × 122 m, okoli 35.000 sedežev), okoli njegove vzhodne strani tik ob '
         'obokih, čez trg, na sever skozi belo mestece mimo parka na njegovem severnem robu in naprej po regionalni cesti RR93 med polji tunizijskega Sahela, rahlo navzdol do cilja. Dirka s tekmeci, vožnja proti uri, dvoboj v prometu ali beg pred policijo.')
-DESC_EN = ('A town and country course in El Jem, Tunisia: from the road in from the south-west straight at the Roman amphitheatre of the 3rd century (148 × 122 m, some 35,000 seats, World Heritage since 1979), round its east side '
+DESC_EN = ('A town and country course in El Jem, Tunisia: from the road in from the south-west straight at the Roman amphitheatre of the 3rd century (148 × 122 m, some 35,000 seats), round its east side '
            'right by the arches, past the square, north through the white town past the park at its north edge and on along the regional road RR93 between the fields of the Tunisian Sahel, gently down to the finish. '
            'A race against rivals, a run against the clock, a duel in the traffic or a run from the police.')
 # medal times (s): the stock rally car on the autopilot x 1.01, 1.06, 1.14 (the medal run of tools/nova-proga.mjs --medalje)
