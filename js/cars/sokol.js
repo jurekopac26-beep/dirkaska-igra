@@ -104,7 +104,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // floor; the struts and bars at the wheels (the bars' clamps on the floor)
       filter_zraka: { x: 1.13, y: 0.522, z: -0.2 }, akumulator: { x: -1.78, y: 0.276, z: -0.5 }, turbo: { x: 1.12, y: 0.508, z: 0.15, twin: [-0.05, 0.08], ic: [1.88, 0.221, 0] },
       cip: { x: 0.86, y: 0.519, z: 0.15 },
-      vzmeti: { in: 0.16, top: 0.68 }, amortizerji: { in: 0.16, top: 0.68 }, stabilizatorji: { in: 0.16, floor: 0.246 }, dim_gum: {},
+      vzmeti: { in: 0.16, top: 0.68 }, amortizerji: { in: 0.16, top: 0.68 }, stabilizatorji: { in: 0.16, floor: [0.165, 0.246] }, dim_gum: {},
     },
     // the look (KIT API v1, render.js; look units = metres): one loft, tail to nose: the ducktail rising behind the glass hatch, the bubble
     // canopy (its glass wrapping round, black pillars and frames, two bubbles on the roof), the long bonnet sunk between the front wings'
@@ -253,7 +253,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         //      up its middle (the prop shaft in it), the exhaust from the turbos' down pipe along the tunnel's right with the centre
         //      silencer, over the rear axle in its raised channel (the differential, the half shafts, the lower arms), past the tank to the
         //      silencer across under the boot, before the twin tips on the right (not drawn under a garage exhaust: that one brings its own
-        //      drum, mounts.auspuh). Visoki: the coils and the dampers, the anti-roll bars (not under the garage's), the steering rack and
+        //      drum, mounts.auspuh). Visoki: the coils and the dampers, the anti-roll bars (inside the garage's), the steering rack and
         //      its rods, the arms' second legs, the subframe, the shafts' boots, the centre bearing, the brake and fuel lines,
         //      the heat shields, the floor's ribs, the tank's straps, the sump, the hangers ----
         { const PAN = [0.075, 0.075, 0.08], PAN2 = [0.1, 0.1, 0.108], STL = [0.2, 0.2, 0.215], ALU = [0.46, 0.47, 0.49], ALU2 = [0.36, 0.37, 0.39], EXH = [0.4, 0.38, 0.35], RUB = [0.05, 0.05, 0.055], CU = [0.46, 0.33, 0.2], PLS = [0.13, 0.13, 0.14];
@@ -290,11 +290,11 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             rod([[-0.24, 0.19, 0.2], [X0 - 0.02, 0.2, 0.24], [RX, 0.392, 0.36], [XR - 0.02, 0.222, 0.44], en], 0.028, EXH, hi ? 5 : 3);
             if (!FT.auspuh) K.cyl([-1.89, 0.212, 0.1], [-1.89, 0.212, 0.56], 0.058, EXH, { n: hi ? 8 : 4 });   // the rear silencer, across before the tips
             if (hi) {
+              const SZ = K.hw - 0.16, BZ = K.hw - 0.22, BARS = [[FX, FX - 0.12, 0.2], [RX, RX + 0.12, 0.281]];   // (as mounts.vzmeti, amortizerji, stabilizatorji)
               for (const sd of [-1, 1]) {
-                // the coils and the dampers between the wheel houses' walls and the tyres
-                if (!FT.vzmeti) { K.cyl([FX, 0.3, sd * 0.632], [FX, 0.6, sd * 0.632], 0.024, STL, { n: 4, capA: null, capB: null }); K.cyl([RX + 0.05, 0.27, sd * 0.53], [RX + 0.05, RY, sd * 0.53], 0.045, STL, { n: 5, capA: null, capB: null }); }
-                if (!FT.amortizerji) { K.cyl([FX, 0.24, sd * 0.632], [FX, 0.62, sd * 0.632], 0.016, [0.3, 0.3, 0.32], { n: 3, capB: null }); K.cyl([RX - 0.09, 0.28, sd * 0.56], [RX - 0.09, RY, sd * 0.56], 0.022, [0.3, 0.3, 0.32], { n: 3, capB: null }); }
-                if (!FT.stabilizatorji) { K.bar([FX - 0.13, 0.2, sd * 0.58], [FX, 0.232, sd * 0.62], 0.01, STL, { n: 3 }); K.bar([RX - 0.18, 0.28, sd * 0.56], [RX, 0.31, sd * 0.62], 0.01, STL, { n: 3 }); }   // the anti-roll bars' arms to the wheels
+                // the struts between the wheel houses' walls and the tyres, the anti-roll bars' arms to them: where the garage's go and thinner, so those cover them (the shell's triangles stay the same under them)
+                for (const x of [FX, RX]) { K.cyl([x, 0.32, sd * SZ], [x, 0.6, sd * SZ], 0.024, STL, { n: 4, capA: null, capB: null }); K.cyl([x, 0.24, sd * SZ], [x, 0.62, sd * SZ], 0.011, [0.3, 0.3, 0.32], { n: 3, capB: null }); }
+                for (const [x, a, y] of BARS) K.bar([a, y, sd * BZ], [x, y + 0.08, sd * BZ], 0.0065, STL, { n: 3 });
                 K.cyl([FX - 0.18, 0.196, sd * 0.28], [FX - 0.178, 0.2, sd * 0.38], 0.025, RUB, { n: 5, capA: null, capB: null, r2: 0.012 });   // the steering rack's boots, the track rods
                 K.bar([FX - 0.178, 0.2, sd * 0.38], [FX - 0.1, 0.24, sd * 0.63], 0.009, STL, { n: 3 });
                 K.bar([X1 + 0.05, 0.205, sd * 0.42], [FX, 0.232, sd * 0.63], 0.016, STL, { n: 3 });   // the front arms' rear legs
@@ -304,7 +304,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
                 rod([[X1 + 0.03, 0.206, sd * 0.57], [FX - 0.04, 0.33, sd * 0.63]], 0.005, RUB, 3);   // the hoses to the front ones
                 tub(-0.7, 0.68, sd * 0.52, 0.018, FY - 0.012, FY, 0.012, PAN2);   // the floor's pressed rib
               }
-              if (!FT.stabilizatorji) { K.bar([FX - 0.13, 0.2, -0.58], [FX - 0.13, 0.2, 0.58], 0.011, STL, { n: 3 }); K.bar([RX - 0.18, 0.28, -0.56], [RX - 0.18, 0.28, 0.56], 0.011, STL, { n: 3 }); }   // the anti-roll bars
+              for (const [, a, y] of BARS) K.bar([a, y, -BZ], [a, y, BZ], 0.0095, STL, { n: 3 });   // the anti-roll bars
               K.cyl([FX - 0.18, 0.196, -0.28], [FX - 0.18, 0.196, 0.28], 0.018, ALU2, { n: 5, capA: null, capB: null });   // the steering rack
               tub(X1 + 0.05, FX - 0.24, 0, 0.13, 0.172, 0.212, 0.02, ALU2, ALU);   // the rotary's shallow sump, its drain plug
               K.cyl([X1 + 0.08, 0.164, 0.06], [X1 + 0.08, 0.173, 0.06], 0.014, STL, { n: 4, capB: null });
