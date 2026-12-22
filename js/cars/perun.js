@@ -366,7 +366,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         for (const sd of [-1, 1]) { const oo = { inner: true, host: sd < 0 ? 'doorL' : 'doorR' }, dr = (x) => Object.assign({ dir: sd < 0 ? 'z' : '-z' }, oo, x);
           K.rect(-0.02, 0.49, sd * 0.855, 1.12, 0.48, TAN, dr());
           K.rect(-0.02, 0.3, sd * 0.852, 1.12, 0.1, CARP, dr());
-          bx(-0.02, 0.7, sd * 0.845, 1.12, 0.035, 0.03, PL, sd < 0 ? 'tur' : 'tul', null, oo);
+          bx(-0.02, 0.7, sd * 0.845, 1.12, 0.035, 0.03, PL, sd < 0 ? 'tr' : 'tl', null, oo);   // (its underside is not seen: its triangles to the nose's panel)
           bx(-0.2, 0.5, sd * 0.825, 0.5, 0.04, 0.06, TAN2, sd < 0 ? 'tufbr' : 'tufbl', null, oo);
           K.rect(-0.12, 0.61, sd * 0.852, 0.09, 0.024, CHR, dr());
           K.rect(0.38, 0.42, sd * 0.852, 0.14, 0.1, BLK, dr()); }
@@ -417,6 +417,10 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         // ---- the front boot (under the front lid): its floor and bulkhead, the spare lying flat, the battery (left), the brakes' servo ----
         K.face([[0.88, 0.22, -0.54], [0.88, 0.22, 0.54], [1.82, 0.22, 0.54], [1.82, 0.22, -0.54]], D, o);   // (the boot's floor: its top only, its triangles to the underside's)
         bx(0.88, 0.2, 0, 0.03, 0.5, 1.08, D, 'tf');
+        // (behind the nose's face, which goes with the bumper: the boot's front panel in the body's paint, darker, the steel crash bar across
+        // it: no hollow nose)
+        K.rect(1.84, 0.35, 0, 1.5, 0.3, K.shade(P, 0.62), od('x'));
+        K.rect(1.9, 0.3, 0, 1.3, 0.09, [0.3, 0.3, 0.32], od('x'));
         ic([1.38, 0.22, 0.12], [1.38, 0.34, 0.12], 0.27, RU, { n: hi ? 10 : 8, capA: null });   // (the spare)
         K.deli('akumulator', () => {
           bx(1.29, 0.22, -0.48, 0.2, 0.17, 0.14, IR, 'tfbr', B);
