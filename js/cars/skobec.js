@@ -62,7 +62,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     },
     look: {
       hi: true,
-      budget: { outer: 1650, inner: 1700 }, budgetHi: { outer: 2750, inner: 2450 },   // (outer over 1400 / 2400: the underside for the lift, sub-range 'dno')
+      budget: { outer: 1650, inner: 1700 }, budgetHi: { outer: 3250, inner: 2450 },   // (outer over 1400 / 2400: the underside for the lift, sub-range 'dno'; Visoki 2726, with the garage's heaviest part 3218)
       body: { len: 4.35, wid: 1.77, engine: [1.5, 0.72], door: [0.765, -0.28], bumpY: [0.585, 0.595],
         secs: [[-2.20, 0.79, 0.31, 0.57, 0.70, 0.585, 0.004, 'b', 0.08],
           [-2.145, 0.845, 0.27, 0.595, 0.75, 0.61, 0.008, 'b', 0.09], [-2.14, 0.845, 0.27, 1.01, 0.75, 1.04, 0.012, 'b', 0.09],

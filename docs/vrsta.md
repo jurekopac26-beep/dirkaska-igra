@@ -9,6 +9,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 |---|---|---|---|---|
 | Notranjost SKOBCA 98 na ravni KOLIBRIJA (tabla #382: preveri in dopolni, kar manjka) | partyslo | `notranjost/skobec` | #1906 | Ready 22. 12.: opornika blazine in kljuki zadnjih vrat; lokalni testi zeleni, čaka CI in golden |
 | Motorni prostor SKOBCA 98 (`skobec`) na ravni KOLIBRIJA, svoj motor | partyslo | `masina/skobec` | #1956 | osnutek 22. 12.: narejeno, pregled delov 15/15; na `main` po #1906 (ista datoteka) |
+| skobec: podvozje za pogled od spodaj (odločitev 22. 12.: vsak avto svoja seja) | partyslo | `podvozje/skobec` | #2032 | osnutek 22. 12., po #1956: dno, štirikolesni pogon, izpuh, rezervoar v podobmočju `dno` (zunanja lupina 1394 → 1630, Visoki 1856 → 2726) |
 | Popravek rdečega `main`: kit.test.js (medved), odsevnika iz `avti-realizem.js` (#1618) v četrtinah | biketraveler | `popravek-main-kit-medved` | #1795 | Ready 21. 12.: odsevnika na `bumperR`, kit in povezani zeleni |
 | Popravek `main`: zvok v dirki (telefon Android: brez zvoka na vseh progah, v garaži zvok dela; Koordinacija 20. 12.) | biketraveler | `popravek/zvok-main` | #1793 | osnutek 20. 12.: samozagon konteksta med dirko + utrditev odklepa; povezani 12/12, sound, zvok-dirka, menu-zvok zeleni |
 | Ngorongoro: optimizacija ngFar, prelet proge | biketraveler | `dodelava/ngorongoro` | #1245 | v delu 15. 12. (biketraveler): spoj svežega `main`, rdeči testi, nato Ready |
