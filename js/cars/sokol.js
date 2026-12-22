@@ -249,10 +249,10 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         K.hinge('wing', [-2.16, 1.0, -0.6], [-2.16, 1.0, 0.6]);
         // ---- the underside, for the garage's view from below (the lift): in the inner block (drawn there and while the car is open), so the
         //      shell is the car's own; no paint on it, never crushed (sub-range 'dno' of the body). Flat faces seen from below only, cut to what
-        //      the motor and the cabin leave of the inner block's budget (Normal 20 triangles, Visoki 36): the undertray to the lip, the
+        //      the motor and the cabin leave of the inner block's budget (Normal 26 triangles, Visoki 38): the undertray to the lip, the
         //      engine's guard plate, the cabin's pan with the tunnel, the channel rising over the rear axle, the boot's floor, the exhaust
-        //      with its silencers. Visoki: the tunnel's depth and the prop shaft in it, the front arms' cross-member, the half shafts,
-        //      the differential, the fuel tank ----
+        //      with its silencer, the front arms' cross-member, the half shafts, the differential. Visoki: the tunnel's depth and the prop
+        //      shaft in it, the fuel tank ----
         { const PAN = [0.075, 0.075, 0.08], PAN2 = [0.1, 0.1, 0.108], STL = [0.2, 0.2, 0.215], ALU = [0.46, 0.47, 0.49], ALU2 = [0.36, 0.37, 0.39], EXH = [0.4, 0.38, 0.35], PLS = [0.13, 0.13, 0.14];
           const hi = K.hi, FX = K.arches[0].x, RX = K.arches[1].x, WZ = 0.605, FY = 0.205, TY = 0.385, TW = 0.11, RY = 0.43, X0 = XA + 0.01, X1 = XB - 0.01, XR = RX - K.arches[1].half, XF = FX + K.arches[0].half;   // (WZ: the wheel houses' inner walls; the floor's, the tunnel's, the axle channel's heights; TW: the tunnel's half width; the cabin's pan from X0 to X1)
           // (a face of the floor from x0 to x1 (x0 < x1), across from z0 to z1, pan: its heights at the two ends; side: at the two sides; seen from below)
@@ -266,12 +266,12 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             else { pan(X0, FY, X1, FY, -0.785, 0.785, PAN); pan(X0, FY - 0.004, X1, FY - 0.004, -TW, TW, STL); }   // (Normal: the tunnel's cover on the flat pan)
             pan(RX, RY, X0, FY, -WZ, WZ, PAN2); pan(XR, 0.246, RX, RY, -WZ, WZ, PAN2);   // the channel over the rear axle
             pan(-2.12, 0.266, XR, 0.246, -0.75, 0.75, PAN);   // the boot's floor, to the bumper
-            pan(-0.24, 0.19, 0.62, 0.19, 0.16, 0.24, EXH); pan(-1.95, 0.212, -1.83, 0.212, 0.0, 0.56, EXH);   // the exhaust along the tunnel, the silencer across before the tips
+            K.face([[-1.84, 0.208, 0.24], [0.7, 0.188, 0.17], [0.7, 0.188, 0.25], [-1.84, 0.208, 0.32]], EXH); pan(-1.99, 0.212, -1.8, 0.212, 0.0, 0.56, EXH);   // the exhaust, whole: from the downpipe along the tunnel, under the axle, into the silencer across before the tips
+            pan(FX - 0.03, 0.194, FX + 0.03, 0.194, -0.64, 0.64, STL);   // the front cross-member with the lower arms
+            pan(RX - 0.02, 0.3, RX + 0.02, 0.3, -0.64, 0.64, STL); pan(RX - 0.11, 0.27, RX + 0.11, 0.27, -0.12, 0.12, ALU2);   // the half shafts, the differential
             if (hi) {
-              side(X0, X1, -0.035, 0.29, 0, 0.26, STL); side(X0, X1, 0, 0.26, 0.035, 0.29, STL);   // the prop shaft
-              pan(FX - 0.03, 0.194, FX + 0.03, 0.194, -0.64, 0.64, STL);   // the front cross-member with the lower arms
-              pan(RX - 0.02, 0.3, RX + 0.02, 0.3, -0.64, 0.64, STL); pan(RX - 0.11, 0.27, RX + 0.11, 0.27, -0.12, 0.12, ALU2);   // the half shafts, the differential
-              pan(XR - 0.19, 0.2, XR - 0.035, 0.2, -0.56, 0.28, PLS);   // the fuel tank under the boot's front
+              side(X0, X1, -0.035, 0.29, 0, 0.26, STL); side(X0, X1, 0, 0.26, 0.035, 0.29, STL); pan(RX + 0.11, 0.27, X0, 0.262, -0.035, 0.035, STL);   // the prop shaft, to the differential
+              pan(XR - 0.19, 0.2, XR - 0.035, 0.2, -0.56, 0.16, PLS);   // the fuel tank under the boot's front, left of the exhaust
             }
           }, { sub: 'dno', inner: true, noCrush: true }); }
         // ---- inside (the inner block: seen once a door hangs, a pane breaks or a part is off; in the body's buffer, no draw call of its
