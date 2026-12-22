@@ -1097,5 +1097,16 @@
    "pad": 1.0,
    "skirt": false
   }
+ ],
+ [
+  "giza",
+  "top",
+  "isle-giza",
+  {
+   "W": 824,
+   "H": 620,
+   "wet": true,
+   "skirt": false
+  }
  ]
 ]

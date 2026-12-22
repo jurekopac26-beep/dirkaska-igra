@@ -1025,5 +1025,15 @@
    "wet": true,
    "pad": 1.0
   }
+ ],
+ [
+  "giza",
+  "top",
+  "top-giza",
+  {
+   "W": 824,
+   "H": 620,
+   "wet": true
+  }
  ]
 ]

@@ -2321,5 +2321,45 @@
     }
    ]
   }
+ ],
+ [
+  "giza",
+  {
+   "kbps": 700,
+   "places": [
+    {
+     "n": "The Sphinx",
+     "d": 100
+    },
+    {
+     "n": "The Pyramids",
+     "d": 600
+    },
+    {
+     "n": "Below the Third Pyramid",
+     "d": 1750
+    },
+    {
+     "n": "Viewpoint",
+     "d": 2650
+    },
+    {
+     "n": "The Desert Road",
+     "d": 4050
+    },
+    {
+     "n": "The Town",
+     "d": 7900
+    },
+    {
+     "n": "To the Main Road",
+     "d": 9450
+    }
+   ],
+   "alt": [
+    21,
+    21
+   ]
+  }
  ]
 ]

@@ -48,6 +48,7 @@ GUESS = {
     'mapileng': (23.252294, 105.3888758, 300),  # the QL4C up from Đồng Văn (tools/mapileng/mapileng.json)
     'ghoufi': (35.0544, 6.1652, 300),       # the start on the canyon's rim road (tools/predogled/proge.json, sec); its place held by HOLD
     'izoard': (44.8395148, 6.7234205, 300),   # group 3 of the menu's maps, 27. 11.: the start of tools/proga/proge.json
+    'giza': (29.9738188, 31.1400838, 300),    # the first point of the road, 247 m before the start by the Sphinx (tools/giza/giza.json)
     # (series 2 of kamera 2, 8. 12.: the origin known, lat0 / lon0 of tools/<id>/<id>.json; Cusco the first point of tools/cusco/config.json)
     'aguascalientes': (21.7217705, -102.3285706, 300),
     'batangas': (13.8201795, 121.2773059, 300),
@@ -94,6 +95,8 @@ HOLD = {'ghoufi': {'lat0': 35.054441, 'lon0': 6.165218},
         'bikernieki': {'lat0': 56.9652094, 'lon0': 24.2288049, 'rot': 0.0}, 'buriram': {'lat0': 14.9585253, 'lon0': 103.0846388, 'rot': 0.0},
         'canaries': {'lat0': 13.9059485, 'lon0': -61.0656915, 'rot': 0.0}, 'eljem': {'lat0': 35.2900942, 'lon0': 10.7008579, 'rot': 0.0},
         'ella': {'lat0': 6.8544098, 'lon0': 81.0595108, 'rot': 0.0},
+        # (Giza, 22. 12.: the game's line is the line of tools/giza/giza.json, x east, z south from its lat0 / lon0; on the flat plateau the heights alone cannot place it)
+        'giza': {'lat0': 29.9738188, 'lon0': 31.1400838, 'rot': 0.0},
         # (Cusco's game line laid on the route of tools/cusco/config.json, 1.27 km of its 2.25 km: 2 m off, turned 0.5°, here not turned)
         'cusco': {'lat0': -13.5107232, 'lon0': -71.9822883, 'rot': 0.0},
         # (series 2 of kamera 1, 8. 12.: the game frames known (their GUESS): the game's line on the line of tools/<id>/<id>.json 0.05-0.4 m

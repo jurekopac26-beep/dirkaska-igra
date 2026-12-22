@@ -114,6 +114,8 @@ CFG = {
     'tatev': dict(kind='real', start='Tatev', country='Armenia', region='Syunik', l1='syunik'),
     'trebevic': dict(kind='real', start='Trebević', country='Bosnia and Herzegovina', region='Sarajevo', l1='bosnia'),
     'tuzla': dict(kind='real', start='Tuzla', country='Turkey', region='Istanbul', l1='marmara'),
+    # (Giza, 22. 12.: kamera 1 and 2 only, as series 1 and 2)
+    'giza': dict(kind='real', start='Giza', country='Egypt', region='Giza', l1='nile'),
     'zandvoort': dict(kind='real', start='Zandvoort', country='Netherlands', region='North Holland', l1='benelux'),
 }
 # the regional boxes (centre lat, lon; size km) shared by the tracks near each other
@@ -133,7 +135,7 @@ L1 = {'alps': (46.6, 14.2, 760), 'benelux': (50.4, 6.4, 700), 'riviera': (43.9, 
       'mauritius': (-20.3, 57.6, 300), 'pyrenees': (42.5, 1.7, 300), 'khorezm': (41.4, 60.4, 300), 'madagascar': (-22.6, 45.4, 400), 'skane': (56.0, 13.1, 300),
       'leinster': (53.25, -6.74, 300), 'pangi': (33.1, 76.4, 400), 'slovakia': (48.6, 20.5, 400),
       'almaty': (43.3, 77.0, 300), 'jutland': (56.2, 9.6, 300), 'owenstanley': (-8.5, 147.2, 300), 'syunik': (39.4, 46.2, 300),
-      'bosnia': (43.9, 18.3, 300), 'marmara': (40.95, 29.2, 300)}
+      'bosnia': (43.9, 18.3, 300), 'marmara': (40.95, 29.2, 300), 'nile': (29.9, 31.1, 300)}
 
 def bearing(la1, lo1, la2, lo2):
     p1, p2, dl = math.radians(la1), math.radians(la2), math.radians(lo2 - lo1)
