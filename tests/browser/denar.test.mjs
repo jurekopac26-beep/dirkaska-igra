@@ -17,8 +17,12 @@ try {
   const errors = [];
   page.on('pageerror', e => errors.push('pageerror: ' + e.message));
   page.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
+  // the toast is on the page for 6 s only (js/denar.js) and the game's loading may take longer beside other tests: its words are noted as it
+  // comes on the page, not read off it afterwards (docs/nestabilni-testi.md, 17)
+  await page.addInitScript(() => { window.__toast = ''; new MutationObserver(() => { const el = document.getElementById('denar-toast'); if (el && el.offsetWidth) window.__toast = el.textContent; })
+    .observe(document, { childList: true, subtree: true }); });
   const store = () => page.evaluate(() => ({ career: JSON.parse(localStorage.getItem('tdgp-career') || 'null'), prej: JSON.parse(localStorage.getItem('rra-denar-prej') || 'null'),
-    search: location.search, toast: Denar.note ? Denar.note.txt : '', bad: !!(Denar.note && Denar.note.bad), shown: (document.getElementById('denar-toast') || {}).textContent || '' }));
+    search: location.search, toast: Denar.note ? Denar.note.txt : '', bad: !!(Denar.note && Denar.note.bad), shown: window.__toast }));
   const garage = async (q) => {
     await page.goto(srv.base + '/garaza.html' + q);
     await page.waitForFunction(() => window.__garage && Garage3D.ready, null, { timeout: 180000 });
