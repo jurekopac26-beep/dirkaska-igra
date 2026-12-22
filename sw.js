@@ -204,8 +204,8 @@ self.addEventListener('install', (e) => {
 let activated = 0;   // (when this worker took over; 0: a worker started again later, the pages it serves long open)
 self.addEventListener('activate', (e) => {
   activated = Date.now();
-  e.waitUntil(self.clients.claim().then(prune));
-  queue.then(() => soon(PAUSE));   // (not in waitUntil: the game's requests would wait for it; any request later keeps it alive)
+  e.waitUntil(self.clients.claim());
+  prune().then(() => soon(PAUSE));   // (not in waitUntil: the game's requests would wait for them, on a weak signal without end; any request later keeps it alive)
 });
 // the page's word that a race begins (a later step of js/game.js may send it): the lazy files now, whatever the connection
 self.addEventListener('message', (e) => {

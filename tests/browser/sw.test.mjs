@@ -7,6 +7,7 @@
 // - an update (a lazy track and sw.js changed): the new version of the track saved, the old one removed, every lazy file still saved
 //   (an update never takes a track away offline), a stray saved file the page does not link removed
 // - on Wi-Fi (or where the browser does not say, as a computer's): the lazy scripts are saved at once, after the first race's files
+// - a newer worker taking over on a weak signal does not wait for the lazy scripts (the game's requests would wait with it)
 // - the site's files minified after the stamps (tools/pomanjsaj.mjs): saved by the stamp in their last bytes, a file with another stamp's
 //   contents not saved; offline the game starts from them
 //   node tests/browser/sw.test.mjs
@@ -117,6 +118,19 @@ try {
       const isLazy = (u) => s.lazy.some(l => l.endsWith(u));
       const firstLazy = log.findIndex(isLazy), lastCore = log.map(u => !isLazy(u)).lastIndexOf(true);
       T.check('… the lazy scripts after the first race\'s files (no competing with them)', firstLazy > lastCore && lastCore >= 0, `the worker's downloads: last other script #${lastCore}, first lazy #${firstLazy} of ${log.length}`);
+      // a newer worker takes over slowly (a busy phone) while the lazy scripts get no answer (a weak signal): in charge all the same. Until its
+      // activate event ends the browser holds back every request of the game, so it must not wait for the background save
+      const swf = path.join(B.dir, 'sw.js'), code = fs.readFileSync(swf, 'utf8'), slow = code.replace('self.clients.claim()', 'new Promise(r => setTimeout(r, 4000)).then(() => self.clients.claim())');
+      fs.writeFileSync(swf, slow);
+      srv.setFail((req) => s.lazy.some(l => l.endsWith(req.url)) && 'hang');
+      const state = await page.evaluate(async (lazy) => {
+        const c = await caches.open((await caches.keys()).find(k => k.startsWith('apex-racing '))); for (const u of lazy) await c.delete(u);
+        const g = await navigator.serviceWorker.getRegistration(), before = g.active; await g.update();
+        for (let i = 0; i < 150; i++) { if (g.active !== before && g.active.state === 'activated') break; await new Promise(r => setTimeout(r, 200)); }
+        return { newer: g.active !== before, state: g.active.state };
+      }, s.lazy);
+      T.check('a newer worker, slow, on a weak signal: in charge without waiting for the lazy scripts', slow !== code && state.newer && state.state === 'activated', JSON.stringify(state));
+      srv.setFail(null);
       T.check('no page errors (Wi-Fi)', !errors.length, errors.slice(0, 5).join(' | '));
       await ctx.close();
     } finally { await srv.close(); }
