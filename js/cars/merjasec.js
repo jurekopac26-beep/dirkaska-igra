@@ -42,7 +42,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     // regions split it into the parts. Seen from the chase camera: the ducktail and the lamp bar across the tail, the dark overfenders,
     // the four pipes, the long roof
     look: {
-      budget: { outer: 1480, inner: 1500 },   // (outer: as js/avti-realizem.js gave it before this car had its own budget; its cabin: the dashboard with its dials and screen, the wheel, the buckets, the bench, the doors' cards: the inner block over a car's 800; drawn only once a door opens, a pane breaks or a part is off)
+      budget: { outer: 1480, inner: 1500 }, budgetHi: { inner: 1500 },   // (outer: as js/avti-realizem.js gave it before this car had its own budget; its cabin: the dashboard with its dials and screen, the wheel, the buckets, the bench, the doors' cards: the inner block over a car's 800; drawn only once a door opens, a pane breaks or a part is off)
       body: { len: 4.95, wid: 2.04, roofY: 1.4,
         //       x      w     yb    ybelt  wt    yt    cr    kind  tuck
         secs: [[-2.53, 0.86, 0.3, 0.82, 0.76, 0.92, 0.02, 'b', 0.11],    // the tail's face: the lamp bar along its top, the diffuser under it
