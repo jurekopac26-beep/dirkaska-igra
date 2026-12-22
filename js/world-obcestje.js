@@ -37,7 +37,8 @@
   }
   const KERB = [0.7, 0.69, 0.66], KERBT = [0.82, 0.81, 0.78], BEL = [0.93, 0.93, 0.9], CRN = [0.09, 0.09, 0.1], RDE = [0.8, 0.1, 0.08], MOD = [0.1, 0.3, 0.68], SIV = [0.6, 0.62, 0.63];
   /* ---- gradi(T, o): o = { id, Pt(i, off, h), lc(x, z): the settlement's share of the land cover there, onRoad: [s, kind, x], brez(i):
-     nothing at sample i (a bridge, the start) }; returns { dodaj(gr, i0, i1), nas, R, mesta } ---- */
+     nothing at sample i (a bridge, the start), rez: World.cesta.stranske's openings [left, right] (the side roads' mouths: no kerb, no post and
+     no sign in them) }; returns { dodaj(gr, i0, i1), nas, R, mesta } ---- */
   function gradi(T, o) {
     const N = T.N, ds = T.ds, det = API.det, Pt = o.Pt, P = Object.assign({}, PRIVZETO, PROGE[o.id] || {}), SL = SLOG[P.slog] || SLOG.it;
     for (const k in ST) ST[k] = 0;
@@ -50,7 +51,8 @@
       R[i] = Math.abs(dt) < 1e-4 ? 1e5 : 4 * ds / Math.abs(dt); smer[i] = (T.tx[b] - T.tx[a]) * T.nx[i] + (T.tz[b] - T.tz[a]) * T.nz[i] > 0 ? 1 : -1;
     }
     const gapAt = (i, side) => (side > 0 ? T.br[i] : T.bl[i]) - T.wAt(i);
-    const kerbAt = (i, side) => det >= 1 && nas[i] && !o.brez(i) && gapAt(i, side) >= 0.8;
+    const ustje = (i, side) => !!(o.rez && o.rez[side > 0 ? 1 : 0][i] & 1);
+    const kerbAt = (i, side) => det >= 1 && nas[i] && !o.brez(i) && !ustje(i, side) && gapAt(i, side) >= 0.8;
     /* the kerb's profile (P.robnik): 'a' (default, Livorno and the rest) 13 cm, a sharp edge, 4 points; 'b' (group B, the user's choice 11. 12. 2026)
        15 cm with a 4 cm chamfer on the road side, 5 points, and a run's last ~1.5 m sloping down to the ground (f); P.sneg (Koli): a dark face, a snowy top */
     const RB = P.robnik === 'b', SNC = [0.2, 0.2, 0.22], SNT = [0.93, 0.94, 0.97], RW = RB ? 4 : 3;
@@ -71,6 +73,7 @@
       [[0, 0, 0.03, 0.16], [0.06, 0, 0.09, 0.16], [0, 0.13, 0.09, 0.16], [0, 0, 0.09, 0.03]],
       [[0, 0, 0.03, 0.16], [0, 0.13, 0.09, 0.16], [0.06, 0.065, 0.09, 0.16], [0, 0.065, 0.09, 0.095]]];
     const znak = (gr, i, side, kind, dir) => {
+      for (let k = 0; k < 15 && ustje(i, side); k++) i = (i - dir + N) % N;   // (in a side road's mouth: before it, on its driver's side)
       const w = T.wAt(i), bar = side > 0 ? T.br[i] : T.bl[i], off = side * (bar - w >= 1.3 ? w + 0.85 : bar + 0.55), F = okvir(i, off, 2.3, dir);
       drog(gr, i, off, 2.3);
       if (kind === 1) {   // stop: a red octagon with a white rim and the word
@@ -98,17 +101,18 @@
       lik(gr, F, [[-0.16 * s, 0.24], [0.02 * s, 0.24], [0.2 * s, 0], [0.02 * s, 0]], BEL, 0.035); lik(gr, F, [[0.02 * s, 0], [0.2 * s, 0], [0.02 * s, -0.24], [-0.16 * s, -0.24]], BEL, 0.035);
       ST.pusc++;
     };
+    const st = P.levo ? -1 : 1;   // (the side a driver's signs stand on: the right, the left where the country keeps left)
     const mesta = { znaki: [], pusc: [] };   // (where the signs and the chevrons stand, s of the samples: the tests, the pictures)
     const tocke = new Map(), add = (i, f) => { let L = tocke.get(i); if (!L) tocke.set(i, L = []); L.push(f); };
     if (det >= 1) for (const side of [-1, 1]) {   // the posts: every 25 m, every 10 m where the radius is under 120 m
       let od = 1e9;
-      for (let i = 0; i < N; i++) { od += ds; if (nas[i] || o.brez(i) || gapAt(i, side) < 1) continue; if (od >= (R[i] < P.smerR ? P.smerGost : P.smerRed) - 0.01) { add(i, (gr) => smernik(gr, i, side)); od = 0; } }
+      for (let i = 0; i < N; i++) { od += ds; if (nas[i] || o.brez(i) || ustje(i, side) || gapAt(i, side) < 1) continue; if (od >= (R[i] < P.smerR ? P.smerGost : P.smerRed) - 0.01) { add(i, (gr) => smernik(gr, i, side)); od = 0; } }
     }
     if (det >= 2) for (const [s, kind, x] of o.onRoad || []) {
       const i = T.idx(s); if (o.brez(i)) continue;
       mesta.znaki.push([i * ds, kind]);
-      if (kind === 0) { add(i, (gr) => znak(gr, i, 1, 0, 1)); add(i, (gr) => znak(gr, i, -1, 0, -1)); }
-      else add(i, (gr) => znak(gr, i, x < 0 ? -1 : 1, kind, x < 0 ? -1 : 1));
+      if (kind === 0) { add(i, (gr) => znak(gr, i, st, 0, 1)); add(i, (gr) => znak(gr, i, -st, 0, -1)); }
+      else add(i, (gr) => znak(gr, i, x < 0 ? -st : st, kind, x < 0 ? -1 : 1));
     }
     if (det >= 3) for (let i = 0; i < N; i++) {   // the chevrons: bends tighter than 45 m that turn 45 deg or more, outside the settlements, a panel every 10 m
       if (R[i] >= P.puscR || nas[i]) continue;

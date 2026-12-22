@@ -190,8 +190,8 @@
     const bridgeAt = new Uint8Array(N); for (const [a, b] of BR) for (let s = a - 4; s <= b + 4; s += ds / 2) bridgeAt[T.idx(s)] = 1;
     const startArea = (i) => { const d = dS(i * ds); return d > L - 320 || d < 140; };
     const OG = World.ograje && World.ograje.za('livorno') ? World.ograje : null;   // (OSM's guard rails, fences and avenues: js/world-ograje.js, only the look)
-    const PF = OG ? OG.proste(T, LD.walls, nrNear, nrGround) : null;   // (OSM's guard rails need no varnostne() here: the road's barrier is a guard rail already, js/world-livorno.js)
-    const OB = World.obcestje && World.obcestje.za('livorno') ? World.obcestje.gradi(T, { id: 'livorno', Pt, lc: (x, z) => nrLCf(x, z, 3), onRoad: (LD.onRoad || []).map(([d, k, x]) => [sAt(d), k, x]), brez: (i) => !!bridgeAt[i] || startArea(i) }) : null;   // (the kerbs, posts, signs and chevrons by the road: js/world-obcestje.js)
+    const PF = OG ? OG.proste(T, LD.walls, nrNear, nrGround) : null;   // (OSM's fences and rails beyond the barrier; the barrier itself is the guard rail below)
+    const OB = World.obcestje && World.obcestje.za('livorno') ? World.obcestje.gradi(T, { id: 'livorno', Pt, lc: (x, z) => nrLCf(x, z, 3), onRoad: (LD.onRoad || []).map(([d, k, x]) => [sAt(d), k, x]), rez: SC && SC.rez, brez: (i) => !!bridgeAt[i] || startArea(i) }) : null;   // (the kerbs, posts, signs and chevrons by the road: js/world-obcestje.js)
     const kindAt = (i) => (bridgeAt[i] ? 2 : startArea(i) ? 1 : 0);   // 0 guard rail, 1 white wall and fence, 2 parapet
     out.barKind = (i) => (kindAt(i) ? 1 : 0);   // (Render: what stands on the barrier line at sample i: 0 the steel guard rail, 1 masonry or concrete, the white wall at the start and the bridges' parapets: a wall strike breaks grit off 1 only)
     if (SC) { const bk0 = out.barKind, rz = SC.rez; out.barKind = (i, side) => (rz[side > 0 ? 1 : 0][i] & 1 ? -1 : bk0(i, side)); }   // (Render: nothing stands on the barrier line across a side road's mouth, World.cesta.stranske's openings: -1)
