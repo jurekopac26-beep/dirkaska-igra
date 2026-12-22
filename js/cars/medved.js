@@ -319,7 +319,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             K.plate([bk(0, z0 - 0.25), bk(1, z0 - 0.22), bk(1, z0 + 0.22), bk(0, z0 + 0.25)], 0.08, LE2, IN);
             fc([bk(0.08, z0 - 0.15, 0.042), bk(0.08, z0 + 0.15, 0.042), bk(0.93, z0 + 0.14, 0.042), bk(0.93, z0 - 0.14, 0.042)], LE, [1, 0.2, 0]);
             K.plate([bk(1.02, z0 - 0.12, 0.005), bk(1.19, z0 - 0.11, 0.005), bk(1.19, z0 + 0.11, 0.005), bk(1.02, z0 + 0.12, 0.005)], 0.07, LE2, IN);
-            fc([bk(0.98, z0 + sd * 0.2, 0.046), bk(0.98, z0 + sd * 0.15, 0.046), bk(0.04, z0 - sd * 0.22, 0.046), bk(0.1, z0 - sd * 0.24, 0.046)], BELT, [1, 0.2, 0]);
+            fc([bk(0.98, z0 + sd * 0.2, 0.046), bk(0.98, z0 + sd * 0.15, 0.046), bk(0.1, z0 - sd * 0.24, 0.046), bk(0.04, z0 - sd * 0.22, 0.046)], BELT, [1, 0.2, 0]);
             K.box(0.05, 0.88, z0 - sd * 0.275, 0.05, 0.1, 0.025, 0, PL3, RED, true, IN);
           }
           { const bk = back(-0.85, 0.2, 0.5);   // (the bench: its back under the old one's top, the two outer headrests, the folded arm rest in its middle)
@@ -330,7 +330,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             for (const sd of [-1, 1]) { const z0 = sd * 0.42;
               fc([bk(0.08, z0 - 0.24, 0.042), bk(0.08, z0 + 0.24, 0.042), bk(0.93, z0 + 0.23, 0.042), bk(0.93, z0 - 0.23, 0.042)], LE, [1, 0.2, 0]);
               K.plate([bk(1.02, z0 - 0.12, 0.005), bk(1.2, z0 - 0.11, 0.005), bk(1.2, z0 + 0.11, 0.005), bk(1.02, z0 + 0.12, 0.005)], 0.07, LE2, IN);
-              fc([bk(0.98, z0 + sd * 0.26, 0.046), bk(0.98, z0 + sd * 0.21, 0.046), bk(0.04, z0 - sd * 0.2, 0.046), bk(0.1, z0 - sd * 0.22, 0.046)], BELT, [1, 0.2, 0]);
+              fc([bk(0.98, z0 + sd * 0.26, 0.046), bk(0.98, z0 + sd * 0.21, 0.046), bk(0.1, z0 - sd * 0.22, 0.046), bk(0.04, z0 - sd * 0.2, 0.046)], BELT, [1, 0.2, 0]);
               K.box(-0.8, 0.94, z0 - sd * 0.26, 0.05, 0.05, 0.025, 0, PL3, RED, true, IN);
             } }
           // the console between the front seats: the padded arm rest behind, the gear lever in its gaiter, the short transfer lever (a red knob), the hand brake
