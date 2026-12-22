@@ -1393,7 +1393,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     // lesson, which has no replay, not a file opened) and whether it is done: its player over the finish (caught by the police: no), or a
     // special mission over with its result (done or failed: its result's buttons leave it as ever); busy: a race driven or a replay playing
     // (the packing waits)
-    dirka: () => (race && recd && bg === 'race' && !recd.file && recd.trk === track && !(mp && mp.race) && !race.nv && !school && race.player ? { fin: (!!race.player.finished && !race.player.busted) || !!(MS.run && MS.run.res) || !!race.zbOver } : null),   // (race.zbOver: a novelty's own mode over by its rule, js/zabava/: the elimination race, the pursuit, the drag race)
+    dirka: () => (race && recd && bg === 'race' && !recd.file && recd.trk === track && !(mp && mp.race) && !race.nv && !school && !(race.sola && SO.cur && SO.cur.done) && race.player ? { fin: (!!race.player.finished && !race.player.busted) || !!(MS.run && MS.run.res) || !!race.zbOver } : null),   // (the drive through the school over: null, left at once and not kept, its hidden track opens no recording later) (race.zbOver: a novelty's own mode over by its rule, js/zabava/: the elimination race, the pursuit, the drag race)
     zaseden: () => !!(race && bg === 'race' && ((screen === 'none' && !paused && phase !== 'done' && !replay) || (replay && replay.play)))
   };
   // Najboljše vožnje (js/najboljse.js): a time trial driven alone over the finish (as Zadnji posnetki's dirka; not a special mission, not

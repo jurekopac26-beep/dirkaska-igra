@@ -125,12 +125,28 @@ try {
   const p = await school();
   T.check('Ponovi starts the drive again: the HUD back, no results', p.hud && p.body && !p.izid, JSON.stringify(p));
 
-  // 7. the end again, then Nazaj: the Šola vožnje screen, no school element
-  await page.evaluate(() => { window.__end = true; });
+  // 7. a drive long enough for its recording (40 samples and more: Orodje za napake asks about an unfinished one): left before its end the
+  // question comes, over the results' panel too (its Ne can be tapped); past the end Nazaj goes back at once, with no question
   await page.waitForFunction(() => window.__game.phase === 'racing', null, { timeout: 60000 }).catch(() => {});
+  await simulate(page, 8);
+  // (the pause's own button tapped: the question comes from the tap, __game.onAction goes past it)
+  const q = await page.evaluate(async () => { document.querySelector('#pause [data-act="to-title"], [data-act="to-title"]').click(); await new Promise(r => setTimeout(r, 200));
+    const no = document.querySelector('#nk-vpr [data-v="ne"]'); if (!no) return { vpr: false };
+    const iz = document.createElement('div'); iz.id = 'sola-izid'; document.body.appendChild(iz);   // (the results' own layer, css/sola.css)
+    const b = no.getBoundingClientRect(), e = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); iz.remove();
+    return { vpr: true, top: e === no, hit: e && (e.id || e.tagName) }; });
+  T.check('an unfinished drive asks before it is left, the question over the results\' layer', q.vpr && q.top, JSON.stringify(q));
+  await page.click('#nk-vpr [data-v="ne"]');
+  await page.waitForFunction(() => window.__game.screen === 'title', null, { timeout: 60000 });
+  await act('sola-go');
+  await page.waitForFunction(() => window.__game.race && window.__game.race.track.def.id === 'sola' && window.__game.phase === 'racing', null, { timeout: 120000 }).catch(() => {});
+  await simulate(page, 8);
+  await page.evaluate(() => { window.__end = true; });
   await simulate(page, 0.5);
   await page.waitForSelector('#sola-izid', { timeout: 10000 });
   await page.click('#sola-izid [data-act="to-school"]');
+  const nq = await page.evaluate(() => ({ vpr: !!document.getElementById('nk-vpr'), screen: window.__game.screen }));
+  T.check('Nazaj after the whole drive goes back at once, no question', !nq.vpr && nq.screen === 'school', JSON.stringify(nq));
   await page.waitForFunction(() => window.__game.screen === 'school' && !document.getElementById('sola-izid'), null, { timeout: 60000 });
   const b = await school();
   T.check('Nazaj: the Šola vožnje screen, the HUD and the results gone', !b.hud && !b.body && !b.izid, JSON.stringify(b));

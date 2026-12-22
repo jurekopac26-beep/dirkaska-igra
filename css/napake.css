@@ -152,7 +152,7 @@ html[lang="en"] .nk-setrow { display: none; }   /* (the tool is Slovenian only) 
 .nk-big-c:empty { display: none; }
 .nk-big .nk-big-x { position: absolute; right: calc(10px + var(--sr)); top: calc(10px + var(--st)); min-height: 40px; padding: 0 14px; border-radius: 10px; border: 2px solid rgba(255,255,255,.55); background: rgba(20,24,31,.88); color: #fff; font: 700 15px/1 var(--f-ui); cursor: pointer; }
 /* the question at leaving a race before its finish: Da / Ne side by side, Ne marked (Enter takes the marked one) */
-.nk-dlg.nk-vpr { z-index: 26; }
+.nk-dlg.nk-vpr { z-index: 56; }   /* (over every result shown over the game: the school's 30, the missions' 40, zabava's 55) */
 .nk-vpr .nk-box { width: min(440px, 100%); }
 .nk-vpr h3 { font-size: 19px; color: #fff; }
 .nk-yn { display: flex; gap: 10px; margin-top: 12px; }
