@@ -386,8 +386,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             for (const [y, z] of [[0.3, -0.13], [0.3, 0.13], [0.49, 0.13], [0.42, -0.135]]) K.discX(1.194, y, z, 0.011, 5, IR, 1, o);
             K.cyl([1.15, 0.515, 0.05], [1.15, 0.555, 0.05], 0.022, HO, ob(6, { capB: YE }));
             th([[0.955, 0.51, 0.06], [0.955, 0.64, 0.075]], AL); K.box(0.955, 0.635, 0.075, 0.012, 0.022, 0.03, 0, YE, YE, false, o);
-            // the filter's snout, the water pump's pulley, the alternator with its pulley, the belt round the three pulleys, the oil filter
-            K.deli('filter_zraka', () => pipe([[1.24, 0.57, -0.2], [1.42, 0.55, -0.26]], 0.034, HO));
+            // the filter's snout and its lid's clips, the water pump's pulley, the alternator with its pulley, the belt round the three pulleys, the oil filter
+            K.deli('filter_zraka', () => { pipe([[1.24, 0.57, -0.2], [1.42, 0.55, -0.26]], 0.034, HO);
+              for (const x of [1.07, 1.19]) K.box(x, 0.585, -0.278, 0.02, 0.03, 0.008, 0, AL, AL, false, o); });
             K.cyl([1.19, 0.465, -0.07], [1.22, 0.465, -0.07], 0.042, HO, ob(6, { capB: AL }));
             K.cyl([1.09, 0.44, -0.235], [1.19, 0.44, -0.235], 0.05, AL, ob(8, { capA: IR, capB: AL2 }));
             K.cyl([1.19, 0.44, -0.235], [1.22, 0.44, -0.235], 0.026, HO, ob(6, { capB: AL }));
