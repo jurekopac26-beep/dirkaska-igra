@@ -14,7 +14,7 @@
   'use strict';
   if (typeof World === 'undefined' || !World.api) return;
   const API = World.api;
-  const { GB, RB, box, cyl, ico, lerp, nrGround, nrLCf, nrLump, nrNear, rng, sstep } = API;
+  const { GB, NRC, NRT, RB, box, cyl, ico, lerp, nrGH, nrGround, nrLCf, nrLump, nrNear, nrTileOn, rng, sstep } = API;
   // the text boards: place names (the town, the city, the country, the villages and the district round the circuit, the region, the province
   // next door), the grandstands' names (def.stands), the start line's, the DRS boards
   const TZ_BAN = [['TUZLA', '#c8102e', '#fff', '#fff'], ['İSTANBUL', '#16213e', '#fff', '#c8102e'], ['BAŞLANGIÇ · BİTİŞ', '#16181c', '#fff', '#c8102e'], ['TÜRKİYE', '#c8102e', '#fff', '#fff'],
@@ -234,6 +234,15 @@
   // 10 cm over the ground, the circuit's darker asphalt; the link not within 1.5 m past the barriers: behind the track's, as its gates),
   // the drift course rising 4 cm along its loop (its hairpin's legs, one over the other near the apex, never in the same place); the
   // link's white edge lines in their own mesh (3 cm over its asphalt and drawn over it)
+  // (tzGround: the ground as drawn: nrGround's 8 m cells on the full tiles, 32 m cells on the coarse outer ring's, nrTileOn; there the two
+  // differ by up to 25 cm and the big road would go under)
+  function tzGround(x, z) {
+    const G = API.NR.G, gx = (x - G.x0) / NRC, gz = (z - G.z0) / NRC, ti = Math.floor(gx / NRT), tj = Math.floor(gz / NRT);
+    if (nrTileOn(ti, tj) !== 2) return nrGround(x, z);
+    const i = Math.floor(gx / 4) * 4, j = Math.floor(gz / 4) * 4, u = gx / 4 - i / 4, v = gz / 4 - j / 4, b = nrGH(i + 4, j), c = nrGH(i, j + 4);   // (nrTileGeo's two triangles, st = 4)
+    if (u + v <= 1) { const a = nrGH(i, j); return a + u * (b - a) + v * (c - a); }
+    const d = nrGH(i + 4, j + 4); return d + (1 - u) * (c - d) + (1 - v) * (b - d);
+  }
   function tzRoads({ root, tex, exclPush, CR }, st) {
     const rb = new RB(true), eb = new RB(true), col = [0.9, 0.9, 0.92], EA = [0.6, 0.47, 0.34], EM = [0.7, 0.57, 0.42];
     const lb = new RB(), LC = [0.94, 0.94, 0.9], BIG = TZ_WAYS.filter(W => W[0] === 3).map(W => tzPts(W.slice(1), false));
@@ -245,7 +254,7 @@
         const [x, z] = pts[q], a = pts[Math.max(0, q - 1)], b = pts[Math.min(pts.length - 1, q + 1)], dx = b[0] - a[0], dz = b[1] - a[1], dl = Math.hypot(dx, dz) || 1;
         if (q) along += Math.hypot(x - pts[q - 1][0], z - pts[q - 1][1]);
         const nn = nrNear(x, z); if (nn.i >= 0 && nn.dd < 4 + HW) { prev = lp = -1; continue; }
-        const nx = -dz / dl, nz = dx / dl, row = [-HW, 0, HW].map(o => { const px = x + nx * o, pz = z + nz * o; return [px, nrGround(px, pz) + 0.08, pz]; });   // (left to right in the way's direction: (nx, nz) its right)
+        const nx = -dz / dl, nz = dx / dl, row = [-HW, 0, HW].map(o => { const px = x + nx * o, pz = z + nz * o; return [px, tzGround(px, pz) + 0.08, pz]; });   // (left to right in the way's direction: (nx, nz) its right)
         const r = B.row(row, C, row.map((e, j) => [j * HW / 4, along / 4]));
         if (prev >= 0) B.link(prev, r, 0, 2); prev = r;
         if (kind === 3) {   // (its lines: 3 cm over the asphalt; none on another of its ways)

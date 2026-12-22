@@ -128,7 +128,7 @@
   };
   chain('tuzla', (K) => {
     for (const f of TZ6.tower) { tower(K, f, 37); keepOff(K, pts(f), 6); }
-    for (const f of TZ6.stand) { bleacher(K, f); keepOff(K, pts(f), 7); }
+    for (const f of TZ6.stand) { bleacher(K, f); keepOff(K, pts(f), 7); (K.out.paveOff || (K.out.paveOff = [])).push(pts(f)); }   // (paveOff: the paving round the builder's stands ends at them, js/world-ljudje.js: w1505764625 by MARMARA)
     for (const f of TZ6.heli) { pad(K, f); keepOff(K, pts(f), 5); }
   });
 
