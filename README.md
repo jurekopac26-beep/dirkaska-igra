@@ -19,13 +19,9 @@ Proge v vrstnem redu menija (`index.html`). Opis vsake proge (oblika, višine, o
 - [Aguascalientes, Mehika](docs/proge/aguascalientes.md)
 - [Chapman's Peak, Južna Afrika](docs/proge/chapman.md)
 - [Tianmen, Kitajska](docs/proge/tianmen.md)
-- [Irohazaka, Japonska](docs/proge/iroha.md)
 - [Rio do Rastro, Brazilija](docs/proge/rastro.md)
-- [Crystal Palace, Anglija](docs/proge/cpalace.md)
 - [Rio de Janeiro, Brazilija](docs/proge/rio.md) (resnično dirkališče; od 5. 11. 2026 testna, se ne posodablja več)
-- [Medvode, Slovenija](docs/proge/medvode.md)
 - [Montréal, Kanada](docs/proge/montreal.md)
-- [Marrakesh, Maroko](docs/proge/marrakesh.md)
 - [Livorno, Italija](docs/proge/livorno.md)
 - [Bâlea, Romunija](docs/proge/balea.md)
 - [Džebel Hafit, Združeni arabski emirati](docs/proge/hafit.md)
@@ -42,7 +38,6 @@ Proge v vrstnem redu menija (`index.html`). Opis vsake proge (oblika, višine, o
 - [London, Anglija](docs/proge/london.md)
 - [Zandvoort, Nizozemska](docs/proge/zandvoort.md)
 - [Dadès, Maroko](docs/proge/dades.md)
-- [Furka, Švica](docs/proge/furka.md)
 - [Santo Antão, Zelenortski otoki](docs/proge/santoantao.md)
 - [Gudauri, Gruzija](docs/proge/gudauri.md)
 - [Ngorongoro, Tanzanija](docs/proge/ngorongoro.md)
@@ -78,12 +73,7 @@ Proge v vrstnem redu menija (`index.html`). Opis vsake proge (oblika, višine, o
 - [Canaries, Sveta Lucija](docs/proge/canaries.md)
 - [Savusavu, Fidži](docs/proge/savusavu.md)
 - [Koror, Palau](docs/proge/koror.md)
-- [Irishtown, Jamajka](docs/proge/irishtown.md)
 - [Vaoala, Samoa](docs/proge/vaoala.md)
-
-Na odločanju (`pending: true`): iz Anglije ostane ena med Crystal Palace in Londonom (odločitev uporabnika 8. 11. 2026: London pride v igro z novimi progami, nato uporabnik izbere, druga dobi `test: true`); iz Japonske ostane prava proga Hakone (Suzuka in Irohazaka sta po odločitvi 9. 11. 2026 testni); iz Maroka sta Marrakesh in Dadès od 8. 11. 2026 ob 22.03 na odločanju (država z dvema ali več progami brez izbire ima vse na odločanju, iz take države novih prog ne delamo; Crystal Palace in London sta na odločanju skupaj); Finska ni na odločanju (Ouninpohja je testna, nova proga je Koli). Do izbire so Crystal Palace, Irohazaka in Marrakesh (zgoraj) v igri in testih, a zamrznjene kot testne (odločitev uporabnika 8. 11. 2026: nobena seja jih ne posodablja); meni jih pokaže za pravimi in pred testnimi, na tabli z oznako PENDING (stari seznam pod naslovom »Na odločanju · ostane ena«).
-
-Iz Avstralije ostane Bathurst (zgoraj; izbira uporabnika 9. 11. 2026 med Bathurstom in Great Alpine Road, ki sta bila od 6. 11. 2026 na odločanju); Great Alpine Road je od 9. 11. 2026 testna, prav tako od 6. 11. 2026 Longford, Mount Hotham, Newcastle in Townsville (spodaj).
 - [Krásna Hôrka, Slovaška](docs/proge/krasnahorka.md)
 - [Envalira, Andora](docs/proge/envalira.md)
 - [Ujarrás, Kostarika](docs/proge/ujarras.md)
@@ -91,43 +81,17 @@ Iz Avstralije ostane Bathurst (zgoraj; izbira uporabnika 9. 11. 2026 med Bathurs
 - [Trebević, Bosna in Hercegovina](docs/proge/trebevic.md)
 - [Chamarel, Mavricij](docs/proge/chamarel.md)
 
+Na odločanju (`pending: true`, zamrznjene): London, Dadès, Džebel Hafit in Kudowa-Zdrój (zgoraj).
+
 Za izbris · samo za testiranje (`test: true`, glej `CLAUDE.md`):
 
 - Jezero Ring (opis še ni napisan)
-- Riviera, Francija (opis še ni napisan)
 - Monte Carlo, Monako (opis še ni napisan; od 29. 10. 2026 testna, se ne posodablja več)
-- Gorski reli (opis še ni napisan)
-- Bakreni gozd (opis še ni napisan)
 - [Toskana, Italija](docs/proge/toskana.md)
-- [Gromski rt](docs/proge/toskana.md) (opis skupaj s Toskano)
-- [Santa Monica Mountains, ZDA](docs/proge/mulholland.md) (resnična pot; od 4. 11. 2026 testna, se ne posodablja več)
 - [Sogeri, Papua Nova Gvineja](docs/proge/sogeri.md) (od 22. 11. 2026 testna, prava proga je Tapini)
-- [Hải Vân, Vietnam](docs/proge/haivan.md) (od 22. 11. 2026 testna, prava proga je Mã Pí Lèng)
-- [Longyearbyen, Norveška](docs/proge/longyearbyen.md) (od 24. 11. 2026 testna; Norveška nima prave proge)
-- [Detroit, ZDA](docs/proge/detroit.md) (resnična pot; od 4. 11. 2026 testna, se ne posodablja več)
-- [Moki Dugway, ZDA](docs/proge/moki.md) (resnična pot; od 4. 11. 2026 testna, se ne posodablja več)
-- [Riverside, ZDA](docs/proge/riverside.md) (resnična pot; od 4. 11. 2026 testna, se ne posodablja več)
-- [Mauna Kea, ZDA](docs/proge/maunakea.md) (resnična pot; od 4. 11. 2026 testna, se ne posodablja več)
-- [Big Sur, ZDA](docs/proge/bigsur.md) (resnična pot; od 5. 11. 2026 testna, se ne posodablja več)
-- [Uncompahgre, ZDA](docs/proge/uncompahgre.md) (resnična pot; od 5. 11. 2026 testna, se ne posodablja več)
-- [Beartooth, ZDA](docs/proge/beartooth.md) (resnična pot; od 5. 11. 2026 testna, se ne posodablja več)
-- [Mount Baldy, ZDA](docs/proge/baldy.md) (resnična pot; od 5. 11. 2026 testna, se ne posodablja več)
-- [Monterey, ZDA](docs/proge/monterey.md) (resnična pot; od 5. 11. 2026 testna, se ne posodablja več)
-- [Palomar Mountain, ZDA](docs/proge/palomar.md) (resnična pot; od 5. 11. 2026 testna, se ne posodablja več)
 - [Vršič, Slovenija](docs/proge/vrsic.md) (resnična pot; od 6. 11. 2026 testna, se ne posodablja več)
 - [Ouninpohja, Finska](docs/proge/ouninpohja.md) (resnična pot; od 8. 11. 2026 testna, se ne posodablja več)
-- [Longford, Avstralija](docs/proge/longford.md) (resnična pot; od 6. 11. 2026 testna, se ne posodablja več)
-- [Mount Hotham, Avstralija](docs/proge/hotham.md) (resnična pot; od 6. 11. 2026 testna, se ne posodablja več)
-- [Newcastle, Avstralija](docs/proge/newcastle.md) (resnična pot; od 6. 11. 2026 testna, se ne posodablja več)
-- [Townsville, Avstralija](docs/proge/townsville.md) (resnična pot; od 6. 11. 2026 testna, se ne posodablja več)
 - [Zürich, Švica](docs/proge/zurich.md) (mestna proga po pravih ulicah; od 7. 11. 2026 testna, se ne posodablja več)
-- [Mount Buller, Avstralija](docs/proge/mountbuller.md) (resnična pot; od 5. 11. 2026 testna, se ne posodablja več)
-- [Toronto, Kanada](docs/proge/toronto.md) (resnična pot; od 5. 11. 2026 testna, se ne posodablja več)
-- [Trois-Rivières, Kanada](docs/proge/troisrivieres.md) (resnična pot; od 5. 11. 2026 testna, se ne posodablja več)
-- [Sani Pass, Južna Afrika](docs/proge/sani.md) (resnična pot; od 5. 11. 2026 testna, se ne posodablja več)
-- [Bang Saen, Tajska](docs/proge/bangsaen.md) (resnična pot; od 5. 11. 2026 testna, se ne posodablja več)
-- [Great Alpine Road, Avstralija](docs/proge/greatalpine.md) (resnična pot; od 9. 11. 2026 testna, se ne posodablja več)
-- [Espinazo del Diablo, Mehika](docs/proge/espinazo.md) (resnična pot; od 13. 11. 2026 testna, se ne posodablja več)
 
 ## Nov meni
 
@@ -270,7 +234,7 @@ Razdelek sestavi `node tools/zasluge.mjs` iz [`docs/zasluge/`](docs/zasluge/) (e
 - Glas sovoznika (angleški klici na odprtih cestah, `js/data/sovoznik-en.js`): govorni model [Kokoro-82M](https://github.com/hexgrad/kokoro) (hexgrad) z glasom `bm_george`, licenca [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0); model v obliki ONNX (onnx-community/Kokoro-82M-v1.0-ONNX, prek npm v paketu `kokoro-q8-shards` 1.0.0) in glasovi iz paketa [kokoro-js](https://www.npmjs.com/package/kokoro-js) 1.2.1 (Apache 2.0), izgovorjava besed po slovarjih [misaki](https://github.com/hexgrad/misaki) (Apache 2.0). Besede so izgovorjene s tem modelom in shranjene kot posnetki (`tools/sovoznik-glas.py`); igra modela ne nosi s seboj.
 - Ostrenje slike (kakovost »Visoka«, ko je slika narisana pod ločljivostjo zaslona): lastna izvedba po zgledu metode [FidelityFX CAS](https://github.com/GPUOpen-Effects/FidelityFX-CAS) (contrast adaptive sharpening, © Advanced Micro Devices, Inc., licenca MIT) z odkrivanjem šuma po RCAS iz [FidelityFX Super Resolution 1](https://github.com/GPUOpen-Effects/FidelityFX-FSR) (© Advanced Micro Devices, Inc., licenca MIT); njune kode v igri ni, senčilo je `cas` v `js/render.js`.
 - Filter vzdevkov svetovne lestvice (`streznik/svetovna-lestvica/src/besede.js`): seznam [List of Dirty, Naughty, Obscene, and Otherwise Bad Words](https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words) (sodelavci repozitorija LDNOOBW; 16 jezikov, prebrano 13. 11. 2026), licenca [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Prirejen: besede zapisane samo s črkami a–z (brez naglasov in presledkov) in v rot13, besede, ki so v drugem jeziku nedolžne ali imena, izpuščene; dopolnjen z lastnimi besedami.
-- Proge Jezero, Toskana, Gozd, Grom, Gora in Riviera (`jezero`, `toskana`, `gozd`, `grom`, `gora`, `riviera`): postavitev, višine in okolica so ročno narisane, brez podatkov OpenStreetMap ali višinskega modela, zato tuja licenca ni potrebna.
+- Progi Jezero in Toskana (`jezero`, `toskana`): postavitev, višine in okolica so ročno narisane, brez podatkov OpenStreetMap ali višinskega modela, zato tuja licenca ni potrebna.
 - Žive meje in zidovi ob progah Los Caracoles, El Jem, Hiva, Livorno, Mombasa, Montréal, Portobelo, Rio do Rastro, Spa, Trebević in Vaoala (`barrier=hedge`, `wall`, `dry_stone_wall` do 60 m od ceste): © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, licenca [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Iz njih izpeljani podatki v `js/data/zivice.js` (`tools/cesta/zivice.py`) so na voljo pod ODbL 1.0.
 - Proga Aguascalientes (sredinska črta ovala, servisne ceste, stavbe in raba zemljišč): © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, licenca [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), prek [OSM API](https://api.openstreetmap.org). Iz njih izpeljani podatki v `js/tracks/aguascalientes.js` so na voljo pod ODbL 1.0.
 - Višine, teren in obzorje Aguascalientesa: Copernicus DEM GLO-30: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
