@@ -55,7 +55,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         door: [1.0, -0.5],
       },
       wheels: { style: 'std', spokes: 5, w: 0.27, rim: [0.2, 0.21, 0.23], cap: [0.1, 0.1, 0.11], gap: 0.04 },
-      hi: true, budget: { inner: 1900 }, budgetHi: { inner: 2500 },   // (its two motor bays, build's end; its cabin: the dashboard with its displays, the wheel, the seats, the console, the doors' cards: the inner block over a car's 800; drawn only once a door opens, a pane breaks or a part is off)
+      hi: true, budget: { inner: 1400 }, budgetHi: { inner: 1750 },   // (its cabin first, the two motor bays with what it leaves, build's end; the cabin: the dashboard with its displays, the wheel, the seats, the console, the doors' cards: the inner block over a car's 800; drawn only once a door opens, a pane breaks or a part is off)
       build(K) {
         const P = K.paint, B = K.black, G = K.GLASS, DK = [0.08, 0.08, 0.09], D = [0.12, 0.12, 0.13], TEAL = [0.06, 0.72, 0.74], LED = [0.95, 0.96, 1.0], RED = [0.62, 0.04, 0.06];
         // the shell: the paint; the glass (the windscreen, the side windows, the roof, the rear glass); the sills dark between the arches,
@@ -248,7 +248,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             for (const a of [0, Math.PI]) K.bar(at(a, 0.075, -0.004), at(a, 0.115, -0.004), 0.013, a ? TEAL : PL3, inn());
             K.cyl(at(0, 0, -0.012), at(0, 0, 0.02), 0.05, PL, inn({ n: 8, capA: PL2 }));
             for (const sd of [-1, 1]) K.bar(at(0, 0, 0.06), at(sd > 0 ? 0 : Math.PI, 0.2, 0.05), 0.008, PL3, inn({ n: 3 }));
-            K.cyl(at(0, 0, 0.02), [0.6, 0.74, DZ], 0.03, PL, inn({ n: 6 })); }
+            K.cyl(at(0, 0, 0.02), [0.6, 0.74, DZ], 0.03, PL, inn({ n: 6, capA: null, capB: null })); }
           // the front seats: light upholstery, dark bolsters, the head rest one with the back, a turquoise line down the back; the belts
           // across, their buckles by the console
           for (const sd of [-1, 1]) { const z = sd * 0.4, x0 = -0.2;
@@ -293,85 +293,70 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             rc(0.7, 0.47, 0.003, 0.16, 0.13, BLK);
             rc(0.05, 0.45, 0.003, 0.7, 0.07, PL2);
             K.bar([-0.2, 0.7, z - sd * 0.004], [-0.14, 0.64, z - sd * 0.05], 0.009, PL3, { n: 3, inner: true, host }); } }
-        // ---- the motor bays (KOLIBRI's level, this car's own drive: no engine but a motor on each axle; seen once the bonnet, the boot
-        //      lid or a bumper is off). In front: the drive unit low between the wheels (the motor across, its reduction gear, the half
-        //      shafts), the inverter with its cooling fins on it, the on-board charger beside it, the orange high-voltage cables back
-        //      through the bulkhead to the battery in the floor; the 12 V battery, the electric brake booster with its reservoir, the
-        //      climate's compressor, the coolant's pump and hoses, the radiator with two fans behind the low intake, the bottles; the
-        //      strut towers, the rails, the crash bar. At the rear: the bigger motor with its own inverter ----
-        { const o = { inner: true, part: 'body' }, AL = [0.66, 0.67, 0.7], AL2 = [0.5, 0.51, 0.54], AL3 = [0.36, 0.37, 0.4], HV = [0.95, 0.42, 0.05], HO = [0.09, 0.09, 0.1], CS = [0.14, 0.14, 0.15], CS2 = [0.22, 0.22, 0.24], ST = [0.26, 0.27, 0.29];
+        // ---- the motor bays (this car's own drive: no engine but a motor on each axle; seen once the bonnet, the boot lid or a bumper is
+        //      off), what the cabin leaves of the inner block's limit: 146 triangles, Visoki 482; only the faces one can see. In front: the
+        //      drive unit with its inverter, the on-board charger beside it, the orange high-voltage cable back through the bulkhead to the
+        //      battery in the floor, the 12 V battery, the brakes' reservoir, the radiator with its two fans, the bottles, the strut
+        //      towers, the crash bar; at the rear the second drive unit. Visoki: the motors themselves, the booster, the
+        //      compressor, the pump, the hoses, the rails, the fans' blades ----
+        { const o = { inner: true, part: 'body' }, hi = K.hi, AL = [0.66, 0.67, 0.7], AL2 = [0.5, 0.51, 0.54], AL3 = [0.36, 0.37, 0.4], HV = [0.95, 0.42, 0.05], HO = [0.09, 0.09, 0.1], CS = [0.14, 0.14, 0.15], CS2 = [0.22, 0.22, 0.24], ST = [0.26, 0.27, 0.29];
           const PS = K.shade(P, 0.55), PS2 = K.shade(P, 0.7), YL = [0.95, 0.78, 0.12], TK = [0.86, 0.87, 0.83];
-          const bx = (x, y, z, l, h, w, col, top) => K.box(x, y, z, l, h, w, 0, col, top || col, true, o), rc = (x, y, z, w, h, col, dir) => K.rect(x, y, z, w, h, col, Object.assign({ dir }, o));
-          const tb = (pts, r, col, n) => { for (let i = 1; i < pts.length; i++) K.bar(pts[i - 1], pts[i], r, col, Object.assign({ n: n || 4 }, o)); };   // (a cable or a hose through its points)
-          const cy = (a, b, r, col, ca, cb, n, x) => K.cyl(a, b, r, col, Object.assign({ n: n || 8, capA: ca || null, capB: cb || null }, x || {}, o));
-          // the bay's shell: the bulkhead, the tray under it, the rails to the crash bar behind the bumper, the strut towers, the support
+          const rc = (x, y, z, w, h, col, dir) => K.rect(x, y, z, w, h, col, Object.assign({ dir }, o));
+          // a box of the faces named only (t top, f front, b back, r right, l left; y its foot): the hidden ones are not drawn
+          const bf = (s, x, y, z, l, h, w, col, top) => { for (const c of s) { if (c === 't') rc(x, y + h, z, l, w, top || col, 'y'); else if (c === 'f') rc(x + l / 2, y + h / 2, z, w, h, col, 'x');
+            else if (c === 'b') rc(x - l / 2, y + h / 2, z, w, h, col, '-x'); else rc(x, y + h / 2, z + (c === 'r' ? w / 2 : -w / 2), l, h, col, c === 'r' ? 'z' : '-z'); } };
+          const tb = (pts, r, col, n) => { for (let i = 1; i < pts.length; i++) K.bar(pts[i - 1], pts[i], r, col, Object.assign({ n: n || 3 }, o)); };   // (a cable or a hose through its points)
+          const cy = (a, b, r, col, ca, cb, n) => K.cyl(a, b, r, col, Object.assign({ n: n || 8, capA: ca || null, capB: cb || null }, o));
+          // the bay's shell: the bulkhead, the tray under it, the strut towers, the beam over the radiator, the crash bar behind the bumper
           rc(1.035, 0.59, 0, 1.3, 0.56, PS, 'x');
           rc(1.62, 0.292, 0, 1.12, 1.28, CS, 'y');
-          for (const sd of [-1, 1]) {
-            bx(1.67, 0.43, sd * 0.6, 1.26, 0.09, 0.08, PS, PS2);
-            bx(1.42, 0.52, sd * 0.585, 0.17, 0.22, 0.13, PS, PS2); rc(1.42, 0.7415, sd * 0.585, 0.09, 0.08, AL3, 'y');
-            bx(2.24, 0.3, sd * 0.68, 0.05, 0.32, 0.12, PS, PS2); }
-          bx(2.24, 0.62, 0, 0.06, 0.04, 1.46, PS, PS2);
-          K.box(2.32, 0.42, 0, 0.05, 0.1, 1.36, 0, AL2, AL, false, o);
-          // the front drive unit: the motor across (its turquoise band, its end cover), the reduction gear, the half shafts
-          // to the wheels, the cross member under it
-          cy([1.46, 0.43, -0.34], [1.46, 0.43, 0.1], 0.125, AL2, CS2, null); cy([1.46, 0.43, -0.2], [1.46, 0.43, -0.15], 0.129, TEAL);
-          bx(1.45, 0.305, 0.18, 0.3, 0.23, 0.16, AL, AL2);
-          for (const sd of [-1, 1]) { tb([[1.42, 0.37, sd > 0 ? 0.26 : -0.34], [1.42, 0.35, sd * 0.655]], 0.022, ST); }
-          bx(1.72, 0.3, 0, 0.09, 0.06, 1.1, ST, AL3);
-          // the inverter on the motor (its fins, its phase box down to the motor), the on-board charger on the left, the high-voltage
-          // cables: from the inverter and the charger back through the bulkhead, across between them, forward to the compressor
-          bx(1.46, 0.56, 0.02, 0.38, 0.13, 0.42, AL2, AL);
-          for (let i = 0; i < 5; i++) rc(1.46, 0.692, -0.12 + i * 0.07, 0.3, 0.022, AL2, 'y');
-          bx(1.69, 0.5, 0.02, 0.08, 0.15, 0.3, CS, CS2);
-          bx(1.38, 0.57, -0.37, 0.4, 0.11, 0.24, CS2, AL3); rc(1.38, 0.6825, -0.37, 0.26, 0.13, CS, 'y');
-          for (const z of [0.1, 0.17]) tb([[1.28, 0.62, z], [1.15, 0.6, z], [1.04, 0.44, z]], 0.017, HV, 3);
-          tb([[1.19, 0.62, -0.34], [1.04, 0.5, -0.3]], 0.015, HV, 3);
-          tb([[1.52, 0.62, -0.26], [1.52, 0.62, -0.18]], 0.017, HV, 3);
-          tb([[1.72, 0.55, 0.16], [1.82, 0.52, 0.24], [1.86, 0.45, 0.3]], 0.014, HV, 3);
-          // the 12 V battery on its tray (the garage's in its place, should the car get one), the brake booster and its reservoir
-          bx(1.2, 0.5, 0.44, 0.24, 0.025, 0.18, ST);
-          K.deli('akumulator', () => { bx(1.2, 0.525, 0.44, 0.2, 0.17, 0.14, HO, CS2); rc(1.13, 0.6965, 0.44, 0.035, 0.035, [0.7, 0.1, 0.08], 'y'); rc(1.27, 0.6965, 0.44, 0.035, 0.035, AL, 'y'); });
-          cy([1.04, 0.76, -0.4], [1.14, 0.76, -0.4], 0.075, CS, null, CS2, 7); bx(1.18, 0.73, -0.4, 0.09, 0.05, 0.05, AL2); bx(1.18, 0.78, -0.4, 0.09, 0.055, 0.07, [0.9, 0.84, 0.5], HO);
-          // the cooling: the radiator's core with its two fans and their shroud, the pump, the hoses to the inverter and the motor; the
-          // climate's compressor; the coolant's and the washer's bottles
-          K.box(2.2, 0.31, 0, 0.05, 0.31, 1.16, 0, AL3, AL2, false, o); rc(2.1715, 0.465, 0, 1.08, 0.28, CS, '-x');
-          for (const sd of [-1, 1]) { K.discX(2.165, 0.465, sd * 0.26, 0.13, 10, CS2, -1, o); K.discX(2.16, 0.465, sd * 0.26, 0.045, 6, HO, -1, o); }
-          for (let i = 0; i < 4; i++) rc(2.2265, 0.35 + i * 0.075, 0, 1.08, 0.022, CS, 'x');
-          bx(1.97, 0.32, -0.3, 0.12, 0.1, 0.1, AL2, AL3);
-          tb([[2.17, 0.58, -0.48], [2.02, 0.64, -0.42], [1.75, 0.655, -0.2], [1.64, 0.63, -0.14]], 0.021, HO);
-          tb([[2.17, 0.36, -0.46], [2.02, 0.37, -0.32]], 0.021, HO); tb([[1.93, 0.37, -0.3], [1.74, 0.42, -0.26], [1.58, 0.43, -0.26]], 0.021, HO);
-          cy([1.88, 0.4, 0.22], [1.88, 0.4, 0.44], 0.065, AL, null, CS2, 7);
-          bx(1.98, 0.5, -0.57, 0.17, 0.16, 0.14, TK, [0.74, 0.76, 0.72]); cy([1.98, 0.66, -0.57], [1.98, 0.685, -0.57], 0.03, HO, null, CS2, 5);
-          bx(1.98, 0.46, 0.57, 0.17, 0.19, 0.14, [0.8, 0.85, 0.9], [0.7, 0.75, 0.8]); cy([1.98, 0.65, 0.57], [1.98, 0.675, 0.57], 0.03, [0.12, 0.3, 0.72], null, [0.12, 0.3, 0.72], 5);
-          // the rear drive unit under the boot: the bigger motor, its gear, the half shafts, its inverter, the cables forward, the subframe
-          cy([-1.56, 0.44, -0.36], [-1.56, 0.44, 0.12], 0.15, AL2, CS2, null); cy([-1.56, 0.44, -0.2], [-1.56, 0.44, -0.14], 0.154, TEAL);
-          bx(-1.54, 0.3, 0.21, 0.34, 0.27, 0.18, AL, AL2);
-          for (const sd of [-1, 1]) tb([[-1.5, 0.38, sd > 0 ? 0.3 : -0.36], [-1.5, 0.35, sd * 0.655]], 0.024, ST);
-          bx(-1.66, 0.6, 0, 0.32, 0.12, 0.46, AL2, AL); for (let i = 0; i < 4; i++) rc(-1.66, 0.722, -0.12 + i * 0.08, 0.26, 0.024, AL2, 'y');
-          tb([[-1.62, 0.66, -0.21], [-1.62, 0.64, -0.4], [-1.38, 0.34, -0.42], [-1.2, 0.34, -0.3]], 0.02, HV, 3);
-          bx(-1.84, 0.31, 0, 0.09, 0.06, 1.12, ST, AL3);
-          if (K.hi) {   // (Visoki: the bolts, the plugs, the clips, the leads and the thin pipes)
-            for (const sd of [-1, 1]) { for (const [dx, dz] of [[-0.06, -0.045], [0.06, -0.045], [0, 0.05]]) cy([1.42 + dx, 0.74, sd * 0.585 + dz], [1.42 + dx, 0.755, sd * 0.585 + dz], 0.01, AL, null, AL, 5);   // (the strut tops' nuts)
-              for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2, y = 0.465, z = sd * 0.26; K.face([[2.163, y + Math.sin(a) * 0.04, z + Math.cos(a) * 0.04], [2.163, y + Math.sin(a) * 0.125, z + Math.cos(a) * 0.125], [2.163, y + Math.sin(a + 0.45) * 0.125, z + Math.cos(a + 0.45) * 0.125]], AL3, o); }   // (the fans' blades)
-              for (const x of [1.18, 1.95]) rc(x, 0.475, sd * 0.5585, 0.05, 0.03, AL3, sd > 0 ? '-z' : 'z'); }
-            bx(2.24, 0.27, 0, 0.06, 0.04, 1.46, PS, PS2); cy([1.42, 0.38, 0.26], [1.42, 0.38, 0.3], 0.075, AL2, null, AL3);   // (the lower beam, the differential's housing, the shafts' boots)
-            for (const [x, y, z0, sd] of [[1.42, 0.37, 0.3, 1], [1.42, 0.37, -0.34, -1], [-1.5, 0.38, 0.3, 1], [-1.5, 0.38, -0.36, -1]]) cy([x, y, z0], [x, y - 0.004, z0 + sd * 0.08], 0.052, HO, null, null, 6, { r2: 0.03 });
-            bx(1.42, 0.745, 0, 0.035, 0.022, 1.06, AL2, AL);   // (the brace between the towers)
-            for (const x of [1.3, 1.62]) for (const z of [-0.16, 0.2]) cy([x, 0.69, z], [x, 0.702, z], 0.011, CS2, null, CS2, 5);   // (the inverter's cover: its bolts, its warning triangle)
-            K.face([[1.7315, 0.56, 0.0], [1.7315, 0.56, -0.07], [1.7315, 0.62, -0.035]], YL, o);
-            for (const z of [0.1, 0.17]) cy([1.25, 0.62, z], [1.285, 0.62, z], 0.026, HV, HV, null, 6);   // (the high-voltage plugs, the glands in the bulkhead)
-            for (const [y, z] of [[0.44, 0.1], [0.44, 0.17], [0.5, -0.3]]) cy([1.036, y, z], [1.06, y, z], 0.03, HO, null, HO, 6);
-            for (let i = 0; i < 3; i++) rc(1.38, 0.684, -0.41 + i * 0.04, 0.22, 0.012, AL2, 'y');   // (the charger's ribs)
-            bx(1.1, 0.56, -0.09, 0.12, 0.1, 0.18, CS, CS2); tb([[1.13, 0.71, 0.44], [1.09, 0.74, 0.36], [1.09, 0.67, -0.04]], 0.009, [0.7, 0.1, 0.08], 3);   // (the fuse box, the live lead to it, the earth to the rail)
-            tb([[1.27, 0.71, 0.44], [1.31, 0.66, 0.52], [1.31, 0.525, 0.585]], 0.009, HO, 3);
-            tb([[1.05, 0.8, 0.5], [1.05, 0.83, 0.2], [1.05, 0.83, -0.24], [1.05, 0.66, -0.3]], 0.012, HO, 4);   // (the loom along the bulkhead; the brake pipes; the climate's pipes)
-            for (const z of [-0.41, -0.385]) tb([[1.22, 0.75, z], [1.24, 0.71, z - 0.13], [1.3, 0.535, -0.6]], 0.005, AL, 3);
-            tb([[1.88, 0.46, 0.4], [1.8, 0.56, 0.47], [1.1, 0.56, 0.6], [1.04, 0.58, 0.6]], 0.01, AL, 4); tb([[1.88, 0.46, 0.34], [2.0, 0.55, 0.36], [2.17, 0.57, 0.36]], 0.01, AL, 4);
-            tb([[1.98, 0.6, -0.5], [1.96, 0.63, -0.4]], 0.01, HO, 4); tb([[1.98, 0.56, -0.5], [1.97, 0.41, -0.34]], 0.01, HO, 4);   // (the coolant bottle's hoses, its level's mark, the washer's pump)
-            rc(1.98, 0.56, -0.499, 0.15, 0.01, [0.2, 0.75, 0.72], 'z'); cy([1.98, 0.49, 0.47], [1.98, 0.49, 0.5], 0.022, HO, HO, null, 6);
-            for (const z of [-0.2, 0.2]) cy([-1.52, 0.72, z], [-1.52, 0.732, z], 0.011, CS2, null, CS2, 5);   // (the rear inverter's bolts, its coolant's hose forward)
-            tb([[-1.82, 0.65, 0.12], [-1.86, 0.52, 0.16], [-1.72, 0.42, 0.33], [-1.2, 0.34, 0.33]], 0.018, HO, 5); } }
+          for (const sd of [-1, 1]) { const q = sd < 0 ? 'r' : 'l';
+            bf('tf' + q + (hi ? 'b' : ''), 1.42, 0.52, sd * 0.585, 0.17, 0.22, 0.13, PS, PS2);
+            if (hi) { rc(1.42, 0.7415, sd * 0.585, 0.09, 0.08, AL3, 'y'); bf('t' + q, 1.67, 0.43, sd * 0.6, 1.26, 0.09, 0.08, PS, PS2); } }   // (the towers' tops, the rails)
+          bf(hi ? 'tfb' : 'tf', 2.24, 0.62, 0, 0.06, 0.04, 1.46, PS, PS2);
+          bf('tf', 2.32, 0.42, 0, 0.05, 0.1, 1.36, AL2, AL);
+          // the front drive unit: one casing down to the tray with its turquoise band, the fins on its top, the phase box; Visoki: the
+          // inverter on the motor lying across, the reduction gear, the half shafts, the phase box's warning triangle
+          if (!hi) { bf('tfbrl', 1.46, 0.3, 0.02, 0.38, 0.39, 0.42, AL2, AL); rc(1.46, 0.692, 0.2, 0.38, 0.05, TEAL, 'y'); }
+          else {
+            cy([1.46, 0.43, -0.34], [1.46, 0.43, 0.1], 0.125, AL2, CS2, null); cy([1.46, 0.43, -0.2], [1.46, 0.43, -0.15], 0.129, TEAL);
+            bf('tfbr', 1.45, 0.305, 0.18, 0.3, 0.23, 0.16, AL, AL2);
+            for (const sd of [-1, 1]) tb([[1.42, 0.37, sd > 0 ? 0.26 : -0.34], [1.42, 0.35, sd * 0.655]], 0.022, ST);
+            bf('tfbrl', 1.46, 0.56, 0.02, 0.38, 0.13, 0.42, AL2, AL); K.face([[1.7315, 0.56, 0.0], [1.7315, 0.56, -0.07], [1.7315, 0.62, -0.035]], YL, o); }
+          for (let i = 0; i < 5; i++) rc(1.46, 0.692, -0.12 + i * 0.07, 0.3, 0.022, AL2, 'y'); bf('tfrl', 1.69, 0.5, 0.02, 0.08, 0.15, 0.3, CS, CS2);
+          // the on-board charger on the left, the high-voltage cables: from the inverter back through the bulkhead (Visoki: a pair, the
+          // charger's, the one between them, the one forward to the compressor)
+          bf('tfbl', 1.38, 0.57, -0.37, 0.4, 0.11, 0.24, CS2, AL3);
+          for (const z of hi ? [0.1, 0.17] : [0.13]) tb([[1.28, 0.62, z], [1.15, 0.6, z], [1.04, 0.44, z]], 0.017, HV);
+          if (hi) { rc(1.38, 0.6825, -0.37, 0.26, 0.13, CS, 'y'); for (let i = 0; i < 3; i++) rc(1.38, 0.684, -0.41 + i * 0.04, 0.22, 0.012, AL2, 'y');
+            tb([[1.19, 0.62, -0.34], [1.04, 0.5, -0.3]], 0.015, HV); tb([[1.52, 0.62, -0.26], [1.52, 0.62, -0.18]], 0.017, HV);
+            tb([[1.72, 0.55, 0.16], [1.82, 0.52, 0.24], [1.86, 0.45, 0.3]], 0.014, HV); }
+          // the 12 V battery (the garage's in its place, should the car get one; Visoki: its tray), the brakes' reservoir
+          // on the bulkhead (Visoki: on the master cylinder of the electric booster)
+          K.deli('akumulator', () => { bf('tfbrl', 1.2, 0.525, 0.44, 0.2, 0.17, 0.14, HO, CS2);
+            rc(1.13, 0.6965, 0.44, 0.035, 0.035, [0.7, 0.1, 0.08], 'y'); rc(1.27, 0.6965, 0.44, 0.035, 0.035, AL, 'y'); });
+          bf(hi ? 'tfrl' : '', 1.2, 0.5, 0.44, 0.24, 0.025, 0.18, ST);
+          bf('tfrl', hi ? 1.18 : 1.08, 0.78, -0.4, 0.09, 0.055, 0.07, [0.9, 0.84, 0.5], HO);
+          if (hi) { cy([1.04, 0.76, -0.4], [1.14, 0.76, -0.4], 0.075, CS, null, CS2, 7); bf('tfrl', 1.18, 0.73, -0.4, 0.09, 0.05, 0.05, AL2); }
+          // the cooling: the radiator's core, its two fans (Visoki: round, with blades, the pump, the hose to the inverter, the climate's
+          // compressor); the coolant's and the washer's bottles
+          bf('tfb', 2.2, 0.31, 0, 0.05, 0.31, 1.16, AL3, AL2);
+          for (const sd of [-1, 1]) { if (!hi) { rc(2.17, 0.465, sd * 0.26, 0.24, 0.24, HO, '-x'); continue; }
+            K.discX(2.165, 0.465, sd * 0.26, 0.13, 10, HO, -1, o); K.discX(2.16, 0.465, sd * 0.26, 0.045, 6, CS2, -1, o);
+            for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2, y = 0.465, z = sd * 0.26; K.face([[2.163, y + Math.sin(a) * 0.04, z + Math.cos(a) * 0.04], [2.163, y + Math.sin(a) * 0.125, z + Math.cos(a) * 0.125], [2.163, y + Math.sin(a + 0.45) * 0.125, z + Math.cos(a + 0.45) * 0.125]], AL3, o); } }
+          if (hi) { bf('tfbr', 1.97, 0.32, -0.3, 0.12, 0.1, 0.1, AL2, AL3); cy([1.88, 0.4, 0.22], [1.88, 0.4, 0.44], 0.065, AL, null, CS2, 6);
+            tb([[2.17, 0.58, -0.48], [2.02, 0.64, -0.42], [1.75, 0.655, -0.2], [1.64, 0.63, -0.14]], 0.021, HO, 4); }
+          for (const [sd, y, h, c, t, cap] of [[-1, 0.5, 0.16, TK, [0.74, 0.76, 0.72], HO], [1, 0.46, 0.19, [0.8, 0.85, 0.9], [0.7, 0.75, 0.8], [0.12, 0.3, 0.72]]]) {
+            bf('tfb' + (sd < 0 ? 'r' : 'l'), 1.98, y, sd * 0.57, 0.17, h, 0.14, c, t);
+            if (hi) cy([1.98, y + h, sd * 0.57], [1.98, y + h + 0.025, sd * 0.57], 0.03, cap, null, cap, 5); }
+          // the rear drive unit under the boot (Visoki: the bigger motor, its gear, its inverter), its cable forward, the fins
+          if (!hi) { bf('tbrl', -1.6, 0.3, 0, 0.36, 0.42, 0.46, AL2, AL); rc(-1.6, 0.722, 0.19, 0.36, 0.05, TEAL, 'y'); tb([[-1.44, 0.64, -0.2], [-1.2, 0.36, -0.3]], 0.02, HV); }
+          else {
+            cy([-1.56, 0.44, -0.36], [-1.56, 0.44, 0.12], 0.15, AL2, CS2, null); cy([-1.56, 0.44, -0.2], [-1.56, 0.44, -0.14], 0.154, TEAL);
+            bf('tfbr', -1.54, 0.3, 0.21, 0.34, 0.27, 0.18, AL, AL2);
+            bf('tfbrl', -1.66, 0.6, 0, 0.32, 0.12, 0.46, AL2, AL);
+            tb([[-1.62, 0.66, -0.21], [-1.62, 0.64, -0.4], [-1.38, 0.34, -0.42], [-1.2, 0.34, -0.3]], 0.02, HV); }
+          for (let i = 0; i < 4; i++) rc(hi ? -1.66 : -1.6, 0.722, -0.12 + i * 0.08, 0.26, 0.024, AL2, 'y'); }
       },
     },
   });
