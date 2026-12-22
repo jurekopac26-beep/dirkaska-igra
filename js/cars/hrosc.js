@@ -68,8 +68,11 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       streha: { x0: -0.74, x1: 0.45, xf: 0.4, xr: -0.45, back: -0.74, wr: 0.28, part: 'body' },
       stresna_zajemalka: { x: 0.4, z: 0, back: -0.74, wr: 0.25, part: 'body' },
       antena: { x: -0.3, z: 0.29, fin: [-0.7, 0], front: [0.18, 0.29], whip: 0.1, part: 'body' },
-      // (js/deli/bok.js) no mirrors (none stock); the doors inside their shut lines (the glass from the B-pillar to the A-pillar; the light
+      // (js/deli/bok.js) the mirrors at the windscreen's foot, on the doors' front top corners: the place and the size of the paint-coloured
+      // ones js/avti-realizem.js adds to this car (K.mirror(0.72, 1.03, +-0.71), 0.11 x 0.085 x 0.15; the look itself draws none); no parts
+      // of their own: each in its door, it goes with it; the arm in to the cowl, z0); the doors inside their shut lines (the glass from the B-pillar to the A-pillar; the light
       // glass 2 mm further out: the window band falls to the windscreen, its skin's triangles bulge past the band's line on the left)
+      ogledala: { x: 0.72, y: 1.03, z: 0.71, w: 0.11, h: 0.085, d: 0.15, z0: 0.585, parts: ['doorL', 'doorR'] },
       vrata: { x: [-0.28, 0.8], y: [0.47, 0.96], handle: [-0.21, 0.88, 0.707, 0.14, 0.026], win: [[-0.28, 0.03], [0.54, 0.03], [0.54, 0.95], [-0.28, 0.95]],
         frame: [-0.36, -0.28, 0.93, 1.0], netIn: 0.003, rub: 0.72, crease: [0.7, 0.82], lexOut: 0.002, rubSide: true },
       zavore: { s: 0.95 },
@@ -376,7 +379,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         }
         // (the garage's parts that have no stock piece: in their mounts' parts)
         K.part('body', () => { for (const id of ['zaluzije', 'streha', 'stresna_zajemalka', 'antena']) K.deli(id, () => {}); });   // (the garage's on the roof and the rear window: none stock)
-        for (const id of ['zmigavci', 'relijske_luci', 'vlecne_kljuke', 'nalepke', 'soncni_pas', 'celjusti', 'zamasek', 'cip', 'vzmeti', 'amortizerji', 'stabilizatorji', 'dim_gum']) K.deli(id, () => {});
+        for (const id of ['ogledala', 'zmigavci', 'relijske_luci', 'vlecne_kljuke', 'nalepke', 'soncni_pas', 'celjusti', 'zamasek', 'cip', 'vzmeti', 'amortizerji', 'stabilizatorji', 'dim_gum']) K.deli(id, () => {});
       },
     },
   });
