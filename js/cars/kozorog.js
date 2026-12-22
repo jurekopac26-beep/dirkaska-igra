@@ -208,7 +208,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         });
         K.deli('vlecne_kljuke', () => {   // the tow straps (the garage's tow points in their place: mounts.vlecne_kljuke)
           K.part('bumperF', () => K.rect(2.174, 0.47, 0.3, 0.05, 0.08, RD)); K.part('bumperR', () => K.rect(-2.175, 0.47, -0.38, 0.05, 0.1, RD, { dir: '-x' })); });
-        const exG = K.deli('auspuh', () => K.exhaust(-2.2, 0.2, 0.62, 0.05, 0.2, { part: 'body', n: 6 }));   // (the garage's in its place: mounts.auspuh; exG: its option, the underbody's stock silencer and pipe give way to it)
+        K.deli('auspuh', () => K.exhaust(-2.2, 0.2, 0.62, 0.05, 0.2, { part: 'body', n: 6 }));   // (the garage's in its place: mounts.auspuh)
         // ---- the wing on the boot lid: one black plane on two stands, its endplates and the gurney along its trailing edge in the stripe colour ----
         K.part('wing', () => K.deli('krilo', () => {   // (the garage's wing in its place: K.deli, mounts.krilo)
           K.wingPlank(-1.86, 1.2, -2.17, 1.24, 0.03, -0.84, 0.84, CF);
@@ -243,15 +243,15 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         //      pan above, the outer shell's, as it was) and what hangs under it, 1-5 cm under the sills like the garage's silencer: the alloy
         //      guard under the engine and the gearbox back from the splitter, the front subframe's cross member and the lower arms to the
         //      hubs; the exhaust on from the downpipe: the catalyst, the pipe along the floor with its middle box, under the rear subframe
-        //      into the silencer across under the tail and the stub to the tip (the garage's systems take the silencer's place, the ones
-        //      with their own pipes the pipe's as well), on rubber hangers; the fuel cell's guard under the rear seat's place in two straps;
+        //      into the silencer across under the tail and the stub to the tip, on rubber hangers (all on the left, the same with a
+        //      garage system: its silencer and pipes are on the right beside these, the inner block's count as stock); the fuel cell's guard under the rear seat's place in two straps;
         //      the rear subframe, its lower arms and trailing links (no drive there); the air jacks' feet; the brake lines along the sills.
         //      The shafts and the gearbox with its differential are over the pan (the engine bay's). No springs, dampers or anti-roll bars
         //      here (the garage's own, clear of these). Visoki: the guard's slots and bolts, the flexible joint, the heat shield, clamps,
         //      the tie rods and toe links, the hoses, the fuel lines, the hand brake's cables, the floor's rails, the cell's ribs and drain ----
         { const o = { inner: true, part: 'body' }, ob = (n, x) => Object.assign({ n }, x || {}, o), hi = K.hi, DN = [0, -1, 0];
           const ST = [0.2, 0.2, 0.22], ST2 = [0.33, 0.33, 0.36], AL = [0.6, 0.61, 0.64], AL2 = [0.46, 0.47, 0.5], EX = [0.44, 0.32, 0.24], SL = [0.5, 0.5, 0.52], TK = [0.3, 0.31, 0.33], CU = [0.5, 0.38, 0.22], RB = [0.07, 0.07, 0.08];
-          const FY = 0.146, FR = 0.187, FL = [0.1, 0.1, 0.11], gp = exG === 6 || exG >= 9, nb = hi ? 5 : 4, nt = hi ? 4 : 3;   // (FY: the floor between the axles, FR: behind the rear seat's place; gp: a garage system with its own pipes forward; the bars' sides)
+          const FY = 0.146, FR = 0.187, FL = [0.1, 0.1, 0.11], nb = hi ? 5 : 4, nt = hi ? 4 : 3;   // (FY: the floor between the axles, FR: behind the rear seat's place; the bars' sides)
           const strap = (x0, x1, z0, z1, y, col) => face([[x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1]], col, DN, o);   // (a flat strip seen from below)
           const run = (pts, r, col, n) => { for (let i = 0; i + 1 < pts.length; i++) K.bar(pts[i], pts[i + 1], r, col, ob(n)); };
           const hang = (x, y, z) => K.box(x, y, z, 0.02, FY - y, 0.03, 0, RB, null, true, o);   // (a rubber hanger up to the floor)
@@ -274,14 +274,14 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           else K.bar([0.8, 0.104, 0.3], [0.68, 0.104, 0.3], 0.026, EX, ob(nb));
           K.cyl([0.68, 0.104, 0.3], [0.38, 0.104, 0.3], 0.028, EX, ob(hi ? 8 : 6));
           if (hi) strap(0.34, 0.72, 0.2, 0.4, FY - 0.0015, AL);   // (the heat shield on the floor over it)
-          if (!gp) { run([[0.38, 0.105, 0.3], [-0.22, 0.105, 0.3]], 0.024, SL, nb);
+          { run([[0.38, 0.105, 0.3], [-0.22, 0.105, 0.3]], 0.024, SL, nb);
             K.cyl([-0.22, 0.103, 0.3], [-0.6, 0.103, 0.3], 0.028, SL, ob(hi ? 8 : 6));
-            run([[-0.6, 0.105, 0.3], [-0.75, 0.106, 0.3], [-1.3, 0.108, 0.27], [-1.5, 0.114, 0.22], [-1.64, 0.138, 0.18], [-1.89, 0.14, 0.15]], 0.024, SL, nb);
+            run([[-0.6, 0.105, 0.3], [-0.75, 0.106, 0.3], [-1.3, 0.108, 0.3], [-1.5, 0.114, 0.3], [-1.64, 0.138, 0.3], [-1.89, 0.14, 0.3]], 0.024, SL, nb);
             hang(0.2, 0.118, 0.3); hang(-0.7, 0.118, 0.3);
             if (hi) for (const x of [0.36, -0.2, -0.62]) K.cyl([x, 0.105, 0.3], [x - 0.018, 0.105, 0.3], 0.03, ST, ob(6, { capA: null, capB: null })); }   // (its clamps)
-          if (!exG) { K.cyl([-1.93, 0.137, 0.08], [-1.93, 0.137, 0.68], 0.048, SL, ob(hi ? 10 : 8));
+          { K.cyl([-1.93, 0.137, 0.22], [-1.93, 0.137, 0.68], 0.048, SL, ob(hi ? 10 : 8));
             K.bar([-1.945, 0.15, 0.62], [-2.01, 0.2, 0.62], 0.036, SL, ob(nb));
-            for (const z of [0.16, 0.6]) K.box(-1.87, 0.15, z, 0.02, 0.04, 0.03, 0, RB, null, true, o); }
+            for (const z of [0.26, 0.64]) K.box(-1.87, 0.15, z, 0.02, 0.04, 0.03, 0, RB, null, true, o); }
           // the fuel cell's guard under the rear seat's place, ahead of the rear axle: an alloy tray in two steel straps
           K.box(-0.7, 0.1, -0.2, 0.4, 0.03, 0.7, 0, TK, null, false, o);
           for (const x of [-0.8, -0.6]) strap(x - 0.018, x + 0.018, -0.57, 0.17, 0.0995, ST2);
