@@ -65,6 +65,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Dan dirke Aguascalientes (UKAZ 15.55) | jure.kopac26 | `dodelava/aguascalientes` | #1608 (partyslo) | v delu 9. 12. |
 | Kanaba, Uganda: dan dirke (UKAZ 15.55) | jure.kopac26 | `dodelava/kanaba` | #1599 | v delu 9. 12.: veja `dodelava/kanaba-dan-dirke` spojena v #1599, odločitev C (9. 12.). |
 | Rio do Rastro: dan dirke ob cesti (UKAZ 15.55, `js/world-rastro-dan.js`) | jure.kopac26 | `dodelava/rastro` | #1639 | v delu 9. 12.; kartica `rastro-dan-dirke` (A privzeto) |
+| Realizem G Quezaltepeque, Salvador (na zbirni #763): koda je že v bazi in na `main`; v PR so še razdelek v `paket-g.md`, slike pred/po in kartica | partyslo | `realizem/g-quezaltepeque` | #1582 | 21. 12.: spojena sveža `zbirna/realizem-g`; golden kot na `main` (h-02) |
 | Quezaltepeque: dan dirke (UKAZ 15.55) | jure.kopac26 | `dodelava/quezaltepeque-2` | #1634 | narejeno 9. 12., čaka Združevanje (kartica `quezaltepeque-dan-dirke`) |
 | Sepang, Malezija: dan dirke (P990) | biketraveler | `dodelava/sepang-dan-dirke` | #1706 | Ready 9. 12.; golden prek golden.yml |
 | Krásna Hôrka: dan dirke (UKAZ 15.55), v PR croatiadata | jure.kopac26 | `dodelava/krasnahorka` | #1235 | v delu 9. 12. |
