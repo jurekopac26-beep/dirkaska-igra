@@ -80,7 +80,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Izoard, Francija: dodelava z dnem dirke (`js/world-izoard-dan.js`) | partyslo | `dodelava/izoard` | #1248 | v delu 18. 12.: spojen `main`, proračun telefona. Živa pot je #1248 (#1323 ima starejši Izoard). |
 | Notranjost TURA 6x6 na ravni KOLIBRIJA (sedeži, volan, armatura, pedala, prestavna ročica, obloge, tla; tabla #382) | partyslo | `notranjost/tur` | #1910 | Ready 22. 12.: lokalni povezani testi in test trkov zeleni, čaka CI in golden |
 | Motorni prostor TURA 6x6 na ravni KOLIBRIJA (V8, hladilnik, akumulator, filter, cevi; tabla #382) | partyslo | `masina/tur` | #1971 | osnutek 22. 12.: po #1910; lupina ista, notranji blok 1669 / 2101 trikotnikov |
-| Podvozje TURA 6x6 za pogled od spodaj v garaži (tla, okvir, tri osi, kardani, rezervoar, izpuh, zaščitna plošča; tabla #382) | partyslo | `podvozje/tur` | #2018 | Ready 22. 12.: vsebuje notranjost #1910 in motor #1971; notranji blok 1399 / 1745 (meja 1400 / 1750), zunaj 1838; svež `main` spojen; čaka CI in golden |
+| Podvozje TURA 6x6 za pogled od spodaj v garaži (tla, okvir, tri osi, kardani, rezervoar, izpuh, zaščitna plošča; tabla #382) | partyslo | `podvozje/tur` | #2018 | Ready 22. 12.: vsebuje notranjost #1910 in motor #1971; notranji blok 1399 / 1745 (meja 1400 / 1750), zunaj 1838 / 1836 (meja 2400, brez dviga); svež `main` spojen; čaka CI in golden |
 | GAD 7L: podrobna notranjost (raven Kolibrija, odprt kokpit; samo `js/cars/gad.js`); na `main` za #1885 | jure.kopac26 | `notranjost/gad` | #1897 | Ready 22. 12.: notranjost narejena, svež `main` z #1885 vlit, povezani testi; čaka CI in Združevanje |
 
 ## Različica 1.0 (odločitev uporabnika 7. 11. 2026)

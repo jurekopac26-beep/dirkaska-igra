@@ -47,7 +47,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     // the end caps into the tailgate over the rear valance and the nose over the front bumper
     look: {
       hi: true,   // (Nastavitve · Detajli avtov: Visoki: the engine bay's small details, the end of build)
-      budget: { inner: 1400 }, budgetHi: { outer: 2450, inner: 1750 },   // (the cabin, the engine bay and the underside together: the inner block over a big vehicle's 1200; Visoki outer: the stock shell 1838, its most with one of the garage's parts 2402, zarometi 4; drawn only once a door or the bonnet opens or a part is off)
+      budget: { inner: 1400 }, budgetHi: { inner: 1750 },   // (the cabin, the engine bay and the underside together: the inner block over a big vehicle's 1200; Visoki outer: the stock shell 1836, its most with one of the garage's parts 2400, zarometi 4; drawn only once a door or the bonnet opens or a part is off)
       body: { len: 6.0, wid: 2.2, roofY: 2.15,
         //       x      w     yb    ybelt  wt    yt    cr    kind  tuck
         secs: [[-3.05, 1.02, 0.74, 1.3, 1.0, 1.38, 0.01, 'b', 0.12],    // the tailgate's face
@@ -102,7 +102,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.box(2.92, 0.62, 0, 0.2, 0.22, 2.0, 0, DK);
           for (const sd of [-1, 1]) K.bar([3.0, 0.84, sd * 0.78], [3.0, 1.3, sd * 0.6], 0.04, DK, { n: 6 });
           K.bar([3.0, 1.3, -0.6], [3.0, 1.3, 0.6], 0.04, DK, { n: 6 });
-          K.box(2.98, 0.66, 0, 0.12, 0.12, 0.5, 0, ST);
+          if (!K.hi) K.box(2.98, 0.66, 0, 0.12, 0.12, 0.5, 0, ST);
+          else for (const [x, y, z, w, h, dir] of [[3.04, 0.72, 0, 0.5, 0.12, 'x'], [2.98, 0.72, 0.25, 0.12, 0.12, 'z'], [2.98, 0.72, -0.25, 0.12, 0.12, '-z'], [2.98, 0.78, 0, 0.12, 0.5, 'y'], [2.98, 0.66, 0, 0.12, 0.5, '-y']]) K.rect(x, y, z, w, h, ST, { dir });   // (Visoki: the winch without its back face, buried in the bumper: the garage's heaviest lamps fit in the outer budget)
         }, { hinge: [[2.85, 0.7, -0.9], [2.85, 0.7, 0.9]] });
         // the snorkel up the right pillar, the light bar over the windscreen, the roof rack's rails
         K.cyl([1.5, 1.32, 1.08], [0.9, 2.05, 1.06], 0.07, DK, { n: 8, part: 'body' });
