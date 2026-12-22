@@ -5930,10 +5930,11 @@ const Core = (function () {
           } }
         fr.sort((p, q) => (q[1] - q[0]) - (p[1] - p[0]));
         let s = -1, ln = 0;   // (in the middle of one; out of sight in a straight line: else from its far end back, every 50 m)
-        for (const [a, b, l] of fr) { const m = a + (b - a) * (0.3 + 0.4 * this.R()); if (far(m)) { s = m; ln = l; break; } for (let x = b; x >= a && s < 0; x -= 50) if (far(x)) { s = x; ln = l; } if (s >= 0) break; }
-        if (s < 0) break;
+        const pick = (F) => { s = -1; for (const [a, b, l] of F) { const m = a + (b - a) * (0.3 + 0.4 * this.R()); if (far(m)) { s = m; ln = l; break; } for (let x = b; x >= a && s < 0; x -= 50) if (far(x)) { s = x; ln = l; } if (s >= 0) break; } };
+        pick(fr); if (s < 0) break;
         const v = (ln > 0 && this.veh.find(o => o.off && o.kind !== 2 && !this._dead(o))) || this.veh.find(o => o.off && !this._dead(o)); if (!v) break;
-        this._winPlace(v, s, v.kind === 2 ? 0 : ln); n++; S[v.lane].push(s); S[v.lane].sort((a, b) => a - b);
+        if (v.kind === 2 && ln > 0) { pick(fr.filter(f => f[2] === 0)); if (s < 0) break; }   // (only buses and trucks left: a free place in their own lane, not the other lane's)
+        this._winPlace(v, s, ln); n++; S[v.lane].push(s); S[v.lane].sort((a, b) => a - b);
       }
       W.n[0] = n;
     }
