@@ -38,7 +38,7 @@
   const KERB = [0.7, 0.69, 0.66], KERBT = [0.82, 0.81, 0.78], BEL = [0.93, 0.93, 0.9], CRN = [0.09, 0.09, 0.1], RDE = [0.8, 0.1, 0.08], MOD = [0.1, 0.3, 0.68], SIV = [0.6, 0.62, 0.63];
   /* ---- gradi(T, o): o = { id, Pt(i, off, h), lc(x, z): the settlement's share of the land cover there, onRoad: [s, kind, x], brez(i):
      nothing at sample i (a bridge, the start), rez: World.cesta.stranske's openings [left, right] (the side roads' mouths: no kerb, no post and
-     no sign in them) }; returns { dodaj(gr, i0, i1), nas, R, mesta } ---- */
+     no sign in them), rezRob: their bit for the kerb (1 the barrier's opening, default; 2 the edge line's) }; returns { dodaj(gr, i0, i1), nas, R, mesta } ---- */
   function gradi(T, o) {
     const N = T.N, ds = T.ds, det = API.det, Pt = o.Pt, P = Object.assign({}, PRIVZETO, PROGE[o.id] || {}), SL = SLOG[P.slog] || SLOG.it;
     for (const k in ST) ST[k] = 0;
@@ -51,8 +51,8 @@
       R[i] = Math.abs(dt) < 1e-4 ? 1e5 : 4 * ds / Math.abs(dt); smer[i] = (T.tx[b] - T.tx[a]) * T.nx[i] + (T.tz[b] - T.tz[a]) * T.nz[i] > 0 ? 1 : -1;
     }
     const gapAt = (i, side) => (side > 0 ? T.br[i] : T.bl[i]) - T.wAt(i);
-    const ustje = (i, side) => !!(o.rez && o.rez[side > 0 ? 1 : 0][i] & 1);
-    const kerbAt = (i, side) => det >= 1 && nas[i] && !o.brez(i) && !ustje(i, side) && gapAt(i, side) >= 0.8;
+    const rb = o.rezRob || 1, ustje = (i, side, bit) => !!(o.rez && o.rez[side > 0 ? 1 : 0][i] & (bit || 1 | rb));   // (a side road's mouth; on a slanted road the edge line's opening lies metres from the barrier's)
+    const kerbAt = (i, side) => det >= 1 && nas[i] && !o.brez(i) && !ustje(i, side, rb) && gapAt(i, side) >= 0.8;
     /* the kerb's profile (P.robnik): 'a' (default, Livorno and the rest) 13 cm, a sharp edge, 4 points; 'b' (group B, the user's choice 11. 12. 2026)
        15 cm with a 4 cm chamfer on the road side, 5 points, and a run's last ~1.5 m sloping down to the ground (f); P.sneg (Koli): a dark face, a snowy top */
     const RB = P.robnik === 'b', SNC = [0.2, 0.2, 0.22], SNT = [0.93, 0.94, 0.97], RW = RB ? 4 : 3;

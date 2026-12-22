@@ -461,7 +461,7 @@
           const sl = k === 2 ? vrSlope(x, z) : 0; return hkCol(x, z, T.hy[i] + y, 1 / Math.sqrt(1 + sl * sl), Math.max(0, o - bar)).slice(); })); } return a; });
       const wuv = (p) => [p[0] / 10, -p[2] / 10];
       const iS = T.idx(sStart), OB = World.obcestje && World.obcestje.za('hakone') ? World.obcestje.gradi(T, { id: 'hakone', Pt, lc: (x, z) => (API.vrLC(x, z) === 3 ? 1 : 0),
-        onRoad: World.obcestje.osmS(T, 'hakone'), brez: (i) => onBr[i] || Math.min(Math.abs(i - iS), N - Math.abs(i - iS)) * ds < 30 }) : null;   // (the kerbs and signs: js/world-obcestje.js, -b.js)
+        onRoad: World.obcestje.osmS(T, 'hakone'), rez: SC && SC.rez, rezRob: 2, brez: (i) => onBr[i] || Math.min(Math.abs(i - iS), N - Math.abs(i - iS)) * ds < 30 }) : null;   // (the kerbs and signs: js/world-obcestje.js, -b.js)
       for (let c0 = 0; c0 < N; c0 += 60) {
         const gr = new GB(true), gl = new GB(), gs = new GB(true), gv = new GB(true), cE = Math.min(c0 + 60, N);
         for (let i = c0; i < cE; i++) {

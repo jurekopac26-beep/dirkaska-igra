@@ -420,7 +420,7 @@
       const bMat = SN ? new THREE.MeshLambertMaterial({ map: snowTex(), vertexColors: true }) : gMat;   // (the snow walls: the snow's own smooth texture)
       const obId = S.obcestje, iSo = T.idx(sStart), iFo = T.idx(sFin);   // (S.obcestje: the track's id when it takes the shared kerbs and signs, js/world-obcestje.js)
       const OB = obId && World.obcestje && World.obcestje.za(obId) ? World.obcestje.gradi(T, { id: obId, Pt, lc: (x, z) => vrLCf(x, z, 3),
-        onRoad: World.obcestje.osmS ? World.obcestje.osmS(T, obId) : [], brez: (i) => i < iSo + 30 / T.ds || i > iFo - 30 / T.ds }) : null;
+        onRoad: World.obcestje.osmS ? World.obcestje.osmS(T, obId) : [], rez: SR && SR.rez, rezRob: 2, brez: (i) => i < iSo + 30 / T.ds || i > iFo - 30 / T.ds }) : null;
       for (let c0 = 0; c0 < N - 1; c0 += 60) {
         const gr = new GB(true), gl = new GB(), gs = new GB(true), gv = new GB(true), gb = SN ? new GB(true) : gv;
         for (let i = c0; i < Math.min(c0 + 60, N - 1); i++) {
