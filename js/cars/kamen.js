@@ -234,51 +234,36 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           }
         });
         // ---- the underside, for the garage's view from below (its own sub-range: no paint, no dirt, no dents) ----
+        // (kept under 200 triangles, Visoki too: the garage's heaviest part, a grille of + 342, must still fit the 2400 with it)
         K.part('body', () => {
           const down = (x0, x1, z0, z1, y, col) => K.face([[x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1]], col);   // (a flat piece facing the road)
-          const bar = (a, b, r, col, n) => K.bar(a, b, r, col || FRM, { n: n || 4 });
-          const mix = (a, b, t) => [0, 1, 2].map(i => a[i] + (b[i] - a[i]) * t);
-          const PIPE = [0.31, 0.27, 0.24], DRUM = [0.37, 0.35, 0.33], LN = [0.5, 0.42, 0.3], PAN = [0.24, 0.24, 0.25], HOSE = [0.11, 0.11, 0.12];
+          const bar = (a, b, r, col, n) => K.bar(a, b, r, col || FRM, { n: n || 3 });
+          const PIPE = [0.31, 0.27, 0.24], DRUM = [0.37, 0.35, 0.33], LN = [0.5, 0.42, 0.3], PAN = [0.24, 0.24, 0.25];
           down(1.25, 2.85, -1.2, 1.2, 1.32, PAN);                                                // under the engine bay and the wings (open lofts)
           down(-0.38, 1.25, -1.11, 1.11, 1.296, PAN);                                            // the cab's floor
           down(-3.1, -0.48, -0.84, 0.84, 1.416, PAN);                                            // the service box's floor
-          K.box(1.95, 1.0, 0, 1.2, 0.3, 0.5, 0, D);                                              // the engine's block between the rails, its sump
+          down(1.35, 2.55, -0.25, 0.25, 1.0, D);                                                 // the engine's block between the rails, its sump
           K.box(2.1, 0.88, 0, 0.8, 0.12, 0.26, 0, PAN);
-          K.box(0.88, 0.97, 0, 0.94, 0.2, 0.36, 0, STL);                                         // the gearbox behind it, the transfer case the two shafts leave
+          down(0.41, 1.35, -0.18, 0.18, 0.97, STL);                                              // the gearbox behind it, the transfer case the two shafts leave
           K.box(1.43, 0.72, 0.03, 0.26, 0.26, 0.34, 0, STL);
           down(2.3, 2.62, -0.26, 0.26, 0.78, AL);                                                // the engine's skid plate and its lip
           K.face([[2.62, 0.78, -0.26], [2.9, 0.94, -0.26], [2.9, 0.94, 0.26], [2.62, 0.78, 0.26]], AL);
           for (const x of [0.2, -0.95, -1.7]) bar([x, 1.06, -0.4], [x, 1.06, 0.4], 0.06);        // the middle cross members
           for (const X of [K.fx, K.rx]) {
-            const o = X > 0 ? 1 : -1;   // (outboard: ahead of the front axle, behind the rear one)
-            K.cyl([X + o * 0.19, 0.6, 0], [X + o * 0.26, 0.6, 0], 0.14, STL, { n: 6, r2: 0.09, capA: null });   // the differential's cover
+            const o = X > 0 ? 1 : -1, px = X + o * (X > 0 ? 0.14 : 0.32);   // (outboard: ahead of the front axle, behind the rear one)
+            K.cyl([X + o * 0.19, 0.6, 0], [X + o * 0.26, 0.6, 0], 0.14, STL, { n: 5, r2: 0.09, capA: null });   // the differential's cover
             for (const sd of [-1, 1]) bar([X - o * 0.08, 0.61, sd * 0.3], [X - o * 0.95, 0.92, sd * 0.37], 0.035);   // the radius arms to the frame
-            bar([X + o * (X > 0 ? 0.14 : 0.32), 0.71, -0.45], [X + o * (X > 0 ? 0.14 : 0.32), 0.88, 0.38], 0.028, STL, 3);   // the Panhard rod
-            bar([X, 0.925, -0.44], [X, 0.74, -0.3], 0.012, HOSE, 3);                             // the brake hose to the axle
+            bar([px, 0.71, -0.45], [px, 0.93, 0.42], 0.028, STL);                                // the Panhard rod, up to the right rail
           }
-          K.box(K.fx + 0.14, 0.86, 0.4, 0.1, 0.08, 0.06, 0, FRM);                                // (the front rod's bracket under the right rail)
-          bar([K.fx + 0.34, 0.6, -0.8], [K.fx + 0.34, 0.6, 0.8], 0.025, STL, 3);                 // the tie rod ahead of the axle, the drag link, the steering box
-          bar([K.fx + 0.34, 0.6, -0.5], [2.5, 0.88, -0.34], 0.02, STL, 3);
-          K.box(2.5, 0.86, -0.34, 0.2, 0.16, 0.1, 0, D);
-          bar([K.fx + 0.1, 0.925, -0.44], [K.rx - 0.1, 0.925, -0.44], 0.01, LN, 3);              // the brake line under the left rail
-          bar([-0.98, 0.9, -0.51], [-0.98, 0.9, 0.51], 0.02, AL, 3);                             // the pipe between the two tanks
+          bar([K.fx + 0.34, 0.6, -0.8], [K.fx + 0.34, 0.6, 0.8], 0.025, STL);                    // the tie rod ahead of the axle, the drag link up to the left rail
+          bar([K.fx + 0.34, 0.6, -0.5], [2.5, 0.93, -0.42], 0.02, STL);
+          bar([K.fx + 0.1, 0.925, -0.44], [K.rx - 0.1, 0.925, -0.44], 0.01, LN);                 // the brake line under the left rail
           // (the exhaust: from the engine's downpipe outside the right rail, the drum on two hangers, out ahead of the right tank)
-          bar([1.3, 0.98, 0.58], [1.05, 1.06, 0.64], 0.045, PIPE, 5); bar([1.05, 1.06, 0.64], [0.3, 1.06, 0.64], 0.045, PIPE, 5);
-          K.cyl([0.3, 1.06, 0.64], [-0.35, 1.06, 0.64], 0.1, DRUM, { n: 6 });
-          bar([-0.35, 1.06, 0.64], [-0.44, 1.0, 0.98], 0.04, PIPE, 5);
-          for (const x of [0.18, -0.23]) bar([x, 1.15, 0.62], [x, 1.17, 0.5], 0.012, STL, 3);
-          if (K.hi) {
-            for (const x of [-2.9, -2.3, -1.7, -1.1]) down(x - 0.04, x + 0.04, -0.82, 0.82, 1.41, FRM);   // the box's floor bearers
-            for (const sd of [-1, 1]) for (const x of [-1.3, -0.66]) down(x - 0.03, x + 0.03, sd * 0.72 - 0.21, sd * 0.72 + 0.21, 0.698, STL);   // the tanks' straps
-            for (const sd of [-1, 1]) down(2.36, 2.44, sd < 0 ? -0.4 : 0.26, sd < 0 ? -0.26 : 0.4, 0.779, AL);   // the skid plate's tabs toward the rails
-            bar([-0.6, 0.95, 0.51], [-0.6, 0.925, 0.44], 0.01, LN, 3); bar([-0.6, 0.925, 0.44], [1.2, 0.925, 0.44], 0.01, LN, 3); bar([1.2, 0.925, 0.44], [1.36, 1.02, 0.26], 0.01, LN, 3);   // the fuel line, under the right rail to the engine
-            for (const [a, b] of [[[1.5, 0.84, 0], [K.rx + 0.2, 0.6, 0]], [[1.5, 0.84, 0.06], [K.fx - 0.2, 0.6, 0.06]]]) {   // the shafts' joints
-              bar(mix(a, b, 0.03), mix(a, b, a[2] ? 0.3 : 0.06), 0.08, STL, 5); bar(mix(a, b, a[2] ? 0.7 : 0.94), mix(a, b, 0.97), 0.08, STL, 5); }
-            for (const X of [K.fx, K.rx]) { const o = X > 0 ? 1 : -1;                              // the brake chambers on the axles, their air hoses
-              for (const sd of [-1, 1]) K.cyl([X + o * 0.11, 0.74, sd * 0.62], [X + o * 0.25, 0.74, sd * 0.62], 0.08, STL, { n: 5 });
-              bar([X + o * 0.18, 0.8, -0.6], [X + o * 0.05, 0.925, -0.44], 0.012, HOSE, 3); }
-            for (const z of [-0.2, 0.2]) K.cyl([-2.84, 1.06, z], [-2.5, 1.06, z], 0.09, AL, { n: 6 });   // the air tanks between the rails behind the rear axle
-          }
+          bar([1.3, 0.98, 0.58], [1.05, 1.06, 0.64], 0.045, PIPE); bar([1.05, 1.06, 0.64], [0.3, 1.06, 0.64], 0.045, PIPE);
+          K.cyl([0.3, 1.06, 0.64], [-0.35, 1.06, 0.64], 0.1, DRUM, { n: 5 });
+          bar([-0.35, 1.06, 0.64], [-0.44, 1.0, 0.98], 0.04, PIPE);
+          for (const x of [0.18, -0.23]) bar([x, 1.15, 0.62], [x, 1.17, 0.5], 0.012, STL);
+          if (K.hi) for (const sd of [-1, 1]) for (const x of [-1.3, -0.66]) down(x - 0.03, x + 0.03, sd * 0.72 - 0.21, sd * 0.72 + 0.21, 0.698, STL);   // the tanks' straps
         }, { sub: 'dno', noCrush: true });
         // ---- the rear bumper bar across the frame's end, the towing hitch, the reflectors ----
         K.part('bumperR', () => {
