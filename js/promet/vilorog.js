@@ -118,9 +118,9 @@ var PROMET_DEFS = PROMET_DEFS || [];
         // ---- the nose: square lamps in the upper corners (parts of their own), a flat lens in each; one big grey frame between them
         //      round the grille, a wide bar across it at the lamps' height ----
         K.deli('zarometi', () => { for (const sd of [-1, 1]) { const hz = sd < 0 ? 'headL' : 'headR';
-          K.headLamp(2.3935, 1.1, sd * 0.68, 0.07, { shape: 'rect', w: 0.26, h: 0.2, ring: B, host: hz });
-          K.rect(2.3895, 1.1, sd * 0.68, 0.24, 0.18, [0.05, 0.05, 0.055], { part: 'body' });   // (its socket, dark: seen once the lamp is knocked out)
-          K.rect(2.3985, 1.1, sd * 0.68, 0.2, 0.012, [0.7, 0.72, 0.76], { host: hz }); } });
+          K.headLamp(2.4007, 1.1, sd * 0.68, 0.07, { pts: [[-0.13, -0.1], [0.13, -0.1], [0.13, 0.1], [-0.13, 0.1]], lean: 0.039, ring: B, host: hz });   // (leaning with the panel, in front of its paint)
+          face([[-0.12, -0.09], [0.12, -0.09], [0.12, 0.09], [-0.12, 0.09]].map(([u, v]) => [2.3987 - 0.039 * v, 1.1 + v, sd * 0.68 + u]), [0.05, 0.05, 0.055], [1, 0, 0], { part: 'body' });   // (its socket, dark: seen once the lamp is knocked out)
+          K.rect(2.4057, 1.1, sd * 0.68, 0.2, 0.012, [0.7, 0.72, 0.76], { host: hz }); } });
         K.rect(2.405 + 0.002, 1.0, 0, 0.88, 0.38, B, { part: 'body' });   // (the grille's opening, dark: seen once the grille is knocked off)
         K.part('grille', () => K.deli('maska', () => { K.rect(2.4005, 1.0, 0, 0.98, 0.46, GR, { part: 'grille' });
           K.grille(2.405, 1.0, 0, 0.88, 0.38, { slats: 1, col: B, slatCol: GR });
@@ -131,7 +131,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
           K.rect(2.447, 0.6, 0, 0.4, 0.13, WH);
           K.grille(2.447, 0.53, 0, 0.7, 0.06, { slats: 1 });
         });
-        K.deli('zmigavci', () => { for (const sd of [-1, 1]) { K.rect(2.3935, 0.96, sd * 0.68, 0.24, 0.05, AMB, { host: sd < 0 ? 'headL' : 'headR' });
+        K.deli('zmigavci', () => { for (const sd of [-1, 1]) { K.rect(2.4055, 0.96, sd * 0.68, 0.24, 0.05, AMB, { host: sd < 0 ? 'headL' : 'headR' });
           K.rect(2.1, 1.06, sd * (L.prop(2.1, 'w') + 0.003), 0.07, 0.024, AMB, { dir: fz(sd), host: 'body' }); } });
         K.deli('aero', () => { K.box(2.4, 0.43, 0, 0.1, 0.05, 1.6, 0, B, null, false, { part: 'bumperF' }); });
         // ---- the bonnet: flat and high, a wide low bulge down its middle (the garage's bonnet in its place: K.deli) ----
