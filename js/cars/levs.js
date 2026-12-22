@@ -326,7 +326,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           F([[0.568, 0.66, 0.2], [0.568, 0.66, 0.54], [0.558, 0.745, 0.54], [0.558, 0.745, 0.2]], PL2, BK, IN);
           F([[0.56, 0.725, 0.33], [0.56, 0.725, 0.41], [0.559, 0.733, 0.41], [0.559, 0.733, 0.33]], BLK, BK, IN);
           // the steering wheel: a round rim (a skin round the column's axis, its face tilted back), four spokes in two pairs, the pad, the column
-          { const C = [0.42, 0.955, DZ], ax = [0.64, -0.77], R = 0.17, rr = 0.017, e2 = [-ax[1], ax[0]];
+          { const C = [0.4, 0.93, DZ], ax = [0.64, -0.77], R = 0.165, rr = 0.017, e2 = [-ax[1], ax[0]];
             const at = (a, q, d) => [C[0] + Math.sin(a) * e2[0] * q + ax[0] * d, C[1] + Math.sin(a) * e2[1] * q + ax[1] * d, C[2] + Math.cos(a) * q];
             const rings = []; for (let i = 0; i <= 10; i++) { const a = i / 10 * Math.PI * 2; rings.push([[R - rr, -rr * 0.8], [R + rr, -rr * 0.8], [R, rr * 1.2]].map(([q, d]) => at(a, q, d))); }
             K.skin(rings, [0.06, 0.06, 0.065], null, null, IN);
@@ -345,7 +345,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.box(-1.04, 0.33, 0, 0.44, 0.14, 1.14, 0, SEAT2, SEAT, true, IN);
           K.plate([[-1.24, 0.47, -0.57], [-1.24, 0.47, 0.57], [-1.33, 0.92, 0.56], [-1.33, 0.92, -0.56]], 0.08, SEAT, IN);
           for (const sd of [-1, 1]) K.plate([[-1.32, 0.88, sd * 0.3 - 0.09], [-1.32, 0.88, sd * 0.3 + 0.09], [-1.34, 0.96, sd * 0.3 + 0.085], [-1.34, 0.96, sd * 0.3 - 0.085]], 0.06, SEAT2, IN);
-          K.face([[-1.37, 0.9, 0.68], [-1.37, 0.9, -0.68], [-1.62, 0.9, -0.66], [-1.62, 0.9, 0.66]], PL, IN);
+          K.face([[-1.37, 0.84, 0.68], [-1.37, 0.84, -0.68], [-1.5, 0.84, -0.66], [-1.5, 0.84, 0.66]], PL, IN);   // (low and short of the rear glass: the roof's room over it as before)
           // the console: the gear lever (its gaiter, the knob), the hand brake
           K.box(0.3, 0.35, 0, 0.34, 0.1, 0.2, 0, PL2, PL, true, IN);
           K.cyl([0.32, 0.45, 0], [0.32, 0.49, 0], 0.045, PL, inn({ n: 5, r2: 0.02 }));
