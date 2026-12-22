@@ -43,11 +43,11 @@
    }
   },
   "buriram/crash/cs": {
-   "digest": "1af19f310ade2a7a775245b0",
-   "lead": 7307.7,
+   "digest": "a956001c848f34e98f54b16f",
+   "lead": 7301,
    "car0": [
-    -57.18,
-    -593.72
+    -154,
+    -600.67
    ],
    "cover": {
     "dmg": 0.48,
@@ -57,42 +57,42 @@
    }
   },
   "buriram/formula/cs": {
-   "digest": "6ae53a68c1f6fc814cc01752",
-   "lead": 9007.3,
+   "digest": "6ccd5194ae34e2371e99f58f",
+   "lead": 8986.1,
    "car0": [
-    173.62,
-    -666.44
+    -14.61,
+    -159.18
    ],
    "cover": {
-    "dmg": 1,
+    "dmg": 0.92,
     "loose": 2,
     "rescues": 0,
     "repairs": 1
    }
   },
   "buriram/lm/cs": {
-   "digest": "4443b3783771938bb92ec367",
-   "lead": 8904.3,
+   "digest": "e6ce514a3b5f364c9d63c8d4",
+   "lead": 8884.4,
    "car0": [
-    114.18,
-    -656.31
+    -40.6,
+    -186.02
    ],
    "cover": {
-    "dmg": 1,
+    "dmg": 0.83,
     "loose": 2,
     "rescues": 0,
     "repairs": 1
    }
   },
   "buriram/car/cs": {
-   "digest": "34a1e849746f04b2238078f3",
+   "digest": "aba11d2cb85ede35ea1bd82d",
    "lead": 7702,
    "car0": [
-    -26.43,
-    -825.09
+    -104.74,
+    -867.68
    ],
    "cover": {
-    "dmg": 1,
+    "dmg": 0.75,
     "loose": 2,
     "rescues": 0,
     "repairs": 1
@@ -153,36 +153,36 @@
  },
  "world": {
   "buriram": {
-   "meshes": 770,
-   "verts": 826745,
-   "instances": 7874,
-   "props": 76,
-   "crowd": 29,
-   "world": "e8debb9b",
-   "propsHash": "140f165e",
-   "floor": "f0b00851/9100",
+   "meshes": 678,
+   "verts": 799046,
+   "instances": 7731,
+   "props": 73,
+   "crowd": 15,
+   "world": "8fd57ece",
+   "propsHash": "b7f07504",
+   "floor": "b942a611/9100",
    "groups": {
-    "-:MeshLambertMaterial": "c8512f39",
+    "-:MeshLambertMaterial": "d4535140",
     "-:MeshBasicMaterial": "a0fb767f",
-    "buriram service roads:MeshLambertMaterial": "ea45398",
+    "buriram service roads:MeshLambertMaterial": "14ffb2c3",
     "buriram pond:MeshPhongMaterial": "8d04649b",
     "-:MeshPhongMaterial": "c52c63bb",
-    "flags:MeshLambertMaterial": "196dc0fb",
-    "buriram main grandstand crowd:MeshLambertMaterial": "4f6db367",
+    "flags:MeshLambertMaterial": "f420a1e6",
+    "buriram main grandstand crowd:MeshLambertMaterial": "f9d3d872",
     "rsFar:MeshBasicMaterial": "a975f7fe",
-    "rob:MeshLambertMaterial": "7bebc313",
-    "crowd:MeshLambertMaterial": "fdc3d81c",
+    "rob:MeshLambertMaterial": "36c990f3",
+    "crowd:MeshLambertMaterial": "1b73aa16",
     "jet smoke:MeshBasicMaterial": "684b759b",
-    "ao:MeshBasicMaterial": "863d09bd",
-    "roadwear:MeshLambertMaterial": "b2c12371",
-    "worn:MeshLambertMaterial": "cf187117",
-    "brakeBoards:MeshLambertMaterial": "a2099134",
-    "life:MeshLambertMaterial": "c1dc12dc",
-    "lifeShadow:MeshBasicMaterial": "3a50d889",
-    "life:MeshBasicMaterial": "9ac3993b",
-    "people:MeshLambertMaterial": "c0cc5e7c",
+    "ao:MeshBasicMaterial": "3b721876",
+    "roadwear:MeshLambertMaterial": "2df9414b",
+    "worn:MeshLambertMaterial": "a0436bb6",
+    "brakeBoards:MeshLambertMaterial": "95cc6e7a",
+    "life:MeshLambertMaterial": "e2fc1a56",
+    "lifeShadow:MeshBasicMaterial": "d481a3ee",
+    "life:MeshBasicMaterial": "9198bf6",
+    "people:MeshLambertMaterial": "f2791e02",
     "umbrellas:MeshLambertMaterial": "80253bfd",
-    "standSteps:MeshLambertMaterial": "3ec78399",
+    "standSteps:MeshLambertMaterial": "cdb837d1",
     "zaslon-okvir:MeshLambertMaterial": "47803ac8",
     "zaslon-slika:MeshBasicMaterial": "a6eff889"
    }
