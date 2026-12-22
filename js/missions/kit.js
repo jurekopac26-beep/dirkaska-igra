@@ -166,7 +166,8 @@ void main() { float ph = fract(uT * uRate + aSeed); vec3 p = position; p.y += ph
   float k = (1.0 - d); vec3 c = mix(vec3(1.0, 0.93, 0.6), vec3(1.0, 0.36, 0.04), clamp(vH * 1.5 + d * 0.7, 0.0, 1.0)); gl_FragColor = vec4(c, clamp(k * 1.6, 0.0, 1.0) * vA); }`;
   const SM_FS = `uniform vec3 uCol; uniform float uOp; varying float vA; varying float vH; void main() { vec2 q = gl_PointCoord * 2.0 - 1.0; float d = dot(q, q); if (d > 1.0) discard;
   gl_FragColor = vec4(uCol * (1.0 - 0.25 * vH), (1.0 - d) * vA * uOp); }`;
-  function scaleNow() { const c = Render.camera, el = document.getElementById('gl'); const h = el ? el.height : (typeof innerHeight !== 'undefined' ? innerHeight : 800); return h / (2 * Math.tan(c.fov * Math.PI / 360)); }
+  // (the height the scene is drawn at, Render.drawH: under the upscaling lower than the canvas, js/render.js upOn)
+  function scaleNow() { const c = Render.camera, h = Render.drawH(); return h / (2 * Math.tan(c.fov * Math.PI / 360)); }
   function points(max, per, fs, over, uni) {
     const n = max * per, pos = new Float32Array(n * 3), sz = new Float32Array(n), sd = new Float32Array(n);
     for (let k = 0; k < n; k++) sd[k] = ((k % per) / per + ((k * 0.618) % 1) * 0.15) % 1;

@@ -45,6 +45,14 @@ try {
     JSON.stringify([f1, u08, o08, u055, o055, back].map(s => [s.calls, s.progs])));
   T.check('with its switch off: the smaller canvas, as before', !o08.live && o08.canvas[0] === Math.round(VW * 0.8) && o08.canvas[1] === Math.round(VH * 0.8) && !o055.live && o055.canvas[1] === Math.round(VH * 0.55), JSON.stringify({ o08, o055 }));
 
+  // the missions' flames and smoke (js/missions/kit.js, their own points): sized for the picture as drawn too, not for the canvas
+  const mis = await page.evaluate(() => {
+    const F = MisKit.fire({ add() {} }, 1), P = window.__game.race.player, out = {};
+    for (const on of [true, false]) { Render.upInfo({ on }); Render.setDynScale(0.55); Render.frame(0, 1, P, 'chase', {}); F.step(0); out[on ? 'on' : 'off'] = +F.flames.M.uniforms.uScale.value.toFixed(3); }
+    Render.upInfo({ on: true }); Render.setDynScale(1); return out;
+  });
+  T.check('the missions\' flames at 0.55: the same size with it as without it', mis.on > 0 && mis.on === mis.off, JSON.stringify(mis));
+
   // 2. the picture: against the one at the full resolution, the upscaled one is closer (PSNR) and sharper (more gradient) than the smaller
   // canvas stretched over the screen (bilinear, as the browser does), and it rings no more: beyond the full picture's own 5x5 range by
   // more than 3/255 hardly more pixels
