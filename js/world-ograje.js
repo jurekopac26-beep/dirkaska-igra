@@ -87,6 +87,7 @@
 
   /* ---- 2. the fences and guard rails beyond the barrier, by the samples they stand by: dodaj(gr, i0, i1) adds those of samples i0..i1 ---- */
   function proste(T, walls, near, gH) {
+    ST.proste = ST.prosteM = 0;
     const by = new Map(), add = (i, f) => { let L = by.get(i); if (!L) by.set(i, L = []); L.push(f); };
     for (const w of walls) {
       const k = w[0], mk = w[2] || ''; if (k < 3 || (k === 4 && mk === 'j')) continue;
@@ -127,6 +128,7 @@
 
   /* ---- 3. the avenues: plant(sp, x, z, height, width, colour) as the builder's; has(sp, x, z): is there an instanced chunk already ---- */
   function drevoredi(rows, near, excluded, plant, has, crH) {
+    ST.drev = ST.drevBrez = 0;
     for (const [kind, fl] of rows) {
       const sp = kind === 'c' ? 2 : kind === 'p' ? 0 : 1, step = sp === 2 ? 5 : sp === 0 ? 10 : 8;
       let carry = step / 2;
