@@ -416,22 +416,22 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             if (hi) {
               for (const sd of [-1, 1]) {
                 tub(-0.9, 0.75, sd * 0.47, 0.03, 0.268, 0.283, 0.008, PAN2);   // the floor's two rails, the jacking points on the sills
-                for (const x of [0.55, -0.7]) tub(x - 0.04, x + 0.04, sd * 0.655, 0.02, 0.247, 0.272, 0.004, STL);
+                for (const x of [0.55, -0.7]) { fc([[x - 0.04, 0.247, sd * 0.635], [x + 0.04, 0.247, sd * 0.635], [x + 0.04, 0.247, sd * 0.675], [x - 0.04, 0.247, sd * 0.675]], STL, DN); for (const z of [0.635, 0.675]) fc([[x - 0.04, 0.247, sd * z], [x + 0.04, 0.247, sd * z], [x + 0.04, 0.272, sd * z], [x - 0.04, 0.272, sd * z]], STL, [0, 0, z > 0.65 ? sd : -sd]); }
                 fc([[1.04, 0.305, sd * 0.4], [1.26, 0.305, sd * 0.4], [1.26, 0.4, sd * 0.4], [1.04, 0.4, sd * 0.4]], STL, [0, 0, -sd]); fc([[1.04, 0.305, sd * 0.48], [1.26, 0.305, sd * 0.48], [1.26, 0.4, sd * 0.48], [1.04, 0.4, sd * 0.48]], STL, [0, 0, sd]);   // the subframe's rails' sides
                 // the steering rack's boots and track rods, the brake lines up to the front hoses and back along the trailing arms, the rear dampers' feet
-                K.bar([0.86, 0.33, sd * 0.38], [0.86, 0.33, sd * 0.5], 0.032, RUB, { n: 6, r2: 0.016 }); K.bar([0.86, 0.33, sd * 0.5], [1.02, 0.31, sd * 0.6], 0.008, ALU, { n: 4 });
+                K.bar([0.86, 0.33, sd * 0.38], [0.86, 0.33, sd * 0.5], 0.032, RUB, { n: 5, r2: 0.016 }); K.bar([0.86, 0.33, sd * 0.5], [1.02, 0.31, sd * 0.6], 0.008, ALU, { n: 4 });
                 K.bar([0.77, 0.279, sd * 0.54], [0.8, 0.33, sd * 0.555], 0.005, CU, { n: 3 }); K.bar([0.8, 0.33, sd * 0.555], [1.07, 0.33, sd * 0.59], 0.007, RUB, { n: 3 });
                 K.bar([-0.93, 0.279, sd * 0.54], [-1, 0.3, sd * 0.53], 0.005, CU, { n: 3 }); K.bar([-1, 0.3, sd * 0.53], [-1.24, 0.305, sd * 0.57], 0.007, RUB, { n: 3 });
-                K.bar([-1.3, K.rw, sd * 0.56], [-1.36, 0.356, sd * 0.555], 0.02, ALU2, { n: 5 });
+                K.bar([-1.3, K.rw, sd * 0.56], [-1.36, 0.356, sd * 0.555], 0.02, ALU2, { n: 4 });
               }
-              K.bar([0.86, 0.33, -0.38], [0.86, 0.33, 0.38], 0.022, ALU2, { n: 6 });   // the rack
-              for (const s of [sL, sR]) { const k = s === sL ? 0.12 : 0.5; K.bar(lp(s[0], s[1], 0.04), lp(s[0], s[1], k), 0.036, RUB, { n: 6, r2: 0.02 }); K.bar(lp(s[0], s[1], 0.97), lp(s[0], s[1], 1 - k * 0.9), 0.038, RUB, { n: 6, r2: 0.02 }); }   // the shafts' boots
+              K.bar([0.86, 0.33, -0.38], [0.86, 0.33, 0.38], 0.022, ALU2, { n: 4 });   // the rack
+              for (const s of [sL, sR]) { const k = s === sL ? 0.12 : 0.5; K.bar(lp(s[0], s[1], 0.04), lp(s[0], s[1], k), 0.036, RUB, { n: 5, r2: 0.02 }); K.bar(lp(s[0], s[1], 0.97), lp(s[0], s[1], 1 - k * 0.9), 0.038, RUB, { n: 5, r2: 0.02 }); }   // the shafts' boots
               for (const z of [0.29, 0.33]) K.bar([1.09, 0.33, z], [0.77, 0.3, z - 0.26], 0.007, ALU, { n: 3 });   // the gear linkage's two rods
-              for (const z of [-0.2, -0.06, 0.08]) fc([[1.2, 0.27, z - 0.04], [1.4, 0.27, z - 0.04], [1.4, 0.27, z + 0.04], [1.2, 0.27, z + 0.04]], RUB, DN);   // the guard's slots
-              K.cyl([0.86, 0.279, -0.118], [0.74, 0.27, -0.14], 0.03, ALU2, { n: 6 });   // the front pipe's flexible joint (the twins': on the left one)
+              for (const z of [-0.16, 0.04]) fc([[1.2, 0.27, z - 0.04], [1.4, 0.27, z - 0.04], [1.4, 0.27, z + 0.04], [1.2, 0.27, z + 0.04]], RUB, DN);   // the guard's slots
+              K.cyl([0.86, 0.279, -0.118], [0.74, 0.27, -0.14], 0.03, ALU2, { n: 5 });   // the front pipe's flexible joint (the twins': on the left one)
               K.bar([-0.52, 0.277, 0.2], [0.77, 0.279, 0.3], 0.005, STL, { n: 3 });   // the fuel line to the engine, the tank's straps and filler pipe
               if (!mid) for (const x of [-0.8, -0.64]) fc([[x - 0.015, 0.245, -0.132], [x + 0.015, 0.245, -0.132], [x + 0.015, 0.245, 0.262], [x - 0.015, 0.245, 0.262]], STL, DN);
-              K.bar([-0.76, 0.278, 0.25], [-1, 0.3, 0.56], 0.014, RUB, { n: 5 });
+              K.bar([-0.76, 0.278, 0.25], [-1, 0.3, 0.56], 0.014, RUB, { n: 4 });
               if (n < 9) { fc([[0.47, 0.281, -0.27], [-0.03, 0.281, -0.27], [-0.03, 0.281, -0.09], [0.47, 0.281, -0.09]], ALU, DN); K.bar([-0.06, 0.255, -0.18], [-0.06, 0.283, -0.13], 0.008, RUB, { n: 3 }); }   // the heat shield over the resonator, the rubber hangers
               if (!n) for (const z of [-0.42, 0.06]) K.bar([-1.59, 0.29, z], [-1.56, 0.31, z], 0.008, RUB, { n: 3 });
             }
