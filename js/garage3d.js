@@ -4691,6 +4691,9 @@ const Garage3D = (function () {
   // (the tapped part alone in the veil's mask (the user, 15. 12. 2026: »Ko kliknes vrata bi se morala vrata odpreti in vse ostalo zatemniti. Ko
   // kliknes zadnji spojler se vse ostalo zatemni edino spojler je osvetlen«): its ranges of the body (the same buffers: an opening door
   // turns in the mask too), as a door the parts riding on it; the car's parts group of it (a wing); none found: null, the whole car)
+  // (an overlay of litOnly gone: the body's own buffers it shares let go of first, or its dispose frees them under the body too and the
+  // body's picture no longer follows its arrays (a lid that stays drawn open); its own index and copies freed as before)
+  function litFree(o) { const g = o.geometry, P = o.parent && o.parent.geometry; if (P && P !== g) for (const a of Object.keys(g.attributes)) if (g.attributes[a] === P.attributes[a]) g.deleteAttribute(a); if (o.parent) o.parent.remove(o); g.dispose(); }
   function litOnly(cv, q) {
     const b = cv && cv.v && cv.v.body, G = b && b.geometry, U = G && G.userData; if (!U || G.index) return null;
     const out = [], R = U.ranges || {}, PT = typeof Core !== 'undefined' && Core.partsOf ? Core.partsOf(cv.M) : {};
@@ -4776,7 +4779,7 @@ const Garage3D = (function () {
     { const out = !!on && !!(car === undefined ? DIM.lit : car) && !!(DIM.only && DIM.only.out) && !!cur; WOUT.want = out ? 1 : 0; if (out && WOUT.cv !== cur) { if (WOUT.cv) wheelsSet(WOUT.cv, 0); rearOff(); WOUT.k = 0; WOUT.cv = cur; } if (out) rearOn(cur); WOUT.w0 = WOUT.cv && WOUT.cv.wheels && WOUT.cv.wheels[0] && WOUT.cv.wheels[0].obj; wheelsLit(out ? cur : null); }
     on = !!on && POST.on && !!POST.rt; if (car !== undefined) DIM.lit = !!car; if (on === DIM.on && !on) return; DIM.on = on;
     for (const o of DIM.car) { o.layers.disable(DIM_L); o.layers.disable(DIM_O); o.layers.disable(DIM_H); } DIM.car = [];
-    partsLit(null); for (const o of DIM.own) { if (o.parent) o.parent.remove(o); o.geometry.dispose(); } DIM.own = [];
+    partsLit(null); for (const o of DIM.own) litFree(o); DIM.own = [];
     const only = on && DIM.lit && DIM.only ? litOnly(cur, DIM.only) : null;   // (only the tapped part bright, the rest of the car in the veil too)
     if (only && cur) cur.root.traverse(o => { if (o.isMesh && (o.layers.mask & 1) && !o.userData.floor) { o.layers.enable(DIM_O); DIM.car.push(o); } });   // (the rest of the car hides the part's far side in the mask)
     const gh = on ? [GH.grp, ...((GH.grp && GH.grp.userData.extra) || [])].filter(Boolean) : [], hi = !only && DIM.lit && gh.length > 0; DIM.hi = hi;   // (N22: the whole car bright and a new part shown on it: that part in the outline, on its own layer of the mask)
@@ -6629,7 +6632,7 @@ const Garage3D = (function () {
   const PVL = { over: [], t: 9, mat: null, T: 3.3, k: 0.6 };
   function pvStep(dt) { if (!PVL.over.length || PVL.t >= PVL.T) return; PVL.t = Math.min(PVL.T, PVL.t + dt); PVL.mat.opacity = PVL.k * (0.5 - 0.5 * Math.cos(PVL.t / PVL.T * 6 * Math.PI)); }
   function pvLit(el) {
-    for (const o of PVL.over) { if (o.parent) o.parent.remove(o); if (o.userData.pvOwn) o.geometry.dispose(); } PVL.over = []; if (!el || !cur) return;
+    for (const o of PVL.over) { if (o.userData.pvOwn) litFree(o); else if (o.parent) o.parent.remove(o); } PVL.over = []; if (!el || !cur) return;
     const n0 = DIM.own.length, P = cur.parts || {}, list = litOnly(cur, { el }) || (P[el] ? [P[el]].concat(P[el].userData.extra || []) : null), made = DIM.own.splice(n0); if (!list) return;   // (a part drawn as its own group (the Muscle's wide body): that group)
     if (!PVL.mat) { PVL.mat = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.3, 0.8, 1.0), toneMapped: false, fog: false, transparent: true, opacity: 0, depthWrite: false, depthFunc: THREE.LessEqualDepth, side: THREE.DoubleSide }); PVL.mat.userData.own = true; }
     const M = PVL.mat; PVL.t = 0; M.opacity = 0;

@@ -1017,6 +1017,19 @@ try {
       await open(plain); o.prow = document.querySelectorAll('#g-menu .g-vr').length; o.psc = !!q('[data-sc]'); o.pnm = !!q('.g-nm'); g.closeMenu(); return o; });
     T.check('N14 the stripes\' colour and the number in the decals\' drawer: a kit body its stripes\' row (auto, ' + (N14.sw || 0) + ' colours, none), a tap at once on the car and saved, the menu kept; the number + and −, saved; no stripes\' row on a car with no kit body',
       N14.rows === 2 && N14.sw >= 8 && N14.auto && N14.sel && N14.sc === 2 && N14.s1 !== N14.s0 && N14.menu === 'nalepke' && N14.off && N14.back && N14.n === N14.n0 % 99 + 1 && N14.num === N14.n && N14.n2 === N14.n0 && N14.prow === 1 && !N14.psc && N14.pnm, JSON.stringify(N14));
+    // #1766 (the review 22. 12.): a part's menu shut by a tap elsewhere frees the lit overlay, never the body's own buffers it shares (the body's
+    // picture went on standing, a lid drawn open for good); and a question where a point lies (pick) switches nothing, only the tap does
+    const LF = await pa.evaluate(async () => { const g = __garage, tick = () => new Promise(r => setTimeout(r, 0)), run = async (n) => { for (let i = 0; i < n && (i < 4 || Garage3D.busy); i++) { g.advance(0.25); await tick(); } };
+      const grab = () => { Garage3D.frame(0); const c = Garage3D.renderer.domElement, d = document.createElement('canvas'); d.width = c.width; d.height = c.height; const x = d.getContext('2d'); x.drawImage(c, 0, 0); return x.getImageData(0, 0, d.width, d.height).data; };
+      const dif = (A, B) => { let n = 0; for (let i = 0; i < A.length; i += 4) if (Math.abs(A[i] - B[i]) > 24 || Math.abs(A[i + 1] - B[i + 1]) > 24 || Math.abs(A[i + 2] - B[i + 2]) > 24) n++; return n; };
+      const moved = () => { const P = Garage3D.cur.v.body.geometry.attributes.position, keep = P.array.slice(), a = grab(); for (let i = 1; i < P.array.length; i += 3) P.array[i] += 0.3; P.needsUpdate = true; const b = grab(); P.array.set(keep); P.needsUpdate = true; grab(); return dif(a, b); };
+      const hit = async (m) => { const p = g.G.pick; g.G.pick = () => m; try { g.onTap(0, 0); } finally { g.G.pick = p; } await run(16); };
+      g.closeMenu(); g.pickCar('kolibri'); await run(80); g.S.cars.kolibri.own = true; const o = { px0: moved() };
+      await hit({ key: 'car:trunk', part: 'trunk' }); o.menu = g.menu && g.menu.el; await hit(null); o.shut = !g.menu; o.px1 = moved();
+      const V = window.GarageVidez, c0 = V.classic(), t0 = performance.now(); let z = null, n = 0; for (let y = 0; y < innerHeight; y += 8) for (let x = 0; x < innerWidth; x += 8) { const h = Garage3D.pick(x, y); n++; if (h && h.kind === 'zaslon') z = z || [x, y]; }
+      o.ms = Math.round(performance.now() - t0); o.n = n; o.z = z; o.same = V.classic() === c0; if (z) { g.onTap(z[0], z[1]); o.tap = V.classic() !== c0; g.onTap(z[0], z[1]); o.back = V.classic() === c0; } return o; });
+    T.check('#1766 a part\'s menu shut by a tap elsewhere: the body\'s picture still follows its arrays (its GL buffers kept)', LF.px0 > 500 && !!LF.menu && LF.shut && LF.px1 > LF.px0 / 2, JSON.stringify(LF));
+    T.check('#1766 a question where a point lies (pick) switches no screen and stays fast (' + LF.n + ' points in ' + LF.ms + ' ms); the tap on a screen switches both, again back', LF.same && !!LF.z && LF.tap && LF.back && LF.ms < 20000, JSON.stringify(LF));
     T.check('A: no page errors', !errA.length, errA.slice(0, 3).join(' | '));
     await pa.close();
   }
