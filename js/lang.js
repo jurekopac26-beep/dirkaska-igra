@@ -507,7 +507,6 @@
     ...P('canaries'),
     ...P('savusavu'),
     ...P('vaoala'),
-    'Ostri ovinek': 'Tight Bend', 'Dolgi vsek': 'Long Rock Cut', 'Dolina Hangrung Nale': 'Hangrung Nala Valley',   // (zbirka: nazivi Giza, Killar po spojitvi z main)
     'Serpentine': 'Switchbacks', 'Žičnica': 'Chairlift', 'Do žičnice': 'To the chairlift',   // (Mount Baldy: the hairpins and the chairlift at the top on the HUD, the results of an escape)
     'Ronski ledenik': 'Rhône Glacier', 'Pod prelazom Furka': 'Below the Furka Pass', 'Na vrh': 'To the top',   // (Furka, frozen: the HUD, the results of an escape)
     'Pogled na Gletsch': 'View of Gletsch', 'Ledeniško jezero': 'Glacier lake', 'Galenstock': 'Galenstock', 'Furkastock': 'Furkastock',   // (Furka, frozen)
@@ -534,7 +533,6 @@
     'Plaža Newcastle': 'Newcastle Beach',   // (Newcastle: the turns are numbers)
     'Pod Lustrzano goro': 'Below Lustrzana Góra', 'Ob potoku': 'By the Stream',   // (Kudowa-Zdrój: the HUD; Lisia Przełęcz, Kudowa Górna stay as they are, Serpentina and the heights by the rules of Lang.place)
     'Apnenčasta stena': 'Limestone Wall', 'Nad puščavo': 'Above the Desert',   // (Jebel Hafeet: the HUD; Prva lasnica, Serpentine, Razgledišče, Vrh vzpona above)
-    // (Mã Pí Lèng)
     ...P('mapileng'),
     'Soteska Dadès': 'Dadès Gorge', 'Reka Dadès': 'Dadès River', 'Do soteske': 'To the gorge',   // (Dadès: the HUD, the results of an escape; Serpentina N, Vrh serpentin and the heights by the rules of Lang.place)
     ...P('santoantao'),

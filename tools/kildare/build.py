@@ -95,16 +95,6 @@ NAMES = [
 ]
 # the corners' apexes (TV towers, photographers, recovery: World.rbring): the gravel right (2), the fast left, the west hairpin, the sharp
 # right, the left onto the gravel, the right on the gravel straight, the north hairpin
-# the course flyover before a time trial (Render.pkFly: def.fly [m after the start line (-1 the finish), caption]): the places in NAMES
-FLY = [(0, 'START'), (46, 'Brv čez progo'), (100, 'Desni na makadamu'), (380, 'Južna ravnina'), (463, 'Zahodna lasnica'), (745, 'Makadamska ravnina'),
-       (900, 'Severna lasnica'), (1023, 'Garaže boksov'), (-1, 'CILJ')]
-# the commentator's own lines for a race on the lap (Game: def.comm, the keys intro and go instead of the shared ones)
-COMM = {
-    'intro': ['Welcome to {track}! {laps} laps of tarmac and gravel among the hedgerows of the plain, and you start {grid}.',
-              'Good day from {track}, out on the flat green fields west of Dublin. {cars} cars, {laps} laps, and you line up {grid}.',
-              'Here we are at {track}! A short lap, two hairpins and plenty of gravel. {laps} laps ahead, and you start {grid}.'],
-    'go': ['Lights out, and they charge for the gravel!', "And they're off, under the footbridge and into the double right!", 'Green light! Elbows out into the first gravel corner!'],
-}
 TURNS = [62, 125, 235, 463, 536, 619, 648, 900]
 
 DESC = ('Kratka proga za reli kros na dirkališču v grofiji Kildare na vzhodu Irske, zahodno od Dublina: 1,2 km asfalta in makadama v smeri '
@@ -387,6 +377,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // the short lap of tarmac and gravel, its two hairpins and the gravel straight (OSM; no names of the circuit, people or firms)
     comm: {
       introOne: ['Welcome to {track}, out in the green fields west of Dublin! One lap of tarmac and gravel, and you start {grid}.', 'Here we are in County Kildare. One short lap, a full field, and you line up {grid} on the grid.', 'Welcome to {track}! Just over a kilometre, two hairpins and the gravel straight. One lap, and you start {grid}.'],
+      "intro": ["Welcome to {track}! {laps} laps of tarmac and gravel among the hedgerows of the plain, and you start {grid}.", "Good day from {track}, out on the flat green fields west of Dublin. {cars} cars, {laps} laps, and you line up {grid}.", "Here we are at {track}! A short lap, two hairpins and plenty of gravel. {laps} laps ahead, and you start {grid}."], "go": ["Lights out, and they charge for the gravel!", "And they're off, under the footbridge and into the double right!", "Green light! Elbows out into the first gravel corner!"],
     },
     turns: %(turns)s,   // the corners' apexes: the gravel right (2), the fast left, the west hairpin, the sharp right, the left onto the gravel, the right on the gravel straight, the north hairpin
     // grandstands [from, to, side (-1 left, 1 right), rows, roof, sections, orange, name]: the circuit's grandstand by the gravel right after the start
@@ -395,9 +386,6 @@ var TRACK_DEFS = TRACK_DEFS || [];
     maxRivals: 25,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the shortest circuit, its flying start's column (4/5 of a lap at most) would stand car on car with more (26 already do, the formula cars)
     sectors: %(sectors)s,   // the three sectors of the timing screens: the gravel right and the south straight, the hairpin and the link, the gravel straight and the finish straight
     alt: [90, 90],   // the start's and the finish's height above the sea (the start line on the lap: Copernicus DEM GLO-30, docs/proge/kildare-raziskava.md)
-    fly: %(fly)s,   // the course flyover before a time trial (Render.pkFly): the places of names, m after the start line
-    // the commentator's own lines for a race on the lap (Game: ownLine, the keys intro and go): the plain, its hedgerows, the gravel
-    comm: %(comm)s,
     dem: %(dem)s,
     lc: %(lc)s,
     sk: %(sk)s,
@@ -409,7 +397,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
 })();
 ''' % dict(km='%.2f' % (LEN / 1000), start='[%s, %s]' % tuple(f1(v + 0.0) for v in at(0)), kh=kh, laps=LAPS, desc=json.dumps(DESC, ensure_ascii=False), desc_en=json.dumps(DESC_EN, ensure_ascii=False), real=REAL_KM,
            surf=json.dumps(surf), names='\n'.join(names), turns=turns, stands=js(stands).replace(',', ', '), walls=json.dumps(walls), sectors=json.dumps([sn(s) for s in SECTORS]), dem=js(D), lc=js(LC), sk=js(SK), far=js(FAR),
-           fly=json.dumps([[a if a < 0 else sn(a), b] for a, b in FLY], ensure_ascii=False), comm=json.dumps(COMM, ensure_ascii=False), nfar=len(FAR_R), rfar='%g' % (FAR_R[-1] / 1000), pts=pts)
+           nfar=len(FAR_R), rfar='%g' % (FAR_R[-1] / 1000), pts=pts)
     path = os.path.join(ROOT, 'js', 'tracks', 'kildare.js'); open(path, 'w').write(src)
     print('wrote', path, len(src.encode()) // 1024, 'KB;', NP, 'points, %.1f m;' % LEN, len(hk), 'heights; dem', D['nx'], 'x', D['nz'], '; lc', LC['nx'], 'x', LC['nz'],
           len(LC['rle']), 'chars; buildings', len(SK['bld']) // 7, '; power', len(SK['power']), '; raceways', len(SK['race']), '; surf', surf)

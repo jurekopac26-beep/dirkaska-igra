@@ -47,7 +47,7 @@ Imena: v igri samo opisna (brv, tribuna, garaže, stolp). Imena dirkališča, lo
 
 1. Zanimivosti: devetim ovinkom dodamo resnične kraje do 60 m: brv, tribuno, garaže boksov in stolp ob ciljni črti. Vsak dobi vrstice komentatorja.
 2. Komentator: lastne vrstice za uvod in štart dirke na krogu (`comm.intro`, `comm.go`) z ravnino, živimi mejami, makadamom in dežjem.
-3. Dejstva: `alt` (90 m), prelet proge (`fly`) z istimi kraji.
+3. Dejstva: `alt` (90 m). Preleta (`fly`) ni: na krožni progi bi stal pri miru.
 4. Rastje: žive meje kot nizek pas grmovja (glog, bezeg) ob mejah polj, z jesenom in javorjem nad njim (drevesa že obstajajo). Lege so po višini krošenj, kjer so drevesa v vrsti.
 5. Barja ni (glej zgoraj), zato ga ne dodajamo.
 

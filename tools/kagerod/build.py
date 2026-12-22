@@ -51,13 +51,6 @@ DESC_EN = ('A short circuit in the beech woods by the Vege å river at Kågeröd
            'the climb to the hairpin at the top and the run back down, then twice over the river through the forest corner and the last corner onto the straight. '
            'Beech, blocks of spruce, birch and alders by the water, meadows and fields of wheat and sugar beet; under them the mottled sandstones and clays '
            'that carry the village\'s name in geology. The pits along the finish straight (drive in and the mechanics fix your car).')
-# the commentator's own lines (Comm; game.js ownLine): a circuit takes a track's own only for a race of one lap (introOne); the rest are the
-# shared circuit lines. From docs/proge/kagerod-raziskava.md: the beech woods, the river, the hill, the ridge to the north-east
-COMM = {
-    'introOne': ['Welcome to {track}, in the beech woods of Skåne! One lap by the river and over the hill, and you start {grid}.',
-                 'Here we are at {track}, down by the Vege river. One short lap, {cars} cars, and you line up {grid}.',
-                 'Welcome to {track}! The Söderåsen ridge on the skyline, one lap through the woods, and you start {grid}.'],
-}
 
 # ---- the pits (Core.Track.pitAt): the lane on the right of the finish straight (OSM: way 401177312, highway=raceway, ~10 m from the centre
 # line; here 14 m, as on the other circuits), from the exit of the last corner to before the double right (the real lane leaves the circuit in
@@ -188,7 +181,6 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // ---- its own, once in the shared lists (tools/razdeli-proge.mjs): look (render.js), say, rainP (game.js), cloudTh, roadWear, grassNat, lawn, bbClassic (world.js), zivali (world-zivali.js)
     look: { fog: 0xc4d2dc, sun: 0xfff3de, sunI: 1.04, sky: 0xbcd4ec, gnd: 0x4c6634, hemiI: 0.66, tint: [0.99, 1.0, 0.98], sat: 1.02, sunOff: [-64, 68, 78], split: [[0.97, 1.0, 1.04], [1.03, 1.0, 0.96]] },   // Skåne in early summer: a clear northern light, the sun from the south-west, a little haze over the fields
     say: 'Kågeröd',
-    comm: %(comm)s,   // the commentator's own: a race of one lap (introOne); the others are the shared circuit lines
     grassNat: 0.35, lawn: [0.96, 1.02, 0.94],
     zivali: { a: ['roe', 'boar', 'fox', 'hare'], t: ['huntStand', 'logPile', 'fallenTree'], open: true },
     id: 'kagerod', name: 'Kågeröd, Švedska', theme: 'kagerod', laps: 6, halfWidth: 5.5,
@@ -220,7 +212,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     points: [%(pts)s]
   });
 })();
-''' % dict(km='%.2f' % (LEN / 1000), kgh=kgh, comm=json.dumps(COMM, ensure_ascii=False), desc=json.dumps(DESC, ensure_ascii=False), desc_en=json.dumps(DESC_EN, ensure_ascii=False), real=REAL_KM, names='\n'.join(names), turns=turns,
+''' % dict(km='%.2f' % (LEN / 1000), kgh=kgh, desc=json.dumps(DESC, ensure_ascii=False), desc_en=json.dumps(DESC_EN, ensure_ascii=False), real=REAL_KM, names='\n'.join(names), turns=turns,
            pit=json.dumps(PIT), row=json.dumps(PIT_ROW), walls=json.dumps(WALLS), stands=js(STANDS).replace(',', ', '),
            sectors=json.dumps(SECTORS), dem=js(D), lc=js(LC), sk=js(SK), pts=pts)
     path = os.path.join(ROOT, 'js', 'tracks', 'kagerod.js'); open(path, 'w').write(src)

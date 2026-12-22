@@ -52,14 +52,14 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
   check('track: the 8 corners\' apexes (def.turns: the TV towers, the photographers and the recovery by them) each on the road, in their order round the lap',
     def.turns.length === 8 && def.turns.map(([x, z]) => near(x, z)).every((q, k, a) => q.off < 6 && (k === 0 || q.d > a[k - 1].d)));
 }
-// 2b. the facts and the commentator (docs/proge/kildare-raziskava.md): 90 m above the sea, the flyover over the named places in their
-// order, the race's own intro and start lines with the shared placeholders only
+// 2b. the facts and the commentator (docs/proge/kildare-raziskava.md): 90 m above the sea, no flyover (a lap: it
+// would stand still), the race's own intro and start lines with the shared placeholders only
 {
-  const nm = def.names.map(n => n[0]), F = def.fly || [], C = def.comm || {};
-  check('facts: alt 90 m; the flyover from START to CILJ over named places, in order; comm.intro and comm.go of their own ({track} {laps} {cars} {grid} only)',
-    def.alt && def.alt[0] === 90 && F[0][1] === 'START' && F[F.length - 1][0] === -1 && F.slice(1, -1).every((f, k, a) => nm.includes(f[1]) && (k === 0 || f[0] > a[k - 1][0]))
+  const C = def.comm || {};
+  check('facts: alt 90 m; no def.fly; comm.intro and comm.go of their own ({track} {laps} {cars} {grid} only)',
+    def.alt && def.alt[0] === 90 && !def.fly
     && ['intro', 'go'].every(k => Array.isArray(C[k]) && C[k].length >= 3 && C[k].every(l => (l.match(/\{\w+\}/g) || []).every(p => ['{track}', '{laps}', '{cars}', '{grid}'].includes(p)))),
-    `${F.length} flyover captions, ${(C.intro || []).length} intro, ${(C.go || []).length} go lines`);
+    `${(C.intro || []).length} intro, ${(C.go || []).length} go lines`);
 }
 // 3. the heights: the plain of Kildare, almost flat: within 5 m all round, the steepest grade under 4 %
 {
