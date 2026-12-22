@@ -450,7 +450,7 @@ try {
   await ctx.close();
 
   // 7. a device too slow even at the lowest resolution (software WebGL is slow enough; the page runs in real time here):
-  //    the resolution goes down first; then the game decides to drop the shadows, but only at the next pause (not mid-race),
+  //    the resolution goes down first (in a crowd to x0.8); then the game decides to drop the shadows, but only at the next pause (not mid-race),
   //    for this visit only (the saved setting stays), every material is rebuilt without shadows, and the player's own
   //    choice in Nastavitve brings them back for good
   if (ENA) {
@@ -459,7 +459,7 @@ try {
     const r = await p2.evaluate(async () => {
       const g = window.__game, wait = (ms) => new Promise(r => setTimeout(r, ms)); let t = 0;
       while (t < 300 && !g.adapt.pending) { await wait(1000); t++; }
-      const decided = Object.assign({ t, toast: document.getElementById('toast').textContent }, g.adapt);
+      const decided = Object.assign({ t, cars: g.race.cars.length, toast: document.getElementById('toast').textContent }, g.adapt);
       const mats = []; Render.scene.traverse(o => { if (o.material && !Array.isArray(o.material) && mats.length < 60) mats.push([o.material, o.material.version]); });
       g.pause(); await wait(300);
       const paused = Object.assign({ rebuilt: mats.every(([m, v]) => m.version > v), saved: JSON.parse(localStorage.getItem('tdgp-settings') || '{}').shadows,
@@ -468,8 +468,9 @@ try {
       return { decided, paused, back: g.adapt };
     });
     const { decided: d, paused: p, back: b } = r;
-    T.check('slow device: fewer effects, resolution down, then shadows off decided (not yet switched mid-race)', d.pending && d.fx === 2 && d.dyn <= 0.6 && d.shadowsOn && /brez senc/.test(d.toast),
-      `after ${d.t} s: effects level ${d.fx}, resolution x${d.dyn.toFixed(2)}, pending ${d.pending}, shadows still on ${d.shadowsOn}, message "${d.toast}"`);
+    // (1. 12., O-1-13: the track's own field is a crowd, ADAPT_CROWD cars or more, where the resolution stops at x0.8 and the shadows are the next lever)
+    T.check('slow device: fewer effects, resolution down (in a crowd to x0.8, not under), then shadows off decided (not yet switched mid-race)', d.pending && d.fx === 2 && d.cars >= 12 && d.dyn > 0.79 && d.dyn < 0.81 && d.shadowsOn && /brez senc/.test(d.toast),
+      `after ${d.t} s: ${d.cars} cars, effects level ${d.fx}, resolution x${d.dyn.toFixed(2)}, pending ${d.pending}, shadows still on ${d.shadowsOn}, message "${d.toast}"`);
     T.check('at the pause: shadows off for this visit, materials rebuilt, saved setting kept, Nastavitve shows it', !p.shadowsOn && p.auto && !p.pending && p.rebuilt && p.saved === 1 && p.seg === '0* 1',
       `shadows on ${p.shadowsOn}, auto ${p.auto}, materials rebuilt ${p.rebuilt}, saved ${p.saved}, buttons "${p.seg}"`);
     T.check("the player's choice brings them back and they stay", b.shadowsOn && !b.auto && b.keep && !e2.length, `shadows on ${b.shadowsOn}, keep ${b.keep}${e2.length ? ', errors: ' + e2.join(' | ') : ''}`);
