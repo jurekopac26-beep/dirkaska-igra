@@ -295,7 +295,19 @@
     const bus = (g, x, y, z, ang, len) => { box(g, x, y + 0.3, z, len, 2.9, 2.5, ang, [0.86, 0.88, 0.86], [0.2, 0.52, 0.32]); box(g, x, y + 1.5, z, len + 0.04, 1.05, 2.54, ang, GLASS, GLASS); };
     for (const m of solid.filter(m => m.kind === 'buspark')) {
       const o = obb(m.pts), nb = Math.max(1, Math.min(4, Math.floor(o.W / 3.6)));
-      for (let k = 0; k < nb; k++) { const v = (k - (nb - 1) / 2) * 3.6, x = o.x - o.s * v, z = o.z + o.c * v; bus(scen.get(x, z), x, nrGround(x, z), z, o.ang, Math.min(10.5, o.L - 2)); }
+      // where the race's barriers run through the park each bus stands at the nearest place clear of them, of the houses, of the side roads and
+      // of the other buses; one without such a place within 14 m is left out
+      const len = Math.min(10.5, o.L - 2), put = [], hs = SD.bld.filter(b => Math.hypot(b[0] - o.x, b[1] - o.z) < 40 + Math.hypot(b[2], b[3]) / 2 && !inMark(b[0], b[1]));
+      const inHouse = (x, z) => hs.some(([bx, bz, Lb, Wb, a]) => { const c = Math.cos(a), s = Math.sin(a), dx = x - bx, dz = z - bz; return Math.abs(dx * c + dz * s) < Lb / 2 + 0.6 && Math.abs(-dx * s + dz * c) < Wb / 2 + 0.6; });
+      const room = (x, z) => {
+        for (const [px, pz] of put) { const dx = x - px, dz = z - pz; if (Math.abs(dx * o.c + dz * o.s) < len + 0.8 && Math.abs(-dx * o.s + dz * o.c) < 3.4) return false; }
+        for (let u = -3; u <= 3; u++) for (const w of [-1.25, 0, 1.25]) { const x1 = x + o.c * u * len / 6 - o.s * w, z1 = z + o.s * u * len / 6 + o.c * w; if (nrNear(x1, z1).dd < 1 || inHouse(x1, z1) || naCesti(x1, z1, 0)) return false; }
+        return true;
+      };
+      for (let k = 0; k < nb; k++) { const v = (k - (nb - 1) / 2) * 3.6, x0 = o.x - o.s * v, z0 = o.z + o.c * v; let best = room(x0, z0) ? [x0, z0] : null;
+        for (let r = 0.5; !best && r <= 14; r += 0.5) for (let q = 0, n = Math.ceil(r * 6); q < n && !best; q++) { const a = q / n * TAU, x = x0 + Math.cos(a) * r, z = z0 + Math.sin(a) * r; if (room(x, z)) best = [x, z]; }
+        if (!best) continue;
+        const [x, z] = best; put.push(best); bus(scen.get(x, z), x, nrGround(x, z), z, o.ang, len); CR.block(x, z, len, 2.5, o.ang); exclPush(x, z, len / 2 + 0.5); }
       CR.block(o.x, o.z, o.L, o.W, o.ang); exclPush(o.x, o.z, Math.max(o.L, o.W) / 2); nMark++;
     }
 
