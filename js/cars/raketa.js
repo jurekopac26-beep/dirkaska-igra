@@ -406,12 +406,12 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             // the exhaust: the front pipe from the manifold's down pipe (two for the garage's twins), the resonator under the cabin, the
             // pipe over to the left and under the rear beam to the silencer across the tail
             for (const z of twin ? [-0.18, 0.18] : n === 12 ? [-0.036, 0.036] : n === 15 ? [0] : [-0.18]) K.bar([1.06, 0.29, -0.1], [0.6, 0.255, z], 0.022, EXH, { n: pn });
-            if (n < 9) { K.bar([0.6, 0.255, -0.18], [-0.2, 0.255, -0.18], 0.022, EXH, { n: pn }); K.cyl([0.42, 0.252, -0.18], [0.02, 0.252, -0.18], 0.042, EXH, { n: hi ? 8 : 6 }); }
-            if (n < 9 && n !== 6) K.bar([-0.2, 0.255, -0.18], [-1.545, 0.25, -0.34], 0.022, EXH, { n: pn });
-            if (!n) K.cyl([-1.59, 0.257, -0.5], [-1.59, 0.257, 0.12], 0.05, EXH, { n: hi ? 9 : 7 });
+            if (n < 9) { K.bar([0.6, 0.255, -0.18], [-0.2, 0.255, -0.18], 0.022, EXH, { n: pn }); K.cyl([0.42, 0.262, -0.18], [0.02, 0.262, -0.18], 0.036, EXH, { n: hi ? 8 : 6 }); }
+            if (n < 9 && n !== 6) K.bar([-0.2, 0.255, -0.18], [-1.545, 0.258, -0.34], 0.022, EXH, { n: pn });
+            if (!n) K.cyl([-1.59, 0.265, -0.5], [-1.59, 0.265, 0.12], 0.045, EXH, { n: hi ? 9 : 7 });
             // the tank under the rear seat (flat above the garage's middle pipes), the twist beam and its two trailing arms, the brake lines
             tub(-0.9, -0.52, 0.065, 0.195, mid ? 0.281 : 0.247, 0.283, 0.015, [0.13, 0.13, 0.14], [0.11, 0.11, 0.12]);
-            K.bar([-1.02, 0.288, -0.53], [-1.02, 0.288, 0.53], 0.022, STL, { n: hi ? 6 : 4 });
+            K.bar([-1.02, 0.3, -0.53], [-1.02, 0.3, 0.53], 0.022, STL, { n: hi ? 6 : 4 });
             for (const sd of [-1, 1]) { K.bar([-0.88, 0.27, sd * 0.5], [-1.28, K.rw, sd * 0.585], 0.022, STL, { n: 4 }); K.bar([0.77, 0.279, sd * 0.54], [-0.93, 0.279, sd * 0.54], 0.005, CU, { n: 3 }); }
             if (hi) {
               for (const sd of [-1, 1]) {
