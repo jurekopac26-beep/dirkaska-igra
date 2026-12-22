@@ -124,7 +124,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         lamps: [[1.7, 0.68, 0.58], [-1.91, 0.79, 0.5]],                       // (the glow: the head lamps' projectors, the tail lamps' inner ends)
         engine: [1.4, 0.88],
       },
-      budget: { outer: 1760, inner: 800 },   // (an open car: its cabin, the seats, the dashboard with its dials, the wheel, the pedals, the doors' cards, is the outer shell's, in sight and drawn for every car)
+      budget: { outer: 1760, inner: 800 }, budgetHi: { outer: 2700 },   // (an open car: its cabin, the seats, the dashboard with its dials, the wheel, the pedals, the doors' cards, is the outer shell's, in sight and drawn for every car; Visoki, the player's and the showroom's only: 2186, with the garage's lamps up to 2687)
       wheels: { style: 'std', spokes: 5, w: 0.2, rim: [0.82, 0.83, 0.85], cap: [0.3, 0.3, 0.32], gap: 0.05 },
       // the standard regions, but the rear bumper's top goes with the bumper (its sides to the rear arches), the boot lid is the deck from the
       // bulkhead behind the seats to its trailing edge (its top: the quarters keep the shoulders, the tail keeps the face with the lamps),
