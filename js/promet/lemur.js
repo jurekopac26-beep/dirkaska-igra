@@ -44,7 +44,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
     },
     look: {
       hi: true,
-      budget: { inner: 1400 }, budgetHi: { inner: 1650 },
+      budget: { inner: 1450 }, budgetHi: { inner: 1650 },   // (the last 50 of the inner block: the openings behind the lamps and the grille)
       body: { len: 3.8, wid: 1.47, door: [0.66, -0.24], bumpY: [0.61, 0.61],
         //       x      w      yb     ybelt   wt     yt     cr     kind  tuck
         secs: [[-1.88, 0.695, 0.32, 0.6, 0.6, 0.615, 0.004, 'b', 0.13],          // the rear bumper's face (the cap, over the silver skid plate)
@@ -82,6 +82,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
         const XD0 = 0.66, XD1 = -0.24, XE0 = -0.32, XE1 = -1.0, XQ = -1.5;
         const face = (pts, col, out, o) => { const [a, b, c] = pts, u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
           const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; K.face(n[0] * out[0] + n[1] * out[1] + n[2] * out[2] < 0 ? pts.slice().reverse() : pts, col, o); };
+        const HOLE = { part: 'body', inner: true, sub: 'hole' };   // (drawn only once a part hangs loose or is off: the lamps' dark sockets, the opening behind the grille; a range of its own, not the engine bay's lining)
         // ---- the shell: paint; the side glass from the D-pillar to the A-pillar; the sills a shade darker between the arches; the
         //      windscreen and the upright hatch's window the loft's top there, in glass ----
         const L = K.loft(K.body.secs, (k, e, kind, at) => {
@@ -155,11 +156,11 @@ var PROMET_DEFS = PROMET_DEFS || [];
           K.rect(1.8825, 0.857, z - sd * 0.01, 0.22, 0.009, [0.97, 0.97, 0.95], { host: hz });   // (the daytime bar)
           K.rect(1.8825, 0.826, z + sd * 0.125, 0.05, 0.025, AMB, { host: hz }); } });
         K.deli('maska', () => {
-          // (behind the grille, seen once a head-on knock has it off: the opening, dark, and the radiator's core in it)
-          K.rect(1.885, 0.72, 0, 0.78, 0.15, [0.07, 0.07, 0.08], { part: 'body' });
-          for (let i = 0; i < 4; i++) K.rect(1.887, 0.6638 + i * 0.0375, 0, 0.72, 0.0169, [0.5, 0.52, 0.55], { part: 'body' });
+          // (behind the grille, seen once a head-on knock has it off: the dark opening with the radiator's slats in it)
+          for (let i = 0; i < 9; i++) K.rect(1.885, 0.645 + (i + 0.5) * 0.15 / 9, 0, 0.78, 0.15 / 9, i % 2 ? [0.5, 0.52, 0.55] : [0.07, 0.07, 0.08], HOLE);
           K.part('grille', () => {   // (the grille: a part of its own, off in a head-on knock)
             K.grille(1.888, 0.72, 0, 0.78, 0.15, { slats: 3 });
+            K.rect(1.888, 0.72, 0, 0.78, 0.15, [0.14, 0.14, 0.15], { dir: '-x', inner: true });   // (its back, seen when it lies face down)
           });
         });
         K.part('bumperF', () => {

@@ -44,7 +44,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
     },
     look: {
       hi: true,   // (Nastavitve · Detajli avtov: Visoki: the small details at the end of build, and the tyres in 64)
-      budget: { outer: 1400, inner: 1400 }, budgetHi: { outer: 2000, inner: 1875 },   // (its cabin: drawn only once a door opens, a pane breaks or a part is off)
+      budget: { outer: 1400, inner: 1450 }, budgetHi: { outer: 2000, inner: 1875 },   // (its cabin: drawn only once a door opens, a pane breaks or a part is off; the last 50 of the inner block: the openings behind the lamps and the grille)
       body: { len: 4.3, wid: 1.8, door: [0.84, -0.2], bumpY: [0.62, 0.62],
         //       x       w      yb     ybelt  wt     yt     cr     kind  tuck
         secs: [[-2.15, 0.84, 0.36, 0.6, 0.79, 0.62, 0.004, 'b', 0.1],         // the rear bumper's face (the cap)
@@ -83,6 +83,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
         // a flat polygon facing out (its winding turned to the side out points to)
         const face = (pts, col, out, o) => { const [a, b, c] = pts, u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
           const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; K.face(n[0] * out[0] + n[1] * out[1] + n[2] * out[2] < 0 ? pts.slice().reverse() : pts, col, o); };
+        const HOLE = { part: 'body', inner: true, sub: 'hole' };   // (drawn only once a part hangs loose or is off: the lamps' dark sockets, the opening behind the grille; a range of its own, not the engine bay's lining)
         // ---- the shell ----
         const L = K.loft(K.body.secs, (k, e, kind, at) => {
           if (e === 0 || e === 8) return at.arch ? B : at.x > XA && at.x < XB ? K.shade(P, 0.62) : DK;
@@ -137,20 +138,20 @@ var PROMET_DEFS = PROMET_DEFS || [];
         const HL = { x: 2.1, y: 0.86, z: 0.55, w: 0.32, h: 0.07 };
         K.deli('zarometi', () => { for (const sd of [-1, 1]) { const hz = sd < 0 ? 'headL' : 'headR', z0 = sd * HL.z;   // (each lamp a part of its own)
           K.headLamp(HL.x, HL.y, z0, 0.08, { shape: 'rect', w: HL.w, h: HL.h, ring: B, host: hz });
-          K.rect(HL.x - 0.0035, HL.y, z0, HL.w - 0.02, HL.h - 0.02, [0.05, 0.05, 0.055], { part: 'body' });   // (its socket, dark: seen once the lamp is knocked out)
+          K.rect(HL.x + 0.001, HL.y, z0, HL.w, HL.h, [0.05, 0.05, 0.055], HOLE);   // (its socket, dark: seen once the lamp is knocked out)
           for (const dz of [-0.065, 0.065]) {   // (behind the lens two reflector bowls, the main and the dipped beam, a bulb in each)
             K.discX(HL.x + 0.0055, HL.y, z0 + dz, Math.min(0.05, HL.h * 0.42), 8, [0.7, 0.72, 0.76], 1, { host: hz });
             K.discX(HL.x + 0.0065, HL.y, z0 + dz, 0.018, 6, [1, 0.99, 0.94], 1, { host: hz }); } }
           K.rect(2.099, 0.86, 0, 0.78, 0.018, [0.96, 0.97, 1], { part: 'body' }); });   // (the light bar between the lamps)
         K.deli('maska', () => {
-          // (behind the grille, seen once a head-on knock has it off: the opening, dark, and the radiator's core in it)
-          K.rect(2.1045, 0.725, 0, 0.98, 0.2, [0.07, 0.07, 0.08], { part: 'body' });
-          for (let i = 0; i < 5; i++) K.rect(2.1065, 0.645 + i * 0.04, 0, 0.92, 0.018, [0.5, 0.52, 0.55], { part: 'body' });
+          // (behind the grille, seen once a head-on knock has it off: the dark opening with the radiator's slats in it)
+          for (let i = 0; i < 11; i++) K.rect(2.1045, 0.625 + (i + 0.5) * 0.2 / 11, 0, 0.98, 0.2 / 11, i % 2 ? [0.5, 0.52, 0.55] : [0.07, 0.07, 0.08], HOLE);
           K.part('grille', () => {   // (the grille: a part of its own, off in a head-on knock)
             K.rect(2.1105, 0.725, 0, 0.98, 0.2, SK);
             K.grille(2.112, 0.725, 0, 0.92, 0.16, { slats: 3 });
+            K.rect(2.1105, 0.725, 0, 0.98, 0.2, [0.14, 0.14, 0.15], { dir: '-x', inner: true });   // (its back, seen when it lies face down)
           });
-        });   // (the nose panel's: the body; the garage's grille in its place: mounts.maska)
+        });   // (the garage's grille in its place: mounts.maska)
         // ---- the front bumper ----
         K.part('bumperF', () => {
           K.grille(2.153, 0.42, 0, 1.0, 0.1, { slats: 2 });

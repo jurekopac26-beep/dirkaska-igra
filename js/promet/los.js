@@ -47,7 +47,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
     },
     look: {
       hi: true,   // (Nastavitve · Detajli avtov: Visoki: the small details at the end of build, and the tyres in 64)
-      budget: { outer: 1400, inner: 1400 }, budgetHi: { inner: 1750 },   // (outer: the stretched shell's arches, the winter bar; its cabin: drawn only once a door opens, a pane breaks or a part is off)
+      budget: { outer: 1400, inner: 1450 }, budgetHi: { inner: 1800 },   // (outer: the stretched shell's arches, the winter bar; its cabin: drawn only once a door opens, a pane breaks or a part is off; the last 50 of the inner block: the openings behind the lamps and the grille)
       body: { len: 4.3, wid: 1.8,   // (drawn in vikunja's units, stretched to 4.75 x 1.9: K.sx 1.105, K.sz 1.056; the axles at a / b)
         door: [0.84, -0.2], bumpY: [0.62, 0.62],
         //       x       w      yb     ybelt  wt     yt     cr     kind  tuck
@@ -87,6 +87,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
         // a flat polygon facing out (its winding turned to the side out points to)
         const face = (pts, col, out, o) => { const [a, b, c] = pts, u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
           const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; K.face(n[0] * out[0] + n[1] * out[1] + n[2] * out[2] < 0 ? pts.slice().reverse() : pts, col, o); };
+        const HOLE = { part: 'body', inner: true, sub: 'hole' };   // (drawn only once a part hangs loose or is off: the lamps' dark sockets, the opening behind the grille; a range of its own, not the engine bay's lining)
         // ---- the shell: paint; the side glass (from the D-pillar to the A-pillar), the sills a shade darker between the arches; the
         //      windscreen and the tailgate's window the loft's top there, in glass ----
         const L = K.loft(K.body.secs, (k, e, kind, at) => {
@@ -162,24 +163,24 @@ var PROMET_DEFS = PROMET_DEFS || [];
           K.at(A.x, A.y + A.r, z, () => { for (let i = 0; i < n; i++) { const b0 = a0 + (Math.PI - 2 * a0) * i / n, b1 = a0 + (Math.PI - 2 * a0) * (i + 1) / n;
             face([Q(b0, r0), Q(b1, r0), Q(b1, r1), Q(b0, r1)], CL, [0, 0, sd]); } }, { part: 'body' });
         }
-        // ---- the nose: the head lamps on the lamp face (parts of their own), the grille between them (with the body). A: wide
+        // ---- the nose: the head lamps on the lamp face, the grille between them (parts of their own). A: wide
         //      rectangular lamps, a four-slat grille; B: slim lamps high on the face, a light bar across, a low wide grille ----
         //      (the garage's head lamps in their place: K.deli, mounts.zarometi)
         const HL = VAR === 'A' ? { x: 2.104, y: 0.8, z: 0.56, w: 0.26, h: 0.13 } : { x: 2.1, y: 0.86, z: 0.55, w: 0.32, h: 0.07 };
         K.deli('zarometi', () => { for (const sd of [-1, 1]) { const hz = sd < 0 ? 'headL' : 'headR', z0 = sd * HL.z;   // (each lamp a part of its own)
           K.headLamp(HL.x, HL.y, z0, 0.08, { shape: 'rect', w: HL.w, h: HL.h, ring: B, host: hz });
-          K.rect(HL.x - 0.0035, HL.y, z0, HL.w - 0.02, HL.h - 0.02, [0.05, 0.05, 0.055], { part: 'body' });   // (its socket, dark: seen once the lamp is knocked out)
+          K.rect(HL.x + 0.001, HL.y, z0, HL.w, HL.h, [0.05, 0.05, 0.055], HOLE);   // (its socket, dark: seen once the lamp is knocked out)
           for (const dz of [-0.065, 0.065]) {   // (behind the lens two reflector bowls, the main and the dipped beam, a bulb in each)
             K.discX(HL.x + 0.0055, HL.y, z0 + dz, Math.min(0.05, HL.h * 0.42), K.hi ? 8 : 6, [0.7, 0.72, 0.76], 1, { host: hz });
             K.discX(HL.x + 0.0065, HL.y, z0 + dz, 0.018, 6, [1, 0.99, 0.94], 1, { host: hz }); } }
           if (VAR === 'B') K.rect(2.099, 0.86, 0, 0.78, 0.018, [0.96, 0.97, 1], { part: 'body' }); });   // (B: the light bar between the lamps)
         K.deli('maska', () => {
-          // (behind the nose panel, seen once a head-on knock has it off: the opening, dark, and the radiator's core in it)
-          K.rect(2.104, 0.775, 0, 0.74, 0.11, [0.07, 0.07, 0.08], { part: 'body' });
-          for (let i = 0; i < 3; i++) K.rect(2.106, 0.7383 + i * 0.0367, 0, 0.68, 0.0165, [0.5, 0.52, 0.55], { part: 'body' });
+          // (behind the nose panel, seen once a head-on knock has it off: the dark opening with the radiator's slats in it)
+          for (let i = 0; i < 7; i++) K.rect(2.104, 0.72 + (i + 0.5) * 0.11 / 7, 0, 0.74, 0.11 / 7, i % 2 ? [0.5, 0.52, 0.55] : [0.07, 0.07, 0.08], HOLE);
           K.part('grille', () => {   // (the nose panel: a part of its own, off in a head-on knock)
             K.rect(2.11, 0.775, 0, 0.74, 0.11, K.shade(P, 0.9));   // (the closed nose: a smooth panel a shade off the paint,
             for (const y of [0.718, 0.832]) K.rect(2.112, y, 0, 0.74, 0.005, D);   //  its shut lines; no grille: the garage's in its place, mounts.maska)
+            K.rect(2.11, 0.775, 0, 0.74, 0.11, [0.3, 0.3, 0.32], { dir: '-x', inner: true });   // (its back, seen when it lies face down)
           });
         });
         // ---- the front bumper: its intake, the plate, the fog lamps; the indicators (on the bumper, the repeaters on the fenders), the

@@ -27,7 +27,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
         // (the face in a head-on knock: the lamps and the nose panel off at about 40 km/h, loose from 30)
         headL: { z: 0, th: 0.15, corner: 0, cth: 0.15, m: 1, r: 0.16, h: 0.08, lx: 0.99, lz: -0.67, f: 0.43 },
         headR: { z: 0, th: 0.15, corner: 1, cth: 0.15, m: 1, r: 0.16, h: 0.08, lx: 0.99, lz: 0.67, f: 0.43 },
-        grille: { z: 0, th: 0.14, m: 2, r: 0.25, h: 0.08, lx: 0.99, lz: 0, y: 0.7 },
+        grille: { z: 0, th: 0.14, m: 2, r: 0.31, h: 0.08, lx: 0.99, lz: 0, y: 0.69 },
         tailL: { z: 1, th: 0.42, corner: 2, cth: 0.4, m: 1, r: 0.15, h: 0.05, lx: -0.98, lz: -0.7, f: 0.52 },
         tailR: { z: 1, th: 0.42, corner: 3, cth: 0.4, m: 1, r: 0.15, h: 0.05, lx: -0.98, lz: 0.7, f: 0.52 },
         plate: { z: 1, th: 0.4, m: 1, r: 0.17, h: 0.02, lx: -0.985, lz: 0, f: 0.41, on: 'trunk' },
@@ -39,7 +39,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
     },
     look: {
       hi: true,
-      budget: { outer: 1400, inner: 1400 }, budgetHi: { inner: 1900 },   // (outer: the fastback's long pane; its cabin: drawn only once a door opens, a pane breaks or a part is off)
+      budget: { outer: 1400, inner: 1450 }, budgetHi: { inner: 1900 },   // (outer: the fastback's long pane; its cabin: drawn only once a door opens, a pane breaks or a part is off; the last 50 of the inner block: the openings behind the lamps and the grille)
       body: { len: 3.75, wid: 1.49, door: [0.75, -0.085], bumpY: [0.53, 0.62],
         //       x      w      yb     ybelt   wt     yt     cr     kind  tuck
         secs: [[-1.875, 0.707, 0.27, 0.6, 0.643, 0.61, 0.004, 'b', 0.1],      // zadnji odbijac (pokrov)
@@ -77,6 +77,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
         const XA = K.arches[1].x + K.arches[1].half, XB = K.arches[0].x - K.arches[0].half, fz = (sd) => sd < 0 ? '-z' : 'z';
         const face = (pts, col, out, o) => { const [a, b, c] = pts, u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
           const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; K.face(n[0] * out[0] + n[1] * out[1] + n[2] * out[2] < 0 ? pts.slice().reverse() : pts, col, o); };
+        const HOLE = { part: 'body', inner: true, sub: 'hole' };   // (drawn only once a part hangs loose or is off: the lamps' dark sockets, the opening behind the grille; a range of its own, not the engine bay's lining)
         // ---- lupina: barva; stransko steklo od C-stebricka do A-stebricka, pragovi med loki temnejsi; vetrobransko in zadnje steklo zgoraj ----
         const L = K.loft(K.body.secs, (k, e, kind, at) => {
           if (e === 0 || e === 8) return at.arch ? B : at.x > XA && at.x < XB ? K.shade(P, 0.62) : DK;
@@ -121,19 +122,20 @@ var PROMET_DEFS = PROMET_DEFS || [];
         // ---- nos: ozki pravokotni zarometi (svoji deli; temno lezisce za njimi), med njimi temna maska z dvema letvama ----
         K.deli('zarometi', () => { for (const sd of [-1, 1]) { const hz = sd < 0 ? 'headL' : 'headR';
           K.headLamp(1.855, 0.735, sd * 0.5, 0.06, { shape: 'rect', w: 0.32, h: 0.095, ring: D, host: hz });
-          K.rect(1.8515, 0.735, sd * 0.5, 0.3, 0.085, [0.05, 0.05, 0.055], { part: 'body' });
+          K.rect(1.856, 0.735, sd * 0.5, 0.32, 0.095, [0.05, 0.05, 0.055], HOLE);   // (its socket, dark: seen once the lamp is knocked out)
           K.discX(1.8605, 0.735, sd * 0.42, 0.038, 8, [0.7, 0.72, 0.76], 1, { host: hz });
           K.discX(1.8615, 0.735, sd * 0.42, 0.016, 6, [1, 0.99, 0.94], 1, { host: hz });
           K.rect(1.8605, 0.73, sd * 0.57, 0.15, 0.045, [0.72, 0.74, 0.78], { host: hz });
           K.rect(1.8608, 0.772, sd * 0.5, 0.28, 0.01, AMB, { host: hz }); } });
         K.deli('maska', () => {
-          // (behind the nose panel, seen once a head-on knock has it off: the opening, dark, and the radiator's core in it)
-          K.rect(1.8575, 0.705, 0, 0.5, 0.07, [0.07, 0.07, 0.08], { part: 'body' });
-          for (let i = 0; i < 2; i++) K.rect(1.8595, 0.6875 + i * 0.035, 0, 0.44, 0.0158, [0.5, 0.52, 0.55], { part: 'body' });
-          K.part('grille', () => {   // (the nose panel: a part of its own, off in a head-on knock)
+          const x = (y) => 1.8625 - (y - 0.55) * 0.085, q = (y0, y1, w, d) => [[x(y0) + d, y0, -w], [x(y0) + d, y0, w], [x(y1) + d, y1, w], [x(y1) + d, y1, -w]];   // (the nose's skin between the lamps; a flat plate on it)
+          // (behind the nose panel, seen once a head-on knock has it off: the dark opening with the radiator's slats in it)
+          for (let i = 0; i < 11; i++) face(q(0.58 + i * 0.0195, 0.58 + (i + 1) * 0.0195, 0.295, 0.003), i % 2 ? [0.5, 0.52, 0.55] : [0.07, 0.07, 0.08], [1, 0, 0], HOLE);
+          K.part('grille', () => {   // (the closed nose panel: a part of its own, off in a head-on knock)
+            face(q(0.565, 0.81, 0.31, 0.007), P, [1, 0, 0]); face(q(0.565, 0.81, 0.31, 0.007), [0.3, 0.3, 0.32], [-1, 0, 0], { inner: true });   // (and its back, seen when it lies face down)
             K.rect(1.8635, 0.705, 0, 0.5, 0.07, K.shade(P, 0.9));
           });
-        });   // (the closed nose of an electric car: a smooth panel a shade off the paint)
+        });
         // ---- sprednji odbijac: siroka nizka odprtina, tablica nad njo, pravokotne meglenke; smerniki; crni rob spodaj ----
         K.part('bumperF', () => {
           K.grille(1.878, 0.33, 0, 0.8, 0.12, { slats: 3 });

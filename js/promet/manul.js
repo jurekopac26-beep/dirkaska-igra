@@ -42,7 +42,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
     },
     look: {
       hi: true,
-      budget: { outer: 1400, inner: 1400 }, budgetHi: { inner: 1750 },   // (the arches' and sills' cladding, trimmed to the traffic cap of 1400)
+      budget: { outer: 1400, inner: 1450 }, budgetHi: { inner: 1800 },   // (the arches' and sills' cladding, trimmed to the traffic cap of 1400; the last 50 of the inner block: the openings behind the lamps and the grille)
       body: { len: 4.4, wid: 1.8, door: [0.92, -0.12], bumpY: [0.64, 0.64],
         //       x      w      yb     ybelt   wt     yt     cr     kind  tuck
         secs: [[-2.2, 0.84, 0.44, 0.62, 0.78, 0.64, 0.004, 'b', 0.1],          // the rear bumper's face (the cap)
@@ -81,6 +81,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
         const rx = (y) => -2.18 + (y - 0.66) / 0.42 * 0.03 - 0.006;   // (just behind the tailgate's rear face at y)
         const face = (pts, col, out, o) => { const [a, b, c] = pts, u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
           const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; K.face(n[0] * out[0] + n[1] * out[1] + n[2] * out[2] < 0 ? pts.slice().reverse() : pts, col, o); };
+        const HOLE = { part: 'body', inner: true, sub: 'hole' };   // (drawn only once a part hangs loose or is off: the lamps' dark sockets, the opening behind the grille; a range of its own, not the engine bay's lining)
         // ---- the shell: paint; the sills' underside in the cladding's plastic, the arches' tuck black; the D-pillar in paint, the quarter's
         //      and the doors' glass from it to the A-pillar, the windscreen and the tailgate's window ----
         const L = K.loft(K.body.secs, (k, e, kind, at) => {
@@ -135,17 +136,16 @@ var PROMET_DEFS = PROMET_DEFS || [];
         //      between them, a chrome trim along the grille's top ----
         K.deli('zarometi', () => { for (const sd of [-1, 1]) { const hz = sd < 0 ? 'headL' : 'headR', z = sd * 0.6, y = 0.88;
           K.headLamp(fx(y), y, z, 0.06, { shape: 'rect', w: 0.34, h: 0.09, ring: B, host: hz });
-          K.rect(fx(y) - 0.004, y, z, 0.36, 0.105, [0.05, 0.05, 0.055], { part: 'body' });
+          K.rect(fx(y) + 0.001, y, z, 0.34, 0.09, [0.05, 0.05, 0.055], HOLE);   // (its socket, dark: seen once the lamp is knocked out)
           K.rect(fx(y) + 0.003, y - 0.03, z - sd * 0.02, 0.26, 0.01, [0.7, 0.71, 0.74], { host: hz });
           K.rect(fx(y) + 0.002, y, sd * 0.8, 0.05, 0.085, AMB, { host: hz }); } });
         K.deli('maska', () => {
-          const y0 = 0.7, y1 = 0.85, q = (y) => [fx(y) + 0.004, y];
-          // (behind the grille, seen once a head-on knock has it off: the opening, dark, and the radiator's core in it)
-          face([[...q(y0), -0.36], [...q(y0), 0.36], [...q(y1), 0.44], [...q(y1), -0.44]], [0.07, 0.07, 0.08], [1, 0, 0], { part: 'body' });
-          for (let i = 0; i < 4; i++) { const y = y0 + (y1 - y0) * (i + 0.5) / 4; K.rect(fx(y) + 0.006, y, 0, 0.66, 0.016, [0.5, 0.52, 0.55], { part: 'body' }); }
+          const y0 = 0.7, y1 = 0.85, q = (i, d) => { const y = y0 + (y1 - y0) * i / 9; return [fx(y) + d, y, 0.36 + 0.08 * i / 9]; }, w = (a, b) => [[a[0], a[1], -a[2]], a, b, [b[0], b[1], -b[2]]];   // (its line: wider at the top)
+          // (behind the grille, seen once a head-on knock has it off: the dark opening with the radiator's slats in it)
+          for (let i = 0; i < 9; i++) face(w(q(i, 0.004), q(i + 1, 0.004)), i % 2 ? [0.5, 0.52, 0.55] : [0.07, 0.07, 0.08], [1, 0, 0], HOLE);
           K.part('grille', () => {   // (the grille: a part of its own, off in a head-on knock)
-            const g = (y) => [fx(y) + 0.01, y];
-            face([[...g(y0), -0.36], [...g(y0), 0.36], [...g(y1), 0.44], [...g(y1), -0.44]], [0.05, 0.05, 0.055], [1, 0, 0]);
+            face(w(q(0, 0.01), q(9, 0.01)), [0.05, 0.05, 0.055], [1, 0, 0]);
+            face(w(q(0, 0.01), q(9, 0.01)), [0.14, 0.14, 0.15], [-1, 0, 0], { inner: true });   // (its back, seen when it lies face down)
             for (let i = 1; i < 5; i++) { const y = y0 + (y1 - y0) * i / 5, h = 0.36 + 0.08 * i / 5; K.rect(fx(y) + 0.012, y, 0, h * 2, 0.008, [0.32, 0.32, 0.34]); }
             K.rect(fx(y1 + 0.012) + 0.009, y1 + 0.012, 0, 0.9, 0.012, CH);
           });

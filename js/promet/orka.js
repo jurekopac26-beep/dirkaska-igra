@@ -43,7 +43,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
     },
     look: {
       hi: true,
-      budget: { outer: 1400, inner: 1400 }, budgetHi: { inner: 1750 },   // (its cabin as KOLIBRI's: the inner block drawn only once a door opens, a pane breaks or a part is off)
+      budget: { outer: 1400, inner: 1450 }, budgetHi: { inner: 1800 },   // (its cabin as KOLIBRI's: the inner block drawn only once a door opens, a pane breaks or a part is off; the last 50 of the inner block: the openings behind the lamps and the grille)
       body: { len: 4.25, wid: 1.79, door: [0.84, -0.3], bumpY: [0.6, 0.62],
         //       x      w      yb     ybelt   wt     yt     cr     kind  tuck
         secs: [[-2.12, 0.845, 0.38, 0.6, 0.77, 0.615, 0.004, 'b', 0.1],        // the rear bumper's face (the cap)
@@ -81,6 +81,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
         const rx = (y) => -2.095 + (y - 0.635) / 0.465 * 0.01 - 0.006;   // (just behind the tailgate's lower panel at y)
         const face = (pts, col, out, o) => { const [a, b, c] = pts, u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
           const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; K.face(n[0] * out[0] + n[1] * out[1] + n[2] * out[2] < 0 ? pts.slice().reverse() : pts, col, o); };
+        const HOLE = { part: 'body', inner: true, sub: 'hole' };   // (drawn only once a part hangs loose or is off: the lamps' dark sockets, the opening behind the grille; a range of its own, not the engine bay's lining)
         // ---- the shell: paint; the sills and the arches' tuck black (the cladding), the side glass from the D-pillar to the A-pillar, the
         //      windscreen and the tailgate's window glass; option A the D-pillars black (the roof floats) ----
         const L = K.loft(K.body.secs, (k, e, kind, at) => {
@@ -124,22 +125,23 @@ var PROMET_DEFS = PROMET_DEFS || [];
           K.at(A.x, A.y + A.r, z, () => { for (let i = 0; i < n; i++) { const b0 = a0 + (Math.PI - 2 * a0) * i / n, b1 = a0 + (Math.PI - 2 * a0) * (i + 1) / n;
             face([Q(b0, r0), Q(b1, r0), Q(b1, r1), Q(b0, r1)], CL, [0, 0, sd]); } }, { part: 'body' });
         }
-        // ---- the nose: the head lamps (parts of their own) on the tall lamp face, the grille between them (the body's) ----
+        // ---- the nose: the head lamps on the tall lamp face, the grille between them (parts of their own) ----
         K.deli('zarometi', () => { for (const sd of [-1, 1]) { const hz = sd < 0 ? 'headL' : 'headR', z = sd * 0.6;
           {   // (slim lamps high on the face's corners)
             K.headLamp(fx(0.91), 0.91, z, 0.06, { shape: 'rect', w: 0.3, h: 0.065, ring: B, host: hz });
             K.rect(fx(0.91) - 0.004, 0.91, z, 0.32, 0.075, [0.05, 0.05, 0.055], { part: 'body' });
           } } });
         K.deli('maska', () => {
-          // (behind the nose panel, seen once a head-on knock has it off: the opening, dark, and the radiator's core in it)
-          K.rect(fx(0.745), 0.745, 0, 1.08, 0.28, [0.07, 0.07, 0.08], { part: 'body' });
-          for (let i = 0; i < 6; i++) K.rect(fx(0.745) + 0.002, 0.6283 + i * 0.0467, 0, 1.02, 0.021, [0.5, 0.52, 0.55], { part: 'body' });
+          const q = (i, z) => { const y = 0.625 + i * 0.02; return [fx(y) - 0.004, y, z]; };   // (just in front of the nose's skin)
+          // (behind the nose panel, seen once a head-on knock has it off: the dark opening with the radiator's slats in it)
+          for (let i = 0; i < 13; i++) face([q(i, -0.525), q(i, 0.525), q(i + 1, 0.525), q(i + 1, -0.525)], i % 2 ? [0.5, 0.52, 0.55] : [0.07, 0.07, 0.08], [1, 0, 0], HOLE);
+          // (electric: the nose closed, a panel in paint with a slim LED bar between the lamps and a dark seam round it; the sensor pad in the middle)
           K.part('grille', () => {   // (the nose panel: a part of its own, off in a head-on knock)
             K.rect(fx(0.745) + 0.006, 0.745, 0, 1.08, 0.28, K.shade(P, 0.9));
             K.rect(fx(0.91) + 0.006, 0.91, 0, 0.88, 0.022, [0.97, 0.98, 1]);
             K.rect(fx(0.88) + 0.005, 0.88, 0, 0.9, 0.008, D);
+            K.rect(fx(0.745) + 0.006, 0.745, 0, 1.08, 0.28, [0.3, 0.3, 0.32], { dir: '-x', inner: true });   // (its back, seen when it lies face down)
           });
-          // (electric: the nose closed, a panel in paint with a slim LED bar between the lamps and a dark seam round it; the sensor pad in the middle)
           K.rect(fx(0.6) + 0.002, 0.6, 0, 1.0, 0.016, SIL);   // (a thin bright bar under it)
         });
         // ---- the front bumper: the intake, the plate, the silver skid plate under it; the fog lamps / indicators, the repeaters ----
