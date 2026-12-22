@@ -2914,6 +2914,7 @@ const Garage3D = (function () {
   function* carriageTo(c, s) { const c0 = LIFT.c; if (Math.abs(c - c0) < 1e-3) return; yield* tween(s, (e) => { LIFT.c = lerp(c0, c, e); poseLift(); }, EZ.io); }
   // (k: every move's time times k: the service's quicker lift, 0.7)
   function* liftUp(cv, h, follow, k) {
+    ownIn(cv);   // (the dark plate away over a bottom of its own)
     k = k || 1; while (!cv.lp && cv.lpG) yield;   // (its plan being measured: a moment more)
     const pl = cv.lp || (cv.lp = yield* planG(cv));
     if (LIFT.plan !== pl) { if (LIFT.s > 0) yield* armsTo(0, 0.8 * k); LIFT.plan = pl; }
@@ -8164,7 +8165,11 @@ const Garage3D = (function () {
   const UND = { on: false, low: -0.12, k: 0, H: 1.9, TOP: 4.3, c0: new THREE.Color(0x3a3631), c1: new THREE.Color(0xf2f5fa), p0: new THREE.Color(0x050608), p1: new THREE.Color(0x2b2d31) };   // (k: how far in it is: the picture no longer raised, the light from the floor up)
   let hemi = null;
   const undK = (k) => { UND.k = k; if (hemi) { hemi.groundColor.copy(UND.c0).lerp(UND.c1, k); hemi.intensity = lerp(0.5, 1.5, k); }
-    if (cur) innerDrawn(cur, k > 0); if (cur && cur.under) { cur.under.visible = !(k > 0 && cur.ownUb); cur.under.material.color.copy(UND.p0).lerp(UND.p1, k); } };
+    if (cur) innerDrawn(cur, k > 0); if (cur && cur.under) { plateOf(cur, k > 0); cur.under.material.color.copy(UND.p0).lerp(UND.p1, k); } };
+  // the dark plate: away in the view from below when the car has a bottom of its own; in the other shows too (the car on the lift, seen
+  // from low down), when that bottom is in the shell: one in the inner block is not drawn there. Measured once, as the car is first lifted
+  function plateOf(cv, und) { if (cv && cv.under && cv.ownUb != null) cv.under.visible = !(cv.ownUb && (und || cv.ownOut)); }
+  function ownIn(cv) { if (cv && cv.ownUb == null) { cv.ownUb = ownBottom(cv); plateOf(cv, UND.k > 0); } }
   // the model's inner block (js/render.js, kitLod: one geometry with the shell, past its draw range, so neither drawn nor hit by a ray while
   // the car is whole): drawn while seen from below, for some cars' axles, engine and pipes are in it; then the draw range as it was
   function innerDrawn(cv, on) {
@@ -8179,15 +8184,15 @@ const Garage3D = (function () {
   // The open single seater and the kart are too narrow for the grid (their frame, tray and wheels are seen as they are): no plate, always
   const OPEN_UND = { strelica: 1, mravlja: 1 };
   function ownBottom(cv) {
-    const lk = cv.M && cv.M.def && cv.M.def.look; if (lk && lk.ownBottom != null) return !!lk.ownBottom;
-    if (cv.spec && OPEN_UND[cv.spec.M.id]) return true;
+    const lk = cv.M && cv.M.def && cv.M.def.look; if (lk && lk.ownBottom != null) return (cv.ownOut = !!lk.ownBottom);
+    if (cv.spec && OPEN_UND[cv.spec.M.id]) return (cv.ownOut = true);
     const L = [], ub = cv.under, bb = new THREE.Box3().setFromObject(ub), R = new THREE.Raycaster(), up = new V3(0, 1, 0), n = new V3();
     cv.root.updateMatrixWorld(true); cv.v.bodyG.traverseVisible(o => { if (o.isMesh && o !== ub) L.push(o); });
     const hits = (far) => { let hit = 0; R.far = far;
       for (let i = 0; i < 9; i++) for (let j = 0; j < 5; j++) { R.set(_uv.set(lerp(bb.min.x, bb.max.x, (i + 0.5) / 9), bb.min.y - 0.05, lerp(bb.min.z, bb.max.z, (j + 0.5) / 5)), up);
         const h = R.intersectObjects(L)[0]; if (h && h.face && n.copy(h.face.normal).transformDirection(h.object.matrixWorld).y < -0.3) hit++; }
       return hit; };   // (of 45)
-    if (hits(new THREE.Box3().setFromObject(cv.v.bodyG).max.y - bb.min.y > 2 ? 1.05 : 0.5) >= 25) return true;
+    if (hits(new THREE.Box3().setFromObject(cv.v.bodyG).max.y - bb.min.y > 2 ? 1.05 : 0.5) >= 25) return (cv.ownOut = true);
     const was = cv.undDr != null; innerDrawn(cv, true); const own = hits(0.5) >= 28; if (!was) innerDrawn(cv, false); return own;
   }
   const _uv = new V3();
@@ -8199,7 +8204,7 @@ const Garage3D = (function () {
     let fov = 50; if (wide) { const need = len * 0.68 / d / (W / H); fov = 24; while (fov < 60 && Math.tan(tallFov(fov) * Math.PI / 360) < need) fov++; }   // (lying down: the car's length over most of the picture)
     return { yaw: Math.atan2(dx, dz), pitch: Math.asin(dy / d), dist: d, tx: at[0], ty: at[1], tz: at[2], fov };
   }
-  function* underIn(cv) { if (!cv) return; UND.low = -1.5; if (cv.ownUb == null) cv.ownUb = ownBottom(cv); const h = underH(cv), z = user.zoom; yield* par(liftUp(cv, h, false), camTo(underView(cv, h), 2.2), tween(1, (e) => { user.zoom = lerp(z, 1, e); }), tween(2.2, undK)); }
+  function* underIn(cv) { if (!cv) return; UND.low = -1.5; ownIn(cv); const h = underH(cv), z = user.zoom; yield* par(liftUp(cv, h, false), camTo(underView(cv, h), 2.2), tween(1, (e) => { user.zoom = lerp(z, 1, e); }), tween(2.2, undK)); }
   function* underOut(cv) { const k0 = UND.k; yield* par(camTo(HV, 1.8), cv && liftDown(cv, false), tween(1.8, (e) => undK(k0 * (1 - e)))); UND.low = -0.12; }
   const underH = (cv) => { const b = carBox(); return clamp(UND.TOP - (b.top - lift), LIFT_H * 0.8, UND.H); };
   function under(on) { on = !!on; if (on === UND.on || (on && !cur)) return Promise.resolve(); UND.on = on; hud('under', on); return play(() => on ? underIn(cur) : underOut(cur), true); }

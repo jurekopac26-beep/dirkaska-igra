@@ -243,11 +243,13 @@ try {
       const K = Core.MODELS.find(m => m.id === 'kolibri'), go = async (on) => { Garage3D.under(on); for (let t = 0; t < 60; t += 0.5) { __garage.advance(0.5); await new Promise(r => setTimeout(r, 0)); if (!Garage3D.busy) break; } };
       Garage3D.show(Object.assign({}, was, { M: K })); const g = Garage3D.cur.v.body.geometry, U = g.userData, n = () => g.drawRange.count === U.N ? 'N' : g.drawRange.count === U.outerN ? 'outer' : '?';
       out.range = [n()]; await go(true); out.range.push(n(), Garage3D.cur.under.visible); await go(false); out.range.push(n(), Garage3D.cur.under.visible);
+      // (the car on the lift, out of the view: the plate away over a bottom in the shell (KOLIBRI), there over one in the inner block (LEV) and with none (PICO))
+      out.lift = []; for (const id of ['kolibri', 'lev', 'pico']) { Garage3D.show(Object.assign({}, was, { M: Core.MODELS.find(m => m.id === id) })); Garage3D.lift(); for (let t = 0; t < 60; t += 0.5) { __garage.advance(0.5); await new Promise(r => setTimeout(r, 0)); if (!Garage3D.busy) break; } out.lift.push(Garage3D.info.lift > 0.5, Garage3D.cur.under.visible); }
       const word = (M, w) => { const L = M.def.look, h = 'ownBottom' in L, o = L.ownBottom; Garage3D.show(Object.assign({}, was, { M })); L.ownBottom = w; const r = D.ownBottom(Garage3D.cur); if (h) L.ownBottom = o; else delete L.ownBottom; return r; };
       out.word = [word(K, false), word(Core.MODELS.find(m => m.id === 'vidra'), true)];
       Garage3D.show(was); __garage.advance(0.1); return out; });
-    T.check(`the view from below: a car without a bottom of its own keeps the plain plate (${o.plain} vehicles), the closed ones do not; a lorry's floor 0.85 m over the plate is its bottom, a low car's inside at that height is not; a floor in the undrawn inner block counts, drawn in the view only; look.ownBottom goes before the measure`,
-      !o.bad.length && o.own === 10 && !o.box.lowRoof && !o.box.lowIn && o.box.lowFloor && !o.box.tallRoof && o.box.tallFloor && o.box.inner.join() === 'true,36' && o.box.innerIn.join() === 'false,36' && o.range.join() === 'outer,N,false,outer,true' && o.word.join() === 'false,true', JSON.stringify(o));
+    T.check(`the view from below: a car without a bottom of its own keeps the plain plate (${o.plain} vehicles), the closed ones do not; a lorry's floor 0.85 m over the plate is its bottom, a low car's inside at that height is not; a floor in the undrawn inner block counts, drawn in the view only; the car on the lift in the other shows: the plate away over a bottom in the shell only; look.ownBottom goes before the measure`,
+      !o.bad.length && o.own === 10 && !o.box.lowRoof && !o.box.lowIn && o.box.lowFloor && !o.box.tallRoof && o.box.tallFloor && o.box.inner.join() === 'true,36' && o.box.innerIn.join() === 'false,36' && o.range.join() === 'outer,N,false,outer,false' && o.lift.join() === 'true,false,true,true,true,true' && o.word.join() === 'false,true', JSON.stringify(o));
   }
   // (the chamber down round every car of the fleet (the longest: the KAMEN lorry, the PREDSEDNIK; the widest): its glass clear of each)
   {
