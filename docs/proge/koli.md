@@ -19,3 +19,17 @@ Koli (Finska): od vasi Koli po cesti 504 (Merilänrannantie), nato cesta Ylä-Ko
 - **Medalje** (9. 12. 2026, `node tools/nova-proga.mjs koli --medalje`): zlata 90 s (prej 75 s in 53 s), dež 106 s, zima 103 s, sneg 126 s; avtopilot 89,1 s. Cilj ~1:30 po odločitvi `koli-podaljsava` (`docs/vprasanja.md`), PR #1683.
 
 - **Izletna cona** (izmerjeno v igri 2. 12. 2026: `node tools/izletna-cona.js koli`): pregrada do 3 m od roba asfalta na 0 % dolžine (v igri povprečno 5,5 m od roba): izletna cona je.
+
+## Podaljšava: slike prej in potem (22. 12. 2026)
+
+Prej je `main` (2 km), potem veja `podaljsava/koli` (3,93 km); isti kraj na cesti, kamera za avtom, `tools/shot.mjs`. Razdalje so od novega štarta.
+
+| Kraj | Prej | Potem |
+|---|---|---|
+| 1975 m (stari štart) | ![prej](../slike/koli/podaljsava-pred-1975m.webp) | ![potem](../slike/koli/podaljsava-po-1975m.webp) |
+| 2570 m | ![prej](../slike/koli/podaljsava-pred-2570m.webp) | ![potem](../slike/koli/podaljsava-po-2570m.webp) |
+| 3370 m | ![prej](../slike/koli/podaljsava-pred-3370m.webp) | ![potem](../slike/koli/podaljsava-po-3370m.webp) |
+| 100 m, Merilänrannantie | nov del | ![potem](../slike/koli/podaljsava-po-100m.webp) |
+| 490 m, zavoj na Ylä-Kolintie | nov del | ![potem](../slike/koli/podaljsava-po-490m.webp) |
+| 1000 m | nov del | ![potem](../slike/koli/podaljsava-po-1000m.webp) |
+| 1590 m, Suopelto | nov del | ![potem](../slike/koli/podaljsava-po-1590m.webp) |
