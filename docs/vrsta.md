@@ -76,6 +76,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Izoard, Francija: dodelava z dnem dirke (`js/world-izoard-dan.js`) | partyslo | `dodelava/izoard` | #1248 | v delu 18. 12.: spojen `main`, proračun telefona. Živa pot je #1248 (#1323 ima starejši Izoard). |
 | Notranjost LEVKA na ravni KOLIBRIJA (tabla #382, prenos 7931728353: preveri in dopolni, kar manjka) | partyslo | `notranjost/levk` | #1926 | osnutek 22. 12.: notranjost in slike pred/po narejene; predano novi seji (ostane `test:related`, trki, Ready) |
 | LEVK: motorni prostor na ravni KOLIBRIJA (zadeva #1627, Predloga 1) | partyslo | `masina/levk` | #1978 | osnutek 22. 12.: motor in deli narejeni; na `main` po #1926 |
+| Podvozje LEVA KABRIA (`levk`) za pogled od spodaj v garaži (samo `js/cars/levk.js`) | partyslo | `podvozje/levk` | #2023 | osnutek 22. 12.: narejeno; na `main` po #1978 (ista datoteka) |
 
 ## Različica 1.0 (odločitev uporabnika 7. 11. 2026)
 - Nova mapa, misije in vse zraven: **različica 2.0**, pred izidom gumb NEUPORABNO (9. 11.).
