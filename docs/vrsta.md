@@ -7,7 +7,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
-| Pikes Peak (makadam): dan dirke iz let makadama (`js/world-pikesg.js`, 1 vrstica v `js/world-pikes.js`) | partyslo | `claude/pikesg-dan-dirke-2` | #1849 | v delu 21. 12.: odločitev uporabnika C (22. 12.), že privzeto; čaka `golden.yml` |
+| Pikes Peak (makadam): dan dirke iz let makadama (`js/world-pikesg.js`, 1 vrstica v `js/world-pikes.js`) | partyslo | `claude/pikesg-dan-dirke-2` | #1849 | 22. 12.: v svežnju #1702 (tudi v #2062); odločitev uporabnika C, že privzeto. |
 | Notranjost MIŠKE na ravni KOLIBRIJA (sedeži, volan, armaturna plošča, pedala, ročica, obloge, tla) | partyslo | `notranjost/miska` | #1927 | Ready 22. 12.: popravek po pregledu (zadnja klop znotraj sten zadnjih kolotekov), spojen svež `main`; brskalniška `cars-ui` in `garage` v CI, golden prek `golden.yml` |
 | CI hitreje: poteki samo za Ready PR, »Meja telefona« po oznaki, Hitri krog s toliko deli, kot jih rabi (uporabnik 22. 12.) | jure.kopac26 | `popravek/ci-hitreje` | #1918 | Ready 22. 12.: samo `.github/workflows/`, povezani testi in actionlint zeleni |
 | Rdeč `main`: nestabilna testa `perf` (`gneca-spa`, 243 klicev ob meji 238) in `denar` (obvestilo izgine po 6 s); samo testa, `docs/nestabilni-testi.md`, 16 in 17 | partyslo | `popravek/gneca-spa-nestabilen` | #1835 | popravljeno 21. 12.: Spa v 8 od 8 zagonih 204 (največ 212); meja in golden ista |
@@ -39,11 +39,11 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Dodelava: Gudauri, Gruzija (`gudauri`) | biketraveler | `dodelava/gudauri` | #1259 | Ready; biketraveler od 11. 12. (prej partyslo); 14. 12. spojen `main` 3fd12e8, povezani testi zeleni; čaka golden (world) in Združevanje. |
 | Popravek rdečega `main`: `kariera-pot` (s1-cesta), `keepOut` v world-gore, reference world/perf (Matej 7570662366) | biketraveler | `popravek/rdec-main-10-12` | ob vpisu | v delu 10. 12. |
 | Zbirna meni: #1012, #1112, #954, #1086, #1122, #1048, #1169 | biketraveler | `zbirna/meni-bt-28-11` | #1194 | osnutek; veja usklajena z `main` 11. 12., čaka teste in Združevanje. |
-| Pikes Peak, ZDA: podrobnosti ob cesti po OSM (`pikes`, `pikesg`; prosti deli, B 21. 12.) | partyslo | `dodelava/pikes-resnica` | #1828 | partyslo od 22. 12. (prej jure.kopac26): osnutek, spojen `main` 890f34b, čaka `golden.yml` (Združevanje); zasedenih vrstic drugih PR se ne dotika. Pozneje (B 21. 12.): parkirišče Devil's Playground na desno, ko so drugi PR za Pikes na `main`. |
+| Pikes Peak, ZDA: podrobnosti ob cesti po OSM (`pikes`, `pikesg`; prosti deli, B 21. 12.) | partyslo | `dodelava/pikes-resnica` | #1828 | 22. 12.: v svežnju #1702. Pozneje (B 21. 12.): parkirišče Devil's Playground na desno, ko so PR za Pikes na `main`. |
 | Menijski test razdeljen na tri dele (`menu`, `menu-2`, `menu-3`) | biketraveler | `test/menu-razdelitev` | #1613 | v delu 11. 12. (spoj z main) |
 | Sakhir, Bahrajn: dodelava po merilu (P1006; prelet pred startom odstranjen, 2.0) | biketraveler | `dodelava/sakhir-merilo` | #1725 | od 9. 12. |
 | Atlas s pokali na stopnjah (O-28-2), do 15. 12. | biketraveler | `kariera/atlas-izvedba` | #1572 | P905 9. 12.: korak 1 (svet po #1554, pragovi 9/20/33/46, prvenstva 5/6/7) v pregledu. Odprto: križišče krog ali T (vprašanje na #1625). |
-| Pikes Peak: dan dirke, možnost C (P936) | biketraveler | `dodelava/pikes-dan-dirke` | #1702 | v delu 18. 12.: spojen svež `main`; rdeč samo golden `world` (pikes, pikesg), osveži Združevanje. |
+| Pikes Peak v enem svežnju (`pikes`, `pikesg`): dan dirke C (P936), podrobnosti po OSM (#1828), dan dirke na makadamu (#1849) | partyslo (prej biketraveler) | `dodelava/pikes-dan-dirke` | #1702 | 22. 12.: #1828 in #1849 spojena z `merge`, spojen svež `main`; čaka `golden.yml` (`pikes,pikesg`, Združevanje). |
 | Los Caracoles, Čile: dodelava (zvok odmeva po kraju `caEcho`, svet, razlaga) | biketraveler | `dodelava/caracoles` | #1648 | v delu 18. 12.: spoj svežega `main`, popravki rdečih testov; prevzel od partyslo 11. 12. |
 | Chamarel, Mavricij: dan dirke (P992) | biketraveler | `dodelava/chamarel-dan-dirke` | #1714 | v delu 9. 12. |
 | Koror: dan dirke (UKAZ 15.55, `js/world-koror-dan.js`) | jure.kopac26 | `podaljsava/koror` | #1687 | v delu 9. 12. |
