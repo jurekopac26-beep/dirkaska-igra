@@ -71,10 +71,20 @@
       let h = sp === 0 ? 11 + r2 * 8 : sp === 1 ? 9 + r2 * 8 : 1.6 + r2 * 2; if (far) h *= 1.06;
       return [sp, h, h * (sp === 0 ? 0.95 + r3 * 0.15 : sp === 1 ? 1.05 + r3 * 0.3 : 1.3 + r3 * 0.4)];
     },
+    // along the lap (90 m of its centre line: tools/buriram/build.py, CROWN_D) no random trees: one where the canopy height says a tree, as high
+    // as it says (def.sk.crowns: [x, z, height, ...], its 10 m cells: 3 m either way), mostly rain trees; a sugar palm among those of 9 m and more
+    near: 90, at(R) {
+      const C = (API.T.def.sk || {}).crowns || [], out = [];
+      for (let k = 0; k < C.length; k += 3) {
+        const h = C[k + 2] * (0.95 + R() * 0.1), sp = h >= 9 && R() < 0.3 ? 0 : 1;
+        out.push([C[k] + (R() - 0.5) * 6, C[k + 1] + (R() - 0.5) * 6, sp, h, h * (sp === 0 ? 1 : 1.05 + R() * 0.3)]);
+      }
+      return out;
+    },
   };
 
   // the service roads round the circuit (def.sk.svc: OSM's highway=service and =unclassified): plain asphalt 5 m wide on the ground, its two
-  // edges every 4 m (the terrain under them), 8 cm over it and drawn over it; not inside the barriers nor within 4 m past them (the
+  // edges every 4 m (the terrain under them), 8 cm over it and drawn over it; up to 0.5 m from the barriers, not inside them (the
   // run-offs are the builder's), the trees and the people off them
   function brWays({ root, exclPush, CR, naCesti }, S, HW, col, map, name, st) {
     const rb = new RB(true), na = (p) => !!naCesti && naCesti(p[0], p[1], -1.8);   // (on a side road's asphalt: World.cesta's, def.stranske)
@@ -86,7 +96,7 @@
       for (let q = 0; q < pts.length; q++) {
         const [x, z] = pts[q], a = pts[Math.max(0, q - 1)], b = pts[Math.min(pts.length - 1, q + 1)], dx = b[0] - a[0], dz = b[1] - a[1], dl = Math.hypot(dx, dz) || 1;
         if (q) along += Math.hypot(x - pts[q - 1][0], z - pts[q - 1][1]);
-        const nn = nrNear(x, z); if (nn.i >= 0 && nn.dd < 4 + HW) { prev = -1; continue; }
+        const nn = nrNear(x, z); if (nn.i >= 0 && nn.dd < 0.5 + HW) { prev = -1; continue; }
         if (on && on[q] && on[Math.max(0, q - 1)] && on[Math.min(pts.length - 1, q + 1)]) { prev = -1; continue; }   // (the side road is drawn there already; one step over its end, no gap)
         const nx = -dz / dl, nz = dx / dl, row = [-HW, HW].map(o => { const px = x + nx * o, pz = z + nz * o; return [px, nrGround(px, pz) + 0.08, pz]; });   // (left to right in the way's direction: (nx, nz) its right)
         const r = rb.row(row, [col, col], row.map((e, j) => [j * HW / 2, along / 4]));
@@ -278,14 +288,6 @@
       box(scen.get(x, z), x, y - 0.4, z, L, h + 0.4, W, rot, WALL[Math.floor(R() * 2)], ROOF[Math.floor(R() * 2)], true);
       exclPush(x, z, Math.hypot(L, W) / 2 + 2); CR.avoid(x, z, Math.hypot(L, W) / 2 + 1); st.buildings++;
     }
-    // the walls round the infield's grounds (OSM barrier=wall, def.sk.walls): plastered, 2.2 m (OSM gives no height), a box a segment
-    const wl = sk.walls || [], WCOL = [0.9, 0.88, 0.82], WTOP = [0.78, 0.76, 0.72]; st.walls = 0;
-    for (let k = 0; k < wl.length; k += 1 + 2 * wl[k]) {
-      for (let j = 0; j + 1 < wl[k]; j++) {
-        const x0 = wl[k + 1 + 2 * j], z0 = wl[k + 2 + 2 * j], x1 = wl[k + 3 + 2 * j], z1 = wl[k + 4 + 2 * j], L = Math.hypot(x1 - x0, z1 - z0), x = (x0 + x1) / 2, z = (z0 + z1) / 2;
-        box(scen.get(x, z), x, Math.min(nrGround(x0, z0), nrGround(x1, z1)) - 0.3, z, L + 0.2, 2.5, 0.25, Math.atan2(z1 - z0, x1 - x0), WCOL, WTOP, true); st.walls++;
-      }
-    }
     if (API.T.def.far && API.rsFar) { out.dyn.far = API.rsFar(root, API.T.def.far, 'summer', 6, brFarCol); st.far = 1; }   // (World.update: no car, back where it was built)
     if (World.ext.buriramDan) st.dan = World.ext.buriramDan(o);   // (the race day: js/world-buriram-dan.js)
     return st;
@@ -304,7 +306,7 @@
 
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
     buriram: { ban: BR_BAN, at: BR_AT, nums: 12, numC: ['#a51931', '#fff', '#fff'], shirts: BR_SHIRTS, smoke: false, camps: 0, farms: 0, seC: [1.08, 1.04, 0.92], gravel: false, noVid: true,
-      pitBox: [-160, 120, -1], mow: 0.3, vg: [0.96, 0.98, 0.76],   // (the pit garages on the left of the main straight, under the main grandstand; the coarse tropical turf hardly shows the mower's stripes; no farms by the circuit)
+      pitBox: [-160, 50, -1], pitTower: 0, mow: 0.3, vg: [0.96, 0.98, 0.76],   // (the pit garages on the left of the main straight, under the main grandstand, as long as the building in OSM, way 442694158: 162 m before the line to 53 m after it; race control stays at the line; the coarse tropical turf hardly shows the mower's stripes; no farms by the circuit)
       woods: BR_WOODS, extra: brExtra, pad: brPad, lane: true, fl: { th: TH }, ck: 2,   // (ck: chunks twice as big: fewer draws where much of the circuit is in view)
       flags: { stand: [{ th: 0.8, tm: 0.2 }, { th: 0.7, tm: 0.15, rb: 0.15 }], ga: { th: 0.8, tm: 0.2 }, camp: { th: 0.85, tm: 0.15 }, pole: 'th', podium: 'th' },
       vid: [], poles: [-250, 200, 1], runoff: ['BURIRAM', 'ISAN', 'THAILAND'], straight: [-260, 160, 1],

@@ -60,15 +60,15 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
     hi - lo > 9 && hi - lo < 15 && dLo > 1200 && dLo < 1450 && dHi > 1900 && dHi < 2400 && g < 0.035 && T.grade[iG] < 0 && dG > 950 && dG < 1300 && gm < 0.01,
     `${(hi - lo).toFixed(1)} m, lowest at ${Math.round(dLo)} m, highest at ${Math.round(dHi)} m, steepest ${(g * 100).toFixed(1)} % at ${Math.round(dG)} m, the main straight ${(gm * 100).toFixed(2)} %`);
 }
-// 4. the pits: the lane on the left of the main straight from before the start line to after it, the straight no tighter than a 300 m
+// 4. the pits: the lane on the left of the main straight, round the outside of Turn 12 on the way in and of Turn 1 on the way out, the straight no tighter than a 300 m
 // radius along the boxes, the 13 crews' boxes in the lane, the pit wall on the left along it; the start line on the main straight's sign
 // side; the run-offs: the barriers more than 3 m past the asphalt along more than 90 % of the lap (both sides; the pit wall is the nearest, 2.5 m)
 {
-  const P = def.pit, p0 = T.pitAt(T.startS); let kmax = 0; for (let d = P[1] + 60; d <= P[2] - 30; d += T.ds) kmax = Math.max(kmax, Math.abs(T.k[T.idx(T.startS + d)]));
+  const P = def.pit, p0 = T.pitAt(T.startS); let kmax = 0; for (let d = def.pitRow[0]; d <= def.pitRow[1] + 10; d += T.ds) kmax = Math.max(kmax, Math.abs(T.k[T.idx(T.startS + d)]));
   const fs = def.names.find(c => c[0] === 'Ciljna ravnina'), dfs = near(fs[1], fs[2]).d, nBox = Math.round((def.pitRow[1] - def.pitRow[0]) / 10) + 1;
   check('pits: the lane on the left of the main straight past the start line, the straight no tighter than a 300 m radius along the boxes, 13 boxes in the lane (the player\'s among them), the pit wall on the left along it',
-    !!p0 && p0.t > 0.99 && P[0] < 0 && P[1] < -100 && P[2] > 100 && 1 / kmax > 300 && dfs > T.len - 400 && nBox === 13 && def.pitRow[0] > P[1] + 60 && def.pitRow[1] < P[2] - 30
-      && P[3] > def.pitRow[0] && P[3] < def.pitRow[1] + 10 && def.walls.some(w => w[0] <= P[1] && w[1] >= P[2] && w[2] === -1),
+    !!p0 && p0.t > 0.99 && P[0] < 0 && P[1] < near(...def.turns[11]).d - T.len - 100 && P[2] > near(...def.turns[0]).d + 100 && 1 / kmax > 300 && dfs > T.len - 400 && nBox === 13 && def.pitRow[0] > P[1] + 60 && def.pitRow[1] < P[2] - 30
+      && P[3] > def.pitRow[0] && P[3] < def.pitRow[1] + 10 && def.walls[0][0] <= P[1] && def.walls.at(-1)[1] >= P[2] && def.walls.every((w, i) => w[2] === -1 && (!i || w[0] === def.walls[i - 1][1])),
     `lane ${P[1]} .. ${P[2]} m, ${-P[0]} m to the left, tightest radius along the boxes ${(1 / kmax).toFixed(0)} m, ${nBox} boxes, the straight's sign ${Math.round(dfs - T.len)} m`);
   let all = 0, wide = 0, min = 1e9; for (let i = 0; i < T.N; i++) for (const b of [T.bl[i], T.br[i]]) { const e = b - T.w; all++; if (e > 3) wide++; min = Math.min(min, e); }
   check('run-offs: the barriers more than 3 m past the asphalt along more than 90 % of the lap, nowhere nearer than the pit wall (2.5 m)', wide / all > 0.9 && min >= 2.4, `${(wide / all * 100).toFixed(0)} % past 3 m, nearest ${min.toFixed(1)} m`);
@@ -92,6 +92,16 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
   check('scenery: the pond on the inside of the lefts of Turns 4-6 (on their left, 2.2-2.8 km; outside the lap\'s loop), the three wetlands in the infield (inside the loop), all outside the barriers',
     pond.length >= 8 && inPoly(pond, pc[0], pc[1]) && pq.lat < 0 && pq.d > 2200 && pq.d < 2800 && loops(pc) === 0 && outside(pond) && wet.length === 3 && wet.every(w => w.length >= 4 && loops(mid(w)) === 1 && outside(w)),
     `the pond ${pond.length} points, by ${Math.round(pq.d)} m, ${Math.round(-pq.lat)} m left of the centre line; wetlands ${wet.map(w => w.length).join(', ')} points`);
+  const cr = sk.crowns, ct = []; for (let k = 0; k < cr.length; k += 3) ct.push([Math.abs(near(cr[k], cr[k + 1]).lat), cr[k + 2]]);
+  check('scenery: the trees along the lap by the canopy height (40 or more within 90 m, 4-25 m high, none nearer than 45 m); the walls of the infield only once (js/world-realizem15-buriram.js)',
+    cr.length % 3 === 0 && ct.length >= 40 && ct.every(([d, h]) => d >= 45 && d <= 91 && h >= 4 && h <= 25) && !sk.walls, `${ct.length} trees, the nearest ${Math.min(...ct.map(c => c[0])).toFixed(0)} m`);
+  const pw = poly(sk.pitw, 1).map(p => near(p[0], p[1])), po = pw.filter(q => q.lat < 0 && -q.lat > T.bl[q.i]).length;
+  check('scenery: the real way of the pits (OSM) on the left of the track, some of it outside the barriers', sk.pitw[0] === pw.length && pw.length >= 20 && po >= 5 && pw.every(q => q.lat < 2), `${pw.length} points, ${po} outside the barriers`);
+  // the game's pit lane runs as the real one (at the OSM points and every 10 m between them): round the outside of Turns 12 and 1
+  { const E = [], pp = poly(sk.pitw, 1); for (let k = 1; k < pp.length; k++) { const [a, b] = [pp[k - 1], pp[k]], m = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 10));
+      for (let j = 0; j < m; j++) { const q = near(a[0] + (b[0] - a[0]) * j / m, a[1] + (b[1] - a[1]) * j / m), p = T.pitAt(T.startS + q.d); if (p && p.t > 0.99) E.push(Math.abs(p.o + q.lat)); } }
+    const mean = E.reduce((a, b) => a + b, 0) / E.length, max = Math.max(...E);
+    check('pits: the lane follows the real one (OSM) round Turns 12 and 1 and along the garages, 3 m off on average, 9 m at most (the run-off kept at Turn 1)', E.length > 60 && mean < 3.5 && max < 9, `${E.length} places, mean ${mean.toFixed(1)} m, at most ${max.toFixed(1)} m`); }
   let nr = 0, np = 0, inb = 0, short = 0; for (let k = 0; k < sk.svc.length;) { const m = sk.svc[k]; nr++; if (m < 2) short++;
     for (let q = 0; q < m; q++) { const qq = near(sk.svc[k + 1 + q * 2], sk.svc[k + 2 + q * 2]); np++; if (Math.abs(qq.lat) < (qq.lat > 0 ? T.br[qq.i] : T.bl[qq.i])) inb++; } k += 1 + m * 2; }
   check('scenery: 20 or more service roads (OSM), each of 2 points or more, at least 80 % of their points outside the barriers', nr >= 20 && !short && inb / np <= 0.2, `${nr} roads, ${np} points, ${inb} inside the barriers`);
