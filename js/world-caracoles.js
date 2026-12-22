@@ -366,13 +366,16 @@
       return Math.max(y + lerp(a[1], b[1], (o - a[0]) / Math.max(0.01, b[0] - a[0])) + 0.045, o > w + sw ? caGround(x, z) + 0.04 : -1e9); };
     const areaAt = new Map(); let nArea = 0;
     for (const A of areas) { const c = Math.floor(Math.max(0, A.p.reduce((b, q) => { const n = API.vrNear(q[0], q[1]); return n.i >= 0 && n.d < b[0] ? [n.d, n.i] : b; }, [1e9, 0])[1]) / 60) * 60; if (!areaAt.has(c)) areaAt.set(c, []); areaAt.get(c).push(A); }
-    const areaDraw = (A, gs) => { const G = P.G, C = API.VRC / 2, P0 = A.p, H = new Map(), vtx = (x, z) => { const k = Math.round(x * 100) + ',' + Math.round(z * 100); let v = H.get(k); if (!v) { const f = 0.94 + 0.14 * P.c1(x * 3, z * 3); H.set(k, v = [[x, areaY(x, z), z], [0.72 * f, 0.78 * f, 0.86 * f], [x / 5, z / 5]]); } return v; };
+    const areaDraw = (A, gs) => { const G = P.G, C = API.VRC / 2, P0 = A.p, H = new Map(), F = [], vtx = (x, z) => { const k = Math.round(x * 100) + ',' + Math.round(z * 100); let v = H.get(k); if (!v) { const f = 0.94 + 0.14 * P.c1(x * 3, z * 3); H.set(k, v = [[x, areaY(x, z), z], [0.72 * f, 0.78 * f, 0.86 * f], [x / 5, z / 5], [0, 0, 0]]); } return v; };
       const cutBy = (Q, a, b) => { const s = (q) => (b[0] - a[0]) * (q[1] - a[1]) - (b[1] - a[1]) * (q[0] - a[0]), O = []; for (let k = 0; k < Q.length; k++) { const p = Q[k], q = Q[(k + 1) % Q.length], sp = s(p), sq = s(q); if (sp >= 0) O.push(p); if ((sp > 0 && sq < 0) || (sp < 0 && sq > 0)) { const t = sp / (sp - sq); O.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]); } } return O; };
       for (const t of THREE.ShapeUtils.triangulateShape(P0.map(q => new THREE.Vector2(q[0], q[1])), [])) { const Q = t.map(k => P0[k]), ar = (Q[1][0] - Q[0][0]) * (Q[2][1] - Q[0][1]) - (Q[1][1] - Q[0][1]) * (Q[2][0] - Q[0][0]); if (ar < 0) Q.reverse();
         const lo = (d) => Math.floor((Math.min(Q[0][d], Q[1][d], Q[2][d]) - (d ? G.z0 : G.x0)) / C), hi = (d) => Math.floor((Math.max(Q[0][d], Q[1][d], Q[2][d]) - (d ? G.z0 : G.x0)) / C);
         for (let j = lo(1); j <= hi(1); j++) for (let i = lo(0); i <= hi(0); i++) { const X = G.x0 + i * C, Z = G.z0 + j * C;
           for (const c of [[[X, Z], [X + C, Z], [X, Z + C]], [[X + C, Z], [X + C, Z + C], [X, Z + C]]]) { let q = Q; for (let e = 0; e < 3 && q.length; e++) q = cutBy(q, c[e], c[(e + 1) % 3]); if (q.length < 3) continue;
-            const v = q.map(([x, z]) => vtx(x, z)); for (let e = 1; e + 1 < v.length; e++) { gs.triUp(v[0][0], v[e][0], v[e + 1][0], [v[0][1], v[e][1], v[e + 1][1]], [v[0][2], v[e][2], v[e + 1][2]]); nArea++; } } } } };
+            const v = q.map(([x, z]) => vtx(x, z)); for (let e = 1; e + 1 < v.length; e++) { const t3 = [v[0], v[e], v[e + 1]], [a, b, d] = t3.map(q => q[0]), ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], wx = d[0] - a[0], wy = d[1] - a[1], wz = d[2] - a[2], ny = uz * wx - ux * wz, sg = ny < 0 ? -1 : 1;
+              for (const q of t3) { q[3][0] += sg * (uy * wz - uz * wy); q[3][1] += sg * ny; q[3][2] += sg * (ux * wy - uy * wx); } F.push(t3); nArea++; } } } }
+      for (const { 3: n } of H.values()) { const l = Math.hypot(n[0], n[1], n[2]) || 1; n[0] /= l; n[1] = n[1] / l || 1; n[2] /= l; }   // (shaded smoothly, as the ground under it: face by face its steep parts were rows of dark teeth)
+      for (const [a, b, d] of F) gs.triON(a[0], b[0], d[0], a[3], b[3], d[3], [a[0][0], Math.min(a[0][1], b[0][1], d[0][1]) - 5, a[0][2]], a[1], b[1], d[1], a[2], b[2], d[2]); };
     {
       const offs = [-w, -w * 0.5, 0, w * 0.5, w], tileL = 8;
       const shade = (i, o) => { const rl = (T.gl || T.rl)[i]; let k = 0.86 - 0.13 * Math.exp(-((o - rl) * (o - rl)) / 5.5); if (Math.abs(o) > w * 0.88) k -= 0.04; if (galAt[i]) k *= 0.92; return [k, k, k * 1.02]; };
