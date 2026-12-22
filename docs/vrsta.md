@@ -78,6 +78,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Bathurst, Avstralija: dodelava po merilu (prelet proge, P1003) | biketraveler | `dodelava/bathurst-merilo` | #1723 | v delu 9. 12. |
 | Kotor, Črna gora: dan dirke (Pregled 16.25, #1627) | biketraveler | `dodelava/kotor-dan-dirke` | #1713 | v delu 9. 12. |
 | Izoard, Francija: dodelava z dnem dirke (`js/world-izoard-dan.js`) | partyslo | `dodelava/izoard` | #1248 | v delu 18. 12.: spojen `main`, proračun telefona. Živa pot je #1248 (#1323 ima starejši Izoard). |
+| Killar, Indija: cesta okoli rta pri 2,4–2,9 km po OSM, 53 m daljša | jure.kopac26 | `dodelava/killar-resnica` | #1853 (osnutek) | 21. 12.: narejeno, valovi tudi na nosu rta (odločitev B), izhod iz ovinka zamaknjen (lm in bizon v dežju ne padeta); prekriva se z #1250 (`js/tracks/killar.js`, test, opis). Po združitvi `golden.yml` za killar |
 | GAD 7L: podrobna notranjost (raven Kolibrija, odprt kokpit; samo `js/cars/gad.js`); na `main` za #1885 | jure.kopac26 | `notranjost/gad` | #1897 | Ready 22. 12.: notranjost narejena, svež `main` z #1885 vlit, povezani testi; čaka CI in Združevanje |
 
 ## Različica 1.0 (odločitev uporabnika 7. 11. 2026)

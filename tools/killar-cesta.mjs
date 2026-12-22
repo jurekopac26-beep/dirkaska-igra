@@ -24,7 +24,7 @@
 //         with a ridge on the other half (the whole road tilted one way), where no drop is on that side;
 //       a left-hander: a hollow along its inside or a ridge on its outside; before a right-hander (within its length + 40 m): on the right;
 //       none in a bend tighter than 60 m or an S, none within the quiet places (the start, the finish, the checkpoints, the bridge, the
-//       passing places) or from 20 m before to 40 m after a crest; never a ridge on a drop's side (it would lean the car to the edge);
+//       passing places, def.noRuts) or from 20 m before to 40 m after a crest; never a ridge on a drop's side (it would lean the car to the edge);
 //       lower in tighter bends (to 0.4 at 60 m), and no feature leaves the road steeper across than 15 % between its edges' strips or
 //       deeper than 0.36 m (at the height --k the file's switch stands at). The road's edges stay as they were (killarCross fades the
 //       relief to nothing over the last 1.8 m: a rut by the drop is closed by a bank). The three highest ridges at least 250 m apart are
@@ -94,7 +94,10 @@ for (let m = 0; m < M; m++) { const r = tt(B0, m); today[m] = r.time; if (m === 
 const SHOW = [4, 9, 7, 1, 0].filter(m => m < M);
 // ---- what the line's parts share: the quiet places, the draws, the bends, the drops, the relief across (as killarCross, at KT) ----
 const kH = T0.k, Q = [[0, S0 + 45], [T0.finishS - 20, T0.len], ...T0.cpS.map(c => [c - 8, c + 8]), ...(B0.def.bridges || []).map(([a, b]) => [S0 + a - 10, S0 + b + 10]),
-  ...[1150, 2642].map(d => [S0 + d - 22, S0 + d + 22])];   // (the passing places: js/world-killar.js def.pulls)
+  ...(B0.def.pulls || []).map(d => [S0 + d - 22, S0 + d + 22])];   // (the passing places: js/world-killar.js def.pulls)
+// where the relief across is left out, the dips and the tilt not (def.noRuts, 21. 12. 2026: the tight right-hander round the spur: in the banked hollow along its
+// inside the lm and bizon cars lost their grip on the autopilot and went over the edge; on the dips and the tilt alone no car does)
+const QR = Q.concat((B0.def.noRuts || []).map(([a, b]) => [S0 + a, S0 + b]));
 const rng = (s) => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const kRange = (a, b) => { let lo = 0, hi = 0; for (let j = idx(a); j <= idx(b); j++) { lo = Math.min(lo, kH[j]); hi = Math.max(hi, kH[j]); } return [lo, hi]; };
 const dropIn = (a, b, sd) => (B0.def.drops || []).some(([x, y, q]) => q === sd && b >= S0 + x && a <= S0 + y);
@@ -106,7 +109,7 @@ const reliefOf = (ruts) => (s, d) => { let y = 0, sl = 0;   // (the ruts, ridges
 // 2-3 % one way or the other, the steps between them smoothed over ~15 m: in a right-hander tighter than 150 m the right side lower
 // (banked into the bend), in such a left-hander the left; where a drop is on one side (within 20 m) the hill's side lower 2 of 3 (in a bend
 // into the hill always), toward the drop at most 1 % (0.5-0.9 %); none at the quiet places (on to the samples whose span reaches them, eased
-// in over 15 m) and from 20 m before to 40 m after a crest (eased over 15 m: the take-off and the landing on the road as it is). It never lifts the road (its
+// in over 15 m) and from 20 m before to 40 m after a crest (on to the samples too, eased over 15 m: the take-off and the landing on the road as it is). It never lifts the road (its
 // higher side at the road's height, the lower side down, closed by a bank at the edge): where it and the ruts add up to more than the
 // ruts' limits (15 % across, 0.36 m deep where the cars drive, below) or toward a drop's edge, within its last 1.8 m, to more than 0.9 %, less of
 // it there (the ruts stay). Every 10 m from the road's start, tenths of a percent at 1 (crestS: the crests, m along the road)
@@ -122,7 +125,7 @@ function camberFor(crestS, ruts) {
   }
   const box = (a, r) => { const o = new Float64Array(N); for (let i = 0; i < N; i++) { let t = 0; for (let d = -r; d <= r; d++) t += a[clamp(i + d, 0, N - 1)]; o[i] = t / (2 * r + 1); } return o; };
   const ease = (x) => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }, tilt = box(box(tl, 3), 3);
-  const zones = Q.map(([a, b]) => [a - CS, b + CS, 15, 15]).concat(crestS.map(c => [c - 20, c + 40, 15, 15]));
+  const zones = Q.map(([a, b]) => [a - CS, b + CS, 15, 15]).concat(crestS.map(c => [c - 20 - CS, c + 40 + CS, 15, 15]));
   for (let i = 0; i < N; i++) { const s = i * ds; let f = 1; for (const [a, b, ra, rb] of zones) f = Math.min(f, ease(s < a ? (a - s) / ra : s > b ? (s - b) / rb : 0));
     let c = tilt[i] * f; if (dropIn(s - 20, s + 20, -1)) c = Math.min(c, 0.009); if (dropIn(s - 20, s + 20, 1)) c = Math.max(c, -0.009); tilt[i] = c; }
   const camber = []; for (let k = 0; k < nC; k++) { const f = Math.min(N - 1, k * CS / ds), i = Math.min(N - 2, Math.floor(f)); camber.push(Math.round((tilt[i] + (tilt[i + 1] - tilt[i]) * (f - i)) / KT * 1000) || 0); }
@@ -151,7 +154,7 @@ else if (TILT) {   // --nagib: the file's line as it is (the crests, the dips, t
 }
 else {
   const vR = R0.v, vp = R0.vprof, g0 = T0.grade;
-  const quietEnd = (s, r) => { for (const [a, b] of Q) if (s + r > a && s - r < b) return b + r; return 0; };
+  const quietEnd = (s, r, q = Q) => { for (const [a, b] of q) if (s + r > a && s - r < b) return b + r; return 0; };
   const minIn = (arr, a, b) => { let m = 1e9; for (let j = idx(a); j <= idx(b); j++) m = Math.min(m, arr[j]); return m; };
   const drop = (s) => { for (const [a, b, sd] of B0.def.drops || []) if (s >= S0 + a && s <= S0 + b) return sd; return 0; };
   const toDrop = (a, b) => { let m = -9; for (let j = idx(a); j <= idx(b); j++) { const sd = drop(j * ds); if (sd) m = Math.max(m, T0.rl[j] * sd); } return m; };   // (the racing line's most towards a drop, m off the middle)
@@ -190,7 +193,7 @@ else {
     const on = kH[i] > 1 / 150 && i < T0.finishIdx; if (on && i0 < 0) i0 = i; if (on || i0 < 0) continue;
     let a0 = i0 * ds, b0 = (i - 1) * ds + 10, kmax = 0; for (let j = i0; j < i; j++) kmax = Math.max(kmax, kH[j]); i0 = -1;   // (10 m past its end: the cars run wide on the way out)
     const a = 8, mg = 1.8 * a;
-    for (const [qa, qb] of Q.concat(crests.map(c => [c.s - 20, c.s + 40]))) if (b0 + mg > qa && a0 - mg < qb) { if (qa - mg - a0 > b0 - qb - mg) b0 = qa - mg; else a0 = qb + mg; }
+    for (const [qa, qb] of QR.concat(crests.map(c => [c.s - 20, c.s + 40]))) if (b0 + mg > qa && a0 - mg < qb) { if (qa - mg - a0 > b0 - qb - mg) b0 = qa - mg; else a0 = qb + mg; }
     if (b0 - a0 < 10) continue;
     const mid = (a0 + b0) / 2, p = r1((b0 - a0) / 2 - 2), h = -(0.2 + 0.12 * clamp((kmax - 1 / 150) / (1 / 40 - 1 / 150), 0, 1)) / KT;
     ruts.push([r1(mid - S0), 1.5, r2(h), a, 3, p]); cores.push([mid - p - a, mid + p + a]);
@@ -200,7 +203,7 @@ else {
     let v = 0; for (let j = idx(s - 15); j <= idx(s + 15); j++) v = Math.max(v, vFast[j]);
     const a = r1(clamp(0.2 * v, 6, 11) * (0.9 + 0.3 * R2())), u = R2(), u2 = R2(), u3 = R2(), u4 = R2(), u5 = R2(), u6 = R2();
     let p = u6 < 0.35 ? r1(8 + 14 * u5) : 0, ext = p + 2.2 * a;
-    const q = quietEnd(s, ext); if (q) { s = q + 1; continue; }
+    const q = quietEnd(s, ext, QR); if (q) { s = q + 1; continue; }
     if (nearCrest(s - p - 1.5 * a, s + p + 1.5 * a) || cores.some(([x, y]) => s + p + a > x && s - p - a < y)) { s += 6; continue; }
     const [klo, khi] = kRange(s - ext, s + ext), kk = Math.max(-klo, khi);
     if (kk > 1 / 60 || (khi > 1 / 300 && klo < -1 / 300)) { s += 6; continue; }   // (a tight bend, an S: the road as it is, or banked above)
@@ -210,7 +213,7 @@ else {
     else if (klo < -1 / 300) { sd = u < 0.6 ? -1 : 1; kind = sd < 0 ? 'T' : 'R'; }   // a left-hander: a rut along its inside or a ridge along its outside
     else { sd = side; side = -side; kind = u < 0.5 ? 'T' : u < 0.78 ? 'R' : 'X'; }   // a straight: one side, then the other
     if (kind === 'R' && dropIn(s - ext, s + ext, sd)) kind = 'T';   // (no ridge on a drop's side: its outer flank falls towards the edge)
-    if (kind === 'X') { p = r1(6 + 6 * u5); ext = p + 2.2 * a; if (quietEnd(s, ext) || nearCrest(s - p - 1.5 * a, s + p + 1.5 * a) || cores.some(([x, y]) => s + p + a > x && s - p - a < y)) { kind = 'T'; p = 0; } }
+    if (kind === 'X') { p = r1(6 + 6 * u5); ext = p + 2.2 * a; if (quietEnd(s, ext, QR) || nearCrest(s - p - 1.5 * a, s + p + 1.5 * a) || cores.some(([x, y]) => s + p + a > x && s - p - a < y)) { kind = 'T'; p = 0; } }
     const m = r1(s - S0), put = (d, h, b, sk) => ruts.push([m, r2(d), r2(h), a, r1(b)].concat(sk ? [p, r3(sk)] : p ? [p] : []));
     if (kind === 'T') { put(sd * (1.9 + 0.7 * u3), -(0.18 + 0.14 * u2) * amp, 1.9 + 0.5 * u4);
       if (u5 < 0.3 && kk <= 1 / 300 && !dropIn(s - ext, s + ext, -sd)) put(-sd * (1.6 + 0.6 * u4), (0.1 + 0.08 * u3) * amp, 1.8 + 0.4 * u2); }   // (with a ridge on the other half: the whole road leans)

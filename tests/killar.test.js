@@ -37,8 +37,9 @@ check('track: named "Killar, Indija" ("Killar, India" in English), a real place 
 }
 // 1b. the undulation (KILLAR_RAZGIBANOST, the line KILLAR_UND in js/tracks/killar.js, tools/killar-cesta.mjs; the user's wish of 9. 11. 2026 at
 //     ~22.23): laid on the surveyed road (def.roadBase is the road Track builds at 0, to 5 mm: KILLAR_UND's samples, length and start line are
-//     the track's), 8-10 crests the co-driver calls (def.bumps) at least 100 m apart and silent dips between them, nothing of it at the start,
-//     the finish, the checkpoints and on the bridge; at 0 the def as before (elevSmooth 20, no crests, no roadBase)
+//     the track's), 6-10 crests the co-driver calls (def.bumps) at least 100 m apart and silent dips between them, nothing of it at the start,
+//     the finish, the checkpoints and on the bridge; at 0 the def as before (elevSmooth 20, no crests, no roadBase). (8-10 crests until
+//     21. 12. 2026: the road round the spur at 2.68 km has no straight long and safe enough for the two it had on the old line)
 {
   const { coreSource } = require('./lib/core.js'), src = coreSource(), re = /const KILLAR_RAZGIBANOST = ([\d.]+);/, K = +(src.match(re) || [0, 0])[1];
   const m = { exports: {} }, C0 = new Function('module', 'exports', 'require', src.replace(re, 'const KILLAR_RAZGIBANOST = 0;') + '\n;return Core;')(m, m.exports, require);
@@ -47,8 +48,8 @@ check('track: named "Killar, Indija" ("Killar, India" in English), a real place 
   for (let i = 0; i < T.N; i++) { const u = T.hy[i] - B[i], s = i * T.ds; emu = Math.max(emu, Math.abs(B[i] - T0.hy[i])); lo = Math.min(lo, u); hi = Math.max(hi, u);
     if (s < S0 + 45 || s > T.finishS - 20 || T.cpS.some(c => Math.abs(s - c) < 8) || (def.bridges || []).some(([a, b]) => s > S0 + a - 10 && s < S0 + b + 10)) quiet = Math.max(quiet, Math.abs(u)); }
   const at = bu.map(b => b.at * T.len).sort((a, b) => a - b);
-  check('track: undulating (KILLAR_RAZGIBANOST > 0): 8-10 crests 100 m apart or more, 0.5-1.2 m at 1, dips down to 0.6 m; laid on the surveyed road; none at the start, the finish, the checkpoints, the bridge; at 0 the road as before',
-    K > 0 && d0.elevSmooth === 20 && !d0.bumps && !d0.roadBase && def.elevSmooth === 2 && B.length === T.N && T0.N === T.N && emu < 0.005 && bu.length >= 8 && bu.length <= 10 &&
+  check('track: undulating (KILLAR_RAZGIBANOST > 0): 6-10 crests 100 m apart or more, 0.5-1.2 m at 1, dips down to 0.6 m; laid on the surveyed road; none at the start, the finish, the checkpoints, the bridge; at 0 the road as before',
+    K > 0 && d0.elevSmooth === 20 && !d0.bumps && !d0.roadBase && def.elevSmooth === 2 && B.length === T.N && T0.N === T.N && emu < 0.005 && bu.length >= 6 && bu.length <= 10 &&
     bu.every(b => b.h >= 0.5 * K && b.h <= 1.2 * K && b.w >= 6 && b.w <= 10) && at.every((s, i) => s > S0 + 150 && s < T.finishS - 100 && (!i || s - at[i - 1] >= 99.9)) && lo > -0.6 * K && hi < 1.2 * K && quiet < 0.02,
     `KILLAR_RAZGIBANOST ${K}: ${bu.length} crests at ${at.map(s => Math.round(s - S0)).join(', ')} m (${bu.map(b => b.h).join(', ')} m), the road ${lo.toFixed(2)} to +${hi.toFixed(2)} m off the surveyed one, `
     + `in the quiet places ${(quiet * 1000).toFixed(1)} mm; roadBase from the road at 0 ${(emu * 1000).toFixed(1)} mm`);
@@ -198,7 +199,7 @@ check('track: the HUD knows the places in order (Killar, the Chenab, the Hangrun
   // the rock (def.rock, Track.rock: tools/killar-skala.mjs from the ground drawn): where the cut on the right is steep, the rock stops the car
   // as a wall of the terrain (no fall, not put back: it never gets 10 m from the road); its line past the barrier's, within 11.5 m of the road
   const RK = T.rock, Rr = RK && RK[1];
-  let ri = -1; if (Rr) for (let i = 0; i < T.N; i++) if (Rr[i] > 0 && (ri < 0 || Rr[i] < Rr[ri]) && !(T.fallAt && T.fallAt[1][i])) ri = i;
+  let ri = -1; if (Rr) for (let i = 0; i < T.N; i++) if (Rr[i] > 0 && (ri < 0 || Rr[i] < Rr[ri]) && !(T.fallAt && T.fallAt[1][i]) && Rr.slice(i, i + 20).every(v => v > 0)) ri = i;   // (the rock goes on for 40 m: the car runs along the road as it nears it)
   const lineOk = !!RK && [0, 1].every(k => RK[k].every((v, i) => !v || (v >= (k ? T.br[i] : T.bl[i]) + 1.2 && v <= T.w + 11.6)));
   const rk = ri >= 0 ? run(ri * T.ds, 1, 12, 0.5, 0.4) : null, rkR = ri >= 0 ? Rr[ri] : 0;
   check('the rock: where the cut on the right is steep (def.rock), the car driven into it at 43 km/h stops at the rock as at a wall: no fall, not put back, its middle short of the rock\'s line',
@@ -248,20 +249,38 @@ check('track: the HUD knows the places in order (Killar, the Chenab, the Hangrun
 {
   Math.random = seeded(3);
   const r = new C.Race(T, opts({ traffic: true, damage: 2 })), P = r.player; r.start();
-  let t = 0, k = 0, standMax = 0, offS = 0, deep = 0, nS = 0; const stand = new Map(), ob = { dy: 0, sl: 0 };
+  let t = 0, k = 0, standMax = 0, offS = 0, deep = 0, nS = 0, nP = 0; const stand = new Map(), ob = { dy: 0, sl: 0 };
   while (t < 600 && r.cars.some(c => !c.finished)) {
     Math.random = seeded(7000 + (++k));
     C.aiControl(P, r, DT); r.step(DT); t += DT;
     if (P.stuckT > 3 || P.wrongT > 3) r.rescue(P);
     if (k % 60 === 0) for (const v of r.tf.veh) { const w = v.v < 0.3 && v.st === 0 ? (stand.get(v) || 0) + 0.5 : 0; stand.set(v, w); standMax = Math.max(standMax, w);
-      if (!v.st && !v.alt && !v.hid && T.bank) { const i = Math.min(T.N - 2, Math.floor(v.s / T.ds)), f = v.s / T.ds - i; T.bankAt(v.s, v.d, ob); nS++; offS = Math.max(offS, Math.abs(v.y - (T.hy[i] + (T.hy[i + 1] - T.hy[i]) * f) - ob.dy)); deep = Math.max(deep, Math.abs(ob.dy)); } }
+      if (!v.st && !v.alt && !v.hid && T.bank) { const i = Math.min(T.N - 2, Math.floor(v.s / T.ds)), f = v.s / T.ds - i, at = (a) => a[i] + (a[i + 1] - a[i]) * f;
+        if (Math.hypot(at(T.px) + at(T.nx) * v.d - v.x, at(T.pz) + at(T.nz) * v.d - v.z) > 1e-6) { nP++; continue; }   // (a car has just touched it: its s and d moved under a millimetre after its place and height were set, they follow in the next step)
+        T.bankAt(v.s, v.d, ob); nS++; offS = Math.max(offS, Math.abs(v.y - (T.hy[i] + (T.hy[i + 1] - T.hy[i]) * f) - ob.dy)); deep = Math.max(deep, Math.abs(ob.dy)); } }
   }
   Math.random = orig;
-  check('duel: the traffic drives on the road\'s relief across (Track.relief): every vehicle on the surface where it is, in the hollows and on the ridges (no wheel in the air over a hollow)', nS > 500 && offS < 1e-6 && deep > 0.15,
-    `${nS} samples, the most off the surface ${(offS * 1000).toFixed(2)} mm, the deepest relief under a vehicle ${deep.toFixed(2)} m`);
+  check('duel: the traffic drives on the road\'s relief across (Track.relief): every vehicle on the surface where it is, in the hollows and on the ridges (no wheel in the air over a hollow)', nS > 500 && nP < 0.01 * nS && offS < 1e-6 && deep > 0.15,
+    `${nS} samples (${nP} more just touched by a car), the most off the surface ${(offS * 1000).toFixed(2)} mm, the deepest relief under a vehicle ${deep.toFixed(2)} m`);
   const hits = r.cars.reduce((a, c) => a + (c.hitPeople || 0), 0);
   check('duel: both reach the finish through the traffic, no one on foot knocked down, no vehicle standing for long', r.cars.every(c => c.finished) && !hits && standMax < 30,
     `${r.cars.filter(c => c.finished).length}/2 in ${t.toFixed(0)} s, people hit ${hits}, longest stand ${standMax.toFixed(1)} s, falls ${r.cars.reduce((a, c) => a + (c.falls || 0), 0)}, ${r.tf.veh.length} vehicles`);
+}
+
+// 7b. the right-hander round the spur's nose (2.65-2.75 km; the road's line there, js/tracks/killar.js): the rear-driven cars with the least grip on
+//     gravel (lm, bizon) drifted out over the edge at 2.72 km on the autopilot in the rain, and to 0.1 m from it in the dry (21. 12. 2026)
+{
+  const out = [];
+  for (const id of ['lm', 'bizon']) for (const rain of [1, 0]) {
+    Math.random = seeded(3);
+    const r = new C.Race(T, opts({ tt: true, numAI: 0, playerGrid: 1, playerModel: C.MODELS.find(m => m.id === id), rain })), P = r.player; r.start();
+    let t = 0, k = 0, dMin = 9;
+    while (!P.finished && t < 600) { Math.random = seeded(5000 + (++k)); C.aiControl(P, r, DT); r.step(DT); t += DT; const s = P.q.s - T.startS; if (s > 2600 && s < 2800) dMin = Math.min(dMin, P.q.d); }
+    out.push({ id, rain, dMin, falls: P.falls || 0, fin: P.finished });
+  }
+  Math.random = orig;
+  check('the right-hander round the spur at 2.7 km: the cars with the least grip on gravel (lm, bizon) hold the road on the autopilot in the rain and in the dry: no fall, at least 1 m from the drop\'s edge', out.every(x => x.fin && !x.falls && x.dMin > -(T.w + 0.2)),
+    out.map(x => `${x.id} ${x.rain ? 'rain' : 'dry'}: ${x.dMin.toFixed(1)} m, falls ${x.falls}`).join('; ') + ` (the edge at ${(-T.w - 1.2).toFixed(1)} m)`);
 }
 
 // 8. the medal times of the time trial (dry and wet): gold < silver < bronze, the rain slower; gold is the stock rally car on the autopilot x 1.01
