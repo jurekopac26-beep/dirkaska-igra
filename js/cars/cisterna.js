@@ -413,31 +413,23 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       hi: true,   // (Nastavitve · Detajli avtov: Visoki: the TITAN's small things on its engine and the rig's own on its gear, rig(K))
       // (its inner block, drawn only once a door opens, a pane breaks or a part is off: the cab (1372), the TITAN's engine under it (516) and
       // the rig's own gear on that engine, rig(K); Visoki: the TITAN's engine's details and the rig's)
-      budget: { outer: 2500, inner: 2000 }, budgetHi: { outer: 3050, inner: 2700 },   // (outer: the TITAN's underside and the rig's own, the 'dno' range)
+      budget: { inner: 2000 }, budgetHi: { inner: 2700 },
       build(K) {
         // (the TITAN's own steering wheel, a plain puck, left out here: the cab's wheel with its rim and spokes is drawn below)
         { const cyl = K.cyl; K.cyl = (a, b, r, col, o) => { if (!(o && o.inner && r === 0.22 && a[1] > 1.9)) cyl(a, b, r, col, o); };
           try { K.lookOf('titan').build(K); } finally { K.cyl = cyl; } }
         cab(K); rig(K);
-        // ---- the underside's own (the garage's view from below; the 'dno' range of the body, never crushed; the TITAN's underside is its
-        //      look's): the take-off's cover under the gearbox's left, the unloading pump's casing, its delivery pipe back under the cross
-        //      members inside the left rail to the trailer's coupling on a bracket. Visoki: the pipe's clamps, the pump's drain cock, the
-        //      coupling plate's ribs, lock and release handle. Nothing below the differential's 0.38 ----
-        { const IRN = [0.3, 0.31, 0.33], PMP = [0.16, 0.24, 0.4], ALU = [0.52, 0.53, 0.56], RST = [0.42, 0.28, 0.2], STL = [0.2, 0.2, 0.215];
+        // ---- the underside's own (the garage's view from below; the 'dno' range of the body's inner block, never crushed; the TITAN's
+        //      underside is its look's). Only on the Visoki, cut to the inner block's limit (the Normalni's is full with the cab and the
+        //      engine; the take-off and the pump are rig(K)'s): the pump's delivery pipe back under the cross members inside the left rail
+        //      to the trailer's coupling on its bracket. Nothing below the differential's 0.38 ----
+        if (K.hi) { const ALU = [0.52, 0.53, 0.56], RST = [0.42, 0.28, 0.2], STL = [0.2, 0.2, 0.215];
           K.part('body', () => {
-            K.box(0.95, 0.424, -0.23, 0.15, 0.012, 0.13, 0, IRN);
-            K.cyl([0.878, 0.57, -0.23], [0.752, 0.57, -0.23], 0.057, PMP, { n: 6 });
-            K.bar([0.76, 0.555, -0.25], [0.6, 0.535, -0.3], 0.024, RST, { n: 5 }); K.bar([0.6, 0.535, -0.3], [-1.2, 0.535, -0.3], 0.024, RST, { n: 5 });
-            K.cyl([-1.18, 0.535, -0.3], [-1.3, 0.535, -0.3], 0.042, ALU, { n: 6 });
+            K.bar([0.76, 0.555, -0.25], [0.6, 0.535, -0.3], 0.024, RST, { n: 3 }); K.bar([0.6, 0.535, -0.3], [-1.2, 0.535, -0.3], 0.024, RST, { n: 3 });
+            K.cyl([-1.18, 0.535, -0.3], [-1.3, 0.535, -0.3], 0.042, ALU, { n: 6, capA: null });
             K.box(-1.2, 0.535, -0.36, 0.04, 0.05, 0.1, 0, STL);
-            if (K.hi) {
-              for (const x of [0.25, -0.75]) K.box(x, 0.548, -0.3, 0.03, 0.03, 0.07, 0, STL);
-              K.box(0.82, 0.508, -0.23, 0.03, 0.02, 0.03, 0, ALU);
-              for (const sd of [-1, 1]) K.box(-1.8, 0.88, sd * 0.22, 0.9, 0.04, 0.04, 0, IRN);
-              K.box(-1.8, 0.88, 0, 0.18, 0.04, 0.14, 0, STL);
-              K.bar([-1.8, 0.88, 0], [-1.8, 0.88, -0.74], 0.012, ALU, { n: 4 });
-            }
-          }, { sub: 'dno', noCrush: true }); }
+            for (const x of [0.25, -0.75]) K.face([[x - 0.015, 0.508, -0.335], [x + 0.015, 0.508, -0.335], [x + 0.015, 0.508, -0.265], [x - 0.015, 0.508, -0.265]], STL);   // (the pipe's clamps, from below)
+          }, { sub: 'dno', noCrush: true, inner: true }); }
         const R1 = [0.45, 0.24, 0.12], R2 = [0.36, 0.18, 0.09];
         K.part('body', () => {
           for (const sd of [-1, 1]) {
