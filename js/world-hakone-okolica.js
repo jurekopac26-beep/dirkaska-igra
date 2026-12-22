@@ -7,7 +7,7 @@
 //  width of a river where its water area is mapped, the surface of a path, whether steps have a handrail.
 // Assumed (OSM has no figure): rivers without a mapped area 10 m (Hayakawa) and 6 m (Sukumogawa) wide, streams 1.4 m, footpaths 1 m (dirt) and
 //  1.6 m (paved), steps 1.6 m; the water level (from the ground's lowest part across the bed;
-//  where the coarse terrain model stands above it, the water lies on that ground, so that the river keeps its width); bay lines 2.5 × 5 m along a paved car park's
+//  where the coarse terrain model stands above it, the water lies on that ground, so that the river keeps its width; at ~440-530 m the bed is dug instead, js/world-hakone.js hkDig); bay lines 2.5 × 5 m along a paved car park's
 //  long edges; the look of the small things. Boards, signs and machines are blank; gravestones carry nothing; no parked cars, no people.
 // Data: © OpenStreetMap contributors, ODbL 1.0 (README.md, »Zasluge«).
 (function () {
@@ -149,11 +149,13 @@
         const h = []; for (let c = 0; c <= 8; c++) { const o = -s.l + (s.l + s.r) * c / 8; h.push(vrGround(s.x + s.nx * o, s.z + s.nz * o)); }
         const gl = vrGround(s.x - s.nx * (s.l + 2), s.z - s.nz * (s.l + 2)), gr = vrGround(s.x + s.nx * (s.r + 2), s.z + s.nz * (s.r + 2)); h.sort((p, q) => p - q);
         s.lo = h[0] + 0.15; s.hi = Math.max(s.lo, Math.min(h[5] + 0.1, h[0] + 1.6, gl + 0.1, gr + 0.1)); s.y = s.hi;
+        const v = out.riverBed && dw > 4 && out.riverBed(s.x, s.z); if (v && v.e < 0) { s.y = s.lo = s.hi = v.y; s.bed = true; }   // (its bed is dug, js/world-hakone.js hkDig)
       }
       const B = []; for (const s of S) { B.push([s.y, 1]); while (B.length > 1 && B[B.length - 2][0] < B[B.length - 1][0]) { const q = B.pop(), p = B[B.length - 1]; p[0] = (p[0] * p[1] + q[0] * q[1]) / (p[1] + q[1]); p[1] += q[1]; } }
       let k = 0; for (const [y, m] of B) for (let j = 0; j < m; j++, k++) S[k].y = clamp(y, S[k].lo, S[k].hi);
       for (const s of S) {   // four strips across, their colour from the depth
-        s.p = [0, 0.25, 0.5, 0.75, 1].map(f => { const o = -s.l + (s.l + s.r) * f, x = s.x + s.nx * o, z = s.z + s.nz * o; return [x, s.y, z, clamp((s.y - vrGround(x, z)) / 0.9, 0, 1)]; });
+        s.p = [0, 0.25, 0.5, 0.75, 1].map(f => { const m = s.bed ? 4 : 0, o = -s.l - m + (s.l + s.r + 2 * m) * f,   // (in the dug bed: on under the banks, the ground cuts its edge)
+            x = s.x + s.nx * o, z = s.z + s.nz * o; return [x, s.y, z, clamp((s.y - vrGround(x, z)) / 0.9, 0, 1)]; });
         s.dry = vrDist(s.x, s.z) > 75 || inLake(s.x, s.z);
       }
       for (k = 0; k + 1 < n; k++) {
@@ -162,7 +164,7 @@
         for (let c = 0; c < 4; c++) {
           const V = [a.p[c], a.p[c + 1], b.p[c + 1], b.p[c]], wet = V.map(v => v[1] - vrGround(v[0], v[2]));
           // the terrain model is too coarse for the river bed: where its ground stands a little above the level, the water lies on it, so that the river keeps its width
-          if (Math.min(...wet) < 0.05 && Math.min(...wet) > -CLIMB) { drape(V.map(v => [v[0], v[2]]), 0.08, v => mix(SHAL, FOAM, clamp(fo + (rip(v[0], v[2]) - 0.7) * 0.5, 0, 0.5))); st.river++; }
+          if (!(a.bed && b.bed) && Math.min(...wet) < 0.05 && Math.min(...wet) > -CLIMB) { drape(V.map(v => [v[0], v[2]]), 0.08, v => mix(SHAL, FOAM, clamp(fo + (rip(v[0], v[2]) - 0.7) * 0.5, 0, 0.5))); st.river++; }
           if (V.every(v => v[3] <= 0)) continue;   // (wholly under the ground)
           if (V.some(v => { const q = vrNear(v[0], v[2]); return q.i >= 0 && q.dd < GAP && v[1] > q.hn - 1.5; })) continue;   // (never beside the driver, only under a bridge)
           g.quadUp(...V.map(v => [v[0], v[1], v[2]]), V.map(v => mix(mix(SHAL, DEEP, v[3]), FOAM, clamp(fo + (rip(v[0], v[2]) - 0.7) * 0.5, 0, 0.5)))); st.river++;
