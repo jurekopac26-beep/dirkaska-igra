@@ -60,6 +60,11 @@
     return { i, sd, d: Math.sqrt(b), bar: sd > 0 ? T.br[i] : T.bl[i] };
   }
   const beside = (i, sd, o) => [T.px[i] + T.nx[i] * sd * o, T.pz[i] + T.nz[i] * sd * o];
+  // a small thing's place: OpenStreetMap's, or 0.9 m behind the barrier where that lies inside it (side: the side of the road it is on): [x, z, the road's nearest place, the side]
+  function place(x0, z0, side) {
+    const q = near(x0, z0), sd = side || q.sd, bar = sd > 0 ? T.br[q.i] : T.bl[q.i], off = Math.max(q.d * (sd === q.sd ? 1 : 0), bar + 0.9), [x, z] = off > q.d + 0.01 || sd !== q.sd ? beside(q.i, sd, off) : [x0, z0];
+    return [x, z, q, sd];
+  }
 
   // the bobsleigh track's stretches clear of the road: runs of points about STEP apart, each { x, z, tx, tz, k (the curvature), w (half the width) }
   function runs() {
@@ -85,8 +90,11 @@
   const pre0 = LK.pre, extra0 = LK.extra;
   LK.pre = function (o) {
     if (pre0) pre0(o);
+    LK.obMesta = null;
     if (LK.obcestje === false) return;   // (the tests' switch: the world without this file)
     RUNS = runs();
+    // where the small things will stand, [x, z, r]: the race day's bales, tape and marshals keep off them (js/world-trebevic-dan.js)
+    LK.obMesta = ITEMS.map(([what, x0, z0, side]) => { const [x, z] = place(x0, z0, side); return [x, z, what === 'shelter' ? 2.6 : what === 'bench' || what === 'stop' ? 1.1 : 0.6]; });
     const keep = (x, z, r) => { const n = near(x, z); if (n.d - r > n.bar + SIGN_LINE) o.exclPush(x, z, r); };
     for (const run of RUNS) run.forEach((p, k) => { if (k % 2 === 0 && !JOINTS.some(([x, z]) => Math.hypot(p.x - x, p.z - z) < 8)) keep(p.x, p.z, 2.6); });
     for (const H of HOUSES) for (let k = 0; k + 3 < H.length; k += 2) keep((H[k] + H[k + 2]) / 2, (H[k + 1] + H[k + 3]) / 2, 3.5);
@@ -176,7 +184,7 @@
       st.cars += put.length;
     }
     for (const [what, x0, z0, side] of ITEMS) {
-      const q = near(x0, z0), sd = side || q.sd, bar = sd > 0 ? T.br[q.i] : T.bl[q.i], off = Math.max(q.d * (sd === q.sd ? 1 : 0), bar + 0.9), [x, z] = off > q.d + 0.01 || sd !== q.sd ? beside(q.i, sd, off) : [x0, z0];
+      const [x, z, q, sd] = place(x0, z0, side);
       OBJ[what](scen.get(x, z), x, caGround(x, z), z, T.hd[q.i], R, -T.nx[q.i] * sd, -T.nz[q.i] * sd); st.items++; st.places.push([x, z, 0.3]);
     }
     out.trebevicOb = st;   // (what was built and where: the tests)

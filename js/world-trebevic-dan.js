@@ -42,6 +42,7 @@
     const clear = (p, r) => roadDist(p.x, p.z) >= Math.min(p.off - 1.5, p.off * 0.85) + r * 0.5 && !excluded(p.x, p.z) && !taken(p.x, p.z, r);   // (a little slack inside a bend)
     const free = (p, r, maxRough) => clear(p, r) && rough(p.x, p.z, r) <= (maxRough == null ? 0.8 : maxRough);
     const claim = (p, r) => { mine.push([p.x, p.z, r]); return p; };
+    for (const m of ((API.PL_LOOK || {}).trebevic || {}).obMesta || []) mine.push(m);   // (the roadside's benches, guideposts, shelters and the like: js/world-trebevic-obcestje.js)
     for (const m of marks) if (m[0] === 'bridge') mine.push([T.px[m[5]], T.pz[m[5]], Math.max(T.br[m[5]], T.bl[m[5]]) + 5]);   // (the footbridge's piers)
     const spot = (sa, sb, side, exs, r, maxRough) => { for (let s = sa; s <= sb; s += 3) for (const ex of exs) { const p = pt(s, side, ex); if (free(p, r, maxRough)) return claim(p, r); } return null; };
     const G = (p) => scen.get(p.x, p.z);
