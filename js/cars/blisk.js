@@ -341,7 +341,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.cyl([1.38, 0.39, 0.15], [1.3, 0.39, 0.15], 0.035, ALU, { n: 6 }); K.bar([1.38, 0.39, 0.15], [1.468, 0.37, 0.15], 0.02, HOSE);                       // (the water pump, the bottom hose)
           K.box(0.44, 0.53, -0.21, 0.07, 0.13, 0.13, 0, [0.5, 0.5, 0.53]); K.cyl([0.44, 0.66, -0.21], [0.44, 0.675, -0.21], 0.022, BRASS, { n: 6, capA: null });   // (the oil tank, its cap)
           K.bar([0.46, 0.54, -0.15], [0.5, 0.44, -0.12], 0.008, COP, { n: 3 });                                             // (its line to the crankcase)
-          for (const x of [0.56, 1.2]) for (const sd of [-1, 1]) K.box(x, 0.3, sd * 0.185, 0.07, 0.02, 0.13, 0, STEEL, null, true);   // (the engine's bearers)
+          for (const x of [0.56, 1.2]) for (const sd of [-1, 1]) K.box(x, 0.3, sd * 0.185, 0.07, 0.025, 0.13, 0, STEEL, null, true);   // (the engine's bearers)
           // (the battery on the left frame rail and its lead to the starter: the stock one, the garage's in its place, mounts.akumulator)
           K.deli('akumulator', () => { K.box(0.62, 0.32, -0.2, 0.2, 0.17, 0.14, 0, [0.12, 0.11, 0.1], [0.2, 0.19, 0.18], true); K.bar([0.68, 0.485, -0.17], [0.6, 0.4, -0.12], 0.007, RED, { n: 3 });
             if (HI) { K.box(0.62, 0.49, -0.2, 0.03, 0.006, 0.15, 0, STEEL, null, true); K.bar([0.56, 0.485, -0.17], [0.52, 0.31, -0.23], 0.007, HOSE, { n: 3 }); } });   // (Visoki: its strap, the earth lead to the rail)

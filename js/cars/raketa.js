@@ -182,7 +182,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           // the carpet over the floor (rising to the boot), the low tunnel of a front-driven car
           K.face([[-0.95, 0.278, 0.7], [0.66, 0.292, 0.7], [0.66, 0.292, -0.7], [-0.95, 0.278, -0.7]], CARP, IN);
           K.face([[-1.62, 0.308, 0.68], [-0.95, 0.278, 0.7], [-0.95, 0.278, -0.7], [-1.62, 0.308, -0.68]], CARP, IN);
-          K.box(-0.2, 0.28, 0, 1.5, 0.085, 0.2, 0, CARP, CARP, true, IN);
+          K.box(-0.205, 0.28, 0, 1.49, 0.085, 0.2, 0, CARP, CARP, true, IN);
           // the dashboard: one square skin across, its upright face in a lighter plastic with the red pin line; the binnacle standing on it
           // before the driver (left): the rev counter and the speedometer (rims, ticks, needles), two small gauges outside them, the warning
           // lamps' strip; in the middle two square vents, the heater's three slides, the radio (its lit display, two knobs); a square vent
@@ -339,7 +339,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         // tank ahead of the twist-beam rear axle with its two trailing arms; on High the brake lines along the sills. The stock exhaust is
         // the same with every garage part (the inner block's count as stock): its pipe runs inside the garage's left pipe, its silencer
         // inside the garage's drum. All of it one-sided (seen from below or from the road's side only), the body's sub-range 'dno'
-        { const PAN = [0.075, 0.075, 0.08], PAN2 = [0.1, 0.1, 0.108], STL = [0.2, 0.2, 0.215], ALU2 = [0.36, 0.37, 0.39], EXH = [0.4, 0.38, 0.35], CU = [0.46, 0.33, 0.2], DN = [0, -1, 0];
+        { const PAN = [0.15, 0.15, 0.16], PAN2 = [0.2, 0.2, 0.215], STL = [0.3, 0.3, 0.32], ALU2 = [0.36, 0.37, 0.39], EXH = [0.4, 0.38, 0.35], CU = [0.46, 0.33, 0.2], DN = [0, -1, 0];
           const fc = (pts, col, out) => { const [a, b, c] = pts, u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];   // a face seen from the side `out` points to
             const m = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
             K.face(m[0] * out[0] + m[1] * out[1] + m[2] * out[2] < 0 ? pts.slice().reverse() : pts, col); };
