@@ -80,7 +80,8 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Izoard, Francija: dodelava z dnem dirke (`js/world-izoard-dan.js`) | partyslo | `dodelava/izoard` | #1248 | v delu 18. 12.: spojen `main`, proračun telefona. Živa pot je #1248 (#1323 ima starejši Izoard). |
 | GAD 7L: podrobna notranjost (raven Kolibrija, odprt kokpit; samo `js/cars/gad.js`); na `main` za #1885 | jure.kopac26 | `notranjost/gad` | #1897 | Ready 22. 12.: notranjost narejena, svež `main` z #1885 vlit, povezani testi; čaka CI in Združevanje |
 | PERUN: motorni prostor na ravni KOLIBRIJA (V12 v notranjem bloku, odločitev 22. 12.) | jure.kopac26 | `masina/perun` | #1949 | osnutek 22. 12.: lupina enaka (1358), notranji blok 730 → 1351, Visoki 1675; pregled delov 15/15 |
-| PERUN: podvozje za pogled od spodaj v garaži (samo `js/cars/perun.js`; po #1949) | jure.kopac26 | `podvozje/perun` | #2029 | osnutek 22. 12.: dno po odločitvi uporabnika v notranjem bloku (Normalni 1395 od 1400, Visoki 1749 od 1750), lupina nespremenjena; čaka na #1949 |
+| PERUN: podvozje in notranjost skupaj (samo `js/cars/perun.js`; po #1949, vsebuje tudi #1939) | partyslo | `podvozje/perun` | #2029 | osnutek 22. 12.: notranji blok obrezan na mejo (Normalni 1400 od 1400, Visoki 1750 od 1750), lupina enaka (1358). Vsebuje #1949 in #1939; golden prek Združevanja |
+| PERUN V12: podrobna notranjost (raven Kolibrija) | partyslo | `notranjost/perun` | #1939 | osnutek 22. 12.: vsebina je v #2029, tu se ne dela več; PR ostane odprt |
 
 ## Različica 1.0 (odločitev uporabnika 7. 11. 2026)
 - Nova mapa, misije in vse zraven: **različica 2.0**, pred izidom gumb NEUPORABNO (9. 11.).
