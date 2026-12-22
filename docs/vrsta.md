@@ -77,7 +77,6 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Hakone, Japonska: dan dirke (Matej 16.25–17.05, #1627) | croatiadata | `dodelava/hakone-dan-dirke` | #1720 | v delu 9. 12.; združi po #1171 |
 | Ngorongoro, Tanzanija: dan dirke (odločitev `dd-ngorongoro`; Pregled 16.25, #1627) | croatiadata (prevzel od partyslo) | `dodelava/ngorongoro-dan-dirke` | #1729 | C (Matej 9. 12.), Ready; združi neodvisno |
 | Bathurst, Avstralija: dodelava po merilu (prelet proge, P1003) | biketraveler | `dodelava/bathurst-merilo` | #1723 | v delu 9. 12. |
-| Ujarrás: dan dirke (UKAZ 15.55) | biketraveler | `podaljsava/ujarras` | #1678 | dan dirke A/B/C narejen 9. 12. (B privzeto, kartica `ujarras-dan-dirke`); main spojen 22. 12.; čaka odločitev, `golden.yml` in Združevanje. |
 | Kotor, Črna gora: dan dirke (Pregled 16.25, #1627) | biketraveler | `dodelava/kotor-dan-dirke` | #1713 | v delu 9. 12. |
 | Izoard, Francija: dodelava z dnem dirke (`js/world-izoard-dan.js`) | partyslo | `dodelava/izoard` | #1248 | v delu 18. 12.: spojen `main`, proračun telefona. Živa pot je #1248 (#1323 ima starejši Izoard). |
 | VRAN 01: podrobna notranjost (raven Kolibrija; samo blok notranjosti v `js/cars/vran.js`) | partyslo | `notranjost/vran` | #1912 | koda narejena, 22. 12. spojen svež `main`; čaka CI in združitev; meja trikotnikov za notranjost čaka odločitev uporabnika; golden samo v Actions. |
