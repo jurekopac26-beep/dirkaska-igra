@@ -273,7 +273,6 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           const A = K.arches, FY = Math.max(pr(A[1].x + A[1].half, 'yb'), pr(A[0].x - A[0].half, 'yb')) + 0.012, nb = hi ? 5 : 4, nt = hi ? 4 : 3;   // (FY: the pan between the axles; the bars' sides)
           const strap = (x0, x1, z0, z1, y, col) => F([[x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1]], col, DN, o);   // (a flat strip seen from below)
           const run = (pts, r, col, n) => { for (let i = 0; i + 1 < pts.length; i++) K.bar(pts[i], pts[i + 1], r, col, ob(n)); };
-          const hang = (x, y, z) => K.box(x, y, z, 0.02, FY - y, 0.03, 0, RB, null, true, o);   // (a rubber hanger up to the floor)
           // the guard: an alloy plate under the engine and the gearbox, from behind the bumper's lower edge to the cross member, its front edge turned up
           K.box(1.4, 0.18, 0, 0.84, 0.008, 1.0, 0, AL, AL, false, o);
           F([[1.82, 0.18, -0.5], [1.87, 0.2, -0.46], [1.87, 0.2, 0.46], [1.82, 0.18, 0.5]], AL, [0.4, -1, 0], o);
@@ -299,13 +298,17 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.bar([0.98, 0.215, 0.2], [0.84, 0.192, 0.17], 0.024, EX, ob(nb));
           K.cyl([0.84, 0.19, 0.17], [0.6, 0.19, 0.17], 0.03, EX, ob(hi ? 8 : 6));
           if (hi) strap(0.56, 0.88, 0.08, 0.26, FY - 0.0015, AL);   // (the heat shield on the floor over it)
-          if (exG === 6) run([[0.6, 0.192, 0.17], [-0.2, 0.205, 0.168]], 0.022, SL, nb);   // (on into the garage's straight pipe)
-          else if (exG < 9) { run([[0.6, 0.192, 0.17], [-0.3, 0.192, 0.2], [-1.0, 0.185, 0.24], [-1.24, 0.163, 0.26], [-1.45, 0.163, 0.26], [-1.645, 0.195, 0.24]], 0.022, SL, nb);
-            hang(0.1, 0.205, 0.19); hang(-0.9, 0.2, 0.235);
-            if (hi) for (const x of [0.58, -0.28]) K.cyl([x, 0.192, x > 0 ? 0.17 : 0.2], [x - 0.018, 0.192, x > 0 ? 0.17 : 0.2], 0.028, ST, ob(6, { capA: null, capB: null })); }   // (its clamps)
-          if (!exG) { K.cyl([-1.68, 0.2, 0.04], [-1.68, 0.2, 0.52], 0.037, SL, ob(hi ? 10 : 8));
-            K.bar([-1.7, 0.212, 0.42], [-1.765, 0.24, 0.42], 0.03, SL, ob(nb));
-            for (const z of [0.1, 0.47]) K.box(-1.62, 0.225, z, 0.02, 0.02, 0.03, 0, RB, null, true, o); }
+          // (a part giving way to the garage's is still built, small inside the tank's guard: the inner block's count the same with any exhaust)
+          { const tk = (p) => [-0.7 + p[0] * 0.1, 0.197, -0.34 + p[2] * 0.1], pg = exG >= 9, sg = !!exG, PT = [[0.6, 0.192, 0.17], [-0.3, 0.192, 0.2], [-1.0, 0.185, 0.24], [-1.24, 0.163, 0.26], [-1.45, 0.163, 0.26], [-1.645, 0.195, 0.24]];
+            const at = (g, p) => g ? tk(p) : p, k = (g) => g ? 0.1 : 1;
+            for (let i = 0; i < 5; i++) { const g = pg || (exG === 6 && i > 0);   // (the garage's straight pipe: the first length on into it)
+              K.bar(at(g, PT[i]), at(g, exG === 6 && !i ? [-0.2, 0.205, 0.168] : PT[i + 1]), 0.022 * k(g), SL, ob(nb)); }
+            const pgh = pg || exG === 6;
+            for (const [x, y, z] of [[0.1, 0.205, 0.19], [-0.9, 0.2, 0.235]]) { const q = at(pgh, [x, y, z]); K.box(q[0], q[1], q[2], 0.02 * k(pgh), (FY - y) * k(pgh), 0.03 * k(pgh), 0, RB, null, true, o); }   // (the rubber hangers up to the floor)
+            if (hi) for (const x of [0.58, -0.28]) { const z = x > 0 ? 0.17 : 0.2; K.cyl(at(pg, [x, 0.192, z]), at(pg, [x - 0.018, 0.192, z]), 0.028 * k(pg), ST, ob(6, { capA: null, capB: null })); }   // (its clamps)
+            K.cyl(at(sg, [-1.68, 0.2, 0.04]), at(sg, [-1.68, 0.2, 0.52]), 0.037 * k(sg), SL, ob(hi ? 10 : 8));
+            K.bar(at(sg, [-1.7, 0.212, 0.42]), at(sg, [-1.765, 0.24, 0.42]), 0.03 * k(sg), SL, ob(nb));
+            for (const z of [0.1, 0.47]) { const q = at(sg, [-1.62, 0.225, z]); K.box(q[0], q[1], q[2], 0.02 * k(sg), 0.02 * k(sg), 0.03 * k(sg), 0, RB, null, true, o); } }
           // the tank's guard on the left ahead of the rear axle: an alloy tray in two steel straps
           K.box(-0.7, 0.172, -0.34, 0.5, FY - 0.172, 0.46, 0, TK, null, false, o);
           for (const x of [-0.82, -0.58]) strap(x - 0.018, x + 0.018, -0.6, -0.08, 0.1715, ST2);
