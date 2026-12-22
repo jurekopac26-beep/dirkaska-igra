@@ -194,13 +194,13 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           // the pedals (no interior mirror: hanging from the roof it held KOLIBRI's roof up, crash.test.mjs's roof field)
           for (const dz of [-0.11, 0, 0.11]) face([[0.56, 0.39, DZ + dz - 0.032], [0.56, 0.39, DZ + dz + 0.032], [0.59, 0.48, DZ + dz + 0.032], [0.59, 0.48, DZ + dz - 0.032]], CHR, [-0.9, 0.3, 0], IN);
           // the doors' cards (inside each door, going with it): a tan insert, the arm rest, the handle, the speaker, the pull
-          for (const sd of [-1, 1]) { const host = sd < 0 ? 'doorL' : 'doorR', z = sd * 0.865, oo = { inner: true, host }, dir = sd < 0 ? 'z' : '-z', q = (e) => Object.assign({ dir }, oo, e);
+          for (const sd of [-1, 1]) { const host = sd < 0 ? 'doorL' : 'doorR', z = sd * 0.895, oo = { inner: true, host }, dir = sd < 0 ? 'z' : '-z', q = (e) => Object.assign({ dir }, oo, e);
             K.rect(0.13, 0.66, z, 0.72, 0.34, PL, q());
             K.rect(0.12, 0.72, z - sd * 0.003, 0.64, 0.13, TAN, q());
-            K.box(0.02, 0.58, z - sd * 0.035, 0.44, 0.05, 0.07, 0, TAN2, TAN, true, oo);
+            K.box(0.02, 0.58, z - sd * 0.015, 0.44, 0.05, 0.03, 0, TAN2, TAN, true, oo);
             K.rect(0.2, 0.77, z - sd * 0.006, 0.1, 0.028, CHR, q());
             K.rect(0.36, 0.56, z - sd * 0.003, 0.14, 0.13, BLK, q());
-            K.bar([-0.16, 0.72, z - sd * 0.004], [-0.08, 0.68, z - sd * 0.04], 0.009, CHR, { n: 3, inner: true, host });
+            K.bar([-0.16, 0.72, z - sd * 0.004], [-0.08, 0.68, z - sd * 0.02], 0.009, CHR, { n: 3, inner: true, host });
             for (const [y, h, col, d] of [[0.66, 0.34, PL, 0], [0.72, 0.13, TAN, 0.003]]) K.rect(-0.59, y, z - sd * d, h > 0.2 ? 0.64 : 0.6, h, col, Object.assign({ dir }, IN)); } }   // (behind the door: the body's side, trimmed alike)
         K.engine(1.55, 0.32, 0, { l: 0.95, w: 0.66, h: 0.48 });
         for (const id of ['filter_zraka', 'akumulator', 'turbo', 'cip', 'vzmeti', 'amortizerji', 'stabilizatorji', 'dim_gum']) K.deli(id, () => {});   // (the hidden parts, stock: none)
