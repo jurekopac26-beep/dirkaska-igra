@@ -26,12 +26,12 @@ var PROMET_DEFS = PROMET_DEFS || [];
       plate: 'number plate', grille: 'front grille', plateF: 'front number plate', wiperFront: 'windscreen wiper', wiperRear: 'rear wiper', aerial: 'aerial' },
     parts: { set: 'car', ht: 2.64, y0: 0.28, drop: ['fenderL', 'fenderR', 'quarterL', 'quarterR'],   // (the four fenders the body's: they dent, they never come off)
       extra: {   // (lx, lz: fractions of the half length 3.15 and half width 1.0 (metres); y = y0 + f * (ht - y0))
-        headL: { z: 0, th: 0.153, corner: 0, cth: 0.136, m: 1, r: 0.2, h: 0.08, lx: 0.99, lz: -0.68, f: 0.246 },
-        headR: { z: 0, th: 0.212, corner: 1, cth: 0.136, m: 1, r: 0.2, h: 0.08, lx: 0.99, lz: 0.68, f: 0.246 },
+        headL: { z: 0, th: 0.42, corner: 0, cth: 0.4, m: 1, r: 0.2, h: 0.08, lx: 0.99, lz: -0.68, f: 0.246 },
+        headR: { z: 0, th: 0.42, corner: 1, cth: 0.4, m: 1, r: 0.2, h: 0.08, lx: 0.99, lz: 0.68, f: 0.246 },
         tailL: { z: 1, th: 0.42, corner: 2, cth: 0.4, m: 1, r: 0.18, h: 0.05, lx: -0.99, lz: -TL.z, f: (TL.y - 0.28) / 2.36 },
         tailR: { z: 1, th: 0.42, corner: 3, cth: 0.4, m: 1, r: 0.18, h: 0.05, lx: -0.99, lz: TL.z, f: (TL.y - 0.28) / 2.36 },
-        grille: { z: 0, th: 0.127, m: 2, r: 0.37, h: 0.05, lx: 0.989, lz: 0, y: 0.84 },   // (the grille and the front plate come off, a lamp too, the other one hangs, in a head-on hit at about 50 km/h: the thresholds by the mass, Traffic._dent)
-        plateF: { z: 0, th: 0.093, m: 1, r: 0.18, h: 0.02, lx: 1.001, lz: 0, y: 0.47 },
+        grille: { z: 0, th: 0.4, m: 2, r: 0.37, h: 0.05, lx: 0.989, lz: 0, y: 0.84 },   // (the grille, the front plate and the lamps off in a head-on hit from about 41 km/h closing, between two of one weight: the weights are in the damage itself, Traffic._dent, not in the thresholds)
+        plateF: { z: 0, th: 0.4, m: 1, r: 0.18, h: 0.02, lx: 1.001, lz: 0, y: 0.47 },
         plate: { z: 1, th: 0.4, m: 1, r: 0.18, h: 0.02, lx: -0.99, lz: 0, f: 0.212, on: 'trunk' },
         wiperRear: { z: 1, th: 0.45, m: 0.5, r: 0.22, h: 0.03, lx: -0.985, lz: 0.2, f: 0.47, on: 'trunk' },
         wiperFront: { z: 0, th: 0.65, m: 0.5, r: 0.6, h: 0.03, lx: 0.84, lz: -0.05, f: 0.44 },

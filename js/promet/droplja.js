@@ -26,12 +26,12 @@ var PROMET_DEFS = PROMET_DEFS || [];
         hood: { lx: 0.82 },
         quarterL: { lx: 0.15 },
         tailgate: { z: 1, th: 0.7, m: 14, rW: 0.5, h: 0.08, lx: -1.06, lz: 0, f: 0.5 },
-        headL: { z: 0, th: 0.154, corner: 0, cth: 0.137, m: 1, r: 0.16, h: 0.08, lx: 0.94, lz: -0.7, y: 0.95 },
-        headR: { z: 0, th: 0.214, corner: 1, cth: 0.137, m: 1, r: 0.16, h: 0.08, lx: 0.94, lz: 0.7, y: 0.95 },
+        headL: { z: 0, th: 0.42, corner: 0, cth: 0.4, m: 1, r: 0.16, h: 0.08, lx: 0.94, lz: -0.7, y: 0.95 },
+        headR: { z: 0, th: 0.42, corner: 1, cth: 0.4, m: 1, r: 0.16, h: 0.08, lx: 0.94, lz: 0.7, y: 0.95 },
         tailL: { z: 1, th: 0.42, corner: 2, cth: 0.4, m: 1, r: 0.15, h: 0.05, lx: -1.06, lz: -0.85, y: 1.15 },
         tailR: { z: 1, th: 0.42, corner: 3, cth: 0.4, m: 1, r: 0.15, h: 0.05, lx: -1.06, lz: 0.85, y: 1.15 },
-        grille: { z: 0, th: 0.128, m: 2, r: 0.353, h: 0.05, lx: 0.934, lz: 0, y: 0.9 },   // (the grille and the front plate come off, a lamp too, the other one hangs, in a head-on hit at about 50 km/h: the thresholds by the mass, Traffic._dent)
-        plateF: { z: 0, th: 0.094, m: 1, r: 0.2, h: 0.02, lx: 0.952, lz: 0, y: 0.6 },
+        grille: { z: 0, th: 0.4, m: 2, r: 0.353, h: 0.05, lx: 0.934, lz: 0, y: 0.9 },   // (the grille, the front plate and the lamps off in a head-on hit from about 41 km/h closing, between two of one weight: the weights are in the damage itself, Traffic._dent, not in the thresholds)
+        plateF: { z: 0, th: 0.4, m: 1, r: 0.2, h: 0.02, lx: 0.952, lz: 0, y: 0.6 },
         plate: { z: 1, th: 0.4, m: 1, r: 0.17, h: 0.02, lx: -1.06, lz: 0, y: 0.8, on: 'tailgate' },
         wiperFront: { z: 0, th: 0.65, m: 0.5, r: 0.45, h: 0.03, lx: 0.7, lz: 0, f: 0.5 },
       },

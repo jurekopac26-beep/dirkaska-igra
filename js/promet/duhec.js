@@ -24,12 +24,12 @@ var PROMET_DEFS = PROMET_DEFS || [];
     // (lx / lz: the part's place as a share of the half length / half width; f: its height, (y - y0) / (ht - y0))
     parts: { set: 'car', ht: 1.56, y0: 0.22, drop: ['fenderL', 'fenderR', 'quarterL', 'quarterR'],
       extra: {
-        headL: { z: 0, th: 0.389, corner: 0, cth: 0.346, m: 1.1, r: 0.16, h: 0.08, lx: 0.95, lz: -0.68, f: 0.39 },
-        headR: { z: 0, th: 0.42, corner: 1, cth: 0.346, m: 1.1, r: 0.16, h: 0.08, lx: 0.95, lz: 0.68, f: 0.39 },
+        headL: { z: 0, th: 0.42, corner: 0, cth: 0.4, m: 1.1, r: 0.16, h: 0.08, lx: 0.95, lz: -0.68, f: 0.39 },
+        headR: { z: 0, th: 0.42, corner: 1, cth: 0.4, m: 1.1, r: 0.16, h: 0.08, lx: 0.95, lz: 0.68, f: 0.39 },
         tailL: { z: 1, th: 0.42, corner: 2, cth: 0.4, m: 1, r: 0.15, h: 0.06, lx: -0.98, lz: -0.8, f: 0.43 },
         tailR: { z: 1, th: 0.42, corner: 3, cth: 0.4, m: 1, r: 0.15, h: 0.06, lx: -0.98, lz: 0.8, f: 0.43 },
-        grille: { z: 0, th: 0.324, m: 2, r: 0.252, h: 0.05, lx: 0.985, lz: 0, y: 0.74 },   // (the grille and the front plate come off, a lamp too, the other one hangs, in a head-on hit at about 50 km/h: the thresholds by the mass, Traffic._dent)
-        plateF: { z: 0, th: 0.238, m: 1, r: 0.15, h: 0.02, lx: 1.002, lz: 0, y: 0.48 },
+        grille: { z: 0, th: 0.4, m: 2, r: 0.252, h: 0.05, lx: 0.985, lz: 0, y: 0.74 },   // (the grille, the front plate and the lamps off in a head-on hit from about 41 km/h closing, between two of one weight: the weights are in the damage itself, Traffic._dent, not in the thresholds)
+        plateF: { z: 0, th: 0.4, m: 1, r: 0.15, h: 0.02, lx: 1.002, lz: 0, y: 0.48 },
         plate: { z: 1, th: 0.4, m: 1, r: 0.17, h: 0.02, lx: -0.99, lz: 0, f: 0.39, on: 'trunk' },
         wiperRear: { z: 1, th: 0.45, m: 0.5, r: 0.2, h: 0.03, lx: -0.96, lz: 0.2, f: 0.68, on: 'trunk' },
         wiperFront: { z: 0, th: 0.65, m: 0.5, r: 0.4, h: 0.03, lx: 0.47, lz: -0.05, f: 0.55 },
