@@ -5696,7 +5696,7 @@ const Render = (function () {
      revs and on a gear change, a stream of sparks while the car scrapes along the barrier (the stock burst covers the hits) and, a formula
      at speed, sparks from its plank touching the road (in bursts, more over a kerb, a shower on landing). The particles only for the cars
      round the view ---------------- */
-  const RING_N = 32;   // (the points of a brake disc's ring, carFx)
+  const RING_N = 32, RING_D = 40;   // (the points of a brake disc's ring; how far from the camera it is drawn, m: carFx)
   const _ringM = new THREE.Matrix4(), _ringM2 = new THREE.Matrix4(), _ringB = new THREE.Box3();
   function carFx(v, c, dt, live) {
     const f = v.cfx || (v.cfx = { heat: 0, thr: 0, pop: 0, pt: 0, sh: false, sc: 0, pl: 0 }), M = c.m, R = Math.random;
@@ -5712,17 +5712,19 @@ const Render = (function () {
     { const g = Core.sstep(0.25, 0.95, f.heat);
       if (g > 0.01) for (const sd of [-1, 1]) { at(W.x, W.z, sd * (wz + 0.2)); glows.add(_pkE.x, _pkE.y, _pkE.z, 1.0 + 0.4 * g, 1.0, 0.3 + 0.14 * g, 0.04, 0.45 * g * night); } }
     // and on each front disc a thin yellow ring, its brake track (seen through the spokes): it shows sooner than the glow and the harder the
-    // braking the brighter and wider it is; a circle of small glows on the wheel's outer face, turned with the steering (the pool: no draw calls)
-    { const k = Core.sstep(0.06, 0.8, f.heat);
-      if (k > 0.01) {
-        const r = 0.44 * W.z, d = c.delta || 0, cd = Math.cos(d), sn = Math.sin(d), a = k * Math.max(night, 0.85), sz = 0.035 + 0.03 * k;
+    // braking the brighter it is; a circle of small glows on the wheel's outer face, turned with the steering (the pool: no draw calls);
+    // none for a car out of the view, past RING_D m from the camera (under a pixel there) or on a side whose wheel is off (lost, or with the pit crew)
+    { const k = glows.mute ? 0 : Core.sstep(0.06, 0.8, f.heat), cp = camera.position;
+      if (k > 0.01 && (X - cp.x) ** 2 + (me[13] - cp.y) ** 2 + (Z - cp.z) ** 2 < RING_D * RING_D) {
+        const r = 0.44 * W.z, d = c.delta || 0, cd = Math.cos(d), sn = Math.sin(d), a = k * Math.max(night, 0.85), sz = r * (0.4 + 0.05 * k);   // (a point is over twice as wide as the gap to the next one: a line, not beads, on a truck's big wheel too)
         if (v.ringOz == null) {   // (1 cm past the wheel's outer face, so the tyre never covers the ring on any car; the wheel's half width measured once)
           let hw = 0.13; const w = v.wf[0];
           if (w) { w.updateWorldMatrix(true, true); const inv = _ringM.copy(w.matrixWorld).invert(); hw = 0;
             w.traverse(o => { if (o.geometry) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); const b = _ringB.copy(o.geometry.boundingBox).applyMatrix4(_ringM2.multiplyMatrices(inv, o.matrixWorld)); hw = Math.max(hw, Math.abs(b.min.z), Math.abs(b.max.z)); } });
             hw = hw > 0.02 && hw < 0.6 ? hw * Math.abs(w.scale.z) : 0.13; }
           v.ringOz = hw + 0.01; }
-        for (const sd of [-1, 1]) { const oz = sd * v.ringOz;
+        for (const sd of [-1, 1]) { if (v.wf.some(w => !w.visible && w.position.z * sd > 0)) continue;
+          const oz = sd * v.ringOz;
           for (let i = 0; i < RING_N; i++) { const t = i * 6.2832 / RING_N, ox = Math.cos(t) * r;
             at(W.x + ox * cd - oz * sn, W.z + Math.sin(t) * r, sd * wz + ox * sn + oz * cd); glows.add(_pkE.x, _pkE.y, _pkE.z, sz, 1.0, 0.8 + 0.12 * k, 0.2 + 0.1 * k, a); } } } }
     if (!live) return;
