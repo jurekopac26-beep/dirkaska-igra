@@ -488,14 +488,24 @@ const Napake = (function () {
     return { car, fin, time: fin && c.ft > 0 ? +(+c.ft).toFixed(3) : 0 };
   }
   const cas = (t) => { const u = Math.max(0, Math.round(t * 1000)); return Math.floor(u / 60000) + ':' + p2(Math.floor(u / 1000) % 60) + '.' + String(u % 1000).padStart(3, '0'); };   // (1:23.456, as the game's clock)
+  const zvokV = () => { const F = Z.rec && Z.rec.file, z = F ? F.zvok : zvok(); return typeof z === 'string' && z ? ' zvok=' + ena(z) : ''; };   // (an opened file: how the sound stood where it was driven)
   // everything the report says: the moments, the race's flags not marked (where the player was), the race, the device, the text's lines
   const ena = (t) => String(t).replace(/\s*\n\s*/g, ' / ');   // (a note in one line of the text: its lines joined by " / ")
+  // the race's sound, always (Sfx.health), so that a phone without it says why: on or off in the settings, the state of the sound's context, its
+  // sample rate and clock (its time, and how fast it went in the race: 1 as it should), the gains during the race (all/race/under the commentator), the
+  // loudest at the way out / the last one there, how many times it was built anew and why, the last refusal, the stamp of js/sfx.js the page asked
+  // for. In the report's text and in the recording's header (.rrp). A report without zvok= comes from an old js/sfx.js
+  function zvok() {
+    let h = null; try { h = Sfx.health(); } catch (_) { }
+    if (!h) return '';
+    return (h.on ? 'vklop' : 'izklopljen') + ',' + h.state + ',' + h.hz + 'Hz,ura=' + h.time + 's×' + (h.rate < 0 ? '?' : h.rate) + ',jakost=' + (h.out || '?') + ',vrh=' + h.top + '/' + (h.peak < 0 || h.peak !== h.peak ? '?' : h.peak) + ',obnovljen=' + h.rebuilt + (h.why ? '/' + h.why : '') + (h.err ? ',napaka=' + h.err : '') + ',sfx=' + verIgre('sfx');
+  }
   function porocilo() {
     if (!Z.meta && G) { Z.meta = G.meta(); Z.map = G.map(); }
     const items = Z.items, meta = Z.meta || {}, d0 = Z.d0 || new Date();
     const done = pokrite(), zast = G ? G.flags().map((f, j) => ({ t: f.t, n: j + 1 })).filter(f => !done.has(f.n - 1)).map(f => Object.assign(f, G.where(f.t) || {})) : [];
     const w = items.length ? items[0].w : window.innerWidth, h = items.length ? items[0].h : window.innerHeight;
-    const glava = 'RRA-NAPAKE v=' + (meta.ver || '?') + ' proga=' + (meta.track || '?') + ' način=' + (meta.mode || '?') + '/' + (meta.wx || '?') + ' naprava=' + (meta.dev || devKoda()) + ' ' + w + 'x' + h + (meta.file ? ' posnetek=' + meta.file.replace(/\s+/g, '_') : '');   // (an opened file: the device it was driven on)
+    const glava = 'RRA-NAPAKE v=' + (meta.ver || '?') + ' proga=' + (meta.track || '?') + ' način=' + (meta.mode || '?') + '/' + (meta.wx || '?') + ' naprava=' + (meta.dev || devKoda()) + ' ' + w + 'x' + h + (meta.file ? ' posnetek=' + meta.file.replace(/\s+/g, '_') : '') + zvokV();   // (an opened file: the device it was driven on)
     const vrstice = items.map(it => {
       const pre = '#' + it.n + ' ' + clock(it.t, 3) + ' K' + it.lap + ' s=' + it.s + 'm', car = it.car && it.car !== 'ti' ? ' avto=' + it.car : '';
       const l = (it.belezka && it.belezka.text ? [pre + ' beležka »' + ena(it.belezka.text) + '«' + car] : []).concat(it.zapisi.map(z => pre + ' ' + z.barva + ' »' + ena(z.text) + '«' + car + ' v_krogu=[' + (z.v || []).join(', ') + ']'));
@@ -802,7 +812,7 @@ const Napake = (function () {
   // a file's header: the recording's (js/game.js rrpOf), the device it was driven on, its date (ms), the log of its race
   function rrpGlava(rec, H, date) {
     const F = rec.file, dn = ((F && F.dn) || []).concat(D.l.filter(e => e[REC] === rec).map(e => { const o = Object.assign({}, e); delete o.old; return o; }));   // (the log of this race)
-    return Object.assign(H, { dev: F ? F.dev : devKoda(), devIme: F ? F.devIme : devIme(), date, dn });
+    return Object.assign(H, { dev: F ? F.dev : devKoda(), devIme: F ? F.devIme : devIme(), date, dn, zvok: F ? F.zvok : zvok() });   // (zvok: how the race's sound stood)
   }
   const stampOf = (d) => d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate()) + '-' + p2(d.getHours()) + p2(d.getMinutes());
   const rrpIme = (track, d) => 'posnetek_' + (track || 'proga') + '_' + stampOf(d) + '.rrp';
@@ -871,7 +881,7 @@ const Napake = (function () {
   }
   // the game's version: js/game.js's stamp, which the publish step puts on the page (tools/stamp.js); a page without stamps (the repository's,
   // e.g. on a local server): 'lokalno' (a recording of such a game is of no known version: no warning when it is opened)
-  const verIgre = () => { const e = document.querySelector('script[src^="js/game.js"]'), m = e && /[?&]v=(\w+)/.exec(e.getAttribute('src')); return m ? m[1] : 'lokalno'; };
+  const verIgre = (f = 'game') => { const e = document.querySelector('script[src^="js/' + f + '.js"]'), m = e && /[?&]v=(\w+)/.exec(e.getAttribute('src')); return m ? m[1] : 'lokalno'; };
 
   /* ---------------- Zadnji posnetki: the recordings of the last 10 races kept in the game (IndexedDB rra-posnetki), each with the collection
      marked on it, so that a race is opened and marked again later, one after another. A race whose player reached the finish is kept by

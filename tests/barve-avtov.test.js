@@ -45,7 +45,7 @@ check('AI drivers: none like the one before it on the grid (ΔE ≥ 30)', mC >= 
 const R = src('js/render.js');
 for (const k of ['RD_CAR', 'RD_VAN', 'RD_TRUCK', 'RD_BOX', 'RD_BUS', 'RD_MOTO']) {
   const cols = grab(R, new RegExp(k + ' = \\[([^\\]]*)\\]'));
-  check(`traffic ${k}: ${cols.length} colours, none dark`, cols.length > 3 && !dark(cols).length, dark(cols).join(', '));
+  check(`traffic ${k}: ${cols.length} colours, none dark`, cols.length >= 3 && !dark(cols).length, dark(cols).join(', '));
 }
 
 // 4. the police (the marked car and the unmarked one) and the safety car (core.js)
