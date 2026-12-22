@@ -35,7 +35,18 @@
   if (typeof World === 'undefined' || !World.api || !World.ext || !World.ext.seoul) return;
   const API = World.api, { box, gable, inPoly, nrDist, nrGround, nrNear, rng, vary } = API;
 
-  // Metres from the tool's first point (the world's own frame), x east, z south.
+  // Metres from the tool's first point (the world's own frame), x east, z south: as that point lay when these were read off OSM (the start
+  // of the 2.5 km track, lat 37.5451544, lon 126.9977111). The tool's first point is the track's first point, so when the track is made longer
+  // at its start the whole frame moves and the data (SE_DATA) moves with it, but these numbers do not. FRAME: the world's own six points of
+  // OSM (SE_DATA.pts) in that same old frame; where the data has them now says by how much the frame has moved (nothing while it has not), and
+  // the fixed things below move by as much. Should the data's points no longer be these six, the fixed things are left out (out.r15.frame is
+  // null) and not drawn in a wrong place.
+  const FRAME = [[-380.6, -176.6], [-637.3, -657.9], [-1397.3, -800.7], [-1282.2, -814.6], [-1412.3, -776], [-1430.3, -792.5]];
+  const frame = () => {
+    const P = SE_DATA.pts || []; if (P.length !== FRAME.length) return null;
+    let ox = 0, oz = 0; FRAME.forEach((f, k) => { ox += P[k][1] - f[0]; oz += P[k][2] - f[1]; }); ox /= FRAME.length; oz /= FRAME.length;
+    return FRAME.every((f, k) => Math.abs(P[k][1] - f[0] - ox) < 0.5 && Math.abs(P[k][2] - f[1] - oz) < 0.5) ? [ox, oz] : null;
+  };
   const BEDS = [   // [OSM way, outline]
     [1572430695, [[-396.1, -497.7], [-398.0, -495.6], [-386.7, -487.7], [-384.9, -490.2]]],
     [1572430694, [[-409.0, -503.3], [-398.4, -495.8], [-396.5, -497.9], [-407.3, -505.1]]],
@@ -106,6 +117,7 @@
       const sd = n.lat >= 0 ? 1 : -1, al = (x - T.px[i]) * T.tx[i] + (z - T.pz[i]) * T.tz[i], o = sd * (bar(i, sd) + behind);
       return { x: T.px[i] + T.tx[i] * al + T.nx[i] * o, z: T.pz[i] + T.tz[i] * al + T.nz[i] * o, i, sd };
     };
+    const fr = frame(), fixed = (x, z, behind) => fr ? place(x + fr[0], z + fr[1], behind) : null; st.frame = fr && fr.map(v => Math.round(v * 10) / 10);   // (the fixed things: in the frame the data has now)
     const seat = (g, x, y, z, i, L) => {
       box(g, x, y + 0.4, z, L, 0.06, 0.42, T.hd[i], WOODD, WOOD);
       for (const a of [-L / 2 + 0.18, L / 2 - 0.18]) box(g, x + T.tx[i] * a, y - 0.1, z + T.tz[i] * a, 0.07, 0.5, 0.34, T.hd[i], METAL);
@@ -169,14 +181,14 @@
 
     /* ---- the benches: a plain seat on two legs ---- */
     for (const [id, x0, z0] of BENCHES) {
-      const p = place(x0, z0, 1.2); if (!p) { st.skipped.push(id); continue; }
+      const p = fixed(x0, z0, 1.2); if (!p) { st.skipped.push(id); continue; }
       const { x, z, i } = p; if ([-0.8, 0, 0.8].some(a => inBld(x + T.tx[i] * a, z + T.tz[i] * a))) { st.skipped.push(id); continue; }
       seat(scen.get(x, z), x, floor(x, z), z, i, 1.6); for (const a of [-0.55, 0, 0.55]) exclPush(x + T.tx[i] * a, z + T.tz[i] * a, 0.6); st.benches++;
     }
 
     /* ---- the bicycle docking station: as many docks as its capacity, each on its own small pad ---- */
     {
-      const [id, x0, z0, n] = DOCKS, p = place(x0, z0, 1.5);
+      const [id, x0, z0, n] = DOCKS, p = fixed(x0, z0, 1.5);
       if (p) for (let k = 0; k < n; k++) {
         const a = (k - (n - 1) / 2) * 0.7, x = p.x + T.tx[p.i] * a, z = p.z + T.tz[p.i] * a, y = floor(x, z), g = scen.get(x, z); if (inBld(x, z)) { st.skipped.push(id); continue; }
         box(g, x, y - 0.06, z, 0.72, 0.12, 1.5, T.hd[p.i], PAD); box(g, x, y + 0.06, z, 0.14, 0.78, 0.36, T.hd[p.i], DOCK, DOCKT);
@@ -186,7 +198,7 @@
 
     /* ---- the fitness station's jump boxes: three of rising height in a row ---- */
     {
-      const [id, x0, z0] = BOXES, p = place(x0, z0, 1.5);
+      const [id, x0, z0] = BOXES, p = fixed(x0, z0, 1.5);
       if (p) [0.3, 0.45, 0.6].forEach((h, k) => {
         const a = (k - 1) * 1.3, x = p.x + T.tx[p.i] * a, z = p.z + T.tz[p.i] * a; if (inBld(x, z)) { st.skipped.push(id); return; }
         box(scen.get(x, z), x, floor(x, z) - 0.05, z, 0.76, h + 0.05, 0.6, T.hd[p.i], PLY, PLYT); exclPush(x, z, 0.9); st.boxes++;
@@ -195,7 +207,7 @@
 
     /* ---- the shelter past the finish: four posts, a gabled roof of dark tiles, a bench (the shape of the world's own shelter) ---- */
     {
-      const [id, x0, z0] = SHELTER, p = place(x0, z0, 2.5);
+      const [id, x0, z0] = SHELTER, p = fixed(x0, z0, 2.5);
       if (!p || inBld(p.x, p.z)) st.skipped.push(id);
       else {
         const { x, z, i, sd } = p, y = nrGround(x, z), g = scen.get(x, z), ang = T.hd[i], ox = T.nx[i] * sd, oz = T.nz[i] * sd;   // (ox, oz: away from the road)
@@ -207,7 +219,7 @@
     }
 
     /* ---- the flower beds: low heaps of soil, planted ---- */
-    for (const [, pts] of BEDS) { surface(pts, 0.22, 0.7, SOIL, () => R() < 0.36 ? vary(FLOWERS[Math.floor(R() * FLOWERS.length) % FLOWERS.length], R, 0.12) : vary(LEAF, R, 0.3)); st.beds++; }
+    for (const [, pts0] of fr ? BEDS : []) { const pts = pts0.map(([x, z]) => [x + fr[0], z + fr[1]]); surface(pts, 0.22, 0.7, SOIL, () => R() < 0.36 ? vary(FLOWERS[Math.floor(R() * FLOWERS.length) % FLOWERS.length], R, 0.12) : vary(LEAF, R, 0.3)); st.beds++; }
 
     out.r15 = st;
   };
