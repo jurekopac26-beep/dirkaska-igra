@@ -42,6 +42,7 @@
   const SEA = new Set(['livorno', 'lombok']);   // (by the sea, without def.sea: its big water is the sea)
   PLACE.santoantao = [17.15, 672]; SEA.add('santoantao');   // (Santo Antão: the start line, y = 0, 672 m, js/tracks/santoantao.js; the Atlantic ~3 km north; on a line of its own, apart from the other tracks' additions to PLACE)
   const TROP = new Set(['portobelo']);   // (the tropics, no winter: the insects sing all year; only the tracks researched for it, docs/proge/portobelo.md)
+  PLACE.stavrovouni = [34.898, 325];   // (Stavrovouni: on a line of its own, apart from the other tracks' additions to PLACE)
   PLACE.kotor = [42.404, 609];   // (Kotor: the start line, 609 m in Copernicus GLO-30, y = 0; on a line of its own, apart from the other tracks' additions to PLACE)
   // the open heath and fields with the skylark's song flight over them (spring to August; in the game only in summer) (Silkeborg: OSM's heath, scrub and sand by the
   // road, docs/proge/silkeborg-raziskava.md)
@@ -78,6 +79,7 @@
     nring: [[20380, 1, 236]],   // (Nürburg)
     harju: [[50, 1, 239], [1430, 1, 452]],   // (Jyväskylä)
     chapman: [[-466, 1, 385]],   // (Hout Bay; the start moved 326 m up the road)
+    stavrovouni: [[4572, -1, 39]],   // (the monastery's church on the summit, way 83117602, its bell tower; not the dependency at the foot: no source for its bells)
     chamarel: [[-150, 1, 591], [3670, -1, 26]],   // (Case Noyale by the coast, the village church of Chamarel by the junction)
     vaoala: [[715, -1, 76], [863, 1, 51]],   // (the two churches of Vaoala by the road)
     koror: [],   // (no church within 600 m nor a place within 400 m: OpenStreetMap, 9. 12. 2026; the nearest, the hamlet Ngerbodel, 433 m off the road at 2.4 km)
