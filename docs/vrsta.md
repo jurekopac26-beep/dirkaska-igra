@@ -7,9 +7,9 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
-| Notranjost BLISKA 30 na ravni KOLIBRIJA (odprta kabina: armaturna plošča s števci, pedala, prestavna ročica, sedež, tla); gre na `main` za #1881 | jure.kopac26 | `notranjost/blisk` | #1915 | osnutek 22. 12.: narejeno, lokalni testi zeleni; čaka #1881 |
-| Motorni prostor BLISKA 30 na ravni KOLIBRIJA (vrstni osmerec v notranjem bloku, serijski akumulator); gre na `main` po #1915 | jure.kopac26 | `masina/blisk` | #1969 | osnutek 22. 12.: narejeno, lokalni testi zeleni; čaka #1915 |
-| Podvozje BLISKA 30 za pogled od spodaj v garaži (podnica, okvir, korito, rezervoar, diferencial, kardan, zavorna cev); gre na `main` po `masina/blisk` | jure.kopac26 | `podvozje/blisk` | #1996 | osnutek 22. 12.: narejeno, dno po odločitvi uporabnika v notranjem bloku, lokalni testi zeleni; čaka `masina/blisk` |
+| Notranjost BLISKA 30 na ravni KOLIBRIJA (odprta kabina: armaturna plošča s števci, pedala, prestavna ročica, sedež, tla); gre na `main` za #1881 | jure.kopac26 | `notranjost/blisk` | #1915 | osnutek 22. 12.: narejeno; na `main` gre z zbirnim #1996 |
+| Motorni prostor BLISKA 30 na ravni KOLIBRIJA (vrstni osmerec v notranjem bloku, serijski akumulator); gre na `main` po #1915 | jure.kopac26 | `masina/blisk` | #1969 | osnutek 22. 12.: narejeno; na `main` gre z zbirnim #1996 |
+| Podvozje BLISKA 30 za pogled od spodaj v garaži (podnica, okvir, korito, rezervoar, diferencial, kardan, zavorna cev); gre na `main` po `masina/blisk` | jure.kopac26 | `podvozje/blisk` | #1996 | osnutek 22. 12.: narejeno, dno po odločitvi uporabnika v notranjem bloku, lokalni testi zeleni. Zbirni PR za BLISK: vsebuje še #1915 in #1969, spojen svež `main` |
 | CI hitreje: poteki samo za Ready PR, »Meja telefona« po oznaki, Hitri krog s toliko deli, kot jih rabi (uporabnik 22. 12.) | jure.kopac26 | `popravek/ci-hitreje` | #1918 | Ready 22. 12.: samo `.github/workflows/`, povezani testi in actionlint zeleni |
 | Rdeč `main`: nestabilna testa `perf` (`gneca-spa`, 243 klicev ob meji 238) in `denar` (obvestilo izgine po 6 s); samo testa, `docs/nestabilni-testi.md`, 16 in 17 | partyslo | `popravek/gneca-spa-nestabilen` | #1835 | popravljeno 21. 12.: Spa v 8 od 8 zagonih 204 (največ 212); meja in golden ista |
 | Popravek rdečega `main`: kit.test.js (medved), odsevnika iz `avti-realizem.js` (#1618) v četrtinah | biketraveler | `popravek-main-kit-medved` | #1795 | Ready 21. 12.: odsevnika na `bumperR`, kit in povezani zeleni |
