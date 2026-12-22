@@ -8,6 +8,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
 | ZRCALNI VLAK: podrobna notranjost kabine (raven Kolibrija; samo blok notranjosti v `js/cars/zrcalni.js`) | partyslo | `notranjost/zrcalni` | #1904 | 22. 12.: koda in sliki pred/po, povezani testi zeleni; čaka CI in golden |
+| ZRCALNI VLAK: motorni prostor na ravni KOLIBRIJA (samo notranji blok v `js/cars/zrcalni.js`) | partyslo | `masina/zrcalni` | #PR | osnutek 22. 12.: zunanjost enaka, notranji blok 1749 trikotnikov; gre na `main` po #1904 |
 | Popravek rdečega `main`: kit.test.js (medved), odsevnika iz `avti-realizem.js` (#1618) v četrtinah | biketraveler | `popravek-main-kit-medved` | #1795 | Ready 21. 12.: odsevnika na `bumperR`, kit in povezani zeleni |
 | Popravek `main`: zvok v dirki (telefon Android: brez zvoka na vseh progah, v garaži zvok dela; Koordinacija 20. 12.) | biketraveler | `popravek/zvok-main` | #1793 | osnutek 20. 12.: samozagon konteksta med dirko + utrditev odklepa; povezani 12/12, sound, zvok-dirka, menu-zvok zeleni |
 | Ngorongoro: optimizacija ngFar, prelet proge | biketraveler | `dodelava/ngorongoro` | #1245 | v delu 15. 12. (biketraveler): spoj svežega `main`, rdeči testi, nato Ready |
