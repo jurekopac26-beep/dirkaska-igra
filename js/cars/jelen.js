@@ -106,7 +106,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     // on top: the vents behind the front wheels, the swept lamps, the low oval mouth, the quad round tail lamps over a black valance and
     // its four pipes; the bulge's top in the stripe's colour (the livery: the paint when the car has no stripe)
     look: {
-      budget: { inner: 1750 },   // (its cabin: the dashboard with its dials, the wheel, the seats' dress, the doors' cards: the inner block over a car's 800, as KOLIBRI's Visoki; drawn only once a door opens, a pane breaks or a part is off)
+      budget: { inner: 1750 }, budgetHi: { inner: 1750 },   // (its cabin: the dashboard with its dials, the wheel, the seats' dress, the doors' cards: the inner block over a car's 800, as KOLIBRI's Visoki; drawn only once a door opens, a pane breaks or a part is off)
       body: { roofY: 1.3,
         //       x      w      yb    ybelt  wt     yt     cr     kind  tuck
         secs: [[-2.28, 0.83, 0.25, 0.7, 0.77, 0.915, 0.012, 'b', 0.1],      // the cut-off tail: the lamps' face
