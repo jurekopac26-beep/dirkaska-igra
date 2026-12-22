@@ -1,0 +1,1 @@
+- Povečevanje slike (kakovost »Visoka«, ko igra med dirko zniža ločljivost): prehod EASU iz [FidelityFX Super Resolution 1](https://github.com/GPUOpen-Effects/FidelityFX-FSR) (© 2021 Advanced Micro Devices, Inc., licenca MIT; besedilo v `docs/licence/FidelityFX-FSR1.txt`), prepisan v GLSL ES za igro: senčilo `easu` v `js/render.js`.

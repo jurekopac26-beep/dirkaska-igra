@@ -74,6 +74,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Bathurst, Avstralija: dodelava po merilu (prelet proge, P1003) | biketraveler | `dodelava/bathurst-merilo` | #1723 | v delu 9. 12. |
 | Kotor, Črna gora: dan dirke (Pregled 16.25, #1627) | biketraveler | `dodelava/kotor-dan-dirke` | #1713 | v delu 9. 12. |
 | Izoard, Francija: dodelava z dnem dirke (`js/world-izoard-dan.js`) | partyslo | `dodelava/izoard` | #1248 | v delu 18. 12.: spojen `main`, proračun telefona. Živa pot je #1248 (#1323 ima starejši Izoard). |
+| Povečevanje slike FSR 1 (EASU) pri »Visoka« pod polno ločljivostjo, nadomestek za DLSS 5 (uporabnik, 22. 12., `dlss5_nadomestek_2212`: A) | jure.kopac26 | `grafika/fsr1-povecevanje` | — | narejeno 22. 12., veja potisnjena; PR ni odprt (nad 100 odprtih, h-03). Čaka meritev na pravem telefonu (`?fsr=0`, `?fps`) |
 
 ## Različica 1.0 (odločitev uporabnika 7. 11. 2026)
 - Nova mapa, misije in vse zraven: **različica 2.0**, pred izidom gumb NEUPORABNO (9. 11.).
