@@ -231,7 +231,10 @@ try {
   T.check('quick match: two who tap at the same moment meet (one waits, one connects)', sC !== sD && [sC, sD].includes('host'), `${sC} / ${sD}`);
   await leave(C); await leave(D); await wait(1500);
   // a waiting place whose owner is gone without a word (a phone that lost its network): skipped after a few seconds
-  const ver = (await E.page.evaluate(() => window.__game.ver)).replace(/[^A-Za-z0-9]/g, '');
+  const vers = await Promise.all([C, D, E, F].map(q => q.page.evaluate(() => ({ v: window.__game.ver, n: document.querySelectorAll('script[src]').length }))));
+  T.check('the same game is the same version on every phone, whatever tracks each has driven (the scripts a race added do not count)',
+    vers.every(x => x.v === vers[0].v) && new Set(vers.map(x => x.n)).size > 1, JSON.stringify(vers));
+  const ver = vers[2].v.replace(/[^A-Za-z0-9]/g, '');
   for (let k = 0; ; k++) {   // (the place must really be the dead one's: OPEN, not ID-TAKEN while the last room's host still holds it)
     dead = new WebSocket(`ws://127.0.0.1:${port}/peerjs?key=peerjs&id=apex-racing-dirkaska-q${ver}-0&token=dead`);
     const first = await new Promise((res) => { dead.once('message', (m) => res(String(m))); dead.once('error', (e) => res('error ' + e.message)); dead.once('close', () => res('closed')); });

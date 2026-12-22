@@ -275,9 +275,9 @@ try {
     await load(JSON.stringify({ carV: 3, carId: 'kaze', car: 0, sound: 0, comm: 0, quali: 0, track: 'pikes', mode: 'tt' }));   // (Pikes Peak's time trial: its board)
     const bd = await page.evaluate(async () => { window.__game.onAction('to-board'); await window.__settled('board');
       return { rows: [...document.querySelectorAll('#board-body tbody tr')].map(tr => tr.textContent).filter(t => /Ana/.test(t)), old: /STARO IME/.test(document.getElementById('board-body').textContent) }; });
-    await startTrack(page, 'sosnova');
+    await startTrack(page, 'sosnova', 'race');   // (a race: the time trial's way kept from Pikes Peak would load the run's ghost, not the lap's)
     const gh = await page.evaluate(() => window.__game.ghost);
-    T.check('a record and a lap ghost of the retired model: the LEV S\'s (Pikes Peak\'s board and its Time Attack 1 class: "LEV S", never the stored name; the Jezero lap ghost: the LEV S)',
+    T.check('a record and a lap ghost of the retired model: the LEV S\'s (Pikes Peak\'s board and its Time Attack 1 class: "LEV S", never the stored name; the Sosnová lap ghost: the LEV S)',
       bd.rows.length === 2 && bd.rows.every(t => /LEV S/.test(t)) && !bd.old && !!gh && gh.car === 'levs' && gh.name === 'LEV S' && gh.lap === true, JSON.stringify({ bd, gh }));
     T.check('no page errors (saves)', !errors.length, errors.slice(0, 5).join(' | '));
     await ctx.close();
