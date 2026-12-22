@@ -19,13 +19,15 @@ var PROMET_DEFS = PROMET_DEFS || [];
     price: 0, pk: 'ta1',
     snd: { kind: 'ev', hz: 1, loud: 0.55 },
     partNames: { door2L: 'rear left door', door2R: 'rear right door', headL: 'left head lamp', headR: 'right head lamp', tailL: 'left tail lamp', tailR: 'right tail lamp',
-      plate: 'number plate', wiperFront: 'windscreen wiper', aerial: 'aerial' },
+      plate: 'number plate', wiperFront: 'windscreen wiper', aerial: 'aerial', grille: 'nose panel' },
     parts: { set: 'car', ht: 1.46, y0: 0.18, drop: ['fenderL', 'fenderR', 'quarterL', 'quarterR'],
       extra: {
         door2L: { z: 2, th: 0.72, m: 9, r: 0.5, h: 0.08, lx: -0.247, lz: -1, y: 0.85 },
         door2R: { z: 3, th: 0.72, m: 9, r: 0.5, h: 0.08, lx: -0.247, lz: 1, y: 0.85 },
-        headL: { z: 0, th: 0.42, corner: 0, cth: 0.4, m: 1, r: 0.16, h: 0.08, lx: 0.99, lz: -0.67, f: 0.43 },
-        headR: { z: 0, th: 0.42, corner: 1, cth: 0.4, m: 1, r: 0.16, h: 0.08, lx: 0.99, lz: 0.67, f: 0.43 },
+        // (the face in a head-on knock: the lamps and the nose panel off at about 40 km/h, loose from 30)
+        headL: { z: 0, th: 0.15, corner: 0, cth: 0.15, m: 1, r: 0.16, h: 0.08, lx: 0.99, lz: -0.67, f: 0.43 },
+        headR: { z: 0, th: 0.15, corner: 1, cth: 0.15, m: 1, r: 0.16, h: 0.08, lx: 0.99, lz: 0.67, f: 0.43 },
+        grille: { z: 0, th: 0.14, m: 2, r: 0.25, h: 0.08, lx: 0.99, lz: 0, y: 0.7 },
         tailL: { z: 1, th: 0.42, corner: 2, cth: 0.4, m: 1, r: 0.15, h: 0.05, lx: -0.98, lz: -0.7, f: 0.52 },
         tailR: { z: 1, th: 0.42, corner: 3, cth: 0.4, m: 1, r: 0.15, h: 0.05, lx: -0.98, lz: 0.7, f: 0.52 },
         plate: { z: 1, th: 0.4, m: 1, r: 0.17, h: 0.02, lx: -0.985, lz: 0, f: 0.41, on: 'trunk' },
@@ -124,7 +126,14 @@ var PROMET_DEFS = PROMET_DEFS || [];
           K.discX(1.8615, 0.735, sd * 0.42, 0.016, 6, [1, 0.99, 0.94], 1, { host: hz });
           K.rect(1.8605, 0.73, sd * 0.57, 0.15, 0.045, [0.72, 0.74, 0.78], { host: hz });
           K.rect(1.8608, 0.772, sd * 0.5, 0.28, 0.01, AMB, { host: hz }); } });
-        K.deli('maska', () => K.rect(1.8575, 0.705, 0, 0.5, 0.07, K.shade(P, 0.9), { part: 'body' }));   // (the closed nose of an electric car: a smooth panel a shade off the paint)
+        K.deli('maska', () => {
+          // (behind the nose panel, seen once a head-on knock has it off: the opening, dark, and the radiator's core in it)
+          K.rect(1.8575, 0.705, 0, 0.5, 0.07, [0.07, 0.07, 0.08], { part: 'body' });
+          for (let i = 0; i < 2; i++) K.rect(1.8595, 0.6875 + i * 0.035, 0, 0.44, 0.0158, [0.5, 0.52, 0.55], { part: 'body' });
+          K.part('grille', () => {   // (the nose panel: a part of its own, off in a head-on knock)
+            K.rect(1.8635, 0.705, 0, 0.5, 0.07, K.shade(P, 0.9));
+          });
+        });   // (the closed nose of an electric car: a smooth panel a shade off the paint)
         // ---- sprednji odbijac: siroka nizka odprtina, tablica nad njo, pravokotne meglenke; smerniki; crni rob spodaj ----
         K.part('bumperF', () => {
           K.grille(1.878, 0.33, 0, 0.8, 0.12, { slats: 3 });

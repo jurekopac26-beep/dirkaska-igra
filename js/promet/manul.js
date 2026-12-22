@@ -19,15 +19,17 @@ var PROMET_DEFS = PROMET_DEFS || [];
     price: 0, pk: 'ta1',
     snd: { kind: 'i4', hz: 1.02, turbo: 0, loud: 0.75 },
     partNames: { door2L: 'rear left door', door2R: 'rear right door', headL: 'left head lamp', headR: 'right head lamp', tailL: 'left tail lamp', tailR: 'right tail lamp',
-      plate: 'number plate', wiperFront: 'windscreen wiper', wiperRear: 'rear wiper', aerial: 'aerial' },
+      plate: 'number plate', wiperFront: 'windscreen wiper', wiperRear: 'rear wiper', aerial: 'aerial', grille: 'front grille' },
     parts: { set: 'car', ht: 1.61, y0: 0.25, drop: ['fenderL', 'fenderR', 'quarterL', 'quarterR'],   // (the four fenders the body's: they dent, they never come off)
       extra: {
         door2L: { z: 2, th: 0.72, m: 10, r: 0.5, h: 0.08, lx: -0.25, lz: -1, y: 0.95 },
         door2R: { z: 3, th: 0.72, m: 10, r: 0.5, h: 0.08, lx: -0.25, lz: 1, y: 0.95 },
         // (the head lamps out of the lamp face's corners, the tail lamps out of the body's rear corners; the plate and the rear wiper on
         // the tailgate (on: they turn and go with it); the front wipers on the cowl; the aerial on the roof's right rear)
-        headL: { z: 0, th: 0.42, corner: 0, cth: 0.4, m: 1, r: 0.17, h: 0.08, lx: 0.97, lz: -0.67, f: 0.46 },
-        headR: { z: 0, th: 0.42, corner: 1, cth: 0.4, m: 1, r: 0.17, h: 0.08, lx: 0.97, lz: 0.67, f: 0.46 },
+        // (the face in a head-on knock: the lamps and the grille off at about 40 km/h, loose from 30)
+        headL: { z: 0, th: 0.22, corner: 0, cth: 0.21, m: 1, r: 0.17, h: 0.08, lx: 0.97, lz: -0.67, f: 0.46 },
+        headR: { z: 0, th: 0.22, corner: 1, cth: 0.21, m: 1, r: 0.17, h: 0.08, lx: 0.97, lz: 0.67, f: 0.46 },
+        grille: { z: 0, th: 0.2, m: 2, r: 0.4, h: 0.08, lx: 0.97, lz: 0, y: 0.78 },
         tailL: { z: 1, th: 0.42, corner: 2, cth: 0.4, m: 1, r: 0.17, h: 0.05, lx: -0.99, lz: -0.73, f: 0.49 },
         tailR: { z: 1, th: 0.42, corner: 3, cth: 0.4, m: 1, r: 0.17, h: 0.05, lx: -0.99, lz: 0.73, f: 0.49 },
         plate: { z: 1, th: 0.4, m: 1, r: 0.17, h: 0.02, lx: -0.99, lz: 0, f: 0.39, on: 'trunk' },
@@ -138,9 +140,15 @@ var PROMET_DEFS = PROMET_DEFS || [];
           K.rect(fx(y) + 0.002, y, sd * 0.8, 0.05, 0.085, AMB, { host: hz }); } });
         K.deli('maska', () => {
           const y0 = 0.7, y1 = 0.85, q = (y) => [fx(y) + 0.004, y];
-          face([[...q(y0), -0.36], [...q(y0), 0.36], [...q(y1), 0.44], [...q(y1), -0.44]], [0.05, 0.05, 0.055], [1, 0, 0], { part: 'body' });
-          for (let i = 1; i < 5; i++) { const y = y0 + (y1 - y0) * i / 5, h = 0.36 + 0.08 * i / 5; K.rect(fx(y) + 0.006, y, 0, h * 2, 0.008, [0.32, 0.32, 0.34], { part: 'body' }); }
-          K.rect(fx(y1 + 0.012) + 0.003, y1 + 0.012, 0, 0.9, 0.012, CH);
+          // (behind the grille, seen once a head-on knock has it off: the opening, dark, and the radiator's core in it)
+          face([[...q(y0), -0.36], [...q(y0), 0.36], [...q(y1), 0.44], [...q(y1), -0.44]], [0.07, 0.07, 0.08], [1, 0, 0], { part: 'body' });
+          for (let i = 0; i < 4; i++) { const y = y0 + (y1 - y0) * (i + 0.5) / 4; K.rect(fx(y) + 0.006, y, 0, 0.66, 0.016, [0.5, 0.52, 0.55], { part: 'body' }); }
+          K.part('grille', () => {   // (the grille: a part of its own, off in a head-on knock)
+            const g = (y) => [fx(y) + 0.01, y];
+            face([[...g(y0), -0.36], [...g(y0), 0.36], [...g(y1), 0.44], [...g(y1), -0.44]], [0.05, 0.05, 0.055], [1, 0, 0]);
+            for (let i = 1; i < 5; i++) { const y = y0 + (y1 - y0) * i / 5, h = 0.36 + 0.08 * i / 5; K.rect(fx(y) + 0.012, y, 0, h * 2, 0.008, [0.32, 0.32, 0.34]); }
+            K.rect(fx(y1 + 0.012) + 0.009, y1 + 0.012, 0, 0.9, 0.012, CH);
+          });
           K.rect(fx(0.94) + 0.002, 0.94, 0, 0.66, 0.05, P);
         });
         // ---- the front bumper: the plate, the low intake, the round fog lamps in black bezels, the silver skid plate under them ----
