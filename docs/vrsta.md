@@ -73,7 +73,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Ngorongoro, Tanzanija: dan dirke (odločitev `dd-ngorongoro`; Pregled 16.25, #1627) | croatiadata (prevzel od partyslo) | `dodelava/ngorongoro-dan-dirke` | #1729 | C (Matej 9. 12.), Ready; združi neodvisno |
 | Bathurst, Avstralija: dodelava po merilu (prelet proge, P1003) | biketraveler | `dodelava/bathurst-merilo` | #1723 | v delu 9. 12. |
 | Kotor, Črna gora: dan dirke (Pregled 16.25, #1627) | biketraveler | `dodelava/kotor-dan-dirke` | #1713 | v delu 9. 12. |
-| Medeu, Kazahstan: dan dirke (Matej 16.25–17.05, #1627) | biketraveler | `dodelava/medeu-dan-dirke` | #1728 | v delu 15. 12. (P808, spoj `main`); odločeno C, vklopljeno; združi se neodvisno |
+| Medeu, Kazahstan: dan dirke (Matej 16.25–17.05, #1627) | biketraveler | `dodelava/medeu-dan-dirke` | #1728 | Ready 22. 12. (spojen `main`); C vklopljen; manjka samo golden za medeu (`golden.yml`). Z #1203 spor v `js/world-medeu.js` (ostane oboje) |
 | Izoard, Francija: dodelava z dnem dirke (`js/world-izoard-dan.js`) | partyslo | `dodelava/izoard` | #1248 | v delu 18. 12.: spojen `main`, proračun telefona. Živa pot je #1248 (#1323 ima starejši Izoard). |
 
 ## Različica 1.0 (odločitev uporabnika 7. 11. 2026)
