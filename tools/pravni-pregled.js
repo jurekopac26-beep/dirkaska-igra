@@ -7,12 +7,13 @@
 //     izraz, ki ga datoteka v odstranjenih vrsticah izgubi vsaj tolikokrat, kot ga v dodanih dobi (popravek vrstice), ni napaka;
 //  3. osebe: dodane vrstice diffa tudi brez imen resničnih oseb s seznama osebe, ki je samo zgoščen (sha256 n-gramov 1–3 besed z
 //     veliko začetnico, pravilo v tests/lib/prepovedana-imena.js); sporočilo imena ne izpiše (samo datoteka, vrstica, začetek zgoščene
-//     vrednosti); kraj z enakim imenom je izjema v izjemeSprememb.osebe. Poleg tega OPOZORILO (ne napaka) pri dodanih vrsticah README.md
+//     vrednosti); kraj z enakim imenom je v datotekah prog opozorilo (kotKraj), drugje izjema v izjemeSprememb.osebe. Poleg tega OPOZORILO (ne napaka) pri dodanih vrsticah README.md
 //     v razdelku »Zasluge«, kjer za © ali »avtor/author/by« stoji osebno ime (dve ali tri besede z veliko začetnico, brez besed ustanov).
 //   node tools/pravni-pregled.js --base <ref> [--head <ref>] [--commiti <datoteka.json>] [--github]
 //     --base     main, s katerim se pull request primerja (na GitHubu HEAD^1 združitvenega commita)
 //     --head     stanje pull requesta (privzeto HEAD)
 //     --commiti  commiti iz GitHuba (gh api repos/…/pulls/<n>/commits: tabela ali en JSON na vrstico); brez tega git log base..head
+//                (v plitvem klonu samo commiti veje, --first-parent)
 //     --github   napake tudi kot opombe GitHuba (::error) in povzetek posla
 // Izhod 1, če je kaj napak; opozorila izhoda ne spremenijo.
 'use strict';
@@ -23,7 +24,10 @@ const W = require('../tests/lib/prepovedana-imena.js');
 
 const PODPIS = 'Co-Authored-By: Claude <noreply@anthropic.com>';
 const DOVOLJEN_EMAIL = 'noreply@anthropic.com';
-const MODEL = /(^|[^a-z0-9])((claude-)?(opus|sonnet|haiku|fable)([-. ]?\d+(\.\d+)*)?)(?![a-z0-9])/i;
+// ime modela: s predpono claude- ali s številko različice v kakršnih koli črkah, golo samo z veliko začetnico (angleške besede »fable«,
+// »haiku« in zvočni zapis »opus« z malo začetnico niso ime modela)
+const MODEL = /(?<![a-z0-9])(claude-)?(opus|sonnet|haiku|fable)([-. ]?\d+(\.\d+)*)?(?![a-z0-9])/gi;
+const imeModela = (s) => { for (const m of s.matchAll(MODEL)) if (m[1] || m[3] || /^\p{Lu}/u.test(m[2])) return m[0]; return null; };
 const EMAIL = /[\w.+-]+@[\w-]+(\.[\w-]+)+/g;
 const SKUPINE = ['znamke', 'podjetja', 'prireditve'];
 const IZJ = W.izjemeSprememb;
@@ -42,6 +46,34 @@ const izpuscena = (f) => IZJ.poti.some(re => re.test(f));
 const OSEBE = new Set(W.osebe.sha256);
 const zadetkiOseb = (vrstica, pot = '') => W.ngrami(ocisti(vrstica), 3, true).map(([h]) => h)
   .filter(h => OSEBE.has(h) && !(IZJ.osebe || []).some(([x, re]) => x === h && re.test(pot)));
+// Priimek z ENO besedo je lahko hkrati kraj (vas, ulica, vrh iz OSM). V datotekah prog (KRAJI_POTI) je tak zadetek zato OPOZORILO in ne
+// napaka, če je zapisan kot kraj: ob njem (brez ločila vmes) ni druge besede z veliko začetnico, razen krajevne (KRAJEVNE: Rue, Road, Mount,
+// Saint …), in do tri besede stran ni dirkaške besede (DIRKASKE: ovinek, corner, voznik …: ovinki se imenujejo po dirkačih). Začetnica ali
+// drugo ime ob priimku, ime z 2 ali 3 besedami in vsaka druga pot ostanejo napaka; besedila igre preveri še tests/imena.test.js.
+const KRAJI_POTI = [/^js\/(tracks|lang|routes|data)\//, /^js\/(lang|routes|world-[^/]*)\.js$/, /^docs\/proge[/-]/, /^assets\/(geo|tracks)\//, /^(tools|maketa-menija\/orodja)\/[^/]*(geo|proga)/];
+const mnozica = (s) => new Set(s.split(' '));
+const KRAJEVNE = mnozica('rue avenue boulevard route chemin place pont port col mont monts lac cap baie ile val vallee foret plage quai hameau ' +
+  'le la les de du des saint sainte st ste san santa santo sao via viale piazza monte ponte lago passo borgo calle camino carretera plaza puente puerto ' +
+  'playa cerro sierra rio rua estrada praia serra el los las villa road street lane drive way highway bridge river creek lake bay beach cove ' +
+  'point cape island hill hills mount mountain mountains peak pass valley forest park village town city harbour harbor airport station church ' +
+  'north south east west upper lower old new great little the at in near from to and ulica cesta trg most reka jezero zaliv otok hrib gora vrh ' +
+  'dolina gozd vas naselje kraj mesto krizisce razgled sveti sveta sv mt skozi proti nad pod za mimo med okoli od cez blizu pri ob na v iz do strasse platz berg see tal bach dorf');
+const DIRKASKE = mnozica('ovinek ovinka ovinki ovinku zavoj zavoja corner corners curve curves bend bends turn turns hairpin hairpins chicane chicanes ' +
+  'esses sikana sikane serpentina lasnica kurve kurva curva virage tornante epingle driver drivers racer champion winner won pilot pilota voznik voznika vozniki ' +
+  'dirkac dirkaca dirkaci prvak zmagovalec zmagal zmaga rekord record lap laps team');
+const PREDLOGI = mnozica('v pri na iz do skozi proti nad pod mimo blizu at in near from to through towards above below');   // »ovinek pri X«: X je kraj
+function kotKraj(vrstica, h) {
+  const s = ocisti(vrstica), b = [...s.matchAll(/[\p{L}\p{N}\p{M}]+/gu)].map(m => ({ t: m[0], f: W.fold(m[0]), od: m.index, do: m.index + m[0].length }));
+  const velika = (x) => /^\p{Lu}/u.test(x.t), skupaj = (x, y) => { const v = s.slice(x.do, y.od); return /^(\s+|[-'’])$/.test(v) || (/^\.\s*$/.test(v) && x.t.length <= 3); };   // (»J. X«, »St. X«)
+  const tukaj = b.map((x, i) => i).filter(i => velika(b[i]) && W.zgosti(b[i].t) === h);
+  return tukaj.length > 0 && tukaj.every(i => {
+    for (const j of [i - 1, i + 1]) { const x = b[j]; if (x && velika(x) && !KRAJEVNE.has(x.f) && (j < i ? skupaj(x, b[i]) : skupaj(b[i], x))) return false; }
+    if (i && PREDLOGI.has(b[i - 1].f) && /^\s+$/.test(s.slice(b[i - 1].do, b[i].od))) return true;
+    return !b.slice(Math.max(0, i - 3), i + 4).some(x => DIRKASKE.has(x.f));
+  });
+}
+// zadetki oseb v vrstici: [zgoščena vrednost, ali je v tej poti zapisana kot kraj (samo opozorilo)]
+const osebeVrstice = (vrstica, pot = '') => zadetkiOseb(vrstica, pot).map(h => [h, KRAJI_POTI.some(re => re.test(pot)) && kotKraj(vrstica, h)]);
 
 // ---------- commiti ----------
 const prva = (m) => (m.split('\n')[0] || '').slice(0, 70);
@@ -50,12 +82,12 @@ function preveriCommit(c) {
   const kje = `commit ${kratko} (»${prva(msg)}«)`;
   const popravi = 'Popravi sporočilo (zadnji commit: git commit --amend; starejši: git rebase s »reword«) in potisni z git push --force-with-lease.';
   const vrstice = msg.split('\n');
-  for (const v of vrstice) { const m = v.match(MODEL); if (m) { napake.push(`${kje}: ime modela »${m[2]}« v vrstici »${v.trim().slice(0, 80)}«. Sporočila commitov so brez imen modelov. ${popravi}`); break; } }
+  for (const v of vrstice) { const m = imeModela(v); if (m) { napake.push(`${kje}: ime modela »${m}« v vrstici »${v.trim().slice(0, 80)}«. Sporočila commitov so brez imen modelov. ${popravi}`); break; } }
   for (const e of new Set(msg.match(EMAIL) || [])) if (e.toLowerCase() !== DOVOLJEN_EMAIL)
     napake.push(`${kje}: email »${e.replace(/^(.).*@/, '$1…@')}« v sporočilu. Edini dovoljeni email je ${DOVOLJEN_EMAIL} (v podpisu). ${popravi}`);
   // (ključ podpisa brez razlike med velikimi in malimi črkami, kot pri git: GitHub ga ob stiskanju zapiše kot »Co-authored-by«)
   const coa = vrstice.filter(v => /^\s*co-authored-by\s*:/i.test(v)).map(v => v.trim().replace(/^co-authored-by\s*:\s*/i, 'Co-Authored-By: '));
-  for (const v of coa) if (v !== PODPIS && !MODEL.test(v)) napake.push(`${kje}: podpis »${v.slice(0, 80)}« ni dovoljen; edini je »${PODPIS}«. ${popravi}`);
+  for (const v of coa) if (v !== PODPIS && !imeModela(v)) napake.push(`${kje}: podpis »${v.slice(0, 80)}« ni dovoljen; edini je »${PODPIS}«. ${popravi}`);
   const zdruzitev = c.starsi > 1, bot = /\[bot\]$/i.test(c.login || '') || /^github-actions/i.test(c.avtor || '');
   if (!zdruzitev && !bot && c.avtor === 'Claude' && !coa.includes(PODPIS))
     napake.push(`${kje}: manjka podpis »${PODPIS}« (zadnja vrstica sporočila, pred »Claude-Session: …«). ${popravi}`);
@@ -68,8 +100,11 @@ function commitiIzDatoteke(f) {
   if (!Array.isArray(arr)) arr = [arr];
   return arr.map(o => ({ sha: o.sha, message: o.commit.message, avtor: o.commit.author && o.commit.author.name, login: o.author && o.author.login, starsi: (o.parents || []).length }));
 }
+// (plitev klon: skupni prednik ni nujno dosegljiv, base..head bi zajel vso zgodovino združenega main; zato samo prvi starši, torej commiti veje)
 function commitiIzGita(base, head, cwd) {
-  const out = execFileSync('git', ['log', '--format=%H%x00%an%x00%P%x00%B%x1e', base + '..' + head], { cwd, encoding: 'utf8', maxBuffer: 1 << 28 });
+  const plitev = execFileSync('git', ['rev-parse', '--is-shallow-repository'], { cwd, encoding: 'utf8' }).trim() === 'true';
+  if (plitev) console.log('Plitev klon: pregledani so samo commiti veje (--first-parent); za točen seznam uporabi --commiti ali git fetch --unshallow.');
+  const out = execFileSync('git', ['log', ...(plitev ? ['--first-parent'] : []), '--format=%H%x00%an%x00%P%x00%B%x1e', base + '..' + head], { cwd, encoding: 'utf8', maxBuffer: 1 << 28 });
   return out.split('\x1e').map(s => s.replace(/^\n/, '')).filter(Boolean).map(s => { const [sha, avtor, p, message] = s.split('\x00');
     return { sha, avtor, login: '', starsi: p.trim() ? p.trim().split(/\s+/).length : 0, message: message.replace(/\n+$/, '') }; });
 }
@@ -98,12 +133,16 @@ function preveriDatoteko(d) {
   for (const l of d.odstranjene) for (const [x, n] of zadetki(l)) odstranjeno.set(x.w, (odstranjeno.get(x.w) || 0) + n);
   const kje = new Map();
   for (const [st, l] of d.dodane) for (const [x, n] of zadetki(l)) { dodano.set(x.w, (dodano.get(x.w) || 0) + n); if (!kje.has(x.w)) kje.set(x.w, []); kje.get(x.w).push([st, l, x.g]); }
-  const osOd = new Map(), osDo = new Map();
+  const osOd = new Map(), osDo = new Map(), kraj = new Map();   // (kraj: vrstice, kjer je zadetek zapisan kot kraj)
   for (const l of d.odstranjene) for (const h of zadetkiOseb(l, d.pot)) osOd.set(h, (osOd.get(h) || 0) + 1);
-  for (const [st, l] of d.dodane) for (const h of zadetkiOseb(l, d.pot)) { if (!osDo.has(h)) osDo.set(h, []); osDo.get(h).push(st); }
+  for (const [st, l] of d.dodane) for (const [h, k] of osebeVrstice(l, d.pot)) { if (!osDo.has(h)) { osDo.set(h, []); kraj.set(h, new Set()); } osDo.get(h).push(st); if (k) kraj.get(h).add(st); }
   for (const [h, vr] of osDo) {
     if (vr.length <= (osOd.get(h) || 0)) continue;
-    for (const st of [...new Set(vr)].slice(0, 5)) napake.push({ pot: d.pot, vrstica: st, sporocilo:
+    const vse = [...new Set(vr)], K = kraj.get(h);
+    for (const st of vse.filter(x => K.has(x)).slice(0, 5)) napake.push({ opozorilo: true, pot: d.pot, vrstica: st, sporocilo:
+      `${d.pot}:${st}: zemljepisno ime je enako priimku s seznama osebe (zgoščeno ${h.slice(0, 8)}…). Če je to res kraj (OSM), je v redu; ` +
+      `če je imenovano po osebi, preimenuj. Če ga vidi igralec, dodaj zgoščeno vrednost in pot v izjemeSprememb.osebe (tests/lib/prepovedana-imena.js).` });
+    for (const st of vse.filter(x => !K.has(x)).slice(0, 5)) napake.push({ pot: d.pot, vrstica: st, sporocilo:
       `${d.pot}:${st}: ime resnične osebe s seznama osebe (zgoščeno ${h.slice(0, 8)}…; ime se ne izpiše). CLAUDE.md, »Pravna varnost«: nikoli ` +
       `imen resničnih oseb. Popravi: preimenuj (npr. opisno ime ovinka, »izmišljen voznik«); če je to v tej datoteki res zemljepisno ime, ` +
       `dodaj [zgoščena vrednost, pot] v izjemeSprememb.osebe v tests/lib/prepovedana-imena.js.` });
@@ -140,7 +179,7 @@ function pregled({ base, head = 'HEAD', commiti, cwd = process.cwd() }) {
   const napake = [], opozorila = [];
   const seznam = commiti ? commitiIzDatoteke(commiti) : commitiIzGita(base, head, cwd);
   for (const c of seznam) for (const s of preveriCommit(c)) napake.push({ sporocilo: s });
-  for (const d of dat) napake.push(...preveriDatoteko(d));
+  for (const d of dat) for (const n of preveriDatoteko(d)) (n.opozorilo ? opozorila : napake).push(n);
   opozorila.push(...opozorilaOseb(dat, (f) => { try { return git(['show', head + ':' + f]); } catch { return null; } }));
   return { napake, opozorila, commitov: seznam.length, datotek: dat.length };
 }
@@ -159,4 +198,4 @@ if (require.main === module) {
     [...r.napake.map(n => '- **napaka** ' + n.sporocilo), ...r.opozorila.map(o => '- opozorilo ' + o.sporocilo)].join('\n') + '\n');
   process.exit(r.napake.length ? 1 : 0);
 }
-module.exports = { zadetkiOseb, preveriCommit, razcleni, preveriDatoteko, opozorilaOseb, zadetki, pregled, PODPIS };
+module.exports = { zadetkiOseb, osebeVrstice, imeModela, preveriCommit, razcleni, preveriDatoteko, opozorilaOseb, zadetki, pregled, PODPIS };

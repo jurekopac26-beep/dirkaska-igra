@@ -27,6 +27,8 @@ check('ključ podpisa z malimi črkami (stiskanje na GitHubu) je dovoljen', c(do
 const zModelom = c(dober.replace(T.PODPIS, 'Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>'));
 check('ime modela v podpisu: napaka, podpis manjka', zModelom.some(e => /ime modela »Opus 5\.5«/.test(e)) && zModelom.some(e => /manjka podpis/.test(e)), zModelom.join(' | '));
 for (const m of ['claude-sonnet-5-5', 'Haiku', 'FABLE 5.2', 'claude-opus-5']) check(`ime modela »${m}« v besedilu: napaka`, c(dober.replace('Opis spremembe.', 'Narejeno z ' + m + '.')).some(e => /ime modela/.test(e)));
+for (const m of ['opus 5.5', 'claude-haiku', 'OPUS']) check(`ime modela »${m}« v besedilu: napaka`, c(dober.replace('Opis spremembe.', 'Narejeno z ' + m + '.')).some(e => /ime modela/.test(e)));
+check('zvočni zapis opus in angleške besede z malo začetnico niso ime modela', c(dober.replace('Opis spremembe.', 'Zvok: ogg/opus, codec=opus; a fable, a haiku, a sonnet.')).length === 0);
 check('besede, ki imena modela samo vsebujejo (fabled, haikus, opuscule), niso napaka', c(dober.replace('Opis spremembe.', 'A fabled road, haikus, opuscule.')).length === 0);
 const zEmailom = c(dober.replace('Opis spremembe.', 'Poročal ana.primer@example.com.'));
 check('poln email: napaka, v sporočilu napake skrit', zEmailom.some(e => /email »a…@example\.com«/.test(e)) && !zEmailom.join('').includes('ana.primer@'), zEmailom.join(' | '));
@@ -64,6 +66,18 @@ check('testi, seznam in pravila se ne preverjajo', nap(diff('tests/x.test.js', '
     /ime resnične osebe/.test(o[0].sporocilo), JSON.stringify(o)); }
 check('osebe v diffu: popravek vrstice, ki ime že ima, ni napaka; testi se ne preverjajo', nap(diff('docs/x.md', '@@ -5 +5 @@\n-Tine je bil\n+Tine je bila\n')).length === 0 &&
   nap(diff('tests/x.test.js', '@@ -0,0 +1 @@\n+Tine\n')).length === 0);
+// kraj, enak priimku (izmišljen »Krajnik«): v datotekah prog samo opozorilo, zapisan kot oseba ali ovinek ostane napaka
+{ const ena = (pot, v) => nap(diff(pot, '@@ -0,0 +1 @@\n+' + v + '\n')), P = 'js/tracks/x.js';
+  const opoz = (pot, v) => { const o = ena(pot, v); return o.length === 1 && o[0].opozorilo === true && !/krajnik/i.test(o[0].sporocilo); };
+  const napaka = (pot, v) => { const o = ena(pot, v); return o.length >= 1 && o.some(x => !x.opozorilo) && !o.some(x => /krajnik/i.test(x.sporocilo)); };
+  const kraji = ["name: 'Krajnik, Slovenija',", '// vas Krajnik, 300 m od ceste', '// Skozi Krajnik in naprej', "town: 'Krajnik'", '// Rue Krajnik', '// Krajnik Road, Krajnik Hill',
+    '// St. Krajnik', '// ovinek pri Krajnik', "['Krajnik', 'Drugovas']", '// Drugovas–Krajnik'];
+  for (const v of kraji) check(`kraj v datoteki proge je samo opozorilo: ${v}`, opoz(P, v), JSON.stringify(ena(P, v)));
+  for (const pot of ['js/lang/x.js', 'js/world-x.js', 'docs/proge/x.md', 'assets/geo/x.json', 'tools/proga/x.py']) check(`kraj je opozorilo tudi v ${pot}`, opoz(pot, 'naselje Krajnik'));
+  for (const v of ['// J. Krajnik', '// J.Krajnik', '// Drago Krajnik', '// Krajnik Drago', '// ovinek Krajnik', "say: ['Krajnik corner!']", '// Krajnik hairpin', '// prvak Krajnik', '// vas Krajnik, ovinek Krajnik'])
+    check(`oseba ali ovinek v datoteki proge ostane napaka: ${v}`, napaka(P, v), JSON.stringify(ena(P, v)));
+  check('polno ime v datoteki proge ostane napaka', ena(P, '// vas Ivo Izmisljeni').some(x => !x.opozorilo) && ena(P, '// ulica Ana Bea Cvet').some(x => !x.opozorilo));
+  for (const pot of ['js/game.js', 'README.md', 'docs/igra.md']) check(`zunaj datotek prog ostane napaka: ${pot}`, napaka(pot, 'vas Krajnik')); }
 check('binarna datoteka se ne preverja', nap('diff --git a/a.webp b/a.webp\nBinary files a/a.webp and b/a.webp differ\n').length === 0);
 check('patch z vrsticami konteksta šteje vrstice prav', (nap(diff('docs/y.md', '@@ -1,2 +1,3 @@\n a\n b\n+Porsche\n'))[0] || {}).vrstica === 3);
 
@@ -83,6 +97,20 @@ const run = () => spawnSync(process.execPath, [path.join(ROOT, 'tools', 'pravni-
 fs.writeFileSync(path.join(dir, 'a.md'), 'Ferrari je bila tu.\nNova vrstica.\n'); git('commit', '-q', '-am', 'Popravek\n\n' + T.PODPIS + '\n' + SEJA);
 let r = run();
 check('čista sprememba: izhod 0', r.status === 0, (r.stdout + r.stderr).trim().split('\n').pop());
+fs.mkdirSync(path.join(dir, 'docs', 'proge'), { recursive: true });
+fs.writeFileSync(path.join(dir, 'docs', 'proge', 'x.md'), 'naselje Krajnik\n'); git('add', '.'); git('commit', '-q', '-m', 'Kraj\n\n' + T.PODPIS + '\n' + SEJA);
+{ const p = T.pregled({ base, cwd: dir });
+  check('celoten pregled: kraj gre med opozorila, ne med napake', p.napake.length === 0 && p.opozorila.length === 1 && p.commitov === 2, JSON.stringify(p)); }
+// plitev klon: commiti, ki so prišli z združitvijo main, se ne pripišejo veji (tu brez podpisa, torej bi bili napaka)
+{ const osnova = git('rev-parse', 'HEAD~1').trim(); git('checkout', '-q', '-b', 'veja'); git('checkout', '-q', 'main'); fs.writeFileSync(path.join(dir, 'm.md'), 'main\n'); git('add', '.'); git('commit', '-q', '-m', 'brez podpisa');
+  git('checkout', '-q', 'veja'); git('commit', '-q', '--allow-empty', '-m', 'Veja\n\n' + T.PODPIS + '\n' + SEJA); git('merge', '-q', '--no-ff', '-m', 'Merge main', 'main');
+  const kl = fs.mkdtempSync(path.join(os.tmpdir(), 'pravni-plitev-'));
+  execFileSync('git', ['clone', '-q', '--depth', '4', '-b', 'veja', 'file://' + dir, kl]);
+  const r = spawnSync(process.execPath, [path.join(ROOT, 'tools', 'pravni-pregled.js'), '--base', osnova], { cwd: kl, encoding: 'utf8' });
+  const poln = T.pregled({ base: osnova, cwd: dir });
+  check('plitev klon: samo commiti veje in obvestilo; poln klon pregleda vse', /Plitev klon/.test(r.stdout) && !/manjka podpis/.test(r.stdout) && r.status === 0 &&
+    poln.napake.some(x => /manjka podpis/.test(x.sporocilo)), (r.stdout + r.stderr).slice(0, 300));
+  fs.rmSync(kl, { recursive: true, force: true }); git('checkout', '-q', 'main'); git('reset', '-q', '--hard', 'HEAD~1'); }
 fs.writeFileSync(path.join(dir, 'b.md'), 'Na cilju Monster Energy.\n'); git('add', '.'); git('commit', '-q', '-m', 'Dodano\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>');
 r = run();
 check('napačna sprememba in commit: izhod 1, obe napaki v slovenščini', r.status === 1 && /b\.md:1: prepovedan izraz »Monster Energy«/.test(r.stdout) && /ime modela »Sonnet 5\.5«/.test(r.stdout), r.stdout.slice(0, 300));

@@ -65,8 +65,8 @@ module.exports = {
     'ffec15c1ff9b51058930aa775eb75cf03c63ad9e06e1bd9eb070a190a7f9104a',
   ] },
   // Pregled sprememb pull requesta (tools/pravni-pregled.js, posel »Pravna vsebina«): dodane vrstice diffa se primerjajo s skupinami
-  // znamke, podjetja in prireditve, Z VELIKIMI IN MALIMI ČRKAMI kot zgoraj (»ford« = brod, »man_made« ni tovornjak); skupine osebe tam ni
-  // (imen resničnih oseb v repozitorij ne dodajamo: za osebe je samo opozorilo pri virih v README, »Zasluge«). To ni skupina imen.
+  // znamke, podjetja in prireditve, Z VELIKIMI IN MALIMI ČRKAMI kot zgoraj (»ford« = brod, »man_made« ni tovornjak); osebe se
+  // primerjajo z zgoščenim seznamom (n-grami z veliko začetnico). To ni skupina imen.
   fold, besede, zgosti, ngrami,
   izjemeSprememb: {
     // izrazi, ki se v spremembah ne preverjajo (F1 so oznake prometnih znakov in imena spremenljivk)
@@ -75,11 +75,11 @@ module.exports = {
     // na koncu prelomljene vrstice), časopis kot vir raziskave vremena, zemljepisna imena (zalivi, razvodje)
     zveze: list('nikoli Google|brez Google|brez virov Google|never Google|Google Maps|Google Earth|Google Play|Google Open Buildings|Street View|Microsoft ML Buildings|Microsoft building footprints|' +
       "Microsoft's|Airbus Defence and Space|© Airbus|DLR/Airbus|Web Mercator|Gulf Times|Gulf of|the Gulf|Persian Gulf|Arabian Gulf|Continental Divide"),
-    // poti, ki se ne preverjajo: testi (preverjajo, da imen ni), ta seznam, pregled sam, pravila in pravni dokumenti, ki prepovedi naštevajo
     // osebe (zgoščene vrednosti s seznama osebe), ki so v teh poteh zemljepisno ime: [zgoščena vrednost, pot]
     osebe: [
       ['d4bcc50a3a1d419185fca94e10e86e192c56844ceb8a10d80b7b4c02d650d49d', /ouninpohja/],   // križišče na progi Ouninpohja (Finska)
     ],
+    // poti, ki se ne preverjajo: testi (preverjajo, da imen ni), ta seznam, pregled sam, pravila in pravni dokumenti, ki prepovedi naštevajo
     poti: [/^tests\//, /^tools\/pravni-pregled\.js$/, /^CLAUDE\.md$/, /^docs\/pravno\//, /^docs\/odlocitve\.md$/, /^docs\/pravila-podrobno\.md$/, /^docs\/vprasanja\.md$/],
   },
 };

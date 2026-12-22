@@ -22,6 +22,8 @@ const RX = {}; for (const g of GROUPS) RX[g] = W[g].map(w => [w, rx(w)]);
 // osebe: samo zgoščene vrednosti (sha256 n-gramov 1–3 besed, pravilo v tests/lib/prepovedana-imena.js); zadetek pokaže n-gram iz besedila
 const mkOsebe = (hs) => { const S = new Set(hs); return (text) => W.ngrami(text).filter(([h]) => S.has(h)).map(([h, g]) => 'osebe: ' + g + ' (' + h.slice(0, 8) + ')'); };
 const OSEBE = W.osebe.sha256, osebeIn = mkOsebe(OSEBE);
+// kraj, enak priimku: izjema v izjemeSprememb.osebe (zgoščena vrednost in pot js/tracks/<id>.js) velja tudi za besedila te proge
+const jeKraj = (x, where) => { const m = /^proga (\S+)$/.exec(where); return !!m && (W.izjemeSprememb.osebe || []).some(([h, re]) => re.test(`js/tracks/${m[1]}.js`) && x.startsWith('osebe: ') && x.endsWith('(' + h.slice(0, 8) + ')')); };
 const hitsIn = (text) => { const f = fold(text), out = []; for (const g of GROUPS) for (const [w, re] of RX[g]) if (re.test(f)) out.push(g + ': ' + w); return out.concat(osebeIn(text)); };
 
 // every string of an object tree (functions skipped), with where it came from
@@ -52,8 +54,11 @@ check('zgoščevanje: pravilo normalizacije (naglasi, šumniki, ß, ločila, pre
     vz('Ana-Bea Cvet, ravnina').length === 1 && vz('Ivo  izmisljeni').length === 1);
   check('iskalnik oseb ne sproži na daljši besedi ali nezaporednih besedah', vz('Tinea, Ivo je izmisljeni, Ana Bea').length === 0); }
 
+{ const [h, re] = W.izjemeSprememb.osebe[0], x = 'osebe: x (' + h.slice(0, 8) + ')', p = real.find(t => re.test(`js/tracks/${t.id}.js`));
+  check('izjema za kraj velja samo za besedila svoje proge', !p || (jeKraj(x, 'proga ' + p.id) && !jeKraj(x, 'proga xx') && !jeKraj(x, 'vozniki') && !jeKraj('osebe: x (00000000)', 'proga ' + p.id))); }
+
 const found = new Map();
-for (const [where, s] of strs) for (const h of hitsIn(s)) { const k = where + ' | ' + h; if (!found.has(k)) found.set(k, s); }
+for (const [where, s] of strs) for (const h of hitsIn(s)) { if (jeKraj(h, where)) continue; const k = where + ' | ' + h; if (!found.has(k)) found.set(k, s); }
 for (const g of GROUPS.concat('osebe')) {
   const mine = [...found].filter(([k]) => k.split(' | ')[1].startsWith(g + ':'));
   check('nobenega imena iz skupine »' + g + '« v besedilih igre', mine.length === 0, mine.slice(0, 6).map(([k, s]) => k + ' (»' + s.slice(0, 60) + '«)').join('; ') + (mine.length > 6 ? ' … +' + (mine.length - 6) : ''));
