@@ -45,6 +45,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Los Caracoles, Čile: dodelava (zvok odmeva po kraju `caEcho`, svet, razlaga) | biketraveler | `dodelava/caracoles` | #1648 | v delu 18. 12.: spoj svežega `main`, popravki rdečih testov; prevzel od partyslo 11. 12. |
 | Los Caracoles, Čile: popravki realizma po OSM (zasilne cone, propusti, dovoz in stavbi v Portillu, znak STOP) | partyslo | `realizem-popravek/caracoles` | #1840 | 22. 12. (prej biketraveler): svež `main` b511310 v veji; ostane samo `golden.yml` (Združevanje); `menu-3` popravlja #1839 |
 | Chamarel, Mavricij: dan dirke (P992) | biketraveler | `dodelava/chamarel-dan-dirke` | #1714 | v delu 9. 12. |
+| Chamarel, Mavricij: popravki realizma (odcepi, parkirišči, zapore) | partyslo | `realizem-popravek/chamarel` | #1837 | 22. 12. prevzel partyslo (prej biketraveler): spojen svež `main`; slike pred/po `docs/slike/chamarel-realizem/`; čaka CI in Združevanje |
 | Koror: dan dirke (UKAZ 15.55, `js/world-koror-dan.js`) | jure.kopac26 | `podaljsava/koror` | #1687 | v delu 9. 12. |
 | Dodelava Bathurst (P935): 6 zanimivosti OSM z vrsticami (16 skupaj); daljni razgled opuščen, ni viden iz kamere | biketraveler | `dodelava/bathurst-p935` | #1700 | v pregledu 9. 12. |
 | Bathurst: dan dirke (UKAZ 15.55), graditelj `js/world-bathurst-dan.js` v #1700 | jure.kopac26 | `dodelava/bathurst-p935` | #1700 | narejeno 9. 12. (59dfbaf), čaka kartico `bathurst-dan-dirke` in združitev #1700 |

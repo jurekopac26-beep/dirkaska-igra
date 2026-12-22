@@ -148,5 +148,14 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
     /if \(prev\) prev\(cam, car\)/.test(f) && /for \(let q = 0; q < 12; q\+\+\) ks\.push/.test(src), `${(f.match(/FAR\.\w+/g) || []).length} kinds`);
 }
 
+// 10. the map's roads that meet the track (def.stranske, look only) and the two car parks (def.pulls, drawn by js/world-chamarel.js carParks):
+// every junction starts on the road at its own distance; both car parks stand clear of the asphalt, each with an access road beside it
+{
+  const S = def.stranske || [], q = (x, z) => T.query(x, z, -1, {}), off = S.map(r => { const a = q(r[6][0], r[6][1]); return Math.max(Math.abs(a.d), Math.abs(a.s - T.startS - r[0]) / 2); });
+  check('side roads: the 11 of the map the world can draw, each from the road at its own distance', S.length === 11 && off.every(v => v < 2), `${S.length}, off by up to ${Math.max(...off).toFixed(1)} m`);
+  const gap = def.pulls.map(([x, z]) => Math.abs(q(x, z).d) - T.w), near = def.pulls.map(([x, z, r]) => Math.min(...S.map(c => { let m = 1e9; for (let k = 0; k < c[6].length; k += 2) m = Math.min(m, Math.hypot(c[6][k] - x, c[6][k + 1] - z)); return m - r; })));
+  check('car parks: two, clear of the asphalt, an access road within 40 m', def.pulls.length === 2 && gap.every(g => g > 8) && near.every(d => d < 40), `clear ${gap.map(g => g.toFixed(1)).join(' / ')} m, access ${near.map(d => d.toFixed(0)).join(' / ')} m`);
+}
+
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exitCode = bad ? 1 : 0;
