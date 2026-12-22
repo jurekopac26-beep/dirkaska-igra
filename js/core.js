@@ -5948,7 +5948,9 @@ const Core = (function () {
           let s = -1, ln = 0;   // (in the middle of one; out of sight in a straight line: else from its far end back, every 50 m)
           for (const [a, b, l] of fr) { const m = a + (b - a) * (0.3 + 0.4 * this.R()); if (far(m)) { s = m; ln = l; break; } for (let x = b; x >= a && s < 0; x -= 50) if (far(x)) { s = x; ln = l; } if (s >= 0) break; }
           if (s < 0) break;
-          const ok = (o) => o.off && o.dir === dir && !this._dead(o), v = (ln > 0 && this.veh.find(o => ok(o) && o.kind !== 2)) || this.veh.find(ok); if (!v) break;
+          // (a bus or a truck always goes in lane 0: for a stretch found in another lane only when lane 0 is clear there too)
+          const ok = (o) => o.off && o.dir === dir && !this._dead(o), free0 = () => S[0].every(u => Math.abs(u - s) >= EN.gap);
+          const v = (ln > 0 && this.veh.find(o => ok(o) && o.kind !== 2)) || ((ln === 0 || free0()) && this.veh.find(ok)); if (!v) break;
           const l = L3 && v.kind !== 2 ? ln : 0;
           this._winPlace(v, s, l); n++; S[l].push(s); S[l].sort((a, b) => a - b);
         }
