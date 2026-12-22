@@ -8175,9 +8175,11 @@ const Garage3D = (function () {
   // only, not more than 1.05 m, or the load bed's inside counts as a bottom; every vehicle measured, 22. 12. 2026: with a bottom 27 or
   // more points, without one 23 or fewer), or with the inner block counted too, close over the plate only (0.5 m, 28 points: a plain car's
   // cabin floor and engine give up to 26, a bottom in the inner block 30 or more; at a lorry's reach its cab would count); then the plate steps aside for the view, else it is what is seen, a plain grey
+  // A vehicle's own word goes before the measure: look.ownBottom true (a lorry's open ladder frame: most rays go past it) or false.
   // The open single seater and the kart are too narrow for the grid (their frame, tray and wheels are seen as they are): no plate, always
   const OPEN_UND = { strelica: 1, mravlja: 1 };
   function ownBottom(cv) {
+    const lk = cv.M && cv.M.def && cv.M.def.look; if (lk && lk.ownBottom != null) return !!lk.ownBottom;
     if (cv.spec && OPEN_UND[cv.spec.M.id]) return true;
     const L = [], ub = cv.under, bb = new THREE.Box3().setFromObject(ub), R = new THREE.Raycaster(), up = new V3(0, 1, 0), n = new V3();
     cv.root.updateMatrixWorld(true); cv.v.bodyG.traverseVisible(o => { if (o.isMesh && o !== ub) L.push(o); });

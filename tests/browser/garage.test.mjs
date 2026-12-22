@@ -74,11 +74,11 @@ try {
   {
     const st = () => page.evaluate(() => { const c = Garage3D.camera, d = c.getWorldDirection(new THREE.Vector3()), b = Garage3D._dbg.carBox, r = Garage3D._dbg.rig, B = document.getElementById('g-und'), q = B.getBoundingClientRect();
       const k = typeof b === 'function' ? b() : b, e = document.elementFromPoint(q.x + q.width / 2, q.y + q.height / 2);
-      return { under: Garage3D.isUnder, inner: (g => g.drawRange.count === g.userData.N && g.userData.N > g.userData.outerN)(Garage3D.cur.v.body.geometry), lift: Garage3D.info.lift, w: q.width, h: q.height, top: B === e || B.contains(e), on: B.getAttribute('aria-pressed'), name: B.getAttribute('aria-label'), cam: c.position.toArray().map(v => +v.toFixed(3)), up: +d.y.toFixed(3),
+      return { under: Garage3D.isUnder, inner: (g => g.userData.N ? g.drawRange.count === g.userData.N : null)(Garage3D.cur.v.body.geometry), lift: Garage3D.info.lift, w: q.width, h: q.height, top: B === e || B.contains(e), on: B.getAttribute('aria-pressed'), name: B.getAttribute('aria-label'), cam: c.position.toArray().map(v => +v.toFixed(3)), up: +d.y.toFixed(3),
         in: c.position.x > k.x0 && c.position.x < k.x1 && Math.abs(c.position.z) < k.hw + 0.1 && c.position.y < k.bot - 0.7 && c.position.y > 0.1, rig: [r.pitch, r.dist, r.tx, r.ty, r.tz, r.fov], menu: !!__garage.menu }; });
     const near = (a, b) => a.every((v, i) => Math.abs(v - b[i]) < 1e-3), s0 = await st(), out = {};
     const home = (s) => !s.under && !s.inner && s.lift < 0.001 && s.on === 'false' && near(s.rig, s0.rig) && s.cam[1] > 1;
-    const seen = (s) => s.under && s.inner && s.in && s.up > 0.5 && s.lift > 1 && s.on === 'true';
+    const seen = (s) => s.under && s.inner !== false && s.in && s.up > 0.5 && s.lift > 1 && s.on === 'true';
     await page.click('#g-und'); await run(); const u = await st();
     T.check('the view from below: its button at least 40 x 40 px, on top; pressed, the car up on the lift, the camera under it (within its length and width, over the floor), looking up at its bottom', s0.w >= 40 && s0.h >= 40 && s0.top && s0.name === 'Pogled od spodaj' && home(s0) && seen(u), JSON.stringify({ s0, u }));
     await page.evaluate(() => __garage.onTap(206, 300)); out.tap = await st();
@@ -237,11 +237,17 @@ try {
         const body = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })), bodyG = new THREE.Group(); bodyG.add(body); bodyG.updateMatrixWorld(true);
         return [D.ownBottom({ root: cv.root, under: cv.under, v: { bodyG, body } }), g.drawRange.count]; };
       for (const M of Core.MODELS) { Garage3D.show(Object.assign({}, was, { M })); const cv = Garage3D.cur, own = D.ownBottom(cv);
-        if (closed.includes(M.id)) { if (!own) out.bad.push(M.id); out.own++; } else if (!/from below|underside|\bdno\b/i.test(text[M.id] + (text[{ p206: 'lev', cisterna: 'titan' }[M.id]] || ''))) { if (own) out.bad.push(M.id); out.plain++; }
+        if (closed.includes(M.id)) { if (!own) out.bad.push(M.id); out.own++; } else if (((M.def && M.def.look) || {}).ownBottom == null && !/from below|underside|\bdno\b/i.test(text[M.id] + (text[{ p206: 'lev', cisterna: 'titan' }[M.id]] || ''))) { if (own) out.bad.push(M.id); out.plain++; }
         if (M.id === 'pico') out.box = { lowRoof: box(cv, 1.1), lowIn: box(cv, 1.1, 0.85), lowFloor: box(cv, 1.1, 0.3), tallRoof: box(cv, 2.5), tallFloor: box(cv, 2.5, 0.85), inner: inBox(cv, 0.3), innerIn: inBox(cv, 0.85) }; await new Promise(r => setTimeout(r, 0)); }
+      // (its inner block drawn in the view only (a KOLIBRI, a whole car); a vehicle's own word, look.ownBottom, before the measure)
+      const K = Core.MODELS.find(m => m.id === 'kolibri'), go = async (on) => { Garage3D.under(on); for (let t = 0; t < 60; t += 0.5) { __garage.advance(0.5); await new Promise(r => setTimeout(r, 0)); if (!Garage3D.busy) break; } };
+      Garage3D.show(Object.assign({}, was, { M: K })); const g = Garage3D.cur.v.body.geometry, U = g.userData, n = () => g.drawRange.count === U.N ? 'N' : g.drawRange.count === U.outerN ? 'outer' : '?';
+      out.range = [n()]; await go(true); out.range.push(n(), Garage3D.cur.under.visible); await go(false); out.range.push(n(), Garage3D.cur.under.visible);
+      const word = (M, w) => { const L = M.def.look, h = 'ownBottom' in L, o = L.ownBottom; Garage3D.show(Object.assign({}, was, { M })); L.ownBottom = w; const r = D.ownBottom(Garage3D.cur); if (h) L.ownBottom = o; else delete L.ownBottom; return r; };
+      out.word = [word(K, false), word(Core.MODELS.find(m => m.id === 'vidra'), true)];
       Garage3D.show(was); __garage.advance(0.1); return out; });
-    T.check(`the view from below: a car without a bottom of its own keeps the plain plate (${o.plain} vehicles), the closed ones do not; a lorry's floor 0.85 m over the plate is its bottom, a low car's inside at that height is not; a floor in the undrawn inner block counts`,
-      !o.bad.length && o.own === 10 && !o.box.lowRoof && !o.box.lowIn && o.box.lowFloor && !o.box.tallRoof && o.box.tallFloor && o.box.inner.join() === 'true,36' && o.box.innerIn.join() === 'false,36', JSON.stringify(o));
+    T.check(`the view from below: a car without a bottom of its own keeps the plain plate (${o.plain} vehicles), the closed ones do not; a lorry's floor 0.85 m over the plate is its bottom, a low car's inside at that height is not; a floor in the undrawn inner block counts, drawn in the view only; look.ownBottom goes before the measure`,
+      !o.bad.length && o.own === 10 && !o.box.lowRoof && !o.box.lowIn && o.box.lowFloor && !o.box.tallRoof && o.box.tallFloor && o.box.inner.join() === 'true,36' && o.box.innerIn.join() === 'false,36' && o.range.join() === 'outer,N,false,outer,true' && o.word.join() === 'false,true', JSON.stringify(o));
   }
   // (the chamber down round every car of the fleet (the longest: the KAMEN lorry, the PREDSEDNIK; the widest): its glass clear of each)
   {
