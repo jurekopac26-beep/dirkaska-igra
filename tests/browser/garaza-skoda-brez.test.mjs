@@ -26,10 +26,11 @@ try {
   T.check('the race: a real crash (the barrier), the car damaged, its knocks kept', kn.dmg > 0.2 && kn.n > 0, JSON.stringify(kn));
   await driveToResults(page, { max: 300 });
   await page.waitForTimeout(800);
-  const cilj = await page.evaluate(VI => { const P = window.__game.race.player, q = Object.assign({}, P, { dents: [{ lx: 0.5, lz: 0.2, amt: 0.2 }] }); Object.setPrototypeOf(q, Object.getPrototypeOf(P));
-    const v = Render.viewOf(P), n0 = Render.stanjeOf(P).udarci.length, c0 = v.car; v.car = q; const n1 = Render.stanjeOf(q).udarci.length; v.car = c0;
-    return Object.assign(eval(VI)(v), { cakajo: n1 - n0 }); }, VI);
-  T.check('the finish: a knock of the last step, not drawn yet, is in the state too', cilj.cakajo === 1 || kn.n >= 96, String(cilj.cakajo));
+  const cilj = await page.evaluate(VI => { const P = window.__game.race.player, q = Object.assign({}, P, { dents: [{ lx: 0.5, lz: 0.2, amt: 0.2 }, { lx: 1.9, lz: 0.6, amt: 0.0002 }] }); Object.setPrototypeOf(q, Object.getPrototypeOf(P));
+    const v = Render.viewOf(P), n0 = Render.stanjeOf(P).udarci.length, c0 = v.car; v.car = q; const L1 = Render.stanjeOf(q).udarci, n1 = L1.length; v.car = c0;
+    return Object.assign(eval(VI)(v), { cakajo: n1 - n0, rahel: L1[n1 - 1].amt }); }, VI);
+  T.check('the finish: a knock of the last step, not drawn yet, is in the state too', cilj.cakajo === 2 || kn.n >= 95, String(cilj.cakajo));
+  T.check('the lightest touch (it dents 3.5 cm too) kept as a knock, not rounded to none', cilj.rahel > 0 || kn.n >= 95, String(cilj.rahel));
   const r = await page.evaluate(() => { const k = JSON.parse(localStorage.getItem('tdgp-career') || 'null'), g = k && k.garage && k.garage.cars && k.garage.cars.pico;
     return { on: k && k.on, sk: k && k.skoda && k.skoda.pico, cond: g && g.cond }; });
   T.check('the race with the career off: the car\'s state at the finish kept, the career still off', r.on === false && r.sk && r.sk.dmg > 0 && r.sk.dirka, JSON.stringify({ on: r.on, dmg: r.sk && r.sk.dmg }));
@@ -80,6 +81,17 @@ try {
       out[id] = { udrto: raz(cel, sk), vid: !!vid, potem: raz(cel, show(null)) }; }
     return out; });
   T.check('every kind of body: the damage shows, and the same model built whole after it is whole', Object.values(vsi).every(q => q.udrto > 50 && q.vid && q.potem === 0), JSON.stringify(vsi));
+  // 5. painted: the paint mends the body and washes it, so the race's exact state goes too (its save and the car shown; the #1766 paint did it for the wreck only)
+  await page.goto(srv.base + '/garaza.html?car=jelen');
+  await page.waitForFunction(() => window.__garage && Garage3D.ready && __garage.G.cur && __garage.G.cur.M.id === 'jelen', null, { timeout: 180000 });
+  const bar = await page.evaluate(async () => { const g = __garage, c = g.S.cars.jelen; g.hold = true; g.advance(6); c.own = true; c.cond.body = 0.3; c.cond.clean = 0.3; delete c.wreck;
+    const pos = () => Array.from(g.G.cur.v.body.geometry.attributes.position.array), raz = (a, b) => { let n = 0; for (let i = 0; i < a.length; i++) if (Math.abs(a[i] - b[i]) > 0.005) n++; return n; }, cel = pos();
+    c.skoda = { dmg: 0.6, cona: { spredaj: 0.6 }, lost: [], kolesa: [0, 0, 0, 0], praske: 0.6, dirka: { k: 0.7, blato: 0.5, scr: 0.6, udarci: [{ lx: 1.6, lz: -0.5, amt: 0.35 }], lost: [], luc: [1, 0, 0, 0], okna: [1, 0, 0, 0], wl: 0, roof: 0, dmg: 0.6, dz: [0.4, 0.4, 0.4, 0.4], cd: [0.4, 0.4, 0.4, 0.4] } };
+    window.GarazaOsnova.skoda(THREE, g.G.cur, c.skoda); const prej = raz(cel, pos()); const u0 = g.G.cur; g.doPaint(c.color === 1 ? 2 : 1);
+    for (let i = 0; i < 240 && (g.G.busy || g.G.cur === u0); i++) { g.advance(0.5); await new Promise(r => setTimeout(r, 20)); }   // (the show to its end: the painted car takes the old one's place)
+    const v = g.G.cur.v;
+    return { avto: g.G.cur.M.id, nov: g.G.cur !== u0, prej, potem: raz(cel, pos()), shramba: !!c.skoda, spec: !!g.G.cur.spec.skoda, luc: (v.lightBroken || []).some(Boolean), prah: v.dirtU ? v.dirtU.value : 0 }; });
+  T.check('painted: no dents, broken lamps nor dirt of the race left on the car or in its save', bar.avto === 'jelen' && bar.nov && bar.prej > 50 && bar.potem === 0 && !bar.shramba && !bar.spec && !bar.luc && bar.prah < 0.01, JSON.stringify(bar));
   T.check('no page errors', errors.length === 0, errors.slice(0, 5).join(' | '));
 } catch (e) {
   T.check('test ran through', false, e.stack || String(e));
