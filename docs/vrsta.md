@@ -75,7 +75,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Kotor, Črna gora: dan dirke (Pregled 16.25, #1627) | biketraveler | `dodelava/kotor-dan-dirke` | #1713 | v delu 9. 12. |
 | Izoard, Francija: dodelava z dnem dirke (`js/world-izoard-dan.js`) | partyslo | `dodelava/izoard` | #1248 | v delu 18. 12.: spojen `main`, proračun telefona. Živa pot je #1248 (#1323 ima starejši Izoard). |
 | PANTER 6: podrobna notranjost (raven Kolibrija; samo `js/cars/panter.js`); na `main` za odprtimi PR biketraveler z deli zanj | jure.kopac26 | `notranjost/panter` | #1937 | osnutek 22. 12.: notranjost narejena, povezani testi zeleni |
-| PANTER 6: podvozje za pogled od spodaj v garaži (samo `js/cars/panter.js`; po #1937) | jure.kopac26 | `podvozje/panter` | #1963 | osnutek 22. 12.: dno narejeno (Normalni +104, Visoki +542 trikotnikov), povezani testi zeleni |
+| PANTER 6: podvozje za pogled od spodaj v garaži (samo `js/cars/panter.js`; po #1937) | jure.kopac26 | `podvozje/panter` | #1963 | osnutek 22. 12.: dno v notranjem bloku po odločitvi uporabnika (Normalni +18, Visoki +366 trikotnikov; zunanja lupina nespremenjena), povezani testi zeleni |
 
 ## Različica 1.0 (odločitev uporabnika 7. 11. 2026)
 - Nova mapa, misije in vse zraven: **različica 2.0**, pred izidom gumb NEUPORABNO (9. 11.).
