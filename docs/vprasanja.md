@@ -175,10 +175,17 @@ Kamera za avtom, skupina 82 (drugi prehod, `js/world-chase-bt82.js`): Seul (zgna
 3. Seul samo cesta (žleb, krpe, rešetke), brez plošč in zaplat za bloki.
 4. Ne, odstrani skupino 82.
 
+### `seoul-dan-dirke`
+
+Seul, dan dirke (UKAZ 15.55, PR #1686, `js/world-seoul-dan.js`): stranske ulice zaprte ~2,5 m za lovilno ograjo z vrsto rdeče-belih vodnih ovir, stožci z belimi pasovi in rumenim trakom, ob zapori policist v rumeno-zelenem jopiču; ob startu in cilju beli šotori 3 × 3 m, nekaj modrih, prenosna stranišča, bela ambulanta z rdeče-oranžnim pasom in svetel kombi; redarji v oranžnem na ~220 m; ljudi malo. Vse za ograjo, nič ne trči, brez napisov in znakov; obremenitev največ 144 → 145 klicev, 806,7 → 810,3 tisoč oglišč. Slike: `docs/slike/seoul-dan-dirke/` (480 m: zapora pri stranski ulici; 2955 m: cilj; `-a`, `-b`, `-c`).
+
+Odločeno 22. 12. 2026: **A** (najbližje virom), privzeto A; nadomešča odločitev 9. 12. 2026, 17.35 (»C (polno)«, na tej kartici B). B in C ostaneta za slike (`?seouldan=B`).
+
+1. **A: zapore, beli šotori 3 × 3 m, ambulanta, redarji (najbližje virom) — izbrano, privzeto.**
+2. B: gosteje ob startu in cilju (večji beli piramidni šotori, zastavice brez napisov, več ljudi).
+3. C: samo zapore stranskih ulic in redarji.
 ### `cusco-dan-dirke` (9. 12. 2026, PR #1680, odgovorjeno 9. 12. 2026 ob 17.35: B, izvedeno v privzetem)
-
 Cusco, Peru, dan dirke (`js/world-cusco-dan.js`, PR #1680; slike `docs/slike/cusco-dan-dirke/`): vse za črto ograje, brez trkov. Cesto so doslej zaprli samo ob junijskem praznovanju (policija, brez ograj), zato je bil predlog A; odločitev je B. Kaj naj bo?
-
 1. **A · policijska zapora (priporočeno):** policija, stožci in zapornice na startu in cilju, reševalci, gasilci; na odcepih stožca in policist.
 2. B · kot reli: A + kovinske ograje, stranišča, redarji, trak in nekaj gledalcev na dveh serpentinah.
 3. C · praznik: B + senčniki s hrano in gledalci na treh serpentinah.
