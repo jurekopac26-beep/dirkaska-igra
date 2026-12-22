@@ -122,7 +122,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         eye: { x: -0.42, y: 1.02, near: 0.2, tilt: 0.06, style: 'open' },   // (low behind the windscreen, its top 0.19 over the eyes)
         decalX: 1.02, decalY: 0.838, decalRz: -0.005, decalS: 0.6, decalPart: 'hood',   // (the start number on the bonnet, over the stripes)
         crush: { x0: -0.06, x1: 0.3, z: 0.62 } },                         // (a roll-over folds the windscreen's frame; the roll bar stands)
-      budget: { outer: 1880, inner: 800 },                                 // (an open car: its cabin – the buckets, the dials, the lever, the door cards – is the outer shell's, in sight from above)
+      budget: { outer: 1880, inner: 1400 }, budgetHi: { inner: 1750 },   // (an open car: its cabin – the buckets, the dials, the lever, the door cards – is the outer shell's, in sight from above)
       wheels: { style: 'deep', spokes: 8, w: 0.215, wR: 0.245, rim: [0.7, 0.7, 0.68], cap: [0.86, 0.87, 0.9], gap: 0.05 },
       // the standard regions, but the bonnet stops at the humps' ends (the nose round the mouth is the body's) and the boot lid lies
       // between the hips behind the roll bar's deck (no rear glass: the default takes the tail's last 25 cm)
@@ -335,6 +335,60 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             tube([1.36, 0.25, sd * 0.4], [1.3, 0.26, sd * 0.62], 0.008, IR, 3); }
           tube([1.36, 0.25, -0.4], [1.36, 0.25, 0.4], 0.02, IR, 5);
         }, { noCrush: true, inner: true });
+        // ---- the cabin's details (the inner block: drawn once a door opens or a part is off, over the outer shell's cabin, which stays as it
+        // was triangle for triangle): carpets and ribbed mats, sill plates, the seats' piping, runners and shoulder belts, the tunnel's
+        // carpets and ashtray, the dashboard's padded edges, small dials' ticks, warning lamps, key and glovebox frame, the steering column,
+        // the pedals' arms, the quilted firewall and bulkhead; each door's piping, pleats, latch handle and strap (its own: it falls with it)
+        { const IN = { part: 'body', inner: true }, CP = [0.2, 0.15, 0.125], PI = [0.5, 0.3, 0.18], MT = [0.13, 0.13, 0.14], RB = [0.24, 0.24, 0.255], WH = [0.88, 0.88, 0.84], BL = [0.13, 0.16, 0.24], hi = K.hi;
+          const up = (x, y, z, w, h, col) => K.rect(x, y, z, w, h, col, { dir: 'y', ...IN }), aft = (x, y, z, w, h, col) => K.rect(x, y, z, w, h, col, { dir: '-x', ...IN });
+          const rod = (a, b, r, col, n) => K.bar(a, b, r, col, { n: n || 3, ...IN });
+          for (const sd of [-1, 1]) { const zc = sd * 0.32, s = (t, z, d) => [bk(t)[0] + d, bk(t)[1] + d * 0.2, zc + z];
+            // the floor: the carpet, the mat with its ribs and bound edge, the sill's plate with its grooves
+            up(-0.295, 0.206, sd * 0.375, 0.81, 0.57, CP); up(-0.02, 0.209, sd * 0.36, 0.26, 0.42, RB); up(-0.02, 0.211, sd * 0.36, 0.235, 0.395, MT);
+            for (let i = 0; i < 5; i++) up(-0.1 + i * 0.04, 0.213, sd * 0.36, 0.012, 0.35, RB);
+            up(-0.17, 0.207, sd * 0.694, 0.6, 0.06, AL); for (const z of [0.68, 0.708]) up(-0.17, 0.209, sd * z, 0.56, 0.008, DK);
+            // the seat: its runners, the cushion's front edge, the back's piping, the shoulder belts with their adjusters, the recliner's knob
+            for (const z of [-0.13, 0.13]) rod([-0.62, 0.222, zc + z], [-0.08, 0.222, zc + z], 0.014, AL);
+            rod([-0.139, 0.35, zc - 0.175], [-0.139, 0.35, zc + 0.175], 0.007, PI);
+            const E = [[0.12, 0.2], [0.62, 0.213], [0.985, 0.142]];
+            for (const e of [-1, 1]) { for (let i = 0; i < 2; i++) rod(s(E[i][0], e * E[i][1], 0.046), s(E[i + 1][0], e * E[i + 1][1], 0.046), 0.007, PI);
+              face([s(0.12, e * 0.1 - 0.022, 0.053), s(0.12, e * 0.1 + 0.022, 0.053), s(1.01, e * 0.075 + 0.022, 0.053), s(1.01, e * 0.075 - 0.022, 0.053)], BL, [1, 0, 0], IN);
+              face([s(0.6, e * 0.088 - 0.029, 0.057), s(0.6, e * 0.088 + 0.029, 0.057), s(0.68, e * 0.086 + 0.029, 0.057), s(0.68, e * 0.086 - 0.029, 0.057)], CH, [1, 0, 0], IN); }
+            rod(s(0.985, -0.142, 0.046), s(0.985, 0.142, 0.046), 0.007, PI);
+            K.cyl([-0.5, 0.31, zc + sd * 0.225], [-0.5, 0.31, zc + sd * 0.25], 0.026, DK, { n: 6, capA: null, capB: CH, ...IN });
+            // the tunnel's carpeted side under a stitched leather edge
+            K.rect(-0.29, 0.265, sd * 0.088, 0.83, 0.13, CP, { dir: sd < 0 ? '-z' : 'z', ...IN }); rod([-0.7, 0.34, sd * 0.084], [0.12, 0.34, sd * 0.084], 0.006, PI);
+            // the firewall ahead of the feet and the bulkhead behind the seat: padded panels, their seams
+            aft(0.116, 0.4, sd * 0.36, 0.5, 0.36, [0.17, 0.17, 0.18]); for (const z of [0.235, 0.36, 0.485]) aft(0.114, 0.4, sd * z, 0.008, 0.36, RB);
+            K.rect(-0.7, 0.52, sd * 0.335, 0.6, 0.58, CP, { dir: 'x', ...IN }); for (const y of [0.4, 0.55, 0.7]) K.rect(-0.698, y, sd * 0.335, 0.6, 0.008, PI, { dir: 'x', ...IN });
+            // the door's card: the piping round it, the pleats over the pocket, the pocket's edge, the latch handle on its plate, the strap
+            const host = sd < 0 ? 'doorL' : 'doorR', DO = { dir: sd < 0 ? 'z' : '-z', host, inner: true }, z = sd * 0.645, z2 = sd * 0.642;
+            for (const y of [0.275, 0.625]) K.rect(-0.16, y, z, 0.74, 0.009, PI, DO); for (const x of [-0.5255, 0.2055]) K.rect(x, 0.45, z, 0.009, 0.35, PI, DO);
+            for (let i = 0; i < 6; i++) K.rect(-0.45 + i * 0.1, 0.485, z, 0.008, 0.13, LE2, DO);
+            K.bar([-0.41, 0.406, z2], [0.01, 0.406, z2], 0.007, PI, { n: 3, host, inner: true });
+            K.rect(0.12, 0.56, z2, 0.075, 0.045, CH, DO); K.bar([0.14, 0.56, sd * 0.632], [0.05, 0.545, sd * 0.624], 0.008, AL, { n: 3, host, inner: true });
+            K.rect(0.15, 0.4, z2, 0.07, 0.022, LE2, DO); }
+          // the passenger's lap belt: its ends down to the floor beside the cushion; the footrest's ribbed plate; the ashtray's lid on the tunnel
+          for (const z of [0.093, 0.551]) face([[-0.47, 0.21, z], [-0.42, 0.21, z], [-0.42, 0.396, z], [-0.47, 0.396, z]], BL, [0, 0, z > 0.3 ? 1 : -1], IN);
+          face([[0.03, 0.215, 0.2], [0.03, 0.215, 0.52], [0.108, 0.33, 0.52], [0.108, 0.33, 0.2]], AL, [-1, 0.7, 0], IN);
+          for (const t of [0.25, 0.5, 0.75]) face([[0.024 + 0.078 * t, 0.217 + 0.115 * t, 0.22], [0.024 + 0.078 * t, 0.217 + 0.115 * t, 0.5], [0.031 + 0.078 * t, 0.228 + 0.115 * t, 0.5], [0.031 + 0.078 * t, 0.228 + 0.115 * t, 0.22]], DK, [-1, 0.7, 0], IN);
+          up(0.05, 0.343, 0, 0.09, 0.1, CH); up(0.05, 0.345, 0, 0.07, 0.08, DK); up(0.03, 0.347, 0, 0.012, 0.04, CH);
+          // the dashboard: its padded edges, the ticks of the small dials, the plate behind the toggles, the warning lamps, the key, the
+          // glovebox's frame; under it the column down to the firewall and the pedals' arms
+          rod([-0.02, 0.604, -0.62], [-0.02, 0.604, 0.62], 0.013, LE2, 4); rod([-0.018, 0.818, -0.62], [-0.018, 0.818, 0.62], 0.012, LE2, 4);
+          for (const z of [-0.06, 0.02, 0.1, 0.18]) for (const t of [-0.5, 0.52, 1.57, 2.62, 3.64]) { const c = Math.cos(t), q = Math.sin(t);
+            face([[-0.0275, 0.755 + q * 0.025, z - c * 0.025], [-0.0275, 0.755 + q * 0.016 + c * 0.003, z - c * 0.016 + q * 0.003], [-0.0275, 0.755 + q * 0.016 - c * 0.003, z - c * 0.016 - q * 0.003]], WH, [-1, 0, 0], IN); }
+          aft(-0.0215, 0.664, 0.06, 0.25, 0.052, AL); aft(-0.023, 0.664, 0.06, 0.24, 0.042, DK); for (const z of [-0.02, 0.06, 0.14]) aft(-0.0245, 0.648, z, 0.022, 0.005, WH);
+          [[-0.34, [0.9, 0.16, 0.1]], [-0.32, [0.2, 0.75, 0.3]], [-0.3, [0.95, 0.6, 0.12]]].forEach(([z, col]) => aft(-0.023, 0.79, z, 0.013, 0.013, col));
+          K.discX(-0.023, 0.664, -0.1, 0.017, 6, CH, -1, IN); aft(-0.034, 0.664, -0.1, 0.008, 0.024, AL);
+          for (const y of [0.634, 0.786]) aft(-0.0235, y, 0.44, 0.288, 0.006, CH); for (const z of [0.299, 0.581]) aft(-0.0235, 0.71, z, 0.006, 0.146, CH);
+          rod([0.0, 0.7, -0.32], [0.116, 0.52, -0.32], 0.02, DK, 5);
+          for (const [z, y] of [[-0.45, 0.33], [-0.34, 0.33], [-0.22, 0.34]]) rod([0.064, y, z], [0.1, 0.56, z], 0.007, AL);
+          // Visoki: the pads' rubber ribs, the gaiter plate's screws, the lever's pattern on its knob, the card's screws, the seats' runner stops
+          if (hi) { for (const [z, y] of [[-0.45, 0.31], [-0.34, 0.31]]) for (const d of [-0.016, 0.016]) aft(0.058, y + d, z, 0.056, 0.01, DK);
+            for (const x of [-0.172, -0.078]) for (const z of [-0.042, 0.042]) up(x, 0.344, z, 0.01, 0.01, DK);
+            for (const z of [-0.01, 0, 0.01]) up(-0.177, 0.5935, z, 0.024, 0.003, DK); up(-0.177, 0.594, 0, 0.003, 0.022, DK);
+            for (const sd of [-1, 1]) for (const x of [-0.49, 0.17]) for (const y of [0.3, 0.6]) K.rect(x, y, sd * 0.643, 0.014, 0.014, CH, { dir: sd < 0 ? 'z' : '-z', host: sd < 0 ? 'doorL' : 'doorR', inner: true }); } }
         for (const id of ['akumulator', 'filter_zraka', 'turbo', 'cip', 'vzmeti', 'amortizerji', 'stabilizatorji', 'dim_gum']) K.deli(id, () => {});   // (the garage's hidden parts: mounts)
       },
     },
