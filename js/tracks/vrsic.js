@@ -23,12 +23,18 @@ var TRACK_DEFS = TRACK_DEFS || [];
     say: 'the Vrshich pass', rainP: 0.45,
     cloudTh: 0.16, roadWear: 1,
     zivali: { a: ['chamois', 'ibex', 'roe', 'sheep', 'bear'], t: ['beehive', 'hayrack', 'huntStand', 'feedRack', 'logPile', 'cabin'], open: true },
-    id: 'vrsic', test: true, name: 'Vršič, Slovenija', theme: 'vrsic', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 8.45, barW: 6.5,   // (the asphalt 16.9 m wide, the barriers where a 13 m road has them)
+    id: 'vrsic', test: true, name: 'Vršič, Slovenija', theme: 'vrsic', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 4.5,   // (the asphalt 50 % wider than the real road, the user's decision of 14. 12. 2026: »vrsic naredi povsod 50% sirso kot v resnici«)
+    // the asphalt's half width (metres after the start line): 9.0 m up to the hairpins under the pass (the real road ~6 m, two marked lanes, OpenStreetMap
+    // lanes=2), 7.5 m from the cobbled hairpin at 6994 m to the pass (the real road 5 m, no centre line: OpenStreetMap lane_markings=no, the state's notice
+    // of the road's renovation); the hairpins as wide as the road around them, the change over 24 m of straight between two hairpins
+    // (nearHw: between a hairpin's two legs the barrier as near the asphalt as beside the old 16.9 m road, not out where it stood)
+    nearHw: 8.45, widths: [[-130, 4.5], [6955, 4.5], [6979, 3.75], [12600, 3.75]],
     desc: 'Cesta čez prelaz Vršič od Kranjske Gore do vrha na 1611 m: mimo jezera Jasna, skozi bukov in smrekov gozd in po 24 tlakovanih serpentinah, mimo Ruske kapelice pod prelaz. Dirka s tekmeci, vzpon proti uri, dvoboj v prometu ali beg pred policijo.',
     en: { name: 'Vršič, Slovenia', desc: 'The road over the Vršič pass from Kranjska Gora to the top at 1611 m: past Lake Jasna, through beech and spruce woods and up 24 cobbled hairpins, past the Russian Chapel to the pass. A race against rivals, a climb against the clock, a duel in the traffic or an escape from the police.' },   // (the English page: Jezik · Language)
     realKm: 12.35, alt: [800,1611],
     start: [0, 0], finish: [-3526.1,5791.4], cps: [[-620.3,2851.7],[-1624.1,4963.2],[-2366.5,5336.6],[-3097.7,5254.0]],
-    runoff: 0.55, inner: 3.0, side: 3.4, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 20,
+    // the barriers, rock and walls as near the asphalt's edge as before the road was narrowed (1.5 m on the straights, 1.1 m inside a bend, 3-7 m outside one)
+    runoff: 0.33, inner: 1.1, side: 1.5, walkBar: 1.0, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 20,
     elev: VRSIC_H.map((h, i) => [i / (VRSIC_H.length - 1), h / 10]),
     // medal times of the time trial (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: Circuit Superstars physics)
     medals: { cs: [394, 414, 445], wet: { cs: [433, 455, 489] } },

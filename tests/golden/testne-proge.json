@@ -463,7 +463,9 @@
   "docs/proge/townsville.md": "64fcad70c6dd82ba",
   "docs/proge/troisrivieres.md": "4e6c3019fcd6ea00",
   "docs/proge/uncompahgre.md": "17834aed39b874c4",
-  "docs/proge/vrsic.md": "4be7a13fb9b2bc7b",
+  "docs/proge/vrsic-sirina-po.webp": "3fd8ae2b7c207a1c",
+  "docs/proge/vrsic-sirina.webp": "888d0684bcd66667",
+  "docs/proge/vrsic.md": "545d3f0e784c3780",
   "docs/proge/zurich.md": "347c25ddfad89b8f",
   "js/data/zurich.js": "19e2b49466cd5bd0",
   "js/tracks/baldy.js": "44ba2ee7cd00870c",
@@ -502,7 +504,7 @@
   "js/tracks/townsville.js": "848ac1595c8328e9",
   "js/tracks/troisrivieres.js": "8b4d045f3fb87492",
   "js/tracks/uncompahgre.js": "7c420bf7f946b634",
-  "js/tracks/vrsic.js": "0f6c56cd951a3c80",
+  "js/tracks/vrsic.js": "406994d8296c4665",
   "js/tracks/zurich.js": "9ee74ad804797817",
   "js/world-baldy.js": "0faf0d854cb74d0e",
   "js/world-bangsaen.js": "d3047fce8f1fd676",
@@ -659,7 +661,7 @@
   "tests/townsville.test.js": "46346645a47694a8",
   "tests/troisrivieres.test.js": "d2f4916e3dc5614b",
   "tests/uncompahgre.test.js": "a1e989ab82919ac6",
-  "tests/vrsic.test.js": "9ed891c9c406a133",
+  "tests/vrsic.test.js": "b29a548994fc47e4",
   "tests/zurich.test.js": "01acecb2ebda6cca",
   "tools/espinazo/build.py": "a76435dba0a68716",
   "tools/espinazo/chm.png": "312bfb3bfd6b2881",
@@ -971,6 +973,11 @@
    "datum": "2026-12-05",
    "proga": "hotham",
    "razlog": "uporabnik 5. 12. 2026 ob 1.47 na strani Odločitve računa partyslo (»Odločitve 5. 12.«, https://claude.ai/artifact/7xgmT7k8e3nkpDh9xrtXHK, dokument odgovori/trki-m1-1391-ok): »Ok: M1 v pregled in na main; dovolim seme Hotham 11 → 29« (vprašanje »Trki M1: ok za jedro trkov Realistično?«, PR #1391); spremenjeno je samo seme pregona v tests/hotham.test.js, proga in igra ostaneta nespremenjeni"
+  },
+  {
+   "datum": "2026-12-14",
+   "proga": "vrsic",
+   "razlog": "vrsic ok, popravi da bo cesta siroka toliko kot v resnici; vrsic naredi povsod 50% sirso kot v resnici — 14. 12. 2026"
   }
  ]
 }

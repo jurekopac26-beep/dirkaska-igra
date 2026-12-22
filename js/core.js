@@ -423,7 +423,7 @@ const Core = (function () {
        stubAt: per road sample the (first) side road near it, -1 none; gap: per side ([0] left, [1] right) the samples whose barrier
        stands in a side road's mouth (no barrier drawn there) ---- */
     _buildStubs(list) {
-      const N = this.N, ds = this.ds, w = this.w, px = this.px, pz = this.pz, D = SR.ds;
+      const N = this.N, ds = this.ds, px = this.px, pz = this.pz, D = SR.ds;
       const stubs = this.stubs = [], near = this.stubNear = new Int16Array(N * SNS).fill(-1), at = this.stubAt = new Int16Array(N).fill(-1), gap = this.gap = [new Uint8Array(N), new Uint8Array(N)];
       const HC = 32, hash = new Map(), hk = (a, b) => a * 65536 + b;   // the road's samples in a 32 m grid (the nearest one to a point, by rings)
       for (let i = 0; i < N; i++) { const k = hk(Math.floor(px[i] / HC), Math.floor(pz[i] / HC)); let L = hash.get(k); if (!L) hash.set(k, L = []); L.push(i); }
@@ -457,7 +457,7 @@ const Core = (function () {
         { const jA = Math.min(n - 1, Math.max(1, Math.round(S.te / D))), q = local(x[jA], z[jA], i0, _m), fx = q.tx, fz = q.tz;
           for (let c = 0; c < 2; c++) { const u = (c ? 1 : -1) * hw; let tv = 0;
             for (let t = 0; t < 120; t += 0.5) { const f = t / D, j = Math.min(n - 2, Math.floor(f)), a = f - j, X = lerp(x[j], x[j + 1], a) - lerp(tz[j], tz[j + 1], a) * u, Z = lerp(z[j], z[j + 1], a) + lerp(tx[j], tx[j + 1], a) * u;
-              if (Math.abs(local(X, Z, i0, _m).d) >= w) { tv = t; break; } }
+              const qv = local(X, Z, i0, _m); if (Math.abs(qv.d) >= this.wAt(qv.a)) { tv = t; break; } }
             const jv = Math.min(n - 1, Math.round(tv / D)), rx = -tz[jv] * (c ? 1 : -1), rz = tx[jv] * (c ? 1 : -1), sg = fx * rx + fz * rz >= 0 ? 1 : -1;   // (the road's edge going away from it on this corner's side)
             const th = Math.acos(clamp(tx[jv] * fx * sg + tz[jv] * fz * sg, -1, 1));
             S.tv[c] = tv; S.th[c] = th; S.lt[c] = Math.min(SR.lt, S.cr / Math.tan(Math.max(0.05, th) / 2)); } }
@@ -1166,7 +1166,7 @@ const Core = (function () {
     }
 
     _buildEdges() {
-      // (def.barW: the barriers laid out as for a road this wide when the asphalt is wider than that: Vršič's 30 % wider road between the same barriers;
+      // (def.barW: the barriers laid out as for a road this wide when the asphalt is wider than that: no track now;
       // wa: the half width per sample of a road of several widths)
       const N = this.N, w = this.def.barW || this.w, k = this.k, ds = this.ds, wa = this.wa;
       const bl = new Float32Array(N), br = new Float32Array(N);
@@ -1204,6 +1204,8 @@ const Core = (function () {
       // a crossing on two levels: around it the two legs do not limit each other's barriers (one passes over the other)
       const X = this.cross || [], cdist = (i, f) => { const d = Math.abs(i - f); return Math.min(d, N - d) * ds; };
       const crossPair = (i, j) => { for (const c of X) if ((cdist(i, c.lo) < 90 && cdist(j, c.up) < 90) || (cdist(i, c.up) < 90 && cdist(j, c.lo) < 90)) return true; return false; };
+      // def.nearHw (Vršič, its road narrowed to its real width +50 %): between two legs the barrier as near the asphalt as beside the old road this half wide
+      const NW = this.def.nearHw ? (i) => Math.max(0, this.def.nearHw - (wa ? wa[i] : w)) : () => 0;
       const limitNear = () => {
         for (let i = 0; i < N; i++) {
           const cx = Math.floor(px[i] / CELL), cz = Math.floor(pz[i] / CELL);
@@ -1218,7 +1220,7 @@ const Core = (function () {
             if (d > 80) continue;
             if (X.length && crossPair(i, j)) continue;
             const side = dx * nx[i] + dz * nz[i];
-            const lim = near ? d * d / (2 * Math.max(1e-3, Math.abs(side))) - 1 + 60 * (1 - sstep(LEG0, LEG1, di * ds / d)) : d * 0.5 - 1;
+            const lim = (near ? d * d / (2 * Math.max(1e-3, Math.abs(side))) - 1 + 60 * (1 - sstep(LEG0, LEG1, di * ds / d)) : d * 0.5 - 1) - NW(i);
             if (side > 0) BR[i] = Math.min(BR[i], lim); else BL[i] = Math.min(BL[i], lim);
           }
           }
@@ -7343,7 +7345,7 @@ const Core = (function () {
     c.inHand = 0; if (c.police) c.noReverse = true;
     if (dir < 0 && t < S.tb) { st.ph = 0; return true; }   // (back at the road: aiControl's)
     if (dir > 0 && t > S.L - 10 && c.speed < 0.5) { c.inThr = 0; c.inBrk = 1; c.inSteer = 0; return true; }
-    const tA = dir > 0 && t < S.tb ? Math.min(S.tb + 5, Math.max(t, 0) + 6 + v * 0.6) : t + dir * (4 + v * 0.45);   // (still on the road, turning in: along it into the mouth, not across the barrier beside a long one)
+    const tA = dir > 0 && t < S.tb ? Math.min(S.tb + 5, Math.max(t, 0) + 3 + v * 0.3) : t + dir * (4 + v * 0.45);   // (still on the road, turning in: along it into the mouth, not across the barrier beside a long one)
     const P = T.stubPt(k, clamp(tA, 0, S.L - 2), _sdP), o = off || 0, ax = P.x - P.tz * o, az = P.z + P.tx * o, dx = ax - c.x, dz = az - c.z, dl = Math.hypot(dx, dz) || 1, ca = (dx * hx + dz * hz) / dl;
     // (pushing on (last step's throttle) without getting anywhere for 1.5 s, its nose against the side: back out turning towards the aim, then on)
     if (!st.ph && c.inThr >= 0.5 && v < 0.4) { st.stk = (st.stk || 0) + 1 / 120; if (st.stk > 1.5) { st.stk = 0; st.ph = 2; st.pt = 0; st.side = (-hz * dx + hx * dz) > 0 ? 1 : -1; } } else st.stk = 0;
