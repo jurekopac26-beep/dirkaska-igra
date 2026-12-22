@@ -9,7 +9,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 |---|---|---|---|---|
 | MODRAS: podrobna notranjost (raven Kolibrija; samo blok notranjosti v `js/cars/modras.js`) | partyslo | `notranjost/modras` | #1923 | Ready 22. 12.; povezani testi, flota in trki zeleni |
 | MODRAS: motorni prostor na ravni KOLIBRIJA (V10 v notranjem bloku, odločitev uporabnika 22. 12.) | partyslo | `masina/modras` | #2040 | osnutek 22. 12., po #1923: lupina enaka (1164), notranji blok 1482 → 2142, Visoki 2634; pregled delov 15/15 |
-| MODRAS: podvozje za pogled od spodaj v garaži (odločitev uporabnika 22. 12.) | partyslo | `podvozje/modras` | #2043 | osnutek 22. 12., po #2040: del `dno`, lupina 1164 → 1516, Visoki 1986, notranji blok enak; pregled delov 15/15, trki zeleni |
+| MODRAS: podvozje za pogled od spodaj v garaži (odločitev uporabnika 22. 12.) | partyslo | `podvozje/modras` | #2043 | osnutek 22. 12., po #2040: dno v notranjem bloku (odločitev 14.20), lupina spet 1164; notranji blok 2150 / Visoki 2650, točno na meji |
 | Popravek rdečega `main`: kit.test.js (medved), odsevnika iz `avti-realizem.js` (#1618) v četrtinah | biketraveler | `popravek-main-kit-medved` | #1795 | Ready 21. 12.: odsevnika na `bumperR`, kit in povezani zeleni |
 | Popravek `main`: zvok v dirki (telefon Android: brez zvoka na vseh progah, v garaži zvok dela; Koordinacija 20. 12.) | biketraveler | `popravek/zvok-main` | #1793 | osnutek 20. 12.: samozagon konteksta med dirko + utrditev odklepa; povezani 12/12, sound, zvok-dirka, menu-zvok zeleni |
 | Ngorongoro: optimizacija ngFar, prelet proge | biketraveler | `dodelava/ngorongoro` | #1245 | v delu 15. 12. (biketraveler): spoj svežega `main`, rdeči testi, nato Ready |
