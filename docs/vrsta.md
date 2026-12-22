@@ -7,7 +7,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
-| osa: podvozje za pogled od spodaj v garaži (odločitev 22. 12.: vsak avto svoja seja); po #1964 | biketraveler | `podvozje/osa` | #1988 | osnutek 22. 12.: dno v notranjem bloku (odločitev 14.20), zunanja lupina 1078 kot prej; notranji blok 2304 / 2414 nad mejo 1400 / 1750, obrez kabine in motorja čaka odločitev (tabla 14.45) |
+| osa: podvozje za pogled od spodaj v garaži (odločitev 22. 12.: vsak avto svoja seja); po #1964 | biketraveler | `podvozje/osa` | #1988 | osnutek 22. 12.: dno v notranjem bloku (odločitev 14.20), zunanja lupina 1078 kot prej; kabina + motor + dno obrezani na 1378 / 1712 (meji 1400 / 1750, odločitev 16.35) |
 | osa: motorni prostor na ravni KOLIBRIJA (odločitev 22. 12.: vsak avto svoj motor, vsak avto svoja seja); po #1911 | biketraveler | `masina/osa` | #1964 | osnutek 22. 12.: prečni turbo štirivaljnik z deli v notranjem bloku (1210 → 2068, meja 2100), zunanjost enaka; `deli-pregled osa` 14/14 |
 | Notranjost OSE R (`osa`) na ravni KOLIBRIJA: sedeži, volan, armatura s števci, pedala, prestavna ročica, obloge, tla; samo notranji blok v `js/cars/osa.js`. Nato poškodbe v garaži (po #1868) | biketraveler | `notranjost/osa` | #1911 | 22. 12.: notranjost narejena, PR Ready; poškodbe v garaži čakajo na #1868 |
 | CI hitreje: poteki samo za Ready PR, »Meja telefona« po oznaki, Hitri krog s toliko deli, kot jih rabi (uporabnik 22. 12.) | jure.kopac26 | `popravek/ci-hitreje` | #1918 | Ready 22. 12.: samo `.github/workflows/`, povezani testi in actionlint zeleni |
