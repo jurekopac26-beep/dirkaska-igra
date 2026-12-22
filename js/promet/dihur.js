@@ -135,7 +135,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
         // (behind the grille and the lamps, once they and their skin are off: the radiator's slats and two dark sockets, 3.5 and 4 cm behind the skin; behind the skin until then; in this build's free share of the triangle budget; the lining's colour: a darker one is glass to the shader)
         { const HOLE = { part: 'body', inner: false, sub: 'hole' }, x = (y) => 1.685 - (y - 0.535) * 0.1;
           const q = (a, b, w, d) => [[x(a) + d, a, -w], [x(a) + d, a, w], [x(b) + d, b, w], [x(b) + d, b, -w]];
-          for (let i = 0; i < 9; i++) face(q(0.485 + i * 0.032, 0.485 + (i + 1) * 0.032, 0.34, -0.035), i % 2 ? [0.5, 0.52, 0.55] : [0.16, 0.15, 0.14], [1, 0, 0], HOLE);
+          face(q(0.485, 0.773, 0.34, -0.035), [0.16, 0.15, 0.14], [1, 0, 0], HOLE);
           for (const sd of [-1, 1]) face([[0.485, 0.33], [0.485, 0.675], [0.773, 0.68], [0.773, 0.33]].map(([y, z]) => [x(y) - 0.04, y, sd * z]), [0.16, 0.15, 0.14], [1, 0, 0], HOLE); }
         K.deli('zarometi', () => { for (const sd of [-1, 1]) { const hz = sd < 0 ? 'headL' : 'headR';
           K.headLamp(1.678, 0.715, sd * 0.49, 0.05, { shape: 'rect', w: 0.3, h: 0.075, ring: D, host: hz });
@@ -295,7 +295,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
         // ---- the front's structure behind the bumper (seen once the bumper hangs or is off, as in a real car with its bumper torn away):
         { const o = { inner: true, part: 'body' }, ST = [0.15, 0.15, 0.16], od = (d) => Object.assign({ dir: d }, o);
           K.rect(1.56, 0.37, 0, 1.3, 0.3, K.shade(P, 0.62), od('x'));   // (the support panel, the posts and the aprons in the body's paint, darker: steel)
-          K.box(1.6, 0.27, 0, 0.05, 0.41, 0.86, 0, [0.42, 0.44, 0.47], null, true, o);   // (the radiator's core, aluminium; dark fins across it)
+          K.box(1.6, 0.27, 0, 0.05, 0.41, 0.86, 0, [0.16, 0.165, 0.175], null, true, o);   // (the radiator's core, dark: a light one shows through the dark plate once dented; fins across it)
           for (const y of [0.34, 0.42, 0.5, 0.58]) K.rect(1.6265, y, 0, 0.82, 0.016, [0.12, 0.12, 0.13], od('x'));
           for (const sd of [-1, 1]) {
             K.rect(1.586, 0.375, sd * 0.645, 0.07, 0.33, K.shade(P, 0.8), od('x'));

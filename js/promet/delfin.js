@@ -127,7 +127,6 @@ var PROMET_DEFS = PROMET_DEFS || [];
         { const HOLE = { part: 'body', inner: false, sub: 'hole' }, x = (y) => 1.863 - (y - 0.54) * 0.0862;
           const q = (a, b, w, d) => [[x(a) + d, a, -w], [x(a) + d, a, w], [x(b) + d, b, w], [x(b) + d, b, -w]];
           face(q(0.49, 0.8176, 0.29, -0.04), [0.16, 0.15, 0.14], [1, 0, 0], HOLE);
-          for (let i = 0; i < 3; i++) face(q(0.5368 + i * 0.0936, 0.5836 + i * 0.0936, 0.29, -0.035), [0.5, 0.52, 0.55], [1, 0, 0], HOLE);
           for (const sd of [-1, 1]) face([[0.49, 0.28], [0.49, 0.677], [0.818, 0.685], [0.818, 0.28]].map(([y, z]) => [x(y) - 0.04, y, sd * z]), [0.16, 0.15, 0.14], [1, 0, 0], HOLE); }
         K.deli('zarometi', () => { for (const sd of [-1, 1]) { const hz = sd < 0 ? 'headL' : 'headR';
           K.headLamp(1.855, 0.73, sd * 0.49, 0.06, { shape: 'rect', w: 0.36, h: 0.11, ring: D, host: hz });
@@ -264,7 +263,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
           K.box(0.97, 0.6, -0.2, 0.06, 0.1, 0.06, 0, [0.9, 0.82, 0.4], [0.12, 0.12, 0.13], true, o); }
         { const o = { inner: true, part: 'body' }, ST = [0.15, 0.15, 0.16], od = (d) => Object.assign({ dir: d }, o);
           K.rect(1.73, 0.4, 0, 1.3, 0.3, K.shade(P, 0.62), od('x'));
-          K.box(1.77, 0.3, 0, 0.05, 0.41, 0.86, 0, [0.42, 0.44, 0.47], null, true, o);
+          K.box(1.77, 0.3, 0, 0.05, 0.41, 0.86, 0, [0.16, 0.165, 0.175], null, true, o);
           for (const y of [0.34, 0.42, 0.5, 0.58]) K.rect(1.7965, y + 0.03, 0, 0.82, 0.016, [0.12, 0.12, 0.13], od('x'));
           for (const sd of [-1, 1]) {
             K.rect(1.756, 0.405, sd * 0.645, 0.07, 0.33, K.shade(P, 0.8), od('x'));

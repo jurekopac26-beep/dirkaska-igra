@@ -136,7 +136,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
         // (behind the grille and the lamps, once they and their skin are off: the radiator's slats and two dark sockets, 3.5 and 4 cm behind the skin; drawn only once a part hangs loose or is off)
         { const HOLE = { part: 'body', inner: true, sub: 'hole' }, x = (y) => 2.52 - (y - 0.72) * 0.0571;
           const q = (a, b, w, d) => [[x(a) + d, a, -w], [x(a) + d, a, w], [x(b) + d, b, w], [x(b) + d, b, -w]];
-          for (let i = 0; i < 9; i++) face(q(0.67 + i * 0.0431, 0.67 + (i + 1) * 0.0431, 0.45, -0.035), i % 2 ? [0.5, 0.52, 0.55] : [0.07, 0.07, 0.08], [1, 0, 0], HOLE);
+          for (let i = 0; i < 9; i++) face(q(0.67 + i * 0.0431, 0.67 + (i + 1) * 0.0431, 0.45, -0.035), i % 2 ? [0.3, 0.31, 0.34] : [0.07, 0.07, 0.08], [1, 0, 0], HOLE);
           for (const sd of [-1, 1]) face([[0.67, 0.44], [0.67, 0.87], [1.058, 0.87], [1.058, 0.44]].map(([y, z]) => [x(y) - 0.04, y, sd * z]), [0.05, 0.05, 0.055], [1, 0, 0], HOLE); }
         K.deli('zarometi', () => { for (const sd of [-1, 1]) { const hz = sd < 0 ? 'headL' : 'headR', z = sd * 0.64;
           K.headLamp(2.508, 0.93, z, 0.06, { pts: [[-0.16, -0.065], [0.17, -0.065], [0.17, 0.06], [-0.14, 0.07]], d: 0.05, ring: B, ringW: 0.012, host: hz });
@@ -264,7 +264,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
         //      step bumper ----
         { const o = { inner: true, part: 'body' }, ST = [0.15, 0.15, 0.16], od = (d) => Object.assign({ dir: d }, o);
           K.rect(2.44, 0.8, 0, 1.6, 0.6, K.shade(P, 0.62), od('x'));
-          K.box(2.46, 0.6, 0, 0.04, 0.44, 1.1, 0, [0.42, 0.44, 0.47], null, true, o);
+          K.box(2.46, 0.6, 0, 0.04, 0.44, 1.1, 0, [0.16, 0.165, 0.175], null, true, o);
           for (const y of [0.7, 0.8, 0.9]) K.rect(2.4815, y, 0, 1.06, 0.016, [0.12, 0.12, 0.13], od('x'));
           K.box(2.5, 0.5, 0, 0.06, 0.12, 1.6, 0, ST, null, true, o);
           K.rect(-2.8, 0.52, 0, 1.7, 0.16, K.shade(P, 0.62), od('-x')); }

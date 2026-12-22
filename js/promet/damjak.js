@@ -127,7 +127,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
         // (behind the grille and the lamps, once they and their skin are off: the radiator's slats and two dark sockets, 3.5 and 4 cm behind the skin; behind the skin until then; in this build's free share of the triangle budget; the lining's colour: a darker one is glass to the shader)
         { const HOLE = { part: 'body', inner: false, sub: 'hole' }, x = (y) => 2.165 - (y - 0.595) * 0.1731;
           const q = (a, b, w, d) => [[x(a) + d, a, -w], [x(a) + d, a, w], [x(b) + d, b, w], [x(b) + d, b, -w]];
-          for (let i = 0; i < 9; i++) face(q(0.545 + i * 0.0331, 0.545 + (i + 1) * 0.0331, 0.38, -0.035), i % 2 ? [0.5, 0.52, 0.55] : [0.16, 0.15, 0.14], [1, 0, 0], HOLE);
+          face(q(0.545, 0.8429, 0.38, -0.035), [0.16, 0.15, 0.14], [1, 0, 0], HOLE);
           for (const sd of [-1, 1]) face([[0.545, 0.37], [0.545, 0.78], [0.843, 0.785], [0.843, 0.37]].map(([y, z]) => [x(y) - 0.04, y, sd * z]), [0.16, 0.15, 0.14], [1, 0, 0], HOLE); }
         K.deli('zarometi', () => { for (const sd of [-1, 1]) { const hz = sd < 0 ? 'headL' : 'headR', z = sd * 0.58, y = 0.765;
           K.headLamp(fx(y), y, z, 0.06, { shape: 'rect', w: 0.31, h: 0.11, ring: B, host: hz });
@@ -278,7 +278,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
         //      posts and the inner aprons, the crash bars front and rear, the rear panel ----
         { const o = { inner: true, part: 'body' }, ST = [0.15, 0.15, 0.16], od = (d) => Object.assign({ dir: d }, o);
           K.rect(2.04, 0.45, 0, 1.5, 0.3, K.shade(P, 0.62), od('x'));
-          K.box(2.08, 0.35, 0, 0.05, 0.42, 0.96, 0, [0.42, 0.44, 0.47], null, true, o);
+          K.box(2.08, 0.35, 0, 0.05, 0.42, 0.96, 0, [0.16, 0.165, 0.175], null, true, o);
           for (const y of [0.42, 0.5, 0.58, 0.66]) K.rect(2.1065, y, 0, 0.92, 0.016, [0.12, 0.12, 0.13], od('x'));
           for (const sd of [-1, 1]) {
             K.rect(2.07, 0.46, sd * 0.74, 0.07, 0.34, K.shade(P, 0.8), od('x'));

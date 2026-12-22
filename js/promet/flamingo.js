@@ -123,7 +123,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
         // (behind the grille and the lamps, once they and their skin are off: the radiator's slats and two dark sockets, 3.5 and 4 cm behind the skin; drawn only once a part hangs loose or is off)
         { const HOLE = { part: 'body', inner: true, sub: 'hole' }, x = (y) => 2.325 - (y - 0.76) * 0.013;
           const q = (a, b, w, d) => [[x(a) + d, a, -w], [x(a) + d, a, w], [x(b) + d, b, w], [x(b) + d, b, -w]];
-          for (let i = 0; i < 9; i++) face(q(0.71 + i * 0.0898, 0.71 + (i + 1) * 0.0898, 0.56, -0.035), i % 2 ? [0.5, 0.52, 0.55] : [0.07, 0.07, 0.08], [1, 0, 0], HOLE);
+          for (let i = 0; i < 9; i++) face(q(0.71 + i * 0.0898, 0.71 + (i + 1) * 0.0898, 0.56, -0.035), i % 2 ? [0.3, 0.31, 0.34] : [0.07, 0.07, 0.08], [1, 0, 0], HOLE);
           for (const sd of [-1, 1]) face([[0.71, 0.55], [0.71, 0.92], [1.518, 0.925], [1.518, 0.55]].map(([y, z]) => [x(y) - 0.04, y, sd * z]), [0.05, 0.05, 0.055], [1, 0, 0], HOLE); }
         K.deli('zarometi', () => { for (const sd of [-1, 1]) { const hz = sd < 0 ? 'headL' : 'headR';
           K.headLamp(xf(0.92), 0.92, sd * 0.62, 0.06, { shape: 'rect', w: 0.34, h: 0.16, ring: B, host: hz });
@@ -255,7 +255,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
         // ---- behind the face: the radiator, its support; the dash's top under the windscreen (matte) ----
         { const o = { inner: true, part: 'body' };
           K.rect(2.29, 1.1, 0, 1.7, 0.7, [0.15, 0.15, 0.16], Object.assign({ dir: 'x' }, o));
-          K.box(2.2, 0.95, 0, 0.06, 0.5, 1.2, 0, [0.42, 0.44, 0.47], null, true, o); }
+          K.box(2.2, 0.95, 0, 0.06, 0.5, 1.2, 0, [0.16, 0.165, 0.175], null, true, o); }
         { const A = [2.25, 1.57, 0], E = [1.98, 1.6, 0], o = { part: 'body', noCrush: true };
           for (const sd of [1, -1]) { const B2 = [2.25, 1.57, sd * 0.3], C = [2.24, 1.55, sd * 0.9], D2 = [1.98, 1.6, sd * 0.9], f = (p) => K.face(sd > 0 ? p : p.slice().reverse(), K.lining, o);
             f([E, D2, C]); f([E, C, B2]); f([E, B2, A]); } }

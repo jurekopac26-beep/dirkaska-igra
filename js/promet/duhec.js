@@ -122,7 +122,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
         // (behind the grille and the lamps, once they and their skin are off: the radiator's slats and two dark sockets, 3.5 and 4 cm behind the skin; drawn only once a part hangs loose or is off)
         { const HOLE = { part: 'body', inner: true, sub: 'hole' }, x = (y) => 1.66 - (y - 0.64) * 0.3;
           const q = (a, b, w, d) => [[x(a) + d, a, -w], [x(a) + d, a, w], [x(b) + d, b, w], [x(b) + d, b, -w]];
-          for (let i = 0; i < 9; i++) face(q(0.59 + i * 0.0264, 0.59 + (i + 1) * 0.0264, 0.35, -0.035), i % 2 ? [0.5, 0.52, 0.55] : [0.07, 0.07, 0.08], [1, 0, 0], HOLE);
+          for (let i = 0; i < 9; i++) face(q(0.59 + i * 0.0264, 0.59 + (i + 1) * 0.0264, 0.35, -0.035), i % 2 ? [0.3, 0.31, 0.34] : [0.07, 0.07, 0.08], [1, 0, 0], HOLE);
           for (const sd of [-1, 1]) face([[0.59, 0.34], [0.59, 0.73], [0.828, 0.74], [0.828, 0.34]].map(([y, z]) => [x(y) - 0.04, y, sd * z]), [0.05, 0.05, 0.055], [1, 0, 0], HOLE); }
         K.deli('zarometi', () => { for (const sd of [-1, 1]) { const hz = sd < 0 ? 'headL' : 'headR', y = 0.74, x = N(y) + 0.006, z = sd * 0.54;
           const ln = (N(y - 0.05) - N(y + 0.05)) / 0.1;
@@ -255,7 +255,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
         // ---- the front's structure behind the bumper and the tail's (seen once a bumper hangs or is off) ----
         { const o = { inner: true, part: 'body' }, ST = [0.15, 0.15, 0.16], od = (d) => Object.assign({ dir: d }, o);
           K.rect(1.6, 0.42, 0, 1.3, 0.26, K.shade(P, 0.62), od('x'));
-          K.box(1.56, 0.62, 0, 0.05, 0.3, 0.86, 0, [0.42, 0.44, 0.47], null, true, o);
+          K.box(1.56, 0.47, 0, 0.05, 0.3, 0.86, 0, [0.16, 0.165, 0.175], null, true, o);
           for (const y of [0.52, 0.6, 0.68]) K.rect(1.5865, y, 0, 0.82, 0.014, [0.12, 0.12, 0.13], od('x'));
           for (const sd of [-1, 1]) K.rect(1.58, 0.42, sd * 0.68, 0.12, 0.26, K.shade(P, 0.55), od(fz(sd)));
           K.box(1.68, 0.36, 0, 0.05, 0.09, 1.25, 0, ST, null, true, o);

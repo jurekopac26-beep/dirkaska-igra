@@ -134,7 +134,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
         // (behind the grille and the lamps, once they and their skin are off: the radiator's slats and two dark sockets, 3.5 and 4 cm behind the skin; behind the skin until then; in this build's free share of the triangle budget; the lining's colour: a darker one is glass to the shader)
         { const HOLE = { part: 'body', inner: false, sub: 'hole' }, x = (y) => 2.56 - (y - 0.66) * 0.2619;
           const q = (a, b, w, d) => [[x(a) + d, a, -w], [x(a) + d, a, w], [x(b) + d, b, w], [x(b) + d, b, -w]];
-          for (let i = 0; i < 9; i++) face(q(0.61 + i * 0.0509, 0.61 + (i + 1) * 0.0509, 0.48, -0.035), i % 2 ? [0.5, 0.52, 0.55] : [0.16, 0.15, 0.14], [1, 0, 0], HOLE);
+          face(q(0.61, 1.0681, 0.48, -0.035), [0.16, 0.15, 0.14], [1, 0, 0], HOLE);
           for (const sd of [-1, 1]) face([[0.61, 0.47], [0.61, 0.85], [1.068, 0.87], [1.068, 0.47]].map(([y, z]) => [x(y) - 0.04, y, sd * z]), [0.16, 0.15, 0.14], [1, 0, 0], HOLE); }
         K.deli('zarometi', () => { for (const sd of [-1, 1]) { const hz = sd < 0 ? 'headL' : 'headR', y = 0.92, x = N(y) + 0.008, z = sd * 0.64;
           const ln = (N(y - 0.05) - N(y + 0.05)) / 0.1;
@@ -266,7 +266,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
         // ---- the front's structure behind the bumper and the tail's (seen once a bumper hangs or is off) ----
         { const o = { inner: true, part: 'body' }, ST = [0.15, 0.15, 0.16], od = (d) => Object.assign({ dir: d }, o);
           K.rect(2.5, 0.5, 0, 1.5, 0.3, K.shade(P, 0.62), od('x'));
-          K.box(2.46, 0.82, 0, 0.05, 0.4, 1.0, 0, [0.42, 0.44, 0.47], null, true, o);
+          K.box(2.46, 0.62, 0, 0.05, 0.4, 1.0, 0, [0.16, 0.165, 0.175], null, true, o);
           for (const y of [0.7, 0.8, 0.9, 1.0]) K.rect(2.4865, y, 0, 0.96, 0.016, [0.12, 0.12, 0.13], od('x'));
           for (const sd of [-1, 1]) K.rect(2.48, 0.5, sd * 0.82, 0.13, 0.3, K.shade(P, 0.55), od(fz(sd)));
           K.box(2.57, 0.4, 0, 0.05, 0.1, 1.45, 0, ST, null, true, o);

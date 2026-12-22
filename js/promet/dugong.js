@@ -129,7 +129,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
         // (behind the grille and the lamps, once they and their skin are off: the radiator's slats and two dark sockets, 3.5 and 4 cm behind the skin; behind the skin until then; in this build's free share of the triangle budget; the lining's colour: a darker one is glass to the shader)
         { const SOCK = { part: 'body', inner: !K.hi, sub: 'hole' }, HOLE = { part: 'body', inner: false, sub: 'hole' }, x = (y) => 3.115 - (y - 0.62) * 0.0326;
           const q = (a, b, w, d) => [[x(a) + d, a, -w], [x(a) + d, a, w], [x(b) + d, b, w], [x(b) + d, b, -w]];
-          for (let i = 0; i < 9; i++) face(q(0.57 + i * 0.0553, 0.57 + (i + 1) * 0.0553, 0.49, -0.035), i % 2 ? [0.5, 0.52, 0.55] : [0.16, 0.15, 0.14], [1, 0, 0], HOLE);
+          face(q(0.57, 1.0677, 0.49, -0.035), [0.16, 0.15, 0.14], [1, 0, 0], HOLE);
           for (const sd of [-1, 1]) face([[0.57, 0.48], [0.57, 0.93], [1.068, 0.935], [1.068, 0.48]].map(([y, z]) => [x(y) - 0.04, y, sd * z]), [0.16, 0.15, 0.14], [1, 0, 0], SOCK); }
         K.deli('zarometi', () => { for (const sd of [-1, 1]) { const hz = sd < 0 ? 'headL' : 'headR', z0 = sd * HL.z;
           K.headLamp(HL.x, HL.y, z0, 0.08, { shape: 'rect', w: HL.w, h: HL.h, ring: B, host: hz });
@@ -257,7 +257,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
           for (const id of ['turbo', 'cip', 'vzmeti', 'amortizerji', 'stabilizatorji', 'dim_gum']) K.deli(id, () => {});
           K.box(2.8, 0.9, -0.25, 0.07, 0.11, 0.07, 0, [0.9, 0.82, 0.4], [0.12, 0.12, 0.13], true, o); }
         { const o = { inner: true, part: 'body' }, ST = [0.15, 0.15, 0.16], od = (d) => Object.assign({ dir: d }, o);
-          K.box(3.03, 0.42, 0, 0.05, 0.56, 1.12, 0, [0.42, 0.44, 0.47], null, true, o);   // (the radiator's core, aluminium; dark fins across it)
+          K.box(3.03, 0.42, 0, 0.05, 0.56, 1.12, 0, [0.16, 0.165, 0.175], null, true, o);   // (the radiator's core, dark: a light one shows through the dark plate once dented; fins across it)
           for (const y of [0.55, 0.68, 0.81]) K.rect(3.056, y, 0, 1.08, 0.018, [0.12, 0.12, 0.13], od('x'));
           for (const sd of [-1, 1]) K.rect(2.88, 0.66, sd * 0.86, 0.36, 0.5, K.shade(P, 0.55), od(fz(sd)));
           K.box(3.08, 0.36, 0, 0.05, 0.11, 1.6, 0, ST, null, true, o);
