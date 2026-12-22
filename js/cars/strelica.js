@@ -76,7 +76,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         engine: [-0.72, 0.52], engRear: true, crush: { x0: 0, x1: 0, z: 0 },   // (the V8's top under the cover; no roof: a crushed roof bends nothing)
       },
       wheels: { style: 'wire', w: 0.135, wR: 0.175, rimK: 0.62, arch: false },
-      hi: true, budget: { outer: 1480, inner: 1400 }, budgetHi: { outer: 1480, inner: 1750 },   // (the V8's bay in full and the underside, both in the inner block: 1295, Visoki 1747; the open cockpit in the outer one, in sight from above)
+      hi: true, budget: { outer: 1480, inner: 1400 }, budgetHi: { inner: 1750 },   // (the V8's bay in full and the underside, both in the inner block: 1295, Visoki 1747; the open cockpit in the outer one, in sight from above: 1473 on both; Visoki's own outer stays the default, the room for the garage's parts)
       regions: [{ part: 'cover', x: [-2, -0.34], bands: ['window', 'edge', 'crown'] }],   // (for the loft's panels and decals: every primitive is in an explicit part)
       build(K) {
         const P = K.paint, S = K.strp, B = K.black, G = K.GLASS, CH = K.chrome, UND = K.shade(P, 0.55), WH = [0.95, 0.95, 0.93];
