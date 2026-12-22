@@ -2,7 +2,9 @@
 // (glavni API, api.openstreetmap.org/api/0.6/map?bbox=…; nikoli Google) poišče ceste, ki se med startom in ciljem stikajo s progo, in jih
 // zapiše v js/tracks/<id>.js med oznakama »// ---- stranske ceste: začetek« in »// ---- stranske ceste: konec« (pred »points:«).
 // Imena se ne prenesejo (Pravna varnost). Višine: cesta ob odcepu, nato višina najbližje točke proge, naklon do 15 %.
-// Izhodišče koordinat: tools/<id>/<id>.json (lat0, lon0, tools/proga-podatki.py) ali --lat0 --lon0; --fit poravna OSM na progo
+// Izhodišče koordinat: tools/<id>/<id>.json (lat0, lon0, tools/proga-podatki.py) ali --lat0 --lon0. build.py proge ga lahko premakne na
+// štart (Santo Antão: 197 m): premik se prebere iz sredinske črte v json. Če proga ne leži na cestah OSM, orodje ne zapiše ničesar; cesta,
+// ki je v resnici sama proga, se zavrne. --fit poravna OSM na progo
 // (proge s premaknjeno sredinsko črto: Rio do Rastro, Tianmen). Prenosi v tools/predogled/podatki/stranske/ (ni v repozitoriju).
 //   node tools/stranske-ceste.mjs <id> [--lat0 <deg> --lon0 <deg>] [--fit] [--pregled] [--max <n>] [--brez <s,...>]
 // (uporabljeno: mombasa --brez 982; portobelo --brez 1606; seoul --brez 2369; rastro --ll -28.3880,-49.5530 --fit)
@@ -20,12 +22,26 @@ const { loadCore } = require(path.join(REPO, 'tests', 'lib', 'core.js'));
 const C = loadCore(), def0 = C.TRACKS.find(d => d.id === id); if (!def0) throw new Error('ni proge ' + id);
 const def = Object.assign({}, def0, { sideRoads: null }), T = new C.Track(def), N = T.N, ds = T.ds, px = T.px, pz = T.pz;
 let lat0 = +o.lat0, lon0 = +o.lon0;
-if (!o.ll && (!(lat0 === lat0) || o.lat0 == null)) { const j = JSON.parse(fs.readFileSync(path.join(REPO, 'tools', id, id + '.json'), 'utf8')); lat0 = j.lat0; lon0 = j.lon0; }
+const JF = path.join(REPO, 'tools', id, id + '.json'), J = fs.existsSync(JF) ? JSON.parse(fs.readFileSync(JF, 'utf8')) : null, fromJ = !o.ll && (!(lat0 === lat0) || o.lat0 == null);
+if (fromJ) { if (!J) throw new Error('ni ' + JF + ': podaj --lat0 --lon0 ali --ll'); lat0 = J.lat0; lon0 = J.lon0; }
 const A = 6378137, E2 = 0.00669437999014; let MR, NR, CL;
 const setO = () => { const sl = Math.sin(lat0 * Math.PI / 180); MR = A * (1 - E2) / Math.pow(1 - E2 * sl * sl, 1.5); NR = A / Math.sqrt(1 - E2 * sl * sl); CL = Math.cos(lat0 * Math.PI / 180); };
 if (o.ll) [lat0, lon0] = o.ll.split(',').map(Number); setO();
 const toXZ = (lat, lon) => [(lon - lon0) * Math.PI / 180 * NR * CL, -(lat - lat0) * Math.PI / 180 * MR];
 const toLL = (x, z) => [lat0 - z / MR * 180 / Math.PI, lon0 + x / (NR * CL) * 180 / Math.PI];
+
+/* ---- the route's own centre line in the data (J.line, metres from J.lat0, J.lon0): where the game's origin is in it, and which road is the track itself ---- */
+const JL = []; if (J && Array.isArray(J.line)) for (let k = 0; k + 1 < J.line.length; k += 2) JL.push([J.line[k], J.line[k + 1]]);
+function lineD(x, z) { let b = 1e18; for (let k = 0; k + 1 < JL.length; k++) { const [ax, az] = JL[k], ux = JL[k + 1][0] - ax, uz = JL[k + 1][1] - az, t = Math.max(0, Math.min(1, ((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz || 1)));
+  b = Math.min(b, (ax + t * ux - x) ** 2 + (az + t * uz - z) ** 2); } return Math.sqrt(b); }
+const med = (v) => v.sort((p, q) => p - q)[v.length >> 1] ?? 1e9;
+if (fromJ && JL.length > 1) {   // build.py may move the origin (to the start line): the track's first point is the line's first
+  const off = (sx, sz) => { const v = []; for (let i = 0; i < N; i += Math.max(1, Math.round(20 / ds))) v.push(lineD(px[i] + sx, pz[i] + sz)); return med(v); };
+  const sx = JL[0][0] - px[0], sz = JL[0][1] - pz[0], d0 = off(0, 0), d1 = off(sx, sz);
+  if (d1 < d0 && Math.hypot(sx, sz) > 1) { console.log(`izhodišče proge je premaknjeno za ${sx.toFixed(1)}, ${sz.toFixed(1)} m (odmik proge od črte v podatkih: ${d0.toFixed(1)} -> ${d1.toFixed(1)} m)`); [lat0, lon0] = toLL(sx, sz); setO(); }
+}
+// a point of the game's frame in the data's frame (whatever the origin given: through latitude and longitude)
+const toJ = (x, z) => { const [la, lo] = toLL(x, z), sl = Math.sin(J.lat0 * Math.PI / 180), w = 1 - E2 * sl * sl; return [(lo - J.lon0) * Math.PI / 180 * A / Math.sqrt(w) * Math.cos(J.lat0 * Math.PI / 180), -(la - J.lat0) * Math.PI / 180 * A * (1 - E2) / Math.pow(w, 1.5)]; };
 
 const CAR = /^(motorway|trunk|primary|secondary|tertiary|unclassified|residential|living_street|road|service|track)(_link)?$/;
 const isCar = (t) => CAR.test(t.highway || '') && !/no|private/.test(t.access === 'no' ? 'no' : '') && t.area !== 'yes' && !/construction|proposed/.test(t.highway);
@@ -71,9 +87,14 @@ function near(x, z, R = 3) { x -= ox; z -= oz; const cx = Math.floor(x / HC), cz
 if (o.fit) {   // the median offset of the car roads' nodes lying along the road (within 25 m of it), twice
   for (let it = 0; it < 3; it++) { const dx = [], dz = [];
     for (const w of ways.values()) { if (!isCar(w.tags)) continue; for (const nd of w.nds) { const p = nodes.get(nd); if (!p) continue; const q = near(p[0], p[1]); if (q.d < 25 - it * 6) { dx.push(p[0] - ox - px[q.i]); dz.push(p[1] - oz - pz[q.i]); } } }
-    const med = (v) => v.sort((a, b) => a - b)[v.length >> 1] || 0; ox += med(dx); oz += med(dz); }
+    if (dx.length) { ox += med(dx); oz += med(dz); } }
   console.log(`poravnava: ${ox.toFixed(1)}, ${oz.toFixed(1)} m`); }
 const P = (nd) => { const p = nodes.get(nd); return p ? [p[0] - ox, p[1] - oz] : null; };
+{   // the track must lie on OSM's car roads (within 15 m for most of it), else the origin is wrong and its own road would pass for a side road
+  const on = new Uint8Array(N); for (const w of ways.values()) { if (!isCar(w.tags)) continue; const ps = w.nds.map(P).filter(Boolean); if (ps.length < 2) continue;
+    for (const [x, z] of resample(ps, 4)) { const q = near(x + ox, z + oz, 1); if (q.d < 15) for (let k = Math.max(0, q.i - Math.ceil(4 / ds)); k <= Math.min(N - 1, q.i + Math.ceil(4 / ds)); k++) on[k] = 1; } }
+  const share = on.reduce((p, q) => p + q, 0) / N; console.log(`proga na cestah OSM: ${(share * 100).toFixed(0)} %`);
+  if (share < 0.6) { console.error('izhodišče koordinat ni pravo (proga ne leži na cestah OSM): poskusi --fit, --ll ali --lat0 --lon0; nič ni zapisano'); process.exit(1); } }
 
 /* ---- the buildings (a side road ending at one) ---- */
 const bld = []; for (const w of ways.values()) if (w.tags.building) { const ps = w.nds.map(P).filter(Boolean); if (ps.length < 3) continue; let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (const [x, z] of ps) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); } bld.push([(x0 + x1) / 2, (z0 + z1) / 2, x1 - x0, z1 - z0]); }
@@ -105,6 +126,8 @@ for (const { w, seq } of cand) {
     if (m * 3 >= 24 && n.d < 12 && ad < 60) { ok = false; break; }
     if (m * 3 > 15 && n.d < hw0 + 9 && ad > 40) { L = m * 3 - 12; break; } }
   if (!ok || L < 30) continue;
+  // the track's own road (a wrong origin lays it beside the track): on the centre line of the data
+  if (JL.length > 1) { const v = []; for (let m = 5; m < q.length && m * 3 <= L; m++) v.push(lineD(...toJ(q[m][0] + ox, q[m][1] + oz))); if (med(v) < 5) { console.log(`zavrnjeno: ${s.toFixed(1)} m je sama proga (OSM ${w.id})`); continue; } }
   let e = Math.min(q.length - 1, 5); const dx = q[e][0] - q[0][0], dz = q[e][1] - q[0][1], dl = Math.hypot(dx, dz) || 1;
   const ia = Math.max(0, i - 2), ib = Math.min(N - 1, i + 2), tx = px[ib] - px[ia], tz = pz[ib] - pz[ia], tl = Math.hypot(tx, tz) || 1, ux = tx / tl, uz = tz / tl;
   const sd = Math.sign(dx * -uz + dz * ux) || 1; let ang = Math.acos(Math.max(-1, Math.min(1, (dx * ux + dz * uz) / dl))) * 180 / Math.PI;
@@ -124,6 +147,7 @@ let SR = rows.filter(Boolean); if (o.brez) { const B = String(o.brez).split(',')
 if (o.max && SR.length > +o.max) { const st = SR.length / +o.max; SR = Array.from({ length: +o.max }, (_, k) => SR[Math.floor(k * st)]); }
 console.log(`${id}: ${SR.length} stranskih cest (${SR.filter(r => r[1] < 0).length} levo, ${SR.filter(r => r[1] > 0).length} desno, ${SR.filter(r => r[4]).length} makadam): ` + SR.map(r => `${r[0]}${r[1] < 0 ? 'L' : 'D'}${r[3]}`).join(' '));
 if (o.pregled) process.exit(0);
+if (!SR.length) { console.log('ni stranskih cest: nič ni zapisano'); process.exit(0); }
 
 const F = path.join(REPO, 'js', 'tracks', id + '.js'); let src = fs.readFileSync(F, 'utf8');
 const B0 = '    // ---- stranske ceste: začetek', B1 = '    // ---- stranske ceste: konec';
