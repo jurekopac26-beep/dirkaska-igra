@@ -63,7 +63,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // wheels in the wings' and the quarters' parts, the sills' guards between the arches
       zadnje_luci: { x: -2.262, zc: 0.5775, yc: 0.78, w: 0.14, h: 0.3, s: 1.33, shape: [[-0.205, -0.085], [-0.205, 0.085], [0.205, 0.085], [0.205, -0.085]], hosts: ['tailL', 'tailR'],
         bar: { x: -2.279, y: 0.78, w: 0.36, part: 'body' } },
-      auspuh: { x: -2.31, y: 0.31, z: 0.465, r: 0.045, len: 0.2, part: 'body', valve: true },
+      auspuh: { x: -2.31, y: 0.31, z: 0.465, r: 0.045, len: 0.2, part: 'body', valve: true, round: { x: [-1.93, -1.1], z: 0.27 } },   // (round: the centre exits' pipes beside the tank's foot, |z| to 0.18, and the differential, to 0.11)
       prtljaznik: { x: [-2.02, -1.8], w: 0.7, part: 'trunk' },
       vlecne_kljuke: { f: [2.273, 0.32, -0.47], r: [-2.282, 0.33, 0.2] },
       lovilci_blata: { x: [1.045, -1.655], z: [0.68, 0.93], y: [0.37, 0.07], sill: [-0.86, 0.94, 0.18, 0.89], part: 'body', parts: ['fenderL', 'fenderR', 'quarterL', 'quarterR'] },
