@@ -149,12 +149,11 @@ try {
   const BARE = ['ghoufi', 'krasnahorka'];
   T.check('every real track has a sound by the road', ids.length >= 20 && ids.every(id => Z[id].rows.length > 0 || BARE.includes(id)), ids.filter(id => !Z[id].rows.length && !BARE.includes(id)).join(', ') || ids.length + ' tracks');
   const frozen = await page.evaluate(() => Core.TRACKS.filter(d => d.test || SfxOkolje.NO.includes(d.id)).map(d => [d.id, SfxOkolje.eligible(d) || SfxOkolje.zones({}, { def: d }) !== null]));
-  T.check('the test tracks (and the roads counted with them): no zones', frozen.length >= 2 && frozen.every(f => !f[1]), frozen.filter(f => f[1]).map(f => f[0]).join(', ') || frozen.length + ' tracks');
+  T.check('the test tracks (and the roads counted with them): no zones', frozen.length >= 9 && frozen.every(f => !f[1]), frozen.filter(f => f[1]).map(f => f[0]).join(', ') || frozen.length + ' tracks');
   T.check('Livorno: its villages, the sea, its churches', has('livorno', 'vas') && has('livorno', 'morje') && Z.livorno.rows.filter(r => r[2] === 'zvon').length >= 3, JSON.stringify(Z.livorno.rows.slice(0, 12)));
   T.check('Nürburg: the forest most of the way, and its villages', cover('nring', 'gozd') > 0.5 && has('nring', 'vas'), 'forest ' + cover('nring', 'gozd').toFixed(2));
   T.check('Katu-Jaryk: the wind stronger at the top than at the bottom', Z.katu.windHi > Z.katu.windLo + 0.1, JSON.stringify([Z.katu.windLo, Z.katu.windHi]));
   T.check("Chapman's Peak: the sea", cover('chapman', 'morje') > 0.2, 'sea ' + cover('chapman', 'morje').toFixed(2));
-  T.check('Giza: the desert wind and the blown sand on the open sand, none in the town; the houses (no church bells)', cover('giza', 'pesek') > 0.4 && has('giza', 'veter') && has('giza', 'vas') && !has('giza', 'zvon') && !Z.giza.rows.some(r => r[2] === 'pesek' && r[0] < 9700 && r[1] > 8000), JSON.stringify(Z.giza && Z.giza.rows));
   // (nabor 3: the herds where World.life put cows or sheep by the road, a town's traffic and pigeons, a circuit's announcer by its stands)
   const cnt = (id, z) => Z[id] ? Z[id].rows.filter(r => r[2] === z).length : 0, list = (z) => ids.filter(id => has(id, z));
   const sets = JSON.stringify({ krave: list('krave'), ovce: list('ovce'), mesto: list('mesto'), razglas: list('razglas') });

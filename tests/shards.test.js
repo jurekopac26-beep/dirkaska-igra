@@ -87,7 +87,7 @@ const lines = (r) => r.stdout.trim().split('\n').filter(Boolean);
   const cases = [
     ['docs/proge/bathurst.md', ['testne-proge.test.js', 'bathurst.test.js', 'fleet.test.js']],
     ['js/world-montreal.js', ['stamp.test.js', 'razdelitev.test.js', 'montreal.test.js', 'browser/world.test.mjs', 'browser/world2.test.mjs', 'browser/gfx.test.mjs', 'browser/gfx2.test.mjs']],
-    ['js/core.js', ['stamp.test.js', 'menu-lens.test.js', 'golden.test.js', 'repro.test.js', 'cilj-odprte-ceste.test.js', 'vnos.test.js', 'lestvica-preveri.test.js', 'nova.test.js', 'teza.test.js', 'trki.test.js', 'padec.test.js', 'kariera.test.js', 'kariera-pot.test.js', 'sovoznik.test.js', 'sovoznik-glas.test.js', 'weather.test.js', 'oprijem.test.js', 'zgumirana-linija.test.js', 'ljudje-mesta.test.js', 'katu.test.js', 'serpentine.test.js', 'start.test.js', 'grid.test.js', 'rivals-n.test.js', 'debris.test.js', 'odpadli-deli.test.js', 'oblika-avta.test.js', 'quick.test.js', 'zaviranje.test.js', 'neskoncna.test.js', 'kronometer.test.js', 'videz.test.js', 'cisterna.test.js', 'zrcalni.test.js', 'rezervna-kolesa.test.js', 'browser/repro.test.mjs', 'browser/padec.test.mjs']],
+    ['js/core.js', ['stamp.test.js', 'menu-lens.test.js', 'golden.test.js', 'repro.test.js', 'cilj-odprte-ceste.test.js', 'vnos.test.js', 'lestvica-preveri.test.js', 'nova.test.js', 'teza.test.js', 'trki.test.js', 'padec.test.js', 'kariera.test.js', 'kariera-pot.test.js', 'rally.test.js', 'sovoznik.test.js', 'sovoznik-glas.test.js', 'weather.test.js', 'oprijem.test.js', 'zgumirana-linija.test.js', 'ljudje-mesta.test.js', 'katu.test.js', 'serpentine.test.js', 'start.test.js', 'grid.test.js', 'rivals-n.test.js', 'debris.test.js', 'odpadli-deli.test.js', 'oblika-avta.test.js', 'quick.test.js', 'zaviranje.test.js', 'neskoncna.test.js', 'kronometer.test.js', 'videz.test.js', 'cisterna.test.js', 'zrcalni.test.js', 'rezervna-kolesa.test.js', 'browser/repro.test.mjs', 'browser/padec.test.mjs']],
     ['tests/browser/quick.test.mjs', ['quick.test.js', 'browser/quick.test.mjs']],   // (and the Node test of its theme)
     ['README.md', ['zasluge.test.js', 'viri.test.js', 'fleet.test.js']],
     ['tools/carshots.mjs', []],
@@ -97,6 +97,18 @@ const lines = (r) => r.stdout.trim().split('\n').filter(Boolean);
   const off = cases.map(([f, want]) => [f, rel(f)]).filter(([f, got], i) => got.join() !== cases[i][1].join());
   check('--related --files: a file\'s tests by name (a track\'s description, a world of its own), the big shared files by RELATED, a changed test itself (and its theme\'s), the .md files the brand check; none for an unrelated tool; an asset\'s by RELATED only; where the test tracks\' files are, the freeze',
     !off.length, off.map(([f, got]) => `${f}: ${got.join(', ') || 'none'}`).join('; '));
+  // (a pull request of one car: the tests over every car only on it (AVTI, tests/lib/avti.js), the same tests; anything shared: every car)
+  const avti = (files) => { const r = run('--related', '--files', files, '--list'), l = lines(r); return { st: r.status, ids: (/: only the cars? (.*) \(AVTI\)/.exec(l.find(s => s.includes('(AVTI)')) || '') || [])[1] || '', tests: l.filter(s => /^\S+\.test\.m?js$/.test(s)).join() }; };
+  const en = [['js/cars/gad.js', 'gad'], ['js/cars/gad.js,docs/vrsta.md,docs/slike/gad.png', 'gad'], ['js/cars/gad.js,js/cars/bizon.js', 'gad, bizon'], ['js/cars/promet.js', ''], ['js/cars/cisterna.js', ''],
+    ['js/cars/gad.js,js/cars/pobli-x.js', ''], ['js/cars/gad.js,js/core.js', ''], ['js/cars/gad.js,js/garage3d.js', ''], ['js/cars/gad.js,js/tracks/spa.js', ''], ['js/cars/gad.js,tests/fleet.test.js', ''], ['js/cars/nihce.js', '']]
+    .map(([f, want]) => [f, want, avti(f)]);
+  check('--related --files: only cars\' own files (js/cars/<id>.js) and documents: the tests over every car only on them (AVTI), the same tests; the traffic, the tanker, an add-on, shared code, a track, a test or a missing file: every car',
+    en.every(([, want, g]) => g.st === 0 && g.ids === want) && en[0][2].tests === avti('js/cars/gad.js,js/cars/nihce.js').tests && ['deli.test.js', 'fleet.test.js', 'browser/garage.test.mjs'].every(t => en[0][2].tests.split(',').includes(t)),
+    en.filter(([, want, g]) => g.st !== 0 || g.ids !== want).map(([f, want, g]) => `${f}: "${g.ids}", want "${want}"`).join('; ') || en[0][2].tests);
+  {
+    const tuj = spawnSync(process.execPath, [path.join(__dirname, 'deli.test.js')], { env: { ...process.env, AVTI: 'nihce' }, encoding: 'utf8' });
+    check('AVTI with a car that is not there: an error, not a test over nothing', tuj.status !== 0 && /AVTI: no js\/cars/.test(tuj.stderr), `exit ${tuj.status}`);
+  }
   const r = run('--files', 'js/core.js', '--list');
   check('--files without --related: an error (exit 2)', r.status === 2);
 }

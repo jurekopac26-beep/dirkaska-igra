@@ -26,11 +26,11 @@ window.MenuZemlja = (function () {
   const FOV_UP = 60, FOV_SIDE = 2 * Math.atan(0.5 / (0.45 * Math.sqrt(DFAR * DFAR - 1))) / (Math.PI / 180);
   // the kind of each track (the user's of 26. 11. 2026): the colour of its country here and of the chosen card's frame (css/menu.css .v-*); a new track goes to one of the five
   const VRSTE = {
-    dirkalisce: 'aguascalientes batangas bathurst bikernieki buriram kagerod kildare lombok lusail montreal nring pembrey quezaltepeque rbring riohondo sakhir sepang silkeborg sosnova spa tuzla zandvoort jezero toskana london zurich hiva livorno',
-    sneg: 'koli medeu caracoles balea gudauri',
-    mivka: 'eljem ghoufi isalo',
+    dirkalisce: 'aguascalientes batangas bathurst bikernieki buriram kagerod kildare lombok lusail montreal nring pembrey quezaltepeque rbring riohondo rio sakhir sepang silkeborg sosnova spa suzuka tuzla zandvoort jezero toskana monaco london zurich hiva livorno',
+    sneg: 'koli medeu caracoles ouninpohja balea gudauri',
+    mivka: 'hafit dades eljem ghoufi isalo',
     nevarne: 'killar mapileng tapini katu tianmen isuna',
-    trava: 'vrsic izoard kotor sacalobra santoantao rastro llogara ella canaries portomoniz kanaba ngorongoro krasnahorka ujarras cusco savusavu chapman vaoala mombasa koror portobelo luanda pikes pikesg hakone seoul',
+    trava: 'vrsic izoard kotor sacalobra santoantao rastro llogara ella canaries portomoniz kanaba ngorongoro krasnahorka ujarras sogeri cusco savusavu chapman vaoala mombasa koror portobelo luanda pikes pikesg hakone seoul',
   }, VR = {};
   for (const k in VRSTE) for (const id of VRSTE[k].split(' ')) VR[id] = k;
   const vrsta = (id) => VR[id] || 'trava', VC = { dirkalisce: '30, 150, 255', sneg: '255, 255, 255', trava: '40, 200, 80', mivka: '255, 205, 40', nevarne: '8, 8, 8' };

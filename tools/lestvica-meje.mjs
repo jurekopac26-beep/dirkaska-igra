@@ -13,9 +13,9 @@ const require = createRequire(import.meta.url);
 const { loadCore } = require('../tests/lib/core.js');
 const L = require('../js/lestvica.js');
 
-// tracks with neither flag that are still not real ones (CLAUDE.md, »Testne proge«, »Ena proga na državo«; Suzuka and Medvode were here
-// until they were removed on 20. 12. 2026). A track that gets test or pending leaves the leaderboard at the next build of the bounds
-export const NI_PRAVE = [];
+// tracks with neither flag that are still not real ones (CLAUDE.md, »Testne proge«, »Ena proga na državo«: Suzuka a test track;
+// it gets its flag later). A track that gets test or pending leaves the leaderboard at the next build of the bounds
+export const NI_PRAVE = ['suzuka'];
 export const KINDS = ['tt', 'lap'];   // (the scope, »Odločitve uporabnika«: a road's time trial and a circuit's best lap)
 export const SEG_K = 0.8;   // a part between checkpoints at least 0.8 of its bound (a short part's corner cut can beat its line; a whole run: 1.0)
 

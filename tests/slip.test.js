@@ -1,8 +1,8 @@
-// The slipstream (Race opts.slip) and DRS at Lusail (Core only, no browser). In the wake of a car ahead (3-25 m behind it along the road,
+// The slipstream (Race opts.slip) and DRS at Suzuka (Core only, no browser). In the wake of a car ahead (3-25 m behind it along the road,
 // within 1.2 m of its line, both at speed, not in the pit lane) a car has less air drag (c.tow 0..1, up to a quarter less, built up and died
 // away over a second), so it is quicker down a straight than one alone. The AI holds the wake on a straight and pulls out of it in time for the braking: with the slipstream
 // the rivals pass each other more often (the Red Bull Ring, its long climbs). Off (the default), in a time trial: no tow on any car, the
-// race as before (the golden references). Lusail: one DRS zone, down the start / finish straight (its corners by their names).
+// race as before (the golden references). Suzuka: one DRS zone, down the start / finish straight (its corners by their names).
 //   node tests/slip.test.js
 'use strict';
 const { loadCore } = require('./lib/core.js');
@@ -96,21 +96,21 @@ const f2 = (x) => (Number.isFinite(x) ? x.toFixed(2) : String(x));
     `passes ${off.passes} without, ${on.passes} with; finished ${on.fin}/${on.all}; winners ${off.win.map(f2).join(' ')} s vs ${on.win.map(f2).join(' ')} s`);
 }
 
-// 5. Lusail: one DRS zone down the start / finish straight (detection before the last corner, open from after it to the braking
-// for Turn 1); in a race the flap opens there for a car within a second of another (from the second lap on)
+// 5. Suzuka: one DRS zone down the start / finish straight (detection before the last chicane, open from after the Final Curve to the braking
+// for the First Curve); in a race the flap opens there for a car within a second of another (from the second lap on)
 {
-  const d = C.TRACKS.find(x => x.id === 'lusail'), T = new C.Track(d), L = T.len;
+  const d = C.TRACKS.find(x => x.id === 'suzuka'), T = new C.Track(d), L = T.len;
   const at = (name) => { const e = d.names.find(x => x[0] === name); return ((T.nearestIdx(e[1], e[2]) * T.ds - T.startS) % L + L) % L; };
   const Z = T.drs && T.drs[0];
-  check('Lusail: one DRS zone, detected before the last corner, open after it, closed before Turn 1',
-    !!Z && T.drs.length === 1 && Z.det < at('Zadnji desni') && Z.det > at('Levi pred zadnjim') && Z.act > at('Zadnji desni') && Z.end < at('Desni na koncu ravnine') && Z.end > 200,
-    Z ? `detection ${f2(Z.det)} m, open ${f2(Z.act)} m, closed ${f2(Z.end)} m (the corner before the last ${f2(at('Levi pred zadnjim'))}, the last ${f2(at('Zadnji desni'))}, Turn 1 ${f2(at('Desni na koncu ravnine'))}; the lap ${f2(L)} m)` : 'none');
+  check('Suzuka: one DRS zone, detected before the last chicane, open after the Final Curve, closed before the First Curve',
+    !!Z && T.drs.length === 1 && Z.det < at('Šikana') && Z.det > at('130R') && Z.act > at('Zadnji ovinek') && Z.end < at('Prvi ovinek') && Z.end > 200,
+    Z ? `detection ${f2(Z.det)} m, open ${f2(Z.act)} m, closed ${f2(Z.end)} m (chicane ${f2(at('Šikana'))}, Final Curve ${f2(at('Zadnji ovinek'))}, First Curve ${f2(at('Prvi ovinek'))}; the lap ${f2(L)} m)` : 'none');
   Math.random = seeded(7);
   const r = new C.Race(T, { numAI: 12, playerGrid: 7, laps: 2, playerModel: C.MODELS[0], assist: 2, phys: 'cs', seed: 7, difficulty: 1, slip: true });
   r.start();
   const P = r.player, opened = new Set(); let t = 0;
   while (t < 400 && !r.cars.every(c => c.finished)) { C.aiControl(P, r, DT); r.step(DT); t += DT; P.hitCar = P.hitWall = 0; for (const c of r.cars) if (c.drs) opened.add(c.name); }
-  check('a race at Lusail: the flap opens down the straight for cars close behind another', opened.size >= 2, `${opened.size} cars opened it: ${[...opened].join(', ')}`);
+  check('a race at Suzuka: the flap opens down the straight for cars close behind another', opened.size >= 2, `${opened.size} cars opened it: ${[...opened].join(', ')}`);
 }
 
 // 6. only flat out (opts.slip 2; the user, 24. 11. 2026, table #382, comment 7122047800): the wake works only with the throttle all the

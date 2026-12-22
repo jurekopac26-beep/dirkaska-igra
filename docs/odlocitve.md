@@ -76,6 +76,7 @@ Kratka pravila so v `CLAUDE.md`. Tu so citati odločitev uporabnika, datumi in u
 - Gledalci: `fewFans` v `js/world.js` pusti le redke skupine, mirne (brez skakanja); snemalci so `crowdPut(…, { staff: true })`. Nove proge gledalcev ob cesti ne dodajajo več, kot jih je treba.
 - Obremenitev: v `tests/golden/perf.json` polji `maxCalls` in `maxKverts`.
 - **Realizem prog in avtov:** odločitve uporabnika 8. 11. 2026 ob ~23.00 in ~23.10 prek Mateja (načrt, paketi in pravna ocena po državah v `docs/realizem.md`). Paketi stavb, cest s predmeti in rastja samo na 15 pravih prog (proge v testu in na odločanju so izvzete), najmanj podobne resnici najprej. Vse prave proge, tudi nove, dobijo stranske ceste s križišči (samo za videz, do ~60 m, za dirko zaprte) in črte na cesti po pravilih države (paket Cesta in predmeti, na `main` prvi). Videz poškodb je čim bolj realističen. Ko trk avtu odtrga kolo, je dirke konec, tudi pri »Samo videz« (odločitev 10. 11. 2026 ob ~23.20 prek Mateja, tabla, komentar 6780917123). Trki dobijo v Nastavitvah gumbe za možnosti, privzeta je najbolj realistična (izbiro možnosti je uporabnik prepustil Mateju; ista odločitev). Stavbe tik ob cesti so po meri; znamenitosti so po pravni oceni države (kjer ni preverjeno, generične).
+- **Neskončna vožnja brez motorjev, ljudi in kolesarjev:** uporabnik 12. 11. 2026 ob ~3.30 prek Mateja 11: »zbrisi motorje ljudi in kolesarje«. V neskončni vožnji so samo avti, kombiji, avtobusi in tovornjaki svetlih barv; brez motorjev, pešcev in kolesarjev (`Traffic._winPool`, `docs/neskoncna-voznja.md`). Drugi načini nespremenjeni.
 - **Vidne barve avtov:** odločitev uporabnika 12. 11. 2026 ob ~1.45 prek Mateja (tabla #382, komentar 6811014211), dobesedno: »izogibaj ce crnim avtom ker so slabo vidni na cesti, delaj samo vidne barve avtomobilov«. Nobenih črnih ali zelo temnih avtov: novi avti, privzete barve, tekmeci in promet so v vidnih barvah; barva, ki jo igralec izbere sam v garaži, ostane. Črne avte v odprtih PR prebarva tema, ki jih je naredila, v istem PR ob naslednjem krogu popravkov; barve prometa uredi tema Endless traffic, tekmece in privzete barve tema avtov.
 - **Vse kot v resnici:** odločitev uporabnika 13. 11. 2026 ob ~0.10 v pogovoru z Matejem, dobesedno: »vedno delaj tako kot je v resnici nic si ne zmisljuj«. Povod so hiše na Spa (#668: hiša na pol v zemlji, postrani hiška; uporabnik še: »hise naj imajo tudi pot do hise ce jo imajo tudi v resnici«). Stavbe, poti do hiš, ceste, predmeti, oblike prog in nagibi samo po virih (OSM, javni višinski modeli, javno objavljeni podatki); česar v virih ni, se ne doda (pot do hiše samo, kjer je v OSM).
 
@@ -480,4 +481,18 @@ Zgodovina; novejša odločitev je pred starejšo (npr. O-1-28, O-2-2 za število
 - **O-21-2** »Vrsic naj ostane zamrznena proga« (`vrsic_osvezitev_2112`): Vršič ni več »Za izbris«; ostane v igri zamrznjen (`test: true`), brez sprememb, z misijo 01. PR #1754 (osvežitev Vršiča) počaka.
 - **O-21-3** Finska: ena proga (`finska_ena_proga_2112`, odgovor A, 22. 12. ob 0.04): ostane Koli, Harju v izbris v istem PR; misija 10 (Harju) čaka 2.0. Nadomešča »Harju ostane v igri, dokler Koli ni na `main`«.
 - **London ostane** (odločitev uporabnika, 22. 12., po seznamu izbrisa v PR #1756): ostane v igri zamrznjen (`pending: true`), brez sprememb, enak kot na `main`.
-- Po teh odločitvah PR #1756 izbriše 43 prog (seznam v `docs/igra.md` na vrhu); zamrznjene ostanejo Jezero, Toskana, Vršič, Zürich in London (`pending: true`).
+- **Osem prog ostane, Giza gre v izbris** (odločitev uporabnika, 22. 12. ob 21.10): v igri ostanejo zamrznjene Dadès, Džebel Hafit, Kudowa-Zdrój, Sogeri, Monako, Rio de Janeiro, Suzuka in Ouninpohja, brez sprememb, enake kot na `main`; izbriše se tudi Giza (nadomešča O-28-33 zanjo).
+- Po teh odločitvah PR #1756 izbriše 36 prog (seznam v `docs/igra.md` na vrhu), v igri jih ostane 80; zamrznjene ostanejo Jezero, Toskana, Vršič, Zürich, London in zgornjih osem.
+
+## Odločitve 22. 12. 2026 (uporabnik potrdil 10 predlogov za več PR na `main`; nadomeščajo starejše)
+
+1. Golden v svežnjih po 5–10 PR (en zagon `golden.yml` za vse v svežnju).
+2. Okno Združevanja vsako uro (nadomešča štiri okna na dan, O-12-4).
+3. Meja 25 »Ready for review« na račun na dan (nadomešča 10, O-12-10).
+4. Deli istega avta (notranjost, mašina, podvozje) gredo v eni integracijski veji.
+5. `auto_merge` za zelene PR brez skupnih datotek.
+6. Hitri CI samo za en avto ali eno progo.
+7. Ena seja vsako uro razrešuje spore v `docs/vrsta.md`.
+8. Najprej gredo zeleni PR, ki imajo `main` že spojen.
+9. Zastareli osnutki nad 24 h in podvojeni PR se zaprejo, veja ostane.
+10. partyslo ima za svoje PR drugo Združevanje (izjema od O-13-3).

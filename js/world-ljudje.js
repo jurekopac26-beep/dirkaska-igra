@@ -1592,15 +1592,15 @@
   // the fans' flags by the track's country (horizontal stripes, no emblems): Germany, Belgium (as stripes), Australia's green and gold, Finland
   const vert = (a) => Object.assign(a, { vert: true });
   const AU = { flag: [0x0f7a3a, 0xf2c21a, 0x0f7a3a], house: 'aus' }, US = { flag: [0xb22234, 0xf2f2f2, 0x3c3b6e], house: 'usa' }, CA = { flag: vert([0xd8262a, 0xf2f2f2, 0xd8262a]), house: 'usa' };
-  const SI = { flag: [0xf2f2f2, 0x1f4aa8, 0xd8262a], house: 'alp' };
+  const SI = { flag: [0xf2f2f2, 0x1f4aa8, 0xd8262a], house: 'alp' }, FI = { flag: [0xf2f2f2, 0x1f4aa8, 0xf2f2f2], house: 'fin' }, JP = { flag: [0xf2f2f2, 0xd8262a, 0xf2f2f2], house: 'jpn' };
   const BR = { flag: [0x009c3b, 0xffdf00, 0x009c3b], house: 'sud' }, ZA = { flag: [0x007a4d, 0xffb612, 0xde3831], house: 'sud' };
   const FLAGS = {
     nring: { flag: DE, flag2: [0xd8262a, 0xf2f2f2, 0x1f4aa8], house: 'alp' }, spa: { flag: vert([0x15171c, 0xf2c21a, 0xd8262a]), team: 0xd8262a, house: 'alp' },
     rbring: { flag: [0xd8262a, 0xf2f2f2, 0xd8262a], house: 'alp' },
     bathurst: Object.assign({ seat: 0x1f63d8, team: 0x1f63d8 }, AU),
-    vrsic: SI, tianmen: { flag: [0xde2910, 0xffde00, 0xde2910], house: 'jpn' },
+    vrsic: SI, ouninpohja: FI, suzuka: Object.assign({ team: 0xd8262a }, JP), tianmen: { flag: [0xde2910, 0xffde00, 0xde2910], house: 'jpn' },
     pikes: US, pikesg: US,
-    montreal: CA, rastro: BR, caracoles: { flag: [0xf2f2f2, 0xf2f2f2, 0xd52b1e], house: 'sud' }, chapman: ZA,
+    montreal: CA, rastro: BR, rio: BR, caracoles: { flag: [0xf2f2f2, 0xf2f2f2, 0xd52b1e], house: 'sud' }, chapman: ZA,
     katu: { flag: [0xf2f2f2, 0x1c3f94, 0xd8262a], house: 'rus' },
   };
   const geoOf = (D) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(D.P, 3)); if (D.N) g.setAttribute('normal', new THREE.Float32BufferAttribute(D.N, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(D.C, 3)); g.attributes.color.noSeason = true; g.computeBoundingSphere(); return g; };   // (noSeason: the season's paint (js/render.js seasonWorld) leaves their colours: no snow-white faces, no autumn leaves on a green shirt)
@@ -1640,7 +1640,7 @@
   // middle). A steep one (a wall of people) keeps its surface with empty seats painted (Tex.crowdSeats), nobody on it
   const SEAT_W = 0.55, BENCH = { back: 0.06, depth: 0.42, h: 0.44, rest: 0.4 }, BLOCK = 15, AISLE = 1.2, KIT = Tex.STAND_KIT;
   const STAND_TEMP = new Set(['montreal']);   // (put up for the race, or bleachers: on scaffolding)
-  const STAND_BENCH = { };   // (benches, not seats: the period stands' of timber, the bleachers' of aluminium)
+  const STAND_BENCH = {};   // (benches, not seats: the period stands' of timber, the bleachers' of aluminium)
   const BENCH_COL = { wood: [0.6, 0.46, 0.3], alu: [0.8, 0.82, 0.85] }, DECK_COL = { wood: [0.62, 0.52, 0.4], alu: [0.72, 0.74, 0.77] };
   const SEAT_COLS = [[0.12, 0.28, 0.6], [0.64, 0.12, 0.11], [0.46, 0.48, 0.52], [0.1, 0.42, 0.22], [0.88, 0.4, 0.07], [0.86, 0.66, 0.08], [0.84, 0.84, 0.82], [0.18, 0.52, 0.78]];   // blue, red, grey, green, orange, yellow, white, sky
   const ST_CONC = [0.6, 0.6, 0.62], ST_DECK = [0.7, 0.72, 0.75], ST_STEEL = [0.64, 0.66, 0.7], ST_RAIL = [0.8, 0.81, 0.83], NOSEAT = [0, 0, 0];

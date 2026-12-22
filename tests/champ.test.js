@@ -50,8 +50,8 @@ check("drivers: the race's AI drivers are the championship's (same names, cars a
 // 4. the series: every track exists and is a circuit (no time trial, no open road: Vršič's race goes up it once), at least three rounds, the ids are all different
 {
   const circuit = (d) => !d.timeTrial && !d.open;
-  const ids = C.TRACKS.map(d => d.id), bads = C.CHAMPS.filter(s => s.tracks.length < (s.id === 'domaci' ? 2 : 3) || s.tracks.some(t => !ids.includes(t) || !circuit(C.TRACKS.find(d => d.id === t))));
-  check('series: every round a circuit of the game, at least three rounds each (the Home Cup two)', C.CHAMPS.length >= 3 && !bads.length && new Set(C.CHAMPS.map(s => s.id)).size === C.CHAMPS.length,
+  const ids = C.TRACKS.map(d => d.id), bads = C.CHAMPS.filter(s => s.tracks.length < (s.id === 'domaci' || s.id === 'superstars' ? 2 : 3) || s.tracks.some(t => !ids.includes(t) || !circuit(C.TRACKS.find(d => d.id === t))));
+  check('series: every round a circuit of the game, at least three rounds each (the cups of the test tracks, Home Cup and Short tracks, two)', C.CHAMPS.length >= 3 && !bads.length && new Set(C.CHAMPS.map(s => s.id)).size === C.CHAMPS.length,
     C.CHAMPS.map(s => `${s.id}: ${s.tracks.join(' ')}`).join(' | '));
   const all = C.CHAMPS.find(s => s.id === 'veliko');
   check('series: the big championship has every circuit', !!all && all.tracks.length === C.TRACKS.filter(circuit).length, all && all.tracks.join(' '));

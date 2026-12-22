@@ -17,7 +17,7 @@ await menuTest('menu 2/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     const { ctx, page, errors } = await open({ track: 'spa', lastTrack: 'spa' }, null, { init: 'localStorage.setItem("tdgp-records", ' + JSON.stringify(JSON.stringify({ tracks: recs })) + ');' });
     const miss = []; page.on('response', (r) => { if (r.status() === 404) miss.push(new URL(r.url()).pathname); });
     await ready(page);
-    // (Toskana is a test track (behind NEUPORABNO; Suzuka, here before, deleted 20. 12. 2026); here a real track of Italy beside Livorno, the list's one country of
+    // (Toskana is a test track (behind NEUPORABNO); here a real track of Italy beside Livorno, the list's one country of
     // two tracks: one track per country (CLAUDE.md) leaves none else. The menu reads the flag as it makes a list. Toskana,
     // no real place, has no place on the Earth and no count of corners in js/menu-data.js: given here, 21. 12. 2026)
     await page.evaluate(() => { Core.TRACKS.find(d => d.id === 'toskana').test = false; MENU.globe.places.toskana = [43.4, 11.3]; MENU.ncorners.toskana = 12; });
@@ -148,9 +148,9 @@ await menuTest('menu 2/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     await page.click('[data-act="nu"] >> visible=true'); await IZ(1);
     const tl = await view(), nx = await ev(page, 'const s = root.querySelector(".izb-sheet"); return { nu: !!s && s.classList.contains("nu"), label: s && s.getAttribute("aria-label"), top: [...root.querySelectorAll(".izb-nu [data-act]")].map(e => e.dataset.act), cts: [...root.querySelectorAll(".izb .izb-ct")].map(e => e.firstChild.textContent), cups: (root.querySelector(".nu-bar.cup small") || {}).textContent || "" };');
     const ne = await page.evaluate(() => { const ds = Menu.debug().tracks.map(id => Core.TRACKS.find(d => d.id === id)); return { p: ds.filter(d => d.pending && !d.test).map(d => d.id), t: ds.filter(d => d.test).map(d => d.id) }; });
-    T.check(`NEUPORABNO's sheet: NEW VERSION · TEST 1, MISSIONS, CUPS (Home Cup) on top; then the tracks awaiting the choice (${ne.p.length}, PENDING) and the test tracks (${ne.t.length}, TEST), no countries`,
+    T.check(`NEUPORABNO's sheet: NEW VERSION · TEST 1, MISSIONS, CUPS (Home Cup · Short tracks) on top; then the tracks awaiting the choice (${ne.p.length}, PENDING) and the test tracks (${ne.t.length}, TEST), no countries`,
       tl.title === 'NEUPORABNO' && tl.sub === [ne.p.length ? ne.p.length + ' pending' : '', ne.t.length + ' test', 'not in version 1.0'].filter(Boolean).join(' · ') && nx.nu && /NEUPORABNO/.test(nx.label) && tl.depth === 1 &&
-      JSON.stringify(nx.top) === '["newver","modes","game:to-missions","game:to-champ-nu"]' && nx.cups === 'Home Cup' && JSON.stringify(nx.cts) === JSON.stringify((ne.p.length ? ['Pending · one per country stays'] : []).concat(['Test · to be removed'])) &&
+      JSON.stringify(nx.top) === '["newver","modes","game:to-missions","game:to-champ-nu"]' && nx.cups === 'Home Cup · Short tracks' && JSON.stringify(nx.cts) === JSON.stringify((ne.p.length ? ['Pending · one per country stays'] : []).concat(['Test · to be removed'])) &&
       JSON.stringify(tl.rows.map(r => r[0])) === JSON.stringify(ne.p.concat(ne.t)) && tl.rows.every(r => r[5] === (ne.t.includes(r[0]) ? 'TEST' : 'PENDING')) && !tl.tiles.length && ne.t.includes('jezero'),
       JSON.stringify({ title: tl.title, sub: tl.sub, nx, rows: tl.rows.map(r => r[0] + ':' + r[5]) }));
     await page.click('.izb-t[data-t="jezero"]'); await IZ(2);
@@ -458,6 +458,10 @@ await menuTest('menu 2/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     await click(page, 'weather:dry');
     const t0 = await ev(page, 'const i = MenuVreme.info(); return [i.settled, i.ws.snow];');
     await page.waitForTimeout(3000);
+    // (the fade is closed by the first frame drawn after its end (2.45 s): on a loaded runner that frame can still be on its way at 3 s, the
+    // snow at 0 but not settled (job 157335540559). So up to two of the menu's frames more; a fade longer than 3 s is still seen)
+    await page.evaluate(() => { window.__f3 = MenuVreme.info().frames; });
+    await page.waitForFunction(() => { const i = MenuVreme.info(); return (i.settled && !i.moving) || i.frames >= window.__f3 + 2; }, null, { timeout: 10000 }).catch(() => {});
     const t1 = await ev(page, INK + 'const i = MenuVreme.info(); return { settled: i.settled, moving: i.moving, snow: i.ws.snow, air: ink(q("#mn > canvas.wxair")), ui: ink(q("#mn > canvas.wxui")) };');
     T.check('Snow to Dry: a fade (the snow still there at first), in 3 s gone and nothing moving', !t0[0] && t0[1] > 0.5 && t1.settled && !t1.moving && t1.snow === 0 && t1.air === 0 && t1.ui === 0, JSON.stringify({ t0, t1 }));
     // under the Earth it rests; closed: it moves again
@@ -611,7 +615,7 @@ await menuTest('menu 2/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
 
 
   // 5a2. the row's mode and difficulty (the user, 16. 11. 2026): a tap the next one, no window (Chapman's Peak: Classic race, Street race,
-  //      Police chase, round again; Endless traffic, which it has not, skipped; Spa, a circuit: Classic race alone, a tap leaves it so); Easy,
+  //      Police chase, Endless traffic (its road too: Core.EN.tracks), round again; Kotor: Endless traffic, which it has not, skipped; Spa, a circuit: Classic race alone, a tap leaves it so); Easy,
   //      Medium, Hard, Super hard, round again. Police chase, Race!: the side first, in the race weekend's frame: the getaway chosen, the
   //      police's page grey; a tap on it chooses it, Back to the tracks, Race! again: the police remembered, Race! the pursuit (the player's
   //      patrol car, js/zabava/lov.js); on its side the pad's LB and RB the sides, Start the getaway's race in the police mode
@@ -628,11 +632,11 @@ await menuTest('menu 2/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     // (the row's cells, their left and width: a mode's change moves none of them, as the difficulty's; the user, 7. 12. 2026)
     const cells = () => ev(page, 'return [...root.querySelectorAll(".trow > div")].map(e => { const r = e.getBoundingClientRect(); return e.className.split(" ")[0] + ":" + r.left.toFixed(1) + "/" + r.width.toFixed(1); }).join(" ");');
     const seen = [await row(page)], at = [await cells()];
-    for (let k = 0; k < 3; k++) { await click(page, 'rmode-next'); seen.push(await row(page)); at.push(await cells()); }
+    for (let k = 0; k < 4; k++) { await click(page, 'rmode-next'); seen.push(await row(page)); at.push(await cells()); }
     T.check('the row\'s mode, a tap: no cell of the row moves (the last cell, the opponents or the police, as wide in every mode)',
       at.every(x => x.replace(/ (opp|pol|gt|clk):/, ' last:') === at[0].replace(/ (opp|pol|gt|clk):/, ' last:')), JSON.stringify(at));
-    T.check('the row\'s mode, a tap: the next one the track has, no window (Chapman\'s Peak: Classic race, Street race, Police chase, Classic race again; Endless traffic skipped)',
-      JSON.stringify(seen.map(r => r.md)) === '["Classicrace","Streetrace","Policechase","Classicrace"]' && JSON.stringify(seen.map(r => r.mode)) === '["race","duel","chase","race"]' &&
+    T.check('the row\'s mode, a tap: the next one the track has, no window (Chapman\'s Peak: Classic race, Street race, Police chase, Endless traffic, Classic race again)',
+      JSON.stringify(seen.map(r => r.md)) === '["Classicrace","Streetrace","Policechase","Endlesstraffic","Classicrace"]' && JSON.stringify(seen.map(r => r.mode)) === '["race","duel","chase","endless","race"]' &&
       seen.every(r => !r.sheet && !r.popup && r.at === 'chapman'), JSON.stringify(seen));
     const ds = [];
     for (let k = 0; k < 4; k++) { await click(page, 'diff-next'); ds.push(await row(page)); }
@@ -672,6 +676,18 @@ await menuTest('menu 2/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     T.check('Spa (a circuit, Classic race alone): a tap on the mode leaves it, no window', m0[2] === 'spa' && m0[0] === 'Classicrace' && m1[0] === 'Classicrace' && m1[1] === 'race' && !m1[2], JSON.stringify({ m0, m1 }));
     await ctx.close();
     T.check('no page errors on Spa\'s row', !real(errors).length, real(errors).join(' | '));
+  }
+  {   // (Kotor, a road without Endless traffic: the tap after Police chase skips it, Classic race again)
+    const { ctx, page, errors } = await open({ intro: 0, track: 'kotor', mode: 'race', lastTrack: 'kotor' }, { width: 360, height: 640 });
+    await ready(page);
+    await click(page, 'single');
+    const md = () => ev(page, 'return [root.querySelector(".trow .md").textContent, Menu.debug().mode, Menu.debug().list[Menu.debug().trackIdx], !!root.querySelector(".sheet, .intro")];');
+    const seen = [await md()];
+    for (let k = 0; k < 3; k++) { await click(page, 'rmode-next'); seen.push(await md()); }
+    T.check('Kotor (a road without Endless traffic): Classic race, Street race, Police chase, Classic race again; Endless traffic, which it has not, skipped, no window',
+      JSON.stringify(seen.map(r => r[0])) === '["Classicrace","Streetrace","Policechase","Classicrace"]' && JSON.stringify(seen.map(r => r[1])) === '["race","duel","chase","race"]' && seen.every(r => r[2] === 'kotor' && !r[3]), JSON.stringify(seen));
+    await ctx.close();
+    T.check('no page errors on Kotor\'s row', !real(errors).length, real(errors).join(' | '));
   }
   {
     const { ctx, page, errors } = await open({ intro: 0, track: 'chapman', mode: 'police', lastTrack: 'chapman' }, { width: 640, height: 360 });

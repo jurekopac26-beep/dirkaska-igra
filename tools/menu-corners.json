@@ -329,6 +329,19 @@
    52.9
   ]
  },
+ "dades": {
+  "s": 693,
+  "o": "2. serpentina, lestev serpentin nad dnom doline",
+  "cam": [
+   85.4,
+   41.5,
+   -224.7,
+   85.4,
+   27.4,
+   -259.7,
+   61.1
+  ]
+ },
  "santoantao": {
   "s": 1435,
   "o": "2. serpentina, par lasnic pod vrhom grebena Delgadim",
@@ -897,6 +910,32 @@
    -29.5,
    55.8
   ] },
+ "hafit": {
+  "s": 2028,
+  "o": "Serpentine pod apnenčasto steno",
+  "cam": [
+   -35,
+   190.1,
+   989.4,
+   -82.5,
+   126.6,
+   1071.6,
+   51.3
+  ]
+ },
+ "kudowa": {
+  "s": 6824,
+  "o": "Serpentina v gozdu nad Kudowo Górno",
+  "cam": [
+   -5252.6,
+   -265.3,
+   1762.4,
+   -5277.2,
+   -297.5,
+   1854.2,
+   34
+  ]
+ },
  "trebevic": {
   "s": 1218,
   "o": "Lasnice v bukovem gozdu",
@@ -934,20 +973,6 @@
    -172.3,
    109.6,
    49.9
-  ]
- },
- "giza": {
-  "s": 950,
-  "o": "Pod Veliko piramido",
-  "pick": 2,
-  "cam": [
-   -623,
-   85.1,
-   -416.9,
-   -683.6,
-   63.1,
-   -381.9,
-   51.7
   ]
  }
 }

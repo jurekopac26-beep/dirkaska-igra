@@ -81,7 +81,7 @@ const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? '
   check('the cut: a twelfth of the field (22: 2, 100: 9, 12: 1, 6: 1), never the last one left', elim.cutN(22, 22) === 2 && elim.cutN(100, 100) === 9 && elim.cutN(12, 12) === 1 && elim.cutN(6, 6) === 1 && elim.cutN(22, 2) === 1 && elim.cutN(22, 1) === 0);
   check('22 cars: 11 cuts, the last at 345 s (about 6 min); 100 cars: 11 cuts of 9', elim.cutsOf(22) === 11 && elim.lastCut(22) === 345 && elim.cutsOf(100) === 11, elim.cutsOf(22) + ' ' + elim.lastCut(22) + ' ' + elim.cutsOf(100));
   check('the laps of a circuit: enough for the cuts (Bathurst 6.2 km: 4 laps at 40 m/s, a 2 km track more), never under 3', elim.lapsFor(6213, 22) === 3 || elim.lapsFor(6213, 22) === 4 ? elim.lapsFor(2000, 22) > elim.lapsFor(6213, 22) && elim.lapsFor(50000, 22) === 3 : false, elim.lapsFor(6213, 22) + ' ' + elim.lapsFor(2000, 22));
-  check('the mode: wherever a race is (a circuit, Vršič), not on a time trial only (Harju)', elim.modes({}, ['race']).join() === 'elim' && elim.modes({}, ['race', 'tt', 'traffic']).join() === 'elim' && elim.modes({}, ['tt']).length === 0);
+  check('the mode: wherever a race is (a circuit, Vršič), not on a time trial only (an open road)', elim.modes({}, ['race']).join() === 'elim' && elim.modes({}, ['race', 'tt', 'traffic']).join() === 'elim' && elim.modes({}, ['tt']).length === 0);
   const ctxE = { md: 'elim', on: false, cr: -1, mis: false, school: false, chal: false, nv: false, tt: false, nAI: 21 };
   check('its options: the player in the middle of the grid, no fuel, no radio; not online, not a championship round, not a mission', elim.opts(Object.assign({ track: { open: false, len: 6213 } }, ctxE)).playerGrid === 11 && elim.opts(Object.assign({ track: { open: false, len: 6213 } }, ctxE)).fuel === false &&
     elim.opts(Object.assign({ track: { open: true } }, ctxE)).laps === undefined && !elim.opts(Object.assign({ track: {} }, ctxE, { on: true })) && !elim.opts(Object.assign({ track: {} }, ctxE, { cr: 0 })) && !elim.opts(Object.assign({ track: {} }, ctxE, { mis: true })));
@@ -236,14 +236,13 @@ const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? '
   trener.stop(); delete window.__zabava; delete global.Core;
 }
 
-// 7. the challenges by the road: placed by the shape (Caracoles: radar, section, drift zone, golden posts; Vršič, a test track since 6. 11. 2026, none; Bathurst: radar, section; a track
-// with a famous jump: the jump), measured as the car passes, stars and records
+// 7. the challenges by the road: placed by the shape (Caracoles: radar, section, drift zone, golden posts; Vršič, a test track since 6. 11. 2026, none; Bathurst: radar, section; Ouninpohja
+// its famous jump), measured as the car passes, stars and records
 {
   const mk = (id) => { const T = new C.Track(C.TRACKS.find(d => d.id === id)); return new C.Race(T, { numAI: 0, playerGrid: 1, laps: 1, phys: 'cs', seed: 1, playerModel: C.MODELS[4], tt: true }); };
   const ks = (r) => izzivi.plan(r).map(c => c.k).join(',');
   check('Caracoles: radar, timed section, drift zone (its hairpins), three golden posts in side roads', ks(mk('caracoles')) === 'radar,odsek,drift,smernik,smernik,smernik', ks(mk('caracoles')));
-  const jd = Object.assign({}, C.TRACKS.find(d => d.id === 'katu'), { jumpRec: { m: 57 } }), jr = new C.Race(new C.Track(jd), { numAI: 0, playerGrid: 1, laps: 1, phys: 'cs', seed: 1, playerModel: C.MODELS[4], tt: true });
-  check('Bathurst (a circuit): radar and section only; a track with a famous jump (Katu-Jaryk given one of 57 m): the jump', ks(mk('bathurst')) === 'radar,odsek' && izzivi.plan(jr).some(c => c.k === 'skok' && c.want === 57), ks(mk('bathurst')) + ' / ' + ks(jr));
+  check('Bathurst (a circuit): radar and section only; Ouninpohja: its famous jump (57 m)', ks(mk('bathurst')) === 'radar,odsek' && izzivi.plan(mk('ouninpohja')).some(c => c.k === 'skok' && c.want === 57), ks(mk('bathurst')) + ' / ' + ks(mk('ouninpohja')));
   const rb = mk('bathurst'), R = izzivi.plan(rb).find(c => c.k === 'radar');
   check('Bathurst\'s radar on the Conrod straight (about 4.9 km), the car\'s possible speed there 200-300 km/h', R.d > 4500 && R.d < 5600 && R.want * 3.6 > 200 && R.want * 3.6 < 300, Math.round(R.d) + ' m ' + Math.round(R.want * 3.6) + ' km/h');
   check('the stars: radar 0.95 of the possible: 2, 0.99: 3; section 1.05 of the ideal: 2, 1.3: none', izzivi.starsOf('radar', 0.95) === 2 && izzivi.starsOf('radar', 0.99) === 3 && izzivi.starsOf('odsek', 1.05) === 2 && izzivi.starsOf('odsek', 1.3) === 0);

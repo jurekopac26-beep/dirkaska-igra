@@ -6,7 +6,7 @@
 // as the hump grows: Rio do Rastro), a stage's own notes (def.notes: only in
 // the co-driver's words; Katu-Jaryk), the caution (a crest read with the bend behind it, a jump with a change of surface before a hairpin; Pikes
 // Peak) and the time to work the notes out (all on roads that stay: one track a country, docs/proge-po-drzavah.md).
-// A gravel descent's words: katu.test.js; the HUD: browser/sovoznik.test.mjs.
+// The rally stages' words: rally.test.js, katu.test.js; the HUD: browser/sovoznik.test.mjs.
 //   node tests/sovoznik.test.js
 'use strict';
 const { loadCore } = require('./lib/core.js');
@@ -18,7 +18,7 @@ const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? '
 // 1. the roads: the 15 of the plan (Pikes Peak twice: tarmac and gravel) but those since moved to the test tracks (one track a country,
 // the user's choices of 5 and 6. 11. 2026: Vršič #394, Mount Buller and Sani #379; frozen until deleted), a new road on its own; no test
 // track, no road of the USA but Pikes Peak
-const PLAN = ['tianmen', 'rastro', 'vrsic', 'caracoles', 'chapman', 'katu', 'pikes', 'pikesg'];   // (the plan's frozen roads, removed 20. 12. 2026, and Harju, 22. 12. 2026, left out)
+const PLAN = ['tianmen', 'rastro', 'vrsic', 'caracoles', 'chapman', 'ouninpohja', 'katu', 'pikes', 'pikesg'];   // (the plan's removed roads left out, #1756)
 const ROADS = PLAN.filter(id => { const d = C.TRACKS.find(x => x.id === id); return d && !d.test; });
 const roads = C.TRACKS.filter(d => C.codrvRoad(d));
 {
