@@ -1,11 +1,11 @@
 {
  "sim": {
   "ujarras/race/cs": {
-   "digest": "45f9a12d3255b756bffab0ff",
-   "lead": 2156.7,
+   "digest": "95cc63851c9f31373ae308d5",
+   "lead": 2160.3,
    "car0": [
-    -1466.19,
-    -901.77
+    -1476.9,
+    -904.63
    ],
    "cover": {
     "dmg": 0.01,
@@ -15,7 +15,7 @@
    }
   },
   "ujarras/demo/cs": {
-   "digest": "45b9ce717b9e0c31d7d82bb7",
+   "digest": "fd2c748bbe0c2b8e6bbbbc8c",
    "lead": 2329.7,
    "car0": [
     -1757.31,
@@ -23,13 +23,13 @@
    ],
    "cover": {
     "dmg": 0,
-    "loose": 5,
+    "loose": 0,
     "rescues": 0,
     "repairs": 0
    }
   },
   "ujarras/upg/cs": {
-   "digest": "4e77457f4efbab553b125547",
+   "digest": "09d017906d0b354a603674b7",
    "lead": 2332.4,
    "car0": [
     -1758.95,
@@ -43,57 +43,57 @@
    }
   },
   "ujarras/crash/cs": {
-   "digest": "7c3f652cf51853e866e5313b",
+   "digest": "801c72f8154c1cb947568ef3",
    "lead": 2143,
    "car0": [
-    -1432.04,
-    -894.41
+    -1414.08,
+    -885.82
    ],
    "cover": {
-    "dmg": 0.31,
+    "dmg": 0.34,
     "loose": 2,
     "rescues": 0,
     "repairs": 0
    }
   },
   "ujarras/formula/cs": {
-   "digest": "3ce591b9d59f5aa4fb67f00c",
-   "lead": 2510.9,
+   "digest": "fadb2fb858a1becc95a077fd",
+   "lead": 2510.6,
    "car0": [
-    -1779.77,
-    -1015.57
+    -1775.79,
+    -1006.19
    ],
    "cover": {
     "dmg": 1,
-    "loose": 3,
+    "loose": 2,
     "rescues": 0,
     "repairs": 0
    }
   },
   "ujarras/lm/cs": {
-   "digest": "c08d46bcfc222f504e5f29c7",
-   "lead": 2479.1,
+   "digest": "f9b02cc95323a210ffd46c6d",
+   "lead": 2474.7,
    "car0": [
-    -1749.64,
-    -952.18
+    -1743.82,
+    -946.96
    ],
    "cover": {
-    "dmg": 0.69,
-    "loose": 4,
+    "dmg": 1,
+    "loose": 5,
     "rescues": 0,
     "repairs": 0
    }
   },
   "ujarras/car/cs": {
-   "digest": "80beaa91a637e68e411d962a",
-   "lead": 2128.1,
+   "digest": "d01c63536cc88d4bd5fba558",
+   "lead": 2127.8,
    "car0": [
-    -1367.99,
-    -837.89
+    -1375.86,
+    -850.42
    ],
    "cover": {
-    "dmg": 0.43,
-    "loose": 1,
+    "dmg": 0.59,
+    "loose": 2,
     "rescues": 0,
     "repairs": 0
    }
@@ -103,52 +103,52 @@
   "ujarras/cs": {
    "finished": 13,
    "cars": 13,
-   "winner": 68.07,
+   "winner": 67.83,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "2ea31bd4e0ecd552d36aaceb"
+   "digest": "98eb25adb2bcaf358990ce90"
   },
   "ujarras/cs/rain": {
    "finished": 13,
    "cars": 13,
-   "winner": 81.21,
+   "winner": 81.26,
    "spins": 0,
-   "walls": 0,
+   "walls": 2,
    "rescues": 0,
    "nan": false,
-   "digest": "2a4338f2bb4d87eab6dec957"
+   "digest": "725164cbccd734a20f50e4de"
   },
   "ujarras/cs/formula": {
    "finished": 13,
    "cars": 13,
-   "winner": 58.03,
+   "winner": 58.02,
    "spins": 0,
-   "walls": 0,
+   "walls": 1,
    "rescues": 0,
    "nan": false,
-   "digest": "678c5e75280a7f9a83641cec"
+   "digest": "03a1a59fedb9f7949684c10f"
   },
   "ujarras/cs/lm": {
    "finished": 13,
    "cars": 13,
-   "winner": 59.77,
-   "spins": 1,
-   "walls": 3,
-   "rescues": 1,
+   "winner": 60.32,
+   "spins": 0,
+   "walls": 10,
+   "rescues": 0,
    "nan": false,
-   "digest": "5b5945be42fc7b4457816355"
+   "digest": "20a455a0f646bc6966b18271"
   },
   "ujarras/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 68.11,
+   "winner": 68.21,
    "spins": 0,
-   "walls": 4,
+   "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "181f131e48aec2c6c061e2dd"
+   "digest": "2072f75755e0d7057ec69cfa"
   }
  },
  "world": {

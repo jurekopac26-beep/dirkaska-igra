@@ -1,21 +1,21 @@
 {
  "sim": {
   "kildare/race/cs": {
-   "digest": "7ab00da29abf2fa47fe6ead5",
-   "lead": 1623.5,
+   "digest": "56e96abe8b9115fc4ba6fd8e",
+   "lead": 1635.9,
    "car0": [
-    -287.2,
-    53.44
+    -304.54,
+    56.15
    ],
    "cover": {
-    "dmg": 0.01,
+    "dmg": 0,
     "loose": 0,
     "rescues": 0,
     "repairs": 0
    }
   },
   "kildare/demo/cs": {
-   "digest": "70d68071f930344cf442113e",
+   "digest": "8a6ce17e3cb02356b7dc34a4",
    "lead": 1711.6,
    "car0": [
     -232.16,
@@ -29,11 +29,11 @@
    }
   },
   "kildare/upg/cs": {
-   "digest": "a76f217681b4e32534794497",
+   "digest": "b793307aa7c66e488a84b6c6",
    "lead": 1706.6,
    "car0": [
-    -277.35,
-    -5.07
+    -278.97,
+    -4.42
    ],
    "cover": {
     "dmg": 0,
@@ -43,53 +43,53 @@
    }
   },
   "kildare/crash/cs": {
-   "digest": "5136bf140b52974d6ad3f5cb",
+   "digest": "dd97a05d4045d3588eccf675",
    "lead": 1613.8,
    "car0": [
-    -176.76,
-    28.2
+    -148.83,
+    30.13
    ],
    "cover": {
-    "dmg": 0.59,
+    "dmg": 0.6,
     "loose": 2,
     "rescues": 0,
     "repairs": 0
    }
   },
   "kildare/formula/cs": {
-   "digest": "91e09d4372dec501a73cf22d",
-   "lead": 1687.5,
+   "digest": "e951716e85df756eb15c2237",
+   "lead": 1687.2,
    "car0": [
-    -247.26,
-    42.07
+    -245.53,
+    42.55
    ],
    "cover": {
-    "dmg": 0.77,
-    "loose": 5,
+    "dmg": 0.78,
+    "loose": 4,
     "rescues": 1,
     "repairs": 0
    }
   },
   "kildare/lm/cs": {
-   "digest": "f00be20e0e88a0be440eb0e0",
+   "digest": "2729fa58278d8a2def2aeca1",
    "lead": 1672.2,
    "car0": [
-    -257,
-    49.14
+    -235.87,
+    40.29
    ],
    "cover": {
-    "dmg": 0.75,
+    "dmg": 0.74,
     "loose": 4,
     "rescues": 1,
     "repairs": 0
    }
   },
   "kildare/car/cs": {
-   "digest": "dc68d1186520aa31ae337786",
+   "digest": "90c55e5ab4a94813a851c8e0",
    "lead": 1613.8,
    "car0": [
-    -169.44,
-    30.36
+    -168.55,
+    30.14
    ],
    "cover": {
     "dmg": 1,
@@ -103,52 +103,52 @@
   "kildare/cs": {
    "finished": 13,
    "cars": 13,
-   "winner": 80.59,
+   "winner": 80.08,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "6e9832c9cc9efdaeaa103f4f"
+   "digest": "5fc2c30da508a04a7c72f176"
   },
   "kildare/cs/rain": {
    "finished": 13,
    "cars": 13,
-   "winner": 96.19,
+   "winner": 96.12,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "ed60159c7da87391f49b5f3f"
+   "digest": "a0821edd62f0f7875e04c1d1"
   },
   "kildare/cs/formula": {
    "finished": 13,
    "cars": 13,
-   "winner": 76.91,
+   "winner": 76.81,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "2673c4f4e95db9cd1ef1f312"
+   "digest": "0fb21ee84bac912fdebd79c2"
   },
   "kildare/cs/lm": {
    "finished": 13,
    "cars": 13,
-   "winner": 77.57,
-   "spins": 1,
-   "walls": 2,
+   "winner": 77.59,
+   "spins": 0,
+   "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "2dcdbeab87d07a6c8ebe2b00"
+   "digest": "ac3ccf23b55e09b995f13a09"
   },
   "kildare/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 80.78,
+   "winner": 80.82,
    "spins": 0,
-   "walls": 1,
+   "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "9ef00c5c5135fedc4daac2aa"
+   "digest": "f21ca769896d5d0abc61bb59"
   }
  },
  "world": {

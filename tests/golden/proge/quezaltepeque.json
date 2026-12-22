@@ -1,21 +1,21 @@
 {
  "sim": {
   "quezaltepeque/race/cs": {
-   "digest": "a8f5854874a6b7615a3bb9fe",
-   "lead": 1990.1,
+   "digest": "ffb7c47ce228b9c707a5cf5d",
+   "lead": 1997.1,
    "car0": [
-    -116.94,
-    222.47
+    -80.28,
+    215.2
    ],
    "cover": {
-    "dmg": 0.02,
+    "dmg": 0,
     "loose": 0,
     "rescues": 0,
     "repairs": 0
    }
   },
   "quezaltepeque/demo/cs": {
-   "digest": "d78d9727e3e02f00cb868b92",
+   "digest": "c050d42d29b938d061b3d77b",
    "lead": 2167.8,
    "car0": [
     168.21,
@@ -23,13 +23,13 @@
    ],
    "cover": {
     "dmg": 0,
-    "loose": 1,
+    "loose": 0,
     "rescues": 0,
     "repairs": 0
    }
   },
   "quezaltepeque/upg/cs": {
-   "digest": "841c10563d418d71cdc86b99",
+   "digest": "0f2c275ebb7b9562e6a42964",
    "lead": 2151.5,
    "car0": [
     152.02,
@@ -43,25 +43,25 @@
    }
   },
   "quezaltepeque/crash/cs": {
-   "digest": "1280be32610432bf2418eb19",
+   "digest": "f7c4a1d97a46ef0b5eceab96",
    "lead": 4495.2,
    "car0": [
-    345.95,
-    -185.69
+    259.95,
+    -139
    ],
    "cover": {
-    "dmg": 0.57,
+    "dmg": 0.59,
     "loose": 1,
     "rescues": 0,
     "repairs": 1
    }
   },
   "quezaltepeque/formula/cs": {
-   "digest": "992dd8e7cc91b53002aace2e",
-   "lead": 5491.5,
+   "digest": "606951b8e0d2b79276c63956",
+   "lead": 5500.2,
    "car0": [
-    226.36,
-    93.16
+    238.68,
+    103.21
    ],
    "cover": {
     "dmg": 1,
@@ -71,11 +71,11 @@
    }
   },
   "quezaltepeque/lm/cs": {
-   "digest": "b95d9fcbc954e45506c15638",
-   "lead": 5457.3,
+   "digest": "1f90dfa5e4f46a46267c7a92",
+   "lead": 5459.2,
    "car0": [
-    174.1,
-    86.93
+    195.61,
+    87.26
    ],
    "cover": {
     "dmg": 1,
@@ -85,11 +85,11 @@
    }
   },
   "quezaltepeque/car/cs": {
-   "digest": "1a7deff7615bfdb6c1a2f101",
+   "digest": "1b359b70a15d62bcac4a4147",
    "lead": 4837,
    "car0": [
-    450.36,
-    -57.98
+    458.08,
+    -77.86
    ],
    "cover": {
     "dmg": 0.62,
@@ -103,52 +103,52 @@
   "quezaltepeque/cs": {
    "finished": 13,
    "cars": 13,
-   "winner": 176,
+   "winner": 176.57,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "f08bc7ae638426aa71a6e5a2"
+   "digest": "bbb161156ca9e3b8edae0ced"
   },
   "quezaltepeque/cs/rain": {
    "finished": 13,
    "cars": 13,
-   "winner": 209.51,
+   "winner": 207.64,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "68fb6bf995ebf428df36028c"
+   "digest": "898b88a23a7969efc0b1a397"
   },
   "quezaltepeque/cs/formula": {
    "finished": 13,
    "cars": 13,
-   "winner": 153.23,
+   "winner": 153.84,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "e25348fd8f1932075d47b9df"
+   "digest": "7900726687b70afc30a211b0"
   },
   "quezaltepeque/cs/lm": {
    "finished": 13,
    "cars": 13,
-   "winner": 155.49,
+   "winner": 155.31,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "1a527a8cb75cb5fa3c3e8d9b"
+   "digest": "d155333dec24df927768fb94"
   },
   "quezaltepeque/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 179.03,
+   "winner": 179.45,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "ec2e5543fa21943ed4d191ec"
+   "digest": "96351efd4356bbb765a6d3de"
   }
  },
  "world": {

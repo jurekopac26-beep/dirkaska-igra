@@ -1,21 +1,21 @@
 {
  "sim": {
   "aguascalientes/race/cs": {
-   "digest": "cf5dca0790a1301cb5c62615",
-   "lead": 2453.6,
+   "digest": "fe9deeb06a3629415237a935",
+   "lead": 2450.6,
    "car0": [
-    -107.75,
-    -226.24
+    -107.06,
+    -245.12
    ],
    "cover": {
-    "dmg": 0.03,
+    "dmg": 0,
     "loose": 0,
     "rescues": 0,
     "repairs": 0
    }
   },
   "aguascalientes/demo/cs": {
-   "digest": "fa572c304c9ef5912437fe84",
+   "digest": "7b6269207f2b37354983ae44",
    "lead": 2641.6,
    "car0": [
     -23.89,
@@ -29,7 +29,7 @@
    }
   },
   "aguascalientes/upg/cs": {
-   "digest": "802f2340d9e10982eaf5d145",
+   "digest": "aef6277db0c71983b34c75fa",
    "lead": 2675.4,
    "car0": [
     -0.41,
@@ -43,25 +43,25 @@
    }
   },
   "aguascalientes/crash/cs": {
-   "digest": "4efb36e7023fc3cc1b2d8d6c",
-   "lead": 3198.2,
+   "digest": "029c94ba32796b26c3e10d51",
+   "lead": 3197.8,
    "car0": [
-    -74.67,
-    -309.16
+    -95.74,
+    -276.45
    ],
    "cover": {
-    "dmg": 0.78,
-    "loose": 2,
+    "dmg": 0.4,
+    "loose": 1,
     "rescues": 0,
     "repairs": 1
    }
   },
   "aguascalientes/formula/cs": {
-   "digest": "47f9b1af31fb7b8b1fd46ab5",
-   "lead": 4884.5,
+   "digest": "feb7626d92fa5cc35d925e23",
+   "lead": 4883.7,
    "car0": [
-    -96.33,
-    -167.64
+    -97.23,
+    -172.2
    ],
    "cover": {
     "dmg": 1,
@@ -71,11 +71,11 @@
    }
   },
   "aguascalientes/lm/cs": {
-   "digest": "adc448f82c59cac53226dcd4",
-   "lead": 4758.5,
+   "digest": "ee0c69b63e3ed5b427872e1c",
+   "lead": 4763.2,
    "car0": [
-    81.97,
-    -321.14
+    215.41,
+    -217.56
    ],
    "cover": {
     "dmg": 1,
@@ -85,11 +85,11 @@
    }
   },
   "aguascalientes/car/cs": {
-   "digest": "f5bbf81d5545f76ebc081680",
+   "digest": "a90671f3cdfb540952424f71",
    "lead": 3980,
    "car0": [
-    316.44,
-    -117.16
+    317.04,
+    -116.34
    ],
    "cover": {
     "dmg": 0.4,
@@ -103,52 +103,52 @@
   "aguascalientes/cs": {
    "finished": 13,
    "cars": 13,
-   "winner": 64.88,
+   "winner": 64.89,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "d851d18b65ac911ce3dbe2af"
+   "digest": "7bbdf35164008eda112a9fae"
   },
   "aguascalientes/cs/rain": {
    "finished": 13,
    "cars": 13,
-   "winner": 77.58,
+   "winner": 77.37,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "fefc8f387303a0eff2400c65"
+   "digest": "a803f5d0ad0aabd170399b44"
   },
   "aguascalientes/cs/formula": {
    "finished": 13,
    "cars": 13,
-   "winner": 54.51,
+   "winner": 54.67,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "de0c2e74eb83652eeb280ba0"
+   "digest": "84d67c5c17b966fbb038dbdf"
   },
   "aguascalientes/cs/lm": {
    "finished": 13,
    "cars": 13,
-   "winner": 55.44,
+   "winner": 55.13,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "5c0c5f6eb6d0d5c671963a2f"
+   "digest": "003f9c6ac5ee7c5d276711c3"
   },
   "aguascalientes/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 65.32,
+   "winner": 65.16,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "ec80908682945cf4fa25141c"
+   "digest": "e2f31f8d36416ea334a75381"
   }
  },
  "world": {

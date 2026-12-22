@@ -1,11 +1,11 @@
 {
  "sim": {
   "bikernieki/race/cs": {
-   "digest": "1e7dbbdc65851a1a7ad93e0a",
-   "lead": 2384.2,
+   "digest": "8223b694283874d9bfa2b8fc",
+   "lead": 2385.5,
    "car0": [
-    -574.41,
-    -878.33
+    -571.66,
+    -885.13
    ],
    "cover": {
     "dmg": 0,
@@ -15,7 +15,7 @@
    }
   },
   "bikernieki/demo/cs": {
-   "digest": "81856f0f45a76c49242d60c7",
+   "digest": "38d90c86479cbdea9f0c3b0f",
    "lead": 2500.9,
    "car0": [
     -446.69,
@@ -29,7 +29,7 @@
    }
   },
   "bikernieki/upg/cs": {
-   "digest": "9dfd8b0becfb29c1ea68c07e",
+   "digest": "f9b3ef2cd28feaeccf9f84fe",
    "lead": 2540.6,
    "car0": [
     -413.91,
@@ -43,57 +43,57 @@
    }
   },
   "bikernieki/crash/cs": {
-   "digest": "4e80e8f5bdf53ddf97d36cbc",
+   "digest": "7de20ab81a4e1400e50da298",
    "lead": 5692.2,
    "car0": [
-    -245.44,
-    64.44
+    -231.95,
+    134.68
    ],
    "cover": {
-    "dmg": 0.54,
+    "dmg": 0.65,
     "loose": 1,
     "rescues": 0,
     "repairs": 1
    }
   },
   "bikernieki/formula/cs": {
-   "digest": "6ea8f0d442c3e6b00767f1c0",
+   "digest": "a24d07de975d59ace613edb2",
    "lead": 7275.2,
    "car0": [
-    -532.22,
-    -924.43
+    -530.7,
+    -925
    ],
    "cover": {
-    "dmg": 1,
+    "dmg": 0.97,
     "loose": 2,
     "rescues": 0,
     "repairs": 1
    }
   },
   "bikernieki/lm/cs": {
-   "digest": "ad475d84d6c9590183398893",
-   "lead": 7172.5,
+   "digest": "820fb01c3eb359495fa41346",
+   "lead": 7172.9,
    "car0": [
-    -506.14,
-    -929.95
+    -497.91,
+    -930.16
    ],
    "cover": {
-    "dmg": 0.79,
+    "dmg": 0.77,
     "loose": 2,
     "rescues": 0,
     "repairs": 1
    }
   },
   "bikernieki/car/cs": {
-   "digest": "aee25cd73e0ec2397e719758",
-   "lead": 6130,
+   "digest": "61c2f4ef706bb447e44f15fc",
+   "lead": 6129.6,
    "car0": [
-    -403.21,
-    -284.94
+    -427.78,
+    -307.79
    ],
    "cover": {
-    "dmg": 0.81,
-    "loose": 3,
+    "dmg": 0.59,
+    "loose": 1,
     "rescues": 0,
     "repairs": 1
    }
@@ -103,52 +103,52 @@
   "bikernieki/cs": {
    "finished": 13,
    "cars": 13,
-   "winner": 172.64,
+   "winner": 172.65,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "c0a252cc40345cfdc3761cf3"
+   "digest": "6f2cbff39e0c93b732237568"
   },
   "bikernieki/cs/rain": {
    "finished": 13,
    "cars": 13,
-   "winner": 205.13,
+   "winner": 205.12,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "0cc1f6794ee2d8691e0e7832"
+   "digest": "541e4ecd632fb3a5633ea387"
   },
   "bikernieki/cs/formula": {
    "finished": 13,
    "cars": 13,
-   "winner": 148.14,
+   "winner": 148.23,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "4b850cbd0dbcd74ebec8a01b"
+   "digest": "3db6ad00c3d3ddf556a9241c"
   },
   "bikernieki/cs/lm": {
    "finished": 13,
    "cars": 13,
-   "winner": 150.01,
+   "winner": 150.26,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "61ba6b7a0b6e2967ee2ba584"
+   "digest": "cec667e81e6c6ddcadc73e23"
   },
   "bikernieki/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 169.95,
+   "winner": 170.01,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "d16d19465a0a51f6a47e55c5"
+   "digest": "b03eee258ae775eec1b05c01"
   }
  },
  "world": {

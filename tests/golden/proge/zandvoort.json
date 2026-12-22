@@ -1,21 +1,21 @@
 {
  "sim": {
   "zandvoort/race/cs": {
-   "digest": "877db5690c5737ce09f2570a",
-   "lead": 2260.1,
+   "digest": "6bb5db564cb54f16f74f833e",
+   "lead": 2269,
    "car0": [
-    541.66,
-    328.24
+    513.02,
+    303.88
    ],
    "cover": {
-    "dmg": 0.01,
+    "dmg": 0,
     "loose": 0,
     "rescues": 0,
     "repairs": 0
    }
   },
   "zandvoort/demo/cs": {
-   "digest": "6aff37f789843b99442cd8e9",
+   "digest": "cee496b6012157bedefd1be5",
    "lead": 2400.4,
    "car0": [
     618.03,
@@ -29,11 +29,11 @@
    }
   },
   "zandvoort/upg/cs": {
-   "digest": "3e471993849cee856f21b2e5",
+   "digest": "b2664b4da64bb1fab6b57c39",
    "lead": 2386.1,
    "car0": [
-    603.54,
-    222.11
+    603.56,
+    222.1
    ],
    "cover": {
     "dmg": 0,
@@ -43,57 +43,57 @@
    }
   },
   "zandvoort/crash/cs": {
-   "digest": "06300a813a8896d92623a49c",
+   "digest": "28bd5fde09eaf0376ee9dccc",
    "lead": 6365.4,
    "car0": [
-    50.9,
-    91.91
+    47.07,
+    90.61
    ],
    "cover": {
-    "dmg": 0.56,
+    "dmg": 0.58,
     "loose": 1,
     "rescues": 0,
     "repairs": 1
    }
   },
   "zandvoort/formula/cs": {
-   "digest": "212d4f6264ea5355fdfaf536",
-   "lead": 7790.3,
+   "digest": "0946cc79c2d25897ba648233",
+   "lead": 7791.9,
    "car0": [
-    557.49,
-    235.18
+    584.01,
+    227.59
    ],
    "cover": {
-    "dmg": 0.73,
+    "dmg": 0.72,
     "loose": 2,
     "rescues": 0,
     "repairs": 1
    }
   },
   "zandvoort/lm/cs": {
-   "digest": "5d0ab06abbbe6d5ee82f60ea",
-   "lead": 7714.2,
+   "digest": "4d4c559db21a36c28c98fa30",
+   "lead": 7713.9,
    "car0": [
-    504.59,
-    271.92
+    516.45,
+    303.7
    ],
    "cover": {
-    "dmg": 0.91,
+    "dmg": 0.96,
     "loose": 2,
     "rescues": 0,
     "repairs": 1
    }
   },
   "zandvoort/car/cs": {
-   "digest": "28c910ac8954b9dba0ee0bc6",
+   "digest": "c2749989a4500034129d5721",
    "lead": 6717.5,
    "car0": [
-    169.26,
-    68.89
+    232.51,
+    60.42
    ],
    "cover": {
     "dmg": 1,
-    "loose": 8,
+    "loose": 4,
     "rescues": 0,
     "repairs": 1
    }
@@ -103,52 +103,52 @@
   "zandvoort/cs": {
    "finished": 13,
    "cars": 13,
-   "winner": 208.35,
+   "winner": 208.11,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "d02e2817f4d0c0f0d26bd20e"
+   "digest": "f906bca8f9cbde0f370b55ca"
   },
   "zandvoort/cs/rain": {
    "finished": 13,
    "cars": 13,
-   "winner": 246.18,
+   "winner": 249.4,
    "spins": 1,
    "walls": 1,
    "rescues": 0,
    "nan": false,
-   "digest": "9876e6deb598d664d7c8ad69"
+   "digest": "3aec6a12a64642b8ce39652f"
   },
   "zandvoort/cs/formula": {
    "finished": 13,
    "cars": 13,
-   "winner": 180.11,
+   "winner": 179.42,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "a289952e8a9e85a350f067b9"
+   "digest": "23ce5dbd9d7755bab1c03375"
   },
   "zandvoort/cs/lm": {
    "finished": 13,
    "cars": 13,
-   "winner": 180.82,
+   "winner": 180.88,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "86db240edd9655ffbb630387"
+   "digest": "c16cb4869311b9d7db376ca0"
   },
   "zandvoort/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 213.42,
+   "winner": 214.02,
    "spins": 0,
-   "walls": 0,
+   "walls": 2,
    "rescues": 0,
    "nan": false,
-   "digest": "bde6435d70e019420ef822b6"
+   "digest": "b0c332d622321bd80b08d97b"
   }
  },
  "world": {

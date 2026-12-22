@@ -1,21 +1,21 @@
 {
  "sim": {
   "kanaba/race/cs": {
-   "digest": "423ebdff9a8c2296ba2b0f7c",
-   "lead": 1883.8,
+   "digest": "73fed0dd6c2e65a8ccdf3774",
+   "lead": 1875.9,
    "car0": [
-    -1182.49,
-    -618.32
+    -1185.72,
+    -581.28
    ],
    "cover": {
-    "dmg": 0.02,
+    "dmg": 0,
     "loose": 0,
     "rescues": 0,
     "repairs": 0
    }
   },
   "kanaba/demo/cs": {
-   "digest": "22fa3d1a2a6550702e43a32c",
+   "digest": "e6370b049518a2c3ba45ad86",
    "lead": 2016.2,
    "car0": [
     -1277.81,
@@ -23,17 +23,17 @@
    ],
    "cover": {
     "dmg": 0,
-    "loose": 1,
+    "loose": 0,
     "rescues": 0,
     "repairs": 0
    }
   },
   "kanaba/upg/cs": {
-   "digest": "a6c1bf0d1632d52e3739daab",
+   "digest": "bb6abf52d1d3e05bbc3d8336",
    "lead": 1983.7,
    "car0": [
-    -1228.64,
-    -679.44
+    -1233.36,
+    -675.12
    ],
    "cover": {
     "dmg": 0,
@@ -43,39 +43,39 @@
    }
   },
   "kanaba/crash/cs": {
-   "digest": "ba7ea9c48a934aeec2c590b4",
-   "lead": 1851.4,
+   "digest": "6b8de4021a906e8a0aaf0521",
+   "lead": 1851.5,
    "car0": [
-    -1110.9,
-    -521.43
+    -1117.84,
+    -514.67
    ],
    "cover": {
-    "dmg": 0.71,
-    "loose": 3,
-    "rescues": 0,
+    "dmg": 1,
+    "loose": 4,
+    "rescues": 1,
     "repairs": 0
    }
   },
   "kanaba/formula/cs": {
-   "digest": "8c65806d560448e46065fb0b",
-   "lead": 2033.7,
+   "digest": "fbc2a07a0177bbfc7ae87afe",
+   "lead": 2034,
    "car0": [
-    -1197.97,
-    -699.58
+    -1198.79,
+    -703.91
    ],
    "cover": {
-    "dmg": 0.9,
+    "dmg": 0.92,
     "loose": 3,
     "rescues": 0,
     "repairs": 0
    }
   },
   "kanaba/lm/cs": {
-   "digest": "06d5977e6825b206d1b28d62",
-   "lead": 2012.7,
+   "digest": "7f9e080839371a62ed2d4f27",
+   "lead": 2012.6,
    "car0": [
-    -1171.8,
-    -662.25
+    -1171.87,
+    -658.71
    ],
    "cover": {
     "dmg": 1,
@@ -85,15 +85,15 @@
    }
   },
   "kanaba/car/cs": {
-   "digest": "d6f21176e73d23da1b28074d",
+   "digest": "0ff77fa518cac07d8d8cf7df",
    "lead": 1849.8,
    "car0": [
-    -1126.58,
-    -506.33
+    -1133.04,
+    -501.7
    ],
    "cover": {
-    "dmg": 0.78,
-    "loose": 7,
+    "dmg": 0.72,
+    "loose": 9,
     "rescues": 1,
     "repairs": 0
    }
@@ -103,52 +103,52 @@
   "kanaba/cs": {
    "finished": 13,
    "cars": 13,
-   "winner": 162.93,
+   "winner": 160.16,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "b262fd2f5c70fd8efa24f9ff"
+   "digest": "3f237b6dafa9600a51972ebc"
   },
   "kanaba/cs/rain": {
    "finished": 13,
    "cars": 13,
-   "winner": 191.52,
+   "winner": 191.5,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "a688a5f937c15ad085ed8e32"
+   "digest": "1997b4b8972b2fa7b98345ed"
   },
   "kanaba/cs/formula": {
    "finished": 13,
    "cars": 13,
-   "winner": 146.62,
+   "winner": 146.7,
    "spins": 0,
-   "walls": 2,
+   "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "697b49d1af3fdde70c7f22a0"
+   "digest": "59eb436446e09d201ee4b1d1"
   },
   "kanaba/cs/lm": {
    "finished": 13,
    "cars": 13,
-   "winner": 147.22,
+   "winner": 148.45,
    "spins": 0,
-   "walls": 2,
+   "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "29ccecaf4c9d5bba44120b5f"
+   "digest": "fed10b484b40b3a411e4d773"
   },
   "kanaba/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 163.79,
+   "winner": 163.82,
    "spins": 0,
-   "walls": 3,
+   "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "19d2126263a7269f36bb5833"
+   "digest": "46ee92c84325ba0f2a10b63a"
   }
  },
  "world": {

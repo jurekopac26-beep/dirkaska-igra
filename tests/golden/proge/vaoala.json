@@ -1,11 +1,11 @@
 {
  "sim": {
   "vaoala/race/cs": {
-   "digest": "a7354e8e085ffda51ab7f89d",
-   "lead": 1937.6,
+   "digest": "718813e6514eb0f94c0c5514",
+   "lead": 1932.3,
    "car0": [
-    -773.04,
-    1342.96
+    -775.66,
+    1345.36
    ],
    "cover": {
     "dmg": 0,
@@ -15,8 +15,8 @@
    }
   },
   "vaoala/demo/cs": {
-   "digest": "7602dc4e53182c793de52619",
-   "lead": 1941.8,
+   "digest": "32d289383a03e7a37176fd68",
+   "lead": 1941.4,
    "car0": [
     -5.21,
     105.4
@@ -29,11 +29,11 @@
    }
   },
   "vaoala/upg/cs": {
-   "digest": "d308e46d5cb4d30e909a59fa",
+   "digest": "c8d9c3f9eac89c188c879f51",
    "lead": 1992.1,
    "car0": [
     -809.72,
-    1458.81
+    1458.97
    ],
    "cover": {
     "dmg": 0,
@@ -43,25 +43,11 @@
    }
   },
   "vaoala/crash/cs": {
-   "digest": "a91c0427127bc7846fe32b6a",
-   "lead": 1938.4,
+   "digest": "644d32fa485dd39535093967",
+   "lead": 1928.4,
    "car0": [
-    -773.46,
-    1343.78
-   ],
-   "cover": {
-    "dmg": 0.29,
-    "loose": 1,
-    "rescues": 0,
-    "repairs": 0
-   }
-  },
-  "vaoala/formula/cs": {
-   "digest": "83715292e8e414356c0a02db",
-   "lead": 2013.9,
-   "car0": [
-    -811.26,
-    1464.18
+    -751.18,
+    1322.92
    ],
    "cover": {
     "dmg": 0.31,
@@ -70,12 +56,12 @@
     "repairs": 0
    }
   },
-  "vaoala/lm/cs": {
-   "digest": "ae1c73b5f0f0625d9c01e00c",
-   "lead": 2000.5,
+  "vaoala/formula/cs": {
+   "digest": "648d98b88bf7baa1aee3085f",
+   "lead": 2011.1,
    "car0": [
-    -815.46,
-    1417.78
+    -813.13,
+    1456.3
    ],
    "cover": {
     "dmg": 0.35,
@@ -84,16 +70,30 @@
     "repairs": 0
    }
   },
-  "vaoala/car/cs": {
-   "digest": "7fd466788d36f51bd67e323a",
-   "lead": 1917.2,
+  "vaoala/lm/cs": {
+   "digest": "9516006cb4fc2e926f0d8ab0",
+   "lead": 1999.9,
    "car0": [
-    -706.56,
-    1308.44
+    -792,
+    1359.19
    ],
    "cover": {
-    "dmg": 0.47,
+    "dmg": 0.34,
     "loose": 1,
+    "rescues": 1,
+    "repairs": 0
+   }
+  },
+  "vaoala/car/cs": {
+   "digest": "b987451e4c5d6f801737f2ed",
+   "lead": 1917.2,
+   "car0": [
+    -644.06,
+    1312.35
+   ],
+   "cover": {
+    "dmg": 0.62,
+    "loose": 3,
     "rescues": 1,
     "repairs": 0
    }
@@ -105,30 +105,30 @@
    "cars": 13,
    "winner": 59.52,
    "spins": 0,
-   "walls": 1,
+   "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "96f43d3ca30851f79651f001"
+   "digest": "e4851dd6984b27fe8f5620a2"
   },
   "vaoala/cs/rain": {
    "finished": 13,
    "cars": 13,
-   "winner": 72.44,
+   "winner": 72.45,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "bdc5720d89f1fbd6d98971a6"
+   "digest": "d393a59147d1a03b1a326b92"
   },
   "vaoala/cs/formula": {
    "finished": 13,
    "cars": 13,
-   "winner": 52.14,
+   "winner": 51.97,
    "spins": 0,
-   "walls": 3,
+   "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "6f182ccec923ddb6cbff991b"
+   "digest": "1f32726402ef13f925c9115c"
   },
   "vaoala/cs/lm": {
    "finished": 13,
@@ -138,17 +138,17 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "894d6746852298823cfb7f28"
+   "digest": "adb661fe4b2385962c606464"
   },
   "vaoala/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 59.25,
+   "winner": 59.39,
    "spins": 0,
-   "walls": 1,
+   "walls": 3,
    "rescues": 0,
    "nan": false,
-   "digest": "00b6f5812f0563d7ffc609ba"
+   "digest": "4dff3645392da16803861e6f"
   }
  },
  "world": {
