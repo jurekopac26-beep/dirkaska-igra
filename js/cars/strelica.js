@@ -76,7 +76,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         engine: [-0.72, 0.52], engRear: true, crush: { x0: 0, x1: 0, z: 0 },   // (the V8's top under the cover; no roof: a crushed roof bends nothing)
       },
       wheels: { style: 'wire', w: 0.135, wR: 0.175, rimK: 0.62, arch: false },
-      hi: true, budget: { outer: 1480, inner: 1400 }, budgetHi: { inner: 1750 },   // (the V8's bay in full and the underside, both in the inner block: 1295, Visoki 1747; the open cockpit in the outer one, in sight from above: 1473 on both; Visoki's own outer stays the default, the room for the garage's parts)
+      hi: true, budget: { outer: 1480, inner: 1400 }, budgetHi: { inner: 1750 },   // (the V8's bay in full and the underside, both in the inner block with the pedals: 1325, Visoki 1749; the open cockpit in the outer one, in sight from above: 1478 on both; Visoki's own outer stays the default, the room for the garage's parts)
       regions: [{ part: 'cover', x: [-2, -0.34], bands: ['window', 'edge', 'crown'] }],   // (for the loft's panels and decals: every primitive is in an explicit part)
       build(K) {
         const P = K.paint, S = K.strp, B = K.black, G = K.GLASS, CH = K.chrome, UND = K.shade(P, 0.55), WH = [0.95, 0.95, 0.93];
@@ -118,7 +118,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           face(oc, CH, [0.66, 2, 0]);   // (the fuel filler on the scuttle)
         });
         // ---- the cockpit (an open car's: in the outer block, in sight from above): the alloy dashboard under the scuttle (the big rev counter
-        //      in the middle, two small dials a side), the wheel's three alloy spokes, hub and column, the seat's leather edge
+        //      in the middle, two small dials a side, the ignition switch and the starter button under them), the wheel's three alloy spokes, hub and column, the seat's leather edge
         //      behind his back, his thighs under the dashboard, the gear lever at his right hand, the space frame's tubes along the sides
         //      (no belts: none on such a car) ----
         K.part('body', () => {
@@ -131,6 +131,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             const c = Math.cos(a), q = Math.sin(a); face([[X - 0.011, y + q * r * 0.82, z - c * r * 0.82], [X - 0.011, y + c * 0.005, z + q * 0.005], [X - 0.011, y - c * 0.005, z - q * 0.005]], NEED, EYE); };
           dial(0.578, 0, 0.05, 10, 2.1, 5);
           for (const [y, z, a] of [[0.565, -0.105, 1.9], [0.53, -0.185, 0.8], [0.565, 0.105, 1.2], [0.53, 0.185, 2.3]]) dial(y, z, 0.027, 8, a, 0);
+          const sq = (y, z, hy, hz, col, dx) => face([[X - dx, y - hy, z - hz], [X - dx, y - hy, z + hz], [X - dx, y + hy, z + hz], [X - dx, y + hy, z - hz]], col, EYE);
+          sq(0.488, 0.09, 0.017, 0.013, CH, 0.004); face([[X - 0.007, 0.48, 0.084], [X - 0.007, 0.48, 0.096], [X - 0.014, 0.502, 0.09]], TICK, EYE);   // (the ignition switch: its plate, the toggle up)
+          sq(0.488, -0.09, 0.011, 0.011, [0.78, 0.14, 0.1], 0.006);   // (the starter button)
           const C = [0.27, 0.5, 0], u = [0.33, 0.944], at = (a, q, d) => [C[0] + u[0] * q * Math.sin(a) + 0.944 * d, C[1] + u[1] * q * Math.sin(a) - 0.33 * d, q * Math.cos(a)];
           for (const a of [0, Math.PI, -Math.PI / 2]) K.bar(at(a, 0.02, 0.006), at(a, 0.135, 0), 0.008, STEEL, { n: 3 });
           K.cyl(at(0, 0, 0.012), at(0, 0, -0.008), 0.028, B, { n: 6, capA: null, capB: CH }); K.bar(at(0, 0, 0.012), at(0, 0, 0.12), 0.014, FR, { n: 5 });
@@ -223,7 +226,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
               rod([-0.72, 0.2, sd * 0.17], [-0.72, 0.153, sd * 0.222], 0.01, FR); rod([-0.43, 0.2, sd * 0.17], [-0.43, 0.146, sd * 0.247], 0.01, FR);   // (the engine mounts down to the frame)
               K.bar([-1.0, 0.155, sd * 0.2], [-1.0, 0.395, sd * 0.245], 0.012, FR, { n: 4 }); K.bar([-1.0, 0.395, sd * 0.245], [-1.45, 0.21, sd * 0.13], 0.011, FR, { n: 4 });   // (the frame's upright and diagonal,
               K.bar([-1.0, 0.395, sd * 0.245], [-1.15, 0.46, sd * 0.185], 0.012, FR, { n: 4 }); }   // the leg up to the coil-over's top)
-            K.bar([-1.15, 0.46, -0.185], [-1.15, 0.46, 0.185], 0.012, FR, { n: 4 }); K.bar([-1.45, 0.372, -0.145], [-1.45, 0.372, 0.145], 0.012, FR, { n: 4 }); K.bar([-0.36, 0.14, -0.25], [-0.36, 0.14, 0.25], 0.012, FR, { n: 4 });
+            K.bar([-1.15, 0.46, -0.185], [-1.15, 0.46, 0.185], 0.012, FR, { n: 4 }); K.bar([-1.45, 0.372, -0.145], [-1.45, 0.372, 0.145], 0.012, FR, { n: 4 });   // (the one behind the seat: with the underside's tubes)
             K.cyl([-1.49, 0.28, 0], [-1.515, 0.28, 0], 0.07, ALU, { n: 6, r2: 0.06, capA: null });   // (the gearbox's end cover)
             K.cyl([-1.14, 0.29, -0.145], [-1.14, 0.36, -0.145], 0.024, BRASS, { n: 6, capA: null });   // (the fuel pump on the box, its line to the rail)
             rod([-1.14, 0.36, -0.145], [-1.03, 0.5, -0.06], 0.005, COP); rod([-1.03, 0.5, -0.06], [-0.96, 0.507, 0], 0.005, COP);
@@ -258,6 +261,10 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.box(1.04, py(1.04) - 0.006, 0, 0.022, 0.012, 0.022, 0, BRASS); line([[1.04, py(1.04), -0.19], [1.04, py(1.04), 0.19]], COP);   // (the brake pipes: the tee under the pedals, across)
           line([[1.04, py(1.04), 0.19], [0.8, py(0.8), 0.24], [-0.339, py(-0.339), 0.24], [-0.4, py(-0.4), 0.262], [-0.62, py(-0.62), 0.245], [-1.0, py(-1.0), 0.216], [-1.224, py(-1.224), 0.185]], COP);   // (back under the tray and along the frame)
           line([[-1.224, py(-1.224), 0.185], [-1.224, py(-1.224), -0.185]], COP);
+          for (const [z, w, h] of [[-0.085, 0.026, 0.19], [0, 0.026, 0.19], [0.085, 0.016, 0.21]]) { const y0 = yb(0.9) + 0.034, T = [0.95, y0 + h, z];   // (the pedals over the hatch, hinged at the floor: clutch, brake, the narrow throttle)
+            K.bar([0.9, y0, z], T, 0.006, STEEL, { n: 3 });
+            const Q = [[T[0] - 0.014, T[1] - 0.045, z - w], [T[0] - 0.014, T[1] - 0.045, z + w], [T[0] + 0.004, T[1] + 0.012, z + w], [T[0] + 0.004, T[1] + 0.012, z - w]];
+            face(Q, ALU, [-0.9, 0.3, z]); face(Q.map(p => [p[0] + 0.003, p[1], p[2]]), FR, [3, 0.3, z]); }
           for (const sd of [-1, 1]) {   // (the hoses out under the lower wishbones' rear legs)
             line([[1.04, py(1.04), sd * 0.19], [fx - 0.167, 0.161, sd * 0.2], [fx - 0.022, 0.187, sd * 0.545]], COP);
             line([[-1.224, py(-1.224), sd * 0.185], [rx - 0.158, 0.16, sd * 0.2], [rx - 0.022, 0.177, sd * 0.545]], COP);
@@ -269,8 +276,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             strip(1.0, [-0.09, 0.09], 0.86, [-0.09, 0.09], 0.0165, TANK);   // (the hatch under the pedals)
             plug(-0.3, yb(-0.3) + 0.004, 0.12); K.cyl([-0.33, 0.118, -0.134], [-0.352, 0.118, -0.134], 0.009, BRASS, { n: 5, capA: null });   // (the tank's drain plug, the fuel tap)
             line([[-1.06, 0.165, -0.138], [-1.14, 0.29, -0.145]], BRASS);
-            for (const x of [-0.5, -0.59, -0.68, -0.77]) K.bar([x, 0.119, -0.11], [x, 0.119, 0.11], 0.004, ALU, { n: 3 });   // (the sump's fins)
-            K.cyl([-0.5, 0.133, 0.145], [-0.62, 0.133, 0.145], 0.02, ALU, { n: 6 });   // (the scavenge pump on its flank, its pipe back to the tank's)
+            for (const x of [-0.5, -0.59, -0.68, -0.77]) down([[x - 0.005, 0.1165, -0.11], [x - 0.005, 0.1165, 0.11], [x + 0.005, 0.1165, 0.11], [x + 0.005, 0.1165, -0.11]], ALU);   // (the sump's fins)
+            K.cyl([-0.5, 0.133, 0.145], [-0.62, 0.133, 0.145], 0.02, ALU, { n: 5 });   // (the scavenge pump on its flank, its pipe back to the tank's)
             line([[-0.62, 0.128, 0.145], [-0.89, 0.128, 0.132], [-0.97, 0.128, 0.132], [-1.03, 0.22, 0.15]], COP, 0.006);
             plug(-1.145, 0.14, 0); plug(-1.3, 0.16, 0);   // (the final drive's and the gearbox's drain plugs)
             for (const sd of [-1, 1]) K.box(rx + 0.165, ry(rx + 0.165) - 0.003, sd * 0.205, 0.028, 0.055, 0.026, 0, FR);   // (the rear wishbones' front pick-ups on the frame)
