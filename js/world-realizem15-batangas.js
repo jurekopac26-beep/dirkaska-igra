@@ -10,7 +10,7 @@
 //   (js/world-rbring.js lays them on the land cover's built-up cells: 4 of the 41 stood on it), of the trees and the people.
 // Not drawn again: the circuit and its pit lane (w113961777, w185557426, w185557423: js/world-rbring.js), the service roads (w185557421,
 //   w185557422, w185557425, w306992339: def.sk.svc in js/world-batangas.js), the 27 buildings (def.sk.bld).
-// Not drawn at all: the link across the infield (w306992337: inside the barriers all its length), the residential street w889990273 and the
+// Not drawn here: the link across the infield (w306992337: btLink in js/world-batangas.js). Not drawn at all: the residential street w889990273 and the
 //   service road w1038679483 (61.7 m and 68.6 m away: farther than 60 m), the outlines of the sports centre and the resort (no names, no
 //   signs), the three buildings by the main straight (the pit building and the grandstand stand there).
 // Assumed: the road 7 m wide (2 lanes, no width= in OSM) and without lines (OSM maps none); the ground is not cut (the elevation model's
