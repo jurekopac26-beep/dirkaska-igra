@@ -7568,10 +7568,11 @@ const Garage3D = (function () {
      A tap on the lift takes the car up to LIFT_UNDER and the camera under it, looking straight up, the nose at the top of the screen;
      another tap lowers the car and takes the camera back. What of the shop's parts is seen from below is built there in its colour
      (the exhaust, the springs, the dampers, the anti-roll bars, the brakes, the calipers, the light under the car), the rest of the
-     underside grey; a tap on one opens its menu, the page names them at the screen's edges (underMarks). First for the Kolibri only
-     (UND.cars): the others go up as before. All of it one unlit material (the garage's lamps hang above the car), a mesh a part. */
+     underside grey; a tap on one opens its menu, the page names them at the screen's edges (underMarks). For the vehicles in UND.cars
+     only: none now (the user, 22. 12. 2026: the Kolibri, the only one there, shows its own modelled underside in the plain view
+     from below, like every other vehicle). All of it one unlit material (the garage's lamps hang above the car), a mesh a part. */
   const LIFT_UNDER = 1.9;
-  const UND = { on: false, k: 0, e: 0, slow: false, t: 0, g: null, cv: null, mat: null, marks: [], top: 0, bot: 0, cars: { kolibri: 1 },
+  const UND = { on: false, k: 0, e: 0, slow: false, t: 0, g: null, cv: null, mat: null, marks: [], top: 0, bot: 0, cars: {},
     hull: {}, col: { auspuh: 0xe9edf2, vzmeti: 0xffd60a, amortizerji: 0x3d8bff, stabilizatorji: 0xff8a1e, zavore: 0xc9d1dc, celjusti: 0xff3b30, luc_pod_avtom: 0x2fe6ff, kolesa: 0x4cd964 },
     order: ['zavore', 'vzmeti', 'luc_pod_avtom', 'celjusti', 'kolesa', 'stabilizatorji', 'amortizerji', 'auspuh'] };
   function undOk(cv) { return !!(cv && cv.M && UND.cars[cv.M.id] && cv.kit && cv.wheels && cv.wheels.length === 4); }
@@ -9724,7 +9725,7 @@ const Garage3D = (function () {
     lampOn(i) { return !!(cur && cur.head && cur.head[i] && cur.head[i].visible); },
     get cur() { return cur; },
     get info() { return cur ? { car: cur.M.id, color: cur.spec.color, stripe: cur.spec.stripe !== false, upg: Object.assign({}, cur.spec.upg), parts: Object.keys(cur.parts).reduce((o, k) => (o[k] = cur.parts[k].userData.items.length, o), {}), dirt: cur.v.dirtU ? +cur.v.dirtU.value.toFixed(3) : null, scr: cur.v.scrU ? +cur.v.scrU.value.toFixed(3) : null, lift: +lift.toFixed(3), ang: +tt.rotation.y.toFixed(3) } : null; },
-    _dbg: { ownBottom, ownIn, REF, TX, tasks, user, rig, pieces, WALLS, post: POST, stats: STATS, FIT, CART, get cart() { const R = CART.root; return R ? { on: R.visible, x: +R.position.x.toFixed(3), z: +R.position.z.toFixed(3), load: R.children.length - 1 } : null; },
+    _dbg: { ownBottom, ownIn, und: UND, REF, TX, tasks, user, rig, pieces, WALLS, post: POST, stats: STATS, FIT, CART, get cart() { const R = CART.root; return R ? { on: R.visible, x: +R.position.x.toFixed(3), z: +R.position.z.toFixed(3), load: R.children.length - 1 } : null; },
       get cartB() { const R = CART.b; return R ? { on: R.visible, load: R.children.length - 1 } : null; }, get wheels() { return cur ? cur.wheels.map(w => (w.obj ? 1 : 0)).join('') : ''; },   // (the trolley's twin; the car's wheels: 1 a wheel of its own, 0 one in the body)
       get floorMat() { return floorMat; }, get keyLight() { return keyLight; },
       // (the lift: one column, where it stands, its piece's box; the arms (0 stowed .. 1 at the pads), the carriage's level, the table's
