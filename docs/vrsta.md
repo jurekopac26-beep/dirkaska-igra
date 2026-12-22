@@ -29,7 +29,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Popravek rdečega `main` 78a75f7: `greatalpine.test.js` policija (promet vozila #1649 zadržijo patrulje) | partyslo | `popravek/greatalpine-promet-12-12` | #1746 | v delu 12. 12. |
 | Popravek rdečega `main` 31063c3: `police.test.js` (promet vozila #1649 zadržijo patrulje) | partyslo | `popravek/rdec-main-12-12` | #1745 | v delu 12. 12. |
 | Popravek rdečega `main` 16a7687: brskalniški testi v CI po eden (`TEST_BROWSER_JOBS` 1), ponovna namestitev brskalnika ob napaki apt | partyslo | `claude/popravek-main-12-12` | ob vpisu | v delu 12. 12. |
-| Pregled vožnje 1 in vodenje tekmecev (`aiControl`, fizika vožnje ostane) | partyslo | `pregled-voznje/1` | #1330 | v delu 22. 12.: spojen svež `main` (890f34b); v CI 21. 12. sta padli samo golden primerjavi (`golden`, `odpadli-deli` → `sim.json`); čaka `golden.yml` (Združevanje), nato Testi. |
+| Pregled vožnje 1 in vodenje tekmecev (`aiControl`, fizika vožnje ostane) | partyslo | `pregled-voznje/1` | #1330 | 22. 12.: pregledano, spojen svež `main`; padeta samo golden primerjavi (`golden`, `odpadli-deli`); čaka `golden.yml` za vse proge, nato Testi. |
 | Pravila 12. 12.: pospešitev združevanja (O-12-1 do O-12-10) | partyslo | `pravila/2026-12-12` | #1743 | v delu 12. 12. |
 | Nürburg: dan dirke (P1000, po zgledu #1702) | partyslo | dodelava/nring-2 | #1587 (partyslo) | v delu 18. 12. (partyslo): spojen main, proračun telefona (klici, oglišča). |
 | Popravek rdečega `main` 65ad11e: hitri krog v 8 delih (pod 30 min), referenca world za medeu (#1624) | biketraveler | `claude/rdec-main-hitri-krog` | #1738 | v delu 11. 12. |
