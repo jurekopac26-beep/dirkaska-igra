@@ -1,6 +1,6 @@
 // The HUD's corner signs (#h-note; Core Track.hudSigns, Track.signAt): on every track a sorted list built from T.corners (which itself
 // never changes), no corner lost; the blue signs: Medvode's four roundabouts (def.rings), Harju's three bale chicanes (def.notes), the
-// chicanes the circuits name in def.hudSigns (Monaco, Spa, Suzuka, Montréal, the Nordschleife, Bathurst, Toskana, Riviera), each its first
+// chicanes the circuits name in def.hudSigns (Spa, Montréal, the Nordschleife, Bathurst, Hakone, Toskana), each its first
 // way, and blue nowhere else; the fast bends signed too (no stretch of an open road kilometres long without a sign); an open road's start
 // never shown at its finish (no lap wrap); the list built in milliseconds.
 //   node tests/hudsigns.test.js
@@ -66,11 +66,11 @@ const gap = (T) => {
 
 // 4. the circuits' own chicanes (def.hudSigns): a blue span over each named place, its first way; blue nowhere else
 {
-  for (const [id, re, w] of [['monaco', /Nouvelle/, 'L'], ['spa', /Bus Stop/, 'R'], ['suzuka', /^Šikana$/, 'R'], ['bathurst', /^Zavoj 16$/, 'L'], ['nring', /Hohenrain/, null]].filter(e => tracks.has(e[0]))) { // frozen tracks skipped, O-28-56
+  for (const [id, re, w] of [['nring', /Adenauer Forst/, 'L'], ['spa', /Bus Stop/, 'R'], ['montreal', /^Zavoj 3$/, 'R'], ['bathurst', /^Zavoj 16$/, 'L'], ['nring', /Hohenrain/, null]]) {
     const T = tr(id), d = place(T, re), g = d != null && blues(T).find(x => { const o = off(T, x.s0, S(T, d)); return o >= 0 && o <= x.s1 - x.s0; });
     check(`${id}: ${re.source.replace(/[\^$]/g, '')} (${d == null ? '?' : Math.round(d)} m) inside a blue chicane${w ? ', first ' + (w === 'L' ? 'left' : 'right') : ''}`, !!g && g.kind === 'chic' && (!w || dir(g) === w), g ? show(T, g) : 'none');
   }
-  for (const [id, want] of [['montreal', 'RLRR'], ['toskana', 'L'], ['riviera', 'R'], ['nring', null]].filter(e => tracks.has(e[0]))) {
+  for (const [id, want] of [['montreal', 'RLRR'], ['toskana', 'L'], ['hakone', 'R'], ['nring', null]]) {
     const T = tr(id), B = blues(T);
     check(`${id}: ${want ? want.length : 2} chicane${(want ? want.length : 2) > 1 ? 's' : ''}${want ? ', first ' + want.split('').join(', ') : ''}`, B.length === (want ? want.length : 2) && B.every(g => g.kind === 'chic') && (!want || B.map(dir).join('') === want), B.map(g => show(T, g)).join(', '));
   }
@@ -78,10 +78,9 @@ const gap = (T) => {
   check('no blue sign anywhere else (the other open roads, the circuits without def.hudSigns)', !odd.length, odd.join('; '));
 }
 
-// 5. the fast bends signed too: the long stretches without a sign gone (fast stages, Monaco's first kilometre, the named fast corners)
+// 5. the fast bends signed too: the named fast corners have their sign
 {
-  // (ouninpohja, greatalpine and monaco: frozen, as if deleted, O-28-56)
-  for (const [id, re] of [['spa', /Eau Rouge/], ['spa', /Pouhon/], ['bangsaen', /Laem Thaen/], ['monaco', /Sainte D/]].filter(e => tracks.has(e[0]))) {
+  for (const [id, re] of [['spa', /Eau Rouge/], ['spa', /Pouhon/], ['nring', /Klostertal/], ['bathurst', /^Zavoj 7$/]]) {
     const T = tr(id), d = place(T, re), s = d != null ? S(T, d) : null, g = s != null && T.hudSigns().find(x => { const o = off(T, s, x.s0); return o >= -180 && o <= 80; });
     check(`${id}: a sign for ${re.source} (${d == null ? '?' : Math.round(d)} m): one starts from 180 m before it to 80 m after it`, !!g, g ? `${show(T, g)} (${Math.round(off(T, s, g.s0))} m)` : 'none');
   }
