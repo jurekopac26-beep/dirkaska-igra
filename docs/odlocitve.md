@@ -478,3 +478,16 @@ Zgodovina; novejša odločitev je pred starejšo (npr. O-1-28, O-2-2 za število
 
 - **O-20-1** »Naredi zdaj. Vseh 10–13 sej. Začni«: šola vožnje se vgradi v igro zdaj (izjema od O-28-3 in O-1-14). Zasnova `maketa-sola/ZASNOVA.md`.
 - **O-20-2** »Da«: šola vožnje gre na `main` kot **en zbirni PR** z `koncept/sola-voznje` (izjema od meje 100 odprtih PR); privzeti izgled HUD A.
+
+## Odločitve 22. 12. 2026 (uporabnik potrdil 10 predlogov za več PR na `main`; nadomeščajo starejše)
+
+1. Golden v svežnjih po 5–10 PR (en zagon `golden.yml` za vse v svežnju).
+2. Okno Združevanja vsako uro (nadomešča štiri okna na dan, O-12-4).
+3. Meja 25 »Ready for review« na račun na dan (nadomešča 10, O-12-10).
+4. Deli istega avta (notranjost, mašina, podvozje) gredo v eni integracijski veji.
+5. `auto_merge` za zelene PR brez skupnih datotek.
+6. Hitri CI samo za en avto ali eno progo.
+7. Ena seja vsako uro razrešuje spore v `docs/vrsta.md`.
+8. Najprej gredo zeleni PR, ki imajo `main` že spojen.
+9. Zastareli osnutki nad 24 h in podvojeni PR se zaprejo, veja ostane.
+10. partyslo ima za svoje PR drugo Združevanje (izjema od O-13-3).
