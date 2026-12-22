@@ -128,6 +128,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
         K.deli('zarometi', () => { for (const sd of [-1, 1]) { const hz = sd < 0 ? 'headL' : 'headR', z = sd * 0.58, y = 0.85;
           {   // (trapezoid lamps on the face's corners, the outer edge swept up; a bowl and a bulb in each, the day-light strip under it)
             K.headLamp(fx(y), y, z, 0.07, { pts: [[-0.15, -0.035], [0.11, -0.045], [0.16, -0.005], [0.15, 0.045], [-0.15, 0.03]], ring: B, ringW: 0.01, host: hz });
+            face([[-0.135, -0.028], [0.105, -0.037], [0.14, 0.036], [-0.135, 0.023]].map(([u, v]) => [fx(y) + 0.002, y + v, z + sd * u]), [0.05, 0.05, 0.055], [1, 0, 0], { part: 'body' });   // (its socket, dark: seen once the lamp is knocked out)
             K.discX(fx(y) + 0.006, y, z + sd * 0.06, 0.032, 8, [1, 0.99, 0.94], 1, { host: hz });
             K.discX(fx(y) + 0.006, y, z - sd * 0.07, 0.024, 6, [1, 0.99, 0.94], 1, { host: hz });
             K.rect(fx(0.79) + 0.002, 0.79, z + sd * 0.02, 0.26, 0.016, WH, { host: hz });

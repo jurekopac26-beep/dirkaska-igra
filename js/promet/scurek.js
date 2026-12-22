@@ -111,6 +111,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
           K.rect(1.6835, 0.735, z, 0.17, 0.17, [0.05, 0.05, 0.055], { part: 'body' });
           K.rect(1.6905, 0.64, z + sd * 0.07, 0.07, 0.03, AMB, { part: 'bumperF' }); } });
         K.rect(1.686 + 0.002, 0.72, 0, 0.42, 0.09, K.black, { part: 'body' });   // (the grille's opening, dark: seen once the grille is knocked off)
+        K.rect(1.657, 0.72, 0, 0.42, 0.09, K.black, { part: 'body', inner: true, noDent: true });   // (its second face, set back and never dented: a hit in the middle presses the first one behind the sheet)
         K.part('grille', () => K.deli('maska', () => { K.grille(1.686, 0.72, 0, 0.42, 0.09, { slats: 2 }); K.rect(1.6875, 0.775, 0, 0.42, 0.012, [0.82, 0.83, 0.86], { part: 'grille' }); }));
         K.part('bumperF', () => {
           K.grille(1.703, 0.33, 0, 0.98, 0.15, { slats: 2 });

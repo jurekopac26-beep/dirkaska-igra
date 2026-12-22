@@ -131,6 +131,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
         //      indicators at the lamps' outer ends; the bumper: a wide lower intake, the plate over it, a grey skid plate, no fog lamps ----
         K.deli('zarometi', () => { for (const sd of [-1, 1]) { const hz = sd < 0 ? 'headL' : 'headR', z = sd * 0.6;
           K.headLamp(2.142, 0.84, z, 0.08, { pts: [[-0.17, -0.04], [0.12, -0.05], [0.18, 0.0], [0.17, 0.045], [-0.17, 0.04]], ring: B, lean: 0.1, host: hz });
+          face([[-0.155, -0.033], [0.115, -0.042], [0.16, 0.037], [-0.155, 0.032]].map(([u, v]) => [2.144 - 0.1 * v, 0.84 + v, z + sd * u]), [0.05, 0.05, 0.055], [1, 0, 0], { part: 'body', inner: true });   // (its socket, dark: seen once the lamp is knocked out)
           K.rect(2.147, 0.868, z, 0.3, 0.012, [0.97, 0.97, 0.95], { host: hz });
           K.rect(2.147, 0.835, z + sd * 0.14, 0.05, 0.04, AMB, { host: hz }); } });
         K.rect(2.158 + 0.002, 0.73, 0, 0.66, 0.2, B, { part: 'body' });   // (the grille's opening, dark: seen once the grille is knocked off)

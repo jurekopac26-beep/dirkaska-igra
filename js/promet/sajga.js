@@ -136,6 +136,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
             K.discX(1.733, 0.8, sd * (0.45 + dz), r * 0.35, 6, [1, 0.99, 0.94], 1, { host: hz }); }
           K.rect(1.731, 0.705, sd * 0.45, 0.2, 0.03, AMB, { host: hz }); } });   // (the indicator under the lamp)
         K.rect(1.7245 + 0.002, 0.81, 0, 0.5, 0.09, K.black, { part: 'body' });   // (the grille's opening, dark: seen once the grille is knocked off)
+        K.rect(1.681, 0.81, 0, 0.5, 0.09, K.black, { part: 'body', inner: true, noDent: true });   // (its second face, set back and never dented: a hit in the middle presses the first one behind the sheet)
         K.part('grille', () => K.deli('maska', () => K.grille(1.7245, 0.81, 0, 0.5, 0.09, { slats: 2 })));
         // ---- the front bumper: its intake, the plate; the repeaters, the black lips under the bumpers ----
         K.part('bumperF', () => {

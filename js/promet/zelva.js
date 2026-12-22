@@ -128,6 +128,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
         K.deli('zarometi', () => { for (const sd of [-1, 1]) { const hz = sd < 0 ? 'headL' : 'headR', y = 0.77, x = N(y) + 0.008, z = sd * 0.57;
           const ln = (N(y - 0.05) - N(y + 0.05)) / 0.1;   // (the lens lying on the nose's lean; its outline low at the grille, swept up to the corner)
           K.headLamp(x + 0.006, y, z, 0.11, { pts: [[-0.19, -0.03], [0.13, -0.06], [0.215, -0.015], [0.2, 0.05], [-0.18, 0.035]], d: 0.03, lean: ln, ring: B, ringW: 0.014, ringD: 0.03, host: hz });
+          face([[-0.172, -0.024], [0.125, -0.05], [0.187, 0.041], [-0.165, 0.028]].map(([u, v]) => [x + 0.008 - ln * v, y + v, z + sd * u]), [0.05, 0.05, 0.055], [1, 0, 0], { part: 'body', inner: true });   // (its socket, dark: seen once the lamp is knocked out)
           K.discX(x + 0.011, y, z - sd * 0.04, 0.042, 8, [0.72, 0.74, 0.78], 1, { host: hz });   // (the main reflector, a bulb in it)
           K.discX(x + 0.012, y, z - sd * 0.04, 0.018, 6, [1, 0.99, 0.94], 1, { host: hz });
           K.rect(x + 0.0105 - ln * 0.015, y + 0.014, z + sd * 0.16, 0.08, 0.05, AMB, { host: hz });   // (the indicator in its outer end)

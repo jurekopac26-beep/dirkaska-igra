@@ -133,6 +133,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
           K.discX(1.694, 0.712, sd * 0.5, 0.055, 10, [0.7, 0.72, 0.76], 1, { host: hz }); K.discX(1.695, 0.712, sd * 0.5, 0.02, 6, [1, 0.99, 0.94], 1, { host: hz });
           K.rect(1.692, 0.66, sd * 0.4, 0.07, 0.03, AMB, { host: hz }); } });   // (the indicator: inboard at the lens' foot)
         K.rect(1.69 + 0.002, 0.655, 0, 0.42, 0.05, K.black, { part: 'body' });   // (the grille's opening, dark: seen once the grille is knocked off)
+        K.rect(1.65, 0.655, 0, 0.42, 0.05, K.black, { part: 'body', inner: true, noDent: true });   // (its second face, set back and never dented: a hit in the middle presses the first one behind the sheet)
         K.part('grille', () => K.deli('maska', () => { K.rect(1.674, 0.735, 0, 0.5, 0.022, K.chrome, { part: 'grille' }); K.grille(1.69, 0.655, 0, 0.42, 0.05, { slats: 1 }); }));
         // ---- the front bumper: its intake, the plate; the indicators (on the bumper, the repeaters on the fenders), the black lips under
         K.part('bumperF', () => {

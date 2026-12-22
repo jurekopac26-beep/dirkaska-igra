@@ -138,6 +138,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
           for (const [dz, rr] of [[-0.06, 0.046], [0.065, 0.034]]) K.discX(1.6885, 0.7, z + sd * dz, rr, 6, [0.84, 0.85, 0.87], 1, { host: hz });   // (the bulbs' bright centres not seen from behind)
           K.rect(1.687, 0.745, z + sd * 0.14, 0.06, 0.02, AMB, { host: hz }); } });
         K.rect(1.686 + 0.002, 0.69, 0, 0.36, 0.07, K.black, { part: 'body' });   // (the grille's opening, dark: seen once the grille is knocked off)
+        K.rect(1.659, 0.69, 0, 0.36, 0.07, K.black, { part: 'body', inner: true, noDent: true });   // (its second face, set back and never dented: a hit in the middle presses the first one behind the sheet)
         K.part('grille', () => K.deli('maska', () => {
           K.grille(1.686, 0.69, 0, 0.36, 0.07, { slats: 2, frame: B, frameH: 0.012 });
           K.rect(1.6885, 0.732, 0, 0.38, 0.01, CH);   // (the bright edge over it)
