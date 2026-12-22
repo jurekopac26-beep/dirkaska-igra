@@ -23,16 +23,16 @@ Namen: kaj je na kraju res (iz virov), da je dodelava proge »vse kot v resnici�
 ## Ob cesti do ~60 m (OSM, `tools/sosnova/sosnova.json`, 22. 11. 2026)
 | Kaj | OSM | Razdalja od proge | V igri |
 |---|---|---|---|
-| Protihrupna stena ob I/9 | `wall=noise_barrier` (w909569871), brez višine | ~41 m (zahod) | **nova**: 3 m (ocena, OSM nima višine) |
-| Ograja ob zahodnem delu | `barrier=fence` (w1532982736) | ~15 m | **nova**: 2 m mreža (ocena) |
-| Ograja severozahod | `barrier=fence` | ~35 m | **nova**: 2 m mreža (ocena) |
+| Protihrupna stena ob I/9 | `wall=noise_barrier` (w909569871), brez višine | ~41 m (zahod) | že narisana (`js/world-realizem13.js`): 3 m (ocena, OSM nima višine) |
+| Ograja ob zahodnem delu | `barrier=fence` (w1532982736) | ~15 m | že narisana (`js/world-realizem13.js`) |
+| Ograja severozahod | `barrier=fence` | ~35 m | že narisana (`js/world-realizem13.js`) |
 | Ograja na severu in vzhodu | `barrier=fence` | ~96 m | izven 60 m, ni narisana |
 | Stavbe depoja in hiše | `building` | 15–64 m | že (`sk.bld`) |
 | Daljnovodi (400, 220, 110, 35 kV) | `power=line/tower/pole` | čez progo in ob njej | že |
 | Železnica | `railway=rail` | 92–158 m za I/9 | izven 60 m |
 | Skalni robovi | `natural=cliff` | ~243 m | izven 60 m |
 
-Stena in ograje doslej niso bile narisane: opomba v `js/world-sosnova-obcestje.js` je kazala na #844, ki je bil zaprt brez združitve.
+Steno in ograje riše `js/world-realizem13.js` (na `main`); ta dodelava jih ne riše še enkrat.
 
 ## Viri
 1. Wikipedija, »Sosnová (Česká Lípa District)« (CC BY-SA 4.0), prek povzetka iskanja.
