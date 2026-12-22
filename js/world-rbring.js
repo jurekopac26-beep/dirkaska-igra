@@ -521,6 +521,8 @@
       }
       addM(gr, aMat); if (LN_G < 2 || (c0 / CH) % LN_G === LN_G - 1 || c0 + CH >= N) addM(gl, lMat); addM(gk, cMat); if (gg) addM(gg, gvMat);
     }
+    // the seams between the asphalt and the gravel: soft (js/makadam-prehodi.js; none on a frozen or a banked track)
+    if (SFG && World.makadam) World.makadam.sivi(root, T, { gravel: (i) => SFG[i] === 1, map: tex.asphalt, grav: tex.makadam, gs: tileL / 6, gt: [0.93, 0.9, 0.86], tileL, FR: offs.map(o => o / w), wa: () => w, shade: (i, f) => shade(i, f * w), y: 0.035, own: out.ownTex });
     /* ---- run-offs: pale asphalt from the kerb (or the edge) to just before the barrier where the barrier stands far out (Core: T.gravL /
        gravR; with def.runoffTarmac the cars drive on asphalt there), tapering in and out; a green band along the track limit ---- */
     const roMat = new THREE.MeshLambertMaterial({ map: LK.gravel ? tex.sand : tex.asphalt, vertexColors: true });   // (LK.gravel: sand traps instead, Rio in the 1980s)
