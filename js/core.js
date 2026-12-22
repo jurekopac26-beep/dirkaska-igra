@@ -1895,7 +1895,7 @@ const Core = (function () {
      CAR MODELS
      --------------------------------------------------------------------- */
   // VORTEX, PICO and STREGA (O-7-21, 7. 12. 2026) are retired as the model at index 5 below (heirs RIS G, LEV S, MERJASEC V8): kept
-  // in their places with their physics, so old saves, records, ghosts, the police car (a VORTEX) and the missions still find them
+  // in their places with their physics, so old saves, records, ghosts, the police car (a VORTEX), the rivals' field (aiModel) and the missions still find them
   const MODELS = [
     { id: 'kaze', name: 'KAZE RS', drive: 'FR', desc: 'Zadnji pogon, rojen za drift',
       mass: 1240, a: 1.20, b: 1.30, hcg: 0.46, kI: 1.22, kw: 262, redline: 7800, idle: 950,
@@ -7431,7 +7431,7 @@ const Core = (function () {
   }
   const fieldOf = (pm) => pm ? modelsOf(pm.field) : null;
   function aiModel(k, pm, n) {
-    const F = fieldOf(pm); if (!F) return heirOf(MODELS[(k * 3 + 1) % 4]);
+    const F = fieldOf(pm); if (!F) return MODELS[(k * 3 + 1) % 4];   // (the retired ones among them too, by the user's choice: the rivals' field and its crashes stay as they were)
     const L = modelsOf(pm.fill), h = pm.fieldN; if (!L || !h || !(n > h)) return F[k % F.length];
     const j = Math.floor(k * h / n);   // (its own cars before driver k)
     return (k * h) % n < h ? F[j % F.length] : L[(k - j - 1) % L.length];
