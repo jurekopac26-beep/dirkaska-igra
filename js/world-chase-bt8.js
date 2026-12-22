@@ -21,7 +21,7 @@
      schist lies bare in the turf and low ribs of it come out along the hillside; on the scree more of the ribs. */
   if (LK.balea) chain(LK.balea, (ctx) => {
     const L = LK.balea, f = patchy(API.VR, -60, 115);
-    ctx.out.rob = karst(ctx, 9661, { step: 3, reach: 22, rocky: 0.24, scree: 0.7, wood: 0.15, slab: 0.24, tufts: 4, scrub: 0.14, maxSl: 1.3, woodTufts: true, pale: 1.05, sides: 4, soft: true,
+    ctx.out.rob = karst(ctx, 9661, { fade: 1, step: 3, reach: 22, rocky: 0.24, scree: 0.7, wood: 0.15, slab: 0.24, tufts: 4, scrub: 0.14, maxSl: 1.3, woodTufts: true, pale: 1.05, sides: 4, soft: true,
       rock: L.rockCols, bare: [0.53, 0.51, 0.47], dry: [0.44, 0.55, 0.26], gold: [0.64, 0.63, 0.36], shrub: [0.15, 0.26, 0.13],
       share: (c, x, z) => 0.65 * f(x, z) });
     // (the tufts' and the cushions' own meshes cast no shadow here: knee-high grass throws none worth a second draw of it in the
