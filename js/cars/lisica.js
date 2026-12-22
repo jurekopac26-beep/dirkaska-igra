@@ -275,7 +275,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             rc(-0.2, 0.49, 0, 0.58, 0.34, [0.1, 0.1, 0.11]); rc(-0.22, 0.56, 0.003, 0.42, 0.12, SEAT);
             slab(sd < 0 ? 'tfbr' : 'tfbl', -0.24, 0.44, z - sd * 0.028, 0.34, 0.04, 0.056, PL2, null, { host });
             rc(0.01, 0.6, 0.005, 0.075, 0.022, CH); rc(-0.3, 0.37, 0.003, 0.32, 0.07, PL2);
-            if (K.hi) { const sp = []; for (let i = 0; i < 6; i++) { const a = sd * i / 6 * Math.PI * 2; sp.push([0.0 + Math.cos(a) * 0.05, 0.4 + Math.sin(a) * 0.05, z - sd * 0.004]); }
+            if (K.hi) { const sp = []; for (let i = 0; i < 6; i++) { const a = -sd * i / 6 * Math.PI * 2; sp.push([0.0 + Math.cos(a) * 0.05, 0.4 + Math.sin(a) * 0.05, z - sd * 0.004]); }
               K.face(sp, DK, { host }); } }
           // the steering wheel (the driver's hands on it at nine and three): a round rim (a skin round the column's axis: square on it,
           // its top towards the windscreen), three spokes, the hub with its pad, the column into the dashboard (Visoki: a rounder rim)
