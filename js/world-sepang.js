@@ -110,7 +110,7 @@
   }
 
   // round the circuit (def.okolica: OSM, tools/sepang/okolica.py): the link roads of the short circuits and the real pit entry road (12 m of
-  // race asphalt with white edge lines), the footpaths (2.2 m of pale paving), the helipads (a concrete disc 25 cm over the ground, a white
+  // race asphalt with white edge lines, open where two of them join), the footpaths (2.2 m of pale paving), the helipads (a concrete disc 25 cm over the ground, a white
   // ring and the H), the wire fences (2.2 m, a post every 3 m); the roads up to the barriers (the second pit lane along the
   // back straight behind its own wall: def.walls, 4450-4846 m), the fences from 3 m past them on, open where a road crosses.
   // The roads and paths one mesh, the fences one, the rest in the scenery's chunks
@@ -124,13 +124,20 @@
     const past = (x, z) => { const T = API.T, nn = nrNear(x, z), i = nn.i, l = nn.lat; if (i < 0) return [x, z, 0]; const b = (l > 0 ? T.br[i] : T.bl[i]) + 0.8; if (nn.d >= b) return [x, z, 0]; const o = l > 0 ? b : -b; return [T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o, 1]; };
     st.link = 0; st.path = 0; st.fence = 0; st.heli = 0;
     const rb = new RB(true), A = [0.8, 0.8, 0.83], E = [1.7, 1.7, 1.68], P = [1.32, 1.27, 1.16];
+    // the link roads' junctions: a point on another link road's asphalt (within m of its axis) has no edge line, the rows there 1 m apart
+    const links = []; lines(O.link, p => links.push(p));
+    const onOther = (p, x, z, m) => links.some(l => l.some((a, q) => {
+      const b = l[q + 1]; if (!b || l[0][0] === p[0][0] && l[0][1] === p[0][1] && l.length === p.length) return false;
+      const dx = b[0] - a[0], dz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t) < m;
+    }));
+    const cutLink = p => { const c = cut(p, 7), r = []; c.forEach((a, q) => { const b = c[q + 1]; if (b && (onOther(p, a[0], a[1], 16) || onOther(p, b[0], b[1], 16))) r.push(...cut([a, b], 1).slice(0, -1)); else r.push(a); }); return r; };
     const ribbon = (p, off, col, lift, hw, key) => {
-      const pts = cut(p, 7); let prev = -1, along = 0;
+      const link = key === 'link', pts = link ? cutLink(p) : cut(p, 7); let prev = -1, along = 0;
       for (let q = 0; q < pts.length; q++) {
         const [x, z] = pts[q], [tx, tz] = dirAt(pts, q); if (q) along += Math.hypot(x - pts[q - 1][0], z - pts[q - 1][1]);
         let inn = 0; const row = off.map(o => { const e = past(x - tz * o, z + tx * o); inn += e[2]; return [e[0], nrGround(e[0], e[1]) + lift, e[1]]; });
         if (inn === off.length || (key === 'path' && excluded(x, z))) { prev = -1; continue; }   // (a path ends at the road, the building it meets)
-        const r = rb.row(row, col, off.map(o => [o / 4, along / 4]));
+        const r = rb.row(row, link ? col.map((c, j) => c === E && onOther(p, row[j][0], row[j][2], 5.6) ? A : c) : col, off.map(o => [o / 4, along / 4]));
         if (prev >= 0) { rb.link(prev, r, 0, off.length - 1); st[key] += Math.hypot(x - pts[q - 1][0], z - pts[q - 1][1]); }
         prev = r;
       }
@@ -436,7 +443,7 @@
       flags: { stand: [{ my: 0.8, tm: 0.2 }, { my: 0.7, tm: 0.2, rb: 0.1 }], ga: { my: 0.75, tm: 0.25 }, camp: { my: 0.85, tm: 0.15 }, pole: 'my', podium: 'my' },
       vid: [], poles: [-220, 300, -1], runoff: ['SEPANG', 'SELANGOR', 'MALAYSIA'], straight: [4520, 4680, 1],
       farm: { wall: [0.93, 0.92, 0.88], roof: [0.42, 0.44, 0.47], end: [0.9, 0.88, 0.84], barn: [0.55, 0.45, 0.35], barnRoof: [0.42, 0.44, 0.47], barnEnd: [0.52, 0.42, 0.32] },
-      tvSkip: [5, 7, 9, 12], recov: [0, 3, 8, 14], photo: [0, 1, 3, 8, 14], jets: [[0.8, 0.06, 0.12], [0.96, 0.96, 0.95], [0.03, 0.1, 0.42]],   // (TV towers at the big corners, not at the second parts of the double corners)
+      tvSkip: [5, 7, 9, 12], recov: [0, 3, 8, 14], tvAt: { 14: [15, 0] }, photo: [0, 1, 3, 8, 14], jets: [[0.8, 0.06, 0.12], [0.96, 0.96, 0.95], [0.03, 0.1, 0.42]],   // (TV towers at the big corners, not at the second parts of the double corners; the last corner's tower and truck before the link road that joins there)
       colMod: (P) => (x, z, c, dd) => {   // Selangor's lowlands: the lawns a deep, lush green in patches; the floor under the oil palms darker (their shade, the old fronds stacked between the rows); the secondary growth's floor dark; the car parks paved grey
         const n = P.n5(x * 0.55 + 700, z * 0.55), m = P.n3(x * 1.6 + 300, z * 1.6), k = 0.95 + (n - 0.5) * 0.14 + (m - 0.5) * 0.08;
         const pl = nrLCf(x, z, 1), fo = nrLCf(x, z, 2), se = nrLCf(x, z, 3), far = sstep(8, 26, dd == null ? 99 : dd), v = 0.92 + 0.12 * m;
