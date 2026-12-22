@@ -27,10 +27,10 @@ var PROMET_DEFS = PROMET_DEFS || [];
       extra: {
         hood: { lx: 0.65 },
         tailgate: { z: 1, th: 0.7, m: 14, rW: 0.45, h: 0.08, lx: -1.07, lz: 0, f: 0.35 },
-        // (the grille between the lamps: a part of its own, as a race car's: its and the lamps' thresholds by the mass, Traffic._dent: off in a head-on hit at about 50 km/h, not yet at 30)
-        grille: { z: 0, th: 0.132, m: 2.5, r: 0.44, h: 0.04, lx: 0.91, lz: 0, y: 1 },
-        headL: { z: 0, th: 0.15, corner: 0, cth: 0.142, m: 1, r: 0.16, h: 0.07, lx: 0.9, lz: -0.68, y: 1.1 },
-        headR: { z: 0, th: 0.15, corner: 1, cth: 0.142, m: 1, r: 0.16, h: 0.07, lx: 0.9, lz: 0.68, y: 1.1 },
+        // (the grille between the lamps: a part of its own, as a race car's: it comes off in a head-on hit together with the lamps)
+        grille: { z: 0, th: 0.4, m: 2.5, r: 0.44, h: 0.04, lx: 0.91, lz: 0, y: 1 },
+        headL: { z: 0, th: 0.42, corner: 0, cth: 0.4, m: 1, r: 0.16, h: 0.07, lx: 0.9, lz: -0.68, y: 1.1 },
+        headR: { z: 0, th: 0.42, corner: 1, cth: 0.4, m: 1, r: 0.16, h: 0.07, lx: 0.9, lz: 0.68, y: 1.1 },
         tailL: { z: 1, th: 0.42, corner: 2, cth: 0.4, m: 1, r: 0.15, h: 0.05, lx: -1.07, lz: -0.9, y: 1.08 },
         tailR: { z: 1, th: 0.42, corner: 3, cth: 0.4, m: 1, r: 0.15, h: 0.05, lx: -1.07, lz: 0.9, y: 1.08 },
         plate: { z: 1, th: 0.4, m: 1, r: 0.17, h: 0.02, lx: -1.1, lz: 0, y: 0.535, on: 'bumperR' },
@@ -40,7 +40,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
       over: { doorL: { lx: 0.24, y: 1.1 }, doorR: { lx: 0.24, y: 1.1 }, mirrorL: { lx: 0.34, y: 1.42 }, mirrorR: { lx: 0.34, y: 1.42 } } },
     look: {
       hi: true,   // (Nastavitve · Detajli avtov: Visoki: the small details at the end of build, and the tyres in 64)
-      budget: { outer: 1400, inner: 1400 },   // (kojot's shell, cut: one row of seats, the arch lips' loops shorter, flat lenses, no frame rails or axle tube, no roof beads)
+      budget: { outer: 1400, inner: 1400 }, budgetHi: { inner: 1350 },   // (kojot's shell, cut: one row of seats, the arch lips' loops shorter, flat lenses, no frame rails or axle tube, no roof beads)
       body: { len: 5.3, wid: 1.85, door: [0.98, -0.4], bumpY: [0.76, 0.64],
         //       x       w      yb    ybelt  wt     yt     cr     kind  tuck
         secs: [[-2.855, 0.885, 0.47, 1.25, 0.865, 1.28, 0.006, 'b', 0.1],      // the tailgate's face (the cap)
@@ -119,9 +119,9 @@ var PROMET_DEFS = PROMET_DEFS || [];
         //      round the grille, a wide bar across it at the lamps' height ----
         K.deli('zarometi', () => { for (const sd of [-1, 1]) { const hz = sd < 0 ? 'headL' : 'headR';
           K.headLamp(2.4007, 1.1, sd * 0.68, 0.07, { pts: [[-0.13, -0.1], [0.13, -0.1], [0.13, 0.1], [-0.13, 0.1]], lean: 0.039, ring: B, host: hz });   // (leaning with the panel, in front of its paint)
-          face([[-0.12, -0.09], [0.12, -0.09], [0.12, 0.09], [-0.12, 0.09]].map(([u, v]) => [2.3987 - 0.039 * v, 1.1 + v, sd * 0.68 + u]), [0.05, 0.05, 0.055], [1, 0, 0], { part: 'body' });   // (its socket, dark: seen once the lamp is knocked out)
+          face([[-0.136, -0.106], [0.136, -0.106], [0.136, 0.106], [-0.136, 0.106]].map(([u, v]) => [2.3987 - 0.039 * v, 1.1 + v, sd * 0.68 + u]), [0.05, 0.05, 0.055], [1, 0, 0], { part: 'body', inner: true, sub: 'hole' });   // (its socket, dark: seen once the lamp is knocked out)
           K.rect(2.4057, 1.1, sd * 0.68, 0.2, 0.012, [0.7, 0.72, 0.76], { host: hz }); } });
-        K.rect(2.405 + 0.002, 1.0, 0, 0.88, 0.38, B, { part: 'body' });   // (the grille's opening, dark: seen once the grille is knocked off)
+        K.rect(2.405 + 0.002, 1.0, 0, 0.88, 0.38, B, { part: 'body', inner: true, sub: 'hole' });   // (the grille's opening, dark: seen once the grille is knocked off)
         K.part('grille', () => K.deli('maska', () => { K.rect(2.4005, 1.0, 0, 0.98, 0.46, GR, { part: 'grille' });
           K.grille(2.405, 1.0, 0, 0.88, 0.38, { slats: 1, col: B, slatCol: GR });
           K.rect(2.407, 1.08, 0, 0.9, 0.07, GR, { part: 'grille' }); }));

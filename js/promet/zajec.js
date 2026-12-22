@@ -23,13 +23,13 @@ var PROMET_DEFS = PROMET_DEFS || [];
     parts: { set: 'car', ht: 1.62, y0: 0.21, drop: ['fenderL', 'fenderR', 'quarterL', 'quarterR'],   // (the four fenders the body's: they dent, they never come off)
       extra: {
         spoiler: { z: 1, th: 0.6, m: 2, r: 0.45, h: 0.05, lx: -0.92, lz: 0, f: 0.97 },
-        // (the grille between the lamps: a part of its own, as a race car's: its and the lamps' thresholds by the mass, Traffic._dent: off in a head-on hit at about 50 km/h, not yet at 30)
-        grille: { z: 0, th: 0.229, m: 2.5, r: 0.37, h: 0.04, lx: 0.98, lz: 0, y: 0.71 },
+        // (the grille between the lamps: a part of its own, as a race car's: it comes off in a head-on hit together with the lamps)
+        grille: { z: 0, th: 0.4, m: 2.5, r: 0.37, h: 0.04, lx: 0.98, lz: 0, y: 0.71 },
         // (the head lamps parts of their own: a hit on their corner knocks one out of the lamp face; the tail lamps out of the rear
         // corners; the number plate and the rear wiper on the tailgate (on: they turn and go with it); the front wipers on the cowl; the
         // aerial on the roof's right rear)
-        headL: { z: 0, th: 0.26, corner: 0, cth: 0.247, m: 1, r: 0.17, h: 0.08, lx: 0.99, lz: -0.67, f: 0.44 },
-        headR: { z: 0, th: 0.26, corner: 1, cth: 0.247, m: 1, r: 0.17, h: 0.08, lx: 0.99, lz: 0.67, f: 0.44 },
+        headL: { z: 0, th: 0.42, corner: 0, cth: 0.4, m: 1, r: 0.17, h: 0.08, lx: 0.99, lz: -0.67, f: 0.44 },
+        headR: { z: 0, th: 0.42, corner: 1, cth: 0.4, m: 1, r: 0.17, h: 0.08, lx: 0.99, lz: 0.67, f: 0.44 },
         tailL: { z: 1, th: 0.42, corner: 2, cth: 0.4, m: 1, r: 0.16, h: 0.05, lx: -0.98, lz: -0.76, f: 0.5 },
         tailR: { z: 1, th: 0.42, corner: 3, cth: 0.4, m: 1, r: 0.16, h: 0.05, lx: -0.98, lz: 0.76, f: 0.5 },
         plate: { z: 1, th: 0.4, m: 1, r: 0.17, h: 0.02, lx: -0.98, lz: 0, f: 0.42, on: 'trunk' },
@@ -42,7 +42,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
     },
     look: {
       hi: true,
-      budget: { inner: 1400 }, budgetHi: { inner: 1750 },   // (its cabin as KOLIBRI's: the inner block drawn only once a door opens, a pane breaks or a part is off)
+      budget: { inner: 1450 }, budgetHi: { inner: 1800 },   // (its cabin as KOLIBRI's: the inner block drawn only once a door opens, a pane breaks or a part is off)
       body: { len: 4.2, wid: 1.78, door: [0.84, -0.3], bumpY: [0.6, 0.62],
         //       x      w      yb     ybelt   wt     yt     cr     kind  tuck
         secs: [[-2.12, 0.845, 0.36, 0.6, 0.77, 0.615, 0.004, 'b', 0.1],        // the rear bumper's face (the cap)
@@ -128,12 +128,12 @@ var PROMET_DEFS = PROMET_DEFS || [];
         K.deli('zarometi', () => { for (const sd of [-1, 1]) { const hz = sd < 0 ? 'headL' : 'headR', z = sd * 0.58, y = 0.85;
           {   // (trapezoid lamps on the face's corners, the outer edge swept up; a bowl and a bulb in each, the day-light strip under it)
             K.headLamp(fx(y), y, z, 0.07, { pts: [[-0.15, -0.035], [0.11, -0.045], [0.16, -0.005], [0.15, 0.045], [-0.15, 0.03]], ring: B, ringW: 0.01, host: hz });
-            face([[-0.135, -0.028], [0.105, -0.037], [0.14, 0.036], [-0.135, 0.023]].map(([u, v]) => [fx(y) + 0.002, y + v, z + sd * u]), [0.05, 0.05, 0.055], [1, 0, 0], { part: 'body' });   // (its socket, dark: seen once the lamp is knocked out)
+            face([[-0.157, -0.036], [0.117, -0.048], [0.157, 0.048], [-0.157, 0.031]].map(([u, v]) => [fx(y) - 0.0005, y + v, z + sd * u]), [0.05, 0.05, 0.055], [1, 0, 0], { part: 'body', inner: true, sub: 'hole' });   // (its socket, dark: seen once the lamp is knocked out)
             K.discX(fx(y) + 0.006, y, z + sd * 0.06, 0.032, 8, [1, 0.99, 0.94], 1, { host: hz });
             K.discX(fx(y) + 0.006, y, z - sd * 0.07, 0.024, 6, [1, 0.99, 0.94], 1, { host: hz });
             K.rect(fx(0.79) + 0.002, 0.79, z + sd * 0.02, 0.26, 0.016, WH, { host: hz });
           } } });
-        K.rect(fx(0.71) + 0.002, 0.71, 0, 0.74, 0.15, K.black, { part: 'body' });   // (the grille's opening, dark: seen once the grille is knocked off)
+        K.rect(fx(0.71) + 0.002, 0.71, 0, 0.74, 0.15, K.black, { part: 'body', inner: true, sub: 'hole' });   // (the grille's opening, dark: seen once the grille is knocked off)
         K.part('grille', () => K.deli('maska', () => {
           K.rect(fx(0.84), 0.84, 0, 0.7, 0.06, [0.12, 0.12, 0.13]);   // (a gloss dark band between the lamps)
           K.grille(fx(0.71), 0.71, 0, 0.74, 0.15, { slats: 4, frame: SIL, frameH: 0.012 });   // (the grille under it, silver over and under)

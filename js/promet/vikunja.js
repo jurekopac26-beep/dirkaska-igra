@@ -25,11 +25,11 @@ var PROMET_DEFS = PROMET_DEFS || [];
     parts: { set: 'car', ht: 1.64, y0: 0.26, drop: ['fenderL', 'fenderR', 'quarterL', 'quarterR'],   // (the four fenders the body's: they dent, they never come off)
       extra: {   // (lx, lz: fractions of the half length 2.15 and half width 0.9; y = y0 + f * (ht - y0))
         spoiler: { z: 1, th: 0.6, m: 2, r: 0.45, h: 0.05, lx: -0.92, lz: 0, f: 0.97 },
-        // (the grille between the lamps: a part of its own, as a race car's: its and the lamps' thresholds by the mass, Traffic._dent: off in a head-on hit at about 50 km/h, not yet at 30)
-        grille: { z: 0, th: 0.229, m: 2.5, r: VAR === 'A' ? 0.39 : 0.45, h: 0.04, lx: 0.98, lz: 0, y: VAR === 'A' ? 0.78 : 0.72 },
+        // (the grille between the lamps: a part of its own, as a race car's: it comes off in a head-on hit together with the lamps)
+        grille: { z: 0, th: 0.4, m: 2.5, r: VAR === 'A' ? 0.39 : 0.45, h: 0.04, lx: 0.98, lz: 0, y: VAR === 'A' ? 0.78 : 0.72 },
         // (the head lamps parts of their own: a hit on their corner knocks one out of the lamp face)
-        headL: { z: 0, th: 0.26, corner: 0, cth: 0.247, m: 1, r: 0.18, h: 0.08, lx: 0.98, lz: -0.62, f: VAR === 'A' ? 0.39 : 0.43 },
-        headR: { z: 0, th: 0.26, corner: 1, cth: 0.247, m: 1, r: 0.18, h: 0.08, lx: 0.98, lz: 0.62, f: VAR === 'A' ? 0.39 : 0.43 },
+        headL: { z: 0, th: 0.42, corner: 0, cth: 0.4, m: 1, r: 0.18, h: 0.08, lx: 0.98, lz: -0.62, f: VAR === 'A' ? 0.39 : 0.43 },
+        headR: { z: 0, th: 0.42, corner: 1, cth: 0.4, m: 1, r: 0.18, h: 0.08, lx: 0.98, lz: 0.62, f: VAR === 'A' ? 0.39 : 0.43 },
         // (the tail lamps likewise, out of the tailgate's corners; the number plate and the rear wiper mounted on the tailgate (on: they
         // turn with it when it hangs open, go with it when it goes); the front wipers on the cowl; the aerial on the roof's right rear)
         tailL: { z: 1, th: 0.42, corner: 2, cth: 0.4, m: 1, r: 0.16, h: 0.05, lx: -0.98, lz: -TL.z / 0.9, f: (TL.y - 0.26) / 1.38 },
@@ -146,12 +146,12 @@ var PROMET_DEFS = PROMET_DEFS || [];
         const HL = VAR === 'A' ? { x: 2.104, y: 0.8, z: 0.56, w: 0.26, h: 0.13 } : { x: 2.1, y: 0.86, z: 0.55, w: 0.32, h: 0.07 };
         K.deli('zarometi', () => { for (const sd of [-1, 1]) { const hz = sd < 0 ? 'headL' : 'headR', z0 = sd * HL.z;   // (each lamp a part of its own)
           K.headLamp(HL.x, HL.y, z0, 0.08, { shape: 'rect', w: HL.w, h: HL.h, ring: B, host: hz });
-          K.rect(HL.x - 0.0035, HL.y, z0, HL.w - 0.02, HL.h - 0.02, [0.05, 0.05, 0.055], { part: 'body' });   // (its socket, dark: seen once the lamp is knocked out)
+          K.rect(HL.x - 0.0035, HL.y, z0, HL.w + 0.014, HL.h + 0.014, [0.05, 0.05, 0.055], { part: 'body', inner: true, sub: 'hole' });   // (its socket, dark: seen once the lamp is knocked out)
           for (const dz of [-0.065, 0.065]) {   // (behind the lens two reflector bowls, the main and the dipped beam, a bulb in each)
             K.discX(HL.x + 0.0055, HL.y, z0 + dz, Math.min(0.05, HL.h * 0.42), 8, [0.7, 0.72, 0.76], 1, { host: hz });
             K.discX(HL.x + 0.0065, HL.y, z0 + dz, 0.018, 6, [1, 0.99, 0.94], 1, { host: hz }); } }
           if (VAR === 'B') K.rect(2.099, 0.86, 0, 0.78, 0.018, [0.96, 0.97, 1], { part: 'body' }); });   // (B: the light bar between the lamps)
-        if (VAR === 'A') K.rect(2.106, 0.775, 0, 0.78, 0.17, K.black, { part: 'body' }); else K.rect(2.108, 0.72, 0, 0.9, 0.13, K.black, { part: 'body' });   // (the grille's opening, dark: seen once the grille is knocked off)
+        if (VAR === 'A') K.rect(2.108, 0.775, 0, 0.78, 0.17, K.black, { part: 'body', inner: true, sub: 'hole' }); else K.rect(2.108, 0.72, 0, 0.9, 0.13, K.black, { part: 'body', inner: true, sub: 'hole' });   // (the grille's opening, dark: seen once the grille is knocked off)
         K.part('grille', () => K.deli('maska', () => VAR === 'A' ? K.grille(2.104, 0.775, 0, 0.78, 0.17, { slats: 4 }) : K.grille(2.106, 0.72, 0, 0.9, 0.13, { slats: 3 })));   // (the garage's grille in its place: mounts.maska)
         // ---- the front bumper: its intake, the plate, the fog lamps; the indicators (on the bumper, the repeaters on the fenders), the
         //      silver skid plates under the bumpers (the garage's: K.deli, mounts.zmigavci, mounts.aero) ----

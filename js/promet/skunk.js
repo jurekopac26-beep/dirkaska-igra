@@ -23,13 +23,13 @@ var PROMET_DEFS = PROMET_DEFS || [];
     parts: { set: 'car', ht: 1.45, y0: 0.23, drop: ['fenderL', 'fenderR', 'quarterL', 'quarterR'],   // (the four fenders the body's: they dent, they never come off)
       extra: {
         spoiler: { z: 1, th: 0.6, m: 1, r: 0.45, h: 0.04, lx: -0.94, lz: 0, f: 0.68, on: 'trunk' },
-        // (the grille between the lamps: a part of its own, as a race car's: its and the lamps' thresholds by the mass, Traffic._dent: off in a head-on hit at about 50 km/h, not yet at 30)
-        grille: { z: 0, th: 0.212, m: 1.5, r: 0.33, h: 0.04, lx: 0.98, lz: 0, y: 0.74 },
+        // (the grille between the lamps: a part of its own, as a race car's: it comes off in a head-on hit together with the lamps)
+        grille: { z: 0, th: 0.4, m: 1.5, r: 0.33, h: 0.04, lx: 0.98, lz: 0, y: 0.74 },
         // (the head lamps parts of their own: a hit on their corner knocks one out of the lamp face; the tail lamps out of the rear
         // corners; the number plate and the rear wiper on the tailgate (on: they turn and go with it); the front wipers on the cowl; the
         // aerial on the roof's right rear)
-        headL: { z: 0, th: 0.241, corner: 0, cth: 0.229, m: 1, r: 0.17, h: 0.08, lx: 0.99, lz: -0.67, f: 0.44 },
-        headR: { z: 0, th: 0.241, corner: 1, cth: 0.229, m: 1, r: 0.17, h: 0.08, lx: 0.99, lz: 0.67, f: 0.44 },
+        headL: { z: 0, th: 0.42, corner: 0, cth: 0.4, m: 1, r: 0.17, h: 0.08, lx: 0.99, lz: -0.67, f: 0.44 },
+        headR: { z: 0, th: 0.42, corner: 1, cth: 0.4, m: 1, r: 0.17, h: 0.08, lx: 0.99, lz: 0.67, f: 0.44 },
         tailL: { z: 1, th: 0.42, corner: 2, cth: 0.4, m: 1, r: 0.16, h: 0.05, lx: -0.98, lz: -0.76, f: 0.5 },
         tailR: { z: 1, th: 0.42, corner: 3, cth: 0.4, m: 1, r: 0.16, h: 0.05, lx: -0.98, lz: 0.76, f: 0.5 },
         plate: { z: 1, th: 0.4, m: 1, r: 0.17, h: 0.02, lx: -0.98, lz: 0, f: 0.42, on: 'trunk' },
@@ -118,9 +118,9 @@ var PROMET_DEFS = PROMET_DEFS || [];
         K.deli('zarometi', () => { for (const sd of [-1, 1]) { const hz = sd < 0 ? 'headL' : 'headR', z = sd * 0.6;
           {   // (long lamps swept round the nose's corners, their inner ends lower)
             K.headLamp(fx(0.8), 0.8, z, 0.06, { shape: 'rect', w: 0.34, h: 0.08, ring: B, host: hz });
-            K.rect(fx(0.8) - 0.004, 0.8, z, 0.36, 0.09, [0.05, 0.05, 0.055], { part: 'body' });
+            for (const o of [{ host: hz }, { part: 'body', inner: true, sub: 'hole' }]) K.rect(fx(0.8) - 0.004, 0.8, z, 0.36, 0.09, [0.05, 0.05, 0.055], o);   // (the lamp's dark rim, which goes with it; and under it its socket on the body: seen once it is knocked out)
           } } });
-        K.rect(fx(0.74) + 0.002, 0.74, 0, 0.66, 0.11, K.black, { part: 'body' });   // (the grille's opening, dark: seen once the grille is knocked off)
+        K.rect(fx(0.74) + 0.002, 0.74, 0, 0.66, 0.11, K.black, { part: 'body', inner: true, sub: 'hole' });   // (the grille's opening, dark: seen once the grille is knocked off)
         K.part('grille', () => K.deli('maska', () => {
           K.grille(fx(0.74), 0.74, 0, 0.66, 0.11, { slats: 2 }); K.rect(fx(0.8), 0.8, 0, 0.66, 0.02, SIL);   // (the slim grille between the lamps, a chrome bar along its top)
         }));

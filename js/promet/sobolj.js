@@ -25,12 +25,12 @@ var PROMET_DEFS = PROMET_DEFS || [];
       extra: {
         door2L: { z: 2, th: 0.72, m: 10, r: 0.5, h: 0.08, lx: -0.25, lz: -1, y: 0.95 },
         door2R: { z: 3, th: 0.72, m: 10, r: 0.5, h: 0.08, lx: -0.25, lz: 1, y: 0.95 },
-        // (the grille between the lamps: a part of its own, as a race car's: its and the lamps' thresholds by the mass, Traffic._dent: off in a head-on hit at about 50 km/h, not yet at 30)
-        grille: { z: 0, th: 0.177, m: 2.5, r: 0.46, h: 0.04, lx: 0.98, lz: 0, y: 0.8 },
+        // (the grille between the lamps: a part of its own, as a race car's: it comes off in a head-on hit together with the lamps)
+        grille: { z: 0, th: 0.4, m: 2.5, r: 0.46, h: 0.04, lx: 0.98, lz: 0, y: 0.8 },
         // (the head lamps out of the lamp face's corners, the tail lamps out of the body's rear corners; the plate and the rear wiper on
         // the tailgate (on: they turn and go with it); the front wipers on the cowl; the aerial on the roof's right rear)
-        headL: { z: 0, th: 0.201, corner: 0, cth: 0.191, m: 1, r: 0.17, h: 0.08, lx: 0.97, lz: -0.67, f: 0.46 },
-        headR: { z: 0, th: 0.201, corner: 1, cth: 0.191, m: 1, r: 0.17, h: 0.08, lx: 0.97, lz: 0.67, f: 0.46 },
+        headL: { z: 0, th: 0.42, corner: 0, cth: 0.4, m: 1, r: 0.17, h: 0.08, lx: 0.97, lz: -0.67, f: 0.46 },
+        headR: { z: 0, th: 0.42, corner: 1, cth: 0.4, m: 1, r: 0.17, h: 0.08, lx: 0.97, lz: 0.67, f: 0.46 },
         tailL: { z: 1, th: 0.42, corner: 2, cth: 0.4, m: 1, r: 0.17, h: 0.05, lx: -0.99, lz: -0.73, f: 0.49 },
         tailR: { z: 1, th: 0.42, corner: 3, cth: 0.4, m: 1, r: 0.17, h: 0.05, lx: -0.99, lz: 0.73, f: 0.49 },
         plate: { z: 1, th: 0.4, m: 1, r: 0.17, h: 0.02, lx: -0.99, lz: 0, f: 0.39, on: 'trunk' },
@@ -43,7 +43,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
     },
     look: {
       hi: true,
-      budget: { inner: 1400 }, budgetHi: { inner: 1750 },   // (within a car's 1400 outside: the arches' cladding cheaper than MANUL's, no sill strips on the bumpers)
+      budget: { inner: 1410 }, budgetHi: { inner: 1770 },   // (within a car's 1400 outside: the arches' cladding cheaper than MANUL's, no sill strips on the bumpers)
       body: { len: 4.4, wid: 1.8, door: [0.92, -0.12], bumpY: [0.64, 0.64],
         //       x      w      yb     ybelt   wt     yt     cr     kind  tuck
         secs: [[-2.2, 0.84, 0.44, 0.62, 0.78, 0.64, 0.004, 'b', 0.1],          // the rear bumper's face (the cap)
@@ -133,12 +133,12 @@ var PROMET_DEFS = PROMET_DEFS || [];
         //      its top, a strip of day lights under each)
         K.deli('zarometi', () => { for (const sd of [-1, 1]) { const hz = sd < 0 ? 'headL' : 'headR', z = sd * 0.64, y = 0.9;
           K.headLamp(fx(y), y, z, 0.055, { shape: 'rect', w: 0.28, h: 0.075, ring: B, host: hz });
-          K.rect(fx(y) - 0.004, y, z, 0.3, 0.09, [0.05, 0.05, 0.055], { part: 'body' });
+          for (const o of [{ host: hz }, { part: 'body', inner: true, sub: 'hole' }]) K.rect(fx(y) - 0.004, y, z, 0.3, 0.09, [0.05, 0.05, 0.055], o);   // (the lamp's dark rim, which goes with it; and under it its socket on the body: seen once it is knocked out)
           K.rect(fx(0.84) + 0.003, 0.84, z - sd * 0.02, 0.26, 0.014, WH, { host: hz });
           K.rect(fx(y) + 0.002, y, sd * 0.8, 0.04, 0.07, AMB, { host: hz }); } });
         K.part('grille', () => K.deli('maska', () => {
           const y0 = 0.67, y1 = 0.93, q = (y) => [fx(y) + 0.004, y];
-          face([[...q(y0), -0.44], [...q(y0), 0.44], [...q(y1), 0.47], [...q(y1), -0.47]], [0.05, 0.05, 0.055], [1, 0, 0], { part: 'body' });   // (the grille's opening, dark: on the body, seen once the grille is knocked off)
+          for (const o of [{ part: 'grille' }, { part: 'body', inner: true, sub: 'hole' }]) face([[...q(y0), -0.44], [...q(y0), 0.44], [...q(y1), 0.47], [...q(y1), -0.47]], [0.05, 0.05, 0.055], [1, 0, 0], o);   // (its dark ground, and the opening under it on the body: seen once the grille is knocked off)
           for (let i = -2; i <= 2; i++) K.rect(fx((y0 + y1) / 2) + 0.007, (y0 + y1) / 2, i * 0.18, 0.012, y1 - y0 - 0.03, [0.62, 0.63, 0.66], { part: 'grille' });
           for (const y of [y0, y1]) K.rect(fx(y) + 0.008, y, 0, 0.96, 0.016, CH, { part: 'grille' });
         }));

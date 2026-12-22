@@ -23,11 +23,11 @@ var PROMET_DEFS = PROMET_DEFS || [];
       plate: 'number plate', wiperFront: 'windscreen wiper', wiperRear: 'rear wiper', aerial: 'aerial' },
     parts: { set: 'car', ht: 1.6, y0: 0.18, drop: ['fenderL', 'fenderR', 'quarterL', 'quarterR'],   // (the four fenders the body's: they dent, they never come off)
       extra: {
-        // (the nose panel between the lamps: a part of its own, as a race car's grille: its and the lamps' thresholds by the mass, Traffic._dent: off in a head-on hit at about 50 km/h, not yet at 30)
-        grille: { z: 0, th: 0.352, m: 1.5, r: 0.25, h: 0.04, lx: 0.99, lz: 0, y: 0.71 },
+        // (the nose panel between the lamps: a part of its own, as a race car's grille: it comes off in a head-on hit together with the lamps)
+        grille: { z: 0, th: 0.4, m: 1.5, r: 0.25, h: 0.04, lx: 0.99, lz: 0, y: 0.71 },
         // (the head lamps parts of their own: a hit on their corner knocks one out of the lamp face)
-        headL: { z: 0, th: 0.4, corner: 0, cth: 0.38, m: 1, r: 0.16, h: 0.08, lx: 0.99, lz: -0.64, f: 0.39 },
-        headR: { z: 0, th: 0.4, corner: 1, cth: 0.38, m: 1, r: 0.16, h: 0.08, lx: 0.99, lz: 0.64, f: 0.39 },
+        headL: { z: 0, th: 0.42, corner: 0, cth: 0.4, m: 1, r: 0.16, h: 0.08, lx: 0.99, lz: -0.64, f: 0.39 },
+        headR: { z: 0, th: 0.42, corner: 1, cth: 0.4, m: 1, r: 0.16, h: 0.08, lx: 0.99, lz: 0.64, f: 0.39 },
         // (the tail lamps likewise, out of their strips on the rear quarters; the number plate and the rear wiper mounted on the tailgate
         // (on: they turn with it when it hangs open, go with it when it goes), off before it opens (0.6 x 0.78); the front wipers on the
         // cowl after the bumper; the aerial on the roof's right rear: a side swipe or a rear right corner snaps it)
@@ -45,7 +45,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
     },
     look: {
       hi: true,   // (Nastavitve · Detajli avtov: Visoki: the small details at the end of build, and the tyres in 64)
-      budget: { inner: 1400 }, budgetHi: { inner: 1750 },   // (its cabin: the dashboard with its dials, the wheel, the buckets, the doors' cards: the inner block over a car's 800 / 1200; drawn only once a door opens, a pane breaks or a part is off)
+      budget: { inner: 1430 }, budgetHi: { inner: 1790 },   // (its cabin: the dashboard with its dials, the wheel, the buckets, the doors' cards: the inner block over a car's 800 / 1200; drawn only once a door opens, a pane breaks or a part is off)
       body: { len: 3.8 * 0.29 / 0.325, wid: 1.47, door: [0.79, -0.4], bumpY: [0.515, 0.515],   // (len: the arches' half 0.29 in look units)
         //       x      w      yb     ybelt   wt     yt     cr     kind  tuck
         secs: [[-1.69, 0.7, 0.24, 0.505, 0.6, 0.515, 0.004, 'b', 0.1],        // the rear bumper's face (the cap, black)
@@ -143,10 +143,10 @@ var PROMET_DEFS = PROMET_DEFS || [];
         //      (the garage's head lamps in their place: K.deli, mounts.zarometi)
         K.deli('zarometi', () => { for (const sd of [-1, 1]) { const hz = sd < 0 ? 'headL' : 'headR', z = sd * 0.47;
           K.headLamp(1.687, 0.655, z, 0.092, { ring: B, host: hz, n: 14 });
-          K.discX(1.6835, 0.655, z, 0.108, 14, [0.05, 0.05, 0.055], 1, { part: 'body' });   // (its socket, dark: seen once the lamp is knocked out)
+          K.discX(1.6835, 0.655, z, 0.108, 14, [0.05, 0.05, 0.055], 1, { part: 'body', inner: true, sub: 'hole' });   // (its socket, dark: seen once the lamp is knocked out)
           K.discX(1.6925, 0.655, z, 0.064, 12, [0.7, 0.72, 0.76], 1, { host: hz });         // (the reflector's bowl behind the lens, the bulb in it)
           K.discX(1.6935, 0.655, z, 0.022, 8, [1, 0.99, 0.94], 1, { host: hz }); } });
-        K.rect(1.684, 0.71, 0, 0.5, 0.016, [0.05, 0.05, 0.055], { part: 'body' });   // (what lies under the nose panel, dark: seen once it is knocked off)
+        K.rect(1.684, 0.71, 0, 0.5, 0.016, [0.05, 0.05, 0.055], { part: 'body', inner: true, sub: 'hole' });   // (what lies under the nose panel, dark: seen once it is knocked off)
         K.part('grille', () => K.deli('maska', () => K.rect(1.686, 0.71, 0, 0.5, 0.016, [0.62, 0.63, 0.66], { part: 'grille' })));   // (no grille: an electric's closed nose, a thin silver line across it)   // (the garage's grille in its place: mounts.maska)
         // ---- the front bumper: its intake, the plate; the indicators (on the bumper, the repeaters on the fenders), the black lips under
         //      the bumpers (the garage's: K.deli, mounts.zmigavci, mounts.aero) ----

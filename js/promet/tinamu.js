@@ -25,12 +25,12 @@ var PROMET_DEFS = PROMET_DEFS || [];
       extra: {
         door2L: { z: 2, th: 0.72, m: 10, r: 0.55, h: 0.08, lx: -0.25, lz: -1, y: 0.98 },
         door2R: { z: 3, th: 0.72, m: 10, r: 0.55, h: 0.08, lx: -0.25, lz: 1, y: 0.98 },
-        // (the grille between the lamps: a part of its own, as a race car's: its and the lamps' thresholds by the mass, Traffic._dent: off in a head-on hit at about 50 km/h, not yet at 30)
-        grille: { z: 0, th: 0.177, m: 2.5, r: 0.33, h: 0.04, lx: 0.98, lz: 0, y: 0.73 },
+        // (the grille between the lamps: a part of its own, as a race car's: it comes off in a head-on hit together with the lamps)
+        grille: { z: 0, th: 0.4, m: 2.5, r: 0.33, h: 0.04, lx: 0.98, lz: 0, y: 0.73 },
         // (the head lamps on the lamp face (the strip and the cluster under it one part), the tail lamps on the tailgate's corners, the plate
         // and the rear wiper on the tailgate (on: they turn with it, go with it); the front wipers on the cowl; the aerial on the roof's rear)
-        headL: { z: 0, th: 0.201, corner: 0, cth: 0.191, m: 1, r: 0.18, h: 0.08, lx: 0.975, lz: -0.66, y: 0.84 },
-        headR: { z: 0, th: 0.201, corner: 1, cth: 0.191, m: 1, r: 0.18, h: 0.08, lx: 0.975, lz: 0.66, y: 0.84 },
+        headL: { z: 0, th: 0.42, corner: 0, cth: 0.4, m: 1, r: 0.18, h: 0.08, lx: 0.975, lz: -0.66, y: 0.84 },
+        headR: { z: 0, th: 0.42, corner: 1, cth: 0.4, m: 1, r: 0.18, h: 0.08, lx: 0.975, lz: 0.66, y: 0.84 },
         tailL: { z: 1, th: 0.42, corner: 2, cth: 0.4, m: 1, r: 0.16, h: 0.05, lx: -0.98, lz: -0.78, y: 0.86 },
         tailR: { z: 1, th: 0.42, corner: 3, cth: 0.4, m: 1, r: 0.16, h: 0.05, lx: -0.98, lz: 0.78, y: 0.86 },
         plate: { z: 1, th: 0.4, m: 1, r: 0.18, h: 0.02, lx: -0.985, lz: 0, y: 0.74, on: 'trunk' },
@@ -43,7 +43,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
     },
     look: {
       hi: true,   // (Nastavitve · Detajli avtov: Visoki: the small details at the end of build, and the tyres in 64)
-      budget: { outer: 1400, inner: 1400 }, budgetHi: { inner: 1750 },
+      budget: { outer: 1400, inner: 1400 }, budgetHi: { inner: 1760 },
       body: { len: 4.4, wid: 1.8, door: [0.9, -0.17], bumpY: [0.62, 0.62],
         //       x      w      yb     ybelt   wt     yt     cr     kind  tuck
         secs: [[-2.2, 0.84, 0.36, 0.6, 0.79, 0.62, 0.004, 'b', 0.1],            // the rear bumper's face (the cap)
@@ -131,10 +131,10 @@ var PROMET_DEFS = PROMET_DEFS || [];
         //      indicators at the lamps' outer ends; the bumper: a wide lower intake, the plate over it, a grey skid plate, no fog lamps ----
         K.deli('zarometi', () => { for (const sd of [-1, 1]) { const hz = sd < 0 ? 'headL' : 'headR', z = sd * 0.6;
           K.headLamp(2.142, 0.84, z, 0.08, { pts: [[-0.17, -0.04], [0.12, -0.05], [0.18, 0.0], [0.17, 0.045], [-0.17, 0.04]], ring: B, lean: 0.1, host: hz });
-          face([[-0.155, -0.033], [0.115, -0.042], [0.16, 0.037], [-0.155, 0.032]].map(([u, v]) => [2.144 - 0.1 * v, 0.84 + v, z + sd * u]), [0.05, 0.05, 0.055], [1, 0, 0], { part: 'body', inner: true });   // (its socket, dark: seen once the lamp is knocked out)
+          face([[-0.155, -0.033], [0.115, -0.042], [0.16, 0.037], [-0.155, 0.032]].map(([u, v]) => [2.144 - 0.1 * v, 0.84 + v, z + sd * u]), [0.05, 0.05, 0.055], [1, 0, 0], { part: 'body', inner: true, sub: 'hole' });   // (its socket, dark: seen once the lamp is knocked out)
           K.rect(2.147, 0.868, z, 0.3, 0.012, [0.97, 0.97, 0.95], { host: hz });
           K.rect(2.147, 0.835, z + sd * 0.14, 0.05, 0.04, AMB, { host: hz }); } });
-        K.rect(2.158 + 0.002, 0.73, 0, 0.66, 0.2, B, { part: 'body' });   // (the grille's opening, dark: seen once the grille is knocked off)
+        K.rect(2.158 + 0.002, 0.73, 0, 0.66, 0.2, B, { part: 'body', inner: true, sub: 'hole' });   // (the grille's opening, dark: seen once the grille is knocked off)
         K.part('grille', () => K.deli('maska', () => { K.grille(2.158, 0.73, 0, 0.66, 0.2, { slats: 2, col: B, slatCol: SIL }); K.rect(2.16, 0.845, 0, 0.86, 0.03, SIL, { part: 'grille' }); }));
         K.part('bumperF', () => {
           face([[2.203, 0.4, -0.6], [2.203, 0.4, 0.6], [2.203, 0.5, 0.5], [2.203, 0.5, -0.5]], B, [1, 0, 0]);
