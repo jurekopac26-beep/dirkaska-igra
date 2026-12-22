@@ -4,7 +4,7 @@
 // tools/sakhir/build.py, smooth_bend); the heights (the desert's low hills: Turn 4 and the top of the climb to Turn 13 the highest, the
 // main straight and the valley of Turn 8 the lowest, about 15 m apart); the pits on the right of the main straight; the wide run-offs; the
 // scenery data (terrain, land cover, the eight grandstands named after the places of the island, the pit building, the tower, the
-// buildings, the service roads, the floodlight masts, the palms, the ponds; no names of the circuit, its stands or sponsors); a whole AI
+// buildings, the service roads, the floodlight masts, the street lamps, the walls, the palms, the ponds; no names of the circuit, its stands or sponsors); a whole AI
 // race in the dry and in the rain.
 //   node tests/sakhir.test.js
 'use strict';
@@ -113,6 +113,14 @@ const boxPast = (x, z, L, W, deg) => Math.min(...corners(x, z, L, W, deg).map(([
     nr >= 10 && !short && inb / np <= 0.15 && na >= 5 && drag >= 1, `${nr} roads, ${np} points, ${inb} inside the barriers; ${na} ways of the other layouts, ${drag} of the drag strip`);
   check('scenery: 100 or more floodlight masts, 200 or more palms, 3 ponds (OSM)', sk.mast.length / 2 >= 100 && sk.trees.length / 2 >= 200 && sk.lakes.length === 3,
     `${sk.mast.length / 2} masts, ${sk.trees.length / 2} palms, ${sk.lakes.length} ponds`);
+  let lOut = 0; for (let k = 0; k < sk.lamp.length; k += 2) if (past(sk.lamp[k], sk.lamp[k + 1]) >= 1.5) lOut++;
+  check('scenery: 250 or more street lamps (OSM) by the service roads, nine in ten of them past the barriers', sk.lamp.length / 2 >= 250 && lOut >= 0.9 * sk.lamp.length / 2, `${sk.lamp.length / 2} lamps, ${lOut} past the barriers`);
+  // the concrete along the track (wallS of the look in js/world-sakhir.js, read from the source: the world needs a browser)
+  const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'js', 'world-sakhir.js'), 'utf8'), runs = (k) => JSON.parse(new RegExp(k + ': (\\[\\[.*\\]\\]),').exec(src)[1]);
+  const W = runs('wallS'), N = runs('netS'), sum = W.reduce((a, w) => a + w[1] - w[0], 0);
+  const apart = (r) => r.every((w, i) => r.every((v, j) => i === j || v[2] !== w[2] || v[1] <= w[0] || v[0] >= w[1]));
+  check('scenery: the concrete walls along the track (OSM) 3.5-4 km, each run on the lap, none over another on its side', sum > 3500 && sum < 4000 && [...W, ...N].every(w => w[0] >= 0 && w[1] > w[0] && w[1] < T.len && Math.abs(w[2]) === 1) && apart([...W, ...N]),
+    `${W.length} runs, ${sum} m; the fence alone ${N.reduce((a, w) => a + w[1] - w[0], 0)} m`);
   const words = JSON.stringify([def.name, def.desc, def.en, def.names, S.map(s => s[8])]);
   check('names: only places and plain descriptions (no name of the circuit, its stands, races or sponsors)', !/formula|grand prix|\bgp\b|batelco|gulf air|international|university|victory|first turn|tower/i.test(words));
 }
