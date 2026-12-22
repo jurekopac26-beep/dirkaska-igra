@@ -134,6 +134,26 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
     L.length === 2 && s.from.off < 2 && s.to.off < 2 && Math.abs(s.from.d - 1994) < 20 && Math.abs(s.to.d - 2810) < 20 && s.len > 180 && s.len < 200 && s.turn > 60 && s.left > -1 && s.far > 25 && s.far < 40 && L.every(l => l.rows > 5 && l.over === 0) && s.gaps === 0,
     s && `${Math.round(s.from.d)} -> ${Math.round(s.to.d)} m, ${Math.round(s.len)} m, ${Math.round(s.turn)}° to the right, up to ${s.far.toFixed(1)} m from the road, ${L.map(l => l.rows).join(' + ')} rows, ${s.gaps} gaps`);
 }
+// 5a1. the links' asphalt as btLink lays it (run here on the track itself, the land 0.3 m under the road, nrNear's dd 0 as beside a barrier that
+// runs outwards): on the land from 1.2 m behind the nearest barrier on (it hung over the photographers' feet at 2.78 km), its points at most
+// 0.6 m apart across; every one inside the circles that keep the grass clumps off it (out.cestaKrogi, verge() takes 1.2 m off)
+{
+  const fs = require('fs'), path = require('path'), src = fs.readFileSync(path.join(__dirname, '..', 'js', 'world-batangas.js'), 'utf8');
+  const m = /\n  const LINKS = \[[\s\S]*?\n  \];/.exec(src), fn = ['btLinkPts', 'btLinkRow', 'btLink'].map(n => new RegExp(`\\n  function ${n}\\([\\s\\S]*?\\n  \\}\\n`).exec(src));
+  const rows = [], out = {}, lerp = (a, b, t) => a + (b - a) * t, sstep = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const RB = class { get empty() { return true; } row(r) { rows.push(r); return rows.length - 1; } link() {} };
+  const nrNear = (x, z) => { const q = near(x, z); return { i: q.i, lat: q.lat, dd: 0, hn: 0 }; };
+  if (m && fn.every(Boolean)) new Function('API', 'RB', 'nrNear', 'nrGround', 'lerp', 'sstep', `${m[0]}${fn.map(f => f[0]).join('')}; return btLink;`)({ T }, RB, nrNear, () => -0.3, lerp, sstep)({ exclPush() {}, CR: { avoid() {} }, tex: {}, out }, { link: 0 });
+  let hang = 0, step = 0, bare = 0, behind = 0;
+  for (const r of rows) r.forEach(([x, y, z], k) => {
+    const q = near(x, z), dd = Math.abs(q.lat) - (q.lat > 0 ? T.br[q.i] : T.bl[q.i]);
+    if (dd > 1.2) { behind++; if (Math.abs(y + 0.22) > 0.001) hang++; }
+    if (k) step = Math.max(step, Math.hypot(x - r[k - 1][0], z - r[k - 1][2]));
+    if (!(out.cestaKrogi || []).some(c => Math.hypot(x - c[0], z - c[1]) < c[2] - 1.2)) bare++;
+  });
+  check('the links\' asphalt: on the land behind the barriers, points at most 0.6 m apart across, no grass clumps on it', rows.length > 50 && behind > 500 && hang === 0 && step <= 0.601 && bare === 0,
+    `${rows.length} rows, ${behind} points behind the barriers, ${hang} hanging, ${step.toFixed(2)} m apart, ${bare} outside the circles`);
+}
 // 5a. the pit complex's level ground (btPad in js/world-batangas.js, run here on the track itself): off the leg that runs 62-78 m beside the
 // straight (it laid the grass up to 1.7 m over the road at 1.39-1.62 km), kept beside the straight; and the look takes it
 {

@@ -213,21 +213,25 @@
     let a = 0, b = -1; for (let k = 0, s = -1; k <= ok.length; k++) { if (k < ok.length && ok[k] !== null) { if (s < 0) s = k; } else { if (s >= 0 && k - 1 - s > b - a) { a = s; b = k - 1; } s = -1; } }
     return b - a < 1 ? null : [ok[a], ok[b]];
   }
-  function btLink({ root, exclPush, CR, tex }, st) {
-    const T = API.T, rb = new RB(true), col = [0.86, 0.86, 0.88], free = (x, z) => {   // (the kerbs: js/world-rbring.js, inside of every bend and outside in the tighter ones)
+  // the height: the road's up to the barrier, down onto the land within 1.2 m behind it. Behind the barrier of the nearest sample (over): nrNear's dd is
+  // the least over the samples around, 0 still 2 m behind a barrier that runs outwards, and the asphalt hung 0.3 m over the photographers' feet there.
+  // Points across every 0.6 m at most, so that the fall stays at the barrier; the circles in out.cestaKrogi: verge() plants no grass clumps on it
+  function btLink({ root, exclPush, CR, tex, out }, st) {
+    const T = API.T, ck = out.cestaKrogi || (out.cestaKrogi = []), over = (n) => n.i < 0 ? 99 : Math.abs(n.lat) - (n.lat > 0 ? T.br[n.i] : T.bl[n.i]), rb = new RB(true), col = [0.86, 0.86, 0.88], free = (x, z) => {   // (the kerbs: js/world-rbring.js, inside of every bend and outside in the tighter ones)
       const n = nrNear(x, z), k = n.i >= 0 ? T.k[n.i] : 0, kerb = n.i >= 0 && T.curb[n.i] && (n.lat * k > 0 || Math.abs(k) > 1 / 70);
       return n.i < 0 || Math.abs(n.lat) >= T.w + (kerb ? T.curbW : 0) + 0.05;
     };
     for (const { HW, p } of LINKS) {
-      const pts = btLinkPts(p), M = Math.max(2, Math.round(HW)); let prev = -1, along = 0;
+      const pts = btLinkPts(p), M = Math.ceil(HW * 2 / 0.6); let prev = -1, along = 0;
       for (let q = 0; q < pts.length; q++) {
         const [x, z] = pts[q], a = pts[Math.max(0, q - 1)], b = pts[Math.min(pts.length - 1, q + 1)], dx = b[0] - a[0], dz = b[1] - a[1], dl = Math.hypot(dx, dz) || 1, nx = -dz / dl, nz = dx / dl;
         if (q) along += Math.hypot(x - pts[q - 1][0], z - pts[q - 1][1]);
         const w = btLinkRow(x, z, nx, nz, HW, free); if (!w) { prev = -1; continue; }
-        const row = [], uv = []; for (let k = 0; k <= M; k++) { const o = lerp(w[0], w[1], k / M), px = x + nx * o, pz = z + nz * o, n = nrNear(px, pz), dd = n.dd, hn = n.hn; row.push([px, lerp(hn + 0.03, nrGround(px, pz) + 0.08, sstep(0, 1.2, dd)), pz]); uv.push([o / 4, along / 4]); }
+        const row = [], uv = []; for (let k = 0; k <= M; k++) { const o = lerp(w[0], w[1], k / M), px = x + nx * o, pz = z + nz * o, n = nrNear(px, pz), dd = over(n), hn = n.hn; row.push([px, lerp(hn + 0.03, nrGround(px, pz) + 0.08, sstep(0, 1.2, dd)), pz]); uv.push([o / 4, along / 4]); }
         const r = rb.row(row, row.map(() => col), uv);
         if (prev >= 0) { rb.link(prev, r, 0, M); st.link++; } prev = r;
-        if (q % 3 === 0) { const o = (w[0] + w[1]) / 2, h = (w[1] - w[0]) / 2; exclPush(x + nx * o, z + nz * o, h + 1); CR.avoid(x + nx * o, z + nz * o, h + 0.5); }
+        const o = (w[0] + w[1]) / 2, h = (w[1] - w[0]) / 2; ck.push([x + nx * o, z + nz * o, h + 1.6]);   // (verge() takes 1.2 off)
+        if (q % 3 === 0) { exclPush(x + nx * o, z + nz * o, h + 1); CR.avoid(x + nx * o, z + nz * o, h + 0.5); }
       }
     }
     if (rb.empty) return;
