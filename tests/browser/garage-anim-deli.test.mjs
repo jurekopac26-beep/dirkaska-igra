@@ -34,7 +34,7 @@ try {
     return page.evaluate(([el, t]) => {
       const L = Garage3D._dbg.FIT.log, st = (k) => L.find(q => q.step === k) || null, pl = st('plan'), cv = Garage3D.cur, G = cv.v.grp, K = cv.kit;
       const loc = pl && pl.at ? G.worldToLocal(new THREE.Vector3(...pl.at)).toArray().map(v => +v.toFixed(2)) : null;
-      return { el, t, busy: Garage3D.busy, log: L.map(q => q.step).join(','), plan: pl, loc, lay: st('film.lay'), has: cv.spec.deli && cv.spec.deli[el],
+      return { el, t, busy: Garage3D.busy, log: L.map(q => q.step).join(','), plan: pl, loc, lay: st('film.lay'), has: cv.spec.deli && cv.spec.deli[el], lit: [cv.head, cv.tailG].map(q => q && q[0] ? +q[0].material.opacity.toFixed(2) : null),
         K: { front: +K.front.toFixed(2), rear: +K.rear.toFixed(2), top: +K.top.toFixed(2), bottom: +K.bottom.toFixed(2), hw: +K.hw.toFixed(2), wrx: +K.wrx.toFixed(2) } };
     }, [el, t]);
   };
@@ -46,12 +46,14 @@ try {
     relijske_luci: (p, K) => p[0] > K.front - 0.5 && p[1] < K.top - 0.3, stresna_zajemalka: (p, K) => p[1] > K.top - 0.35 && Math.abs(p[2]) < 0.2 && p[0] > K.rear + 0.8 && p[0] < K.front - 0.8,
     antena: (p, K) => p[1] > K.top - 0.35 && p[0] < 0, zaluzije: (p, K) => p[1] > K.top - 0.7 && p[0] < K.rear + 1.3, streha: (p, K) => p[1] > K.top - 0.35 && Math.abs(p[2]) < 0.2,
     vlecne_kljuke: (p, K) => p[0] < K.rear + 0.5 && p[1] < K.bottom + 0.45, lovilci_blata: (p, K) => p[0] < K.wrx && p[1] < K.bottom + 0.5 && Math.abs(p[2]) > K.hw - 0.35 };
+  const lit0 = await page.evaluate(() => [Garage3D.cur.head, Garage3D.cur.tailG].map(q => q && q[0] ? +q[0].material.opacity.toFixed(2) : null));   // (the lamps of the car as it stands)
   for (const el of HARD) {
     const r = await run(el, 7), s = r.log.split(','), i = (k) => s.indexOf(k);
     T.check(`${el}: by an arm off the trolley, the real part, snapped on after the swap, looked at before the trolley leaves; the show over, the car has it`,
       !r.busy && r.t < 30 && r.has === 7 && r.plan && r.plan.real && !r.plan.regal && i('cart.in') >= 0 && i('grab') > i('cart.in') && i('swap') > i('grab') && i('deli.snap') === i('swap') + 1 && i('deli.look') > i('put') && i('cart.out') > i('deli.look'),
       JSON.stringify({ t: r.t, has: r.has, log: r.log, real: r.plan && r.plan.real }));
     T.check(`${el}: at its own place on the car`, !!r.loc && r.plan.hit && WHERE[el](r.loc, r.K), JSON.stringify({ loc: r.loc, K: r.K, out: r.plan && r.plan.out }));
+    if (el === 'relijske_luci') T.check('relijske_luci: after the flashes the car\'s lamps are on again, as before the show', lit0[0] > 0 && lit0[1] > 0 && r.lit.join() === lit0.join(), JSON.stringify({ before: lit0, after: r.lit }));
   }
   const BAND = { soncni_pas: [0.6, 0.9], zatemnitev: [0.35, 0.65], crte: [-1, 0.01] };   // (the lower edge of the film's band, of the car's height)
   for (const el of FILM) {
