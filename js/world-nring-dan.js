@@ -116,7 +116,7 @@
       for (let s = sm - half; s < sm + half; s += 3.55) { const p = pt(s, side, ex); if (near(p.x, p.z).dd >= ex - 0.5 && slope(p.x, p.z) <= 0.6) { siteFence(p); n++; } }
       const wc = [[0.24, 0.5, 0.7], [0.3, 0.58, 0.5]][wgt % 2];
       const t = spot(sm + half + 4, sm + half + 40, side, [4, 6, 8], 2.4, 3, 0.8);
-      if (t) for (let k = -1; k <= 1; k++) { const p = pt(t.s + k * 1.32, side, near(t.x, t.z).dd - (side > 0 ? T.br[t.i] : T.bl[t.i]) + 0); toilet(p, wc); n++; }
+      if (t) for (let k = -1, dd = near(t.x, t.z).dd; k <= 1; k++) { const p = pt(t.s + k * 1.32, side, dd); toilet(p, wc); n++; }
       const c = spot(sm - half - 34, sm - half - 4, side, [5, 7, 9], 2.3, 3, 0.8); if (c) { canopy(c, [[0.2, 0.42, 0.72], [0.9, 0.9, 0.88], [0.78, 0.2, 0.16]][wgt % 3]); n++; }
     }
     void N;
