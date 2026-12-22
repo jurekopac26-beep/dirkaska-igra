@@ -467,8 +467,9 @@
       st.buildings++;
     }
     lbStreams(o, st);
-    lbVeg(o, st);
     lbSea(o, st);
+    if (World.ext.lombokDan) st.dan = World.ext.lombokDan(o);   // the race day beside the circuit: js/world-lombok-dan.js (before the low growth, which keeps clear of it)
+    lbVeg(o, st);
     if (API.T.def.far && API.rsFar) { out.dyn.far = lbFar(root); st.far = 1; }   // (World.update: no car, back where it was built)
     out.noSnow = true; out.ownSeason = true;   // (8.9 degrees south: no snow, rain in winter (render.js snowy()); no autumn leaves, as built in every season)
     return st;
