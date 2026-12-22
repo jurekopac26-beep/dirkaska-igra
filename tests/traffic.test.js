@@ -200,17 +200,24 @@ const orig = Math.random;
   check('the body on the road: the traffic stops short of it and drives round it, the AI\'s corridor goes round it, a car over it does not hit them again',
     waited && minG > 1.5 && past > 5 && clear && tf.ev === n1 && p.st === 'dead', `the car stopped ${minG.toFixed(1)} m short, then ${past.toFixed(0)} m past; corridor ${out.lo.toFixed(1)}..${out.hi.toFixed(1)} m (the body at ${p.d.toFixed(1)} m); ${tf.ev - n1} more events ${evs(tf, n1).map(e => e.k).join(',')}`);
   // a cyclist run over (the last of a group, or one alone): the rider dead on the road, the bicycle knocked a few metres away and lying there;
-  // the car slowed more than by someone on foot, its front a little damaged; 5 s more
+  // the car slowed more than by someone on foot, its front a little damaged; 5 s more. The damage is one knock of 0.02 + 0.001 v of a whole car,
+  // which the car takes by its own durability as any other knock, the traffic's too (the user's of 14. 12. 2026, a car lasts ~100 knocks:
+  // core.js HITS, knockK; docs/igra.md »Vzdržljivost«); at the front only, the nearer headlamp broken by it
   const r2 = duel({}), tf2 = r2.tf, P2 = r2.player, b = tf2.veh.find(x => x.kind === 4 && x.dir > 0 && (!x.grp || x.grp.m[x.grp.m.length - 1] === x) && x.s - T.startS > 2500 && x.s - T.startS < 9000);
   for (const o of tf2.veh) if (o !== b && Math.abs(o.s - b.s) < 60) o.off = true;
   put(r2, b.s - T.startS - 7, b.d, 18);
+  const blows = []; C.HITS.log = (c, amt) => { if (c === P2) blows.push(amt); };
   let evB = null, dvB = 0, vB = 0; for (let k = 0; k < 120 * 6; k++) { P2.inThr = 0; P2.inBrk = evB ? 1 : 0; P2.inSteer = 0; P2.steer = 0; const v0 = P2.speed; r2.step(DT); if (!evB && tf2.log.length) { evB = tf2.log[0]; dvB = v0 - P2.speed; vB = v0; } }
+  C.HITS.log = null;
   const rider = b.rider, apart = rider ? Math.hypot(b.x - rider.x, b.z - rider.z) : 0, dvBT = 0.15 * vB + 1;
   check('a cyclist run over: the rider dead on the road, the bicycle knocked a few metres away and lying there; 5 s in the duel',
     evB && evB.k === 'bike' && evB.c === P2 && b.st === 2 && rider && rider.kind === 3 && rider.st === 'dead' && apart > 1.5 && apart < 14 && P2.tfPen === 5 && tf2.ev === 1,
     `event ${evB ? evB.k : '-'}, bicycle ${b.st} ${apart.toFixed(1)} m from the rider (${rider ? rider.st : '-'}), penalty ${P2.tfPen || 0} s`);
-  check('the cyclist slows the car more than someone on foot (~0.15 v + 1 m/s) and damages its front a little', dvB > 1.5 * dv && dvB > 0.6 * dvBT && dvB < 1.5 * dvBT && P2.dmg > 0.01 && P2.dmg < 0.1,
-    `slowed ${dvB.toFixed(2)} m/s at ${vB.toFixed(1)} m/s (someone on foot: ${dv.toFixed(2)} at ${vHit.toFixed(1)}), damage ${P2.dmg.toFixed(3)}`);
+  const blow = blows[0] || 0, share = C.knockK(P2) * (P2.m.dmgK || 1);   // (share: of a knock, what this car takes)
+  check('the cyclist slows the car more than someone on foot (~0.15 v + 1 m/s) and damages its front a little: one knock (0.02 + 0.001 v), by the car\'s durability, the nearer headlamp broken',
+    dvB > 1.5 * dv && dvB > 0.6 * dvBT && dvB < 1.5 * dvBT && blows.length === 1 && blow > 0.01 && blow < 0.1 && Math.abs(blow - 0.02 - 0.001 * vB) < 0.001
+    && P2.dmg > 0 && Math.abs(P2.dmg - blow * share) < 1e-12 && P2.dz[0] > 0 && !(P2.dz[1] || P2.dz[2] || P2.dz[3]) && !!(P2.lightOut[0] || P2.lightOut[1]),
+    `slowed ${dvB.toFixed(2)} m/s at ${vB.toFixed(1)} m/s (someone on foot: ${dv.toFixed(2)} at ${vHit.toFixed(1)}); ${blows.length} knock(s) of ${blow.toFixed(4)}, damage ${P2.dmg.toFixed(5)} (${P2.m.id} takes ${share.toFixed(4)} of a knock), front ${P2.dz[0].toFixed(4)}, headlamps out ${P2.lightOut[0] ? 1 : 0}${P2.lightOut[1] ? 1 : 0}`);
 }
 
 // 6. a traffic car waits at a zebra crossing someone walks over, then drives on
