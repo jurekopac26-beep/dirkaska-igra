@@ -862,5 +862,20 @@ ${V.paint ? '  float ceA0 = 1.0 - step( 0.03, vPaint );\n  diffuseColor.rgb *= m
     box(g, x - c * 0.62, y, z - s * 0.62, 3.4, 2.3, 0.06, u, [0.55, 0.68, 0.76], null, true);
   }
 
-  World.cesta = { finish, crte, precne, stranske, svetilka, postaja, oznake, OZNAKE, zrno, ZRNO, CRTE, PROGE, BELA, RUMENA };
+  /* ---- the roadside's roads under the side roads of this package (the decision e-obcestje of 7. 12. 2026, option 2: the roads of the
+     package replace those of a track's roadside, js/world-<id>-obcestje.js). obStranski(T, m): null where the track has no def.stranske,
+     else (x, z) => whether the point lies within m metres (4 by default) of a row's middle line; a roadside leaves its own way out there ---- */
+  function obStranski(T, m) {
+    const R = (T && T.def && T.def.stranske) || []; if (!R.length) return null;
+    const S = [], r = m == null ? 4 : m;
+    for (const c of R) { const P = c[6]; for (let q = 0; q + 3 < P.length; q += 2) S.push(P[q], P[q + 1], P[q + 2], P[q + 3]); }
+    return (x, z) => {
+      for (let k = 0; k < S.length; k += 4) {
+        const ax = S[k], az = S[k + 1], dx = S[k + 2] - ax, dz = S[k + 3] - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
+        if (Math.hypot(x - ax - t * dx, z - az - t * dz) < r) return true;
+      }
+      return false;
+    };
+  }
+  World.cesta = { obStranski, finish, crte, precne, stranske, svetilka, postaja, oznake, OZNAKE, zrno, ZRNO, CRTE, PROGE, BELA, RUMENA };
 })();

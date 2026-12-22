@@ -155,11 +155,17 @@
      cutting, the ends kept), but the steps; run in under the road until their whole end lies under its top (the streets, drives, footways and
      paths that meet it); sampled at 0.3 m across the road's room, 0.6 m to 25 m out, 1.2 m past it. And the sidewalks: along the road every
      metre, 1.15 m past the asphalt's edge, on the map's side ---- */
+  // half a way's length or more (a point each metre) lies on a side road of package Realizem E
+  const onE = (Q, naE) => { let n = 0, on = 0;
+    for (let j = 0; j + 1 < Q.length; j++) { const a = Q[j], b = Q[j + 1], m = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1])));
+      for (let t = 0; t < m; t++) { n++; if (naE(a[0] + (b[0] - a[0]) * t / m, a[1] + (b[1] - a[1]) * t / m)) on++; } }
+    return n > 0 && on >= n / 2; };
   function paths() {
-    const out = [];
-    for (const wy of WAYS) {
+    const out = [], naE = World.cesta && World.cesta.obStranski && World.cesta.obStranski(T);   // (e-obcestje, 7. 12. 2026: a street or a drive that a side
+    for (const wy of WAYS) {                                                                       // road of package Realizem E, def.stranske, lies on is that package's)
       const [id, kind, surf, wd] = wy, W = wd / 10; let Q = [];
       for (let j = 4; j + 1 < wy.length; j += 2) Q.push([wy[j], wy[j + 1]]);
+      if (naE && kind <= 1 && onE(Q, naE)) continue;
       const onRoad = (p) => { const n = near(p[0], p[1]); return !!n && Math.abs(n.lat) < 6; };
       const a0 = onRoad(Q[0]), a1 = onRoad(Q[Q.length - 1]), free = !a0 && !a1;
       if (!free && !a0) Q.reverse();

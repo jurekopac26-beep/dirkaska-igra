@@ -75,6 +75,7 @@
     const rbAt = (s, x, z) => { const key = Math.floor(x / TILE) + ',' + Math.floor(z / TILE); let rb = tiles[s].get(key); if (!rb) tiles[s].set(key, rb = new RB(true)); return rb; };
 
     // the roads: a ribbon on the ground, cut where it comes within 15 m of the track
+    const naE = (World.cesta && World.cesta.obStranski && World.cesta.obStranski(A.T)) || (() => false);   // (the side roads of package Realizem E, def.stranske, replace these ways where they lie: e-obcestje, 7. 12. 2026)
     for (const W of WAYS) {
       const s = W[0], col = WC[s], hw = W[1], U = 3, pts = [];
       for (let q = 2; q + 3 < W.length; q += 2) {
@@ -85,7 +86,7 @@
       for (let k = 0; k < pts.length; k += 2) {
         const x = pts[k], z = pts[k + 1];
         if (k) along += Math.hypot(x - pts[k - 2], z - pts[k - 1]);
-        if (!past(x, z, 15) || !free(x, z)) { prev = null; continue; }   // (not in the run-offs and the gravel beds: the builder's own)
+        if (!past(x, z, 15) || !free(x, z) || naE(x, z)) { prev = null; continue; }   // (not in the run-offs and the gravel beds: the builder's own)
         const k0 = Math.max(0, k - 2), k1 = Math.min(pts.length - 2, k + 2), dx = pts[k1] - pts[k0], dz = pts[k1 + 1] - pts[k0 + 1], dl = Math.hypot(dx, dz) || 1;
         const nx = -dz / dl, nz = dx / dl, f = 0.93 + 0.12 * hash(Math.round(x / 4), Math.round(z / 4)), c = col.map(v => v * f);
         const row = [-hw, hw].map(e => [x + nx * e, nrGround(x + nx * e, z + nz * e) + 0.1 + 0.01 * s, z + nz * e]);
