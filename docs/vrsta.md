@@ -7,6 +7,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
+| Notranjost MRMOTA na ravni KOLIBRIJA (gola relijska kabina: armaturna plošča s števci, volan, školjkasta sedeža s pasovi, pedala, prestavna ročica, obloge vrat, tla) | jure.kopac26 | `notranjost/mrmot` | #1942 | osnutek 22. 12.: narejeno, `fleet` in povezani testi zeleni; sliki pred/po v `docs/slike/notranjost-mrmot` |
 | CI hitreje: poteki samo za Ready PR, »Meja telefona« po oznaki, Hitri krog s toliko deli, kot jih rabi (uporabnik 22. 12.) | jure.kopac26 | `popravek/ci-hitreje` | #1918 | Ready 22. 12.: samo `.github/workflows/`, povezani testi in actionlint zeleni |
 | Rdeč `main`: nestabilna testa `perf` (`gneca-spa`, 243 klicev ob meji 238) in `denar` (obvestilo izgine po 6 s); samo testa, `docs/nestabilni-testi.md`, 16 in 17 | partyslo | `popravek/gneca-spa-nestabilen` | #1835 | popravljeno 21. 12.: Spa v 8 od 8 zagonih 204 (največ 212); meja in golden ista |
 | Popravek rdečega `main`: kit.test.js (medved), odsevnika iz `avti-realizem.js` (#1618) v četrtinah | biketraveler | `popravek-main-kit-medved` | #1795 | Ready 21. 12.: odsevnika na `bumperR`, kit in povezani zeleni |
@@ -80,7 +81,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Izoard, Francija: dodelava z dnem dirke (`js/world-izoard-dan.js`) | partyslo | `dodelava/izoard` | #1248 | v delu 18. 12.: spojen `main`, proračun telefona. Živa pot je #1248 (#1323 ima starejši Izoard). |
 | GAD 7L: podrobna notranjost (raven Kolibrija, odprt kokpit; samo `js/cars/gad.js`); na `main` za #1885 | jure.kopac26 | `notranjost/gad` | #1897 | Ready 22. 12.: notranjost narejena, svež `main` z #1885 vlit, povezani testi; čaka CI in Združevanje |
 | mrmot: motorni prostor na ravni KOLIBRIJA (odločitev 22. 12.: vsak avto svoj motor, vsak avto svoja seja) | jure.kopac26 | `masina/mrmot` | #1943 | osnutek 22. 12.: turbo bokser z deli v notranjem bloku (800 → 1070, Visoki 1120 → 1544), zunanjost enaka; `deli-pregled mrmot` 15/15 |
-| mrmot: podvozje za pogled od spodaj (odločitev 22. 12.: vsi avti imajo pogled od spodaj, vsak avto svoja seja) | jure.kopac26 | `podvozje/mrmot` | #1994 | osnutek 22. 12., po #1943: dno v notranjem bloku (1070 → 1602, Visoki 1544 → 2304), zunanjost enaka; `deli-pregled mrmot` 15/15. Garaža mora za pogled od spodaj risati notranji blok in skriti ploščo `cv.under` |
+| mrmot: podvozje za pogled od spodaj (odločitev 22. 12.: vsi avti imajo pogled od spodaj, vsak avto svoja seja) | jure.kopac26 | `podvozje/mrmot` | #1994 | osnutek 22. 12., en PR za cel avto: vsebuje še #1942 (notranjost) in #1943 (motorni prostor); notranji blok obrezan na vidne ploskve (2188 → 1396, Visoki 2910 → 1746; meja 1400 / 1750), zunanjost enaka. Garaža mora za pogled od spodaj risati notranji blok in skriti ploščo `cv.under` |
 
 ## Različica 1.0 (odločitev uporabnika 7. 11. 2026)
 - Nova mapa, misije in vse zraven: **različica 2.0**, pred izidom gumb NEUPORABNO (9. 11.).
