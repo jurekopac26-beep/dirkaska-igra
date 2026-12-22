@@ -128,6 +128,15 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
   const hOk = ind.length % 6 === 0 && hd.length >= 20 && ind.every((v, k) => k % 6 !== 5 || (v >= 5 && v <= 10));
   check('scenery: 20 or more halls on the industrial estates, 6-10 m high, all 60-350 m from the road', hOk && Math.min(...hd) >= 60 && Math.max(...hd) <= 350,
     `${hd.length} halls, ${Math.min(...hd).toFixed(0)}-${Math.max(...hd).toFixed(0)} m from the road`);
+  // the surroundings farther out (OSM, tools/aguascalientes/okolica.py): the access road, the national road and the pond, all on the world's ground, no hall on them
+  const pts = []; for (const [, p] of sk.ceste || []) for (let k = 0; k + 3 < p.length; k += 2) { const n = Math.ceil(Math.hypot(p[k + 2] - p[k], p[k + 3] - p[k + 1]) / 5); for (let t = 0; t <= n; t++) pts.push([p[k] + (p[k + 2] - p[k]) * t / n, p[k + 1] + (p[k + 3] - p[k + 1]) * t / n]); }
+  const [pondY, ...pond] = sk.ribnik || [0]; for (let k = 0; k < pond.length; k += 2) pts.push([pond[k], pond[k + 1]]);
+  const od = pts.map(([x, z]) => near(x, z).off); let clash = 0;
+  for (let k = 0; k < ind.length; k += 6) if (pts.some(([x, z]) => Math.hypot(x - ind[k], z - ind[k + 1]) < Math.min(ind[k + 2], ind[k + 3]) / 2 + 4)) clash++;
+  check('scenery: the public roads and the pond outside (OSM) 200-330 m from the road, on the world\'s ground, no hall on them; the pond in its hollow; the real hall first and the largest',
+    (sk.ceste || []).length >= 4 && pond.length >= 8 && Math.min(...od) >= 200 && Math.max(...od) <= 330 && !clash && pondY < -8 && pondY > -14 && ind.every((v, k) => k % 6 !== 2 || k === 2 || v < ind[2]),
+    `${(sk.ceste || []).length} roads, ${Math.min(...od).toFixed(0)}-${Math.max(...od).toFixed(0)} m, ${clash} halls on them, the pond at ${pondY} m, the largest hall ${ind[2]} m`);
+  check('scenery: the national road (white lines on it, agCrte): its two carriageways are the two ways of 3.75 m half-width', (sk.ceste || []).filter(([hw]) => hw === 3.75).length === 2);
   const words = JSON.stringify([def.name, def.desc, def.en, def.names, def.stands.map(s => s[7])]);
   check('names: only places and plain descriptions (no name of the circuit, its races, sponsors or the airport)', !/autódromo|autodromo|racing circuit|raceway|formula|grand prix|\bgp\b|nascar|speedway|aeropuerto|airport|jes[uú]s ter[aá]n/i.test(words));
 }
