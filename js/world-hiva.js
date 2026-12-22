@@ -296,16 +296,21 @@
        its rectangle), as high as OSM gives it (height, or building:levels at 3 m + 1.5 m; LD.bld[5]), else by its kind; the flat roofs of
        the Khorezm oasis behind a low parapet, in mud brick and loess plaster. The walls, roofs and parapets in the scenery's chunks (no draw
        calls of their own); the windows (wooden frames, a mullion, a sill) and the carved wooden doors on the walls that face the road as two
-       instanced shapes (IChunks) over the whole town: two draw calls ---- */
+       instanced shapes (IChunks) in 250 m chunks: a few draw calls ---- */
     const WALL = [[0.84, 0.72, 0.54], [0.88, 0.78, 0.62], [0.8, 0.68, 0.52], [0.92, 0.86, 0.74], [0.76, 0.64, 0.48], [0.94, 0.92, 0.86]];
     const FRAME = [[0.62, 0.46, 0.3], [0.56, 0.4, 0.26], [0.36, 0.58, 0.68], [0.9, 0.9, 0.86], [0.42, 0.6, 0.5]];   // (the frames: bare or oiled wood, painted blue, white, green)
     const hvWinGeo = () => {   // one window in its wall (local: x along the wall, z out of it, y up; the wall's face at z = 0, the sill's top at y = 0)
+      // (only the faces that can be seen: none against the wall, none inside another part; 1088 windows in the town, so each face counts)
       const g = new GB(), F = [1, 1, 1], GL = [0.24, 0.27, 0.3], SL = [0.8, 0.74, 0.64];
-      box(g, 0, 0.02, 0.012, 0.76, 1.12, 0.024, 0, GL);   // (the glass, set back)
-      for (const sx of [-1, 1]) box(g, sx * 0.43, 0, 0.04, 0.1, 1.24, 0.08, 0, F);
-      box(g, 0, 1.14, 0.04, 0.96, 0.1, 0.08, 0, F); box(g, 0, 0, 0.04, 0.96, 0.08, 0.08, 0, F);
-      box(g, 0, 0.06, 0.035, 0.06, 1.08, 0.06, 0, F); box(g, 0, 0.76, 0.035, 0.76, 0.06, 0.06, 0, F);   // (the mullion and the transom: a T)
-      box(g, 0, -0.08, 0.07, 1.12, 0.08, 0.14, 0, SL, SL, true);   // (the sill)
+      const part = (x0, x1, y0, y1, z0, z1, col, faces) => { const inn = [(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2], P = (x, y, z) => [x, y, z];
+        if (faces.includes('f')) g.quadO(P(x0, y0, z1), P(x1, y0, z1), P(x1, y1, z1), P(x0, y1, z1), col, inn);
+        for (const [f, x] of [['l', x0], ['r', x1]]) if (faces.includes(f)) g.quadO(P(x, y0, z0), P(x, y0, z1), P(x, y1, z1), P(x, y1, z0), col, inn);
+        for (const [f, y] of [['b', y0], ['t', y1]]) if (faces.includes(f)) g.quadO(P(x0, y, z0), P(x1, y, z0), P(x1, y, z1), P(x0, y, z1), col, inn); };
+      part(-0.38, 0.38, 0.02, 1.14, 0, 0.024, GL, 'f');   // (the glass, set back)
+      for (const sx of [-0.43, 0.43]) part(sx - 0.05, sx + 0.05, 0, 1.24, 0, 0.08, F, 'flr');
+      part(-0.48, 0.48, 1.14, 1.24, 0, 0.08, F, 'ftb'); part(-0.48, 0.48, 0, 0.08, 0, 0.08, F, 'ft');
+      part(-0.03, 0.03, 0.06, 1.14, 0.005, 0.065, F, 'flr'); part(-0.38, 0.38, 0.76, 0.82, 0.005, 0.065, F, 'ftb');   // (the mullion and the transom: a T)
+      part(-0.56, 0.56, -0.08, 0, 0, 0.14, SL, 'flrt');   // (the sill)
       const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
     };
     const hvDoorGeo = () => {   // a carved wooden double door (the yards' gates of the old Khorezm houses), its step; the wall at z = 0, the ground at y = 0
@@ -320,7 +325,7 @@
       box(g, 0, -0.2, 0.32, 2.0, 0.22, 0.64, 0, ST, ST, true);   // (the step)
       const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
     };
-    const WINI = new IChunks(hvWinGeo(), matV, 4096), DOORI = new IChunks(hvDoorGeo(), matV, 4096);
+    const WINI = new IChunks(hvWinGeo(), matV, 250), DOORI = new IChunks(hvDoorGeo(), matV, 250);   // (by 250 m: only the part of the town in view is drawn)
     const BO = new Map((LD.bo || []).map(([i, fl]) => [i, fl]));   // (the building by the pond, way 785693077, is here too by its outline)
     let nWin = 0, nDoor = 0;
     LD.bld.forEach(([bx, bz, Lb, Wb, ang, Hb, k0], bi) => {

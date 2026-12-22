@@ -9,7 +9,7 @@
 //   - the three hedges OpenStreetMap maps in Vaoala (barrier=hedge), drawn as hedges of croton (red, yellow and green leaves: an assumption,
 //     OpenStreetMap gives no species; croton is the common hedge plant of Samoan villages);
 //   - OpenStreetMap's houses (def.bld) as the houses of a Samoan village (one storey of painted block walls on a raised concrete floor, a low
-//     hipped roof of corrugated iron), instanced, instead of the shared world's alpine huts (below, »houses«);
+//     hipped roof of corrugated iron) instead of the shared world's alpine huts (below, »houses«);
 //   - behind that edge, 14-36 m from the road where the land cover is forest or bush, a second, denser band: the vine's big blankets, tree
 //     ferns, wild banana and the pioneer trees of the secondary forest with their flat umbrella crowns over it (albizia and Macaranga:
 //     an assumption by the forest's kind, ESA WorldCover gives no species);
@@ -160,8 +160,8 @@
   // corrugated iron in the colours of PL_LOOK.vaoala.roofs (bare, red, blue, green) with its eaves out past the walls. The footprint is
   // OpenStreetMap's, its sides capped at 34 x 20 m as the shared world caps them. The walls are neutral and light (white, off-white, light
   // grey, pale cream; decision 8. 12., "cB"): a pastel only where a source shows one (OSM building:colour), and on 8. 12. none of the 991
-  // buildings OpenStreetMap has around the road carries building:colour, so none is pastel. Instanced (IChunks: one shape per part for each of three proportions of length to width, the
-  // footprint's area kept), a few draw calls for all the houses instead of their faces in the scenery chunks.
+  // buildings OpenStreetMap has around the road carries building:colour, so none is pastel. One shape per part for each of three proportions of length to width
+  // (the footprint's area kept), written into the scenery chunks, which the shared world filled with its huts before: no draw calls of their own.
   let HOUSES = [];
   const AB = [1.15, 1.6, 2.3];   // the three proportions (length / width) of the unit shapes
   const WALL = [[0.93, 0.93, 0.9], [0.95, 0.94, 0.91], [0.88, 0.88, 0.86], [0.91, 0.89, 0.83]];   // neutral, light (no building:colour in OSM)
@@ -182,20 +182,27 @@
     const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
   };
   const houses = (k) => {
-    const { IChunks, vary, rng } = API, R = rng(L.seed + 29), parts = AB.map(a => [0, 1, 2].map(p => new IChunks(houseGeo(a, p), k.matV, 640)));
+    const { vary, rng } = API, R = rng(L.seed + 29), parts = AB.map(a => [0, 1, 2].map(p => houseGeo(a, p).attributes));
+    // a unit part into the chunk g: scaled (sxz along and across, sy up), turned by the house's angle (c, s), at (x, y, z), its colours times col
+    const put = (g, at, x, y, z, c, s, sxz, sy, col) => {
+      const P = at.position.array, N = at.normal.array, C = at.color.array;
+      for (let i = 0; i < P.length; i += 3) {
+        const u = P[i] * sxz, v = P[i + 2] * sxz, nu = N[i] / sxz, nh = N[i + 1] / sy, nv = N[i + 2] / sxz, l = Math.hypot(nu, nh, nv) || 1;
+        g.P.push(x + c * u - s * v, y + P[i + 1] * sy, z + s * u + c * v); g.N.push((c * nu - s * nv) / l, nh / l, (s * nu + c * nv) / l);
+        g.C.push(C[i] * col[0], C[i + 1] * col[1], C[i + 2] * col[2]);
+      } };
     let n = 0;
     for (const b of HOUSES) {
       let Lb = b.L, Wb = b.W, ang = b.ang; if (Wb > Lb) { Lb = b.W; Wb = b.L; ang += Math.PI / 2; }
       const c = Math.cos(ang), s = Math.sin(ang); let lo = 1e9, hi = -1e9;
       for (const [u, v] of [[-Lb / 2, -Wb / 2], [Lb / 2, -Wb / 2], [Lb / 2, Wb / 2], [-Lb / 2, Wb / 2], [0, 0]]) { const y = caGround(b.x + c * u - s * v, b.z + s * u + c * v); lo = Math.min(lo, y); hi = Math.max(hi, y); }
       const r = Lb / Wb, j = r < 1.36 ? 0 : r < 1.92 ? 1 : 2, sxz = Math.sqrt(Lb * Wb * AB[j]), small = b.kind === 1, fl = hi + (small ? 0.15 : 0.4), wh = small ? 0.85 : 1;
-      const rot = -ang, P = parts[j], wl = vary(WALL[Math.floor(R() * WALL.length)], R, 0.04), rf = vary(L.roofs[Math.floor(R() * L.roofs.length)], R, 0.07);
-      P[0].add(b.x, fl, b.z, rot, sxz, fl - lo + 0.3, vary([0.64, 0.62, 0.58], R, 0.05));
-      P[1].add(b.x, fl, b.z, rot, sxz, wh, wl);
-      P[2].add(b.x, fl + 2.6 * wh, b.z, rot, sxz, clamp(0.22 * Math.sqrt(Lb * Wb / AB[j]), 0.6, 3.2), rf);
+      const g = k.scen.get(b.x, b.z), P = parts[j], wl = vary(WALL[Math.floor(R() * WALL.length)], R, 0.04), rf = vary(L.roofs[Math.floor(R() * L.roofs.length)], R, 0.07);
+      put(g, P[0], b.x, fl, b.z, c, s, sxz, fl - lo + 0.3, vary([0.64, 0.62, 0.58], R, 0.05));
+      put(g, P[1], b.x, fl, b.z, c, s, sxz, wh, wl);
+      put(g, P[2], b.x, fl + 2.6 * wh, b.z, c, s, sxz, clamp(0.22 * Math.sqrt(Lb * Wb / AB[j]), 0.6, 3.2), rf);
       n++;
     }
-    for (const P of parts) for (const q of P) q.addTo(k.root, true);
     return n;
   };
 
@@ -204,7 +211,7 @@
     if (ex0) ex0.call(this, k);
     const { scen, excluded, onSide } = k, def = T.def, nHouse = houses(k);
     // only the scenery chunks the shared world already fills: a new chunk would be a new draw call (and one more in the shadow pass)
-    // (and the chunks of the houses: the shared world filled them with its huts before the houses became this file's instances, so the plants in them stay)
+    // (and the chunks of the houses: the shared world filled them with its huts before the houses became this file's, so the plants in them stay)
     const hCh = new Set(HOUSES.map(b => Math.floor(b.x / scen.size) + ',' + Math.floor(b.z / scen.size)));
     const chunk = (x, z) => { const key = Math.floor(x / scen.size) + ',' + Math.floor(z / scen.size), g = hCh.has(key) ? scen.get(x, z) : scen.map.get(key); return g && (!g.empty || hCh.has(key)) ? g : null; };
     let seed = 7711; const r_ = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };

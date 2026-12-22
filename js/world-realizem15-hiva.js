@@ -19,7 +19,7 @@
 // Assumed and said so in the pull request: the level of the water and its colour, the greener ground of the park, the gardens and the
 // grass, the tones of the asphalt and of the paving, the height of the walls (as the world's mud-brick wall), the form of the fences, of
 // the shelters and of the benches, the width of the footways, how dense the scrub is, the poles of the overhead line (OSM maps the line, not
-// its poles: every 34 m, on both sides, behind the barriers), its height, the looks of the playground and of the memorial (a figure without a face).
+// its poles: every 34 m, on both sides, behind the barriers), its height, the looks of the playground and of the memorial's base (its figure is not drawn: docs/realizem.md).
 // Drawn into the scenery chunks (scen.get): one new draw call (the water), else only vertices.
 // Data: © OpenStreetMap contributors, ODbL 1.0 (README.md, »Zasluge«).
 (function () {
@@ -379,11 +379,10 @@
         for (let k = 0; k < 5; k++) box(g, x - 0.8 + k * 0.5, y + 1.4 - k * 0.3, z + 3.3, 0.55, 0.12, 0.6, 0, [0.8, 0.68, 0.3]);
       }
     }
-    {   // the memorial: a stone figure without a face on a stepped base
+    {   // the memorial's place: its low stepped stone base alone (no figures: docs/realizem.md)
       const [x, z] = MEMORIAL, g = scen.get(x, z), y = nrGround(x, z), st = [0.66, 0.63, 0.58];
       if (off(x, z) > 0 && !inHouse(x, z)) {
         box(g, x, y - 0.3, z, 4.4, 0.55, 4.4, 0, [0.7, 0.67, 0.62]); box(g, x, y + 0.2, z, 2, 1.1, 2, 0, st);
-        cyl(g, x, y + 1.3, z, 0.55, 1.5, 7, st, st, 0.34); cyl(g, x, y + 2.8, z, 0.2, 0.36, 6, st, st, 0.15);
       }
     }
   };
