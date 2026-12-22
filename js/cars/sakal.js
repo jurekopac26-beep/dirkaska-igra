@@ -182,11 +182,11 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           // the cage: the main hoop behind the seats and the bars along the roof (as before); the harness bar across, the stays back to
           // the rear arches, the front legs down to the floor; Visoki: a bar across each door's opening
           K.cage([[[-0.9, 0.35, -0.7], [-0.9, 1.15, -0.55]], [[-0.9, 0.35, 0.7], [-0.9, 1.15, 0.55]], [[-0.9, 1.15, -0.55], [-0.9, 1.15, 0.55]],
-            [[-0.9, 1.15, -0.55], [0.3, 1.14, -0.58]], [[-0.9, 1.15, 0.55], [0.3, 1.14, 0.58]]], 0.02, TUBE);
+            [[-0.9, 1.15, -0.55], [0.3, 1.09, -0.58]], [[-0.9, 1.15, 0.55], [0.3, 1.09, 0.58]]], 0.02, TUBE);
           K.bar([-0.9, 0.93, -0.6], [-0.9, 0.93, 0.6], 0.02, TUBE, inn({ n: 3 }));
           for (const sd of [-1, 1]) {
             K.bar([-0.9, 1.1, sd * 0.56], [-1.62, 0.6, sd * 0.56], 0.02, TUBE, inn({ n: 3 }));
-            K.bar([0.3, 1.14, sd * 0.58], [0.74, 0.86, sd * 0.69], 0.02, TUBE, inn({ n: 3 })); K.bar([0.74, 0.86, sd * 0.69], [0.8, 0.28, sd * 0.76], 0.02, TUBE, inn({ n: 3 }));
+            K.bar([0.3, 1.09, sd * 0.58], [0.74, 0.86, sd * 0.69], 0.02, TUBE, inn({ n: 3 })); K.bar([0.74, 0.86, sd * 0.69], [0.8, 0.28, sd * 0.76], 0.02, TUBE, inn({ n: 3 }));
             if (K.hi) K.bar([-0.9, 0.38, sd * 0.7], [0.79, 0.62, sd * 0.78], 0.02, TUBE, inn({ n: 3 })); }
           // on the tunnel: the tall lever (its base, the knob) and the tall hand brake beside it (its grip); Visoki: the extinguisher
           // across the passenger's floor

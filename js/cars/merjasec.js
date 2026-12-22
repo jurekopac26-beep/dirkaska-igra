@@ -42,7 +42,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     // regions split it into the parts. Seen from the chase camera: the ducktail and the lamp bar across the tail, the dark overfenders,
     // the four pipes, the long roof
     look: {
-      budget: { outer: 1480, inner: 1400 }, budgetHi: { inner: 1750 },   // (outer: as js/avti-realizem.js gave it before this car had its own budget; its cabin: the dashboard with its dials and screen, the wheel, the buckets, the bench, the doors' cards; its engine's bay: the V8 with its heads, manifolds, radiator, battery and coolant tank (Visoki: primaries, rails, alternator, brace): the underside (sub-range 'dno') is in the inner block too, all of it trimmed to the limits of the cars with an inside: 1400, Visoki 1750; drawn only once a door or the bonnet opens, a pane breaks or a part is off)
+      budget: { outer: 1480, inner: 1400 }, budgetHi: { inner: 1750 },   // (outer: as js/avti-realizem.js gave it before; inner: the cabin, the engine's bay and the underside, drawn only once a door or the bonnet opens, a pane breaks or a part is off)
       body: { len: 4.95, wid: 2.04, roofY: 1.4,
         //       x      w     yb    ybelt  wt    yt    cr    kind  tuck
         secs: [[-2.53, 0.86, 0.3, 0.82, 0.76, 0.92, 0.02, 'b', 0.11],    // the tail's face: the lamp bar along its top, the diffuser under it
@@ -119,7 +119,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         //      garage exhaust: that one brings its own drum, mounts.auspuh). Visoki: the gearbox's cross-member, the rear arms, the silencers' hangers, the coils and the dampers at the wheels, the anti-roll
         //      bars (not under the garage's: vzmeti, amortizerji, stabilizatorji), the steering rack, the heat shields (trimmed with the cabin and the
         //      engine's bay to the inner block's limits: look.budget) ----
-        { const PAN = [0.075, 0.075, 0.08], PAN2 = [0.1, 0.1, 0.108], STL = [0.2, 0.2, 0.215], ALU = [0.46, 0.47, 0.49], ALU2 = [0.36, 0.37, 0.39], EXH = [0.4, 0.38, 0.35], RUB = [0.05, 0.05, 0.055], CU = [0.46, 0.33, 0.2];
+        { const PAN = [0.075, 0.075, 0.08], PAN2 = [0.1, 0.1, 0.108], STL = [0.2, 0.2, 0.215], ALU = [0.46, 0.47, 0.49], ALU2 = [0.36, 0.37, 0.39], EXH = [0.4, 0.38, 0.35], RUB = [0.05, 0.05, 0.055];
           const hi = K.hi, FT = K.fitted || {}, FX = K.arches[0].x, RX = K.arches[1].x, WZ = 0.66, FY = 0.28, TY = 0.4, TW = 0.13, RY = 0.44, BY = 0.3;   // (WZ: the wheel houses' inner walls; the floor's, the tunnel's, the axle channel's and the boot floor's heights; TW: the tunnel's half width)
           const fc = (pts, col, out) => { const [a, b, c] = pts, u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
             const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
@@ -244,8 +244,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             K.rect(-0.56, 0.71, z - sd * 0.002, 0.66, 0.12, SEAT, Object.assign({ dir }, ob));
             K.rect(-0.3, 0.79, z - sd * 0.003, 0.09, 0.03, ALU, Object.assign({ dir }, ob));
             // the B- and the C-pillar's posts: a stripped shell's roof stands on them; inside the pillars as they lean in
-            K.bar([-0.06, 0.9, sd * 0.93], [-0.06, 1.34, sd * 0.64], 0.035, PL, { n: 4, inner: true, part: 'body' });
-            K.bar([-1.13, 0.9, sd * 0.93], [-1.2, 1.32, sd * 0.63], 0.04, PL, { n: 4, inner: true, part: 'body' }); } }
+            K.bar([-0.06, 0.9, sd * 0.9], [-0.06, 1.33, sd * 0.61], 0.035, PL, { n: 4, inner: true, part: 'body' });
+            K.bar([-1.08, 0.9, sd * 0.88], [-1.1, 1.29, sd * 0.6], 0.035, PL, { n: 4, inner: true, part: 'body' }); } }
         // ---- the engine's bay (the inner block: drawn once the bonnet opens or a part is off): the saloon's own engine, a 90-degree V8
         //      lengthways behind the front axle's line, driving the rear wheels. The crankcase, the two banks leaning out at 45 degrees
         //      (the block's iron, the aluminium heads, the red valve covers), the intake's plenum in the valley with its eight runners,
