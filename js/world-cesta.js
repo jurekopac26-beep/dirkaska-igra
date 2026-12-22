@@ -475,7 +475,8 @@ ${V.paint ? '  float ceA0 = 1.0 - step( 0.03, vPaint );\n  diffuseColor.rgb *= m
 
   /* ---- side roads for the look only (package E, docs/realizem/paket-e.md) ----
      ceste: the generator's rows [s, side, class (0 a driveway or a track, 1 a street, 2 tertiary, 3 secondary or a main road), width (m),
-     one-way, end (0 fades into the terrain, 1 joins another of these roads), [x, z, …]]; the side and the place of the mouth are taken
+     one-way, end (0 fades into the terrain, 1 joins another of these roads), [x, z, …], optional sign (OpenStreetMap's, at the mouth:
+     1 a stop line, 2 a give-way line, 3 no paint; missing or 0: by the class)]; the side and the place of the mouth are taken
      from the geometry. Nothing here is part of the track's model: nobody drives on these strips (the barrier on the fence line stays),
      they are the picture of a junction. Two phases, as a builder needs them:
        const SC = stranske(T, ceste, { tla, rob, ton })   // measures: the mouths, the strips' rows and heights
@@ -536,7 +537,7 @@ ${V.paint ? '  float ceA0 = 1.0 - step( 0.03, vPaint );\n  diffuseColor.rgb *= m
     };
     const hs = (px[1] - px[0]) * nz[0] - (pz[1] - pz[0]) * nx[0], E = [-1, -0.5, 0, 0.5, 1], R = [], ustja = [], krogi = [];
     for (let ri = 0; ri < ceste.length; ri++) {
-      const c = ceste[ri], razred = c[2], hw = Math.max(1.2, c[3] / 2), eno = !!c[4], konec = c[5], xy = c[6], np = xy.length >> 1; if (np < 2) continue;
+      const c = ceste[ri], razred = c[2], hw = Math.max(1.2, c[3] / 2), eno = !!c[4], konec = c[5], xy = c[6], znak = c[7] || 0, np = xy.length >> 1; if (np < 2) continue;
       const cum = [0]; for (let k = 1; k < np; k++) cum.push(cum[k - 1] + Math.hypot(xy[2 * k] - xy[2 * k - 2], xy[2 * k + 1] - xy[2 * k - 1]));
       const U = cum[np - 1];
       const at = (u) => { let k = 1; while (k < np - 1 && cum[k] < u) k++; const a = k - 1, t = (u - cum[a]) / (cum[k] - cum[a] || 1); return [xy[2 * a] + (xy[2 * k] - xy[2 * a]) * t, xy[2 * a + 1] + (xy[2 * k + 1] - xy[2 * a + 1]) * t]; };   // (the end segments carry on straight)
@@ -589,7 +590,7 @@ ${V.paint ? '  float ceA0 = 1.0 - step( 0.03, vPaint );\n  diffuseColor.rgb *= m
       { let a = crt[0] * ds - 0.4, b = crt[1] * ds + 0.4; if (a < 0) { a += L; b += L; } ustja.push([a, b, side]); }
       for (let u = uc, st = Math.max(2, hw * 1.2); u <= uEnd; u += st) { const p = at(u); krogi.push([p[0], p[1], hwf(u) + 1.8]); }
       mr(V[1][2][0], V[1][2][2]);
-      R.push({ razred, hw, eno, konec, side, si, i0, zid, crt, V, OFF, UU, dr, nr, D, hwM: hwf(u0[2] + 0.6), dp: Math.max(0.5, Q.d - Q.w + 0.15), hh: hsh(ri, 3) });
+      R.push({ razred, znak, hw, eno, konec, side, si, i0, zid, crt, V, OFF, UU, dr, nr, D, hwM: hwf(u0[2] + 0.6), dp: Math.max(0.5, Q.d - Q.w + 0.15), hh: hsh(ri, 3) });
     }
     // a shoulder's two points beside the strip's edge in row k (sg -1 the left edge, 1 the right): the outer one under the ground, the
     // inner one at the edge
@@ -719,12 +720,13 @@ ${V.paint ? '  float ceA0 = 1.0 - step( 0.03, vPaint );\n  diffuseColor.rgb *= m
           for (let j = 0; j < POST.length; j++) { cyl(g, x, y, z, 0.1, POST[j][0], 6, POST[j][1], j === POST.length - 1 ? OR : null); y += POST[j][0]; }
           posts++; stebricki.push(x, y0, z, ri);
         }
-        if (!r.razred || o.barva === false || !o.drzava) continue;   // (no country given: no paint, #1011)
+        if (!r.razred || r.znak === 3 || o.barva === false || !o.drzava) continue;   // (no country given: no paint, #1011)
+        const stop = r.znak ? r.znak === 1 : r.razred === 1;   // (OpenStreetMap's sign where the data has one, else the class: a street stops)
         // the paint on the apron (the first two rows), 1.5 cm over the strip
         const AP = (e, t) => { const cc = clamp((e + 1) * 2, 0, 3.999), k = Math.floor(cc), f = cc - k, a = mix3(r.V[0][k], r.V[0][k + 1], f), b = mix3(r.V[1][k], r.V[1][k + 1], f); return [lerp(a[0], b[0], t), lerp(a[1], b[1], t) + 0.015, lerp(a[2], b[2], t)]; };
         // the entering lane across the road, o from la to lb (+o is the right going out, so the left of a driver coming to the main road)
         const tt = (x) => Math.min(0.97, x / r.dp), la = r.eno || !lev ? -(r.hw - 0.15) : 0.1, lb = r.eno || lev ? r.hw - 0.15 : -0.1;
-        if (r.razred === 1) {
+        if (stop) {
           const t0 = tt(0.25), t1 = tt(0.25 + C.stop), cuts = [la / r.hwM, ...[-0.5, 0, 0.5].filter(v => v > la / r.hwM + 0.01 && v < lb / r.hwM - 0.01), lb / r.hwM];
           for (let k = 0; k + 1 < cuts.length; k++) { const a = AP(cuts[k], t0), b = AP(cuts[k + 1], t0), c2 = AP(cuts[k + 1], t1), d = AP(cuts[k], t1); get((a[0] + c2[0]) / 2, (a[2] + c2[2]) / 2).quadUp(a, b, c2, d, [PW, PW, PW, PW]); }
         } else {
@@ -735,7 +737,7 @@ ${V.paint ? '  float ceA0 = 1.0 - step( 0.03, vPaint );\n  diffuseColor.rgb *= m
         // or give-way line, 1.5 cm over the strip, ending 3 m before a strip that fades out: a centre line on a two-way road 5.5 m wide
         // or more (12 cm on a street, 15 on a bigger road; the country's dash and gap, the first dash at the line), the edge lines (12 cm,
         // 30 cm inside the edge) on a tertiary road or a bigger one; along the strip's rows (dr), across by the row's own half width
-        const s0 = 0.25 + (r.razred === 1 ? C.stop : C.prednost[1]) + 0.6, s1 = r.D - (r.konec ? 1 : 3);
+        const s0 = 0.25 + (stop ? C.stop : C.prednost[1]) + 0.6, s1 = r.D - (r.konec ? 1 : 3);
         const YW = [0.9, 0.7, 0.14], col = (c) => (c === 'rumena' ? YW : PW);
         const RO = (rw, o) => { const e = o / (o < 0 ? -r.OFF[rw][0] : r.OFF[rw][4]), cc = clamp((e + 1) * 2, 0, 3.999), k = Math.floor(cc); return mix3(r.V[rw][k], r.V[rw][k + 1], cc - k); };
         const at = (s, o) => { let rw = 0; while (rw < r.nr - 2 && r.dr[rw + 1] < s) rw++; const t = clamp((s - r.dr[rw]) / (r.dr[rw + 1] - r.dr[rw]), 0, 1), a = RO(rw, o), b = RO(rw + 1, o); return [lerp(a[0], b[0], t), lerp(a[1], b[1], t) + 0.015, lerp(a[2], b[2], t)]; };
@@ -747,7 +749,7 @@ ${V.paint ? '  float ceA0 = 1.0 - step( 0.03, vPaint );\n  diffuseColor.rgb *= m
         }
         // the word before a stop line and the arrows, by the general pattern (the user's decision of 24. 11. 2026, #1025: no country's
         // source; only a country with its own row in CRTE), on a two-way road's entering lane, for a driver coming to the main road (a
-        // letter's top and the arrow's heads toward it, the first letter on the driver's left): the word (C.napis) on a street, 1.6 m
+        // letter's top and the arrow's heads toward it, the first letter on the driver's left): the word (C.napis) before a stop line, 1.6 m
         // long, 0.4 m past the start of the lines, its letters up to 0.5 m wide and 0.15 m apart; on a street or a bigger road an arrow
         // to the left and the right 4.5 m past the start of the lines (about 2 m beyond the word), 4 m long, up to 1.6 m across (a stem
         // 15 cm wide, a bar of 30 cm, heads 0.9 by 0.35 m).
@@ -762,7 +764,7 @@ ${V.paint ? '  float ceA0 = 1.0 - step( 0.03, vPaint );\n  diffuseColor.rgb *= m
             const g = get(cx, cz); for (let j = 1; j + 1 < M.length; j++) g.triUp(M[0], M[j], M[j + 1], [PW, PW, PW]);
           } };
         const lw = lb - la, oc = (la + lb) / 2, W = Math.min(0.5, (lw - 0.3 - 0.45) / 4);
-        if (r.razred === 1 && C.napis && W >= 0.25 && s1 >= s0 + 2.5) {
+        if (stop && C.napis && W >= 0.25 && s1 >= s0 + 2.5) {
           const H = 1.6, gp = 0.15, sb = s0 + 0.4 + H, n = C.napis.length, oL = oc + (n * W + (n - 1) * gp) / 2;
           for (let i = 0; i < n; i++) for (const q of CRKE[C.napis[i]] || []) {
             const ol = oL - i * (W + gp), P = typeof q[0] === 'number' ? [[q[0], q[1]], [q[2], q[1]], [q[2], q[3]], [q[0], q[3]]] : q;
