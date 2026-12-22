@@ -44,7 +44,8 @@
     const orig = look.build;
     if (RANK >= 3) look.hi = true;
     // the Normalni budget (1400 for a car) is spent on most of them already: A +10, B / C +80 (a rival in full view: +16..+64 triangles)
-    if (!look.budget && !['goljat', 'kamen'].includes(def.id)) look.budget = { outer: 1400 + (RANK >= 2 ? 80 : 10), inner: 800 };
+    // (a car's own budget, e.g. the inner block of its cabin, keeps the outer allowance unless it sets its own)
+    if (!(look.budget && look.budget.outer) && !['goljat', 'kamen'].includes(def.id)) look.budget = Object.assign({ outer: 1400 + (RANK >= 2 ? 80 : 10), inner: 800 }, look.budget);
     look.build = function (K) {
       let KK = K;
       if (o.zaprto) {   // (A: the main loft's glass shaded as if curved, unless the car says otherwise)
