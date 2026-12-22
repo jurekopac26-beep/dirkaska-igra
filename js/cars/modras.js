@@ -337,6 +337,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             K.box(-1.36, 0.73, sd * 0.53, 0.42, 0.19, 0.22, 0, CF, CF2, true, o); K.bar([-1.16, 0.84, sd * 0.55], [-0.85, 0.93, sd * 0.69], 0.055, HO, ob(5));
             K.bar([-1.56, 0.84, sd * 0.5], [-1.76, 0.87, sd * 0.3], 0.042, HO, ob(5)); K.bar([-1.76, 0.87, sd * 0.3], [-1.76, 0.87, 0], 0.042, HO, ob(5));
             if (hi) { K.box(-1.36, 0.92, sd * 0.53, 0.36, 0.012, 0.16, 0, CF2, null, true, o); for (const x of [-1.5, -1.22]) K.rect(x, 0.88, sd * 0.418, 0.03, 0.05, AL, od(sd > 0 ? '-z' : 'z')); K.bar([-1.76, 0.87, sd * 0.27], [-1.76, 0.87, sd * 0.24], 0.047, AL, ob(5)); } } });
+          if (fg > 4) K.cyl([-1.23, 0.565, -0.056], [-1.23, 0.9, -0.036], 0.042, AL, ob(6, { capA: AL2, capB: null }));   // (the riser under the plenum: the duct of the garage's filter ends in it)
+          if (tg) K.bar([-1.6, 0.69, 0.33], [-1.55, 0.61, 0.2], 0.024, EX, ob(5));                             // (the feed of the garage's turbo, from the right collector)
           const pp = exG > 8, gy = pp ? 0.465 : 0.36, gr = pp ? 0.075 : 0.15;   // (pp: the garage's exhaust with its pipes under the gearbox, 9-16: a slim one over them)
           K.cyl([-1.69, gy, 0], [-1.87, gy, 0], gr, AL2, ob(8, { r2: gr * 0.73, capA: null, capB: AL3 }));   // (the gearbox)
           for (const sd of [-1, 1]) {
