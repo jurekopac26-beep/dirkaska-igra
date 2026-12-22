@@ -45,6 +45,8 @@ Avto v garaži je enako razbit in umazan kot na cilju dirke. Posnetek ima zato �
 - Prikaz je splošen (`GarazaOsnova.uporabi`): udrtine po conah na osnovnem in podrobnem modelu, skriti izgubljeni deli in kolesa, praske, razpoke stekla. Datoteki avta za škodo ni treba narediti nič razen oznak.
 
 ## Kako avto doda prikaz škode
+
+![Dirka s trkom in isti avto v garaži](slike/garaza-detajl/trk-dirka-garaza.webp)
 Skupni del (PR #1868) prenese stanje s cilja dirke v garažo za **vsak** avto, tudi brez kariere; ostane do »Popravi«, servisa ali pranja (brez ponastavitve ob ponovnem odprtju garaže). Osnovni model se ponovi sam. Datoteka avta doda samo svoje:
 1. **Oznake** (dovolj za večino): `userData.cona` na vsakem kosu (udre se s cono), `userData.del` na kosih, ki z delom odpadejo (»Oznake delov«). Osnova jih udre in skrije sama.
 2. **Stanje za branje**: `ctx.stanje` ali `GarazaOsnova.stanje(ctx.skoda)`:
