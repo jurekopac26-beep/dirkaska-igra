@@ -120,7 +120,8 @@ for (const { w, seq } of cand) {
 }
 rows.sort((a, b) => a[0] - b[0]);
 for (let k = rows.length - 1; k > 0; k--) for (let m = k - 1; m >= 0; m--) { const A = rows[k], B = rows[m]; if (!A || !B || A[0] - B[0] > 40) continue; if (A[1] !== B[1] && A[0] - B[0] > 12) continue; rows[A[3] > B[3] || (A[3] === B[3] && A[5] < B[5]) ? k : m] = null; }
-let SR = rows.filter(Boolean); if (o.brez) { const B = String(o.brez).split(',').map(Number); SR = SR.filter(r => !B.some(b => Math.abs(r[0] - b) < 2)); }   // (--brez <s,...>: those left out: tests/junctions.test.js) if (o.max && SR.length > +o.max) { const st = SR.length / +o.max; SR = Array.from({ length: +o.max }, (_, k) => SR[Math.floor(k * st)]); }
+let SR = rows.filter(Boolean); if (o.brez) { const B = String(o.brez).split(',').map(Number); SR = SR.filter(r => !B.some(b => Math.abs(r[0] - b) < 2)); }   // (--brez <s,...>: those left out: tests/junctions.test.js)
+if (o.max && SR.length > +o.max) { const st = SR.length / +o.max; SR = Array.from({ length: +o.max }, (_, k) => SR[Math.floor(k * st)]); }
 console.log(`${id}: ${SR.length} stranskih cest (${SR.filter(r => r[1] < 0).length} levo, ${SR.filter(r => r[1] > 0).length} desno, ${SR.filter(r => r[4]).length} makadam): ` + SR.map(r => `${r[0]}${r[1] < 0 ? 'L' : 'D'}${r[3]}`).join(' '));
 if (o.pregled) process.exit(0);
 
