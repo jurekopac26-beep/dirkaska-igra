@@ -9,11 +9,14 @@
 // shared globals (the game breaks). So no --keep-names (nothing in the game reads a function's name), and a file whose output declares
 // a helper is left as written. Target es2020 (no newer syntax than the game's own: the minifier would otherwise write ||= and the like),
 // comments out but licence comments (/*! … */, @license) kept. js/vendor/ is minified already and left as it is.
+// The last bytes of a minified file name the stamp of the file as written (/*v=<8 hex>*/): sw.js checks a file against the stamp of its
+// address before it keeps it (fits), and the contents no longer give that stamp; a file left as written has no such mark, its contents do.
 // A file esbuild cannot read is left as written (and named in the log): the site still goes out.
 //   node tools/pomanjsaj.mjs <tree> [<tree> …]     (e.g. _site and each _site/beta/<n>/: every .js under <tree>/js and <tree>/sw.js)
 import fs from 'node:fs';
 import path from 'node:path';
 import { transformSync } from 'esbuild';
+import { stampOf } from './stamp.js';
 
 const OPTS = { loader: 'js', minify: true, target: 'es2020', legalComments: 'inline', charset: 'utf8' };
 const SKIP = (rel) => rel.startsWith('js/vendor/');
@@ -36,7 +39,7 @@ export function minifyTree(root) {
     const p = path.join(root, rel), src = fs.readFileSync(p, 'utf8');
     before += Buffer.byteLength(src);
     try {
-      const { code } = transformSync(src, Object.assign({ sourcefile: rel }, OPTS));
+      const code = transformSync(src, Object.assign({ sourcefile: rel }, OPTS)).code + '/*v=' + stampOf(p) + '*/';
       // (an esbuild helper, e.g. `var __defProp=` for a syntax es2020 lacks: the same file once without minifying shows it by name; the game itself writes no `__x` top-level names)
       const plain = transformSync(src, { loader: 'js', target: OPTS.target, sourcefile: rel }).code;
       const helper = (plain.match(/^var (__[A-Za-z]+)\s*=/gm) || []).filter(h => !src.includes(h.trim()));

@@ -3,7 +3,10 @@
 // - The page (index.html) comes from the network first. The saved copy is used when the network does not answer, answers
 //   with a server error, or is slower than 4 s (one bar of signal); the network's page is then still saved for next time.
 // - On the published game the scripts and styles it links carry a content stamp (?v=…: the publish step puts it on the page's links,
-//   tools/stamp.js), so a saved copy of those is never out of date: they come from the saved copies first. Without stamps (the
+//   tools/stamp.js), so a saved copy of those is never out of date: they come from the saved copies first. The stamp is the file's own
+//   (its contents), and it is checked before a copy is kept: right after a publish the server can still answer a new address with the old
+//   file, which would otherwise stay under the new stamp for good (popravek/zvok-main-3: the old js/sfx.js, no sound in any race). Copies
+//   kept before this check are checked once, a wrong one is fetched again. Without stamps (the
 //   repository's page, e.g. on a local server) they come from the network first, and the saved copies only without internet.
 // - A new index.html is saved only together with everything it links (and the fonts its stylesheets name), so the saved game is
 //   always complete; files it no longer links are then removed. Each copy of the game (its own folder) keeps its own saved files.
@@ -32,6 +35,7 @@ const STAMPED = /[?&]v=[0-9a-f]{8}(&|$)/;
 const PICTURES = 'apex-racing pictures ' + self.registration.scope;
 const PICTURE = /\/assets\/[^?#]*\.(?:webp|png|svg|json|glb)$/;   // (svg: the flags, assets/flags; without it none offline)
 const SLOW = 4000;
+const CHECKED = 'X-Stamp-Checked';   // (a header of a kept copy whose contents were compared with its stamp)
 
 const LAZY = /\srel\s*=\s*["']?x-lazy-script\b/i;
 const FEW = 2;               // (lazy files saved at a time in the background)
@@ -69,6 +73,36 @@ function unmetered() {
   return !/^(cellular|bluetooth)$/.test(c.type || '');
 }
 
+// is this the file the address's stamp names? (as tools/stamp.js counts it: sha256, line ends as \n, the first 8 digits). The published
+// scripts are minified after the stamping (tools/pomanjsaj.mjs): such a file names the stamp of the file as written in its last bytes
+async function fits(u, buf) {
+  const m = /[?&]v=([0-9a-f]{8})(?:&|$)/.exec(new URL(u).search); if (!m) return true;
+  const end = /\/\*v=([0-9a-f]{8})\*\/$/.exec(String.fromCharCode(...new Uint8Array(buf.slice(-14)))); if (end) return end[1] === m[1];
+  const sum = async (b) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b)).slice(0, 4)].map(x => x.toString(16).padStart(2, '0')).join('');
+  if (await sum(buf) === m[1]) return true;
+  const a = new Uint8Array(buf), b = new Uint8Array(a.length); let n = 0;
+  for (let i = 0; i < a.length; i++) if (a[i] !== 13 || a[i + 1] !== 10) b[n++] = a[i];
+  return n < a.length && await sum(b.subarray(0, n)) === m[1];
+}
+const keep = (r, buf) => new Response(buf, { headers: { 'Content-Type': r.headers.get('Content-Type') || 'application/octet-stream', [CHECKED]: '1' } });
+// a stamped file from the network, checked; the wrong contents: once more past the browser's own cache. right: false when it is still wrong
+async function stamped(u, req) {   // (req: the page's own request, sent as it is)
+  let r = await fetch(req || u); if (!r.ok) return { r, right: false };
+  let buf = await r.arrayBuffer(); if (await fits(u, buf)) return { r: keep(r, buf), right: true };
+  const again = await fetch(u, { cache: 'reload' }).catch(() => null);
+  if (again && again.ok) { r = again; buf = await r.arrayBuffer(); if (await fits(u, buf)) return { r: keep(r, buf), right: true }; }
+  return { r: new Response(buf, { headers: { 'Content-Type': r.headers.get('Content-Type') || 'application/octet-stream' } }), right: false };
+}
+// a kept copy, if it is right (one kept before the check: checked now, and kept as checked or removed)
+async function kept(c, u) {
+  const hit = await c.match(u, { ignoreVary: true });
+  if (!hit || !STAMPED.test(new URL(u).search) || hit.headers.get(CHECKED)) return hit;
+  const buf = await hit.arrayBuffer();
+  if (!(await fits(u, buf))) { await c.delete(u, { ignoreVary: true }); return undefined; }
+  await c.put(u, keep(hit, buf)).catch(() => { });
+  return keep(hit, buf);
+}
+
 // save a page with everything it links (what is saved already is not fetched again), then drop what it no longer needs.
 // One save at a time, so two versions of the page can never mix their files.
 let queue = Promise.resolve();
@@ -77,12 +111,17 @@ function save(html) {
     const c = await caches.open(CACHE), { all: want, lazy } = linked(html);
     const had = new Set((await c.keys()).map(r => path(r.url)));   // (what an earlier version saved, by path: its lazy files stay saved)
     const get = async (u) => {
-      if (await c.match(u, { ignoreVary: true })) return;
+      if (await kept(c, u)) return;
+      if (STAMPED.test(new URL(u).search)) {
+        const n = await stamped(u); if (!n.right) throw new Error('not saved: ' + u);   // (still the old file: the next visit tries again)
+        await c.put(u, n.r); return;
+      }
       const r = await fetch(u);
       if (!r.ok) throw new Error('not saved: ' + u);
       await c.put(u, r);
     };
-    await Promise.all([...want].filter(u => !lazy.has(u) || had.has(path(u))).map(get));
+    const list = [...want].filter(u => !lazy.has(u) || had.has(path(u)));   // (a few at a time: the ~40 MB of files are not all in the memory at once)
+    await Promise.all(Array.from({ length: 12 }, async () => { while (list.length) await get(list.shift()); }));
     // (and what the stylesheets name, the fonts: they are fetched only when text needs them, which may be without internet)
     for (const css of [...want].filter(u => /\.css(\?|$)/.test(u))) {
       const r = await c.match(css, { ignoreVary: true }); if (!r) continue;
@@ -120,11 +159,14 @@ function saveRest() {
   if (rest || restDone || !(raced || unmetered())) return rest || Promise.resolve();
   return (rest = (queue = queue.then(async () => {
     const c = await caches.open(CACHE), todo = [];
-    for (const u of await savedLazy()) if (!(await c.match(u, { ignoreVary: true }))) todo.push(u);
+    for (const u of await savedLazy()) if (!(await kept(c, u))) todo.push(u);
     let ok = true;
     const one = async () => {
       for (let u; (u = todo.shift());) {
-        try { const r = await fetch(u, { priority: 'low' }); if (r.ok) await c.put(u, r); else ok = false; } catch (_) { ok = false; }
+        try {
+          const n = STAMPED.test(new URL(u).search) ? await stamped(u, new Request(u, { priority: 'low' })) : { r: await fetch(u, { priority: 'low' }), right: true };
+          if (n.right && n.r.ok) await c.put(u, n.r); else ok = false;   // (still the old file under the new stamp: a later visit tries again)
+        } catch (_) { ok = false; }
       }
     };
     await Promise.all(Array.from({ length: FEW }, one));
@@ -160,15 +202,15 @@ self.addEventListener('message', (e) => {
 // a lazy file the game asks for: the saved copy when its version is saved, else the network's (kept, when the saved page links it).
 // A lazy track asked for later than the page's start is a race beginning: the other lazy files follow in the background
 const started = new Map();   // (client → when it was opened, as its page's request came; one opened before this worker took over: then)
-async function lazyFile(e, stamped) {
-  const req = e.request, c = await caches.open(CACHE);
-  if (stamped) { const hit = await c.match(req, { ignoreVary: true }); if (hit) return hit; }
-  let res;
-  try { res = await fetch(req); } catch (err) {
+async function lazyFile(e) {
+  const req = e.request, c = await caches.open(CACHE), st = STAMPED.test(new URL(req.url).search);
+  if (st) { const hit = await kept(c, req.url).catch(() => null); if (hit) return hit; }
+  let res, right = true;
+  try { if (st) ({ r: res, right } = await stamped(req.url, req)); else res = await fetch(req); } catch (err) {
     const hit = await c.match(req, { ignoreVary: true }); if (hit) return hit;
     throw err;
   }
-  if (res.ok && res.status === 200) {
+  if (right && res.ok && res.status === 200) {
     const copy = res.clone();
     e.waitUntil(queue = queue.then(async () => { if ((await savedLazy()).has(req.url)) await c.put(req.url, copy); }).catch(() => { }));
   }
@@ -206,13 +248,17 @@ self.addEventListener('fetch', (e) => {
     e.respondWith(savedLazy().then((lz) => {
       if (!lz.has(req.url)) return null;
       if (now - t0 > BOOT && /\/js\/tracks\//.test(url.pathname) && !raced) { raced = true; e.waitUntil(soon(RACE)); }
-      return lazyFile(e, STAMPED.test(url.search));
-    }).then(res => res || (STAMPED.test(url.search) ? caches.match(req, { ignoreVary: true }).then(hit => hit || fetch(req)) : other(e))));
+      return lazyFile(e);
+    }).then(res => res || (STAMPED.test(url.search) ? stampedFile(req) : other(e))));
     return;
   }
-  if (STAMPED.test(url.search)) { e.respondWith(caches.match(req, { ignoreVary: true }).then(hit => hit || fetch(req))); return; }
+  if (STAMPED.test(url.search)) { e.respondWith(stampedFile(req)); return; }
   e.respondWith(other(e));
 });
+// a stamped file: the saved copy when it is right, else the network's, checked (music and videos: asked for in parts, as they are)
+function stampedFile(req) {
+  return caches.open(CACHE).then(c => kept(c, req.url)).catch(() => null).then(hit => hit || (/\.(?:js|css)$/.test(new URL(req.url).pathname) ? stamped(req.url, req).then(n => n.r) : fetch(req)));
+}
 // anything else (manifest, icons; without stamps the scripts and styles): the network (keeping the saved copy fresh), else the saved copy
 function other(e) {
   const req = e.request, url = new URL(req.url);

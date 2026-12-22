@@ -1,4 +1,4 @@
-# Stran na GitHub Pages z predogledom vej (sklop 14 v docs/orodje-za-napake.md): main v korenu strani (brez maketa-menija/), vsak odprt pull
+# Stran na GitHub Pages z predogledom vej (sklop 14 v docs/orodje-za-napake.md): main v korenu strani (brez maketa-menija/ in docs/), vsak odprt pull
 # request iz tega repozitorija (največ 12 najnovejših, vsa stran do ~950 MB, ker Pages objavi do 1 GB; datoteke iz assets/, enake kot na main, predogled naloži iz korena, tools/predogled-deljene.js) v beta/<številka>/, seznam v beta/
 # (tools/predogled.mjs; dnevnik gradnje izpiše velikost vsakega drevesa in vse strani). Ob vsaki spremembi main (in ročno) se zgradi in
 # objavi vsa stran znova; predogledi pull requestov se osvežijo takrat (od 4. 12. 2026 pull requesti poteka ne sprožijo, odločitev

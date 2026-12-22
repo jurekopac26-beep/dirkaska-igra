@@ -7,12 +7,15 @@
 // - an update (a lazy track and sw.js changed): the new version of the track saved, the old one removed, every lazy file still saved
 //   (an update never takes a track away offline), a stray saved file the page does not link removed
 // - on Wi-Fi (or where the browser does not say, as a computer's): the lazy scripts are saved at once, after the first race's files
+// - the site's files minified after the stamps (tools/pomanjsaj.mjs): saved by the stamp in their last bytes, a file with another stamp's
+//   contents not saved; offline the game starts from them
 //   node tests/browser/sw.test.mjs
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { REPO, ROOT, serve, launch, openGame, checker } from './lib.mjs';
+import { minifyTree } from '../../tools/pomanjsaj.mjs';
 
 const T = checker('sw');
 const wait = (ms) => new Promise(r => setTimeout(r, ms));
@@ -115,6 +118,26 @@ try {
       const firstLazy = log.findIndex(isLazy), lastCore = log.map(u => !isLazy(u)).lastIndexOf(true);
       T.check('… the lazy scripts after the first race\'s files (no competing with them)', firstLazy > lastCore && lastCore >= 0, `the worker's downloads: last other script #${lastCore}, first lazy #${firstLazy} of ${log.length}`);
       T.check('no page errors (Wi-Fi)', !errors.length, errors.slice(0, 5).join(' | '));
+      await ctx.close();
+    } finally { await srv.close(); }
+  }
+  // 3. as published: minified after the stamps (tools/pomanjsaj.mjs), and one lazy file still an old version (right after a publish)
+  {
+    const C = copy('min', false), min = minifyTree(C.dir), old = path.join(C.dir, 'js', 'tracks', 'montreal.js');
+    T.check('the published copy minified', C.ok && min.after < min.before * 0.9 && min.bad.length < 5, `${min.n} files, ${min.before} → ${min.after} B, as written: ${min.bad.join('; ')}`);
+    fs.writeFileSync(old, fs.readFileSync(old, 'utf8').replace(/\/\*v=[0-9a-f]{8}\*\/$/, '/*v=deadbeef*/'));
+    const srv = await serve(C.root), home = srv.base + '/dirkaska-igra/';
+    try {
+      const { ctx, page, errors } = await openGame(browser, home, {}, undefined, { lazy: true });
+      await page.evaluate(() => navigator.serviceWorker.ready);
+      const s = await until(page, x => coreOk(x) && lazyIn(x).length >= x.lazy.length - 1, 200), not = s.lazy.filter(u => !s.keys.includes(u)).map(short);
+      T.check('minified: the page and every right file saved, the one of another stamp not', coreOk(s) && not.length === 1 && /^js\/tracks\/montreal\.js/.test(not[0]), `${lazyIn(s).length} of ${s.lazy.length}, not saved: ${not.slice(0, 5).join(', ')}`);
+      srv.setOffline(true);
+      await page.reload({ timeout: 30000 }); await page.waitForFunction(() => window.__game, null, { timeout: 60000 });
+      const off = await page.evaluate(() => Promise.all(['spa', 'bathurst'].map(id => Core.loadTrack(id).then(() => Core.trackLoaded(id), () => false))).then(r => ({ r, screen: window.__game.screen })));
+      T.check('minified, offline: the game starts and its lazy tracks load', off.screen === 'title' && off.r.every(Boolean), JSON.stringify(off));
+      srv.setOffline(false);
+      T.check('no page errors (minified)', !errors.length, errors.slice(0, 5).join(' | '));
       await ctx.close();
     } finally { await srv.close(); }
   }

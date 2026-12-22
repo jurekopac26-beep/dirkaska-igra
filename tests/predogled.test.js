@@ -278,6 +278,7 @@ try {
   tree(repo, { more: { 'fly-a.webm': BIG }, sw: true });
   for (const f of ['predogled.mjs', 'predogled-posnetki.js', 'predogled-deljene.js', 'stamp.js']) put(path.join(repo, 'tools', f), fs.readFileSync(path.join(REPO, 'tools', f)));
   put(path.join(repo, 'maketa-menija', 'x.txt'), 'the mockup');
+  put(path.join(repo, 'docs', 'x.md'), 'the notes');
   put(path.join(repo, '.gitignore'), '_site/\n');
   git('add', '-A'); git('commit', '-q', '-m', 'main');
   git('remote', 'add', 'origin', 'file://' + origin); git('push', '-q', 'origin', 'main');
@@ -296,7 +297,7 @@ try {
 
   const r = build(), S = path.join(repo, '_site'), m = (k) => path.join(S, k, 'assets', 'maps');
   const line = (k) => (r.out.split('\n').find(l => l.startsWith('#' + k)) || '').trim();
-  check('the site builds with both previews', r.st === 0 && has(path.join(S, 'beta', '7', 'index.html')) && has(path.join(S, 'beta', '8', 'index.html')) && !has(path.join(S, 'maketa-menija')), r.out.trim().split('\n').slice(-2).join(' | '));
+  check('the site builds with both previews', r.st === 0 && has(path.join(S, 'beta', '7', 'index.html')) && has(path.join(S, 'beta', '8', 'index.html')) && !has(path.join(S, 'maketa-menija')) && !has(path.join(S, 'docs')), r.out.trim().split('\n').slice(-2).join(' | '));
   check('main in the root keeps all its videos', ls(m('.')) === 'corner-a.webm fly-a.webm fly-a.webp fly-b.webm heli-a.json heli-a.webm top-a.webp' && fs.readFileSync(path.join(m('.'), 'fly-a.webm')).equals(BIG), ls(m('.')));
   const V = has(path.join(S, 'beta', '7', 'js', 'menu-data.js')) ? listOf(path.join(S, 'beta', '7', 'js', 'menu-data.js')) : null;
   check('the preview with the new menu: main\'s videos out, its own (changed, new) in, the list in js/menu-data.js', ls(m('beta/7')) === 'corner-a.webm fly-n.webm' &&
@@ -310,7 +311,7 @@ try {
   const chk = spawnSync(process.execPath, [path.join(repo, 'tools', 'stamp.js'), '--check-stamped'], { cwd: repo, encoding: 'utf8', env: Object.assign({}, ENV, { GAME_ROOT: path.join(S, 'beta', '7') }) });
   check('the preview\'s page is stamped with the list in and has its short script (the workflow\'s --check-stamped passes)', /js\/menu-data\.js\?v=[0-9a-f]{8}"/.test(page) && page.includes(PAGE_HEAD) && chk.status === 0, String(chk.stdout).trim().split('\n').slice(-1)[0]);
   check('the preview with an older menu: every video, no list of videos (main\'s other files of assets/ from the root)', ls(m('beta/8')) === 'corner-a.webm fly-a.webm fly-b.webm heli-a.webm' && fs.readFileSync(path.join(S, 'beta', '8', 'js', 'menu-data.js'), 'utf8') === DATA &&
-    /^#8 pr8 \(.{7}\) → beta\/8\/ \(stamped, 1\.[45] MB; 3 file\(s\) of assets\/ from main, 0\.0 MB less\)$/.test(line(8)), line(8));
+    /^#8 pr8 \(.{7}\) → beta\/8\/ \(stamped, 1\.[45] MB; 3 file\(s\) of assets\/ from main, 0\.0 MB less\)$/.test(line(8)), line(8));   // (1.4 or 1.5: the size is on the edge, the real sw.js is in it)
 
   // a short limit: main (1.5 MB) and the preview without main's videos fit, the one that carries them does not
   const s = build('--limit', '2'), sl = (k) => (s.out.split('\n').find(l => l.startsWith('#' + k)) || '').trim();

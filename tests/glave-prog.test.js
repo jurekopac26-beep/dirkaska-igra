@@ -33,7 +33,7 @@ for (const h of heads) {
   const d = C.TRACKS.filter(x => x.id === h.id);
   if (d.length !== 1 || d[0].head) { hdWrong.push(h.id + ': not one full def'); continue; }
   const T = new C.Track(d[0]), r = (x) => Math.round(x * 1000) / 1000;
-  if (h.hd.len !== r(T.len) || h.hd.race !== r(T.raceLen) || h.hd.qb !== r(T.qualiBack()) || h.hd.nc !== T.corners.length) hdWrong.push(h.id + '.hd');
+  if (h.hd.len !== r(T.len) || h.hd.race !== r(T.raceLen) || h.hd.qb !== r(T.qualiBack()) || h.hd.nc !== T.corners.length || h.hd.cp !== T.cpS.length || h.hd.sk !== (d[0].bumps || []).length) hdWrong.push(h.id + '.hd');
 }
 check('a full file merged over its head is one full def; hd is what its built track gives', !hdWrong.length, hdWrong.join(', '));
 // the career's path (js/kariera.js, Kariera.pot: the cups by the tracks' km) is the same from the heads as from the full files (hd.km)
