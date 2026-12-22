@@ -98,6 +98,7 @@
       lik(gr, F, [[-0.16 * s, 0.24], [0.02 * s, 0.24], [0.2 * s, 0], [0.02 * s, 0]], BEL, 0.035); lik(gr, F, [[0.02 * s, 0], [0.2 * s, 0], [0.02 * s, -0.24], [-0.16 * s, -0.24]], BEL, 0.035);
       ST.pusc++;
     };
+    const st = P.levo ? -1 : 1;   // (the side a driver's signs stand on: the right, the left where the country keeps left)
     const mesta = { znaki: [], pusc: [] };   // (where the signs and the chevrons stand, s of the samples: the tests, the pictures)
     const tocke = new Map(), add = (i, f) => { let L = tocke.get(i); if (!L) tocke.set(i, L = []); L.push(f); };
     if (det >= 1) for (const side of [-1, 1]) {   // the posts: every 25 m, every 10 m where the radius is under 120 m
@@ -107,8 +108,8 @@
     if (det >= 2) for (const [s, kind, x] of o.onRoad || []) {
       const i = T.idx(s); if (o.brez(i)) continue;
       mesta.znaki.push([i * ds, kind]);
-      if (kind === 0) { add(i, (gr) => znak(gr, i, 1, 0, 1)); add(i, (gr) => znak(gr, i, -1, 0, -1)); }
-      else add(i, (gr) => znak(gr, i, x < 0 ? -1 : 1, kind, x < 0 ? -1 : 1));
+      if (kind === 0) { add(i, (gr) => znak(gr, i, st, 0, 1)); add(i, (gr) => znak(gr, i, -st, 0, -1)); }
+      else add(i, (gr) => znak(gr, i, x < 0 ? -st : st, kind, x < 0 ? -1 : 1));
     }
     if (det >= 3) for (let i = 0; i < N; i++) {   // the chevrons: bends tighter than 45 m that turn 45 deg or more, outside the settlements, a panel every 10 m
       if (R[i] >= P.puscR || nas[i]) continue;
