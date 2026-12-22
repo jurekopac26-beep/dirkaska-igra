@@ -8,6 +8,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
 | OREL GT3: podrobna notranjost (raven Kolibrija), nato prikaz poškodb v garaži po #1868 (samo `js/cars/orel.js`) | biketraveler | `notranjost/orel` | #1892 | 22. 12.: (a) notranjost narejena (notranji blok 766 → 1268 trikotnikov, zunanja lupina enaka); (b) po združitvi #1868 |
+| Motorni prostor OREL-a GT3 (`orel`) na ravni KOLIBRIJA: V10 za kabino; samo notranji blok v `js/cars/orel.js` | biketraveler | `masina/orel` | #1958 | osnutek 22. 12.: narejeno (notranji blok 1756 od 1800, Visoki 2074 od 2100; lupina 1372 nespremenjena); na `main` po #1892 (ista datoteka) |
 | Popravek rdečega `main`: kit.test.js (medved), odsevnika iz `avti-realizem.js` (#1618) v četrtinah | biketraveler | `popravek-main-kit-medved` | #1795 | Ready 21. 12.: odsevnika na `bumperR`, kit in povezani zeleni |
 | Popravek `main`: zvok v dirki (telefon Android: brez zvoka na vseh progah, v garaži zvok dela; Koordinacija 20. 12.) | biketraveler | `popravek/zvok-main` | #1793 | osnutek 20. 12.: samozagon konteksta med dirko + utrditev odklepa; povezani 12/12, sound, zvok-dirka, menu-zvok zeleni |
 | Ngorongoro: optimizacija ngFar, prelet proge | biketraveler | `dodelava/ngorongoro` | #1245 | v delu 15. 12. (biketraveler): spoj svežega `main`, rdeči testi, nato Ready |
