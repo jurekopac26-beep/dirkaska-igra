@@ -36,7 +36,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     // where the garage's parts go (js/deli.js, look units): the wing over the boot lid, in the wing's part (in place of the big wing); the
     // head lamps where the slim lamps are, in the lamps' parts; the rims on its wheels
     mounts: {
-      krilo: { x: -2.13, w: 0.94, part: 'spoiler' },
+      krilo: { x: -2.13, w: 0.84, part: 'spoiler' },
       zarometi: { x: 2.22, y0: 0.52, lean: 0, zc: 0.62, yc: 0.52, s: 0.3, hosts: ['headL', 'headR'], depth: 0.04 },
       platisca: {},
     },
