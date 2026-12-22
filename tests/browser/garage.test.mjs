@@ -222,6 +222,21 @@ try {
       sv.done === 'clean,body,engine' && !sv.late.length && sv.parked && sv.info.dirt === 0 && sv.info.scr === 0 && sv.info.lift === 0 && r.lift >= 1.3 && r.table === 0 && r.ang === 0 && r.ax <= 2.701 && r.az <= 2.081 && r.low >= 0.3 && r.t < 60 && !sv.beams.some(Boolean) && !sv.oil,
       JSON.stringify({ r, sv }));
   }
+  // the view from below: a car whose model has no bottom of its own keeps the plain plate (ownBottom false), one with it does not: every
+  // vehicle whose file (the P206's: the LEV's, the CISTERNA's: the TITAN's) speaks of no underside but the five modelled closed below; and boxes over the plate: a roof alone, a floor
+  // 0.3 and 0.85 m over it (0.85: a lorry's own floor, in a low car its inside)
+  {
+    const o = await page.evaluate(async () => { const D = Garage3D._dbg, was = Garage3D.cur.spec, closed = ['formula', 'lm', 'kolibri', 'kozorog', 'skobec'], out = { bad: [], plain: 0, own: 0, box: {} };
+      const text = {}; await Promise.all(Core.MODELS.map(async M => { const r = await fetch('js/cars/' + M.id + '.js'); text[M.id] = r.ok ? await r.text() : ''; }));
+      const box = (cv, top, floor) => { const g = new THREE.Group(), P = new THREE.Box3().setFromObject(cv.under), w = P.max.x - P.min.x, d = P.max.z - P.min.z, m = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
+        for (const y of [top, floor]) if (y) { const q = new THREE.Mesh(new THREE.BoxGeometry(w, 0.02, d), m); q.position.set((P.min.x + P.max.x) / 2, P.min.y + y, 0); g.add(q); } g.updateMatrixWorld(true); return D.ownBottom({ root: cv.root, under: cv.under, v: { bodyG: g } }); };
+      for (const M of Core.MODELS) { Garage3D.show(Object.assign({}, was, { M })); const cv = Garage3D.cur, own = D.ownBottom(cv);
+        if (closed.includes(M.id)) { if (!own) out.bad.push(M.id); out.own++; } else if (!/from below|underside|\bdno\b/i.test(text[M.id] + (text[{ p206: 'lev', cisterna: 'titan' }[M.id]] || ''))) { if (own) out.bad.push(M.id); out.plain++; }
+        if (M.id === 'pico') out.box = { lowRoof: box(cv, 1.1), lowIn: box(cv, 1.1, 0.85), lowFloor: box(cv, 1.1, 0.3), tallRoof: box(cv, 2.5), tallFloor: box(cv, 2.5, 0.85) }; await new Promise(r => setTimeout(r, 0)); }
+      Garage3D.show(was); __garage.advance(0.1); return out; });
+    T.check(`the view from below: a car without a bottom of its own keeps the plain plate (${o.plain} vehicles), the closed ones do not; a lorry's floor 0.85 m over the plate is its bottom, a low car's inside at that height is not`,
+      !o.bad.length && o.own === 5 && !o.box.lowRoof && !o.box.lowIn && o.box.lowFloor && !o.box.tallRoof && o.box.tallFloor, JSON.stringify(o));
+  }
   // (the chamber down round every car of the fleet (the longest: the KAMEN lorry, the PREDSEDNIK; the widest): its glass clear of each)
   {
     const clr = await page.evaluate(() => { const D = Garage3D._dbg, out = [];

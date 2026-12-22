@@ -8166,13 +8166,15 @@ const Garage3D = (function () {
   const undK = (k) => { UND.k = k; if (hemi) { hemi.groundColor.copy(UND.c0).lerp(UND.c1, k); hemi.intensity = lerp(0.5, 1.5, k); }
     if (cur && cur.under) { cur.under.visible = !(k > 0 && cur.ownUb); cur.under.material.color.copy(UND.p0).lerp(UND.p1, k); } };
   // the car's model has a bottom of its own (its floor, its axles...): most of the points of the dark plate under it have, going up, a
-  // face that looks down close over the plate; then the plate steps aside for the view, else it is what is seen, a plain grey
+  // face that looks down close over the plate (a lorry's floor lies 0.7-1 m over it, over its frame: a longer reach for the tall ones
+  // only, not more than 1.05 m, or the load bed's inside counts as a bottom; every vehicle measured, 22. 12. 2026: with a bottom 27 or
+  // more points, without one 23 or fewer); then the plate steps aside for the view, else it is what is seen, a plain grey
   function ownBottom(cv) {
     const L = [], ub = cv.under, bb = new THREE.Box3().setFromObject(ub), R = new THREE.Raycaster(), up = new V3(0, 1, 0), n = new V3(); let hit = 0;
-    cv.root.updateMatrixWorld(true); cv.v.bodyG.traverseVisible(o => { if (o.isMesh && o !== ub) L.push(o); }); R.far = 0.5;
+    cv.root.updateMatrixWorld(true); cv.v.bodyG.traverseVisible(o => { if (o.isMesh && o !== ub) L.push(o); }); R.far = new THREE.Box3().setFromObject(cv.v.bodyG).max.y - bb.min.y > 2 ? 1.05 : 0.5;
     for (let i = 0; i < 9; i++) for (let j = 0; j < 5; j++) { R.set(_uv.set(lerp(bb.min.x, bb.max.x, (i + 0.5) / 9), bb.min.y - 0.05, lerp(bb.min.z, bb.max.z, (j + 0.5) / 5)), up);
       const h = R.intersectObjects(L)[0]; if (h && h.face && n.copy(h.face.normal).transformDirection(h.object.matrixWorld).y < -0.3) hit++; }
-    return hit >= 27;   // (of 45)
+    return hit >= 25;   // (of 45)
   }
   const _uv = new V3();
   function underView(cv, h) {
@@ -8289,7 +8291,7 @@ const Garage3D = (function () {
     setCond(c) { if (cur) setCond(cur, c); },
     get cur() { return cur; },
     get info() { return cur ? { car: cur.M.id, color: cur.spec.color, stripe: cur.spec.stripe !== false, upg: Object.assign({}, cur.spec.upg), parts: Object.keys(cur.parts).reduce((o, k) => (o[k] = cur.parts[k].userData.items.length, o), {}), dirt: cur.v.dirtU ? +cur.v.dirtU.value.toFixed(3) : null, scr: cur.v.scrU ? +cur.v.scrU.value.toFixed(3) : null, lift: +lift.toFixed(3), ang: +tt.rotation.y.toFixed(3) } : null; },
-    _dbg: { REF, TX, tasks, user, rig, pieces, WALLS, post: POST, stats: STATS, FIT, CART, get cart() { const R = CART.root; return R ? { on: R.visible, x: +R.position.x.toFixed(3), z: +R.position.z.toFixed(3), load: R.children.length - 1 } : null; },
+    _dbg: { ownBottom, REF, TX, tasks, user, rig, pieces, WALLS, post: POST, stats: STATS, FIT, CART, get cart() { const R = CART.root; return R ? { on: R.visible, x: +R.position.x.toFixed(3), z: +R.position.z.toFixed(3), load: R.children.length - 1 } : null; },
       get cartB() { const R = CART.b; return R ? { on: R.visible, load: R.children.length - 1 } : null; }, get wheels() { return cur ? cur.wheels.map(w => (w.obj ? 1 : 0)).join('') : ''; },   // (the trolley's twin; the car's wheels: 1 a wheel of its own, 0 one in the body)
       get floorMat() { return floorMat; }, get keyLight() { return keyLight; },
       // (the lift: one column, where it stands, its piece's box; the arms (0 stowed .. 1 at the pads), the carriage's level, the table's
