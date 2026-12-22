@@ -458,7 +458,7 @@ await menuTest('menu 2/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     const t0 = await ev(page, 'const i = MenuVreme.info(); return [i.settled, i.ws.snow];');
     // (the fade runs by the page's clock, 2.4 s (SLOW in js/menu-vreme.js); the snow's frames slow on GitHub (10 a second, menu-vreme's
     // busy), so a fixed 3 s of the test's clock caught it in its last frames: podaljsava/koli 15. 12., eljem 16. 12.; now waited for, at
-    // most 15 s, docs/nestabilni-testi.md 16)
+    // most 15 s, docs/nestabilni-testi.md 18)
     const tw = Date.now();
     await page.waitForFunction(() => { const i = MenuVreme.info(); return i.settled && !i.moving; }, null, { timeout: 15000 }).catch(() => null);
     const t1 = await ev(page, INK + 'const i = MenuVreme.info(); return { settled: i.settled, moving: i.moving, snow: i.ws.snow, air: ink(q("#mn > canvas.wxair")), ui: ink(q("#mn > canvas.wxui")) };');
