@@ -8164,17 +8164,29 @@ const Garage3D = (function () {
   const UND = { on: false, low: -0.12, k: 0, H: 1.9, TOP: 4.3, c0: new THREE.Color(0x3a3631), c1: new THREE.Color(0xf2f5fa), p0: new THREE.Color(0x050608), p1: new THREE.Color(0x2b2d31) };   // (k: how far in it is: the picture no longer raised, the light from the floor up)
   let hemi = null;
   const undK = (k) => { UND.k = k; if (hemi) { hemi.groundColor.copy(UND.c0).lerp(UND.c1, k); hemi.intensity = lerp(0.5, 1.5, k); }
-    if (cur && cur.under) { cur.under.visible = !(k > 0 && cur.ownUb); cur.under.material.color.copy(UND.p0).lerp(UND.p1, k); } };
+    if (cur) innerDrawn(cur, k > 0); if (cur && cur.under) { cur.under.visible = !(k > 0 && cur.ownUb); cur.under.material.color.copy(UND.p0).lerp(UND.p1, k); } };
+  // the model's inner block (js/render.js, kitLod: one geometry with the shell, past its draw range, so neither drawn nor hit by a ray while
+  // the car is whole): drawn while seen from below, for some cars' axles, engine and pipes are in it; then the draw range as it was
+  function innerDrawn(cv, on) {
+    const g = cv.v.body && cv.v.body.geometry, U = g && g.userData; if (!U || !U.N || on === (cv.undDr != null)) return;
+    if (on) { cv.undDr = g.drawRange.count; g.setDrawRange(0, U.N); } else { g.setDrawRange(0, cv.undDr); cv.undDr = null; } }
   // the car's model has a bottom of its own (its floor, its axles...): most of the points of the dark plate under it have, going up, a
   // face that looks down close over the plate (a lorry's floor lies 0.7-1 m over it, over its frame: a longer reach for the tall ones
   // only, not more than 1.05 m, or the load bed's inside counts as a bottom; every vehicle measured, 22. 12. 2026: with a bottom 27 or
-  // more points, without one 23 or fewer); then the plate steps aside for the view, else it is what is seen, a plain grey
+  // more points, without one 23 or fewer), or with the inner block counted too, close over the plate only (0.5 m, 28 points: a plain car's
+  // cabin floor and engine give up to 26, a bottom in the inner block 30 or more; at a lorry's reach its cab would count); then the plate steps aside for the view, else it is what is seen, a plain grey
+  // The open single seater and the kart are too narrow for the grid (their frame, tray and wheels are seen as they are): no plate, always
+  const OPEN_UND = { strelica: 1, mravlja: 1 };
   function ownBottom(cv) {
-    const L = [], ub = cv.under, bb = new THREE.Box3().setFromObject(ub), R = new THREE.Raycaster(), up = new V3(0, 1, 0), n = new V3(); let hit = 0;
-    cv.root.updateMatrixWorld(true); cv.v.bodyG.traverseVisible(o => { if (o.isMesh && o !== ub) L.push(o); }); R.far = new THREE.Box3().setFromObject(cv.v.bodyG).max.y - bb.min.y > 2 ? 1.05 : 0.5;
-    for (let i = 0; i < 9; i++) for (let j = 0; j < 5; j++) { R.set(_uv.set(lerp(bb.min.x, bb.max.x, (i + 0.5) / 9), bb.min.y - 0.05, lerp(bb.min.z, bb.max.z, (j + 0.5) / 5)), up);
-      const h = R.intersectObjects(L)[0]; if (h && h.face && n.copy(h.face.normal).transformDirection(h.object.matrixWorld).y < -0.3) hit++; }
-    return hit >= 25;   // (of 45)
+    if (cv.spec && OPEN_UND[cv.spec.M.id]) return true;
+    const L = [], ub = cv.under, bb = new THREE.Box3().setFromObject(ub), R = new THREE.Raycaster(), up = new V3(0, 1, 0), n = new V3();
+    cv.root.updateMatrixWorld(true); cv.v.bodyG.traverseVisible(o => { if (o.isMesh && o !== ub) L.push(o); });
+    const hits = (far) => { let hit = 0; R.far = far;
+      for (let i = 0; i < 9; i++) for (let j = 0; j < 5; j++) { R.set(_uv.set(lerp(bb.min.x, bb.max.x, (i + 0.5) / 9), bb.min.y - 0.05, lerp(bb.min.z, bb.max.z, (j + 0.5) / 5)), up);
+        const h = R.intersectObjects(L)[0]; if (h && h.face && n.copy(h.face.normal).transformDirection(h.object.matrixWorld).y < -0.3) hit++; }
+      return hit; };   // (of 45)
+    if (hits(new THREE.Box3().setFromObject(cv.v.bodyG).max.y - bb.min.y > 2 ? 1.05 : 0.5) >= 25) return true;
+    const was = cv.undDr != null; innerDrawn(cv, true); const own = hits(0.5) >= 28; if (!was) innerDrawn(cv, false); return own;
   }
   const _uv = new V3();
   function underView(cv, h) {
