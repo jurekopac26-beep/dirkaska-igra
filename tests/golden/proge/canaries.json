@@ -1,11 +1,11 @@
 {
  "sim": {
   "canaries/race/cs": {
-   "digest": "f19ddb3a90b320a28b22bf6b",
-   "lead": 1605.2,
+   "digest": "21c483a6c77db1c80479ff30",
+   "lead": 1602.7,
    "car0": [
-    955.73,
-    -80.4
+    919.95,
+    -80.47
    ],
    "cover": {
     "dmg": 0,
@@ -15,7 +15,7 @@
    }
   },
   "canaries/demo/cs": {
-   "digest": "ccadcb6ebcafb832d7975b13",
+   "digest": "45902d6e1de675355cd9bcb2",
    "lead": 1782.1,
    "car0": [
     846.16,
@@ -29,11 +29,11 @@
    }
   },
   "canaries/upg/cs": {
-   "digest": "782c52a037ff71fa06a756a7",
+   "digest": "893d2419a1045a59a398e8af",
    "lead": 1744.9,
    "car0": [
-    894.07,
-    -191.07
+    893.27,
+    -192.62
    ],
    "cover": {
     "dmg": 0,
@@ -43,57 +43,57 @@
    }
   },
   "canaries/crash/cs": {
-   "digest": "14c946638479f20173af5d80",
+   "digest": "c549d2e90c2944ec12977218",
    "lead": 1602.7,
    "car0": [
-    757.46,
-    -67.41
+    928.51,
+    -82.98
    ],
    "cover": {
-    "dmg": 1,
-    "loose": 5,
-    "rescues": 1,
+    "dmg": 0.91,
+    "loose": 4,
+    "rescues": 0,
     "repairs": 0
    }
   },
   "canaries/formula/cs": {
-   "digest": "c7681f97497449b6d9f0b67e",
-   "lead": 1788.2,
+   "digest": "b48a8ea7ae62919ecdca66b9",
+   "lead": 1787.8,
    "car0": [
-    985.6,
-    -92.65
+    982.89,
+    -104.08
    ],
    "cover": {
-    "dmg": 0.3,
-    "loose": 1,
+    "dmg": 0.53,
+    "loose": 2,
     "rescues": 0,
     "repairs": 0
    }
   },
   "canaries/lm/cs": {
-   "digest": "e9c97947f9631816e5782136",
+   "digest": "3ba32e58c05b31642b3f5273",
    "lead": 1748.7,
    "car0": [
-    919.86,
-    -80.47
+    972.85,
+    -126.48
    ],
    "cover": {
-    "dmg": 0.45,
+    "dmg": 0.56,
     "loose": 1,
-    "rescues": 1,
+    "rescues": 0,
     "repairs": 0
    }
   },
   "canaries/car/cs": {
-   "digest": "c6f07ed6ca8f95401109a206",
-   "lead": 1602.7,
+   "digest": "79b28f4d493d51cc0424c1ac",
+   "lead": 1602.4,
    "car0": [
-    813.55,
-    -80.19
+    877.59,
+    -81.88
    ],
    "cover": {
-    "dmg": 0.61,
-    "loose": 2,
+    "dmg": 0.8,
+    "loose": 4,
     "rescues": 0,
     "repairs": 0
    }
@@ -103,42 +103,42 @@
   "canaries/cs": {
    "finished": 13,
    "cars": 13,
-   "winner": 173.6,
+   "winner": 173.67,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "8e4b64eba4e01b6dd9867aa0"
+   "digest": "178252612d1818291d1ee241"
   },
   "canaries/cs/rain": {
    "finished": 13,
    "cars": 13,
    "winner": 208.26,
    "spins": 0,
-   "walls": 4,
+   "walls": 2,
    "rescues": 0,
    "nan": false,
-   "digest": "d3b21ec28180b7e902e8bcdb"
+   "digest": "a1a9ec6289842ffa83d1889d"
   },
   "canaries/cs/formula": {
    "finished": 13,
    "cars": 13,
-   "winner": 158.43,
+   "winner": 158.42,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "c71520fa4c86f3a961b7b59f"
+   "digest": "c130210ba7e41d747d198424"
   },
   "canaries/cs/lm": {
    "finished": 13,
    "cars": 13,
-   "winner": 160.02,
+   "winner": 160.38,
    "spins": 0,
-   "walls": 0,
+   "walls": 1,
    "rescues": 0,
    "nan": false,
-   "digest": "4e80d68681e8b46c1877deec"
+   "digest": "4e8ea65ce6bacd1c785990a6"
   },
   "canaries/cs/car": {
    "finished": 13,
@@ -148,7 +148,7 @@
    "walls": 2,
    "rescues": 0,
    "nan": false,
-   "digest": "9aed37d2b80fe0f8b3299fe4"
+   "digest": "a0b647bd221658030877d62f"
   }
  },
  "world": {

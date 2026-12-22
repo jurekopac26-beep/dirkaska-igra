@@ -1,11 +1,11 @@
 {
  "sim": {
   "sepang/race/cs": {
-   "digest": "53fcdc2a342f42356a313eb5",
-   "lead": 2343.1,
+   "digest": "57e600ccee36d9cdeba26c35",
+   "lead": 2341.9,
    "car0": [
-    320.37,
-    -213.96
+    307.31,
+    -221.63
    ],
    "cover": {
     "dmg": 0,
@@ -15,7 +15,7 @@
    }
   },
   "sepang/demo/cs": {
-   "digest": "f98471a82eb40b04ffad0604",
+   "digest": "5a7d57a2e0587f372b756b6f",
    "lead": 2511.5,
    "car0": [
     478.05,
@@ -29,7 +29,7 @@
    }
   },
   "sepang/upg/cs": {
-   "digest": "c5621bbd405cd82f2666bf84",
+   "digest": "de01ff6ea80e70b654df470d",
    "lead": 2540.5,
    "car0": [
     497.72,
@@ -43,39 +43,39 @@
    }
   },
   "sepang/crash/cs": {
-   "digest": "87a0bd7809f1a868ee3bb70c",
+   "digest": "0aac7afa1a9be5f9306db948",
    "lead": 8187.7,
    "car0": [
-    -501.15,
-    -327.67
+    -532.86,
+    -303.79
    ],
    "cover": {
-    "dmg": 0.37,
+    "dmg": 0.52,
     "loose": 1,
     "rescues": 0,
     "repairs": 1
    }
   },
   "sepang/formula/cs": {
-   "digest": "9bdb065a7c0885af896f4616",
-   "lead": 9892.4,
+   "digest": "982eb09c6b8b788117656262",
+   "lead": 9895.4,
    "car0": [
-    466.74,
-    108.84
+    499.82,
+    51.21
    ],
    "cover": {
-    "dmg": 0.74,
+    "dmg": 0.97,
     "loose": 6,
     "rescues": 0,
     "repairs": 1
    }
   },
   "sepang/lm/cs": {
-   "digest": "d08e50a9dc6241c24c8ab306",
+   "digest": "9273b6e565b1c45494a89f37",
    "lead": 9783.5,
    "car0": [
-    473.3,
-    -36.66
+    478.23,
+    -31
    ],
    "cover": {
     "dmg": 1,
@@ -85,15 +85,15 @@
    }
   },
   "sepang/car/cs": {
-   "digest": "00af3b83f7c5fd61a8832897",
+   "digest": "d5f5e66526079246935f0b68",
    "lead": 8617.1,
    "car0": [
-    -54.25,
-    -338.19
+    -74.87,
+    -420.56
    ],
    "cover": {
-    "dmg": 0.54,
-    "loose": 1,
+    "dmg": 0.65,
+    "loose": 2,
     "rescues": 0,
     "repairs": 1
    }
@@ -103,52 +103,52 @@
   "sepang/cs": {
    "finished": 13,
    "cars": 13,
-   "winner": 263.18,
+   "winner": 264.71,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "3448a65604e5d283a5e8561e"
+   "digest": "0fa3116a4aebd90fcc3ae35d"
   },
   "sepang/cs/rain": {
    "finished": 13,
    "cars": 13,
-   "winner": 309.51,
+   "winner": 309.62,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "68968291c22bd82dc8121a1e"
+   "digest": "69baa631fc38880896a2d41d"
   },
   "sepang/cs/formula": {
    "finished": 13,
    "cars": 13,
-   "winner": 231.38,
+   "winner": 229.51,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "f3eec9ca3bcba4a579959e29"
+   "digest": "9526cc596238ce34fd6084fa"
   },
   "sepang/cs/lm": {
    "finished": 13,
    "cars": 13,
-   "winner": 232.02,
+   "winner": 231.47,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "2744effec3b5d7dd334ce368"
+   "digest": "ea08a0b01ab1653c138b02ca"
   },
   "sepang/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 259.4,
+   "winner": 259.71,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "760ea47f208f55f3ac44d2ea"
+   "digest": "3ba3ae7b47ecf59d43daa2e6"
   }
  },
  "world": {

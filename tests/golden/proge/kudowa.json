@@ -1,21 +1,21 @@
 {
  "sim": {
   "kudowa/race/cs": {
-   "digest": "4ae4f376a2288b478e2c8fb9",
-   "lead": 2343.6,
+   "digest": "606a8515f70542fea5fe7083",
+   "lead": 2339.6,
    "car0": [
-    -1908.3,
-    8.42
+    -1889.83,
+    11.03
    ],
    "cover": {
-    "dmg": 0,
+    "dmg": 0.01,
     "loose": 0,
     "rescues": 0,
     "repairs": 0
    }
   },
   "kudowa/demo/cs": {
-   "digest": "b091d0534e2eca4669a5ebb8",
+   "digest": "2f62361ab18e9a9efbbddc71",
    "lead": 2508.8,
    "car0": [
     -2102.83,
@@ -29,7 +29,7 @@
    }
   },
   "kudowa/upg/cs": {
-   "digest": "ee63f0d42c7e20e48af20e18",
+   "digest": "103a646998d3c84cb9d1ca2a",
    "lead": 2524,
    "car0": [
     -2106.8,
@@ -43,57 +43,57 @@
    }
   },
   "kudowa/crash/cs": {
-   "digest": "adf8c520899f41d03e1dae0b",
-   "lead": 2296.2,
+   "digest": "24fa703831eed1e08d90c772",
+   "lead": 2296.5,
    "car0": [
-    -1745.95,
-    50.1
+    -1775.97,
+    47.64
    ],
    "cover": {
-    "dmg": 0.71,
-    "loose": 2,
+    "dmg": 0.61,
+    "loose": 1,
     "rescues": 0,
     "repairs": 0
    }
   },
   "kudowa/formula/cs": {
-   "digest": "3fef217bb2ead48c54ddc02b",
-   "lead": 2658.4,
+   "digest": "b47c99b784c3737271189842",
+   "lead": 2661.7,
    "car0": [
-    -2122.04,
-    139.6
+    -2128.63,
+    144.36
    ],
    "cover": {
-    "dmg": 0.81,
+    "dmg": 0.77,
     "loose": 2,
     "rescues": 0,
     "repairs": 0
    }
   },
   "kudowa/lm/cs": {
-   "digest": "3b3aa4b2f771b67ed1f55f48",
-   "lead": 2627.8,
+   "digest": "6785aa41d07eae52c9f6616e",
+   "lead": 2630.1,
    "car0": [
-    -2108.28,
-    121.86
+    -2115.52,
+    131.13
    ],
    "cover": {
-    "dmg": 0.71,
+    "dmg": 0.73,
     "loose": 2,
     "rescues": 0,
     "repairs": 0
    }
   },
   "kudowa/car/cs": {
-   "digest": "79e92dc5bddc3b9406563e55",
-   "lead": 2302.1,
+   "digest": "e35d465f7a4ef38535b75bc8",
+   "lead": 2303.9,
    "car0": [
-    -1808.52,
-    38.91
+    -1813.31,
+    36.86
    ],
    "cover": {
-    "dmg": 0.73,
-    "loose": 2,
+    "dmg": 0.67,
+    "loose": 1,
     "rescues": 0,
     "repairs": 0
    }
@@ -103,52 +103,52 @@
   "kudowa/cs": {
    "finished": 13,
    "cars": 13,
-   "winner": 197.88,
+   "winner": 198.54,
    "spins": 0,
-   "walls": 7,
+   "walls": 3,
    "rescues": 0,
    "nan": false,
-   "digest": "49ef984a7d261119db9fd801"
+   "digest": "1c8350a1ae3be9d8a3af864d"
   },
   "kudowa/cs/rain": {
    "finished": 13,
    "cars": 13,
-   "winner": 234.63,
+   "winner": 235.26,
    "spins": 0,
-   "walls": 0,
+   "walls": 3,
    "rescues": 0,
    "nan": false,
-   "digest": "aa73250439e53d31d75824e1"
+   "digest": "e8c1fbc71d5e4018ccd543ac"
   },
   "kudowa/cs/formula": {
    "finished": 13,
    "cars": 13,
-   "winner": 173.26,
-   "spins": 0,
-   "walls": 1,
-   "rescues": 0,
-   "nan": false,
-   "digest": "8828b2c25b636752203e85ab"
-  },
-  "kudowa/cs/lm": {
-   "finished": 13,
-   "cars": 13,
-   "winner": 176.26,
+   "winner": 174.02,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "687f3ec0e7893fae7fc7ac9b"
+   "digest": "a05e685d8a199e7cd1f0e6c2"
+  },
+  "kudowa/cs/lm": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 176.5,
+   "spins": 0,
+   "walls": 6,
+   "rescues": 0,
+   "nan": false,
+   "digest": "dc93136a6d88256c6d704fe1"
   },
   "kudowa/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 195.36,
+   "winner": 195.43,
    "spins": 0,
-   "walls": 2,
+   "walls": 4,
    "rescues": 0,
    "nan": false,
-   "digest": "9f7dc1632141f461ffd7cf33"
+   "digest": "b19e52e7ca2d5ca7fcc91909"
   }
  },
  "world": {

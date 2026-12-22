@@ -1,21 +1,21 @@
 {
  "sim": {
   "marrakesh/race/cs": {
-   "digest": "65138108664e0398f2947469",
-   "lead": 1945.4,
+   "digest": "aa6475d7068be980005ed0a4",
+   "lead": 1945.9,
    "car0": [
-    -248.55,
-    -670.24
+    -239.52,
+    -683.45
    ],
    "cover": {
-    "dmg": 0,
+    "dmg": 0.03,
     "loose": 0,
     "rescues": 0,
     "repairs": 0
    }
   },
   "marrakesh/demo/cs": {
-   "digest": "d62a98dfa363d0e6838cdf2c",
+   "digest": "f7e1cf35a86a7778998ad420",
    "lead": 2074.2,
    "car0": [
     -421.43,
@@ -29,7 +29,7 @@
    }
   },
   "marrakesh/upg/cs": {
-   "digest": "3b41460914c5590b30854406",
+   "digest": "0763915505c4161ea0cf5ba7",
    "lead": 2070.1,
    "car0": [
     -418.28,
@@ -43,56 +43,56 @@
    }
   },
   "marrakesh/crash/cs": {
-   "digest": "37324c0aefcb279540b7c36a",
-   "lead": 1930.1,
+   "digest": "c1c776d1864b8b2161ecf97c",
+   "lead": 1930.6,
    "car0": [
-    -217.41,
-    -690.62
+    -223.63,
+    -691.75
    ],
    "cover": {
-    "dmg": 0.43,
+    "dmg": 0.55,
     "loose": 1,
     "rescues": 0,
     "repairs": 0
    }
   },
   "marrakesh/formula/cs": {
-   "digest": "3e62ff9565a50119d7c55d3f",
-   "lead": 2176.4,
+   "digest": "0827e1497968c0398ff4fae3",
+   "lead": 2176.1,
    "car0": [
-    -444.04,
-    -604.98
+    -446.3,
+    -603.63
    ],
    "cover": {
     "dmg": 1,
-    "loose": 7,
+    "loose": 4,
     "rescues": 0,
     "repairs": 0
    }
   },
   "marrakesh/lm/cs": {
-   "digest": "ca3bb5dcf806e306e515bd24",
-   "lead": 2129,
+   "digest": "ec2c49e0da94c5786774519e",
+   "lead": 2135.8,
    "car0": [
-    -430.84,
-    -616.91
+    -231.96,
+    -689.63
    ],
    "cover": {
     "dmg": 1,
-    "loose": 12,
-    "rescues": 0,
+    "loose": 9,
+    "rescues": 1,
     "repairs": 0
    }
   },
   "marrakesh/car/cs": {
-   "digest": "9b17aea8a30b26d71d7b587e",
-   "lead": 1935.4,
+   "digest": "949e8d44df46ba3766efa23a",
+   "lead": 1941.6,
    "car0": [
-    -228.76,
-    -690.32
+    -236.65,
+    -690.03
    ],
    "cover": {
-    "dmg": 0.44,
+    "dmg": 0.43,
     "loose": 1,
     "rescues": 0,
     "repairs": 0
@@ -103,52 +103,52 @@
   "marrakesh/cs": {
    "finished": 13,
    "cars": 13,
-   "winner": 174.05,
+   "winner": 173.9,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "e6b7db6949f096fa03f7e073"
+   "digest": "4eee922e11dfb8f5123e7fe7"
   },
   "marrakesh/cs/rain": {
    "finished": 13,
    "cars": 13,
-   "winner": 201.22,
+   "winner": 201.65,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "f5f7309a417d88cbffbac2a6"
+   "digest": "b19e095c84f0cb6e036f1fca"
   },
   "marrakesh/cs/formula": {
    "finished": 13,
    "cars": 13,
-   "winner": 154.46,
+   "winner": 154.78,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "d10431d776e9efd12bfcf249"
+   "digest": "80145bf99fd7555a905c1ff5"
   },
   "marrakesh/cs/lm": {
    "finished": 13,
    "cars": 13,
-   "winner": 156.03,
+   "winner": 155.46,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "92763c08ec6286f6c379e844"
+   "digest": "14327fb716f6b0bafcef6af0"
   },
   "marrakesh/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 170.26,
+   "winner": 168.78,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "0540845fdea96e071bebec0c"
+   "digest": "e010b335417aba8a3a2029d2"
   }
  },
  "world": {

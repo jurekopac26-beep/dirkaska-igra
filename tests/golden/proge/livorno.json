@@ -1,21 +1,21 @@
 {
  "sim": {
   "livorno/race/cs": {
-   "digest": "0996f42e499fc000a649fc15",
-   "lead": 2189.4,
+   "digest": "5b601641952b407dbb9ec42d",
+   "lead": 2185.5,
    "car0": [
-    1375.17,
-    422.26
+    1368.81,
+    424.16
    ],
    "cover": {
-    "dmg": 0.03,
+    "dmg": 0.02,
     "loose": 0,
     "rescues": 0,
     "repairs": 0
    }
   },
   "livorno/demo/cs": {
-   "digest": "560de7d769a77a530b2ce37d",
+   "digest": "4ffdbe93a4cd3efbe3c052e9",
    "lead": 2356.5,
    "car0": [
     1438.98,
@@ -29,11 +29,11 @@
    }
   },
   "livorno/upg/cs": {
-   "digest": "8d85d2bb958162f573205191",
+   "digest": "4810fb73656967be1116d664",
    "lead": 2341,
    "car0": [
-    1407.33,
-    512.2
+    1424.92,
+    629.24
    ],
    "cover": {
     "dmg": 0,
@@ -43,11 +43,11 @@
    }
   },
   "livorno/crash/cs": {
-   "digest": "aa2125e3225008a6ea19afcb",
+   "digest": "4715fff28adbdc685c981f71",
    "lead": 2172,
    "car0": [
-    1036.03,
-    216.45
+    1130.49,
+    260.59
    ],
    "cover": {
     "dmg": 1,
@@ -57,43 +57,43 @@
    }
   },
   "livorno/formula/cs": {
-   "digest": "5e398fe18fac22a1ef7039bc",
-   "lead": 2631.7,
+   "digest": "2e8a5a5dfb009fd1b93ad054",
+   "lead": 2631.3,
    "car0": [
-    1378.29,
-    435.31
+    1378.13,
+    441.04
    ],
    "cover": {
-    "dmg": 0.97,
-    "loose": 8,
+    "dmg": 1,
+    "loose": 6,
     "rescues": 1,
     "repairs": 0
    }
   },
   "livorno/lm/cs": {
-   "digest": "bd7bca3641be981a7198efcd",
-   "lead": 2583.7,
+   "digest": "c49f091f1808f04d5c78a1fe",
+   "lead": 2583.2,
    "car0": [
-    1339.53,
-    381.62
+    1351.01,
+    396.56
    ],
    "cover": {
     "dmg": 0.98,
-    "loose": 3,
+    "loose": 4,
     "rescues": 1,
     "repairs": 0
    }
   },
   "livorno/car/cs": {
-   "digest": "65d6a567df44bfe657f8e67b",
+   "digest": "e029cd84977f24470a240584",
    "lead": 2172.6,
    "car0": [
-    949.78,
-    156.1
+    1034.43,
+    211.09
    ],
    "cover": {
     "dmg": 1,
-    "loose": 8,
+    "loose": 10,
     "rescues": 0,
     "repairs": 0
    }
@@ -103,52 +103,52 @@
   "livorno/cs": {
    "finished": 21,
    "cars": 21,
-   "winner": 500.47,
+   "winner": 498.68,
    "spins": 2,
-   "walls": 17,
+   "walls": 7,
    "rescues": 0,
    "nan": false,
-   "digest": "22f05df2e6b7b9b4e411a4e5"
+   "digest": "35b03ca10694e712e5920216"
   },
   "livorno/cs/rain": {
    "finished": 21,
    "cars": 21,
-   "winner": 587.67,
-   "spins": 0,
-   "walls": 1,
+   "winner": 587.88,
+   "spins": 1,
+   "walls": 2,
    "rescues": 0,
    "nan": false,
-   "digest": "aee20a3ba281271037ebd2de"
+   "digest": "13fd7ecafdfc589e9d99a4be"
   },
   "livorno/cs/formula": {
    "finished": 21,
    "cars": 21,
-   "winner": 443.91,
+   "winner": 450.34,
    "spins": 0,
-   "walls": 8,
+   "walls": 5,
    "rescues": 0,
    "nan": false,
-   "digest": "b95384f6bee2cdd8990d69cd"
+   "digest": "bef545d6bd9095413bc4f88e"
   },
   "livorno/cs/lm": {
    "finished": 21,
    "cars": 21,
-   "winner": 451.89,
-   "spins": 1,
-   "walls": 5,
+   "winner": 456.21,
+   "spins": 5,
+   "walls": 9,
    "rescues": 0,
    "nan": false,
-   "digest": "dd55ce55b148a759181f53a1"
+   "digest": "000026f5dd5a219092e222d9"
   },
   "livorno/cs/car": {
    "finished": 21,
    "cars": 21,
-   "winner": 517.81,
-   "spins": 2,
-   "walls": 12,
+   "winner": 517.39,
+   "spins": 0,
+   "walls": 2,
    "rescues": 0,
    "nan": false,
-   "digest": "b9f6f1934f93dad0bf0da292"
+   "digest": "678386ea00ab605a150efe8b"
   }
  },
  "world": {

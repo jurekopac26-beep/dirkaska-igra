@@ -1,21 +1,21 @@
 {
  "sim": {
   "sosnova/race/cs": {
-   "digest": "7d1fad85aa36dfe9ad02941f",
-   "lead": 1622.5,
+   "digest": "b0169f95f36c2be7463ec023",
+   "lead": 1625.4,
    "car0": [
-    142.41,
-    -29.67
+    146.41,
+    -19.85
    ],
    "cover": {
-    "dmg": 0.02,
+    "dmg": 0.17,
     "loose": 0,
     "rescues": 0,
     "repairs": 0
    }
   },
   "sosnova/demo/cs": {
-   "digest": "64e478a4f4d32c5bafc006c8",
+   "digest": "3af5d30a5f973bd407342f5e",
    "lead": 1775.4,
    "car0": [
     -44.9,
@@ -29,11 +29,11 @@
    }
   },
   "sosnova/upg/cs": {
-   "digest": "eba0e05dd3aa8df0987fe93a",
+   "digest": "1315b5fa023b04f5da6f6028",
    "lead": 1766.4,
    "car0": [
-    9.01,
-    4.03
+    10.55,
+    4.19
    ],
    "cover": {
     "dmg": 0,
@@ -43,56 +43,56 @@
    }
   },
   "sosnova/crash/cs": {
-   "digest": "89c076d6fdfc02e10f9da777",
-   "lead": 1614.7,
+   "digest": "8223e743d8d3578250a4640b",
+   "lead": 1612.1,
    "car0": [
-    131.81,
-    -37.34
+    122.44,
+    -34.38
    ],
    "cover": {
-    "dmg": 0.87,
+    "dmg": 0.83,
     "loose": 5,
     "rescues": 0,
     "repairs": 0
    }
   },
   "sosnova/formula/cs": {
-   "digest": "bcb20e0efad7e1eb4c49dd8d",
-   "lead": 1763.2,
+   "digest": "34cbd29bc664a31ea2049ac4",
+   "lead": 1762.7,
    "car0": [
-    130.11,
-    14.72
+    136.72,
+    16.49
    ],
    "cover": {
-    "dmg": 0.7,
-    "loose": 2,
-    "rescues": 0,
+    "dmg": 1,
+    "loose": 7,
+    "rescues": 1,
     "repairs": 0
    }
   },
   "sosnova/lm/cs": {
-   "digest": "44e031a68fc5ba66951a385a",
-   "lead": 1737.3,
+   "digest": "3cf58aca5518e75c6a2cc57f",
+   "lead": 1736.7,
    "car0": [
-    137.79,
-    12.6
+    156.1,
+    -9.09
    ],
    "cover": {
-    "dmg": 0.83,
+    "dmg": 0.88,
     "loose": 3,
     "rescues": 1,
     "repairs": 0
    }
   },
   "sosnova/car/cs": {
-   "digest": "6ff2880c8c6465f301418bdb",
-   "lead": 1647.7,
+   "digest": "17c527502c01aa63982a9c3d",
+   "lead": 1648.9,
    "car0": [
-    146.93,
-    8.08
+    145.6,
+    10.14
    ],
    "cover": {
-    "dmg": 0.61,
+    "dmg": 0.59,
     "loose": 1,
     "rescues": 0,
     "repairs": 0
@@ -103,52 +103,52 @@
   "sosnova/cs": {
    "finished": 13,
    "cars": 13,
-   "winner": 120.92,
+   "winner": 120.37,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "6a2fb36f173307b53bf39ea6"
+   "digest": "2e6a2048709f7450f8ed192f"
   },
   "sosnova/cs/rain": {
    "finished": 13,
    "cars": 13,
-   "winner": 145.14,
+   "winner": 145.37,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "22997e1f401380079716c077"
+   "digest": "89b9570aea88b591ba43a539"
   },
   "sosnova/cs/formula": {
    "finished": 13,
    "cars": 13,
-   "winner": 110.29,
+   "winner": 110.96,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "fa15fcf0ac4bd085e524a586"
+   "digest": "5b36b9aa875779992ee3f029"
   },
   "sosnova/cs/lm": {
    "finished": 13,
    "cars": 13,
-   "winner": 111.36,
+   "winner": 111.9,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "7ad61283382bccbcbdd64dd2"
+   "digest": "f2a0fc79c5078a9a915eb84b"
   },
   "sosnova/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 119.82,
+   "winner": 120.09,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "f80ae0729db7695b9b96cf16"
+   "digest": "055eaa71e99c2f256763b391"
   }
  },
  "world": {

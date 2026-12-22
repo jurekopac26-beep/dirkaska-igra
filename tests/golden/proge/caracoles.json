@@ -1,11 +1,11 @@
 {
  "sim": {
   "caracoles/race/cs": {
-   "digest": "ac88a75b7052066bf0629114",
-   "lead": 2106,
+   "digest": "325f447f3578dc0d8db5310d",
+   "lead": 2106.5,
    "car0": [
-    909.42,
-    -434.99
+    908.19,
+    -435.42
    ],
    "cover": {
     "dmg": 0,
@@ -15,7 +15,7 @@
    }
   },
   "caracoles/demo/cs": {
-   "digest": "4f88b9e979d60048a1338c44",
+   "digest": "21440cb6fb605733097592b7",
    "lead": 2215.8,
    "car0": [
     896.02,
@@ -29,7 +29,7 @@
    }
   },
   "caracoles/upg/cs": {
-   "digest": "9ca4511543a8044bba2a35d7",
+   "digest": "f50948c30cc5d079a3407976",
    "lead": 2198.5,
    "car0": [
     899.52,
@@ -43,39 +43,39 @@
    }
   },
   "caracoles/crash/cs": {
-   "digest": "f56d67efe166e81349bb023f",
-   "lead": 2088.6,
+   "digest": "69644c23e41ee821339d66cf",
+   "lead": 2088.2,
    "car0": [
-    857.94,
-    -517.86
+    861.76,
+    -512.91
    ],
    "cover": {
-    "dmg": 0.86,
-    "loose": 2,
+    "dmg": 0.88,
+    "loose": 3,
     "rescues": 0,
     "repairs": 0
    }
   },
   "caracoles/formula/cs": {
-   "digest": "c2b7f2dcec749cc421a4c15d",
+   "digest": "1867c2b7ca594c62ab3c5248",
    "lead": 2303.9,
    "car0": [
-    915.75,
-    -437.83
+    900,
+    -446.4
    ],
    "cover": {
     "dmg": 1,
-    "loose": 6,
+    "loose": 3,
     "rescues": 0,
     "repairs": 0
    }
   },
   "caracoles/lm/cs": {
-   "digest": "9f559a7d3c7fed319b17a2b2",
+   "digest": "ec815d2cb6903499e03ef146",
    "lead": 2282.9,
    "car0": [
-    944.6,
-    -468.34
+    941.51,
+    -461.59
    ],
    "cover": {
     "dmg": 0.98,
@@ -85,11 +85,11 @@
    }
   },
   "caracoles/car/cs": {
-   "digest": "aefd265c7fa714da4cb2df43",
+   "digest": "27c186914688fd55f7672a2c",
    "lead": 2088.3,
    "car0": [
-    833.7,
-    -531.33
+    827.57,
+    -532.81
    ],
    "cover": {
     "dmg": 0.84,
@@ -103,52 +103,52 @@
   "caracoles/cs": {
    "finished": 13,
    "cars": 13,
-   "winner": 304.09,
+   "winner": 303.96,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "590d8de8b997ab32da2e3fe4"
+   "digest": "eab254d46de700c1f91c8f31"
   },
   "caracoles/cs/rain": {
    "finished": 13,
    "cars": 13,
-   "winner": 362.24,
+   "winner": 362.81,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "70af10b1eb84dc5e40219499"
+   "digest": "0b0af3255ebe2249fe8c02b9"
   },
   "caracoles/cs/formula": {
    "finished": 13,
    "cars": 13,
-   "winner": 265.1,
+   "winner": 266.85,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "b49ceac3aa2a81a53bd7a2b1"
+   "digest": "d777353ccbe586ba877d683b"
   },
   "caracoles/cs/lm": {
    "finished": 13,
    "cars": 13,
-   "winner": 270.52,
+   "winner": 268.16,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "08bfcbc2cf00272978e17cd0"
+   "digest": "d9d3dda818bd40387dcce444"
   },
   "caracoles/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 308.17,
+   "winner": 308.25,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "3fd451f978176d02865c5f49"
+   "digest": "a98846d36b1ec77504b53065"
   }
  },
  "world": {

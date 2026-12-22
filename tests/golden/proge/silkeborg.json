@@ -1,21 +1,21 @@
 {
  "sim": {
   "silkeborg/race/cs": {
-   "digest": "11c1608df578b654503c07d1",
-   "lead": 1711.5,
+   "digest": "f051e55e7f289c8eedd061c8",
+   "lead": 1703.1,
    "car0": [
-    289.42,
-    408.75
+    285.81,
+    420.02
    ],
    "cover": {
-    "dmg": 0,
+    "dmg": 0.02,
     "loose": 0,
     "rescues": 0,
     "repairs": 0
    }
   },
   "silkeborg/demo/cs": {
-   "digest": "5662efeceb99961a43233c05",
+   "digest": "c7f8e047c00652bcf664a8ca",
    "lead": 1807.8,
    "car0": [
     171.33,
@@ -29,11 +29,11 @@
    }
   },
   "silkeborg/upg/cs": {
-   "digest": "fefecf86c17e7804da38521a",
+   "digest": "28b8792b4e7b092956cae36b",
    "lead": 1799.1,
    "car0": [
-    202.63,
-    326.89
+    205.65,
+    329.41
    ],
    "cover": {
     "dmg": 0,
@@ -43,25 +43,25 @@
    }
   },
   "silkeborg/crash/cs": {
-   "digest": "d6aff0278381ee979310b6b7",
-   "lead": 2934.9,
+   "digest": "dec7bf06dedb338f092f2fca",
+   "lead": 2936.3,
    "car0": [
-    -99,
-    -60.01
+    -106.01,
+    -63.2
    ],
    "cover": {
-    "dmg": 0.77,
-    "loose": 8,
+    "dmg": 0.66,
+    "loose": 5,
     "rescues": 0,
     "repairs": 1
    }
   },
   "silkeborg/formula/cs": {
-   "digest": "d22b3a75adacacacb5185ab8",
-   "lead": 3422.5,
+   "digest": "f3aed086508a714654b777fc",
+   "lead": 3422.9,
    "car0": [
-    -197.85,
-    20.29
+    -203.9,
+    16.08
    ],
    "cover": {
     "dmg": 1,
@@ -71,29 +71,29 @@
    }
   },
   "silkeborg/lm/cs": {
-   "digest": "bcf1be4596e94acd676556b1",
+   "digest": "68b8fa9c8892fd36769c4027",
    "lead": 3362.7,
    "car0": [
-    -191.81,
-    -79.9
+    -234.27,
+    -16.62
    ],
    "cover": {
     "dmg": 1,
-    "loose": 7,
+    "loose": 9,
     "rescues": 1,
     "repairs": 1
    }
   },
   "silkeborg/car/cs": {
-   "digest": "8d2d281222a896e5321a2e24",
+   "digest": "023f7b8604b2a850cfbb4f37",
    "lead": 3143,
    "car0": [
-    -135.57,
-    -73.12
+    -147.54,
+    -74.76
    ],
    "cover": {
-    "dmg": 0.7,
-    "loose": 3,
+    "dmg": 0.69,
+    "loose": 1,
     "rescues": 0,
     "repairs": 1
    }
@@ -103,52 +103,52 @@
   "silkeborg/cs": {
    "finished": 13,
    "cars": 13,
-   "winner": 146.03,
+   "winner": 146.52,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "a39f78643d7d03c30cf05b41"
+   "digest": "fff2fe94db802a6f15ea6f92"
   },
   "silkeborg/cs/rain": {
    "finished": 13,
    "cars": 13,
-   "winner": 172.16,
+   "winner": 174.25,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "bc82d2ca536631be525d4669"
+   "digest": "f0b005a179df68a853b0b618"
   },
   "silkeborg/cs/formula": {
    "finished": 13,
    "cars": 13,
-   "winner": 133.04,
+   "winner": 132.6,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "6860642e0839dc7211cda963"
+   "digest": "304487445363b502e0f9c787"
   },
   "silkeborg/cs/lm": {
    "finished": 13,
    "cars": 13,
-   "winner": 134.16,
+   "winner": 134.35,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "f86abb393b2a296e893c7831"
+   "digest": "5fdf1193c0e4c27516df1399"
   },
   "silkeborg/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 147.68,
+   "winner": 147.73,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "44e0fed30c9d697ee8c97ea0"
+   "digest": "c030ceac23d6e6d3d1a84cb2"
   }
  },
  "world": {

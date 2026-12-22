@@ -1,36 +1,36 @@
 {
  "sim": {
   "koli/race/cs": {
-   "digest": "5c095b450f143bdecbde45fb",
+   "digest": "a4b0c525e0b40cfacc0694f8",
    "lead": 2005.1,
    "car0": [
-    1071.01,
-    584.61
+    1073.77,
+    580.8
    ],
    "cover": {
-    "dmg": 0.02,
+    "dmg": 0.13,
     "loose": 0,
     "rescues": 0,
     "repairs": 0
    }
   },
   "koli/demo/cs": {
-   "digest": "2ac29a1f1e7eef237240daee",
-   "lead": 1984.9,
+   "digest": "413f228c342aa0113ec0a01e",
+   "lead": 1978.6,
    "car0": [
     142.22,
     179.01
    ],
    "cover": {
     "dmg": 0,
-    "loose": 0,
+    "loose": 4,
     "rescues": 0,
     "repairs": 0
    }
   },
   "koli/upg/cs": {
-   "digest": "81b8e03aa7c36bfcab7fa2fc",
-   "lead": 2012.5,
+   "digest": "c000dc042ff6f9c047d8aac8",
+   "lead": 2012.4,
    "car0": [
     1067.27,
     572.78
@@ -43,25 +43,25 @@
    }
   },
   "koli/crash/cs": {
-   "digest": "4dc6d8703309dab29b4f7c82",
-   "lead": 2003.6,
+   "digest": "c8f2a44a7ca84859a6b9a155",
+   "lead": 2003.5,
    "car0": [
-    1036.02,
-    620.96
+    971.82,
+    573.92
    ],
    "cover": {
-    "dmg": 1,
-    "loose": 8,
-    "rescues": 0,
+    "dmg": 0.63,
+    "loose": 2,
+    "rescues": 1,
     "repairs": 0
    }
   },
   "koli/formula/cs": {
-   "digest": "da3620cbcde83dc2f74f0da2",
-   "lead": 2043.3,
+   "digest": "12cbe66bb693ebcf50b5e5f6",
+   "lead": 2044.9,
    "car0": [
-    1039.43,
-    550.04
+    1034.32,
+    549.98
    ],
    "cover": {
     "dmg": 1,
@@ -71,11 +71,11 @@
    }
   },
   "koli/lm/cs": {
-   "digest": "56943a28591b587cacf2bec1",
-   "lead": 2042.5,
+   "digest": "b4aef73e23dbcc975856fa76",
+   "lead": 2044.4,
    "car0": [
-    1035.93,
-    551.82
+    1040.26,
+    550.95
    ],
    "cover": {
     "dmg": 1,
@@ -85,14 +85,14 @@
    }
   },
   "koli/car/cs": {
-   "digest": "3a7ef821f57e32decb4e2824",
-   "lead": 2004.3,
+   "digest": "bcc3c61bb64e82ea40e2abc0",
+   "lead": 2004.2,
    "car0": [
-    1074.02,
-    597.02
+    1058.54,
+    621.72
    ],
    "cover": {
-    "dmg": 0.62,
+    "dmg": 0.63,
     "loose": 1,
     "rescues": 0,
     "repairs": 0
@@ -103,52 +103,52 @@
   "koli/cs": {
    "finished": 13,
    "cars": 13,
-   "winner": 55.59,
+   "winner": 55.57,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "6b44d9edeb59db41d0097282"
+   "digest": "60c85622158f4ee52259689e"
   },
   "koli/cs/rain": {
    "finished": 13,
    "cars": 13,
-   "winner": 65.57,
+   "winner": 65.7,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "85b2855c88933cab9de0a9a6"
+   "digest": "4edc8604891873dbdb8cd335"
   },
   "koli/cs/formula": {
    "finished": 13,
    "cars": 13,
-   "winner": 48.03,
-   "spins": 0,
-   "walls": 1,
-   "rescues": 0,
-   "nan": false,
-   "digest": "7c96e03c6d39eacec6cddf52"
-  },
-  "koli/cs/lm": {
-   "finished": 13,
-   "cars": 13,
-   "winner": 48.5,
-   "spins": 0,
-   "walls": 2,
-   "rescues": 0,
-   "nan": false,
-   "digest": "756ad8eced3eee29ad4fda86"
-  },
-  "koli/cs/car": {
-   "finished": 13,
-   "cars": 13,
-   "winner": 55.38,
+   "winner": 47.97,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "8cd4f6a6ddf721cfa8d9874d"
+   "digest": "40a51791167957b2c2829a06"
+  },
+  "koli/cs/lm": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 48.47,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "3b06fbcb53042a0cb0a8bdb3"
+  },
+  "koli/cs/car": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 55.24,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "7cfe24716b268c963a5c0333"
   }
  },
  "world": {
