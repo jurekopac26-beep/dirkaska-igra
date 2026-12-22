@@ -456,14 +456,9 @@ await menuTest('menu 2/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     // back to Dry: the light in ~1 s, the snow gone in ~2.5 s, then nothing moves
     await click(page, 'weather:dry');
     const t0 = await ev(page, 'const i = MenuVreme.info(); return [i.settled, i.ws.snow];');
-    // (the fade runs by the page's clock, 2.4 s (SLOW in js/menu-vreme.js); the snow's frames slow on GitHub (10 a second, menu-vreme's
-    // busy), so a fixed 3 s of the test's clock caught it in its last frames: podaljsava/koli 15. 12., eljem 16. 12.; now waited for, at
-    // most 15 s, docs/nestabilni-testi.md 18)
-    const tw = Date.now();
-    await page.waitForFunction(() => { const i = MenuVreme.info(); return i.settled && !i.moving; }, null, { timeout: 15000 }).catch(() => null);
+    await page.waitForTimeout(3000);
     const t1 = await ev(page, INK + 'const i = MenuVreme.info(); return { settled: i.settled, moving: i.moving, snow: i.ws.snow, air: ink(q("#mn > canvas.wxair")), ui: ink(q("#mn > canvas.wxui")) };');
-    t1.waited = Date.now() - tw;
-    T.check('Snow to Dry: a fade (the snow still there at first), then gone and nothing moving', !t0[0] && t0[1] > 0.5 && t1.settled && !t1.moving && t1.snow === 0 && t1.air === 0 && t1.ui === 0, JSON.stringify({ t0, t1 }));
+    T.check('Snow to Dry: a fade (the snow still there at first), in 3 s gone and nothing moving', !t0[0] && t0[1] > 0.5 && t1.settled && !t1.moving && t1.snow === 0 && t1.air === 0 && t1.ui === 0, JSON.stringify({ t0, t1 }));
     // under the Earth it rests; closed: it moves again
     await click(page, 'weather:rain'); await page.evaluate(() => MenuVreme.settle());
     await page.click('.thead .globe'); await zem(page, 1);
