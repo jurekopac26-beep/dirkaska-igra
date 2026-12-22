@@ -1,13 +1,12 @@
 /* =========================================================================
-   WORLD — the roadside ground from the camera behind the car (chase), the fifty-first group of the real tracks: Tianmen and Ngorongoro, a
-   second pass on the two mountain roads whose ground the thirteenth, twentieth and twenty-fourth groups already set (js/world-chase-bt13.js,
-   js/world-chase-bt20.js, js/world-chase-bt24.js). From behind the car Tianmen's ground past the barrier was still bare and even where the
-   real road runs through a dense subtropical forest down to its edge (docs/realizem.md, Tianmen G), and Ngorongoro's crater rim stood in one
-   green meadow where the dry season shows yellow-brown grass, straw and red-brown volcanic earth (docs/proge/ngorongoro.md). So here, on
-   both, a band out to ~55 m past the barrier: knee- to chest-high undergrowth, tufts and wide low patches of what lies there, thinning
+   WORLD — the roadside ground from the camera behind the car (chase), the fifty-first group of the real tracks: Tianmen, a
+   second pass on the mountain road whose ground the thirteenth and twenty-fourth groups already set (js/world-chase-bt13.js,
+   js/world-chase-bt24.js). From behind the car Tianmen's ground past the barrier was still bare and even where the
+   real road runs through a dense subtropical forest down to its edge (docs/realizem.md, Tianmen G). So here
+   a band out to ~55 m past the barrier: knee- to chest-high undergrowth, tufts and wide low patches of what lies there, thinning
    with the distance; nothing on steep rock (slope over maxSl), nothing far below the road (a valley under a fill or a wall), nothing where
-   another leg's road is nearer, in the builders' excluded places, on Ngorongoro's streams, path and the animals' places (its own bad()).
-   The ground colours themselves: js/world-tianmen.js (the verge's damp earth) and js/world-ngorongoro.js (the dry season's base). All of it
+   another leg's road is nearer, in the builder's excluded places.
+   The ground colour itself: js/world-tianmen.js (the verge's damp earth). All of it
    in meshes of their own (softScen: 256 m chunks, no shadow); the terrain, the road, the barriers and the driving stay.
    ========================================================================= */
 (function () {
@@ -64,23 +63,12 @@
       if (r < 0.75 || s > 0.8) return { k: 'g', w: d < 6 ? 0.7 : 1.0, h: s > 0.8 ? 0.5 : 0.85, col: vary(mix3([0.16, 0.24, 0.12], [0.22, 0.3, 0.14], R()), R, 0.02) };   // (evergreen undergrowth)
       return { k: 't', w: 0.35, h: d < 10 ? 1.1 : 0.8, col: vary(mix3([0.3, 0.42, 0.18], [0.36, 0.47, 0.2], R()), R, 0.025) }; } };   // (bamboo, ferns)
 
-  /* Ngorongoro: docs/proge/ngorongoro.md: the dry season, »rumeno-rjava trava, slama, kjer je suho, zelenejše v kotanjah, rdeče-rjava
-     vulkanska prst, temnejše grmičevje«. Past the barrier the straw and the tawny grass in wide low patches, the red-brown earth bared in
-     between, tawny tussocks and here and there a dark low shrub. */
-  const NG = { step: 3.2, n: 3, inner: 0.25, from: 0.8, reach: 55, pw: 1.4, drop: 10, rise: 30, maxSl: 0.9,
-    keep: (d) => d < 15 ? 0.8 : 0.5,
-    pick: (R, d) => { const r = R();
-      if (r < 0.5) return { k: 'p', r: 1.2 + R() * (d < 10 ? 1.4 : 3.2), col: R() < 0.65 ? vary(mix3([0.6, 0.53, 0.34], [0.64, 0.57, 0.37], R()), R, 0.015) : vary(mix3([0.5, 0.33, 0.23], [0.55, 0.37, 0.25], R()), R, 0.015) };   // (straw, red earth)
-      if (r < 0.85) return { k: 't', w: 0.3, h: 0.45, col: vary(mix3([0.6, 0.5, 0.29], [0.68, 0.6, 0.37], R()), R, 0.025) };   // (tawny tussocks)
-      return { k: 'g', w: 0.8, h: 0.55, col: vary(mix3([0.24, 0.29, 0.15], [0.3, 0.33, 0.17], R()), R, 0.02) }; } };   // (dark shrubs)
-
   if (World.ext && World.ext.goreRob) {
     const base = World.ext.goreRob;
     const f = function (ctx, id, o) {
       const r = base.call(this, ctx, id, o);
       try {
         if (id === 'tianmen' && ctx.out) ctx.out.robBt51 = band(ctx, o || {}, 51301, TM);
-        else if (id === 'ngorongoro' && ctx.out) ctx.out.robBt51 = band(ctx, o || {}, 51302, NG);
       } catch (e) { console.error('chase-bt51 (' + id + '):', e); }
       return r;
     };

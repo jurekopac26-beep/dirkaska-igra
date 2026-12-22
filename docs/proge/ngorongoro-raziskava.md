@@ -29,6 +29,21 @@ Karta rabe tal (ESA WorldCover 2021, celice 16 m) v pasu 8–60 m ob cesti:
 - **Grmovje stene.** Niže je stena suha, z grmovjem in travo; posamezna drevesa so akacije, ob skalah kandelabrski mlečki (Euphorbia).
 - **Dno.** Kratka trava in odprta savana s čredami.
 
+### Raba tal 8–60 m od ceste (izmerjeno 21. 12. 2026)
+
+ESA WorldCover 2021, delež točk po dolžini proge; po njem je razporejena suha trava (`ngTrava`).
+
+| Od starta | Trava | Grmovje | Gozd |
+|---|---|---|---|
+| 0–200 m | 80 % | 18 % | |
+| 200–400 m | 35 % | 65 % | |
+| 400–1.000 m | | 67–78 % | 22–33 % |
+| 1.000–1.900 m | | 97–100 % | |
+| 1.900–2.700 m | 50–90 % | ostalo | |
+| 2.700–3.000 m | ~100 % | | |
+
+Trasa proge odstopa od sredinske črte OpenStreetMap po odsekih za 0,13–0,37 m (mediana); vsi objekti OpenStreetMap do 60 m od ceste so v podatkih proge.
+
 ## Kamnina in tla
 - Bazaltne in trahitne lave, stare 2,1–2,8 milijona let; drugi vir navaja še ignimbrite in aglomerate (IUGS Geoheritage; GEO ExPro). Na stenah so sivo-rjave lave in skale, prst je rdeče-rjava vulkanska.
 - Dno je pokrito z drobnim vulkanskim pepelom in sedimenti, okoli jezera je bela sodna obala (Britannica).
