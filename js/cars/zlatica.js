@@ -78,7 +78,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       vzmeti: { in: 0.17, top: 0.74 }, amortizerji: { in: 0.17, top: 0.74 }, stabilizatorji: { in: 0.17, floor: 0.22 }, dim_gum: {},
     },
     look: {
-      budget: { inner: 1700 }, budgetHi: { inner: 2450 },   // (its cabin and its engine bay: the dashboard with its dials, the wheel, the buckets, the doors' cards; the turbo four with all round it: the inner block over a car's 800 / 1200; drawn only once a door opens, a pane breaks or a part is off)
+      budget: { inner: 2100 }, budgetHi: { inner: 3170 },   // (its cabin and its engine bay: the dashboard with its dials, the wheel, the buckets, the doors' cards; the turbo four with all round it, 1693 / Visoki 2447, and the underbody's parts for the garage's view from below, +382 / +704: the inner block over a car's 800 / 1200; drawn only once a door opens, a pane breaks or a part is off)
       hi: true,   // (Nastavitve · Detajli avtov: Visoki: the small details at the end of build, the driver, the tyres in 64)
       body: { engine: [1.4, 0.72],   // (where a burning engine's fire comes from: the cover's top)
         //       x       w      yb     ybelt  wt     yt     cr     kind  tuck
@@ -231,7 +231,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         K.deli('zadnje_luci', () => tails(true), (n) => { if (n) tails(false); });
         F([[-1.9255, 0.62, -0.21], [-1.9255, 0.62, 0.21], [-1.9235, 0.74, 0.21], [-1.9235, 0.74, -0.21]], W, [-1, 0, 0], { part: 'plate' });
         if (K.hi) for (let i = 0; i < 5; i++) K.rect(-1.927, 0.68, (i - 2) * 0.07, 0.045, 0.06, [0.16, 0.17, 0.2], { dir: '-x', part: 'plate' });
-        K.part('bumperR', () => K.deli('auspuh', () => K.exhaust(-1.955, 0.24, 0.42, 0.045, 0.2, { n: 6 })));
+        let exG = 0;   // (the garage's exhaust in the stock one's place: its option; the underbody's stock silencer and pipe give way to it)
+        K.part('bumperR', () => { exG = K.deli('auspuh', () => K.exhaust(-1.955, 0.24, 0.42, 0.045, 0.2, { n: 6 })) || 0; });
         K.hinge('bumperR', [-1.94, 0.3, -0.6], [-1.94, 0.3, 0.6]);
         K.part('trunk', () => K.deli('prtljaznik', () => {}));
         K.part('trunk', () => K.deli('zaluzije', () => {}, (n) => K.bar([-1.925, 0.875, 0], n ? [-1.926, 0.88, 0.32] : [-1.843, 1.15, 0.3], 0.01, B, { n: 4, part: 'wiperRear' })));
@@ -256,6 +257,69 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         { const A = K.arches, xs = [-1.90, A[1].x - A[1].half, A[1].x + A[1].half, A[0].x - A[0].half, A[0].x + A[0].half, 1.88], wn = K.hw - 0.16;
           K.part('body', () => { for (let i = 0; i < 5; i++) { const x0 = xs[i], x1 = xs[i + 1], y = Math.max(pr(x0, 'yb'), pr(x1, 'yb')) + 0.012, w = i % 2 ? wn : Math.min(pr(x0, 'w'), pr(x1, 'w')) - 0.05;
             F([[x0, y, -w], [x1, y, -w], [x1, y, w], [x0, y, w]], B, [0, -1, 0]); } }, { noCrush: true, inner: true }); }
+        // ---- the underbody's parts (the inner block; seen from below on the garage's lift): a four-wheel-drive rally hatch with its engine
+        //      across the nose. Under the pan above (as it was), 1-6 cm under the sills like the garage's silencer: the alloy guard under
+        //      the engine and the gearbox, the front cross member, the lower arms and the front shafts out to the hubs; the angle drive
+        //      behind the gearbox and the propeller shaft down the middle to the rear differential, its shafts out to the rear hubs; the
+        //      exhaust on from the turbo's down pipe along the right: the front box, the pipe under the rear shaft into the silencer
+        //      across under the tail and the stub to the tip (the garage's systems take the silencer's place, the ones with their own
+        //      pipes the pipe's as well), on rubber hangers; the tank's guard on the left ahead of the rear axle in two straps; the rear
+        //      cross member, the lateral links and the trailing arms; the brake lines along the sills. No springs, dampers or anti-roll
+        //      bars here (the garage's own, clear of these). Visoki: the guard's slots and bolts, the shafts' boots, the propeller shaft's
+        //      middle bearing and joints, the heat shield, clamps, the tie rods, the hoses, the fuel lines, the hand brake's cables,
+        //      the floor's rails, the guard's ribs and the tank's drain ----
+        { const o = { inner: true, part: 'body' }, ob = (n, x) => Object.assign({ n }, x || {}, o), hi = K.hi, DN = [0, -1, 0];
+          const ST = [0.2, 0.2, 0.22], ST2 = [0.33, 0.33, 0.36], AL = [0.6, 0.61, 0.64], AL2 = [0.46, 0.47, 0.5], EX = [0.44, 0.32, 0.24], SL = [0.5, 0.5, 0.52], TK = [0.3, 0.31, 0.33], CU = [0.5, 0.38, 0.22], RB = [0.07, 0.07, 0.08];
+          const A = K.arches, FY = Math.max(pr(A[1].x + A[1].half, 'yb'), pr(A[0].x - A[0].half, 'yb')) + 0.012, nb = hi ? 5 : 4, nt = hi ? 4 : 3;   // (FY: the pan between the axles; the bars' sides)
+          const strap = (x0, x1, z0, z1, y, col) => F([[x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1]], col, DN, o);   // (a flat strip seen from below)
+          const run = (pts, r, col, n) => { for (let i = 0; i + 1 < pts.length; i++) K.bar(pts[i], pts[i + 1], r, col, ob(n)); };
+          const hang = (x, y, z) => K.box(x, y, z, 0.02, FY - y, 0.03, 0, RB, null, true, o);   // (a rubber hanger up to the floor)
+          // the guard: an alloy plate under the engine and the gearbox, from behind the bumper's lower edge to the cross member, its front edge turned up
+          K.box(1.4, 0.18, 0, 0.84, 0.008, 1.0, 0, AL, AL, false, o);
+          F([[1.82, 0.18, -0.5], [1.87, 0.2, -0.46], [1.87, 0.2, 0.46], [1.82, 0.18, 0.5]], AL, [0.4, -1, 0], o);
+          if (hi) { for (const z of [-0.26, 0, 0.26]) strap(1.28, 1.62, z - 0.035, z + 0.035, 0.1795, AL2);
+            for (const x of [1.02, 1.78]) for (const z of [-0.45, 0.45]) strap(x - 0.015, x + 0.015, z - 0.015, z + 0.015, 0.1795, ST); }
+          // the front cross member behind it, the lower arms (two legs a side) and the shafts out of the guard's sides to the hubs
+          K.box(0.93, 0.183, 0, 0.07, 0.03, 0.84, 0, ST, null, false, o);
+          for (const s of [-1, 1]) { K.bar([0.95, 0.197, s * 0.4], [1.15, 0.205, s * 0.7], 0.016, ST2, ob(nt)); K.bar([1.34, 0.2, s * 0.5], [1.15, 0.205, s * 0.7], 0.016, ST2, ob(nt));
+            K.bar([1.2, 0.2, s * 0.5], [1.17, 0.207, s * 0.71], 0.013, SL, ob(nb));
+            if (hi) { K.cyl([1.196, 0.201, s * 0.53], [1.187, 0.203, s * 0.59], 0.026, RB, ob(6, { r2: 0.015, capB: null }));   // (the shafts' boots, the tie rods, the brake hoses)
+              K.bar([0.99, 0.2, s * 0.3], [1.06, 0.208, s * 0.7], 0.008, ST2, ob(3)); K.bar([0.9, 0.205, s * 0.56], [1.1, 0.214, s * 0.69], 0.006, RB, ob(3)); } }
+          // the angle drive behind the gearbox, the propeller shaft down the middle, the rear differential and its shafts to the hubs
+          K.box(0.8, 0.178, -0.04, 0.2, 0.04, 0.16, 0, AL2, null, false, o);
+          run([[0.7, 0.186, -0.02], [-0.18, 0.186, 0], [-1.1, 0.19, 0]], 0.022, ST2, hi ? 6 : 4);
+          K.cyl([-1.1, 0.192, 0], [-1.22, 0.2, 0], 0.036, AL2, ob(hi ? 8 : 6, { capA: null, capB: null }));
+          K.cyl([-1.22, 0.2, 0], [-1.44, 0.2, 0], 0.06, AL, ob(hi ? 10 : 8));
+          for (const s of [-1, 1]) { K.bar([-1.33, 0.204, s * 0.05], [-1.33, 0.214, s * 0.7], 0.013, SL, ob(nb));
+            if (hi) K.cyl([-1.33, 0.205, s * 0.1], [-1.33, 0.206, s * 0.17], 0.026, RB, ob(6, { r2: 0.015, capA: null, capB: null })); }
+          if (hi) { K.box(-0.18, 0.19, 0, 0.05, FY - 0.19, 0.13, 0, ST, null, false, o);   // (the middle bearing's bracket, the joints)
+            for (const x of [0.66, -0.26, -1.06]) K.cyl([x, 0.187, 0], [x - 0.05, 0.187, 0], 0.028, ST, ob(6, { capA: null, capB: null })); }
+          // the exhaust: the down pipe out behind the cross member on the right, the front box, back along the floor, under the rear shaft,
+          // into the silencer across under the tail, the stub to the tip
+          K.bar([0.98, 0.215, 0.2], [0.84, 0.192, 0.17], 0.024, EX, ob(nb));
+          K.cyl([0.84, 0.19, 0.17], [0.6, 0.19, 0.17], 0.03, EX, ob(hi ? 8 : 6));
+          if (hi) strap(0.56, 0.88, 0.08, 0.26, FY - 0.0015, AL);   // (the heat shield on the floor over it)
+          if (exG === 6) run([[0.6, 0.192, 0.17], [-0.2, 0.205, 0.168]], 0.022, SL, nb);   // (on into the garage's straight pipe)
+          else if (exG < 9) { run([[0.6, 0.192, 0.17], [-0.3, 0.192, 0.2], [-1.0, 0.185, 0.24], [-1.24, 0.163, 0.26], [-1.45, 0.163, 0.26], [-1.645, 0.195, 0.24]], 0.022, SL, nb);
+            hang(0.1, 0.205, 0.19); hang(-0.9, 0.2, 0.235);
+            if (hi) for (const x of [0.58, -0.28]) K.cyl([x, 0.192, x > 0 ? 0.17 : 0.2], [x - 0.018, 0.192, x > 0 ? 0.17 : 0.2], 0.028, ST, ob(6, { capA: null, capB: null })); }   // (its clamps)
+          if (!exG) { K.cyl([-1.68, 0.2, 0.04], [-1.68, 0.2, 0.52], 0.037, SL, ob(hi ? 10 : 8));
+            K.bar([-1.7, 0.212, 0.42], [-1.765, 0.24, 0.42], 0.03, SL, ob(nb));
+            for (const z of [0.1, 0.47]) K.box(-1.62, 0.225, z, 0.02, 0.02, 0.03, 0, RB, null, true, o); }
+          // the tank's guard on the left ahead of the rear axle: an alloy tray in two steel straps
+          K.box(-0.7, 0.172, -0.34, 0.5, FY - 0.172, 0.46, 0, TK, null, false, o);
+          for (const x of [-0.82, -0.58]) strap(x - 0.018, x + 0.018, -0.6, -0.08, 0.1715, ST2);
+          if (hi) { for (const z of [-0.48, -0.34, -0.2]) strap(-0.92, -0.48, z - 0.012, z + 0.012, 0.1716, AL2);   // (its pressed ribs, the drain's plug)
+            K.cyl([-0.7, 0.172, -0.41], [-0.7, 0.166, -0.41], 0.016, ST, ob(6, { capA: null })); }
+          // the rear cross member, the lateral links and the trailing arms to the hubs
+          K.box(-1.5, 0.19, 0, 0.06, 0.028, 0.8, 0, ST, null, false, o);
+          for (const s of [-1, 1]) { K.bar([-1.5, 0.203, s * 0.36], [-1.42, 0.213, s * 0.7], 0.014, ST2, ob(nt)); K.bar([-0.93, 0.203, s * 0.62], [-1.3, 0.213, s * 0.69], 0.015, ST2, ob(nt));
+            if (hi) K.bar([-1.2, 0.208, s * 0.3], [-1.25, 0.214, s * 0.7], 0.01, ST2, ob(3)); }   // (the toe links)
+          // the brake lines along the sills to the rear wheels; Visoki: the fuel lines forward from the tank, the hand brake's cables, the floor's rails
+          for (const s of [-1, 1]) { run([[0.85, FY - 0.008, s * 0.64], [-0.95, FY - 0.008, s * 0.64], [-1.28, FY - 0.004, s * 0.69]], 0.005, CU, 3);
+            if (hi) { run([[-0.25, FY - 0.008, s * 0.04 - 0.07], [-0.9, FY - 0.008, s * 0.56], [-1.24, FY - 0.004, s * 0.67]], 0.005, RB, 3);
+              strap(-0.88, 0.84, s * 0.46 - 0.03, s * 0.46 + 0.03, FY - 0.001, ST); } }
+          if (hi) run([[-0.46, FY - 0.008, -0.3], [0.2, FY - 0.008, -0.32], [0.9, FY - 0.006, -0.3]], 0.005, CU, 3); }
         // ---- the engine bay and the rear's inner panels ----
         { const o = { inner: true, part: 'body' }, ST = [0.15, 0.15, 0.16], od = (d) => Object.assign({ dir: d }, o);
           K.rect(1.80, 0.36, 0, 1.3, 0.34, K.shade(P, 0.62), od('x'));
