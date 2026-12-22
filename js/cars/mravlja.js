@@ -50,7 +50,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       wheels: { style: 'kart', w: 0.13, wR: 0.2, rimK: 0.5, rim: [0.8, 0.68, 0.3], gap: 0.03, arch: false },
       regions: 'none',
       hi: true,                                                                         // (Visoki: the cockpit's, the engine's and the underbody's small details; the cockpit's in if (K.hi) at the end, the player's and the showroom's kart only)
-      budget: { outer: 1750, inner: 1150 }, budgetHi: { inner: 1600 },                  // (a kart has no cabin to hide: its cockpit is the outer shell's (1750); the engine and the underbody in detail, both in the inner block: within a cabin's 1400, Visoki 1750)
+      budget: { outer: 1750, inner: 1150 }, budgetHi: { inner: 1750 },                  // (a kart has no cabin to hide: its cockpit is the outer shell's (1750); the engine and the underbody in detail, both in the inner block: within a cabin's 1400, Visoki 1750)
       build(K) {
         const P = K.paint, S = K.strp, B = K.black, FR = [0.6, 0.62, 0.66], DK = [0.14, 0.14, 0.15], AL = [0.7, 0.71, 0.74], SEAT = [0.11, 0.11, 0.11], HOSE2 = [0.8, 0.8, 0.76];
         const Y = 0.056, R = 0.016;                                                       // the frame tubes' centre height and radius
