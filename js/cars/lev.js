@@ -391,7 +391,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           tb([1.64, 0.46, 0.02], [1.6, 0.25, 0.04], 0.03, RU); tb([1.6, 0.25, 0.04], [1.27, 0.235, 0.04], 0.03, RU);   // the downpipe (under the block, over the alloy guard)
           cy([1.15, 0.64, -0.14], [1.15, 0.64, 0.34], 0.045, AL2, 6, AL, AL); cy([1.15, 0.64, 0.34], [1.15, 0.64, 0.4], 0.035, AL, 6, null, IR);   // the plenum, the throttle body on its right end
           tb([1.15, 0.64, 0.4], [1.3, 0.62, 0.44], 0.028, AL2); tb([1.3, 0.62, 0.44], [1.6, 0.5, 0.44], 0.028, AL2); tb([1.6, 0.5, 0.44], [1.67, 0.48, 0.2], 0.028, AL2);   // the charge pipe (round the block's right end to the turbo)
-          tb([1.47, 0.7, -0.22], [1.64, 0.53, -0.06], 0.03, HO);                              // the turbo's intake pipe (from the filter's duct)
+          tb([1.12, 0.64, -0.41], [1.38, 0.7, -0.22], 0.03, HO, 3); tb([1.38, 0.7, -0.22], [1.64, 0.53, -0.06], 0.03, HO, 3);   // the turbo's intake pipe (from the filter; the garage's filters and their heat shield stand on it)
           K.box(1.815, 0.3, 0, 0.04, 0.34, 0.68, 0, [0.16, 0.17, 0.19], IR, false, o); bx(1.815, 0.64, 0, 0.05, 0.035, 0.7, HO, [0.17, 0.17, 0.19]);   // the radiator's core and its top tank
           cy([1.776, 0.47, -0.19], [1.756, 0.47, -0.19], 0.13, HO, 8, null, [0.2, 0.2, 0.22]);   // its fan (behind the support panel)
           tb([1.8, 0.66, 0.3], [1.66, 0.69, 0.33], 0.02, HO); tb([1.66, 0.69, 0.33], [1.54, 0.67, 0.34], 0.02, HO);   // the top hose (to the thermostat housing on the head's right end)
