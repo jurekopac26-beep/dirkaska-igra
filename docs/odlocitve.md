@@ -488,3 +488,24 @@ Zgodovina; novejša odločitev je pred starejšo (npr. O-1-28, O-2-2 za število
 8. Najprej gredo zeleni PR, ki imajo `main` že spojen.
 9. Zastareli osnutki nad 24 h in podvojeni PR se zaprejo, veja ostane.
 10. partyslo ima za svoje PR drugo Združevanje (izjema od O-13-3).
+
+## Odločitve 22. 12. 2026, drugi sklop (po odločitvi uporabnika; nadomeščajo starejše)
+
+- **O-22-1 Meja odprtih PR je 300.** Nad 300 odprtimi novih ne odpiramo. Nadomešča mejo 100; največ 15 na račun in zapiranje zastarelih ostaneta.
+- **O-22-2 Proge posodablja partyslo.** partyslo posodablja vse nezamrznjene proge; ena proga = ena seja = en PR. biketraveler in jure.kopac26 ne začenjata novih nalog na progah, dokončata samo začete.
+- **O-22-3 Deset pravil za do 30 sej** (meja porabe iz O-6-1 in O-6-3 ostane):
+  1. En skupni seznam nalog na #382, vedno vsaj 40 potrjenih.
+  2. Kar je na seznamu, je potrjeno in se začne brez vprašanja.
+  3. Število sej se preverja vsakih 10 minut na vseh računih.
+  4. Sveža koordinacijska seja na partyslo in biketraveler.
+  5. Ena naloga = ena seja, največ eno uro.
+  6. Seja sama vzame naslednjo nalogo in jo prej označi na #382.
+  7. Dovoljenja so v začetnem navodilu seje.
+  8. Končane seje se takoj arhivirajo.
+  9. Neodvisen pregled vsakega PR je stalno delo.
+  10. jure.kopac26 dopolni seznam, ko ima račun manj kot 10 prostih nalog.
+
+  Nadomešča »največ 4 teme na račun« (O-2-17; že prej nadomeščeno z O-6-1).
+- **O-22-4 Osem novih avtov gre na `main`** kot izjema od O-13-1: MROŽ E, SOVA 55 (#1501), LOS 4x4, MAMUT, NOSOROG MT, SLON MT (#1762), HUDOURNIK 26, SRŠEN 3 (#1302), skupaj v svežnju #2068. Cene so 20 odstotkov nižje. Drugih novih avtov ne začenjamo.
+- **O-22-5 Izbris prog (#1756): 35 prog in Giza.** Od prej predvidenih za izbris ostanejo dades, hafit, kudowa, sogeri, monaco, rio, suzuka, ouninpohja in london; Koli ostane. Za Gizo nadomešča O-28-5 in O-28-24.
+- **O-22-6 MRAVLJA in Trebević.** MRAVLJA: meja 1750 trikotnikov. Trebević: 78 živali ob progi.
