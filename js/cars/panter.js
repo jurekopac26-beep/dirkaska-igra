@@ -409,9 +409,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             K.cyl([-1.02, 0.262, -0.14], [-1.02, 0.262, 0.14], 0.085, ALU2, { n: 5 });   // the differential
             K.bar([-0.72, 0.19, -0.5], [-0.72, 0.19, 0.5], 0.022, STL, { n: 3 });   // the torsion tube
           }, { sub: 'dno', noCrush: true });
-          if (!(K.fitted && K.fitted.auspuh)) K.part('bumperR', () => {   // (the engine's one silencer; the garage's exhaust brings its own drum)
-            K.cyl([-1.81, 0.2, -0.46], [-1.81, 0.2, 0.4], 0.05, EXH, hi ? { n: 6 } : { n: 5, capA: null, capB: null });   // the silencer across the tail, the stock pipe out of its left end
-            if (hi) for (const z of [-0.3, 0.24]) fc([[-1.866, 0.147, z - 0.011], [-1.754, 0.147, z - 0.011], [-1.754, 0.147, z + 0.011], [-1.866, 0.147, z + 0.011]], STL, [0, -1, 0]);   // its straps
+          if (hi && !(K.fitted && K.fitted.auspuh)) K.part('bumperR', () => {   // (the engine's one silencer, Visoki only: Normalni's inner block is the same under every garage part, tests/deli.test.js; the garage's exhaust brings its own drum)
+            K.cyl([-1.81, 0.2, -0.46], [-1.81, 0.2, 0.4], 0.05, EXH, { n: 6 });   // the silencer across the tail, the stock pipe out of its left end
+            for (const z of [-0.3, 0.24]) fc([[-1.866, 0.147, z - 0.011], [-1.754, 0.147, z - 0.011], [-1.754, 0.147, z + 0.011], [-1.866, 0.147, z + 0.011]], STL, [0, -1, 0]);   // its straps
           }, { sub: 'dno' }); });
         K.engine(-1.63, 0.26, 0, { l: 0.6, w: 0.46, h: 0.44, col: [0.42, 0.43, 0.45], cover: [0.14, 0.14, 0.15] });   // (the crankcase, its fan on top)
         K.cyl([1.55, 0.24, 0], [1.55, 0.4, 0], 0.27, [0.06, 0.06, 0.065], { n: 8, inner: true, part: 'body', capA: null, capB: [0.55, 0.56, 0.6] });
