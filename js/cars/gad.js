@@ -38,8 +38,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     },
     // where the garage's parts go (js/deli.js, look units): the wing on the boot lid's rear edge, in the boot lid (it opens and goes with
     // it); the head lamps in the place of the round lamps in the humps' ends (every option in their outline, ROUND), in the lamps' parts
-    // (the dark socket with them); the rims. 34 of the 38 (docs/deli.md, Klasika): no sunroof, roof scoop or louvres (an open car without
-    // a rear window), no exhaust (its pipes along the sills are its own, none at the tail)
+    // (the dark socket with them); the rims. 35 of the 38 (docs/deli.md, Klasika): no sunroof, roof scoop or louvres (an open car without
+    // a rear window)
     mounts: {
       krilo: { x: -1.83, w: 0.6, part: 'trunk' },
       zarometi: { x: 1.883, y0: 0.645, lean: 0, zc: 0.54, yc: 0.645, s: 0.35, hosts: ['headL', 'headR'], socket: 'host', shape: ROUND, bulge: 0, ringW: 0.008 },
@@ -61,6 +61,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // behind the wheels (no sills' guards: the pipes)
       zadnje_luci: { x: -1.964, zc: 0.415, yc: 0.56, w: 0.14, h: 0.3, s: 0.75, shape: [[-0.107, 0.045], [-0.107, -0.045], [0.107, -0.045], [0.107, 0.045]], hosts: ['tailL', 'tailR'],
         bar: { x: -1.982, y: 0.58, w: 0.29, h: 0.03, part: 'body' } },
+      // the garage's exhaust under the tail in place of the side pipes (the road car's system: under the floor to the tail, its tips under
+      // the tail in from the bumperettes (between a diffuser's fins, in from a kit's corner lips); the side pipes come off with it, look.build), the silencer and the pipes' front ends up against the floor
+      auspuh: { x: -2.0, y: 0.21, z: 0.2, r: 0.04, len: 0.2, part: 'bumperR', drum: 0.2, pipe: 0.2 },
       prtljaznik: { x: [-1.88, -1.13], w: 0.55, part: 'trunk' },
       vlecne_kljuke: { f: [1.98, 0.42, 0.44], r: [-1.98, 0.3, 0.2], behindLamps: true },
       lovilci_blata: { x: [0.8, -1.49], z: [0.62, 0.83], y: [0.33, 0.09], part: 'body' },
@@ -165,11 +168,16 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         K.part('bumperR', () => { for (const sd of [-1, 1]) K.cyl([-1.975, 0.4, sd * 0.28], [-1.975, 0.4, sd * 0.56], 0.022, CH, { n: 5 }); },
           { hinge: [[-1.9, 0.3, -0.4], [-1.9, 0.3, 0.4]] });
         // ---- the side pipes along the sills: out of the fender behind the front wheel, the heat shield over the middle ----
-        for (const sd of [-1, 1]) K.part(sd < 0 ? 'pipeL' : 'pipeR', () => {
+        //      (the garage's exhaust under the tail in their place: K.deli, mounts.auspuh; both sides' pipes off with it)
+        const pipe = (sd) => K.part(sd < 0 ? 'pipeL' : 'pipeR', () => {
           const hex = [0, 1, 2, 3, 4, 5].map(i => [Math.cos(i * Math.PI / 3), Math.sin(i * Math.PI / 3)]), rad = [0.035, 0.045, 0.055, 0.06, 0.046];
           K.sweep(hex, [[0.72, 0.38, sd * 0.7], [0.6, 0.265, sd * 0.795], [0.42, 0.24, sd * 0.805], [-0.42, 0.24, sd * 0.805], [-0.56, 0.24, sd * 0.805]],
             (k) => k === 2 ? [0.5, 0.51, 0.53] : CH, { scale: (i) => rad[i], capB: [0.03, 0.03, 0.035] });
         });
+        // (with it the pipes' parts are the road system's own pipes: from the headers down behind the front wheels and back under the floor)
+        K.deli('auspuh', () => pipe(-1), (n) => { if (!n) { pipe(1); return; }
+          for (const sd of [-1, 1]) K.part(sd < 0 ? 'pipeL' : 'pipeR', () => { K.cyl([0.7, 0.3, sd * 0.56], [0.52, 0.152, sd * 0.5], 0.024, [0.5, 0.51, 0.53], { n: 5 });
+            K.cyl([0.52, 0.152, sd * 0.5], [-0.7, 0.152, sd * 0.46], 0.024, [0.5, 0.51, 0.53], { n: 5 }); }); });
         // ---- the windscreen: one pane facing forward (the driver sees out through it), its chrome frame; the mirrors on its posts; wipers ----
         K.face([[0.258, 0.835, 0.64], [0.258, 0.835, -0.64], [0.028, 1.205, -0.6], [0.028, 1.205, 0.6]], G, { part: 'body' });
         K.part('body', () => {
