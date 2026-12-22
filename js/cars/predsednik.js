@@ -95,9 +95,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       nalepke: { side: [[0.25, 1.15], [1.3, 1.78], [-1.5, -0.6]], y: [0.64, 0.9], hood: { x: [2.0, 2.75], z: [0.4, 0.72] }, roof: { x: [-1.6, 0.7] } },
       soncni_pas: { x: [0.81, 0.92], lift: 0.004 }, zamasek: { x: -2.35, y: 0.8, z: 0.97, r: 0.04 },
       celjusti: { r: [0.09, 0.16], a: [70, 125] },
-      // (sklop 3 · skriti deli, js/deli/skriti.js) the V8's bay (no floor): the filter on the block's left (its duct into it, its
-      // shield against the block), the battery against the firewall, the turbo against the block's front, the control box on its top
-      // behind the air cleaner; the struts up to the wheel wells' liners, the bars over the floor
+      // (sklop 3 · skriti deli, js/deli/skriti.js) the V8's bay (no floor): the filter on its shelf on the block's left (its duct to the
+      // left bank), the battery against the firewall, the turbo against the block's front (its pipe back to the lug on the left head),
+      // the control box on the valley behind the intake; the struts up to the wheel wells' liners, the bars over the floor
       filter_zraka: { x: 1.9, y: 0.45, z: -0.45 }, akumulator: { x: 1.252, y: 0.3, z: -0.55, back: true }, turbo: { x: 2.61, y: 0.45, z: -0.2 }, cip: { x: 1.8, y: 0.71, z: 0 },
       vzmeti: { in: 0.15, top: 0.785 }, amortizerji: { in: 0.15, top: 0.76 }, stabilizatorji: { in: 0.15, floor: [0.28, 0.27] }, dim_gum: {},
     },
@@ -108,6 +108,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     // standard ones, the rear doors (door2L / door2R) between the stretch and the quarters (the stretch stays with the body). Chrome swept
     // bumpers with overriders, an egg-crate grille between four round lamps, the flags on the front wings (flagL / flagR), white walls
     look: {
+      hi: true,   // (Nastavitve · Detajli avtov: Visoki: the engine bay's small details at the end of build)
+      budget: { inner: 1400 }, budgetHi: { inner: 1750 },   // (the V8's bay on top of the two compartments' trim: the inner block over a big car's 1200; drawn only once a part opens or is off)
       body: { len: 6.2, wid: 1.95, roofY: 1.44,
         //       x      w      yb    ybelt  wt    yt     cr     kind  tuck
         secs: [[-3.05, 0.9, 0.34, 0.84, 0.86, 0.915, 0.01, 'b', 0.08],     // the tail's face (the lamps' panel over the bumper)
@@ -123,7 +125,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           [3.04, 0.9, 0.32, 0.82, 0.86, 0.87, 0.005, 'b', 0.08]],          // the nose's face (the grille, the lamps)
         eye: { x: 0.4, y: 1.2, style: 'closed' },
         decalX: -1.18, decalY: 1.44, decalRz: 0, decalS: 0.85,                     // (the start number on the landau roof, over the rear seat)
-        door: [1.24, 0.18], bumpY: [0.5, 0.5], bumpF: 0.04, bumpR: 0.07 },        // (the bumper regions' ends on the sections at 3.0 and -2.98)
+        door: [1.24, 0.18], bumpY: [0.5, 0.5], bumpF: 0.04, bumpR: 0.07, engine: [2.12, 0.84] },        // (the bumper regions' ends on the sections at 3.0 and -2.98)
       wheels: { style: 'retro', w: 0.235, gap: 0.06, rim: [0.34, 0.35, 0.38], cap: [0.86, 0.87, 0.9] },   // (a dark ring between the chrome cap and the white wall)
       // the standard regions; the rear doors (side and window) before the quarters, the quarters from the tail's bumper to the rear doors and
       // only up to the belt (the C-pillar over them stays with the roof; the boot's shoulders go with its lid)
@@ -228,7 +230,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         K.part('body', () => { for (const id of ['streha', 'stresna_zajemalka', 'antena', 'zaluzije']) K.deli(id, () => {}); });
         for (const id of ['aero', 'relijske_luci', 'vlecne_kljuke', 'lovilci_blata', 'crte', 'nalepke', 'soncni_pas', 'zamasek', 'celjusti']) K.deli(id, () => {});
         // ---- inside (seen once a part is off): the chauffeur's bench, the dashboard and the wheel, the partition (wood); the jump seats
-        //      facing back, the rear bench (tan leather); the V8 under the bonnet, its radiator; the spare and a case in the boot ----
+        //      facing back, the rear bench (tan leather); the spare and a case in the boot ----
         K.seat(0.55, 0.56, 0, { w: 1.5, l: 0.5, back: 0.55, col: [0.3, 0.29, 0.28] });
         K.seat(-1.38, 0.55, 0, { w: 1.55, l: 0.58, back: 0.62, tilt: 0.3, col: TAN });
         K.inner(() => {
@@ -236,18 +238,113 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.cyl([0.86, 0.86, -0.42], [0.84, 0.9, -0.42], 0.19, [0.1, 0.1, 0.11], { n: 10, part: 'body' });
           K.box(0.08, 0.34, 0, 0.06, 0.62, 1.85, 0, WOOD, null, false, { part: 'body' });
           for (const sd of [-1, 1]) { K.box(-0.2, 0.4, sd * 0.42, 0.42, 0.13, 0.5, 0, TAN, null, false, { part: 'body' }); K.box(0.0, 0.53, sd * 0.42, 0.08, 0.42, 0.5, 0, TAN, null, false, { part: 'body' }); }
-          K.cyl([2.12, 0.86, 0], [2.12, 0.92, 0], 0.2, CH, { n: 10, part: 'body' });
-          K.box(2.84, 0.32, 0, 0.08, 0.48, 1.5, 0, [0.12, 0.12, 0.13], null, false, { part: 'body' });
           K.box(-2.55, 0.33, -0.55, 0.5, 0.3, 0.32, 0, [0.3, 0.2, 0.12], null, false, { part: 'body' });
           K.rect(-0.8, 0.262, 0, 1.8, 1.66, [0.3, 0.07, 0.08], { dir: 'y', part: 'body' });   // (the rear compartment's carpet)
           K.rect(-2.19, 0.58, 0, 1.7, 0.66, [0.1, 0.1, 0.105], { dir: '-x', part: 'body' });  // (the boot's front wall, behind the rear bench)
           K.rect(-2.0, 0.905, 0, 0.36, 1.6, [0.2, 0.12, 0.09], { dir: 'y', part: 'body' });   // (the parcel shelf under the rear glass)
           K.rect(1.25, 0.6, 0, 1.75, 0.66, [0.1, 0.1, 0.105], { part: 'body' });             // (the firewall: the engine bay's back)
-          for (const sd of [-1, 1]) K.plate([[1.75, 0.74, sd * 0.2], [2.5, 0.74, sd * 0.2], [2.5, 0.84, sd * 0.33], [1.75, 0.84, sd * 0.33]], 0.03, [0.62, 0.62, 0.64], { part: 'body' });   // (the V8's rocker covers)
         });
-        K.engine(2.12, 0.38, 0, { l: 0.85, w: 0.68, h: 0.46, col: [0.3, 0.31, 0.33], cover: [0.12, 0.12, 0.13] });
         K.tyre(-2.68, 0.45, 0.28, { axis: 'y', r: 0.3, inner: true, part: 'body' });
-        for (const id of ['filter_zraka', 'akumulator', 'turbo', 'cip', 'vzmeti', 'amortizerji', 'stabilizatorji', 'dim_gum']) K.deli(id, () => {});   // (the garage's hidden parts: mounts)
+        // ---- under the bonnet (inner; seen once the bonnet opens or is off): the big V8 set lengthwise behind the front axle: the sump
+        //      and the crankcase, the two banks at 45 degrees with their rocker covers, the valley with the intake (its runners out to
+        //      the heads), the carburettor under the round air cleaner, the distributor at the front with its looms along the covers,
+        //      the log manifolds low on both sides and their down-pipes, the bellhousing into the tunnel; the front drive (the crank and
+        //      pump pulleys, the alternator, the belt, the fan); the down-flow radiator (its tanks, its hoses); the battery on the left
+        //      against the firewall (the garage's `akumulator` in its place), the brake servo and its reservoir before the driver, the
+        //      heater box, the coil, the washer and expansion bottles. The garage's hidden parts keep their places: the filter on the
+        //      shelf on the block's left, the turbo against the block's front on the left (its pipe to the lug on the left head), the
+        //      control box on the valley behind the intake ----
+        {
+          const IN = { inner: true, part: 'body' }, t = (x) => Object.assign({}, IN, x);
+          const IRON = [0.3, 0.31, 0.33], ALU = [0.62, 0.62, 0.64], DARK = [0.12, 0.12, 0.13], RUB = [0.09, 0.09, 0.1], CREAM = [0.8, 0.76, 0.6], RUST = [0.42, 0.27, 0.2], LEAD = [0.5, 0.16, 0.12];
+          K.box(2.02, 0.29, 0, 0.5, 0.09, 0.26, 0, [0.2, 0.2, 0.22], null, false, IN);                        // (the sump)
+          K.box(2.12, 0.38, 0, 0.85, 0.2, 0.4, 0, IRON, null, true, IN);                                      // (the crankcase)
+          K.box(2.12, 0.58, 0, 0.85, 0.131, 0.3, 0, IRON, null, true, IN);                                    // (the valley between the banks)
+          for (const sd of [-1, 1]) {
+            K.plate([[1.695, 0.545, sd * 0.09], [2.545, 0.545, sd * 0.09], [2.545, 0.729, sd * 0.274], [1.695, 0.729, sd * 0.274]], 0.17, IRON, IN);              // (a bank: the block's side and its head)
+            K.plate([[1.79, 0.7962, sd * 0.2422], [2.43, 0.7962, sd * 0.2422], [2.43, 0.6972, sd * 0.3412], [1.79, 0.6972, sd * 0.3412]], 0.05, ALU, IN);          // (its rocker cover)
+            K.plate([[2.03, 0.755, sd * 0.09], [2.41, 0.755, sd * 0.09], [2.41, 0.74, sd * 0.175], [2.03, 0.74, sd * 0.175]], 0.04, ALU, IN);                      // (the intake's runners out to the head)
+            K.cyl([1.8, 0.415, sd * 0.235], [2.43, 0.415, sd * 0.235], 0.032, RUST, t({ n: 5, capA: null }));                                                       // (the log manifold, low beside the block)
+            K.bar([1.8, 0.415, sd * 0.235], [1.45, 0.31, sd * 0.23], 0.03, RUST, t({ n: 4 }));                                                                      // (its down-pipe)
+            K.bar([2.49, 0.83, sd * 0.02], [2.45, 0.83, sd * 0.25], 0.008, LEAD, t({ n: 3 })); K.bar([2.45, 0.83, sd * 0.25], [1.8, 0.825, sd * 0.262], 0.008, LEAD, t({ n: 3 }));   // (the plug leads' loom along the cover)
+          }
+          K.box(2.22, 0.711, 0, 0.4, 0.06, 0.2, 0, ALU, null, true, IN);                                      // (the intake's plenum on the valley)
+          K.box(2.12, 0.771, 0, 0.17, 0.085, 0.15, 0, [0.5, 0.5, 0.52], null, true, IN);                      // (the carburettor)
+          K.cyl([2.12, 0.855, 0], [2.12, 0.905, 0], 0.19, CREAM, t({ n: 10, capA: DARK, capB: null }));       // (the air cleaner: its element
+          K.cyl([2.12, 0.905, 0], [2.12, 0.92, 0], 0.2, CH, t({ n: 10, capA: null }));                        //  under the chrome lid)
+          K.cyl([2.49, 0.711, 0], [2.49, 0.8, 0], 0.035, DARK, t({ n: 6, capA: null, capB: LEAD }));          // (the distributor)
+          K.cyl([1.695, 0.47, 0], [1.3, 0.44, 0], 0.18, IRON, t({ n: 8, r2: 0.11, capA: null, capB: null })); // (the bellhousing, the gearbox into the tunnel)
+          // the front drive: the crank pulley low, the water pump above it (the fan on its shaft, before the radiator), the alternator on the right, one belt around the three
+          K.cyl([2.545, 0.41, 0], [2.59, 0.41, 0], 0.05, DARK, t({ n: 8, capA: null, capB: ALU }));
+          K.cyl([2.545, 0.645, 0], [2.565, 0.645, 0], 0.04, ALU, t({ n: 5, capA: null, capB: null }));
+          K.cyl([2.565, 0.645, 0], [2.59, 0.645, 0], 0.045, DARK, t({ n: 8, capA: null, capB: ALU }));
+          K.bar([2.59, 0.645, 0], [2.72, 0.645, 0], 0.012, ALU, t({ n: 3 }));
+          K.cyl([2.715, 0.645, 0], [2.745, 0.645, 0], 0.04, DARK, t({ n: 5 }));
+          for (let i = 0; i < 4; i++) {
+            const a = i * Math.PI / 2 + 0.5, c = Math.cos(a), s = Math.sin(a), p = (r, w, dx) => [2.73 + dx, 0.645 + c * r - s * w, s * r + c * w];
+            const q = [p(0.035, -0.025, -0.008), p(0.035, 0.025, 0.008), p(0.19, 0.045, 0.011), p(0.19, -0.045, -0.011)];
+            K.face(q, [0.55, 0.56, 0.58], IN); K.face(q.slice().reverse(), [0.55, 0.56, 0.58], IN);   // (a blade, both its sides)
+          }
+          K.cyl([2.43, 0.6, 0.37], [2.555, 0.6, 0.37], 0.05, ALU, t({ n: 6 }));                               // (the alternator)
+          K.bar([2.578, 0.41, 0.05], [2.578, 0.565, 0.405], 0.007, RUB, t({ n: 3 })); K.bar([2.578, 0.645, 0.385], [2.578, 0.69, 0.01], 0.007, RUB, t({ n: 3 })); K.bar([2.578, 0.61, -0.018], [2.578, 0.455, -0.018], 0.007, RUB, t({ n: 3 }));
+          // the down-flow radiator behind the grille: the core between its two tanks, the filler cap; the top hose from the intake's front, the bottom one from the pump
+          K.box(2.84, 0.36, 0, 0.06, 0.4, 1.24, 0, [0.2, 0.2, 0.21], null, false, IN);
+          K.box(2.84, 0.76, 0, 0.09, 0.06, 1.24, 0, [0.15, 0.15, 0.16], null, true, IN); K.box(2.84, 0.31, 0, 0.09, 0.05, 1.24, 0, [0.15, 0.15, 0.16], null, false, IN);
+          for (let i = 0; i < 4; i++) K.rect(2.808, 0.44 + i * 0.08, 0, 1.2, 0.03, [0.1, 0.1, 0.11], t({ dir: '-x' }));
+          K.box(2.84, 0.82, 0.25, 0.04, 0.015, 0.04, 0, ALU, null, true, IN);
+          K.bar([2.42, 0.75, 0.06], [2.62, 0.8, 0.24], 0.022, RUB, t({ n: 5 })); K.bar([2.62, 0.8, 0.24], [2.8, 0.79, 0.3], 0.022, RUB, t({ n: 5 }));
+          K.bar([2.56, 0.62, 0.04], [2.66, 0.4, 0.3], 0.022, RUB, t({ n: 5 })); K.bar([2.66, 0.4, 0.3], [2.8, 0.335, 0.35], 0.022, RUB, t({ n: 5 }));
+          // the battery on the left against the firewall (the garage's `akumulator` in its place), its two cables: to the starter, to the body
+          K.deli('akumulator', () => {
+            K.box(1.352, 0.3, -0.55, 0.2, 0.17, 0.14, 0, [0.14, 0.14, 0.16], [0.22, 0.22, 0.24], true, IN);
+            K.bar([1.4, 0.47, -0.55], [1.7, 0.45, -0.2], 0.009, LEAD, t({ n: 3 })); K.bar([1.31, 0.47, -0.55], [1.26, 0.55, -0.62], 0.009, DARK, t({ n: 3 }));
+            if (K.hi) {   // (Visoki: its two posts, the cells' caps)
+              for (const dx of [-0.06, 0.06]) K.box(1.352 + dx, 0.47, -0.55, 0.025, 0.02, 0.025, 0, [0.55, 0.55, 0.57], null, true, IN);
+              for (let i = 0; i < 3; i++) K.rect(1.352, 0.4715, -0.595 + i * 0.045, 0.1, 0.02, [0.8, 0.62, 0.15], t({ dir: 'y' }));
+            }
+          });
+          K.cyl([1.25, 0.72, -0.42], [1.37, 0.72, -0.42], 0.12, [0.16, 0.16, 0.17], t({ n: 8, capA: null }));  // (the brake servo before the driver,
+          K.box(1.44, 0.7, -0.42, 0.14, 0.05, 0.06, 0, ALU, null, true, IN);                                  //  the master cylinder,
+          K.box(1.44, 0.75, -0.42, 0.1, 0.06, 0.07, 0, [0.86, 0.84, 0.74], null, true, IN);                   //  its fluid's reservoir)
+          K.box(1.31, 0.62, 0.42, 0.12, 0.2, 0.4, 0, [0.17, 0.17, 0.18], null, true, IN);                     // (the heater box on the firewall's right)
+          K.cyl([1.3, 0.84, 0.05], [1.3, 0.84, 0.17], 0.03, DARK, t({ n: 5 }));                               // (the coil)
+          K.box(1.9, 0.275, -0.43, 0.18, 0.155, 0.12, 0, DARK, null, true, IN); K.box(1.9, 0.43, -0.43, 0.26, 0.02, 0.22, 0, DARK, [0.2, 0.2, 0.22], false, IN);   // (the shelf on its foot beside the left bank: the garage's air filter box stands on it)
+          K.box(2.46, 0.645, -0.37, 0.06, 0.05, 0.08, 0, IRON, null, true, IN);                           // (the lug on the left head's front corner: the garage's charge pipe ends on it)
+          K.box(1.55, 0.5, 0.7, 0.16, 0.2, 0.14, 0, [0.85, 0.87, 0.88], null, true, IN);                      // (the washer bottle on the right inner wing)
+          K.box(2.68, 0.52, 0.58, 0.1, 0.2, 0.12, 0, [0.84, 0.84, 0.78], null, true, IN);                     // (the coolant's expansion bottle beside the radiator)
+          for (const id of ['filter_zraka', 'turbo', 'cip', 'vzmeti', 'amortizerji', 'stabilizatorji', 'dim_gum']) K.deli(id, () => {});   // (the garage's other hidden parts: mounts)
+          if (K.hi) {
+            // Visoki: the covers' ribs, filler and breather, the eight leads over the covers, the ports' stubs down to the manifolds, the alternator's pulley,
+            // more of the core, the hoses' clamps, the air cleaner's nut and snorkel, the dipstick, the fuel line, the heater's hoses,
+            // the coil's lead, the bottles' caps, the two horns, the fuse box and the loom along the left wing, the throttle's rod
+            for (const sd of [-1, 1]) {
+              const cv = (x, u, h) => [x, 0.7962 - u * 0.099 + h * 0.7071, sd * (0.2422 + u * 0.099 + h * 0.7071)];   // (a point on the cover: u across it, h above it)
+              for (const x of [1.9, 2.12, 2.34]) { const q = [cv(x - 0.012, 0.08, 0.027), cv(x + 0.012, 0.08, 0.027), cv(x + 0.012, 0.92, 0.027), cv(x - 0.012, 0.92, 0.027)]; K.face(sd > 0 ? q : q.slice().reverse(), [0.45, 0.45, 0.47], IN); }
+              for (let i = 0; i < 4; i++) {
+                const x = 1.82 + i * 0.2;
+                K.bar([x + 0.03, 0.826, sd * 0.262], cv(x, 0.95, 0.03), 0.006, LEAD, t({ n: 3 }));                                       // (a lead over the cover to its plug)
+                const xs = [1.81, 1.95, 2.29, 2.4][i]; K.bar([xs, 0.56, sd * 0.225], [xs, 0.43, sd * 0.238], 0.02, RUST, t({ n: 3 }));   // (a port's stub down to the manifold)
+              }
+            }
+            K.cyl([2.3, 0.8, 0.26], [2.3, 0.84, 0.3], 0.022, DARK, t({ n: 6, capA: null }));                  // (the oil filler's cap on the right cover)
+            K.box(2.01, 0.79, -0.27, 0.05, 0.04, 0.04, 0, DARK, null, true, IN);                            // (the breather on the left one)
+            K.cyl([2.555, 0.6, 0.37], [2.59, 0.6, 0.37], 0.032, DARK, t({ n: 6, capA: null, capB: ALU }));    // (the alternator's pulley)
+            for (let i = 0; i < 2; i++) K.rect(2.808, 0.4 + i * 0.32, 0, 1.2, 0.012, [0.1, 0.1, 0.11], t({ dir: '-x' }));
+            K.cyl([2.77, 0.792, 0.29], [2.785, 0.791, 0.295], 0.026, ALU, t({ n: 4, capA: null, capB: null })); K.cyl([2.77, 0.349, 0.339], [2.785, 0.342, 0.345], 0.026, ALU, t({ n: 4, capA: null, capB: null }));   // (the hoses' clamps)
+            K.cyl([2.12, 0.92, 0], [2.12, 0.94, 0], 0.014, CH, t({ n: 4, capA: null }));                      // (the air cleaner's wing nut,
+            K.box(2.37, 0.86, 0.06, 0.14, 0.04, 0.09, 0, DARK, null, true, IN);                               //  its snorkel)
+            K.bar([2.3, 0.5, 0.3], [2.36, 0.66, 0.37], 0.005, [0.8, 0.62, 0.15], t({ n: 3 }));                // (the dipstick)
+            K.bar([1.26, 0.58, 0.16], [1.75, 0.735, 0.13], 0.007, ALU, t({ n: 3 })); K.bar([1.75, 0.735, 0.13], [2.04, 0.8, 0.07], 0.007, ALU, t({ n: 3 }));   // (the fuel line from the firewall along the valley to the carburettor)
+            for (const dz of [0, 0.045]) { K.bar([1.37, 0.72, 0.3 + dz], [1.72, 0.8, 0.15 + dz], 0.012, RUB, t({ n: 3 })); K.bar([1.72, 0.8, 0.15 + dz], [2.33, 0.775, 0.1 + dz], 0.012, RUB, t({ n: 3 })); }   // (the heater's two hoses)
+            K.bar([1.33, 0.84, 0.11], [2.44, 0.85, 0.22], 0.007, LEAD, t({ n: 3 })); K.bar([2.44, 0.85, 0.22], [2.49, 0.81, 0.01], 0.007, LEAD, t({ n: 3 }));   // (the coil's lead to the distributor)
+            K.cyl([1.55, 0.7, 0.7], [1.55, 0.715, 0.7], 0.03, [0.2, 0.3, 0.6], t({ n: 4, capA: null })); K.cyl([2.68, 0.72, 0.58], [2.68, 0.735, 0.58], 0.028, DARK, t({ n: 4, capA: null }));   // (the bottles' caps)
+            K.cyl([2.72, 0.66, -0.56], [2.75, 0.66, -0.56], 0.05, DARK, t({ n: 4, r2: 0.065, capB: null })); K.cyl([2.72, 0.54, -0.6], [2.75, 0.54, -0.6], 0.05, DARK, t({ n: 4, r2: 0.065, capB: null }));   // (the two horns behind the grille)
+            K.box(1.58, 0.62, -0.79, 0.16, 0.08, 0.14, 0, DARK, null, true, IN);                              // (the fuse box on the left inner wing,
+            K.bar([1.66, 0.67, -0.8], [2.7, 0.66, -0.8], 0.012, RUB, t({ n: 3 }));                            //  the loom forward along the wing)
+            K.bar([1.26, 0.8, -0.2], [2.08, 0.82, -0.085], 0.005, ALU, t({ n: 3 }));                          // (the throttle's rod from the firewall)
+            for (const sd of [-1, 1]) for (const x of [2.125, 2.22, 2.315]) K.rect(x, 0.7685, sd * 0.1325, 0.012, 0.075, DARK, t({ dir: 'y' }));   // (the gaps between the runners)
+          }
+        }
       },
     },
   });
