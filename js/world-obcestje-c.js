@@ -50,7 +50,10 @@
     const lc = NASELJE[id] === 'vse' ? (low ? () => 0 : () => 1) : NASELJE[id] === 'lc' && L ? lcNaselje(L) : () => 0;
     const Pt = (i, o, y) => [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o];
     const brez = (i) => { const d = ((i * T.ds - T.startS) % T.len + T.len) % T.len; return d < 15 || d > T.len - 15; };   // (the start line)
-    const G = OB.gradi(T, { id, Pt, lc, onRoad: sOf, brez }), gr = new World.api.RB();
+    // (Luanda's side roads' mouths, World.cesta.stranske's openings: its builder's barKind -1, 1 everywhere else; on the group's other tracks -1
+    // is only »no barrier here«, not a mouth)
+    const rez = id === 'luanda' && T.def.stranske && w.barKind ? [-1, 1].map(sd => Uint8Array.from({ length: T.N }, (_, i) => (w.barKind(i, sd) === -1 ? 1 : 0))) : null;
+    const G = OB.gradi(T, { id, Pt, lc, onRoad: sOf, brez, rez }), gr = new World.api.RB();
     G.dodaj(gr, 0, T.def.open ? T.N - 1 : T.N);   // (an open road: no kerb from its end back to its start)
     if (gr.empty) return w;
     const m = new THREE.Mesh(gr.geometry(), new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }));

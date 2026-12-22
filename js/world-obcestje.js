@@ -37,7 +37,8 @@
   }
   const KERB = [0.7, 0.69, 0.66], KERBT = [0.82, 0.81, 0.78], BEL = [0.93, 0.93, 0.9], CRN = [0.09, 0.09, 0.1], RDE = [0.8, 0.1, 0.08], MOD = [0.1, 0.3, 0.68], SIV = [0.6, 0.62, 0.63];
   /* ---- gradi(T, o): o = { id, Pt(i, off, h), lc(x, z): the settlement's share of the land cover there, onRoad: [s, kind, x], brez(i):
-     nothing at sample i (a bridge, the start) }; returns { dodaj(gr, i0, i1), nas, R, mesta } ---- */
+     nothing at sample i (a bridge, the start), rez: World.cesta.stranske's openings [left, right] (the side roads' mouths: no kerb, no post and
+     no sign in them) }; returns { dodaj(gr, i0, i1), nas, R, mesta } ---- */
   function gradi(T, o) {
     const N = T.N, ds = T.ds, det = API.det, Pt = o.Pt, P = Object.assign({}, PRIVZETO, PROGE[o.id] || {}), SL = SLOG[P.slog] || SLOG.it;
     for (const k in ST) ST[k] = 0;
@@ -50,7 +51,8 @@
       R[i] = Math.abs(dt) < 1e-4 ? 1e5 : 4 * ds / Math.abs(dt); smer[i] = (T.tx[b] - T.tx[a]) * T.nx[i] + (T.tz[b] - T.tz[a]) * T.nz[i] > 0 ? 1 : -1;
     }
     const gapAt = (i, side) => (side > 0 ? T.br[i] : T.bl[i]) - T.wAt(i);
-    const kerbAt = (i, side) => det >= 1 && nas[i] && !o.brez(i) && gapAt(i, side) >= 0.8;
+    const ustje = (i, side) => !!(o.rez && o.rez[side > 0 ? 1 : 0][i] & 1);
+    const kerbAt = (i, side) => det >= 1 && nas[i] && !o.brez(i) && !ustje(i, side) && gapAt(i, side) >= 0.8;
     const kerbRow = (gr, i, side) => { const w = T.wAt(i); let p = [Pt(i, side * (w + 0.03), -0.02), Pt(i, side * (w + 0.03), 0.13), Pt(i, side * (w + 0.21), 0.13), Pt(i, side * (w + 0.21), -0.1)], c = [KERB, KERBT, KERBT, KERB]; if (side < 0) { p = p.reverse(); c = c.reverse(); } return gr.row(p, c); };
     /* a flat convex shape in a sign's plane: centre c, u (to the viewer's right) and v (up) in metres, pushed d toward the viewer */
     const lik = (gr, F, pts, col, d) => { const r = gr.row(pts.map(([u, v]) => [F.x + F.ux * u - F.fx * d, F.y + v, F.z + F.uz * u - F.fz * d]), pts.map(() => col)); for (let k = 1; k + 1 < pts.length; k++) gr.I.push(r, r + k, r + k + 1); };
@@ -65,6 +67,7 @@
       [[0, 0, 0.03, 0.16], [0.06, 0, 0.09, 0.16], [0, 0.13, 0.09, 0.16], [0, 0, 0.09, 0.03]],
       [[0, 0, 0.03, 0.16], [0, 0.13, 0.09, 0.16], [0.06, 0.065, 0.09, 0.16], [0, 0.065, 0.09, 0.095]]];
     const znak = (gr, i, side, kind, dir) => {
+      for (let k = 0; k < 15 && ustje(i, side); k++) i = (i - dir + N) % N;   // (in a side road's mouth: before it, on its driver's side)
       const w = T.wAt(i), bar = side > 0 ? T.br[i] : T.bl[i], off = side * (bar - w >= 1.3 ? w + 0.85 : bar + 0.55), F = okvir(i, off, 2.3, dir);
       drog(gr, i, off, 2.3);
       if (kind === 1) {   // stop: a red octagon with a white rim and the word
@@ -96,7 +99,7 @@
     const tocke = new Map(), add = (i, f) => { let L = tocke.get(i); if (!L) tocke.set(i, L = []); L.push(f); };
     if (det >= 1) for (const side of [-1, 1]) {   // the posts: every 25 m, every 10 m where the radius is under 120 m
       let od = 1e9;
-      for (let i = 0; i < N; i++) { od += ds; if (nas[i] || o.brez(i) || gapAt(i, side) < 1) continue; if (od >= (R[i] < P.smerR ? P.smerGost : P.smerRed) - 0.01) { add(i, (gr) => smernik(gr, i, side)); od = 0; } }
+      for (let i = 0; i < N; i++) { od += ds; if (nas[i] || o.brez(i) || ustje(i, side) || gapAt(i, side) < 1) continue; if (od >= (R[i] < P.smerR ? P.smerGost : P.smerRed) - 0.01) { add(i, (gr) => smernik(gr, i, side)); od = 0; } }
     }
     if (det >= 2) for (const [s, kind, x] of o.onRoad || []) {
       const i = T.idx(s); if (o.brez(i)) continue;
