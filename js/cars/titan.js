@@ -98,7 +98,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         engine: [2.05, 1.2], crush: { x0: 0.72, x1: 2.58, z: 1.12 }, cage: true },     // (the engine under the cab; only the cab's roof crushes)
       wheels: { style: 'truck', w: 0.34, wR: 0.36, gap: 0.06, rim: [0.84, 0.85, 0.87] },
       regions: 'none',
-      hi: true, budgetHi: { outer: 2800 },   // (Nastavitve · Detajli avtov: Visoki: the underside's small parts, see the end of build)
+      hi: true, budgetHi: { outer: 3300 },   // (Nastavitve · Detajli avtov: Visoki: the underside's small parts, see the end of build; stock 2741, with the garage's heaviest single part (zarometi 4) 3249)
       build(K) {
         const P = K.paint, S = K.strp, B = K.black, D = [0.16, 0.16, 0.17], CH = K.chrome, G = K.GLASS, FRM = [0.2, 0.2, 0.22];
         // ---- the cab: the doors (side and window) in their parts, glass in the door and the windscreen; its rear wall; the front face
