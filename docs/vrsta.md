@@ -7,7 +7,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
-| TIGER GT: podrobna notranjost (raven Kolibrija; samo blok notranjosti v `js/cars/tiger.js`) | partyslo | `notranjost/tiger` | #1898 | Ready 22. 12.: povezani, fleet, deli in crash (183) zeleni; golden prek `golden.yml` |
+| TIGER GT: podrobna notranjost (raven Kolibrija; samo blok notranjosti v `js/cars/tiger.js`) | partyslo | `notranjost/tiger` | #1898 | Ready 22. 12.: svež `main` združen, povezani 6/6 zeleni; čaka odločitev uporabnika o meji trikotnikov za motor in notranjost, CI in golden prek `golden.yml` |
 | CI hitreje: poteki samo za Ready PR, »Meja telefona« po oznaki, Hitri krog s toliko deli, kot jih rabi (uporabnik 22. 12.) | jure.kopac26 | `popravek/ci-hitreje` | #1918 | Ready 22. 12.: samo `.github/workflows/`, povezani testi in actionlint zeleni |
 | Rdeč `main`: nestabilna testa `perf` (`gneca-spa`, 243 klicev ob meji 238) in `denar` (obvestilo izgine po 6 s); samo testa, `docs/nestabilni-testi.md`, 16 in 17 | partyslo | `popravek/gneca-spa-nestabilen` | #1835 | popravljeno 21. 12.: Spa v 8 od 8 zagonih 204 (največ 212); meja in golden ista |
 | Popravek rdečega `main`: kit.test.js (medved), odsevnika iz `avti-realizem.js` (#1618) v četrtinah | biketraveler | `popravek-main-kit-medved` | #1795 | Ready 21. 12.: odsevnika na `bumperR`, kit in povezani zeleni |
@@ -79,6 +79,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Bathurst, Avstralija: dodelava po merilu (prelet proge, P1003) | biketraveler | `dodelava/bathurst-merilo` | #1723 | v delu 9. 12. |
 | Kotor, Črna gora: dan dirke (Pregled 16.25, #1627) | biketraveler | `dodelava/kotor-dan-dirke` | #1713 | v delu 9. 12. |
 | Izoard, Francija: dodelava z dnem dirke (`js/world-izoard-dan.js`) | partyslo | `dodelava/izoard` | #1248 | v delu 18. 12.: spojen `main`, proračun telefona. Živa pot je #1248 (#1323 ima starejši Izoard). |
+| GAD 7L: podrobna notranjost (raven Kolibrija, odprt kokpit; samo `js/cars/gad.js`); na `main` za #1885 | jure.kopac26 | `notranjost/gad` | #1897 | Ready 22. 12.: notranjost narejena, svež `main` z #1885 vlit, povezani testi; čaka CI in Združevanje |
 
 ## Različica 1.0 (odločitev uporabnika 7. 11. 2026)
 - Nova mapa, misije in vse zraven: **različica 2.0**, pred izidom gumb NEUPORABNO (9. 11.).
