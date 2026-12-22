@@ -76,7 +76,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Izoard, Francija: dodelava z dnem dirke (`js/world-izoard-dan.js`) | partyslo | `dodelava/izoard` | #1248 | v delu 18. 12.: spojen `main`, proračun telefona. Živa pot je #1248 (#1323 ima starejši Izoard). |
 | Notranjost TURA 6x6 na ravni KOLIBRIJA (sedeži, volan, armatura, pedala, prestavna ročica, obloge, tla; tabla #382) | partyslo | `notranjost/tur` | #1910 | Ready 22. 12.: lokalni povezani testi in test trkov zeleni, čaka CI in golden |
 | Motorni prostor TURA 6x6 na ravni KOLIBRIJA (V8, hladilnik, akumulator, filter, cevi; tabla #382) | partyslo | `masina/tur` | #1971 | osnutek 22. 12.: po #1910; lupina ista, notranji blok 1669 / 2101 trikotnikov |
-| Podvozje TURA 6x6 za pogled od spodaj v garaži (tla, okvir, tri osi, kardani, rezervoar, izpuh, zaščitna plošča; tabla #382) | partyslo | `podvozje/tur` | #2018 | osnutek 22. 12.: po #1971; `dno` v notranjem bloku (znotraj 1699 / 2149 trikotnikov), zunanja lupina in meje kot pred dnom; viden šele z #1966 |
+| Podvozje TURA 6x6 za pogled od spodaj v garaži (tla, okvir, tri osi, kardani, rezervoar, izpuh, zaščitna plošča; tabla #382) | partyslo | `podvozje/tur` | #2018 | osnutek 22. 12.: vsebuje in nadomesti motor iz #1971; `dno` v notranjem bloku (z motorjem in notranjostjo obrezan na 1399 / 1745 trikotnikov, meja 1400 / 1750), zunanja lupina kot pred dnom; viden šele z #1966 |
 
 ## Različica 1.0 (odločitev uporabnika 7. 11. 2026)
 - Nova mapa, misije in vse zraven: **različica 2.0**, pred izidom gumb NEUPORABNO (9. 11.).
