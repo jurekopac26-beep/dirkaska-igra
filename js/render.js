@@ -10339,7 +10339,9 @@ const Render = (function () {
     // (the new physics, Car.stepNova: the car slides into a quick corner itself, NVK.attT, and the view follows the travel closely, 0.08 s
     // behind: the car ~22 deg against the view above 50 deg/s of its turn, three quarters of it the car's own slide, as the reference video
     // shows; the user's choice; the classic one as before)
-    const nv = c.phys === 'nova', LK = cam.look;
+    // (Nov način vožnje, Car.nn: the close view of the new physics too; the classic lazy one, 2.8/s, left its livelier car 15-23 deg off the
+    // view and swinging, the user's »slika se zatika«, 19. 12. 2026; the camera only, the driving as ever)
+    const nv = c.phys === 'nova' || c.nn > 0, LK = cam.look;
     let hv = h + clamp(c.beta || 0, -1.2, 1.2) * (nv ? 1 : 0.85);
     if (LK && LK.k > 0) hv += wrapPi(Math.atan2(LK.z - z, LK.x - x) - hv) * LK.k;   // (a special mission's target, cam.look { x, z, k }: the view behind the car turned toward it by k, js/missions/kit.js look)
     if (cam.fall) hv = fallHead(dt);   // (a car falling down a slope: along the road where it went over, fallCam)
