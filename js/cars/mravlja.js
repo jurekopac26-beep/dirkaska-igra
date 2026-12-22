@@ -258,7 +258,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
               head(0.53, 0.037, s * 0.42, 0.012);                                           // the kingpin's bolt
               bar([0.47, 0.081, s * 0.39], [0.47, 0.099, s * 0.39], 0.009, ST);                // the tie rod's end on the arm
               for (const x of [-0.03, 0.11]) head(x, 0.0265, s * 0.3, 0.007);               // the slider's bolts
-              for (const x of [-0.2, -0.33]) head(x, 0.008, s * 0.12, 0.014, AL);           // the seat's bolts: their wide washers under it
+              for (const [x, y] of [[-0.2, 0.1133], [-0.28, 0.1107]]) head(x, y, s * 0.12, 0.014, AL);   // the seat's bolts: their wide washers against the pan's underside
               head(0.36, 0.045, s * 0.07, 0.007);                                           // the tank's strap
               K.cyl([-0.52, 0.14, s * 0.355], [-0.52, 0.14, s * 0.375], 0.028, ST, { n: 6 });   // the axle's locking collar beside the bearing
               for (const x of [-0.28, -0.14]) head(x, 0.0185, 0.3 + s * 0.02, 0.005);       // the engine mount's clamps: their bolts
