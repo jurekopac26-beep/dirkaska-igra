@@ -13,7 +13,6 @@ var TRACK_DEFS = TRACK_DEFS || [];
     en: { name: 'Cusco, Peru', desc: 'Cusco (Peru): a twisting road out of the town and up the hill, from 3,500 to nearly 3,700 m, with seven hairpins past the zigzag Inca walls of Sacsayhuamán to the junction with the road to Pisac. A race against rivals, a climb against the clock, a duel in the traffic or an escape from the police.', escTo: 'To the finish' },
     say: 'Cusco',   // its name in the commentator's English (js/game.js EN_NAME takes it from here)
     runoff: 0.55, inner: 3.0, side: 3.4, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, noHeli: true,
-    sideClosed: true,   // (the side roads from OSM drawn, also inside the hairpins (odločitev 23. 11.), but closed at the road's edge as on Medvode: the barrier straight across their mouths)
     // medal times of the time trial (s), dry and in the rain, in summer and in winter: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (tools/nova-proga.mjs --medalje)
     medals: {cs:[86,90,97],wet:{cs:[105,110,118]},winter:{cs:[101,106,114],wet:{cs:[125,132,141]}}},
     // the traffic of the open road (the duel, the run from the police): the share of each kind of vehicle [car, van, bus, motorbike, truck]
