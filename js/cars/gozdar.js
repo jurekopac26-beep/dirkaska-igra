@@ -259,7 +259,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.box(0.43, 1.15, DZ, 0.16, 0.05, 0.32, 0, PL, PL, true, IN);
           for (const [dz, red] of [[-0.075, 0.03], [0.075, -0.012]]) { const z = DZ + dz, r = 0.052, y = 1.07, x = fx(y);   // (the rev counter, the speedometer)
             K.discX(x - 0.002, y, z, r + 0.008, 10, [0.6, 0.61, 0.64], -1, IN); K.discX(x - 0.004, y, z, r, 10, BLK, -1, IN);
-            for (let i = 0; i < 5; i++) { const a = Math.PI * (1.25 - i * 0.375), c = Math.cos(a), sn = Math.sin(a);
+            for (let i = 0; i < 3; i++) { const a = Math.PI * (1.25 - i * 0.75), c = Math.cos(a), sn = Math.sin(a);
               face([[x - 0.0055, y + sn * r * 0.72, z + c * r * 0.72 - sn * 0.003], [x - 0.0055, y + sn * r * 0.72, z + c * r * 0.72 + sn * 0.003], [x - 0.0055, y + sn * r * 0.95 + c * 0.003, z + c * r * 0.95], [x - 0.0055, y + sn * r * 0.95 - c * 0.003, z + c * r * 0.95]], WH, BK, IN); }
             face([[x - 0.006, y - 0.004, z - 0.003], [x - 0.006, y + 0.004, z + 0.003], [x - 0.006, y + 0.038, z + red]], RED, BK, IN); }
           face([[fx(1.1), 0.98, -0.17], [fx(1.1), 0.98, 0.17], [fx(1.1), 1.12, 0.17], [fx(1.1), 1.12, -0.17]], MT, BK, IN);   // (the switch panel: bare metal)
@@ -269,12 +269,11 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           for (let i = 0; i < 5; i++) { const z = -0.12 + i * 0.045, x = fx(1.1) - 0.003;   // (the switches, their levers up)
             face([[x, 0.995, z - 0.008], [x, 0.995, z + 0.008], [x, 1.025, z + 0.008], [x, 1.025, z - 0.008]], i === 2 ? [0.95, 0.55, 0.12] : PL, BK, IN); }
           K.discX(fx(1.1) - 0.003, 1.012, 0.125, 0.02, 8, RED, -1, IN);   // (the master switch)
-          face([[fx(1.0), 0.95, 0.3], [fx(1.0), 0.95, 0.7], [fx(1.1), 1.1, 0.7], [fx(1.1), 1.1, 0.3]], PL2, BK, IN);   // (the co-driver's side: a plain panel, its grab bar)
-          K.bar([fx(1.08) - 0.03, 1.08, 0.36], [fx(1.08) - 0.03, 1.08, 0.64], 0.012, AL, inn({ n: 3 }));
+          face([[fx(1.0), 0.95, 0.3], [fx(1.0), 0.95, 0.7], [fx(1.1), 1.1, 0.7], [fx(1.1), 1.1, 0.3]], PL2, BK, IN);   // (the co-driver's side: a plain panel)
           // the steering wheel: a round rim (a skin round the column's axis), three spokes, the hub, the column into the dash
           { const C = [0.27, 1.1, DZ], ax = [0.9, -0.436], R = 0.155, rr = 0.016, e2 = [-ax[1], ax[0]];
             const at = (a, q, d) => [C[0] + Math.sin(a) * e2[0] * q + ax[0] * d, C[1] + Math.sin(a) * e2[1] * q + ax[1] * d, C[2] + Math.cos(a) * q];
-            const rings = []; for (let i = 0; i <= 10; i++) { const a = i / 10 * Math.PI * 2; rings.push([[R - rr, -rr * 0.8], [R + rr, -rr * 0.8], [R, rr * 1.2]].map(([q, d]) => at(a, q, d))); }
+            const rings = []; for (let i = 0; i <= 8; i++) { const a = i / 8 * Math.PI * 2; rings.push([[R - rr, -rr * 0.8], [R + rr, -rr * 0.8], [R, rr * 1.2]].map(([q, d]) => at(a, q, d))); }
             K.skin(rings, [0.06, 0.06, 0.065], null, null, IN);
             for (const a of [0, Math.PI, -Math.PI / 2]) K.bar(at(a, 0.04, 0), at(a, R - rr, 0), 0.011, AL, inn());
             K.cyl(at(0, 0, -0.01), at(0, 0, 0.02), 0.045, PL, inn({ n: 8, capB: [0.25, 0.25, 0.27] }));
