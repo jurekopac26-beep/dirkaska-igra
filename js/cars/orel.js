@@ -177,8 +177,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         //      cage; the V10 behind the firewall, the radiator in the nose, the fuel cell ahead of the engine ----
         // the cockpit, as a GT3 racer's: one bucket on the left with its halo and the six-point harness, the butterfly wheel with its
         // display, buttons and paddles, the carbon dashboard with the display under its hood and the shift lights, the pedal box, the console
-        // with the switches, the master switch, the extinguisher's pull and the brake balance lever (the gears: the paddles), the doors'
-        // carbon cards with their pull straps, the floor's plates, the firewall, the extinguisher and the boxes on the right. Nothing hangs
+        // with the switches, the master switch, the extinguisher's pull (the gears: the paddles), the doors'
+        // carbon cards with their pull straps, the floor's plates, the firewall, the extinguisher and the control unit on the right. Nothing hangs
         // from the roof and nothing stands higher than the old seat's back: the roof's room to cave in (crash.test.mjs)
         { const IN = { inner: true, part: 'body' }, inn = (x) => Object.assign({ n: 3 }, IN, x), DZ = -0.34, BK = [-1, 0, 0];
           const CF = [0.085, 0.085, 0.095], CF2 = [0.14, 0.14, 0.155], ALU = [0.56, 0.57, 0.6], FLR = [0.27, 0.27, 0.29], CLOTH = [0.12, 0.12, 0.135], BELT = [0.78, 0.1, 0.1], SCR = [0.03, 0.05, 0.07], WHT = [0.92, 0.92, 0.9];
