@@ -13,7 +13,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     arc: { amax: 1.45, kv: 1.8, rmin: 7 },
     csp: { bx: 0.12, coast: -0.08, thr: -0.015, liftP: 0, pwr: 0.06, out: 1.2, turn: 0.75, w: 0.9, tv: 1.3 },
     stats: { power: 10, grip: 2, weight: 1, drift: 10 },
-    price: 320000, pk: 'open', field: ['mamut'], fieldN: 7, fill: ['blisk', 'kolibri'],   // (as GOLJAT's: 7 of its own through the field)
+    price: 260000, pk: 'open', field: ['mamut'], fieldN: 7, fill: ['blisk', 'kolibri'],   // (as GOLJAT's: 7 of its own through the field)
     expect: { t100: [4.4, 4.9], vmax: [151, 161], latG: [1.89, 1.99], d100: [28.5, 31.5] },   // (measured 4.64 / 156 / 1.94 / 30.0)
     snd: { kind: 'v8s', hz: 0.78, loud: 1.4 },
     partNames: { tailgate: 'rear hatch', headL: 'left head lamps', headR: 'right head lamps', tailL: 'left tail lamp', tailR: 'right tail lamp' },

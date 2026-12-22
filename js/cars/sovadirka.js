@@ -18,7 +18,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     arc: { amax: 1.58, kv: 1.9, rmin: 4.4 },
     csp: { bx: 0.14, coast: -0.044, thr: 0, liftP: 0.16, pwr: 0.12, out: 1.35, turn: 1.04, w: 0.97, tv: 1.05 },   // (the FR layer: lift-off and power rotation)
     stats: { power: 5, grip: 4, weight: 9, drift: 9 },
-    price: 50000, pk: 'ppo', field: ['sovadirka'],
+    price: 40000, pk: 'ppo', field: ['sovadirka'],
     snd: { kind: 'i6', hz: 1.05, loud: 1.15 },
     expect: { t100: [3.58, 3.98], vmax: [217, 233], latG: [2.01, 2.11], d100: [26.7, 28.5] },   // (measured 3.78 / 225 / 2.06 / 27.6)
     partNames: { headL: 'left head lamp', headR: 'right head lamp', tailL: 'left tail lamp', tailR: 'right tail lamp', fairing: 'headrest fairing', screen: 'aeroscreen' },

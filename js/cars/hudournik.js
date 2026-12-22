@@ -14,7 +14,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     csp: { bx: 0.15, coast: -0.05, thr: 0, liftP: 0.12, pwr: 0.06, out: 1.05, turn: 1.1, w: 1.02, tv: 0.8 },
     stats: { power: 10, grip: 10, weight: 10, drift: 3 },
     expect: { t100: [2.38, 2.7], vmax: [259, 273], latG: [2.82, 2.94], d100: [17.6, 19.2] },   // (measured 2.52 / 266 / 2.88 / 18.3)
-    price: 600000, pk: 'unl', field: ['hudournik'],
+    price: 480000, pk: 'unl', field: ['hudournik'],
     snd: { kind: 'v8hi', hz: 1.7, loud: 1.2 },
     partNames: { nose: 'nose and front wing', podL: 'left side pod', podR: 'right side pod' },
     parts: { set: 'none', ht: 0.98, y0: 0.05,

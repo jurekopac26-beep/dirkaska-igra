@@ -778,7 +778,7 @@ V igri je **67 vozil** v desetih kategorijah, od karta s 30 KM do pošastnega to
 | **JASTREB 6** | zadnji | 272 KM | 1250 kg | 130.000 kovančkov | Britanski GT iz 60-ih: dolg pokrov motorja, ovalna maska in žična platišča. |
 | **VIHAR V8** | zadnji | 517 KM | 1540 kg | 68.000 kovančkov | Ameriški »muscle car« iz 70-ih z velikim V8 (glej spodaj). |
 | **GAD 7L** | zadnji | 408 KM | 1100 kg | 190.000 kovančkov | Ameriški roadster iz 60-ih z velikim V8, stranskimi izpuhi in razširjenimi blatniki. |
-| **SOVA 55** | zadnji | 258 KM | 900 kg | 50.000 kovančkov | Dirkalna barchetta iz 50-ih: vzglavnik za voznikom, nizek vetrobran in žična kolesa. |
+| **SOVA 55** | zadnji | 258 KM | 900 kg | 40.000 kovančkov | Dirkalna barchetta iz 50-ih: vzglavnik za voznikom, nizek vetrobran in žična kolesa. |
 
 ### Reli
 
@@ -816,8 +816,8 @@ V igri je **67 vozil** v desetih kategorijah, od karta s 30 KM do pošastnega to
 | **FORMULA ORKAN** | zadnji, motor na sredini | 1000 KM | 798 kg | 650.000 kovančkov | Dirkalnik formule z odprtimi kolesi in krili (glej spodaj). |
 | **TAIFUN LM** | zadnji, motor na sredini | 762 KM | 960 kg | 600.000 kovančkov | Prototip za vzdržljivostne dirke (glej spodaj). |
 | **OREL GT3** | zadnji, motor na sredini | 558 KM | 1280 kg | 550.000 kovančkov | Dirkalnik GT3: kabina naprej, zračnik na strehi, veliko krilo s stranicama in difuzor. Tekmeci so izmenoma OREL GT3 in TIGER GT (mešano polje razreda GT3, krog enako hiter): OREL je hitrejši na ravninah in pri zaviranju, TIGER GT v ovinkih. |
-| **HUDOURNIK 26** | zadnji, motor na sredini | 843 KM | 800 kg | 600.000 kovančkov | Sodoben dirkalnik formule: varovalni lok nad voznikom, velika krila in podvozje. |
-| **SRŠEN 3** | zadnji, motor na sredini | 571 KM | 720 kg | 450.000 kovančkov | Sodoben dirkalnik formule razred nižje: varovalni lok, okrogle stranice, šestvaljnik. |
+| **HUDOURNIK 26** | zadnji, motor na sredini | 843 KM | 800 kg | 480.000 kovančkov | Sodoben dirkalnik formule: varovalni lok nad voznikom, velika krila in podvozje. |
+| **SRŠEN 3** | zadnji, motor na sredini | 571 KM | 720 kg | 360.000 kovančkov | Sodoben dirkalnik formule razred nižje: varovalni lok, okrogle stranice, šestvaljnik. |
 
 ### Tovornjaki
 
@@ -835,7 +835,7 @@ V igri je **67 vozil** v desetih kategorijah, od karta s 30 KM do pošastnega to
 | **JEŽEK E** | prednji | 218 KM | 1350 kg | 35.000 kovančkov | Retro električni mestni avto z LED pasovi: tih, takoj pospeši, a je težak. |
 | **STRELA EV** | 4WD | 598 KM | 1720 kg | 160.000 kovančkov | Električni hiperšportnik s štirimi motorji (glej spodaj). |
 | **VIDRA E** | 4WD | 653 KM | 2050 kg | 90.000 kovančkov | Električni fastback z dvema motorjema za drift: steklena streha, svetlobna pasova. |
-| **MROŽ E** | 4WD | 816 KM | 3000 kg | 110.000 kovančkov | Električni pickup 4x4 z dvema motorjema: zaprt nos s svetlobnim pasom, odprt keson. |
+| **MROŽ E** | 4WD | 816 KM | 3000 kg | 88.000 kovančkov | Električni pickup 4x4 z dvema motorjema: zaprt nos s svetlobnim pasom, odprt keson. |
 
 ### Posebni
 
@@ -845,10 +845,10 @@ V igri je **67 vozil** v desetih kategorijah, od karta s 30 KM do pošastnega to
 | **GOLJAT** | 4WD | 1496 KM | 4500 kg | 300.000 kovančkov | Pošastni tovornjak: lupina poltovornjaka na cevni šasiji in ogromna kolesa. |
 | **SUPERKOMBI** | zadnji, motor na sredini | 707 KM | 1250 kg | 450.000 kovančkov | Dirkalni kombi iz 80-ih in 90-ih z dirkalnim motorjem na sredini. |
 | **VRAN 01** | 4WD | 680 KM | 2150 kg | 75.000 kovančkov | Izvenserijski velik terenec 4x4 s trdo streho, vitlom in rezervnim kolesom zadaj. |
-| **LOS 4x4** | 4WD | 653 KM | 2300 kg | 72.000 kovančkov | Dolg ročno grajen terenec 4x4 s petimi vrati, strešnim prtljažnikom in dihalko. |
-| **MAMUT** | 4WD | 1496 KM | 4700 kg | 320.000 kovančkov | Pošastni tovornjak: zaprta škatlasta lupina terenca na cevni šasiji in ogromna kolesa. |
-| **NOSOROG MT** | 4WD | 1496 KM | 4800 kg | 310.000 kovančkov | Pošastni tovornjak: zaprta lupina dostavnega kombija, kratek nos in visoka streha. |
-| **SLON MT** | 4WD | 1496 KM | 4200 kg | 280.000 kovančkov | Pošastni tovornjak: lupina dvovratnega kupeja s položno streho, dolg pokrov motorja. |
+| **LOS 4x4** | 4WD | 653 KM | 2300 kg | 58.000 kovančkov | Dolg ročno grajen terenec 4x4 s petimi vrati, strešnim prtljažnikom in dihalko. |
+| **MAMUT** | 4WD | 1496 KM | 4700 kg | 260.000 kovančkov | Pošastni tovornjak: zaprta škatlasta lupina terenca na cevni šasiji in ogromna kolesa. |
+| **NOSOROG MT** | 4WD | 1496 KM | 4800 kg | 250.000 kovančkov | Pošastni tovornjak: zaprta lupina dostavnega kombija, kratek nos in visoka streha. |
+| **SLON MT** | 4WD | 1496 KM | 4200 kg | 220.000 kovančkov | Pošastni tovornjak: lupina dvovratnega kupeja s položno streho, dolg pokrov motorja. |
 
 ### Dirkalni tovornjak TITAN
 
