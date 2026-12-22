@@ -15,7 +15,7 @@
   const MODELS = Core.MODELS, PRICE = Core.CAREER.car, EL = GarageShop.EL;
   // the game's colours (game.js PLAYER_COLORS), their names
   const COLORS = [[0xd81f2a, 'Rdeča'], [0xf5f5f0, 'Bela'], [0x1c5fd6, 'Modra'], [0xf2c230, 'Rumena'], [0x5c6168, 'Grafitna'], [0x2fa84f, 'Zelena'], [0xff7a1a, 'Oranžna'], [0x8e3bd6, 'Vijolična'],
-    [0xb8bcc2, 'Srebrna'], [0x7d8288, 'Siva'], [0x4a78b5, 'Srednje modra'], [0xa83248, 'Bordo'], [0x1fb5b0, 'Turkizna'], [0xf06aa8, 'Roza'], [0xa6d62b, 'Limeta'], [0xb07a3c, 'Bronasta'], [0x4fa3e0, 'Svetlo modra']];   // (the last eight: docs/novosti-e.md Novost 1, V3; 'Svetlo modra': the terrain cars, the decision of 15. 12.)
+    [0xb8bcc2, 'Srebrna'], [0x7d8288, 'Siva'], [0x4a78b5, 'Srednje modra'], [0xa83248, 'Bordo'], [0x1fb5b0, 'Turkizna'], [0xf06aa8, 'Roza'], [0xa6d62b, 'Limeta'], [0xb07a3c, 'Bronasta']];   // (the last eight: docs/novosti-e.md Novost 1, V3)
   const CSS = (h) => '#' + h.toString(16).padStart(6, '0');
   // the cars in the game's display order (game.js's car screen: by category in Core.CATS' order, in each the cheapest first (the career
   // price), then by id); a retired model never listed (a stored one is its heir's, Core.heirOf)
@@ -28,7 +28,7 @@
   const CTAB = [['Klasične', [0, 1, 4, 2]], ['Žive', [3, 5, 6, 7]], ['Kovinske', [8, 9, 15, 11]], ['Sveže', [10, 12, 13, 14]]],
     CDESC = ['dirkalna klasika', 'svetla, čista', 'globoka in mirna', 'vidna od daleč', 'globok sijaj', 'stara dirkalna', 'topla in živa', 'drzna izbira',
       'hladen kovinski sijaj', 'umirjena, sodobna', 'kot jasno nebo', 'žlahtna rdečina', 'morska svežina', 'igriva in drzna', 'kislo zelena', 'topla kovina'];
-  const COLOR0 = { pico: 2, kaze: 0, muscle: 6, strega: 3, vortex: 1, truck: 4, rally: 1, ev: 5, formula: 0, lm: 2, los4x4: 6, mamut: 3, nosorogmt: 16, slonmt: 16 }, color0 = (id) => COLOR0[id] != null ? COLOR0[id] : ORDER.indexOf(id) % COLORS.length;
+  const COLOR0 = { pico: 2, kaze: 0, muscle: 6, strega: 3, vortex: 1, truck: 4, rally: 1, ev: 5, formula: 0, lm: 2, los4x4: 6, mamut: 3, nosorogmt: 10, slonmt: 10 }, color0 = (id) => COLOR0[id] != null ? COLOR0[id] : ORDER.indexOf(id) % COLORS.length;
   const FREE = ['pico', 'kaze', 'muscle'];   // (the free game's cars; the rest come with the full game)
   // service: w = 1 - the row's state; f = (the car's worth / 68.000)^0.8 (the wash ^0.3); the wash (20 + 280 w) f, the body (150 +
   // 15.000 w^1.6) f, the engine and its oil (180 + 9.000 w^1.8) f; under 1.000 to 10, over it to 50 (coins); a full service 15 % off;
