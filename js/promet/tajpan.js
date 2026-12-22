@@ -67,6 +67,9 @@ var PROMET_DEFS = PROMET_DEFS || [];
         const XD0 = 0.84, XD1 = -0.2, R = [];
         for (const s of 'LR') R.push({ part: 'mirror' + s, x: [0.49, 1.24], y: [0.71, 1.24], side: s, out: true, points: true });
         for (const s of 'LR') R.push({ part: 'door' + s, x: [XD1, XD0], bands: ['side', 'window'], y: [0.36, 1.71], side: s });
+        // (the lamp face's skin leaves with the parts on it: its middle with the grille, its sides with the lamps; y out of reach: the shell's panels only, never a primitive)
+        R.push({ part: 'grille', x: [2.09, 2.105], bands: ['crown'], y: [-9, -8] });
+        for (const s of 'LR') R.push({ part: 'head' + s, x: [2.09, 2.105], bands: ['edge'], side: s, y: [-9, -8] });
         R.push({ part: 'bumperF', x: [1.665, 2.4], bands: ['tuck', 'side'], y: [-1, 0.62] }, { part: 'bumperF', x: [2.105, 2.4], bands: ['window', 'edge', 'crown'] });
         R.push({ part: 'bumperR', x: [-2.4, -1.725], bands: ['tuck', 'side'], y: [-1, 0.62] }, { part: 'bumperR', x: [-2.4, -2.11], bands: ['window', 'edge', 'crown'] });
         for (const s of 'LR') R.push({ part: 'body', x: [XD0, 2.105], bands: ['tuck', 'side', 'window'], y: [-1, 1.1], side: s });   // (the front fenders: the body's, never off)
@@ -135,17 +138,17 @@ var PROMET_DEFS = PROMET_DEFS || [];
         }
         // ---- the nose ----
         const HL = { x: 2.1, y: 0.885, z: 0.6, w: 0.26, h: 0.035 };
+        { // (behind the lamp face, seen once the grille or a lamp is off: dark across the whole opening, 3.5 cm behind the skin in the middle, 4 cm at the lamps, so a dent does not bring paint through it)
+          const q = (y, z, d) => [2.105 - (y - 0.644) * 0.0527 - d, y, z], o = { part: 'body', inner: true, sub: 'hole' };
+          face([q(0.599, -0.274, 0.035), q(0.599, 0.274, 0.035), q(0.926, 0.274, 0.035), q(0.926, -0.274, 0.035)], [0.07, 0.07, 0.08], [1, 0, 0], o);
+          for (const sd of [-1, 1]) face([q(0.599, sd * 0.254, 0.04), q(0.599, sd * 0.708, 0.04), q(0.918, sd * 0.728, 0.04), q(0.926, sd * 0.254, 0.04)], [0.05, 0.05, 0.055], [1, 0, 0], o); }
         K.deli('zarometi', () => { for (const sd of [-1, 1]) { const hz = sd < 0 ? 'headL' : 'headR', z0 = sd * HL.z;   // (each lamp a part of its own)
           K.headLamp(HL.x, HL.y, z0, 0.08, { shape: 'rect', w: HL.w, h: HL.h, ring: B, host: hz });
-          K.rect(HL.x - 0.0035, HL.y, z0, HL.w + 0.014, HL.h + 0.014, [0.05, 0.05, 0.055], { part: 'body', inner: true, sub: 'hole' });   // (its socket, dark: seen once the lamp is knocked out)
           K.rect(HL.x + 0.006, 0.72, z0, 0.22, 0.1, [0.8, 0.82, 0.86], { host: hz });   // (the main lamp, split off below the day-light strip)
-          K.rect(HL.x + 0.0035, 0.72, z0, 0.21, 0.09, [0.05, 0.05, 0.055], { part: 'body', inner: true, sub: 'hole' });   // (its socket, dark)
-          K.rect(2.078, 0.72, z0, 0.21, 0.09, [0.05, 0.05, 0.055], { part: 'body', inner: true, noDent: true });   // (its second face, set back and never dented: a hard hit presses the first one behind the sheet)
           for (const dz of [0]) {   // (behind the lens one reflector bowl, a bulb in it: the 1400 budget)
             K.discX(HL.x + 0.0075, 0.72, z0 + dz * 0.8, 0.038, 8, [0.7, 0.72, 0.76], 1, { host: hz });
             K.discX(HL.x + 0.0085, 0.72, z0 + dz * 0.8, 0.016, 6, [1, 0.99, 0.94], 1, { host: hz }); } }
-          K.rect(2.099, 0.885, 0, 0.94, 0.01, [0.96, 0.97, 1], { part: 'body' }); });   // (the light bar between the lamps)
-        K.rect(2.106 + 0.002, 0.73, 0, 0.76, 0.18, K.black, { part: 'body', inner: true, sub: 'hole' });   // (the grille's opening, dark: seen once the grille is knocked off)
+          K.rect(2.099, 0.885, 0, 0.94, 0.01, [0.96, 0.97, 1], { part: 'grille' }); });   // (the light bar between the lamps)
         K.part('grille', () => K.deli('maska', () => { K.rect(2.1045, 0.73, 0, 0.84, 0.22, SK, { part: 'grille' }); K.grille(2.106, 0.73, 0, 0.76, 0.18, { slats: 4 }); }));   // (the garage's grille in its place: mounts.maska)
         // ---- the front bumper ----
         K.part('bumperF', () => {

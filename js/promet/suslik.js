@@ -69,6 +69,9 @@ var PROMET_DEFS = PROMET_DEFS || [];
         const XD0 = 0.79, XD1 = -0.06, R = [];
         for (const s of 'LR') R.push({ part: 'mirror' + s, x: [0.41, 1.16], y: [0.59, 1.12], side: s, out: true, points: true });
         for (const s of 'LR') R.push({ part: 'door' + s, x: [XD1, XD0], bands: ['side', 'window'], y: [0.29, 1.4], side: s });
+        // (the lamp face's skin leaves with the parts on it: its middle with the grille, its sides with the lamps; y out of reach: the shell's panels only, never a primitive)
+        R.push({ part: 'grille', x: [1.672, 1.688], bands: ['crown'], y: [-9, -8] });
+        for (const s of 'LR') R.push({ part: 'head' + s, x: [1.672, 1.688], bands: ['edge'], side: s, y: [-9, -8] });
         R.push({ part: 'bumperF', x: [1.475, 2.4], bands: ['tuck', 'side'], y: [-1, 0.535] }, { part: 'bumperF', x: [1.688, 2.4], bands: ['window', 'edge', 'crown'] });
         R.push({ part: 'bumperR', x: [-2.4, -1.505], bands: ['tuck', 'side'], y: [-1, 0.535] }, { part: 'bumperR', x: [-2.4, -1.66], bands: ['window', 'edge', 'crown'] });
         for (const s of 'LR') R.push({ part: 'body', x: [XD0, 1.688], bands: ['tuck', 'side', 'window'], y: [-1, 0.95], side: s });   // (the front fenders: the body's, never off)
@@ -126,13 +129,16 @@ var PROMET_DEFS = PROMET_DEFS || [];
           K.at(A.x, A.y + A.r, z, () => { for (let i = 0; i < n; i++) { const b0 = a0 + (Math.PI - 2 * a0) * i / n, b1 = a0 + (Math.PI - 2 * a0) * (i + 1) / n;
             face([Q(b0, r0), Q(b1, r0), Q(b1, r1), Q(b0, r1)], K.shade(P, 0.8), [0, 0, sd]); } }, { part: 'body' });
         }
+        { // (behind the lamp face, seen once the grille or a lamp is off: dark across the whole opening, 3.5 cm behind the skin in the middle, 4 cm at the lamps, so a dent does not bring paint through it)
+          const q = (y, z, d) => [1.688 - (y - 0.539) * 0.0685 - d, y, z], o = { part: 'body', inner: true, sub: 'hole' };
+          face([q(0.494, -0.241, 0.035), q(0.494, 0.241, 0.035), q(0.771, 0.241, 0.035), q(0.771, -0.241, 0.035)], [0.07, 0.07, 0.08], [1, 0, 0], o);
+          for (const sd of [-1, 1]) face([q(0.494, sd * 0.221, 0.04), q(0.494, sd * 0.643, 0.04), q(0.755, sd * 0.623, 0.04), q(0.771, sd * 0.221, 0.04)], [0.05, 0.05, 0.055], [1, 0, 0], o); }
         // ---- the nose: the big square head lamps on the lamp face (parts of their own), the slim grille between them (a part of its own) ----
         K.deli('zarometi', () => { for (const sd of [-1, 1]) { const hz = sd < 0 ? 'headL' : 'headR';
           K.headLamp(1.683, 0.705, sd * 0.47, 0.1, { pts: [[0.130, 0.000], [0.105, 0.044], [0.040, 0.071], [-0.040, 0.071], [-0.105, 0.044], [-0.130, 0.000], [-0.105, -0.044], [-0.040, -0.071], [0.040, -0.071], [0.105, -0.044]], ring: B, ringW: 0.012, bulge: 0.012, host: hz });   // (an oval, its top at the bonnet's edge)
-          for (const o of [{ host: hz }, { part: 'body', inner: true, sub: 'hole' }]) K.rect(1.679, 0.705, sd * 0.47, 0.27, 0.17, [0.05, 0.05, 0.055], o);   // (the lamp's dark rim, which goes with it; and under it its socket on the body: seen once it is knocked out)
+          K.rect(1.679, 0.705, sd * 0.47, 0.27, 0.17, [0.05, 0.05, 0.055], { host: hz });   // (the lamp's dark rim, which goes with it)
           K.discX(1.694, 0.712, sd * 0.5, 0.055, 10, [0.7, 0.72, 0.76], 1, { host: hz }); K.discX(1.695, 0.712, sd * 0.5, 0.02, 6, [1, 0.99, 0.94], 1, { host: hz });
           K.rect(1.692, 0.66, sd * 0.4, 0.07, 0.03, AMB, { host: hz }); } });   // (the indicator: inboard at the lens' foot)
-        K.rect(1.69 + 0.002, 0.655, 0, 0.42, 0.05, K.black, { part: 'body', inner: true, sub: 'hole' });   // (the grille's opening, dark: seen once the grille is knocked off)
         K.rect(1.65, 0.655, 0, 0.42, 0.05, K.black, { part: 'body', inner: true, noDent: true });   // (its second face, set back and never dented: a hit in the middle presses the first one behind the sheet)
         K.part('grille', () => K.deli('maska', () => { K.rect(1.674, 0.735, 0, 0.5, 0.022, K.chrome, { part: 'grille' }); K.grille(1.69, 0.655, 0, 0.42, 0.05, { slats: 1 }); }));
         // ---- the front bumper: its intake, the plate; the indicators (on the bumper, the repeaters on the fenders), the black lips under

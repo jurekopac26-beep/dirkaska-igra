@@ -60,6 +60,9 @@ var PROMET_DEFS = PROMET_DEFS || [];
         const XD0 = 0.84, XD1 = -0.2, R = [];
         for (const s of 'LR') R.push({ part: 'mirror' + s, x: [0.49, 1.24], y: [0.71, 1.24], side: s, out: true, points: true });
         for (const s of 'LR') R.push({ part: 'door' + s, x: [XD1, XD0], bands: ['side', 'window'], y: [0.36, 1.65], side: s });
+        // (the lamp face's skin leaves with the parts on it: its middle with the grille, its sides with the lamps; y out of reach: the shell's panels only, never a primitive)
+        R.push({ part: 'grille', x: [2.09, 2.105], bands: ['crown'], y: [-9, -8] });
+        for (const s of 'LR') R.push({ part: 'head' + s, x: [2.09, 2.105], bands: ['edge'], side: s, y: [-9, -8] });
         R.push({ part: 'bumperF', x: [1.665, 2.4], bands: ['tuck', 'side'], y: [-1, 0.62] }, { part: 'bumperF', x: [2.105, 2.4], bands: ['window', 'edge', 'crown'] });
         R.push({ part: 'bumperR', x: [-2.4, -1.725], bands: ['tuck', 'side'], y: [-1, 0.62] }, { part: 'bumperR', x: [-2.4, -2.11], bands: ['window', 'edge', 'crown'] });
         for (const s of 'LR') R.push({ part: 'body', x: [XD0, 2.105], bands: ['tuck', 'side', 'window'], y: [-1, 1.1], side: s });   // (the front fenders: the body's, never off)
@@ -121,14 +124,16 @@ var PROMET_DEFS = PROMET_DEFS || [];
             face([Q(b0, r0), Q(b1, r0), Q(b1, r1), Q(b0, r1)], CL, [0, 0, sd]); } }, { part: 'body' });
         }
         const HL = { x: 2.1, y: 0.865, z: 0.555, w: 0.3, h: 0.085 };
+        { // (behind the lamp face, seen once the grille or a lamp is off: dark across the whole opening, 3.5 cm behind the skin in the middle, 4 cm at the lamps, so a dent does not bring paint through it)
+          const q = (y, z, d) => [2.105 - (y - 0.644) * 0.0457 - d, y, z], o = { part: 'body', inner: true, sub: 'hole' };
+          face([q(0.599, -0.274, 0.035), q(0.599, 0.274, 0.035), q(0.971, 0.274, 0.035), q(0.971, -0.274, 0.035)], [0.07, 0.07, 0.08], [1, 0, 0], o);
+          for (const sd of [-1, 1]) face([q(0.599, sd * 0.254, 0.04), q(0.599, sd * 0.708, 0.04), q(0.963, sd * 0.728, 0.04), q(0.971, sd * 0.254, 0.04)], [0.05, 0.05, 0.055], [1, 0, 0], o); }
         K.deli('zarometi', () => { for (const sd of [-1, 1]) { const hz = sd < 0 ? 'headL' : 'headR', z0 = sd * HL.z;   // (each lamp a part of its own)
           K.headLamp(HL.x, HL.y, z0, 0.08, { shape: 'rect', w: HL.w, h: HL.h, ring: B, host: hz });
-          K.rect(HL.x - 0.0035, HL.y, z0, HL.w + 0.014, HL.h + 0.014, [0.05, 0.05, 0.055], { part: 'body', inner: true, sub: 'hole' });   // (its socket, dark: seen once the lamp is knocked out)
           for (const dz of [-0.065, 0.065]) {   // (behind the lens two reflector bowls, the main and the dipped beam, a bulb in each)
             K.discX(HL.x + 0.0055, HL.y, z0 + dz, Math.min(0.05, HL.h * 0.42), 6, [0.7, 0.72, 0.76], 1, { host: hz });
             K.discX(HL.x + 0.0065, HL.y, z0 + dz, 0.018, 6, [1, 0.99, 0.94], 1, { host: hz }); } }
           for (const sd of [-1, 1]) K.rect(HL.x + 0.007, HL.y + HL.h * 0.36, sd * HL.z, HL.w - 0.03, 0.014, [0.96, 0.97, 1], { host: sd < 0 ? 'headL' : 'headR' }); });   // (the light strips)
-        K.rect(2.103 + 0.002, 0.73, 0, 0.66, 0.24, K.black, { part: 'body', inner: true, sub: 'hole' });   // (the grille's opening, dark: seen once the grille is knocked off)
         K.part('grille', () => K.deli('maska', () => { K.grille(2.103, 0.73, 0, 0.66, 0.24, { slats: 0, frame: RL, frameH: 0.016 });
           for (let i = 0; i < 7; i++) K.rect(2.11, 0.73, (i - 3) * 0.085, 0.016, 0.2, [0.3, 0.31, 0.33], { part: 'grille' });
           for (const sd of [-1, 1]) K.rect(2.112, 0.73, sd * 0.338, 0.016, 0.24, RL, { part: 'grille' }); }));   // (its frame's sides)

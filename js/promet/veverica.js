@@ -65,6 +65,9 @@ var PROMET_DEFS = PROMET_DEFS || [];
         const XD0 = 0.72, XD1 = -0.17, R = [];
         for (const s of 'LR') R.push({ part: 'mirror' + s, x: [0.4, 1.1], y: [0.7, 1.22], side: s, out: true, points: true });
         for (const s of 'LR') R.push({ part: 'door' + s, x: [XD1, XD0], bands: ['side', 'window'], y: [0.32, 1.5], side: s });
+        // (the lamp face's skin leaves with the parts on it: its middle with the grille, its sides with the lamps; y out of reach: the shell's panels only, never a primitive)
+        R.push({ part: 'grille', x: [1.672, 1.688], bands: ['crown'], y: [-9, -8] });
+        for (const s of 'LR') R.push({ part: 'head' + s, x: [1.672, 1.688], bands: ['edge'], side: s, y: [-9, -8] });
         R.push({ part: 'bumperF', x: [1.35, 2.4], bands: ['tuck', 'side'], y: [-1, 0.555] }, { part: 'bumperF', x: [1.688, 2.4], bands: ['window', 'edge', 'crown'] });
         R.push({ part: 'bumperR', x: [-2.4, -1.42], bands: ['tuck', 'side'], y: [-1, 0.555] }, { part: 'bumperR', x: [-2.4, -1.665], bands: ['window', 'edge', 'crown'] });
         for (const s of 'LR') R.push({ part: 'body', x: [XD0, 1.688], bands: ['tuck', 'side', 'window'], y: [-1, 1.05], side: s });   // (the front fenders: the body's, never off)
@@ -131,13 +134,16 @@ var PROMET_DEFS = PROMET_DEFS || [];
         // ---- the nose: two angular head lamps high on the lamp face (parts of their own, their outer corners swept up), a body-colour
         //      panel between them with one slim slot (the garage's head lamps and grille: K.deli, mounts.zarometi, maska) ----
         const HY = 0.73, HZ = 0.47, HP = [[-0.13, -0.035], [0.06, -0.05], [0.15, -0.02], [0.17, 0.045], [0.1, 0.06], [-0.11, 0.03]];
+        { // (behind the lamp face, seen once the grille or a lamp is off: dark across the whole opening, 3.5 cm behind the skin in the middle, 4 cm at the lamps, so a dent does not bring paint through it)
+          const q = (y, z, d) => [1.688 - (y - 0.574) * 0.0642 - d, y, z], o = { part: 'body', inner: true, sub: 'hole' };
+          face([q(0.529, -0.247, 0.035), q(0.529, 0.247, 0.035), q(0.821, 0.247, 0.035), q(0.821, -0.247, 0.035)], [0.07, 0.07, 0.08], [1, 0, 0], o);
+          for (const sd of [-1, 1]) face([q(0.529, sd * 0.227, 0.04), q(0.529, sd * 0.638, 0.04), q(0.813, sd * 0.643, 0.04), q(0.821, sd * 0.227, 0.04)], [0.05, 0.05, 0.055], [1, 0, 0], o); }
         K.deli('zarometi', () => { for (const sd of [-1, 1]) { const hz = sd < 0 ? 'headL' : 'headR';
           K.headLamp(1.6855, HY, sd * HZ, 0.06, { pts: HP, ring: B, ringW: 0.012, host: hz });
-          for (const o of [{ host: hz }, { part: 'body', inner: true, sub: 'hole' }]) K.rect(1.6815, HY, sd * (HZ + 0.02), 0.3, 0.1, [0.05, 0.05, 0.055], o);   // (the lamp's dark rim, which goes with it; and under it its socket on the body: seen once it is knocked out)
+          K.rect(1.6815, HY, sd * (HZ + 0.02), 0.3, 0.1, [0.05, 0.05, 0.055], { host: hz });   // (the lamp's dark rim, which goes with it)
           for (const dz of [-0.06, 0.06]) {   // (behind the lens the main and the dipped beam's bowls, a bulb in each)
             K.discX(1.6905, HY, sd * (HZ + dz), 0.032, 5, [0.7, 0.72, 0.76], 1, { host: hz });
             K.discX(1.6915, HY, sd * (HZ + dz), 0.016, 4, [1, 0.99, 0.94], 1, { host: hz }); } } });
-        K.rect(1.684 + 0.002, 0.745, 0, 0.36, 0.03, K.black, { part: 'body', inner: true, sub: 'hole' });   // (the grille's opening, dark: seen once the grille is knocked off)
         K.rect(1.657, 0.745, 0, 0.36, 0.03, K.black, { part: 'body', inner: true, noDent: true });   // (its second face, set back and never dented: a hit in the middle presses the first one behind the sheet)
         K.part('grille', () => K.deli('maska', () => { K.grille(1.684, 0.745, 0, 0.36, 0.03, { slats: 1 }); K.rect(1.6855, 0.775, 0, 0.5, 0.008, K.shade(P, 0.7), { part: 'grille' }); }));   // (a narrow slot between the lamps; a crease over it)
         // ---- the front bumper: the big trapezoid intake (wide at the foot), the plate over it; the indicators upright by the intake's

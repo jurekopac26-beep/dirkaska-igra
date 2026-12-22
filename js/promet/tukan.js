@@ -72,6 +72,9 @@ var PROMET_DEFS = PROMET_DEFS || [];
         for (const s of 'LR') R.push({ part: 'mirror' + s, x: [0.4, 1.1], y: [0.62, 1.14], side: s, out: true, points: true });
         for (const s of 'LR') R.push({ part: 'door' + s, x: [XB, XD0], bands: ['side', 'window'], y: [0.31, 1.45], side: s },
           { part: 'door2' + s, x: [XD1, XB], bands: ['side', 'window'], y: [0.31, 1.45], side: s });
+        // (the lamp face's skin leaves with the parts on it: its middle with the grille, its sides with the lamps; y out of reach: the shell's panels only, never a primitive)
+        R.push({ part: 'grille', x: [1.66, 1.685], bands: ['crown'], y: [-9, -8] });
+        for (const s of 'LR') R.push({ part: 'head' + s, x: [1.66, 1.685], bands: ['edge'], side: s, y: [-9, -8] });
         R.push({ part: 'bumperF', x: [1.3206, 2.4], bands: ['tuck', 'side'], y: [-1, 0.535] }, { part: 'bumperF', x: [1.685, 2.4], bands: ['window', 'edge', 'crown'] });
         R.push({ part: 'bumperR', x: [-2.4, -1.3606], bands: ['tuck', 'side'], y: [-1, 0.545] }, { part: 'bumperR', x: [-2.4, -1.665], bands: ['window', 'edge', 'crown'] });
         for (const s of 'LR') R.push({ part: 'body', x: [XD0, 1.685], bands: ['tuck', 'side', 'window'], y: [-1, 0.95], side: s });   // (the front fenders: the body's, never off)
@@ -138,16 +141,18 @@ var PROMET_DEFS = PROMET_DEFS || [];
           K.at(A.x, A.y + A.r, z, () => { for (let i = 0; i < n; i++) { const b0 = a0 + (Math.PI - 2 * a0) * i / n, b1 = a0 + (Math.PI - 2 * a0) * (i + 1) / n;
             face([Q(b0, r0), Q(b1, r0), Q(b1, r1), Q(b0, r1)], K.shade(P, 0.8), [0, 0, sd]); } }, { part: 'body' });   // (by name: by its point the front one would be the mirror's)
         }
+        { // (behind the lamp face, seen once the grille or a lamp is off: dark across the whole opening, 3.5 cm behind the skin in the middle, 4 cm at the lamps, so a dent does not bring paint through it)
+          const q = (y, z, d) => [1.685 - (y - 0.539) * 0.0911 - d, y, z], o = { part: 'body', inner: true, sub: 'hole' };
+          face([q(0.494, -0.245, 0.035), q(0.494, 0.245, 0.035), q(0.811, 0.245, 0.035), q(0.811, -0.245, 0.035)], [0.07, 0.07, 0.08], [1, 0, 0], o);
+          for (const sd of [-1, 1]) face([q(0.494, sd * 0.225, 0.04), q(0.494, sd * 0.633, 0.04), q(0.803, sd * 0.643, 0.04), q(0.811, sd * 0.225, 0.04)], [0.05, 0.05, 0.055], [1, 0, 0], o); }
         // ---- the nose: wide low rectangular head lamps on the lamp face (parts of their own: no chrome bar, a dark surround), a body-coloured
         //      panel between them with one slim black slot (the garage's head lamps and grille in their places: mounts.zarometi, maska) ----
         K.deli('zarometi', () => { for (const sd of [-1, 1]) { const hz = sd < 0 ? 'headL' : 'headR';
           K.headLamp(1.678, 0.7, sd * 0.47, 0.07, { shape: 'rect', w: 0.34, h: 0.13, ring: D, host: hz });
-          K.rect(1.6745, 0.7, sd * 0.47, 0.354, 0.144, [0.05, 0.05, 0.055], { part: 'body', inner: true, sub: 'hole' });   // (its socket, dark: seen once the lamp is knocked out)
           if (K.hi) K.discX(1.6835, 0.7, sd * 0.4, 0.045, 8, [0.7, 0.72, 0.76], 1, { host: hz });       // (the projector by the slot, the reflector strip out by the corner)
           if (K.hi) K.discX(1.6845, 0.7, sd * 0.4, 0.018, 6, [1, 0.99, 0.94], 1, { host: hz });
           K.rect(1.6835, 0.7, sd * 0.53, 0.17, 0.05, [0.72, 0.74, 0.78], { host: hz });
           K.rect(1.6838, 0.735, sd * 0.53, 0.17, 0.012, AMB, { host: hz }); } });
-        K.rect(1.677 + 0.002, 0.7, 0, 0.56, 0.032, K.black, { part: 'body', inner: true, sub: 'hole' });   // (the grille's opening, dark: seen once the grille is knocked off)
         K.part('grille', () => K.deli('maska', () => K.grille(1.677, 0.7, 0, 0.56, 0.032, { slats: 0 })));   // (the slot between the lamps)
         // ---- the front bumper: a wide low intake with three slats, the plate over it, round fog lamps in the bumper's corners; the indicators
         //      (on the bumper, the repeaters on the fenders), the black lips under the bumpers (mounts.zmigavci, mounts.aero) ----
