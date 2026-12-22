@@ -53,7 +53,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     // (the radiator) with the oval intake recessed into it ('nose'); the driver reclined under the wrap-around screen, the roll hoop behind
     // his head; the wishbones, coil-overs and drive shafts out to the wire wheels; the V8's four exhaust stacks a side out of the cover's
     // flanks, curling up behind the engine (flared, fanned across); small chrome mirrors on stalks ('mirrorL' / 'mirrorR'). Under the
-    // cover (the inner block) the V8 with its trumpets and the stacks' roots, the gearbox; behind the nose the radiator. The livery: the
+    // cover (the inner block) the V8 with its trumpets and the stacks' roots, the gearbox; behind the nose the radiator; under the floor
+    // (the inner block too, for the garage's view from below) the undertray, the seat tank, the frame's lower tubes, the sump. The livery: the
     // paint, a stripe along the top from the nose to the tail and round the intake (the stripe colour), louvres in the cover, white number
     // roundels on the flanks and the start number on the cover
     look: {
@@ -75,7 +76,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         engine: [-0.72, 0.52], engRear: true, crush: { x0: 0, x1: 0, z: 0 },   // (the V8's top under the cover; no roof: a crushed roof bends nothing)
       },
       wheels: { style: 'wire', w: 0.135, wR: 0.175, rimK: 0.62, arch: false },
-      hi: true, budget: { inner: 1100 }, budgetHi: { inner: 1600 },   // (the V8's bay in full: the Visoki build adds its small parts)
+      hi: true, budget: { inner: 1400 }, budgetHi: { inner: 2050 },   // (the V8's bay in full and the underside, both in the inner block: 1295, Visoki 1981)
       regions: [{ part: 'cover', x: [-2, -0.34], bands: ['window', 'edge', 'crown'] }],   // (for the loft's panels and decals: every primitive is in an explicit part)
       build(K) {
         const P = K.paint, S = K.strp, B = K.black, G = K.GLASS, CH = K.chrome, UND = K.shade(P, 0.55), WH = [0.95, 0.95, 0.93];
@@ -212,6 +213,52 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           }
         }));
         K.box(-1.28, 0.16, 0, 0.42, 0.2, 0.24, 0, [0.42, 0.43, 0.45], null, false, { inner: true, part: 'body' });
+        // ---- the underside (the garage's view from below), all of it under the loft's floor and above the sills' lower edge, in the
+        //      inner block: the riveted alloy undertray from the front cross-member to the seat's bulkhead, the seat tank's belly in its
+        //      cut-out on two straps; behind the bulkhead the bay open: the frame's lower tubes and cross tubes, the dry sump, the bell
+        //      housing's cover and the final drive's under the gearbox, the fuel line back to the pump, the brake pipes (a tee under the
+        //      pedals, one pipe back along the frame) and their hoses out along the lower wishbones. As on such a car: no exhaust under it
+        //      (the eight stacks go up behind the engine) and no guard under the sump; the front bay left open for the garage's anti-roll
+        //      bar (x 1.13), the parts round the rear one (x -0.93) below it and between its clamps ----
+        K.part('body', () => K.inner(() => {
+          const PAN = [0.63, 0.64, 0.67], TANK = [0.52, 0.53, 0.56], CAST = [0.5, 0.51, 0.53], ALU = [0.66, 0.67, 0.69], FR = [0.36, 0.38, 0.41], COP = [0.7, 0.42, 0.25], BRASS = [0.72, 0.56, 0.24];
+          const fx = K.fx, rx = K.rx, yb = (x) => L.prop(x, 'yb'), fw = (x) => L.prop(x, 'w') * 0.93 - 0.008, down = (Q, col) => face(Q, col, [mid(Q)[0], -5, 0]);
+          const strip = (xa, za, xb, zb, dy, col) => down([[xa, yb(xa) + dy, za[0]], [xa, yb(xa) + dy, za[1]], [xb, yb(xb) + dy, zb[1]], [xb, yb(xb) + dy, zb[0]]], col);   // (a panel under the floor, dy over the sill's edge)
+          const line = (pts, col, r) => K.sweep([[r || 0.0045, 0], [-(r || 0.0045) / 2, (r || 0.0045) * 0.87], [-(r || 0.0045) / 2, -(r || 0.0045) * 0.87]], pts, col);
+          const plug = (x, y, z) => K.cyl([x, y, z], [x, y - 0.003, z], 0.011, STEEL, { n: 5, capA: null });
+          const XS = [1.072, 0.8, 0.4, 0.02, -0.05], ry = (x) => yb(x) + 0.011, py = (x) => yb(x) + (x > -0.34 ? 0.016 : 0.012);
+          for (let i = 0; i < 4; i++) strip(XS[i], [-fw(XS[i]), fw(XS[i])], XS[i + 1], [-fw(XS[i + 1]), fw(XS[i + 1])], 0.02, PAN);   // (the undertray)
+          for (const sd of [-1, 1]) strip(-0.05, [sd * 0.225, sd * fw(-0.05)], -0.34, [sd * 0.225, sd * fw(-0.34)], 0.02, PAN);
+          K.bar([1.072, yb(1.072) + 0.012, -0.21], [1.072, yb(1.072) + 0.012, 0.21], 0.01, FR);   // (the front cross-member at its leading edge)
+          K.box(-0.195, yb(-0.195) + 0.004, 0, 0.27, 0.024, 0.44, 0, TANK);   // (the seat tank's belly)
+          for (const x of [-0.11, -0.28]) strip(x - 0.012, [-0.225, 0.225], x + 0.012, [-0.225, 0.225], 0.0025, FR);   // (its straps)
+          for (const sd of [-1, 1]) K.sweep(dia(0.009), [[-0.345, ry(-0.345), sd * 0.25], [-0.62, ry(-0.62), sd * 0.229], [-1.0, ry(-1.0), sd * 0.2], [-1.36, ry(-1.36), sd * 0.145]], FR);   // (the frame's lower tubes)
+          K.bar([-0.345, ry(-0.345), -0.25], [-0.345, ry(-0.345), 0.25], 0.009, FR, { n: 4 }); K.bar([-1.21, ry(-1.21), -0.168], [-1.21, ry(-1.21), 0.168], 0.009, FR, { n: 4 });   // (its cross tubes: behind the seat, under the gearbox)
+          K.box(-0.67, 0.119, 0, 0.44, 0.031, 0.24, 0, CAST); plug(-0.6, 0.119, 0.07);   // (the dry sump, its drain plug)
+          K.box(-1.05, 0.129, 0, 0.07, 0.03, 0.17, 0, CAST);   // (the bell housing's lower cover)
+          K.box(-1.145, 0.14, 0, 0.09, 0.024, 0.2, 0, CAST);   // (the final drive's cover under the gearbox's nose)
+          line([[-0.33, 0.118, -0.134], [-0.9, 0.126, -0.134], [-0.97, 0.127, -0.134], [-1.06, 0.165, -0.138]], BRASS);   // (the fuel line: from the tank along the sump, up to the pump)
+          K.box(1.04, py(1.04) - 0.006, 0, 0.022, 0.012, 0.022, 0, BRASS); line([[1.04, py(1.04), -0.19], [1.04, py(1.04), 0.19]], COP);   // (the brake pipes: the tee under the pedals, across)
+          line([[1.04, py(1.04), 0.19], [0.8, py(0.8), 0.24], [-0.339, py(-0.339), 0.24], [-0.4, py(-0.4), 0.262], [-0.62, py(-0.62), 0.245], [-1.0, py(-1.0), 0.216], [-1.224, py(-1.224), 0.185]], COP);   // (back under the tray and along the frame)
+          line([[-1.224, py(-1.224), 0.185], [-1.224, py(-1.224), -0.185]], COP);
+          for (const sd of [-1, 1]) {   // (the hoses out under the lower wishbones' rear legs)
+            line([[1.04, py(1.04), sd * 0.19], [fx - 0.167, 0.161, sd * 0.2], [fx - 0.022, 0.187, sd * 0.545]], COP);
+            line([[-1.224, py(-1.224), sd * 0.185], [rx - 0.158, 0.16, sd * 0.2], [rx - 0.022, 0.177, sd * 0.545]], COP);
+          }
+          if (K.hi) {
+            const RIV = [0.74, 0.75, 0.78];
+            for (const x of [0.8, 0.4, 0.02]) strip(x - 0.012, [-fw(x - 0.012), fw(x - 0.012)], x, [-fw(x), fw(x)], 0.017, RIV);   // (the tray's riveted joints, the rows along the frame's tubes)
+            for (const sd of [-1, 1]) { strip(1.06, [sd * 0.212, sd * 0.224], 0.8, [sd * 0.249, sd * 0.261], 0.017, RIV); strip(0.788, [sd * 0.249, sd * 0.261], -0.34, [sd * 0.255, sd * 0.267], 0.017, RIV); }
+            strip(1.0, [-0.09, 0.09], 0.86, [-0.09, 0.09], 0.0165, TANK);   // (the hatch under the pedals)
+            plug(-0.3, yb(-0.3) + 0.004, 0.12); K.cyl([-0.33, 0.118, -0.134], [-0.352, 0.118, -0.134], 0.009, BRASS, { n: 5, capA: null });   // (the tank's drain plug, the fuel tap)
+            line([[-1.06, 0.165, -0.138], [-1.14, 0.29, -0.145]], BRASS);
+            for (const x of [-0.5, -0.59, -0.68, -0.77]) K.bar([x, 0.119, -0.11], [x, 0.119, 0.11], 0.004, ALU, { n: 3 });   // (the sump's fins)
+            K.cyl([-0.5, 0.133, 0.145], [-0.62, 0.133, 0.145], 0.02, ALU, { n: 6 });   // (the scavenge pump on its flank, its pipe back to the tank's)
+            line([[-0.62, 0.128, 0.145], [-0.89, 0.128, 0.132], [-0.97, 0.128, 0.132], [-1.03, 0.22, 0.15]], COP, 0.006);
+            plug(-1.145, 0.14, 0); plug(-1.3, 0.16, 0);   // (the final drive's and the gearbox's drain plugs)
+            for (const sd of [-1, 1]) K.box(rx + 0.165, ry(rx + 0.165) - 0.003, sd * 0.205, 0.028, 0.055, 0.026, 0, FR);   // (the rear wishbones' front pick-ups on the frame)
+          }
+        }));
         K.deli('akumulator', () => K.part('body', () => K.inner(() => {   // (the stock battery: small, low in the nose on its rails; the garage's in its place)
           K.box(1.31, 0.15, 0, 0.16, 0.13, 0.12, 0, [0.08, 0.08, 0.09], [0.16, 0.16, 0.18], true);
           for (const sd of [-1, 1]) K.cyl([1.35, 0.28, sd * 0.035], [1.35, 0.295, sd * 0.035], 0.01, [0.62, 0.63, 0.66], { n: 4, capA: null });

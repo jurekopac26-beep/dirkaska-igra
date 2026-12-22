@@ -75,6 +75,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Kotor, Črna gora: dan dirke (Pregled 16.25, #1627) | biketraveler | `dodelava/kotor-dan-dirke` | #1713 | v delu 9. 12. |
 | Izoard, Francija: dodelava z dnem dirke (`js/world-izoard-dan.js`) | partyslo | `dodelava/izoard` | #1248 | v delu 18. 12.: spojen `main`, proračun telefona. Živa pot je #1248 (#1323 ima starejši Izoard). |
 | STRELICA 61: motorni prostor na ravni KOLIBRIJA (V8 v notranjem bloku, Visoki; odločitev 22. 12.) | jure.kopac26 | `masina/strelica` | #1973 | osnutek 22. 12.: zunanjost enaka trikotnik za trikotnikom, notranji blok 456 → 1014 (Visoki 1528). Ista datoteka kot #1884, druge vrstice; združi neodvisno. |
+| STRELICA 61: podvozje za pogled od spodaj v garaži (odločitev uporabnika 22. 12.) | jure.kopac26 | `podvozje/strelica` | osnutek | osnutek 22. 12.: lupina enaka (1200), notranji blok 1295, Visoki 1981; po #1973 |
 
 ## Različica 1.0 (odločitev uporabnika 7. 11. 2026)
 - Nova mapa, misije in vse zraven: **različica 2.0**, pred izidom gumb NEUPORABNO (9. 11.).
