@@ -7,7 +7,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
-| Notranjost KONDORJA GT na ravni KOLIBRIJA; nato poškodbe v garaži (po #1868) | biketraveler | `notranjost/kondor` | #1882 | osnutek 22. 12.: v delu; vsebuje #1854 |
+| Notranjost KONDORJA GT na ravni KOLIBRIJA; nato poškodbe v garaži (po #1868) | biketraveler | `notranjost/kondor` | #1882 | Ready 22. 12.: notranjost narejena, vsebuje #1854 (gre prvi); poškodbe v garaži čakajo #1868 |
 | Garaža: deli KONDORJA GT (35 delov po meri, seznam na #382) | biketraveler | `garaza/kondor-gt-deli` | #1854 | Ready 22. 12.: vseh 38 mest, pregled 15/15; čaka CI in Združevanje |
 | Popravek rdečega `main`: kit.test.js (medved), odsevnika iz `avti-realizem.js` (#1618) v četrtinah | biketraveler | `popravek-main-kit-medved` | #1795 | Ready 21. 12.: odsevnika na `bumperR`, kit in povezani zeleni |
 | Popravek `main`: zvok v dirki (telefon Android: brez zvoka na vseh progah, v garaži zvok dela; Koordinacija 20. 12.) | biketraveler | `popravek/zvok-main` | #1793 | osnutek 20. 12.: samozagon konteksta med dirko + utrditev odklepa; povezani 12/12, sound, zvok-dirka, menu-zvok zeleni |
