@@ -71,6 +71,15 @@ try {
   await page.waitForFunction(() => GarazaOsnova.prazen(__garage.G.cur.spec.skoda), null, { timeout: 150000 }).catch(() => {});   // (the car itself at the service's end, its animation over)
   const cel = await page.evaluate(() => { const c = __garage.G.cur; return { st: GarazaOsnova.stanje(c.spec.skoda), char: c.v.charU ? c.v.charU.value.w : 0, luc: Array.from(c.v.lightBroken || []), okna: Array.from(c.v.winBroken || []) }; });
   T.check('Popravi: the car whole again (lamps, glass; the state for a car\'s file: cel)', cel.st.cel === true && !cel.st.deli.length && !cel.char && !cel.luc.some(Boolean) && !cel.okna.some(Boolean), JSON.stringify(cel).slice(0, 300));
+  // 4. the damage on that one car only: the same model built whole after a damaged one is whole (22. 12.: the knocks went into the model's shared body); one car of each kind of body
+  const vsi = await page.evaluate(() => { const G = __garage.G, s0 = G.cur.spec, out = {}, pos = () => Array.from(G.cur.v.body.geometry.attributes.position.array);
+    for (const id of ['pico', 'formula', 'kolibri', 'titan']) { const M = Core.MODELS.find(m => m.id === id), L = M.len / 2, W = M.wid / 2;
+      const dirka = { k: 0.7, blato: 0.5, scr: 0.6, udarci: [{ lx: L * 0.8, lz: -W * 0.6, amt: 0.3 }, { lx: 0.1, lz: W, amt: 0.25 }], lost: [], luc: [1, 0, 0, 1], okna: [1, 0, 1, 0], wl: 0, roof: 0.3, dmg: 0.6, dz: [0.3, 0.3, 0.3, 0.3], cd: [0.3, 0.3, 0.3, 0.3] };
+      const show = (skoda) => { G.show(Object.assign({}, s0, { M, deli: null, wreck: null, cond: { clean: 1, body: 1, engine: 1 }, skoda })); return pos(); }, raz = (a, b) => { let n = 0; for (let i = 0; i < a.length; i++) if (Math.abs(a[i] - b[i]) > 0.005) n++; return n; };
+      const cel = show(null), sk = show({ dmg: 0.6, cona: { spredaj: 0.6 }, lost: [], kolesa: [0, 0, 0, 0], praske: 0.6, dirka }), v = G.cur.v, vid = v.lightBroken[0] && v.lightBroken[3] && v.winBroken[0] && v.winBroken[2] && v.dirtU.value === 0.7 && v.scrU.value === 0.6;
+      out[id] = { udrto: raz(cel, sk), vid: !!vid, potem: raz(cel, show(null)) }; }
+    return out; });
+  T.check('every kind of body: the damage shows, and the same model built whole after it is whole', Object.values(vsi).every(q => q.udrto > 50 && q.vid && q.potem === 0), JSON.stringify(vsi));
   T.check('no page errors', errors.length === 0, errors.slice(0, 5).join(' | '));
 } catch (e) {
   T.check('test ran through', false, e.stack || String(e));

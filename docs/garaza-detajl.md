@@ -59,6 +59,8 @@ return G;
 ```
 - Samo prikaz: datoteka avta ne piše v shrambo, ne spreminja `ctx.skoda` in ne kliče `Render.garageState`. Fizika vožnje in model trkov ostaneta.
 - Preverjeno z dirko s trkom (`tests/browser/garaza-skoda-brez.test.mjs`): karoserija garaže se od tiste na cilju razlikuje za manj kot 2 cm, luči, stekla, deli, kolesa, praske, umazanija in saje so enaki.
+- Dva zapisa škode, nikoli oba hkrati: natančno stanje `skoda.dirka` ima prednost; `wreck` (#1766, prenos v naslednjo dirko) garaža nariše samo na sličicah in pri starejši shrambi brez `dirka`. »Popravi« in servis karoserije počistita oba.
+- Vsi avti (22. 12., brskalnik): pri vseh 59 avtih iz garaže so udrtine, luči, stekla, odpadli deli, praske in umazanija vidni. Popravljeno: udrtine so šle v skupno karoserijo modela, zato je bil udrt tudi nov avto istega modela (`garageState` ima zdaj svojo kopijo). 11 starejših modelov nima snemljivih koles (tudi v dirki ne). 12 prometnih modelov (`p…`) v garaži ni.
 
 ## Gradnik
 ```js
