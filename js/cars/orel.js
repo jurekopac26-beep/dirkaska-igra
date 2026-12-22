@@ -85,6 +85,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
                                  //   the small lines, cables, straps and levers gone, the wheel, the dashboard, the bucket and the engine's block kept; the outer shell 1372 as before)
       wheels: { style: 'slick', w: 0.3, wR: 0.33, gap: 0.05 },
       build(K) {
+        // (the inner block since the trim of 22. 12.: the cockpit and the engine bay 1366 of 1400; Visoki 1662 of 1750; the small lines, cables, straps and levers gone)
         const P = K.paint, S = K.strp, B = K.black, D = K.dark, G = K.GLASS, RED = K.rgb(0xd0141a), MESH = [0.05, 0.05, 0.055];
         // ---- the shell: the paint, the glass (windscreen, side windows, the small rear window), the tuck all round black (the skirts) ----
         const L = K.loft(K.body.secs, (k, e, kind, at) => {
@@ -278,8 +279,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         // seen once the cover or the bonnet opens or goes): the crankcase (K.engine: the fire's and the smoke's seat, as before), the two
         // banks with their heads and valve covers, the plenum with its ten runners and the airbox under the roof's duct, five primaries a
         // side into a collector and the silencer at the tail pipes, the transaxle behind, the dry sump's tank, the coolant's header tank;
-        // in the nose the radiator's core with its hoses, the battery, the brake fluid; Visoki (K.hi): the coils, the rails, the fins,
-        // the bay's brace, the dampers over the gearbox, the caps and clamps. No lettering anywhere.
+        // in the nose the radiator's core and the battery; Visoki (K.hi): the coils, the rails, the fins,
+        // the bay's brace, the dampers over the gearbox, the caps. No lettering anywhere.
         K.engine(-1.25, 0.22, 0, { l: 0.8, w: 0.34, h: 0.46, col: [0.6, 0.61, 0.64], cover: [0.1, 0.1, 0.11] });
         { const IN = { inner: true, part: 'body' }, inn = (n, x) => Object.assign({ n }, IN, x), hi = K.hi;
           const ALU = [0.6, 0.61, 0.64], CAST = [0.44, 0.45, 0.47], CARB = [0.1, 0.1, 0.11], HOSE = [0.07, 0.07, 0.08], STEEL = [0.5, 0.47, 0.44], BLUE = [0.1, 0.2, 0.5], TANK = [0.72, 0.73, 0.75];
