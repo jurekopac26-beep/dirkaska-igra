@@ -27,6 +27,39 @@ Dodelava 8. 12. 2026 (croatiadata, O-28-6, merilo Pikes Peak): **15 imen** po OS
 
 Kaj o cesti pove OSM: zgornji del II/549 (od starta do doline) je **enopasovna cesta, odprta novembra 2022**, z osmimi izogibališči (s ≈ 226, 571, 731, 937, 1530, 1720, 1829, 2029), za vozila do 6 m in 3,5 t, gladek asfalt, **od 1. 11. do 30. 4. zaprta** in pozimi ne pluženi; spodnji del je dvopasoven, skozi vas omejitev 50 km/h. Igra ima cesto širšo (9,2 m). Odločitev 9. 12. (»krasnahorka-sirina«, možnost 2: en pas z izogibališči) je bila preizkušena 9. 12. in ni uveljavljena: OSM ima `lanes=1` brez `width` (od s ≈ −176 do 2435; dvopasovni del od 2435 naprej), osem izogibališč (`highway=passing_place`) pri s ≈ 225, 570, 730, 935, 1530, 1720, 1829, 2024. V dirki 13 avtov (3–8 semen, logika tekmecev nespremenjena) pri 4 m (polovica 2,0; ožja kot 3,25 m po OSM) tekmec v vsaki dirki zleti s ceste v Serpentini 3 (s ≈ 1776) in stoji 3,5 s, dokler ga ne rešijo redarji. Pri 4,8 m se to zgodi v 2 dirkah od 8, pri 5,6 m v 1 od 8, pri 9,2 m v nobeni. Zato do nove odločitve (#1626) cesta ostane 9,2 m. Gradbišči iz OSM (s ≈ 2580–2830 in 3125–3245) nista narisani, ker njuno stanje danes ni znano.
 
+Popravki realizma 21. 12. 2026 (biketraveler, `keepOut` in `poti` v `js/world-krasnahorka.js`), lege iz OSM:
+- **parkirišče P2** za avtobuse (pot 1537278790, s ≈ 2700–2815), stopnice z ograjo do pešpoti;
+- **makadamski odcep** pri s ≈ 512 (pot 1214398626), zaporna ograja je pred ustjem odprta. Odcepa pri s ≈ 3139 in 3164 sta bila v igri že prej. Intervencijska pot pri s ≈ 3264 (pot 1537275011) je narisana kot kolovoz: od ceste gre pod kotom 29°, kar je za stranski odcep igre preostro;
+- **24 kolovozov, poti in pešpoti** do 70 m od ceste;
+- **razgledišči** pri cesti in pod gradom: pas pogleda brez dreves; **opuščeni rov** (kamnit portal v nasipu), **trije geodetski mejniki**.
+
+Predpostavke (OSM jih ne pove): širine poti (kolovoz 2,5 m, steza 0,8 m, pešpot 1,5 m), gramoz na P2, mere rova, videz mejnikov. Ni narisano: gradbišče (stanje ni znano) in izogibališča (odločitev uporabnika, glej spodaj). Poraba v merjenju `tools/perf-gore-slika.mjs`: 132 → 135 klicev, 304 → 309 tisoč oglišč.
+
+**Teren pod gradom** (21. 12. 2026): `js/world-gore.js` ni bral `pads` iz sloga proge, zato je bil grad do 18 m globoko v hribu (višinski model ima v sebi tudi stavbo). Zdaj stoji na treh ravnih ploščadih, vozišče je nespremenjeno; test `tests/browser/krasnahorka.test.mjs`. S kamero za avtom se do cilja razlika skoraj ne vidi (največ 1,5 % slike, pri s 3318), zato je slika iz proste kamere: `docs/slike/realizem/krasnahorka-grad-teren.webp`.
+
+**Izogibališča po OSM**: samo točke `highway=passing_place` z oznako `direction`; **dolžine in širine OSM nima** (tudi cesta je brez `width`, ima `lanes=1`). Poti v OSM so narisane proti smeri dirke; stran je sklep iz `direction` in vožnje po desni.
+
+| s (m) | OSM točka | `direction` | stran v smeri dirke |
+|---|---|---|---|
+| 226 | 9848742238 | forward | leva |
+| 571 | 9848742251 | backward | desna |
+| 731 | 10863454030 | backward | desna |
+| 938 | 10863454066 | backward | desna |
+| 1528 | 10863454065 | backward | desna |
+| 1718 | 11251644448 | backward | desna |
+| 1829 | 9848742297 | forward | leva |
+| 2028 | 29776759 | forward | leva |
+
+**Odločitev uporabnika 21. 12. 2026: brez izogibališč** (možnost 1; cesta v igri je z 9,2 m že širša od enopasovne z izogibališčem). Zavrnjeni možnosti s predpostavljenimi merami (15 m in 2,5 m čez rob; 25 m in 3 m čez rob) sta samo še na sliki `docs/slike/realizem/krasnahorka-izogibalisca.webp`, v kodi ju ni.
+
+| Prej | Potem |
+|---|---|
+| ![Odcep pri 512 m, prej](../slike/realizem/krasnahorka-490m-pred.webp) | ![Odcep pri 512 m, potem](../slike/realizem/krasnahorka-490m-po.webp) |
+| ![Opuščeni rov, prej](../slike/realizem/krasnahorka-805m-pred.webp) | ![Opuščeni rov, potem](../slike/realizem/krasnahorka-805m-po.webp) |
+| ![P2, prej](../slike/realizem/krasnahorka-2700m-pred.webp) | ![P2, potem](../slike/realizem/krasnahorka-2700m-po.webp) |
+| ![P2 in stopnice, prej](../slike/realizem/krasnahorka-2815m-pred.webp) | ![P2 in stopnice, potem](../slike/realizem/krasnahorka-2815m-po.webp) |
+| ![Kolovoz in poti, prej](../slike/realizem/krasnahorka-3235m-pred.webp) | ![Kolovoz in poti, potem](../slike/realizem/krasnahorka-3235m-po.webp) |
+
 Pregled grafike (O-28-6, točka 5): **sonce z jugovzhoda** (`sunOff`, kot v resnici na 48,6° S; prej s severozahoda, zato je bil grad s ceste v senci in siv), **kamnit okvir vrat** vhodnega stolpa, višji parapet ob vratih, **skale golega hriba** od 9 m od ceste (do 90), da se goli apnenčasti hrib vidi s kamere za avtom. Poraba: 116 klicev, 205 tisoč oglišč.
 
 Tla ob cesti od 2,5 do 55 m ureja PR #1150 (chase), tu niso podvojena. Fizika vožnje nespremenjena.
