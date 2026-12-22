@@ -350,6 +350,8 @@
       const t = kgSnowTex.clone(); t.needsUpdate = true; t.repeat.copy(m.map.repeat); t.offset.copy(m.map.offset); t.anisotropy = m.map.anisotropy; out.ownTex.push(t);
       const ca = o.geometry && o.geometry.attributes.color, r = ca ? ca.getX(0) : 1, g = ca ? ca.getY(0) : 1, b = ca ? ca.getZ(0) : 1;   // (the run-offs' beige vertex colours made white again: the snow over the gravel)
       m.map = t; m.color.setRGB(0.96 / Math.max(0.5, r), 0.97 / Math.max(0.5, g), 1.0 / Math.max(0.5, b)); m.needsUpdate = true; } });
+    // the flags keep their dyes: the season's snow turned the Swedish yellow cross pale, and the low sun burnt it white
+    out.root.traverse(o => { if (o.name === 'flags' && o.geometry && o.geometry.attributes.color) o.geometry.attributes.color.noSeason = true; });
     if (out.asphaltMat && out.asphaltMat.color) out.asphaltMat.color.multiply(new THREE.Color(1.05, 1.06, 1.09));
     // the roadside's tufts and patches (userData.rob: js/world-chase-bt40.js, js/world-chase-bt65.js), built in the summer's green, the
     // buttercup's yellow and the fields' colours: render.js only half-whitens a plant's upright blades, so they stood pale yellow-green on
