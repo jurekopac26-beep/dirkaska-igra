@@ -128,7 +128,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         door: [0.36, -0.62], bumpF: 0.1, bumpR: 0.04,
         crush: { x0: -1.25, x1: 0.05, z: 0.6 },
       },
-      budget: { outer: 1480, inner: 1400 },   // (the outer as js/avti-realizem.js gives a look without a budget of its own, 1400 + 80; the cabin: the inner block over a car's 800, as KOLIBRI's; drawn only once a door opens, a pane breaks or a part is off)
+      budget: { outer: 1480, inner: 1400 }, budgetHi: { inner: 1400 },   // (the outer as js/avti-realizem.js gives a look without a budget of its own, 1400 + 80; the cabin: the inner block over a car's 800, as KOLIBRI's; drawn only once a door opens, a pane breaks or a part is off)
       wheels: { style: 'wire', w: 0.18, rimK: 0.62, gap: 0.05 },
       // the regions: the standard ones, the wings to the nose and to the tail (the lamps go with them), the tailgate (trunk) its glass alone
       regions: (std) => std.map(r => /^fender/.test(r.part) ? Object.assign({}, r, { x: [r.x[0], 2.6] }) : /^quarter/.test(r.part) ? Object.assign({}, r, { x: [-2.6, r.x[1]] })
