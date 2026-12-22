@@ -422,17 +422,24 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           // the tank under the boot's left, the brake line along the left sill to the rear axle's bay
           tub(-2.0, -1.62, 0.25, 0.31, -0.5, -0.18, SIL);
           run([[0.58, 0.29, -0.5], [0.58, 0.166, -0.5], [-0.78, 0.166, -0.5], [-0.82, 0.3, -0.5]], 0.005, CU, 3);
-          // the exhaust: the stock pipes give way to the garage's long ones, the stock silencers to its drum
-          const gp = exG === 6 || exG >= 9;
-          if (gp) { tube([0.86, 0.22, 0.235], [0.6, 0.26, -0.028], 0.024, EX, 5); run([[0.46, 0.22, 0.235], [0.52, 0.2, 0.1], [0.6, 0.26, 0.028]], 0.024, EX, 5); }
+          // the exhaust: the stock pipes give way to the garage's long ones, the stock silencers to its drum. Each of the three (stock, the
+          // garage's drum, the garage's long pipes) draws as many triangles: a part fitted leaves the inner block's count as it was (deli.test.js)
+          const gp = exG === 6 || exG >= 9, cylc = (a, b, r) => K.cyl(a, b, r, SIL, { n: hi ? 8 : 6, capA: SIL, capB: SIL, inner: true });
+          if (gp) { run([[0.86, 0.22, 0.235], [0.76, 0.225, 0.15], [0.66, 0.245, 0.03], [0.6, 0.26, -0.028]], 0.024, EX, 5);   // (the down pipes' legs to the long pipes' ends)
+            run([[0.46, 0.22, 0.235], [0.47, 0.205, 0.17], [0.5, 0.2, 0.1], [0.55, 0.225, 0.05], [0.6, 0.26, 0.028]], 0.024, EX, 5); }
           else { run([[0.86, 0.22, 0.235], [0.6, 0.225, 0.13], [0.3, 0.25, 0.045], [-0.3, 0.25, 0.045]], 0.022, EX, 5);
-            run([[0.46, 0.22, 0.235], [0.36, 0.195, 0.1], [0.2, 0.2, -0.045], [0, 0.25, -0.045], [-0.3, 0.25, -0.045]], 0.022, EX, 5);
-            for (const sd of [-1, 1]) { K.cyl([-0.3, 0.25, sd * 0.045], [-0.62, 0.25, sd * 0.045], 0.04, SIL, { n: hi ? 8 : 6, capA: SIL, capB: SIL, inner: true });   // (a resonator)
-              K.box(-0.46, 0.285, sd * 0.045, 0.02, 0.075, 0.012, 0, IR, IR, true, U);                                                                 // (its hanger from the tunnel's roof)
-              run([[-0.62, 0.25, sd * 0.045], [-0.85, 0.2, sd * 0.05], [-1.25, 0.2, sd * 0.06], [-1.5, 0.25, sd * 0.07]].concat(exG ? [[-1.9, 0.24, sd * 0.03]] : [[-1.55, 0.25, sd * 0.07]]), 0.02, EX, 5);
-              K.box(-1.36, 0.23, sd * 0.065, 0.02, 0.27, 0.012, 0, IR, IR, true, U); } }                                                              // (a hanger from the bay's roof)
-          if (!exG) for (const sd of [-1, 1]) { K.cyl([-1.55, 0.25, sd * 0.07], [-1.95, 0.25, sd * 0.07], 0.048, SIL, { n: hi ? 8 : 6, capA: SIL, capB: SIL, inner: true });   // (a silencer in the tail, its tip after it)
-            K.box(-1.75, 0.29, sd * 0.07, 0.03, 0.02, 0.012, 0, IR, IR, true, U); }
+            run([[0.46, 0.22, 0.235], [0.36, 0.195, 0.1], [0.2, 0.2, -0.045], [0, 0.25, -0.045], [-0.3, 0.25, -0.045]], 0.022, EX, 5); }
+          for (const sd of [-1, 1]) {
+            if (gp) { cylc([-0.3, 0.26, sd * 0.028], [-0.36, 0.26, sd * 0.028], 0.031);                                    // (a clamp on each long pipe, its stays from the bay's roof)
+              run([[-0.9, 0.5, sd * 0.2], [-0.9, 0.3, sd * 0.06], [-0.9, 0.286, sd * 0.028]], 0.006, IR, 5); run([[-1.36, 0.5, sd * 0.2], [-1.36, 0.3, sd * 0.06], [-1.36, 0.286, sd * 0.028]], 0.006, IR, 5); }
+            else { cylc([-0.3, 0.25, sd * 0.045], [-0.62, 0.25, sd * 0.045], 0.04);                                        // (a resonator in the tunnel, the pipe on under the differential)
+              run([[-0.62, 0.25, sd * 0.045], [-0.85, 0.2, sd * 0.05], [-1.25, 0.2, sd * 0.06], [-1.5, 0.25, sd * 0.07], [-1.55, 0.25, sd * 0.07]], 0.02, EX, 5); }
+            K.box(gp ? -0.33 : -0.46, gp ? 0.29 : 0.285, sd * (gp ? 0.028 : 0.045), 0.02, gp ? 0.07 : 0.075, 0.012, 0, IR, IR, true, U);   // (a hanger from the tunnel's roof)
+            K.box(-1.36, gp ? 0.3 : 0.23, sd * (gp ? 0.2 : 0.065), 0.02, gp ? 0.2 : 0.27, 0.012, 0, IR, IR, true, U);                       // (a hanger from the bay's roof)
+            if (gp) cylc([-1.56, 0.26, sd * 0.028], [-1.62, 0.26, sd * 0.028], 0.031);                                     // (the long pipe's clamp under the boot)
+            else if (exG) cylc([-1.55, 0.25, sd * 0.07], [-1.9, 0.24, sd * 0.03], 0.026);                                  // (the pipe on to the garage's drum)
+            else cylc([-1.55, 0.25, sd * 0.07], [-1.95, 0.25, sd * 0.07], 0.048);                                          // (a silencer in the tail, its tip after it)
+            K.box(gp ? -1.59 : -1.75, gp ? 0.288 : 0.29, sd * (gp ? 0.028 : exG ? 0.05 : 0.07), 0.03, 0.02, 0.012, 0, IR, IR, true, U); }
           if (hi) { const DC = [0.42, 0.43, 0.45];
             K.cyl([-1.22, 0.375, 0], [-1.25, 0.375, 0], 0.07, UA, { n: 8, capA: null, capB: UA, inner: true });            // the differential's cover, its nose
             K.cyl([-1.0, 0.335, 0], [-0.94, 0.335, 0], 0.035, IR, { n: 6, capA: null, capB: IR, inner: true });
