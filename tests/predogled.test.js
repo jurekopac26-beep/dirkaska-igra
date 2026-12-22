@@ -276,6 +276,7 @@ try {
   tree(repo, { more: { 'fly-a.webm': BIG }, sw: true });
   for (const f of ['predogled.mjs', 'predogled-posnetki.js', 'predogled-deljene.js', 'stamp.js']) put(path.join(repo, 'tools', f), fs.readFileSync(path.join(REPO, 'tools', f)));
   put(path.join(repo, 'maketa-menija', 'x.txt'), 'the mockup');
+  put(path.join(repo, 'docs', 'x.md'), 'the notes');
   put(path.join(repo, '.gitignore'), '_site/\n');
   git('add', '-A'); git('commit', '-q', '-m', 'main');
   git('remote', 'add', 'origin', 'file://' + origin); git('push', '-q', 'origin', 'main');
@@ -294,7 +295,7 @@ try {
 
   const r = build(), S = path.join(repo, '_site'), m = (k) => path.join(S, k, 'assets', 'maps');
   const line = (k) => (r.out.split('\n').find(l => l.startsWith('#' + k)) || '').trim();
-  check('the site builds with both previews', r.st === 0 && has(path.join(S, 'beta', '7', 'index.html')) && has(path.join(S, 'beta', '8', 'index.html')) && !has(path.join(S, 'maketa-menija')), r.out.trim().split('\n').slice(-2).join(' | '));
+  check('the site builds with both previews', r.st === 0 && has(path.join(S, 'beta', '7', 'index.html')) && has(path.join(S, 'beta', '8', 'index.html')) && !has(path.join(S, 'maketa-menija')) && !has(path.join(S, 'docs')), r.out.trim().split('\n').slice(-2).join(' | '));
   check('main in the root keeps all its videos', ls(m('.')) === 'corner-a.webm fly-a.webm fly-a.webp fly-b.webm heli-a.json heli-a.webm top-a.webp' && fs.readFileSync(path.join(m('.'), 'fly-a.webm')).equals(BIG), ls(m('.')));
   const V = has(path.join(S, 'beta', '7', 'js', 'menu-data.js')) ? listOf(path.join(S, 'beta', '7', 'js', 'menu-data.js')) : null;
   check('the preview with the new menu: main\'s videos out, its own (changed, new) in, the list in js/menu-data.js', ls(m('beta/7')) === 'corner-a.webm fly-n.webm' &&
