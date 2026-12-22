@@ -33,6 +33,8 @@ node tests/run.js node --quiet                 # tih izpis: napake padlih testov
 `main`, z neshranjenimi in novimi datotekami; pred tem `git fetch origin main`): test z istim imenom ali delom imena (`js/tracks/spa.js`,
 `docs/proge/medvode.md` → `medvode`, `medvode-props`, `browser/medvode-castle` …; `js/world-montreal.js` → `montreal`, `world`), spremenjen
 test sam in teste iz kratkega seznama `RELATED` v `tests/run.js` za velike skupne datoteke (`js/core.js`, `js/game.js`, `js/render.js` …).
+Če so spremenjene samo lastne datoteke avtov (`js/cars/<id>.js`) in dokumenti, gredo `deli`, `fleet` in `browser/garage` samo čez te avte
+(`AVTI=<id,id>`, `lib/avti.js`; ročno npr. `AVTI=gad node tests/deli.test.js`), čez vse avte ponoči (`browser/garage` takrat izpusti splošne razdelke garaže, razen za avte iz `V_GARAZI`).
 `--quiet` ne izpiše ničesar za uspešen test; za padlega izpiše vrstice FAIL in zadnje vrstice (sled sklada), na koncu povzetek. Vsak test se
 sproti izpiše, ko konča (`OK   [5/27] golden.test.js (412 s)`), in vsako minuto brez izpisa vrstica s testi, ki še tečejo, in njihovim
 časom (`TEST_UTRIP=<s>`, 0 = nikoli), tako da se viseč test vidi pred mejo. Doma teče več testov hkrati (`TEST_JOBS`, privzeto pol
@@ -586,7 +588,7 @@ Datoteke v `golden/` so posnetek pravilnega obnašanja. Če spremembo naredimo *
 dodamo drevesa na progo), jih osvežimo z `npm run golden:update` in spremembo razložimo v commitu. Pri preurejanju
 kode brez sprememb obnašanja se ne smejo spremeniti. Kadar sprememba zadeva le nekaj prog, osvežimo samo njihov svet
 (`WORLD_ONLY=montreal node tests/browser/world.test.mjs --update`) in obremenitev (`PERF_ONLY=montreal node tests/browser/perf.test.mjs --update`);
-vrednosti drugih prog ostanejo.
+vrednosti drugih prog ostanejo. V Actions isto za vse štiri vrste referenc naredi vhod `proge` (`golden.yml`: `-f 'inputs[proge]=montreal,spa'`; prazen = vse proge).
 
 `golden/trki.json` (različice trkov, `trki.test.js`) ni del `npm run golden:update`: po **namerni** spremembi ene od različic jo
 zapiše samo `node tests/trki.test.js --update`. Vnosi različic 1–5 (`sim`, `arc`, `soft`, `stunt`, `old`) so varovalo, da delo na
