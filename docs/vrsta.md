@@ -11,8 +11,8 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | CI hitreje: poteki samo za Ready PR, »Meja telefona« po oznaki, Hitri krog s toliko deli, kot jih rabi (uporabnik 22. 12.) | jure.kopac26 | `popravek/ci-hitreje` | #1918 | Ready 22. 12.: samo `.github/workflows/`, povezani testi in actionlint zeleni |
 | Rdeč `main`: nestabilna testa `perf` (`gneca-spa`, 243 klicev ob meji 238) in `denar` (obvestilo izgine po 6 s); samo testa, `docs/nestabilni-testi.md`, 16 in 17 | partyslo | `popravek/gneca-spa-nestabilen` | #1835 | popravljeno 21. 12.: Spa v 8 od 8 zagonih 204 (največ 212); meja in golden ista |
 | Popravek rdečega `main`: kit.test.js (medved), odsevnika iz `avti-realizem.js` (#1618) v četrtinah | biketraveler | `popravek-main-kit-medved` | #1795 | Ready 21. 12.: odsevnika na `bumperR`, kit in povezani zeleni |
-| Popravek `main`: v dirki na telefonu (Android) še vedno ni zvoka, #1793 ni pomagal | jure.kopac26 | `popravek/zvok-dirka-telefon` | #1865 | osnutek 22. 12.: dirka sama preverja zvok, glasnost popravi, mrtev kontekst zgradi znova; v emulaciji napake ni, zato potrdi šele preizkus na telefonu |
 | Popravek `main`: zvok v dirki (telefon Android: brez zvoka na vseh progah, v garaži zvok dela; Koordinacija 20. 12.) | biketraveler | `popravek/zvok-main` | #1793 | osnutek 20. 12.: samozagon konteksta med dirko + utrditev odklepa; povezani 12/12, sound, zvok-dirka, menu-zvok zeleni |
+| V dirki na telefonu ni zvoka: **vzrok na uporabnikovem telefonu še ni znan**. Stanje zvoka v vsakem poročilu Napake in v posnetku `.rrp`; `sw.js` ne obdrži stare datoteke pod novim žigom; dirka pove, če je zvok izklopljen | jure.kopac26 | `popravek/zvok-main-3` | #2047 | Ready 22. 12.: diagnostika in varovalka, ne dokazan popravek; čaka poročilo ali posnetek s telefona |
 | Ngorongoro: optimizacija ngFar, prelet proge | biketraveler | `dodelava/ngorongoro` | #1245 | v delu 15. 12. (biketraveler): spoj svežega `main`, rdeči testi, nato Ready |
 | Garaža: deli GADA 7L (izpuh iz garaže, 35. mesto od 38; dodelil #382) | biketraveler | `garaza/gad-deli` | #1885 | 22. 12.: mesto `auspuh` (35 od 38), pregled delov 15/15, povezani testi 8 od 8; čaka CI in Združevanje |
 | Hitrejše združevanje: »Zasluge« v `docs/zasluge/`, opozorilo za golden v PR, `spoji-main` znova ustvari ustvarjene datoteke ob sporu (uporabnik 19. 12.) | partyslo | `claude/hitrejse-zdruzevanje` | #1788 | osnutek, povezani testi zeleni 19. 12. |
@@ -306,5 +306,6 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 | 21. 12. | — | Zapiranje zastarelih PR po h-03/h-04/h-09 (točka 4) | partyslo | seja teče; veje ostanejo. |
 | 21. 12. | #1596 | Lokalni pregled pred golden (točka 6); #1254, #1330, #1422, #1622 pregledani prej isti dan | partyslo | seja teče. |
 | 21. 12. | #1833 | Lokalni pregled Ready PR iz `realizem-popravek/koror` (točka 7) | partyslo | seja teče; poročilo v #1625. |
+| 21. 12. | #1804 | Dodelava: Batangas, Filipini (`dodelava/batangas-resnica`): teren ob boksih s ceste, povezava med krakoma po OSM, hiše, hišici za ograjo. | jure.kopac26 | Ready 21. 12.; pregled brez napak, »ok« prejet 22. 12.; `main` združen v vejo, čaka zelen CI in golden prek `golden.yml`. |
 
 Zgodovina (vrstni red 4. in 7. 11., premiki 10. 11., stari prevzemi, odprti PR drugih računov): `docs/arhiv/vrsta-zgodovina.md`.
