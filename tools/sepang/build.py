@@ -91,8 +91,9 @@ PIT = [15, -260, 450, 145]   # (the player's box: the 7th crew's, 5 .. 15 m: Cor
 PIT_ROW = [80, 200]
 PIT_BOX = [-30, 300, 1]   # (the garages: World's RB_LOOK.sepang.pitBox)
 # the walls by the road: the pit wall along the lane; on the left of both straights the wall in front of the big grandstand between them
-# (OSM: its front 10-11 m from the centre line of either straight)
-WALLS = [[-260, 450, 1, 2.5], [-240, 330, -1, 2.5], [4440, 4970, -1, 2.5]]
+# (OSM: its front 10-11 m from the centre line of either straight); on the right of the back straight the wall of the second pit lane
+# (OSM: the lane's middle 13-15 m from the centre line from 4470 to 4840 m; js/world-sepang.js draws it, okolica.link)
+WALLS = [[-260, 450, 1, 2.5], [-240, 330, -1, 2.5], [4440, 4970, -1, 2.5], [4450, 4846, 1, 3.1]]
 # grandstands [from, to, side, rows, roof, sections, orange, name]: the big covered grandstand between the straights (OSM building=
 # grandstand, ~600 m: its seats face the main straight on one side and the back straight on the other), the covered stands outside Turn 1
 # and before Turn 7 (OSM grandstands), open stands on the grassy banks (OSM's hillstands) inside Turn 5, outside Turns 10-11 and outside
@@ -260,10 +261,6 @@ var TRACK_DEFS = TRACK_DEFS || [];
     en: { name: 'Sepang, Malaysia', desc: %(desc_en)s },
     start: [0, 0], runoff: 1.2, inner: 4.5, side: 7, gradeForce: true, elevSmooth: 10, realKm: %(real)s,
     elev: SP_H.map((h, i) => [i / SP_H.length, h / 10]),
-    // the commentator's own lines on this circuit (Comm: the one-lap welcome; the race of more laps and the start: the shared lines)
-    comm: {
-      introOne: ["Welcome to {track}! One lap of five and a half kilometres among the oil palms, and you start {grid}.", "Here we are south of Kuala Lumpur, in the tropical heat. Fifteen turns, one lap, and you line up {grid}.", "Welcome to {track}! Down into the valley, up over the hill and back along the two long straights. One lap, and you start {grid}."],
-    },
     // named places ([HUD label, x, z, the commentator's lines]): the corners by plain descriptions, in their order round the lap
     names: [
 %(names)s
@@ -271,7 +268,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     turns: %(turns)s,   // the apexes of Turns 1-15 (their number boards): the tightening right, the left hairpin, the fast right in the valley, the sharp right at the top, the fast left and right, the double right (2), the hairpin at the bottom, the right up the hill, the right at the top, the left down the hill, the long right, the right onto the back straight, the last hairpin
     pit: %(pit)s,   // pit lane on the right of the main straight: [centre offset to the right, from, to, the player's box] (metres from the finish line)
     pitRow: %(row)s,   // the first and the last of the 13 crews' boxes (the garages: RB_LOOK.sepang.pitBox)
-    walls: %(walls)s,   // the pit wall 2.5 m past the road's edge along the lane; the walls in front of the big grandstand on the left of both straights
+    walls: %(walls)s,   // the pit wall 2.5 m past the road's edge along the lane; the walls in front of the big grandstand on the left of both straights; the wall between the back straight and the second pit lane (okolica.link), 3.1 m past the edge
     // grandstands [from, to, side (-1 left, 1 right), rows, roof, sections, orange, name]: the big grandstand between the straights (facing the main straight and, from its other side, the back straight), the covered stands outside Turn 1 and before Turn 7, the open stands on the banks inside Turn 5, outside Turns 10-11 and outside Turn 13
     stands: %(stands)s,
     zaslon: { d: -247, side: -1, off: 16.6 },   // the big screen (js/world-zaslon.js) by the grandstand on the left, turned towards the cars coming (node tools/zaslon-mesto.mjs sepang)
