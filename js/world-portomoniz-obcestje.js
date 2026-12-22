@@ -5,7 +5,8 @@
    the square, the planted bed of the roundabout above, past the road's room, and the third viewpoint (a small terrace on the slope, a low
    whitewashed parapet with a basalt coping towards the sea, a bench). After SQUARE_B (the user's choice in the PR: (a) without, (b) with) also
    the square's paving beside the road, the cobbled place below it and the lit steps down the slope. Places and surfaces from OpenStreetMap
-   (ODbL 1.0, read 22. 11. 2026; the ids by each list); all generic: no names, letters or signs. Graphics only, into the scenery's chunks (no
+   (ODbL 1.0, read 22. 11. and 21. 12. 2026; the ids by each list). Since 21. 12. also the street lamps along the
+   whole road, the power line's span over the hairpins, the two beds, the wall and the drinking-water tap in the town; all generic: no names, letters or signs. Graphics only, into the scenery's chunks (no
    draw call of its own); no def.zebras (the traffic's and the walkers' AI keep to the road as it was), the driving, physics and def.hills
    untouched
    ========================================================================= */
@@ -14,7 +15,7 @@
   if (typeof World === 'undefined' || !World.api || !World.api.PL_LOOK) return;
   const API = World.api, LK = API.PL_LOOK.portomoniz;
   if (!LK || typeof LK.extra !== 'function' || typeof LK.pre !== 'function') return;
-  const { box, cyl, ico, caGround, rng, rpHash, vrNear } = API;
+  const { box, cyl, ico, ouRod, caGround, rng, rpHash, vrNear } = API;
   let T; API.sync.push(() => { ({ T } = API); });
 
   const SQUARE_B = false;   // (a) false: the basic set; (b) true: also the square's paving, the cobbled place and the steps (the user's choice, PR #962)
@@ -49,6 +50,18 @@
   const COBBLE = [600.8, -770.5, 599.3, -766.6, 614.4, -760.9, 611.5, -753.2, 608.1, -754.5, 606.8, -751.1, 602.3, -752.8, 603.6, -756.2, 595.6, -759.2, 594.1, -755.2, 579.8, -760.6, 578.1, -757.3, 593.2, -751.1, 609.6, -744.4, 613.3, -744, 616.9, -745.1, 619.7, -746.5, 622.6, -750.2, 626.4, -763.8, 603.7, -772.8];
   const STEPS = [282.7, -685.6, 281.4, -672.6, 280.1, -667, 279.8, -660.2, 282.6, -649.4, 284, -624.8];
 
+  // the street lamps: the whole ER101 is lit (lit=yes) but the map has no single lamp, so their places are by rule: every 30 m, on the side whose
+  // barrier is nearer the road, just past it. LAMPS: 0 none, 1 the built-up stretches only, 2 the whole road (the user's choice, 21. 12. 2026)
+  const LAMPS = 2, LIT = [[640, 760], [3514, 4040]], LAMP_GAP = 30, LAMP_FAR = 11.5, LAMP_DROP = 2.5;   // (metres after the start; no lamp where both barriers are farther out)
+  // the power line (power=minor_line, cables=3, w1583398646): one span between two poles (n14407432834; n14407432830, material=steel), high over
+  // the hairpins; both poles moved past the road's barrier, up the slope (on the map they stand by the road's edge). [x, z, steel, height]: the
+  // upper one taller and the wires taut, as they drop 84 m to the lower one: over the asphalt by the upper pole at least 6 m
+  const POWER = [[360.7, -403.2, 0, 15], [220.0, -520.5, 1, 10.5]];
+  // two planted beds by the finish (landuse=flowerbed, w1503606678, w1503606677), a wall (barrier=wall, w1229147479), the tap (n12520720172)
+  const BEDS2 = [[1019.2, -814.6, 1023.2, -816.4, 1026.2, -819, 1024.8, -812.8, 1024.8, -810.4, 1018.8, -810.6],
+    [1058.6, -825.9, 1066.4, -819.9, 1068.2, -816.4, 1065.7, -816, 1063.8, -817, 1061.7, -822.1]];
+  const WALL = [991, -819.5, 991.7, -834.4, 998.8, -848.2, 999.3, -859.2], TAP = [649.3, -743.7];
+
   const white = [0.93, 0.92, 0.88], basalt = [0.3, 0.29, 0.28], wood = [0.5, 0.36, 0.22], kerbC = [0.78, 0.77, 0.74];
   const SW = 0.45, KERB = 0.15, WIDE = 1.6, TOP = 0.05;   // (the road's gravel strip past the asphalt; the kerb's top; the sidewalk's width, kerb included (the map has
   // none); its top over the road: low, as the cars' wheels may run onto it (graphics only))
@@ -72,6 +85,15 @@
   // the height of a surface at a point: past the road's room the ground; within it the verge, at the road's height
   const surfY = (x, z) => { const n = near(x, z); const g = caGround(x, z); if (n && Math.abs(n.lat) < bar(n.i, n.sd) + 0.45) return Math.max(g, T.hy[n.i] - 0.04); return g; };
 
+  // the lamps' places: [x, z, the side, the sample]
+  const lampSpots = () => { const L = []; if (!LAMPS) return L;
+    for (const [a, b] of LAMPS === 2 ? [[20, T.len - T.startS - 20]] : LIT) for (let d = a; d <= b; d += LAMP_GAP) { const i = T.idx(T.startS + d), sd = bar(i, -1) <= bar(i, 1) ? -1 : 1, o = bar(i, sd) + 0.6;
+      if (o > LAMP_FAR) continue; const x = T.px[i] + T.nx[i] * sd * o, z = T.pz[i] + T.nz[i] * sd * o, n = near(x, z);
+      if (n && Math.abs(n.lat) < bar(n.i, n.sd) + 0.3) continue;   // (in a hairpin: another leg's room)
+      L.push([x, z, sd, i]); } return L; };
+  // the poles' places: on the road's left, the slope above it
+  const poleSpots = () => POWER.map(([x, z, steel, h]) => { const n = near(x, z); if (!n) return [x, z, steel, h]; const d = -(bar(n.i, -1) + 0.9) - n.lat; return [x + T.nx[n.i] * d, z + T.nz[n.i] * d, steel, h]; });
+
   /* ---- before the terrain: the shared builder's and the road's own trees, houses and verges kept off the furniture's places ---- */
   const basePre = LK.pre;
   LK.pre = function (o) {
@@ -79,6 +101,10 @@
     for (const [x, z] of BINS) { const n = near(x, z); if (!n) continue; const p = out1(x, z, n, 0.7); exclPush(p[0], p[1], 0.9); }
     exclPush(VIEW3[0], VIEW3[1], 5);
     cells(BED, false, (x, z) => exclPush(x, z, 0.9));
+    for (const [x, z] of lampSpots()) exclPush(x, z, 0.5);
+    for (const [x, z] of poleSpots()) exclPush(x, z, 1.2);
+    for (const Q of BEDS2) cells(Q, false, (x, z) => exclPush(x, z, 0.8));
+    { const n = near(TAP[0], TAP[1]); if (n) { const p = out1(TAP[0], TAP[1], n, 0.7); exclPush(p[0], p[1], 0.9); } }
     if (SQUARE_B) { for (const Q of [SQUARE, COBBLE]) cells(Q, true, (x, z) => exclPush(x, z, 0.8)); for (let k = 0; k < STEPS.length; k += 2) exclPush(STEPS[k], STEPS[k + 1], 1.5); }
     return r;
   };
@@ -91,7 +117,7 @@
   LK.extra = function (o) { const r = base.call(this, o); const mine = lay(o); if (o.out.portomoniz) o.out.portomoniz.roadside = mine; else o.out.portomonizRoadside = mine; return r; };
 
   function lay({ scen }) {
-    const st = { zebras: 0, sidewalk: 0, bins: 0, bed: 0, views: 0, square: 0, cobbles: 0, steps: 0 }, R = rng(5310 + 977);
+    const st = { zebras: 0, sidewalk: 0, bins: 0, bed: 0, views: 0, square: 0, cobbles: 0, steps: 0, lamps: 0, poles: 0, wires: 0, beds: 0, wall: 0, taps: 0 }, R = rng(5310 + 977);
     const quad = (A, B, C, D, col) => scen.get((A[0] + C[0]) / 2, (A[2] + C[2]) / 2).quadUp(A, B, C, D, [col, col, col, col]);
     const wall = (A, B, C, D, col, ins) => scen.get((A[0] + C[0]) / 2, (A[2] + C[2]) / 2).quadO(A, B, C, D, col, ins);
 
@@ -143,6 +169,37 @@
       box(g, x - vx * 0.4, yy, z - vz * 0.4, 1.7, 0.45, 0.45, hd, wood);   // (the bench, its back to the road)
       box(g, x - vx * 0.62, yy + 0.45, z - vz * 0.62, 1.7, 0.45, 0.07, hd, wood);
       st.views++; }
+
+    // (from here on their own random numbers: what stood before stays as it was)
+    const R2 = rng(5310 + 1221), galv = [0.6, 0.62, 0.63], pine = [0.42, 0.34, 0.26];
+    // the street lamps: a galvanised mast, a short arm towards the road, a flat head. None where the ground at its place lies more than LAMP_DROP
+    // under the road (below a retaining wall, in a hairpin's hollow): no mast grows up from down there (its place stays kept off, the scenery as it was)
+    for (const [x, z, sd, i] of lampSpots()) { const g = scen.get(x, z), y = surfY(x, z); if (T.hy[i] - y > LAMP_DROP) continue; const y1 = Math.max(y, T.hy[i]) + 7.6, ix = -T.nx[i] * sd, iz = -T.nz[i] * sd, rot = Math.atan2(iz, ix);
+      cyl(g, x, y - 0.3, z, 0.1, y1 - y + 0.3, 5, galv, null, 0.055);
+      ouRod(g, [x, y1 - 0.1, z], [x + ix * 1.6, y1 + 0.25, z + iz * 1.6], 0.04, galv, 4);
+      box(g, x + ix * 1.85, y1 + 0.2, z + iz * 1.85, 0.7, 0.12, 0.26, rot, galv, [0.5, 0.52, 0.53]);
+      st.lamps++; }
+    // the power line: the wooden and the steel pole, a cross-arm square to the wires, the three wires hanging between them
+    { const P = poleSpots(), dx = P[1][0] - P[0][0], dz = P[1][1] - P[0][1], L = Math.hypot(dx, dz), ux = dx / L, uz = dz / L, rot = Math.atan2(uz, ux) + Math.PI / 2, H = [];
+      for (const [x, z, steel, h] of P) { const g = scen.get(x, z), y = caGround(x, z), c = steel ? galv : pine;
+        cyl(g, x, y - 0.6, z, 0.17, h + 0.6, 6, c, c, 0.11); box(g, x, y + h - 0.5, z, 1.9, 0.12, 0.12, rot, c);
+        for (const o of [-0.85, 0, 0.85]) cyl(g, x - uz * o, y + h - (o ? 0.38 : 0), z + ux * o, 0.06, 0.22, 5, [0.62, 0.55, 0.48], null);
+        H.push(y + h); st.poles++; }
+      const SEG = 14, SAG = L * 0.012;
+      for (const o of [-0.85, 0, 0.85]) { const p = (f) => [P[0][0] + dx * f - uz * o, H[0] + (H[1] - H[0]) * f - SAG * 4 * f * (1 - f) + (o ? -0.16 : 0.22), P[0][1] + dz * f + ux * o];
+        for (let k = 0; k < SEG; k++) { const a = p(k / SEG), b = p((k + 1) / SEG); ouRod(scen.get((a[0] + b[0]) / 2, (a[2] + b[2]) / 2), a, b, 0.022, [0.2, 0.2, 0.21], 3); }
+        st.wires++; } }
+    // the two beds by the finish: as the roundabout's, sparser
+    for (const Q of BEDS2) { cells(Q, false, (x, z) => { const g = scen.get(x, z), y = caGround(x, z); box(g, x, y - 0.3, z, 1.0, 0.46, 1.0, 0, basalt, [0.3, 0.23, 0.17], true);
+        if (R2() < 0.6) ico(g, x + (R2() - 0.5) * 0.4, y + 0.3, z + (R2() - 0.5) * 0.4, 0.32 + R2() * 0.16, 0.7, [0.24, 0.42 + R2() * 0.06, 0.2], R2, 0.08); }); st.beds++; }
+    // the wall: basalt stone, 1.1 m, in 2.5 m lengths down the ground
+    for (let k = 0; k + 3 < WALL.length; k += 2) { const x0 = WALL[k], z0 = WALL[k + 1], dx = WALL[k + 2] - x0, dz = WALL[k + 3] - z0, L = Math.hypot(dx, dz), m = Math.ceil(L / 2.5), l = L / m, rot = Math.atan2(dz, dx);
+      for (let j = 0; j < m; j++) { const f = (j + 0.5) / m, x = x0 + dx * f, z = z0 + dz * f, y = caGround(x, z), q = 0.95 + R2() * 0.25; box(scen.get(x, z), x, y - 0.8, z, l + 0.02, 1.9, 0.35, rot, [basalt[0] * q, basalt[1] * q, basalt[2] * q], [0.5, 0.49, 0.47], true); st.wall += l; } }
+    st.wall = Math.round(st.wall);
+    // the drinking-water tap: a small stone post with its basin
+    { const n = near(TAP[0], TAP[1]); if (n) { const [x, z] = out1(TAP[0], TAP[1], n, 0.7), g = scen.get(x, z), y = surfY(x, z), rot = Math.atan2(T.nz[n.i], T.nx[n.i]), ix = -T.nx[n.i] * n.sd, iz = -T.nz[n.i] * n.sd;
+      box(g, x, y - 0.2, z, 0.35, 1.25, 0.45, rot, white, basalt); box(g, x + ix * 0.38, y - 0.2, z + iz * 0.38, 0.42, 0.55, 0.45, rot, basalt, [0.45, 0.55, 0.58]);
+      cyl(g, x + ix * 0.24, y + 0.78, z + iz * 0.24, 0.03, 0.1, 5, galv, galv); st.taps++; } }
 
     if (SQUARE_B) {
       // the square's paving (light grey stone setts) and the cobbled place (the dark basalt's rounded stones): 1 m cells on the ground, each
