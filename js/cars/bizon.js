@@ -173,6 +173,60 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.box(0.16, 0.2, 0, 0.36, 0.11, 0.3, 0, SUIT, null, true);
         }, { noCrush: true, noDent: true, sub: 'driver' });   // (sub 'driver': the char never blackens him, as K.driver's)
         K.part('body', () => K.plate([[-0.27, 0.22, -0.23], [-0.27, 0.22, 0.23], [-0.38, 0.72, 0.21], [-0.38, 0.72, -0.21]], 0.06, SEAT));   // (the seat's back: the driver sits on its cushion)
+        // ---- the cockpit's fittings (as the KOLIBRI's cabin, in a 1970 sports-racer's open tub; an open top's are the OUTER shell's, the
+        //      whole field's: the plain set lean, the finer work only at Visoki, K.hi): bare alloy on the tub's floor and flanks, the
+        //      seat's cushion, the gear lever on its pedestal by the driver's right hand, the rev counter between two small dials on the
+        //      dash, the three pedals' pads over his feet; the three-spoke wheel in his hands. Visoki: the seat's wings, the harness, the
+        //      fire bottle, the lever's gaiter and its rod back to the gearbox, two more dials, ticks, needles, switches, a rounder wheel ----
+        { const hi = !!K.hi, AL2 = [0.34, 0.35, 0.37], RIM = [0.12, 0.1, 0.09], DIAL = [0.11, 0.11, 0.1], RED = [0.7, 0.1, 0.07], NDL = [0.95, 0.36, 0.1], BELT = [0.1, 0.17, 0.45];
+          K.part('body', () => {
+            K.rect(-0.05, 0.158, 0, 0.66, 1.08, AL2, { dir: 'y' });
+            for (const sd of [-1, 1]) K.rect(-0.05, 0.38, sd * 0.548, 0.66, 0.42, ALU, { dir: sd < 0 ? 'z' : '-z' });
+            K.plate([[-0.02, 0.325, -0.23], [-0.02, 0.325, 0.23], [-0.3, 0.43, 0.22], [-0.3, 0.43, -0.22]], 0.07, SEAT);
+            K.box(0.02, 0.158, 0.38, 0.14, 0.17, 0.1, 0, ALU, D, true);
+            K.bar([0.02, 0.325, 0.38], [-0.01, 0.5, 0.365], 0.009, K.chrome, { n: hi ? 5 : 3 });
+            K.box(-0.01, 0.485, 0.365, 0.036, 0.036, 0.036, 0, RIM, null, true);
+            // (the dash: a chrome bezel round a dark face each; the pedals on the bulkhead: clutch, brake, the taller throttle)
+            const dial = (y, z, r, n) => { face(ngon(n, (a) => [0.289, y + Math.cos(a) * (r + 0.007), z + Math.sin(a) * (r + 0.007)]), K.chrome, [-1, y, z]);
+              face(ngon(n, (a) => [0.284, y + Math.cos(a) * r, z + Math.sin(a) * r]), DIAL, [-1, y, z]); };
+            const needle = (y, z, r, th) => face([[0.28, y + Math.cos(th) * r * 0.86, z + Math.sin(th) * r * 0.86], [0.28, y + Math.sin(th) * 0.005, z - Math.cos(th) * 0.005], [0.28, y - Math.sin(th) * 0.005, z + Math.cos(th) * 0.005]], NDL, [-1, y, z]);
+            dial(0.573, 0, 0.04, hi ? 12 : 8);
+            for (const sd of [-1, 1]) dial(0.57, sd * 0.095, 0.026, hi ? 10 : 6);
+            for (const [z, w, h] of [[-0.105, 0.06, 0.07], [0, 0.06, 0.07], [0.1, 0.04, 0.1]]) hi ? K.box(0.288, 0.32, z, 0.014, h, w, 0, ALU, null, true) : K.rect(0.29, 0.32 + h / 2, z, w, h, ALU, { dir: '-x' });
+            if (hi) {
+              for (const sd of [-1, 1]) { K.plate([[-0.04, 0.36, sd * 0.225], [-0.3, 0.45, sd * 0.225], [-0.36, 0.62, sd * 0.225], [-0.02, 0.44, sd * 0.225]], 0.04, SEAT);
+                dial(0.57, sd * 0.166, 0.021, 10); needle(0.57, sd * 0.166, 0.021, sd * 0.7); needle(0.57, sd * 0.095, 0.026, -sd * 0.5); }
+              needle(0.573, 0, 0.04, 0.9);
+              for (let i = 0; i < 7; i++) { const th = -2.1 + i * 0.7, c = Math.cos(th), s = Math.sin(th);
+                face([[0.036, -0.003], [0.036, 0.003], [0.028, 0.003], [0.028, -0.003]].map(([q, t]) => [0.28, 0.573 + c * q - s * t, s * q + c * t]), WH, [-1, 0.573, 0]); }
+              for (const z of [0.212, 0.234, 0.256]) K.bar([0.292, 0.565, z], [0.268, 0.58, z], 0.0045, K.chrome, { n: 3 });   // (the toggles: ignition, pumps)
+              face(ngon(6, (a) => [0.287, 0.566 + Math.cos(a) * 0.015, -0.236 + Math.sin(a) * 0.015]), RED, [-1, 0.566, -0.236]);   // (the cut-off's red button)
+              face(ngon(5, (a) => [0.287, 0.6 + Math.cos(a) * 0.009, -0.212 + Math.sin(a) * 0.009]), [0.95, 0.62, 0.1], [-1, 0.6, -0.212]);   // (the oil light)
+              K.cyl([0.02, 0.325, 0.38], [0.012, 0.375, 0.376], 0.032, RIM, { n: 6, r2: 0.012, capA: null, capB: null });   // (the gaiter)
+              K.bar([-0.05, 0.25, 0.45], [-0.4, 0.25, 0.45], 0.01, STEEL, { n: 3 });   // (the gear linkage's rod back along the tub's right flank)
+              K.cyl([-0.31, 0.215, -0.42], [-0.05, 0.215, -0.42], 0.05, RED, { n: 6 }); K.cyl([-0.05, 0.215, -0.42], [-0.01, 0.215, -0.42], 0.018, ALU, { n: 4 });   // (the fire bottle by the left flank)
+            }
+          });
+          K.part('body', () => {
+            // (the wheel: a dark leather rim on three alloy spokes, its plane leaning back, the column to the dash; the rim through the gloves)
+            const C = [0.185, 0.612, 0], ax = [0.971, -0.238], e2 = [-ax[1], ax[0]], R = 0.15, rr = 0.013, n = hi ? 12 : 8, drv = [C[0] - 1, C[1] + 0.25, 0];
+            const at = (a, q, d, t) => [C[0] + (Math.sin(a) * q + Math.cos(a) * (t || 0)) * e2[0] + ax[0] * d, C[1] + (Math.sin(a) * q + Math.cos(a) * (t || 0)) * e2[1] + ax[1] * d, Math.cos(a) * q - Math.sin(a) * (t || 0)];
+            const rings = []; for (let i = 0; i <= n; i++) { const a = i / n * Math.PI * 2; rings.push([[R - rr, -rr * 0.8], [R + rr, -rr * 0.8], [R, rr * 1.2]].map(([q, d]) => at(a, q, d))); }
+            K.skin(rings, RIM);
+            for (const a of [0, Math.PI, -Math.PI / 2]) { const Q = [at(a, 0.026, -0.004, -0.014), at(a, 0.026, -0.004, 0.014), at(a, R - rr, -0.004, 0.009), at(a, R - rr, -0.004, -0.009)];
+              if (hi) K.plate(Q, 0.006, ALU); else face(Q, ALU, drv); }
+            if (hi) K.cyl(at(0, 0, -0.014), at(0, 0, 0.02), 0.036, ALU, { n: 8, capA: RIM, capB: null }); else face(ngon(6, (a) => at(a, 0.036, -0.008)), RIM, drv);
+            K.bar(at(0, 0, 0), [0.295, 0.585, 0], 0.015, D, { n: hi ? 5 : 3 });
+            if (hi) {   // (the harness: two shoulder straps over the seat's back down to the buckle, the lap strap)
+              const P = (s, t, sd) => { const L = [0.04 - 0.05 * s, 0.4, 0.147 * s], U = [-0.14 - 0.05 * s, 0.775, 0.173 * s]; return [L[0] + (U[0] - L[0]) * t + 0.008, L[1] + (U[1] - L[1]) * t + 0.004, sd * (L[2] + (U[2] - L[2]) * t + 0.003)]; };
+              for (const sd of [-1, 1]) { const out = [1, 0.9, sd * 0.4];
+                face([P(0.04, 0.13, sd), P(0.3, 0.13, sd), P(0.86, 0.99, sd), P(0.56, 0.99, sd)], BELT, out);
+                face([P(0, 0.03, sd), P(0.96, 0.03, sd), P(0.96, 0.13, sd), P(0, 0.13, sd)], BELT, out);
+                face([[-0.17, 0.784, sd * 0.1], [-0.17, 0.784, sd * 0.155], [-0.372, 0.742, sd * 0.16], [-0.372, 0.742, sd * 0.105]], BELT, [-0.27, 2, sd * 0.13]); }
+              face([[0.052, 0.425, -0.028], [0.052, 0.425, 0.028], [0.035, 0.465, 0.028], [0.035, 0.465, -0.028]], ALU, [1, 0.9, 0]);
+            }
+          }, { noCrush: true, noDent: true });
+        }
         // ---- the roll hoop behind the driver's head, its headrest ----
         K.part('body', () => {
           K.sweep([[0, 0.024], [-0.021, -0.012], [0.021, -0.012]], [[-0.46, 0.62, -0.3], [-0.468, 0.95, -0.25], [-0.47, 1.0, 0], [-0.468, 0.95, 0.25], [-0.46, 0.62, 0.3]], D);
