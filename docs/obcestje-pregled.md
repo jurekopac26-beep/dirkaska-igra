@@ -7,7 +7,7 @@ Matejeva odločitev 4. 12. (#382, komentar 7397280663): katere proge na `main` (
 **Že imajo obcestje (30; 4. 12. jih je bilo 33):** batangas, bikernieki, cusco, furka, gudauri, isuna, izoard, kagerod, kildare, killar, lusail, medeu, mombasa, pembrey, portomoniz, riohondo, sosnova, ujarras, zandvoort (svoja datoteka); ella, hakone, harju, livorno, montreal, nring, rbring, santoantao, seoul, spa, tianmen (v svetu proge).
 
 **Spremembe `main` od 4. 12.:**
-- Zbirna Realizem 2–15 (#862) je odstranila svoje datoteke `world-eljem-obcestje.js`, `world-koror-obcestje.js`, `world-luanda-obcestje.js` in `world-savusavu-obcestje.js` (stranske ulice in dovozi, zdaj paket E: `def.stranske`, `World.cesta.stranske`). Po definiciji zgoraj te štiri proge zdaj štejejo med proge brez obcestja (robniki, znaki, prehodi, smerniki); njihove stranske ceste se še rišejo.
+- Zbirna Realizem 2–15 (#862) je odstranila svoje datoteke `world-eljem-obcestje.js`, `world-koror-obcestje.js`, `world-luanda-obcestje.js` in `world-savusavu-obcestje.js` (stranske ulice in dovozi, zdaj paket E: `def.stranske`, `World.cesta.stranske`). Po definiciji zgoraj te štiri proge zdaj štejejo med proge brez obcestja (robniki, znaki, prehodi, smerniki); njihove stranske ceste se še rišejo (popravek 21. 12.: na Savusavuju se niso, ker je izvoz paketa E njegove vrstice izpustil; dodane so z vejo `dodelava/savusavu-resnica`).
 - Hakone ima od #862 17 označenih prehodov iz OSM (`js/world-realizem15-hakone.js`, Realizem 15), zato je med progami z obcestjem; robnikov in znakov (26 P, 6 Z, 37 R po OSM) še nima. #1537 riše 17 prehodov na cestah 1 in 732 še enkrat: pred združitvijo preveriti podvajanje.
 
 ## Proge brez obcestja (39)

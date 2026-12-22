@@ -177,14 +177,15 @@ def scenery():
         hh = hgt if hgt > 0 else 9.0 if l * w > 2000 else 7.5 if l * w > 500 else 5.5 if l * w > 100 else 3.2
         bld += [round(x, 1), round(z, 1), round(l, 1), round(w, 1), round(math.degrees(ang)), hh]
     # the service roads round the circuit (OSM highway=service within 120 m, not the one over the track's bridge): [n, x0, z0, x1, z1, ...];
-    # the dirt tracks (highway=track, compacted) as trk
-    svc = []; trk = []
+    # the dirt tracks (highway=track, compacted) as trk; svs: each service road's surface in OSM, in svc's order (0 not tagged: asphalt, 1 unpaved,
+    # 2 paving stones)
+    svc = []; trk = []; svs = []
     for r in J['roads']:
         if r[3] == 2: continue
         q = mv(r[-1])
-        if r[0] in ('service', 'unclassified'): svc += [len(q) // 2] + q
+        if r[0] in ('service', 'unclassified'): svc += [len(q) // 2] + q; svs.append({'unpaved': 1, 'paving_stones': 2}.get(r[5], 0))
         elif r[0] == 'track': trk += [len(q) // 2] + q
-    return D, LC, dict(bld=bld, svc=svc, trk=trk, lava=rle_lc(lava))
+    return D, LC, dict(bld=bld, svc=svc, svs=svs, trk=trk, lava=rle_lc(lava))
 
 
 # ---- the horizon (def.far for Riverside's rsFar): the highest ground in rings round the circuit (the San Salvador volcano to the south-east, the hills and the ranges round the valley) ----
@@ -245,7 +246,8 @@ var TRACK_DEFS = TRACK_DEFS || [];
   // Scenery data for the world builder (js/world-quezaltepeque.js on js/world-rbring.js): terrain (dem: the same model, 16 m cells, heights
   // above the finish line), land cover (lc, 16 m cells: 0 the grass and the fields, 1 the trees, 2 the scrub, 3 the built-up ground and
   // the car parks: ESA WorldCover, the canopy height and OSM), and sk: the buildings by the circuit (bld: [x, z, length, width, angle
-  // (deg), height]: OSM), the service roads round the circuit (svc, trk: [points, x, z, ...]: OSM), the old lava flow (lava: [points,
+  // (deg), height]: OSM), the service roads round the circuit (svc, trk: [points, x, z, ...]: OSM; svs: the surface of
+  // each of svc, OSM's tag: 0 none, 1 unpaved, 2 paving stones), the old lava flow (lava: [points,
   // x, z, ...]: OSM's nature reserve on it); the horizon (far: the highest ground in rings round the circuit, Copernicus DEM, for
   // Riverside's rsFar).
   // The names: plain descriptions only (no names of people, firms, races, the circuit or its viewpoints).
