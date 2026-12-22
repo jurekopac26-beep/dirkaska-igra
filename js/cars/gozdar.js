@@ -115,7 +115,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         decalX: -0.24, decalY: 1.69, decalRz: 0, decalS: 0.72,             // (the start number on the roof, behind its scoop)
         crush: { x0: -0.61, x1: 0.55, z: 0.82 }, cage: true },         // (only the cab's roof crushes; a roll cage in the cockpit)
       wheels: { style: 'knob', w: 0.32, rim: [0.36, 0.37, 0.39], cap: [0.62, 0.63, 0.66], gap: 0.16 },
-      budget: { inner: 1400 },   // (its cab: the dashboard with its dials, the wheel, the buckets with their harnesses, the doors' panels: the inner block over a car's 800; drawn only once a door opens, a pane breaks or a part is off)
+      budget: { inner: 1400 }, budgetHi: { inner: 1400 },   // (its cab: the dashboard with its dials, the wheel, the buckets with their harnesses, the doors' panels: the inner block over a car's 800; drawn only once a door opens, a pane breaks or a part is off)
       regions: [
         { part: 'doorL', x: [-0.33, 0.74], bands: ['side', 'window'], side: 'L' }, { part: 'doorR', x: [-0.33, 0.74], bands: ['side', 'window'], side: 'R' },
         { part: 'fenderL', x: [0.74, 2.31], bands: ['tuck', 'side', 'window'], side: 'L' }, { part: 'fenderR', x: [0.74, 2.31], bands: ['tuck', 'side', 'window'], side: 'R' },
