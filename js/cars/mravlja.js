@@ -153,7 +153,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         // behind the seat, the radiator's header tank, cap and catch bottle), the chain, the engine's mount. Visoki (K.hi): the clamps, the
         // nuts, the sensors and their wires, the ignition box and its loom, the fins of the radiator's core ----
         K.inner(() => K.part('body', () => {
-          const ST = [0.5, 0.51, 0.54], HOSE = [0.1, 0.2, 0.52], WIRE = [0.11, 0.11, 0.12], RED = [0.7, 0.1, 0.08], FUEL = [0.78, 0.72, 0.3], WHT = [0.88, 0.88, 0.84], CASE = [0.17, 0.17, 0.19];
+          const ST = [0.5, 0.51, 0.54], HOSE = [0.1, 0.2, 0.52], WIRE = [0.11, 0.11, 0.12], RED = [0.7, 0.1, 0.08], WHT = [0.88, 0.88, 0.84], CASE = [0.17, 0.17, 0.19];
           const ringN = (n) => Array.from({ length: n }, (_, i) => [Math.cos(i * 2 * Math.PI / n), Math.sin(i * 2 * Math.PI / n)]);
           const line = (path, r, col, n) => K.sweep(ringN(n || 3), path, col, { scale: () => r });   // a hose, a cable, a wire along its path
           // the cylinder: its foot on the crankcase, the head's four studs, the water outlet behind the head, the plug, its cap, the lead down to the coil
@@ -167,16 +167,12 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           // the exhaust: its flange on the cylinder, the two springs that hold the header on it
           K.cyl([-0.1415, 0.2707, 0.4021], [-0.12, 0.26, 0.42], 0.034, ST, { n: 6, capA: null });
           bar([-0.1316, 0.3043, 0.4103], [-0.0794, 0.2719, 0.4538], 0.004, ST); bar([-0.1645, 0.2707, 0.4297], [-0.1069, 0.2439, 0.4699], 0.004, ST);
-          // the intake: the reed block between the crankcase and the carburettor, the throttle's slide and its cable to the right pedal, the silencer's two inlets
+          // the intake: the reed block between the crankcase and the carburettor, the throttle's slide (its cable: the cockpit's), the silencer's two inlets
           K.box(-0.1025, 0.105, 0.345, 0.015, 0.07, 0.08, 0, ST);
           K.cyl([-0.07, 0.19, 0.34], [-0.068, 0.225, 0.34], 0.014, ST, { n: 5, capA: null });
-          line([[-0.068, 0.225, 0.34], [-0.02, 0.25, 0.3], [0.2, 0.1, 0.275], [0.565, 0.13, 0.11]], 0.005, WIRE);
           for (const z of [0.31, 0.37]) K.cyl([0.055, 0.125, z], [0.085, 0.125, z], 0.02, CASE, { n: 5, capA: null, capB: [0.05, 0.05, 0.055] });
-          // the fuel: the tank's cap, the line to the pulse pump on the right rail, from it over the silencer to the carburettor
-          K.cyl([0.34, 0.16, -0.055], [0.34, 0.175, -0.055], 0.028, CASE, { n: 6, capA: null });
+          // the fuel: the pulse pump on the right rail, beside the cockpit's fuel line (the tank's cap, the line and the breather: the cockpit's)
           K.box(0.1, 0.072, 0.3, 0.05, 0.04, 0.03, 0, AL);
-          line([[0.29, 0.08, 0.1], [0.24, 0.075, 0.2], [0.15, 0.08, 0.285], [0.125, 0.092, 0.3]], 0.006, FUEL);
-          line([[0.09, 0.112, 0.3], [0.07, 0.2, 0.265], [-0.04, 0.205, 0.31], [-0.055, 0.19, 0.36]], 0.006, FUEL);
           // the cooling circuit: the radiator's header tank, its cap, the catch bottle at its front and the overflow tube to it
           K.box(-0.08, 0.39, -0.41, 0.33, 0.022, 0.06, 0, AL, null, true);
           K.cyl([0.03, 0.412, -0.41], [0.03, 0.43, -0.41], 0.02, ST, { n: 6, capA: null });
@@ -217,8 +213,6 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             line([[-0.0764, 0.2991, 0.4574], [-0.02, 0.272, 0.305], [0.2, 0.115, 0.268], [0.44, 0.2, 0.05]], 0.004, WIRE);
             bar([-0.225, 0.362, 0.362], [-0.02, 0.272, 0.305], 0.004, WIRE);
             line([[-0.12, 0.1, 0.29], [-0.05, 0.09, 0.265], [0.075, 0.09, 0.288]], 0.005, WIRE);   // the pump's pulse line from the crankcase
-            line([[0.34, 0.175, -0.055], [0.3, 0.2, -0.09], [0.28, 0.07, -0.11]], 0.004, WHT);   // the tank's breather
-            K.cyl([0.215, 0.076, 0.223], [0.18, 0.078, 0.257], 0.012, WHT, { n: 5 });       // the fuel filter in the line
             K.box(-0.02, 0.072, -0.32, 0.07, 0.035, 0.045, 0, CASE, [0.24, 0.24, 0.27]);     // the ignition box behind the battery, its loom behind the seat to the coil
             line([[-0.055, 0.09, -0.32], [-0.38, 0.09, -0.275], [-0.62, 0.165, -0.25], [-0.62, 0.165, 0.22], [-0.45, 0.24, 0.27], [-0.36, 0.24, 0.34], [-0.335, 0.16, 0.35]], 0.004, WIRE);
             for (const y of [0.19, 0.255, 0.32]) { K.rect(-0.08, y, -0.439, 0.29, 0.006, [0.3, 0.31, 0.33], { dir: '-z' }); K.rect(-0.08, y, -0.381, 0.29, 0.006, [0.3, 0.31, 0.33], { dir: 'z' }); }   // the core's fins
@@ -242,21 +236,14 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             K.rect(0.68, 0.044, s * 0.12, 0.07, 0.04, FR, { dir: '-y' }); head(0.672, 0.042, s * 0.12, 0.008);
             head(0.585, 0.045, s * 0.09, 0.007);
             K.box(0.04, 0.028, s * 0.3, 0.2, 0.012, 0.036, 0, NY);                          // the slider under the rail (nylon: it takes the kerbs)
-            // the steering: the stub axle's arm, the tie rod to the column's plate
+            // the steering: the stub axle's arm (the tie rod to it and the seat's stays: the cockpit's)
             bar([0.53, 0.09, s * 0.431], [0.47, 0.09, s * 0.39], 0.008, ST);
-            K.bar([0.462, 0.09, s * 0.028], [0.47, 0.09, s * 0.39], 0.006, AL, { n: 4 });
-            // the seat: its post on the rail, its stay from the axle's bearing to its back
-            bar([-0.13, Y, s * 0.3], [-0.15, 0.14, s * 0.222], 0.008);
-            bar([-0.52, 0.16, s * 0.385], [-0.5, 0.4, s * 0.21], 0.007, AL);
             K.cyl([-0.52, 0.14, s * 0.385], [-0.52, 0.14, s * 0.415], 0.04, AL, { n: 6 });   // the axle's bearing cassette
           }
           K.box(0.462, 0.05, 0, 0.03, 0.026, 0.05, 0, FR);                                 // the column's foot bracket on the tray, the plate the tie rods hang on
           K.box(0.462, 0.076, 0, 0.03, 0.008, 0.07, 0, ST);
-          // the brake: the rod under the left boot back to the master cylinder (between the seat and the left rail), its reservoir, the line to the caliper
-          bar([0.585, 0.064, -0.13], [-0.14, 0.085, -0.25], 0.004, ST);
-          K.cyl([-0.14, 0.085, -0.25], [-0.22, 0.085, -0.25], 0.014, AL, { n: 5 });
-          K.box(-0.2, 0.099, -0.25, 0.03, 0.035, 0.03, 0, WHT);
-          K.sweep([[1, 0], [-0.5, 0.866], [-0.5, -0.866]], [[-0.22, 0.085, -0.25], [-0.34, 0.07, -0.265], [-0.47, 0.075, -0.255], [-0.52, 0.2, -0.232]], LINE, { scale: () => 0.005 });
+          // the brake: the line from the master cylinder (the cockpit's, by the left rail, with its rod) to the rear caliper
+          K.sweep([[1, 0], [-0.5, 0.866], [-0.5, -0.866]], [[-0.41, 0.075, -0.265], [-0.47, 0.075, -0.255], [-0.52, 0.2, -0.232]], LINE, { scale: () => 0.005 });
           // the axle: the disc's carrier, the sprocket's carrier (both inside of their plates)
           K.cyl([-0.52, 0.14, -0.2], [-0.52, 0.14, -0.17], 0.032, ST, { n: 6, capA: null });
           K.cyl([-0.52, 0.14, 0.27], [-0.52, 0.14, 0.3], 0.034, ST, { n: 6, capB: null });
@@ -269,7 +256,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           if (K.hi) {
             for (const s of [-1, 1]) {
               head(0.53, 0.037, s * 0.42, 0.012);                                           // the kingpin's bolt
-              for (const p of [[0.47, 0.39], [0.462, 0.028]]) bar([p[0], 0.081, s * p[1]], [p[0], 0.099, s * p[1]], 0.009, ST);   // the tie rod's two ends
+              bar([0.47, 0.081, s * 0.39], [0.47, 0.099, s * 0.39], 0.009, ST);                // the tie rod's end on the arm
               for (const x of [-0.03, 0.11]) head(x, 0.0265, s * 0.3, 0.007);               // the slider's bolts
               for (const x of [-0.2, -0.33]) head(x, 0.008, s * 0.12, 0.014, AL);           // the seat's bolts: their wide washers under it
               head(0.36, 0.045, s * 0.07, 0.007);                                           // the tank's strap
@@ -277,7 +264,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
               for (const x of [-0.28, -0.14]) head(x, 0.0185, 0.3 + s * 0.02, 0.005);       // the engine mount's clamps: their bolts
             }
             head(0.462, 0.045, 0, 0.008);                                                   // the column's bracket through the tray
-            K.box(-0.18, 0.06, -0.268, 0.06, 0.011, 0.03, 0, FR);                           // the master cylinder's bracket on the left rail
+            K.box(-0.37, 0.054, -0.268, 0.06, 0.011, 0.03, 0, FR);                           // the master cylinder's bracket on the left rail
           }
         }));
         // ---- the driver in the seat, leaning back with it: helmet, suit, gloves on the wheel, boots on the pedals ----

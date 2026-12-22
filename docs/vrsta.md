@@ -81,7 +81,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Izoard, Francija: dodelava z dnem dirke (`js/world-izoard-dan.js`) | partyslo | `dodelava/izoard` | #1248 | v delu 18. 12.: spojen `main`, proračun telefona. Živa pot je #1248 (#1323 ima starejši Izoard). |
 | GAD 7L: podrobna notranjost (raven Kolibrija, odprt kokpit; samo `js/cars/gad.js`); na `main` za #1885 | jure.kopac26 | `notranjost/gad` | #1897 | Ready 22. 12.: notranjost narejena, svež `main` z #1885 vlit, povezani testi; čaka CI in Združevanje |
 | MRAVLJA: motorni prostor na ravni KOLIBRIJA (odločitev uporabnika 22. 12.) | jure.kopac26 | `masina/mravlja` | #1945 | osnutek 22. 12.: lupina enaka (1390), notranji blok 718, Visoki 1018; naravnost iz `main` |
-| MRAVLJA: podvozje za pogled od spodaj v garaži (odločitev uporabnika 22. 12.) | jure.kopac26 | `podvozje/mravlja` | #1976 | osnutek 22. 12.: lupina enaka (1390), notranji blok 1056, Visoki 1508; po #1945 |
+| MRAVLJA: podvozje za pogled od spodaj v garaži (odločitev uporabnika 22. 12.) | jure.kopac26 | `podvozje/mravlja` | #1976 | osnutek 22. 12.: zbirni PR avta, vsebuje #1947 (kokpit) in #1945 (motor); lupina 1676 (Visoki 1860), notranji blok 900 (Visoki 1308) |
 
 ## Različica 1.0 (odločitev uporabnika 7. 11. 2026)
 - Nova mapa, misije in vse zraven: **različica 2.0**, pred izidom gumb NEUPORABNO (9. 11.).
