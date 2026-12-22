@@ -185,5 +185,17 @@ check('track: the run-up for the grid behind the start (~220 m) and the room for
     len.length === 1 && same && len.every(l => l > 5 && l < 70) && def.stranske[0][3] === 3.5, `${len.length} roads, ${len.map(l => l.toFixed(0)).join(', ')} m`);
 }
 
+// the lane down to the hamlet and the paved area round the memorial (OpenStreetMap, ODbL): where they leave the road, and by it (60 m)
+{
+  const pairs = (a, k) => { const o = []; for (; k + 1 < a.length; k += 2) o.push(sOf([a[k], a[k + 1]])); return o; };
+  const L = (def.lanes || []).map(l => pairs(l, 2)), Z = (def.plazas || []).map(z => pairs(z, 0));
+  check('the lane to the hamlet under the start (def.lanes): one, 4.2 m of concrete, from the asphalt\'s edge at 25-60 m, away from it on one side',
+    L.length === 1 && def.lanes[0][0] === 4.2 && def.lanes[0][1] === 0 && L[0][0].s > 25 && L[0][0].s < 60 && Math.abs(L[0][0].d) < 6 && L[0].slice(1).every((q, k) => Math.sign(q.d) === Math.sign(L[0][0].d) && Math.abs(q.d) > Math.abs(L[0][k].d)),
+    L.map(l => `${l[0].s.toFixed(0)} m, d ${l.map(q => q.d.toFixed(0)).join(' ')}`).join('; '));
+  check('the paved area by the memorial (def.plazas): one, from the asphalt out to at most 60 m, at 820-900 m, on one side of the road',
+    Z.length === 1 && Math.min(...Z[0].map(q => Math.abs(q.d))) < 7 && Z[0].every(q => Math.abs(q.d) <= 60 && q.s > 800 && q.s < 920) && Math.min(...Z[0].map(q => q.s)) < 900,
+    Z.map(z => z.map(q => `${q.s.toFixed(0)}/${q.d.toFixed(0)}`).join(' ')).join('; '));
+}
+
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exitCode = bad ? 1 : 0;
