@@ -1,10 +1,11 @@
-# Udrtina avtobusa in tovornjaka v prometu: pred in po
+# Globlja udrtina na čelu in počene šipe: pred in po
 
-Koda: veja `trki/vozila-udrtina`. Proga Caracoles. Levo pred, desno po; vrstice: čelo 50 km/h, čelo 80 km/h, rep 50 km/h.
+Koda: veja `trki/vozila-udrtina`. Proga Caracoles; zabojnika na njej ni, za posnetek je postavljen.
+Levo pred (rahla udrtina, `2d5029a`), desno po. Vrstice: čelno z leve 50 km/h, sredina 50 km/h, čelno z desne 50 km/h, sredina 80 km/h. Leva in desna sta gledani z vozila, ki pelje proti kameri: njegova leva je na sliki desno.
 
 - `<vozilo>-chase.jpg`: kamera za avtom, kot v igri
-- `<vozilo>-povecava.jpg`: ista kamera, povečano 5-krat
-- `<vozilo>-nizko.jpg`: nizek kontrolni pogled (v igri ga ni)
-- `<vozilo>-<konec>-50-chase-pred.jpg`, `-po.jpg`: posamezne slike 1280×720
+- `<vozilo>-povecava.jpg`: ista kamera, povečano
+- `<vozilo>-nizko.jpg`: od blizu, kontrolni pogled (v igri ga ni)
+- `<vozilo>-50-sredina-chase-pred.jpg`, `-po.jpg`: posamezni sliki 1280×720
 
-Udre se samo čelo (odbijač in spodnji del); vetrobransko steklo zaradi te udrtine ne poči; rep je enak kot prej. Pri 80 km/h steklo avtobusa poči zaradi same škode, tako kot že zdaj.
+Ob čelnem trku poči vetrobransko steklo; z leve poči še sprednja leva stranska šipa, z desne sprednja desna. Rep in bok sta enaka kot prej.
