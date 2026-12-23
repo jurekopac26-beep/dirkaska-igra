@@ -114,7 +114,7 @@
         else { const sg = NRN.lat > 0 ? 1 : -1, bar = sg > 0 ? T.br[i] : T.bl[i], a = Math.max(0, bar - NRN.lat * sg); let D = 0;   // (under the run-offs and the verge: lower where a bank rises outside, so the 8 m triangles across the barrier never show through them)
           if (a > 0.5 && a < 11) for (let b = 3; b < 11.4 - a + 2; b += 2) { const q = sg * (bar + b), H = Math.min(nrDem(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) - NRN.hn, 0.12 * b * b - 0.3); if (H > 0) D = Math.max(D, H * a / b); }
           let dw = i * ds - sStart; dw = ((dw % L) + L) % L; if (dw > L / 2) dw -= L;
-          for (const q of WL) if (dw > q[0] - 30 && dw < q[1] + 50 && NRN.lat * q[2] > -5) D = 0;   // (not by the walls the track sets itself: the ground behind them is levelled at the road's height below, the paved lane lies on it)
+          for (const q of WL) if (dw > q[0] - 30 && dw < q[1] + 50 && NRN.lat * q[2] > -2.5) D = 0;   // (on the wall's side, and 2.5 m past the axis for the cells that reach across it; not by the walls the track sets itself: the ground behind them is levelled at the road's height below, the paved lane lies on it)
           h -= Math.min(D, 4); }
         const lat = NRN.lat, hn = NRN.hn; let d = i * ds - sStart; d = ((d % L) + L) % L; if (d > L / 2) d -= L;
         if (PJ && lat > 0 && d >= PJ.a - 12 && d <= PJ.b + 12) { const p = T.pitAt(i * ds), reach = (p ? p.o : w + 3.6) + 22;   // (PJ: with the deceleration and acceleration lanes)
