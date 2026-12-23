@@ -203,7 +203,7 @@
 
   World.ext.cusco = (scene, tex, opts) => { const out = World.gore.build(scene, tex, opts, {
     seed: 2121, snow: 'none',
-    road: { line: 'yellow' },
+    road: { line: 'yellow', mouthFine: true },   // (mouthFine: the side roads' mouths in small triangles, js/world-vrsic.js stubGeo)
     trees: { kinds: ['gum'], forest: 0.14 },
     skiers: 0, nets: false, snowbanks: false, rocksIn: true,
     animals: [],

@@ -363,7 +363,7 @@
     const sw = 0.6, RD = S.road, lineC = RD.line === 'yellow' ? [0.93, 0.74, 0.12] : [0.95, 0.95, 0.92], wht = [0.95, 0.95, 0.92];
     const grv = new Uint8Array(N); if (T.sf) for (let i = 0; i < N; i++) grv[i] = T.sf[i] === 5 ? 1 : 0;
     const gravC = SN ? [0.84, 0.85, 0.88] : RD.gravel, snowRd = [0.83, 0.84, 0.88];
-    const SB = stubGeo({ gCol: gColAt, edge: 'dash', line: RD.line === 'none' ? 'none' : 'dash', paveC: RD.paveC, gravC, shC: SN ? [0.8, 0.8, 0.81] : RD.gravel });
+    const SB = stubGeo({ gCol: gColAt, edge: 'dash', line: RD.line === 'none' ? 'none' : 'dash', paveC: RD.paveC, gravC, shC: SN ? [0.8, 0.8, 0.81] : RD.gravel, mouthFine: RD.mouthFine });
     // the verge out from the shoulder (7 points [offset, height over the road]): in a snowy world the snow wall the ploughs leave just past the
     // barrier line (S.snowbanks; 0.6-1.7 m, rising and falling along the road): a slushy ramp from the shoulder, the wall's cut face, its top, its
     // back down to the ground; trodden low where people stand (the start, the finish, the checkpoints, the hairpins' crowds) and by the car
