@@ -431,7 +431,7 @@
       let lo = 0.2, hi = 24, M = mid(lo);
       if (M && M.g > 0) {
         for (let it = 0; it < 22; it++) { const m = (lo + hi) / 2, C = mid(m); if (C && C.g > 0) { lo = m; M = C; } else hi = m; }
-        const E = at(lt, 0), a0 = Math.atan2(E[1] - M.z, E[0] - M.x), da = Math.atan2(M.nz, M.nx) - a0, sw = Math.atan2(Math.sin(da), Math.cos(da)), n1 = Math.max(4, Math.ceil(Math.abs(sw) / 0.14)), P0 = T.stubPt(k, tv + lt, F), tx = P0.tx, tz = P0.tz;
+        const E = at(lt, 0), a0 = Math.atan2(E[1] - M.z, E[0] - M.x), da = Math.atan2(M.nz, M.nx) - a0, sw = Math.atan2(Math.sin(da), Math.cos(da)), n1 = Math.max(4, Math.ceil(Math.abs(sw) / 0.24)), P0 = T.stubPt(k, tv + lt, F), tx = P0.tx, tz = P0.tz;
         for (let m = 0; m <= n1; m++) { const f = a0 + sw * m / n1, P = edge([M.x + lo * Math.cos(f), M.z + lo * Math.sin(f)], m === n1), dx = P[0] - E[0], dz = P[1] - E[1]; A.push(P); UT.push([tv + lt + dx * tx + dz * tz, sg * S.hw - dx * tz + dz * tx]); }
         return { V, A, UT, round: true, side: (f) => edge(at(lt * f, -0.06)) };   // (side: the side road's own edge from V to the arc, curved as it is: a straight one left a gap)
       }
@@ -475,7 +475,7 @@
       // the two kerb returns: a fan from the corner's apex to its arc
       for (const C of cor[n]) { const P = [C.V, ...C.A].map(([x, z]) => [x, yAt(x, z, S, S.te) + 0.055, z]), wv = GV && !paved, uv = wv ? P.map(p => vUV(p[0], p[2])) : C.UT.map(([t, u]) => uvS(u, t));
         if (C.round) {   // (in rings from the apex, each point at the surface there: long flat triangles sank under the verge and stood over it)
-          const far = Math.max(...P.map(p => Math.hypot(p[0] - P[0][0], p[2] - P[0][2]))), nr = Math.max(1, Math.ceil(far / 1.5)), M = P.length - 1;
+          const far = Math.max(...P.map(p => Math.hypot(p[0] - P[0][0], p[2] - P[0][2]))), nr = Math.max(1, Math.ceil(far / 3)), M = P.length - 1;
           const pt = (m, f) => { const E = m === 1 && f > 0 && f < 1 ? C.side(f) : null, x = E ? E[0] : lerp(P[0][0], P[m][0], f), z = E ? E[1] : lerp(P[0][2], P[m][2], f), u = lerp(C.UT[0][1], C.UT[m][1], f), t = lerp(C.UT[0][0], C.UT[m][0], f); return { p: [x, yAt(x, z, S, t) + 0.055, z], uv: wv ? vUV(x, z) : uvS(u, t), c: paved ? pc : gcol(x, z, pc) }; };
           for (let m = 1; m < M; m++) for (let q = 0; q < nr; q++) { const a = pt(m, q / nr), b = pt(m, (q + 1) / nr), c = pt(m + 1, (q + 1) / nr), d = pt(m + 1, q / nr);
             if (q) GS.quadUp(a.p, b.p, c.p, d.p, [a.c, b.c, c.c, d.c], [a.uv, b.uv, c.uv, d.uv]); else GS.triUp(a.p, b.p, c.p, [a.c, b.c, c.c], [a.uv, b.uv, c.uv]); }
