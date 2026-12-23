@@ -139,6 +139,7 @@
       cars: [[0.9, 0.9, 0.88], [0.86, 0.86, 0.84], [0.16, 0.3, 0.62], [0.62, 0.5, 0.32], [0.55, 0.56, 0.58], [0.66, 0.16, 0.14]],   // (no black or very dark car: CLAUDE.md)
       roofs: [[0.62, 0.63, 0.64], [0.5, 0.3, 0.22], [0.55, 0.56, 0.58], [0.42, 0.24, 0.18]],
       sheep: 1, portal: 0, far: { lo: [0.3, 0.42, 0.2], hi: [0.3, 0.36, 0.22], dw: [0.22, 0.3, 0.14], snow: 9000 },
+      bkEnd: 14, cragK: 0.45,   // (m: the walls between the legs run out into the slope; the few crags small and sunk into it)
     },
     // Sogeri (the Owen Stanley foothills above Port Moresby, Papua New Guinea): the Sogeri road up the Laloki gorge to the plateau, the slopes
     // under tall dry grass (kunai) with pale eucalypts, a dense tropical forest of broadleaves (L.trop) in the gully of the river, grey-brown
@@ -554,14 +555,17 @@
         for (const o of [o0 - 6, o0, a[i].o1]) { const k = Math.floor((T.px[i] + T.nx[i] * side * o) / BKC) * 65536 + Math.floor((T.pz[i] + T.nz[i] * side * o) / BKC);
           for (let da = -1; da <= 1; da++) for (let db = -1; db <= 1; db++) { const kk = k + da * 65536 + db; let Lq = BKH.get(kk); if (!Lq) BKH.set(kk, Lq = []); if (Lq[Lq.length - 1] !== si * N + i) Lq.push(si * N + i); } } }
       return a; });
+    if (L.bkEnd) for (const a of bk) for (let i = 0; i < N;) { if (!a[i]) { i++; continue; } let j = i; while (j < N && a[j]) j++; const m = Math.min(L.bkEnd, (j - i) * T.ds / 2);   // (L.bkEnd, Kanaba's: over the last
+      // so many metres of a wall the shelf under it rises back to the slope, so the wall runs out into the hillside and the terrain does not jump beside its end)
+      for (let k = i; k < j; k++) a[k].e = sstep(0, m, Math.min(k - i, j - 1 - k) * T.ds); i = j; }
     // the terrain at a wall: at most the lower leg's shelf, from under the upper verge (6 m in from the wall: out of sight under it) to the lower barrier
     API.caBank = !BKH.size ? null : { T, f: (x, z, h) => {
-      const Lq = BKH.get(Math.floor(x / BKC) * 65536 + Math.floor(z / BKC)); if (!Lq) return h;
+      const Lq = BKH.get(Math.floor(x / BKC) * 65536 + Math.floor(z / BKC)); let lo = Infinity; if (!Lq) return h;
       for (let q = 0; q < Lq.length; q++) { const si = Lq[q] >= N ? 1 : 0, i = Lq[q] - si * N, side = si ? 1 : -1, b = bk[si][i], dx = x - T.px[i], dz = z - T.pz[i];
         if (Math.abs(dx * T.tx[i] + dz * T.tz[i]) > T.ds * 0.75) continue;
         const o = (dx * T.nx[i] + dz * T.nz[i]) * side; if (o < b.p[0][0] - 6 || o > b.o1) continue;
-        if (b.hl - 0.35 < h) h = b.hl - 0.35; }
-      return h; } };
+        if (b.hl - 0.35 < h) { if (b.e === undefined) h = b.hl - 0.35; else lo = Math.min(lo, lerp(h, b.hl - 0.35, b.e)); } }
+      return Math.min(h, lo); } };
 
     /* ---- terrain tiles; the lakes (def.lakes: OpenStreetMap's shores, the water a little below them) ---- */
     let nFar = 0;
@@ -1350,7 +1354,7 @@
         const [x, z] = onSide(s, side, 8 + RV() * 80); if (excluded(x, z, 1) || vrNear(x, z).dd < 6 || vrDist(x, z) > Math.min(LOD.cap(110), L.cragFar || Infinity)) continue;   // (L.cragFar: a pass's own reach, Furka's)
         const sl = caSlope(x, z); if (sl < 0.6 && vrLC(x, z) !== 4) continue;
         const y = caGround(x, z), g = scen.get(x, z), n = 2 + Math.floor(RV() * 3), b0 = vary(rc[Math.floor(RV() * rc.length)], RV, 0.06);
-        for (let q = 0; q < n; q++) { const r0 = 2 + RV() * 4, qx = x + (RV() - 0.5) * 9, qz = z + (RV() - 0.5) * 9, qy = caGround(qx, qz); if (vrNear(qx, qz).dd < r0 + 1) continue;
+        for (let q = 0; q < n; q++) { const r0 = (2 + RV() * 4) * (L.cragK || 1), qx = x + (RV() - 0.5) * 9, qz = z + (RV() - 0.5) * 9, qy = caGround(qx, qz) - (L.cragK ? r0 * 0.6 * Math.min(caSlope(qx, qz), 1.6) : 0); if (vrNear(qx, qz).dd < r0 + 1) continue;   // (L.cragK: smaller crags, sunk into the slope so none stands out over its lower side, Kanaba's)
           rock(naSR(qx, qz) ? off : g, qx, qy + r0 * 0.15, qz, r0 * 1.3, r0 * (0.4 + RV() * 0.3), r0 * (0.8 + RV() * 0.4), RV() * TAU, vary(b0, RV, 0.06), RV, 0.22); }
       }
       API.ROCK_SMOOTH = true;
