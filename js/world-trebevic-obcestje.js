@@ -2,9 +2,9 @@
    WORLD — Trebević, Bosnia and Herzegovina: what stands beside the road (docs/proge/trebevic.md, »Ob cesti«), on top of the pass's own world
    (js/world-trebevic.js; its hooks LOOK.pre and LOOK.extra wrapped, the base hook's own work first): the rest of the old concrete bobsleigh
    track within ~60 m of the road (the base draws only its finish, its double bend and its start), its two ruined start houses, the car
-   park by the viewpoint, the shelters, the benches, the waste basket, the guideposts, the information board and the bus stop's pole. The roads that meet
+   park by the viewpoint, the shelters, the benches, the waste basket, the guideposts, the information board, the bus stop's pole and the scree by the road. The roads that meet
    this one are the shared builder's (def.stranske, World.cesta.stranske). Places, widths and surfaces from OpenStreetMap (© OpenStreetMap
-   contributors, ODbL 1.0, read through the OpenStreetMap API 21. 12. 2026; docs/zasluge/trebevic.md; the ids by each list); heights and looks
+   contributors, ODbL 1.0, read through the OpenStreetMap API 21. and 23. 12. 2026; docs/zasluge/trebevic.md; the ids by each list); heights and looks
    are not on the map: plain and generic, no names, letters or signs. Graphics only, into the scenery's chunks (no draw call of its own),
    nothing knockable; the driving, the barriers and the terrain untouched. The trees are kept off the new things only past the corner
    signs' line (bar + 1.6 m)

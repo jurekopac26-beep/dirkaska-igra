@@ -28,7 +28,8 @@ Okolica: skupna okolica prelazov `buildPrelaz` (`js/world-prelaz.js`) z videzom 
   - vrv žičnice nad gozdom;
   - hiše iz obrisov 1234 stavb iz OpenStreetMap, s strehami iz rdeče in rjave opeke, generične in brez napisov;
   - stranske ceste iz OpenStreetMap (pet uvozov na desni pri 525, 1492, 2612, 2846 in 3062 m, `stranske` v `js/tracks/trebevic.js`): samo videz, fizika vožnje je enaka; trije cestni stebrički, ki bi stali sredi uvozov, so izpuščeni;
-  - obcestje po OpenStreetMap (`js/world-trebevic-obcestje.js`): manjkajoči kosi stare bob steze do ~60 m od ceste (~710 m v 9 kosih, vsi za ograjo), obrisa dveh zapuščenih startnih hišic, parkirišče pri razgledišču, klopi, senčnici, kažipoti, koš in postajališče, vse brez napisov.
+  - obcestje po OpenStreetMap (`js/world-trebevic-obcestje.js`): manjkajoči kosi stare bob steze do ~60 m od ceste (~710 m v 9 kosih, vsi za ograjo), obrisa dveh zapuščenih startnih hišic, parkirišče pri razgledišču, klopi, senčnici, kažipoti, koš in postajališče, melišče na desni pri 2,54–2,62 km, vse brez napisov;
+  - serpentine: bankina do vrha zidu v barvi trave in brez temnih trikotnikov; kjer se črta ograje v ovinku zavije vase, ograje, zidu in jarka tam ne rišemo (`vergeSoft`, samo videz; ovira za avte je ista).
 - **Prelet** pred vožnjo na čas: Lasnice, Stara bob steza, Vidikovac, Draguljac, Pitine stijene.
 - **Števec lasnic** pri vožnji na čas (»OVINEK n/6«): šest lasnic po črti iz OpenStreetMap, oštevilčenih navzgor (pri ~1,0, 1,2, 1,3, 1,4, 1,8 in 2,1 km).
 - **Zvok**: veter ob cesti se ravna po pravi nadmorski višini (start 813 m) in po zavetju gozda.
@@ -39,3 +40,11 @@ Okolica: skupna okolica prelazov `buildPrelaz` (`js/world-prelaz.js`) z videzom 
 - **Približki**: drevje, skale in gledalci so razporejeni po rabi tal in legi ob cesti, ne po resničnih legah. Hiše, korito bob steze z mostom, stranske ceste in ruševine so preproste oblike po obrisih. V OpenStreetMap ob tej cesti ni robnikov, prehodov in pločnikov, zato jih ni. Širina ceste v igri je ~6 m; OpenStreetMap ima na delih oznako 2,5 m (ozka gozdna cesta), kar bi spremenilo vožnjo.
 
 Podatke proge pripravi orodje `tools/proga/proga.py` (`python3 tools/proga/proga.py trebevic --zapisi`, nastavitve v `tools/proga/proge.json`, pot izbrana s `tools/trebevic/config.json`). Vire glej v `README.md` pod »Zasluge«.
+
+## Popis po 200 m
+
+23. 12. 2026, slike za avtom vsakih 200 m od 0 do 4200 m in v vseh lasnicah, pred popravki in po njih. Ocene: cesta 4, obcestje 4, stavbe 4, rastje 4, teren 4; nižja mesta so med »Ostane«.
+
+- **Popravljeno**: temne pahljače in svetle krpe v bankini (600, 1200, 1400, 1800 m); zanke in osameli kosi ograje v lasnicah; nazobčan spodnji rob zidu in lebdeča ograja (1200, 1400 levo); melišče (2543–2620 desno); kažipota (1054 desno, 1338 levo) in klopi (1060 levo, 1240 in 1300 desno) po OpenStreetMap.
+- **Ostane (ocena 3)**: konice zidov v lasnicah pri 1200, 1375, 1780 in 2150 m (kratek kos zidu ali ograje, temna strmina; pobočja so naloga #2102); stavba levo pri 231 m (izpuščene hiše so naloga #2119); oster priključek desno pri 2612 m, ki sledi črti v OpenStreetMap.
+- **Vprašanja (ni dokazano)**: 8–10 m širok raven travnat pas do ograje v serpentinah 600–1800 m; rdečkastorjav rob ob asfaltu; zelo podobne temne smreke; razgledne točke pri 3042, 3653 in 3757 m levo (v OpenStreetMap je samo točka, brez ureditve, zato tam ni ničesar narisanega).
