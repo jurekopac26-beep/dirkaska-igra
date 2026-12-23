@@ -588,10 +588,10 @@ window.MENU = {
   },
   "portobelo": {
    "start": "Portobelo Bay",
-   "finish": "East Shore",
+   "finish": "Cascajal Valley",
    "alt": [
     4,
-    9
+    10
    ]
   },
   "portomoniz": {
