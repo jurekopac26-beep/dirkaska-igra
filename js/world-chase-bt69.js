@@ -78,15 +78,18 @@
     const { nrGround: gH, nrLC, nrSlope, NR } = API, scen = ctx.scen, sand = API.skSand || (() => 0); if (!scen || !gH || !nrLC || !nrSlope) return;
     st.resa = 0; st.slama = 0; st.pesek = 0; st.iglice = 0; st.grmi = 0;
     const bl = (x, z) => NR && sstep ? sstep(0.38, 0.66, NR.n1(x * 0.9 + 40, z * 0.9 - 60)) : 0.4;
+    /* the user's choice (23. 12. 2026): patches only where the map has heath or sand, with a soft rim that thins out into the grass (BT.fadeSoil);
+       a patch left out on plain grass still takes its eight random draws, so every other patch stays where it was */
+    const tla = ctx.root && BT.fadeSoil ? BT.fadeSoil(ctx.root) : null, put = (on, gx, gz, rr, col, R) => { if (!on) { for (let q = 0; q < 8; q++) R(); return 0; } if (tla) tla.add(gH, gx, gz, rr, col, R, 0.05); else soil(scen, gH, gx, gz, rr, col, R, 0.05); return 1; };
     walk(env, 69101, 3, 50, 8, (x, z) => { const c = nrLC(x, z); return (c === 0 || c === 1 || c === 2) && nrSlope(x, z) < 0.8 && !(sand(x, z) > 0.2) ? 0.75 : 0; }, (gx, gz, k, R, free) => {
       if (!free(gx, gz, 4)) return;
       const c = nrLC(gx, gz), r = R(), y = gH(gx, gz);
       if (c === 1) { if (r < 0.7) { soil(scen, gH, gx, gz, 1.6 + R() * 2.2, vary(mix3(SK.needle, SK.moss, R() * 0.4), R, 0.02), R, 0.05); st.iglice++; } return; }
-      if (c === 2 && r < 0.5) { soil(scen, gH, gx, gz, 1.8 + R() * 2.4, vary(mix3(SK.heath, SK.bloom, bl(gx, gz)), R, 0.02), R, 0.05); st.resa++; }
-      else if (r < 0.75) { soil(scen, gH, gx, gz, 1.8 + R() * 2.6, vary(mix3(SK.straw, SK.straw2, R()), R, 0.02), R, 0.05); st.slama++; }
-      else if (r < 0.88) { soil(scen, gH, gx, gz, 1.0 + R() * 1.4, vary(SK.sand, R, 0.02), R, 0.05); st.pesek++; }
+      if (c === 2 && r < 0.5) st.resa += put(1, gx, gz, 1.8 + R() * 2.4, vary(mix3(SK.heath, SK.bloom, bl(gx, gz)), R, 0.02), R);
+      else if (r < 0.75) st.slama += put(c === 2 || sand(gx, gz) > 0.02, gx, gz, 1.8 + R() * 2.6, vary(mix3(SK.straw, SK.straw2, R()), R, 0.02), R);
+      else if (r < 0.88) st.pesek += put(c === 2 || sand(gx, gz) > 0.02, gx, gz, 1.0 + R() * 1.4, vary(SK.sand, R, 0.02), R);
       else if (c === 2) { const h = R(); cushion(scen.get(gx, gz), gx, y + 0.02, gz, 0.5 + h * 0.4, 0.24 + h * 0.14, vary(mix3(SK.heath, SK.bloom, bl(gx, gz) * 0.9), R, 0.03), R); st.grmi++; }
-    });
+    }); if (tla) tla.done();
   };
   const SL = (API.rbLook || {}).silkeborg;
   if (SL) chain(SL, (ctx, r) => {
