@@ -35,11 +35,11 @@
   "jsMs": 1.24
  },
  "rbring": {
-  "calls": 223,
-  "maxCalls": 284,
-  "kverts": 370,
-  "maxKverts": 467,
-  "jsMs": 1.09
+  "calls": 225,
+  "maxCalls": 281,
+  "kverts": 382,
+  "maxKverts": 447,
+  "jsMs": 1.08
  },
  "caracoles": {
   "calls": 181,
