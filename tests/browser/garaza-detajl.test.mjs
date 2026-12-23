@@ -8,6 +8,8 @@
 // 4. The same state as at the finish (decision of 4. 12.): the snapshot's dirka block (Render.stanjeOf) replayed in the garage (Render.garageState):
 //    the same dents, parts, wheel, dirt, mud and scratches; Popravi keeps the dirt, the wash keeps the damage.
 //   node tests/browser/garaza-detajl.test.mjs
+// @run 120 s
+// @run with ^js\/garaza-detajl\/|^js\/(garage|garage3d|game)\.js$|^css\/garage\.css$|^garaza\.html$
 import fs from 'node:fs';
 import { serve, launch, openGame, checker } from './lib.mjs';
 

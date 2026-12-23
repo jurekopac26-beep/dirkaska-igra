@@ -6,6 +6,8 @@
 //  3. Popravi: the damage gone, kept so
 //  A real crash (the barrier) in 1.; in 2. the garage's car is compared with the race's at the finish, part by part (#382, 22. 12. 2026)
 //   node tests/browser/garaza-skoda-brez.test.mjs
+// @run 120 s
+// @run with ^js\/garaza-detajl\/|^js\/(garage|garage3d|game)\.js$|^css\/garage\.css$|^garaza\.html$
 import { serve, launch, openGame, startTrack, driveToResults, checker } from './lib.mjs';
 
 const T = checker('garaza-skoda-brez');
