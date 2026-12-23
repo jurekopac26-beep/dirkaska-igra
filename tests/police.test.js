@@ -16,6 +16,9 @@ const C = loadCore();
 const CV = +process.env.POLICE_CV || 1; if (CV !== 1) C.setTest({ cv: CV });   // (the collisions' version: 1 as before (Simulacija, the run's old contacts), 6 Realistična, the game's own: tests/police-cv6.test.js)
 // The push from behind in Realistična (cv 6): the bounce is by the closing speed (KV.real e0 0.3, e1 0.03, eV 10: at the 10 m/s here e = 0.134,
 // so the two part at up to 1.34 m/s, 1.27 measured a step later; the old contact has none, under 1 m/s): there the check asks for under 1.5 m/s
+// The whole runs on autopilot in Realistična (the user's decision of 23. 12. 2026, #1627: the new knocks in the run from the police too, the test
+// with its own expectations there): the autopilot is caught more often, away in 4 of 12 runs (seeds 11-22; 7 of 12 in Simulacija), of the three
+// here (11-13) in one: there the check asks for one of three
 let bad = 0, n = 0;
 const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
 const def = C.TRACKS.find(d => d.id === 'vrsic'), T = new C.Track(def);
@@ -80,7 +83,7 @@ const finite = (r) => r.pol.cars.every(c => Number.isFinite(c.x + c.z + c.vx + c
   check('whole runs on autopilot: the checkpoint\'s car and more patrol cars after it, knocking the car (pushes and PITs, as in GTA V: no rams at full speed), laying spike strips, blocking the road, some wrecked; the heat up to 3 stars or more',
     runs.every(r => (r.evs.join || 0) >= 1 && r.rams >= 2 && (r.evs.spikes || 0) >= 1 && !r.nan) && rams >= 10 && (all.block || 0) >= 2 && wrecked >= 3 && runs.every(r => r.heat >= 3),
     `knocks ${runs.map(r => r.rams).join(' + ')}, wrecked ${runs.map(r => r.wrecked).join(' + ')}, ` + JSON.stringify(all) + ', heat ' + runs.map(r => r.heat.toFixed(1)).join(' / '));
-  check('the autopilot drives through the checkpoint (the chase begins), mostly goes through the gaps (no flat tyre) and into the building at the top (two of three runs at least)', runs.filter(r => r.escaped).length >= 2 && runs.filter(r => !r.flat).length >= 2,
+  check('the autopilot drives through the checkpoint (the chase begins), mostly goes through the gaps (no flat tyre) and into the building at the top (two of three runs at least; in Realistična one)', runs.filter(r => r.escaped).length >= (CV === 6 ? 1 : 2) && runs.filter(r => !r.flat).length >= 2,
     runs.map(r => `seed ${r.seed}: ${r.escaped ? 'escaped' : r.busted ? 'busted' : '-'} in ${r.t.toFixed(0)} s at ${r.at.toFixed(0)} m, flats ${r.flat}, rescues ${r.resc}`).join('; '));
 }
 
