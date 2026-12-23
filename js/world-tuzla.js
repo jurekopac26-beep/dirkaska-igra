@@ -254,10 +254,11 @@
       const kind = W[0], HW = [2.5, 3, 1.75, 3.75][kind], B = kind === 2 ? eb : rb, C = kind === 2 ? [EA, EM, EA] : [col, col, col];
       const pts = tzPts(W.slice(1), false), ring = W[1] === W[W.length - 2] && W[2] === W[W.length - 1], me = kind === 3 ? BIG.findIndex(P => P[0][0] === W[1] && P[0][1] === W[2] && P.length === pts.length) : -1;
       let prev = -1, along = 0, lp = -1;
+      const cut = W[1] === -279.1 && W[2] === 30.9 ? 1.5 : 4;   // (a way's edge no nearer the barrier than this; the inner road of OSM's w498098082 runs 17 m from the centre line at 4.42-4.61 km, whole: 1.5 m)
       for (let q = 0; q < pts.length; q++) {
         const [x, z] = pts[q], a = pts[Math.max(0, q - 1)], b = pts[Math.min(pts.length - 1, q + 1)], dx = b[0] - a[0], dz = b[1] - a[1], dl = Math.hypot(dx, dz) || 1;
         if (q) along += Math.hypot(x - pts[q - 1][0], z - pts[q - 1][1]);
-        const nn = nrNear(x, z); if (nn.i >= 0 && nn.dd < 1.5 + HW) { prev = lp = -1; continue; }   // (its edge 1.5 m past the barrier at the nearest: OSM's w498098082 runs 17 m from the centre line at 4.42-4.61 km, whole)
+        const nn = nrNear(x, z); if (nn.i >= 0 && nn.dd < cut + HW) { prev = lp = -1; continue; }
         const nx = -dz / dl, nz = dx / dl, row = [-HW, 0, HW].map(o => { const px = x + nx * o, pz = z + nz * o; return [px, tzGround(px, pz) + 0.08, pz]; });   // (left to right in the way's direction: (nx, nz) its right)
         const r = B.row(row, C, row.map((e, j) => [j * HW / 4, along / 4]));
         if (prev >= 0) B.link(prev, r, 0, 2); prev = r;
