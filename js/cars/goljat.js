@@ -45,12 +45,13 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       zarometi: { x: 2.465, y0: 1.84, lean: 0, zc: 0.84, yc: 1.84, s: 0.9, hosts: ['headL', 'headR'], shape: LAMP, bulge: 0, ringW: 0.008 },
       platisca: {},
       // (sklop 2, js/deli/spredaj.js) no kit round the foot (aero: the body rides 1.3 m up on the tube chassis, its bumpers chrome bars,
-      // the tyres out past the sides under the flares: no lip, splitter, skirt or diffuser to sit on) and no bonnet top (hauba: the
-      // blower's stack stands through its middle, every option's bulge and scoop along the middle would run into it); the grille's face
+      // the tyres out past the sides under the flares: no lip, splitter, skirt or diffuser to sit on); the bonnet's top round the
+      // blower's stack (hauba.twin: the bulges and scoops a pair, one either side of the stack, the louvres outside them); the grille's face
       // between the head lamps (in place of the stock one), the indicators in place of the stock ones under the lamps, the repeaters on
       // the front fenders over the flares (under the flames), the rear's on the rear bumper (no mirrors: none on them); the rally lamps on
       // the front bumper, in front of the grille (their tube's feet on the bumper's top), a bar in the bumper's face, on the roof's front
       // edge, a pod on the nose over the grille
+      hauba: { x0: 0.99, x1: 2.44, w: 0.86, rel: true, bulge: 0.5, cells: 2, knees: [1.72, 2.365], twin: { z: 0.42, k: 0.5, vz: 0.75 } },   // (knees: the loft's sections over the axle and at the arch's front end)
       maska: { x: 2.462, y0: 1.84, lean: 0, yc: 1.84, w: 1.18, h: 0.36, comb: 2 },
       zmigavci: { front: { x: 2.463, y: 1.64, z: 0.84, w: 0.3, h: 0.06, part: 'body' }, side: { x: 2.2, y: 1.83, z: 1.145, host: 'body' }, rear: { x: -2.52, y: 1.43, z: 0.8, part: 'bumperR' } },
       relijske_luci: { bumper: [2.514, 1.43, 0.5], nose: [2.462, 1.84], foot: 1.56, intake: [2.52, 1.455, 1.2, 0.05], roof: [0.37, 0.6], pod: [2.476, 1.62, 2.08, 0.62], part: 'bumperF' },
@@ -177,6 +178,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             (k, e) => e === 1 ? [0.82, 0.83, 0.86] : ALU, ALU, B);
         });
         K.rect(1.72, 2.256, 0, 0.6, 0.44, B, { dir: 'y', part: 'hood' });
+        K.part('hood', () => K.deli('hauba', () => {}));   // (the garage's bonnet top round the stack: mounts.hauba; none stock)
         K.part('body', () => K.deli('krilo', () => {}));   // (the garage's wing on the cab roof's rear edge: mounts.krilo; none stock)
         K.part('body', () => { for (const sd of [-1, 1]) for (let i = 0; i < 4; i++) { const x = 1.36 + i * 0.15;   // the headers: four open pipes a side up through the fender's top (zoomies)
           K.cyl([x, 2.12, sd * 1.06], [x - 0.08, 2.44, sd * 1.12], 0.04, CH, { n: 4, capA: null, capB: [0.04, 0.04, 0.045] }); } });
