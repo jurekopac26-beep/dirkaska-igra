@@ -30,6 +30,20 @@ Viri: OpenStreetMap (© OpenStreetMap contributors, ODbL: sredinska črta, raba 
 - **Stavbe in imena**: vseh 32 imen v `names[]` ima že vrstice, stavb je v igri 127 (vrstica v `docs/dodelava-prog.md` je bila zastarela). Komentator (`comm`) je v #1267 (biketraveler), tu ga ne podvajam.
 - **Sliki pred/po** (gozd ob ograji, 13,5 km, za avtom): `docs/slike/dodelava/nring-ograja-pred.webp`, `nring-ograja-po.webp` (drugo ime kot v #1267, brez spora ob združevanju).
 
+## Predmeti in parkirišča ob progi (jure.kopac26, 21. 12. 2026)
+
+Iz OpenStreetMap (ODbL), pas do 60 m, `tools/proga/nring-predmeti.py` (zamik proge glede na OSM je upoštevan po kraju); podatki `predmeti` in `parkirisca` v `js/tracks/nring.js`, risanje v `js/world-nring.js`.
+- **Predmeti**: 10 zapornic in 3 vrata na dovozih, kamnit križ Schwedenkreuz (~3,54 km, desno, 2,9 m), 2 radijska stolpa (~0,28 in ~2,02 km), 21 samostojnih dreves.
+- **Parkirišča**: 15 (od 60 m² naprej), asfalt ali makadam po OSM, na njih stojijo avti. Od ceste se najbolj vidijo pri ~1,91–2,04, ~7,96–8,03, ~14,22–14,36 in ~19,11–19,19 km. Na njih ni gozda ne šopov trave, ograja ob Döttinger Höhe se pred njimi konča.
+- **Privzeto, ne po viru**: višina stolpov (20 m) in velikost samostojnih dreves; OSM ju nima.
+- **Proračun**: drevesa 90 318 → 90 090, risanje v mejah (`tests/browser/perf.test.mjs`); brez novih ljudi, brez trkov, vožnja enaka.
+- **Odločitve uporabnika 21. 12.** (rob asfalta in podlaga se spremenita, jedro fizike ne); širine in mivko izračuna `tools/proga/nring-sirina.py`:
+  - **Širina ceste** (`widths`, izbira C »vmes«): na pol poti med OSM in dosedanjimi 11 m, najmanj 9 m, prehodi 30 m, kjer OSM širine nima, ostane 11 m. Po krogu 9,1–11,5 m (povprečje 9,9 m; OSM večinoma 7,6–8,5 m). Zadnjih ~750 m pred ciljem najmanj 9,8 m namesto 9 m: tam stoji štartna vrsta 100 avtov in najširša vozila sicer ne bi bila cela na asfaltu.
+  - **Mivka** (`gravelStrips`, izbira B): ob levem robu 3,86–4,01, 14,44–14,54 in 15,29–15,40 km, od robnika do ograje; zavira kot vsaka mivka v igri.
+  - **Brv** (`brU`, izbira B): 3 m po OSM namesto 6,5 m. To je gozdna pot pod progo pri ~4,02 km blizu Aremberga; prejšnji zapis »pri Breidscheidu« je bil napačen. Most pri ~19,7 km ostane 6,5 m, ker mu OSM širine ne da.
+- **Pregled grafike (21. 12.)**: mivka ima svoje zrno (slika peska, prej obarvan asfalt), odsevni stebrički ne stojijo več v mivki (5 jih je odpadlo), modri in zeleni parkirani avti so svetlejši.
+- Slike pred/po: `docs/slike/nring-resnica/`.
+
 ## Realizem G → S → E (partyslo, 9. 12. 2026)
 
 Po `docs/realizem.md` (»Kaj najprej« G → S → E), samo iz virov; poravnava na OSM raceway (`tools/cesta/osm.py`), proga v igri je ponekod 10–17 m vstran od OSM, zato se vzorči z lokalnim zamikom proge.
