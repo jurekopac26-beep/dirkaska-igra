@@ -489,3 +489,7 @@ Slike 1080×2340, Kolibri, mapa `docs/slike/garaza/odlocitve/`. Šipa A2 je nare
 3. **Spodnji 4 predali** (`predali-1..5.webp`, napisi ostanejo): **1** kot zdaj; **2** barvni rob po vrsti dela; **3** kovinski ročaj; **4** majhna ikona dela v kotu; **5** predal izbranega dela zasveti (priporočeno).
 4. **Ikoni »Avti | Kamioni«** (`ikoni-*.webp`, povečano na sredini): **A** polni silhueti (zdaj, priporočeno); **B** obrisi, izbrana polna; **C** silhueta in število vozil.
 5. **Drugi dotik luči** (`luc-0.webp` prvi dotik, `luc-a`, `luc-b`): **A** luč ugasne in meni se zapre (zdaj); **B** luč ugasne, meni ostane odprt (priporočeno: meni zapre NAZAJ).
+
+### `killar-realizem` (23. 12. 2026, PR #2221, jure.kopac26) — odgovorjeno 23. 12. 2026
+
+Odgovor (veja `dodelava/killar-odgovori-2312`; podrobnosti `docs/proge/killar.md`): **1B** cesta na 1850–3650 m nižje po modelu višin (spremeni vožnjo, `recId: 'killar2'`); **2B** mehkejše zaplate; **3B** oster vzorec na strmini; strmina v barvi drugih skal.
