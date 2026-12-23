@@ -17,6 +17,15 @@ Levo druga faza (`d59232d`), na sredi tretja, desno razlika.
 | `llogara-7490m.jpg` | lopa z modro streho ob cilju |
 | `llogara-75m.jpg`, `llogara-1200m.jpg`, `llogara-2270m.jpg`, `llogara-4470m.jpg`, `llogara-6400m.jpg` | ni novega predmeta v ospredju, za primerjavo |
 
+### Kamnit podstavek hiš pri 470 in 510 m (veja `dodelava/llogara-hisa-472`)
+
+Levo pred, na sredi po, desno razlika; odločitev uporabnika 23. 12. 2026. Velikost in barva kamnov sta ocenjeni.
+
+| Slika | Novo na sliki |
+| --- | --- |
+| `llogara-hisa-472-440m.jpg`, `llogara-hisa-472-455m.jpg` | spodnji del obeh hiš je kamnit zid do pod okni |
+| `llogara-hisa-472-izrez.jpg` | povečano: levo pred, desno po; zgoraj 440 m, spodaj 455 m |
+
 Cesta, ograje, višine in rob trka so enaki. Rastline in skale so razporejene kot v drugi fazi; manjkajo samo
 tam, kjer stojijo nove stvari. Pri 75, 1.200, 2.270 in 6.400 m je razlika 0 % slikovnih pik.
 Od 2.630 m naprej so se prestavile živali in predmeti ob progi (skupna datoteka `js/world-zivali.js`), z njimi
