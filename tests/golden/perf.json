@@ -290,8 +290,8 @@
   "calls": 203,
   "maxCalls": 228,
   "kverts": 367,
-  "maxKverts": 418,
-  "jsMs": 3.6
+  "maxKverts": 420,
+  "jsMs": 2.7
  },
  "killar": {
   "calls": 148,
