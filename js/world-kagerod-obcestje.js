@@ -206,10 +206,10 @@
     const apronStrip = (D) => {
       const at = (i, o) => [T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o], Q = [];
       for (let i = Math.floor((pb[1] + 20) / T.ds); i * T.ds < T.def.pit[2]; i++) {
-        const e = laneAt(T.startS + i * T.ds); if (!e) break;
-        let w = 0; const st1 = winter ? 0.02 : 0.2, lap = winter ? 0 : 0.4; while (w < 6 && inOne(D, ...at(i, e + w)) < lap) w += st1;
+        const s = T.startS + i * T.ds, p = T.pitAt(s), out = !laneAt(s); if (!p || (out && winter)) break;   // (out: where the lane narrows into the circuit; it runs inside the outline there, and the snow hides the squares' edge)
+        const e = p.o + 3.5; let w = 0; const st1 = winter ? 0.02 : 0.2, lap = winter ? 0 : 0.4; while (w < 6 && inOne(D, ...at(i, e + w)) < lap) w += st1;
         if (w >= 6) { if (Q.length) break; continue; }
-        Q.push([i, e, Math.max(winter ? 0 : 1, w)]);
+        Q.push([i, e, Math.max(winter ? 0 : out ? 2 : 1, w)]);   // (2 m there: the metre squares' see-through corners reach that far from a slanting edge)
       }
       const snow = (x, z) => (winter ? 0.35 + 0.65 * ease(patch(x * 0.8 + 50, z * 0.8) - 0.2, 0.45) : 1);
       const row = (rb, [i, e, w]) => { const p = [0, 0.33, 0.67, 1].map(t => at(i, e + w * t)); return rb.row(p.map(q => up(q[0], q[1])), p.map(q => [...pcol(q[0], q[1]), snow(q[0], q[1])]), p.map(q => [q[0] / 4, q[1] / 4])); };
