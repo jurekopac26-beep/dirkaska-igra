@@ -139,7 +139,7 @@
     {
       const pit = T.def.pit, PSD = pit && pit[0] < 0 ? -1 : 1, se = pit ? pit[2] + 30 : 180;
       for (const [d, col, band] of [[0, RED, WHITE], [7, WHITE, [0.95, 0.75, 0.1]]]) {
-        for (const ex of [6, 9, 12]) { const p = pt(se + d, PSD, ex); if (ok(p.x, p.z, 2.6, 3)) { rescue(p.x, p.z, p.rot, col, band); break; } }
+        for (const ex of [6, 9, 12]) { const p = pt(se + d, PSD, ex); if (ok(p.x, p.z, 2.6, 3) && !(LK.link && LK.link(p.x, p.z, 2.4))) { rescue(p.x, p.z, p.rot, col, band); break; } }
       }
       const s5 = 1372, sd = outside(s5); for (let s = s5 - 30; s > s5 - 90; s -= 6) { const p = pt(s, sd, 8); if (ok(p.x, p.z, 2.6, 4)) { rescue(p.x, p.z, p.rot + PI, RED, WHITE); break; } }
     }
@@ -155,7 +155,7 @@
       }
       let n = 0;
       for (const [x, z] of lots) {
-        if (n >= (LV > 2 ? 26 : 18) || R() < 0.35 || !ok(x, z, 5.5, 8)) continue;
+        if (n >= (LV > 2 ? 26 : 18) || R() < 0.1 || !ok(x, z, 5.5, 8) || (LK.lawn && LK.lawn(x, z, 6))) continue;   // (off the paddock's lawns)
         const rot = (R() < 0.5 ? 0 : PI / 2) + 0.42 + (R() - 0.5) * 0.12, c = Math.cos(rot), s = Math.sin(rot), col = pick(VANS);   // (the rows on the paddock's long axis)
         van(x + c * 2.6, z + s * 2.6, rot, col); trailer(x - c * 3.4, z - s * 3.4, rot, R() < 0.6 ? pick(CARS) : null);
         const ax = x - s * 3.1, az = z + c * 3.1;
