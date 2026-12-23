@@ -46,7 +46,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // (js/deli/spredaj.js) the bumpers' faces, the splitter's foot (the stock splitter), the sills between the box arches; the bonnet between
       // the louvres; the black band between the lamps; the indicators over the corner intakes, ahead of the front arches, under the tail lamps
       aero: { xf: 2.12, xr: -2.09, w: 0.79, yf: 0.28, yr: 0.32, sill: [-0.93, 0.84], ws: 0.87, ys: 0.25, exh: [0.6, 0.06] },
-      hauba: { x0: 0.95, x1: 1.98, w: 0.54 },
+      hauba: { x0: 0.95, x1: 1.90, w: 0.54 },
       maska: { x: 2.121, y0: 0.62, lean: 0, yc: 0.62, w: 0.7, h: 0.05 },
       zmigavci: { front: { x: 2.122, y: 0.52, z: 0.7, w: 0.12, h: 0.03, part: 'body' }, side: { x: 1.82, y: 0.66, z: 0.884, host: 'body' },
         rear: { x: -2.082, y: 0.5, z: 0.7, part: 'bumperR' }, mirror: { x: 0.7105, y: 1.0, z: 0.97, w: 0.12, parts: ['mirrorL', 'mirrorR'] } },
@@ -65,7 +65,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       zaluzije: { x0: -2.0, y0: 1.062, x1: -1.76, y1: 1.326, w: 0.52 },
       // (js/deli/bok.js) the stock mirrors; the doors inside their shut lines, the handles over the peaks, the glass from the door's rear edge
       ogledala: { x: 0.66, y: 1.0, z: 0.97, w: 0.12, h: 0.09, d: 0.15, z0: 0.8 },
-      vrata: { x: [-0.36, 0.77], y: [0.43, 0.9], handle: [-0.22, 0.83, 0.911, 0.15, 0.028], win: [[-0.33, 0.08], [0.3, 0.08], [0.03, 0.6], [0.03, 0.9], [-0.33, 0.9]], frame: [-0.37, -0.33, 0.9, 0.98], netIn: 0.004 },
+      vrata: { x: [-0.36, 0.77], y: [0.43, 0.9], handle: [-0.22, 0.83, 0.911, 0.15, 0.028], win: [[-0.33, 0.08], [0.3, 0.08], [0.03, 0.6], [0.03, 0.9], [-0.33, 0.9]], frame: [-0.37, -0.33, 0.9, 0.98], netIn: 0.004, rub: 0.88 },
       zavore: { s: 1 }, matice: { k: 5, r: 0.2 },
       // (js/deli/barve.js) the stripes beside the scoop and the start number; the decals on the doors over the peaks, ahead of the front arches,
       // on the quarters; the sun strip; the calipers; the fuel cap on the right rear quarter (none stock)
