@@ -3,6 +3,7 @@
 // over the asphalt and its lines (the phone review 3, #1627: Batangas 588 m, Zandvoort 4236 m). A stand alone, and stands on both sides of
 // the road, keep their pools exactly as they were (0.6 each, a pool every 16 m); tiers on the same spot light it once; rows that overlap
 // are dimmed so that their light together is nowhere on the road much more than a single row's.
+// A frozen track (pending: true) keeps its pools as they were (not changed without an explicit request).
 //   node tests/vecer-krogi.test.js
 // @run with ^js/render-vecer\.js$
 'use strict';
@@ -79,6 +80,13 @@ check('four stands round a bend: no blot (before ' + f3(brightest(B, rawB)) + ' 
 // a test track has no stands' lamps at all (as before)
 const Tt = road(300, 11, 0); Tt.def.test = true;
 check('a test track: no pools of the stands', pools(Tt, stand(Tt, 100, 160, 18)).length === 0);
+
+// a frozen track (pending: on decision) is not to change without an explicit request: its pools as they were, piled up too
+const Tp = road(300, 11, 0); Tp.def.pending = true;
+const pT = pools(Tp, [...stand(Tp, 100, 160, 18), ...stand(Tp, 100, 160, 24), ...stand(Tp, 100, 160, 30)]);
+check('a frozen track (pending): three tiers keep their three pools on each spot, as before', pT.length === 12 && all06(pT) && pT.every((P, k) => P[0] === one[k % 4][0] && P[1] === one[k % 4][1] && P[2] === one[k % 4][2]), `${pT.length}: ${str(pT)}`);
+const pR = pools(Tp, [...stand(Tp, 100, 160, 18), ...stand(Tp, 108, 168, 26)]);
+check('a frozen track (pending): a second row 8 m along is not dimmed, as before', pR.length === 8 && all06(pR), `${pR.length}: ${str(pR)}`);
 
 console.log(`\n${n - bad}/${n} checks passed`);
 process.exit(bad ? 1 : 0);

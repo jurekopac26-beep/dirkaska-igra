@@ -38,7 +38,7 @@
   // ROOF_W m along it) a mast on its back every MAST m (MAST_H high, its lamp at the top facing the road, a glow round it); the road in
   // front of a stand a pool of light every POOL m (on the stand's half of it, up to REACH m from the lamps: a stand far from the track
   // lights nothing on it); the pools long along the road and fainter than a pole's, so that they run together into a band of light; where
-  // stands are close together their pools must not add up to a white blot (SAME, even below). A real track's only.
+  // stands are close together their pools must not add up to a white blot (SAME, even below; not on a frozen track, pending). A real track's only.
   // Out: { glow: [[x, y, z, size]], pool: [[i, x, z, along, across, strength]] (i: the track's sample under it), mast: [[x, y, z, h, nx, nz]] }
   const ROOF = 4, ROOF_W = 6, MAST = 15, MAST_H = 5, POOL = 16, REACH = 45;
   function stands(world, T) {
@@ -46,6 +46,7 @@
     if (!L || !L.length || !T || !real(T.def)) return out;
     const roofs = []; for (let k = 0; k + 5 < L.length; k += 6) if (L[k + 5] === 1) roofs.push(k);
     const under = (x, z, nx, nz) => roofs.some(r => { const dx = L[r] - x, dz = L[r + 2] - z; return Math.abs(dx * nz - dz * nx) < ROOF_W && Math.abs(dx * nx + dz * nz) < 60; });   // (a roof's lamp beside it along the stand: that part has a roof)
+    const one = !T.def.pending;   // (a frozen track (pending: on decision) stays as it was, its pools one on another too: not changed without an explicit request)
     let lastG = null, lastM = null, lastP = null;
     for (let k = 0; k + 5 < L.length; k += 6) {
       const x = L[k], y = L[k + 1], z = L[k + 2], nx = L[k + 3], nz = L[k + 4], roof = L[k + 5] === 1;
@@ -55,10 +56,10 @@
       const i = T.nearestIdx(x, z), dx = x - T.px[i], dz = z - T.pz[i]; if (Math.hypot(dx, dz) > REACH) continue;
       const sd = dx * T.nx[i] + dz * T.nz[i] >= 0 ? 1 : -1;   // (the stand's side of the road)
       const px = T.px[i] + T.nx[i] * sd * T.w * 0.45, pz = T.pz[i] + T.nz[i] * sd * T.w * 0.45; lastP = [x, z];
-      if (out.pool.some(q => Math.hypot(q[1] - px, q[2] - pz) < SAME)) continue;   // (another stand's pool is there already: that one lights this stretch too)
+      if (one && out.pool.some(q => Math.hypot(q[1] - px, q[2] - pz) < SAME)) continue;   // (another stand's pool is there already: that one lights this stretch too)
       out.pool.push([i, px, pz, POOL * 1.8, T.w * 2.6, 0.6]);
     }
-    even(out.pool, T);
+    if (one) even(out.pool, T);
     return out;
   }
   // The pools are drawn added to the road (js/render.js floodlights: additive), so where stands are close together (tiers one behind
