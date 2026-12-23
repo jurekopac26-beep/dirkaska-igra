@@ -232,6 +232,8 @@ const RELATED = [
   [/^docs\/zasluge\/|^tools\/zasluge\.mjs$|^tests\/zasluge\.test\.js$/, ['zasluge.test.js', 'viri.test.js', 'spoji-main.test.js']],   // (README »Zasluge« made from docs/zasluge; tools/spoji-main.mjs makes it again after a merge)
   [/^tests\/(imena|viri)\.test\.js$|^tests\/lib\/prepovedana-imena\.js$|^js\/cars\//, ['imena.test.js']],   // (the forbidden names in the game's texts, the word list tests/lib/prepovedana-imena.js; the sources of the tracks: viri.test.js)
   [/^tests\/viri\.test\.js$/, ['viri.test.js']],   // (every .md checked for a car maker's name)
+  [/^tests\/golden\/proge\//, ['golden.test.js', 'races.test.js', 'browser/world.test.mjs', 'browser/world2.test.mjs']],   // (a track's reference values: the tests that compare with them)
+  [/^tools\/golden-(seznam|pretvori|deli)\.js$|^tools\/golden-casi\.json$|^tests\/lib\/(golden|krog)\.js$|^\.github\/workflows\/golden(-deli)?\.yml$/, ['golden-orodja.test.js', 'ci-zascite.test.js']],   // (golden.yml's check of the tracks listed, the refresh in parts, the move to the per-track files in a merge)
   [/^tests\/run\.js$|^tests\/lib\/nabor\.js$|^\.github\/workflows\//, ['shards.test.js', 'krog.test.js']],
   [/^tests\/lib\/avti\.js$/, ['shards.test.js', 'deli.test.js', 'deli-2.test.js', 'deli-3.test.js', 'fleet.test.js', 'browser/garage.test.mjs']],   // (AVTI: the tests over every car only on the changed ones)
   [/^tests\/lib\/(krog|sim)\.js$/, ['krog.test.js']],   // (the sorting of a change for GitHub's tests, PROGE)
