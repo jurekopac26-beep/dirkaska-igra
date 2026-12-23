@@ -3429,9 +3429,10 @@ const Render = (function () {
     for (const k in m) { const v = m[k]; if (isPic(v)) out.add(v); }
     if (m.uniforms) for (const k in m.uniforms) { const u = m.uniforms[k]; if (u && isPic(u.value)) out.add(u.value); }
   }
-  let shTex = null;   // the shared textures (Tex.all): they stay on the GPU from track to track
+  let shTex = null, shTexN = 0;   // the shared textures (Tex.all): they stay on the GPU from track to track
   function sharedTex() {
-    if (!shTex) { shTex = new Set(); const walk = (v, d) => { if (!v || d > 3) return; if (v.isTexture) shTex.add(v); else if (typeof v === 'object') for (const k in v) walk(v[k], d + 1); }; walk(tex, 0); }
+    const n = Object.keys(tex).length;   // (one more once the asphalt's grain is made, js/tex.js)
+    if (!shTex || shTexN !== n) { shTex = new Set(); shTexN = n; const walk = (v, d) => { if (!v || d > 3) return; if (v.isTexture) shTex.add(v); else if (typeof v === 'object') for (const k in v) walk(v[k], d + 1); }; walk(tex, 0); }
     return shTex;
   }
 

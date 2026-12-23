@@ -705,7 +705,7 @@ const Tex = (function () {
   // Grafika AAA, SR1 (docs/grafika-aaa.md): the asphalt's grain for the light, packed: R, G the tilt of the surface (0.5: flat), B how
   // glossy it is. The aggregate's stones (6-14 mm; a pixel 4 mm, the tile 1 m) with a polished face each, tilted its own way, in the
   // dull binder; their mipmaps average the tilts out with distance (the gloss smoothed far off, as N4 asks). Its own random stream,
-  // made last: the other textures stay as they were. The road's shader reads it only where World.cesta's gate turns it on
+  // so the other textures stay as they were whenever it is made (all(): at its first use). The road's shader reads it only where World.cesta's gate turns it on
   function zrno() {
     const S = 256, r = Core.rng(1607), nx = new Float32Array(S * S), ny = new Float32Array(S * S), gl = new Float32Array(S * S), n1 = makeNoise(16, 1608);
     for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const o = j * S + i; nx[o] = (r() - 0.5) * 0.08; ny[o] = (r() - 0.5) * 0.08; gl[o] = 0.06 + 0.08 * n1(i / 16, j / 16); }
@@ -733,7 +733,9 @@ const Tex = (function () {
     cache.sponsorsFO = sponsorsFO(); cache.fenceFO = fenceFO(); cache.boardsFO = boardsFO(); cache.curbRWB = curbRWB(); cache.tyreTex = tyreTex(); cache.sponsorsMC = sponsorsMC();
     cache.curbIT = curbIT(); cache.curbRY = curbRY(); cache.sponsorsIT = sponsorsIT(); cache.sponsorsKP = sponsorsKP(); cache.boardsIT = boardsIT(); cache.boardsKP = boardsKP(); cache.flagKP = flagKP();
     cache.wear = wear();
-    cache.zrno = zrno();
+    /* the grain only at its first use (no track's gate is on by default: World.cesta.ZRNO): hidden from a walk over the textures until
+       then, an ordinary entry after it (render.js's sharedTex sees the new entry) */
+    Object.defineProperty(cache, 'zrno', { configurable: true, enumerable: false, get() { const t = zrno(); Object.defineProperty(cache, 'zrno', { value: t, enumerable: true }); return t; } });
     return cache;
   }
   return { all, number, crowdPic, crowdHi, crowdSeats, standKit, STAND_KIT, SPONSORS, marbles, rubber };

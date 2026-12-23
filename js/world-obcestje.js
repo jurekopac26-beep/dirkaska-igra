@@ -1,8 +1,9 @@
 /* =========================================================================
    WORLD — OBCESTJE, the shared roadside details (Matejeva odločitev 3. 12. 2026, točka 2; #1125): the kerbs, the delineator posts, the
    traffic signs (stop, give way, the pedestrian crossing's sign; their stripes on the asphalt are World.cesta.precne's), and the chevron
-   panels in the tight bends. Only the look: no collider, no draw call more (everything goes into the barrier ribbon a builder makes
-   anyway, through dodaj(gr, i0, i1)), the physics as it was. By the sources only (OSM, ODbL, README »Zasluge«):
+   panels in the tight bends. Only the look: no collider, the physics as it was. A builder hands dodaj(gr, i0, i1) a ribbon: Livorno and
+   Hiva their barrier's own (no draw call more), Hakone and Koli one of its own for each 60-sample chunk (a draw call more for each
+   chunk that has anything in it). By the sources only (OSM, ODbL, README »Zasluge«):
    - robniki (the kerbs): where the land cover is a settlement (a builder's lc(x, z), e.g. ESA WorldCover / OSM landuse) and the barrier is
      at least 0.8 m from the asphalt;
    - smerniki (the delineator posts): outside the settlements, every smerRed m, every smerGost m where the radius is under smerR (the
@@ -82,7 +83,7 @@
       } else if (kind === 2) {   // give way: a white triangle on its point with a red rim
         const t = (r) => [[-r * 0.866, r * 0.5], [r * 0.866, r * 0.5], [0, -r]];
         lik(gr, F, t(0.5), SIV, -0.02); lik(gr, F, t(0.5), RDE, 0.02); lik(gr, F, t(0.32), BEL, 0.035);
-      } else {   // a pedestrian crossing: a blue square, a white triangle, a walker in it
+      } else {   // a pedestrian crossing, Europe's: a blue square, a white triangle, a walker in it
         lik(gr, F, prav(-0.3, -0.3, 0.3, 0.3), SIV, -0.02); lik(gr, F, prav(-0.3, -0.3, 0.3, 0.3), MOD, 0.02); lik(gr, F, [[-0.24, -0.2], [0.24, -0.2], [0, 0.24]], BEL, 0.035);
         lik(gr, F, krog(6, 0.03, 0), CRN, 0.05); lik(gr, F, [[-0.025, 0.03], [0.03, 0.03], [0.045, -0.07], [-0.03, -0.07]], CRN, 0.05);
         lik(gr, F, [[-0.03, -0.07], [0, -0.07], [-0.06, -0.17], [-0.09, -0.17]], CRN, 0.05); lik(gr, F, [[0.01, -0.07], [0.045, -0.07], [0.09, -0.17], [0.06, -0.17]], CRN, 0.05);
@@ -101,7 +102,6 @@
       lik(gr, F, [[-0.16 * s, 0.24], [0.02 * s, 0.24], [0.2 * s, 0], [0.02 * s, 0]], BEL, 0.035); lik(gr, F, [[0.02 * s, 0], [0.2 * s, 0], [0.02 * s, -0.24], [-0.16 * s, -0.24]], BEL, 0.035);
       ST.pusc++;
     };
-    const st = P.levo ? -1 : 1;   // (the side a driver's signs stand on: the right, the left where the country keeps left)
     const mesta = { znaki: [], pusc: [] };   // (where the signs and the chevrons stand, s of the samples: the tests, the pictures)
     const tocke = new Map(), add = (i, f) => { let L = tocke.get(i); if (!L) tocke.set(i, L = []); L.push(f); };
     if (det >= 1) for (const side of [-1, 1]) {   // the posts: every 25 m, every 10 m where the radius is under 120 m
@@ -111,8 +111,8 @@
     if (det >= 2) for (const [s, kind, x] of o.onRoad || []) {
       const i = T.idx(s); if (o.brez(i)) continue;
       mesta.znaki.push([i * ds, kind]);
-      if (kind === 0) { add(i, (gr) => znak(gr, i, st, 0, 1)); add(i, (gr) => znak(gr, i, -st, 0, -1)); }
-      else add(i, (gr) => znak(gr, i, x < 0 ? -st : st, kind, x < 0 ? -1 : 1));
+      if (kind === 0) { add(i, (gr) => znak(gr, i, 1, 0, 1)); add(i, (gr) => znak(gr, i, -1, 0, -1)); }
+      else add(i, (gr) => znak(gr, i, x < 0 ? -1 : 1, kind, x < 0 ? -1 : 1));
     }
     if (det >= 3) for (let i = 0; i < N; i++) {   // the chevrons: bends tighter than 45 m that turn 45 deg or more, outside the settlements, a panel every 10 m
       if (R[i] >= P.puscR || nas[i]) continue;
