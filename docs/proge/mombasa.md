@@ -92,22 +92,26 @@ Razdalje so metri dirke od starta (d); L in D sta levo in desno v smeri vožnje.
 
 ## Tretja faza: odgovori uporabnika (23. 12. 2026)
 
-- **Koleno ograje (izbira: zgladi, rob trka se premakne).** `wide` v `js/tracks/mombasa.js` (predloga v `tools/mombasa/build.py`) premakne 33 od 1819 vzorcev roba; os, širine ceste, višine, niša pri 962–984 m L in vsi drugi vzorci so enaki (primerjava `T.bl`/`T.br`/osi pred in po). Koordinate so +0,3 m, ker `T.idx` zaokroži navzdol.
+- **Koleno ograje (izbira: zgladi, rob trka se premakne).** `wide` v `js/tracks/mombasa.js` (predloga v `tools/mombasa/build.py`) premakne 52 od 1819 vzorcev roba; os, širine ceste, višine, niša pri 962–984 m L in vsi drugi vzorci so enaki (primerjava `T.bl`/`T.br`/osi pred in po). Koordinate so +0,3 m, ker `T.idx` zaokroži navzdol.
 
 | Mesto | Vzorci | Največji premik | Primer (razdalja od osi) | Izid |
 |---|---|---|---|---|
-| 251 m L | 238–262 m | 0,69 m | 244 m: 16,17 → 16,86 m; 258 m: 17,37 → 16,72 m | gladek lok, koleno odpravljeno |
-| 1005 m D | 984–1012 m | 1,10 m | 1004 m: 12,34 → 11,24 m; 996 m: 14,04 → 13,04 m | rob ne teče več nazaj, vidna stopnica ostane |
-| 1297 m L | 1284–1292 m | 0,23 m | 1284 m: 9,49 → 9,26 m; 1292 m: 8,79 → 8,99 m | skoraj kot prej, oster vogal ostane |
+| 251 m L | 238–262 m | 0,69 m | 244 m: 16,17 → 16,86 m; 258 m: 17,37 → 16,72 m | na sliki gladek vogal brez kolena |
+| 1005 m D | 984–1020 m | 1,10 m | 992 m: −1,10 m proti cesti; 1010 m: +0,90 m od ceste | na sliki čist vogal, stopnice ni več |
+| 1297 m L | 1268–1308 m | 0,30 m | 1282 m: −0,24 m; 1294 m: +0,30 m | na sliki čist vogal, zavihek na konici manjši |
 
-- **Zakaj ostanek:** znotraj potrjenih mej (1,1 in 0,3 m) kolena pri 1005 m D in 1297 m L ni mogoče povsem odpraviti (preverjeno z iskanjem najboljših premikov v oknih ±20 in ±50 m). Gladek lok bi po oceni potreboval ~1,5–1,6 m pri 1005 m D in ~0,5–0,9 m pri 1297 m L.
+- **Popravek po neodvisnem pregledu (23. 12. 2026).** Prva različica (`a7d783d`) je pri 1005 m D pustila stopnico in rob, ki še teče nazaj (do 0,30 m; tu je pisalo, da ne teče več), pri 1297 m L pa je bil lom ostrejši kot prej (94° → 117°). Zdaj je rob v istih mejah najkrajša možna črta, zato gre ograja naravnost v vogal:
+
+| Mesto | Dolžina roba prej → `a7d783d` → zdaj | Največji lom | Največji tek nazaj |
+|---|---|---|---|
+| 251 m L (238–262 m) | 88,45 → 88,37 → 88,37 m | 147° → 180° → 180° | 0,72 → 0,76 → 0,76 m |
+| 1005 m D | 110,12 → 110,52 → 108,96 m | 154° → 84° → 168° | 0,39 → 0,30 → 0,40 m |
+| 1297 m L | 84,08 → 84,08 → 83,69 m | 94° → 117° → 170° | 0,37 → 0,34 → 0,34 m |
+
+- **Zakaj je lom v številkah velik:** pri vogalu se nekaj vzorcev zloži nazaj na isto črto ograje (loma blizu 180°), kar se na sliki vidi samo kot kratek konec zidu (do ~1 m pri 1005 m D). Najmanjši lom v potrjenih mejah (57° pri 1005 m D, 54° pri 1297 m L) je preizkušen v igri in na sliki slabši: pri 1005 m D globlja stopnica, pri 1297 m L daljši kljun. Brez teka nazaj v mejah 1,1 in 0,3 m rešitve ni (iskanje v oknih do ±20 vzorcev).
 - **Stavbi 1584897899 in 1584897900 (izbira: ne dodamo):** brez spremembe.
 - **Siva pot pri 2400 m L (izbira: preveri in podaljšaj ali odstrani):** v OSM je pot 458295170 čez golf igrišče; stranska cesta pri 2501 m L je bila odrezana pri 64 m in zdaj teče do svojega konca v zemljevidu (202 m; `podaljsaj` v `tools/cesta/izvoz.py`). Rob trka in os sta v vseh 1819 vzorcih enaka.
 - **Stranski učinek (samo videz):** naključno zaporedje se premakne, zato so madeži na tleh, grmi in balkoni ene hiše levo pri 232–240 m drugačni.
 - **Posnetki pred/po:** veja `slike/mombasa-faza-3`.
 - **Golden:** osvežiti je treba samo eno dirko, `mombasa/cs` v `tests/golden/proge/mombasa.json` (zmagovalni čas enak, 86,88 s; spremeni jo premik roba trka, pred njim je bila enaka). Druge štiri dirke, sedem voženj v `golden.test.js` in dirke na 77 drugih progah so enake. Do osvežitve je `races.test.js` pri tej dirki rdeč.
-- **Meritev:** 156 klicev risanja (največ 235), 352 tisoč oglišč na sliko (največ 421 tisoč); prej 156, 236 in 352 tisoč.
-
-### Vprašanje
-
-1. Ali sme rob trka pri 1005 m D do ~1,6 m in pri 1297 m L do ~0,9 m, da ostanka kolena ni več? **A** da; **B** pusti, kot je zdaj.
+- **Meritev:** 155 klicev risanja (največ 235), 350 tisoč oglišč na sliko (največ 422 tisoč); prej 156, 236 in 352 tisoč.
