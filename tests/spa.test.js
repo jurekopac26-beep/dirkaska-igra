@@ -90,16 +90,24 @@ const alt = (i) => T.hy[i] + 350;   // (SPA_H: decimetres above 350 m a.s.l.)
     Math.abs(wall - 1.5) < 0.1 && other >= 3.5 && bl - bl0 > 10, `the wall ${wall.toFixed(2)} m, elsewhere nearest ${other.toFixed(1)} m (at ${Math.round(oAt)} m), Blanchimont ${bl.toFixed(1)} m (before it ${bl0.toFixed(1)} m)`);
 }
 
-// 6. the run-offs (Track.surface): gravel (3) from the kerb out on the outside of Raidillon, Les Combes (both ways), Bruxelles, Pouhon, the
-// long right and Blanchimont, each strip on the outside of its bend (side -1: left of the road, +1: right); past the gravel and elsewhere where the barriers stand far out, asphalt
-// (runoffTarmac: 4); the road itself asphalt (0)
+// 6. the run-offs (Track.surface): gravel (3) where the map has it (def.gravelStrips: side -1 left of the road, +1 right, width, metres from the
+// kerb to where it begins): ~2 km in all, in the corners below on their outside; between the kerb and the gravel and past it asphalt
+// (runoffTarmac: 4) where the barriers stand far out, else grass (2); the road itself asphalt (0)
 {
   const sf = (i, off) => { const x = T.px[i] + T.nx[i] * off, z = T.pz[i] + T.nz[i] * off; return T.surface(T.query(x, z, i, {})); };
-  const res = def.gravelStrips.map(([a, b, sd, w]) => { const i = T.idx(T.startS + (a + b) / 2), deg = turnAB(a, b); return { a, deg, out: sd === Math.sign(deg), g: sf(i, sd * (T.w + 1.5 + w / 2)), road: sf(i, 0) }; });
-  check('gravel: 7 strips, each on the outside of its bend, gravel from the kerb out, the road asphalt',
-    res.length === 7 && res.every(r => r.out && r.g === 3 && r.road === 0), res.map(r => `${r.a} m ${r.deg > 0 ? 'L' : 'R'} ${Math.abs(Math.round(r.deg))}° ${r.g}`).join(', '));
-  const tar = def.gravelStrips.filter(([a, , sd]) => a < 5600).map(([a, b, sd, w]) => sf(T.idx(T.startS + (a + b) / 2), sd * (T.w + 1.5 + w + 2)));
-  check('run-offs: past the gravel the asphalt run-off (runoffTarmac)', def.runoffTarmac && tar.every(s => s === 4), tar.join(' '));
+  const at = (s) => T.idx(T.startS + s), G = def.gravelStrips, sum = G.reduce((m, [a, b]) => m + b - a, 0);
+  const bad = G.filter(([a, b, sd, w, o = 0]) => !(b > a && w >= 2 && o >= 0 && Math.abs(sd) === 1 && sf(at((a + b) / 2), sd * (T.w + 1.5 + o + w / 2)) === 3 && sf(at((a + b) / 2), 0) === 0));
+  const over = G.some((p, k) => G.some((q, l) => l > k && p[2] === q[2] && p[0] < q[1] && q[0] < p[1]));
+  check('gravel: ~2 km of strips, none over another, the road asphalt', sum > 1900 && sum < 2300 && !bad.length && !over, `${G.length} pieces, ${sum} m, wrong: ${bad.map(r => r[0]).join(' ') || 'none'}`);
+  // [name, a place with gravel, its side, the bend from, to]
+  const C = [['Raidillon', 1050, -1, 990, 1110], ['Les Combes', 2400, 1, 2344, 2422], ['Malmedy', 2565, -1, 2490, 2600], ['Bruxelles', 2980, -1, 2866, 3030], ['Pouhon', 3750, 1, 3620, 3800],
+    ['Campus', 4400, -1, 4330, 4440], ['Fagnes', 4530, 1, 4490, 4600], ['the long right', 5060, -1, 5010, 5110], ['Blanchimont', 5730, 1, 5640, 5760]].map(([n, s, sd, a, b]) => {
+    const g = G.find(r => r[2] === sd && r[0] <= s && s < r[1]); return { n, ok: !!g && Math.sign(turnAB(a, b)) === sd && sf(at(s), sd * (T.w + 1.5 + (g[4] || 0) + 1)) === 3 }; });
+  check('gravel: on the outside of nine bends from Raidillon to Blanchimont', C.every(c => c.ok), C.map(c => `${c.n} ${c.ok ? 'ok' : 'NO'}`).join(', '));
+  const inn = G.filter(r => r[4] >= 3).map(([a, b, sd, , o]) => sf(at((a + b) / 2), sd * (T.w + 1.5 + o - 1)));
+  check('gravel further out (Bruxelles, Pouhon, Blanchimont): asphalt or grass between the kerb and it', inn.length > 10 && inn.every(s => s === 4 || s === 2), inn.join(' '));
+  const tar = G.map(([a, b, sd, w, o = 0]) => [a, w, sf(at((a + b) / 2), sd * (T.w + 1.5 + o + w + 1))]);
+  check('run-offs: past the gravel the asphalt run-off (runoffTarmac) or grass, no gravel', def.runoffTarmac && tar.every(([, , s]) => s === 4 || s === 2) && tar.some(([, , s]) => s === 4), tar.map(t => t[2]).join(' '));
 }
 
 // 7. the Eau Rouge brook (def.brook, OSM): under the road twice, at the bottom of Eau Rouge and at the long right, nowhere else

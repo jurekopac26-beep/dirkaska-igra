@@ -25,12 +25,25 @@ var TRACK_DEFS = TRACK_DEFS || [];
     pit: [15.5, -245, 195, -95, 100],   // pit lane right of the pit straight: [centre offset to the right, from, to, the player's box, a long way in] (metres from the start line)
     pitRow: [-140, 140],                // the first and the last box (the crews in the first 13, as many garages as boxes)
     walls: [[360, 860, 1, 1.5]],        // the support pit lane's wall on the way down to Eau Rouge, 1.5 m past the road edge (the lane and its garages behind it)
-    // run-offs as at a top-category circuit: asphalt where the barriers stand far out (Core: they drive as asphalt), gravel from the kerb out in a few
-    // corners (the outside of Raidillon, Les Combes, Bruxelles, Pouhon, the long right (Dolgi desni) and Blanchimont): [from, to, side (-1 left, 1 right), width]
+    // run-offs as at a top-category circuit: asphalt where the barriers stand far out (Core: they drive as asphalt), gravel where OpenStreetMap has
+    // it (natural=sand / surface=gravel areas, measured every 5 m), up to the barriers here; outside Raidillon the gravel of the 2022 rebuild (not
+    // on the map): [from, to, side (-1 left, 1 right), width, metres from the kerb's outer edge to where it begins (none: 0)]
     // (at Blanchimont the barrier on the outside moves back 12 m for its gravel: [from, to, side, metres])
     runoffTarmac: true,
     wide: [[5640, 5760, 1, 12]],
-    gravelStrips: [[990, 1110, -1, 24], [2268, 2340, -1, 20], [2344, 2422, 1, 20], [2866, 3030, -1, 22], [3620, 3800, 1, 24], [5010, 5110, -1, 22], [5640, 5760, 1, 24]],
+    gravelStrips: [[280, 285, -1, 6.5, 8], [285, 310, -1, 10.5, 3], [310, 315, -1, 9.5, 1.5], [315, 320, -1, 8.5, 1], [320, 325, -1, 7, 1],
+      [325, 335, -1, 4.5, 1], [335, 460, -1, 3], [990, 1110, -1, 24], [2245, 2345, 1, 3], [2350, 2360, 1, 6], [2360, 2365, 1, 8],
+      [2365, 2370, 1, 10], [2370, 2375, 1, 12], [2375, 2430, 1, 13.5], [2430, 2435, 1, 10], [2435, 2450, 1, 8], [2450, 2460, 1, 5.5],
+      [2460, 2570, 1, 3], [2505, 2510, -1, 8.5, 4], [2510, 2515, -1, 7.5, 1], [2515, 2540, -1, 5], [2540, 2545, -1, 8], [2545, 2550, -1, 11],
+      [2550, 2585, -1, 13.5], [2585, 2595, -1, 11], [2595, 2600, -1, 9], [2600, 2605, -1, 7.5], [2605, 2615, -1, 5], [2615, 2660, -1, 2.5],
+      [2920, 2930, -1, 3.5, 11], [2930, 3040, -1, 5, 8.5], [3040, 3045, -1, 3, 9], [3215, 3260, 1, 5], [3260, 3285, 1, 3], [3680, 3685, 1, 6.5, 1],
+      [3685, 3690, 1, 7, 2], [3690, 3695, 1, 8.5, 3], [3695, 3705, 1, 9.5, 4.5], [3705, 3715, 1, 7.5, 7], [3715, 3730, 1, 4.5, 10],
+      [3730, 3790, 1, 3, 11], [3960, 4010, 1, 2.5, 9], [4325, 4355, -1, 7.5], [4355, 4360, -1, 9], [4360, 4365, -1, 11.5], [4365, 4470, -1, 14],
+      [4465, 4480, 1, 6], [4480, 4490, 1, 8], [4490, 4500, 1, 11], [4500, 4555, 1, 13], [4555, 4580, 1, 10], [4580, 4620, 1, 7], [4620, 4655, 1, 4],
+      [4655, 4665, 1, 2], [4805, 4810, -1, 7.5, 1.5], [4810, 4815, -1, 10, 1], [4815, 4890, -1, 13, 0.5], [4890, 4900, -1, 11], [4900, 4905, -1, 9],
+      [4905, 4910, -1, 7], [4910, 4920, -1, 5], [4920, 4955, -1, 3.5], [4955, 4960, -1, 5.5], [4960, 4965, -1, 7.5], [4965, 4970, -1, 9],
+      [4970, 4980, -1, 11], [4980, 5125, -1, 13.5], [5125, 5135, -1, 11], [5135, 5145, -1, 9], [5145, 5155, -1, 6], [5155, 5195, -1, 3], [5620, 5640, -1, 2], [5695, 5700, 1, 6, 3], [5700, 5705, 1, 8, 4], [5705, 5765, 1, 6.5, 6.5], [5765, 5770, 1, 3.5, 8],
+      [6005, 6020, 1, 4, 6], [6020, 6110, 1, 5.5, 6], [6115, 6120, 1, 4, 8], [6120, 6135, 1, 4.5, 6], [6135, 6140, 1, 2.5, 6]],
     // the apexes of the 19 numbered turns (as in the official layout): 1 La Source, 2 Eau Rouge, 3-4 Raidillon, 5-7 Les Combes and Malmedy, 8 Bruxelles,
     // 9 the short left (Kratki levi), 10-11 Pouhon, 12-13 Fagnes, 14 Campus, 15 the long right (Dolgi desni), 16 the kink before Blanchimont, 17 Blanchimont, 18-19 the Bus Stop
     turns: [[-123.7, -234.3], [378.7, 176.2], [447.5, 224.2], [492.7, 356.2], [881.9, 1412.6], [823.9, 1480.2], [845.7, 1613.1], [505.2, 1792.3], [646.5, 1655], [521.9, 1131.3],
