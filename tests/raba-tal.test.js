@@ -3,6 +3,8 @@
 // step_osm prenese manjkajoče poti v ločen ključ »more«), in stara datoteka <id>-osm.json brez »more«. Izmišljeni podatki, brez omrežja.
 // Potrebuje python3 z numpy in pillow (kot orodje samo); brez njiju preverjanja NE stečejo in test to izpiše.
 //   node tests/raba-tal.test.js
+// @run 10 s
+// @run with ^tools/proga-podatki\.py$
 'use strict';
 const path = require('path');
 const { spawnSync } = require('child_process');
