@@ -21,7 +21,7 @@ check('track: a circuit named after the place, ~6.2 km, 165-180 m of height diff
 let left = 0; for (let i = 0; i < T.N; i++) left += T.k[i];
 check('track: anticlockwise (it turns left in all: Turn 1 a left at the end of the main straight)', left < 0 && T.k[T.idx(T.startS + 264)] < 0, `sum of curvature ${left.toFixed(2)}`);
 const iTop = T.idx(T.startS + 2650), bar = (m, sd) => (sd > 0 ? T.br : T.bl)[T.idx(T.startS + m)];
-check('track: 12 m between the walls over the top of the hill (1700-3800 m), wider before it, eased in', Math.abs(T.bl[iTop] + T.br[iTop] - 12) < 0.1 && Math.abs(bar(1640, 1) + bar(1640, -1) - 19) < 0.1 && [-1, 1].every(sd => { for (let m = 1640; m < 1760; m += 2) if (Math.abs(bar(m + 2, sd) - bar(m, sd)) > 0.4) return false; return true; }),
+check('track: 14 m between the walls over the top of the hill (1700-3820 m, as before: the user\'s decision of 23. 12. 2026), wider before it, eased in', Math.abs(T.bl[iTop] + T.br[iTop] - 14) < 0.1 && Math.abs(bar(1640, 1) + bar(1640, -1) - 19) < 0.1 && [-1, 1].every(sd => { for (let m = 1640; m < 1760; m += 2) if (Math.abs(bar(m + 2, sd) - bar(m, sd)) > 0.4) return false; return true; }),
   `${(T.bl[iTop] + T.br[iTop]).toFixed(2)} m, before it ${(bar(1640, 1) + bar(1640, -1)).toFixed(2)} m`);
 // the walls against their lines in OpenStreetMap (© OpenStreetMap contributors, ODbL): [m after the start, side, m from the centre line]
 {

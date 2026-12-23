@@ -131,7 +131,7 @@ Vir vseh leg: © OpenStreetMap contributors, ODbL 1.0 (natančnost približno 1 
 - Na notranji strani šikane (~5290–5410 m) in zadnjega zavoja (~5905–5995 m) je v OSM med krakoma ceste odprt pesek, zid pa je dlje. Kraka sta v višini do 3 m narazen, zato tla ne morejo biti skupna: zid v igri je tam vsaj 5 m pred sredino med krakoma in največ 60 m od osi. Pesek za njim je narisan.
 - Dolga ravnina (3920–5040 m) je ostala, kot je bila: v igri 9,5 m, v OSM okoli 8,2 m.
 
-**Širina 1700–3800 m:** med zidovoma je 12,0 m (prej 14 m), prehod na obeh koncih je dolg 40 m. V OSM je mediana 12,1 m (175 meritev, srednja polovica 11,2–14,1 m). Ker os ceste ostane, sta zidova v igri simetrična; v OSM je cesta ponekod bližje enemu od njiju.
+**Širina 1700–3820 m:** med zidovoma je 14,0 m, kot je bilo (odločitev uporabnika 23. 12. 2026: zidova čez vrh ostaneta; vmes sta bila na tej veji 12 m narazen), tudi prehod na obeh koncih je enak kot prej (20 m). V OSM je mediana 12,1 m (175 meritev, srednja polovica 11,2–14,1 m). Ker os ceste ostane, sta zidova v igri simetrična; v OSM je cesta ponekod bližje enemu od njiju.
 
 **Pesek** (obstoječa podlaga igre, oznaka 3): poleg štirih con še 5130–5440 m levo (do prvega ovinka šikane) in ob uvozu v bokse 5898–6004 m levo; ob cesti ostane pas asfalta. Coni 2846–3040 m desno in 5716–5892 m levo sta spet trava (»Popravki po pregledu«). Uvoz v bokse je prevozen. Vzpon 318–830 m levo je do zidu trava (`noGravel`).
 
@@ -146,7 +146,7 @@ Vir vseh leg: © OpenStreetMap contributors, ODbL 1.0 (natančnost približno 1 
 | Oglišča, telefon (povprečje / največ) | 497 / 537 tisoč | 458 / 499 tisoč |
 | Zadnji zavoj (5955 m), visoka kakovost: klici / oglišča | 192 / 1006 tisoč | 198 / 975 tisoč |
 
-V gneči se nasprotniki v ožjem delu zidu torej na kratko dotaknejo; vsi pridejo v cilj. Vrnitev s sredine peska na cesto traja 3,0–4,8 s v vseh conah, 16 prehodov in 480 trkov v čela zidov deluje kot prej (`tests/bathurst.test.js`).
+Vrstice o dirkah in korakih ob zidu so izmerjene z zidovoma 12 m narazen; po odločitvi sta spet 14 m narazen kot prej, tam so se nasprotniki v gneči zidu na kratko dotaknili, vsi so prišli v cilj. Vrnitev s sredine peska na cesto traja 3,0–4,8 s v vseh conah, 16 prehodov in 480 trkov v čela zidov deluje kot prej (`tests/bathurst.test.js`).
 
 **Kenguruji:** novi pesek in zidovi so v zadnjem zavoju dodali 17 tisoč oglišč (1023 tisoč). Zato se kenguruji, ki so od avta dlje kot 300 m (tam veliki nekaj slikovnih pik), ne rišejo več; prej so se vsi risali povsod. Zadnji zavoj je pri visoki kakovosti še vedno nad ciljem 900 tisoč, a pod prejšnjim stanjem.
 
@@ -154,7 +154,7 @@ V gneči se nasprotniki v ožjem delu zidu torej na kratko dotaknejo; vsi pridej
 
 **Robniki in garaže** (iz B234): robniki, ki so prej z zidom 0,5 m od ceste segali 1 m za zid, se zdaj končajo 0,1 m pred njim (`LK.zidOsm`, samo Bathurst). Garaže in asfaltna ploščad ob uvozu v bokse stojijo v ravni vrsti ob pasu za bokse in se začnejo tam, kjer se zid približa; pred tem je ob pasu asfalt do približno 18 m od osi, za njim pesek po OSM (med robnikom in peskom OSM ne kaže ne trave ne peska).
 
-Slike (kamera za avtom, levo prej, desno zdaj): [vzpon, 450 m](../slike/dodelava/bathurst-zidovi-450.webp) · [vrh, 2300 m](../slike/dodelava/bathurst-zidovi-2300.webp) · [vrh, 2920 m, takrat s peskom](../slike/dodelava/bathurst-zidovi-2920.webp) · [pred šikano, 5200 m](../slike/dodelava/bathurst-zidovi-5200.webp) · [šikana, 5330 m](../slike/dodelava/bathurst-zidovi-5330.webp) · [pred zadnjim zavojem, 5780 m, takrat s peskom](../slike/dodelava/bathurst-zidovi-5780.webp) · [robniki, 3400 m](../slike/dodelava/bathurst-robniki-3400.webp) · [uvoz v bokse, 5962 m](../slike/dodelava/bathurst-boksi-5962.webp) · [garaže, 5979 m](../slike/dodelava/bathurst-boksi-5979.webp).
+Slike (kamera za avtom, levo prej, desno zdaj): [vzpon, 450 m](../slike/dodelava/bathurst-zidovi-450.webp) · [vrh, 2300 m, takrat 12 m](../slike/dodelava/bathurst-zidovi-2300.webp) · [vrh, 2500 m: levo 12 m, desno spet 14 m](../slike/dodelava/bathurst-zidovi-2500.webp) · [vrh, 2920 m, takrat s peskom](../slike/dodelava/bathurst-zidovi-2920.webp) · [pred šikano, 5200 m](../slike/dodelava/bathurst-zidovi-5200.webp) · [šikana, 5330 m](../slike/dodelava/bathurst-zidovi-5330.webp) · [pred zadnjim zavojem, 5780 m, takrat s peskom](../slike/dodelava/bathurst-zidovi-5780.webp) · [robniki, 3400 m](../slike/dodelava/bathurst-robniki-3400.webp) · [uvoz v bokse, 5962 m](../slike/dodelava/bathurst-boksi-5962.webp) · [garaže, 5979 m](../slike/dodelava/bathurst-boksi-5979.webp).
 
 ## Popravki po pregledu (23. 12. 2026, B336)
 

@@ -31,13 +31,13 @@ var TRACK_DEFS = TRACK_DEFS || [];
     en: { name: 'Bathurst, Australia', desc: 'A circuit on the public roads round the hill above the town of Bathurst in Australia, at full scale: 6.2 km and 172 m of height difference. A tight left at the end of the main straight, a steep climb (up to 16 %) to the ridge, corners between concrete walls along the top of the hill, a steep drop through the esses, a long straight downhill over a hump and a chicane before the last corner. Eucalyptus woods and fans camping on the hill. Data: © OpenStreetMap (ODbL), Copernicus DEM, ESA WorldCover.' },   // (the English page: Jezik · Language)
     start: [0, 0], runoff: 0.8, inner: 3.5, side: 4, gradeForce: true, elevSmooth: 12, realKm: 6.213, runoffTarmac: true,
     elev: BAT_H.map((h, i) => [i / BAT_H.length, h / 10]),
-    // the walls (metres after the start line): along the climb, 12 m apart between the walls on top of the hill and down the esses (OSM: ~11.7 m),
+    // the walls (metres after the start line): along the climb, 14 m apart between the walls on top of the hill and down the esses (the user's decision of 23. 12. 2026: as they were; OSM: ~12 m),
     // along the long straight; where OpenStreetMap has them further out, by its lines (zid, below: its distances from the centre line)
-    walls: [[800, 1300, -1, 2.5], [330, 1300, 1, 2.5], [1700, 3800, -1, 0.5, 40], [1700, 3800, 1, 0.5, 40], [3880, 5050, -1, 4], [3880, 5050, 1, 4],
+    walls: [[800, 1300, -1, 2.5], [330, 1300, 1, 2.5], [1700, 3820, -1, 1.5], [1700, 3820, 1, 1.5], [3880, 5050, -1, 4], [3880, 5050, 1, 4],
       // the start of the climb
       ...zid(-1, 320, 20, [17.5, 17.5, 17.3, 17, 16.8, 16.8, 16.7, 16.7, 16.7, 16.7, 19, 22.2, 21.1, 20.1, 19.1, 18, 16.9, 15.8, 14.8, 13.8, 12.8, 11.7, 10.6, 9.6, 8]),
       // round the sand on top of the hill
-      ...zid(1, 2840, 10, [6, 9, 12.9, 15.3, 17.1, 19, 20.7, 24.3, 27.8, 30.8, 33.5, 33.1, 31.7, 29.2, 26.4, 23.4, 20.6, 17.7, 14.9, 12, 9.2, 7, 6]),
+      ...zid(1, 2840, 10, [7, 9, 12.9, 15.3, 17.1, 19, 20.7, 24.3, 27.8, 30.8, 33.5, 33.1, 31.7, 29.2, 26.4, 23.4, 20.6, 17.7, 14.9, 12, 9.2, 7, 7]),
       // the chicane: behind the sand on its left (no further than 60 m, and inside the bend at least 5 m short of halfway to the road past it: Core keeps one distance per metre of the lap, and the two roads differ in height), the wall across its far end; on its right up to the bend
       ...zid(-1, 5080, 10, [9.5, 9.5, 9.7, 11.7, 14.1, 16.9, 19.8, 22.6, 25.5, 28.3, 31.3, 34, 36.9, 39.9, 42.9, 45.7, 48.9, 51.8, 54.9, 58.3, 60, 60, 60, 60, 58, 56, 52, 40, 31, 23, 22, 21.5, 21.5, 19.5, 15.5, 22.3, 31.2, 36, 30.4, 22.6]),
       ...zid(1, 5290, 10, [9.6, 9.9, 9.9, 9.9, 9.9, 9.8, 9.8, 10.3, 12.5, 20.1, 28, 33.5]),
