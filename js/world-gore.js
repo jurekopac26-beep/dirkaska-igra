@@ -818,6 +818,7 @@
       const RA = rng(S.seed * 7 + 11 + A.kind.length), geo = animalGeo(A.kind), fly = !AN[A.kind] || !AN[A.kind][3];
       if (fly) { const im = new THREE.InstancedMesh(geo, matV, A.n); im.castShadow = true; im.frustumCulled = false; root.add(im);
         const list = []; for (let k = 0; k < A.n; k++) { const i = T.idx(RA() * T.len); list.push({ cx: T.px[i] + (RA() - 0.5) * 60, cz: T.pz[i] + (RA() - 0.5) * 60, cy: T.hy[i] + 25 + RA() * 25, r: 20 + RA() * 25, v: 0.15 + RA() * 0.1, ph: RA() * TAU }); }
+        if (A.clear) for (const b of list) for (let q = 0; q < 48; q++) b.cy = Math.max(b.cy, vrGround(b.cx + Math.cos(q * TAU / 48) * b.r, b.cz + Math.sin(q * TAU / 48) * b.r) + A.clear);   // (clear: metres over the ground at least, a hill beside the road: Tapini)
         birds.push({ im, list, k: A.kind === 'condor' ? 1 : 0.45 }); nAnimal += A.n; continue; }
       const ic = new IChunks(geo, matV, 128); let n = 0, tries = 0;
       while (n < A.n && tries++ < A.n * 40) { const s = RA() * T.len, side = RA() < 0.5 ? -1 : 1, [x0, z0] = onSide(s, side, 2 + RA() * 18), herd = 1 + Math.floor(RA() * 4);

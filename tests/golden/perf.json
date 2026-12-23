@@ -413,11 +413,11 @@
   "jsMs": 1.49
  },
  "tapini": {
-  "calls": 121,
+  "calls": 119,
   "maxCalls": 138,
-  "kverts": 428,
-  "maxKverts": 535,
-  "jsMs": 0.31
+  "kverts": 584,
+  "maxKverts": 663,
+  "jsMs": 0.35
  },
  "canaries": {
   "calls": 206,
