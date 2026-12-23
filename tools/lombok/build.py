@@ -99,17 +99,25 @@ PIT = [-15, -290, 230, -45]   # (the player's box: the 7th crew's, -50 .. -40 m:
 PIT_ROW = [-110, 10]
 PIT_BOX = [-217, 120, -1]   # (the garages: World's RB_LOOK.lombok.pitBox, over OSM's pit building (-216.7 .. 120.9 m); the crews' 13 open)
 WALLS = [[-290, 230, -1, 2.5]]   # the pit wall along the lane
-# the barriers moved out (def.wide) where OSM's grandstands stand back from the road (40-60 m from the centre line): here at ~25-35 m
+# the barriers moved out (def.wide) where OSM's grandstands stand back from the road (the barriers here at ~25-35 m, the stands behind them where OSM has them: STANDS)
 WIDE = [[-250, 350, 1, 10], [480, 640, 1, 9], [930, 1150, 1, 9], [1200, 1410, 1, 9], [1520, 1690, 1, 6], [2740, 2800, 1, 12], [3070, 3220, 1, 14],
         [3250, 3320, -1, 12]]
-# grandstands [from, to, side, rows, roof, sections, orange, name] (OSM building=grandstand, 21 of them, the main ones along the main
-# straight, rows of blocks round the infield and on the west side): the main grandstand on the right of the main straight (roofed) and its
-# open continuation towards Turn 1, the blocks between Turns 1 and 2, inside Turn 5, inside Turn 6, by Turns 7 and 8, outside Turn 12, between
-# Turns 13 and 14 (right), outside Turn 14 (left) and outside Turns 15-16 (left); their names places of south Lombok
-STANDS = [[-245, 135, 1, 14, 1, 4, 0, 'LOMBOK'], [180, 345, 1, 10, 0, 2, 0, 'KUTA'], [485, 635, 1, 8, 0, 4, 0, 'PRAYA'],
-          [935, 1145, 1, 8, 0, 4, 0, 'PUJUT'], [1205, 1405, 1, 8, 0, 4, 0, 'SEGER'], [1525, 1685, 1, 8, 0, 4, 0, 'SENGKOL'],
-          [2665, 2790, 1, 8, 0, 3, 0, 'GERUPUK'], [3040, 3210, 1, 8, 0, 4, 0, 'MERESE'], [3200, 3315, -1, 8, 0, 3, 0, 'TANJUNG'],
-          [3570, 3760, -1, 8, 0, 3, 0, 'RINJANI']]
+# grandstands [from, to, side, rows, roof, sections, orange, name, front]: OSM's 36 building=grandstand ways, one entry each, where they
+# really stand: front = the metres from the centre line to the middle of its front edge (36 .. 110), rows of 0.95 m for its depth (9 ..
+# 13 m); from .. to so long that the row in its middle is as long as the footprint's side (they are straight, ours follow the road; the
+# few at an angle to it, 1154505236, 5258, 5259, 5269, stand along it instead). The main one on the right of the main straight (roofed; OSM
+# has no roofs or heights: neither is known), one of each group with a name, places of south Lombok
+STANDS = [[-269, -132, 1, 10, 0, 1, 0, '', 64], [-128, -83, 1, 12, 0, 1, 0, '', 43], [-75, 117, 1, 12, 1, 1, 0, 'LOMBOK', 41],   # the main straight
+          [165, 335, 1, 12, 0, 1, 0, 'KUTA', 43],
+          [487, 522, 1, 13, 0, 1, 0, '', 45], [527, 562, 1, 13, 0, 1, 0, 'PRAYA', 50], [569, 604, 1, 13, 0, 1, 0, '', 54], [609, 644, 1, 13, 0, 1, 0, '', 58],
+          [935, 966, 1, 13, 0, 1, 0, '', 59], [974, 1009, 1, 13, 0, 1, 0, 'PUJUT', 55], [1060, 1111, 1, 13, 0, 1, 0, '', 52], [1115, 1150, 1, 13, 0, 1, 0, '', 36],
+          [1206, 1241, 1, 13, 0, 1, 0, '', 38], [1267, 1327, 1, 13, 0, 1, 0, 'SEGER', 49], [1331, 1366, 1, 13, 0, 1, 0, '', 49], [1374, 1409, 1, 13, 0, 1, 0, '', 50],
+          [1503, 1557, 1, 13, 0, 1, 0, '', 46], [1560, 1589, 1, 13, 0, 1, 0, 'SENGKOL', 42], [1627, 1648, 1, 13, 0, 1, 0, '', 47], [1651, 1680, 1, 13, 0, 1, 0, '', 55],
+          [2676, 2696, 1, 13, 0, 1, 0, 'GERUPUK', 55], [2699, 2714, 1, 13, 0, 1, 0, '', 81], [2719, 2733, 1, 13, 0, 1, 0, '', 98], [2742, 2761, 1, 13, 0, 1, 0, '', 91],
+          [2767, 2802, 1, 13, 0, 1, 0, '', 88],
+          [3048, 3060, 1, 13, 0, 1, 0, '', 95], [3065, 3087, 1, 13, 0, 1, 0, '', 90], [3095, 3156, 1, 13, 0, 1, 0, 'MERESE', 90], [3172, 3238, 1, 13, 0, 1, 0, '', 81],
+          [3200, 3221, -1, 13, 0, 1, 0, '', 89], [3226, 3246, -1, 13, 0, 1, 0, '', 85], [3249, 3278, -1, 13, 0, 1, 0, 'TANJUNG', 80], [3285, 3320, -1, 13, 0, 1, 0, '', 76],
+          [3563, 3611, -1, 12, 0, 1, 0, 'RINJANI', 99], [3615, 3659, -1, 12, 0, 1, 0, '', 110], [3740, 3764, -1, 12, 0, 1, 0, '', 68]]
 SECTORS = [1440, 2900]
 # the two DRS zones (Race._drs): [turn, detection, activation (metres before / after that turn), the next turn]: detection 120 m before Turn
 # 8, open from 160 m after it down the straight towards the sea to Turn 10; detection 150 m before Turn 17, open from 60 m after it along the
@@ -201,6 +209,7 @@ def scenery():
             for k in range(4): votes[k] += (cls == k)
     X, Z = np.meshgrid(x0 + (np.arange(lnx) + 0.5) * c, z0 + (np.arange(lnz) + 0.5) * c)
     lc = votes.argmax(0).astype(np.uint8); lc[bay_ground(X, Z, np.zeros(X.shape))[1]] = 0   # (nothing grows on the bay's flats)
+    lc[((lc == 1) | (lc == 2)) & grey(X, Z)] = 0   # (nor on the bare grey belt round the circuit: Sentinel-2)
     LC = dict(x0=x0, z0=z0, nx=lnx, nz=lnz, cell=c, rle=rle_lc(lc))
     # the buildings by the circuit (OSM): [x, z, length, width, angle (deg), height]: within 60 m only the long building beyond the end of
     # the pit lane (the paddock's: its garages, World's pitBox, stand where OSM's pit building is; OSM's grandstands: def.stands)
@@ -212,10 +221,11 @@ def scenery():
         if l > 40 and w < 12 and d > 0: continue   # (the main grandstand's parts along the main straight: def.stands)
         hh = hgt if hgt > 0 else 9.0 if l * w > 2000 else 7.5 if l * w > 500 else 5.5 if l * w > 100 else 3.2
         bld += [round(x, 1), round(z, 1), round(l, 1), round(w, 1), round(math.degrees(ang)), hh]
-    # and the three of 22 x 22 m north of Turn 11 (obala.json bld, OSM's outlines; no height in OSM: 5.5 m)
+    # and OSM's other buildings by the grounds (obala.json bld: the three of 22 x 22 m north of Turn 11, the medical centre, the small houses west
+    # and south of the lap; no heights in OSM: 5.5 m the three, 4 m the medical centre's one floor, 3.2 m the houses)
     for q in json.load(open(os.path.join(HERE, 'obala.json')))['bld']:
         q = np.array(mv(q)).reshape(-1, 2); a, b = q[1] - q[0], q[2] - q[1]; m = q.mean(0); ang = math.degrees(math.atan2(a[1], a[0]))
-        bld += [round(float(m[0]), 1), round(float(m[1]), 1), round(math.hypot(*a), 1), round(math.hypot(*b), 1), round((ang + 90) % 180 - 90), 5.5]
+        bld += [round(float(m[0]), 1), round(float(m[1]), 1), round(math.hypot(*a), 1), round(math.hypot(*b), 1), round((ang + 90) % 180 - 90), 3.2 if math.hypot(*a) * math.hypot(*b) < 150 else 4.0 if min(math.hypot(*a), math.hypot(*b)) < 18 else 5.5]
     # the pit building's paddock half (OSM's outline, bldOutline: World's pitBox garages are 9 m deep, OSM's building ~23 m, its back wall
     # -48.7 .. -53.5 m left of the line): [x, z, length, width, angle (deg), s] blocks from the garages' back wall (bw + 27 m) to OSM's,
     # and its 7 small annexes on the paddock (OSM's 4-point bays of the outline), up to the garages' roof (World: s's road + 8.25 m)
@@ -266,7 +276,16 @@ def scenery():
     O = json.load(open(os.path.join(HERE, 'obala.json'))); X1 = x0 + (nx - 1) * c; Z1 = z0 + (nz - 1) * c
     def on(q): return any(x0 < q[k] < X1 and z0 < q[k + 1] < Z1 for k in range(0, len(q), 2))
     def pack(L): out = []; [out.extend([len(q) // 2] + q) for q in map(mv, L) if on(q)]; return out
-    return D, LC, dict(bld=bld, pb=pb, svc=svc, trk=trk, brg=brg, str=str_, sea=SEA, beach=pack(O['beach']), cliff=pack(O['cliff']), islet=pack(O['islet']), mud=pack(O['bay']))
+    return D, LC, dict(bld=bld, pb=pb, svc=svc, trk=trk, brg=brg, str=str_, sea=SEA, beach=pack(O['beach']), cliff=pack(O['cliff']), islet=pack(O['islet']), mud=pack(O['bay']), park=pack(O['park']), tla=ground())
+
+def grey(X, Z):   # where the ground is bare and grey (tla.png class 1), X and Z in the game's frame
+    g = json.load(open(os.path.join(HERE, 'tla.json'))); a = np.asarray(Image.open(os.path.join(HERE, g['file']))); i = np.floor((X + OX - g['x0']) / g['cell']).astype(int); j = np.floor((Z + OZ - g['z0']) / g['cell']).astype(int)
+    ok = (i >= 0) & (j >= 0) & (i < a.shape[1]) & (j < a.shape[0]); return ok & (a[j.clip(0, a.shape[0] - 1), i.clip(0, a.shape[1] - 1)] == 1)
+
+def ground():   # the ground's classes from Sentinel-2 (tla.png, 10 m, s2.py): 0 dry grass, 1 bare grey ground, 2 bare red earth, 3 green; the bay's flats: 0
+    g = json.load(open(os.path.join(HERE, 'tla.json'))); a = np.asarray(Image.open(os.path.join(HERE, g['file']))).copy(); nz, nx = a.shape; c = g['cell']
+    X, Z = np.meshgrid(g['x0'] - OX + (np.arange(nx) + 0.5) * c, g['z0'] - OZ + (np.arange(nz) + 0.5) * c); a[bay_ground(X, Z, np.zeros(X.shape))[1]] = 0
+    return dict(x0=round(g['x0'] - OX, 1), z0=round(g['z0'] - OZ, 1), nx=nx, nz=nz, cell=c, rle=rle_lc(a))
 
 # ---- the horizon (def.far for Riverside's rsFar): the highest ground in rings round the circuit (the hills of south Lombok, the headlands) ----
 FAR_R = [1500, 2000, 2700, 3500, 4500, 5600, 7000, 8500, 10000, 11500]   # the rings' outer distances (m from the circuit's middle; the far grid reaches ~12 km)
@@ -323,11 +342,13 @@ var TRACK_DEFS = TRACK_DEFS || [];
   // coastal plain, %(hmin)s .. %(hmax)s m round the lap.
   // Scenery data for the world builder (js/world-lombok.js on js/world-rbring.js): terrain (dem: the same model, 16 m cells, heights above
   // the finish line, the sea's cells lowered under the water), land cover (lc, 16 m cells: 0 the grass and the bare earth, 1 the trees, 2 the
-  // scrub, 3 the villages and the car parks: ESA WorldCover, the canopy height and OSM), and sk: the building beyond the pit lane and three north of Turn 11 (bld: [x,
+  // scrub, 3 the villages and the car parks: ESA WorldCover, the canopy height and OSM), and sk: the building beyond the pit lane, three north of Turn 11, the medical centre and the small houses by the grounds (bld: [x,
   // z, length, width, angle (deg), height]: OSM), the pit building's paddock half behind the garages and its 7 annexes (pb: [x, z, length,
   // width, angle (deg), s]: OSM's outline, up to the garages' roof), the service roads and the dirt tracks round the circuit (svc, trk: [points, x, z, ...]:
   // OSM; brg: the bridges of both, bridge=yes), the streams (str: [points, culvert (1 in its pipe under a road, 0 open), x, z, ...]: OSM
-  // waterway=stream), the sea (sea: its level and the plane's middle x and north edge z0: Copernicus DEM's sea), the tidal bay west of the circuit (mud: OSM's coastline, its ground lowered to flats and shallow water); the horizon (far: the
+  // waterway=stream), the sea (sea: its level and the plane's middle x and north edge z0: Copernicus DEM's sea), the tidal bay west of the circuit (mud: OSM's coastline, its ground lowered to flats and shallow water), the concrete car parks
+  // (park: OSM's outlines), the ground's classes (tla, 10 m cells: 0 dry grass, 1 bare grey ground, asphalt or gravel, 2 bare red earth, 3 green:
+  // the median of seven Sentinel-2 scenes, tools/lombok/s2.py: contains modified Copernicus Sentinel data 2024-2026); the horizon (far: the
   // highest ground in rings round the circuit, Copernicus DEM, for Riverside's rsFar; far2 its rings from 14 to 112 km, a step of 15 m:
   // Rinjani north-north-east, Agung on Bali west-north-west, tools/lombok/far2.py).
   // The names: plain descriptions only (no names of people, firms, races or the circuit).
