@@ -20,7 +20,9 @@ import osm
 import importlib.util
 _sp = importlib.util.spec_from_file_location('nring_rastje', os.path.join(HERE, 'nring-rastje.py')); _rs = importlib.util.module_from_spec(_sp); _sp.loader.exec_module(_rs)
 OD, DO, PAS, ROB, USEK = 17780.0, 20700.0, 90.0, 3.4, 13.0   # USEK: pol širine useka pod mostom proge (js/world.js nrH: dno 12 m, strme brežine)
-ZID, ZROB = [(7860.0, 8180.0)], 1.0   # zid v Breidscheidu, levo
+ZID, ZROB = [(7860.0, 8180.0)], 1.0
+# javne ceste drugod ob progi (popis #1627): samo ceste (vrsta 0), ožji pas; cesta na mostu čez progo (bridge) se ne riše
+DRUGOD, DPAS = [(300.0, 900.0), (1700.0, 2100.0), (15100.0, 15500.0)], 60.0   # zid v Breidscheidu, levo
 TRACK = os.path.join(HERE, '..', '..', 'js', 'tracks', 'nring.js')
 RAZRED = {'primary': 7.5, 'secondary': 6.5, 'tertiary': 6.0}
 
@@ -65,11 +67,11 @@ def main():
     def rob(p):   # (razdalja od sredine, metri za ograjo v igri, metri od štarta, stran)
         d, i = T.query(p); a, b = P[i - 1], P[(i + 1) % len(P)]; u = (b - a) / math.hypot(*(b - a)); s = u[0] * (p[1] - P[i][1]) - u[1] * (p[0] - P[i][0])
         return d, d - (br[i] if s > 0 else bl[i]), ((i * C['ds'] - C['start']) % (len(P) * C['ds'])), 1 if s > 0 else -1
-    def kosi(X, rob0):   # deli črte v pasu in dovolj daleč za ograjo
+    def kosi(X, rob0, drugod=False):   # deli črte v pasu in dovolj daleč za ograjo
         D = np.array(osm.dense([tuple(q) for q in X])); out, cur = [], []
         for p in D:
             d, za, s, _ = rob(p)
-            if OD <= s <= DO and d <= PAS and za >= rob0: cur.append(p)
+            if (OD <= s <= DO and d <= PAS or drugod and d <= DPAS and any(a <= s <= b for a, b in DRUGOD)) and za >= rob0: cur.append(p)
             else:
                 if len(cur) > 1: out.append(np.array(cur))
                 cur = []
@@ -122,7 +124,7 @@ def main():
         if t.get('tunnel') in ('yes', 'building_passage') or t.get('covered') == 'yes':
             continue   # (podvoz: pod progo ga igra naredi sama iz brO, pod javno cesto je v useku)
         for Y in brez_useka(X):
-            for K in kosi(Y, ROB + sr / 2):
+            for K in kosi(Y, ROB + sr / 2, t.get('bridge') in (None, 'no')):
                 if sum(math.hypot(*(b - a)) for a, b in zip(K, K[1:])) >= 3: out.append((rob(K[0])[2], [0, sr, K]))
     # betonska ograja stoji ob robu ceste: kjer bi po poravnavi segla na cestišče, se odmakne na njegov rob
     CS = [(np.array(osm.dense([tuple(q) for q in K])), s) for _, (k, s, K) in out if k == 0]
