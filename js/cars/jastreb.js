@@ -36,7 +36,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     // where the garage's parts go (js/deli.js, look units): a wing on the tail's deck behind the fastback (no part of its own: the body's;
     // the prototype's fin no further forward than the glass's foot); the head lamps the noses of the glass domes on the wings' tips, each
     // option of the stock lamp's outline (LAMP; its colour, ring and details on its lens bulging as the nose; the dome in its colours: the
-    // whole of it the lamp); the rims on its wheels. All 38 (docs/deli.md, Klasika)
+    // whole of it the lamp); the rims on its wheels. All 38 (docs/deli/jastreb.md)
     mounts: {
       krilo: { x: -2.08, w: 0.5, part: 'body', front: -1.62 },
       zarometi: { x: 2.085, y0: 0.5898, lean: 0, zc: 0.4922, yc: 0.5898, s: 0.3, hosts: ['headL', 'headR'], socket: 'host', ringW: 0.006, bulge: 0.027, shape: LAMP },
