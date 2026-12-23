@@ -111,6 +111,17 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
   const words = JSON.stringify([def.name, def.desc, def.en, def.names, def.stands.map(s => s[7])]);
   check('names: only places and plain descriptions (no name of the circuit, its races or sponsors)', !/racing circuit|raceway|formula|grand prix|\bgp\b|superbike|karting|speedway/i.test(words));
 }
+// 5a. the pit complex's level ground (btPad in js/world-batangas.js, run here on the track itself): off the leg that runs 62-78 m beside the
+// straight (it laid the grass up to 1.7 m over the road at 1.39-1.62 km), kept beside the straight; and the look takes it
+{
+  const fs = require('fs'), path = require('path'), src = fs.readFileSync(path.join(__dirname, '..', 'js', 'world-batangas.js'), 'utf8');
+  const fn = /\n  function btPad\(pad0\) \{[\s\S]*?\n  \}\n/.exec(src), lerp = (a, b, t) => a + (b - a) * t, sstep = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const nrNear = (x, z) => { const q = near(x, z); return { i: q.i, dd: Math.abs(q.lat) - (T.w + 3) }; };   // (the barrier 3 m from the road's edge)
+  const pad = fn && new Function('API', 'nrNear', 'lerp', 'sstep', `${fn[0]}; return btPad;`)({ T }, nrNear, lerp, sstep)((x, z, h) => h + 1.7);
+  const at = (s, o) => { const i = T.idx(T.startS + s); return pad(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o, 0); };
+  let leg = 0, str = 9; if (pad) { for (let s = 1390; s <= 1620; s += 5) for (const o of [-6, 0, 6]) leg = Math.max(leg, at(s, o)); for (let s = -170; s <= 30; s += 10) str = Math.min(str, at(s, 20)); }
+  check('the pit complex\'s level ground: not over the road at 1.39-1.62 km, whole beside the straight', !!pad && /\bpad: btPad\b/.test(src) && leg === 0 && Math.abs(str - 1.7) < 1e-9, `${leg} m over the road, ${str} m beside the straight`);
+}
 // 5b. the sounds by the road (js/sfx-okolje.js): its climate by the place (GEO has not Batangas: PLACE), the latitude of OSM's start node
 // (tools/batangas/config.json) and the altitude of the road's lowest point (the line's 103.4 m and BT_H): the tropics, the crickets and the
 // cicadas (without it 45° and 300 m: hardly any)

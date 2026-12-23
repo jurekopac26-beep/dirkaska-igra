@@ -9,6 +9,8 @@ from scipy import ndimage
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
 J = json.load(open(os.path.join(HERE, 'livorno.json')))
+# OpenStreetMap's stop and give-way signs by the lap and the roundabout's exit to the north (osm-dodatek.json, the decision of 8. 12. 2026, #657)
+DOD = json.load(open(os.path.join(HERE, 'osm-dodatek.json')))
 STEP = J['step']; LINE = np.array(J['line']).reshape(-1, 2); H = np.array(J['h']); L = J['length']; NP = len(LINE)
 
 def sidx(s): return int(round(s / STEP)) % NP
@@ -219,6 +221,20 @@ def side_width(cls, v, oneway):
     else: w = SIDE_W[cls] * (0.8 if oneway else 1)
     return round(min(16.0, max(3.0, w * SIDE_K)), 1)
 
+def sign_at(P):
+    """OpenStreetMap's sign at a side road's mouth: 1 a stop, 2 a give way, 0 none (the nearest of DOD['signs'] within 2 m of the road's
+    line and 12 m of the lap's junction along it; a sign farther up the road belongs to another junction)"""
+    best = (2.0, 0)
+    for x, z, k in DOD['signs']:
+        acc = 0.0
+        for i in range(len(P) - 1):
+            a, b = P[i], P[i + 1]; ex, ez = b[0] - a[0], b[1] - a[1]; l = math.hypot(ex, ez) or 1e-9
+            t = max(0.0, min(1.0, ((x - a[0]) * ex + (z - a[1]) * ez) / (l * l))); d = math.hypot(a[0] + ex * t - x, a[1] + ez * t - z)
+            if d < best[0] and acc + t * l <= 12.0: best = (d, k)
+            acc += l
+            if acc > 12.0: break
+    return best[1]
+
 def side_roads(stats=None):
     from scipy.spatial import cKDTree
     G = game_line(); K = 5; Gn = np.vstack([G, G[:1]])
@@ -270,12 +286,16 @@ def side_roads(stats=None):
         return P
     cand = []; why = {}
     def drop(k): why[k] = why.get(k, 0) + 1
-    for s_, sd_, ang_, hw, lw, ow, name, fl in J['side']:
+    # the roundabout's exit to the north: OSM's ring from the lap's junction, then the exit (one-way, away from the ring: nobody comes to the
+    # lap from it, no paint at its mouth); it is the only road off the ring the straightened lap keeps
+    RX = DOD['ring_exit']; extra = [(None, None, None, RX['hw'], RX['lanes'], RX['oneway'], '', RX['flat'])]
+    for s_, sd_, ang_, hw, lw, ow, name, fl in list(J['side']) + extra:
+        ring_exit = s_ is None
         if hw not in SIDE_CLASS: drop('path'); continue
         P = clip(carry([np.array(p) for p in np.array(fl, float).reshape(-1, 2)]), 64.0); d0, s0 = near(P[0]); hw0 = hw_at(s0)
         if s0 < 150 or s0 > L - 330: drop('start'); continue                              # the start: the white wall, the fence and the crowd
         if any(a - 6 <= s0 <= b + 6 for a, b in J['bridges']): drop('bridge'); continue   # no junction on a bridge
-        if 1800 < s0 < 1990: drop('ring'); continue                                       # the roundabout that game_line() straightens (1922 had none): its ring goes
+        if 1800 < s0 < 1990 and not ring_exit: drop('ring'); continue                                       # the roundabout that game_line() straightens (1922 had none): its ring goes
         cls = SIDE_CLASS[hw]; w = side_width(cls, lw, ow)
         W = walk(P); N_ = [near(p) for p in W]; left = False; ret = None
         for k, (d, s) in enumerate(N_):   # away from the lap (its own width clear of the edge), then back at it
@@ -290,7 +310,8 @@ def side_roads(stats=None):
             q = W[min(cut - 1, k)] - D[k0]; o = float(-tk[1] * q[0] + tk[0] * q[1])
             if abs(o) > hw0 + 1: break
         q = W[min(cut - 1, 12)] - W[0]; sn = abs(float(tk[0] * q[1] - tk[1] * q[0])) / max(1e-9, float(np.hypot(q[0], q[1])))
-        cand.append(dict(s=s0, side=1 if o > 0 else -1, osm=int(sd_), cls=cls, w=w, ow=int(ow), P=P, W=W, N=N_, hw0=hw0, cut=cut, cut0=cut, end=0, mouth=w / max(0.45, sn)))
+        sd = 1 if o > 0 else -1
+        cand.append(dict(s=s0, side=sd, osm=sd if ring_exit else int(sd_), rx=ring_exit, cls=cls, w=w, ow=int(ow), P=P, W=W, N=N_, hw0=hw0, cut=cut, cut0=cut, end=0, mouth=w / max(0.45, sn)))
     # the higher class first, then the longer road: two mouths on the same side that would run into each other leave one; a road that runs into
     # another of these roads ends there (end 1), and so does the other one where it is met at its tip
     cand.sort(key=lambda e: (-e['cls'], -e['cut'])); out = []
@@ -317,9 +338,12 @@ def side_roads(stats=None):
         for i in range(1, len(Pc)):
             if dist(Pc[i], keep[-1]) >= 0.8: keep.append(Pc[i])
             elif i == len(Pc) - 1 and len(keep) > 1: keep[-1] = Pc[i]
-        rows.append([round(e['s'], 1), e['side'], e['cls'], e['w'], e['ow'], e['end'], [round(float(v), 1) for p in keep for v in p]])
+        row = [round(e['s'], 1), e['side'], e['cls'], e['w'], e['ow'], e['end'], [round(float(v), 1) for p in keep for v in p]]
+        z = 3 if e['rx'] else sign_at(keep)
+        if z: row.append(z)
+        rows.append(row)
     if stats is not None:
-        stats.update(dict(kept=len(out), dropped=why, classes=[sum(1 for e in out if e['cls'] == c) for c in range(4)], metres=sum(e['cut'] - 1 for e in out),
+        stats.update(dict(signs=[sum(1 for r in rows if len(r) > 7 and r[7] == z) for z in (1, 2, 3)], kept=len(out), dropped=why, classes=[sum(1 for e in out if e['cls'] == c) for c in range(4)], metres=sum(e['cut'] - 1 for e in out),
                           joined=sum(e['end'] for e in out), shortened=sum(1 for e in out if e['cut'] < e['cut0']), side_differs=sum(1 for e in out if e['side'] != e['osm'])))
     return rows
 
