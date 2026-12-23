@@ -314,9 +314,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           dn(-1.18, 0.506, 0.44, -0.57, 0.446, 0.625, PAN); dn(-0.57, 0.446, 0.625, 0.8, 0.446, 0.625, PAN);
           dn(0.8, 0.446, 0.625, 0.98, 0.506, 0.515, PAN); dn(0.98, 0.506, 0.515, 1.82, 0.576, 0.43, PAN);
           if (!K.hi) {
-            // the front axle's beam ahead of the hubs, its trailing arms back to them (their ends just clear of the wheels at full lock)
+            // the front axle's beam ahead of the hubs, its trailing arms back to them (their ends on the steering axis at the wheels' inner faces: at full lock inside the rims, clear of the tyres)
             K.bar([1.5, 0.42, -0.44], [1.5, 0.42, 0.44], 0.045, FRM, { n: 3 });
-            for (const sd of [-1, 1]) K.bar([1.5, 0.42, sd * 0.42], [K.fx, 0.39, sd * 0.565], 0.028, FRM, { n: 3, r2: 0.012 });
+            for (const sd of [-1, 1]) K.bar([1.5, 0.42, sd * 0.355], [K.fx, 0.39, sd * 0.61], 0.028, FRM, { n: 3, r2: 0.012 });
             K.bar([K.rx, 0.39, -0.588], [K.rx, 0.39, 0.588], 0.04, ST, { n: 3 });    // the half-shafts through the final drive, to the wheels
             return;
           }
@@ -326,9 +326,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.box(1.26, 0.41, 0, 0.48, 0.075, 0.16, 0, FRM);
           for (const y of [0.37, 0.48]) K.bar([1.5, y, -0.445], [1.5, y, 0.445], 0.026, ST, { n: 3 });
           for (const sd of [-1, 1]) {
-            K.bar([1.5, 0.37, sd * 0.44], [K.fx, 0.35, sd * 0.56], 0.022, FRM, { n: 3, r2: 0.012 }); K.bar([1.5, 0.48, sd * 0.44], [K.fx, 0.42, sd * 0.56], 0.022, FRM, { n: 3, r2: 0.012 });
-            K.bar([K.fx, 0.335, sd * 0.56], [K.fx, 0.435, sd * 0.56], 0.013, ST, { n: 3 });   // (the upright: the arms and the tie rod end on it, just clear of the wheel at full lock)
-            K.bar([1.42, 0.395, -0.16], [1.35, 0.39, sd * 0.55], 0.011, ST, { n: 3 });   // (the tie rods)
+            K.bar([1.5, 0.37, sd * 0.355], [K.fx, 0.35, sd * 0.61], 0.022, FRM, { n: 3, r2: 0.012 }); K.bar([1.5, 0.48, sd * 0.355], [K.fx, 0.42, sd * 0.61], 0.022, FRM, { n: 3, r2: 0.012 });
+            K.bar([K.fx, 0.335, sd * 0.597], [K.fx, 0.435, sd * 0.597], 0.013, ST, { n: 3 });   // (the upright: the arms and the tie rod end on it, at the wheel's inner face)
+            K.bar([1.42, 0.395, -0.16], [1.35, 0.39, sd * 0.597], 0.011, ST, { n: 3 });   // (the tie rods)
           }
           K.box(1.44, 0.45, -0.2, 0.07, 0.07, 0.09, 0, CAST); K.bar([1.44, 0.45, -0.2], [1.42, 0.395, -0.16], 0.012, ST, { n: 3 });
           // the rear: the torsion tube, the spring plates and the diagonal arms to the hubs, the frame's fork
