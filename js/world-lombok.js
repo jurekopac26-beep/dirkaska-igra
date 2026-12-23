@@ -88,7 +88,8 @@
         const nx = -dz / dl, nz = dx / dl, row = [-HW, 0, HW].map(o => { const px = x + nx * o, pz = z + nz * o; return [px, nrGround(px, pz) + 0.08, pz]; });   // (left to right in the way's direction: (nx, nz) its right)
         const r = rb.row(row, [col, col, col], row.map((e, j) => [j * HW / 4, along / 4]));
         if (prev >= 0) rb.link(prev, r, 0, 2); prev = r;
-        if (q % 2 === 0) { exclPush(x, z, HW + 1.5); if (nn.i >= 0 && nn.dd < 70) CR.avoid(x, z, HW + 0.5); }
+        exclPush(x, z, HW + 1.5); st.way.push(x, z, HW);   // (every 4 m: circles 8 m apart left gaps, with trees on the way in them)
+        if (q % 2 === 0 && nn.i >= 0 && nn.dd < 70) CR.avoid(x, z, HW + 0.5);
         st.road += 4;
       }
     }
@@ -485,7 +486,7 @@
   // LK.extra: the service roads and the dirt tracks, the building past the pit lane (an OSM outline as a box: white render, a grey roof), the
   // sea, the horizon, the low growth; before the crowds and the trees, which keep clear of them
   function lbExtra(o) {
-    const { scen, exclPush, CR, root, out, tex } = o, sk = API.T.def.sk || {}, R = rng(7337), st = { road: 0, parks: 0, buildings: 0, sea: 0, far: 0, str: 0, culverts: 0, bridges: 0, bushes: 0, tufts: 0, tuftChunks: 0, mud: 0 };
+    const { scen, exclPush, CR, root, out, tex } = o, sk = API.T.def.sk || {}, R = rng(7337), st = { road: 0, parks: 0, buildings: 0, sea: 0, far: 0, str: 0, culverts: 0, bridges: 0, bushes: 0, tufts: 0, tuftChunks: 0, mud: 0, way: [] };
     lbWays(o, sk.svc || [], 2.5, [0.9, 0.9, 0.92], tex.asphalt, 'lombok service roads', st, (rb) => lbParkSlabs(o, rb, st));
     lbWays(o, sk.trk || [], 1.75, [0.98, 0.8, 0.66], tex.sand, 'lombok dirt tracks', st);
     const b6 = sk.bld || [], WALL = [[0.94, 0.93, 0.9], [0.9, 0.88, 0.82]], ROOF = [[0.5, 0.52, 0.54], [0.38, 0.4, 0.42]];
@@ -522,6 +523,9 @@
     if (World.ext.lombokDan) st.dan = World.ext.lombokDan(o);   // the race day beside the circuit: js/world-lombok-dan.js (before the low growth, which keeps clear of it)
     lbVeg(o, st);
     if (API.T.def.far && API.rsFar) { out.dyn.far = lbFar(root); st.far = 1; }   // (World.update: no car, back where it was built)
+    // the animals of the clearings (js/world-zivali.js) not on the service roads, the dirt tracks or the car parks, which the cells' heights do not show
+    const way = st.way, inPark = lbParks(); delete st.way; st.wayPts = way.length / 3;
+    out.lifeAvoid = (x, z, r) => { if (inPark(x, z)) return true; for (let k = 0; k < way.length; k += 3) { const d = r + way[k + 2] + 1.5; if ((way[k] - x) ** 2 + (way[k + 1] - z) ** 2 < d * d) return true; } return false; };
     out.noSnow = true; out.ownSeason = true;   // (8.9 degrees south: no snow, rain in winter (render.js snowy()); no autumn leaves, as built in every season)
     return st;
   }
