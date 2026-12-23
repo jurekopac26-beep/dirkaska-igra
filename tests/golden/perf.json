@@ -294,11 +294,11 @@
   "jsMs": 2.7
  },
  "killar": {
-  "calls": 148,
-  "maxCalls": 162,
-  "kverts": 333,
-  "maxKverts": 382,
-  "jsMs": 2.03
+  "calls": 151,
+  "maxCalls": 167,
+  "kverts": 347,
+  "maxKverts": 430,
+  "jsMs": 2.08
  },
  "luanda": {
   "calls": 132,
@@ -389,7 +389,7 @@
   "maxCalls": 266,
   "kverts": 446,
   "maxKverts": 539,
-  "jsMs": 1.73
+  "jsMs": 2.11
  },
  "aguascalientes": {
   "calls": 204,
@@ -576,13 +576,13 @@
  },
  "gneca-killar": {
   "cars": 61,
-  "calls": 163,
-  "maxCalls": 171,
-  "kverts": 379,
-  "maxKverts": 411,
+  "calls": 168,
+  "maxCalls": 177,
+  "kverts": 394,
+  "maxKverts": 446,
   "fill": 2,
-  "maxFill": 2.7,
-  "jsMs": 2.32,
+  "maxFill": 2.8,
+  "jsMs": 2.15,
   "quiet": 49
  },
  "newmap": {

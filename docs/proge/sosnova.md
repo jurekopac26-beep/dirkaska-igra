@@ -20,3 +20,11 @@ Kratko klubsko dirkališče na travnikih ob vasi Sosnová južno od mesta Česk�
 - **Zvok:** podnebje za zvoke okolja po pravem kraju (`js/sfx-okolje.js`, `PLACE`: 50,66° S, najnižja točka 253 m; prej privzeto 45° in 300 m): potoka pri Desnem čez potok in esovki, veter na odprtih travnikih, napovedovalec in gledalci ob tribuni. `alt` (višina na zaslonu) je samo za odprte ceste: na krožni progi bi kazal ves čas isto število, zato ga Sosnová nima.
 - **Viri:** © OpenStreetMap (ODbL 1.0), Copernicus DEM GLO-30, ESA WorldCover 2021, višina krošenj Meta in WRI, višine stavb ČÚZK DMR 5G in DMP 1G (glej »Zasluge« v `README.md`). Orodji: `tools/proga-podatki.py` (nastavitve `tools/sosnova/config.json`) in `tools/sosnova/build.py` (podatki potokov, daljnovodov in stavb iz OSM v `tools/sosnova/extra.json`).
 - **Test:** `tests/sosnova.test.js` (ime, dolžina, smer in zavitost, ovinki po vrsti in smeri, šikana in esovka, višine in strmine, brez boksov, izletne cone in ograje brez zapiranja vase, okolica, potoka in daljnovodi, dirka v suhem in v dežju).
+
+## Pregled popisa (23. 12. 2026)
+
+Popis na #1627; koda proge nespremenjena.
+
+- **Oporna zidova ob I/9** (OSM w759353585 in w1082928039, 584–630 m levo, 49–85 m od osi): brez višine v OSM, pred njima pa stoji že narisana protihrupna stena; nista dodana (enako pravilo kot most I/9).
+- **Samo po ortofotu**, katerega licenca ni potrjena, zato nespremenjeno: pesek po odsekih (spremeni tudi vožnjo), asfalt 1620–1690 in 0–100 m desno, notranje povezave, barve streh in ograj, pregrade iz gum, zemeljske steze, gostejše rastje.
+- **V skupnem graditelju** (`js/world-rbring.js`; druga seja): stebri mreže nad tlemi, podvojene table 300/200/100.
