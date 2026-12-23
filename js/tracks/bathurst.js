@@ -29,10 +29,10 @@ var TRACK_DEFS = TRACK_DEFS || [];
     start: [0, 0], runoff: 0.8, inner: 3.5, side: 4, gradeForce: true, elevSmooth: 12, realKm: 6.213, runoffTarmac: true,
     elev: BAT_H.map((h, i) => [i / BAT_H.length, h / 10]),
     // the walls close to the road (metres after the start line): along the climb, between the walls on top of the hill and down the esses,
-    // along the long straight (12 m between them from 1700 to 3800 m). Then the left walls that stand well back, by their lines in OpenStreetMap
+    // along the long straight. Then the left walls that stand well back, by their lines in OpenStreetMap
     // ([m, metres from the centre line]): the foot of the climb, by the long straight, before the chicane (at most 40 m) and round the last
     // corner to the pit entry (inside its curve's radius)
-    walls: [[330, 1300, -1, 2.5], [330, 1300, 1, 2.5], [1700, 3820, -1, 0.5], [1700, 3820, 1, 0.5], [3880, 5050, -1, 4], [3880, 5050, 1, 4],
+    walls: [[330, 1300, -1, 2.5], [330, 1300, 1, 2.5], [1700, 3820, -1, 1.5], [1700, 3820, 1, 1.5], [3880, 5050, -1, 4], [3880, 5050, 1, 4],
       [298, 800, -1, [[298, 9.3], [314, 17.5], [380, 16.8], [530, 16.4], [542, 21.8], [580, 19.8], [620, 17.7], [660, 15.5], [700, 13.4], [740, 11.4], [760, 10.3], [790, 8.5], [800, 8]]],
       [3906, 3976, -1, [[3906, 9.5], [3920, 15.2], [3950, 12.6], [3976, 9.5]]],
       [5106, 5462, -1, [[5106, 19.8], [5140, 20], [5180, 31.5], [5210, 40], [5342, 40], [5350, 36], [5360, 28], [5368, 22], [5394, 21], [5410, 17], [5420, 15.5], [5430, 22], [5440, 31], [5450, 33], [5462, 22.4]]],
@@ -40,11 +40,13 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // run-off on the outside of Turn 1, the chicane and the last corner (asphalt: runoffTarmac)
     wide: [[230, 300, 1, 9], [5330, 5520, 1, 12], [5890, 5990, 1, 9]],
     // sand traps inside the barriers, by their outlines in OpenStreetMap ([from, to (m), side, [x, z, ...]]; Core: Track._buildSand): Turn 1, the
-    // chicane (both sides), the last corner and the pit entry on its inside. The rest of the run-off stays asphalt (docs/proge/bathurst.md)
+    // chicane (before it on the left, both sides), before the last corner on the left, the last corner and the pit entry on its inside. The rest of the run-off stays asphalt (docs/proge/bathurst.md)
     sand: [
       [258, 316, 1, [-278.1, 23, -281.9, -0.5, -281.7, -11.4, -276.8, -39.6, -273.1, -38.1, -266.1, -32.7, -266, -28, -267.9, -12.1, -273.8, 23.4, -278.1, 23]],
+      [5140, 5415, -1, [126.1, 809.5, 137.7, 739.9, 163.6, 566.8, 213.8, 576.8, 220, 583.1, 230, 597, 228.6, 615.9, 130, 810.2, 126.1, 809.5]],
       [5380, 5420, 1, [266.3, 579.7, 256.7, 570.6, 240.2, 537.6, 228.1, 507.4, 222.6, 482.3, 222.4, 469.1, 303, 442.4, 312.7, 444.1, 317.3, 452.3, 315.5, 463, 285.5, 530.2, 274.2, 561.2, 266.3, 579.7]],
       [5466, 5660, -1, [160.2, 545.1, 150.9, 480.8, 156, 463, 175.1, 347.6, 174.7, 331.3, 196.7, 335.9, 171.2, 489.3, 170.1, 521.5, 166.6, 545.8, 160.2, 545.1]],
+      [5720, 5884, -1, [190.2, 273.7, 188, 266.4, 188.3, 254.3, 191.8, 232.7, 198, 220.4, 197.2, 199.2, 209.6, 136.1, 213.3, 106.1, 221.1, 106.6, 210.1, 217.8, 199.2, 275.8, 190.2, 273.7]],
       [5946, 6016, 1, [286.1, -8.8, 293, -1.6, 257.3, 25.3, 249.6, 28.8, 240.8, 29.5, 179.4, 21.6, 179.8, 16.9, 201.1, 16.3, 221.4, 13.6, 244.7, 8, 268.2, -0.1, 286.1, -8.8]],
       [5902, 5998, -1, [234.7, 64.3, 234.9, 73.9, 231.4, 90, 227.2, 90, 213.9, 81.3, 211.5, 76.7, 207.8, 67.3, 205.3, 65.5, 189.5, 58.1, 187.2, 50.7, 207.9, 55.7, 227.5, 61.2, 234.7, 64.3]]],
     // the openings in the walls of the climb for the driveways that OpenStreetMap has there (rows as def.sideRoads, js/core.js _buildStubs:

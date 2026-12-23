@@ -6,7 +6,7 @@
 //   node tests/bathurst.test.js
 'use strict';
 const { loadCore } = require('./lib/core.js');
-const { DT, seeded, SETUPS, makeRace, stepRace } = require('./lib/sim.js');
+const { DT, seeded, SETUPS, makeRace, stepRace, runScenario } = require('./lib/sim.js');
 
 const C = loadCore();
 let bad = 0, n = 0;
@@ -21,7 +21,10 @@ check('track: a circuit named after the place, ~6.2 km, 165-180 m of height diff
 let left = 0; for (let i = 0; i < T.N; i++) left += T.k[i];
 check('track: anticlockwise (it turns left in all: Turn 1 a left at the end of the main straight)', left < 0 && T.k[T.idx(T.startS + 264)] < 0, `sum of curvature ${left.toFixed(2)}`);
 const iTop = T.idx(T.startS + 2800);
-check('track: 12 m between the walls over the top of the hill, half a metre past the road on either side', Math.abs(T.bl[iTop] - T.w - 0.5) < 0.1 && Math.abs(T.br[iTop] - T.w - 0.5) < 0.1, `left ${(T.bl[iTop] - T.w).toFixed(2)} m, right ${(T.br[iTop] - T.w).toFixed(2)} m`);
+check('track: the walls 1.5 m past the road over the top of the hill', Math.abs(T.bl[iTop] - T.w - 1.5) < 0.2 && Math.abs(T.br[iTop] - T.w - 1.5) < 0.2, `left ${(T.bl[iTop] - T.w).toFixed(2)} m, right ${(T.br[iTop] - T.w).toFixed(2)} m`);
+
+// a wrecked car (golden's crash in the newer road car, slow to steer) still gets into the lane beside the wall well back at the way in, and is repaired
+{ const r = runScenario(C, 'bathurst', 'car', 'cs'); check('pits: a wrecked car finds the way in beside the wall well back and is repaired', r.cover.repairs >= 1, `damage ${r.cover.dmg}, repairs ${r.cover.repairs}`); }
 
 // the left walls that stand well back (def.walls by their own lines): as far as OpenStreetMap has them, no run-off's asphalt inside, never past the inside curve's centre
 { const bl = (m) => T.bl[T.idx(T.startS + m)], cilj = [[450, 16.6], [580, 19.8], [3930, 14.4], [5180, 31.5], [5260, 40], [5800, 32.2], [5880, 29.4]]; let ob = 0, ro = 0;
@@ -84,13 +87,13 @@ check('pit lane: on the left (sd -1), behind the left wall along the straight, o
       T.query(x, z, P.q.i, q); const bar = q.d > 0 ? q.br : q.bl, o = q.deep ? 9 : Math.abs(q.d) - bar; ven = Math.max(ven, Math.min(Math.max(0, o), q.k >= 0 ? Math.max(0, T.stubPen(q, 0, [])) : 9)); }
       skok = Math.max(skok, Math.abs(P.y - T.yAt(P.q))); };
     // sand: across each zone's middle, straight in from the road's edge at 25 m/s, braking; then back to the road under its own power
-    const Z = [[290, 1], [5400, 1], [5510, -1], [5985, 1], [5920, -1], [5984, -1]], rs = [];
+    const Z = [[290, 1], [5400, 1], [5510, -1], [5985, 1], [5920, -1], [5984, -1], [5250, -1], [5800, -1]], rs = [];
     for (const [m, sd] of Z) { const i = T.idx(T.startS + m), G = T.sand[sd > 0 ? 1 : 0], mid = (G[2 * i] + G[2 * i + 1]) / 2, a = T.query(T.px[i] + T.nx[i] * sd * mid, T.pz[i] + T.nz[i] * sd * mid, i, {});
       const kod = T.surface(a), rob = T.surface(T.query(T.px[i] + T.nx[i] * sd * (T.w + T.curbW + 0.15), T.pz[i] + T.nz[i] * sd * (T.w + T.curbW + 0.15), i, {}));
       put(a.d * T.nx[i] + T.px[i], a.d * T.nz[i] + T.pz[i], T.hd[i] + sd * 0.5, 2, i); let t = 0; ven = skok = 0;   // (standing almost still in the middle of the sand, turned away from the road)
       while (t < 25 && Math.abs(P.q.d) > T.w - 1) { const j = P.q.i, la = T.idx(P.q.s + 25), h = Math.atan2(T.pz[la] - P.z, T.px[la] - P.x); step(Math.max(-1, Math.min(1, wrap(h - P.h) * 2.5)), V() < 12 ? 0.8 : 0, 0); watch(); t += DT; }
       rs.push({ m, kod, rob, t, ven, ok: kod === 3 && rob !== 3 && t < 25 }); }
-    check('sand: gravel (3) in Turn 1, the chicane (both sides), the last corner and the pit entry, not beside the kerb; from the middle of it a car drives itself back to the road', rs.every(x => x.ok && x.ven < 0.3), rs.map(x => `${x.m} m: ${x.kod}/${x.rob}, ${x.t.toFixed(1)} s`).join('; '));
+    check('sand: gravel (3) in Turn 1, the chicane (before it, both sides), before and in the last corner and the pit entry, not beside the kerb; from the middle of it a car drives itself back to the road', rs.every(x => x.ok && x.ven < 0.3), rs.map(x => `${x.m} m: ${x.kod}/${x.rob}, ${x.t.toFixed(1)} s`).join('; '));
     // the way into the pits (its wall far back, by its own line): off the road to the left at 30, 60 and 90 degrees, at 10 and 25 m/s: never as far as the garages (27.5 m, from 5999 m on) nor past the wall, and back by itself
     let gn = 0, gm = 0, gv = 0, gk = '', gu = [];
     for (let m = 5900; m <= 6030; m += 5) for (const an of [30, 60, 90]) for (const v of [10, 25]) { const i = T.idx(T.startS + m); put(T.px[i] - T.nx[i] * 3, T.pz[i] - T.nz[i] * 3, T.hd[i] - an * Math.PI / 180, v, i); ven = skok = 0; gn++;

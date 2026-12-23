@@ -112,38 +112,40 @@ Klici risanja in oglišča (kamera za avtom, visoka kakovost, prej → potem):
 
 Slike (levo prej, desno potem): [1. zavoj](../slike/dodelava/bathurst-pesek-255.webp) · [šikana](../slike/dodelava/bathurst-pesek-5480.webp) · [prehod, 573 m](../slike/dodelava/bathurst-prehod-573.webp) · [prehoda, 890 m](../slike/dodelava/bathurst-prehod-890.webp)
 
-### Dopolnitev istega dne: pesek ob boksih, zidovi po OSM, 12 m med zidovoma
+### Dopolnitev istega dne: pesek na mestih s kartice, zidovi po OSM
 
-Tri potrjene izbire uporabnika (zapisane na issue #2098).
+Potrjene izbire uporabnika (zapisane na issue #2098): pesek ob uvozu v bokse ter pesek in zidovi po OSM na osmih mestih. OSM ima ob progi natanko osem peščenih con; sedem jih je tu, osma je na vrhu (odprta točka 1).
 
 - **Pesek ob uvozu v bokse**, 5902–5998 m levo: enaka podlaga kot v drugih conah. Asfaltna ploščad boksov se zato začne pri ~6008 m, vrsta garaž pri ~5999 m (prej ~5979 m); vozni pas za bokse je enak.
+- **Pesek pred šikano in pred zadnjim zavojem**, 5140–5415 in 5720–5884 m levo: prej za zidom, zdaj pred njim, z enako podlago. Med cesto in peskom ostane trava.
 - **Levi zidovi po OSM**: 298–800, 3906–3976, 5106–5462 in 5698–6020 m (`walls` s seznamom odmikov `[m, odmik]`). Odmik je omejen na 40 m; pri 5210–5380 m je resnični zid do ~85 m daleč. Desna stran se od OSM razlikuje do ~3–4 m in ostane.
 - **5055–5106 m levo**: ostane dosedanji izletni prostor, 19,9 m, čeprav je zid v OSM 8–10 m od osi; prehod na nov zid se konča pri ~5142 m.
-- **1700–3820 m**: med zidovoma 12 m (6,0 + 6,0; izmerjeno pri 2800 in 3820 m), prej 14 m. Cesta je enako široka; robniki se končajo pred zidom.
+- **1700–3820 m**: tu ni spremenjeno. Zožitev na okoli 12 m med zidovoma je na veji `popravek/bathurst-zidovi-sirina`. Robnik ob takem zidu se konča pred zidom.
 
 | Izmerjeno | Izid |
 |---|---|
-| Vrnitev s peska ob uvozu v bokse | 3,1 s (5920 m), 4,1 s (5984 m) |
-| 162 trkov v zid, uvoz in garaže, 5900–6030 m | nobeden obtičal, < 0,3 m čez zid |
-| Dirka z nasprotniki do cilja | 13 od 13 v cilju, 0 od 674.977 korakov na pesku, 0 v prehodih |
+| Močno poškodovan avto, uvoz v bokse in popravilo | uspe (meja boksov ostane ob pasu, ne ob odmaknjenem zidu) |
+| Vrnitev s sredine novih peskov | 4,1 s (5250 m), 3,5 s (5800 m), 3,1 s (5920 m), 4,1 s (5984 m) |
+| 162 trkov v zid, uvoz in garaže, 5900–6030 m | nobeden obtičal, 0,00 m čez zid |
+| Dirka z nasprotniki do cilja | 13 od 13 v cilju, 0 od 677.195 korakov na pesku, 0 v prehodih |
 | Druge proge | podatki 115 drugih prog enaki kot prej |
 
 | Mesto | Klici prej → potem | Oglišča prej → potem |
 |---|---|---|
 | 580 m | 120 → 124 | 471 → 507 tisoč |
-| 2800 m | 161 → 159 | 752 → 771 tisoč |
-| 5250 m | 146 → 152 | 439 → 441 tisoč |
-| 5830 m | 158 → 161 | 852 → 856 tisoč |
+| 5250 m | 146 → 164 | 439 → 448 tisoč |
+| 5830 m | 158 → 164 | 852 → 866 tisoč |
 | uvoz v bokse, ~5979 m | 206 → 210 | 1081 → 1087 tisoč (nad 900 tisoč že prej) |
 | pesek ob uvozu, ~5962 m | 178 → 180 | 997 → 1001 tisoč (nad 900 tisoč že prej) |
 
-Slike (levo prej, desno potem): [580 m](../slike/dodelava/bathurst-zid-580.webp) · [2800 m, 12 m](../slike/dodelava/bathurst-sirina-2800.webp) · [5250 m](../slike/dodelava/bathurst-zid-5250.webp) · [5830 m](../slike/dodelava/bathurst-zid-5830.webp) · [uvoz v bokse](../slike/dodelava/bathurst-boksi-5979.webp) · [pesek ob uvozu](../slike/dodelava/bathurst-pesek-5962.webp)
+`golden.test.js` se po tej dopolnitvi razlikuje v 4 od 7 scenarijev proge, samo v tistih s trki in boksi (`crash`, `formula`, `lm`, `car`); običajna dirka je enaka. Druge proge so enake. Referenco posodobi `golden.yml`.
+
+Slike (levo prej, desno potem): [580 m](../slike/dodelava/bathurst-zid-580.webp) · [5250 m](../slike/dodelava/bathurst-zid-5250.webp) · [5830 m](../slike/dodelava/bathurst-zid-5830.webp) · [uvoz v bokse](../slike/dodelava/bathurst-boksi-5979.webp) · [pesek ob uvozu](../slike/dodelava/bathurst-pesek-5962.webp)
 
 ## Odprte odločitve
 
-1. **Pesek na vrhu** (~2850–3030 m, desno): v OSM sega do roba ceste igre; ta cona ni bila del izbire, zato ostane, kot je.
-2. **Pesek pred premaknjenima zidovoma** (5140–5415 m in 5720–5884 m, levo): po OSM je tam pesek, ki je bil prej za zidom, zdaj pa je pred njim. Izjema za podlago teh con ne imenuje, zato je tam trava.
-3. **Prehodi na dolgi ravnini**: zidovi so tam še zvezni, dovozi se končajo pri zidu; odprti so samo ob vzponu.
+1. **Pesek na vrhu** (~2850–3030 m, desno): v OSM sega do roba ceste igre; je eno od osmih mest s kartice, a leži med 1700 in 3800 m, kjer dela druga veja (`popravek/bathurst-zidovi-sirina`); tu ostane, kot je.
+2. **Prehodi na dolgi ravnini**: zidovi so tam še zvezni, dovozi se končajo pri zidu; odprti so samo ob vzponu.
 
 ## Veje s staro dodelavo
 
