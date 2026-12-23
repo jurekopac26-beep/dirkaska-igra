@@ -1,6 +1,6 @@
-// Udrtina avtobusa in tovornjaka (odločitev uporabnika na #2098, B): a bus or a truck of the traffic struck by a car at about 50 km/h shows a
-// light dent in its face (the bumper and the low half of its front; its tail and sides by the damage alone, the windscreen's cracks too:
-// tests/browser/promet.test.mjs), though by its weight it takes next to no damage. Only to the eye (v.ud, Traffic._dentSeen): the
+// Udrtina avtobusa in tovornjaka (odločitev uporabnika na strani Odločitve, 606: globlja, šipe počijo): a bus or a truck of the traffic struck by a car at about 50 km/h shows a
+// dent in its face deep enough for the chase camera (the bumper and the low half of its front; its tail and sides by the damage alone; the
+// windscreen's cracks and the front side window's on the side struck: tests/browser/promet.test.mjs), though by its weight it takes next to no damage. Only to the eye (v.ud, Traffic._dentSeen): the
 // knock, both cars' speeds, the damage and the pieces the same to the bit as without it.
 //   node tests/promet-udrtina.test.js
 // @run 15 s
@@ -18,7 +18,7 @@ const race = () => { Math.random = seeded(3); const r = new C.Race(new C.Track(C
 // how deep, by the closing speed
 {
   const A = [20, 30, 40, 50, 60, 100, 200].map(k => C.PM.seen(k * KMH));
-  check('nothing to 30 km/h, light at 50, more with speed, never over 0.38 m', A[0] === 0 && A[1] < 1e-9 && A[2] > 0 && A[3] > 0.15 && A[3] < 0.3 && A.every((x, i) => !i || x >= A[i - 1]) && A[4] > A[3] && A[6] === 0.38, A.map(f2).join(' '));
+  check('nothing to 30 km/h, 0.45 m at 50, more with speed, never over 0.9 m', A[0] === 0 && A[1] < 1e-9 && A[2] > 0 && Math.abs(A[3] - 0.45) < 1e-9 && A.every((x, i) => !i || x >= A[i - 1]) && A[4] > A[3] && A[6] === 0.9, A.map(f2).join(' '));
 }
 
 // one knock by the game's own touch; off: without the dent to the eye. The car dx to the vehicle's right of its middle
@@ -42,7 +42,7 @@ let kinds = 0;
 for (const [p, name] of [[2, 'a bus'], [5, 'a semi'], [6, 'a box truck']]) for (const real of [0, 1]) {
   const tag = `${name}, ${real ? 'Realistična' : 'the old touch'}`, F = knock(p, 'front', 50 * KMH, real); if (!F) continue; kinds++;
   const R = knock(p, 'rear', 50 * KMH, real), R8 = knock(p, 'rear', 80 * KMH, real), L = knock(p, 'front', 25 * KMH, real), H = knock(p, 'front', 60 * KMH, real), A = knock(p, 'front', 50 * KMH, real, 0, 0.8), B = knock(p, 'front', 50 * KMH, real, 0, -0.8);
-  check(`${tag}: at 50 km/h a light dent in its face, at 25 none, at 60 more`, F.ud[0] > 0.1 && F.ud[0] < 0.3 && !L.ud[0] && H.ud[0] > F.ud[0], `${f2(F.ud[0])}, ${f2(L.ud[0])}, ${f2(H.ud[0])} m`);
+  check(`${tag}: at 50 km/h a dent in its face, at 25 none, at 60 more`, F.ud[0] > 0.25 && F.ud[0] < 0.6 && !L.ud[0] && H.ud[0] > F.ud[0], `${f2(F.ud[0])}, ${f2(L.ud[0])}, ${f2(H.ud[0])} m`);
   check(`${tag}: struck from behind, at 50 and at 80 km/h: none`, !R.v.ud && !R8.v.ud && R.ud.every(x => x === 0) && R8.ud.every(x => x === 0));
   check(`${tag}: on the side that was struck`, A.ud[1] > 0.2 && B.ud[1] < -0.2, `right ${f2(A.ud[1])}, left ${f2(B.ud[1])}`);
   const same = [['front', 50], ['rear', 50], ['front', 90]].filter(([w, k]) => knock(p, w, k * KMH, real, 0, 0.4).st !== knock(p, w, k * KMH, real, 1, 0.4).st);

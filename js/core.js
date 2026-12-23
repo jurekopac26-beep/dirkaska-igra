@@ -5556,8 +5556,8 @@ const Core = (function () {
   const PM_FULL = 12, PM_FAR = 120, PM_IMP = 3.5, PM_U0 = PM_IMP / 2, PM_UT = 11, PM_WRECK = 0.75, PM_WHEEL = 0.9;
   const pmAmt = (imp, ms, mo) => clamp((imp * imp * 0.5 * mo / (ms + mo) - PM_U0 * PM_U0) / (PM_UT * PM_UT), 0, 1.6);
   // a bus or a truck struck by a car takes next to nothing of it by its weight (at 50 km/h a semi 0.01), so nothing would show: the dent in
-  // its face to the eye (m), by the closing speed alone: none to 30 km/h, 0.22 at 50, 0.38 at most (from 65); the renderer's only (v.ud, _dentSeen)
-  const pmSeen = (imp) => clamp((imp * 3.6 - 30) * 0.011, 0, 0.38);
+  // its face to the eye (m), by the closing speed alone: none to 30 km/h, 0.45 at 50, 0.9 at most (from 70); the renderer's only (v.ud, _dentSeen)
+  const pmSeen = (imp) => clamp((imp * 3.6 - 30) * 0.0225, 0, 0.9);
   // the traffic's vans, buses and trucks have no models of their own (one shell of each kind for every track: js/render.js, RD_PART). PM_GEN:
   // what a full Car of one needs (_dent), by its figures (TFK's index, v.p): its axles and wheels and the parts of its shell that come off,
   // in the part tables' format (expandParts; the wheels as every kit's). th, cth: against the zone's 1.7 x pmAmt, the weights already in it:
@@ -6006,8 +6006,9 @@ const Core = (function () {
         v.dmg = Math.min(1, (v.dmg || 0) + amt); D[zone] = Math.min(1, D[zone] + amt * 1.7); }
       if (v.dmg >= PM_WRECK && !v.wreck) { if (v.st === 0) this._knock(v); v.wreck = 1; }
     }
-    // a bus or a truck struck in its face (the user's choice: its bumper and the low half of its front, nothing else): the dent there to the
-    // eye (pmSeen), v.ud: how deep (m) and on which side (-1 left .. 1 right); the deepest knock stays. Only drawn (js/render.js, updateRoad):
+    // a bus or a truck struck in its face (the user's choice: the low half of its front stove in, seen from the chase camera too, its
+    // windscreen crazed, on the side struck the front side window too): the dent there to the eye (pmSeen), v.ud: how deep (m) and on which
+    // side (-1 left .. 1 right); the deepest knock stays. Only drawn (js/render.js, updateRoad):
     // nothing in the Core reads it. Its side and its tail: by the damage alone
     _dentSeen(v, imp, px, pz) {
       const u = pmSeen(imp); if (!(u > 0)) return;
