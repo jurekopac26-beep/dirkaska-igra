@@ -30,10 +30,17 @@ try {
       const g = window.__game; g.pause(); const e = document.querySelector('.screen.show'); if (e) e.style.display = 'none';
       const race = g.race, P = race.player, Tk = race.track, bd = Tk.def.pit[3], out = { id: Tk.def.id, bad: [] };
       for (let k = 0; k < 400 && g.phase !== 'racing'; k++) g.sim(0.1, true);   // (the lights out)
+      // how high the world stands over the asphalt where the cars stop, in every crew's box and in the player's (from 2.2 m up straight down, over a car's outline)
+      { const meshes = [], rc = new THREE.Raycaster(), dn = new THREE.Vector3(0, -1, 0), o0 = Tk.bayDim().o; Render.world.root.traverseVisible(o => { if (o.isMesh) meshes.push(o); }); out.over = []; out.boxes = 0; out.gap = 0;
+        for (const b of [bd, ...Tk.crewBoxes().filter(b => Math.abs(b - bd) > 1)]) { let up = -9;
+          for (const u of [-2, 0, 2]) for (const v of [-0.8, 0.8]) { const s = Tk.startS + b + u, p = Tk.pitAt(s), sw = ((s % Tk.len) + Tk.len) % Tk.len, i = Tk.idx(sw); if (!p) { out.gap++; continue; } const d = p.sd * (p.lout + o0 + v), y = Tk.elevAt(sw).y;
+            rc.set(new THREE.Vector3(Tk.px[i] + Tk.nx[i] * d, y + 2.2, Tk.pz[i] + Tk.nz[i] * d), dn); const h = rc.intersectObjects(meshes, false)[0]; if (h) up = Math.max(up, h.point.y - y); else out.gap++; }
+          out.boxes++; out.over.push([b, +up.toFixed(2)]); } }
       const c = Render.crew; if (!c || !c.roles || c.P !== P) return Object.assign(out, { bad: ['no player\'s crew'] });
       // the car in the middle of the lane 75 m before its box, at 20 m/s along it (the race's distance moves on by 3 m a step at most; the race
       // makes it a ghost of the pit road itself, its box with it: Core's wall lets it onto the apron there)
-      { const s = Tk.startS + bd - 75, p = Tk.pitAt(s), i = Tk.idx(s), h = Tk.hd[i];
+      { let back = 75; while (back > 45 && !Tk.pitAt(Tk.startS + bd - back)) back--;   // (Sosnová: the short lane starts 55 m before the box)
+        const s = Tk.startS + bd - back, p = Tk.pitAt(s), i = Tk.idx(s), h = Tk.hd[i];
         P.place(Tk.px[i] + Tk.nx[i] * p.sd * p.o, Tk.pz[i] + Tk.nz[i] * p.sd * p.o, h); P.q = Tk.query(P.x, P.z, i, P.q); P.sPrev = P.q.s;
         if (Tk.hasElev) P.y = P.py = Tk.hy[i]; P.roadY = P.y; P.vx = Math.cos(h) * 20; P.vz = Math.sin(h) * 20; P.w = 0;
         P.inPit = true; P.pitG = false; P.pitDone = false; P.pitState = null; Render.resetCam(); }
@@ -74,7 +81,7 @@ try {
         clr: r2(clr), lane: r2(lane), jump: F0 && F1 ? r2(Math.hypot(F1.x - F0.x, F1.z - F0.z)) : 99, dh: +dh.toFixed(1), seen, n: role.length, cam, hid: hid.slice(0, 3).join('; '), dOut: r2(dOut), cdOut: r2(c.dOut) });
     }));
     const r = res[res.length - 1];
-    console.log(`   ${r.id}: ${r.bad.length ? r.bad.join('; ') : `${r.seq}; box ${r.tBox} s, out ${r.tOut} s (${r.dOut} m before the box), all ready ${r.tReady} s (the last ${r.last}), stopped ${r.tRep} s: ${r.wait} s waiting; ${r.seen}/${r.n} in sight (the pit camera ${r.cam ? 'pulled back ' + r.cam.f + '×, swung ' + r.cam.s : 'off'})${r.hid ? ' (' + r.hid + ')' : ''}; ${r.clr} m clear of the car, ${r.lane} m beyond the lane's edge; the work ${r.jump} m, ${r.dh}° from where they waited`}`);
+    console.log(`   ${r.id}: the ground in the ${r.boxes} boxes at most ${Math.max(...(r.over || []).map(o => o[1]))} m over the asphalt${r.gap ? ` (${r.gap} rays without ground)` : ''}; ${r.bad.length ? r.bad.join('; ') : `${r.seq}; box ${r.tBox} s, out ${r.tOut} s (${r.dOut} m before the box), all ready ${r.tReady} s (the last ${r.last}), stopped ${r.tRep} s: ${r.wait} s waiting; ${r.seen}/${r.n} in sight (the pit camera ${r.cam ? 'pulled back ' + r.cam.f + '×, swung ' + r.cam.s : 'off'})${r.hid ? ' (' + r.hid + ')' : ''}; ${r.clr} m clear of the car, ${r.lane} m beyond the lane's edge; the work ${r.jump} m, ${r.dh}° from where they waited`}`);
   }
   const ok = (f) => res.every(r => !r.bad.length && f(r)), fail = (f) => res.filter(r => r.bad.length || !f(r)).map(r => r.id).join(', ');
   const c1 = (r) => r.seq === 'ready>out>work' && r.home >= 0 && r.kit, c2 = (r) => r.tBox != null && r.tOut != null && (r.cdOut > 40 ? r.tOut <= r.tBox && r.dOut <= r.cdOut + 0.5 && r.dOut <= 80 : r.tOut === r.tBox), c3 = (r) => r.wait >= 0.6, c4 = (r) => r.lane >= (r.id === 'montreal' ? -1.2 : 0);
@@ -86,6 +93,9 @@ try {
   T.check('nobody in the car\'s way as it comes in (0.2 m round its body)', ok(c5), fail(c5) || `at least ${Math.min(...res.map(r => r.clr))} m clear`);
   T.check('the pit stop\'s camera has them all in sight as they wait (pulled back behind the car, or swinging to its side)', ok(c6), fail(c6) || res.map(r => r.seen).join(', '));
   T.check('where they waited is where the car stopped (Core\'s Track.bayPose: within 1.5 m and 4°, as Core parks it straight)', ok(c7), fail(c7) || `at most ${Math.max(...res.map(r => r.jump))} m, ${Math.max(...res.map(r => r.dh))}°`);
+  // (Kildare's garages had one level apron over a falling lane: 8 of the 13 boxes, the player's too, up to 1.57 m under the concrete)
+  const hi = (r) => (r.over || []).filter(o => !(o[1] < 0.25)), c8 = (r) => r.boxes >= (r.id === 'sosnova' ? 7 : 13) && !hi(r).length;
+  T.check('no crew\'s box and not the player\'s car in concrete: nothing of the world more than 0.25 m over the asphalt where they stop, in all 13 boxes (Sosnová: 7)', ok(c8), res.filter(r => !c8(r)).map(r => `${r.id} (${r.boxes} boxes): ${hi(r).map(o => `${o[0]} m: ${o[1]}`).join(', ')}`).join('; ') || `at most ${Math.max(...res.map(r => Math.max(...r.over.map(o => o[1]))))} m`);
   T.check('no page errors', !errors.length, errors.slice(0, 5).join(' | '));
 } finally {
   await browser.close(); await srv.close();

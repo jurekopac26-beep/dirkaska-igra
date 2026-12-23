@@ -60,9 +60,8 @@
         const q = nrNear(x, z), sd = q.i >= 0 && ((T.px[q.i] - x) * -s + (T.pz[q.i] - z) * c) > 0 ? 1 : -1, nd = Math.max(1, Math.floor(L / 4));
         for (let d = 0; d < nd; d++) { const u = (d + 0.5 - nd / 2) * (L / nd), fx = x + c * u - s * sd * (W / 2 + 0.03), fz = z + s * u + c * sd * (W / 2 + 0.03);
           box(g, fx, y, fz, 3.2, Math.min(3.0, h - 0.6), 0.04, rot, d % 5 === 2 ? [0.62, 0.66, 0.7] : [0.42, 0.46, 0.52]); }
-        { const D = 3.6, ax = x - s * sd * (W / 2 + D / 2), az = z + c * sd * (W / 2 + D / 2); let y0 = 1e9, y1 = -1e9;   // (the apron: its top 5 cm over the highest ground under it)
-          for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const yy = nrGround(ax + (a * L * c - b * D * s) / 2, az + (a * L * s + b * D * c) / 2); y0 = Math.min(y0, yy); y1 = Math.max(y1, yy); }
-          box(g, ax, y0 - 0.25, az, L, y1 - y0 + 0.3, D, rot, [0.66, 0.66, 0.64], [0.7, 0.7, 0.68], true); }
+        { const D = 3.6, n = 2 * nd, F = (u, v) => { const px = x + c * u - s * sd * v, pz = z + s * u + c * sd * v; return [px, nrGround(px, pz) + 0.05, pz]; }, CON = [0.7, 0.7, 0.68], cc = [CON, CON, CON, CON];   // (the apron: 5 cm over the ground, in 2 m pieces along its slope, so along the crews' boxes it lies under the pit lane's asphalt and not over the cars)
+          for (let j = 0; j < n; j++) { const u0 = (j / n - 0.5) * L, u1 = ((j + 1) / n - 0.5) * L; g.quadUp(F(u0, W / 2), F(u1, W / 2), F(u1, W / 2 + D), F(u0, W / 2 + D), cc); } }
         st.garages++;
       } else if (kind === 6) {   // the tower: white render, the race control's glazing round its top floor, a band of windows lower down, a flat roof with a lip
         box(g, x, y - 0.4, z, L, h + 0.4, W, rot, [0.93, 0.93, 0.91], [0.36, 0.37, 0.39], true);

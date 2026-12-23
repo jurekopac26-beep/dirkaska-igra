@@ -20,3 +20,4 @@ Odločitve uporabnika (13. in 14. 11. 2026): bokse imajo samo dirkališča v kro
 
 - **Izjema Sosnová:** boksarska steza, boksarski zid in pomik depoja za 5,6 m niso v OSM: brez vira (izjema, odločitev Mateja 27. 11.); drugi deli proge ostanejo po OSM.
 - **Slike prej/potem** (levo `main`, desno veja): Kildare `kildare-boksi-prej-potem.webp` (zgoraj cilj, spodaj 1070 m), Sosnová `sosnova-boksi-prej-potem.png`.
+- **Kildare, ploščad pred garažami** (23. 12.): prej en vodoraven kvader do 1,57 m nad asfaltom (9 od 13 boksov in igralčev avto v betonu), zdaj sledi tlom pod asfaltom boksov; `kildare-ploscad-prej-potem.webp` (zgoraj igralčev boks −140 m, spodaj −180 m). Preverja `tests/browser/crew.test.mjs` na vseh progah z boksi.
