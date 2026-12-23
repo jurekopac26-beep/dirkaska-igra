@@ -112,19 +112,25 @@
     for (const fl of LD.coast) { for (let k = 0; k + 3 < fl.length; k += 2) CO.push([fl[k], fl[k + 1], fl[k + 2], fl[k + 3]]); }
     CO.forEach((e, n) => { const x0 = Math.floor(Math.min(e[0], e[2]) / CH), x1 = Math.floor(Math.max(e[0], e[2]) / CH), z0 = Math.floor(Math.min(e[1], e[3]) / CH), z1 = Math.floor(Math.max(e[1], e[3]) / CH);
       for (let i = x0; i <= x1; i++) for (let j = z0; j <= z1; j++) { const k = i + ',' + j; let Lc = chash.get(k); if (!Lc) chash.set(k, Lc = []); Lc.push(n); } });
+    const vzhod = (x, z) => x >= 1760 && z > -985 || x > 1936 || x > 1920 && z < -1099;   // east of OSM's shore round the head of the bay
+    const jedro = (x, z) => x > 1500 && x < 1760 && z > -785 && z < -680;                  // the middle of the old town
     const seaD = (x, z) => {
       let bd = 1e9, bs = 1; const i0 = Math.floor(x / CH), j0 = Math.floor(z / CH);
       for (let r = 0; r <= 3 && bd > r * CH - CH; r++) for (let i = i0 - r; i <= i0 + r; i++) for (let j = j0 - r; j <= j0 + r; j++) {
         if (Math.max(Math.abs(i - i0), Math.abs(j - j0)) !== r) continue; const Lc = chash.get(i + ',' + j); if (!Lc) continue;
         for (const k of Lc) { const [ax, az, bx, bz] = CO[k], vx = bx - ax, vz = bz - az, t = clamp(((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz || 1), 0, 1), dx = x - ax - vx * t, dz = z - az - vz * t, d = Math.hypot(dx, dz);
           if (d < bd) { bd = d; bs = (dx * vz - dz * vx) > 0 ? -1 : 1; } } }
-      if (bd < 1e8 && x > 1500 && x < 1760 && z > -785 && z < -680) return bd * bs;   // (the low middle of the old town, 0.3-0.6 m by the height model, up to 94 m from OSM's shore: land)
+      // the low land the height model puts at 0-0.6 m, OSM's shore says it is land: the middle of the old town, and the meadows, the wetland and the
+      // mangroves east of the bay (the side of OSM's line; where it is too far to be found, land)
+      if (jedro(x, z) && bd < 1e8 || vzhod(x, z)) return bd > 1e8 ? -200 : bd * bs;
       if (bd > 25 || bd > 1e8) { const sea = nrDem(x, z) < SEA + 0.6; return (bd > 1e8 ? 200 : bd) * (sea ? 1 : -1); }   // (away from the line its side by the heights)
       return bd * bs; };
     P.pad = (x, z, h) => {
       const sd = seaD(x, z);
       if (sd > 0) h = Math.min(h, SEA - 0.6 - Math.min(sd, 70) * 0.07);   // the sea's floor, deeper away from the shore
       else if (sd > -30) h = Math.max(h, SEA + 0.4 + Math.min(-sd, 30) * 0.03);   // (the shore stays above the water)
+      else if (vzhod(x, z)) h = Math.max(h, SEA + lerp(1.3, 0.7, sstep(30, 90, -sd)));   // (and so does the low land behind it)
+      else if (jedro(x, z)) h = Math.max(h, SEA + 0.4);   // (in the town no higher: the street lies at 0.6-0.7 m)
       const gw = glade(x, z), fw = fortW(x, z), ww = gw ? sstep(30, 10, gw[0]) : 0;
       if (fw > 0 || ww > 0) { const tg = Math.min(nrDem(x, z), fw >= ww || !gw ? TH : gw[1]); h = lerp(h, tg, Math.max(fw, ww)); }
       return h; };
