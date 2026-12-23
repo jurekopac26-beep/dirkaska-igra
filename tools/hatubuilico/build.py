@@ -26,6 +26,12 @@ def runout():
     g, h = grid('dem'); v = sample(g, h, LINE[:, 0], LINE[:, 1], True); w = np.clip((np.arange(NP) - k0) / 14.0, 0, 1)   # its heights: the ground model along it
     e = ndimage.gaussian_filter1d(H * (1 - w) + v * w, 4, mode='nearest'); H[k0:] = (H + (e - H) * np.clip(w * 4, 0, 1))[k0:]
 
+# ---- the hairpin ~1.44 km along the line (OSM ways 660012584 and 1206300752 meet there in a sharp corner; its radius of 6 m laid the two legs of the widened road
+# over each other): opened to a radius of ~9 m, the legs apart (the user's choice of 23. 12. 2026). The smoothest curve (the least bending) between the same
+# two points and directions at 1405 m and 1475 m, as long as the road it replaces: everything past it stays where it was; up to 4.3 m off OSM's line ----
+HAIRPIN = [(-656.3, 162.9), (-653.5, 158.9), (-650.7, 154.8), (-648.9, 150.3), (-648.7, 145.4), (-650.9, 141.0), (-655.0, 138.4), (-659.9, 138.5), (-664.2, 140.9), (-667.4, 144.6), (-669.6, 149.0), (-671.5, 153.5), (-673.7, 157.9)]
+def hairpin(): k0 = int(round(1410 / STEP)); LINE[k0:k0 + len(HAIRPIN)] = HAIRPIN   # (1410-1470 m)
+
 def sidx(s): return max(0, min(NP - 1, int(round(s / STEP))))   # (an open road: no wrap)
 def xz(s): i = sidx(s); return [round(float(LINE[i, 0]), 1), round(float(LINE[i, 1]), 1)]
 
@@ -68,7 +74,7 @@ DESC_EN = ('A steep, narrow road of earth and stone in the mountains of Timor-Le
            'steeply up towards the gate below Ramelau, the highest mountain of the island, to 2,230 m. Drive on the left. Open eucalyptus woods, grass, red earth, '
            'buffalo, horses, pigs and goats. A race against rivals, a run against the clock, a duel in the traffic or a run from the police.')
 # medal times (s): the stock rally car on the autopilot x 1.01, 1.06, 1.14 (the medal run of tools/nova-proga.mjs --medalje)
-MEDALS = {'cs': [288, 302, 325], 'wet': {'cs': [355, 373, 401]}}   # (the stock rally car on the autopilot x 1.01, 1.06, 1.14; tools/nova-proga.mjs's run)
+MEDALS = {'cs': [282, 296, 319], 'wet': {'cs': [348, 366, 393]}}   # (the stock rally car on the autopilot x 1.01, 1.06, 1.14; tools/nova-proga.mjs's run)
 
 def f1(v): return ('%.1f' % v).rstrip('0').rstrip('.') if abs(v - round(v)) > 1e-9 else str(int(round(v)))
 
@@ -233,7 +239,7 @@ def build_world():
     for k in data: print('  %-7s %6d KB' % (k, len(json.dumps(data[k], ensure_ascii=False, separators=(',', ':')).encode()) // 1024))
 
 if __name__ == '__main__':
-    runout()
+    runout(); hairpin()
     what = sys.argv[1:] or ['track']
     if 'track' in what: build_track()
     if 'world' in what: build_world()
