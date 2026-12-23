@@ -147,7 +147,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         K.part('bumperR', () => K.box(-2.515, 1.3, 0, 0.08, 0.24, 2.26, 0, CH), { hinge: [[-2.48, 1.4, -1.0], [-2.48, 1.4, 1.0]] });
         K.part('hood', () => K.deli('hauba', () => { stripes(1.05, 2.46); K.part('body', () => {
           K.box(1.6, 2.18, 0, 0.62, 0.2, 0.62, 0, D);
-          K.box(1.6, 2.38, 0, 0.5, 0.05, 0.56, 0, S);
+          K.box(1.6, 2.38, 0, 0.5, 0.05, 0.56, 0, S, null, true);
           K.rect(1.912, 2.27, 0, 0.5, 0.12, B, { dir: 'x' });
         }); }));
         K.part('body', () => { K.deli('streha', () => {}); K.deli('stresna_zajemalka', () => {}); });
@@ -184,17 +184,21 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         });
         // ---- inside (through the glass): the cage, the seat, the helmeted driver; the dashboard; the engine and the radiator under the
         //      bonnet ----
-        K.cage([[[-0.22, 1.34, -0.86], [-0.22, 2.78, -0.8]], [[-0.22, 1.34, 0.86], [-0.22, 2.78, 0.8]], [[-0.22, 2.78, -0.8], [-0.22, 2.78, 0.8]],
-          [[0.95, 2.2, -0.88], [0.4, 2.78, -0.82]], [[0.95, 2.2, 0.88], [0.4, 2.78, 0.82]], [[-0.22, 2.78, -0.8], [0.4, 2.78, -0.82]], [[-0.22, 2.78, 0.8], [0.4, 2.78, 0.82]]],
+        // (the legs and the front struts, which show under the shell and at the windscreen's edge, in the outer block; the hoop's top and the two
+        // rails under the roof in the inner one: behind the opaque glass they show only once a part is off or a pane broken)
+        K.cage([[[-0.22, 1.34, -0.86], [-0.22, 2.78, -0.8]], [[-0.22, 1.34, 0.86], [-0.22, 2.78, 0.8]], [[0.95, 2.2, -0.88], [0.4, 2.78, -0.82]], [[0.95, 2.2, 0.88], [0.4, 2.78, 0.82]]],
         0.035, CHS, { n: 5, inner: false, noCrush: true, noDent: true, part: 'body' });
-        K.inner(() => K.part('body', () => { K.box(-0.12, 1.33, 0, 0.42, 0.55, 0.42, 0, D); K.box(0.9, 1.9, 0, 0.28, 0.26, 1.9, 0, SEAT); }));
+        K.cage([[[-0.22, 2.78, -0.8], [-0.22, 2.78, 0.8]], [[-0.22, 2.78, -0.8], [0.4, 2.78, -0.82]], [[-0.22, 2.78, 0.8], [0.4, 2.78, 0.82]]],
+        0.035, CHS, { n: 5, noCrush: true, noDent: true, part: 'body' });
+        K.inner(() => K.part('body', () => { for (const [x, z, d] of [[0.09, 0, 'x'], [-0.33, 0, '-x'], [-0.12, 0.21, 'z'], [-0.12, -0.21, '-z']]) K.rect(x, 1.605, z, 0.42, 0.55, D, { dir: d });   // (the seat's stand: its four sides)
+          K.box(0.9, 1.9, 0, 0.28, 0.26, 1.9, 0, SEAT); }));
         K.seat(-0.12, 2.0, 0, { w: 0.56, l: 0.48, back: 0.8, tilt: 0.16, inner: false, col: SEAT, part: 'body' });
         K.part('body', () => {
           const hx = -0.08, hy = 2.62, HC = [0.95, 0.95, 0.93], V = [0.2, 0.2, 0.21], SU = [0.22, 0.22, 0.24];
           const rg = (y, r) => [0, 1, 2, 3, 4, 5].map(i => [hx + r * Math.cos(i * Math.PI / 3), y, r * Math.sin(i * Math.PI / 3)]);
-          K.skin([rg(hy - 0.12, 0.1), rg(hy - 0.04, 0.145), rg(hy + 0.05, 0.14), rg(hy + 0.13, 0.075)], (k, e) => k === 1 && (e === 5 || e === 0) ? V : k === 2 && (e === 5 || e === 0 || e === 2 || e === 3) ? S : HC, HC, HC);
+          K.skin([rg(hy - 0.12, 0.1), rg(hy - 0.04, 0.145), rg(hy + 0.05, 0.14), rg(hy + 0.13, 0.075)], (k, e) => k === 1 && (e === 5 || e === 0) ? V : k === 2 && (e === 5 || e === 0 || e === 2 || e === 3) ? S : HC, null, HC, { inner: true });   // (the helmet in the inner block, as the rails: seen neither through the glass nor from below, over the seat; no lower cap: over the shoulders)
           const tr = (y, w, d) => [0, 1, 2, 3, 4, 5].map(i => [hx - 0.07 + d * Math.cos(i * Math.PI / 3), y, w * Math.sin(i * Math.PI / 3) * 1.15]);
-          K.skin([tr(2.1, 0.19, 0.11), tr(2.52, 0.23, 0.13)], SU, SU, SU);
+          K.skin([tr(2.1, 0.19, 0.11), tr(2.52, 0.23, 0.13)], SU, null, SU);   // (none here either: over the cushion)
           for (const sd of [-1, 1]) K.bar([hx - 0.04, 2.46, sd * 0.24], [0.38, 2.22, sd * 0.2], 0.05, SU, { n: 4 });
         }, { noCrush: true, noDent: true });
         // ---- the shocks' towers (the inner block): a tube over each wheel's two coil-overs, its post down to the rail ----
