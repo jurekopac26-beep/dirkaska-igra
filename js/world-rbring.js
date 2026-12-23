@@ -673,6 +673,17 @@
       if (side < 0) { p = p.reverse(); c = c.slice().reverse(); }
       return gr.row(p, c);
     };
+    const pitKonec = (gr, i, side, k, dir) => {   // where the pit lane's opening (pitOpen) cuts a rail (0) or a wall (1) off: its end slopes into the ground over 3.5 m, turned 0.5 m away from the road (dir: 1 on along the track, -1 back; drawn only, the barrier of the track's model as it was; the frozen tracks as they were)
+      if (k > 1 || side !== PSD || !PD || def.test || def.pending) return;
+      const bar = barF(i, side), wl = k === 1 && LK.wallLook ? LK.wallLook(i * ds, side) : null, top = k ? (wl ? wl.h : 1.1) : 0.95, low = k ? -0.4 : 0.32, th = k ? 0.33 : 0.3, C = k ? (wl ? wl.c : [concD, conc, conc, [0.88, 0.88, 0.86], [0.82, 0.82, 0.8]]) : [steel, steelD, steel, [0.9, 0.91, 0.93], [0.72, 0.74, 0.77]];
+      let pr = -1;
+      for (const u of [0, 0.5, 1]) {
+        const f = i + dir * u * 3.5 / ds, o = side * (bar + 0.12 + 0.5 * u * u), o2 = o + side * th, y1 = lerp(top, -0.35, u), y0 = Math.min(low, y1 - 0.05);
+        let p = [PtF(f, o, y0), PtF(f, o, y1), PtF(f, o, y1), PtF(f, o2, y1), PtF(f, o2, y1), PtF(f, o2, y0)], c = [C[1], C[2], C[3], C[4], C[1], C[0]];
+        if (side < 0) { p = p.reverse(); c = c.slice().reverse(); }
+        const r = gr.row(p, c); if (pr >= 0) for (const j of [0, 2, 4]) { if (dir > 0) gr.link(pr, r, j, j + 1); else gr.link(r, pr, j, j + 1); } pr = r;
+      }
+    };
     const tyreRow = (gt, i, side, u) => {   // a tyre wall: the textured face towards the road, a dark top
       const bar = barF(i, side), o = side * (bar + 0.1), o2 = side * (bar + 0.9), dk = [0.3, 0.3, 0.32], Pt = PtF;
       let p = [Pt(i, o, -0.1), Pt(i, o, 0.95), Pt(i, o2, 0.95)], uv = [[u, 0.02], [u, 0.98], [u, 0.98]], c = [W1, W1, dk];
@@ -687,8 +698,9 @@
           const ii = run[q]; acc = q ? acc + (ii - run[q - 1]) * ds : ii * ds;
           const i = ((Math.round(ii) % N) + N) % N, fi = ((ii % N) + N) % N, k = kindAt(i, side), e0 = q === 0 && run.z0, e1 = q === nR - 1 && run.z1;
           const ib = (i - 1 + N) % N;   // (the bale that ends at sample i)
-          if (prev >= 0 && k !== pk) { if (pk === 2) gt.link(prev, tyreRow(gt, fi, side, acc / 3), 0, 2); else if (pk >= 0) gr.link(prev, railRow(gr, fi, side, pk, ib), 0, 4); prev = -1; }   // the old kind runs up to here
+          if (prev >= 0 && k !== pk) { if (pk === 2) gt.link(prev, tyreRow(gt, fi, side, acc / 3), 0, 2); else if (pk >= 0) gr.link(prev, railRow(gr, fi, side, pk, ib), 0, 4); if (k < 0 && pitOpen(i)) pitKonec(gr, fi, side, pk, 1); prev = -1; }   // the old kind runs up to here
           if (k < 0) { pk = k; continue; }
+          if (pk === -1 && pitOpen(ib)) pitKonec(gr, fi, side, k, -1);
           const r = k === 2 ? tyreRow(gt, fi, side, acc / 3) : railRow(gr, fi, side, k);
           if (prev >= 0) { if (k === 2) gt.link(prev, r, 0, 2); else if (k === 3) gr.link(prev, railRow(gr, fi, side, 3, ib), 0, 4); else gr.link(prev, r, 0, 4); } prev = r; pk = k;   // (bales: a row of its own closes the one before, so each bale has its own colour and height)
           if (k === 0 && (e0 || e1 || (ii === Math.floor(ii) && ii % 2 === 0 && ii < c0 + CH))) { const f = ii + (e0 ? 0.05 : e1 ? -0.05 : 0), p = PtF(f, side * (barF(f, side) + 0.24), 0); posts.add(p[0], p[1] - 0.35, p[2], T.hd[i], 1, 1.25); }   // (a post at the rail's ends by a mouth too)
