@@ -221,8 +221,8 @@ Starejši KENGURU, KOALA in VOMBAT (Promet Oceanija) imajo zunaj več kot 1400 t
 
 Aguascalientes, dan dirke ob ovalu (`js/world-aguascalientes-dan.js`, `AG_DAN`): vse za ograjami, brez trkov in brez novih gledalcev, brez napisov. Za ta oval ni javne slike z dneva dirke; barve reševalcev po mehiških virih, razporeditev običajna za ovale. Obremenitev: klici 173–226 → 174–222, oglišča 383k–615k → 388k–618k. Slike: `docs/slike/aguascalientes-dan-dirke/`.
 
-1. Poln: tovornjaki ekip s strehami in šotori za boksi, rešilec, gasilci in civilna zaščita, zapore notranje proge, stojnice in stranišča, redarji.
-2. **Zmerno (odločeno 9. 12., B; privzeto v kodi):** samo reševalci, zapore in redarji.
+1. **Poln (odločeno 14. 12. na strani Odločitve; privzeto v kodi):** tovornjaki ekip s strehami in šotori za boksi, rešilec, gasilci in civilna zaščita, zapore notranje proge, stojnice in stranišča, redarji.
+2. Zmerno (B, 9. 12., nadomeščeno 14. 12.): samo reševalci, zapore in redarji.
 3. Brez (kot prej).
 ### `dd-kanaba`
 
@@ -471,3 +471,21 @@ Pregled 3. 12. 2026 (seja P40, biketraveler, samo branje): zakaj sta Trki M1 (#1
 - **Vprašanje `hiva-prelet`:** prelet (`def.fly`, merilo 3) na krožnih progah ne deluje (`js/render.js` pkFly vzame cilj = start). Za Hivo bi potreboval primer za krog v skupni kodi preleta (grafika, Fable).
   1. ne zdaj; Hiva ostane brez preleta, kot druge krožne proge (priporočeno; brez dela na grafiki pred 1.0)
   2. da, seja grafike (Fable) doda prelet za krožne proge, nato `fly` za Hivo
+
+### `garaza-ttd-roke` (15. 12. 2026, PR #1766, biketraveler) — odgovorjeno 15. 12.
+
+1. Miza ostane premaknjena (TTD 1,4); roke, most in komora gredo k avtu.
+2. Klik na gume: vsa 4 kolesa (platišče in guma) se zapeljejo 15 cm bočno navzven in se osvetlijo; vrnejo se ob drugem kliku na gume ali ob izbiri drugega dela. Spojler in luči se ob kliku samo osvetlijo.
+3. Loputa sušilnika se premakne skupaj z avtom: ok.
+
+### `garaza-d` (15. 12. 2026, PR #1766, biketraveler) — **odločeno 15. 12.**
+
+**Izbira uporabnika:** šipe **A** (kot zdaj, 4×4); mašina **B** (vedno kratka, ≈ 2 s); predali **5** (predal izbranega dela zasveti); ikoni **A** (polni, kot zdaj); drugi dotik luči **A** (luč ugasne, meni se zapre). Izvedba: #1766.
+
+Slike 1080×2340, Kolibri, mapa `docs/slike/garaza/odlocitve/`. Šipa A2 je narejena (pred/po: `docs/slike/garaza/sipa-kolibri-pred.webp`, `-po.webp`).
+
+1. **Šipe** (`sipe-*.webp`): **A** kot zdaj, 4 zavihki × 4 folije (16); **B** samo 3 stopnje (50, 20, 5 %), brez zavihkov (priporočeno: najpreprosteje); **C** 2 zavihka (folije, zrcalne) × 3.
+2. **Mašina ob »Kupi«** (`masina-*.webp`): **A** polna menjava z obročem in rokama (≈ 6 s); **B** kratka: obroč, del zasveti (≈ 2 s); **C** prvič pri delu A, nato B, dotik preskoči (priporočeno).
+3. **Spodnji 4 predali** (`predali-1..5.webp`, napisi ostanejo): **1** kot zdaj; **2** barvni rob po vrsti dela; **3** kovinski ročaj; **4** majhna ikona dela v kotu; **5** predal izbranega dela zasveti (priporočeno).
+4. **Ikoni »Avti | Kamioni«** (`ikoni-*.webp`, povečano na sredini): **A** polni silhueti (zdaj, priporočeno); **B** obrisi, izbrana polna; **C** silhueta in število vozil.
+5. **Drugi dotik luči** (`luc-0.webp` prvi dotik, `luc-a`, `luc-b`): **A** luč ugasne in meni se zapre (zdaj); **B** luč ugasne, meni ostane odprt (priporočeno: meni zapre NAZAJ).
