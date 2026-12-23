@@ -52,12 +52,13 @@
   }
   function ngCol(x, z, h, ny, dd) {   // ground colour (times the grey grit map): see above
     const P = API.VR, A = h + P.D.base, f = P.n4(x, z), q = P.c2(x, z), m = P.c1(x, z), s5 = P.c5(x * 1.3, z * 1.3);
-    let R = 0.56, G = 0.51, B = 0.29;   // (the dry season's tawny grass: docs/proge/ngorongoro.md)
-    const dry = sstep(0.4, 0.8, m) * 0.7; R = lerp(R, 0.66, dry); G = lerp(G, 0.58, dry); B = lerp(B, 0.35, dry);   // (straw)
+    let R = 0.56, G = 0.49, B = 0.4;   // (the dry season's grass over the soil: the Sentinel-2 ratios of js/world-realizem5.js, so the verges and the terrain meet in one colour)
+    const dry = sstep(0.4, 0.8, m) * 0.7; R = lerp(R, 0.63, dry); G = lerp(G, 0.555, dry); B = lerp(B, 0.45, dry);   // (straw)
     const fr = sstep(0.55, 0.85, P.c3(x, z)) * 0.45; R = lerp(R, 0.38, fr); G = lerp(G, 0.48, fr); B = lerp(B, 0.22, fr);   // (fresh green)
-    const fl = sstep(1880, 1830, A) * 0.7; R = lerp(R, 0.62, fl); G = lerp(G, 0.59, fl); B = lerp(B, 0.35, fl);   // (the floor's short grass)
-    const soil = sstep(0.68, 0.88, q) * 0.4; R = lerp(R, 0.53, soil); G = lerp(G, 0.37, soil); B = lerp(B, 0.25, soil);   // (the red-brown soil)
-    const sh = vrLCf(x, z, 2) * 0.7; R = lerp(R, 0.33, sh); G = lerp(G, 0.38, sh); B = lerp(B, 0.2, sh);
+    const fl = sstep(1880, 1830, A) * 0.7; R = lerp(R, 0.61, fl); G = lerp(G, 0.54, fl); B = lerp(B, 0.43, fl);   // (the floor's short grass)
+    const gm = (s5 - 0.5) * 0.16 + (q - 0.5) * 0.12; R += gm; G += gm * 0.9; B += gm * 0.7;   // (the bunch grass: lighter where it stands thick, darker where it thins; two scales)
+    const soil = sstep(0.6, 0.86, q * 0.72 + f * 0.28) * 0.55; R = lerp(R, 0.51, soil); G = lerp(G, 0.37, soil); B = lerp(B, 0.25, soil);   // (the red-brown soil, bare in soft patches)
+    const sh = vrLCf(x, z, 2) * 0.7; R = lerp(R, 0.36, sh); G = lerp(G, 0.39, sh); B = lerp(B, 0.17, sh);
     const tr = vrLCf(x, z, 1) * 0.8; R = lerp(R, 0.22, tr); G = lerp(G, 0.3, tr); B = lerp(B, 0.15, tr);
     const wt = Math.max(vrLCf(x, z, 6), vrLCf(x, z, 5)) * 0.7; R = lerp(R, 0.3, wt); G = lerp(G, 0.43, wt); B = lerp(B, 0.21, wt);
     const bu = Math.max(vrLCf(x, z, 3), vrLCf(x, z, 4)) * 0.65; R = lerp(R, 0.58, bu); G = lerp(G, 0.49, bu); B = lerp(B, 0.38, bu);
@@ -645,6 +646,41 @@
       floor: out.propFloor, skip: (i) => { const s = i * T.ds; return s < sA || s > sB; } });
   }
 
+  /* The dry season's bunch grass beside the road (docs/proge/ngorongoro-raziskava.md: the land cover 8-60 m from the road): tussocks of splayed
+     blades, a darker foot and a straw tip, knee-high and in clumps with the bare soil between them. Thick on the grass (class 0), greener by the
+     streams (6), here and there between the shrubs (2), none under the trees' map (1), on bare rock (3) or in the ditches; denser near the road,
+     out to 60 m. One triangle a blade, turned to the camera behind the car (the road runs one way); the normals mostly up, so a clump is lit as
+     the ground it stands on. At the shoulder's outer edge they stand on the verge's own mesh. One mesh set of its own (256 m chunks, no shadow). */
+  function ngTrava(root, matV, dens, o) {
+    const soft = API.chaseBt.softScen(root, matV), R = rng(84310), N = T.px.length, P = API.VR; let n = 0;
+    const dry = [0.54, 0.6, 0.66].map(r => [r, r * 0.87, r * 0.58]), wet = [0.43, 0.5, 0.24];
+    const verge = (i, d, bar) => { const a = T.wAt(i) + 0.8, b = Math.max(a + 0.4, bar - 0.3), c = bar + 0.8, e = bar + 3.2;   // (the verge ribbon's height over the ground)
+      return d < a ? -0.02 : d < b ? -0.06 : d < c ? lerp(-0.08, -0.16, (d - b) / Math.max(0.1, c - b)) : d < e ? lerp(-0.16, -0.4, (d - c) / (e - c)) : -9; };
+    const step = 1 / (11 * dens);
+    for (let s = 2; s < T.len - 2; s += step) for (const side of [-1, 1]) {
+      const r0 = R(), r1 = R(), r2 = R(), r3 = R(), r4 = R(), i = T.idx(s), bar = side > 0 ? T.br[i] : T.bl[i];
+      const d = bar + (r0 < 0.16 ? 0.15 + r1 * 2.2 : 1 + Math.pow(r1, 1.45) * 58), u = (r2 - 0.5) * 3, x = T.px[i] + T.nx[i] * side * d + T.tx[i] * u, z = T.pz[i] + T.nz[i] * side * d + T.tz[i] * u;
+      const c = o.lc(x, z); if (c === 1 || c === 3 || c === 5) continue;
+      const cl = P.c5(x * 2.1, z * 2.1), keep = (c === 2 ? 0.5 : 0.95) * (0.25 + 0.75 * sstep(0.38, 0.6, cl)); if (r3 > keep) continue;   // (clumps, bare ground between)
+      const q = vrNear(x, z); if (q.i < 0) continue; const lat = (x - T.px[q.i]) * T.nx[q.i] + (z - T.pz[q.i]) * T.nz[q.i], qb = lat > 0 ? T.br[q.i] : T.bl[q.i], ad = Math.abs(lat);
+      const wall = o.wall(q.i, lat > 0 ? 1 : -1); if (q.dd < 0.1 || ad < qb + (wall ? 0.95 : 0.1) || o.bad(x, z) || o.excluded(x, z)) continue;
+      const sl = caSlope(x, z); if (sl > 1.1) continue;
+      const g = caGround(x, z), y = Math.max(g, ad < qb + 3.2 ? Math.min(T.hy[q.i] + verge(q.i, ad, qb), g + 0.5) : -1e9) - 0.04; if (y < T.hy[q.i] - 14) continue;
+      const near = ad < qb + 12, k = near ? 8 : 5, H = (0.4 + r4 * 0.42) * (c === 6 ? 1.2 : 1) * (near ? 1 : 1.2), W = (0.4 + r4 * 0.36) * (near ? 1 : 1.35);
+      const dc = dry[Math.floor(R() * 3)], gr = c === 6 ? 0.75 : sstep(0.55, 0.85, P.c3(x, z)) * 0.2, v = (c === 2 ? 0.8 : 0.93) + R() * 0.12, col = [lerp(dc[0], wet[0], gr) * v, lerp(dc[1], wet[1], gr) * v, lerp(dc[2], wet[2], gr) * v];
+      const foot = [col[0] * 0.66, col[1] * 0.64, col[2] * 0.6], G = soft.get(x, z);
+      let vx = -T.tx[q.i] - Math.sign(lat) * T.nx[q.i] * 0.5, vz = -T.tz[q.i] - Math.sign(lat) * T.nz[q.i] * 0.5; const vl = Math.hypot(vx, vz); vx /= vl; vz /= vl;   // (toward the camera)
+      for (let b = 0; b < k; b++) {
+        const a = (b + R()) / k * TAU, ca = Math.cos(a), sa = Math.sin(a), le = 0.2 + R() * 0.55, h = H * (1.15 - le * 0.5) * (0.75 + R() * 0.45), bw = W * (0.15 + R() * 0.09), t = (R() - 0.5) * 1.3, px = -vz * Math.cos(t) - vx * Math.sin(t), pz = vx * Math.cos(t) - vz * Math.sin(t);
+        const fx = x + ca * W * 0.3, fz = z + sa * W * 0.3, nn = [ca * 0.25, 0.94, sa * 0.25], kt = 0.94 + R() * 0.16;
+        G.triON([fx - px * bw, y, fz - pz * bw], [fx + px * bw, y, fz + pz * bw], [fx + ca * W * le, y + h, fz + sa * W * le], nn, nn, nn, [fx - vx * 3, y - 1.5, fz - vz * 3], foot, foot, [col[0] * kt, col[1] * kt, col[2] * kt]);
+      }
+      n++;
+    }
+    const k0 = root.children.length; soft.done();
+    for (const g of root.children.slice(k0)) for (const m of g.children) m.castShadow = false;   // (knee-high grass: no shadow worth a second draw)
+    return n;
+  }
   function buildNgorongoro(scene, tex, opts) {
     const R = rng(6211), N = T.N, w = T.w, dens = opts.density || 1, def = T.def;
     const root = new THREE.Group(); scene.add(root);
@@ -875,10 +911,23 @@
         const L = Math.max(4, L0), W = Math.max(3.4, W0), [x, z] = clearOf(x0, z0, Math.hypot(L, W) / 2); let lo = 1e9; const c = Math.cos(ang), s = Math.sin(ang);
         for (const [u, v] of [[-L / 2, -W / 2], [L / 2, -W / 2], [L / 2, W / 2], [-L / 2, W / 2], [0, 0]]) lo = Math.min(lo, caGround(x + c * u - s * v, z + s * u + c * v));
         const col = vary(kind ? [0.86, 0.84, 0.78] : wallC, RB, 0.05);
-        box(gh, x, lo - 1.0, z, L, 3.6, W, -ang, col, col); box(gh, x, lo + 2.6, z, L + 0.5, 0.18, W + 0.5, -ang, roofC, roofC);
+        const at = (u, v, y) => [x + c * u - s * v, lo + y, z + s * u + c * v], rh = W * 0.24, L2 = L / 2 + 0.35, W2 = W / 2 + 0.4, nr = vrNear(x, z), fr = nr.i >= 0 && (T.px[nr.i] - x) * -s + (T.pz[nr.i] - z) * c < 0 ? -1 : 1;   // (fr: the long side to the road)
+        box(gh, x, lo - 1.0, z, L, 3.6, W, -ang, col, col);
+        for (const e of [-1, 1]) gh.triO(at(e * L / 2, -W / 2, 2.6), at(e * L / 2, W / 2, 2.6), at(e * L / 2, 0, 2.6 + rh), col, at(0, 0, 1));   // (the gables)
+        const nS = Math.max(4, Math.round(L2 * 2 / 0.75));   // (the iron roof: a pitch, sheets side by side, each a shade off its neighbour, some rusting)
+        for (const e of [-1, 1]) for (let k = 0; k < nS; k++) { const u0 = -L2 + 2 * L2 * k / nS, u1 = -L2 + 2 * L2 * (k + 1) / nS, t = (k % 2 ? 0.92 : 1.05) + (RB() - 0.5) * 0.06, ru = RB() < 0.14 ? 0.35 : 0, rc = [lerp(roofC[0] * t, 0.46, ru), lerp(roofC[1] * t, 0.34, ru), lerp(roofC[2] * t, 0.26, ru)], eav = 2.6 - rh * 0.4 / (W / 2);
+          const a = at(u0, e * W2, eav), b = at(u1, e * W2, eav), p = at(u1, 0, 2.68 + rh), q = at(u0, 0, 2.68 + rh); gh.quadO(a, b, p, q, rc, at(0, 0, 1)); gh.quadO(a, b, p, q, [0.3, 0.3, 0.28], at(0, 0, 12)); }
+        const hole = (u, v, y0, y1, w2, cc) => { const vv = fr * W / 2; gh.quadO(at(u - w2, vv + fr * v, y0), at(u + w2, vv + fr * v, y0), at(u + w2, vv + fr * v, y1), at(u - w2, vv + fr * v, y1), cc, at(u, 0, 1)); };
+        const frame = [0.74, 0.72, 0.66], glass = [0.27, 0.3, 0.31], doors = kind ? [-0.3, 0.3] : [0];   // (doors on the road's side, two on the toilets' block; windows between them and the corners)
+        for (const d of doors) { hole(d * L, 0.02, -0.4, 2.1, 0.55, frame); hole(d * L, 0.04, -0.4, 2.02, 0.45, [0.4, 0.3, 0.2]); }
+        for (const d of kind ? [-0.1, 0.1] : [-0.32, 0.32]) { hole(d * L, 0.02, kind ? 1.6 : 1.0, 2.1, kind ? 0.4 : 0.5, frame); hole(d * L, 0.04, kind ? 1.68 : 1.08, 2.02, kind ? 0.32 : 0.42, glass); }
         exclPush(x, z, Math.hypot(L, W) / 2 + 2); CR.block(x, z, L + 1, W + 1, -ang); nBld++;
       }
       addM(gh, lMat);
+      for (const p of def.steps || []) for (let k = 0; k + 3 < p.length; k += 2) {   // (the concrete steps to the toilets' block: a tread every 0.6 m, on the ground's height)
+        const ax = p[k], az = p[k + 1], L = Math.hypot(p[k + 2] - ax, p[k + 3] - az), an = Math.atan2(p[k + 3] - az, p[k + 2] - ax);
+        for (let t = 0.3; t < L; t += 0.6) { const x = ax + Math.cos(an) * t, z = az + Math.sin(an) * t; if (!(vrNear(x, z).dd > 0.6)) continue;
+          box(scen.get(x, z), x, caGround(x, z) - 0.42, z, 0.56, 0.5, 1.5, -an, [0.5, 0.48, 0.44], [0.66, 0.64, 0.6]); } }
       for (const [gx, gz] of def.gates || []) {
         const n = vrNear(gx, gz); if (n.i < 0) continue; const i = n.i, side = 1, bar = T.br[i], px = T.px[i] + T.nx[i] * (bar + 0.6), pz = T.pz[i] + T.nz[i] * (bar + 0.6), py = caGround(px, pz), g = scen.get(px, pz);
         box(g, px, py - 0.2, pz, 0.4, 1.2, 0.4, T.hd[i], [0.86, 0.85, 0.8]);   // (the post with the boom's pivot)
@@ -946,7 +995,10 @@
             const tc = hp[i] && blk % 2 ? white : [stone[0] * q * 1.15, stone[1] * q * 1.15, stone[2] * q * 1.15];
             const a = Q(i, -0.2), b = Q(i + 1, -0.2), c = Q(i + 1, 0.55), d = Q(i, 0.55);
             const a2 = Q(i, -0.6, 0.5), b2 = Q(i + 1, -0.6, 0.5), c2 = Q(i + 1, 0.55, 0.5), d2 = Q(i, 0.55, 0.5), inn = Q(i, 0.2, 0.25);
-            g.quadO(a, b, c, d, fc, inn); g.quadO(a2, b2, c2, d2, back, inn); g.quadO(d, c, c2, d2, tc, inn);
+            // the face in two courses of rough stones, each its own shade, a joint's shadow under the coping (the top as before)
+            const m0 = Q(i, 0.14), m1 = Q(i + 1, 0.14), e0 = Q(i, 0.44), e1 = Q(i + 1, 0.44), sh = (k) => { const h = 0.8 + 0.42 * rpHash(i * 3 + k, 89 + si), w = (rpHash(i * 3 + k, 97) - 0.5) * 0.05; return [stone[0] * h + w, stone[1] * h, stone[2] * h - w]; };
+            g.quadO(a, b, m1, m0, sh(0), inn); g.quadO(m0, m1, e1, e0, sh(1), inn); g.quadO(e0, e1, c, d, tc === white ? white : [fc[0] * 0.78, fc[1] * 0.78, fc[2] * 0.78], inn);
+            g.quadO(a2, b2, c2, d2, back, inn); g.quadO(d, c, c2, d2, tc, inn);
           } else if (!nd[i] && i % 25 === 0 && i > 2 && i < iE - 2) { const o1 = side * (bar[i] + 0.42), o2 = side * (w + 1.4);   // (none on a side road)
             if (srGap(T.px[i] + T.nx[i] * o1, T.pz[i] + T.nz[i] * o1) > 1.2 && srGap(T.px[i] + T.nx[i] * o2, T.pz[i] + T.nz[i] * o2) > 1.2) mkPosts.push([i, side]); }
         }
@@ -1001,7 +1053,7 @@
           // road (Cassipourea, Nuxia, Albizia, crotons), denser and with a thicket under it and along its edges; above and below it the dry wall
           const c = vrLC(x, z), sd = segD(ST, x, z), y0 = caGround(x, z) + base, rim = y0 > 2060 && y0 < 2180 ? sstep(2060, 2085, y0) * (1 - sstep(2160, 2180, y0)) : 0;   // (soft edges at both ends)
           const edge = rim && c === 2 ? vrLCf(x, z, 1) : 0;
-          const p = c === 1 ? 0.35 + 0.25 * rim : c === 2 ? 0.26 + 0.16 * rim + 0.3 * edge : c === 0 ? (sd < 8 ? 0.2 : 0.06) : c >= 5 ? 0.12 : c === 3 ? 0.03 : 0.006;
+          const p = c === 1 ? 0.35 + 0.25 * rim : c === 2 ? 0.34 + 0.1 * rim + 0.3 * edge : c === 0 ? (sd < 8 ? 0.2 : 0.06) : c >= 5 ? 0.12 : c === 3 ? 0.03 : 0.006;
           if (r1 > p) continue;
           const nn = vrNear(x, z); if (nn.i >= 0 && nn.dd < 2.4) continue; if (nn.i >= 0 && nn.dd < 6 && r2 < 0.3) continue;
           if (excluded(x, z) || segD(PA, x, z) < 1.2) continue;
@@ -1060,15 +1112,16 @@
     /* ---- the animals by the road (ngLife; out.dyn.ext poses them every frame) ---- */
     const life = ngLife({ root, excluded, onSide, sStart, out });
 
-    /* ---- the roadside ground for the chase camera (js/world-chase-bt20.js): the streams' green margins as class 6, nothing in their beds
+    /* ---- the roadside grass for the chase camera (ngTrava): the streams' green margins as class 6, nothing in their beds
        nor on the animals' places (each group's ground with 8 m to spare and, for a crossing herd, the far side it walks to) ---- */
     if (World.ext && World.ext.goreRob) {
       const zA = [];
       for (const g of life.L.groups) { const ms = [[g.x, g.z, 0]], A = life.L.A.slice(g.a0, g.a1);
         if (g.kind === 'cross' && A.length) { let bx = 0, bz = 0; for (const a of A) { bx += a.bx; bz += a.bz; } ms.push([bx / A.length, bz / A.length, 1]); }
         for (const [cx, cz, far] of ms) { let r = 0; for (const a of A) r = Math.max(r, far ? Math.hypot(a.bx - cx, a.bz - cz) : Math.hypot(a.hx - cx, a.hz - cz)); zA.push([cx, cz, r + 8]); } }
-      World.ext.goreRob({ excluded, root, out }, 'ngorongoro', { gH: caGround, slope: caSlope, near: vrNear, lc: (x, z) => segD(ST, x, z) < 8 ? 6 : vrLC(x, z),
-        bad: (x, z) => segD(ST, x, z) < 2.5 || segD(PA, x, z) < 1.4 || zA.some(e => (x - e[0]) * (x - e[0]) + (z - e[1]) * (z - e[1]) < e[2] * e[2]) });
+      const lc = (x, z) => segD(ST, x, z) < 8 ? 6 : vrLC(x, z), bad = (x, z) => segD(ST, x, z) < 2.5 || segD(PA, x, z) < 1.4 || zA.some(e => (x - e[0]) * (x - e[0]) + (z - e[1]) * (z - e[1]) < e[2] * e[2]);
+      World.ext.goreRob({ excluded, root, out }, 'ngorongoro', { gH: caGround, slope: caSlope, near: vrNear, lc, bad });   // (no flat patches here any more: the layers have no entry for this road)
+      out.trava = ngTrava(root, matV, dens, { lc, bad, excluded, wall: (i, sd) => out.barKind(i, sd) === 1 });
     }
 
     /* ---- the view beyond the corridor (ngFar; World.update moves it with the camera); finish the meshes ---- */

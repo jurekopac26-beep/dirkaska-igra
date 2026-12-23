@@ -34,6 +34,12 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
     T.names.some(q => q.n === 'Trdnjava' && (q.d - T.startS) / T.raceLen > 0.25 && (q.d - T.startS) / T.raceLen < 0.75),
     T.names.map(q => `${q.n}@${Math.round(q.d)}`).join(', '));
 }
+{   // the real side roads (def.stranske: tools/cesta/izvoz.py from OSM) are only looks: the same track with and without them
+  const L = def.stranske || [], T0 = new C.Track(Object.assign({}, def, { stranske: undefined })), same = ['px', 'pz', 'hy', 'bl', 'br'].every(k => T0[k].length === T[k].length && T0[k].every((v, i) => v === T[k][i]));
+  const len = L.map(c => { let l = 0; for (let k = 2; k < c[6].length; k += 2) l += Math.hypot(c[6][k] - c[6][k - 2], c[6][k + 1] - c[6][k - 1]); return l; });
+  check('road: the 30 side roads of OpenStreetMap on both sides, 5-70 m of each, and the track model does not know them', L.length === 30 && [1, -1].every(k => L.some(c => c[1] === k)) && len.every(l => l > 5 && l < 70) && same,
+    `${L.length} side roads, ${Math.round(len.reduce((a, b) => a + b, 0))} m, the same track ${same}`);
+}
 
 // 2. the ways to drive it
 {

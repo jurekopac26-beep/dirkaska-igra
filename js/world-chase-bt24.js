@@ -16,11 +16,12 @@
   const { soil, tuft, softScen, mix3, chain } = BT;
 
   /* the verge's strip on both sides of the whole track: every `step` m a place between the edge and the barrier where the strip is wide
-     enough, its height the verge's profile there; C.patch(R) gives a patch's colour and radius, C.tuft(R) a tuft's colour at the foot */
-  const verge = (root, matV, gT, seed, C) => {
+     enough, its height the verge's profile there; C.patch(R) gives a patch's colour and radius, C.tuft(R) a tuft's colour at the foot;
+     off(x, z), if given: nothing here (a side road's mouth) */
+  const verge = (root, matV, gT, seed, C, off) => {
     const T = API.T, near = API.vrNear, st = { zaplate: 0, sopi: 0 };
     if (!T || !T.br || !near || !root || !matV) return st;
-    const R = rng(seed), soft = softScen(root, matV), w = T.w, e0 = w + 0.9, N = T.px.length;
+    const R = rng(seed), soft = softScen(root, matV), tla = C.fade && API.chaseBt.fadeSoil ? API.chaseBt.fadeSoil(root) : null, w = T.w, e0 = w + 0.9, N = T.px.length;
     for (let i = 0; i < N; i += Math.max(1, Math.round(C.step / T.ds))) for (const sd of [-1, 1]) {
       const r0 = R(), r1 = R(), r2 = R(), r3 = R(), bar = sd > 0 ? T.br[i] : T.bl[i], e1 = bar - 0.35;
       if (!(e1 - e0 > 0.9)) continue;
@@ -32,16 +33,16 @@
         const t = Math.min(1, Math.max(0, (o - (w + 0.5)) / Math.max(0.3, lip - (w + 0.5)))); return T.hy[j] - 0.02 - 0.1 * t; };
       if (r0 < C.share) {   // a patch on the strip
         const o = e0 + r1 * (e1 - e0), [x, z] = at(o), P = C.patch(R, i), rr = Math.min(P.r, (e1 - e0) * 0.5, o - e0 + 0.4, e1 - o + 0.4);
-        if (rr > 0.3 && own(x, z) && !sunk(x, z)) { soil(soft, gV, x, z, rr, P.col, R, 0.05); st.zaplate++; }
+        if (rr > 0.3 && own(x, z) && !sunk(x, z) && !(off && off(x, z))) { if (tla) tla.add(gV, x, z, rr, P.col, R, 0.05); else soil(soft, gV, x, z, rr, P.col, R, 0.05); st.zaplate++; }
       }
       if (r2 < C.foot) {   // low tufts at the barrier's foot
         const n = 1 + Math.floor(r3 * 3);
         for (let q = 0; q < n; q++) { const o = e1 - 0.15 - R() * 0.4, [x0, z0] = at(o), x = x0 + T.tx[i] * (R() - 0.5) * 2.4, z = z0 + T.tz[i] * (R() - 0.5) * 2.4;
-          if (!own(x, z) || sunk(x, z)) continue;
+          if (!own(x, z) || sunk(x, z) || (off && off(x, z))) continue;
           const h = R(); tuft(soft.get(x, z), x, gV(x, z), z, 0.22 + h * 0.16, 0.24 + h * 0.22, C.tuft(R, i), R, 5); st.sopi++; }
       }
     }
-    soft.done();
+    soft.done(); if (tla) tla.done();
     for (const g of root.children) if (g.isGroup) for (const m of g.children) if (m.userData.rob && m.name === 'rob') m.castShadow = false;
     return st;
   };
