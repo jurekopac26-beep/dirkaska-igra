@@ -543,6 +543,12 @@ Urnik oken (del O-19-1) in meja »Ready« (O-19-3) sta medtem nadomeščena z od
 - **O-22-5 Izbris prog (#1756): 35 prog in Giza.** Od prej predvidenih za izbris ostanejo dades, hafit, kudowa, sogeri, monaco, rio, suzuka, ouninpohja in london; Koli ostane. Za Gizo nadomešča O-28-5 in O-28-24.
 - **O-22-6 MRAVLJA in Trebević.** MRAVLJA: meja 1750 trikotnikov. Trebević: 78 živali ob progi.
 
+## Odločitve 23. 12. 2026 (po odločitvi uporabnika)
+
+- **O-23-1 Stavbe, ki niso iz OSM, ostanejo.** Velja za stavbe iz Google Open Buildings, Microsoft ML Buildings, Esri Community Maps, zbirke Zenodo 8174931 in IGN España (prek Overture). Vir se navede v »Zaslugah«. To je izjema od pravila »samo OSM«. Števila po progah: `docs/viri-prog.md`.
+- **O-23-2 Dovoljeni so javni viri z licenco**, navedeni v »Zaslugah«: ESA WorldCover, Sentinel-2, višine dreves (Meta/WRI in ETH), javni LiDAR, Overture in TUMFTM. Google Maps, Earth in Street View ostanejo prepovedani.
+- **O-23-3 Proge se posodabljajo bolj podrobno**, čim bolj podobno pravim, in zanje se vzame več časa. Postopek: `docs/realizem.md`, »Podrobna posodobitev (23. 12.)«. Za posodobitve prog meja ene ure na nalogo (O-22-3, točka 5) ne velja; ena proga ostane ena seja in en PR.
+
 ## Odločitve 23. 12. 2026, drugi sklop (po odločitvi uporabnika; nadomeščajo starejše)
 
 - **O-23-4 Fizika vožnje.** Nastavitev »Fizika vožnje: Klasična / Nova«. »Klasična« se ne spreminja nikoli, izboljšave gredo samo v »Nova«. Za »Nova« je izbrana možnost C: zavore po masi, prenos teže, pravi oprijem, svoji časi medalj in tekmeci.
@@ -566,5 +572,7 @@ Urnik oken (del O-19-1) in meja »Ready« (O-19-3) sta medtem nadomeščena z od
   - Buriram: brez bivolov.
   - Silkeborg in 17 prog: pozimi beli travniki.
   - Senca pod šopi trave: brez.
-- **O-23-10 Meje trikotnikov.** HUDOURNIK: izjema 1575. STRELICA: meja 1480. MRAVLJA: meja 1750.
+- **O-23-10 Meje trikotnikov.** HUDOURNIK 26: izjema, zunanja lupina do 1575 trikotnikov, samo za ta avto (uporabnik s klikom 23. 12. ob 4.40). STRELICA: meja 1480. MRAVLJA: meja 1750.
 - **O-23-11 Združevanje.** V testih hkrati največ 4 PR (nadomešča 10 iz 22. 12.), svežnji po 8–10 pregledanih PR (nadomešča 5–10). jure.kopac26 združuje zelene PR vseh računov, veliki goldni tečejo ponoči. Meja odprtih PR ostane 300.
+- **O-23-13 Popravek testa zamrznjene proge Sani dovoljen** (stran Odločitve, `sani-pico-23-12`: »A · Dovoli samo to«). Velja samo za `tests/sani.test.js` (avto po id `pico`; manjkajoč avto podre test). Proga, videz in vožnja ostanejo enaki; proga ostane zamrznjena.
+- **Cesta ponoči: možnost B** (stran Odločitve, `noc-berljivost-23-12`). Na odprtih progah svetijo lastni žarometi do približno 60 m naprej, samo v mraku in ponoči. Noč ostane temna, luč sveti naravnost (v ovinku ne zavija), novih uličnih svetilk ni; krožne proge ostanejo, kot so. Koda: `js/render.js`, `farShow` in `farBeam`; slike: `docs/slike/noc-berljivost/`. Odrezani rob snopa pred avtom je ločen popravek (#2248).

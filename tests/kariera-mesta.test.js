@@ -65,24 +65,24 @@ check('the view: ' + lv.zvezdice + '/' + lv.max, lv.zvezdice === (M.ODLOCITVE.le
   global.window = { KarieraMesta: Object.assign({}, M, { ui: { depo: (root, o) => (wins.push(['depo', o]), { close() {} }), letalisce: (root, o) => (wins.push(['letalisce', o]), { close() {} }) } }), MenuAtlas: { on: (id, fn) => { acts[id] = fn; } }, Lang: { cur: 'sl' } };
   delete require.cache[require.resolve('../js/kariera-mesta-priklop.js')]; require('../js/kariera-mesta-priklop.js');
   const view = { mesta: { depo: M.depoView({}, D, P), letalisce: M.letalisceView({}), start: () => false, film: () => false } };
-  acts.truck && acts.truck({ root: null, view, close() {} }); acts.airfield && acts.airfield({ root: null, view, close() {} });
-  check('the capsules TRUCK DEPOT and AIRFIELD open their windows', wins.length === 2 && wins[0][0] === 'depo' && wins[0][1].view.max === 18 && wins[0][1].sl === true && wins[1][0] === 'letalisce' && wins[1][1].view.max === 6);
+  acts.truck && acts.truck({ root: null, view, close() {} });
+  check('the capsule TRUCK DEPOT opens its window; AIRFIELD off the map (17. 12.), no action', wins.length === 1 && wins[0][0] === 'depo' && wins[0][1].view.max === 18 && wins[0][1].sl === true && !acts.airfield);
   check('a depot race the bridge does not start (locked, a championship on): the window stays', wins[0][1].start('td-1') === false);
   const asked = []; view.mesta.start = (id) => (asked.push(id), true);
   check('a depot race started: the window told, the bridge asked for that race', wins[0][1].start('td-2') === true && asked.join() === 'td-2');
   view.mesta.start = () => false;
   acts.truck({ root: null, view: {}, close() {} });
-  check('no views (outside the career): no window', wins.length === 2);
+  check('no views (outside the career): no window', wins.length === 1);
   // the map in the menu's shadow root: the windows' styles linked into it once (the page's link does not reach it)
   const put = [], sr = { firstChild: 1, querySelector: (q) => (put.length ? {} : null), insertBefore: (l) => put.push(l) };
   global.document = { createElement: () => ({}) };
-  acts.truck({ root: { getRootNode: () => sr }, view, close() {} }); acts.airfield({ root: { getRootNode: () => sr }, view, close() {} });
+  acts.truck({ root: { getRootNode: () => sr }, view, close() {} }); acts.truck({ root: { getRootNode: () => sr }, view, close() {} });
   check('the shadow root: css/kariera-mesta.css linked once', put.length === 1 && put[0].href === 'css/kariera-mesta.css' && put[0].rel === 'stylesheet');
   delete global.document;
   const g = fs.readFileSync(path.join(__dirname, '..', 'js', 'game.js'), 'utf8');
   check('the bridge: the depot race started in the lent truck (career.rent), its stage\'s pace, the car given back', /start: \(id\) => depoStart\(id\)/.test(g) && /career\.rent = \{ id: Core\.MODELS\[T\]\.id \}/.test(g) && /depoNow\(\) \? kDepo\.diff : S\.difficulty/.test(g) && /champRun = false; depoBack\(\);/.test(g));
   check('the bridge: a depot race paid by KarieraMesta.poDepoju on the results screen', /careerGift\(window\.KarieraMesta\.poDepoju\(career, kDepo\.id, out \? 0 : pos, KMD, KP\)\)/.test(g));
-  check('the bridge: MenuBridge.kariera() carries mesta', /kariera: \(\) => inCareer\(\) \? Object\.assign\(Kariera\.view\(career, KP, ownedCats\(\)\), \{ mesta: karieraMesta\(\) \}\)/.test(g));
+  check('the bridge: MenuBridge.kariera() carries mesta', /kariera: \(\) => inCareer\(\) \? Object\.assign\(Kariera\.view\(career, KP, ownedCats\(\)[^\n]*?\), \{ mesta: karieraMesta\(\) \}\)/.test(g));
   delete global.window;
 }
 

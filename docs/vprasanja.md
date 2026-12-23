@@ -510,3 +510,10 @@ Popisa na #1627 (Ella 7974350405, Río Hondo 7974626687). Kar ima vir, je v PR; 
 4. **Río Hondo, posamezna drevesa do 60 m:** **A** ostanejo; **B** samo pri 4000–4400 m levo, okoli 6 m visoka (priporočeno); **C** povsod polovica.
 5. **Río Hondo, zeleni pas ob robnikih:** **A** ostane; **B** gladek potek (priporočeno; skupni graditelj); **C** se odstrani.
 6. **Río Hondo, tri javne ceste** 133–245 m od proge (OSM w436869053, w436869064, w170934731; lega je znana, širina in podlaga ne): **A** ne rišemo (priporočeno, komaj vidne); **B** narišemo z ocenjeno širino.
+
+### `srednja-sencna-skatla` (23. 12. 2026, jure.kopac26, veja `popravek/srednja-obremenitev-2312`)
+Srednja kakovost grafike: kako velik kos sveta zajame senca sonca. Slike (katu 321 m; izreza katu in izoard 1877 m): `docs/slike/srednja-obremenitev/skatla-{a,b}.webp` in `skatla-{a,b}-izrez.webp`.
+- **A** ostane kot zdaj: stalen kvadrat 160 m (priporočeno).
+- **B** tesna škatla okoli vidnega dela, kot na nizki stopnji: sence segajo dlje v daljavo in so nekoliko ostrejše, daleč na pobočju so progaste. Spremeni se do 12 % slikovnih točk, oglišč je v povprečju samo še za okoli 2 % manj. V gibanju ni preverjeno.
+
+Krajša razdalja risanja rastlinja (320 → 240 m) prihrani do 6 %, a na medeu spremeni 176 točk slike; ni predlagana.

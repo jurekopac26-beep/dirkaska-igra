@@ -19,7 +19,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
   // Scenery data for the world builder (buildTianmen; the terrain in Vršič's forms: dem, lc): terrain (dem: the same model, 32 m cells; a
   // 128 m trend in 0.1 m steps and 1 m residuals within 650 m of the road), the far mountains (far: 96 m cells out to ~5 km, 6 m steps, one
   // byte each, from lo), land cover (lc, ESA WorldCover 2021, 16 m cells, run-length coded: 0 forest, 1 shrubs and grass, 2 bare rock,
-  // 3 built-up, 4 fields, 5 water), the buildings by the road and the town in the valley (OpenStreetMap footprints: bld [x, z, length,
+  // 3 built-up, 4 fields, 5 water), the buildings by the road and the town in the valley (footprints from OpenStreetMap and, most of the town, Zenodo 8174931, via Overture Maps: bld [x, z, length,
   // width, angle, height], town [x, z, length, width, angle, height]), the cable cars (OpenStreetMap aerialways, no names: cables [x, z, ...]
   // their vertices), the cave (cave: its mouth's foot, the axis through the mountain, its width, height and depth; the published figures)
   // and the 999 steps up to it (steps: from, to and their heights above the start line).
