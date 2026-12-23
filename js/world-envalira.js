@@ -252,7 +252,8 @@
           if (!pits && j === (nb >> 1) && v.gr < b.y + 0.8 && (!door || far < door.far)) { door = v; v.far = far; } }
       }
       for (const v of bays) for (let f = 0; f < nf; f++) {
-        if (v === door && f === 0) { const y0 = Math.max(b.y - 0.2, v.gr - 0.1); pane(v, 0.6, y0, y0 + 2.15, C.entr); st.doors = (st.doors || 0) + 1; continue; }
+        if (v === door && f === 0) { const y0 = Math.max(b.y - 0.2, v.gr - 0.1);   // (the door's leaf down to the wall's foot, 0.6 m under the snow: no contact shadow of its own, World's aoWorld)
+          pane(v, 0.6, Math.min(b.y, v.gr) - 0.6, y0 + 2.15, C.entr); st.doors = (st.doors || 0) + 1; continue; }
         const y0 = b.y + f * fh + 0.95; if (y0 < v.gr + 0.3 || (v.pits && y0 < b.y + 4.2)) continue;
         pane(v, 0.7, y0, y0 + Math.min(1.35, fh - 1.5), C.win); st.windows = (st.windows || 0) + 1;
       }
