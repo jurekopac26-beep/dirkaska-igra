@@ -119,14 +119,21 @@ function zasMigrate() {
 }
 // The frozen tracks' block of README »Zasluge« is in no other file, so when one side has lost it (an older tool dropped it) and README.md
 // merges without a conflict, git takes the loss: the other side's block is put back, before »Zasluge« is made again and also while other
-// conflicts (e.g. in a .js file) keep the merge open. A conflicted README.md: readmeMerge() below. Returns the files it changed
+// conflicts (e.g. in a .js file) keep the merge open. A side that also deleted tracks since the common ancestor may have taken the block
+// out on purpose: then only a warning. A conflicted README.md: readmeMerge() below. Returns the files it changed
 const keepFrozen = () => {
   const file = path.join(ROOT, 'README.md');
   if (!ZAS || !ZAS.frozen || !fs.existsSync(file)) return [];
   const text = fs.readFileSync(file, 'utf8');
   if (ZAS.frozen(text)) return [];
-  const block = ZAS.frozen(show(before, 'README.md') || '') || ZAS.frozen(show(theirs, 'README.md') || '');
+  const ours = ZAS.frozen(show(before, 'README.md') || ''), other = ZAS.frozen(show(theirs, 'README.md') || ''), block = ours || other;
   if (!block) return [];
+  const lost = !ours ? before : !other ? theirs : null, base = lost && git(['merge-base', before, theirs]).out;
+  const gone = base ? git(['diff', '--name-only', '--no-renames', '--diff-filter=D', base, lost, '--', 'js/tracks/*.js']).out.split('\n').filter(Boolean) : [];
+  if (gone.length) {
+    console.log(`Pozor: stran brez bloka zamrznjenih prog je brisala proge (${gone.join(', ')}); blok ni vrnjen v README.md, preveri ga ročno.`);
+    return [];
+  }
   fs.writeFileSync(file, text.replace(/\n*$/, '\n') + block);
   console.log('Pozor: ena stran je izgubila blok zamrznjenih prog; blok zamrznjenih prog vrnjen v README.md.');
   return ['README.md'];

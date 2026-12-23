@@ -7,7 +7,8 @@
 // the merge commit), a link to a deleted file (printed), a fast-forward, an up-to-date branch and uncommitted changes (exit 2). The
 // generated files: js/lang.js merged pair by pair (the same key changed differently stays a conflict), README »Zasluge« made again from
 // docs/zasluge after the merge, an older branch's README »Zasluge« line moved into docs/zasluge, and the frozen tracks' block of README
-// »Zasluge« kept (merged three-way) when README.md conflicts, and put back when one side has lost it and README.md does not conflict.
+// »Zasluge« kept (merged three-way) when README.md conflicts, and put back when one side has lost it and README.md does not conflict
+// (only a warning when that side also deleted tracks).
 'use strict';
 const { spawnSync } = require('child_process');
 const fs = require('fs'), os = require('os'), path = require('path'), assert = require('assert');
@@ -326,6 +327,32 @@ try {
   assert.strictEqual(parents(), 2);
   assert.strictEqual(git('status', '--porcelain'), '');
   assert.strictEqual(zas(true).status, 0);
+  // the side without the block deleted a track since the common ancestor: only a warning, the block stays out; on either side, with an
+  // open conflict too. A track deleted by the side that still has the block does not count: put back
+  git('checkout', '-q', '-b', 'p0', 'h0');
+  write('js/tracks/f1.js', 'var F = 1;\n');
+  commit('p0', '--strip');
+  const track = (name, x, lost, del) => {
+    git('checkout', '-q', '-b', name, 'p0');
+    write('js/x.js', `var X = ${x};\n`);
+    if (lost) write('README.md', read('README.md').replace(block(...kept), ''));
+    if (del) fs.unlinkSync(path.join(dir, 'js/tracks/f1.js'));
+    write('js/' + name + '.js', 'var N = 1;\n');
+    commit(name, '--strip');
+  };
+  track('pcela', 1, false, false); track('pbrez', 1, true, true); track('pbrez2', 2, true, true); track('pcelad', 1, false, true); track('pizg', 1, true, false);
+  for (const [ours, other, left, back] of [['pbrez', 'pcela', [], false], ['pcela', 'pbrez', [], false], ['pbrez2', 'pcela', ['js/x.js'], false],
+    ['pizg', 'pcelad', [], true]]) {
+    git('checkout', '-q', '-B', 'poskus', ours);
+    r = tool(other);
+    assert.strictEqual(r.status, left.length ? 1 : 0, r.stdout + r.stderr);
+    if (back) { whole(left, r.stdout); continue; }
+    assert.deepStrictEqual(conflicted(), left, r.stdout);
+    assert.ok(!read('README.md').includes(FROZEN_BEGIN), ours + ' + ' + other + ': blok ostane zunaj');
+    assert.match(r.stdout, /je brisala proge \(js\/tracks\/f1\.js\); blok ni vrnjen/);
+    assert.strictEqual(r.stdout.split('blok ni vrnjen').length, 2, 'eno samo opozorilo');
+    if (left.length) git('merge', '--abort');
+  }
   git('checkout', '-q', '-b', 'hff', 'h0');
   r = tool('hbrez');
   assert.strictEqual(r.status, 0, r.stdout + r.stderr);
