@@ -42,8 +42,8 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # zaščite pull requesta (tools/ci-zascite.js, tests/ci-zascite.test.js): tests/golden/** spremeni samo commit, ki ga napiše golden.yml (O-1-32),
-  # in sporočila commitov pull requesta nimajo imen modelov (CLAUDE.md). Samo commiti PR (osnova..glava); na osnutku ne teče, kot vsi drugi posli
+  # zaščite pull requesta (tools/ci-zascite.js, tests/ci-zascite.test.js): kar pride s squashem na main. Vrednosti v tests/golden/** zapiše samo
+  # golden.yml (O-1-32), naslov in opis nimata imen modelov (CLAUDE.md); stari commiti veje so samo opozorilo. Na osnutku ne teče, kot vsi drugi posli
   # (odločitev uporabnika 22. 12. 2026: posel osnutka zasede strežnik v vrsti); preveri ob »Ready for review« in ob vsakem potisku po njem.
   zascite:
     name: Zaščite
@@ -55,11 +55,13 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
-          filter: blob:none   # (commiti in drevesa; vsebine datotek ne rabi)
+          filter: blob:none   # (commiti in drevesa; vsebine datotek golden, ki jih rabi, prinese skripta)
       - run: node tools/ci-zascite.js "$OSNOVA" "$GLAVA"
         env:
-          OSNOVA: ${{ github.event.pull_request.base.sha }}
+          OSNOVA: origin/${{ github.event.pull_request.base.ref }}   # (main zdaj; base.sha je lahko starejši od main, ki je že spojen v vejo)
           GLAVA: ${{ github.event.pull_request.head.sha }}
+          PR_NASLOV: ${{ github.event.pull_request.title }}   # (besedilo iz pull requesta samo v env, nikoli v ukaz)
+          PR_OPIS: ${{ github.event.pull_request.body }}
 
   # razvrstitev spremembe (vrsta: dokumenti, proge ali vse; ob napaki vse) in prstni odtis kode: ali je ista koda že prestala svoj krog
   # (artefakt iz teka tega repozitorija, ne iz forka; ob napaki pri iskanju tečejo vsi posli njene vrste)
@@ -332,7 +334,7 @@ jobs:
     needs: koda
     if: ${{ !cancelled() && needs.koda.result == 'success' && needs.koda.outputs.preverjeno != 'true' && needs.koda.outputs.vrsta != 'proge' && needs.koda.outputs.vrsta != 'dokumenti' && github.event_name != 'schedule' && github.event_name != 'workflow_dispatch' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 45   # (en del ~23 min na srednjem stroju, na počasnem do 1,5-krat)
+    timeout-minutes: 60   # (en del ~23 min na srednjem stroju, na počasnem do 2-krat; pri 45 min je 22. 12. 2026 prekinilo del 2 pri zadnjem od 12 testov)
     strategy:
       fail-fast: false
       matrix:
@@ -350,7 +352,12 @@ jobs:
           datoteke=$(git diff --name-only HEAD^1 HEAD | paste -sd, -)
           echo "spremenjene datoteke: ${datoteke:-(nobena)}"
           echo "datoteke=$datoteke" >> "$GITHUB_OUTPUT"
-          n=0; if [ -n "$datoteke" ]; then n=$(node tests/run.js --related --files "$datoteke" --shard ${{ matrix.shard }}/${{ needs.koda.outputs.delov || 8 }} --list | grep -cE '^[^ ]+\.test\.m?js$' || true); fi
+          # (seznam v svoji vrstici, brez cevi in brez || true: napaka v tests/run.js ustavi posel, sicer bi bil zelen z 0 testi)
+          n=0
+          if [ -n "$datoteke" ]; then
+            seznam=$(node tests/run.js --related --files "$datoteke" --shard ${{ matrix.shard }}/${{ needs.koda.outputs.delov || 8 }} --list)
+            n=$(printf '%s\n' "$seznam" | grep -cE '^[^ ]+\.test\.m?js$' || true)   # (grep brez zadetka konča z 1)
+          fi
           echo "testov v tem delu: $n"
           echo "n=$n" >> "$GITHUB_OUTPUT"
       - if: ${{ steps.del.outputs.n != '0' }}
@@ -368,6 +375,7 @@ jobs:
           DATOTEKE: ${{ steps.del.outputs.datoteke }}
           TEST_TIMEOUT_MIN: 30
           TEST_SLOW: 3
+          TEST_MEJA_MIN: 38   # (18. 12. 2026: noben test čez 38 min, da ga ustavi run.js in izpiše njegove zadnje vrstice, preden posel ustavi GitHub pri 45 min)
           TEST_JOBS: 2   # (test node teče poleg brskalniškega)
           TEST_BROWSER_JOBS: 1   # (brskalniški po eden, kot v brskalniških delih)
 
