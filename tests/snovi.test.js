@@ -74,9 +74,13 @@ for (const sn of [JEKLO, GUME]) { const d = R['45:' + sn], l = en(C, 6, sn, 45, 
   const blizu = Math.abs(d.v1 - l.v1) < 0.05 && Math.abs(d.sk - l.sk) < 0.01 && Math.abs(d.zas - l.zas) < 0.1 && Math.abs(d.hit - l.hit) < 1e-6;
   check(`${sn === JEKLO ? 'jeklo' : 'gume'}: leva ograja zrcalno kot desna`, blizu, `v1 ${d.v1.toFixed(3)} / ${l.v1.toFixed(3)}, zasuk ${d.zas.toFixed(2)} / ${l.zas.toFixed(2)}`); }
 
-// ---- naslon (pod pragom udarca) ne pozna snovi
-{ const n = [JEKLO, BETON, GUME].map(sn => en(C, 6, sn, 2, 30));
-  check('naslon na ograjo pod pragom udarca: vse snovi do zadnje števke enake', !n[1].miss && n[1].hit < 1.5 && st(n[0]) === st(n[1]) && st(n[2]) === st(n[1]), `udarec ${n[1].hit.toFixed(2)} m/s`); }
+// ---- naslon (pod pragom udarca): js/trki/snovi.js ga ne pozna; snov tam loči samo trenje drsenja (Trki C4, js/trki/drsenje.js,
+// tests/drsenje.test.js), zato tu jedro brez tega modula
+{ const srcs = pageScripts(path.join(ROOT, 'index.html')), k = srcs.findIndex(s => /(^|\/)core\.js$/.test(s));
+  const D = nalozi(srcs.slice(0, k + 1).filter(s => !/(^|\/)trki\/drsenje\.js$/.test(s)).map(s => fs.readFileSync(path.join(ROOT, s), 'utf8')).join('\n;\n'));
+  const n = [JEKLO, BETON, GUME].map(sn => en(D.C, 6, sn, 2, 30)), z = [JEKLO, BETON, GUME].map(sn => en(C, 6, sn, 2, 30));
+  check('naslon na ograjo pod pragom udarca (brez modula drsenja): vse snovi do zadnje števke enake', !n[1].miss && n[1].hit < 1.5 && st(n[0]) === st(n[1]) && st(n[2]) === st(n[1]), `udarec ${n[1].hit.toFixed(2)} m/s`);
+  check('naslon z modulom drsenja: isti prvi dotik (udarec do zadnje števke enak), snovi se ločijo šele s trenjem', z.every(r => !r.miss && r.hit === n[1].hit) && st(z[0]) !== st(z[1]) && st(z[2]) !== st(z[1])); }
 
 // ---- drugi načini trkov ne poznajo snovi
 for (const cv of [1, 2, 3, 4, 5]) { const r = [15, 90].map(th => [JEKLO, BETON, GUME].map(sn => st(en(C, cv, sn, th, 100))));
