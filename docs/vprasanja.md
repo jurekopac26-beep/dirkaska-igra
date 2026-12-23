@@ -500,3 +500,11 @@ Popisa na #1627 (Ella 7974350405, Río Hondo 7974626687). Kar ima vir, je v PR; 
 4. **Río Hondo, posamezna drevesa do 60 m:** **A** ostanejo; **B** samo pri 4000–4400 m levo, okoli 6 m visoka (priporočeno); **C** povsod polovica.
 5. **Río Hondo, zeleni pas ob robnikih:** **A** ostane; **B** gladek potek (priporočeno; skupni graditelj); **C** se odstrani.
 6. **Río Hondo, tri javne ceste** 133–245 m od proge (OSM w436869053, w436869064, w170934731; lega je znana, širina in podlaga ne): **A** ne rišemo (priporočeno, komaj vidne); **B** narišemo z ocenjeno širino.
+
+### `lusail-servisne-ceste` (23. 12. 2026, jure.kopac26) — odgovorjeno 23. 12.: B
+
+Servisne ceste so se končale 4 m pred ograjo, v OSM tečejo naprej. **B** podaljšane do ograje, brez podvozov. Izvedeno na veji `dodelava/lusail-odgovori-2312` (podrobnosti v `docs/proge/lusail.md`).
+
+### `lusail-robnik` (23. 12. 2026, jure.kopac26) — odgovorjeno 23. 12.: B
+
+4 m dolg drobec robnika levo pri 2632–2636 m (popis #1627, brez vira). **B** odstranjen. Izvedeno na veji `dodelava/lusail-odgovori-2312`, samo slika; oprijem in trk sta enaka (podrobnosti v `docs/proge/lusail.md`).
