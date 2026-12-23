@@ -111,3 +111,4 @@ Odločitev uporabnika (4 B). Slika pred | po: `docs/slike/izoard/serpentina-1080
 - **Dolžina** 4919 m (prej 4946 m): vse za serpentino je na ~27 m manjšem metru, na istem kraju kot prej. Premaknjeni so črte, zidovi, imena, prelet in podatki v meniju.
 - **Rekordi** začnejo znova (`recId: 'izoard3'`). **Medalje** so izmerjene znova na enak način: avtopilot 182,3 s na suhem in 217,7 s v dežju. Število tekmecev (do 95) in čas trka v testih (`CRASH_AT`) sta enaka.
 - **Zemljevid v meniju** je pri serpentini narisan znova. Prelet, posnetek ovinka in široka slika v meniju so še s staro serpentino.
+- **Risanje**: 171 klicev in 405 tisoč oglišč na sličico (pred serpentino 181 in 436), največ 216 in 486 tisoč (prej 252 in 557).
