@@ -64,7 +64,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // the wheels, and under the bonnet and the body (js/deli/skriti.js)
       zavore: { s: 1 }, matice: { k: 8, r: 0.24 }, celjusti: { r: [0.15, 0.28], a: [70, 125] },
       filter_zraka: { x: 1.65, y: 1.933, z: 0 }, akumulator: { x: 1.72, y: 1.78, z: -0.8 }, turbo: { x: 2.262, y: 1.8, z: -0.5 }, cip: { x: 0.98, y: 2.0, z: 0.3 },
-      vzmeti: { in: 0.55, top: 1.75, seat: 0.92 }, amortizerji: { in: 0.55, top: 1.75 }, stabilizatorji: { in: 0.52, floor: 1.08 },
+      vzmeti: { in: 0.71, top: 1.75, seat: [0.88, 0.92] }, amortizerji: { in: 0.63, top: 1.75 }, stabilizatorji: { in: 0.6, floor: 1.08 },
     },
     // the look (KIT API v1; look units = metres): one loft from the rear hatch to the nose, the box under the flat roof (glass all round),
     // the bonnet, the square nose; under it GOLJAT's tube chassis (rails, axles, links, four coil-overs a side), the cage, the driver
@@ -88,14 +88,17 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           FLR = K.shade(P, 0.8), SEAT = [0.1, 0.1, 0.1], LINE = K.shade(P, 0.4), LED = [0.95, 0.96, 1.0];
         // ---- the shell: glass all round under the roof, the windscreen; the doors and the bonnet by the loft's own regions, the hatch
         //      the rear cap's upper part ----
+        // (the front arches wider and the tubs' inner walls further in than the kit's: the front tyres clear of both at full lock, 0.6 rad)
+        const AF = { x: K.fx, r: 0.995, y: 0.79 }, wz = K.body.wz; K.body.wz = wz + 0.25;
         const L = K.loft(K.body.secs, (k, e, kind, at) => {
           if (e === 0 || e === 8) return at.arch ? B : K.shade(P, 0.62);
           if (kind === 'gf') return e >= 3 && e <= 5 ? G : P;
           if (k === 1 && (e === 2 || e === 6)) return G;
           return P;
-        }, { caps: { front: { col: CH, colLow: CH, cut: 1.56, low: 'bumperF', high: 'body' }, rear: { col: P, colLow: P, cut: 1.62, low: 'body', high: 'tailgate' } }, floor: false,
+        }, { caps: { front: { col: CH, colLow: CH, cut: 1.56, low: 'bumperF', high: 'body' }, rear: { col: P, colLow: P, cut: 1.62, low: 'body', high: 'tailgate' } }, floor: false, arches: [AF, { x: K.rx }],
           regions: [{ part: 'doorL', x: [-0.3, 0.95], bands: ['side', 'window'], side: 'L' }, { part: 'doorR', x: [-0.3, 0.95], bands: ['side', 'window'], side: 'R' },
             { part: 'hood', x: [0.95, 2.7], bands: ['edge', 'crown'], top: true }] });
+        K.body.wz = wz;
         const DC = L.decal;
         // the garage's parts: in place of the stock pieces (these skip them, drawn below) or where there are none (K.deli)
         const vr = K.deli('vrata', () => {}), zl = K.deli('zadnje_luci', () => {}), zr = K.deli('zarometi', () => {}), ax = K.deli('auspuh', () => {});
@@ -110,7 +113,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         const face = (sd, poly, col, lift, o) => { const pts = poly.map(p => [p[0], p[1], sd * (wC(p[0]) + lift)]); K.face(sd > 0 ? pts : pts.reverse(), col, o); };
         for (const sd of [-1, 1]) {
           const dr = sd < 0 ? 'doorL' : 'doorR', f = sd < 0 ? '-z' : 'z';
-          face(sd, [[0.938, 1.39], [0.958, 1.39], [0.958, 2.3], [0.938, 2.3]], LINE, 0.014, { host: dr });
+          face(sd, [[0.938, 1.52], [0.958, 1.52], [0.958, 2.3], [0.938, 2.3]], LINE, 0.014, { host: dr });
           face(sd, [[-0.29, 1.39], [-0.27, 1.39], [-0.27, 2.33], [-0.29, 2.33]], LINE, 0.014, { host: dr });
           if (!vr) K.rect(-0.12, 2.24, sd * 1.157, 0.18, 0.04, B, { dir: f, host: dr });
           K.hinge(dr, [0.94, 1.42, sd * 1.15], [0.94, 2.3, sd * 1.15]);
@@ -132,7 +135,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.rect(2.463, 1.84, sd * 0.78, 0.6, 0.3, B, { host: hp });
           if (!zr) for (const z of [0.63, 0.93]) K.headLamp(2.47, 1.84, sd * z, 0.105, { host: hp }); }
         K.part('bumperF', () => {
-          K.box(2.485, 1.3, 0, 0.07, 0.26, 2.26, 0, CH);
+          { const A = 2.45, E = 2.53, T = 1.56, ring = (s) => [[A, 1.3, 0.74 * s], [E, 1.3, 0.74 * s], [E, T, 1.13 * s], [A, T, 1.13 * s]], R = ring(1), Q = ring(-1);
+            for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; K.face([Q[i], Q[j], R[j], R[i]], CH); } K.face([R[0], R[1], R[2], R[3]], CH); K.face([Q[3], Q[2], Q[1], Q[0]], CH); }   // (its ends slant in downwards: clear of the steered tyres);
           for (const sd of [-1, 1]) { K.bar([2.52, 1.56, sd * 0.62], [2.6, 2.0, sd * 0.55], 0.045, CH, { n: 5 }); K.bar([2.52, 1.4, sd * 0.3], [2.6, 2.0, sd * 0.3], 0.04, CH, { n: 5 }); }
           K.bar([2.6, 2.0, -0.55], [2.6, 2.0, 0.55], 0.045, CH, { n: 5 });
         }, { hinge: [[2.45, 1.4, -1.0], [2.45, 1.4, 1.0]] });
@@ -147,7 +151,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.rect(2.052, 2.22, 0, 0.82, 0.05, B, { dir: 'x' });
         }));
         // ---- the flares over all four wheels ----
-        K.part('body', () => { for (const X of [K.fx, K.rx]) for (const sd of [-1, 1]) K.flare(X, 0.92, 1.03, sd * 1.07, sd * 1.25, FLR, { a0: 0.75, a1: Math.PI - 0.75, n: 5 }); });
+        K.part('body', () => { for (const sd of [-1, 1]) {
+          K.flare(AF.x, AF.r, 1.11, sd * 1.07, sd * 1.25, FLR, { y: AF.y, a0: 0.82, a1: Math.PI - 0.75, n: 4 });   // (the front ones along the wider arch)
+          K.flare(K.rx, 0.92, 1.03, sd * 1.07, sd * 1.25, FLR, { a0: 0.75, a1: Math.PI - 0.75, n: 5 }); } });
         // ---- the tube chassis (GOLJAT's): rails, cross tubes, the axles with their differentials, the links, the drive line; two coil-over
         //      shocks a wheel ----
         K.part('body', () => {
@@ -165,7 +171,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           bar([-2.4, 1.08, -0.54], [-2.4, 1.08, 0.54], 0.05); bar([2.4, 1.23, -0.42], [2.4, 1.23, 0.42], 0.05, CHS, 3); bar([K.fx, 1.29, -0.51], [K.fx, 1.29, 0.51], 0.032, CHS, 3);   // (the end tubes; the front towers' cross tube, on the rails between the coils)
           for (const X of [K.fx, K.rx]) {
             const dir = X > 0 ? -1 : 1;
-            K.cyl([X, 0.84, -0.74], [X, 0.84, 0.74], 0.08, D, { n: 5, capA: null, capB: null });     // the axle (its ends in the wheels: their inner faces at 0.69)
+            K.cyl([X, 0.84, -0.74], [X, 0.84, 0.74], X > 0 ? 0.05 : 0.08, D, { n: 5, capA: null, capB: null });     // the axle (its ends in the wheels: their inner faces at 0.69)
             K.cyl([X - 0.2, 0.84, 0.12], [X + 0.2, 0.84, 0.12], 0.22, [0.3, 0.3, 0.32], { n: 4 });
             for (const sd of [-1, 1]) {
               if (X > 0) bar([X - 0.04, 0.78, sd * 0.37], [0.82, 1.05, sd * 0.1], 0.04, CHS, 3); else bar([X + 0.04, 0.78, sd * 0.41], [X + 0.95, 1.02, sd * 0.465], 0.04);   // (the front ones run in to the gearbox: clear of the tyres at full lock, 0.6 rad)
@@ -294,10 +300,10 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           { const n = hi ? 6 : 4, pr = []; for (let i = 0; i < n; i++) pr.push([0.027 * Math.cos(i * 2 * Math.PI / n), 0.027 * Math.sin(i * 2 * Math.PI / n)]);
             K.sweep(pr, [[1.97, 1.91, -0.1], [2.1, 1.98, -0.2], [2.22, 2.05, -0.32], [2.33, 2.055, -0.4]], RUB, o);
             if (hi) K.sweep(pr, [[2.33, 1.47, 0.42], [2.2, 1.47, 0.34], [2.05, 1.53, 0.14]], RUB, o); }
-          K.box(2.14, 1.66, 0.78, 0.16, 0.24, 0.18, 0, PLA, [0.3, 0.55, 0.3], true, o);
+          K.box(2.14, 1.7, 0.78, 0.16, 0.24, 0.18, 0, PLA, [0.3, 0.55, 0.3], true, o);
           // the firewall: the brake servo and its master cylinder; on the tubs the battery in its tray (left), the washer's bottle and the fuse box (right)
-          K.cyl([0.957, 1.93, -0.46], [1.06, 1.93, -0.46], 0.11, FIN, oo({ n: 8, capA: null }));
-          K.cyl([1.06, 1.93, -0.46], [1.2, 1.93, -0.46], 0.03, ALU, oo({ n: 5, capA: null }));
+          K.cyl([0.957, 1.93, -0.46], [1.06, 1.93, -0.46], 0.11, FIN, oo({ n: 6, capA: null }));
+          K.cyl([1.06, 1.93, -0.46], [1.2, 1.93, -0.46], 0.03, ALU, oo({ n: 3, capA: null }));
           K.box(1.13, 1.955, -0.46, 0.1, 0.06, 0.07, 0, PLA, [0.75, 0.6, 0.15], true, o);
           K.box(1.72, 1.74, -0.8, 0.36, 0.04, 0.26, 0, FIN, null, true, o);
           const ak = K.deli('akumulator', () => {
@@ -305,7 +311,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             for (const [x, c] of [[1.63, [0.6, 0.08, 0.07]], [1.81, ST]]) K.box(x, 1.97, -0.76, 0.035, 0.025, 0.035, 0, c, null, true, o);
             K.bar([1.63, 1.985, -0.76], [0.957, 1.99, -0.7], 0.012, [0.55, 0.08, 0.07], oo({ n: 3 })); });
           K.box(1.72, 1.74, 0.8, 0.26, 0.2, 0.18, 0, PLA, [0.15, 0.3, 0.6], true, o);
-          K.box(1.36, 1.66, 0.8, 0.2, 0.16, 0.2, 0, FIN, [0.2, 0.2, 0.22], true, o);
+          K.box(1.36, 1.7, 0.8, 0.2, 0.16, 0.2, 0, FIN, [0.2, 0.2, 0.22], true, o);
           if (hi) {   // (the earth cable, the belt, the overflow's hose, the servo's hose, the throttle's cable, the fuel line, the loom)
             if (!ak) K.bar([1.81, 1.985, -0.76], [1.93, 1.8, -0.36], 0.012, RUB, oo({ n: 3 }));
             K.bar([2.1, 1.645, 0.02], [2.1, 1.82, 0.27], 0.008, RUB, oo({ n: 3 })); K.bar([2.1, 1.49, 0.05], [2.1, 1.71, 0.32], 0.008, RUB, oo({ n: 3 }));

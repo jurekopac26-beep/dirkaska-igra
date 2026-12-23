@@ -65,9 +65,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         const top = (k, e) => e === 2 || e === 3, low = (k, e) => e === 6 || e === 7;
         const bar = (a, b, r, col, n) => K.bar(a, b, r || 0.013, col || ARM, { n: n || 3 });
         // a wing element across a span that bends: flat over |z| < zi at height y, falling (dy) out to zo; leading x0, chord c, pitch p
-        const bent = (x0, c, y, p, th, zi, zo, dy, col) => {
+        const bent = (x0, c, y, p, th, zi, zo, dy, col, xt = x0, ct = c) => {   // (xt, ct: the tip's leading edge and chord: the front flaps swept clear of the tyres at full lock)
           K.wingPlank(x0, y, x0 - c, y + p, th, -zi, zi, col);
-          for (const sd of [-1, 1]) K.plate([[x0, y, sd * zi], [x0 - c, y + p, sd * zi], [x0 - c, y + p + dy, sd * zo], [x0, y + dy, sd * zo]], th, col);
+          for (const sd of [-1, 1]) K.plate([[x0, y, sd * zi], [x0 - c, y + p, sd * zi], [xt - ct, y + p + dy, sd * zo], [xt, y + dy, sd * zo]], th, col);
         };
         // the garage's parts on these skins (js/deli.js): the crest's height and the flank's z of the ring sections TUB, [x, yb, yt, hw];
         // fit: an element fitted; wr: a part drawn with some of the kit's calls bent to this car (restored after)
@@ -95,7 +95,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           for (const sd of [-1, 1]) {
             if (!fit('ogledala')) mirror(sd);
             K.wingPlank(K.fx + 0.1, 0.72, K.fx - 0.1, 0.75, 0.012, sd * (K.hw - 0.19), sd * (K.hw + 0.02), CF);   // the wheel-wake winglets
-            bar([K.fx, 0.44, sd * (K.hw - 0.17)], [K.fx, 0.74, sd * (K.hw - 0.17)], 0.018, CF);   // (each on a strut up the tyre's inner side from the upper wishbone)
+            bar([K.fx, 0.44, sd * (K.hw - 0.183)], [K.fx, 0.74, sd * (K.hw - 0.183)], 0.018, CF);   // (each on a strut up the tyre's inner side from the upper wishbone)
           }
         });
         // ---- the engine cover with the roll hoop's triangular intake over the head: 'cover' (the same skin as ever, now a part of its own) ----
@@ -129,9 +129,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.skin([ring(1.35, 0.205, 0.545, 0.185, 0.155), ring(1.85, 0.17, 0.45, 0.15, 0.12), ring(2.25, 0.13, 0.33, 0.1, 0.08), ring(2.5, 0.1, 0.21, 0.055, 0.045)],
             (k, e) => low(k, e) ? CF : top(k, e) ? WH : P, CF, P);
           bent(2.56, 0.38, 0.06, 0.02, 0.022, 0.28, 0.88, 0.0, CF);
-          bent(2.22, 0.19, 0.1, 0.05, 0.016, 0.14, 0.88, 0.07, P);
-          bent(2.07, 0.16, 0.17, 0.07, 0.013, 0.12, 0.88, 0.11, S);
-          for (const sd of [-1, 1]) K.endplate([[2.58, 0.04], [1.97, 0.04], [1.97, 0.34], [2.25, 0.32], [2.5, 0.14]], sd * 0.89, 0.012, CF);
+          bent(2.22, 0.19, 0.1, 0.05, 0.016, 0.14, 0.88, 0.07, P, 2.3, 0.18);
+          bent(2.07, 0.16, 0.17, 0.07, 0.013, 0.12, 0.88, 0.11, S, 2.25, 0.12);
+          for (const sd of [-1, 1]) K.endplate([[2.58, 0.04], [2.02, 0.04], [2.02, 0.34], [2.25, 0.32], [2.5, 0.14]], sd * 0.89, 0.012, CF);
           K.number(1.85, 0.445, 0, 0.11, { dir: 'y', bg: WH });
         }, { hinge: [[1.35, 0.3, -0.2], [1.35, 0.3, 0.2]] });
         // ---- the side pods: rounder, an oval intake, a modest undercut ----

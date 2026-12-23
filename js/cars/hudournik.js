@@ -108,9 +108,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         const top = (k, e) => e === 2 || e === 3, low = (k, e) => e === 6 || e === 7;
         const bar = (a, b, r, col, n) => K.bar(a, b, r || 0.014, col || ARM, { n: n || 3 });
         // a wing element across a span that bends: flat over |z| < zi at height y, falling (dy) out to zo; leading x0, chord c, pitch p
-        const bent = (x0, c, y, p, th, zi, zo, dy, col) => {
+        const bent = (x0, c, y, p, th, zi, zo, dy, col, xt = x0, ct = c) => {   // (xt, ct: the tip's leading edge and chord: the front flaps swept clear of the tyres at full lock)
           K.wingPlank(x0, y, x0 - c, y + p, th, -zi, zi, col);
-          for (const sd of [-1, 1]) K.plate([[x0, y, sd * zi], [x0 - c, y + p, sd * zi], [x0 - c, y + p + dy, sd * zo], [x0, y + dy, sd * zo]], th, col);
+          for (const sd of [-1, 1]) K.plate([[x0, y, sd * zi], [x0 - c, y + p, sd * zi], [xt - ct, y + p + dy, sd * zo], [xt, y + dy, sd * zo]], th, col);
         };
         const NOSE = [ring(1.5, 0.205, 0.535, 0.185, 0.155), ring(2.0, 0.17, 0.45, 0.15, 0.12), ring(2.5, 0.12, 0.33, 0.11, 0.09), ring(2.8, 0.09, 0.2, 0.06, 0.05)];
         const podRings = (s) => { const pr = (x, yb, yt, zi, zo, k) => { const zc = (zi + zo) / 2, hw = (zo - zi) / 2; return ring(x, yb, yt, hw, hw * k, s * zc); };
@@ -140,7 +140,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           // the wheel-wake winglets over the front tyres (on the brake ducts)
           for (const sd of [-1, 1]) {
             K.wingPlank(K.fx + 0.12, 0.76, K.fx - 0.12, 0.79, 0.012, sd * (K.hw - 0.2), sd * (K.hw + 0.02), CF);
-            { const z = K.hw - 0.18, A = [K.fx + 0.016, sd * (z + 0.009)], B = [K.fx, sd * (z - 0.018)], C = [K.fx - 0.016, sd * (z + 0.009)];   // (its strut, up the tyre's inner side from the upper wishbone: the side to the tyre left out, the shell's 1575)
+            { const z = K.hw - 0.19, A = [K.fx + 0.016, sd * (z + 0.009)], B = [K.fx, sd * (z - 0.018)], C = [K.fx - 0.016, sd * (z + 0.009)];   // (its strut, up the tyre's inner side from the upper wishbone: the side to the tyre left out, the shell's 1575)
               for (const [a, b] of [[A, B], [B, C]]) { const q = [[a[0], 0.46, a[1]], [a[0], 0.78, a[1]], [b[0], 0.78, b[1]], [b[0], 0.46, b[1]]]; K.face(sd > 0 ? q.reverse() : q, CF); } }
           }
         });
@@ -174,10 +174,10 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.skin(NOSE,
             (k, e) => low(k, e) ? CF : top(k, e) ? S : P, CF, P);
           bent(2.86, 0.4, 0.06, 0.02, 0.022, 0.3, 0.98, 0.0, CF);      // the main plane, across the whole span
-          bent(2.5, 0.2, 0.1, 0.05, 0.016, 0.16, 0.98, 0.06, CF);
-          bent(2.34, 0.17, 0.16, 0.06, 0.014, 0.14, 0.98, 0.1, P);
-          bent(2.2, 0.15, 0.22, 0.07, 0.012, 0.12, 0.98, 0.13, S);     // the top flap, in the second colour
-          for (const sd of [-1, 1]) K.endplate([[2.88, 0.04], [2.1, 0.04], [2.04, 0.18], [2.07, 0.37], [2.32, 0.35], [2.75, 0.16]], sd * 0.99, 0.012, CF);
+          bent(2.5, 0.2, 0.1, 0.05, 0.016, 0.16, 0.98, 0.06, CF, 2.54, 0.19);
+          bent(2.34, 0.17, 0.16, 0.06, 0.014, 0.14, 0.98, 0.1, P, 2.55, 0.14);
+          bent(2.2, 0.15, 0.22, 0.07, 0.012, 0.12, 0.98, 0.09, S, 2.6, 0.11);     // the top flap, in the second colour
+          for (const sd of [-1, 1]) K.endplate([[2.88, 0.04], [2.14, 0.04], [2.26, 0.18], [2.3, 0.41], [2.47, 0.4], [2.76, 0.17]], sd * 0.99, 0.012, CF);
           K.number(2.05, 0.445, 0, 0.11, { dir: 'y', bg: WH });
         }, { hinge: [[1.5, 0.3, -0.2], [1.5, 0.3, 0.2]] });
         // ---- the side pods: a narrow, high intake, the deep undercut under it, the top falling steeply to the floor (the downwash ramp) ----
