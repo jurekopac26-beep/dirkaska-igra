@@ -92,7 +92,19 @@ const gradeMax = (a, b) => { let g = 0; for (let d = a; d <= b; d += T.ds) g = M
     `${sk.bld.length / 6} buildings, ${sk.tr.length / 3} lone trees, roofed ${roofed}`);
   let nr = 0, np = 0, inb = 0, short = 0; for (let k = 0; k < sk.svc.length;) { const m = sk.svc[k]; nr++; if (m < 2) short++;
     for (let q = 0; q < m; q++) { const qq = near(sk.svc[k + 1 + q * 2], sk.svc[k + 2 + q * 2]); np++; if (Math.abs(qq.lat) < (qq.lat > 0 ? T.br[qq.i] : T.bl[qq.i])) inb++; } k += 1 + m * 2; }
-  check('scenery: 10 or more service roads (OSM), each of 2 points or more, their points outside the barriers (at most 8 % where they meet the run-offs: the marshals\' lanes into the wide gravel traps and onto the track, which the world leaves out up to 4 m past the barriers)', nr >= 10 && !short && inb / np <= 0.08, `${nr} roads, ${np} points, ${inb} inside the barriers`);
+  check('scenery: 10 or more service roads (OSM), each of 2 points or more, their points outside the barriers (at most 8 % where they meet the run-offs: the marshals\' lanes into the wide gravel traps and onto the track, which the world leaves out up to 1 m past the barriers)', nr >= 10 && !short && inb / np <= 0.08, `${nr} roads, ${np} points, ${inb} inside the barriers`);
+  // the further surroundings (def.okolica, tools/sepang/okolica.py: OpenStreetMap): the link roads of the circuit's other layouts, the helipads,
+  // the fences, the footpaths, more service roads, buildings and lone trees; and the commentator's lines whole (one comm block)
+  const ok = def.okolica || {}, rows = (a) => { let c = 0, k = 0, good = Array.isArray(a) && a.length > 0; while (good && k < a.length) { if (!(a[k] >= 2) || k + 1 + a[k] * 2 > a.length) good = false; k += 1 + a[k] * 2; c++; } return good ? c : 0; };
+  const nl = rows(ok.link), nf = rows(ok.fence), nq = rows(ok.path), ns = rows(ok.svc), hel = (ok.heli || []).length / 3;
+  let worst = 1e9; for (let k = 0; k < (ok.heli || []).length; k += 3) { const q = near(ok.heli[k], ok.heli[k + 1]); worst = Math.min(worst, Math.abs(q.lat) - (q.lat > 0 ? T.br[q.i] : T.bl[q.i]) - ok.heli[k + 2]); }
+  check('surroundings (OSM): 4 or more link roads, 10 or more fences, footpaths and service roads each, whole rows; 4 or more helipads, each outside the barriers', nl >= 4 && nf >= 10 && nq >= 10 && ns >= 10 && hel >= 4 && hel % 1 === 0 && worst > 0 && ok.bld.length % 6 === 0 && ok.tr.length % 3 === 0,
+    `${nl} links, ${nf} fences, ${nq} paths, ${ns} service roads, ${hel} helipads (nearest ${worst.toFixed(0)} m past a barrier), ${ok.bld.length / 6} buildings, ${ok.tr.length / 3} trees`);
+  // the second pit lane (OSM) along the back straight, behind its own wall from 4450 to 4846 m (def.walls): the lane's middle past the wall all along it
+  let sp = 0, inn = 1e9; const O2 = def.okolica.link; for (let k = 0; k < O2.length; k += 1 + O2[k] * 2) for (let j = 0; j + 1 < O2[k]; j++) { const [ax, az, bx, bz] = O2.slice(k + 1 + j * 2, k + 5 + j * 2);
+    for (let t = 0; t < 1; t += 0.02) { const q = near(ax + (bx - ax) * t, az + (bz - az) * t), d = q.d; if (d < 4472 || d > 4838 || q.lat < 0 || q.lat > 22) continue; sp++; inn = Math.min(inn, q.lat - T.br[q.i]); } }
+  check('the second pit lane on the right of the back straight behind its wall (3.1 m past the asphalt): its middle 2 m or more past the wall', sp > 50 && inn >= 2 && [4470, 4600, 4720, 4830].every(d => Math.abs(T.br[T.idx(T.startS + d)] - T.w - 3.1) < 0.05), `${sp} points, the nearest ${inn.toFixed(1)} m past it`);
+  check('commentator: one comm block with the intro, the one-lap intro, the start and the rain', ['intro', 'introOne', 'go', 'rain'].every(k => def.comm && def.comm[k] && def.comm[k].length));
   const words = JSON.stringify([def.name, def.desc, def.en, def.names, def.stands.map(s => s[7])]);
   check('names: only places and plain descriptions (no name of the circuit, its races, sponsors or the firms its corners and stands are named after)',
     !/park|formula|grand prix|\bgp\b|international|\bsic\b|genting|klia|berjaya|tioman|sunway|pangkor|langkawi|kenyir|penang|petronas|\bk1\b|hillstand/i.test(words));

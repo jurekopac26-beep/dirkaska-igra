@@ -2,19 +2,20 @@
    WORLD — Pembrey, Wales: what lies by the road past the barriers (grafika ob progi), from OpenStreetMap, on js/world-pembrey.js
    (the builder's hook LK.extra wrapped: what is here is laid out first, so the gorse, the trees and the crowds keep clear of it, then
    js/world-pembrey.js's own parts (the buildings, the gorse, the horizon), then this is drawn).
-   Drawn: the circuit's other tarmac (OSM highway=raceway off the lap, within ~85 m of the road: the links of the shorter loops and the
-     other tracks beside it), each as wide as OSM's outline of it (area:highway=raceway: the median width along it); the service roads
-     (highway=service: no width, no surface in OSM: 4 m of asphalt, assumed); the paddock (amenity=parking, raceway=paddock) and the car
-     park beside it (amenity=parking), their whole outlines: no surface in OSM, after PAD_B (the user's choice in the PR: (a) asphalt,
-     (b) light concrete).
-   Kept open (docs/realizem.md: only from sources): the paddock's and the car park's surface (the choice above), the service roads'
-     width. The builder's camps (its tents, caravans and cars) stand where they stood, now on the paddock and the car park (the pads are
-     laid whole under them); the ways keep off the builder's own ground (the garages, the stands, the screens, the camps).
-   Not drawn again: the buildings, the gorse and the horizon (js/world-pembrey.js), the gravel traps, the barriers and the run-off (the
-     builder's; they belong to the driving); a way inside the barriers (where it joins the lap); the service roads that lie mostly on the
-     paddock or the car park, and a way's stretch more than 3 m inside them (the pad is drawn there).
-   Data: OpenStreetMap (© OpenStreetMap contributors, ODbL), the main API, 2026-11-22; metres, origin = the finish line, x east, z south
-   (tools/pembrey/pembrey.json's lat0/lon0); the lines simplified to 0.25 m.
+   Drawn: the circuit's other tarmac (LINKS: OSM's outlines area:highway=raceway off the lap: the links of the shorter loops and the other
+     tracks beside it), from the lap's edge on, over the verge and under the barrier, sand along its outer edges; the service roads and the
+     car parks' aisles (WAYS: highway=service: no width, no surface, no markings in OSM: 4 m and 3.5 m of asphalt, assumed, no lines), as
+     far as 130 m from the lap; the paddock (raceway=paddock) less its two lawns and the car park beside it (PADS: amenity=parking), their
+     whole outlines, asphalt (PAD_B false): no surface in OSM; organisers' public instructions to competitors (2020, 2024) name the
+     paddock's tarmac, a notice of 2024 its grass part. The car park: no source, asphalt assumed, as the paddock beside it.
+   The service road across the lap (888 m) from the lap to the first few metres past the barrier: def.stranske (World.cesta.stranske).
+   Kept open (docs/realizem.md: only from sources): the car park's surface (assumed, above), the service roads' width. The builder's camps
+     (its tents, caravans and cars) stand on the paddock's tarmac and the car park, off the paddock's two lawns and the service roads outside them; the ways keep off the builder's own ground (the garages, the stands, the screens, the camps).
+   Only for the look: the barriers, the run-off and the grip stay as they are (the asphalt over the verge drives as the grass it lies on).
+   Not drawn again: the buildings, the gorse and the horizon (js/world-pembrey.js), the gravel traps, the barriers. The service road by the
+     pits ends at the tyre wall at ~88 m, as in OSM.
+   Data: OpenStreetMap (© OpenStreetMap contributors, ODbL), the main API, 2026-12-21, through tools/pembrey/obcestje.py; metres, origin =
+   the finish line, x east, z south (tools/pembrey/pembrey.json's lat0/lon0).
    ===================================================================================================================================== */
 (function () {
   'use strict';
@@ -22,39 +23,52 @@
   const A = World.api, LK = A.rbLook && A.rbLook.pembrey;
   if (!LK || typeof LK.extra !== 'function') return;
 
-  const PAD_B = false;   // the paddock and the car park (no surface in OSM): false (a) asphalt, true (b) light concrete (the user's choice, PR)
-  // the ways: [kind (0 the circuit's other tarmac, 1 a service road), half the width (m), x0, z0, x1, z1, ...];
-  // the pads: [0 the paddock, 1 the car park, outline x0, z0, x1, z1, ...]
-  const WAYS = [
-    [0,4.9,198.4,129.4,223.3,141.4,243.3,150.4,318.2,183,332.3,186.5,336.6,184.7,341.8,179.8,344.4,173.4,345.6,166.7,346.1,157.9,346.1,148.2,345.6,139.6],
-    [0,4.4,230.6,364.4,211,355.2,170.7,333.8,165.8,332.1,160.9,332.3,153.9,334.2,135,342.7,118.3,349.4,109.2,352.5],
-    [0,4.7,318.2,183,346.9,195.8],
-    [0,4.8,345.6,139.6,347.8,143.9,350,146.6,354.9,149.1,363.9,149.9,374.1,153.2,381.7,156.7,389.7,161.3,400.4,172.7,408.3,183.8,412.2,197.2],
-    [0,4.8,297.9,273.5,295.4,275.6,292,279.8,289.4,285.3,284.5,307.1,280.8,314.6,276.1,320.9,269.4,325.7,260.5,330.4,251.6,332.1,239.7,333.2,222.3,327.6,187.1,312.6,162.1,304.9,148.2,302.4,132.4,302.9,118.2,305,96.8,309.4,69.5,318.8,60.1,321.2],
-    [0,4.8,498.2,178.9,496.7,201.3,494.1,220.2,493.4,230.5,493.4,239.7,495.6,252.8,498.8,262.2,528.7,275.8,534,279.1,538,282.4,547.7,298.2],
-    [0,4.7,430.9,233.3,498.8,262.2],
-    [0,4.2,148.8,-124.8,113,-127.8,106.7,-129.4,102.8,-131.4,98.9,-135.9,97.1,-140.8,96,-147.7,95.5,-171],
-    [0,4.9,247.4,363,238.4,355.1,235.6,348.4,235.6,342.2,239.7,333.2],
-    [0,4.9,69.7,-108.1,74.9,-112.2,79.4,-111.6,87.9,-81.5,95.4,-66.3],
-    [0,2.8,426.5,225.1,435.3,242],
-    [0,2.8,428.5,263.1,426.3,266.4,422.7,269.4,415.6,271.2,407.8,271.7,362.5,267.2],
-    [0,4.7,346.1,128.7,348.1,120.3,350.7,114.2,354.2,109.1],
-    [0,5.8,346.1,128.7,345.6,139.6],
-    [0,5,333.8,112.6,340.5,115,343.5,117.6,344.6,120.9,346.1,128.7],
-    [1,2,152.8,147.5,171.3,116.1,201.5,68.3,217.6,44.1],
-    [1,2,130.3,159.4,106,145.1,79.1,121.5,64.2,101,45.9,56.2,33,12.8,29,1.8,65,-65.8],
-    [1,2,8.2,149.5,-24,131.9,3.3,80.7,16.9,74.8,33.3,61.4,45.9,56.2],
-    [1,2,147.7,167.6,158.4,180.4,262,211.7],
-    [1,2,3.4,263.6,35.6,276.9,44.6,276.5],
-    [1,2,140.1,-371.6,158.4,-375.9,168.2,-380,197.1,-394.4]
+  const PAD_B = false;   // the paddock and the car park (no surface in OSM): false asphalt, as in the public instructions (above), true light concrete (no source)
+  // LINKS: the outlines of the circuit's other tarmac (x0, z0, x1, z1, ...); PADS: [0 the paddock less its lawns, 1 the car park, outline];
+  // LAWNS: the paddock's two lawns (x0, z0, x1, z1, ...);
+  // WAYS: [kind (1 a service road, 2 a car park's aisle), half the width (m), x0, z0, x1, z1, ...]
+  // GENERATED by tools/pembrey/obcestje.py: begin
+  const LINKS = [
+    [61.9,-101.6,62.7,-101.2,64,-103.6,64.8,-104.2,71.6,-104.3,72.4,-104.1,76,-101.5,76.4,-100.9,79.3,-93.6,84.7,-67.4,89.9,-48.7,90.3,-45,91.2,-45.2,90.6,-51.4,90.5,-55.8,90.7,-62,91.2,-66.4,92.6,-72.7,93.7,-76.7,95.2,-80.8,97.4,-86.2,96.6,-86.8,95.6,-84.5,94.8,-83.9,92.9,-83.8,92.3,-84.1,91.9,-84.6,87.9,-100.6,85.8,-113.1,86.2,-123.3,87,-130.9,88.4,-140.1,90.9,-152,91.7,-153.5,91.7,-155.5,87.6,-148.1,74.7,-125.6,69,-115.1],
+    [90.4,-149.5,91.3,-149.2,91.8,-148.4,91.9,-144.8,93.4,-136.3,95.5,-130.2,99.1,-125.6,103.4,-123.4,108.5,-122.3,129.2,-122.1,130.1,-121.6,130.4,-120.6,130.1,-119.7,129.1,-118.9,130.7,-118.9,153.7,-133.1,153.4,-134,151.3,-132.7,150.7,-132.6,120.5,-131.5,114.3,-132.7,108.5,-135.3,104.6,-139.7,101.8,-145.9,100.7,-152.1,100.6,-168.2,100.9,-168.8,103,-172,102.3,-172.6,98.6,-166.9,91.7,-155.5],
+    [61.5,315.6,62.2,316.3,69.5,321.6,86.6,332,87.5,331.5,86.3,330.7,85.9,330.3,85.7,329.6,85.8,328.9,86.3,328.4,90,325.5,95.2,313.8,95.6,313.4,96.1,313,114.8,308.9,132.7,306.3,150.1,306.1,160.3,307.9,174.1,311.9,186.5,316,196.4,320.5,231.3,337,231.8,337.7,231.9,338.4,230,342.6,229.5,347.1,230,351.8,231.7,354.9,233,356.5,233.2,357.1,233.2,357.9,232.7,358.5,232.1,358.8,230.9,358.9,231.6,359.8,252.9,357.9,253.1,357,250.7,357.1,249.8,356.8,243.4,350.8,241.9,346.3,241.9,343.2,242.7,341.2,243.1,340.7,244.6,340,247.8,339.4,257.2,338.4,266.3,335.9,275.2,331.4,282.7,324,287.2,315.6,289.8,307.7,295,284,296.9,280.4,302.6,276.2,311,273.7,334.7,269.5,347,269.3,372.8,264.2,382.1,256.8,392.3,247.2,401.2,237.2,406.7,228.1,396.4,223.6,382.4,242.2,373.8,251,364.6,255.5,352.4,258.9,327.7,260.9,307.6,263.8,299.3,265.4,293.4,269.1,286.1,276.5,283.3,282.3,280.1,302,276,309.5,270.9,316.2,263.4,322.2,256.1,325,243.6,326.8,234.4,326.2,223,324,205.4,317.2,173.1,304.4,158.9,300.5,142.1,298.3,125.1,299.7,105.6,304.5,92,308.3,85.1,310.1,64.1,313.7,64.4,314.2,64.6,314.9,64.4,315.5,63.9,316,63.4,316.3,62.8,316.3],
+    [328.7,193.6,364.8,209.9,406.7,228.1,421.8,234.1,426.3,236.8,443.4,244.5,494.7,267.4,524.4,280.4,525,280.9,527,284.2,532.6,288.8,537.8,293.7,541.3,300.2,541.4,300.9,540.9,303.4,541.8,303.5,542.5,299.3,543.1,293.7,543.2,288.1,542.9,284.6,541.9,279.3,540.8,275.9,539.3,272.5,536.8,267.5,535.9,267.8,537,269.9,537.2,270.4,537.1,271.2,536.2,272.4,535.7,272.7,534.9,272.9,531.9,272.2,513.4,263.5,505.4,259.1,489.4,254,430,227.3,427.8,225.8,397.1,213.5,342,188.4,338.8,191.6,334.1,193.7],
+    [350.6,169.1,353.1,164.3,356.7,159.4,360.1,157,364.6,156.3,370.4,158.1,379.5,163.4,389.4,170.2,397.8,178.7,402.4,186.7,406.5,201.5,406.4,206.8,404.5,211.7,402.2,213.2,397.1,213.5,427.8,225.8,425.1,220.8,422.2,213.7,418.8,202,418,190.7,413.5,179,408.4,171.6,397.1,160.7,390.4,155.2,376.8,148.8,361.3,144,354.4,140,352.2,137.6,351.2,132.8,349.8,145.6,350.8,162.1],
+    [347,269.3,388.8,272.4,417.7,275.4,418.3,275.6,423.2,278.3,429.3,277.4,429,271.1,438.3,248.1,438.9,247.4,443.4,244.5,426.3,236.8,428.8,240.2,430.2,243.5,430.4,244.1,430.2,248.4,426.3,259.3,424.3,262.4,423.7,262.9,421.1,264.3,413.1,266.9,406.7,267.6,374.2,265.4,373.2,265,372.8,264.2],
+    [489.5,254,505.4,259.1,502.4,256.8,499.7,251.3,498.1,245.8,497.2,238.4,499.1,211.3,499.9,206.2,500.5,205.3,501.4,205.1,504.6,205.3,505.3,205.9,505.9,207.3,506.5,206.4,502.2,197.2,497.9,188.3,492.7,178.5,491.8,178.6,492.7,180.3,492.8,181,492.5,181.7,491.6,194,487.8,224.9,487.6,241.7],
+    [105.4,344.4,114.1,349.9,124.7,355.6,125.7,355.1,124.5,354.4,124.1,353.7,124.2,352.7,124.9,352,132.3,348.6,154.1,339.5,161.4,337.3,163.9,337.1,166.8,337.7,173,340.8,206.4,358.4,206.9,358.8,207.2,359.3,207.1,360.3,206.4,361.1,205.1,361.3,206.5,362.1,233.6,359.6,233.7,359,233.7,358.7,231.2,358.9,230.5,358.7,171.9,328.7,165.6,327,161.3,327,156.3,328.2,129.5,340.3,115.9,345.2,108.7,345.3,108.1,345.1,105.8,343.6],
+    [186.4,130.6,188.4,131.4,188.8,131.9,189,132.5,219.2,145.2,328.7,193.6,334.1,193.7,338.8,191.6,343.7,186.8,348,178.5,350.6,169.1,350.8,162.1,349.8,145.6,351.2,132.8,351.6,130.3,352.9,124.9,354.4,121.4,356.4,118.1,358.9,116.1,365.3,112.9,367.9,112,376.1,110.3,376.1,109.9,376.1,109.4,352.6,114.1,329,118.3,329.2,119.1,332.8,118.5,333.6,118.6,335.6,119.6,337.6,122.1,338.2,125.4,340.6,148.3,340.6,157.5,338.6,170.2,336.4,176.1,335.6,177.7,332.9,179.8,331.2,180.8,329.2,181.2,326.4,180.8,320.9,178,231.5,138.8,231.1,138.5,230.7,138,230.6,137.5,230.8,136.9,231.4,136.1,232.8,135.9,231.1,135.2,225.7,135.6,217.6,135.7,213.3,135.6,207.2,135.1,202.9,134.5,198.5,133.6,192.5,131.8,187.2,129.9]
   ];
   const PADS = [
-    [0,52.1,71.7,34.4,81.7,-41.2,210.7,35.8,272.3,30.4,277.4,31.2,282.3,73.9,307.1,80.1,308.7,87.1,306.8,87.4,295.5,90.3,289.1,214.6,274.3,241.2,221,225.6,211.7,203.6,204.5,185.4,199.9,167.6,196.6,162.3,193.8,154.1,184.6,171.2,157.7,136.4,139.7,135,129.6,143.5,116.4,108.6,106.7],
-    [1,173.1,67.7,210.9,90.6,250.1,31.2,210.3,8.9]
+    [0,50,72.9,53,80.5,43.5,90.7,46.6,94.9,56,89.2,61.3,101.1,53.2,106,57.3,113,61.7,110.8,65.6,115.3,70.9,114,69.4,120.4,59.2,126.8,33.7,127.6,26.7,116.8,16.9,133.4,45.6,146.7,51.8,137.8,58.1,134.2,65.8,133.8,60.5,144.2,85.5,156.9,90.2,149.5,97.2,145.9,102.3,146.1,106.4,149.9,96.6,164,103.8,180.7,50,266.2,35.7,272.3,30.4,277.4,31.1,282.3,73.7,307.1,80,308.7,86.9,306.8,87.2,295.5,90.1,289.1,153.8,184.6,170.9,157.7,136.1,139.7,134.7,129.6,143.2,116.4,108.4,106.7,52,71.7],
+    [1,172.7,67.7,210.5,90.6,249.6,31.2,209.9,8.9]
   ];
-  // the colour over the asphalt's picture: the circuit's other tarmac, the service roads (a shade darker); the pads: asphalt faded
-  // lighter than the circuit's, or concrete (the asphalt's picture lit up to a pale grey: the game has no picture of concrete)
-  const WC = [[0.92, 0.92, 0.94], [0.88, 0.88, 0.9]], PD_ASP = [1.02, 1.02, 1.04], PD_CON = [1.75, 1.72, 1.64];
+  const LAWNS = [
+    [16.9,133.4,26.7,116.8,33.7,127.6,59.2,126.8,69.4,120.4,70.9,114,65.6,115.3,61.7,110.8,57.3,113,53.2,106,61.3,101.1,56,89.2,46.6,94.9,43.5,90.7,53,80.5,50,72.9,34.4,81.7,-41.2,210.7,35.8,272.3,50,266.2,103.8,180.7,96.6,164,106.4,149.9,102.3,146.1,97.2,145.9,90.2,149.5,85.5,156.9,60.5,144.2,65.8,133.8,58.1,134.2,51.8,137.8,45.6,146.7],
+    [153.9,184.4,90.1,289.1,214.6,274.3,241.2,221,225.6,211.7,203.6,204.5,185.4,199.9,167.6,196.6,162.3,193.8]
+  ];
+  const WAYS = [
+    [1,2,61.6,-347.7,107.3,-363.7,122.1,-367.8,145.7,-372.8,158,-375.9,167.9,-380,199.6,-395.8,216,-403.4,223.8,-405.5,235.9,-404.6,252,-401.7,260.5,-402.4,268.9,-411.6,274.3,-419],
+    [1,2,130,159.4,105.8,145.1,78.9,121.5,64,101,45.8,56.2,32.9,12.8,29,1.8,64.9,-65.8],
+    [1,2,56.9,83.9,44.3,92.8,21.1,133],
+    [1,2,8.1,149.5,-23.9,131.9,3.3,80.7,16.9,74.8,33.2,61.4,45.8,56.2],
+    [1,2,48.4,62.6,53.3,59.8,67.6,87.4,126.6,127.5,126.6,131.6,114.3,150.1],
+    [1,2,147.4,167.6,158.1,180.4,261.5,211.7,296.5,228.4,289.6,246.6,288.1,261.9,288.5,265,289.9,267.8,294.8,275.6],
+    [1,2,86,268,88.3,274.9,84.5,299.8,44.5,276.5],
+    [1,2,3.4,263.6,35.5,276.9,44.5,276.5],
+    [2,1.75,152.5,147.5,148.2,157.2],
+    [2,1.75,148.2,157.2,147.4,167.6,88.5,267.3,82.3,269,75.9,266.8,68.3,260.9,70.3,253.3,130,159.4,137,155.5,143.8,155.5,148.2,157.2],
+    [2,1.75,142.9,175.3,168.4,206.7,200.9,218.2,181.6,259.2],
+    [2,1.75,168.4,206.7,137.2,262.1],
+    [2,1.75,177.7,210,153.3,258.7],
+    [2,1.75,99.2,139.2,87.9,146.6,40.5,228.1,33.4,232.8,25.8,232.2,22.2,228.1,19.6,223.7,20.3,217.7,77.1,119.1],
+    [2,1.75,72.9,126.4,57.2,130.8],
+    [2,1.75,57.2,130.8,49.6,135.3,8.4,201.2,1.3,205.4,-9.3,204.1,-14.8,201.2,-15.9,195.2,-11.4,186.5,8.1,149.5,21.1,133,34.5,129.6,57.2,130.8]
+  ];
+  // GENERATED: end
+  // the colour over the asphalt's picture: the circuit's other tarmac, the service roads and the aisles (a shade darker), the pads (asphalt
+  // faded lighter than the circuit's, or concrete: the asphalt's picture lit up to a pale grey), the sand and dust blown over the edges
+  const LINK = [0.92, 0.92, 0.94], ROAD = [0.88, 0.88, 0.9], PD_ASP = [1.02, 1.02, 1.04], PD_CON = [1.75, 1.72, 1.64], SAND = [1.3, 1.22, 0.98];
   // smooth patches (value noise on a 9 m lattice, from the place alone: the same every time, no draw from the world's random numbers)
   const hash = (i, j) => { let h = Math.imul(i, 374761393) + Math.imul(j, 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
   const patch = (x, z) => {
@@ -63,31 +77,48 @@
     return a + (b - a) * su + (c - a) * sv + (a - b - c + d) * su * sv;
   };
   const padAt = (x, z) => { const f = 0.94 + 0.1 * patch(x + 500, z); return (PAD_B ? PD_CON : PD_ASP).map(c => c * f); };
-  const POLY = PADS.map(Q => { const P = []; for (let k = 1; k + 1 < Q.length; k += 2) P.push([Q[k], Q[k + 1]]); return P; });
-  const deep = (x, z, m) => POLY.some(P => A.inPoly(P, x, z) && A.polyDist(P, x, z) > m);   // (more than m inside a pad)
+  const pairs = (Q, k0) => { const P = []; for (let k = k0; k + 1 < Q.length; k += 2) P.push([Q[k], Q[k + 1]]); return P; };
+  const POLY = PADS.map(Q => pairs(Q, 1)), LPOLY = LINKS.map(Q => pairs(Q, 0));
+  const inPad = (x, z) => POLY.some(P => A.inPoly(P, x, z));
+  const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+  const segD = (S, x, z) => { let d = 1e9; for (const [ax, az, vx, vz, l2] of S) { const t = Math.max(0, Math.min(1, ((x - ax) * vx + (z - az) * vz) / l2)); d = Math.min(d, Math.hypot(x - ax - vx * t, z - az - vz * t)); } return d; };
+  // the builder's camps (up to 8 m each way from their middle) keep off the paddock's two lawns, and off the service roads outside the pads, so
+  // none ends at a tent (LK.lotOk). LK.lawn, LK.link: within m of a lawn, of the circuit's other tarmac (for js/world-pembrey-dan.js)
+  const WSEG = WAYS.map(W => { const S = []; for (let k = 2; k + 3 < W.length; k += 2) { const vx = W[k + 2] - W[k], vz = W[k + 3] - W[k + 1]; S.push([W[k], W[k + 1], vx, vz, vx * vx + vz * vz || 1]); } return S; });
+  const GPOLY = LAWNS.map(Q => pairs(Q, 0)), within = (PS) => (x, z, m) => PS.some(P => A.inPoly(P, x, z) || A.polyDist(P, x, z) < m);
+  LK.lawn = within(GPOLY); LK.link = within(LPOLY);
+  const lotOk0 = LK.lotOk;
+  LK.lotOk = (x, z) => (!lotOk0 || lotOk0(x, z)) && !LK.lawn(x, z, 8) && (inPad(x, z) || !WSEG.some((S, k) => WAYS[k][0] === 1 && segD(S, x, z) < 14));
 
   const base = LK.extra;
   LK.extra = function (o) { const mine = lay(o); const st = base(o) || {}; st.roadside = mine; return st; };
 
   function lay(o) {
-    const { root, exclPush, excluded, CR, tex } = o, { RB, nrGround, nrNear } = A;
-    const st = { ways: 0, wayM: 0, padCells: 0, meshes: 0 };
+    const { root, exclPush, excluded, CR, tex } = o, { RB, nrGround, nrNear, rbVerge } = A, T = A.T;
+    const st = { ways: 0, wayM: 0, padCells: 0, linkCells: 0, joins: 0, cut: 0, meshes: 0 };
     const past = (x, z, m) => { const n = nrNear(x, z); return n.i < 0 || n.dd >= m; };
     const near = (x, z, m) => { const n = nrNear(x, z); return n.i >= 0 && n.dd < m; };
-    // the builder's own ground (its garages, stands, screens and camps, kept clear of the trees before this): the ways keep off it, the pads
-    // go under it (the camps stand on them); what is laid here is kept clear of the gorse, the trees and the crowds once all of it is laid
-    // (so `excluded` while laying is the builder's alone)
+    // the builder's own ground (its garages, stands, screens and camps, kept clear of the trees before this): the ways keep off it, the links
+    // and the pads go under it (the camps stand on them); what is laid here is kept clear of the gorse, the trees and the crowds once all of
+    // it is laid (so `excluded` while laying is the builder's alone)
     const later = [], keep = (x, z, r) => later.push(x, z, r), free = (x, z) => !(excluded && excluded(x, z));
     // what is laid on the ground goes into a mesh per 120 m square, so three.js leaves out of the frame what is out of view
     const TILE = 120, tiles = new Map();
     const rbAt = (x, z) => { const key = Math.floor(x / TILE) + ',' + Math.floor(z / TILE); let rb = tiles.get(key); if (!rb) tiles.set(key, rb = new RB(true)); return rb; };
+    // the verge's height above the road at the distance d from the centre line (the builder's rows: the lap's edge ... the barrier + 3.2 m)
+    const vergeH = (pr, d) => { for (let k = 1; k < pr.length; k++) if (d <= pr[k][0]) { const a = pr[k - 1], b = pr[k], t = Math.max(0, (d - a[0]) / (b[0] - a[0] || 1)); return a[1] + (b[1] - a[1]) * t; } return -9; };
+    // the ground's height, by the barrier never below the verge's sheet
+    const floor = (x, z) => {
+      const g = nrGround(x, z), n = nrNear(x, z); if (n.i < 0 || n.dd > 3.3) return g;
+      const i = n.i, d = Math.abs(n.lat), h = vergeH(rbVerge(i, n.lat > 0 ? 1 : -1), d); return h > -9 ? Math.max(g, T.hy[i] + h) : g;
+    };
 
-    // the ways: rows of two across (the left and the right edge), every 2.5 m along, on the ground; cut where they run inside the barriers,
-    // over the builder's own ground or deep in a pad; a stretch goes into the tile of the row it ends at (the row before it copied there
-    // when the tile changes)
+    // the ways: rows of five across (the edges, the wheel tracks, the middle), every 2.5 m along, on the ground; the edges a little uneven,
+    // sand on them (in a car park they fade into it); up to the barrier, not over the builder's own ground; a stretch goes into the tile of
+    // the row it ends at (the row before it copied there when the tile changes)
     const naE = (World.cesta && World.cesta.obStranski && World.cesta.obStranski(A.T)) || (() => false);   // (the side roads of package Realizem E, def.stranske, replace these ways where they lie: e-obcestje, 7. 12. 2026)
     for (const W of WAYS) {
-      const col = WC[W[0]], hw = W[1], lift = W[0] ? 0.1 : 0.12, U = 3, pts = [];
+      const hw = W[1], U = 3, pts = [];
       for (let q = 2; q + 3 < W.length; q += 2) {
         const ax = W[q], az = W[q + 1], bx = W[q + 2], bz = W[q + 3], L = Math.hypot(bx - ax, bz - az), m = Math.max(1, Math.ceil(L / 2.5));
         for (let t = q > 2 ? 1 : 0; t <= m; t++) pts.push(ax + (bx - ax) * t / m, az + (bz - az) * t / m);
@@ -96,20 +127,25 @@
       for (let k = 0; k < pts.length; k += 2) {
         const x = pts[k], z = pts[k + 1];
         if (k) along += Math.hypot(x - pts[k - 2], z - pts[k - 1]);
-        if (!past(x, z, hw + 1.2) || !free(x, z) || deep(x, z, 3) || naE(x, z)) { prev = null; continue; }
+        if (!past(x, z, 0.9) || !free(x, z)) { if (prev) st.cut++; prev = null; continue; }
+        if (naE(x, z)) { prev = null; continue; }
         const k0 = Math.max(0, k - 2), k1 = Math.min(pts.length - 2, k + 2), dx = pts[k1] - pts[k0], dz = pts[k1 + 1] - pts[k0 + 1], dl = Math.hypot(dx, dz) || 1;
-        const nx = -dz / dl, nz = dx / dl, row = [-hw, hw].map(f => [x + nx * f, nrGround(x + nx * f, z + nz * f) + lift, z + nz * f]);
-        const cols = [col, col], uvs = [[-hw / U, along / U], [hw / U, along / U]], rb = rbAt(x, z);
+        const nx = -dz / dl, nz = dx / dl, pad = inPad(x, z), f = 0.95 + 0.1 * patch(x, z + 300);
+        const off = [-hw - 0.35 * hash(k, 17 + W.length), -hw * 0.5, 0, hw * 0.5, hw + 0.35 * hash(k, 91 + W.length)];
+        const row = off.map(q => [x + nx * q, floor(x + nx * q, z + nz * q) + (pad ? 0.13 : 0.1), z + nz * q]);
+        const mid = pad ? mix(ROAD.map(c => c * f), padAt(x, z), 0.65) : ROAD.map(c => c * f), cols = off.map((q, c) => (c === 0 || c === 4 ? (pad ? padAt(row[c][0], row[c][2]) : mix(mid, SAND, 0.35 + 0.4 * hash(k, c))) : c === 2 ? mid.map(v => v * 1.04) : mid.map(v => v * 0.95)));
+        const uvs = off.map(q => [q / U, along / U]), rb = rbAt(x, z);
         if (prev && rb !== prb) pi = rb.row(prev[0], prev[1], prev[2]);
         const r = rb.row(row, cols, uvs);
-        if (prev) { rb.link(pi, r, 0, 1); st.wayM += along - pAl; } else st.ways++;
+        if (prev) { rb.link(pi, r, 0, 4); st.wayM += along - pAl; } else st.ways++;
         prev = [row, cols, uvs]; pi = r; prb = rb; pAl = along; keep(x, z, hw + 1);
         if (k % 4 === 0 && near(x, z, 45)) CR.avoid(x, z, hw + 0.4);
       }
     }
 
     // the paddock and the car park: laid on the ground in 4 m cells (whole ones share their corners within a tile; the edge ones cut to
-    // the outline, Sutherland-Hodgman, and triangulated), each in the tile of its centre; none inside the barriers (whole under the builder's camps: they stand on them)
+    // the outline, Sutherland-Hodgman, and triangulated), each in the tile of its centre; none inside the barriers; whole under
+    // the builder's camps (they stand on them)
     const area = (P) => { let s = 0; for (let k = 0; k < P.length; k += 2) { const j = (k + 2) % P.length; s += P[k] * P[j + 1] - P[j] * P[k + 1]; } return s / 2; };
     const clip = (Q, x0, z0, x1, z1) => {
       let P = Q;
@@ -125,33 +161,89 @@
       }
       return P;
     };
-    const drape = (Q, C, colAt, lift, U, onCell) => {
+    // a polygon cut to a triangle (a, b, c: [x, z]; either way round)
+    const clipTri = (Q, a, b, c) => {
+      const o = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]); if (Math.abs(o) < 1e-4) return null;
+      let P = Q;
+      for (const [p, q] of [[a, b], [b, c], [c, a]]) {
+        const R = [], n = P.length / 2, f = (x, z) => ((q[0] - p[0]) * (z - p[1]) - (q[1] - p[1]) * (x - p[0])) * Math.sign(o);
+        for (let k = 0; k < n; k++) {
+          const j = (k + 1) % n, px = P[2 * k], pz = P[2 * k + 1], qx = P[2 * j], qz = P[2 * j + 1], pv = f(px, pz), qv = f(qx, qz);
+          if (pv >= 0) R.push(px, pz);
+          if ((pv >= 0) !== (qv >= 0)) { const t = pv / (pv - qv); R.push(px + (qx - px) * t, pz + (qz - pz) * t); }
+        }
+        if (R.length < 6) return null; P = R;
+      }
+      return P;
+    };
+    // a cut polygon into a mesh, triangulated, up-facing (x east, z south)
+    const fill = (rb, P, vtx) => {
+      const n = P.length / 2, b0 = rb.n; for (let k = 0; k < n; k++) vtx(rb, P[2 * k], P[2 * k + 1]);
+      for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(Array.from({ length: n }, (_, k) => new THREE.Vector2(P[2 * k], P[2 * k + 1])), [])) {
+        const cr = (P[2 * b] - P[2 * a]) * (P[2 * c + 1] - P[2 * a + 1]) - (P[2 * b + 1] - P[2 * a + 1]) * (P[2 * c] - P[2 * a]);
+        if (cr < 0) rb.I.push(b0 + a, b0 + b, b0 + c); else rb.I.push(b0 + a, b0 + c, b0 + b);
+      }
+    };
+    const drape = (Q, C, colAt, lift, U, m, onCell) => {
       let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9;
       for (let k = 0; k < Q.length; k += 2) { x0 = Math.min(x0, Q[k]); x1 = Math.max(x1, Q[k]); z0 = Math.min(z0, Q[k + 1]); z1 = Math.max(z1, Q[k + 1]); }
       const i0 = Math.floor(x0 / C), i1 = Math.floor(x1 / C), j0 = Math.floor(z0 / C), j1 = Math.floor(z1 / C), V = new Map();
-      const vtx = (rb, x, z) => rb.row([[x, nrGround(x, z) + lift, z]], [colAt(x, z)], [[x / U, z / U]]);
+      const vtx = (rb, x, z) => rb.row([[x, floor(x, z) + lift, z]], [colAt(x, z)], [[x / U, z / U]]);
       const cor = (rb, i, j) => { let M = V.get(rb); if (!M) V.set(rb, M = new Map()); const key = i * 100003 + j; let v = M.get(key); if (v === undefined) M.set(key, v = vtx(rb, i * C, j * C)); return v; };
       for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
         const P = clip(Q, i * C, j * C, (i + 1) * C, (j + 1) * C); if (!P) continue;
         let cx = 0, cz = 0; for (let k = 0; k < P.length; k += 2) { cx += P[k]; cz += P[k + 1]; } cx /= P.length / 2; cz /= P.length / 2;
-        if (!past(cx, cz, 1.5)) continue;
+        if (!past(cx, cz, m)) continue;
         const rb = rbAt(cx, cz);
         if (Math.abs(Math.abs(area(P)) - C * C) < 1e-3) { const a = cor(rb, i, j), b = cor(rb, i + 1, j), c = cor(rb, i + 1, j + 1), d = cor(rb, i, j + 1); rb.I.push(a, c, b, a, d, c); }
-        else {
-          const n = P.length / 2, b0 = rb.n; if (Math.abs(area(P)) < 0.01) continue;
-          for (let k = 0; k < n; k++) vtx(rb, P[2 * k], P[2 * k + 1]);
-          const tri = THREE.ShapeUtils.triangulateShape(Array.from({ length: n }, (_, k) => new THREE.Vector2(P[2 * k], P[2 * k + 1])), []);
-          for (const [a, b, c] of tri) {
-            const cr = (P[2 * b] - P[2 * a]) * (P[2 * c + 1] - P[2 * a + 1]) - (P[2 * b + 1] - P[2 * a + 1]) * (P[2 * c] - P[2 * a]);
-            if (cr < 0) rb.I.push(b0 + a, b0 + b, b0 + c); else rb.I.push(b0 + a, b0 + c, b0 + b);   // (up-facing: x east, z south)
-          }
-        }
+        else if (Math.abs(area(P)) >= 0.01) fill(rb, P, vtx); else continue;
         onCell(cx, cz);
       }
     };
-    for (const Q of PADS) drape(Q.slice(1), 4, padAt, 0.07, 3, (x, z) => { keep(x, z, 3); st.padCells++; });
+    // the outer edges of each outline (not those it shares with another link or with the lap): the sand lies along them
+    const LSEG = LPOLY.map((P, me) => {
+      const S = [], ccw = area(LINKS[me]) > 0 ? 1 : -1;
+      for (let k = 0; k < P.length; k++) {
+        const a = P[k], b = P[(k + 1) % P.length], vx = b[0] - a[0], vz = b[1] - a[1], l = Math.hypot(vx, vz) || 1, x = (a[0] + b[0]) / 2 + vz / l * 0.6 * ccw, z = (a[1] + b[1]) / 2 - vx / l * 0.6 * ccw, n = nrNear(x, z);
+        if (n.i >= 0 && n.d < T.w + 0.6 || LPOLY.some((O, o) => o !== me && A.inPoly(O, x, z))) continue;
+        S.push([a[0], a[1], vx, vz, l * l]);
+      }
+      return S;
+    });
+    const linkAt = (me) => (x, z) => { const f = 0.93 + 0.14 * patch(x, z), d = segD(LSEG[me], x, z), e = Math.max(0, 1 - d / 1.4); return mix(LINK.map(c => c * f), SAND, e * (0.25 + 0.5 * patch(x * 2.3 + 90, z * 2.3))); };
+    LINKS.forEach((Q, me) => drape(Q, 2, linkAt(me), 0.12, 3, 2, (x, z) => { keep(x, z, 1.6); st.linkCells++; if (hash(Math.floor(x), Math.floor(z)) < 0.25 && near(x, z, 45)) CR.avoid(x, z, 1.8); }));
+    for (const Q of PADS) drape(Q.slice(1), 4, padAt, 0.07, 3, 1.5, (x, z) => { keep(x, z, 3); st.padCells++; });
+
+    // where a link meets the lap: its outline cut to the verge's own triangles (rbVerge: from the lap's edge, or its kerb, to 3.2 m past the
+    // barrier), so the tarmac lies on the verge from the lap on, under the barrier, which stays (closed for the race: the driving is as it
+    // was); not over the pit lane, nor a gravel trap, except beside the lane into and out of the pits (T.pitLead: tarmac, no trap there)
+    const N = T.N, box = LPOLY.map(P => [Math.min(...P.map(p => p[0])), Math.min(...P.map(p => p[1])), Math.max(...P.map(p => p[0])), Math.max(...P.map(p => p[1]))]);
+    const rowOf = (i, side) => {
+      const pr = rbVerge(i, side), kerb = T.curbS ? T.curbS[side > 0 ? 1 : 0][i] : T.curb[i], o0 = T.w + (kerb ? T.curbW : -0.05), bar = pr[2][0], o1 = Math.max(o0 + 0.05, T.w + 1.2);
+      const os = [o0, o1, o1 + (bar - o1) / 3, o1 + (bar - o1) * 2 / 3, bar, pr[3][0], pr[4][0]];
+      return os.map((q, k) => [T.px[i] + T.nx[i] * side * q, T.hy[i] + vergeH(pr, Math.min(q, pr[4][0])) + (k ? 0.05 : 0.02), T.pz[i] + T.nz[i] * side * q]);
+    };
+    const PSD = T.def.pit && T.def.pit[0] < 0 ? -1 : 1;
+    for (let i = 0; i < N; i++) for (const side of [-1, 1]) {
+      const j = (i + 1) % N, gr = side > 0 ? T.gravR : T.gravL, lead = side === PSD && !!T.pitLead && T.pitLead(i * T.ds) >= 0; if (!lead && (gr[i] || gr[j])) continue;
+      const pit = T.pitAt && T.pitAt(i * T.ds); if (pit && side === (pit.sd || 1)) continue;
+      const x = T.px[i] + T.nx[i] * side * 12, z = T.pz[i] + T.nz[i] * side * 12;
+      const hit = LINKS.map((_, k) => k).filter(k => x > box[k][0] - 20 && x < box[k][2] + 20 && z > box[k][1] - 20 && z < box[k][3] + 20); if (!hit.length) continue;
+      const ra = rowOf(i, side), rb2 = rowOf(j, side), rn = Math.sign(T.nx[i] * T.tz[i] - T.nz[i] * T.tx[i]);
+      for (let q = 0; q + 1 < ra.length; q++) for (const t of [[ra[q], ra[q + 1], rb2[q + 1]], [ra[q], rb2[q + 1], rb2[q]]]) {
+        const [a, b, c] = t, det = (b[0] - a[0]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[0] - a[0]); if (det * side * rn < 1e-3) continue;   // (folded over inside a tight bend)
+        const hAt = (px, pz) => { const u = ((px - a[0]) * (c[2] - a[2]) - (pz - a[2]) * (c[0] - a[0])) / det, v = ((b[0] - a[0]) * (pz - a[2]) - (b[2] - a[2]) * (px - a[0])) / det; return a[1] + (b[1] - a[1]) * u + (c[1] - a[1]) * v; };
+        for (const k of hit) {
+          const P = clipTri(LINKS[k], [a[0], a[2]], [b[0], b[2]], [c[0], c[2]]); if (!P || Math.abs(area(P)) < 0.002) continue;
+          const col = linkAt(k), rb = rbAt(a[0], a[2]); fill(rb, P, (m, px, pz) => m.row([[px, hAt(px, pz), pz]], [col(px, pz)], [[px / 3, pz / 3]])); st.joins++;
+          let mx = 0, mz = 0, r = 0; for (let e = 0; e < P.length; e += 2) { mx += P[e] * 2 / P.length; mz += P[e + 1] * 2 / P.length; }
+          for (let e = 0; e < P.length; e += 2) r = Math.max(r, Math.hypot(P[e] - mx, P[e + 1] - mz)); keep(mx, mz, r + 0.3);   // (no grass, flowers or gorse on it)
+        }
+      }
+    }
 
     for (let k = 0; k < later.length; k += 3) exclPush(later[k], later[k + 1], later[k + 2]);
+    if (o.out) { const K = o.out.cestaKrogi = (o.out.cestaKrogi || []).slice(); for (let k = 0; k < later.length; k += 3) if (near(later[k], later[k + 1], 16)) K.push([later[k], later[k + 1], later[k + 2] + 1]); }   // (nor the shared verge()'s clumps and flowers beside the lap: js/world.js)
     const mat = new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 });
     for (const rb of tiles.values()) {
       if (rb.empty) continue;
