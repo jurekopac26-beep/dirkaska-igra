@@ -35,12 +35,15 @@
      it, so no outline lies on the grass; a small patch (under 1.1 m) has no middle ring. One transparent mesh per 256 m, out of the tests of a free place as softScen's; the same random draws.
      (o: a number over 1 is the meshes' size, m, else an object, C.fade itself, with cell; add's n: the corners, as soilK's of js/world-chase-bt45.js)
      (Chapman's Peak): o.ro the meshes' renderOrder (under the other see-through things: the toll plaza's canopy), o.skip(x, z, r) a patch left out, its draws made */
-  const fadeSoil = (root, o) => { const { ro, skip, cell } = typeof o === 'number' && o > 1 ? { cell: o } : o || {}, CE = cell || 256, ch = new Map(); return {
-    add(gH, gx, gz, rr, col, R, lift, n) {
-      const k = n || 7; if (skip && skip(gx, gz, rr * 1.44)) { for (let q = 0; q <= k; q++) R(); return; }
+  /* O (only Killar, js/world-killar.js): mat: a material of the caller's with the ground's own grain (uv and steep as its tiles'), tone(x, z): the
+     ground's colour there, the patch's own goes `mix` of the way from it; ax, az, len, wid: a tongue of that size along (ax, az). O's add takes no corners n: the tongue's four instead */
+  const fadeSoil = (root, o) => { const { ro, skip, cell } = typeof o === 'number' && o > 1 ? { cell: o } : o || {}, CE = cell || 256, O = o && o.mat ? o : null, ch = new Map(); return {
+    add(gH, gx, gz, rr, col, R, lift, ax, az, len, wid) {
+      if (O) col = mix3(O.tone(gx, gz), col, O.mix);
+      const k = O ? 7 : ax || 7; if (skip && skip(gx, gz, rr * 1.44)) { for (let q = 0; q <= k; q++) R(); return; }
       const small = rr < 1.1, a0 = R() * TAU, key = Math.floor(gx / CE) + ',' + Math.floor(gz / CE), up = lift || 0.05; let B = ch.get(key); if (!B) ch.set(key, B = { pos: [], col: [], idx: [] });
       const v0 = B.pos.length / 3, put = (x, z, a) => { B.pos.push(x, gH(x, z) + up, z); B.col.push(col[0], col[1], col[2], a); }; put(gx, gz, 0.75);
-      for (let q = 0; q < k; q++) { const a = a0 + q / k * TAU, r = rr * 1.15 * (0.65 + R() * 0.6), c = Math.cos(a) * r, s = Math.sin(a) * r * 0.75; if (!small) put(gx + c * 0.5, gz + s * 0.5, 0.6); put(gx + c, gz + s, 0); }
+      for (let q = 0; q < k; q++) { const a = a0 + q / k * TAU, r = rr * 1.15 * (0.65 + R() * 0.6), u = Math.cos(a) * r, v = Math.sin(a) * r * 0.75, c = O && len ? (ax * u * len - az * v * wid / 0.75) / 2 : u, s = O && len ? (az * u * len + ax * v * wid / 0.75) / 2 : v; if (!small) put(gx + c * 0.5, gz + s * 0.5, 0.6); put(gx + c, gz + s, 0); }
       if (small) for (let q = 0; q < k; q++) B.idx.push(v0, v0 + 1 + (q + 1) % k, v0 + 1 + q);
       else for (let q = 0; q < k; q++) { const a = v0 + 1 + q * 2, b = v0 + 1 + (q + 1) % k * 2; B.idx.push(v0, b, a, a, b, b + 1, a, b + 1, a + 1); } },
     quad(a, b, c, d, ca, cb, cc, cd) {   // (a strip's piece in the same mesh: four corners in turn, each with its colour and opacity [r, g, b, a]; turned to face up. Silkeborg's worn edge, js/world-chase-bt69.js)
@@ -48,8 +51,9 @@
       const v0 = B.pos.length / 3, up = (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]) >= 0;
       for (const [p, k] of [[a, ca], [b, cb], [c, cc], [d, cd]]) { B.pos.push(p[0], p[1], p[2]); B.col.push(k[0], k[1], k[2], k[3]); }
       if (up) B.idx.push(v0, v0 + 1, v0 + 2, v0, v0 + 2, v0 + 3); else B.idx.push(v0, v0 + 2, v0 + 1, v0, v0 + 3, v0 + 2); },
-    done() { if (!ch.size) return; const grp = new THREE.Group(), mat = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+    done() { if (!ch.size) return; const grp = new THREE.Group(), mat = O ? O.mat : new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
       for (const B of ch.values()) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(B.pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(B.col, 4)); g.setIndex(B.idx); g.computeVertexNormals();
+        if (O) { const n = B.pos.length / 3, uv = new Float32Array(n * 2); for (let q = 0; q < n; q++) { uv[q * 2] = B.pos[q * 3] / 10; uv[q * 2 + 1] = -B.pos[q * 3 + 2] / 10; } g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setAttribute('steep', new THREE.BufferAttribute(new Float32Array(n), 1)); }
         const m = new THREE.Mesh(g, mat); m.name = 'rob'; m.userData.rob = m.userData.lj = true; if (ro) m.renderOrder = ro; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); grp.add(m); }
       root.add(grp); } }; };
   /* a disc of radius r at (x, z) reaches a side road's asphalt (its mouth's rounded corners too) */

@@ -697,3 +697,7 @@ Veja `dodelava/pembrey-odgovori-2312` (nad #2205), slika `docs/slike/pembrey-odg
 ### `hakone-2312` (23. 12. 2026, PR #2251, jure.kopac26) — **odločeno 23. 12.**
 
 **Izbira uporabnika:** višina ceste **B** (popravljena po japonskem javnem modelu GSI; spremeni vožnjo, novi rekordi `hakone2`); tir pri ~7,5 in ~26,4 km desno **B** (za ograjo, brez prekinitev); ustje predora pri ~2,0 km levo **A** (ostane). Izvedba: veja `dodelava/hakone-odgovori-2312`, opis in slike v `docs/proge/hakone.md`.
+
+### `killar-realizem` (23. 12. 2026, PR #2221, jure.kopac26) — odgovorjeno 23. 12. 2026
+
+Odgovor (veja `dodelava/killar-odgovori-2312`; podrobnosti `docs/proge/killar.md`): **1B** cesta na 1850–3650 m nižje po modelu višin (spremeni vožnjo, `recId: 'killar2'`); **2B** mehkejše zaplate; **3B** oster vzorec na strmini; strmina v barvi drugih skal.
