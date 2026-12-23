@@ -1,7 +1,9 @@
 # Kågeröd, Švedska: the game's track file from the track data (tools/kagerod/kagerod.json and its PNG grids, made by tools/proga-podatki.py).
 #   python3 -I tools/kagerod/build.py   -> js/tracks/kagerod.js (centre line, heights, names, pits, stands, terrain, land cover, scenery data)
+#   python3 -I tools/kagerod/build.py --lc   -> only the land cover's line (lc) in it, the rest of the file as it is (look.sunW and stranske
+#                                               were added to the file by hand and are not in the text below: the whole build drops them)
 # Edit the names, the pits, the stands and the text here, not in the generated file. Plan: docs/nove-proge-1-0.md (A2), the track: docs/proge/kagerod.md.
-import base64, json, math, os, struct
+import base64, json, math, os, struct, sys
 import numpy as np
 from PIL import Image
 from scipy import ndimage
@@ -96,6 +98,15 @@ def rle_lc(c):   # World's land-cover classes (0-3), run-length coded as World.n
 
 def b64bytes(a): return base64.b64encode(np.asarray(a, np.uint8).tobytes()).decode()
 
+def open_land(g1, a1, a2, a3):   # the source grids' cells (10 m) where OSM's forest is open land in fact: the WorldCover class (30 grass, 40 crops) there, else 0
+    # OSM's forest relations round the circuit reach over open land: at one of them an unclosed outer ring is closed with a straight line over
+    # the fields in the south (rel_rings in tools/proga-podatki.py; nearest the road at ~1640 m, 195 m off), the others cover grass without a
+    # tree (north-west ~400 m, north ~1206 m). Open: WorldCover says grass or crops and the canopy is 2 m at most, in one patch of 1 ha or
+    # more; a smaller gap stays the wood's
+    m = (a2 == 9) & ((a1 == 30) | (a1 == 40)) & (a3 <= 2)
+    lab, n = ndimage.label(m, np.ones((3, 3))); area = ndimage.sum(m, lab, np.arange(n + 1)) * g1['cell'] ** 2
+    return np.where(m & (area[lab] >= 10000), a1, 0)
+
 def scenery():
     M = 560; c = 16
     x0 = math.floor((P[:, 0].min() - M) / c) * c; z0 = math.floor((P[:, 1].min() - M) / c) * c
@@ -106,13 +117,14 @@ def scenery():
     lo, step = -20.0, 0.25; dem = np.clip(np.round((hv - lo) / step), 0, 255)
     D = dict(x0=x0, z0=z0, nx=nx, nz=nz, cell=c, lo=lo, step=step, base=0, noise=0.12, b64=b64bytes(dem))
     # land cover, 16 m cells: 0 open (meadows, grass, the river's banks), 1 forest (beech, spruce), 2 fields (crops), 3 built-up (the paddock,
-    # the car parks); OSM's land use first, ESA WorldCover and the canopy height for the rest
-    g1, a1 = grid('lc'); g2, a2 = grid('lu'); g3, a3 = grid('chm')
+    # the car parks); OSM's land use first, ESA WorldCover and the canopy height for the rest and
+    # where OSM's forest is open land (open_land)
+    g1, a1 = grid('lc'); g2, a2 = grid('lu'); g3, a3 = grid('chm'); ao = open_land(g1, a1, a2, a3)   # (the three grids: the same cells)
     lnx = nx - 1; lnz = nz - 1; votes = np.zeros((4, lnz, lnx), np.float32)
     for fz in (-0.25, 0.25):
         for fx in (-0.25, 0.25):
             X, Z = np.meshgrid(x0 + (np.arange(lnx) + 0.5 + fx) * c, z0 + (np.arange(lnz) + 0.5 + fz) * c)
-            wc = sample(g1, a1, X, Z, False); lu = sample(g2, a2, X, Z, False); ch = sample(g3, a3, X, Z, False)
+            wc = sample(g1, a1, X, Z, False); lu = sample(g2, a2, X, Z, False); ch = sample(g3, a3, X, Z, False); op = sample(g1, ao, X, Z, False)
             cls = np.zeros(wc.shape, np.int8)
             cls[(wc == 10) | (wc == 20) | (ch > 5)] = 1
             cls[(wc == 40) & (ch <= 5)] = 2
@@ -121,6 +133,7 @@ def scenery():
             cls[(lu == 3) & (ch <= 5)] = 2
             cls[((lu == 4) | (lu == 10) | (lu == 13)) & (ch <= 5)] = 0
             cls[((lu == 1) | (lu == 2) | (lu == 14)) & (ch <= 6)] = 3
+            cls[op == 30] = 0; cls[op == 40] = 2
             for k in range(4): votes[k] += (cls == k)
     lc = votes.argmax(0).astype(np.uint8)
     LC = dict(x0=x0, z0=z0, nx=lnx, nz=lnz, cell=c, rle=rle_lc(lc))
@@ -238,5 +251,12 @@ var TRACK_DEFS = TRACK_DEFS || [];
           len(LC['rle']), 'chars; river', len(SK['river']) // 2, 'points; buildings', len(SK['bld']) // 6, '; farm wings', len(SK['farm']) // 7, '; trees', len(SK['tree']) // 12)
     for k in ('dem', 'lc', 'sk'): print('  %-4s %5d KB' % (k, len(js({'dem': D, 'lc': LC, 'sk': SK}[k]).encode()) // 1024))
 
+def update_lc():   # the lc line in the track file as it is, and nothing else
+    path = os.path.join(ROOT, 'js', 'tracks', 'kagerod.js'); src = open(path, newline='').read().split('\n')
+    at_ = [i for i, l in enumerate(src) if l.startswith('    lc: {')]
+    if len(at_) != 1: sys.exit('lc: %d lines in %s' % (len(at_), path))
+    LC = scenery()[1]; src[at_[0]] = '    lc: %s,' % json.dumps(LC, separators=(',', ':'))
+    open(path, 'w', newline='').write('\n'.join(src)); print('wrote lc in', path, ':', LC['nx'], 'x', LC['nz'], len(LC['rle']), 'chars')
+
 if __name__ == '__main__':
-    build_track()
+    update_lc() if '--lc' in sys.argv[1:] else build_track()
