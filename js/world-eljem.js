@@ -306,6 +306,34 @@
       nBld++; CR.block(bx, bz, Lb, Wb, ang); exclPush(bx, bz, Math.max(Lb, Wb) / 2 + 2);
     }
     // (no houses where OpenStreetMap has no footprints: only what is in the map)
+    /* ---- the mosque at d ~590-674 m on the left (OSM way 1266123672, building=mosque), where it stands: its footprint runs on over the game's
+       wider verge almost to the road, so it is cut 1.4 m behind the barrier (about half of it is left; the barrier and the road as they were). OSM has the
+       outline only: the height of the walls, the windows, the square minaret and the dome, and where they stand, are an approximation; no name ---- */
+    {
+      const P = [[626.1, -728.3], [630.4, -704.6], [631.7, -679.4], [632.8, -679.2], [637.4, -690.2], [639.9, -694.2], [645.4, -700.1], [650.8, -703.9], [640.9, -715.3], [630.0, -731.4]], n = P.length;
+      let y0 = 1e9, clash = false;
+      for (let k = 0; k < n; k++) { const a = P[k], b = P[(k + 1) % n]; y0 = Math.min(y0, nrGround(a[0], a[1]));
+        for (let f = 0; f < 1; f += 0.1) { const q = nrNear(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f); if (q.i >= 0 && q.dd < 1.2) clash = true; } }
+      if (!clash) {
+        const WH = [0.96, 0.95, 0.91], SAND = [0.86, 0.76, 0.6], GRN = [0.2, 0.42, 0.34], TOP = [0.8, 0.76, 0.68], C = [637, -706], g = scen.get(C[0], C[1]), yR = y0 + 7, yP = yR + 0.7;
+        for (let k = 0; k < n; k++) {
+          const a = P[k], b = P[(k + 1) % n], len = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / len, uz = (b[1] - a[1]) / len, sg = uz * (a[0] - C[0]) - ux * (a[1] - C[1]) > 0 ? 1 : -1, nx = uz * sg, nz = -ux * sg;   // (outward)
+          const at = (t, o, y) => [a[0] + ux * t + nx * o, y, a[1] + uz * t + nz * o], face = (t0, t1, o, ya, yb, col, back) => g.quadO(at(t0, o, ya), at(t1, o, ya), at(t1, o, yb), at(t0, o, yb), col, at((t0 + t1) / 2, back ? o + 1 : o - 1, (ya + yb) / 2));
+          face(0, len, 0, y0 - 0.6, yP, WH); face(0, len, 0, yR, yP, WH, true); face(0, len, 0.06, yR - 0.35, yR, SAND);   // (the wall down under the ground, the parapet's inner side, a sandstone band)
+          g.triO([a[0], yR, a[1]], [b[0], yR, b[1]], [C[0], yR, C[1]], TOP, [C[0], y0, C[1]]);
+          const nw = Math.floor((len - 1) / 3.6);
+          for (let w = 0; w < nw; w++) { const t = (w + 0.5) * len / nw;   // (tall windows with a pointed head in a sandstone frame)
+            for (const [r, o, d, col] of [[0.75, 0.05, 0.2, SAND], [0.5, 0.09, 0, GRN]]) { face(t - r, t + r, o, y0 + 1.9 - d, y0 + 4.5, col); g.triO(at(t - r, o, y0 + 4.5), at(t + r, o, y0 + 4.5), at(t, o, y0 + 4.5 + r * 1.3), col, at(t, o - 1, y0 + 4.5)); } }
+        }
+        const dome = (x, y, z, r, m, col) => { const rg = (q) => { const e = q / 3 * Math.PI / 2; return Array.from({ length: m }, (_, k) => [x + Math.cos(k / m * TAU) * Math.cos(e) * r, y + Math.sin(e) * r, z + Math.sin(k / m * TAU) * Math.cos(e) * r]); };
+          for (let q = 0; q < 3; q++) { const A = rg(q), B = rg(q + 1); for (let k = 0; k < m; k++) { const j = (k + 1) % m; if (q < 2) g.quadO(A[k], A[j], B[j], B[k], col, [x, y, z]); else g.triO(A[k], A[j], [x, y + r, z], col, [x, y, z]); } } };
+        box(g, 636.6, yR, -706.5, 9, 1.8, 9, 1.4, WH, SAND, true); dome(636.6, yR + 1.8, -706.5, 4, 12, WH);
+        const mx = 630.8, mz = -725.4, ma = 0.976;   // (the minaret: a square shaft, its gallery, the lantern with a small dome)
+        box(g, mx, y0 - 0.6, mz, 3.6, 18.6, 3.6, ma, WH, null, true); box(g, mx, y0 + 15.4, mz, 3.7, 0.9, 3.7, ma, GRN);
+        box(g, mx, y0 + 18, mz, 4.3, 0.9, 4.3, ma, SAND, TOP); box(g, mx, y0 + 18.9, mz, 1.9, 2.6, 1.9, ma, WH, null, true); dome(mx, y0 + 21.5, mz, 1.1, 8, GRN);
+        nBld++; for (const [x, z, r] of [[630.6, -726, 6.5], [634, -717, 8.5], [640, -706, 11], [634, -694, 8], [632.4, -684, 6]]) { CR.avoid(x, z, r); exclPush(x, z, r); }
+      }
+    }
 
     /* ---- the start: a banner over the road on two masts at the line (no words), flags along the walls; a banner at the finish too ---- */
     for (const s0 of [sStart, sFin]) {
