@@ -82,8 +82,8 @@
     if (base > foot) box(g, x, foot, z, L, base - foot, W, ang, tint(wall, 0.97), null, true);
     box(g, x, base, z, L, FH, W, ang, wall, null, true);
     let top = base + FH, Lu = L, Wu = W;
-    if (fl > 1) { Lu = L + 0.4; Wu = W + 0.4; box(g, x, top, z, Lu, FH * (fl - 1), Wu, ang, tint(wall, 0.98), null, true); top += FH * (fl - 1); }
-    box(g, x, top, z, Lu + 0.2, 0.4, Wu + 0.2, ang, tint(CORNICE, 0.9 + 0.2 * r(4)), null, true); top += 0.4;
+    if (fl > 1) { Lu = L + 0.4; Wu = W + 0.4; box(g, x, top, z, Lu, FH * (fl - 1), Wu, ang, tint(wall, 0.98), null); top += FH * (fl - 1); }
+    box(g, x, top, z, Lu + 0.2, 0.4, Wu + 0.2, ang, tint(CORNICE, 0.9 + 0.2 * r(4)), null); top += 0.4;
     // the open loft: posts at the corners and the gap's dark inside
     box(g, x, top, z, Lu - 0.5, 1.0, Wu - 0.5, ang, LOFT, null, true);
     const n = vrNear(x, z), tx = n.i >= 0 ? T.px[n.i] : x, tz = n.i >= 0 ? T.pz[n.i] : z + 1, f = faceTo(x, z, ang, tx, tz);
