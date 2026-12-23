@@ -671,7 +671,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   // the device's graphics tier for 'Samodejno', read once at start-up from the GPU name (WEBGL_debug_renderer_info) and the device hints:
   // known weak mobile/integrated GPUs start at NIZKA, known strong ones at VISOKA, the rest fall back to the core/memory hint. During play
   // adaptive() tightens the runtime draw distance and never rebuilds; a device slow for long at the floor of every cheap lever has the tier
-  // lowered by one for the next race's world (adaptive(), docs/telefon-sence-svet.md), for this visit only.
+  // lowered by one for the next race's world (adaptive(), docs/telefon-sence-svet.md): a computer for this visit only, a phone for the next ones too.
   function gpuTier() {
     let s = '';
     try { const c = document.createElement('canvas'); const gl = c.getContext('webgl') || c.getContext('experimental-webgl');
@@ -681,7 +681,16 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     if (/rtx|radeon rx|geforce|apple m[1-9]|apple a1[3-9]|adreno \(tm\) [78]\d\d|adreno [78]\d\d/.test(s)) return 2;   // strong desktop / recent mobile
     return 1;   // named but unknown: the middle
   }
-  function initAutoTier() { try { const t = gpuTier(); autoTier = t != null ? t : (lowEnd ? 1 : 2); } catch (_) { autoTier = lowEnd ? 1 : 2; } }
+  // the tier a phone came down to, kept for its next visits (the user's decision, option B): a key of the device's own, in no profile file and no
+  // copy (profKeys, js/shramba.js), only ever below the device's own tier; gone once the player picks Podrobnosti or Grafika (setOption)
+  const TIER_KEY = 'tdgp-raven';
+  function keepTier() { if (phoneSh && !noAdapt) Shramba.keep(TIER_KEY, String(autoTier)); }
+  function dropTier() { try { localStorage.removeItem(TIER_KEY); } catch (_) { /* no storage */ } }
+  function keptTier() { if (!phoneSh || noAdapt) return null; try { const v = localStorage.getItem(TIER_KEY); return v === '0' || v === '1' ? +v : null; } catch (_) { return null; } }
+  function initAutoTier() {
+    try { const t = gpuTier(); autoTier = t != null ? t : (lowEnd ? 1 : 2); } catch (_) { autoTier = lowEnd ? 1 : 2; }
+    const k = keptTier(); if (k !== null && k < autoTier) autoTier = k;
+  }
   // the picture's settings to the renderer only when they change (it builds every shader again: a language or a sound switch must not)
   let rsKey = '';
   function renderSettings() { const rs = { quality: S.quality, shadows: shadowsOn(), shadowLite: shadowLite(), camera: S.camera, carDetail: S.carDet }, k = JSON.stringify(rs); if (k !== rsKey) { rsKey = k; Render.applySettings(rs); } Render.setSaver(saverOn()); applyDetailDist(); }
@@ -760,6 +769,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     S[key] = num.includes(key) ? +v : v;
     if (key === 'lang') Lang.set(S.lang);   // (before the settings apply: what they write is in the new language)
     if (key === 'shadows') { autoNoShadows = autoShLite = autoShFull = false; perf.pending = perf.restore = false; perf.keep = perf.upLock = perf.fullLock = true; perf.trial = 0; }   // the player's own choice wins for the rest of the visit
+    if (key === 'detail' || key === 'quality') dropTier();   // (the player's own choice: the tier kept from an earlier visit is forgotten)
     if (key === 'saver') { perf.sum = perf.n = 0; perf.good = perf.slow = 0; }   // (the frame times measured again from now)
     if (key === 'tower') { twCls(); if (tw) { tw.html = ''; tw.at = 0; } }
     if (key === 'line') Render.setLine(!!race && lineWant());
@@ -2204,7 +2214,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   const b64u = (u8) => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
   async function packStr(s) { if (typeof CompressionStream !== 'function') return null; return b64u(new Uint8Array(await new Response(new Blob([s]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer())); }
   async function unpackStr(p) { const b = atob(p.replace(/-/g, '+').replace(/_/g, '/')), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text(); }
-  const profKeys = () => { const a = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^tdgp-/.test(k) && k !== 'tdgp-noadapt' && k !== 'tdgp-nostartcam' && k !== 'tdgp-startcam') a.push(k); } return a; };
+  const profKeys = () => { const a = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^tdgp-/.test(k) && k !== 'tdgp-noadapt' && k !== TIER_KEY && k !== 'tdgp-nostartcam' && k !== 'tdgp-startcam') a.push(k); } return a; };
   // (app: 'apex-racing' in the profile, ghost and challenge files and links is the game's first name: kept, so the ones saved or sent before still load)
   // (extra: the progress kept outside the tdgp- keys, the missions' records (Shramba.extras); an older game reads only data)
   function profExport() {
@@ -7141,7 +7151,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       perf.lim30 = avg < 32.8 || perf.busy > 16 ? 0 : Math.max(perf.lim30, k30); perf.limD = perf.lim30 ? perf.lim30 - k30 : 0;
     }
     const sys30 = avg < 36 && perf.limD > 0.2 - 1e-6;
-    const lowTick = () => { if (sys30) { perf.low = 0; return; } if (S.detail === 'auto' && autoTier > 0 && autoTier === worldTier && ++perf.low >= 15) { autoTier--; perf.low = 0; } };
+    const lowTick = () => { if (sys30) { perf.low = 0; return; } if (S.detail === 'auto' && autoTier > 0 && autoTier === worldTier && ++perf.low >= 15) { autoTier--; perf.low = 0; keepTier(); } };
     // a steady 30 frames a second (O-3-16, decision A, 8. 12. 2026): a phone that holds 30 is left alone (its windows are ~33 ms by
     // choice, not slow: nothing steps down, nothing back up); one that does not hold even 30 (over 36 ms) goes on down as before
     if (perf.cap30) { if (avg < 36) { perf.good = perf.slow = perf.streak = perf.sur = 0; lowTick(); return; } }

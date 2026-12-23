@@ -33,18 +33,23 @@ doslej med obiskom ni spreminjala. Zdaj:
   svet tam ne bi pomagal. Telefon, ki je z nižjo ločljivostjo hitrejši, ali počasnejši od 36 ms, stopnjo še vedno
   zniža. Če se omejitev vklopi šele, ko je ločljivost že skoraj na dnu, je pravilo ne prepozna.
 - Velja **od naslednje graditve sveta** (naslednja dirka ali »Znova«, tudi v kvalifikacijah, pri »Na štart« in
-  »Preskoči kvalifikacije«; ista proga se takrat zgradi znova; ne na spletu in ne na novi mapi), nikoli med dirko; največ ena stopnja na svet; samo pri nastavitvi »Samodejno«; samo za ta obisk; brez obvestila.
+  »Preskoči kvalifikacije«; ista proga se takrat zgradi znova; ne na spletu in ne na novi mapi), nikoli med dirko; največ ena stopnja na svet; samo pri nastavitvi »Samodejno«; brez obvestila.
+- **Telefon si znižano stopnjo zapomni za naslednje obiske** (uporabnikova odločitev, možnost B): ključ naprave
+  `tdgp-raven` (0 ali 1) v localStorage. Ob zagonu velja nižja od shranjene in zaznane stopnje. Ključ ne gre v
+  datoteko profila in ne v kopije. Igralčeva izbira (Podrobnosti ali Grafika) ga pobriše. Brez shrambe ali s
+  pokvarjeno vrednostjo velja zaznana stopnja. Računalnik: samo za ta obisk, kot doslej.
 - Okrasje ni del fizike: cesta, ovire in trki so na vseh stopnjah enaki.
 
 ## Koda in testi
 
 - `js/game.js`: `adaptive()` (`perf.sur`, `perf.low`, `perf.lim30`, `lowTick`), `adaptBreak()` (`'full'`), `shadowLite()`,
-  `worldTier`, `ensureTrack()`, `raceAgain()`; za teste `window.__game.adapt` in `adaptFeed(ms, delo, oken)`.
-- `tests/browser/sence-svet.test.mjs` (43 preverjanj, Jezero in Toskana): presežek, preklic, vklop ob premoru, vrnitev,
+  `worldTier`, `ensureTrack()`, `raceAgain()`; `keepTier()`, `keptTier()`, `dropTier()` (`tdgp-raven`); za teste `window.__game.adapt` in `adaptFeed(ms, delo, oken)`.
+- `tests/browser/sence-svet.test.mjs` (57 preverjanj, Jezero in Toskana): presežek, preklic, vklop ob premoru, vrnitev,
   zaklep, izbira igralca, znižanje stopnje, omejitev sistema na 30, ponovna graditev ob »Znova« (tudi v
-  kvalifikacijah), računalnik brez pravila.
+  kvalifikacijah), računalnik brez pravila; shranjena stopnja (zapis, branje po ponovnem nalaganju, izbris, shramba, ki zavrača).
 
 ## Odprto (za stran Odločitve)
 
-- Ali naj se znižana stopnja zapomni med obiski (zdaj velja samo za obisk)?
+- Ali in kdaj naj telefon sam spet preizkusi višjo stopnjo (zdaj samo, ko igralec znova izbere Podrobnosti ali
+  Grafiko)? Vračanja stopnje navzgor v kodi ni bilo, zato ni dodano.
 - Meritev na pravem telefonu: pragovi (60 s, 8 ms, 30 s) so izbrani previdno in se po meritvi lahko premaknejo.

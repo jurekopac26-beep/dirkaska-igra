@@ -12,7 +12,10 @@
 //      once everything is whole
 //   D. a phone held at 30 by the system (33.4 ms frames with 4 ms of work, whatever the resolution): no tier lowered; slower than that: it is
 //   E. a phone slow because of its graphics chip (quicker at the lower resolution): a tier lower; Znova in qualifying builds that world too
+//   F. a phone's lowered tier kept for the next visit (tdgp-raven): written, read after a reload, forgotten at the player's own choice, not in
+//      the profile file; a broken value and a storage that refuses it change nothing; a computer neither writes nor reads it
 //   node tests/browser/sence-svet.test.mjs
+import fs from 'node:fs';
 import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
 
 const T = checker('sence-svet');
@@ -176,6 +179,54 @@ const full = async (page) => { await feed(page, 16.7, 4, 30); return brk(page); 
   } else T.check('E: Samodejno already at Nizka on this machine: nothing to lower', a.tier === 0, JSON.stringify(a));
   T.check('E: no page errors', errors.length === 0, errors.join(' | '));
   await page.context().close();
+}
+
+// F. the lowered tier kept between visits: a reload is the next visit (lib.mjs writes only the settings again)
+{
+  const KEY = 'tdgp-raven', kept = (page) => page.evaluate((k) => localStorage.getItem(k), KEY), put = (page, v) => page.evaluate(([k, v]) => localStorage.setItem(k, v), [KEY, v]);
+  const again = async (page) => { await page.reload({ timeout: 180000 }); await page.waitForFunction(() => window.__game && window.__game.adapt, null, { timeout: 180000 }); return A(page); };
+  const pick = (page, set, v) => page.evaluate(([set, v]) => document.querySelector(`[data-set="${set}"] [data-v="${v}"]`).click(), [set, v]);   // (the button of Nastavitve, as the player taps it)
+  // (the device's tier made VISOKA whatever the test machine's GPU: a strong phone's name, so there is always a tier to lower)
+  const GPU = () => { const P = WebGLRenderingContext.prototype, g = P.getParameter; P.getParameter = function (k) { return k === 37446 ? 'Adreno (TM) 740' : g.call(this, k); }; };
+  const slow = async (page) => { await page.evaluate(() => window.__game.adaptFeed(16.7, 12, 1)); await startTrack(page, 'jezero'); return feed(page, 45, 20, 40); };
+  const phone = await openGame(browser, srv.base + '/index.html', { track: 'jezero' }, { width: 390, height: 844 }, Object.assign({ init: GPU }, PHONE)), page = phone.page;
+  let a = await A(page);
+  T.check('F: a new phone: nothing kept, the tier of the device', a.tier === 2 && await kept(page) === null, JSON.stringify(a));
+  a = await slow(page);
+  T.check('F: slow for long: a tier lower and kept', a.tier === 1 && await kept(page) === '1', JSON.stringify([a, await kept(page)]));
+  a = await again(page);
+  T.check('F: the next visit starts at the kept tier, its world built at it', a.tier === 1 && a.worldTier === 1, JSON.stringify(a));
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.evaluate(() => window.__game.onAction('prof-export'))]);
+  const prof = JSON.parse(fs.readFileSync(await dl.path(), 'utf8')), copy = await page.evaluate(() => Object.keys(Shramba.collect().data));
+  T.check('F: the device\'s own: not in the profile file, not in a copy', prof.data['tdgp-settings'] && !(KEY in prof.data) && copy.includes('tdgp-settings') && !copy.includes(KEY), JSON.stringify([Object.keys(prof.data), copy]));
+  await pick(page, 'detail', 'auto');
+  T.check('F: the player picks Podrobnosti: forgotten', await kept(page) === null);
+  a = await again(page);
+  T.check('F: the visit after that: the tier of the device again', a.tier === 2 && a.worldTier === 2, JSON.stringify(a));
+  await put(page, '0'); await pick(page, 'quality', 'normal');
+  T.check('F: the player picks Grafika: forgotten too', await kept(page) === null);
+  await put(page, 'x7'); a = await again(page);
+  T.check('F: a broken value: the tier of the device', a.tier === 2, JSON.stringify(a));
+  T.check('F: no page errors', phone.errors.length === 0, phone.errors.join(' | '));
+  await page.context().close();
+
+  // a storage that refuses the key (private browsing, a full store): the tier lowered for this visit, nothing breaks
+  const NO = () => { const S = Storage.prototype; for (const f of ['getItem', 'setItem', 'removeItem']) { const o = S[f]; S[f] = function (k, ...r) { if (k === 'tdgp-raven') throw new DOMException('denied', 'SecurityError'); return o.call(this, k, ...r); }; } };
+  const shut = await openGame(browser, srv.base + '/index.html', { track: 'jezero' }, { width: 390, height: 844 }, Object.assign({ init: `(${GPU})(); (${NO})();` }, PHONE));
+  a = await slow(shut.page);
+  T.check('F: the storage refuses: a tier lower for this visit all the same', a.tier === 1, JSON.stringify(a));
+  await pick(shut.page, 'detail', 'auto');
+  T.check('F: the storage refuses: no page errors, the choice too', shut.errors.length === 0, shut.errors.join(' | '));
+  await shut.page.context().close();
+
+  // a computer: neither written nor read
+  const pc = await openGame(browser, srv.base + '/index.html', { track: 'jezero' }, { width: 480, height: 270 }, { adaptive: true, init: GPU });
+  a = await slow(pc.page);
+  T.check('F: a computer: a tier lower for this visit, not kept', a.tier === 1 && await kept(pc.page) === null, JSON.stringify([a, await kept(pc.page)]));
+  await put(pc.page, '0'); a = await again(pc.page);
+  T.check('F: a computer does not read it either', a.tier === 2, JSON.stringify(a));
+  T.check('F: a computer: no page errors', pc.errors.length === 0, pc.errors.join(' | '));
+  await pc.page.context().close();
 }
 
 await browser.close();
