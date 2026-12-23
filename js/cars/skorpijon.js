@@ -59,10 +59,10 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       lovilci_blata: { x: [1.0, -1.72], z: [0.62, 0.88], y: [0.32, 0.07], sill: [-0.82, 0.94, 0.15, 0.875], part: 'body', parts: ['fenderL', 'fenderR', 'quarterL', 'quarterR'] },
 
       // (js/deli/streha.js) the sunroof and the scoop on the carbon roof (between the rear glass's top and the windscreen's), the aerials on
-      // it (the rod by its right edge, the fin at its rear middle, the stub and the whip at its front), the louvres on the rear glass
+      // it (the rod by its right edge, the fin beside the start number, the stub and the whip at its front), the louvres on the rear glass
       streha: { x0: -0.52, x1: 0.04, xf: -0.05, xr: -0.35, back: -0.55, wr: 0.22, part: 'body' },
       stresna_zajemalka: { x: 0.05, z: 0, back: -0.52, wr: 0.2, part: 'body' },
-      antena: { x: -0.4, z: 0.2, fin: [-0.42, 0], front: [0.05, 0.2], whip: -0.3, part: 'body' },
+      antena: { x: -0.4, z: 0.2, fin: [-0.55, -0.175], side: true, front: [0.05, 0.2], whip: -0.3, part: 'body' },
       zaluzije: { x0: -0.85, y0: 1.0117, x1: -0.62, y1: 1.049, w: 0.18, part: 'body' },
 
       // (js/deli/bok.js) the mirrors (the stock ones on stalks), the doors (dihedral: inside their shut lines over the carbon scoop to the
