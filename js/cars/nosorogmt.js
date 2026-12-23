@@ -59,8 +59,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       barva: {}, zatemnitev: {}, luc_pod_avtom: {}, gume: {}, celjusti: { r: [0.15, 0.28], a: [70, 125] },
       crte: { z: [0.3, 0.5], x: [[1.66, 2.44], [-2.3, 0.5]], dy: 0.8 }, soncni_pas: { x: [0.87, 0.99] },
       nalepke: { side: [[-0.9, 0.18], [0.24, 0.95]], y: [1.4, 1.95], hood: { x: [1.68, 2.36], z: [0.3, 0.72] }, roof: { x: [-2.3, 0.45] } },
-      // under the bonnet and in the chassis
-      filter_zraka: { x: 1.76, y: 1.952, z: 0.46 }, akumulator: { x: 1.9, y: 1.98, z: -0.68 }, turbo: { x: 2.22, y: 1.8, z: -0.5, twin: [-0.01, 0.08], ic: [2.28, 1.75, -0.3] }, cip: { x: 1.7, y: 1.98, z: -0.62 },
+      // under the bonnet and in the chassis (the bigger intercooler ahead of the radiator, behind the grille: clear of the fan)
+      filter_zraka: { x: 1.76, y: 1.952, z: 0.46 }, akumulator: { x: 1.9, y: 1.98, z: -0.68 }, turbo: { x: 2.22, y: 1.8, z: -0.5, twin: [-0.01, 0.08], ic: [2.42, 1.75, -0.3] }, cip: { x: 1.7, y: 1.98, z: -0.62 },
       vzmeti: { in: 0.55, top: 1.75, seat: 0.92 }, amortizerji: { in: 0.55, top: 1.75 }, stabilizatorji: { in: 0.52, floor: 1.08 }, dim_gum: {},
     },
     // the look (KIT API v1; look units = metres): one loft from the rear hatch to the nose, the box under the flat roof (glass all round),
@@ -227,6 +227,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             if (hi) K.cyl([1.76, 2.1, 0.68], [1.76, 2.115, 0.68], 0.025, ALU, oo({ n: 5, capA: null })); });   // (its nut)
           const FZ = (K.fitted && K.fitted.filter_zraka) || 0;                                                 // (the garage's filter: it stands on the tray's inner half)
           if (FZ === 7) K.box(1.9, 1.975, 0.47, 0.08, 0.04, 0.2, 0, ST, null, true, o);                       // (the twin cones' stand: their plenum on the tray)
+          if (FZ === 10) K.box(1.925, 1.975, 0.44, 0.13, 0.055, 0.05, 0, ST, null, true, o);                  // (the turned cone's bracket: its tail and the black pipe on the tray)
           // the radiator: its core and fins, its top tank, cap, hoses; the overflow's bottle
           K.box(2.36, 1.42, 0, 0.08, 0.6, 1.3, 0, CORE, null, false, o);
           for (const y of hi ? [1.5, 1.58, 1.66, 1.74, 1.82, 1.9, 1.98] : [1.58, 1.74, 1.9]) K.rect(2.3195, y, 0, 1.24, 0.02, FIN, od('-x'));
