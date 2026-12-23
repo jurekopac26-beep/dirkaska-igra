@@ -7,7 +7,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
-| Savusavu in Sa Calobra: popis 23. 12. (ograja samo ob prepadu, mangrove ob obali, zidovi med kraki največ 4 m) | jure.kopac26 | `proge/savusavu-sacalobra-popis-2312` | (PR) | osnutek 23. 12. na veji #2060; po #2060 pregled druge seje, nato golden |
+| Savusavu in Sa Calobra: popis 23. 12. (ograja samo ob prepadu, mangrove ob obali, zidovi med kraki največ 4 m) | jure.kopac26 | `proge/savusavu-sacalobra-popis-2312` | #2129 | osnutek 23. 12. na veji #2060; po #2060 pregled druge seje, nato golden |
 | Notranjost MIŠKE na ravni KOLIBRIJA (sedeži, volan, armaturna plošča, pedala, ročica, obloge, tla) | partyslo | `notranjost/miska` | #1927 | Ready 22. 12.: popravek po pregledu (zadnja klop znotraj sten zadnjih kolotekov), spojen svež `main`; brskalniška `cars-ui` in `garage` v CI, golden prek `golden.yml` |
 | CI hitreje: poteki samo za Ready PR, »Meja telefona« po oznaki, Hitri krog s toliko deli, kot jih rabi (uporabnik 22. 12.) | jure.kopac26 | `popravek/ci-hitreje` | #1918 | Ready 22. 12.: samo `.github/workflows/`, povezani testi in actionlint zeleni |
 | Rdeč `main`: nestabilna testa `perf` (`gneca-spa`, 243 klicev ob meji 238) in `denar` (obvestilo izgine po 6 s); samo testa, `docs/nestabilni-testi.md`, 16 in 17 | partyslo | `popravek/gneca-spa-nestabilen` | #1835 | popravljeno 21. 12.: Spa v 8 od 8 zagonih 204 (največ 212); meja in golden ista |
