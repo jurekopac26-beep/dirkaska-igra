@@ -8,7 +8,9 @@
 // of sw.js fetches those itself), so those always stay.
 // The root's service worker (main's) covers the previews' addresses too, until a preview's own is installed: the preview's pages (index.html,
 // garaza.html) get a short script first in <head> (PAGE_HEAD) that, when the page is not yet run by the preview's own service worker, stops the
-// page, installs it and opens the page again. A browser without service workers (e.g. some private windows) opens the preview without the
+// page, installs it and opens the page again. The install saves the whole game (~16 MB), so the page shows how many files are in; when it
+// breaks off or stands still, it is tried again a few times (what is saved already is not fetched again: sw.js, kept), then there is a button.
+// A browser without service workers (e.g. some private windows) opens the preview without the
 // shared files (a warning in the console). The game on main is not changed: only the preview's copies of sw.js and the pages are.
 'use strict';
 const fs = require('fs'), path = require('path');
@@ -28,6 +30,13 @@ const SW_HEAD = `// ${MARK} (tools/predogled-deljene.js, added by the preview's 
     .then(d => (known = d && Array.isArray(d.files) ? { root: new URL(d.root, scope).href, files: new Set(d.files) } : { files: new Set() }))
     .catch(() => { shared = null; return { files: new Set() }; }));
   const from = (s, rel, url) => fetch(new URL(rel, s.root).href + url.search);
+  // the install's downloads, broken off when the waiting page says so (they stand still): a hung one would hold up every later try
+  const get = self.fetch;
+  let stop = null;
+  const back = () => { if (stop) { self.fetch = get; stop = null; } };
+  self.addEventListener('install', () => { const s = stop = new AbortController(); self.fetch = (u, o) => get(u, Object.assign({ signal: s.signal }, o)); });
+  self.addEventListener('activate', back);
+  self.addEventListener('message', (e) => { if (e.data === 'predogled-prekini' && stop) { const s = stop; back(); s.abort(); } });
   self.addEventListener('fetch', (e) => {
     const req = e.request;
     if (req.method !== 'GET' || !req.url.startsWith(scope.href)) return;
@@ -43,20 +52,87 @@ const SW_HEAD = `// ${MARK} (tools/predogled-deljene.js, added by the preview's 
 }
 `;
 
-// first in each page's <head>: the preview's own service worker runs the page, or it is installed and the page opened again
-const PAGE_HEAD = `<script>/* ${MARK} (tools/predogled-deljene.js) */(function () {
-  var sw = navigator.serviceWorker, c = sw && sw.controller, mine = new URL('sw.js', location.href).href, k = 'predogled-sw', t = 0;
+// first in each page's <head>: the preview's own service worker runs the page, or it is installed and the page opened again (once: k)
+function waiting() {
+  var sw = navigator.serviceWorker, c = sw && sw.controller, mine = new URL('sw.js', location.href).href, scope = new URL('./', location.href).href, k = 'predogled-sw';
   if (!sw) { console.warn('predogled: no service worker, the pictures the same as main are missing'); return; }
-  if (c && c.scriptURL.split('?')[0] === mine) return;
-  try { t = +sessionStorage.getItem(k) || 0; if (Date.now() - t < 15000) { console.warn('predogled: the service worker does not run the page'); return; } sessionStorage.setItem(k, String(Date.now())); } catch (_) { }
+  var ours = c && c.scriptURL.split('?')[0] === mine, opened = null;
+  try { opened = sessionStorage.getItem(k); sessionStorage.removeItem(k); } catch (_) { }
+  if (ours) return;
+  if (opened) { console.warn('predogled: the service worker does not run the page'); return; }
   window.stop();
-  document.documentElement.innerHTML = '<body style="font:16px system-ui;padding:24px">Predogled se pripravlja …</body>';
-  sw.register('sw.js').then(function (r) {
-    var w = r.active || r.waiting || r.installing, go = function () { location.reload(); };
-    if (!w || w.state === 'activated') return go();
-    w.addEventListener('statechange', function () { if (w.state === 'activated') go(); });
-  }).catch(function () { location.reload(); });
-})();</script>
+  document.documentElement.innerHTML = '<head><meta name="viewport" content="width=device-width, initial-scale=1"><title>Predogled</title></head>' +
+    '<body style="margin:0;padding:32px 24px;font:17px/1.5 system-ui,sans-serif;background:#161b23;color:#e8ecf2"><b>Predogled se pripravlja …</b>' +
+    '<p>Prvič traja minuto ali dve.</p><progress id="p-bar" style="width:100%;height:12px"></progress><p id="p-text" role="status">Začenjam prenos …</p>' +
+    '<button id="p-again" hidden style="font:inherit;padding:12px 20px">Poskusi znova</button></body>';
+  var TRIES = 3, STILL = 60;   // (tries in a row that bring no new file; seconds without a new file)
+  var bar = document.getElementById('p-bar'), text = document.getElementById('p-text'), btn = document.getElementById('p-again');
+  var turn = 0, runs = 0, tries = 0, best = 0, still = 0, on = false, asked = false, worker = null, want = null;
+  // (what sw.js has saved: its cache's name; the page's own address goes in last, when everything it links is in)
+  function saved() { return caches.open('apex-racing ' + scope).then(function (s) { return s.keys(); }).then(function (l) { return l.map(function (r) { return r.url; }); }); }
+  function page() { return fetch('./', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('page ' + r.status); return r.text(); }); }
+  function count(html) {   // (the files the page links, as sw.js saves them)
+    var all = {};
+    new DOMParser().parseFromString(html, 'text/html').querySelectorAll('script[src],link[href]:not([rel="x-lazy-script"])').forEach(function (e) {
+      var u = new URL(e.getAttribute('src') || e.getAttribute('href'), scope).href; if (u.indexOf(scope) === 0) all[u] = 1;
+    });
+    want = all; bar.max = Object.keys(all).length || 1;
+  }
+  function go() {
+    on = false; turn++;
+    try { sessionStorage.setItem(k, '1'); } catch (_) { return end('Predogled je pripravljen.', 'Odpri', function () { location.reload(); }); }   // (nothing to stop a loop with: by hand)
+    text.textContent = 'Odpiram igro …'; location.reload();
+  }
+  function end(msg, label, act) { on = false; turn++; text.textContent = msg; btn.textContent = label; btn.hidden = false; btn.onclick = act; }
+  // active: the worker runs, but the save broke off
+  function again(active) {
+    var my = ++turn; on = false;
+    if (tries >= TRIES) {
+      if (!active) return fail();
+      on = true; still = 0; asked = true;   // (a file that cannot be saved, but the server answers: the game opens from the network)
+      return page().then(function () { if (my === turn) go(); }, function () { if (my === turn) fail(); });
+    }
+    tries++;
+    text.textContent = 'Prenos je prekinjen. Poskušam znova (' + tries + ' od ' + TRIES + ') …';
+    setTimeout(function () { if (my === turn) begin(); }, 4000 * tries);
+  }
+  function fail() { end('Prenos se je ustavil. Preveri povezavo; že prenesene datoteke ostanejo shranjene.', 'Poskusi znova', function () { tries = 0; begin(); }); }
+  function begin() {
+    var my = ++turn, first = !runs++;
+    on = true; still = 0; asked = false; worker = null; btn.hidden = true;
+    if (!first) text.textContent = 'Nadaljujem prenos …';
+    if (!want) page().then(count).catch(function () { });
+    // (another address each time: the same one would not be installed again)
+    sw.register(first ? 'sw.js' : 'sw.js?znova=' + Date.now()).then(function (r) {
+      if (my !== turn) return;
+      if (first && r.active) return go();
+      var w = worker = r.installing || r.waiting || r.active;
+      function state() {
+        if (my !== turn) return;
+        if (w.state === 'redundant') again();
+        else if (w.state === 'activated') { turn = ++my; saved().then(function (l) { return l.indexOf(scope) >= 0; }, function () { return true; }).then(function (all) { if (my === turn) { if (all) go(); else again(true); } }); }
+      }
+      w.addEventListener('statechange', state); state();
+    }).catch(function () { if (my === turn) again(); });
+  }
+  setInterval(function () {
+    if (!on) return;
+    var my = turn;
+    if (++still > STILL) {   // (standing still: the worker breaks its downloads off; if it does not answer either, a new one)
+      if (asked || !worker) return again();
+      asked = true; still = STILL - 10; worker.postMessage('predogled-prekini');
+    }
+    saved().then(function (l) {
+      if (my !== turn) return;
+      var n = want ? l.filter(function (u) { return want[u]; }).length : l.length;
+      if (n > best) { best = n; still = 0; tries = 0; }
+      if (want) bar.value = n;
+      if (n) text.textContent = (want ? 'Prenašam ' + n + ' od ' + bar.max + ' datotek' : 'Prenesenih datotek: ' + n) + (still > 15 ? '. Čakam na povezavo …' : '');
+    }).catch(function () { });
+  }, 1000);
+  begin();
+}
+const PAGE_HEAD = `<script>/* ${MARK} (tools/predogled-deljene.js) */(${waiting})();</script>
 `;
 
 // root: the site's folder with main in it; dir: a preview's folder under it. Leaves out of dir's assets/ what is main's, and readies its

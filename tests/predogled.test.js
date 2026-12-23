@@ -12,7 +12,8 @@
 //    --check-stamped passes), the preview with an older menu as it was; under a short limit the lighter preview still goes in
 // 4. shareAssets: the same files of assets/ out (not the media, not what the pages and stylesheets name), the list, sw.js with its handler
 //    in front, the pages with their short script; the handler (run with a stand-in service worker): a listed file from the root, the
-//    preview's own (changed, new) past it to sw.js's own; the pages' script: stops and installs only when the preview's own does not run them
+//    preview's own (changed, new) past it to sw.js's own; the pages' script: stops and installs only when the preview's own does not run them;
+//    the waiting page: progress, a few retries when the download breaks off or stands still, then a button, never a loop of reloads
 //   node tests/predogled.test.js
 'use strict';
 const { spawnSync } = require('child_process');
@@ -233,13 +234,28 @@ try {
     check('the preview\'s sw.js (the handler and the game\'s sw.js) runs', okSw === true, okSw);
 
     // the pages' short script, with a stand-in browser
+    // (o.regs: what each register() gives, in turn: 'on' the worker installed, 'no' refused, a worker of worker(); o.saved: what sw.js has
+    // saved so far; the clock runs by hand: sec(n))
+    const worker = (state) => { const w = { state, said: [], f: null, addEventListener: (k, f) => { w.f = f; }, postMessage: (m) => w.said.push(m), to(x) { w.state = x; w.f(); } }; return w; };
     const page = (o) => {
-      const log = { stop: 0, reg: [], warn: 0, html: null, reload: 0 }, store = {};
-      const sw = o.none ? undefined : { controller: o.ctl ? { scriptURL: o.ctl } : null, register: (u) => { log.reg.push(u); return Promise.resolve({ active: { state: 'activated' } }); } };
-      const ctx = { navigator: { serviceWorker: sw }, location: { href: 'https://x.test/igra/beta/21/index.html', reload() { log.reload++; } }, URL, Date: { now: () => o.now || 100000 },
-        sessionStorage: { getItem: (k) => (k in store ? store[k] : o.stored != null ? String(o.stored) : null), setItem: (k, v) => { store[k] = v; } },
-        window: { stop() { log.stop++; } }, document: { documentElement: { set innerHTML(v) { log.html = v; } } }, console: { warn() { log.warn++; } } };
+      const log = { stop: 0, reg: [], warn: 0, html: null, reload: 0, store: o.store || {} }, store = log.store, els = {}, timers = [], regs = (o.regs || []).slice();
+      let now = 0, every = null;
+      const el = (id) => els[id] || (els[id] = { hidden: true, textContent: '' });
+      const sw = o.none ? undefined : { controller: o.ctl ? { scriptURL: o.ctl } : null, register: (u) => {
+        log.reg.push(u); const x = regs.length ? regs.shift() : 'on';
+        return x === 'no' ? Promise.reject(new Error('refused')) : Promise.resolve(x === 'on' ? { active: { state: 'activated' } } : x.state === 'activated' ? { active: x } : { installing: x, active: x.old });
+      } };
+      const ctx = { navigator: { serviceWorker: sw }, location: { href: 'https://x.test/igra/beta/21/index.html', reload() { log.reload++; } }, URL, Promise, Error,
+        sessionStorage: { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { if (o.full) throw new Error('full'); store[k] = v; }, removeItem: (k) => { delete store[k]; } },
+        window: { stop() { log.stop++; } }, document: { documentElement: { set innerHTML(v) { log.html = v; } }, getElementById: el }, console: { warn() { log.warn++; } },
+        caches: { open: () => Promise.resolve({ keys: () => Promise.resolve((o.saved || []).map(u => ({ url: SCOPE + u }))) }) },
+        fetch: () => (o.off ? Promise.reject(new Error('offline')) : Promise.resolve({ ok: true, text: () => Promise.resolve('') })),
+        DOMParser: function () { this.parseFromString = () => ({ querySelectorAll: () => ['js/a.js?v=1', 'js/b.js?v=1', 'css/c.css?v=1', 'https://y.test/z.js'].map(u => ({ getAttribute: (k) => (k === 'src' ? u : null) })) }); },
+        setInterval: (f) => { every = f; }, setTimeout: (f, ms) => { timers.push({ at: now + ms / 1000, f }); } };
       vm.runInNewContext(PAGE_HEAD.replace(/^<script>|<\/script>\s*$/g, ''), ctx);
+      log.text = () => el('p-text').textContent; log.btn = el('p-again');
+      const settle = async () => { for (let i = 0; i < 4; i++) await tick(); };
+      log.sec = async (n) => { await settle(); for (let i = 0; i < n; i++) { now++; for (const t of timers.filter(t => t.at <= now)) { timers.splice(timers.indexOf(t), 1); t.f(); } if (every) every(); await settle(); } };
       return log;
     };
     const mine = page({ ctl: SCOPE + 'sw.js' }), mineQ = page({ ctl: SCOPE + 'sw.js?x=1' }), root = page({ ctl: 'https://x.test/igra/sw.js' }), fresh = page({});
@@ -247,9 +263,45 @@ try {
     check('the short script: run by the preview\'s own service worker, the page goes on', mine.stop === 0 && mine.reg.length === 0 && mineQ.stop === 0);
     check('the short script: run by main\'s or by none, the page stops, the preview\'s own is installed and the page opened again',
       root.stop === 1 && root.reg.join() === 'sw.js' && root.reload === 1 && /Predogled se pripravlja/.test(root.html) && fresh.stop === 1 && fresh.reload === 1);
-    const loop = page({ ctl: 'https://x.test/igra/sw.js', stored: 95000 }), noSw = page({ none: true });
-    check('the short script: opened again within seconds and still not run by it, or no service worker at all: the page goes on with a warning',
+    const loop = page({ ctl: 'https://x.test/igra/sw.js', store: root.store }), noSw = page({ none: true });
+    check('the short script: opened again by itself and still not run by it, or no service worker at all: the page goes on with a warning',
       loop.stop === 0 && loop.reg.length === 0 && loop.warn === 1 && noSw.stop === 0 && noSw.warn === 1);
+    const full = page({ full: true }); await full.sec(0);
+    check('the short script: nowhere to note that it opened the page again: a button, not a reload by itself', full.reload === 0 && !full.btn.hidden && (full.btn.onclick(), full.reload === 1));
+
+    // the waiting page: progress, retries, the button
+    const w1 = worker('installing'), saved = ['js/a.js?v=1', 'assets/other.webp'], p1 = page({ regs: [w1], saved });
+    await p1.sec(1);
+    const t1 = p1.text(); saved.push('js/b.js?v=1'); await p1.sec(1); const t2 = p1.text();
+    check('the waiting page: how many of the linked files are saved, and that the first time takes a while', t1 === 'Prenašam 1 od 3 datotek' && t2 === 'Prenašam 2 od 3 datotek' && /Prvič traja minuto ali dve/.test(p1.html), t1 + ' | ' + t2);
+    saved.push('css/c.css?v=1', ''); w1.to('activated'); await p1.sec(0);
+    check('everything saved: the page opened again once', p1.reload === 1 && p1.reg.join() === 'sw.js' && (await p1.sec(200), p1.reload === 1 && p1.reg.length === 1));
+    const half = worker('installing'), rest = worker('installing'), s2 = ['js/a.js?v=1'], p2 = page({ regs: [half, rest], saved: s2 });
+    await p2.sec(1); half.to('activated'); await p2.sec(0);
+    const t3 = p2.text(), r3 = p2.reload; await p2.sec(5);
+    check('the save broke off (the worker runs, the page itself is not saved): no reload, tried again at another address', r3 === 0 && /Poskušam znova \(1 od 3\)/.test(t3) && p2.reg.length === 2 && /^sw\.js\?znova=\d+$/.test(p2.reg[1]), t3 + ' | ' + p2.reg.join());
+    s2.push(''); rest.to('activated'); await p2.sec(0);
+    check('the retry saved the rest: the page opened again', p2.reload === 1);
+    const dead = worker('installing'), p4 = page({ regs: [dead, 'no', 'no', 'no', worker('installing')], off: true });
+    await p4.sec(0); dead.to('redundant'); await p4.sec(120);
+    const n4 = p4.reg.length; await p4.sec(300);
+    check('a redundant worker, then refused: three retries, then the button, no more by itself and no reload', n4 === 4 && p4.reg.length === 4 && p4.reload === 0 && !p4.btn.hidden && p4.btn.textContent === 'Poskusi znova' && /ustavil/.test(p4.text()), p4.reg.length + ', ' + p4.text());
+    p4.btn.onclick(); await p4.sec(0);
+    check('the button starts the download again', p4.reg.length === 5 && p4.btn.hidden && p4.reload === 0 && /Nadaljujem/.test(p4.text()));
+    const hung = worker('installing'), p5 = page({ regs: [hung, worker('installing')], saved: ['js/a.js?v=1'] });
+    await p5.sec(30); const t5 = p5.text(), said5 = hung.said.length; await p5.sec(35); const asked5 = hung.said.join(); await p5.sec(20);
+    check('nothing new for a minute: says it waits, the worker told to break off, then tried again', /Čakam na povezavo/.test(t5) && said5 === 0 && asked5 === 'predogled-prekini' && p5.reg.length === 2 && p5.reload === 0, t5 + ' | ' + asked5 + ' | ' + p5.reg.length);
+    const bad3 = () => worker('activated'), odd = { regs: [worker('installing'), bad3(), bad3(), bad3()], saved: ['js/a.js?v=1'] }, p6 = page(odd);
+    await p6.sec(0); odd.regs[0].to('activated'); await p6.sec(60);
+    check('one file that never saves while the server answers: after three retries the game opens', p6.reg.length === 4 && p6.reload === 1 && p6.btn.hidden, p6.reg.length + ', ' + p6.reload);
+
+    // the handler: the install's downloads can be broken off, the others not
+    const on = {}, sig = [], self2 = { registration: { scope: SCOPE }, addEventListener: (k, f) => { on[k] = f; }, fetch: (u, x) => { sig.push(x && x.signal); return u; } }, own2 = self2.fetch;
+    vm.runInNewContext(SW_HEAD, { self: self2, fetch: () => Promise.resolve({ ok: false }), URL, Set, Promise, AbortController, console });
+    on.message({ data: 'predogled-prekini' }); on.install(); self2.fetch('a', { cache: 'no-cache' }); on.message({ data: 'x' });
+    const before2 = sig[0].aborted; on.message({ data: 'predogled-prekini' });
+    const cut = sig[0].aborted, after2 = self2.fetch === own2; on.install(); self2.fetch('b'); on.activate(); on.message({ data: 'predogled-prekini' });
+    check('the handler: the page breaks the install\'s downloads off; once it runs, nothing is broken off', !before2 && cut && after2 && self2.fetch === own2 && !sig[1].aborted);
   };
   later = run4().catch(e => check('the handler and the short script', false, String(e && e.stack || e).split('\n').slice(0, 3).join(' | ')));
 } catch (e) { check('shareAssets on trees in a temp folder', false, String(e && e.stack || e).split('\n').slice(0, 3).join(' | ')); }
