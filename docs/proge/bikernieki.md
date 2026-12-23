@@ -53,7 +53,7 @@ Vsa proga pregledana s kamero za avtom na vsakih 100 m in primerjana z OSM in vi
 - **Preverjeno, brez spremembe:** drevoredi, travniki do 62 m od proge (drevesa v njih so po večini OSM drevoredi), steze, betonski bloki in stavbe.
 
 **Nova vprašanja (ni dokazano ali čaka odločitev):**
-1. Druga odprta streha (OSM `building=roof`, 2.861–2.871 m desno, 8–15 m od osi) po OSM leži na mestu, kjer ima igra peščeno izletno cono (ograja je 24 m od osi). Ni narisana. Kaj z njo, je odvisno od odločitve o pesku (`d12-bikernieki-pesek`).
+1. Druga odprta streha (OSM `building=roof`, 2.861–2.871 m desno, 8–15 m od osi) po OSM leži na mestu, kjer ima igra peščeno izletno cono (ograja je 24 m od osi). **Odločeno 23. 12. (kartica 328, možnost 3): narisana je, stebri imajo trk; glej »Tretja faza«.**
 2. Višina strehe (3 m), debelina in barva stebrov ter namen objekta: v OSM jih ni, privzeto.
 
 ![Pred in potem: odprta streha ob zahodnem ovinku (kamera pri 1900 m)](../slike/bikernieki/streha-1900m-pred-po.webp)
@@ -82,3 +82,29 @@ Ograja igre stoji ponekod dlje od ceste kot v resnici, zato del objektov iz OSM 
 
 - **Popravljeno: migotanje reber na strehah tribun** (`js/world-bikernieki.js`, `calmRoofs`). Rebra v sliki pločevine (vsakih 0,5 m, široka 5–10 cm) so bila od daleč ožja od pike in so med vožnjo drobno migotala. Zdaj preidejo v srednji ton pločevine; pri kameri za avtom izginejo tudi na bližnjih strehah, ostala bi samo čisto od blizu. Povprečno nihanje svetlosti pike med tremi zaporednimi slikami (0–255, kamera za avtom, korak 0,5 m): 3400 m 5,25 → 0,43, 3470 m 2,34 → 0,27, 3498 m 1,82 → 0,24.
 - **Popravljeno: zeleni zobci ob ograji (~3000 m levo)** (`js/world-bikernieki-obcestje.js`, `offVerge`). Asfalt parkirišča je iz celic 4 × 4 m; ob poševni ograji so bile izpuščene cele celice, zato je bil rob stopničast, ploskev pa se je sekala s skoraj enako visokim travnim robom (`js/world-rbring.js`, `rbVerge`, do 3,2 m za ograjo). Zdaj je asfalt odrezan po črti 3,3 m za ograjo: med njima je enakomeren pas trave. Drevesa, košnja, os, širina ceste in trki so nespremenjeni.
+
+## Tretja faza: streha v izletni coni (kartica 328, 23. 12. 2026)
+
+Uporabnik je izbral možnost 3: streho narišemo v vsakem primeru, tudi pred ograjo, stebri dobijo trk.
+
+- **Narisano:** druga odprta streha (OSM `building=roof`) stoji na pravem mestu v desnem pesku, 2.860–2.868 m za štartom, 7,8–14,5 m desno od osi (rob asfalta je 5,5 m od osi, ograja 24,4 m; streha je torej 2,3 m od asfalta in 9,9 m pred ograjo). Tloris 6,4 × 10,5 m po OSM. Višina 3 m, plošča 0,2 m, stebri s polmerom 7 cm in barva so **ocena** (v OSM jih ni), enako kot pri prvi strehi.
+- **Trk:** štirje stebri so trdna ovira za vse avte (`pillars` v `js/tracks/bikernieki.js`, v jedru `Track._pillars`, isti preskus kot za sredino otoka v krožišču). Plošča strehe nima trka, avto pelje pod njo.
+- **Prva streha (~1.925 m levo) je nespremenjena:** stebri ostanejo za ograjo, brez trka.
+
+**Izmerjeno pred in po (avto v prostem teku naravnost v steber, pesek):**
+
+| Hitrost | Pred | Po |
+|---|---|---|
+| 8 m/s | pelje skozi, udarec 0 | ustavi se, udarec 6,3 m/s, škoda 11 % |
+| 15 m/s | pelje skozi, udarec 0 | ustavi se, udarec 13,6 m/s, škoda 31 % |
+| 30 m/s | pelje skozi, udarec 0 | ustavi se, udarec 28,7 m/s, škoda 73 % |
+
+Dirka 13 avtov na 2 kroga (isto seme): zmagovalec 172,642 s pred in po, zadnji 184,508 s pred in po; noben avto ne pride stebru bliže kot 7,9 m. Rob trka ob ograji, os, širina in naklon ceste so nespremenjeni; fizika vožnje nespremenjena. Avti, ki jih vodi računalnik, stebrov ne obvozijo sami (na idealni črti jih ni).
+
+Risanje: ena plošča in štirje stebri v obstoječem kosu okolice, brez novega klica risanja (pod 200 oglišč). Potreben golden: `tests/golden/proge/bikernieki.json` (svet) in `perf.json`; ni osvežen.
+
+![Pred in potem, kamera pri 2820 m](../slike/bikernieki-faza-3/streha-2820m-pred-po.webp)
+
+![Pred in potem, kamera pri 2845 m](../slike/bikernieki-faza-3/streha-2845m-pred-po.webp)
+
+![Pred in potem, kamera pri 2875 m](../slike/bikernieki-faza-3/streha-2875m-pred-po.webp)

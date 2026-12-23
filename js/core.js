@@ -1274,6 +1274,9 @@ const Core = (function () {
         R.shut = (r.shut || []).map(t => ({ ux: Math.cos(t), uz: Math.sin(t), h: 0.25, r0: R.rs - 0.5, r1: R.zr + 12 }));
         return R; });
       this._tall = this.rings.filter(R => R.tall); if (!this._tall.length) this._tall = null;   // (Track.surface: the tall grass's islands)
+      // def.pillars [[x, z, radius], ...]: fixed round posts on the ground the cars drive on (Biķernieki: the open roof's four in the run-off); solid
+      // as a tall island's middle (wallCollide), nothing else of an island
+      this._pillars = (this.def.pillars || []).map(p => ({ x: p[0], z: p[1], mid: p[2] })); this._round = (this._tall || []).concat(this._pillars); if (!this._round.length) this._round = null;
       if (this.def.ringH) this._buildRingH();
       // curbs where curvature is meaningful (both sides), dilated — but not on makadam (rally) roads
       const cb = new Uint8Array(N);
@@ -4759,7 +4762,8 @@ const Core = (function () {
     }
     // a tall island's middle (def.rings isl 'tall': R.mid across, the stone in its ring of tyres, narrower than a car is long): the car's body as its circles along it
     // (as carCollide's), not only its corners, so that it cannot slide over it sideways
-    if (trk._tall && c.circles) for (const R of trk._tall) {   // (c.circles: a car; a bare probe (the tests' points) meets the middle at its corners above, R.rs)
+    // (trk._round: those and def.pillars, the fixed round posts)
+    if (trk._round && c.circles) for (const R of trk._round) {   // (c.circles: a car; a bare probe (the tests' points) meets the middle at its corners above, R.rs)
       const dx0 = c.x - R.x, dz0 = c.z - R.z, reach = R.mid + c.rad + Math.max(Math.abs(c.circles[0]), Math.abs(c.circles[c.circles.length - 1])); if (dx0 * dx0 + dz0 * dz0 > reach * reach) continue;
       for (let i = 0; i < c.circles.length; i++) {
         const ox = ch * c.circles[i], oz = sh * c.circles[i], ex = c.x + ox - R.x, ez = c.z + oz - R.z, d = Math.hypot(ex, ez) || 1e-6, pen = R.mid + c.rad - d; if (pen <= 0) continue;
