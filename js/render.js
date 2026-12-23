@@ -4778,12 +4778,55 @@ const Render = (function () {
     if (!on) { if (v.beam) v.beam.visible = false; return; }
     if (!v.beam) {
       if (!beamTex) beamTex = beamTexture();
-      const M = v.car.m, g = new THREE.PlaneGeometry(9, 22); g.rotateX(-Math.PI / 2); g.rotateY(Math.PI / 2); g.translate(M.len * 0.5 + 10.5, 0.08, 0);   // (the texture's top row, the lamps (uv v 1: flipY), at the car's nose, its far end 22 m ahead)
+      const M = v.car.m, g = new THREE.PlaneGeometry(9, 22, 4, 8); g.rotateX(-Math.PI / 2); g.rotateY(Math.PI / 2); g.translate(M.len * 0.5 + 10.5, 0.08, 0);   // (the texture's top row, the lamps (uv v 1: flipY), at the car's nose, its far end 22 m ahead; nine rows along it, five vertices across each: beamFit)
+      g.computeBoundingSphere(); g.boundingSphere.radius += 8;   // (its rows move up and down with the road, beamFit: the view's culling still finds it)
       v.beam = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: beamTex, color: 0xffe9c6, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
       v.beam.renderOrder = 1; v.grp.add(v.beam);
     }
     v.beam.visible = true; v.beam.material.opacity = (todK <= 0.5 ? 0.18 * sstep(0.2, 0.5, todK) : 0.18 + 0.18 * (todK - 0.5) / 0.5) * (nOk === 2 ? 1 : 0.55);   // (dusk 0.18, night 0.36; one lamp left: half the light)
     v.beam.position.z = nOk === 2 ? 0 : (LB[0] ? 1 : -1) * v.car.m.wid * 0.22;   // (one lamp left: half the light, on its side)
+  }
+  // the beam lies on the road: each of its nine rows (2.75 m apart) at the road's height under it, not in the car's own plane: where the slope
+  // changes within the 22 m a stiff plane dived under the road (cut off with a sharp straight edge) or floated over a crest. The road's height
+  // under a row: the centre line's profile at the line's nearest point to the row's middle (found from sample to sample out from the car's own,
+  // so on the car's own level of a bridge and at the bend's height where the beam runs straight off a hairpin); the row leans across as the
+  // road does between 1.5 m either side of its middle (in a tight bend the road rises faster on its inside). A road with its own relief across
+  // (Track.bank: a banked bend, Killar's ruts): each of the row's five vertices at the surface's height under it (Track.bankAt), less the lean
+  // the car itself has from the surface under it (c.bankSl, as updateCars' bankT). On a level road or an even slope: the plane it was. In the air: on the road under the car. Off the road's own surface (a side road, a roundabout's zone, a hillside, a fall):
+  // the car's plane, as before. (y: the car's own height)
+  const _bfE = {}, _bfK = {}, _bfI = [0, 0, 0, 0, 0];
+  function beamS(T, x, z, i) {   // (the s of the centre line's nearest point to (x, z), sought from sample i; _bfE.i: the sample found)
+    const px = T.px, pz = T.pz, N = T.N, open = T.open; let d = (x - px[i]) * (x - px[i]) + (z - pz[i]) * (z - pz[i]);
+    for (let g = 0; g < 16; g++) {
+      const a = open ? Math.min(N - 1, i + 1) : (i + 1) % N, da = (x - px[a]) * (x - px[a]) + (z - pz[a]) * (z - pz[a]); if (da < d) { i = a; d = da; continue; }
+      const b = open ? Math.max(0, i - 1) : (i + N - 1) % N, db = (x - px[b]) * (x - px[b]) + (z - pz[b]) * (z - pz[b]); if (db < d) { i = b; d = db; continue; }
+      break;
+    }
+    _bfE.i = i; _bfE.d = (x - px[i]) * T.nx[i] + (z - pz[i]) * T.nz[i]; const al = (x - px[i]) * T.tx[i] + (z - pz[i]) * T.tz[i];
+    return i * T.ds + Math.max(-T.ds, Math.min(T.ds, al));
+  }
+  function beamY(T, x, z, i, ds) { const s = beamS(T, x, z, i); let y = T.elevAt(s + ds, _bfE).y; if (T.bank) y += T.bankAt(s, _bfE.d, _bfK).dy; return y; }
+  function beamFit(v, c, h, y) {
+    const T = curTrack, B = v.beam, P = B.geometry.attributes.position, A = P.array, q = c.q, n = A.length / 15;
+    const fit = T && T.hasElev && q && !(q.k >= 0 && q.fb > 0) && !T.def.ringH && !(c.hl && c.hl.on) && !(c.fall && c.fall.b) && !v.fb;
+    let ch = false;
+    if (fit) {
+      const g = v.grp, rz = g.rotation.z, sp = Math.sin(rz), cp = Math.cos(rz), k = 1 / Math.max(0.5, cp * Math.cos(g.rotation.x)), fx = Math.cos(h), fz = Math.sin(h), bank = !!T.bank;
+      const s0 = T.def.barrier ? T.hs(q) : q.s, y0 = T.elevAt(s0, _bfE).y + (bank ? T.bankAt(q.s, q.d, _bfK).dy : 0), ds = s0 - q.s, up = c.air ? Math.max(0, g.position.y - c.roadY) : g.position.y - y;   // (up: the car over the road, in a jump; on a jack, a kerb, a bit of debris)
+      const bx = c.bnx != null ? c.bnx : q.nx, bz = c.bnz != null ? c.bnz : q.nz, sl = bank && c.bankSl && !c.air ? c.bankSl * (bz * fx - bx * fz) : 0, i0 = T.idx(q.s);   // (sl: the car's own lean with the surface, m up per m to its +z side)
+      for (let u = 0; u < 5; u++) _bfI[u] = i0;
+      for (let j = 0; j < n; j++) {
+        const o = j * 15, lx = A[o], cx = g.position.x + lx * cp * fx, cz = g.position.z + lx * cp * fz, yc = beamY(T, cx, cz, _bfI[2], ds), m = 0.08 + (yc - y0 - up - lx * sp) * k; _bfI[2] = _bfE.i;
+        let t = 0;
+        if (!bank) { const ya = beamY(T, cx - 1.5 * fz, cz + 1.5 * fx, _bfI[0], ds); _bfI[0] = _bfE.i; const yb = beamY(T, cx + 1.5 * fz, cz - 1.5 * fx, _bfI[4], ds); _bfI[4] = _bfE.i; t = Math.max(-0.6, Math.min(0.6, (ya - yb) * 1.5)) / 4.5; }   // (per metre across; the ends 4.5 m out at most 0.6 m off the middle)
+        for (let u = 0; u < 5; u++) {
+          const a = o + u * 3 + 1, lz = A[a + 1]; let ly = m;
+          if (u !== 2) { if (bank) { const yu = beamY(T, cx - lz * fz, cz + lz * fx, _bfI[u], ds); _bfI[u] = _bfE.i; ly += Math.max(-0.6, Math.min(0.6, yu - yc - sl * lz)) * k; } else ly += t * lz * k; }
+          if (Math.abs(ly - A[a]) > 0.002) { A[a] = ly; ch = true; }
+        }
+      }
+    } else for (let a = 1; a < A.length; a += 3) if (A[a] !== 0.08) { A[a] = 0.08; ch = true; }
+    if (ch) P.needsUpdate = true;
   }
   // winter: snowflakes instead of the rain's streaks (a box of flakes around the view centre, drifting down)
   class Snow {
@@ -7767,6 +7810,7 @@ const Render = (function () {
       v.broll = (v.broll || 0) + (bankT - (v.broll || 0)) * Math.min(1, dt * 10);
       if (v.fb && !fb) fallBack(v, pitchTarget, bankT, dt);   // (put back on the road after its fall: standing there at once)
       v.grp.rotation.set(v.broll + (c.nvR || 0), -h, v.gpitch + (jk ? crew.liftP : 0) + (c.nvP || 0), 'YZX');   // whole car (incl. separate front wheels) follows the slope (and the bank)
+      if (vis && v.beam && v.beam.visible) beamFit(v, c, h, y);   // (the night beam's rows on the road ahead)
       const by = Math.abs(v.roll) * 0.4 + (c.onCurb ? Math.sin(time * 60) * 0.015 : 0) - (v.dl ? v.dl.low : 0);
       if (lazy) { v.lazy = true; v.poseY = by; }
       else { v.lazy = false; v.bodyG.rotation.set(v.roll, 0, v.pitch); v.bodyG.position.set(0, by, 0); }   // (all of it: the sag below turns the whole offset each frame)
