@@ -39,28 +39,28 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // the nose: the lamps in their own outline, the grille between them, the indicators under them; the extra lamps on the bumper and the bull bar
       zarometi: { x: 2.465, y0: 1.84, lean: 0, zc: 0.78, yc: 1.84, s: 0.9, hosts: ['headL', 'headR'], shape: [[-0.19, -0.1], [0.19, -0.1], [0.19, 0.1], [-0.19, 0.1]], bulge: 0, ringW: 0.008 },
       maska: { x: 2.462, y0: 1.78, lean: 0, yc: 1.78, w: 1.04, h: 0.3, comb: 2 },
-      zmigavci: { front: { x: 2.463, y: 1.62, z: 0.78, w: 0.36, h: 0.06, part: 'body' }, side: { x: 2.3, y: 1.83, z: 1.145, host: 'body' }, rear: { x: -2.552, y: 1.43, z: 0.8, part: 'bumperR' } },
+      zmigavci: { front: { x: 2.463, y: 1.62, z: 0.78, w: 0.36, h: 0.06, part: 'body' }, side: { x: 2.3, y: 1.83, z: 1.136, host: 'body' }, rear: { x: -2.552, y: 1.43, z: 0.8, part: 'bumperR' } },
       relijske_luci: { bumper: [2.514, 1.43, 0.85], nose: [2.53, 2.15], foot: 2.0, feet: 0.5, intake: [2.52, 1.335, 1.2, 0.05], roof: [0.8, 0.6], pod: [2.635, 1.62, 2.08, 0.62], part: 'bumperF' },
       hauba: { x0: 1.66, x1: 2.44, w: 0.9, bulge: 0.6, rel: true, cells: 2 },
       // the sides: the doors, the mirrors on the sills of their windows, the fuel cap behind
-      vrata: { x: [0.22, 1.6], y: [1.39, 2.24], handle: [0.4, 2.2, 1.157, 0.18, 0.04], win: [[0.24, 0.06], [0.83, 0.06], [0.83, 0.88], [0.24, 0.88]], rub: 1.55, crease: [1.5, 1.6] },
+      vrata: { x: [0.22, 0.86], y: [1.39, 2.24], handle: [0.4, 2.2, 1.15, 0.18, 0.04], win: [[0.24, 0.06], [0.83, 0.06], [0.83, 0.88], [0.24, 0.88]], rub: 1.55, crease: [1.5, 1.6], netIn: 0.007, rubSide: true },
       ogledala: { x: 1.04, y: 2.45, z: 1.32, w: 0.12, h: 0.22, d: 0.16, z0: 1.1 },
-      zamasek: { x: -2.3, y: 1.83, z: 1.145, r: 0.045 },
+      zamasek: { x: -2.3, y: 1.83, z: 1.133, r: 0.045 },
       // the roof: the hatch and the scoop under the rack's cross bars, the aerials beside them, the wing at the tail
       streha: { x0: -2.2, x1: 0.5, xf: 0.24, xr: -0.28, part: 'body' }, stresna_zajemalka: { x: 0.24, z: 0, back: -0.46, part: 'body' },
       antena: { x: -0.65, z: 0.6, fin: [-1.65, 0], front: [0.15, 0.6], whip: -0.6, part: 'body' }, krilo: { x: -2.38, w: 0.95, part: 'body', s: 1.4 },
       // the tail: the lamps in their upright surrounds, the twin doors' panel and windows, the exhaust's tips, the hooks on both bumpers
       zadnje_luci: { x: -2.472, zc: 0.9, yc: 1.9, w: 0.14, h: 0.3, s: 1.4, shape: [[-0.09, -0.28], [0.09, -0.28], [0.09, 0.28], [-0.09, 0.28]], hosts: ['tailL', 'tailR'], bar: { x: -2.49, y: 1.95, w: 0.78, part: 'tailgate' } },
       prtljaznik: { x: [-2.48, -2.48], face: [-2.488, 1.66, 2.3], w: 0.78, part: 'tailgate' },
-      zaluzije: { x0: -2.49, y0: 2.36, x1: -2.49, y1: 2.85, w: 0.74, part: 'tailgate' },
-      auspuh: { x: -2.5, y: 1.2, z: 0.33, r: 0.044, len: 0.12, part: 'body', drum: 1.24, pipe: 1.24, drumX: -2.2, pipeX: -1.2 },
+      zaluzije: { x0: -2.486, y0: 2.36, x1: -2.486, y1: 2.85, w: 0.74, part: 'tailgate' },
+      auspuh: { x: -2.5, y: 1.2, z: 0.33, r: 0.044, len: 0.12, part: 'body', drum: 1.272, pipe: 1.3, drumX: -2.2, pipeX: -1.2, valve: true, hang: 1.325 },
       vlecne_kljuke: { f: [2.52, 1.43, 0.46], r: [-2.55, 1.43, 0.5] },
       // the paint and what lies on it
       barva: {}, zatemnitev: {}, luc_pod_avtom: {}, gume: {}, celjusti: { r: [0.15, 0.28], a: [70, 125] },
       crte: { z: [0.3, 0.5], x: [[1.66, 2.44], [-2.3, 0.5]], dy: 0.8 }, soncni_pas: { x: [0.87, 0.99] },
       nalepke: { side: [[-0.9, 0.18], [0.24, 0.95]], y: [1.4, 1.95], hood: { x: [1.68, 2.36], z: [0.3, 0.72] }, roof: { x: [-2.3, 0.45] } },
       // under the bonnet and in the chassis
-      filter_zraka: { x: 1.72, y: 1.98, z: 0.68 }, akumulator: { x: 1.9, y: 1.98, z: -0.68 }, turbo: { x: 2.22, y: 1.8, z: -0.5 }, cip: { x: 1.7, y: 1.98, z: -0.62 },
+      filter_zraka: { x: 1.76, y: 1.952, z: 0.46 }, akumulator: { x: 1.9, y: 1.98, z: -0.68 }, turbo: { x: 2.22, y: 1.8, z: -0.5, twin: [-0.01, 0.08], ic: [2.28, 1.75, -0.3] }, cip: { x: 1.7, y: 1.98, z: -0.62 },
       vzmeti: { in: 0.55, top: 1.75, seat: 0.92 }, amortizerji: { in: 0.55, top: 1.75 }, stabilizatorji: { in: 0.52, floor: 1.08 }, dim_gum: {},
     },
     // the look (KIT API v1; look units = metres): one loft from the rear hatch to the nose, the box under the flat roof (glass all round),
@@ -162,7 +162,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             for (const sd of [-1, 1]) bar([X + dir * 0.1, 0.7, sd * 0.42], [X + dir * 0.95, 0.98, sd * 0.48], 0.04);
           }
           K.box(0.6, 0.9, 0, 0.7, 0.32, 0.4, 0, D);
-          bar([0.0, 0.92, 0.12], [1.52, 0.84, 0.12], 0.045, [0.5, 0.5, 0.53]); bar([-0.16, 0.92, 0.12], [-1.48, 0.84, 0.12], 0.045, [0.5, 0.5, 0.53]);
+          bar([0.0, 0.92, 0.12], [1.52, 0.84, 0.12], 0.045, [0.5, 0.5, 0.53]); bar([0.02, 0.92, 0.12], [-1.48, 0.84, 0.12], 0.045, [0.5, 0.5, 0.53]);   // (the two shafts meet under the transfer box)
           const coil = (A, Bp, t0, t1, rs, n) => { const at = (t) => [0, 1, 2].map(i => A[i] + (Bp[i] - A[i]) * t); K.bar(A, Bp, 0.06, CH, { n: 4 }); K.bar(at(t0), at(t1), rs, S, { n }); };
           for (const sd of [-1, 1]) for (const dx of [-0.24, 0.24]) for (const X of [K.fx, K.rx]) coil([X + dx, 0.9, sd * 0.56], [X + dx * 1.3, 1.95, sd * 0.44], 0, 0.36, 0.11, 5);
         });
@@ -297,7 +297,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             for (const x of [-2.2, -1.9, -1.6, -1.3, -1.0]) down(x - 0.03, x + 0.03, -0.6, 0.6, 1.319, RIB);
             for (const x of [1.7, 1.9, 2.1]) down(x - 0.015, x + 0.015, -0.17, 0.17, 1.168, PAN);
             bar([-0.4, 1.04, 0.03], [-0.36, 1.04, 0.465], 0.009, FU, 3); bar([-0.36, 1.04, 0.465], [1.5, 1.04, 0.465], 0.009, FU, 3); bar([1.5, 1.04, 0.465], [1.56, 1.33, 0.4], 0.009, FU, 3);   // the fuel line, along the right rail
-            for (const [a, b] of [[[0.0, 0.92, 0.12], [1.52, 0.84, 0.12]], [[-0.16, 0.92, 0.12], [-1.48, 0.84, 0.12]]]) bar(mix(a, b, 0.64), mix(a, b, 0.78), 0.058, ST, 4);   // the shafts' slip joints
+            for (const [a, b] of [[[0.0, 0.92, 0.12], [1.52, 0.84, 0.12]], [[0.02, 0.92, 0.12], [-1.48, 0.84, 0.12]]]) bar(mix(a, b, 0.64), mix(a, b, 0.78), 0.058, ST, 4);   // the shafts' slip joints
             for (const X of [K.fx, K.rx]) {
               const dir = X > 0 ? -1 : 1, xt = X - dir * 0.32;
               K.cyl([xt, 0.8, -0.3], [xt, 0.8, 0.12], 0.045, RIB, { n: 4 });                       // the steering ram on the tie rod
