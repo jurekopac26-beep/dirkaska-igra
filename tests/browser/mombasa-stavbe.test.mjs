@@ -25,21 +25,24 @@ try {
       min = Math.min(min, b); if (b < HW) on.push([+bx.toFixed(1), +bz.toFixed(1), +b.toFixed(2)]);
       const s = sOf(bx, bz); if (s >= 270 && s <= 510 && b < 40) { nS++; minS = Math.min(minS, b); }
     }
-    // the six of OSM's buildings that reach onto the asphalt in the source: what is drawn of each (the blocks whose centres lie in its box)
+    // the six of OSM's buildings that reach onto the asphalt in the source: what is drawn of each (the blocks whose centres lie in its outline,
+    // LD.bldO, or in its box where OSM has a rectangle: a neighbour within the box of an L-shaped house is not its own) against the outline's area
+    const OUT = new Map(LD.bldO || []), inP = (p, x, z) => { let c = false; for (let a = 0, b = p.length - 2; a < p.length; b = a, a += 2) if ((p[a + 1] > z) !== (p[b + 1] > z) && x < (p[b] - p[a]) * (z - p[a + 1]) / (p[b + 1] - p[a + 1]) + p[a]) c = !c; return c; };
+    const areaP = (p) => { let t = 0; for (let a = 0, b = p.length - 2; a < p.length; b = a, a += 2) t += p[b] * p[a + 1] - p[a] * p[b + 1]; return Math.abs(t) / 2; };
     const six = [32, 38, 39, 41, 49, 50].map(k => {
-      const [x, z, L, Wd, a] = LD.bld[k], ca = Math.cos(a), sa = Math.sin(a);
-      const parts = TL.filter(([bx, bz]) => { const dx = bx - x, dz = bz - z; return Math.abs(dx * ca + dz * sa) <= L / 2 + 0.01 && Math.abs(-dx * sa + dz * ca) <= Wd / 2 + 0.01; });
+      const [x, z, L, Wd, a] = LD.bld[k], ca = Math.cos(a), sa = Math.sin(a), o = OUT.get(k), full = o ? areaP(o) : L * Wd;
+      const parts = TL.filter(([bx, bz]) => { const dx = bx - x, dz = bz - z; return o ? inP(o, bx, bz) : Math.abs(dx * ca + dz * sa) <= L / 2 + 0.01 && Math.abs(-dx * sa + dz * ca) <= Wd / 2 + 0.01; });
       let src = 1e9; for (const [a1, b1] of [[1, 1], [1, -1], [-1, 1], [-1, -1], [1, 0], [-1, 0], [0, 1], [0, -1]]) src = Math.min(src, dist(x + ca * a1 * L / 2 - sa * b1 * Wd / 2, z + sa * a1 * L / 2 + ca * b1 * Wd / 2));
-      return { k, n: parts.length, share: parts.reduce((t, p) => t + p[2] * p[3], 0) / (L * Wd), src };
+      return { k, n: parts.length, area: parts.reduce((t, p) => t + p[2] * p[3], 0), full, box: L * Wd, src };
     });
     return { n: TL.length, min, on: on.slice(0, 6), nOn: on.length, nS, minS, six, st: W.stats };
   }, OPP);
   T.check('the world gives its buildings\' footprints, whole, cut back and invented', r.n > 200, `${r.n} footprints`);
   T.check('no building on the other carriageway\'s asphalt (3.5 m each side of the axis of the source)', r.nOn === 0 && r.min >= 3.5, `nearest ${r.min.toFixed(2)} m from the axis; on it ${r.nOn} ${JSON.stringify(r.on)}`);
   T.check('nor on the straight beside it, 270-510 m, where the buildings stand along it', r.nS >= 5 && r.minS >= 3.5, `${r.nS} buildings within 40 m of it, the nearest ${r.minS.toFixed(2)} m from the axis`);
-  T.check('the six of OSM\'s buildings that reach onto it in the source are cut back, none removed: at least half of each stands',
-    r.six.every(b => b.src < 3.5 && b.n >= 1 && b.share >= 0.5) && r.st.cutOpp === 6 && r.st.cutNo.join(',') === '78,79',
-    r.six.map(b => `${b.k}: ${b.n} blocks, ${Math.round(b.share * 100)} %`).join('; ') + `; cutOpp ${r.st.cutOpp}, cutNo ${r.st.cutNo.join(',')}`);
+  T.check('the six of OSM\'s buildings that reach onto it in the source are cut back, none removed: at least half of each one\'s outline stands, in at most three blocks',
+    r.six.every(b => b.src < 3.5 && b.n >= 1 && b.n <= 3 && b.area >= 0.5 * b.full && b.area <= 1.05 * b.full) && r.st.cutOpp === 6 && r.st.cutNo.join(',') === '78,79',
+    r.six.map(b => `${b.k}: ${b.n} blocks, ${Math.round(b.area)} of ${Math.round(b.full)} m2 = ${Math.round(b.area / b.full * 100)} % (box ${Math.round(b.area / b.box * 100)} %)`).join('; ') + `; cutOpp ${r.st.cutOpp}, cutNo ${r.st.cutNo.join(',')}`);
   T.check('no errors', errors.length === 0, errors.slice(0, 3).join(' | '));
 } finally {
   await browser.close(); await srv.close();
