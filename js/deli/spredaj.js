@@ -16,8 +16,9 @@
        many times the cells along it: they follow it; 1) }: in the bonnet's part
      maska: { x, y0, lean: the face between the lamps (x at y0, leaning back lean per metre up), yc: the grille's middle, w, h: its room,
        comb: the honeycomb's cells this many times bigger (1; a wide grille, GOZDAR's, within the room for one car with parts) }
-     zmigavci: { front: { x, y, z, w, h, part, parts: [left, right] }, side: { x, y, z, host, hosts: [left, right] }, rear: { x, y, z, part }, mirror: { x, y, z, w, parts } }: the
-             indicators on the front bumper, the repeaters on the fenders (z out from the middle; hosts: each on its own fender), the rear's on the rear bumper, the
+     zmigavci: { front: { x, y, z, w, h, part, parts: [left, right] }, side: { x, y, z, host, hosts: [left, right] }, rear: { x, y, z, part, hosts: [left, right] }, mirror: { x, y, z, w, parts } }: the
+             indicators on the front bumper, the repeaters on the fenders (z out from the middle; hosts: each on its own fender), the rear's on the rear bumper (hosts: each
+             on its own lamp's plate, leaving with it, KAMEN's), the
              mirrors' housings' front faces
      relijske_luci: { bumper: [x, y, z], nose: [x, y], intake: [x, y, w, h], roof: [x, w, y], pod: [x, y0, y1, w], foot, part }: the bumper's face
              with the lamps' middle, the face between the head lamps, the lower intake, the roof's front edge (y: the bar's feet on that
@@ -133,9 +134,15 @@
     const pt = (x, z, l) => [x, T(x, z) + l, z];
     // a skin of the bonnet's top over [xa, xb] x [za, zb] (nx by nz cells, col(i, j)), lift off the paint
     // (c2: each cell's two triangles in two shades, alternating: carbon's twill)
-    const top = (xa, xb, za, zb, col, lift, nx, nz, c2) => { for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
-      const x0 = xa + (xb - xa) * i / nx, x1 = xa + (xb - xa) * (i + 1) / nx, z0 = za + (zb - za) * j / nz, z1 = za + (zb - za) * (j + 1) / nz;
-      const A = pt(x0, z0, lift), B = pt(x1, z0, lift), C = pt(x1, z1, lift), D = pt(x0, z1, lift);
+    // (m.bends: the x of the top's own bends inside the bonnet: the nearest line across moves onto each, the nearest ones along onto the
+    // crown's edges, |z| 0.38 of the top's half width (as K.topY bends): as many cells, none of them a chord under the paint)
+    const near = (a, b, n, v) => { const i = Math.round((v - a) / (b - a) * n); return i > 0 && i < n ? i : -1; };
+    const top = (xa, xb, za, zb, col, lift, nx, nz, c2) => {
+      const Xs = Array.from({ length: nx + 1 }, (_, i) => xa + (xb - xa) * i / nx), Zs = Xs.map(() => Array.from({ length: nz + 1 }, (_, j) => za + (zb - za) * j / nz));
+      if (m.bends) { for (const v of m.bends) { const i = v > xa && v < xb ? near(xa, xb, nx, v) : -1; if (i > 0) Xs[i] = v; }
+        const LD = K.mainDecal(), xm = (xa + xb) / 2; for (const s of [-1, 1]) { const j = near(za, zb, nz, s * LD.prop(xm, 'wt') * 0.38); if (j > 0) Zs.forEach((Z, i) => { Z[j] = s * LD.prop(Xs[i], 'wt') * 0.38; }); } }
+      for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
+      const x0 = Xs[i], x1 = Xs[i + 1], A = pt(x0, Zs[i][j], lift), B = pt(x1, Zs[i + 1][j], lift), C = pt(x1, Zs[i + 1][j + 1], lift), D = pt(x0, Zs[i][j + 1], lift);
       if (!c2) { fc(K, [A, B, C, D], col, up); continue; }
       const f = (i + j) % 2; fc(K, f ? [A, B, C] : [A, B, D], f ? col : c2, up); fc(K, f ? [A, C, D] : [B, C, D], f ? c2 : col, up); } };
     // the whole bonnet: carbon's weave (finer on Visoki), a bare metal's in one shade
@@ -267,7 +274,7 @@
         for (let i = 0; i < k; i++) pane(MI.x, MI.y, sd * (MI.z - w / 2 + w * (i + 0.5) / k), w / k * 0.8, 0.01, i === k - 1 ? AMB : AMB2, 'x', mp, 0.0015); }
       else if (n <= 4) lamp(S.x, S.y, sz, 0.065, 0.026, sdir, so, { lens: L.lens, frame: L.frame, bulb: L.bulb });
       else lamp(S.x, S.y, sz, L.seq ? 0.12 : 0.09, 0.016, sdir, so, { lens: L.lens, frame: L.frame, seq: L.seq ? 4 : 0, leds: L.seq ? 0 : 3 });
-      if (L.rear && R) lamp(R.x, R.y, sd * R.z, 0.15, 0.026, '-x', { part: R.part }, { lens: L.lens, seq: L.seq || 0, leds: L.seq ? 0 : L.leds });
+      if (L.rear && R) lamp(R.x, R.y, sd * R.z, 0.15, 0.026, '-x', R.hosts ? { host: R.hosts[sd < 0 ? 0 : 1] } : { part: R.part }, { lens: L.lens, seq: L.seq || 0, leds: L.seq ? 0 : L.leds });
     }
   }
 
