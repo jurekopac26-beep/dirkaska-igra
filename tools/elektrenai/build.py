@@ -50,7 +50,7 @@ DESC_EN = ('The gravel forest roads north-east of Elektrėnai in Lithuania: from
            'on sand and dust to a junction deep in the forest. A race against rivals, a run against the clock, a duel in the traffic or a run '
            'from the police.')
 # medal times (s): the stock rally car on the autopilot x 1.01, 1.06, 1.14 (the medal run of tools/nova-proga.mjs --medalje)
-MEDALS = {'cs': [231, 243, 261], 'wet': {'cs': [251, 263, 283]}, 'winter': {'cs': [263, 276, 297], 'wet': {'cs': [287, 301, 324]}}}   # gold = the stock rally car on the autopilot x 1.01 (tests/elektrenai.test.js)
+MEDALS = {'cs': [231, 243, 261], 'wet': {'cs': [285, 299, 322]}, 'winter': {'cs': [461, 484, 520], 'wet': {'cs': [461, 484, 520]}}}   # gold = the stock rally car on the autopilot x 1.01 (tests/elektrenai.test.js)
 
 def f1(v): return ('%.1f' % v).rstrip('0').rstrip('.') if abs(v - round(v)) > 1e-9 else str(int(round(v)))
 

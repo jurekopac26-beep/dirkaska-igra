@@ -27,7 +27,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     elev: EL_H.map((h, i) => [i / (EL_H.length - 1), h / 10]),
     widths: [[-120.0, 4.5], [7668.8, 4.5]],
     // medal times of the time trial (s), dry and in the rain, in summer and in winter: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: Circuit Superstars physics)
-    medals: {cs:[231,243,261],wet:{cs:[251,263,283]},winter:{cs:[263,276,297],wet:{cs:[287,301,324]}}},
+    medals: {cs:[231,243,261],wet:{cs:[285,299,322]},winter:{cs:[461,484,520],wet:{cs:[461,484,520]}}},
     // the traffic of the forest road (the duel, the run from the police): the share of each kind of vehicle [car, van, bus, motorbike, truck] (a timber lorry now and then), a cyclist every so many metres each way
     traffic: { mix: [0.6, 0.22, 0, 0.06, 0.12], bike: 5000 },
     police: { label: 'POLICIJA', band: '#1d4f9c', text: '#ffffff' }, escTo: 'V gozd',

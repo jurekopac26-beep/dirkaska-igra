@@ -78,17 +78,20 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
     `${r.cars.filter(c => c.finished).length}/2 in ${t.toFixed(0)} s, people hit ${hits}, ${r.tf.veh.length} vehicles`);
 }
 
-// 5. the medals: the stock rally car on the autopilot x 1.01
+// 5. the medals: the stock rally car on the autopilot x 1.01, each weather (dry, rain, winter, snow) on its own run
 {
   const M = def.medals, asc = (a) => a && a[0] > 0 && a[0] < a[1] && a[1] < a[2];
-  const orig = Math.random; Math.random = seeded(3);
-  const r = new C.Race(T, opts({ tt: true, numAI: 0, playerGrid: 1 })), P = r.player; r.start();
-  let t = 0, k = 0;
-  while (t < 600 && !P.finished) { Math.random = seeded(5000 + (++k)); C.aiControl(P, r, DT); r.step(DT); t += DT; if (P.stuckT > 3 || P.wrongT > 3) r.rescue(P); }
-  Math.random = orig;
-  check('medals: gold < silver < bronze, dry and wet, the rain slower; gold = the stock rally car on the autopilot x 1.01',
-    asc(M.cs) && asc(M.wet.cs) && M.wet.cs[0] > M.cs[0] && P.finished && Math.abs(P.finishTime * 1.01 - M.cs[0]) < 1.5,
-    `gold ${M.cs[0]} s, autopilot ${P.finishTime ? (P.finishTime * 1.01).toFixed(1) : '-'} s`);
+  check('medals: gold < silver < bronze in every weather, the rain slower than the dry, the winter slower than the rain',
+    asc(M.cs) && asc(M.wet.cs) && asc(M.winter.cs) && asc(M.winter.wet.cs) && M.wet.cs[0] > M.cs[0] && M.winter.cs[0] > M.wet.cs[0] && M.winter.wet.cs[0] >= M.winter.cs[0]);
+  for (const [name, m, rain, winter] of [['dry', M.cs, 0, false], ['rain', M.wet.cs, 1, false], ['winter', M.winter.cs, 0, true], ['snow', M.winter.wet.cs, 1, true]]) {
+    const orig = Math.random; Math.random = seeded(3);
+    const r = new C.Race(T, opts({ tt: true, numAI: 0, playerGrid: 1, rain, winter })), P = r.player; r.start();
+    let t = 0, k = 0;
+    while (t < 600 && !P.finished) { Math.random = seeded(5000 + (++k)); C.aiControl(P, r, DT); r.step(DT); t += DT; if (P.stuckT > 3 || P.wrongT > 3) r.rescue(P); }
+    Math.random = orig;
+    check(`medals, ${name}: gold = the stock rally car on the autopilot x 1.01`, P.finished && Math.abs(P.finishTime * 1.01 - m[0]) < 1.5,
+      `gold ${m[0]} s, autopilot ${P.finishTime ? (P.finishTime * 1.01).toFixed(1) : '-'} s`);
+  }
 }
 
 console.log(`\n${n - bad}/${n} OK`);
