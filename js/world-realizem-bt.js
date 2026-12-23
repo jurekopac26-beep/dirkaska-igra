@@ -124,9 +124,10 @@
      lie among short tussocks, and where it is pale with cow parsley, taller stems tipped white stand in groups. */
   chainRb('kagerod', (L, ctx, st) => {
     const P = API.NR; if (!T || !P || !API.nrGround) return;
-    const grn = [0.34, 0.54, 0.22], yel = [0.9, 0.8, 0.2], wht = [0.9, 0.92, 0.84];
+    const grn = [0.34, 0.54, 0.22], yel = [0.9, 0.8, 0.2], wht = [0.9, 0.92, 0.84], dry = [0.46, 0.38, 0.27];
     [st.sopi, st.cvetje] = rbMeadow(ctx, 9419, 5, (gx, gz) => {
       const yf = sstep(0.58, 0.78, P.n3(gx * 0.9 + 90, gz * 0.9 - 40)), wf = sstep(0.62, 0.82, P.n1(gx * 1.3 - 210, gz * 1.3 + 75));
+      if (L.winter) return { k: Math.max(yf, wf), at: (k) => ({ col: dry, w: 0.3 + k * 0.25, h: 0.2 + k * 0.16 }) };   // (js/world-kagerod.js, winter: no flowers in December, the tussocks dead and low)
       return { k: Math.max(yf, wf), at: (k, a) => a > 0.7 ? { col: grn, w: 0.35 + k * 0.3, h: 0.24 + k * 0.2 }
         : wf > yf ? { col: grn, tip: wht, w: 0.3 + k * 0.25, h: 0.5 + k * 0.3 } : { col: yel, blob: true, w: 0.28 + k * 0.3, h: 0.24 } };
     });
@@ -137,8 +138,9 @@
      the ground's own colour is burnt straw-yellow (most of what is seen: the heath hardly reaches the track); where the heath
      (land cover 2) does come within ~55 m, low cushions of heather lie in groups, purple where the ground's own colour is in bloom
      and brown where it is old, with a patch of the pale sand now and then. */
-  chainRb('silkeborg', (L, { scen, excluded }, st) => {
+  chainRb('silkeborg', (L, { scen, excluded: ex, naCesti }, st) => {
     const { nrGround, nrLC, nrSlope, NR: P } = API; if (!T || !P || !nrGround) return;
+    const excluded = (x, z) => ex(x, z) || (naCesti ? naCesti(x, z, 0) : false);   // (nor on the side road by the south loop: js/world-chase-bt6.js widens the test only for the files after it)
     const R = rng(9421), smooth0 = API.ROCK_SMOOTH, bloom = [0.5, 0.3, 0.5], old = [0.4, 0.3, 0.22], straw = [0.72, 0.66, 0.4], grn = [0.4, 0.5, 0.24], sand = [0.8, 0.73, 0.54]; let n = 0, h = 0, m = 0;
     API.ROCK_SMOOTH = true;
     for (let s = 0; s < T.len; s += 6) for (const side of [-1, 1]) {
