@@ -7,6 +7,7 @@
 var VEHICLE_DEFS = VEHICLE_DEFS || [];
 (function () {
   'use strict';
+  const ROUND = Array.from({ length: 12 }, (_, i) => [0.112 * Math.cos(i * Math.PI / 6), 0.112 * Math.sin(i * Math.PI / 6)]);   // (the round lamp's outline: the garage's lamps as big as the stock ones)
   VEHICLE_DEFS.push({
     id: 'tur', name: 'TUR 6x6', cat: 'teren', ord: 6, drive: 'AWD',
     desc: 'Terenski poltovornjak na šestih gnanih kolesih: snorkel, svetlobni pas, dolg keson.',
@@ -39,7 +40,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     // six wheels (no wing: the bed is open, the cab's roof carries the rack; no roof scoop: its mouth would stand right behind the light bar,
     // the snorkel breathes for the engine; no boot lid: the bed is open)
     mounts: {
-      zarometi: { x: 2.955, y0: 1.12, lean: 0, zc: 0.74, yc: 1.12, s: 0.22, hosts: ['headL', 'headR'], depth: 0.04 },
+      zarometi: { x: 2.955, y0: 1.12, lean: 0, zc: 0.74, yc: 1.12, s: 0.45, hosts: ['headL', 'headR'], depth: 0.04, shape: ROUND, bulge: 0, ringW: 0.01, socket: 'host' },
       platisca: {},
       // (js/deli/spredaj.js) the kit's lips under the steel bumpers (no skirts: the steps hang under the doors); the bonnet's top from the
       // cowl to the nose; the grille between the lamps; the indicators on the nose under the lamps, on the front fenders, on the rear
@@ -61,11 +62,11 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // (js/deli/streha.js) the sunroofs between the roof rack's rails, behind the light bar; the aerials between the rails too; the louvres
       // over the window in the cab's back wall
       streha: { x0: -0.5, x1: 0.45, xf: 0.42, xr: -0.52, back: -0.5, wr: 0.7 },
-      antena: { x: -0.45, z: 0.6, fin: [-0.5, 0], front: [0.42, 0.5], whip: 0.3, part: 'body' },
+      antena: { x: -0.45, z: 0.6, fin: [-0.5, 0.52], front: [0.42, 0.5], whip: 0.3, part: 'body' },
       zaluzije: { x0: -0.725, y0: 1.5, x1: -0.683, y1: 2.04, w: 0.7, part: 'body' },
       // (js/deli/bok.js) the mirrors on the doors' front corners; the doors from the B-pillar to the fender
       ogledala: { x: 1.32, y: 1.64, z: 1.14, w: 0.18, h: 0.24, d: 0.15, z0: 1.015 },
-      vrata: { x: [0.08, 1.45], y: [0.93, 1.33], handle: [0.3, 1.3, 1.058, 0.16, 0.035], win: [[0.14, 0.04], [1.3, 0.04], [0.86, 0.9], [0.14, 0.9]], frame: [0.02, 0.14, 0.9, 1.0], netIn: 0.003, rub: 0.96, crease: [0.98, 1.25] },
+      vrata: { x: [0.08, 1.45], y: [0.93, 1.33], handle: [0.3, 1.3, 1.058, 0.16, 0.035], win: [[0.14, 0.04], [1.3, 0.04], [0.86, 0.9], [0.14, 0.9]], frame: [0.02, 0.14, 0.9, 1.0], netIn: 0.003, rub: 0.84, crease: [0.98, 1.25] },
       zavore: { s: 1 }, matice: { k: 6, r: 0.2 }, celjusti: { r: [0.1, 0.18], a: [70, 125] },
       // (js/deli/barve.js) the looks; the stripes over the bonnet and the cab's roof (not over the open bed); the decals over the number's
       // height on the doors, on the fenders, on the bed's sides, the bonnet and the roof; the fuel cap on the right behind the cab's door

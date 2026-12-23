@@ -5,6 +5,9 @@
 var VEHICLE_DEFS = VEHICLE_DEFS || [];
 (function () {
   'use strict';
+  // the slim lamp's own outline (0.32 x 0.06), the garage's lamps drawn in it; the black band's room for a pair of tail lamps lying across
+  // it (the lamps' upright box turned on its side: its foot inwards), side by side where the twin round ones are
+  const SLIM = [[-0.16, -0.03], [0.16, -0.03], [0.16, 0.03], [-0.16, 0.03]], BAND = [[-0.22, 0.062], [-0.22, -0.062], [0.22, -0.062], [0.22, 0.062]];
   VEHICLE_DEFS.push({
     id: 'kuna', name: 'KUNA S', cat: 'mali', ord: 8, drive: 'FF',
     desc: 'Vroči hečbek s prednjim pogonom za drift: bela streha, visoko krilo, zlata platišča.',
@@ -35,7 +38,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     // the head lamps where the slim lamps are, in the lamps' parts; the rims on its wheels
     mounts: {
       krilo: { x: -2.04, w: 0.74, part: 'spoiler', front: -1.75 },
-      zarometi: { x: 2.0, y0: 0.55, lean: 0, zc: 0.56, yc: 0.55, s: 0.32, hosts: ['headL', 'headR'], depth: 0.04 },
+      zarometi: { x: 2.0, y0: 0.55, lean: 0, zc: 0.56, yc: 0.55, s: 0.36, hosts: ['headL', 'headR'], depth: 0.04, shape: SLIM, bulge: 0, ringW: 0.012 },
       platisca: {},
       // (js/deli/spredaj.js) the kit round the bumpers in place of the stock lip and diffuser (the skirts between the arches; the pipe in
       // the middle: exh); the bonnet's lid; the mouth's mesh; the indicators on the bumper under the slim lamps, on the wings behind the
@@ -48,7 +51,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       relijske_luci: { bumper: [2.0, 0.42, 0.4], nose: [1.95, 0.66], intake: [2.003, 0.36, 0.9, 0.1], roof: [0.02, 0.58], pod: [1.96, 0.56, 0.75, 0.6], part: 'bumperF' },
       // (js/deli/zadaj.js) the tail lamps in place of the twin round ones, on the black band; the exhaust out of the middle; the
       // tailgate's slanted edge over the lamps and the glass above it (the lid); the tow points on the bumpers' faces; the mudflaps behind the wheels
-      zadnje_luci: { x: -2.262, zc: 0.51, yc: 0.79, w: 0.46, h: 0.12, hosts: ['tailL', 'tailR'], bar: { x: -2.284, y: 0.8, w: 0.21, h: 0.05, part: 'trunk' } },
+      zadnje_luci: { x: -2.265, zc: 0.5, yc: 0.8, w: 0.14, h: 0.3, s: 0.92, shape: BAND, hosts: ['tailL', 'tailR'], bar: { x: -2.284, y: 0.8, w: 0.21, h: 0.05, part: 'trunk' } },
       auspuh: { x: -2.33, y: 0.28, z: 0.16, r: 0.05, len: 0.2, part: 'bumperR', valve: true, drum: 0.235, pipe: 0.235, drumX: -1.93 },
       prtljaznik: { x: [-2.28, -2.2], w: 0.57, part: 'trunk', garnish: [-2.283, 0.8, 0.42, 0.16] },
       vlecne_kljuke: { f: [2.002, 0.36, 0.62], r: [-2.283, 0.44, -0.55] },
