@@ -135,10 +135,10 @@ function until(r, fn, s) {
 }
 
 // 9. a rollover (Razbijanje) that takes the damage past 80 % with its roof on the road: the wheel rule sees it (a wheel off), and the car
-//    stops only once it lands
+//    stops only once it lands (from 79.5 %: a roll is ~1.5 % at a durability of ~100 knocks, 14. 12. 2026)
 {
   const r = withRnd(31, () => { C.setCrash({ roll: 1 }); try {
-    const { r, P, W } = setUp(0.78); P.rl = { t: 0, T: 1.58, turns: 2, dir: 1, H: 1.4, k: 0 };
+    const { r, P, W } = setUp(0.795); P.rl = { t: 0, T: 1.58, turns: 2, dir: 1, H: 1.4, k: 0 };
     let t = 0, rolling2 = false; for (; t < 2 && P.rl; t += DT) { P.step(DT, T); if (P.rl && W.rule.over) rolling2 = true; }
     const n1 = W.nL, d = P.dmg, tOver = until(r, () => W.rule.over, 6);   // (the stop once it has landed)
     return { n1, d, rolling2, tOver };
