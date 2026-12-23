@@ -597,7 +597,7 @@
         for (let i = i0; i <= i1; i += 3) { const p = Q(i, msd, -T.w, 0); exclPush(p[0], p[2], T.w + 3); }   // (nothing grows or lies inside it)
       }
       if (!galG.empty) {
-        const gm = new THREE.MeshLambertMaterial({ vertexColors: true }), m = new THREE.Mesh(galG.geometry(), gm); m.castShadow = true; m.receiveShadow = true; m.matrixAutoUpdate = false; root.add(m);
+        const gm = new THREE.MeshLambertMaterial({ vertexColors: true }), m = new THREE.Mesh(galG.geometry(), gm); m.renderOrder = 1; m.castShadow = true; m.receiveShadow = true; m.matrixAutoUpdate = false; root.add(m);
         out.dyn.tunnel = { mat: gm, s0: galRanges[0][0], s1: galRanges[galRanges.length - 1][1], ranges: galRanges };   // (Render: the roof fades while the followed car is inside one; Sfx: the engine rings)
       }
     }
@@ -705,8 +705,8 @@
           const A = (x, z, o, y) => [x + ux * o, y, z + uz * o];
           g.quadUp(A(x0, z0, -1.7, y0), A(x0, z0, 1.7, y0), A(x1, z1, 1.7, y1), A(x1, z1, -1.7, y1), [bed, bed, bed, bed]);
           // the bed's sides down to the ground where it is filled; at the road a stone wall closes its end (whether the bridge over the road still stands is not known)
-          if (!brg) for (const sd of [-1, 1]) { const F = (x, z, y) => { const h = y - caGround(x + ux * sd * 1.7, z + uz * sd * 1.7); if (h < 0.05) return A(x, z, sd * 1.72, y - 0.1); const o = sd * (1.7 + Math.min(4, h * 1.4)), q = A(x, z, o, 0); q[1] = Math.min(y, caGround(q[0], q[2])) - 0.15; return q; };
-            const f0 = F(x0, z0, y0), f1 = F(x1, z1, y1), n0 = API.vrNear(f0[0], f0[2]), n1 = API.vrNear(f1[0], f1[2]); if ((n0.i >= 0 && n0.dd < 0.6) || (n1.i >= 0 && n1.dd < 0.6)) continue; const bs = [bed[0] * 0.94, bed[1] * 0.94, bed[2] * 0.92];
+          if (!brg) for (const sd of [-1, 1]) { const F = (x, z, y, e) => { const h = y - caGround(x + ux * sd * 1.7, z + uz * sd * 1.7); if (h < 0.05) return A(x, z, sd * 1.72, y - 0.1); let q = null; const wm = e < 0 || e >= n - 1 || cut[e] || inR(r.br, (cum[e] + cum[e + 1]) / 2) ? 3 : 12; for (let w = 1; w <= wm; w++) { const p = A(x, z, sd * (1.7 + w), 0), nn = API.vrNear(p[0], p[2]), gy = caGround(p[0], p[2]); if (q && nn.i >= 0 && nn.dd < 1) break; q = p; q[1] = Math.min(y, gy) - 0.15; if (y - gy < w / 1.9) break; } return q; };   // (out at 1.9 in 1 till it meets the ground, never into the road; steep at a stone wall)
+            const f0 = F(x0, z0, y0, k - 1), f1 = F(x1, z1, y1, k + 1), n0 = API.vrNear(f0[0], f0[2]), n1 = API.vrNear(f1[0], f1[2]); if ((n0.i >= 0 && n0.dd < 0.6) || (n1.i >= 0 && n1.dd < 0.6)) continue; const bs = [bed[0] * 0.94, bed[1] * 0.94, bed[2] * 0.92];
             g.quadO(A(x0, z0, sd * 1.7, y0), A(x1, z1, sd * 1.7, y1), f1, f0, bs, [mx, (y0 + y1) / 2 - 30, mz]); }
           for (const [e, ex, ez, ey, sg] of [[k - 1, x0, z0, y0, 1], [k + 1, x1, z1, y1, -1]]) if (!r.pot && (cut[e] === 2 || (!brg && e >= 0 && e < n - 1 && !cut[e] && inR(r.br, (cum[e] + cum[e + 1]) / 2)))) { const cx = ex + dx / L * 0.6 * sg, cz = ez + dz / L * 0.6 * sg, bot = Math.min(ey - 1, ...[-2, 0, 2].map(o => caGround(ex + ux * o, ez + uz * o))) - 0.8;
             box(g, cx, bot, cz, 1.4, ey - 0.04 - bot, 4.4, Math.atan2(dz, dx), stone); box(g, cx, ey - 0.05, cz, 1.5, 0.3, 4.5, Math.atan2(dz, dx), [0.62, 0.59, 0.54]); }
