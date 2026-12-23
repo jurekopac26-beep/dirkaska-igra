@@ -666,3 +666,10 @@ Sosnová, popis na #1627 (23. 12. 2026, PR #2233, jure.kopac26). Slike `docs/sli
 Veja `dodelava/medeu-odgovori-2312` (nad `popravek/medeu-zaplate`, #2204), slika `docs/slike/medeu-odgovori-2312.webp`.
 
 1. **Most 4691–4753 m**: izbrano **B**, pravi most z vkopano strugo in vodo pod cesto; cesta in rob trka enaka, bela smernika na mostu nadomesti ograja.
+
+### `katu-odgovori-2312` (23. 12. 2026, jure.kopac26): odgovorjeno
+
+Veja `dodelava/katu-odgovori-2312` (nad #2205), slika `docs/slike/katu-odgovori-2312.webp`.
+
+1. **Parapet**: izbrano **B**, siv betonski robni zidec brez prog; lega, višina in rob trka enaki.
+2. **Brežina desno pri 2180 in 4180 m**: izbrano **B**, skale (do 26 na mesto, samo videz).

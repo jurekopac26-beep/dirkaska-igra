@@ -24,7 +24,7 @@
      little noise and the river's bed dug into it (def.river: the Chulyshman's banks, its water falling gently downstream). The land cover (def.lc: ESA
      WorldCover with OpenStreetMap on top) colours the ground and decides where the larch and stone-pine woods, the shrubs, the camps and the bare rock
      are; the OpenStreetMap buildings (def.bld: the kiosks at the top, the yurts and log cabins of the camps below) stand on it, crags line the cliffs
-     (def.cliffs). The road is unpaved: crushed brown schist with two wheel tracks; white concrete parapets with black stripes where the ground falls
+     (def.cliffs). The road is unpaved: crushed brown schist with two wheel tracks; grey concrete parapets where the ground falls
      away and round the outside of the hairpins, the white signal posts elsewhere, the triangle signs of the steep descent and the dangerous bends;
      at the top the pass sign, a larch hung with the white and blue ribbons the Altai people tie at a pass, a cairn. Hot loops in small functions. */
   const KTC = 5, KTT = 20, KTHC = 32;          // terrain cell (m), tile size (cells), road-sample hash cell (m)
@@ -898,7 +898,7 @@
       for (let o = -T.bl[iE]; o <= T.br[iE]; o += 2.05) { const bx = eX + T.nx[iE] * o, bz = eZ + T.nz[iE] * o; box(scen.get(bx, bz), bx, T.hy[iE] - 0.1, bz, 0.7, 0.9, 1.95, T.hd[iE], [0.76, 0.75, 0.72], [0.84, 0.83, 0.8]); }
     }
 
-    /* ---- the edges: a concrete parapet painted white with black stripes where the ground falls away and round the outside of the hairpins (not on the
+    /* ---- the edges: a parapet of bare grey concrete where the ground falls away and round the outside of the hairpins (not on the
        plateau or the valley floor), the rock of the cut on the uphill side; a signal post every ~50 m where there is neither (knockable where it fits) ---- */
     /* ---- the side roads' cones across their mouths, the gates at their ends (stubProps) ---- */
     out.stubStats = stubProps({ scen, out, root, gH: ktGround, loc: { closed: 'ПРОЕЗД ЗАКРЫТ', gate: 'ЗАКРЫТО' }, posts: 'none' });
@@ -909,7 +909,7 @@
       for (let i = 0; i < N; i += 2) for (const side of [-1, 1]) { const bar = side > 0 ? T.br[i] : T.bl[i];   // a drop: 2.4 m within 8 m of the barrier, or a fall-off farther out
         for (const d of [4, 8, 13, 19, 26]) { const o = side * (bar + d);
           if (ktGround(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o) < T.hy[i] - (d <= 8 ? 2.4 : 2.4 + (d - 8) * 0.35)) { need[side > 0 ? 1 : 0][i] = 1; if (i + 1 < N) need[side > 0 ? 1 : 0][i + 1] = 1; break; } } }
-      const iS0 = T.idx(sStart + 40), iS1 = T.idx(sFin - 40), white = [0.9, 0.9, 0.87], black = [0.1, 0.1, 0.11], postC = [0.48, 0.49, 0.52];
+      const iS0 = T.idx(sStart + 40), iS1 = T.idx(sFin - 40), beton = [0.6, 0.6, 0.575], postC = [0.48, 0.49, 0.52];
       for (const side of [-1, 1]) {
         const nd = need[side > 0 ? 1 : 0], bar = side > 0 ? T.br : T.bl;
         for (let i = 0; i < N; i++) if (i < iS0 || i > iS1 || T.hy[i] > -12 || ktLCf(T.px[i], T.pz[i], 3) > 0.5) nd[i] = 0;   // (the start, the plateau and the finish, the camps stay open)
@@ -930,8 +930,8 @@
         for (let i = 0; i < N - 1; i++) {
           const g = scen.get(T.px[i], T.pz[i]);
           if (tp[i]) continue;
-          if (nd[i] && nd[i + 1]) {   // the parapet: 0.7 m of concrete, 0.4 m thick, a black stripe every third sample
-            const col = Math.floor(i / 1.5) % 3 === 0 ? black : white, a = Q(i, -0.3, -0.05), b = Q(i + 1, -0.3, -0.05), c = Q(i + 1, 0.7, -0.05), d = Q(i, 0.7, -0.05), a2 = Q(i, -0.5, 0.35), b2 = Q(i + 1, -0.5, 0.35), c2 = Q(i + 1, 0.7, 0.35), d2 = Q(i, 0.7, 0.35), inn = Q(i, 0.2, 0.15);
+          if (nd[i] && nd[i + 1]) {   // the parapet: 0.7 m of concrete, 0.4 m thick, cast in lengths each a little lighter or darker (no stripes: the user's choice of 23. 12. 2026)
+            const kB = 0.93 + 0.14 * crH(Math.floor(i / 3), side, 21), col = [beton[0] * kB, beton[1] * kB, beton[2] * kB], a = Q(i, -0.3, -0.05), b = Q(i + 1, -0.3, -0.05), c = Q(i + 1, 0.7, -0.05), d = Q(i, 0.7, -0.05), a2 = Q(i, -0.5, 0.35), b2 = Q(i + 1, -0.5, 0.35), c2 = Q(i + 1, 0.7, 0.35), d2 = Q(i, 0.7, 0.35), inn = Q(i, 0.2, 0.15);
             g.quadO(a, b, c, d, col, inn); g.quadO(a2, b2, c2, d2, [col[0] * 0.8, col[1] * 0.8, col[2] * 0.8], inn); g.quadO(d, c, c2, d2, [col[0] * 1.04, col[1] * 1.04, col[2] * 1.04], inn);
           } else if (!nd[i] && i % 25 === 0 && i > 2 && i < iE - 2 && !SB.mouthV[side > 0 ? 1 : 0][i]) mkPosts.push([i, side]);
         }
@@ -1056,6 +1056,19 @@
         const sl = ktSlope(x, z), rk = ktLC(x, z) === 4; if (sl < 0.4 && !rk) continue;
         sit(scen.get(x, z), x, ktGround(x, z) + sz * 0.3, z, sz * 1.2, sz, sz, RV() * TAU, vary(sch[Math.floor(RV() * 3)], RV, 0.1), RV, 0.3);
       }
+      // the bank on the right at 2180 and 4180 m after the start with the rock showing through it (the user's choice of 23. 12. 2026; no source says where
+      // each stands): broken outcrops up the slope, smaller stones at their foot, all of them behind the barriers of both legs; from sequences of their own.
+      // On a steep face a stone set by sit() sinks in (see above), so there an outcrop is a closed lump half in the face
+      let nSk = 0;
+      for (const m of [2180, 4180]) { const RS = rng(7853 + m);
+        for (let q = 0, k = 0; q < 160 && k < 26; q++) {
+          const u = RS(), big = k < 11 && q < 110, r0 = big ? 1.0 + RS() * 1.5 : 0.3 + RS() * 0.5, [x, z] = onSide(sStart + m + (u - 0.5) * 62, 1, r0 * 1.35 + 0.7 + Math.pow(RS(), 1.4) * (big ? 13 : 9)), rot = RS() * TAU, h = 0.7 + RS() * 0.5, c = vary(sch[Math.floor(RS() * 3)], RS, 0.08);
+          if (ktNear(x, z).dd < r0 * 1.3 + 0.5 || excluded(x, z) || ktRiv(x, z) > -3) continue;
+          const y = ktGround(x, z), g = scen.get(x, z); k++; nSk++;
+          if (ktSlope(x, z) > 0.9) ico(g, x, y, z, Math.min(1.35, r0 * 1.05), 0.7 + h * 0.25, [c[0] * 1.3, c[1] * 1.27, c[2] * 1.2], RS, 0.5);   // (the face is in the shade: the stone a little lighter)
+          else sit(g, x, y + r0 * 0.25, z, r0 * 1.25, r0 * h, r0, rot, c, RS, 0.32);
+        } }
+      out.nSkaleDesno = nSk;
       API.ROCK_SMOOTH = false;
       const crag = (x, z, big) => { if (excluded(x, z) || ktNear(x, z).dd < 6 || ktRiv(x, z) > -4) return; const y = ktGround(x, z), g = scen.get(x, z), n = 2 + Math.floor(RV() * 3), b0 = vary(sch[Math.floor(RV() * 3)], RV, 0.08);
         for (let q = 0; q < n; q++) { const r0 = (big ? 2.4 : 1.8) + RV() * 3.2, qx = x + (RV() - 0.5) * 7, qz = z + (RV() - 0.5) * 7, qy = ktGround(qx, qz); if (ktNear(qx, qz).dd < r0 + 1) continue;
