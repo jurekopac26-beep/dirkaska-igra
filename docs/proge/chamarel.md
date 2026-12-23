@@ -27,7 +27,7 @@ Okolica: skupna okolica prelazov `buildPrelaz` (`js/world-prelaz.js`) z videzom 
   - hiše iz obrisov 53 stavb iz OpenStreetMap, pod valovito pločevino (siva, rdeča, modra, zelena) ali ravnimi betonskimi strehami, generične in brez napisov; velika stavba pri ~4286 m (2195 m²) je sestavljena iz devetih kril po svojem obrisu.
 - **Obzorje**: pravi teren ~9 km naokoli (Copernicus DEM) z oceanom in meglico pod pobočjem.
 - **Cesta**: bela prekinjena sredinska črta (privzeta, ker za oznake ni vira), črno-rumene smerne table in jeklene ograje. Nobenih imen podjetij ali znakov služb.
-- **Odcepi in parkirišči** (OpenStreetMap, 21. 12. 2026): 13 stranskih cest na pravih mestih (712 do 4368 m), vsaka z zaporo; od 23. 12. 2026 tudi tlakovana pot desno pri 3066 m in razcep druge regionalne ceste desno pri 3091 m (plitev kot, zato je krak v podatkih začet 12 m prej na skupnem vozišču, `def.ustje`; zapora stoji počez na kraku). Manjše parkirišče (~3030 m) in večje (~4414 m, uvoz z odcepa pri 4368 m) z nekaj avti. Večje ima natančen obris iz OpenStreetMap. Material površine in črte v viru niso določeni: narisan je enakomeren asfalt brez črt.
+- **Odcepi in parkirišči** (OpenStreetMap, 21. 12. 2026): 13 stranskih cest na pravih mestih (712 do 4368 m), vsaka z zaporo; od 23. 12. 2026 tudi tlakovana pot desno pri 3066 m in razcep druge regionalne ceste desno pri 3091 m (plitev kot, zato je krak v podatkih začet 12 m prej na skupnem vozišču, `def.ustje`; zapora stoji počez na kraku). Manjše parkirišče (~3030 m) in večje (~4414 m, uvoz z odcepa pri 4368 m) z nekaj avti. Večje ima natančen obris iz OpenStreetMap. Material površine in črte v viru niso določeni (OpenStreetMap, 23. 12. 2026: parkirišči in dovozi nimajo oznake `surface`): narisan je asfalt s teksturo ceste, brez črt, z obrabljenim robom in mehkim prehodom na dovoz.
 - **Živali**: makaki v gozdu, čaplje ob cesti.
 - **Približki**: skale, drevje in gledalci so razporejeni po rabi tal in legi ob cesti, ne po resničnih legah. Hiše so preproste oblike po obrisih.
 - **Prelet proge** pred vožnjo na čas ob startu iz menija (kot na Pikes Peaku): start, Serpentine, Razgledišče, Chamarel, cilj; imena so iz seznama krajev zgoraj.
@@ -40,7 +40,7 @@ Odprta vprašanja (v virih ni podatka, zato ni spremenjeno):
 
 1. **Pokošen pas in posek**: kako širok je pokošen pas ob asfaltu in kako daleč od ceste se začne gozd? Zdaj sega nizka trava do polovice razdalje do ograje.
 2. **Barva prsti**: ali je rob ob asfaltu res rdeče-rjav po vsej dolžini? ![Pas in prst pri 1300 m](../slike/chamarel-faza-2/pas-prst-1300m.webp)
-3. **Parkirišči in hiše**: iz česa sta površini parkirišč (3030 in 4414 m) in stene hiš? Zdaj sta parkirišči enakomeren siv asfalt brez črt.
+3. **Parkirišči in hiše**: iz česa sta površini parkirišč (3030 in 4414 m) in stene hiš? Zdaj sta parkirišči iz asfalta s teksturo ceste, brez črt.
 4. **Tlakovan pas pri 4388 m, desno**: OpenStreetMap ima 47 m dolgo pot iz tlakovcev, vzporedno s cesto, 5 do 6 m od sredine, brez širine. Ali je to postajališče, pločnik ali uvoz in kako širok je? ![Parkirišče in rob ceste pri 4400 m](../slike/chamarel-faza-2/parkirisce-4400m.webp)
 5. **Križišče pri 3660 m**: ali imata zaprta kraka talne črte? Zdaj sta brez njih.
 6. **Zid v lasnicah (~1665, 2200 in 2500 m, notranja stran)**: dva kosa zidu se prekrivata z ostrim vogalom. Zidovi in ograje so skupni graditelj (delo drugih sej), tu niso popravljeni. ![Zid pri 2200 m](../slike/chamarel-faza-2/zid-2200m.webp)

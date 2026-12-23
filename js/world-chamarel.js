@@ -145,44 +145,74 @@
   }
 
   /* ---- the two car parks (def.pulls; OpenStreetMap: a surface car park of ~58 x 16 m along the road at s ~4414, a small one at the end of
-     the short access road at s ~3030): an even, dark surface with straight edges (no lines: none in the source) laid on the builder's level plots, a way in (from the
+     the short access road at s ~3030): the road's own asphalt texture, worn thin along its edges (no lines: none in the source), laid on the builder's level plots, a way in (from the
      access roads, def.stranske: the small one's from the end of its own, the bigger one's by the map's short link from the one at s ~4368), a few cars in light paint, parked square to the road. [half the length, half the width, the
-     cars' places along it, the way in: from, to along it, from, to across it, or the link's points x, z]. The surface's material is not in the source ---- */
-  const PARKS = [[20, 7, [-13, -7.5, 4.5, 10], [2358.3, 991.2, 2371.2, 979.5, 2380.6, 965.6]], [6, 5.5, [-2.6, 2.4], [1238.9, 454.3, 1238, 455.9, 1236.4, 461.5]]], PARK_C = [0.38, 0.38, 0.385];
+     cars' places along it, the way in: from, to along it, from, to across it, or the link's points x, z]. The surface's material is not in the source
+     (OpenStreetMap, 23. 12. 2026: neither the car parks nor their access roads have a surface tag; the main road is asphalt) ---- */
+  const PARKS = [[20, 7, [-13, -7.5, 4.5, 10], [2358.3, 991.2, 2371.2, 979.5, 2380.6, 965.6]], [6, 5.5, [-2.6, 2.4], [1238.9, 454.3, 1238, 455.9, 1236.4, 461.5]]],
+    PARK_T = [0.78, 0.78, 0.795], PARK_RIM = 0.8, PARK_UV = 8;   // (the side roads' asphalt tone, the worn edge's width, metres of a texture tile: World.cesta's)
   const PARK_Q = [[2365.3, 967.8], [2409.2, 929.7], [2420.1, 942], [2376.1, 980.2]];   // (the bigger one's outline, OpenStreetMap)
   const PARK_CARS = [[0.92, 0.92, 0.9], [0.62, 0.74, 0.86], [0.82, 0.8, 0.7], [0.74, 0.76, 0.78]];   // (light paint only)
-  function carParks(scen, pulls, st) {
-    const R = rng(LOOK.seed + 1201), G = caGround, UP = [0, 1, 0];
+  function carParks(scen, root, out, pulls, st) {
+    const R = rng(LOOK.seed + 1201), G = caGround, strips = root.children.filter(o => o.userData.stranska);
+    // (a clone of the asphalt's material: the road's wear and its lines stay on the road's own; the edges fade by the vertices' alpha)
+    const mat = out.asphaltMat.clone(); mat.transparent = true; mat.depthWrite = false; mat.polygonOffset = true; mat.polygonOffsetFactor = -1; mat.polygonOffsetUnits = -4;
     pulls.forEach((p, q) => {
       const [hl, hw, cars, way] = PARKS[q] || PARKS[1], hd = T.hd[p.i], c = Math.cos(hd), s = Math.sin(hd), i = p.i;
       const sd = (p.x - T.px[i]) * T.nx[i] + (p.z - T.pz[i]) * T.nz[i] > 0 ? 1 : -1, nx = -s * sd, nz = c * sd;   // (nx, nz: away from the road)
       const at = (u, v) => [p.x + c * u + nx * v, p.z + s * u + nz * v];
-      // one convex piece of the surface (its corners x, z), cut along the drawn ground's own triangles (World's 5 m grid, as caGround) and laid
-      // `up` m above it: flat pieces across the grid's folds let the ground show through where the plot meets the slope
-      const { x0: gx, z0: gz } = API.VR.G, W = API.VRC, lay = (Q, up, col) => {
+      const pos = [], nor = [], col = [], uv = [];
+      // one convex piece of the surface (its corners x, z, alpha, red, green, blue), cut along the drawn ground's own triangles (World's 5 m
+      // grid, as caGround) and laid at the height yOf gives: flat pieces across the grid's folds let the ground show through where the plot
+      // meets the slope; one normal, up: no fold of the grid shows
+      const { x0: gx, z0: gz } = API.VR.G, W = API.VRC, mix = (A, B, t) => A.map((v, n) => v + (B[n] - v) * t);
+      const cut = (F, f) => { const O = []; F.forEach((A, n) => { const B = F[(n + 1) % F.length], a = f(A), b = f(B); if (a >= 0) O.push(A); if (a * b < 0) O.push(mix(A, B, a / (a - b))); }); return O; };
+      const lay = (Q, yOf) => {
         const X = Q.map(v => (v[0] - gx) / W), Z = Q.map(v => (v[1] - gz) / W), i1 = Math.floor(Math.max(...X)), j1 = Math.floor(Math.max(...Z));
         for (let a = Math.floor(Math.min(...X)); a <= i1; a++) for (let b = Math.floor(Math.min(...Z)); b <= j1; b++) for (const k of [1, -1]) {   // (k 1: the cell's near triangle, -1: its far one)
-          let F = X.map((x, n) => [x - a, Z[n] - b]);
-          for (const f of [k > 0 ? (v => v[0]) : (v => 1 - v[0]), k > 0 ? (v => v[1]) : (v => 1 - v[1]), v => k * (1 - v[0] - v[1])]) {
-            const O = []; F.forEach((A, n) => { const B = F[(n + 1) % F.length], p = f(A), r = f(B); if (p >= 0) O.push(A); if (p * r < 0) { const t = p / (p - r); O.push([A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t]); } }); F = O;
+          const fx = (v) => (v[0] - gx) / W - a, fz = (v) => (v[1] - gz) / W - b; let F = Q;
+          for (const f of [k > 0 ? fx : (v => 1 - fx(v)), k > 0 ? fz : (v => 1 - fz(v)), v => k * (1 - fx(v) - fz(v))]) F = cut(F, f);
+          for (let n = 2; n < F.length; n++) {
+            const ar = (F[n - 1][0] - F[0][0]) * (F[n][1] - F[0][1]) - (F[n - 1][1] - F[0][1]) * (F[n][0] - F[0][0]); if (Math.abs(ar) < 1e-4) continue;
+            for (const v of ar < 0 ? [F[0], F[n - 1], F[n]] : [F[0], F[n], F[n - 1]]) { pos.push(v[0], yOf(v[0], v[1]), v[1]); nor.push(0, 1, 0); col.push(v[3], v[4], v[5], v[2]); uv.push(v[0] / PARK_UV, v[1] / PARK_UV); }
           }
-          if (F.length < 3) continue;
-          const V = F.map(v => { const x = gx + (a + v[0]) * W, z = gz + (b + v[1]) * W; return [x, G(x, z) + up, z]; }), g = scen.get(V[0][0], V[0][2]), ins = [V[0][0], V[0][1] - 5, V[0][2]];
-          for (let n = 2; n < V.length; n++) if (Math.abs((V[n - 1][0] - V[0][0]) * (V[n][2] - V[0][2]) - (V[n - 1][2] - V[0][2]) * (V[n][0] - V[0][0])) > 1e-4) g.triON(V[0], V[n - 1], V[n], UP, UP, UP, ins, col, col, col);   // (one even surface: no fold of the grid shows)
         }
         st.parkCells++;
       };
       // the straight edge by the road: a piece is cut along the line 0.6 m beyond the barrier (between two points of it, either end of the plot)
       const E0 = T.idx(i * T.ds - 24), E1 = T.idx(i * T.ds + 24), bar = Math.max(...Array.from({ length: E1 - E0 + 1 }, (_, k) => sd > 0 ? T.br[E0 + k] : T.bl[E0 + k])) + 0.6;
       const kx = T.px[i] + T.nx[i] * sd * bar, kz = T.pz[i] + T.nz[i] * sd * bar, side = (v) => (v[0] - kx) * nx + (v[1] - kz) * nz;
-      const cutLay = (Q, up) => { const O = []; Q.forEach((A, n) => { const B = Q[(n + 1) % Q.length], a = side(A), b = side(B); if (a >= 0) O.push(A); if (a * b < 0) { const t = a / (a - b); O.push([A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t]); } }); if (O.length > 2) lay(O, up, PARK_C); };
-      const rect = (u0, u1, v0, v1) => [[u0, v0], [u1, v0], [u1, v1], [u0, v1]].map(([a, b]) => at(a, b));
-      cutLay(q ? rect(-hl, hl, -hw, hw) : PARK_Q, 0.07);
-      if (way.length < 6) cutLay(rect(way[0], way[1], way[2], way[3]), 0.07);
-      else for (let a = 0; a + 3 < way.length; a += 2) {   // (4 m wide, the pieces overlapping at the bends)
-        const x0 = way[a], z0 = way[a + 1], dx = way[a + 2] - x0, dz = way[a + 3] - z0, l = Math.hypot(dx, dz), ux = dx / l, uz = dz / l, m = a ? 1 : 0, pt = (d, o) => [x0 + ux * d - uz * o, z0 + uz * d + ux * o];
-        cutLay([pt(-m, -2), pt(l + 1, -2), pt(l + 1, 2), pt(-m, 2)], 0.06);
+      const flat = (x, z) => G(x, z) + 0.07;
+      // the plot: its corners moved in by the worn edge's width, the middle whole, a band fading out to the outline round it
+      const O = cut(q ? [[-hl, -hw], [hl, -hw], [hl, hw], [-hl, hw]].map(([a, b]) => at(a, b)) : PARK_Q, side), n = O.length;
+      const mx = O.reduce((a, v) => a + v[0] / n, 0), mz = O.reduce((a, v) => a + v[1] / n, 0);
+      const E = O.map((A, k) => { const B = O[(k + 1) % n], l = Math.hypot(B[0] - A[0], B[1] - A[1]), ex = -(B[1] - A[1]) / l, ez = (B[0] - A[0]) / l, g = (mx - A[0]) * ex + (mz - A[1]) * ez > 0 ? 1 : -1; return [ex * g, ez * g, (A[0] * ex + A[1] * ez) * g + PARK_RIM]; });   // (each edge's line, moved in)
+      const I = O.map((_, k) => { const a = E[(k + n - 1) % n], b = E[k], d = a[0] * b[1] - a[1] * b[0]; return [(a[2] * b[1] - a[1] * b[2]) / d, (a[0] * b[2] - a[2] * b[0]) / d]; });
+      lay(I.map(v => [...v, 1, ...PARK_T]), flat);
+      for (let k = 0; k < n; k++) { const m = (k + 1) % n; lay([[...O[k], 0, ...PARK_T], [...O[m], 0, ...PARK_T], [...I[m], 1, ...PARK_T], [...I[k], 1, ...PARK_T]], flat); }
+      // the way in, over the plot's edge: from the side road's strip (its height and colour) to the plot's, 4 m wide, wider at its mouth
+      const [wx, wz] = way; let near = 1e9, h0 = -1e9, tone = PARK_T;
+      for (const o of strips) {
+        const P = o.geometry.attributes.position, C = o.geometry.attributes.color, rows = P.count / 5, mid = (r) => Math.hypot(P.getX(r * 5 + 2) - wx, P.getZ(r * 5 + 2) - wz);
+        let e = -1, d = 8; for (let r = 0; r < rows; r++) if (mid(r) < d) { d = mid(r); e = r; }
+        if (e < 0 || d >= near) continue;
+        near = d; h0 = P.getY(e * 5 + 2); let r = e;
+        if (q) { while (r > 0 && mid(r) < 7.5) r--; for (let k = (r + 1) * 5; k < (e + 1) * 5; k++) C.setXYZ(k, C.getX(r * 5 + k % 5), C.getY(r * 5 + k % 5), C.getZ(r * 5 + k % 5)); C.needsUpdate = true; }   // (the small one's road ends at the plot: its end no longer fades into the grass)
+        tone = [C.getX(r * 5 + 2), C.getY(r * 5 + 2), C.getZ(r * 5 + 2)];
       }
+      const pts = [], rows = []; let len = 0;
+      for (let a = 0; a + 3 < way.length; a += 2) { const l = Math.hypot(way[a + 2] - way[a], way[a + 3] - way[a + 1]), m = Math.ceil(l); for (let k = a ? 1 : 0; k <= m; k++) pts.push([way[a] + (way[a + 2] - way[a]) * k / m, way[a + 1] + (way[a + 3] - way[a + 1]) * k / m, len + l * k / m]); len += l; }
+      const inPlot = (v) => Math.min(...E.map(e => v[0] * e[0] + v[1] * e[1] - e[2])), dIn = (pts.find(v => inPlot(v) > 0) || pts[pts.length - 1])[2];   // (where it comes onto the plot)
+      const ramp = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+      pts.forEach((v, k) => {
+        const a = pts[Math.max(0, k - 2)], b = pts[Math.min(pts.length - 1, k + 2)], l = Math.hypot(b[0] - a[0], b[1] - a[1]), ox = -(b[1] - a[1]) / l, oz = (b[0] - a[0]) / l, d = v[2];
+        const w = 2 + 1.8 * ramp(dIn - 4, dIn + 0.5, d), al = ramp(0, 1.2, d) * (1 - ramp(len - 1.5, len, d)), c3 = mix(tone, PARK_T, ramp(0.5, Math.max(3, dIn), d));
+        rows.push([-w, 0.7 - w, w - 0.7, w].map((o, j) => [v[0] + ox * o, v[1] + oz * o, j % 3 ? al : 0, ...c3]));
+      });
+      const wayY = (x, z) => { const g = flat(x, z), d = Math.hypot(x - wx, z - wz); return near < 8 ? Math.max(g, h0 + 0.02 + (g - h0 - 0.02) * ramp(2, 6.5, d)) : g; };
+      for (let k = 1; k < rows.length; k++) for (let j = 0; j < 3; j++) { const Q = cut([rows[k - 1][j], rows[k - 1][j + 1], rows[k][j + 1], rows[k][j]], side); if (Q.length > 2) lay(Q, wayY); }
+      const geo = new THREE.BufferGeometry(); [['position', pos, 3], ['normal', nor, 3], ['color', col, 4], ['uv', uv, 2]].forEach(([k, a, m]) => geo.setAttribute(k, new THREE.Float32BufferAttribute(a, m)));
+      geo.computeBoundingSphere(); const me = new THREE.Mesh(geo, mat); me.receiveShadow = true; me.matrixAutoUpdate = false; root.add(me);
       cars.forEach((u, k) => { const [x, z] = at(u, 1.5 + R() * 0.6); if (vrNear(x, z).dd < 3) return;
         parkedCar(scen.get(x, z), x, G(x, z) + 0.08, z, hd + Math.PI / 2 * (R() < 0.5 ? 1 : -1), PARK_CARS[(k + q * 2) % PARK_CARS.length], [1, 3, 0, 5][(k + q) % 4]); st.parkCars++; });
       st.parks++;
@@ -229,7 +259,7 @@
       tc.addTo(root, true);
     }
     verges(root, out, matV, excluded, st);
-    carParks(scen, pulls, st);
+    carParks(scen, root, out, pulls, st);
     st.dan = danLevel(); if (st.dan) raceDay(scen, out, CR, excluded, st.dan, st);
     farLod(root, out, st);
     out.chamarel = st;   // (what was built: the tests)
