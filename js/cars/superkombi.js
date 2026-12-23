@@ -345,7 +345,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             K.box(-0.68, 0.2, sd * 0.64, 0.4, 0.55, 0.1, 0, [0.2, 0.21, 0.22], null, true, o);
             for (const y of HI ? [0.44, 0.5, 0.56, 0.62, 0.68] : [0.48, 0.64]) K.rect(-0.68, y, sd * 0.588, 0.36, 0.014, [0.42, 0.44, 0.47], { dir: sd < 0 ? 'z' : '-z', inner: true, part: 'body' });
             K.bar([-0.52, 0.71, sd * 0.6], [-0.47, 0.5, sd * 0.2], 0.022, RB, on(3));
-            if (HI) K.bar([-1.42, 0.35, sd * 0.2], [-1.3, 0.34, sd * 0.62], 0.022, AL2, on(3)); }                         // (the half shafts)
+            if (HI) K.bar([-1.42, 0.35, sd * 0.2], [-1.3, 0.34, sd * 0.652], 0.022, AL2, on(3)); }                         // (the half shafts)
           K.box(-0.85, 0.7, 0, 0.8, 0.07, 0.2, 0, BL, [0.16, 0.16, 0.18], true, o);                                    // the plenum over the vee
           if (HI) tub([-1.25, 0.735, 0], [-1.33, 0.735, 0], 0.045, 6, AL, BL, o);               // (its throttle)
           K.cyl([-1.26, 0.37, 0], [-1.36, 0.37, 0], 0.19, AL2, on(HI ? 8 : 6, { r2: 0.15, capA: null, capB: null }));       // the bell housing
