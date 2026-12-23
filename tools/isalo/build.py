@@ -35,7 +35,7 @@ NAMES = [
     ('Pašniki', 330, ['Across the grazing land, watch for the zebu!', 'Open grass both sides, the herds graze right up to the road!']),
     ('Dolinica', 460, ['Down into the little dip and up again!', 'Through the hollow at the bottom, 831 metres!']),
     ('Kolovoz', 700, ['A dirt track off to the left, away to the south-east!', 'The red track turns off on the left, dust over the grass!']),   # (OSM way 543187071, the one side track within 60 m)
-    ('Pod skalami', 860, ['Into the bends under the sandstone!', 'The long left-hand sweep begins, the rocks on the right!']),   # (the left-hand sweep: s 840-1520, the OSM line)
+    ('Dolgi levi zavoj', 860, ['Into the long left-hander across the grass!', 'The long left-hand sweep begins, hold the line!']),   # (the left-hand sweep: s 840-1520, the OSM line)
     ('Pogled na masiv', 1000, ['The massif on the right, the sandstone rises to a thousand metres!', 'Look right, the walls of the Isalo massif, red and grey!']),
     ('Vrh klanca', 1200, ['Over the crest of the rise!', 'Up on the top of the rise, 851 metres, and down the other side!']),
     ('Pogorišča', 1450, ['Burnt grass by the road, the fresh green coming through!', 'Black patches in the grass, burnt off for the grazing!']),

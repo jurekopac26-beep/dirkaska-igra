@@ -112,6 +112,12 @@
       o[0] = r; o[1] = g; o[2] = b; return o; };
     // another module's colours for the same structure (js/world-realizem9.js): World.isaloHooks.colFn(P, opts) returns a colFn or nothing
     { const H = World.isaloHooks; const f = H && typeof H.colFn === 'function' ? H.colFn(P, opts) : null; if (typeof f === 'function') P.colFn = f; }
+    // the verge and the bank (the answers of 23. 12.: »bankina: barva tal, rahlo rdeča«): the ground's own colour with a slight red tint, not
+    // the orange dust: the colours are asked as from 4 m out and then tinted (look only; the satellite's verge is as red as the grass around it)
+    const rdec = (c, t) => { c[0] *= 1 + 0.03 * t; c[1] *= 1 - 0.06 * t; c[2] *= 1 - 0.1 * t; return c; };
+    { const f0 = P.colFn; P.colFn = (x, z, ny, dd, cov, o) => { f0(x, z, ny, dd < 4 ? 4 : dd, cov, o); return dd < 4 ? rdec(o, sstep(4, 0.5, dd)) : o; }; }
+    const tlaC = (x, z, t) => rdec(P.colFn(x, z, 1, 9, 0, [0, 0, 0]), t);   // (the open flat ground's colour at (x, z), tinted)
+    const TEXM = [0.75, 0.69, 0.56];   // (isGroundTex's mean: what the ground's vertex colours are multiplied by; the bank has no texture)
     const gMat = new THREE.MeshLambertMaterial({ map: ownTex(isGroundTex()), vertexColors: true });
     const tiles = [];
     for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) { const on = nrTileOn(ti, tj); if (!on) continue; if (on === 1) G.on[tj * G.ntx + ti] = 1; tiles.push(ti, tj, on); }
@@ -173,10 +179,9 @@
     const finA = dFin + 60, startArea = (i) => { const d = dS(i * ds); return d < 140 || (d > dFin - 100 && d < finA); };   // (the walls end 60 m past the line: the plain beyond it has the bank)
     const kindAt = (i) => (startArea(i) ? 1 : 0);   // 0 the low bank, 1 white wall and fence
     const rMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
-    const bank = [0.76, 0.54, 0.37], bankT = [0.8, 0.62, 0.43], wh = [0.92, 0.92, 0.9], whD = [0.74, 0.74, 0.72];
-    // the earth of the bank is loose: from sample to sample its crest is up to 8 cm lower, its outer foot up to 0.5 m wider, its colour between
-    // the pale sand, the red earth and dry grass (look only: the barrier line stays); vis: 0 … 1, the bank sinks into the ground at a side road's mouth
-    const bankR = [0.78, 0.48, 0.32], bankG = [0.76, 0.66, 0.4], mixB = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
+    const wh = [0.92, 0.92, 0.9], whD = [0.74, 0.74, 0.72];
+    // the earth of the bank is loose: from sample to sample its crest is up to 8 cm lower, its outer foot up to 0.5 m wider, its colour the
+    // ground's beside it with a slight red tint, here redder, there paler (look only: the barrier line stays); vis: 0 … 1, the bank sinks into the ground at a side road's mouth
     const wallRow = (gr, f, side, k, vis = 1) => {
       const i = Math.floor(f), bar = barF(f, side), tone = 0.94 + crH(i >> 3, side, 73) * 0.1;
       let p, c;
@@ -184,7 +189,7 @@
       else {
         const o = side * (bar - 0.4), o1 = side * (bar + 0.2), o2 = side * (bar + 1.4), h = (q) => lerp(-0.2, 0.62 - 0.08 * crH(i, side, q), vis), rd = 0.55 * crH(i, side, 76), gs = 0.5 * crH(i, side, 77);
         p = [PtF(f, o, lerp(-0.25, -0.1, vis)), PtF(f, o1, h(74)), PtF(f, o2, h(75)), PtF(f, side * (bar + 2.4 + 0.5 * crH(i, side, 78)), -0.3)];
-        c = [mixB(bank, bankR, 0.4 + rd), mixB(bankT, bankR, rd), mixB(bankT, bankG, gs), mixB(bank, bankG, gs)].map((q, n) => q.map(v => v * tone * (n === 3 ? 0.9 : 1)));
+        c = p.map((q, n) => { const g = tlaC(q[0], q[2], n === 0 ? 0.6 + rd : n === 1 ? 0.4 + rd : n === 2 ? 0.4 + gs * 0.4 : 0.3), u = tone * (n === 3 ? 0.92 : n === 0 ? 0.97 : 1.03); return [g[0] * TEXM[0] * u, g[1] * TEXM[1] * u, g[2] * TEXM[2] * u]; });   // (the ground's colour, slightly red: the loose earth)
       }
       if (side < 0) { p = p.reverse(); c = c.slice().reverse(); }
       return gr.row(p, c);
@@ -259,7 +264,7 @@
           const x = xx + (crH(xx, zz, 51) - 0.5) * 10, z = zz + (crH(xx, zz, 52) - 0.5) * 10, rd = nrDist(x, z);
           if (rd < 9 || rd > 60 || excluded(x, z)) continue;
           const e = 3, sl = Math.hypot(nrDem(x + e, z) - nrDem(x - e, z), nrDem(x, z + e) - nrDem(x, z - e)) / (2 * e);
-          const p = sl > 0.35 ? 0.8 : sl > 0.2 ? 0.35 : sstep(0.66, 0.9, P.n2(x, z)) * 0.18;
+          const p = sl > 0.35 ? 0.8 : sl > 0.2 ? 0.35 : 0;   // (on the slopes only: the sources have no rocks on the flat grass)
           if (crH(x, z, 53) > p) continue;
           const g = scen.get(x, z), big = sl > 0.25 && rd > 18, r0 = (big ? 2.2 : 1.0) + crH(x, z, 54) * (big ? 3.2 : 1.6), y = nrGround(x, z), c = RK[Math.floor(crH(x, z, 55) * RK.length)];
           nrLump(g, x, y - r0 * 0.3, z, r0, big ? 0.9 : 0.6, vary(c, R, 0.06), R, 0.28);
@@ -318,6 +323,10 @@
     const TK = [new IChunks(isTreeGeo(0), tMat, 256), new IChunks(isTreeGeo(1), tMat, 256), new IChunks(isTreeGeo(2), tMat, 256), new IChunks(isTreeGeo(3), tMat, 256)];
     let nTrees = 0;
     const NEAR = 60;
+    // how much of the 60 m strip the crowns cover, by 200 m of the road from the start and by its side (the canopy height map, crowns of 2 m
+    // and more: docs/proge/isalo.md): the thickets of the gully at 200-800 m, almost nothing on the grass further on; past the table as before
+    const KR_L = [0.02, 0.15, 0.34, 0.35, 0.02, 0.01, 0, 0, 0, 0.01, 0.04, 0, 0], KR_D = [0, 0.17, 0.01, 0, 0, 0.02, 0, 0, 0, 0.02, 0, 0, 0], KR_K = 3.1, KR_MAX = 0.85;
+    const krAt = (i, lat) => { const d = dS(i * ds); if (d > 2520) return -1; const K = lat > 0 ? KR_D : KR_L, u = clamp(d / 200 - 0.5, 0, K.length - 1.001), a = Math.floor(u); return lerp(K[a], K[a + 1], u - a); };
     const plant = (sp, x, z, hgt, wid, c) => {   // sp: 0 fan palm, 1 round tree, 2 grass tuft
       const y = nrGround(x, z) - 0.1, rot = crH(x, z, 21) * TAU;
       if (sp >= 2) TK[sp].add(x, y - (sp === 2 ? 0.25 : 0.05) * hgt, z, rot, wid, hgt, c);
@@ -333,17 +342,20 @@
           if (rd > NEAR) continue;
           const cl = nrLC(x, z), h1 = crH(x, z, 24);
           const p = cl === 1 ? 0.45 : cl === 2 ? 0.25 : 0.1;
-          if (h1 > p) continue;
-          const nn = nrNear(x, z), ni = nn.i, ndd = nn.dd; if (ni >= 0 && ndd < 3) continue;
+          const nn = nrNear(x, z), ni = nn.i, ndd = nn.dd, kr = ni >= 0 ? krAt(ni, nn.lat) : -1;
+          const tree = kr >= 0 && crH(x, z, 28) < Math.min(KR_MAX, kr * KR_K * (cl === 1 ? 1.6 : cl === 2 ? 1.2 : 0.7));   // (a palm or a tree by the canopy map's share, more of them on the scrub)
+          if (!tree && h1 > p) continue;
+          if (ni >= 0 && ndd < 3) continue;
           if (excluded(x, z)) continue;
           const hq = crH(x, z, 25), hs = crH(x, z, 26), cv = 0.86 + crH(x, z, 27) * 0.28, col = [cv * (0.95 + hq * 0.1), cv, cv * (0.94 + hs * 0.1)];
           let sp;
           if (cl === 1) sp = hs < 0.35 ? 0 : hs < 0.8 ? 1 : 2;
           else if (cl === 2) sp = hs < 0.15 ? 0 : hs < 0.35 ? 1 : 2;
           else sp = hs < 0.06 ? 0 : hs < 0.12 ? 1 : 2;
+          if (kr >= 0) { if (tree) sp = hs < (kr < 0.06 ? 0.5 : 0.15) ? 0 : 1; else if (sp < 2) continue; }   // (lone fan palms on the grass, low trees in the thickets; the tufts as before)
           const bu = burnt(x, z);
           if (bu && sp === 1) continue;   // (the fire leaves the fan palms, it takes the small trees)
-          let hgt = sp === 0 ? 6 + hq * 5 : sp === 1 ? 4 + hq * 3 : 0.8 + hq * 0.7;
+          let hgt = sp === 0 ? 6 + hq * 5 : sp === 1 ? (kr >= 0.1 ? 3 + hq * 3.5 : 4 + hq * 3) : 0.8 + hq * 0.7;
           if (bu && sp === 2) { hgt *= 0.4; if (hs < 0.6) col[0] *= 0.5, col[1] *= 0.52, col[2] *= 0.62; else col[0] *= 0.75, col[1] *= 1.35, col[2] *= 0.95; }
           const wid = sp === 0 ? hgt * 0.8 : sp === 1 ? hgt * (1.0 + hs * 0.3) : hgt * 1.4;
           if (ni >= 0 && ndd < 3 + wid * 0.3 && sp !== 2) continue;   // (no crown over the barriers)
@@ -441,13 +453,12 @@
     {
       const grp = new THREE.Group(); root.add(grp); out.ground = grp;
       for (let k = 0; k < tiles.length; k += 3) { const m = new THREE.Mesh(nrTileGeo(tiles[k], tiles[k + 1], tiles[k + 2] === 1 ? 1 : 4), gMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m); nTiles++; }
-      const vg = [0.9, 0.72, 0.52], dirt = [0.94, 0.66, 0.46];
       for (let c0 = 0; c0 < N - 1; c0 += RC) {
         const gv = new RB(true), pv = [-1, -1];
         for (let i = c0; i <= Math.min(c0 + RC, N - 1); i++) {
-          const wr = 0.2 + 0.6 * sstep(0.4, 0.85, P.n7(T.px[i], T.pz[i])), vw = [lerp(vg[0], dirt[0], wr), lerp(vg[1], dirt[1], wr), lerp(vg[2], dirt[2], wr)];
+          const wr = 0.2 + 0.6 * sstep(0.4, 0.85, P.n7(T.px[i], T.pz[i]));
           for (const side of [-1, 1]) {
-            const si = side > 0 ? 1 : 0, vr = vergeRow(i, side), pts = vr.map(([o, h]) => Pt(i, side * o, h)), cols = vr.map(([o], k) => { const p = pts[k]; if (k === 0) return vw; if (k < 3) return vg; const gc = API.nrGCol(p[0], p[2]); return k === 3 ? [lerp(vg[0], gc[0], 0.5), lerp(vg[1], gc[1], 0.5), lerp(vg[2], gc[2], 0.5)] : gc; });
+            const si = side > 0 ? 1 : 0, vr = vergeRow(i, side), pts = vr.map(([o, h]) => Pt(i, side * o, h)), cols = vr.map(([o], k) => { const p = pts[k]; if (k < 3) return tlaC(p[0], p[2], k === 0 ? 0.6 + 0.5 * wr : 0.6); const gc = API.nrGCol(p[0], p[2]); return k === 3 ? rdec(gc, 0.3) : gc; });   // (the ground's colour, slightly red; redder where the edge is worn)
             const ordered = side > 0 ? { p: pts, c: cols } : { p: pts.slice().reverse(), c: cols.slice().reverse() };
             const rv = gv.row(ordered.p, ordered.c, ordered.p.map(p => [p[0] / 14, -p[2] / 14]));
             if (pv[si] >= 0) gv.link(pv[si], rv, 0, 4); pv[si] = rv;
