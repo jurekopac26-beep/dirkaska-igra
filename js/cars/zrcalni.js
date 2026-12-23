@@ -383,14 +383,16 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
               // the main brake line along the rail
               if (hi) half([1.4, 0.965, sd * 0.385], [-2.2, 0.965, sd * 0.385], 0.012, CU, 2);
             }
-            K.bar([K.fx + 0.16, 0.5, -0.8], [K.fx + 0.16, 0.5, 0.8], 0.025, STL, { n: 3 });   // the track rod
+            // the track rod behind the axle, under the differential's pinion, on an arm from each end of the beam (as far out as the
+            // wheels leave room at full lock: hung further out it would cut their rims)
+            half([K.fx - 0.22, 0.49, -0.62], [K.fx - 0.22, 0.49, 0.62], 0.025, STL, 2); for (const sd of [-1, 1]) pan(K.fx - 0.23, 0.47, K.fx - 0.07, 0.565, sd * 0.56, sd * 0.62, STL);
             if (!hi) return;
             // ---- Visoki: the dampers, the stabilisers, the drag link, the guard's slots, the heat shield over the drum ----
             for (const [ax, d] of [[K.fx, -1], [K.rx, 1]]) {
               if (!F.amortizerji) for (const sd of [-1, 1]) K.bar([ax + d * 0.12, 0.6, sd * 0.6], [ax + d * 0.24, 1.0, sd * 0.57], 0.035, B, { n: 4 });
               if (!F.stabilizatorji) { K.bar([ax - d * 0.24, 0.52, -0.56], [ax - d * 0.24, 0.52, 0.56], 0.02, STL, { n: 3 }); for (const sd of [-1, 1]) K.bar([ax - d * 0.24, 0.52, sd * 0.56], [ax - d * 0.06, 0.55, sd * 0.6], 0.02, STL, { n: 3 }); }
             }
-            K.bar([K.fx + 0.22, 0.62, 0.7], [K.fx + 0.22, 0.66, -0.3], 0.022, IRON, { n: 3 });
+            K.bar([K.fx + 0.28, 0.62, 0.58], [K.fx + 0.28, 0.66, -0.3], 0.022, IRON, { n: 3 }); pan(K.fx + 0.29, 0.6, K.fx + 0.07, 0.64, 0.52, 0.58, IRON);   // (the drag link ahead of the differential's cover, its arm on the beam)
             pan(0.16, 1.186, 0.92, 1.186, 0.12, 0.38, ALU);
           }, { sub: 'dno', noCrush: true, inner: true });
         }
