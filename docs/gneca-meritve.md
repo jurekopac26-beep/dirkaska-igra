@@ -127,7 +127,7 @@ Ponovljeni sta obe meritvi, na istem stroju pa še stanje 3. 12. (d33158c). Abso
 - **Obremenitev je v mejah:** največ 257 klicev in 743 tisoč oglišč (meja ~300 in ~900 tisoč).
 - **Najdražja mesta** (Spa, 24 avtov, profil, delež koraka 0,253 ms): `Car.step` → `stepCS` 32 %, `aiControl` 19 %, `Track.query` 13 %, `wallCollide` 8 %, trki parov 6 %, `_tow` 4 %. Vrstni red je enak kot 28. 11.
 - **Vrstice v `js/core.js` zdaj:** `query` 1791, `_qMain` 1834, `get speed` 3237, `stepCS` 3265, `Car.step` 3758, `wallCollide` 4575, `carCollide` 4716, `BIG_FIELD` 5113, `aiControl` 5161, `aiDrive` 5180, `Race._step` 8591, `_byDist` 9296, `_pairs` 9305, `_tow` 9361.
-- **Lahki test:** 24 avtov 10,8× en avto (meja 30×) in 1,97× 8 avtov (meja 4,5×).
+- **Lahki test** (dva teka): 24 avtov 6,3× in 10,8× en avto (meja 30×), 1,63× in 1,97× 8 avtov (meja 4,5×).
 
 **Stanje predlogov** (nobeden ni izveden v tem PR):
 
