@@ -7798,6 +7798,7 @@ const Render = (function () {
       const rainL = v.noHead && (wet > 0 || (braking && time % 0.25 < 0.125));   // the formula's rain light: on in the rain, blinking while it brakes (harvesting)
       if (v.dl && v.dl.step) v.dl.step(dt, c, now, todK, braking);   // (the garage's parts: the underglow's light)
       v.tail.material = v.tailDead ? vMat(v, matLensBroken) : (v.noHead ? rainL : braking) ? matTailOn : matTailOff;   // (tailDead: one of the 11's, both its tail lamps smashed or burnt out)
+      if (v.kit) v.tail.visible = !kitTailGone(v);   // (both its tail lamps out: nothing left of the mesh, no draw call for it)
       if (v.drsFlap) { v.drsK = (v.drsK || 0) + ((c.drs ? 1 : 0) - (v.drsK || 0)) * Math.min(1, dt * 12); v.drsFlap.rotation.z = 0.5 * v.drsK; }   // the rear wing's flap opens with DRS
       // light glows: soft warm headlights, red tail lights that flare when braking; at dusk and at night a bright lamp in a wide, faint halo
       if (vis) v.grp.updateMatrixWorld(true); else { v.grp.updateMatrix(); v.grp.matrixWorld.copy(v.grp.matrix); }   // (out of the scene: its own place only, what its effects read)
@@ -8289,6 +8290,11 @@ const Render = (function () {
     const g = v.tail.geometry, r = g.userData.tail && g.userData.tail[s]; if (!r || r[1] <= r[0]) return;
     const a = g.attributes.position.array; for (let i = r[0] + 1; i < r[1]; i++) { a[i * 3] = a[r[0] * 3]; a[i * 3 + 1] = a[r[0] * 3 + 1]; a[i * 3 + 2] = a[r[0] * 3 + 2]; }
     g.attributes.position.needsUpdate = true;
+  }
+  // both sides of the kit's tail mesh out and nothing in it but them: it draws nothing (every triangle collapsed)
+  function kitTailGone(v) {
+    const o = v.kit.tailOut; if (!o.L || !o.R) return false;
+    const g = v.tail.geometry, r = g.userData.tail; return !!(r && r.L && r.R) && r.L[1] - r.L[0] + r.R[1] - r.R[0] >= g.attributes.position.count;
   }
   // (per model) the part each tail lamp (L / R) sits on: K.tailLamp's o.host, else the part of the outer shell's surface nearest its middle
   // (the closest point on any of its triangles, not its nearest corner: a coarse loft's corners lie a panel away); 'body': it never goes

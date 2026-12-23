@@ -207,7 +207,7 @@ try {
   // ---- 4. in a race on Bakreni gozd: each vehicle as the player and as a rival ----
   await page.evaluate((id) => { window.__game.S.car = Core.MODELS.findIndex(m => m.id === id); }, kits.length ? kits[0].id : 'rally');
   await startTrack(page, 'gozd');
-  const R4 = [], NOSCR = new Set(['formula', 'lm', 'blisk', 'strelica', 'mravlja', 'goljat']), bodyKey = (id) => NOSCR.has(id) ? 'body:dirtyCarCgX' : 'body:dirtyCarCgXS';   // (a closed body: its side scrapes' own program, render.js XT_SCR, scrFrame; none: the open-wheelers, the prototype, the bodies much narrower than the car; X: a kit car's broken pane cut out of the body, render.js XC.pane, on by default since 14. 12.)
+  const R4 = [], NOSCR = new Set(['formula', 'lm', 'blisk', 'strelica', 'mravlja', 'goljat', 'mamut', 'nosorogmt', 'slonmt']), bodyKey = (id) => NOSCR.has(id) ? 'body:dirtyCarCgX' : 'body:dirtyCarCgXS';   // (a closed body: its side scrapes' own program, render.js XT_SCR, scrFrame; none: the open-wheelers, the prototype, the bodies much narrower than the car; X: a kit car's broken pane cut out of the body, render.js XC.pane, on by default since 14. 12.)
   for (const m of kits) {
     const r = await page.evaluate((id) => {
       const g = window.__game, M = Core.MODELS.find(q => q.id === id), FL = window.__fl;
