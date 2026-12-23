@@ -12,7 +12,7 @@ import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
 const T = checker('pit lights (dusk, night)');
 const srv = await serve();
 const browser = await launch();
-const PITS = ['spa', 'rbring', 'bathurst', 'cpalace', 'montreal'];   // (5: Longford, Newcastle and Townsville are test tracks since 6. 11. 2026, Toronto, Bang Saen and Trois-Rivières since 5. 11. 2026)
+const PITS = ['spa', 'rbring', 'bathurst', 'riohondo', 'montreal'];   // (5: Rio Hondo in Crystal Palace's place, frozen since 28. 11. 2026, O-28-56)
 try {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', tod: 'night', weather: 'dry' }, { width: 844, height: 390 });
   // 1. every track with pits, its world built at night: the lights where the garages are
@@ -53,14 +53,14 @@ try {
     Render.setTodK(0.1); o.e1 = k(); Render.setTodK(0.35); o.e2 = k(); Render.setTodK(0.8); o.e3 = k(); Render.setTodK(1); o.e4 = k(); o.n = n();
     // a track without pits at night: none; the old mesh freed
     const m1 = Render.scene.getObjectByName('pitLights'); let f1 = 0; m1.geometry.addEventListener('dispose', () => f1++);
-    Render.buildWorld(new Core.Track(Core.TRACKS.find(d => d.id === 'monaco')), 1); o.monaco = Render.show.pits; o.monacoN = n(); o.f1 = f1;
+    Render.buildWorld(new Core.Track(Core.TRACKS.find(d => d.id === 'kildare')), 1); o.nopit = Render.show.pits; o.nopitN = n(); o.f1 = f1;
     return o;
   });
   T.check('dusk dimmer than night, the morning dimmer still; by day none built (nothing drawn)', tod.night === 1 && tod.dusk > 0.5 && tod.dusk < 0.75 && tod.dawn > 0.3 && tod.dawn < tod.dusk && tod.day === 0 && tod.dayN === 0 && tod.dayShow === null,
     JSON.stringify({ night: tod.night, dusk: tod.dusk, dawn: tod.dawn, day: tod.day, dayN: tod.dayN }));
   T.check('an endurance race\'s clock: off in the day (todK 0.1), coming on at dusk, full at night; one mesh, the old one freed', tod.e1 === 0 && tod.e2 > 0 && tod.e2 < tod.e3 && tod.e3 < tod.e4 && tod.e4 === 1 && tod.n === 1 && tod.freed >= 1,
     JSON.stringify({ e: [tod.e1, tod.e2, tod.e3, tod.e4], n: tod.n, freed: tod.freed }));
-  T.check('a track without pits (Monaco) at night: none; the last world\'s mesh freed', tod.monaco === null && tod.monacoN === 0 && tod.f1 === 1, JSON.stringify({ monaco: tod.monaco, n: tod.monacoN, freed: tod.f1 }));
+  T.check('a track without pits (Kildare; Monaco frozen) at night: none; the last world\'s mesh freed', tod.nopit === null && tod.nopitN === 0 && tod.f1 === 1, JSON.stringify({ nopit: tod.nopit, n: tod.nopitN, freed: tod.f1 }));
 
   // 3. in a race at night, the camera behind the car in its box: the draw calls of the pits' lights, the picture brighter with them; by day none
   await page.evaluate(() => {   // count every WebGL draw

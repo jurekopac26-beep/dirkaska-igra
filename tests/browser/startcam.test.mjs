@@ -64,9 +64,9 @@ try {
   const j = await page.evaluate(() => { const g = window.__game; g.startCamForce(1); g.onAction('restart'); g.pause(); g.sim(1 / 60, true); const o = { v: g.startCam.v, phase: g.phase, cls: document.getElementById('h-lights').className, shot: document.getElementById('hud').classList.contains('shot') }; g.resume(); return o; });
   T.check('Bathurst (its own jets): the countdown instead of the jets\' intro', j.v === 1 && j.phase === 'lights' && !j.shot && j.cls.includes('cd3'), JSON.stringify(j));
   // no countdown camera in a time trial
-  await startTrack(page, 'vrsic', 'tt');
+  await startTrack(page, 'rastro', 'tt');
   { const r = await page.evaluate(() => { const g = window.__game; return { v: g.startCam.v, tt: !!g.race.timeTrial, cls: document.getElementById('h-lights').className }; });
-    T.check('vrsic (tt): no camera before the start, the usual lights', r.v === 0 && !/cd3/.test(r.cls), JSON.stringify(r)); }
+    T.check('rastro (tt): no camera before the start, the usual lights', r.v === 0 && !/cd3/.test(r.cls), JSON.stringify(r)); }
   // a flying start (an open road: Ghoufi, the game's default track; the user, 13. 12. 2026, on the preview: »kamera je ves cas isto oddaljena«):
   // no lights, the race under way at once, the camera far and high closing in, ever slower, the chase view itself after 3 s, then off
   await startTrack(page, 'ghoufi', 'race');

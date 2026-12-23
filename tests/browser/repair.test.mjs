@@ -1,4 +1,4 @@
-// The pit stop's repair bit by bit (Render's repairStep, Core.REPAIR): a car wrecked on Bakreni gozd (gozd: Core.wreckCar), then the
+// The pit stop's repair bit by bit (Render's repairStep, Core.REPAIR): a car wrecked on Quezaltepeque (Bakreni gozd frozen, O-28-56; Core.wreckCar), then the
 // crew's repair stepped through by hand (c.pitState 'repair', pitT over pitDur, one frame at each step). The car's view goes back to the
 // car as new: the bodywork's points down to none off, the lost panels back one by one (some still off half-way), the panes' cracks off
 // early, the soot off with the bodywork, the lamps, a kit car's wheels with the crew's tyre men; the same view all through (nothing built
@@ -21,7 +21,7 @@ try {
   T.check('Core.repairU: 0 outside a repair, pitT / pitDur (at most 1) in it', ru[0] === 0 && ru[1] === 0.5 && ru[2] === 1 && ru[3] === 0, JSON.stringify(ru));
   for (const id of ['raketa', 'kaze']) {
     const S0 = await page.evaluate((id) => { const g = window.__game, s = g.S.car; g.S.car = Core.MODELS.findIndex(m => m.id === id); return s; }, id);
-    await startTrack(page, 'gozd');
+    await startTrack(page, 'quezaltepeque');
     const r = await page.evaluate((US) => {
       const g = window.__game, P = g.race.player; g.pause();
       const fr = () => Render.frame(1 / 60, 1, P, g.S.camera, {});
@@ -72,7 +72,7 @@ try {
   {
     const { page: pg, errors: er, ctx } = await openGame(browser, srv.base + '/index.html', { quality: 'high', shadows: 1, camera: 'chase', zoom: 1.2, damage: 2, xBody: 1, xGlass: 1, xPaint: 1, carDet: 'normal' }, undefined, { seed: 777 });
     await pg.evaluate(() => { const g = window.__game; g.S.car = Core.MODELS.findIndex(m => m.id === 'kolibri'); });
-    await startTrack(pg, 'gozd');
+    await startTrack(pg, 'quezaltepeque');
     const x = await pg.evaluate((US) => {
       const g = window.__game, P = g.race.player; g.pause();
       const fr = () => Render.frame(1 / 60, 1, P, g.S.camera, {});

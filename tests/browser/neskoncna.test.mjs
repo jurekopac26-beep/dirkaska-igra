@@ -96,8 +96,8 @@ try {
     T.check('its own record (bathurst-endless-2-r2@…, Nov rekord!, Preveč trkov.), the medium one\'s kept apart', s4.keys.length === 2 && /^bathurst-endless-1-r2@/.test(s4.keys[0]) && /^bathurst-endless-2-r2@/.test(s4.keys[1]) && s4.n.join() === '1,1' &&
       s4.title === 'Nov rekord!' && / Preveč trkov\.$/.test(s4.sub) && s4.head === 'Najboljših 10 · Bathurst, Avstralija · Težka', JSON.stringify(s4));
     const md = await page.evaluate(() => { const m = (id) => { const d = Core.TRACKS.find(x => x.id === id); return Zabava.modes(d, d.modes || ['race']).indexOf('endless') >= 0; };
-      return { all: Core.TRACKS.filter(d => m(d.id)).map(d => d.id), q: Core.quickArgs('?proga=vrsic&nacin=neskoncno').mode }; });
-    T.check('the mode on its four tracks (Bathurst and three open roads with everyday traffic; not on the test tracks); ?proga=vrsic&nacin=neskoncno: none', md.all.slice().sort().join() === 'balea,bathurst,caracoles,chapman' && md.q === null, JSON.stringify(md));
+      return { all: Core.TRACKS.filter(d => m(d.id)).map(d => d.id), q: Core.quickArgs('?proga=rastro&nacin=neskoncno').mode }; });
+    T.check('the mode on its four tracks (Bathurst and three open roads with everyday traffic; not on the test tracks); ?proga=rastro&nacin=neskoncno: none', md.all.slice().sort().join() === 'balea,bathurst,caracoles,chapman' && md.q === null, JSON.stringify(md));
     T.check('no errors on the page', !errors.length, errors.slice(0, 3).join(' | '));
     await ctx.close();
   }

@@ -98,7 +98,7 @@ try {
     page.on('pageerror', e => errors.push('pageerror: ' + e.message));
     await page.addInitScript((raw) => { localStorage.setItem('tdgp-defaults-v2', '1'); localStorage.setItem('tdgp-defaults-v3', '1'); localStorage.setItem('tdgp-noadapt', '1'); localStorage.setItem('tdgp-menu', 'old'); localStorage.setItem('tdgp-settings', raw); }, JSON.stringify({ sound: 0, comm: 0, quali: 0, camera: 'iso' }));
     await page.goto(srv.base + '/index.html'); await page.waitForFunction(() => window.__game, null, { timeout: 180000 });
-    await startTrack(page, 'jezero'); await wait(800);
+    await startTrack(page, 'tuzla'); await wait(800);
     const st = await page.evaluate(() => ({ notice: !!document.getElementById('rotate'), cam: window.__game.S.camera, camBtn: !!document.getElementById('btn-cam'), screen: window.__game.screen, phase: window.__game.phase }));
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('tdgp-settings') || '{}').camera);
     T.check(`a race on a phone ${h > w ? 'upright' : 'on its side'} (the setting was the isometric camera): the camera behind the car, no notice to turn it, no camera button`,

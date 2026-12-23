@@ -1,8 +1,8 @@
-// Chapman's Peak: an open road with four ways to drive it on one card, as Vršič and Los Caracoles (def.modes: the race, the time trial, the
+// Chapman's Peak: an open road with four ways to drive it on one card, as Furka and Los Caracoles (def.modes: the race, the time trial, the
 // duel in the traffic and the run from the police), from Hout Bay up the cliffs above the Atlantic to the view point at the highest point of
 // the road: at most 5 km, in the real scale. They drive on the left in South Africa (def.leftHand): the traffic keeps to the left half of the
 // road both ways (uphill on the left, downhill on the right as the race sees it), goes round things on its right, a bus pulls in to the left;
-// the police start the run on the left half too. Vršič's traffic still keeps right. A whole race up to the view point (12 AI + the player on
+// the police start the run on the left half too. Furka's traffic still keeps right. A whole race up to the view point (12 AI + the player on
 // autopilot): every car finishes and pulls up in its own slot past the line; a whole duel in the traffic on autopilot: both reach the top and
 // the traffic keeps moving, on its own (left) half. The medal times of the time trial: the stock rally car on the autopilot. The hills behind the
 // barrier line (def.hills): a car up onto their foot, put back from them; the sea side's wall as it was. The start's hill beside the old road
@@ -36,17 +36,17 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
     `steepest ${(gmax * 100).toFixed(1)} % up, ${(gmin * 100).toFixed(1)} % down, ${turns} bends, places ${nm.join(' | ')}`);
 }
 
-// 2. the traffic keeps left (Chapman's Peak) and right (Vršič): every vehicle on its own half, both ways; no trucks on the cliffs
+// 2. the traffic keeps left (Chapman's Peak) and right (Furka): every vehicle on its own half, both ways; no trucks on the cliffs
 {
   const orig = Math.random; Math.random = seeded(3);
   const d = new C.Race(T, opts({ numAI: 1, playerGrid: 2, traffic: true, damage: 2 })), tf = d.tf;
-  const V = new C.Track(C.TRACKS.find(x => x.id === 'vrsic')), dv = new C.Race(V, opts({ numAI: 1, playerGrid: 2, traffic: true, damage: 2 }));
+  const V = new C.Track(C.TRACKS.find(x => x.id === 'furka')), dv = new C.Race(V, opts({ numAI: 1, playerGrid: 2, traffic: true, damage: 2 }));
   Math.random = orig;
   const own = tf.veh.filter(left), bikes = tf.veh.filter(v => v.kind === 4);
   check('traffic: keeps left on Chapman\'s Peak (uphill on the left half, downhill on the right as the race sees it), cyclists at the left edge; no trucks',
     tf.sd === -1 && own.length === tf.veh.length && tf.veh.some(v => v.dir > 0) && tf.veh.some(v => v.dir < 0) && bikes.length > 0 && bikes.every(v => v.d * v.dir < -(T.w - 1)) && !tf.veh.some(v => v.p === 5),
     `${tf.veh.length} vehicles (${tf.veh.filter(v => v.dir > 0).length} up, ${tf.veh.filter(v => v.dir < 0).length} down), on the left ${own.length}, cyclists ${bikes.length}, motorbikes ${tf.veh.filter(v => v.kind === 3).length}`);
-  check('traffic: Vršič keeps right as before', dv.tf.sd === 1 && dv.tf.veh.every(v => v.d * v.dir > 0.5), `${dv.tf.veh.length} vehicles`);
+  check('traffic: Furka keeps right as before', dv.tf.sd === 1 && dv.tf.veh.every(v => v.d * v.dir > 0.5), `${dv.tf.veh.length} vehicles`);
   // a vehicle pulling over for the police goes to its own (left) edge and indicates that way; going round a wreck it passes on its right
   const a = tf.veh.find(v => v.dir > 0 && v.kind === 0), e = tf._edge(a), b = tf.veh.find(v => v.dir < 0 && v.kind === 0), eb = tf._edge(b);
   check('traffic: its edge (pulling over) is the left one both ways', e < -T.w + 1.5 && eb > T.w - 1.5, `uphill car ${e.toFixed(2)} m, downhill car ${eb.toFixed(2)} m`);

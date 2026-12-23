@@ -11,7 +11,7 @@ import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
 const T = checker('the pits in the rain');
 const srv = await serve();
 const browser = await launch();
-const PITS = ['spa', 'rbring', 'bathurst', 'cpalace', 'montreal'];   // (5: Toronto, Bang Saen and Trois-Rivières are test tracks since 5. 11. 2026, Longford, Newcastle and Townsville since 6. 11. 2026)
+const PITS = ['spa', 'rbring', 'bathurst', 'riohondo', 'montreal'];   // (5: Rio Hondo in Crystal Palace's place, frozen since 28. 11. 2026, O-28-56)
 try {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', weather: 'rain' }, { width: 844, height: 390 });
   // 1. every track with pits: the pits' wet parts of its world

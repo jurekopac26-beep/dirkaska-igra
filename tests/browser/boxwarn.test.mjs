@@ -2,7 +2,7 @@
 // (the warning whatever its setting), the player on autopilot. The Red Bull Ring (the pit lane on the right): nothing on the first lap; at
 // the line of the lap the stop is due (the plan there: the fuel would not reach the next way in) BOKSI, the last 400 m before the way
 // in an arrow to the right after the words and the metres to it in steps of 50, down to the way in; the player comes in: gone in the lane,
-// nothing on the next lap (a full tank). Trois-Rivières in English (the lane on the left; a stop due at the second lap's line): BOX,
+// nothing on the next lap (a full tank). Montreal in English (the lane on the left; a stop due at the second lap's line): BOX,
 // the arrow on the left before the words; the stop not made: gone once past the way in (not back where the way out joins the circuit, before
 // the line there), at the next line again. Its place: upright (360x640) at the left under the stack (the tyres, the fuel, the failures, the
 // flags), on its side (640x360) under the clock, with buttons, the wheel and tilting, with the tyres, the fuel, the failures, a yellow flag,
@@ -156,10 +156,10 @@ try {
     !!b.ok && !!atIn && atIn.st === '||' && b.ch.filter(c => c.pit).every(c => c.st === '||') && b.ch.filter(c => !c.pit && c.lap === a.lap && c.st !== '||').every(c => /^on near r\|BOKSI\|(\d+0 m)?$/.test(c.st)) && after.every(c => c.st === '||') && b.st === '||' && b.fuel > 0.9,
     JSON.stringify({ ch: b.ch, st: b.st, fuel: b.fuel, lap: b.lap }));
 
-  // 2. Trois-Rivières in English (the lane on the left): a stop due at the second lap's line (half a tank left at the end of the first, the
+  // 2. Montreal in English (the lane on the left): a stop due at the second lap's line (half a tank left at the end of the first, the
   // burn measured: it would not reach the third lap's way in), not made
   await page.evaluate(() => { const g = window.__game; g.resume(); g.onAction('to-title'); g.onAction('to-settings'); document.querySelector('[data-set="lang"] button[data-v="en"]').click(); g.onAction('settings-done'); });
-  await startTrack(page, 'troisrivieres');
+  await startTrack(page, 'montreal');
   await page.evaluate(() => { const F = window.__game.race.fl; if (F) F.scUsed = true; });   // (no safety car: two AI cars stopped together early on would bring one out, and the timed laps and stops here would not hold)
   await page.evaluate(() => { window.__game.race.player.kt = null; });   // (every car offline has a tyre each of its own since 1. 11. 2026, Car.kt, on a circuit worn four times as fast: the stop for the fuel checked on a car without them, as in a race with a friend, as tests/browser/hud.test.mjs does)
   await toRacing(page);
@@ -167,10 +167,10 @@ try {
   await page.evaluate(() => { window.__game.race.player.fuel = 0.5; });
   const c = await run(page, (g, P, dE) => P.lap === 2 && /near/.test(document.getElementById('h-box').className) && dE < 300, 2000);
   const cf = c.ch.find(x => x.st.startsWith('on')), cn = c.ch.filter(x => /near/.test(x.st));
-  T.check('Trois-Rivières in English: at the second lap\'s line BOX; the last 400 m the arrow to the left (the lane\'s side) and the metres',
+  T.check('Montreal in English: at the second lap\'s line BOX; the last 400 m the arrow to the left (the lane\'s side) and the metres',
     !!c.ok && !!cf && cf.lap === 2 && cf.dE > c.L / 2 && cf.st === 'on|BOX|' && cn.length >= 1 && cn.every(x => /^on near l\|BOX\|\d+0 m$/.test(x.st)), JSON.stringify(c.ch));
   await hold(page);
-  const pl = await places(page, 'troisrivieres-en', -1);
+  const pl = await places(page, 'montreal-en', -1);
   T.check('its place (◀ BOX 300 m): the arrow before the words; upright under the stack, on its side under the clock, over nothing of the HUD or the controls, not over the car',
     pl.length === 6 && pl.every(o => o.ok && o.words === 'BOX'), JSON.stringify(pl.filter(o => !o.ok).concat(pl.slice(0, 2))));
   const cs2 = await clearOfSign(page);

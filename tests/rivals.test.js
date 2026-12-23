@@ -35,7 +35,7 @@ function run(r, sec) {
 
 // 1. off: nothing; on: each driver its own character, the same in every race; the standing rival
 {
-  const T = track('jezero'), off = mk(T, {}), a = mk(T, { chars: true }), b = mk(T, { chars: true, playerGrid: 13, aiOrder: [5, 2, 9, 0, 11, 1, 7, 3, 10, 4, 8, 6], rival: 2 });
+  const T = track('sosnova'), off = mk(T, {}), a = mk(T, { chars: true }), b = mk(T, { chars: true, playerGrid: 13, aiOrder: [5, 2, 9, 0, 11, 1, 7, 3, 10, 4, 8, 6], rival: 2 });
   check('off (the default): no characters, no events', !off.chr && off.cars.every(c => !c.chr), '');
   const byName = (r) => Object.fromEntries(r.cars.filter(c => c.chr).map(c => [c.name, c.chr.agg + '/' + c.chr.err]));
   const A = byName(a), B = byName(b), names = Object.keys(A);
@@ -47,7 +47,7 @@ function run(r, sec) {
 
 // 2. whole races: passing, defending, mistakes, duels
 {
-  const T = track('jezero'), R = [];
+  const T = track('kagerod'), R = [];
   for (const rs of [11, 23, 37]) { const r = mk(T, { chars: true, rs, difficulty: 2 }); R.push({ r, o: run(r, 500) }); }
   const cars = R.flatMap(x => x.r.cars.filter(c => c.chr).map(c => ({ c, s: x.o.st.get(c) })));
   const share = (f) => { const L = cars.filter(f); const a = L.reduce((q, x) => q + x.s.cornerPass, 0), b = L.reduce((q, x) => q + x.s.corner, 0); return b ? a / b : 0; };

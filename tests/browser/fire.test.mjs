@@ -1,5 +1,5 @@
 // When a car catches fire (js/render.js: fireScan decides, Render.burning tells game.js's commentator and sfx's crackle): only once it is
-// wrecked and barely drives. A kit car (ZMAJ 85) on its qualifying lap on Jezero, damage on, the race paused and stepped, a frame drawn
+// wrecked and barely drives. A kit car (ZMAJ 85) on its qualifying lap on Tuzla, damage on, the race paused and stepped, a frame drawn
 // every 0.1 s of race time (the autopilot drives it; knocks made harmless: what burns is what the test sets). The qualifying lap: no wheel
 // rule there (game.js WHEEL_RULE, a race only), so the fire every car has but the player's in a race (since 1. 11. 2026 every vehicle with
 // parts that come off is under the rule there: it burns only by it, wheels.test.mjs):
@@ -17,9 +17,9 @@ const T = checker('when a car catches fire');
 const srv = await serve();
 const browser = await launch();
 try {
-  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', carV: 3, carId: 'zmaj', damage: 2, track: 'jezero', sound: 1, quali: 1 });
+  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', carV: 3, carId: 'zmaj', damage: 2, track: 'tuzla', sound: 1, quali: 1 });
   await page.evaluate(() => Sfx.resume());
-  await startTrack(page, 'jezero');
+  await startTrack(page, 'tuzla');
   const R = await page.evaluate(() => {
     const g = window.__game, race = g.race, P = race.player, M = P.m, PT = Core.partsOf(M), out = { id: M.id, kit: !!M.kit, quali: !!race.quali, rule: !!(P.wreck && P.wreck.rule) };
     g.pause(); window.__said = []; const say = Comm.say; Comm.say = (k, v, p, q) => { window.__said.push(k); return say(k, v, p, q); };

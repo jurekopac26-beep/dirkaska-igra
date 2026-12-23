@@ -10,7 +10,7 @@
 //     in it not taken; the Friends view and the best's window: Lisica 1st; the Leaderboard's friends by Spa,
 //     Prijatelji, Odstrani (asked first): gone and hidden; the same link again asks before it takes the times back (no: nothing
 //     taken; yes: back).
-//  4. Lisica's new lap on Jezero, sent again: Tina's game (the old menus) takes it; Tina's qualifying lap on Jezero: the results say
+//  4. Lisica's new lap on Kågeröd, sent again: Tina's game (the old menus) takes it; Tina's qualifying lap on Kågeröd: the results say
 //     the place among the friends, and Pošlji prijateljem after the new best sends it with the day and the car; Lisica's Leaderboard
 //     shows them. A link opened in the tab during the lap waits for the menus.
 //  5. Lisica's profile file carries the leaderboard: the key (imported on another phone, the same friend: profImport puts back every
@@ -133,31 +133,31 @@ try {
     fa6.F.length === 1 && fa6.F[0].id === tId && !fa6.hidden.length, J({ asked2, t5, fa5, fa6 }));
   await pa.click('[data-act="lp-later"]');
 
-  // 4. Lisica's lap on Jezero sent again; Tina's qualifying lap there and its results
-  await pa.evaluate(() => { const r = JSON.parse(localStorage.getItem('tdgp-records')); r.tracks['jezero@cs'] = { bestLap: 40 }; localStorage.setItem('tdgp-records', JSON.stringify(r)); });
+  // 4. Lisica's lap on Kågeröd sent again; Tina's qualifying lap there and its results
+  await pa.evaluate(() => { const r = JSON.parse(localStorage.getItem('tdgp-records')); r.tracks['kagerod@cs'] = { bestLap: 40 }; localStorage.setItem('tdgp-records', JSON.stringify(r)); });
   await pa.goto(srv.base + '/index.html'); await pa.waitForFunction(() => window.__game, null, { timeout: 120000 });
   const a7 = await send(pa), day = await pa.evaluate(() => Lestvica.dayOf(Date.now()));
   await pb.evaluate(() => localStorage.setItem('tdgp-menu', 'old'));
   await pb.evaluate((l) => history.replaceState(null, '', l), a7.link); await pb.reload(); await pb.waitForFunction(() => window.__game && window.__game.screen === 'lp', null, { timeout: 120000 });   // (the link with a load of its own: the old menus)
   const b7 = await lpScreen(pb), fb7 = await friends(pb);
-  T.check('4. Lisica\'s new lap on Jezero, sent again: in Tina\'s game "Novi časi od: Lisica. Časov: 2, boljših od tvojih: 1", the lap with today\'s day',
-    b7.msg === 'Novi časi od: Lisica. Časov: 2, boljših od tvojih: 1. Pošlješ svoje nazaj?' && fb7.F.length === 1 && J(fb7.F[0].t['jezero@cs']) === J([40000, day, null]), J({ b7, fb7, day }));
+  T.check('4. Lisica\'s new lap on Kågeröd, sent again: in Tina\'s game "Novi časi od: Lisica. Časov: 2, boljših od tvojih: 1", the lap with today\'s day',
+    b7.msg === 'Novi časi od: Lisica. Časov: 2, boljših od tvojih: 1. Pošlješ svoje nazaj?' && fb7.F.length === 1 && J(fb7.F[0].t['kagerod@cs']) === J([40000, day, null]), J({ b7, fb7, day }));
   await pb.click('[data-act="lp-later"]'); await pb.waitForTimeout(400);
   const b8 = await pb.evaluate(() => ({ screen: window.__game.screen, track: window.__game.S.track, h: (document.querySelector('#board-body .lp-box .ltab-h') || {}).textContent }));
-  T.check('Pozneje in the old menus: the Leaderboard on Jezero with the friends\' times', b8.screen === 'board' && b8.track === 'jezero' && /^Prijatelji · Jezero/.test(b8.h || ''), J(b8));
-  await startTrack(pb, 'jezero');
+  T.check('Pozneje in the old menus: the Leaderboard on Kågeröd with the friends\' times', b8.screen === 'board' && b8.track === 'kagerod' && /^Prijatelji · Kågeröd/.test(b8.h || ''), J(b8));
+  await startTrack(pb, 'kagerod');
   await pb.evaluate((z) => { document.getElementById('toast').textContent = ''; location.hash = '#lestvica=' + z; }, zOf(a7.link)); await pb.waitForTimeout(500);
   const w1 = await pb.evaluate(() => ({ screen: window.__game.screen, hash: location.hash, toast: document.getElementById('toast').textContent }));
   await pb.evaluate(() => { const g = window.__game; g.pause(); for (let k = 0; k < 200 && g.screen !== 'results'; k++) { g.sim(1, true); if (g.race.player.finished) break; } g.resume(); });
   await pb.waitForFunction(() => window.__game.screen === 'results', null, { timeout: 180000 });
   const r1 = await pb.evaluate(() => { const g = window.__game, l = document.getElementById('res-lpt'), b = document.getElementById('res-lp'); return { quali: !!g.race.quali, lap: g.qual && g.qual.lap, line: l.classList.contains('off') ? '' : l.textContent, btn: !b.classList.contains('off') && b.textContent }; });
   const ahead = r1.lap > 40, gap = ((Math.round(r1.lap * 1000) - 40000) / 1000).toLocaleString('sl-SI', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  T.check('Tina\'s qualifying lap on Jezero: the results say the place among the friends (2. od 2, Lisica ... s pred tabo; or 1. od 2, najhitrejši čas); Pošlji prijateljem after the new best',
+  T.check('Tina\'s qualifying lap on Kågeröd: the results say the place among the friends (2. od 2, Lisica ... s pred tabo; or 1. od 2, najhitrejši čas); Pošlji prijateljem after the new best',
     r1.quali && r1.lap > 0 && r1.line === (ahead ? `Med prijatelji: 2. od 2 (Lisica ${gap} s pred tabo).` : 'Med prijatelji: 1. od 2 (najhitrejši čas).') && r1.btn === 'Pošlji prijateljem', J(r1));
   await pb.click('#res-lp'); await pb.waitForTimeout(300);
   if ((await lpScreen(pb)).nick) { await pb.fill('#lp-nick', 'Turbo Tina'); await pb.click('#lp-go'); }   // (the test's start-up script wrote the default name again at the load)
   await pb.waitForFunction(() => window.__game.lpLink, null, { timeout: 30000 });
-  const b9 = await pb.evaluate(async () => { const g = window.__game, L = await Lestvica.readLink(g.lpLink.split('#lestvica=')[1]); return { link: g.lpLink, screen: g.screen, car: g.race.player.m.id, carName: g.race.player.m.name, t: L.packets[0].t['jezero@cs'] }; });
+  const b9 = await pb.evaluate(async () => { const g = window.__game, L = await Lestvica.readLink(g.lpLink.split('#lestvica=')[1]); return { link: g.lpLink, screen: g.screen, car: g.race.player.m.id, carName: g.race.player.m.name, t: L.packets[0].t['kagerod@cs'] }; });
   T.check('Pošlji prijateljem: the link with the new lap, its day today and the car it was driven in; back on the results',
     b9.screen === 'results' && J(b9.t) === J([Math.round(r1.lap * 1000), day, b9.car]), J(b9));
   await pb.evaluate(() => window.__game.onAction('to-title'));
@@ -167,10 +167,10 @@ try {
     w1.screen === 'none' && !w1.hash && !w1.toast && w2.toast === 'Nič novega od Lisica.', J({ w1, w2 }));
   await pb.evaluate(() => { document.getElementById('toast').textContent = ''; });
   await pa.goto(b9.link); await pa.waitForFunction(() => window.__game && window.__game.screen === 'lp', null, { timeout: 120000 });
-  await pa.evaluate(() => { window.__game.S.track = 'jezero'; window.__game.onAction('to-board'); }); await pa.waitForTimeout(400);
+  await pa.evaluate(() => { window.__game.S.track = 'kagerod'; window.__game.onAction('to-board'); }); await pa.waitForTimeout(400);
   const bj = await pa.evaluate(() => [...document.querySelectorAll('#board-body .lp-box tbody tr')].map(r => [...r.children].map(c => c.textContent)));
   const tina = bj.find(r => r[1] === 'Turbo Tina') || [];
-  T.check('Lisica\'s Leaderboard by Jezero: Tina\'s lap with its car and today\'s date', bj.length === 2 && tina[2] === b9.carName && /^\d{1,2}\. \d{1,2}\. \d{4}$/.test(tina[5] || ''), J(bj));
+  T.check('Lisica\'s Leaderboard by Kågeröd: Tina\'s lap with its car and today\'s date', bj.length === 2 && tina[2] === b9.carName && /^\d{1,2}\. \d{1,2}\. \d{4}$/.test(tina[5] || ''), J(bj));
 
   // 5. Lisica's profile file: the key and the friends with it
   await pa.evaluate(() => window.__game.onAction('to-title'));

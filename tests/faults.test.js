@@ -98,7 +98,7 @@ const drive = (c, sec, thr, brk, hold) => { for (let t = 0; t < sec; t += DT) { 
     const lapsOn = X.lapTimes.slice(lap0 + 1), others = r.cars.filter(c => c !== X).map(c => Math.min(...c.lapTimes));
     return { want, inP, out, pwOut, fin: X.finished, all: r.cars.every(c => c.finished), slow: lapsOn.length ? Math.min(...lapsOn) / Math.min(...others) : NaN };
   };
-  const pit = run('rbring'), np = run('jezero');
+  const pit = run('rbring'), np = run('sosnova');
   check('the AI on a cut tyre: in for a new one at once (the Red Bull Ring), out with it, everyone to the line',
     pit.want != null && pit.want < 41 && pit.inP != null && pit.pwOut === -1 && pit.fin && pit.all, `wants in at ${f1(pit.want)} s, in the pit lane at ${f1(pit.inP)} s, out at ${f1(pit.out)} s with ${pit.pwOut === -1 ? 'a new tyre' : 'the cut one'}`);
   check('... no pits (Jezero): on to the line on it, slower', np.want == null && np.fin && np.all && np.slow > 1.05 && np.slow < 1.4, `its laps on it ${f2(np.slow)} times the best of the others'`);

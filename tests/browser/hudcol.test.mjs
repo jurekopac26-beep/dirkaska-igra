@@ -153,10 +153,10 @@ async function both(page, name, msg, want, opt = {}) {
 }
 
 try {
-  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'low', shadows: 0, camera: 'chase', track: 'gozd', tower: 2, radio: 1, damage: 1, line: 0 }, { width: 640, height: 360 }, CTX);
+  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'low', shadows: 0, camera: 'chase', track: 'quezaltepeque', tower: 2, radio: 1, damage: 1, line: 0 }, { width: 640, height: 360 }, CTX);
 
-  // 1. a race on a circuit (Bakreni gozd): the start (START!), a pit stop on the autopilot (the progress bar first under the map), the last lap
-  await startTrack(page, 'gozd');
+  // 1. a race on a circuit (Quezaltepeque; Bakreni gozd frozen, O-28-56): the start (START!), a pit stop on the autopilot (the progress bar first under the map), the last lap
+  await startTrack(page, 'quezaltepeque');
   await page.evaluate(() => Promise.all(['italic 800 32px ApexMenu', '700 9px ApexMenu'].map(f => document.fonts.load(f, 'AZaz09ČŠŽ'))));   // (the top left's face, as a phone draws it: the column is measured against its rows)
   await toRacing(page);
   await both(page, 'race-start', 'START!', ['h-msg']);
@@ -188,7 +188,7 @@ try {
     pedals.length === 6 && pedals.every(o => !o.drift && o.ids === PED[o.m] && !/ROČNA|HANDBRAKE/.test(o.words) && o.apart && o.tall) && pedals.filter(o => o.above).every(o => o.above.brk === 1 && o.above.hand === false), JSON.stringify(pedals));
   const entry = await page.evaluate(() => { const g = window.__game, P = g.race.player, Tt = document.getElementById('toast'); let e = null; g.pause(); P.dmg = 0.5;
     for (let k = 0; k < 6000 && !(g.pitStop.on && P.inPit); k++) { if (P.dmg > 0.9) P.dmg = 0.9; if (P.lap >= 1 && !P.repairN) P.pitWant = true; if (P.inPit || g.pitAuto.st) g.sim(1 / 60, false, 0, 0); else g.sim(0.1, true);
-      if (!e && P.inPit) e = { toast: Tt.classList.contains('show') ? Tt.textContent : '', tag: g.toastTag }; }   // (the way in: the toast, what it is about)
+      if (!e && P.inPit && /AVTOPILOT/.test(document.getElementById('h-msg').textContent)) e = { toast: Tt.classList.contains('show') ? Tt.textContent : '', tag: g.toastTag }; }   // (the way in: the toast, what it is about; a stop's: on Quezaltepeque the start runs through the lane first, its box behind, BOKSI only)
     P.dmg = Math.min(P.dmg, 0.9); const r = g.race; r.__step = r.step; r.step = function () { }; g.resume(); return e; });   // (the custom stop's panel open: the race held while it is measured)
   T.check('the way in: the toast "Sedaj lahko spustiš plin, vse bo naredil sam.", about the pit stop (gone with the autopilot)', !!entry && entry.toast === TOAST && entry.tag === 'pit', JSON.stringify(entry));
   // the custom stop's panel (POSTANEK PO MERI) at the way in, in every way of steering, in Slovenian and in English, either way the phone is
@@ -278,12 +278,12 @@ try {
   T.check('upright everything at once (nothing waits); on its side what does not fit above the pedals waits (the toast first)', ['race-start', 'race-pits', 'race-lastlap'].length && [pit, last].every(s => !s.port.wait.length) && [pit, last].every(s => !s.land.wait.length || s.land.wait[0] === 'toast'),
     JSON.stringify([pit, last].map(s => ({ land: s.land.wait, port: s.port.wait }))));
 
-  // 2. a time trial (Vršič): the height profile first under the map, the checkpoint's message under it
+  // 2. a time trial (Rastro; Vršič frozen): the height profile first under the map, the checkpoint's message under it
   const mode = async (id, md) => { await page.evaluate(async ([id, md]) => { const g = window.__game, wait = (ms) => new Promise(r => setTimeout(r, ms)); g.onAction('to-title'); await wait(250); g.onAction('to-track'); await wait(250);
     document.querySelector(`[data-track="${id}"]`).click(); await wait(150); const b = document.querySelector(`[data-track="${id}"] .tc-mode button[data-v="${md}"]`); if (b) { b.click(); await wait(150); } g.onAction('start');
     for (let k = 0; k < 1200 && !(g.race && g.race.track.def.id === id && g.S.mode === md); k++) await wait(100); }, [id, md]); await toRacing(page); };
   await turn(page, OR.land);
-  await mode('vrsic', 'tt');
+  await mode('rastro', 'tt');
   await page.evaluate(() => window.__game.sim(4, true));
   const tt = await both(page, 'timetrial', 'CP1 -0.42', ['h-msg'], { radio: null });
   T.check('a time trial: the height profile right under the map, the message under it', ['land', 'port'].every(k => { const c = rest(tt[k].col.map(c => c.id)); return c[0] === 'h-prof' && c[1] === 'h-msg' && tt[k].col[0].id === 'h-prof'; }), JSON.stringify(['land', 'port'].map(k => tt[k].col.map(c => c.id))));
@@ -301,12 +301,12 @@ try {
     fin.push({ k, ok: !bad.length && x.phase === 'finish' && ids.indexOf('h-ttsp') === ids.indexOf('h-msg') + 1 && ids.indexOf('h-msg') >= 0 && x.out <= 1 && x.fs >= 8 && /10:40\.000/.test(x.txt), bad, col: ids.join(), ...x });
   }
   T.check('a time trial\'s finish: the splits right under the message in the column (the map\'s width, in their box), not in the middle of the track, until the results', fin.every(f => f.ok), JSON.stringify(fin));
-  // 3. the run from the police (Vršič): the checkpoint's panel at the top, the police's radio at the bottom
-  await mode('vrsic', 'police');
+  // 3. the run from the police (Rastro): the checkpoint's panel at the top, the police's radio at the bottom
+  await mode('rastro', 'police');
   await page.evaluate(() => window.__game.sim(3, true));
   await both(page, 'police', 'POLICIJA TE LOVI!', ['h-msg'], { radio: null, toast: 'Misija: pripelji avto do garaže na vrhu Vršiča (desno ob cesti, takoj za prelazom).' });
-  // 4. the duel in the traffic (Vršič)
-  await mode('vrsic', 'traffic');
+  // 4. the duel in the traffic (Rastro)
+  await mode('rastro', 'traffic');
   await page.evaluate(() => window.__game.sim(3, true));
   await both(page, 'duel', 'DVOBOJ V PROMETU!', ['h-msg'], { radio: null });
   // 5. Pikes Peak (a time trial of its own: the class, the splits, the corner warnings)
@@ -342,8 +342,8 @@ try {
       if (await until(B.page, () => { const n = window.__game.net; return !!(n && n.open && n.peer && n.synced); }, 30000).catch(() => false)) break;
       if (k === 3) throw new Error('the friend did not get into the room in 3 tries of 30 s');
     }
-    await A.page.evaluate(() => { const t = document.getElementById('on-track'); t.value = 'jezero'; t.dispatchEvent(new Event('change')); });
-    await until(B.page, () => window.__game.net.track === 'jezero');
+    await A.page.evaluate(() => { const t = document.getElementById('on-track'); t.value = 'zandvoort'; t.dispatchEvent(new Event('change')); });
+    await until(B.page, () => window.__game.net.track === 'zandvoort');
     await A.page.evaluate(() => window.__game.onAction('net-go'));
     for (const x of [A, B]) await until(x.page, () => { const n = window.__game.net; return !!(n && n.race && n.race.startT != null); }, 90000);
     for (const [x, k] of [[A, 'port'], [B, 'land']]) {

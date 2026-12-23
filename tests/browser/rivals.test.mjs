@@ -9,7 +9,7 @@ const T = checker('rivals');
 const srv = await serve();
 const browser = await launch();
 try {
-  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', track: 'jezero', weather: 'dry', tod: 'day' }, { width: 390, height: 844 }, { seed: 5 });
+  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', track: 'zandvoort', weather: 'dry', tod: 'day' }, { width: 390, height: 844 }, { seed: 5 });
   const act = (a) => page.evaluate((a) => window.__game.onAction(a), a);
   await page.evaluate(() => { window.__msgs = []; new MutationObserver(() => { const t = document.getElementById('h-msg').textContent; if (t) window.__msgs.push(t); }).observe(document.getElementById('h-msg'), { childList: true, characterData: true, subtree: true }); });
 
@@ -19,7 +19,7 @@ try {
   T.check('the career screen: the standing rival chosen after the first race', r0 === 'Stalni tekmec: izbran bo po prvi dirki v karieri.', r0);
 
   // 2. the first race: the driver nearest ahead becomes the rival (one of the 19 every field has: a championship's too)
-  await startTrack(page, 'jezero');
+  await startTrack(page, 'zandvoort');
   const chars = await page.evaluate(() => window.__game.race.cars.filter(c => c.chr).map(c => c.name + ' ' + c.chr.agg + '/' + c.chr.err));
   await driveToResults(page);   // (on autopilot; stuck against the barrier, put back on the road: lib.mjs)
   const f1 = await page.evaluate(() => { const g = window.__game, rows = [...document.querySelectorAll('#res-table tbody tr')].map(tr => tr.children[1].textContent);
@@ -32,8 +32,9 @@ try {
   T.check('the career screen: the rival, its character, the head-to-head (ti 0, tekmec 0)', r1.startsWith('Stalni tekmec: ' + f1.name + ' (') && r1.endsWith(' · ti 0, tekmec 0.'), r1);
 
   // 3. the next race: the rival's car carries its name; the duel and a mistake on the HUD; the head-to-head at the line
-  await startTrack(page, 'jezero');
-  await page.evaluate(() => { const g = window.__game; g.pause(); g.sim(8, true); g.resume(); });
+  await startTrack(page, 'zandvoort');
+  // (Zandvoort's start lights take longer than 8 s of the game's time: on until the race is on, the HUD's words only then)
+  await page.evaluate(() => { const g = window.__game; g.pause(); g.sim(8, true); for (let i = 0; i < 200 && g.phase !== 'racing'; i++) g.sim(0.2, true); g.resume(); });
   await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
   const s3 = await page.evaluate(() => { const R = window.__game.race, rv = R.cars.filter(c => c.chr && c.chr.rival); return { rv: rv.map(c => c.name), tags: Render.show.tags }; });
   T.check('the next race: that driver is the rival (one car), its name over its car', s3.rv.length === 1 && s3.rv[0] === f1.name && s3.tags.length === 1 && s3.tags[0] === f1.name, JSON.stringify(s3));
