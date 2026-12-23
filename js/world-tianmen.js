@@ -339,13 +339,17 @@
     {
       const offs = [-w, -w * 0.5, 0, w * 0.5, w], tileL = 8;
       const shade = (i, o) => { const rl = (T.gl || T.rl)[i]; let k = 0.8 - 0.12 * Math.exp(-((o - rl) * (o - rl)) / 5.5); if (Math.abs(o) > w * 0.88) k -= 0.04; return [k, k, k * 1.02]; };
-      const wht = [0.95, 0.95, 0.92], ylw = [0.95, 0.74, 0.14], gc = [0.6, 0.58, 0.53], deck = [0.62, 0.61, 0.58];
+      // (the shoulder, 23. 12. 2026: grey and paved, no brown strip. gc: the 0.5 m strip by the edge line keeps the shared gravel texture (the road's
+      // broken edge reads its tint from it, js/world-cesta.js), tinted against the texture's brown so it comes out grey; pv: the verge on to the barrier)
+      const wht = [0.95, 0.95, 0.92], ylw = [0.95, 0.74, 0.14], gc = [0.86, 1.02, 1.26], pv = [0.57, 0.57, 0.55], deck = [0.62, 0.61, 0.58];
       const vc = [-1, 1].map((side, si) => { const a = []; for (let i = 0; i < N; i++) { const bar = side > 0 ? T.br[i] : T.bl[i];
         a.push(vp[si][i].map(([o, y], k) => { const x = T.px[i] + T.nx[i] * side * o, z = T.pz[i] + T.nz[i] * side * o;
           if (onBr[i]) return k < 3 ? deck : [0.5, 0.49, 0.47];
           const wl = vp[si][i][2][1] < -2.6; if (wl && (k === 1 || k === 2)) { const q = 0.92 + 0.12 * rpHash(i >> 2, 51 + si); return k === 1 ? [0.72 * q, 0.71 * q, 0.68 * q] : [0.5 * q, 0.5 * q, 0.47 * q]; }   // (the retaining wall's coping, its stained face)
           if (k === 4) return tmGCol(x, z);
-          const sl = k === 2 ? tmSlope(x, z) : 0, l = Math.sqrt(1 + sl * sl); return tmCol(x, z, T.hy[i] + y, 1 / l, Math.max(0, o - bar), 0, 0).slice(); })); } return a; });
+          const sl = k === 2 ? tmSlope(x, z) : 0, l = Math.sqrt(1 + sl * sl), c = tmCol(x, z, T.hy[i] + y, 1 / l, Math.max(0, o - bar), 0, 0).slice();
+          if (k < 2 && !(wl && k)) { const q = 0.94 + 0.1 * rpHash(i >> 3, 57 + si); for (let u = 0; u < 3; u++) c[u] = lerp(c[u], pv[u] * q, 0.85); }   // (paved to the ditch's lip)
+          return c; })); } return a; });
       const wuv = (p) => [p[0] / 10, -p[2] / 10];
       for (let c0 = 0; c0 < N - 1; c0 += 60) {
         const gr = new GB(true), gl = new GB(), gs = new GB(true), gv = new GB(true);
