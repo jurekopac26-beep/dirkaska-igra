@@ -23,14 +23,19 @@
 
   // the footways from the road (the junction's end first is found here): [OSM way, kind (3 path, 4 steps), surface (1 concrete, 4 dirt),
   // width (dm), x, z, ...], from the junction out to ~60 m from the road (the rest left out): path w1322573247 (surface=dirt), w171224637,
-  // w205547597; steps w205388851. Widths and the other surfaces are not on the map: by the kind. The map's roads that meet this one (its
+  // w205547597, w1322573249, w205388852; steps w205388851. Widths and the other surfaces are not on the map: by the kind. The map's roads that meet this one (its
   // streets and service roads) are not laid here: they are package E's connectors with the posts (def.stranske, World.cesta.stranske; the
   // user's choice 24. 11. 2026: only those), and the lift gate that stood on one of them (n1203100412 on w104267450) went with it
   const WAYS = [
     [1322573247, 3, 4, 12, -484.6, -1343.4, -498.5, -1399.3],
     [171224637, 3, 4, 12, -316.5, -770.6, -308.5, -758.8, -300.4, -749.5, -289.8, -745, -269.9, -720.6, -265.8, -712.1],
     [205547597, 3, 4, 12, -155, -222.8, -212.7, -220.4],
-    [205388851, 4, 1, 15, -413.1, -578.7, -431, -569.2]];
+    [205388851, 4, 1, 15, -413.1, -578.7, -431, -569.2],
+    // (read 23. 12. 2026: the short cut between the two legs of the third hairpin, and the path that goes on from the steps' top, OFF:
+    // it does not meet the road; w390817589 left out: on the map it runs through a house drawn later)
+    [1322573249, 3, 4, 12, -472.1, -1295.8, -483.3, -1338.7],
+    [205388852, 3, 4, 12, -416.1, -589.7, -404.5, -593, -375, -600.9]];
+  const OFF = [205388852];
   // the marked crossings (highway=crossing, crossing=uncontrolled, crossing:markings=yes; the style not on the map: white bars as the game's
   // other crossings): n12864040319, n12864040325
   const ZEBRA = [[-168.4, -41.5], [-395.3, -519.8]];
@@ -42,9 +47,10 @@
   // the kilometre stones (highway=milestone, direction=both, distance 89 to 93 from the road's southern end: n1203099227, n12596439221,
   // n1203096333, n1203124237, n12596439224; their look not on the map: a low white post, its faces to both ways, blank) and the place's two
   // boards where it begins and ends (traffic_sign=city_limit: n2153553591, n1203122417; a white board in a dark frame on a post, blank: no
-  // letters, as all here)
-  const KM = [[-210.8, -153.1], [-344.8, -808.4], [-505.2, -1326.9], [-235.5, -1459.4], [-888.7, -2168.2]];
-  const CITY = [[-90.5, -15.7], [-871.4, -2019.2]];
+  // letters, as all here). [x, z, side]: the map has all seven on the road's middle line, so their side is not on it: the boards on the right of
+  // the way in (the traffic keeps right), the stones where they stood
+  const KM = [[-208.4, -158.2, -1], [-342.6, -813.2, 1], [-503.2, -1331.4, 1], [-233.2, -1463.9, -1], [-887.3, -2172.4, 1]];
+  const CITY = [[-87.9, -20.9, 1], [-870, -2023.5, -1]];
 
   // the woods and the scrub the map has within the trees' reach of the road (their nodes in game metres, thinned to 2 m): [the land cover's class,
   // its ring]: natural=wood w846519285, natural=scrub w846666874 (by the stream before the gallery) and w846666597 (above the finish); read through
@@ -129,8 +135,8 @@
       const [id, kind, surf, wd] = wy, W = wd / 10; let Q = [];
       for (let j = 4; j + 1 < wy.length; j += 2) Q.push([wy[j], wy[j + 1]]);
       const onRoad = (p) => { const n = near(p[0], p[1]); return !!n && Math.abs(n.lat) < 6; };
-      const a0 = onRoad(Q[0]), a1 = onRoad(Q[Q.length - 1]); if (!a0 && !a1) continue;
-      if (!a0) Q.reverse();
+      const a0 = onRoad(Q[0]), a1 = onRoad(Q[Q.length - 1]); const off = OFF.includes(id); if (!a0 && !a1 && !off) continue;
+      if (!a0 && !off) Q.reverse();
       const both = a0 && a1;
       if (kind !== 4) for (let p = 0; p < 2; p++) { const R = [Q[0]];
         for (let j = 0; j + 1 < Q.length; j++) { const a = Q[j], b = Q[j + 1]; R.push([a[0] * 0.75 + b[0] * 0.25, a[1] * 0.75 + b[1] * 0.25], [a[0] * 0.25 + b[0] * 0.75, a[1] * 0.25 + b[1] * 0.75]); }
@@ -140,7 +146,7 @@
         const cs = Math.abs(dx * T.nx[n.i] + dz * T.nz[n.i]), sn = Math.sqrt(Math.max(0, 1 - cs * cs));
         const e = Math.min(8, Math.max(0, (Math.abs(n.lat) + W / 2 * sn - (wAt(n.i) - 0.6)) / Math.max(0.35, cs)));
         if (e > 0.05) { const p = [a[0] + dx * e, a[1] + dz * e]; if (first) Q.unshift(p); else Q.push(p); } };
-      if (kind !== 4) { ext(true); if (both) ext(false); }
+      if (kind !== 4 && !off) { ext(true); if (both) ext(false); }
       const P = [Q[0].slice()]; let j = 0, x = Q[0][0], z = Q[0][1];
       for (;;) { const n = near(x, z), a = n ? Math.abs(n.lat) : 1e9; let st = n && a < bar(n.i, n.sd) + 2.4 ? 0.3 : a < 25 ? 0.6 : 1.2;
         while (j < Q.length - 1) { const bx = Q[j + 1][0], bz = Q[j + 1][1], L = Math.hypot(bx - x, bz - z);
@@ -187,8 +193,10 @@
       if (!S.guide) S.guide = { x: GUIDE[0], z: GUIDE[1], n: near(GUIDE[0], GUIDE[1]), moved: 0 }; }
     S.mast = spot(MAST[0], MAST[1], 1.9 + MAST_HALF + 0.3, MAST_HALF + 0.5, MAST_HALF + 1.6);
     // the stones and the boards: past the signs' line (bar + 1.6 m) and clear of the ways and the houses, the nearest place to the map's
-    S.km = KM.map(([x, z]) => spot(x, z, SIGN_LINE + 0.3, 0.5, 0.4));
-    S.city = CITY.map(([x, z]) => spot(x, z, SIGN_LINE + 0.7, 0.8, 0.8));
+    // (a metre off the middle line on their side first, so that spot pushes them out to it)
+    const by = ([x, z, sd], o, m, h) => { const n = near(x, z), e = n ? sd - n.lat : 0; return n ? spot(x + T.nx[n.i] * e, z + T.nz[n.i] * e, o, m, h) : spot(x, z, o, m, h); };
+    S.km = KM.map((k) => by(k, SIGN_LINE + 0.3, 0.5, 0.4));
+    S.city = CITY.map((c) => by(c, SIGN_LINE + 0.7, 0.8, 0.8));
     return S;
   }
 
