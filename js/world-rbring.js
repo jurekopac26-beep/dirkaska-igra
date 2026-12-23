@@ -850,10 +850,13 @@
       } else {
       for (let q = pq0 - Math.floor((pq0 - q0) / 10) * 10, k = 0; q < q1; q += 10, k++) {   // the garages (F m past the pit wall, 9 m deep) and the floor above, in step with the crews' boxes (def.pitRow: a garage behind each box)
         const s = sAt(q + 5), f0 = bw(s) + F, tc = crew.get(q), open = tc || (!PD && k % 3 === 1);
+        let dk = 9.4; if (open && (!k || q + 10 >= q1)) {   // (the row's end garages: on a bend their side walls stand closer together, the dark inside kept between them, not through the white wall)
+          const i = T.idx(s), [mx, mz] = atSf(s, sd * (f0 + 4.5));
+          for (const e of [-4.9, 4.9]) { const se = sAt(q + 5 + e), [wx, wz] = atSf(se, sd * (f0 + 4.5)), dh = T.hd[T.idx(se)] - T.hd[i]; dk = Math.min(dk, 2 * (Math.abs((wx - mx) * T.tx[i] + (wz - mz) * T.tz[i]) - 0.125 - 4.5 * Math.abs(Math.sin(dh)) - 0.03)); } }
         B(s, f0 + 9, -2.5, 10, 6.5, 0.3, WH);                                                     // back wall
         for (const e of [-4.9, 4.9]) B(sAt(q + 5 + e), f0 + 4.5, -2.5, 0.25, 6.5, 9, WH);           // side walls
         B(s, f0 + 4.5, 4, 10.02, 0.4, 9.2, WH, WT);                                                 // ceiling
-        if (open) { B(s, f0 + 4.6, -0.3, 9.4, 4.2, 8.6, DK); B(s, f0 - 0.02, 3.4, 9.4, 0.5, 0.08, tc || TC[(k / 3 | 0) % 6]); }   // open: dark inside, the team's band
+        if (open) { B(s, f0 + 4.6, -0.3, dk, 4.2, 8.6, DK); B(s, f0 - 0.02, 3.4, 9.4, 0.5, 0.08, tc || TC[(k / 3 | 0) % 6]); }   // open: dark inside, the team's band
         else B(s, f0 + 0.1, 0, 9.4, 3.6, 0.1, SH);                                                 // a shutter
         B(s, f0 + 5.2, 4.4, 10.02, 3.4, 7.8, GLS, WH); glass(s, f0 + 1.28, 5, 4.4, 7.8);           // the glazed floor, set back
         B(s, f0 + 4.4, 7.8, 10.02, 0.45, 10.4, WH, [0.84, 0.85, 0.87]);                             // the roof, overhanging the apron
