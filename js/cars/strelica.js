@@ -156,10 +156,10 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           for (const sd of [-1, 1]) {
             for (const dx of [0.15, -0.15]) { bar([fx + dx, 0.43, sd * 0.2], [fx, 0.46, sd * 0.555]); bar([fx + dx * 1.1, 0.17, sd * 0.17], [fx, 0.2, sd * 0.565], 0.013); }
             bar([fx - 0.02, 0.21, sd * 0.47], [fx - 0.06, 0.47, sd * 0.25], 0.017, SPRING, 4);
-            bar([rx - 0.16, 0.17, sd * 0.16], [rx, 0.19, sd * 0.58], 0.013); bar([rx + 0.16, 0.17, sd * 0.2], [rx, 0.19, sd * 0.58], 0.013);
-            bar([rx + 0.02, 0.45, sd * 0.18], [rx, 0.46, sd * 0.58]); bar([rx + 0.6, 0.17, sd * 0.27], [rx + 0.02, 0.3, sd * 0.58]);
+            bar([rx - 0.16, 0.17, sd * 0.16], [rx, 0.28, sd * 0.58], 0.013); bar([rx + 0.16, 0.17, sd * 0.2], [rx, 0.28, sd * 0.58], 0.013);   // (their ends and the top link's inside the rim's opening: never in the tyre as the body leans, on the garage's lowest springs or its high ones)
+            bar([rx + 0.02, 0.45, sd * 0.18], [rx, 0.42, sd * 0.58]); bar([rx + 0.6, 0.17, sd * 0.27], [rx + 0.02, 0.3, sd * 0.58]);
             bar([rx, 0.33, sd * 0.15], [rx, 0.33, sd * 0.58], 0.022, SHAFT, 4);
-            bar([rx - 0.04, 0.21, sd * 0.47], [rx - 0.1, 0.46, sd * 0.22], 0.017, SPRING, 4);
+            bar([rx - 0.04, 0.265, sd * 0.47], [rx - 0.1, 0.46, sd * 0.22], 0.017, SPRING, 4);
           }
         });
         // ---- the exhausts: the V8's four stacks a side out of its flanks, back along the cover and curling up behind the engine ----
@@ -267,7 +267,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             face(Q, ALU, [-0.9, 0.3, z]); face(Q.map(p => [p[0] + 0.003, p[1], p[2]]), FR, [3, 0.3, z]); }
           for (const sd of [-1, 1]) {   // (the hoses out under the lower wishbones' rear legs)
             line([[1.04, py(1.04), sd * 0.19], [fx - 0.167, 0.161, sd * 0.2], [fx - 0.022, 0.187, sd * 0.545]], COP);
-            line([[-1.224, py(-1.224), sd * 0.185], [rx - 0.158, 0.16, sd * 0.2], [rx - 0.022, 0.177, sd * 0.545]], COP);
+            line([[-1.224, py(-1.224), sd * 0.185], [rx - 0.158, 0.16, sd * 0.2], [rx - 0.02, 0.255, sd * 0.545]], COP);
           }
           if (K.hi) {
             const RIV = [0.74, 0.75, 0.78];
