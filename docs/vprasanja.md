@@ -224,6 +224,13 @@ Aguascalientes, dan dirke ob ovalu (`js/world-aguascalientes-dan.js`, `AG_DAN`):
 1. **Poln (odločeno 14. 12. na strani Odločitve; privzeto v kodi):** tovornjaki ekip s strehami in šotori za boksi, rešilec, gasilci in civilna zaščita, zapore notranje proge, stojnice in stranišča, redarji.
 2. Zmerno (B, 9. 12., nadomeščeno 14. 12.): samo reševalci, zapore in redarji.
 3. Brez (kot prej).
+### `aguascalientes-realizem-2312`
+
+Aguascalientes, druga faza (23. 12. 2026). Javni viri ne odločijo; koda čaka na odgovor.
+
+1. **Portala predora pri ~670 m** (`docs/slike/aguascalientes/predor-655m-pred-po.webp`, spodaj zdaj). A: betonski škatli na ravnih tleh, kot zdaj. B: čez škatli zemeljski nasip s travo, vidna ostane samo odprtina (priporočeno: prosto stoječa škatla je videti nenavadno).
+2. **Mehaniki na prekinjeni črti boksov, ~1230–1340 m** (`docs/slike/aguascalientes/mehaniki-1300m.webp`). A: ostanejo, kot so. B: umaknejo se s črte k ograji (priporočeno; samo videz; postavlja jih skupna koda `js/world-rbring.js`, zato bi sprememba veljala samo za to progo).
+
 ### `dd-kanaba`
 
 Dan dirke na Kanabi (`js/world-kanaba-dan.js`, raziskava `docs/proge/kanaba-dan-dirke.md`): zaprta cesta z zaporami, policijo, rešilcem, redarji v odsevnih jopičih in trakom na evkaliptovih kolih; gledalcev čim manj; brez novih klicev risanja. Slike: `docs/slike/kanaba-dan-dirke/A-10.webp`, `A-2465.webp`, `B-10.webp`, `B-2465.webp`, `C-10.webp`, `C-2465.webp` (start in Vas Kanaba). Kaj naj bo?
