@@ -555,3 +555,7 @@ Kje naj bo obala Savusavuja levo od ceste med 2670 in 3330 m? Slika: `docs/slike
 2. **B**: po OpenStreetMap; spremeni se teren (`dem`) levo od ceste, potreben je golden.
 ### `sacalobra-visine` (23. 12. 2026, po PR #2228, jure.kopac26) — **odločeno 23. 12.: B**
 Cesta na 1950–4100 m niže po višinskem modelu Copernicus GLO-30 (A: ostane). Izvedeno, vožnja je drugačna. V vprašanju navedenih 17 m je bilo narobe izmerjenih, pravih je 8,7 m (podrobnosti: `docs/proge/sacalobra.md`, »Višine po modelu«).
+### `lusail-servisne-ceste` (23. 12. 2026, jure.kopac26) — odgovorjeno 23. 12.: B
+Servisne ceste so se končale 4 m pred ograjo, v OSM tečejo naprej. **B** podaljšane do ograje, brez podvozov. Izvedeno na veji `dodelava/lusail-odgovori-2312` (podrobnosti v `docs/proge/lusail.md`).
+### `lusail-robnik` (23. 12. 2026, jure.kopac26) — odgovorjeno 23. 12.: B
+4 m dolg drobec robnika levo pri 2632–2636 m (popis #1627, brez vira). **B** odstranjen. Izvedeno na veji `dodelava/lusail-odgovori-2312`, samo slika; oprijem in trk sta enaka (podrobnosti v `docs/proge/lusail.md`).

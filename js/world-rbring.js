@@ -471,6 +471,8 @@
     const kerb = [new Uint8Array(N), new Uint8Array(N)];   // inside of every bend, outside in the tighter ones
     if (T.curbS) { kerb[0].set(T.curbS[0]); kerb[1].set(T.curbS[1]); } else   // (def.curbAt: the kerbs on the map's sides, Pembrey)
     for (let i = 0; i < N; i++) if (T.curb[i]) { const k = T.k[i]; for (const side of [-1, 1]) { const inside = side * k > 0; if (inside || Math.abs(k) > 1 / 70) kerb[side > 0 ? 1 : 0][i] = 1; } }
+    if (LK.kerbMin) for (const K of kerb) { let i0 = 0; while (i0 < N && K[i0]) i0++;   // (LK.kerbMin, m: no scrap of a kerb shorter than this is drawn, where a bend's sense flips at its start; the picture only, Core's T.curb is as it was)
+      for (let q = 1, n = 0; q <= N; q++) { const i = (i0 + q) % N; if (K[i]) { n++; continue; } if (n && n * ds < LK.kerbMin) for (let t = 1; t <= n; t++) K[(i - t + N) % N] = 0; n = 0; } }
     pitKerbs(kerb);   // (none on the pit lane's side where it joins the circuit)
     // a road of tarmac and gravel (def.surf: Kildare's rallycross): its gravel (Core's sf 5) drawn as gravel (js/world.js's makadam: the
     // driven line darker and browner, the loose stones paler, a berm at the edges), no lines on it, no kerbs (Core) and no marks (below)
