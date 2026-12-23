@@ -4078,7 +4078,8 @@ const World = (function () {
     const gh0 = o.groundH; if (!gh0) return;
     const ghC = new Map(), gh = (x, z) => { const k = Math.round(x * 8) * 1048576 + Math.round(z * 8); let h = ghC.get(k); if (h === undefined) ghC.set(k, h = gh0(x, z)); return h; };   // (neighbouring strips share their corners)
     o.root.updateMatrixWorld(true);
-    const cells = new Map(), chunk = (x, z) => { const k = Math.floor(x / 256) + ',' + Math.floor(z / 256); let c = cells.get(k); if (!c) cells.set(k, c = { P: [], C: [], U: [], I: [] }); return c; };
+    const cells = new Map(), AC = o.aoCell || 256, chunk = (x, z) => { const k = Math.floor(x / AC) + ',' + Math.floor(z / AC);   // (o.aoCell: another chunk size, so one wall is not cut in two draw calls)
+      let c = cells.get(k); if (!c) cells.set(k, c = { P: [], C: [], U: [], I: [] }); return c; };
     const V = new Float64Array(9);
     const strip = (x0, y0, z0, x1, y1, z1, ox, oz, h) => {   // the foot (x0..x1), the face's outward level normal, its height
       const g0 = gh(x0, z0); if (y0 - g0 > 0.25 || y0 - g0 < -0.45) return;   // (not standing on the ground: a bridge, a roof, a balcony)

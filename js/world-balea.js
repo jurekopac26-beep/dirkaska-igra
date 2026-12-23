@@ -19,7 +19,7 @@
   'use strict';
   if (typeof World === 'undefined' || !World.api || !World.api.PL_LOOK) return;
   const API = World.api;
-  const { box, gable, cyl, rock, caGround, rng, vary, vrDist, vrNear } = API;
+  const { box, gable, cyl, rock, caGround, rng, vary, vrDem, vrDist, vrFar, vrNear } = API;
   let T;   // (World's, for the build under way)
   API.sync.push(() => { ({ T } = API); });
 
@@ -41,6 +41,8 @@
     fans: [[0.84, 0.14, 0.14], [0.95, 0.95, 0.95], [0.12, 0.24, 0.62], [0.98, 0.82, 0.12], [0.2, 0.5, 0.32], [0.95, 0.5, 0.14], [0.12, 0.14, 0.2], [0.55, 0.62, 0.7]],
     cars: [[0.85, 0.85, 0.83], [0.62, 0.12, 0.1], [0.14, 0.26, 0.5], [0.16, 0.16, 0.18], [0.5, 0.52, 0.55], [0.72, 0.7, 0.66]],
     roofs: [[0.32, 0.18, 0.12], [0.26, 0.27, 0.28], [0.44, 0.2, 0.14], [0.2, 0.24, 0.22]],
+    deckTone: 0.45,   // (the bridges' verges in the verge's own colour, a little greyer, and that ends in patches: js/world-prelaz.js)
+    bkFine: 1,   // (the steep banks between the legs in seven rows with a pattern that is not drawn out down them)
     embank: 0.8, bkCap: 2.5, bkGrass: [0.5, 0.53, 0.33], sheep: 1, portal: 1, far: { lo: [0.36, 0.44, 0.26], hi: [0.5, 0.49, 0.45], dw: [0.18, 0.26, 0.16], snow: 2250 },
   };
 
@@ -118,6 +120,26 @@
       if (tg < h) h += (tg - h) * k;
     }
     return h;
+  }
+
+  /* ---- the outer slope of 1625-1985 m (right): vrH takes 42 m from the road's level to the real terrain, so a flat shelf ~15 m wide stood
+     beyond the barrier where the land falls away at once (Copernicus DEM GLO-30: 10-17 m below the road 10 m out). Here an embankment of
+     ~40 degrees from 2.5 m beyond the barrier down to the real terrain; only lower than vrH's, never by a level plot, never inside the barrier ---- */
+  const SLOPE = [1625, 1985, 0.85];
+  function slopeFix(P, x, z, h, dd) {
+    if (dd < 2.5 || dd > 42) return h;
+    const n = vrNear(x, z); if (n.i < 0 || n.lat < 0) return h;
+    const r = n.i * T.ds - T.startS, f = sstep(SLOPE[0], SLOPE[0] + 25, r) * sstep(SLOPE[1], SLOPE[1] - 25, r); if (f <= 0) return h;
+    for (const p of P.pads) if (Math.hypot(x - p.x, z - p.z) < p.r + (p.b || 12)) return h;
+    const tg = Math.max(vrFar(x, z), vrDem(x, z) - 0.8, n.hn - 0.3 - (dd - 2.5) * SLOPE[2]);
+    return tg < h ? h + (tg - h) * f : h;
+  }
+
+  function slopeBox() {   // (the slope's bounds, for the terrain grid)
+    let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
+    for (let s = SLOPE[0]; s <= SLOPE[1]; s += 10) { const i = Math.round((T.startS + s) / T.ds), x = T.px[i], z = T.pz[i];
+      x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+    return { x0: x0 - 65, x1: x1 + 65, z0: z0 - 65, z1: z1 + 65 };
   }
 
   /* ---- the rock of the cirque from OpenStreetMap (ODbL, 15. 12. 2026; tools/balea/skale.py): the scree and the bare rock (natural=scree,
@@ -264,10 +286,10 @@
       meteo: 0, fencePosts: 0, masts: 0, tables: 0, brook: 0, cascade: 0, decks: 0, piers: 0,
       paths: 0, gravel: 0, crags: 0, cragsRock: 0, cragsWall: 0, lcRock: 0, lcScree: 0, farRock: 0 };
     BEDS = []; P.gul = P.gul.filter(g => { const B = bedOf(g); if (B) BEDS.push(B); return !B; });
-    if (BEDS.length) { const was = P.hfix; P.hfix = was ? (x, z, h, dd) => bedFix(x, z, was(x, z, h, dd), dd) : bedFix; }
-    // (the terrain grid is filled lazily and the shared builder has read some of it already: those cells around the beds are read again)
+    { const was = P.hfix; P.hfix = (x, z, h, dd) => bedFix(x, z, slopeFix(P, x, z, was ? was(x, z, h, dd) : h, dd), dd); }
+    // (the terrain grid is filled lazily and the shared builder has read some of it already: those cells around the beds and the slope are read again)
     const G = P.G, C = API.VRC;
-    for (const B of BEDS) for (let j = Math.max(0, Math.floor((B.z0 - G.z0) / C)); j <= Math.min(G.nz - 1, Math.ceil((B.z1 - G.z0) / C)); j++)
+    for (const B of BEDS.concat(slopeBox())) for (let j = Math.max(0, Math.floor((B.z0 - G.z0) / C)); j <= Math.min(G.nz - 1, Math.ceil((B.z1 - G.z0) / C)); j++)
       for (let i = Math.max(0, Math.floor((B.x0 - G.x0) / C)); i <= Math.min(G.nx - 1, Math.ceil((B.x1 - G.x0) / C)); i++) G.h[j * G.nx + i] = NaN;
     rockCover(P);   // (the cirque's rock and scree of OpenStreetMap in the land cover, before the terrain's colours)
   };
@@ -596,17 +618,17 @@
     }
   }
 
-  /* ---- a culvert where a stream of def.streams passes under the road (OpenStreetMap: its line crosses the DN7C's, no bridge there; a culvert
-     is how a mountain road takes a brook under it, mapped or not, as the one tunnel=culvert by the lake's outflow): a concrete headwall
-     across the stream's end ~2.8 m wide and 0.35 m thick, from below the ground up to the road's level or ~0.9 m above the bank (at most
-     3.5 m), the pipe's dark round mouth (~1 m, OpenStreetMap gives no size: an assumption) at its foot facing down (or up) the stream.
-     In the scenery's batches: no draw calls of their own ---- */
+  /* ---- a culvert where a stream of def.streams passes under the road and no bridge of def.bridges carries the road there (OpenStreetMap: its
+     line crosses the DN7C's; a culvert is how a mountain road takes a brook under it, mapped or not, as the one tunnel=culvert by the lake's
+     outflow): a low concrete headwall across the stream's end ~2.8 m wide and 0.35 m thick, ~0.35 m above the ground behind it, 0.5 to 1.2 m
+     above the stream's (it holds the bank, no slab standing free: the survey of 23. 12. 2026), the pipe's dark round mouth (~1 m at the most,
+     OpenStreetMap gives no size: an assumption) at its foot facing down (or up) the stream. In the scenery's batches: no draw calls of their own ---- */
   function culvert(scen, x, z, ux, uz) {
-    const g = scen.get(x, z), yg = caGround(x, z), n = vrNear(x, z), yr = n.i >= 0 ? T.hy[n.i] - 0.35 : yg + 0.9;
-    const top = Math.min(yg + 3.5, Math.max(yg + 0.9, yr)), ang = Math.atan2(uz, ux), CON = [0.64, 0.63, 0.6], DARK = [0.1, 0.11, 0.11];
+    const g = scen.get(x, z), yg = caGround(x, z), back = Math.max(caGround(x - ux * 1.2, z - uz * 1.2), caGround(x - ux * 2.4, z - uz * 2.4));
+    const top = yg + Math.min(1.2, Math.max(0.5, back - yg + 0.35)), ang = Math.atan2(uz, ux), CON = [0.64, 0.63, 0.6], DARK = [0.1, 0.11, 0.11];
     const cx = x - ux * 0.5, cz = z - uz * 0.5;   // (the wall a little back towards the road, the ribbon's end at its face)
     box(g, cx, yg - 0.6, cz, 0.35, top - yg + 0.6, 2.8, ang, CON, [0.7, 0.69, 0.66], true);
-    const mx = cx + ux * 0.19, mz = cz + uz * 0.19, R = 0.5, sd = 10, ca = Math.cos(ang + Math.PI / 2), sa = Math.sin(ang + Math.PI / 2), P = [];
+    const mx = cx + ux * 0.19, mz = cz + uz * 0.19, R = Math.min(0.5, top - yg - 0.15), sd = 10, ca = Math.cos(ang + Math.PI / 2), sa = Math.sin(ang + Math.PI / 2), P = [];
     for (let k = 0; k <= sd; k++) { const a = Math.PI * k / sd; P.push([mx + ca * Math.cos(a) * R, yg + 0.05 + Math.sin(a) * R, mz + sa * Math.cos(a) * R]); }
     const c0 = [mx, yg + 0.05, mz]; for (let k = 0; k < sd; k++) g.triO(c0, P[k], P[k + 1], DARK, [cx - ux, yg + 0.3, cz - uz]);
     st.culverts++;
@@ -616,7 +638,8 @@
      a ribbon of water ~2.2 m wide on the ground (a stream in OpenStreetMap is one a man can jump over: its width an assumption within that),
      each edge on its own ground, in the water's texture; one mesh named 'brook': the sounds by the road hear a brook all along it
      (js/sfx-okolje.js), whatever its tilt across a slope (the line crosses the elevation model's slopes, its gully finer than the grid:
-     its shape alone would tell a waterfall there; OpenStreetMap maps no waterfall by the road). Not on the road (its culverts), not in the
+     its shape alone would tell a waterfall there; OpenStreetMap maps no waterfall by the road). Under the road's bridges it goes on (where the
+     ground is 1.6 m and more below the deck), elsewhere it ends at the road (its culverts, none within 12 m of a bridge); not in the
      lake, only within 600 m of the road (the near terrain); clear grey-green over the schist, whiter where it falls steeply ---- */
   function brook(root, out, scen) {
     if (!TEX || !TEX.water || !(T.def.streams || []).length) return;
@@ -631,13 +654,18 @@
       for (let k = 0; k + 3 < q.length; k += 2) { const ax = q[k], az = q[k + 1], bx = q[k + 2], bz = q[k + 3], n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / STEP));
         for (let i = k ? 1 : 0; i <= n; i++) pts.push([ax + (bx - ax) * i / n, az + (bz - az) * i / n]); }
       const y = pts.map(([x, z]) => caGround(x, z));
-      let prev = -1, last = -1, cut = false;
-      const mouth = (i, j) => { const [x, z] = pts[i], [ox, oz] = pts[j], l = Math.hypot(ox - x, oz - z) || 1; culvert(scen, x, z, (ox - x) / l, (oz - z) / l); };
+      let prev = -1, last = -1, cut = false, run0 = 0, from = false;
+      // (the nearest road at one of its bridges, m metres round it)
+      const atBridge = (n, m) => { if (n.i < 0) return false; const r = n.i * T.ds - T.startS; return (T.def.bridges || []).some(([a, b]) => r > a - m && r < b + m); };
+      const under = (x, z) => { const n = vrNear(x, z); return atBridge(n, 1) && (n.dd > 0 || T.hy[n.i] - caGround(x, z) > 1.6); };
+      const mouth = (i, j) => { const [x, z] = pts[i], [ox, oz] = pts[j], l = Math.hypot(ox - x, oz - z) || 1; if (!atBridge(vrNear(x, z), 12)) culvert(scen, x, z, (ox - x) / l, (oz - z) / l); };
       for (let i = 0; i < pts.length; i++) {
         const [x, z] = pts[i], d = vrDist(x, z), road = d < 7 || (d < 40 && vrNear(x, z).dd < 3.6);   // (the road, its verge and barrier: 1.9 m past the barrier line, the ribbon's half width beyond)
-        if ((road && !BEDS.some(B => Math.hypot(x - B.cx, z - B.cz) < B.half + 4)) || d > 600 || inLake(x, z)) {   // (under a bridge it goes on)
+        if ((road && !BEDS.some(B => Math.hypot(x - B.cx, z - B.cz) < B.half + 4) && !under(x, z)) || d > 600 || inLake(x, z)) {   // (under a bridge it goes on)
+          if (road && from && prev >= 0 && idx.length - run0 < 18 && atBridge(vrNear(x, z), 12)) { idx.length = run0; prev = -1; }   // (a scrap under 9 m between two barriers by a bridge: left out)
           if (road && prev >= 0 && last > 0) mouth(last, last - 1);   // (the run ends at the road: a culvert's inlet)
           cut = road; prev = -1; continue; }
+        if (prev < 0) { run0 = idx.length; from = cut; }
         if (prev < 0 && cut && i + 1 < pts.length) mouth(i, i + 1);   // (it comes out from under the road: the outlet)
         cut = false; last = i;
         const a = Math.max(0, i - 3), b = Math.min(pts.length - 1, i + 3), dl = Math.hypot(pts[b][0] - pts[a][0], pts[b][1] - pts[a][1]) || 1;   // (the fall over ~18 m)

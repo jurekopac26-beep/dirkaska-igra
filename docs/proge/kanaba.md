@@ -38,7 +38,8 @@ Narejeno (O-28-16, 28. 11. 2026):
 - **Kioski v vasi Kanaba**: 4 lesene stojnice s pločevinasto streho, nadstreškom in pultom z blagom (`js/world-kanaba.js`, `kioskPlan`, `kioskBuild`), na mestih točk OSM 8273273215–8273273219 (trgovinice ob cesti), 3,4 m za ograjo; prostor zanje rezerviran z `exclPush`, zato so se grmi in rastline ob cesti na novo razporedili.
 - **Imeni**: `Gozd Echuya` (d 150, rezervat do d ≈ 2615 po OSM) in `Vas Kanaba` (d 2490) s komentatorjem; Razgledišče na Virunge dobi nevtralna stavka (brez trditev o višinah).
 - **Jezera**: daljna jezera iz maske farDem s ceste niso vidna (preverjeno z vidnostjo iz vseh točk proge), zato brez dela.
-- **Razgledišče**: po OSM (vozlišče 8537010017, `tourism=viewpoint`) stoji v vasi pri d ≈ 2424, 11 m od osi ceste. Ime `Razgledišče na Virunge` je prestavljeno z d 2600 na d 2424, za odbojno ograjo je izravnana peščena ploščad z leseno ograjo in klopjo (brez daljnogleda in table: nista v viru). Vrstni red imen je zdaj prelaz (d 2340, vrh ceste) → razgledišče (d 2424) → `Vas Kanaba` (d 2490, pri OSM tabli kraja, d 2484).
+- **Razgledišče**: po OSM (vozlišče 8537010017, `tourism=viewpoint`) stoji v vasi pri d ≈ 2424, 11 m od osi ceste. Ime `Razgledišče na Virunge` je prestavljeno z d 2600 na d 2424, za odbojno ograjo je izravnana peščena ploščad z leseno ograjo in klopjo (brez daljnogleda in table: nista v viru). Vrstni red imen je zdaj prelaz (d 2340, vrh ceste) → razgledišče (d 2424) → `Vas Kanaba` (d 2490, pri OSM tabli kraja, d 2486).
+- **Tabla kraja** (`js/world-kanaba-obcestje.js`, 23. 12. 2026): OSM vozlišče 3959532495 (`traffic_sign=city_limit`, `name=Kanaba`; prebrano prek OSM API 23. 12. 2026) leži na osi ceste pri d ≈ 2486 (izmerjeno po osi proge; ocena ≈ 2499 iz pregleda B219 se s to meritvijo ne ujema). Narisana je levo v smeri vožnje za črto znakov: siv drog in bela tabla v temnem okvirju z napisom KANABA na strani, proti kateri se pripelješ (odločitev uporabnika C, 23. 12. 2026, komentar 7977937918 na #2098: samo zemljepisno ime; črke iz mreže 5 × 7 kot tanki kvadri, barve oglišč, brez teksture in brez novega klica risanja). Približka: stran in videz nista v viru.
 - **Terase**: njive po ESA WorldCover 2021 (razred 40, celice 20 m do 190 m od ceste; 241 celic, največ pri d 2200–2700 in 4200–5400) so narisane kot terase po plastnicah višinskega modela (travnata brežina in raven pas na 2,4 m višine; pas je globok ~60 % koraka do naslednje plastnice), vsaka parcela v svoji barvi. Pašniki (WorldCover: travinje, npr. d 2900–3600) ostanejo, kot so. Terasirane njive sledijo opisu pokrajine Kigezi (OSM teras nima); **odločitev Mateja 30. 11.: »Terase iz DEM + WorldCover«**.
 - **Hiše vasi**: vse stavbe OSM ob cesti so že v podatkih proge (63 do 130 m od ceste, 37 v vasi); skupni graditelj izpusti samo tiste na cestišču, zato dodatnih ni.
 Narejeno (5. 12. 2026):
@@ -77,7 +78,67 @@ Cesta je zaprta za en dan dirke (`js/world-kanaba-dan.js`, ovija `PL_LOOK.kanaba
 ## Popravki po OSM (21. 12. 2026, jure.kopac26)
 
 - **Poti so narisane enkrat**: 9 od 10 poti OSM v `js/world-realizem15-kanaba.js` je bilo narisanih dvakrat (še v `js/world-kanaba-obcestje.js` ali v podatkih proge, 92–100 % dolžine v pasu 60 m od ceste). Ostane samo w1281978708 (d ≈ 5130, za ciljem), ki je drugje ni. V sliki se razlika skoraj ne vidi (do 0,21 % točk pri d 3950, drugi rob steze). Preizkus: `tests/kanaba.test.js`, 9. del.
-- **Krajevna tabla KANABA** (`js/world-kanaba-obcestje.js`, `SIGN`, d ≈ 2488): vozlišče OSM 3959532495 (`name=Kanaba`, `traffic_sign=city_limit`) na cesti. Bela tabla s črnim robom in črnimi črkami po znaku G22.1 iz ugandskega priročnika za prometne znake.
-- **Predpostavke pri tabli** (v virih jih ni): stoji desno v smeri dirke, 1,55 × 0,5 m, na dveh jeklenih stebrih. **Smer: obrnjena je proti dirkaču** (izbira uporabnika 21. 12. 2026); na pravi cesti je verjetneje obrnjena proti prometu iz Kisora (hiše vasi so pred njo, za njo jih ni več). Videz na kraju samem ni preverjen.
+- **Krajevna tabla KANABA**: tabla z dne 21. 12. (desno, po znaku G22.1) je nadomeščena s tablo po odločitvi C z dne 23. 12. (levo, d ≈ 2486; opis zgoraj, »Tabla kraja«). V igri je ena sama tabla.
 - **Pregled**: ceste, poti in 52 stavb OSM do 60 m od ceste so že v igri. Širina ceste ostane 9 m (ocena prave ~7 m; izbira uporabnika 21. 12. 2026), ker se fizika vožnje ne spreminja; peščenih con in robnikov popravek ne premika. Teren tokrat ni bil primerjan z višinskim modelom.
-- Slika: `docs/slike/kanaba/tabla-2488m-pred-po.webp` (pred, po, tabla od blizu).
+
+## Dodelava realizma, B276 (23. 12. 2026)
+
+Veja `dodelava/kanaba-odgovori` nad #2056, po popisu na #1627 (komentar 7974388271). Pregledano samo s kamero za avtom, na 200 m in na sumljivih mestih. Slika: `docs/slike/kanaba/dodelava-2312-pred-po.webp`. L/D = levo/desno v smeri vožnje. Popravki so samo za Kanabo (`sideBank`, `bkEnd`, `bkJoin`, `cragK`, `fade`); os, širina ceste, fizika in nevidna meja vožnje so nespremenjene.
+
+- **Popis #3, breg pod stransko cesto w1280824562 (4540–4690 D)**: namesto temne navpične stene pobočje, ki se spusti na 34 m širšem pasu.
+- **#8, konci opornih zidov (4380–4440 L, 4540 L)**: zid se na zadnjih 14 m spusti v brežino.
+- **#9, hiše na golih podstavkih (2400 D, 4650–4690 D)**: hiša na strmini stoji na izravnani parceli s travnato brežino 1 : 1,5 (približek, prave višine podstavkov ni v virih).
+- **#12, #13, zaplate tal po vsej progi**: ostrorobi mnogokotniki so zdaj mehke lise; na strminah in v ustjih stranskih cest jih ni.
+- **#17 in terase**: kratke in ostro prelomljene terase so izpuščene, konci gredo v tla, barve njiv so bolj umirjene.
+- **Skale na strmini**: manjše in vraščene v pobočje, da nobena ne visi nad cesto (4600 L).
+- **#14 (3400 L)**: rob megle je obris bližnjega grebena, ne dokazana napaka; nespremenjeno.
+
+Popis in ocene po drugem krogu (obcestje do 60 m; cesta je povsod enaka: asfalt, rumena črta na sredini, rdeče bankine):
+
+| d (m) | Levo | Desno | Ocena |
+|---|---|---|---|
+| 0–200 | mokrišče, drevesa, gledalci | jasa, šotora, gozd | 4 |
+| 200–600 | ograja, gozd, grmovje | gozd na bregu | 4 |
+| 600–1000 | grmovje, skale, drevesa | grmovje, gozd, ograja | 4 |
+| 1000–1600 | gozd, grmovje | ograja, gozd pod cesto | 4 |
+| 1600–2200 | gozd, bambus | bambus, jasa, gledalci, gozd | 4 |
+| 2200–2400 | stranska cesta (2384), kioski | hiše na parcelah | **3**: ograja prečka ustje pri 2384 L (ograje ureja #2119) |
+| 2400–2600 | kioski, tabla KANABA, razgledišče | hiše, kolovoz | 4 |
+| 2600–3000 | travnato pobočje, njive v daljavi | travnat breg, grmovje | 4 |
+| 3000–3600 | ograja, odprt spust | travnat breg | 4 (strmina vkopa: #2102) |
+| 3600–4200 | ograja, grmovje, spodnji krak ceste | travnat breg, skale | 4 (strmina vkopa: #2102) |
+| 4200–4440 | zgornji krak ceste, brežina, zid | ograja, spust | 4 |
+| 4440–4600 | visok zid zavoja | ograja, spust | 4 (klini pri 4500–4540 L odpravljeni, B314); znova po novih višinah (#2058) |
+| 4600–4800 | travnat breg | hiši, stranska cesta (4700), pobočje | 4 (pobočje pri 4600 D je še temno in strmo) |
+| 4800–5030 | breg, parkirišče ob cilju | ograja, terase, hiše | 4 |
+
+- **Stranski učinek**: ograja čez ustje pri 4700 D je izginila sama, ker tla tam niso več strma; nevidna meja vožnje je ostala (~15 m od osi). Od B314 je tam vidna: glej spodaj.
+- **B314, klini ob zidu (4500–4540 L)**: vrzel ~8 m med zidovoma gornjega kraka je zaprta, teren med razmaknjenimi prerezi na zunanji strani zavoja pa izravnan (`bkJoin`, samo Kanaba). Slika: `docs/slike/kanaba/b314-pred-po.webp`.
+- **B314, ustje stranske ceste (4700 D)**: tik za mejo vožnje je napet varnostni trak v dveh vrstah, na kolih ob makadamu. Trk in meja sta nespremenjena. Vir (ugandska pravila relijev 2025, `kanaba-dan-dirke.md`) navaja trak čez križišča kot splošno pravilo, ne za ta kraj; bran je bil samo povzetek iskalnika, ne PDF. Trak je del dneva dirke: z `?dan=0` ga ni.
+- **Zmogljivost** (`perf.test.mjs`, NIZKA): povprečno 214 klicev risanja in 576 tisoč oglišč, največ 277 in 718 tisoč.
+- **Neznano, vprašanja** (OSM in višinski modeli tega nimajo): videz črt, ograj in bankin; fasade in višina podstavkov hiš; ali je pri 4380–4600 L zid ali zemeljska brežina; ali v ustju pri 4700 D v resnici stoji kaj stalnega (ograja, zapora, količki): dokaza ni, zato brez dneva dirke meja tam ni označena.
+
+## Druga faza realizma, B381 (23. 12. 2026)
+
+Veja `dodelava/kanaba-faza-2` nad `dodelava/kanaba-odgovori`. Vsa proga s kamero za avtom na vsakih 100 m, primerjana z OSM (OSM API) in Copernicus GLO-30. L/D = levo/desno v smeri vožnje.
+
+- **Primerjava z OSM**: os ceste odstopa po sredini 0,6 m (248 točk); vse stavbe OSM do 120 m od osi in vse poti, ki se stikajo s cesto, so v igri. Nova napaka v legi ni dokazana.
+- **Popravljeno, ustji stranskih cest (2384 L, 4700 D)**: čez makadam je tekla svetla črta. To je bila špranja med zaobljenim vogalom in trakom odcepa, skozi katero se je videla bankina; vogal zdaj sega 0,6 m pod trak (`mouthLap`, samo Kanaba).
+- **Popravljeno, vrzel ~3 m (4681 D)**: varnostni trak se začne pri koncu ograje. Meja vožnje in trki so nespremenjeni.
+- Slika: `docs/slike/kanaba/faza-2-pred-po.webp`.
+- **Višine, samo zapis (pobočja ureja #2102)**: do 30 m od osi so tla v igri večinoma 2–15 m drugačna od GLO-30 (največ ~21 m), pri 4300–4800 m pa tudi dlje, 60–120 m od osi, do ~34 m. GLO-30 ima celico 30 m in meri tudi krošnje, zato vkopov in nasipov ob sami cesti ne dokaže.
+
+Vprašanja (`docs/slike/kanaba/faza-2-vprasanja.webp`), nič od tega ni spremenjeno:
+
+- **A, 2400 D**: ograja se ob hiši prekine in kolovoz se konča tik za mejo vožnje, brez stika s cesto. Ali je dovoz v resnici speljan do asfalta? (ograje: #2119)
+- **B, 4300 L**: ograja med krakoma serpentine se konča na planoti, preden doseže zavoj. Kje se konča v resnici, v virih ni.
+- **C, 4400 L**: med zgornjim in spodnjim krakom je del brežina in del zid; kaj stoji v resnici, v virih ni (#2102).
+- **D, 4600 D**: pobočje pod cesto je temno in strmo (#2102).
+- **Pot OSM w1249344226** (`unclassified`, neasfaltirana, 83 m levo od d ≈ 2132) se ceste ne dotika in je ni v igri. Ali naj se nariše?
+- **Stalna ograja ob ustju 4700 D** ostaja odprto vprašanje.
+
+### Popravek, brežine ob hišah (B484, 23. 12. 2026)
+
+- **2400 D**: brežina parcele je segala čez cestno stojnico (d 2398, 19 m desno). Brežina se zdaj ustavi pred stojnicami, razglediščem in sosednjimi hišami; ista napaka je bila pri več hišah med 2380 in 2480 m.
+- Brežine imajo teksturo tal (prej enobarvna ploskev).
+- Ostane: pri osmih hišah brežina na posameznih robnih točkah še sega čez sosednji tloris (največ 6 od 90 preverjenih točk, 2478 D). Fizika, os in širina ceste so nespremenjene.

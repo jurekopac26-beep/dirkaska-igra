@@ -13,7 +13,7 @@
    Since Realizem 15 (js/world-realizem15-bikernieki.js) draws the paths, tracks and footways from the same OSM ways, only the faint paths,
      the steps and the furniture are drawn here (the rest stays in the data, for the benches and logs to face the paths).
    Not drawn: a path inside the barriers (cut there and faded out over 20 m, as the roads); the gates (OSM barrier=gate has no type here),
-     the towers, the bird feeder and the picnic site (no shape in OSM); no names.
+     the towers (no shape in OSM); the bird feeder and the picnic site are in js/world-bikernieki-obcestje.js; no names.
    Data: OpenStreetMap (© OpenStreetMap contributors, ODbL), the main API, 2026-12-08 (tools/bikernieki/poti.py); metres, origin = the start
    line, x east, z south (tools/bikernieki/bikernieki.json's lat0/lon0); the lines simplified to 0.3 m.
    ===================================================================================================================================== */
