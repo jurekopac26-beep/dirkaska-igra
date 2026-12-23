@@ -10394,6 +10394,14 @@ const Render = (function () {
     const L = T.len, f = (((s % L) + L) % L) / T.ds, i = Math.floor(f) % T.N, j = (i + 1) % T.N, u = f - Math.floor(f);
     o[0] = lerp(T.px[i], T.px[j], u); o[1] = lerp(T.pz[i], T.pz[j], u); o[2] = lerp(T.nx[i], T.nx[j], u) * sd; o[3] = lerp(T.nz[i], T.nz[j], u) * sd; return o;
   }
+  // the place along the lane of a point (x, z) that the query puts at s: on the outside of a tight bend the query rests on the track's samples and jumps
+  // from one to the next (2 m; Buriram's way in, 26 m out), so here where the normal turning between the samples passes through the point (halved, a sample either side of s)
+  function laneS(T, x, z, s, sd) {
+    const e = (u) => { const l = laneAt(T, u, sd, _lb); return ((x - l[0]) * l[3] - (z - l[1]) * l[2]) * sd; };
+    let lo = s - T.ds, hi = s + T.ds; const a = e(lo); if (!(a * e(hi) < 0)) return s;
+    for (let n = 0; n < 12; n++) { const m = (lo + hi) / 2; if (e(m) * a > 0) lo = m; else hi = m; }
+    return (lo + hi) / 2;
+  }
   function pcLim(T, s, i, sd) { const p = T.pitAt(s); return (p ? Math.max(p.wall, p.inner) : (sd > 0 ? T.br[i] : T.bl[i]) + 0.25) + PC.wall; }   // (the camera's least offset at s: the pit wall's rail and PC.wall m)
   function pitOn(c) { const ps = c.rpPit || c; return !!(ps.pitAP && ps.inPit); }
   // P2B: the points the camera keeps in the picture over the last ~25 m before the box (and at it), in the lane's frame at the car (m along
@@ -10422,7 +10430,7 @@ const Render = (function () {
       return [px + (c.x + L[0] - px) * w, py + (y + L[1] - py) * w, pz + (c.z + L[2] - pz) * w, tx + (c.x + L[3] - tx) * w, ty + (y + L[4] - ty) * w, tz + (c.z + L[5] - tz) * w, fov0 + (L[6] - fov0) * w, w, near0(w)];
     }
     const now = ps.tNow != null ? ps.tNow : curRace.time, x = T.boxX(c.q.s, bd), sd = D[0] < 0 ? -1 : 1, i = c.q.i, portrait = camera.aspect < 1, o = portrait ? 0 : 1, y = c.y || 0;
-    const fx = T.tx[i], fz = T.tz[i], gx = T.nx[i] * sd, gz = T.nz[i] * sd, off = c.q.d * sd, out = !!ps.pitDone && x > 0;   // (along the lane; towards the garages; the car's offset on the pit side)
+    const fx = T.tx[i], fz = T.tz[i], gx = T.nx[i] * sd, gz = T.nz[i] * sd, cs = laneS(T, cx, cz, c.q.s, sd), off = c.q.d * sd, out = !!ps.pitDone && x > 0;   // (along the lane; towards the garages; the car's offset on the pit side)
     // the exit: the way to the hand-back's place (game.js pitNear: a run of max(12 m, 1.3 s) ahead of the car past the lane's end, or where the
     // way out's middle is over the pit wall's line), smoothstep, never back
     let k = 0;
@@ -10438,7 +10446,7 @@ const Render = (function () {
     // towards the pit wall (psi, its heading against the lane): always behind the side of the car's way, looking sideways-forward
     const tS = ps.pitCfT != null ? ps.pitCfT : ps.pitBoxT != null ? ps.pitBoxT : null, side = tS != null || ps.pitState === 'repair' || !!ps.pitDone;
     const ts = tS != null ? Math.max(0, now - tS) : 0, po = ps.pitBoxT != null ? PC.orb * Math.max(0, now - ps.pitBoxT) : 0;
-    const lc = laneAt(T, c.q.s, sd, _lb), ln = Math.hypot(lc[2], lc[3]) || 1, lnx = lc[2] / ln, lnz = lc[3] / ln, lts = lnz * fx - lnx * fz < 0 ? -1 : 1;   // (the lane's frame at the car, between the track's samples: towards the garages, and along: a tight bend's samples a few degrees apart)
+    const lc = laneAt(T, cs, sd, _lb), ln = Math.hypot(lc[2], lc[3]) || 1, lnx = lc[2] / ln, lnz = lc[3] / ln, lts = lnz * fx - lnx * fz < 0 ? -1 : 1;   // (the lane's frame at the car, between the track's samples: towards the garages, and along: a tight bend's samples a few degrees apart)
     const hx = Math.cos(c.h || 0), hz = Math.sin(c.h || 0), psi = Math.max(0, Math.atan2(-(hx * lnx + hz * lnz), (hx * lnz - hz * lnx) * lts) - PC.psi0);   // (psi: its turn out past PC.psi0, a lane's own small swerves left out)
     let a, outD, h, qa, lb, beta;   // (lb: how much of the box's lens; beta: how far the look turns from the car to the middle of the car and its box, P2B)
     if (out) { const e = sstep(0, 12, x); lb = 1 - sstep(0, 30, x); a = PC.back * e; outD = lerp(PC.out[o], PC.outX[o], sstep(0, 22, x)); h = PC.hB[o]; qa = PC.qa[o] * e; beta = 1 - sstep(0, 6, x); }   // (on its side it looks a little ahead of the car; upright at it, the box's wider lens a while longer: the whole car in the picture)
@@ -10453,17 +10461,19 @@ const Render = (function () {
     const bp = pcam.bpT === T && pcam.bpD === bd ? pcam.bp : (pcam.bpT = T, pcam.bpD = bd, pcam.sr = null, pcam.bp = T.bayPose(bd));
     let d = Math.max(0, -x), B = bp ? bp.o - off : 0; if (ps.pitState === 'repair') pcam.sr = [d, B]; else if (ps.pitDone && pcam.sr) { d = pcam.sr[0]; B = pcam.sr[1]; } else if (!ps.pitDone) pcam.sr = null;
     const lat = (sq) => Math.max(1, Math.min(outD, off - pcLim(T, sq, T.idx(sq), sd)));   // (how far out it may go at sq: outD, or the pit wall's rail less PC.wall)
-    let G0 = lat(c.q.s - (out ? a : PC.side));
-    if (!out) { let ab = PC.side; for (let n = 0; n < 3; n++) { ab = Math.max(PC.side, Math.sqrt(Math.max(0, PC.dmin * PC.dmin - G0 * G0))); G0 = lat(c.q.s - ab); } a *= ab; }   // (the side view PC.side m behind the car, further where the lane is narrow: PC.dmin m from it, the whole car in the picture; the rail where that is)
+    let G0 = lat(cs - (out ? a : PC.side));
+    if (!out) { let ab = PC.side; for (let n = 0; n < 3; n++) { ab = Math.max(PC.side, Math.sqrt(Math.max(0, PC.dmin * PC.dmin - G0 * G0))); G0 = lat(cs - ab); }
+      if (Math.abs(Math.hypot(ab, G0) - Math.max(PC.dmin, Math.hypot(PC.side, G0))) > 0.05) { let lo = PC.side, hi = PC.dmin; for (let n = 0; n < 14; n++) { ab = (lo + hi) / 2; if (Math.hypot(ab, lat(cs - ab)) < PC.dmin) lo = ab; else hi = ab; } ab = hi; G0 = lat(cs - ab); }   // (where the rail swings away fast (Buriram's way in round the last turn) those steps do not settle: halved instead)
+      a *= ab; }   // (the side view PC.side m behind the car, further where the lane is narrow: PC.dmin m from it, the whole car in the picture; the rail where that is)
     const pts = beta > 0 && bp ? pcPts(Dm, d, B) : null;
-    if (pts) { a = Math.max(a, beta * (1 - sstep(-4, -0.5, x)) * pcFit(G0, pts, lens, PC.fitM * (1 - sstep(-6, -0.5, x)))); G0 = lat(c.q.s - a); }   // (square to the car again as it stops: the box's lens is the crew's, no room to spare)
-    let phi = Math.atan2(a, G0) + po + psi, rr = Math.hypot(a, G0); G0 = lat(c.q.s - rr * Math.sin(phi)); phi = Math.atan2(a, G0) + po + psi; rr = Math.hypot(a, G0);   // (the rail where the camera is)
-    const along = -rr * Math.sin(phi), sC = c.q.s + along, la = laneAt(T, sC, sd, _la), lim = pcLim(T, sC, T.idx(sC), sd), oC = Math.max(lim, off - rr * Math.cos(phi));
+    if (pts) { a = Math.max(a, beta * (1 - sstep(-4, -0.5, x)) * pcFit(G0, pts, lens, PC.fitM * (1 - sstep(-6, -0.5, x)))); G0 = lat(cs - a); }   // (square to the car again as it stops: the box's lens is the crew's, no room to spare)
+    let phi = Math.atan2(a, G0) + po + psi, rr = Math.hypot(a, G0); G0 = lat(cs - rr * Math.sin(phi)); phi = Math.atan2(a, G0) + po + psi; rr = Math.hypot(a, G0);   // (the rail where the camera is)
+    const along = -rr * Math.sin(phi), sC = cs + along, la = laneAt(T, sC, sd, _la), lim = pcLim(T, sC, T.idx(sC), sd), oC = Math.max(lim, off - rr * Math.cos(phi));
     const ox = cx - (lc[0] + lc[2] * off), oz = cz - (lc[1] + lc[3] * off);   // (the car off its lane point: its own place, drawn)
     let Lp = [la[0] + la[2] * oC + ox, y + h, la[1] + la[3] * oC + oz], Lq;
-    { const lq = laneAt(T, c.q.s + qa, sd, _la); Lq = [lq[0] + lq[2] * off + ox, y + PC.q[o], lq[1] + lq[3] * off + oz]; }
+    { const lq = laneAt(T, cs + qa, sd, _la); Lq = [lq[0] + lq[2] * off + ox, y + PC.q[o], lq[1] + lq[3] * off + oz]; }
     if (pts) {   // (the look turned towards the middle of the angles those points take from here: the car's corners by its heading, the crew's places round the box's middle along the lane there)
-      let lo = 9, hi = -9; const bm = laneAt(T, c.q.s + d, sd, _lb), ib = T.idx(c.q.s + d), btx = T.tx[ib], btz = T.tz[ib], bX = bm[0] + bm[2] * (off + B) + ox, bZ = bm[1] + bm[3] * (off + B) + oz;
+      let lo = 9, hi = -9; const bm = laneAt(T, cs + d, sd, _lb), ib = T.idx(cs + d), btx = T.tx[ib], btz = T.tz[ib], bX = bm[0] + bm[2] * (off + B) + ox, bZ = bm[1] + bm[3] * (off + B) + oz;
       for (let j = 0; j < 20; j += 2) { let X, Z; if (j < 8) { X = cx + hx * pts[j] - hz * pts[j + 1]; Z = cz + hz * pts[j] + hx * pts[j + 1]; } else { const u = pts[j] - d, v = pts[j + 1] - B; X = bX + btx * u + bm[2] * v; Z = bZ + btz * u + bm[3] * v; }
         const ux = X - Lp[0], uz = Z - Lp[2], A = Math.atan2(ux * gx + uz * gz, ux * fx + uz * fz); if (A < lo) lo = A; if (A > hi) hi = A; }
       const q0 = Math.atan2((Lq[0] - Lp[0]) * gx + (Lq[2] - Lp[2]) * gz, (Lq[0] - Lp[0]) * fx + (Lq[2] - Lp[2]) * fz), th = q0 + ((lo + hi) / 2 - q0) * beta, dq = Math.hypot(Lq[0] - Lp[0], Lq[2] - Lp[2]);
@@ -10491,15 +10501,15 @@ const Render = (function () {
       w = s * (1 - k);
     }
     if (s >= 1) {   // 2B: low beside the car (the side view, at the box, on the way out) never over the pit wall nor through it (the lane's frame at the camera)
-      const q = T.query(R[0], R[2], i, {}), p = T.pitAt(q.s);
-      if (p && !p.gap) { const lim = Math.max(p.wall, p.inner) + PC.wall, d = q.d * sd; if (d < lim) { const n = laneAt(T, q.s, sd, _la); R[0] += n[2] * (lim - d); R[2] += n[3] * (lim - d); } }
+      const q = T.query(R[0], R[2], i, {}), qs = laneS(T, R[0], R[2], q.s, sd), p = T.pitAt(qs);
+      if (p && !p.gap) { const lim = Math.max(p.wall, p.inner) + PC.wall, d = q.d * sd; if (d < lim) { const n = laneAt(T, qs, sd, _la); R[0] += n[2] * (lim - d); R[2] += n[3] * (lim - d); } }
     }
     if (world && world.groundH) { const gH = world.groundH(R[0], R[2]); if (Number.isFinite(gH) && R[1] < gH + 0.6) R[1] = gH + 0.6; }
     // rule 1: never looking back against the car's way (its heading), in no phase: where it would (less than 2° forward of square to it, a
     // tight turn into or out of the lane) the point it looks at is carried on along the heading as far as that needs (the camera stays put)
     { const vx = R[3] - R[0], vz = R[5] - R[2], gp = PC.keep * Math.abs(vx * hz - vz * hx) - (vx * hx + vz * hz); if (gp > 0) { R[3] += hx * gp; R[5] += hz * gp; } }
     pcam.w = w; pcam.last = [R[0] - c.x, R[1] - y, R[2] - c.z, R[3] - c.x, R[4] - y, R[5] - c.z, R[6]];
-    pcam.dbg = { f, s, k, w, side, base: [px, py, pz, tx, ty, tz], car: [cx, by, cz], low: { along: +(sC - c.q.s).toFixed(3), off: oC - off, lim: lim - off, outD, a, phi, po, psi, beta } };   // (low: the side view's place against the car: along the lane, its offset and the rail's limit from the car's, how far out it may go; a, phi: behind the car, its angle behind the car's side; po: the orbit's part; psi: the car's turn out; beta: the look towards the box)
+    pcam.dbg = { f, s, k, w, side, base: [px, py, pz, tx, ty, tz], car: [cx, by, cz], low: { along: +(sC - cs).toFixed(3), off: oC - off, lim: lim - off, outD, a, phi, po, psi, beta } };   // (low: the side view's place against the car: along the lane, its offset and the rail's limit from the car's, how far out it may go; a, phi: behind the car, its angle behind the car's side; po: the orbit's part; psi: the car's turn out; beta: the look towards the box)
     return [R[0], R[1], R[2], R[3], R[4], R[5], R[6], w, near0(w)];
   }
   function near0(w) { return 4 + (0.5 - 4) * clamp(w, 0, 1); }   // (the near plane: the camera behind the car's 4 m, the side view's 0.5 m)
