@@ -118,6 +118,26 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
   }
   check('paths: none drawn twice (faint paths and steps here, the rest by Realizem 15)', drawn > 0 && !dup, `${drawn} drawn, ${dup} on Realizem 15's ways`);
 }
+// 5d. the fences, walls, tree rows and small things by the circuit (tools/bikernieki/ograje.py, OSM): each of a known class, none past 65 m, no
+// fence on the asphalt of the complex's other raceways, no change to the forest's random draws, loaded after the paths' builder (it wraps its hook)
+{
+  const fs = require('fs'), path = require('path'), rd = (...f) => fs.readFileSync(path.join(__dirname, '..', ...f), 'utf8');
+  const src = rd('js', 'world-bikernieki-ograje.js'), R = rd('js', 'world-realizem15-bikernieki.js'), html = rd('index.html');
+  const D = new Function(src.slice(src.indexOf('// ---- DATA'), src.indexOf('// ---- END DATA')) + 'return { FENCES, WALLS, ROWS, TREES, LAMPS, HYDR, CABS, ROOFS, BOX };')();
+  const RW = new Function(R.slice(R.indexOf('  const WAYS = ['), R.indexOf('];', R.indexOf('  const WAYS = [')) + 2) + 'return WAYS;')().filter(w => w[1] <= 1);
+  const onRoad = (x, z) => RW.some(w => { const p = w[4], h = w[1] ? 2.5 : 5; for (let q = 0; q + 3 < p.length; q += 2) { const dx = p[q + 2] - p[q], dz = p[q + 3] - p[q + 1], t = Math.max(0, Math.min(1, ((x - p[q]) * dx + (z - p[q + 1]) * dz) / (dx * dx + dz * dz || 1))); if (Math.hypot(p[q] + dx * t - x, p[q + 1] + dz * t - z) < h) return true; } return false; });
+  const sum = (L) => { let m = 0; for (const W of L) for (let q = 1; q + 3 < W.length; q += 2) m += Math.hypot(W[q + 2] - W[q], W[q + 3] - W[q + 1]); return m; };
+  const ok = (L, top) => L.every(W => W[0] >= 0 && W[0] <= top && W.length >= 5 && W.length % 2 === 1);
+  let far = 0, road = 0;
+  for (const L of [D.FENCES, D.WALLS, D.ROWS]) for (const W of L) for (let q = 1; q + 1 < W.length; q += 2) if (near(W[q], W[q + 1]).off > 65) far++;
+  for (const W of D.FENCES) for (let q = 1; q + 3 < W.length; q += 2) { const n = Math.max(1, Math.ceil(Math.hypot(W[q + 2] - W[q], W[q + 3] - W[q + 1]))); for (let t = 0; t <= n; t++) if (onRoad(W[q] + (W[q + 2] - W[q]) * t / n, W[q + 1] + (W[q + 3] - W[q + 1]) * t / n)) road++; }
+  const code = src.replace(/\/\/.*$/gm, ''), iP = html.indexOf('js/world-bikernieki-poti.js'), iO = html.indexOf('js/world-bikernieki-ograje.js'), iD = html.indexOf('js/world-bikernieki-dan.js');
+  check('fences: over 7 km of OSM fences within ~62 m, open on the other raceways; 8 walls, 11 tree rows, the small things; draws of the forest untouched; loaded after the paths',
+    sum(D.FENCES) > 7000 && ok(D.FENCES, 2) && D.WALLS.length === 8 && ok(D.WALLS, 3) && D.ROWS.length === 11 && ok(D.ROWS, 1) && !far && !road &&
+    D.TREES.length === 10 && D.LAMPS.length === 4 && D.HYDR.length === 4 && D.CABS.length === 4 && D.ROOFS.length === 2 && D.BOX.length === 1 &&
+    !/exclPush|\.avoid/.test(code) && iP > 0 && iO > iP && iD > iO,
+    `${D.FENCES.length} fences ${Math.round(sum(D.FENCES))} m, ${D.WALLS.length} walls ${Math.round(sum(D.WALLS))} m, ${D.ROWS.length} rows; ${far} points past 65 m, ${road} on a raceway`);
+}
 // 6. a whole race: 12 AI and the player on the autopilot, 2 laps, everyone to the finish without a rescue; in the rain 10-25 % slower (a third less grip in the wet: docs/dez-sneg.md)
 const race = (rain) => {
   const orig = Math.random; Math.random = seeded(3);
