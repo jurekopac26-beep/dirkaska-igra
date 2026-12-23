@@ -264,6 +264,17 @@
       for (const b of [-0.75, 0.75]) { const [px, pz] = P(0, b); box(g, px, y - 0.2, pz, 1.7, 0.62, 0.3, hd, WOOD, WOOD_T, true); } },
   };
 
+  // no tree with its trunk in the trough (the pass's forest, js/world-prelaz.js: L.tree, no random draw of its own, so every other tree, bush and
+  // thing stays where it was): a spruce within the trough's half width + 0.6 m of its middle line is left out. The shrubs stay
+  const tree0 = LK.tree;
+  LK.tree = function (x, z, c, sp, hgt, wid, col, ...rest) {
+    if (LK.obcestje !== false && (sp === 0 || sp === 3)) for (const run of RUNS.concat(RAVNI)) for (let k = 1; k < run.length; k++) {
+      const a = run[k - 1], b = run[k], dx = b.x - a.x, dz = b.z - a.z, t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1)));
+      if (Math.hypot(x - a.x - dx * t, z - a.z - dz * t) < Math.max(a.w, b.w) + 0.6) return null;
+    }
+    return tree0 ? tree0(x, z, c, sp, hgt, wid, col, ...rest) : [sp, hgt, wid, col];
+  };
+
   LK.extra = function (o) {
     if (extra0) extra0(o);
     if (LK.obcestje === false) return;
