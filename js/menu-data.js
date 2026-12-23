@@ -751,10 +751,10 @@ window.MENU = {
   },
   "vaoala": {
    "start": "Letava",
-   "finish": "Tiapapata",
+   "finish": "Malololelei turn-off",
    "alt": [
     306,
-    480
+    592
    ]
   },
   "silkeborg": {
