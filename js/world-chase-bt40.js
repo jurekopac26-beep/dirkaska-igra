@@ -90,12 +90,14 @@
       col: { grass: [0.36, 0.52, 0.22], lush: [0.3, 0.5, 0.2], seed: [0.56, 0.56, 0.32], butter: [0.82, 0.74, 0.24], under: [0.26, 0.42, 0.18], leaf: [0.46, 0.36, 0.25], soil: [0.46, 0.36, 0.26] } };
     const F = { seed: 40251, k: 0.38, bare: 0.25, h: [0.38, 0.38], w: [0.45, 0.42], soil: [0.45, 0.35, 0.25],
       col: (x, z, R) => { const P = API.NR, dry = P ? sstep(0.5, 0.76, P.n3(x * 0.8 + 140, z * 0.8 - 70)) : 0.3;
+        if (((API.rbLook || {}).kagerod || {}).winter) return mix3([0.46, 0.38, 0.27], [0.56, 0.5, 0.4], Math.min(1, dry * 0.8 + R() * 0.2));   // (js/world-kagerod.js, winter: the tussocks dead, straw and grey-brown)
         return mix3([0.32, 0.5, 0.2], [0.58, 0.56, 0.32], Math.min(1, dry * 0.8 + R() * 0.2)); } };
     const far2 = (ctx, env, st) => {
       const { nrGround: gH, nrLC, nrSlope } = API, scen = ctx.scen; if (!scen || !gH) return;
       st.dalj = 0; st.daljPrst = 0;
       walk(env, F.seed, 6, 30, 30, (x, z) => { const c = nrLC(x, z); return (c === 0 || c === 2) && nrSlope(x, z) < 0.8 ? F.k : 0; }, (gx, gz, k, R, free) => {
-        if (R() < F.bare && free(gx, gz, 4)) { soil(scen, gH, gx, gz, 1.2 + R() * 1.6, vary(F.soil, R, 0.03), R, 0.05); st.daljPrst++; }
+        if (R() < F.bare && !((API.rbLook || {}).kagerod || {}).winter && free(gx, gz, 4)) {   // (in winter the soil under the snow)
+          soil(scen, gH, gx, gz, 1.2 + R() * 1.6, vary(F.soil, R, 0.03), R, 0.05); st.daljPrst++; }
         for (let q = 0, n = 3 + Math.floor(R() * 4); q < n; q++) {
           const x = gx + (R() - 0.5) * 7, z = gz + (R() - 0.5) * 7, h = R();
           if (!free(x, z, 3) || env.excluded(x, z) || nrLC(x, z) > 2) continue;
