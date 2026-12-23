@@ -10,6 +10,10 @@ Strma ozka gorska cesta iz zemlje in kamenja pod Ramelau, najvišjo goro Timorja
 - **Policija**: beg pred policijo proti Ramelau; patrulje imajo samo generičen napis POLICE.
 - **Imena pod uro**: Greben nad vasjo, Serpentine nad dolino, Brod, Hatubuilico, Vzpon proti Ramelau, Pod Ramelau. Samo zemljepisna in opisna imena, brez imen gostišč in drugih ustanov.
 - **Oblika in višine**: sredinska črta iz OpenStreetMap (ceste in kolovozi v vrstnem redu vožnje), zglajena. Po meritvah 81 ovinkov in 7 lasnic, najdaljša ravnina 150 m. Cesta je ozka (v igri ~9 m za dirko, v lasnicah širša). Višine iz Copernicus DEM GLO-30, očiščene, naklon največ 12 %.
+- **Lasnici, kjer sta kraka tik drug ob drugem** (popravek 23. 12. 2026, samo risanje in izsek za ciljem; dirka, širine in višine so enake):
+  - ~1,44 km od začetka črte (~1,31 km od štarta): ostri zavoj je tudi v OpenStreetMap (stik poti 660012584 in 1206300752). Vozišče, bankina in nasip se zdaj končajo na polovici med krakoma, višinsko razliko drži suhozid iz apnenca, teren ob spodnjem kraku ostane pod cesto.
+  - ~7,4 km, za ciljem: črta gre po pravi cesti (pot 43699619) okoli lasnice, ne več po bližnjici pešpoti, zato se cesta ne prekriva več.
+  - Predlog, ki bi spremenil vožnjo (ni narejen, čaka odločitev): v ostrem zavoju ~1,44 km izravnati teme na ~12 m v vsako smer ali zožiti notranjo stran; zdaj sta kraka tam na isti točki do ~2,5 m narazen po višini.
 - **Podlaga**: makadam (`roadSurface: 'makadam'`), svetel zdrobljen apnenec čez rdeče-rjavo zemljo, dve kolesnici; ob cesti prod in trava.
 - **Brez padca**: kjer pobočje pade (iz višinskega modela, ~5 % dolžine), je ob cesti pocinkana ograja na stebričkih, drugod nizek nasip iz rdeče zemlje in kamenja; nevidna stena proge drži avte na cesti. Padec čez rob je samo na Killarju.
 - **Izletna cona** (`docs/proge-po-drzavah.md`): v OpenStreetMap ni ograje, zidu, hiše ali mostu do ~3 m od roba ceste na več kot polovici dolžine, zato se proga lahko začne; izjeme s prepadom ni bilo treba.

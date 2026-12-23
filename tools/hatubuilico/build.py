@@ -11,6 +11,20 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.pat
 J = json.load(open(os.path.join(HERE, 'hatubuilico.json')))
 STEP = J['step']; LINE = np.array(J['line']).reshape(-1, 2); H = np.array(J['h']); L = J['length']; NP = len(LINE)
 
+
+# ---- past the finish (from 7300 m on): the road itself round its hairpin (OSM way 43699619, highway=unclassified), not the short cut over the footworn
+# tracks inside it (OSM ways 1223169563, 1223169562) that the route's shortest path took: there the road lay over itself, 7 m higher ----
+RUNOUT = [(-3438.1, 2547.0), (-3426.3, 2563.6), (-3414.4, 2577.8), (-3409.0, 2594.4), (-3418.8, 2595.7), (-3440.0, 2589.4), (-3453.4, 2583.5), (-3476.2, 2577.7), (-3489.8, 2576.7)]
+def runout():
+    k0 = int(round(7300 / STEP)); P = np.vstack([LINE[k0 - 12:k0 + 2], np.array(RUNOUT)])   # (LINE[k0 + 1]: 7305 m, the last point both share)
+    d = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(P, axis=0).T))]); q = np.arange(0, d[-1], 1.0)
+    F = np.stack([ndimage.gaussian_filter1d(np.interp(q, d, P[:, c]), 3.0, mode='nearest') for c in (0, 1)], 1)   # (the corners rounded as tools/proga-podatki.py: sigma 3 m)
+    d = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(F, axis=0).T))]); a = 10; n = NP - (k0 - 12 + a)   # the points up to 7290 m stay as they are
+    at = STEP * a + STEP * np.arange(n)
+    LINE[NP - n:] = np.stack([np.interp(at, d, F[:, c]) for c in (0, 1)], 1)
+    g, h = grid('dem'); v = sample(g, h, LINE[:, 0], LINE[:, 1], True); w = np.clip((np.arange(NP) - k0) / 14.0, 0, 1)   # its heights: the ground model along it
+    e = ndimage.gaussian_filter1d(H * (1 - w) + v * w, 4, mode='nearest'); H[k0:] = (H + (e - H) * np.clip(w * 4, 0, 1))[k0:]
+
 def sidx(s): return max(0, min(NP - 1, int(round(s / STEP))))   # (an open road: no wrap)
 def xz(s): i = sidx(s); return [round(float(LINE[i, 0]), 1), round(float(LINE[i, 1]), 1)]
 
@@ -218,6 +232,7 @@ def build_world():
     for k in data: print('  %-7s %6d KB' % (k, len(json.dumps(data[k], ensure_ascii=False, separators=(',', ':')).encode()) // 1024))
 
 if __name__ == '__main__':
+    runout()
     what = sys.argv[1:] or ['track']
     if 'track' in what: build_track()
     if 'world' in what: build_world()

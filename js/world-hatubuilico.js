@@ -74,6 +74,34 @@
     const addM = (g, mat, cast) => { if (g.empty) return null; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.castShadow = !!cast; m.matrixAutoUpdate = false; root.add(m); return m; };
     const Pt = (i, o, y) => [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o];
     const W1 = [1, 1, 1], barAt = (i, side) => (side > 0 ? T.br[i] : T.bl[i]);
+    /* where two arms of a hairpin come close, each arm's own strip (gravel, verge, bank, rail) ends on the line half way between them: lim = how far
+       out from the road's middle that line is (99 = no other arm within reach), limJ = the other arm's sample there. Only what is drawn: the driving is Core's */
+    const lim = [new Float32Array(N).fill(99), new Float32Array(N).fill(99)], limJ = [new Int32Array(N).fill(-1), new Int32Array(N).fill(-1)];
+    {
+      const HW = Math.round(300 / ds), near = (i, o) => { const x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o; let m = 1e18, mj = i; for (let j = Math.max(0, i - HW); j <= Math.min(iE, i + HW); j++) { const q = (T.px[j] - x) ** 2 + (T.pz[j] - z) ** 2; if (q < m) { m = q; mj = j; } } return [Math.sqrt(m), mj]; };
+      for (let i = 0; i < N; i++) for (const side of [-1, 1]) {
+        const si = side > 0 ? 1 : 0, far = barAt(i, side) + 4.2, own = (o) => near(i, side * o)[0] > o - 0.12; if (own(far)) continue;
+        let a = 0.5, b = far; for (let k = 0; k < 9; k++) { const m = (a + b) / 2; if (own(m)) a = m; else b = m; }
+        lim[si][i] = a; limJ[si][i] = near(i, side * b)[1];
+      }
+    }
+    const limAt = (i, side) => lim[side > 0 ? 1 : 0][i];
+    /* the terrain's 8 m cells are coarser than the step between the arms: its points next to the lower arm stay below that arm's road, so that no cell
+       pokes up through it (only on the side of the other arm; elsewhere the ground is as it was) */
+    const low = []; for (let i = 0; i < N; i++) for (const side of [-1, 1]) { const j = limJ[side > 0 ? 1 : 0][i]; if (j >= 0 && T.hy[i] < T.hy[j] - 0.05) low.push([i, side, 5 * sstep(barAt(i, side) + 1.2, barAt(i, side) + 4.2, limAt(i, side))]); }
+    P.pad = (x, z, h) => {
+      for (const [i, side, up] of low) {
+        const dx = x - T.px[i], dz = z - T.pz[i], q = dx * dx + dz * dz, r = T.wAt(i) + 8; if (q > r * r || (dx * T.nx[i] + dz * T.nz[i]) * side < -T.wAt(i)) continue;
+        h = Math.min(h, T.hy[i] - 0.4 + up);   // (up: fades out where the arms part)
+      }
+      return h;
+    };
+    const barV = (i, side) => { const b = barAt(i, side), l = limAt(i, side); return l > b + 0.4 ? b : l > b - 1.5 ? l - 0.4 : 0; };   // (the bank or rail as drawn; 0 = none, the other arm is there)
+    const bermOn = [-1, 1].map(side => {   // the earth bank only where its whole width fits before the other arm, and no short leftover pieces in the inside corners
+      const on = new Uint8Array(N); for (let i = 0; i < N; i++) on[i] = limAt(i, side) > barAt(i, side) + 1.7 ? 1 : 0;
+      for (let i = 0; i < N;) { if (!on[i]) { i++; continue; } let e = i; while (e < N && on[e]) e++; if ((e - i) * ds < 24) on.fill(0, i, e); i = e; }
+      return on;
+    });
     const eh = new Map(), EHC = 32;   // (what keeps the plants off: the houses, the church, the tombs, the crowds, the start; hashed circles)
     const exclPush = (x, z, r) => { const e = { x, z, r }; for (let a = Math.floor((x - r) / EHC); a <= Math.floor((x + r) / EHC); a++) for (let b = Math.floor((z - r) / EHC); b <= Math.floor((z + r) / EHC); b++) { const k = a + ',' + b; let Lc = eh.get(k); if (!Lc) eh.set(k, Lc = []); Lc.push(e); } };
     const excluded = (x, z) => { const Lc = eh.get(Math.floor(x / EHC) + ',' + Math.floor(z / EHC)); if (!Lc) return false; for (const e of Lc) if ((x - e.x) ** 2 + (z - e.z) ** 2 < e.r * e.r) return true; return false; };
@@ -117,9 +145,9 @@
     for (let c0 = 0; c0 < N - 1; c0 += RC) {
       const gr = new RB(true); let pr = -1;
       for (let i = c0; i <= Math.min(c0 + RC, N - 1); i++) {
-        const w = T.wAt(i), offs = [], v = i * ds / tileL;
-        for (let k = 0; k < NO; k++) offs.push(-w + 2 * w * k / (NO - 1));
-        const po = offs.map((o, k) => (onBridge(i) ? o : k === 0 ? -edgeW(i, -1, w) : k === NO - 1 ? edgeW(i, 1, w) : o));
+        const w = T.wAt(i), offs = [], v = i * ds / tileL, wl = Math.min(w, limAt(i, -1)), wr = Math.min(w, limAt(i, 1));
+        for (let k = 0; k < NO; k++) offs.push(-wl + (wl + wr) * k / (NO - 1));
+        const po = offs.map((o, k) => (onBridge(i) ? o : k === 0 ? -Math.min(edgeW(i, -1, w), limAt(i, -1)) : k === NO - 1 ? Math.min(edgeW(i, 1, w), limAt(i, 1)) : o));
         const r = gr.row(po.map(o => Pt(i, o, 0.02)), offs.map(o => shadeR(i, o, w)), po.map(o => [(o + w) / tileL, v])); if (pr >= 0) gr.link(pr, r, 0, NO - 1); pr = r;
       }
       addM(gr, rMat);
@@ -181,7 +209,7 @@
     const bermMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
     const BERM = [0.62, 0.42, 0.3], BERMT = [0.7, 0.56, 0.42];
     const bermRow = (gr, i, side) => {
-      const bar = barAt(i, side), hN = 0.32 + 0.36 * crH(i >> 2, side, 93), tone = 0.92 + crH(i >> 3, side, 94) * 0.14;
+      const bar = barV(i, side), hN = 0.32 + 0.36 * crH(i >> 2, side, 93), tone = 0.92 + crH(i >> 3, side, 94) * 0.14;
       let p = [Pt(i, side * (bar - 0.45), -0.08), Pt(i, side * (bar + 0.05), hN), Pt(i, side * (bar + 0.7), hN * 0.85), Pt(i, side * (bar + 1.6), -0.3)];
       let c = [BERM.map(v => v * tone), BERMT.map(v => v * tone), BERMT.map(v => v * tone * 0.96), BERM.map(v => v * tone * 0.9)];
       if (side < 0) { p = p.reverse(); c = c.reverse(); }
@@ -189,7 +217,7 @@
     };
     const RAILP = [[0, 0.46], [0.06, 0.53], [0.01, 0.61], [0.06, 0.69], [0, 0.76]];
     const railRow = (gr, i, side) => {
-      const bar = barAt(i, side); let p = RAILP.map(([o, h]) => Pt(i, side * (bar + 0.05 + o), h)), c = RAILP.map((_, k) => (k % 2 ? GALVD : GALV));
+      const bar = barV(i, side); let p = RAILP.map(([o, h]) => Pt(i, side * (bar + 0.05 + o), h)), c = RAILP.map((_, k) => (k % 2 ? GALVD : GALV));
       if (side < 0) { p = p.reverse(); c = c.reverse(); }
       return gr.row(p, c);
     };
@@ -206,17 +234,18 @@
         let pb = -1, prl = -1, pp = -1;
         for (let i = c0; i <= Math.min(c0 + RC, N - 1); i++) {
           if (onBridge(i)) { const r = parRow(gpp, i, side); if (pp >= 0) gpp.link(pp, r, 0, 3); pp = r; pb = prl = -1; continue; } else pp = -1;
+          if (!barV(i, side)) { pb = prl = -1; continue; }
           const rail = railAt(i, side);
           if (rail) { const r = railRow(grl, i, side); if (prl >= 0) grl.link(prl, r, 0, 4); prl = r; } else prl = -1;
-          if (!rail || startArea(i)) { const r = bermRow(gb, i, side); if (pb >= 0) gb.link(pb, r, 0, 3); pb = r; } else pb = -1;
+          if ((!rail || startArea(i)) && bermOn[side > 0 ? 1 : 0][i]) { const r = bermRow(gb, i, side); if (pb >= 0) gb.link(pb, r, 0, 3); pb = r; } else pb = -1;
         }
       }
       addM(gb, bermMat, true); addM(grl, railMat, true); addM(gpp, bermMat, true);
     }
     for (const side of [-1, 1]) for (let d = -sStart + 2; d < L - sStart - 2; d += 4) {   // the guardrail's posts (every 4 m), a limestone block in the bank now and then
-      const i = T.idx(sAt(d)), bar = barAt(i, side); if (onBridge(i)) continue;
+      const i = T.idx(sAt(d)), bar = barV(i, side); if (onBridge(i) || !bar) continue;
       if (railAt(i, side)) { const o = side * (bar + 0.22), x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o; box(scen.get(x, z), x, T.hy[i] - 0.3, z, 0.1, 1.12, 0.16, T.hd[i], GALVD, GALV); nRail++; }
-      else if (crH(d, side, 95) < 0.12) { const o = side * (bar + 0.5 + crH(d, side, 96)), x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o, r0 = 0.4 + crH(d, side, 97) * 0.45; nrLump(scen.get(x, z), x, T.hy[i] - r0 * 0.25, z, r0, 0.7, vary(LIME[Math.floor(crH(d, side, 98) * 4)], R, 0.05), R, 0.3); }
+      else if (crH(d, side, 95) < 0.12 && bermOn[side > 0 ? 1 : 0][i]) { const o = side * (bar + 0.5 + crH(d, side, 96)), x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o, r0 = 0.4 + crH(d, side, 97) * 0.45; nrLump(scen.get(x, z), x, T.hy[i] - r0 * 0.25, z, r0, 0.7, vary(LIME[Math.floor(crH(d, side, 98) * 4)], R, 0.05), R, 0.3); }
     }
     out.rail = nRail;
     for (const [i, dir] of [[0, -1], [iE, 1]]) {   // (the barrier across the road at each end: Core's invisible end walls made visible) a wall of limestone blocks
@@ -227,8 +256,29 @@
     /* ---- the verges between the gravel, the barriers and the terrain (lifted onto the ground where it rises) ---- */
     const vergeRow = (i, side) => {
       const w = T.wAt(i), bar = barAt(i, side), y = T.hy[i], lift = (o, h) => { const q = side * o, g = nrGround(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) + 0.06 - y; return [o, Math.max(h, g)]; };
-      return [[w, 0.0], [w + 0.7, -0.05], lift(Math.max(w + 1.1, bar - 0.5), -0.1), lift(bar + 2.6, -0.25), lift(bar + 4.2, -0.45)];
+      const v = [[w, 0.0], [w + 0.7, -0.05], lift(Math.max(w + 1.1, bar - 0.5), -0.1), lift(bar + 2.6, -0.25), lift(bar + 4.2, -0.45)], l = limAt(i, side);
+      const k = v.findIndex(([o]) => o > l); if (k < 0) return v;
+      const e = l <= w ? [l, 0] : lift(l, v[k][1] < 0 ? v[k][1] : -0.1); return v.map((q, n) => (n < k ? q : e));   // (cut on the line between the two arms)
     };
+
+    /* ---- the dry stone retaining wall between the two arms of a hairpin: from the edge of the upper arm down to the lower one, on the line half way
+       between them, from where they begin to differ in height ---- */
+    {
+      const gs = new RB(), wallMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, emissive: 0x3a3631 }); let nw = 0;   // (a little light of its own: the shaded face is not black)
+      for (const side of [-1, 1]) {
+        const J = limJ[side > 0 ? 1 : 0], has = (i) => i < N && J[i] >= 0 && T.hy[i] >= T.hy[J[i]] + 0.06; let pr = -1, e = 0;
+        for (let i = 0; i < N; i++) {
+          if (!has(i)) { pr = -1; continue; }
+          if (i >= e) { e = i; while (has(e)) e++; if ((e - i) * ds < 12) { i = e; pr = -1; continue; } }   // (no odd short pieces)
+          const l = limAt(i, side), j = J[i], far = barAt(i, side) + 4.2;
+          const edge = vergeRow(i, side)[4][1], bot = Math.min(T.hy[j] - T.hy[i], edge) - 0.5, top = lerp(edge, bot, sstep(far - 2.4, far, l)), tone = 0.86 + crH(i, side, 101) * 0.2, c = LIME[Math.floor(crH(i, side, 102) * 4)].map(v => v * tone);
+          let p = [Pt(i, side * l, bot), Pt(i, side * l, (top + bot) / 2), Pt(i, side * l, top + 0.02)], cc = [c, c.map(v => v * (1.02 + crH(i, side, 103) * 0.14)), c.map(v => v * 1.16)];
+          if (side < 0) { p = p.reverse(); cc = cc.reverse(); }
+          const q = gs.row(p, cc); if (pr >= 0) gs.link(pr, q, 0, 2); pr = q; nw++;
+        }
+      }
+      addM(gs, wallMat); out.armWall = nw;
+    }
 
     const CR = crowdCtx({ gH: nrGround, near: (x, z) => nrNear(x, z).dd, maxSlope: 0.7 });
     let nStone = 0;
