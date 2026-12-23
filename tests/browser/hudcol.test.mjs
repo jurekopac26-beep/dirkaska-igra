@@ -30,10 +30,10 @@ const srv = await serve();
 const browser = await launch(['--disable-features=WebRtcHideLocalIpsWithMdns']);
 const OR = { port: { width: 360, height: 640, camera: 'chase' }, land: { width: 640, height: 360, camera: 'chase' } };
 const CTX = { touch: true, context: { reducedMotion: 'reduce' } };   // (a phone; no fade-in moving the boxes while they are measured)
-const TOAST = 'Sedaj lahko spustiš plin, vse bo naredil sam.', RADIO = 'Dober postanek. Si 5., G. Moretti je 12,3 s pred tabo.';
+const TOAST = 'Sedaj lahko spustiš plin, vse bo naredil sam.', RADIO = 'Dober postanek. Si 5., Utrinek je 12,3 s pred tabo.';
 // the pit stop's longest message (the tyres, the repair, the fuel), its toast and a radio message, in both languages
 const PIT = { sl: { msg: 'MEHKE GUME · POPRAVLJENO · POLNO', toast: TOAST, radio: RADIO, title: 'AVTOPILOT · spusti plin' },
-  en: { msg: 'SOFT TYRES · REPAIRED · TANK FULL', toast: 'You can let go of the gas now, the car does everything by itself.', radio: 'Good stop. You are 5th, G. Moretti is 12.3 s ahead.', title: 'AUTOPILOT · let go of the gas' } };
+  en: { msg: 'SOFT TYRES · REPAIRED · TANK FULL', toast: 'You can let go of the gas now, the car does everything by itself.', radio: 'Good stop. You are 5th, Utrinek is 12.3 s ahead.', title: 'AUTOPILOT · let go of the gas' } };
 // a big message of each kind (in Slovenian, as the game has it; tr() for English) and its icon
 const KINDS = [[['ZADNJI KROG!'], 'flag'], [['POPRAVILO {0} %', 45], 'wrench'], [['START!'], 'go'], [['PREDRTA GUMA!'], 'warn'], [['ZAVORE SE PREGREVAJO'], 'warn'], [['MOTOR SE PREGREVA'], 'warn'],
   [['DVOBOJ V PROMETU!'], 'vs'], [['NOV REKORD!'], 'star'], [['BOKSI · AVTOPILOT'], 'pit']];

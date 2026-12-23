@@ -42,12 +42,12 @@ const repack = (o) => L.pack(J(o));
   const C = loadCore();
   // 1. there and back
   {
-    const A = await player('Lisica', { 'spa2@cs': [134310, 309, 'vortex'], 'vrsic-tt@cs': [401000, 0, null], 'pikes-race@nova': [612345, 310, 'kaze'] });
+    const A = await player('Lisica', { 'spa2@cs': [134310, 309, 'vortex'], 'vrsic-tt@cs': [401000, 0, null], 'pikes2-race@nova': [612345, 310, 'kaze'] });
     const l = await L.link(A.pk, []), B = await player('Turbo Tina', {}), o = await open(B, l.z);
     const F = o && o.S.friends[A.id];
-    check('a link opens in a friend\'s game: the sender\'s id, nickname and every time as sent', !!F && F.name === 'Lisica' && J(F.t) === J({ 'spa2@cs': [134310, 309, 'vortex'], 'vrsic-tt@cs': [401000, 0, null], 'pikes-race@nova': [612345, 310, 'kaze'] }) && /^[\w-]{12}$/.test(A.id),
+    check('a link opens in a friend\'s game: the sender\'s id, nickname and every time as sent', !!F && F.name === 'Lisica' && J(F.t) === J({ 'spa2@cs': [134310, 309, 'vortex'], 'vrsic-tt@cs': [401000, 0, null], 'pikes2-race@nova': [612345, 310, 'kaze'] }) && /^[\w-]{12}$/.test(A.id),
       F ? J(F) .slice(0, 160) : 'not taken');
-    check('the answer: a new friend, 3 times, all new; the key of the newest time', o && o.R.from.isNew && o.R.from.n === 3 && o.R.from.news === 3 && o.R.last === 'pikes-race@nova', o && J(o.R));
+    check('the answer: a new friend, 3 times, all new; the key of the newest time', o && o.R.from.isNew && o.R.from.n === 3 && o.R.from.news === 3 && o.R.last === 'pikes2-race@nova', o && J(o.R));
     // the group: B's link carries A's packet unchanged; C gets both
     L.use(B.s); const bp = await L.packet('Turbo Tina', { 'spa2@cs': [135000, 310, null] }, NOW), lb = await L.link(bp, L.forward(L.load()));
     const Cc = await player('Kapitan K', {}), oc = await open(Cc, lb.z);
@@ -208,10 +208,10 @@ const repack = (o) => L.pack(J(o));
     check('the table: the fastest first, the player in it; their place, who is ahead and by how much', rs.map(r => r.name).join() === 'lisica (2),Lisica,Tina,Kapitan K' && pl.at === 3 && pl.n === 4 && pl.ahead.name === 'Lisica' && pl.gap === 1000, J(rs.map(r => [r.name, r.ms])));
     check('an equal time: the player first; not in the table without a time', L.place(L.rows(S, 'spa2@cs', { name: 'Tina', ms: 134000 })).at === 2 && L.place(L.rows(S, 'spa2@cs', null)) === null);
     const table = L.keyTable(C.TRACKS);
-    const has = ['spa2@cs', 'spa2@nova', 'vrsic@cs', 'vrsic-tt@cs', 'vrsic-tt-wet@nova', 'vrsic-traffic@cs', 'vrsic-police@cs', 'pikes@cs', 'pikes-wet@cs', 'pikes-race@cs', 'pikesg-race@nova', 'ouninpohja2@cs', 'ouninpohja2-wet@cs', 'balea3-tt-winter@cs', 'balea3-tt-winter-wet@nova', 'pikes-winter@cs', 'pikes-winter-wet@cs', 'vrsic-tt-winter@cs', 'katu-winter@cs'];
-    const not = ['ouninpohja@cs', 'spa@cs', 'spa2-wet@cs', 'vrsic-race@cs', 'pikes-tt@cs', 'vrsic-wet@cs', 'balea3-winter@cs', 'balea-tt-winter@cs', 'spa2-winter@cs', 'vrsic-winter@cs', 'pikes-race-winter@cs', 'pikes-wet-winter@cs'];
+    const has = ['spa2@cs', 'spa2@nova', 'vrsic@cs', 'vrsic-tt@cs', 'vrsic-tt-wet@nova', 'vrsic-traffic@cs', 'vrsic-police@cs', 'pikes2@cs', 'pikes2-wet@cs', 'pikes2-race@cs', 'pikesg2-race@nova', 'ouninpohja2@cs', 'ouninpohja2-wet@cs', 'balea3-tt-winter@cs', 'balea3-tt-winter-wet@nova', 'pikes2-winter@cs', 'pikes2-winter-wet@cs', 'vrsic-tt-winter@cs', 'katu-winter@cs'];
+    const not = ['ouninpohja@cs', 'spa@cs', 'spa2-wet@cs', 'vrsic-race@cs', 'pikes2-tt@cs', 'vrsic-wet@cs', 'balea3-winter@cs', 'balea-tt-winter@cs', 'spa2-winter@cs', 'vrsic-winter@cs', 'pikes2-race-winter@cs', 'pikes2-wet-winter@cs'];
     check('the record keys as the game makes them (recId, the way to drive, the winter and the rain of a time trial, the physics)', has.every(k => table.has(k)) && not.every(k => !table.has(k)), has.filter(k => !table.has(k)).concat(not.filter(k => table.has(k))).join());
-    check('which time each key is', table.get('spa2@cs').kind === 'lap' && table.get('vrsic@cs').kind === 'up' && table.get('vrsic-tt@cs').kind === 'tt' && table.get('vrsic-police@cs').kind === 'police' && table.get('vrsic-traffic@cs').kind === 'traffic' && table.get('pikes@cs').kind === 'tt' && table.get('pikes-race@cs').kind === 'up' && table.get('ouninpohja2@cs').kind === 'tt');
+    check('which time each key is', table.get('spa2@cs').kind === 'lap' && table.get('vrsic@cs').kind === 'up' && table.get('vrsic-tt@cs').kind === 'tt' && table.get('vrsic-police@cs').kind === 'police' && table.get('vrsic-traffic@cs').kind === 'traffic' && table.get('pikes2@cs').kind === 'tt' && table.get('pikes2-race@cs').kind === 'up' && table.get('ouninpohja2@cs').kind === 'tt');
     const day0 = L.dayOf(NOW), St = { friends: {}, hidden: [], mine: {}, seen: false };
     const recs = { 'spa2@cs': { bestLap: 134.3101, bestRace: 300 }, 'vrsic-tt@cs': { bestTime: 401.5, board: [{ time: 401.5, carId: 'vortex', date: NOW - 3 * DAY }] }, 'vrsic@cs': { bestRace: 420.25 }, 'vrsic-police@cs': { bestRace: 380, escapes: 2 }, 'xx@cs': { bestLap: 5 } };
     let own = L.ownTimes(St, recs, table, { now: NOW });

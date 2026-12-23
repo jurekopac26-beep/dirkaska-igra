@@ -17,7 +17,7 @@ try {
   // the Slovenian left on what is shown (the screen on show, the HUD in a race, the toast): words with č, š, ž but the names of the
   // drivers, the tracks and the places; and Slovenian words
   const slovene = (extra) => page.evaluate((extra) => {
-    const names = new Set(['Vršič', 'Kovač', 'Slovenščina']);   // (the language switch names Slovenian in Slovenian)
+    const names = new Set(['Vršič', 'Slovenščina']);   // (the language switch names Slovenian in Slovenian)
     for (let k = 0; k < 20; k++) for (const w of Core.aiDriver(k).name.split(/\s+/)) names.add(w);
     for (const m of Core.MODELS) for (const w of m.name.split(/\s+/)) names.add(w);   // (the names of the vehicles stay as they are: MIŠKA, JEŽEK E ...)
     const parts = [...document.querySelectorAll('.screen.show')].map(e => e.innerText);
@@ -172,7 +172,7 @@ try {
     await gp.waitForFunction(() => { const l = document.getElementById('g-load'); return !l || l.hidden || getComputedStyle(l).display === 'none' || getComputedStyle(l).opacity === '0'; }, null, { timeout: 90000 }).catch(() => {});
     await gp.waitForTimeout(1500);
     const g9 = await gp.evaluate(() => {
-      const names = new Set(['Vršič', 'Kovač', 'Slovenščina']);
+      const names = new Set(['Vršič', 'Slovenščina']);
       if (typeof Core !== 'undefined') for (const m of Core.MODELS) for (const w of m.name.split(/\s+/)) names.add(w);   // (a const, never on window)
       const sl = new Set(['je', 'za', 'se', 'pri', 'ki', 'ni', 'izberi', 'nazaj', 'naprej', 'avto', 'kariera', 'brezplačno', 'najemi', 'proga', 'progo', 'kovanci', 'zvok', 'prej', 'potem', 'preskoči']);
       const words = document.body.innerText.split(/[^A-Za-zÀ-žčšžČŠŽ]+/).filter(Boolean);

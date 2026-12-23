@@ -524,6 +524,10 @@
               } else gw.quadO(A, B, C, D, null, Pt(i, 0, -bi.p[1][1] * 0.2 - 1), [wuv(A), wuv(B), [B[0] / 10, -(B[2]) / 10 + 0.4], [A[0] / 10, -(A[2]) / 10 + 0.4]], [wc2, wc2, dk, dk]);
               const E = Pt(i, side * bi.o1, -(T.hy[i] - bi.hl) - 0.32), F = Pt(j, side * bj.o1, -(T.hy[j] - bj.hl) - 0.32), sc = [0.44, 0.4, 0.33];
               gw.quadUp(D, C, F, E, [sc, sc, sc, sc], [wuv(D), wuv(C), wuv(F), wuv(E)]); nWall++; }
+            else if ((bi || bj) && !onBr[i] && !onBr[j]) {   // the wall's end: its face on to the next sample's verge, down to its own foot (else one looks in under the road through the gap)
+              const b = bi || bj, f = (q, qq, bq) => bq ? [Pt(q, side * b.p[0][0], b.p[0][1]), Pt(q, side * b.p[1][0], b.p[1][1])] : [Pt(q, side * qq[2][0], qq[2][1]), Pt(q, side * qq[2][0], Math.min(qq[2][1], b.hl - 0.6 - T.hy[q]))];
+              const [A, D] = f(i, qi, bi), [B, C] = f(j, qj, bj), q = 0.9 + 0.14 * rpHash(i >> 1, 71 + si), wc2 = [wallC[0] * q, wallC[1] * q, wallC[2] * q], dk = [wallC[0] * 0.78 * q, wallC[1] * 0.78 * q, wallC[2] * 0.78 * q];
+              gw.quadO(A, B, C, D, null, Pt(i, 0, -b.p[1][1] * 0.2 - 1), [wuv(A), wuv(B), [B[0] / 10, -(B[2]) / 10 + 0.4], [A[0] / 10, -(A[2]) / 10 + 0.4]], [wc2, wc2, dk, dk]); }
           }
         }
         addM(gr, aMat); addM(gl, lMat); addM(gs, sMat); addM(gv, gMat); addM(gw, gMat);

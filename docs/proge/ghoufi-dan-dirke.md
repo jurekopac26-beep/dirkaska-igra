@@ -1,6 +1,6 @@
 # Ghoufi, Alžirija: dan dirke
 
-Okrasje ob cesti na dan dirke: `js/world-ghoufi-dan.js` (`World.ext.ghoufiDan`). Je lastni graditelj proge, ki ga kliče samo `js/world-ghoufi.js` (konec `extra`). Privzeto je vklopljeno z možnostjo B (`GD_ON = true`, `GD_DEF = 'B'`), ki je najbližja virom. Za slike se izbere z `?dan=A|B|C`, z `?dan=0` je izklopljeno. Vprašanje je na kartici `dd-ghoufi` v `docs/vprasanja.md` (UKAZ 15.55, 9. 12. 2026).
+Okrasje ob cesti na dan dirke: `js/world-ghoufi-dan.js` (`World.ext.ghoufiDan`). Je lastni graditelj proge, ki ga kliče samo `js/world-ghoufi.js` (konec `extra`). Privzeto je vklopljeno s polno možnostjo C (`GD_ON = true`, `GD_DEF = 'C'`), ki jo je uporabnik izbral 23. 12. 2026 (prej B, najbližja virom). Za slike se izbere z `?dan=A|B|C`, z `?dan=0` je izklopljeno. Vprašanje je na kartici `dd-ghoufi` v `docs/vprasanja.md` (UKAZ 15.55, 9. 12. 2026).
 
 ## Raziskava (9. 12. 2026)
 
