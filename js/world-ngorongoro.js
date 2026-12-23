@@ -964,7 +964,7 @@
       const out_ = [lay.x - T.px[lay.i], lay.z - T.pz[lay.i]], ol = Math.hypot(out_[0], out_[1]) || 1, fx = out_[0] / ol, fz = out_[1] / ol, ux = -fz, uz = fx, hd = Math.atan2(fz, fx), y = lay.h + 0.1;
       for (let k = 0; k < 4; k++) { const u = (k - 1.5) * 3.4, px = lay.x + ux * u - fx * 2, pz = lay.z + uz * u - fz * 2; if (vrNear(px, pz).dd < 1.5) continue;
         ngSafari(scen.get(px, pz), px, y, pz, hd + (R() - 0.5) * 0.15, vary(safCols[(k + 1) % safCols.length], R, 0.1)); }
-      for (let k = 0; k < 6; k++) { const u = (R() - 0.5) * 16, px = lay.x + ux * u + fx * (7 + R() * 3), pz = lay.z + uz * u + fz * (7 + R() * 3); person(px, pz, Math.atan2(-fx, fz) + PI + (R() - 0.5), { col: fans[[5, 1, 6, 2, 9, 7][k]] }); }
+      for (let k = 0; k < 6; k++) { const u = (R() - 0.5) * 16, px = lay.x + ux * u + fx * (7 + R() * 3), pz = lay.z + uz * u + fz * (7 + R() * 3); person(px, pz, Math.atan2(-fx, fz) + (R() - 0.5), { col: fans[[5, 1, 6, 2, 9, 7][k]] }); }
       CR.block(lay.x, lay.z, 2 * lay.r, 2 * lay.r, 0);
       const g = scen.get(lay.x, lay.z), bx = lay.x + fx * (lay.r - 1), bz = lay.z + fz * (lay.r - 1);
       for (const o of [-0.75, 0.75]) box(g, bx + ux * o, y - 0.3, bz + uz * o, 0.1, 1.9, 0.1, hd, [0.36, 0.26, 0.16]);
