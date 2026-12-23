@@ -15,7 +15,8 @@ Glavna cesta z južnega roba otoka Babeldaob čez most na otok Koror, ob laguni 
 Okolica (gradi jo skupna okolica prelazov `buildPrelaz` v `js/world-prelaz.js` z videzom `PL_LOOK.koror`, tropski kot Savusavu):
 
 - **Laguna**: morje okoli otokov (`def.sea`: ravnina morja na višini 0, dno pod njo; `P.sea` v `js/world-vrsic.js`, teren v `js/world-caracoles.js`). V morju ne stojijo hiše, skale, drevesa ali gledalci (`inSea` v `js/world-prelaz.js`). Galebi in šum valov.
-- **Otoček in mangrove** (`js/world-koror.js`, lasten graditelj prek `L.extra`, samo grafika): gozdnati otoček ob nasipu pri 1,21–1,37 km (~3,2 ha, obala iz OpenStreetMap, tla iz Copernicus DEM, gozd in mangrove iz ESA WorldCover 2021, višina krošenj ETH 2020): blaten rob, mangrove z oporniki po obodu, gozd z debli ob obali; kjer ima igra svoja tla ob cesti, se otoček spusti podnje. Sestoji mangrov na korenikah stojijo v plitvini in na nizkem obrežju (večinoma levo od ceste pri 1,5–2,2 km). GLO-30 je model površja, zato so tla pod mangrovami v njem 3–8 m nad morjem (krošnje); teren igre je ostal tak, sestoji stojijo na njem. Popravek 23. 12. 2026: legi otočka in obzorja sta bili za ~250 m zamaknjeni. Predpostavke: obala 0,35 m nad morjem, tla se dvignejo na višino modela v prvih 14 m, barve po rabi tal. Ni narisano: dva grebena, ki ju WorldCover kaže kot vodo, in rastje na majhnem otočku pri ~1,05 km levo.
+- **Otoček in mangrove** (`js/world-koror.js`, lasten graditelj prek `L.extra`, samo grafika): gozdnati otoček ob nasipu pri 1,21–1,37 km (~3,2 ha, obala iz OpenStreetMap, tla iz Copernicus DEM, gozd in mangrove iz ESA WorldCover 2021, višina krošenj ETH 2020): blaten rob, mangrove z oporniki po obodu, gozd z debli ob obali; kjer ima igra svoja tla ob cesti, se otoček spusti podnje. Sestoji mangrov na korenikah stojijo v plitvini in na nizkem obrežju (večinoma levo od ceste pri 1,5–2,2 km). GLO-30 je model površja, zato so tla pod mangrovami v njem 3–8 m nad morjem (krošnje); teren igre je ostal tak, sestoji stojijo na njem. Popravek 23. 12. 2026: legi otočka in obzorja sta bili za ~250 m zamaknjeni. Predpostavke: obala 0,35 m nad morjem, tla se dvignejo na višino modela v prvih 14 m, barve po rabi tal. Ni narisano: greben, ki ga WorldCover kaže kot vodo (plitvina, pod 0,7 m).
+- **Mali otoček ob nasipu** (1,04–1,08 km levo, ~0,5 ha; 23. 12. 2026): prej je bilo tam odprto morje. Obala (758158356, `place=islet`), dovozna pot (655299344) in grmovje (655299343) iz OpenStreetMap; Copernicus DEM ima na bližnjem delu 1,2–1,4 m, karta krošenj (Meta / WRI, 1 m) rastje 1–10 m. WorldCover (10 m) kaže tam vodo; prevladajo trije drugi viri. Predpostavke: rob 0,35 m in tla 1,4 m nad morjem, peščen pas ob vodi, oblika in gostota grmov, višina 1,2 m, kjer karta krošenj nima podatka.
 - **Industrijske hale** (`SHEDS` v `js/world-koror.js`, izbira uporabnika 23. 12. 2026, možnost 1): 14 velikih stavb v območjih `landuse=industrial` iz OpenStreetMap (ob startu in desno pri 1,5–2,0 km): svetle stene, velika vrata, nizka pločevinasta streha. Tlorisi so iz OpenStreetMap; višina sten (4,6 m), naklon strehe, mere in lega vrat so predpostavke. Velika stavba levo pri ~50 m ni v takem območju, zato je ostala hiša.
 - **Hiše ob cesti**: 12 stavb, ki jih je razširjena cesta igre prej izrinila, je zdaj narisanih, odmaknjenih od ceste za največ 10 m.
 - **Trava** (izbira uporabnika 23. 12. 2026, možnost 2): svetlo zelena, tudi med hišami in v parku ob mostu.
@@ -31,7 +32,7 @@ Okolica (gradi jo skupna okolica prelazov `buildPrelaz` v `js/world-prelaz.js` z
 - **Izletna cona** (`docs/proge-po-drzavah.md`): ograja, zid ali prepad do 3 m od roba asfalta na 0 % dolžine (v igri; povprečno 5,7 m do roba proge). Rob proge avto ustavi, zato ne pade čez rob ali v morje (pravilo »Padec čez rob samo na Killarju«).
 - **Dirka**: start z lučmi pod portalom START, portali kontrolnih točk z višino, cilj z generično tablo KOROR (pod njo PALAU), transparent KOROR · PALAU (samo zemljepisna imena), redarji in nekaj mirnih gledalcev ob startu in cilju.
 - **Fotografije**: videz je narejen po podatkih (OpenStreetMap, Sentinel-2, ESA WorldCover) in splošnem poznavanju kraja, brez primerjave s fotografijami z istih mest.
-- **Približki**: most čez kanal je narisan kot nasip z zidovi in ograjami (brez stebrov in razpona nad vodo). Drevesa, palme, grmovje, skale in gledalci so razporejeni po rabi tal, višini in naklonu, ne po resničnih legah. Hiše so generične.
+- **Približki**: most čez kanal ima pod voziščem morsko dno, zidova in ograji, stebrov, razpona in zateg pa ne (OpenStreetMap ima samo `bridge=yes`). Drevesa, palme, grmovje, skale in gledalci so razporejeni po rabi tal, višini in naklonu, ne po resničnih legah. Hiše so generične.
 - **Pravno**: samo zemljepisna imena (Koror, Babeldaob, Palau); brez imen mostu, hotelov, trgovin, pristanišč in oseb.
 
 ## Ob cesti
@@ -49,6 +50,48 @@ Priključki stranskih ulic in dovozov, samo za videz (paket E: `stranske` v `js/
 - **Podaljšava 9. 12. 2026** (odločitev Mateja: proge pod 1:30 podaljšane na ~1:30): cilj premaknjen ~500 m naprej po isti glavni cesti (OpenStreetMap) z roba mesta čez sedlo pod vrhom Tuker v vzhodni del Kororja; začetek in prvih 3,3 km nespremenjeni (višine do 0,2 m enake). Prej 3,30 km in zlata 1:20, zdaj 3,80 km in zlata 1:31. Tuker je vrh iz OpenStreetMap (prek Overture). Pred startom proge ni bilo mogoče podaljšati (cesta se na Babeldaobu razcepi v majhno zanko).
 
 Podatke proge pripravi orodje `tools/proga/proga.py` (`python3 tools/proga/proga.py koror --zapisi`, nastavitve v `tools/proga/proge.json`, opis v `tools/proga/README.md`). Vire glej v `README.md` pod »Zasluge«.
+
+## Pregled po odsekih 200 m
+
+23. 12. 2026, druga faza (popis na issue #1627): vožnja s kamero za avtom, posnetek vsakih 100 m, primerjava s podatki do 60 m levo in desno. Viri: OpenStreetMap (API, 23. 12. 2026), Copernicus DEM GLO-30, ESA WorldCover 2021, karti krošenj (Meta / WRI, ETH). Fotografij z licenco za ta mesta ni bilo med viri; kar iz podatkov ni razvidno, je »ni znano«.
+
+| Odsek (m) | Levo | Desno | Odstopa ali ni znano |
+|---|---|---|---|
+| 0–200 | velika stavba pri 30 m, drevje | industrijsko območje, hiše, dva priključka | višine stavb niso znane |
+| 200–400 | hiša pri 304 m, obala, od 350 m morje | hiše, trije paviljoni, stranišče, od 350 m morje | trije pomoli in tobogan niso narisani (višina, oblika, smer niso znane); most: stebri niso znani |
+| 400–600 | morje | morje | podoba mostu (razpon, zatege, pločnik) ni znana |
+| 600–800 | park, paviljona, poti | park, mize, fitnes naprava, igrišče brez naprav | stopnice, pomol in naprave igrišča niso narisani; dreves OSM nima |
+| 800–1000 | morje ob nasipu | park do ~0,85 km, morje | svetilk ni (`lit=yes`), rob nasipa ni znan |
+| 1000–1200 | **mali otoček 1,04–1,08 km: dodan** | morje | svetilke, rob nasipa |
+| 1200–1400 | gozdnati otoček, stavba pri 1260 m | gozd, stavba pri 1220 m | svetilke, rob nasipa od 1366 m |
+| 1400–1600 | morje, od 1540 m gozd | morje, od 1540 m industrijsko območje | svetilke |
+| 1600–1800 | gozd, mangrove | tri hale, odprta tla | svetilke; višine hal niso znane |
+| 1800–2000 | gozd, mangrove | odprta tla, gozd | svetilke |
+| 2000–2200 | priključek ulice, gozd | gozd, mangrove, voda | svetilke |
+| 2200–2400 | gozd, priključek 2262 m | hiša pri 2208 m, gozd | svetilke |
+| 2400–2600 | grmovje, priključek 2525 m, gozd | gozd, njiva, velika stavba pri 2537 m | svetilke; ribnik OSM 548387865 je 57 m od ceste, za drevjem |
+| 2600–2800 | pet hiš 2705–2787 m | velika stavba pri 2737 m, priključek 2717 m | svetilke |
+| 2800–3000 | hiše 2800–2905 m, priključka | grmovje, gozd | svetilke; nadstrešek OSM 1057855943 (2843 m) sega na igrin širši rob ceste in ni narisan |
+| 3000–3200 | gozd, skale | priključek 3153 m, gozd | svetilke; lege skal so igrine |
+| 3200–3400 | priključek 3341 m, grmovje | gozd | svetilke; ulica 3371 m ni narisana (»Ob cesti«) |
+| 3400–3600 | hiše, drevje | hiše, priključek 3527 m | svetilke |
+| 3600–3800 | hiše, gozd | hiše, dovoz 3719 m | svetilke |
+| 3800–3990 | hiše | hiše, tri drevesa OSM | za ciljem, pregledano samo do 3,8 km |
+
+V posnetkih ni lebdečih predmetov, lukenj, predmetov na cesti ali stavb brez tal. Sredinska črta se z OpenStreetMap ujema na ~0,5 m; vse stavbe OSM do 60 m so v podatkih proge (nenarisane so navedene zgoraj in pri parku).
+
+Ocene avtorja pregleda (1–5; neodvisni pregled druge seje še manjka):
+
+- **Cesta 3** (prej 3): potek, asfalt in dva pasova po OSM; širina 10 m je igrina, za črte, robnike, pločnik in podobo mostu vira ni.
+- **Predmeti 3** (prej 2): park in priključki po OSM; svetilke 822–3961 m so odprto vprašanje, lege ograj so igrine.
+- **Stavbe 4** (prej 2): obrisi in lege po OSM; višin, barv in fasad v virih ni, zato ne več.
+- **Rastje 4** (prej 2): gozd, mangrove in grmovje po WorldCover, OSM in kartah krošenj; posamezna drevesa niso kartirana.
+- **Teren 3** (prej 2): otočka in obala po OSM in DEM; rob nasipov (kamen, beton ali trava) in natančna višina tal pod krošnjami iz virov nista razvidna.
+
+Odprto za uporabnika (nič od tega ni narejeno):
+
+1. **Ulične svetilke 822–3961 m**: OSM ima `lit=yes`, razmika in oblike ne. A: svetilke po splošnem vzorcu igre (predpostavka). B: ostane brez.
+2. **Rob nasipov 822–1218 in 1366–1540 m**: OSM ima `embankment=yes`, gradiva ne. A: ostane trava. B: nizek kamnit rob ob vodi (predpostavka).
 
 ## Dan dirke
 

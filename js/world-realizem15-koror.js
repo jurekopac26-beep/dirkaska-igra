@@ -7,6 +7,8 @@
 // Drawn (m after the start line; m from the road's centre line, right or left of it):
 //   the ground: the park's shore (coastline 23715425, 0.55-0.68 km and on beside the causeway) and Babeldaob's southern tip by the bridge
 //     (coastlines 436485187 and 100733897, 0.13-0.34 km): laid only where it stands above the game's own ground;
+//   the small islet beside the causeway (coastline 758158356, place=islet, 0.5 ha, 1.04-1.08 km, left) with its service road 655299344; its scrub
+//     (655299343) is in js/world-koror.js. The elevation model has 1.2-1.4 m on its near part and the canopy map (Meta / WRI) 1-10 m of growth; WorldCover (10 m) has it all as water;
 //   the service roads in the park 181309697, 181309698, 655297251 and the road to the houses on the tip 181309695 (its part past the game's side road);
 //   the pavilions (amenity=shelter, shelter_type=gazebo, on their footprints) 1034571505, 1034571506, 1034571507 in the park, 548645018,
 //     548645019, 548645020 on the tip; the houses there 1034571511, 548645021, 548645016 (def.bld has all nine; the world leaves out what stands in the sea);
@@ -51,6 +53,9 @@
       -533.8, 245.7, -525.3, 245.6, -537.8, 219.4, -550.1, 222.0, -568.7, 224.6, -576.2, 213.8, -578.4, 202.7, -562.6, 188.9] },
     { edges: 15, p: [-112.9, 14.4, -302.6, 63.1, -340.5, 69.7, -330.4, 122.8, -334.8, 124.9, -332.6, 130.8, -317.2, 147.9, -312.1, 153.6, -303.1, 160.8, -283.7, 191.7, -277.2, 202.9, -273.5, 200.2, -300.9, 157.0, -214.1, 127.9,
       -198.7, 112.7, -165.2, 98.1] },
+    { edges: 36, p: [-930.2, 466.3, -942.5, 475.9, -950.8, 483.6, -951.0, 484.3, -950.7, 485.2, -936.6, 502.9, -915.0, 525.3, -898.7, 541.4, -889.5, 549.9, -884.7, 555.5, -877.9, 563.9, -872.0, 573.1, -866.8, 581.1, -857.9, 592.7,
+      -852.0, 604.6, -849.1, 608.9, -845.5, 610.5, -840.6, 610.9, -837.4, 610.4, -832.0, 608.9, -827.7, 606.2, -826.0, 602.9, -826.1, 598.0, -831.0, 588.9, -841.8, 571.4, -845.1, 565.9, -849.7, 557.1, -855.0, 546.8,
+      -860.9, 538.6, -870.2, 527.0, -878.2, 518.2, -893.9, 501.7, -902.2, 493.3, -912.1, 483.3, -920.6, 474.9, -929.3, 466.5] },
   ];
   // the service roads [x, z, ...]
   const PATHS = [
@@ -58,6 +63,7 @@
     [-729.3, 322.5, -732.5, 313.3, -732.0, 310.2, -730.4, 307.4, -683.3, 276.3, -636.0, 238.3, -620.0, 225.5, -609.9, 217.2, -582.1, 191.7, -575.4, 185.9],
     [-582.0, 266.3, -583.2, 272.4, -585.0, 277.3, -589.0, 283.2, -594.2, 289.0, -601.4, 293.7, -620.3, 301.8, -653.8, 310.3, -696.5, 321.5, -702.7, 321.4],
     [-161.3, 46.6, -255.9, 74.5, -319.9, 71.4],
+    [-931.6, 480.2, -907.0, 503.9],
   ];
   const SHORE = 0.35, LAWN = 1.4, DEEP = -1.8, RISE = 5, SKIRT = 6, WAY = 2.2;
   const GRASS = [0.31, 0.43, 0.2], DRY = [0.38, 0.46, 0.23], SAND = [0.58, 0.53, 0.4], WET = [0.36, 0.34, 0.27], ASPH = [0.36, 0.36, 0.35];
@@ -89,6 +95,8 @@
     for (const R of LAND) { const sd = shore(R, x, z); if (sd > -SKIRT) y = Math.max(y, landY(R, x, z, sd)); }
     return y;
   }
+
+  L.laidGround = ground;   // (js/world-koror.js: the small islet's scrub stands on it)
 
   // the laid ground on a 6 m grid over each ring and the skirt beyond it, where it stands above the game's
   function land(scen) {

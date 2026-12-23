@@ -12,13 +12,16 @@
 // road would cut, moved back from it (below, »the sheds and the houses by the road«). Hooked by wrapping PL_LOOK.koror.pre and .extra; loaded after js/world-prelaz.js. Graphics only: the game's ground, the
 // sea, the road, its barriers and the driving are untouched; drawn into the scenery chunks (scen.get): no new draw calls, only vertices.
 // The horizon (below, »the horizon«): the islands round Koror out to 12 km from the same DEM, in the shared far view's one mesh.
-// Not drawn, said in the pull request: the two rings of OSM's coastline that WorldCover maps as water (reef flats, under 0.7 m); a stand
+// The scrub on the small islet at 1.04-1.08 km, left (23. 12. 2026): OpenStreetMap 655299343 and the canopy map of Meta / WRI; its ground is laid by
+// js/world-realizem15-koror.js. WorldCover has that islet as water; OSM, the DEM and the canopy map agree that it is land.
+// Not drawn, said in the pull request: the other ring of OSM's coastline that WorldCover maps as water (a reef flat, under 0.7 m); a stand
 // where the game's ground is more than 2.5 m above the sea (the shared trees stand there) or within 4 m of the road's barrier.
 // Assumed and said so in the pull request: the islet's shore at 0.35 m above the sea, the ground rising to the DEM's over its first 14 m
 // inland and falling to 1.8 m under the water over 6 m outside, laid down to the road within ~20 m of it (under its verge within 2 m); a stand's crown from the canopy height (2.5–5 m wide, its top at the height
 // the map gives, no lower than 2 m); the colours by eye from the land cover (no picture of the place used).
 // Data: © OpenStreetMap contributors, ODbL 1.0; Copernicus DEM © DLR / Airbus (ESA); ESA WorldCover 2021, CC BY 4.0; canopy height
-// © ETH Zürich (global canopy height 2020), CC BY 4.0 (README.md, »Zasluge«).
+// © ETH Zürich (global canopy height 2020), CC BY 4.0; the small islet's: High Resolution Canopy Height Maps, Meta and World Resources Institute,
+// CC BY 4.0 (README.md, »Zasluge«).
 (function () {
   'use strict';
   if (typeof World === 'undefined' || !World.api || !World.api.PL_LOOK || !World.api.PL_LOOK.koror) return;
@@ -313,13 +316,35 @@
     w.kororOf = far0; API.irFar = w;
   }
 
+  // the scrub on the small islet at 1.04-1.08 km, left (OpenStreetMap 655299343, natural=scrub; heights by 10 m cell from the 1 m canopy map of Meta /
+  // WRI, tools/koror/chm.png moved by the -230, +100 m above; 1.2 m, assumed, where it has none): three to six low crowns a cell, on the ground js/world-realizem15-koror.js lays; none on its service road (655299344) or by the causeway's barrier
+  const SCRUB = [-940.5, 496.1, -901.1, 533.7, -881, 552.1, -865.6, 569.4, -842.7, 605.9, -831.8, 602.1, -833.8, 591, -845.5, 576, -854.7, 556, -871.1, 527.1, -919.5, 479.7];
+  const TALL = { '-935,495': 2, '-905,525': 4, '-885,545': 2, '-875,545': 2, '-865,545': 2, '-875,555': 7, '-865,555': 10, '-865,565': 6, '-855,565': 2, '-845,595': 3 };
+  const inScrub = (x, z) => { let r = false; for (let i = 0, j = SCRUB.length - 2; i < SCRUB.length; j = i, i += 2) if ((SCRUB[i + 1] > z) !== (SCRUB[j + 1] > z) && x < SCRUB[i] + (SCRUB[j] - SCRUB[i]) * (z - SCRUB[i + 1]) / (SCRUB[j + 1] - SCRUB[i + 1])) r = !r; return r; };
+  function scrub(scen) {
+    const ax = -931.6, az = 480.2, dx = 24.6, dz = 23.7, l2 = dx * dx + dz * dz;   // (the service road)
+    let k = 900;
+    for (let cx = -945; cx <= -825; cx += 10) for (let cz = 475; cz <= 615; cz += 10) {
+      const h = TALL[cx + ',' + cz] || 1.2, m = h > 5 ? 3 : 6;
+      for (let q = 0; q < m; q++) {
+        k++; const x = cx + (rpHash(k, 31) - 0.5) * 10, z = cz + (rpHash(k, 32) - 0.5) * 10; if (!inScrub(x, z)) continue;
+        const top = h * (0.8 + 0.35 * rpHash(k, 33)), r = clamp(0.9 + top * 0.42, 1.2, 4), ry = Math.min(r * 0.7, top * 0.62);
+        const t = clamp(((x - ax) * dx + (z - az) * dz) / l2, 0, 1);
+        if (Math.hypot(x - ax - dx * t, z - az - dz * t) < r + 2.8 || near([x, 0, z]) < r + 3) continue;
+        const gy = L.laidGround(x, z), cy = gy + top - ry, g = scen.get(x, z); if (gy < SEA + 0.3) continue;
+        crown(g, x, cy, z, r, ry, sh(FOREST[k % 4], 0.95 + 0.2 * rpHash(k, 34)), k);
+        if (cy - ry * 0.6 > gy) root(g, x, gy - 0.2, z, x + 0.1, cy - ry * 0.3, z + 0.1, 0.14, sh(ROOT, 0.8));   // (a trunk under the taller ones)
+      }
+    }
+  }
+
   const extra0 = L.extra;
   L.extra = function (k) {
     if (extra0) extra0.call(this, k);
     if (!gB) { gB = bytes(G.b64); cB = bytes(C.b64); }
     SEA = k.P && k.P.sea != null ? k.P.sea : 0;
     if (k.out) k.out.noSnow = true;   // (winter without snow, as js/world-chapman.js: Palau at 7.3° N by the sea, its coldest months' mean lows ~24 °C; the cars' winter grip stays the game's)
-    islet(k.scen); stands(k.scen, k.excluded); drawSheds(k.scen, k.CR);
+    islet(k.scen); if (L.laidGround) scrub(k.scen); stands(k.scen, k.excluded); drawSheds(k.scen, k.CR);
     hookFar();
   };
 })();
