@@ -177,11 +177,11 @@ Kamera za avtom, skupina 82 (drugi prehod, `js/world-chase-bt82.js`): Seul (zgna
 
 ### `portobelo-dan-dirke`
 
-Portobelo, Panama: dan dirke (`js/world-portobelo-dan.js`, PR #1684). Zaprte stranske ceste (ograjice, stožci, redar ali policist), redarji v jopičih na zunanji strani ostrejših ovinkov, trak ob trdnjavi in skozi staro mesto, ob startu in cilju šotori, rešilec, policijski pick-up in stranišča; vse za ograjo, brez napisov in znamk. Slike: `docs/slike/portobelo-dan-dirke/a.webp`, `b.webp`, `c.webp` (vsaka: start, trdnjava, mesto, cilj). Obremenitev (B, 22. 12.): največ 146 klicev, 405 tisoč oglišč. Kaj naj bo?
+Portobelo, Panama: dan dirke (`js/world-portobelo-dan.js`, PR #1684). Zaprte stranske ceste (ograjice, stožci, redar ali policist), redarji v jopičih na zunanji strani ostrejših ovinkov, trak ob trdnjavi in skozi staro mesto, ob startu in cilju šotori, rešilec, policijski pick-up in stranišča; vse za ograjo, brez napisov in znamk. Slike: `docs/slike/portobelo-dan-dirke/a.webp`, `b.webp`, `c.webp` (vsaka: start, trdnjava, mesto, cilj). Obremenitev (C, 23. 12.): največ 144 klicev, 406 tisoč oglišč. Kaj naj bo?
 
-1. **A · samo služba**: zapore, redarji, trakovi, start in cilj; brez domačinov ob progi (19 oseb).
-2. **B · služba in mesto (priporočeno)**: kot A, v starem mestu domačini na stolih pod senčniki, dva vozička s hrano in stojnica (41 oseb).
-3. **C · več ljudi (odločeno 23. 12.; privzeto v kodi)**: kot B, ob ovinkih še trak in gledalci, šotor pri trdnjavi (73 oseb).
+1. **A · samo služba**: zapore, redarji, trakovi, start in cilj; brez domačinov ob progi (25 oseb).
+2. **B · služba in mesto (priporočeno)**: kot A, v starem mestu domačini na stolih pod senčniki, dva vozička s hrano in stojnica (47 oseb).
+3. **C · več ljudi (odločeno 23. 12.; privzeto v kodi)**: kot B, ob ovinkih še trak in gledalci, šotor pri trdnjavi (79 oseb).
 
 Odločeno: C (23. 12., zapis na #1627).
 

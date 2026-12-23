@@ -118,6 +118,7 @@
         if (Math.max(Math.abs(i - i0), Math.abs(j - j0)) !== r) continue; const Lc = chash.get(i + ',' + j); if (!Lc) continue;
         for (const k of Lc) { const [ax, az, bx, bz] = CO[k], vx = bx - ax, vz = bz - az, t = clamp(((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz || 1), 0, 1), dx = x - ax - vx * t, dz = z - az - vz * t, d = Math.hypot(dx, dz);
           if (d < bd) { bd = d; bs = (dx * vz - dz * vx) > 0 ? -1 : 1; } } }
+      if (bd < 1e8 && x > 1500 && x < 1760 && z > -785 && z < -680) return bd * bs;   // (the low middle of the old town, 0.3-0.6 m by the height model, up to 94 m from OSM's shore: land)
       if (bd > 25 || bd > 1e8) { const sea = nrDem(x, z) < SEA + 0.6; return (bd > 1e8 ? 200 : bd) * (sea ? 1 : -1); }   // (away from the line its side by the heights)
       return bd * bs; };
     P.pad = (x, z, h) => {
@@ -293,8 +294,8 @@
     const WALL = [[0.42, 0.78, 0.74], [0.96, 0.84, 0.36], [0.94, 0.62, 0.66], [0.6, 0.82, 0.46], [0.46, 0.64, 0.86], [0.96, 0.95, 0.92], [0.94, 0.62, 0.34]];
     const ROOF = [[0.62, 0.3, 0.22], [0.3, 0.5, 0.36], [0.62, 0.64, 0.64], [0.3, 0.42, 0.6]];
     const WIN = [[0.3, 0.32, 0.34], [0.42, 0.36, 0.3], [0.36, 0.44, 0.48]];
-    const house = (g, bx, bz, Lb, Wb, ang, y0, hh, flat, wc) => {
-      box(g, bx, y0 - 0.5, bz, Lb, hh + 0.5, Wb, ang, wc, vary([0.72, 0.68, 0.62], R, 0.05), true);
+    const house = (g, bx, bz, Lb, Wb, ang, y0, hh, flat, wc, dn = 0.5) => {   // (dn: how deep its base goes under y0)
+      box(g, bx, y0 - dn, bz, Lb, hh + dn, Wb, ang, wc, vary([0.72, 0.68, 0.62], R, 0.05), true);
       for (let f = 1; f <= Math.round(hh / 3.1); f++) box(g, bx, y0 + f * 3.1 - 1.9, bz, Lb + 0.05, 1.0, Wb + 0.05, ang, WIN[Math.floor(crH(bx, bz, 13) * WIN.length)], null, true);   // (the rows of windows)
       if (flat) box(g, bx, y0 + hh, bz, Lb, 0.6, Wb, ang, wc.map(v => v * 0.92), [0.7, 0.64, 0.58]);
       else gable(g, bx, y0 + hh, bz, Lb + 0.8, Wb + 0.8, Math.min(1.6, Wb * 0.14), ang, ROOF[Math.floor(crH(bx, bz, 14) * ROOF.length)], wc);
@@ -343,6 +344,12 @@
       }
       gable(g, bx, y0 + hh, bz, Lb + 0.8, Wb + 0.8, Math.min(3, Wb * 0.16), ang, TILE, CORAL);
     };
+    // the ground's lowest point along a house's walls (a long house: the ground dips between the corners too): the base reaches 0.2 m under it
+    const podTemelj = (bx, bz, Lb, Wb, ca, sa, y0) => { let lo = y0; const n = Math.ceil(Math.max(Lb, Wb) / 2);
+      for (let i = 0; i <= n; i++) for (const [a, b] of [[i / n - 0.5, 0.5], [i / n - 0.5, -0.5], [0.5, i / n - 0.5], [-0.5, i / n - 0.5]]) lo = Math.min(lo, nrGround(bx + ca * a * Lb - sa * b * Wb, bz + sa * a * Lb + ca * b * Wb));
+      return Math.max(0.5, y0 - lo + 0.2); };
+    const HB = [];   // the houses' footprints [x, z, length, width, cos, sin]: the race day keeps its people, barriers and cones out of them
+    const vHisi = (x, z, m) => HB.some(([bx, bz, L, W, c, s]) => { const dx = x - bx, dz = z - bz; return Math.abs(dx * c + dz * s) < L / 2 + m && Math.abs(dz * c - dx * s) < W / 2 + m; });
     const off = new GB();   // (what stands on a side road: drawn here and never shown, so that R runs on as before)
     for (const [bx, bz, Lb, Wb, ang, Hb, k0] of LD.bld) {
       if (inFort(bx, bz, 4)) continue;   // (the fort is its model)
@@ -350,10 +357,11 @@
       let clash = false, y0 = 1e9, sea = false; for (const [cx, cz] of corners.concat([[bx, bz]])) { const n = nrNear(cx, cz); if (n.i >= 0 && n.dd < 1.2) clash = true; y0 = Math.min(y0, nrGround(cx, cz)); if (seaD(cx, cz) > 2) sea = true; }
       if (clash || sea || Lb < 2.2 || Wb < 2.2) continue;
       let srHit = false; { const u2 = Math.ceil(Lb / 4), v2 = Math.ceil(Wb / 4); for (let u = 0; u <= u2 && !srHit; u++) for (let v = 0; v <= v2; v++) { const a = (u / u2 - 0.5) * Lb, b = (v / v2 - 0.5) * Wb; if (inSR(bx + ca * a - sa * b, bz + sa * a + ca * b, -1.8)) { srHit = true; break; } } }
+      if (!srHit) HB.push([bx, bz, Lb, Wb, ca, sa]);
       const g = srHit ? off : scen.get(bx, bz), hk = crH(bx, bz, 11), area = Lb * Wb, big = k0 === 5 || k0 === 6 || k0 === 9 || area > 240;
       if (k0 === 1 || k0 === 8 || (Hb > 6 && area > 900)) { colonial(g, bx, bz, Lb, Wb, ang, y0, k0, Hb); if (!srHit) nBld++; CR.block(bx, bz, Lb, Wb, ang); exclPush(bx, bz, Math.max(Lb, Wb) / 2 + 2); continue; }
       const hh = Hb || (big ? (2 + Math.floor(hk * 2)) * 3.1 : area < 60 || k0 === 4 ? 3 + hk : 6.2 + hk * 0.8);
-      house(g, bx, bz, Lb, Wb, ang, y0, hh, big ? crH(bx, bz, 15) < 0.6 : crH(bx, bz, 15) < 0.2, vary(WALL[Math.floor(crH(bx, bz, 12) * WALL.length)], R, 0.05));
+      house(g, bx, bz, Lb, Wb, ang, y0, hh, big ? crH(bx, bz, 15) < 0.6 : crH(bx, bz, 15) < 0.2, vary(WALL[Math.floor(crH(bx, bz, 12) * WALL.length)], R, 0.05), podTemelj(bx, bz, Lb, Wb, ca, sa, y0));
       if (!srHit) nBld++; CR.block(bx, bz, Lb, Wb, ang); exclPush(bx, bz, Math.max(Lb, Wb) / 2 + 2);
     }
     // more of the town where the land cover says it is built up and OpenStreetMap has no footprints (15-55 m from the road, square to it):
@@ -383,7 +391,7 @@
           const sr = [[Lb / 2, Wb / 2], [Lb / 2, -Wb / 2], [-Lb / 2, Wb / 2], [-Lb / 2, -Wb / 2], [0, 0]].some(([a, b]) => inSR(x + ca * a - sa * b, z + sa * a + ca * b));
           const fl = 1 + Math.floor(crH(x, z, 45) * 2);
           house(sr ? off : scen.get(x, z), x, z, Lb, Wb, ang, lo, fl * 3.1, crH(x, z, 46) < 0.25, vary(WALL[Math.floor(crH(x, z, 47) * WALL.length)], R, 0.05));
-          if (!sr) nFill++; CR.block(x, z, Lb, Wb, ang); exclPush(x, z, Math.max(Lb, Wb) / 2 + 2);
+          if (!sr) { nFill++; HB.push([x, z, Lb, Wb, ca, sa]); } CR.block(x, z, Lb, Wb, ang); exclPush(x, z, Math.max(Lb, Wb) / 2 + 2);
         }
       }
     }
@@ -416,7 +424,7 @@
       }
     }
     // the race day (js/world-portobelo-dan.js): closures, marshals, the service areas at the start and the finish; before the trees, so they keep off it
-    const dan = World.ext.portobeloDan ? World.ext.portobeloDan({ scen, CR, excluded, exclPush, seaD, inFort, ustja: SC ? SC.ustja : [], sStart, sFin }) : null;
+    const dan = World.ext.portobeloDan ? World.ext.portobeloDan({ scen, CR, excluded, exclPush, seaD, inFort, vHisi, ustja: SC ? SC.ustja : [], sStart, sFin }) : null;
 
     /* ---- the trees, within 60 m of the road only: the dark crowns of the rainforest with its tall trees over them and palms at the edges,
        undergrowth in the clearings, palms and fruit trees between the houses; the ground under the crowns turns to leaf litter (G.cov) ---- */

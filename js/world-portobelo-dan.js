@@ -18,7 +18,7 @@
 
   World.ext.portobeloDan = function (K) {
     const M = String(World.pbDanMoznost || 'C').toUpperCase(), withTown = M !== 'A', withPoints = M === 'C';
-    const R = rng(16840), { scen, CR, excluded, exclPush, seaD, inFort, ustja, sStart, sFin } = K, PI = Math.PI;
+    const R = rng(16840), { scen, CR, excluded, exclPush, seaD, inFort, vHisi, ustja, sStart, sFin } = K, PI = Math.PI;
     const sMax = (T.N - 3) * T.ds, gy = nrGround, dd = (x, z) => nrNear(x, z).dd;
     const WHITE = [0.94, 0.94, 0.92], ORANGE = [0.96, 0.42, 0.08], POLE = [0.55, 0.55, 0.56], STEEL = [0.68, 0.7, 0.72], TAPE = [0.98, 0.84, 0.1];
     const VEST = [1, 0.5, 0.08], VESTY = [0.92, 0.9, 0.16], COP = [0.24, 0.32, 0.52], MEDIC = [0.86, 0.86, 0.88];
@@ -48,7 +48,7 @@
       g.quadO(a, b, c, d, col, [m[0] - n[0], m[1], m[2] - n[1]]); g.quadO(a, b, c, d, lite(col, 0.86), [m[0] + n[0], m[1], m[2] + n[1]]); };
 
     /* ---- the pieces ---- */
-    const man = (x, z, fx, fz, col, pose, yUp) => { if (dd(x, z) < 0.5 || !land(x, z, 0.5)) return false; const ok = crowdPut(CR, x, gy(x, z) + (yUp || 0), z, fx, fz, { col, staff: true, pose: pose == null ? 0 : pose }, 1); if (ok) st.people++; return ok; };
+    const man = (x, z, fx, fz, col, pose, yUp) => { if (dd(x, z) < 0.5 || !land(x, z, 0.5) || vHisi(x, z, 0.3)) return false; const ok = crowdPut(CR, x, gy(x, z) + (yUp || 0), z, fx, fz, { col, staff: true, pose: pose == null ? 0 : pose }, 1); if (ok) st.people++; return ok; };
     const marshal = (p, k) => p && man(p.x, p.z, -p.ox, -p.oz, k % 3 === 2 ? VESTY : VEST, 0);
     const officer = (p) => p && man(p.x, p.z, -p.ox, -p.oz, COP, 0);
     const local = (x, z, fx, fz, sit) => man(x, z, fx, fz, pick(FOLK), sit ? 6 : R() < 0.5 ? 0 : 4);
@@ -99,8 +99,9 @@
     // the closure of a side road: a row of barriers across its mouth a little in, cones before them, a marshal or an officer beside
     const closure = (a, b, side, k) => {
       const sm = (a + b) / 2, half = Math.max(2.5, (b - a) / 2 + 0.6), ex = 2.4 + (k % 2) * 0.6;
-      for (let u = -half; u <= half + 0.01; u += 1.86) { const p = pt(sm + u, side, ex); if (!p || !land(p.x, p.z, 0.6)) continue; barrier(p.x, p.z, p.rot, Math.round((u + half) / 1.86)); }
-      for (const u of [-1.4, 1.4]) { const p = pt(sm + u, side, ex - 1.0); if (p && dd(p.x, p.z) >= 0.3 && land(p.x, p.z, 0.4)) trafficCone(p); }
+      for (let u = -half; u <= half + 0.01; u += 1.86) { const p = pt(sm + u, side, ex); if (!p || !land(p.x, p.z, 0.6) || vHisi(p.x, p.z, 0.4) || vHisi(p.x + p.tx * 0.9, p.z + p.tz * 0.9, 0.3) || vHisi(p.x - p.tx * 0.9, p.z - p.tz * 0.9, 0.3)) continue;   // (never into a house beside the mouth)
+        barrier(p.x, p.z, p.rot, Math.round((u + half) / 1.86)); }
+      for (const u of [-1.4, 1.4]) { const p = pt(sm + u, side, ex - 1.0); if (p && dd(p.x, p.z) >= 0.3 && land(p.x, p.z, 0.4) && !vHisi(p.x, p.z, 0.3)) trafficCone(p); }
       const q = pt(sm + half + 1.6, side, ex - 0.4); if (q && !excluded(q.x, q.z, true)) (k % 3 === 0 ? officer : marshal)(q, k);
       const c = pt(sm, side, ex); if (c) mine.push([c.x, c.z, half]); st.closures++;
     };
@@ -121,7 +122,10 @@
     {
       const ds = T.ds, H = (T.corners || []).filter(c => c.sev >= 2 && c.i0 * ds > sStart + 120 && c.i1 * ds < sFin - 80);
       H.forEach((c, k) => { const sa = c.i0 * ds, sb = c.i1 * ds, out = c.dir > 0 ? -1 : 1;
-        if (k % 2 === 0) { const p = pt(sb + 6, out, 2.2), q = pt(sb + 7.4, out, 2.6); if (p && land(p.x, p.z, 1)) { marshal(p, k); if (withPoints) marshal(q, k + 1); conesRow(sa - 10, 3, out, 0.45, 2.4); } }
+        if (k % 2 === 0) {
+          const prost = (s) => [[0, 2.2], [1.4, 2.6]].every(([u, ex]) => { const a = pt(s + u, out, ex); return a && !vHisi(a.x, a.z, 0.8); });
+          let sm = sb + 6; for (const u of [0, 3, -3, 6, 9, 12, 15, 18, 21, 24]) if (prost(sb + 6 + u)) { sm = sb + 6 + u; break; }   // (a house at the bend: the nearest free place along it)
+          const p = pt(sm, out, 2.2), q = pt(sm + 1.4, out, 2.6); if (p && land(p.x, p.z, 1)) { marshal(p, k); if (withPoints) marshal(q, k + 1); conesRow(sa - 10, 3, out, 0.45, 2.4); } }
         if (withPoints && k % 3 === 1) { const ex = 2.4; tape(sa - 10, sb + 10, out, ex);
           for (let s = sa - 8; s < sb + 8; s += 1.2) { if (R() > 0.32) continue; const p = pt(s, out, ex + 0.9 + R() * 1.2); if (p && land(p.x, p.z, 1) && !excluded(p.x, p.z)) local(p.x, p.z, -p.ox, -p.oz, false); } }
       });
