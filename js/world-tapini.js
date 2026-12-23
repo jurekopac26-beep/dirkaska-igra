@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   if (typeof World === 'undefined' || !World.gore) return;
-  const API = World.api, { clamp, crAt, cyl, lerp, rng, rpHash, sstep, vary, vrGround, vrLCf, vrNear } = API;
+  const API = World.api, { clamp, crAt, cyl, lerp, rng, rpHash, sstep, vary, vrDist, vrGround, vrLC, vrLCf, vrNear, vrSlope, vrWater } = API;
   let T; API.sync.push(() => { ({ T } = API); });
   const TAU = Math.PI * 2;
   const EDGE = 2.7;           // no leaf of the roadside plants nearer to the centre line than this (the road's earth edge ends at 2.6 m)
@@ -54,6 +54,7 @@
       const lat = -((x - b[0]) * b[2] + (z - b[1]) * b[3]), e = 14 * (vn(x / 9 + 3.7, z / 9 - 8.1) - 0.5);
       if (lat < b[5] + 2.0 || lat > 74) return 0;
       return sstep(SLOPE[0] - 9, SLOPE[0] + 6, b[4] + e) * sstep(SLOPE[1] + 9, SLOPE[1] - 6, b[4] + e) * sstep(70, 52, lat + e) * sstep(b[5] + 2.0, b[5] + 3.2, lat); };
+    onSlopeT = (x, z) => onSlope(x, z) > 0.2;
     const bare = (x, z) => 0.58 * vn(x / 6.2, z / 6.2) + 0.3 * vn(x / 2.7 + 31, z / 2.7 - 17) + 0.12 * vn(x / 1.1, z / 1.1);   // (~0.5 on average)
     const bareF = (x, z) => { const f = onSlope(x, z); return f > 0 ? bare(x, z) - (1 - f) * 0.5 - 0.53 : -1; }, isBare = (x, z) => bareF(x, z) > 0;   // (bare where positive: a little under half of the slope)
     {
@@ -111,6 +112,33 @@
       } }
   }
 
+  /* The forest on the steep slopes (the second phase, 23. 12. 2026). The builder plants no tree where the ground is steeper than 1.2 (50 degrees),
+     so the steep stretches where ESA WorldCover has tree cover stood as bare green banks: left of the road at 400-470 m above all, where the canopy
+     height map has a closed forest ~21 m high (docs/proge/tapini.md). The same trees here (the style's kinds, heights, density, the tints, the
+     distance off the road with nearK, so no crown over the road), only on the ground the builder skips, to 60 m from the road and a little thinner (the phone's budget); the foot sunk a
+     little deeper, the bole stands upright. Static, in the builder's chunks (no new draw call), no collision; a random stream of its own. */
+  function strmina(ctx, TR, dens) {
+    if (!T || !T.def || T.def.id !== 'tapini') return;
+    const { scen, excluded } = ctx, R = rng(50611), G = API.VR.G, SP = 5 / Math.sqrt(dens), geo = TR.kinds.map(k => World.gore.treeGeo(k, false)), st = World.ext.tapini.stats, STEEP = 1.2, MAX = 5;   // (MAX: the cut the builder makes where the smoothed road lies under the height model, at ~480 m, is steeper than the hill itself; the forest stands there all the same)
+    const put = (g, ge, x, y, z, rot, sxz, sy, col) => { const P = ge.attributes.position.array, Nn = ge.attributes.normal.array, C = ge.attributes.color.array, c = Math.cos(rot), s = Math.sin(rot);
+      for (let k = 0; k < P.length; k += 3) { const u = P[k] * sxz, v = P[k + 2] * sxz; g.P.push(x + u * c - v * s, y + P[k + 1] * sy, z + u * s + v * c);
+        const nu = Nn[k] / sxz, nv = Nn[k + 2] / sxz, ny = Nn[k + 1] / sy, l = Math.hypot(nu, ny, nv) || 1; g.N.push((nu * c - nv * s) / l, ny / l, (nu * s + nv * c) / l);
+        g.C.push(C[k] * col[0], C[k + 1] * col[1], C[k + 2] * col[2]); if (g.U) g.U.push(0, 0); } };
+    st.steepTrees = 0;
+    const x1 = G.x0 + (G.nx - 2) * API.VRC, z1 = G.z0 + (G.nz - 2) * API.VRC;
+    for (let zz = G.z0 + API.VRC; zz < z1; zz += SP) for (let xx = G.x0 + API.VRC; xx < x1; xx += SP) {
+      const x = xx + (R() - 0.5) * SP * 0.9, z = zz + (R() - 0.5) * SP * 0.9, r1 = R(), r2 = R(), r3 = R(), r4 = R();
+      if (vrDist(x, z) > 60) continue;
+      const c = vrLC(x, z), p = 0.7 * (c === 1 ? TR.forest : c === 2 ? TR.forest * 0.25 : 0); if (r1 > p) continue;   // (0.7: the phone's budget of vertices)
+      const sl = vrSlope(x, z); if (!(sl > STEEP) || sl > MAX) continue;
+      const k = Math.floor(r3 * geo.length), hgt = TR.h[0] + r4 * (TR.h[1] - TR.h[0]), wid = hgt * (TR.kinds[k] === 'rain' ? 0.5 + r2 * 0.2 : 0.75 + r2 * 0.25), nn = vrNear(x, z);
+      if (nn.i >= 0 && nn.dd < TR.near + TR.nearK * wid) continue;
+      if (excluded(x, z) || vrWater(x, z).e > -4 || onSlopeT(x, z)) continue;
+      put(scen.get(x, z), geo[k], x, vrGround(x, z) - 0.15 - 0.02 * hgt - Math.min(2.2, 0.5 * (sl - STEEP)), z, r1 * 70, wid, hgt, [0.92 + r2 * 0.16, 0.94 + r4 * 0.12, 0.92 + r3 * 0.14]); st.steepTrees++;
+    }
+  }
+  let onSlopeT = () => false;   // (the half-overgrown slope at 472-560 m keeps its young growth only: set by rob())
+
   World.ext.tapini = (scene, tex, opts) => World.gore.build(scene, tex, opts, {
     seed: 505, snow: 'none',
     ground: { grass: [0.42, 0.52, 0.24], forest: [0.16, 0.3, 0.12], shrub: [0.3, 0.42, 0.18], built: [0.52, 0.46, 0.38], rock: [0.36, 0.38, 0.25], dry: [0.56, 0.41, 0.28] },   // (rock: the steep slopes over the road, too steep for the trees of the builder, are overgrown too: ferns and scrub, not bare grey rock)
@@ -124,6 +152,6 @@
     boards: { banner: 'TIME TRIAL' },
     fans: 0.3,   // (a remote road with no village on it: only a few onlookers at the finish)
     animals: [{ kind: 'parrot', n: 8, clear: 28 }],   // (clear: at least 28 m over the ground all round their circles, over the canopy: the hill on the left rises faster than they flew)
-    extra: (c) => { if (World.ext.tapiniDan) World.ext.tapiniDan(c); rob(c); },   // the race day beside the road: js/world-tapini-dan.js; the undergrowth at the road's edge and the half-overgrown slope: rob() above
+    extra: (c) => { if (World.ext.tapiniDan) World.ext.tapiniDan(c); rob(c); strmina(c, c.S.trees, opts.density || 1); },   // the race day beside the road: js/world-tapini-dan.js; the undergrowth at the road's edge and the half-overgrown slope: rob() above
   });
 })();
