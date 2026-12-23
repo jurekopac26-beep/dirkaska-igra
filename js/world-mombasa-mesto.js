@@ -1,0 +1,71 @@
+/* Mombasa: the town by the road (docs/proge/mombasa.md, »Mesto ob cesti«; look only, the track model, the barriers and the surfaces the cars
+   drive on stay as they are). Two pieces called by js/world-mombasa.js:
+   - World.ext.mombasaPlocnik: the pavements of the town part: a strip of dust along the asphalt, a low concrete kerb and paving all the way to
+     the barriers, open where the side roads and the roundabouts' rings come in. OpenStreetMap maps no pavements here: an approximation.
+   - World.ext.mombasaOkna: a house's windows one by one on its four walls (they were dark bands round the whole house). */
+'use strict';
+(() => {
+  const A = World.api;
+  const DO = 1350, PRAH = 1.0;   // to d = 1350 m (the end of the built-up part); the kerb 1.0 m from the asphalt's edge, the paving from it to the barrier
+
+  World.ext.mombasaPlocnik = function (o) {
+    const { T, N, RC, dS, PtF, wAtF, barF, vergeAt, tek, stranske, naCesti, root, tex } = o, { RB, crH } = A, ds = T.ds;
+    const KERB = [1.0, 0.98, 0.94], KERB_D = [0.45, 0.43, 0.4], PAV = [0.74, 0.7, 0.65], UV = 5 /* (slabs of ~0.4 by 0.8 m) */;
+    const mat = new THREE.MeshLambertMaterial({ map: tex.paving, vertexColors: true }), st = { m: 0, meshes: 0 };
+    const straight = (a, b, c) => [1, 4].every(k => Math.abs(a[k][0] + c[k][0] - 2 * b[k][0]) + Math.abs(a[k][1] + c[k][1] - 2 * b[k][1]) + Math.abs(a[k][2] + c[k][2] - 2 * b[k][2]) < 0.06);
+    // the distance of a point to the nearest side road's edge (def.stranske: x, z along its middle)
+    const kStr = (x, z) => {
+      let b = 1e9;
+      for (const c of stranske || []) for (let L = c[6], k = 0; k + 3 < L.length; k += 2) {
+        const dx = L[k + 2] - L[k], dz = L[k + 3] - L[k + 1], t = Math.min(1, Math.max(0, ((x - L[k]) * dx + (z - L[k + 1]) * dz) / (dx * dx + dz * dz || 1)));
+        b = Math.min(b, Math.hypot(x - L[k] - dx * t, z - L[k + 1] - dz * t) - c[3] / 2);
+      }
+      return b;
+    };
+    for (let c0 = 0; c0 < N - 1 && dS(c0 * ds) < DO; c0 += RC) {
+      const g = new RB(true);
+      for (const si of [0, 1]) {
+        const side = si ? 1 : -1;
+        for (const run of tek(si, 2, c0, Math.min(c0 + RC, N - 1))) {
+          let rows = [];
+          const lay = () => {   // (a piece shorter than ~10 m is left out)
+            if (rows.length > 5 || (rows.length > 1 && (rows[0].z || rows[rows.length - 1].k))) { let prev = -1; rows.forEach((q, n) => {
+              st.m += n ? ds : 0; if (n % 2 && n < rows.length - 1 && straight(rows[n - 1].p, q.p, rows[n + 1].p)) return;   // (every other row on a straight)
+              const r = g.row(q.p, q.c, q.u); if (prev >= 0) g.link(prev, r, 0, 5); prev = r;
+            }); }
+            rows = [];
+          };
+          for (const f of run) {
+            const w = wAtF(f), a = w + PRAH, b = barF(f, side) - 0.1, i = Math.round(f), n = Math.ceil((b - a) / 2.2);
+            let prost = dS(f * ds) <= DO && b - a >= 0.7;   // (a point every ~1 m across: clear of the side roads and the rings)
+            for (let k = 1; prost && k <= 2 * n; k++) { const q = PtF(f, side * (a + (b - a) * k / (2 * n)), 0); prost = kStr(q[0], q[2]) >= 0.4 && !naCesti(q[0], q[2]); }
+            if (!prost) { lay(); continue; }
+            const ya = vergeAt(i, side, a), yb = vergeAt(i, side, b), t = 0.92 + 0.12 * crH(i >> 2, side, 91), pc = PAV.map(v => v * t), v = f * ds / UV;
+            let p = [[a, ya - 0.02], [a + 0.02, ya + 0.1], [a + 0.26, ya + 0.1], [a + 0.27, ya + 0.08], [b, Math.max(yb, ya) + 0.08], [b, yb - 0.1]], c = [KERB_D, KERB, KERB, pc, pc, KERB_D];
+            if (side < 0) { p = p.reverse(); c = c.reverse(); }
+            rows.push({ p: p.map(([q, y]) => PtF(f, side * q, y)), c, u: p.map(([q]) => (q < a + 0.265 ? [0.04, 0.04] : [q / UV, v])),
+              z: f === c0, k: f === c0 + RC });   // (z, k: at the chunk's end: it goes on in the next chunk)
+          }
+          lay();
+        }
+      }
+      if (g.empty) continue;
+      const me = new THREE.Mesh(g.geometry(), mat); me.receiveShadow = true; me.matrixAutoUpdate = false; me.name = 'plocnik'; root.add(me); st.meshes++;
+    }
+    st.m = Math.round(st.m);
+    return st;
+  };
+
+  // the windows of a house (its centre, length, width, angle, the ground's height, the height of its walls): 1.2 by 1.3 m, one every ~3.5 m
+  World.ext.mombasaOkna = function (g, bx, bz, Lb, Wb, ang, y0, hh, col) {
+    const ca = Math.cos(ang), sa = Math.sin(ang), inn = [bx, y0 + hh / 2, bz], fl = Math.round(hh / 3.1);
+    const P = (x, y, z) => [bx + x * ca - z * sa, y, bz + x * sa + z * ca];
+    for (const [D, H, ax] of [[Lb, Wb / 2 + 0.05, 0], [Wb, Lb / 2 + 0.05, 1]]) {
+      const n = Math.max(1, Math.floor(D / 3.5)), s = D / n, w = Math.min(1.2, s * 0.5) / 2;
+      for (const q of [-1, 1]) for (let f = 1; f <= fl; f++) for (let k = 0; k < n; k++) {
+        const u = -D / 2 + (k + 0.5) * s, y = y0 + f * 3.1 - 2.05, V = (t, h) => (ax ? P(q * H, h, t) : P(t, h, q * H));
+        g.quadO(V(u - w, y), V(u + w, y), V(u + w, y + 1.3), V(u - w, y + 1.3), col, inn);
+      }
+    }
+  };
+})();
