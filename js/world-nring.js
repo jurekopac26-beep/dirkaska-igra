@@ -391,7 +391,7 @@
       } else if (k === 1) {   // industrial hall: metal walls, flat roof
         const hh = H || 8 + R() * 3, wc = vary([0.62, 0.66, 0.7], R, 0.12);
         box(g, bx, y0 - 0.4, bz, L, hh + 0.4, W, ang, wc, [0.5, 0.52, 0.55]);
-        if ((def.haleOkna || []).includes(bN - 1)) {   // windows, doors and a gate on the walls (where they are is an estimate: not in the sources; no draws)
+        if ((def.haleOkna || []).includes(bi)) {   // windows, doors and a gate on the walls (where they are is an estimate: not in the sources; no draws)
           const okno = [0.2, 0.27, 0.34], vrata = [0.44, 0.47, 0.52], rob = [0.86, 0.87, 0.88];
           for (const [len, dep, al] of [[L, W, 0], [W, L, Math.PI / 2]]) for (const f of [-1, 1]) {
             const n = Math.max(2, Math.round(len / 4.6)), kv = Math.floor(n * 0.3), kd = Math.floor(n * 0.7);
@@ -410,7 +410,7 @@
           // decide, by the map's height where it has one)
           const small = L * W < 45;
           HS.put({ x: bx, z: bz, L, W, ang, y0, hh: small && !H ? 0 : hh, type: small && !(H > 3.6) ? 'small' : 'house', u: [uw, R(), R()], dn: dnH, ri: riH, id: bi });
-          if (late) nrLate.push([bx, bz, Math.max(L, W) / 2 + 3]); else exclPush(bx, bz, Math.max(L, W) / 2 + 3);
+          if (late) { nrLate.push([bx, bz, Math.max(L, W) / 2 + 3]); nrLateB.push([bx, bz, L, W, ca, sa]); } else exclPush(bx, bz, Math.max(L, W) / 2 + 3);
           continue;
         }
         const wc = vary(walls[Math.floor(uw * walls.length)], R, 0.06), rc = L * W < 1500 ? roofs[Math.floor(R() * roofs.length)] : null;
