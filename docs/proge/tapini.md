@@ -6,7 +6,7 @@ Zemljena cesta v gorah osrednje Papue Nove Gvineje blizu Tapinija (Tapini Highwa
 
 - **Samo cisterna, na čas**: TITAN CISTERNA (tudi če je igralec nima; `vehicle: 'cisterna'`), brez tekmecev in prometa; cilj je pripeljati cisterno do konca. Medalje (odločitev tapini-medalje = 1): čas avtopilota s cisterno × 1,02 (zlato), srebro in bron z razmiki `tools/nova-proga.mjs`; suho 87/91/98 s, dež 88/92/99 s (avtopilot 85,0 s in 86,3 s).
 - **Odsek**: 965 m spusta s 606 na 515 m (−9,4 %, vmes pri 290–370 m kratek vzpon za ~4 m), dolgi ovinki (najmanjši polmer ~28 m). **Podaljšana 9. 12. 2026** (odločitev Mateja: proge pod 1:30 na ~1:30): prej 0,49 km (zlato 44 s), zdaj 0,98 km po isti cesti naprej proti severu (mostu Kone), začetek in pogled na štartu nespremenjena.
-- **Cesta**: pol širine 2 m; brez ograje; na desni je teren prvih ~8 m v višini ceste (do ~1,3 m razlike), nato pada v sotesko (narisani teren 30 m od osi pri 66–965 m: 6 do 32 m niže), na levi travnat breg (30 m od osi 0 do 53 m više, mediana 18 m; na zadnjih ~200 m se začne šele ~20 m od ceste); rjava zemlja, 151 grbin (prvih 77 nespremenjenih, na podaljšku enako goste in visoke).
+- **Cesta**: pol širine 2 m; brez ograje; na desni je teren prvih ~8 m v višini ceste (do ~1,3 m razlike), nato pada v sotesko (narisani teren 30 m od osi pri 66–965 m: 6 do 32 m niže), na levi travnat breg (30 m od osi 0 do 53 m više, mediana 18 m; na zadnjih ~200 m se začne šele ~20 m od ceste); sivo-rjava zemlja (kartica »barva ceste« 2, spodaj), 151 grbin (prvih 77 nespremenjenih, na podaljšku enako goste in visoke).
 - **Površje** (razgibana cesta, odločitev uporabnika 9. 11. 2026; `relief`): glinasta cesta, ki jo je zgradil buldožer: zelo globoke kolesnice, blatne jame, dolgi valovi levo in desno; čez najhujše blato hlodi, položeni počez (tresejo, moker les drsi).
 - **Svet** (dodelava, raziskava spodaj): sklenjen zimzeleni gričevni deževni gozd 10–26 m visok, kjer ima WorldCover drevesa (3 m od roba ceste zaradi kamere), visoka drevesa z dežnikasto krošnjo, ploščatimi koreninami in lianami (krošnja ne visi čez cesto), ob robu drevesne praproti in mlada rast, strmine zaraščene; v cilju le nekaj gledalcev; trava na grebenih; reka Loloipa v soteski na desni, pri 260 m po višinskem modelu ~120 m pod cesto (narisana globlje, ~195 m, ker voda po toku navzdol ne sme naraščati; `riverBeds`); papige nad cesto, domači prašiči, podrta drevesa in štori ob cesti.
 - **Komentator**: Tapini Highway, dolina reke Loloipa, proti mostu Kone, reka Loloipa (na spodnji polovici bližje, ~130–160 m desno; imena iz OSM); oštevilčenih ovinkov ni, zato brez `turnNos`.
@@ -27,6 +27,28 @@ Zemljena cesta v gorah osrednje Papue Nove Gvineje blizu Tapinija (Tapini Highwa
 - **Viri**: OpenStreetMap (ODbL), Copernicus DEM GLO-30, ESA WorldCover 2021; Wikipedia: Southeastern Papuan rain forests, Owen Stanley Range, Central Range montane rain forests; oneearth.org (ekoregija); pnghausbung.com (članek o Tapini Highway). Nikoli Google.
 
 - **Izletna cona** (izmerjeno v igri 9. 12. 2026, po podaljšavi: `node tools/izletna-cona.js tapini`): pregrada do 3 m od roba asfalta na 100 % dolžine (levo 100 %, desno 100 %, obe 100 %; povprečno 1,1 m od roba), več kot polovica: **obstoječa izjema izletne cone** (proga je že na `main`, ostane nespremenjena, odločitev O-2-1; ni napaka).
+
+## Rob ceste in pobočje (23. 12. 2026, `js/world-tapini.js`, `rob()`)
+
+Tri izbire uporabnika s kartic (stran Odločitve) in popis po 200 m (issue #1627):
+
+- **Barva ceste 2, sivo-rjava**: `road.gravel` je hladen odtenek, ker je tekstura zemlje sama toplo rjava; rob ceste (`road.shoulder`) je zdaj zemlja iste barve, prej siv kot ob asfaltu; prah za avtom je bolj siv. Širina, grbine in oprijem enaki.
+- **Pobočje 3, napol zaraščeno** (472–560 m levo, od roba ceste do ~70 m): rjave lise gole zemlje med travo (6410 trikotnikov, položenih 7 cm nad teren, z mehkim robom), med njimi grmi, praproti in mlada drevesa 1,6–3,4 m (308 rastlin). Lega pobočja po Sentinel-2 (NDVI 0,42–0,55 na štirih datumih 2022–2024); oblika lis je izmišljena, vsakič enaka. Vzrok golega pobočja (plaz, vkop, stranska cesta): neznano.
+- **Rob gozda 1, gosto podrastje in praproti do ceste**: na obeh straneh od 3,1 do ~13 m od osi praproti (2636, ob cesti nizke, dlje drevesne z debli do 1,6 m) in grmi (1567), gostejši, kjer ima WorldCover drevesa ali grmovje; sredina rastline najmanj 1,1 m od roba ceste, listi segajo do ~0,25 m od roba, nič na cesti, nič med gledalci, zavetji in trakom dneva dirke. Nad cesto ostane odprto (krošnje dreves ostanejo, kjer so bile). Brez trkov.
+
+**Obremenitev** (`PERF_ONLY=tapini node tests/browser/perf.test.mjs`, 844×390, nizka podrobnost): prej 119 klicev risanja na sličico (največ 138) in 435 tisoč oglišč (največ 527 tisoč); potem 119 (največ 138) in 584 tisoč (največ 663 tisoč). Meja 300 klicev in 900 tisoč oglišč drži. Vse novo je v obstoječih kosih pokrajine, zato klicev ni več. Primerjava v `tests/golden/perf.json` je stara (dovoli 609 tisoč) in je do ponovitve goldna rdeča.
+
+**Ocena odsekov** (1–5, po slikah s kamero `chase` pri 60, 250, 430, 500, 545, 700 in 880 m):
+
+| Odsek | Ocena | Razlog, če pod 4 |
+| --- | --- | --- |
+| 0–200 m | 4 | |
+| 200–400 m | 4 | |
+| 400–600 m | 3 | levo pri 400–470 m bi po virih moral biti gozd (krošnje ~21 m), v igri je travnat breg, ker skupni graditelj na strmini dreves ne sadi; desni breg pri 400–600 m se z modelom ne ujema |
+| 600–800 m | 4 | |
+| 800–965 m | 3 | levi breg se začne šele ~20 m od ceste, v modelu je ob cesti; višine dreves niso po odsekih |
+
+**Ostane** (rabi skupno kodo `js/world-gore.js` ali novo izbiro videza, zato samo zapisano): gozd na strmini levo pri 400–470 m; višine dreves po odsekih iz karte krošenj; breg levo pri 800–965 m in desno pri 400–600 m; barva in gostota svetlo sivih skal (nimajo vira); globina reke; profil v meniju. **Neznano** (v virih ni): širina ceste, jarki in kolesnice, vrste dreves, vkop ob cesti, vzrok golega pobočja.
 
 ## Dan dirke (9. 12. 2026, `js/world-tapini-dan.js`)
 
