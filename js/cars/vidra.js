@@ -57,19 +57,19 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // (js/deli/streha.js) the roof is glass from the windscreen to the tail: no sunroof, no roof scoop (the electric takes in no air); the
       // aerials glued on the glass's flat middle (y: just over it, the longest too, the glass falls 2.5 cm a metre to the tail; on the paint
       // there is no room: the boot lid's strip is 20 cm long); the louvres on the rear glass
-      antena: { x: -0.1, z: 0.15, fin: [-0.28, 0], front: [-0.05, 0.15], whip: -0.15, y: 1.4131, part: 'body' },
+      antena: { x: -0.1, z: 0.25, fin: [-0.28, 0.25], front: [-0.05, 0.25], whip: -0.15, y: 1.4131, part: 'body' },
       zaluzije: { x0: -1.95, y0: 1.072, x1: -1.3, y1: 1.242, w: 0.5, part: 'trunk' },
       // (js/deli/bok.js) the mirrors in the camera pods' places; the long doors inside their shut lines, their flush handles, their glass (a
       // net, a light pane) up to the roof's front edge, the slanting corner ahead of it left as it is; brakes, nuts
       ogledala: { x: 0.72, y: 0.98, z: 0.97, w: 0.1, h: 0.06, d: 0.13, fwd: 0, up: 0.02 },
-      vrata: { x: [-0.48, 0.98], y: [0.33, 0.86], handle: [-0.3, 0.86, 0.976, 0.14, 0.022], win: [[-0.47, 0.07], [0.04, 0.07], [0.04, 0.88], [-0.47, 0.88]], frame: [-0.5, -0.46, 0.88, 0.97] },
+      vrata: { x: [-0.48, 0.98], y: [0.33, 0.86], rub: 0.48, handle: [-0.3, 0.86, 0.976, 0.14, 0.022], win: [[-0.47, 0.07], [0.04, 0.07], [0.04, 0.88], [-0.47, 0.88]], frame: [-0.5, -0.46, 0.88, 0.97] },
       zavore: { s: 1 },
       matice: { k: 5, r: 0.2 },
       // (js/deli/barve.js) the stripes and the decals on the bonnet (the roof is glass) and along the sides over the turquoise line; the sun
       // strip; the charge flap on the right rear quarter behind the wheel; the calipers
       barva: {}, zatemnitev: {}, luc_pod_avtom: {}, gume: {},
       crte: { z: [0.27, 0.47], x: [[1.08, 2.27]] },
-      nalepke: { side: [[0.42, 0.97], [-0.46, 0.06], [-1.06, -0.64]], y: [0.5, 0.8], hood: { x: [1.12, 1.7], z: [0.3, 0.62] } },
+      nalepke: { num: [0.063, 0.437, 0.515, 0.805], side: [[0.42, 0.97], [-0.46, 0.06], [-1.06, -0.64]], y: [0.5, 0.8], hood: { x: [1.12, 1.7], z: [0.3, 0.62] } },
       soncni_pas: { x: [0.12, 0.26] }, zamasek: { x: -2.02, y: 0.7, z: 0.951, r: 0.045 },
       celjusti: { r: [0.075, 0.14], a: [70, 125] },
       // (js/deli/skriti.js: no air filter, no turbo) the 12 V battery in the stock one's place, the control unit on the bulkhead, the

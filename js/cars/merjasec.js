@@ -41,7 +41,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // arches; the bonnet from the cowl to the nose (in place of the bulge and its vents); the grille in the wide mouth; the
       // indicators beside it, ahead of the front wheels, on the tail's face and the mirrors; the rally lamps
       aero: { xf: 2.42, xr: -2.53, w: 0.84, yf: 0.23, yr: 0.3, sill: [-1.0, 0.9], archIn: 0.006, ws: 0.98, ys: 0.28, exh: [0.59, 0.05] },
-      hauba: { x0: 1.1, x1: 2.24, w: 0.76, bulge: 0.8 },
+      hauba: { x0: 1.1, x1: 2.24, w: 0.76, bulge: 0.8, bends: [1.95] },
       maska: { x: 2.423, y0: 0.38, lean: 0, yc: 0.38, w: 1.3, h: 0.24, comb: 1.4, part: 'bumperF' },
       zmigavci: { front: { x: 2.423, y: 0.47, z: 0.74, w: 0.12, h: 0.03, part: 'bumperF' }, side: { x: 2.02, y: 0.6, z: 0.985, hosts: ['fenderL', 'fenderR'] },
         rear: { x: -2.532, y: 0.5, z: 0.68, part: 'bumperR' }, mirror: { x: 0.8755, y: 1.0, z: 1.0, w: 0.11, parts: ['mirrorL', 'mirrorR'] } },
@@ -68,7 +68,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       barva: {}, zatemnitev: {}, luc_pod_avtom: {}, gume: {},
       crte: { z: [0.44, 0.59], x: [[-2.44, -2.0], [-1.17, 0.14], [1.06, 2.26]] },
       nalepke: { side: [[0.02, 0.85], [1.95, 2.2], [-2.35, -2.05]], y: [0.52, 0.68], hood: { x: [1.15, 2.1], z: [0.47, 0.72] }, roof: { x: [-1.05, -0.3] } },
-      soncni_pas: { x: [0.2, 0.34] }, zamasek: { x: -1.35, y: 0.87, z: 0.97, r: 0.04 },
+      soncni_pas: { x: [0.2, 0.34] }, zamasek: { x: -1.35, y: 0.87, z: 0.979, r: 0.04 },
       celjusti: { r: [0.075, 0.15], a: [70, 125] },
       // (js/deli/skriti.js) round the V8: the filter and the battery where the stock air box and battery are, the turbo between the
       // block and the radiator, the control box on the firewall; the struts and the bars at the wheels
