@@ -61,9 +61,9 @@ Poraba (`tests/browser/perf.test.mjs`, telefon, največ in povprečje): 138 → 
 | ![Znak STOP na pasu glavne ceste, 2520 m, prej](../slike/realizem/krasnahorka-stop-2520m-pred.webp) | ![Znak STOP za robom glavne ceste, 2520 m, potem](../slike/realizem/krasnahorka-kartice-2520m-po.webp) |
 | ![Znak STOP, 2480 m, prej](../slike/realizem/krasnahorka-stop-2480m-pred.webp) | ![Znak STOP, 2480 m, potem](../slike/realizem/krasnahorka-stop-2480m-po.webp) |
 
-Ocene odsekov po spremembi (1–5; kamera za avtom, 12 mest): 0–800 m gozd 4; 800–1400 m serpentine 4; 1400–2400 m travniki in gozd 4; 2400–2600 m križišče 4 (prej 2: glavne ceste ni bilo); 2600–3000 m P2 in vas 3 (gradbišči iz OSM nista narisani, samo obris); 3000–3400 m grajski hrib 3 (stavba pri 3150 m in širine odcepov so iz uvoznega bloka, makadam od 3295 m je ocena videza).
+Ocene odsekov po spremembi (1–5; kamera za avtom, 12 mest): 0–800 m gozd 4; 800–1400 m serpentine 4; 1400–2400 m travniki in gozd 4; 2400–2600 m križišče 4 (prej 2: glavne ceste ni bilo); 2600–3000 m P2 in vas 3 (gradbišči iz OSM nista narisani, samo obris); 3000–3400 m grajski hrib 3 (stavba pri 3150 m je narisana, a ne na resničnem mestu, glej »Tretja faza«; širine odcepov so iz uvoznega bloka, makadam od 3295 m je ocena videza).
 
-Ostane (potrebuje izbiro uporabnika ali skupno kodo, zato ni narejeno): gostota in višina gozda po odsekih (skupni graditelj); črte po državnem predpisu prek `stranske` graditelja (Slovaške ni v skupni tabeli črt); grbina pri 1208 m, širine odcepov in stavba pri 3150 m (vdolbina pri 3174 m je odpravljena; glej »Tretja faza«); videz makadama od 3295 m; gradbišči; okras, ki ni iz OSM. Neznano: resnične črte, širine pasov in višina posameznih dreves.
+Ostane (potrebuje izbiro uporabnika ali skupno kodo, zato ni narejeno): gostota in višina gozda po odsekih (skupni graditelj); črte po državnem predpisu prek `stranske` graditelja (Slovaške ni v skupni tabeli črt); grbina pri 1208 m in širine odcepov (vdolbina pri 3174 m je odpravljena; glej »Tretja faza«); videz makadama od 3295 m; gradbišči; okras, ki ni iz OSM. Neznano: resnične črte, širine pasov in višina posameznih dreves.
 
 **Druga faza (23. 12. 2026)**: proga prevožena v pogledu za avtom vsakih 100 m (0–3380 m) in primerjana z OSM in višinami. Na dirkalni cesti ni lukenj, lebdenja, prekrivanja ali dreves na cesti.
 
@@ -86,12 +86,11 @@ Vprašanja druge faze (priporočena je možnost a):
 
 **Širine odcepov ostanejo**: nobeden od sedmih nima v OSM ne `width` ne `lanes`, zato velja pravilo za razred ceste (3,5 m × 2 = 7 m), ki ga podatki že imajo.
 
-**Stavba pri 3150 m ostane nenarisana**: podatki v igri se že ujemajo z obrisom iz OSM (pot 71833360, 156 m²). Graditelj jo izpusti, ker je cesta v igri dvakrat širša od resnične: najbližji vogal je 3,9 m od osi (rob asfalta je pri 4,6 m), stavba pa sega do 18–20 m, torej skoraj vsa pred rob trka (15,3–16,0 m).
+**Stavba pri 3150 m** (odgovor uporabnika 23. 12. 2026: 1 b; prej in potem: [3050 m](https://github.com/jurekopac26-beep/dirkaska-igra/blob/slike/krasnahorka-faza-3/slike/krasnahorka-faza-3/stavba-3050m-pokonci-primerjava.png), [3100 m](https://github.com/jurekopac26-beep/dirkaska-igra/blob/slike/krasnahorka-faza-3/slike/krasnahorka-faza-3/stavba-3100m-lezece-primerjava.png), [3130 m](https://github.com/jurekopac26-beep/dirkaska-igra/blob/slike/krasnahorka-faza-3/slike/krasnahorka-faza-3/stavba-3130m-lezece-primerjava.png)): **njena lega v igri ni resnična**. Na resničnem mestu (pot 71833360, 156 m²) bi stala skoraj vsa pred robom trka, ker je cesta v igri dvakrat širša od resnične; zato je narisana 13,9 m dlje od ceste, 1,5 m za robom trka (najbližja stena 16,8 m od osi). Tloris (15 × 11,9 m) in smer sta iz OSM. Višina, okna, vrata, streha in barve so ocena, ker jih OSM nima: dve nadstropji, svetel omet, rdeča dvokapnica, brez napisov. Kamniti podstavek sega pod najnižji vogal (tla pod stavbo padejo za 2,1 m). Riše jo `stavba` v `js/world-krasnahorka.js`; umaknilo se je 7 dreves, vse drugo je na istem mestu.
 
-Vprašanji tretje faze (priporočena je možnost a):
+**Dokaz ob stavbi**: v vseh 1836 točkah so os, širina, višine, rob trka na obeh straneh in odprtine v ograji enaki kot prej. Poraba na telefonski stopnji je enaka: največ 123 klicev in 644 tisoč oglišč na merjenih mestih po vsej progi.
 
-1. **Stavba pri 3150 m**: a) ostane nenarisana; b) narisana približno 12 m vstran, za robom trka, torej ne na resničnem mestu; c) narisana na resničnem mestu, vendar se rob trka tam zoži in stavba delno pokrije rob ceste.
-2. **Širine odcepov**: a) ostanejo 7 m; b) ožje po oceni, kar spremeni odprtine v ograji.
+**Širine odcepov** (odgovor 2 a): ostanejo 7 m.
 
 Golden (tu ni osvežen): odtisi vožnje vseh 7 scenarijev so po tretji fazi enaki kot pred njo, od shranjenih pa se razlikujejo že zaradi popravljenih višin (spodaj). Potrebni so novi odtisi za `krasnahorka` in referenca porabe v `tests/golden/perf.json`.
 
