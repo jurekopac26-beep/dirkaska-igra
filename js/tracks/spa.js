@@ -17,6 +17,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     cloudTh: 0.22, grassNat: 0.85, lawn: [0.95, 1.0, 0.95],
     zivali: { a: ['roe', 'boar', 'fox', 'cowB', 'hare'], t: ['huntStand', 'logPile', 'fallenTree', 'stumps', 'feedRack'], open: true },
     noAnimals: true,   // (a circuit has no animals: the user's choice of 24. 11. 2026, World.noAnimals, js/world-zivali.js)
+    recId: 'spa2',   // (from 23. 12. 2026: Blanchimont's gravel and barriers as on the map; its records and ghost apart from the narrower ones)
     id: 'spa', name: 'Spa, Belgija', theme: 'spa', laps: 2, halfWidth: 6.5,
     desc: 'Prava proga v Belgiji v pravem merilu (7 km) skozi gozdove Arden: lasnica La Source, spust do Eau Rouge in strm vzpon Raidillon (do 16 %), dolga ravnina Kemmel, Les Combes in Malmedy na vrhu (469 m), dvojni levi ovinek Pouhon, hitri Blanchimont in šikana Bus Stop pred ciljem, za njo pa boksi (zapelji vanje in mehaniki ti popravijo avto). 102 m višinske razlike, dva kroga proti 21 tekmecem. Podatki: \u00a9 OpenStreetMap (ODbL), relief Valonije (SPW, CC BY 4.0).',
     en: { name: 'Spa, Belgium', desc: 'The real circuit in Belgium at full scale (7 km) through the forests of the Ardennes: the La Source hairpin, down to Eau Rouge and the steep climb of Raidillon (up to 16 %), the long Kemmel straight, Les Combes and Malmedy at the top (469 m), the double left of Pouhon, the fast Blanchimont and the Bus Stop chicane before the line, with the pits behind it (drive in and the mechanics fix your car). 102 m of height difference, two laps against 21 rivals. Data: © OpenStreetMap (ODbL), relief of Wallonia (SPW, CC BY 4.0).' },   // (the English page: Jezik · Language)
@@ -26,12 +27,16 @@ var TRACK_DEFS = TRACK_DEFS || [];
     pitRow: [-140, 140],                // the first and the last box (the crews in the first 13, as many garages as boxes)
     walls: [[360, 860, 1, 1.5]],        // the support pit lane's wall on the way down to Eau Rouge, 1.5 m past the road edge (the lane and its garages behind it)
     // run-offs as at a top-category circuit: asphalt where the barriers stand far out (Core: they drive as asphalt), gravel where OpenStreetMap has
-    // it (natural=sand / surface=gravel areas, measured every 5 m), up to the barriers here; outside Raidillon the gravel of the 2022 rebuild (not
+    // it (natural=sand / surface=gravel areas, measured every 5 m), up to the barriers here (at Blanchimont, 5190-5640 m left and 5690-6340 m right, in
+    // its full width: the user's choice of 23. 12. 2026); outside Raidillon the gravel of the 2022 rebuild (not
     // on the map): [from, to, side (-1 left, 1 right), width, metres from the kerb's outer edge to where it begins (none: 0)]
-    // (at Blanchimont the barrier on the outside moves back 12 m for its gravel: [from, to, side, metres])
+    // (and there the barrier stands where the map has the wall, up to ~39 m from the road's middle: [from, to, side, metres, the ease in and out], the rows
+    // adding up, each inside the ones before it; past 6345 m it comes back in over 60 m)
     runoffTarmac: true,
     noTufts: true,   // no clumps of grass along the verge inside the barriers: no source for them (js/world.js verge)
-    wide: [[5640, 5760, 1, 12]],
+    wide: [[5210, 5550, -1, 6.5], [5210, 5582, -1, 6.5], [5210, 5615, -1, 6.5], [5480, 5515, -1, 1],
+      [5640, 6375, 1, 7], [5640, 6000, 1, 5], [5725, 5970, 1, 5], [5840, 5875, 1, 1, 20],
+      [6120, 6345, 1, 11.5, 60], [6160, 6200, 1, 6, 40], [6165, 6185, 1, 3]],
     gravelStrips: [[280, 285, -1, 6.5, 8], [285, 310, -1, 10.5, 3], [310, 315, -1, 9.5, 1.5], [315, 320, -1, 8.5, 1], [320, 325, -1, 7, 1],
       [325, 335, -1, 4.5, 1], [335, 460, -1, 3], [990, 1110, -1, 24], [2245, 2345, 1, 3], [2350, 2360, 1, 6], [2360, 2365, 1, 8],
       [2365, 2370, 1, 10], [2370, 2375, 1, 12], [2375, 2430, 1, 13.5], [2430, 2435, 1, 10], [2435, 2450, 1, 8], [2450, 2460, 1, 5.5],
@@ -43,8 +48,18 @@ var TRACK_DEFS = TRACK_DEFS || [];
       [4465, 4480, 1, 6], [4480, 4490, 1, 8], [4490, 4500, 1, 11], [4500, 4555, 1, 13], [4555, 4580, 1, 10], [4580, 4620, 1, 7], [4620, 4655, 1, 4],
       [4655, 4665, 1, 2], [4805, 4810, -1, 7.5, 1.5], [4810, 4815, -1, 10, 1], [4815, 4890, -1, 13, 0.5], [4890, 4900, -1, 11], [4900, 4905, -1, 9],
       [4905, 4910, -1, 7], [4910, 4920, -1, 5], [4920, 4955, -1, 3.5], [4955, 4960, -1, 5.5], [4960, 4965, -1, 7.5], [4965, 4970, -1, 9],
-      [4970, 4980, -1, 11], [4980, 5125, -1, 13.5], [5125, 5135, -1, 11], [5135, 5145, -1, 9], [5145, 5155, -1, 6], [5155, 5195, -1, 3], [5620, 5640, -1, 2], [5695, 5700, 1, 6, 3], [5700, 5705, 1, 8, 4], [5705, 5765, 1, 6.5, 6.5], [5765, 5770, 1, 3.5, 8],
-      [6005, 6020, 1, 4, 6], [6020, 6110, 1, 5.5, 6], [6115, 6120, 1, 4, 8], [6120, 6135, 1, 4.5, 6], [6135, 6140, 1, 2.5, 6]],
+      [4970, 4980, -1, 11], [4980, 5125, -1, 13.5], [5125, 5135, -1, 11], [5135, 5145, -1, 9], [5145, 5155, -1, 6], [5155, 5190, -1, 3],
+      [5190, 5195, -1, 20.5], [5195, 5210, -1, 19.5], [5210, 5215, -1, 10.5, 9.5], [5215, 5240, -1, 12, 8], [5240, 5270, -1, 13, 8],
+      [5270, 5295, -1, 12, 8], [5295, 5470, -1, 13, 8], [5470, 5515, -1, 12, 8.5], [5515, 5545, -1, 11, 8.5], [5545, 5560, -1, 11.5, 7.5],
+      [5560, 5570, -1, 11, 6.5], [5570, 5580, -1, 10, 5.5], [5580, 5590, -1, 9.5, 4.5], [5590, 5600, -1, 8.5, 3.5], [5600, 5610, -1, 8, 2.5],
+      [5610, 5620, -1, 7, 1.5], [5620, 5630, -1, 6.5, 0.5], [5630, 5640, -1, 5], [5690, 5695, 1, 5.5, 1.5], [5695, 5700, 1, 7, 2.5],
+      [5700, 5705, 1, 9.5, 4], [5705, 5710, 1, 11, 5], [5710, 5725, 1, 12, 6], [5725, 5730, 1, 10.5, 7], [5730, 5750, 1, 12.5, 7],
+      [5750, 5770, 1, 11.5, 7], [5770, 5775, 1, 10, 7], [5775, 5825, 1, 11, 6.5], [5825, 5850, 1, 10.5, 7.5], [5850, 5880, 1, 11, 6.5],
+      [5880, 5920, 1, 10, 6], [5920, 5940, 1, 9, 6], [5940, 5975, 1, 10, 5.5], [5975, 6045, 1, 11, 5.5], [6045, 6060, 1, 12, 5],
+      [6060, 6070, 1, 13, 5.5], [6070, 6080, 1, 14.5, 6], [6080, 6090, 1, 17, 5.5], [6090, 6100, 1, 18.5, 5.5], [6100, 6115, 1, 21, 5],
+      [6115, 6120, 1, 21, 7.5], [6120, 6145, 1, 23.5, 5], [6145, 6190, 1, 22.5, 5.5], [6190, 6200, 1, 21.5, 5], [6200, 6210, 1, 20.5, 4.5],
+      [6210, 6220, 1, 19.5, 4.5], [6220, 6230, 1, 18, 4.5], [6230, 6235, 1, 17, 4.5], [6235, 6240, 1, 16, 5], [6240, 6250, 1, 15, 5],
+      [6250, 6260, 1, 13.5, 5], [6260, 6300, 1, 12.5, 5], [6300, 6340, 1, 13.5, 5]],
     // the apexes of the 19 numbered turns (as in the official layout): 1 La Source, 2 Eau Rouge, 3-4 Raidillon, 5-7 Les Combes and Malmedy, 8 Bruxelles,
     // 9 the short left (Kratki levi), 10-11 Pouhon, 12-13 Fagnes, 14 Campus, 15 the long right (Dolgi desni), 16 the kink before Blanchimont, 17 Blanchimont, 18-19 the Bus Stop
     turns: [[-123.7, -234.3], [378.7, 176.2], [447.5, 224.2], [492.7, 356.2], [881.9, 1412.6], [823.9, 1480.2], [845.7, 1613.1], [505.2, 1792.3], [646.5, 1655], [521.9, 1131.3],
