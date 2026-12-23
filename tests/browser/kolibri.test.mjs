@@ -105,8 +105,8 @@ try {
     inc(x.car.map(q => q[0])) && x.car.every(q => q[1] === 0) && x.carN && x.carN[0] === 3 && x.nose2[0] === x.car[3][0] && x.nose2[1] === 0, JSON.stringify({ car: x.car, nose: x.nose2, n: x.carN }));
   T.check('nov način: every scrape along the barrier more scratched on the side against it, the other side untouched',
     inc(x.rail.map(q => q[x.railK])) && x.rail.every(q => q[1 - x.railK] === 0), JSON.stringify({ rail: x.rail, side: x.railK }));
-  const dentIn = (r) => inc(r.carD.map(q => q[0])) && r.carD.every(q => q[1] < 0.05) && r.nose2D[0] === r.carD[3][0] && inc(r.railD.map(q => q[r.railK])) && r.railD.every(q => q[1 - r.railK] < 0.05)
-    && r.stale[1][0] === r.stale[0][0] && r.many > 0.02 && r.many < 0.13;   // (a stale contact point no graze; fifteen grazes round one place under 13 cm in all)
+  const dentIn = (r, lo = 0.02) => inc(r.carD.map(q => q[0])) && r.carD.every(q => q[1] < 0.05) && r.nose2D[0] === r.carD[3][0] && inc(r.railD.map(q => q[r.railK])) && r.railD.every(q => q[1 - r.railK] < 0.05)
+    && r.stale[1][0] === r.stale[0][0] && r.many > lo && r.many < 0.13;   // (a stale contact point no graze; fifteen grazes round one place under 13 cm in all)
   T.check('nov način: every graze dents that flank in a little more (its points pushed in further each time), the other side not; a contact on the nose none, a person on foot\'s (the contact point as it was) none; fifteen grazes in one place never cave it in (under 13 cm)', dentIn(x), JSON.stringify({ car: x.carD, nose: x.nose2D, rail: x.railD, stale: x.stale, many: x.many }));
   const roofIn = (r) => r.roof.length === 9 && r.roof[0] > 0.003 && r.roof.every((q, j) => j === 0 || q > r.roof[j - 1] + 0.002) && r.roof[8] > 0.08;
   T.check('nov način: the roof caved in more with every 10 % of damage, from the first (10 % to 90 %; 8 cm and more at 90 %)', roofIn(x), JSON.stringify({ roof: x.roof, n: x.roofN, roofDmg: x.roofDmg }));
@@ -121,14 +121,14 @@ try {
 
   const d = await run('kolibri', {});
   console.log('default:', JSON.stringify({ key: d.key, xt: d.xt, nose: d.nose.map(st), car: d.car, carD: d.carD, rail: d.rail, railD: d.railD, railI: d.railI, after: d.after }));
-  T.check('default settings: the Kolibri\'s side scrapes all the same (dirtyCarCgS), no table, its panes as before (no stage)', d.key === 'dirtyCarCgS' && !d.xt && d.nose.every(p => p === null), d.key);
+  T.check('default settings: the Kolibri\'s side scrapes all the same and its broken panes cut out (dirtyCarCgXS: XC.pane, on by default since 14. 12.), no table, its panes as before (no stage)', d.key === 'dirtyCarCgXS' && !d.xt && d.nose.every(p => p === null), d.key);
   T.check('default settings: every graze more scratched on its side, along the barrier too; repaired: none', inc(d.car.map(q => q[0])) && d.car.every(q => q[1] === 0) && inc(d.rail.map(q => q[d.railK])) && d.after.every(q => q === 0) && !d.errors.length,
     JSON.stringify({ car: d.car, rail: d.rail }) + ' ' + d.errors.slice(0, 3).join(' | '));
 
   T.check('default settings: the roof caved in more with every 10 % of damage, from the first (its roof field, xtRoof; 8 cm and more at 90 %)', roofIn(d), JSON.stringify({ roof: d.roof, n: d.roofN, roofDmg: d.roofDmg }));
   T.check('default settings: three light blows on the right flank draw the roof\'s right side in towards the middle, more than its left (variant D)', sideIn(d), JSON.stringify(d.side));
   T.check('default settings: at 90 % the roof drawn in from both sides, never past its limits (the seats never through it: its roof field, xtRoof)', rfOk(d), JSON.stringify(d.rfI));
-  T.check('default settings: every graze dents that flank in a little more, the other side not; never caved in (under 13 cm)', dentIn(d), JSON.stringify({ car: d.carD, nose: d.nose2D, rail: d.railD, stale: d.stale, many: d.many }));
+  T.check('default settings: every graze dents that flank in a little more, the other side not; never caved in (under 13 cm; fifteen grazes in one place a dent still, 4 mm and more: with ~100 blows to a wreck, 14. 12., a graze weighs ~7 times less)', dentIn(d, 0.004), JSON.stringify({ car: d.carD, nose: d.nose2D, rail: d.railD, stale: d.stale, many: d.many }));
 
   const m = await run('medved', { xBody: 1, xGlass: 1 });
   console.log('medved:', JSON.stringify({ key: m.key, nose: m.nose.map(st), car: m.car }));

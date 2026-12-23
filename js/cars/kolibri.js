@@ -8,7 +8,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     id: 'kolibri', name: 'KOLIBRI', cat: 'mali', ord: 2, drive: 'FF',
     desc: 'Japonski žepni hot hatch iz 90-ih: škatlast, lahek in živahen, s strešnim spojlerjem.',
     phys: { mass: 680, a: 1.15, b: 1.18, kI: 0.95, kw: 47, redline: 8500, idle: 1000, gears: [3.3, 2.1, 1.48, 1.12, 0.9], final: 5.86, rw: 0.27, cDrag: 0.42, len: 3.39, wid: 1.47, steerMax: 0.66,
-      spinK: 0.4, knockK: 1 / 3.5, roof0: 0 },   // (knockK: a knock's damage 1 / 3.5 of a car's, the user's: its typical crash 1 % instead of 3.5 %, core.js knock; roof0: its roof caved in
+      spinK: 0.4, knockK: 1 / 1.5, roof0: 0 },   // (knockK: a knock's damage 1 / 1.5 of a car's, the user's, 14. 12. 2026: ~150 crashes to a wreck where a car stands ~100, the most durable, core.js HITS; before 1 / 3.5 of a car's 3.5 %; roof0: its roof caved in
       // from the first per cent of damage, more with every one: core.js roofOf)
     arc: { amax: 1.66, kv: 2.1, rmin: 3.8 },
     csp: { bx: 0.15, coast: -0.095, thr: -0.03, liftP: 0, pwr: 0, out: 1, turn: 1, w: 1.02 },   // (the FF layer: pivots on the brakes, the throttle pulls it straight)
@@ -103,6 +103,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     // their parts; the tail lamps, the number plate, the wipers and the aerial parts of their own; the start number on the roof
     look: {
       hi: true,   // (Nastavitve · Detajli avtov: Visoki: the small details at the end of build, and the tyres in 64)
+      // (its own modelled underside's parts that a finger may tap from below in the garage, as lines: the pipe, the silencer, the tail pipe)
+      podDeli: { auspuh: [[[1.08, 0.18, -0.05], [-0.12, 0.18, -0.05], [-0.855, 0.18, -0.42], [-1.27, 0.19, -0.42], [-1.64, 0.21, -0.42]]] },
       budget: { inner: 1400 }, budgetHi: { inner: 1750 },   // (its cabin: the dashboard with its dials, the wheel, the buckets, the doors' cards: the inner block over a car's 800 / 1200; drawn only once a door opens, a pane breaks or a part is off)
       body: { len: 3.39, wid: 1.47, door: [0.79, -0.35], bumpY: [0.535, 0.535],
         //       x      w      yb     ybelt   wt     yt     cr     kind  tuck
