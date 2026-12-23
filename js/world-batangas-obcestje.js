@@ -3,8 +3,8 @@
    js/world-batangas.js (the builder's hook LK.extra wrapped: what is here is laid out first, so the woods' palms, mangoes and bushes and the
    crowds keep clear of it, then js/world-batangas.js's own parts: the service roads, the buildings by the circuit, the horizon).
    Drawn: the houses 63-230 m from the track that js/world-batangas.js leaves out (136 OSM building=yes / house outlines, w306989499 ...
-     w455037481, and the school's last two, 231-234 m out: 138 in tools/obcestje/batangas.data.json), as boxes on their OSM outline
-     (its length, width and heading): white or pale render, a grey or rusty red roof, as js/world-batangas.js has them;
+     w455037481, and the school's last two, 231-234 m out: 138 in tools/obcestje/batangas.data.json), on their OSM outline
+     (its length, width and heading): js/world-batangas.js' btHouse (rendered or block walls, a low roof of sheet metal);
      the orchard w975562695 (OSM landuse=orchard, 5.8 ha, 102 m and
      more from the track): its trees in rows 8 m apart along its long side, each where the canopy map has a canopy over the spot
      (Meta / WRI 1 m canopy height, its 10 m means in tools/batangas/chm.png; under 2 m: an open spot, no tree), as tall as that canopy
@@ -71,24 +71,22 @@
     [22,3,'4706998a6629330000544565a93030000032'],
     [23,3,'40064005202']
   ];
-  const WALL = [[0.94, 0.93, 0.9], [0.9, 0.88, 0.82]], ROOF = [[0.5, 0.52, 0.54], [0.56, 0.3, 0.22]];
   const hash = (i, j) => { let h = Math.imul(i | 0, 374761393) + Math.imul(j | 0, 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 
   const base = LK.extra;
   LK.extra = function (o) { const mine = lay(o); const st = base(o) || {}; st.roadside = mine; return st; };
 
   function lay(o) {
-    const { root, scen, exclPush, CR } = o, { box, nrGround, IChunks } = A;
+    const { root, scen, exclPush, CR } = o, { nrGround, IChunks } = A;
     const st = { houses: 0, trees: 0, open: 0, meshes: 0 };
     const later = [], keep = (x, z, r) => later.push(x, z, r);
 
-    // the houses: a box on the outline, its foot at the lowest corner
+    // the houses: btHouse of js/world-batangas.js on the outline, its foot at the lowest corner
     for (let k = 0; k < HOUSES.length; k += 5) {
       const x = HOUSES[k], z = HOUSES[k + 1], L = HOUSES[k + 2], W = HOUSES[k + 3], rot = HOUSES[k + 4] * Math.PI / 180, c = Math.cos(rot), s = Math.sin(rot), ar = L * W;
       const h = ar > 2000 ? 9 : ar > 500 ? 7.5 : ar > 100 ? 5.5 : 3.2;
       let y = 1e9; for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) y = Math.min(y, nrGround(x + (a * L * c - b * W * s) / 2, z + (a * L * s + b * W * c) / 2));
-      const r = hash(Math.round(x), Math.round(z)), r2 = hash(Math.round(z), Math.round(x));
-      box(scen.get(x, z), x, y - 0.4, z, L, h + 0.4, W, rot, WALL[r < 0.5 ? 0 : 1], ROOF[r2 < 0.5 ? 0 : 1], true);
+      A.btHouse(scen.get(x, z), x, y, z, L, W, h, rot, false, 0);
       keep(x, z, Math.hypot(L, W) / 2 + 2); CR.avoid(x, z, Math.hypot(L, W) / 2 + 1); st.houses++;
     }
 
