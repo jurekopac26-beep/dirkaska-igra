@@ -2008,7 +2008,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   }
   const prometThen = (def, cb) => { const p = prometLoad(def); if (p) p.then(cb); else cb(); };   // cb at once when the track's region has nothing (left) to load
   let ldWait = false;   // (a track loaded, its region's traffic vehicles still loading: the loading screen stays up, no title demo made for it, tests/browser/saver)
-  function ensureTrack(id, cb0) {
+  function ensureTrack(id, cb0, fail) {   // (fail: its files could not be loaded, the player already told so)
     const cb = () => { ldWait = true; prometThen(track.def, () => { ldWait = false; $('loading').classList.add('off'); cb0(); }); };   // (the region's traffic vehicles before the race: loaded while the world builds)
     if (track && track.def.id === id && !Render.worldStale) { cb(); return; }
     prometLoad(Core.TRACKS.find(d => d.id === id));   // (the same track: rebuilt only when it paints itself for the season and that changed: Vršič)
@@ -2026,7 +2026,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       cb();   // (the loading screen off once the traffic vehicles are in too)
     }, 40);
     // its file first (a lazy track, js/tracks/glave.js), then its world's files (World.need, step 5)
-    (Core.trackLoaded(id) ? Promise.resolve() : Core.loadTrack(id)).then(() => needWorld(id)).then(() => needData(id)).then(go, () => { $('loading').classList.add('off'); trackErr(); });
+    (Core.trackLoaded(id) ? Promise.resolve() : Core.loadTrack(id)).then(() => needWorld(id)).then(() => needData(id)).then(go, () => { $('loading').classList.add('off'); trackErr(); if (fail) fail(); });
   }
   // the track's world files, loaded only when a track needs them (docs/hitro-nalaganje.md step 5: World.need; the eager ones are there)
   // the track's scenery data still in <link rel="x-lazy-script" data-tema> (js/data/<theme>.js that a file loaded at start needs, js/nalozi-podatke.js)
@@ -6357,13 +6357,15 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   // NET_BIG cars) sends its states 10 times a second and the host passes them on in one message per friend (see netFrame).
   const NET_BIG = window.__netBig > 0 ? window.__netBig | 0 : 6;   // a grid of more cars than this is big (see netFrame; the tests: fewer)
   const NET_V = 2;   // message format; together with the game's own version (the stamps of all its scripts on the published game; without stamps their addresses) both phones must match
-  const gameVer = () => { let h = 2166136261; for (const s of document.querySelectorAll('script[src]')) for (const ch of s.getAttribute('src')) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return NET_V + '/' + (h >>> 0).toString(36); };
+  // (read once, before any lazy script is on the page: which tracks a phone has loaded since does not change its version; the lazy ones by their links)
+  const gameVer = (() => { let h = 2166136261; for (const s of document.querySelectorAll('script[src], link[rel="x-lazy-script"]')) for (const ch of s.getAttribute(s.src ? 'src' : 'href')) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); const v = NET_V + '/' + (h >>> 0).toString(36); return () => v; })();
   const netTracks = () => Core.TRACKS.filter(d => !d.timeTrial);   // the tracks that race (the hill climb and the rally stage are runs for one; Vršič: the race up the pass)
   const netOffer = () => netTracks().filter(d => !nuTrack(d) || d.id === S.track);   // (the host's choice: the hidden tracks left out (NEUPORABNO above), but the game's own)
   const modelById = (id) => { const M = Core.MODELS.find(m => m.id === id); return M ? Core.heirOf(M) : Core.MODELS[0]; };   // (a stored or sent id: a ghost's, a legend's, the friend's car; a retired model's is its heir)
   const NET_ERR = {
     'peer-unavailable': 'Sobe s to kodo ni. Preveri kodo (prijatelj mora imeti sobo odprto).',
     'browser-incompatible': 'Ta brskalnik ne podpira dirke s prijateljem. Odpri igro v Chromu ali Safariju.',
+    load: 'Dirke s prijateljem ni bilo mogoče naložiti. Preveri povezavo in poskusi znova.',
     timeout: 'Povezava ni uspela. Preveri kodo in internetno povezavo.',
     full: 'Ta soba je polna (v njej so že štirje).',
     version: 'Na telefonih sta različni različici igre. Na obeh igro zapri in znova odpri, nato poskusi znova.',
@@ -6412,10 +6414,10 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     showScreen('online');
     netLoad(() => { if (screen === 'online' && !mp) onErr(Net.available() ? '' : netErr('browser-incompatible')); });   // (peerjs and net.js come only now: I17, step 6)
   }
-  const netLoad = (next) => lazyJs('spletna', next, () => onErr(netErr('browser-incompatible')));
+  const netLoad = (next) => lazyJs('spletna', next, () => onErr(netErr('load')));   // (not here: the download failed, not the browser; the next tap tries again)
   function privOpen(on) { $('on-priv').classList.toggle('off', !on); $('on-priv-btn').setAttribute('aria-expanded', on ? 'true' : 'false'); }
   function netStart(role) {   // 'quick' (wait for whoever comes: up to 22), or a private room (up to four): 'host' (with a new code) / 'guest' (with the friend's code)
-    if (typeof Net === 'undefined') { netLoad(() => { if (screen === 'online' && !mp) netStart(role); }); return; }   // (a tap before the online code arrived: the same tap once it is here, if Spletna is still up and in no room)
+    if (!Leno.keys('spletna-').every(Leno.has)) { netLoad(() => { if (screen === 'online' && !mp) netStart(role); }); return; }   // (a tap before the online code arrived: the same tap once it is here, if Spletna is still up and in no room)
     const code = role === 'guest' ? Net.normCode($('on-code').value) : '';
     if (role === 'guest' && code.length !== 4) { onErr(tr('Vpiši kodo sobe (4 znaki), ki ti jo je poslal prijatelj.')); return; }
     if (!Net.available()) { onErr(netErr('browser-incompatible')); return; }
@@ -6478,7 +6480,8 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
         if (host) break;
         if (screen !== 'online' || race || !netTracks().some(d => d.id === m.track)) Net.send({ t: 'busy', no: m.no }); else netPrepare(m);
         break;
-      case 'busy': if (host && mp.setup && m.no === mp.setup.no) { const p = pById(id); if (p) p.in = false; netSkip([id]); } break;
+      case 'busy':   // (err: in the room, but the track did not load there)
+        if (host && mp.setup && m.no === mp.setup.no) { const p = pById(id); if (p) { if (m.err) toast(tr('Igralcu {0} proge ni bilo mogoče naložiti.', p.name), 3600); else p.in = false; } netSkip([id]); } break;
       case 'cancel': if (!host && mp.setup && m.no === mp.setup.no) { mp.setup = null; buildRoom(); } break;
       case 'ready': if (host && mp.setup && m.no === mp.setup.no) { mp.setup.ready.add(id); netMaybeGo(); } break;
       case 'go':   // (also late, e.g. after the app was in the background: that phone just starts late)
@@ -6606,7 +6609,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     Object.assign(s, netBeg(s));   // (beg s prijatelji: the traffic and the patrol car)
     for (const id of grid) if (id !== 'h') Net.sendTo(id, { t: 'setup', no, track: s.track, laps: s.laps, phys: s.phys, damage: s.damage, faults: s.faults, slip: s.slip, rain: s.rain, hold: s.hold, grid, roster: s.roster, tf: s.tf, seed: s.seed, pol: s.pol });
     Net.hold(30000); buildRoom();
-    ensureTrack(s.track, () => { s.ready.add('h'); netMaybeGo(); });
+    ensureTrack(s.track, () => { s.ready.add('h'); netMaybeGo(); }, () => { if (mp && mp.setup === s) netCancel(); });   // (the host's own track did not load: off at once, not after the 45 s)
     setTimeout(() => {
       if (!mp || mp.setup !== s || mp.race) return;
       if (mp.quick && s.ready.has('h') && s.ready.size >= 2) { netSkip(s.grid.filter(id => !s.ready.has(id)), true); return; }   // (a quick match: the race starts with those who are ready)
@@ -6651,7 +6654,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     ensureTrack(m.track, () => {
       let n = 0; const ready = () => { if (!mp || !mp.setup || mp.setup.no !== m.no) return; if (Net.synced) Net.send({ t: 'ready', no: m.no }); else if (++n < 450) setTimeout(ready, 100); };   // (without the host's clock the start would be wrong: rather none, the host gives up after 45 s)
       ready();
-    });
+    }, () => { if (!mp || !mp.setup || mp.setup.no !== m.no) return; mp.setup = null; Net.send({ t: 'busy', no: m.no, err: 1 }); buildRoom(); });   // (the host hears it at once, not after its 45 s)
   }
   function netRace(at) {
     const s = mp.setup; mp.setup = null;

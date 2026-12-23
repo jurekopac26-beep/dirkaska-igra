@@ -441,6 +441,7 @@
     'Povezujem se s sobo {0} …': 'Connecting to room {0} …', 'Povezan. Gostitelj izbere progo in začne dirko.': 'Connected. The host chooses the track and starts the race.',
     '{0}. čakam …': '{0}. waiting …',
     'Prijatelj se ne odziva. Poskusi znova.': 'Your friend does not answer. Try again.',
+    'Dirke s prijateljem ni bilo mogoče naložiti. Preveri povezavo in poskusi znova.': 'The race with a friend could not be loaded. Check the connection and try again.', 'Igralcu {0} proge ni bilo mogoče naložiti.': 'The track could not be loaded for {0}.',
     'Drugi': 'Second', ' Čakam, da prijatelj pripelje v cilj …': ' Waiting for your friend to finish …', ' Prijatelj je dirko zapustil.': ' Your friend left the race.', ' Razlika {0}.': ' Gap {0}.',
     'odšel': 'left', 'vozi …': 'driving …', 'Nazaj v sobo': 'Back to the room',
     'Igra na tej napravi teče počasi: od naslednjega premora ali dirke bo brez senc (vklopiš jih v Nastavitvah).': 'The game runs slowly on this device: from the next pause or race it goes without shadows (switch them on in the Settings).',
