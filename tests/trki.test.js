@@ -732,6 +732,36 @@ const run = (H, tx, k, secs = 2) => duel(H, tx, SC[k](H), secs);
         && !!net && JSON.stringify(net) === '{}' && tNet.cv === null && tNet.deb === null && rows.crV === '5,0 | 1,2,3,4 | 5,0' && rows.debris === '0,1' && rows.damage === '0,1,2',
       err || `DEF: crV ${has(def, 'crV', '5') ? 5 : '?'}, debris ${has(def, 'debris', '1') ? 1 : '?'}, damage ${has(def, 'damage', '1') ? 1 : '?'}; the move: ${v6.trim()}; the core alone: cv ${core.cv}, deb ${core.deb}; Vklop: cv ${tOn.cv}, deb ${tOn.deb}; Izklop: cv ${tOff.cv}, deb ${tOff.deb}; with a friend ${JSON.stringify(net)}: cv ${tNet.cv}, deb ${tNet.deb}; the rows: crV ${rows.crV}; debris ${rows.debris}; damage ${rows.damage}`);
   }
+
+  // -- C8: a car's knock on a car of the physics Nova (js/core.js kTakeN, NVK.hitT; docs/nova-fizika-meritve.md, 3: a hard knock turns the car 30-40
+  // deg and it is straight again in 0.5-0.7 s). The scene "the knock": a PIT into the rear part of the player's car at vc across; after the first
+  // touch the car that knocked lifts off, brakes (0.5) and steers back along the road; the struck car's driver holds the speed, the wheel straight.
+  // settle: the last moment after the first touch with the yaw rate over 0.15 rad/s or the slide (beta) over 5 deg. o.miss: A starts 3 m further aside
+  {
+    const lim = (x) => Math.max(-1, Math.min(1, x));
+    const hitN = (tx, kmh, vc, o) => test(tx, () => { const V = kmh / 3.6, { A, B } = SR.pit(HN, V, vc, 1, 0), L = []; if (o && o.miss) A.z -= 3;
+      let t1 = null, h0 = 0, turn = 0, settle = 0, hits = 0, gl = 0, mark = 0, glT = null, loose = false, nan = false;
+      for (let i = 1; i <= Math.round(3 / DT); i++) { const t = i * DT;
+        HN.step(A, t1 != null ? { st: lim(3 * wrap(-A.h)), thr: 0, brk: 0.5 } : { st: 0, thr: 'hold' }); HN.step(B, { st: 0, thr: 'hold' });
+        const k0 = [B.vx, B.vz, B.w].join(); C.carCollide(A, B); if (k0 !== [B.vx, B.vz, B.w].join()) { hits++; if (t1 == null) t1 = t; }
+        if (!fin(A) || !fin(B)) nan = true; if (B.xgK) mark++; if (B.xgK && !(B.xgl > 0)) loose = true; L.push(stateLine(B));
+        if (t1 == null) { h0 = B.h; continue; }
+        const a = wrap(B.h - h0) * D; if (Math.abs(a) > Math.abs(turn)) turn = a; gl = Math.max(gl, B.xgl || 0); if (gl > 0 && !B.xgl && glT == null) glT = t - t1;
+        if (Math.abs(B.w) > 0.15 || Math.abs(B.beta || 0) > 5 / D) settle = t - t1;
+      }
+      return { hits, turn: Math.abs(turn), settle, gl, glT, mark, loose, nan, L, v: B.speed * 3.6, xgK: B.xgK }; });
+    const h8 = hitN(REAL, 100, 8), s8 = hitN(SIM, 100, 8), h2 = hitN(REAL, 100, 2), h4 = hitN(REAL, 100, 4), s2 = hitN(SIM, 100, 2), s4 = hitN(SIM, 100, 4);
+    ok('Realistična, the physics Nova (C8): a hard side knock into the rear part (100 km/h, 8 m/s across) takes grip (Car.xgl, back in under 0.6 s, the mark xgK gone with it), turns the car 30-40 deg (more than 1.5x Simulacija\'s turn) and it is straight again 0.5-0.7 s after the touch; nothing NaN',
+      h8.hits > 0 && !h8.nan && h8.gl > 0.3 && h8.glT != null && h8.glT < 0.6 && h8.mark > 0 && !h8.loose && h8.xgK === 0 && h8.turn >= 30 && h8.turn <= 40 && h8.turn > 1.5 * s8.turn && h8.settle >= 0.5 && h8.settle <= 0.7,
+      `turned ${f(h8.turn, 1)} deg (Simulacija ${f(s8.turn, 1)}), straight after ${f(h8.settle)} s (Simulacija ${f(s8.settle)}), grip lost ${f(h8.gl)} for ${f(h8.glT)} s, ${f(h8.v, 0)} km/h at the end`);
+    ok('Realistična, the physics Nova (C8): a light touch (2 and 4 m/s across at 100 km/h) turns the car under 8 deg, no more than 1.3x Simulacija\'s turn, straight again in under 0.4 s; a harder knock turns it more',
+      h2.hits > 0 && h4.hits > 0 && h2.turn < 8 && h4.turn < 8 && h2.turn <= 1.3 * s2.turn && h4.turn <= 1.3 * s4.turn && h2.settle < 0.4 && h4.settle < 0.4 && h2.turn < h4.turn && h4.turn < h8.turn,
+      `2 m/s: ${f(h2.turn, 1)} deg, ${f(h2.settle)} s (Simulacija ${f(s2.turn, 1)} deg); 4 m/s: ${f(h4.turn, 1)} deg, ${f(h4.settle)} s (Simulacija ${f(s4.turn, 1)} deg)`);
+    ok('the physics Nova with Simulacija (cv 1): the knock takes no grip and leaves no mark (kTakeN is Realistična\'s alone)', s8.hits > 0 && s8.gl === 0 && s8.mark === 0 && s2.gl === 0 && s4.gl === 0, `turned ${f(s8.turn, 1)} deg, straight after ${f(s8.settle)} s`);
+    const m6 = hitN(REAL, 100, 8, { miss: 1 }), m1 = hitN(SIM, 100, 8, { miss: 1 }), m0 = hitN(null, 100, 8, { miss: 1 });
+    ok('Realistična, the physics Nova (C8), no touch: the same scene with the other car 3 m further aside (it passes behind) leaves the car\'s whole state after every step the same in cv 6, in cv 1 and by default; no grip lost, no mark',
+      m6.hits === 0 && m1.hits === 0 && m0.hits === 0 && same(m6.L, m1.L) && same(m1.L, m0.L) && m6.gl === 0 && m6.mark === 0 && !m6.nan, m6.hits ? `${m6.hits} touches` : firstDiff(m6.L, m1.L) ? `differs at step ${firstDiff(m6.L, m1.L)}: ${field(m1.L[firstDiff(m6.L, m1.L) - 1], m6.L[firstDiff(m6.L, m1.L) - 1])}` : `${m6.L.length} steps, ${f(m6.v, 0)} km/h at the end`);
+  }
 }
 
 // ---- Stara: the old knock ----
