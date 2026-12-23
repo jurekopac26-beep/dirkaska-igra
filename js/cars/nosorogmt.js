@@ -254,7 +254,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.box(2.17, 1.98, 0.8, 0.14, 0.12, 0.2, 0, PLA, [0.3, 0.55, 0.3], true, o);
           // the firewall's: the brake servo with its master cylinder and fluid, the washer's bottle; the battery and its cable
           K.cyl([1.59, 2.07, -0.42], [1.67, 2.07, -0.42], 0.095, FIN, oo({ n: 6, capA: null }));
-          K.cyl([1.67, 2.07, -0.42], [1.79, 2.07, -0.42], 0.028, ALU, oo({ n: 4, capA: null }));
+          K.box(1.73, 2.0502, -0.42, 0.12, 0.0396, 0.0396, 0, ALU, null, true, o);                           // (no underside: over the tray)
           K.box(1.73, 2.09, -0.42, 0.09, 0.05, 0.06, 0, PLA, [0.75, 0.6, 0.15], true, o);
           K.box(2.17, 1.98, -0.8, 0.14, 0.12, 0.2, 0, PLA, [0.15, 0.3, 0.6], true, o);
           K.deli('akumulator', () => { K.box(1.9, 1.98, -0.68, 0.24, 0.16, 0.17, 0, [0.08, 0.08, 0.09], [0.16, 0.16, 0.18], true, o);
@@ -292,7 +292,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           down(1.55, 2.28, -0.2, 0.2, 1.17, ALU);                                              // the skid plate, its lip up to the front cross tube
           K.face([[2.28, 1.17, -0.2], [2.42, 1.27, -0.2], [2.42, 1.27, 0.2], [2.28, 1.17, 0.2]], ALU);
           for (const sd of [-1, 1]) K.rect(1.915, 1.245, sd * 0.2, 0.73, 0.15, ALU, { dir: sd > 0 ? 'z' : '-z' });
-          { const T = [0.2, 0.21, 0.23]; for (const [x, z, d, w] of [[-0.37, -0.13, 'x', 0.36], [-0.87, -0.13, '-x', 0.36], [-0.62, 0.05, 'z', 0.5], [-0.62, -0.31, '-z', 0.5]]) K.rect(x, 1.16, z, w, 0.32, T, { dir: d }); down(-0.87, -0.37, -0.31, 0.05, 1.0, T); }   // the fuel tank (its top against the floor), its straps
+          { const T = [0.2, 0.21, 0.23]; for (const [x, z, d, w] of [[-0.37, -0.13, 'x', 0.36], [-0.87, -0.13, '-x', 0.36], [-0.62, 0.05, 'z', 0.5], [-0.62, -0.31, '-z', 0.5]]) K.rect(x, 1.16, z, w, 0.32, T, { dir: d }); down(-0.87, -0.37, -0.31, 0.05, 1.0, T); K.rect(-0.62, 1.32, -0.13, 0.5, 0.36, T, { dir: 'y' }); }   // the fuel tank (its top too: the floor over it faces only the road, so an open door or the rear doors show it), its straps
           for (const x of [-0.76, -0.48]) down(x - 0.02, x + 0.02, -0.31, 0.05, 0.997, ST);
           for (const x of [0.92, -0.22]) bar([x, 1.08, -0.5], [x, 1.08, 0.5], 0.05);              // the middle cross tubes (the front one carries the gearbox)
           bar([0.94, 1.1, 0], [1.4, 1.33, 0], 0.07, ST, 5);                                      // the shaft from the engine
