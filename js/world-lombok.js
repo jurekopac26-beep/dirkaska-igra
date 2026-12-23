@@ -73,23 +73,52 @@
 
   // the service roads and the dirt tracks round the circuit (def.sk.svc, sk.trk: OSM's highway=service and =track): plain asphalt 5 m wide
   // and compacted red-brown earth 3.5 m wide on the ground, three points across every 4 m (the terrain under it), 8 cm over it and drawn over
-  // it; not inside the barriers nor within 4 m past them (the run-offs are the builder's), the trees and the people off them
+  // it, right up to the barriers and never inside them (no gates: OSM maps none), the trees and the people off them
+  const LB_WG = 0.2;   // (the asphalt ends this far past the barrier's line, m)
+  function lbInside(x, z) {   // between the barriers' own lines (nrNear's metres past them run up to 3 m short where a run-off widens fast)
+    const T = API.T, N = T.N, tri = (ax, az, bx, bz, cx, cz) => { const p = (bx - ax) * (z - az) - (bz - az) * (x - ax), q = (cx - bx) * (z - bz) - (cz - bz) * (x - bx), r = (ax - cx) * (z - cz) - (az - cz) * (x - cx); return (p >= 0 && q >= 0 && r >= 0) || (p <= 0 && q <= 0 && r <= 0); };
+    for (let i = 0; i < N; i++) {
+      if (Math.abs(x - T.px[i]) > 60 || Math.abs(z - T.pz[i]) > 60) continue;
+      const j = (i + 1) % N, a = -T.bl[i] - LB_WG, b = T.br[i] + LB_WG, c = -T.bl[j] - LB_WG, d = T.br[j] + LB_WG;
+      const ax = T.px[i] + T.nx[i] * a, az = T.pz[i] + T.nz[i] * a, bx = T.px[i] + T.nx[i] * b, bz = T.pz[i] + T.nz[i] * b, cx = T.px[j] + T.nx[j] * c, cz = T.pz[j] + T.nz[j] * c, dx = T.px[j] + T.nx[j] * d, dz = T.pz[j] + T.nz[j] * d;
+      if (tri(ax, az, bx, bz, dx, dz) || tri(ax, az, dx, dz, cx, cz)) return true;
+    }
+    return false;
+  }
   function lbWays({ root, exclPush, CR }, S, HW, col, map, name, st, more) {   // (more: other slabs into the same mesh)
     const rb = new RB(true);
     for (let k = 0; k < S.length;) {
       const n = S[k], p = []; for (let q = 0; q < n; q++) p.push([S[k + 1 + q * 2], S[k + 2 + q * 2]]); k += 1 + n * 2;
       const pts = []; for (let q = 0; q + 1 < n; q++) { const [ax, az] = p[q], [bx, bz] = p[q + 1], m = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 4)); for (let t = 0; t < m; t++) pts.push([lerp(ax, bx, t / m), lerp(az, bz, t / m)]); }
       pts.push(p[n - 1]);
-      let prev = -1, along = 0;
-      for (let q = 0; q < pts.length; q++) {
-        const [x, z] = pts[q], a = pts[Math.max(0, q - 1)], b = pts[Math.min(pts.length - 1, q + 1)], dx = b[0] - a[0], dz = b[1] - a[1], dl = Math.hypot(dx, dz) || 1;
-        if (q) along += Math.hypot(x - pts[q - 1][0], z - pts[q - 1][1]);
-        const nn = nrNear(x, z); if (nn.i >= 0 && nn.dd < 4 + HW) { prev = -1; continue; }
-        const nx = -dz / dl, nz = dx / dl, row = [-HW, 0, HW].map(o => { const px = x + nx * o, pz = z + nz * o; return [px, nrGround(px, pz) + 0.08, pz]; });   // (left to right in the way's direction: (nx, nz) its right)
-        const r = rb.row(row, [col, col, col], row.map((e, j) => [j * HW / 4, along / 4]));
+      // (rows every 4 m, every metre by the barriers: there a row's points inside them are drawn back onto the barrier's line, and the last row lies along it)
+      const free = (x, z) => { const nn = nrNear(x, z); return nn.i < 0 || nn.dd > LB_WG || !lbInside(x, z); };
+      const cut = (x, z, nx, nz) => {   // (a row's three offsets across, clipped at the barrier; null: all of it inside)
+        const o = [-HW, 0, HW], f = o.map((e) => free(x + nx * e, z + nz * e)); if (f[0] && f[1] && f[2]) return o;
+        if (!f[0] && !f[1] && !f[2]) return null;
+        const j = f[1] ? 1 : f[0] ? 0 : 2;
+        return o.map((e, i) => { if (f[i]) return e; let u = o[j], v = e; for (let t = 0; t < 7; t++) { const w = (u + v) / 2; if (free(x + nx * w, z + nz * w)) u = w; else v = w; } return u; });
+      };
+      const at = pts.map(([x, z], q) => { const a = pts[Math.max(0, q - 1)], b = pts[Math.min(pts.length - 1, q + 1)], dx = b[0] - a[0], dz = b[1] - a[1], dl = Math.hypot(dx, dz) || 1, nn = nrNear(x, z); return [x, z, -dz / dl, dx / dl, nn.i >= 0 && nn.dd < 5 + HW]; });   // ((nx, nz): the way's right)
+      const mix = (a, b, t) => { const nx = lerp(a[2], b[2], t), nz = lerp(a[3], b[3], t), l = Math.hypot(nx, nz) || 1; return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), nx / l, nz / l]; };
+      let prev = -1, along = 0, last = null, off = null, mark = -9;
+      const put = (c, o, s, m) => {   // (one row: the point and its right, the offsets, the metres along the way; m: keep the trees and the people off it)
+        const r = rb.row(o.map((e) => { const px = c[0] + c[2] * e, pz = c[1] + c[3] * e; return [px, nrGround(px, pz) + 0.08, pz]; }), [col, col, col], o.map((e) => [(e + HW) / 4, s / 4]));
         if (prev >= 0) rb.link(prev, r, 0, 2); prev = r;
-        exclPush(x, z, HW + 1.5); st.way.push(x, z, HW);   // (every 4 m: circles 8 m apart left gaps, with trees on the way in them)
-        if (q % 2 === 0 && nn.i >= 0 && nn.dd < 70) CR.avoid(x, z, HW + 0.5);
+        if (m || s - mark >= 3) { exclPush(c[0], c[1], HW + 1.5); st.way.push(c[0], c[1], HW); mark = s; }   // (every 4 m: circles 8 m apart left gaps, with trees on the way in them)
+      };
+      const edge = (a, b, s, l) => {   // (between a row outside, a, and one inside, b: the last one with anything of it outside)
+        let u = 0, v = 1; for (let t = 0; t < 7; t++) { const w = (u + v) / 2, c = mix(a, b, w); if (cut(c[0], c[1], c[2], c[3])) u = w; else v = w; }
+        const c = mix(a, b, u); put(c, cut(c[0], c[1], c[2], c[3]) || [0, 0, 0], s + l * u, true); };
+      for (let q = 0; q < at.length; q++) {
+        const A = at[Math.max(0, q - 1)], B = at[q], l = Math.hypot(B[0] - A[0], B[1] - A[1]), m = q && (A[4] || B[4]) ? Math.max(1, Math.ceil(l)) : 1;
+        for (let t = 1; t <= m; t++) {
+          const c = t === m ? B : mix(A, B, t / m), o = cut(c[0], c[1], c[2], c[3]), s = along + l * t / m, d = l / m;
+          if (o && last && !off) { prev = -1; edge(c, last, s, -d); put(c, o, s); } else if (o) put(c, o, s, t === m); else { if (off) edge(last, c, s - d, d); prev = -1; }
+          last = c; off = o;
+        }
+        along += l; if (!off) continue;
+        const nn = nrNear(B[0], B[1]); if (q % 2 === 0 && nn.i >= 0 && nn.dd < 70) CR.avoid(B[0], B[1], HW + 0.5);
         st.road += 4;
       }
     }
