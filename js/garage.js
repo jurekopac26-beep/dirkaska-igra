@@ -629,13 +629,14 @@
   }
   // a tap on the picture: a part of the regal (its element's menu, its option chosen), a drawer of the cabinet (its element's menu, it comes
   // out), a maquette (its car onto the table), the SERVICE button,
-  // a colour circle (the paint in that colour), the lift's plate (the car up or down), the car (its wheels: the tyres; its body: the
+  // a colour circle (the paint in that colour), the lift (the car up, seen from below; again: down), the car (its wheels: the tyres; its body: the
   // aero kits); elsewhere: the menu closed
   function onTap(x, y) {
     const h = G.pick(x, y); G.sound(S.sound);
+    if (h && h.kind === 'pod') return;   // (seen from below, a vehicle with no parts to tap there: no menus; the lift takes it down, below)
     if (!h) { closeMenu(); return; }
     if (h.kind === 'zaslon') { closeMenu(); const V = window.GarageVidez; if (V && V.mon) V.mon.setClassic(!V.classic()); return; }   // (a monitor: both screens 3D <-> classic, nothing to open)
-    if (h.kind === 'lift') { const m0 = !!menu; closeMenu(); if (!(m0 && G.under)) G.lift(); return; }   // (under the car with a menu open: the tap closes the menu first)
+    if (h.kind === 'lift') { const m0 = !!menu; closeMenu(); if (!(m0 && G.under)) G.below(!G.under); return; }   // (the lift: the car up, seen from below; again: down. Under the car with a menu open: the tap closes the menu first)
     if (h.kind === 'und') { if (h.key === 'und:kolesa' && !UND_TAGS && EL.gume) { openMenu({ el: 'gume', key: null, car: true }); return; } { const m0 = !!menu; closeMenu(); if (!m0 && G.under) G.lift(); } return; }   // (under the car: a wheel shows »Kolesa«; N20: the bare underside as anywhere else: the car down, the camera back)
     // (a head lamp on the car (Kolibri, 15. 12.: each lamp on its own): the first tap lights it and opens the lamps' menu, the second puts
     // it out and closes the menu, a third lights it again; kept for the car till another comes, Garage3D.lamp)
@@ -677,7 +678,9 @@
       case 'rent': rent(); break;
       case 'locked': toast(tr('{0} je na voljo v polni igri.', M().name)); break;
       case 'go': { const go = $('g-go'); go.classList.add('done'); go.textContent = tr('Izbran ✓'); toast(tr('{0} je izbran za naslednjo dirko.', M().name)); setTimeout(() => head(), 1600); break; }
-      case 'back': if (EMB) { embClose(GAME_CAR ? S.car : null, ''); break; } location.href = 'index.html?zaslon=avto' + (GAME_CAR ? '&avto=' + encodeURIComponent(S.car) : ''); break;   // (the game's car screen, on the car shown)
+      case 'under': closeMenu(); G.below(!G.under); break;
+      case 'back': if (G.under) { closeMenu(); G.below(false); return true; }   // (from below first back to the garage, the garage closed only by the next one)
+        if (EMB) { embClose(GAME_CAR ? S.car : null, ''); break; } location.href = 'index.html?zaslon=avto' + (GAME_CAR ? '&avto=' + encodeURIComponent(S.car) : ''); break;   // (the game's car screen, on the car shown)
       case 'track': if (!C().own && S.rent !== S.car) break; if (EMB) { embClose(S.car, 'proga'); break; } location.href = 'index.html?zaslon=avto&avto=' + encodeURIComponent(S.car) + '&naprej=proga'; break;   // (the game's track screen with the car shown, when it is the player's)
       case 'skip': G.skip(); break;
       case 'pp': ppTap(); break;
@@ -734,9 +737,12 @@
     });
     document.addEventListener('pointerdown', () => G.sound(S.sound), { once: true });
     window.addEventListener('resize', resize);
-    window.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') step(-1); else if (e.key === 'ArrowRight') step(1); else if (e.key === 'Escape') closeMenu(); });
+    window.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') step(-1); else if (e.key === 'ArrowRight') step(1); else if (e.key === 'Escape') { const m0 = !!menu; closeMenu(); if (!m0) G.below(false); } });   // (Escape: an open menu first, then out of the view from below)
+    window.addEventListener('popstate', () => { if (!EMB) G.below(false); });
     G.onTap = onTap;
     G.onHud = (k, d) => {
+      if (k === 'under') { const b = $('g-pod'); b.classList.toggle('on', !!d); b.setAttribute('aria-pressed', d ? 'true' : 'false');
+        if (!EMB) { const h = history.state && history.state.under; if (d && !h) history.pushState({ under: 1 }, ''); else if (!d && h) history.back(); } return; }   // (the page on its own: the phone's Back leaves the view, not the page)
       if (k === 'busy') { $('g-stage').classList.toggle('busy', !!d); B = null; stepsOff(!d); cancelAnimationFrame(barRaf); barRaf = 0; if (d) { barZero(); if (pp && !pp.armed && !pp.tap) ppOff(); } else { if (pp) pp.tap = false; ppShow(); } return; }
       if (k === 'fit') { const s = d.step.replace(/\./g, '_');   // (a show's step: its plan the show's start (the queued one's after the one before), the element's sentences)
         if (s === 'plan' || s === 'plain') { if (!B || B.fin) B = barNew(d.el === 'turbo' && d.lid === false ? 'turbo_c' : d.el); if (s === 'plan') { if (!B.P) B.pair = !!(d.jobs && d.jobs[0] && d.jobs[0].arm === '0+1'); B.P = d; } }

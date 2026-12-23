@@ -81,7 +81,8 @@ const Garage3D = (function () {
   // (P864, 17. 12.: uporabnik: »železni krog in njegovo senco odstrani v celoti« ob menjavi avta: a car's swap (bare) shows none of the
   // machine (ring, arms, chamber, their shadow); only the parts' shows (ringN) bring it down)
   let ringN = 0;
-  function play(mk, bare) { playN++; busy++; viewTok++; autoSpin = false; if (busy === 1) hud('busy', true); if (!bare && ringN++ === 0) ringShow(true); const p = queue.then(() => spawn(mk())).finally(() => { busy--; if (!bare && --ringN === 0) ringShow(false); if (!busy) { speed = 1; hud('busy', false); } }); queue = p.catch(() => {}); return p; }
+  // (keep: the plain view from below's own shows; any other show first leaves that view)
+  function play(mk, bare, keep) { if (SPV.on && !keep) { const m = mk; SPV.on = false; mk = function* () { yield* underOut(cur); yield* m(); }; } playN++; busy++; viewTok++; autoSpin = false; if (busy === 1) hud('busy', true); if (!bare && ringN++ === 0) ringShow(true); const p = queue.then(() => spawn(mk())).finally(() => { busy--; if (!bare && --ringN === 0) ringShow(false); if (!busy) { speed = 1; hud('busy', false); } }); queue = p.catch(() => {}); return p; }
 
   /* ---------------- textures (drawn once, no image files) ---------------- */
   function canvasTex(w, h, draw, rep) {
@@ -3069,7 +3070,7 @@ const Garage3D = (function () {
   // while the pads are on the sills
   function setLift(h) {
     lift = h;
-    for (const cv of liveCars()) cv.v.grp.position.y = h;
+    for (const cv of liveCars()) { cv.v.grp.position.y = h; if (cv.dno && cv.dno.visible !== h > 0.01) plateOf(cv, SPV.k > 0); }
     if (LIFT.on && LIFT.plan) { LIFT.c = LIFT.plan.cc + h; poseLift(); }
   }
   // the lift's moves for the shows: the arms in (1) or out (0), the carriage to a level, the car up (the camera's point with it when
@@ -3079,6 +3080,7 @@ const Garage3D = (function () {
   function* carriageTo(c, s) { const c0 = LIFT.c; if (Math.abs(c - c0) < 1e-3) return; yield* tween(s, (e) => { LIFT.c = lerp(c0, c, e); poseLift(); }, EZ.io); }
   // (k: every move's time times k: the service's quicker lift, 0.7)
   function* liftUp(cv, h, follow, k) {
+    ownIn(cv);   // (the dark plate away over a bottom of its own)
     k = k || 1; while (!cv.lp && cv.lpG) yield;   // (its plan being measured: a moment more)
     const pl = cv.lp || (cv.lp = yield* planG(cv));
     if (LIFT.plan !== pl) { if (LIFT.s > 0) yield* armsTo(0, 0.8 * k); LIFT.plan = pl; }
@@ -4829,6 +4831,11 @@ const Garage3D = (function () {
   const _rc = new THREE.Raycaster(), _rv2 = new THREE.Vector2();
   function pick(x, y) {
     if (UND.e > 0.5 && UND.cv) return UND.e > 0.98 ? undPick(x, y) : null;   // (N18: the camera under the car)
+    // (the plain view from below: no menus; the lift (a finger's 14 px round its thin arms, the car not before it) takes the car down)
+    if (SPV.on) { _rv2.set(x / W * 2 - 1, 1 - y / H * 2); _rc.setFromCamera(_rv2, camera); const hit = cur && _rc.intersectObject(cur.v.grp, true).find(h => h.object.visible);
+      if (LIFT.mesh) LIFT.mesh.geometry.boundingSphere = LIFT.mesh.geometry.boundingBox = null;   // (bounds measured while the arms were down would miss them up here)
+      for (const [i, j] of [[0, 0], [14, 0], [-14, 0], [0, 14], [0, -14]]) { const lh = liftRay(x + i, y + j); if (lh != null && !(hit && hit.distance < lh)) return { key: 'lift', kind: 'lift' }; }
+      return { key: 'pod', kind: 'pod' }; }
     // (a box the tap is in: the smallest (a small thing before a big one's box); none: the nearest middle of those grown to 44 x 44 px)
     let best = null, ba = 1e12, bd = 1e9, near = null, nd = 1e9; for (const it of tapAll()) { if (it.bay != null && rglAway()) continue; const r = screenBox(it); if (!r) continue; const cx = r.x + r.w / 2, cy = r.y + r.h / 2;
       if (x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h) { const a = r.w * r.h; if (a < ba) { ba = a; best = it; bd = r.d; } }
@@ -4998,7 +5005,7 @@ const Garage3D = (function () {
   // washers and the sun through the windows are the room light's
   let shadowDirty = 2;   // (frames still to draw the shadow map in)
   function buildLights() {
-    scene.add(new THREE.HemisphereLight(0xf3f2ef, 0x3a3631, 0.5));
+    scene.add(hemi = new THREE.HemisphereLight(0xf3f2ef, 0x3a3631, 0.5));
     keyLight = new THREE.DirectionalLight(0xfff3e2, 0.85); keyLight.target.position.set(0, 0, 2); keyLight.position.copy(KEY_DIR).multiplyScalar(12).add(keyLight.target.position); keyLight.castShadow = true;
     keyLight.shadow.mapSize.set(1024, 1024); const sc = keyLight.shadow.camera; sc.left = -9.8; sc.right = 9.8; sc.top = 8.6; sc.bottom = -8.6; sc.near = 2; sc.far = 30;
     sc.up.set(0, 0, -1);   // (the map's box square with the room: x across, z up the map)
@@ -5052,9 +5059,9 @@ const Garage3D = (function () {
     { const e = 1 - Math.exp(-dt * 2.5); CAM.k += (CAM.kw - CAM.k) * e; CAM.dy += (CAM.dyw - CAM.dy) * e; }
     SHIFT.dn += (SHIFT.dw - SHIFT.dn) * (1 - Math.exp(-dt * 9)); if (Math.abs(SHIFT.dw - SHIFT.dn) < 0.5) SHIFT.dn = SHIFT.dw;
     const aspect = W / H, fov = tallFov(rig.fov), th = Math.tan(rig.fov * Math.PI / 360), need = 3.5 / (th * Math.max(aspect, AREF)), fit = Math.max(1, need / HOME.dist);
-    const yaw = rig.yaw + user.yaw, pitch = clamp(rig.pitch, -0.12, 1.2), d = rig.dist * fit * CAM.k * user.zoom;   // (under 0: a show's look up at the car on the lift)
+    const yaw = rig.yaw + user.yaw, pitch = clamp(rig.pitch, SPV.low, 1.2), d = rig.dist * fit * CAM.k * user.zoom;   // (under 0: a show's look up at the car on the lift)
     camera.fov = fov; camera.aspect = aspect; camera.updateProjectionMatrix();
-    stepUnder(dt); const oy = SHIFT.y - SHIFT.dn; if (oy) camera.setViewOffset(W, H, 0, oy, W, H); else if (camera.view) camera.clearViewOffset();   // (the picture raised: the page's buttons cover its foot)
+    stepUnder(dt); underHud(); const oy = SPV.k ? Math.round((SHIFT.y - SHIFT.dn) * (1 - SPV.k)) : SHIFT.y - SHIFT.dn; if (oy) camera.setViewOffset(W, H, 0, oy, W, H); else if (camera.view) camera.clearViewOffset();   // (the picture raised: the page's buttons cover its foot; not in the plain view from below)
     const ty = rig.ty + CAM.dy + Math.sin(time * 0.31) * 0.012;
     camera.position.set(rig.tx + Math.sin(yaw) * Math.cos(pitch) * d, ty + Math.sin(pitch) * d, rig.tz + Math.cos(yaw) * Math.cos(pitch) * d);
     if (camera.position.y < 0.18) camera.position.y = 0.18;
@@ -5089,6 +5096,7 @@ const Garage3D = (function () {
   let autoSpin = false, viewTok = 0;
   function setView(i) {
     if (busy) return;
+    if (SPV.on) { spvSet(false); return; }
     const tok = ++viewTok; autoSpin = i === 'spin';
     spawn(camTo(autoSpin ? Object.assign({}, HV, { yaw: rig.yaw + user.yaw, pitch: 0.24 }) : i && VIEWS[i] || HV, 1.0, null, () => tok !== viewTok));
   }
@@ -5408,6 +5416,7 @@ const Garage3D = (function () {
     for (const s of cv.head.concat(cv.tailG)) s.material.dispose();
     cv.contact.geometry.dispose(); cv.contact.material.dispose();
     for (const k in cv.parts) dropParts(cv.parts[k]);
+    if (cv.dno) { cv.dno.geometry.dispose(); cv.dno.material.dispose(); }
     Render.garageFree(cv.v); cv.tailOn.dispose();
   }
   function disposeTree(o) { if (!o) return; o.traverse(x => { if (x.geometry && !x.geometry.userData.keep) x.geometry.dispose(); if (x.material && x.material.userData && x.material.userData.own) x.material.dispose(); }); if (o.parent) o.parent.remove(o); }
@@ -9327,8 +9336,74 @@ const Garage3D = (function () {
     renderer.setPixelRatio(pr); renderer.setSize(W, H, false);
     const rw = Math.max(2, Math.round(W * pr * REF.size)), rh = Math.max(2, Math.round(H * pr * REF.size));
     REF.rt.setSize(rw, rh); if (REF.gt) REF.gt.setSize(rw, rh); REF.texel.set(1 / rw, 1 / rh);
+    if (SPV.on && !busy && cur) Object.assign(rig, underView(cur, lift));   // (from below: aimed again for this screen)
     fxScale(); sizePost(); shadowDirty = 2;
   }
+  /* ---------------- the plain view from below (»Pogled od spodaj«) of the vehicles the schematic one (N18, SPV, undOk) does not know:
+     the car up on the lift, the camera down on the floor under it, looking up at its bottom; the same button (or back) takes it down
+     again. Dragged, it goes round under the car. Any other show first leaves it (play). low: the camera's lowest pitch: only here
+     steeper than the shows' look up. The page's one way into either view: below() ---------------- */
+  const SPV = { on: false, low: -0.12, k: 0, H: 1.9, TOP: 4.3, c0: new THREE.Color(0x3a3631), c1: new THREE.Color(0xf2f5fa), p0: new THREE.Color(0x050608), p1: new THREE.Color(0x2b2d31) };   // (k: how far in it is: the picture no longer raised, the light from the floor up)
+  let hemi = null;
+  const spvK = (k) => { SPV.k = k; if (hemi) { hemi.groundColor.copy(SPV.c0).lerp(SPV.c1, k); hemi.intensity = lerp(0.5, 1.5, k); }
+    if (cur) innerDrawn(cur, k > 0); if (cur && cur.under) { plateOf(cur, k > 0); cur.under.material.color.copy(SPV.p0).lerp(SPV.p1, k); } };
+  // the dark plate: away in the view from below when the car has a bottom of its own; in the other shows too (the car on the lift, seen
+  // from low down), when that bottom is in the shell: one in the inner block is not drawn there. Measured once, as the car is first lifted
+  // (no bottom of its own: the garage's, built from the car's drive, axles and exhaust (js/garaza-dno.js) as it is first lifted, in the
+  // plate's place while the car is up; on the floor, where neither is seen, the plate again: two triangles)
+  function plateOf(cv, und) { if (!cv || !cv.under || cv.ownUb == null) return; const dno = !cv.ownUb && dnoOf(cv), up = lift > 0.01; if (dno) dno.visible = up; cv.under.visible = !(dno && up) && !(cv.ownUb && (und || cv.ownOut)); }
+  function dnoOf(cv) {
+    if (cv.dno !== undefined) return cv.dno; cv.dno = null; if (!window.GarageDno) return null; const K = cv.kit, s = cv.wheels.filter(w => w.z);
+    const g = GarageDno.build(cv.M, { x0: K.rear + (K.front - K.rear) * 0.035, x1: K.front - (K.front - K.rear) * 0.035, hz: dnoHalf(cv), y: K.bottom, tips: cv.M.ev ? [] : exhaustTips(cv).map(t => [t.x, t.y, t.z]),
+      wheels: s.map(w => ({ x: w.x, z: w.z, r: w.r, hw: w.wd / 2, front: !!w.front })) });
+    const m = new THREE.Mesh(g, new THREE.MeshPhongMaterial({ vertexColors: true, side: THREE.DoubleSide, shininess: 22, specular: 0x2a2c30 })); m.material.userData.own = true; m.castShadow = false; cv.v.bodyG.add(m); return (cv.dno = m); }
+  // (how wide the floor is: the sills between the axles, a little in from the shell's side at its lowest)
+  function dnoHalf(cv) { const K = cv.kit, xm = (K.wfx + K.wrx) / 2; let h = 1e9; for (const x of [xm, lerp(xm, K.wfx, 0.35), lerp(xm, K.wrx, 0.35)]) { const z = cv.probe.side(x, K.bottom + 0.06, 1); if (z != null) h = Math.min(h, z); }
+    return clamp(h === 1e9 ? K.hw * 0.86 : h - 0.025, K.hw * 0.6, K.hw * 0.95); }
+  // (not N18's vehicles: the schematic bottom is the one seen there)
+  function ownIn(cv) { if (cv && cv.ownUb == null && !undOk(cv)) {  cv.ownUb = ownBottom(cv); plateOf(cv, SPV.k > 0); } }
+  // the model's inner block (js/render.js, kitLod: one geometry with the shell, past its draw range, so neither drawn nor hit by a ray while
+  // the car is whole): drawn while seen from below, for some cars' axles, engine and pipes are in it; then the draw range as it was
+  function innerDrawn(cv, on) {
+    const g = cv.v.body && cv.v.body.geometry, U = g && g.userData; if (!U || !U.N || on === (cv.undDr != null)) return;
+    if (on) { cv.undDr = g.drawRange.count; g.setDrawRange(0, U.N); } else { g.setDrawRange(0, cv.undDr); cv.undDr = null; } }
+  // the car's model has a bottom of its own (its floor, its axles...): most of the points of the dark plate under it have, going up, a
+  // face that looks down close over the plate (a lorry's floor lies 0.7-1 m over it, over its frame: a longer reach for the tall ones
+  // only, not more than 1.05 m, or the load bed's inside counts as a bottom; every vehicle measured, 22. 12. 2026: with a bottom 27 or
+  // more points, without one 23 or fewer), or with the inner block counted too, close over the plate only (0.5 m, 28 points: a plain car's
+  // cabin floor and engine give up to 26, a bottom in the inner block 30 or more; at a lorry's reach its cab would count); then the plate steps aside for the view, else it is what is seen, a plain grey
+  // A vehicle's own word goes before the measure: look.ownBottom true (a lorry's open ladder frame: most rays go past it) or false.
+  // The open single seater and the kart are too narrow for the grid (their frame, tray and wheels are seen as they are): no plate, always
+  const OPEN_UND = { strelica: 1, mravlja: 1 };
+  function ownBottom(cv) {
+    const lk = cv.M && cv.M.def && cv.M.def.look; if (lk && lk.ownBottom != null) return (cv.ownOut = !!lk.ownBottom);
+    if (cv.spec && OPEN_UND[cv.spec.M.id]) return (cv.ownOut = true);
+    cv.root.updateWorldMatrix(true, true);   // (first: a car just shown stands on the turntable, away from the middle, its matrices not yet set)
+    const L = [], ub = cv.under, bb = new THREE.Box3().setFromObject(ub), R = new THREE.Raycaster(), up = new V3(0, 1, 0), n = new V3();
+    cv.v.bodyG.traverseVisible(o => { if (o.isMesh && o !== ub && o !== cv.dno) L.push(o); });
+    const hits = (far) => { let hit = 0; R.far = far;
+      for (let i = 0; i < 9; i++) for (let j = 0; j < 5; j++) { R.set(_uv.set(lerp(bb.min.x, bb.max.x, (i + 0.5) / 9), bb.min.y - 0.05, lerp(bb.min.z, bb.max.z, (j + 0.5) / 5)), up);
+        const h = R.intersectObjects(L)[0]; if (h && h.face && n.copy(h.face.normal).transformDirection(h.object.matrixWorld).y < -0.3) hit++; }
+      return hit; };   // (of 45)
+    if (hits(new THREE.Box3().setFromObject(cv.v.bodyG).max.y - bb.min.y > 2 ? 1.05 : 0.5) >= 25) return (cv.ownOut = true);
+    const was = cv.undDr != null; innerDrawn(cv, true); const own = hits(0.5) >= 28; if (!was) innerDrawn(cv, false); return own;
+  }
+  const _uv = new V3();
+  function underView(cv, h) {
+    const b = carBox(), y = cv.v.grp.position.y - lift + h, len = b.x1 - b.x0, cx = (b.x0 + b.x1) / 2, wide = W / H > 1;
+    // (upright: from under one end along the car, its length up the picture; lying down: from the open side across it)
+    const cam = wide ? [cx, 0.2, 1.0] : [b.x0 + len * 0.2, 0.2, 0], at = [wide ? cx : cx + len * 0.02, y + 0.25, 0];
+    const dx = cam[0] - at[0], dy = cam[1] - at[1], dz = cam[2] - at[2], d = Math.hypot(dx, dy, dz);
+    let fov = 50; if (wide) { const need = len * 0.68 / d / (W / H); fov = 24; while (fov < 60 && Math.tan(tallFov(fov) * Math.PI / 360) < need) fov++; }   // (lying down: the car's length over most of the picture)
+    return { yaw: Math.atan2(dx, dz), pitch: Math.asin(dy / d), dist: d, tx: TTD.x + at[0], ty: at[1], tz: TTD.z + at[2], fov };   // (round the car on its table, where the table stands: TTD)
+  }
+  function* underIn(cv) { if (!cv) return; SPV.low = -1.5; ownIn(cv); const h = underH(cv), z = user.zoom; yield* par(liftUp(cv, h, false), camTo(underView(cv, h), 2.2), tween(1, (e) => { user.zoom = lerp(z, 1, e); }), tween(2.2, spvK)); }
+  function* underOut(cv) { const k0 = SPV.k; yield* par(camTo(HV, 1.8), cv && liftDown(cv, false), tween(1.8, (e) => spvK(k0 * (1 - e)))); SPV.low = -0.12; }
+  const underH = (cv) => { const b = carBox(); return clamp(SPV.TOP - (b.top - lift), LIFT_H * 0.8, SPV.H); };
+  function spvSet(on) { on = !!on; if (on === SPV.on || (on && !cur)) return Promise.resolve(); SPV.on = on; return play(() => on ? underIn(cur) : underOut(cur), true, true); }
+  // (the page told as either view goes on or off: its button, the browser's back)
+  let undHud = false; function underHud() { const u = UND.on || SPV.on; if (u !== undHud) { undHud = u; hud('under', u); } }
+
   // (the sparks', puffs' and motes' sizes by the view's height)
   function fxScale() { const sc = H * renderer.getPixelRatio() / (2 * Math.tan(tallFov(HV.fov) * Math.PI / 360));
     puffs.mat.uniforms.uScale.value = sparks.mat.uniforms.uScale.value = motes.material.uniforms.uScale.value = sc; }
@@ -9336,6 +9411,7 @@ const Garage3D = (function () {
   function show(spec) {
     PP.real = null; openShut(); svcStop(); if (!fxParked()) fxRest();   // (the robots parked: the tools in their nests, folded over their carriages; what they held back on the old car first)
     for (const k in FREE) if (FREE[k]) FREE[k].away = false;   // (a stand stepped aside for a swap cut short: back)
+    if (SPV.on || SPV.k) { SPV.on = false; SPV.low = -0.12; spvK(0); Object.assign(rig, HV); user.yaw = user.vy = 0; }   // (seen from below: the camera back home at once)
     if (cur) freeCar(cur);
     if (lift || LIFT.on || LIFT.s || LIFT.c !== LIFT.c0) { lift = 0; Object.assign(LIFT, { s: 0, on: false, plan: null, c: LIFT.c0 }); poseLift(); }   // (the lift down, its arms stowed)
     cur = makeCar(spec); tt.add(cur.root); shadowDirty = 2; svcForget(); camFit(cur, true); idleOn(cur);
@@ -9625,10 +9701,15 @@ const Garage3D = (function () {
       if (r) r.y -= SHIFT.dn; return r; }, get drawers() { return { col: DRW.col, els: DRW.els.slice(), names: DRW.names.slice(), want: DRW.want, k: Array.from(DRW.k, v => +v.toFixed(3)) }; },
     relang,
     front(o) { if (o.cars) { FRONT.cars = o.cars.slice(); FRONT.names = o.cars.map(c => c ? c.M.name : ''); } if (o.lit != null) FRONT.lit = o.lit; if (o.lock) FRONT.lock = o.lock.slice(); if (o.price) FRONT.price = o.price.slice(); frontTex(); frontLamps(); },
-    lift() { return play(function* () { const cv = cur; if (!cv) return; if (lift > 0.01 || LIFT.on) { if (UND.on) { UND.on = false; yield* wait(0.35); } yield* liftDown(cv, false); }
+    // (the view from below, one way in and out for the page: the vehicles the schematic view (N18) knows go under by the lift; the others by spvSet())
+    below(on) { on = !!on; if (on === (UND.on || SPV.on) || (on && !cur)) return Promise.resolve(); if (SPV.on) return spvSet(false);
+      if (UND.on || undOk(cur)) return this.lift().then(() => on && !UND.on && !busy && undOk(cur) ? this.lift() : null);   // (N18: its own way; the lift up without its view: down first)
+      return spvSet(on); },
+    get under() { return UND.on || SPV.on; }, get ownBottom() { return !!(cur && cur.ownUb); },
+    lift() { if (SPV.on) return spvSet(false); return play(function* () { const cv = cur; if (!cv) return; if (lift > 0.01 || LIFT.on) { if (UND.on) { UND.on = false; yield* wait(0.35); } yield* liftDown(cv, false); }
       else if (undOk(cv)) { undBuild(cv); UND.t = 0; UND.tok = viewTok; UND.on = true; UND.slow = true; UND.k = 0; UND.e = 0; yield* liftUp(cv, LIFT_UNDER, false); if (cur === cv && UND.on) yield* waitFor(() => !UND.slow, 3); }   // (N18: higher, the camera under it)
       else { yield* liftUp(cv, LIFT_H, false); yield* wait(0.4); } }); },
-    underMarks, get under() { return UND.on; },
+    underMarks,
     set fast(k) { fast = k > 0 ? k : 1; },
     get busy() { return busy > 0; }, get ring() { return { rails: !!(FX.rails && FX.rails.visible), arms: !!(FX.arms && FX.arms.mesh && FX.arms.mesh.visible), glass: !!(CH.glass && CH.glass.visible) }; }, get showTime() { return showT; },   // (the shows' clock, as fast as they run: the page's bar of steps)
     partThumb, carCanvas: thumbCanvas, carKey, get wingFade() { return { on: WC.on, p: WC.p, hex: WC.hex, now: WC.now, col: RGL.col }; },
@@ -9648,7 +9729,7 @@ const Garage3D = (function () {
     lampOn(i) { return !!(cur && cur.head && cur.head[i] && cur.head[i].visible); },
     get cur() { return cur; },
     get info() { return cur ? { car: cur.M.id, color: cur.spec.color, stripe: cur.spec.stripe !== false, upg: Object.assign({}, cur.spec.upg), parts: Object.keys(cur.parts).reduce((o, k) => (o[k] = cur.parts[k].userData.items.length, o), {}), dirt: cur.v.dirtU ? +cur.v.dirtU.value.toFixed(3) : null, scr: cur.v.scrU ? +cur.v.scrU.value.toFixed(3) : null, lift: +lift.toFixed(3), ang: +tt.rotation.y.toFixed(3) } : null; },
-    _dbg: { REF, TX, tasks, user, rig, pieces, WALLS, post: POST, stats: STATS, FIT, CART, get cart() { const R = CART.root; return R ? { on: R.visible, x: +R.position.x.toFixed(3), z: +R.position.z.toFixed(3), load: R.children.length - 1 } : null; },
+    _dbg: { ownBottom, ownIn, REF, TX, tasks, user, rig, pieces, WALLS, post: POST, stats: STATS, FIT, CART, get cart() { const R = CART.root; return R ? { on: R.visible, x: +R.position.x.toFixed(3), z: +R.position.z.toFixed(3), load: R.children.length - 1 } : null; },
       get cartB() { const R = CART.b; return R ? { on: R.visible, load: R.children.length - 1 } : null; }, get wheels() { return cur ? cur.wheels.map(w => (w.obj ? 1 : 0)).join('') : ''; },   // (the trolley's twin; the car's wheels: 1 a wheel of its own, 0 one in the body)
       get floorMat() { return floorMat; }, get keyLight() { return keyLight; },
       // (the lift: one column, where it stands, its piece's box; the arms (0 stowed .. 1 at the pads), the carriage's level, the table's

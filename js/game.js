@@ -955,7 +955,11 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     garPre(true);
     if (garF && !garOn) {
       garCtx = o; garOn = true; garF.classList.remove('off'); garF.removeAttribute('aria-hidden'); try { garF.focus(); } catch (_) { }
-      if (window.MenuIzbor) MenuIzbor.nazaj.push('garaza', () => { try { garF.contentWindow.__garageEmbed.back(); } catch (_) { window.__garageClose({}); } });
+      // (the phone's Back that only left the view from below (back() true): the garage still open, so it waits for the next one; put back
+      // after the step's own handler, which would else take it off again)
+      const garNazaj = () => { let still = false; try { still = garF.contentWindow.__garageEmbed.back() === true; } catch (_) { window.__garageClose({}); }
+        if (still) setTimeout(() => { if (garOn) MenuIzbor.nazaj.push('garaza', garNazaj); }, 0); };
+      if (window.MenuIzbor) MenuIzbor.nazaj.push('garaza', garNazaj);
       if (garReady || garLoaded) { garF.contentWindow.__garageEmbed.open(p); return; }   // (only its scripts there: its scene built now, js/garage.js open)
       garWant = p; clearTimeout(garT);   // (still loading: its own ODPIRAM GARAŽO meanwhile; no answer in 25 s: the page)
       garT = setTimeout(() => { if (garReady || !garOn) return; garOn = false; try { sessionStorage.setItem(GAR_KEY, JSON.stringify(o)); } catch (_) { } location.href = garUrl(p); }, 25000);
