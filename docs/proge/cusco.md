@@ -65,7 +65,7 @@ Vprašanja (ni dokazano, zato ni spremenjeno):
 ## Odgovori 23. 12. 2026 (`dodelava/cusco-odgovori-2312`)
 
 - **Črte (`cusco-crte`, izbira B: bele črte)**: robni črti sta beli, sredinska črta ostane rumena (`road.edgeC: 'white'` v `js/world-cusco.js`; stikalo v `js/world-gore.js`, druge proge ga nimajo in so enake). Lega in širina črt sta enaki, spremenjena je samo barva.
-- **Drevored w1039912209 (pripomba pregleda B549)**: od 21 mest (na 8 m, 2367–2529 m desno) jih je bilo narisanih 13; osem mest med 2367 in 2423 m je v notranjosti serpentine pri 2394 m, kjer se črti ograje obeh krakov ceste skoraj stikata: za obema je največ ~0,8 m prostora, 1,5 m ga ni nikjer. Tam zdaj stoji **eno** drevo, na mestu, ki je najdlje za obema črtama (0,7–0,8 m, manj kot 1,5 m iz odločitve); drugih sedem ne gre za ograjo in niso narisana. Skupaj 14 dreves; test proge zdaj preverja število.
+- **Drevored w1039912209 (pripomba pregleda B549)**: od 21 mest (na 8 m, 2367–2529 m desno) jih je bilo narisanih 13; osem mest med 2367 in 2423 m je v notranjosti serpentine pri 2394 m, kjer se črti ograje obeh krakov ceste skoraj stikata: za obema je največ ~0,8 m prostora, 1,5 m ga ni nikjer. Tam zdaj stoji **eno** drevo, na mestu, ki je najdlje za obema črtama (0,7–0,8 m, manj kot 1,5 m iz odločitve); drugih sedem ne gre za ograjo in niso narisana. Skupaj 14 dreves; števila test proge ne preverja, preverja pa lego drevoreda (2367–2529 m desno, 1–3 m za črto ograje), da se črti ograje v serpentini skoraj stikata, in prag `ROWIN = 0.7` v `js/world-cusco-realizem.js`.
 - Vožnja, os, širina in ograje so enake. Klici risanja: brez novih; oglišča: eno drevo več.
 - Potreben golden: `cusco` (osveži `golden.yml`).
 

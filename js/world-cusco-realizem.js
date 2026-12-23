@@ -9,6 +9,9 @@
            there and colours the ground;
      ROWS  the tree rows (natural=tree_row), only the trees past the barrier line; w1039912209 (2367-2529 m, right) stands on the game's verge,
            so its trees are moved out to 1.5 m past the barrier line (ROWOUT; the user's choice 23. 12. 2026, the 1.5 m is an estimate);
+           the exception: inside the hairpin at 2394 m (2367-2423 m) the two arms' barrier lines all but meet and at most ~0.8 m is left
+           past both, so of the eight places there one tree stands, where it is at least 0.7 m past both lines (ROWIN), and seven are
+           left out (14 trees of the row's 21 places);
      WALLS the retaining walls by the junction (height=2), only past the barrier line;
      the gate n6668272936 on the concrete path w709383930 and the bus stop n13785272260, both moved out past the barrier line (OSM: 5 and
      2 m from the road's middle; with no collisions a car would go through them).
