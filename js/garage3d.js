@@ -5512,7 +5512,7 @@ const Garage3D = (function () {
     const exY = Math.min(rearLow + 0.075, deckY - 0.15), exX = P.back(exY, hw * 0.45) || rear, exXc = P.back(exY, 0) || rear;
     const sideZ = P.side(xm, bottom + 0.05, 1) || hw;
     return { front, rear, bottom, top, hw, deckX, deckY, hoodX, hoodY, hoodSlope: Math.atan2(hoodY - hoodY2, 0.3), exY, exX, exXc, sideZ, open, winged: !!WINGED[M.body] || !!M.glb,
-      wfx, wrx, wr: wf ? wf.r : M.rw, frontLow, frontX: nose(frontLow + 0.05) || front, highDeck: deckY > 1.15 };
+      wfx, wrx, wr: wf ? wf.r : M.rw, frontLow, frontX: nose(frontLow + 0.05) || front, highDeck: deckY > 1.15, roofDeck: deckY > 3 };   // (roofDeck: a deck over 3 m, a monster truck's closed shell: no wing on it)
   }
   // geometry helpers: a box (car space), an airfoil plate along z (the wing), a tube along x (an exhaust tip)
   function bx(w, h, d) { return new THREE.BoxGeometry(w, h, d); }
@@ -5585,7 +5585,7 @@ const Garage3D = (function () {
         if (!K.winged) grp.add(item(lip, 'up'));
         const fl = new THREE.Mesh(bx(0.24 + (lv >= 2 ? 0.08 : 0), 0.018, sp * 0.84), PM.carbon); fl.position.set(K.frontX - 0.08 + (lv >= 2 ? 0.04 : 0), K.frontLow - 0.006, 0); fl.castShadow = true; grp.add(item(fl, 'front'));
       }
-      if (lv >= 2 && !K.winged && !deliOn(cv, 'krilo')) {   // the rear wing (not when the car draws its own fitted: js/deli.js): on two posts; the GT package's is bigger, higher, with end plates and a gurney
+      if (lv >= 2 && !K.winged && !K.roofDeck && !deliOn(cv, 'krilo')) {   // the rear wing (not when the car draws its own fitted: js/deli.js; not on a roof over 3 m: it would not pass under the lane's beams): on two posts; the GT package's is bigger, higher, with end plates and a gurney
         const gt = lv >= 3, span = sp * (gt ? 0.98 : 0.86), chord = gt ? 0.36 : 0.28, hgt = (gt ? 0.4 : 0.3) * (K.highDeck ? 0.55 : 1), wy = K.deckY + hgt, wx = K.deckX + 0.02;
         const wing = new THREE.Group(); wing.position.set(wx, wy, 0);
         const w = new THREE.Mesh(foil(chord, span, 0.07), PM.carbon); w.rotation.z = gt ? -0.12 : -0.08; w.castShadow = true; wing.add(w);
