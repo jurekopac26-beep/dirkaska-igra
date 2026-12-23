@@ -16,7 +16,7 @@ Okolica (gradi jo skupna okolica prelazov `buildPrelaz` v `js/world-prelaz.js` z
 - **Tropski gozd in vrtovi**: vlažen tropski gozd na slemenu, kokosove palme in vrtovi ob hišah, trava na planoti (raba tal iz ESA WorldCover in naklonov višinskega modela). Rdečerjava vulkanska prst v usekih, temen bazalt v redkih pečinah. Barve tal so iz satelitskega posnetka Sentinel-2 (21. 7. 2024). Brez snega, brez ovc in brez predora.
 - **Stavbe**: hiše s strehami iz valovite pločevine ob cesti (obrisi iz OpenStreetMap, okoli 850 stavb do 430 m od ceste, 101 na svojem obrisu: »Stavbe po obrisih«; brez imen in napisov), na robu mesta gostejše; potoki pod cesto.
 - **Obzorje**: onstran pasu ob cesti pravi teren ~9 km naokoli (Copernicus DEM, mreža 250 m): hribi notranjosti otoka, obala in zaliv Savusavu.
-- **Cesta**: bela prekinjena sredinska črta (3 m / 9 m, pred nepreglednimi ovinki neprekinjena), obrabljen asfalt s krpami, rdečerjav prah vulkanske prsti, ki ga dež spere na rob asfalta; jeklene varnostne ograje, kjer teren pada; nobenih imen podjetij ali znakov služb.
+- **Cesta**: bela prekinjena sredinska črta (3 m / 9 m, pred nepreglednimi ovinki neprekinjena), obrabljen asfalt s krpami, rdečerjav prah vulkanske prsti, ki ga dež spere na rob asfalta; jeklena varnostna ograja samo ob prepadu (od 23. 12. 2026: »Popis 23. 12. 2026«); nobenih imen podjetij ali znakov služb.
 - **Izletna cona** (`docs/proge-po-drzavah.md`): ograja, zid ali prepad do 3 m od roba asfalta na 0 % dolžine (v igri; povprečno 6,8 m do roba proge). Rob proge avto ustavi, zato ne pade čez rob (pravilo »Padec čez rob samo na Killarju«).
 - **Dirka**: start z lučmi pod portalom START, portali kontrolnih točk z višino, cilj z generično tablo SAVUSAVU (pod njo VANUA LEVU), transparent SAVUSAVU · VANUA LEVU (samo zemljepisna imena), redarji in nekaj mirnih gledalcev ob startu in cilju.
 - **Fotografije**: Wikimedia Commons in Mapillary iz okolja seje nista bila dosegljiva, zato je videz narejen po podatkih (OpenStreetMap, Sentinel-2, ESA WorldCover) in splošnem poznavanju kraja, brez primerjave s fotografijami z istih mest.
@@ -33,8 +33,8 @@ Okolica (gradi jo skupna okolica prelazov `buildPrelaz` v `js/world-prelaz.js` z
 
 Priključki stranskih ulic in dovozov, samo za videz (paket E: `stranske` v `js/tracks/savusavu.js`, `World.cesta.stranske`, `tools/cesta/izvoz.py`, `docs/realizem/paket-e.md`; potek, razred in površina iz OpenStreetMap):
 
-- **Kateri**: 12 priključkov med startom in ciljem (5 na levi, 7 na desni), vsak trak 64 m od roba asfalta po poteku s karte. Od 25. 11. do 21. 12. 2026 ni bilo nobenega: izvoz jih je izpustil, ker jih je risala `js/world-savusavu-obcestje.js`, ta datoteka pa je bila nato odstranjena.
-- **Širina** (pravilo #1025): po razredu ceste × merilo proge (1,54): ulica 8,5 m, dovoz 5,4 m, enosmerna sekundarna pri 2610 m 8,9 m. OpenStreetMap tu nima širin.
+- **Kateri**: 13 priključkov med startom in ciljem (6 na levi, 7 na desni), vsak trak do 64 m od roba asfalta po poteku s karte (enosmerni krak pri 2592 m se po 38 m konča na glavni ulici). Od 25. 11. do 21. 12. 2026 ni bilo nobenega: izvoz jih je izpustil, ker jih je risala `js/world-savusavu-obcestje.js`, ta datoteka pa je bila nato odstranjena.
+- **Širina** (pravilo #1025): po razredu ceste × merilo proge (1,54): ulica 8,5 m, dovoz 5,4 m, enosmerni krak trikotnika pri 2592 m 8,9 m, glavna ulica pri 2639 m 8,5 m. OpenStreetMap tu nima širin.
 - **Ob ustju**: ograja in robna črta glavne ceste sta čez ustje prekinjeni, čez odprtino stoji vrsta oranžnih stebričkov (količkov), konec traku zbledi v tla.
 - **Površina**: 4 ulice so asfaltne (190 in 525 m levo, 1618 m desno, 2610 m levo), s črtami in oznakami na ustju; 8 cest je svetel makadam brez črt (`surface=unpaved` s karte ali dovoz).
 - **Samo grafika**: teren, cesta, njen nevidni rob in vožnja so nespremenjeni (namenoma ne `def.sideRoads`); priključki niso vozni. Noben trak ne seka hiše (najbližja 0,3 m od roba traku; `tests/savusavu.test.js`).
@@ -48,9 +48,9 @@ Lasten graditelj `js/world-savusavu.js` (ovije `L.extra` skupnega sveta prelaza,
 
 - **Zanimivosti**: 15 namesto 4 (`js/tracks/savusavu.js`, imena tudi v `js/lang.js`), samo zemljepisna imena in opisi krajev.
 - **Tropsko rastje ob cesti**: kokosove palme (ukrivljeno, tanjšajoče se deblo, del suhih listov), drevesne praproti, bananovci, kruhovci, afriški tulipanovci s cvetovi, hibiskus; v vasi več palm in hibiskusa, v gozdu praproti in bananovci. Delež in razmik po rabi tal ESA WorldCover in naklonu, lega po zgoščevanju, ne po resničnih drevesih.
-- **Mangrove**: obe območji po OpenStreetMap (`natural=wetland`, `wetland=mangrove`) na pravi legi, po Matejevi odločitvi 8. 12. (»Vseeno dodaj«): otoček Nawi (1184782367) in manjše zahodno v morju (1184782368), vsako z dvema vrstama ob obrisu in notranjostjo na mreži 16 m; nizke krošnje na koreninah. Od glavne ceste 400–550 m: s kamero za avtom jih skrije meglica sveta. Ob ribnikih trstičje.
+- **Mangrove**: obe območji po OpenStreetMap (`natural=wetland`, `wetland=mangrove`) na pravi legi, po Matejevi odločitvi 8. 12. (»Vseeno dodaj«): otoček Nawi (1184782367) in manjše zahodno v morju (1184782368), vsako z dvema vrstama ob obrisu in notranjostjo na mreži 16 m; nizke krošnje na koreninah. Od glavne ceste 400–550 m: s kamero za avtom jih skrije meglica sveta. Od 23. 12. 2026 še mangrove ob obali levo od ceste 2800–3290 m po ESA WorldCover (`SHORE`; »Popis 23. 12. 2026«). Ob ribnikih trstičje.
 - **Daljava**: mokri pas v pogledu v daljavo je modrozelen (zaliv).
-- **Predpostavke**: vrste in deleži dreves po splošnem poznavanju obale Vanua Levu (ni fotografij z istih mest); višina mangrov 4–5 m; mangrove s kamero za avtom niso vidne (400–550 m od glavne ceste, za meglico). Meritev po OpenStreetMap 5. 12. 2026: obala Savusavuja pride do 60 m od glavne ceste (`highway=secondary`) šele ~860 m za koncem proge (po krajevnih ulicah ~580 m), mangrove (1184782367, 1184782368) niso nikjer bliže kot ~220 m od katerekoli ceste; vroči izviri v OpenStreetMap niso vrisani kot naravna točka. Zaliva z mangrovami zato ob cesti ne rišemo; uporabnik je 5. 12. 2026 potrdil podaljšanje: proga gre zdaj po glavni cesti skozi mesto do obale zaliva (3,33 km, cilj ~1 m nad morjem, obala na levi do 60 m na zadnjih ~50 m; nove zanimivosti »Glavna cesta« in »Obala zaliva«).
+- **Predpostavke**: vrste in deleži dreves po splošnem poznavanju obale Vanua Levu (ni fotografij z istih mest); višina mangrov 4–5 m; mangrove iz OpenStreetMap (Nawi in zahodno) s kamero za avtom niso vidne (400–550 m od glavne ceste, za meglico). Meritev po OpenStreetMap 5. 12. 2026: obala Savusavuja pride do 60 m od glavne ceste (`highway=secondary`) šele ~860 m za koncem proge (po krajevnih ulicah ~580 m), mangrove (1184782367, 1184782368) niso nikjer bliže kot ~220 m od katerekoli ceste; vroči izviri v OpenStreetMap niso vrisani kot naravna točka. (Popravek 23. 12. 2026: v OpenStreetMap je obala levo od ceste 58–66 m že pri 2750–2900 m, glej »Popis 23. 12. 2026«.) Zaliva z mangrovami po OpenStreetMap ob cesti ne rišemo; uporabnik je 5. 12. 2026 potrdil podaljšanje: proga gre zdaj po glavni cesti skozi mesto do obale zaliva (3,33 km, cilj ~1 m nad morjem, obala na levi do 60 m na zadnjih ~50 m; nove zanimivosti »Glavna cesta« in »Obala zaliva«).
 - **Zmogljivost**: vse v obstoječih kosih okolice, brez novih mrež: na sliko največ 232 klicev (prej 226), 665 tisoč oglišč (prej 610 tisoč), meja 300 in 900 tisoč.
 
 ## Stavbe po obrisih (realizem)
@@ -80,5 +80,20 @@ Primerjava z OpenStreetMap neposredno (`api.openstreetmap.org`, okvir proge, 169
 - **Stranske poti** (»Ob cesti«): `surface=unpaved` ima še vedno 7 poti, 7 jih nima oznake; `width` in `lanes` nima nobena, zato ostanejo širine po razredu.
 - **Zmogljivost**: števila klicev in oglišč po podaljšku osveži `golden.yml` (`tests/golden/perf.json`).
 - Ročni popravek dveh stavb v `js/tracks/savusavu.js` bi ponoven zagon orodja (Overture) povozil; zapisano v komentarju tam.
+
+## Popis 23. 12. 2026
+
+Popis po odsekih 200 m, levo in desno do 60 m (issue #1627, komentar 7974529423). Vožnja je ista: potek, višine, širina in meja vožnje so v igri pred in po številčno enaki. Slike: `docs/slike/popis-2312/`.
+
+- **Ograja** (odločitev uporabnika 23. 12.): vira za jekleno ograjo ni, zato ostane samo ob prepadu, kjer je teren 26 m za robom več kot 8 m pod cesto (`railDrop` v `js/world-prelaz.js`): levo 1770–1806 in 2209–2247 m, desno 1126–1330 m, skupaj ~278 m (prej ~1130 m). Meja vožnje je drugje ista, le brez vidne ograje.
+- **Mangrove ob obali** (odločitev uporabnika 23. 12.): levo 2800–3290 m po ESA WorldCover 2021 (razred 95, celice 10 m, do 125 m od ceste; `SHORE` v `js/world-savusavu.js`). S kamero za avtom so dobro vidne pri ~2900 m, pri 2830, 3000 in 3130 m komaj.
+- **Križišče 2592–2639 m levo**: trikotnik po OpenStreetMap, enosmerni krak pri 2592 m in glavna ulica pri 2639 m; prej en sam priključek pri 2610 m.
+- **Igrišče 1380–1400 m levo**: trava in gol sta že bila v `js/world-realizem15-savusavu.js`, črt OpenStreetMap ne kartira. Brez spremembe.
+
+Najdeno, a nespremenjeno:
+- **Obala** je na večini od 23 merjenih mest med 2670 in 3330 m v igri bliže cesti kot v OpenStreetMap (2700 m: 68 namesto 121 m; 3270 m: 24 namesto 90 m), pri 2880–2910, 3150 in 3210 m pa 7–13 m dlje. Popravek pomeni spremembo terena (`dem`), zato čaka odločitev.
+- Sredinska črta 0–2628 m: OpenStreetMap jo potrjuje šele od 2628 m, prej podatka ni. Gledalci pri 2650 m desno, oglate krpe trave, velike stavbe brez oken in višine gozdnega pobočja: brez vira ali domneva.
+
+Ocena 1–5 (lastna, brez neodvisnega pregleda): cesta 4, obcestje 4 (prej 3), stavbe 4, rastje 4 (prej 3), teren 3 (obala, zgoraj).
 
 Podatke proge pripravi orodje `tools/proga/proga.py` (`python3 tools/proga/proga.py savusavu --zapisi`, nastavitve v `tools/proga/proge.json`, opis v `tools/proga/README.md`). Vire glej v `README.md` pod »Zasluge«.
