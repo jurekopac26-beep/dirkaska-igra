@@ -250,7 +250,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           const WH = [0.93, 0.93, 0.9], RED = [0.8, 0.12, 0.08], BLK = [0.04, 0.04, 0.045], BELT = [0.78, 0.1, 0.08], DZ = -0.3;
           // the floor's sheet, the heel plate under the pedals, the gearbox's hump and the shaft's tunnel; the firewall, the bulkhead
           // behind the seat with the shelf under the rear glass
-          face([[-1.02, 0.15, -0.9], [0.62, 0.15, -0.9], [0.62, 0.15, 0.9], [-1.02, 0.15, 0.9]], FLR, UP, IN);
+          face([[-1.02, 0.15, -0.925], [0.62, 0.15, -0.925], [0.62, 0.15, 0.925], [-1.02, 0.15, 0.925]], FLR, UP, IN);   // (out to the sills: no gap to the road with a door off)
           face([[0.14, 0.153, DZ - 0.2], [0.56, 0.153, DZ - 0.2], [0.56, 0.153, DZ + 0.2], [0.14, 0.153, DZ + 0.2]], ALU, UP, IN);
           bx(0.34, 0.15, 0, 0.56, 0.2, 0.3, 'btlr', FLR2, FLR, IN);
           bx(-0.48, 0.15, 0, 1.08, 0.12, 0.18, 'tlr', FLR2, FLR, IN);
@@ -373,7 +373,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           // the floors of the bay and the tail (the loft's own is off: most of it lay unseen under the cabin's sheet), the rear wheel houses'
           // walls to the tail, inner and rear (the tubs show only to the wheel: without them the tail was open to the road)
           { const LN = [0.16, 0.15, 0.14], A1 = K.arches[1], x1 = -1.02, x0 = A1.x - A1.half, up = (a, b, w0, w1, y0, y1) => face([[a, y0, -w0], [b, y1, -w1], [b, y1, w1], [a, y0, w0]], LN, [0, 1, 0], o);
-            up(0.6, 2.41, 0.9, 0.81, 0.15, 0.12); up(-2.5, -1, 0.9, 0.93, 0.19, 0.14);
+            up(0.62, 2.41, 0.9, 0.81, 0.15, 0.12); up(-2.5, -1, 0.9, 0.93, 0.19, 0.14);
             for (const sd of [-1, 1]) { face([[x0, 0.16, sd * 0.66], [x1, 0.16, sd * 0.66], [x1, 0.87, sd * 0.66], [x0, 0.87, sd * 0.66]], LN, [0, 0, -sd], o);
               face([[x0, 0.16, sd * 0.66], [x0, 0.16, sd * 0.93], [x0, 0.87, sd * 0.9], [x0, 0.87, sd * 0.66]], LN, [-1, 0, 0], o);
               face([[x0, 0.16, sd * 0.93], [x0, 0.5, sd * 0.93], [-2.46, 0.18, sd * 0.9]], LN, [0, 0, -sd], o); } }   // (under the quarter's edge, cut up to the arch)
