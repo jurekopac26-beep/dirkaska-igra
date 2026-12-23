@@ -135,3 +135,33 @@ Veja `dodelava/tatev-faza-2` nad `dodelava/tatev-odgovori`. Vsa proga s kamero z
 
 - Zmogljivost (telefon, NIZKA): 175 klicev na sliko, največ 215; 424 tisoč oglišč, največ 486 (enako kot prej).
 - Vir: OpenStreetMap (ODbL, api.openstreetmap.org), 23. 12. 2026; Terrain Tiles (AWS Open Data), samo za primerjavo višin.
+
+## Tretja faza, 23. 12. 2026 (biketraveler, K22)
+
+Veja `dodelava/tatev-faza-3` nad `zbirna/faza-2-2312`. Izvedeni odgovori s strani Odločitve (kartice 303–307). Os, širina in višine ceste so enake (zgoščena vrednost višin pred in potem ista); fizika vožnje ni spremenjena. Slike pred/po (kamera za avtom): `docs/slike/tatev-faza-3/tatev-<m>m-pred-po.webp`.
+
+- **303, konci poti (odgovor 3: podaljšamo po zemljevidu)**: 13 od 14 stranskih poti gre naprej po svoji poti iz OSM (387 točk, prej 109): do konca poti, do križišča z drugo potjo, nazaj do 14 m od te ceste ali največ 350 m (**ocena**, do kod se pot vidi s ceste). Dolžine: 1141 D 99 m (križišče), 1141 L 350, 1290 L 81 (konec), 1290 D 74 (križišče), 1450 L 249 (konec), 1661 L 350, 2075 D 350, 2157 L 334 (nazaj ob cesti), 2518 L 64 (enako, takoj nazaj ob cesti), 2745 D, 3037 D, 4332 D, 4456 D, 4723 D po 350. Vrstice so vpisane ročno: `tools/cesta/izvoz.py --vpisi` bi jih spet odrezal na 64 m. Ob daljših poteh je manj rastja (dreves 6900, prej 6936; grmov 7104, prej 7145), razpored rastja ob progi se je zato premešal.
+- **304, hiše (odgovor 2: okna in vrata)**: stikalo `okna` samo v `KR.tatev.house`: okno 1,2 × 1,3 m na vsakih ~3,5 m na vseh štirih stenah in v vsakem nadstropju (razpored kot pri Mombasi), vrata 1 × 2,1 m na sredini stene proti cesti. Število hiš (40), mere, barve in strehe so enake; ruševina ostane brez. Mere oken in vrat so **ocena**.
+- **305, dovoz (odgovor 3: ograjo odpremo)**: `wide: [[2530, 2548, 1, 12, 10]]`: ograja na desni gre za makadamsko parkirišče (obris iz OSM sega do ~25 m od osi; metri so **ocena** po obrisu). Avto lahko zapelje po dovozu in na parkirišče. Posledica: trije parkirani avti se ne narišejo več, ker so zdaj v voznem pasu in nimajo trka (glej vprašanje spodaj).
+- **306, drevored (odgovor 2: ograjo primaknemo, pet dreves)**: `walls: [[2712, 2736, 1, 1.2, 20]]`: ograja 1,2 m za robom asfalta (**ocena**, v OSM črte ograje ni). Izriše se vseh pet dreves `way 783230314` (prej eno); prvo je premaknjeno na 1,5 m za ograjo.
+- **307, gozd (odgovor 1)**: ostane kot zdaj.
+
+**Rob trka, desna stran** (metri od osi; leva stran enaka na vsej progi, desna enaka povsod drugje):
+
+| m po startu | prej | zdaj |
+|---|---|---|
+| 2522 | 14,24 | 15,49 |
+| 2530–2540 | 14,3 | 26,3 |
+| 2550 | 13,69 | 24,44 |
+| 2700 | 14,3 | 11,03 |
+| 2710 | 14,3 | 5,26 |
+| 2720–2730 | 14,3 | 5,0 |
+| 2740 | 14,3 | 5,97 |
+| 2750 | 14,3 | 12,29 |
+| 2754 | 14,27 | 14,01 |
+
+- Zmogljivost (telefon, NIZKA): 176 klicev na sliko, največ 217 (prej 175 / 215); 428 tisoč oglišč, največ 490 (prej 424 / 486). Pod mejo ~300 / ~900 tisoč.
+- Potreben golden (ni osvežen, samo `golden.yml`): za `tatev` `world` (že prej rdeč na osnovi), `perf` in vse, kar meri vožnjo ob robu trka na 2520–2560 m in 2690–2755 m (simulacija, dirke). Druge proge istega graditelja niso spremenjene (stikalo `okna` ima samo Tatev).
+- Vir: OpenStreetMap (ODbL, api.openstreetmap.org), 23. 12. 2026.
+
+**Vprašanje za uporabnika**: parkirani avti na odprtem parkirišču (2530–2550 D). Zdaj jih ni. Jih vrnemo kot oviro s trkom, ali ostane parkirišče prazno?

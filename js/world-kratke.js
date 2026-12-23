@@ -84,7 +84,7 @@
       tint: { tuft: [1.18, 1.08, 1.0] },   // (the grass dry and straw-coloured in summer)
       mix: { 0: [0.07, [0.03, 0.4, 0.57]], 1: [0.38, [0.62, 0.38, 0]], 2: [0.3, [0.08, 0.77, 0.15]], 3: [0.04, [0.3, 0.5, 0.2]], 4: [0.01, [0, 0.7, 0.3]],
         5: [0, [0, 1, 0]], 6: [0.04, [0, 0.3, 0.7]] },
-      house: { cols: [[0.66, 0.6, 0.52], [0.58, 0.53, 0.47], [0.78, 0.74, 0.66]], roof: [0.46, 0.3, 0.24], flat: [0.6, 0.58, 0.54], gable: 0.8, tall: 0.15 },
+      house: { cols: [[0.66, 0.6, 0.52], [0.58, 0.53, 0.47], [0.78, 0.74, 0.66]], roof: [0.46, 0.3, 0.24], flat: [0.6, 0.58, 0.54], gable: 0.8, tall: 0.15, okna: true },   // (okna: windows on the four walls and a door on the wall to the road, as Mombasa's houses have them)
       words: { start: 'ՄԵԿՆԱՐԿ · START', finish: 'ԱՎԱՐՏ · FINISH', fin: 'ՏԱԹԵՎ · TATEV', title: 'ՏԱԹԵՎ · TATEV', sub: 'ՈՐՈՏԱՆԻ ԿԻՐՃ · Հ-46',
         cp: ['#1f3f8a', '#f2a400'], finBg: '#1f3f8a', ban: ['#d90012', '#f2a400'] },
       boards: [['ՏԱԹԵՎ\nTATEV', '#1d4f9a'], ['ՀԱԼԻՁՈՐ\nHALIDZOR', '#1d4f9a'], ['ՍԱՏԱՆԱՅԻ ԿԱՄՈՒՐՋ\nDEVIL\'S BRIDGE', '#6b4a22'], ['ՈՐՈՏԱՆ\nVOROTAN', '#6b4a22'],
@@ -1198,6 +1198,16 @@
         }
         const col = tmpl ? vary([0.92, 0.9, 0.85], RB, 0.04) : vary(HS.cols[Math.floor(RB() * HS.cols.length)], RB, 0.05), H = h0 > 0 ? clamp(h0, 2.6, 12) : tmpl ? 5.6 : hall ? 4.2 : RB() < HS.tall ? 5.8 : 3.0;
         box(gh, x, lo - 1.2, z, L, hi - lo + H + 1.2, W, ang, col, col);
+        if (HS.okna) {   // (the look's own switch: a window 1.2 x 1.3 m every ~3.5 m on each wall and floor, as World.ext.mombasaOkna lays them, and a door 1 x 2.1 m in the
+          // middle of the wall that faces the road; its own random numbers for the door's colour: the houses' unchanged)
+          const ca = Math.cos(ang), sa = Math.sin(ang), inn = [x, hi + H / 2, z], fl = Math.max(1, Math.round(H / 3)), fh = H / fl, PW = (u, y, v) => [x + u * ca - v * sa, y, z + u * sa + v * ca];
+          const nr = vrNear(x, z), dx = nr.i >= 0 ? T.px[nr.i] - x : 0, dz = nr.i >= 0 ? T.pz[nr.i] - z : 1, lu = dx * ca + dz * sa, lv = -dx * sa + dz * ca, dAx = Math.abs(lv) >= Math.abs(lu) ? 0 : 1, dQ = (dAx ? lu : lv) >= 0 ? 1 : -1;
+          const dc = [[0.24, 0.2, 0.17], [0.3, 0.32, 0.36], [0.42, 0.18, 0.14]][Math.floor(rng(LK.seed + 90 + nBld)() * 3)], glass = [0.2, 0.23, 0.27];
+          for (const [D, Hf, ax] of [[L, W / 2 + 0.05, 0], [W, L / 2 + 0.05, 1]]) { const n = Math.max(1, Math.floor(D / 3.5)), sp = D / n, hw = Math.min(1.2, sp * 0.5) / 2;
+            for (const q of [-1, 1]) for (let f = 0; f < fl; f++) for (let k = 0; k < n; k++) { const u = -D / 2 + (k + 0.5) * sp, V = (t, h) => (ax ? PW(q * Hf, h, t) : PW(t, h, q * Hf));
+              if (!f && ax === dAx && q === dQ && k === n >> 1) { gh.quadO(V(u - 0.5, hi), V(u + 0.5, hi), V(u + 0.5, hi + 2.1), V(u - 0.5, hi + 2.1), dc, inn); continue; }
+              const y = hi + f * fh + Math.min(1.0, fh - 1.7); gh.quadO(V(u - hw, y), V(u + hw, y), V(u + hw, y + 1.3), V(u - hw, y + 1.3), glass, inn); } }
+        }
         if (tmpl || (!hall && RB() < HS.gable)) gable(gh, x, hi + H, z, L + 0.5, W + 0.5, tmpl ? Math.min(W * 0.6, 4) : Math.min(W * 0.42, 2.4), ang, vary(HS.roofs ? HS.roofs[Math.floor(RB() * HS.roofs.length)] : HS.roof, RB, 0.05), col);   // (the look's roofs: one of its colours each)
         else box(gh, x, hi + H, z, L + 0.3, 0.22, W + 0.3, ang, HS.flat, HS.flat);
         CR.block(x, z, L + 1, W + 1, ang); nBld++;
