@@ -3,7 +3,7 @@
 //   A) nos zidu boksov (Spa, Bathurst): avto pripelje po odprtini naravnost v konec zidu. Prej: v enem koraku do 1 m vstran brez udarca
 //      (docs/trki-realizem.md, odstopanje 16). Zdaj: čelni udarec, škoda, brez skoka (premik v koraku največ hitrost krat korak).
 //   B) strm začetek ograje iz robov proge (Montreal, Sosnova): prej zdrs vstran brez udarca, zdaj udarec po pravi normali črte ograje.
-// Kar ostane po starem do koraka c7 (boksi, stikalo KR_PIT): avto, ki ga igra že šteje v bokse (sredina na strani boksov), ni v Realistični.
+// Od koraka c7 (boksi, stikalo KR_PIT) velja isto za avto, ki ga igra že šteje v bokse (sredina na strani boksov): nos zidu da čelni udarec.
 //   node tests/celo-zidu.test.js
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const { coreSource } = require('./lib/core.js');
@@ -82,9 +82,16 @@ for (const tid of ['spa', 'bathurst']) {
   const r = tek(C, { tid: 'spa', cv: 6, kmh: 120, kje: predNosom(-1.2) }), s = tek(BREZ.Core, { tid: 'spa', cv: 6, kmh: 120, kje: predNosom(-1.2) });
   check('spa, 1,2 m mimo nosa po stezi: brez dotika, enako kot brez modula', r.dotik === 0 && r.hit === 0 && r.odtis === s.odtis, r.odtis);
 }
-for (const od of [0.2, 0.6, 1.2]) {   // (do c7: avto je v boksih, zato zunaj Realistične; ko c7 vklopi KR_PIT, se ta del testa spremeni)
-  const r = tek(C, { tid: 'spa', cv: 6, kmh: 120, kje: predNosom(od) }), s = tek(BREZ.Core, { tid: 'spa', cv: 6, kmh: 120, kje: predNosom(od) });
-  check(`spa, sredina avta +${od.toFixed(1)} m (igra ga šteje v bokse): do c7 enako kot brez modula`, r.boksi > 300 && r.odtis === s.odtis, `${r.odtis}, skok ${(r.skok * 100).toFixed(0)} cm`);
+for (const od of [0.2, 0.6]) {   // sredina avta že na strani boksov (igra ga šteje v bokse): od c7 (KR_PIT) velja Realistična tudi tu
+  const ime = `spa, sredina avta +${od.toFixed(1)} m (igra ga šteje v bokse)`, o = { tid: 'spa', cv: 6, kmh: 120, kje: predNosom(od) }, o1 = Object.assign({}, o, { cv: 1 });
+  const r = tek(C, o), s = tek(BREZ.Core, o), sim = tek(C, o1);
+  check(`${ime}: Realistična, čelni udarec s škodo, brez skoka vstran`, r.boksi > 300 && r.hit > 15 && r.dmg > 0.02 && r.kmh < 30 && r.skok < 0.02, f(r));
+  check(`${ime}: brez modula je skok brez udarca (test loči staro od novega)`, s.boksi > 300 && s.skok > 0.2 && s.hit < 1 && s.dmg === 0, f(s));
+  check(`${ime}: Simulacija enaka kot brez modula`, sim.odtis === tek(BREZ.Core, o1).odtis, sim.odtis);
+}
+{ // mimo nosa po strani boksov: ista vožnja z modulom in brez njega
+  const o = { tid: 'spa', cv: 6, kmh: 120, kje: predNosom(1.2) }, r = tek(C, o), s = tek(BREZ.Core, o);
+  check('spa, 1,2 m mimo nosa po boksih: enako kot brez modula', r.boksi > 300 && r.dmg === 0 && r.odtis === s.odtis, f(r));
 }
 
 // B) strm začetek ograje iz robov proge
