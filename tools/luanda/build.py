@@ -172,7 +172,8 @@ HEAD = """/* Luanda (theme 'luanda'): the scenery data for js/world-luanda.js (m
    1 retaining, 2 hedge, 3 fence, 4 guard rail, [x, z, ...]]; coast (the land on the left of each line); cliffs (the lower side on the right);
    rail [bridge, tunnel, [x, z, ...]]; marks [label, kind, s, d, outline]; trees [x, z, kind]; bridges [s0, s1] (the road on a bridge);
    onRoad [d after the start, kind, x]: OSM's nodes on the lap's own ways (kind 0 a marked pedestrian crossing, x 1 on a primary or secondary road; 1 a stop
-   sign, 2 a give-way sign, x the lane the line lies across: 1 the lap's own, -1 the oncoming one). Data: © OpenStreetMap contributors (ODbL 1.0: the
+   sign, 2 a give-way sign, x the lane the line lies across: 1 the lap's own, -1 the oncoming one); zel [kind, [x, z, ...]]: OSM's
+   lawns (1), parks (2) and woods (3) within 90 m of the road. Data: © OpenStreetMap contributors (ODbL 1.0: the
    derived data here under the ODbL 1.0); Copernicus DEM GLO-30 (produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence
    and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved); ESA WorldCover 2021 (CC BY 4.0); Meta and
    World Resources Institute, High Resolution Canopy Height Maps (CC BY 4.0). Only geographic and descriptive labels. */
@@ -281,7 +282,7 @@ def build_world():
         'cannons': CANNONS,
         'pas': lanes(), 'nas': opposite(), 'loc': BLOCKS,
         'sem': [r[0] for r in DEC['naCesti'] if r[1] == 'traffic_signals'],
-        'park': car_parks(),
+        'park': car_parks(), 'zel': [[k, [round(v, 1) for v in xy]] for k, _, xy in DEC['zelenje']],
     }
     src = HEAD + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n'
     path = os.path.join(ROOT, 'js', 'data', 'luanda.js'); open(path, 'w').write(src)

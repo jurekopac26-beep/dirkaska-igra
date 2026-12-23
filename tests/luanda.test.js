@@ -130,6 +130,10 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
     DEC.naCesti.length === J.onRoad.length && DEC.naCesti.every(([s, k], i) => k === J.onRoad[i][1] && Math.abs(s - J.onRoad[i][0]) <= 5) &&
     W.loc.length > 0 && W.loc.every(([a, b]) => a >= 0 && b > a && b < T.len) && W.sem.every((s) => s > 0 && s < T.len) && W.park.length === DEC.parkirisca.length,
     `${DEC.naCesti.map(([s], i) => s - J.onRoad[i][0]).join(' ')} m; ${W.park.length} car parks`);
+  // (the lawns, parks and woods: docs/proge/luanda.md, »Drugi krog«; the 61 houses left out on lawns and in the park are counted in the browser: World.stats.brez)
+  check('lawns, parks and woods from OSM (LD.zel): as many as in osm-dec.json, closed outlines of the kinds 1-3; the world leaves its added houses off lawns and parks',
+    W.zel.length === DEC.zelenje.length && W.zel.length > 30 && W.zel.every(([k, xy], i) => k === DEC.zelenje[i][0] && k >= 1 && k <= 3 && xy.length >= 8 && xy.length % 2 === 0 && xy[0] === xy[xy.length - 2] && xy[1] === xy[xy.length - 1]) &&
+    /LD\.zel/.test(txt) && /brez: nBrez/.test(txt), `${W.zel.length} outlines`);
 }
 
 console.log(`\n${n - bad}/${n} OK`);
