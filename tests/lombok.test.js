@@ -80,8 +80,8 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
   const sk = def.sk, inGrid = (g) => { const x1 = g.x0 + g.nx * g.cell, z1 = g.z0 + g.nz * g.cell; for (let i = 0; i < T.N; i++) if (T.px[i] < g.x0 + 300 || T.px[i] > x1 - 300 || T.pz[i] < g.z0 + 300 || T.pz[i] > z1 - 300) return false; return true; };
   const names = 'LOMBOK,KUTA,PRAYA,PUJUT,SEGER,SENGKOL,GERUPUK,MERESE,TANJUNG,RINJANI', roofed = def.stands.filter(s => s[4]).map(s => s[7]).join();
   let farIn = 0; for (const [a, b, sd] of def.stands) for (let d = a; d <= b; d += 5) { const i = T.idx(T.startS + d); if ((sd > 0 ? T.br[i] : T.bl[i]) < 17.5) farIn++; }
-  check('scenery: terrain and land cover 300 m and more round the whole track; 10 grandstands (' + names + '), LOMBOK roofed, each with its barrier 17.5 m or more from the centre line (its front 20 m or more); 1 building',
-    inGrid(def.dem) && inGrid(def.lc) && def.stands.map(s => s[7]).join() === names && roofed === 'LOMBOK' && !farIn && sk.bld.length / 6 === 1, `${sk.bld.length / 6} buildings, roofed ${roofed}, ${farIn} stand places nearer`);
+  check('scenery: terrain and land cover 300 m and more round the whole track; 10 grandstands (' + names + '), LOMBOK roofed, each with its barrier 17.5 m or more from the centre line (its front 20 m or more); 4 buildings (OSM)',
+    inGrid(def.dem) && inGrid(def.lc) && def.stands.map(s => s[7]).join() === names && roofed === 'LOMBOK' && !farIn && sk.bld.length / 6 === 4, `${sk.bld.length / 6} buildings, roofed ${roofed}, ${farIn} stand places nearer`);
   const D = def.dem, bin = Buffer.from(D.b64, 'base64'); let nSea = 0, north = 0;
   for (let j = 0; j < D.nz; j++) for (let i = 0; i < D.nx; i++) if (D.lo + bin[j * D.nx + i] * D.step < sk.sea.y - 0.5) { nSea++; if (D.z0 + j * D.cell < sk.sea.z0) north++; }
   check('scenery: the sea at the finish line\'s height below it (4-5 m), the terrain\'s sea cells under it (1000 or more, none north of the plane\'s edge), the hills on the horizon (def.far, 10 rings to 11.5 km)',
@@ -89,6 +89,14 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
   const polys = (S) => { let n = 0; for (let k = 0; k < (S || []).length; k += 1 + S[k] * 2) n++; return n; }, nB = polys(sk.beach), nK = polys(sk.cliff);
   check('scenery: the coast (OSM): the beaches\' outlines (3 or more, the sand) and the cliffs (1 or more, the rock) on the terrain, the sea\'s plane over the bay to the west (its north edge z < 200 m)',
     nB >= 3 && nK >= 1 && sk.sea.z0 < 200 && sk.sea.d > 4600, `${nB} beaches, ${nK} cliffs, the sea from z ${sk.sea.z0} (${sk.sea.d} m)`);
+  // the tidal bay west of the lap (OSM natural=bay, way 127738544): its outline, how near the lap it comes, the terrain in it partly under the sea's plane
+  const M = sk.mud || [], bay = []; for (let q = 0; q < (M[0] || 0); q++) bay.push([M[1 + q * 2], M[2 + q * 2]]);
+  let bo = { off: 1e9 }, wet = 0, inBay = 0; for (const [x, z] of bay) { const q = near(x, z); if (q.off < bo.off) bo = q; }
+  for (let j = 0; j < D.nz; j++) for (let i = 0; i < D.nx; i++) { const x = D.x0 + i * D.cell, z = D.z0 + j * D.cell; let ins = false;
+    for (let q = 0, r = bay.length - 1; q < bay.length; r = q++) { const [ax, az] = bay[q], [bx, bz] = bay[r]; if ((az > z) !== (bz > z) && x < (bx - ax) * (z - az) / (bz - az) + ax) ins = !ins; }
+    if (ins) { inBay++; if (D.lo + bin[j * D.nx + i] * D.step < sk.sea.y) wet++; } }
+  check('scenery: the tidal bay west of the lap (OSM): one outline, 80-105 m left of the road at its nearest, between 2400 and 2520 m, 15-60 % of its ground under the sea\'s level, the rest mud flats',
+    polys(M) === 1 && bay.length > 50 && bo.off > 80 && bo.off < 105 && bo.lat < 0 && bo.d > 2400 && bo.d < 2520 && inBay > 300 && wet / inBay > 0.15 && wet / inBay < 0.6, `${bay.length} points, ${bo.off.toFixed(0)} m at ${Math.round(bo.d)} m, ${wet} of ${inBay} cells under the sea`);
   const ways = (S) => { let nr = 0, np = 0, inb = 0, short = 0; for (let k = 0; k < S.length;) { const m = S[k]; nr++; if (m < 2) short++;
     for (let q = 0; q < m; q++) { const qq = near(S[k + 1 + q * 2], S[k + 2 + q * 2]); np++; if (Math.abs(qq.lat) < (qq.lat > 0 ? T.br[qq.i] : T.bl[qq.i])) inb++; } k += 1 + m * 2; } return { nr, np, inb, short }; };
   const sv = ways(sk.svc), tr = ways(sk.trk);

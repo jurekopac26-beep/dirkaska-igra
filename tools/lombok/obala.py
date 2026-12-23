@@ -50,6 +50,10 @@ for mem, t in rels:
     for r in rings([ref for ref, role in mem if role in ('outer', '')]):
         p = pts(r)
         if len(p) > 3 and near(p): beach.append(flat(p[:-1]))
-json.dump(dict(about='OSM (ODbL) natural=beach, natural=cliff, place=islet within %d m of the circuit; the frame of lombok.json' % R,
-               beach=beach, cliff=cliff, islet=islet), open(os.path.join(HERE, 'obala.json'), 'w'), separators=(',', ':'))
+# the tidal bay west of the circuit (natural=coastline way 127738544, closed across its mouth) and three buildings north of Turn 11, farther than
+# lombok.json's 60 m from the road (building=yes ways 1154505260-62: their outlines)
+bay = [flat(pts(ways[w][0])) for w in ('127738544',)]
+bld = [flat(pts(ways[w][0])[:-1]) for w in ('1154505260', '1154505261', '1154505262')]
+json.dump(dict(about='OSM (ODbL) natural=beach, natural=cliff, place=islet within %d m of the circuit, the tidal bay to the west (bay), three buildings (bld); the frame of lombok.json' % R,
+               beach=beach, cliff=cliff, islet=islet, bay=bay, bld=bld), open(os.path.join(HERE, 'obala.json'), 'w'), separators=(',', ':'))
 print('beach', len(beach), 'cliff', len(cliff), 'islet', len(islet))

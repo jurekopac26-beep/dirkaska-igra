@@ -56,7 +56,7 @@ NAMES = [   # the commentator's lines at each place (said ~70 m before it): what
     ('Desni proti zahodu', 1498, ['Round the right of Turn 7, heading west!', 'Right, the afternoon sun straight ahead!', 'Through Turn 7, a few metres above the sea!']),
     ('Levi ob tribunah', 1640, ['The left by the grandstands, Turn 8!', 'Left, past the stands, the crowd on its feet!', 'Through Turn 8, all eyes on the field!']),
     ('Ravnina proti morju', 1960, ['Down the straight towards the sea!', 'Flat out, the Indian Ocean dead ahead!', 'The long run down to the coast, the surf just beyond the fence!']),
-    ('Desni ob morju', 2178, ['Hard on the brakes for the right by the sea!', 'The tight right of Turn 10, the beach three hundred metres away!', 'Round Turn 10, and the run north, the volcano far ahead!']),
+    ('Desni ob morju', 2178, ['Hard on the brakes for the right by the sea!', 'The tight right of Turn 10, the sea two hundred metres away!', 'Round Turn 10, and the run north, the volcano far ahead!']),
     ('Desni pod gričem', 2483, ['The right under the knoll, Turn 11!', 'Right, round the foot of the knoll, the beaches behind it!', 'Through Turn 11, Bukit Tanakbeak on the skyline to the west!']),
     ('Levi na sever', 2692, ['The left of Turn 12, heading north, Rinjani on the skyline!', 'Left, past the stands, the long climb to the volcano a world away!', 'Through Turn 12, the big mountain of Lombok straight ahead!']),
     ('Levi proti zahodu', 3030, ['The left of Turn 13, out to the west!', 'Left, just past the stream in its culvert!', 'Round Turn 13, the coastal plain all around!']),
@@ -152,6 +152,25 @@ def sea_mask(A):   # the ground model's sea: its cells at 0 m (Copernicus DEM's 
     lab, n = ndimage.label(A <= 0.05); edge = set(np.unique(np.r_[lab[0], lab[-1], lab[:, 0], lab[:, -1]])) - {0}
     return np.isin(lab, list(edge))
 
+def bay_ground(X, Z, hv):   # the tidal bay west of the circuit (OSM's coastline, obala.json bay): the model (its surface 0.3-2 m) has it as dry land
+    # -> its flats: mud from BAY_RIM above the sea at the shore down to the shallow water in its middle, where the model is lowest and
+    # the shore farthest (BAY_WATER of its area: ESA WorldCover's share of water by its east shore), a channel out through its mouth; [heights, inside]
+    q = np.array(mv(json.load(open(os.path.join(HERE, 'obala.json')))['bay'][0])).reshape(-1, 2); ins = np.zeros(X.shape, bool); d = np.full(X.shape, 1e9)
+    for (ax, az), (bx, bz) in zip(q, np.roll(q, -1, 0)):
+        if az != bz: ins ^= ((az > Z) != (bz > Z)) & (X < (bx - ax) * (Z - az) / (bz - az) + ax)
+        dx, dz = bx - ax, bz - az; t = np.clip(((X - ax) * dx + (Z - az) * dz) / max(dx * dx + dz * dz, 1e-9), 0, 1)
+        d = np.minimum(d, np.hypot(X - ax - dx * t, Z - az - dz * t))
+    low = ndimage.gaussian_filter(np.minimum(hv, 4 - H0), 1.5) + H0 - np.minimum(d, 90) / 45   # (low: low ground far from the shore)
+    ok = ins & (d > 20); wet = low <= np.quantile(low[ok], min(1, BAY_WATER * ins.sum() / ok.sum())); wet &= ok
+    ch = np.full(X.shape, 1e9)
+    for (ax, az), (bx, bz) in zip(BAY_MOUTH, BAY_MOUTH[1:]):
+        dx, dz = bx - ax, bz - az; t = np.clip(((X - ax) * dx + (Z - az) * dz) / (dx * dx + dz * dz), 0, 1); ch = np.minimum(ch, np.hypot(X - ax - dx * t, Z - az - dz * t))
+    h = hv.copy(); rim = np.clip(d / 60, 0, 1); h[ins] = (-H0 + BAY_RIM[0] + (BAY_RIM[1] - BAY_RIM[0]) * rim)[ins]
+    h[wet | (ch < 18)] = -H0 + BAY_DEEP
+    return h, ins
+BAY_WATER = 0.3; BAY_RIM = (0.75, 0.3); BAY_DEEP = -0.8   # (m from the sea's level; the grid's steps are ~0.6 m)
+BAY_MOUTH = [(-505, 1010), (-515, 1075), (-550, 1140), (-610, 1175), (-690, 1190), (-760, 1185), (-850, 1140)]   # (the channel through the mouth to the open water)
+
 def scenery():
     M = 560; c = 16
     x0 = math.floor((P[:, 0].min() - M) / c) * c; z0 = math.floor((P[:, 1].min() - M) / c) * c
@@ -162,6 +181,7 @@ def scenery():
     gd, ad = grid('dem'); A = ad.astype(np.float64) / 10 - 100; SM = sea_mask(A); A[SM] = SEA_FLOOR; A[~SM] = np.maximum(A[~SM], LAND_MIN)
     ad2 = np.round((A + 100) * 10)
     X, Z = np.meshgrid(x0 + np.arange(nx) * c, z0 + np.arange(nz) * c); hv = sample(gd, ad2, X, Z, True) - H0
+    hv, _ = bay_ground(X, Z, hv)
     lo = math.floor(hv.min() - 2); step = max(0.25, math.ceil((hv.max() + 2 - lo) / 254 * 20) / 20)
     dem = np.clip(np.round((hv - lo) / step), 0, 255)
     D = dict(x0=x0, z0=z0, nx=nx, nz=nz, cell=c, lo=lo, step=step, base=0, noise=0.12, b64=b64bytes(dem))
@@ -179,9 +199,10 @@ def scenery():
             cls[(wc == 50) & (lu != 10)] = 3   # (built-up inside the circuit's grounds (OSM): its paved run-offs and roads, the builder's own: grass)
             cls[lu == 9] = 1; cls[lu == 8] = 2; cls[(lu == 1) | (lu == 2) | (lu == 14)] = 3
             for k in range(4): votes[k] += (cls == k)
-    lc = votes.argmax(0).astype(np.uint8)
+    X, Z = np.meshgrid(x0 + (np.arange(lnx) + 0.5) * c, z0 + (np.arange(lnz) + 0.5) * c)
+    lc = votes.argmax(0).astype(np.uint8); lc[bay_ground(X, Z, np.zeros(X.shape))[1]] = 0   # (nothing grows on the bay's flats)
     LC = dict(x0=x0, z0=z0, nx=lnx, nz=lnz, cell=c, rle=rle_lc(lc))
-    # the buildings by the circuit (OSM, within 60 m): [x, z, length, width, angle (deg), height]: only the long building beyond the end of
+    # the buildings by the circuit (OSM): [x, z, length, width, angle (deg), height]: within 60 m only the long building beyond the end of
     # the pit lane (the paddock's: its garages, World's pitBox, stand where OSM's pit building is; OSM's grandstands: def.stands)
     bld = []
     for b in J['bld']:
@@ -191,6 +212,10 @@ def scenery():
         if l > 40 and w < 12 and d > 0: continue   # (the main grandstand's parts along the main straight: def.stands)
         hh = hgt if hgt > 0 else 9.0 if l * w > 2000 else 7.5 if l * w > 500 else 5.5 if l * w > 100 else 3.2
         bld += [round(x, 1), round(z, 1), round(l, 1), round(w, 1), round(math.degrees(ang)), hh]
+    # and the three of 22 x 22 m north of Turn 11 (obala.json bld, OSM's outlines; no height in OSM: 5.5 m)
+    for q in json.load(open(os.path.join(HERE, 'obala.json')))['bld']:
+        q = np.array(mv(q)).reshape(-1, 2); a, b = q[1] - q[0], q[2] - q[1]; m = q.mean(0); ang = math.degrees(math.atan2(a[1], a[0]))
+        bld += [round(float(m[0]), 1), round(float(m[1]), 1), round(math.hypot(*a), 1), round(math.hypot(*b), 1), round((ang + 90) % 180 - 90), 5.5]
     # the pit building's paddock half (OSM's outline, bldOutline: World's pitBox garages are 9 m deep, OSM's building ~23 m, its back wall
     # -48.7 .. -53.5 m left of the line): [x, z, length, width, angle (deg), s] blocks from the garages' back wall (bw + 27 m) to OSM's,
     # and its 7 small annexes on the paddock (OSM's 4-point bays of the outline), up to the garages' roof (World: s's road + 8.25 m)
@@ -237,11 +262,11 @@ def scenery():
     cx = float(P[:, 0].mean()); jz = np.nonzero(SM.any(1))[0]; zs = math.floor((gd['z0'] + jz.min() * gd['cell'] - 20) / 10) * 10
     SEA = dict(y=round(-H0, 2), x=round(cx, 1), z0=zs, d=round(1450 - zs + 4600, -1))
     # the coast (tools/lombok/obala.json, OSM): the beaches' outlines (beach: [n, x0, z0, ...] closed, the sand), the cliffs (cliff: [n, x0, z0, ...],
-    # the rock along them), the islet off the bay (islet: [n, x0, z0, ...]); only what lies on the terrain's grid
+    # the rock along them), the islet off the bay (islet: [n, x0, z0, ...]), the tidal bay's flats (mud: [n, x0, z0, ...] closed); only what lies on the terrain's grid
     O = json.load(open(os.path.join(HERE, 'obala.json'))); X1 = x0 + (nx - 1) * c; Z1 = z0 + (nz - 1) * c
     def on(q): return any(x0 < q[k] < X1 and z0 < q[k + 1] < Z1 for k in range(0, len(q), 2))
     def pack(L): out = []; [out.extend([len(q) // 2] + q) for q in map(mv, L) if on(q)]; return out
-    return D, LC, dict(bld=bld, pb=pb, svc=svc, trk=trk, brg=brg, str=str_, sea=SEA, beach=pack(O['beach']), cliff=pack(O['cliff']), islet=pack(O['islet']))
+    return D, LC, dict(bld=bld, pb=pb, svc=svc, trk=trk, brg=brg, str=str_, sea=SEA, beach=pack(O['beach']), cliff=pack(O['cliff']), islet=pack(O['islet']), mud=pack(O['bay']))
 
 # ---- the horizon (def.far for Riverside's rsFar): the highest ground in rings round the circuit (the hills of south Lombok, the headlands) ----
 FAR_R = [1500, 2000, 2700, 3500, 4500, 5600, 7000, 8500, 10000, 11500]   # the rings' outer distances (m from the circuit's middle; the far grid reaches ~12 km)
@@ -298,11 +323,11 @@ var TRACK_DEFS = TRACK_DEFS || [];
   // coastal plain, %(hmin)s .. %(hmax)s m round the lap.
   // Scenery data for the world builder (js/world-lombok.js on js/world-rbring.js): terrain (dem: the same model, 16 m cells, heights above
   // the finish line, the sea's cells lowered under the water), land cover (lc, 16 m cells: 0 the grass and the bare earth, 1 the trees, 2 the
-  // scrub, 3 the villages and the car parks: ESA WorldCover, the canopy height and OSM), and sk: the building beyond the pit lane (bld: [x,
+  // scrub, 3 the villages and the car parks: ESA WorldCover, the canopy height and OSM), and sk: the building beyond the pit lane and three north of Turn 11 (bld: [x,
   // z, length, width, angle (deg), height]: OSM), the pit building's paddock half behind the garages and its 7 annexes (pb: [x, z, length,
   // width, angle (deg), s]: OSM's outline, up to the garages' roof), the service roads and the dirt tracks round the circuit (svc, trk: [points, x, z, ...]:
   // OSM; brg: the bridges of both, bridge=yes), the streams (str: [points, culvert (1 in its pipe under a road, 0 open), x, z, ...]: OSM
-  // waterway=stream), the sea (sea: its level and the plane's middle x and north edge z0: Copernicus DEM's sea); the horizon (far: the
+  // waterway=stream), the sea (sea: its level and the plane's middle x and north edge z0: Copernicus DEM's sea), the tidal bay west of the circuit (mud: OSM's coastline, its ground lowered to flats and shallow water); the horizon (far: the
   // highest ground in rings round the circuit, Copernicus DEM, for Riverside's rsFar; far2 its rings from 14 to 112 km, a step of 15 m:
   // Rinjani north-north-east, Agung on Bali west-north-west, tools/lombok/far2.py).
   // The names: plain descriptions only (no names of people, firms, races or the circuit).

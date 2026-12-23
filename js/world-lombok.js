@@ -112,25 +112,25 @@
   const lbSegD = (x, z, ax, az, bx, bz) => { const dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz, t = l2 > 0 ? clamp(((x - ax) * dx + (z - az) * dz) / l2, 0, 1) : 0; return Math.hypot(x - ax - dx * t, z - az - dz * t); };
   const lbHs = (x, z) => { const s = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453; return s - Math.floor(s); };
   let LBC = null;
-  function lbCoast() {   // once per track definition: the beaches' sand and the cliffs' rock on a 5 m raster from OSM's outlines (def.sk.beach, def.sk.cliff)
+  function lbCoast() {   // once per track definition: the beaches' sand, the cliffs' rock and the tidal bay's mud on a 5 m raster from OSM's outlines (def.sk.beach, def.sk.cliff, def.sk.mud)
     const def = API.T.def; if (LBC && LBC.def === def) return LBC.at;
-    const sk = def.sk || {}, B = lbPolys(sk.beach || [], 0).map((o) => o.p), K = lbPolys(sk.cliff || [], 0).map((o) => o.p), C = 5, E = 24;
+    const sk = def.sk || {}, B = lbPolys(sk.beach || [], 0).map((o) => o.p), K = lbPolys(sk.cliff || [], 0).map((o) => o.p), F = lbPolys(sk.mud || [], 0).map((o) => o.p), C = 5, E = 24;
     let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9;
-    for (const p of B.concat(K)) for (const [x, z] of p) { x0 = Math.min(x0, x); z0 = Math.min(z0, z); x1 = Math.max(x1, x); z1 = Math.max(z1, z); }
+    for (const p of B.concat(K, F)) for (const [x, z] of p) { x0 = Math.min(x0, x); z0 = Math.min(z0, z); x1 = Math.max(x1, x); z1 = Math.max(z1, z); }
     if (x0 > x1) { LBC = { def, at: null }; return null; }
-    x0 -= E; z0 -= E; const nx = Math.ceil((x1 + E - x0) / C) + 1, nz = Math.ceil((z1 + E - z0) / C) + 1, sand = new Float32Array(nx * nz), rock = new Float32Array(nx * nz);
+    x0 -= E; z0 -= E; const nx = Math.ceil((x1 + E - x0) / C) + 1, nz = Math.ceil((z1 + E - z0) / C) + 1, sand = new Float32Array(nx * nz), rock = new Float32Array(nx * nz), mud = new Float32Array(nx * nz);
     const cells = (ax, az, bx, bz, f) => { for (let j = Math.max(0, Math.floor((az - z0) / C)); j <= Math.min(nz - 1, Math.ceil((bz - z0) / C)); j++) for (let i = Math.max(0, Math.floor((ax - x0) / C)); i <= Math.min(nx - 1, Math.ceil((bx - x0) / C)); i++) f(j * nx + i, x0 + i * C, z0 + j * C); };
-    for (const p of B) {   // (the sand: soft 4 m round the outline)
+    for (const [A, L] of [[sand, B], [mud, F]]) for (const p of L) {   // (the sand, the mud: soft 4 m round the outline)
       let ax = 1e9, az = 1e9, bx = -1e9, bz = -1e9; for (const [x, z] of p) { ax = Math.min(ax, x); az = Math.min(az, z); bx = Math.max(bx, x); bz = Math.max(bz, z); }
       cells(ax - 5, az - 5, bx + 5, bz + 5, (k, x, z) => { let ins = false, d = 1e9;
         for (let q = 0, r = p.length - 1; q < p.length; r = q++) { const [qx, qz] = p[q], [rx, rz] = p[r];
           if ((qz > z) !== (rz > z) && x < (rx - qx) * (z - qz) / (rz - qz) + qx) ins = !ins; d = Math.min(d, lbSegD(x, z, qx, qz, rx, rz)); }
-        sand[k] = Math.max(sand[k], sstep(-4, 4, ins ? d : -d)); }); }
+        A[k] = Math.max(A[k], sstep(-4, 4, ins ? d : -d)); }); }
     for (const p of K) for (let q = 0; q + 1 < p.length; q++) { const [ax, az] = p[q], [bx, bz] = p[q + 1];   // (the rock: the cliff's face and 14 m round it, fading out by 22 m)
       cells(Math.min(ax, bx) - 22, Math.min(az, bz) - 22, Math.max(ax, bx) + 22, Math.max(az, bz) + 22, (k, x, z) => { rock[k] = Math.max(rock[k], sstep(22, 12, lbSegD(x, z, ax, az, bx, bz))); }); }
     const bl = (A, k, fu, fw) => lerp(lerp(A[k], A[k + 1], fu), lerp(A[k + nx], A[k + nx + 1], fu), fw);
-    const at = (x, z, o) => { const u = (x - x0) / C, w = (z - z0) / C, i = Math.floor(u), j = Math.floor(w); o[0] = o[1] = 0;   // (o: [sand, rock], 0..1)
-      if (i < 0 || j < 0 || i >= nx - 1 || j >= nz - 1) return o; const k = j * nx + i; o[0] = bl(sand, k, u - i, w - j); o[1] = bl(rock, k, u - i, w - j); return o; };
+    const at = (x, z, o) => { const u = (x - x0) / C, w = (z - z0) / C, i = Math.floor(u), j = Math.floor(w); o[0] = o[1] = o[2] = 0;   // (o: [sand, rock, mud], 0..1)
+      if (i < 0 || j < 0 || i >= nx - 1 || j >= nz - 1) return o; const k = j * nx + i; o[0] = bl(sand, k, u - i, w - j); o[1] = bl(rock, k, u - i, w - j); o[2] = bl(mud, k, u - i, w - j); return o; };
     LBC = { def, at }; return at;
   }
   let LBS = null, lbPad0 = null;
@@ -444,16 +444,19 @@
   // LK.extra: the service roads and the dirt tracks, the building past the pit lane (an OSM outline as a box: white render, a grey roof), the
   // sea, the horizon, the low growth; before the crowds and the trees, which keep clear of them
   function lbExtra(o) {
-    const { scen, exclPush, CR, root, out, tex } = o, sk = API.T.def.sk || {}, R = rng(7337), st = { road: 0, buildings: 0, sea: 0, far: 0, str: 0, culverts: 0, bridges: 0, bushes: 0, tufts: 0, tuftChunks: 0 };
+    const { scen, exclPush, CR, root, out, tex } = o, sk = API.T.def.sk || {}, R = rng(7337), st = { road: 0, buildings: 0, sea: 0, far: 0, str: 0, culverts: 0, bridges: 0, bushes: 0, tufts: 0, tuftChunks: 0, mud: 0 };
     lbWays(o, sk.svc || [], 2.5, [0.9, 0.9, 0.92], tex.asphalt, 'lombok service roads', st);
     lbWays(o, sk.trk || [], 1.75, [0.98, 0.8, 0.66], tex.sand, 'lombok dirt tracks', st);
     const b6 = sk.bld || [], WALL = [[0.94, 0.93, 0.9], [0.9, 0.88, 0.82]], ROOF = [[0.5, 0.52, 0.54], [0.38, 0.4, 0.42]];
     for (let k = 0; k < b6.length; k += 6) {
       const [x, z, L, W, deg, h] = b6.slice(k, k + 6), rot = deg * Math.PI / 180, c = Math.cos(rot), s = Math.sin(rot);
-      let y = 1e9; for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) y = Math.min(y, nrGround(x + (a * L * c - b * W * s) / 2, z + (a * L * s + b * W * c) / 2));
-      box(scen.get(x, z), x, y - 0.4, z, L, h + 0.4, W, rot, WALL[Math.floor(R() * 2)], ROOF[Math.floor(R() * 2)], true);
-      exclPush(x, z, Math.hypot(L, W) / 2 + 2); CR.avoid(x, z, Math.hypot(L, W) / 2 + 1); st.buildings++;
+      let y = 1e9, yh = -1e9; for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const g = nrGround(x + (a * L * c - b * W * s) / 2, z + (a * L * s + b * W * c) / 2); y = Math.min(y, g); yh = Math.max(yh, g); }
+      box(scen.get(x, z), x, y - 0.4, z, L, Math.max(h, yh - y + 3) + 0.4, W, rot, WALL[Math.floor(R() * 2)], ROOF[Math.floor(R() * 2)], true);
+      exclPush(x, z, Math.hypot(L, W) / 2 + 2); CR.avoid(x, z, Math.hypot(L, W) / 2 + 1); st.buildings++;   // (on a slope: the roof 3 m over the ground at the uphill side)
     }
+    const CO = lbCoast(), cs = [0, 0, 0];   // (no trees on the tidal bay's flats)
+    if (CO) for (const { p } of lbPolys(sk.mud || [], 0)) { let ax = 1e9, az = 1e9, bx = -1e9, bz = -1e9; for (const [x, z] of p) { ax = Math.min(ax, x); az = Math.min(az, z); bx = Math.max(bx, x); bz = Math.max(bz, z); }
+      for (let z = az; z <= bz; z += 10) for (let x = ax; x <= bx; x += 10) if (CO(x, z, cs)[2] > 0.5) { exclPush(x, z, 7.5); st.mud++; } }
     // the pit building's paddock half behind the garages (pitBox: 9 m deep, OSM's building ~23 m) and its annexes: OSM's outline, the
     // garages' white, up to their roof (s's road + 8.25 m)
     const pb = sk.pb || [], T = API.T, PW = [0.95, 0.95, 0.94], PR = [0.84, 0.85, 0.87];
@@ -485,7 +488,7 @@
       farm: { wall: [0.94, 0.92, 0.86], roof: [0.6, 0.3, 0.2], end: [0.9, 0.88, 0.82], barn: [0.55, 0.45, 0.35], barnRoof: [0.6, 0.3, 0.2], barnEnd: [0.52, 0.42, 0.32] },
       tvSkip: [3, 5, 8, 11, 13], recov: [0, 9, 15], photo: [0, 2, 9, 15, 16], jets: [ID[0], [0.97, 0.97, 0.97], ID[0]],   // (TV towers at the big corners, not at the kinks and the second parts of the double corners)
       colMod: (P) => {   // the south coast of Lombok at the end of the dry season: the plain's grass straw-green, paler and browner in patches, the red earth bare in places; the circuit's watered lawns green by the track; the scrub's ground dark olive; the car parks dusty grey; the beaches' pale sand
-        const SY = ((API.T.def.sk || {}).sea || {}).y, CO = lbCoast(), cs = [0, 0]; lbStrPrep();
+        const SY = ((API.T.def.sk || {}).sea || {}).y, CO = lbCoast(), cs = [0, 0, 0]; lbStrPrep();
         return (x, z, c, dd) => {
           const n = P.n5(x * 0.55 + 700, z * 0.55), m = P.n3(x * 1.6 + 300, z * 1.6), k = 0.95 + (n - 0.5) * 0.16 + (m - 0.5) * 0.1;
           const fm = nrLCf(x, z, 0), sc = nrLCf(x, z, 2), se = nrLCf(x, z, 3), far = sstep(3, 15, dd == null ? 99 : dd), v = 0.92 + 0.12 * m;   // (the lawns by the track watered: green, to a few metres beyond the barriers)
@@ -499,8 +502,10 @@
           if (se > 0) { const t = se * 0.85 * far; c[0] = lerp(c[0], 1.8 * v, t); c[1] = lerp(c[1], 1.24 * v, t); c[2] = lerp(c[2], 2.4 * v, t); }
           if (CO) CO(x, z, cs); const rk = cs[1] * (0.75 + 0.25 * m) * far;   // (the cliffs' rock (OSM): grey-brown, the scrub thinned on it)
           if (rk > 0) { c[0] = lerp(c[0], 1.55 * v, rk); c[1] = lerp(c[1], 1.38 * v, rk); c[2] = lerp(c[2], 1.6 * v, rk); }
-          if (SY != null) { const sand = Math.max(cs[0], sstep(1.8, 0.6, nrDem(x, z) - SY) * (1 - cs[1])) * far;   // (the beaches (OSM's outlines) and the shore elsewhere: pale sand down to the water)
-            if (sand > 0) { c[0] = lerp(c[0], 2.3 * v, sand); c[1] = lerp(c[1], 1.75 * v, sand); c[2] = lerp(c[2], 2.3 * v, sand); } }
+          if (SY != null) { const sand = Math.max(cs[0], sstep(1.8, 0.6, nrDem(x, z) - SY) * (1 - cs[1])) * (1 - cs[2]) * far;   // (the beaches (OSM's outlines) and the shore elsewhere: pale sand down to the water)
+            if (sand > 0) { c[0] = lerp(c[0], 2.3 * v, sand); c[1] = lerp(c[1], 1.75 * v, sand); c[2] = lerp(c[2], 2.3 * v, sand); }
+            if (cs[2] > 0) { const t = cs[2] * far, w = sstep(1.0, 0.1, nrDem(x, z) - SY), q = v * (0.9 + 0.2 * n);   // (the tidal bay's flats: grey-brown mud, darker and wetter toward the water)
+              c[0] = lerp(c[0], lerp(1.5, 1.05, w) * q, t); c[1] = lerp(c[1], lerp(1.08, 0.76, w) * q, t); c[2] = lerp(c[2], lerp(1.55, 1.2, w) * q, t); } }
           if (LBS) { const w = lbCarve(x, z, 4) * far;   // (the streams' swales: damp ground, greener along the banks)
             if (w > 0) { const C = LB_STR === 'c', t = Math.min(1, w * 1.4) * (C ? 0.8 : 0.6), g = C ? [0.85, 1.05, 0.72] : [1.0, 1.05, 0.82];
               c[0] = lerp(c[0], g[0] * v, t); c[1] = lerp(c[1], g[1] * v, t); c[2] = lerp(c[2], g[2] * v, t); } }
