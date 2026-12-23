@@ -1239,10 +1239,10 @@
     });
     for (const c of PER ? [] : T.corners) {   // braking boards (300, 200, 100 m) before the slow corners, on the outside
       if (c.sev < 3) continue; const side = -c.dir;
-      // (opt-in: one set a corner and none across another: not where Track.brakeBoards has the corner's boards, nor a board with another slow corner between it and its own; its place stays clear, so the rest of the scenery stands as before)
+      // (opt-in: one set a corner and none across another: not where Track.brakeBoards has the corner's boards, nor a board with another slow corner between it and its own (a 300 or 200 also not from inside another corner nor across another's Track.brakeBoards; the 100 stays, so no corner loses its last board); its place stays clear, so the rest of the scenery stands as before)
       const own = LK.tableEnkrat && T.brakeBoards().some(z => Math.abs(((z.s - c.i0 * ds) % L + L * 1.5) % L - L / 2) < 60);
       [300, 200, 100].forEach((m, k) => { const s = wrapS(c.i0 * ds - m + 30), i = T.idx(s); if ((side > 0 ? T.br[i] : T.bl[i]) < w + 3 || (side === PSD && PD && T.pitAt(s))) return;
-        if (LK.tableEnkrat && (own || T.corners.some(o => o !== c && o.sev >= 3 && wrapS(o.i0 * ds - s) < m - 30))) { const [x, z] = onSide(mimo(s, side, 1.6), side, 1.6); exclPush(x, z, 3); return; }
+        if (LK.tableEnkrat && (own || T.corners.some(o => o !== c && o.sev >= 3 && wrapS((m > 100 ? o.i1 : o.i0) * ds - s) < m - 30) || (m > 100 && T.brakeBoards().some(z => wrapS(z.s - s) < m - 30)))) { const [x, z] = onSide(mimo(s, side, 1.6), side, 1.6); exclPush(x, z, 3); return; }
         signPost(s, side, 1.6, AT.brake + k, 1.6, 1.1, 1.3); });
     }
     if (T.drs) { const kD = AT.ban + BAN.findIndex(b => b[0] === 'DRS');   // DRS boards where each zone opens, on the side with more room
