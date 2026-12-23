@@ -48,7 +48,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // the front: the foot of the plate bumper, the bonnet's top, the narrow grille, the indicators, the lamps (on the bumper, before the
       // grille, over the windscreen in the light bar's place)
       aero: { xf: 2.42, xr: -2.22, w: 0.9, yf: 0.47, yr: 0.42, ws: 1.1, canY: 0.52 },
-      hauba: { x0: 0.98, x1: 2.18, w: 0.84, rel: true },
+      hauba: { x0: 0.98, x1: 1.8, w: 0.84, rel: true, bulge: 0.65 },   // (x1: the scoops and the bulges end behind the start number; the panels' front beside and under it: hoodFront, below)
       maska: { x: 2.262, y0: 0.9, lean: 0, yc: 0.9, w: 0.56, h: 0.3, comb: 1.4, parts: ['fenderL', 'fenderR'] },
       zmigavci: { front: { x: 2.262, y: 0.84, z: 0.78, w: 0.1, h: 0.05 }, side: { x: 0.9, y: 1.1, z: 0.934, hosts: ['fenderL', 'fenderR'] },
         rear: { x: -2.222, y: 0.54, z: 0.79, part: 'bumperR' }, mirror: { x: 0.7555, y: 1.33, z: 0.98, w: 0.07, parts: ['mirrorL', 'mirrorR'] } },
@@ -144,10 +144,19 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         for (const sd of [-1, 1]) K.rect(2.261, 0.915, sd * 0.64, 0.28, 0.018, LED, { host: sd < 0 ? 'headL' : 'headR' });
         K.deli('zmigavci', () => { for (const sd of [-1, 1]) K.rect(2.26, 0.84, sd * 0.79, 0.08, 0.05, AMB); });
         // ---- the bonnet: the raised scoop for the V8 (its intake facing forward), the ridge from it down to the grille ----
+        // (the garage's flat panels and the race bonnet's stripe go on from mounts.hauba's x1 to the bonnet's front edge, under the start
+        // number: the same cells, the same shades: js/deli/spredaj.js, hauba)
+        const CF = [0.075, 0.078, 0.085], CFW = [0.094, 0.097, 0.106], BARE = [0.58, 0.6, 0.64], DRY = [0.12, 0.125, 0.135], DRYW = [0.085, 0.088, 0.096];
+        const front = (x0, x1, w, nx, nz, lift, c1, c2) => { const p = (i, j) => { const x = x0 + (x1 - x0) * i / nx, z = -w + 2 * w * j / nz; return [x, L.topY(x, z) + lift, z]; };
+          for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { const A = p(i, j), B1 = p(i + 1, j), C = p(i + 1, j + 1), D1 = p(i, j + 1), f = (i + j + (K.hi ? 10 : 5)) % 2;
+            if (!c2) K.face([A, D1, C, B1], c1); else if (f) { K.face([A, C, B1], c1); K.face([A, D1, C], c2); } else { K.face([A, D1, B1], c2); K.face([B1, D1, C], c1); } } };
+        const hoodFront = (n) => { const c = n === 3 || n === 4 ? [BARE] : n === 12 ? [DRY, DRYW] : n === 9 || n === 10 || n === 11 || n === 16 ? [CF, CFW] : null;
+          if (c) front(1.8, 2.18, 0.84, K.hi ? 5 : 2, K.hi ? 8 : 4, 0.005, c[0], c[1]);
+          if (n === 13) front(1.79, 2.17, 0.2 * 0.84 / 0.645, 1, 1, 0.007, [0.06, 0.06, 0.065]); };
         K.part('hood', () => K.deli('hauba', () => {   // (the garage's bonnet top in their place: mounts.hauba)
           K.skin([[1.62, 0.11, 0.32], [1.0, 0.025, 0.36]].map(([x, h, w]) => { const y = L.topY(x, 0) - 0.004; return [[x, y, -w], [x, y + h, -w * 0.84], [x, y + h, w * 0.84], [x, y, w]]; }), P, DK, null, { part: 'hood' });
           K.skin([[2.18, 0.012, 0.05], [1.62, 0.05, 0.12]].map(([x, h, w]) => { const y = L.topY(x, 0) - 0.004; return [[x, y, -w], [x, y + h, 0], [x, y, w]]; }), P, P, null, { part: 'hood' });
-        }));
+        }, hoodFront));
         // ---- the plate bumper under the nose: the winch in its middle, the red shackles, two square lamps ----
         K.part('bumperF', () => {
           K.box(2.34, 0.47, 0, 0.16, 0.22, 1.9, 0, DK, null, true);
