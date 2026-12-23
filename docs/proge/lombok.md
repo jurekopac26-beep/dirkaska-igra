@@ -68,7 +68,7 @@ Vožnja v pogledu za avtom na 43 mestih (vsakih 100 m) in primerjava s svežim i
 
 **Popravljeno (prekrivanje, dokazano s servisnimi cestami iz OSM):**
 - živali jas so stale na servisnih cestah (bivol pri 144 m levo 2,8 m od osi ceste, čaplja pri ~3840 m desno 1,4 m, bivol pri ~3997 m levo 5,1 m): Lombok ima zdaj svoj `lifeAvoid` (servisne ceste, kolovozi, parkirišča), kot Buriram;
-- drevesa, grmi in šopi trave na servisnih cestah in kolovozih (npr. drevo pri 3123 m levo in pri 2687 m levo, 148 šopov): izključitveni krogi so bili vsakih 8 m in so puščali vrzeli, zdaj so vsake 4 m (šopov na narisani cesti po meritvi 23. 12.: 110 → 0). Ker je seme isto, izid pa drug, je približno polovica dreves in grmov za ograjo na drugih mestih (število in vrste enaki do ~10 %).
+- drevesa, grmi in šopi trave na servisnih cestah in kolovozih (npr. drevo pri 3123 m levo in pri 2687 m levo; šopov na narisani cesti po meritvi 23. 12.: 110 → 0): izključitveni krogi so bili vsakih 8 m in so puščali vrzeli, zdaj so vsake 4 m. Ker je seme isto, izid pa drug, je približno polovica dreves in grmov za ograjo na drugih mestih (število in vrste enaki do ~10 %).
 
 **Nadaljnje delo (samo zapisano, koda ni spremenjena):** med koncem narisane ceste in ograjo, kjer ima OSM cesto, igra pa travo, je še 42 šopov več kot 0,5 m znotraj pasu ceste (prej 87). Postavlja jih `lbVeg` v `js/world-lombok.js` (ne skupna koda), ker `lbWays` tam ne doda izključitvenih krogov. Levo: 2138, 2625, 2887–2933 in 3157 m; desno: 100, 740, 768, 1096, 1108, 1166, 1186–1198, 1224, 1594–1620, 2082–2084 in 2599–2605 m. Če se asfalt podaljša do ograje (vprašanje 2, a), jih je treba umakniti.
 
@@ -76,7 +76,7 @@ Meritve: odtisi `px, pz, nx, nz, bl, br, hy, k` (2145 točk) so pred spremembo i
 
 **Vprašanja (odloči uporabnik):**
 1. **Bivoli na sivem pasu** (`bivoli-420.png`, `bivoli-545.png`): po popravku so vse tri skupine (438, 524 in 566 m levo) na golem sivem pasu za ograjo (Sentinel-2: asfalt ali prod). a) pusti; **b) živali samo na travi in suhi travi (priporočeno; lahko jih ob progi ostane manj ali nič)**; c) brez živali ob progi.
-2. **Servisne ceste, ki v OSM prečkajo progo** (pri ~1792, 2096, 2628 in 3164 m; `cesta-2600.png`): narisane so do ~6,5–9 m pred ograjo in se tam končajo (izmerjeno 23. 12.). **a) podaljšaj asfalt do ograje, brez vrat, ker jih OSM tam nima (priporočeno)**; b) pusti.
+2. **Servisne ceste, ki v OSM prečkajo progo** (pri ~1792, 2096 in 2628 m; pri 3164 m pot pride samo z leve in se konča na osi, proge ne prečka; `cesta-2600.png`): narisane so do ~6,5–9 m pred ograjo in se tam končajo (izmerjeno 23. 12.). **a) podaljšaj asfalt do ograje, brez vrat, ker jih OSM tam nima (priporočeno)**; b) pusti.
 3. **Čaplje**: po popravku naključno ni nobene (prej 2 od 5 skupin). a) pusti izid semena (priporočeno skupaj z 1b, ker se mesta tako ali tako znova izberejo); b) določi vsaj eno skupino čapelj ob potokih.
 
 Ni preverjeno v tej fazi: lega temeljev stavb na hribu (1,97–2,56 km) glede na tla, palme med stojnicami dirkalnega dne pri ~800 m. Pas ob obzorju čaka #2100, table 300/200/100 dela #2173. Napaka v skupni kodi (samo opis): `js/world-zivali.js` brez kljuke `lifeAvoid` ne ve za ravne ceste sveta, zato jo mora imeti vsaka proga s servisnimi cestami.
