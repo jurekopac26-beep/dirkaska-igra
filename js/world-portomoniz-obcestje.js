@@ -305,7 +305,8 @@
           V.forEach((A, a) => { const B = V[(a + 1) % V.length], ka = key(A), kb = key(B), e = ka < kb ? ka + '|' + kb : kb + '|' + ka; if (ka !== kb) rim.set(e, rim.has(e) ? null : [A, B, V]); }); }
         for (const e of rim.values()) { if (!e) continue; const [A, B, V] = e, ga = topY(A[0], A[2]), gb = topY(B[0], B[2]); if (Math.max(A[1] - ga, B[1] - gb) < 0.12) continue;   // (an edge of one cell only: the outline)
           let cx = 0, cz = 0; for (const p of V) { cx += p[0] / V.length; cz += p[2] / V.length; }
-          wall([A[0], ga - 0.6, A[2]], [B[0], gb - 0.6, B[2]], B, A, [0.44, 0.42, 0.4], [cx, A[1] - 1, cz]); } } }
+          // (its foot well under the ground: the terrain's coarser mesh lay up to 0.24 m under a foot 0.6 m down; a paler stone, in the shade it read as black)
+          wall([A[0], Math.min(ga, caGround(A[0], A[2])) - 2.2, A[2]], [B[0], Math.min(gb, caGround(B[0], B[2])) - 2.2, B[2]], B, A, [0.72, 0.7, 0.66], [cx, A[1] - 1, cz]); } } }
     // the pools: a pale rim levelled on the ground, the water a little under it
     for (const [x, z, L, W, a, round] of POOLS) { const g = scen.get(x, z); let lo = 1e9, hi = -1e9; for (const [u, v] of [[-L, -W], [L, -W], [L, W], [-L, W], [0, 0]]) { const y = caGround(x + u / 2, z + v / 2); lo = Math.min(lo, y); hi = Math.max(hi, y); }
       const rim = [0.86, 0.85, 0.81], wat = [0.3, 0.66, 0.74];
