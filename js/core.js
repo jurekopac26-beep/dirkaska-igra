@@ -4768,6 +4768,7 @@ const Core = (function () {
           const vo = -((c.vx - c.w * wz) * nx + (c.vz + c.w * wx) * nz);
           if (vo > 2.5) { overEdge(c, nx, nz, vo); return; }
         }
+        if (typeof TRKI_CELO !== 'undefined' && TRKI_CELO.celo && krOn(c) && !zone && !trk.unf && !(q.k >= 0) && TRKI_CELO.celo(c, trk, k, q, sd, wx, wz, pen, nx, nz, _tw)) { if (_tw[2] > 0) touch(_tw[3], _tw[4], _tw[2], _tw[0], _tw[1], _tw[5], _tw[6]); continue; }   // (Trki C3, js/trki/celo.js: the start of a wall met head-on, the pit wall's nose and a barrier line that comes in steeply; Realistična only)
       }
       touch(wx, wz, pen, nx, nz, k);
     }

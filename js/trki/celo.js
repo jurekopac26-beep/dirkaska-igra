@@ -1,6 +1,90 @@
-/* Trki C (#1627, načrt 23. 12. 2026): zaznava čel zidu iz robov proge (klicno mesto _buildEdges in zanka vogalov v wallCollide).
-   Ogrodje (seja c0): datoteka je prazna, vsebino doda seja c3. Naložena je pred js/core.js (index.html), zato jo jedro vidi v brskalniku
-   in v Node testih (tests/lib/core.js prebere vse skripte strani do vključno js/core.js). Dokler je TRKI_CELO prazen, ga jedro ne kliče:
-   igra je natanko taka kot brez te datoteke. Novo velja samo v načinu trkov »Realistična« (Core krOn); vožnja brez dotika se ne spreminja
-   (tests/brez-dotika.test.js, tools/trki/brez-dotika.mjs --proti <ref>). */
-var TRKI_CELO = {};
+/* Trki C (#1627, načrt 23. 12. 2026), korak c3: čelni trk v začetek zidu ali ograje. Naložena je pred js/core.js (index.html), zato jo jedro
+   vidi v brskalniku in v Node testih (tests/lib/core.js prebere vse skripte strani do vključno js/core.js); maketa-delov/index.html je ne
+   nalaga, zato jo jedro kliče za varovalko typeof. Velja samo v načinu trkov »Realistična« (Core krOn: klic v zanki vogalov wallCollide);
+   drugi načini in vožnja brez dotika se ne spreminjajo (tests/brez-dotika.test.js, tools/trki/brez-dotika.mjs --proti <ref>).
+   Trkalni rob prog (Track.bl, Track.br, pitAt) ostane, kjer je: spremeni se samo smer in globina odriva tam, kjer se zid začne.
+
+   Jedro je doslej poznalo samo PREČNI odriv: vogal čez črto ograje je šel nazaj pravokotno na cesto. Kjer se zid začne, to ni res:
+   A) nos zidu boksov (Track.pitJ ga, gb: tam se odprtina med stezo in boksi konča in je črta ograje spet na robu steze). Avto, ki je pripeljal
+      po odprtini naravnost v konec zidu, je v enem koraku skočil meter vstran brez udarca (docs/trki-realizem.md, odstopanje 16). Zdaj: dokler
+      je sredina avta še pred nosom, zid stoji pred avtom in ne ob njem; točka nosa v obrisu avta je čelni dotik (normala vzdolž ceste, globina
+      pot do roba obrisa, dotik tam, kjer je nos, da je ročica sunka resnična). Vogal, ki je mimo nosa že na drugi strani zidu, je prost.
+   B) strm začetek zidu ali ograje iz robov proge (def.walls, zožitve): črta ograje je lomljenka med vzorci (Track.ds). Kjer se cesti bliža
+      strmo, je njena prava normala obrnjena nazaj; s prečno normalo je avto ob njej zdrsnil vstran brez udarca, ker hitrost vzdolž ceste ni
+      štela. Zdaj: nad naklonom K.s0 se normala zvezno zasuka v pravo normalo lomljenke (cela pri K.s1); pod K.s0 natanko kot doslej.
+
+   Številke: odziv (odboj, drgnjenje, zmečkanje) je jedrov (KC.wall, wallR), tu ni nobene nove. K.s0 in K.s1 sta OCENA (nagib 19 in 35
+   stopinj glede na cesto: položni prehodi robov, ki jih tekmeci vozijo ob ograji, ostanejo prečni). */
+var TRKI_CELO = (function () {
+  'use strict';
+  var K = { s0: 0.35, s1: 0.7, doseg: 9 };   // (s0, s1: naklon črte ograje v m/m, OCENA; doseg: do koliko m za nosom se še vpraša, daljši od avta)
+  var NOS = typeof WeakMap !== 'undefined' ? new WeakMap() : null;
+  function sstep(a, b, x) { var t = (x - a) / (b - a); t = t < 0 ? 0 : t > 1 ? 1 : t; return t * t * (3 - 2 * t); }
+
+  // nosova zidu boksov: razdalji od startne črte (kot Track.pitAt d), natančno tam, kjer se odprtina konča (pitJ ju da na pol metra)
+  function nosova(trk) {
+    var v = NOS && NOS.get(trk); if (v !== undefined && v !== null) return v || null;
+    var J = trk.pitJ ? trk.pitJ() : null, S0 = trk.startS, r = 0;
+    if (J && J.ga < J.gb) {
+      var gap = function (d) { var p = trk.pitAt(S0 + d); return !p || p.gap; };
+      var rez = function (lo, hi) { for (var n = 0; n < 24; n++) { var m = (lo + hi) / 2; if (gap(m)) lo = m; else hi = m; } return hi; };   // (lo v odprtini, hi za nosom)
+      r = [rez(J.ga - 0.5, J.ga), rez(J.gb + 0.5, J.gb)];
+    }
+    if (NOS) NOS.set(trk, r);
+    return r || null;
+  }
+
+  // od točke (lx, lz) v obrisu avta [x0, x1] x [z0, z1] v smeri (ux, uz) do roba obrisa
+  function doRoba(lx, lz, ux, uz, x0, x1, z0, z1) {
+    var a = ux > 1e-12 ? (x1 - lx) / ux : ux < -1e-12 ? (x0 - lx) / ux : Infinity, b = uz > 1e-12 ? (z1 - lz) / uz : uz < -1e-12 ? (z0 - lz) / uz : Infinity;
+    return a < b ? a : b;
+  }
+
+  // A) nos zidu boksov. → 0 ni nosu (ostane prečni odriv), 1 out je izpolnjen (out[2] 0: vogal je prost)
+  function nos(c, trk, k, q, sd, wx, wz, pen, out) {
+    if (!trk.def || !trk.def.pit || !(c.isPlayer || c.pitWant || c.inPit || c.pitG) || !c.corners || c.corners.length !== 4) return 0;
+    var pz = trk.pitAt(q.s); if (!pz || pz.gap) return 0;
+    var G = nosova(trk); if (!G) return 0;
+    var dir = pz.d - G[0] < K.doseg ? 1 : G[1] - pz.d < K.doseg ? -1 : 0; if (!dir) return 0;   // (dir: kam od nosu teče zid, 1 naprej po progi (nos na vhodu), -1 nazaj (nos na izhodu))
+    var dn = dir > 0 ? G[0] : G[1], qd = q.d * sd, brT = sd > 0 ? q.br : q.bl;
+    var w = c.inPit ? -1 : 1, nl = c.inPit ? pz.inner : brT;   // (w: na kateri strani dovoljenega pasu je zid, 1 proti boksom (avto na stezi), -1 proti stezi (avto v boksih); nl: njegov rob)
+    if (!(w * (qd - nl) > 0) || Math.abs(w * (qd - nl) - pen) > 1e-6) return 0;   // (odriv tega vogala ni odriv od zidu boksov)
+    var lx_ = q.nx * sd, lz_ = q.nz * sd, a = pz.d - dn;   // (prečna smer proti boksom; a: koliko je vogal za ravnino nosu, vzdolž proge)
+    var Nx = c.x + wx - q.d * q.nx - q.tx * a + lx_ * nl, Nz = c.z + wz - q.d * q.nz - q.tz * a + lz_ * nl;   // (točka nosa: rob zidu na strani avta)
+    var ux = q.tx * dir, uz = q.tz * dir, dx = Nx - c.x, dz = Nz - c.z;
+    if (dx * ux + dz * uz <= 0) return 0;   // (sredina avta je že mimo nosa: zid je ob avtu, prečni odriv kot doslej)
+    var P = c.corners, x0 = Math.min(P[0][0], P[1][0], P[2][0], P[3][0]), x1 = Math.max(P[0][0], P[1][0], P[2][0], P[3][0]), z0 = Math.min(P[0][1], P[1][1], P[2][1], P[3][1]), z1 = Math.max(P[0][1], P[1][1], P[2][1], P[3][1]);
+    var ch = Math.cos(c.h), sh = Math.sin(c.h), lx = dx * ch + dz * sh, lz = -dx * sh + dz * ch;
+    out[0] = 0; out[1] = 0; out[2] = 0; out[3] = wx; out[4] = wz; out[5] = k; out[6] = 0;
+    if (!(lx > x0 && lx < x1 && lz > z0 && lz < z1)) return 1;   // (nos ni v obrisu avta: vogal je mimo njega na prosti strani zidu)
+    var pa = doRoba(lx, lz, ux * ch + uz * sh, -ux * sh + uz * ch, x0, x1, z0, z1), pn = doRoba(lx, lz, w * (lx_ * ch + lz_ * sh), w * (-lx_ * sh + lz_ * ch), x0, x1, z0, z1);
+    var vx = c.vx - c.w * dz, vz = c.vz + c.w * dx, vu = vx * ux + vz * uz, vn = w * (vx * lx_ + vz * lz_);   // (hitrost avta v točki nosa: v zid vzdolž proge, v zid prečno)
+    var ta = vu > 1e-6 ? pa / vu : Infinity, tn = vn > 1e-6 ? pn / vn : Infinity;
+    if (!(ta === Infinity && tn === Infinity ? pa <= pn : ta <= tn)) return 0;   // (nos je v obris prišel z boka: prečni odriv kot doslej)
+    if (!(pa > 1e-9)) return 1;
+    out[0] = -ux; out[1] = -uz; out[2] = pa; out[3] = dx + ux * pa; out[4] = dz + uz * pa;   // (dotik: točka obrisa, ki po odrivu stoji na nosu)
+    var cx = lx + (ux * ch + uz * sh) * pa, cz = lz + (-ux * sh + uz * ch) * pa;
+    out[5] = (cx >= 0 ? 0 : 2) + (cz >= 0 ? 1 : 0); out[6] = 1;   // (najbližji vogal za škodo; dotik ni vogal: nosi tam, kjer se dotika, wallR k < 0)
+    return 1;
+  }
+
+  // B) strm začetek zidu iz robov proge. → 0 črta ni strma ali odriv ni od nje, 1 out je izpolnjen
+  function strmina(c, trk, k, q, wx, wz, pen, nx, nz, out) {
+    var rt = q.d > 0; if (Math.abs((rt ? q.d - q.br : -q.bl - q.d) - pen) > 1e-9) return 0;   // (meja tega vogala je črta ograje sama, ne boksi ali kaj drugega)
+    var sg = rt ? -1 : 1; if (nx !== sg * q.nx || nz !== sg * q.nz) return 0;
+    var B = rt ? trk.br : trk.bl, a = q.a, b = (a + 1) % trk.N; if (!B || trk.open && b === 0) return 0;
+    var kk = (B[b] - B[a]) / trk.ds, ke = kk * sstep(K.s0, K.s1, Math.abs(kk)); if (!ke) return 0;
+    var l = Math.sqrt(1 + ke * ke);
+    out[0] = (sg * q.nx + ke * q.tx) / l; out[1] = (sg * q.nz + ke * q.tz) / l; out[2] = pen * l / (1 + kk * ke);   // (po tej normali natanko do črte)
+    out[3] = wx; out[4] = wz; out[5] = k; out[6] = 0;
+    return 1;
+  }
+
+  // klic iz wallCollide (Realistična, vogal k avta c globoko pen v ograji z normalo (nx, nz); q poizvedba vogala, sd stran boksov, (wx, wz) odmik
+  // vogala od sredine avta). → 0 nič novega; 1: out = [nx, nz, globina (0: brez dotika), odmik dotika x, z, vogal za škodo, 1 dotik ni vogal]
+  function celo(c, trk, k, q, sd, wx, wz, pen, nx, nz, out) {
+    return nos(c, trk, k, q, sd, wx, wz, pen, out) || strmina(c, trk, k, q, wx, wz, pen, nx, nz, out);
+  }
+
+  return { K: K, celo: celo, nos: nos, strmina: strmina, nosova: nosova };
+})();
