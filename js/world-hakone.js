@@ -829,7 +829,8 @@
         }
       }
       // (a tunnel's mouth moved out past the barrier: its concrete goes down to the ground and 7 m back into the hill)
-      for (const e of HKR.mouths) { const y0 = Math.min(...[-3, 0, 3].map(o => vrGround(e.x - e.tz * o, e.z + e.tx * o))) - 0.6; box(scen.get(e.x, e.z), e.x + e.tx * 3.4, y0, e.z + e.tz * 3.4, 7, e.y + 6.8 - y0, 6.4, Math.atan2(e.tz, e.tx), conc);
+      for (const e of HKR.mouths) { const y0 = Math.min(...[-1.2, 0, 3.4, 6.9].flatMap(t => [-3.2, 0, 3.2].map(o => vrGround(e.x + e.tx * t - e.tz * o, e.z + e.tz * t + e.tx * o)))) - 1.8;   // (1.8 m under the lowest ground at its foot: nearer to it the contact shade (aoWorld) lays a dark strip there)
+        box(scen.get(e.x, e.z), e.x + e.tx * 3.4, y0, e.z + e.tz * 3.4, 7, e.y + 6.8 - y0, 6.4, Math.atan2(e.tz, e.tx), conc);
         box(scen.get(e.x, e.z), e.x - e.tx * 0.65, y0, e.z - e.tz * 0.65, 1.1, e.y - 1.25 - y0, 6.4, Math.atan2(e.tz, e.tx), conc); }
       // the free ends: a buffer stop (two posts, a red beam with a white plate across the end of the rails, a concrete block behind) or, where
       // the line runs on into the hills, a tunnel's portal
