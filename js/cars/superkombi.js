@@ -115,7 +115,11 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         door: [1.12, -0.06], bumpF: 0.15, bumpR: 0.14, bumpY: [0.5, 0.56],
         engine: [-0.85, 0.68], engRear: true, cage: true,                    // (the race engine behind the seats, between the axles: its top)
         crush: { x0: -2.34, x1: -0.55, z: 0.84 } },                          // (the roof over the engine sinks, the wing on it to its trailing edge; the cage holds the cabin's)
-      wheels: { style: 'slick', w: 0.27, wR: 0.31, rim: [0.17, 0.17, 0.19], gap: 0.04 },
+      wheels: { style: 'slick', w: 0.27, wR: 0.31, rim: [0.17, 0.17, 0.19], gap: 0.04,
+        face(h) { const R = this.rim, q = h.rr * 1.06, T = Math.PI / 8, n = h.hi ? 10 : 5;   // (the slick's own face, and the lip's edge down to the tyre's wall: no light between them)
+          if (h.full) for (let i = 0; i < 16; i++) h.g.quadO(h.p(i * T, h.zo, q), h.p(i * T, h.zo + 0.004, q), h.p((i + 1) * T, h.zo + 0.004, q), h.p((i + 1) * T, h.zo, q), R, [0, 0, h.zo]);
+          for (let k = 0; k < n; k++) h.spokeQ(k / n * Math.PI * 2, h.rr * 0.05, h.rr * 0.16, h.r1, [0.6, 0.61, 0.64], h.z0, h.top);
+          h.capF(h.rr * 0.14, 6, [0.86, 0.14, 0.1], h.zd + 0.012, 0.014); } },
       hi: true,   // (Nastavitve · Detajli avtov: Visoki: the small parts of the engine bay; the shell the same)
       budget: { inner: 1400 }, budgetHi: { inner: 1750 },   // (the cabin, the engine bay and the flat floor in the inner block: its own budget, as KOLIBRI's)
       // (the tailgate is its glass and the panel under it: the D-pillars beside the glass stay on the body with the tail lamps)
@@ -146,13 +150,13 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           LD.top([[1.34, sd * 0.14], [2.3, sd * 0.14], [2.3, sd * 0.26], [1.34, sd * 0.26]], S, 0.008);
           LD.top([[-2.14, sd * 0.14], [0.34, sd * 0.14], [0.34, sd * 0.26], [-2.14, sd * 0.26]], S, 0.008); } });
         for (const id of ['nalepke', 'soncni_pas', 'celjusti', 'zamasek']) K.deli(id, () => {});        // (the garage's decals, sun strip, calipers and fuel cap: none stock)
-        LD.side([[XA + 0.02, 0.24], [XB - 0.02, 0.24], [XB - 0.02, 0.33], [XA + 0.02, 0.33]], B, null, 0.008);
+        K.decal(L.secs.map(q => Object.assign({}, q, { tk: q.tk - 0.008 }))).side([[XA + 0.02, 0.2], [XB - 0.02, 0.2], [XB - 0.02, 0.33], [XA + 0.02, 0.33]], B, null, 0.008);   // (its foot 4 mm under the flat side's: no line of paint over the black tuck)
         LD.side([[2.18, 0.1], [2.34, 0.1], [2.34, 0.2], [2.18, 0.2]], B, null, 0.008);                      // (the spoiler's black lip, round its corners)
         // the sliding door: its rear shut line under the intake's lip, its rail along the quarter under the windows
         LD.side([[XI0 - 0.03, 0.25], [XI0 - 0.015, 0.25], [XI0 - 0.015, 0.995], [XI0 - 0.03, 0.995]], D, null, 0.009);
         LD.side([[-2.02, 0.935], [XI0 - 0.03, 0.935], [XI0 - 0.03, 0.955], [-2.02, 0.955]], D, null, 0.009);
         // ---- the flared arches (in the paint, round the wide slicks) ----
-        for (const A of K.arches) for (const sd of [-1, 1]) K.flare(A.x, A.r, A.r + 0.15, sd * 0.85, sd * 0.975, P, { n: 6, a0: 0.04, a1: Math.PI - 0.04 });
+        for (const A of K.arches) for (const sd of [-1, 1]) K.flare(A.x, A.r - 0.006, A.r + 0.15, sd * (A.x > 0 ? 0.828 : 0.832), sd * 0.975, P, { n: 6, a0: 0.04, a1: Math.PI - 0.04 });
         // ---- the side intakes for the mid-mounted engine: where the rear side window was, a black mouth with its slats, a lip at its front
         //      edge and over it standing out into the air ----
         for (const sd of [-1, 1]) {
