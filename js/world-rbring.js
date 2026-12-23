@@ -741,6 +741,10 @@
     };
     const CR = crowdCtx({ gH: nrGround, near: (x, z) => nrNear(x, z).dd, maxSlope: 0.9, shirts: LK.shirts });   // spectators (instanced)
     if (SC) for (const k of SC.krogi) CR.avoid(k[0], k[1], k[2]);   // (nobody stands on a side road)
+    // Styria (the user's choice, card "poti" option 1): a marshals' road ends before the kerb, not on it. Where the lap has a kerb on the
+    // road's side its tarmac, grass edges and posts are laid out from the kerb's outer edge (one layout per side: a kerb is on one side of
+    // the lap). The gaps in the fences, the crowds' and the trees' clearings stay SC's. Elsewhere SCP is [SC].
+    const SCP = !SC ? [] : THEME !== 'rbring' ? [SC] : [-1, 1].map(sd => { const ce = def.stranske.filter(c => (c[1] > 0 ? 1 : -1) === sd), kb = kerb[sd > 0 ? 1 : 0]; return ce.length ? World.cesta.stranske(Object.create(T, { wAt: { value: (i) => T.wAt(i) + (kb[i] ? T.curbW + 0.2 : 0) } }), ce, { tla: nrGround, rob: vergeAt, ton: (i) => 0.85 * secT[i] - 0.03, drzava }) : null; }).filter(Boolean);
     const PADS = typeof LK.pads === 'function' ? LK.pads(def) : LK.pads;
     if (PADS && PADS.length) {   // (Aguascalientes: the infield's roads off the lap, [{ p: [x, z, ...], hw, k }], flat asphalt ribbons on the ground, resampled every 3 m: no trees, farms or crowds on them; cut short at the barriers and off the level pits; w (Silkeborg): a half width of its own at each point of p)
       const gp = new RB(true);
@@ -1515,7 +1519,7 @@
             pv[si] = rv; pw[si] = ow;
           }
         }
-        if (SC) SC.robovi(gv, c0, Math.min(c0 + CH, N), nrGCol);   // (the side roads' grass edges out to the lawn)
+        for (const S of SCP) S.robovi(gv, c0, Math.min(c0 + CH, N), nrGCol);   // (the side roads' grass edges out to the lawn)
         addM(gv, gMat);
       }
       if (PK.gTop && !PK.gTop.empty) addM(PK.gTop, gMat);   // (Crystal Palace: the upper lawns over the terrace walls' cut)
@@ -1528,7 +1532,7 @@
         }
         addM(gb, gMat);
       }
-      if (SC) { const sMat = aMat.clone(); for (const g of SC.asfalt(RB, LK.stranskaBarva ? (x, z) => LK.stranskaBarva(x, z, nrGCol) : nrGCol)) { const m = addM(g, sMat); if (m) m.userData.stranska = 1; } nStb = SC.predmeti(World.cesta.CRTE[drzava] ? (x, z) => scen.get(x, z) : (x, z) => { const g = scen.get(x, z); return { quadO: (...a) => g.quadO(...a), triO: (...a) => g.triO(...a), quadUp() {}, triUp() {} }; }); out.stebricki = SC.stebricki; }   // the side roads (look only: OpenStreetMap, World.cesta; no paint at a mouth where the country has no row in CRTE)
+      if (SC) { const sMat = aMat.clone(); out.stebricki = []; nStb = 0; for (const S of SCP) { for (const g of S.asfalt(RB, LK.stranskaBarva ? (x, z) => LK.stranskaBarva(x, z, nrGCol) : nrGCol)) { const m = addM(g, sMat); if (m) m.userData.stranska = 1; } nStb += S.predmeti(World.cesta.CRTE[drzava] ? (x, z) => scen.get(x, z) : (x, z) => { const g = scen.get(x, z); return { quadO: (...a) => g.quadO(...a), triO: (...a) => g.triO(...a), quadUp() {}, triUp() {} }; }); out.stebricki = out.stebricki.concat(S.stebricki); } }   // the side roads (look only: OpenStreetMap, World.cesta; no paint at a mouth where the country has no row in CRTE)
       G.col = G.cov = P.edge = null;   // (build only)
     }
 

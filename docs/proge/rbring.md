@@ -22,3 +22,9 @@ Dirkališče v Spielbergu na avstrijskem Štajerskem v pravem merilu: en krog je
 - **Zmagovalni oder**: po cilju kamera za 8 s pokaže oder na strehi stavbe boksov: prve tri v barvah njihovih avtov (imena so na zaslonu), pokal, avstrijske zastave, šampanjec in oranžen dim. V dirki s prijateljem odra ni.
 
 - **Izletna cona** (izmerjeno v igri 21. 12. 2026: `node tools/izletna-cona.js rbring`): pregrada do 3 m od roba asfalta na 1 % dolžine (v igri povprečno 11,7 m od roba, pred premikom ograd 7,4 m): izletna cona je.
+
+- **Po odgovorih uporabnika (23. 12. 2026)**:
+  - **Podvozi (možnost 1)**: narisanih je osem vhodov štirih podvozov pod progo (pri ~240 m, ~1010 m, ~3240 m in ~3640 m): betonska ograja nad odprtino, stranska zidova in cesta, ki se zadnjih 12 m spušča v temo. Lega ustij, vrsta in širina ceste po OpenStreetMap (poti 118320673, 118196515, 380480377, 380480405; © avtorji OpenStreetMap, ODbL; vir je že v »Zaslugah«). **Neznano** (v virih ni; predpostavke v glavi `js/world-rbring-kraj.js`): dolžina klančin (12 m), višina ograj (0,9 m) in svetla širina (enaka cesti, 5,5 m oziroma 3,8 m; OSM navaja samo višino 4 m pri prvem). Model tal nima useka, zato je spust narisan s temnenjem ceste, ne z izkopom. Vsi vhodi so zunaj ograd; trki in vožnja so enaki.
+  - **Poti redarjev (možnost 1)**: vseh osem stranskih poti je sivih (asfalt, brez črt) in se končajo pred robnikom (0,2 m za njim), ne na njem. Razred `1` in znak `3` sta v `stranske` v `js/tracks/rbring.js` vpisana ročno: ponovni izvoz s `tools/cesta/izvoz.py` bi ju povozil.
+  - **Šikana (možnost 2)**: ostane trava, nič narisanega. **Prod znotraj ograd**: zavrnjen 21. 12., ni dodan.
+  - Meritev (`PERF_ONLY=rbring node tests/browser/perf.test.mjs`): prej 223 klicev risanja na sličico (največ 284) in 370 tisoč oglišč (največ 467 tisoč), potem 224 (največ 284) in 371 tisoč (največ 461 tisoč).

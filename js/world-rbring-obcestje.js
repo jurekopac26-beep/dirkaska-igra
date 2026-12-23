@@ -372,15 +372,18 @@
       for (let k = 0; k + 3 < Q.length; k += 2) { const dx = Q[k + 2] - Q[k], dz = Q[k + 3] - Q[k + 1], t = Math.max(0, Math.min(1, ((x - Q[k]) * dx + (z - Q[k + 1]) * dz) / (dx * dx + dz * dz || 1)));
         if (Math.hypot(x - Q[k] - t * dx, z - Q[k + 1] - t * dz) < m) return true; }
       return false; });
+    // (a road that comes to an underpass goes down into the dark: its last 12 m darken to black at the opening, js/world-rbring-kraj.js's PODVOZI)
+    const tema = (x, z) => { let d = 1e9; for (const q of LK.podvozi || []) d = Math.min(d, Math.hypot(x - q[0], z - q[1])); return d >= 12 ? 1 : 0.04 + 0.96 * Math.pow(d / 12, 1.4); };
     for (const W of WAYS) {
-      const [hw, mt, col] = WK[W[0]], U = 3, P = along(W, 2.5); let prev = null, al = 0;
+      const [hw, mt, col0] = WK[W[0]], U = 3, P = along(W, 2.5); let prev = null, al = 0;
       for (let k = 0; k < P.length; k += 2) {
         const x = P[k], z = P[k + 1]; if (k) al += Math.hypot(x - P[k - 2], z - P[k - 1]);
         if (!past(x, z, hw + 1.2) || stand(x, z, hw) || pits(x, z) || laid(x, z, hw + 0.6)) { prev = null; continue; }
         const a = Math.max(0, k - 2), b = Math.min(P.length - 2, k + 2), dx = P[b] - P[a], dz = P[b + 1] - P[a + 1], dl = Math.hypot(dx, dz) || 1, nx = -dz / dl, nz = dx / dl;
-        const cur = { p: [-hw, hw].map(f => [x + nx * f, nrGround(x + nx * f, z + nz * f) + 0.1, z + nz * f]), uv: [[-hw / U, al / U], [hw / U, al / U]], al, rb: rbAt(mt, x, z), i: -1 };
+        const tk = tema(x, z), col = tk < 1 ? col0.map(v => v * tk) : col0;
+        const cur = { p: [-hw, hw].map(f => [x + nx * f, nrGround(x + nx * f, z + nz * f) + 0.1, z + nz * f]), uv: [[-hw / U, al / U], [hw / U, al / U]], al, rb: rbAt(mt, x, z), i: -1, col };
         cur.i = cur.rb.row(cur.p, [col, col], cur.uv);
-        if (prev) { const r = prev.rb === cur.rb ? prev.i : cur.rb.row(prev.p, [col, col], prev.uv); cur.rb.link(r, cur.i, 0, 1); st.wayM += al - prev.al; } else st.ways++;
+        if (prev) { const r = prev.rb === cur.rb ? prev.i : cur.rb.row(prev.p, [prev.col, prev.col], prev.uv); cur.rb.link(r, cur.i, 0, 1); st.wayM += al - prev.al; } else st.ways++;
         prev = cur; exclPush(x, z, hw + 1);
         if (k % 4 === 0 && near(x, z, 45)) CR.avoid(x, z, hw + 0.4);
       }
