@@ -89,6 +89,7 @@ Popis po odsekih 200 m, levo in desno do 60 m (issue #1627, komentar 7974529423)
 - **Mangrove ob obali** (odločitev uporabnika 23. 12.): levo 2800–3290 m po ESA WorldCover 2021 (razred 95, celice 10 m, do 125 m od ceste; `SHORE` v `js/world-savusavu.js`). S kamero za avtom so dobro vidne pri ~2900 m, pri 2830, 3000 in 3130 m komaj.
 - **Križišče 2592–2639 m levo**: trikotnik po OpenStreetMap, enosmerni krak pri 2592 m in glavna ulica pri 2639 m; prej en sam priključek pri 2610 m.
 - **Igrišče 1380–1400 m levo**: trava in gol sta že bila v `js/world-realizem15-savusavu.js`, črt OpenStreetMap ne kartira. Brez spremembe.
+- **Krak pri 2592 m** (pregled #2098): konec se zdaj priključi glavni ulici (prej je zadnjih 6 m zbledelo v zelen klin), zaplate trave z bankine pa ne štrlijo več skozi asfalt ustij stranskih cest (`js/world-chase-bt30.js`).
 
 Najdeno, a nespremenjeno:
 - **Obala** je na večini od 23 merjenih mest med 2670 in 3330 m v igri bliže cesti kot v OpenStreetMap (2700 m: 68 namesto 121 m; 3270 m: 24 namesto 90 m), pri 2880–2910, 3150 in 3210 m pa 7–13 m dlje. Popravek pomeni spremembo terena (`dem`), zato čaka odločitev.

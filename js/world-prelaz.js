@@ -777,7 +777,8 @@
               // three rows down the bank (its top, a ledge of rock or a clump of scrub a little out from the straight line, its toe), in patches
               // of grey limestone and dark scrub along it (~6-12 m), darker towards the toe
               const ba = bOf(bi, i, bj), bb = bOf(bj, j, bi), rc = L.rockCols, sh = L.bkGrass || L.shrub, P3 = (k, e) => { const t = e[0], f = e[1], h = 0.45 + 0.12 * ((L.bkEven ? P.n2(k * T.ds / 16, 65 + si) : rpHash(k >> 2, 65 + si)) - 0.5);
-                return [t, [lerp(t[0], f[0], h) + (0.5 + 1.1 * (P.n2(k * T.ds / (L.bkEven ? 16 : 7), si * 9.1) - 0.5)) * 0.6, lerp(t[1], f[1], h)], f]; };
+                const m = lerp(t[0], f[0], h) + (0.5 + 1.1 * (P.n2(k * T.ds / (L.bkEven ? 16 : 7), si * 9.1) - 0.5)) * 0.6;
+                return [t, [L.bkEven ? Math.min(m, lerp(t[0], f[0], 0.8)) : m, lerp(t[1], f[1], h)], f]; };   // (L.bkEven: the ledge never out past the toe: under a steep bank the lower row would overhang, quadUp would turn it away and leave a hole)
               // (L.bkRock, 0-1: less scrub and more bare rock on the bank)
               const bc = (k, r) => { const z = sstep(0.6, 0.76, P.n2(k * T.ds / 9, 3.3 + si * 5.7)), w = P.n2(k * T.ds / 5, 7.7 + si * 3.1), g = [0, 1, 2].map(c => lerp(rc[0][c], rc[3][c], w)), m = lerp(0.2, 0.92, 1 - z) * (r === 1 ? 1 : 0.85) * (1 - (L.bkRock || 0)), dk = [0.94, 0.86, 0.7][r] * (0.92 + 0.12 * rpHash(k >> 1, 63 + si));
                 return [lerp(g[0], sh[0], m) * dk, lerp(g[1], sh[1], m) * dk, lerp(g[2], sh[2], m) * dk]; };

@@ -62,6 +62,7 @@ Podatke proge pripravi orodje `tools/proga/proga.py` (`python3 tools/proga/proga
 Popis po odsekih 200 m, levo in desno do 60 m (issue #1627, komentar 7974529423). Vožnja je ista: potek, višine, širina in meja vožnje so v igri pred in po številčno enaki. Slike: `docs/slike/popis-2312/`.
 
 - **Zidovi med kraki** (odločitev uporabnika 23. 12.): največ 4 m; prej so bili po pravilu v kodi visoki do ~31 m, OpenStreetMap pa tam zidov nima. Pod zidom je strma brežina iz skale in grmičja do spodnjega kraka (`bkCap`, `bkTol`, `bkRock` v `js/world-prelaz.js`). Najbolj vidno pri 514–538, 598–626, 1718 in 3278–3446 m desno ter 1422–1574 m levo.
+- **Luknja v brežini 2650–2718 m desno** (pregled #2098; vidna s spodnjega kraka 2760–2820 m): vmesna polica brežine je na skoraj navpičnem odseku segla čez dno, spodnja ploskev je bila zato previsna in se ni narisala. Polica zdaj ostane pred dnom (`bkEven`, samo Sa Calobra).
 
 Najdeno, a nespremenjeno:
 - Bela sredinska črta: OpenStreetMap ima na odseku 62–214 m `lane_markings=no`, drugod podatka ni. Stikalo `noCentre` je v drugi zbirni veji; ko pride na `main`, ga tu uporabi.
