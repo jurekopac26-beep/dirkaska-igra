@@ -186,12 +186,12 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         const prof = [[0.035, -0.078], [-0.022, -0.08], [-0.038, 0], [-0.022, 0.08], [0.035, 0.078]];   // (u in: toward the car; a ridge along its front)
         const bar = (sx, half) => { const p = half.map(([x, z]) => [sx * x, 0.415, -z]).concat(half.slice().reverse().map(([x, z]) => [sx * x, 0.415, z])); return sx > 0 ? p : p.reverse(); };
         K.part('bumperF', () => {
-          K.sweep(prof, bar(1, [[2.87, 0.972], [2.985, 0.94], [3.055, 0.8], [3.075, 0.45]]), CH, { capA: CH, capB: CH });
+          K.sweep(prof, bar(1, [[2.87, 0.972], [2.985, 0.94], [3.06, 0.89], [3.075, 0.45]]), CH, { capA: CH, capB: CH });
           for (const sd of [-1, 1]) { K.box(3.1, 0.3, sd * 0.36, 0.07, 0.27, 0.075, 0, CH, null, true); if (!zm) K.rect(3.11, 0.43, sd * 0.56, 0.14, 0.04, AMB); }
           K.rect(3.114, 0.415, 0, 0.44, 0.1, WH);
         });
         K.part('bumperR', () => {
-          K.sweep(prof, bar(-1, [[2.88, 0.972], [2.995, 0.94], [3.065, 0.8], [3.085, 0.45]]), CH, { capA: CH, capB: CH });
+          K.sweep(prof, bar(-1, [[2.88, 0.972], [2.995, 0.94], [3.07, 0.89], [3.085, 0.45]]), CH, { capA: CH, capB: CH });
           for (const sd of [-1, 1]) K.box(-3.11, 0.3, sd * 0.36, 0.07, 0.27, 0.075, 0, CH, null, true);
         });
         // ---- the tail: the lamps in chrome surrounds, a chrome bar between them, the plate, the boot lid's lip; the twin exhausts ----
@@ -200,7 +200,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         for (const sd of [-1, 1]) { const h = { host: sd < 0 ? 'tailL' : 'tailR' };   // (each lamp with its surround and rib a part of its own)
           const lamp = () => { K.rect(-3.051, 0.71, sd * 0.655, 0.43, 0.16, CH, { dir: '-x', host: h.host }); K.tailLamp(-3.053, 0.71, sd * 0.655, 0.38, 0.11, h);
             K.rect(-3.082, 0.71, sd * 0.655, 0.018, 0.11, CH, { dir: '-x', host: h.host }); };   // (a chrome rib across the lamp)
-          const pipe = () => K.exhaust(-3.1, 0.26, sd * 0.52, 0.032, 0.3, { n: 6, part: 'body' });
+          const pipe = () => { K.exhaust(-3.1, 0.26, sd * 0.52, 0.032, 0.3, { n: 6, part: 'body' });
+            K.bar([-2.81, 0.26, sd * 0.52], [-2.55, 0.31, sd * 0.495], 0.034, CH, { n: 6, part: 'body' }); };   // (on up through the boot's floor)
           if (sd < 0) zl = K.deli('zadnje_luci', lamp); else if (!zl) lamp();
           if (sd < 0) au = K.deli('auspuh', pipe); else if (!au) pipe(); }
         K.rect(-3.051, 0.71, 0, 0.84, 0.04, CH, { dir: '-x' });
@@ -322,8 +323,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           c(x0, x1, 0.34, 0.9, c1); if (K.hi) c(x0, x1, 0.34, 0.44, foot, 0.002); c(x0 + 0.04, x1 - 0.04, 0.825, 0.875, WOOD2, 0.002);
           K.box(xm - 0.06, 0.6, z(0.62, 0.035), 0.5, 0.05, 0.07, 0, c2, c2, true, oo);
           if (K.hi) c(x1 - 0.24, x1 - 0.12, 0.735, 0.757, CH, 0.004); }
-        // ---- the underside, for the garage's view from below (the lift): in the INNER block (drawn only when the inner block is, so it
-        // costs nothing while the car is whole; within the block's 1400 / 1750), no paint on it, never dented (sub-range 'dno' of the body).
+        // ---- the underside, for the garage's view from below (the lift): all but the floor's pan in the INNER block (drawn only when the inner
+        // block is, so it costs nothing while the car is whole; within the block's 1400 / 1750), no paint on it, never dented (sub-range 'dno' of the body).
         // A limousine on a perimeter frame, the V8 in front driving the rear wheels: the floor's pan under the main loft's inner floor
         // (which hides everything above it: the rear half shafts are drawn under the pan, lower at the hubs than the wheels' middles);
         // the frame's rails (in between the front wheels), the front cross-member, the sump, the gearbox, the two-piece propeller
@@ -331,7 +332,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         // exhaust: a pipe a side from the V8 through a silencer under the floor and over the half shaft to a rear silencer under the
         // boot; with a garage exhaust the pipes run into its drum or inside its pipes instead (every exhaust of the garage's: the same
         // count of triangles, tests/deli.test.js). Visoki (K.hi): the front lower wishbones, the rear cross-member and its semi-trailing arms.
-        { const PAN = [0.075, 0.075, 0.08], PAN2 = [0.1, 0.1, 0.108], STL = [0.2, 0.2, 0.215], ALU = [0.46, 0.47, 0.49], ALU2 = [0.36, 0.37, 0.39], EXH = [0.4, 0.38, 0.35], TNK = [0.27, 0.28, 0.3];
+        { const PAN = [0.075, 0.075, 0.08], DARK = [0.02, 0.02, 0.022], PAN2 = [0.1, 0.1, 0.108], STL = [0.2, 0.2, 0.215], ALU = [0.46, 0.47, 0.49], ALU2 = [0.36, 0.37, 0.39], EXH = [0.4, 0.38, 0.35], TNK = [0.27, 0.28, 0.3];
           const WN = K.hw - 0.17, XF = K.fx, XR = K.rx, n3 = { n: 3 }, n4 = { n: 4 };
           const fc = (pts, col, out) => { const [a, b, c] = pts, u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
             const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
@@ -347,11 +348,21 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             const q = [[a[0] + nx, a[1], a[2] + nz], [b[0] + nx, b[1], b[2] + nz], [b[0] - nx, b[1], b[2] - nz], [a[0] - nx, a[1], a[2] - nz]];
             fc(q, col, [0, -1, 0]); fc([q[0], q[1], up(q[1]), up(q[0])], col, [nx, 0, nz]); fc([q[3], q[2], up(q[2]), up(q[3])], col, [-nx, 0, -nz]); } };
           const twin = au && typeof DELI !== 'undefined' && DELI.twinExhaust(au), mid = au === 12 || au === 15;   // (the garage's exhaust: a drum across the whole tail; a short one in the middle)
+          // the floor's pan, in the OUTER shell (no seeing up into the body over the exhausts' tips): from the tail's face to the nose's, its
+          // edges on the sills' tucks, 12 mm over their feet. At a wheel its middle runs on between the tubs, with a wall up to each liner's
+          // foot; its wings beside it keep to the shell's edge from the section next to the arch (n0, n1) to the arch's rim (r0, r1)
           K.part('body', () => {
-            // the floor's pan: under the tail, over the rear axle (between the wheels' tubs), the cabin, between the front wheels, the nose
-            pan(-2.97, 0.31, -2.57, 0.282, 0.85); pan(-2.57, 0.282, XR, 0.266, WN); pan(XR, 0.266, -1.73, 0.232, WN);
-            pan(-1.73, 0.232, 0.8, 0.232, 0.88); pan(0.8, 0.232, 1.24, 0.242, 0.88); pan(1.24, 0.242, 1.83, 0.2567, 0.88);
-            pan(1.83, 0.2567, 2.67, 0.2775, WN); pan(2.67, 0.2775, 2.85, 0.282, 0.85); pan(2.85, 0.282, 2.98, 0.308, 0.85);
+            const at = (x) => { const q = K.body.secs; let i = 0; while (i < q.length - 2 && x > q[i + 1][0]) i++;
+              const a = q[i], b = q[i + 1], t = (x - a[0]) / (b[0] - a[0]), f = (k) => a[k] + (b[k] - a[k]) * t; return { x, y: f(2) + 0.012, z: f(1) * (0.93 + 0.07 * 0.012 / f(8)) + 0.001, w: f(1), bot: f(2) + f(8) }; };
+            const strip = (xs, w) => { for (let i = 0; i + 1 < xs.length; i++) { const a = at(xs[i]), b = at(xs[i + 1]), za = w || a.z, zb = w || b.z; fc([[a.x, a.y, -za], [b.x, b.y, -zb], [b.x, b.y, zb], [a.x, a.y, za]], PAN, [0, -1, 0]); } };
+            const [AF, AR] = K.arches.map(A => { const r0 = A.x - A.half, r1 = A.x + A.half, xs = L.secs.map(q => q.x); return { c: A.x, r0, r1, n0: Math.max(...xs.filter(x => x < r0 - 0.002)), n1: Math.min(...xs.filter(x => x > r1 + 0.002)) }; });
+            strip([-3.049, -2.98, AR.n0].filter((x, i, l) => !i || x > l[i - 1] + 0.002)); strip([AR.n1, 0.8, 1.24, AF.n0].filter((x, i, l) => !i || x > l[i - 1] + 0.002)); strip([AF.n1, 2.85, 3, 3.039].filter((x, i, l) => !i || x > l[i - 1] + 0.002));
+            for (const { c, r0, r1, n0, n1 } of [AF, AR]) { const m = at(c), bot = m.bot; strip([n0, c, n1], WN);
+              for (const sd of [-1, 1]) { const z = sd * WN; fc([[n0, at(n0).y, z], [c, m.y, z], [n1, at(n1).y, z], [r1, bot, z], [r0, bot, z]], DARK, [0, 0, sd]);
+                for (const [r, n, d] of [[r0, n0, 1], [r1, n1, -1]]) { const R = L.secs.reduce((p, q) => Math.abs(q.x - r) < Math.abs(p.x - r) ? q : p), N = at(n), y = R.arch ? R.yb : at(r).y, e = sd * (R.arch ? R.w * 0.93 + 0.001 : at(r).z);
+                  fc([[n, N.y, z], [n, N.y, sd * N.z], [r, y, e], [r, y, z]], PAN, [0, -1, 0]); fc([[r, y, z], [r, y, e], [r, bot, sd * (R.w - 0.003)], [r, bot, z]], DARK, [d, 0, 0]); } } }
+          }, { noCrush: true });
+          K.part('body', () => {
             tub(2.17, 2.33, 0, 0.33, 0.205, 0.27, 0.01, STL);   // the front cross-member between the rails
             tub(1.8, 2.16, 0, 0.15, 0.185, 0.265, 0.02, ALU2, ALU);   // the V8's sump
             tub(1.16, 1.8, 0, 0.07, 0.19, 0.255, 0.03, ALU);   // the bell housing and the gearbox
