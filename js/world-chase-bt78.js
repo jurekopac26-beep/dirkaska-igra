@@ -47,7 +47,7 @@
         const c = lc ? lc(x, z) : 0; if (C.skipLC && C.skipLC(c)) continue;
         const y = gT(x, z), s = slope(x, z); if (!(y > T.hy[i] - C.drop) || !(y < T.hy[i] + C.rise) || s > C.maxSl) continue;
         const P = C.pick(R, oo - bar, s, c), h = R(); if (!P) continue;
-        if (P.k === 'p') { soil(soft, gT, x, z, P.r, P.col, R, 0.05); st.zaplate++; }
+        if (P.k === 'p') { (C.soil || soil)(soft, gT, x, z, P.r, P.col, R, 0.05); st.zaplate++; }
         else if (P.k === 'g') { cushion(soft.get(x, z), x, y, z, P.w * (0.8 + h * 0.5), P.h * (0.8 + h * 0.5), P.col, R); st.grmi++; }
         else { tuft(soft.get(x, z), x, y, z, P.w * (0.8 + h * 0.4), P.h * (0.8 + h * 0.5), P.col, R, 5); st.sopi++; }
       }
