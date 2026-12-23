@@ -81,7 +81,7 @@
       if (gi >= 0 && S[gi + 1]) { const x = S[gi + 1][0] - 0.03;
         for (const z of [-0.32, 0.18]) { try { K.bar([x, K.topY(x, z) + 0.01, z], [x - 0.06, K.topY(x - 0.06, z + 0.4) + 0.01, z + 0.4], 0.009, K.black, { n: 4 }); } catch (e) {} } }
       const ri = S.findIndex(s => s[7] === 'r');
-      if (ri >= 0) { const x = S[ri][0] + 0.1; try { const y = K.topY(x, 0.35); K.bar([x, y, 0.35], [x - 0.12, y + 0.38, 0.35], 0.004, K.black, { n: 3 }); } catch (e) {} }
+      if (ri >= 0 && !(K.fitted && K.fitted.antena)) { const x = S[ri][0] + 0.1; try { const y = K.topY(x, 0.35); K.bar([x, y, 0.35], [x - 0.12, y + 0.38, 0.35], 0.004, K.black, { n: 3 }); } catch (e) {} }   // (the garage's aerial in its place)
       const bi = S.findIndex(s => s[7] === 'gr');
       if (bi >= 0 && S[bi + 1]) { const a = S[bi], b = S[bi + 1], x = a[0] + 0.05; try { K.bar([x, a[5] + 0.03, 0], [x + 0.05, a[5] + 0.03 + (b[5] - a[5]) * 0.3, 0.3], 0.008, K.black, { n: 4 }); } catch (e) {} }
       if (o.zaprto && ri >= 0) for (const sd of [-1, 1]) { const s = S[ri]; K.rect(s[0] + 0.25, s[3] - 0.05, sd * (s[1] + 0.006), 0.12, 0.025, K.black, { dir: sd < 0 ? '-z' : 'z' }); }
