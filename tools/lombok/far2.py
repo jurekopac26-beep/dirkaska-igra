@@ -16,6 +16,7 @@ CLAT = LAT0 - math.degrees(CZ / M); CLON = LON0 + math.degrees(CX / (N * math.co
 
 R2 = [14000, 17500, 22000, 28000, 35000, 44000, 52000, 60000, 72000, 90000, 112000]   # the rings' outer distances (m); the first starts at 11500
 NA, STEP, PX = 180, 15, 600   # directions, m a byte, the mosaic's cells a degree
+HALF = 0.5 / 3600   # half a pixel of the model (deg): the centre of a tile's first pixel, not its corner, is on the whole degree
 
 def mosaic():
     import rasterio
@@ -35,7 +36,7 @@ def mosaic():
 def main():
     A, la1, lo0 = mosaic(); res = bytearray()
     def h(lat, lon):
-        j = int((la1 - lat) * PX); i = int((lon - lo0) * PX)
+        j = math.floor((la1 - lat + HALF) * PX); i = math.floor((lon - lo0 + HALF) * PX)
         return A[j, i] if 0 <= j < A.shape[0] and 0 <= i < A.shape[1] else 0.0
     cosl = math.cos(math.radians(CLAT)); top = []
     for k, r1 in enumerate(R2):
