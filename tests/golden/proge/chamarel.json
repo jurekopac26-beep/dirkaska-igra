@@ -85,16 +85,16 @@
    }
   },
   "chamarel/car/cs": {
-   "digest": "d8302b533e576ec2835979c4",
-   "lead": 1648,
+   "digest": "43a67d634fddcd7d550eaa32",
+   "lead": 1638.2,
    "car0": [
-    1154.78,
-    -143.3
+    1159.63,
+    -143.33
    ],
    "cover": {
-    "dmg": 1,
-    "loose": 10,
-    "rescues": 1,
+    "dmg": 0.95,
+    "loose": 3,
+    "rescues": 0,
     "repairs": 0
    }
   }
@@ -143,12 +143,12 @@
   "chamarel/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 171.25,
-   "spins": 0,
-   "walls": 11,
+   "winner": 171.51,
+   "spins": 1,
+   "walls": 8,
    "rescues": 0,
    "nan": false,
-   "digest": "c9f3481154b758cefdaf13f5"
+   "digest": "2c16bdf9df691c4bc9efee05"
   }
  },
  "world": {

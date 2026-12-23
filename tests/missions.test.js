@@ -21,14 +21,14 @@ const has = (k) => Object.prototype.hasOwnProperty.call(Lang.EN, k);
 M.add({ id: '99', title: 'Vaja: na vrh', track: 'vrsic', story: 'x', goal: 'x' });
 check('the list: by number, the practice one last', M.DEFS.map(d => d.id).join() === M.DEFS.filter(d => !d.test).map(d => d.id).sort().join() + ',vaja' && M.DEFS.map(d => d.id).indexOf('99') === M.DEFS.length - 2, M.DEFS.map(d => d.id).join());
 M.DEFS.splice(M.DEFS.findIndex(d => d.id === '99'), 1);
-// (Santa Monica Mountains became a test track on 4. 11. 2026, Vršič and Australia's Longford, Newcastle and Townsville on 6. 11. 2026, Great Alpine Road on 9. 11. 2026 and the roads of the USA but Pikes Peak on 5. 11. 2026, the user's decisions
-// (one track a country, CLAUDE.md »Testne proge«); Toronto and Trois-Rivières (every track of Canada but Montréal), Sani Pass and Bang Saen became test tracks
-// on 5. 11. 2026, Sani Pass again on 7. 11. 2026, also the user's decisions; the missions on them stay there until the user moves them, later, when it is known
-// which tracks stay (docs/misije.md): these exceptions only, no other mission may run on a test track)
-const ON_TEST_TRACK = { '01': 'vrsic', '49': 'suzuka', '02': 'newcastle', '06': 'mulholland', '07': 'sani', '17': 'troisrivieres', '19': 'townsville', '34': 'toronto', '35': 'newcastle', '37': 'bangsaen', '47': 'greatalpine', '48': 'longford', '30': 'baldy', '39': 'monterey', '46': 'uncompahgre', '52': 'bigsur', '55': 'beartooth', '11': 'maunakea', '08': 'ouninpohja' };   // (the missions that sit on a test track until the user decides: 11 Mauna Kea went to the test tracks with the US ones, 5. 11. 2026; 02, 19, 35 and 48 with the Australian ones, 6. 11. 2026; 07, 17, 34 and 37 with Sani Pass, Trois-Rivières, Toronto and Bang Saen, 5. 11. 2026, Sani Pass again 7. 11. 2026; 08 with Ouninpohja, 8. 11. 2026: Finland gets a new track in the snow; 47 with Great Alpine Road, 9. 11. 2026: Bathurst stays the one track of Australia)
+// (these missions sit on a test track, no other may: Suzuka and Ouninpohja stay with Vršič after #1756, the user's decision of 22. 12. 2026)
+const ON_TEST_TRACK = { '01': 'vrsic', '49': 'suzuka', '08': 'ouninpohja' };
+// (the missions on the removed tracks: kept for 2.0 (docs/misije.md), not in the list, not started)
+const WAIT = { '02': 'newcastle', '06': 'mulholland', '07': 'sani', '10': 'harju', '11': 'maunakea', '17': 'troisrivieres', '19': 'townsville', '23': 'marrakesh', '30': 'baldy', '34': 'toronto', '35': 'newcastle', '37': 'bangsaen', '39': 'monterey', '46': 'uncompahgre', '47': 'greatalpine', '48': 'longford', '50': 'medvode', '51': 'cpalace', '52': 'bigsur', '55': 'beartooth' };
 for (const d of M.DEFS) {
   const T = Core.TRACKS.find(t => t.id === d.track);
-  check(`mission ${d.id}: on a real track (${d.track})`, !!T && (d.test || !T.test || ON_TEST_TRACK[d.id] === d.track));
+  if (!T && WAIT[d.id] === d.track) { check(`mission ${d.id}: its track removed, it waits for 2.0 (not in the game)`, !M.inGame(d) && !M.start(d.id)); continue; }
+  check(`mission ${d.id}: on a real track (${d.track})`, !!T && M.inGame(d) && (d.test || !T.test || ON_TEST_TRACK[d.id] === d.track));
   const miss = [d.title, d.story, d.goal, d.hint].concat(d.rows.map(r => r.label)).filter(s => s && !has(s));
   check(`mission ${d.id}: its texts in English`, !miss.length, miss.join(' | '));
   check(`mission ${d.id}: the track's name ("Kraj, Država")`, /, /.test(M.placeOf(d)), M.placeOf(d));

@@ -179,7 +179,7 @@ for (const [tid, laps, sd] of [['toskana', 6, 7], ['spa', 4, 4], ['bathurst', 5,
 // it asked (the damage, the tyres, the fuel, repairN, the dents left for what is still bent), the plan gone after it; a tank filled to half:
 // the burn a metre right after it (not as if it had been filled to the brim)
 {
-  const T = new C.Track(C.TRACKS.find(d => d.id === 'troisrivieres')), orig = Math.random; Math.random = seeded(11);
+  const T = new C.Track(C.TRACKS.find(d => d.id === 'batangas')), orig = Math.random; Math.random = seeded(11);
   try {
     const r = new C.Race(T, { numAI: 0, playerGrid: 1, laps: 5, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 4, difficulty: 1, damage: 2, tyres: true, compounds: true, fuel: true });
     const P = r.player, D = (pl) => +C.stopDur(P, r, pl).toFixed(3), J = (pl) => C.stopJobs(P, r, pl);

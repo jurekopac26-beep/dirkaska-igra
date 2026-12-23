@@ -97,10 +97,8 @@ const Core = (function () {
   // 'ring' + straight / L / R (a roundabout by its exit), 'chicane' + L / R (its first way). Between notes 'into' (the next within 30 m)
   // or 'and' (70 m); 'caution' first; at the end 'dNNN' (the straight after it, m to 50) and 'fin' (the finish after that straight)
   // the roads he reads (game.js adds: not on the new map with its missions, nor in the driving school): every real open road (a rally stage
-  // too), not a test track; the roads of the USA but Pikes Peak are test tracks by the user's choice of 5. 11. 2026, by this list until
-  // def.test is on them
-  const CD_SKIP = ['baldy', 'beartooth', 'bigsur', 'maunakea', 'moki', 'mulholland', 'palomar', 'uncompahgre'];
-  const codrvRoad = (def) => !!(def && def.open && !def.test && !CD_SKIP.includes(def.id));
+  // too), not a test track
+  const codrvRoad = (def) => !!(def && def.open && !def.test);
   const noteGrade = (R) => R < 16 ? 1 : R < 26 ? 2 : R < 38 ? 3 : R < 55 ? 4 : R < 80 ? 5 : R < 120 ? 6 : 0;
   const CD_EN = { L: 'left', R: 'right', 1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five', 6: 'six', flat: 'flat', hairpin: 'hairpin', square: 'square', long: 'long', tightens: 'tightens', opens: 'opens',
     over: 'over', crest: 'crest', jump: 'jump', bigjump: 'big jump', onto: 'onto', gravel: 'gravel', tarmac: 'tarmac', cobbles: 'cobbles', ring: 'roundabout', straight: 'straight', chicane: 'chicane',
@@ -1047,7 +1045,7 @@ const Core = (function () {
     }
 
     // real altitude (metres above sea level) for a road height y, if the track defines def.alt = [alt at start, alt at finish]; else null.
-    // A road whose ends lie within a metre of each other (Giza: up onto the plateau and back down to the valley) is in the real scale
+    // A road whose ends lie within a metre of each other (up a hill and back down to the valley) is in the real scale
     // (its heights are metres): the ends' tiny difference would only blow up the climb, so the height goes metre for metre.
     // A closed lap (Hakone): no finish of its own, its heights the real ones (1:1), so the start line's altitude and the height above it
     // A lap (the same altitude at both ends, Aguascalientes): the start's plus the road's own rise and fall round it
@@ -9783,10 +9781,11 @@ const Core = (function () {
      --------------------------------------------------------------------- */
   const CHAMP_PTS = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1], PLAYER_KEY = 'TI';
   const CHAMPS = [
-    { id: 'domaci', name: 'Domači pokal', desc: 'Tri kratke proge za začetek: jezero, mesto in makadam.', tracks: ['jezero', 'gora', 'riviera'],
-      en: { name: 'Home Cup', desc: 'Three short tracks to begin with: a lake, a town and gravel.' } },
-    { id: 'superstars', name: 'Kratke proge', desc: 'Kratke proge z boksi in Monako.', tracks: ['gozd', 'toskana', 'grom', 'monaco'],
-      en: { name: 'Short tracks', desc: 'Short tracks with pits, and Monaco.' } },
+    // (36 tracks were removed 22. 12. 2026: the Home Cup keeps the lake and Tuscany, Short tracks Tuscany and Monaco)
+    { id: 'domaci', name: 'Domači pokal', desc: 'Dve kratki proge za začetek: jezero in Toskana.', tracks: ['jezero', 'toskana'],
+      en: { name: 'Home Cup', desc: 'Two short tracks to begin with: a lake and Tuscany.' } },
+    { id: 'superstars', name: 'Kratke proge', desc: 'Dve kratki progi: Toskana z boksi in Monako.', tracks: ['toskana', 'monaco'],
+      en: { name: 'Short tracks', desc: 'Two short tracks: Tuscany with pits, and Monaco.' } },
     { id: 'legende', name: 'Legende', desc: 'Pet slavnih prog v pravem merilu: Bathurst, Spa, Štajerska, Suzuka in Nürburg.', tracks: ['bathurst', 'spa', 'rbring', 'suzuka', 'nring'],
       en: { name: 'Legends', desc: 'Five famous tracks at full scale: Bathurst, Spa, Styria, Suzuka and Nürburg.' } },
     { id: 'veliko', name: 'Veliko prvenstvo', desc: 'Vse krožne proge igre, ena za drugo.', tracks: TRACKS.filter(d => !d.timeTrial && !d.open).map(d => d.id),

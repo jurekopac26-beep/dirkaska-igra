@@ -85,15 +85,15 @@
    }
   },
   "krasnahorka/car/cs": {
-   "digest": "bb341b2d6f015ee7408781dc",
-   "lead": 2045.1,
+   "digest": "1b0673f274db608c94656ffc",
+   "lead": 2041.3,
    "car0": [
-    -631.97,
-    328.56
+    -601.22,
+    332.57
    ],
    "cover": {
-    "dmg": 0.8,
-    "loose": 2,
+    "dmg": 0.92,
+    "loose": 4,
     "rescues": 0,
     "repairs": 0
    }
@@ -143,12 +143,12 @@
   "krasnahorka/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 95.92,
-   "spins": 1,
-   "walls": 2,
+   "winner": 96.09,
+   "spins": 0,
+   "walls": 3,
    "rescues": 0,
    "nan": false,
-   "digest": "69183483ead84aa424891ae3"
+   "digest": "efcfa03f8339b60dec3ffcc6"
   }
  },
  "world": {

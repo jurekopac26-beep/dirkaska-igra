@@ -266,7 +266,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   // their measured profile for it, js/data/voznja.js, else their style), always: ?voznja=1 below is the rivals' driving, not this. Not
   // the frozen tracks (CLAUDE.md, Testne proge): the test ones, those still to be chosen, and Suzuka and Medvode, frozen before they
   // carry the mark (GUMA_BREZ: drop them from it once they do): their rubber and their worlds stay on the computed line
-  const GUMA_BREZ = { suzuka: 1, medvode: 1 };
+  const GUMA_BREZ = { suzuka: 1 };
   const getTrack = (id) => {
     if (!trackCache.has(id)) {
       const T = new Core.Track(Core.TRACKS.find(d => d.id === id) || Core.TRACKS[0]), d = T.def;
@@ -6101,7 +6101,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   const PART_EN_LM = { bumperF: 'splitter', bumperR: 'rear wing', hood: 'nose', trunk: 'engine cover', mirrorL: 'mirror', mirrorR: 'mirror', fenderL: 'louvre panel', fenderR: 'louvre panel' };   // (the prototype's)
   const partEn = (M, id) => (M.def && M.def.partNames && M.def.partNames[id]) || (M.body === 'formula' ? PART_EN_F : M.body === 'lm' ? PART_EN_LM : PART_EN)[id] || PART_EN[id] || 'panel';
   const WHEEL_IDS = ['wheelFL', 'wheelFR', 'wheelRL', 'wheelRR'];
-  const EN_NAME = { monaco: 'Monte Carlo', gozd: 'the Copper Forest', jezero: 'Jezero Ring', riviera: 'the Riviera', gora: 'the mountain rally stage', toskana: 'Tuscany', grom: 'Thunder Cape' };
+  const EN_NAME = { monaco: 'Monte Carlo', jezero: 'Jezero Ring', toskana: 'Tuscany' };
   for (const d of (typeof TRACK_DEFS !== 'undefined' ? TRACK_DEFS : [])) if (d.say != null && d.id != null && EN_NAME[d.id] == null) EN_NAME[d.id] = d.say;   // (the real tracks' own: def.say in js/tracks/<id>.js, tools/razdeli-proge.mjs)
   const cev = { wall: 0, car: 0 };          // impacts collected per physics step
   let cs = null;

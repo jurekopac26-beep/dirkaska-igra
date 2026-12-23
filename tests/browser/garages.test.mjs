@@ -16,14 +16,14 @@ const T = checker('the garages in the crews\' colours');
 const srv = await serve();
 const browser = await launch();
 const GREEN = 0x2fa84f;   // (game.js PLAYER_COLORS[5])
-const FREE = new Set(['cpalace wall', 'longford band']);   // (hung in the air: no face behind them)
+const FREE = new Set([]);   // (hung in the air: no face behind them; Crystal Palace's wall and Longford's band went with their tracks, 14. 12. 2026)
 try {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'high', shadows: 1, camera: 'chase', zoom: 1.2, carV: 2, color: 5 }, { width: 640, height: 360 });
   const ids = await page.evaluate(() => Core.TRACKS.filter(d => d.pit && !d.open && !d.test).map(d => d.id));
   // (the five of the first version: Toronto, Bang Saen and Trois-Rivières are test tracks since 5. 11. 2026, Longford, Newcastle and Townsville since 6. 11. 2026;
   // the new tracks N1-N8 add Silkeborg, Kågeröd, Pembrey, Bikernieki, Zandvoort, Tuzla, Sepang, Lombok, Buriram, Sakhir, Lusail and Río Hondo, 11. 11. 2026)
-  const OLD = ['spa', 'rbring', 'bathurst', 'cpalace', 'montreal'];
-  T.check('the circuits with pits (the test tracks left out): the five of the first version and those of the new tracks', OLD.every(id => ids.includes(id)), `${ids.length}: ${ids.join(', ')}`);
+  const OLD = ['spa', 'rbring', 'bathurst', 'montreal'];
+  T.check('the circuits with pits (the test tracks left out): the four left of the first version and those of the new tracks', OLD.every(id => ids.includes(id)), `${ids.length}: ${ids.join(', ')}`);
   const res = [];
   for (const id of ids) {
     await startTrack(page, id);

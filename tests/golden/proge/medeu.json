@@ -85,15 +85,15 @@
    }
   },
   "medeu/car/cs": {
-   "digest": "9c3bd441189a02c1b6aaf4cd",
-   "lead": 1965.1,
+   "digest": "508fbfd11b74dbbff55f0744",
+   "lead": 1965.4,
    "car0": [
-    49.45,
-    551.79
+    61.78,
+    574.09
    ],
    "cover": {
-    "dmg": 0.78,
-    "loose": 4,
+    "dmg": 0.74,
+    "loose": 3,
     "rescues": 1,
     "repairs": 0
    }
@@ -143,12 +143,12 @@
   "medeu/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 146.39,
+   "winner": 146.32,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "cc0236e3ad7ad94add51dbef"
+   "digest": "8a0b978e7f5720367270be20"
   }
  },
  "world": {

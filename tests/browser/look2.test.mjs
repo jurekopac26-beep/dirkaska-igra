@@ -3,7 +3,7 @@
 //    at the foot of the walls and the stands, worn grass past the kerbs where the cars run wide.
 // 2. A view out to the horizon (the replay's TV cameras): the sky drawn with its clouds; at night the moon; in the rain an overcast sky,
 //    and the puddles' water on the road.
-// 3. The Gorski reli in the evening: the sun's rays between the trees.
+// 3. Jezero in the evening: the sun's rays between the trees.
 // 4. At speed: no streaks; the summer's heat over the asphalt seen from a low camera (the TV cameras).
 // 5. Quality 'normal': none of the costly ones (no clouds, no rays, no streaks), the precomputed ones stay (the contact shading).
 //   node tests/browser/look2.test.mjs
@@ -43,11 +43,11 @@ try {
   const r2 = await draw(4, 'chase');
   T.check('the rain on the road: the puddles\' water', r2.puddleK > 0.3, JSON.stringify(r2));
 
-  // 3. the Gorski reli in the evening: the sun's rays between the trees
+  // 3. Jezero in the evening: the sun's rays between the trees
   await act('to-track'); await page.waitForTimeout(200); await pick('weather', 'dry'); await pick('tod', 'dusk');
-  await startTrack(page, 'gora'); await frames(6);
+  await startTrack(page, 'jezero'); await frames(6);
   const g1 = await look();
-  T.check('the Gorski reli in the evening: the sun\'s rays between the trees', g1.rays, JSON.stringify(g1));
+  T.check('Jezero in the evening: the sun\'s rays between the trees', g1.rays, JSON.stringify(g1));
 
   // 4. at speed: no streaks; the summer's heat from the TV cameras
   await act('to-track'); await page.waitForTimeout(200); await pick('tod', 'day');

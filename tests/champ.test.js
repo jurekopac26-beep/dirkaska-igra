@@ -50,14 +50,14 @@ check("drivers: the race's AI drivers are the championship's (same names, cars a
 // 4. the series: every track exists and is a circuit (no time trial, no open road: Vršič's race goes up it once), at least three rounds, the ids are all different
 {
   const circuit = (d) => !d.timeTrial && !d.open;
-  const ids = C.TRACKS.map(d => d.id), bads = C.CHAMPS.filter(s => s.tracks.length < 3 || s.tracks.some(t => !ids.includes(t) || !circuit(C.TRACKS.find(d => d.id === t))));
-  check('series: every round a circuit of the game, at least three rounds each', C.CHAMPS.length >= 3 && !bads.length && new Set(C.CHAMPS.map(s => s.id)).size === C.CHAMPS.length,
+  const ids = C.TRACKS.map(d => d.id), bads = C.CHAMPS.filter(s => s.tracks.length < (s.id === 'domaci' || s.id === 'superstars' ? 2 : 3) || s.tracks.some(t => !ids.includes(t) || !circuit(C.TRACKS.find(d => d.id === t))));
+  check('series: every round a circuit of the game, at least three rounds each (the cups of the test tracks, Home Cup and Short tracks, two)', C.CHAMPS.length >= 3 && !bads.length && new Set(C.CHAMPS.map(s => s.id)).size === C.CHAMPS.length,
     C.CHAMPS.map(s => `${s.id}: ${s.tracks.join(' ')}`).join(' | '));
   const all = C.CHAMPS.find(s => s.id === 'veliko');
   check('series: the big championship has every circuit', !!all && all.tracks.length === C.TRACKS.filter(circuit).length, all && all.tracks.join(' '));
 }
 
-// 5. a whole championship ("Domači pokal", three races of the game's length, its 19 AI, the player on autopilot from 12th on the grid)
+// 5. a whole championship ("Domači pokal", two races of the game's length, its 19 AI, the player on autopilot from 12th on the grid)
 {
   const S = C.CHAMPS.find(s => s.id === 'domaci'), rounds = [], t0 = Date.now();
   let cars = true, nan = false;
@@ -75,7 +75,7 @@ check("drivers: the race's AI drivers are the championship's (same names, cars a
   });
   const t = C.champTable(keys, rounds), sum = t.reduce((a, e) => a + e.pts, 0);
   check('a whole championship: every round has every driver once', rounds.every(r => r.order.length === 20 && new Set(r.order).size === 20 && r.order.every(k => keys.includes(k))), rounds.map(r => r.track).join(', '));
-  check('a whole championship: the points add up (3 x 101), the leader has the most', sum === 3 * 101 && t.every((e, i) => i === 0 || e.pts <= t[i - 1].pts), `total ${sum}, leader ${t[0].key} ${t[0].pts}`);
+  check('a whole championship: the points add up (a round each x 101), the leader has the most', sum === S.tracks.length * 101 && t.every((e, i) => i === 0 || e.pts <= t[i - 1].pts), `total ${sum}, leader ${t[0].key} ${t[0].pts}`);
   check('a whole championship: each AI driver in the same car every round, no NaN', cars && !nan, `${((Date.now() - t0) / 1000).toFixed(0)} s`);
   console.log('   standings: ' + t.map((e, i) => `${i + 1}. ${e.key} ${e.pts}`).join(', '));
   const me = t.find(e => e.key === C.PLAYER_KEY);

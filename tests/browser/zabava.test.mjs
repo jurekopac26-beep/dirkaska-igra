@@ -2,7 +2,7 @@
 //   1. the system: the game loads with them, a race runs with no errors; the team's goals (career): the card before the lights holds
 //      the race on the grid until a choice, the choice starts it, the pay at the finish through the career; no card outside the career
 //   2. the elimination race (?nacin=elim): the countdown, the first cut, the end and its results
-//   3. the coach and the gold ghost (a time trial on Harju)
+//   3. the coach and the gold ghost (a time trial on Katu-Jaryk)
 //   4. the pursuit (?nacin=lov on Vršič)
 //   5. the challenges by the road (Caracoles, a time trial): the marks
 //   node tests/browser/zabava.test.mjs
@@ -74,14 +74,14 @@ try {
     T.check('no errors on the page', !errors.length, errors.slice(0, 3).join(' | '));
     await ctx.close();
   }
-  // 4. the coach and the gold ghost: a time trial on Harju with the gold ghost on (no best run yet): the ghost made in the background, then the
+  // 4. the coach and the gold ghost: a time trial on Katu-Jaryk with the gold ghost on (no best run yet): the ghost made in the background, then the
   //    coach compares the run with it in the results
   {
-    const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html?proga=harju', { zbGold: 1 }, { width: 640, height: 360 }, { menu: true, init: on() });
+    const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html?proga=katu', { zbGold: 1 }, { width: 640, height: 360 }, { menu: true, init: on() });
     await there(page);
     await page.waitForFunction(() => window.__game.phase === 'racing', null, { timeout: 90000 });
     const s0 = await page.evaluate(async () => { const g = window.__game, f = Zabava.list.find(x => x.id === 'trener'); for (let i = 0; i < 30 && !(f.sim && f.sim.done); i++) { g.sim(1, true); await new Promise(r => requestAnimationFrame(r)); } return { tt: g.race.timeTrial, done: !!(f.sim && f.sim.done), ref: f.ref && f.ref.what, gold: [...f.gold.values()].map(x => x.t) }; });
-    T.check('a time trial with the gold ghost on: the autopilot\'s run made in the background within 30 s, the gold ghost the coach\'s reference (92 s)', s0.tt && s0.done && s0.ref === 'gold' && s0.gold[0] === 92, JSON.stringify(s0));
+    T.check('a time trial with the gold ghost on: the autopilot\'s run made in the background within 30 s, the gold ghost the coach\'s reference (133 s)', s0.tt && s0.done && s0.ref === 'gold' && s0.gold[0] === 133, JSON.stringify(s0));
     await page.evaluate(async () => { const g = window.__game; for (let i = 0; i < 240 && g.screen !== 'results'; i++) { g.sim(1, true); await new Promise(r => requestAnimationFrame(r)); } });
     await page.waitForFunction(() => window.__game.screen === 'results', null, { timeout: 60000 });
     const s1 = await page.evaluate(() => { const el = document.getElementById('res-zb'); return { on: !!el && !el.classList.contains('off'), txt: el ? el.textContent : '' }; });

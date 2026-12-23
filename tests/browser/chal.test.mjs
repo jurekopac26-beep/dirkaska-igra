@@ -25,7 +25,7 @@ try {
     JSON.stringify({ vis: a1.vis, len: (a1.link || '').length, ghost: a1.ghost, lap: a1.lap }));
 
   // 2. Bor opens it: the challenge's screen, on the title too; the address cleaned
-  const B = await openGame(browser, srv.base + '/index.html' + a1.link.slice(a1.link.indexOf('#')), { quality: 'normal', shadows: 0, camera: 'chase', track: 'riviera', name: 'Bor', car: 0, color: 0, weather: 'dry', tod: 'day', season: 'summer' }, { width: 390, height: 844 }, { seed: 9 });
+  const B = await openGame(browser, srv.base + '/index.html' + a1.link.slice(a1.link.indexOf('#')), { quality: 'normal', shadows: 0, camera: 'chase', track: 'izoard', name: 'Bor', car: 0, color: 0, weather: 'dry', tod: 'day', season: 'summer' }, { width: 390, height: 844 }, { seed: 9 });
   const pb = B.page;
   await pb.waitForFunction(() => window.__game.screen === 'chal', null, { timeout: 30000 });
   const b1 = await pb.evaluate(() => ({ who: document.getElementById('chal-who').textContent, card: document.getElementById('chal-card').innerText.replace(/\s+/g, ' '), hash: location.hash, chal: window.__game.chal,

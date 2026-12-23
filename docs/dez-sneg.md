@@ -34,7 +34,7 @@ Načrt teme: fizika za vse proge, svoja seja (biketraveler, Fable 5.2, ena seja 
 - **Zamrznjene proge** (testne in na odločanju; `CLAUDE.md`, Testne proge) zimskih medalj nimajo: pozimi pokažejo poletne (v snegu dežne), rekord in lestvica pa sta zimska.
 - **Napisi:** kartica proge in rezultat »kronometer pozimi« / »v snegu« (`condTxt`), lestvica (zima) / (sneg); prevodi v `js/lang.js`.
 - **Nova proga:** `tools/nova-proga.mjs` izmeri in vpiše tudi zimo (`winter: { cs, wet: { cs } }`). Tema »Sever v snegu« dobi zimske ključe sama, ker so po izbranem letnem času.
-- **Testi:** `tests/balea.test.js` in `katu` (zimska vožnja na avtopilotu proti zlati), `caracoles`, `chapman`, `rastro`, `tianmen` (zimske medalje), `tests/rally.test.js` (Harju), `tests/lestvica.test.js` (ključi).
+- **Testi:** `tests/balea.test.js` in `katu` (zimska vožnja na avtopilotu proti zlati), `caracoles`, `chapman`, `rastro`, `tianmen` (zimske medalje), `tests/rally.test.js`, `tests/lestvica.test.js` (ključi).
 
 ## Meritve (reli avto BURJA R7 na ravnini; delež proti isti podlagi na suhem)
 

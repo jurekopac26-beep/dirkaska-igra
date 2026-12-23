@@ -85,15 +85,15 @@
    }
   },
   "ella/car/cs": {
-   "digest": "d341741b2af0947544ee2786",
+   "digest": "ac29d3d78de5eeda46c6af16",
    "lead": 1650.3,
    "car0": [
-    -600.88,
-    -926.66
+    -565.18,
+    -818.71
    ],
    "cover": {
-    "dmg": 0.45,
-    "loose": 2,
+    "dmg": 0.48,
+    "loose": 1,
     "rescues": 1,
     "repairs": 0
    }
@@ -143,12 +143,12 @@
   "ella/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 135.15,
+   "winner": 137.28,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "d123851f3204ca5cab531703"
+   "digest": "8278e6f773065440a90313b1"
   }
  },
  "world": {

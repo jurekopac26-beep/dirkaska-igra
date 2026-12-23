@@ -122,7 +122,7 @@ function aiRace(seed, sec) {
 // (it has not got away); the race on autopilot to the finish, every car there
 {
   const orig = Math.random; Math.random = seeded(3);
-  const T = track('bigsur'), r = new C.Race(T, { numAI: 12, playerGrid: 7, laps: 1, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 11, difficulty: 1, flying: 3 });
+  const T = track('killar'), r = new C.Race(T, { numAI: 12, playerGrid: 7, laps: 1, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 11, difficulty: 1, flying: 3 });
   r.start();
   const along = r.cars.map(c => { const i = c.q.i >= 0 ? c.q.i : T.idx(c.q.s); return (c.vx * Math.cos(T.hd[i]) + c.vz * Math.sin(T.hd[i])) / c.speed; });
   const rev = r.cars.map(c => c.speed / c.m.rw * c.m.gears[c.gear - 1] * c.m.final * 9.5493 / c.m.redline);
@@ -145,11 +145,11 @@ function aiRace(seed, sec) {
     `winner ${fin[0] ? fin[0].finishTime.toFixed(1) : '-'} s`);
 }
 
-// the flying start with long vehicles on twisty roads (Iroha's downhill hairpins, Tianmen's, Rastro's): the car right ahead of the player
+// the flying start with long vehicles on twisty roads (Tianmen's hairpins, Rastro's, Los Caracoles'): the car right ahead of the player
 // placed by both vehicles' lengths, so up to the line no contact and a car's gap at least between their bumpers, the player over it in time
 {
   const orig = Math.random, out = []; let ok = true;
-  for (const mid of ['titan', 'kamen', 'predsednik']) for (const id of ['iroha', 'tianmen', 'rastro']) {
+  for (const mid of ['titan', 'kamen', 'predsednik']) for (const id of ['tianmen', 'rastro', 'caracoles']) {
     Math.random = seeded(3);
     const T = track(id), M = C.MODELS.find(m => m.id === mid), r = new C.Race(T, { numAI: 12, playerGrid: 99, laps: 1, playerModel: M, assist: 2, phys: 'cs', seed: 11, difficulty: 1, flying: 3, damage: 2 });
     r.start();

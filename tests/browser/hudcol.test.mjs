@@ -153,10 +153,10 @@ async function both(page, name, msg, want, opt = {}) {
 }
 
 try {
-  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'low', shadows: 0, camera: 'chase', track: 'gozd', tower: 2, radio: 1, damage: 1, line: 0 }, { width: 640, height: 360 }, CTX);
+  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'low', shadows: 0, camera: 'chase', track: 'toskana', tower: 2, radio: 1, damage: 1, line: 0 }, { width: 640, height: 360 }, CTX);
 
   // 1. a race on a circuit (Bakreni gozd): the start (START!), a pit stop on the autopilot (the progress bar first under the map), the last lap
-  await startTrack(page, 'gozd');
+  await startTrack(page, 'toskana');
   await page.evaluate(() => Promise.all(['italic 800 32px ApexMenu', '700 9px ApexMenu'].map(f => document.fonts.load(f, 'AZaz09ČŠŽ'))));   // (the top left's face, as a phone draws it: the column is measured against its rows)
   await toRacing(page);
   await both(page, 'race-start', 'START!', ['h-msg']);

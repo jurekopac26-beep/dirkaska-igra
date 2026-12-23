@@ -7,7 +7,7 @@
 //      the player worked out every step over one step; the far ones every LOD.k-th or LOD.k2-th step at most, and on the way (none stuck, none rescued,
 //      each over 250 m) and drawn smoothly between their steps (Race.lodT, as render.js and the replay use it); the cars that cross the line
 //      in a step of several: the time taken where the line was crossed inside it
-//   2. Marrakesh (a short circuit), 34 cars, the lights, one lap to the finish, the player last on the grid: every car home, each lap time
+//   2. Sosnová (a short circuit), 34 cars, the lights, one lap to the finish, the player last on the grid: every car home, each lap time
 //      from the line to the line, the times of the far cars on the steps of 1/120 s inside their longer steps, the order of the finish by the time
 //   3. Nürburg, 100 cars, two laps, the safety car out after 10 s: LOD on behind it (the full rate within LOD.r m of it), no NaN, the
 //      safety car and the leader on the way (the queue further back stops behind a stopped car or in a pack two abreast and is rescued
@@ -125,9 +125,9 @@ const tLin = (t, x, d0, d1, m) => t - DT * m * (d1 - x) / (d1 - d0);
     cross > 20 && crossIn > 10 && crossBad === 0, `${cross} crossings, ${crossIn} in a longer step, ${crossBad} wrong; worst ${(worst * 1000).toFixed(1)} ms from the even crossing`);   // (only the cars below the line at the start cross it: the column's others start past it, on their first lap)
 }
 
-// ---- 2. Marrakesh, 34 cars, one lap to the finish ----
+// ---- 2. Sosnová, 34 cars, one lap to the finish ----
 {
-  const t0 = Date.now(), r = race('marrakesh', 33, { playerGrid: 99 }), P = r.player, N = r.cars.length, T = r.track;
+  const t0 = Date.now(), r = race('sosnova', 33, { playerGrid: 99 }), P = r.player, N = r.cars.length, T = r.track;
   let resc = 0; const orig = r.rescue; r.rescue = function (c) { resc++; return orig.call(this, c); };
   for (let k = 0; k < 120; k++) r.step(DT);   // (a second on the grid)
   r.start();
@@ -150,7 +150,7 @@ const tLin = (t, x, d0, d1, m) => t - DT * m * (d1 - x) / (d1 - d0);
     return !r.cars.every(c => r.isOut(c));
   });
   const F = r.finishOrder; let ord = true; for (let j = 0; j < F.length; j++) if (F[j].finishPos !== j + 1 || (j && F[j].finishTime < F[j - 1].finishTime - 1e-9)) ord = false;
-  check('Marrakesh, 34 cars, the lights, one lap: every car home, no NaN', F.length === N && nan === 0 && lod > 0, `${F.length} of ${N} home after ${r.time.toFixed(1)} s, ${nan} bad values, ${resc} rescues; ${((Date.now() - t0) / 1000).toFixed(1)} s`);
+  check('Sosnová, 34 cars, the lights, one lap: every car home, no NaN', F.length === N && nan === 0 && lod > 0, `${F.length} of ${N} home after ${r.time.toFixed(1)} s, ${nan} bad values, ${resc} rescues; ${((Date.now() - t0) / 1000).toFixed(1)} s`);
   check('each lap time from the line to the line (the lap\'s start and its end where they were crossed)', fin === N && lapBad === 0, `${lapBad} of ${fin}`);
   check('a far car home in a step of several: its time on the steps of 1/120 s inside it, within a step of the even crossing; any other at the step\'s end',
     finIn > 0 && finBad === 0, `${finIn} of ${fin} in a longer step, ${finBad} wrong; worst ${(worst * 1000).toFixed(1)} ms`);

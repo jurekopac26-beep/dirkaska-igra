@@ -85,16 +85,16 @@
    }
   },
   "hiva/car/cs": {
-   "digest": "5584012eead94faa69963c56",
-   "lead": 1887,
+   "digest": "1d962975011822d8c3e34b00",
+   "lead": 1886,
    "car0": [
-    639.87,
-    -79.64
+    760.43,
+    -31.18
    ],
    "cover": {
-    "dmg": 0.93,
+    "dmg": 0.89,
     "loose": 3,
-    "rescues": 0,
+    "rescues": 1,
     "repairs": 0
    }
   }
@@ -143,12 +143,12 @@
   "hiva/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 175.53,
+   "winner": 179.99,
    "spins": 0,
-   "walls": 1,
+   "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "6627ec78c1e73065182b33d7"
+   "digest": "b9ad13f6c9a18de636a8716a"
   }
  },
  "world": {

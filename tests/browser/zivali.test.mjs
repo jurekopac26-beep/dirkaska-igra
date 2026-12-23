@@ -4,14 +4,13 @@
 // 256 m chunk, every animal in them moved by the time in the chunk's shader (the user, 2. 11. 2026: »živali naj se premikajo pomalo«: the
 // picture of the scene's herd changes with time; their shadows soft spots under them, none in the shadow map: »naj imajo povsem mehke sence«);
 // the ones alone walk or graze (their own mesh, moving with time); each of these tracks has
-// its scene (World.lifeScenes) near the road, the ones with a place of their own (m, side: where they really are, OSM) there; Medvode's
-// stork flies off its nest as the car comes (L.fly: not a live one, one of its own); Crystal Palace's ducks float on the lake (float: at its
-// level); a test track has none (Great Alpine Road's koala in its gum tree too: a test track since 9. 11. 2026). The parked car: every kind built, within its vertex budget (the lite one far cheaper); where the circuits'
+// its scene (World.lifeScenes) near the road, the ones with a place of their own (m, side: where they really are, OSM) there; a track's
+// bird flies off its nest as the car comes (L.fly: not a live one, one of its own; checked wherever a scene has one); a test track has none. The parked car: every kind built, within its vertex budget (the lite one far cheaper); where the circuits'
 // car parks were, a lot of each kind (the fans' camp, motorhomes and caravans, the fans' area) within its budget.
 //   node tests/browser/zivali.test.mjs
 import { serve, launch, openGame, checker } from './lib.mjs';
 
-const TRACKS = ['nring', 'katu', 'bathurst', 'spa', 'caracoles', 'medvode'];   // (Spa in Irohazaka's place, a test track since 12. 11. 2026; Medvode: scenes at their real places with things of their own, its stork that flies off; Katu-Jaryk in Vršič's place, a test track since 6. 11. 2026; Ouninpohja, a test track since 8. 11. 2026, has no animals' scenes)
+const TRACKS = ['nring', 'katu', 'bathurst', 'spa', 'caracoles'];   // (Spa in Irohazaka's place, a test track since 12. 11. 2026; Medvode, here before with its stork, deleted 20. 12. 2026; Katu-Jaryk in Vršič's place, a test track since 6. 11. 2026; Ouninpohja, a test track since 8. 11. 2026, has no animals' scenes)
 // (how many glades a track must have: Katu-Jaryk's ladder of hairpins keeps each leg's run-off short of the middle between the legs since the
 // serpentines' barriers of Track._buildEdges (limitNear, 6. 11. 2026), so fewer spots fit between them: 5 glades, before 11)
 const MIN = { katu: 4 };
@@ -84,18 +83,6 @@ try {
     if (r.wantFly) T.check(`${id}: the bird that flies off (one, apart from the live ones): on its nest while the car is far, in the air and away from the car 3 s after it came near, back on its nest without a car`, r.fly === 1 && !!r.flight && r.flight.perched && r.flight.flying && r.flight.up > 1.5 && r.flight.off > 5 && r.flight.back, JSON.stringify({ fly: r.fly, flight: r.flight }));
     T.check(`${id}: no glade on the road or by its barrier`, r.near === 0, `${r.near} of ${r.at}`);
     T.check(`${id}: merged, one mesh per 256 m chunk (at most ~6 per km of road), under 25k vertices per km`, r.meshes > 0 && r.meshes <= 6 * r.km + 10 && r.verts < 25000 * r.km, `${r.meshes} meshes, ${Math.round(r.verts / 1000)}k vertices, ${r.km.toFixed(1)} km`);
-  }
-  // a scene where the glades' rules do not hold (a city park), only its scene: Crystal Palace's ducks float on its lake (float: at its level,
-  // over the lake's bed) where they really are (want 'on': an animal perched up on its thing; Great Alpine Road's koala in its gum tree was
-  // one, its track a test track since 9. 11. 2026: the user's choice, Australia keeps Bathurst)
-  for (const [id, want] of [['cpalace', 'float']]) {
-    await page.goto(srv.base + '/index.html?proga=' + id + '&t=0.5', { timeout: 300000 });
-    await page.waitForFunction(() => window.__game && window.__game.quick && window.__game.quick.done, null, { timeout: 300000 });
-    const r = await page.evaluate((id) => { const st = Render.world.lifeStats, S0 = [].concat(World.lifeScenes[id] || [])[0];
-      return { S0: S0 && { kind: S0.kind, m: S0.m, side: S0.side, float: S0.float }, sc: st && S0 && (st.scenes || []).find(x => x.kind === S0.kind) }; }, id);
-    const { S0, sc } = r;
-    if (want === 'float') T.check(`${id}: its scene's ${S0 && S0.kind} on the water (at the lake's level, over its bed), where they really are`, !!sc && Math.abs(sc.y - S0.float) < 0.01 && sc.g < sc.y - 0.2 && Math.abs(sc.m - S0.m) <= 2 && sc.side === S0.side, JSON.stringify(r));
-    else T.check(`${id}: its scene's ${S0 && S0.kind} up on its thing (perched: it stays there)`, !!sc && sc.up >= 2, JSON.stringify(r));
   }
   const car = await page.evaluate(() => {   // every kind of the parked car, and the car parks' lite one
     const A = World.api, out = [];

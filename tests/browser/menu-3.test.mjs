@@ -11,7 +11,6 @@ await menuTest('menu 3/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     const { ctx, page, errors } = await open({ track: 'nring', lastTrack: 'nring' }, { width: w, height: h });   // (the title's tile: Nürburg's model; Vršič, a test track since 6. 11. 2026, has none)
     await page.emulateMedia({ reducedMotion: 'reduce' });   // (the slide-in of a screen is off: it would still be on its way, and the screen 8 px low, when measured)
     await ready(page);
-    await page.evaluate(() => { Core.TRACKS.find(d => d.id === 'iroha').test = false; });   // (as in the quick list above: Japan's list two tracks, Hakone and Irohazaka (made real))
     const title = await ev(page, 'const p = root.querySelector(".title-panel").getBoundingClientRect(); const b = [...root.querySelectorAll(".title-panel button")].map(e => e.getBoundingClientRect()); return { top: p.top, bottom: p.bottom, w: innerWidth, h: innerHeight, over: b.filter(r => r.bottom > p.bottom + 1 || r.top < p.top - 1).length };');
     T.check(`${w}x${h}: the main menu fits the screen, every button inside its panel`, title.top >= -0.5 && title.bottom <= title.h + 0.5 && title.over === 0, JSON.stringify(title));
     await modes(page);   // (the modes' window: behind NEUPORABNO since 14. 12. 2026)
@@ -90,9 +89,6 @@ await menuTest('menu 3/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     // on every map, an open road's too, one flag at the start, no name over it and no box with a name
     const okF = (v) => v.flags && v.flags.length === 1 && v.flags[0][0] && v.flags[0][1] === 24 && !v.flags[0][2] && v.flags[0][3] && v.names.length === 0 && !v.sp;
     T.check(`${w}x${h}: the map's flag checkered grey and white (no blue), 1.5 times the flyover's; one at the start, no name, no box with a name, no S1 or S2 (an open road too; the next track: only if it shows its map)`, okF(v1) && (!v2.flags || okF(v2)), JSON.stringify({ v1: v1.flags, v2: v2.flags, n1: v1.names.length, n2: v2.names && v2.names.length, s1: v1.sp, s2: v2.sp }));
-    // the height graph's thin frame (1.5 px) in the colour of the track's kind, the card's frame's on its side, on its side and upright (the user, 7. 12. 2026)
-    const fr = await ev(page, 'const st = root.querySelector("#track-stage"), g = st.querySelector(".hgraph"); return g ? { c: getComputedStyle(g).boxShadow, v: getComputedStyle(st).getPropertyValue("--vc").trim(), k: [...st.classList].find(c => /^v-/.test(c)) || "" } : null;');
-    T.check(`${w}x${h}: the height graph's thin frame (1.5 px) in the colour of the track's kind (the card's frame's on its side)`, !!fr && !!fr.k && /^\d+, \d+, \d+$/.test(fr.v) && fr.c.startsWith('rgb(' + fr.v + ') 0px 0px 0px 1.5px inset'), JSON.stringify(fr));
     T.check(`${w}x${h}: the whole route (start to finish) and the start's flag are inside the picture`, inPic(v1.line, v1.pic, 6) && inPic(v1.s, v1.pic, 1), JSON.stringify({ line: v1.line, pic: v1.pic, s: v1.s }));
     // the real land painted round the map (wide-<id>.webp, wide_map.py) covers the whole picture: no blurred or empty edge, in the frame turned or not
     const covers = (l, p) => !!l && l.l <= p.l + 1 && l.r >= p.r - 1 && l.t <= p.t + 1 && l.b >= p.b - 1;
@@ -102,13 +98,13 @@ await menuTest('menu 3/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     // every real track with a map (the real list again: back to the title, Single race, Circuit race): the route and its names inside the
     // picture, the painted land over all of it
     await page.click('.thead [data-act="back"]'); await click(page, 'single'); await click(page, 'cam:1'); await page.waitForTimeout(500);
-    const ids = await page.evaluate(() => Menu.debug().list), cut = [], bare = [], talls = [], tallBad = [], hits = [], tight = [], shape = []; let maps = 0, pk = null;
+    const ids = await page.evaluate(() => Menu.debug().list), cut = [], bare = [], talls = [], tallBad = [], hits = [], tight = [], shape = []; let maps = 0, pk = null, fr = null;
     for (let k = 0; k < ids.length; k++) {
       const id = await page.evaluate(() => { const d = Menu.debug(); return d.list[d.trackIdx]; });
       if (await page.evaluate((id) => !!(window.ROUTES || {})[id] && !Core.TRACKS.find(d => d.id === id).test, id)) {   // (the test tracks aside)
         await page.waitForTimeout(300);
         const m = await ev(page, MEASURE);
-        if (id === 'pikes') pk = m;
+        if (id === 'pikes') { pk = m; fr = await ev(page, 'const st = root.querySelector("#track-stage"), g = st.querySelector(".hgraph"); return g ? { c: getComputedStyle(g).boxShadow, v: getComputedStyle(st).getPropertyValue("--vc").trim(), k: [...st.classList].find(c => /^v-/.test(c)) || "" } : null;'); }   // (the height graph's frame, checked below)
         if (side && m.names) {   // (on its side, camera 1: an open road's map turned in its card, every card its size)
           const open = await page.evaluate((id) => { const d = Core.TRACKS.find(x => x.id === id), R = (window.ROUTES || {})[id]; return !d.test && !d.rally && !d.descent && !!d.open && !!(R && R.open); }, id);
           if (m.tall !== open) tallBad.push(id);
@@ -125,6 +121,8 @@ await menuTest('menu 3/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     const turned = !!pk && /^rotate\(-90 /.test(pk.rot || ''), tall = !!pk && (side ? turned : pk.pic.w / pk.pic.h < 1.3);
     const upright = !!pk && !!pk.f && (tall ? pk.s.y > pk.f.y + pk.pic.h * 0.4 && Math.abs(pk.s.x - pk.f.x) < pk.pic.w * 0.35 : pk.f.x > pk.s.x + pk.pic.w * 0.4);
     T.check(`${w}x${h}: the open road's map ${tall ? 'runs up the frame (Pikes Peak: Crystal Reservoir, the start, below; the Summit, the finish, above)' : 'lies along the frame (it is wide and short): the start left, the finish right'}`, !!pk && turned === tall && upright && (!side || covers(pk.land, pk.pic)), JSON.stringify(pk && { name: pk.name, rot: pk.rot, pic: pk.pic, s: pk.s, f: pk.f }));
+    // the height graph's thin frame (1.5 px) in the colour of the track's kind, the card's frame's on its side, on its side and upright (the user, 7. 12. 2026)   // (on Pikes Peak: Vršič's neighbours in the hidden list are test tracks, a kind with no colour, since the frozen tracks were deleted, 22. 12. 2026)
+    T.check(`${w}x${h}: the height graph's thin frame (1.5 px) in the colour of the track's kind (the card's frame's on its side)`, !!fr && !!fr.k && /^\d+, \d+, \d+$/.test(fr.v) && fr.c.startsWith('rgb(' + fr.v + ') 0px 0px 0px 1.5px inset'), JSON.stringify(fr));
     // on its side an open road's map as upright (the user, 11. 11. 2026: »Gorske proge naj bodo v ležečem načinu postavljene tako kot gorske proge v stoječem
     // načinu«), the card its size as before (12. 11. 2026: »vrni velikost okvirja in pozicije na isto kot je bila predno si obracal sliko, obrni
     // samo sliko v okvirju«; docs/meni-izbira-proge.md)
@@ -133,7 +131,9 @@ await menuTest('menu 3/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     T.check(`${w}x${h}: on every map the painted land covers the whole picture (on its side an open road's map too: no band at its sides)`, !bare.length, JSON.stringify(bare));
     // the quick list (sklop 8): upright a sheet from the bottom the screen's width, on its side a panel at the right the screen's height;
     // its buttons big enough for a finger, the flags and the countries' names not cut; a country's tracks and a track's card in it, the
-    // card's Select and Race! in sight without scrolling
+    // card's Select and Race! in sight without scrolling. (21. 12. 2026: Italy, Livorno and Toskana made real here with a place, as in
+    // menu-2's quick list: no country has two tracks any more)
+    await page.evaluate(() => { Core.TRACKS.find(d => d.id === 'toskana').test = false; MENU.globe.places.toskana = [43.4, 11.3]; MENU.ncorners.toskana = 12; });
     await page.click('.trow .flag button');
     await page.waitForFunction(() => window.MenuIzbor && MenuIzbor.isOpen() && MenuIzbor.depth() === 1 && document.getElementById('menu-host').shadowRoot.querySelector('.izb.on'), null, { timeout: 10000 });   // (on: slid in)
     const QL = `const rc = (e) => { if (!e) return null; const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom, w: r.width, h: r.height }; }, q = (s) => root.querySelector(".izb " + s), qa = (s) => [...root.querySelectorAll(".izb " + s)];
@@ -146,18 +146,18 @@ await menuTest('menu 3/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     T.check(`${w}x${h}: the quick list ${portrait ? 'a sheet from the bottom, the screen\'s width (the track step seen over it)' : 'a panel at the right, the screen\'s height'}; the cross 44 px or more; the search, the four category buttons (each with its icon) and the flags inside it; no country\'s name or button label cut`,
       placed(q1.sh) && (!portrait || q1.sh.t <= q1.H * 0.2) && q1.x.w >= 44 && q1.x.h >= 44 && within(q1.x, q1.sh) && within(q1.q, q1.sh) && q1.chips.length === 4 && q1.icons.length === 4 && q1.icons.every(i => i.w >= 14 && i.h >= 14) && q1.chips.every(c => within(c, q1.sh) && c.h >= 26) && q1.tiles.length >= 10 && q1.tiles.every(t => within(t, q1.sh)) && !q1.cut.length,
       JSON.stringify({ sh: q1.sh, x: q1.x, q: q1.q, chips: q1.chips.map(c => [Math.round(c.l), Math.round(c.r)]), icons: q1.icons.map(i => [Math.round(i.w), Math.round(i.h)]), cut: q1.cut }));
-    await page.click('.izb-c[data-c="Japan"]'); await page.waitForFunction(() => MenuIzbor.depth() === 2, null, { timeout: 10000 });
+    await page.click('.izb-c[data-c="Italy"]'); await page.waitForFunction(() => MenuIzbor.depth() === 2, null, { timeout: 10000 });
     const q2 = await ev(page, QL);
-    await page.click('.izb-t[data-t="hakone"]'); await page.waitForFunction(() => MenuIzbor.depth() === 3, null, { timeout: 10000 });
+    await page.click('.izb-t[data-t="livorno"]'); await page.waitForFunction(() => MenuIzbor.depth() === 3, null, { timeout: 10000 });
     const q3 = await ev(page, QL);
-    T.check(`${w}x${h}: in the quick list a country's tracks (Japan) inside it, their names not cut; a track's card (Hakone): Select and Race! in sight without scrolling, 44 px or more; the back arrow and the cross 44 px or more`,
+    T.check(`${w}x${h}: in the quick list a country's tracks (Italy) inside it, their names not cut; a track's card (Livorno): Select and Race! in sight without scrolling, 44 px or more; the back arrow and the cross 44 px or more`,
       placed(q2.sh) && q2.rows.length >= 2 && q2.rows.every(r => within(r, q2.sh)) && !q2.cut.length && placed(q3.sh) && q3.btns.length === 2 && q3.btns.every(b => within(b, q3.sh) && b.t >= q3.body.t - 0.5 && b.b <= q3.body.b + 0.5 && b.h >= 44) &&
       q3.bk && q3.bk.w >= 44 && q3.bk.h >= 44 && q3.x.w >= 44, JSON.stringify({ rows: q2.rows.length, cut: q2.cut, sh: q3.sh, body: q3.body, btns: q3.btns, bk: q3.bk }));
     await page.keyboard.press('Escape'); await page.keyboard.press('Escape'); await page.keyboard.press('Escape');
     await page.waitForFunction(() => !MenuIzbor.isOpen() && !document.getElementById('menu-host').shadowRoot.querySelector('.izb'), null, { timeout: 10000 });
     // the Earth (sklop 9): the back arrow and the column under it (closer, farther, the track shown, the moon) 44 px or more, inside the
-    // screen, none over another or the title, the column upright at the right, lying at the left; a country's card (Japan) upright from the
-    // bottom the screen's width, lying at the right the screen's height (the title left of it); a track's card (Hakone): Select and Race!
+    // screen, none over another or the title, the column upright at the right, lying at the left; a country's card (Italy) upright from the
+    // bottom the screen's width, lying at the right the screen's height (the title left of it); a track's card (Livorno): Select and Race!
     // in sight without scrolling; the names over no button, no card and no other
     await page.click('.thead .globe');
     const zOpen = await zem(page, 1).then(() => null).catch(async () => page.evaluate(() => { const R = MenuZemlja._R(); return { open: MenuZemlja.isOpen(), depth: MenuZemlja.depth(), quick: MenuIzbor.isOpen(), hist: history.state && history.state.nazaj, R: R && { n: R.n, moving: R.moving, d: R.d, off: R.off, offT: R.offT, nt: R.nt } }; }));
@@ -173,14 +173,14 @@ await menuTest('menu 3/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
         u1.side === side && u1.cv[0] <= 0.5 && u1.cv[1] <= 0.5 && u1.cv[2] >= u1.W - 0.5 && u1.cv[3] >= u1.H - 0.5 && u1.col.length === 4 && sqs.every(r => big(r) && scr(r)) && sqs.every((a, i) => sqs.every((b, j) => i === j || !hit(a, b))) &&
         u1.col.every(r => r[1] >= u1.back[3] && (side ? r[2] < u1.W / 2 : r[0] > u1.W / 2)) && scr(u1.tb) && scr(u1.ts) && sqs.every(r => !hit(r, u1.tb) && !hit(r, u1.ts)) && y1.names.length >= 1 && clean(y1),
         JSON.stringify({ u1, names: y1.names.map(n => n.c) }));
-      await ev(page, 'root.querySelector(".zl.c[data-c=\\"Japan\\"]").click();'); await zem(page, 2);
+      await ev(page, 'root.querySelector(".zl.c[data-c=\\"Italy\\"]").click();'); await zem(page, 2);
       const y2 = await ev(page, EARTH), u2 = await ev(page, ZB);
       // (a track's card, its picture beside its shape, up to 510 px high upright: the user, 12. 11. 2026)
       const cardAt = (c, mh = 460) => side ? Math.abs(c[2] - u2.W) < 1 && Math.abs(c[1]) < 1 && Math.abs(c[3] - u2.H) < 1 && Math.abs(c[2] - c[0] - Math.min(412, u2.W * 0.6)) < 2
         : Math.abs(c[0]) < 1 && Math.abs(c[2] - u2.W) < 1 && Math.abs(c[3] - u2.H) < 1 && c[1] >= Math.max(u2.H - mh, u2.H <= 700 ? 120 : 150) - 0.5;
-      await page.click('.zem-card .izb-t[data-t="hakone"]'); await zem(page, 3);
+      await page.click('.zem-card .izb-t[data-t="livorno"]'); await zem(page, 3);
       const y3 = await ev(page, EARTH), u3 = await ev(page, ZB);
-      T.check(`${w}x${h}: on the Earth a country's card (Japan) ${side ? 'at the right, the screen\'s height, the title left of it' : 'from the bottom, the screen\'s width'}, its cross 44 px or more, no name over it; a track's card (Hakone): Select and Race! in sight without scrolling, 44 px or more; its back arrow and cross 44 px or more`,
+      T.check(`${w}x${h}: on the Earth a country's card (Italy) ${side ? 'at the right, the screen\'s height, the title left of it' : 'from the bottom, the screen\'s width'}, its cross 44 px or more, no name over it; a track's card (Livorno): Select and Race! in sight without scrolling, 44 px or more; its back arrow and cross 44 px or more`,
         !!y2.card && cardAt(y2.card.r) && big(u2.x) && clean(y2) && (!side || (u2.tb[2] <= y2.card.r[0] && u2.ts[2] <= y2.card.r[0])) && !!y3.card && cardAt(y3.card.r, 510) && u3.btns.length === 2 &&
         u3.btns.every(b => b[1] >= u3.body[1] - 0.5 && b[3] <= u3.body[3] + 0.5 && b[3] <= u3.H + 0.5 && b[3] - b[1] >= 43.5) && big(u3.bk) && big(u3.x) && clean(y3),
         JSON.stringify({ c2: y2.card && y2.card.r, x2: u2.x, tb: u2.tb, ts: u2.ts, c3: y3.card && y3.card.r, body: u3.body, btns: u3.btns, bk: u3.bk, x3: u3.x }));
@@ -275,12 +275,10 @@ await menuTest('menu 3/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     T.check('the Earth opened in a turn: the turn done at once (the next track), no old screen left; the screen rests under the Earth',
       e1.from === 'spa' && e1.mid.turning && e1.mid.id === 'spa' && e1.id === next && idle(e1.ring) && e1.scr === 1 && zr, JSON.stringify({ e1, zOk, zr }));
     await page.keyboard.press('Escape'); await zem(page, 0).catch(() => null); await page.waitForTimeout(300);
-    // a track picked in the quick list (Japan, Hakone, Select): its card turns in from its side
-    await page.evaluate(() => { Core.TRACKS.find(d => d.id === 'iroha').test = false; });   // (as in 6: Japan's list two tracks, Hakone and Irohazaka; Irohazaka after the real ones, Spa's place in the list kept)
+    // a track picked in the quick list (Japan, its only track Hakone: the card at once, Select): its card turns in from its side
     await page.click('.trow .flag button');
     await page.waitForFunction(() => window.MenuIzbor && MenuIzbor.isOpen() && MenuIzbor.depth() === 1 && document.getElementById('menu-host').shadowRoot.querySelector('.izb.on'), null, { timeout: 10000 });
     await page.click('.izb-c[data-c="Japan"]'); await page.waitForFunction(() => MenuIzbor.depth() === 2, null, { timeout: 10000 });
-    await page.click('.izb-t[data-t="hakone"]'); await page.waitForFunction(() => MenuIzbor.depth() === 3, null, { timeout: 10000 });
     const w6 = await tap('.izb-sel');
     const izOff = await page.waitForFunction(() => !MenuIzbor.isOpen(), null, { timeout: 10000 }).then(() => true).catch(() => false);
     T.check('a track picked in the quick list (Hakone): its card turns in from its side, then rests; the list closed',

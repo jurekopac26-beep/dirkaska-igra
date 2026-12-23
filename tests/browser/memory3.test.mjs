@@ -18,7 +18,7 @@ const MORE = { geometries: 10, textures: 10, programs: 8, heapMB: 30, listeners:
 // (the step into the 2nd and 3rd race is the warm-up's: the shaders, textures and geometries made late once, 13-17 MB with the first world
 // beside them (silkeborg, 3rd); a kept world is far above it, 37-88 MB, and from the 4th race on a step is a world's own, STEP)
 const WARM = 24;
-const SKIP = ['medvode'];   // (frozen, pending: its MVWIN keeps its last build, ~130 MB, until it is built again; free it in its sync when it is unfrozen)
+const SKIP = [];   // (tracks whose build is kept on purpose: none since 20. 12. 2026, Medvode deleted)
 const T = checker('memory on a phone: 10 races');
 const srv = await serve();
 // (--stress-flush-code: compiled code not running is dropped at every collection. V8 drops it when it likes: in the nightly runs once a round

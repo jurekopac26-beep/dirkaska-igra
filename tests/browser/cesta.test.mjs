@@ -360,9 +360,9 @@ try {
     JSON.stringify({ cesta: pk.cesta, road: pk.road, paint: pk.paint, plain: pk.plain, mat: pk.mat, pkx }));
 
   // the side roads of OpenStreetMap on the tracks of group 569a (package E, docs/realizem/paket-e.md): Biķernieki and Buriram circuits,
-  // Ella, Furka and Gudauri open roads, each built by its own builder; a strip through each mouth, a row of posts across it, the track's
+  // Ella and Gudauri open roads (Furka deleted 20. 12. 2026), each built by its own builder; a strip through each mouth, a row of posts across it, the track's
   // model untouched; their countries have no lines of their own in World.cesta.CRTE (no public rules found): no paint at the mouths
-  for (const id of ['bikernieki', 'buriram', 'ella', 'furka', 'gudauri']) {
+  for (const id of ['bikernieki', 'buriram', 'ella', 'gudauri']) {
     await startTrack(page, id);
     const q = await page.evaluate((id) => {
       const W = Render.world, T = window.__game.race.track, d = Core.TRACKS.find(t => t.id === id), F = new Core.Track(d), dr = d.name.slice(d.name.lastIndexOf(',') + 1).trim();

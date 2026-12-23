@@ -85,14 +85,14 @@
    }
   },
   "rbring/car/cs": {
-   "digest": "355315d735a93c7a3e8c88b3",
+   "digest": "506f4f5db74c4b7f600b1591",
    "lead": 7357.6,
    "car0": [
-    -584.35,
-    -696.01
+    -619.87,
+    -700.12
    ],
    "cover": {
-    "dmg": 0.65,
+    "dmg": 0.58,
     "loose": 1,
     "rescues": 0,
     "repairs": 1
@@ -143,12 +143,12 @@
   "rbring/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 198.87,
+   "winner": 201.64,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "1febeb35cbcacb3f72a3a265"
+   "digest": "e5576b6aa664e5f7f709d3d0"
   }
  },
  "world": {

@@ -32,6 +32,10 @@ check(`every country of the game's tracks (${all.length}) has its outline for th
 const odd = Object.entries(GB.outlines).filter(([, R]) => !R.length || R.some(r => r.length < 8 || r.length % 2 || r.some((v, i) => Math.abs(v) > (i % 2 ? 90 : 180)) || r[0] !== r[r.length - 2] || r[1] !== r[r.length - 1])).map(([c]) => c);
 check(`the menu's own outlines (${Object.keys(GB.outlines).join(', ') || 'none'}): closed rings of longitudes and latitudes`, !odd.length, odd.join(', '));
 
+// the countries' names on the journey to a track (js/journey.js) and on the menu's globe: GEO.countries, [name, lon, lat, ...]
+const unnamed = [...new Set(Object.values(GEO.tracks).map(g => g.names.country))].filter(c => !GEO.countries.some(k => k[0] === c && Math.abs(k[1]) <= 180 && Math.abs(k[2]) <= 90));
+check('every country of a track in geo.js has its name and its place in GEO.countries', !unnamed.length, unnamed.join(', '));
+
 // the places: every real track, in its country
 function inside(R, lon, lat) { let k = false; for (const r of R) for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) { const xi = r[i], yi = r[i + 1], xj = r[j], yj = r[j + 1]; if ((yi > lat) !== (yj > lat) && lon < (xj - xi) * (lat - yi) / (yj - yi) + xi) k = !k; } return k; }
 function nearKm(R, lon, lat) {   // (the nearest point of the outline, in km)

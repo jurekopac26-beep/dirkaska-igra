@@ -1,5 +1,5 @@
-// The roadside equipment of the real open roads (World's roadside: obcestna oprema, only what is needed) on Medvode (Vršič's, a test track since
-// 6. 11. 2026, and Ouninpohja's, a test track since 8. 11. 2026, are not built; Pikes Peak has none):
+// The roadside equipment of the real open roads (World's roadside: obcestna oprema, only what is needed). No road of the list
+// has it now (Medvode was the last, Ouninpohja, a test track, is not built with it; Pikes Peak has none), so only 3 on Pikes Peak and Spa runs:
 // 1. place-name boards only at the settlements whose real name the track's data knows (def.names, the track's description), the board struck
 //    through where the road leaves the settlement; the speed limit after them (50 in; out: 70 at Medvode); chevron
 //    boards on the outside of every sharpest bend (radius 17 m or under, or more than 150 degrees round; not round a roundabout) and nowhere else;
@@ -14,8 +14,8 @@
 import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
 
 const T = checker('roadside equipment of the open roads');
-const WANT = {   // the boards each road must have (the real names), the limits in and out (none: no settlement on the road), dark: no lamps at night
-  medvode: { boards: ['MEDVODE (konec)', 'ZBILJE', 'ZBILJE (konec)', 'VALBURGA', 'VALBURGA (konec)', 'SMLEDNIK', 'SMLEDNIK (konec)'], lim: [50, 70], posts: false },   // (posts: false: no delineators)
+const WANT = {   // the boards each road must have (the real names), the limits in and out (none: no settlement on the road), dark: no lamps at night, posts: false: no delineators
+  // (none now: Medvode, the last road with the equipment, left the game; 1 to 3 run again for a road added here, e.g. name: { boards: ['NAME', 'NAME (konec)'], lim: [50, 70] })
 };
 const srv = await serve();
 const browser = await launch();

@@ -1,6 +1,6 @@
 // Dež in sneg (docs/dez-sneg.md): the grip and the brakes on a wet and on a winter road against the same road in the dry. The car is the
-// one a race of a real track gives its player (Spa: a circuit with tyres; Pikes Peak: a time trial on tarmac; Katu-Jaryk: a gravel stage;
-// Harju: tarmac and gravel), measured on the flat plane of tests/lib/handling.js on that track's surface: the side grip (steady full lock
+// one a race of a real track gives its player (Spa: a circuit with tyres; Pikes Peak: a time trial on tarmac; Katu-Jaryk: a gravel
+// stage), measured on the flat plane of tests/lib/handling.js on that track's surface: the side grip (steady full lock
 // at 80 km/h, g), the brakes' own slowing at 100 km/h (full brakes less the same car coasting, g), the braking distance 100-0 km/h and
 // 0-100 km/h. The shares against the dry road must be within 3 % of the user's choice (5. 11. 2026, choice 3):
 //   rain: side grip 0.65, brakes 0.70; winter tarmac: 0.70, 0.70; gravel under snow: 0.45, 0.45 (against the same gravel in the dry).
@@ -55,16 +55,11 @@ const ROWS = [
   ['pikes suho', 'pikes', {}, 0, null, null],
   ['pikes dež', 'pikes', { rain: 1 }, 0, [0.65, 0.70], 'pikes suho'],
   ['pikes zima', 'pikes', { winter: true }, 0, [0.70, 0.70], 'pikes suho'],
+  ['pikes zima + dež', 'pikes', { winter: true, rain: 1 }, 0, [0.65 * 0.70, 0.70 * 0.70], 'pikes suho'],
   ['katu suho (makadam)', 'katu', {}, 5, null, null],
   ['katu dež (makadam)', 'katu', { rain: 1 }, 5, [0.65, 0.70], 'katu suho (makadam)'],
   ['katu zima (makadam s snegom)', 'katu', { winter: true }, 5, [0.45, 0.45], 'katu suho (makadam)'],
   ['katu zima + dež (sneg na snegu)', 'katu', { winter: true, rain: 1 }, 5, [0.45, 0.45], 'katu suho (makadam)'],   // (snow on snow: a road packed with snow stays as it is)
-  ['harju suho (asfalt)', 'harju', {}, 0, null, null],
-  ['harju zima (asfalt)', 'harju', { winter: true }, 0, [0.70, 0.70], 'harju suho (asfalt)'],
-  ['harju suho (makadam)', 'harju', {}, 5, null, null],
-  ['harju zima (makadam s snegom)', 'harju', { winter: true }, 5, [0.45, 0.45], 'harju suho (makadam)'],
-  ['harju zima + dež (asfalt)', 'harju', { winter: true, rain: 1 }, 0, [0.65 * 0.70, 0.70 * 0.70], 'harju suho (asfalt)'],
-  ['harju zima + dež (sneg na snegu)', 'harju', { winter: true, rain: 1 }, 5, [0.45, 0.45], 'harju suho (makadam)'],
 ];
 const M = {};
 console.log('meritev'.padEnd(32) + 'bočno g   delež  zavore g  delež  100-0 m  0-100 s  gume');
@@ -78,7 +73,7 @@ for (const [key, tid, opts, sf, want, base] of ROWS) {
 
 if (!only) {
   // no weather: the car's grip and its brakes' share are exactly 1 (the dry road is not touched: its numbers in the golden references)
-  for (const tid of ['spa', 'pikes', 'katu', 'harju']) { const m = M[tid === 'katu' ? 'katu suho (makadam)' : tid === 'harju' ? 'harju suho (asfalt)' : tid + ' suho'];
+  for (const tid of ['spa', 'pikes', 'katu']) { const m = M[tid === 'katu' ? 'katu suho (makadam)' : tid + ' suho'];
     check(`${tid} in the dry: the grip exactly 1, the weather's share of it and of the brakes exactly 1`, m.wet === 1 && !!m.wx && m.wx.k === 1 && m.wx.b === 1 && m.wx.w === 0, `grip ${m.wet}, weather ${JSON.stringify(m.wx)}`); }
   // the tyres of a circuit: the right ones give the plain rain's grip; slicks on a soaked road much less, rain tyres on a dry road as ever
   { const d = M['spa suho'], sl = M['spa dež, suhe gume'], wd = M['spa suho, dežne gume'], w = M['spa dež'];

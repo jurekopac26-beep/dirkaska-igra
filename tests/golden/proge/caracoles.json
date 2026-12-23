@@ -85,14 +85,14 @@
    }
   },
   "caracoles/car/cs": {
-   "digest": "27c186914688fd55f7672a2c",
-   "lead": 2088.3,
+   "digest": "5b9499cf288a80468a9b3afd",
+   "lead": 2088.2,
    "car0": [
-    827.57,
-    -532.81
+    821.74,
+    -520.62
    ],
    "cover": {
-    "dmg": 0.84,
+    "dmg": 0.96,
     "loose": 3,
     "rescues": 0,
     "repairs": 0
@@ -143,12 +143,12 @@
   "caracoles/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 308.25,
+   "winner": 308.42,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "a98846d36b1ec77504b53065"
+   "digest": "ff79d0b332d9848360f37ffa"
   }
  },
  "world": {

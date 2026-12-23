@@ -4,7 +4,7 @@
 // checkpoints, each part's bound between them; the cars, the upgrades and the assists the game has. Made from the game's code only, no
 // player's data: the server reads it from its R2 (meje.json), put there at the deployment (wrangler r2 object put, the section »Namestitev«)
 // and after a new version of the game by the checking job (POST /v1/meje). Not kept in the repository: it is rebuilt from the code any time.
-//   node tools/lestvica-meje.mjs [--proge harju,spa] [--out meje.json]
+//   node tools/lestvica-meje.mjs [--proge katu,spa] [--out meje.json]
 import fs from 'node:fs';
 import url from 'node:url';
 import { createRequire } from 'node:module';
@@ -13,9 +13,9 @@ const require = createRequire(import.meta.url);
 const { loadCore } = require('../tests/lib/core.js');
 const L = require('../js/lestvica.js');
 
-// tracks with neither flag that are still not real ones (CLAUDE.md, »Testne proge«, »Ena proga na državo«: Suzuka a test track, Medvode on the
-// waiting list; they get their flag later). A track that gets test or pending leaves the leaderboard at the next build of the bounds
-export const NI_PRAVE = ['suzuka', 'medvode'];
+// tracks with neither flag that are still not real ones (CLAUDE.md, »Testne proge«, »Ena proga na državo«: Suzuka a test track;
+// it gets its flag later). A track that gets test or pending leaves the leaderboard at the next build of the bounds
+export const NI_PRAVE = ['suzuka'];
 export const KINDS = ['tt', 'lap'];   // (the scope, »Odločitve uporabnika«: a road's time trial and a circuit's best lap)
 export const SEG_K = 0.8;   // a part between checkpoints at least 0.8 of its bound (a short part's corner cut can beat its line; a whole run: 1.0)
 

@@ -150,7 +150,7 @@ try {
   // frozen before they carry the mark (js/game.js GUMA_BREZ)
   const ids = await page.evaluate(() => {
     const D = Core.TRACKS, out = [], add = (d) => { if (d && !out.includes(d.id)) out.push(d.id); };
-    add(D.find(d => d.pending && !d.open)); add(D.find(d => d.test && !d.open)); for (const id of ['suzuka', 'medvode']) add(D.find(d => d.id === id && !d.test && !d.pending));
+    add(D.find(d => d.pending && !d.open)); add(D.find(d => d.test && !d.open)); for (const id of ['suzuka']) add(D.find(d => d.id === id && !d.test && !d.pending));
     return out;
   });
   const frozen = [];

@@ -216,9 +216,9 @@ try {
     after.screen === 'results' && ['pitState', 'inPit', 'pitAP', 'pitDone', 'pitT', 'repairN'].every(k => after[k] === before[k]) && !after.rp && after.view, JSON.stringify({ before, after }));
   T.check('no page errors', !errors.length, errors.slice(0, 5).join(' | '));
 
-  // the same rule on other circuits with pits (a lane on the left, a shallow apron, a lane that bends): a stop in the race, the replay behind
+  // the same rule on other circuits with pits (a lane on the left, a shallow apron): a stop in the race, the replay behind
   // the car and over the TV cameras, from the way in to the hand-back
-  for (const id of ['spa', 'montreal', 'toronto']) {
+  for (const id of ['spa', 'montreal']) {
     const { page: pg, errors: er } = await openGame(browser, srv.base + QUICK(id), { quality: 'normal', shadows: 0, camera: 'chase' }, { width: 640, height: 360 }, { seed: SEME });
     await pg.waitForFunction(() => window.__game.quick && window.__game.quick.done, null, { timeout: 240000 }); await pg.evaluate(INSTALL);
     const lv = await pg.evaluate(LIVE);

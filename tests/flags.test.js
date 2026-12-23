@@ -66,7 +66,7 @@ for (const tid of ['rbring', 'jezero']) {
 // 3. the player overtaking under a yellow flag: give the place back, else +5 s
 {
   Math.random = seeded(8);
-  const T = track('grom'), mk = () => new C.Race(T, { numAI: 1, playerGrid: 2, laps: 2, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 4, difficulty: 0, flags: true });
+  const T = track('sosnova'), mk = () => new C.Race(T, { numAI: 1, playerGrid: 2, laps: 2, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 4, difficulty: 0, flags: true });
   const pass = (r, back) => {
     r.start(); const P = r.player, A = r.cars.find(c => !c.isPlayer); let t = 0; const ev = [];
     while (t < 40) { C.aiControl(P, r, DT); r.step(DT); t += DT; }

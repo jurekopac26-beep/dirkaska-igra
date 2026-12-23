@@ -36,15 +36,15 @@ const opts = (o) => Object.assign({ numAI: 12, playerGrid: 12, laps: 3, playerMo
   const badT = out.filter(o => o.share < 0.05 || o.share > 0.5 || o.wrong || o.offRoad || o.nearLine || o.straight);
   check('the band on every real circuit with pits: on the outside of the bends, 1.3 m or more off the racing line, on the asphalt, none on the straights, 5-50 % of the lap',
     out.length >= 5 && !badT.length, (badT.length ? JSON.stringify(badT) + ' · ' : '') + out.map(o => `${o.id} ${(o.share * 100).toFixed(0)} %`).join(', '));
-  const T = track('cpalace'), a = T.marbles(), b = new C.Track(T.def).marbles();
+  const T = track('pembrey'), a = T.marbles(), b = new C.Track(T.def).marbles();
   check('the band: the same every time it is found', a.k.every((v, i) => v === b.k[i] && a.c[i] === b.c[i] && a.h[i] === b.h[i]), '');
 }
 
-// a race on Crystal Palace (13 cars on autopilot, tyres and compounds); the rain from tRain s on (or none): the band's thickness at the end of
+// a race on Pembrey (13 cars on autopilot, tyres and compounds); the rain from tRain s on (or none): the band's thickness at the end of
 // each lap of the player and every 10 s, the player's grip on and beside the band at tGrip s, the band at the end (tEnd s)
 function race(o, tEnd, tGrip, tRain) {
   Math.random = seeded(3);
-  const T = track('cpalace'), r = new C.Race(T, opts(Object.assign(o || {}, tRain ? { weather: { at: tRain, dur: 10, to: 1 } } : {})));
+  const T = track('pembrey'), r = new C.Race(T, opts(Object.assign(o || {}, tRain ? { weather: { at: tRain, dur: 10, to: 1 } } : {})));
   r.start(); const P = r.player, laps = [], out = { r, T, laps, grip: null, lvT: [] }; let t = 0, k = 0, lap = P.lap;
   while (t < tEnd) {
     Math.random = seeded(5000 + (++k));
@@ -102,13 +102,13 @@ const A = race({ laps: 6 }, 420, 280, 290);
 // 6. none without tyres (the golden references' races), none on an open road, none on the circuits kept for testing only
 {
   Math.random = seeded(7);
-  const T = track('cpalace'), r = new C.Race(T, opts({ tyres: false, compounds: false }));
+  const T = track('pembrey'), r = new C.Race(T, opts({ tyres: false, compounds: false }));
   r.start(); for (let k = 0; k < 120 * 40; k++) { Math.random = seeded(900 + k); C.aiControl(r.player, r, DT); r.step(DT); }
   check('a race without tyres: no marbles, the grip as ever', r.mb === null && !r.wst.on && r.cars.every(c => c.wet === 1), '');
   const O = new C.Race(track('caracoles'), opts({ numAI: 0, playerGrid: 1, laps: 1 }));
   check('an open road, even with tyres: no marbles', O.mb === null, '');
   const tst = C.TRACKS.filter(d => d.pit && d.test).map(d => d.id), X = tst.filter(id => new C.Race(track(id), opts({ numAI: 0, playerGrid: 1, laps: 1 })).mb !== null);
-  check('a circuit kept for testing only (test: true), even with tyres: no marbles (CLAUDE.md: no new graphics there)', tst.length >= 3 && !X.length, tst.join(', ') + (X.length ? ' — WITH: ' + X.join(', ') : ''));
+  check('a circuit kept for testing only (test: true), even with tyres: no marbles (CLAUDE.md: no new graphics there)', tst.length >= 1 && !X.length, tst.join(', ') + (X.length ? ' — WITH: ' + X.join(', ') : ''));
 }
 
 console.log(`\n${n - bad}/${n} passed`);

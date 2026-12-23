@@ -23,10 +23,11 @@
   // the tracks the user moved to the test tracks whose pull requests are not on main yet (the US roads but Pikes Peak, Rio de Janeiro,
   // Vršič, Mount Buller, Toronto, Trois-Rivières, Sani Pass, Bang Saen): frozen, no sounds by the road; once def.test is theirs, def.test
   // (and Longford, Mount Hotham, Newcastle and Townsville: the user, 6. 11. 2026, the bundle B)
-  const NO = new Set(['baldy', 'beartooth', 'bigsur', 'monterey', 'palomar', 'uncompahgre', 'rio', 'vrsic', 'mountbuller', 'toronto', 'troisrivieres', 'sani', 'bangsaen', 'hotham', 'longford', 'newcastle', 'townsville']);
+  const NO = new Set(['rio', 'vrsic']);
   const eligible = (def) => !!def && !def.test && !NO.has(def.id);
   // the places GEO has not (latitude, the altitude of the road's lowest point, m)
-  const PLACE = { bathurst: [-33.45, 700], cpalace: [51.42, 95], livorno: [43.5, 5], ghoufi: [35.05, 724], isalo: [-22.62, 0], mapileng: [23.25, 1184], krasnahorka: [48.67, 608], envalira: [42.54, 2367], balea: [45.6, 1768], vaoala: [-13.88, 306], koror: [7.35, 3], portobelo: [9.55, 4], ujarras: [9.83, 1145], tatev: [39.39, 1013], buriram: [14.96, 165], kagerod: [55.99, 79], tapini: [-8.42, 590], riohondo: [-27.51, 277], tuzla: [40.95, 108], savusavu: [-16.8, 0], kanaba: [-1.257, 2313], aguascalientes: [21.72, 1856], canaries: [13.91, 0], silkeborg: [56.18, 58], sosnova: [50.66, 253], batangas: [13.82, 100], chamarel: [-20.42, 23], giza: [29.98, 17], gudauri: [42.4594, 1953], ngorongoro: [-3.16, 2169] };   // (Savusavu: tools/savusavu/savusavu.json's lat0, the road's heights are above the sea (def.sea y = 0); Ghoufi, Silkeborg, Ngorongoro: Copernicus GLO-30, docs/proge; Isalo: 0, its road's heights are already the real ones above the sea, 819-852 m from Copernicus GLO-30, js/tracks/isalo.js alt (819 here counted them twice: 1,653 m, no cicadas); Envalira: OSM's start node, its lowest point 5.8 m under the line's 2,372.9 m, js/tracks/envalira.js; Krásna Hôrka: the import's origin and alt, the height of the road's y = 0; Vaoala: tools/vaoala/vaoala.json, Letava's height at the road's y = 0; Bâlea: OSM's lake, 45.60 N, and the import's origin, 1,768 m, js/tracks/balea.js; Buriram: the circuit's middle, 14.96 N, tools/buriram/config.json, and its lowest point, 165 m: the finish line's 176.3 m less BR_H's lowest, 11.4 m, Copernicus GLO-30; Kågeröd: tools/kagerod/kagerod.json lat0, the finish straight's 79.6 m less 0.7 m by the river, Copernicus GLO-30, js/tracks/kagerod.js; Tuzla: OSM's finish line, 40.952 N, the lap's lowest point 21 m under its 129 m, Copernicus GLO-30, js/tracks/tuzla.js; Kanaba: the start, 1.2573° S, 2,313 m, docs/proge/kanaba.md; Aguascalientes: the oval's OSM position, its lowest point ~2.5 m under the line's 1858.8 m, Copernicus GLO-30, js/tracks/aguascalientes.js; Batangas: OSM's start node (tools/batangas/config.json), its lowest point 3.7 m under the line's 103.4 m (Copernicus GLO-30, js/tracks/batangas.js): the tropics: the crickets and the cicadas)
+  const PLACE = { bathurst: [-33.45, 700], livorno: [43.5, 5], ghoufi: [35.05, 724], isalo: [-22.62, 0], mapileng: [23.25, 1184], krasnahorka: [48.67, 608], envalira: [42.54, 2367], balea: [45.6, 1768], vaoala: [-13.88, 306], koror: [7.35, 3], portobelo: [9.55, 4], ujarras: [9.83, 1145], tatev: [39.39, 1013], buriram: [14.96, 165], kagerod: [55.99, 79], tapini: [-8.42, 590], riohondo: [-27.51, 277], tuzla: [40.95, 108], savusavu: [-16.8, 0], kanaba: [-1.257, 2313], aguascalientes: [21.72, 1856], canaries: [13.91, 0], silkeborg: [56.18, 58], sosnova: [50.66, 253], batangas: [13.82, 100], chamarel: [-20.42, 23], gudauri: [42.4594, 1953], ngorongoro: [-3.16, 2169] };   // (Savusavu: tools/savusavu/savusavu.json's lat0, the road's heights are above the sea (def.sea y = 0); Ghoufi, Silkeborg, Ngorongoro: Copernicus GLO-30, docs/proge; Isalo: 0, its road's heights are already the real ones above the sea, 819-852 m from Copernicus GLO-30, js/tracks/isalo.js alt (819 here counted them twice: 1,653 m, no cicadas); Envalira: OSM's start node, its lowest point 5.8 m under the line's 2,372.9 m, js/tracks/envalira.js; Krásna Hôrka: the import's origin and alt, the height of the road's y = 0; Vaoala: tools/vaoala/vaoala.json, Letava's height at the road's y = 0; Bâlea: OSM's lake, 45.60 N, and the import's origin, 1,768 m, js/tracks/balea.js; Buriram: the circuit's middle, 14.96 N, tools/buriram/config.json, and its lowest point, 165 m: the finish line's 176.3 m less BR_H's lowest, 11.4 m, Copernicus GLO-30; Kågeröd: tools/kagerod/kagerod.json lat0, the finish straight's 79.6 m less 0.7 m by the river, Copernicus GLO-30, js/tracks/kagerod.js; Tuzla: OSM's finish line, 40.952 N, the lap's lowest point 21 m under its 129 m, Copernicus GLO-30, js/tracks/tuzla.js; Kanaba: the start, 1.2573° S, 2,313 m, docs/proge/kanaba.md; Aguascalientes: the oval's OSM position, its lowest point ~2.5 m under the line's 1858.8 m, Copernicus GLO-30, js/tracks/aguascalientes.js; Batangas: OSM's start node (tools/batangas/config.json), its lowest point 3.7 m under the line's 103.4 m (Copernicus GLO-30, js/tracks/batangas.js): the tropics: the crickets and the cicadas)
+  const DESERT = {};   // (the base wind of a desert road's open sand by track, 0..1; Giza had 0.5, removed 22. 12. 2026)
   // (Tapini: the start of the road, -8.42° S (tools/proga-uvoz.mjs's origin); its lowest point 590 m, Copernicus GLO-30: the tropics' day
   // cicadas and night crickets, not the 45° N of a track GEO has not)
   // (Koror: the middle of the road, 7.36-7.34° N, start and finish in tools/proga/proge.json; the lowest point ~2.6 m on the causeways, Copernicus GLO-30)
@@ -37,8 +38,6 @@
   // heard as World.life's sheep where the track's own research has them: Gudauri (flocks on the Georgian Military Road's pastures, docs/proge/gudauri.md)
   const FLOCKS = new Set(['gudauri']);
   // the desert tracks: the open sand's own wind, never still, and the sand it blows along the ground (a fine hiss), out of the town
-  // (Giza: the plateau and the desert road, docs/proge/giza.md; the base wind of the open sand, 0..1)
-  const DESERT = { giza: 0.5 };
   const SEA = new Set(['livorno', 'lombok']);   // (by the sea, without def.sea: its big water is the sea)
   PLACE.santoantao = [17.15, 672]; SEA.add('santoantao');   // (Santo Antão: the start line, y = 0, 672 m, js/tracks/santoantao.js; the Atlantic ~3 km north; on a line of its own, apart from the other tracks' additions to PLACE)
   const TROP = new Set(['portobelo']);   // (the tropics, no winter: the insects sing all year; only the tracks researched for it, docs/proge/portobelo.md)
@@ -63,7 +62,6 @@
     // bells; the hamlets of def.bld at 2.74, 3.99 and 4.67 km; docs/proge/kanaba.md »Zvok«)
     kanaba: [[2370, 2485, 0.7], [2735, 2795, 0.5], [3990, 4020, 0.5], [4665, 4715, 0.5]],
     ghoufi: [[115, 385, 0.5]],   // (the old village on the canyon's wall below the road, 20–67 % of the track: mostly ruins, a hamlet, no bells)
-    giza: [[-300, 150, 0.5], [7900, 9750, 0.7]],   // (the houses below the Sphinx, the town's streets to the main road; OSM; no church bells: under 0.75)
     mapileng: [[-60, 110, 0.5]],   // (the hamlet below the road at the start: OSM landuse=residential ~110 m off it, its lane off the road at 30–56 m; a hamlet, no bells)
     chamarel: [[-80, 320, 0.5], [3450, 3790, 1]],   // (Case Noyale above the coast, the village of Chamarel round the junction for Plaine Champagne; docs/proge/chamarel-raziskava.md)
     savusavu: [[2300, 2650, 0.7]],   // (the town: OSM's place node at 2,500 m, its houses within 60 m of the road from 2,300 to 2,650 m; no church by the road in the OSM cache, so no bells: under 0.75)
@@ -73,10 +71,8 @@
   // [metres from the start, the side (-1 left, 1 right), how far from the road (m)]; only those with bells (not a temple, a hall, a
   // hotel's chapel)
   const BELLS = {
-    medvode: [[1464, -1, 57], [2884, -1, 239], [3544, 1, 376], [4464, -1, 428]],   // (Medvode, Zbilje, Valburga, Smlednik)
     livorno: [[730, -1, 26], [1230, 1, 26], [3230, 1, 56], [4210, 1, 558], [6730, 1, 19], [17070, 1, 15], [17330, 1, 49], [17890, 1, 440]],   // (Livorno, Montenero, Antignano)
     nring: [[20380, 1, 236]],   // (Nürburg)
-    harju: [[50, 1, 239], [1430, 1, 452]],   // (Jyväskylä)
     chapman: [[-466, 1, 385]],   // (Hout Bay; the start moved 326 m up the road)
     chamarel: [[-150, 1, 591], [3670, -1, 26]],   // (Case Noyale by the coast, the village church of Chamarel by the junction)
     vaoala: [[715, -1, 76], [863, 1, 51]],   // (the two churches of Vaoala by the road)
@@ -90,7 +86,7 @@
   // at all (m), which wins a cell
   const KG = [0, 0.7, 0.85, 1, 0.45, 1], KD = [1, 6, 15, 20, 8, 30], KR = [1, 60, 220, 260, 90, 360], PRI = [0, 3, 4, 5, 1, 2];
   const wAmp = (kind, d) => KG[kind] * Math.sqrt(KD[kind] / Math.max(KD[kind], d)) * (1 - sstep(0.6 * KR[kind], KR[kind], d));
-  const WKIND = { cpalace: { [RIVER]: LAKE }, zandvoort: { [SEAK]: LAKE } };   // (a track's water its shape tells wrong: the park's long lakes; Zandvoort's dune ponds, its sea beyond the dunes)
+  const WKIND = { zandvoort: { [SEAK]: LAKE } };   // (a track's water its shape tells wrong: the park's long lakes; Zandvoort's dune ponds, its sea beyond the dunes)
   const ck = (x, z) => (x + 4096) * 8192 + (z + 4096);   // (a cell's key, a small integer: |x|, |z| < 4096 cells, 32 km of 8 m cells)
   // (an open-addressing table for up to n integer keys >= 0 below 2^53, at(k): k's slot or the empty one; no rehashing, and two of them
   // kept for all the meshes of a world, emptied for each: no garbage for the collector to stop for)

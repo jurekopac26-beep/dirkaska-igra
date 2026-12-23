@@ -65,7 +65,7 @@ const f3 = (x) => (Number.isFinite(x) ? x.toFixed(3) : String(x));
 // 4. a changing weather: the rain starts at 30 s (from none to full in 20 s); later it stops and the road dries, the racing line first
 {
   Math.random = seeded(12);
-  const T = track('grom'), r = new C.Race(T, { numAI: 0, playerGrid: 1, laps: 30, playerModel: C.MODELS[4], phys: 'cs', seed: 3, tyres: true, weather: { at: 30, dur: 20, to: 1 } });
+  const T = track('kagerod'), r = new C.Race(T, { numAI: 0, playerGrid: 1, laps: 30, playerModel: C.MODELS[4], phys: 'cs', seed: 3, tyres: true, weather: { at: 30, dur: 20, to: 1 } });
   r.start(); const P = r.player, W = r.wst, log = {}; let t = 0, evs = [];
   const at = (s) => { while (t < s) { C.aiControl(P, r, DT); r.step(DT); t += DT; if (W.ev !== evs.length) evs.push(W.evK); } return { rain: r.rain, water: r.water, line: r.lineWater }; };
   log.a = at(29); log.b = at(45); log.c = at(120);

@@ -85,16 +85,16 @@
    }
   },
   "tuzla/car/cs": {
-   "digest": "c9b472703591fb8dc8e4b50a",
-   "lead": 8459.9,
+   "digest": "94ff16eef54ca6aca8683035",
+   "lead": 8479.6,
    "car0": [
-    684.95,
-    -755.62
+    540.6,
+    -959.74
    ],
    "cover": {
-    "dmg": 1,
-    "loose": 7,
-    "rescues": 1,
+    "dmg": 0.83,
+    "loose": 2,
+    "rescues": 0,
     "repairs": 1
    }
   }
@@ -143,12 +143,12 @@
   "tuzla/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 259.62,
+   "winner": 246.75,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "19347cd05671e95cbd0bf596"
+   "digest": "519d1ee21fa9a8f53c8a529a"
   }
  },
  "world": {

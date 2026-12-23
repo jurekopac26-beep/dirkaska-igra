@@ -1580,11 +1580,7 @@
   const SITES = {
     bathurst: [['boksi', 70, -1], ['zar', 640, -1], ['gasilci', 1104, 1], ['vhod', 1976, -1], ['marsali', 2784, -1], ['foto', 4456, 1], ['oder', 4984, -1], ['tribuna', 5790, 1]],
     caracoles: [['kamp', 40, 1], ['piknik', 6152, 1], ['foto2', 10488, 1]],
-    cpalace: [['marsali', 96, -1], ['gasilci', 600, -1], ['foto2', 1064, 1], ['piknik', 1424, 1], ['vhod', 2912, 1]],
-    harju: [['reli', 392, 1], ['oder', 1464, 1], ['foto2', 2144, 1]],
     katu: [['ogenj', 720, 1], ['kamp', 4544, -1]],
-    marrakesh: [['gasilci', 80, 1], ['marsali', 480, 1], ['tribuna', 1112, 1], ['marsali', 1560, -1], ['foto', 2320, 1]],
-    medvode: [['foto2', 96, 1], ['piknik', 1664, 1], ['hisa2', 2880, 1], ['kolesarji', 4384, -1]],
     montreal: [['gasilci', 136, 1], ['foto', 1736, 1], ['marsali', 2520, -1], ['marsali', 3232, -1], ['tribuna', 4064, 1]],
     nring: [['oder', 1950, 1], ['zar', 3300, -1], ['tv', 4720, 1], ['ogenj', 5640, -1], ['foto2', 7672, 1], ['gasilci', 8424, -1], ['ogenj', 9832, -1], ['oder', 11088, 1], ['piknik', 12392, -1], ['zar', 14624, -1], ['tv', 16350, -1], ['kamp', 17168, -1], ['telo', 18450, -1], ['marsali', 19976, -1]],
     pikes: [['foto2', 4672, 1]],
@@ -1600,13 +1596,12 @@
   const BR = { flag: [0x009c3b, 0xffdf00, 0x009c3b], house: 'sud' }, ZA = { flag: [0x007a4d, 0xffb612, 0xde3831], house: 'sud' };
   const FLAGS = {
     nring: { flag: DE, flag2: [0xd8262a, 0xf2f2f2, 0x1f4aa8], house: 'alp' }, spa: { flag: vert([0x15171c, 0xf2c21a, 0xd8262a]), team: 0xd8262a, house: 'alp' },
-    rbring: { flag: [0xd8262a, 0xf2f2f2, 0xd8262a], house: 'alp' }, cpalace: { flag: [0xf2f2f2, 0xd8262a, 0xf2f2f2], house: 'alp' },
-    bathurst: Object.assign({ seat: 0x1f63d8, team: 0x1f63d8 }, AU), greatalpine: AU, hotham: AU, longford: AU, newcastle: AU, townsville: AU,
-    vrsic: SI, medvode: SI, ouninpohja: FI, harju: FI, iroha: JP, suzuka: Object.assign({ team: 0xd8262a }, JP), tianmen: { flag: [0xde2910, 0xffde00, 0xde2910], house: 'jpn' },
-    baldy: US, beartooth: US, bigsur: US, detroit: US, maunakea: US, moki: US, monterey: US, mulholland: US, palomar: US, pikes: US, pikesg: US, riverside: US, uncompahgre: US,
-    montreal: CA, toronto: CA, troisrivieres: CA, rastro: BR, rio: BR, caracoles: { flag: [0xf2f2f2, 0xf2f2f2, 0xd52b1e], house: 'sud' }, chapman: ZA, sani: ZA,
-    katu: { flag: [0xf2f2f2, 0x1c3f94, 0xd8262a], house: 'rus' }, marrakesh: { flag: [0xc1272d, 0x006233, 0xc1272d], house: 'sud' },
-    bangsaen: { flag: [0xa51931, 0xf4f5f8, 0x2d2a4a, 0xf4f5f8, 0xa51931], house: 'sud' },
+    rbring: { flag: [0xd8262a, 0xf2f2f2, 0xd8262a], house: 'alp' },
+    bathurst: Object.assign({ seat: 0x1f63d8, team: 0x1f63d8 }, AU),
+    vrsic: SI, ouninpohja: FI, suzuka: Object.assign({ team: 0xd8262a }, JP), tianmen: { flag: [0xde2910, 0xffde00, 0xde2910], house: 'jpn' },
+    pikes: US, pikesg: US,
+    montreal: CA, rastro: BR, rio: BR, caracoles: { flag: [0xf2f2f2, 0xf2f2f2, 0xd52b1e], house: 'sud' }, chapman: ZA,
+    katu: { flag: [0xf2f2f2, 0x1c3f94, 0xd8262a], house: 'rus' },
   };
   const geoOf = (D) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(D.P, 3)); if (D.N) g.setAttribute('normal', new THREE.Float32BufferAttribute(D.N, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(D.C, 3)); g.attributes.color.noSeason = true; g.computeBoundingSphere(); return g; };   // (noSeason: the season's paint (js/render.js seasonWorld) leaves their colours: no snow-white faces, no autumn leaves on a green shirt)
 
@@ -1644,9 +1639,9 @@
   // street circuits: its scaffolding and a railing). The seats every SEAT_W along a block (the people's: the tread's height, under the seat's
   // middle). A steep one (a wall of people) keeps its surface with empty seats painted (Tex.crowdSeats), nobody on it
   const SEAT_W = 0.55, BENCH = { back: 0.06, depth: 0.42, h: 0.44, rest: 0.4 }, BLOCK = 15, AISLE = 1.2, KIT = Tex.STAND_KIT;
-  const STAND_TEMP = new Set(['newcastle', 'toronto', 'townsville', 'montreal', 'detroit', 'bangsaen', 'troisrivieres', 'monterey', 'marrakesh', 'riverside']);   // (put up for the race, or bleachers: on scaffolding)
+  const STAND_TEMP = new Set(['montreal']);   // (put up for the race, or bleachers: on scaffolding)
   const STAND_SLOPE = new Set(['rbring']);   // (stands along a slope: the half steps in their aisles from the lower tread's height at the aisle, not at the stand's middle; the other tracks with such stands once their reference world is refreshed)
-  const STAND_BENCH = { longford: 'wood', cpalace: 'wood', riverside: 'wood', monterey: 'alu', troisrivieres: 'alu' };   // (benches, not seats: the period stands' of timber, the bleachers' of aluminium)
+  const STAND_BENCH = {};   // (benches, not seats: the period stands' of timber, the bleachers' of aluminium)
   const BENCH_COL = { wood: [0.6, 0.46, 0.3], alu: [0.8, 0.82, 0.85] }, DECK_COL = { wood: [0.62, 0.52, 0.4], alu: [0.72, 0.74, 0.77] };
   const SEAT_COLS = [[0.12, 0.28, 0.6], [0.64, 0.12, 0.11], [0.46, 0.48, 0.52], [0.1, 0.42, 0.22], [0.88, 0.4, 0.07], [0.86, 0.66, 0.08], [0.84, 0.84, 0.82], [0.18, 0.52, 0.78]];   // blue, red, grey, green, orange, yellow, white, sky
   const ST_CONC = [0.6, 0.6, 0.62], ST_DECK = [0.7, 0.72, 0.75], ST_STEEL = [0.64, 0.66, 0.7], ST_RAIL = [0.8, 0.81, 0.83], NOSEAT = [0, 0, 0];

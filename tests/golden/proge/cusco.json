@@ -85,15 +85,15 @@
    }
   },
   "cusco/car/cs": {
-   "digest": "9b78560798fbf275d1ccb6b6",
-   "lead": 1930.9,
+   "digest": "a6bf72753df873ee59e1980c",
+   "lead": 1929.5,
    "car0": [
-    270.47,
-    -1060.06
+    277.6,
+    -1044.21
    ],
    "cover": {
-    "dmg": 0.85,
-    "loose": 2,
+    "dmg": 0.5,
+    "loose": 1,
     "rescues": 0,
     "repairs": 0
    }
@@ -143,12 +143,12 @@
   "cusco/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 89.36,
+   "winner": 90.25,
    "spins": 0,
-   "walls": 4,
+   "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "cc0f820c52ef0480253e3fd4"
+   "digest": "98efa9cf4f75ce3c74abed9c"
   }
  },
  "world": {

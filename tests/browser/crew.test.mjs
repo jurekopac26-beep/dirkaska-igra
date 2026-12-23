@@ -9,9 +9,9 @@
 //    shallow apron: the car stops at its edge, its far side over the lane, the men on that side no further onto it than 1.2 m), none of them
 //    in the car's way as it comes in, and the pit stop's camera has them in sight (js/render.js pitCine; the custom stop's panel left alone:
 //    the view behind the car pulled back, or already swinging to the car's side as it brakes into its box; in the frame, nothing of the
-//    world in front of them: Townsville's far view no longer folds a plane through the view round the camera, world-townsville.js farUpdate).
+//    world in front of them: no world's far view folds a plane through the view round the camera, as Townsville's did, deleted 14. 12. 2026).
 // 3. Then the work: where they waited is where the car stopped (the work's frame within 1.5 m and 4° of it).
-//   node tests/browser/crew.test.mjs            (CREW_ONLY=montreal,townsville: only those)
+//   node tests/browser/crew.test.mjs            (CREW_ONLY=montreal,bathurst: only those)
 import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
 
 const T = checker('the player\'s pit crew waits ready');
@@ -21,7 +21,7 @@ const ONLY = process.env.CREW_ONLY ? process.env.CREW_ONLY.split(',') : null;
 try {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'high', shadows: 1, camera: 'chase', zoom: 1.2 }, { width: 640, height: 360 }, { seed: 34 });
   let ids = await page.evaluate(() => Core.TRACKS.filter(d => d.pit && !d.open && !d.test).map(d => d.id));
-  T.check('the circuits with pits (the test tracks left out): the five of the first version and those of the new tracks', ['spa', 'rbring', 'bathurst', 'cpalace', 'montreal'].every(id => ids.includes(id)), `${ids.length}: ${ids.join(', ')}`);   // (the five of the first version: Toronto, Bang Saen and Trois-Rivières are test tracks since 5. 11. 2026, Longford, Newcastle and Townsville since 6. 11. 2026; the new tracks N1-N8 add twelve, 11. 11. 2026)
+  T.check('the circuits with pits (the test tracks left out): the four left of the first version and those of the new tracks', ['spa', 'rbring', 'bathurst', 'montreal'].every(id => ids.includes(id)), `${ids.length}: ${ids.join(', ')}`);   // (the four left of the first version: Toronto, Bang Saen and Trois-Rivières are test tracks since 5. 11. 2026, Longford, Newcastle and Townsville since 6. 11. 2026; the new tracks N1-N8 add twelve, 11. 11. 2026; Crystal Palace deleted 14. 12. 2026)
   if (ONLY) ids = ids.filter(id => ONLY.includes(id));
   const res = [];
   for (const id of ids) {

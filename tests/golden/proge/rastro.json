@@ -85,16 +85,16 @@
    }
   },
   "rastro/car/cs": {
-   "digest": "b7ffce2707497d432f126c1d",
-   "lead": 1408.9,
+   "digest": "bcf0adeef7be9398c3900c14",
+   "lead": 1415.8,
    "car0": [
-    -462.66,
-    32.98
+    -488.34,
+    14.83
    ],
    "cover": {
-    "dmg": 0.62,
-    "loose": 4,
-    "rescues": 1,
+    "dmg": 0.91,
+    "loose": 6,
+    "rescues": 0,
     "repairs": 0
    }
   }
@@ -143,12 +143,12 @@
   "rastro/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 157.66,
+   "winner": 156.9,
    "spins": 0,
-   "walls": 2,
+   "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "df89faaff919b8730e85ff11"
+   "digest": "cadeb20932d200061c3acad0"
   }
  },
  "world": {

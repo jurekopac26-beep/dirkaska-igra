@@ -95,7 +95,7 @@ try {
   // 5. not shown: the settings kept, the garage's profile, a quick entry
   const B = await openGame(browser, srv.base + '/index.html', {}, { width: 390, height: 844 });
   const C = await openGame(browser, srv.base + '/index.html', null, { width: 390, height: 844 }, { init: () => { localStorage.setItem('apex-garage', '{"v":1}'); } });
-  const D = await openGame(browser, srv.base + '/index.html?proga=troisrivieres', null, { width: 390, height: 844 });
+  const D = await openGame(browser, srv.base + '/index.html?proga=montreal', null, { width: 390, height: 844 });
   await Promise.all([B.page, C.page, D.page].map(p => p.waitForTimeout(800)));
   const n = await Promise.all([B.page, C.page, D.page].map(p => p.evaluate(() => ({ screen: window.__game.screen, can: window.__game.prvi.can }))));
   T.check('not shown with the settings kept, with the garage\'s profile, on a quick entry (?proga=)', n.every(x => x.screen !== 'prvi' && !x.can), JSON.stringify(n));

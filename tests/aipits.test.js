@@ -94,13 +94,13 @@ const dE = (T, c) => (((T.startS + T.def.pit[1] - c.q.s) % T.len) + T.len) % T.l
   check('damage off, only the looks, or no tyres: the damaged car stays out', out.every(x => x.ok), out.map(x => `${x.k} ${x.ok ? 'out' : 'IN'}`).join(', '));
 }
 
-// 3. six cars badly damaged at once (Crystal Palace, 4 laps): the lane full at the end of the lap (three in: the first of them, with any
+// 3. six cars badly damaged at once (Pembrey, 4 laps): the lane full at the end of the lap (three in: the first of them, with any
 // the race itself damaged badly enough), the others once it has room, a lap or two later; never more than three on their way in or in the
 // lane; each repaired (in again only if the race damages it badly once more); everybody to the line; out of the boxes by a safe release
 {
   let hit = false;
   const G = [2, 3, 4, 5, 6, 7];
-  const R = race('cpalace', { laps: 4 }, (r) => { const lead = r.order && r.order[0]; if (!hit && r.state === 'racing' && lead && lead.lap === 1 && lead.dist > r.track.len * 0.3) { hit = true; for (const g of G) byGrid(r, g).dmg = 0.8; } });
+  const R = race('pembrey', { laps: 4 }, (r) => { const lead = r.order && r.order[0]; if (!hit && r.state === 'racing' && lead && lead.lap === 1 && lead.dist > r.track.len * 0.3) { hit = true; for (const g of G) byGrid(r, g).dmg = 0.8; } });
   const S = G.map(g => R.st.get(byGrid(R.r, g))), laps = S.map(x => x.stops.length ? String(x.stops[0].lap) : '-'), again = S.flatMap(x => x.stops.slice(1));
   const first = R.r.cars.filter(c => !c.isPlayer && R.st.get(c).stops.some(p => p.lap === 1)), more = first.filter(c => !G.includes(c.grid)).map(c => c.name);
   check('six damaged at once: never more than three AI cars on their way in or in the lane; three in at the end of the lap (the six first, with any the race damaged itself), the others a lap or two later',
