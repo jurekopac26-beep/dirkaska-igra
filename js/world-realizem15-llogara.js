@@ -7,8 +7,9 @@
 //   slope by the guidepost; surface=dirt), way 1226871815 at 2.93 km (left, 60 m long, towards the old pillbox; surface=dirt). Each from
 //   where the road's own verge ends (2 m beyond the barrier line) to 60 m from the road or to the way's end.
 // Since 23. 12. 2026 (the third phase, docs/proge/llogara.md) two more, on the north side: way 1414497629 at 2.67 km (right, by the guidepost
-//   9700645643; surface=paving_stones: grey slabs, not earth) and way 1189458324 at 2.75 km (right; no surface mapped). Their room is asked
-//   after the draw (sc, as the side roads'): the plants and the scenes with people past them stay put.
+//   9700645643; surface=paving_stones: grey slabs, not earth) and way 1189458324 at 2.75 km (right; no surface mapped). Their room is
+//   marked sc, as the side roads': the pines and the maquis ask for it after their draw, and the bands beside the road draw without it (what falls
+//   on it is left out: js/world-llogara-faza3.js, bands), so the plants past them stay put. The scenes with people and animals do ask for it.
 // Not drawn again (the game has them): the retaining wall between the legs of the triple hairpin (way 1319029074: the passes' own
 //   masonry wall stands there), all the buildings (def.bld), the three car parks and the parking place of the lay-bys (ways 234933644,
 //   1007784590, 1007784591, node 11333360834: def.pulls), the two springs (nodes 2430538387, 9831171017), the wayside shrine (node

@@ -48,6 +48,10 @@
     [-17.3, 14.7, 5.5, 5.1, 0.24], [-22.6, 35.8, 8.9, 5.3, -0.04],
   ];
   const STEEP = [21, 22, 23];   // (of ML, from 0: at 4.36 km, above the hairpin, where the game's hillside is a 5-9 m drop under a hut of 4-6 m)
+  const PATH_R = 1.9;   // (the circles of the two new footpaths: js/world-realizem15-llogara.js, half the width + 1.4, sc; the side roads' are wider, the stop sign's narrower)
+  // where a few people of the second phase stood and a building or a car park is now: [x, z, metres from the finish point, radius]. They are no longer
+  // there and nor is their room, which the bands beside the road (below) had drawn around: it is still kept for them, or the plants behind it would move
+  const GONE = [[-2159.744, -4688.082, 2.050], [-2161.704, -4687.642, 2.050], [-2163.663, -4687.207, 2.050], [-2165.612, -4686.779, 2.050], [-2167.554, -4686.357, 2.050], [-124.633, -926.473, 1.525], [-22.442, 20.033, 2.050], [-17.951, 21.270, 2.050], [-1211.788, -1810.524, 2.050], [-1205.849, -1807.738, 2.050]];
   const CELL = 1.5;   // (the car parks' grid)
 
   const inside = (p, x, z) => { let c = false; for (let i = 0, n = p.length / 2, j = n - 1; i < n; j = i++) { const zi = p[2 * i + 1], zj = p[2 * j + 1]; if ((zi > z) !== (zj > z) && x < (p[2 * j] - p[2 * i]) * (z - zi) / (zj - zi) + p[2 * i]) c = !c; } return c; };
@@ -64,10 +68,10 @@
     const C = Math.max(6, Math.min(12, Math.round(wide / CELL)));
     return rows.map(([t, lo, hi]) => Array.from({ length: C + 1 }, (_, j) => { const v = lerp(lo, hi, j / C); return [p[2 * a] + ux * t - uz * v, p[2 * a + 1] + uz * t + ux * v]; }));
   }
-  // the gravel a hand above the slope, its outer points sunk into it; the shade drifts from place to place
+  // the gravel 0.2 m above the slope (the way 312064075 runs along the second one, its own gravel up to 0.1 m above: under this one, not flickering through it), its outer points sunk into it; the shade drifts from place to place
   function drawPark(scen, rows, R) {
     const gr = L.shoulder, ed = gr.map((v, i) => lerp(v, L.grass[i], 0.5)), K = rows.length - 1, C = rows[0].length - 1;
-    const S = rows.map((r, k) => r.map(([x, z], j) => { const e = k === 0 || k === K || j === 0 || j === C, sh = 0.92 + R() * 0.14; return [[x, caGround(x, z) + (e ? -0.1 : 0.12), z], (e ? ed : gr).map(v => v * sh)]; }));
+    const S = rows.map((r, k) => r.map(([x, z], j) => { const e = k === 0 || k === K || j === 0 || j === C, sh = 0.92 + R() * 0.14; return [[x, caGround(x, z) + (e ? -0.1 : 0.2), z], (e ? ed : gr).map(v => v * sh)]; }));
     for (let k = 0; k < K; k++) for (let j = 0; j < C; j++) { const a = S[k][j], b = S[k][j + 1], c = S[k + 1][j + 1], d = S[k + 1][j];
       scen.get((a[0][0] + c[0][0]) / 2, (a[0][2] + c[0][2]) / 2).quadUp(a[0], b[0], c[0], d[0], [a[1], b[1], c[1], d[1]]); }
   }
@@ -87,7 +91,7 @@
   const corners = (x, z, l, w, a) => { const c = Math.cos(a), s = Math.sin(a); return [[-l / 2, -w / 2], [l / 2, -w / 2], [l / 2, w / 2], [-l / 2, w / 2]].map(([u, v]) => [x + c * u - s * v, z + s * u + c * v]); };
   const apart = (A, B) => [A, B].some(Q => Q.some((p, i) => { const q = Q[(i + 1) % 4], nx = q[1] - p[1], nz = p[0] - q[0], pr = R => R.map(r => r[0] * nx + r[1] * nz), a = pr(A), b = pr(B); return Math.max(...a) < Math.min(...b) || Math.max(...b) < Math.min(...a); }));
   const inRect = (b, x, z, r) => { const c = Math.cos(b.ang), s = Math.sin(b.ang), dx = x - b.x, dz = z - b.z; return Math.hypot(Math.max(0, Math.abs(dx * c + dz * s) - b.L / 2), Math.max(0, Math.abs(dz * c - dx * s) - b.W / 2)) < r; };
-  function houses(k, room, fx, fz) {
+  function houses(k, room, fx, fz, rings) {
     const own = [], left = [];
     ML.forEach(([x, z, l, w, ang], id) => {
       x += fx; z += fz; let m = 0; // its outline against the barrier line, every quarter of a side (a road bending towards a long side cuts it between its corners): the
@@ -98,8 +102,20 @@
       const b = { x, z, L: l, W: w, ang, h: 0, kind: l * w < 30 ? 1 : 0, ml: m * 2.5 }, C = corners(x, z, l + 0.8, w + 0.8, ang);
       const why = hit ? 'road' : k.blds.some(q => !apart(C, corners(q.x, q.z, q.L, q.W, q.ang))) ? 'building' : room.some(e => inRect(b, e.x, e.z, e.r)) || (k.P.pads || []).some(p => inRect(b, p.x, p.z, p.r)) ? 'room' : STEEP.includes(id) ? 'slope' : '';
       if (why) { left.push([id, why]); return; }
-      k.blds.push(b); own.push(b); k.exclPush(x, z, Math.hypot(l, w) / 2 + 1.5).sc = true; });
+      k.blds.push(b); own.push(b); const e = k.exclPush(x, z, Math.hypot(l, w) / 2 + 1.5); e.sc = true; rings.push(e); });
     return { own, left };
+  }
+
+  /* The bands beside the road (js/world-chase-bt6.js, -bt28.js, -bt69.js) run after this file's extra, each on one random sequence for the whole
+     track: a place refused in it would lay out everything behind it anew. So they are asked without the new things' circles (own: the car
+     parks', the guidepost's, the buildings' and the two footpaths') and draw as in the second phase; what falls on a new place goes into a
+     builder that is never shown (off). API.Chunks, the bands' own meshes, is put back at the end of the look's extra (L.pre). */
+  function bands(k, own, fx, fz) {
+    const ex0 = k.excluded, ex = (x, z, q) => (q !== 2 && GONE.some(([a, b, r]) => (x - a - fx) ** 2 + (z - b - fz) ** 2 < r * r)) || ex0(x, z, q), scen = k.scen, on = (x, z) => own.some(e => (x - e.x) ** 2 + (z - e.z) ** 2 < e.r * e.r), off = () => new API.GB();
+    k.excluded = (x, z, q) => { if (!ex(x, z, q)) return false; if (!on(x, z)) return true;
+      const r = own.map(e => e.r); for (const e of own) e.r = 0; const v = ex(x, z, q); own.forEach((e, i) => { e.r = r[i]; }); return v; };
+    k.scen = Object.create(scen, { get: { value: (x, z) => on(x, z) ? off() : scen.get(x, z) } });
+    API.Chunks = class extends API.Chunks { get(x, z) { return on(x, z) ? off() : super.get(x, z); } };
   }
 
   let cur = null;
@@ -107,18 +123,19 @@
   L.pre = function (k) {
     const seen = [], mine = (x, z, r) => { const e = k.exclPush(x, z, r); seen.push(e); return e; }, k2 = Object.assign({}, k, { exclPush: mine });   // (what the landmarks, the paths and the side roads keep free)
     if (pre0) pre0.call(this, k2);
-    const f = T.idx(T.finishS), fx = T.px[f], fz = T.pz[f], room = seen.filter(e => !k.blds.some(b => b.x === e.x && b.z === e.z)), keep = (x, z, r) => { const e = k.exclPush(x, z, r); e.sc = true; room.push(e); };
+    const own = seen.filter(e => e.sc && Math.abs(e.r - PATH_R) < 1e-6), f = T.idx(T.finishS), fx = T.px[f], fz = T.pz[f], room = seen.filter(e => !k.blds.some(b => b.x === e.x && b.z === e.z)), keep = (x, z, r) => { const e = k.exclPush(x, z, r); e.sc = true; room.push(e); own.push(e); };
     const parks = PARKS.map(([id, p]) => { const q = p.map((v, i) => v + (i % 2 ? fz : fx)); return { id, rows: parkRows(q), q }; });
     for (const { q } of parks) { const xs = q.filter((_, i) => !(i % 2)), zs = q.filter((_, i) => i % 2);
       for (let x = Math.min(...xs) + 0.7; x < Math.max(...xs); x += 2.5) for (let z = Math.min(...zs) + 0.7; z < Math.max(...zs); z += 2.5) if (inside(q, x, z)) keep(x, z, 2.4); }
     keep(GUIDE[0] + fx, GUIDE[1] + fz, 0.8);
-    const h = houses(k, room, fx, fz);
-    cur = { fx, fz, parks, h };
+    const h = houses(k, room, fx, fz, own);
+    cur = { fx, fz, parks, h, own };
+    const all = L.extra; L.extra = function (e) { L.extra = all; const C = API.Chunks; try { return all.call(this, e); } finally { API.Chunks = C; } };
   };
   L.extra = function (k) {
     if (extra0) extra0.call(this, k);
     if (!cur) return;
-    const { fx, fz, parks, h } = cur, st = k.out.llogara, R = rng(L.seed + 1505); cur = null;
+    const { fx, fz, parks, h, own } = cur, st = k.out.llogara, R = rng(L.seed + 1505); cur = null;
     for (const p of parks) drawPark(k.scen, p.rows, R);
     const steps = stepLine(fx, fz), stone = [0.6, 0.58, 0.53];
     const shade = (a, b) => 0.68 + 0.3 * Math.abs(Math.sin(a * 12.9898 + b * 78.233) * 43758.5453 % 1);
@@ -155,5 +172,6 @@
       st.guide2 = 1; st.gates = [Math.round((iG - iG0) * 2.5) / 10];   // (metres the gate stands farther out than on the map)
       st.housesMl = h.own.map(b => [...(dok(b.x, b.z) || []), b.ml, b.kind]); st.housesMlOut = h.left;   // ([metres after the start, metres from the centre line, metres moved, the kind]; [the building, why it stays out])
     }
+    bands(k, own, fx, fz);
   };
 })();
