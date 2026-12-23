@@ -12,6 +12,12 @@
      own edges kept). A pseudo-element with a surface of its own gets the same filter on itself ([data-sdb], [data-sda]);
    - inline SVG: each icon flooded with its colour (feFlood);
    - a picture (<img>): drawn into a canvas in its place (canvas[data-sdimg], the CSS's img rules for it too).
+   Since the phone of 15. 12. 2026 (a newer Samsung Internet) lightens a dark text-shadow as well, a text whose colour is dark
+   (luma under 160) is drawn instead in a 2D canvas of its own: canvas[data-sdtx], in the element's closed shadow root (div, span,
+   p, h1-h6 ...) or as its last child (button, b, small, li ...), over each word where the page laid it out (a Range), with the
+   ellipsis of text-overflow and line-clamp; the element gets [data-sdt] (no glyph shadow) and, when static, [data-sdp]. A light
+   text keeps its text-shadow. Not drawn so (their text-shadow, light on that phone): ::before/::after, ::marker, inputs,
+   underlines, a turned text, a text whose static box an absolute child relies on.
    Elsewhere the module does nothing: the game is the same to the pixel (Sence.on false). The menu's shadow root (js/menu.js init)
    and the game's own page (css/style.css: the HUD) are each rewritten once and watched (a MutationObserver: new elements, a changed
    class) — a text that changes in a race (the HUD's numbers) costs nothing more than its text-shadow. */
@@ -34,7 +40,7 @@
   }
   const why = { ua: /SamsungBrowser/i.test(navigator.userAgent), forced: forced(), param: /[?&]sence=1/.test(q) ? 1 : /[?&]sence=0/.test(q) ? 0 : null };
   const on = roots || why.param === 1 || (why.param !== 0 && why.ua);
-  const Sence = window.Sence = { on, why, root: () => {}, rewriteSheet: () => {}, stats: { rules: 0, layers: 0, filters: 0, imgs: 0, svgs: 0, ms: 0 } };
+  const Sence = window.Sence = { on, why, root: () => {}, rewriteSheet: () => {}, stats: { rules: 0, layers: 0, filters: 0, imgs: 0, svgs: 0, ms: 0, texts: 0 } };
   if (!on) return;
   const ST = Sence.stats;
   if (!roots) document.documentElement.setAttribute('data-sence', '');
@@ -203,7 +209,8 @@
     '[data-sda]::after{background:var(--sd-Ab,none)!important;background-color:var(--sd-Ac,transparent)!important;border-color:var(--sd-Ak,transparent)!important;filter:var(--sd-Af,none)!important;background-clip:padding-box!important}' +
     '[data-sdn]{background:var(--sd-nb,none)!important;background-color:var(--sd-nc,transparent)!important;border-color:var(--sd-nk,transparent)!important}' +
     '[data-sdu]{background-image:none!important;isolation:isolate}[data-sdu][data-sdl]{background-color:transparent!important}[data-sdu][data-sdl=a]::after{z-index:-2!important}' +
-    'canvas[data-sdbg]{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;z-index:-1!important;pointer-events:none!important;border-radius:inherit;display:block!important;margin:0!important;padding:0!important;border:0!important;transform:none!important;filter:none!important;opacity:1!important}';
+    'canvas[data-sdbg]{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;z-index:-1!important;pointer-events:none!important;border-radius:inherit;display:block!important;margin:0!important;padding:0!important;border:0!important;transform:none!important;filter:none!important;opacity:1!important}' +
+    '[data-sdt]{text-shadow:var(--sd-ts)!important}';
 
   // ---- the filters (one per set of colours, in each tree's own <svg>) ----
   const A0 = 0.2;
@@ -662,6 +669,193 @@
     ST.svgs++;
   }
 
+  // ---- a dark text: drawn in a canvas of its own (the phone of 15. 12. 2026 lightens a dark text-shadow too) ----
+  const XH = 'http://www.w3.org/1999/xhtml';
+  const SHADOWOK = /^(div|span|p|h[1-6]|section|header|footer|nav|article|aside|main|blockquote)$/;
+  const NOTEXT = /^(html|head|body|script|style|textarea|title|input|select|option|optgroup|datalist|template|noscript|canvas|iframe|object|embed|video|audio|img|picture|br|wbr|hr|math|slot|svg)$/;
+  const STRETCH = { '50%': 'ultra-condensed', '62.5%': 'extra-condensed', '75%': 'condensed', '87.5%': 'semi-condensed', '112.5%': 'semi-expanded', '125%': 'expanded', '150%': 'extra-expanded', '200%': 'ultra-expanded' };
+  const TXCSS = 'position:absolute!important;pointer-events:none!important;margin:0!important;padding:0!important;border:0!important;box-sizing:content-box!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;right:auto!important;bottom:auto!important;z-index:auto!important;transform:none!important;translate:none!important;rotate:none!important;scale:none!important;filter:none!important;opacity:1!important;background:none!important;box-shadow:none!important;outline:0!important;border-radius:0!important;aspect-ratio:auto!important;clip-path:none!important;mask:none!important;animation:none!important;transition:none!important;visibility:inherit!important;float:none!important;mix-blend-mode:normal!important;object-fit:fill!important;';
+  const SEG = typeof Intl === 'object' && Intl.Segmenter ? new Intl.Segmenter(undefined, { granularity: 'grapheme' }) : null;
+  const mc = document.createElement('canvas').getContext('2d');
+  const live = new Set(), pend = new Set(), txq = new Set(); let txr = 0, txf = false;
+  const dark = (c) => !!c && c[3] > 0 && (299 * c[0] + 587 * c[1] + 114 * c[2]) / 1000 < 160;
+  const up = (a) => a.parentElement || (a.parentNode && a.parentNode.host) || null;
+  const dv = (s) => ((s || '').match(/(?:^|;)\s*(?:display|visibility|font[\w-]*|white-space|letter-spacing|text-transform|content-visibility)\s*:[^;]*/gi) || []).join('');
+  const tro = typeof ResizeObserver === 'function' ? new ResizeObserver((es) => flushTx(new Set(es.map((e) => e.target)), true)) : null;
+  function graphemes(s) { if (SEG) return Array.from(SEG.segment(s), (x) => [x.segment, x.index]); const o = []; let i = 0; for (const ch of s) { o.push([ch, i]); i += ch.length; } return o; }
+  function ownText(el) { for (let n = el.firstChild; n; n = n.nextSibling) if (n.nodeType === 3 && /\S/.test(n.data)) return true; return false; }
+  function turned(s) {   // (a rotation or a mirror: not drawn so)
+    const r = s.rotate; if (r && r !== 'none' && parseFloat(r.trim().split(/\s+/).pop()) !== 0) return true;
+    if (s.scale && s.scale !== 'none' && s.scale.indexOf('-') >= 0) return true;
+    const t = s.transform; if (!t || t === 'none') return false;
+    const m = t.slice(t.indexOf('(') + 1, -1).split(',').map(parseFloat), z = (v) => Math.abs(v) > 1e-6;
+    return t.startsWith('matrix3d') ? [1, 2, 3, 4, 6, 7, 8, 9, 11].some((i) => z(m[i])) || m[0] < 0 || m[5] < 0 : z(m[1]) || z(m[2]) || m[0] < 0 || m[3] < 0;
+  }
+  function chain(a, memo) {   // (a and its boxes up: turned? the box whose scroll area each axis keeps to: an element, 'R' the page's, null none)
+    if (!a || a === document.body || a === document.documentElement) return { rot: false, x: 'R', y: 'R' };
+    let r = memo.get(a); if (r) return r;
+    const s = getComputedStyle(a), p = chain(up(a), memo), fx = s.position === 'fixed';
+    const ax = (o, q) => (o === 'visible' ? (fx ? null : q) : o === 'clip' ? null : a);
+    r = { rot: p.rot || turned(s), x: ax(s.overflowX, p.x), y: ax(s.overflowY, p.y) }; memo.set(a, r); return r;
+  }
+  function area(a, memo) {   // (that box's scroll area in the viewport: [l, t, r, b])
+    const am = memo.am || (memo.am = new Map()); let r = am.get(a); if (r) return r;
+    if (a === 'R') {
+      const s = getComputedStyle(document.documentElement), b = document.body ? getComputedStyle(document.body) : s, se = document.scrollingElement || document.documentElement;
+      const hid = (p) => /^(hidden|clip)$/.test(s[p] !== 'visible' ? s[p] : b[p]);
+      r = [hid('overflowX') ? -Infinity : -scrollX, hid('overflowY') ? -Infinity : -scrollY, hid('overflowX') ? Infinity : se.scrollWidth - scrollX, hid('overflowY') ? Infinity : se.scrollHeight - scrollY];
+    } else {
+      const q = a.getBoundingClientRect(), k = a.offsetWidth ? q.width / a.offsetWidth : 1, l = q.left + (a.clientLeft - a.scrollLeft) * k, t = q.top + (a.clientTop - a.scrollTop) * k;
+      r = [l, t, l + a.scrollWidth * k, t + a.scrollHeight * k];
+    }
+    am.set(a, r); return r;
+  }
+  function captures(el) {   // (an absolute child placed by a box above el: el made relative would take it)
+    const all = el.getElementsByTagName('*'); if (all.length > 40) return true;
+    for (const d of all) if (!d.hasAttribute('data-sdtx') && getComputedStyle(d).position === 'absolute' && d.offsetParent && !el.contains(d.offsetParent)) return true;
+    return false;
+  }
+  // phase 1 (reads): null not drawn so (its text-shadow), 0 hidden or the same (as it is), else what to draw
+  function look(el, memo, cheap) {
+    if (el.namespaceURI !== XH || NOTEXT.test(el.localName) || el.shadowRoot || !ownText(el) || el.closest('[data-sdj]')) return null;
+    const rn = el.getRootNode(); if (rn === document ? roots : !rn.__sd) return null;   // (only the trees this module rewrote)
+    if (!SHADOWOK.test(el.localName) && el.querySelector('canvas:not([data-sdtx])')) return null;   // (its own canvas stays the first one a query finds)
+    const cs = getComputedStyle(el);
+    if (cs.display === 'contents') return null;
+    if (!dark(col(cs.getPropertyValue('--sd-c').trim()))) { el.__sdk = 'L'; return null; }
+    el.__sdk = 'D';
+    if (cs.display === 'none' || (el.checkVisibility ? !el.checkVisibility() : !el.getClientRects().length)) { pend.add(el); if (tro) tro.observe(el); return 0; }
+    if (cs.writingMode !== 'horizontal-tb' || !(parseFloat(cs.fontSize) >= 1)) return null;
+    const ch = chain(el, memo); if (ch.rot) return null;
+    const mine = el.__sdtp && cs.position === 'relative', z = (v) => v === 'auto' || v === '0px';
+    if ((cs.position === 'static' || mine) && (!z(cs.top) || !z(cs.left) || !z(cs.right) || !z(cs.bottom) || cs.zIndex !== 'auto' || (!mine && captures(el)))) return null;
+    const q = el.getBoundingClientRect(), sig = [q.left, q.top, q.width, q.height, cs.getPropertyValue('--sd-c'), cs.font, cs.letterSpacing, cs.textTransform].join();
+    if (cheap && el.__sdsig === sig && el.hasAttribute('data-sdt')) return 0;
+    const X = ch.x ? area(ch.x, memo) : null, Y = ch.y ? area(ch.y, memo) : null;
+    return { el, cs, sig, B: [X ? X[0] : -Infinity, Y ? Y[1] : -Infinity, X ? X[2] : Infinity, Y ? Y[3] : Infinity] };
+  }
+  function geo(c, g) {
+    const s = 'display:block!important;left:' + g[0] + 'px!important;top:' + g[1] + 'px!important;width:' + g[2] + 'px!important;height:' + g[3] + 'px!important';
+    if (c.__sdgs !== s) { c.style.cssText = TXCSS + s; c.__sdgs = s; } c.__sdg = g;
+  }
+  // phase 2 (writes): its canvas (in its closed shadow root, else its last child); a new one's probe: left 0, top 0, 10 x 10
+  function place(it) {
+    const el = it.el; let c = el.__sdtx;
+    if (!c) {
+      c = document.createElement('canvas'); c.setAttribute('data-sdtx', ''); c.setAttribute('aria-hidden', 'true'); el.__sdtx = c;
+      if (SHADOWOK.test(el.localName) && !el.__sdsr && !el.querySelector(':scope > [slot]')) try { const sr = el.attachShadow({ mode: 'closed' }); sr.append(c, document.createElement('slot')); el.__sdsr = sr; c.__sdsh = 1; } catch (_) { /* (its last child then) */ }
+    }
+    if (!c.__sdsh && el.lastChild !== c) el.appendChild(c);
+    for (const k of Array.from(el.children)) if (k !== c && k.localName === 'canvas' && k.hasAttribute('data-sdtx')) k.remove();
+    if (it.cs.position === 'static' && !el.hasAttribute('data-sdp')) { el.setAttribute('data-sdp', ''); el.__sdtp = 1; }
+    if (!c.__sdg) geo(c, [0, 0, 10, 10]);
+    it.c = c;
+  }
+  function font(x, m) { x.font = m.font; try { x.letterSpacing = m.ls; x.fontKerning = m.kern; x.fontStretch = m.stretch; x.fontVariantCaps = m.caps; } catch (_) { /* (an older canvas) */ } x.direction = m.dir; x.textAlign = 'left'; x.textBaseline = 'alphabetic'; }
+  // phase 3 (reads): each word where the page laid it out (a Range); the page's ellipsis drawn after the last character it kept
+  function measure(it) {
+    const { el, cs, c } = it, g = c.__sdg;
+    if (cs.position === 'static') return null;   // (a rule keeps it static: the canvas would not be placed by it)
+    const cr = c.getBoundingClientRect(); if (!g || !cr.width || !cr.height) return null;
+    const sx = cr.width / g[2], sy = cr.height / g[3], ox = cr.left - g[0] * sx, oy = cr.top - g[1] * sy;
+    const m = { font: (/^(italic|oblique)/.test(cs.fontStyle) ? 'italic ' : '') + (cs.fontVariantCaps === 'small-caps' ? 'small-caps ' : '') + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily,
+      ls: cs.letterSpacing === 'normal' ? '0px' : cs.letterSpacing, kern: cs.fontKerning || 'auto', stretch: STRETCH[cs.fontStretch] || 'normal', caps: cs.fontVariantCaps || 'normal',
+      dir: cs.direction === 'rtl' ? 'rtl' : 'ltr', color: cs.getPropertyValue('--sd-c').trim() };
+    font(mc, m);
+    const fs = parseFloat(cs.fontSize), fm = mc.measureText('Hg'), A = Math.round(fm.fontBoundingBoxAscent || 0.8 * fs), D = Math.round(fm.fontBoundingBoxDescent || 0.2 * fs);
+    const tt = cs.textTransform, T = (s, f) => (tt === 'uppercase' ? s.toUpperCase() : tt === 'lowercase' ? s.toLowerCase() : tt === 'capitalize' && f ? s.charAt(0).toUpperCase() + s.slice(1) : s);
+    const rg = document.createRange(), P = [], lc = cs.getPropertyValue('-webkit-line-clamp');
+    const one = (n, i, s) => { rg.setStart(n, i); rg.setEnd(n, i + s.length); return rg.getClientRects(); };
+    if (m.dir === 'ltr' && ((cs.textOverflow === 'ellipsis' && cs.overflowX !== 'visible') || (lc && lc !== 'none'))) {
+      const G = [];
+      for (let n = el.firstChild; n; n = n.nextSibling) if (n.nodeType === 3) { let pv = ' '; for (const [s, i] of graphemes(n.data)) { const sp = !/\S/.test(s); G.push([sp ? '' : T(s, /\s/.test(pv)), one(n, i, s)[0] || null, sp]); pv = s; } }
+      const er = el.getBoundingClientRect(), R = er.left + (el.clientLeft + el.clientWidth - (parseFloat(cs.paddingRight) || 0)) * sx, Bt = er.top + (el.clientTop + el.clientHeight - (parseFloat(cs.paddingBottom) || 0)) * sy;
+      const mid = (r) => (r.top + r.bottom) / 2, vis = G.filter((q) => q[1] && mid(q[1]) < Bt);
+      if (!G.some((q) => !q[2] && (!q[1] || q[1].right > R + 0.5 || mid(q[1]) >= Bt))) { for (const q of vis) if (!q[2]) P.push([q[0], q[1]]); }
+      else if (vis.length) {
+        const ew = mc.measureText('…').width * sx, top = Math.max.apply(null, vis.map((q) => q[1].top)); let last = null, r0 = null;
+        for (const q of vis) {
+          const r = q[1], row = Math.abs(r.top - top) < 1;
+          if (row && !r0) r0 = r;
+          if (row && r.right > R - ew + 0.5) break;
+          if (!q[2]) P.push([q[0], r]);
+          if (row && r.width > 0) last = r;
+        }
+        const rr = last || r0, x = last ? last.right : r0.left;
+        P.push(['…', { left: x, right: x + ew, top: rr.top, height: rr.height }]);
+      }
+    } else {
+      for (let n = el.firstChild; n; n = n.nextSibling) {
+        if (n.nodeType !== 3) continue;
+        const re = /\S+/g; let mt;
+        while ((mt = re.exec(n.data))) {
+          const w = mt[0], i = mt.index, rs = one(n, i, w), tw = T(w, true);
+          if (rs.length === 1 && rs[0].width > 0 && Math.abs(mc.measureText(tw).width * sx - rs[0].width) <= 1) { P.push([tw, rs[0]]); continue; }
+          let j = 0; for (const [s, k] of graphemes(w)) { const r = one(n, i + k, s)[0]; if (r && r.width > 0) P.push([T(s, !j), r]); j++; }
+        }
+      }
+    }
+    if (!P.length) return null;
+    const Q = []; let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const [t, r] of P) { const b = r.top + (r.height - (A + D) * sy) / 2 + A * sy; Q.push([t, r.left, b]); x0 = Math.min(x0, r.left); x1 = Math.max(x1, r.right); y0 = Math.min(y0, b - A * sy); y1 = Math.max(y1, b + D * sy); }
+    const B = it.B, mx = Math.ceil(0.3 * fs) * sx, my = Math.ceil(0.2 * fs) * sy;   // (its margins kept inside the scroll area: no new scrolling)
+    x0 = Math.min(x0, Math.max(x0 - mx, B[0])); y0 = Math.min(y0, Math.max(y0 - my, B[1])); x1 = Math.max(x1, Math.min(x1 + mx, B[2])); y1 = Math.max(y1, Math.min(y1 + my, B[3]));
+    const dpr = Math.min(window.devicePixelRatio || 1, 3), bx = Math.floor(x0 * dpr) / dpr, by = Math.floor(y0 * dpr) / dpr;
+    const W = Math.max(1, Math.ceil((x1 - bx) * dpr)), H = Math.max(1, Math.ceil((y1 - by) * dpr)), k = W * H > 4e6 ? Math.sqrt(4e6 / (W * H)) : 1;
+    m.cw = Math.max(1, Math.floor(W * k)); m.ch = Math.max(1, Math.floor(H * k)); m.s1 = dpr * k * sx; m.s2 = dpr * k * sy;
+    m.g = [(bx - ox) / sx, (by - oy) / sy, W / (dpr * sx), H / (dpr * sy)].map((v) => +v.toFixed(3));
+    m.Q = Q.map((q) => [q[0], (q[1] - bx) / sx, (q[2] - by) / sy]);
+    m.key = [m.font, m.ls, m.kern, m.stretch, m.caps, m.dir, m.color, m.cw, m.ch, m.s1.toFixed(4), m.s2.toFixed(4)].join('|') + '|' + m.Q.map((q) => q[0] + '@' + q[1].toFixed(2) + ',' + q[2].toFixed(2)).join('|');
+    return m;
+  }
+  // phase 4 (writes)
+  function draw(it) {
+    const { el, c, m } = it;
+    geo(c, m.g);
+    if (c.__sdkey !== m.key) {
+      if (c.width !== m.cw || c.height !== m.ch) { c.width = m.cw; c.height = m.ch; }
+      const x = c.getContext('2d');
+      if (x) { x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, c.width, c.height); x.setTransform(m.s1, 0, 0, m.s2, 0, 0); font(x, m); x.fillStyle = m.color; for (const q of m.Q) x.fillText(q[0], q[1], q[2]); }
+      c.__sdkey = m.key;
+    }
+    if (!el.hasAttribute('data-sdt')) el.setAttribute('data-sdt', '');
+    el.__sdsig = it.sig; pend.delete(el); if (!live.has(el)) { live.add(el); if (tro) tro.observe(el); }
+  }
+  function dropTx(el) {
+    el.removeAttribute('data-sdt'); el.__sdsig = '';
+    if (el.__sdtp) { el.__sdtp = 0; if (!el.hasAttribute('data-sdl') && !el.__sdbg) el.removeAttribute('data-sdp'); }
+    live.delete(el); pend.delete(el); if (tro) tro.unobserve(el);
+    const c = el.__sdtx; if (!c) return;
+    if (c.__sdsh) { c.style.cssText = TXCSS + 'display:none!important'; c.__sdgs = ''; c.__sdg = null; c.__sdkey = ''; }
+    else { c.remove(); el.__sdtx = null; }
+  }
+  function flushTx(list, cheap) {
+    const t0 = performance.now(), memo = new Map(), its = [];
+    for (const s of [live, pend]) for (const el of s) if (!el.isConnected) { s.delete(el); if (tro) tro.unobserve(el); }
+    for (const el of list) {
+      if (!el || el.nodeType !== 1 || !el.isConnected) continue;
+      let it = null; try { it = look(el, memo, cheap); } catch (_) { /* (as if not: its text-shadow) */ }
+      if (it === 0) continue;
+      if (!it) { if (el.__sdtx || el.hasAttribute('data-sdt') || pend.has(el)) dropTx(el); continue; }
+      its.push(it);
+    }
+    for (const it of its) try { place(it); } catch (_) { it.c = null; }
+    for (const it of its) if (it.c) try { it.m = measure(it); } catch (_) { it.m = null; }
+    for (const it of its) { if (it.m) try { draw(it); continue; } catch (_) { /* (below) */ } dropTx(it.el); }
+    ST.texts = live.size; ST.ms += performance.now() - t0;
+  }
+  function later(t, all, full) {   // (a tap, a focus, a transition's end: :hover, :active, :focus change no attribute; a font come: each text again)
+    if (all) { for (const el of live) txq.add(el); for (const el of pend) txq.add(el); }
+    if (full) txf = true;
+    if (t && t.nodeType === 1) { txq.add(t); const a = t.getElementsByTagName('*'); for (let i = 0; i < a.length && i < 400; i++) if (a[i].__sdtx || ownText(a[i])) txq.add(a[i]); }
+    if (!txr) txr = requestAnimationFrame(() => { txr = 0; const a = new Set(txq), f = txf; txq.clear(); txf = false; flushTx(a, !f); });
+  }
+  const tgt = (e) => { const p = e.composedPath ? e.composedPath()[0] : e.target; return p && p.nodeType === 1 ? p : null; };
+  for (const n of ['pointerup', 'pointercancel', 'focusin', 'focusout', 'change']) document.addEventListener(n, (e) => { const p = tgt(e); later(p && (p.closest('button,a,label,li,[role],[tabindex]') || p), true); }, true);
+  function ends(root) { const f = (e) => later(tgt(e), false); root.addEventListener('transitionend', f, true); root.addEventListener('animationend', f, true); }
+  ends(document);
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => later(null, true, true));
+
   // ---- a tree: rewritten once, watched after ----
   const EMO = /((?:\p{Emoji_Presentation}|\p{Extended_Pictographic}\uFE0F)\p{Emoji_Modifier}?(?:\u200D\p{Extended_Pictographic}\uFE0F?\p{Emoji_Modifier}?)*)/u;
   const EMOS = new RegExp(EMO.source, 'gu');
@@ -671,36 +865,50 @@
     n.data.split(EMOS).forEach((t, i) => { if (!t) return; if (i % 2) { const s = document.createElement('span'); s.setAttribute('data-sdj', ''); s.textContent = t; f.appendChild(s); } else f.appendChild(document.createTextNode(t)); });
     p.replaceChild(f, n);
   }
-  function scan(root, top) {
-    const t0 = performance.now();
+  function scan(root, top, acc) {
+    const t0 = performance.now(), tq = acc || new Set();
     const list = top && top.nodeType === 1 ? [top].concat(Array.from(top.querySelectorAll('*'))) : Array.from(root.querySelectorAll('*'));
     for (const el of list) {
       if (el.namespaceURI === 'http://www.w3.org/2000/svg') { if (el.localName === 'svg' && !(el.parentNode && el.parentNode.namespaceURI === 'http://www.w3.org/2000/svg')) svgIcon(el, root); continue; }
+      if (el.hasAttribute('data-sdtx')) { if (el.parentNode && el.parentNode.__sdtx !== el) el.remove(); continue; }   // (a copy's canvas: cloneNode keeps the attribute, not the element's own)
       try { element(el, root); } catch (_) { /* (one element: the rest go on) */ }
       for (const c of Array.from(el.childNodes)) if (c.nodeType === 3) emoji(c);
+      if (el.__sdtx || ownText(el)) tq.add(el);
     }
     ST.ms += performance.now() - t0;
+    if (!acc && tq.size) flushTx(tq);
   }
   function watch(root) {
-    const todo = new Set(); let raf = 0;
+    const todo = new Set(), tx = new Set(); let raf = 0;
+    const near = (n) => { for (let a = n && up(n), i = 0; a && i < 4; a = up(a), i++) if (live.has(a)) tx.add(a); };   // (a child changed: the text beside it moves)
+    const text = (p) => { if (p && p.nodeType === 1) { if (p.__sdtx || p.__sdk !== 'L') tx.add(p); near(p); } };
+    const ours = (n) => n.nodeType === 1 && n.hasAttribute('data-sdtx');
     const run = () => {
       raf = 0; const all = Array.from(todo); todo.clear();
-      for (const n of all) if (n.isConnected && !all.some((m) => m !== n && m.contains(n))) scan(root, n);
+      for (const n of all) near(n);
+      const acc = new Set(tx); tx.clear();
+      for (const n of all) if (n.isConnected && !all.some((m) => m !== n && m.contains(n))) scan(root, n, acc);
+      if (acc.size) flushTx(acc);
     };
     const mo = new MutationObserver((recs) => {
       for (const r of recs) {
+        const t = r.target;
+        if (r.type === 'characterData') { text(t.parentNode); continue; }
+        if (t.nodeType === 1 && t.hasAttribute('data-sdtx')) continue;   // (our own canvas: its size, its place)
         if (r.type === 'childList') {
-          for (const n of r.addedNodes) if (n.nodeType === 1 && !n.hasAttribute('data-sddefs') && !n.hasAttribute('data-sdbg')) todo.add(n); else if (n.nodeType === 3) emoji(n);
-          if (r.target.__sdbg && !r.target.__sdbg.isConnected) todo.add(r.target);   // (its picture's canvas went with its old content)
+          if (Array.prototype.every.call(r.addedNodes, ours) && Array.prototype.every.call(r.removedNodes, (n) => ours(n) && !(t.__sdtx === n && n.parentNode !== t))) continue;
+          for (const n of r.addedNodes) if (n.nodeType === 1 && !n.hasAttribute('data-sddefs') && !n.hasAttribute('data-sdbg') && !n.hasAttribute('data-sdtx')) todo.add(n); else if (n.nodeType === 3) emoji(n);
+          if (t.__sdbg && !t.__sdbg.isConnected) todo.add(t);   // (its picture's canvas went with its old content)
+          text(t);
         }
-        else if (r.type === 'attributes' && r.target.nodeType === 1) {
-          if (r.attributeName === 'style') { if (inlineStyle(r.target) || /(^|;)\s*background[a-z-]*\s*:[^;]*url\((?!["']?#)/i.test(r.target.getAttribute('style') || '')) todo.add(r.target); }
-          else todo.add(r.target);
+        else if (r.type === 'attributes' && t.nodeType === 1) {
+          if (r.attributeName === 'style') { if (inlineStyle(t) || /(^|;)\s*background[a-z-]*\s*:[^;]*url\((?!["']?#)/i.test(t.getAttribute('style') || '') || dv(r.oldValue) !== dv(t.getAttribute('style'))) todo.add(t); }
+          else todo.add(t);
         }
       }
-      if (todo.size && !raf) raf = requestAnimationFrame(run);
+      if ((todo.size || tx.size) && !raf) raf = requestAnimationFrame(run);
     });
-    mo.observe(root === document ? document.documentElement : root, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style', 'hidden', 'src'] });
+    mo.observe(root === document ? document.documentElement : root, { childList: true, subtree: true, characterData: true, attributes: true, attributeOldValue: true, attributeFilter: ['class', 'style', 'hidden', 'src'] });
     return mo;
   }
   function addBase(root) {
@@ -711,7 +919,7 @@
   Sence.root = function (root) {
     if (!root || root.__sd) return; root.__sd = 1;
     for (const sh of Array.from(root.styleSheets || [])) rewriteSheet(sh);
-    addBase(root); scan(root); watch(root);
+    addBase(root); scan(root); watch(root); ends(root);
   };
   // (the page's own sheets once they are all in: index.html switches each on as it arrives, before the window's load (media="not all"
   // till then, docs/hitro-nalaganje.md step 2); the menu's sheet (#menu-css, never on) left as it came: js/menu.js links it again)
