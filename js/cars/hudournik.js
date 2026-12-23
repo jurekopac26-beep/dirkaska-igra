@@ -68,7 +68,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             const u = [0, 1, 2].map(i => q[2][i] - q[0][i]), w = [0, 1, 2].map(i => q[3][i] - q[1][i]), m = [0, 1, 2].map(i => (q[0][i] + q[1][i] + q[2][i] + q[3][i]) / 4 - c[i]);
             const d = (u[1] * w[2] - u[2] * w[1]) * m[0] + (u[2] * w[0] - u[0] * w[2]) * m[1] + (u[0] * w[1] - u[1] * w[0]) * m[2]; K.face(d < 0 ? q.reverse() : q, cl); } };
         K.part('body', () => {
-          K.skin(TUB.slice(0, 3), (k, e) => low(k, e) ? CF : top(k, e) ? S : P, CF, null);
+          K.skin(TUB.slice(0, 3), (k, e) => low(k, e) ? CF : top(k, e) ? S : P, null, null);
+          K.face(TUB[0], CF);   // (its front bulkhead)
           band(TUB[2], TUB[3], e => e === 2 || e === 3 ? null : e > 5 ? CF : P);   // (open over the cockpit)
           K.face(TUB[3].slice().reverse(), CF);                                                         // (its back wall, behind it the engine)
           for (let k = 0; k < 3; k++) band(COV[k], COV[k + 1], e => e > 5 ? CF : null);    // (the engine's tray: stays when the cover goes)
@@ -88,7 +89,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         // ---- the slim engine cover with the airbox over the head, hinged at the tail: 'cover' ----
         K.part('cover', () => {
           for (let k = 0; k < 3; k++) band(COV[k], COV[k + 1], e => e > 5 ? null : top(k, e) ? P : K.shade(P, 0.86));
-          K.face(COV[0], DK);   // (the airbox's mouth over the head: dark)
+          K.face(COV[0].slice(1, 6), DK);   // (the airbox's mouth over the head: dark; below it the tub's back wall)
           K.face(COV[3].slice().reverse(), CF);
         }, { hinge: [[-1.95, 0.42, -0.1], [-1.95, 0.42, 0.1]] });
         // ---- the halo over the cockpit in the body's colour: a hoop round the head, its centre post down to the tub ----
