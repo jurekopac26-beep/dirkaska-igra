@@ -142,7 +142,8 @@ nadaljnjem potisku (odločitev uporabnika 31. 10. 2026). Test, ki teče dlje od 
 (drugače: `TEST_TIMEOUT_MIN=30 npm test`; na GitHubu brskalniški testi tečejo s 30 minutami na test, testi Node s 45 (`races.test.js` traja na počasnem stroju 13–14 min, s 29 novimi progami 20 min), ves nabor Node pa ima 150 minut (traja 19–42 min, s 29 novimi progami 51 min na hitrem stroju in preko 60 na počasnem, odvisno od stroja)); test pomnilnika (`browser/memory.test.mjs`), ki gre trikrat skozi vse proge in se z vsako novo progo podaljša, ima trikrat toliko časa, smoke in perf pa dvakrat (na GitHubu 90 in 60 minut). `TEST_MEJA_MIN` omeji vsak test navzgor (hitri krog: 38 min, pod 45 min posla, da run.js obstali test ustavi in izpiše njegove zadnje vrstice); utrip vsako minuto pove tudi zadnjo vrstico, ki jo je test izpisal.
 Dolg test ima lahko tudi `TEST_SLOW`-kratni čas, ki ga porabi na GitHubu (`SECS` v `tests/run.js`), če je to več: privzeto 4-kratni, ker
 stroj oblačne seje potrebuje 2- do 2,5-krat toliko časa kot GitHub (`world`, `gfx` ~25–30 min, `perf` ~70 min); na GitHubu 2-kratni. Doma
-ima tako `world` 45 min, `gfx` 49 min, `perf` 124 min, `memory` 177 min.
+ima tako `world` 45 min, `gfx` 49 min, `perf` 124 min, `memory` 177 min. V hitrem krogu CI `memory` in `memory2` prevozita
+vsak po 8 enakomerno izbranih prog z istimi mejami (`MEM_PROG=8`), ponoči in v celotnem krogu vse.
 
 Brskalniški testi na GitHubu tečejo na desetih strojih hkrati (posli »Igra v brskalniku (1/10)« do »(10/10)«, vsak do 160 minut, več kot omejitev testa pomnilnika in ostalih testov v njegovem delu),
 posel »Igra v brskalniku« pa je zelen, ko so zeleni vsi deli. `tests/run.js --shard k/10` razdeli teste po tem, koliko časa traja
