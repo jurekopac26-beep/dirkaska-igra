@@ -38,6 +38,17 @@
     const excluded = (x, z) => { const L = eh.get(Math.floor(x / EHC) + ',' + Math.floor(z / EHC)); if (!L) return false; for (let k = 0; k < L.length; k++) { const e = L[k], dx = x - e.x, dz = z - e.z; if (dx * dx + dz * dz < e.r * e.r) return true; } return false; };
     const dS = (s) => { let d = s - sStart; d = ((d % T.len) + T.len) % T.len; return d; };   // metres after the start line along the lap
     const sAt = (d) => ((sStart + d) % T.len + T.len) % T.len;
+    /* the pit lane behind the start wall (def.boksi: the outer edge of its asphalt along the lap, [d, metres from the centre line, ...], d counted from the
+       start line, below 0 before it): level ground at the road's height as far as a terrain cell past the edge (P.pad), then back to the land over 14 m */
+    const BX = def.boksi || null, dZ = (i) => { const d = dS(i * ds); return d > T.len / 2 ? d - T.len : d; };
+    const bxRob = (d) => { const q = BX.rob; if (d <= q[0]) return q[1]; for (let k = 2; k < q.length; k += 2) if (d <= q[k]) return lerp(q[k - 1], q[k + 1], (d - q[k - 2]) / (q[k] - q[k - 2])); return q[q.length - 1]; };
+    const vBoksih = (d) => !!BX && d >= BX.rob[0] && d <= BX.rob[BX.rob.length - 2];
+    const naBoksih = (x, z, m) => { if (!BX) return false; const n = nrNear(x, z); if (n.i < 0 || n.lat <= 0) return false; const d = dZ(n.i); return vBoksih(d) && n.lat < bxRob(d) + m; };   // (on the pit lane or within m of its outer edge)
+    P.pad = null;
+    if (BX) { let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; const a = BX.rob[0] - 24, b = BX.rob[BX.rob.length - 2] + 24;
+      for (let d = a; d <= b; d += 4) { const i = T.idx(sAt(d)); for (const o of [0, 46]) { const x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o; x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); } }
+      P.pad = (x, z, h) => { if (x < x0 || x > x1 || z < z0 || z > z1) return h; const n = nrNear(x, z); if (n.i < 0 || n.lat <= 0) return h; const d = dZ(n.i); if (d < a || d > b) return h;
+        const e = bxRob(d) + 11.5, k = sstep(e + 14, e, n.lat) * sstep(a, a + 20, d) * sstep(b, b - 20, d); return lerp(h, n.hn - 0.3, k); }; }
     const nameD = (n) => { const f = T.names.find(q => q.n === n); return f ? f.d : null; };
 
     /* ---- terrain tiles: which ones (they are built at the end, when the trees have darkened the ground under them) ---- */
@@ -279,18 +290,18 @@
 
     /* ---- START / FINISH at T13: gantry with the start lights, concrete walls, flags, the T13 grandstand ---- */
     {
-      const [x, z, h, i] = atS(sStart, 0), gy = T.hy[i], g = scen.get(x, z), span = Math.max(T.bl[i], T.br[i]) + 1.2, nx = T.nx[i], nz = T.nz[i], gray = [0.2, 0.22, 0.26];
-      for (const sd of [-1, 1]) box(g, x + nx * span * sd, gy - 0.3, z + nz * span * sd, 0.8, 7.9, 0.8, h, gray);
-      box(g, x, gy + 6.4, z, 1.1, 1.3, span * 2 + 0.8, h, [0.14, 0.15, 0.18], [0.24, 0.25, 0.3]);
+      const [x, z, h, i] = atS(sStart, 0), gy = T.hy[i], g = scen.get(x, z), span = Math.max(T.bl[i], T.br[i]) + 1.2, spR = vBoksih(0) ? bxRob(0) + 0.6 : span, nx = T.nx[i], nz = T.nz[i], gray = [0.2, 0.22, 0.26];
+      for (const sd of [-1, 1]) { const o = sd > 0 ? spR : -span; box(g, x + nx * o, gy - 0.3, z + nz * o, 0.8, 7.9, 0.8, h, gray); }   // (on the pit side the leg stands past the pit lane)
+      box(g, x + nx * (spR - span) / 2, gy + 6.4, z + nz * (spR - span) / 2, 1.1, 1.3, span + spR + 0.8, h, [0.14, 0.15, 0.18], [0.24, 0.25, 0.3]);
       box(g, x, gy + 5.2, z, 0.5, 1.4, 5.2, h, [0.08, 0.08, 0.09]);
       const lights = [], lg = new THREE.BoxGeometry(0.62, 0.62, 0.62);
       for (let k = 0; k < 5; k++) { const o = (k - 2) * 1.0, m = new THREE.Mesh(lg, new THREE.MeshBasicMaterial({ color: 0x2a0606 })); m.position.set(x + nx * o, gy + 7.95, z + nz * o); m.rotation.y = -h; root.add(m); lights.push(m); }
       out.dyn.lights = lights;
       board(x - T.tx[i] * 0.6, gy + 6.45, z - T.tz[i] * 0.6, T.tx[i], T.tz[i], span * 2 - 2, 1.2, BAN);
       exclPush(x, z, span + 6);
-      for (let d = -220; d < 160; d += 14) for (const side of [-1, 1]) {   // flag poles behind the walls
-        const [px, pz, ii] = onSide(sAt(d), side, 2.2), py = nrGround(px, pz), gg = scen.get(px, pz); CR.avoid(px, pz, 0.45);
-        cyl(gg, px, py, pz, 0.06, 6, 5, [0.86, 0.86, 0.88]); API.flags.add(px, py + 5.6, pz, T.hd[ii], [fans[Math.floor(R() * fans.length)]], 1.2, 0.8);   // (waving)
+      for (let d = -220; d < 160; d += 14) for (const side of [-1, 1]) {   // flag poles behind the walls (and past the pit lane)
+        const [px, pz, ii] = onSide(sAt(d), side, side > 0 && vBoksih(d) ? bxRob(d) + 0.5 - T.br[T.idx(sAt(d))] : 2.2), py = nrGround(px, pz), gg = scen.get(px, pz), fc = fans[Math.floor(R() * fans.length)]; if (side > 0 && vBoksih(d) && d > BX.tribuna[0] && d < BX.tribuna[1]) continue; CR.avoid(px, pz, 0.45);   // (none on the seats of the grandstand by the pit lane)
+        cyl(gg, px, py, pz, 0.06, 6, 5, [0.86, 0.86, 0.88]); API.flags.add(px, py + 5.6, pz, T.hd[ii], [fc], 1.2, 0.8);   // (waving)
       }
       for (let d = -210, n = 0; d < 150; d += 30, n++) for (const side of [-1, 1]) {   // banners on the walls of the straight: NÜRBURG, EIFEL, DEUTSCHLAND
         const s0 = sAt(d), a0 = T.idx(s0), b0 = T.idx(s0 + 3.6), [u0, v0, u1, v1] = nrAUV(BAN + 1 + (n + (side > 0 ? 1 : 0)) % 3);
@@ -465,7 +476,7 @@
           if (BIG[q.n]) run(d - half - 24, d + half + 24, side, { first: 2.4 + wgt * 1.2, rows: 2, dens: 0.55, label: 'NR more ' + q.n }); }
         else if (NEW.includes(q.n)) { run(d - 46, d + 40, side, { rows: 3, dens: 0.66, label: 'NR ' + q.n }); run(d - 36, d + 30, -side, { rows: 2, dens: 0.5, label: 'NR far ' + q.n }); }
       }
-      for (const sd of [-1, 1]) run(-220, 160, sd, { rows: 3, gap: 1.0, dens: 0.6, sit: 0, label: 'NR T13' });
+      for (const sd of [-1, 1]) run(-220, sd > 0 && BX ? BX.rob[0] - 40 : 160, sd, { rows: 3, gap: 1.0, dens: 0.6, sit: 0, label: 'NR T13' });
       for (const sd of [-1, 1]) run(17900, 19600, sd, { rows: 2, dens: 0.3, clump: 0.85, strip: false, label: 'NR Döttinger Höhe' });   // (no ground strips: under a sparse crowd they read as dark squares)
       for (const sd of [-1, 1]) run(200, T.len - 250, sd, { rows: 2, dens: 0.06, clump: 0.95, strip: false, label: 'NR groups' });
       for (const e of CR.circ) exclPush(e.x, e.z, e.r);   // the forest keeps clear of them
@@ -501,6 +512,19 @@
           for (const hh of [0.5, 0.98]) box(g, mx, my + hh, mz, L, 0.07, 0.05, rt, [0.5, 0.4, 0.29], null, true); }
         pv = [x, y, z]; exclPush(x, z, 1.2);
       }
+    }
+
+    /* ---- the pit lane behind the start wall (def.boksi, from OpenStreetMap; not driven: the wall is closed): asphalt level with the road from the back of the
+       wall to the lane's outer edge, the white line between the lane and the working area, the concrete wall that closes it towards the end (no draws) ---- */
+    if (BX) { const ga = new RB(true), gl = new RB(), q = BX.rob, dK = q[q.length - 2], n = Math.round((dK - q[0]) / 2), wl = [0.94, 0.94, 0.9]; let pa = -1, pl = -1, pz = null;
+      for (let k = 0; k <= n; k++) { const d = q[0] + (dK - q[0]) * k / n, i = T.idx(sAt(d)), o0 = T.br[i] + 0.4, o1 = Math.max(o0 + 0.3, bxRob(d)), v = k * 2 / 8;
+        const os = [0, 1, 2, 3].map(j => lerp(o0, o1, j / 3)), ra = ga.row(os.map(o => Pt(i, o, -0.02)), os.map((o, j) => { const t = 0.78 + crH(i, j, 201) * 0.05; return [t, t, t * 1.02]; }), os.map(o => [o / 8, v]));
+        if (pa >= 0) ga.link(pa, ra, 0, 3); pa = ra;
+        if (d >= BX.crta[1] && d <= BX.crta[2]) { const rl = gl.row([Pt(i, BX.crta[0], -0.005), Pt(i, BX.crta[0] + 0.15, -0.005)], [wl, wl]); if (pl >= 0) gl.link(pl, rl, 0, 1); pl = rl; } else pl = -1;
+        if (k % 2 === 0) nrLate.push([...((p) => [p[0], p[2]])(Pt(i, (o0 + o1) / 2, 0)), (o1 - o0) / 2 + 2.5]);
+        if (d >= BX.zid) { const p = Pt(i, o1 + 0.25, 0); if (pz) { const x = (p[0] + pz[0]) / 2, z = (p[2] + pz[2]) / 2; box(scen.get(x, z), x, Math.min(p[1], pz[1]) - 0.4, z, Math.hypot(p[0] - pz[0], p[2] - pz[2]) + 0.03, 1.45, 0.4, Math.atan2(p[2] - pz[2], p[0] - pz[0]), [0.72, 0.72, 0.7], [0.8, 0.8, 0.78], true); } pz = p; }
+      }
+      addM(ga, aMat); addM(gl, lMat);
     }
 
     /* ---- car parks and single things by the track, from OpenStreetMap (def.parkirisca, def.predmeti: tools/proga/nring-predmeti.py): asphalt or gravel laid
@@ -697,7 +721,7 @@
       G.col = G.cov = P.edge = null;   // (build only)
     }
 
-    if (World.ext && World.ext.goreRob && World.ext.goreRob.LOOK && World.ext.goreRob.LOOK.nring) World.ext.goreRob({ excluded: (x, z) => excluded(x, z) || naMivki(x, z), root, out }, 'nring', { gH: nrGround, slope: nrSlope, lc: nrLC, near: nrNear, bad: (x, z) => naPark(x, z, 0.5) });   // (the roadside ground: js/world-chase-bt17.js)
+    if (World.ext && World.ext.goreRob && World.ext.goreRob.LOOK && World.ext.goreRob.LOOK.nring) World.ext.goreRob({ excluded: (x, z) => excluded(x, z) || naMivki(x, z), root, out }, 'nring', { gH: nrGround, slope: nrSlope, lc: nrLC, near: nrNear, bad: (x, z) => naPark(x, z, 0.5) || naBoksih(x, z, 0.5) });   // (the roadside ground: js/world-chase-bt17.js)
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
     scen.addTo(sceneryGroup, matV, true, true);
     const bm = addM(ban, new THREE.MeshLambertMaterial({ map: atlas })); if (bm) bm.castShadow = false;
