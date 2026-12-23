@@ -60,8 +60,13 @@
   };
   /* The tufts and the cushions in meshes of their own (256 m chunks, the scenery's material), which the animals' and the people's
      tests of a free place leave out (userData.rob, userData.lj): grass is no obstacle, a herd and a stand's ways stay where they were. */
-  const softScen = (root, matV) => { const ch = new API.Chunks(256); return { get: (x, z) => ch.get(x, z), done() { const grp = new THREE.Group(); ch.addTo(grp, matV, !(API.T && API.T.def && API.T.def.id === 'izoard'), true);   // (Izoard, #1456: no shadow, as the later groups' notes have it)
+  const softScen = (root, matV, hide) => { const ch = new API.Chunks(256), none = hide ? new API.Chunks(256) : null; return { get: (x, z) => none && hide(x, z) ? none.get(x, z) : ch.get(x, z), done() { const grp = new THREE.Group(); ch.addTo(grp, matV, !(API.T && API.T.def && API.T.def.id === 'izoard'), true);   // (Izoard, #1456: no shadow, as the later groups' notes have it)
     for (const m of grp.children) { m.name = 'rob'; m.userData.rob = m.userData.lj = true; } if (grp.children.length) root.add(grp); } }; };
+  /* hide(x, z), a pass's late circles (js/world-prelaz.js excluded, own 4; Gudauri's late path and lamps): what would be put at such a
+     place is drawn with all its numbers and not shown, so the rest stays where it stood before the circles were added. hid: a builder's
+     ctx with the late circles out of its test of a free place and its sinks hiding what lands in one (null: no such circles' test) */
+  const hidScen = (scen, hide) => { const none = new API.Chunks(256); return { get: (x, z) => hide(x, z) ? none.get(x, z) : scen.get(x, z) }; };
+  const hid = (ctx) => { const ex = ctx.excluded, hide = (x, z) => ex(x, z, 4); return Object.assign({}, ctx, { excluded: (x, z) => ex(x, z, 3), hide, scen: hidScen(ctx.scen, hide) }); };
   const chain = (L, fn) => { const base = L.extra; L.extra = function (ctx) { const r = base ? base.call(this, ctx) : null; try { fn(ctx, r); } catch (e) { console.error('chase-bt6:', e); } return r; }; };
   /* the side roads (World.cesta.stranske, def.stranske: ctx.naCesti, the circles that keep the trees off a side road's strip): every edge
      file chained after this one (this file and js/world-chase-bt7.js … on, each L.extra wrapping the one before) reads ctx.excluded when
@@ -72,7 +77,7 @@
 
   /* ---- the passes: the karst by the road. The slope's way (the contour) from the ground itself, so the ribs lie along the hillside ---- */
   const karst = (ctx, seed, C) => {
-    const { caGround, caSlope, vrNear, vrLC } = API, { scen, excluded } = ctx, st = { rebra: 0, plosce: 0, sopi: 0, grmi: 0 }, soft = C.soft && ctx.root && ctx.matV ? softScen(ctx.root, ctx.matV) : scen, tla = C.fade && ctx.root ? fadeSoil(ctx.root) : null;
+    const { caGround, caSlope, vrNear, vrLC } = API, { scen, excluded } = ctx, st = { rebra: 0, plosce: 0, sopi: 0, grmi: 0 }, soft = C.soft && ctx.root && ctx.matV ? softScen(ctx.root, ctx.matV, ctx.hide) : scen, tla = C.fade && ctx.root ? fadeSoil(ctx.root) : null;
     if (!caGround || !vrNear || !vrLC) return st;
     const env = { near: vrNear, excluded };
     const ok = (x, z) => { const c = vrLC(x, z), sl = caSlope(x, z); if (c === 3 || c === 5 || c === 6 || sl > C.maxSl) return 0; return C.share(c, x, z); };
@@ -194,5 +199,5 @@
     if (soft.done) soft.done();
     return { sopi: n, prst: m };
   };
-  API.chaseBt = { karst, chain, walk, tuft, cushion, soil, fadeSoil, softScen, rbEnv, mix3, dk };   // (the next groups' files build on the same walk: js/world-chase-bt7.js, js/world-chase-bt9.js)
+  API.chaseBt = { karst, chain, walk, tuft, cushion, soil, fadeSoil, softScen, hid, rbEnv, mix3, dk };   // (the next groups' files build on the same walk: js/world-chase-bt7.js, js/world-chase-bt9.js)
 })();

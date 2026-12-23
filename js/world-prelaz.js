@@ -226,7 +226,7 @@
   // chair lifts and drag lifts above it (L.chairs), the power line across the road (def.power), the first avalanche gallery at the end of the road
   // (portal 2); the Georgian signs: white chevrons on red in the hairpins, the centre line in 3 m dashes; sheep on the pasture
   PL_LOOK.gudauri = {
-    seed: 5100, cragDraws: 16398, board: 'GUDAURI', sub: 'MTSKHETA-MTIANETI', banner: ['GEORGIAN MILITARY ROAD', '4 HAIRPINS · GUDAURI'],
+    seed: 5100, cragDraws: [12960, 16398, 16398], board: 'GUDAURI', sub: 'MTSKHETA-MTIANETI', banner: ['GEORGIAN MILITARY ROAD', '4 HAIRPINS · GUDAURI'],
     grass: [0.45, 0.5, 0.26], grassDry: [0.62, 0.58, 0.35], grassLush: [0.36, 0.48, 0.21], shrub: [0.2, 0.28, 0.15],
     rock: [0.44, 0.42, 0.4], rockWarm: [0.52, 0.46, 0.39], lichen: [0.37, 0.37, 0.33], scree: [0.52, 0.5, 0.47],
     sat: 0.55, satV: 1.3, snowLine: 3300, snowC: [1.0, 1.02, 1.06],
@@ -517,7 +517,7 @@
     const matV = ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut); out.matV = matV;
     const excl = [], eh = new Map(), EHC = 32;   // exclusion circles (buildings, crowds, plots) for the plants and the rocks, hashed
     const exclPush = (x, z, r) => { const e = { x, z, r }; excl.push(e); for (let a = Math.floor((x - r) / EHC); a <= Math.floor((x + r) / EHC); a++) for (let b = Math.floor((z - r) / EHC); b <= Math.floor((z + r) / EHC); b++) { const k = a + ',' + b; let Lq = eh.get(k); if (!Lq) eh.set(k, Lq = []); Lq.push(e); } return e; };
-    const excluded = (x, z, own) => { const Lq = eh.get(Math.floor(x / EHC) + ',' + Math.floor(z / EHC)); if (!Lq) return false; for (let k = 0; k < Lq.length; k++) { const e = Lq[k], dx = x - e.x, dz = z - e.z; if (own === 1 ? e.sc : own === 2 && !e.sc) continue; if (dx * dx + dz * dz < e.r * e.r) return true; } return false; };   // (own 1: without the side roads' circles, 2: only theirs)
+    const excluded = (x, z, own) => { const Lq = eh.get(Math.floor(x / EHC) + ',' + Math.floor(z / EHC)); if (!Lq) return false; for (let k = 0; k < Lq.length; k++) { const e = Lq[k], dx = x - e.x, dz = z - e.z; if (own === 1 ? e.sc : own === 2 ? !e.sc : own === 3 ? e.late : own === 4 && !e.late) continue; if (dx * dx + dz * dz < e.r * e.r) return true; } return false; };   // (own 1: without the side roads' circles, 2: only theirs, 3: without the late circles, 4: only they; e.late: a pass's own, added after its roadside's small material was set, Gudauri's: js/world-chase-bt6.js hid)
     const inLake = (x, z) => { if (inSea(x, z)) return true; for (const Lk of P.lakes) if (x > Lk.x0 - 2 && x < Lk.x1 + 2 && z > Lk.z0 - 2 && z < Lk.z1 + 2 && API.vrWater(x, z).e > -2) return true; return false; };
     for (const b of blds) exclPush(b.x, b.z, Math.hypot(b.L, b.W) / 2 + 2.5);
     stubExcl(exclPush);   // (nothing grows or stands on the side roads)
@@ -1341,7 +1341,7 @@
         const y = caGround(x, z), sl = caSlope(x, z), c = vrLC(x, z); if (sl < 0.3 && c !== 4 && c !== 7) continue; hold(x, z, sz * 0.65);
         rock(naSR(x, z) ? off : scen.get(x, z), x, y + sz * 0.3, z, sz * 1.25, sz, sz, RV() * TAU, vary(rc[Math.floor(RV() * rc.length)], RV, 0.1), RV, 0.28);
       }
-      if (L.cragDraws) { RV = rng(L.seed + 81); for (let k = 0; k < L.cragDraws; k++) RV(); }   // (L.cragDraws: the crags' numbers start where they did when the blocks above drew that many: a pass's crags stay where they stood when its ground changed under a few blocks, Gudauri's)
+      if (L.cragDraws) { RV = rng(L.seed + 81); for (let k = 0, n = L.cragDraws[LOD.tier]; k < n; k++) RV(); }   // (L.cragDraws: the crags' numbers start where they did when the blocks above drew that many: a pass's crags stay where they stood when its ground changed under a few blocks, Gudauri's; by the graphics tier, NIZKA first: the blocks' reach, and with it their draws, is the tier's)
       for (let s = 16; s < T.len - 16; s += 14) for (const side of [-1, 1]) {   // crags and slabs where the slope is steep (the schist: flatter, tilted slabs)
         if (RV() < 0.4) continue;
         const [x, z] = onSide(s, side, 8 + RV() * 80); if (excluded(x, z, 1) || vrNear(x, z).dd < 6 || vrDist(x, z) > Math.min(LOD.cap(110), L.cragFar || Infinity)) continue;   // (L.cragFar: a pass's own reach, Furka's)

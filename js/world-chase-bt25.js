@@ -23,10 +23,10 @@
   /* the bank behind the barrier line on both sides: every `step` m a few places from 0.4 m past the barrier to `reach` m, only where the
      ground there is not below the road (a bank, not a drop) and its slope under C.maxSl (a sheer face stays the rock it is); C.patch(R),
      C.tuft(R), C.bush(R) give the colours (C.bush: null = no cushion there), C.sl the slope up to which a cushion stands */
-  const bank = (root, matV, gT, bad, seed, C) => {
+  const bank = (root, matV, gT, bad, seed, C, hide) => {   // (hide: js/world-chase-bt6.js hid)
     const T = API.T, near = API.vrNear, st = { breg: 0, bregSopi: 0, bregGrmi: 0 };
     if (!T || !T.br || !near || !root || !matV) return st;
-    const R = rng(seed), soft = softScen(root, matV), tla = C.fade && API.chaseBt.fadeSoil ? API.chaseBt.fadeSoil(root) : null, N = T.px.length;
+    const R = rng(seed), soft = softScen(root, matV, hide), tla = C.fade && API.chaseBt.fadeSoil ? API.chaseBt.fadeSoil(root) : null, N = T.px.length;
     const slope = (x, z) => { const d = 0.8, a = gT(x + d, z) - gT(x - d, z), b = gT(x, z + d) - gT(x, z - d); return Math.hypot(a, b) / (2 * d); };
     for (let i = 0; i < N; i += Math.max(1, Math.round(C.step / T.ds))) for (const sd of [-1, 1]) {
       const bar = sd > 0 ? T.br[i] : T.bl[i];
@@ -101,8 +101,8 @@
   const LK = API.PL_LOOK;
   if (LK && LK.gudauri && chain) chain(LK.gudauri, (ctx) => {
     if (!ctx.out) return;
-    const gT = API.caGround || API.vrGround, ex = ctx.excluded || (() => false);
+    const gT = API.caGround || API.vrGround, h = BT.hid(ctx);   // (the late path and lamps, js/world-gudauri-obcestje.js: hidden there, the rest as it stood)
     ctx.out.robBt25 = verge(ctx.root, ctx.matV, gT, 25201, muted(GDV));
-    ctx.out.bregBt25 = bank(ctx.root, ctx.matV, gT, ex, 25202, muted(GDB));
+    ctx.out.bregBt25 = bank(ctx.root, ctx.matV, gT, h.excluded, 25202, muted(GDB), h.hide);
   });
 })();

@@ -209,13 +209,14 @@
   }
 
   // (sc: a circle added after the crags were set, the late path's and the lamps': as a side road's, the builder's crags do not test it, so
-  // their numbers and places stay; a block of theirs that would stand in it is not shown)
+  // their numbers and places stay; a block of theirs that would stand in it is not shown; e.late: the roadside's small material (js/world-chase-bt7.js, bt25, bt58) does not test
+  // such a circle either, it draws its numbers as before and what lands in one is not shown: js/world-chase-bt6.js hid)
   // keeps the trees, plants and rocks off a circle, made smaller until it stays past the signs' line of every part of the road it is near
   function keep(exclPush, x, z, r, sc) {
     for (let rr = r; rr >= 0.45; rr *= 0.8) { let ok = true;
       for (let k = 0; k < 9 && ok; k++) { const a = k * Math.PI / 4, px = k < 8 ? x + Math.cos(a) * rr : x, pz = k < 8 ? z + Math.sin(a) * rr : z, n = near(px, pz);
         if (n && Math.abs(n.lat) - (k < 8 ? 0 : rr) < bar(n.i, n.sd) + SIGN_LINE) ok = false; }
-      if (ok) { const e = exclPush(x, z, rr); if (sc && e) e.sc = 1; return rr; } }
+      if (ok) { const e = exclPush(x, z, rr); if (sc && e) e.sc = e.late = 1; return rr; } }
     return 0;
   }
   const inBld = (b, x, z) => { const c = Math.cos(b.ang || 0), s = Math.sin(b.ang || 0), dx = x - b.x, dz = z - b.z, u = dx * c + dz * s, v = -dx * s + dz * c;
