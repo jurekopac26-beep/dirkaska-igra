@@ -503,9 +503,10 @@ Popisa na #1627 (Ella 7974350405, Río Hondo 7974626687). Kar ima vir, je v PR; 
 
 ### `sakhir-prod` (odgovorjeno 23. 12. 2026 ob 17.50: B, prod po zemljevidu; veja `dodelava/sakhir-odgovori-2312`)
 
-Narisan je prod v izteku na zunanji strani ovinka 4 (levo, 1385–1439 m; OSM w881756724). Samo videz, vožnja je nespremenjena. Slika: `docs/slike/realizem/sakhir-prod.webp`.
+Narisan je prod v izteku na zunanji strani ovinka 4 (levo, 1382–1434 m; OSM w881756724). Samo videz, vožnja je nespremenjena. Slika: `docs/slike/realizem/sakhir-prod.webp`.
 
 ### `sakhir-prod-oprijem` (23. 12. 2026, biketraveler)
 
 1. **Prod pri ovinku 4, vožnja:** zdaj je prod samo narisan, iztek se vozi kot asfalt. **A** ostane samo videz (priporočeno; fizika vožnje se ne spreminja); **B** prod se vozi kot prod (manj oprijema v tem kosu izteka; spremeni vožnjo in čase umetne pameti ob izletu).
 2. **Pesek desno pri 2410–2441 m** (OSM w1359423141, 18–44 m od osi, znotraj ograje; v igri asfalt): **A** ostane asfalt; **B** narišemo pesek, samo videz (priporočeno, po viru); **C** narišemo in se vozi kot pesek.
+3. **Pesek levo pri 1292–1336 m** (OSM w1487574426, `natural=sand`, 21–32 m od osi, znotraj leve ograje; v igri asfalt): **A** ostane asfalt; **B** narišemo pesek, samo videz (priporočeno, po viru); **C** narišemo in se vozi kot pesek.
