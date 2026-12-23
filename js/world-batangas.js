@@ -82,7 +82,21 @@
       if (far) h *= 1.06;
       return [sp, h, h * (sp === 0 ? 0.42 + r3 * 0.12 : sp === 1 ? 1.05 + r3 * 0.3 : 1.3 + r3 * 0.4)];
     },
+    // the trees close behind the barriers by the 10 m canopy map (BT_NEAR), each at its own place, up to 2 m off the cell's middle: a
+    // palm only where the canopy is 9 m or more, the height the map's (x 0.85-1.15); the builder leaves out those on a pad or a road
+    at() {
+      const f = (a, b) => { const v = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return v - Math.floor(v); }, out = [];
+      for (let k = 0; k < BT_NEAR.length; k += 3) {
+        const x = BT_NEAR[k], z = BT_NEAR[k + 1], ch = BT_NEAR[k + 2], sp = ch >= 9 && f(x, z) < 0.5 ? 0 : 1, h = Math.max(sp === 0 ? 9 : 5, ch * (0.85 + f(z, x) * 0.3));
+        out.push([x + (f(x, z + 1) - 0.5) * 4, z + (f(x + 1, z) - 0.5) * 4, sp, h, h * (sp === 0 ? 0.42 + f(x, -z) * 0.12 : 1.05 + f(-x, z) * 0.3)]);
+      }
+      return out;
+    },
   };
+  // (x, z, canopy height in m: every canopy cell of 5 m or more up to 16 m behind a barrier where the builder's own scatter left no tree
+  // within 6 m, 86 of them, most on the left at 2,300-2,900 m of the lap; tools/batangas/ob-ograji.py lists them from tools/batangas/chm.png.
+  // Of them 25 stand: the builder leaves out 21 by a stand, a board or a hut, and the thinning of tall trees near the road (IChunks) 40)
+  const BT_NEAR = [-35,45,6,-145,86,5,-165,105,6,-295,105,5,-305,115,15,-368,94,5,-365,85,11,-365,75,11,-305,105,14,-347,63,7,-335,55,7,-335,45,6,-328,52,9,-325,45,12,-315,45,12,-275,5,9,-304,-2,6,-305,5,16,-365,45,6,-375,46,8,-375,55,8,-385,55,8,-394,57,8,-395,65,9,-405,65,8,-415,65,8,-426,60,6,-425,65,9,-435,65,7,-445,55,9,-447,47,7,-455,45,12,-456,35,10,-445,-75,5,-436,-69,5,-425,-75,5,-395,-85,5,-395,-76,5,-285,-75,10,-275,-75,9,-275,-85,12,-265,-85,12,-265,-95,14,-257,-88,5,-255,-95,14,-258,-104,13,-265,-115,6,-275,-125,5,-266,-125,11,-266,-135,13,-259,-156,10,-265,-165,5,-255,-165,7,-255,-175,5,-249,-177,7,-255,-185,5,-245,-185,6,-245,-195,6,-237,-197,8,-235,-205,7,-228,-208,9,-225,-215,8,-225,-225,8,-217,-218,7,-215,-225,8,-205,-225,9,-197,-228,9,-175,-245,6,-155,-255,5,-145,-265,6,-145,-275,10,-145,-285,7,-135,-285,7,-135,-295,7,-126,-296,9,-75,-345,8,-65,-345,13,-55,-345,7,-55,-355,7,-25,-355,7,15,-358,7,145,-305,5,165,-275,5,235,-185,7,245,-185,13,245,-175,15];
 
   // the service roads round the circuit (def.sk.svc, sk.trk: OSM's highway=service and =track): plain asphalt 5 m wide (and compacted
   // earth 3.5 m wide) on the ground, three points across every 4 m (the terrain under it), 8 cm over it and drawn over
