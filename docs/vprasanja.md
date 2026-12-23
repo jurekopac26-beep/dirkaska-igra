@@ -471,7 +471,8 @@ Pregled 3. 12. 2026 (seja P40, biketraveler, samo branje): zakaj sta Trki M1 (#1
 - **Vprašanje `hiva-prelet`:** prelet (`def.fly`, merilo 3) na krožnih progah ne deluje (`js/render.js` pkFly vzame cilj = start). Za Hivo bi potreboval primer za krog v skupni kodi preleta (grafika, Fable).
   1. ne zdaj; Hiva ostane brez preleta, kot druge krožne proge (priporočeno; brez dela na grafiki pred 1.0)
   2. da, seja grafike (Fable) doda prelet za krožne proge, nato `fly` za Hivo
-- **`hiva-krizisca` (23. 12. 2026, PR #2193), odločeno 23. 12.: B**, križišča pri ~35 m, 2.922 m in 2.956 m levo so narisana. `hiva-ograja` je še odprto.
+- **`hiva-krizisca` (23. 12. 2026, PR #2193), odločeno 23. 12.: B**, križišča pri ~35 m, 2.922 m in 2.956 m levo so narisana.
+- **`hiva-ograja-23-12` (23. 12. 2026, PR #2193), odločeno 23. 12.: B**, nizka betonska ograja ob cesti ostane; vira v OSM nima (približek).
 
 ### `garaza-ttd-roke` (15. 12. 2026, PR #1766, biketraveler) — odgovorjeno 15. 12.
 
