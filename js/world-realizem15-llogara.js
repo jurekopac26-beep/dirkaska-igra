@@ -6,6 +6,9 @@
 //   width=1.5), way 1319029066 at 1.89 km (right, across the open ground of the pass), way 377745704 at 2.16 km (left, straight up the
 //   slope by the guidepost; surface=dirt), way 1226871815 at 2.93 km (left, 60 m long, towards the old pillbox; surface=dirt). Each from
 //   where the road's own verge ends (2 m beyond the barrier line) to 60 m from the road or to the way's end.
+// Since 23. 12. 2026 (the third phase, docs/proge/llogara.md) two more, on the north side: way 1414497629 at 2.67 km (right, by the guidepost
+//   9700645643; surface=paving_stones: grey slabs, not earth) and way 1189458324 at 2.75 km (right; no surface mapped). Their room is asked
+//   after the draw (sc, as the side roads'): the plants and the scenes with people past them stay put.
 // Not drawn again (the game has them): the retaining wall between the legs of the triple hairpin (way 1319029074: the passes' own
 //   masonry wall stands there), all the buildings (def.bld), the three car parks and the parking place of the lay-bys (ways 234933644,
 //   1007784590, 1007784591, node 11333360834: def.pulls), the two springs (nodes 2430538387, 9831171017), the wayside shrine (node
@@ -13,9 +16,9 @@
 //   12207208161, 11377037958), the open launch meadow at the finish.
 // Left to the side roads' package (Realizem E, def.stranske: no double drawing): the parking aisle (way 312064075), the gravel tracks
 //   (ways 234933628, 689680782, 689635166), the driveway (way 1319029068) and the stop sign at the first track's junction (node 6470054941).
-// Not drawn at all, said in the pull request: the steps between the legs of the triple hairpin (way 1189458327: the game's road is
-//   wider than the real one and takes their ground, the passes' wall stands across them), the car park below the road at 0.23 km (way
-//   1189458326: no surface mapped, on a slope, reached only by the side roads' package's aisle), the viewpoint's area at the finish (way
+// Drawn by js/world-llogara-faza3.js since 23. 12. 2026: the steps between the legs of the triple hairpin (way 1189458327) and the car park
+//   below the road (way 1189458326).
+// Not drawn at all, said in the pull request: the viewpoint's area at the finish (way
 //   689635165: no surface mapped; the game keeps that ground open), the viewpoint and the information point mapped as bare points (nodes
 //   4558116748, 6469673664), the summit point (node 5188597048), the grounds and points of the venues, every name.
 // Assumed and said so in the pull request: the width where it is not mapped (1.0 m), trodden earth with limestone showing (also on
@@ -32,7 +35,7 @@
   const { caGround, lerp, rng, vrNear } = API;
   let T; API.sync.push(() => { ({ T } = API); });
 
-  // the footpaths: [the OSM way, the mapped width in metres (0: not mapped), the way's points from the road outwards: x, z in the game's metres
+  // the footpaths: [the OSM way, the mapped width in metres (0: not mapped; the phase-3 pair by its place in the list, from LATER on), the way's points from the road outwards: x, z in the game's metres
   // (x east, z south; read with the start line of the shorter road at 0, 0, its finish at FIN: placed from the finish line, so a longer approach leaves them where they are)]
   const FIN = [1245.9, 2041.3];
   const PATHS = [
@@ -40,9 +43,12 @@
     [1319029066, 0, [765.1, 1056.2, 745.6, 1075.1, 736.7, 1086.9, 718.5, 1100.7, 709.9, 1107.6]],
     [377745704, 0, [1017.0, 1097.7, 982.4, 1034.7, 987.5, 1018.5]],
     [1226871815, 0, [1492.7, 1631.7, 1495.7, 1647.2, 1494.1, 1673.7, 1498.0, 1684.5, 1499.8, 1690.1]],
+    [1414497629, 0, [-490.7, -593.0, -546.2, -573.0, -572.0, -563.7, -596.4, -562.8, -597.9, -563.4]],
+    [1189458324, 0, [-506.3, -487.1, -534.3, -501.0, -559.4, -514.6]],
   ];
+  const LATER = 4, PAVED = [1414497629];   // (from this one on the room is asked after the draw; surface=paving_stones)
   const BAND = 60, STEP = 0.5, CLEAR = 2.0, MIN = 6, WIDTH = 1.0;   // (the band by the road; a sample every half metre; this far beyond the barrier line: the road's own verge and ditch end there; no run under 6 m; the width where OSM gives none)
-  const EARTH = [0.43, 0.38, 0.3];
+  const EARTH = [0.43, 0.38, 0.3], SLAB = [0.5, 0.49, 0.46];
   const near = (x, z) => { const v = vrNear(x, z); return v.i >= 0 ? v.dd : 99; };   // (metres beyond the road's barrier line)
 
   // a way's line: a sample every half metre, the corners at the way's points rounded (a mean over ±2 m)
@@ -63,11 +69,11 @@
   function place({ exclPush }) {
     const paths = [], own = [], N = T.N, f = T.idx(T.finishS), dx0 = T.px[f] - FIN[0], dz0 = T.pz[f] - FIN[1];
     const inBand = (x, z) => { for (let i = 0; i < N; i++) { const dx = T.px[i] - x, dz = T.pz[i] - z; if (dx * dx + dz * dz <= BAND * BAND) return true; } return false; };
-    for (const [, w, p] of PATHS) {
+    for (const [id, w, p] of PATHS) {
       const hw = (w || WIDTH) / 2, all = line(p.map((v, k) => v + (k % 2 ? dz0 : dx0))), pts = [];
       for (const q of all) { if (near(q.x, q.z) < CLEAR) { if (pts.length) break; continue; } if (!inBand(q.x, q.z)) break; pts.push(q); }
-      for (let k = 0; k < pts.length; k += 3) own.push(exclPush(pts[k].x, pts[k].z, hw + 1.4));
-      if (pts.length) paths.push({ pts, hw, whole: pts[pts.length - 1] === all[all.length - 1] });
+      for (let k = 0; k < pts.length; k += 3) { const e = exclPush(pts[k].x, pts[k].z, hw + 1.4); if (PATHS.findIndex(q => q[0] === id) >= LATER) e.sc = true; own.push(e); }
+      if (pts.length) paths.push({ id, pts, hw, whole: pts[pts.length - 1] === all[all.length - 1] });
     }
     return { paths, own };
   }
@@ -78,7 +84,8 @@
   function draw(scen, runs, R) {
     const sh = (c, k) => [c[0] * k, c[1] * k, c[2] * k], mix = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
     const stone = mix(EARTH, L.scree, 0.55), side = mix(EARTH, L.grass, 0.5), F = [-1, -0.5, 0, 0.5, 1];
-    for (const { pts, hw, t0, t1 } of runs) {
+    for (const { id, pts, hw, t0, t1 } of runs) {
+      const base = PAVED.includes(id) ? SLAB : EARTH;
       const n = pts.length, S = [], W = [], D = [];
       for (let k = 0; k <= n * STEP / 3 + 1; k++) { W.push(0.88 + R() * 0.24); D.push(0.93 + R() * 0.14); }   // (the width and the shade: a new value every 3 m)
       for (let k = 0; k < n; k++) {
@@ -87,7 +94,7 @@
         const t = Math.min(1, t0 ? 0.15 + k * STEP / t0 : 1, t1 ? 0.15 + (n - 1 - k) * STEP / t1 : 1), w = hw * lerp(W[i], W[i + 1], f) * t, e = w + 0.45 * t;
         const at = (u, dy) => { const x = q.x + nx * u, z = q.z + nz * u; return [x, caGround(x, z) + dy, z]; };
         S.push({ x: q.x, z: q.z, p: F.map(v => at(v * w, 0.09 - 0.03 * Math.abs(v))), lo: at(-e, -0.08), ro: at(e, -0.08),
-          c: F.map(v => { const c = sh(R() < 0.12 ? stone : EARTH, d * (0.97 + R() * 0.06)); return Math.abs(v) === 1 ? mix(c, side, 0.4) : c; }), cb: sh(side, d * (0.97 + R() * 0.06)) });
+          c: F.map(v => { const c = sh(R() < 0.12 ? stone : base, d * (0.97 + R() * 0.06)); return Math.abs(v) === 1 ? mix(c, side, 0.4) : c; }), cb: sh(side, d * (0.97 + R() * 0.06)) });
       }
       for (let k = 0; k < n - 1; k++) {
         const a = S[k], b = S[k + 1], g = scen.get((a.x + b.x) / 2, (a.z + b.z) / 2);
@@ -104,13 +111,14 @@
     if (!cur) return;
     const { paths, own } = cur, runs = [], r0 = own.map(e => e.r); cur = null;
     for (const e of own) e.r = 0;   // (what else holds the ground, a hut or a plot: asked without the paths' own room)
-    for (const { pts, hw, whole } of paths) {
+    for (const { id, pts, hw, whole } of paths) {
       let run = [], cut = false;   // (cut: the run begins where another thing's room ends)
-      const end = last => { if (run.length * STEP >= MIN) runs.push({ pts: run, hw, t0: cut ? 1.5 : 0, t1: last ? (whole ? 2 : 5) : 1.5 }); run = []; };
+      const end = last => { if (run.length * STEP >= MIN) runs.push({ id, pts: run, hw, t0: cut ? 1.5 : 0, t1: last ? (whole ? 2 : 5) : 1.5 }); run = []; };
       for (const q of pts) { if (k.excluded(q.x, q.z)) { end(false); cut = true; } else run.push(q); }
       end(true);
     }
     own.forEach((e, i) => { e.r = r0[i]; });
     draw(k.scen, runs, rng(L.seed + 1503));
+    if (k.out.llogara) k.out.llogara.paths = runs.map(r => [r.id, Math.round(r.pts.length * STEP)]);   // ([the OSM way, metres drawn])
   };
 })();

@@ -12,7 +12,7 @@
 //    between the village at the start and the forest's upper end (756104894 a dirt street, 527283423 and 1392318544 service roads,
 //    497188055 and 635438584 tracks; 1392318544 is the first 17 m only, beyond it the drawn line is its continuation, way 1319029094).
 //    For the look only, as the other two: closed at the barrier, drawn to 60 m from the road, the plants kept off them. Left out: the loops of the two lay-bys (1319029136, 1319029095: def.pulls draws their ground), the footpaths
-//    and steps, and four more mapped side roads (756104892, 756079896, 1007778262, 1319029098): the room kept free for them makes the
+//    (js/world-realizem15-llogara.js) and steps (js/world-llogara-faza3.js), and four more mapped side roads (756104892, 756079896, 1007778262, 1319029098): the room kept free for them makes the
 //    shared scenes with people (js/world-ljudje.js) clear other trees along the whole road (docs/proge/llogara.md, »Druga faza«).
 // Assumed and said so in the pull request: »the top« = open ground no more than 60 m below the highest point of the road; the wind from the
 //   south-west (as the windsock at the launch), so the crowns point to the north-east; how much they lean, a quarter lower than the upright

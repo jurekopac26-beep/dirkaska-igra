@@ -49,6 +49,12 @@ try {
     `${f.pine} pines, ${f.fir} firs (${Math.round(pf * 100)} % pine), ${f.lone} lone pines`);
   T.check('the open top: the lone pines wind-bent, the stop sign, the eight side roads of js/world-llogara-obcestje.js', s.flags > 0 && s.stops === 1 && (s.tracks || []).length === 8 && s.tracks.every(t => t[1] > 6),
     `${s.flags} bent pines, ${s.stops} stop sign, tracks ${JSON.stringify(s.tracks)}`);
+  // the third phase (js/world-llogara-faza3.js, the footpaths in js/world-realizem15-llogara.js)
+  const h = s.housesMl || [], o = s.housesMlOut || [];
+  T.check('the third phase: the two car parks and the steps drawn outside the barrier line, the guidepost, the lift gate and the gate, six footpaths', (s.parks || []).length === 2 && s.steps === 34 && s.stepsFree > 0.3 && !!s.guide2 && (s.gates || [])[0] < 30 && (s.paths || []).length === 6 && s.paths.every(p => p[1] > 20),
+    JSON.stringify({ parks: s.parks, steps: s.steps, stepsFree: s.stepsFree, guide2: s.guide2, gateOut: s.gates, paths: s.paths }));
+  T.check('the third phase: the 37 machine-read buildings each stand (at most 10 m back) or are left out for a reason', h.length > 20 && h.length + o.length === 37 && h.every(b => b[2] <= 10) && o.every(b => /^(road|building|room|slope)$/.test(b[1])),
+    `${h.length} stand, left out ${JSON.stringify(o)}`);
   T.check('no page errors', !errors.length, errors.slice(0, 5).join(' | '));
 } finally {
   await browser.close(); await srv.close();
