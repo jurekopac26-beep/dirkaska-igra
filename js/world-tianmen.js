@@ -608,7 +608,13 @@
           { const ef = pl.filter(q => q.e).map(q => q.f), f0 = Math.min(...ef), f1 = Math.max(...ef), keep = pl.filter(q => q.e || ef.length < 2 || (q.f > f0 && q.f < f1)).sort((a, b) => a.f - b.f); pl.length = 0; pl.push(...keep); }
           if (pl.length < 2) continue;
           const ui = nearI(pl[pl.length >> 1].x, pl[pl.length >> 1].z, X0.up), sg = loLat(T.px[T.idx((ui + 4) * T.ds)], T.pz[T.idx((ui + 4) * T.ds)]) * sd > loLat(T.px[ui], T.pz[ui]) * sd ? 1 : -1, ii = T.idx((ui + sg * 5) * T.ds), ins = [T.px[ii], T.hy[ii] - 6, T.pz[ii]];
-          for (let k = 0, u = 0; k + 1 < pl.length; k++) { const a = pl[k], b = pl[k + 1], u1 = u + Math.hypot(b.x - a.x, b.z - a.z) / 10; ga.quadO([a.x, a.y0, a.z], [b.x, b.y0, b.z], [b.x, b.y1, b.z], [a.x, a.y1, a.z], null, ins, [[u, a.y0 / 10], [u1, b.y0 / 10], [u1, b.y1 / 10], [u, a.y1 / 10]], [col, col, col, col]); u = u1; }
+          // (the faces lean: their foot 0.4 m out over the lower road's side at the wing walls, so the rock and the wall behind them, battered back 8 cm a
+          // metre, stay behind the concrete all the way down to the lower road; the lean closed at the end with a return back into the wing wall)
+          for (const q of pl) { q.xb = q.x; q.zb = q.z; if (!q.e) continue; const j = nearI(q.x, q.z, X0.lo), d = Math.sign(loLat(q.x, q.z)) * -0.4; q.xb += T.nx[j] * d; q.zb += T.nz[j] * d; }
+          for (let k = 0, u = 0; k + 1 < pl.length; k++) { const a = pl[k], b = pl[k + 1], u1 = u + Math.hypot(b.x - a.x, b.z - a.z) / 10; ga.quadO([a.xb, a.y0, a.zb], [b.xb, b.y0, b.zb], [b.x, b.y1, b.z], [a.x, a.y1, a.z], null, ins, [[u, a.y0 / 10], [u1, b.y0 / 10], [u1, b.y1 / 10], [u, a.y1 / 10]], [col, col, col, col]); u = u1; }
+          for (const [q, r] of [[pl[0], pl[1]], [pl[pl.length - 1], pl[pl.length - 2]]]) { if (!q.e) continue;
+            const j = nearI(q.x, q.z, X0.up), l = Math.sign((q.x - T.px[j]) * T.nx[j] + (q.z - T.pz[j]) * T.nz[j]), x = q.x - T.nx[j] * l, z = q.z - T.nz[j] * l;   // (1 m back)
+            ga.quadO([q.xb, q.y0, q.zb], [x, q.y0, z], [x, q.y1, z], [q.x, q.y1, q.z], null, [r.x, (q.y0 + q.y1) / 2, r.z], [[0, q.y0 / 10], [0.1, q.y0 / 10], [0.1, q.y1 / 10], [0, q.y1 / 10]], [col, col, col, col]); }
         }
         addM(ga, gMat, true);
       }
