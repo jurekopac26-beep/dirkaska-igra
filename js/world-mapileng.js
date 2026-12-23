@@ -899,8 +899,9 @@
        material (pkGroundMat: its grit, the walls' projected sideways by their 'steep'; the flooded paddies' grit 6 times wider, smoother), no
        shadow of their own; TG keeps tf at each vertex (tfG: the plants and the rocks keep off the paddies) ---- */
     let nTerr = 0, nTerrW = 0, TG = null;
+    const TE0 = 0.35, TE1 = 0.65, tfE = (f) => clamp((f - TE0) / (TE1 - TE0), 0, 1);   // (the terraces' edge: the weight across a cell of the mesh goes from none to all within its middle third, so a wall ends short and blunt, not in a 5 m blade)
     const tfG = (x, z) => { const G = P.G, gx = (x - G.x0) / VRC, gz = (z - G.z0) / VRC, i = Math.floor(gx), j = Math.floor(gz); if (i < 0 || j < 0 || i >= G.nx - 1 || j >= G.nz - 1) return 0;
-      const u = gx - i, v = gz - j, k = j * G.nx + i; return TG[k] * (1 - u) * (1 - v) + TG[k + 1] * u * (1 - v) + TG[k + G.nx] * (1 - u) * v + TG[k + G.nx + 1] * u * v; };
+      const u = gx - i, v = gz - j, k = j * G.nx + i; return tfE(TG[k] * (1 - u) * (1 - v) + TG[k + 1] * u * (1 - v) + TG[k + G.nx] * (1 - u) * v + TG[k + G.nx + 1] * u * v); };
     if (LK.terr) {
       const TR = LK.terr, G = P.G, NX = G.nx, dh = TR.dh, rA = LOD.radius(TR.reach), rB = rA + 25, terr = new Chunks(110, true);
       TG = new Float32Array(G.nx * G.nz); const CG = new Float32Array(G.nx * G.nz * 3), cDone = new Uint8Array(G.nx * G.nz);
@@ -921,10 +922,10 @@
           CG[k * 3] = c[0]; CG[k * 3 + 1] = c[1]; CG[k * 3 + 2] = c[2]; }
         return [x, g, z, TG[k], CG[k * 3], CG[k * 3 + 1], CG[k * 3 + 2]]; };
       const lv = (a, b, t) => { const o = new Array(7); for (let q = 0; q < 7; q++) o[q] = a[q] + (b[q] - a[q]) * t; return o; };
-      const clip = (poly, L, up) => {   // the part of a convex polygon with its ground above the level L (up) or below it
+      const clip = (poly, L, up, c = 1) => {   // the part of a convex polygon with its ground (c 3: its weight) above the level L (up) or below it
         const o = [];
-        for (let q = 0; q < poly.length; q++) { const a = poly[q], b = poly[(q + 1) % poly.length], ia = up ? a[1] >= L : a[1] <= L, ib = up ? b[1] >= L : b[1] <= L;
-          if (ia) o.push(a); if (ia !== ib) o.push(lv(a, b, (L - a[1]) / (b[1] - a[1]))); }
+        for (let q = 0; q < poly.length; q++) { const a = poly[q], b = poly[(q + 1) % poly.length], ia = up ? a[c] >= L : a[c] <= L, ib = up ? b[c] >= L : b[c] <= L;
+          if (ia) o.push(a); if (ia !== ib) o.push(lv(a, b, (L - a[c]) / (b[c] - a[c]))); }
         return o; };
       const PD = TR.paddy, pdSum = PD.reduce((s, p) => s + p[0], 0);
       const PS = TR.patch || 22, pCol = (k, x, z) => { const pu = Math.floor((x * 0.62 + z * 0.78) / PS), pv = Math.floor((x * 0.78 - z * 0.62) / PS); let h = rpHash(k * 131 + pu * 7 + pv * 977, 113) * pdSum, q = 0;
@@ -934,16 +935,14 @@
       const uvT = (a, s) => [a[0] / s, -a[2] / s];   // (the ground's top-down UVs: the grit every 10 m; the flooded paddies' smoother, every 60 m)
       const triU = (g, a, b, c, ca, cb, cc, s = 10) => {   // a triangle facing up
         if ((b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]) >= 0) g.tri(a, b, c, ca, cb, cc, uvT(a, s), uvT(b, s), uvT(c, s)); else g.tri(a, c, b, ca, cc, cb, uvT(a, s), uvT(c, s), uvT(b, s)); };
-      const triH = (g, a, b, c, ca, cb, cc, dx, dz) => {   // a triangle facing the horizontal (dx, dz)
-        const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
-        if ((uy * vz - uz * vy) * dx + (ux * vy - uy * vx) * dz > 0) g.tri(a, b, c, ca, cb, cc, uvT(a, 10), uvT(b, 10), uvT(c, 10)); else g.tri(a, c, b, ca, cc, cb, uvT(a, 10), uvT(c, 10), uvT(b, 10)); };
-      const piece = (g, tri) => {
-        let lo = 1e9, hi = -1e9; for (const v of tri) { lo = Math.min(lo, v[1]); hi = Math.max(hi, v[1]); }
-        if (tri[0][3] + tri[1][3] + tri[2][3] <= 0) return;
-        const x0 = tri[0][0], z0 = tri[0][2], ex = tri[1][0] - x0, ez = tri[1][2] - z0, fx = tri[2][0] - x0, fz = tri[2][2] - z0, eg = tri[1][1] - tri[0][1], fg = tri[2][1] - tri[0][1], det = ex * fz - fx * ez;
-        let ux = (eg * fz - fg * ez) / det, uz = (ex * fg - fx * eg) / det; const ul = Math.hypot(ux, uz) || 1; ux /= ul; uz /= ul;   // (uphill)
+      const wallQ = (g, pb, qb, qt, pt, cp, cq, dx, dz) => {   // a wall's stretch facing down the slope (dx, dz), lit as rough stone that leans back into the slope: its normal half up, so the sky lights it with the sun behind it too
+        const n = [dx * 0.8, 0.6, dz * 0.8], T3 = (a, b, c, ca, cb, cc) => { const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+          if ((uy * vz - uz * vy) * dx + (ux * vy - uy * vx) * dz > 0) g.triN(a, b, c, n, n, n, ca, cb, cc, uvT(a, 10), uvT(b, 10), uvT(c, 10)); else g.triN(a, c, b, n, n, n, ca, cc, cb, uvT(a, 10), uvT(c, 10), uvT(b, 10)); };
+        T3(pb, qb, qt, cp, cq, cq); T3(pb, qt, pt, cp, cq, cp); };
+      const part = (g, ply, ux, uz) => {   // a convex piece of a triangle of the mesh, its slope up towards (ux, uz)
+        let lo = 1e9, hi = -1e9; for (const v of ply) { lo = Math.min(lo, v[1]); hi = Math.max(hi, v[1]); }
         for (let k = Math.floor(lo / dh); k * dh < hi; k++) {   // the paddies: the triangle's part in each band, level at its top
-          const poly = clip(clip(tri, k * dh, true), (k + 1) * dh, false); if (poly.length < 3) continue;
+          const poly = clip(clip(ply, k * dh, true), (k + 1) * dh, false); if (poly.length < 3) continue;
           let cx = 0, cz = 0; for (const v of poly) { cx += v[0]; cz += v[2]; } const pc = pCol(k, cx / poly.length, cz / poly.length), yk = (k + 1) * dh;
           const P3 = poly.map(v => [v[0], v[1] + (yk - v[1]) * v[3], v[2]]), C3 = poly.map(v => mixC(v, pc, v[3]));
           for (let q = 1; q + 1 < poly.length; q++) triU(g, P3[0], P3[q], P3[q + 1], C3[0], C3[q], C3[q + 1], pc[3]);
@@ -951,16 +950,22 @@
         }
         for (let m = Math.floor(lo / dh) + 1; m * dh <= hi; m++) {   // the walls: along each contour across the triangle, from the paddy below up to the dike's top
           const L = m * dh, pts = [];
-          for (let q = 0; q < 3; q++) { const a = tri[q], b = tri[(q + 1) % 3]; if ((a[1] < L) !== (b[1] < L)) pts.push(lv(a, b, (L - a[1]) / (b[1] - a[1]))); }
+          for (let q = 0; q < ply.length; q++) { const a = ply[q], b = ply[(q + 1) % ply.length]; if ((a[1] < L) !== (b[1] < L)) pts.push(lv(a, b, (L - a[1]) / (b[1] - a[1]))); }
           if (pts.length !== 2 || pts[0][3] + pts[1][3] <= 0.02) continue;
           const [p, q] = pts, wc = TR.wall, e = 0.9 + 0.16 * rpHash(m * 17 + Math.floor(p[0] / 9) * 5 + Math.floor(p[2] / 9) * 101, 119), cw = [wc[0] * e, wc[1] * e, wc[2] * e];
           const pb = [p[0], L, p[2]], qb = [q[0], L, q[2]], pt = [p[0], L + (dh + TR.lip) * p[3], p[2]], qt = [q[0], L + (dh + TR.lip) * q[3], q[2]];
           const cp = mixC(p, cw, p[3]), cq = mixC(q, cw, q[3]), dp = mixC(p, TR.dike, p[3]), dq = mixC(q, TR.dike, q[3]);
-          triH(g, pb, qb, qt, cp, cq, cq, -ux, -uz); triH(g, pb, qt, pt, cp, cq, cp, -ux, -uz);
+          wallQ(g, pb, qb, qt, pt, cp, cq, -ux, -uz);
           const pi = [p[0] + ux * TR.dikeW, L + dh * p[3] - 0.02, p[2] + uz * TR.dikeW], qi = [q[0] + ux * TR.dikeW, L + dh * q[3] - 0.02, q[2] + uz * TR.dikeW];   // (the dike: its top back onto the paddy above)
           triU(g, pt, qt, qi, dp, dq, dq); triU(g, pt, qi, pi, dp, dq, dp);
           nTerrW++;
         }
+      };
+      const piece = (g, tri) => {
+        const x0 = tri[0][0], z0 = tri[0][2], ex = tri[1][0] - x0, ez = tri[1][2] - z0, fx = tri[2][0] - x0, fz = tri[2][2] - z0, eg = tri[1][1] - tri[0][1], fg = tri[2][1] - tri[0][1], det = ex * fz - fx * ez;
+        let ux = (eg * fz - fg * ez) / det, uz = (ex * fg - fx * eg) / det; const ul = Math.hypot(ux, uz) || 1; ux /= ul; uz /= ul;   // (uphill)
+        const all = (v) => v[3] >= TE1, in1 = tri.every(all) ? tri : clip(tri, TE1, true, 3), ed = in1 === tri ? [] : clip(clip(tri, TE0, true, 3), TE1, false, 3);
+        for (const pl of [in1, ed]) if (pl.length > 2) part(g, pl.map(v => { const o = v.slice(); o[3] = tfE(v[3]); return o; }), ux, uz);   // (the terraces proper, and their edge down onto the slope)
       };
       for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) {
         if (!G.on[tj * G.ntx + ti]) continue;
