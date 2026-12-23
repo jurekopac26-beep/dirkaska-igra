@@ -702,7 +702,7 @@
       }
       if (KR) {   // the trees where the canopy height model has crowns: in each of its 8 m cells up to four (spots of 4 m), as many as its cover, about
         // as high as its top (the model's 90th percentile); the tallest eucalyptus and cypresses, the lower ones mostly acacias
-        const ch = KR.ch, RC = rng(4842), h2 = ch.cell / 2, PC = [0, 0.22, 0.5, 0.9];
+        const ch = KR.ch, RC = rng(4842), h2 = ch.cell / 2, PC = [0, 0.22, 0.5, 0.9], rCr = [0.15, 0.3, 0.4];   // (rCr: the crowns' reach of saTreeGeo's cypress, eucalyptus and acacia, in the tree's width)
         for (let j = 0; j < ch.nz; j++) for (let i = 0; i < ch.nx; i++) {
           const k = j * ch.nx + i, lv = KR.cov[k]; if (!lv) continue;
           const top = KR.top[k];
@@ -714,6 +714,7 @@
             if (excluded(x, z) || pathD(x, z) < 1.2 || caSlope(x, z) > 1.25) continue;
             const sp = top >= 13 ? (r3 < 0.6 ? 1 : 0) : top >= 7 ? (r3 < 0.5 ? 0 : r3 < 0.8 ? 2 : 1) : (r3 < 0.85 ? 2 : 0);
             const hgt = top * (0.78 + r4 * 0.22), wid = hgt * (sp === 0 ? 0.9 : sp === 1 ? 0.95 : 1.15);
+            if (nn.i >= 0 && nn.dd < rCr[sp] * wid + 0.1 && caGround(x, z) + hgt > T.hy[nn.i]) continue;   // (no crown over the barrier line)
             tk[sp].add(x, caGround(x, z) - 0.1, z, r2 * 70, wid, hgt, [0.94 + r2 * 0.12, 1, 0.95]);
             nTrees++; nCrowns++;
           }

@@ -49,6 +49,7 @@ Vsa proga za avtom (`chase`), posnetek na ~100 m pred popravkom in po njem. Levo
 - **Ograje, robniki, table**: OSM jih ob tej cesti nima vpisanih; kje v resnici stojijo zidovi, koliko so pobeljeni in katere table so ob cesti, je **neznano**.
 - **Višina ceste** proti GLO-30: razlika povprečno +0,3 m, srednja kvadratna 12 m, največ +40 in −29 m. Celica 30 m na ostrem grebenu ceste ne vidi, zato to ni dokazana napaka (»Oblika in višine«); sprememba bi spremenila vožnjo.
 - **Popravljeno**: samo konci treh podpornih zidov. Vzrok: brežina se pri razprtih prerezih zunaj zavoja vzdolž ceste ni dovolj raztegnila, lice zidu pa se je končalo, preden so se tla dvignila. Os, širina, ograje in trki so enaki.
+- **Krošnje ob ograji** (~1600 m levo): drevesa po modelu krošenj, ki bi s krošnjo segla čez črto ograje, se ne narišejo (dve ob progi). Osamljena akacija z zemljevida pri ~1130 m levo ostane; krošnja sega ~1,3 m čez ograjo, ne nad asfalt.
 
 | m | Levo do 60 m | Desno do 60 m | Višina ceste − GLO-30 (m, na začetku odseka) | Cesta | Objekti ob cesti | Stavbe | Rastje |
 |---|---|---|---|---|---|---|---|
