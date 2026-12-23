@@ -5,6 +5,8 @@
 // dirke ne pokvarijo; vrednosti iz sporočila so omejene; Simulacija po spletu ostane do zadnje števke enaka.
 // Po pregledu c11 (PR #2167): en dotik da natanko en udarec prave velikosti tudi pri zakasnitvi 300 in 400 ms in izgubi 10 % (staro stanje
 // prijateljevega avta, zapora do potrditve); ponarejena hitrost približevanja v sporočilu je omejena z znano hitrostjo med avtoma.
+// Po ponovnem pregledu c11: več udarcev z različnimi številkami naenkrat da skupaj največ toliko kot en udarec (vsota sunkov para v oknu);
+// lažna hitrost v stanju prijateljevega avta šteje največ do največje hitrosti njegovega avta.
 //   node tests/splet-sporocilo.test.js
 'use strict';
 const fs = require('fs'), path = require('path');
@@ -188,6 +190,34 @@ for (const [ime, sc] of [['od zadaj', ZADAJ], ['čelno', CELNO]]) {
     }
     check('ponarejena hitrost približevanja (avta 14 m narazen, oba 72 km/h; vn 5, 30, 200 m/s): omejena z znano hitrostjo med avtoma', izidi.every(x => x.ok === 1 && x.cela && x.dv <= meja + 0.3),
       izidi.map(x => `vn ${x.vn}: +${(x.dv * 3.6).toFixed(1)} km/h`).join(', ') + ` (meja +${(meja * 3.6).toFixed(1)} km/h)`); }
+  // več udarcev z različnimi številkami (ponovni pregled c11): ista avta, 5 in 100 sporočil naenkrat (k 1 do N, vn 200 m/s, ogromen sunek).
+  // Vsota vseh je omejena kot en udarec (prej se je meja enega udarca seštela: +119 in +761 km/h). Enako, če pridejo po eno na korak
+  // dirke (0,4 s, znotraj enega okna ZAPORA_S); v 1,4 s (tri okna) največ trikrat toliko
+  { const meja = TS.P_NA_MV * (TS.VN_REZ_K * 0.2 + TS.VN_REZ), izidi = [];
+    const tekK = (N, naKorak, opis) => { const q = mk(), A = q.player, G = q.remote, c = Math.cos(A.h), d = Math.sin(A.h); let vzetih = 0, dv = 0, cel = true;
+      const postavi = () => { G.x = A.x - c * 14; G.z = A.z - d * 14; G.h = A.h; G.vx = c * 20; G.vz = d * 20; G.w = 0; };
+      postavi(); A.vx = c * 20; A.vz = d * 20; A.w = 0;
+      for (let k = 1; k <= N;) { const v0 = Math.hypot(A.vx, A.vz);
+        for (let i = 0; i < (naKorak ? 1 : N); i++, k++) if (TS.sprejmi(q, dober({ k, px: c * 1e9, pz: d * 1e9, vn: 200, at: 1000 + k }), 1000 + k, A, G) === 1) vzetih++;
+        q.step(DT); dv += Math.max(0, Math.hypot(A.vx, A.vz) - v0); cel = cel && cela(A); postavi(); }
+      izidi.push({ opis, vzetih, dv, cel }); return dv; };
+    const a = tekK(5), b = tekK(100), n4 = Math.round(0.4 / DT), n14 = Math.round(1.4 / DT), e = tekK(n4, true), f = tekK(n14, true);
+    izidi[0].opis = '5 naenkrat'; izidi[1].opis = '100 naenkrat'; izidi[2].opis = `${n4} v 0,4 s`; izidi[3].opis = `${n14} v 1,4 s`;
+    check('več udarcev z različnimi številkami (5 in 100 naenkrat, po eden na korak 0,4 in 1,4 s; vn 200 m/s): vsota omejena kot en udarec', izidi.every(x => x.cel && x.vzetih >= 1) && a <= meja + 0.3 && b <= meja + 0.3 && e <= meja + 0.3 && f <= 3 * meja + 0.3,
+      izidi.map(x => `${x.opis}: vzetih ${x.vzetih}, +${(x.dv * 3.6).toFixed(1)} km/h`).join('; ') + ` (meja okna +${(meja * 3.6).toFixed(1)} km/h)`); }
+  // lažna hitrost v stanju prijateljevega avta (ponovni pregled c11): stanje pravi 300 m/s (1080 km/h) nasproti in vrtenje 500 rad/s, nato en
+  // udarec z vn 200 m/s. Njegova hitrost šteje največ do največje hitrosti njegovega avta (vNaj), vrtenje do W_NAJ (prej +2130 km/h)
+  { const izid = (kako) => { const q = mk(), A = q.player, G = q.remote, c = Math.cos(A.h), d = Math.sin(A.h);
+      G.x = A.x - c * 14; G.z = A.z - d * 14; G.h = A.h; A.vx = c * 20; A.vz = d * 20; A.w = 0;
+      if (kako === 'st') { G.vx = G.vz = G.w = 0; TS.zamik(G, 0.1, { vx: -c * 300, vz: -d * 300, w: 500 }, 100); } else { G.vx = -c * 300; G.vz = -d * 300; G.w = 500; }
+      const v0x = A.vx, v0z = A.vz, ok = TS.sprejmi(q, dober({ px: c * 1e9, pz: d * 1e9, vn: 200 }), 1000, A, G); q.step(DT);
+      return { kako, ok, dv: Math.hypot(A.vx - v0x, A.vz - v0z), cel: cela(A), G }; };
+    const izidi = [izid('avto'), izid('st')], G = izidi[0].G, ml = masa, mt = G.m.mass + (G.fuelKg || 0), rt = Math.hypot(G.m.len, G.m.wid) * 0.5;
+    const vVrh = G.m.redline * Math.PI / 30 / (G.m.gears[G.m.gears.length - 1] * G.m.final) * G.m.rw, vN = TS.vNaj ? TS.vNaj(G) : vVrh * 1.15;   // (brez vNaj: stara koda, meja po isti formuli)
+    const meja = TS.P_NA_MV * mt / (ml + mt) * Math.min(TS.VN_MAX, TS.VN_REZ_K * (20 + vN + (TS.W_NAJ || 10) * rt) + TS.VN_REZ);
+    const vsi = C.MODELS.map(m => TS.vNaj ? TS.vNaj({ m }) : NaN);
+    check('lažna hitrost v stanju prijateljevega avta (300 m/s nasproti, vrtenje 500 rad/s; en udarec z vn 200 m/s): šteje največ največja hitrost njegovega avta', izidi.every(x => x.ok === 1 && x.cel && x.dv <= meja + 0.3) && vN >= vVrh && vN <= vVrh * 1.2 && vsi.every(v => v > 30 && v <= TS.VN_MAX / 2),
+      izidi.map(x => `${x.kako === 'st' ? 'iz stanja' : 'na avtu'}: +${(x.dv * 3.6).toFixed(1)} km/h`).join(', ') + ` (meja +${(meja * 3.6).toFixed(1)} km/h; največja hitrost avta ${(vVrh * 3.6).toFixed(0)} km/h, šteje do ${(vN * 3.6).toFixed(0)} km/h)`); }
   // ... prava hitrost gre skozi neomejena, tudi ko ponovljena pošiljka pride po udarcu (znana hitrost med avtoma je medtem padla: okno)
   { const q = mk(), A = q.player, G = q.remote; q.step(DT);   // (pred: 20 m/s med avtoma zabeleženo)
     A.vx = G.vx; A.vz = G.vz; for (let k = 0; k < 0.6 / DT; k++) { G.x = A.x - Math.cos(A.h) * 4.4; G.z = A.z - Math.sin(A.h) * 4.4; q.step(DT); }
