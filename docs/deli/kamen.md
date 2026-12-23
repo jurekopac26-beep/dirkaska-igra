@@ -1,0 +1,11 @@
+# KAMEN PUŠČAVA: deli iz garaže
+
+Kategorija: Tovornjaki (`kamen`, veja `deli/avti-tovornjaki`). Skupni dogovor: [`docs/deli.md`](../deli.md).
+
+| Avto | Novi deli (razbijanje) | `krilo` | `zarometi` |
+|---|---|---|---|
+| KAMEN | `headL` / `headR` (pravokotni luči s črnim okvirjem v čelih blatnikov, `on: 'hood'`: gresta z nagibnim prednjim delom), `tailL` / `tailR` (grozd zadaj: luč, smernik in črna plošča), `wiperFront` (oba brisalca) | na zadnjem robu strehe kabine nad režo do servisnega zaboja, v `body` (serijsko ga ni), `s` 1,5 | v obliki pravokotne luči (`shape`), v črnem okvirju |
+
+- Serijski avto je trikotnik za trikotnikom enak (1810 od 2400 trikotnikov).
+- Možnosti: krilo do +220, žarometi do +172 trikotnikov nad serijskim (meja 300).
+- Sklopa 2 in 3 (7. 11. 2026, Seja A, biketraveler): KAMEN 33 od 38 mest, 15/15, serijski enak do trikotnika. Brez `aero` (jekleni odbijač tovornjaka), `hauba` (nagibni prednji del je svoj loft: `K.topY` glavnega lofta kabine ga ne pozna), `auspuh` in `prtljaznik` (serijsko ju ni, servisni zaboj) in `zaluzije` (zadnja stena kabine je za zabojem). Ogledala iz garaže so avtomobilska, ob steklu vrat (namesto velikih na ročicah: ohišje mora ležati na avtu); smerniki, vlečne kljuke in lovilci blata iz garaže nadomestijo serijske spredaj in zadaj (en `K.deli`, serijski zadaj samo brez nameščenega). `nalepke.hood` je na strehi kabine (glavni loft je kabina), `maska.comb` 2,6. **Motorni prostor** (22. 12. 2026, `masina/kamen`): pokončni vrstni šestvaljni turbodizel v notranjem bloku (glava, izpušni kolektor s turbom in cevjo ob nosilcu, sesalni zbiralnik s tlačno cevjo čez sprednji del, hladilnik z ventilatorjem in cevema, zaganjalnik, posode, kabli; na Visokih še črpalka z vodi, alternator z jermenom, oljni filter, objemke, nosilci motorja). Serijska akumulatorja (ob pregradni steni levo) in filter zraka (valj desno) sta v `K.deli`: del iz garaže ju zamenja na svojem mestu na vrhu motorja; lupina enaka do trikotnika, 15/15. **Podvozje** (22. 12. 2026, `podvozje/kamen`): dno je pod-območje `dno` v notranjem bloku (odločitev na tabli #382), zunanja lupina ostane 1830, Visoki 1856; notranji blok obrezan na mejo, 1380 od 1400, Visoki 1742 od 1750 (kabina in motorni prostor poenostavljena: pasovi, števci, cevi, objemke, nosilci motorja).

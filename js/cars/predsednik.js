@@ -80,7 +80,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // the stub behind a roof bar, the whip mid-roof; the louvres over the rear glass between the vinyl's chrome edges
       streha: { x0: -1.75, x1: 0.8, xf: 0.76, xr: -1.38, back: -1.75 },
       stresna_zajemalka: { x: 0.75, z: 0, back: -1.75 },
-      antena: { x: -1.6, z: 0.7, fin: [-1.7, 0], front: [0.55, 0.55], whip: -0.6, part: 'body' },
+      antena: { x: -1.6, z: 0.7, fin: [-1.7, -0.39], side: true, front: [0.55, 0.55], whip: -0.6, part: 'body' },
       zaluzije: { x0: -2.14, y0: 1.046, x1: -1.8, y1: 1.425, w: 0.48, part: 'body' },
       // (js/deli/bok.js) the stock mirrors at the A-pillars' feet, the front doors inside their shut lines (the glass from the B-pillar's
       // chrome to the A-pillar's, its rubbing strip on the chrome line; the rear doors keep theirs). No brakes (zavore) nor nuts (matice):
