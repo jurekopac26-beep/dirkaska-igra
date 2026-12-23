@@ -266,7 +266,7 @@ try {
       };
       // (six pairs, the order swapped every other pair so a slow drift of the machine's load (other tests in parallel) falls on both
       // alike; the sums of all of them: one tick is 10 ms, a single span only some 50)
-      const on = [], off = [], ratio = []; for (let k = 0; k < 6; k++) { let a, b; if (k % 2) { b = await span(true); a = await span(false); } else { a = await span(false); b = await span(true); } off.push(a); on.push(b); ratio.push(b[0] / Math.max(1, a[0])); }
+      const on = [], off = []; for (let k = 0; k < 6; k++) { let a, b; if (k % 2) { b = await span(true); a = await span(false); } else { a = await span(false); b = await span(true); } off.push(a); on.push(b); }
       await amb(1); await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))); await page.evaluate(() => SfxOkolje.prep());   // (the sounds on again for what follows)
       const sum = (x) => x.reduce((p, q) => p + q[0], 0), more = sum(on) / Math.max(1, sum(off)) - 1;
       T.check('the load on the sound\'s own thread: the sounds by the road at most 15 % more (off and on in turn, birds, beds)', more <= 0.15 && on.every(x => x[1] > 3), JSON.stringify({ more: +more.toFixed(3), on, off }));
