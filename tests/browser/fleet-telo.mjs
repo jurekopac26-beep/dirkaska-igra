@@ -2,7 +2,8 @@
 // (844x390, normal quality, shadows on), the game paused and stepped (g.sim), so every number is the same each run.
 //  - the kit: Render.kitStatus 'ok' for every vehicle with a look (a look that throws or breaks a rule falls back: a FAIL here), the
 //    place-holders (look null) drawn as the generic kit hatch; the body's outer shell and inner block within their triangle budgets (a car
-//    1400 / 800, a truck, the limousine, the monster truck 2400 / 1200; a look's own budget: look.budget, KOLIBRI's cabin), every part of
+//    1400 / 800, a truck, the limousine, the monster truck 2400 / 1200; a look's own budget: look.budget, KOLIBRI's cabin;
+//    STRELICA's outer 1480, for its open cockpit: izjema za ta avto po odločitvi uporabnika 23. 12. 2026), every part of
 //    the vehicle's table with geometry of its own (a non-empty range), the wheels' detail (the player's / the showroom's <= 400 triangles,
 //    a rival's <= 160); a look with Visoki details (look.hi, Nastavitve · Detajli avtov) builds them ok within 2400 / 1200 (or its
 //    look.budgetHi), its player's wheels <= 700 (the rest of the test: Normalni, a phone's)
