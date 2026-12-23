@@ -59,6 +59,16 @@ for (const th of [15, 45, 90]) { const b = st(R[th + ':1']), stari = [JEKLO, BET
 { const neznana = st(en(C, 6, 9, 45, 100)), brezPodatka = st(en(C, 6, -1, 45, 100));
   check('neznana snov in »ni ograje« (-1): beton', neznana === st(R['45:1']) && brezPodatka === st(R['45:1'])); }
 
+// ---- uvoz v bokse in izvoz iz njih: kjer ograjo odmakne pas ob progi (wallCollide: Track.pitLead) ali boksi (Track.pitAt), je zid boksov, torej beton
+{ const slabe = []; let prog = 0, mest = 0;
+  for (const d of C.TRACKS) { if (!d.pit || d.test || d.pending) continue;
+    const T = new C.Track(d), desno = d.pit[0] > 0, W = desno ? T.br : T.bl; let n = 0;
+    for (let i = 0; i < T.N; i++) { const s = i * T.ds, u = T.pitLead(s), p = u > 0 ? null : T.pitAt(s), rob = u > 0 ? T.w + 0.7 + 7 * u : p ? p.lout : 0;
+      if (rob <= W[i]) continue; n++;
+      if (T.snov({ k: -1, a: i, t: 0 }, desno ? 1 : -1) !== BETON) { slabe.push(d.id + ' ' + i); } }
+    if (n) { prog++; mest += n; } }
+  check('uvoz in izvoz iz boksov ter boksi: odmaknjena ograja je povsod beton', prog > 0 && !slabe.length, slabe.slice(0, 5).join(', ') || `${prog} prog, ${mest} vzorcev`); }
+
 // ---- leva in desna ograja enako
 for (const sn of [JEKLO, GUME]) { const d = R['45:' + sn], l = en(C, 6, sn, 45, 100, -1);
   const blizu = Math.abs(d.v1 - l.v1) < 0.05 && Math.abs(d.sk - l.sk) < 0.01 && Math.abs(d.zas - l.zas) < 0.1 && Math.abs(d.hit - l.hit) < 1e-6;
