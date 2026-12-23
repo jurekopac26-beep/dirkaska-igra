@@ -49,11 +49,11 @@
   "jsMs": 1.27
  },
  "katu": {
-  "calls": 166,
-  "maxCalls": 193,
-  "kverts": 549,
-  "maxKverts": 713,
-  "jsMs": 0.99
+  "calls": 169,
+  "maxCalls": 195,
+  "kverts": 573,
+  "maxKverts": 733,
+  "jsMs": 1.31
  },
  "harju": {
   "calls": 196,
@@ -135,16 +135,16 @@
  "izoard": {
   "calls": 169,
   "maxCalls": 213,
-  "kverts": 405,
-  "maxKverts": 519,
-  "jsMs": 1.04
+  "kverts": 406,
+  "maxKverts": 521,
+  "jsMs": 0.99
  },
  "pembrey": {
   "calls": 224,
-  "maxCalls": 249,
-  "kverts": 653,
-  "maxKverts": 823,
-  "jsMs": 0.79
+  "maxCalls": 243,
+  "kverts": 618,
+  "maxKverts": 763,
+  "jsMs": 1.24
  },
  "kildare": {
   "calls": 230,
@@ -259,11 +259,11 @@
   "jsMs": 1.93
  },
  "buriram": {
-  "calls": 191,
-  "maxCalls": 240,
-  "kverts": 378,
-  "maxKverts": 496,
-  "jsMs": 1.02
+  "calls": 190,
+  "maxCalls": 239,
+  "kverts": 397,
+  "maxKverts": 498,
+  "jsMs": 0.92
  },
  "sakhir": {
   "calls": 189,
@@ -273,11 +273,11 @@
   "jsMs": 0.78
  },
  "lusail": {
-  "calls": 174,
-  "maxCalls": 219,
-  "kverts": 250,
-  "maxKverts": 323,
-  "jsMs": 0.96
+  "calls": 173,
+  "maxCalls": 207,
+  "kverts": 253,
+  "maxKverts": 333,
+  "jsMs": 1.5
  },
  "riohondo": {
   "calls": 187,
@@ -308,11 +308,11 @@
   "jsMs": 0.91
  },
  "ujarras": {
-  "calls": 158,
+  "calls": 160,
   "maxCalls": 202,
-  "kverts": 382,
-  "maxKverts": 440,
-  "jsMs": 0.69
+  "kverts": 392,
+  "maxKverts": 500,
+  "jsMs": 0.74
  },
  "ghoufi": {
   "calls": 135,
@@ -350,18 +350,18 @@
   "jsMs": 0.59
  },
  "eljem": {
-  "calls": 141,
-  "maxCalls": 181,
-  "kverts": 271,
-  "maxKverts": 393,
-  "jsMs": 0.69
+  "calls": 135,
+  "maxCalls": 169,
+  "kverts": 253,
+  "maxKverts": 401,
+  "jsMs": 1.32
  },
  "isuna": {
   "calls": 143,
   "maxCalls": 152,
-  "kverts": 240,
+  "kverts": 244,
   "maxKverts": 319,
-  "jsMs": 1.08
+  "jsMs": 1.74
  },
  "hiva": {
   "calls": 173,
@@ -406,11 +406,11 @@
   "jsMs": 0.73
  },
  "kanaba": {
-  "calls": 206,
-  "maxCalls": 262,
-  "kverts": 561,
-  "maxKverts": 708,
-  "jsMs": 1.49
+  "calls": 205,
+  "maxCalls": 259,
+  "kverts": 560,
+  "maxKverts": 707,
+  "jsMs": 2.1
  },
  "tapini": {
   "calls": 119,
@@ -434,11 +434,11 @@
   "jsMs": 2.09
  },
  "koror": {
-  "calls": 163,
-  "maxCalls": 190,
+  "calls": 162,
+  "maxCalls": 188,
   "kverts": 420,
-  "maxKverts": 555,
-  "jsMs": 1.11
+  "maxKverts": 556,
+  "jsMs": 1.61
  },
  "vaoala": {
   "calls": 151,
