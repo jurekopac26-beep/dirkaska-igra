@@ -542,3 +542,8 @@ Popisa na #1627 (Ella 7974350405, Río Hondo 7974626687). Kar ima vir, je v PR; 
 4. **Río Hondo, posamezna drevesa do 60 m:** **A** ostanejo; **B** samo pri 4000–4400 m levo, okoli 6 m visoka (priporočeno); **C** povsod polovica.
 5. **Río Hondo, zeleni pas ob robnikih:** **A** ostane; **B** gladek potek (priporočeno; skupni graditelj); **C** se odstrani.
 6. **Río Hondo, tri javne ceste** 133–245 m od proge (OSM w436869053, w436869064, w170934731; lega je znana, širina in podlaga ne): **A** ne rišemo (priporočeno, komaj vidne); **B** narišemo z ocenjeno širino.
+
+### `gudauri-pot-luci` (odgovor 23. 12. 2026, biketraveler)
+
+Uporabnik je izbral **C (luči in pot do stavbe)**. Narejeno na veji `dodelava/gudauri-odgovori-2312`: 8 svetilk na 0–304 m (razmik 40 m in stran sta ocena, OSM pove samo `lit=yes`), pot w390817589 narisana do sten stavbe. Podrobnosti in slike: `docs/proge/gudauri.md`, »Odgovori 23. 12. 2026«.
+
