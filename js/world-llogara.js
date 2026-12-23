@@ -64,7 +64,7 @@
   }
 
   /* ---- before the terrain: the landmarks' room (no trees, rocks or people there) ---- */
-  LOOK.pre = function ({ exclPush }) {
+  LOOK.pre = function ({ exclPush, blds, P }) {
     marks.length = 0;
     for (const [x0, z0] of BUNKERS) { const [x, z, hd, sd] = besideRoad(x0, z0, 3.5); marks.push(['bunker', x, z, hd, sd]); exclPush(x, z, 3.2); }
     for (const [x0, z0] of FOUNTAINS) { const [x, z, hd, sd] = besideRoad(x0, z0, 1.6); marks.push(['fountain', x, z, hd, sd]); exclPush(x, z, 2.6); }
@@ -76,7 +76,30 @@
     { const [x, z, hd, sd] = besideRoad(BOARD[0], BOARD[1], 1.2); marks.push(['board', x, z, hd, sd]); exclPush(x, z, 1.8); }
     { const [x, z, hd, sd] = besideRoad(VIEW[0], VIEW[1], 2.0); marks.push(['view', x, z, hd, sd]); exclPush(x, z, 4.2); }
     exclPush(LAUNCH[0], LAUNCH[1], 26); exclPush(SOCK[0], SOCK[1], 3);
+    housesBack(blds, exclPush, P);
   };
+
+  /* ---- the houses the game's wider road would cut (OpenStreetMap's footprints in def.bld; the shared builder leaves out a house whose corner
+     comes within 1.2 m of the barrier line): moved straight back from the road in steps of 2.5 m, up to 10 m, and built with the others (the
+     shared builder's own way for a village along the road, there L.hotels: here without its plastered look, the houses stay stone and timber);
+     at the end of the list, so the others keep their colours. A house that would still not clear the road, or would stand on another house, a
+     landmark or a car park, stays out. The gables' windows: LOOK.extra ---- */
+  const HOUSES = { list: null, moved: 0 };
+  function housesBack(blds, exclPush, P) {
+    HOUSES.list = blds || null; HOUSES.moved = 0; if (!blds) return;
+    const n0 = blds.length;
+    for (let [x, z, Lb, Wb, ang, hb, kind] of T.def.bld || []) {
+      if (Lb < 2 || Wb < 2) continue; Lb = Math.min(Lb, 34); Wb = Math.min(Wb, 20);
+      const c = Math.cos(ang), s = Math.sin(ang), cut = () => { let hit = null; for (const [u, v] of [[0, 0], [-Lb / 2, -Wb / 2], [Lb / 2, -Wb / 2], [Lb / 2, Wb / 2], [-Lb / 2, Wb / 2]]) { const n = vrNear(x + c * u - s * v, z + s * u + c * v); if (n.i >= 0 && n.dd < 1.2) hit = hit || n; } return hit; };
+      let hit = cut(), k = 0; if (!hit) continue;   // (it stands already)
+      for (; hit && k < 4; k++) { const i = hit.i, sd = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i] >= 0 ? 1 : -1; x += T.nx[i] * sd * 2.5; z += T.nz[i] * sd * 2.5; hit = cut(); }
+      if (hit || vrDist(x, z) >= 430) continue;
+      const r = Math.hypot(Lb, Wb) / 2;
+      if (blds.some(b => Math.hypot(b.x - x, b.z - z) < (r + Math.hypot(b.L, b.W) / 2) * 0.8)) continue;
+      if (marks.some(m => Math.hypot(m[1] - x, m[2] - z) < r + 3) || (P.pads || []).some(p => Math.hypot(p.x - x, p.z - z) < r + p.r)) continue;
+      blds.push({ x, z, L: Lb, W: Wb, ang, h: hb, kind, moved: k * 2.5 }); exclPush(x, z, r + 2.5); }
+    HOUSES.moved = blds.length - n0;
+  }
 
   /* ---- the black pine in the soft look of the game's trees (Drevesa A, docs/drevesa-a.md: AB, aPuff, aTrunk): a straight trunk bare to
      two thirds of its height under a broad, flat-topped crown of dark clumps, wider than it is tall (unit height 1; the instances scale and
@@ -302,6 +325,21 @@
       };
     }
     st.forest = Object.assign({}, FOR); FOR.pine = FOR.fir = FOR.lone = 0;
+    /* ---- the houses' gable ends (the shared builder draws windows on the long sides only, so the ends were blank walls): windows in the timber
+       storey as on the long sides, a lower row in the stone of a big house (two storeys), and a small one under the ridge where the roof is
+       high enough; the same dark panes, no frames or shutters (the look of the fronts is not in the sources) ---- */
+    st.houses = HOUSES.list ? HOUSES.list.length : 0; st.housesMoved = HOUSES.moved; st.gableWindows = 0;
+    st.housesMovedAt = (HOUSES.list || []).filter(b => b.moved !== undefined).map(b => { const n = vrNear(b.x, b.z); return [Math.round(n.i * T.ds - sStart), Math.round(n.lat), b.moved]; });   // ([metres after the start, metres from the centre line (+ right), metres moved])
+    for (const b of HOUSES.list || []) {
+      if (b.kind === 1) continue;   // (a stall or a shed: none)
+      const g = scen.get(b.x, b.z), c = Math.cos(b.ang), s = Math.sin(b.ang), pane = [0.14, 0.17, 0.2]; let hi = -1e9;
+      for (const [u, v] of [[-b.L / 2, -b.W / 2], [b.L / 2, -b.W / 2], [b.L / 2, b.W / 2], [-b.L / 2, b.W / 2], [0, 0]]) hi = Math.max(hi, G(b.x + c * u - s * v, b.z + s * u + c * v));
+      const H1 = b.kind === 2 ? 6.2 : 3.2, hR = Math.min(b.W, 12) * 0.42, vs = b.W >= 7 ? [-b.W * 0.24, b.W * 0.24] : [0], rows = b.kind === 2 ? [1.3, H1 * 0.55] : [H1 * 0.55];
+      const win = (u, v, y, w, h) => { box(g, b.x + c * u - s * v, y, b.z + s * u + c * v, 0.06, h, w, b.ang, pane); st.gableWindows++; };
+      for (const f of [-1, 1]) {
+        for (const y of rows) for (const v of vs) win(f * (b.L / 2 + 0.03), v, hi + y, 1.0, 0.9);
+        if (hR >= 2.0) win(f * (b.L / 2 + 0.43), 0, hi + H1 + 0.35, 0.8, 0.7); }   // (under the ridge, on the roof's own end, 0.4 m out over the wall)
+    }
     out.llogara = st;   // (what was built: the tests)
 
     /* ---- the coast below the pass (tools/llogara/obala.py, COAST): the far view's cells along the shore within ~6.5 km of the road's top
