@@ -773,7 +773,9 @@
               if (f1 - f0 > 1e-3) gl.quadUp(PtF(f0, oa, 0.036), PtF(f0, ob, 0.036), PtF(f1, ob, 0.036), PtF(f1, oa, 0.036), [wht, wht, wht, wht]); } }
           for (const side of [-1, 1]) {
             const si = side > 0 ? 1 : 0, ci = vc[si][i], cj = vc[si][j], qi = vp[si][i], qj = vp[si][j];
-            gs.quadUp(Pt(i, side * w, 0.012), Pt(i, side * (w + sw), -0.02), Pt(j, side * (w + sw), -0.02), Pt(j, side * w, 0.012), [gc, gc, gc, gc], [[0, s0], [sw / 4, s0], [sw / 4, s1], [0, s1]]);
+            const A = Pt(i, side * w, 0.012), B = Pt(i, side * (w + sw), -0.02), C = Pt(j, side * (w + sw), -0.02), D = Pt(j, side * w, 0.012), ei = L.shoulderAt ? L.shoulderAt(i, side) : 1, ej = L.shoulderAt ? L.shoulderAt(j, side) : 1;   // (a pass's own shoulder, Chamarel: how bare the earth is here, 0 to 1; grass, the verge's own, where it is not)
+            if (ei + ej > 1) { const gi = ei < 1 ? gc.map((v, q) => lerp(ci[0][q], v, 0.5 + 0.5 * ei)) : gc, gj = ej < 1 ? gc.map((v, q) => lerp(cj[0][q], v, 0.5 + 0.5 * ej)) : gc; gs.quadUp(A, B, C, D, [gi, gi, gj, gj], [[0, s0], [sw / 4, s0], [sw / 4, s1], [0, s1]]); }
+            else gv.quadUp(A, B, C, D, [ci[0], ci[0], cj[0], cj[0]], [wuv(A), wuv(B), wuv(C), wuv(D)]);
             for (let k = 0; k < 4; k++) { const a = Pt(i, side * qi[k][0], qi[k][1]), b = Pt(i, side * qi[k + 1][0], qi[k + 1][1]), c = Pt(j, side * qj[k + 1][0], qj[k + 1][1]), d = Pt(j, side * qj[k][0], qj[k][1]);
               if (k === 1 && (qi[2][1] < -2.6 || qj[2][1] < -2.6) && !bk[si][i] && !bk[si][j] && !kn[si][i] && !kn[si][j]) wallQ(i, j, qi[1], qi[2], qj[1], qj[2], side);   // (the wall's face: out, towards the slope below)
               else gv.quadUp(a, b, c, d, [ci[k], ci[k + 1], cj[k + 1], cj[k]], [wuv(a), wuv(b), wuv(c), wuv(d)]);
