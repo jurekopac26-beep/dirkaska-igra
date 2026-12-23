@@ -7323,8 +7323,8 @@ const Garage3D = (function () {
   // on the bonnet (num, only when shown); the stock vents (vents [xa, xb, |z|a, |z|b]); open: the bay's floor, its half width (inside the wheels)
   LOFT_HOOD.ev = { m: { x0: 1.14, x1: 2.22, w: 0.62, top: [[1.10, 0.88, 0.77, 0.03], [1.78, 0.88, 0.715, 0.03], [2.31, 0.80, 0.55, 0.01]], knees: [1.78], rel: true, slen: 0.36, lift: 0.002 },
     num: [1.09, 1.75, 0.33, 0.3], vents: [1.86, 2.18, 0.12, 0.5], open: { yb: 0.4, z: 0.66 } };
-  // SAMUM 4x4 (id truck): the tall bonnet's rows (render.js BODIES.truck), its stock vents; no opening (the engine is not drawn)
-  LOFT_HOOD.truck = { m: { x0: 1.07, x1: 2.5, w: 0.7, top: [[1.02, 0.95, 1.30, 0.03], [2.06, 0.95, 1.20, 0.03], [2.60, 0.89, 1.08, 0.02]], knees: [2.06], rel: true, slen: 0.4, lift: 0.002 }, vents: [1.15, 1.6, 0.15, 0.55] };
+  // SAMUM 4x4 (id truck): the tall bonnet's rows (render.js BODIES.truck), its stock vents; open: the bay's floor (over the axle), its half width
+  LOFT_HOOD.truck = { m: { x0: 1.07, x1: 2.5, w: 0.7, top: [[1.02, 0.95, 1.30, 0.03], [2.06, 0.95, 1.20, 0.03], [2.60, 0.89, 1.08, 0.02]], knees: [2.06], rel: true, slen: 0.4, lift: 0.002 }, vents: [1.15, 1.6, 0.15, 0.55], open: { yb: 0.82, z: 0.72 } };
   const loftDef = (M) => M && !M.kit && LOFT_HOOD[M.id] && LOFT_HOOD[M.id].m.top.length ? LOFT_HOOD[M.id] : null;
   const loftKey = (spec) => { const n = spec && spec.deli ? +spec.deli.hauba || 0 : 0; return n > 0 && loftDef(spec.M) ? '|lh' + n : ''; };
   // (the top's height and half width at x, as the loft's and the builder's own)
