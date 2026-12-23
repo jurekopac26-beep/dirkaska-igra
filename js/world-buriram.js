@@ -231,9 +231,10 @@
       bands.push(shoreBand(x0 - 6, z0 - 6, x1 + 6, z1 + 6, y + 0.015, sd, 16));
       st.lakes++;
     }
-    const WO = { len: 0.9, amp: 0.5, refl: 0.55, land: 0.8, shal: 0.6, lap: 0.4, surf: 0 }, wm = new THREE.Mesh(gw.geometry(), waterMat(tex, Object.assign({ color: 0x5c6f62 }, WO)));   // (a muddy green-grey: a pond of the plain)
+    // (murky, greenish grey: a pond of the plain, the user's decision of 23 December 2026: no picture of blue water with light lines on it (plain: the colour alone), less of the sky in it, its margin hardly paler; the hue itself is an estimate)
+    const WO = { plain: true, color: 0x3a4634, len: 0.9, amp: 0.5, refl: 0.35, land: 0.9, shal: 0.25, lap: 0.25, surf: 0 }, wm = new THREE.Mesh(gw.geometry(), waterMat(tex, WO));
     wm.receiveShadow = true; wm.matrixAutoUpdate = false; wm.updateMatrix(); wm.name = 'buriram pond'; root.add(wm); out.dyn.water = tex.water;
-    addShore(root, mergeBands(bands), wm.material, WO);
+    addShore(root, mergeBands(bands), { map: tex.water, color: wm.material.color }, WO);   // (the pond's material has no picture: the waves' clock from the shared one)
   }
 
   // the wetlands (def.sk.wet: OSM) and the pond's shore: tufts of rank grass and reeds (World's wind-swayed tufts) on a 2.8 m grid in the
@@ -246,7 +247,7 @@
     const H = World.buriramHooks, DS = H && typeof H.dry === 'function' ? H.dry() : null;   // (the dry season, js/world-realizem9.js: the wetlands' rank grass yellowed with the ground under it; the reeds at the pond's waterline stay green)
     const tuft = (x, z, s, shore) => {
       const dry = P.n3(x * 0.7 + 40, z * 0.7), cv = 0.9 + R() * 0.2, y = nrGround(x, z) - 0.05, c = [lerp(0.4, 0.6, dry) * cv, lerp(0.52, 0.6, dry) * cv, lerp(0.24, 0.3, dry) * cv];
-      tu.add(x, y, z, R() * TAU, s * (1 + R() * 0.3), s * (1.1 + R() * 0.5), DS && !shore ? DS.tint(c, true) : c); st.reeds++;
+      tu.add(x, y, z, R() * TAU, s * (1 + R() * 0.3), s * (1.1 + R() * 0.5), DS ? (shore ? c : DS.tint(c, true)) : CALM.tint(c)); st.reeds++;
     };
     for (const { p, b } of brPolys(sk.wet, 0)) {
       for (let z = b[2]; z <= b[3]; z += 2.8) for (let x = b[0]; x <= b[1]; x += 2.8) {
@@ -382,6 +383,17 @@
     PQ[0] = C[0] * j; PQ[1] = C[1] * j; PQ[2] = C[2] * j; return PQ;
   }
 
+  // the calmer grass of the game's summer and autumn (the user's decision of 23 December 2026: more natural colours, the grass less loud): a
+  // colour of the grass keeps its own brightness and goes part of the way (k) to the hue the satellite sees by the track at the end of the
+  // rains (Sentinel-2 L2A, 14. 10. 2024, the median 6-30 m from the track, 0.323/0.334/0.272: js/world-realizem9.js); the paddies and
+  // their golds half as far. How far is an estimate: the whole way the grass would be all but grey. The winter's dry season keeps its own
+  // hues (DRY). Taken over by the grass of js/world-chase-bt41.js, js/world-chase-bt62.js and js/world-realizem-bt.js (World.buriramHooks.grass)
+  const lum = (r, g, b) => 0.2126 * r + 0.7152 * g + 0.0722 * b, OL = [88 / 255, 124 / 255, 56 / 255];   // (OL: the olive grass map the ground's vertex colours multiply: nrGrassTex in js/world.js)
+  const CALM = { k: 0.45, h: [0.323, 0.334, 0.272].map(v => v / lum(0.323, 0.334, 0.272)),
+    map: (c, q) => { const y = lum(c[0] * OL[0], c[1] * OL[1], c[2] * OL[2]), k = CALM.k * q; for (let i = 0; i < 3; i++) c[i] = lerp(c[i], CALM.h[i] * y / OL[i], k); return c; },   // (a vertex colour on the grass map, in place; q: how much of k)
+    tint: (c, far) => { const y = lum(c[0], c[1], c[2]), k = CALM.k * (far ? 0.5 : 1); return c.map((v, i) => lerp(v, CALM.h[i] * y, k)); } };   // (a colour of its own: tufts, patches)
+  World.buriramHooks = Object.assign(World.buriramHooks || {}, { grass: () => (World.buriramHooks.dry && World.buriramHooks.dry()) || CALM });   // (what colours the grass of this build: the dry season or the calmer green)
+
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
     buriram: { ban: BR_BAN, at: BR_AT, nums: 12, numC: ['#a51931', '#fff', '#fff'], shirts: BR_SHIRTS, smoke: false, camps: 0, farms: 0, seC: [1.08, 1.04, 0.92], gravel: false, noVid: true,
       pitBox: [-160, 50, -1], pitTower: 0, mow: 0.3, vg: [0.96, 0.98, 0.76],   // (the pit garages on the left of the main straight, under the main grandstand, as long as the building in OSM, way 442694158: 162 m before the line to 53 m after it; race control stays at the line; the coarse tropical turf hardly shows the mower's stripes; no farms by the circuit)
@@ -393,7 +405,7 @@
       farm: { wall: [0.94, 0.92, 0.86], roof: [0.62, 0.3, 0.22], end: [0.9, 0.88, 0.82], barn: [0.55, 0.45, 0.35], barnRoof: [0.62, 0.3, 0.22], barnEnd: [0.52, 0.42, 0.32] },
       tvSkip: [1, 10], recov: [0, 2, 11], photo: [0, 2, 4, 8, 11], jets: [TH[0], [0.97, 0.97, 0.97], TH[2]],   // (TV towers at the big corners, not at the two kinks)
       // (the dry season, as in colMod below: the mown verge inside the barriers yellowed too, its stripes kept)
-      verge: (cols, pr, nb) => { const H = World.buriramHooks, D = H && typeof H.dry === 'function' ? H.dry() : null; if (D) for (let k = 0; k <= nb + 1; k++) cols[k] = D.map(cols[k].slice(), 0); },
+      verge: (cols, pr, nb) => { const H = World.buriramHooks, D = H && typeof H.dry === 'function' ? H.dry() : null; for (let k = 0; k <= nb + 1; k++) cols[k] = (D || CALM).map(cols[k].slice(), D ? 0 : k <= nb ? 1 : 0.5); },   // (nb + 1: half of it the ground's own colour, calmed already)
       colMod: (P) => {   // the plateau at the end of the rainy season: the circuit's watered lawns an even fresh green; the paddies a patchwork of golden and green rice, stubble and wet fields; the wetlands and the pond's margins rank and dark; the car parks dusty grey
         const sk = API.T.def.sk || {}, WET = brPolys(sk.wet, 0).concat(brPolys(sk.lakes, 1));
         const wet = (x, z) => { let w = 0; for (const { p, b } of WET) { if (x < b[0] - 10 || x > b[1] + 10 || z < b[2] - 10 || z > b[3] + 10) continue; w = Math.max(w, inPoly(p, x, z) ? 1 : sstep(10, 0, polyDist(p, x, z))); } return w; };
@@ -412,10 +424,10 @@
             const d = sstep(0.4, 0.7, P.n4(x * 0.07 + 90, z * 0.07)) * lawn * 0.8, g = sstep(0.55, 0.8, P.n2(x * 0.16 + 510, z * 0.16)) * lawn * 0.3;
             c[0] = lerp(c[0], 1.2 * v, d) * (1 - 0.1 * g); c[1] = lerp(c[1], 1.05 * v, d) * (1 - 0.04 * g); c[2] = lerp(c[2], 0.74 * v, d) * (1 - 0.12 * g);
           }
-          const w = WET.length ? wet(x, z) : 0;
-          if (pd > 0) { const t = pd * far * (1 - w); if (t > 0) { const q = paddy(x, z, P); c[0] = lerp(c[0], q[0] * v, t); c[1] = lerp(c[1], q[1] * v, t); c[2] = lerp(c[2], q[2] * v, t); } }
+          const w = WET.length ? wet(x, z) : 0; let q0 = 1;
+          if (pd > 0) { const t = pd * far * (1 - w); if (t > 0) { const q = paddy(x, z, P); c[0] = lerp(c[0], q[0] * v, t); c[1] = lerp(c[1], q[1] * v, t); c[2] = lerp(c[2], q[2] * v, t); q0 = 1 - 0.5 * t; } }
           if (w > 0) { const t = w * 0.8; c[0] = lerp(c[0], 0.64 * v, t); c[1] = lerp(c[1], 0.74 * v, t); c[2] = lerp(c[2], 0.46 * v, t); }
-          if (DRY) DRY.map(c, sstep(DRY.d0, DRY.d1, dd));
+          if (DRY) DRY.map(c, sstep(DRY.d0, DRY.d1, dd)); else CALM.map(c, q0);
           if (se > 0) { const t = se * 0.8 * far; c[0] = lerp(c[0], 1.75 * v, t); c[1] = lerp(c[1], 1.3 * v, t); c[2] = lerp(c[2], 2.2 * v, t); }
         };
       } },

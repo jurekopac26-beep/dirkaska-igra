@@ -496,3 +496,7 @@ Slike 1080×2340, Kolibri, mapa `docs/slike/garaza/odlocitve/`. Šipa A2 je nare
 2. **Slepe servisne ceste** (1700–4180 m): **A**, podaljšane do ograje, z zaprtimi vrati. Slika `docs/slike/realizem/buriram-vrata-pred-po.webp`.
 
 Izvedeno na veji `dodelava/buriram-odgovori-2312`; vožnja je enaka.
+
+### `buriram-barve-23-12` (23. 12. 2026, jure.kopac26) — **odločeno 23. 12.: A**
+
+Bolj naravne barve: ribnik levo (~2280–2860 m) moten in zelenkasto siv, trava bolj umirjena. Slika `docs/slike/realizem/buriram-barve-pred-po.webp`. Izvedeno na veji `dodelava/buriram-odgovori-2312`; vožnja je enaka.
