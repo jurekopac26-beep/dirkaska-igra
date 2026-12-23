@@ -351,11 +351,16 @@
       return tyreOn[side2(side)][i] ? 2 : 1;
     };
     C.wallKind = kindAt;
-    C.out.barKind = kindAt;   // (Render: what a car that knocks the barrier at sample i on that side breaks grit off, the concrete only)
+    /* the steel guard rail in front of the concrete (def.steelRails [from, to, side], OSM: barrier=guard_rail): its face stands on the line
+       the concrete's stood on (the collision edge, T.bl / T.br, is not touched), the concrete and its fence SGAP metres further back */
+    const SGAP = 0.55, steel = [new Float32Array(N), new Float32Array(N)];
+    for (const [d0, d1, sd] of C.def.steelRails || []) { const n = Math.round((d1 - d0) / ds), i0 = T.idx(C.sAt(d0)); for (let k = 0; k <= n; k++) steel[side2(sd)][(i0 + k) % N] = Math.min(1, k / 2, (n - k) / 2); }
+    const back = (i, side) => steel[side2(side)][i] * SGAP;
+    C.out.barKind = (i, side) => (steel[side2(side)][i] > 0 ? 0 : kindAt(i, side));   // (Render: what a car that knocks the barrier at sample i on that side breaks grit off, the concrete only; 0 the steel rail)
     const rMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), tyMat = new THREE.MeshLambertMaterial({ map: tex.tires, vertexColors: true });
     const fMat = new THREE.MeshLambertMaterial({ map: tex.fence, vertexColors: true, alphaTest: 0.5, side: THREE.DoubleSide });
     const conc = [0.9, 0.9, 0.88], concD = [0.62, 0.62, 0.6], W1 = [1, 1, 1];
-    const wallRow = (gr, i, side) => { const bar = side > 0 ? T.br[i] : T.bl[i], o = side * (bar + 0.1), o2 = side * (bar + 0.5), o3 = side * (bar + 0.7);   // a jersey profile: a sloped foot, the upright face, the top
+    const wallRow = (gr, i, side) => { const bar = (side > 0 ? T.br[i] : T.bl[i]) + back(i, side), o = side * (bar + 0.1), o2 = side * (bar + 0.5), o3 = side * (bar + 0.7);   // a jersey profile: a sloped foot, the upright face, the top
       let p = [Pt(i, o - side * 0.1, -0.3), Pt(i, o - side * 0.08, 0.12), Pt(i, o + side * 0.12, 0.3), Pt(i, o + side * 0.2, 1.05), Pt(i, o2, 1.05), Pt(i, o3, 0.2)], c = [concD, concD, conc, conc, [0.96, 0.96, 0.94], concD];
       if (side < 0) { p = p.reverse(); c = c.slice().reverse(); }
       return gr.row(p, c);
@@ -394,7 +399,7 @@
     // the game's own adverts on the concrete walls (tex.sponsors: 4 m boards), where the wall runs straight along the road
     { const sb = new K.Chunks(192, true);
       for (const side of [-1, 1]) for (let i = 0, n = 0; i + 2 <= N; i += 2) {
-        const j = (i + 2) % N, bar = side > 0 ? T.br : T.bl; if (kindAt(i, side) !== 1 || kindAt(j, side) !== 1 || Math.abs(bar[i] - bar[j]) > 0.3 || C.jm[side2(side)][i] > 0 || (i >> 1) % 5 > 2) continue;
+        const j = (i + 2) % N, bar = side > 0 ? T.br : T.bl; if (kindAt(i, side) !== 1 || kindAt(j, side) !== 1 || Math.abs(bar[i] - bar[j]) > 0.3 || steel[side2(side)][i] || steel[side2(side)][j] || C.jm[side2(side)][i] > 0 || (i >> 1) % 5 > 2) continue;
         const k = (n++ * 3 + (side > 0 ? 1 : 0)) % 8, u0 = (k % 2) * 0.5, v1 = 1 - Math.floor(k / 2) * 0.25, o = (ii) => side * (bar[ii] + 0.32);
         const A = Pt(i, o(i), 0.32), B = Pt(j, o(j), 0.32), Cq = Pt(j, o(j), 1.0), Dq = Pt(i, o(i), 1.0), uL = side < 0 ? u0 : u0 + 0.5, uR = side < 0 ? u0 + 0.5 : u0;
         sb.get(A[0], A[2]).quadO(A, B, Cq, Dq, W1, Pt(i, side * (bar[i] + 2), 0.6), [[uL, v1 - 0.25], [uR, v1 - 0.25], [uR, v1], [uL, v1]]); }
@@ -405,7 +410,7 @@
       const fc = fence[side2(side)], bar = side > 0 ? T.br : T.bl; let acc = 0;
       for (let i = 0; i < N; i++) {
         const j = (i + 1) % N; if (!fc[i] || !fc[j]) { acc += ds; continue; }
-        const e = fc[i] === 2 ? 1.2 : 0.55, top = fc[i] === 2 ? 4.4 : 3.6, Q = (ii, y) => Pt(ii, side * (bar[ii] + e), y);
+        const e = fc[i] === 2 ? 1.2 : 0.55, top = fc[i] === 2 ? 4.4 : 3.6, Q = (ii, y) => Pt(ii, side * (bar[ii] + back(ii, side) + e), y);
         const u0 = acc / 2.5, u1 = (acc + ds) / 2.5, ins = Q(i, 1); ins[0] += T.nx[i] * side * 3; ins[2] += T.nz[i] * side * 3;
         fg.get(ins[0], ins[2]).quadO(Q(i, 1.0), Q(j, 1.0), Q(j, top), Q(i, top), W1, ins, [[u0, 0], [u1, 0], [u1, (top - 1) / 2.5], [u0, (top - 1) / 2.5]]);
         if (i % 2 === 0) { const p = Q(i, 0); box(C.scen.get(p[0], p[2]), p[0], 0.9, p[2], 0.09, top - 0.8, 0.09, T.hd[i], [0.55, 0.56, 0.58]); }
@@ -413,6 +418,12 @@
       }
     }
     fg.addTo(C.root, fMat, false, true);
+    // the steel rail: a W-beam on posts 4 m apart (its height, 0.75 m, and the profile: the usual rail, not in the sources), its two ends led back to the concrete
+    { const W = [[0.17, 0.42], [0.09, 0.5], [0.17, 0.585], [0.09, 0.67], [0.17, 0.75], [0.24, 0.75]], S1 = [0.74, 0.76, 0.78], S2 = [0.56, 0.58, 0.61];
+      for (const [d0, d1, sd] of C.def.steelRails || []) { const n = Math.round((d1 - d0) / ds), i0 = T.idx(C.sAt(d0)), bar = sd > 0 ? T.br : T.bl;
+        for (let k = 0; k < n; k++) { const i = (i0 + k) % N, j = (i + 1) % N, e0 = k ? 0 : 0.4, e1 = k + 1 < n ? 0 : 0.4, ins = Pt(i, sd * (bar[i] + 3), 0.3), g = C.scen.get(ins[0], ins[2]);
+          for (let q = 0; q < 5; q++) g.quadO(Pt(i, sd * (bar[i] + W[q][0] + e0), W[q][1]), Pt(j, sd * (bar[j] + W[q][0] + e1), W[q][1]), Pt(j, sd * (bar[j] + W[q + 1][0] + e1), W[q + 1][1]), Pt(i, sd * (bar[i] + W[q + 1][0] + e0), W[q + 1][1]), q === 4 ? S1 : q % 2 ? S1 : S2, ins);
+          if (k && k % 2 === 0) { const p = Pt(i, sd * (bar[i] + 0.31), 0); box(g, p[0], -0.2, p[2], 0.1, 0.92, 0.14, T.hd[i], S2); } } } }
     // the wall at the exit of the last chicane (right, -205 .. -135 m): white, the province's greeting painted on it in blue
     { const bt = mtBoardTex(C, ['BIENVENUE AU QUÉBEC'], '#f2f2ee', '#1d4f9e', null, 1024, 64);
       for (const [d, wd] of [[-186, 22], [-160, 22]]) { const s = C.sAt(d), i = T.idx(s), o = T.br[i] + 0.33, x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o;
@@ -684,24 +695,25 @@
     // a building of OSM inside a grandstand's footprint or the paddock building's (the hut at 4221-4227 m stood through the start stand's seats) is not drawn
     const fp = (C.standFp || []).slice(); if (def.pitBld) { const [a, b, o0, o1] = def.pitBld; fp.push({ sa: C.sAt(a), len: b - a, side: def.pit && def.pit[0] > 0 ? 1 : -1, o0, o1 }); }
     const inFp = (x, z) => { const q = near(x, z); if (q.i < 0) return false; const s = q.i * C.ds, lat = q.lat; for (const f of fp) if (lat * f.side > f.o0 && lat * f.side < f.o1 && (((s - f.sa) % C.L) + C.L) % C.L <= f.len) return true; return false; };
-    for (const [kd, h0, mh, name, ring] of D.bld) {
+    const isRoof = (x, z) => { const q = near(x, z), s = q.i * C.ds; return q.i >= 0 && Math.abs(q.lat) < 60 && (def.openRoofs || []).some(([a, b, sd]) => q.lat * sd > 0 && (((s - C.sAt(a)) % C.L) + C.L) % C.L <= b - a); };
+    // (def.bldGone: the centres of outlines that are no building, not drawn; def.bldAdd: a building the export left out, as D.bld's)
+    for (const [kd, h0, mh, name, ring, late] of D.bld.concat((def.bldAdd || []).map(b => b.concat(1)))) {
       if (name === 'Paddocks' || name === 'Biosphère' || ring.length < 3) continue;
       let cx = 0, cz = 0; for (const p of ring) { cx += p[0]; cz += p[1]; } cx /= ring.length; cz /= ring.length;
-      if (near(cx, cz).d < 1) continue;
-      if (inFp(cx, cz) || ring.some(q => inFp(q[0], q[1]))) { let r = 0; for (const p of ring) r = Math.max(r, Math.hypot(p[0] - cx, p[1] - cz)); exclPush(cx, cz, r * 0.9 + 1, 2); continue; }
+      const inWall = near(cx, cz).d < 1, roof = isRoof(cx, cz); if (inWall && !roof) continue;
+      if ((def.bldGone || []).some(q => Math.hypot(q[0] - cx, q[1] - cz) < 1) || inFp(cx, cz) || ring.some(q => inFp(q[0], q[1]))) { let r = 0; for (const p of ring) r = Math.max(r, Math.hypot(p[0] - cx, p[1] - cz)); exclPush(cx, cz, r * 0.9 + 1, 2); continue; }
       const area = Math.abs(ring.reduce((a, p, k) => { const q = ring[(k + 1) % ring.length]; return a + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2;
       const H = h0 > 0 ? h0 : BDEF[kd] * (0.85 + 0.3 * hash(Math.round(cx), Math.round(cz))), y0 = Math.max(mtGround(cx, cz), -0.3) + (mh || 0) - 0.2, y1 = y0 + 0.2 + H;
       const hv = hash(Math.round(cz), Math.round(cx)), base = BCOL[kd], col = base.map(v => v * (0.92 + 0.14 * hv)), fins = area > 3000 && Math.hypot(cx + 195, cz + 405) < 30;   // (only the casino's main body)
       const g = scen.get(cx, cz), ins = [cx, (y0 + y1) / 2, cz], floors = H > 5 ? Math.max(1, Math.floor(H / 3.6)) : 0;
       // a roof on posts (def.openRoofs): a post at each corner and the slab, no walls (its height: unknown, 3.2 m here)
-      const qn = near(cx, cz), sn = qn.i * C.ds;
-      if (qn.i >= 0 && Math.abs(qn.lat) < 60 && (def.openRoofs || []).some(([a, b, sd]) => qn.lat * sd > 0 && (((sn - C.sAt(a)) % C.L) + C.L) % C.L <= b - a)) {
+      if (roof) {
         const yt = y0 + 0.2 + 3.2, rc = roofC.map(v => v * (0.9 + 0.2 * hv)), up = [cx, yt + 5, cz], dn = [cx, yt - 5, cz];
         for (let k = 0; k < ring.length; k++) { const a = ring[k], b = ring[(k + 1) % ring.length];
           box(g, a[0] + (cx - a[0]) * 0.06, y0, a[1] + (cz - a[1]) * 0.06, 0.18, yt - 0.2 - y0, 0.18, 0, [0.5, 0.52, 0.55]);
           g.quadO([a[0], yt - 0.2, a[1]], [b[0], yt - 0.2, b[1]], [b[0], yt, b[1]], [a[0], yt, a[1]], col, [cx, yt - 0.1, cz]);
           g.triO([cx, yt, cz], [a[0], yt, a[1]], [b[0], yt, b[1]], rc, dn); g.triO([cx, yt - 0.2, cz], [a[0], yt - 0.2, a[1]], [b[0], yt - 0.2, b[1]], rc.map(v => v * 0.6), up); }
-        let r = 0; for (const p of ring) r = Math.max(r, Math.hypot(p[0] - cx, p[1] - cz)); exclPush(cx, cz, r * 0.9 + 1); if (C.CR) C.CR.exclAdd(cx, cz, r);
+        let r = 0; for (const p of ring) r = Math.max(r, Math.hypot(p[0] - cx, p[1] - cz)); exclPush(cx, cz, r * 0.9 + 1, inWall ? 1 : 0); if (C.CR) C.CR.exclAdd(cx, cz, r);   // (inWall: on the paved run-off inside the circuit's wall, nothing to hit)
         continue;
       }
       // the walls (and the fins or the windows)
@@ -716,8 +728,19 @@
       }
       // the roof: a fan from the centre (the outlines are near enough convex; a darker rim)
       for (let k = 0; k < ring.length; k++) { const a = ring[k], b = ring[(k + 1) % ring.length]; g.triO([cx, y1, cz], [a[0], y1, a[1]], [b[0], y1, b[1]], roofC.map(v => v * (0.9 + 0.2 * hv)), [cx, y1 - 5, cz]); }
-      let r = 0; for (const p of ring) r = Math.max(r, Math.hypot(p[0] - cx, p[1] - cz)); exclPush(cx, cz, r * 0.9 + 1); if (C.CR) C.CR.exclAdd(cx, cz, r);
+      let r = 0; for (const p of ring) r = Math.max(r, Math.hypot(p[0] - cx, p[1] - cz)); exclPush(cx, cz, r * 0.9 + 1, late ? 1 : 0); if (C.CR) C.CR.exclAdd(cx, cz, r);
     }
+    /* narrow steel towers right behind the barrier (def.towers [metres after the start, side, from, to (metres from the axis), length along
+       the road, height]): four posts with braces, a railed platform and a light roof; the height and the build are an estimate */
+    for (const [d, sd, o0, o1, ln, h] of def.towers || []) { const i = T.idx(C.sAt(d)), hd = T.hd[i], g = scen.get(T.px[i] + T.nx[i] * sd * o0, T.pz[i] + T.nz[i] * sd * o0), st = [0.6, 0.62, 0.65], om = (o0 + o1) / 2, wd = o1 - o0, yp = h - 2.3;
+      const at = (a, o, y) => [T.px[i] + T.tx[i] * a + T.nx[i] * sd * o, y, T.pz[i] + T.tz[i] * a + T.nz[i] * sd * o], bx = (a, o, y, sx, sy, sz, c) => { const p = at(a, o, y); box(g, p[0], y, p[2], sx, sy, sz, hd, c); };
+      const nA = [T.tx[i], 0, T.tz[i]], nO = [T.nx[i], 0, T.nz[i]], a1 = ln / 2 - 0.06;
+      for (const a of [-a1, a1]) for (const o of [o0 + 0.06, o1 - 0.06]) bx(a, o, -0.2, 0.12, h + 0.2, 0.12, st);
+      for (let y = 0.2, k = 0; y < yp - 0.5; y += yp / 3, k++) { const y1 = Math.min(yp, y + yp / 3), f = k % 2;
+        for (const o of [o0 + 0.06, o1 - 0.06]) mtBeam(g, at(f ? -a1 : a1, o, y), at(f ? a1 : -a1, o, y1), 0.07, st, nO);
+        for (const a of [-a1, a1]) mtBeam(g, at(a, f ? o0 + 0.06 : o1 - 0.06, y), at(a, f ? o1 - 0.06 : o0 + 0.06, y1), 0.07, st, nA); }
+      bx(0, om, yp, ln, 0.12, wd, [0.45, 0.47, 0.5]); bx(0, om, h, ln + 0.2, 0.1, wd, [0.86, 0.87, 0.88]);
+      for (const y of [yp + 0.6, yp + 1.1]) { for (const o of [o0 + 0.06, o1 - 0.06]) bx(0, o, y, ln, 0.05, 0.05, st); for (const a of [-a1, a1]) bx(a, om, y, 0.05, 0.05, wd, st); } }
     // a roadside speed display (OSM: 6 m right of the axis; here just behind the barrier, nothing stands between the road and the wall):
     // a post and a dark board in a yellow frame, its face to the oncoming cars; no figures (what it shows: unknown)
     for (const [d, sd] of def.speedDisplays || []) { const i = T.idx(C.sAt(d)), p = Pt(i, sd * ((sd > 0 ? T.br[i] : T.bl[i]) + 1.4), 0), j = (i + 1) % N, rot = Math.atan2(T.pz[j] - T.pz[i], T.px[j] - T.px[i]);
@@ -980,7 +1003,7 @@
   /* ---- the Concorde bridge over the circuit (OSM: the Pont de la Concorde and Avenue Pierre-Dupuy, level 1): decks 7.5 m up, concrete
      parapets, piers outside the circuit's barriers; and the small bridges and footbridges of the island over its canals ---- */
   function mtBridges(C) {
-    const { D, root, aMat, near } = C, g = new K.Chunks(192), gd = new K.Chunks(192, true), conc = [0.74, 0.74, 0.72], concD = [0.56, 0.56, 0.55], HD = 7.5;
+    const { D, def, root, aMat, near } = C, g = new K.Chunks(192), gd = new K.Chunks(192, true), conc = [0.74, 0.74, 0.72], concD = [0.56, 0.56, 0.55], HD = 7.5;
     const i0 = C.T.idx(C.sAt(2122)), X0 = C.T.px[i0], Z0 = C.T.pz[i0], cD = [0.9, 0.9, 0.92], RUN = 44;
     /* the bridge's second ramp (OpenStreetMap, ODbL: ways 413000974 and 456332448, highway=unclassified, bridge=yes, layer 1, one way,
        no name): from the island's road right of the circuit up and over the circuit 2130 m after the start, beside the avenue's deck.
@@ -996,9 +1019,17 @@
       if (c1 < len - 1 || c0 < 1 || c0 > c1) continue;   // (a bridge from part of the way to its end)
       more.push(['Pont de la Concorde', cls, pts.slice().reverse(), (len - c0) / len]);
     }
+    /* the cycle and foot deck beside the avenue's (def.bikeDeck [x, z of the ramp's foot, x, z of the bridge's first point]; OpenStreetMap, ODbL:
+       way 1566327490, highway=cycleway, bridge=yes, layer 1, and the path it goes on): on the right its path passes under it, turns back and
+       climbs; an embankment up to the bridge's first point, the deck after it. The grade, the deck's height (as the avenue's), its width and
+       railing are not in the sources: an estimate */
+    const BK = def.bikeDeck, bkR = BK && D.bridgeRoads.find(b => b[1] === 'cycleway' && along(b[2], X0, Z0)[0] < 30);
+    if (bkR) { const S = bkR[2], cb = along(S, BK[2], BK[3])[1]; let c = 0, c1 = 1e9;   // (c1: up at the deck's height 3 m before the circuit's wall)
+      for (let k = 0; k + 1 < S.length && c1 > 1e8; k++) { const [ax, az] = S[k], [bx, bz] = S[k + 1], l = Math.hypot(bx - ax, bz - az); for (let t = 0; t < l; t += 1) if (c + t > cb && near(ax + (bx - ax) * t / l, az + (bz - az) * t / l).d < 3) { c1 = c + t; break; } c += l; }
+      more.push(['Pont de la Concorde', 'bike', S, { c0: along(S, BK[0], BK[1])[1], cb, c1, by: more.map(m => m[2]) }]); }
     for (const [nm, cls, pts, lev] of D.bridgeRoads.concat(more)) {
       if (!/Concorde|Pierre-Dupuy/.test(nm) || cls === 'cycleway') continue;
-      const hw = cls === 'tertiary' ? 4.2 : 3.6, part = typeof lev === 'number' ? [0, lev] : /between': \[0\.0, (0\.\d+)\]/.exec(lev || ''), seg = [], S = [];
+      const bike = cls === 'bike' ? lev : null, th = bike ? 0.7 : 1.3, hw = bike ? 1.5 : cls === 'tertiary' ? 4.2 : 3.6, part = bike ? null : typeof lev === 'number' ? [0, lev] : /between': \[0\.0, (0\.\d+)\]/.exec(lev || ''), seg = [], S = [];
       for (let k = 0; k + 1 < pts.length; k++) { const l = Math.hypot(pts[k + 1][0] - pts[k][0], pts[k + 1][1] - pts[k][1]); if (l >= 0.5) seg.push([pts[k], pts[k + 1], l]); }
       // the stations along the way (every ~6 m), the corners mitred: the slabs share their edges (no gaps on the outside of a bend)
       let cum = 0;
@@ -1006,6 +1037,8 @@
         for (let q = k ? 1 : 0; q <= n; q++) S.push({ x: a[0] + (b[0] - a[0]) * q / n, z: a[1] + (b[1] - a[1]) * q / n, nx, nz, c: cum + l * q / n });
         cum += l; const e = S[S.length - 1], nb = seg[k + 1];
         if (nb) { const mx = -(nb[1][1] - nb[0][1]) / nb[2] + nx, mz = (nb[1][0] - nb[0][0]) / nb[2] + nz, ml = Math.hypot(mx, mz) || 1, cs = Math.max(0.5, (mx * nx + mz * nz) / ml); e.nx = mx / ml / cs; e.nz = mz / ml / cs; } });
+      // (the cycle deck: beside the second ramp, not into it: moved out to the edge of the ramp as it is drawn here, up to 0.95 m)
+      if (bike) for (const s of S) if (s.c > bike.cb) for (const w of bike.by) for (let k = 0; k + 1 < w.length; k++) { const [ax, az] = w[k], ux = w[k + 1][0] - ax, uz = w[k + 1][1] - az, l2 = ux * ux + uz * uz || 1e-6, t = clamp(((s.x - ax) * ux + (s.z - az) * uz) / l2, 0, 1), dx = s.x - ax - ux * t, dz = s.z - az - uz * t, d = Math.hypot(dx, dz); if (d > 0.5 && d < 3.6 + hw + 0.05) { const f = (3.6 + hw + 0.05) / d - 1; s.x += dx * f; s.z += dz * f; } }
       /* the ramp down to the circuit (OSM: a bridge, layer 1, only over the first part of the way, the road on the ground after it):
          the deck comes down over RUN metres either side of the bridge's end (half its height there, an embankment between walls after
          it; the grade is not in the sources) and meets the ground outside the circuit's wall; the other ways stay HD up.
@@ -1014,26 +1047,27 @@
       const cB = part ? +part[1] * cum : 1e9, eD = (s) => Math.min(near(s.x + s.nx * hw, s.z + s.nz * hw).d, near(s.x - s.nx * hw, s.z - s.nz * hw).d);
       let cE = cB + RUN;
       if (part) { let ok = cB - RUN; for (const s of S) { if (s.c <= cB - RUN) continue; if (eD(s) < 2) { cE = Math.min(cE, Math.max(ok, cB - RUN + 30)); break; } ok = s.c; } }
-      const hAt = (c) => HD * clamp((cE - c) / (cE - cB + RUN), 0, 1);
+      const hAt = bike ? (c) => HD * clamp((c - bike.c0) / (bike.c1 - bike.c0), 0, 1) : (c) => HD * clamp((cE - c) / (cE - cB + RUN), 0, 1);
       let lastP = -1e9;
       for (let q = 0; q + 1 < S.length; q++) {
         const s0 = S[q], s1 = S[q + 1], x0 = s0.x, z0 = s0.z, x1 = s1.x, z1 = s1.z, h0 = hAt(s0.c), h1 = hAt(s1.c), mx = (x0 + x1) / 2, mz = (z0 + z1) / 2;
         if (Math.hypot(x0 - X0, z0 - Z0) > 520) continue;
-        const flat = h0 < 0.05 && h1 < 0.05, emb = s0.c >= cB - 0.01, y0 = Math.max(h0, 0.04), y1 = Math.max(h1, 0.04);
+        const flat = h0 < 0.05 && h1 < 0.05, emb = bike ? s0.c < bike.cb - 0.01 : s0.c >= cB - 0.01, y0 = Math.max(h0, 0.04), y1 = Math.max(h1, 0.04);
         if (flat && near(mx, mz).d < 0.6) continue;   // (the mouth at the circuit: the junction's own asphalt, nothing on the circuit)
         if (Math.min(h0, h1) < 4 && Math.min(eD(s0), eD(s1)) < 0.3) continue;   // (no low slab or parapet through the circuit's wall)
         if (part && s0.c > cB - RUN) C.exclPush(mx, mz, hw + 2.5, typeof lev === 'number' ? 1 : 0);   // (no tree through the ramp; the second ramp's as "put up since": every other tree stays the one it was)
+        if (bike && Math.hypot(mx - X0, mz - Z0) < 130) C.exclPush(mx, mz, hw + 2.5, 1);
         const A = [x0 + s0.nx * hw, y0, z0 + s0.nz * hw], B = [x0 - s0.nx * hw, y0, z0 - s0.nz * hw], Cq = [x1 - s1.nx * hw, y1, z1 - s1.nz * hw], Dq = [x1 + s1.nx * hw, y1, z1 + s1.nz * hw], uv = (p) => [p[0] / 8, -p[2] / 8];
         gd.get(x0, z0).quadUp(A, B, Cq, Dq, [cD, cD, cD, cD], [uv(A), uv(B), uv(Cq), uv(Dq)]);
         if (flat) continue;
-        const gg = g.get(x0, z0), l0 = emb ? Math.min(-0.3, mtGround(x0, z0) - 0.3) : h0 - 1.3, l1 = emb ? Math.min(-0.3, mtGround(x1, z1) - 0.3) : h1 - 1.3;
+        const gg = g.get(x0, z0), l0 = emb ? Math.min(-0.3, mtGround(x0, z0) - 0.3) : h0 - th, l1 = emb ? Math.min(-0.3, mtGround(x1, z1) - 0.3) : h1 - th;
         if (!emb) gg.quadO([A[0], l0, A[2]], [Dq[0], l1, Dq[2]], [Cq[0], l1, Cq[2]], [B[0], l0, B[2]], concD, [mx, y0 + 3, mz]);   // underside (seen from the road)
         for (const sg of [-1, 1]) { const e0 = [x0 + s0.nx * hw * sg, z0 + s0.nz * hw * sg], e1 = [x1 + s1.nx * hw * sg, z1 + s1.nz * hw * sg], f0 = [e0[0] - s0.nx * sg * 0.3, e0[1] - s0.nz * sg * 0.3], f1 = [e1[0] - s1.nx * sg * 0.3, e1[1] - s1.nz * sg * 0.3], ox = (s0.nx + s1.nx) / 2 * sg, oz = (s0.nz + s1.nz) / 2 * sg;
           gg.quadO([e0[0], l0, e0[1]], [e1[0], l1, e1[1]], [e1[0], y1 + 1.0, e1[1]], [e0[0], y0 + 1.0, e0[1]], conc, [mx - ox * 2, y0, mz - oz * 2]);   // the outer face and the parapet (the embankment's wall down to the ground)
           gg.quadO([f0[0], y0, f0[1]], [f1[0], y1, f1[1]], [f1[0], y1 + 1.0, f1[1]], [f0[0], y0 + 1.0, f0[1]], [0.82, 0.82, 0.8], [mx + ox * (hw + 2), y0, mz + oz * (hw + 2)]);
           gg.quadUp([f0[0], y0 + 1.0, f0[1]], [e0[0], y0 + 1.0, e0[1]], [e1[0], y1 + 1.0, e1[1]], [f1[0], y1 + 1.0, f1[1]], [[0.86, 0.86, 0.84], [0.86, 0.86, 0.84], [0.86, 0.86, 0.84], [0.86, 0.86, 0.84]]); }
         // piers under the bridge (not under the embankment), at least 30 m apart and 3 m clear of the circuit's walls
-        if (!emb && l0 > 1.2 && s0.c - lastP >= 30 && near(x0, z0).d > 3) { const yb = Math.min(-0.2, mtGround(x0, z0)); box(gg, x0, yb - 1, z0, 1.4, l0 - yb + 1, hw * 1.6, Math.atan2(s0.nz, s0.nx), concD); lastP = s0.c; }
+        if (!emb && l0 > 1.2 && s0.c - lastP >= 30 && near(x0, z0).d > 3 && !(bike && S.some(e => e.c < bike.cb && Math.hypot(e.x - x0, e.z - z0) < 4))) { const yb = Math.min(-0.2, mtGround(x0, z0)); box(gg, x0, yb - 1, z0, 1.4, l0 - yb + 1, hw * 1.6, Math.atan2(s0.nz, s0.nx), concD); lastP = s0.c; }
       }
     }
     const bm = new THREE.MeshLambertMaterial({ vertexColors: true }), ba = aMat.clone();

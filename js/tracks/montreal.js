@@ -80,9 +80,22 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // line) and after it (3101-3204 m); the start stand is not in OSM (kept, an approximation). Rows and height: unknown, approximate
     stands: [[-175, 110, 1, 14, 1], [574, 625, -1, 8, 0], [-1446, -1361, -1, 6, 0], [-1254, -1152, -1, 10, 0]],
     // OpenStreetMap's roofs on posts (from, to, side): drawn open, not as closed houses; and its roadside speed display (m, side).
-    // (The bus shelter 1419-1430 m right, OSM way 1244212436, stands inside the circuit's wall there: not drawn, so not listed)
-    openRoofs: [[2620, 2628, -1]],
+    // The bus shelter 1419-1430 m right (OSM way 1244212436) stands on the paved run-off inside the circuit's wall: drawn, nothing to hit
+    openRoofs: [[2620, 2628, -1], [1418, 1431, 1]],
     speedDisplays: [[3563, 1]],
+    // a steel guard rail right in front of the concrete wall [from, to, side] (OpenStreetMap: ways 1234927643 and 1234927644,
+    // barrier=guard_rail, before the concrete barrier way 440023381); only its look: the collision edge is the wall's, as it was
+    steelRails: [[597, 735, 1]],
+    // a narrow tower right behind the wall [m, side, from, to (m from the centre line), length, height] (OSM way 1244170828, man_made=tower;
+    // its height is not in the sources: 8 m is an estimate)
+    towers: [[194.5, -1, 8.1, 9.8, 2.1, 8]],
+    // outlines in the data that are no building in OpenStreetMap (their centres): a map board 2729 m left (node 952018557), a concrete pad
+    // 1846 m right (way 1560313620), and nothing at all 2483 m right
+    bldGone: [[-338.3, -1219.7], [-504, -403.4], [-292.4, -969.5]],
+    // a visitors' building left out of the data, 2706-2714 m left (OSM way 1243714692) [kind, height, base, name, outline]; 3.2 m high: an estimate
+    bldAdd: [[6, 3.2, 0, '', [[-369.14, -1202.97], [-365.3, -1202.99], [-365.2, -1196.48], [-369.19, -1196.42]]]],
+    // the cycle and foot deck beside the avenue's bridge over the circuit, 2134-2137 m (OSM way 1566327490): x, z of its ramp's foot and of its first point
+    bikeDeck: [-452.1, -691.5, -436.3, -716.6],
     // spectators on the grass [from, to, side]
     ga: [[600, 700, 1, 0], [1000, 1110, 1, 0], [1180, 1300, -1, 0], [1560, 1660, 1, 0], [1880, 2060, 1, 0], [2180, 2240, -1, 0], [2380, 2600, 1, 0], [2960, 3060, 1, 0], [-1240, -1060, -1, 0], [-820, -720, -1, 0]],
     sectors: [1600, 3060],
