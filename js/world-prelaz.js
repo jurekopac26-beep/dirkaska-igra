@@ -548,10 +548,13 @@
        road] top, foot], o1: where the level shelf ends, hl: the lower leg's height, bank: the bank under a wall the look keeps low (L.bkCap, Kotor's:
        the real road's walls a few metres high, the slope between the legs steep rock and scrub), [[offset, height] top, toe] } or null ---- */
     const xPair = (i, j) => { for (const c of T.cross) if (Math.abs(i - c.up) * T.ds < 40 && Math.abs(j - c.lo) * T.ds < 40) return true; return false; };   // (where the road passes under itself: no bank, the bridge below)
+    // L.bankS [s0, s1] (m after the start line; Šipka's last hairpins): there the ground between two close legs has no stepped edge the 5 m grid sticks out of:
+    // the wall begins where the lower leg is 1.6 m down (not 4), elsewhere the earth bank of L.embank, no ditch; nothing changes outside it
+    const bankS = (i) => !!L.bankS && i * T.ds >= sStart + L.bankS[0] && i * T.ds <= sStart + L.bankS[1], ebAt = (i) => L.embank || (bankS(i) ? 0.9 : 0);
     const BKC = 24, BKH = new Map(), bk = [-1, 1].map((side, si) => { const a = new Array(N).fill(null);
       for (let i = 0; i < N; i++) {
         const bar = side > 0 ? T.br[i] : T.bl[i], o0 = bar + 0.42, y = T.hy[i], at = (o) => [T.px[i] + T.nx[i] * side * o, T.pz[i] + T.nz[i] * side * o];
-        const other = (o) => { const [x, z] = at(o), n = vrNear(x, z); return n.i >= 0 && Math.abs(n.i - i) * T.ds > 40 && T.hy[n.i] < y - 4 && !xPair(i, n.i) ? n : null; };
+        const other = (o) => { const [x, z] = at(o), n = vrNear(x, z); return n.i >= 0 && Math.abs(n.i - i) * T.ds > 40 && T.hy[n.i] < y - (bankS(i) ? 1.6 : 4) && !xPair(i, n.i) ? n : null; };
         if (![1, 6, 12, 18].some(d => { const n = other(o0 + d); return n && n.dd < 3; })) continue;   // (a quick look first: most of the road has no leg below it)
         let oL = -1, hl = 0;
         for (let o = o0; o < o0 + 26; o += 0.5) { const n = other(o); if (n && n.dd < 0.5) { oL = o; hl = T.hy[n.i]; break; } }
@@ -560,7 +563,7 @@
         if (L.bkCap && H + 0.6 > L.bkCap + 1.5) { const cw = L.bkCap, of = Math.max(o0, Math.min(o0 + 0.05 * cw, oL - 0.5)), toe = Math.max(of + 0.6, oL - 0.3);   // (L.bkCap: the wall only so high, a steep bank of rock and scrub from its foot down to the lower leg)
           a[i].p = [[o0, -0.08], [of, -cw]]; a[i].bank = [[of, -cw], [toe, -H - 0.6]]; a[i].o1 = Math.max(toe + 0.8, oL + 0.4); } }
       for (let i = 1; i < N - 1; i++) if (a[i] && !a[i - 1] && !a[i + 1]) a[i] = null;   // (no lone slivers)
-      if (L.embank) for (let i = 0, m = Math.round(16 / T.ds); i < N;) { if (!a[i]) { i++; continue; } let j = i; while (j < N && a[j]) j++; if (j - i < m) a.fill(null, i, j); i = j; }   // (L.embank: nor a bank shorter than 16 m, where the slope is just at the limit: the ground's own slope there)
+      if (L.embank || L.bankS) for (let i = 0, m = Math.round(16 / T.ds); i < N;) { if (!a[i]) { i++; continue; } let j = i; while (j < N && a[j]) j++; if (j - i < m && ebAt(i)) a.fill(null, i, j); i = j; }   // (L.embank: nor a bank shorter than 16 m, where the slope is just at the limit: the ground's own slope there)
       for (let i = 0; i < N; i++) if (a[i]) { const o0 = a[i].p[0][0];   // (hashed by the cells the shelf crosses, for the terrain's look-up)
         for (const o of [o0 - 6, o0, a[i].o1]) { const k = Math.floor((T.px[i] + T.nx[i] * side * o) / BKC) * 65536 + Math.floor((T.pz[i] + T.nz[i] * side * o) / BKC);
           for (let da = -1; da <= 1; da++) for (let db = -1; db <= 1; db++) { const kk = k + da * 65536 + db; let Lq = BKH.get(kk); if (!Lq) BKH.set(kk, Lq = []); if (Lq[Lq.length - 1] !== si * N + i) Lq.push(si * N + i); } } }
@@ -699,23 +702,24 @@
     // L.embank (Bâlea; the bank's fall per metre): where the ground falls away under the barrier the road stands on an earth bank down to its toe, not on
     // a stepped edge: the toe's distance from the barrier per section (0: none). Inside a bend it stays short of where the sections would cross, it ends
     // before another leg and within 9 m (a drop over 2.6 m without that room keeps its wall), and it moves at most 0.5 m a section
-    const nasip = (side) => { const a = new Float32Array(N), si = side > 0 ? 1 : 0; for (let i = 0; i < N; i++) { if (bk[si][i] || kn[si][i]) continue;
+    const nasip = (side) => { const a = new Float32Array(N), si = side > 0 ? 1 : 0; for (let i = 0; i < N; i++) { const eb = ebAt(i); if (!eb || bk[si][i] || kn[si][i]) continue;
         const o0 = (side > 0 ? T.br[i] : T.bl[i]) + 0.42, gAt = (o) => caGround(T.px[i] + T.nx[i] * side * o, T.pz[i] + T.nz[i] * side * o) - T.hy[i]; if (gAt(o0) >= -0.15) continue;
         const i0 = Math.max(0, i - 3), i1 = Math.min(N - 1, i + 3), dx = T.px[i1] - T.px[i0], dz = T.pz[i1] - T.pz[i0], k = side * ((T.nx[i1] - T.nx[i0]) * dx + (T.nz[i1] - T.nz[i0]) * dz) / (dx * dx + dz * dz || 1);   // (the sections' width at an offset o: 1 + k * o)
-        const mx = Math.max(0.15, Math.min(9, k < 0 ? 0.8 / -k - o0 : 9)); let d = 0.4; for (; d < mx && gAt(o0 + d) < -0.08 - d * L.embank; d += 0.25) { const n = vrNear(T.px[i] + T.nx[i] * side * (o0 + d), T.pz[i] + T.nz[i] * side * (o0 + d)); if (n.i >= 0 && Math.abs(n.i - i) * T.ds > 24 && n.dd < 0.3) break; }
-        d = Math.min(d, mx); a[i] = gAt(o0 + 0.03) < -2.6 && gAt(o0 + d) < -0.08 - d * L.embank * 2 ? 0 : d; }
+        const mx = Math.max(0.15, Math.min(9, k < 0 ? 0.8 / -k - o0 : 9)); let d = 0.4; for (; d < mx && gAt(o0 + d) < -0.08 - d * eb; d += 0.25) { const n = vrNear(T.px[i] + T.nx[i] * side * (o0 + d), T.pz[i] + T.nz[i] * side * (o0 + d)); if (n.i >= 0 && Math.abs(n.i - i) * T.ds > 24 && n.dd < 0.3) break; }
+        d = Math.min(d, mx); a[i] = gAt(o0 + 0.03) < -2.6 && gAt(o0 + d) < -0.08 - d * eb * 2 ? 0 : d; }
       for (let i = 1; i < N; i++) if (a[i] && a[i - 1]) a[i] = Math.min(a[i], a[i - 1] + 0.5);
       for (let i = N - 2; i >= 0; i--) if (a[i] && a[i + 1]) a[i] = Math.min(a[i], a[i + 1] + 0.5);
       return a; };
+    const overMid = (gAt, o0, d) => { let h = -99; for (const t of [0.125, 0.25, 0.375]) h = Math.max(h, (gAt(o0 + d * t) + 0.05 + 0.08 * (1 - 2 * t)) / (2 * t)); return Math.min(h, -0.1); };   // (L.bankS: the bank's middle so high that its upper half clears the ground)
     const vProf = (i, side, nsp) => { const bar = side > 0 ? T.br[i] : T.bl[i], e = w;
       const y = T.hy[i], gAt = (o) => { const q = side * o; return caGround(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) - y; }, lift = (o, h) => [o, Math.max(h, gAt(o) + 0.05)];
       if (bk[side > 0 ? 1 : 0][i] || kn[side > 0 ? 1 : 0][i]) return [[e + sw, -0.02], [bar + 0.3, -0.04], [bar + 0.42, -0.08], [bar + 0.42, -0.08], [bar + 0.42, -0.08]];   // (a bank down to the leg below, or a bridge: the wall's coping, then the bank or the face)
       { const ms = stubVerge(SB, i, side, e + sw, bar); if (ms) return ms; }   // (a side road's mouth: no ditch, the verge at its surface)
-      if (nsp && nsp[i]) { const o0 = bar + 0.42, d = nsp[i], m = o0 + d / 2, gt = gAt(o0 + d); return [[e + sw, -0.02], [bar + 0.3, -0.04], [o0, -0.08], [m, Math.max(gt / 2, gAt(m) + 0.03)], [o0 + d, gt + 0.03]]; }   // (an earth bank: L.embank)
+      if (nsp && nsp[i]) { const o0 = bar + 0.42, d = nsp[i], m = o0 + d / 2, gt = gAt(o0 + d); return [[e + sw, -0.02], [bar + 0.3, -0.04], [o0, -0.08], [m, Math.max(gt / 2, gAt(m) + 0.03, bankS(i) ? overMid(gAt, o0, d) : -99)], [o0 + d, gt + 0.03]]; }   // (an earth bank: L.embank)
       if (gAt(bar + 0.45) < -2.6) return [[e + sw, -0.02], [bar + 0.3, -0.04], [bar + 0.42, gAt(bar + 0.42) - 0.08], [bar + 1.15, gAt(bar + 1.15) + 0.03], [bar + 1.9, gAt(bar + 1.9) + 0.03]];   // (a retaining wall: its top flush with the verge)
-      if (RN) return [[e + sw, -0.02], lift(Math.max(e + sw + 0.6, bar - 0.7), -0.06), lift(bar + 0.45, -0.07), lift(bar + 1.15, -0.1), [bar + 1.9, gAt(bar + 1.9) + 0.03]];   // (L.hills: no ditch, rail or not: the verge runs on at the road's level into the ground or to the wall)
+      if (RN || bankS(i)) return [[e + sw, -0.02], lift(Math.max(e + sw + 0.6, bar - 0.7), -0.06), lift(bar + 0.45, -0.07), lift(bar + 1.15, -0.1), [bar + 1.9, gAt(bar + 1.9) + 0.03]];   // (L.hills: no ditch, rail or not: the verge runs on at the road's level into the ground or to the wall)
       return [[e + sw, -0.02], lift(Math.max(e + sw + 0.6, bar - 0.7), -0.12), [bar + 0.45, Math.min(-0.42, gAt(bar + 0.45) - 0.25)], lift(bar + 1.15, -0.3), [bar + 1.9, gAt(bar + 1.9) + 0.03]]; };
-    const vp = [-1, 1].map(side => { const a = []; const nsp = L.embank ? nasip(side) : null; for (let i = 0; i < N; i++) a.push(vProf(i, side, nsp)); return a; });
+    const vp = [-1, 1].map(side => { const a = []; const nsp = L.embank || L.bankS ? nasip(side) : null; for (let i = 0; i < N; i++) a.push(vProf(i, side, nsp)); return a; });
     // the roads of the map that meet this one, for the look only (package Realizem E, World.cesta.stranske; def.stranske, from OpenStreetMap through
     // tools/cesta/izvoz.py): measured here, drawn with the road's chunks and the scenery below; the model, the barrier's line and the cars know nothing
     // of them. A pass is an open road: its edge line is broken at the mouths and the rail opens there. drzava (from the track's name): the country whose rules for the lines
@@ -729,6 +733,10 @@
     const naSR = (x, z) => (!!SR || !!L.scRoom) && excluded(x, z, 2), off = SR || L.scRoom ? new GB() : null; let nStb = 0, nStop = 0;   // (what stands in a side road's circle is still drawn, into off, never shown: the random sequence behind it stays; L.scRoom: a look's own side roads, Llogara's)
     if (SR) { out.cestaRob = (out.cestaRob || []).concat(SR.ustja); for (const k of SR.krogi) exclPush(k[0], k[1], k[2]).sc = 1; out.stranske = SR.n; lMat.userData.crte = 1; }
     const PtF = (f, o, y) => { const a = Math.floor(f), t = f - a; if (t < 1e-4) return Pt(a, o, y); const p = Pt(a, o, y), q = Pt(a + 1, o, y); return [lerp(p[0], q[0], t), lerp(p[1], q[1], t), lerp(p[2], q[2], t)]; };   // (a point at a fractional station)
+    const flat3 = (q) => q[1][1] > -0.3 && q[3][1] > -0.3 && q[3][0] > q[1][0] + 0.1 && Math.abs(q[2][1] - q[1][1] - (q[3][1] - q[1][1]) * (q[2][0] - q[1][0]) / (q[3][0] - q[1][0])) < 0.03;   // (L.bankS: a section whose point 2 lies on the line from 1 to 3)
+    const bankN = (i, si) => { const side = si ? 1 : -1, at = (m, k) => Pt(m, side * vp[si][m][k][0], vp[si][m][k][1]), i0 = Math.max(0, i - 2), i1 = Math.min(N - 1, i + 2), p = at(i0, 2), q = at(i1, 2), t = [q[0] - p[0], q[1] - p[1], q[2] - p[2]], d = [0, 0, 0];   // (L.bankS: the bank's light over five sections, so its facets do not show as triangles)
+      for (let m = i0; m <= i1; m++) { if (bk[si][m]) continue; const u = at(m, 2), v = at(m, 4); for (let c = 0; c < 3; c++) d[c] += v[c] - u[c]; }
+      const n = [t[1] * d[2] - t[2] * d[1], t[2] * d[0] - t[0] * d[2], t[0] * d[1] - t[1] * d[0]], l = Math.hypot(n[0], n[1], n[2]); if (l < 1e-6) return [0, 1, 0]; const f = (n[1] < 0 ? -1 : 1) / l; return n.map(v => v * f); };
     const hairS = (def.curves || []).map(([d]) => sStart + d);
     let wallG = null, wallMat = null;   // (the walls' masonry: one mesh, finished after the stone parapets where there are any)
     const FB = KN.length ? { gr: new GB(true), gl: new GB(), gs: new GB(true), gv: new GB(true), gw: new GB(true) } : null;   // (the bridges' deck, verges, masonry and parapets: their own meshes, they fade)
@@ -771,10 +779,13 @@
           for (const side of [-1, 1]) {
             const si = side > 0 ? 1 : 0, ci = vc[si][i], cj = vc[si][j], qi = vp[si][i], qj = vp[si][j];
             gs.quadUp(Pt(i, side * w, 0.012), Pt(i, side * (w + sw), -0.02), Pt(j, side * (w + sw), -0.02), Pt(j, side * w, 0.012), [gc, gc, gc, gc], [[0, s0], [sw / 4, s0], [sw / 4, s1], [0, s1]]);
-            for (let k = 0; k < 4; k++) { const a = Pt(i, side * qi[k][0], qi[k][1]), b = Pt(i, side * qi[k + 1][0], qi[k + 1][1]), c = Pt(j, side * qj[k + 1][0], qj[k + 1][1]), d = Pt(j, side * qj[k][0], qj[k][1]);
+            for (let k = 0; k < 4; k++) { if (k > 1 && bk[si][i] && bk[si][j] && bankS(i) && bankS(j)) break;   // (L.bankS: at a wall those two strips have no width)
+              const e1 = k === 1 && bankS(i) && bankS(j) && flat3(qi) && flat3(qj) ? 3 : k + 1;   // (L.bankS: the level verge's two middle strips as one)
+              const a = Pt(i, side * qi[k][0], qi[k][1]), b = Pt(i, side * qi[e1][0], qi[e1][1]), c = Pt(j, side * qj[e1][0], qj[e1][1]), d = Pt(j, side * qj[k][0], qj[k][1]);
               if (k === 1 && (qi[2][1] < -2.6 || qj[2][1] < -2.6) && !bk[si][i] && !bk[si][j] && !kn[si][i] && !kn[si][j]) wallQ(i, j, qi[1], qi[2], qj[1], qj[2], side);   // (the wall's face: out, towards the slope below)
-              else gv.quadUp(a, b, c, d, [ci[k], ci[k + 1], cj[k + 1], cj[k]], [wuv(a), wuv(b), wuv(c), wuv(d)]);
-              if (L.embank && k < 2) { const h = Math.hypot(T.px[j] - T.px[i], T.pz[j] - T.pz[i]) || 1, gy = (T.hy[j] - T.hy[i]) / h, l = Math.hypot(gy, 1), n = [-gy * (T.px[j] - T.px[i]) / h / l, 1 / l, -gy * (T.pz[j] - T.pz[i]) / h / l]; for (let q = gv.N.length - 18; q < gv.N.length; q++) gv.N[q] = n[q % 3]; } }   // (the verge is lit as the road beside it: at a hairpin's pin its narrow inner triangles are steep)
+              else gv.quadUp(a, b, c, d, [ci[k], ci[e1], cj[e1], cj[k]], [wuv(a), wuv(b), wuv(c), wuv(d)]);
+              if (k < 2 && ebAt(i)) { const h = Math.hypot(T.px[j] - T.px[i], T.pz[j] - T.pz[i]) || 1, gy = (T.hy[j] - T.hy[i]) / h, l = Math.hypot(gy, 1), n = [-gy * (T.px[j] - T.px[i]) / h / l, 1 / l, -gy * (T.pz[j] - T.pz[i]) / h / l]; for (let q = gv.N.length - 18; q < gv.N.length; q++) gv.N[q] = n[q % 3]; }   // (the verge is lit as the road beside it: at a hairpin's pin its narrow inner triangles are steep)
+              if (k > 1 && bankS(i)) { const ni = bankN(i, si), nj = bankN(j, si), q0 = gv.N.length - 18; for (let v = q0; v < q0 + 18; v += 3) { const x = gv.P[v], z = gv.P[v + 2], n = (x === a[0] && z === a[2]) || (x === b[0] && z === b[2]) ? ni : nj; for (let c = 0; c < 3; c++) gv.N[v + c] = n[c]; } } if (e1 === 3) k = Math.max(k, 2); }
             const bi = bk[si][i], bj = bk[si][j];
             if (bi || bj) { const pe = (k, d) => { const o = (side > 0 ? T.br[k] : T.bl[k]) + 0.42; return [[o, -0.08], [o - 0.05 * d, d]]; }, pi = bi ? bi.p : pe(i, bj.p[1][1]), pj = bj ? bj.p : pe(j, bi.p[1][1]); wallQ(i, j, pi[0], pi[1], pj[0], pj[1], side); }   // (a wall down to the leg below; at its ends down to that depth too)
             if ((bi && bi.bank) || (bj && bj.bank)) {   // (the bank under a low wall: rock and scrub, darker at its toe; at its ends the same shape from this barrier)
@@ -827,7 +838,7 @@
           const uv = (v) => [tOf(v[0], v[2]) / 3.5, v[1] / 3.5];
           FB.gw.quadO(a, b, c, d, null, [mx + sg * 3 * T.nx[Math.round(K.c.lo)], (ya + yb) / 2 + 1, mz + sg * 3 * T.nz[Math.round(K.c.lo)]], [uv(a), uv(b), uv(c), uv(d)], [shade(1, 0), shade(1, 0), shade(1, 0.5), shade(1, 0.5)]); }
       }
-      wallMat = wMat2; if (L.rail === 'stone') wallG = gW; else addM(gW, wMat2);
+      if (L.aoCell) out.aoCell = L.aoCell; wallMat = wMat2; if (L.rail === 'stone') wallG = gW; else addM(gW, wMat2);
       // chequered start and finish lines, a white line at each checkpoint
       const gq = new GB(true), gw = new GB(), uM = Math.round(w * 2 / 0.8) / 16, W1 = [1, 1, 1];
       for (const s0 of [sStart, sFin]) { const a = atSf(s0 - 0.8, -w), b = atSf(s0 - 0.8, w), c = atSf(s0 + 0.8, w), d = atSf(s0 + 0.8, -w), y = (p) => T.hy[p[3]] + 0.045;
