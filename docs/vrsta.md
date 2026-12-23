@@ -43,6 +43,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Podvojene table razdalj 300/200/100 (`tableEnkrat`, popis #1627) | jure.kopac26 | `popravek/skupne-table-2312`, `popravek/table-enkrat-jure-2312` | #2154, #2170 | Osnutka (23. 12.): čakata golden; #2170 po #2154. |
 | Podvojene table razdalj po progah (`tableEnkrat`, po #2154) | partyslo | `popravek/*-table` | #2172, #2173, #2174, #2175, #2176, #2177, #2178, #2179 | Osnutki (23. 12.), vsak nad vejo svoje proge. |
 | Zemljevidi in prelet v meniju za spremenjene dolžine prog (Mombasa, Portobelo, Koli) | partyslo | `popravek/*-zemljevid*` | #2180, #2181, #2183 | Osnutki (23. 12.). |
+| Odrezan snop žarometov ponoči (skupna koda, `beamFit` v `js/render.js`; popis #1627) | partyslo | `popravek/snop-zarometov` | #2248 | Osnutek (23. 12.): čaka »ok« na slikah (`slike/snop-zarometov`) in neodvisni pregled. |
 | Druga faza prog po popisu (#1627) | partyslo | `dodelava/*-faza-2` | #2184, #2185, #2187, #2203, #2206, #2209, #2210, #2211, #2212, #2213, #2214, #2215, #2216, #2217, #2218, #2219 | Osnutki (23. 12.), po bazni veji, kjer jo imajo. |
 | Kildare, Irska: odgovori 23. 12. in drugi krog po popisu (vsebuje #1433) | partyslo | `dodelava/kildare-odgovori` | #2125 | Osnutek (23. 12.): v popravku po pregledu. |
 | `docs/vrsta.md` (ureja jo samo ena seja) | jure.kopac26 | `docs/vrsta-2312b` | #2223 | Osnutek (23. 12.). |
