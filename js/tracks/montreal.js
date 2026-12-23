@@ -79,8 +79,9 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // after Turn 2 (569-625 m), round the outside of the hairpin (2910-2995 m; 6 rows, the building behind it starts 18 m from the centre
     // line) and after it (3101-3204 m); the start stand is not in OSM (kept, an approximation). Rows and height: unknown, approximate
     stands: [[-175, 110, 1, 14, 1], [574, 625, -1, 8, 0], [-1446, -1361, -1, 6, 0], [-1254, -1152, -1, 10, 0]],
-    // OpenStreetMap's roofs on posts (from, to, side): drawn open, not as closed houses; and its roadside speed display (m, side)
-    openRoofs: [[1417, 1432, 1], [2620, 2628, -1]],
+    // OpenStreetMap's roofs on posts (from, to, side): drawn open, not as closed houses; and its roadside speed display (m, side).
+    // (The bus shelter 1419-1430 m right, OSM way 1244212436, stands inside the circuit's wall there: not drawn, so not listed)
+    openRoofs: [[2620, 2628, -1]],
     speedDisplays: [[3563, 1]],
     // spectators on the grass [from, to, side]
     ga: [[600, 700, 1, 0], [1000, 1110, 1, 0], [1180, 1300, -1, 0], [1560, 1660, 1, 0], [1880, 2060, 1, 0], [2180, 2240, -1, 0], [2380, 2600, 1, 0], [2960, 3060, 1, 0], [-1240, -1060, -1, 0], [-820, -720, -1, 0]],

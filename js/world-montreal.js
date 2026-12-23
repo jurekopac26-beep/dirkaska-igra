@@ -982,9 +982,23 @@
   function mtBridges(C) {
     const { D, root, aMat, near } = C, g = new K.Chunks(192), gd = new K.Chunks(192, true), conc = [0.74, 0.74, 0.72], concD = [0.56, 0.56, 0.55], HD = 7.5;
     const i0 = C.T.idx(C.sAt(2122)), X0 = C.T.px[i0], Z0 = C.T.pz[i0], cD = [0.9, 0.9, 0.92], RUN = 44;
-    for (const [nm, cls, pts, lev] of D.bridgeRoads) {
+    /* the bridge's second ramp (OpenStreetMap, ODbL: ways 413000974 and 456332448, highway=unclassified, bridge=yes, layer 1, one way,
+       no name): from the island's road right of the circuit up and over the circuit 2130 m after the start, beside the avenue's deck.
+       In the data it is a road on level 1 (D.roads) with its bridge's lines (D.bridges), not among the named bridge roads: taken from
+       there, turned so its bridge comes first, with the share of its length that is bridge (as the other ramp's "between") */
+    const more = [], along = (pts, x, z) => { let c = 0, best = [1e9, 0]; for (let k = 0; k + 1 < pts.length; k++) { const [ax, az] = pts[k], [bx, bz] = pts[k + 1], l = Math.hypot(bx - ax, bz - az) || 1e-6, t = clamp(((x - ax) * (bx - ax) + (z - az) * (bz - az)) / (l * l), 0, 1), d = Math.hypot(x - ax - (bx - ax) * t, z - az - (bz - az) * t); if (d < best[0]) best = [d, c + l * t]; c += l; } return [best[0], best[1], c]; };
+    for (const [cls, , lv, pts] of D.roads) {
+      const e0 = pts[0], e1 = pts[pts.length - 1], eq = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 1;
+      if (!lv || cls !== 'unclassified' || Math.hypot(e0[0] - X0, e0[1] - Z0) > 300) continue;
+      if (D.bridgeRoads.some(b => { const q0 = b[2][0], q1 = b[2][b[2].length - 1]; return (eq(q0, e0) && eq(q1, e1)) || (eq(q0, e1) && eq(q1, e0)); })) continue;
+      let c0 = 1e9, c1 = -1e9, len = 0;
+      for (const [kind, , bp] of D.bridges) { if (kind !== 'line') continue; const a = along(pts, ...bp[0]), b = along(pts, ...bp[bp.length - 1]); len = a[2]; if (a[0] > 1.5 || b[0] > 1.5) continue; c0 = Math.min(c0, a[1], b[1]); c1 = Math.max(c1, a[1], b[1]); }
+      if (c1 < len - 1 || c0 < 1 || c0 > c1) continue;   // (a bridge from part of the way to its end)
+      more.push(['Pont de la Concorde', cls, pts.slice().reverse(), (len - c0) / len]);
+    }
+    for (const [nm, cls, pts, lev] of D.bridgeRoads.concat(more)) {
       if (!/Concorde|Pierre-Dupuy/.test(nm) || cls === 'cycleway') continue;
-      const hw = cls === 'tertiary' ? 4.2 : 3.6, part = /between': \[0\.0, (0\.\d+)\]/.exec(lev || ''), seg = [], S = [];
+      const hw = cls === 'tertiary' ? 4.2 : 3.6, part = typeof lev === 'number' ? [0, lev] : /between': \[0\.0, (0\.\d+)\]/.exec(lev || ''), seg = [], S = [];
       for (let k = 0; k + 1 < pts.length; k++) { const l = Math.hypot(pts[k + 1][0] - pts[k][0], pts[k + 1][1] - pts[k][1]); if (l >= 0.5) seg.push([pts[k], pts[k + 1], l]); }
       // the stations along the way (every ~6 m), the corners mitred: the slabs share their edges (no gaps on the outside of a bend)
       let cum = 0;
@@ -1008,7 +1022,7 @@
         const flat = h0 < 0.05 && h1 < 0.05, emb = s0.c >= cB - 0.01, y0 = Math.max(h0, 0.04), y1 = Math.max(h1, 0.04);
         if (flat && near(mx, mz).d < 0.6) continue;   // (the mouth at the circuit: the junction's own asphalt, nothing on the circuit)
         if (Math.min(h0, h1) < 4 && Math.min(eD(s0), eD(s1)) < 0.3) continue;   // (no low slab or parapet through the circuit's wall)
-        if (part && s0.c > cB - RUN) C.exclPush(mx, mz, hw + 2.5);   // (no tree through the ramp)
+        if (part && s0.c > cB - RUN) C.exclPush(mx, mz, hw + 2.5, typeof lev === 'number' ? 1 : 0);   // (no tree through the ramp; the second ramp's as "put up since": every other tree stays the one it was)
         const A = [x0 + s0.nx * hw, y0, z0 + s0.nz * hw], B = [x0 - s0.nx * hw, y0, z0 - s0.nz * hw], Cq = [x1 - s1.nx * hw, y1, z1 - s1.nz * hw], Dq = [x1 + s1.nx * hw, y1, z1 + s1.nz * hw], uv = (p) => [p[0] / 8, -p[2] / 8];
         gd.get(x0, z0).quadUp(A, B, Cq, Dq, [cD, cD, cD, cD], [uv(A), uv(B), uv(Cq), uv(Dq)]);
         if (flat) continue;
