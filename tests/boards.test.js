@@ -21,8 +21,9 @@ let bad = 0, n = 0;
 const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
 const K = C.CSK, circuit = (d) => !d.open && !d.test && !d.rally && !d.descent && d.brakeBoards !== false;   // (def.brakeBoards false: a circuit without boards, Envalira's ice between snow banks)
 const LOOSE = new Set(['aguascalientes', 'batangas', 'bathurst', 'bikernieki', 'buriram', 'hiva', 'kagerod', 'kildare', 'lombok', 'nring', 'pembrey', 'quezaltepeque', 'rbring', 'riohondo', 'sakhir', 'sepang', 'silkeborg', 'sosnova', 'spa', 'tuzla', 'zandvoort']);
-const edgeAt = (T, i) => T.wAt(i) + (T.curb[i] ? T.curbW : 0), barAt = (T, i, side) => side > 0 ? T.br[i] : T.bl[i];
-const inside = (T, b) => Math.sign(b.lat) === b.side && Math.abs(b.lat) - b.pw / 2 >= edgeAt(T, b.i) + (b.pw === 2 ? 0.5 : 0.24) && Math.abs(b.lat) + b.pw / 2 <= barAt(T, b.i, b.side) - 0.2;
+// (the asphalt's edge, or the kerb's on that side: def.kerbs lie each on its own side, Zandvoort; as Core's _bbAt)
+const edgeAt = (T, i, side) => T.wAt(i) + ((T.curb0 || T.curb)[i] || (T.kerbLR && T.kerbLR[side > 0 ? 1 : 0][i]) ? T.curbW : 0), barAt = (T, i, side) => side > 0 ? T.br[i] : T.bl[i];
+const inside = (T, b) => Math.sign(b.lat) === b.side && Math.abs(b.lat) - b.pw / 2 >= edgeAt(T, b.i, b.side) + (b.pw === 2 ? 0.5 : 0.24) && Math.abs(b.lat) + b.pw / 2 <= barAt(T, b.i, b.side) - 0.2;
 const kmh = (v) => Math.round(v * 3.6);
 
 // 1. no boards where there is no circuit
@@ -56,7 +57,7 @@ for (const def of C.TRACKS.filter(circuit)) {
     far.map(b => `${b.d}: ${Math.round(back(b.zn.s, b.s))} m`).concat(own ? [] : bent.map(b => `${b.d} at ${Math.round(dOf(b.s))} m: R ${Math.round(1 / Math.abs(T.k[b.i]))} m`)).join(', ') || `${B.length} boards`);
   // beside the road: on the verge off the asphalt (and the kerb) by 0.5 m or more and clear of the barrier by 0.2 m; or over the barrier (its
   // legs in the barrier's line or behind it, the plate above the cars by the wall and the spectators behind it, not over the asphalt)
-  const pos = B.filter(b => { const a = Math.abs(b.lat), bar = b.side > 0 ? T.br[b.i] : T.bl[b.i], e = T.wAt(b.i) + (T.curb[b.i] ? T.curbW : 0);
+  const pos = B.filter(b => { const a = Math.abs(b.lat), bar = b.side > 0 ? T.br[b.i] : T.bl[b.i], e = edgeAt(T, b.i, b.side);
     if (Math.sign(b.lat) !== b.side) return true;
     return b.kind === 0 ? a - b.pw / 2 < e + (b.pw === 2 ? 0.5 : 0.24) || a + b.pw / 2 > bar - 0.2 || b.py < 0.3 : a < bar + 0.3 || a - b.pw / 2 < e + 0.25 || b.py < 1.8; });
   check(`${id}: beside the road, off the asphalt and the kerb, clear of the barrier (or over it)`, !pos.length,
@@ -68,10 +69,10 @@ for (const def of C.TRACKS.filter(circuit)) {
   check(`${id}: none in the pit lane's way in or out, a side road's mouth, by the start line or on a bridge`, !blocked.length, blocked.map(b => `${b.d} at ${Math.round(dOf(b.s))} m`).join(', '));
   // on the outside of the approach (the side away from the corner's apex), the other side only where the outside has no room for it
   // (on the tracks of section 4 also where the outside's barrier leaves no verge for the smaller plate, 1.9 m, at one of the set's boards)
-  const tight = (b) => LOOSE.has(id) && b.zn.boards.some(o => barAt(T, o.i, -o.side) - edgeAt(T, o.i) < 1.95), ins = B.filter(b => b.side !== -b.zn.dir && !tight(b));
+  const tight = (b) => LOOSE.has(id) && b.zn.boards.some(o => barAt(T, o.i, -o.side) - edgeAt(T, o.i, -o.side) < 1.95), ins = B.filter(b => b.side !== -b.zn.dir && !tight(b));
   check(`${id}: on the outside of the approach (away from the apex)`, ins.length <= Math.floor(B.length / 6), ins.length ? `${ins.length} of ${B.length} on the inside` : `all ${B.length}`);
   // the plate: readable from the cameras above (2 x 1.5 m), facing the cars coming (its heading the road's there)
-  check(`${id}: the plates 2 x 1.5 m${LOOSE.has(id) ? ' (1.4 x 1.05 m on a verge under 3.15 m)' : ''}, facing the cars coming`, B.every(b => (b.pw === 2 && b.ph === 1.5 || LOOSE.has(id) && b.pw === 1.4 && b.ph === 1.05 && barAt(T, b.i, b.side) - edgeAt(T, b.i) < 3.15) && Math.abs(b.hd - T.hd[b.i]) < 1e-6));
+  check(`${id}: the plates 2 x 1.5 m${LOOSE.has(id) ? ' (1.4 x 1.05 m on a verge under 3.15 m)' : ''}, facing the cars coming`, B.every(b => (b.pw === 2 && b.ph === 1.5 || LOOSE.has(id) && b.pw === 1.4 && b.ph === 1.05 && barAt(T, b.i, b.side) - edgeAt(T, b.i, b.side) < 3.15) && Math.abs(b.hd - T.hd[b.i]) < 1e-6));
   // 4a. all inside the barriers, where a car can knock them over; a builder's own board every 40 m of the lap: on the verge too, or none
   if (LOOSE.has(id)) check(`${id}: every board inside the barriers (a car can knock it over)`, B.every(b => b.kind === 0 && inside(T, b)), `${B.filter(b => b.pw < 2).length} of ${B.length} the smaller plate`);
   let on = 0, out = 0, no = 0; for (let s = 0; s < L; s += 40) for (const side of [-1, 1]) { const b = T.looseBoard(200, s, side); if (!b) no++; else if (b.kind === 0 && inside(T, b) && Math.min(back(b.s, s), back(s, b.s)) <= 8.01) on++; else out++; }
