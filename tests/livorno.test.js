@@ -87,5 +87,25 @@ check('track: the centre line does not cross itself (no level crossing anywhere 
   } finally { Math.random = orig; }
 }
 
+// ---- the surroundings from OpenStreetMap (tools/livorno/okolica.py, js/world-livorno-okolica.js): real outlines of the houses by the road, paths
+// of a known class and width, streams, the coast, two graveyards and the footbridge; all of it near the road; the script loaded after the world ----
+{
+  const src = fs.readFileSync(path.join(__dirname, '..', 'js', 'world-livorno-okolica.js'), 'utf8');
+  const D = new Function(src.slice(src.indexOf('// ---- DATA'), src.indexOf('// ---- END DATA')) + 'return { OBRIS, POTI, POTOKI, OBALA, GROB, BRV };')();
+  const off = (x, z) => { const i = T.nearestIdx(x, z); return Math.hypot(T.px[i] - x, T.pz[i] - z); };
+  const lenOf = (W, q0) => { let l = 0; for (let q = q0; q + 3 < W.length; q += 2) l += Math.hypot(W[q + 2] - W[q], W[q + 3] - W[q + 1]); return l; };
+  // the nearest point of each line to the road (a building or a stream may run on away from it)
+  const closest = (W, q0) => { let b = 1e9; for (let q = q0; q + 1 < W.length; q += 2) b = Math.min(b, off(W[q], W[q + 1])); return b; };
+  const len = D.POTI.reduce((a, W) => a + lenOf(W, 2), 0), farP = Math.max(...D.POTI.map(W => closest(W, 2))), farO = Math.max(...D.OBRIS.map(W => closest(W, 1)));
+  const idx = D.OBRIS.map(W => W[0]);
+  check('surroundings: outlines of over 150 houses (each building once, 3 corners or more), over 6 km of paths of known classes and widths, streams, coast, two graveyards, the footbridge, all by the road',
+    D.OBRIS.length > 150 && new Set(idx).size === idx.length && D.OBRIS.every(W => W.length % 2 === 1 && W.length >= 7) && len > 6000 &&
+    D.POTI.every(W => W.length % 2 === 0 && W.length >= 6 && W[0] >= 0 && W[0] <= 4 && W[1] >= 0.6 && W[1] <= 6) && D.POTOKI.length > 20 && D.OBALA.length > 40 &&
+    D.GROB.length === 2 && D.BRV.length === 1 && closest(D.BRV[0], 0) < 12 && farP < 90 && farO < 120,
+    `${D.OBRIS.length} outlines (nearest corner up to ${farO.toFixed(0)} m away), ${D.POTI.length} paths ${(len / 1000).toFixed(1)} km (up to ${farP.toFixed(0)} m), ${D.POTOKI.length} streams, ${D.OBALA.length} pieces of coast, ${D.GROB.length} graveyards, footbridge ${closest(D.BRV[0], 0).toFixed(1)} m from the centre line`);
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8'), iW = html.indexOf('js/world-livorno.js'), iO = html.indexOf('js/world-livorno-okolica.js');
+  check('surroundings: the script comes after js/world-livorno.js in index.html', iW > 0 && iO > iW, `${iW} < ${iO}`);
+}
+
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exit(bad ? 1 : 0);
