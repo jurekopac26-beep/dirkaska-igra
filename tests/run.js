@@ -163,7 +163,7 @@ const RELATED = [
   [/^js\/trki\/|^js\/data\/ograje\.js$/, ['trki.test.js']],   // (Trki C's own files, read by the core: the knocks of Realistična)
   [/^js\/core\.js$|^js\/data\/ograje\.js$|^js\/tracks\/|^tools\/trki\/barkind\.mjs$/, ['ograje.test.js']],   // (the barriers' material as data, Trki C1, #1627: js/data/ograje.js in the core's Track; a track's own length changed = its entry measured again)
   [/^js\/core\.js$|^js\/trki\/|^js\/data\/ograje\.js$/, ['snovi.test.js']],   // (the barrier's answer by its material, Trki C2, #1627: steel, concrete and tyres in Realistična, every other physics and the lean as before; numbers: node tools/trki/snovi.js)
-  [/^js\/data\/ograje\.js$|^js\/world-[^/]+\.js$|^js\/tracks\/|^tools\/trki\/barkind\.mjs$/, ['browser/ograje.test.mjs']],   // (the file = the track's world, world.barKind: node tools/trki/barkind.mjs --zapisi <id>)
+  [/^js\/core\.js$|^js\/data\/ograje\.js$|^js\/world-[^/]+\.js$|^js\/tracks\/|^tools\/trki\/barkind\.mjs$/, ['browser/ograje.test.mjs']],   // (the file = the track's world, world.barKind: node tools/trki/barkind.mjs --zapisi <id>; js/core.js: _buildEdges fills Track.ogl / ogr, pregled #2153)
   [/^js\/core\.js$/, ['traffic.test.js', 'police.test.js']],   // (the traffic on the open road: its lanes, its people, what a knock with it costs the car; the run from the police, its patrol cars driven by the rivals' own aiDrive; left out before 22. 12. 2026, so #1794's red checks were not seen)
   [/^js\/izdelava\.js$|^js\/tracks\//, ['izdelava.test.js', 'browser/menu.test.mjs']],   // (the tracks' completion, js/izdelava.js: every id a track, none frozen; the row's cell)
   [/^(js|css)\/|^index\.html$|^garaza\.html$|^sw\.js$|^tools\/stamp\.js$/, ['stamp.test.js']],   // (the pages' links: every file there, no stamps; the publish step's stamping)
@@ -421,6 +421,16 @@ if (opt.related) {
     }
     process.env.PERF_TEZKE = '2'; process.env.PERF_ONLY = [...ids].join(','); perfProg = ids.size + 2;
     console.log(`browser/perf.test.mjs (the quick round): the 2 heaviest by perf.json and ${[...ids].join(', ')}; every track at night`);
+  }
+  // the barriers' material, file = world (browser/ograje.test.mjs): besides its standing sample also every track of the changed files, so a
+  // stale entry of a track in a mixed change (code and a track's world) is seen (pregled #2153). PROGE or OGRAJE_PROGE given: as given
+  if (list.includes('browser/ograje.test.mjs') && !process.env.PROGE && !process.env.OGRAJE_PROGE) {
+    const ids = new Set();
+    for (const f of files) {
+      const m = /^js\/(?:tracks\/([a-z0-9]+)\.js|world-([a-z0-9]+)(?:-[a-z0-9-]+)?\.js)$/.exec(f), id = m && (m[1] || m[2]);
+      if (id && require('fs').existsSync(path.join(__dirname, '..', 'js', 'tracks', id + '.js'))) ids.add(id);
+    }
+    if (ids.size) { process.env.OGRAJE_PROGE = [...ids].join(','); if (!opt.list) console.log(`browser/ograje.test.mjs: its sample and ${[...ids].join(', ')} (OGRAJE_PROGE, the changed files)`); }
   }
 }
 if (opt.shard != null) {
