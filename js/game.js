@@ -7415,7 +7415,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     if (x.stanje === 'zaklenjen') { toast(tr('Ta dogodek je še zaklenjen.'), 3000); return false; }
     if (champ && !champDone()) { toast(tr('Najprej končaj ali opusti prvenstvo, ki ga voziš.'), 3500); return false; }
     depoBack(); kDepo = { id, track: x.tracks[0], diff: clamp(x.diff, 0, 2), car: S.car, rent: isObj(career.rent) ? career.rent : null };   // (the garage's rent, if any, kept and given back in careerAfter or depoBack; lent: the truck's own)
-    if (!career.cars.includes(Core.MODELS[T].id)) { career.rent = kDepo.lent = { id: Core.MODELS[T].id }; careerSave(); }
+    if (!career.cars.includes(Core.MODELS[T].id)) { career.rent = { id: Core.MODELS[T].id }; kDepo.lent = career.rent; careerSave(); }
     S.car = T; save();
     if (S.control === 'tilt') enableTilt(true);
     kIzid = null; nv = null; Comm.unlock(); school = null; qual = null; champRun = false;
