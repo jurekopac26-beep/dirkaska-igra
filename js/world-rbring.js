@@ -527,15 +527,16 @@
     const roMat = new THREE.MeshLambertMaterial({ map: LK.gravel ? tex.sand : tex.asphalt, vertexColors: true });   // (LK.gravel: sand traps instead, Rio in the 1980s)
     {
       const rc = new Chunks(128 * CKF, true), gb = new Chunks(128 * CKF), roC = LK.gravel ? [0.84, 0.8, 0.7] : [1.02, 1.02, 1.04], grn = [0.22, 0.55, 0.32];
-      // (Styria: the asphalt's ends rounded, a quarter of an ellipse over RND samples inside the run-off instead of a straight cut across in one;
-      // the drawing only, the ground the cars drive on is Core's as before)
-      const RND = def.id === 'rbring' ? 7 : 0, rnd = (flag, i) => { if (!flag[i]) return 0; let d = RND; for (let k = 1; k < RND; k++) if (!flag[(i + k) % N] || !flag[(i - k + N) % N]) { d = k; break; } return d >= RND ? 1 : Math.sqrt(1 - (1 - d / RND) * (1 - d / RND)); };
+      // (Styria: the asphalt's ends rounded, a quarter of an ellipse over RND samples OUTSIDE the run-off: the drawn asphalt is full width over
+      // every sample where Core's ground is the run-off's (the segment from a flagged sample to the next one too), the arc beyond it lies over
+      // the verge; the drawing only, the ground the cars drive on is Core's as before; RND 0, every other track: the straight taper)
+      const RND = def.id === 'rbring' ? 7 : 0, rnd = (flag, i) => { if (flag[i] || flag[(i - 1 + N) % N]) return 1; for (let k = 1; k < RND; k++) if (flag[(i + k) % N] || flag[(i - k - 1 + N) % N]) return Math.sqrt(1 - (k / RND) * (k / RND)); return 0; };
       for (const side of [-1, 1]) {
         const flag = side > 0 ? T.gravR : T.gravL, bar = side > 0 ? T.br : T.bl;
         for (let i = 0; i < N; i++) {
-          const j = (i + 1) % N; if (!flag[i] && !flag[j]) continue;
-          const fi = RND ? rnd(flag, i) : flag[i] ? 1 : 0, fj = RND ? rnd(flag, j) : flag[j] ? 1 : 0, inI = w + (kerb[side > 0 ? 1 : 0][i] ? T.curbW : 0.05), inJ = w + (kerb[side > 0 ? 1 : 0][j] ? T.curbW : 0.05);
-          const outI = lerp(inI + 0.1, bar[i] - 0.7, fi), outJ = lerp(inJ + 0.1, bar[j] - 0.7, fj);
+          const j = (i + 1) % N, fi = RND ? rnd(flag, i) : flag[i] ? 1 : 0, fj = RND ? rnd(flag, j) : flag[j] ? 1 : 0; if (!fi && !fj) continue;
+          const inI = w + (kerb[side > 0 ? 1 : 0][i] ? T.curbW : 0.05), inJ = w + (kerb[side > 0 ? 1 : 0][j] ? T.curbW : 0.05);
+          let outI = lerp(inI + 0.1, bar[i] - 0.7, fi), outJ = lerp(inJ + 0.1, bar[j] - 0.7, fj); if (RND) { outI = Math.max(inI + 0.1, outI); outJ = Math.max(inJ + 0.1, outJ); }   // (the arc runs on where the barrier may stand close)
           const a = Pt(i, side * inI, 0.028), b = Pt(i, side * outI, 0.028), c = Pt(j, side * outJ, 0.028), d = Pt(j, side * inJ, 0.028), uvp = (p) => [p[0] / 8, -p[2] / 8];
           rc.get(a[0], a[2]).quadUp(a, b, c, d, [roC, roC, roC, roC], [uvp(a), uvp(b), uvp(c), uvp(d)]);
           if (fi && fj && !LK.gravel) { const e0 = Math.min(outI, inI + 2.2), e1 = Math.min(outJ, inJ + 2.2);   // the green band just outside the kerb
@@ -1135,7 +1136,7 @@
           flagAt(x, yb, z, 5, pick(LK.flags.stand[orange ? 0 : 1])); }
         const nk = BAN.findIndex(bn => bn[0] === name); let M2 = rows2[rows2.length >> 1];
         if (M2 && underWing(M2)) M2 = rows2[Math.floor(rows2.length * 0.82)];   // (not on the wing: on the roof beyond it)
-        if (nk >= 0 && M2 && (sections === 1 || sec % 5 === 2)) {   // the stand's name, big enough for the high cameras: painted on the roof, or on a board leaning back on top of an open stand's back wall
+        if (nk >= 0 && M2 && !def.brezTabel && (sections === 1 || sec % 5 === 2)) {   // (def.brezTabel: no such boards, Styria) the stand's name, big enough for the high cameras: painted on the roof, or on a board leaning back on top of an open stand's back wall
           const Wd = Math.min(roof ? 24 : 14, (b - a) * 0.8), H = roof ? 3.4 : 2.2, [u0, v0, u1, v1] = AUV(AT.ban + nk), rx = -side * M2.tx, rz = -side * M2.tz;   // (the reader's right, looking at the stand from the track)
           const oN = roof ? M2.o0 + 1.2 : M2.prof[M2.prof.length - 3][0] - 0.4, yN = roof ? M2.top + 0.8 - 0.8 * (oN - M2.o0) / (M2.o1 - M2.o0) + 0.04 : M2.pts[M2.pts.length - 3][1] + 0.05;
           const oF = roof ? oN + H : oN + H * 0.55, yF = roof ? yN - 0.8 * H / (M2.o1 - M2.o0) : yN + H * 0.83, [xn, zn] = at(M2, oN), [xf, zf] = at(M2, oF);

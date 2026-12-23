@@ -96,6 +96,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
       [0, 0, -1, 24, 0, 1, 0, '', 55.8, [-400.2, -389.3, -325.3, -294.6]],
       [3714, 3773, -1, 21, 0, 1, 0, 'T9', 52.7, [449.5, -312, 448, -305.3, 446.6, -292, 445.2, -281.6, 444.5, -270.9, 446.9, -255.5]],
       [3780, 3876, -1, 14, 1, 1, 0, 'T10', 33.5, [448.5, -243.6, 444, -230.6, 446.9, -187, 453.3, -104]]],
+    brezTabel: true,             // no framed boards at the ends of the stands (js/world-rbring.js; the user's choice)
     wing: [-60, -1],             // the wing on the stand (a 90 m racing car rear wing) on top of Start-Ziel: [metres from the start line of its middle, side]
     ga: [[1370, 1900, -1], [900, 1180, 1], [2600, 2860, 1]],   // spectators on the grass: [from, to, side] (the hill between Turns 3 and 4 and the infield)
     turns: [[-314.9, 81.6], [-642.6, -470.3], [-837.7, -689], [-36.3, -619.2], [-158.5, -489.7], [-461.8, -494.1], [-328, -230.7], [-234.9, -309.6], [357.8, -336], [417.5, -148.9]],   // the apexes of Turns 1-10 (their number boards)
