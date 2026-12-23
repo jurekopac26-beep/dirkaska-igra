@@ -459,9 +459,11 @@ await menuTest('menu 2/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     await page.waitForTimeout(3000);
     // (the fade is closed by the first frame drawn after its end (2.45 s): on a loaded runner that frame can still be on its way at 3 s, the
     // snow at 0 but not settled (job 157335540559). So up to two of the menu's frames more; a fade longer than 3 s is still seen)
+    // (the snow itself must be gone at 3 s, before those frames: snow3)
+    const snow3 = await ev(page, 'return MenuVreme.info().ws.snow;');
     await page.evaluate(() => { window.__f3 = MenuVreme.info().frames; });
     await page.waitForFunction(() => { const i = MenuVreme.info(); return (i.settled && !i.moving) || i.frames >= window.__f3 + 2; }, null, { timeout: 10000 }).catch(() => {});
-    const t1 = await ev(page, INK + 'const i = MenuVreme.info(); return { settled: i.settled, moving: i.moving, snow: i.ws.snow, air: ink(q("#mn > canvas.wxair")), ui: ink(q("#mn > canvas.wxui")) };');
+    const t1 = await ev(page, INK + 'const i = MenuVreme.info(); return { settled: i.settled, moving: i.moving, snow: Math.max(i.ws.snow, ' + snow3 + '), air: ink(q("#mn > canvas.wxair")), ui: ink(q("#mn > canvas.wxui")) };');
     T.check('Snow to Dry: a fade (the snow still there at first), in 3 s gone and nothing moving', !t0[0] && t0[1] > 0.5 && t1.settled && !t1.moving && t1.snow === 0 && t1.air === 0 && t1.ui === 0, JSON.stringify({ t0, t1 }));
     // under the Earth it rests; closed: it moves again
     await click(page, 'weather:rain'); await page.evaluate(() => MenuVreme.settle());
