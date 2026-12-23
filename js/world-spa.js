@@ -15,7 +15,7 @@
   const {
     Chunks, GB, IChunks, NRC, NRN, NRT, RB, TAU, atS, atSf, box, parkedCar, brookMat, clamp, cone, crH, crowdAt, crowdCtx, crowdFinish, crowdRun, crowdUV,
     cyl, gable, ico, lerp, nrAUV, nrDist, nrEdge, nrFir, nrGCol, nrGround, nrLC, nrLCf, nrLump, nrNUV, nrNear, nrNumTex, nrPN, nrPrep, nrShade,
-    nrSlope, nrTileGeo, nrTileOn, nrTreeGeo, pitLaneScenery, pixAvg, propFloorTable, rng, roadsideProps, spaScreenTex, sstep, vary, pitExcl, pitKerbs, pitOpen
+    nrSlope, nrTileGeo, nrTileOn, nrTreeGeo, nrDem, nrFar, pitLaneScenery, pixAvg, propFloorTable, rng, roadsideProps, spaScreenTex, sstep, vary, pitExcl, pitKerbs, pitOpen
   } = API;
   let T;   // (World's, for the build under way)
   API.sync.push(() => { ({ T } = API); });
@@ -77,9 +77,9 @@
   }
   // the verge's cross-section beyond the road edge ([offset, height above the road]), lifted onto the ground where it rises: the verges, the
   // concrete strip before the support pits' wall and the knocked props' floor (spaProps) use the same rows
-  function spaVerge(i, side) {
-    const w = T.w, bar = side > 0 ? T.br[i] : T.bl[i], y = T.hy[i], lift = (o, h) => { const q = side * o; return [o, Math.max(h, nrGround(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) + 0.06 - y)]; };
-    return [[w, 0.0], [w + 1.2, -0.04], lift(Math.max(w + 1.8, bar - 0.4), -0.1), lift(bar + 0.8, -0.16), lift(bar + 3.2, -0.4)];
+  function spaVerge(i, side) {   // (not lifted before the barrier where a run-off is paved there: the grass would rise through the asphalt)
+    const w = T.w, ro = (side > 0 ? T.gravR : T.gravL)[i], bar = side > 0 ? T.br[i] : T.bl[i], y = T.hy[i], lift = (o, h) => { const q = side * o; return [o, Math.max(h, nrGround(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) + 0.06 - y)]; };
+    return [[w, 0.0], [w + 1.2, -0.04], ro ? [Math.max(w + 1.8, bar - 0.4), -0.1] : lift(Math.max(w + 1.8, bar - 0.4), -0.1), lift(bar + 0.8, -0.16), lift(bar + 3.2, -0.4)];
   }
   // knockable props: tyre stacks at the corner exits and apexes, 2.2-3 m past the edge (no roadside posts on a grand-prix circuit), not on
   // the pit straight. Drawn out to 150 m
@@ -103,9 +103,17 @@
     // the ground right of the pit straight paved at the road's own height from the rail out behind the garages (the cars in the lane run at the
     // road's height; lane centre + 3.5 lane + 9 apron + 7.2 garages + 2.3), easing into the landscape beyond; the same behind the walls the track
     // sets itself (def.walls: the support pit lane and its garages, out to 30 m from the centre line). (nrH calls it right after its nrNear: NRN
-    // holds the nearest sample, the lateral offset and the road's height there)
+    // holds the nearest sample, the lateral offset and the road's height there). First of all the real ground right behind the barriers
+    // (popis #1627: the shared blend reached the land's height only 60 m out, so the banks stood 4-12 m too low and the ground falling away
+    // 3-7 m too high at 32 m from the axis; Relief de la Wallonie, MNT 2021-2022): up from 1.5 m behind the barrier, down from 3 m (the verge
+    // keeps its footing), the land's own height from about 12-16 m on; the made-up relief comes in only farther out
     { const PP = def.pit, WL = def.walls || [], PJ = PP ? T.pitJ() : null;
       P.pad = (x, z, h) => { const i = NRN.i; if (i < 0) return h;
+        const dd = NRN.dd; if (dd > 1.5) { const e = nrDem(x, z), hr = lerp(NRN.hn, NRN.h, sstep(0, 6, dd)) - 0.3, l = e + (nrFar(x, z) - e) * sstep(12, 60, dd);
+          h = lerp(hr, l, l > hr ? sstep(1.5, 12, dd) : sstep(3, 16, dd)); if (dd < 8) h = Math.min(h, NRN.hn - 0.3 + 0.12 * dd * dd); }
+        else { const sg = NRN.lat > 0 ? 1 : -1, bar = sg > 0 ? T.br[i] : T.bl[i], a = Math.max(0, bar - NRN.lat * sg); let D = 0;   // (under the run-offs and the verge: lower where a bank rises outside, so the 8 m triangles across the barrier never show through them)
+          if (a > 0.5 && a < 11) for (let b = 3; b < 11.4 - a + 2; b += 2) { const q = sg * (bar + b), H = Math.min(nrDem(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) - NRN.hn, 0.12 * b * b - 0.3); if (H > 0) D = Math.max(D, H * a / b); }
+          h -= Math.min(D, 4); }
         const lat = NRN.lat, hn = NRN.hn; let d = i * ds - sStart; d = ((d % L) + L) % L; if (d > L / 2) d -= L;
         if (PJ && lat > 0 && d >= PJ.a - 12 && d <= PJ.b + 12) { const p = T.pitAt(i * ds), reach = (p ? p.o : w + 3.6) + 22;   // (PJ: with the deceleration and acceleration lanes)
           return lat < reach ? hn - 0.06 : lat < reach + 14 ? lerp(hn - 0.06, h, sstep(reach, reach + 14, lat)) : h; }
@@ -161,6 +169,7 @@
     const kerb = [new Uint8Array(N), new Uint8Array(N)];   // inside of every bend, outside in the tighter ones
     for (let i = 0; i < N; i++) if (T.curb[i]) { const k = T.k[i]; for (const side of [-1, 1]) { const inside = side * k > 0; if (inside || Math.abs(k) > 1 / 70) kerb[side2(side)][i] = 1; } }
     pitKerbs(kerb);   // (none on the pit lane's side where it joins the circuit)
+    for (const K of kerb) for (let i = 0; i < N; i++) if (K[i] && !K[(i + N - 1) % N]) { let n = 1; while (n < 9 && K[(i + n) % N]) n++; if ((n - 1) * ds < 3) for (let q = 0; q < n; q++) K[(i + q) % N] = 0; }   // (no stray pieces under 3 m; the look only, T.curb stays)
     const CH = 128, offs = [-w, -w * 2 / 3, -w / 3, 0, w / 3, w * 2 / 3, w], tileL = 8;
     const brk = new Float32Array(N);
     for (const c of T.corners) if (c.sev >= 2) for (let k = -70; k <= 6; k++) { const i = (c.i0 + k + N) % N, f = k < -10 ? sstep(-70, -12, k) : sstep(6, -10, k); if (f > brk[i]) brk[i] = f; }
@@ -222,13 +231,15 @@
       const roC = (p) => { const k = 1.06 + P.n3(p[0], p[2]) * 0.1; return [k, k * 0.99, k * 0.97]; };   // (the paler tone, in broad patches)
       for (const side of [-1, 1]) {
         const flag = side > 0 ? T.gravR : T.gravL, bar = side > 0 ? T.br : T.bl, K = kerb[side2(side)], S2 = GS ? GS[side2(side)] : null, U = UP[side2(side)];
+        const KE = new Float32Array(N), nE = Math.ceil(12 / ds);   // the kerb's width beside each sample, eased over 12 m past a kerb's end: the green band's outer edge runs on without a step
+        for (let i = 0; i < N; i++) { let m = nE; for (let q = 1 - nE; q < nE; q++) if (K[(i + q + N) % N]) m = Math.min(m, Math.abs(q)); KE[i] = T.curbW * sstep(nE, 0, m); }
         for (let i = 0; i < N; i++) {
           const j = (i + 1) % N; if (!flag[i] && !flag[j]) continue;
-          const fi = flag[i] ? 1 : 0, fj = flag[j] ? 1 : 0, inI = w + (K[i] ? T.curbW : 0.05), inJ = w + (K[j] ? T.curbW : 0.05), yI = 0.028 + U[i], yJ = 0.028 + U[j];
+          const fi = flag[i] ? 1 : 0, fj = flag[j] ? 1 : 0, inI = w + (K[i] && K[j] ? T.curbW : 0.05), inJ = inI, yI = 0.028 + U[i], yJ = 0.028 + U[j];
           const outI = lerp(inI + 0.1, bar[i] - 0.7, fi), outJ = lerp(inJ + 0.1, bar[j] - 0.7, fj);
           let sI = inI, sJ = inJ;   // where the pale asphalt starts: past the gravel, or past the green band (side by side, not overlapping)
           if (S2 && S2[i] > 0 && S2[j] > 0) { sI = Math.min(w + T.curbW + S2[i], bar[i] - 0.7); sJ = Math.min(w + T.curbW + S2[j], bar[j] - 0.7); }
-          else if (fi && fj) { sI = Math.min(outI, inI + 2.4); sJ = Math.min(outJ, inJ + 2.4); const a = Pt(i, side * inI, yI);
+          else if (fi && fj) { sI = Math.min(outI, w + 2.45 + KE[i]); sJ = Math.min(outJ, w + 2.45 + KE[j]); const a = Pt(i, side * inI, yI);
             gb.get(a[0], a[2]).quadUp(a, Pt(i, side * sI, yI), Pt(j, side * sJ, yJ), Pt(j, side * inJ, yJ), [grn, grn, grn, grn]); }
           if (sI > outI - 0.05 && sJ > outJ - 0.05) continue;
           const a = Pt(i, side * sI, yI), b = Pt(i, side * outI, yI), c = Pt(j, side * outJ, yJ), d = Pt(j, side * sJ, yJ), uvp = (p) => [p[0] / 8, -p[2] / 8];
@@ -315,6 +326,10 @@
       if (side < 0) { p = p.reverse(); uv = uv.slice().reverse(); c = c.slice().reverse(); }
       return gt.row(p, c, uv);
     };
+    const tyreCap = (gt, i, side, u) => {   // the end of a tyre wall: closed, seen from both ways
+      const bar = barF(i, side), P4 = [[0.1, -0.1], [0.1, 0.95], [0.9, 0.95], [0.9, -0.1]].map(([o, y]) => PtF(i, side * (bar + o), y)), uv = [[u, 0.02], [u, 0.98], [u + 0.27, 0.98], [u + 0.27, 0.02]], c = [W1, W1];
+      for (const [a, b, d, e] of [[0, 1, 3, 2], [3, 2, 0, 1]]) gt.link(gt.row([P4[a], P4[b]], c, [uv[a], uv[b]]), gt.row([P4[d], P4[e]], c, [uv[d], uv[e]]), 0, 1);
+    };
     for (let c0 = 0; c0 < N; c0 += CH) {
       const gr = new RB(), gt = new RB(true), c1 = Math.min(c0 + CH, N), accs = [c0 * ds]; for (let n = 1; n <= c1 - c0; n++) accs.push(accs[n - 1] + ds);
       const accF = (f) => { const a = Math.max(c0, Math.floor(f)); return accs[a - c0] + (f - a) * ds; };   // (metres along the samples, summed as the tyre walls' texture has always run)
@@ -322,9 +337,10 @@
         let prev = -1, pk = -2; const nR = run.length;
         for (let q = 0; q < nR; q++) {
           const ii = run[q], whole = ii === Math.round(ii), i = ((Math.round(ii) % N) + N) % N, k = kindAt(i, side), acc = accF(ii), e0 = q === 0 && run.z0, e1 = q === nR - 1 && run.z1;
-          if (prev >= 0 && k !== pk) { if (pk === 2) gt.link(prev, tyreRow(gt, ii, side, acc / 3), 0, 2); else if (pk >= 0) gr.link(prev, railRow(gr, ii, side, pk), 0, 4); prev = -1; }   // the old kind runs up to here
+          if (prev >= 0 && k !== pk) { if (pk === 2) { gt.link(prev, tyreRow(gt, ii, side, acc / 3), 0, 2); tyreCap(gt, ii, side, acc / 3); } else if (pk >= 0) gr.link(prev, railRow(gr, ii, side, pk), 0, 4); prev = -1; }   // the old kind runs up to here
           if (k < 0) { pk = k; continue; }
           const r = k === 2 ? tyreRow(gt, ii, side, acc / 3) : railRow(gr, ii, side, k);
+          if (k === 2 && (e0 || e1 || (prev < 0 && !(q === 0 && kindAt((i + N - 1) % N, side) === 2)))) tyreCap(gt, ii, side, acc / 3);
           if (prev >= 0) { if (k === 2) gt.link(prev, r, 0, 2); else gr.link(prev, r, 0, 4); } prev = r; pk = k;
           if (k === 0 && (e0 || e1 || (whole && ii % 2 === 0 && ii < c0 + CH))) { const f = ii + (e0 ? 0.05 : e1 ? -0.05 : 0), p = PtF(f, side * (barF(f, side) + 0.24), 0); posts.add(p[0], p[1] - 0.35, p[2], T.hd[i], 1, 1.25); }   // (a post at the rail's end by a mouth too)
           if (k >= 1 && whole) fence[side2(side)][i] = k;
@@ -509,6 +525,48 @@
       addM(gc, aMat);
     }
 
+    /* ---- the mouths of the underpasses (def.portals: OpenStreetMap's tunnels under the circuit). The ground's cells are too coarse for the
+       ramps down to them, so nothing is cut: where the ground lies below the road the opening shows in its concrete front, elsewhere only the
+       parapet over it and the tops of the ramp's two walls ---- */
+    if (def.portals) {
+      const cw = [0.66, 0.66, 0.64], ct = [0.76, 0.76, 0.73], dk = [0.2, 0.21, 0.22], gp = new Chunks(256), ge = new Chunks(256, true), uvg = (p) => [p[0] / 14, -p[2] / 14];
+      for (const [x, z, ux, uz, W, H] of def.portals) {
+        const g = gp.get(x, z), vx = -uz, vz = ux, ang = Math.atan2(vz, vx), y = nrGround(x + ux, z + uz), n = nrNear(x, z), op = n.i >= 0 ? clamp(T.hy[n.i] - y - 0.3, 0, H) : 0, open = op > 1.2;
+        const top = open ? op + 0.7 : 1, y1 = Math.min(y, nrGround(x + vx * W / 2, z + vz * W / 2), nrGround(x - vx * W / 2, z - vz * W / 2));
+        box(g, x - ux * 0.25, y1 - 0.5, z - uz * 0.25, W + 1, y + top - y1 + 0.5, 0.5, ang, cw, ct);
+        if (open) box(g, x + ux * 0.02, y - 0.3, z + uz * 0.02, W, op + 0.3, 0.06, ang, dk, dk);
+        for (const s of [-1, 1]) for (let q = 0; q < 3; q++) {   // the ramp's walls, stepping down outwards
+          const o = 1.4 + q * 2.8, px = x + ux * o + vx * s * (W / 2 + 0.2), pz = z + uz * o + vz * s * (W / 2 + 0.2), yg = nrGround(px, pz);
+          box(g, px, yg - 0.6, pz, 2.85, 0.6 + (open ? Math.max(0.5, (op + 0.4) * (1 - q * 0.3)) : 0.8 - q * 0.2), 0.3, Math.atan2(uz, ux), cw, ct);
+        }
+        if (open) {   // the earth over the tunnel, from the front's top back to where the ground is as high (else the front stood bare on the bank)
+          let p0 = null; const ht = y + op, c = W / 2 + 0.5;
+          for (let q = 0; q <= 24; q += 3) {
+            const bx = x - ux * (q + 0.25), bz = z - uz * (q + 0.25), row = []; if (q && nrNear(bx, bz).dd < 3) break;
+            let hi = 0;
+            for (const s of [-1, 1]) { const at = (e) => nrGround(bx + vx * s * e, bz + vz * s * e); let e = c, d = ht - at(c); if (d > 0) { for (let m = 0; m < 6; m++) e = c + 1.3 * Math.max(0, ht - at(e)); } hi = Math.max(hi, d);
+              const A = [bx + vx * s * c, d > 0 ? ht : at(c) - 0.05, bz + vz * s * c], B = [bx + vx * s * e, at(e) - 0.05, bz + vz * s * e]; if (s < 0) row.push(B, A); else row.push(A, B); }
+            if (p0) for (let k = 0; k < 3; k++) { const Q = [p0[k], p0[k + 1], row[k + 1], row[k]]; ge.get(bx, bz).quadUp(...Q, Q.map(v => nrGCol(v[0], v[2])), Q.map(uvg)); }
+            p0 = row; if (hi <= 0) break;
+          }
+        }
+        exclPush(x + ux * 4, z + uz * 4, W / 2 + 4);
+      }
+      // the walls (def.zidovi), 1 m over the ground, their tops along it
+      for (const L of def.zidovi || []) for (let k = 0; k < L.length - 2; k += 2) {
+        const ax = L[k], az = L[k + 1], dx = L[k + 2] - ax, dz = L[k + 3] - az, l = Math.hypot(dx, dz), n = Math.max(1, Math.ceil(l / 3)), ex = -dz / l * 0.15, ez = dx / l * 0.15;
+        for (let m = 0; m < n; m++) {
+          const q = [m / n, (m + 1) / n].map(f => { const px = ax + dx * f, pz = az + dz * f; return [px, nrGround(px, pz), pz]; }), I = [(q[0][0] + q[1][0]) / 2, (q[0][1] + q[1][1]) / 2, (q[0][2] + q[1][2]) / 2], g = gp.get(I[0], I[2]);
+          const v = (e, s, h) => [q[e][0] + ex * s, q[e][1] + h, q[e][2] + ez * s];
+          for (const s of [-1, 1]) g.quadO(v(0, s, -0.5), v(1, s, -0.5), v(1, s, 1), v(0, s, 1), cw, I);
+          g.quadO(v(0, -1, 1), v(1, -1, 1), v(1, 1, 1), v(0, 1, 1), ct, I);
+          for (const e of [0, 1]) if ((e ? m === n - 1 && k + 4 >= L.length : !m && !k)) g.quadO(v(e, -1, -0.5), v(e, 1, -0.5), v(e, 1, 1), v(e, -1, 1), cw, I);
+        }
+      }
+      ge.addTo(root, gMat, false, true);
+      gp.addTo(root, lMat, true, true);
+    }
+
     /* ---- the Eau Rouge brook (def.brook: its course, rust-brown with iron): water on the valley floor between muddy banks, through culverts under
        the road (concrete headwalls where it goes in and out); only near the track, where the ground is built ---- */
     let inBrook = () => false;   // (x, z, r): within r of the water (the fans' tents and cars keep out of it)
@@ -653,7 +711,7 @@
       for (let ii = T.idx(sm - half - 6), n = 0; n < (2 * half + 12) / ds; n++, ii = (ii + 1) % N) if (!fence[side2(side)][ii]) fence[side2(side)][ii] = 1;
       if (wgt >= 2) for (let k = 0; k < wgt * 5; k++) {   // camping in the woods behind the crowd
         const s = sm + (R() - 0.5) * half * 2, [x, z, i] = onSide(s, side, 9 + R() * 22); if (nrSlope(x, z) > 0.45 || inBrook(x, z, 3)) continue;
-        const way = onWay(x, z, 3.2) || (OK && OK.on(x, z, 2));   // (on a way to a house: no camp there; the random stream runs on as before)
+        const way = onWay(x, z, 3.2) || (OK && OK.on(x, z, 2)) || nrNear(x, z).dd < 4;   // (on a way to a house, or within 4 m of the barrier of another part of the track: no camp there; the random stream runs on as before)
         if (R() < 0.55) { const rot = T.hd[i] + (R() - 0.5) * 0.6, col = tcols[Math.floor(R() * tcols.length)]; if (!way) tent(x, z, rot, col); }
         else { const rot = T.hd[i] + (R() - 0.5) * 0.8, col = vary(fans[Math.floor(R() * fans.length)], R, 0.2); if (!way) carPk(x, z, rot, col); }
       }
