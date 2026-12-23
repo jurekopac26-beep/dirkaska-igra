@@ -43,6 +43,14 @@ Kraj in podnebje, kot ga ima proga (vse iz OSM, javnih višinskih modelov in jav
 - **Ne spreminjaj tukaj:** oznake na cesti (dvojna rumena) ureja odprti PR #1008 (partyslo) v `js/world-portobelo.js` in `js/world-cesta.js`; ta dodelava jih ne spreminja.
 - **Viri raziskave:** © OpenStreetMap contributors (ODbL 1.0); Copernicus DEM GLO-30; ESA WorldCover 2021 (CC BY 4.0); Meta / WRI Canopy Height (CC BY 4.0); World Bank Climate Knowledge Portal (Panama); EGU General Assembly 2012, povzetek EGU2012-7968 (CC BY 3.0); PanamaLex (formacija Ocú); UNESCO WHC 135 (javni opis).
 
+## Dodelava 21. 12. (manjkajoče iz OSM)
+
+- **Hiše ostanejo, kot so bile** (odločitev uporabnika 21. 12.: možnost C, samo dodano iz OSM; nov videz z ločenimi okni, hodniki in pločevino ni sprejet).
+- **Dodano iz OSM** (`js/world-realizem15-portobelo.js`): peščeno parkirišče na zalivski strani prvega ovinka (w668843829, `surface=dirt` po dovozni cesti w668843826), betonske stopnice do trdnjave (w113896860), avtobusno postajališče (n5373764526: samo drog s prazno tablo, ker so nadstrešek, klop in koš označeni z »no«), mreža na igrišču za odbojko (w668708899).
+- **Ne rišemo:** kamniti most in tlakovana pot (w1258861071, w670927182), klopi in informacijska tabla v parku so znotraj ograje proge; tlakovani most w670927184 je za hišo ob robu obale; telovadnica na prostem nima vrisanih naprav.
+- **Približki:** širina stopnic 1,6 m, velikost in barva table, višina mreže. OSM vodi prvi potok čez parkirišče, zato je tam odprta struga.
+- Črta proge, ograje, robniki in fizika so nespremenjeni (`gravelAt`, `curbAt` prav tako).
+
 ## Dodelava 8. 12. (merilo Pikes Peak, O-28-6)
 
 - **Brez snega:** svet ima `noSnow` (9,5° N, 4 m: snega tu ni); zimski meni pomeni sušno dobo (`js/world-portobelo.js`).

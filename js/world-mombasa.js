@@ -132,7 +132,7 @@
       if (sd > -22 && h < 3.0) { const t = sstep(-22, -6, sd) * sstep(3.0, 1.2, h); r = lerp(r, 1.1, t); g = lerp(g, 1.0, t); b = lerp(b, 0.82, t); }
       if (dd < 4) { const t = sstep(4, 0.5, dd); r = lerp(r, 0.86, t); g = lerp(g, 0.8, t); b = lerp(b, 0.72, t); }
       o[0] = r; o[1] = g; o[2] = b; return o; };
-    const OB = World.ext.mombasaOb ? World.ext.mombasaOb({ eh, EHC, exclPush, seaD, inFort, root, tex }) : null;   // (the car parks, the parks, the golf course and its ponds of OSM, laid on the ground: js/world-mombasa-obcestje.js)
+    const OB = World.ext.mombasaOb ? World.ext.mombasaOb({ eh, EHC, exclPush, seaD, inFort, root, tex, stranske: def.stranske }) : null;   // (the car parks, the parks, the golf course and its ponds of OSM, laid on the ground: js/world-mombasa-obcestje.js)
     const gMat = new THREE.MeshLambertMaterial({ map: ownTex(moGroundTex()), vertexColors: true });
     const tiles = [];
     const loop = [];   // (a tile inside the road's convex hull that the corridor leaves out gets the coarse ring's tile: no hole of far land in the menu's model or from the hill)
@@ -193,6 +193,7 @@
       for (const q of xk.get(c0 / RC) || []) layX(gl, q);
       addM(gr, aMat); addM(gl, lMat);
     }
+    const PL = World.ext.mombasaPlocnik({ T, N, RC, dS, PtF, wAtF, barF, vergeAt, tek, stranske: def.stranske, naCesti: OB ? OB.naCesti : () => false, root, tex });   // (the town's pavements: js/world-mombasa-mesto.js)
     {   // the chequered lines: the start, the finish
       const gq = new GB(true), HYp = (p) => T.hy[p[3]];
       for (const s0 of [sStart, sFin]) {
@@ -286,7 +287,7 @@
     const WIN = [[0.3, 0.32, 0.34], [0.42, 0.36, 0.3], [0.36, 0.44, 0.48]];
     const house = (g, bx, bz, Lb, Wb, ang, y0, hh, flat, wc) => {
       box(g, bx, y0 - 0.5, bz, Lb, hh + 0.5, Wb, ang, wc, vary([0.72, 0.68, 0.62], R, 0.05), true);
-      for (let f = 1; f <= Math.round(hh / 3.1); f++) box(g, bx, y0 + f * 3.1 - 1.9, bz, Lb + 0.05, 1.0, Wb + 0.05, ang, WIN[Math.floor(crH(bx, bz, 13) * WIN.length)], null, true);   // (the rows of windows)
+      World.ext.mombasaOkna(g, bx, bz, Lb, Wb, ang, y0, hh, WIN[Math.floor(crH(bx, bz, 13) * WIN.length)]);   // (js/world-mombasa-mesto.js)
       if (flat) box(g, bx, y0 + hh, bz, Lb, 0.6, Wb, ang, wc.map(v => v * 0.92), [0.7, 0.64, 0.58]);
       else gable(g, bx, y0 + hh, bz, Lb + 0.6, Wb + 0.6, Math.min(2.4, Wb * 0.22), ang, ROOF[Math.floor(crH(bx, bz, 14) * ROOF.length)], wc);
     };
@@ -551,6 +552,7 @@
     scen.addTo(sceneryGroup, matV, true, true);
     crowdFinish(CR, root, out);
     out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, fill: nFill, front: nFront, stone: nStone, fans: nFans, rocks: out.rocks, rob };   // (read by the tests)
+    out.stats.plocnik = PL;
     if (SC) Object.assign(out.stats, { stranske: SC.n, stebricki: nPost });
     if (dan) out.stats.dan = dan;
     return out;
