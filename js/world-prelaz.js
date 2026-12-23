@@ -1223,7 +1223,8 @@
     for (const e of CR.circ) exclPush(e.x, e.z, e.r);
 
     /* ---- the trees and shrubs (instanced per 96 m chunk): spruce in the forest (lc 1), dwarf pine and juniper in mats (lc 2), a few dwarf pines on the
-       pasture; none on the rock, the scree, the snow or the cliffs ---- */
+       pasture; none on the rock, the scree, the snow or the cliffs. L.vegLC(x, z, c): a pass's own class for them alone (Gudauri's woods
+       and scrub from the map, js/world-gudauri-obcestje.js); the ground's stays ---- */
     const tMatT = ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut);
     const larch = L.forest === 'larch', med = L.forest === 'med';   // (the forest's tall trees first: the spruce, or the larch and then the stone pine in tk[3]; the Mediterranean's: the Aleppo pine, the macchia, the càrritx, the holm oak)
     const tk = (larch ? [3, 1, 2, 4] : med ? [5, 6, 7, 8] : [0, 1, 2]).map(k => new IChunks(plTreeGeo(k), tMatT, 96));
@@ -1239,7 +1240,7 @@
           const hd = vrDist(x, z); if (hd > LOD.radius(240)) continue;
           if (hd > LOD.radius(90) && ((Math.floor(xx / SP) + Math.floor(zz / SP)) & 1)) continue;   // (farther out every other spot)
           if (L.treeFar && hd > LOD.radius(L.treeFar) && (Math.floor(zz / SP) & 1)) continue;   // (L.treeFar: beyond it one spot in four, its draws as ever)
-          const c = vrLC(x, z), p = med ? (c === 1 ? 0.5 : c === 2 ? 0.55 : c === 0 ? 0.16 : c === 7 ? 0.07 : c === 4 ? 0.02 : 0)   // (the karst: shrubs and tussocks in the grass, a few in the cracks of the bare rock)
+          const c0 = vrLC(x, z), c = L.vegLC ? L.vegLC(x, z, c0) : c0, p = med ? (c === 1 ? 0.5 : c === 2 ? 0.55 : c === 0 ? 0.16 : c === 7 ? 0.07 : c === 4 ? 0.02 : 0)   // (the karst: shrubs and tussocks in the grass, a few in the cracks of the bare rock)
             : c === 1 ? 0.55 : c === 2 ? 0.62 : c === 0 ? 0.015 + 0.05 * sstep(0.62, 0.8, P.n5(x * 1.3 + 40, z * 1.3)) : 0;
           if (r1 > p) continue;
           const nn = vrNear(x, z); if (nn.i >= 0 && nn.dd < 2.2) continue; if (holds && nn.i >= 0 && nn.dd < 7) hold(x, z, 0.35);
