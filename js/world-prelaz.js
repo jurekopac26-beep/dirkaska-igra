@@ -82,7 +82,7 @@
       fans: [[0.95, 0.95, 0.95], [0.12, 0.26, 0.62], [0.84, 0.14, 0.14], [0.98, 0.82, 0.12], [0.2, 0.5, 0.32], [0.95, 0.5, 0.14], [0.12, 0.14, 0.2], [0.55, 0.62, 0.7]],
       cars: [[0.9, 0.9, 0.88], [0.2, 0.22, 0.25], [0.62, 0.64, 0.66], [0.14, 0.3, 0.55], [0.7, 0.16, 0.12], [0.8, 0.78, 0.72]],
       roofs: [[0.62, 0.36, 0.24], [0.56, 0.32, 0.22], [0.52, 0.5, 0.46], [0.68, 0.44, 0.3]],   // (the island's terracotta tiles, the stone)
-      sheep: 0, portal: 0, forest: 'med', treeline: 9000, shrubR: 110, bkCap: 4, bkTol: 0.6, bkRock: 0.7,   // (every wall between the legs at most 4 m, the user's word of 23. 12. 2026: OpenStreetMap has none there; the slope below it steep rock and scrub)
+      sheep: 0, portal: 0, forest: 'med', treeline: 9000, shrubR: 110, bkCap: 4, bkTol: 0.6, bkRock: 0.7, bkClear: 0.3, bkEven: 1,   // (every wall between the legs at most 4 m, the user's word of 23. 12. 2026: OpenStreetMap has none there; the slope below it steep rock and scrub)
       far: { lo: [0.44, 0.45, 0.36], hi: [0.64, 0.63, 0.6], dw: [0.3, 0.33, 0.23], snow: 9000, tree: [550, 200], fc: [0.21, 0.27, 0.17], rk: [350, 800], dwb: [0, 150, 900, 650], wet: [0.1, 0.3, 0.48], hz: [0.5, 0.35] },
     },
     // Kotor (Montenegro, the Bay of Kotor): the steep karst slope over the bay under Krstac: pale grey limestone in ribs, slabs and bare
@@ -541,14 +541,20 @@
         const bar = side > 0 ? T.br[i] : T.bl[i], o0 = bar + 0.42, y = T.hy[i], at = (o) => [T.px[i] + T.nx[i] * side * o, T.pz[i] + T.nz[i] * side * o];
         const other = (o) => { const [x, z] = at(o), n = vrNear(x, z); return n.i >= 0 && Math.abs(n.i - i) * T.ds > 40 && T.hy[n.i] < y - 4 && !xPair(i, n.i) ? n : null; };
         if (![1, 6, 12, 18].some(d => { const n = other(o0 + d); return n && n.dd < 3; })) continue;   // (a quick look first: most of the road has no leg below it)
-        let oL = -1, hl = 0;
-        for (let o = o0; o < o0 + 26; o += 0.5) { const n = other(o); if (n && n.dd < 0.5) { oL = o; hl = T.hy[n.i]; break; } }
+        let oL = -1, hl = 0, oF = 0;
+        for (let o = o0; o < o0 + 26; o += 0.5) { const n = other(o); if (n && n.dd < 0.5) { oL = o; hl = T.hy[n.i]; oF = o - Math.min(0.5, 0.5 - n.dd); break; } }
         const H = y - hl; if (oL < 0 || H / Math.max(0.5, oL - o0) < 1.2) continue;
         const ob = Math.max(o0, Math.min(o0 + 0.05 * H, oL - 0.5)); a[i] = { p: [[o0, -0.08], [ob, -H - 0.6]], o1: Math.max(ob + 0.8, oL + 0.4), hl };
         if (L.bkCap && H + 0.6 > L.bkCap + (L.bkTol ?? 1.5)) { const cw = L.bkCap, of = Math.max(o0, Math.min(o0 + 0.05 * cw, oL - 0.5)), toe = Math.max(of + 0.6, oL - 0.3);   // (L.bkCap: the wall only so high, a steep bank of rock and scrub from its foot down to the lower leg)
-          a[i].p = [[o0, -0.08], [of, -cw]]; a[i].bank = [[of, -cw], [toe, -H - 0.6]]; a[i].o1 = Math.max(toe + 0.8, oL + 0.4); } }
+          a[i].p = [[o0, -0.08], [of, -cw]]; a[i].bank = [[of, -cw], [toe, -H - 0.6]]; a[i].oF = oF; a[i].o1 = Math.max(toe + 0.8, oL + 0.4); } }
       for (let i = 1; i < N - 1; i++) if (a[i] && !a[i - 1] && !a[i + 1]) a[i] = null;   // (no lone slivers)
       if (L.embank) for (let i = 0, m = Math.round(16 / T.ds); i < N;) { if (!a[i]) { i++; continue; } let j = i; while (j < N && a[j]) j++; if (j - i < m) a.fill(null, i, j); i = j; }   // (L.embank: nor a bank shorter than 16 m, where the slope is just at the limit: the ground's own slope there)
+      if (L.bkEven) {   // (L.bkEven, Sa Calobra's: the bank's toe not in the search's half-metre steps, which folded a steep bank into jagged light and dark
+        // triangles, but where the lower leg's barrier begins, evened over the neighbours ~6 m either way, never nearer to that leg than 0.2 m)
+        const ev = a.map((b, i) => { if (!b || !b.bank) return null; let w = 0, o = 0, h = 0;
+          for (let d = -3; d <= 3; d++) { const q = a[i + d]; if (!q || !q.bank) continue; const g = 4 - Math.abs(d); w += g; o += g * q.oF; h += g * (T.hy[i + d] + q.bank[1][1]); }
+          return [Math.max(b.bank[0][0] + 0.6, Math.min(o / w, b.oF + 0.3)), h / w - T.hy[i]]; });
+        ev.forEach((e, i) => { if (e) a[i].bank[1] = e; }); }
       for (let i = 0; i < N; i++) if (a[i]) { const o0 = a[i].p[0][0];   // (hashed by the cells the shelf crosses, for the terrain's look-up)
         for (const o of [o0 - 6, o0, a[i].o1]) { const k = Math.floor((T.px[i] + T.nx[i] * side * o) / BKC) * 65536 + Math.floor((T.pz[i] + T.nz[i] * side * o) / BKC);
           for (let da = -1; da <= 1; da++) for (let db = -1; db <= 1; db++) { const kk = k + da * 65536 + db; let Lq = BKH.get(kk); if (!Lq) BKH.set(kk, Lq = []); if (Lq[Lq.length - 1] !== si * N + i) Lq.push(si * N + i); } } }
@@ -770,8 +776,8 @@
               const bOf = (b, k, ob) => { if (b) return b.bank || [b.p[1], b.p[1]]; const o = (side > 0 ? T.br[k] : T.bl[k]) + 0.42, d = o - ob.p[0][0]; return [[ob.bank[0][0] + d, ob.bank[0][1]], [ob.bank[1][0] + d, ob.bank[1][1]]]; };
               // three rows down the bank (its top, a ledge of rock or a clump of scrub a little out from the straight line, its toe), in patches
               // of grey limestone and dark scrub along it (~6-12 m), darker towards the toe
-              const ba = bOf(bi, i, bj), bb = bOf(bj, j, bi), rc = L.rockCols, sh = L.bkGrass || L.shrub, P3 = (k, e) => { const t = e[0], f = e[1], h = 0.45 + 0.12 * (rpHash(k >> 2, 65 + si) - 0.5);
-                return [t, [lerp(t[0], f[0], h) + (0.5 + 1.1 * (P.n2(k * T.ds / 7, si * 9.1) - 0.5)) * 0.6, lerp(t[1], f[1], h)], f]; };
+              const ba = bOf(bi, i, bj), bb = bOf(bj, j, bi), rc = L.rockCols, sh = L.bkGrass || L.shrub, P3 = (k, e) => { const t = e[0], f = e[1], h = 0.45 + 0.12 * ((L.bkEven ? P.n2(k * T.ds / 16, 65 + si) : rpHash(k >> 2, 65 + si)) - 0.5);
+                return [t, [lerp(t[0], f[0], h) + (0.5 + 1.1 * (P.n2(k * T.ds / (L.bkEven ? 16 : 7), si * 9.1) - 0.5)) * 0.6, lerp(t[1], f[1], h)], f]; };
               // (L.bkRock, 0-1: less scrub and more bare rock on the bank)
               const bc = (k, r) => { const z = sstep(0.6, 0.76, P.n2(k * T.ds / 9, 3.3 + si * 5.7)), w = P.n2(k * T.ds / 5, 7.7 + si * 3.1), g = [0, 1, 2].map(c => lerp(rc[0][c], rc[3][c], w)), m = lerp(0.2, 0.92, 1 - z) * (r === 1 ? 1 : 0.85) * (1 - (L.bkRock || 0)), dk = [0.94, 0.86, 0.7][r] * (0.92 + 0.12 * rpHash(k >> 1, 63 + si));
                 return [lerp(g[0], sh[0], m) * dk, lerp(g[1], sh[1], m) * dk, lerp(g[2], sh[2], m) * dk]; };
@@ -1274,12 +1280,17 @@
     if (L.bkCap && med) {   // the scrub on the banks under the low walls between the legs (L.bkCap, Kotor's): the macchia's bushes every few metres down
       // the bank, now and then a small holm oak on its lower half (the real slope between the legs is green with them)
       const RB = rng(L.seed + 67), clump = new IChunks(plTreeGeo(9), tMatT, 96);
+      // (L.bkClear, Sa Calobra's: none whose crown would hang over the asphalt of any leg, the lower one's above all, with so many metres to spare: its
+      // widest reach round its stem and its top against every sample of the road; the draws below stay the same, so the others stand where they stood)
+      const reach = (ic) => { const p = ic.base.attributes.position.array; let r = 0, h = 0; for (let k = 0; k < p.length; k += 3) { r = Math.max(r, Math.hypot(p[k], p[k + 2])); h = Math.max(h, p[k + 1]); } return [r, h]; };
+      const rcC = L.bkClear && reach(clump), rcO = L.bkClear && reach(tk[3]);
+      const hangs = (x, y, z, wid, hgt, rc) => { const R = T.w + rc[0] * wid + L.bkClear, top = y + rc[1] * hgt; for (let k = 0; k < N; k++) { const dx = x - T.px[k], dz = z - T.pz[k]; if (dx * dx + dz * dz < R * R && top > T.hy[k]) return true; } return false; };
       for (const [si, side] of [[0, -1], [1, 1]]) for (let i = 0; i < N; i++) { const b = bk[si][i]; if (!b || !b.bank) continue;
         const r1 = RB(), r2 = RB(), r3 = RB(), r4 = RB(); if (r1 < 0.6) continue;
         const [t, f] = b.bank, oak = r3 < 0.08 && f[1] < -6, u = oak ? 0.55 + 0.25 * r2 : 0.15 + 0.7 * r2, o = lerp(t[0], f[0], u) + 0.35, yy = T.hy[i] + lerp(t[1], f[1], u) - 0.3;
         const x = T.px[i] + T.nx[i] * side * o, z = T.pz[i] + T.nz[i] * side * o;
-        if (oak) { const hgt = 3.8 + r4 * 3; tk[3].add(x, yy, z, r1 * 70, hgt * (0.75 + r2 * 0.2), hgt, [0.9 + r3 * 0.16, 0.92 + r4 * 0.14, 0.92 + r2 * 0.12]); }
-        else clump.add(x, yy, z, r1 * 70, 3.6 + r2 * 2.8, 2.0 + r4 * 1.8, [0.86 + r3 * 0.26, 0.9 + r4 * 0.18, 0.88 + r2 * 0.14]);
+        if (oak) { const hgt = 3.8 + r4 * 3, wid = hgt * (0.75 + r2 * 0.2); if (rcO && hangs(x, yy, z, wid, hgt, rcO)) continue; tk[3].add(x, yy, z, r1 * 70, wid, hgt, [0.9 + r3 * 0.16, 0.92 + r4 * 0.14, 0.92 + r2 * 0.12]); }
+        else { const wid = 3.6 + r2 * 2.8, hgt = 2.0 + r4 * 1.8; if (rcC && hangs(x, yy, z, wid, hgt, rcC)) continue; clump.add(x, yy, z, r1 * 70, wid, hgt, [0.86 + r3 * 0.26, 0.9 + r4 * 0.18, 0.88 + r2 * 0.14]); }
         nTrees++; }
       clump.addTo(root, true); }
     tk.forEach((t, k) => t.addTo(root, !(L.shrubShadow === 0 && (k === 1 || k === 2))));   // (L.shrubShadow 0: the dwarf pine and the juniper cast none)
