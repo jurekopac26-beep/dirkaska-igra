@@ -281,11 +281,29 @@
   const dense = (W) => { const P = []; for (let q = 2; q + 3 < W.length; q += 2) { const ax = W[q], az = W[q + 1], bx = W[q + 2], bz = W[q + 3], n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 2));
     for (let t = q > 2 ? 1 : 0; t <= n; t++) P.push([ax + (bx - ax) * t / n, az + (bz - az) * t / n]); } return P; };
 
+  // the main road at the junction under the castle (2540 m; the cards, 23. 12. 2026): OSM way 1537287677 (secondary, asphalt, 3 lanes: two towards
+  // the junction, one away) from the junction's node, then 1187075392 (2 lanes), 290 m of them, in the track's metres. OSM has no widths and no
+  // markings: 3.5 m a lane, the third lane's end over 20 m and the white lines (the edges, a solid one between the two directions, a broken one
+  // between the two lanes of one direction and in the middle of the 2-lane part) are assumed. The race turns right off it: to look at only
+  const MAIN = dense(['', 0, -766.1, 909.3, -748.2, 972.5, -733.5, 1024.6, -705.8, 1126, -698, 1152.6, -694.8, 1174.1, -694.1, 1193.6]), MAIN3 = 65.6, MAINS = [0];
+  for (let k = 1; k < MAIN.length; k++) MAINS.push(MAINS[k - 1] + Math.hypot(MAIN[k][0] - MAIN[k - 1][0], MAIN[k][1] - MAIN[k - 1][1]));
+  const sm01 = (t) => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
+  const mainLane3 = (s) => 1 - sm01((s - MAIN3) / 20), mainHalf = (s) => 3.75 + 1.75 * mainLane3(s);   // (how much of the third lane there is; half the asphalt's width)
+
   // before the terrain and the trees: P2 level across, its slope the road's beside it; no trees on the ways, the marks and in the viewpoints' sight
   function keepOut(excl) {
     const A = World.api, T = A.T;
     for (let k = 0; k <= 12; k++) { const [x, z] = p2At(k / 12, 0.5), n = A.vrNear(x, z); if (n.i >= 0) A.VR.pads.push({ x, z, r: 8, b: 9, h: T.hy[n.i] - 0.25 }); excl(x, z, 9); }
     for (const W of WAYS) { const h = WAYC[W[0]][0] / 2; dense(W).forEach(([x, z]) => excl(x, z, h + 0.8)); }
+    // the main road: no trees on it; from 30 m on the ground level across it (a pad every 2 m, each flat 7 m around, so the ground at a point is
+    // the pad's 7 m ahead: the grade G is read 7 m back). G is the terrain's height evened out over ±24 m, at 23 m the builder's own ground there
+    // (0.5 m under the race road: nearer the junction its blend from the road's level stays as it is, it is even enough)
+    { const raw = MAIN.map(([x, z]) => A.vrDem(x, z)), n = MAIN.length, n0 = A.vrNear(MAIN[0][0], MAIN[0][1]), S0 = 23, AH = 7;
+      const ev = raw.map((_, k) => { let a = 0, c = 0; for (let q = Math.max(0, k - 12); q <= Math.min(n - 1, k + 12); q++) { a += raw[q]; c++; } return a / c; });
+      const evAt = (s) => { let k = 1; while (k < n - 1 && MAINS[k] < s) k++; const t = Math.max(0, Math.min(1, (s - MAINS[k - 1]) / (MAINS[k] - MAINS[k - 1]))); return ev[k - 1] + (ev[k] - ev[k - 1]) * t; };
+      const d0 = n0.i >= 0 ? T.hy[n0.i] - 0.5 - evAt(S0) : 0, G = (s) => evAt(s) + d0 * (1 - sm01((s - S0) / 50));
+      MAIN.forEach(([x, z], k) => { const s = MAINS[k], hw = mainHalf(s); excl(x, z, hw + 1.5);
+        if (s >= S0 + AH) A.VR.pads.push({ x, z, r: hw + 1.5, b: 7, h: G(s - AH) }); }); }
     for (const [x, z] of SURVEY) excl(x, z, 1.5);
     excl(ADIT[0], ADIT[1], 4); excl(HUT[0], HUT[1], 6);
     for (const [x, z, dirs] of VIEWS) { excl(x, z, 6); for (const [dx, dz] of dirs) for (let d = 8; d <= 40; d += 6) excl(x + dx * d, z + dz * d, 3 + d * 0.12); }
@@ -320,6 +338,39 @@
         prev = cur; if (k % 3 === 0) ctx.CR.avoid(x, z, h + 0.3);
       }
     }
+    // the main road at the junction: asphalt as the service roads', up to the race's own asphalt (a point on that moves to its edge), fading out
+    // over its last 30 m; the lines a mesh of their own (white, no texture)
+    const lines = new RB(false, true);
+    { const n = MAIN.length, Lm = MAINS[n - 1], NC = 10, far = MAIN[20], col = WAYC.r[1], EDGE = 0.15;
+      const nrm = (k) => { const a0 = MAIN[Math.max(0, k - 1)], a1 = MAIN[Math.min(n - 1, k + 1)], dl = Math.hypot(a1[0] - a0[0], a1[1] - a0[1]) || 1; return [-(a1[1] - a0[1]) / dl, (a1[0] - a0[0]) / dl]; };
+      const fade = (s) => sm01((Lm - s) / 30);
+      const snap = (x, z) => { const q = A.vrNear(x, z), i = q.i; if (i < 0 || Math.abs(q.lat) > T.wAt(i) + EDGE) return [x, z, 0];
+        const tx = Math.cos(T.hd[i]), tz = Math.sin(T.hd[i]), f = tx * (x - T.px[i]) + tz * (z - T.pz[i]), sg = -tz * (far[0] - T.px[i]) + tx * (far[1] - T.pz[i]) < 0 ? -1 : 1, w = T.wAt(i) + EDGE;
+        return [T.px[i] + tx * f - tz * sg * w, T.pz[i] + tz * f + tx * sg * w, 1]; };
+      // its surface: the ground, on the race road's verge that; across the verge's ditch at the fence line (13…19 m from the axis) level from one to the other
+      const surf = (x, z) => { const q = A.vrNear(x, z), a = Math.abs(q.lat); if (q.i < 0 || a > 19) return gH(x, z); const y = top(x, z); if (a < 13) return y;   // (beyond the verge `top` is not the ground: it keeps to the ditch's level)
+        const i = q.i, f = (Math.cos(T.hd[i]) * (x - T.px[i]) + Math.sin(T.hd[i]) * (z - T.pz[i])) / T.ds, j = T.idx((i + (f < 0 ? -1 : 1)) * T.ds), k = Math.min(1, Math.abs(f));
+        return Math.max(y, T.hy[i] * (1 - k) + T.hy[j] * k - 0.09 - 0.21 * (a - 13) / 6); };
+      let prev = null;
+      for (let k = 0; k < n; k++) { const [x, z] = MAIN[k], [nx, nz] = nrm(k), s = MAINS[k], hw = mainHalf(s), al = fade(s), pts = [], cols = [], uvs = [], on = [];
+        for (let j = 0; j <= NC; j++) { const f = -hw + 2 * hw * j / NC, [px, pz, o] = snap(x + nx * f, z + nz * f), t = 0.97 + 0.06 * hash(Math.round(px * 2), Math.round(pz * 2));
+          pts.push([px, surf(px, pz) + 0.085, pz]); cols.push([col[0] * t, col[1] * t, col[2] * t, al]); uvs.push([f / U, s / U]); on.push(o); }
+        const cur = { pts, cols, uvs, on, al, i: new Map() };
+        if (prev) { const rb = prev.al < 1 || al < 1 ? fading : solid, id = (r) => { if (!r.i.has(rb)) r.i.set(rb, rb.row(r.pts, r.cols, r.uvs)); return r.i.get(rb); }, a = id(prev), b = id(cur);
+          for (let j = 0; j < NC; j++) if (!(prev.on[j] && prev.on[j + 1] && on[j] && on[j + 1])) rb.link(a, b, j, j + 1); }
+        prev = cur; if (k % 3 === 0) ctx.CR.avoid(x, z, hw + 0.3);
+      }
+      // the lines: [across (to the left of the way's direction; the lane towards the castle's side is the one away from the junction), broken, from, to]
+      const at = (s, f) => { let k = 1; while (k < n - 1 && MAINS[k] < s) k++; const t = (s - MAINS[k - 1]) / (MAINS[k] - MAINS[k - 1]), [nx, nz] = nrm(k), x = MAIN[k - 1][0] + (MAIN[k][0] - MAIN[k - 1][0]) * t + nx * f, z = MAIN[k - 1][1] + (MAIN[k][1] - MAIN[k - 1][1]) * t + nz * f; return [x, z]; };
+      const clear = ([x, z]) => { const q = A.vrNear(x, z); return q.i < 0 || Math.abs(q.lat) > T.wAt(q.i) + 1.2; }, LW = 0.075, WH = [0.84, 0.84, 0.82];
+      const piece = (fAt, s0, s1) => { let pi = -1; for (let s = s0; s < s1 + 0.01; s += Math.min(2, Math.max(0.5, s1 - s) || 2)) { const f = fAt(s), a = at(s, f - LW), b = at(s, f + LW);
+        if (!clear(a) || !clear(b)) { pi = -1; continue; }
+        const c = [WH[0], WH[1], WH[2], fade(s) * 0.92], i = lines.row([a, b].map(([x, z]) => [x, surf(x, z) + 0.1, z]), [c, c]); if (pi >= 0) lines.link(pi, i, 0, 1); pi = i; } };
+      for (const sd of [-1, 1]) piece((s) => sd * (mainHalf(s) - 0.4), 0, Lm);
+      piece((s) => 1.75 * mainLane3(s), 0, MAIN3 + 20);
+      for (let s = MAIN3 + 23; s + 3 < Lm; s += 9) piece(() => 0, s, s + 3);
+      for (let s = 12; s + 3 < MAIN3; s += 9) piece(() => -1.75, s, s + 3);
+    }
     // P2: asphalt within its outline, a row across it every metre
     { const [ox, oz] = P2O[0], L = Math.hypot(P2O[1][0] - ox, P2O[1][1] - oz), ux = (P2O[1][0] - ox) / L, uz = (P2O[1][1] - oz) / L, Q = P2O.map(([x, z]) => [(x - ox) * ux + (z - oz) * uz, (z - oz) * ux - (x - ox) * uz]);   // (along the long side, across it)
       const u0 = Math.min(...Q.map(q => q[0])) + 0.05, u1 = Math.max(...Q.map(q => q[0])) - 0.05, M = Math.ceil(u1 - u0); let pi = -1;
@@ -333,6 +384,8 @@
     const opt = { map: tex.sand, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 };
     for (const [rb, o] of [[solid, opt], [fading, { ...opt, transparent: true, depthWrite: false }]]) { if (rb.empty) continue;
       const m = new THREE.Mesh(rb.geometry(), new THREE.MeshLambertMaterial(o)); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'poti'; ctx.root.add(m); }
+    if (!lines.empty) { const m = new THREE.Mesh(lines.geometry(), new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }));
+      m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.renderOrder = 1; m.name = 'crte'; ctx.root.add(m); }
 
     // the steps from P2's footway up to the next one: earth steps with wooden risers, the handrail on their left (OSM handrail:left)
     for (const W of WAYS) { if (W[0] !== 's') continue; const P = dense(W), wd = [0.46, 0.35, 0.25], h = WAYC.s[0] / 2;
@@ -361,8 +414,9 @@
     // the castle's limestone in the verges and on the unpaved roads (the texture is brown: the colours only turn it pale); no snow poles: the road is
     // closed from 1 November to 30 April and not ploughed (OSM access:conditional, snowplowing=no)
     road: { line: 'none', shoulder: [0.66, 0.74, 0.84], gravel: [0.62, 0.7, 0.8] }, poles: null,
-    // the broadleaf wood after ESA WorldCover's tree cover, low growth in it; no crown over the road between the camera and the car (nearK)
-    trees: { kinds: ['broad'], forest: 0.34, h: [6, 13], young: 0.12, nearK: 0.45 },
+    // the broadleaf wood after ESA WorldCover's tree cover, low growth in it; no crown over the road between the camera and the car (nearK).
+    // Dense and tall (the cards, 23. 12. 2026): 2.7 times the trees, their height after the canopy heights in the data (medians 6–16 m, the tall ones 18–21 m)
+    trees: { kinds: ['broad'], forest: 0.935, h: [8, 19], young: 0.12, nearK: 0.45 },
     skiers: 0, nets: false, snowbanks: false,
     animals: [],
     rails: false, fans: 0.3,

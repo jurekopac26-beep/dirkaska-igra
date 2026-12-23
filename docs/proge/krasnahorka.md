@@ -45,6 +45,23 @@ Predpostavke (OSM jih ne pove): širine poti (kolovoz 2,5 m, steza 0,8 m, pešpo
 
 Predpostavke: asfalt na P2 (kot cesta skozenj; prej gramoz) in na servisni cesti 1537314273 (v OSM nima `surface`), širina cest 4,4 in 3,5 m, višina in videz stavbe. Vozlišči znakov ležita na osi ceste, zato je stran sklep: omejitve veljajo za pot 1214398630, ki se za promet proti startu začne tik pred prvim znakom, torej znak stoji na njegovi desni (naši levi) in nam kaže hrbet; za drugi znak je privzeto enako. Poraba (`tools/obremenitev.mjs`, 6 mest, največ): 138 → 139 klicev, 266 → 450 tisoč oglišč (gozd).
 
+**Po karticah uporabnika 23. 12. 2026** (partyslo; odgovori na #1627: asfalt 3, gozd 1, križišče 2; odcep pri 512 m in vrzel v ograji ostaneta). Samo videz; os, širina ceste, trki in vožnja so nespremenjeni:
+- **asfalt** ostane, kot je;
+- **gozd gost in visok**: 9730 → 25 924 dreves (2,66-krat), višine 8–19 m (prej 6–13 m), po višinah krošenj iz popisa (srednje 6–16 m, zgornje 18–21 m). Gostota in višine so za vso progo enake (`trees` v slogu); po odsekih jih skupni graditelj ne zna;
+- **glavna cesta v križišču pri 2540 m** (OSM poti 1537287677, `secondary`, asfalt, 3 pasovi, in 1187075392, 2 pasova): 294 m od križišča na levo, zadnjih 30 m zbledi; tla so od 30 m naprej zravnana počez, drevja na njej ni; znak STOP stoji ob njenem robu. **Črte so predpostavka** (robni, polna med smerema, prekinjena med pasovoma iste smeri in na dvopasovnem delu), prav tako širina pasu 3,5 m in iztek tretjega pasu čez 20 m: OSM pove samo število pasov.
+
+Poraba (`tests/browser/perf.test.mjs`, telefon, največ in povprečje): 138 → 143 klicev (127 → 129), 458 → 609 tisoč oglišč (385 → 505); meja 300 klicev in 900 tisoč oglišč. Referenca proge v `tests/golden/perf.json` (313 tisoč) je starejša od gozda iz 22. 12., zato je ta test rdeč že pred to spremembo; osveži jo Združevanje.
+
+| Prej | Potem |
+|---|---|
+| ![Gozd pri 900 m, prej](../slike/realizem/krasnahorka-kartice-900m-pred.webp) | ![Gozd pri 900 m, potem](../slike/realizem/krasnahorka-kartice-900m-po.webp) |
+| ![Križišče, 2520 m, prej](../slike/realizem/krasnahorka-kartice-2520m-pred.webp) | ![Križišče, 2520 m, potem](../slike/realizem/krasnahorka-kartice-2520m-po.webp) |
+| ![Križišče, 2545 m, prej](../slike/realizem/krasnahorka-kartice-2545m-pred.webp) | ![Križišče, 2545 m, potem](../slike/realizem/krasnahorka-kartice-2545m-po.webp) |
+
+Ocene odsekov po spremembi (1–5; kamera za avtom, 12 mest): 0–800 m gozd 4; 800–1400 m serpentine 4; 1400–2400 m travniki in gozd 4; 2400–2600 m križišče 4 (prej 2: glavne ceste ni bilo); 2600–3000 m P2 in vas 3 (gradbišči iz OSM nista narisani, samo obris); 3000–3400 m grajski hrib 3 (stavba pri 3150 m in širine odcepov so iz uvoznega bloka, makadam od 3295 m je ocena videza).
+
+Ostane (potrebuje izbiro uporabnika ali skupno kodo, zato ni narejeno): gostota in višina gozda po odsekih (skupni graditelj); črte po državnem predpisu prek `stranske` graditelja (Slovaške ni v skupni tabeli črt); vdolbina pri 3174 m, grbina pri 1208 m, širine odcepov in stavba pri 3150 m (uvozni blok proge); videz makadama od 3295 m; gradbišči; okras, ki ni iz OSM. Neznano: resnične črte, širine pasov in višina posameznih dreves.
+
 **Višine po popravljenem uvozu** (23. 12. 2026; orodje iz PR #2100): višinski model je bil prej prebran približno 15 m vstran. Črta ceste je ista, spremenijo se samo višine: start 623,8 → 622,0 m, cesta povprečno za 1,8 m, največ −6,5 m pri s ≈ 1476 m; največji naklon ostane 11,0 %. Z njimi so na novo izračunane višine stranskih cest (tudi ročno dodane pri 512 m), ploščadi pod gradom in stolpov. Vozila, šotori in stranišča dneva dirke se zdaj izognejo gledalcem (`folk` v `js/world-krasnahorka-dan.js`): po novih višinah bi gasilsko vozilo pri startu stalo med njimi, reševalno na cilju je že prej. **Odprtina v ograji pri 512 m desno** (508–514 m) je ustje makadamskega odcepa, ne napaka.
 
 | Višine, prej | Višine, potem |
