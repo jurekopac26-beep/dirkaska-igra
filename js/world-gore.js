@@ -383,13 +383,22 @@
       for (let i = 0; i < N; i++) { if (SR0.rez[si][i] & 3) { m[i] = 1; continue; } const bar = side > 0 ? T.br[i] : T.bl[i];
         for (const d of [0.3, 1, 2, 3.3]) { const o = side * (bar + d), x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o; if (SR0.krogi.some(k => (x - k[0]) ** 2 + (z - k[1]) ** 2 < k[2] * k[2])) { m[i] = 1; break; } } }
       for (let i = 0; i < N; i++) srMk[si][i] = m[i] || (i > 0 && m[i - 1]) || (i + 1 < N && m[i + 1]) ? 1 : 0; }
-    const bankH = (i, side) => { if (!(S.snowbanks && SN)) return 0; const o = side * ((side > 0 ? T.br[i] : T.bl[i]) + 1), x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o;
+    // (S.bankRound, metres, off by default: beside a side road's mouth the ploughed bank rises and widens from the ground over this length, a rounded end
+    // instead of a square one; without it the banks are what they were)
+    const bankEnd = S.bankRound && S.snowbanks && SN ? [0, 1].map(si => { const f = new Float32Array(N).fill(1), r = Math.ceil(S.bankRound / T.ds);
+      const low = (i) => i >= 0 && i < N && (SB.mouthV[si][i] || (srMk && srMk[si][i]));
+      for (let i = 0; i < N; i++) if (low(i)) for (let k = -r; k <= r; k++) { const j = i + k; if (j < 0 || j >= N || low(j)) continue; const u = Math.min(1, Math.abs(k) * T.ds / (S.bankRound + T.ds)); f[j] = Math.min(f[j], Math.sin(u * Math.PI / 2)); }   // (a quarter of a sine: level at the top)
+      return f; }) : null;
+    const bankH = (i, side) => { const h = bankH0(i, side); return bankEnd ? h * bankEnd[side > 0 ? 1 : 0][i] : h; };
+    const bankH0 = (i, side) => { if (!(S.snowbanks && SN)) return 0; const o = side * ((side > 0 ? T.br[i] : T.bl[i]) + 1), x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o;
       return trod[side > 0 ? 1 : 0][i] ? 0.25 : 0.72 + 0.85 * P.n2(x, z) + 0.3 * (P.n4(x, z) - 0.5); };
     const vProf = (i, side) => { const bar = side > 0 ? T.br[i] : T.bl[i], e = T.wAt ? T.wAt(i) : w;
       const ms = stubVerge(SB, i, side, e + sw, bar); if (ms) return pad(ms);
       const y = T.hy[i], gAt = (o) => { const q = side * o; return vrGround(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) - y; }, lift = (o, h) => [o, Math.max(h, gAt(o) + 0.05)];
       if (srMk && srMk[side > 0 ? 1 : 0][i]) return pad([[e + sw, -0.02], lift(Math.max(e + sw + 0.6, bar - 0.7), -0.05), lift(bar + 0.45, -0.08), lift(bar + 1.15, -0.1), [bar + 1.9, gAt(bar + 1.9) + 0.03]]);   // (a side road's mouth: the verge low, no bank, no ditch)
       const bk = bankH(i, side), f = bar + 0.3;
+      const be = bankEnd ? bankEnd[side > 0 ? 1 : 0][i] : 1;
+      if (bk > 0 && be < 1) return [[e + sw, -0.02], lift(Math.min(e + sw + 0.5, f - 0.3), 0.03), lift(f, Math.min(0.2, bk * 0.5)), lift(f + 0.45, bk), lift(f + 0.8 + 0.5 * be, bk * 0.94), lift(f + 1.2 + 1.1 * be, bk * 0.45), [f + 1.6 + 1.7 * be, gAt(f + 1.6 + 1.7 * be) + 0.03]];   // (the rounded end: its back comes in towards the road)
       if (bk > 0) return [[e + sw, -0.02], lift(Math.min(e + sw + 0.5, f - 0.3), 0.03), lift(f, Math.min(0.2, bk * 0.5)), lift(f + 0.45, bk), lift(f + 1.3, bk * 0.94), lift(f + 2.3, bk * 0.45), [f + 3.3, gAt(f + 3.3) + 0.03]];
       return pad([[e + sw, -0.02], lift(Math.max(e + sw + 0.6, bar - 0.7), -0.12), [bar + 0.45, Math.min(-0.42, gAt(bar + 0.45) - 0.25)], lift(bar + 1.15, -0.3), [bar + 1.9, gAt(bar + 1.9) + 0.03]]); };
     const vp = [-1, 1].map(side => { const a = []; for (let i = 0; i < N; i++) a.push(vProf(i, side)); return a; });
@@ -784,6 +793,7 @@
           const nn = vrNear(x, z); if (nn.i >= 0 && nn.dd < TR.near) continue; if (nn.i >= 0 && nn.dd < 6 && r2 < 0.3) continue;
           if (TR.nearK && !young && nn.i >= 0 && nn.dd < TR.near + TR.nearK * widOf(TK[Math.floor(r3 * TK.length)], TR.h[0] + r4 * (TR.h[1] - TR.h[0]), r2)) { if (!youngG) continue; young = true; }
           if (excluded(x, z) || vrWater(x, z).e > -4 || vrSlope(x, z) > 1.2) continue;
+          if (TR.omit && TR.omit(x, z)) continue;   // (the track's own strip without trees, e.g. under a power line: Koli; the others keep their places)
           const tint = [0.92 + r2 * 0.16, 0.94 + r4 * 0.12, 0.92 + r3 * 0.14];
           if (young) { const yk = YK ? YK[Math.floor(r2 * 7.3 % 1 * YK.length)] : null, h = yk ? yk[1] + r4 * yk[2] : 1.1 + r4 * 2.0; putGeo(scen.get(x, z), yk ? yk[0] : youngG, x, vrGround(x, z) - 0.1, z, r3 * 70, h * (1 + r2 * 0.4), h, tint); nYoung++; continue; }
           const sp = Math.floor(r3 * TK.length), far = hd > 90 ? 1.12 : 1, hgt = TR.h[0] + r4 * (TR.h[1] - TR.h[0]), wid = widOf(TK[sp], hgt, r2);
