@@ -154,11 +154,11 @@
   "jsMs": 0.89
  },
  "sacalobra": {
-  "calls": 226,
-  "maxCalls": 264,
-  "kverts": 664,
-  "maxKverts": 859,
-  "jsMs": 2.2
+  "calls": 232,
+  "maxCalls": 275,
+  "kverts": 669,
+  "maxKverts": 868,
+  "jsMs": 2.04
  },
  "kotor": {
   "calls": 206,
@@ -429,9 +429,9 @@
  "savusavu": {
   "calls": 178,
   "maxCalls": 215,
-  "kverts": 525,
-  "maxKverts": 652,
-  "jsMs": 2.09
+  "kverts": 523,
+  "maxKverts": 649,
+  "jsMs": 2.05
  },
  "koror": {
   "calls": 161,
