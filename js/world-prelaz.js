@@ -1447,8 +1447,8 @@
         nTrees++; }
       clump.addTo(root, true); }
     tk.forEach((t, k) => t.addTo(root, !(L.shrubShadow === 0 && (k === 1 || k === 2)), !!L.shadowLo));   // (L.shrubShadow 0: the dwarf pine and the juniper cast none)
-    if (L.shadowLo && LOD.tier > 0) out.viewCull = true;   // (their chunks out of the frame's view not drawn on the higher tiers either: Render's cullByDistance)
     treeLod(root, out, tMatT, L.treeLodD);   // (the trees' LOD past 60 m on NIZKA, on the higher tiers past L.treeLodD where a look gives it: below)
+    if (L.shadowLo && LOD.tier > 0) out.viewCull = true;   // (their chunks out of the frame's view not drawn on the higher tiers either: Render's cullByDistance)
 
     /* ---- the pasture's plants (instanced per 96 m chunk): tufts of grass, cushions of flowers, boulders; stones on the scree and by the road ---- */
     const pMat = ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut);

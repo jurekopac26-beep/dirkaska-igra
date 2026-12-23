@@ -84,7 +84,7 @@ check('only NIZKA (LOD.tier 0), and off with ?lodd=0', H.out.treeLod === 0 && !H
 check('one distance left of the three options (C, 60 m)', /const TREE_LOD_D = 60;/.test(src) && !/TREE_LOD_DEF|\[180, 2\]/.test(src));
 check('no new draw calls: the chunk\'s own mesh keeps drawing, only its geometry swapped in dyn.afterCam (the earlier one still called)',
   /c\.m\.geometry = g/.test(lodFn) && /if \(prev\) prev\(cam, car\)/.test(lodFn) && !/root\.add\(/.test(lodFn));
-check('the passes and the mountain worlds both: treeLod after the trees are in root', /(for \(const t of tk\) t\.addTo\(root, true\);|tk\.forEach\(\(t, k\) => t\.addTo\(root, [^\n]*\)\);[^\n]*)\s*\n\s*treeLod\(root, out, tMatT\);/.test(src)
+check('the passes and the mountain worlds both: treeLod after the trees are in root', /(for \(const t of tk\) t\.addTo\(root, true\);|tk\.forEach\(\(t, k\) => t\.addTo\(root, [^\n]*\)\);[^\n]*)\s*\n\s*treeLod\(root, out, tMatT, L\.treeLodD\);/.test(src)
   && /for \(const t of tk\) t\.addTo\(root, true\);\s*\n\s*if \(API\.treeLod\) API\.treeLod\(root, out, tMatT\);/.test(gore) && /Object\.assign\(API, \{ PL_LOOK, buildPrelaz, treeLod \}\)/.test(src));
 
 console.log(`\n${n - bad}/${n} OK`);
