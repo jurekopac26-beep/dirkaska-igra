@@ -500,3 +500,10 @@ Popisa na #1627 (Ella 7974350405, Río Hondo 7974626687). Kar ima vir, je v PR; 
 4. **Río Hondo, posamezna drevesa do 60 m:** **A** ostanejo; **B** samo pri 4000–4400 m levo, okoli 6 m visoka (priporočeno); **C** povsod polovica.
 5. **Río Hondo, zeleni pas ob robnikih:** **A** ostane; **B** gladek potek (priporočeno; skupni graditelj); **C** se odstrani.
 6. **Río Hondo, tri javne ceste** 133–245 m od proge (OSM w436869053, w436869064, w170934731; lega je znana, širina in podlaga ne): **A** ne rišemo (priporočeno, komaj vidne); **B** narišemo z ocenjeno širino.
+
+### `katu-odgovori-2312` (23. 12. 2026, jure.kopac26): odgovorjeno
+
+Veja `dodelava/katu-odgovori-2312` (nad #2205), slika `docs/slike/katu-odgovori-2312.webp`.
+
+1. **Parapet**: izbrano **B**, siv betonski robni zidec brez prog; lega, višina in rob trka enaki.
+2. **Brežina desno pri 2180 in 4180 m**: izbrano **B**, skale (do 26 na mesto, samo videz).
