@@ -159,12 +159,12 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           for (const x of [2.4, -2.4]) bar([x, 1.08, -0.5], [x, 1.08, 0.5], 0.05);
           for (const X of [K.fx, K.rx]) {
             const dir = X > 0 ? -1 : 1;
-            K.cyl([X, 0.84, -0.68], [X, 0.84, 0.68], 0.08, D, { n: 5, capA: null, capB: null });
+            K.cyl([X, 0.84, -0.74], [X, 0.84, 0.74], 0.08, D, { n: 5, capA: null, capB: null });     // the axle (its ends in the wheels: their inner faces at 0.69)
             K.cyl([X - 0.2, 0.84, 0.12], [X + 0.2, 0.84, 0.12], 0.22, [0.3, 0.3, 0.32], { n: 4 });
-            for (const sd of [-1, 1]) bar([X + dir * 0.1, 0.7, sd * 0.42], [X + dir * 0.95, 0.98, sd * 0.48], 0.04);
+            for (const sd of [-1, 1]) bar([X + dir * 0.04, 0.78, sd * 0.41], [X + dir * 0.95, 1.02, sd * 0.465], 0.04);
           }
-          K.box(0.6, 0.9, 0, 0.7, 0.32, 0.4, 0, D);
-          bar([0.0, 0.92, 0.12], [1.52, 0.84, 0.12], 0.045, [0.5, 0.5, 0.53]); bar([-0.16, 0.92, 0.12], [-1.48, 0.84, 0.12], 0.045, [0.5, 0.5, 0.53]);
+          K.box(0.6, 0.93, 0, 0.7, 0.29, 0.4, 0, D);                                             // the gearbox (over the front shaft)
+          bar([0.0, 0.87, 0.12], [1.52, 0.84, 0.12], 0.045, [0.5, 0.5, 0.53]); bar([-0.16, 0.92, 0.12], [-1.48, 0.84, 0.12], 0.045, [0.5, 0.5, 0.53]);
           const coil = (A, Bp, t0, t1, rs, n) => { const at = (t) => [0, 1, 2].map(i => A[i] + (Bp[i] - A[i]) * t); K.bar(A, Bp, 0.06, CH, { n: 4 }); K.bar(at(t0), at(t1), rs, S, { n }); };
           for (const sd of [-1, 1]) for (const dx of [-0.24, 0.24]) for (const X of [K.fx, K.rx]) coil([X + dx, 0.9, sd * 0.56], [X + dx * 1.3, 1.95, sd * 0.44], 0, 0.36, 0.11, 5);
         });
@@ -204,8 +204,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             K.cyl([X - dir * 0.2, 0.84, 0.12], [X - dir * 0.27, 0.84, 0.12], 0.15, AL, { n: 5, r2: 0.1, capA: null });
             K.cyl([px - 0.012, 0.846, 0.12], [px + 0.012, 0.846, 0.12], 0.15, ST, { n: 6 });       // the pinion's brake: its disc, its caliper
             K.box(px, 0.79, -0.02, 0.07, 0.11, 0.08, 0, RED);
-            bar([X - dir * 0.32, 0.8, -0.66], [X - dir * 0.32, 0.8, 0.66], 0.022, ST, 3);          // the tie rod
-            for (const sd of [-1, 1]) bar([X - dir * 0.32, 0.8, sd * 0.62], [X, 0.82, sd * 0.62], 0.025, ST, 3);   // its arms to the axle
+            bar([X - dir * 0.32, 0.8, -0.34], [X - dir * 0.32, 0.8, 0.34], 0.022, ST, 3);          // the tie rod: short, its arms slanting out to the axle's ends (clear of the tyres at full lock, 0.6 rad)
+            for (const sd of [-1, 1]) bar([X - dir * 0.32, 0.8, sd * 0.33], [X, 0.84, sd * 0.54], 0.024, ST, 3);
             bar([X + dir * 0.27, 1.038, -0.468], [px, 0.9, -0.05], 0.009, B, 3);
           }
           bar([K.fx - 0.27, 1.038, -0.468], [K.rx + 0.27, 1.038, -0.468], 0.009, AL, 3);          // the brake line, under the left rail's inner edge
@@ -224,11 +224,11 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             for (const x of [-0.6, -0.36]) { down(x - 0.02, x + 0.02, -0.225, 0.225, 1.016, ST); for (const sd of [-1, 1]) K.rect(x, 1.17, sd * 0.224, 0.04, 0.31, ST, { dir: sd > 0 ? 'z' : '-z' }); }
             // (the fuel line: from the tank under the muffler to the right rail, along it to the firewall)
             bar([-0.3, 1.06, 0.215], [-0.3, 1.04, 0.465], 0.009, FU, 3); bar([-0.3, 1.04, 0.465], [0.9, 1.04, 0.465], 0.009, FU, 3); bar([0.9, 1.04, 0.465], [0.96, 1.33, 0.44], 0.009, FU, 3);
-            for (const [a, b] of [[[0.0, 0.92, 0.12], [1.52, 0.84, 0.12]], [[-0.16, 0.92, 0.12], [-1.48, 0.84, 0.12]]]) bar(mix(a, b, 0.5), mix(a, b, 0.66), 0.058, ST, 4);   // (the slip joints)
+            for (const [a, b] of [[[0.0, 0.87, 0.12], [1.52, 0.84, 0.12]], [[-0.16, 0.92, 0.12], [-1.48, 0.84, 0.12]]]) bar(mix(a, b, 0.5), mix(a, b, 0.66), 0.058, ST, 4);   // (the slip joints)
             for (const X of [K.fx, K.rx]) { const dir = X > 0 ? -1 : 1, xt = X - dir * 0.32;
               K.cyl([xt, 0.8, -0.3], [xt, 0.8, 0.12], 0.045, RIB, { n: 4 });                       // the steering ram on the tie rod
               for (const sd of [-1, 1]) { const q = [[X - 0.02, 0.9, sd * 0.34], [X + 0.02, 0.9, sd * 0.34], [X + 0.02, 1.05, sd * 0.46], [X - 0.02, 1.05, sd * 0.46]]; K.face(sd > 0 ? q : q.reverse(), YEL); } }   // the limit straps
-            down(0.32, 0.88, -0.15, 0.15, 0.896, ST);                                             // the gearbox's pan
+            down(0.32, 0.88, -0.15, 0.15, 0.926, ST);                                             // the gearbox's pan
           }
         }, { sub: 'dno', noCrush: true, inner: true });
         // ---- under the bonnet: a V8 (the block and its pan, two banks with their heads and valve covers, the manifold in the valley, the
