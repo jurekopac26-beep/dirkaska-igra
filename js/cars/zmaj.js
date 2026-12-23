@@ -52,7 +52,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       aero: { xf: 2.08, xr: -2.09, w: 0.8, yf: 0.15, yr: 0.19, sill: [-0.56, 0.7], ws: 0.9, ys: 0.22, exh: [-0.52, 0.05] },
       hauba: { x0: 0.56, x1: 1.92, w: 0.7 },
       maska: { x: 2.09, y0: 0.335, lean: 0, yc: 0.335, w: 0.86, h: 0.17, part: 'grille' },
-      zmigavci: { front: { x: 2.083, y: 0.42, z: 0.49, w: 0.07, h: 0.045, part: 'bumperF' }, side: { x: 0.8, y: 0.66, z: 0.903, host: 'body' },
+      zmigavci: { front: { x: 2.083, y: 0.42, z: 0.49, w: 0.07, h: 0.045, part: 'bumperF' }, side: { x: 0.8, y: 0.66, z: 0.903, hosts: ['fenderL', 'fenderR'] },
         rear: { x: -2.123, y: 0.43, z: 0.62, part: 'bumperR' }, mirror: { x: 0.4855, y: 0.928, z: 0.9, w: 0.11, parts: ['mirrorL', 'mirrorR'] } },
       relijske_luci: { bumper: [2.075, 0.385, 0.62], nose: [1.962, 0.66], intake: [2.081, 0.19, 1.2, 0.04], roof: [-0.1, 0.6], pod: [1.99, 0.52, 0.75, 0.74], part: 'bumperF' },
 
