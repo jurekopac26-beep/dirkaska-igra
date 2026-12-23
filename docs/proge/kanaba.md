@@ -136,3 +136,9 @@ Vprašanja (`docs/slike/kanaba/faza-2-vprasanja.webp`), nič od tega ni spremenj
 - **D, 4600 D**: pobočje pod cesto je temno in strmo (#2102).
 - **Pot OSM w1249344226** (`unclassified`, neasfaltirana, 83 m levo od d ≈ 2132) se ceste ne dotika in je ni v igri. Ali naj se nariše?
 - **Stalna ograja ob ustju 4700 D** ostaja odprto vprašanje.
+
+### Popravek, brežine ob hišah (B484, 23. 12. 2026)
+
+- **2400 D**: brežina parcele je segala čez cestno stojnico (d 2398, 19 m desno). Brežina se zdaj ustavi pred stojnicami, razglediščem in sosednjimi hišami; ista napaka je bila pri več hišah med 2380 in 2480 m.
+- Brežine imajo teksturo tal (prej enobarvna ploskev).
+- Ostane: pri osmih hišah brežina na posameznih robnih točkah še sega čez sosednji tloris (največ 6 od 90 preverjenih točk, 2478 D). Fizika, os in širina ceste so nespremenjene.

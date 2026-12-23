@@ -176,25 +176,43 @@
   }
 
   /* ---- the houses' plots: on a slope each house stands on a levelled plot, an earth bank (1 : 1.5, grassed) from its foot down to the ground, in
-     place of a tall bare plinth on the valley side; never within the road's barriers or on a side road ---- */
+     place of a tall bare plinth on the valley side; never within the road's barriers or on a side road, nor over a kiosk (its counter and the way to
+     it from the road), the viewpoint's plot or another house: there the bank ends short, steep. In the ground's own material (its grit; on the steep
+     parts projected sideways: the attribute 'steep'), not the scenery's plain colours ---- */
   let plots = [];
-  function plotBuild(scen) {
+  function plotTaken(b) {   // (is a point on something the bank of the house b must leave free)
+    const Q = [];   // [x, z, ux, uz (its long axis), u0, u1, v0, v1 (across it: vx = -uz, vz = ux)]
+    const by = (o, u, v0, v1) => { const i = o.i, tx = T.tx[i], tz = T.tz[i], f = (T.nx[i] * -tz + T.nz[i] * tx) * o.sd > 0 ? 1 : -1; Q.push([o.x, o.z, tx, tz, -u, u, f > 0 ? v0 : -v1, f > 0 ? v1 : -v0]); };   // (v: away from the road)
+    for (const k of kiosks) by(k, 2.2, -3.4, 2.6);
+    if (view) by(view, 4.4, -2.6, 2.6);
+    for (const h of plots) if (h !== b) { const c = Math.cos(h.ang), s = Math.sin(h.ang); Q.push([h.x, h.z, c, s, -h.L / 2 - 0.2, h.L / 2 + 0.2, -h.W / 2 - 0.2, h.W / 2 + 0.2]); }
+    const N = Q.filter(q => Math.hypot(q[0] - b.x, q[1] - b.z) < 60);
+    return (x, z) => N.some(q => { const dx = x - q[0], dz = z - q[1], u = dx * q[2] + dz * q[3], v = dz * q[2] - dx * q[3]; return u > q[4] && u < q[5] && v > q[6] && v < q[7]; });
+  }
+  function plotBuild(out) {
+    const ch = new API.Chunks(512, true), uv = (p) => [p[0] / 10, -p[2] / 10];
     const RISE = 0.66, MAX = 9, turf = [0.33, 0.345, 0.2];
     for (const b of plots) {
       const c = Math.cos(b.ang), s = Math.sin(b.ang), at = (u, v) => [b.x + c * u - s * v, b.z + s * u + c * v], hl = b.L / 2, hw = b.W / 2; let lo = 1e9, hi = -1e9;
       for (const [u, v] of [[-hl, -hw], [hl, -hw], [hl, hw], [-hl, hw], [0, 0]]) { const p = at(u, v), y = caGround(p[0], p[1]); lo = Math.min(lo, y); hi = Math.max(hi, y); }
       if (hi - lo < 0.8) continue;
-      const ring = [], side = (u0, v0, u1, v1, nu, nv) => { const n = Math.max(2, Math.round(Math.hypot(u1 - u0, v1 - v0) / 2)); for (let k = 0; k <= n; k++) ring.push([u0 + (u1 - u0) * k / n, v0 + (v1 - v0) * k / n, nu, nv]); };
+      const taken = plotTaken(b), ring = [], side = (u0, v0, u1, v1, nu, nv) => { const n = Math.max(2, Math.round(Math.hypot(u1 - u0, v1 - v0))); for (let k = 0; k <= n; k++) ring.push([u0 + (u1 - u0) * k / n, v0 + (v1 - v0) * k / n, nu, nv]); };
       side(-hl, -hw, hl, -hw, 0, -1); side(hl, -hw, hl, hw, 1, 0); side(hl, hw, -hl, hw, 0, 1); side(-hl, hw, -hl, -hw, -1, 0);
       const y = hi + 0.04, R = ring.map(([u, v, nu, nv]) => {
-        const w = at(u - nu * 0.1, v - nv * 0.1), e = at(u + nu * 0.7, v + nv * 0.7); let f = e, d = 0;
-        for (; d < MAX; d += 0.5) { const q = at(u + nu * (0.7 + d), v + nv * (0.7 + d)), n = vrNear(q[0], q[1]); if ((n.i >= 0 && n.dd < 1.5) || (API.vrStubAt && API.vrStubAt(q[0], q[1], 0.4))) break; f = q; if (caGround(q[0], q[1]) >= y - RISE * d) break; }
+        const w = at(u - nu * 0.1, v - nv * 0.1); let e = w, f = w, d = 0;
+        for (; d <= 0.7; d += 0.1) { const q = at(u + nu * d, v + nv * d); if (taken(q[0], q[1])) break; e = f = q; }   // (the level edge round the house)
+        if (d > 0.7) for (d = 0; d < MAX; d += 0.5) { const q = at(u + nu * (0.7 + d), v + nv * (0.7 + d)), n = vrNear(q[0], q[1]); if ((n.i >= 0 && n.dd < 1.5) || (API.vrStubAt && API.vrStubAt(q[0], q[1], 0.4)) || taken(q[0], q[1])) break; f = q; if (caGround(q[0], q[1]) >= y - RISE * d) break; }
         return { w: [w[0], y, w[1]], e: [e[0], y, e[1]], f: [f[0], Math.min(y, caGround(f[0], f[1]) - 0.12), f[1]] }; });
-      const g = scen.get(b.x, b.z), inn = [b.x, lo - 6, b.z];
+      const g = ch.get(b.x, b.z), inn = [b.x, lo - 6, b.z];
       for (let k = 0; k < R.length; k++) { const A = R[k], B = R[(k + 1) % R.length], m = 0.94 + 0.1 * ((k * 7 % 5) / 4), C = [turf[0] * m, turf[1] * m, turf[2] * m], D = [C[0] * 0.9, C[1] * 0.9, C[2] * 0.9];
-        g.quadUp(A.w, B.w, B.e, A.e, [C, C, C, C]); if (y - Math.min(A.f[1], B.f[1]) > 0.15) g.quadO(A.e, B.e, B.f, A.f, D, inn); }
+        g.quadUp(A.w, B.w, B.e, A.e, [C, C, C, C], [uv(A.w), uv(B.w), uv(B.e), uv(A.e)]); if (y - Math.min(A.f[1], B.f[1]) > 0.15) g.quadO(A.e, B.e, B.f, A.f, D, inn, [uv(A.e), uv(B.e), uv(B.f), uv(A.f)]); }
       st.plots = (st.plots || 0) + 1;
     }
+    const mat = out.ground && out.ground.children[0] && out.ground.children[0].material; if (!mat) return;
+    for (const g of ch.map.values()) { if (g.empty) continue;
+      const geo = g.geometry(), n = geo.attributes.normal, a = new Float32Array(n.count); for (let k = 0; k < n.count; k++) a[k] = Math.max(0, Math.min(1, (0.8 - n.getY(k)) / 0.3));
+      geo.setAttribute('steep', new THREE.BufferAttribute(a, 1));
+      const m = new THREE.Mesh(geo, mat); m.name = 'kanabaPlots'; m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; out.root.add(m); }
   }
 
   /* ---- the viewpoint at the gap (OpenStreetMap node 8537010017, tourism=viewpoint, 11 m from the road's line in the village; game metres): a
@@ -251,5 +269,5 @@
     }
     return [sp, hgt, wid, col];
   };
-  LOOK.extra = ({ scen, out, excluded }) => { if (T) { kioskBuild(scen); viewBuild(scen); plotBuild(scen); terraceBuild(scen, excluded); } out.kanaba = st; };   // (what was planted: the tests)
+  LOOK.extra = ({ scen, out, excluded }) => { if (T) { kioskBuild(scen); viewBuild(scen); plotBuild(out); terraceBuild(scen, excluded); } out.kanaba = st; };   // (what was planted: the tests)
 })();
