@@ -16,9 +16,10 @@
      end, not both on the one point OSM joins them at (assumed: the lanes' own tapers are not in OSM).
    Kept open (docs/realizem.md: only from sources): the I/9's bridge west of the circuit (OSM bridge=yes, layer=1: no height; the terrain
      model there holds only a few metres of it), so the main road is drawn only where it lies on the ground (its embankment too).
-   Drawn too: the raceway's own links across the infield that this layout leaves out
-     (OSM highway=raceway, ways 30857652, 30857653, 318068134), only their asphalt and only outside the barriers (cut along
-     them, so it runs up to the barrier as if on under it): the barriers, the run-offs and the road are as they were. Width: the lap's own (11 m, assumed: no width in OSM).
+   Drawn too: the asphalt inside the lap that this layout leaves out: the paddock's and the teaching field's (the drivers' school's) and the
+     links across the infield (OSM highway=raceway, ways 30857652, 30857653, 318068134), and the painted slippery strip on the field. Their
+     outlines are read off the state orthophoto (ČÚZK, CC BY 4.0; read by eye to about 0.5 m, 2026-12-23), so no width is assumed. Only drawn: from the road's edge over the verge, under the barriers and on
+     beyond them; Core's surfaces and the barriers are as they were (the real links are open or closed with movable barriers).
    Drawn too: the two retaining walls between the I/9's middle road (2 lanes, two-way) and its eastern roadway (2 lanes, one-way)
      (OSM barrier=retaining_wall; the height from the terrain, not in OSM).
    Not drawn again: the noise barrier and the fence (#844), the streams, the power lines and the buildings (js/world-sosnova.js); a road inside the barriers.
@@ -89,31 +90,30 @@
   };
   const tone = (c, x, z) => { const f = 0.95 + 0.08 * patch(x + 500, z); return [c[0] * f, c[1] * f, c[2] * f]; };
 
-  // the raceway's links across the infield: OSM's nodes, the first and the last on the lap; a smooth curve through them, a point every 1.5 m
-  const LINKS = [
-    [31.6, -139.9, 40.5, -118.9, 56.2, -99.7, 95.9, -68.3],
-    [0, 0, -18.2, -10.4, -38, -25.2, -56.2, -58.2, -81.2, -121.5],
-    [31.6, -139.9, 17.9, -137.3, 4.9, -119.8, -44.2, -100.7, -75.5, -124.8, -81.2, -121.5],
-    [31.6, -139.9, 17.9, -137.3, -44.6, -127.6, -75.5, -124.8, -81.2, -121.5]
-  ], LINK_HW = 5.5;
-  const LINK = LINKS.map((W) => {
-    const C = []; for (let q = 0; q < W.length; q += 2) C.push(new THREE.Vector3(W[q], 0, W[q + 1]));
-    const cv = new THREE.CatmullRomCurve3(C, false, 'centripetal'), p = [];
-    for (const v of cv.getSpacedPoints(Math.ceil(cv.getLength() / 1.5))) p.push(v.x, v.z);
-    return p;
-  });
+  // the asphalt inside the lap, outlines from the orthophoto (ČÚZK, CC BY 4.0): x, z, ... (they may run over the road: cut at its edge).
+  // The paddock and the field with the links at 200-280, 1090-1200 and 1640 m, the loop at 200-250 m and the patch across it, the link to 1500 m
+  const SHEET = [
+    [-87.9,-141.7,-71.4,-141.4,-57.1,-142.6,-32.9,-146.9,-8.6,-149.7,8.6,-152.1,17.4,-156.4,21.4,-149.3,18.3,-150.3,0,-147.7,-15.7,-145.9,-27.9,-143.9,-30,-143.9,-52.9,-140.6,-75.7,-137.6,-76.9,-136,-69.3,-131.4,-50.7,-131.1,-20,-136,4.3,-140,21.4,-141.7,23.1,-146.4,32.9,-144.3,48.6,-140,48.6,-134.6,43.3,-130.9,43,-128.7,47.2,-122.2,58.3,-108,71.7,-96.1,85,-86.1,94.8,-80.9,96.1,-75.6,85,-68.3,77.2,-74.4,66.1,-83.3,52.8,-94.4,43.3,-106.7,36.7,-115.6,32.2,-123.6,17.1,-118.6,-1.4,-111.4,-25.7,-102.9,-36.4,-99.3,-62.1,-90.3,-52.9,-68.6,-46.4,-54.3,-40,-40.7,-37.3,-36.4,-29.1,-27.1,-15.1,-25.1,-12.7,-29.1,-6,-33.3,0.9,-26.4,-7.1,-23.5,-2.7,-21.3,4.5,-19.5,11.8,-16.4,11.8,-0.9,-17.3,-2.4,-35.5,-3.6,-47.3,-1.8,-53.6,4.5,-60,1.8,-73.6,-2.4,-90,-3.1,-93.6,-15.5,-79.1,-16.4,-68.2,-15.1,-56,-14.2,-54.5,-28.5,-50.4,-29.6,-56.9,-42.7,-64.3,-61.4,-75,-85.7,-82.3,-81.4,-91.4,-100,-91.4,-132.9],
+    [-82.7,-44.5,-74.5,-39.5,-67.3,-38,-63.6,-31.8,-64.5,-25.5,-69.6,-16.4,-71.8,-13.6,-80.9,-15.5,-74.5,-22.7,-72.7,-29.1,-80.9,-30.9,-88.2,-38.2],
+    [-74.5,-39.5,-68.5,-42.7,-57.6,-46,-55.1,-39.1,-50.4,-29.6,-54.5,-34,-63.6,-31.8,-67.3,-38],
+    [91.7,-65.6,94.4,-61.1,111.2,-50,114.3,-44,120,-39.2,141.7,-39.2,139.2,-43.8,132.9,-50,125,-62.4,111.7,-79.8,104.4,-88.9,98.3,-82.2]
+  ];
+  // the slippery strip painted on the field (its white edge line 0.25 m wide; the same source)
+  const SKID = [-51.9, -116.6, -4.5, -130.9, -2.3, -122.3, -50.6, -110.6];
+  const inP = (P, x, z) => { let c = false; for (let k = 0, j = P.length - 2; k < P.length; j = k, k += 2) if ((P[k + 1] > z) !== (P[j + 1] > z) && x < (P[j] - P[k]) * (z - P[k + 1]) / (P[j + 1] - P[k + 1]) + P[k]) c = !c; return c; };
+  const offP = (P, x, z) => { if (inP(P, x, z)) return 0; let d = 1e9; for (let k = 0, j = P.length - 2; k < P.length; j = k, k += 2) d = Math.min(d, segD(x, z, P[j], P[j + 1], P[k], P[k + 1])); return d; };   // (metres outside the outline)
 
   const base = LK.extra;
   LK.extra = function (o) { const mine = lay(o); const st = base(o) || {}; st.roadside = mine; return st; };
   // the car parks' camp cells (js/world-rbring.js lays them before this scenery) keep off these roads: none whose 16 m square (11 m to its
   // corners) would reach the asphalt (the land cover's built-up cells lie over the I/9 at the junction and along it to the south-west)
   LK.lotOk = (x, z) => { for (const W of WAYS) { const m = wide(W) / 2 + 11; for (let q = 2; q + 3 < W.length; q += 2) if (segD(x, z, W[q], W[q + 1], W[q + 2], W[q + 3]) < m) return false; }
-    for (const p of LINK) for (let q = 0; q < p.length; q += 2) if (Math.hypot(x - p[q], z - p[q + 1]) < LINK_HW + 11) return false;
+    for (const P of SHEET) if (offP(P, x, z) < 11) return false;
     return true; };
 
   function lay(o) {
     const { root, scen, exclPush, CR, tex } = o, { RB, nrGround, nrNear, box } = A, cyl = A.cyl;
-    const st = { ways: 0, wayM: 0, narrowed: 0, split: 0, parkCells: 0, stops: 0, links: 0, linkA: 0, walls: 0, wallH: 0, meshes: 0 };
+    const st = { ways: 0, wayM: 0, narrowed: 0, split: 0, parkCells: 0, stops: 0, sheetA: 0, sheetIn: 0, walls: 0, wallH: 0, meshes: 0 };
     const past = (x, z, m) => { const n = nrNear(x, z); return n.i < 0 || n.dd >= m; };
     const near = (x, z, m) => { const n = nrNear(x, z); return n.i >= 0 && n.dd < m; };
     // what is laid on the ground goes into a mesh per 120 m square, so three.js leaves out of the frame what is out of view
@@ -197,41 +197,6 @@
       }
     }
 
-    // the raceway's links: each row across cut to its longest part outside the barriers (EDGE m clear of them), 6 points on it; the runs of
-    // such rows are the pieces (none under 20 m²: no slivers between two barriers); one a little over the other where they fork
-    const EDGE = 0.35, LC = [0.88, 0.88, 0.9];
-    LINK.forEach((p, li) => {
-      let run = [], area = 0;
-      const lay1 = () => {
-        if (area >= 20) {
-          let pi = -1, prb = null, pr = null;
-          for (const [x, z, nx, nz, a, b, v] of run) {
-            const O = [0, 0.2, 0.4, 0.6, 0.8, 1].map(t => a + (b - a) * t), P = O.map(o => [x + nx * o, z + nz * o]);
-            const cur = [P.map(([X, Z]) => [X, nrGround(X, Z) + 0.08 + li * 0.012, Z]), P.map(([X, Z]) => tone(LC, X, Z)), O.map(o => [o / 3, v / 3])];
-            const rb = rbAt(x, z); if (pr && prb !== rb) pi = rb.row(...pr);
-            const i = rb.row(...cur); if (pr) rb.link(pi, i, 0, 5); pi = i; prb = rb; pr = cur;
-            const m = (a + b) / 2, h = (b - a) / 2; exclPush(x + nx * m, z + nz * m, h + 1); CR.avoid(x + nx * m, z + nz * m, h + 1);
-          }
-          st.links++; st.linkA += area;
-        }
-        run = []; area = 0;
-      };
-      for (let q = 0, v = 0; q < p.length; q += 2) {
-        const x = p[q], z = p[q + 1], j = Math.max(0, q - 2), k = Math.min(p.length - 2, q + 2), dx = p[k] - p[j], dz = p[k + 1] - p[j + 1], l = Math.hypot(dx, dz) || 1, nx = -dz / l, nz = dx / l;
-        const out = (o) => past(x + nx * o, z + nz * o, EDGE), D = q ? Math.hypot(x - p[q - 2], z - p[q - 1]) : 0; v += D;
-        const edge = (i, o) => { for (let t = 0; t < 6; t++) { const m = (i + o) / 2; if (out(m)) i = m; else o = m; } return i; };   // (between a point outside and one inside)
-        let best = null, a = null;
-        for (let o = -LINK_HW; o <= LINK_HW + 0.01; o += 0.5) {
-          const is = out(o); if (is && a === null) a = o > -LINK_HW ? edge(o, o - 0.5) : o;
-          if (a !== null && (!is || o > LINK_HW - 0.01)) { const b = is ? o : edge(o - 0.5, o); if (!best || b - a > best[1] - best[0]) best = [a, b]; a = null; }
-        }
-        if (!best || best[1] - best[0] < 0.3) { lay1(); continue; }
-        run.push([x, z, nx, nz, best[0], best[1], v]); area += D * (best[1] - best[0]);
-      }
-      lay1();
-    });
-    st.linkA = Math.round(st.linkA);
-
     // the car park: laid on the ground in 4 m cells (whole ones share their corners within a tile; the edge ones cut to the outline,
     // Sutherland-Hodgman, and triangulated), each in the tile of its centre; none inside the barriers
     const area = (P) => { let s = 0; for (let k = 0; k < P.length; k += 2) { const j = (k + 2) % P.length; s += P[k] * P[j + 1] - P[j] * P[k + 1]; } return s / 2; };
@@ -250,9 +215,92 @@
       return P;
     };
     const C = 4, U = 3, vtx = (rb, x, z) => rb.row([[x, nrGround(x, z) + 0.08, z]], [tone(PK, x, z)], [[x / U, z / U]]);
+    const bbox = (Q) => { let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (let k = 0; k < Q.length; k += 2) { x0 = Math.min(x0, Q[k]); x1 = Math.max(x1, Q[k]); z0 = Math.min(z0, Q[k + 1]); z1 = Math.max(z1, Q[k + 1]); } return [x0, z0, x1, z1]; };
+
+    // the asphalt inside the lap. Within the barriers and 1.3 m past them each stretch between two of Core's samples is laid in bands along
+    // the track from the road's edge, SU m over the verge the builder lays there (js/world-rbring.js: rbVerge's profile, and over its sand at
+    // 0.028); farther out in 4 m cells on the ground, near a barrier in 1 m ones (the two overlap a little there: the same height, colour and
+    // picture, so no seam). Every piece cut to the outline
+    const T = A.T, SU = 0.035, LC = [0.88, 0.88, 0.9], KC = [0.62, 0.64, 0.7], KW = [1.75, 1.75, 1.72];
+    const clipQ = (Q, K) => {   // Sutherland-Hodgman against the convex four-cornered K
+      const s = area(K) > 0 ? 1 : -1; let P = Q;
+      for (let e = 0; e < K.length; e += 2) {
+        const ax = K[e], az = K[e + 1], f = (e + 2) % K.length, ex = K[f] - ax, ez = K[f + 1] - az, R = [], n = P.length / 2;
+        if (ex * ex + ez * ez < 1e-8) continue;
+        const sd = (k) => ((P[2 * k + 1] - az) * ex - (P[2 * k] - ax) * ez) * s;
+        for (let k = 0; k < n; k++) {
+          const j = (k + 1) % n, p = sd(k), q = sd(j);
+          if (p >= 0) R.push(P[2 * k], P[2 * k + 1]);
+          if ((p >= 0) !== (q >= 0)) { const t = p / (p - q); R.push(P[2 * k] + (P[2 * j] - P[2 * k]) * t, P[2 * k + 1] + (P[2 * j + 1] - P[2 * k + 1]) * t); }
+        }
+        if (R.length < 6) return null; P = R;
+      }
+      return Math.abs(area(P)) < 0.005 ? null : P;
+    };
+    const piece = (rb, P, hy, col) => {   // a cut piece, triangulated, up-facing (x east, z south)
+      const n = P.length / 2, b0 = rb.n;
+      for (let k = 0; k < n; k++) { const x = P[2 * k], z = P[2 * k + 1]; rb.row([[x, hy(x, z), z]], [tone(col, x, z)], [[x / U, z / U]]); }
+      const tri = n === 3 ? [[0, 1, 2]] : THREE.ShapeUtils.triangulateShape(Array.from({ length: n }, (_, k) => new THREE.Vector2(P[2 * k], P[2 * k + 1])), []);
+      for (const [a, b, c] of tri) {
+        const cr = (P[2 * b] - P[2 * a]) * (P[2 * c + 1] - P[2 * a + 1]) - (P[2 * b + 1] - P[2 * a + 1]) * (P[2 * c] - P[2 * a]);
+        if (cr < 0) rb.I.push(b0 + a, b0 + b, b0 + c); else rb.I.push(b0 + a, b0 + c, b0 + b);
+      }
+    };
+    const verge = (o, bar) => { const V = [[T.w, 0], [T.w + 1.2, -0.04], [Math.max(T.w + 1.8, bar - 0.4), -0.1], [bar + 0.8, -0.16], [bar + 3.2, -0.4]];   // (as rbVerge)
+      for (let k = 1; k < V.length; k++) if (o <= V[k][0]) return V[k - 1][1] + (V[k][1] - V[k - 1][1]) * (o - V[k - 1][0]) / (V[k][0] - V[k - 1][0]); return -0.4; };
+    const outY = (x, z) => {   // past the barriers: over the ground and over the verges that reach 3.2 m past the barriers there, the other leg's too
+      let g = nrGround(x, z) + 0.08; const n = nrNear(x, z); if (n.i < 0 || n.dd > 3.4) return g;
+      for (let i = 0; i < T.N; i++) {
+        const dx = x - T.px[i], dz = z - T.pz[i]; if (dx * dx + dz * dz > 1300) continue;
+        if (Math.abs(dx * T.nz[i] - dz * T.nx[i]) > 1.6) continue;   // (abreast of this sample)
+        const l = dx * T.nx[i] + dz * T.nz[i], b = l > 0 ? T.br[i] : T.bl[i], o = Math.abs(l); if (o < b - 0.4 || o > b + 3.4) continue;
+        g = Math.max(g, T.hy[i] + verge(o, b) + SU);
+      }
+      return g;
+    };
+    const sheet = (Q, up, col, get, own) => {   // (up: over the ground's asphalt; own: the ground is this sheet's: nothing grows or stands on it)
+      const [x0, z0, x1, z1] = bbox(Q);
+      for (const side of [-1, 1]) {
+        const bars = side > 0 ? T.br : T.bl, grav = side > 0 ? T.gravR : T.gravL;
+        for (let i = 0; i < T.N; i++) {
+          const j = (i + 1) % T.N, far = 1.3 + Math.max(bars[i], bars[j]);
+          if (T.px[i] < x0 - far || T.px[i] > x1 + far || T.pz[i] < z0 - far || T.pz[i] > z1 + far) continue;
+          const rows = [i, j].map(k => { const b = bars[k], O = [T.w, T.w + 1.2]; for (let t = 1; t <= 4; t++) O.push(T.w + 1.2 + (b - 0.4 - T.w - 1.2) * t / 4); O.push(b + 0.8, b + 1.3);
+            return O.map(o => { const x = T.px[k] + T.nx[k] * side * o, z = T.pz[k] + T.nz[k] * side * o, h = T.hy[k] + verge(o, b) + SU;
+              return { x, z, o, y: up + Math.max(h, o > b - 0.5 ? nrGround(x, z) + 0.09 : -1e9, grav[k] && o < b - 0.5 ? T.hy[k] + 0.034 : -1e9) }; }); });
+          for (let q = 0; q + 1 < rows[0].length; q++) {
+            const a = rows[0][q], b = rows[0][q + 1], c = rows[1][q + 1], d = rows[1][q], K = [a.x, a.z, b.x, b.z, c.x, c.z, d.x, d.z];
+            if ((b.x - c.x) * (a.x - d.x) + (b.z - c.z) * (a.z - d.z) <= 0) continue;   // (the inside of a bend, folded over)
+            const P = clipQ(Q, K); if (!P) continue;
+            const mx = (a.x + c.x) / 2, mz = (a.z + c.z) / 2; if (a.o >= bars[i] && near(mx, mz, 0.05)) continue;   // (past this barrier it is another leg's)
+            const L0 = Math.hypot(b.x - a.x, b.z - a.z), L1 = Math.hypot(c.x - d.x, c.z - d.z);
+            const hy = (x, z) => {   // between the four corners: along by the distances from the two rows, across along each
+              const e0 = Math.abs((x - a.x) * (b.z - a.z) - (z - a.z) * (b.x - a.x)) / L0, e1 = Math.abs((x - d.x) * (c.z - d.z) - (z - d.z) * (c.x - d.x)) / L1, u = e0 / (e0 + e1 || 1);
+              const v0 = Math.max(0, Math.min(1, ((x - a.x) * (b.x - a.x) + (z - a.z) * (b.z - a.z)) / (L0 * L0))), v1 = Math.max(0, Math.min(1, ((x - d.x) * (c.x - d.x) + (z - d.z) * (c.z - d.z)) / (L1 * L1)));
+              return (a.y + (b.y - a.y) * v0) * (1 - u) + (d.y + (c.y - d.y) * v1) * u;
+            };
+            piece(get(mx, mz), P, hy, col); if (own) st.sheetIn += Math.abs(area(P));
+          }
+        }
+      }
+      const cell = (x, z, c) => {
+        const P = clipQ(Q, [x, z, x + c, z, x + c, z + c, x, z + c]); if (!P) return; const m = c / 2;
+        if (c > 1 && near(x + m, z + m, 0.5 + c)) { for (let q = 0; q < 16; q++) cell(x + (q % 4) * c / 4, z + (q >> 2) * c / 4, c / 4); return; }
+        if (!past(x + m, z + m, 0.5)) return;
+        piece(get(x + m, z + m), P, (X, Z) => outY(X, Z) + up, col);
+        if (own) { st.sheetA += Math.abs(area(P)); exclPush(x + m, z + m, c * 0.8); CR.avoid(x + m, z + m, c * 0.8); }
+      };
+      for (let z = Math.floor(z0 / 4) * 4; z < z1; z += 4) for (let x = Math.floor(x0 / 4) * 4; x < x1; x += 4) cell(x, z, 4);
+    };
+    for (const Q of SHEET) sheet(Q, 0, LC, rbAt, true);
+    const skid = new RB(true), one = () => skid; sheet(SKID, 0.012, KC, one, false);
+    for (let k = 0; k < 8; k += 2) {   // its edge line
+      const j = (k + 2) % 8, ax = SKID[k], az = SKID[k + 1], bx = SKID[j], bz = SKID[j + 1], l = Math.hypot(bx - ax, bz - az), nx = -(bz - az) / l * 0.25, nz = (bx - ax) / l * 0.25;
+      sheet([ax, az, bx, bz, bx + nx, bz + nz, ax + nx, az + nz], 0.02, KW, one, false);
+    }
+    st.sheetA = Math.round(st.sheetA); st.sheetIn = Math.round(st.sheetIn);
     for (const Q of PARK) {
-      let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9;
-      for (let k = 0; k < Q.length; k += 2) { x0 = Math.min(x0, Q[k]); x1 = Math.max(x1, Q[k]); z0 = Math.min(z0, Q[k + 1]); z1 = Math.max(z1, Q[k + 1]); }
+      const [x0, z0, x1, z1] = bbox(Q);
       const V = new Map(), cor = (rb, i, j) => { let M = V.get(rb); if (!M) V.set(rb, M = new Map()); const key = i * 100003 + j; let v = M.get(key); if (v === undefined) M.set(key, v = vtx(rb, i * C, j * C)); return v; };
       for (let j = Math.floor(z0 / C); j <= Math.floor(z1 / C); j++) for (let i = Math.floor(x0 / C); i <= Math.floor(x1 / C); i++) {
         const P = clip(Q, i * C, j * C, (i + 1) * C, (j + 1) * C); if (!P) continue;
@@ -310,7 +358,7 @@
 
     const opt = { map: tex.asphalt, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 };
     const mat = new THREE.MeshLambertMaterial(opt), matF = new THREE.MeshLambertMaterial(Object.assign({ transparent: true, depthWrite: false }, opt));
-    for (const [T, M] of [[tiles, mat], [tilesF, matF]]) for (const rb of T.values()) {
+    for (const [R, M] of [[tiles, mat], [tilesF, matF], [new Map([[0, skid]]), new THREE.MeshLambertMaterial(Object.assign({}, opt, { polygonOffsetFactor: -4, polygonOffsetUnits: -10 }))]]) for (const rb of R.values()) {
       if (rb.empty) continue;
       const m = new THREE.Mesh(rb.geometry(), M); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'roadside-asphalt'; root.add(m); st.meshes++;
     }
