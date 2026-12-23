@@ -2522,6 +2522,12 @@ const Core = (function () {
     slide: { attT: 0.8, attMax: 0.75, balR: 1.0 },   // the sliding style (the player's choice, Car.nvSl; the reference video's other car: ~45 deg against the view
                        // in a quick corner, ahead of the turn): the body turned by attT x the turn the steer asks for, so it leads the path, up to
                        // attMax; the rear axle no stronger than the front (balR), the tail goes first on the pedals
+    hitT: 0.3,         // Realistična (cv 6): the grip a car's knock took (kTakeN, Car.xgl) is back in hitT s, up to x (1 + KV.real.glX) for a harder
+                       // pushed axle; while it is gone the drift assist and the stability aid let go by the same share. ESTIMATE (OCENA), set so
+                       // that a hard side knock into the rear part (100 km/h, 8 m/s across, the car that knocked lifting off) turns the car 30-40
+                       // deg and it is straight again 0.5-0.7 s after the touch (docs/nova-fizika-meritve.md, 3: "Močan trk v skupino")
+                       // (the rally car; a heavier one hit by it stays at 13-18 deg: muscle, ev, truck). A knock by the traffic (_hitVehR) counts too: from
+                       // behind, off the middle, at 100 km/h the car turns ~42 deg (before: 23-26)
     kick: 4,           // a cs attitude kick from the traffic, debris or the police (csKc, rad) becomes this much yaw rate (rad/s per rad)
     aiSpr: 0.6, aiPush: 0.02, aiFolM: 1.5,   // the rivals (the reference video: a tight field, ~10 passes a minute among 12, a train ~1.33 car lengths
                        // rear to rear): their spread of pace this share of cs's (DIFF: the slowest to the fastest skill; the fastest as in cs); right
@@ -3321,7 +3327,7 @@ const Core = (function () {
     place(x, z, h) {
       this.x = this.px = x; this.z = this.pz = z; this.h = this.ph = h; if (this.nvA) this.nvA = 0; if (this.ogrT) this.ogrT = 0;
       this.y = this.py = 0; this.vy = 0; this.air = 0; this.airT = 0; this.landT = 0;
-      this.vx = this.vz = this.w = 0; this.gear = 1; this.rpm = this.m.idle; this.q.i = -1; this.cSx = this.cSz = 0; this.cSr = null; this.xgl = 0; this.xglT = 0;   // (a knock's slide and lost grip gone: kTake)
+      this.vx = this.vz = this.w = 0; this.gear = 1; this.rpm = this.m.idle; this.q.i = -1; this.cSx = this.cSz = 0; this.cSr = null; this.xgl = 0; this.xglT = 0; if (this.xgK) this.xgK = 0;   // (a knock's slide and lost grip gone: kTake; xgK: kTakeN's mark, a field only of a car it marked)
       this.wPath = 0; this.vAngP = null; this.csS = 0; this.csWd = 0; this.csB = 0; this.csBx = 0; this.csCo = 0; this.csLt = 0; this.csLp = 0; this.csThrP = 0; this.csK = 0; this.csKc = 0; this.csKs = null; this.csAn = 0; this.csAT = 0; this.csWcap = 1;
       for (const q of this.wq) q.i = -1;
       if (this.tl) tlPlace(this);   // (its semi-trailer straight behind it, standing with it)
@@ -3723,7 +3729,9 @@ const Core = (function () {
       const alFn = nvSlip(aD / Math.max(0.1, mu0 * latF * G), K.aPk), alRn = nvSlip(aD / Math.max(0.1, mu0 * latB * G * balR), K.aPkR);
       const bSS = b * wD / v - sg * alRn;                                                  // the steady body slip that goes with it
       let dl = lo * (L * wD / v + sg * (alFn - alRn + K.lockX * sstep(0.8, 1, sA))) + (1 - lo) * Math.atan(L * wD / v);
-      if (fwd && spd > 3) dl += lo * (NA.cs * (beta - bSS) + NA.yf * L * (wD - this.w) / v);   // the drift assist: toward the travel by its share of the excess slide; the yaw follow
+      const gl = this.ck ? this.ck.gl : (this.xgl || 0);   // (a crash in the run from the police, Razbijanje's knock: the grip lost for a moment)
+      const gK = gl > 0 && this.xgK && !this.ck ? gl : 0;   // (Realistična's knock from a car, kTakeN: its share of the two helpers below goes with the grip; 0 without a knock)
+      if (fwd && spd > 3) dl += gK > 0 ? lo * (NA.cs * (beta - bSS) + NA.yf * L * (wD - this.w) / v) * (1 - gK) : lo * (NA.cs * (beta - bSS) + NA.yf * L * (wD - this.w) / v);   // the drift assist: toward the travel by its share of the excess slide; the yaw follow
       dl = clamp(dl, -K.stMax, K.stMax);
       // ---- the tyres: slip angles, the drive and brakes on the axles, the friction ellipse, the side forces ----
       const vlA = Math.max(vl, 1);
@@ -3739,7 +3747,6 @@ const Core = (function () {
       }
       const bS = clamp(lF + K.brkF + NA.bb, 0.5, 0.9);   // (the brakes' front share follows the load: on the brakes it moves forward)
       const FxF = clamp(F * dF - (fwd ? fb : 0) * bS, -exF, exF), FxR = clamp(F * (1 - dF) - (fwd ? fb : 0) * (1 - bS), -exR, exR);
-      const gl = this.ck ? this.ck.gl : (this.xgl || 0);   // (a crash in the run from the police, Razbijanje's knock: the grip lost for a moment)
       const yK = lo * (1 - gl);
       const wsp = F > 0 && fwd ? clamp(spin * NA.sp, 0, 0.45) : 0;   // (the driven wheels spinning: their side grip goes too; the low assists only)
       const FyF = -Math.sign(alF) * capF * Math.sqrt(Math.max(0, 1 - (FxF / exF) ** 2)) * nvCurve(Math.abs(alF), K.aPk) * yK * (1 - wsp * dF);
@@ -3775,7 +3782,7 @@ const Core = (function () {
       if (this.hl && this.hl.on && grounded) { const hl = this.hl, k = -m * G / Math.sqrt(1 + hl.lat * hl.lat + hl.lon * hl.lon); Fx += k * hl.lon; Fy += k * hl.lat; Fgrav += k * hl.lon; }   // (down a hill's slope, hillGround)
       // ---- the stability aid (the drift assist): past its slide angle a yaw torque back, while the slide still grows ----
       const att = bSS - beta;   // (the slide beyond the steady one the steer asks for)
-      if (fwd && grounded && spd > 4) { const ex = Math.abs(att) - NA.att; if (ex > 0 && this.w * att > 0) Mz -= Math.sign(att) * NA.k * ex * this.I * lo; }
+      if (fwd && grounded && spd > 4) { const ex = Math.abs(att) - NA.att; if (ex > 0 && this.w * att > 0) Mz -= gK > 0 ? Math.sign(att) * NA.k * ex * this.I * lo * (1 - gK) : Math.sign(att) * NA.k * ex * this.I * lo; }
       // ---- yaw: the torque; parking: the kinematic turn; reversing as cs; in the air the spin dies away ----
       if (!grounded) this.w *= Math.exp(-dt / KC.airYawT);
       else if (!fwd) { const rT = (vl < -0.5 ? -stIn : 0) * Math.min(Math.abs(vl) / P.rmin, 1.6); this.w += (rT - this.w) * Math.min(1, dt / KC.tR); }
@@ -3821,7 +3828,7 @@ const Core = (function () {
       const rt = this.rpmTarget + (this.spin > 0.05 ? Math.min(2500, this.spin * 5000) : 0) + (this.drift > 0.3 && thr > 0.5 ? 500 * this.drift : 0);
       this.rpm += (Math.min(M.redline * 1.02, rt) - this.rpm) * Math.min(1, dt * 14);
       if (this.flt) this._heat(dt, fb, spd, thr, m);
-      if (gl > 0) { if (this.ck) this.ck.gl = Math.max(0, gl - dt / this.ck.glT); else { this.xgl = Math.max(0, gl - dt / (this.xglT || 0.9)); } }   // (xglT: the versions' knock, KV glT)
+      if (gl > 0) { if (this.ck) this.ck.gl = Math.max(0, gl - dt / this.ck.glT); else { this.xgl = Math.max(0, gl - dt / (this.xglT || 0.9)); if (this.xgK && !(this.xgl > 0)) this.xgK = 0; } }   // (xglT: the versions' knock, KV glT; xgK: kTakeN)
     }
 
     // failures (Car.flt, Race opts.faults): the brakes warm up with the work they do (their force by the speed: 0.094 °C a joule a kilogram)
@@ -4997,7 +5004,7 @@ const Core = (function () {
   // kMin (Realistična, kCollide's guard, kTurnR): at least that share of the turn into the yaw rate
   function kTake(c, Px, Pz, rx, rz, m, I, K, o, kMin) {
     const pl = !!c.isPlayer, dvx = Px / m, dvz = Pz / m, dw = (rx * Pz - rz * Px) / I * K.yaw * (pl ? K.yawP : 1);
-    if (c.phys === 'nova') { c.vx += dvx; c.vz += dvz; c.w += dw; return; }
+    if (c.phys === 'nova') { if (krOn(c) && !c.air && !c.rl) kTakeN(c, dvx, dvz, dw, K, o); c.vx += dvx; c.vz += dvz; c.w += dw; return; }
     if (c.air || c.rl) { c.vx += dvx; c.vz += dvz; if (kMin > 0) c.w += dw * Math.min(1, kMin); return; }   // (no tyres on the road; kMin: Realistična, of the turn that slows its spin, kCollide)
     if (krOn(c)) return kTakeR(c, dvx, dvz, dw, K, o, kMin);   // (Realistična, krOn: the turn anywhere on the car, kTakeR; in the run from the police too, KR_CK: the grip it writes moves to ck.gl, ckGrip; the pit lane comes here only in Realistična, carCollide)
     const ch = Math.cos(c.h), sh = Math.sin(c.h), lt = dvz * ch - dvx * sh;
@@ -5036,6 +5043,16 @@ const Core = (function () {
     if (kw > 0) c.w = clamp(c.w + dw * kw, -K.wMax, K.wMax);
     const sw = dw * (1 - kw) * clamp(RB_TAPT * V1, RB_TAP0, RB_TAP1);
     c.csKc = clamp(sw * c.csKc > 0 ? (Math.abs(sw) > Math.abs(c.csKc) ? sw : c.csKc) : c.csKc + sw, -tm, tm);
+  }
+  // kTakeN: Realistična's knock on a car of the physics Nova (C8). The car takes the whole push as before (kTake); what is new is the grip
+  // the knock costs it, by the same rule as Klasična's (kGripR: how far past its tyres the push was, with the player's and the rivals'
+  // shares): Car.xgl, back in NVK.hitT s (longer for a harder pushed axle, KV.real.glX), and the mark xgK: this grip went by a car's knock.
+  // _nova reads both: the tyres' side force and the two helpers (the drift assist's steer, the stability aid) go by that share, so the yaw
+  // the knock gave turns the car further before it catches. The same for a knock by the traffic's vehicle (_hitVehR, o null). Without a knock nothing here runs
+  function kTakeN(c, dvx, dvz, dw, K, o) {
+    const ch = Math.cos(c.h), sh = Math.sin(c.h), lt = dvz * ch - dvx * sh;
+    const G2 = kGripR(c, lt, dw, Math.hypot(c.vx, c.vz), Math.hypot(c.vx + dvx, c.vz + dvz), K, c.isPlayer ? K.glP : K.glA * (o && !o.isPlayer && !o.net ? K.glR : 1)), g = G2[0];
+    if (g > 0.02 && g >= (c.xgl || 0)) { c.xgl = g; c.xglT = NVK.hitT * (1 + K.glX * clamp((G2[1] - 0.3) / 0.6, 0, 1)); c.xgK = 1; }
   }
   // kTurnR: the turn a car would take of a knock's dw by kTake as it stands (kTakeR's own share kw, the same numbers; the new physics the whole; a
   // car with no wheel on the road none; NaN for a car outside the rule, krOn: kTake's rule of Simulacija). kCollide's guard with it: the push J is
