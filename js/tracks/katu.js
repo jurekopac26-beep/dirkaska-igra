@@ -52,6 +52,10 @@ var TRACK_DEFS = TRACK_DEFS || [];
     comm: {
       introDescTT: ["Welcome to {track}! From the edge of the Ulagan plateau down to the Chulyshman, on gravel, against the clock.", "Here we are at the top of {track}, high above the canyon. Seven hairpins, {cps} checkpoints and nobody else on the road.", "Welcome to the Altai and to {track}! Over five hundred metres of drop, grades over twenty per cent. Brake early!"],
       goDescTT: ["Green light! Over the rim and down the face!", "Go! Seven hairpins to the river!", "And you're away! Down towards the Chulyshman!"],
+      cpFirstDesc: ['Checkpoint {cp}, {time}.', 'Through checkpoint {cp}, the river still far below!', 'Checkpoint {cp}. Mind the gravel on the hairpins!'],
+      descRecord: ['Down on the floor of the Chulyshman valley! A new personal best, {time}!', 'Record run down {track}! {time}!', 'What a descent from the plateau! New personal best, {time}!'],
+      descEven: ['At the river in {time}. That is your record to the thousandth!', '{time} on the valley floor, dead level with your best!'],
+      descEnd: ['Down at the Chulyshman in {time}, {delta} seconds off your best.', 'Across the line on the valley floor. {time}, {delta} short of the record.', "That's the canyon wall done. {time}. {delta} seconds to find next time."],
     },
     // named places ({ n: HUD label, d: metres after the start line, say: the commentator's lines }; spoken in English: Katu-Yaryk, Chulyshman)
     names: [   // (the places: OSM; the two cliffs are natural=cliff 17 and 39 m from the road)

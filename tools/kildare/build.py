@@ -79,6 +79,8 @@ GRAVEL = [w[:2] for w in J['ways'] if len(w) > 7 and w[7] == 'gravel']   # ([fro
 # ---- names on the HUD ([label, s, the commentator's lines]): plain descriptions only, no names of people, firms, sponsors or the circuit
 # (CLAUDE.md, Pravna varnost): the real corners are named after firms, a shop, a tyre maker and people ----
 NAMES = [
+    ('Brv čez progo', 46, ['Under the footbridge and onto the gravel!', 'Under the bridge, the spectators right overhead!', 'Beneath the footbridge, flat out!']),
+    ('Tribuna', 72, ['Past the grandstand, the crowd on its feet!', 'Right in front of the grandstand!', 'The grandstand gets a close look at this one!']),
     ('Desni na makadamu', 100, ['Onto the gravel, right and right again!', 'Sliding round the gravel right!', 'The double right on the gravel!']),
     ('Hitri levi', 235, ['Back on the tarmac, quick through the left!', 'The fast left, flat out!', 'Through the fast left-hander!']),
     ('Južna ravnina', 380, ['Down the south straight!', 'Flat out along the south straight!', 'Along the straight, the hairpin ahead!']),
@@ -87,7 +89,9 @@ NAMES = [
     ('Levi na makadam', 619, ['Left, off the tarmac onto the gravel!', 'Onto the gravel through the left!', 'Left, and onto the loose stuff!']),
     ('Makadamska ravnina', 745, ['Flat out up the gravel straight!', 'Up the gravel, the stones flying!', 'Along the gravel straight!']),
     ('Severna lasnica', 900, ['The north hairpin, back onto the tarmac!', 'Right round the north hairpin!', 'Slow, slow, round the hairpin at the top!']),
+    ('Garaže boksov', 1023, ['Past the row of pit garages!', 'Along the pit garages, the crews watching from the doors!', 'The pit garages flash by on the right!']),
     ('Ciljna ravnina', 1060, ['Down the finish straight past the pits!', 'Flat out along the finish straight!', 'The finish straight, the lap is nearly done!']),
+    ('Stolp ob ciljni črti', 1167, ['Past the tower and over the line!', 'The tower by the line, another lap done!', 'Under the eyes of the race control tower!']),
 ]
 # the corners' apexes (TV towers, photographers, recovery: World.rbring): the gravel right (2), the fast left, the west hairpin, the sharp
 # right, the left onto the gravel, the right on the gravel straight, the north hairpin
@@ -346,7 +350,8 @@ var TRACK_DEFS = TRACK_DEFS || [];
     comm: {
       introOne: ["Welcome to {track}, a short rallycross track west of Dublin! One lap of tarmac and gravel, and you start {grid}.", "Here we are in County Kildare. Just over a kilometre, two hairpins and two stretches of gravel. One lap, and you line up {grid}.", "Welcome to {track}! Flat and tight, {cars} cars on one short lap. You start {grid}, so make every corner count!"],
     },
-    // named places ([HUD label, x, z, the commentator's lines]): the corners by plain descriptions, in their order round the lap
+    // named places ([HUD label, x, z, the commentator's lines]): the corners by plain descriptions and what stands within 60 m of the road by
+    // OpenStreetMap (the footbridge, the grandstand, the pit garages, the tower by the line), in their order round the lap
     names: [
 %(names)s
     ],
@@ -354,6 +359,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // the short lap of tarmac and gravel, its two hairpins and the gravel straight (OSM; no names of the circuit, people or firms)
     comm: {
       introOne: ['Welcome to {track}, out in the green fields west of Dublin! One lap of tarmac and gravel, and you start {grid}.', 'Here we are in County Kildare. One short lap, a full field, and you line up {grid} on the grid.', 'Welcome to {track}! Just over a kilometre, two hairpins and the gravel straight. One lap, and you start {grid}.'],
+      "intro": ["Welcome to {track}! {laps} laps of tarmac and gravel among the hedgerows of the plain, and you start {grid}.", "Good day from {track}, out on the flat green fields west of Dublin. {cars} cars, {laps} laps, and you line up {grid}.", "Here we are at {track}! A short lap, two hairpins and plenty of gravel. {laps} laps ahead, and you start {grid}."], "go": ["Lights out, and they charge for the gravel!", "And they're off, under the footbridge and into the double right!", "Green light! Elbows out into the first gravel corner!"],
     },
     turns: %(turns)s,   // the corners' apexes: the gravel right (2), the fast left, the west hairpin, the sharp right, the left onto the gravel, the right on the gravel straight, the north hairpin
     // grandstands [from, to, side (-1 left, 1 right), rows, roof, sections, orange, name]: the circuit's grandstand by the gravel right after the start
@@ -361,6 +367,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     walls: %(walls)s,   // the pit wall 1.2 m past the road's edge, the pit lane behind it; the tight bends' insides, none folding back
     maxRivals: 25,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the shortest circuit, its flying start's column (4/5 of a lap at most) would stand car on car with more (26 already do, the formula cars)
     sectors: %(sectors)s,   // the three sectors of the timing screens: the gravel right and the south straight, the hairpin and the link, the gravel straight and the finish straight
+    alt: [90, 90],   // the start's and the finish's height above the sea (the start line on the lap: Copernicus DEM GLO-30, docs/proge/kildare-raziskava.md)
     dem: %(dem)s,
     lc: %(lc)s,
     sk: %(sk)s,
