@@ -187,13 +187,15 @@ check('Core: the 11 first, in their places, then all the new ones in the roster 
   check('the part presets as DESIGN 2.2 lists them (car, race, open, truck, none; every one with the four wheels)', !psBad.length, psBad.map(k => k + ': ' + (C.PART_SETS[k] || []).join(' ')).join('; '));
   // the retired model (DESIGN R3: kept at index 5 with its physics, never shown): a stored id or index of it goes to its heir, the LEV S
   // (Core.heirOf: a vehicle in use, the name the same), no skin and no credit of its own; every other model its own heir
+  // also retired (O-7-21): the PICO TURBO, the VORTEX 4WD and the STREGA MR, each named as its heir (the rivals still drive them)
+  const RET = { pico: 'levs', vortex: 'ris', strega: 'merjasec' };
   const R5 = C.MODELS[5], H5 = C.heirOf(R5);
-  check('the retired model at index 5: retired, its heir the LEV S (in use, the same name), no glb skin, no credit; every other model is its own heir',
-    R5.id === 'p206' && R5.retired === true && H5 === model('levs') && !H5.retired && H5.name === R5.name && R5.glb === undefined && R5.credit === undefined && C.MODELS.every(M => M === R5 || C.heirOf(M) === M),
+  check('the retired model at index 5: retired, its heir the LEV S (in use, the same name), no glb skin, no credit; the pico, vortex, strega retired to the levs, ris, merjasec; every other model is its own heir',
+    R5.id === 'p206' && R5.retired === true && H5 === model('levs') && !H5.retired && H5.name === R5.name && R5.glb === undefined && R5.credit === undefined && C.MODELS.every(M => M === R5 || (RET[M.id] ? M.retired === true && C.heirOf(M) === model(RET[M.id]) && M.name === model(RET[M.id]).name : C.heirOf(M) === M)),
     `${R5.id}: retired ${R5.retired}, heir ${H5 && H5.id}, name ${R5.name}, glb ${R5.glb}, credit ${R5.credit}`);
-  const inField = [];
-  for (const M of [null].concat(C.MODELS.filter(m => !m.retired))) for (let k = 0; k < 16; k++) for (const n of [undefined, 16]) { const A = C.aiModel(k, M || undefined, n); if (!A || A.retired) inField.push((M ? M.id : 'none') + ':' + k + (n ? '/' + n : '')); }
-  check('the retired model in no AI field: aiModel with every model in use as the player\'s (and with none), drivers 0-15 (a big vehicle\'s fill too)', !inField.length, inField.slice(0, 6).join(', '));
+  const inField = [], old4 = (A, M) => !!RET[A.id] && !(M && M.field);   // (the old four road cars, the field of no vehicle and of one with no field of its own: the only one with retired models in it)
+  for (const M of [null].concat(C.MODELS.filter(m => !m.retired))) for (let k = 0; k < 16; k++) for (const n of [undefined, 16]) { const A = C.aiModel(k, M || undefined, n); if (!A || A.retired && !old4(A, M)) inField.push((M ? M.id : 'none') + ':' + k + (n ? '/' + n : '')); }
+  check('the retired models in no AI field but the old four road cars (the pico, vortex, strega only there): aiModel with every model in use as the player\'s (and with none), drivers 0-15 (a big vehicle\'s fill too)', !inField.length, inField.slice(0, 6).join(', '));
   // the fuel a vehicle carries full (a race with fuel on a circuit with pits: c.tankKg, Core.fuelTank): an electric one its battery (0),
   // every other some, by its size: the trucks and the monster truck the most (over twice any road car's), the limousine more than any
   // road car, the kart and the small cars less than a road car's 45 kg; the 11 as they always were
@@ -369,7 +371,7 @@ const MEAS = {};
 // ---- 6. the AI's cars ----
 {
   const same = Array.from({ length: 21 }, (_, k) => C.aiModel(k) === C.MODELS[(k * 3 + 1) % 4] && C.aiDriver(k).model === C.MODELS[(k * 3 + 1) % 4] && C.aiModel(k, model('rally')) === C.MODELS[(k * 3 + 1) % 4]).every(Boolean);
-  check('aiModel(k) without a vehicle (or with one of the 11): the old four road cars in turn, the same objects (k 0..20)', same);
+  check('aiModel(k) without a vehicle (or with one of the 11): the old four road cars in turn (the retired ones among them), the same objects (k 0..20)', same);
   const T = model('titan'), S = model('sokol');
   check('aiModel with a field: the field\'s vehicles (TITAN: titans); SOKOL R / PANTER 6 (no field): the four road cars', Array.from({ length: 12 }, (_, k) => C.aiModel(k, T) === T && C.aiModel(k, S) === C.MODELS[(k * 3 + 1) % 4] && C.aiModel(k, model('panter')) === C.MODELS[(k * 3 + 1) % 4]).every(Boolean));
   // the qualifying sim (game.js qsimStep: each rival alone, aiOrder [k], sized by fieldSize, the player's car as playerModel): the race's cars
