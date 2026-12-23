@@ -21,7 +21,9 @@ const WARM = 24;
 const SKIP = ['medvode'];   // (frozen, pending: its MVWIN keeps its last build, ~130 MB, until it is built again; free it in its sync when it is unfrozen)
 const T = checker('memory on a phone: 10 races');
 const srv = await serve();
-const browser = await launch(['--js-flags=--expose-gc', '--enable-precise-memory-info']);
+// (--stress-flush-code: compiled code not running is dropped at every collection. V8 drops it when it likes: in the nightly runs once a round
+// (10-20 MB down), here never, so the same commit grew 15 or 30 MB; with it 13-23 MB (22 rounds), and 20 MB kept alive is still caught)
+const browser = await launch(['--js-flags=--expose-gc --stress-flush-code', '--enable-precise-memory-info']);
 try {
   // (the race short, so the 10 races reach the results in the test's time; the rest the game's defaults for a phone)
   const PHONE = devices['Pixel 7 landscape'];
