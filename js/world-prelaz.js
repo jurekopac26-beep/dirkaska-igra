@@ -139,7 +139,7 @@
       cars: [[0.9, 0.9, 0.88], [0.86, 0.86, 0.84], [0.16, 0.3, 0.62], [0.62, 0.5, 0.32], [0.55, 0.56, 0.58], [0.66, 0.16, 0.14]],   // (no black or very dark car: CLAUDE.md)
       roofs: [[0.62, 0.63, 0.64], [0.5, 0.3, 0.22], [0.55, 0.56, 0.58], [0.42, 0.24, 0.18]],
       sheep: 1, portal: 0, far: { lo: [0.3, 0.42, 0.2], hi: [0.3, 0.36, 0.22], dw: [0.22, 0.3, 0.14], snow: 9000 },
-      bkEnd: 14, bkJoin: 12, mouthLap: 0.6, cragK: 0.45,   // (m: the walls between the legs run out into the slope, two less than 12 m apart are one; the few crags small and sunk into it)
+      bkEnd: 14, bkJoin: 12, mouthLap: 0.6, cragK: 0.45, bkMore: [[4255, 4345, 0.3]], railMore: [[4300, 4336, -1]],   // (m: the walls between the legs run out into the slope, two less than 12 m apart are one; the few crags small and sunk into it)
     },
     // Sogeri (the Owen Stanley foothills above Port Moresby, Papua New Guinea): the Sogeri road up the Laloki gorge to the plateau, the slopes
     // under tall dry grass (kunai) with pale eucalypts, a dense tropical forest of broadleaves (L.trop) in the gully of the river, grey-brown
@@ -538,6 +538,8 @@
        road] top, foot], o1: where the level shelf ends, hl: the lower leg's height, bank: the bank under a wall the look keeps low (L.bkCap, Kotor's:
        the real road's walls a few metres high, the slope between the legs steep rock and scrub), [[offset, height] top, toe] } or null ---- */
     const xPair = (i, j) => { for (const c of T.cross) if (Math.abs(i - c.up) * T.ds < 40 && Math.abs(j - c.lo) * T.ds < 40) return true; return false; };   // (where the road passes under itself: no bank, the bridge below)
+    const bkMore = (L.bkMore || []).map(([a, b, k]) => [T.idx(sStart + a), T.idx(sStart + b), k]), bkS = (i) => { for (const m of bkMore) if (i >= m[0] && i <= m[1]) return m[2]; return 1.2; };   // (L.bkMore, Kanaba's:
+    // [from, to (m of the race, along the upper leg), the least slope between the legs that still gets a wall]: there the wall goes on over a gentler slope too, not a wall for a part and a bank for the rest)
     const BKC = 24, BKH = new Map(), bk = [-1, 1].map((side, si) => { const a = new Array(N).fill(null);
       for (let i = 0; i < N; i++) {
         const bar = side > 0 ? T.br[i] : T.bl[i], o0 = bar + 0.42, y = T.hy[i], at = (o) => [T.px[i] + T.nx[i] * side * o, T.pz[i] + T.nz[i] * side * o];
@@ -545,7 +547,7 @@
         if (![1, 6, 12, 18].some(d => { const n = other(o0 + d); return n && n.dd < 3; })) continue;   // (a quick look first: most of the road has no leg below it)
         let oL = -1, hl = 0;
         for (let o = o0; o < o0 + 26; o += 0.5) { const n = other(o); if (n && n.dd < 0.5) { oL = o; hl = T.hy[n.i]; break; } }
-        const H = y - hl; if (oL < 0 || H / Math.max(0.5, oL - o0) < 1.2) continue;
+        const H = y - hl; if (oL < 0 || H / Math.max(0.5, oL - o0) < bkS(i)) continue;
         const ob = Math.max(o0, Math.min(o0 + 0.05 * H, oL - 0.5)); a[i] = { p: [[o0, -0.08], [ob, -H - 0.6]], o1: Math.max(ob + 0.8, oL + 0.4), hl };
         if (L.bkCap && H + 0.6 > L.bkCap + 1.5) { const cw = L.bkCap, of = Math.max(o0, Math.min(o0 + 0.05 * cw, oL - 0.5)), toe = Math.max(of + 0.6, oL - 0.3);   // (L.bkCap: the wall only so high, a steep bank of rock and scrub from its foot down to the lower leg)
           a[i].p = [[o0, -0.08], [of, -cw]]; a[i].bank = [[of, -cw], [toe, -H - 0.6]]; a[i].o1 = Math.max(toe + 0.8, oL + 0.4); } }
@@ -682,6 +684,7 @@
       for (const K of KN) { const c = K.c;
         for (let i = 0; i < N; i++) { if (Math.abs(i - c.up) * T.ds < c.upZ || kn[0][i] || kn[1][i]) need[0][i] = need[1][i] = 1; if (Math.abs(i - c.lo) * T.ds < c.loZ + 24) need[0][i] = need[1][i] = 1; }
         for (let i = 0; i < N; i++) { const t = (i - Math.round(c.lo)) * T.ds; if (t > K.t0 - 0.6 && t < K.t1 + 0.6 && Math.abs(i - c.lo) * T.ds < 30) noRail[0][i] = noRail[1][i] = 1; } }
+      if (L.railMore) for (const [a, b, sd] of L.railMore) for (let i = T.idx(sStart + a); i <= T.idx(sStart + b); i++) need[sd > 0 ? 1 : 0][i] = 1;   // (L.railMore, Kanaba's: [from, to (m of the race), side]: the rail goes on to there, not ending a little short of the bend)
       const iS0 = T.idx(sStart + 30), iS1 = T.idx(sFin - 30), near = (i, side) => { for (const p of pulls) if (Math.hypot(T.px[i] - p.x, T.pz[i] - p.z) < p.r + 6 && !(L.hills && ((p.x - T.px[i]) * T.nx[i] + (p.z - T.pz[i]) * T.nz[i]) * side < 0)) return true; return false; };   // (L.hills: the wall across the road from a pull-in goes on)
       for (const side of [-1, 1]) {
         const nd = need[side > 0 ? 1 : 0], bar = side > 0 ? T.br : T.bl;

@@ -155,3 +155,15 @@ Veja `dodelava/kanaba-faza-3` nad `zbirna/faza-2b-2312`, brez PR. Izvedena sta o
 - **Golden**: potrebna je osvežitev posnetkov proge Kanaba (kolovoz pri 2385 D je viden v vseh načinih; stebrički samo z `?dan=0`), samo prek `golden.yml`; tukaj ni osvežen.
 - Ostane: rob kolovoza ob asfaltu je stopničast (celice traku), barva je svetlejša od odcepa 2384 L.
 
+## Odgovori 23. 12., K39 (mesta 2, 3 in 4)
+
+Veja `dodelava/kanaba-odgovori-2312` nad `dodelava/kanaba-faza-3`, brez PR. Izvedena je odločitev uporabnika `kanaba-mesta` A (vprašanja B, C in D iz »Druge faze«): mesta zgladimo, vožnja enaka. Os, širina, meja vožnje, višine ceste in `stepCS` so nespremenjeni; tla so drugačna samo za ograjo.
+
+- **Mesto 2, 4300 L (ograja)**: ograja na levi teče brez prekinitve do vrha serpentine (`railMore`, d 4300–4336); pod njo je zid do konca planote (d ≈ 4326, prej do 4306), tako da se ograja in zid končata skupaj. **Ostane**: v jami na notranji strani zavoja (R ≈ 8 m) se svetle plošče roba bankine še križajo; to riše skupni graditelj za vse prelaze in ga tu nismo spreminjali.
+- **Mesto 3, 4400 L (brežina in zid)**: med krakoma je zdaj en sam zid po vsej dolžini (prag strmine za zid 0,3 namesto 1,2 na d 4255–4345, `bkMore`); temne nazobčane brežine na koncu zidu ni več.
+- **Mesto 4, 4600 D (pobočje)**: pod cesto je enakomeren nasip z naklonom ~0,95 : 1 (d 4500–4650, do 110 m od ograje; tla se samo dvignejo, `fillFix` v `js/world-kanaba-obcestje.js`); temne stene ni več. Ograja, gledalci, hiši in stranska cesta pri 4700 so na istem mestu.
+- **Skupna koda**: `js/world-prelaz.js` ima dve novi stikali (`bkMore`, `railMore`), vklopljeni samo za Kanabo; druge proge ostanejo enake.
+- **Brez vira**: kaj od tega v resnici stoji (zid ali brežina, konec ograje, oblika nasipa), OSM in višinski modeli ne povedo; vse troje je ocena po odločitvi uporabnika.
+- **Risanje** (`PERF_ONLY=kanaba`, brez `--update`): 217 klicev na sliko (največ 285), 609 tisoč oglišč (največ 794 tisoč); pred spremembo 218 (285) in 608 tisoč (793 tisoč). Pod mejo 300 / 900 tisoč.
+- Slika: `docs/slike/kanaba/odgovori-2312-pred-po.webp`.
+- **Pripombe pregleda B550, nespremenjeno**: stebrički pri 4700 D se vidijo samo z `?dan=0` (v igri je privzet dan dirke C) in so ocena brez vira; kolovoz pri 2400 D ima ob asfaltu še stopničast konec in gre tik ob nadstrešku hiše; testa za stebričke in kolovoz ni. Potreben je golden Kanaba (svet, perf).

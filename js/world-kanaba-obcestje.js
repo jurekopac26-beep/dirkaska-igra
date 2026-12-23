@@ -177,6 +177,31 @@
     return r;
   };
 
+  /* ---- the slope below the road right of 4600 m (the user's choice of 23. 12. 2026, card kanaba-mesta, A: »zgladimo«). The road there lies ~30 m
+     above the height model, so the shared blend from the road down to the model (js/world-caracoles.js caH: all of it within 42 m) fell at up
+     to ~1.9 in 1: a dark, steep face. Here the ground is kept up to an even fill at FILL_K in 1 from the verge on, until it meets the model's own
+     slope (~85 m out). Only beyond the barrier, only raised, never lowered; the verge's first metres as they were; faded in and out along the road
+     (the houses and the side road past 4650 m untouched). An approximation: the real fill's shape is not in the sources (docs/proge/kanaba.md) ---- */
+  const FILL = [4500, 4530, 4625, 4650], FILL_K = 0.95, FILL_OUT = 110;
+  const fillRamp = (o) => (o < 5 ? 0.25 * o : o < 13 ? 1.25 + 0.25 * (o - 5) + (FILL_K - 0.25) * (o - 5) * (o - 5) / 16 : 2.25 + 4 * FILL_K + FILL_K * (o - 13));
+  function fillFix(P) {
+    const ss = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+    const [i0, i1, i2, i3] = FILL.map((d) => T.idx(T.startS + d)), ds = T.ds; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
+    for (let i = i0; i <= i3; i++) for (const o of [0, FILL_OUT]) { const x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o; x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+    const was = P.hfix;
+    P.hfix = (x, z, h, dd) => { if (was) h = was(x, z, h, dd);
+      if (x < x0 || x > x1 || z < z0 || z > z1 || dd <= 1) return h;
+      let bd = 1e9, bi = -1, bo = 0, bh = 0;
+      for (let i = i0; i <= i3; i++) { const dx = x - T.px[i], dz = z - T.pz[i], lat = dx * T.nx[i] + dz * T.nz[i]; if (lat <= 0) continue;
+        const al = dx * T.tx[i] + dz * T.tz[i], ex = Math.max(0, Math.abs(al) - ds), d = Math.sqrt(lat * lat + ex * ex);
+        if (d < bd) { bd = d; bi = i; bo = d - T.br[i]; bh = T.hy[i] + T.grade[i] * Math.max(-2 * ds, Math.min(2 * ds, al)); } }
+      if (bi < 0 || bo <= 1 || bo > FILL_OUT) return h;
+      const w = ss(i0, i1, bi) * ss(i3, i2, bi) * ss(1, 4, bo); if (w <= 0) return h;
+      const tg = bh - 0.3 - fillRamp(bo); return tg > h ? h + (tg - h) * w : h; };
+  }
+  const basePreF = LK.pre;
+  LK.pre = function (o) { const r = basePreF ? basePreF.call(this, o) : undefined; if (T && o && o.P) fillFix(o.P); return r; };
+
   /* ---- the ways: laid after the road's own landmarks (out.kanabaRoadside: what was built, the tests) ---- */
   const baseX = LK.extra;
   LK.extra = function (o) { const r = baseX ? baseX.call(this, o) : undefined; if (!T || (!PATHS.length && !MCELLS.length && !CITY_AT) || !o || !o.scen) return r; PF = (o.out && o.out.propFloor) || null;
