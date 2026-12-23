@@ -13,6 +13,9 @@ const { loadCore } = require('./lib/core.js');
 const { DT, seeded } = require('./lib/sim.js');
 
 const C = loadCore();
+const CV = +process.env.POLICE_CV || 1; if (CV !== 1) C.setTest({ cv: CV });   // (the collisions' version: 1 as before (Simulacija, the run's old contacts), 6 Realistična, the game's own: tests/police-cv6.test.js)
+// The push from behind in Realistična (cv 6): the bounce is by the closing speed (KV.real e0 0.3, e1 0.03, eV 10: at the 10 m/s here e = 0.134,
+// so the two part at up to 1.34 m/s, 1.27 measured a step later; the old contact has none, under 1 m/s): there the check asks for under 1.5 m/s
 let bad = 0, n = 0;
 const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
 const def = C.TRACKS.find(d => d.id === 'vrsic'), T = new C.Track(def);
@@ -320,7 +323,7 @@ const toCheck = (r) => { const P = r.player, K = r.pol.chk; drive(r, 120, () => 
   const a3 = car(V, s0, 0.4, 0, 20), b3 = car(M, s0 + 6, -0.4, Math.PI, 20, true); go(a3, b3, thr, thr, 0.6);
   const rc = new C.Race(T, opts({ police: false, numAI: 1, playerGrid: 2 }));
   check('the contacts as in GTA V: a push from behind does not bounce, a nudge on the rear quarter (the PIT) spins the car round, an offset head-on stops both; only in the run from the police',
-    sep != null && Math.abs(sep) < 1 && pit.yaw > 90 && a3.speed < 9 && b3.speed < 9 && !rc.cars.some(c => c.ck),
+    sep != null && (CV === 6 ? sep > 0 && sep < 1.5 : Math.abs(sep) < 1) && pit.yaw > 90 && a3.speed < 9 && b3.speed < 9 && !rc.cars.some(c => c.ck),
     `separating at ${sep == null ? '-' : sep.toFixed(2)} m/s after the push; the PIT turned the car ${pit.yaw.toFixed(0)} deg in 1.5 s; head-on: ${a3.speed.toFixed(1)} and ${b3.speed.toFixed(1)} m/s after 0.6 s`);
 }
 
