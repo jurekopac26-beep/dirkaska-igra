@@ -70,11 +70,11 @@
   "jsMs": 1.71
  },
  "chapman": {
-  "calls": 166,
-  "maxCalls": 206,
-  "kverts": 495,
-  "maxKverts": 610,
-  "jsMs": 0.99
+  "calls": 170,
+  "maxCalls": 214,
+  "kverts": 502,
+  "maxKverts": 591,
+  "jsMs": 1.33
  },
  "tianmen": {
   "calls": 198,
@@ -105,11 +105,11 @@
   "jsMs": 3.34
  },
  "balea": {
-  "calls": 178,
-  "maxCalls": 209,
-  "kverts": 491,
-  "maxKverts": 610,
-  "jsMs": 1.23
+  "calls": 167,
+  "maxCalls": 186,
+  "kverts": 455,
+  "maxKverts": 521,
+  "jsMs": 1.56
  },
  "silkeborg": {
   "calls": 232,
