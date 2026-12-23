@@ -11198,8 +11198,9 @@ const Render = (function () {
   }
 
   /* the cloud forest's mist (Realizem, rastje F: docs/realizem-predlogi/rastje.md, sections 2 and 5; its source: Cloud forest): on the tropical
-     mountain roads in the cloud forest the mist hangs low and drifts among the trees, by day too, thicker in the rain. One mesh (one draw
-     call): three sheets draped over the ground (2, 6 and 10 m up, under the crowns), only within ~260 m of the road, with the same drifting
+     mountain roads in the cloud forest the mist hangs low and drifts among the trees, by day too, thicker in the rain. Three sheets draped
+     over the ground (2, 6 and 10 m up, under the crowns), only within ~260 m of the road, cut into up to 4 x 4 tiles (a mesh, one draw call
+     each, all three sheets in it) so that only those in the view are drawn (Ella's whole mist is ~99 thousand vertices), with the same drifting
      noise as the morning's valley mist; it thins out near the camera (no wall in front of the car) and is thicker in the rain and at dawn
      (frame: uK). The amounts are by eye: what the source gives is where and when the mist is (low, among the trees, persistent, more in
      the wet). Frozen tracks (test: true, pending: true) are left as they are. */
@@ -11212,6 +11213,8 @@ const Render = (function () {
       for (let j = Math.max(0, cj - rz); j <= Math.min(n, cj + rz); j++) for (let i = Math.max(0, ci - rx); i <= Math.min(n, ci + rx); i++) {
         const dx = ax + i * sx - T.px[k], dz = az + j * sz - T.pz[k]; if (dx * dx + dz * dz <= pad * pad) near[j * m1 + i] = 1; } }
     const H = new Float32Array(m1 * m1); for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) { const h = near[j * m1 + i] ? world.groundH(ax + i * sx, az + j * sz) : NaN; H[j * m1 + i] = Number.isFinite(h) ? h : NaN; }
+    // (a node's share of the mist: none at the sheets' outer edge, less on the steep, where a sheet cuts into the hillside: no hard line there)
+    const soft = (i, j) => { let d = 0; for (const [a, b] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) { if (i + a < 0 || i + a > n || j + b < 0 || j + b > n) return 0; const h = H[(j + b) * m1 + i + a]; if (h !== h) return 0; d = Math.max(d, Math.abs(h - H[j * m1 + i]) / (a ? sx : sz)); } return 1 - 0.85 * THREE.MathUtils.smoothstep(d, 0.45, 1.1); };
     const U = { uT: { value: 0 }, uC: { value: new THREE.Color(0xe6eae8) }, uK: { value: 1 } };
     const mat = new THREE.ShaderMaterial({ uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, U]), transparent: true, depthWrite: false, fog: true,
       vertexShader: '#include <fog_pars_vertex>\nattribute float aA; varying float vA; varying vec2 vW; varying float vD; void main(){ vA = aA; vec4 wp = modelMatrix * vec4(position, 1.0); vW = wp.xz + vec2(wp.y * 3.7); vD = distance(wp.xyz, cameraPosition); vec4 mvPosition = viewMatrix * wp; gl_Position = projectionMatrix * mvPosition;\n#include <fog_vertex>\n}',
@@ -11220,16 +11223,21 @@ const Render = (function () {
         ' void main(){ vec2 p = vW / 60.0 + vec2(uT * 0.016, uT * 0.006); float m = 0.55 * n2(p) + 0.3 * n2(p * 2.3 + 7.0) + 0.15 * n2(p * 5.1 - 3.0);' +
         ' float a = vA * uK * smoothstep(0.3 - 0.12 * (uK - 1.0), 0.75, m) * smoothstep(14.0, 55.0, vD); gl_FragColor = vec4(uC, min(a, 0.6));\n#include <fog_fragment>\n}' });
     mat.uniforms.uC = U.uC; mat.uniforms.uT = U.uT; mat.uniforms.uK = U.uK;
-    const P = [], A = [], I = [];
-    for (const [dy, amax] of [[2, 0.2], [6, 0.24], [10, 0.18]]) {
-      const b0 = P.length / 3;
-      for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) { const h = H[j * m1 + i]; P.push(ax + i * sx, (h === h ? h : 0) + dy, az + j * sz); A.push(h === h ? amax : 0); }
-      for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const a = j * m1 + i, b = a + 1, c = a + m1, d = c + 1; if (H[a] === H[a] && H[b] === H[b] && H[c] === H[c] && H[d] === H[d]) I.push(b0 + a, b0 + c, b0 + b, b0 + b, b0 + c, b0 + d); }
+    const meshes = [], q = Math.ceil(n / 4);   // (a tile's cells a side; only the nodes its cells use, so its bounding sphere is its own)
+    for (let tj = 0; tj < n; tj += q) for (let ti = 0; ti < n; ti += q) {
+      const P = [], A = [], I = [];
+      for (const [dy, amax] of [[2, 0.2], [6, 0.24], [10, 0.18]]) {
+        const at = new Map(), node = (i, j) => { const k = j * m1 + i; let v = at.get(k); if (v === undefined) { at.set(k, v = P.length / 3); P.push(ax + i * sx, H[k] + dy, az + j * sz); A.push(amax * soft(i, j)); } return v; };
+        for (let j = tj; j < Math.min(n, tj + q); j++) for (let i = ti; i < Math.min(n, ti + q); i++) { const k = j * m1 + i;
+          if (H[k] !== H[k] || H[k + 1] !== H[k + 1] || H[k + m1] !== H[k + m1] || H[k + m1 + 1] !== H[k + m1 + 1]) continue;
+          const a = node(i, j), b = node(i + 1, j), c = node(i, j + 1), d = node(i + 1, j + 1); I.push(a, c, b, b, c, d); }
+      }
+      if (!I.length) continue;
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('aA', new THREE.Float32BufferAttribute(A, 1)); g.setIndex(I);
+      const me = new THREE.Mesh(g, mat); me.renderOrder = 3; scene.add(me); meshes.push(me);
     }
-    if (!I.length) return;
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('aA', new THREE.Float32BufferAttribute(A, 1)); g.setIndex(I);
-    const me = new THREE.Mesh(g, mat); me.renderOrder = 3; me.frustumCulled = false; scene.add(me);
-    vfog = { meshes: [me], mat, U, top: null, lo: null, hi: null, cloud: true };
+    if (!meshes.length) { mat.dispose(); return; }
+    vfog = { meshes, mat, U, top: null, lo: null, hi: null, cloud: true };
   }
 
   const viewOf = (c) => { for (const v of views) if (v.car === c) { carPose(v); return v; } return null; };   // (carPose: whoever asks for a car's view gets it posed)

@@ -177,13 +177,14 @@
   // (tmPlantGeo(kind, true)); its geometry's buffers swapped in place every frame (dyn.afterCam): no new mesh, the shadow copy as it was
   const TM_FAR = [90, 90, 60, 60];
   function tmFarLod(root, pk, out) {
-    if (API.LOD.tier !== 0 || (out.rastje && out.rastje.drevesa)) return 0;   // (the leaves with the measured hue: the lighter shape would bring back the old green)
-    const L = [];
+    if (API.LOD.tier !== 0) return 0;
+    const L = [], lt = out.rastje && out.rastje.drevesa;   // (lt: the measured hue's multiplier; the lighter shape's leaves take it too, World.rastje.listje: the green vertices)
     pk.slice(0, 4).forEach((t, kind) => {
       const pos = t.base.attributes.position; let lg = null;
       for (const m of root.children) {
         if (!m.isInstancedMesh || m.geometry.attributes.position !== pos) continue;
-        if (!lg) lg = API.ownRnd(() => tmPlantGeo(kind, true));
+        if (!lg) { lg = API.ownRnd(() => tmPlantGeo(kind, true)); const ca = lt && lg.attributes.color;
+          if (ca) for (let k = 0, a = ca.array; k < a.length; k += ca.itemSize) if (a[k + 1] > a[k]) { a[k] *= lt[0]; a[k + 1] *= lt[1]; a[k + 2] *= lt[2]; } }
         if (Object.keys(lg.attributes).sort().join() !== Object.keys(m.geometry.attributes).sort().join()) return;
         const g = m.geometry, lo = API.ownRnd(() => new THREE.BufferGeometry());
         for (const k in g.attributes) lo.setAttribute(k, lg.attributes[k]);

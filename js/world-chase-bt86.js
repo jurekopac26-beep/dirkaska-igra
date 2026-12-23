@@ -22,6 +22,8 @@
   if (!BT || !BT.soil || !BT.cushion || !BT.softScen || !BT.mix3 || !rng || !vary) return;
   const { soil, cushion, softScen, mix3 } = BT;
   const mute = (c, k) => { const l = (c[0] + c[1] + c[2]) / 3, f = k || 0.95, g = 0.2; return [(c[0] * (1 - g) + l * g) * f, (c[1] * (1 - g) + l * g) * f, (c[2] * (1 - g) + l * g) * f]; };
+  // softScen's meshes cast a shadow on their own (js/world-chase-bt6.js): these low streaks and stones do not (on Tianmen ~27 thousand vertices more in the shadow pass)
+  const flat = (root, soft) => { const n0 = root.children.length; soft.done(); for (const g of root.children.slice(n0)) for (const m of g.children) m.castShadow = false; };
   const C_ = (R, ab, j) => mute(vary(mix3(ab[0], ab[1], R()), R, j || 0.015));
 
   /* a thin low streak lying on the surface along (ax, az), tapering to both ends (the seventy-second group's, three segments) */
@@ -121,7 +123,7 @@
           cushion(soft.get(x, z), x, y, z, (jun ? 0.8 + h * 0.8 : 0.5 + h * 0.5) * k, jun ? 0.3 + h * 0.25 : 0.45 + h * 0.4, C_(R, jun ? KT.juniper : KT.caragana, 0.025), R); return 'grmi'; }
         if (u < 0.62) { cushion(soft.get(x, z), x, y + 0.04, z, (0.25 + h * 0.45) * k, 0.18 + h * 0.3, C_(R, u < 0.52 ? KT.schist : KT.rust, 0.02), R); return 'bloki'; }
         soil(soft, g, x, z, (1.4 + R() * 1.6) * k, C_(R, KT.straw, 0.03), R, 0.07); return 'zaplate'; } }, st);
-    soft.done();
+    flat(ctx.root, soft);
     out.robBt86 = st;
   };
 
@@ -155,7 +157,7 @@
         cushion(soft.get(x, z), x, y + 0.05, z, (0.35 + h * 0.75) * k, (0.3 + h * 0.55) * (sl > 1 ? 0.8 : 1), col, R);
         if (R() < 0.45 && sl < 1.2) soil(soft, g, x + (R() - 0.5) * 1.2, z + (R() - 0.5) * 1.2, (0.7 + R() * 0.8) * k, C_(R, TM.mossG, 0.02), R, 0.05);
         return 'skale'; } }, st);
-    soft.done();
+    flat(ctx.root, soft);
     out.robBt86 = st;
   };
 

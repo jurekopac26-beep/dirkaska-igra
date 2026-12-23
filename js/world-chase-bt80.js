@@ -38,6 +38,9 @@
     }
   };
 
+  // the soft meshes closed without a shadow (a patch on the ground throws none, and each would be drawn twice)
+  const flat = (root, soft) => { const n0 = root.children.length; soft.done(); for (const g of root.children.slice(n0)) for (const m of g.isMesh ? [g] : g.children) m.castShadow = false; };
+
   /* E: near, ground (gT), road cross-section (rY), land cover (lc), the places to leave out (bad, wet). The asphalt's edge and the
      shoulder: every K.step m on each side by chance a short streak just inside the edge (K.rim, K.worn) and one on the shoulder (K.grit,
      K.stone), never past 0.35 m short of the barrier, not in the towns; only where this leg's road is the nearest. */
@@ -60,7 +63,7 @@
       if (K.vt && vw > 0.3 && R() < K.vt) { const o = bar - 0.45 - R() * 0.25, [x, z] = at(o);
         if (ok(x, z, o + 0.01)) { const h = R(); tuft(soft.get(x, z), x, gT(x, z), z, 0.3 + h * 0.25, 0.3 + h * 0.3, C_(R, K.vtC, 0.03), R, 5); st.sopi = (st.sopi || 0) + 1; } }
     }
-    soft.done();
+    flat(ctx.root, soft);
     return st;
   };
 
@@ -82,7 +85,7 @@
       const c = lc ? lc(x, z) : 0; if (c === 3 || c === 5) continue;
       const kk = C.put(soft, gT, x, y, z, o - bar, R, c, sl); if (kk) st[kk] = (st[kk] || 0) + 1;
     }
-    soft.done();
+    flat(ctx.root, soft);
     return st;
   };
   const roadY = (near, gT, sw) => (x, z) => { const T = API.T, q = near(x, z); if (q.i < 0) return gT(x, z); const w = T.wAt ? T.wAt(q.i) : T.w, o = Math.abs(q.lat), y = T.hy[q.i];
@@ -107,8 +110,8 @@
     tuft: [[0.64, 0.59, 0.36], [0.5, 0.54, 0.29]], granite: [[0.6, 0.56, 0.54], [0.66, 0.6, 0.57]],
   };
   hook('medeu', 80101, 80102,
-    { step: 3, seg: 3, rim: 0.5, grit: 0.6, sh: 0.45, worn: MD.worn, stone: MD.stone, verge: 0.55, vA: MD.earth, vB: MD.straw, vt: 0.5, vtC: MD.tuft },
-    { step: 3.5, n: 4, share: 0.75, from: 1.5, to: 60, pw: 1.25, drop: 20, maxSl: 1.8,
+    { step: 3, seg: 2, rim: 0.5, grit: 0.6, sh: 0.45, worn: MD.worn, stone: MD.stone, verge: 0.55, vA: MD.earth, vB: MD.straw, vt: 0.5, vtC: MD.tuft },
+    { step: 4, n: 4, share: 0.72, from: 1.5, to: 60, pw: 1.25, drop: 20, maxSl: 1.8,
       put: (soft, g, x, y, z, d, R, c, sl) => { const u = R(), h = R(), k = 1.2 + 1.0 * Math.min(1, d / 55);
         if (sl > 0.9 || c === 4) {   // »siv granit z rožnatim odtenkom v pečinah in skalnih podorih«
           if (u < 0.55) { cushion(soft.get(x, z), x, y + 0.05, z, (0.35 + h * 0.6) * k, 0.25 + h * 0.35, C_(R, MD.granite, 0.02), R); return 'bloki'; }
