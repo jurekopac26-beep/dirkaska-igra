@@ -27,8 +27,8 @@
    (Pregled #2169: toga prečna meja 1 m je pri 200 km/h in več zavrnila del prvih dotikov, Montreal levo 2778 in 2724 m.) */
 var TRKI_CELO = (function () {
   'use strict';
-  var K = { s0: 0.35, s1: 0.7, doseg: 9, glob: 1, v0: 0.5, v1: 1.5 };   // (s0, s1: naklon črte ograje v m/m, OCENA; doseg: do koliko m za nosom se še vpraša, daljši od avta; glob: do koliko m poti vzdolž ceste za črto je dotik še začetek dotika;
-  // v0, v1: hitrost vogala v strmo črto v m/s, pod v0 avto na njej sloni (prečni odriv kot doslej), nad v1 je udarec (prava normala črte), v1 kot wall.v0 jedra, v0 OCENA)
+  var K = { s0: 0.35, s1: 0.7, doseg: 9, glob: 1, v0: 1.0, v1: 1.5 };   // (s0, s1: naklon črte ograje v m/m, OCENA; doseg: do koliko m za nosom se še vpraša, daljši od avta; glob: do koliko m poti vzdolž ceste za črto je dotik še začetek dotika;
+  // v0, v1: hitrost vogala v strmo črto v m/s, pod v0 avto na njej sloni (prečni odriv kot doslej), nad v1 je udarec (prava normala črte), v1 kot wall.v0 jedra; v0 odločitev uporabnika 23. 12. 2026, kartica 350: 1,0 namesto 0,5, hitrejši izvlek, na nekaj mestih skok vstran do okrog 40 cm)
   var NOS = typeof WeakMap !== 'undefined' ? new WeakMap() : null;
   function sstep(a, b, x) { var t = (x - a) / (b - a); t = t < 0 ? 0 : t > 1 ? 1 : t; return t * t * (3 - 2 * t); }
 
