@@ -270,9 +270,21 @@
   const baseX = LK.extra;
   LK.extra = function (o) { const r = baseX ? baseX.call(this, o) : undefined; if (!T || !PATHS.length) return r; PF = o.out.propFloor || null; o.out.medeuRoadside = lay(o); return r; };
 
-  // the verge's own top at a point within the road's room (between the two samples about it)
+  // the verge's own top at a point within the road's room (between the two samples about it, as its mesh is drawn: the ditch and its rim follow the
+  // barrier's line from sample to sample, so from the barrier's foot on each sample is asked at the same distance past its own barrier)
+  // (PF is a table at every half metre: it cut off the top of the ditch's far rim, 1.15 m past the barrier, and that came up through the streets by up
+  // to 0.2 m; the rim is taken from the builder's own profile: js/world-prelaz.js, vProf)
+  function floorAt(d, i) { const y = PF({ d, i, s: -1 }, true), sd = d >= 0 ? 1 : -1, o = Math.abs(d) - bar(i, sd); if (!(o > 0.45 && o < 1.9)) return y;
+    const g = (q) => { const c = sd * (bar(i, sd) + q); return caGround(T.px[i] + T.nx[i] * c, T.pz[i] + T.nz[i] * c) - T.hy[i]; }, g0 = g(0.45); if (g0 < -2.6) return y;   // (a retaining wall there, no ditch)
+    const f = Math.min(-0.42, g0 - 0.25), rim = Math.max(-0.3, g(1.15) + 0.05), e = g(1.9) + 0.03; return Math.max(y, o < 1.15 ? f + (rim - f) * (o - 0.45) / 0.7 : rim + (e - rim) * (o - 1.15) / 0.75); }
   function verge(lat, s) { if (!PF) return 0; const f0 = s / T.ds, i = Math.max(0, Math.min(T.N - 2, Math.floor(f0))), f = f0 - i;
-    return PF({ d: lat, i, s: -1 }, true) * (1 - f) + PF({ d: lat, i: i + 1, s: -1 }, true) * f; }
+    const sd = lat >= 0 ? 1 : -1, b0 = bar(i, sd), b1 = bar(i + 1, sd), b = b0 + (b1 - b0) * f, k = Math.max(0, Math.min(1, (Math.abs(lat) - (b - 2)) / 1.3)) * sd;
+    return floorAt(lat + (b0 - b) * k, i) * (1 - f) + floorAt(lat + (b1 - b) * k, i + 1) * f; }
+  // the distance along the road of a point beside it, between the two samples' own cross lines (inside a bend they run together: the plain
+  // projection put the ditch's rim up to a metre off its place, and the rim came up through a street laid over it)
+  function along(i, x, z) {
+    const u = (k) => (x - T.px[k]) * T.tx[k] + (z - T.pz[k]) * T.tz[k], u0 = u(i), j = u0 >= 0 ? i + 1 : i - 1; if (j < 0 || j >= T.N) return i * T.ds + u0;
+    const u1 = u(j), d = u0 - u1; return u0 * u1 > 0 || Math.abs(d) < 1e-4 ? i * T.ds + u0 : (i + (j - i) * u0 / d) * T.ds; }
   // a new surface's height at a point (y: lifted against the flicker) over the ground one sees there (b: the verge's top within the road's room,
   // the terrain's past it, caGround's own mesh within 300 m of the road); over the verge's ditch the fill on a culvert, all of it also where the
   // ditch is deep (a way folded down into it stood in torn pieces); on the asphalt under the road's top (hid)
@@ -280,7 +292,7 @@
     const g = caGround(x, z), v = vrNear(x, z); if (v.i < 0) return { y: g + lift, b: g, hid: false };
     const i = v.i, lat = v.lat, a = Math.abs(lat), sd = lat >= 0 ? 1 : -1, w = wAt(i), oE = bar(i, sd) + 1.9;
     if (a > oE) return { y: g + lift, b: g, hid: false };
-    const s = i * T.ds + (x - T.px[i]) * T.tx[i] + (z - T.pz[i]) * T.tz[i], ry = at(s, 0, 0)[1];
+    const s = along(i, x, z), ry = at(s, 0, 0)[1];
     if (a <= w - 0.3) return { y: ry - 0.06, b: ry, hid: true };
     if (a <= w) return { y: ry + 0.02, b: ry, hid: false };
     const top = Math.max(ry + verge(lat, s), g), E = at(s, sd * oE, 0), gE = Math.max(caGround(E[0], E[2]), ry + verge(sd * oE, s));
@@ -328,10 +340,34 @@
       y = p[1] + (Math.min(y, p[2]) - p[1]) * p[3]; if (y > p[1] + 1e-3) { c[1] = y; n++; } }
     return n;
   }
+  /* two streets that meet share the ground of their junction: each was laid at its own height, and their cells came up through each other in patches,
+     with a bank of earth standing up at the notch. So in the overlap both take the higher one's height (the lift, not the height, runs out at GRADE: on a slope the ways below stay on their ground), then the
+     lower in rank (the narrower, else the later) goes UNDER the other's surface there and its cells wholly under it are not drawn.
+     Corners as in drape(); [5]: under another street */
+  const UNDER = 0.03;
+  // the height of the drawn surface of rows at a point, or null past it
+  function surfaces(all) {
+    const S = all.map((rows) => { if (!rows) return null; let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const r of rows) for (const v of [r[0], r[r.length - 1]]) { a = Math.min(a, v[0]); b = Math.min(b, v[2]); c = Math.max(c, v[0]); d = Math.max(d, v[2]); } return [a, b, c, d]; });
+    const tri = (A, B, C, x, z) => { const d = (B[0] - A[0]) * (C[2] - A[2]) - (B[2] - A[2]) * (C[0] - A[0]); if (Math.abs(d) < 1e-9) return null;
+      const u = ((x - A[0]) * (C[2] - A[2]) - (z - A[2]) * (C[0] - A[0])) / d, v = ((B[0] - A[0]) * (z - A[2]) - (B[2] - A[2]) * (x - A[0])) / d; return u < -1e-6 || v < -1e-6 || u + v > 1 + 1e-6 ? null : A[1] + u * (B[1] - A[1]) + v * (C[1] - A[1]); };
+    return (k, x, z) => { const q = S[k]; if (!q || x < q[0] || z < q[1] || x > q[2] || z > q[3]) return null; const rows = all[k];
+      for (let j = 0; j + 1 < rows.length; j++) { const A = rows[j], B = rows[j + 1], M = A.length - 1, R = Math.hypot(A[M][0] - A[0][0], A[M][2] - A[0][2]) + 1.5; if (Math.abs(A[0][0] - x) > R || Math.abs(A[0][2] - z) > R) continue;
+        for (let m = 0; m < M; m++) { const y = tri(A[m], A[m + 1], B[m + 1], x, z), v = y == null ? tri(A[m], B[m + 1], B[m], x, z) : y; if (v != null) return v; } }
+      return null; };
+  }
+  function weld(all, top, hid) {
+    const ks = []; all.forEach((r, k) => { if (r) ks.push(k); }); const rank = (a, b) => PATHS[a].W > PATHS[b].W || (PATHS[a].W === PATHS[b].W && a < b), pairs = []; let n = 0;
+    for (const a of ks) for (const b of ks) if (a !== b && all[a].some((r) => r.some((c) => top(b, c[0], c[2]) != null))) pairs.push([a, b]);
+    const both = pairs.concat(pairs.map(([a, b]) => [b, a])); const y0 = new Map(); for (const k of ks) for (const r of all[k]) for (const c of r) y0.set(c, c[1]);
+    for (let t = 0; t < 4; t++) for (const [a, b] of both) { const up = []; for (const r of all[a]) for (const c of r) { if (c[hid]) continue; const y = top(b, c[0], c[2]); if (y != null && y > c[1] + 1e-3) { up.push([c[0], y - y0.get(c), c[2]]); c[1] = y; n++; } }
+      if (up.length) for (const r of all[a]) for (const c of r) if (!c[hid]) for (const q of up) { const l = q[1] - GRADE * Math.hypot(q[0] - c[0], q[2] - c[2]); if (l > 0) c[1] = Math.max(c[1], y0.get(c) + l); } }
+    for (const [a, b] of both) if (rank(b, a)) for (const r of all[a]) for (const c of r) { if (c[hid] || c[5]) continue; const y = top(b, c[0], c[2]); if (y != null) { c[1] = y - UNDER; c[5] = 1; } }
+    return n;
+  }
   // a mapped way (not the pavement along the road) runs within m metres of the point: no post or rail there (world-medeu-resnica.js)
   const onWay = (x, z, m) => PATHS.some((pa) => { if (pa.walk || pa.kind > 3) return false; const Q = pa.P, r = pa.W / 2 + m;
     for (let j = 0; j < Q.length; j++) if (Math.abs(Q[j][0] - x) < r + 0.7 && Math.abs(Q[j][1] - z) < r + 0.7 && Math.hypot(Q[j][0] - x, Q[j][1] - z) < r + 0.1) return true; return false; });
-  LK.medeuDrape = drape; LK.medeuOnWay = onWay;
+  LK.medeuDrape = drape; LK.medeuOnWay = onWay; LK.medeuRowN = (rows) => rowN(rows);
 
   // where the road has its rails (world-prelaz.js's own rule, as there: the corners from sev 2 on, the drops beside the road; not at the start's
   // and the finish's 30 m nor by the pull-offs; short gaps closed, short pieces dropped): a junction there has no gap in them, so its way starts
@@ -387,8 +423,9 @@
   // the bank of earth along one edge (m) of a way: at each row the foot lies out from the edge by 1.3 times its height (2.5 m at most, never onto
   // the road), both the way out and the depth running evenly from row to row, the feet in the same order as the edge (no fold on the inside
   // of a bend); it is closed at its ends, and it is left out only where all of it lies on another road
-  function skirts(scen, rows, m, mo, on, off, st) {
-    const N = rows.length, E = rows.map((r) => r[m]), n = E.map((e, j) => { const o = rows[j][mo], L = Math.hypot(e[0] - o[0], e[2] - o[2]) || 1; return [(e[0] - o[0]) / L, (e[2] - o[2]) / L]; });
+  function skirts(scen, rows, m, mo, on, off, st, over) {
+    const N = rows.length, sink = (p) => { const y = over(p[0], p[2]); return y == null || p[1] <= y - UNDER ? p : [p[0], y - UNDER, p[2], ...p.slice(3)]; };   // (under another road's surface where it lies on it)
+    const E = rows.map((r) => sink(r[m])), n = E.map((e, j) => { const o = rows[j][mo], L = Math.hypot(e[0] - o[0], e[2] - o[2]) || 1; return [(e[0] - o[0]) / L, (e[2] - o[2]) / L]; });
     const H = E.map((e) => (e[4] ? 0 : Math.max(0, e[1] - e[3]))), ds = E.map((e, j) => (j ? Math.hypot(e[0] - E[j - 1][0], e[2] - E[j - 1][2]) : 0));
     const at = (j, q) => [E[j][0] + n[j][0] * q, E[j][2] + n[j][1] * q];
     const q = H.map((h, j) => { let v = Math.min(2.5, h * 1.3); for (let t = 0; t < 12 && v > 0.05; t++, v *= 0.75) { const [x, z] = at(j, v), r = near(x, z); if (!r || Math.abs(r.lat) >= wAt(r.i) + 0.3) return v; } return 0; });
@@ -401,7 +438,7 @@
     const dep = E.map((e, j) => { const [x, z] = at(j, q[j]); return Math.max(0.2, H[j] + 0.1, e[1] - hAt(x, z, 0).b + 0.1); });
     for (let j = 1; j < N; j++) { const [x0, z0] = at(j - 1, q[j - 1]), [x1, z1] = at(j, q[j]), b = hAt((x0 + x1) / 2, (z0 + z1) / 2, 0).b, d = (E[j][1] + E[j - 1][1]) / 2 - b + 0.05; if (d > dep[j] && d > dep[j - 1]) dep[j] = dep[j - 1] = d; }
     for (let j = 1; j < N; j++) dep[j] = Math.max(dep[j], dep[j - 1] - 0.6 * ds[j]); for (let j = N - 1; j > 0; j--) dep[j - 1] = Math.max(dep[j - 1], dep[j] - 0.6 * ds[j]);
-    const F = E.map((e, j) => { const [x, z] = at(j, q[j]); return [x, e[1] - dep[j], z]; });
+    const F = E.map((e, j) => { const [x, z] = at(j, q[j]); return sink([x, e[1] - dep[j], z]); });
     // the bank bent at 0.4 of its way out (up: how far over the straight line), so that what stands up under it (the rim of the ditch on the culvert)
     // stays covered
     const MB = 0.4, up = E.map((e, j) => { if (e[4] || H[j] <= 0.085 || q[j] < 0.2) return 0; let y = -MB * dep[j];
@@ -409,7 +446,7 @@
       return Math.min(y, -0.02) + MB * dep[j]; });
     for (let j = 1; j < N; j++) up[j] = Math.max(up[j], up[j - 1] - 0.3 * ds[j]); for (let j = N - 1; j > 0; j--) up[j - 1] = Math.max(up[j - 1], up[j] - 0.3 * ds[j]);
     for (let j = 0; j < N; j++) if (on(E[j]) || on(F[j])) up[j] = 0;   // (over another road: no higher than it has to be)
-    const G = E.map((e, j) => { const [x, z] = at(j, q[j] * MB); return [x, e[1] - Math.max(0.02, MB * dep[j] - up[j]), z]; });
+    const G = E.map((e, j) => { const [x, z] = at(j, q[j] * MB); return sink([x, e[1] - Math.max(0.02, MB * dep[j] - up[j]), z]); });
     // (lit mostly as the ground about it, a little by its own slope: a bank as bright as the grass it stands in)
     const Nm = E.map((e, j) => { const k = 0.35 * Math.min(1, H[j]), l = Math.hypot(k, 1); return [n[j][0] * k / l, 1 / l, n[j][1] * k / l]; }), cE = [], cF = [];
     const cols = (j) => { if (!cE[j]) { cF[j] = groundCol(F[j][0], F[j][2]); cE[j] = cF[j].map((c, i) => c * 0.75 + SKIRT[i] * 0.25); } };
@@ -460,17 +497,18 @@
       if (rows.length < 2) return null; st.lifted += drape(rows, 4);
       return rows; });
     st.graded = grade(RW.filter((rows, k) => rows && PATHS[k].kind <= 1), 4);
-    const onOther = (k, x, z) => PATHS.some((q, i) => i !== k && RW[i] && q.kind <= 1 && q.P.some((p) => Math.hypot(p[0] - x, p[1] - z) < q.W / 2));   // (another road's surface: no bank there)
+    const RD = RW.map((rows, k) => (rows && PATHS[k].kind <= 1 ? rows : null)), top = surfaces(RD); st.welded = weld(RD, top, 4);
+    const overAt = (k, x, z) => { let y = null; if (PATHS[k].kind <= 1) for (let i = 0; i < RD.length; i++) { const v = RD[i] && i !== k ? top(i, x, z) : null; if (v != null && (y == null || v < y)) y = v; } return y; };   // (another road's surface there: no bank on it)
     PATHS.forEach((pa, k) => { const rows = RW[k]; if (!rows) return;
-      const M = pa.W >= 3 ? 4 : 2, col = SURF[pa.surf] || SURF[0], NR = rowN(rows), on = (v) => pa.kind <= 1 && onOther(k, v[0], v[2]);
+      const M = pa.W >= 3 ? 4 : 2, col = SURF[pa.surf] || SURF[0], NR = rowN(rows), over = (x, z) => overAt(k, x, z), on = (v) => over(v[0], v[2]) != null;
       if (pa.walk) st.walks++; else st.ways++;
       for (let j = 0; j + 1 < rows.length; j++) { const A = rows[j], B = rows[j + 1];
         st.ribbon += Math.hypot(B[M >> 1][0] - A[M >> 1][0], B[M >> 1][2] - A[M >> 1][2]);
-        for (let m = 0; m < M; m++) { const a = A[m], b = A[m + 1], c = B[m + 1], d = B[m]; if (a[4] && b[4] && c[4] && d[4]) continue;
+        for (let m = 0; m < M; m++) { const a = A[m], b = A[m + 1], c = B[m + 1], d = B[m]; if ((a[4] || a[5]) && (b[4] || b[5]) && (c[4] || c[5]) && (d[4] || d[5])) continue;
           if (inPad((a[0] + c[0]) / 2, (a[2] + c[2]) / 2)) { st.pads++; continue; }
           if (inB((a[0] + c[0]) / 2, (a[2] + c[2]) / 2)) { st.bldCells++; continue; }
           scen.get((a[0] + c[0]) / 2, (a[2] + c[2]) / 2).quadON(a, b, c, d, NR[j], NR[j], NR[j + 1], NR[j + 1], [a[0], a[1] - 9, a[2]], col, col, col, col); st.cells++; } }
-      for (const m of [0, M]) skirts(scen, rows, m, M - m, on, (x, z) => inPad(x, z) || inB(x, z), st);
+      for (const m of [0, M]) skirts(scen, rows, m, M - m, on, (x, z) => inPad(x, z) || inB(x, z), st, over);
     });
     st.ribbon = Math.round(st.ribbon);
 
