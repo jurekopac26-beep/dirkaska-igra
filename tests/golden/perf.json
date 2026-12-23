@@ -128,9 +128,9 @@
  "sosnova": {
   "calls": 199,
   "maxCalls": 245,
-  "kverts": 407,
-  "maxKverts": 588,
-  "jsMs": 1.38
+  "kverts": 392,
+  "maxKverts": 561,
+  "jsMs": 1.36
  },
  "izoard": {
   "calls": 169,
@@ -156,9 +156,9 @@
  "sacalobra": {
   "calls": 226,
   "maxCalls": 264,
-  "kverts": 664,
-  "maxKverts": 859,
-  "jsMs": 1.6
+  "kverts": 661,
+  "maxKverts": 855,
+  "jsMs": 2.16
  },
  "kotor": {
   "calls": 210,
@@ -203,11 +203,11 @@
   "jsMs": 1.75
  },
  "medeu": {
-  "calls": 160,
-  "maxCalls": 186,
-  "kverts": 439,
-  "maxKverts": 516,
-  "jsMs": 1.29
+  "calls": 166,
+  "maxCalls": 195,
+  "kverts": 479,
+  "maxKverts": 549,
+  "jsMs": 1.34
  },
  "ella": {
   "calls": 178,
@@ -217,11 +217,11 @@
   "jsMs": 1.74
  },
  "llogara": {
-  "calls": 179,
+  "calls": 178,
   "maxCalls": 199,
-  "kverts": 458,
-  "maxKverts": 518,
-  "jsMs": 2.34
+  "kverts": 456,
+  "maxKverts": 519,
+  "jsMs": 1.98
  },
  "portomoniz": {
   "calls": 233,
@@ -246,10 +246,10 @@
  },
  "sepang": {
   "calls": 177,
-  "maxCalls": 209,
-  "kverts": 337,
-  "maxKverts": 423,
-  "jsMs": 1.13
+  "maxCalls": 210,
+  "kverts": 342,
+  "maxKverts": 424,
+  "jsMs": 1.45
  },
  "lombok": {
   "calls": 214,
@@ -371,11 +371,11 @@
   "jsMs": 0.62
  },
  "mapileng": {
-  "calls": 153,
-  "maxCalls": 181,
-  "kverts": 481,
-  "maxKverts": 565,
-  "jsMs": 1.04
+  "calls": 144,
+  "maxCalls": 172,
+  "kverts": 484,
+  "maxKverts": 576,
+  "jsMs": 0.89
  },
  "batangas": {
   "calls": 234,
@@ -427,11 +427,11 @@
   "jsMs": 1.69
  },
  "savusavu": {
-  "calls": 178,
+  "calls": 179,
   "maxCalls": 215,
   "kverts": 525,
-  "maxKverts": 652,
-  "jsMs": 1.55
+  "maxKverts": 639,
+  "jsMs": 2.06
  },
  "koror": {
   "calls": 163,
