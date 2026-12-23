@@ -170,7 +170,7 @@ Uporabnik: »Potrjujem 1–4«.
 3. **»Ok« v enem dnevnem svežnju**: ob 5.00 uporabnik dobi seznam PR, ki čakajo na »ok«, s povezavami; po »ok« PR do `main` pripelje majhna seja Združevanje, ne velika seja.
 4. **Manj ponovljenih sej iste teme**: uporabnikovi popravki se zbirajo do 5.00 in gredo naenkrat v eno sejo.
 
-## Tabla (issue #382)
+## Tabla (issue #2098)
 
 Kratka pravila so v `CLAUDE.md`, »Tabla med računi«; citati in zgodovina v `docs/odlocitve.md`.
 

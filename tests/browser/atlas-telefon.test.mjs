@@ -2,7 +2,7 @@
 // 30 frames/s on a weak phone; modelled on perf.test.mjs's »Meja telefona«). On a phone (844 × 390, the screen 2×, touch, NORMALNA,
 // NIZKA detail, shadows on):
 //   1. the map (js/kariera-atlas-zemljevid.js) opened as the menu opens it, drawn at its centre and its 4 corners (MenuAtlas._mera: each
-//      frame waited for): at most 25 draw calls, at most 900 thousand vertices (v21b), drawn at the race's own resolution (Render's pixel ratio)
+//      frame waited for): at most 25 draw calls, at most 250 thousand vertices, drawn at the race's own resolution (Render's pixel ratio)
 //   2. the 30 frames/s, measured on the same machine as a ratio (both pages open, 5 rounds in turns, medians): the map's frame no slower than the heaviest track's race frame
 //      (tests/golden/perf.json, the most vertices) at the same phone settings; the phone budget is what a weak phone runs at 30 frames/s
 //      or more (js/game.js adaptive()), so the map, no slower, does too. The close view (js/kariera-atlas-blizu.js): not here
@@ -16,7 +16,7 @@ const T = checker('atlas-telefon');
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const golden = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests', 'golden', 'perf.json'), 'utf8'));
 const REF = Object.entries(golden).filter(([k, v]) => v && v.kverts && fs.existsSync(path.join(ROOT, 'js', 'tracks', k + '.js'))).sort((a, b) => b[1].kverts - a[1].kverts)[0][0];
-const MAX_CALLS = 25, MAX_VERTS = 900000, MAX_K = 1;   // (17. 12., map v21b: the vertices to the game's ~900 thousand; the 30 frames/s condition unchanged)
+const MAX_CALLS = 25, MAX_VERTS = 250000, MAX_K = 1;
 const PHONE = { width: 844, height: 390 }, CTX = { deviceScaleFactor: 2, isMobile: true };
 const SET = { quality: 'normal', detail: 'low', shadows: 1, camera: 'chase', zoom: 1.2 };
 const srv = await serve();
