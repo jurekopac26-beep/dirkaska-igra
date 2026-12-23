@@ -188,6 +188,40 @@
     return c.map((v, k) => lerp(v, [0.8, 0.86, 0.88][k], f));
   };
 
+  // The ground under the run-offs: the terrain's grid is 8 m wide, so beside a higher leg of the lap (up to 10 m above it, 5 m behind the barrier:
+  // 1194-1222 m left) its triangles climbed over the asphalt, and the grass verge with them. The highest ground a grid point may have: under the
+  // run-off 0.3 m below the road, behind its barrier so much that the triangle to it is still 0.1 m under the asphalt at the barrier
+  function qzRunoffCap() {
+    const T = API.T, R = 8 * Math.SQRT2, C = 48, M = new Map();   // (R: a grid triangle's longest side; no barrier here is farther than C - R out)
+    for (let i = 0; i < T.N; i++) for (const sd of [-1, 1]) if (sd > 0 ? T.gravR[i] : T.gravL[i]) { const k = Math.floor(T.px[i] / C) + ',' + Math.floor(T.pz[i] / C); let L = M.get(k); if (!L) M.set(k, L = []); L.push([i, sd]); }
+    return (x, z) => {
+      const a = Math.floor(x / C), b = Math.floor(z / C); let c = Infinity;
+      for (let p = a - 1; p <= a + 1; p++) for (let q = b - 1; q <= b + 1; q++) for (const [i, sd] of M.get(p + ',' + q) || []) {
+        const dx = x - T.px[i], dz = z - T.pz[i], lat = (dx * T.nx[i] + dz * T.nz[i]) * sd; if (lat < 0) continue;
+        const t = Math.hypot(Math.max(0, Math.abs(dx * T.tx[i] + dz * T.tz[i]) - T.ds), Math.max(0, lat - (sd > 0 ? T.br[i] : T.bl[i]))); if (t >= R - 0.1) continue;
+        c = Math.min(c, T.hy[i] + (t > 0 ? Math.max(-0.3, (0.3 * t - 0.1 * R) / (R - t)) : -0.3));
+      }
+      return c;
+    };
+  }
+  // the ground beside the leg 944-1066 m level with it inside its barriers
+  function qzLegPad(base) {
+    let leg = null, bb = null;
+    return (x, z, h) => {
+      const v = base(x, z, h), T = API.T;
+      if (!leg) { leg = []; bb = [1e9, -1e9, 1e9, -1e9]; for (let m = 944; m <= 1066; m += 2) { const i = T.idx(T.startS + m); leg.push(i);
+        bb = [Math.min(bb[0], T.px[i] - 60), Math.max(bb[1], T.px[i] + 60), Math.min(bb[2], T.pz[i] - 60), Math.max(bb[3], T.pz[i] + 60)]; } }
+      if (x < bb[0] || x > bb[1] || z < bb[2] || z > bb[3]) return v;
+      let j = -1, dj = 60; for (const i of leg) { const d = Math.hypot(x - T.px[i], z - T.pz[i]); if (d < dj) { dj = d; j = i; } }
+      if (j < 0 || j === leg[0] || j === leg[leg.length - 1]) return v;
+      const sd = (x - T.px[j]) * T.nx[j] + (z - T.pz[j]) * T.nz[j] > 0, t = dj - (sd ? T.br[j] : T.bl[j]); if (t <= 0) return h;
+      const B = lerp(h, v, sstep(12, 28, t)); if (!sd) return B;
+      const n = nrNear(x, z), i = n.i; if (i < 0) { n.dd = 999; return B; }   // (dd as World's nrH leaves it for the grid)
+      const mi = ((i * T.ds - T.startS) % T.len + T.len) % T.len, k = mi < 200 || mi > T.len - 200 ? sstep(1, 6, n.d - (n.lat > 0 ? T.br[i] : T.bl[i])) : 1;   // (by the straight's own barrier: its ground as it was)
+      const mj = ((j * T.ds - T.startS) % T.len + T.len) % T.len, w = sstep(946, 960, mj) * sstep(1034, 1020, mj);   // (from 1030 m the pit building stands at the barrier: its ground as the pad has it)
+      return lerp(B, lerp(v, lerp(T.hy[j] - 0.3, v, sstep(8, 18, t)), k), w);
+    };
+  }
   // LK.extra: the service roads, the houses and the huts by the circuit (OSM outlines as boxes: white or pale render, a grey or rusty red
   // roof of sheet metal), the horizon; before the crowds and the trees, which keep clear of them
   function qzExtra(o) {
@@ -215,20 +249,7 @@
          6 m lower, and lay as a mound of grass over its asphalt (1008-1046 m). Inside that leg's barriers the ground is the road's own again;
          behind its right barrier (950-1030 m) it stays level for 8 m and climbs to the pit's level by 18 m,
          so no node of the 8 m ground grid lifts the verge over the paved run-off at the barrier line */
-      pad: (base) => { let leg = null, bb = null; return (x, z, h) => {
-        const v = base(x, z, h), T = API.T;
-        if (!leg) { leg = []; bb = [1e9, -1e9, 1e9, -1e9]; for (let m = 944; m <= 1066; m += 2) { const i = T.idx(T.startS + m); leg.push(i);
-          bb = [Math.min(bb[0], T.px[i] - 60), Math.max(bb[1], T.px[i] + 60), Math.min(bb[2], T.pz[i] - 60), Math.max(bb[3], T.pz[i] + 60)]; } }
-        if (x < bb[0] || x > bb[1] || z < bb[2] || z > bb[3]) return v;
-        let j = -1, dj = 60; for (const i of leg) { const d = Math.hypot(x - T.px[i], z - T.pz[i]); if (d < dj) { dj = d; j = i; } }
-        if (j < 0 || j === leg[0] || j === leg[leg.length - 1]) return v;
-        const sd = (x - T.px[j]) * T.nx[j] + (z - T.pz[j]) * T.nz[j] > 0, t = dj - (sd ? T.br[j] : T.bl[j]); if (t <= 0) return h;
-        const B = lerp(h, v, sstep(12, 28, t)); if (!sd) return B;
-        const n = nrNear(x, z), i = n.i; if (i < 0) { n.dd = 999; return B; }   // (dd as World's nrH leaves it for the grid)
-        const mi = ((i * T.ds - T.startS) % T.len + T.len) % T.len, k = mi < 200 || mi > T.len - 200 ? sstep(1, 6, n.d - (n.lat > 0 ? T.br[i] : T.bl[i])) : 1;   // (by the straight's own barrier: its ground as it was)
-        const mj = ((j * T.ds - T.startS) % T.len + T.len) % T.len, w = sstep(946, 960, mj) * sstep(1034, 1020, mj);   // (from 1030 m the pit building stands at the barrier: its ground as the pad has it)
-        return lerp(B, lerp(v, lerp(T.hy[j] - 0.3, v, sstep(8, 18, t)), k), w);
-      }; },
+      pad: (base) => { const legPad = qzLegPad(base); let cap = null; return (x, z, h) => { const v = legPad(x, z, h); return h === 0 ? v : Math.min(v, (cap = cap || qzRunoffCap())(x, z)); }; },   // (h = 0: the builder's question whether the point is on the level pit complex, not a height)
       flags: { stand: [{ sv: 0.8, rb: 0.2 }, { sv: 0.7, tm: 0.15, rb: 0.15 }], ga: { sv: 0.8, tm: 0.2 }, camp: { sv: 0.85, tm: 0.15 }, pole: 'sv', podium: 'sv' },
       vid: [], poles: [-70, 70, -1], runoff: ['QUEZALTEPEQUE', 'EL SALVADOR', 'OPICO'], straight: [-250, 300, -1],
       farm: { wall: [0.94, 0.92, 0.86], roof: [0.6, 0.3, 0.2], end: [0.9, 0.88, 0.82], barn: [0.55, 0.45, 0.35], barnRoof: [0.6, 0.3, 0.2], barnEnd: [0.52, 0.42, 0.32] },
