@@ -458,11 +458,11 @@
           }
           done.push({ x: q.x, z: q.z, L: q.L, W: q.W, lo, y }); };
         cut(b, 0); return done; };
-      /* what a house on a slope stands on (the user's choice of 23. 12. 2026): the ten with a plinth over 5 m on concrete columns under a slab,
+      /* what a house on a slope stands on (the user's choice of 23. 12. 2026): the parts over 5 m of ten houses on concrete columns under a slab,
          the ground open beneath; every other one raised over its lowest corner on a masonry plinth down to the ground all round (squared grey
          gneiss in courses, drawn stone by stone within 75 m of the road, where its top is out of the ground); on level ground the low plinth as
          it was. Their look is an estimate: OSM has the outlines alone */
-      const RS = rng(4419), conc = [0.64, 0.63, 0.6], concD = [0.36, 0.35, 0.33], joint = [0.36, 0.34, 0.31], stoneC = [0.52, 0.5, 0.46];
+      const RS = rng(4419), RSL = rng(4421), conc = [0.64, 0.63, 0.6], concD = [0.36, 0.35, 0.33], joint = [0.36, 0.34, 0.31], stoneC = [0.52, 0.5, 0.46];
       const columns = (g, q, ang) => {
         const c = Math.cos(ang), s = Math.sin(ang), nu = Math.max(2, Math.ceil(q.L / 3.4) + 1), nv = Math.max(2, Math.ceil(q.W / 3.4) + 1), hu = q.L / 2 - 0.22, hv = q.W / 2 - 0.22;
         box(g, q.x, q.y - 0.02, q.z, q.L + 0.3, 0.42, q.W + 0.3, ang, conc, conc); box(g, q.x, q.y - 0.32, q.z, q.L - 0.1, 0.3, q.W - 0.1, ang, concD, concD);   // (the slab, the beams under it in its shade)
@@ -470,7 +470,7 @@
           const u = -hu + 2 * hu * a / (nu - 1), v = -hv + 2 * hv * d / (nv - 1), x = q.x + c * u - s * v, z = q.z + s * u + c * v, y = caGround(x, z);
           if (y > q.y - 0.3) continue;   // (the slab lies on the slope there)
           box(g, x, y - 0.8, z, 0.36, q.y - y + 0.6, 0.36, ang, conc, null, true); box(g, x, y - 0.6, z, 0.8, 0.72, 0.8, ang, conc, conc, true); } };   // (a column on its footing)
-      const footing = (g, q, ang, near) => {
+      const footing = (g, q, ang, near, RS) => {
         const up = q.y > q.lo + 0.01, c = Math.cos(ang), s = Math.sin(ang), hu = q.L / 2 + 0.05, hv = q.W / 2 + 0.05; let lo = q.lo - 1.2;
         if (!up) { box(g, q.x, lo, q.z, q.L + 0.1, q.y - lo + 0.4, q.W + 0.1, ang, plinth, plinth, true); return; }
         for (const [ax, az, len] of [[1, 0, hu], [0, 1, hv]]) for (const e of [-1, 1]) for (let k = -4; k <= 4; k++) { const u = ax ? k / 4 * len : e * hu, v = az ? k / 4 * len : e * hv; lo = Math.min(lo, caGround(q.x + c * u - s * v, q.z + s * u + c * v) - 0.4); }   // (in the ground all along its foot)
@@ -494,7 +494,8 @@
         const ov = 0.55, hip = RB() < 0.75 || shrine;
         const tr = terraces(b, H, ov), stilts = tr.some(q => q.y - q.lo > 5);   // (stilts: the user's choice of 23. 12. 2026, ella-hise-strmina B)
         for (const q of tr) {
-          if (stilts && q.y - q.lo > 1.2) columns(g, q, b.ang); else footing(g, q, b.ang, near);   // (under its floor: concrete columns, or the plinth down into the slope)
+          const up = q.y - q.lo;   // (under its floor: concrete columns, or the plinth down into the slope; a low part of a house on columns, up to 5 m, stands on the plinth too: the user's choice of 23. 12. 2026, ella-nizki-stebri B; its stones from their own numbers, the other houses' stay)
+          if (stilts && up > 5) columns(g, q, b.ang); else footing(g, q, b.ang, near, stilts && up > 1.2 ? RSL : RS);
           box(g, q.x, q.y + 0.4, q.z, q.L, H - 0.4, q.W, b.ang, col, dk, true);
           if (fl > 1) for (let f = 1; f < fl; f++) box(g, q.x, q.y + f * 3.0, q.z, q.L + 0.5, 0.22, q.W + 0.5, b.ang, [col[0] * 0.8, col[1] * 0.8, col[2] * 0.8], null, false);   // (the floors' slabs, a balcony's ledge)
           const rh = Math.min(q.W, 10) * 0.24 + 0.4;

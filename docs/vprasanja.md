@@ -733,3 +733,4 @@ Ella, hiše na strmini (slika `docs/slike/dodelava/ella-realizem-pred-po.webp`, 
 
 1. **Videz spodnjega dela:** **A** zidan podzidek in terase, kot je v PR (priporočeno); **B** kot A, najvišji podzidki (nad 5 m, 10 hiš) pa na betonskih stebrih namesto polnega zidu; **C** kot prej, hiše vkopane v breg.
    **Odločeno 23. 12.: B.** Izvedeno na veji `dodelava/ella-odgovori-2312`: 10 hiš na betonskih stebrih, druge na strmini imajo zidan podstavek do tal.
+2. **Nizki deli teh desetih hiš** (`ella-nizki-stebri`): **odločeno 23. 12.: B**, deli do 5 m dobijo zidan podstavek, višji ostanejo na stebrih; slika `docs/slike/dodelava/ella-nizki-stebri-pred-po.webp`.
