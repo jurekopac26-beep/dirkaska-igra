@@ -18,6 +18,8 @@ const FLEET = [
   'browser/cars-ui.test.mjs',
   'browser/cisterna.test.mjs',
   'browser/deli-barve.test.mjs',
+  'browser/fleet-2.test.mjs',
+  'browser/fleet-3.test.mjs',
   'browser/fleet.test.mjs',
   'browser/kit.test.mjs',
   'browser/maketa-delov.test.mjs',
