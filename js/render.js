@@ -3024,7 +3024,7 @@ const Render = (function () {
         if (I) I[i * 2 + 1] = t;
       }
       this.aPos.needsUpdate = true; this.aCol.needsUpdate = true; this.aSize.needsUpdate = true; if (I) this.aInfo.needsUpdate = true;
-      this.points.visible = live || !this.drawn;   // (none alive: no draw call)
+      this.points.layers.mask = live || !this.drawn ? 1 : 0;   // (none alive: no draw call; its layers, visible is whoever hides it)
     }
     clear(keep) { if (!keep) { this.life.fill(0); return; } for (let i = 0; i < this.max; i++) if (!this.keep[i]) this.life[i] = 0; }   // (keep: the flames stay)
   }
@@ -9865,7 +9865,7 @@ const Render = (function () {
   // drawn only when a piece shows (one mesh for the whole race, never culled: a draw call for the rivals' glass far off or behind the
   // camera as well): on the screen and over half a pixel. With none laid it stays on (nothing drawn; its shader made ahead, rdWarm)
   function xShardsSee() {
-    const S = xSh; if (!S || !S.count) { if (S) S.visible = true; return; }
+    const S = xSh; if (!S || !S.count) { if (S) S.layers.mask = 1; return; }
     camera.updateMatrixWorld(); const E = _xm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).elements, cv = renderer.domElement;
     const R = 0.022 * camera.projectionMatrix.elements[5] * cv.height * 0.5 / 0.5; let on = false;   // (m of distance per size, a piece of 2.2 cm at size 1)
     for (let k = 0; k < S.count && !on; k++) {
@@ -9873,7 +9873,7 @@ const Render = (function () {
       if (w < 0 || w > sc * R) continue; const m = w + 0.2;
       on = Math.abs(E[0] * x + E[4] * y + E[8] * z + E[12]) < m * 1.05 && Math.abs(E[1] * x + E[5] * y + E[9] * z + E[13]) < m * 1.05;
     }
-    S.visible = on;
+    S.layers.mask = on ? 1 : 0;
   }
   // the rally's side numbers, one-sided: with the camera behind a number's plane (from behind the car: both) nothing of it shows, so it is
   // not drawn (its layers, not its visible: that is the damage's and the far car's)
