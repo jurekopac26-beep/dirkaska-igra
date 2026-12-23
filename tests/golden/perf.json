@@ -95,7 +95,7 @@
   "maxCalls": 290,
   "kverts": 477,
   "maxKverts": 590,
-  "jsMs": 1.34
+  "jsMs": 1
  },
  "livorno": {
   "calls": 152,
@@ -128,16 +128,16 @@
  "sosnova": {
   "calls": 199,
   "maxCalls": 245,
-  "kverts": 392,
-  "maxKverts": 561,
-  "jsMs": 1.36
+  "kverts": 407,
+  "maxKverts": 588,
+  "jsMs": 1.35
  },
  "izoard": {
   "calls": 169,
   "maxCalls": 213,
   "kverts": 405,
   "maxKverts": 519,
-  "jsMs": 1.18
+  "jsMs": 1.04
  },
  "pembrey": {
   "calls": 224,
@@ -156,9 +156,9 @@
  "sacalobra": {
   "calls": 226,
   "maxCalls": 264,
-  "kverts": 661,
-  "maxKverts": 855,
-  "jsMs": 2.16
+  "kverts": 664,
+  "maxKverts": 859,
+  "jsMs": 2.2
  },
  "kotor": {
   "calls": 210,
@@ -203,11 +203,11 @@
   "jsMs": 1.75
  },
  "medeu": {
-  "calls": 166,
-  "maxCalls": 195,
-  "kverts": 479,
-  "maxKverts": 549,
-  "jsMs": 1.34
+  "calls": 167,
+  "maxCalls": 198,
+  "kverts": 483,
+  "maxKverts": 558,
+  "jsMs": 1.92
  },
  "ella": {
   "calls": 178,
@@ -224,18 +224,18 @@
   "jsMs": 1.98
  },
  "portomoniz": {
-  "calls": 233,
-  "maxCalls": 275,
-  "kverts": 683,
-  "maxKverts": 839,
-  "jsMs": 1.27
+  "calls": 228,
+  "maxCalls": 273,
+  "kverts": 665,
+  "maxKverts": 848,
+  "jsMs": 1.02
  },
  "seoul": {
-  "calls": 139,
-  "maxCalls": 152,
-  "kverts": 668,
-  "maxKverts": 765,
-  "jsMs": 1.4
+  "calls": 138,
+  "maxCalls": 150,
+  "kverts": 649,
+  "maxKverts": 742,
+  "jsMs": 0.79
  },
  "tuzla": {
   "calls": 205,
@@ -290,8 +290,8 @@
   "calls": 203,
   "maxCalls": 228,
   "kverts": 367,
-  "maxKverts": 418,
-  "jsMs": 3.6
+  "maxKverts": 420,
+  "jsMs": 2.7
  },
  "killar": {
   "calls": 148,
@@ -312,7 +312,7 @@
   "maxCalls": 202,
   "kverts": 382,
   "maxKverts": 440,
-  "jsMs": 0.67
+  "jsMs": 0.69
  },
  "ghoufi": {
   "calls": 135,
@@ -323,10 +323,10 @@
  },
  "cusco": {
   "calls": 135,
-  "maxCalls": 143,
-  "kverts": 414,
+  "maxCalls": 142,
+  "kverts": 413,
   "maxKverts": 515,
-  "jsMs": 1.19
+  "jsMs": 1.08
  },
  "mombasa": {
   "calls": 155,
@@ -336,11 +336,11 @@
   "jsMs": 0.69
  },
  "isalo": {
-  "calls": 127,
+  "calls": 126,
   "maxCalls": 142,
-  "kverts": 423,
-  "maxKverts": 508,
-  "jsMs": 0.68
+  "kverts": 409,
+  "maxKverts": 480,
+  "jsMs": 0.87
  },
  "portobelo": {
   "calls": 125,
@@ -354,7 +354,7 @@
   "maxCalls": 181,
   "kverts": 271,
   "maxKverts": 393,
-  "jsMs": 0.64
+  "jsMs": 0.69
  },
  "isuna": {
   "calls": 143,
@@ -403,7 +403,7 @@
   "maxCalls": 285,
   "kverts": 583,
   "maxKverts": 698,
-  "jsMs": 0.69
+  "jsMs": 0.73
  },
  "kanaba": {
   "calls": 206,
@@ -427,11 +427,11 @@
   "jsMs": 1.69
  },
  "savusavu": {
-  "calls": 179,
+  "calls": 178,
   "maxCalls": 215,
   "kverts": 525,
-  "maxKverts": 639,
-  "jsMs": 2.06
+  "maxKverts": 652,
+  "jsMs": 2.09
  },
  "koror": {
   "calls": 163,
