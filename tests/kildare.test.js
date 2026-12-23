@@ -93,11 +93,11 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
   const sk = def.sk, b7 = sk.bld, F = def.far, bin = Buffer.from(F.b64, 'base64'), H = (k, a) => F.lo + bin[k * F.na + a] * F.step;
   const inGrid = (g) => { const x1 = g.x0 + g.nx * g.cell, z1 = g.z0 + g.nz * g.cell; for (let i = 0; i < T.N; i++) if (T.px[i] < g.x0 + 300 || T.px[i] > x1 - 300 || T.pz[i] < g.z0 + 300 || T.pz[i] > z1 - 300) return false; return true; };
   const kind = (k) => { const out = []; for (let j = 0; j < b7.length; j += 7) if (b7[j + 6] === k) out.push(near(b7[j], b7[j + 1])); return out; };
-  const gar = kind(4), tow = kind(6), st = def.stands[0];
-  check('scenery: terrain and land cover 300 m and more round the whole track; 1 grandstand (KILDARE) on the left from 45 m on; the pit garages right of the finish straight, the tower right by the line',
-    inGrid(def.dem) && inGrid(def.lc) && def.stands.length === 1 && st[7] === 'KILDARE' && st[2] === -1 && st[0] >= 45 && b7.length % 7 === 0
+  const gar = kind(4), tow = kind(6), sd = sk.stand || [], st = sd.length === 5 ? near(sd[0], sd[1]) : { d: -1, lat: 0 };
+  check('scenery: terrain and land cover 300 m and more round the whole track; 1 grandstand (one straight building by its OSM outline, sk.stand, none in def.stands) on the left past 45 m; the pit garages right of the finish straight, the tower right by the line',
+    inGrid(def.dem) && inGrid(def.lc) && def.stands.length === 0 && sd.length === 5 && sd[2] > 35 && sd[3] > 10 && st.lat < -15 && st.d >= 45 && st.d < 80 && b7.length % 7 === 0
       && gar.length === 1 && gar[0].lat > 15 && gar[0].d > 900 && tow.length === 1 && tow[0].lat > 15 && (tow[0].d > T.len - 40 || tow[0].d < 20),
-    `${b7.length / 7} buildings, the grandstand from ${st[0]} m, the garages at ${gar.map(q => Math.round(q.d)).join()} m, the tower at ${tow.map(q => Math.round(q.d)).join()} m`);
+    `${b7.length / 7} buildings, the grandstand at ${Math.round(st.d)} m (${Math.round(st.lat)} m), the garages at ${gar.map(q => Math.round(q.d)).join()} m, the tower at ${tow.map(q => Math.round(q.d)).join()} m`);
   const [x0, z0, x1, z1] = sk.foot[0]; let fb = { off: 1e9 }; for (let t = 0; t <= 1; t += 0.01) { const q = near(x0 + (x1 - x0) * t, z0 + (z1 - z0) * t); if (q.off < fb.off) fb = q; }
   let grav = null; for (const [sf, p] of sk.race) if (sf === 5) for (let k = 0; k < p.length; k += 2) { const q = near(p[k], p[k + 1]); if (!grav || q.off < grav.off) grav = q; }
   let pole = 1e9; for (const [, p] of sk.power) for (let k = 0; k < p.length; k += 3) pole = Math.min(pole, near(p[k], p[k + 1]).off);

@@ -16,9 +16,9 @@
   'use strict';
   if (typeof World === 'undefined' || !World.api) return;
   const API = World.api;
-  const { Chunks, box, lerp, nrGround, nrLCf, nrNear, nrDist, rng, sstep } = API;
+  const { Chunks, GB, box, lerp, nrGround, nrLCf, nrNear, nrDist, rng, sstep } = API;
   // the text boards: place names (the county in English and in Irish, the country in both, the town and the village by the circuit, the
-  // province), the grandstand's name (def.stands) and the start line's
+  // province), the start line's name (the grandstand, kdStand, has no board: the sources have none)
   const KD_BAN = [['KILDARE', '#169b62', '#fff', '#ff883e'], ['CILL DARA', '#ff883e', '#fff', '#fff'], ['START · FINISH', '#16181c', '#fff', '#169b62'], ['ÉIRE', '#169b62', '#fff', '#fff'],
     ['IRELAND', '#1d3f6e', '#fff', '#169b62'], ['NAAS', '#245a3a', '#fff', '#ff883e'], ['CARAGH', '#1d3f6e', '#fff', '#fff'], ['LEINSTER', '#245a3a', '#fff', '#169b62']];
   const KD_AT = { num: 0, brake: 0, ban: 3, rbr: 3, spielberg: 4 };   // atlas cells: the braking boards (no turn numbers), the banners
@@ -253,11 +253,56 @@
     return 0.5;
   }
 
-  // LK.extra: the buildings, the footbridge, the other raceways, the power lines, the horizon; before the crowds and the trees, which keep
+  // the grandstand (def.sk.stand: its OpenStreetMap outline as a box [x, z, length, width, angle]): one straight building where the map
+  // has it, askew to the bend behind the gravel (19-48 m from the centre line), its tiers facing the lap over the whole outline. The map
+  // has no height: 7 m to the top of the back wall, the data's height for a building of this size without one (tools/kildare/build.py).
+  // Concrete tiers and a seated crowd on each (World.people's seats take the crowd's strips, as on the builder's own stands)
+  function kdStand({ scen, exclPush, CR, root }, st) {
+    const S = (API.T.def.sk || {}).stand; if (!S || S.length < 5) return null;
+    const [cx, cz, L, W, deg] = S, a = deg * Math.PI / 180, ux = Math.cos(a), uz = Math.sin(a), H = 7, F0 = 0.3, BK = 0.35;
+    const ROWS = Math.max(2, Math.round((W - F0 - BK) / 0.95)), DEP = (W - F0 - BK) / ROWS, RISE = (H - 1.75) / (ROWS - 1), M = Math.max(2, Math.round(L / 5));
+    let nx = -uz, nz = ux; if (nrNear(cx + nx * W, cz + nz * W).dd > nrNear(cx - nx * W, cz - nz * W).dd) { nx = -nx; nz = -nz; }   // (the front: the long side nearer the lap)
+    const at = (t, o) => [cx + ux * t + nx * (W / 2 - o), cz + uz * t + nz * (W / 2 - o)], CONC = [[0.7, 0.71, 0.74], [0.58, 0.59, 0.62], [0.62, 0.63, 0.66]], W1 = [1, 1, 1];
+    let gy = -1e9, lo = 1e9; for (let m = 0; m <= M; m++) for (const o of [0, W / 2, W]) { const h = nrGround(...at(-L / 2 + L * m / M, o)); gy = Math.max(gy, h); lo = Math.min(lo, h); }
+    gy += 0.1; lo -= 0.5;   // (one level floor on the highest ground under it, the walls down into the lowest)
+    // the game's barrier (the line of the crash, which stays) runs up to 5 m inside the outline's south corner: no tier within 1.5 m of
+    // it, so each bay of the stand begins with the first tier clear of it at both its ends (the rest of the outline as the map has it)
+    const T = API.T, clear = (x, z) => { let bi = 0, bd = 1e9; for (let i = 0; i < T.N; i++) { const d = (T.px[i] - x) ** 2 + (T.pz[i] - z) ** 2; if (d < bd) { bd = d; bi = i; } } return Math.sqrt(bd) >= Math.max(T.bl[bi], T.br[bi]) + 1.5; };
+    const ts = [], k0 = []; for (let m = 0; m <= M; m++) { const t = -L / 2 + L * m / M; let k = 0; while (k < ROWS - 2 && !clear(...at(t, k * DEP))) k++; ts.push(t); k0.push(k); }
+    const profOf = (kf) => { const pr = [[kf * DEP, lo]]; let y = gy; for (let k = kf; k < ROWS; k++) { y = gy + 0.55 + k * RISE; pr.push([F0 + k * DEP, y], [F0 + (k + 1) * DEP, y]); } pr.push([W - BK, y + 1.2], [W, y + 1.2], [W, lo]); return pr; };
+    const ptsOf = (pr, t) => pr.map(([o, yy]) => { const [x, z] = at(t, o); return [x, yy, z]; }), cg = new GB(true), kS = [];
+    const endWall = (pr, t, ti) => {   // an end wall: strips from the profile down into the ground (ti: a place along the stand inside it)
+      const P = ptsOf(pr, t), g = scen.get(P[1][0], P[1][2]), n = pr.length, [ix, iz] = at(ti, W / 2), ins = [ix, gy + 1, iz];
+      for (let e = 0; e + 2 < n; e++) { const p = P[e], q = P[e + 1]; if (Math.hypot(q[0] - p[0], q[2] - p[2]) < 0.01) continue;   // (the risers: no strip)
+        g.quadO(p, q, [q[0], lo, q[2]], [p[0], lo, p[2]], CONC[1], ins); }
+    };
+    for (let m = 0; m < M; m++) {   // the concrete: the front, riser and tread per tier, the back wall; each face looks out of the stand
+      const kf = Math.max(k0[m], k0[m + 1]), pr = profOf(kf), A = ptsOf(pr, ts[m]), B = ptsOf(pr, ts[m + 1]), g = scen.get(A[1][0], A[1][2]), n = pr.length; kS.push(kf);
+      for (let e = 0; e + 1 < n; e++) {
+        const a0 = A[e], a1 = A[e + 1], b0 = B[e], b1 = B[e + 1], up = Math.abs(a1[1] - a0[1]) < 0.05, om = (pr[e][0] + pr[e + 1][0]) / 2, ym = (a0[1] + a1[1]) / 2;
+        const [ix, iz] = at(ts[m], up ? om : e >= n - 3 ? om - 1 : om + 1);   // (treads: below; risers: behind; the back wall: in front)
+        g.quadO(a0, a1, b1, b0, up ? CONC[0] : e >= n - 3 ? CONC[1] : CONC[2], [ix, up ? ym - 1 : ym, iz]);
+      }
+      for (let k = kf; k < ROWS; k++) {   // the crowd on the treads (a strip on each tier)
+        const j = (k - kf) * 2, a0 = A[1 + j], a1 = A[2 + j], b0 = B[1 + j], b1 = B[2 + j], v = (k * 0.11) % 1, len = L / M, u0 = m * len / 12;
+        cg.quadUp([a0[0], a0[1] + 0.02, a0[2]], [a1[0], a1[1] + 0.02, a1[2]], [b1[0], b1[1] + 0.02, b1[2]], [b0[0], b0[1] + 0.02, b0[2]], [W1, W1, W1, W1], [[u0, v], [u0, v + 0.1], [u0 + len / 12, v + 0.1], [u0 + len / 12, v]]);
+      }
+    }
+    endWall(profOf(kS[0]), ts[0], ts[1]); endWall(profOf(kS[M - 1]), ts[M], ts[M - 1]);
+    for (let m = 1; m < M; m++) if (kS[m] !== kS[m - 1]) { const lowM = kS[m] < kS[m - 1] ? m : m - 1; endWall(profOf(kS[lowM]), ts[m], (ts[lowM] + ts[lowM + 1]) / 2); }   // (a step between two bays: the longer one's side)
+    const rows = ts.map(t => ({ t }));
+    for (const r of rows) { const [x, z] = at(r.t, W / 2); exclPush(x, z, W / 2 + 6); CR.exclAdd(x, z, W / 2 + 3); }
+    const tx = API.rbCrowdTex(false), cm = new THREE.Mesh(cg.geometry(), API.crowdUV(new THREE.MeshLambertMaterial({ map: tx, vertexColors: true }), 1, 0.11, 0.1));
+    cm.matrixAutoUpdate = false; cm.updateMatrix(); cm.name = 'kildare grandstand crowd'; root.add(cm);
+    st.stand = ROWS; return tx;
+  }
+
+  // LK.extra: the buildings, the grandstand, the footbridge, the other raceways, the power lines, the horizon; before the crowds and the trees, which keep
   // clear of them
   function kdExtra(o) {
     const T = API.T, st = { buildings: 0, garages: 0, tower: 0, bridge: 0, race: 0, pylons: 0, spans: 0, far: 0 };
     kdBuildings(o, st); kdBridge(o, st); kdRace(o, st);
+    const ct = kdStand(o, st); if (ct && o.out.ownTex) o.out.ownTex.push(ct);
     if (API.soPower) API.soPower(o, st, KD_POLE, 4);   // (4: a far span's wires in 4 segments, not 8)
     if (T.def.far && API.rsFar) { o.out.dyn.far = API.rsFar(o.root, T.def.far, 'summer', 6, kdFarCol); st.far = 1; }   // (World.update: no car, back where it was built)
     if (World.ext.kildareDan) st.dan = World.ext.kildareDan(o);   // the race day (js/world-kildare-dan.js)

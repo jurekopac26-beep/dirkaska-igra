@@ -104,10 +104,10 @@ DESC_EN = ('A short rallycross track at the circuit in County Kildare in the eas
            'layouts and a power line.')
 
 # ---- no pits: a rallycross race has no stops (the circuit's pit lane, right of the finish straight, and its garages stand as they are) ----
-# grandstands [from, to, side, rows, roof, sections, orange, name]: the circuit's grandstand by the gravel right after the start (OSM: left
-# of the straight, 31 m from the line; the game's tiers where it stands, its OSM box left out of the buildings), from 48 m: the footbridge's
-# steps come down just before it (OSM: 40 m)
-STANDS = [[48, 82, -1, 6, 0, 2, 0, 'KILDARE']]
+# grandstands [from, to, side, rows, roof, sections, orange, name]: none of the builder's (tiers along the barrier, following the bend). The
+# circuit's grandstand by the gravel right after the start is one straight building askew to the bend (OSM: left of the straight, 31 m
+# from the line): its OSM box goes into sk.stand, and the track's own world draws it where it stands (kdStand in js/world-kildare.js)
+STANDS = []
 # the pit wall (Core: def.walls [from, to, side, metres past the road's edge, ease], data s): right of the finish straight, the pit lane
 # behind it (OSM: its middle 11 m from ours; js/world-kildare.js draws it), to where the lane comes in after the line
 WALLS = [[-200, 8, 1, 1.2, 20]]
@@ -222,7 +222,7 @@ def rle_lc(c):   # World's land-cover classes (0-3), run-length coded as World.n
 
 def b64bytes(a): return base64.b64encode(np.asarray(a, np.uint8).tobytes()).decode()
 
-def is_stand(s, d, l, w): return 30 < s < 95 and -45 < d < -15 and l * w > 300   # (the grandstand: the game's own tiers where it stands)
+def is_stand(s, d, l, w): return 30 < s < 95 and -45 < d < -15 and l * w > 300   # (the grandstand: sk.stand, its own tiers on the box)
 
 def bkind(s, d, l, w, hgt):   # 0 a building of the paddock, 4 the pit garages (a long row, its doors to the straight), 5 a hall, 6 the tower by the line
     if hgt > 9 and l * w < 200: return 6
@@ -258,15 +258,15 @@ def scenery():
     lc = votes.argmax(0).astype(np.uint8)
     LC = dict(x0=x0, z0=z0, nx=lnx, nz=lnz, cell=c, rle=rle_lc(lc))
     # the buildings by the circuit (OSM, within 60 m): [x, z, length, width, angle (deg), height, kind (bkind)]; not the grandstand
-    bld = []
+    bld, stand = [], []
     for b in J['bld']:
         x, z, l, w, ang, hgt, kind, _, _ = b; s, d, _ = sd(x, z)
-        if is_stand(s, d, l, w): continue
+        if is_stand(s, d, l, w): stand = [round(x, 1), round(z, 1), round(l, 1), round(w, 1), round(math.degrees(ang), 1)]; continue
         k = bkind(s, d, l, w, hgt); hh = hgt if hgt > 2 else 4.6 if k == 4 else 7.0 if l * w > 300 else 4.5 if l * w > 60 else 3.0
         bld += [round(x, 1), round(z, 1), round(l, 1), round(w, 1), round(math.degrees(ang)), round(hh, 1), k]
     X = extra()
     pw = [p for p in X['power'] if min(sd(p[1][k], p[1][k + 1])[2] for k in range(0, len(p[1]), 3)) < 700]   # (the power lines with a pylon within 700 m)
-    return D, LC, dict(bld=bld, power=pw, race=X['race'], foot=X['foot'])
+    return D, LC, dict(bld=bld, power=pw, race=X['race'], foot=X['foot'], stand=stand)
 
 # ---- the horizon (def.far for Riverside's rsFar, js/world-riverside.js): the highest ground in rings round the circuit ----
 FAR_R = [1500, 2000, 2700, 3500, 4500, 5600, 7000, 8500, 10000, 11500]   # the rings' outer distances (m from the circuit's middle; the far grid reaches ~12 km)
@@ -335,7 +335,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
   // start line in 0.25 m steps), land cover (lc, 16 m cells: 0 the circuit's grass and the pasture, 1 the woods and the hedgerows' trees, 2
   // fields, 3 the paddock, the car parks, the farmyards: OSM, ESA WorldCover, the canopy), and sk: bld, the buildings by the circuit ([x, z,
   // length, width, angle (deg), height, kind (0 a building of the paddock, 4 the pit garages, 5 a hall, 6 the tower by the line)]: OSM
-  // outlines as boxes; not the grandstand: def.stands), power, the power lines ([kV, [x, z, kind (1 a lattice tower, 2 a pole), ...]]: OSM),
+  // outlines as boxes; not the grandstand), stand, the grandstand's ([x, z, length, width, angle (deg)]: its OSM outline as a box), power, the power lines ([kV, [x, z, kind (1 a lattice tower, 2 a pole), ...]]: OSM),
   // race, the circuit's other raceways ([surface (0 asphalt, 5 gravel), [x, z, ...]]: OSM; the layouts this lap leaves out), foot, the
   // footbridge over the lap ([[x, z, ...]]: OSM).
   // The names: plain descriptions only (no names of people, firms, sponsors, events or the circuit).
@@ -371,7 +371,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
       introOne: ['Welcome to {track}, out in the green fields west of Dublin! One lap of tarmac and gravel, and you start {grid}.', 'Here we are in County Kildare. One short lap, a full field, and you line up {grid} on the grid.', 'Welcome to {track}! Just over a kilometre, two hairpins and the gravel straight. One lap, and you start {grid}.'],
     },
     turns: %(turns)s,   // the corners' apexes: the gravel right (2), the fast left, the west hairpin, the sharp right, the left onto the gravel, the right on the gravel straight, the north hairpin
-    // grandstands [from, to, side (-1 left, 1 right), rows, roof, sections, orange, name]: the circuit's grandstand by the gravel right after the start
+    // grandstands [from, to, side (-1 left, 1 right), rows, roof, sections, orange, name]: none along the barrier (the circuit's grandstand: sk.stand)
     stands: %(stands)s,
     walls: %(walls)s,   // the pit wall 1.2 m past the road's edge, the pit lane behind it; the tight bends' insides, none folding back
     maxRivals: 25,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the shortest circuit, its flying start's column (4/5 of a lap at most) would stand car on car with more (26 already do, the formula cars)
