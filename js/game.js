@@ -915,9 +915,11 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   // tap; in a race (screen none) no scene is built: the frame waits, garSoon builds it back on the menus, js/garage.js __garageMay)
   const garLite = () => !!(navigator.deviceMemory && navigator.deviceMemory <= 2) || S.quality === 'retro';
   // (the demo behind the menus seen and moving: the scene not built then, its one long step, seconds on a phone, froze the picture
-  // right after the menu came up, prijava 16. 12. 2026; built once a menu covers the demo (frame(), demoRest) or on the tap)
+  // right after the menu came up, prijava 16. 12. 2026; built once a menu covers the demo (frame(), demoRest) or on the tap; its
+  // scene built in steps, js/garage.js startSoon, the last steps, on the graphics card, only while no demo is seen and moving)
   const demoMoves = () => bg === 'demo' && !(menuOn && (screen === 'title' || screen === 'track') && Menu.covers());
   window.__garageMay = () => screen !== 'none' && !garLite() && !demoMoves();
+  window.__garageHeavy = () => !demoMoves();
   const garWanted = () => { clearTimeout(garT); if (garWant && garOn) { const p = garWant; garWant = null; garF.contentWindow.__garageEmbed.open(p); } };   // (tapped while it loaded: the same load, opened now)
   window.__garageReady = () => { garReady = true; garWanted(); };
   window.__garageLoaded = () => { garLoaded = true; garWanted(); };   // (its scripts there, its scene not built: __garageMay)
@@ -953,7 +955,11 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     garPre(true);
     if (garF && !garOn) {
       garCtx = o; garOn = true; garF.classList.remove('off'); garF.removeAttribute('aria-hidden'); try { garF.focus(); } catch (_) { }
-      if (window.MenuIzbor) MenuIzbor.nazaj.push('garaza', () => { try { garF.contentWindow.__garageEmbed.back(); } catch (_) { window.__garageClose({}); } });
+      // (the phone's Back that only left the view from below (back() true): the garage still open, so it waits for the next one; put back
+      // after the step's own handler, which would else take it off again)
+      const garNazaj = () => { let still = false; try { still = garF.contentWindow.__garageEmbed.back() === true; } catch (_) { window.__garageClose({}); }
+        if (still) setTimeout(() => { if (garOn) MenuIzbor.nazaj.push('garaza', garNazaj); }, 0); };
+      if (window.MenuIzbor) MenuIzbor.nazaj.push('garaza', garNazaj);
       if (garReady || garLoaded) { garF.contentWindow.__garageEmbed.open(p); return; }   // (only its scripts there: its scene built now, js/garage.js open)
       garWant = p; clearTimeout(garT);   // (still loading: its own ODPIRAM GARAŽO meanwhile; no answer in 25 s: the page)
       garT = setTimeout(() => { if (garReady || !garOn) return; garOn = false; try { sessionStorage.setItem(GAR_KEY, JSON.stringify(o)); } catch (_) { } location.href = garUrl(p); }, 25000);
@@ -1014,7 +1020,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     aero: 'Pritisk na cesto: več oprijema v hitrih ovinkih, a malo več zračnega upora.'
   };
   // the career's price of an upgrade, from level `from` to `to` (the levels in between too): Core.careerUpgPrice by the car's class, its
-  // price / 50 000 between x1 and x2: the standard prices up to a 50 000 EUR car (the free first car, the PICO TURBO, among them: no
+  // price / 50 000 between x1 and x2: the standard prices up to a 50 000 EUR car (the free first car, the LEV S, among them: no
   // cheaper car's parts cost less than its), up to twice them for the dearest; each level rounded to 100 EUR
   const upgK = (id) => clamp(priceOf(id) / 50000, 1, 2);
   const upgPrice = (id, from, to) => { let s = 0; for (let l = from + 1; l <= to; l++) s += Math.round(Core.careerUpgPrice(l - 1, l) * upgK(id) / 100) * 100; return s; };
@@ -1364,7 +1370,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     if (bg === 'race') toTitle();
     Render.setAtmos({ season: H.season || 'summer', tod: H.tod || 'day' }, true);
     ensureTrack(d.id, () => {
-      const cars = H.cars.map((o, k) => { const c = new Core.Car(modelById(o.m), { id: k + 1, isPlayer: !!o.pl, name: o.name, color: o.color, phys: physOf() });
+      const cars = H.cars.map((o, k) => { const c = new Core.Car(!o.pl && Core.MODELS.find(m => m.id === o.m) || modelById(o.m), { id: k + 1, isPlayer: !!o.pl, name: o.name, color: o.color, phys: physOf() });
         Object.assign(c, { num: o.num, grid: o.grid, lap: o.lap, lapStart: o.lapStart, lapTimes: o.lapTimes || [], finished: !!o.fin }); if (o.fin) c.finishTime = o.ft; Core.dressOnly(c, Core.lookRead(o.lk)); return c; });
       race = new Core.Race(track, { numAI: 0, laps: H.laps || 1, phys: physOf(), rain: H.rain || 0, damage: 0, seed: 7 });
       race.cars = cars; race.player = cars.find(c => c.isPlayer) || cars[0]; race.timeTrial = !!H.tt; race.state = 'done'; race.time = frames[frames.length - 1][0];
@@ -3559,14 +3565,14 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   // The class's best medal is kept with its board (R0.pkMed[class] 0 gold .. 2 bronze; the board's best time counts too).
   const PK_MED = { unl: [161, 168, 177], open: [176, 183, 193], ppo: [183, 191, 201], ta1: [181, 189, 199] }, PK_MED_WET = { unl: [197, 205, 216], open: [209, 218, 229], ppo: [224, 233, 245], ta1: [219, 228, 240] };
   const PK_MED_WIN = { unl: [191, 198, 209], open: [203, 211, 223], ppo: [216, 225, 237], ta1: [212, 220, 232] }, PK_MED_WIN_WET = { unl: [239, 248, 262], open: [250, 260, 274], ppo: [270, 281, 296], ta1: [263, 274, 289] };
-  const PK_LEG = { unl: 'formula', open: 'ev', ppo: 'strega', ta1: 'levs' };   // the legend's car: the class's fastest on the autopilot
+  const PK_LEG = { unl: 'formula', open: 'ev', ppo: 'merjasec', ta1: 'levs' };   // the legend's car: the class's fastest on the autopilot
   // The historic gravel road ('pikesg', the same way measured): dry FORMULA ORKAN 211.86 (TAIFUN LM 221.97), SAMUM 4x4 192.18 (STRELA EV 198.32, BURJA R7
   // 198.98, VORTEX 200.95), STREGA MR 210.10 (KAZE 212.49, VIHAR V8 221.37), the retired model at index 5 203.70 (PICO 204.66); wet 290.82, 232.16, 273.34, 260.74. On the
   // loose gravel the 4x4 truck is the fastest car of all and the slicks of the Unlimited cars hold them back; in winter (snow on the gravel, the rain adds nothing)
   // FORMULA ORKAN 389.42, SAMUM 4x4 282.06, STREGA MR 356.68, LEV S 335.32
   const PK_MED_G = { unl: [208, 217, 228], open: [189, 196, 207], ppo: [206, 215, 226], ta1: [200, 208, 219] }, PK_MED_G_WET = { unl: [286, 298, 314], open: [228, 237, 250], ppo: [269, 280, 295], ta1: [256, 267, 281] };
   const PK_MED_G_WIN = { unl: [383, 399, 420], open: [277, 289, 304], ppo: [351, 365, 385], ta1: [330, 343, 362] };
-  const PK_LEG_G = { unl: 'formula', open: 'truck', ppo: 'strega', ta1: 'levs' };   // (Time Attack 1: the retired model's heir, LEV S, as on the asphalt)
+  const PK_LEG_G = { unl: 'formula', open: 'truck', ppo: 'merjasec', ta1: 'levs' };   // (Time Attack 1: the retired model's heir, LEV S, as on the asphalt)
   const PK_MEDS = { '': PK_MED, '-wet': PK_MED_WET, '-winter': PK_MED_WIN, '-winter-wet': PK_MED_WIN_WET }, PK_MEDS_G = { '': PK_MED_G, '-wet': PK_MED_G_WET, '-winter': PK_MED_G_WIN, '-winter-wet': PK_MED_G_WIN };
   const pkMedW = (d, w) => (pkGrav(d) ? PK_MEDS_G : PK_MEDS)[w];   // (the medal times of a road; w: '', '-wet', '-winter' or '-winter-wet', as the records' keys)
   const pkLegCar = (d, c) => (pkGrav(d) ? PK_LEG_G : PK_LEG)[c];
