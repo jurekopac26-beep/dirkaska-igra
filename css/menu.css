@@ -1578,9 +1578,12 @@ path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; 
   #s-track .rlab .nf { width: max(18px, calc(24 * var(--u))); font-size: 7px; }
   #s-track .rlab small { grid-column: 2; grid-row: 2; }
 }
-@media (orientation: portrait) and (max-width: 380px) { #s-track .trow > .best { flex-grow: 1.2; } }
+@media (orientation: portrait) and (max-width: 380px) {   /* (the cells as wide as their words need, Built the least: some px to spare in each) */
+  #s-track .trow > .best { flex-grow: 1.11; } #s-track .trow > .rate { flex-grow: .75; } #s-track .trow > .dif { flex-grow: 1.125; }
+}
 @media (orientation: portrait) and (min-width: 381px) and (max-width: 399px) {   /* (the flag as at 380 px: its room goes to the whole Best race and to Classic race beside Medium) */
-  #s-track .trow .flag img, #s-track .trow .flag .nf { width: 50px; height: 34px; } #s-track .trow .flag { padding: 0 6px 0 2px; } #s-track .trow > .best { flex-grow: 1.1; }
+  #s-track .trow .flag img, #s-track .trow .flag .nf { width: 50px; height: 34px; } #s-track .trow .flag { padding: 0 6px 0 2px; }
+  #s-track .trow > .best { flex-grow: 1.06; } #s-track .trow > .rate { flex-grow: .79; } #s-track .trow > .md { flex-grow: 1.09; } #s-track .trow > .dif { flex-grow: 1.2; }
 }
 
 /* Career 1.0, the valley (js/kariera-dolina.js): a 3D map of the career over a sky; it opens from the career's strip like the Earth (.zem);
