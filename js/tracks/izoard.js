@@ -31,6 +31,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     say: "the Col d'Izoard",
     zivali: { a: ['chamois'], t: ['signPost'], open: true, gost: 0.5 },   // chamois on the open slopes over the larches (Queyras, Briançonnais), a hiking signpost by the road (the GR 5 crosses the col: OSM); half the glades (the vertex budget, #1248)
     id: 'izoard', name: 'Izoard, Francija', theme: 'izoard', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 5.0,
+    recId: 'izoard2',   // (the road's heights after the public height model since 23. 12. 2026: its records and ghost apart from the old road's)
     maxRivals: 95,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the road past the line over the col
     desc: 'Severna stran ceste čez prelaz Izoard v francoskih Alpah: osemnajst serpentin skozi macesnov in borov gozd do prelaza na 2.360 m. Zadnjih 5 km ceste D902 nad zaselkom Le Laus, od 1.969 m čez potoke in alpske pašnike do melišč pod prelazom. Dirka s tekmeci, vzpon proti uri, dvoboj v prometu in beg pred policijo.',
     en: { name: 'Izoard, France', desc: "The north side of the road over the Col d'Izoard in the French Alps: eighteen hairpins through the larch and pine forest to the col at 2,360 m. The last 5 km of the D902 above the hamlet of Le Laus, from 1,969 m over mountain streams and alpine pastures to the scree under the col. A race against rivals, a time trial, a duel in the traffic and a run from the police.", escTo: 'To the pass' },
