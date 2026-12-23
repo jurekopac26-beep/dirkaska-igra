@@ -79,7 +79,7 @@
       lines: { centre: [0.92, 0.91, 0.86], dash: [3, 6] },
       para: { stone: [0.7, 0.69, 0.66], top: [0.84, 0.83, 0.8], hp: [0.8, 0.16, 0.13], back: [0.56, 0.55, 0.52], wall: [0.52, 0.49, 0.45], cope: [0.68, 0.66, 0.62] },
       rocks: { main: [[0.5, 0.47, 0.43], [0.56, 0.52, 0.47], [0.45, 0.42, 0.39], [0.6, 0.56, 0.5]], alt: [[0.38, 0.35, 0.33], [0.44, 0.4, 0.36]], karst: 0, scree: 0.35, crag: 0.6, tok: true },   // (tok: each place's rocks from its own random numbers, a change by the road moves only the rocks there)
-      bank: { ratio: 0.8, batter: 0.2 },
+      bank: { ratio: 0.8, batter: 0.2, lean: 0.8 },   // (lean: the walls between the legs lit as a face leaned back, below)
       kinds: ['broad', 'shrub', 'tuft'],
       tint: { tuft: [1.18, 1.08, 1.0] },   // (the grass dry and straw-coloured in summer)
       mix: { 0: [0.07, [0.03, 0.4, 0.57]], 1: [0.38, [0.62, 0.38, 0]], 2: [0.3, [0.08, 0.77, 0.15]], 3: [0.04, [0.3, 0.5, 0.2]], 4: [0.01, [0, 0.7, 0.3]],
@@ -1096,7 +1096,10 @@
                 let pi0 = A, pj0 = B, ci0 = col(A), cj0 = col(B);
                 for (let k = 1; k < lv.length; k++) { const pi1 = ptI(lv[k]), pj1 = ptJ(lv[k]), ci1 = col(pi1), cj1 = col(pj1);
                   gw.quadO(pi0, pj0, pj1, pi1, null, inn, [fuv(pi0), fuv(pj0), fuv(pj1), fuv(pi1)], [ci0, cj0, cj1, ci1]); pi0 = pi1; pj0 = pj1; ci0 = ci1; cj0 = cj1; }
-              } else gw.quadO(A, B, C, D, null, Pt(i, 0, -bi.p[1][1] * 0.2 - 1), LK.vergeSoil ? [fuvA(i, A), fuvA(j, B), fuvA(j, C), fuvA(i, D)] : [wuv(A), wuv(B), [B[0] / 10, -(B[2]) / 10 + 0.4], [A[0] / 10, -(A[2]) / 10 + 0.4]], [wc2, wc2, dk, dk]);
+              } else { gw.quadO(A, B, C, D, null, Pt(i, 0, -bi.p[1][1] * 0.2 - 1), LK.vergeSoil ? [fuvA(i, A), fuvA(j, B), fuvA(j, C), fuvA(i, D)] : [wuv(A), wuv(B), [B[0] / 10, -(B[2]) / 10 + 0.4], [A[0] / 10, -(A[2]) / 10 + 0.4]], [wc2, wc2, dk, dk]);
+                // (the look's bank.lean: the face's normals leaned up by so much, so a wall turned from the sun takes the sky's light and is
+                // not a nearly black slab by day: Tatev's 10 m walls between the legs at 560-650 m)
+                if (BK.lean) for (let q = gw.N.length - 18; q < gw.N.length; q += 3) { const ny = gw.N[q + 1] + BK.lean, l = Math.hypot(gw.N[q], ny, gw.N[q + 2]) || 1; gw.N[q] /= l; gw.N[q + 1] = ny / l; gw.N[q + 2] /= l; } }
               const E = Pt(i, side * bi.o1, -(T.hy[i] - bi.hl) - 0.32), F = Pt(j, side * bj.o1, -(T.hy[j] - bj.hl) - 0.32), sc = [0.44, 0.4, 0.33], gc = (p) => LK.footSoil ? krGCol(p[0], p[2]) : sc;
               gw.quadUp(D, C, F, E, [gc(D), gc(C), gc(F), gc(E)], [wuv(D), wuv(C), wuv(F), wuv(E)]); nWall++; }
           }
