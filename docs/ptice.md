@@ -127,7 +127,8 @@ Predlog je delovna domneva seje, **ne vir**. Vsaka vrstica potrebuje vir za kraj
 ## Vrste v kodi (25. 11.)
 
 - Polje `ptice` v datoteki proge (`js/tracks/<id>.js`), opis vrste v `BIRD_KIND` (`js/render.js`, pred razredom `Birds`). Proga brez polja,
-  testna ali zamrznjena ima sedanjo ptico (ob morju galeba).
+  testna ali zamrznjena ima sedanjo ptico (ob morju galeba). Na zamrznjeni progi (`test` ali `pending`) je tudi oblika stara:
+  trije trikotniki v eni barvi (`Birds.old`, 9 oglišč na ptico), drugje nova (66 oglišč).
 - `ptice: 'zerjav'` (Nürburg, Kågeröd): klin 9–16 ptic, vodilna na konici, druge izmenično levo in desno za njo, vse mahajo ves čas
   [1] [2] [3]. Pravi klini štejejo do 400 ptic; meja je 16 ptic razreda `Birds`. Nürburg in Kågeröd sta dirkališči: od 4. 12. klina igra ne pokaže.
 - `ptice: 'jastreb'` (Aguascalientes, Quezaltepeque, Ujarrás): 3–7 ptic kroži v termiki, vsaka na svojem krogu (7–19 m),

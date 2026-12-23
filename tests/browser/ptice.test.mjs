@@ -1,14 +1,16 @@
 // The birds over a track. A circuit (World.noAnimals: the menu's group circuit, not the frozen ones) has none, as it has no animals (the
-// user's choice of 4. 12. 2026): Biķernieki, Buriram, Nürburg and Aguascalientes fly none through the game's own frames; a road (Ujarrás,
-// Medvode) and a frozen track (Jezero) fly theirs. The kind of bird by the track's country (the def's ptice in the track's file,
+// user's choice of 4. 12. 2026): Biķernieki, Buriram, Nürburg and Aguascalientes fly none through the game's own frames; a road (Ujarrás)
+// and a frozen track (Jezero, Medvode) fly theirs. The kind of bird by the track's country (the def's ptice in the track's file,
 // BIRD_KIND in js/render.js; the sources in docs/ptice.md): the black vulture's circling over Ujarrás (a few on flat wings round a slow
 // middle, black, white by the wingtips); the common crane's wedge (a V with the lead at its point, every bird beating) is written for Nürburg
 // and Kågeröd, circuits, so the game does not fly it: its form is checked through the test's own steps (birdsInfo().step). A track without
-// a kind and a frozen one keep the plain flock; all in the one draw call, within the 16 birds.
+// a kind and a frozen one keep the plain flock; a frozen one's birds are the old three triangles in one colour (9 vertices), the others' 22
+// (66 vertices); all in the one draw call, within the 16 birds.
 //   node tests/browser/ptice.test.mjs
 import { serve, launch, openGame, checker } from './lib.mjs';
 
 const WANT = { nring: 'wedge', aguascalientes: 'soar', bikernieki: null, buriram: null, ujarras: 'soar', medvode: null, jezero: null };
+const OLD = ['jezero', 'medvode'];   // (frozen, test or pending: the birds as they were)
 const CIRC = ['nring', 'aguascalientes', 'bikernieki', 'buriram'];   // (circuits: no birds)
 const T = checker('the kind of bird by the country');
 const srv = await serve();
@@ -30,16 +32,17 @@ try {
       for (let k = 0; k < 50; k++) B.step(0.1, c.x, c.z);
       const I = Render.birdsInfo(), b = I.flocks[at];
       const tips = []; for (let v = 0; v < I.drawn; v++) tips.push(I.col(v * 3).reduce((s, x) => s + x, 0) / 3);
-      return { kind: B.kind, off: B.off, shown: B.shown, most, circuit: World.noAnimals(g.race.track.def), n: a.m.length, total: I.flocks.reduce((s, f) => s + (f.on ? f.m.length : 0), 0), drawn: I.drawn, m0: a.m, m1: b.m, moved: Math.hypot(b.x - a.x, b.z - a.z), dark: Math.min(...tips), light: Math.max(...tips) };
+      return { kind: B.kind, old: B.old, off: B.off, shown: B.shown, most, circuit: World.noAnimals(g.race.track.def), n: a.m.length, total: I.flocks.reduce((s, f) => s + (f.on ? f.m.length : 0), 0), drawn: I.drawn, m0: a.m, m1: b.m, moved: Math.hypot(b.x - a.x, b.z - a.z), dark: Math.min(...tips), light: Math.max(...tips) };
     });
     const want = WANT[id];
-    const circ = CIRC.includes(id);
+    const circ = CIRC.includes(id), old = OLD.includes(id), per = old ? 9 : 66;
     T.check(`${id}: the kind is ${want}`, r.kind === want, JSON.stringify(r.kind));
     T.check(`${id}: ${circ ? 'a circuit' : 'not a circuit'}`, r.circuit === circ, String(r.circuit));
     if (circ) T.check(`${id}: no birds over a circuit (off, the mesh hidden, none drawn in the game's frames)`, r.off === true && r.shown === false && r.most === 0, JSON.stringify({ off: r.off, shown: r.shown, most: r.most }));
-    else T.check(`${id}: the birds fly (a flock drawn in the game's frames)`, r.off === false && r.shown === true && r.most >= 3 * 66, JSON.stringify({ off: r.off, shown: r.shown, most: r.most }));
+    else T.check(`${id}: the birds fly (a flock drawn in the game's frames)`, r.off === false && r.shown === true && r.most >= 3 * per, JSON.stringify({ off: r.off, shown: r.shown, most: r.most }));
     if (r.none) { T.check(`${id}: a flock comes`, false); continue; }
-    T.check(`${id}: all the birds in the air within the 16, drawn in the one mesh`, r.total <= 16 && r.drawn === r.total * 66, `${r.total} birds, ${r.drawn} vertices`);
+    T.check(`${id}: all the birds in the air within the 16, drawn in the one mesh`, r.total <= 16 && r.drawn === r.total * per, `${r.total} birds, ${r.drawn} vertices`);
+    T.check(`${id}: ${old ? 'the old birds of a frozen track, all in the one colour' : 'the new birds, in shades'}`, r.old === old && (r.dark === r.light) === old, JSON.stringify({ old: r.old, dark: r.dark, light: r.light }));
     if (want === 'wedge') {
       const lead = r.m0[0], rest = r.m0.slice(1), L = rest.filter(m => m.sd < 0).length, R = rest.filter(m => m.sd > 0).length;
       T.check(`${id}: a wedge of 9-16, the lead at its point, the two arms as long but for one`, r.n >= 9 && r.n <= 16 && lead.fw === 0 && lead.sd === 0 && rest.every(m => m.fw < -1) && Math.abs(L - R) <= 1, `${r.n}: ${L} left, ${R} right`);
