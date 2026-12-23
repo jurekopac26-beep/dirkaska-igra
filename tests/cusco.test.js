@@ -31,4 +31,17 @@ const G = goreTrack('cusco', [2900, 3050]);
   const bt = fs.readFileSync(path.join(__dirname, '..', 'js', 'world-dolina-bt.js'), 'utf8');
   G.check('the valley under the road: cusco in js/world-dolina-bt.js', /const IDS = \[[^\]]*'cusco'/.test(bt));
 }
+{
+  // only Cusco has the soft-edged patches and the boulders sunk in the slope: the shared files' switches, set in js/world-cusco.js alone
+  const js = path.join(__dirname, '..', 'js'), rd = f => fs.readFileSync(path.join(js, f), 'utf8');
+  const users = re => fs.readdirSync(js).filter(f => /^world.*\.js$/.test(f) && re.test(rd(f))).join();
+  G.check('the shared switches (rocksIn, mehka) are set by js/world-cusco.js only', users(/rocksIn: true/) === 'world-cusco.js' && users(/\.mehka = /) === 'world-cusco.js' && /B\.mehka = null/.test(rd('world-cusco.js')),
+    users(/rocksIn: true/) + ' | ' + users(/\.mehka = /));
+  // the volleyball courts, from OSM: seven, each about 5.6 x 11.2 m; four have a corner 3.3-4.6 m from the road's middle (the game's
+  // asphalt is 3.8 m to a side), so three are drawn
+  const T = G.T, m = rd('world-cusco-realizem.js').match(/const COURTS = (\[[\s\S]*?\]) *\];/), C = m ? JSON.parse(m[1].replace(/\/\/.*$/gm, '') + ']') : [];
+  const d = C.map(c => Math.min(...[0, 2, 4, 6].map(q => { let b = 1e9; for (let i = 0; i < T.px.length; i++) b = Math.min(b, Math.hypot(T.px[i] - c[q], T.pz[i] - c[q + 1])); return b; })));
+  G.check('courts: seven, 5-6 x 10.5-12 m, three of them clear of the asphalt', C.length === 7 && d.filter(v => v > 4.8).length === 3 && C.every(c => { const a = Math.hypot(c[2] - c[0], c[3] - c[1]), b = Math.hypot(c[4] - c[2], c[5] - c[3]); return a > 5 && a < 6 && b > 10.5 && b < 12; }),
+    d.map(v => v.toFixed(1)).join(', ') + ' m from the middle');
+}
 G.done();

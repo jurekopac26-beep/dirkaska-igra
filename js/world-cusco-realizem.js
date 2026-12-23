@@ -11,7 +11,13 @@
      WALLS the retaining walls by the junction (height=2), only past the barrier line;
      the gate n6668272936 on the concrete path w709383930 and the bus stop n13785272260, both moved out past the barrier line (OSM: 5 and
      2 m from the road's middle; with no collisions a car would go through them).
-   Assumed (not in OSM): the buildings' storeys (one under 70 m2, else two), the rows' trees every 8 m and their kind (the builder's gum), the
+     COURTS the lines of the seven volleyball courts by the road (leisure=pitch, sport=volleyball), on the grass: three of them, the other
+           four reach the game's asphalt (a corner 3.3-4.6 m from the road's middle) and are left out; no nets (OSM has none);
+     BARE  the two bare rocks (natural=bare_rock w1039912189, w1185062994), low humps of grey stone in the ground;
+     the map board n13673060468 (tourism=information, information=map), moved out past the barrier line (OSM: 8 m from the road's middle),
+     with no lettering on it.
+   Assumed (not in OSM): the courts' white lines 8 cm wide; the rocks up to 0.9 m high; the board's size;
+     the buildings' storeys (one under 70 m2, else two), the rows' trees every 8 m and their kind (the builder's gum), the
      walls' stone, the gate's look (a steel leaf, shut), the stop's pole.
    Not drawn: the rest area n4760950921 (a point, OSM says nothing of what is there), the retaining wall w1185062985 (no height).
    Driving, physics and collisions are unchanged; no draw calls of its own (all in the scenery's chunks), no random numbers of the world's.
@@ -60,6 +66,14 @@
   const WALLS = [
     [993.2, -1350.4, 1001.3, -1356.6, 1007.8, -1363.1, 1014.2, -1374.3],   // w1184905354
     [986.6, -1351.9, 996.6, -1358.1, 1004.9, -1366.2, 1008.1, -1374.3, 1010.0, -1384.4, 1009.6, -1396.2, 1024.1, -1410.7] ];   // w1184905355
+  const COURTS = [   // w1120930472 ... w1120930478, four corners each
+    [760.9, -1327.2, 766.3, -1328.5, 769, -1317.6, 763.6, -1316.3], [769.1, -1328.8, 774.5, -1330.1, 777.2, -1319.3, 771.8, -1317.9], [776.5, -1331.2, 781.9, -1332.5, 784.6, -1321.6, 779.2, -1320.3],
+    [771.9, -1347.1, 777.3, -1348.5, 780, -1337.6, 774.6, -1336.2], [764.3, -1345, 769.7, -1346.4, 772.4, -1335.5, 767, -1334.2], [756.9, -1342.2, 762.3, -1343.5, 765, -1332.7, 759.6, -1331.3],
+    [749, -1340, 754.4, -1341.3, 757.1, -1330.4, 751.7, -1329.1] ];
+  const BARE = [
+    [147.8, -710.3, 150, -716.7, 146.1, -724.5, 140, -728.9, 134, -729.6, 127.4, -724.7, 123.9, -721, 126.8, -713.6, 128.1, -711.2, 133.7, -707.3, 138.1, -706.4, 142.9, -706.8],   // w1039912189
+    [955.3, -1587.1, 942.6, -1586.5, 941.1, -1571.4, 950.9, -1551.3, 964.4, -1547.2, 973.6, -1554.9, 967.3, -1570.1, 959.6, -1570.5, 963.2, -1575.2] ];   // w1185062994
+  const BOARD = [1020, -1];   // n13673060468: metres after the start, side
   const GATE = [-273.9, -313.3, -285.3, -300.0], STOP = [2938, 1];   // the gate and the next point of its path; the stop: metres after the start, side
   const CO = World.cuscoRealizem = { stats: null };
 
@@ -80,7 +94,13 @@
     return Object.assign({}, L, { rle });
   }
 
+  const mid = (L) => { let x = 0, z = 0; for (let q = 0; q < L.length; q += 2) { x += L[q]; z += L[q + 1]; } return [x * 2 / L.length, z * 2 / L.length]; };
+  function boardAt() { const T = API.T, i = T.idx(T.startS + BOARD[0]), o = BOARD[1] * ((BOARD[1] > 0 ? T.br[i] : T.bl[i]) + 1.2); return [T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o, Math.atan2(T.tz[i], T.tx[i])]; }
+
   function keepOut(push) {
+    for (const C of COURTS) { const [x, z] = mid(C); push(x, z, 7.5); }
+    for (const L of BARE) { const [x, z] = mid(L); push(x, z, 11); }
+    { const [x, z] = boardAt(); push(x, z, 2); }
     for (const L of WALLS) points(L, 2, (x, z) => push(x, z, 4));
     push(GATE[0], GATE[1], 2); push(GATE[2], GATE[3], 2);
     const [x, z] = stopAt(); push(x, z, 2);
@@ -129,10 +149,39 @@
     st.gate = 1;
   }
 
+  // a court: its sides and the line across the middle, strips on the ground every 1.4 m (flat, nothing to hit: on the verge too)
+  function courts(ctx, st) {
+    const W = [0.8, 0.8, 0.77], hw = 0.04, T = API.T, tla = World.cuscoObcestje.tla;
+    for (const C of COURTS) {
+      if ([0, 2, 4, 6].some((q) => { const n = vrNear(C[q], C[q + 1]); return n.i >= 0 && n.d < (T.wAt ? T.wAt(n.i) : T.w) + 1; })) { st.courtsOut++; continue; }
+      const m = (a, b) => [(C[a] + C[b]) / 2, (C[a + 1] + C[b + 1]) / 2], LN = [0, 2, 4, 6].map((q) => [C[q], C[q + 1], C[(q + 2) % 8], C[(q + 3) % 8]]).concat([m(2, 4).concat(m(6, 0))]);
+      for (const [x0, z0, x1, z1] of LN) { const l = Math.hypot(x1 - x0, z1 - z0), n = Math.ceil(l / 1.4), nx = -(z1 - z0) / l * hw, nz = (x1 - x0) / l * hw, g = ctx.scen.get(x0, z0);
+        const at = (t, s) => { const x = x0 + (x1 - x0) * t + nx * s, z = z0 + (z1 - z0) * t + nz * s; return [x, tla(x, z) + 0.05, z]; };
+        for (let k = 0; k < n; k++) g.quadUp(at(k / n, -1), at((k + 1) / n, -1), at((k + 1) / n, 1), at(k / n, 1), [W, W, W, W]); }
+      st.courts++;
+    }
+  }
+  // a bare rock: rings from its outline (in the ground) in to the middle, each corner raised a little differently
+  function bare(ctx, st) {
+    BARE.forEach((L, r) => { const n = L.length / 2, [cx, cz] = mid(L), g = ctx.scen.get(cx, cz); if (Array.from({ length: n }, (_, k) => dd(L[2 * k], L[2 * k + 1])).some((v) => v < 0.5)) return;
+      const ring = [[1, -0.25], [0.84, 0.35], [0.5, 0.65]].map(([f, h], j) => Array.from({ length: n }, (_, k) => { const ff = j ? f * (0.88 + 0.24 * hash(r * 100 + k, j)) : f, x = cx + (L[2 * k] - cx) * ff, z = cz + (L[2 * k + 1] - cz) * ff; return [x, vrGround(x, z) + h * (j ? 0.6 + 0.8 * hash(r * 100 + k, j + 9) : 1), z]; }));
+      const top = [cx, vrGround(cx, cz) + 0.8, cz], inn = [cx, vrGround(cx, cz) - 8, cz], col = (k, j) => { const t = 0.42 + 0.1 * hash(r * 100 + k, j + 20); return [t, t * 0.98, t * 0.91]; };
+      for (let k = 0; k < n; k++) { const m = (k + 1) % n; for (let j = 0; j < 2; j++) g.quadO(ring[j][k], ring[j][m], ring[j + 1][m], ring[j + 1][k], col(k, j), inn); g.triO(ring[2][k], ring[2][m], top, col(k, 2), inn); }
+      st.bare++; });
+  }
+  // the map board: two posts and a panel with a plain map's fields (no lettering), facing the road
+  function board(ctx, st) {
+    const [x, z, a] = boardAt(), y = vrGround(x, z), g = ctx.scen.get(x, z), c = Math.cos(a), s = Math.sin(a), P = [0.33, 0.25, 0.17]; if (dd(x, z) < 0.5) return;
+    for (const e of [-0.75, 0.75]) cyl(g, x + c * e, y - 0.5, z + s * e, 0.055, 2.5, 6, P);
+    box(g, x, y + 0.85, z, 1.6, 1.0, 0.06, a, P); box(g, x, y + 0.92, z, 1.44, 0.86, 0.09, a, [0.7, 0.68, 0.56]);
+    for (const [u, v, w, h, k] of [[-0.35, 1.0, 0.5, 0.4, [0.5, 0.58, 0.38]], [0.28, 1.25, 0.6, 0.42, [0.6, 0.55, 0.4]], [0.1, 1.02, 0.3, 0.14, [0.45, 0.52, 0.36]]]) box(g, x + c * u, y + v, z + s * u, w, h, 0.11, a, k);
+    st.board = 1;
+  }
+
   function extra(ctx) {
-    const st = CO.stats = { bld: ctx && ctx.blds ? ctx.blds.length : 0, rows: 0, rowsOut: 0, wallM: 0, wallOut: 0, gate: 0, stop: 0 };
+    const st = CO.stats = { bld: ctx && ctx.blds ? ctx.blds.length : 0, rows: 0, rowsOut: 0, wallM: 0, wallOut: 0, gate: 0, stop: 0, courts: 0, courtsOut: 0, bare: 0, board: 0 };
     if (!ctx || !ctx.scen) return;
-    rows(ctx, st); walls(ctx, st); gate(ctx, st);
+    rows(ctx, st); walls(ctx, st); gate(ctx, st); courts(ctx, st); bare(ctx, st); board(ctx, st);
     if (World.cesta && World.cesta.postaja) { const [x, z, a] = stopAt(); World.cesta.postaja(ctx.scen.get(x, z), x, vrGround(x, z), z, a, false); st.stop = 1; }
   }
 

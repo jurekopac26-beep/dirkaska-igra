@@ -803,7 +803,8 @@
       for (let s = 10; s < T.len - 10; s += 8) for (const side of [-1, 1]) {
         if (RV() > 0.3) continue;
         const o = 1.6 + Math.pow(RV(), 1.5) * 30, [x, z] = onSide(s, side, o), sz = 0.4 + RV() * 1.2; if (vrNear(x, z).dd < sz + 0.6 || excluded(x, z, 1) || isRun(x, z)) continue;
-        const y = vrGround(x, z), sl = vrSlope(x, z); if (sl < 0.35 && vrLC(x, z) !== 4) continue;
+        let y = vrGround(x, z); const sl = vrSlope(x, z); if (sl < 0.35 && vrLC(x, z) !== 4) continue;
+        if (S.rocksIn) for (let k = 0; k < 8; k++) y = Math.min(y, vrGround(x + Math.cos(k * TAU / 8) * sz * 1.1, z + Math.sin(k * TAU / 8) * sz * 1.1) + sz * 0.05);   // (S.rocksIn: its lower side in the slope too, not over it; Cusco)
         const g = naSR(x, z) ? off : scen.get(x, z), rot = RV() * TAU; rock(g, x, y + sz * 0.3, z, sz * 1.25, sz, sz, rot, vary(grey[Math.floor(RV() * grey.length)], RV, 0.1), RV, 0.28);
         if (SN) rock(g, x, y + sz * 0.62, z, sz * 1.0, sz * 0.32, sz * 0.8, rot, [0.94, 0.95, 0.99], RV, 0.2);
       }
