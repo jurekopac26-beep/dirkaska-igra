@@ -74,6 +74,16 @@
     if (u + v <= 1) { const a = caGH(i, j); return a + u * (caGH(i + 1, j) - a) + v * (caGH(i, j + 1) - a); }
     const d = caGH(i + 1, j + 1); return d + (1 - u) * (caGH(i, j + 1) - d) + (1 - v) * (caGH(i + 1, j) - d);
   }
+  function caGroundRail(x, z, gh = caGH, hAt = caH) {   // the ground as the rule for the rails and the marker posts reads it: with the land's share as on the frozen tracks (vrBlend), so
+    // both stand where they always did (the posts on the verge can be knocked over: the verge drives the same whatever the slope behind the barrier);
+    // gh, hAt: a world's own height at a grid vertex (kept) and at a point (Tianmen's)
+    const G = API.VR.G, d = T.def; if (d.test || d.pending) return caGround(x, z);
+    const gx = clamp((x - G.x0) / API.VRC, 0, G.nx - 1.001), gz = clamp((z - G.z0) / API.VRC, 0, G.nz - 1.001), i = Math.floor(gx), j = Math.floor(gz), u = gx - i, v = gz - j, O = G.rail || (G.rail = new Map());
+    const at = (a, b) => { const h = gh(a, b), k = b * G.nx + a, dd = G.dd[k]; if (dd <= 9 || dd >= 42) return h; let o = O.get(k);
+      if (o === undefined) { API.vrStaro = true; try { o = hAt(G.x0 + a * API.VRC, G.z0 + b * API.VRC); } finally { API.vrStaro = false; } O.set(k, o); } return o; };
+    if (u + v <= 1) { const a = at(i, j); return a + u * (at(i + 1, j) - a) + v * (at(i, j + 1) - a); }
+    const e = at(i + 1, j + 1); return e + (1 - u) * (at(i, j + 1) - e) + (1 - v) * (at(i + 1, j) - e);
+  }
   function caSlope(x, z) { const a = caGround(x - 2.5, z), b = caGround(x + 2.5, z), c = caGround(x, z - 2.5), d = caGround(x, z + 2.5); return Math.hypot(b - a, d - c) / 5; }
   function caSnow(x, z, A, ny, sz) {   // how much of the old summer snow lies at (x, z) (A: metres above the sea, ny / sz: the ground's up and south
     // components): above ~3350 m on the sunny north faces, from ~2690 m on the shady south faces (the southern hemisphere), in patches and in the
@@ -561,7 +571,7 @@
       for (const c of T.corners) if (c.sev >= 2) { const sd = -c.dir > 0 ? 1 : 0; for (let k = Math.max(0, c.i0 - 8); k <= Math.min(N - 1, c.i1 + 8); k++) need[sd][k] = 1; }
       for (let i = 0; i < N; i += 2) for (const side of [-1, 1]) { const bar = side > 0 ? T.br[i] : T.bl[i];
         for (const d of [4, 8, 13, 19, 26]) { const o = side * (bar + d);
-          if (caGround(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o) < T.hy[i] - (d <= 8 ? 2.4 : 2.4 + (d - 8) * 0.35)) { need[side > 0 ? 1 : 0][i] = 1; if (i + 1 < N) need[side > 0 ? 1 : 0][i + 1] = 1; break; } } }
+          if (caGroundRail(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o) < T.hy[i] - (d <= 8 ? 2.4 : 2.4 + (d - 8) * 0.35)) { need[side > 0 ? 1 : 0][i] = 1; if (i + 1 < N) need[side > 0 ? 1 : 0][i + 1] = 1; break; } } }
       const iS0 = T.idx(sStart + 40), iS1 = T.idx(sFin - 40), steel = [0.8, 0.82, 0.84], steelB = [0.56, 0.58, 0.6], postC = [0.48, 0.49, 0.52];
       for (const side of [-1, 1]) {
         const nd = need[side > 0 ? 1 : 0], bar = side > 0 ? T.br : T.bl;
@@ -775,7 +785,7 @@
     return out;
   }
 
-  Object.assign(API, { CAN, CA_SNC, caCar, caCondorGeo, caCondors, caGCol, caGH, caGround, caH, caNear, caPlantGeo, caProps, caSlope, caTileGeo, caTileOn });   // (what World and the other worlds use of this one)
+  Object.assign(API, { CAN, CA_SNC, caCar, caCondorGeo, caCondors, caGCol, caGH, caGround, caGroundRail, caH, caNear, caPlantGeo, caProps, caSlope, caTileGeo, caTileOn });   // (what World and the other worlds use of this one)
   World.keep('VR', 'caracoles');   // (its grids kept between its builds; World.build frees the others': tools/razdeli-proge.mjs)
   World.ext.caracoles = (scene, tex, opts) => buildCaracoles(scene, tex, opts);
 })();

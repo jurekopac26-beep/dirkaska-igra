@@ -700,10 +700,10 @@
     {
       const mkPosts = [], need = [new Uint8Array(N), new Uint8Array(N)];
       for (const c of T.corners) if (c.sev >= 2) { const sd = -c.dir > 0 ? 1 : 0, side = sd ? 1 : -1;   // (the outside of the bend, where it is not against a cut)
-        for (let k = Math.max(0, c.i0 - 8); k <= Math.min(N - 1, c.i1 + 8); k++) if (gAt(k, side, (side > 0 ? T.br[k] : T.bl[k]) + 6) < -0.6) need[sd][k] = 1; }
+        for (let k = Math.max(0, c.i0 - 8); k <= Math.min(N - 1, c.i1 + 8); k++) { const q = side * ((side > 0 ? T.br[k] : T.bl[k]) + 6); if (API.caGroundRail(T.px[k] + T.nx[k] * q, T.pz[k] + T.nz[k] * q) - T.hy[k] < -0.6) need[sd][k] = 1; } }
       for (let i = 0; i < N; i += 2) for (const side of [-1, 1]) { const bar = side > 0 ? T.br[i] : T.bl[i];
         for (const d of [4, 8, 13, 19, 26]) { const o = side * (bar + d);
-          if (caGround(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o) < T.hy[i] - (d <= 8 ? 2.4 : 2.4 + (d - 8) * 0.35)) { need[side > 0 ? 1 : 0][i] = 1; if (i + 1 < N) need[side > 0 ? 1 : 0][i + 1] = 1; break; } } }
+          if (API.caGroundRail(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o) < T.hy[i] - (d <= 8 ? 2.4 : 2.4 + (d - 8) * 0.35)) { need[side > 0 ? 1 : 0][i] = 1; if (i + 1 < N) need[side > 0 ? 1 : 0][i + 1] = 1; break; } } }
       const iS0 = T.idx(sStart + 30), iS1 = T.idx(sFin - 30), blk = [0.12, 0.12, 0.13], white = [0.93, 0.92, 0.88], stone = [0.56, 0.55, 0.52];
       const nearPad = (i) => { for (const p of views.concat(parks)) if (Math.hypot(T.px[i] - p.x, T.pz[i] - p.z) < p.r + 4) return true; return false; };
       for (const side of [-1, 1]) {

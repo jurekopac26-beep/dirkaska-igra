@@ -149,7 +149,7 @@
   function vrBlend(dd) {   // the share of the real terrain dd metres beyond the barrier (0: the road's own height). The frozen tracks as they were: all of it
     // only 42 m out, so the slopes by the road looked flat; the others have it 20 m out. Up to 9 m the same on both: more than a terrain cell's diagonal
     // (VRC), so no triangle that reaches inside the barriers changes (the road, its verge and whatever stands there keep their ground)
-    const w = sstep(1, 42, dd), d = T.def; return dd <= 9 || d.test || d.pending ? w : Math.max(w, sstep(9, 20, dd));
+    const w = sstep(1, 42, dd), d = T.def; return dd <= 9 || API.vrStaro || d.test || d.pending ? w : Math.max(w, sstep(9, 20, dd));   // (API.vrStaro: caGroundRail, js/world-caracoles.js)
   }
   function vrH(x, z) {   // terrain height
     const n = vrNear(x, z), i = n.i, dd = n.dd, hn = n.hn; let h;
