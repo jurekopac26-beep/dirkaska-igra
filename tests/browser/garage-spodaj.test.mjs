@@ -73,7 +73,7 @@ try {
   }
 
   // 3. a car whose model has no bottom of its own keeps the plain plate (ownBottom false), one with it does not: every vehicle whose
-  // file (the P206's: the LEV's, the CISTERNA's: the TITAN's) speaks of no underside but those modelled closed below and the two open
+  // file (the P206's: the LEV's, the CISTERNA's: the TITAN's, the retired VORTEX's: its heir's, the RIS G's, drawn for it) speaks of no underside but those modelled closed below and the two open
   // ones (closed); and boxes over the plate: a roof alone, a floor 0.3 and 0.85 m over it (0.85: a lorry's own floor, in a low car its
   // inside); a floor in the inner block only (past the draw range): found, the draw range left as it was
   {
@@ -87,7 +87,7 @@ try {
         const body = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })), bodyG = new THREE.Group(); bodyG.add(body); bodyG.updateMatrixWorld(true);
         return [D.ownBottom({ root: cv.root, under: cv.under, v: { bodyG, body } }), g.drawRange.count]; };
       for (const M of Core.MODELS) { Garage3D.show(Object.assign({}, was, { M })); const cv = Garage3D.cur, own = D.ownBottom(cv);
-        if (closed.includes(M.id)) { if (!own) out.bad.push(M.id); out.own++; } else if (((M.def && M.def.look) || {}).ownBottom == null && !/from below|underside|\bdno\b/i.test(text[M.id] + (text[{ p206: 'lev', cisterna: 'titan' }[M.id]] || ''))) { if (own) out.bad.push(M.id); out.plain++; }
+        if (closed.includes(M.id)) { if (!own) out.bad.push(M.id); out.own++; } else if (((M.def && M.def.look) || {}).ownBottom == null && !/from below|underside|\bdno\b/i.test(text[M.id] + (text[{ p206: 'lev', cisterna: 'titan', vortex: 'ris' }[M.id]] || ''))) { if (own) out.bad.push(M.id); out.plain++; }
         if (M.id === 'pico') out.box = { lowRoof: box(cv, 1.1), lowIn: box(cv, 1.1, 0.85), lowFloor: box(cv, 1.1, 0.3), tallRoof: box(cv, 2.5), tallFloor: box(cv, 2.5, 0.85), inner: inBox(cv, 0.3), innerIn: inBox(cv, 0.85) }; await new Promise(r => setTimeout(r, 0)); }
       const go = async (on) => { Garage3D.below(on); for (let t = 0; t < 60; t += 0.5) { __garage.advance(0.5); await new Promise(r => setTimeout(r, 0)); if (!Garage3D.busy) break; } };
       const of = (id) => Core.MODELS.find(m => m.id === id);
