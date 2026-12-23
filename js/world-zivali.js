@@ -801,7 +801,7 @@
   const ONE_RUN = { trebevic: 1 };   // (one run of draws for all the steps, as it was: the user chose its 78 animals where they stand; so do the frozen tracks, pending: true)
   // which run of draws a track's glades take (absent: 0): chosen so that its number of animals stays within ten of what it was before each step had its own
   const GLADE_RUN = {
-    aguascalientes: 22, balea: 7, bathurst: 23, bikernieki: 4, buriram: 21, canaries: 7, caracoles: 18, chamarel: 10, ella: 6, hakone: 23, isalo: 17, izoard: 19, kagerod: 11,
+    aguascalientes: 22, balea: 7, bathurst: 23, bikernieki: 4, buriram: 21, canaries: 7, caracoles: 18, chamarel: 10, ella: 16, hakone: 23, isalo: 17, izoard: 19, kagerod: 11,
     kanaba: 7, kildare: 7, killar: 10, koror: 4, krasnahorka: 18, llogara: 20, lombok: 3, mapileng: 17, nring: 3, pembrey: 21, portomoniz: 18, quezaltepeque: 10, rastro: 1, rbring: 20, riohondo: 4,
     sakhir: 18, sacalobra: 12, santoantao: 10, savusavu: 16, seoul: 21, sosnova: 19, spa: 16, tianmen: 10, tuzla: 11, ujarras: 17, vaoala: 23, zandvoort: 3,
   };

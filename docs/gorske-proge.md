@@ -167,7 +167,7 @@ Pravi teren je po popravku `vrBlend` (`js/world-vrsic.js`, #2102) že 20 m od og
 | Proga | main | prej v zbirki | zdaj | nastavitev |
 |---|---|---|---|---|
 | medeu | 47 | 6 | 41 | `gost` 3,5, `stvari` 0,25 |
-| ella | 22 | 3 | 22 | `gost` 2, žreb 6 |
+| ella | 22 | 3 | 23 | `gost` 2, žreb 16 (izmerjeno na svetu po #2188) |
 | balea | 12 | 3 | 12 | `gost` 1,5 |
 | rastro | 17 | 5 | 16 | žreb 1 |
 | portomoniz | 41 | 14 | 42 | `gost` 2,5, `stvari` 0,25, žreb 18 |
