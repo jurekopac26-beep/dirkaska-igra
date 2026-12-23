@@ -4192,13 +4192,13 @@ const World = (function () {
     const t = BB_ATL = new THREE.CanvasTexture(c); t.anisotropy = 4; return t;
   }
   function brakeBoards(o) {
-    const Z = T.brakeBoards ? T.brakeBoards() : []; if (!Z.length) return;
-    const row = BB_CLASSIC[THEME] ? 1 : 0, g = new GB(true), tilt = 30 * Math.PI / 180, ct = Math.cos(tilt), st = Math.sin(tilt);
+    const own = o.bbOwn || [], Z = (T.brakeBoards ? T.brakeBoards() : []).concat(own.length ? [{ boards: own }] : []); if (!Z.length) return;   // (o.bbOwn: the builder's own boards moved onto the verge, Track.looseBoard; white with black numbers)
+    const row0 = BB_CLASSIC[THEME] ? 1 : 0, g = new GB(true), tilt = 30 * Math.PI / 180, ct = Math.cos(tilt), st = Math.sin(tilt);
     g.dUV = [488 / 512, 1 - 240 / 256];   // (the legs and the plate's rim: the white patch, in their vertex colours)
-    const leg = [0.42, 0.43, 0.46], rim = row ? [0.86, 0.86, 0.84] : [0.16, 0.24, 0.42], W1 = [1, 1, 1], gh = o.groundH, foot = [], loose = [];
+    const leg = [0.42, 0.43, 0.46], rims = [[0.16, 0.24, 0.42], [0.86, 0.86, 0.84]], W1 = [1, 1, 1], gh = o.groundH, foot = [], loose = [];
     for (const z of Z) for (const b of z.boards) {
       const k = BB_NUM.indexOf(b.d); if (k < 0) continue;
-      const vf = g.P.length / 3;   // (its vertices from here: a board on the verge is a knockable prop, loose)
+      const row = own.includes(b) ? 1 : row0, rim = rims[row], vf = g.P.length / 3;   // (its vertices from here: a board on the verge is a knockable prop, loose)
       const hw = b.pw / 2, H = b.ph, tx = Math.cos(b.hd), tz = Math.sin(b.hd), nx = -tz, nz = tx, la = b.kind ? 0.2 : hw - 0.18;   // (la: the legs' distance from the middle; over a barrier in its line)
       const G = (a) => { const y = gh ? gh(b.x + nx * a, b.z + nz * a) : b.y; return Number.isFinite(y) ? y : b.y; }, gl = [G(-la), G(la)];   // (the ground under each leg)
       const y0 = Math.max(b.y, gl[0], gl[1]) + b.py, yF = gl.map(y => Math.max(Math.min(y, b.y) - 0.3, y0 - 5));   // (the plate's lower edge, over the road or the ground if that is higher; the legs' feet, in the ground)
@@ -4215,7 +4215,7 @@ const World = (function () {
     if (g.empty) return;
     const m = new THREE.Mesh(g.geometry(), new THREE.MeshLambertMaterial({ map: bbAtlas(), vertexColors: true }));
     m.name = 'brakeBoards'; m.castShadow = false; m.receiveShadow = true; m.matrixAutoUpdate = false; o.root.add(m);
-    o.brakeBoards = foot.map(f => f[5]);   // (for the tests: each board's number, kind, place, its plate's lower edge, its legs' feet, the ground under them, the road there)
+    o.brakeBoards = foot.slice(0, foot.length - own.length).map(f => f[5]); o.brakeOwn = foot.slice(foot.length - own.length).map(f => f[5]);   // (for the tests: each board's number, kind, place, its plate's lower edge, its legs' feet, the ground under them, the road there)
     const P = o.props; if (P) for (let j = P.length - 1; j >= 0; j--) { const p = P[j];   // (a knockable post or tyre stack where a board stands goes)
       for (const [x, z, tx, tz, hw] of foot) { const dx = p.x - x, dz = p.z - z, a = dx * tx + dz * tz; if (Math.abs(a) < 1.2 && Math.abs(-dx * tz + dz * tx) < hw + 0.45) { P.splice(j, 1); break; } } }
     // the boards on the verge (kind 0; not those over a barrier, which no car reaches) fall over when a car hits them: each is a knockable
@@ -4223,8 +4223,9 @@ const World = (function () {
     // its vertices (o.bbLoose.v: from, to) by the prop's pose (from b.home, where it stood; P0, N0: the mesh's positions and normals as built)
     if (!loose.length) return;
     const PL = o.props || (o.props = []), ga = m.geometry.attributes;
-    for (const { b, y } of loose) PL.push({ kind: 'bboard', x: b.x, z: b.z, yaw: b.hd, col: 0, i: b.i, y });
-    o.bbLoose = { mesh: m, v: loose.map(l => l.v), P0: ga.position.array.slice(), N0: ga.normal.array.slice() };
+    const big = loose.filter(l => l.b.pw === 2), sm = loose.filter(l => l.b.pw !== 2), all = big.concat(sm);   // (the smaller ones, their own kind, after the big ones: Render's slots)
+    for (const { b, y } of all) PL.push({ kind: b.pw === 2 ? 'bboard' : 'bboards', x: b.x, z: b.z, yaw: b.hd, col: 0, i: b.i, y });
+    o.bbLoose = { mesh: m, nb: big.length, v: all.map(l => l.v), P0: ga.position.array.slice(), N0: ga.normal.array.slice() };
   }
   /* ---- the roadside equipment of the real open roads (obcestna oprema): only what is needed (roadside, called by finish).
      - a place-name board where the road comes into a settlement, the same board struck through where it leaves it; only REAL names (the track's
@@ -4405,7 +4406,7 @@ const World = (function () {
   function yardWorld(o, tex) {
     const Y = T.def.yard; if (!Y || T.def.test) return;
     const gH = o.groundH || groundH, ya = new Chunks(128, true), yf = new Chunks(256, true), ys = new Chunks(256), W1 = [1, 1, 1];
-    const ROADC = [[0.9, 0.9, 0.92], [1.16, 1.14, 1.1]], conc = [0.8, 0.8, 0.78], concT = [0.9, 0.9, 0.88], steel = [0.78, 0.8, 0.83], postC = [0.55, 0.56, 0.6];
+    const ROADC = [[0.9, 0.9, 0.92], [1.16, 1.14, 1.1]], conc = [0.8, 0.8, 0.78], concT = [0.9, 0.9, 0.88], steel = [0.78, 0.8, 0.83], postC = [0.55, 0.56, 0.6], fenceC = [0.33, 0.36, 0.37];   // (fenceC: a fence's posts, darker than the pale mesh they stand at)
     const uv8 = (p) => [p[0] / 8, -p[2] / 8];
     for (const row of Y) {
       const kind = row[0], q = [];
@@ -4438,7 +4439,8 @@ const World = (function () {
           const n = nearest(cx, cz), sd = n.i >= 0 && n.lat > 0 ? 1 : -1, i = Math.max(0, n.i);
           const ins = [cx + T.nx[i] * sd * 3, y0 + 1, cz + T.nz[i] * sd * 3], u0 = acc / 2.5, u1 = (acc + l) / 2.5;
           yf.get(ax, az).quadO([ax, ga + 0.05, az], [bx, gb + 0.05, bz], [bx, gb + 2.05, bz], [ax, ga + 2.05, az], W1, ins, [[u0, 0], [u1, 0], [u1, 0.8], [u0, 0.8]]);
-          box(ys.get(ax, az), ax, ga - 0.2, az, 0.07, 2.3, 0.07, ang, postC);
+          box(ys.get(ax, az), ax, ga - 0.2, az, 0.13, 2.3, 0.13, ang, fenceC);
+          if (m + 2 === q.length && Math.hypot(bx - q[0][0], bz - q[0][1]) > 0.2) box(ys.get(bx, bz), bx, gb - 0.2, bz, 0.13, 2.3, 0.13, ang, fenceC);   // (and at the fence's end)
         } else if (kind === 3) box(ys.get(cx, cz), cx, y0 - 0.3, cz, l + 0.05, Math.max(ga, gb) - y0 + 1.3, 0.3, ang, conc, concT);   // a concrete wall
         else {   // a guard rail on posts
           box(ys.get(cx, cz), cx, (ga + gb) / 2 + 0.42, cz, l + 0.05, 0.32, 0.06, ang, steel);

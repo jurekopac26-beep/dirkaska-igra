@@ -75,7 +75,10 @@ const Core = (function () {
 
   // the braking boards' plate (Track.brakeBoards, World's brakeBoards): width, height (m), its lower edge above the road on the verge (y0) and over
   // a barrier (y1: above the cars by the wall and the spectators behind it)
-  const BB = { w: 2.0, h: 1.5, y0: 0.5, y1: 1.9 };
+  // w2, h2: the smaller plate for a narrow verge (1.9 to 3.15 m of it between the kerb and the barrier); loose: the tracks whose boards all stand
+  // inside the barriers beside the road, where a car can knock them over (user, 23 Dec 2026), also those of their own builders (Track.looseBoard)
+  const BB = { w: 2.0, h: 1.5, y0: 0.5, y1: 1.9, w2: 1.4, h2: 1.05, loose: new Set(['aguascalientes', 'batangas', 'bathurst', 'bikernieki', 'buriram', 'hiva', 'kagerod', 'kildare', 'lombok',
+    'nring', 'pembrey', 'quezaltepeque', 'rbring', 'riohondo', 'sakhir', 'sepang', 'silkeborg', 'sosnova', 'spa', 'tuzla', 'zandvoort']) };
 
   // the marbles (Race mb, a race with tyres): the bits of rubber the tyres shed, swept off the racing line to the outside of the corners
   // (Track.marbles). The band: gap m beside the line, wd m wide at most, edge m short of the road's edge; in a bend of the line tighter than
@@ -1502,7 +1505,8 @@ const Core = (function () {
     // bend or the start line, moved up to 8 m along the road, else on the other side. The plate (BB.w x BB.h, its face to the cars coming)
     // on two legs on the verge, BB.y0 above the road, its inner edge 0.9 m or more past the asphalt and the kerb, 0.25 m clear of the
     // barrier; where that does not fit (a street circuit's walls), over the barrier (kind 1: its legs in the barrier line, the plate BB.y1
-    // above the road, never over the asphalt). -> [{ s (the entry, m from sample 0), d0 (m after the start line), dir (1: a right-hander), v0, v1
+    // above the road, never over the asphalt). On the tracks of BB.loose every board stands inside the barrier, so a car can knock it over: the
+    // other side where it fits there, else the smaller plate (BB.w2 x BB.h2, PROPK.bboards). -> [{ s (the entry, m from sample 0), d0 (m after the start line), dir (1: a right-hander), v0, v1
     // (m/s: the approach, the corner), boards: [{ d (its number), s, i, side, lat (the plate's centre), kind, x, z, y (the road's height), hd,
     // pw, ph, py (the plate's width, height, its lower edge above the road) }] }]
     brakeBoards() {
@@ -1511,20 +1515,13 @@ const Core = (function () {
       if (this.open || def.test || def.rally || def.descent || def.brakeBoards === false) return out;
       const v = this.speedProfile(CSK.aiLatA, CSK.aiBrakeA, 85, CSK.aiWmax, 0, 0.9), vl = this.speedProfile(CSK.aiLatA, 1e9, 85, CSK.aiWmax, 0, 0.9);   // (vl: the corners' own limit, no braking)
       const dS = (s) => ((s - this.startS) % L + L) % L;
-      const conflict = (s, side) => {
-        const i = this.idx(s), d = dS(s);
-        if (d < 14 || d > L - 14 || Math.abs(k[i]) > 1 / 160) return true;   // (the start line's gantry; a bend)
-        if (def.pit) { const p = this.pitAt(s); if ((p && p.sd === side && p.gap) || (!p && this.pitLead(s) >= 0 && side === (def.pit[0] < 0 ? -1 : 1))) return true; }   // (where the pit lane leaves or joins the circuit, its deceleration and acceleration lanes: pitJ)
-        if (this.gap && this.gap[side > 0 ? 1 : 0][i]) return true;   // (a side road's mouth)
-        for (const c of this.cross || []) for (const f of [c.lo, c.up]) { const dd = Math.abs(i - f); if (Math.min(dd, N - dd) * ds < 30) return true; }   // (a bridge)
-        return false;
+      const conflict = (s, side) => Math.abs(k[this.idx(s)]) > 1 / 160 || this._bbNo(s, side), board = (d, s, side) => this._bbAt(d, s, side);   // (a bend; where none may stand)
+      const zone = (e, D, own) => {   // the boards before the entry; BB.loose: a set with a board over the barrier all on the other side, if it stands on the verge there
+        const z = zone1(e, D, own); if (!z || !BB.loose.has(def.id) || z.boards.every(b => !b.kind)) return z;
+        const o = z.boards.map(b => { for (const sh of [0, 4, -4, 8, -8]) { const s = ((z.s - b.d + sh) % L + L) % L; if (!conflict(s, z.dir)) return board(b.d, s, z.dir); } return null; });
+        return o.every(b => b && !b.kind) ? Object.assign(z, { boards: o }) : z;
       };
-      const board = (d, s, side) => {
-        const i = this.idx(s), bar = side > 0 ? this.br[i] : this.bl[i], e = this.wAt(i) + ((this.curb0 || this.curb)[i] || (this.kerbLR && this.kerbLR[side > 0 ? 1 : 0][i]) ? this.curbW : 0), kind = bar - e >= BB.w + 1.15 ? 0 : 1;   // (e: the asphalt's and the kerb's edge)
-        const lat = side * (kind ? Math.max(bar + 0.35, e + 0.3 + BB.w / 2) : Math.min(e + 0.9 + BB.w / 2 + 1, bar - 0.25 - BB.w / 2));
-        return { d, s, i, side, lat, kind, x: this.px[i] + this.nx[i] * lat, z: this.pz[i] + this.nz[i] * lat, y: this.hasElev ? this.hy[i] : 0, hd: this.hd[i], pw: BB.w, ph: BB.h, py: kind ? BB.y1 : BB.y0 };
-      };
-      const zone = (e, D, own) => {   // the boards before the entry at sample e (null: one of them fits nowhere)
+      const zone1 = (e, D, own) => {   // the boards before the entry at sample e (null: one of them fits nowhere)
         let cs = 0; for (let m = 0; m <= 30; m++) cs += k[W(e + m)];
         const dir = cs > 0 ? 1 : -1, sE = e * ds, B = [];
         for (const d of D) {
@@ -1558,6 +1555,40 @@ const Core = (function () {
       Z.sort((a, b) => (b.v0 - b.v1) - (a.v0 - a.v1) || a.s - b.s);
       out.push(...Z.slice(0, 8).sort((a, b) => a.d0 - b.d0));
       return out;
+    }
+
+    // where no braking board may stand on that side at s: the start line's gantry, the pit lane's way in or out, a side road's mouth, a bridge
+    _bbNo(s, side) {
+      const def = this.def, N = this.N, L = this.len, i = this.idx(s), d = ((s - this.startS) % L + L) % L;
+      if (d < 14 || d > L - 14) return true;
+      if (def.pit) { const p = this.pitAt(s); if ((p && p.sd === side && p.gap) || (!p && this.pitLead(s) >= 0 && side === (def.pit[0] < 0 ? -1 : 1))) return true; }   // (where the pit lane leaves or joins the circuit, its deceleration and acceleration lanes: pitJ)
+      if (this.gap && this.gap[side > 0 ? 1 : 0][i]) return true;
+      for (const c of this.cross || []) for (const f of [c.lo, c.up]) { const dd = Math.abs(i - f); if (Math.min(dd, N - dd) * this.ds < 30) return true; }
+      return false;
+    }
+    // a braking board with the number d at s on that side: on the verge (kind 0) or over the barrier (kind 1); on the BB.loose tracks the
+    // smaller plate where the verge is too narrow for the big one, 0.3 m from the barrier (0.25 m or more past the kerb)
+    _bbAt(d, s, side) {
+      const i = this.idx(s), bar = side > 0 ? this.br[i] : this.bl[i], e = this.wAt(i) + ((this.curb0 || this.curb)[i] || (this.kerbLR && this.kerbLR[side > 0 ? 1 : 0][i]) ? this.curbW : 0), room = bar - e;   // (e: the asphalt's and the kerb's edge)
+      const sm = room < BB.w + 1.15 && room >= BB.w2 + 0.5 - 1e-6 && BB.loose.has(this.def.id), kind = room >= BB.w + 1.15 || sm ? 0 : 1, pw = sm ? BB.w2 : BB.w;
+      const lat = side * (kind ? Math.max(bar + 0.35, e + 0.3 + pw / 2) : sm ? bar - Math.min(0.3, (room - pw) / 2) - pw / 2 : Math.min(e + 0.9 + pw / 2 + 1, bar - 0.25 - pw / 2));
+      return { d, s, i, side, lat, kind, x: this.px[i] + this.nx[i] * lat, z: this.pz[i] + this.nz[i] * lat, y: this.hasElev ? this.hy[i] : 0, hd: this.hd[i], pw, ph: sm ? BB.h2 : BB.h, py: kind ? BB.y1 : BB.y0 };
+    }
+    // a scenery builder's own braking board (js/world-rbring.js, js/world-nring.js) on a BB.loose track, moved from behind the barrier onto the
+    // verge at the same place along the road (up to 8 m off where none may stand): the board as brakeBoards gives them, dup: the same number
+    // of brakeBoards stands there already (within 25 m); null: not such a track, or no room (it stays behind the barrier)
+    looseBoard(d, s, side) {
+      const L = this.len; if (!BB.loose.has(this.def.id)) return null;
+      for (const sh of [0, 4, -4, 8, -8]) {
+        const q = ((s + sh) % L + L) % L; if (this._bbNo(q, side)) continue;
+        const b = this._bbAt(d, q, side); if (b.kind) continue;
+        if (this.def.runoffTarmac && (side > 0 ? this.gravR : this.gravL)[b.i]) {   // (a paved run-off: out by the barrier, where it stood, not in the way of a car running wide)
+          b.lat = side * ((side > 0 ? this.br : this.bl)[b.i] - 0.3 - b.pw / 2); b.x = this.px[b.i] + this.nx[b.i] * b.lat; b.z = this.pz[b.i] + this.nz[b.i] * b.lat;
+        }
+        b.dup = this.brakeBoards().some(z => z.boards.some(o => o.d === d && o.side === side && !o.kind && Math.abs(((o.s - q) % L + L * 1.5) % L - L / 2) < 25));
+        return b;
+      }
+      return null;
     }
 
     // the HUD's corner signs (game.js updateNote, #h-note), built once (game.js asks at the race start): T.corners as they are (the arrows),
@@ -4467,9 +4498,10 @@ const Core = (function () {
       // slides a few metres (vmax: its speed across the ground when hit) instead of flying off; lying, it rests on a plate (the ridge's
       // contacts 0.55 m in from its ends: never left standing on an end). home: the world's own mesh draws it (one draw call for all the
       // boards; Render moves its part of that mesh from where it stood, Race.setProps: b.home)
-      bboard:  (() => { const hw = BB.w / 2, e = BB.h * 0.5, h0 = 1, y0 = BB.y0 - h0, yR = BB.y0 + BB.h * Math.cos(Math.PI / 6) - h0, la = hw - 0.18, rz = hw - 0.55;
-        return { m: 16, rh: 1.0, rb: 1.35, h0, e: 0.1, mu: 0.8, lift: 0.25, I: 10, dmg: 1, vmax: 8, home: true,
-          pts: [[0, -h0, -la], [0, -h0, la], [-e, y0, -hw], [-e, y0, hw], [e, y0, -hw], [e, y0, hw], [0, yR, -rz], [0, yR, rz]] }; })(),
+      // bboards: the smaller one (BB.w2 x BB.h2, on a narrow verge)
+      ...Object.fromEntries([['bboard', BB.w, BB.h, 16, 1.0, 1.35, 10], ['bboards', BB.w2, BB.h2, 10, 0.7, 1.1, 5]].map(([kind, w, h, m, rh, rb, I]) => { const hw = w / 2, e = h * 0.5, h0 = 1, y0 = BB.y0 - h0, yR = BB.y0 + h * Math.cos(Math.PI / 6) - h0, la = hw - 0.18, rz = hw - 0.55 * hw;
+        return [kind, { m, rh, rb, h0, e: 0.1, mu: 0.8, lift: 0.25, I, dmg: 1, vmax: 8, home: true,
+          pts: [[0, -h0, -la], [0, -h0, la], [-e, y0, -hw], [-e, y0, hw], [e, y0, -hw], [e, y0, hw], [0, yR, -rz], [0, yR, rz]] }]; })),
     };
     KK.bsign = KK.msign;   // (Medvode's bus stop sign: the same pole and board, another picture)
     // the roadside equipment of the real open roads (World's roadside): the plastic delineator (heavier than the old post: a little more speed lost,

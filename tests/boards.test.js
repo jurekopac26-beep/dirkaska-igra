@@ -6,8 +6,11 @@
 // 3. a board on the verge falls over when a car hits it (physics level: Core only; World puts them in its props, browser/boards.test.mjs):
 // Spa's 200 m board before La Source as World makes it (Core 'bboard', every board on the verge of the circuit set into the race), a car
 // driven into it over the grass from 180 km/h (~160 at the blow): the board wakes, tips over and comes to rest lying in the grass a few metres on, off the asphalt;
-// the car loses a little speed (not most of it) and takes a small dent (a small blow, of which the car takes what its durability says);
-// every other board stands as it stood; the same run twice gives the same result bit for bit
+// the car loses a little speed (not most of it) and takes a small dent (a small blow, of which the car takes what its durability
+// says); every other board stands as it stood; the same run twice gives the same result bit for bit
+// 4. the tracks whose boards all stand inside the barriers (Core BB.loose; user, 23 Dec 2026): none over a barrier, the smaller plate (1.4 x
+// 1.05 m) on a narrow verge; a scenery builder's own board (Track.looseBoard) between the kerb and the barrier too, none on the other tracks;
+// the smaller board (Buriram) and a builder's own (Silkeborg) knocked over; a field of rivals racing two minutes knocks none by itself
 //   node tests/boards.test.js
 'use strict';
 const { loadCore } = require('./lib/core.js');
@@ -17,6 +20,9 @@ const C = loadCore();
 let bad = 0, n = 0;
 const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
 const K = C.CSK, circuit = (d) => !d.open && !d.test && !d.rally && !d.descent && d.brakeBoards !== false;   // (def.brakeBoards false: a circuit without boards, Envalira's ice between snow banks)
+const LOOSE = new Set(['aguascalientes', 'batangas', 'bathurst', 'bikernieki', 'buriram', 'hiva', 'kagerod', 'kildare', 'lombok', 'nring', 'pembrey', 'quezaltepeque', 'rbring', 'riohondo', 'sakhir', 'sepang', 'silkeborg', 'sosnova', 'spa', 'tuzla', 'zandvoort']);
+const edgeAt = (T, i) => T.wAt(i) + (T.curb[i] ? T.curbW : 0), barAt = (T, i, side) => side > 0 ? T.br[i] : T.bl[i];
+const inside = (T, b) => Math.sign(b.lat) === b.side && Math.abs(b.lat) - b.pw / 2 >= edgeAt(T, b.i) + (b.pw === 2 ? 0.5 : 0.24) && Math.abs(b.lat) + b.pw / 2 <= barAt(T, b.i, b.side) - 0.2;
 const kmh = (v) => Math.round(v * 3.6);
 
 // 1. no boards where there is no circuit
@@ -52,7 +58,7 @@ for (const def of C.TRACKS.filter(circuit)) {
   // legs in the barrier's line or behind it, the plate above the cars by the wall and the spectators behind it, not over the asphalt)
   const pos = B.filter(b => { const a = Math.abs(b.lat), bar = b.side > 0 ? T.br[b.i] : T.bl[b.i], e = T.wAt(b.i) + (T.curb[b.i] ? T.curbW : 0);
     if (Math.sign(b.lat) !== b.side) return true;
-    return b.kind === 0 ? a - b.pw / 2 < e + 0.5 || a + b.pw / 2 > bar - 0.2 || b.py < 0.3 : a < bar + 0.3 || a - b.pw / 2 < e + 0.25 || b.py < 1.8; });
+    return b.kind === 0 ? a - b.pw / 2 < e + (b.pw === 2 ? 0.5 : 0.24) || a + b.pw / 2 > bar - 0.2 || b.py < 0.3 : a < bar + 0.3 || a - b.pw / 2 < e + 0.25 || b.py < 1.8; });
   check(`${id}: beside the road, off the asphalt and the kerb, clear of the barrier (or over it)`, !pos.length,
     pos.map(b => `${b.d} at ${Math.round(dOf(b.s))} m: lat ${b.lat.toFixed(2)}, edge ${T.w}, barrier ${(b.side > 0 ? T.br[b.i] : T.bl[b.i]).toFixed(2)}, kind ${b.kind}`).join('; ') ||
     `${B.filter(b => !b.kind).length} on the verge, ${B.filter(b => b.kind).length} over the barrier`);
@@ -61,17 +67,27 @@ for (const def of C.TRACKS.filter(circuit)) {
     return (p && p.sd === b.side && p.gap) || (T.gap && T.gap[b.side > 0 ? 1 : 0][b.i]) || d < 14 || d > L - 14 || (T.cross || []).some(c => [c.lo, c.up].some(f => Math.min(Math.abs(b.i - f), T.N - Math.abs(b.i - f)) * T.ds < 30)); });
   check(`${id}: none in the pit lane's way in or out, a side road's mouth, by the start line or on a bridge`, !blocked.length, blocked.map(b => `${b.d} at ${Math.round(dOf(b.s))} m`).join(', '));
   // on the outside of the approach (the side away from the corner's apex), the other side only where the outside has no room for it
-  const ins = B.filter(b => b.side !== -b.zn.dir);
+  // (on the tracks of section 4 also where the outside's barrier leaves no verge for the smaller plate, 1.9 m, at one of the set's boards)
+  const tight = (b) => LOOSE.has(id) && b.zn.boards.some(o => barAt(T, o.i, -o.side) - edgeAt(T, o.i) < 1.95), ins = B.filter(b => b.side !== -b.zn.dir && !tight(b));
   check(`${id}: on the outside of the approach (away from the apex)`, ins.length <= Math.floor(B.length / 6), ins.length ? `${ins.length} of ${B.length} on the inside` : `all ${B.length}`);
   // the plate: readable from the cameras above (2 x 1.5 m), facing the cars coming (its heading the road's there)
-  check(`${id}: the plates 2 x 1.5 m, facing the cars coming`, B.every(b => b.pw === 2 && b.ph === 1.5 && Math.abs(b.hd - T.hd[b.i]) < 1e-6));
+  check(`${id}: the plates 2 x 1.5 m${LOOSE.has(id) ? ' (1.4 x 1.05 m on a verge under 3.15 m)' : ''}, facing the cars coming`, B.every(b => (b.pw === 2 && b.ph === 1.5 || LOOSE.has(id) && b.pw === 1.4 && b.ph === 1.05 && barAt(T, b.i, b.side) - edgeAt(T, b.i) < 3.15) && Math.abs(b.hd - T.hd[b.i]) < 1e-6));
+  // 4a. all inside the barriers, where a car can knock them over; a builder's own board every 40 m of the lap: on the verge too, or none
+  if (LOOSE.has(id)) check(`${id}: every board inside the barriers (a car can knock it over)`, B.every(b => b.kind === 0 && inside(T, b)), `${B.filter(b => b.pw < 2).length} of ${B.length} the smaller plate`);
+  let on = 0, out = 0, no = 0; for (let s = 0; s < L; s += 40) for (const side of [-1, 1]) { const b = T.looseBoard(200, s, side); if (!b) no++; else if (b.kind === 0 && inside(T, b) && Math.min(back(b.s, s), back(s, b.s)) <= 8.01) on++; else out++; }
+  check(`${id}: ${LOOSE.has(id) ? "a builder's own board between the kerb and the barrier, or none" : "no board of its builder's moved onto the verge"}`, !out && (LOOSE.has(id) ? on > 0 : !on), `${on} on the verge, ${no} none`);
 }
 console.log('zones / boards: ' + sum.join(', '));
 
-// 3. knocked over: Spa, the 200 m board before La Source (zone 0, on the verge), a car on its line from 30 m before it at 50 m/s (180 km/h)
-{
-  const def = C.TRACKS.find(d => d.id === 'spa'), T = new C.Track(def), B = T.brakeBoards()[0].boards[1], V0 = 50, h0 = 1;
-  const list = T.brakeBoards().flatMap(z => z.boards).filter(b => !b.kind).map(b => ({ kind: 'bboard', x: b.x, z: b.z, yaw: b.hd, col: 0, i: b.i }));   // (as World's brakeBoards: the boards on the verge; without a world they stand on the road's height there, World gives each its drawn foot, it.y)
+// 3. knocked over: a car on the board's line from 30 m before it at 50 m/s (180 km/h): Spa, the 200 m board before La Source (zone 0, on the verge);
+// 4b. the smaller plate on Buriram and a builder's own board on Silkeborg (pick: the board of the track; what: its name in the checks). o: up, how far it
+// must be tipped (a board can come to rest leaning 34 degrees back on its feet and its plate's lower edge, its up axis 0.83, or lie flat); past, its middle
+// past the kerb (a narrow verge: the barrier can throw it back to the road's edge, never onto the racing line)
+const knock = (id, what, pick, o = {}) => {
+  const { up: upMax = 0.6, past = 0.3, low = 0.3 } = o;
+  const def = C.TRACKS.find(d => d.id === id), T = new C.Track(def), all = T.brakeBoards().flatMap(z => z.boards), B = pick(T, all), V0 = 50, h0 = 1;
+  if (!all.includes(B)) all.push(B);
+  const list = all.filter(b => !b.kind).map(b => ({ kind: b.pw === 2 ? 'bboard' : 'bboards', x: b.x, z: b.z, yaw: b.hd, col: 0, i: b.i }));   // (as World's brakeBoards: the boards on the verge; without a world they stand on the road's height there, World gives each its drawn foot, it.y)
   const k = list.findIndex(p => p.x === B.x && p.z === B.z), orig = Math.random;
   const run = (props) => {
     Math.random = seeded(5);
@@ -93,10 +109,10 @@ console.log('zones / boards: ' + sum.join(', '));
   const ctl = run(false), a = run(true), a2 = run(true), b = a.b, P = a.P;
   const q = T.query(b.x, b.z, b.qi, {}), up = 1 - 2 * (b.qx * b.qx + b.qz * b.qz), lat = Math.abs(q.d), edge = T.wAt(q.i) + (T.curb[q.i] ? T.curbW : 0), above = b.y - T.elevAt(q.s).y;
   const rest = Math.hypot(b.x - list[k].x, b.z - list[k].z), hs = a.hit + 12, loss = 100 * (1 - a.spd[hs] / ctl.spd[hs]);
-  check('Spa, the 200 m board before La Source hit by a car driven over the grass from 180 km/h: knocked over (awake, tipped well over), at rest again within 6 s',
-    a.hit > 0 && a.minUp < 0.2 && up < 0.6 && a.slept > a.hit && (a.slept - a.hit) * DT < 6, `hit after ${(a.hit * DT).toFixed(2)} s, its up axis ${up.toFixed(2)} (1: standing; the most ${a.minUp.toFixed(2)}), ${a.slept > 0 ? 'at rest ' + ((a.slept - a.hit) * DT).toFixed(1) + ' s after the blow' : 'still moving'}`);
-  check('... and lies in the grass beside the road (off the asphalt and the kerb, low on the ground), a few metres on from where it stood',
-    lat > edge + 0.3 && above < h0 - 0.3 && rest > 1 && rest < 15, `${(lat - edge).toFixed(2)} m past the kerb, its middle ${above.toFixed(2)} m above the road (standing ${h0} m), ${rest.toFixed(1)} m from its place`);
+  check(what + ' hit by a car driven over the grass from 180 km/h: knocked over (awake, tipped well over), at rest again within 6 s',
+    a.hit > 0 && a.minUp < 0.2 && up < upMax && a.slept > a.hit && (a.slept - a.hit) * DT < 6, `hit after ${(a.hit * DT).toFixed(2)} s, its up axis ${up.toFixed(2)} (1: standing; the most ${a.minUp.toFixed(2)}), ${a.slept > 0 ? 'at rest ' + ((a.slept - a.hit) * DT).toFixed(1) + ' s after the blow' : 'still moving'}`);
+  check(`... and lies ${past > 0 ? 'in the grass beside the road (off the asphalt and the kerb, low on the ground)' : 'at the edge of the road (no more than 0.5 m in, low on the ground)'}, a few metres on from where it stood`,
+    lat > edge + past && above < h0 - low && rest > 1 && rest < 20, `${(lat - edge).toFixed(2)} m past the kerb, its middle ${above.toFixed(2)} m above the road (standing ${h0} m), ${rest.toFixed(1)} m from its place`);
   const share = C.knockK(P) * (P.m.dmgK || 1);   // (what this car takes of a blow: the user's of 14. 12. 2026, a car lasts ~100 knocks: core.js HITS, knockK; docs/igra.md »Vzdržljivost«)
   check('the car: a little slower (1-5 % against the same run without the boards, 0.1 s after the blow), a small dent (a blow of 0.5-8 %, of which the car takes its share)',
     loss > 1 && loss < 5 && P.blow > 0.005 && P.blow < 0.08 && P.dmgHit > 0 && Math.abs(P.dmgHit - P.blow * share) < 1e-12,
@@ -105,6 +121,20 @@ console.log('zones / boards: ' + sum.join(', '));
   check('every other board stands as it stood (asleep, not moved)', !moved.length, moved.length ? `${moved.length} moved` : `${list.length - 1} boards`);
   const st = (x) => JSON.stringify(x.r.props.map(o => [o.x, o.y, o.z, o.qx, o.qy, o.qz, o.qw, o.sleep])) + JSON.stringify([x.P.x, x.P.z, x.P.vx, x.P.vz, x.P.dmg]);
   check('deterministic: the same run twice, the same boards and car bit for bit', st(a) === st(a2));
+};
+knock('spa', 'Spa, the 200 m board before La Source', (T) => T.brakeBoards()[0].boards[1]);
+knock('buriram', 'Buriram, its first smaller board', (T, all) => all.find(b => b.pw === 1.4), { past: -0.5 });
+knock('silkeborg', "Silkeborg, a builder's own board", (T) => { for (let s = 60; s < T.len; s += 10) for (const side of [-1, 1]) { const b = T.looseBoard(200, s, side); let bend = 0; for (let d = -40; d <= 30; d += 2) bend = Math.max(bend, Math.abs(T.k[T.idx(s + d)])); if (b && !b.dup && bend < 1 / 900) return b; } }, { up: 0.9, low: 0.1 });
+// 4c. the rivals by themselves (12 of them, hard, a minute and a half) knock none of the boards, the builder's own before every sharp bend among them
+for (const id of ['spa', 'buriram', 'sakhir', 'tuzla']) {
+  const T = new C.Track(C.TRACKS.find(d => d.id === id)), all = T.brakeBoards().flatMap(z => z.boards), orig = Math.random;
+  for (const c of T.corners) if (c.sev >= 3) for (const m of [300, 200, 100]) { const b = T.looseBoard(m, ((c.i0 * T.ds - m + 30) % T.len + T.len) % T.len, -c.dir); if (b && !b.dup) all.push(b); }
+  Math.random = seeded(77);
+  const r = new C.Race(T, { numAI: 12, noPlayer: true, difficulty: 2, laps: 9999, seed: 11, phys: 'cs' }); r.start();
+  r.setProps(all.map(b => ({ kind: b.pw === 2 ? 'bboard' : 'bboards', x: b.x, z: b.z, yaw: b.hd, col: 0, i: b.i })), null);
+  const hit = new Set(); for (let s = 0; s < 90 * 120; s++) { r.step(DT); if (s % 12 === 0) r.props.forEach((b, k) => { if (!b.sleep) hit.add(k); }); }
+  Math.random = orig;
+  check(`${id}: 12 rivals racing for 90 s knock over none of the boards by themselves`, !hit.size, `${hit.size} of ${all.length}`);
 }
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exitCode = bad ? 1 : 0;

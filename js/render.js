@@ -3744,7 +3744,7 @@ const Render = (function () {
   // brakeBoards: world.bbLoose; Core 'bboard', b.home: the pose it stood in). A board knocked (or pushed) moves its own vertices in that
   // mesh, rotated and moved as the prop is from where it stood: no draw call of its own, the number on it as it was. Only when its pose
   // changed (L.at: the pose last drawn per slot; L.moved: the slots away from home, put back for the next race)
-  const PROP_INWORLD = new Set(['bboard']);
+  const PROP_INWORLD = new Set(['bboard', 'bboards']);
   const _bq = new THREE.Quaternion(), _bq0 = new THREE.Quaternion(), _bm = new THREE.Matrix4(), _bmT = new THREE.Matrix4(), _bv = new THREE.Vector3(), _b1 = new THREE.Vector3(1, 1, 1);
   function bbHome() {
     const L = world && world.bbLoose; if (!L) return;
@@ -3756,10 +3756,10 @@ const Render = (function () {
     L.at = []; L.moved = new Set();
   }
   function bbPose(b) {
-    const L = world && world.bbLoose, v = L && L.v[b.slot], h = b.home; if (!v || !L.at) return;
-    const p = L.at[b.slot] || (L.at[b.slot] = [h[0], h[1], h[2], 0, h[3], 0, h[4]]);
+    const L = world && world.bbLoose, k = L ? b.slot + (b.kind === 'bboards' ? L.nb : 0) : 0, v = L && L.v[k], h = b.home; if (!v || !L.at) return;   // (the smaller boards' slots after the big ones')
+    const p = L.at[k] || (L.at[k] = [h[0], h[1], h[2], 0, h[3], 0, h[4]]);
     if (p[0] === b.x && p[1] === b.y && p[2] === b.z && p[3] === b.qx && p[4] === b.qy && p[5] === b.qz && p[6] === b.qw) return;
-    p[0] = b.x; p[1] = b.y; p[2] = b.z; p[3] = b.qx; p[4] = b.qy; p[5] = b.qz; p[6] = b.qw; L.moved.add(b.slot);
+    p[0] = b.x; p[1] = b.y; p[2] = b.z; p[3] = b.qx; p[4] = b.qy; p[5] = b.qz; p[6] = b.qw; L.moved.add(k);
     _bq.set(b.qx, b.qy, b.qz, b.qw).multiply(_bq0.set(0, -h[3], 0, h[4]));   // (its turn since it stood: the pose's quaternion after the inverse of the one it stood in)
     _bm.compose(_bv.set(b.x, b.y, b.z), _bq, _b1).multiply(_bmT.makeTranslation(-h[0], -h[1], -h[2]));
     const ga = L.mesh.geometry.attributes, PA = ga.position.array, NA = ga.normal.array, P0 = L.P0, N0 = L.N0;

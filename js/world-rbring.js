@@ -99,7 +99,7 @@
   // what buildRbring builds differently for each of its worlds (by THEME): the text boards, the fans, their flags and smoke, the video walls,
   // the farms, the trees and the ground's colours
   const RB_LOOK = {
-    rbring: { ban: RB_BAN, at: RB_AT, nums: 10, shirts: RB_SHIRTS, smoke: true, camps: 5, trees: 'nr', seC: [1.14, 1.04, 0.84],
+    rbring: { ban: RB_BAN, at: RB_AT, nums: 10, shirts: RB_SHIRTS, smoke: true, camps: 5, trees: 'nr', seC: [1.14, 1.04, 0.84], tableEnkrat: true,
       flags: { stand: [{ nl: 0.5, or: 0.3, at: 0.2 }, { at: 0.5, st: 0.3, nl: 0.2 }], ga: { nl: 0.45, or: 0.25, at: 0.2, rb: 0.1 }, camp: { nl: 0.55, or: 0.2, at: 0.25 }, pole: 'at', podium: 'at' },
       vid: [['BERG', 1, 629], ['T3', 1], ['NORD', 1], ['T10', 1]], poles: [-300, 160, -1], runoff: ['MURTAL', 'SPIELBERG', 'STEIERMARK'], straight: [-460, 300, -1],
       farm: { wall: [0.95, 0.94, 0.9], roof: [0.26, 0.24, 0.26], end: [0.92, 0.9, 0.86], barn: [0.52, 0.34, 0.2], barnRoof: [0.3, 0.28, 0.3], barnEnd: [0.5, 0.33, 0.2] },
@@ -613,7 +613,7 @@
       const RND = def.id === 'rbring' ? 7 : 0, rnd = (flag, i) => { if (flag[i] || flag[(i - 1 + N) % N]) return 1; for (let k = 1; k < RND; k++) if (flag[(i + k) % N] || flag[(i - k - 1 + N) % N]) return Math.sqrt(1 - (k / RND) * (k / RND)); return 0; };
       for (const side of [-1, 1]) {
         const flag = side > 0 ? T.gravR : T.gravL, bar = side > 0 ? T.br : T.bl;
-        const kb = kerb[side > 0 ? 1 : 0], gw = LK.gbEase ? Math.max(1, Math.round(LK.gbEase / ds)) : 0, ez = (i) => { let k = 0; for (let q = -gw; q <= gw; q++) k += kb[(i + q + N) % N] ? 1 : 0; return kb[i] ? T.curbW : Math.max(0.05, T.curbW * Math.min(1, 2 * k / (2 * gw + 1))); };   // (LK.gbEase, m: the band swings round a kerb's end over this length, no step; never on the kerb)
+        const kb = kerb[side > 0 ? 1 : 0], gE = LK.gbEase ?? 12, gw = gE ? Math.max(1, Math.round(gE / ds)) : 0, ez = (i) => { let k = 0; for (let q = -gw; q <= gw; q++) k += kb[(i + q + N) % N] ? 1 : 0; return kb[i] ? T.curbW : Math.max(0.05, T.curbW * Math.min(1, 2 * k / (2 * gw + 1))); };   // (LK.gbEase, m, 12 unless the look says otherwise, 0: a step: the band swings round a kerb's end over this length, no step; never on the kerb)
         const rn = LK.roEnd ? Math.max(1, Math.round(LK.roEnd / ds)) : 0, reach = (i) => { if (flag[i]) return 1; for (let q = 1; q < rn; q++) if (flag[(i + q) % N] || flag[(i - q + N) % N]) return 1 - q / rn; return 0; };   // (LK.roEnd, m: the outer edge slants from the barrier to the track over this length past either end; colour only, the grip stays the flag's)
         for (let i = 0; i < N; i++) {
           const j = (i + 1) % N, fi = RND ? rnd(flag, i) : rn ? reach(i) : flag[i] ? 1 : 0, fj = RND ? rnd(flag, j) : rn ? reach(j) : flag[j] ? 1 : 0; if (!fi && !fj) continue;
@@ -824,6 +824,17 @@
       if (side < 0) { p = p.reverse(); c = c.slice().reverse(); }
       return gr.row(p, c);
     };
+    const pitKonec = (gr, i, side, k, dir) => {   // where the pit lane's opening (pitOpen) cuts a rail (0) or a wall (1) off: its end slopes into the ground over 3.5 m, turned 0.5 m away from the road (dir: 1 on along the track, -1 back; drawn only, the barrier of the track's model as it was; the frozen tracks as they were)
+      if (k > 1 || side !== PSD || !PD || def.test || def.pending) return;
+      const bar = barF(i, side), wl = k === 1 && LK.wallLook ? LK.wallLook(i * ds, side) : null, top = k ? (wl ? wl.h : 1.1) : 0.95, low = k ? -0.4 : 0.32, th = k ? 0.33 : 0.3, C = k ? (wl ? wl.c : [concD, conc, conc, [0.88, 0.88, 0.86], [0.82, 0.82, 0.8]]) : [steel, steelD, steel, [0.9, 0.91, 0.93], [0.72, 0.74, 0.77]];
+      let pr = -1;
+      for (const u of [0, 0.5, 1]) {
+        const f = i + dir * u * 3.5 / ds, o = side * (bar + 0.12 + 0.5 * u * u), o2 = o + side * th, y1 = lerp(top, -0.35, u), y0 = Math.min(low, y1 - 0.05);
+        let p = [PtF(f, o, y0), PtF(f, o, y1), PtF(f, o, y1), PtF(f, o2, y1), PtF(f, o2, y1), PtF(f, o2, y0)], c = [C[1], C[2], C[3], C[4], C[1], C[0]];
+        if (side < 0) { p = p.reverse(); c = c.slice().reverse(); }
+        const r = gr.row(p, c); if (pr >= 0) for (const j of [0, 2, 4]) { if (dir > 0) gr.link(pr, r, j, j + 1); else gr.link(r, pr, j, j + 1); } pr = r;
+      }
+    };
     const tyreRow = (gt, i, side, u) => {   // a tyre wall: the textured face towards the road, a dark top
       const bar = barF(i, side) + (tyreOff ? tyreOff[side2(side)][T.idx(i * ds)] : 0), o = side * (bar + 0.1), o2 = side * (bar + 0.9), dk = [0.3, 0.3, 0.32], dv = dvig(i, side), Pt = (f, q, y) => PtF(f, q, y + dv);
       let p = [Pt(i, o, -0.1), Pt(i, o, 0.95), Pt(i, o2, 0.95)], uv = [[u, 0.02], [u, 0.98], [u, 0.98]], c = [W1, W1, dk];
@@ -851,8 +862,9 @@
           const i = ((Math.round(ii) % N) + N) % N, fi = ((ii % N) + N) % N, k = kindAt(i, side), e0 = q === 0 && run.z0, e1 = q === nR - 1 && run.z1;
           const ib = (i - 1 + N) % N;   // (the bale that ends at sample i)
           if (k === 0 && railGap.some(([sd, a, b]) => sd === side && fi > a && fi < b)) { prev = -1; pk = -1; continue; }
-          if (prev >= 0 && k !== pk) { if (pk === 2) gt.link(prev, tyreRow(gt, fi, side, acc / 3), 0, 2); else if (pk >= 0) gr.link(prev, railRow(gr, fi, side, pk, ib), 0, 4); prev = -1; }   // the old kind runs up to here
+          if (prev >= 0 && k !== pk) { if (pk === 2) gt.link(prev, tyreRow(gt, fi, side, acc / 3), 0, 2); else if (pk >= 0) gr.link(prev, railRow(gr, fi, side, pk, ib), 0, 4); if (k < 0 && pitOpen(i)) pitKonec(gr, fi, side, pk, 1); prev = -1; }   // the old kind runs up to here
           if (k < 0 || k === 5) { pk = k; continue; }
+          if (pk === -1 && pitOpen(ib)) pitKonec(gr, fi, side, k, -1);
           const r = k === 2 ? tyreRow(gt, fi, side, acc / 3) : railRow(gr, fi, side, k);
           if (prev >= 0) { if (k === 2) gt.link(prev, r, 0, 2); else if (k === 3) gr.link(prev, railRow(gr, fi, side, 3, ib), 0, 4); else gr.link(prev, r, 0, 4); } prev = r; pk = k;   // (bales: a row of its own closes the one before, so each bale has its own colour and height)
           if (k === 0 && (e0 || e1 || (ii === Math.floor(ii) && ii % 2 === 0 && ii < c0 + CH))) { const f = ii + (e0 ? 0.05 : e1 ? -0.05 : 0), p = PtF(f, side * (barF(f, side) + 0.24), dvig(f, side)); posts.add(p[0], p[1] - 0.35, p[2], T.hd[i], 1, 1.25); }   // (a post at the rail's ends by a mouth too)
@@ -1077,7 +1089,9 @@
         const [ex, ez] = atSf(s, sd * (f0 + 4.5)); exclPush(ex, ez, 12); CR.exclAdd(ex, ez, 10); garZ.push(ex, ez);
       }
       { const qm = LK.pitTower != null ? LK.pitTower : (q0 + q1) / 2 + 20, s = sAt(qm), f0 = bw(s) + F, i = T.idx(s);   // race control: a glazed tower over the middle, its name to the straight
-        if (!LK.noTower) { B(s, f0 + 5, 8.2, 12, 9, 10, [0.86, 0.87, 0.88], WH); B(s, f0 + 0.6, 12, 12.1, 4.4, 1.2, GLS); B(s, f0 + 5, 17.2, 13, 0.5, 11, WH); glass(s, f0 - 0.02, 6, 12, 16.4); }
+        if (!LK.noTower) { B(s, f0 + 5, 8.2, 12, 9, 10, [0.86, 0.87, 0.88], WH); B(s, f0 + 0.5, 12, 12.1, 4.4, 1.2, GLS); B(s, f0 + 5, 17.2, 13, 0.5, 11, WH);
+          const G = (e, y) => { const [x, z] = atSf(s, sd * (f0 - 0.16)); return [x + T.tx[i] * e, hyS(s) + y, z + T.tz[i] * e]; };   // (its windows flat on the tower's front, 6 cm before the dark band, the band 10 cm before the wall: on one plane they flickered, and along a bend the glass cut through the front)
+          fac.quadO(G(-6, 12), G(6, 12), G(6, 16.4), G(-6, 16.4), FC, at(s, f0 + 3, 14.2), [[0, 0], [4, 0], [4, 1], [0, 1]]); }
         const [bx, bz] = atSf(s, sd * (f0 - 0.1)); board(bx, hyS(s) + (LK.noTower ? 8.3 : 9.2), bz, sd * T.nx[i], sd * T.nz[i], 11, 1.7, AT.rbr); }
       }
       addM(gq, aMat); addM(gl, lMat); addM(fac, new THREE.MeshLambertMaterial({ map: tex.facade, vertexColors: true }));
@@ -1487,6 +1501,8 @@
       const own = LK.tableEnkrat && T.brakeBoards().some(z => Math.abs(((z.s - c.i0 * ds) % L + L * 1.5) % L - L / 2) < 60);
       [300, 200, 100].forEach((m, k) => { const s = wrapS(c.i0 * ds - m + 30), i = T.idx(s); if ((side > 0 ? T.br[i] : T.bl[i]) < w + 3 || (side === PSD && PD && T.pitAt(s))) return;
         if (LK.tableEnkrat && (own || T.corners.some(o => o !== c && o.sev >= 3 && wrapS((m > 100 ? o.i1 : o.i0) * ds - s) < m - 30) || (m > 100 && T.brakeBoards().some(z => wrapS(z.s - s) < m - 30)))) { const [x, z] = onSide(mimo(s, side, 1.6), side, 1.6); exclPush(x, z, 3); return; }
+        const s1 = mimo(s, side, 1.6), b = T.looseBoard(m, s1, side);   // (on the verge inside the barrier, where a car can knock it over: drawn with Track.brakeBoards' by World; its old place stays clear, so the rest of the scenery stands as before)
+        if (b) { const [x, z] = onSide(s1, side, 1.6); exclPush(x, z, 3); if (!b.dup) (out.bbOwn || (out.bbOwn = [])).push(b); return; }
         signPost(s, side, 1.6, AT.brake + k, 1.6, 1.1, 1.3); });
     }
     if (T.drs) { const kD = AT.ban + BAN.findIndex(b => b[0] === 'DRS');   // DRS boards where each zone opens, on the side with more room
