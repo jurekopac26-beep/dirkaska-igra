@@ -309,7 +309,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           // the differential, a half shaft to each hub, the rear trailing arms; the front lower wishbones
           K.box(-1.14, 0.22, 0, 0.24, 0.18, 0.2, 0, IR, AL);
           for (const sd of [-1, 1]) { tube([-1.14, 0.32, sd * 0.09], [-1.14, 0.33, sd * 0.66], 0.022, HX);
-            tube([-0.73, 0.235, sd * 0.42], [-1.13, 0.27, sd * 0.6], 0.018, IR, 3);
+            tube([-0.73, 0.235, sd * 0.42], [-1.13, 0.27, sd * 0.625], 0.018, IR, 3);
             face([[0.98, 0.186, sd * 0.36], [1.32, 0.186, sd * 0.36], [1.17, 0.19, sd * 0.62], [1.13, 0.19, sd * 0.62]], IR, [0, -1, 0], U); }
           // the pipe across, from the collector's foot to the stock one under the left door
           tube([0.45, 0.2, 0.25], [0.45, 0.2, -0.45], 0.028, HX, 5); tube([0.45, 0.2, -0.45], [0.345, 0.2, -0.74], 0.028, HX, 5);
