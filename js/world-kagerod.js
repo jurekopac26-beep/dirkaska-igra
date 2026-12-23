@@ -71,11 +71,14 @@
     };
   }
 
-  // the river's water: js/world.js's brookMat, the sky in it darker and weaker (a stream between trees: much of what it mirrors is their green)
+  // the river's water: js/world.js's brookMat, but a slow, dark lowland stream seen from above: its own brown-green shows, the sky only in small moving
+  // glints and low over the water (part of what it mirrors is the trees' green), white water only where it is steep or by a culvert
   function kgWaterMat(U) {
     const m = brookMat(U), ob = m.onBeforeCompile;
-    m.onBeforeCompile = (sh, r) => { ob(sh, r); sh.fragmentShader = sh.fragmentShader.replace('sky * fr * 0.6', 'mix(sky, vec3(0.14, 0.18, 0.1), 0.65) * fr * 0.36'); };
-    m.customProgramCacheKey = () => 'brook1kg';
+    m.onBeforeCompile = (sh, r) => { ob(sh, r); const f = (a, b) => { sh.fragmentShader = sh.fragmentShader.replace(a, b); };
+      f('sky * fr * 0.6', 'mix(sky, vec3(0.14, 0.18, 0.1), 0.55) * fr * 0.25'); f('edge * smoothstep(0.7, 0.92, n1) * 0.5', 'edge * smoothstep(0.7, 0.92, n1) * 0.08');
+      f('vec3(0.9, 0.85, 0.75) * rip * 0.12', 'mix(sky, vec3(1.0), 0.25) * (smoothstep(0.6, 0.72, n2) * smoothstep(0.35, 0.65, n1) * 0.13 + 0.004 * n1)'); };
+    m.customProgramCacheKey = () => 'brook5kg';
     return m;
   }
 
@@ -94,10 +97,10 @@
     const lvS = bed.map((v, k) => { let s = 0, c = 0; for (let q = Math.max(0, k - 6); q <= Math.min(n - 1, k + 6); q++) { s += bed[q]; c++; } return s / c; });   // (the bed eased along the course)
     const top = pts.map(([x, z], k) => { let m = -1e9; for (const o of [-1.8, -0.9, 0, 0.9, 1.8]) m = Math.max(m, nrGround(x + nrm[k][0] * o, z + nrm[k][1] * o)); return Math.min(m, bed[k] + 1.2); });
     const lv = run(run(top, 2, a => Math.max(...a)), 2, a => a.reduce((s, v) => s + v, 0) / a.length).map(v => v + 0.08);   // (the water's level: over the ground everywhere in its middle)
-    const wg = new Chunks(512, true), HW = 3.2, BW = 5.2, tea = [0.32, 0.25, 0.12], deep = [0.12, 0.1, 0.05], conc = [0.6, 0.6, 0.58];
+    const wg = new Chunks(512, true), HW = 3.2, BW = 5.2, tea = [0.12, 0.135, 0.055], deep = [0.032, 0.062, 0.036], conc = [0.6, 0.6, 0.58];
     const under = (x, z) => { const q = nrNear(x, z); return q.i >= 0 && q.dd < 3; }, far = (x, z) => nrDist(x, z) > 240;
     // the banks: from under the water's edge up its mud to the rank grass and out into the ground (offset past the middle, over the water, over the ground)
-    const wet = KGS === 'winter' ? [[0.6, 0.56, 0.5], [0.82, 0.78, 0.7], [1.15, 1.12, 1.05], [1.4, 1.42, 1.45]] : [[0.42, 0.38, 0.28], [0.62, 0.6, 0.38], [0.55, 0.85, 0.36], [0.5, 0.95, 0.36]];
+    const wet = KGS === 'winter' ? [[0.6, 0.56, 0.5], [0.82, 0.78, 0.7], [1.15, 1.12, 1.05], [1.4, 1.42, 1.45]] : [[0.24, 0.27, 0.27], [0.34, 0.44, 0.36], [0.38, 0.7, 0.36], [0.5, 0.95, 0.36]];
     const BR = [[1.9, 0.02, 0.04, 0, 0], [2.6, 0.05, 0.05, 0.8, 0], [3.2, 0.12, 0.07, 0.85, 1], [4.2, 0.14, 0.07, 0.4, 2], [6.2, -9, 0.06, 0, 3]], tiles = new Map();
     const bank = (rb, k, sd) => { const P = [], C = [], U = [];
       for (const [o, w, g, al, c] of BR) { const e = o + (o > 2 ? 0.3 * Math.sin(k * 0.9 + sd * 2) + 0.2 * Math.sin(k * 2.3 + sd) : 0) + (o > 4 ? 0.5 * Math.sin(k * 0.47 + sd * 3) : 0), x = pts[k][0] + nrm[k][0] * sd * e, z = pts[k][1] + nrm[k][1] * sd * e, f = 1 + 0.1 * Math.sin(k * 1.7 + o * 3);
@@ -445,7 +448,7 @@
     if (out) {
       // the side roads' strips (def.stranske) are gravel here: the gravel's own picture, not the asphalt's (in winter packed snow: render.js seasonWorld)
       let sm = null;
-      out.root.traverse(o => { if (!o.userData.stranska) return; sm = sm || o.material.clone(); sm.map = tex.makadam; o.material = sm; const c = o.geometry.attributes.color, a = c.array; for (let k = 0; k < a.length; k++) a[k] *= 0.6; c.needsUpdate = true; });
+      out.root.traverse(o => { if (!o.userData.stranska) return; sm = sm || o.material.clone(); sm.map = tex.makadam; o.material = sm; const c = o.geometry.attributes.color, a = c.array; for (let k = 0; k < a.length; k++) a[k] *= [0.5, 0.56, 0.62][k % c.itemSize] || 1; c.needsUpdate = true; });
       out.season = KGS; out.paintFor = (s) => (s === 'winter' ? 'winter' : 'summer');   // (built again when the winter comes or goes: render.js worldStale)
       kgApron(out);
       if (KGS === 'winter') { kgWinterAfter(out, tex); kgDrifts(out); }
