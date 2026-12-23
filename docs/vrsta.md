@@ -93,6 +93,8 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Sveženj P1 (proge): #1661, #1791, #1837, #1840, #1841, #1843, #1849 | biketraveler | `zbirna/svezenj-p1-proge` | #2062 | Osnutek 22. 12.; prevzeto od partyslo; čaka golden in Združevanje; izvirni PR odprti do združitve. |
 | Sveženj P2 (skupna koda): #1647, #1660, #1878 | partyslo | `zbirna/svezenj-p2-skupna-koda` | #2063 | Osnutek 22. 12.; čaka golden; #1660 na `main` pred #1877. |
 | Zamrznjena proga Harju, Finska | biketraveler | `zamrznitev/harju-2` | #2050 | Osnutek (22. 12.). |
+| Kanaba, Uganda: dodelava realizma (B276) | biketraveler | `dodelava/kanaba-odgovori` (nad #2056) | – | narejeno 23. 12., brez PR; ostaneta ograja pri 2384 L (#2119) in konec zidu pri 4540 L (po #2058). |
+| Kanaba, Uganda: druga faza realizma (B381) | biketraveler | `dodelava/kanaba-faza-2` (nad `dodelava/kanaba-odgovori`) | – | narejeno 23. 12., brez PR: ustji 2384 L in 4700 D, vrzel 4681 D; vprašanja v `docs/proge/kanaba.md`. |
 
 ## Različica 1.0 (odločitev uporabnika 7. 11. 2026)
 - Nova mapa, misije in vse zraven: **različica 2.0**, pred izidom gumb NEUPORABNO (9. 11.).

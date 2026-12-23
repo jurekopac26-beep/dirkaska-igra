@@ -63,7 +63,7 @@
      weathered rock (little bare rock here). */
   if (LK.kanaba) chain(LK.kanaba, (ctx) => {
     const L = LK.kanaba, f = patchy(API.VR, 130, -210);
-    ctx.out.rob = karst(ctx, 9643, { step: 3, reach: 20, rocky: 0.07, wood: 0.04, slab: 0.3, tufts: 5, scrub: 0.1, maxSl: 1.2, woodTufts: true, pale: 1.0, sides: 4, soft: true,
+    ctx.out.rob = karst(ctx, 9643, { step: 3, reach: 20, rocky: 0.07, wood: 0.04, slab: 0.3, tufts: 5, scrub: 0.1, maxSl: 1.2, fade: true, woodTufts: true, pale: 1.0, sides: 4, soft: true,
       rock: L.rockCols, bare: [0.4, 0.26, 0.19], dry: [0.36, 0.52, 0.2], gold: [0.52, 0.57, 0.27], shrub: [0.16, 0.27, 0.11],
       share: (c, x, z) => (c === 1 ? 0.3 : 0.8) * f(x, z) });
   });

@@ -80,7 +80,8 @@
   const KNF = { step: 3.4, n: 3, from: 3, reach: 60, pw: 1.5, drop: 8, rise: 40, maxSl: 1.3,
     keep: (d) => d < 25 ? 0.85 : 0.6,
     pick: (R, d, s) => { const r = R(), w = d < 25 ? 1 : 1.5;
-      if (s > 0.9) return r < 0.65 ? { k: 'p', r: (1.0 + R() * 1.6) * w, col: C3(R, [0.5, 0.33, 0.25], [0.54, 0.35, 0.26]) } : null;   // (the cutting's red-brown rock)
+      if (s > 0.55 && r < 0.58) return R() < 0.5 ? { k: 't', w: 0.34, h: 0.48, col: TC(R, [0.3, 0.44, 0.17], [0.4, 0.48, 0.22]) } : null;   // (no flat patch on a steep slope: it stands out of it as a plate)
+      if (s > 0.9) return r < 0.65 ? { k: 'g', w: 0.7, h: 0.4, col: mute(vary([0.24, 0.35, 0.15], R, 0.025), 0.97) } : null;
       if (r < 0.3) return { k: 'p', r: (1.3 + R() * 1.8) * w, col: C3(R, [0.3, 0.44, 0.18], [0.35, 0.47, 0.2]) };   // (pasture)
       if (r < 0.48) return { k: 'p', r: (1.2 + R() * 1.6) * w, col: C3(R, [0.41, 0.45, 0.21], [0.45, 0.47, 0.23]) };   // (drier grass)
       if (r < 0.58) return { k: 'p', r: (0.9 + R() * 1.1) * w, col: C3(R, [0.5, 0.33, 0.23], [0.55, 0.36, 0.25]) };   // (the red earth showing through)
@@ -91,9 +92,9 @@
     try {
       const T = API.T, gT = API.caGround || API.vrGround, near0 = API.vrNear, root = ctx.root, matV = ctx.matV || ctx.out.matV;
       if (!T || !T.br || !T.wAt || !gT || !near0 || !root || !matV) return;
-      const near = latOf(T, near0), R = rng(78100), soft = softScen(root, matV), bad = ctx.excluded || (() => false);
-      const st = band(soft, near, gT, bad, null, R, KNF); st.rob = edgePass(soft, near, gT, bad, R, KNE);
-      soft.done(); ctx.out.robBt78 = st;
+      const near = latOf(T, near0), R = rng(78100), soft = softScen(root, matV), bad = BT.offMouth ? BT.offMouth(ctx.excluded) : ctx.excluded || (() => false), tla = BT.fadeSoil ? BT.fadeSoil(root) : null;   // (the patches thin out at the rim)
+      const st = band(soft, near, gT, bad, null, R, tla ? Object.assign({ soil: (s, ...a) => tla.add(...a) }, KNF) : KNF); st.rob = edgePass(soft, near, gT, bad, R, KNE);
+      soft.done(); if (tla) tla.done(); ctx.out.robBt78 = st;
     } catch (e) { console.error('chase-bt78 (kanaba):', e); }
   });
 

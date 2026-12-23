@@ -169,11 +169,11 @@
   // back to the land 13 m out, along the whole part drawn and fading out 10 m past its end; only beyond the road's barrier line (the road's
   // own levelling inside it)
   const VRSP = { S: null, j: -1, f: 0, t: 0, u: 0, kx: 1, kz: 0 }, VRSQ = {}, VRSA = { S: null, t: 0, u: 0, hw: 0 };
-  let STG = null;
+  let STG = null, SW = 0;   // (SW, def.sideBank, m: that much more room for the bank down to the land, where the side road stands high over it: Kanaba)
   function vrStubs() {
-    const g = STG = T.stubs && T.stubs.length ? new Map() : null; if (VR) VR.sg = g; if (!g) return;
+    const g = STG = T.stubs && T.stubs.length ? new Map() : null; SW = T.def.sideBank || 0; if (VR) VR.sg = g; if (!g) return;
     for (const S of T.stubs) { const b = S.bb;
-      for (let a = Math.floor((b[0] - 14) / 64); a <= Math.floor((b[2] + 14) / 64); a++) for (let c = Math.floor((b[1] - 14) / 64); c <= Math.floor((b[3] + 14) / 64); c++) { const k = a * 65536 + c; let L = g.get(k); if (!L) g.set(k, L = []); L.push(S); } }
+      for (let a = Math.floor((b[0] - 14 - SW) / 64); a <= Math.floor((b[2] + 14 + SW) / 64); a++) for (let c = Math.floor((b[1] - 14 - SW) / 64); c <= Math.floor((b[3] + 14 + SW) / 64); c++) { const k = a * 65536 + c; let L = g.get(k); if (!L) g.set(k, L = []); L.push(S); } }
   }
   function vrStubAt(x, z, m) {
     const L = STG && STG.get(Math.floor(x / 64) * 65536 + Math.floor(z / 64)); if (!L) return null;
@@ -185,11 +185,11 @@
   }
   function vrStubH(x, z, h, dd) {
     const L = STG && STG.get(Math.floor(x / 64) * 65536 + Math.floor(z / 64)); if (!L || dd < 0.5) return h;
-    for (const S of L) { const b = S.bb; if (x < b[0] - 8 || x > b[2] + 8 || z < b[1] - 8 || z > b[3] + 8) continue;
+    for (const S of L) { const b = S.bb; if (x < b[0] - 8 - SW || x > b[2] + 8 + SW || z < b[1] - 8 - SW || z > b[3] + 8 + SW) continue;
       VRSP.S = null; if (!T._stubProj(S, x, z, VRSP)) continue;
       const t = VRSP.t, au = Math.abs(VRSP.u), hw = T.stubHw(S, t, VRSP.u), end = S.end === 2 ? S.L + 1 : S.Lend;
-      if (t < 0 || t > end + 10 || au > hw + 13) continue;
-      const f = sstep(hw + 13, hw + 4, au) * sstep(end + 10, end, t) * sstep(0.5, 3, dd); if (f <= 0) continue;
+      if (t < 0 || t > end + 10 + SW || au > hw + 13 + SW) continue;
+      const f = (SW ? clamp((hw + 13 + SW - au) / (9 + SW), 0, 1) : sstep(hw + 13, hw + 4, au)) * sstep(end + 10 + SW, end, t) * sstep(0.5, 3, dd); if (f <= 0) continue;
       const q = au < hw + S.lim + 3 ? T.queryLook(x, z, T.stubHint(S.k, t), VRSQ) : null, ys = q && q.k === S.k ? q.y : T.stubPt(S.k, t, VRSQ).y;   // (its surface; the profile out where the query gives the road's)
       h = lerp(h, ys - 0.15, f);
     }
@@ -458,7 +458,10 @@
       for (const C of cor[n]) { const P = [C.V, ...C.A].map(([x, z]) => [x, yAt(x, z, S, S.te) + 0.055, z]), wv = GV && !paved, uv = wv ? P.map(p => vUV(p[0], p[2])) : C.UT.map(([t, u]) => uvS(u, t));
         const cl = P.map(p => (paved ? pc : gcol(p[0], p[2], pc)));
         for (let m = 1; m + 1 < P.length; m++) { const a = P[0], b = P[m], c = P[m + 1]; if (Math.abs((b[0] - a[0]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[0] - a[0])) < 1e-3) continue;
-          GS.triUp(a, b, c, [cl[0], cl[m], cl[m + 1]], [uv[0], uv[m], uv[m + 1]]); } }
+          GS.triUp(a, b, c, [cl[0], cl[m], cl[m + 1]], [uv[0], uv[m], uv[m + 1]]); }
+        // (K.lap, Kanaba's: the fan's side is a straight chord, the side road's edge a curve: where they part the verge showed through as a pale line; a strip K.lap m wide, 1 cm lower, runs in under the road's surface)
+        if (K.lap && P.length > 2) { const sg = C === cor[n][1] ? 1 : -1, e = P[0], f = P[1], q = T.stubPt(k, (C.UT[0][0] + C.UT[1][0]) / 2, F), ix = q.tz * sg * K.lap, iz = -q.tx * sg * K.lap, lo = (p, dx, dz) => [p[0] + dx, p[1] - 0.01, p[2] + dz];
+          const L4 = [lo(e, 0, 0), lo(f, 0, 0), lo(f, ix, iz), lo(e, ix, iz)]; GS.quadUp(L4[0], L4[1], L4[2], L4[3], [cl[0], cl[1], cl[1], cl[0]], wv ? L4.map(p => vUV(p[0], p[2])) : [uv[0], uv[1], uv[1], uv[0]]); } }
       // across its lane out at the road's edge (paved streets and service roads, not the narrow driveways): the stop line (solid) or the give-way line (dashes)
       if (paved && hw >= 2.2 && K.line !== 'none') { const u0 = lh ? 0.15 : -hw + 0.2, u1 = lh ? hw - 0.2 : -0.15, wht = [0.95, 0.95, 0.92];
         let tl = 0; for (const u of [u0, (u0 + u1) / 2, u1]) for (let t = Math.max(0, S.te - 6); t < S.te + 30; t += 0.25) { const p = T.stubPt(k, t, F), q = T.queryLook(p.x - p.tz * u, p.z + p.tx * u, S.i0, Q); if (q.deep || Math.abs(q.d) >= w) { tl = Math.max(tl, t); break; } }
