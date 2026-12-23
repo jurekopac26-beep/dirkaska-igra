@@ -266,8 +266,8 @@
     const plastic = (p, k, rot) => { const g = scen.get(p.x, p.z), c = k % 2 ? WHITE : RED; box(g, p.x, lowY(p, 0.8) - 0.03, p.z, 1.9, 0.55, 0.48, rot == null ? p.rot : rot, c, null, true); box(g, p.x, p.y + 0.5, p.z, 1.9, 0.28, 0.28, rot == null ? p.rot : rot, c, lite(c, 1.05), true); n.pieces++; };   // a water-filled barrier, red and white in turn
     const bale = (p) => { box(scen.get(p.x, p.z), p.x, lowY(p, 0.6) - 0.04, p.z, 1.15, 0.5, 0.48, p.rot + (R() - 0.5) * 0.3, STRAW, lite(STRAW, 1.08), true); n.pieces++; };
     // red-and-white tape on thin stakes, ~1 m up, between sa and sb on 'side' at 'ex'; broken where the ground is not free
-    const tape = (sa, sb, side, ex, own) => { let a = null;
-      for (let s = sa; s <= sb + 0.01; s += 3) { const p = pt(s, side, ex); if (!off(p, own)) { a = null; continue; }
+    const tape = (sa, sb, side, ex, own, at) => { let a = null;
+      for (let s = sa; s <= sb + 0.01; s += 3) { const p = (at || pt)(s, side, ex); if (!off(p, own)) { a = null; continue; }
         const g = scen.get(p.x, p.z); box(g, p.x, p.y - 0.1, p.z, 0.04, 1.15, 0.04, p.rot, POLE, null, true);
         if (a) { const L = Math.hypot(p.x - a.x, p.z - a.z), k = Math.max(1, Math.round(L / 0.7));
           for (let j = 0; j < k; j++) { const t0 = j / k, t1 = (j + 1) / k, A = (t) => [a.x + (p.x - a.x) * t, a.y + (p.y - a.y) * t, a.z + (p.z - a.z) * t], u = A(t0), v = A(t1);
@@ -292,12 +292,19 @@
 
     /* A: the side roads shut (tape across the mouth, red-and-white barriers, cones, the »no entry« board, a marshal; a police officer at the
        bigger ones), the radio points about every kilometre, the rescue vehicle and the ambulance behind the start */
+    // (the fork at 3091 m: its mouth is ~27 m long, the wall's opening further on, so it is shut straight across the road itself, 68 m along it
+    // and past the posts: 'fork' lays the same pieces with s across that road and ex along it)
+    const fork = (sm, side) => { const c = (T.def.stranske || []).find(c => c[1] === side && Math.abs(sS + c[0] - sm) < 30 && c[6].length > 6); if (!c) return null;
+      const q = c[6]; let k = 0, l = 68, d = 0; for (; k + 3 < q.length; k += 2) { d = Math.hypot(q[k + 2] - q[k], q[k + 3] - q[k + 1]); if (l <= d) break; l -= d; }
+      if (k + 3 >= q.length) return null;
+      const ax = (q[k + 2] - q[k]) / d, az = (q[k + 3] - q[k + 1]) / d;
+      return (s, sd, ex) => { const o = s - sm, x = q[k] + ax * (l + ex) - az * o, z = q[k + 1] + az * (l + ex) + ax * o; return { x, z, y: G(x, z), rot: Math.atan2(ax, -az), tx: -az, tz: ax, ox: ax, oz: az, s }; }; };
     for (const u of out.cestaRob || []) {
-      const [s0, s1, side] = u, sm = (s0 + s1) / 2, w = Math.max(4, s1 - s0); if (sm < sS - 40 || sm > sMax - 10) continue;
-      for (let k = 0, m = Math.max(2, Math.round(w / 2)); k < m; k++) plastic(pt(sm - (m - 1) + k * 2, side, 4.2), k);
-      for (let k = -1; k <= 1; k++) tcone(pt(sm + k * 1.8, side, 1.6));
-      tape(sm - w / 2 - 3, sm + w / 2 + 3, side, 5.6); noEntry(pt(sm + w / 2 + 1.5, side, 3.8)); man(pt(sm - w / 2 - 1.2, side, 2.4), HIO);
-      if (w > 9) man(pt(sm + w / 2 + 2.6, side, 2.6), POLICE);
+      const [s0, s1, side] = u, sm = (s0 + s1) / 2, F = s1 - s0 > 20 ? fork(sm, side) : null, at = F || pt, w = F ? 9.5 : Math.max(4, s1 - s0); if (sm < sS - 40 || sm > sMax - 10) continue;
+      for (let k = 0, m = Math.max(2, Math.round(w / 2)); k < m; k++) plastic(at(sm - (m - 1) + k * 2, side, 4.2), k);
+      for (let k = -1; k <= 1; k++) tcone(at(sm + k * 1.8, side, 1.6));
+      tape(sm - w / 2 - 3, sm + w / 2 + 3, side, 5.6, 0, at); noEntry(at(sm + w / 2 + 1.5, side, 3.8)); man(at(sm - w / 2 - 1.2, side, 2.4), HIO);
+      if (w > 9) man(at(sm + w / 2 + 2.6, side, 2.6), POLICE);
       n.closures++;
     }
     for (let s = sS + 900; s < T.finishS - 300; s += 1000) { const sd = calmer(s - 10, s + 10, 2); radioSign(pt(s, sd, 1.1)); man(pt(s + 2, sd, 1.8), HIO); man(pt(s + 3.2, sd, 2.4), HIY); }

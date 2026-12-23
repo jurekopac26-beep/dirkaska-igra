@@ -152,7 +152,7 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
 // every junction starts on the road at its own distance; both car parks stand clear of the asphalt, each with an access road beside it
 {
   const S = def.stranske || [], q = (x, z) => T.query(x, z, -1, {}), off = S.map(r => { const a = q(r[6][0], r[6][1]); return Math.max(Math.abs(a.d), Math.abs(a.s - T.startS - r[0]) / 2); });
-  check('side roads: the 11 of the map the world can draw, each from the road at its own distance', S.length === 11 && off.every(v => v < 2), `${S.length}, off by up to ${Math.max(...off).toFixed(1)} m`);
+  check('side roads: the 13 of the map, the track to the right at 3066 m and the road that forks off at 3091 m among them, each from the road at its own distance', S.length === 13 && [3066, 3079].every(m => S.some(r => r[0] === m && r[1] === 1)) && off.every(v => v < 2), `${S.length}, off by up to ${Math.max(...off).toFixed(1)} m`);
   const gap = def.pulls.map(([x, z]) => Math.abs(q(x, z).d) - T.w), near = def.pulls.map(([x, z, r]) => Math.min(...S.map(c => { let m = 1e9; for (let k = 0; k < c[6].length; k += 2) m = Math.min(m, Math.hypot(c[6][k] - x, c[6][k + 1] - z)); return m - r; })));
   check('car parks: two, clear of the asphalt, an access road within 40 m', def.pulls.length === 2 && gap.every(g => g > 8) && near.every(d => d < 40), `clear ${gap.map(g => g.toFixed(1)).join(' / ')} m, access ${near.map(d => d.toFixed(0)).join(' / ')} m`);
 }
