@@ -29,13 +29,17 @@ try {
       laps: g.race.laps, cars: g.race.cars.length, flat: t.ground2 ? t.ground2(t.px[100], t.pz[100]) : null }; });
   T.check('the card starts the drive: the track sola (theme sola, hidden), its free map, one lap, flat ground',
     st.free && st.cur && st.theme === 'sola' && st.hidden && st.laps === 1 && st.cars >= 1 && st.flat === 0, JSON.stringify(st));
-  // 2b. the player drives (Input: the keyboard here), in real time: nothing moves the car without a key; the gas key moves it.
+  // 2b. the player drives (Input: the keyboard here): nothing moves the car without a key; the gas key moves it. The waits
+  //     are on the game's state, not on the clock: a frame counts at most 0.1 s of the race, so a slow machine gets less race into a second.
   //     The world's per-frame hook (dyn.afterCam → Sola.frame) runs: Sola.info() counts the last frame's draw calls and vertices.
   await page.evaluate(() => Sola.info());
   await page.waitForFunction(() => window.__game.phase === 'racing', null, { timeout: 60000 });
   const rd = () => page.evaluate(() => { const P = window.__game.race.player; return { s: +P.q.s.toFixed(2), v: +P.speed.toFixed(2) }; });
-  const r0 = await rd(); await page.waitForTimeout(1500); const r1 = await rd();
-  await page.keyboard.down('ArrowUp'); await page.waitForTimeout(3000); const r2 = await rd(); await page.keyboard.up('ArrowUp');
+  const r0 = await rd(), t0 = await page.evaluate(() => window.__game.race.time);
+  await page.waitForFunction((t0) => window.__game.race.time >= t0 + 1.5, t0, { timeout: 60000 }); const r1 = await rd();   // (1.5 s of the race)
+  await page.keyboard.down('ArrowUp');
+  await page.waitForFunction((s) => { const P = window.__game.race.player; return P.speed > 3.1 && P.q.s - s > 3.1; }, r1.s, { timeout: 60000 }).catch(() => {});   // (never: the check below fails)
+  const r2 = await rd(); await page.keyboard.up('ArrowUp');
   T.check('the player drives: no key, the car stays (no autopilot); the gas key (ArrowUp) moves it', Math.abs(r1.s - r0.s) < 1 && r1.v < 0.5 && r2.v > 3 && r2.s - r1.s > 3, JSON.stringify([r0, r1, r2]));
   const inf = await page.evaluate(() => Sola.info());
   T.check('the world\'s per-frame hook runs: Sola.info() has the last frame\'s draw calls and vertices', inf.calls > 0 && inf.verts > 0, JSON.stringify(inf));
