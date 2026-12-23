@@ -144,5 +144,11 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
     Z ? `winter ${Z.cs.join('/')} s, snow ${Z.wet.cs.join('/')} s, autopilot ${Pz.finishTime ? Pz.finishTime.toFixed(1) : '-'} s` : 'no winter medals');
 }
 
+// 9. the side roads (Realizem E, OpenStreetMap: def.stranske, two farm tracks) only for the look: the track's model the same without them
+{
+  const T0 = new C.Track(Object.assign({}, def, { stranske: undefined })), same = ['px', 'pz', 'hy', 'bl', 'br'].every(k => T0[k].length === T[k].length && T0[k].every((v, i) => v === T[k][i]));
+  check('side roads: the two tracks from OSM, the model unchanged by them', def.stranske.length === 2 && same, `${def.stranske.length} mouths at ${def.stranske.map(r => r[0]).join(', ')} m`);
+}
+
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exitCode = bad ? 1 : 0;
