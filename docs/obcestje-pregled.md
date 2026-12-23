@@ -34,7 +34,8 @@ Matejeva odločitev 4. 12. (#382, komentar 7397280663): katere proge na `main` (
 | savusavu | D (»nič«) | ne | OSM brez prehodov in znakov; od #862 brez svoje datoteke | — |
 | ngorongoro | **ne** | ne | makadam skozi kraterski rob | — |
 | aguascalientes, buriram, envalira (A); lombok, quezaltepeque (C); sakhir, sepang, silkeborg, tuzla (D) | A / C / D | ne | dirkališča: robniki že iz proge | — |
-| balea, canaries, chamarel (A); mapileng, rastro (C); sacalobra, tapini, tatev, trebevic, vaoala (D); ghoufi, katu (Z); isalo (B) | A–D, Z | ne | v OSM ni P, Z ali R ob progi | — |
+| balea, canaries (A); mapileng, rastro (C); sacalobra, tapini, tatev, trebevic, vaoala (D); ghoufi, katu (Z); isalo (B) | A–D, Z | ne | v OSM ni P, Z ali R ob progi | — |
+| chamarel | A | delno | dve parkirišči P (~3030 in ~4414 m), razgledišče | parkirišči in odcepi narisani 21. 12. (`realizem-popravek/chamarel`) |
 
 ## Predlog skupin po 4
 

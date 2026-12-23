@@ -77,6 +77,12 @@ PROGE = {'nring': dict(start=(230, 290), trk=12.0, kinds={'raceway'}), 'montreal
          # Rio do Rastro: a farm track that runs along the road inside the barrier's line (3180 m, left) and a 22 m stub that curls back
          # beside the finish's wide verge (4132 m, right)
          'rastro': dict(izpusti=[(3180, -1), (4132, 1)]),
+         # Chamarel: the other secondary road forks off to the right at a shallow angle in the left-hand bend (3091 m; 7 m from the centre
+         # line after 17 m, 14 m after 50 m): dolgi, its side, a length (m) that reaches past the fence line (def.ustje for
+         # the builder), and its first corner that many metres before the junction, that far off the centre line to the other side: on the shared
+         # carriageway, for the builder's mouth needs both edges of the road on the asphalt.
+         # Most of that way (997469072) is not the track, so the track's nodes do not hold the junction at 3067 m, right: vozli adds it
+         'chamarel': dict(vozli=[245875611], dolgi={3091: (1, 100.0, 12.0, 1.7)}),
          # Chapman's Peak: two drives on the mountain's side (1749 m and 3307 m, right), where the game's hillside stands 7 m above the road
          # ten metres behind the barrier's line: a strip that follows the ground would climb a bank no car could
          # (metres after the start line: when a track's start moves, these move with it; 16. 11. 2026: Rio do Rastro -782 m, Chapman's Peak -324 m)
@@ -378,7 +384,7 @@ def main():
     print('%s: the scale of the side roads %.2f (the track %.1f m in the game%s)' % (C['id'], kk_, 2 * float(np.median(W_)), ', %.1f m in OSM' % rw if rw else ''))
     if '--b' in sys.argv: return widths_b(C, ways, xz, at0, trk, kk_, write)
     RSW, RSS = roadside(C['id']); RST = rs_tree(RSW)
-    tn = {r for w in trk for r in ways[w][0]}
+    tn = {r for w in trk for r in ways[w][0]} | set(cfg.get('vozli', []))
     Qt = np.asarray([p for w in trk for p in osm.dense([tuple(xz(r)) for r in ways[w][0] if r in at0])]); qtree = cKDTree(Qt)
     dq, _ = cKDTree(Qt).query(G)
     print('%s: %d ways of the map are the track; the line after the similarity fit (scale %.4f): %s' % (C['id'], len(trk), s, osm.stats(dq)))
@@ -445,8 +451,9 @@ def main():
                 P0 = np.asarray([xz(r) for r in carry(br_)]); Rl, tl = local(tree, D, Qt, qtree, P0[0]); P1 = P0 @ Rl.T + tl
                 d, kk = tree.query(P1[0])
                 if d > FAR: drop('far'); continue                                        # on the way's continuation beyond the game's line
-                sh = D[kk] - P1[0]; resid.append(float(d)); P = clip([p for p in P1 + sh], 64.0)
-                d0, s0 = near(P[0]); hw0 = hw_at(s0); sa = after(s0)
+                sh = D[kk] - P1[0]; resid.append(float(d)); d0, s0 = near((P1 + sh)[0]); hw0 = hw_at(s0); sa = after(s0)
+                dolg = next((v for m, v in cfg.get('dolgi', {}).items() if abs(sa - m) < 4), None)   # (a fork at a shallow angle: by hand, PROGE)
+                P = clip([p for p in P1 + sh], dolg[1] if dolg else 64.0)
                 if op and (s0 < 40 or s0 > L - 40): drop('end'); continue                # the road's own continuation beyond the game's line
                 if sa < cfg['start'][0] or sa > L - cfg['start'][1]: drop('start'); continue   # the start: the wall, the fence and the crowd
                 if op and C.get('cilj') and sa > C['cilj'] - cfg['cilj']: drop('finish'); continue   # an open road's finish: the gantry, the crowd, the run-off
@@ -473,13 +480,14 @@ def main():
                 for k2 in (12, 20, 30, cut - 1):
                     q = Wk[min(cut - 1, k2)] - D[k0]; o = float(Nr[k0] @ q)
                     if abs(o) > hw0 + 1: break
+                if dolg: o = dolg[0]
                 if any(sd == (1 if o > 0 else -1) and circ(sa, m if op else m % L) < OWN for m, sd in C.get('ima', [])): drop('own'); continue   # the track's own side road is there
                 if any(sd == (1 if o > 0 else -1) and abs(sa - m) < 4 for m, sd in cfg.get('izpusti', [])): drop('hand'); continue   # left out by hand (PROGE)
                 if on_roadside(RST, Wk[:cut]): drop('roadside'); continue                # the track's roadside (obcestje) draws it already
                 kr = [m1 for m, sd, m1 in cfg.get('krajsaj', []) if sd == (1 if o > 0 else -1) and abs(sa - m) < 4]
                 if kr: cut = min(cut, kr[0] + 1)                                          # cut short by hand (PROGE)
                 tk = Tn[k0]; q = Wk[min(cut - 1, 12)] - Wk[0]; sn = abs(float(tk[0] * q[1] - tk[1] * q[0])) / max(1e-9, float(np.hypot(q[0], q[1])))
-                cand.append(dict(s=s0, sa=sa, side=1 if o > 0 else -1, cls=cls, razred=0 if tg.get('surface') in UNPAVED else cls, w=w, ow=int(ow), P=P, W=Wk, N=N_, hw0=hw0, cut=cut, end=0, hs=hs, mouth=w / max(0.45, sn),
+                cand.append(dict(s=s0, sa=sa, side=1 if o > 0 else -1, cls=cls, razred=0 if tg.get('surface') in UNPAVED else cls, w=w, ow=int(ow), P=P, W=Wk, dolg=dolg, N=N_, hw0=hw0, cut=cut, end=0, hs=hs, mouth=w / max(0.45, sn),
                                  tags=' '.join('%s=%s' % (a, tg[a]) for a in ('highway', 'service', 'access', 'surface') if a in tg)))
     # the higher class first, then the longer road: two mouths on the same side that would run into each other leave one; a road that runs
     # into another of these roads ends there (end 1), and so does the other one where it is met at its tip
@@ -506,6 +514,8 @@ def main():
         Pc = clip(e['P'], float(e['cut'] - 1)); keep = [Pc[0]]   # the corners that matter (0.8 m apart), the end always
         for i in range(1, len(Pc)):
             if dist(Pc[i], keep[-1]) >= 0.8 or i == len(Pc) - 1: keep.append(Pc[i])
+        if e['dolg']:
+            sd, _, back, off = e['dolg']; j = int(round((e['s'] - back) / st)); keep = [D[j] - Nr[j] * sd * off] + keep[1:]; e['sa'] -= back
         rows.append([int(round(e['sa'])), e['side'], e['razred'], e['w'], e['ow'], e['end'], [round(float(v), 1) for p in keep for v in p]])
         print('  %6d m  %s  class %d  %.1f m  %2d m%s  %s' % (e['sa'], 'right' if e['side'] > 0 else 'left ', e['razred'], e['w'], e['cut'] - 1, (' joins' if e['end'] else '') + (' at a house' if e['hs'] else ''), e['tags']))
     # street lamps and bus stops within 30 m of the centre line, each laid on the game's line as the junctions are
