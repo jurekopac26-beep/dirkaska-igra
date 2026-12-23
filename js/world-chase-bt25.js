@@ -26,7 +26,7 @@
   const bank = (root, matV, gT, bad, seed, C) => {
     const T = API.T, near = API.vrNear, st = { breg: 0, bregSopi: 0, bregGrmi: 0 };
     if (!T || !T.br || !near || !root || !matV) return st;
-    const R = rng(seed), soft = softScen(root, matV), N = T.px.length;
+    const R = rng(seed), soft = softScen(root, matV), tla = C.fade && API.chaseBt.fadeSoil ? API.chaseBt.fadeSoil(root) : null, N = T.px.length;
     const slope = (x, z) => { const d = 0.8, a = gT(x + d, z) - gT(x - d, z), b = gT(x, z + d) - gT(x, z - d); return Math.hypot(a, b) / (2 * d); };
     for (let i = 0; i < N; i += Math.max(1, Math.round(C.step / T.ds))) for (const sd of [-1, 1]) {
       const bar = sd > 0 ? T.br[i] : T.bl[i];
@@ -38,12 +38,12 @@
         if (bad(x, z) || (C.skip && C.skip(x, z, i))) continue;
         const y = gT(x, z); if (!(y > T.hy[i] - 0.6)) continue;   // (the ground falls away here: no bank)
         const sl = slope(x, z); if (sl > C.maxSl) continue;
-        if (r0 < C.share) { const P = C.patch(R, sl, i); soil(soft, gT, x, z, P.r, P.col, R, 0.05); st.breg++; }
+        if (r0 < C.share) { const P = C.patch(R, sl, i); if (tla) tla.add(gT, x, z, P.r, P.col, R, 0.05); else soil(soft, gT, x, z, P.r, P.col, R, 0.05); st.breg++; }
         else if (C.bush && sl < C.sl && r3 < C.bushShare && (!C.bushAt || C.bushAt(i))) { const h = R(), col = C.bush(R, i); cushion(soft.get(x, z), x, y, z, 0.45 + h * 0.45, 0.3 + h * 0.3, col, R); st.bregGrmi++; }
         else { const h = R(); tuft(soft.get(x, z), x, y, z, 0.24 + h * 0.18, 0.28 + h * 0.26, C.tuft(R, i), R, 5); st.bregSopi++; }
       }
     }
-    soft.done();
+    soft.done(); if (tla) tla.done();
     return st;
   };
   BT.bank = bank; BT.muted = muted;   // (the twenty-sixth group's passes use the same bank and the same muting: js/world-chase-bt26.js; for the later groups, js/world-chase-bt28.js: C.patch, C.tuft and C.bush also get the road's index i, C.skip(x, z, i) leaves a place out, C.bushAt(i) where cushions stand; the twenty-seventh group\'s tracks use the same bank: js/world-chase-bt27.js)
