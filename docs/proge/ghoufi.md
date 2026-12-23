@@ -18,3 +18,21 @@ Ghoufi (Alžirija). Proga 17 sklopa kratkih prog (`docs/gorske-proge.md`): kratk
 - **Dodelava** (`docs/dodelava-prog.md`, raziskava v [`ghoufi-raziskava.md`](ghoufi-raziskava.md)): 5 zanimivosti do 60 m (samo, kar označi OSM; 9. 12. odstranjene tri brez vira o legi) z vrsticami komentatorja in prelet (`fly`); vklesana bivališča pod robom (610–735 m); rob gola okrasta skala brez listnatih dreves (palme ostanejo na dnu kanjona), skalne plasti na steni, voda barve mulja, manj gledalcev. Sliki menija (`assets/tracks/ghoufi.webp`, `ghoufi-rain.webp`) narejeni znova z `maketa-menija/orodja/dio2.mjs` in `mkwebp.py` (7. 12. 2026, po podaljšavi posodobljeni 9. 12. 2026). Privzeto (viri brez mer): velikost, število in lega bivališč, višine plasti. Dodelava 8. 12. 2026 (croatiadata): podnebje po virih (`rainP` 0,18, `cloudTh` 0,16), komentator z vrsticami po kraju; več zanimivosti OSM do 60 m ne ponuja (raziskava, »Dodelava 8. 12.«).
 
 - **Podaljšava na 2,80 km (zlata 72 s; cilj je bil ~1:30)** (odločitev Mateja 9. 12. 2026; PR #1677, vsebuje #1197): proga sledi isti cesti OSM (way 308263161, Route Touristique, unclassified, 3,25 km) od 235 m za križiščem z RN 31 (prostor za štartno mrežo 175 m) do 3033 m, nato 200 m izteka po isti cesti pred koncem ceste (dolg iztek, da se hitri avti za ciljem ustavijo vsak na svojem mestu). Prej 0,57 km (589–1163 m te ceste), zlata medalja 18 s; zdaj 2,80 km, zlata 72 s. Cesta je na obeh koncih končana (RN 31; po OSM se tudi na drugem koncu z enosmernimi priključki vrne na RN 31, ne konča se s slepo zanko). Vprašanje `ghoufi-podaljsava` (ali še ~600 m po RN 31 pred križiščem): odločitev uporabnika 14. 12. 2026, **izbira 2**: ostane 2,80 km in zlata 72 s (poskusna podaljšava po RN 31 na 3,38 km in 88 s je umaknjena). Nove zanimivosti do 60 m (OSM): rob kanjona (way 1130863921, 36 m, ~1135 m), počivališče (way 1130863924, 4 m, ~1225 m), pečina ob cesti (way 1130863922, 12 m, ~1380 m), zadnje počivališče (way 1130863920, 4 m, ~1960 m). Vas, bivališča, sadovnjak in reka v `js/world-ghoufi.js` premaknjeni za premik izhodišča (+236 m vzhod, +250 m jug).
+
+- **Realizem, druga faza (23. 12. 2026)**: cela proga pregledana s kamero `chase` na vsakih 100 m in primerjana z OSM (višine niso znova merjene: velja primerjava s Copernicus GLO-30 iz popisa). Sredinska črta, reka, sadovnjak, pečini, oporni zid, parkirišči in razgledišče so na svojih mestih. Popravljeno (samo grafika, `js/world-ghoufi.js`; os, širina ceste in fizika so iste):
+  - **Križišče z RN 31**: za koncem izteka je bila prazna puščava, po OSM pa se ta cesta konča na RN 31 (way 1130842164, dva pasova) s štirimi enosmernimi kraki (457453460, 457453461, 457453462, 457453464). Zdaj so narisani, z zadnjim delom way 308263161 do križišča in njegovim začetkom pred štartno mrežo. Vidi se od ~2930 m, za ciljem. Širini 7 m (RN 31) in 4,5 m (kraki) sta privzeti, vir ju nima.
+  - **Reka**: voda je bila turkizna, čeprav raziskava kraja navaja barvo mulja; zdaj je rjavkasta.
+  - Obremenitev (`tools/obremenitev.mjs`): do 177 klicev risanja in 579 tisoč oglišč (prej do 177 in 560 tisoč).
+
+  | Prej (500, 2930, 2950, 2970 m) | Potem |
+  |---|---|
+  | ![prej](../slike/realizem/ghoufi-faza2-pred.webp) | ![potem](../slike/realizem/ghoufi-faza2-po.webp) |
+
+- **Odprta vprašanja druge faze** (brez vira, zato nespremenjeno; slika: levo 1000 m, desno 1500 m):
+  1. Rob pečine 1130863921 (800–1100 m) je videti kot svetel nazobčan trak. Ga ublažimo? OSM nima višine ne oblike skale.
+  2. Balvani so modrikasto sivi na okrasti podlagi. Jih obarvamo v okro? Vira za barvo posameznih skal ni.
+  3. RN 31: širina, talne označbe in obraba asfalta nimajo vira; zdaj je brez označb.
+  4. Daljnovod (way 1130916932, 72 m desno pri 1458 m) in servisna cesta (1014038882, 128 m levo pri 112 m) sta v OSM, v igri ju ni. Ju dodamo? Lege stebrov niso preverjene.
+  5. Pri 1400–1600 m stoji ograja tudi tam, kjer je teren višji od ceste: sodi k #2119. Raven teren za ograjo sodi k #2102, hiše pri 465–735 m pa k vprašanju `d12-ghoufi-hise`.
+
+  ![vprašanja](../slike/realizem/ghoufi-faza2-vprasanja.webp)

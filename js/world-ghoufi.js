@@ -84,6 +84,19 @@
     [[-505, 870.3], [-496.2, 894.2], [-474.7, 926.1], [-507, 930.5], [-549.2, 886.4], [-535.6, 886.4], [-520.4, 882.3], [-510.1, 877.2], [-505, 870.3]]];
   // the dry stream (OSM way 1130916934, waterway=stream, intermittent=yes) from about 110 m of the road down to the river, 29 m from the road at the nearest
   const STREAM = [[-137.2, -226.0], [-103.4, -209.9], [-77.0, -180.7], [-64.6, -166.5], [-44.5, -141.2], [-36.0, -115.4], [-41.4, -74.0], [-22.3, -58.4], [-4.7, -50.1], [23.7, -25.7], [73.0, -31.1], [82.8, -20.4], [84.3, 10.8], [107.3, 28.4], [122.9, 41.0], [142.2, 46.6], [146.4, 68.1], [143.4, 85.6], [143.9, 103.6], [150.5, 115.6], [179.3, 117.5], [196.2, 127.5], [217.2, 143.8], [233.6, 174.5], [247.8, 183.5], [268.1, 168.9], [280.8, 162.1], [304.7, 165.3], [318.4, 179.9], [327.2, 194.8], [346.5, 218.9], [351.2, 226.2], [357.8, 237.2], [369.7, 259.3]];
+  /* THE MAIN ROAD RN 31 (OSM way 1130842164, highway=primary, lanes=2), which the race's road leaves and comes back to: [width, points]. With it the race's
+     own way (308263161) from the junction to the first drawn metre and from the last one to its end node, and the four one-way links there (457453460, 457453461,
+     457453462, 457453464: highway=unclassified, oneway=yes). For the look only: no side roads for the physics, the traffic or the AI. OSM gives no
+     widths, surfaces or markings: 7 m for the two lanes, 4.5 m for the links and the asphalt are assumed (0: the width of the race's road), no lines are drawn */
+  const RN = [
+    [7, [[-1287.5, -18.5], [-1235.8, -16.5], [-1165, -15.1], [-1087, -19.3], [-985.5, -21.7], [-965.1, -21.6], [-959, -21.6], [-937.5, -21.4], [-899.7, -21], [-833.2, -20.9], [-817.2, -21.8], [-801.3, -24.4], [-785.8, -29], [-743.4, -45.9], [-704.3, -62.1], [-664.6, -76.9], [-645.3, -82.2], [-632.4, -83.6], [-619.2, -84.1], [-593.9, -83.1], [-548.3, -81.1], [-501.2, -78.5], [-410.7, -75.7], [-393.1, -78.3], [-378.3, -82.9], [-363.6, -90.3], [-349.7, -98.6], [-313.1, -121.7], [-274.5, -141.4], [-256.1, -147.8], [-237.3, -152.1], [-204.7, -159.3], [-182.7, -161.3], [-164.1, -161.9], [-143, -162], [-122.2, -159.3], [-93, -157.6], [-63.7, -160.1], [-50.8, -162.8], [-35.5, -167.3], [24.1, -193.7], [57, -209.8], [90.7, -223.4]]],
+    [0, [[-164.1, -161.9], [-150.2, -133.9], [-122.1, -103.9]]],
+    [0, [[-947.8, 36], [-951.9, 28.7]]],
+    [4.5, [[-985.5, -21.7], [-976.7, -11.5], [-967.8, 3.1], [-951.9, 28.7]]],
+    [4.5, [[-965.1, -21.6], [-962.5, -4.9], [-951.9, 28.7]]],
+    [4.5, [[-951.9, 28.7], [-956.1, 0.9], [-959, -21.6]]],
+    [4.5, [[-951.9, 28.7], [-951.4, 15.6], [-950.6, 6.5], [-950, -3], [-944.3, -15.7], [-937.5, -21.4]]]];
+  const ASPH = [0.3, 0.3, 0.31];
   // points about every `step` metres along a line: [x, z, the way's direction (unit)]
   function along(L, step) {
     const out = [];
@@ -94,6 +107,10 @@
   const nearLine = (L, x, z) => { let e = 1e9; for (let i = 0; i + 1 < L.length; i++) { const [ax, az] = L[i], dx = L[i + 1][0] - ax, dz = L[i + 1][1] - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz))); e = Math.min(e, Math.hypot(x - ax - dx * t, z - az - dz * t)); } return e; };
   // past the barrier line on the road's either side by `m` metres (nothing here may stand where a car drives)
   function clearOf(x, z, m) { const A = World.api, T = A.T, n = A.vrNear(x, z); if (n.i < 0) return true; const i = n.i, d = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i]; return Math.abs(d) > (d > 0 ? T.br[i] : T.bl[i]) + m; }
+
+  // the same, or beyond either end of the race's road (nothing is drawn or driven there)
+  function offRoad(x, z, m) { const T = World.api.T, e = T.N - 1; if ((x - T.px[0]) * T.tx[0] + (z - T.pz[0]) * T.tz[0] < 0 && Math.hypot(x - T.px[0], z - T.pz[0]) < 90) return true;
+    if ((x - T.px[e]) * T.tx[e] + (z - T.pz[e]) * T.tz[e] > 0 && Math.hypot(x - T.px[e], z - T.pz[e]) < 90) return true; return clearOf(x, z, m); }
 
   /* a cliff on the smooth terrain (GLO-30 spreads its drop over a slope; the ground is not dug): along the OSM line the rock runs level from the
      line out to its low side and breaks off there down to the ground, so its height is the terrain's own fall over that reach (1.2 m or more, else
@@ -160,7 +177,7 @@
      OSM line, the oasis): the water is narrower than its cells, so it is a stream (WATER_W, an approximation: no source gives its width) along
      the floor's lowest line, in a gravel bed of the OSM width (BED_W 60), narrower where the terrain's floor is; the orchard's palms beside it.
      WATER_W 0: the water over the whole bed. */
-  const WATER_W = 8, BED_W = 60, BED_UP = 0.25, WATER_UP = 0.45, GRAVEL = [0.66, 0.62, 0.55], SHAL = [0.66, 0.6, 0.42], DEEP = [0.4, 0.46, 0.36];   // (a shallow stream of a half-dry land, its water the colour of its silt: docs/proge/ghoufi-raziskava.md)
+  const WATER_W = 8, BED_W = 60, BED_UP = 0.25, WATER_UP = 0.45, GRAVEL = [0.66, 0.62, 0.55], SHAL = [0.66, 0.6, 0.42], DEEP = [0.48, 0.43, 0.3];   // (a shallow stream of a half-dry land, its water the colour of its silt: docs/proge/ghoufi-raziskava.md)
   const STREAM_W = 3;   // (no source gives the stream's width: an approximation, a narrow bed of gravel)
   let RL = null;   // this build's river (made in keepOut, before the trees; drawn in extra): rows { x, z, nx, nz, a, b } (the floor from a to b across)
   function riverLayout() {
@@ -197,6 +214,7 @@
     for (const [x, z] of along(WALL, 3)) push(x, z, 2);
     for (const [x, z] of along(STREAM, 3)) push(x, z, STREAM_W / 2 + 0.8);
     for (const L of PARKS) for (const [x, z] of along(L, 4)) push(x, z, 3);
+    for (const [w0, L] of RN) for (const [x, z] of along(L, 4)) { const w = w0 || World.api.T.w; if (offRoad(x, z, w / 2 + 2)) push(x, z, w / 2 + 1); }
   }
   function river(ctx, tex) {
     const { root, out, P } = ctx, A = World.api, gH = A.vrGround, n = RL.length, TL = A.VRC * A.VRT;
@@ -223,16 +241,29 @@
       if (!full(x, z) || !clearOf(x, z, h + 2) || (RL && bedOut(x, z) < 0)) { Q0 = null; continue; }
       if (Q0) { for (let j = 0; j < 4; j++) bed.quadUp(Q0[j].p, Q0[j + 1].p, Q[j + 1].p, Q[j].p, [Q0[j].c, Q0[j + 1].c, Q[j + 1].c, Q[j].c], [Q0[j].u, Q0[j + 1].u, Q[j + 1].u, Q[j].u]); nS++; }
       Q0 = Q; }
+    // RN 31 and its links: ribbons on the terrain, in the bed's mesh, the outer metre fading into the ground
+    let nRN = 0;
+    const wid = (w) => w || A.T.w, onRN = (u, v, own) => RN.some(([w, L]) => L !== own && nearLine(L, u, v) < wid(w) / 2);
+    for (const [w, L] of RN) { let R0 = null; const h = wid(w) / 2;
+      for (const [x, z, tx, tz] of along(L, 2.5)) {
+        if (!full(x, z) || !offRoad(x, z, h + 2)) { R0 = null; continue; }
+        const Q = [-h - 1, -h, -h / 2, 0, h / 2, h, h + 1].map((o, j) => { const u = x - tz * o, v = z + tx * o, e = (j === 0 || j === 6) && !onRN(u, v, L); return { p: [u, gH(u, v) + (j === 0 || j === 6 ? 0.04 : 0.14), v], c: e ? ctx.gColAt(u, v) : ASPH, u: [u / 10, -v / 10] }; });
+        if (R0) { for (let j = 0; j < 6; j++) bed.quadUp(R0[j].p, R0[j + 1].p, Q[j + 1].p, Q[j].p, [R0[j].c, R0[j + 1].c, Q[j + 1].c, Q[j].c], [R0[j].u, R0[j + 1].u, Q[j + 1].u, Q[j].u]); nRN++; }
+        R0 = Q; } }
     const nP = parks(ctx, bed);   // (the car parks in the same mesh: the same gravel's texture, no draw call of their own)
     // the water: the whole bed (WATER_W 0) or WATER_W metres on the lowest line; shallow at its edges, deeper inside
     const wat = new A.GB(true), wa = (r) => WATER_W ? Math.min(WATER_W, r.b - r.a - 2) : r.b - r.a - 2;
     strip(wat, (r) => { const h = wa(r) / 2, m = Math.max(r.a + h + 1, Math.min(r.b - h - 1, 0)); return Array.from({ length: NB + 1 }, (_, j) => m - h + 2 * h * j / NB); }, WATER_UP,
       (r, j) => { const t = Math.min(1, Math.min(j, NB - j) / (WATER_W ? 3 : 2)); return [0, 1, 2].map(i => SHAL[i] + (DEEP[i] - SHAL[i]) * t); }, 14);
     const off = (f) => ({ polygonOffset: true, polygonOffsetFactor: f, polygonOffsetUnits: f * 2 });
+    // the shared water texture is sea blue and would tint the silt to turquoise: only its ripples (the brightness) are used, the colour is SHAL and DEEP
+    const wMat = new THREE.MeshPhongMaterial(Object.assign({ map: tex.water, vertexColors: true, shininess: 50, specular: 0x24303a }, off(-4)));
+    wMat.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', 'diffuseColor.rgb *= sqrt(dot(texture2D(map, vUv).rgb, vec3(0.2126, 0.7152, 0.0722)) / 0.47);'); };
+    wMat.customProgramCacheKey = () => 'ghoufi-mulj';
     const nm = add(bed, new THREE.MeshLambertMaterial(Object.assign({ map: A.vrGritTex(), vertexColors: true }, off(-2))))
-      + add(wat, new THREE.MeshPhongMaterial(Object.assign({ map: tex.water, vertexColors: true, shininess: 50, specular: 0x24303a }, off(-4))));
+      + add(wat, wMat);
     if (!wat.empty) out.dyn.water = tex.water;
-    return { meshes: nm, stream: nS, parks: nP };
+    return { meshes: nm, stream: nS, parks: nP, rn31: nRN };
   }
 
   /* THE LANDMARK, one replaceable function (decision 15. 11. 2026, docs/odlocitve.md, PR #701: the main landmark will come from Blender as a .glb in
@@ -319,7 +350,7 @@
       for (const u of [-2.8, 2.8]) { const c = Math.cos(rot), s = Math.sin(rot); box(g, VX + u * c - 1 * s, y, VZ + u * s + 1 * c, 1.8, 0.45, 0.5, rot, STONE2, STONE3, true); }
       exclPush(VX, VZ, 10);
     }
-    ctx.out.ghoufi = { houses: placed.length, caves: nCaves, cliffs: nCliff, wall: nWall, parks: nRiver.parks, stream: nRiver.stream, palms: np, river: RL ? RL.length : 0, riverMeshes: nRiver.meshes };
+    ctx.out.ghoufi = { houses: placed.length, caves: nCaves, cliffs: nCliff, wall: nWall, parks: nRiver.parks, stream: nRiver.stream, rn31: nRiver.rn31, palms: np, river: RL ? RL.length : 0, riverMeshes: nRiver.meshes };
     if (World.ext.ghoufiDan) World.ext.ghoufiDan(ctx);   // the race day beside the road (js/world-ghoufi-dan.js)
     if (World.ext.goreRob) World.ext.goreRob(ctx, 'ghoufi');   // (the roadside ground from the chase camera: js/world-chase-bt11.js)
   }
