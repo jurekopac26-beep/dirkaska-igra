@@ -4643,7 +4643,7 @@ const Garage3D = (function () {
   const THB = { at: -1, n: 0 };   // (the frame a car's picture was last drawn in; the frames drawn)
   // (the parts the car shows: js/deli.js, those its vehicle has a place for)
   const stripeK = (spec) => spec.stripe == null || spec.stripe === true ? true : spec.stripe;   // (the stripes: auto, off, or their own colour, hex)
-  const deliKey = (spec) => typeof DELI !== 'undefined' && spec.deli ? DELI.key(spec.deli, spec.M) : '';
+  const deliKey = (spec) => typeof DELI !== 'undefined' && spec.deli ? DELI.key(spec.deli, spec.M) + (Render.oldHood && Render.oldHood(spec.M, spec.deli) ? 'oh' + Render.oldHood(spec.M, spec.deli) : '') : '';   // (oh: BURJA R7's bonnet, an older body's: render.js, oldHood)
   const carKey = (spec) => { const u = spec.upg || {}, cd = spec.cond || {}; return (spec.wreck ? 'w' + JSON.stringify(spec.wreck).length + (spec.wreck.d || []).length + '|' : '') + spec.M.id + '|' + spec.color + '|' + stripeK(spec) + '|' + (u.motor | 0) + (u.gume | 0) + (u.zavore | 0) + (u.aero | 0) + '|' + deliKey(spec) + '|' + ['clean', 'body', 'engine'].map(k => Math.round((cd[k] == null ? 1 : cd[k]) * 10)).join(','); };
   function frontCars(specs) { const F = FRONT;
     for (let i = 0; i < 3; i++) { const sp = F.sprites[i], spec = specs[i]; if (!sp) continue;
