@@ -11,9 +11,13 @@
        2 lanes, maxheight 4; the road w118196515 under the last straight; the service ways w380480377 at Turn 2 and w380480405 before
        Turn 9), each end outside the fences: a concrete parapet over the opening, the two side walls of the ramp and the road going
        down into the dark (the user's choice, card "podvoz" option 1, 2026-12-23).
+     the open brooks (waterway=stream without tunnel, main API 2026-12-23, tools/rbring/potoki.py: the Spielbergbach w144379675,
+       w144379677 into and out of the pond, w144719752; the Schönbergbach w144540666; the brooks w144379669, w144379683, w144719745)
+       as a narrow band of water between two darker banks on the ground, up to 75 m from the road, outside the fences only.
    Assumed (OSM has no sizes): the shrine 0.8 m square and 2.6 m high, white render, a grey shingle roof; the tree 11 m; the headwalls
      2.8 m wide, 0.4 m over the ground; the underpasses as wide as the roads that come to them (5.5 m and 3.8 m), the ramps 12 m long,
-     the parapets 0.9 m (the ground model has no cutting: the ramp is the road darkening to black at the opening). Only on Styria (API.THEME 'rbring': the tracks that borrow its look keep theirs).
+     the parapets 0.9 m (the ground model has no cutting: the ramp is the road darkening to black at the opening). The brooks 1.1 m of water
+     and 0.65 m of bank on each side (OSM has no widths; the ground model has no bed: they lie on the meadow). Only on Styria (API.THEME 'rbring': the tracks that borrow its look keep theirs).
    ===================================================================================================================================== */
 (function () {
   'use strict';
@@ -24,6 +28,8 @@
   const POND = [-685.9, -434.4, -672.2, -440.7, -671.3, -438.6, -665.7, -426, -664.2, -422.2, -661.2, -409.2, -664.3, -402.9, -672.1, -404, -681.9, -410.5, -684.5, -417.5, -686, -430.5];
   const SHRINE = [-284.3, -520.3], TREE = [-284.3, -521.8], ROAD = [-290.9, -487.2];   // (the road's nearest point: the niche faces it)
   const MOUTHS = [[-642.9, -430.3, -568.5, -400.1], [-728.6, -540.2, -712.9, -604.1], [-723.8, -683.7, -724.6, -759.2], [-356.3, -695, -352.9, -635.6]];   // the mouth, the next point inside
+  // the open brooks' lines (tools/rbring/potoki.py; OpenStreetMap, ODbL): w144379669, w144379675, w144379677, w144379683, w144540666, w144719745, w144719752
+  const POTOKI = [[-724.3, -683.7, -705, -649.5, -713.2, -604.1], [-417.7, -179.2, -414.6, -171.7, -405.5, -167.9, -388.1, -151.8], [-692.1, -433.7, -686, -430.5, -665.7, -426, -642.9, -430.4], [-728.7, -540.1, -738, -517.4, -736.2, -493.2, -737.5, -473.9], [-356, -729.2, -357.9, -709.6, -357.6, -696], [-730.1, -782.5, -725.2, -759.3], [-710.2, -439.9, -699.4, -435.9]];
   // the underpasses' ends: the mouth, the next point outwards of the road that comes to it (js/world-rbring-obcestje.js's WAYS), that road's width
   const PODVOZI = [[-236.4, 45.6, -239.6, 30.3, 5.5], [-226.4, 81.5, -223.3, 91, 5.5], [-68, -402.4, -68.1, -407.5, 5.5], [-62.7, -324.7, -59.8, -278.4, 5.5],
     [-648.8, -523.7, -641.5, -528.4, 3.8], [-681.7, -488.7, -687.5, -482.5, 3.8], [326.6, -336, 314.5, -326.7, 3.8], [358.1, -371.5, 371.9, -383.9, 3.8]];
@@ -46,7 +52,7 @@
 
   function lay(o) {
     const { root, scen, exclPush, CR } = o, { box, cyl, gable, ico, nrGround } = A;
-    const st = { pond: 0, shrine: 0, tree: 0, mouths: 0, podvozi: 0 };
+    const st = { pond: 0, shrine: 0, tree: 0, mouths: 0, podvozi: 0, potoki: 0 };
 
     // the pond: a fan from its middle, a little under the mean ground of its shore
     {
@@ -82,6 +88,37 @@
       box(g, x, y - 1.2, z, 2.8, 1.6, 0.35, rot, [0.66, 0.65, 0.62]);   // (its top 0.4 m over the meadow: the brook's bed is not in the ground model)
       box(g, x + fx * 0.19, y - 0.5, z + fz * 0.19, 0.8, 0.75, 0.04, rot, [0.16, 0.17, 0.17]);
       exclPush(x, z, 3); st.mouths++;
+    }
+
+    // the open brooks: a row every 2 m along each line, the water between two banks, each point on the ground under it (not in the pond, whose
+    // outline the Spielbergbach's line crosses, nor inside the fences). No exclusion for the
+    // trees and the scrub: the brooks run through the scrub that OSM maps along them, and an exclusion here would reshuffle the scenery's draws
+    {
+      const TT = TM, out2 = (x, z) => { if (!TT || !NEAR) return true; const n = NEAR(x, z); return n.i < 0 || Math.abs(n.lat) > (n.lat > 0 ? TT.br[n.i] : TT.bl[n.i]) + 2.5; };
+      const inPond = (x, z) => { let c = false; for (let k = 0, n = POND.length / 2, j = n - 1; k < n; j = k++) { const xi = POND[2 * k], zi = POND[2 * k + 1], xj = POND[2 * j], zj = POND[2 * j + 1]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c = !c; } return c; };
+      const pos = [], col = [], idx = [], BANK = [0.23, 0.29, 0.15], WAT = [0.34, 0.49, 0.53], OFF = [-1.2, -0.55, -0.55, 0.55, 0.55, 1.2], COL = [BANK, BANK, WAT, WAT, BANK, BANK];
+      for (const P of POTOKI) {
+        const pts = [];   // the line every 2 m or less, with its direction
+        for (let k = 0; k + 3 < P.length; k += 2) { const ax = P[k], az = P[k + 1], dx = P[k + 2] - ax, dz = P[k + 3] - az, l = Math.hypot(dx, dz) || 1, n = Math.max(1, Math.ceil(l / 2)); for (let q = k ? 1 : 0; q <= n; q++) pts.push([ax + dx * q / n, az + dz * q / n, dx / l, dz / l]); }
+        let prev = -1;
+        for (let k = 0; k < pts.length; k++) {
+          const [x, z] = pts[k], a = pts[Math.max(0, k - 1)], b = pts[Math.min(pts.length - 1, k + 1)], dl = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, vx = -(b[1] - a[1]) / dl, vz = (b[0] - a[0]) / dl;
+          if (inPond(x, z) || !out2(x, z)) { prev = -1; continue; }
+          const r0 = pos.length / 3;
+          for (let e = 0; e < 6; e++) { const px = x + vx * OFF[e], pz = z + vz * OFF[e]; pos.push(px, nrGround(px, pz) + (COL[e] === WAT ? 0.08 : 0.06), pz); col.push(COL[e][0], COL[e][1], COL[e][2]); }
+          if (prev >= 0) for (const e of [0, 2, 4]) {
+            const A0 = prev + e, B0 = prev + e + 1, C0 = r0 + e + 1, D0 = r0 + e, ux = pos[3 * B0] - pos[3 * A0], uz = pos[3 * B0 + 2] - pos[3 * A0 + 2], wx = pos[3 * D0] - pos[3 * A0], wz = pos[3 * D0 + 2] - pos[3 * A0 + 2];
+            if (uz * wx - ux * wz > 0) idx.push(A0, B0, C0, A0, C0, D0); else idx.push(A0, C0, B0, A0, D0, C0);   // (facing up)
+          }
+          prev = r0;
+        }
+        st.potoki++;
+      }
+      if (idx.length) {
+        const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals();
+        const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }));
+        m.name = 'rbring-potoki'; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); root.add(m);
+      }
     }
 
     // the underpasses' entrances: the parapet across over the opening, the ramp's two walls (lower towards their outer ends) and the
