@@ -3,8 +3,8 @@
    and the coins. A drag moves the view inside the world's bounds; a tap on a capsule: its events (a category or a stage), or its own action
    (MenuAtlas.on(id, fn): the truck depot, P520), else »In development«. Opened by MenuDolina.open (js/kariera-dolina.js)
    with the same o; window.MenuAtlas = { open, close, back, isOpen, root, _R, on, blizu, PRAGI, PRVENSTVA }. A tap on a place with a diorama: its
-   close view behind the list (js/kariera-atlas-blizu.js, loaded at the first such tap; step 3). 8 draw calls, ~210 thousand
-   vertices drawn (_R().verts, every instance), ~45 thousand in the geometries (_R().geo, each once); drawn only while something moves */
+   close view behind the list (js/kariera-atlas-blizu.js, loaded at the first such tap; step 3). 13 draw calls, ~244 thousand
+   vertices drawn (_R().verts, every instance), ~112 thousand in the geometries (_R().geo, each once); drawn only while something moves */
 (function () {
   'use strict';
   /* ---- the open choices (the coordination's page of questions): each one line ---- */

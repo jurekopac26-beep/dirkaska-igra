@@ -303,6 +303,61 @@
   const FLOOR = [[150, 470, 250], [1770, 520, 190], [640, 380, 120], [880, 610, 60], [300, 630, 55], [1490, 705, 55], [80, 720, 80], [1040, 420, 80], [760, 960, 70],
     [620, 655, 105], [800, 612, 70], [1150, 455, 105], [1560, 885, 85], [1085, 905, 80], [230, 560, 100], [960, 985, 110], [30, 620, 90], [1820, 640, 70], [1330, 440, 60], [520, 960, 90], [1700, 860, 70]];   // (the forests' dark floor alone, wider than the trees)
 
+  // a cone's or a ball's unused vertices and its seam's doubles out (the same place, normal and colour; the texture's uv is not used): the same picture
+  function weld(T3, g) {
+    const A = Object.keys(g.attributes).filter(a => a !== 'uv').map(a => [a, g.attributes[a], []]), P = A[0][1], I = g.index.array, M = new Map(), out = [];
+    for (let t = 0; t < I.length; t += 3) {
+      const q = [I[t], I[t + 1], I[t + 2]], pk = q.map(k => [P.getX(k), P.getY(k), P.getZ(k)].map(c => Math.round(c * 1e4)).join()); if (pk[0] === pk[1] || pk[1] === pk[2] || pk[2] === pk[0]) continue;   // (flat at the tip)
+      for (const k of q) {
+        const key = A.map(([, at]) => [at.getX(k), at.getY(k), at.getZ(k)].map(c => Math.round(c * 1e4) + 0).join()).join('|'); let i = M.get(key);
+        if (i == null) { M.set(key, i = M.size); for (const [, at, o] of A) o.push(at.getX(k), at.getY(k), at.getZ(k)); }
+        out.push(i);
+      }
+    }
+    g.deleteAttribute('uv'); for (const [a, , o] of A) g.setAttribute(a, new T3.Float32BufferAttribute(o, 3)); g.setIndex(out); return g;
+  }
+  /* the ground as drawn (B198): the fine grid (the roads' cut, Hm and the picture read it whole) halved into rectangles only where the land needs it:
+     a rectangle's two triangles leave the fine grid by at most THIN[0] px of the plan's picture, by THIN[1] m near a road. A corner on a
+     neighbour's side joins that side too (no cracks). Returns the used vertices and their triangles */
+  const THIN = [.6, .04];
+  function thin(pos, NU, NV, near) {
+    const cols = NU + 1, n = cols * (NV + 1), tol = new Float32Array(n), leaf = [], used = new Uint8Array(n);
+    for (let k = 0; k < n; k++) { const ry = pos[k * 3 + 1] - CY, rz = pos[k * 3 + 2] - CZ, px = Math.max(1, -ry * SN - rz * CS) * TY / 540 / CS; tol[k] = 1 / (near[k] ? Math.min(THIN[1], THIN[0] * px) : THIN[0] * px); }
+    const err = (i0, j0, i1, j1) => {   // (the worst of the rectangle's own vertices, 1: at the limit)
+      const a = (j0 * cols + i0) * 3, b = (j0 * cols + i1) * 3, c = (j1 * cols + i0) * 3, d = (j1 * cols + i1) * 3; let e = 0;
+      const pl = (p, q, r) => { const x1 = pos[q] - pos[p], z1 = pos[q + 2] - pos[p + 2], y1 = pos[q + 1] - pos[p + 1], x2 = pos[r] - pos[p], z2 = pos[r + 2] - pos[p + 2], y2 = pos[r + 1] - pos[p + 1], D = x1 * z2 - z1 * x2, gx = (y1 * z2 - z1 * y2) / D, gz = (x1 * y2 - y1 * x2) / D; return [gx, gz, pos[p + 1] - gx * pos[p] - gz * pos[p + 2]]; };
+      const P = pl(a, b, c), Q = pl(d, c, b), ex = pos[b] - pos[c], ez = pos[b + 2] - pos[c + 2], sa = (pos[a] - pos[c]) * ez - (pos[a + 2] - pos[c + 2]) * ex;
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+        const k = j * cols + i, x = pos[k * 3], z = pos[k * 3 + 2], T = ((x - pos[c]) * ez - (z - pos[c + 2]) * ex) * sa >= 0 ? P : Q;
+        const q = Math.abs(T[0] * x + T[1] * z + T[2] - pos[k * 3 + 1]) * tol[k]; if (q > e) e = q;
+      }
+      return e;
+    };
+    const cut = (i0, j0, i1, j1, e) => {
+      const w = i1 - i0, h = j1 - j0; if (e <= 1 || (w < 2 && h < 2)) { leaf.push(i0, j0, i1, j1); return; }
+      const im = (i0 + i1) >> 1, jm = (j0 + j1) >> 1, a = w > 1 ? err(i0, j0, im, j1) : 1e9, b = w > 1 ? err(im, j0, i1, j1) : 1e9, c = h > 1 ? err(i0, j0, i1, jm) : 1e9, d = h > 1 ? err(i0, jm, i1, j1) : 1e9;
+      if (a + b < c + d || (a + b === c + d && w > h)) { cut(i0, j0, im, j1, a); cut(im, j0, i1, j1, b); } else { cut(i0, j0, i1, jm, c); cut(i0, jm, i1, j1, d); }
+    };
+    for (let j = 0; j < NV; j += 32) for (let i = 0; i < NU; i += 48) { const i1 = Math.min(NU, i + 48), j1 = Math.min(NV, j + 32); cut(i, j, i1, j1, err(i, j, i1, j1)); }
+    for (let q = 0; q < leaf.length; q += 4) for (const j of [leaf[q + 1], leaf[q + 3]]) used[j * cols + leaf[q]] = used[j * cols + leaf[q + 2]] = 1;
+    const idx = [], id = new Int32Array(n).fill(-1), out = [], vx = (k) => { if (id[k] < 0) { id[k] = out.length / 3; out.push(pos[k * 3], pos[k * 3 + 1], pos[k * 3 + 2]); } return id[k]; };
+    for (let q = 0; q < leaf.length; q += 4) {
+      const i0 = leaf[q], j0 = leaf[q + 1], i1 = leaf[q + 2], j1 = leaf[q + 3], R = [], put = (i, j) => { const k = j * cols + i; if (used[k]) R.push([i, j, k]); };
+      for (let j = j0; j < j1; j++) put(i0, j); for (let i = i0; i < i1; i++) put(i, j1); for (let j = j1; j > j0; j--) put(i1, j); for (let i = i1; i > i0; i--) put(i, j0);
+      if (R.length === 4) { const [a, c, d, b] = R; idx.push(vx(a[2]), vx(c[2]), vx(b[2]), vx(b[2]), vx(c[2]), vx(d[2])); continue; }
+      while (R.length > 2) {   // (a rectangle with a neighbour's corners on its sides: the ear with the shortest cut first; never one that leaves a flat rest)
+        let best = -1, bl = 1e9;
+        for (let t = 0, m = R.length; t < m; t++) {
+          const a = R[(t + m - 1) % m], b = R[t], c = R[(t + 1) % m]; if ((b[0] - a[0]) * (c[1] - a[1]) === (b[1] - a[1]) * (c[0] - a[0])) continue;
+          if (m > 3) { let fi = true, fj = true; for (let s = 0; s < m; s++) if (s !== t) { if (R[s][0] !== a[0]) fi = false; if (R[s][1] !== a[1]) fj = false; } if (fi || fj) continue; }
+          const l = Math.hypot((c[0] - a[0]) * 1.5, c[1] - a[1]); if (l < bl) { bl = l; best = t; }
+        }
+        if (best < 0) break;
+        const m = R.length; idx.push(vx(R[(best + m - 1) % m][2]), vx(R[best][2]), vx(R[(best + 1) % m][2])); R.splice(best, 1);
+      }
+    }
+    return { pos: new Float32Array(out), idx };
+  }
   function build(T3, scene, opt) {
     lay(opt && opt.narrow ? 'p' : 'l'); mesh(!!(opt && opt.low));
     let verts = 0, geo = 0;   // (verts: as drawn, every instance; geo: the geometries' own, each once)
@@ -314,7 +369,7 @@
     /* the ground: a grid in the plan's pixels (beyond the picture's edges, for the drag; the mountains' rows closer), lifted to the land;
        its picture (groundTex) is looked up by the footprint pixel in the shader, so the coast and the snow stand where the plan has them */
     const f = fields(), NU = MNU, cols = NU + 1, vs = VS;
-    const NV = vs.length - 1, nv = cols * (NV + 1), pos = new Float32Array(nv * 3), gh = new Float32Array(nv);
+    const NV = vs.length - 1, nv = cols * (NV + 1), pos = new Float32Array(nv * 3), gh = new Float32Array(nv), near = new Uint8Array(nv);
     for (let j = 0; j <= NV; j++) for (let i = 0; i < cols; i++) {
       const k = j * cols + i, u = lerp(U0, U1, i / NU), fl = flat(u, vs[j]); gh[k] = bil(f.h, u, vs[j]);
       pos[k * 3] = fl[0]; pos[k * 3 + 1] = gh[k]; pos[k * 3 + 2] = fl[1];
@@ -332,6 +387,7 @@
         let bd = 1e9, by = 0, bw = 0;
         for (const si of c) { const q = SG[si], dx = q[2] - q[0], dz = q[3] - q[1], L2 = dx * dx + dz * dz || 1e-9, t = clamp(((x - q[0]) * dx + (z - q[1]) * dz) / L2, 0, 1), ex = q[0] + dx * t - x, ez = q[1] + dz * t - z, d = Math.hypot(ex, ez) - q[6];
           if (d < bd) { bd = d; by = q[4] + (q[5] - q[4]) * t; bw = q[6]; } }
+        if (bd < 1.5) near[k] = 1;   // (thin: the ground under a road keeps to the fine grid)
         if (bd > 7) continue;
         const pq = proj(x, z), fr = step(16, 26, segD(pq[0], pq[1], RIVER)); if (fr <= 0) continue;
         const yb = by - .05, t = Math.max(0, bd), h = gh[k], dh = h - yb, y = h - (1 - KT) * dh * (1 - step(0, .5 + .9 * Math.abs(dh), t));
@@ -339,9 +395,7 @@
       }
       MG = Float32Array.from(gh);
     }
-    const idx = [];
-    for (let j = 0; j < NV; j++) for (let i = 0; i < NU; i++) { const a = j * cols + i, b = a + 1, c = a + cols, d = c + 1; idx.push(a, c, b, b, c, d); }
-    const g = new T3.BufferGeometry(); g.setAttribute('position', new T3.BufferAttribute(pos, 3)); g.setIndex(idx);
+    const tm = thin(pos, NU, NV, near), g = new T3.BufferGeometry(); g.setAttribute('position', new T3.BufferAttribute(tm.pos, 3)); g.setIndex(tm.idx);
     const fog = scene.fog || { color: new T3.Color(0x3d4a5a), near: 250, far: 600 }, G = (x) => Number(x).toFixed(6);
     const gtx = groundTex(T3);   // (the soft shadows of the trees and the buildings: baked into it at the end of the build (shadowTex), one picture looked up, not two: the phone's limit, 14. 12.; no noise per pixel either: the phone's limit, 15. 12.)
     add(new T3.Mesh(g, new T3.ShaderMaterial({
@@ -599,13 +653,13 @@
     const roofs = new T3.InstancedMesh(pr, lam({ color: 0xffffff }), tops.length); roofs.frustumCulled = false;
     tops.forEach(([x, y, z, w, d, c, a], i) => { roofs.setMatrixAt(i, m4.compose(p3.set(x, y, z), q.setFromAxisAngle(up, (typeof a === 'number' ? a : 0)), sc.set(w * 1.06, Math.min(w, d) * .55, d * 1.06))); roofs.setColorAt(i, tc(cl.setRGB(c[0], c[1], c[2]))); });
     add(roofs, tops.length);
-    const hs = new T3.SphereGeometry(1, 10, 4, 0, PI * 2, 0, PI / 2);
+    const hs = weld(T3, new T3.SphereGeometry(1, 10, 4, 0, PI * 2, 0, PI / 2));
     const dm = new T3.InstancedMesh(hs, lam({ color: 0xffffff }), domes.length); dm.frustumCulled = false;
     domes.forEach(([x, y, z, r, h, c], i) => { dm.setMatrixAt(i, m4.compose(p3.set(x, y, z), q.identity(), sc.set(r, h, r))); dm.setColorAt(i, tc(cl.setRGB(c[0], c[1], c[2]))); });
     add(dm, domes.length);
 
     /* the trees: round ones in groups on the plain, pines on the mountains' edges */
-    const rg2 = crownGeo(T3); rg2.translate(0, 1, 0);
+    const rg2 = weld(T3, crownGeo(T3)); rg2.translate(0, 1, 0);
     const NR = 5200, round = new T3.InstancedMesh(rg2, lam({ color: 0xffffff, vertexColors: true }), NR); round.frustumCulled = false;
     const free = (u, v) => { const L = landH(u, v); if (onDio(u, v)) return null; { const w = toWorld(u, v); if (VH.some(h => Math.hypot(h[0] - w[0], h[1] - w[2]) < 3.6)) return null; } return L.s < -8 && L.lk < .01 && L.r < .01 && segD(u, v, RIVER) > 16 && !PLACES.some(p => Math.abs(p.u - u) < 70 && Math.abs(p.v - v + -30) < 50) && !ROADS.some(r => segD(u, v, r.p) < 14) && segD(u, v, LOOP.concat([LOOP[0]])) > 18 ? L : null; };
     let n = 0;
@@ -648,8 +702,8 @@
     // the firs: the mountains' forests, by the same cover as the ground's picture (up the slopes to the tree line, off the faces and the open massif)
     /* drawn cheaply (the phone's limit, 14. 12.): the firs in KS strips across the map, each culled when the camera does not see it (its own
        bounding sphere), and the far ones (beyond FAR from the camera's middle, the fog's own) as a 3-sided cone: on a phone a few pixels tall */
-    const cg = new T3.ConeGeometry(1, 1, 5, 1, true); cg.translate(0, .5, 0); shadeY(T3, cg, 0, 1, .55, 1.25);   // (a fir: dark at its foot, its tip in the light)
-    const cf = new T3.ConeGeometry(1, 1, 3, 1, true); cf.translate(0, .5, 0); shadeY(T3, cf, 0, 1, .55, 1.25);   // (a far fir)
+    const cg = new T3.ConeGeometry(1, 1, 5, 1, true); cg.translate(0, .5, 0); shadeY(T3, cg, 0, 1, .55, 1.25); weld(T3, cg);   // (a fir: dark at its foot, its tip in the light)
+    const cf = new T3.ConeGeometry(1, 1, 3, 1, true); cf.translate(0, .5, 0); shadeY(T3, cf, 0, 1, .55, 1.25); weld(T3, cf);   // (a far fir)
     {   // (DET3: iglavci v nižini, ob robovih gozdov in v skupinah)
       const PL = []; const pine = (u, v) => { const L = free(u, v); if (!L || L.s > -18 || CLRn(u, v) > .76 || PTHd(u, v) < .009) return; const w = toWorld(u, v); PL.push([w[0], w[1] - .25, w[2], lerp(2.3, 3.8, rnd()), rnd()]); };
       for (const [cu, cv, r, k] of WOODS) for (let i = 0; i < 0; i++) { const a = rnd() * PI * 2, d = lerp(.6, 1.05, rnd()) * r; pine(cu + Math.cos(a) * d, cv + Math.sin(a) * d * .55); }
