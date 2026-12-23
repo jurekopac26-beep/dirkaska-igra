@@ -163,7 +163,18 @@
     const CA = new Chunks(512, true), CG = new Chunks(512, true), ASP = [0.95, 0.95, 0.97], GRV = [0.92, 0.88, 0.8], LINE = [2.6, 2.6, 2.6], NA = 5;
     const inside = (x, z) => { const q = nrNear(x, z); return q.i >= 0 && q.dd < 0.25; };
     const uv = (p, k) => [p[0] / k, -p[2] / k];
-    for (const [sf, pts] of R0) {
+    // (popis #1627, 1) no edge line where it would lie on another raceway's asphalt (two layouts side by side or one leaving another are
+    // one sheet of tarmac: the line ran across it): a line's point within another raceway's ribbon, 0.6 m in from its edge; not past
+    // that raceway's ends (where OSM's next way carries on, the line carries on too)
+    const SEG = R0.map(([sf, pts]) => ({ r: KD_RACE_HW(sf) - 0.6, pts }));
+    const onOther = (x, z, self) => {
+      for (let j = 0; j < SEG.length; j++) { if (j === self) continue; const { r, pts } = SEG[j], n = pts.length;
+        for (let k = 0; k + 3 < n; k += 2) { const ax = pts[k], az = pts[k + 1], dx = pts[k + 2] - ax, dz = pts[k + 3] - az, dd = dx * dx + dz * dz; if (dd < 1e-6) continue;
+          let t = ((x - ax) * dx + (z - az) * dz) / dd; if ((t < 0 && k === 0) || (t > 1 && k + 4 >= n)) continue; t = Math.max(0, Math.min(1, t));
+          if ((x - ax - dx * t) ** 2 + (z - az - dz * t) ** 2 < r * r) return true; } }
+      return false;
+    };
+    for (let ri = 0; ri < R0.length; ri++) { const [sf, pts] = R0[ri];
       const gv = sf === 5, hw = KD_RACE_HW(sf), C = gv ? CG : CA, col = gv ? GRV : ASP, UVK = gv ? 6 : 8;
       const P = []; for (let k = 0; k + 1 < pts.length; k += 2) P.push([pts[k], pts[k + 1]]);
       const cum = [0]; for (let k = 1; k < P.length; k++) cum.push(cum[k - 1] + Math.hypot(P[k][0] - P[k - 1][0], P[k][1] - P[k - 1][1]));
@@ -171,7 +182,7 @@
       const pos = (t) => { let k = 1; while (k < cum.length - 1 && cum[k] < t) k++; const f = (t - cum[k - 1]) / Math.max(1e-6, cum[k] - cum[k - 1]);
         return [lerp(P[k - 1][0], P[k][0], f), lerp(P[k - 1][1], P[k][1], f)]; };
       const secs = [];   // the cross-sections: NA points (x, y, z, ok), the edge lines' points
-      for (let t = 0; t <= Lr + 1e-6;) {
+      const mk = (t, base) => {
         const [cx, cz] = pos(t), [ex, ez] = pos(Math.min(Lr, t + 0.5)), [bx2, bz2] = pos(Math.max(0, t - 0.5)), dl = Math.hypot(ex - bx2, ez - bz2) || 1, nx = -(ez - bz2) / dl, nz = (ex - bx2) / dl;
         const rd = nrDist(cx, cz);
         if (rd < 200) {
@@ -183,12 +194,21 @@
             p.x = cx + nx * hi; p.z = cz + nz * hi; p.o = hi; p.ok = true; p.moved = true; }
           for (const p of row) p.y = nrGround(p.x, p.z) + 0.06;
           const ln = gv ? null : [-1, 1].map(sd => { const o0 = sd * (hw - 0.45), o1 = sd * (hw - 0.3), x0 = cx + nx * o0, z0 = cz + nz * o0, x1 = cx + nx * o1, z1 = cz + nz * o1;
-            return inside(x0, z0) || inside(x1, z1) ? null : [[x0, nrGround(x0, z0) + 0.09, z0], [x1, nrGround(x1, z1) + 0.09, z1]]; });
-          secs.push({ row, ln });
-          if (row.some(p => p.ok)) { exclPush(cx, cz, hw + 1.5); if (rd < 60) CR.avoid(cx, cz, hw + 1); }
-        } else secs.push(null);
+            return inside(x0, z0) || inside(x1, z1) || onOther(x0, z0, ri) || onOther(x1, z1, ri) ? null : [[x0, nrGround(x0, z0) + 0.09, z0], [x1, nrGround(x1, z1) + 0.09, z1]]; });
+          if (base && row.some(p => p.ok)) { exclPush(cx, cz, hw + 1.5); if (rd < 60) CR.avoid(cx, cz, hw + 1); }
+          return { row, ln, t, rd };
+        }
+        return { t, rd, none: true };
+      };
+      const okSig = (S) => S.none ? '' : S.row.map(p => p.ok ? 1 : 0).join('');
+      // (popis #1627, 1) where the ribbon meets the lap's barrier (the points outside it change from one section to the next) the sections
+      // are halved down to 0.2 m: its end follows the barrier's back smoothly, not in teeth of a whole step
+      const fine = (A, B, d) => { if (d > 3 || B.t - A.t < 0.2 || okSig(A) === okSig(B)) return; const M = mk((A.t + B.t) / 2, false); fine(A, M, d + 1); secs.push(M.none ? null : M); fine(M, B, d + 1); };
+      for (let t = 0, prev = null; ;) {
+        const S = mk(t, true); if (prev && S.rd < 60) fine(prev, S, 0);
+        secs.push(S.none ? null : S); prev = S;
         if (t >= Lr) break;
-        t = Math.min(Lr, t + (rd < 40 ? 1.5 : 3));
+        t = Math.min(Lr, t + (S.rd < 40 ? 1.5 : 3));
       }
       for (const [ja, jb] of kdSpans(secs)) {
         const A = secs[ja], B = secs[jb];
