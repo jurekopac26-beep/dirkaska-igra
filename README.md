@@ -25,6 +25,8 @@ Levo pred, na sredi po, desno razlika; odločitev uporabnika 23. 12. 2026. Velik
 | --- | --- |
 | `llogara-hisa-472-440m.jpg`, `llogara-hisa-472-455m.jpg` | spodnji del obeh hiš je kamnit zid do pod okni |
 | `llogara-hisa-472-izrez.jpg` | povečano: levo pred, desno po; zgoraj 440 m, spodaj 455 m |
+| `llogara-podstavek-440-440m.jpg`, `llogara-podstavek-440-455m.jpg` | ista prva hiša (stoji pri 472 m, vidna od 440 m): kamnit spodnji del v nadstropjih po 3 m z okni; levo stanje pred obema spremembama |
+| `llogara-podstavek-440-izrez.jpg` | povečano: levo pred, desno po; zgoraj 440 m, spodaj 455 m |
 
 Cesta, ograje, višine in rob trka so enaki. Rastline in skale so razporejene kot v drugi fazi; manjkajo samo
 tam, kjer stojijo nove stvari. Pri 75, 1.200, 2.270 in 6.400 m je razlika 0 % slikovnih pik.
