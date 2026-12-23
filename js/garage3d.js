@@ -7781,6 +7781,9 @@ const Garage3D = (function () {
   // (N20, the user 15. 12. late: »popravi kamera«: the camera over the open bay its own, not the rig's (the rig's distance goes with
   // the screen's shape, the user's zoom and turn): straight before the car's nose, looking down into the bay, the bay whole at the
   // middle of the free part of the screen (bayFree: the page's buttons, an open menu's top), as near as takes it in; blended by k)
+  // (a truck's one-piece front, hinged at the nose (KAMEN PUŠČAVA, ZRCALNI VLAK): its free edge is by the cab, so »before the free
+  // edge« is over the cab's roof, which hid the bay: there from the car's side, a little from the cab's end, in under the raised front.
+  // Low cars hinged so (JASTREB 6, HUDOURNIK 26) have nothing in the way: as the others)
   const BAYC = { on: false, L: null, k: 0, top: 0, bot: 0, t: 0, b: 0 }, _Bp = new V3(), _Bd = new V3(), _Bq = new THREE.Quaternion(), _Bm = new THREE.Matrix4(), _Bx = new V3(), _By = new V3(), _Bz = new V3();
   function bayFree(top, bot) { BAYC.top = top || 0; BAYC.bot = bot || 0; }
   function bayCamStep(dt, oy) {
@@ -7789,12 +7792,12 @@ const Garage3D = (function () {
     BAYC.k = cv === cur ? clamp(BAYC.k + (ok ? dt / 1.5 : -dt / 0.7), 0, 1) : 0;   // (#1766: in slowly, 1.5 s, at once and smooth (sine); out as before)
     if (BAYC.k <= 0 && !ok) { CAMB.bay = null; BAYC.L = null; BAYC.b = 0; return; }
     if (!BAYC.L) return;
-    const BL = BAYC.L, e = EZ.sine(BAYC.k), pitch = 0.92;
-    cv.v.bodyG.updateMatrixWorld(true); _Bp.copy(BL.loc((BL.hx + BL.fx) / 2, BL.yb + 0.08, 0)).applyMatrix4(cv.v.bodyG.matrixWorld);
-    _Bd.set(Math.sign(BL.fx - BL.hx) || 1, 0, 0).applyQuaternion(cv.v.grp.getWorldQuaternion(_Bq)); _Bd.y = 0; _Bd.normalize();
+    const BL = BAYC.L, e = EZ.sine(BAYC.k), side = Math.abs(BL.hx) > Math.abs(BL.fx) + 0.3 && BL.ye > 1.5, pitch = side ? 0.75 : 0.92;
+    cv.v.bodyG.updateMatrixWorld(true); _Bp.copy(BL.loc((BL.hx + BL.fx) / 2 - (side ? 0.1 : 0), side ? BL.ye - 0.5 : BL.yb + 0.08, 0)).applyMatrix4(cv.v.bodyG.matrixWorld);
+    _Bd.set((Math.sign(BL.fx - BL.hx) || 1) * (side ? 0.4 : 1), 0, side ? 1 : 0).applyQuaternion(cv.v.grp.getWorldQuaternion(_Bq)); _Bd.y = 0; _Bd.normalize();
     const top = BAYC.top || 0, bot = BAYC.bot > top + 50 ? Math.min(H, BAYC.bot) : H, ke = dt > 0 ? 1 - Math.exp(-dt * 7) : 1;
     if (!BAYC.b) { BAYC.t = top; BAYC.b = bot; } else { BAYC.t += (top - BAYC.t) * ke; BAYC.b += (bot - BAYC.b) * ke; }
-    const free = clamp((BAYC.b - BAYC.t) / H, 0.25, 1), wb = BL.z * 2 * 1.04 + 0.06, hb = Math.abs(BL.fx - BL.hx) * Math.sin(pitch) + 0.3;
+    const free = clamp((BAYC.b - BAYC.t) / H, 0.25, 1), len = Math.abs(BL.fx - BL.hx), wid = BL.z * 2, wb = (side ? len * 1.2 : wid * 1.04) + 0.06, hb = (side ? wid : len) * Math.sin(pitch) + 0.3;
     // (a narrow screen: the lens wider, not the camera farther: it stays under the hall's roof and its beams)
     const need = Math.max(wb / 2 / (W / H), hb / 2 / free), Dm = Math.min(3.3, (4.1 - _Bp.y) / Math.sin(pitch)), tv = clamp(need / Dm, 0.306, 0.75), fv = Math.atan(tv) * 360 / Math.PI, D = Math.max(0.9, need / tv);
     _Bz.copy(_Bd).multiplyScalar(Math.cos(pitch)); _Bz.y = Math.sin(pitch); _Bx.set(_Bd.z, 0, -_Bd.x); _By.crossVectors(_Bz, _Bx);
