@@ -159,7 +159,7 @@
     }
 
     /* ---- the side road's mouth at 4700 m, right: the rails end before it and begin after it ---- */
-    if (B) for (const sr of T.def.sideRoads || []) if (sr[1] > 0 && Math.abs(sr[0] - 4700) < 5) mouthTape(sr, sStart + 4683, sStart + 4710);
+    if (B) for (const sr of T.def.sideRoads || []) if (sr[1] > 0 && Math.abs(sr[0] - 4700) < 5) mouthTape(sr, sStart + 4680, sStart + 4710);   // (from 4680 m: its first stake stands behind the rail's end, no gap between them)
 
     /* ---- the finish: marshals at the line, the ambulance, the road closed beyond the cars' park ---- */
     {

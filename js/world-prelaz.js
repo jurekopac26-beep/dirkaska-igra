@@ -139,7 +139,7 @@
       cars: [[0.9, 0.9, 0.88], [0.86, 0.86, 0.84], [0.16, 0.3, 0.62], [0.62, 0.5, 0.32], [0.55, 0.56, 0.58], [0.66, 0.16, 0.14]],   // (no black or very dark car: CLAUDE.md)
       roofs: [[0.62, 0.63, 0.64], [0.5, 0.3, 0.22], [0.55, 0.56, 0.58], [0.42, 0.24, 0.18]],
       sheep: 1, portal: 0, far: { lo: [0.3, 0.42, 0.2], hi: [0.3, 0.36, 0.22], dw: [0.22, 0.3, 0.14], snow: 9000 },
-      bkEnd: 14, bkJoin: 12, cragK: 0.45,   // (m: the walls between the legs run out into the slope, two less than 12 m apart are one; the few crags small and sunk into it)
+      bkEnd: 14, bkJoin: 12, mouthLap: 0.6, cragK: 0.45,   // (m: the walls between the legs run out into the slope, two less than 12 m apart are one; the few crags small and sunk into it)
     },
     // Sogeri (the Owen Stanley foothills above Port Moresby, Papua New Guinea): the Sogeri road up the Laloki gorge to the plateau, the slopes
     // under tall dry grass (kunai) with pale eucalypts, a dense tropical forest of broadleaves (L.trop) in the gully of the river, grey-brown
@@ -695,7 +695,7 @@
     const RN = L.hills ? railNeed() : null;   // (L.hills: known here already, the verge without its ditch where no rail stands, the hills' soft limits there)
     // the side roads (def.sideRoads, from OpenStreetMap; def.sideLook: only for the look, closed at the barrier, the cars never in one): their mouths
     // and surfaces in the road's chunks below, the verge at their surface across the mouths (stubVerge), the edge line broken there
-    const SB = stubGeo({ gCol: plGCol, gravC: L.shoulder, shC: L.shoulder, line: 'none' });
+    const SB = stubGeo({ gCol: plGCol, gravC: L.shoulder, shC: L.shoulder, line: 'none', lap: L.mouthLap });
     // L.embank (Bâlea; the bank's fall per metre): where the ground falls away under the barrier the road stands on an earth bank down to its toe, not on
     // a stepped edge: the toe's distance from the barrier per section (0: none). Inside a bend it stays short of where the sections would cross, it ends
     // before another leg and within 9 m (a drop over 2.6 m without that room keeps its wall), and it moves at most 0.5 m a section

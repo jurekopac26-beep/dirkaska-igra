@@ -117,3 +117,22 @@ Popis in ocene po drugem krogu (obcestje do 60 m; cesta je povsod enaka: asfalt,
 - **B314, ustje stranske ceste (4700 D)**: tik za mejo vožnje je napet varnostni trak v dveh vrstah, na kolih ob makadamu. Trk in meja sta nespremenjena. Vir (ugandska pravila relijev 2025, `kanaba-dan-dirke.md`) navaja trak čez križišča kot splošno pravilo, ne za ta kraj; bran je bil samo povzetek iskalnika, ne PDF. Trak je del dneva dirke: z `?dan=0` ga ni.
 - **Zmogljivost** (`perf.test.mjs`, NIZKA): povprečno 214 klicev risanja in 576 tisoč oglišč, največ 277 in 718 tisoč.
 - **Neznano, vprašanja** (OSM in višinski modeli tega nimajo): videz črt, ograj in bankin; fasade in višina podstavkov hiš; ali je pri 4380–4600 L zid ali zemeljska brežina; ali v ustju pri 4700 D v resnici stoji kaj stalnega (ograja, zapora, količki): dokaza ni, zato brez dneva dirke meja tam ni označena.
+
+## Druga faza realizma, B381 (23. 12. 2026)
+
+Veja `dodelava/kanaba-faza-2` nad `dodelava/kanaba-odgovori`. Vsa proga s kamero za avtom na vsakih 100 m, primerjana z OSM (OSM API) in Copernicus GLO-30. L/D = levo/desno v smeri vožnje.
+
+- **Primerjava z OSM**: os ceste odstopa po sredini 0,6 m (248 točk); vse stavbe OSM do 120 m od osi in vse poti, ki se stikajo s cesto, so v igri. Nova napaka v legi ni dokazana.
+- **Popravljeno, ustji stranskih cest (2384 L, 4700 D)**: čez makadam je tekla svetla črta. To je bila špranja med zaobljenim vogalom in trakom odcepa, skozi katero se je videla bankina; vogal zdaj sega 0,6 m pod trak (`mouthLap`, samo Kanaba).
+- **Popravljeno, vrzel ~3 m (4681 D)**: varnostni trak se začne pri koncu ograje. Meja vožnje in trki so nespremenjeni.
+- Slika: `docs/slike/kanaba/faza-2-pred-po.webp`.
+- **Višine, samo zapis (pobočja ureja #2102)**: do 30 m od osi so tla v igri večinoma 2–15 m drugačna od GLO-30 (največ ~21 m), pri 4300–4800 m pa tudi dlje, 60–120 m od osi, do ~34 m. GLO-30 ima celico 30 m in meri tudi krošnje, zato vkopov in nasipov ob sami cesti ne dokaže.
+
+Vprašanja (`docs/slike/kanaba/faza-2-vprasanja.webp`), nič od tega ni spremenjeno:
+
+- **A, 2400 D**: ograja se ob hiši prekine in kolovoz se konča tik za mejo vožnje, brez stika s cesto. Ali je dovoz v resnici speljan do asfalta? (ograje: #2119)
+- **B, 4300 L**: ograja med krakoma serpentine se konča na planoti, preden doseže zavoj. Kje se konča v resnici, v virih ni.
+- **C, 4400 L**: med zgornjim in spodnjim krakom je del brežina in del zid; kaj stoji v resnici, v virih ni (#2102).
+- **D, 4600 D**: pobočje pod cesto je temno in strmo (#2102).
+- **Pot OSM w1249344226** (`unclassified`, neasfaltirana, 83 m levo od d ≈ 2132) se ceste ne dotika in je ni v igri. Ali naj se nariše?
+- **Stalna ograja ob ustju 4700 D** ostaja odprto vprašanje.
