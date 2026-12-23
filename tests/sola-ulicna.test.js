@@ -140,6 +140,27 @@ check('without rivals: none, no traffic, the drive still scored', B.R.length ===
 S.stop(); S.drop();
 D.nastavi({ tekmeci: true, promet: true });
 
+// »Na progo« nose to nose with a standing traffic car (the driving line is in the oncoming lane there): one tap and the automatic drive goes on
+{
+  const H = run(true, { sec: 120, until: (o) => o.st.faza === 'dirka' && o.t > o.fazaAt.dirka + 1 }), race = H.race, P = H.P;
+  const step = (n) => { for (let i = 0; i < n; i++) { C.aiControl(P, race, DT); race.step(DT); S.step(DT, P); } };
+  const nose = (s) => { const i = T.idx(s), d = T.rl[i] * 0.5; P.place(T.px[i] + T.nx[i] * d, T.pz[i] + T.nz[i] * d, T.hd[i]); P.q = T.query(P.x, P.z, i, P.q); P.sPrev = P.q.s; P.vx = P.vz = 0; P.dist = P.q.s - T.startS; };
+  // the nearest traffic car ahead where the line is in its lane
+  let t = null;
+  for (let i = 0; i < 60 / DT && !t; i++) { P.inThr = 0; P.inBrk = 0.1; P.inSteer = 0; P.inHand = 1; race.step(DT); S.step(DT, P); t = D.promet().find((c) => c.s > 1480 && c.s < 1700 && T.rl[T.idx(c.s - 5)] * 0.5 < -1.4) || null; }
+  check('a traffic car where the driving line is in its lane', !!t, t && 's ' + t.s.toFixed(1));
+  if (t) {
+    nose(t.s - 5); const s0 = P.q.s; step(Math.round(4 / DT)); const s1 = P.q.s;
+    check('nose to nose with it, the automatic drive stands', s1 - s0 < 3, 'moved ' + (s1 - s0).toFixed(1) + ' m');
+    race.rescue(P); step(1);
+    const d = P.q.d, p = { x: P.x, z: P.z, h: P.h, l: P.m.len, w: P.m.wid };
+    check('one tap: in the right-hand lane, on nobody', d > 0.2 && !D.promet().some((c) => boxHit(p, { x: c.x, z: c.z, h: c.h, l: c.len, w: c.wid })) && !H.R.some((c) => boxHit(p, { x: c.x, z: c.z, h: c.h, l: 4.3, w: 1.8 })), 'd ' + d.toFixed(2));
+    step(Math.round(4 / DT));
+    check('… and it drives on (20 m in 4 s)', P.q.s - s1 > 20, 'moved ' + (P.q.s - s1).toFixed(1) + ' m');
+  }
+  S.stop(); S.drop();
+}
+
 // Jezero and Toskana
 for (const id of ['jezero', 'toskana']) {
   const d = C.TRACKS.find(x => x.id === id), t = d && new C.Track(d);

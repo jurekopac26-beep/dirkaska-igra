@@ -6023,7 +6023,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   }
   function twGap(c, L) {   // seconds behind the leader L at the last mark c passed (null: none yet)
     const k = (tw.n.get(c) || 0) - 1; if (k < 0 || k >= (tw.n.get(L) || 0)) return null;
-    return tw.t.get(c)[k] - tw.t.get(L)[k];
+    return Math.max(0, tw.t.get(c)[k] - tw.t.get(L)[k]);   // (never below nought: the leader passed that mark after c and has gone by since, or was put on the grid ahead)
   }
   const twCode = (c) => c.isPlayer ? tr('TI') : (String(c.name).split(/[\s.]+/).filter(Boolean).pop() || '?').slice(0, 3).toUpperCase();   // (M. Kovač -> KOV)
   function twHUD(dt) {

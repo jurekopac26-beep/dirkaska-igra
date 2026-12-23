@@ -68,7 +68,7 @@
   let race = null, T = null, cx = null, V = null, cars = [], ctl = [], t10 = null;
   const mine = [false, false, false];
   const R = [0, 1, 2].map(() => ({ mode: 'off', slot: -1, stopT: 0, stopped: false, fin: -1, slow: false }));
-  const U = { want: false, pPlace: 0, ph: 'idle', t: 0, phT: 0, sStop: 1171, next: 0, tg: 0, pT: 0, order: [], hits: [], respT: 0 };
+  const U = { want: false, pPlace: 0, ph: 'idle', t: 0, phT: 0, sStop: 1171, next: 0, tg: 0, pT: 0, order: [], hits: [], respT: 0, pb: undefined };
   const voz = { vmin: Infinity, rings: [false, false, false], rT: 0, aT: 0, pts: 0, done: false };
   const st = { faza: 'idle', naloge: [], kontakti: { voznja: 0, dirka: 0 }, promet: [], tekmeci: [] };
   const dk = { mesto: 0, vseh: 4, odstevanje: 0, doCilja: 0, napredek: 0, cas: 0 };
@@ -267,6 +267,23 @@
     }
     st.promet.length = 0;
     for (const t of TR) if (t.on) st.promet.push({ x: t.x, z: t.z, h: t.h });
+  }
+  // »Na progo« in the streets: Race.rescue puts the player on the driving line, which lies in the oncoming lane in places, in front of the
+  // same traffic car that stands there waiting for them, so neither ever moved and every tap put them back in the same spot. Here the
+  // player goes on to a free place in the right-hand lane, and the traffic by them and on the next 30 m is gone (it comes back at the far end)
+  function resen() {
+    const P = race.player, s0 = P.q.s;
+    if (P.locked || s0 < TAKE || s0 > T.len - 12) return;
+    const free = (s, d) => { at(s, d, _p); const h = T.hd[_p.i]; return race.cars.every((c) => c === P || !touch(_p.x, _p.z, h, lenOf(P), widOf(P), c.x, c.z, c.h, lenOf(c), widOf(c), 0.3)); };
+    let s = s0, d = CALM;
+    find: for (const ds of [0, -3, -6, 3, 6]) for (const dd of [CALM, 3.3, 0.4]) if (free(s0 + ds, dd)) { s = s0 + ds; d = dd; break find; }
+    at(s, d, _p);
+    const i = _p.i, v = speed(P), h = T.hd[i];
+    P.place(_p.x, _p.z, h); if (T.hasElev) P.y = P.py = T.hy[i];
+    P.vx = Math.cos(h) * v; P.vz = Math.sin(h) * v;
+    P.q = T.query(P.x, P.z, i, P.q); P.sPrev = P.q.s; P.dist += P.q.s - s0;
+    for (const t of TR) if (t.on && t.s > s - 8 && t.s < s + 30) t.on = false;
+    U.respT = 0;
   }
   // a car's box against a traffic car's (the four corners of each in the other, with a margin)
   function boxIn(bx, bz, bh, hx, hz, x, z, m) {
@@ -480,7 +497,7 @@
       if (t10 && typeof t10.free !== 'function') t10 = null;
       ctx.state[ID] = st;
       Object.assign(st, { faza: 'idle', naloge: [], promet: [], tekmeci: [] }); st.kontakti.voznja = st.kontakti.dirka = 0;
-      U.ph = 'idle'; U.pT = 0; TR.length = 0;   // (U.want kept: vodenje may have started the task already)
+      U.ph = 'idle'; U.pT = 0; U.pb = undefined; TR.length = 0;   // (U.want kept: vodenje may have started the task already)
       // the STOP line: where the approach street crosses z 189.75 (svet-mesto's junction J0)
       U.sStop = 1171;
       for (let s = 1150; s < 1180; s += 0.25) if (at(s, 0, _p).z >= 189.75) { U.sStop = s; break; }
@@ -497,6 +514,8 @@
       if (!race) return;
       if (U.want) reset();
       if (U.ph === 'idle') return;
+      const pb = race.putT ? race.putT.get(P) : undefined;
+      if (pb !== U.pb) { U.pb = pb; if (pb !== undefined) resen(); }
       if (cars.length) rivals(dt);
       if (TR.length) traffic(dt);
       contacts();
