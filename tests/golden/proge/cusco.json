@@ -153,12 +153,12 @@
  },
  "world": {
   "cusco": {
-   "meshes": 542,
-   "verts": 765796,
-   "instances": 2471,
+   "meshes": 538,
+   "verts": 765336,
+   "instances": 2365,
    "props": 125,
-   "crowd": 235,
-   "world": "390c8110",
+   "crowd": 129,
+   "world": "73af80d5",
    "propsHash": "e0bf9ca2",
    "floor": "49738014/6580",
    "groups": {
@@ -167,7 +167,7 @@
     "-:MeshBasicMaterial": "e565fff9",
     "rob:MeshLambertMaterial": "bdf7132",
     "roadside-ways:MeshLambertMaterial": "6f397dba",
-    "crowd:MeshLambertMaterial": "1d551fca",
+    "crowd:MeshLambertMaterial": "a41ce54e",
     "irFar:MeshLambertMaterial": "669bb43f",
     "flags:MeshLambertMaterial": "afbe0ee4",
     "ao:MeshBasicMaterial": "4c1df61b",

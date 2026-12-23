@@ -15,6 +15,8 @@
 //    stock part ids (the wing's range in 'spoiler', the lamps' in 'headL' / 'headR'); Render.deliMesh: the part alone where it sits, a
 //    vehicle without a mount: null and its body the stock one; a car's own lamp shape (mounts.zarometi.shape: PANTER's triangles,
 //    JASTREB's lamps the noses of their glass domes): every option within it, its lens bulging
+//  - the vehicles in three parts (over every car and option it took more than 35 min on GitHub): every third one here, the others in
+//    deli-2.test.js and deli-3.test.js (DELI_KOS=2/3, 3/3; DELI_KOS=1/1: all of them in one)
 //   node tests/deli.test.js
 'use strict';
 const fs = require('fs');
@@ -108,7 +110,8 @@ const IH = R.kitInfo('hudournik');
 check('HUDOURNIK 26: the shell within its own 1575 (po odločitvi uporabnika 23. 12.), Normalni and Visoki; the engine cover a part of its own', IH.budget.outer === 1575 && [IH, IH.hi].every(q => q.status === 'ok' && q.tris.outer <= 1575 && q.tris.inner <= q.budget.inner) &&
   !!IH.ranges.cover && IH.ranges.cover.o[1] > IH.ranges.cover.o[0], `${IH.tris.outer}/${IH.tris.inner}, Visoki ${IH.hi.tris.outer}/${IH.hi.tris.inner}`);
 // every vehicle with mounts (KOLIBRI; the trial's PANTER, JASTREB, TITAN): each element it has a mount for, all 16 options  (AVTI: only the changed cars)
-const MOUNTED = samoAvti(C.MODELS.filter(m => m.kit && m.def.mounts)), rows = [], fails = [], over = [], wheelsBad = [], rangeBad = [];
+const [KOS, KOSOV] = (process.env.DELI_KOS || '1/3').split('/').map(Number);
+const MOUNTED = samoAvti(C.MODELS.filter(m => m.kit && m.def.mounts)).filter((m, i) => i % KOSOV === KOS - 1), rows = [], fails = [], over = [], wheelsBad = [], rangeBad = [];
 const HIDDEN = ['filter_zraka', 'cip', 'turbo', 'akumulator', 'vzmeti', 'amortizerji', 'stabilizatorji', 'dim_gum'];   // (js/deli/skriti.js: drawn in the inner block, under the bonnet and in the arches)
 for (const M of MOUNTED) { const S0 = R.kitInfo(M.id), mo = M.def.mounts;
   for (const id of Object.keys(mo).filter(id => D.has(id))) for (let k = 1; k <= 16; k++) {   // (every element drawn that it has a mount for: sklop 2's too)

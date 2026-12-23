@@ -14,7 +14,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     csp: { bx: 0.15, coast: -0.05, thr: 0, liftP: 0.12, pwr: 0.06, out: 1.05, turn: 1.1, w: 1.02, tv: 0.8 },
     stats: { power: 10, grip: 10, weight: 10, drift: 3 },
     expect: { t100: [2.38, 2.7], vmax: [259, 273], latG: [2.82, 2.94], d100: [17.6, 19.2] },   // (measured 2.52 / 266 / 2.88 / 18.3)
-    price: 600000, pk: 'unl', field: ['hudournik'],
+    price: 480000, pk: 'unl', field: ['hudournik'],
     snd: { kind: 'v8hi', hz: 1.7, loud: 1.2 },
     partNames: { nose: 'nose and front wing', podL: 'left side pod', podR: 'right side pod', cover: 'engine cover' },
     parts: { set: 'none', ht: 0.98, y0: 0.05,
@@ -80,7 +80,10 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.box(-2.3, 0.26, 0, 0.03, 0.06, 0.1, 0, [1, 0.12, 0.08]);                      // the rain light
           for (const sd of [-1, 1]) { bar([0.15, 0.6, sd * 0.3], [0.2, 0.7, sd * 0.42], 0.01, CF); K.box(0.2, 0.68, sd * 0.45, 0.06, 0.05, 0.13, 0, P); }   // the mirrors
           // the wheel-wake winglets over the front tyres (on the brake ducts)
-          for (const sd of [-1, 1]) K.wingPlank(K.fx + 0.12, 0.76, K.fx - 0.12, 0.79, 0.012, sd * (K.hw - 0.17), sd * (K.hw + 0.02), CF);
+          for (const sd of [-1, 1]) {
+            K.wingPlank(K.fx + 0.12, 0.76, K.fx - 0.12, 0.79, 0.012, sd * (K.hw - 0.2), sd * (K.hw + 0.02), CF);
+            bar([K.fx, 0.46, sd * (K.hw - 0.18)], [K.fx, 0.78, sd * (K.hw - 0.18)], 0.018, CF);   // (its strut, up the tyre's inner side from the upper wishbone)
+          }
         });
         // ---- the slim engine cover with the airbox over the head, hinged at the tail: 'cover' ----
         K.part('cover', () => {

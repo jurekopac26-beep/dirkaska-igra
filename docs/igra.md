@@ -312,10 +312,10 @@ Na naslovnem zaslonu tapni **Prvenstvo** in izberi serijo dirk: **Legende** (Bat
 
 ## Kariera
 
-Gumb **Kariera** na naslovnem zaslonu odpre kariero: z dirkami služiš denar, z njim kupuješ avte in nadgradnje. **Začni kariero** ti da 10.000 kovančkov in avto PICO TURBO. Dokler je kariera vklopljena, gumb na naslovnem zaslonu kaže, koliko denarja imaš (npr. »Kariera · 12.300 🪙«). Denar v igri so **kovančki** (🪙), evrov ni.
+Gumb **Kariera** na naslovnem zaslonu odpre kariero: z dirkami služiš denar, z njim kupuješ avte in nadgradnje. **Začni kariero** ti da 10.000 kovančkov in avto LEV S. Dokler je kariera vklopljena, gumb na naslovnem zaslonu kaže, koliko denarja imaš (npr. »Kariera · 12.300 🪙«). Denar v igri so **kovančki** (🪙), evrov ni.
 
 - **Nagrade:** po vsaki dirki, ki jo pripelješ do cilja (tudi v prvenstvu), dobiš denar glede na mesto (zmagovalec 15.000 kovančkov, zadnji 750 kovančkov; v dirki z več kot 13 avti po mestu samem: 15.000, 11.250, 8.750 kovančkov … in od 13. mesta naprej 750 kovančkov). Daljša dirka prinese več (dirka do 4,8 km 0,6-krat toliko, na 8 km enkrat, od 20 km naprej 2,5-krat), težja težavnost tudi (lahka 0,7-krat, srednja enkrat, težka 1,4-krat, super težka 1,8-krat). Za najhitrejši krog dirke dobiš še 1.250 kovančkov, za prvo štartno mesto v kvalifikacijah 2.500 kovančkov. Naslov prvaka prinese 50.000 kovančkov, 2. mesto v prvenstvu 25.000 kovančkov in 3. mesto 15.000 kovančkov (pomnoženo s težavnostjo). Na kronometrih dobiš 12.500 kovančkov, 7.500 kovančkov ali 3.750 kovančkov za zlato, srebrno ali bronasto medaljo, 5.000 kovančkov za osebni rekord, sicer 1.250 kovančkov. Vse te nagrade so v dražjem avtu večje: pomnožene s korenom iz cene avta, deljene s 50.000 kovančkov (avto do 50.000 kovančkov enkrat, za 200.000 kovančkov dvakrat, od 1.250.000 kovančkov naprej petkrat; zaokroženo na 50 kovančkov). Z odstopom ni nagrade. Nagrada piše na zaslonu z rezultati. Nagrade poti kariere so posebej (spodaj).
-- **Avti:** v izbiri avta imajo vozila, ki jih še nimaš, ceno: od 7.500 kovančkov za kart MRAVLJA do 1.400.000 kovančkov za hiperšportnik ŠKORPIJON H (npr. RAKETA 16V 22.000 kovančkov, MIŠKA 35.000 kovančkov, LEV S 36.000 kovančkov, PICO TURBO 48.000 kovančkov, KAZE RS 62.000 kovančkov, VIHAR V8 68.000 kovančkov, TITAN 500.000 kovančkov, TAIFUN LM 600.000 kovančkov, FORMULA ORKAN 650.000 kovančkov; vse cene so v razpredelnicah v razdelku **Vozni park**). Gumb Naprej postane **Kupi**. Z avtom, ki ga nimaš, ne moreš dirkati. V garaži kariere so vsa vozila po kategorijah (v vsaki najprej najcenejše), kupljena so označena.
+- **Avti:** v izbiri avta imajo vozila, ki jih še nimaš, ceno: od 7.500 kovančkov za kart MRAVLJA do 1.400.000 kovančkov za hiperšportnik ŠKORPIJON H (npr. RAKETA 16V 22.000 kovančkov, MIŠKA 35.000 kovančkov, KAZE RS 62.000 kovančkov, VIHAR V8 68.000 kovančkov, TITAN 500.000 kovančkov, TAIFUN LM 600.000 kovančkov, FORMULA ORKAN 650.000 kovančkov; vse cene so v razpredelnicah v razdelku **Vozni park**). Gumb Naprej postane **Kupi**. Z avtom, ki ga nimaš, ne moreš dirkati. V garaži kariere so vsa vozila po kategorijah (v vsaki najprej najcenejše), kupljena so označena.
 - **Nadgradnje:** za vozila do 50.000 kovančkov stane vsaka stopnja 4.000 kovančkov, 7.000 kovančkov ali 12.000 kovančkov, za dražja sorazmerno več, največ dvakrat toliko (od 100.000 kovančkov naprej; zaokroženo na 100 kovančkov). Cena je napisana na gumbu, preskočene stopnje se plačajo zraven. Kupljenih delov ne moreš prodati.
 - **Pot kariere · Atlas (1.0; logika `js/kariera.js`, dolina `js/kariera-dolina.js`, posnetki `docs/kariera/`):** **pet stopenj** (46 dogodkov pri 65 progah): **Začetnik** (lahka težavnost, vsaj 7 dogodkov), **Klub** (srednja, 8), **Celina** (težka, 9), **Legende** (težka, 10) in **Prvaki** (super težka, 10). Dogodke sestavi pravilo iz pravih prog (testnih prog in prog na odločanju ni nikjer), zato nova prava proga nastopi sama; stopnja z več pokali zraste, da ima vedno dirko, kronometer in dvoboj, nagrade pa se zmanjšajo z dolžino poti (vsi avti ob ~koncu poti).
   - **Dolina:** trak stopnje na zaslonu Kariera (»STAGE 1 · ROOKIE« in zvezdice do naslednje stopnje) odpre 3D dolino: cesta s pokrajino, ob njej zatiči dogodkov z zvezdicami in vrata stopenj. Vleka premika pogled vzdolž ceste, gumbi stopenj ob robu (pokonci desno, ležeče levo) ga prestavijo do vrat (zaklenjene imajo ključavnico). Dotik zatiča odpre kartico dogodka (pokonci od spodaj, ležeče z desne): vrsta in stopnja, proge, število dirk, kilometri, krogi, tekmeci, težavnost, osvojene zvezdice z najboljšim izidom, kovanci za vsako število zvezdic in gumb za dirko; zaklenjen dogodek pove, koliko zvezdic manjka ali kateri razred avta potrebuješ. Dolina je zemljevid menija; dirka ostane s kamero za avtom.
@@ -726,22 +726,21 @@ Vsak avto ima svoj motor, sestavljen iz vžigov njegovih valjev: štirivaljnik L
 
 ## Vozni park
 
-V igri je **59 vozil** v desetih kategorijah, od karta s 30 KM do pošastnega tovornjaka s 1496 KM. Vsa so izmišljena: imena, oblike in napisi ne posnemajo nobene prave znamke. Vsako ima svoj 3D model, svoje vozne lastnosti (Moč, Oprijem, Lahkost, Drift), svoj zvok motorja (od dvovaljnika in dvotaktnega motorja karta do V12, rotacijskega motorja, hibrida, elektromotorja in turbo dizla tovornjaka) in se ob trkih razbija po delih (glej **Razpadanje vozil**).
+V igri je **64 vozil** v desetih kategorijah, od karta s 30 KM do pošastnega tovornjaka s 1496 KM. Vsa so izmišljena: imena, oblike in napisi ne posnemajo nobene prave znamke. Vsako ima svoj 3D model, svoje vozne lastnosti (Moč, Oprijem, Lahkost, Drift), svoj zvok motorja (od dvovaljnika in dvotaktnega motorja karta do V12, rotacijskega motorja, hibrida, elektromotorja in turbo dizla tovornjaka) in se ob trkih razbija po delih (glej **Razpadanje vozil**).
 
 - **Izbira:** na vrhu zaslona za izbiro avta sta vrstici s kategorijami in z vozili izbrane kategorije (v karieri s ceno ali kljukico, če je vozilo že tvoje). ◀ ▶ listata po vozilih kategorije (pod imenom vozila piše npr. »Mali avti · 3/7«). Na igralnem plošku LB / RB listata po vozilih, X / Y pa po kategorijah. Enak vrstni red (in X / Y) velja pri izbiri avta za prvenstvo in v sobi dirke s prijatelji, v garaži kariere pa so vozila po kategorijah v istem vrstnem redu. V novem meniju na koraku s progo tap na avto (v 3D, z vetrom okoli njega; nad njim majhen napis z imenom modela) odpre garažo, njena puščica nazaj (in *IZBERI PROGO*) te vrne naravnost na isto progo, z avtom iz garaže, če je tvoj. Slika proge s kamero 1 je zemljevid poti od zgoraj (opis menija je v `README.md`, »Nov meni«). **Tap na avto** na vrtljivi plošči (pod njim piše »Tapni avto za garažo«) odpre garažo (`garaza.html`) s tem avtom v izbrani barvi; njena puščica nazaj te vrne na izbiro avta na isti avto, **Nazaj** pa potem tja, od koder si izbiro odprl (opis garaže je v `README.md`).
-- **Tekmeci:** z novimi vozili (razen SOKOL R in PANTER 6) vozijo vsi tekmeci isti model kot ti, vsak v svoji barvi in s svojo številko, tako kot s formulo in prototipom. Tovornjakov, limuzin in pošastnih tovornjakov je na progi manj, ker so veliki: TITAN in PREDSEDNIK največ 9, GOLJAT 7, KAMEN PUŠČAVA 5, TITAN CISTERNA 5 (polje samo iz tovornjakov s cisterno, brez dopolnitve), ZRCALNI VLAK 3 (samo vlaki, brez dopolnitve). Polje je vseeno polno (21 tekmecev, v Nürburgu 99): ta vozila so enakomerno razporejena po štartni vrsti (prvo na prvem mestu), ostala mesta zapolnijo počasnejši navadni avti s skoraj enakim tempom (krog na Nürburgu, Bathurstu in Spa): s TITAN-om in KAMNOM KOLIBRI in MIŠKA, z GOLJATOM BLISK 30 in KOLIBRI, s PREDSEDNIKOM BLISK 30, SKAKAČ 1600 in KOLIBRI (`fill` v opisu vozila; brez njega bi bilo polje manjše). S SOKOL R, PANTER 6 in starejšimi cestnimi avti dirkaš kot doslej proti KAZE RS, VORTEX 4WD, PICO TURBO in STREGA MR.
+- **Tekmeci:** z novimi vozili (razen SOKOL R in PANTER 6) vozijo vsi tekmeci isti model kot ti, vsak v svoji barvi in s svojo številko, tako kot s formulo in prototipom. Tovornjakov, limuzin in pošastnih tovornjakov je na progi manj, ker so veliki: TITAN in PREDSEDNIK največ 9, GOLJAT, MAMUT, NOSOROG MT in SLON MT po 7, KAMEN PUŠČAVA 5, TITAN CISTERNA 5 (polje samo iz tovornjakov s cisterno, brez dopolnitve), ZRCALNI VLAK 3 (samo vlaki, brez dopolnitve). Polje je vseeno polno (21 tekmecev, v Nürburgu 99): ta vozila so enakomerno razporejena po štartni vrsti (prvo na prvem mestu), ostala mesta zapolnijo počasnejši navadni avti s skoraj enakim tempom (krog na Nürburgu, Bathurstu in Spa): s TITAN-om in KAMNOM KOLIBRI in MIŠKA, z GOLJATOM BLISK 30 in KOLIBRI, s PREDSEDNIKOM BLISK 30, SKAKAČ 1600 in KOLIBRI (`fill` v opisu vozila; brez njega bi bilo polje manjše). S SOKOL R, PANTER 6 in starejšimi cestnimi avti dirkaš kot doslej proti KAZE RS, VORTEX 4WD, PICO TURBO in STREGA MR.
 - V predstavitveni dirki na naslovnem zaslonu ob vsakem obisku vozi drug, naključno izbran model.
-- Kdor je imel izbran avto, ki ga v igri ni več, ima zdaj namesto njega LEV S (tudi v karieri, z rekordi in duhom).
+- Kdor je imel izbran avto, ki ga v igri ni več, ima zdaj namesto njega LEV S (tudi v karieri, z rekordi in duhom). Upokojeni so tudi PICO TURBO (naslednik LEV S), STREGA MR (MERJASEC V8) in VORTEX 4WD (RIS G): izbrati ali kupiti jih ni več mogoče, vozijo jih samo še tekmeci (s svojo staro karoserijo in imenom naslednika).
 
 ### Mali avti
 
 | Vozilo | Pogon | Moč | Masa | Cena | Opis |
 |---|---|---|---|---|---|
-| **PICO TURBO** | prednji | 291 KM | 1040 kg | začetni | Lahek in okreten, rad podvija; začetni avto kariere. |
 | **MIŠKA** | zadnji, motor zadaj | 52 KM | 560 kg | 35.000 kovančkov | Italijanski mestni malček iz 60-ih, predelan za dirke: pokrov motorja vedno priprt. |
 | **KOLIBRI** | prednji | 64 KM | 680 kg | 12.000 kovančkov | Japonski žepni hot hatch iz 90-ih: škatlast, lahek in živahen, s strešnim spojlerjem. |
 | **RAKETA 16V** | prednji | 340 KM | 1080 kg | 22.000 kovančkov | Oglat hot hatch iz 80-ih: štirje okrogli žarometi, rdeča črta na odbijačih in pragovih. Vozi kot LEV S (isti motor, prestave, masa in oprijem). |
-| **LEV S** | prednji | 340 KM | 1080 kg | 36.000 kovančkov | Lahek trivratni hatchback z velikimi mandljastimi žarometi, živahen v ovinkih. |
+| **LEV S** | prednji | 340 KM | 1080 kg | začetni | Lahek trivratni hatchback z velikimi mandljastimi žarometi, živahen v ovinkih; začetni avto kariere. |
 | **LEV KABRIO** | prednji | 299 KM | 1150 kg | 40.000 kovančkov | Kabriolet družine LEV: kovinska streha zložena v prtljažnik, dva sedeža in roll bar. |
 | **OSA R** | 4WD | 422 KM | 1450 kg | 55.000 kovančkov | Sodoben hot hatch s pogonom 4x4: široki blatniki, črna streha in velik strešni spojler. Najhitrejši mali avto (0–100 hitreje od LEV S). |
 | **KUNA S** | prednji | 347 KM | 1190 kg | 30.000 kovančkov | Vroči hečbek s prednjim pogonom za drift: bela streha, visoko krilo, zlata platišča. |
@@ -754,7 +753,6 @@ V igri je **59 vozil** v desetih kategorijah, od karta s 30 KM do pošastnega to
 | **KAZE RS** | zadnji | 356 KM | 1240 kg | 62.000 kovančkov | Rad obrne rep, rojen za drift. |
 | **SOKOL R** | zadnji | 340 KM | 1260 kg | 65.000 kovančkov | Japonski kupe z dvojnim turbo rotacijskim motorjem, dvižnimi žarometi in račjim repom. |
 | **PANTER 6** | zadnji, motor zadaj | 394 KM | 1350 kg | 125.000 kovančkov | Športni kupe z motorjem zadaj: okrogla žarometa, poševna zadnjica in kitov rep. |
-| **VORTEX 4WD** | 4WD | 404 KM | 1400 kg | 78.000 kovančkov | Veliko oprijema, stabilen tudi na robu. |
 | **JELEN GT** | zadnji | 544 KM | 1650 kg | 280.000 kovančkov | Gran turismo z V12 spredaj: dolg pokrov motorja, hiter in miren na dolgih ravninah. |
 | **ŠAKAL D** | zadnji | 761 KM | 1350 kg | 180.000 kovančkov | Sodoben tekmovalni drift kupe: široki blatniki, veliko krilo in velik zasuk koles. Največ točk za drift od vseh vozil (meritev kot v avtošoli Drift). |
 | **RIS G** | 4WD | 544 KM | 1360 kg | 85.000 kovančkov | Širok kupe 4x4 za gimkano: veliko krilo, široki blatniki in zajemalka na strehi. |
@@ -764,7 +762,6 @@ V igri je **59 vozil** v desetih kategorijah, od karta s 30 KM do pošastnega to
 
 | Vozilo | Pogon | Moč | Masa | Cena | Opis |
 |---|---|---|---|---|---|
-| **STREGA MR** | zadnji, motor na sredini | 385 KM | 1180 kg | 95.000 kovančkov | Oster in živahen, hitro zavrti. |
 | **PERUN V12** | zadnji, motor na sredini | 571 KM | 1490 kg | 500.000 kovančkov | Klinast superšportnik iz 80-ih s škarjastimi vrati, dovodi NACA in ogromnim krilom. |
 | **MODRAS V10** | 4WD | 639 KM | 1450 kg | 260.000 kovančkov | Sodoben superšportnik z V10 na sredini in ostrimi šesterokotnimi linijami. |
 | **ŠKORPIJON H** | 4WD | 925 KM | 1550 kg | 1.400.000 kovančkov | Hibridni hiperšportnik: izpuha na vrhu, nizka kabina, krila ga držijo ob cesti. |
@@ -778,6 +775,7 @@ V igri je **59 vozil** v desetih kategorijah, od karta s 30 KM do pošastnega to
 | **JASTREB 6** | zadnji | 272 KM | 1250 kg | 130.000 kovančkov | Britanski GT iz 60-ih: dolg pokrov motorja, ovalna maska in žična platišča. |
 | **VIHAR V8** | zadnji | 517 KM | 1540 kg | 68.000 kovančkov | Ameriški »muscle car« iz 70-ih z velikim V8 (glej spodaj). |
 | **GAD 7L** | zadnji | 408 KM | 1100 kg | 190.000 kovančkov | Ameriški roadster iz 60-ih z velikim V8, stranskimi izpuhi in razširjenimi blatniki. |
+| **SOVA 55** | zadnji | 258 KM | 900 kg | 40.000 kovančkov | Dirkalna barchetta iz 50-ih: vzglavnik za voznikom, nizek vetrobran in žična kolesa. |
 
 ### Reli
 
@@ -815,8 +813,8 @@ V igri je **59 vozil** v desetih kategorijah, od karta s 30 KM do pošastnega to
 | **FORMULA ORKAN** | zadnji, motor na sredini | 1000 KM | 798 kg | 650.000 kovančkov | Dirkalnik formule z odprtimi kolesi in krili (glej spodaj). |
 | **TAIFUN LM** | zadnji, motor na sredini | 762 KM | 960 kg | 600.000 kovančkov | Prototip za vzdržljivostne dirke (glej spodaj). |
 | **OREL GT3** | zadnji, motor na sredini | 558 KM | 1280 kg | 550.000 kovančkov | Dirkalnik GT3: kabina naprej, zračnik na strehi, veliko krilo s stranicama in difuzor. Tekmeci so izmenoma OREL GT3 in TIGER GT (mešano polje razreda GT3, krog enako hiter): OREL je hitrejši na ravninah in pri zaviranju, TIGER GT v ovinkih. |
-| **HUDOURNIK 26** | zadnji, motor na sredini | 843 KM | 800 kg | 600.000 kovančkov | Sodoben dirkalnik formule: varovalni lok nad voznikom, velika krila in podvozje. |
-| **SRŠEN 3** | zadnji, motor na sredini | 571 KM | 720 kg | 450.000 kovančkov | Sodoben dirkalnik formule razred nižje: varovalni lok, okrogle stranice, šestvaljnik. |
+| **HUDOURNIK 26** | zadnji, motor na sredini | 843 KM | 800 kg | 480.000 kovančkov | Sodoben dirkalnik formule: varovalni lok nad voznikom, velika krila in podvozje. |
+| **SRŠEN 3** | zadnji, motor na sredini | 571 KM | 720 kg | 360.000 kovančkov | Sodoben dirkalnik formule razred nižje: varovalni lok, okrogle stranice, šestvaljnik. |
 
 ### Tovornjaki
 
@@ -834,6 +832,7 @@ V igri je **59 vozil** v desetih kategorijah, od karta s 30 KM do pošastnega to
 | **JEŽEK E** | prednji | 218 KM | 1350 kg | 35.000 kovančkov | Retro električni mestni avto z LED pasovi: tih, takoj pospeši, a je težak. |
 | **STRELA EV** | 4WD | 598 KM | 1720 kg | 160.000 kovančkov | Električni hiperšportnik s štirimi motorji (glej spodaj). |
 | **VIDRA E** | 4WD | 653 KM | 2050 kg | 90.000 kovančkov | Električni fastback z dvema motorjema za drift: steklena streha, svetlobna pasova. |
+| **MROŽ E** | 4WD | 816 KM | 3000 kg | 88.000 kovančkov | Električni pickup 4x4 z dvema motorjema: zaprt nos s svetlobnim pasom, odprt keson. |
 
 ### Posebni
 
@@ -843,6 +842,10 @@ V igri je **59 vozil** v desetih kategorijah, od karta s 30 KM do pošastnega to
 | **GOLJAT** | 4WD | 1496 KM | 4500 kg | 300.000 kovančkov | Pošastni tovornjak: lupina poltovornjaka na cevni šasiji in ogromna kolesa. |
 | **SUPERKOMBI** | zadnji, motor na sredini | 707 KM | 1250 kg | 450.000 kovančkov | Dirkalni kombi iz 80-ih in 90-ih z dirkalnim motorjem na sredini. |
 | **VRAN 01** | 4WD | 680 KM | 2150 kg | 75.000 kovančkov | Izvenserijski velik terenec 4x4 s trdo streho, vitlom in rezervnim kolesom zadaj. |
+| **LOS 4x4** | 4WD | 653 KM | 2300 kg | 58.000 kovančkov | Dolg ročno grajen terenec 4x4 s petimi vrati, strešnim prtljažnikom in dihalko. |
+| **MAMUT** | 4WD | 1496 KM | 4700 kg | 260.000 kovančkov | Pošastni tovornjak: zaprta škatlasta lupina terenca na cevni šasiji in ogromna kolesa. |
+| **NOSOROG MT** | 4WD | 1496 KM | 4800 kg | 250.000 kovančkov | Pošastni tovornjak: zaprta lupina dostavnega kombija, kratek nos in visoka streha. |
+| **SLON MT** | 4WD | 1496 KM | 4200 kg | 220.000 kovančkov | Pošastni tovornjak: lupina dvovratnega kupeja s položno streho, dolg pokrov motorja. |
 
 ### Dirkalni tovornjak TITAN
 
