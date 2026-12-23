@@ -1395,17 +1395,23 @@
  [
   "ghoufi",
   {
-   "kbps": 700,
-   "speed": 60,
-   "back": 75,
-   "up": 48,
-   "ahead": 38,
-   "fogNear": 165,
-   "fogFar": 630,
-   "places": [],
+   "places": [
+    {
+     "n": "Oasis Palm Grove",
+     "d": 455
+    },
+    {
+     "n": "Canyon Rim",
+     "d": 1135
+    },
+    {
+     "n": "Cliff",
+     "d": 1380
+    }
+   ],
    "alt": [
-    724,
-    741
+    722,
+    729
    ]
   }
  ],

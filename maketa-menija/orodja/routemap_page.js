@@ -119,6 +119,7 @@ window.RM = (function () {
     lake: [[-0.2, 0x587637], [1.2, 0x6d7d44]],
     city: [[-0.2, 0x6f7a44], [1.2, 0x7d8450]], monaco: [[-0.2, 0x7a7a52], [0.8, 0x8a8666], [1.4, 0x9a9478]],
     nring: [[-0.2, 0x3e5a2a], [1.2, 0x4f6a32]], spa: [[-0.2, 0x44602e], [1.2, 0x52703a]], rbring: [[-0.2, 0x4f6c30], [0.8, 0x5b7a3a], [1.4, 0x6d7d58]], suzuka: [[-0.2, 0x55683a], [1.2, 0x62763f]],
+    ghoufi: [[-0.2, 0x826a4c], [1.2, 0x8d7453]],   // (the dry plateau: its longer road leaves the middle of the map to this land)
   };
   function trackBounds(T) {   // (a world without its own bounds, e.g. a city: the track's own box)
     const b = { minX: 1e9, maxX: -1e9, minZ: 1e9, maxZ: -1e9 }; for (let i = 0; i < T.N; i++) { b.minX = Math.min(b.minX, T.px[i]); b.maxX = Math.max(b.maxX, T.px[i]); b.minZ = Math.min(b.minZ, T.pz[i]); b.maxZ = Math.max(b.maxZ, T.pz[i]); }
