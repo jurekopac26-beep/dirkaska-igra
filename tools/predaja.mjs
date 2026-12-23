@@ -7,7 +7,7 @@
 //   node tools/predaja.mjs --test "OK 12 testov"    the result of npm run test:related (or --test-datoteka <file>; without both
 //                                                   test-results/related.txt, if it exists: its last line)
 //   node tools/predaja.mjs --kratko [--seja-ime <ime>] [--pr <št.>]   the 5-line handoff for send_message (docs/predaja.md, O-2-17)
-//   node tools/predaja.mjs --tabla                  also the last lines of the board #382 (gh api; optional, at most --tabla-vrstic 5)
+//   node tools/predaja.mjs --tabla                  also the last lines of the board #2098 (gh api; optional, at most --tabla-vrstic 5)
 // Merge commits are left out (a fresh main merged into the branch is not work).
 // What it lists: the changed files by theme (names only), the open questions (keys »vprasanje `ključ`« / »vprasanja: a, b« in the commit
 // messages, and lines the branch added to docs/vprasanja.md), what is left (commit lines that start with TODO, »ostane« or »ostane:«),
@@ -90,7 +90,7 @@ export function build(d) {
   L.push('Odprta vprašanja: ' + (q.keys.length || q.lines.length ? [...q.keys.map(k => '`' + k + '`'), ...q.lines].join('; ') : 'ni.'));
   L.push('Ostane: ' + (d.left.length ? d.left.join('; ') + '.' : 'nič.'));
   L.push('Testi (`npm run test:related`): ' + (d.test || 'ni shranjenega rezultata, poženi pred potiskom') + '.');
-  if (d.tabla && d.tabla.length) L.push('Tabla #382: ' + d.tabla.map(t => cut(t, 80)).join(' | '));
+  if (d.tabla && d.tabla.length) L.push('Tabla #2098: ' + d.tabla.map(t => cut(t, 80)).join(' | '));
   if (d.seja) L.push('', d.seja);
   return L.join('\n') + '\n';
 }
@@ -127,7 +127,7 @@ function main() {
   }
   let tabla = null;
   if (has('--tabla')) {
-    const r = spawnSync('gh', ['api', 'repos/{owner}/{repo}/issues/382/comments?per_page=5&direction=desc', '--jq', '.[-1:] | .[] | .body'], { encoding: 'utf8' });
+    const r = spawnSync('gh', ['api', 'repos/{owner}/{repo}/issues/2098/comments?per_page=5&direction=desc', '--jq', '.[-1:] | .[] | .body'], { encoding: 'utf8' });
     const n = +(opt('--tabla-vrstic', '5')) || 5;
     tabla = r.status === 0 ? r.stdout.split('\n').map(s => s.trim()).filter(s => s && !/^(---|_Generated)/.test(s)).slice(0, n) : null;
   }
