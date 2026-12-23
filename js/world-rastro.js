@@ -506,12 +506,16 @@
 
     /* ---- the bends' signs (CURVA and the number) 30 m before each, on the right, facing the cars coming up; three chevrons on the outside of each
        hairpin; the place boards (the waterfall, the mist warning on the ladder, the plateau) ---- */
-    out.tableDrogovi = [];
+    out.tableDrogovi = []; out.tableCurva = [];
     (def.curves || []).forEach(([d, , turn], k) => {
       const [px, pz, ii] = onSide(sStart + d - 30, 1, 0.9);
-      if (!excluded(px, pz)) { const py = caGround(px, pz), g = scen.get(px, pz), u0 = (k % 8) / 8, v1 = 1 - Math.floor(k / 8) / 8;
-        box(g, px, py - 0.2, pz, 0.08, 2.1, 0.08, T.hd[ii], [0.6, 0.61, 0.63]);
-        bannerQ(px, py + 1.2, pz, -T.tx[ii], -T.tz[ii], 0.85, 0.85, v1 - 1 / 8, v1, u0, u0 + 1 / 8, ban2);
+      if (!excluded(px, pz)) { const py = caGround(px, pz), g = scen.get(px, pz), u0 = (k % 8) / 8, v1 = 1 - Math.floor(k / 8) / 8, steel = [0.6, 0.61, 0.63];
+        // (where the wall holds the road up, the ground lies 4 to 18 m below: the board at the road's edge, held by the wall like the chevrons below: the user's choice rastro-table-curva 1, 23. 12. 2026; for the look only)
+        const naZidu = !!zid[1][ii] && py < T.hy[ii] - 1, by = naZidu ? T.hy[ii] + 1.15 : py + 1.2, foot = naZidu ? T.hy[ii] + 0.3 : py - 0.2, drog = naZidu ? by + 0.7 - foot : 2.1;
+        box(g, px, foot, pz, 0.08, drog, 0.08, T.hd[ii], steel);
+        if (naZidu) { const [ax, az] = onSide(sStart + d - 30, 1, 0.57); for (const h of [0.4, 0.8]) box(g, ax, T.hy[ii] + h, az, 0.06, 0.06, 0.66, T.hd[ii], steel); }
+        out.tableCurva.push({ n: k + 1, d: +(d - 30).toFixed(1), zid: naZidu, drog: +drog.toFixed(2), noga: +(foot - (naZidu ? T.hy[ii] : py)).toFixed(2), tabla: +(by - T.hy[ii]).toFixed(2) });
+        bannerQ(px, by, pz, -T.tx[ii], -T.tz[ii], 0.85, 0.85, v1 - 1 / 8, v1, u0, u0 + 1 / 8, ban2);
         exclPush(px, pz, 1.5); CR.avoid(px, pz, 0.8); }
       const c = T.corners.find(q => sStart + d >= q.i0 * T.ds - 6 && sStart + d <= q.i1 * T.ds + 6); if (!c || c.sev < 2) return;
       const out_ = -turn, cell = turn > 0 ? 30 : 31, u0 = (cell % 8) / 8, v1 = 1 - Math.floor(cell / 8) / 8;
