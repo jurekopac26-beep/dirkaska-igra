@@ -92,8 +92,8 @@
     // inside (the inner block): the steering wheel and its column, the console with its lever, the dash's screen, the door cards, the
     // rear headrests
     const xSW = xCowl - 0.45, ySW = clr + 0.72, zSW = -0.37;
-    K.cyl([xSW + 0.015, ySW + 0.006, zSW], [xSW - 0.015, ySW - 0.006, zSW], 0.18, DK, { n: 8, capA: DK, capB: DK, inner: true, part: 'body' });
-    K.bar([xSW, ySW, zSW], [xCowl - 0.24, ySW + 0.06, zSW], 0.03, DK, { n: 5, inner: true, part: 'body' });
+    K.cyl([xSW + 0.015, ySW - 0.006, zSW], [xSW - 0.015, ySW + 0.006, zSW], 0.18, DK, { n: 8, capA: DK, capB: DK, inner: true, part: 'body' });
+    K.bar([xSW, ySW, zSW], [xCowl - 0.26, clr + 0.63, zSW], 0.03, DK, { n: 5, inner: true, part: 'body' });
     K.box(xB + 0.2, clr + 0.18, 0, 0.9, 0.22, 0.22, 0, IN, null, false, { inner: true, part: 'body' });
     K.box(xB + 0.5, clr + 0.4, 0, 0.05, 0.12, 0.03, 0, DK, null, false, { inner: true, part: 'body' });
     K.box(xCowl - 0.24, clr + 0.66, 0, 0.03, 0.12, 0.22, 0, K.rgb(0x22303c), null, false, { inner: true, part: 'body' });
@@ -103,11 +103,12 @@
       K.box(xB - 0.62, clr + 0.95, sd * 0.38, 0.1, 0.16, 0.24, 0, IN, null, false, { inner: true, part: 'body' }); }
     if (K.hi) {
       // Visoki inside: the binnacle over the dials, the inner mirror, the pedals, the belts, the vents
-      K.box(xSW - 0.18, clr + 0.82, zSW, 0.14, 0.06, 0.3, 0, DK, null, false, { inner: true, part: 'body' });
-      K.box(xCowl - 0.5, H - 0.12, 0, 0.03, 0.06, 0.22, 0, DK, null, false, { inner: true, part: 'body' });
+      // (the mirror hangs under the screen's top edge, the belts run from the B pillars to the buckles, the vents stand 1 cm out of the dash's face)
+      K.box(xSW + 0.18, clr + 0.66, zSW, 0.14, 0.06, 0.3, 0, DK, null, false, { inner: true, part: 'body' });
+      K.box(Bd.crush.x1 - 0.21, H - 0.175, 0, 0.03, 0.06, 0.22, 0, DK, null, false, { inner: true, part: 'body' });
       for (const dz of [-0.08, 0, 0.09]) K.box(xCowl - 0.55, clr + 0.15, zSW + dz, 0.05, 0.08, 0.05, 0, K.rgb(0x4a4d52), null, false, { inner: true, part: 'body' });
-      for (const sd of [-1, 1]) K.bar([x0 - 0.6, S.B + 0.25, sd * (w - 0.12)], [x0 - 0.3, clr + 0.45, sd * 0.12], 0.02, K.rgb(0x3a3d42), { n: 3, inner: true, part: 'body' });
-      for (const z of [-0.5, -0.2, 0.2, 0.5]) K.box(xCowl - 0.27, clr + 0.6, z, 0.02, 0.04, 0.1, 0, K.rgb(0x3a3d42), null, false, { inner: true, part: 'body' });
+      for (const sd of [-1, 1]) K.bar([xB + 0.07, S.B + 0.16, sd * (w - 0.2)], [xB + 0.28, clr + 0.32, sd * 0.13], 0.02, K.rgb(0x3a3d42), { n: 3, inner: true, part: 'body' });
+      for (const z of [-0.5, -0.2, 0.2, 0.5]) K.box(xCowl - 0.4, clr + 0.57, z, 0.02, 0.04, 0.1, 0, K.rgb(0x3a3d42), null, false, { inner: true, part: 'body' });
     }
   };
 })();
