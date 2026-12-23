@@ -294,6 +294,7 @@
     if (dd < 2) { const t = sstep(2, 0.3, dd) * 0.45 * (1 - sn); R = lerp(R, 0.56, t); G = lerp(G, 0.55, t); B = lerp(B, 0.5, t); }
     PLCOL[0] = R; PLCOL[1] = G; PLCOL[2] = B; return PLCOL;
   }
+  API.plGCol = plGCol;   // (the ground's colours at a place: the soft edge of Trebević's scree)
   function plGCol(x, z) {   // the terrain mesh's own vertex colour at (x, z) (bilinear over the grid vertices, each coloured as in plTileGeo)
     const G = API.VR.G, gx = clamp((x - G.x0) / VRC, 1, G.nx - 2.001), gz = clamp((z - G.z0) / VRC, 1, G.nz - 2.001), i = Math.floor(gx), j = Math.floor(gz), u = gx - i, v = gz - j, o = [0, 0, 0];
     for (const [a, b, w] of [[0, 0, (1 - u) * (1 - v)], [1, 0, u * (1 - v)], [0, 1, (1 - u) * v], [1, 1, u * v]]) { const ii = i + a, jj = j + b, h = caGH(ii, jj);
@@ -1530,7 +1531,7 @@
     };
   }
 
-  Object.assign(API, { PL_LOOK, buildPrelaz, treeLod, plGCol });   // (what World and the other worlds use of this one)
+  Object.assign(API, { PL_LOOK, buildPrelaz, treeLod });   // (what World and the other worlds use of this one)
   for (const th of Object.keys(PL_LOOK)) World.keep('caBank', th);   // (the walls' terrain kept between the passes' builds; World.build frees it for the other worlds: caBank.f's closure holds this build's whole world)
   for (const th of Object.keys(PL_LOOK)) World.ext[th] = (scene, tex, opts) => buildPrelaz(scene, tex, opts, PL_LOOK[th]);
 })();
