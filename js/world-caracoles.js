@@ -556,11 +556,13 @@
         }
         for (let i = i0; i <= i1; i += 3) { const p = Q(i, msd, -T.w, 0); exclPush(p[0], p[2], T.w + 3); }   // (nothing grows or lies inside it)
       }
+    }
+    const galDone = () => {   // (called after the railway: its bridge over the road is in the same mesh and fades as the galleries' roofs)
       if (!galG.empty) {
         const gm = new THREE.MeshLambertMaterial({ vertexColors: true }), m = new THREE.Mesh(galG.geometry(), gm); m.renderOrder = 1; m.castShadow = true; m.receiveShadow = true; m.matrixAutoUpdate = false; root.add(m);
         out.dyn.tunnel = { mat: gm, s0: galRanges[0][0], s1: galRanges[galRanges.length - 1][1], ranges: galRanges };   // (Render: the roof fades while the followed car is inside one; Sfx: the engine rings)
       }
-    }
+    };
 
     /* ---- guardrails where the ground falls away and round the outside of the bends (not in the galleries, on the bridge a concrete parapet),
        chevrons on the outside of every hairpin; a marker post every ~50 m where there is neither (knockable where it fits: caProps) ---- */
@@ -628,6 +630,7 @@
        it (concrete, half-buried), its bridges; only within the corridor ---- */
     let nRailway = 0; const bedG = new Chunks(220, true);   // (bedG: the sides of its bed, in the terrain's own material)
     {
+      const RB_CLR = 5.0, RB_GD = 1.5, RB_GRADE = 0.06, steelB = [0.36, 0.25, 0.2], concB = [0.62, 0.6, 0.56];   // (the bridge over the road: clearance, girder depth below the bed, the ramps' grade: estimates)
       const bedR = [0.5, 0.47, 0.43], bedP = [0.58, 0.55, 0.5], stone = [0.56, 0.53, 0.48], rust = [0.42, 0.26, 0.17], shed = [0.6, 0.58, 0.54], shedT = [0.56, 0.5, 0.44];
       for (const r of def.rail || []) {
         const p = r.p, n = p.length / 2, X = (k) => p[2 * k], Z = (k) => p[2 * k + 1], cum = [0];
@@ -637,15 +640,31 @@
         const cut = []; for (let k = 0; k < n - 1; k++) { const mx = (X(k) + X(k + 1)) / 2, mz = (Z(k) + Z(k + 1)) / 2, nn = API.vrNear(mx, mz); cut.push(API.vrDist(mx, mz) > 420 ? 1 : nn.i >= 0 && nn.dd < 3 ? 2 : 0); }   // (1 beyond the corridor, 2 where the road runs over it)
         const bed = r.pot ? bedP : bedR;   // (r.pot: the rails are gone, a footpath on the old bed)
         const inR = (L, a) => L.some(([x0, x1]) => a >= x0 && a <= x1);
+        let rb = null;
         for (const [b0, b1] of r.br) { let k0 = -1, k1 = -1; for (let k = 0; k < n; k++) { if (cum[k] <= b0 - 6) k0 = k; if (k1 < 0 && cum[k] >= b1 + 6) k1 = k; } if (k0 < 0 || k1 < 0) continue;
+          // the bridge over the road (OpenStreetMap: bridge=yes on the railway, layer 1; decision caracoles-most, 23. 12. 2026): the bed is raised so
+          // that the girders' underside clears the road by RB_CLR; its height, the ramps' grade and its look are estimates (no source gives them)
+          let top = -1e9, sA = 1e9, sB = -1e9; if (!r.pot) for (let k = k0; k < k1; k++) if (cut[k] === 2) { const nn = API.vrNear((X(k) + X(k + 1)) / 2, (Z(k) + Z(k + 1)) / 2); sA = Math.min(sA, nn.i * T.ds); sB = Math.max(sB, nn.i * T.ds); for (let j = Math.max(0, nn.i - 12); j <= Math.min(N - 1, nn.i + 12); j++) top = Math.max(top, T.hy[j]); }
+          if (top > -1e9) { const yT = top + RB_CLR + RB_GD;
+            for (let k = k0; k <= k1; k++) ys[k] = Math.max(yT, ys[k]);
+            for (let k = k0 - 1; k >= 0; k--) { const y = yT - RB_GRADE * (cum[k0] - cum[k]); if (y <= ys[k]) break; ys[k] = y; }
+            for (let k = k1 + 1; k < n; k++) { const y = yT - RB_GRADE * (cum[k] - cum[k1]); if (y <= ys[k]) break; ys[k] = y; }
+            // the piers stand just outside the barriers on both sides (the edge the cars meet is not changed): the span between them is over the road
+            const at = (a) => { let k = 0; while (k < n - 2 && cum[k + 1] < a) k++; const t = (a - cum[k]) / Math.max(0.01, cum[k + 1] - cum[k]); return [lerp(X(k), X(k + 1), t), lerp(Z(k), Z(k + 1), t)]; };
+            let aL = 1e9, aR = -1e9; for (let a = cum[k0]; a <= cum[k1]; a += 0.25) { const q = at(a); if (API.vrNear(q[0], q[1]).dd < 1.2) { aL = Math.min(aL, a); aR = Math.max(aR, a); } }
+            for (let k = k0; k < k1; k++) if (cut[k] === 2) cut[k] = 0;
+            rb = { k0, k1, yT, aL: aL - 1.6, aR: aR + 1.6, at }; galRanges.push([sA - 4, sB + 4]); out.caRailBridge = { s0: sA, s1: sB, top: +top.toFixed(2), under: +(yT - RB_GD).toFixed(2), clear: RB_CLR, span: +(aR - aL + 3.2).toFixed(1), piers: [aL - 1.6, aR + 1.6].map(a => { const q = at(a), nn = API.vrNear(q[0], q[1]); return { x: +q[0].toFixed(1), z: +q[1].toFixed(1), i: nn.i, beyond: +nn.dd.toFixed(2) }; }) };
+            continue; }
           for (let k = k0; k <= k1; k++) ys[k] = lerp(ys[k0], ys[k1], (cum[k] - cum[k0]) / Math.max(1, cum[k1] - cum[k0])); }   // (a bridge: straight across)
         for (let k = 0; k < n - 1; k++) {
           const x0 = X(k), z0 = Z(k), x1 = X(k + 1), z1 = Z(k + 1), dx = x1 - x0, dz = z1 - z0, L = Math.hypot(dx, dz) || 1, ux = -dz / L, uz = dx / L, mx = (x0 + x1) / 2, mz = (z0 + z1) / 2;
           if (cut[k]) continue;
           const am = (cum[k] + cum[k + 1]) / 2, y0 = ys[k] + 0.12, y1 = ys[k + 1] + 0.12, g = scen.get(mx, mz), brg = inR(r.br, am);
           const A = (x, z, o, y) => [x + ux * o, y, z + uz * o];
-          g.quadUp(A(x0, z0, -1.7, y0), A(x0, z0, 1.7, y0), A(x1, z1, 1.7, y1), A(x1, z1, -1.7, y1), [bed, bed, bed, bed]);
-          // the bed's sides down to the ground where it is filled; at the road a stone wall closes its end (whether the bridge over the road still stands is not known)
+          const rbk = rb && brg && k >= rb.k0 && k < rb.k1, gd = rbk ? galG : g;   // (the bridge over the road: in the galleries' mesh, it fades while the followed car is under it)
+          gd.quadUp(A(x0, z0, -1.7, y0), A(x0, z0, 1.7, y0), A(x1, z1, 1.7, y1), A(x1, z1, -1.7, y1), [bed, bed, bed, bed]);
+          if (rb && !brg && Math.max(y0 - yg[k], y1 - yg[k + 1]) > 0.6) exclPush(mx, mz, Math.min(14, 3 + 1.9 * Math.max(y0 - yg[k], y1 - yg[k + 1])));   // (nothing grows or lies in the ramps)
+          // the bed's sides down to the ground where it is filled; at the road a stone wall closes its end (the bridge over the road itself is built above: rb)
           if (!brg) for (const sd of [-1, 1]) { const F = (x, z, y, e) => { const h = y - caGround(x + ux * sd * 1.7, z + uz * sd * 1.7); if (h < 0.05) return A(x, z, sd * 1.72, y - 0.1); let q = null; const wm = e < 0 || e >= n - 1 || cut[e] || inR(r.br, (cum[e] + cum[e + 1]) / 2) ? 3 : 12; for (let w = 1; w <= wm; w++) { const p = A(x, z, sd * (1.7 + w), 0), nn = API.vrNear(p[0], p[2]), gy = caGround(p[0], p[2]); if (q && nn.i >= 0 && nn.dd < 1) break; q = p; q[1] = Math.min(y, gy) - 0.15; if (y - gy < w / 1.9) break; } return q; };   // (out at 1.9 in 1 till it meets the ground, never into the road; steep at a stone wall)
             const f0 = F(x0, z0, y0, k - 1), f1 = F(x1, z1, y1, k + 1), n0 = API.vrNear(f0[0], f0[2]), n1 = API.vrNear(f1[0], f1[2]); if ((n0.i >= 0 && n0.dd < 0.6) || (n1.i >= 0 && n1.dd < 0.6)) continue;
             // (the ground's scree, as the terrain round it: its colour, grit and UVs; shaded from the side's own slope at the bed into the ground's at the foot, where it runs out without an edge)
@@ -655,8 +674,14 @@
             for (const [p, q, t] of [[a, b, c], [a, c, d]]) gb.triON(p[0], q[0], t[0], p[1], q[1], t[1], inn, p[2], q[2], t[2], p[3], q[3], t[3]); }
           for (const [e, ex, ez, ey, sg] of [[k - 1, x0, z0, y0, 1], [k + 1, x1, z1, y1, -1]]) if (!r.pot && (cut[e] === 2 || (!brg && e >= 0 && e < n - 1 && !cut[e] && inR(r.br, (cum[e] + cum[e + 1]) / 2)))) { const cx = ex + dx / L * 0.6 * sg, cz = ez + dz / L * 0.6 * sg, bot = Math.min(ey - 1, ...[-2, 0, 2].map(o => caGround(ex + ux * o, ez + uz * o))) - 0.8;
             box(g, cx, bot, cz, 1.4, ey - 0.04 - bot, 4.4, Math.atan2(dz, dx), stone); box(g, cx, ey - 0.05, cz, 1.5, 0.3, 4.5, Math.atan2(dz, dx), [0.62, 0.59, 0.54]); }
-          if (!r.pot) for (const o of [-0.5, 0.5]) g.quadUp(A(x0, z0, o - 0.04, y0 + 0.16), A(x0, z0, o + 0.04, y0 + 0.16), A(x1, z1, o + 0.04, y1 + 0.16), A(x1, z1, o - 0.04, y1 + 0.16), [rust, rust, rust, rust]);
-          if (brg) { box(g, mx, Math.min(y0, y1) - 1.6, mz, L + 0.1, 1.5, 2.6, Math.atan2(dz, dx), [0.32, 0.3, 0.3]); if (k % 3 === 0) box(g, x0, Math.min(caGround(x0, z0), y0 - 2) - 1, z0, 1.6, Math.max(0.5, y0 - caGround(x0, z0) - 0.4), 3.2, Math.atan2(dz, dx), [0.58, 0.55, 0.5]); }
+          if (!r.pot) for (const o of [-0.5, 0.5]) gd.quadUp(A(x0, z0, o - 0.04, y0 + 0.16), A(x0, z0, o + 0.04, y0 + 0.16), A(x1, z1, o + 0.04, y1 + 0.16), A(x1, z1, o - 0.04, y1 + 0.16), [rust, rust, rust, rust]);
+          if (rbk) {   // a through plate girder bridge: two rusted steel girders beside the track, the deck between them, concrete piers outside the barriers
+            const rot = Math.atan2(dz, dx); box(galG, mx, y0 - 0.5, mz, L + 0.1, 0.4, 3.6, rot, [0.3, 0.27, 0.25]);
+            for (const o of [-1.95, 1.95]) { box(galG, mx + ux * o, y0 - 0.12 - RB_GD, mz + uz * o, L + 0.1, RB_GD + 1.0, 0.3, rot, steelB, [0.4, 0.29, 0.23]); box(galG, mx + ux * o, y0 - 0.12 - RB_GD, mz + uz * o, L + 0.1, 0.12, 0.6, rot, steelB, null, true); }
+            for (const o of [-1.95, 1.95]) for (const t of [0.25, 0.75]) box(galG, lerp(x0, x1, t) + ux * o, y0 - 0.12 - RB_GD, lerp(z0, z1, t) + uz * o, 0.12, RB_GD + 0.95, 0.5, rot, steelB, null, true);   // (stiffeners)
+            for (const a of [rb.aL, rb.aR]) if (a > cum[k] && a <= cum[k + 1]) { const q = rb.at(a), bot = Math.min(...[-1.8, 0, 1.8].map(o => caGround(q[0] + ux * o, q[1] + uz * o))) - 0.8, yb = y0 - 0.12 - RB_GD;
+              box(g, q[0], bot, q[1], 1.3, yb - 0.5 - bot, 3.2, rot, concB, null, true); box(g, q[0], yb - 0.5, q[1], 1.7, 0.5, 4.6, rot, concB); exclPush(q[0], q[1], 4); }
+          } else if (brg) { box(g, mx, Math.min(y0, y1) - 1.6, mz, L + 0.1, 1.5, 2.6, Math.atan2(dz, dx), [0.32, 0.3, 0.3]); if (k % 3 === 0) box(g, x0, Math.min(caGround(x0, z0), y0 - 2) - 1, z0, 1.6, Math.max(0.5, y0 - caGround(x0, z0) - 0.4), 3.2, Math.atan2(dz, dx), [0.58, 0.55, 0.5]); }
           if (inR(r.cov, am)) {   // the snow shed: a wall on the uphill side, the roof on posts, scree on top
             const up = API.vrDem(mx + ux * 12, mz + uz * 12) > API.vrDem(mx - ux * 12, mz - uz * 12) ? 1 : -1, H = 5.2, inn = [mx, (y0 + y1) / 2 + 2, mz];
             for (const q of [inn, A(mx, mz, up * 6, (y0 + y1) / 2 + 2)]) g.quadO(A(x0, z0, up * 2.6, y0 - 0.5), A(x1, z1, up * 2.6, y1 - 0.5), A(x1, z1, up * 2.6, y1 + H), A(x0, z0, up * 2.6, y0 + H), q === inn ? [shed[0] * 0.85, shed[1] * 0.85, shed[2] * 0.85] : shed, q);
@@ -668,6 +693,7 @@
         }
       }
     }
+    galDone();
 
     /* ---- Portillo's ski lifts (stopped for the summer): a steel pylon every ~60 m with its cross arm and wheels, the hauling cable, a chair every
        14 m on a chair lift; the stations at both ends ---- */
