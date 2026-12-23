@@ -32,18 +32,18 @@ Najdba telefonskega pregleda 3 (#1627): v prvem nagnjenem ovinku je trava na lev
 
 - **Hišica pri 2.018 m** (odgovor 1): ostane za ograjo; na produ ne stoji (prod se začne pri 2.030 m).
 - **Hišica 17 m² pri 4.080 m, 58 m levo** (odgovor 1): odstranjena.
-- **Konci proda** (odgovor 2, **spremeni vožnjo**): prod je na obrisih iz OSM s poševnim koncem, zunaj njih je trava (`def.traps`, `[od, do]` v metrih od črte, notranji in zunanji rob). V fiziki »Nova« skupaj 25.740 → 13.500 m²:
+- **Konci proda** (odgovor 2, **spremeni vožnjo samo v fiziki »Nova«**): prod je na obrisih iz OSM s poševnim koncem, zunaj njih je trava (`def.traps`, `[od, do]` v metrih od črte, notranji in zunanji rob). V fiziki »Nova« skupaj 25.740 → 13.500 m²:
 
 | Stran | Prej | Zdaj |
 |---|---|---|
 | levo, 22.069 → 11.472 m² | 278–480, 640–770, 1.570–1.832, 1.974–2.096, 2.192–2.376, 3.042–3.148, 3.430–3.642 m | 352–492, 698–788, 1.592–1.880, 2.030–2.098, 2.254–2.328, 3.106–3.160, 3.484–3.636 m |
 | desno, 3.671 → 2.028 m² | 2.418–2.616 m | 2.480–2.644 m |
 
-  V »Klasični« (tam so pokošeni pasovi še prod) levo 27.987 → 17.894 m², desno 11.138 → 9.901 m².
-- **Robniki** (odgovor 2, **spremeni vožnjo**, enako v obeh fizikah): 27 odsekov iz OSM, vsak samo na svoji strani (`def.kerbs`), prej po ukrivljenosti na obeh straneh hkrati. Skupaj 5.661 → 2.367 m² (levo 2.829 → 1.524, desno 2.832 → 843). Širina 1,5 m je od igre (ocena; OSM je nima). Kjer robnika ni več, je pod kolesi trava ali prod. Prej (obe strani): 298–460, 576–600, 664–748, 780–922, 1.214–1.300, 1.302–1.332, 1.388–1.472, 1.584–1.818, 1.998–2.124, 2.154–2.182, 2.198–2.356, 2.438–2.596, 3.064–3.238, 3.452–3.572, 3.628–3.900 m. Zdaj levo: 434–516, 590–650, 722–780, 798–920, 1.042–1.066, 1.248–1.296, 1.502–1.524, 1.800–1.860, 1.888–1.938, 2.080–2.248, 2.334–2.372, 2.484–2.568, 2.782–2.806, 3.002–3.052, 3.118–3.220, 3.454–3.478 m; desno: 348–410, 682–724, 896–982, 1.098–1.142, 1.370–1.404, 1.700–1.752, 2.016–2.040, 2.246–2.272, 2.578–2.654, 3.086–3.108, 3.208–3.298 m.
+  V »Klasični« je oprijem kot pred to fazo (levo 27.987 m², desno 11.138 m² proda); narisano je isto kot v »Novi«.
+- **Robniki** (odgovor 2, **spremeni vožnjo samo v fiziki »Nova«**; »Klasična« vozi po prejšnjih, narisani so novi): 27 odsekov iz OSM, vsak samo na svoji strani (`def.kerbs`), prej po ukrivljenosti na obeh straneh hkrati. Skupaj 5.661 → 2.367 m² (levo 2.829 → 1.524, desno 2.832 → 843). Širina 1,5 m je od igre (ocena; OSM je nima). Kjer robnika ni več, je pod kolesi trava ali prod. Prej (obe strani): 298–460, 576–600, 664–748, 780–922, 1.214–1.300, 1.302–1.332, 1.388–1.472, 1.584–1.818, 1.998–2.124, 2.154–2.182, 2.198–2.356, 2.438–2.596, 3.064–3.238, 3.452–3.572, 3.628–3.900 m. Zdaj levo: 434–516, 590–650, 722–780, 798–920, 1.042–1.066, 1.248–1.296, 1.502–1.524, 1.800–1.860, 1.888–1.938, 2.080–2.248, 2.334–2.372, 2.484–2.568, 2.782–2.806, 3.002–3.052, 3.118–3.220, 3.454–3.478 m; desno: 348–410, 682–724, 896–982, 1.098–1.142, 1.370–1.404, 1.700–1.752, 2.016–2.040, 2.246–2.272, 2.578–2.654, 3.086–3.108, 3.208–3.298 m.
 - **Zaradi robnika se premakne ena stvar:** tabla 300 pri 2.790 m levo stoji 1,6 m dlje od ceste, za ograjo (pravilo tabel ob robniku).
 - **Pokošeni pas pri 3.645 m** (samo videz): prod se konča pri 3.636 m, zato trava ne prehaja več poševno v prod.
-- **Dirka 13 avtov v testu** (»Klasična«): zmagovalec v suhem 214,72 → 214,61 s, v dežju 245,77 → 245,53 s; vsi v cilju, brez reševanj.
+- **Dirka 13 avtov v testu** (»Klasična«): zmagovalec v suhem 214,72 s, v dežju 245,77 s, oboje enako kot prej; vsi v cilju, brez reševanj.
 - **»Nova«** (samovozeči, 2 kroga; izmeril neodvisni pregled): sam v suhem 200,54 → 201,42 s (+0,88), v dežju 236,77 → 238,07 s (+1,30); 13 avtov v suhem 210,67 → 210,46 s, v dežju 244,53 → 245,89 s. »Klasična« sam v suhem 201,55 s, enako kot prej.
 - **Meritev** (telefon, nizke podrobnosti): v testu med dirko prej 204 klicev risanja in 401 tisoč oglišč (največ 236 in 517), zdaj 223 in 425 tisoč (največ 249 in 519); meja 300 in 900 tisoč. Na istih 13 mestih (vsakih 350 m, brez tekmecev) je risanje enako: prej 146,0 klica in 337 tisoč oglišč, zdaj 146,1 in 337 tisoč; razlika v testu torej ne pride iz proge, ampak iz tega, kje in ob katerih avtih test meri.
 - **Potreben golden:** Zandvoort (vožnja in svet); osveži ga Združevanje.

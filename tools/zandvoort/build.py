@@ -277,8 +277,8 @@ var TRACK_DEFS = TRACK_DEFS || [];
     walls: %(walls)s,   // the pit wall 2.5 m past the road's edge along the lane
     tyres: %(tyres)s,   // tyre walls [from, to, side] (OSM barrier=tyres and guard_rail with material=tyres): the look of the barrier, on the same line
     mown: %(mown)s,   // mown grass [from, to, side]: wide verges that are grass and not gravel (no source has gravel there): grass grip, mown stripes
-    traps: %(traps)s,   // gravel traps on their OSM outlines [side, [[m, inner, outer], ...]] (m from the finish line, m from the centre line): Core's trI/trO, the builder's sand
-    kerbs: %(kerbs)s,   // the kerbs where OSM has them [from, to, side] (m from the finish line, -1 left, 1 right): Core's kerbLR
+    traps: %(traps)s,   // gravel traps on their OSM outlines [side, [[m, inner, outer], ...]] (m from the finish line, m from the centre line): Core's trI/trO, the builder's sand; the grip only in the 'nova' physics
+    kerbs: %(kerbs)s,   // the kerbs where OSM has them [from, to, side] (m from the finish line, -1 left, 1 right): Core's kerbLR; the grip only in the 'nova' physics
     stavbe: %(stavbe)s,   // the big buildings on their OSM outlines [height, x, z, ...] (js/world-zandvoort-stavbe.js)
     // grandstands [from, to, side (-1 left, 1 right), rows, roof, sections, orange, name]: the main stand opposite the pits, the stands on the dunes outside the hairpin, the banked left and the banked last corner
     stands: %(stands)s,
