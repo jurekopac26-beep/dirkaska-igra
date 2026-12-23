@@ -4,10 +4,37 @@
 // out, the far view's water in the sea's blue (st.sea); then moved with the camera (FAR.upd) with the far view. The forest of the national park
 // (LOOK.tree over the shared builder's trees): black pine most of it (~2/3), the fir in the rest (lone pines on the open ground counted apart). No page
 // errors.
+// The animals and the things by the road (World.life, js/world-zivali.js) at every level of the graphics: none in a building, on a car park or on
+// the road (out.lifeAvoid of js/world-llogara-faza3.js).
 //   node tests/browser/llogara.test.mjs
 import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
 
 const T = checker('Llogara: the coast below the pass, the forest');
+// every point of the animals and the things in the group 'life' (an animal of a herd with the metres it steps about, one alone along its way)
+// against the plans of the buildings, the outlines of the car parks and the barrier line; w = the worst of each, for the message
+const lifeWhere = () => {
+  const W = Render.world, K = (W.llogara || {}).lifeKeep, ls = W.lifeStats, T = window.__game.race.track, sS = T.startS || 0, n = { house: 0, park: 0, road: 0 }, w = {}, seen = { things: 0, herd: 0, live: 0 };
+  if (!K || !ls) return null;
+  const seg = (q, x, z) => { let c = false, d = 1e9; for (let i = 0, j = q.length - 2; i < q.length; j = i, i += 2) { const ax = q[j], az = q[j + 1], bx = q[i], bz = q[i + 1], dx = bx - ax, dz = bz - az;
+    if ((bz > z) !== (az > z) && x < (ax - bx) * (z - bz) / (az - bz) + bx) c = !c; const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))); d = Math.min(d, Math.hypot(ax + dx * t - x, az + dz * t - z)); } return c ? -d : d; };
+  const near = (x, z) => { let b = 0, m = 1e18; for (let i = 0; i < T.px.length; i++) { const d = (T.px[i] - x) ** 2 + (T.pz[i] - z) ** 2; if (d < m) { m = d; b = i; } } return Math.round(b * T.ds - sS); };
+  const hit = (k, x, z) => { if (!n[k]++) w[k] = near(x, z) + ' m'; };
+  const at = (x, z, r) => {
+    for (const [bx, bz, L, B, an] of K.blds) { const c = Math.cos(an), s = Math.sin(an), dx = x - bx, dz = z - bz; if (Math.abs(dx * c + dz * s) < L / 2 + r && Math.abs(dz * c - dx * s) < B / 2 + r) { hit('house', x, z); break; } }
+    if (K.parks.some(q => seg(q, x, z) < r) || K.pulls.some(p => Math.hypot(x - p[0], z - p[1]) < p[2] + r)) hit('park', x, z);
+    if (World.api.clearance(x, z) <= r) hit('road', x, z);
+  };
+  W.root.getObjectByName('life').traverse(m => {
+    if (!m.isMesh || m.name !== 'life' || !m.geometry.attributes.position) return;
+    const G = m.geometry.attributes, P = G.position.array;
+    if (((W.dyn.life || {}).live || []).some(a => a.m === m)) return;   // (those alone: their ways, below)
+    for (let v = 0; v < P.length / 3; v++) { const x = P[3 * v], z = P[3 * v + 2];
+      if (G.aM && G.aM.array[4 * v] >= 50) { const A = G.aL.array, c = Math.cos(A[4 * v + 3]), s = Math.sin(A[4 * v + 3]); seen.herd++; at(A[4 * v] + x * c + z * s, A[4 * v + 2] - x * s + z * c, G.aM.array[4 * v + 2]); }
+      else { seen.things++; at(x, z, 0); } }
+  });
+  for (const a of (W.dyn.life || {}).live || []) { seen.live++; if (a.mode === 'walk') for (let d = 0; d <= a.L; d += 0.5) at(a.x0 + Math.sin(a.yaw0) * d, a.z0 + Math.cos(a.yaw0) * d, 1); else if (a.x0 !== undefined) at(a.x0, a.z0, a.rad + 1); }
+  return { n, w, seen, places: ls.at.length, things: ls.things, animals: ls.animals, tier: World.api.LOD.tier, blds: K.blds.length, parks: K.parks.length, pulls: K.pulls.length, people: W.peopleStats || null };
+};
 const srv = await serve();
 const browser = await launch();
 try {
@@ -56,6 +83,15 @@ try {
   T.check('the third phase: the 37 machine-read buildings each stand (at most 10 m back) or are left out for a reason', h.length > 20 && h.length + o.length === 37 && h.every(b => b[2] <= 10) && o.every(b => /^(road|building|room|slope)$/.test(b[1])),
     `${h.length} stand, left out ${JSON.stringify(o)}`);
   T.check('no page errors', !errors.length, errors.slice(0, 5).join(' | '));
+  // the animals and the things by the road, at each level of the graphics (a page each)
+  for (const [quality, detail, tier] of [['normal', 'low', 0], ['normal', 'med', 1], ['high', 'high', 2]]) {
+    let p = page, er = errors;
+    if (tier) { const o = await openGame(browser, srv.base + '/index.html', { quality, detail, shadows: 1, camera: 'chase' }, { width: 640, height: 360 }, { seed: 7 }); p = o.page; er = o.errors; await startTrack(p, 'llogara'); await p.evaluate(() => window.__game.pause()); }
+    const l = await p.evaluate(lifeWhere);
+    T.check(`animals and things, detail ${detail}: none in a building, on a car park or on the road`, !!l && l.tier === tier && l.blds > 20 && l.parks === 2 && l.places > 10 && l.seen.things > 0 && !l.n.house && !l.n.park && !l.n.road && !er.length,
+      JSON.stringify(l) + er.slice(0, 3).join(' | '));
+    if (tier) await p.close();
+  }
 } finally {
   await browser.close(); await srv.close();
 }

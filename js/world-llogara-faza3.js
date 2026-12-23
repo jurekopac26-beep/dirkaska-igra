@@ -129,13 +129,13 @@
       for (let x = Math.min(...xs) + 0.7; x < Math.max(...xs); x += 2.5) for (let z = Math.min(...zs) + 0.7; z < Math.max(...zs); z += 2.5) if (inside(q, x, z)) keep(x, z, 2.4); }
     keep(GUIDE[0] + fx, GUIDE[1] + fz, 0.8);
     const h = houses(k, room, fx, fz, own);
-    cur = { fx, fz, parks, h, own };
+    cur = { fx, fz, parks, h, own, blds: k.blds };
     const all = L.extra; L.extra = function (e) { L.extra = all; const C = API.Chunks; try { return all.call(this, e); } finally { API.Chunks = C; } };
   };
   L.extra = function (k) {
     if (extra0) extra0.call(this, k);
     if (!cur) return;
-    const { fx, fz, parks, h, own } = cur, st = k.out.llogara, R = rng(L.seed + 1505); cur = null;
+    const { fx, fz, parks, h, own, blds } = cur, st = k.out.llogara, R = rng(L.seed + 1505); cur = null;
     for (const p of parks) drawPark(k.scen, p.rows, R);
     const steps = stepLine(fx, fz), stone = [0.6, 0.58, 0.53];
     const shade = (a, b) => 0.68 + 0.3 * Math.abs(Math.sin(a * 12.9898 + b * 78.233) * 43758.5453 % 1);
@@ -173,5 +173,11 @@
       st.housesMl = h.own.map(b => [...(dok(b.x, b.z) || []), b.ml, b.kind]); st.housesMlOut = h.left;   // ([metres after the start, metres from the centre line, metres moved, the kind]; [the building, why it stays out])
     }
     bands(k, own, fx, fz);
+    // the animals and the things by the road (World.life, js/world-zivali.js, after this): none in a building nor on a car park, the two here or
+    // the older ones (def.pulls); 4 m more for one that walks to and fro
+    const by = (q, x, z, r) => { if (inside(q, x, z)) return true; for (let i = 0, n = q.length, j = n - 2; i < n; j = i, i += 2) { const ax = q[j], az = q[j + 1], dx = q[i] - ax, dz = q[i + 1] - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))); if (Math.hypot(ax + dx * t - x, az + dz * t - z) < r) return true; } return false; };
+    const pulls = k.pulls || [], avoid0 = k.out.lifeAvoid;
+    k.out.lifeAvoid = (x, z, r) => !!(avoid0 && avoid0(x, z, r)) || blds.some(b => inRect(b, x, z, r + 4)) || parks.some(p => by(p.q, x, z, r + 4)) || pulls.some(p => Math.hypot(x - p.x, z - p.z) < p.r + r + 4);
+    if (st) st.lifeKeep = { blds: blds.map(b => [b.x, b.z, b.L, b.W, b.ang]), parks: parks.map(p => p.q), pulls: pulls.map(p => [p.x, p.z, p.r]) };   // (for tests/browser/llogara.test.mjs)
   };
 })();
