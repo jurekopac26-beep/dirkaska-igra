@@ -5956,111 +5956,72 @@ const Garage3D = (function () {
       if (!cv.M.ev) for (const t of exhaustTips(cv)) { cv.v.bodyG.localToWorld(_sh.set(t.x, t.y, t.z)); for (let j = 0; j < nb; j++) puffs.emit(_sh.x - 0.05, _sh.y - 0.05, _sh.z, rnd(0.4, 1.3), rnd(-1.1, -0.3), rnd(-0.5, 0.5), rnd(1.6, 2.4), 0.18, 1.3, SMOKE, 0.85, 0.35, 0.6, 0.05); } } }   // (dark, dense, rolling down off the exhaust into the gap under the car and forward: seen from the low camera in front against the door)
   }
 
-  // the wind tunnel: streams of smoke flowing over the car, drawn as glowing tubes with pulses running along them
-  function makeStreams(cv, kind) {
-    if (kind) {   // (the probe's rays run in the world, the lines in the car's own frame, and the car stands off the middle: measured as if it stood there)
-      const b = cv.v.bodyG; b.matrixWorld.identity(); for (const c of b.children) c.updateMatrixWorld(true);
-      try { return makeWind(cv, kind); } finally { b.updateWorldMatrix(true, true); }
-    }
-    const K = cv.kit, P = cv.probe, g = new THREE.Group(), mat = new THREE.ShaderMaterial({
-      uniforms: { uT: { value: 0 }, uK: { value: 0 } },
-      vertexShader: 'varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-      fragmentShader: 'uniform float uT; uniform float uK; varying vec2 vU; void main(){ float u = vU.x; float p = fract(u * 3.0 - uT * 0.9 + vU.y); float a = smoothstep(0.0, 0.12, p) * (1.0 - smoothstep(0.18, 0.62, p)); float e = smoothstep(0.0, 0.1, u) * (1.0 - smoothstep(0.82, 1.0, u)); gl_FragColor = vec4(vec3(0.6, 0.88, 1.0) * (0.12 + 1.6 * a) * e * uK, 1.0); }',
-      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
-    mat.userData.own = true;
-    const tube = (pts, ph) => { const geo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), Math.max(30, pts.length * 2), 0.006, 4, false), uv = geo.attributes.uv;
-      for (let i = 0; i < uv.count; i++) uv.setY(i, ph); const m = new THREE.Mesh(geo, mat); m.renderOrder = 7; g.add(m); };
-    const x0 = K.front + 1.3, x1 = K.rear - 1.7;
-    for (let i = 0; i < 7; i++) {   // over the top: each line follows the body's top 6 cm above it, smoothed, rising before the nose, falling gently behind
-      const z = (i / 6 - 0.5) * K.hw * 0.9, pts = [];
-      for (let x = K.front; x >= K.rear; x -= 0.06) { const y = P.top(x, z); pts.push([x, y != null ? y + 0.06 : null]); }
-      for (let k = 0; k < pts.length; k++) if (pts[k][1] == null) pts[k][1] = k ? pts[k - 1][1] : K.frontLow + 0.4;
-      const n = pts.length; for (let r = 0; r < 10; r++) for (let k = 1; k < n - 1; k++) pts[k][1] = Math.max(pts[k][1], (pts[k - 1][1] + 2 * pts[k][1] + pts[k + 1][1]) / 4);
-      const y0 = pts[0][1], yN = pts[n - 1][1], out = [];
-      for (let x = x0; x > K.front; x -= 0.15) { const t = (x0 - x) / (x0 - K.front); out.push(new V3(x, lerp(K.frontLow + 0.22, y0, EZ.sine(t)), z)); }
-      for (let k = 0; k < n; k += 2) out.push(new V3(pts[k][0], pts[k][1], z));
-      for (let x = K.rear - 0.15; x >= x1; x -= 0.15) { const t = (K.rear - x) / (K.rear - x1); out.push(new V3(x, yN - 0.18 * EZ.sine(t), z * (1 - 0.15 * t))); }
-      tube(out, i * 0.37);
-    }
-    for (const sd of [-1, 1]) for (const [k, y] of [[0, K.bottom + 0.22], [1, lerp(K.bottom, K.top, 0.55)]]) {   // along the sides, bulging round the car
-      const out = [];
-      for (let x = x0; x >= x1; x -= 0.2) { const inside = x <= K.front && x >= K.rear, w = (P.side(clamp(x, K.rear + 0.1, K.front - 0.1), y, sd) || K.hw) + 0.1;
-        out.push(new V3(x, y, sd * (inside ? Math.max(w, K.hw * 0.9 + 0.1) : lerp(K.hw * 0.75, K.hw + 0.1, x > K.front ? 1 - (x - K.front) / (x0 - K.front) : 1 - (K.rear - x) / (K.rear - x1) * 0.5)))); }
-      tube(out, 0.2 + k * 0.5 + (sd > 0 ? 0.1 : 0.6));
-    }
-    g.userData.mat = mat; cv.v.bodyG.add(g); return g;
+  // the wind tunnel (B99, W1; docs/slike/vetrovnik/): soft white smoke in bands over the car and along its sides, all of it one mesh
+  // where the flow runs, in the body's own frame (the probe's rays run in the world and the car stands off the middle: measured as if it
+  // stood there): the body with its aero parts (parts: ones not yet the car's own) and the tyres that stand out of it (a formula, a truck)
+  function windProbe(cv, parts) {
+    const b = cv.v.bodyG, mesh = [...cv.probe.meshes]; for (const g of [cv.parts.aero, ...(parts || [])]) if (g) g.traverse(o => { if (o.isMesh && o.visible && o !== g.userData.pool && !mesh.includes(o)) mesh.push(o); });
+    b.matrixWorld.identity(); for (const c of b.children) c.updateMatrixWorld(true);
+    try { return windLines(cv, probeOf(mesh, true)); } finally { b.updateWorldMatrix(true, true); }
   }
-
-  // the three proposals for the wind tunnel (B99, slike v docs/slike/vetrovnik/): W1 white smoke, W2 lines coloured by the pressure, W3 a sheet
-  // of light. Only a trial: WIND.kind is '' (the tubes above) unless garaza.html?vetrovnik=W1 (W2, W3) asks for one. Each is one mesh.
-  const WIND = { kind: (/[?&]vetrovnik=(W[123])\b/.exec(location.search) || [])[1] || '' };
-  // (a line of the flow over the body at z, h above it: [x, y] from before the nose to behind the tail, as the tubes above have it)
-  function windTop(cv, z, h) {
-    const K = cv.kit, P = cv.probe, x0 = K.front + 1.3, x1 = K.rear - 1.7, ys = [], out = [];
-    for (let x = K.front; x >= K.rear; x -= 0.06) { const y = P.top(x, z); ys.push(y != null ? y + h : ys.length ? ys[ys.length - 1] : K.frontLow + 0.4); }
-    const n = ys.length; for (let r = 0; r < 10; r++) for (let k = 1; k < n - 1; k++) ys[k] = Math.max(ys[k], (ys[k - 1] + 2 * ys[k] + ys[k + 1]) / 4);
-    for (let x = x0; x > K.front + 0.05; x -= 0.1) out.push([x, lerp(K.frontLow + 0.22 + (h - 0.06) * 0.8, ys[0], EZ.sine((x0 - x) / (x0 - K.front)))]);
-    for (let k = 0; k < n; k++) out.push([K.front - k * 0.06, ys[k]]);
-    for (let x = K.rear - 0.1; x >= x1; x -= 0.1) out.push([x, ys[n - 1] - 0.18 * EZ.sine((K.rear - x) / (K.rear - x1))]);
+  // (air does not drop into a pick-up's bed or a cockpit: behind a high point a line sinks no steeper than fall, before one it rises no steeper than rise; a: every ds)
+  function windEase(a, ds, fall, rise) {
+    const n = a.length; for (let k = 1; k < n; k++) a[k] = Math.max(a[k], a[k - 1] - ds * fall); for (let k = n - 2; k >= 0; k--) a[k] = Math.max(a[k], a[k + 1] - ds * rise);
+    for (let r = 0; r < 10; r++) for (let k = 1; k < n - 1; k++) a[k] = Math.max(a[k], (a[k - 1] + 2 * a[k] + a[k + 1]) / 4); return a;
+  }
+  function windLines(cv, P) {
+    const K = cv.kit, bb = P.bb, front = Math.max(K.front, bb.max.x), rear = Math.min(K.rear, bb.min.x), x0 = front + 1.3, x1 = rear - 1.7, ds = 0.06, n = Math.floor((front - rear) / ds) + 1, out = [];
+    const before = (f) => { for (let x = x0; x > front + 0.05; x -= 0.1) f(x, (x0 - x) / (x0 - front)); }, behind = (f) => { for (let x = rear - 0.1; x >= x1; x -= 0.1) f(x, (rear - x) / (rear - x1)); };
+    // over the top: seven lines, 9 cm above what is under each
+    const tops = []; for (let i = 0; i < 7; i++) { const z = (i / 6 - 0.5) * K.hw * 1.5, ys = [];
+      for (let k = 0; k < n; k++) { const x = front - k * ds; let y = P.top(x, z);
+        for (const w of cv.wheels) { const d = Math.abs(x - w.x), lo = Math.min(Math.abs(w.outer), Math.abs(w.outer) - w.wd) - 0.04; if (d < w.r && z * w.sd > lo && z * w.sd < Math.abs(w.outer) + 0.04) y = Math.max(y == null ? 0 : y, w.y + Math.sqrt(w.r * w.r - d * d)); }
+        ys.push(y != null ? y : K.frontLow); }
+      tops.push(windEase(ys, ds, 0.4, 0.9)); }
+    tops.forEach((ys, i) => { const z = (i / 6 - 0.5) * K.hw * 1.5, L = [], y = (k) => Math.max(ys[k], ((tops[i - 1] || ys)[k] + (tops[i + 1] || ys)[k]) / 2) + 0.09, y0 = y(0), yN = y(n - 1);   // (no line sunk between its neighbours)
+      before((x, t) => L.push(new V3(x, lerp(K.frontLow + 0.24, y0, EZ.sine(t)), z))); for (let k = 0; k < n; k++) L.push(new V3(front - k * ds, y(k), z)); behind((x, t) => L.push(new V3(x, yN - 0.18 * EZ.sine(t), z))); out.push([L, i * 0.37]); });
+    // along the sides: two lines each, 12 cm off the body
+    const ds2 = 0.1, m = Math.floor((front - rear) / ds2) + 1;
+    for (const sd of [-1, 1]) for (const q of [0.18, 0.5]) { const yy = lerp(K.bottom, K.top, q), zs = [], L = [];
+      for (let k = 0; k < m; k++) { const x = front - k * ds2; let w = P.side(x, yy, sd) || 0; for (const h of cv.wheels) if (h.sd === sd && Math.hypot(x - h.x, yy - h.y) < h.r) w = Math.max(w, Math.abs(h.outer)); zs.push(w || K.hw * 0.4); }
+      windEase(zs, ds2, 0.35, 0.6);
+      before((x, t) => L.push(new V3(x, yy, sd * lerp(zs[0] * 0.85, zs[0] + 0.12, t)))); for (let k = 0; k < m; k++) L.push(new V3(front - k * ds2, yy, sd * (zs[k] + 0.12))); behind((x, t) => L.push(new V3(x, yy, sd * (zs[m - 1] + 0.12) * (1 - 0.12 * t)))); out.push([L, q * 3 + sd]); }
     return out;
   }
-  function windSide(cv, y, sd, h) {
-    const K = cv.kit, P = cv.probe, x0 = K.front + 1.3, x1 = K.rear - 1.7, out = [];
-    for (let x = x0; x >= x1; x -= 0.1) { const inside = x <= K.front && x >= K.rear, w = (P.side(clamp(x, K.rear + 0.1, K.front - 0.1), y, sd) || K.hw) + h;
-      out.push(new V3(x, y, sd * (inside ? Math.max(w, K.hw * 0.9 + h) : lerp(K.hw * 0.75, K.hw + h, x > K.front ? 1 - (x - K.front) / (x0 - K.front) : 1 - (K.rear - x) / (K.rear - x1) * 0.5)))); }
-    for (let r = 0; r < 4; r++) for (let k = 1; k < out.length - 1; k++) out[k].z = (out[k - 1].z + 2 * out[k].z + out[k + 1].z) / 4;
-    return out;
-  }
-  const WIND_N = 'float h2(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 4375.5); } float ns(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h2(i), h2(i + vec2(1.0, 0.0)), f.x), mix(h2(i + vec2(0.0, 1.0)), h2(i + 1.0), f.x), f.y); } ';
-  function makeWind(cv, kind) {
-    const K = cv.kit, g = new THREE.Group(), geo = new THREE.BufferGeometry(), pos = [], tan = [], uv = [], ext = [], idx = [];
-    const uniforms = { uT: { value: 0 }, uK: { value: 0 } };
-    let mat;
-    if (kind === 'W3') {   // the sheet of light along the car, on the view's side of its middle: x along it, up from the body's top (v 0) to 0.85 m over it (v 1)
-      const zs = K.hw * 0.55, L = windTop(cv, zs, 0.012), ny = 10, n = L.length;
-      L.forEach(([x, y], i) => { for (let j = 0; j <= ny; j++) { const v = j / ny; pos.push(x, lerp(y, Math.max(y + 0.35, K.top + 0.6), v), zs); uv.push(i / (n - 1), v); ext.push(clamp((K.rear + 0.25 - x) / 1.2, 0, 1), 0);
-        if (i && j) { const a = (i - 1) * (ny + 1) + j, b = a + ny + 1; idx.push(a - 1, b - 1, a, a, b - 1, b); } } });
-      mat = new THREE.ShaderMaterial({ uniforms, side: THREE.DoubleSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-        vertexShader: 'attribute vec2 ext; varying vec2 vU; varying float vW; void main(){ vU = uv; vW = ext.x; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-        fragmentShader: 'uniform float uT; uniform float uK; varying vec2 vU; varying float vW; ' + WIND_N + `void main(){ float u = vU.x, v = vU.y;
-          float s = v + vW * 0.16 * (ns(vec2(u * 16.0 + uT * 2.6, v * 4.0)) - 0.5) * (1.0 - v);
-          float l = pow(0.5 + 0.5 * sin(s * 75.0), 5.0), t = 0.45 + 0.9 * ns(vec2(u * 9.0 + uT * 2.2, floor(s * 11.94 + 0.25) * 3.7));
-          float e = smoothstep(0.0, 0.08, u) * (1.0 - smoothstep(0.8, 1.0, u)), edge = exp(-v * 70.0) * (1.0 - vW);
-          gl_FragColor = vec4(vec3(0.25, 1.0, 0.62) * ((0.07 + 1.5 * l * t) * pow(1.0 - v, 1.2) + 2.2 * edge) * e * uK, 1.0); }` });
-    } else {   // ribbons turned to the camera: along (the line), side (-1, 1), ext: their phase and pressure (0 low, 1 high)
-      const w1 = kind === 'W1', band = (pts, ph, prs) => { const o = pos.length / 3, n = pts.length;
-        pts.forEach((p, i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)];
-          for (const s of [0, 1]) { pos.push(p.x, p.y, p.z); tan.push(b.x - a.x, b.y - a.y, b.z - a.z); uv.push(i / (n - 1), s); ext.push(ph, prs ? prs[i] : 0.5); }
-          if (i) { const k = o + i * 2; idx.push(k - 2, k, k - 1, k - 1, k, k + 1); } }); };
-      // (the pressure drawn by the line's shape: high where the air is turned up (the nose, the foot of the windscreen), low where it bends down over the
-      // roof's edge; a picture, not a computation)
-      const press = (a, f) => { let q = a.map((_, i) => { const l = f(a[Math.max(0, i - 4)]), m = f(a[i]), r = f(a[Math.min(a.length - 1, i + 4)]); return clamp(0.42 + (l + r - 2 * m) * 4.5 + Math.max(0, r - l) * 0.55, 0, 1); });
-        for (let r = 0; r < 6; r++) q = q.map((v, i) => (q[Math.max(0, i - 1)] + 2 * v + q[Math.min(q.length - 1, i + 1)]) / 4); return q; };
-      const nT = w1 ? 7 : 13;
-      for (let i = 0; i < nT; i++) { const z = (i / (nT - 1) - 0.5) * K.hw * (w1 ? 1.5 : 1.7), L = windTop(cv, z, w1 ? 0.09 : 0.05); band(L.map(p => new V3(p[0], p[1], z)), i * 0.37, w1 ? null : press(L, p => p[1])); }
-      for (const sd of [-1, 1]) for (const k of w1 ? [0.18, 0.5] : [0.12, 0.27, 0.42, 0.57]) { const L = windSide(cv, lerp(K.bottom, K.top, k), sd, w1 ? 0.12 : 0.07); band(L, k * 3 + sd, w1 ? null : press(L, p => Math.abs(p.z))); }
-      geo.setAttribute('tan', new THREE.Float32BufferAttribute(tan, 3));
-      mat = new THREE.ShaderMaterial({ uniforms, side: THREE.DoubleSide, transparent: true, depthWrite: false, blending: w1 ? THREE.NormalBlending : THREE.AdditiveBlending,
-        vertexShader: 'attribute vec3 tan; attribute vec2 ext; varying vec2 vU; varying vec2 vE; void main(){ vU = uv; vE = ext; vec4 p = modelViewMatrix * vec4(position, 1.0); vec3 t = normalize((modelViewMatrix * vec4(tan, 0.0)).xyz); vec3 s = normalize(cross(t, normalize(p.xyz))); '
-          + (w1 ? 'float w = 0.045 + 0.13 * smoothstep(0.35, 1.0, uv.x);' : 'float w = 0.013;') + ' p.xyz += s * (uv.y * 2.0 - 1.0) * w; gl_Position = projectionMatrix * p; }',
-        fragmentShader: 'uniform float uT; uniform float uK; varying vec2 vU; varying vec2 vE; ' + WIND_N + (w1
-          ? `void main(){ float u = vU.x, d = vU.y * 2.0 - 1.0, r = smoothstep(0.45, 1.0, u); d += (ns(vec2(u * 14.0 - uT * 1.6, vE.x * 9.0)) - 0.5) * (0.35 + 1.1 * r);
-          float n = 0.55 * ns(vec2(u * 22.0 - uT * 2.6, d * 1.6 + vE.x * 7.0)) + 0.45 * ns(vec2(u * 60.0 - uT * 6.0, d * 3.5 + vE.x * 13.0));
+  function makeWind(cv, parts) {   // ribbons turned to the camera: along (the line), side (-1, 1), their phase
+    const g = new THREE.Group(), geo = new THREE.BufferGeometry(), pos = [], tan = [], uv = [], pha = [], idx = [];
+    for (const [pts, ph] of windProbe(cv, parts)) { const o = pos.length / 3, n = pts.length;
+      pts.forEach((p, i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)];
+        for (const s of [0, 1]) { pos.push(p.x, p.y, p.z); tan.push(b.x - a.x, b.y - a.y, b.z - a.z); uv.push(i / (n - 1), s); pha.push(ph); }
+        if (i) { const k = o + i * 2; idx.push(k - 2, k, k - 1, k - 1, k, k + 1); } }); }
+    const mat = new THREE.ShaderMaterial({ uniforms: { uT: { value: 0 }, uK: { value: 0 } }, side: THREE.DoubleSide, transparent: true, depthWrite: false,
+      vertexShader: 'attribute vec3 tan; attribute float pha; varying vec2 vU; varying float vP; void main(){ vU = uv; vP = pha; vec4 p = modelViewMatrix * vec4(position, 1.0); vec3 t = normalize((modelViewMatrix * vec4(tan, 0.0)).xyz); vec3 s = normalize(cross(t, normalize(p.xyz))); '
+        + 'float w = 0.045 + 0.13 * smoothstep(0.35, 1.0, uv.x); p.xyz += s * (uv.y * 2.0 - 1.0) * w; gl_Position = projectionMatrix * p; }',
+      fragmentShader: `uniform float uT; uniform float uK; varying vec2 vU; varying float vP;
+        float h2(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 4375.5); }
+        float ns(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h2(i), h2(i + vec2(1.0, 0.0)), f.x), mix(h2(i + vec2(0.0, 1.0)), h2(i + 1.0), f.x), f.y); }
+        void main(){ float u = vU.x, d = vU.y * 2.0 - 1.0, r = smoothstep(0.45, 1.0, u); d += (ns(vec2(u * 14.0 - uT * 1.6, vP * 9.0)) - 0.5) * (0.35 + 1.1 * r);
+          float n = 0.55 * ns(vec2(u * 22.0 - uT * 2.6, d * 1.6 + vP * 7.0)) + 0.45 * ns(vec2(u * 60.0 - uT * 6.0, d * 3.5 + vP * 13.0));
           float a = exp(-d * d * 3.2) * (1.0 - smoothstep(0.7, 1.0, abs(vU.y * 2.0 - 1.0))) * mix(0.85, 1.5 * n, 0.35 + 0.6 * r) * smoothstep(0.0, 0.05, u) * (1.0 - smoothstep(0.7, 1.0, u));
-          gl_FragColor = vec4(vec3(0.86, 0.9, 0.95), clamp(a * 0.75 * uK, 0.0, 1.0)); }`
-          : `vec3 ramp(float p){ vec3 a = vec3(0.05, 0.25, 1.0), b = vec3(0.05, 0.9, 0.75), c = vec3(1.0, 0.8, 0.08), d = vec3(1.0, 0.13, 0.04); return p < 0.4 ? mix(a, b, p / 0.4) : p < 0.65 ? mix(b, c, (p - 0.4) / 0.25) : mix(c, d, min(1.0, (p - 0.65) / 0.25)); }
-          void main(){ float u = vU.x, d = abs(vU.y * 2.0 - 1.0), p = fract(u * 5.0 - uT * 1.1 + vE.x), a = smoothstep(0.0, 0.5, p) * (1.0 - smoothstep(0.88, 0.94, p));
-          float e = smoothstep(0.0, 0.08, u) * (1.0 - smoothstep(0.8, 1.0, u)); gl_FragColor = vec4(ramp(vE.y) * (0.35 + 1.0 * a) * (1.0 - smoothstep(0.45, 1.0, d)) * e * uK, 1.0); }`) });
-    }
-    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setAttribute('ext', new THREE.Float32BufferAttribute(ext, 2)); geo.setIndex(idx);
-    mat.userData.own = true; const m = new THREE.Mesh(geo, mat); m.renderOrder = 7; m.frustumCulled = false; g.add(m);
-    g.userData.mat = mat; cv.v.bodyG.add(g); return g;
+          gl_FragColor = vec4(vec3(0.86, 0.9, 0.95), clamp(a * 0.75 * uK, 0.0, 1.0)); }` });
+    mat.userData.own = true;
+    for (const [k, a, c] of [['position', pos, 3], ['tan', tan, 3], ['uv', uv, 2], ['pha', pha, 1]]) geo.setAttribute(k, new THREE.Float32BufferAttribute(a, c)); geo.setIndex(idx);
+    const m = new THREE.Mesh(geo, mat); m.renderOrder = 7; m.frustumCulled = false; g.add(m); g.userData.mat = mat; cv.v.bodyG.add(g); return g;
   }
-  // (the pictures' and the tests' look: the tunnel's view with a proposal's flow standing still at the time t; null: away)
-  function windLook(kind, t) {
-    if (WIND.st) { disposeTree(WIND.st); WIND.st = null; } if (kind == null || !cur) return null;
-    Object.assign(rig, zoneView(cur, 'aero', 'tunnel')); user.yaw = 0; const st = WIND.st = makeStreams(cur, kind), u = st.userData.mat.uniforms; u.uK.value = 1; u.uT.value = t || 0;
-    let v = 0, tr = 0; st.children.forEach(m => { v += m.geometry.attributes.position.count; tr += m.geometry.index.count / 3; }); return { calls: st.children.length, vertices: v, triangles: tr };
+  // (its show: the camera round to the tunnel's view, the smoke over the car for s seconds, the car pressed down a little; lv: the aero level)
+  const WIND = { n: 0, st: null };
+  function* windShow(cv, lv, s, parts) {
+    yield* goZone(cv, 'aero', 'tunnel', s < 2.6 ? 0.8 : 1.0);
+    const st = makeWind(cv, parts), U = st.userData.mat.uniforms; WIND.n++;
+    SFX.whoosh(1.4); sLoop('wind', 'bandpass', 700, 0.5, 0.18);
+    yield* tween(s, (k, u) => { U.uK.value = Math.min(1, u * 4) * Math.min(1, (1 - u) * 4); U.uT.value = time; cv.bounce = -0.022 * smooth(0.1, 0.4, u) * (1 - smooth(0.85, 1, u)) * lv / 3; });
+    sLoop('wind', 'bandpass', 700, 0.5, 0); disposeTree(st); cv.bounce = 0;
+  }
+  // (the pictures' and the tests' look: the tunnel's view with the smoke standing still at the time t; null: away)
+  function windLook(t) {
+    if (WIND.st) { disposeTree(WIND.st); WIND.st = null; } if (t == null || !cur) return null;
+    Object.assign(rig, zoneView(cur, 'aero', 'tunnel')); user.yaw = 0; const st = WIND.st = makeWind(cur), u = st.userData.mat.uniforms, q = st.children[0].geometry; u.uK.value = 1; u.uT.value = t;
+    return { calls: st.children.length, vertices: q.attributes.position.count, triangles: q.index.count / 3 };
   }
 
   /* ---------------- the shows: what plays for each change ---------------- */
@@ -6452,13 +6413,7 @@ const Garage3D = (function () {
           yield* partsIn(cv, nw, kind, zone === 'rear' ? 1.0 : 0.7, zone);
           yield* wait(0.25);
         }
-        if (up) {   // the wind tunnel: the flow over the new parts, the car pressed down a little
-          yield* goZone(cv, kind, 'tunnel', 1.0);
-          const st = makeStreams(cv, WIND.kind), mat = st.userData.mat;
-          SFX.whoosh(1.4); sLoop('wind', 'bandpass', 700, 0.5, 0.18);
-          yield* tween(2.6, (k, u) => { mat.uniforms.uK.value = Math.min(1, u * 4) * Math.min(1, (1 - u) * 4); mat.uniforms.uT.value = time; cv.bounce = -0.022 * smooth(0.1, 0.4, u) * (1 - smooth(0.85, 1, u)) * lv / 3; });
-          sLoop('wind', 'bandpass', 700, 0.5, 0); disposeTree(st); cv.bounce = 0;
-        }
+        if (up) yield* windShow(cv, lv, 2.6, [nw]);   // the wind tunnel: the flow over the new parts
       }
       if (old) dropParts(old);
       cv.parts[kind] = nw;
@@ -8826,15 +8781,17 @@ const Garage3D = (function () {
     // the snap, the look from behind, KONČANO); else the look at the lip from before the car, KONČANO)
     if (sillA) { yield* fitPart('aero', spec, { np: sillA, sill: true, cartAt: true, from: o.to, to: o.to, more: !!wingA }); if (!wingA) return; }   // (paket Sport: its sill next, then its wing)
     if (o.sill && o.more) { yield* wait(0.3); return; }   // (the sill on: the wing's show next, the trolley with it)
-    if (wingA) { yield* fitPart('krilo', spec, { np: wingA, op: wingO, from: 0, to: 0, up: o.up, cartAt: true }); return; }
+    if (wingA) { yield* fitPart('krilo', spec, { np: wingA, op: wingO, from: 0, to: 0, up: o.up, cartAt: true, wind: true }); return; }
+    // (a wing, a lip, a kit bought: the smoke over it before the way home; back to SERIJSKO: none)
+    const tunnel = function* (on) { if (on) yield* windShow(cur, cur.spec.upg.aero || 1, 1.9); };
     if (lvA || o.sill) { const kd = np.kind || 'lip', lookA = function* () { yield* camTo(zoneView(cur, 'aero', kd === 'skirt' ? 'side' : kd === 'rear' ? 'rear' : 'front'), 1.1); SFX.ping(1760); hud('done', { kind: el });
         for (let k = 0; k < 5; k++) { const gy = G.position.y; glintC(kd === 'skirt' ? new V3(lerp(K.wrx + K.wr, K.wfx - K.wr, rnd(0.05, 0.95)), K.bottom + gy + rnd(0.02, 0.08), sd * (K.hw + 0.03)) : kd === 'rear' ? new V3(K.rear - rnd(-0.05, 0.08), K.bottom + gy + rnd(0.04, 0.12), rnd(-1, 1) * K.hw * 0.7)
           : new V3(K.front + rnd(-0.05, 0.08), K.frontLow + gy + rnd(-0.02, 0.06), rnd(-1, 1) * K.hw * 0.8), 0.3, 0xffffff); yield* wait(0.12); }
-        yield* wait(0.2); yield* home(1.4); };
+        yield* wait(0.2); yield* tunnel(!!o.to); yield* home(1.4); };
       yield* par(lookA(), armRest(i, 1.2), cartOut); return; }
     if (wing) { const lookW = function* () { if (!put) yield* camTo(VH, 1.0); SFX.ping(1760); hud('done', { kind: el });
         for (let k = 0; k < 6; k++) { glint(new V3(cT.x + rnd(-0.12, 0.12), cT.y + rnd(-0.05, 0.1), rnd(-1, 1) * Math.max(hs.x, hs.z) * 0.9), 0.3, 0xffffff); yield* wait(0.15); }
-        yield* home(1.4); };
+        yield* tunnel(!!o.to || o.wind); yield* home(1.4); };
       yield* par(lookW(), armRest(i, 1.2), cartOut, regal ? rglUnstay(1.4) : null, waitFor(() => wing.off, 6)); return; }
     if (exS) { yield* par(waitFor(() => exS.end, 30), armRest(i, 1.2), cartOut, regal ? rglUnstay(1.4) : null, waitFor(() => exS.off, 6)); return; }   // (the exhaust: its end runs since the swap)
     if (tb) { const shut = function* () { if (!LG) { yield* wait(0.5); yield* camTo(VB, 0.6); } yield* lidDown(); SFX.ping(1760); done();
