@@ -236,6 +236,8 @@ try {
     // the pages' short script, with a stand-in browser
     // (o.regs: what each register() gives, in turn: 'on' the worker installed, 'no' refused, a worker of worker(); o.saved: what sw.js has
     // saved so far; the clock runs by hand: sec(n))
+    const HTML = '<script src="js/a.js?v=1"></script><template><script src="js/b.js?v=1"></script></template>' +
+      '<link rel="x-lazy-script" href="css/c.css?v=1"><script src="https://y.test/z.js"></script><!-- <script src="js/old.js"></script> -->';
     const worker = (state) => { const w = { state, said: [], f: null, addEventListener: (k, f) => { w.f = f; }, postMessage: (m) => w.said.push(m), to(x) { w.state = x; w.f(); } }; return w; };
     const page = (o) => {
       const log = { stop: 0, reg: [], warn: 0, html: null, reload: 0, store: o.store || {} }, store = log.store, els = {}, timers = [], regs = (o.regs || []).slice();
@@ -249,8 +251,8 @@ try {
         sessionStorage: { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { if (o.full) throw new Error('full'); store[k] = v; }, removeItem: (k) => { delete store[k]; } },
         window: { stop() { log.stop++; } }, document: { documentElement: { set innerHTML(v) { log.html = v; } }, getElementById: el }, console: { warn() { log.warn++; } },
         caches: { open: () => Promise.resolve({ keys: () => Promise.resolve((o.saved || []).map(u => ({ url: SCOPE + u }))) }) },
-        fetch: () => (o.off ? Promise.reject(new Error('offline')) : Promise.resolve({ ok: true, text: () => Promise.resolve('') })),
-        DOMParser: function () { this.parseFromString = () => ({ querySelectorAll: () => ['js/a.js?v=1', 'js/b.js?v=1', 'css/c.css?v=1', 'https://y.test/z.js'].map(u => ({ getAttribute: (k) => (k === 'src' ? u : null) })) }); },
+        fetch: () => (o.off ? Promise.reject(new Error('offline')) : Promise.resolve({ ok: true, text: () => Promise.resolve(HTML) })),
+        
         setInterval: (f) => { every = f; }, setTimeout: (f, ms) => { timers.push({ at: now + ms / 1000, f }); } };
       vm.runInNewContext(PAGE_HEAD.replace(/^<script>|<\/script>\s*$/g, ''), ctx);
       log.text = () => el('p-text').textContent; log.btn = el('p-again');
@@ -291,6 +293,12 @@ try {
     const hung = worker('installing'), p5 = page({ regs: [hung, worker('installing')], saved: ['js/a.js?v=1'] });
     await p5.sec(30); const t5 = p5.text(), said5 = hung.said.length; await p5.sec(35); const asked5 = hung.said.join(); await p5.sec(20);
     check('nothing new for a minute: says it waits, the worker told to break off, then tried again', /Čakam na povezavo/.test(t5) && said5 === 0 && asked5 === 'predogled-prekini' && p5.reg.length === 2 && p5.reload === 0, t5 + ' | ' + asked5 + ' | ' + p5.reg.length);
+    const slow = worker('installing'), s7 = ['js/a.js?v=1'], p7 = page({ regs: [slow], saved: s7 });
+    for (const u of ['js/b.js?v=1', 'css/c.css?v=1', 'assets/x.webp', 'assets/y.webp', 'assets/z.webp']) { await p7.sec(45); s7.push(u); }
+    await p7.sec(45);
+    check('a slow download that goes on, for minutes, files past those counted too: never broken off', slow.said.length === 0 && p7.reg.length === 1, slow.said.join() + ' | ' + p7.reg.length);
+    await p7.sec(20); s7.push('assets/w.webp'); await p7.sec(5); await p7.sec(60);
+    check('new files after a break-off: the next standstill asks the worker again, no new one straight away', slow.said.length === 2 && p7.reg.length === 1, slow.said.length + ' | ' + p7.reg.length);
     const bad3 = () => worker('activated'), odd = { regs: [worker('installing'), bad3(), bad3(), bad3()], saved: ['js/a.js?v=1'] }, p6 = page(odd);
     await p6.sec(0); odd.regs[0].to('activated'); await p6.sec(60);
     check('one file that never saves while the server answers: after three retries the game opens', p6.reg.length === 4 && p6.reload === 1 && p6.btn.hidden, p6.reg.length + ', ' + p6.reload);
