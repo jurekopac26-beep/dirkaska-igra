@@ -246,7 +246,7 @@ Igra potrebuje vse datoteke skupaj: sam `index.html` (brez map `css/` in `js/`) 
 2. Opis (`desc`) prevedi v angleščino v slovarju `js/lang.js` (ime vozila ostane, kot je).
 3. V `index.html` dodaj `<script src="js/cars/<id>.js"></script>` za zadnjim vozilom, pred `js/core.js` (vozila se dodajajo le na konec: nobeno se ne briše ali premakne, staro se le upokoji z `retired: true`), id dodaj na konec seznama `ROSTER` v `tests/fleet.test.js` in zaženi `node tools/stamp.js --check` (povezava brez žiga; žige doda objava).
 4. Videz preveri s `node tools/carshots.mjs <id>` in `node tools/carshots.mjs --cat <kategorija>`.
-5. `node tests/fleet.test.js` (vozne lastnosti po `expect`, deli in kolesa, ki odpadejo, rezervoar), `node tests/kit.test.js`, `node tests/lang.test.js` (angleški opis) in `node tests/browser/fleet.test.mjs` (proračun trikotnikov). Vozilo z napako v opisu igra preskoči (test pove, kaj je narobe), druga vozila in referenčne vrednosti testov (golden) ostanejo enaki.
+5. `node tests/fleet.test.js` (vozne lastnosti po `expect`, deli in kolesa, ki odpadejo, rezervoar), `node tests/kit.test.js`, `node tests/lang.test.js` (angleški opis) in `FLEET_ONLY=<id> node tests/browser/fleet.test.mjs` (proračun trikotnikov). Vozilo z napako v opisu igra preskoči (test pove, kaj je narobe), druga vozila in referenčne vrednosti testov (golden) ostanejo enaki.
 
 ### Nova proga
 

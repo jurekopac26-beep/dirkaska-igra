@@ -34,6 +34,8 @@ function avtiIz(files, kodaMd = []) {
   }
   return svoje.every(id => ids.includes(id)) ? ids : [];   // (another car's picture or test: every car)
 }
-// (cars with a file of their own that the garage's own sections use by name: tests/browser/garage.test.mjs, sections 3-9)
-const V_GARAZI = ['kozorog', 'titan', 'merjasec'];
-module.exports = { avti, samoAvti, avtiIz, V_GARAZI };
+// (the cars with a file of their own that the garage's own sections use by name, by part: tests/browser/garage-telo.mjs, the blocks `DEL === n &&
+// VSE`; the list is checked against them in tests/shards.test.js): the part runs whole when one of them has changed
+const V_GARAZI = { 1: ['kozorog'], 2: ['kozorog', 'merjasec'], 4: ['kolibri', 'osa', 'titan'], 5: ['goljat', 'kolibri', 'kondor'] };
+const vGarazi = (del, ids) => ids.some(id => (V_GARAZI[del] || []).includes(id));
+module.exports = { avti, samoAvti, avtiIz, V_GARAZI, vGarazi };

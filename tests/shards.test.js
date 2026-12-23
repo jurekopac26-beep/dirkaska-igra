@@ -106,14 +106,46 @@ const lines = (r) => r.stdout.trim().split('\n').filter(Boolean);
     ['js/cars/gad.js,assets/cars/img/rally-0.webp', ''], ['js/cars/gad.js,tests/kolibri-tyres.test.js', ''], ['js/cars/gad.js,tests/lib/gad-x.js', ''], ['assets/cars/img/gad-0.webp', '']]
     .map(([f, want]) => [f, want, avti(f)]);
   check('--related --files: only cars\' own files (js/cars/<id>.js, its pictures and tests) and documents: the tests over every car only on them (AVTI), the same tests; the traffic, the tanker, an add-on, shared code, a track, another car\'s or a shared test or picture, a missing file: every car',
-    en.every(([, want, g]) => g.st === 0 && g.ids === want) && en[0][2].tests === avti('js/cars/gad.js,js/cars/nihce.js').tests && ['deli.test.js', 'fleet.test.js', 'browser/garage.test.mjs'].every(t => en[0][2].tests.split(',').includes(t)),
+    en.every(([, want, g]) => g.st === 0 && g.ids === want) && en[0][2].tests === avti('js/cars/gad.js,js/cars/nihce.js').tests && ['deli.test.js', 'fleet.test.js', 'browser/garage.test.mjs', 'browser/garage-2.test.mjs', 'browser/garage-3.test.mjs', 'browser/garage-4.test.mjs', 'browser/garage-5.test.mjs'].every(t => en[0][2].tests.split(',').includes(t)),
     en.filter(([, want, g]) => g.st !== 0 || g.ids !== want).map(([f, want, g]) => `${f}: "${g.ids}", want "${want}"`).join('; ') || en[0][2].tests);
   {
     const tuj = spawnSync(process.execPath, [path.join(__dirname, 'deli.test.js')], { env: { ...process.env, AVTI: 'nihce' }, encoding: 'utf8' });
     check('AVTI with a car that is not there: an error, not a test over nothing', tuj.status !== 0 && /AVTI: no js\/cars/.test(tuj.stderr), `exit ${tuj.status}`);
   }
+  {
+    const cela = ['', '-2', '-3', '-4', '-5'].map(d => `browser/garage${d}.test.mjs`), skupna = ['garaza.html', ...fs.readdirSync(path.join(__dirname, '..', 'js')).filter(f => /^garage.*\.js$/.test(f)).map(f => 'js/' + f)];
+    const sl = skupna.flatMap(f => [f, f + ',js/cars/gad.js']).map(f => [f, avti(f)]).filter(([, r]) => r.ids || !cela.every(t => r.tests.split(',').includes(t)));
+    check('--related --files: the garage\'s shared code (js/garage*.js, garaza.html), alone or with a car: the whole garage, every part, no AVTI', skupna.length > 4 && !sl.length, sl.length ? JSON.stringify(sl) : skupna.join(', '));
+  }
+  {
+    // (the garage's own sections name some cars: their part runs whole with one of them changed, V_GARAZI in tests/lib/avti.js)
+    const { V_GARAZI, vGarazi } = require('./lib/avti.js'), avti_ = fs.readdirSync(path.join(__dirname, '..', 'js', 'cars')).map(f => f.replace(/\.js$/, '')), v = {}; let d = 0;
+    for (const l of fs.readFileSync(path.join(__dirname, 'browser', 'garage-telo.mjs'), 'utf8').split('\n')) {
+      if (/^  \S/.test(l) && !/^  \/\//.test(l)) d = 0;
+      const m = /^  if \(DEL === (\d) && VSE\)/.exec(l); if (m) d = +m[1];
+      if (d) for (const id of avti_) if (new RegExp(`'${id}'|\\bcars\\.${id}\\b`).test(l.replace(/(^|\s)\/\/ .*$/, ''))) (v[d] = v[d] || new Set()).add(id);
+    }
+    const zapis = (o) => Object.keys(o).sort().map(k => k + ': ' + [...o[k]].sort().join(' ')).join('; ');
+    check('AVTI in the garage: the cars its own sections use by name, by part, are those of V_GARAZI (tests/lib/avti.js): that part runs whole when one of them has changed',
+      Object.keys(v).length > 0 && zapis(v) === zapis(V_GARAZI) && vGarazi(4, ['gad', 'titan']) && !vGarazi(4, ['gad']), zapis(v));
+  }
   const r = run('--files', 'js/core.js', '--list');
   check('--files without --related: an error (exit 2)', r.status === 2);
+}
+
+// 5b. the browser fleet and garage tests in parts (fleet-telo.mjs, garage-telo.mjs; fleet.test.mjs, fleet-2.test.mjs …: a part each): every part
+// a file in a suite, none too many; every vehicle in exactly one part of the fleet's; what is checked once (`DEL === n`) in a part there is
+{
+  const { DELI, mojDel } = require('./lib/fleet-deli.js'), C = require('./lib/core.js').loadCore(), M = (C.Core || C).MODELS.filter(m => !m.retired).map(m => m.id);
+  const v = Array.from({ length: DELI }, (e, i) => mojDel(M, i + 1)), del = v.flat(), krat = M.filter(id => del.filter(q => q === id).length !== 1);
+  check(`the browser fleet test in ${DELI} parts: every vehicle (${M.length}) in exactly one`, M.length > 50 && !krat.length && del.length === M.length, krat.length ? 'not in one part: ' + krat.join(', ') : v.map(l => l.length).join(' + '));
+  const res = [['fleet', DELI, 'fleet'], ['garage', 5, 'browser']].map(([ime, n, nabor]) => {
+    const seznam = lines(run(nabor, '--list')).filter(f => new RegExp(`^browser/${ime}(-\\d+)?\\.test\\.mjs$`).test(f)), want = Array.from({ length: n }, (e, i) => `browser/${ime}${i ? '-' + (i + 1) : ''}.test.mjs`);
+    const klic = want.filter((f, i) => !fs.existsSync(path.join(__dirname, f)) || !new RegExp(`^await ${ime}\\(${i + 1}\\);`, 'm').test(fs.readFileSync(path.join(__dirname, f), 'utf8')));
+    const enkrat = [...fs.readFileSync(path.join(__dirname, 'browser', ime + '-telo.mjs'), 'utf8').matchAll(/\bDEL [!=]== (\d+)/g)].map(m => +m[1]);
+    return { ime, ok: seznam.join() === want.join() && !klic.length && enkrat.length > 0 && enkrat.every(d => d >= 1 && d <= n), s: `${ime}: ${seznam.length} parts, ${enkrat.length} blocks of one part${klic.length ? ', not its part: ' + klic.join(', ') : ''}` };
+  });
+  check('the browser fleet and garage tests\' parts: each a file of its own in its suite that runs its part, none missing or too many; every block of one part (DEL === n) in a part there is', res.every(q => q.ok), res.map(q => q.s).join('; '));
 }
 
 // 6. --quiet: a passing test prints only its one progress line (OK [n/N] name (s)), the summary how many passed

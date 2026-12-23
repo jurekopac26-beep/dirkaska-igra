@@ -250,7 +250,7 @@ jobs:
     needs: koda
     if: ${{ !cancelled() && needs.koda.result != 'skipped' && needs.koda.outputs.preverjeno != 'true' && needs.koda.outputs.vrsta != 'proge' && needs.koda.outputs.vrsta != 'dokumenti' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 90   # (nabor traja na CI 42 min 19. 11. 2026, browser/fleet 18 min in deli 8 min, in raste z vsakim vozilom; na počasnem stroju do dvakrat toliko; pri 30 min ga je počasen stroj prekinil tik pred koncem)
+    timeout-minutes: 90   # (nabor traja na CI 42 min 19. 11. 2026, browser/fleet 18 min, od 23. 12. 2026 v treh delih, in deli 8 min, in raste z vsakim vozilom; na počasnem stroju do dvakrat toliko; pri 30 min ga je počasen stroj prekinil tik pred koncem)
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -261,7 +261,7 @@ jobs:
       - run: npx playwright install --with-deps --only-shell chromium || { sudo grep -l packages.microsoft.com /etc/apt/sources.list.d/* | xargs -r sudo rm -f; npx playwright install --with-deps --only-shell chromium; }   # (12. 12. 2026: apt 403 na packages.microsoft.com, vira ne rabimo: ob napaki ga odstrani in poskusi še enkrat)
       - run: npm run test:fleet
         env:
-          TEST_SLOW: 2   # (test ima 15 min ali dvakratni čas iz NODE_SECS v tests/run.js, če je daljši: deli 16 min, browser/fleet 36 min; privzeto 4 za oblačno sejo)
+          TEST_SLOW: 2   # (test ima 15 min ali dvakratni čas iz NODE_SECS v tests/run.js, če je daljši: deli 16 min, deli browser/fleet do ~20 min; privzeto 4 za oblačno sejo)
           TEST_PADLI: padli-vozila.txt
           TEST_JOBS: 2   # (testi node tečejo poleg brskalniškega, brskalniški po eden)
       - if: ${{ failure() && github.event_name != 'pull_request' }}
