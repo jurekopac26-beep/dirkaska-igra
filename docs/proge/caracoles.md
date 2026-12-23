@@ -15,11 +15,11 @@ Najslavnejši odsek čilske ceste Ruta 60 (iz Los Andesa čez prelaz Los Liberta
 Okolica:
 
 - **Andsko poletje**: jasno popoldne, močno sonce s severozahoda (južna polobla), modrikasta izmaglica. Gola pobočja iz sivega, rjastega in okrastega melišča in skal, ponekod svetla od vulkanskega pepela, plasti kamnine na strmih stenah, po pobočjih vršaji svežega melišča in temnejši žlebovi, ob cesti povsod drobno kamenje, šopi rumene trave (coirón), ki se zibljejo v vetru, nizko grmičevje, višje gor olivno zelene blazine (llareta), balvani in skalne čeri. Raba tal je iz satelitske karte ESA WorldCover. Stari sneg leži na senčnih južnih pobočjih od ~2.700 m, na prisojnih šele nad ~3.350 m; pozimi (letni čas Zima) je vse pod snegom kot v smučarski sezoni v Portillu.
-- **Zasilne cone**: 16 peščenih izletnih pasov na zunanji strani ovinkov, z obrisi iz OpenStreetMap (`def.escape`). So samo videz: vozi se kot prej, zaščitna ograja teče čez pas (za njo pesek seže še do ~40 m). Na njih ni rastlin, kamenja in gledalcev.
+- **Zasilne cone**: 16 peščenih izletnih pasov na zunanji strani ovinkov, z obrisi iz OpenStreetMap (`def.escape`). So samo videz: vozi se kot prej, zaščitna ograja teče čez pas (za njo pesek seže še do ~40 m). Vogali so zaobljeni, rob se pretopi v barvo tal. Na njih ni rastlin, kamenja in gledalcev.
 - **Propusti**: 18 betonskih čel cevi, po katerih gredo potoki in Río Juncalillo pod cesto (`def.culverts`). **Znak PARE** (čilski stop) stoji ob izvozu z Rute E-781 pri ~700 m.
-- **Portillo**: velika rumena stavba ob jezeru Laguna del Inca (smaragdna voda), osmerokotna stavba, koče in hiše smučišča, ustavljene žičnice s stebri, vrvmi in sedeži (sedežnica Juncalillo pelje čez cesto; stebri stojijo ob njej, nobeden na asfaltu). Od ceste za ciljem pelje levo do rumene stavbe makadamski dovoz (`def.access`, samo videz). Stavba pri cilju je iz dveh delov, spredaj prirezana, ker obris v OpenStreetMap sega bližje cesti kot ograja v igri.
-- **Stara železnica Transandino** (zaprta od leta 1984): nasip z zarjavelimi tiri v dolini in pri Portillu, betonske galerije proti plazovom nad njo, mostovi.
-- **Cesta**: dvojna rumena sredinska črta (prehitevanje prepovedano), bele robne črte, jeklene ograje, kjer teren pada, in na zunanji strani ovinkov, oranžni snežni količki pri Portillu, most čez Juncalillo s potokom, ribnik ob startu.
+- **Portillo**: velika rumena stavba ob jezeru Laguna del Inca (smaragdna voda), osmerokotna stavba, koče in hiše smučišča, ustavljene žičnice s stebri, vrvmi in sedeži (ena sedežnica pelje čez cesto; stebri petih žičnic stojijo, kjer jih ima OpenStreetMap, `def.liftPyl`, nobeden na asfaltu; nad cesto gredo sedeži višje od portalov). Od ceste za ciljem pelje levo do rumene stavbe makadamski dovoz (`def.access`, samo videz). Stavba pri cilju je iz dveh delov, spredaj prirezana, ker obris v OpenStreetMap sega bližje cesti kot ograja v igri.
+- **Stara železnica Transandino** (zaprta od leta 1984): nasip z zarjavelimi tiri v dolini in pri Portillu, betonske galerije proti plazovom nad njo, mostovi. Pri ~9,8 km se nasip na obeh straneh ceste konča s kamnitim opornikom. Med ~10,1 in 10,4 km je po OpenStreetMap na trasi pešpot: ozek pas brez tirov.
+- **Cesta**: dvojna rumena sredinska črta (prehitevanje prepovedano), od 9,9 km do konca svetel beton s stiki plošč in tremi pasovi (dva navzgor, eden navzdol; `def.concrete`, samo s črtami, širina je ista), bele robne črte, jeklene ograje, kjer teren pada, in na zunanji strani ovinkov, oranžni snežni količki pri Portillu, most čez Juncalillo s potokom, ribnik ob startu.
 - **Dirka**: start z lučmi pod portalom LARGADA, modri portali kontrolnih točk z višino, cilj META v Portillu s tablo PORTILLO in modrima tablama proti meji, transparent SUBIDA LOS CARACOLES, čilske zastave ob štartni vrsti, gledalci ob startu, cilju, kontrolnih točkah, vsakem tretjem ovinku in pri razgledišču. Na zaprti cesti čakajo tovornjaki: ob startu v odstavnem pasu, v Portillu na parkirišču in na koncu ceste pred zaporo proti meji.
 - **Kondorji**: trije andski kondorji krožijo na vzgornikih nad cesto, blizu avta.
 
@@ -41,3 +41,12 @@ Vreme: dež na približno vsaki peti dirki (`rainP` 0,2), pozimi sneg ali mrzel 
 Viri: sredinska črta, galeriji, most, jezera, stavbe, železnica, žičnice, stranske ceste, zasilne cone, propusti, dovoz in znak iz OpenStreetMap (ODbL), višine in teren Copernicus DEM GLO-30, raba tal ESA WorldCover 2021 (`README.md`, »Zasluge«).
 
 - **Izletna cona** (izmerjeno v igri 3. 12. 2026: `node tools/izletna-cona.js caracoles`): pregrada do 3 m od roba asfalta na 5 % dolžine (levo 5 %, desno 5 %, obe 5 %; povprečno 5,4 m od roba), manj kot polovica: izletna cona je.
+
+Odprta vprašanja (pregled 23. 12. 2026):
+
+- Ali železniški most čez cesto pri ~9,8 km še stoji: v OpenStreetMap je (`bridge=yes`), stanja vir ne pove, zato ga v igri ni.
+- Prava višina stebrov žičnic: vira ni, v igri je tolikšna, da gredo sedeži nad portali.
+- Barva in širina peščenega roba ob asfaltu: vira ni, v igri siv droben pesek, širok 0,3 do 0,8 m.
+- 35 stavb je iz Google Open Buildings in 49 iz Microsoft ML Buildings: navedba v »Zaslugah« še ni urejena.
+- Temne navpične stene in zobci na strmih brežinah (~1800, 2400–2600, 4200, 8600, 9200 m) so del naloge o pobočjih (#2102).
+- Veja `dodelava/caracoles-dan-dirke` (85a7a659) v tej ni vsebovana; je starejša in bi razveljavila poznejše delo, zato ni spojena.
