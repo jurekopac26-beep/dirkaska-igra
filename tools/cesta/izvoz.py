@@ -69,8 +69,10 @@ PROGE = {'nring': dict(start=(230, 290), trk=12.0, kinds={'raceway'}), 'montreal
          # Furka: a farm track that runs along the road just inside the barrier's line (4346 m, left); Gudauri: a drive that runs 20 m along
          # the road inside it (849 m, right) and a street that meets the road at a shallow angle (3660 m, left): their edges cross the
          # barrier's line more than 22 m on; at 30 m (24. 11. 2026) Furka's is still not drawn, and without the entries the exporter now
-         # drops Gudauri's two by itself (the entries stay)
-         'furka': dict(predmeti=False, izpusti=[(4346, -1)]), 'balea': dict(izpusti=[(267, 1), (2233, 1)]), 'gudauri': dict(predmeti=False, izpusti=[(849, 1), (3660, -1)]),
+         # drops Gudauri's two by itself (the entries stay); Gudauri's way at 3994 m, left, never meets the road; its drive at 884 m,
+         # right, would run into the house at 844 m (moved off the game's wider road), and the street at 3493 m, right, runs along a slope
+         # that falls away: from ~30 m on the strip, level across, would stand 1.5-4 m over it and end in a wall
+         'furka': dict(predmeti=False, izpusti=[(4346, -1)]), 'balea': dict(izpusti=[(267, 1), (2233, 1)]), 'gudauri': dict(predmeti=False, izpusti=[(849, 1), (3660, -1), (3994, -1)], krajsaj=[(884, 1, 54), (3493, 1, 28)]),
          # Ella: the road into the town (3742 m, left) turns back on itself 40 m on: its two arms, each drawn wider than it is, would
          # leave a sliver of grass between them
          'ella': dict(predmeti=False, krajsaj=[(3742, -1, 38)]),
