@@ -48,7 +48,8 @@
       const hr = n.h - 0.3, f = vrFar(x, z); h = dd <= 1 ? hr : lerp(hr, f, sstep(1, 42, dd));
       if (UNW) { const lat = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i], w = UNW[lat > 0 ? 1 : 0][i];
         if (w > 0 && dd > 0) { const fk = UNK ? f - 14 * sstep(1, 16, dd) * (1 - sstep(24, 56, dd)) : f;   // (Killar: the shelf cut deeper into the mountainside, the cliff below it higher)
-          h = lerp(h, Math.min(h, Math.max(fk, T.hy[i] - 0.35 - 2.75 * Math.max(0, dd - 0.15))), w); } }
+          const q = UNC && fk < f ? unCreekAt(x, z) : null, lo = q && q.d < q.hw + 24 ? Math.max(fk, lerp(Math.min(f, q.y), fk, sstep(q.hw + 9, q.hw + 24, q.d))) : fk;   // (but never below a creek there: it runs along the gorge's lowest line)
+          h = lerp(h, Math.min(h, Math.max(lo, T.hy[i] - 0.35 - 2.75 * Math.max(0, dd - 0.15))), w); } }
     }
     if (UNC && (i < 0 || dd > 7)) { const q = unCreekAt(x, z); if (q.d < q.hw + 7) {   // a creek's bed: a shallow bowl under the water, the banks rising to the slope over 7 m
       const dep = 0.3 + 0.05 * q.hw * 2, t = q.d < q.hw ? q.y - dep * (1 - (q.d / q.hw) * (q.d / q.hw)) : lerp(q.y + 0.04, h, sstep(q.hw, q.hw + 7, q.d)); h = Math.min(h, lerp(h, t, i >= 0 ? sstep(7, 12, dd) : 1)); } }   // (none right by the road: the culverts)
@@ -373,7 +374,7 @@
         for (let it = 0; it < 3; it++) { for (let k = 1; k < y.length; k++) y[k] = Math.min(y[k], y[k - 1]); const o = y.slice(); for (let k = 1; k < y.length - 1; k++) y[k] = (o[k - 1] + 2 * o[k] + o[k + 1]) / 4; }
         for (let k = 1; k < y.length; k++) y[k] = Math.min(y[k], y[k - 1]);
         const C = { hw: W / 2, x: xs, z: zs, y: y.map(v => v - 0.4) }, ci = L.length; L.push(C);
-        for (let k = 0; k < xs.length - 1; k++) { const m = C.hw + 7.5, x0 = Math.floor((Math.min(xs[k], xs[k + 1]) - m) / 16), x1 = Math.floor((Math.max(xs[k], xs[k + 1]) + m) / 16), z0 = Math.floor((Math.min(zs[k], zs[k + 1]) - m) / 16), z1 = Math.floor((Math.max(zs[k], zs[k + 1]) + m) / 16);
+        for (let k = 0; k < xs.length - 1; k++) { const m = C.hw + 24, x0 = Math.floor((Math.min(xs[k], xs[k + 1]) - m) / 16), x1 = Math.floor((Math.max(xs[k], xs[k + 1]) + m) / 16), z0 = Math.floor((Math.min(zs[k], zs[k + 1]) - m) / 16), z1 = Math.floor((Math.max(zs[k], zs[k + 1]) + m) / 16);
           for (let a = x0; a <= x1; a++) for (let b = z0; b <= z1; b++) { const key = a + ',' + b; let A = cells.get(key); if (!A) cells.set(key, A = []); A.push(ci, k); } }
       }
       UNC = { L, cells };

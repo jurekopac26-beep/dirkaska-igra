@@ -51,8 +51,9 @@ Okolica (svoj graditelj `js/world-killar.js`, kopija graditelja Uncompahgra s sv
 Popis na #1627; samo videz (`js/world-killar.js`), os, višine in širina ceste, trki in vožnja nespremenjeni.
 
 - **Potoki**: voda in bregovi po istih višinah in skupnih normalah, struga do 4,5 m premaknjena v najnižja tla ob črti iz OSM; prej raztrgana v temne trikotnike (3950–4200 m).
+- **Potok pri ~4000 m** (levo, 3920–4020 m): polica ceste je bila v soteski poglobljena do 14 m pod višinski model, gladina potoka pa je ostala po modelu, zato je voda ležala na strmini in se trgala. Zdaj se tla do 24 m od struge ne spustijo pod potok (`unH` v `js/world-killar.js`); lega potoka po OSM je nespremenjena. Slike (levo prej, desno zdaj; 3950, 3985, 4010 m): `docs/slike/killar/potok-4000m-pred-po.webp`.
 - **Bela pega na tleh** (~3950 in ~4200 m): vzrok so posamezne celice razreda »sneg« v ESA WorldCover (napaka razvrstitve); na tej progi se ne upoštevajo.
 - **Podorna mreža**: spodnji rob poravnan po pobočju (prej cikcak); drevesa in skale v pas mreže ne sežejo več.
-- **Kamni ob robu** (1798, 1800, 2284 m): 0,7–1,6 m zunaj roba ceste, ne več na njem.
+- **Kamni ob robu** (1798, 1800, 2284 m): samo na desni, gorski strani (levo je prepad; stran po višinskem modelu, os ceste po OSM), ob vznožju vseka, 0,7–1,6 m za črto ograje (`T.br`), torej ~3–5,5 m od roba vozišča, ne več na njem.
 - **Slike** (levo prej, desno zdaj; 200, 2280, 4000, 4200 m): `docs/slike/killar/popis-pred-po.webp`.
 - **Čaka odločitev ali vir**: svoje silhuete cedre, bora, oreha in topola (možnosti s slikami), kolesnici na makadamu (vira ni), ostre rumene zaplate in razpotegnjena tekstura na strminah, svetlo pobočje pri 2550 m.
