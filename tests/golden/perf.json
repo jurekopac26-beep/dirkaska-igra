@@ -259,11 +259,11 @@
   "jsMs": 1.3
  },
  "buriram": {
-  "calls": 191,
-  "maxCalls": 240,
-  "kverts": 378,
-  "maxKverts": 496,
-  "jsMs": 1.02
+  "calls": 190,
+  "maxCalls": 239,
+  "kverts": 397,
+  "maxKverts": 498,
+  "jsMs": 0.92
  },
  "sakhir": {
   "calls": 189,
@@ -350,11 +350,11 @@
   "jsMs": 0.59
  },
  "eljem": {
-  "calls": 141,
-  "maxCalls": 181,
-  "kverts": 271,
-  "maxKverts": 393,
-  "jsMs": 0.69
+  "calls": 135,
+  "maxCalls": 169,
+  "kverts": 253,
+  "maxKverts": 401,
+  "jsMs": 1.32
  },
  "isuna": {
   "calls": 143,
