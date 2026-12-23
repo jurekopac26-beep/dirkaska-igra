@@ -10084,7 +10084,9 @@ const Render = (function () {
     S.cx = c.contactX; S.cz = c.contactZ;
     if (c.air || ((c.inPit || c.pitG) && !Core.krPit(c)) || c.net || !c.dmgMode) return;   // (no damage, a friend's car online (theirs shows its own), the pit road: none, but for Realistična there, Core krPit)
     const ch = Math.cos(c.h), sh = Math.sin(c.h), q = c.q, T = curRace && curRace.track, hit = [0, 0], at = [0, 0];
-    if (q && q.br != null && !(T && T.free) && !(q.k >= 0 && (q.deep || T.gap[q.d > 0 ? 1 : 0][q.a])) && c.speed > 1) {   // (a barrier beside it, as carFx has it)
+    if (c.inPit || c.pitG) {   // (the pit road, Realistična: the circuit's barrier is not its walls, so only the core's own touch of them, on the flank it was on)
+      if (q && c.fxWall > 0 && c.wallX != null && c.speed > 1 && Math.abs(-sh * q.nx + ch * q.nz) > Math.abs(ch * q.nx + sh * q.nz)) { const dx = c.wallX - c.x, dz = c.wallZ - c.z, k = -dx * sh + dz * ch < 0 ? 0 : 1; hit[k] = Math.abs(c.vx * q.nz - c.vz * q.nx); at[k] = dx * ch + dz * sh; }
+    } else if (q && q.br != null && !(T && T.free) && !(q.k >= 0 && (q.deep || T.gap[q.d > 0 ? 1 : 0][q.a])) && c.speed > 1) {   // (a barrier beside it, as carFx has it)
       const fn = ch * q.nx + sh * q.nz, ln = -sh * q.nx + ch * q.nz, e = hl * Math.abs(fn) + hw * Math.abs(ln);
       const gR = q.br - (q.d + e), gL = q.bl - (-q.d + e), side = gR < gL ? 1 : -1, gap = Math.min(gR, gL);
       if (Math.abs(ln) > Math.abs(fn) && ((gap < XT_SCR.gap && !hillOn(T, q, side)) || c.fxWall > 0)) { const k = ln * side < 0 ? 0 : 1; hit[k] = Math.abs(c.vx * q.nz - c.vz * q.nx);   // (its flank on the rail: the speed along it; where: the core's contact, else its middle)
