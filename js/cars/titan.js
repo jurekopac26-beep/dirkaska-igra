@@ -182,7 +182,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.rect(-2.11, 0.965, 0, 0.62, 0.22, [0.08, 0.08, 0.09], { dir: 'y' });                 // (its slot: from the middle to the rear edge, for the kingpin)
           K.box(-0.62, 0.9, 0, 0.62, 0.38, 0.62, 0, [0.12, 0.12, 0.13]);                          // the fuel cell
           for (const sd of [-1, 1]) K.cyl([0.3, 0.72, sd * 0.75], [-0.9, 0.72, sd * 0.75], 0.11, [0.55, 0.56, 0.58], { n: 8 });   // the air tanks (behind the skirts)
-          K.cyl([-2.05, 0.55, -0.85], [-2.05, 0.55, 0.85], 0.1, D, { n: 8 }); K.box(-2.05, 0.38, 0, 0.42, 0.34, 0.42, 0, D);   // the rear axle, its differential
+          K.cyl([-2.05, 0.55, -0.88], [-2.05, 0.55, 0.88], 0.1, D, { n: 8 }); K.box(-2.05, 0.38, 0, 0.42, 0.34, 0.42, 0, D);   // the rear axle, its differential
           K.cyl([0.4, 0.62, 0], [-1.85, 0.52, 0], 0.06, D, { n: 6, capA: null, capB: null });     // the drive shaft
           for (const sd of [-1, 1]) K.flare(K.rx, 0.6, 0.65, sd * 0.84, sd * 1.24, B, { a0: 0.25, a1: Math.PI - 0.6 });   // the rear mudguards
           K.box(-2.88, 0.9, 0, 0.08, 0.16, 1.9, 0, FRM);                                         // the lamp bar at the frame's end (on the rails)
@@ -319,13 +319,13 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             ub(1.65, 0.42, 0, 0.1, 0.09, 1.12, [], STL);
             for (const sd of [-1, 1]) { ub(1.65, 0.48, sd * 0.71, 0.1, 0.09, 0.3, [-1, 1], STL); ub(1.65, 0.53, sd * 0.5, 0.22, 0.06, 0.14, [-1, 1], STL);
               if (hi) K.box(2.2, 0.5, sd * 0.45, 0.1, 0.12, 0.08, 0, STL); K.bar([2.16, 0.56, sd * 0.45], [1.7, 0.5, sd * 0.45], 0.028, STL, { n: NR }); }
-            K.bar([1.47, 0.5, -0.82], [1.47, 0.5, 0.82], 0.02, STL, { n: NR });
+            K.bar([1.47, 0.5, -0.88], [1.47, 0.5, 0.88], 0.02, STL, { n: NR });
             // the rear axle: the trailing arms from under the rails (Visoki: their hangers), the V stay to the differential, its rear cover
             for (const sd of [-1, 1]) { if (hi) K.box(-1.25, 0.46, sd * 0.45, 0.1, 0.16, 0.08, 0, STL); K.bar([-1.25, 0.5, sd * 0.45], [-2.0, 0.47, sd * 0.56], 0.03, STL, { n: NR });
               K.bar([-1.55, 0.74, sd * 0.36], [-2.02, 0.74, sd * 0.05], 0.025, STL, { n: NR }); }
             K.cyl([-2.26, 0.55, 0], [-2.33, 0.55, 0], 0.16, ALU2, { n: NC, capA: null, r2: 0.1 });
             // the brake chambers at the four wheels (Visoki: their lines along the rails)
-            for (const sd of [-1, 1]) { K.cyl([1.52, 0.6, sd * 0.68], [1.38, 0.62, sd * 0.68], 0.075, ALU2, { n: hi ? 5 : 4 }); K.cyl([-1.86, 0.62, sd * 0.68], [-1.68, 0.64, sd * 0.68], 0.085, ALU2, { n: hi ? 5 : 4 }); }
+            for (const sd of [-1, 1]) { K.cyl([1.6, 0.6, sd * 0.68], [1.46, 0.62, sd * 0.68], 0.075, ALU2, { n: hi ? 5 : 4 }); K.cyl([-1.97, 0.62, sd * 0.68], [-1.79, 0.64, sd * 0.68], 0.085, ALU2, { n: hi ? 5 : 4 }); }
             // the exhaust: from the down pipe back between the rails, round into the silencer's rear end (under the right air tank,
             // behind the skirt), out of its front end and up into the right stack's elbow, across under the gearbox's tail to the left one
             K.bar([1.0, 0.575, 0.3], [-0.36, 0.575, 0.3], 0.042, EXH, { n: 4 });
