@@ -25,13 +25,14 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       },
     },
     // where the garage's parts go (js/deli.js, look units): the wing on the engine cover behind the exhaust stacks, in the cover (it goes
-    // with it); the rims (no head lamps). 21 of the 38 (docs/deli.md, Dirkalni): no lamps, indicators or tail lamps (a 1961 Formula car:
+    // with it); the rims (no head lamps). 22 of the 38 (docs/deli.md, Dirkalni): no lamps, indicators or tail lamps (a 1961 Formula car:
     // none), no bumpers or sills (no aero kit, no rally lamps), open wheels (no mud flaps), no roof, doors or boot lid (the wrap-around
-    // screen a hand high: tinted, but no sun strip), no bonnet panel free (the cover's crown carries the start number and the wing: no
-    // scoops or vents on it), no aerial, its filler on the scuttle (no cap on a side), its exhaust the eight stacks up behind the engine
+    // screen a hand high: tinted, but no sun strip), no bonnet in front (the nose cone a skin of its own; the garage's
+    // cover top on the engine cover behind: hauba), no aerial, its filler on the scuttle (no cap on a side), its exhaust the eight stacks up behind the engine
     // (the tail a cigar 12 cm wide: no drum or tips under it), no air filter (the V8's trumpets open, the bay full to the cover)
     mounts: {
-      krilo: { x: -1.48, w: 0.2, part: 'cover' },
+      krilo: { x: -1.48, w: 0.2, part: 'cover', front: -1.05 },   // (front: the prototype wing's fin behind the garage's engine cover's scoop)
+      hauba: { x0: -1.34, x1: -0.38, w: 0.17, rel: true, cells: 3, bulge: 0.5, part: 'cover', knees: [-1.0, -0.62], ribs: [[-1.36, 0.0684], [-1.0, 0.08436], [-0.62, 0.09234], [-0.34, 0.09576]], num: [-0.8, -0.6, 0.1], sx: -0.72, slen: 0.2 },   // (the lift-off engine cover's top, from behind the roll hoop to the tail)
       platisca: {},
       // (sklop 2 · spredaj) the grille at the back of the oval intake (in the nose cone's part: the two slats the stock one's)
       maska: { x: 1.722, y0: 0.3325, lean: 0, yc: 0.3325, w: 0.15, h: 0.115, part: 'nose' },
@@ -179,6 +180,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         // ---- louvres in the engine cover's flanks, behind the cockpit (decals on its band: they go with it); the number roundels ----
         for (let i = 0; i < 5; i++) { const x = -0.6 + 0.045 * i; L.decal.band([[x, 0.28], [x + 0.022, 0.28], [x + 0.022, 0.78], [x, 0.78]], [0.1, 0.1, 0.11], null, 0.004); }
         K.part('cover', () => K.deli('krilo', () => {}));   // (the garage's wing on the cover: mounts.krilo; none stock)
+        K.part('cover', () => K.deli('hauba', () => {}));   // (the garage's engine cover top: mounts.hauba; none stock)
         for (const sd of [-1, 1]) {
           const x = -0.6, y = 0.31, z = sd * (L.prop(x, 'w') + 0.004), oct = []; for (let i = 0; i < 8; i++) oct.push([x + Math.cos(i * Math.PI / 4) * 0.1, y + Math.sin(i * Math.PI / 4) * 0.1, z]);
           K.part('body', () => face(oct, WH, [x, y, sd * 2]));

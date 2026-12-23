@@ -148,7 +148,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       krilo: { x: -0.3, w: 0.72, part: 'body', s: 1.2, front: -0.15 },   // (its ends between the chrome stacks)
       zarometi: { x: 2.952, y0: 1.36, lean: 0, zc: 0.96, yc: 1.36, s: 0.75, hosts: ['headL', 'headR'], socket: 'host', shape: LAMP, bulge: 0, ringW: 0.008 },
       platisca: {},
-      // (no aero: a steel truck bumper; no hauba: the tilting front is a loft of its own; no auspuh: the chrome stacks behind the cab; no
+      // (no aero: a steel truck bumper; no auspuh: the chrome stacks behind the cab; no
       //  prtljaznik: the fifth wheel there; no zaluzije: no rear window)
       maska: { x: 3.033, y0: 1.55, lean: 0, yc: 1.55, w: 1.24, h: 0.6, comb: 2.6, part: 'hood' },
       zmigavci: { front: { x: 2.952, y: 1.2, z: 0.98, w: 0.2, h: 0.07, part: 'hood' }, side: { x: 1.2, y: 1.9, z: 1.17, host: 'body' }, rear: { x: -3.052, y: 1.06, z: 0.56, part: 'body' } },
@@ -169,6 +169,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // (hidden: in the engine bay under the tilting front; the springs and dampers by the frame over the axles)
       filter_zraka: { x: 1.6, y: 1.66, z: -0.25 }, akumulator: { x: 1.4, y: 1.72, z: 0.25 }, turbo: { x: 2.25, y: 1.55, z: 0.43, twin: [-0.12, 0.02], ic: [2.95, 1.5, 0] }, cip: { x: 2.3, y: 1.72, z: -0.1 },
       vzmeti: { in: 0.55, top: 1.16, seat: 0.72 }, amortizerji: { in: 0.55, top: 1.1 }, stabilizatorji: { in: 0.5, floor: 0.94 }, dim_gum: {},
+      hauba: { x0: 1.26, x1: 2.84, w: 0.62, rel: true, bulge: 1.1, part: 'hood', paint: K => K.rgb(0x0c0d0f), twin: { z: 0.585, k: 0.42, vz: 0.36, vx: 1.445 }, num: [1.63, 2.57, 0.47], top: [[1.22, 0.74, 2.06, 0.03], [2.86, 0.74, 2.03, 0.03], [3.03, 0.66, 1.91, 0.01]] },   // (as the KAMEN's: the bonnet's top on the tilting front; the tractor's black, the start number's field left open, the scoops a pair beside it, the louvres of the options with both behind it, by the cowl: under the pair they would not show)
     },
     // the first tank on the tractor's fifth wheel (Core: tlDefBad, tlStep), 11 t full; next: the second on the B-dolly's fifth wheel (its kp
     // from the first kingpin: the dolly rigid to the first tank, dax its axles, lim its fold against the first tank); look.mirror: how much of
@@ -247,7 +248,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           const BN = K.loft(K.secs([[1.22, 0.8, 1.45, 1.97, 0.74, 2.06, 0.03, 'b', 0.05], [2.86, 0.8, 1.4, 1.95, 0.74, 2.03, 0.03, 'b', 0.05],
             [3.03, 0.75, 1.2, 1.85, 0.66, 1.91, 0.01, 'b', 0.05]]),
             (k, e) => e === 0 || e === 8 ? null : P, { lining: false, floor: false, arches: false });   // (its bottom tuck inside the wings: none)
-          for (const sd of [-1, 1]) BN.decal.top([[1.26, sd * 0.1], [2.98, sd * 0.1], [2.98, sd * 0.24], [1.26, sd * 0.24]], S, 0.008);   // the two bonnet stripes
+          K.deli('hauba', () => { for (const sd of [-1, 1]) BN.decal.top([[1.26, sd * 0.1], [2.98, sd * 0.1], [2.98, sd * 0.24], [1.26, sd * 0.24]], S, 0.008); });   // the two bonnet stripes (the garage's bonnet top in their place: mounts.hauba)
           K.deli('maska', () => K.grille(3.033, 1.55, 0, 1.24, 0.6, { slats: 6, slatCol: [0.3, 0.31, 0.33], frame: D, frameH: 0.03 }));   // (the garage's in its place: mounts.maska)
           for (const sd of [-1, 1]) { K.rect(2.6, 1.82, sd * 0.806, 0.46, 0.15, B, { dir: side(sd) }); for (const y of [1.79, 1.85]) K.rect(2.6, y, sd * 0.809, 0.44, 0.012, [0.3, 0.31, 0.33], { dir: side(sd) }); }   // the louvres in the bonnet's sides
           zm = K.deli('zmigavci', () => { for (const sd of [-1, 1]) K.rect(2.952, 1.2, sd * 0.98, 0.2, 0.07, K.rgb(0xf29a1a), { dir: 'x' }); });   // the indicators under the head lamps (the garage's: mounts.zmigavci)
