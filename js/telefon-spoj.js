@@ -15,7 +15,9 @@
   const CELL = 600, MAXV = 8000, MIN = 2;
   // a smaller cell where the road winds back beside itself: a piece of 600 m held parts out of view there and went over the vertices' limit
   // (caracoles 644k of 633k, rastro 886k of 879k; at 200 m 570k and 827k, with no more calls: docs/telefon-manj-klicev.md)
-  const BY = { caracoles: { cell: 200 }, rastro: { cell: 200 } };
+  // (portomoniz 909k of 900k, balea 652k of 615k, kanaba 808k of 799k, koror 642k of 631k, trebevic 478k of 474k; at 200 m 895k, 593k, 758k,
+  // 598k, 446k, with no more calls but portomoniz: 262 of 300)
+  const BY = { caracoles: { cell: 200 }, rastro: { cell: 200 }, portomoniz: { cell: 200 }, balea: { cell: 200 }, kanaba: { cell: 200 }, koror: { cell: 200 }, trebevic: { cell: 200 } };
   const S = { off: false, last: null, js: [], cfg: { cell: CELL, maxV: MAXV, min: 0 }, BY, undo() { for (const J of S.js) split(J); S.js = []; } };   // (undo: every cell back as it was, for a check of the picture)
   const _v = new THREE.Vector3(), _n = new THREE.Matrix3(), _c = new THREE.Vector3();
 
