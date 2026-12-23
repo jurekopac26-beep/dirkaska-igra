@@ -392,6 +392,7 @@
   // kept clear in tzKeep)
   function tzExtra(o) {
     const { scen, root, out } = o, sk = API.T.def.sk || {}, R = rng(9037), st = { road: 0, track: 0, link: 0, drift: 0, buildings: 0, far: 0, park: 0, cars: 0 };
+    out.paveFine = 2.5;   // (the paving in front of the stands in cells of 2.5 m on the ground: at 4,570-4,610 m and 5,035-5,055 m the lawn came through it, js/world-ljudje.js)
     tzRoads(o, st);
     tzPark(o, st);
     if (World.ext.tuzlaDan) st.dan = World.ext.tuzlaDan(o);   // the race day: js/world-tuzla-dan.js
@@ -408,9 +409,17 @@
     return st;
   }
 
+  /* the paved strips in front of the stands (js/world-ljudje.js: from a stand's front at most 14 m toward the barrier, 7 cm over the
+     ground): the soft patches of »zaplate 1« are not laid there, they would show through the paving (cells of 2 m, 3 m round a strip) */
+  let tzTlakT = null, tzTlakG = null;
+  const tzTlak = (x, z) => { const T = API.T; if (!T || !T.br || !T.def) return false;
+    if (tzTlakT !== T) { tzTlakT = T; tzTlakG = new Set();
+      for (const [sa, sb, side, , , , , , front] of T.def.stands || []) for (let s = sa - 4; s <= sb + 4; s++) { const i = T.idx(s), bar = side > 0 ? T.br[i] : T.bl[i], f = front || bar + 2.6;
+        for (let o = Math.max(bar + 1, f - 14) - 3; o <= f + 3; o++) tzTlakG.add(Math.floor((T.px[i] + T.nx[i] * o * side) / 2) + ',' + Math.floor((T.pz[i] + T.nz[i] * o * side) / 2)); } }
+    return tzTlakG.has(Math.floor(x / 2) + ',' + Math.floor(z / 2)); };
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
     tuzla: { ban: TZ_BAN, at: TZ_AT, nums: 14, numC: ['#c8102e', '#fff', '#fff'], shirts: TZ_SHIRTS, smoke: false, camps: 0, farms: 0, seC: [1.1, 1.02, 0.84], gravel: false, noVid: true,
-      pitBox: [-260, 90, -1], mow: 0.7,   // (the pit building on the left of the main straight, its garages from the pit entry's end to Turn 1's brakes; fainter mowing stripes; no farms on the circuit's hills)
+      pitBox: [-260, 90, -1], mow: 0.7, zaplate: 1, tlak: tzTlak,   // (zaplate: 1: the user's choice on #1627, the patches on the grass smaller and soft-edged, no tufts or cushions: js/world-chase-bt6.js, -bt45.js, -bt85.js)   // (the pit building on the left of the main straight, its garages from the pit entry's end to Turn 1's brakes; fainter mowing stripes; no farms on the circuit's hills)
       // (lotOk: none of the builder's own car lots on the right at 3,460-3,940 m, where OSM has no car park; the three real ones: tzPark)
       woods: TZ_WOODS, extra: tzExtra, build: tzKeep, lotOk: (x, z) => !(x > 16 && x < 176 && z > -880 && z < -480), lane: true, fl: { tr: TR }, ck: 2,   // (ck: chunks twice as big: fewer draws where much of the circuit is in view)
       flags: { stand: [{ tr: 0.8, tm: 0.2 }, { tr: 0.7, tm: 0.2, rb: 0.1 }], ga: { tr: 0.75, tm: 0.25 }, camp: { tr: 0.85, tm: 0.15 }, pole: 'tr', podium: 'tr' },
