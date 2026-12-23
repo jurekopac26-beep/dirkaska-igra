@@ -50,6 +50,12 @@
     const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
   }
 
+  /* The pavements and the overhead power lines by the road, OpenStreetMap (© OpenStreetMap contributors, ODbL 1.0), tools/livorno/plocnik-daljnovod.py:
+     ploc [d0, d1, side, cycleway beside it]: where the lap's roads have a pavement in OSM (metres after the start; side -1 left, 1 right);
+     op [x, z, kind, class]: the lines' supports (kind 1 tower, 0 pole, -1 a bend with no support mapped; class 1 power=line, 0 minor_line);
+     zice [x0, z0, x1, z1, class]: the spans between them. Generated: do not edit by hand. */
+  const LV_OBC = {ploc:[[0,5,-1,0],[50,185,-1,0],[50,185,1,0],[865,990,1,0],[1045,1115,1,0],[17417,17482,-1,0],[17757,18947,-1,1],[18202,18322,1,0],[19047,19092,-1,0]],op:[[955.3,3830.2,0,0],[960.1,3987.8,0,0],[977.6,3807.0,0,0],[1000.6,3866.7,0,0],[1004.0,4072.1,0,0],[1009.1,3945.4,1,1],[1011.5,3834.2,0,0],[1019.2,4175.1,0,0],[1035.1,3824.4,1,1],[1065.9,4350.3,0,0],[1066.8,4304.0,0,0],[1071.1,3636.3,1,1],[1133.5,4232.9,1,1],[1170.3,4321.6,1,1],[1335.5,4498.7,1,1],[1425.2,4594.8,1,1],[2193.1,5159.1,1,1],[2236.7,5172.5,1,1],[2251.0,5202.0,0,0],[2258.3,5237.9,-1,0],[2264.9,5149.0,0,0],[2271.1,5179.0,1,1],[2531.1,5148.5,1,1],[2879.2,5107.1,1,1],[3102.2,5192.5,1,1],[3129.5,5203.2,-1,1],[3132.1,5205.2,-1,1],[3169.4,5015.2,1,1],[3176.7,5202.1,1,1],[3181.1,4952.5,1,1],[3195.1,4883.7,1,1],[3202.3,4831.6,1,1],[3262.5,5196.1,1,1],[3276.0,4587.3,1,1],[3342.7,5207.9,1,1],[3472.7,4035.5,0,1],[3489.2,3949.2,0,1],[3529.1,3883.8,0,1],[3599.9,3770.9,0,1],[3648.4,3693.6,0,1],[3688.9,3625.8,0,1],[3722.2,3573.2,0,1],[4099.4,3595.5,0,0],[4104.6,3625.3,0,0]],zice:[[960.1,3987.8,1000.6,3866.7,0],[977.6,3807.0,955.3,3830.2,0],[1000.6,3866.7,1011.5,3834.2,0],[1004.0,4072.1,960.1,3987.8,0],[1011.5,3834.2,977.6,3807.0,0],[1019.2,4175.1,1004.0,4072.1,0],[1035.1,3824.4,1009.1,3945.4,1],[1065.9,4350.3,1066.8,4304.0,0],[1066.8,4304.0,1019.2,4175.1,0],[1071.1,3636.3,1035.1,3824.4,1],[1133.5,4232.9,1170.3,4321.6,1],[1170.3,4321.6,1335.5,4498.7,1],[1335.5,4498.7,1425.2,4594.8,1],[2193.1,5159.1,2236.7,5172.5,1],[2236.7,5172.5,2251.0,5202.0,0],[2236.7,5172.5,2264.9,5149.0,0],[2236.7,5172.5,2271.1,5179.0,1],[2251.0,5202.0,2258.3,5237.9,0],[2271.1,5179.0,2531.1,5148.5,1],[2879.2,5107.1,3102.2,5192.5,1],[3102.2,5192.5,3129.5,5203.2,1],[3132.1,5205.2,3176.7,5202.1,1],[3169.4,5015.2,3181.1,4952.5,1],[3176.7,5202.1,3262.5,5196.1,1],[3181.1,4952.5,3195.1,4883.7,1],[3195.1,4883.7,3202.3,4831.6,1],[3202.3,4831.6,3276.0,4587.3,1],[3262.5,5196.1,3342.7,5207.9,1],[3472.7,4035.5,3489.2,3949.2,1],[3489.2,3949.2,3529.1,3883.8,1],[3529.1,3883.8,3599.9,3770.9,1],[3599.9,3770.9,3648.4,3693.6,1],[3648.4,3693.6,3688.9,3625.8,1],[3688.9,3625.8,3722.2,3573.2,1],[4104.6,3625.3,4099.4,3595.5,0]]};
+
   function buildLivorno(scene, tex, opts) {
     const R = rng(1922), N = T.N, ds = T.ds, sStart = T.startS, def = T.def, L = T.len, LD = LV_DATA;
     if (!def.dem) { def.dem = LD.dem; def.lc = LD.lc; }   // (nrPrep reads the corridor's terrain and land cover from the track)
@@ -222,8 +228,37 @@
     };
     const secRow = (gr, f, side, k) => (k ? [wallRow(gr, f, side, k), 3] : [railRow(gr, f, side), RAIL.length - 1]);   // (the barrier's ribbon at a station: [row, quads across])
     const secLink = (gr, A, B) => gr.link(A[0], B[0], 0, A[1]);
+    /* ---- the pavements (LV_OBC.ploc: only where OpenStreetMap has one): a slab 0.13 m over the road's edge and 1.8 m wide, behind the kerb's
+       line; not on the bridges nor across the side roads' mouths. In the barrier's ribbon (no draw call of its own); the look alone ---- */
+    const plc = [new Uint8Array(N), new Uint8Array(N)];
+    for (const [d0, d1, sd] of LV_OBC.ploc) for (let d = d0; d <= d1; d += ds / 2) plc[sd > 0 ? 1 : 0][T.idx(sAt(d))] = 1;
+    const plcOk = (i, side) => {
+      const si = side > 0 ? 1 : 0; if (!plc[si][i] || bridgeAt[i] || (SC && SC.rez[si][i] & 1)) return false;
+      const w = T.wAt(i); if ((side > 0 ? T.br[i] : T.bl[i]) - w < 1.2) return false;
+      const j = (i + 1) % N, o = side * (w + 0.22), o2 = side * (T.wAt(j) + 0.22), x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o;
+      if ((T.px[j] + T.nx[j] * o2 - x) * T.tx[i] + (T.pz[j] + T.nz[j] * o2 - z) * T.tz[i] < 0.3 * ds) return false;   // (the inside of a bend tighter than the slab's offset: the edge would fold back)
+      const nn = nrNear(x, z); return !(nn.i >= 0 && nn.d < T.wAt(nn.i) + 0.15);   // (nothing on the asphalt: another stretch of the road passes here)
+    };
+    const plocnik = (gr, c0, cE) => {
+      const pv = [0.62, 0.61, 0.59], pvE = [0.7, 0.69, 0.67], pvF = [0.48, 0.47, 0.45];
+      for (const side of [-1, 1]) {
+        const offs = (i) => { const w = T.wAt(i); return [w + 0.22, Math.min(w + 2.02, (side > 0 ? T.br[i] : T.bl[i]) - 0.15)]; };
+        const cap = (i) => { const [o0, o1] = offs(i); gr.link(gr.row([Pt(i, side * o0, -0.2), Pt(i, side * o1, -0.2)], [pvF, pvF]), gr.row([Pt(i, side * o0, 0.13), Pt(i, side * o1, 0.13)], [pvF, pvF]), 0, 1); };
+        let prev = -1;
+        for (let q = c0; q <= cE; q++) {
+          const i = q % N; if (!plcOk(i, side)) { prev = -1; continue; }
+          const [o0, o1] = offs(i);
+          let p = [Pt(i, side * o0, vergeAt(i, side, o0) - 0.06), Pt(i, side * o0, 0.13), Pt(i, side * (o0 + 0.14), 0.13), Pt(i, side * o1, 0.13), Pt(i, side * o1, vergeAt(i, side, o1) - 0.06)], c = [pvF, pvE, pv, pv, pvF];
+          if (side < 0) { p.reverse(); c.reverse(); }
+          const r = gr.row(p, c); if (prev >= 0) gr.link(prev, r, 0, 4);
+          if (!plcOk((i + N - 1) % N, side) || !plcOk((i + 1) % N, side)) cap(i);   // (the slab's end face)
+          prev = r;
+        }
+      }
+    };
     for (let c0 = 0; c0 < N; c0 += RC) {
       const gr = new RB();
+      plocnik(gr, c0, Math.min(c0 + RC, N));
       for (const side of [-1, 1]) for (const run of tek(side > 0 ? 1 : 0, 1, c0, Math.min(c0 + RC, N))) {   // (the rail and the walls, open at the side roads' mouths)
         const cE = Math.min(c0 + RC, N), nR = run.length; let prev = null, pk = -1;
         for (let q = 0; q < nR; q++) {
@@ -341,6 +376,68 @@
         box(g, mx, y + 5.4, mz, 9, 1.2, span, hd, [0.36, 0.38, 0.4], [0.5, 0.48, 0.44]);
         for (const sd of [-1, 1]) { const o = sd > 0 ? T.br[i] + 2.2 : -(T.bl[i] + 2.2), px = cx + T.nx[i] * o, pz = cz + T.nz[i] * o; box(g, px, y - 0.6, pz, 10, 6.6, 3.2, hd, [0.72, 0.64, 0.52], null, true); }
         exclPush(mx, mz, span / 2 + 6);
+      }
+    }
+
+    /* ---- the overhead power lines (LV_OBC.op, .zice: OpenStreetMap's power=line and minor_line with their towers and poles; where they cross the
+       road and the supports within 60 m, with the next support each way). OSM gives neither the heights nor the voltage here: a lattice tower
+       of 26 m, a line's pole of 13 m, a minor line's pole of 9 m are the usual ones (docs/proge/livorno.md: unknown). In the scenery's chunks:
+       no draw call of their own; no support stands on the road or on the barrier's line ---- */
+    {
+      const st = [0.6, 0.62, 0.64], stD = [0.5, 0.52, 0.54], wr = [0.25, 0.26, 0.28], pc = [0.66, 0.65, 0.62], iz = [0.46, 0.56, 0.54];
+      const beam = (g, A, B, t, col, n) => {   // (a prism of n sides between two points)
+        const dx = B[0] - A[0], dy = B[1] - A[1], dz = B[2] - A[2], l = Math.hypot(dx, dy, dz) || 1, ax = Math.abs(dy) > 0.9 * l ? [1, 0, 0] : [0, 1, 0];
+        let ux = dy * ax[2] - dz * ax[1], uy = dz * ax[0] - dx * ax[2], uz = dx * ax[1] - dy * ax[0]; const ul = Math.hypot(ux, uy, uz) || 1; ux /= ul; uy /= ul; uz /= ul;
+        const vx = (dy * uz - dz * uy) / l, vy = (dz * ux - dx * uz) / l, vz = (dx * uy - dy * ux) / l, r = t / 2;
+        const ring = (Q) => Array.from({ length: n }, (_, k) => { const a = k / n * Math.PI * 2, c = Math.cos(a) * r, sn = Math.sin(a) * r; return [Q[0] + ux * c + vx * sn, Q[1] + uy * c + vy * sn, Q[2] + uz * c + vz * sn]; });
+        const a = ring(A), b = ring(B);
+        for (let k = 0; k < n; k++) { const k2 = (k + 1) % n; g.tri(a[k], b[k2], b[k], col); g.tri(a[k], a[k2], b[k2], col); }
+      };
+      const OP = LV_OBC.op.map(([x, z, v, cl]) => ({ x, z, v, cl, y: nrGround(x, z), ex: 0, ez: 0, ok: true })), byK = new Map(OP.map(o => [o.x + ',' + o.z, o]));
+      const SP = [];
+      for (const [x0, z0, x1, z1, cl] of LV_OBC.zice) {
+        const a = byK.get(x0 + ',' + z0), b = byK.get(x1 + ',' + z1); if (!a || !b) continue;
+        const l = Math.hypot(x1 - x0, z1 - z0) || 1, ex = (x1 - x0) / l, ez = (z1 - z0) / l; SP.push([a, b, cl, l]);
+        for (const o of [a, b]) { const sg = o.ex * ex + o.ez * ez < 0 ? -1 : 1; o.ex += ex * sg; o.ez += ez * sg; }
+      }
+      const TW = [[-1.5, 2.6], [5, 1.95], [10, 1.4], [14, 0.95], [20, 0.7], [26, 0.45]], ARM = [[16, 3.6], [20, 3.1], [24, 2.6]];   // (a tower: [height, half width] of its body; [height, half length] of its cross arms)
+      for (const o of OP) {
+        const l = Math.hypot(o.ex, o.ez); if (l > 1e-6) { o.ex /= l; o.ez /= l; } else { o.ex = 1; o.ez = 0; }
+        const nn = nrNear(o.x, o.z); if (nn.i >= 0 && nn.dd < 0.5) { o.ok = false; continue; }   // (never on the road or on the barrier's line)
+        const g = scen.get(o.x, o.z), nx = -o.ez, nz = o.ex, at = (a, b, h) => [o.x + o.ex * a + nx * b, o.y + h, o.z + o.ez * a + nz * b];
+        if (o.v === 1) {
+          for (let k = 0; k + 1 < TW.length; k++) { const [h0, w0] = TW[k], [h1, w1] = TW[k + 1];
+            [[1, 1], [1, -1], [-1, -1], [-1, 1]].forEach(([a, b], q, C4) => { const [a2, b2] = C4[(q + 1) % 4];
+              beam(g, at(a * w0, b * w0, h0), at(a * w1, b * w1, h1), 0.2, st, 4);   // (a leg)
+              if (k) beam(g, at(a * w0, b * w0, h0), at(a2 * w0, b2 * w0, h0), 0.1, stD, 3);   // (the frame of a level)
+              if ((k + q) & 1) beam(g, at(a * w0, b * w0, h0), at(a2 * w1, b2 * w1, h1), 0.1, stD, 3); else beam(g, at(a2 * w0, b2 * w0, h0), at(a * w1, b * w1, h1), 0.1, stD, 3);   // (the bracing of a face)
+            }); }
+          for (const [h, a] of ARM) { beam(g, at(0, -a, h), at(0, a, h), 0.28, st, 4);
+            for (const sd of [-1, 1]) { beam(g, at(0, sd * a, h), at(0, sd * 0.5, h + 2), 0.1, stD, 3); beam(g, at(0, sd * a, h), at(0, sd * a, h - 1.2), 0.14, iz, 3); } }
+          exclPush(o.x, o.z, 5);
+        } else {   // (a pole with its cross arm; a bend of a minor line that OSM maps with no support stands on a pole too)
+          const h = o.cl ? 13 : 9, a = o.cl ? 1.1 : 0.6, ang = Math.atan2(o.ez, o.ex);
+          box(g, o.x, o.y - 0.6, o.z, o.cl ? 0.34 : 0.24, h + 0.6, o.cl ? 0.34 : 0.24, ang, o.cl ? pc : [0.42, 0.33, 0.24]);
+          box(g, o.x, o.y + h - 0.82, o.z, 0.12, 0.12, a * 2 + 0.2, ang, stD);
+          exclPush(o.x, o.z, 1.4);
+        }
+      }
+      const att = (o, cl, n7) => {   // ([across, above the ground] of a span's wires at a support)
+        if (o.v === 1) return n7 ? [[-3.6, 14.8], [3.6, 14.8], [-3.1, 18.8], [3.1, 18.8], [-2.6, 22.8], [2.6, 22.8], [0, 26]] : cl ? [[-3.6, 14.8], [0, 26], [3.6, 14.8]] : [[-0.5, 11], [0, 11.2], [0.5, 11]];
+        const h = o.cl ? 13 : 9, a = o.cl ? 1.1 : 0.6; return [[-a, h - 0.7], [0, h], [a, h - 0.7]];
+      };
+      for (const [a, b, cl, len] of SP) {
+        if (!a.ok || !b.ok) continue;
+        const n7 = cl && a.v === 1 && b.v === 1, A = att(a, cl, n7), B = att(b, cl, n7), fb = a.ex * b.ex + a.ez * b.ez < 0 ? -1 : 1, nS = clamp(Math.round(len / 20), 4, 12);
+        let sag = Math.min(cl ? 7 : 1.6, len * len / (cl ? 3500 : 2500));
+        const pt = (k, t, sg) => { const xa = a.x - a.ez * A[k][0], za = a.z + a.ex * A[k][0], xb = b.x - b.ez * B[k][0] * fb, zb = b.z + b.ex * B[k][0] * fb;
+          return [lerp(xa, xb, t), lerp(a.y + A[k][1], b.y + B[k][1], t) - 4 * sg * t * (1 - t), lerp(za, zb, t)]; };
+        for (let it = 0; it < 6; it++) {   // (the wires clear the ground: a span over a rise hangs less)
+          let low = 1e9; for (let q = 1; q < nS; q++) { const p = pt(0, q / nS, sag); low = Math.min(low, p[1] - nrGround(p[0], p[2])); }
+          if (low >= (cl ? 7.5 : 5.5)) break; sag *= 0.6;
+        }
+        for (let k = 0; k < A.length; k++) { let p0 = pt(k, 0, sag);
+          for (let q = 1; q <= nS; q++) { const p1 = pt(k, q / nS, sag * (n7 && k === 6 ? 0.8 : 1)); beam(scen.get((p0[0] + p1[0]) / 2, (p0[2] + p1[2]) / 2), p0, p1, cl ? 0.09 : 0.06, wr, 3); p0 = p1; } }
       }
     }
 
