@@ -1,21 +1,21 @@
 {
  "sim": {
   "medvode/race/cs": {
-   "digest": "919dac5a0ac4ff4b637d3b3f",
-   "lead": 2114.5,
+   "digest": "102a02da91a457e2a6379db5",
+   "lead": 2129.2,
    "car0": [
-    57.38,
-    -573.22
+    174.87,
+    -1441.98
    ],
    "cover": {
-    "dmg": 0.82,
-    "loose": 3,
+    "dmg": 0,
+    "loose": 0,
     "rescues": 0,
     "repairs": 0
    }
   },
   "medvode/demo/cs": {
-   "digest": "7ef7905b149fa52d3b17831e",
+   "digest": "8b69800f247cf763dfce77d2",
    "lead": 2232.5,
    "car0": [
     217.48,
@@ -29,11 +29,11 @@
    }
   },
   "medvode/upg/cs": {
-   "digest": "77de86cb9963356f11a963d7",
-   "lead": 2223.4,
+   "digest": "a52a65e6851023b9d1f3537e",
+   "lead": 2224.3,
    "car0": [
-    221.33,
-    -1676.95
+    221.35,
+    -1677.93
    ],
    "cover": {
     "dmg": 0,
@@ -43,53 +43,53 @@
    }
   },
   "medvode/crash/cs": {
-   "digest": "a60c575f80d08c77f8ea1e26",
-   "lead": 2105.3,
+   "digest": "1f73140fd95d58167be37cd5",
+   "lead": 2107.9,
    "car0": [
-    139.96,
-    -1228.29
+    138.36,
+    -1286.5
    ],
    "cover": {
     "dmg": 0.63,
-    "loose": 2,
+    "loose": 1,
     "rescues": 0,
     "repairs": 0
    }
   },
   "medvode/formula/cs": {
-   "digest": "8af8466f4a722271a2817ad2",
-   "lead": 2307.4,
+   "digest": "9b35f7cf08947c8389959a47",
+   "lead": 2309.5,
    "car0": [
-    216.28,
-    -1661.26
+    200.67,
+    -1700.73
    ],
    "cover": {
     "dmg": 1,
-    "loose": 7,
+    "loose": 4,
     "rescues": 0,
     "repairs": 0
    }
   },
   "medvode/lm/cs": {
-   "digest": "ed3c38e2593d4beb28274074",
-   "lead": 2298.4,
+   "digest": "e6a5bd3b0617e90d4918ae8f",
+   "lead": 2291.4,
    "car0": [
-    201.08,
-    -1711.29
+    184.51,
+    -1470.45
    ],
    "cover": {
     "dmg": 1,
-    "loose": 3,
-    "rescues": 0,
+    "loose": 6,
+    "rescues": 1,
     "repairs": 0
    }
   },
   "medvode/car/cs": {
-   "digest": "5b0325105c5e8dd588d4211f",
-   "lead": 2102.5,
+   "digest": "7b1d0e38e788be3c31236f17",
+   "lead": 2103,
    "car0": [
-    146.88,
-    -1176.89
+    146.42,
+    -1183.64
    ],
    "cover": {
     "dmg": 0.77,
@@ -103,52 +103,52 @@
   "medvode/cs": {
    "finished": 13,
    "cars": 13,
-   "winner": 192.07,
+   "winner": 193.2,
    "spins": 0,
    "walls": 2,
-   "rescues": 0,
+   "rescues": 1,
    "nan": false,
-   "digest": "b8007bd98f5ac875237fe443"
+   "digest": "b1a48d0641ca991caeaa9e40"
   },
   "medvode/cs/rain": {
    "finished": 13,
    "cars": 13,
-   "winner": 229.99,
-   "spins": 0,
-   "walls": 3,
-   "rescues": 1,
-   "nan": false,
-   "digest": "c8df06538073079c50f6f979"
-  },
-  "medvode/cs/formula": {
-   "finished": 13,
-   "cars": 13,
-   "winner": 174.26,
-   "spins": 0,
-   "walls": 2,
-   "rescues": 0,
-   "nan": false,
-   "digest": "640dd859fe93fa3387abcfb8"
-  },
-  "medvode/cs/lm": {
-   "finished": 13,
-   "cars": 13,
-   "winner": 176.25,
+   "winner": 227.4,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "d31e71d4fe9acf7ff6d7dde5"
+   "digest": "fe5d6bd665c942b55f6d12b6"
+  },
+  "medvode/cs/formula": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 175.08,
+   "spins": 0,
+   "walls": 5,
+   "rescues": 0,
+   "nan": false,
+   "digest": "de7578b42f3691c2c2825e7b"
+  },
+  "medvode/cs/lm": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 176.53,
+   "spins": 0,
+   "walls": 2,
+   "rescues": 0,
+   "nan": false,
+   "digest": "24d1773bab6c454e8c6f3789"
   },
   "medvode/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 193.05,
+   "winner": 193.15,
    "spins": 0,
    "walls": 1,
-   "rescues": 0,
+   "rescues": 1,
    "nan": false,
-   "digest": "806646283294abe2a6bad7e8"
+   "digest": "7ca38cc70a4044bf2ec2114a"
   }
  },
  "world": {
