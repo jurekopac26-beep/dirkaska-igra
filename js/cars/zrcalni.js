@@ -146,7 +146,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     },
     mounts: {
       krilo: { x: -0.3, w: 0.72, part: 'body', s: 1.2, front: -0.15 },   // (its ends between the chrome stacks)
-      zarometi: { x: 2.952, y0: 1.36, lean: 0, zc: 0.96, yc: 1.36, s: 0.75, hosts: ['headL', 'headR'], shape: LAMP, bulge: 0, ringW: 0.008 },
+      zarometi: { x: 2.952, y0: 1.36, lean: 0, zc: 0.96, yc: 1.36, s: 0.75, hosts: ['headL', 'headR'], socket: 'host', shape: LAMP, bulge: 0, ringW: 0.008 },
       platisca: {},
       // (no aero: a steel truck bumper; no hauba: the tilting front is a loft of its own; no auspuh: the chrome stacks behind the cab; no
       //  prtljaznik: the fifth wheel there; no zaluzije: no rear window)
@@ -184,7 +184,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           [1.19, 1.17, 1.3, 2.2, 1.1, 2.22, 0.03, 'b', 0.06],
           [1.25, 1.15, 1.3, 2.16, 1.1, 2.18, 0.02, 'b', 0.06]],
         eye: { x: 0.5, y: 2.5, near: 0.25, tilt: 0.1, style: 'closed' },
-        decalX: 2.1, decalY: 2.07, decalRz: 0, decalS: 0.9,               // (the start number on the bonnet)
+        decalX: 2.1, decalY: 2.07, decalRz: 0, decalS: 0.9, decalPart: 'hood',   // (the start number on the bonnet)
         crush: { x0: -0.3, x1: 1.12, z: 1.06 }, cage: true },
       wheels: { style: 'knob', w: 0.42, rimK: 0.48, rim: [0.8, 0.8, 0.78], gap: 0.1 },
       regions: 'none',
