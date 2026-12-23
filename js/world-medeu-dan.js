@@ -51,12 +51,24 @@
     // its own leg the nearest (not the other leg of a hairpin), off the bridge, no landmark or furniture of the builder's, none of ours,
     // on ground near the road's height (not down the gorge, not up the cutting)
     const nearDD = (x, z) => { const n = vrNear(x, z); return n.i >= 0 ? n.dd : 99; };
+    // the side road that runs along the course below the shelters (OSM 255190130, 3.5 m wide; drawn by js/world-medeu-obcestje.js): nothing on it
+    const WAY = [265.7, 938.2, 282.5, 939.1, 322.3, 944.9, 341.3, 946.1, 350.2, 949.9, 360.3, 951.4, 374.2, 951.5, 387.1, 950.5, 405.2, 953.3, 421.1, 951.2, 435.8, 948.5, 467.1, 950.1, 523.9, 949.9, 546.6, 944.2];
+    const offWay = (x, z, r) => { for (let j = 2; j < WAY.length; j += 2) { const ax = WAY[j - 2], az = WAY[j - 1], dx = WAY[j] - ax, dz = WAY[j + 1] - az, t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz), 0, 1); if (Math.hypot(x - ax - dx * t, z - az - dz * t) < 1.75 + r) return false; } return true; };
     const offBridge = (s) => sBridge == null || Math.abs(s - sBridge) > 30;
-    const clear = (p, r) => offBridge(p.s) && nearDD(p.x, p.z) >= Math.min(p.ex - 0.6, p.ex * 0.8) && !excluded(p.x, p.z) && !taken(p.x, p.z, r) && Math.abs(p.y - p.hy) < 2.2;
+    const clear = (p, r) => offBridge(p.s) && nearDD(p.x, p.z) >= Math.min(p.ex - 0.6, p.ex * 0.8) && !excluded(p.x, p.z) && !taken(p.x, p.z, r) && offWay(p.x, p.z, r) && Math.abs(p.y - p.hy) < 2.2;
     const free = (p, r, maxRough) => clear(p, r) && rough(p.x, p.z, r) <= (maxRough == null ? 0.8 : maxRough);
     const claim = (p, r) => { mine.push([p.x, p.z, r]); return p; };
     const spot = (sa, sb, side, exs, r, maxRough) => { for (let s = sa; s <= sb; s += 3) for (const ex of exs) { const p = pt(s, side, ex); if (free(p, r, maxRough)) return claim(p, r); } return null; };
     const G = (p) => scen.get(p.x, p.z);
+    // a vehicle on sloping ground: the plane through the ground under its four wheels (u: the axles along rot, v: +-hw across); the builder
+    // returned turns whatever is drawn at height y about p into that plane, no wheel above the ground
+    const onSlope = (p, rot, u0, u1, hw) => {
+      const g = G(p), c = Math.cos(rot), s = Math.sin(rot), W = [[u0, -hw], [u0, hw], [u1, -hw], [u1, hw]], h = W.map(([u, v]) => caGround(p.x + c * u - s * v, p.z + s * u + c * v));
+      const a = (h[2] + h[3] - h[0] - h[1]) / 2 / (u1 - u0), b = (h[1] + h[3] - h[0] - h[2]) / 4 / hw, y = Math.min(...W.map(([u, v], k) => h[k] - a * u - b * v));
+      const ln = Math.hypot(a, b, 1), lu = Math.hypot(a, 1), N = [-a / ln, 1 / ln, -b / ln], U = [1 / lu, a / lu, 0], V = [U[1] * N[2], -U[0] * N[2], U[0] * N[1] - U[1] * N[0]];   // (the vehicle's own axes: along, up, across; V = U x N)
+      const put = (q) => { const dx = q[0] - p.x, dz = q[2] - p.z, e = dx * c + dz * s, f = dz * c - dx * s, k = q[1] - y, X = U[0] * e + N[0] * k + V[0] * f, Z = U[2] * e + N[2] * k + V[2] * f;
+        return [p.x + X * c - Z * s, y + U[1] * e + N[1] * k + V[1] * f, p.z + X * s + Z * c]; };
+      const t = Object.create(g); t.tri = (A, B, C, ...rest) => g.tri(put(A), put(B), put(C), ...rest); return { g: t, y }; };
     // two faces of one flat quad (n: roughly its normal, x and z)
     const dq = (g, a, b, c, d, col, n) => { const m = [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2, (a[2] + c[2]) / 2];
       g.quadO(a, b, c, d, col, [m[0] - n[0], m[1], m[2] - n[1]]); g.quadO(a, b, c, d, lite(col, 0.86), [m[0] + n[0], m[1], m[2] + n[1]]); };
@@ -102,17 +114,17 @@
     const lights = (g, x, y, z, rot, col) => box(g, x, y, z, 0.22, 0.12, 1.1, rot, [0.9, 0.9, 0.92], col, true);
     const police = (p, rot) => { const g = G(p), y = lowY(p, 1.2) + 0.02;   // white with a blue band, the red-and-blue light bar
       parkedCar(g, p.x, y, p.z, rot, WHITE, 0); box(g, p.x, y + 0.62, p.z, 4.42, 0.16, 1.82, rot, BLUE, null, true); lights(g, p.x, y + 1.44, p.z, rot, [0.25, 0.4, 0.95]); st.vehicles++; };
-    const ambulance = (p, rot) => { const g = G(p), y = lowY(p, 1.2) + 0.02;   // a lemon-yellow van, a white band, the blue light bar
+    const ambulance = (p, rot) => { const { g, y } = onSlope(p, rot, -1.5, 1.5, 0.96);   // a lemon-yellow van, a white band, the blue light bar
       parkedCar(g, p.x, y, p.z, rot, LEMON, 4); box(g, p.x, y + 0.74, p.z, 4.62, 0.18, 1.93, rot, WHITE, null, true); lights(g, p.x, y + 1.84, p.z, rot, [0.25, 0.4, 0.95]); st.vehicles++; };
     const truck = (p, rot, col, flat) => {   // the fire engine (red, a white band, a closed body) or the tow truck (orange, a flat bed): cab ahead, +x along rot
-      const g = G(p), y = lowY(p, 3) + 0.02, c = Math.cos(rot), s = Math.sin(rot), at = (d) => [p.x + c * d, p.z + s * d];
+      const { g, y } = onSlope(p, rot, -2.2, 2.3, 1.18), c = Math.cos(rot), s = Math.sin(rot), at = (d) => [p.x + c * d, p.z + s * d];
       for (const d of [-2.2, 2.3]) { const [x, z] = at(d); box(g, x, y, z, 1.0, 1.0, 2.36, rot, TYRE, null, true); }
       { const [x, z] = at(2.5); box(g, x, y + 0.55, z, 1.9, 2.25, 2.4, rot, col, lite(col, 1.08), true); box(g, x + c * 0.96, y + 1.7, z + s * 0.96, 0.04, 0.8, 2.1, rot, [0.24, 0.3, 0.36], null, true); lights(g, x, y + 2.8, z, rot, flat ? [0.98, 0.6, 0.1] : [0.25, 0.4, 0.95]); }
       { const [x, z] = at(-1.0); if (flat) { box(g, x, y + 0.75, z, 5.0, 0.3, 2.4, rot, [0.55, 0.56, 0.58], null, true); box(g, x - c * 1.2, y + 1.05, z - s * 1.2, 0.3, 0.9, 0.3, rot, col, null, true); }
         else { box(g, x, y + 0.55, z, 5.0, 2.45, 2.42, rot, col, lite(col, 1.05), true); box(g, x, y + 1.2, z, 5.03, 0.12, 2.45, rot, WHITE, null, true); } }
       st.vehicles++;
     };
-    const car = (p, rot) => { parkedCar(G(p), p.x, lowY(p, 1.2) + 0.02, p.z, rot, pick(CARS)); st.vehicles++; };
+    const car = (p, rot) => { const { g, y } = onSlope(p, rot, -1.5, 1.5, 0.9); parkedCar(g, p.x, y, p.z, rot, pick(CARS)); st.vehicles++; };
 
     /* ---- the groups ---- */
     const leveller = (sa, sb, ex) => { let a = 0, b = 0; for (let s = sa; s <= sb; s += 6) { const p = pt(s, 1, ex), q = pt(s, -1, ex); a += rough(p.x, p.z, 2) + (clear(p, 2) ? 0 : 4); b += rough(q.x, q.z, 2) + (clear(q, 2) ? 0 : 4); } return a <= b ? 1 : -1; };
@@ -165,7 +177,8 @@
       if (sDam != null) { const sd = leveller(sDam - 40, sDam + 60, 3); watch(sDam + 10, 24, sd); }
       const h2 = tight.length ? tight[tight.length - 1] : null;
       if (h2) { const s = h2.i1 * T.ds + 60, sd = leveller(s, s + 40, 3); watch(s, 22, sd);
-        for (let k = 0, n = 0; k < 12 && n < 3; k++) { const p = pt(s + 30 + k * 5.5, sd, 4); if (!free(p, 2.4, 0.9)) continue; claim(p, 2.4); car(p, nose(p)); n++; } }
+        // (their noses 2.5 m past the barrier's line: behind the line of the street lamps, 2.0 m past it, js/world-medeu-resnica.js)
+        for (let k = 0, n = 0; k < 12 && n < 3; k++) { const p = pt(s + 30 + k * 5.5, sd, 4.8); if (!free(p, 2.4, 0.9)) continue; claim(p, 2.4); car(p, nose(p)); n++; } }
     }
 
     // the finish in the gorge: tape both sides, a marshal, the tow truck and a second ambulance past the line (A, C), a canopy
