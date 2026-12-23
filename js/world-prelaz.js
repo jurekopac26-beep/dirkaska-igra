@@ -691,7 +691,7 @@
         const m = (o0 + t) / 2, g = gAt(t); return [[e + sw, -0.02], [bar + 0.3, -0.04], [o0, -L.bkCap], [m, Math.max((g - L.bkCap) / 2, gAt(m)) + 0.03], [t, g + 0.03]]; }
       if (gAt(bar + 0.45) < -2.6) return [[e + sw, -0.02], [bar + 0.3, -0.04], [bar + 0.42, gAt(bar + 0.42) - 0.08], [bar + 1.15, gAt(bar + 1.15) + 0.03], [bar + 1.9, gAt(bar + 1.9) + 0.03]];   // (a retaining wall: its top flush with the verge)
       if (RN) return [[e + sw, -0.02], lift(Math.max(e + sw + 0.6, bar - 0.7), -0.06), lift(bar + 0.45, -0.07), lift(bar + 1.15, -0.1), [bar + 1.9, gAt(bar + 1.9) + 0.03]];   // (L.hills: no ditch, rail or not: the verge runs on at the road's level into the ground or to the wall)
-      return [[e + sw, -0.02], lift(Math.max(e + sw + 0.6, bar - 0.7), -0.12), [bar + 0.45, Math.min(-0.42, gAt(bar + 0.45) - 0.25)], lift(bar + 1.15, -0.3), [bar + 1.9, gAt(bar + 1.9) + 0.03]]; };
+      return [[e + sw, -0.02], lift(Math.max(e + sw + 0.6, bar - 0.7), -0.12), [bar + 0.45, Math.min(-0.42, gAt(bar + 0.45) - 0.25)], L.bkTol === 0 ? [bar + 1.15, gAt(bar + 1.15) + 0.05] : lift(bar + 1.15, -0.3), [bar + 1.9, gAt(bar + 1.9) + 0.03]]; };   // (L.bkTol 0: the ditch's far lip on the ground, not a ridge up to 2 m over it where the ground falls away behind the barrier)
     const vp = [-1, 1].map(side => { const a = []; for (let i = 0; i < N; i++) a.push(vProf(i, side)); return a; });
     // the roads of the map that meet this one, for the look only (package Realizem E, World.cesta.stranske; def.stranske, from OpenStreetMap through
     // tools/cesta/izvoz.py): measured here, drawn with the road's chunks and the scenery below; the model, the barrier's line and the cars know nothing
@@ -726,6 +726,9 @@
         const q = (k) => 0.92 + 0.12 * rpHash(k >> 2, 47 + si), top = [1.38 * q(i), 1.36 * q(i), 1.32 * q(i)], foot = [1.05 * q(i), 1.04 * q(i), 1.0 * q(i)], topj = [1.38 * q(j), 1.36 * q(j), 1.32 * q(j)], footj = [1.05 * q(j), 1.04 * q(j), 1.0 * q(j)];
         (gq || gW).quadO(a, b, c, d, null, Pt(i, side * (ti[0] - 3), (ti[1] + bi[1]) / 2), [[s0, a[1] / 3.5], [s0, b[1] / 3.5], [s1, c[1] / 3.5], [s1, d[1] / 3.5]], [top, foot, footj, topj]); };
       const wuv = (p) => [p[0] / 10, -p[2] / 10];
+      const upN = (i) => { const a = Math.max(0, i - 1), b = Math.min(N - 1, i + 1), g = (T.hy[b] - T.hy[a]) / ((b - a) * T.ds), l = Math.hypot(1, g); return [-g * T.tx[i] / l, 1 / l, -g * T.tz[i] / l]; };   // (the road's own up, with its climb)
+      const bankN = (i, side, b) => { const h = b[0][1] - b[1][1], o = b[1][0] - b[0][0], l = Math.hypot(h, o) || 1; return [T.nx[i] * side * h / l, o / l, T.nz[i] * side * h / l]; };   // (out from a bank [[offset, height] top, toe], square to its slope)
+      const under = (a, b, c, d) => [(a[0] + c[0]) / 2, Math.min(a[1], b[1], c[1], d[1]) - 5, (a[2] + c[2]) / 2];   // (GB.quadUp's point below)
       const solid = (s) => hairS.some(h => Math.abs(s - h) < L.solidNear) || s < sStart + 20 || s > sFin - 10;
       for (let c0 = 0, RC = L.roadChunk || 60; c0 < N - 1; c0 += RC) {   // (L.roadChunk: longer chunks, fewer draw calls)
         const gr0 = new GB(true), gl0 = new GB(), gs0 = new GB(true), gv0 = new GB(true);
@@ -752,6 +755,7 @@
             gs.quadUp(Pt(i, side * w, 0.012), Pt(i, side * (w + sw), -0.02), Pt(j, side * (w + sw), -0.02), Pt(j, side * w, 0.012), [gc, gc, gc, gc], [[0, s0], [sw / 4, s0], [sw / 4, s1], [0, s1]]);
             for (let k = 0; k < 4; k++) { const a = Pt(i, side * qi[k][0], qi[k][1]), b = Pt(i, side * qi[k + 1][0], qi[k + 1][1]), c = Pt(j, side * qj[k + 1][0], qj[k + 1][1]), d = Pt(j, side * qj[k][0], qj[k][1]);
               if (k === 1 && (qi[2][1] < -2.6 || qj[2][1] < -2.6) && !bk[si][i] && !bk[si][j] && !kn[si][i] && !kn[si][j]) wallQ(i, j, qi[1], qi[2], qj[1], qj[2], side);   // (the wall's face: out, towards the slope below)
+              else if (L.bkTol === 0 && k < 2) { const ni = upN(i), nj = upN(j); gv.quadON(a, b, c, d, ni, ni, nj, nj, under(a, b, c, d), ci[k], ci[k + 1], cj[k + 1], cj[k], [wuv(a), wuv(b), wuv(c), wuv(d)]); }   // (the verge lit as the smooth surface it is: at a hairpin's inner barrier its triangles are slivers, tilted by the climb, dark rays when lit each on its own)
               else gv.quadUp(a, b, c, d, [ci[k], ci[k + 1], cj[k + 1], cj[k]], [wuv(a), wuv(b), wuv(c), wuv(d)]); }
             const bi = bk[si][i], bj = bk[si][j];
             if (bi || bj) { const pe = (k, d) => { const o = (side > 0 ? T.br[k] : T.bl[k]) + 0.42; return [[o, -0.08], [o - 0.05 * d, d]]; }, pi = bi ? bi.p : pe(i, bj.p[1][1]), pj = bj ? bj.p : pe(j, bi.p[1][1]); wallQ(i, j, pi[0], pi[1], pj[0], pj[1], side); }   // (a wall down to the leg below; at its ends down to that depth too)
@@ -765,7 +769,9 @@
                 return [lerp(g[0], sh[0], m) * dk, lerp(g[1], sh[1], m) * dk, lerp(g[2], sh[2], m) * dk]; };
               const pa = P3(i, ba), pb = P3(j, bb), u0 = i * T.ds / 4, u1 = j * T.ds / 4;
               for (let r = 0; r < 2; r++) { const a = Pt(i, side * pa[r][0], pa[r][1]), b = Pt(i, side * pa[r + 1][0], pa[r + 1][1]), c = Pt(j, side * pb[r + 1][0], pb[r + 1][1]), d = Pt(j, side * pb[r][0], pb[r][1]);
-                gv.quadUp(a, b, c, d, [bc(i, r), bc(i, r + 1), bc(j, r + 1), bc(j, r)], [[u0, a[1] / 4], [u0, b[1] / 4], [u1, c[1] / 4], [u1, d[1] / 4]]); } }
+                const bcs = [bc(i, r), bc(i, r + 1), bc(j, r + 1), bc(j, r)], buv = [[u0, a[1] / 4], [u0, b[1] / 4], [u1, c[1] / 4], [u1, d[1] / 4]];
+                if (L.bkTol === 0) { const ni = bankN(i, side, ba), nj = bankN(j, side, bb); gv.quadON(a, b, c, d, ni, ni, nj, nj, Pt(i, side * (pa[0][0] - 12), (pa[r][1] + pa[r + 1][1]) / 2 - 3), bcs[0], bcs[1], bcs[2], bcs[3], buv); }   // (facing out from the hill, as the wall above it: quadUp turned some of a nearly sheer bank's triangles inwards, holes in it; lit smoothly along the road)
+                else gv.quadUp(a, b, c, d, bcs, buv); } }
           }
         }
         SB.emit(c0, c0 + RC, gr0, gs0, gl0);   // (the side roads that meet the road in this chunk)

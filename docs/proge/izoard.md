@@ -69,5 +69,27 @@ Odločitvi uporabnika 23. 12. 2026 (višine, zidovi) in dokazani popravki iz pop
 - **Zidovi**: tudi oporni zid pri 4260–4330 m (`js/world-realizem12.js`) nima več delov nad 4 m (prej do 17,5 m). BD TOPO ima ob progi en sam oporni zid (4136–4170 m L).
 - **Gledalci** ob serpentinah: 243 namesto 366 (na strmih brežinah pod zidovi jih ni).
 - **Novo po virih**: spomenik, parkirišče za motorje in polnilnica za kolesa (OpenStreetMap), majhno parkirišče 3230–3237 m D (BD TOPO; v igri ravna travnata ploskev, kot druga počivališča). Velikosti v virih ni: približek.
-- **Samo zapisano, brez vira ali nedokazano**: ograji mostov 2370–2392 m in 3554–3572 m (oblika neznana); prepust 145–153 m in kratek most 3657–3665 m (oblika neznana); nazobčan teren ob serpentinah pri ~1000, 4140 in 4735 m (vzrok ni ugotovljen); drobni deli nad tlemi pri 1010 m D, 2974 m D in 4406 m L (izvor ni ugotovljen); prava širina vozišča ~5,5 m; pet stavb nad 4876 m brez navedenega vira; še pet klopi in nekaj parkirišč v OpenStreetMap; za prelazom prava cesta pade za ~15 m, v igri je ravna.
+- **Samo zapisano, brez vira ali nedokazano**: ograji mostov 2370–2392 m in 3554–3572 m (oblika neznana); prepust 145–153 m in kratek most 3657–3665 m (oblika neznana); nazobčan teren ob serpentinah pri ~1000, 4140 in 4735 m (vzrok in popravek: naslednji razdelek); drobni deli nad tlemi pri 1010 m D, 2974 m D in 4406 m L (izvor ni ugotovljen); prava širina vozišča ~5,5 m; pet stavb nad 4876 m brez navedenega vira; še pet klopi in nekaj parkirišč v OpenStreetMap; za prelazom prava cesta pade za ~15 m, v igri je ravna.
 - `tools/proga/proga.py izoard --zapisi` bi višine vrnil na stare (Copernicus): po zagonu `IZOARD_H` in `dem` vrni iz gita.
+
+## Bolj podobno resnici: risanje in primerjava z viri (23. 12. 2026)
+Vsa proga prevožena s kamero za avtom, posnetek vsakih 100 m, pred popravki in po njih. Spremenjeno je samo risanje; os, širina in višine ceste, ograje in fizika so enake. Popravki veljajo samo za Izoard (`bkTol: 0` v `js/world-prelaz.js`).
+- **Brežine pod zidovi med serpentinami** (1110, 4160 m): nekaj trikotnikov skoraj navpične brežine je bilo obrnjenih navznoter, zato so bile v njej luknje in veliki svetli in temni trikotniki. Zdaj gledajo navzven in so gladko osenčeni. Slike pred | po: `docs/slike/izoard/brezina-1110-pred-po.webp`, `brezina-4160-pred-po.webp`.
+- **Temni žarki na bankini** v vrhu serpentin (na primer 1800 m): ozki trikotniki so bili osenčeni vsak zase. Slika: `okljuk-1800-pred-po.webp`.
+- **Greben za ograjo**: zunanji rob jarka je na ~800 m roba stal nad tlemi, do 2,7 m; zdaj leži na tleh. To je bil nazobčan teren ob serpentinah.
+- **Pobočje pri 1060–1112 m ostaja skoraj navpično**: določajo ga os, višine in 10 m široka cesta v igri.
+
+Primerjava z viri (OpenStreetMap, IGN BD TOPO, IGN RGE ALTI):
+- **Os**: od D 902 v OpenStreetMap mediana 0,1 m, 95 % točk do 4,3 m, največ 22 m. Več kot 3 m od BD TOPO samo v serpentinah: 400, 480, 1040–1200 (do ~22 m), 1420, 1580–1600, 4120–4140 in 4220 m.
+- **Višine ceste**: od BD TOPO mediana 0,2 m, največ −2,3 m (4570 m) in +2,2 m (760 m).
+- **Stavbe**: tlorisi se ujemajo na 0,1–4 m, nobena ne manjka. V nobenem viru ni stavb pri 4871, 4883, 4901 in 4923 m ter ene ~400 m od ceste (skupaj pet iz prejšnjega razdelka); majhna pri 4792 m je samo v OpenStreetMap.
+- **Električni drogovi**: vseh 29 je do 0,2 m od OpenStreetMap, do 120 m od ceste ne manjka noben.
+- **Ograje, robniki, table**: v OpenStreetMap jih ob progi ni, zato položaja ni bilo s čim primerjati. Ustja stranskih cest: velja odločitev 24. 11. 2026, da se ne rišejo.
+
+Ostaja odprto (samo risanje, majhno): kratek osamljen kos zidu s travnato vrzeljo pri 4786–4792 m L; tanke temne ploskve na tleh pri 2616–2630 m D; velike rumene in oranžne lise trave (izvor ni preverjen).
+
+**Vprašanja za uporabnika** (nič od tega ni spremenjeno):
+1. **Najstrmejše brežine** (1060, 1110, 1112 m; `vprasanje-brezina-a-b.webp`, desno poskusna slika): **A** trava kot zdaj, po odločitvi 23. 12. (priporočeno); **B** skala, kjer je brežina strmejša od ~55–60°.
+2. **Gozd** pri 2000–2500 in 3000–3500 m (`vprasanje-gozd-3250.webp`, zdaj): BD TOPO ima tam gozd, ESA WorldCover, po katerem je igra, grmičje ali odprt svet. **A** ostane; **B** več dreves po BD TOPO.
+3. **Stavbe pri prelazu** brez vira (4871, 4883, 4901, 4923 m; `vprasanje-stavbe-4870.webp`): **A** odstranijo se, ker velja »vse kot v resnici, samo po virih« (priporočeno); **B** ostanejo.
+4. **Serpentina 1040–1200 m** je v igri širša kot v resnici (`vprasanje-os-1040-1200.webp`, modro igra, rdeče BD TOPO): **A** ostane (priporočeno: popravek osi spremeni vožnjo, medalje in posnetke); **B** os po BD TOPO v ločenem PR.
