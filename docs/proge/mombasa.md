@@ -71,3 +71,21 @@ Razdalje so metri dirke od starta (d); L in D sta levo in desno v smeri vožnje.
 - **Rob asfalta ob ograji (510–520 m D in povsod, kjer vozišče teče ob ograji):** rob je sledil razdalji do vzorcev proge in je bil nazobčan, kjer se ograja širi; zdaj sledi črti ograje (0,8 m za njo, `fBar` v `js/world-mombasa-obcestje.js`). Vozišče se pri 536–576 m še vedno konča ob ograji, ker pot tam teče znotraj ograj proge (dirkalna cesta in ograja ostaneta).
 - **Preizkus:** `tests/browser/mombasa-stavbe.test.mjs` (zgrajen svet: noben tloris bližje kot 3,5 m osi, tudi skrajšani in ravnina 270–510 m; šest stavb stoji) in točka 6 v `tests/mombasa.test.js`. Tlorise daje svet v `Render.world.tlorisi`.
 - **Nespremenjeno:** dirkalna cesta, višine, ograja, trki, medalje; število dreves, gledalcev in skal.
+
+## Druga faza: bližje resničnosti (23. 12. 2026)
+
+- **Pregled:** cela proga v pogledu za avtom na 34 mestih (0–3300 m po 100 m, `node tools/shot.mjs mombasa --m <d> --lezece`), povečano pri 1000, 1300, 1900, 2400, 2500 in 2700 m; primerjano s svežim izsekom OSM (glavni API, 23. 12. 2026) in z višinami (`h` proti `hRaw` v `tools/mombasa/mombasa.json`). Lukenj, lebdenja, prekrivanja in dreves na cesti ni.
+- **Popravljeno (po viru): dve novi stavbi iz OSM.** Po zajemu podatkov so bile 26. 11. 2026 v OSM dodane štiri stavbe pri 925–940 m L; dve imata del bližje kot 60 m od osi (pravilo `tools/proga-podatki.py`) in sta dodani na konec `bld` v `tools/mombasa/mombasa.json` (`LD.bld` 120 in 121; številke starih stavb ostanejo): pot 1584897897 (24,2 × 5,3 m, 49 m od osi) in 1584897898 (10,5 × 6,3 m, 53 m od osi), obe `building=yes` brez višine. Zapis je izračunan z istimi funkcijami kot orodje; `js/data/mombasa.js` je ustvarjen z `build.py track world` in se razlikuje samo v `bld`.
+- **Ujema se z OSM, brez spremembe:** šest parkirišč; ribnika pri 2706 in 2750 m L (`golf=water_hazard`, poti 458295171 in 458295172; ribnik do ograje pri 2700 m je po viru); zid 1393460504 (346 m D); dovoz čez golf z zaporo pri 2500 m L. Sprememba oznak trdnjave (pot 94444068, 24. 11. 2026) na igro ne vpliva.
+- **Višine:** `h` se od `hRaw` po 100 m razlikuje do ±1 m; več samo pri −120 m (+5,2 m, začetek pred startom), 380 m (+8,6 m, kotanja, izravnana v prvi fazi), 1080 m (+1,5 m) in 1380 m (+1,8 m). Profil ceste se ne spreminja.
+- **Dokaz, da proga ostane:** `js/tracks/mombasa.js` se po `build.py track world` ni spremenil (os, širine, višine, rob trka, medalje); `js/world-mombasa*.js` niso spremenjeni.
+- **Meritev:** 156 klicev risanja (največ 236), 352 tisoč oglišč na sliko, enako kot prej.
+- **Posnetki:** veja `slike/mombasa-faza-2` (`stavbi-900m-primerjava.png`: nova stavba levo zgoraj; drobne razlike ob robu ceste so drugačen razpored madežev na pesku, ker se z dvema stavbama premakne naključno zaporedje).
+
+### Vprašanja (slike na veji `slike/mombasa-faza-2`)
+
+1. **Koleno betonske ograje na notranji strani ostrih ovinkov** (`koleno-1000m-d.png`, `koleno-1300m-l.png`): pri 1005–1011 m D (do 1,1 m), 251–253 m L (0,7 m) in 1297–1299 m L (0,3 m) gre rob trka (`T.bl`/`T.br`) za kratek kos nazaj in ograja, ki ga riše natančno, ima koleno. Možnosti: **A** pusti (ograja = rob trka); **B** zgladi rob trka na teh treh mestih za največ 1,1 m, ograja mu sledi (sprememba roba trka, zato potrebuje »ok«); **C** zgladi samo sliko ograje (vidna ograja bi bila do 1,1 m stran od roba trka). **Priporočilo: B.** Možnost C je bila preizkušena in umaknjena: isti postopek bi pri 962–984 m L zravnal namerno nišo roba trka (ograja 8,8 m stran od roba).
+2. **Novi stavbi onkraj 60 m** (poti 1584897899 in 1584897900, 64 in 68 m L pri 925–940 m): pravilo zajema je 60 m. **A** pusti (priporočeno, s proge se skoraj ne vidita); **B** dodaj kot izjemo.
+3. **Siva pot pod drevesom pri 2400 m L** (`pot-2400m-l.jpg`): kratek siv pas v travi se konča ~10 m pred ograjo. Vira zanj nisem preveril. **A** pusti (priporočeno, dokler vir ni preverjen); **B** naslednja seja preveri v OSM in ga podaljša ali odstrani.
+
+- **Ostane odprto iz prve faze:** stavbi `LD.bld` 78 in 79; črte in promet na nasprotnem vozišču; popis navaja, da je cesta pri 1335–1365 in 1650–1875 m 3–6 m pod GLO-30 (model s krošnjami; profil je del fizike in ostane).
