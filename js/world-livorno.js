@@ -97,14 +97,62 @@
       return bd * bs; };
     // the road on its bridges (over the coves and the streams): the ground under them as the land is, not raised to the road
     const BR = (LD.bridges || []).filter(([a, b]) => b - a > 20).map(([a, b]) => [sAt(a), sAt(b)]);
+    const bridgeAt = new Uint8Array(N); for (const [a, b] of BR) for (let s = a - 4; s <= b + 4; s += ds / 2) bridgeAt[T.idx(s)] = 1;
+    // (no grass clumps on a bridge: the shared verge leaves out these circles along the decks)
+    out.cestaKrogi = []; for (const [a, b] of BR) for (let s = a - 4; s <= b + 4; s += 5) { const i = T.idx(s); out.cestaKrogi.push([T.px[i], T.pz[i], Math.max(T.bl[i], T.br[i]) + 2.4]); }
     const BRC = BR.map(([a, b]) => { const i = T.idx((a + b) / 2); return [T.px[i], T.pz[i], ((b - a) / 2 + 40) ** 2]; });   // (a quick test before nrNear)
     out.cestaRob = BR.map(([a, b]) => [a - 4, (b < a ? b + L : b) + 4, 0]);   // (World.cesta: the asphalt's edge whole on the bridges, between their parapets)
     const underBridge = (n) => { if (n.i < 0 || n.dd > 30) return false; const s = n.i * ds; for (const [a, b] of BR) if (s > a - 6 && s < b + 6) return true; return false; };
+    // ---- the railway by the road (OSM): the tracks' own even grade. The 30 m heights do not know the line's cuttings and banks, so each stretch laid
+    // on the ground lay buried at one end and in the air at the other, and the viaducts on the valley's floor (the user's list on #1627). The grade:
+    // never above the land where the line runs on it and never steeper than 2.5 %, level over the valleys between their two ends, over the road at
+    // Ardenza at its bridge's height; the land is cut down to it below (P.pad), a bank carries it where the land falls away ----
+    const RL = { runs: [], cut: [], hash: new Map() };
+    {
+      const sst = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+      const raw = (x, z) => { const n = nrNear(x, z); if (n.i < 0) return nrDem(x, z); const dd = n.dd, hr = n.hn + (n.h - n.hn) * sst(0, 6, dd) - 0.3; return dd <= 1 ? hr : hr + (nrDem(x, z) - hr) * sst(2, 60, dd); };
+      const all = [], src = [], tunEnds = [];
+      for (const [, tun, fl] of LD.rail) if (tun) tunEnds.push([fl[0], fl[1]], [fl[fl.length - 2], fl[fl.length - 1]]);
+      for (const [brg, tun, fl] of LD.rail) {
+        if (tun) continue;
+        let run = null; const nP = fl.length / 2;
+        const put = (x, z, end) => {
+          if (nrDist(x, z) > 64) { run = null; return; }
+          const q = { x, z, way: !!brg, brg: false, g: 0, y: 0, e: 0, anchor: false, portal: false, def: 0, sx: 0, sz: 0 };
+          if (end && !brg) for (const [tx, tz] of tunEnds) if ((tx - x) ** 2 + (tz - z) ** 2 < 4) q.portal = true;
+          if (!run) RL.runs.push(run = []); run.push(q); all.push(q);
+        };
+        put(fl[0], fl[1], true);
+        for (let k = 1; k < nP; k++) { const ax = fl[2 * k - 2], az = fl[2 * k - 1], bx = fl[2 * k], bz = fl[2 * k + 1], n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 8));
+          for (let j = 1; j <= n; j++) put(ax + (bx - ax) * j / n, az + (bz - az) * j / n, k === nP - 1 && j === n); }
+      }
+      RL.runs = RL.runs.filter(r => r.length > 1);
+      // (the road here is wider than the real one, and by it OSM's tracks would lie inside its barriers: where a track runs along the road it is moved
+      // out to 3 m past the barrier, its neighbour with it; the most 7 m, by the lay-by at 14.1 km)
+      for (const run of RL.runs) run.forEach((q, k) => { const p = run[Math.max(0, k - 1)], r = run[Math.min(run.length - 1, k + 1)], dl = Math.hypot(r.x - p.x, r.z - p.z) || 1, n = nrNear(q.x, q.z); if (n.i < 0) return;
+        const i = n.i, along = Math.abs(((r.x - p.x) * -T.nz[i] + (r.z - p.z) * T.nx[i]) / dl), sd = n.lat < 0 ? -1 : 1; if (along < 0.8) return;
+        q.def = Math.max(0, (sd > 0 ? T.br[i] : T.bl[i]) + 3.0 - Math.abs(n.lat)); q.sx = T.nx[i] * sd; q.sz = T.nz[i] * sd; });
+      const mov = all.filter(q => q.def > 0);
+      for (const q of all) { let m = 0, mp = null; for (const p of mov) { const d2 = (p.x - q.x) ** 2 + (p.z - q.z) ** 2; if (d2 > 1600) continue; const v = p.def * (1 - d2 / 1600); if (v > m) { m = v; mp = p; } } q.m = m; q.mp = mp; }
+      for (const q of all) if (q.mp) { q.x += q.mp.sx * q.m; q.z += q.mp.sz * q.m; }
+      for (const q of all) { const n = nrNear(q.x, q.z), over = q.way && n.i >= 0 && Math.abs(n.lat) < T.wAt(n.i) + 3; q.brg = q.way || underBridge(n); q.anchor = over; if (over) q.e = n.hn + 6.62; if (!q.brg) q.g = raw(q.x, q.z); }
+      const val = all.filter(q => !q.brg), anc = all.filter(q => q.anchor);
+      for (const q of val) { let e = q.g; for (const p of val) { const v = p.g + 0.025 * Math.hypot(p.x - q.x, p.z - q.z); if (v < e) e = v; }
+        for (const p of anc) { const v = p.e - 0.02 * Math.hypot(p.x - q.x, p.z - q.z); if (v > e) e = v; } q.e = e; src.push(q); }
+      for (const p of anc) src.push(p);
+      for (const q of all) { let sw = 0, sy = 0; for (const p of src) { const d2 = (p.x - q.x) ** 2 + (p.z - q.z) ** 2; if (d2 > 160000) continue; const w = 1 / ((d2 + 225) * (d2 + 225)); sw += w; sy += w * p.e; }
+        q.y = sw > 0 ? sy / sw : raw(q.x, q.z) + 0.3; }
+      for (const q of val) { RL.cut.push(q); for (let a = Math.floor((q.x - 30) / 32); a <= Math.floor((q.x + 30) / 32); a++) for (let b = Math.floor((q.z - 30) / 32); b <= Math.floor((q.z + 30) / 32); b++) { const k = a + ',' + b; let Lc = RL.hash.get(k); if (!Lc) RL.hash.set(k, Lc = []); Lc.push(q); } }
+    }
+    const railCut = (x, z, h) => {   // (the cutting: level 9 m either side of a track, half a metre under its ballast, then up at 1 in 1; never inside the road's edge)
+      const Lc = RL.hash.get(Math.floor(x / 32) + ',' + Math.floor(z / 32)); if (!Lc) return h;
+      let lim = h; for (const q of Lc) { const v = q.y - 0.5 + Math.max(0, Math.hypot(q.x - x, q.z - z) - 9); if (v < lim) lim = v; }
+      if (lim >= h) return h; const n = nrNear(x, z); return n.i >= 0 && n.dd < 2.5 ? h : lim; };
     P.pad = (x, z, h) => {
       const sd = seaD(x, z);
       if (sd > 0) h = Math.min(h, SEA - 0.6 - Math.min(sd, 70) * 0.07);   // the sea's floor, deeper away from the shore
       for (const [bx, bz, r2] of BRC) if ((x - bx) ** 2 + (z - bz) ** 2 < r2) { if (underBridge(nrNear(x, z))) h = Math.min(h, Math.max(nrDem(x, z) - 0.5, SEA - 2)); break; }
-      return h; };
+      return RL.cut.length ? railCut(x, z, h) : h; };
     // on a bridge the ground is its deck (between the parapets and 1.2 m past them): the boards, the cameras and whatever falls stand on it
     const deckH = (x, z) => { for (const [bx, bz, r2] of BRC) if ((x - bx) ** 2 + (z - bz) ** 2 < r2) { const n = nrNear(x, z); if (!underBridge(n)) return null; const i = n.i, lat = n.lat, hn = n.hn;
       return lat > -(T.bl[i] + 1.2) && lat < T.br[i] + 1.2 ? hn - 0.05 : null; } return null; };
@@ -134,6 +182,7 @@
     /* ---- the verges between the asphalt, the walls and the terrain (lifted onto the ground where it rises) ---- */
     const vergeRow = (i, side) => {
       const w = T.wAt(i), bar = side > 0 ? T.br[i] : T.bl[i], y = T.hy[i], lift = (o, h) => { const q = side * o, g = nrGround(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) + 0.06 - y; return [o, Math.max(h, g)]; };
+      if (bridgeAt[i]) return [[w, 0.0], [w + 0.8, -0.02], [Math.max(w + 1.2, bar - 0.3), -0.03], [bar + 0.6, -0.03], [bar + 0.95, -0.04]];   // (on a bridge the strip is its deck's concrete, whole between the parapets: no sand, nothing past the deck's edge)
       return [[w, 0.0], [w + 0.8, -0.04], lift(Math.max(w + 1.2, bar - 0.3), -0.08), lift(bar + 0.8, -0.16), lift(bar + 3.2, -0.4)];
     };
 
@@ -194,7 +243,6 @@
     /* ---- the barriers (Core's T.bl / T.br) drawn as the steel guard rail of Italy's roads (the galvanised double wave on posts every 4 m);
        concrete parapets on the bridges; at the start a white wall with a catch fence and the crowd behind it. The look alone: the barrier
        is the same line ---- */
-    const bridgeAt = new Uint8Array(N); for (const [a, b] of BR) for (let s = a - 4; s <= b + 4; s += ds / 2) bridgeAt[T.idx(s)] = 1;
     const startArea = (i) => { const d = dS(i * ds); return d > L - 320 || d < 140; };
     const kindAt = (i) => (bridgeAt[i] ? 2 : startArea(i) ? 1 : 0);   // 0 guard rail, 1 white wall and fence, 2 parapet
     out.barKind = (i) => (kindAt(i) ? 1 : 0);   // (Render: what stands on the barrier line at sample i: 0 the steel guard rail, 1 masonry or concrete, the white wall at the start and the bridges' parapets: a wall strike breaks grit off 1 only)
@@ -312,8 +360,10 @@
     for (let bi = 0; bi < LD.bld.length; bi++) {
       const [bx, bz, Lb, Wb, ang, Hb, k0] = LD.bld[bi], obr = OK && k0 !== 1 && k0 !== 2 && k0 !== 3 && k0 !== 8 && !castleAt(bx, bz) ? OK.obris(bi) : null;
       const ca = Math.cos(ang), sa = Math.sin(ang), corners = obr || [[Lb / 2, Wb / 2], [Lb / 2, -Wb / 2], [-Lb / 2, Wb / 2], [-Lb / 2, -Wb / 2]].map(([a, b]) => [bx + ca * a - sa * b, bz + sa * a + ca * b]);
-      let clash = false, y0 = 1e9, sea = false; for (const [cx, cz] of corners.concat([[bx, bz]])) { const n = nrNear(cx, cz); if (n.i >= 0 && n.dd < 1.2) clash = true; y0 = Math.min(y0, nrGround(cx, cz)); if (seaD(cx, cz) > 2) sea = true; }
+      let clash = false, y0 = 1e9, yHi = -1e9, sea = false; for (const [cx, cz] of corners.concat([[bx, bz]])) { const n = nrNear(cx, cz); if (n.i >= 0 && n.dd < 1.2) clash = true; const gy = nrGround(cx, cz); y0 = Math.min(y0, gy); yHi = Math.max(yHi, gy); if (seaD(cx, cz) > 2) sea = true; }
       if (clash || sea || Lb < 2.2 || Wb < 2.2) continue;
+      const yLo = y0; y0 += Math.max(0, yHi - yLo - 2.5);   // (on a slope: the uphill side at most 2.5 m in the ground, not the whole house under the hillside)
+      if (y0 - yLo > 0.3) box(scen.get(bx, bz), bx, yLo - 0.5, bz, Lb + 0.3, y0 - yLo + 0.5, Wb + 0.3, ang, [0.6, 0.56, 0.5], null, true);   // (its stone footing down the slope)
       const g = scen.get(bx, bz), hk = crH(bx, bz, 11), area = Lb * Wb, ck = castleAt(bx, bz);
       const kind = ck === 'castle' ? 3 : ck === 'tower' ? 2 : k0 === 0 && area > 240 ? 9 : k0;
       nBld++; CR.block(bx, bz, Lb, Wb, ang); BLD.push([bx, bz, Lb / 2, Wb / 2, ca, sa]);
@@ -354,20 +404,41 @@
     /* ---- the railway along the shore (Antignano to Romito, where it runs within 60 m): ballast, two rails, the catenary's masts; the railway's
        bridge over the road in Ardenza ---- */
     {
-      const bal = [0.58, 0.54, 0.5], rl = [0.36, 0.33, 0.3];
-      for (const [brg, tun, fl] of LD.rail) {
-        if (tun) continue;
-        const pts = []; for (let k = 0; k + 1 < fl.length; k += 2) pts.push([fl[k], fl[k + 1]]);
+      // the tracks on their own even grade (RL above): ballast on a bank or in its cutting, a deck on piers over the valleys, a stone portal at each tunnel
+      const bal = [0.58, 0.54, 0.5], rl = [0.36, 0.33, 0.3], bank = [0.5, 0.5, 0.38], stone = [0.72, 0.68, 0.6], steel = [0.6, 0.62, 0.64];
+      const prism = (g, a, b, wt, ya, yb, la, lb, ra, rb, col, colS) => {   // a piece from a to b: its top wt wide at a.y, b.y; its left and right feet [offset, height]
+        const dx = b.x - a.x, dz = b.z - a.z, len = Math.hypot(dx, dz) || 1, nx = -dz / len, nz = dx / len, h = wt / 2, inn = [(a.x + b.x) / 2, Math.min(la[1], lb[1], ra[1], rb[1]) - 2, (a.z + b.z) / 2];
+        const p = (q, o, y) => [q.x + nx * o, y, q.z + nz * o];
+        g.quadO(p(a, -h, ya), p(a, h, ya), p(b, h, yb), p(b, -h, yb), col, inn);
+        g.quadO(p(a, h, ya), p(a, ra[0], ra[1]), p(b, rb[0], rb[1]), p(b, h, yb), colS, inn);
+        g.quadO(p(a, -h, ya), p(a, -la[0], la[1]), p(b, -lb[0], lb[1]), p(b, -h, yb), colS, inn);
+      };
+      for (const run of RL.runs) {
         let acc = 0;
-        for (let k = 0; k + 1 < pts.length; k++) {
-          const [ax, az] = pts[k], [bx, bz] = pts[k + 1], len = Math.hypot(bx - ax, bz - az); if (len < 0.5) continue;
-          const mx = (ax + bx) / 2, mz = (az + bz) / 2; if (nrDist(mx, mz) > 62) { acc += len; continue; }
-          const ang = Math.atan2(bz - az, bx - ax), y = nrGround(mx, mz), g = scen.get(mx, mz);
-          box(g, mx, y - 0.3, mz, len + 0.2, 0.62, 3.2, ang, bal, null, true);
-          for (const o of [-0.72, 0.72]) box(g, mx - Math.sin(ang) * o, y + 0.32, mz + Math.cos(ang) * o, len + 0.1, 0.16, 0.08, ang, rl, null, true);
-          for (let t = (50 - acc % 50) % 50; t < len; t += 50) { const px = ax + (bx - ax) * t / len - Math.sin(ang) * 2.6, pz = az + (bz - az) * t / len + Math.cos(ang) * 2.6, py = nrGround(px, pz);
-            box(g, px, py - 0.2, pz, 0.25, 6.8, 0.25, ang, [0.6, 0.62, 0.64]); box(g, px + Math.sin(ang) * 1.3, py + 6.1, pz - Math.cos(ang) * 1.3, 0.12, 0.12, 2.8, ang, [0.6, 0.62, 0.64]); exclPush(px, pz, 1.5); }
+        const foot = (q, nx, nz, sd) => { const g1 = nrGround(q.x + nx * sd * 3, q.z + nz * sd * 3), o = Math.min(9, 1.7 + Math.max(0.3, q.y - g1 + 0.3) * 1.3); return [o, Math.min(q.y - 0.3, nrGround(q.x + nx * sd * o, q.z + nz * sd * o) - 0.3)]; };
+        for (let k = 0; k + 1 < run.length; k++) {
+          const a = run[k], b = run[k + 1], dx = b.x - a.x, dz = b.z - a.z, len = Math.hypot(dx, dz); if (len < 0.3) continue;
+          const nx = -dz / len, nz = dx / len, ang = Math.atan2(dz, dx), mx = (a.x + b.x) / 2, mz = (a.z + b.z) / 2, g = scen.get(mx, mz);
+          if (a.brg && b.brg) {   // (a deck: over a valley on its piers, over the road on the abutments below)
+            prism(g, a, b, 4.2, a.y - 0.02, b.y - 0.02, [2.1, a.y - 1.0], [2.1, b.y - 1.0], [2.1, a.y - 1.0], [2.1, b.y - 1.0], stone, stone.map(v => v * 0.86));
+            if (Math.floor(acc / 24) !== Math.floor((acc + len) / 24)) { const gy = nrGround(mx, mz), nn = nrNear(mx, mz), top = (a.y + b.y) / 2 - 1.0;
+              if (top - gy > 1.5 && !(nn.i >= 0 && nn.dd < 1.5) && seaD(mx, mz) < 0) box(g, mx, gy - 0.6, mz, 1.8, top - gy + 0.6, 3.6, ang, stone.map(v => v * 0.92), null, true); }
+          } else {
+            const la = foot(a, nx, nz, -1), lb = foot(b, nx, nz, -1), ra = foot(a, nx, nz, 1), rb = foot(b, nx, nz, 1), tall = Math.max(a.y - la[1], a.y - ra[1]) > 1.6;
+            prism(g, a, b, 3.4, a.y, b.y, la, lb, ra, rb, bal, tall ? bank : bal);
+          }
+          for (const o of [-0.72, 0.72]) { const qa = { x: a.x + nx * o, z: a.z + nz * o }, qb = { x: b.x + nx * o, z: b.z + nz * o };
+            prism(g, qa, qb, 0.08, a.y + 0.16, b.y + 0.16, [0.04, a.y - 0.02], [0.04, b.y - 0.02], [0.04, a.y - 0.02], [0.04, b.y - 0.02], rl, rl); }
+          for (let t = (50 - acc % 50) % 50; t < len; t += 50) { const u = t / len, px = a.x + dx * u + nx * 2.6, pz = a.z + dz * u + nz * 2.6, py = a.y + (b.y - a.y) * u;   // (the masts of the overhead line)
+            box(g, px, py - 1.0, pz, 0.25, 7.6, 0.25, ang, steel); box(g, px - nx * 1.3, py + 6.1, pz - nz * 1.3, 0.12, 0.12, 2.8, ang, steel); exclPush(px, pz, 1.5); }
+          exclPush(mx, mz, 4.6);
           acc += len;
+        }
+        for (const [q, r] of [[run[0], run[1]], [run[run.length - 1], run[run.length - 2]]]) if (q.portal && r) {   // (the tunnel's mouth: the hill's face in stone, the bore dark)
+          const dx = q.x - r.x, dz = q.z - r.z, len = Math.hypot(dx, dz) || 1, ux = dx / len, uz = dz / len, ang = Math.atan2(uz, ux), g = scen.get(q.x, q.z);
+          box(g, q.x + ux * 4.4, q.y - 0.6, q.z + uz * 4.4, 8, 8.2, 6.4, ang, stone.map(v => v * 0.95), [0.5, 0.52, 0.38], true);
+          box(g, q.x + ux * 0.6, q.y - 0.1, q.z + uz * 0.6, 0.5, 5.6, 4.4, ang, [0.07, 0.07, 0.08], null, true);
+          box(g, q.x + ux * 0.6, q.y + 5.5, q.z + uz * 0.6, 0.5, 0.9, 3.2, ang, [0.07, 0.07, 0.08], null, true);
         }
       }
       for (const [x, z] of def.brU || []) {   // the railway over the road at Ardenza Terra: a steel deck on stone abutments
@@ -404,6 +475,8 @@
       for (const o of OP) {
         const l = Math.hypot(o.ex, o.ez); if (l > 1e-6) { o.ex /= l; o.ez /= l; } else { o.ex = 1; o.ez = 0; }
         const nn = nrNear(o.x, o.z); if (nn.i >= 0 && nn.dd < 0.5) { o.ok = false; continue; }   // (never on the road or on the barrier's line)
+        if (nn.i >= 0 && nn.dd < 2) { const i = nn.i, m = 2.1 - nn.dd;   // (nor within 2 m behind the drive limit: moved straight out from the road)
+          for (const sd of [1, -1]) { const x = o.x + T.nx[i] * sd * m, z = o.z + T.nz[i] * sd * m; if (nrNear(x, z).dd >= 1.9) { o.x = x; o.z = z; o.y = nrGround(x, z); break; } } }
         const g = scen.get(o.x, o.z), nx = -o.ez, nz = o.ex, at = (a, b, h) => [o.x + o.ex * a + nx * b, o.y + h, o.z + o.ez * a + nz * b];
         if (o.v === 1) {
           for (let k = 0; k + 1 < TW.length; k++) { const [h0, w0] = TW[k], [h1, w1] = TW[k + 1];
@@ -542,10 +615,17 @@
       if (k > 2) continue;
       for (let q = 0; q + 3 < fl.length; q += 2) {
         const ax = fl[q], az = fl[q + 1], bx = fl[q + 2], bz = fl[q + 3], len = Math.hypot(bx - ax, bz - az); if (len < 0.6) continue;
-        const mx = (ax + bx) / 2, mz = (az + bz) / 2, nn = nrNear(mx, mz); if (nn.i >= 0 && nn.dd < 0.8) continue;
-        const y = nrGround(mx, mz), ang = Math.atan2(bz - az, bx - ax), g = scen.get(mx, mz);
-        if (k === 2) box(g, mx, y - 0.2, mz, len + 0.3, 1.6, 1.1, ang, vary([0.26, 0.36, 0.2], R, 0.08), [0.3, 0.42, 0.22], true);
-        else box(g, mx, y - 0.4, mz, len + 0.2, k === 1 ? 1.6 : 1.3, 0.45, ang, vary(stone, R, 0.06), stoneT, true);
+        const np = Math.max(1, Math.ceil(len / 5)), hw = k === 2 ? 0.55 : 0.225, hh = k === 2 ? 1.4 : k === 1 ? 1.2 : 0.9, col = k === 2 ? vary([0.26, 0.36, 0.2], R, 0.08) : vary(stone, R, 0.06), colT = k === 2 ? [0.3, 0.42, 0.22] : stoneT;
+        const ox = -(bz - az) / len * hw, oz = (bx - ax) / len * hw; let py = nrGround(ax, az), was = false;
+        for (let p = 0; p < np; p++) {   // (each piece from the ground at its own two ends: no wall hanging over a slope or sunk in it)
+          const x0 = ax + (bx - ax) * p / np, z0 = az + (bz - az) * p / np, x1 = ax + (bx - ax) * (p + 1) / np, z1 = az + (bz - az) * (p + 1) / np, ya = py, yb = nrGround(x1, z1); py = yb;
+          const mx = (x0 + x1) / 2, mz = (z0 + z1) / 2, nn = nrNear(mx, mz); if (nn.i >= 0 && nn.dd < 0.8) { was = false; continue; }
+          const g = scen.get(mx, mz), inn = [mx, Math.min(ya, yb) - 3, mz], P = (x, z, sd, y) => [x + ox * sd, y, z + oz * sd];
+          g.quadO(P(x0, z0, -1, ya + hh), P(x0, z0, 1, ya + hh), P(x1, z1, 1, yb + hh), P(x1, z1, -1, yb + hh), colT, inn);
+          for (const sd of [-1, 1]) g.quadO(P(x0, z0, sd, ya + hh), P(x0, z0, sd, ya - 0.5), P(x1, z1, sd, yb - 0.5), P(x1, z1, sd, yb + hh), col, inn);
+          if (!was) g.quadO(P(x0, z0, -1, ya + hh), P(x0, z0, 1, ya + hh), P(x0, z0, 1, ya - 0.5), P(x0, z0, -1, ya - 0.5), col, inn);
+          g.quadO(P(x1, z1, -1, yb + hh), P(x1, z1, 1, yb + hh), P(x1, z1, 1, yb - 0.5), P(x1, z1, -1, yb - 0.5), col, inn); was = true;
+        }
       }
     }
 
@@ -596,13 +676,13 @@
     {
       const grp = new THREE.Group(); root.add(grp); out.ground = grp;
       for (let k = 0; k < tiles.length; k += 3) { const m = new THREE.Mesh(nrTileGeo(tiles[k], tiles[k + 1], tiles[k + 2] === 1 ? 1 : 4), gMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m); nTiles++; }
-      const vg = [0.94, 0.9, 0.74], dirt = [0.98, 0.86, 0.7];
+      const vg = [0.94, 0.9, 0.74], dirt = [0.98, 0.86, 0.7], conc = [0.6, 0.61, 0.66];
       for (let c0 = 0; c0 < N; c0 += RC) {
         const gv = new RB(true), pv = [-1, -1];
         for (let ii = c0; ii <= Math.min(c0 + RC, N); ii++) {
           const i = ii % N, wr = 0.2 + 0.6 * sstep(0.4, 0.85, P.n7(T.px[i], T.pz[i])), vw = [lerp(vg[0], dirt[0], wr), lerp(vg[1], dirt[1], wr), lerp(vg[2], dirt[2], wr)];
           for (const side of [-1, 1]) {
-            const si = side > 0 ? 1 : 0, vr = vergeRow(i, side), pts = vr.map(([o, h]) => Pt(i, side * o, h)), cols = vr.map(([o], k) => { const p = pts[k]; if (k === 0) return vw; if (k < 3) return vg; const gc = API.nrGCol(p[0], p[2]); return k === 3 ? [lerp(vg[0], gc[0], 0.5), lerp(vg[1], gc[1], 0.5), lerp(vg[2], gc[2], 0.5)] : gc; });
+            const si = side > 0 ? 1 : 0, vr = vergeRow(i, side), pts = vr.map(([o, h]) => Pt(i, side * o, h)), cols = vr.map(([o], k) => { const p = pts[k]; if (bridgeAt[i]) return conc; if (k === 0) return vw; if (k < 3) return vg; const gc = API.nrGCol(p[0], p[2]); return k === 3 ? [lerp(vg[0], gc[0], 0.5), lerp(vg[1], gc[1], 0.5), lerp(vg[2], gc[2], 0.5)] : gc; });
             const ordered = side > 0 ? { p: pts, c: cols } : { p: pts.slice().reverse(), c: cols.slice().reverse() };
             const rv = gv.row(ordered.p, ordered.c, ordered.p.map(p => [p[0] / 14, -p[2] / 14]));
             if (pv[si] >= 0) gv.link(pv[si], rv, 0, 4); pv[si] = rv;
