@@ -112,11 +112,51 @@ Klici risanja in oglišča (kamera za avtom, visoka kakovost, prej → potem):
 
 Slike (levo prej, desno potem): [1. zavoj](../slike/dodelava/bathurst-pesek-255.webp) · [šikana](../slike/dodelava/bathurst-pesek-5480.webp) · [prehod, 573 m](../slike/dodelava/bathurst-prehod-573.webp) · [prehoda, 890 m](../slike/dodelava/bathurst-prehod-890.webp)
 
+## Zidovi, širina in pesek po OSM (odločitve 23. 12. 2026, B271)
+
+Vir vseh leg: © OpenStreetMap contributors, ODbL 1.0 (natančnost približno 1 m). Os ceste je nespremenjena. Tabela na vrhu te datoteke pri »ograja« kaže stanje pred to spremembo.
+
+**Zidovi** (`walls` v `js/tracks/bathurst.js`; ista razdalja velja za sliko in trke). Mediana razdalje od osi ceste, merjeno na 10 m, samo tam, kjer je zid v OSM do 60 m daleč:
+
+| Odsek | Prej | Zdaj | OSM | Povprečna razlika do OSM prej → zdaj |
+|---|---|---|---|---|
+| Začetek vzpona, 340–800 m levo | 8,0 m | 16,8 m | 16,7 m | 8,1 → 0,1 m |
+| Pred šikano, 5080–5340 m levo | 9,6 m | 31,0 m | 31,3 m | 22,3 → 0,4 m |
+| Pred šikano, 5080–5400 m desno | 9,5 m | 9,5 m | 9,9 m | 5,2 → 0,9 m |
+| Šikana do zadnjega zavoja, 5440–5900 m levo | 9,5 m | 23,4 m | 22,6 m | 11,6 → 2,3 m |
+| Isti del, 5550–5880 m desno | 9,5 m | 9,5 m | 8,8 m | 1,0 → 0,7 m |
+
+**Odstopanja od OSM:**
+
+- Na notranji strani šikane (~5290–5410 m) in zadnjega zavoja (~5905–5995 m) je v OSM med krakoma ceste odprt pesek, zid pa je dlje. Kraka sta v višini do 3 m narazen, zato tla ne morejo biti skupna: zid v igri je tam vsaj 5 m pred sredino med krakoma in največ 60 m od osi. Pesek za njim je narisan.
+- Dolga ravnina (3920–5040 m) je ostala, kot je bila: v igri 9,5 m, v OSM okoli 8,2 m.
+
+**Širina 1700–3800 m:** med zidovoma je 12,0 m (prej 14 m), prehod na obeh koncih je dolg 40 m. V OSM je mediana 12,1 m (175 meritev, srednja polovica 11,2–14,1 m). Ker os ceste ostane, sta zidova v igri simetrična; v OSM je cesta ponekod bližje enemu od njiju.
+
+**Pesek** (obstoječa podlaga igre, oznaka 3): poleg štirih con še 2846–3040 m desno, 5130–5440 m levo, 5716–5892 m levo in ob uvozu v bokse 5898–6004 m levo. Na vrhu sega do roba ceste kot v OSM; drugod ostane ob cesti pas asfalta. Uvoz v bokse je prevozen. Vzpon 318–830 m levo je do zidu trava (`noGravel`).
+
+| Izmerjeno | Prej | Zdaj |
+|---|---|---|
+| 2 avta, 2 kroga: zmagovalec / zadnji | 271,7 / 276,2 s | 271,7 / 276,2 s |
+| 13 avtov | 279,1 / 293,1 s | 279,1 / 293,4 s |
+| 20 avtov | 282,0 / 295,9 s | 281,7 / 296,0 s |
+| Koraki ob zidu (13 / 20 avtov) | 0 / 0 | 16 od 446.754 (3400 m) / 7 od 692.945 (3700 m) |
+| Obtičali, na pesku | 0, 0 | 0, 0 |
+| Klici risanja, telefon (povprečje / največ) | 177 / 258 | 176 / 257 |
+| Oglišča, telefon (povprečje / največ) | 497 / 537 tisoč | 458 / 499 tisoč |
+| Zadnji zavoj (5955 m), visoka kakovost: klici / oglišča | 192 / 1006 tisoč | 198 / 975 tisoč |
+
+V gneči se nasprotniki v ožjem delu zidu torej na kratko dotaknejo; vsi pridejo v cilj. Vrnitev s sredine peska na cesto traja 3,0–4,8 s v vseh conah, 16 prehodov in 480 trkov v čela zidov deluje kot prej (`tests/bathurst.test.js`).
+
+**Kenguruji:** novi pesek in zidovi so v zadnjem zavoju dodali 17 tisoč oglišč (1023 tisoč). Zato se kenguruji, ki so od avta dlje kot 300 m (tam veliki nekaj slikovnih pik), ne rišejo več; prej so se vsi risali povsod. Zadnji zavoj je pri visoki kakovosti še vedno nad ciljem 900 tisoč, a pod prejšnjim stanjem.
+
+**Pred združitvijo (B271):** povezani testi Node: 58 od 59. `golden.test.js` se razlikuje v 7 od 546 scenarijev, vsi so bathurst; druge proge so enake. Pričakovano; referenci (`golden`, svet) posodobi `golden.yml`. Od brskalniških so tu pognani samo `perf`, `gfx` in `world` za to progo (`world` se razlikuje od reference kot prej); drugih 30 teče v CI.
+
+Slike (kamera za avtom, levo prej, desno zdaj): [vzpon, 450 m](../slike/dodelava/bathurst-zidovi-450.webp) · [vrh, 2300 m](../slike/dodelava/bathurst-zidovi-2300.webp) · [pesek na vrhu, 2920 m](../slike/dodelava/bathurst-zidovi-2920.webp) · [pred šikano, 5200 m](../slike/dodelava/bathurst-zidovi-5200.webp) · [šikana, 5330 m](../slike/dodelava/bathurst-zidovi-5330.webp) · [pred zadnjim zavojem, 5780 m](../slike/dodelava/bathurst-zidovi-5780.webp) · [uvoz v bokse, 5955 m](../slike/dodelava/bathurst-zidovi-5955.webp).
+
 ## Odprte odločitve
 
-1. **Pesek na vrhu** (~2850–3030 m, desno): v OSM sega do roba ceste igre; ta cona ni bila del izbire, zato ostane, kot je.
-2. **Pesek ob boksarskem uvozu** (5902–5998 m, levo): v igri je tam asfalt uvoza v bokse, zato ga ni.
-3. **Prehodi na dolgi ravnini**: zidovi so tam še zvezni, dovozi se končajo pri zidu; odprti so samo ob vzponu.
+1. **Prehodi na dolgi ravnini**: zidovi so tam še zvezni, dovozi se končajo pri zidu; odprti so samo ob vzponu.
 
 ## Veje s staro dodelavo
 
