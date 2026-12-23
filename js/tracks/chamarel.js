@@ -23,7 +23,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
   TRACK_DEFS.push({
     look: { fog: 0xc8d6d4, sun: 0xfff0d8, sunI: 1.2, sky: 0x92b6d8, gnd: 0x3a5a2a, hemiI: 0.68, tint: [0.99, 1.0, 0.98], sat: 1.08, sunOff: [64, 96, 44], sunJ: [[64, 96, -44], [59, 96, -51]], split: [[0.97, 1.0, 1.04], [1.04, 1.0, 0.96]] },   // Chamarel: a humid, bright morning in the south-west, the trade-wind clouds building over the plateau, the sea hazy below
     say: 'Chamarel',
-    zivali: { a: ['macaque', 'egret'], t: ['signPost', 'fallenTree'] },   // (the long-tailed macaques of the forests of the south-west, the cattle egrets on the cane fields)
+    zivali: { a: ['macaque', 'egret'], t: ['signPost', 'fallenTree'], gost: 1.5 },   // (the long-tailed macaques of the forests of the south-west, the cattle egrets on the cane fields)
     roadWear: 1.15,
     id: 'chamarel', name: 'Chamarel, Mavricij', theme: 'chamarel', open: true, leftHand: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 3.6,
     desc: 'Chamarel na jugozahodu Mavricija: 5,0 km ceste od obale nad Case Noyale do 373 m. Ravnina z obale, ovinki pod gozdom in niz ozkih serpentin po strmem pobočju, nato razgledišče nad zahodno obalo, laguno in polotokom Le Morne, vas Chamarel na rdeče-rjavi vulkanski prsti med sladkornim trsom in zadnji vzpon skozi gozd proti Plaine Champagne. Ozka cesta, levi promet.',

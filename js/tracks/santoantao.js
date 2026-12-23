@@ -32,7 +32,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // ---- its own, once in the shared lists (tools/razdeli-proge.mjs): look (render.js), say, rainP (game.js), cloudTh, roadWear, grassNat, lawn, bbClassic (world.js), zivali (world-zivali.js)
     look: { fog: 0xc8d4da, sun: 0xfff3e0, sunI: 1.25, sky: 0x84b4e0, gnd: 0x5c6a40, hemiI: 0.62, tint: [1.0, 1.02, 0.98], sat: 1.05, sunOff: [-64, 96, 54], split: [[0.96, 0.99, 1.06], [1.05, 1.0, 0.93]] },   // Santo Antão: a bright afternoon of the trade winds, the sun from the south-west behind the cars going north along the ridge, the Atlantic's pale blue haze
     say: 'the Delgadim ridge', rainP: 0.15,
-    zivali: { a: ['goatW', 'donkey'], t: [], open: true },
+    zivali: { a: ['goatW', 'donkey'], t: [], open: true, gost: 2 },
     // its sound (js/sfx-okolje.js): the north-east trade wind blows all year and hardest on the bare ridge (docs/proge/santoantao.md,
     // »Raziskava kraja«): a wind that never drops below this (less under the trees)
     windMin: 0.32,

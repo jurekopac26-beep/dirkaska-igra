@@ -45,7 +45,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // the course flyover before the lights (js/game.js pkFly, as on Katu-Jaryk): captions at the places along the valley
     fly: [[0, 'START'], [450, 'Pod gozdom'], [1560, 'Verižni most'], [1700, 'Svetišče nad mostom'], [2100, 'Ovinek ob reki'], [2850, 'Terase'], [-1, 'CILJ']],
     // the animals and things by the road (js/world-zivali.js): brown cattle and horses grazing the valley floor, firewood stacks and hay racks
-    zivali: { a: ['cowB', 'horse'], t: ['logPile', 'hayrack'] },
+    zivali: { a: ['cowB', 'horse'], t: ['logPile', 'hayrack'], gost: 1.5, stvari: 0.2 },
     comm: {
       introPass: ["Welcome to {track}! {cars} cars on a short road up the river valley, and you start {grid}.", "Here we are at {track}. One run to the finish, and you line up {grid}.", "Welcome to the Paro valley! Past the chain bridge and the prayer flags to the village, {rivals} rivals, and you start {grid}."],
       goPass: ["And away they go!", "They're off! Every metre counts on a road this short!", "The race is on!"],
