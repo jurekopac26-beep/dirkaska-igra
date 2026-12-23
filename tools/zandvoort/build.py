@@ -73,9 +73,47 @@ PIT_ROW = [10, 175]
 PIT_BOX = [0, 186, 1]   # (the garages: World's RB_LOOK.zandvoort.pitBox)
 WALLS = [[-240, 255, 1, 2.5]]
 # grandstands [from, to, side, rows, roof, sections, orange, name]: the main stand opposite the pits (OSM building=grandstand), the stands on the
-# dunes outside the hairpin, outside the banked left and outside the banked last corner (the orange crowds of a home race)
-STANDS = [[-45, 40, -1, 10, 1, 4, 1, 'ZANDVOORT'], [330, 420, -1, 9, 0, 3, 1, 'NOORD-HOLLAND'], [790, 860, 1, 8, 0, 2, 1, 'KENNEMERLAND'], [3710, 3790, -1, 8, 0, 3, 1, 'NEDERLAND']]
+# dunes outside the hairpin, outside the banked left and outside the banked last corner (the orange crowds of a home race). The main stand on its
+# OSM outline (way 52473180: 45 m before the line to 32 m after it, its front 17.1 m from the centre line: the 9th number)
+STANDS = [[-45, 32, -1, 10, 1, 4, 1, 'ZANDVOORT', 17.1], [330, 420, -1, 9, 0, 3, 1, 'NOORD-HOLLAND'], [790, 860, 1, 8, 0, 2, 1, 'KENNEMERLAND'], [3710, 3790, -1, 8, 0, 3, 1, 'NEDERLAND']]
 SECTORS = [1450, 2900]
+# tyre walls: [from, to, side], the look of the barrier only (on the barrier's own line; the collisions are the barrier's as before). OSM (read
+# 23 Dec 2026) has the tyres two ways: barrier=tyres (ways 1318852316 and 1318852317, outside the chicane, 3261-3315 m left) and the outlines of
+# the tyre-faced rails, barrier=guard_rail with material=tyres (19 ways), each projected on the centre line here and joined where they touch:
+#   left:  352-489 (1317829269, 1317829271, 1317829272, 1317829273), 714-795 (1317829276), 1646-1876 (1318443034, 1318443035),
+#          2049-2151 (1318502050), 2263-2370 (1318753752, 1318753754), 3210-3315 (1318852312 and the two above), 3499-3673 (1318983051, 1318983057)
+#   right: 782-927 (1318064311, 1318064312, 1318339544), 2500-2645 (1318796959), 3207-3241 (1318852315), 3595-3676 (1318983056)
+TYRES = [[352, 489, -1], [714, 795, -1], [1646, 1876, -1], [2049, 2151, -1], [2263, 2370, -1], [3210, 3315, -1], [3499, 3673, -1],
+         [782, 927, 1], [2500, 2645, 1], [3207, 3241, 1], [3595, 3676, 1]]
+# mown grass: [from, to, side], the wide verges that no source has as gravel (OSM has no gravel, sand or run-off outline there): grass to the
+# tyres (Core's def.mown, Track.surface) and mown in stripes to the eye (js/world-zandvoort.js, zvCards). Left at 3485-3645 m stays gravel (OSM)
+MOWN = [[750, 950, 1], [1192, 1322, 1], [1362, 1474, -1], [3096, 3268, 1], [3645, 3924, -1]]
+# the kerbs, [from, to, side] (metres from the finish line): OSM's barrier=kerb along the road (ODbL, read 23 Dec 2026), 16 left and 11 right;
+# their width (1.5 m) is the game's. Ways 1318369318, 1318796969 and 1318796972 are not by this road and are left out
+KERBS = [[348, 410, 1], [434, 516, -1], [590, 650, -1], [682, 724, 1], [722, 780, -1], [798, 920, -1], [896, 982, 1], [1042, 1066, -1], [1098, 1142, 1], [1248, 1296, -1], [1370, 1404, 1], [1502, 1524, -1], [1700, 1752, 1], [1800, 1860, -1], [1888, 1938, -1], [2016, 2040, 1], [2080, 2248, -1], [2246, 2272, 1], [2334, 2372, -1], [2484, 2568, -1], [2578, 2654, 1], [2782, 2806, -1], [3002, 3052, -1], [3086, 3108, 1], [3118, 3220, -1], [3208, 3298, 1], [3454, 3478, -1]]
+# gravel traps on their real outlines: [side, [[m, inner, outer], ...]] (metres from the finish line; metres from the centre line), the outlines
+# of OSM's natural=shingle (ODbL, read 23 Dec 2026) cut across the centre line every metre and thinned to 0.3 m; way 1069289277's end past
+# 3202 m lies behind the rail and is left out. A trap past the barrier's line is cut there by the game (Core's def.traps). Everything else by
+# the road is grass, but for MOWN, which keeps what it had
+TRAPS = [
+    [-1, [[351, 10.1, 10.9], [353, 9.6, 14.9], [355, 9.7, 19.7], [357, 9.6, 25.6], [359, 9.6, 32.3], [361, 9.6, 35.5], [362, 9.5, 36.4], [364, 9.5, 37], [365, 9.5, 36.9], [372, 9.5, 31.9], [379, 9.4, 29.7], [386, 9.6, 29.5], [398, 9.5, 30.4], [403, 9.2, 29.8], [408, 8.8, 28.1], [412, 8.7, 26.2], [416, 8.6, 23.5], [421, 8.7, 20.9], [430, 8.7, 17.6], [434, 8.3, 16.9], [435, 7.6, 16.8], [439, 8.5, 16.3], [452, 7.9, 16.5], [470, 7.5, 14.8], [488, 6.7, 11.5], [489, 6.6, 11.2], [493, 6.5, 7.3]]],   # way 473906388
+    [-1, [[696, 7.2, 14.1], [707, 7.1, 20.6], [708, 6.3, 21.3], [714, 6.5, 25.7], [721, 6.3, 28.5], [728, 8.3, 25.2], [732, 8.1, 23.6], [741, 8.2, 21.3], [752, 8.6, 21.1], [775, 9.4, 16.4], [778, 8.7, 15.7], [779, 9.9, 15.5], [781, 10.3, 15.2], [791, 10.9, 13.7], [792, 12.7, 13.6]]],   # way 906789800
+    [-1, [[1589, 6.9, 7.6], [1596, 7.1, 16.3], [1609, 7.2, 18], [1618, 7.4, 20.7], [1632, 7.1, 26.2], [1639, 7.1, 30], [1647, 7.2, 32.4], [1649, 7.2, 31.5], [1652, 7.3, 31], [1658, 7.4, 31], [1666, 7.2, 30.1], [1684, 7.1, 30.3], [1691, 7, 31.2], [1698, 7.1, 33], [1712, 7.6, 38.2], [1718, 7.7, 39.2], [1744, 7.7, 37], [1753, 7.4, 35.3], [1758, 7.5, 33.8], [1762, 7.8, 33.2], [1766, 7.4, 32.8], [1769, 7.2, 31.6], [1774, 7.3, 30.5], [1777, 7.4, 30.4], [1780, 7.5, 30.9], [1788, 6.9, 29.5], [1798, 7.1, 28.9], [1799, 6.9, 28.9], [1801, 5.4, 28.9], [1802, 5.4, 28.9], [1806, 6.4, 29.1], [1813, 6.3, 28.4], [1814, 6.3, 29.3], [1818, 6.4, 28.7], [1839, 6.5, 24.9], [1853, 6.7, 21.7], [1856, 5.9, 20.7], [1858, 6.9, 20], [1861, 6.4, 19.2], [1869, 6.5, 17.1], [1876, 6.7, 15.9], [1878, 7.7, 13.7], [1879, 9.1, 12.2]]],   # way 484350710
+    [-1, [[2026, 14, 14.4], [2028, 12.3, 16.3], [2032, 10, 20.9], [2037, 9.7, 28.4], [2040, 9.5, 33.9], [2046, 9.5, 48.1], [2047, 9.6, 49.8], [2049, 9.6, 52], [2051, 9.7, 52.8], [2055, 9.9, 52.1], [2064, 10.3, 45.9], [2080, 12, 37.4], [2094, 14, 32.2], [2108, 16.5, 28], [2116, 18.4, 25.5], [2126, 21.1, 23.1]]],   # way 484350713
+    [-1, [[2251, 22.2, 27.8], [2253, 16.7, 29.3], [2254, 14.8, 30.2], [2255, 13.6, 31.4], [2258, 11.5, 36.1], [2261, 10.4, 42.4], [2262, 10.4, 44.8], [2263, 10.4, 46.5], [2268, 10.8, 40.2], [2271, 11.1, 37], [2274, 11.3, 34.7], [2278, 11.8, 32.7], [2285, 12.9, 30.1], [2304, 12.9, 23.2], [2318, 12.3, 19.9], [2325, 12.3, 16.8], [2326, 13.4, 15.7]]],   # way 484350716
+    [-1, [[3105, 10.3, 11.4], [3106, 10, 17.9], [3107, 9.8, 26], [3108, 9.7, 37.1], [3109, 9.6, 42.4], [3110, 9.5, 44.2], [3111, 9.5, 44.9], [3113, 9.5, 45.3], [3120, 9.8, 44.2], [3129, 10.1, 43.6], [3138, 10.3, 43.9], [3146, 10.3, 45.7], [3148, 10.3, 46.7], [3154, 10.2, 50.9], [3156, 10.1, 51.9], [3166, 9.9, 54.9], [3170, 9.7, 55.4], [3186, 8.7, 55.8], [3196, 8.4, 58.2], [3199, 9.1, 59.2], [3200, 9.8, 17.6], [3201, 10.5, 15.2], [3202, 12.2, 13.6]]],   # way 1069289277
+    [-1, [[3483, 9.2, 11.2], [3484, 8.3, 13.2], [3485, 7.1, 14.6], [3486, 5.9, 15], [3487, 5.6, 15.4], [3496, 5.3, 20.4], [3502, 5.2, 26], [3510, 5.2, 30], [3513, 5.3, 31.1], [3521, 5.2, 31.8], [3528, 5.2, 30.7], [3531, 5.3, 32.1], [3550, 5.5, 31], [3556, 6.6, 30.8], [3561, 6.8, 31], [3571, 7.2, 30.3], [3600, 7.4, 25.5], [3619, 7.2, 21.4], [3629, 6.2, 19.2], [3634, 6.3, 16.3], [3636, 6.8, 14.1], [3637, 7.5, 11.8]]],   # way 484397692
+    [1, [[2476, 10.6, 12.4], [2477, 9.6, 13], [2482, 9.6, 16.2], [2487, 9.5, 20.6], [2492, 9.6, 26.5], [2498, 9.5, 36.5], [2500, 9.5, 38.3], [2502, 9.4, 39.3], [2504, 9.4, 38.8], [2509, 9.4, 33.7], [2516, 9.3, 28.6], [2520, 9.2, 26.7], [2525, 9.2, 25.3], [2536, 9.4, 24.7], [2550, 10.1, 25.2], [2563, 10.1, 25.9], [2595, 11.1, 24.1], [2597, 9, 23.9], [2600, 9.4, 23.4], [2619, 9.3, 18.7], [2631, 8.7, 15.4], [2636, 7.7, 13.9], [2643, 7.3, 12.2], [2644, 7.2, 11.5]]],   # way 484636472
+]
+# the big buildings on their real outlines (zandvoort.json, bldOutline: [index in bld, [x, z, ...]]; js/world-zandvoort-stavbe.js draws them; the
+# pit building (0) and the main stand (1) are the builder's); the height by the same rule as the boxes: 7.5 m over 500 m2, 5.5 m over 100 m2 (OSM has none)
+def outlines():
+    out = []
+    for k, p in J['bldOutline']:
+        if k < 2: continue
+        a = np.array(p).reshape(-1, 2); q = np.roll(a, -1, 0); m2 = abs(float((a[:, 0] * q[:, 1] - q[:, 0] * a[:, 1]).sum())) / 2
+        out.append([7.5 if m2 > 500 else 5.5] + [float(v) if v % 1 else int(v) for v in p])
+    return out
 REAL_KM = 4.259
 
 def f1(v): return ('%.1f' % v).rstrip('0').rstrip('.') if abs(v - round(v)) > 1e-9 else str(int(round(v)))
@@ -172,6 +210,7 @@ def scenery():
         if l * w > 1500: continue   # (the pit building, 186 x 28 m: RB_LOOK.zandvoort.pitBox; the main stand, 77 x 28 m: STANDS)
         if -250 < (s if s < LEN - 300 else s - LEN) < 265 and 0 < d < 14 + 6 + math.hypot(l, w) / 2: continue   # (in the way of the pit lane)
         hh = 7.5 if l * w > 500 else 5.5 if l * w > 100 else 3.2
+        if 4070 < s < 4090 and -62 < d < -54: hh = 0   # (the small hut at 4080 m, 58 m left, is not drawn: the user's choice, 23 Dec 2026; the entry stays with height 0, so the other houses keep their colours)
         bld += [round(x, 1), round(z, 1), round(l, 1), round(w, 1), round(math.degrees(ang)), hh]
     sk = dict(bld=bld, sand=sand)
     if POND: sk['pond'] = POND
@@ -236,6 +275,11 @@ var TRACK_DEFS = TRACK_DEFS || [];
     pit: %(pit)s,   // pit lane on the right of the main straight: [centre offset to the right, from, to, the player's box] (metres from the finish line)
     pitRow: %(row)s,   // the first and the last of the 13 crews' boxes (the garages: RB_LOOK.zandvoort.pitBox)
     walls: %(walls)s,   // the pit wall 2.5 m past the road's edge along the lane
+    tyres: %(tyres)s,   // tyre walls [from, to, side] (OSM barrier=tyres and guard_rail with material=tyres): the look of the barrier, on the same line
+    mown: %(mown)s,   // mown grass [from, to, side]: wide verges that are grass and not gravel (no source has gravel there): grass grip, mown stripes
+    traps: %(traps)s,   // gravel traps on their OSM outlines [side, [[m, inner, outer], ...]] (m from the finish line, m from the centre line): Core's trI/trO, the builder's sand
+    kerbs: %(kerbs)s,   // the kerbs where OSM has them [from, to, side] (m from the finish line, -1 left, 1 right): Core's kerbLR
+    stavbe: %(stavbe)s,   // the big buildings on their OSM outlines [height, x, z, ...] (js/world-zandvoort-stavbe.js)
     // grandstands [from, to, side (-1 left, 1 right), rows, roof, sections, orange, name]: the main stand opposite the pits, the stands on the dunes outside the hairpin, the banked left and the banked last corner
     stands: %(stands)s,
     zaslon: { d: -49, side: -1, off: 16.5 },   // the big screen (js/world-zaslon.js) by the grandstand on the left, turned towards the cars coming (node tools/zaslon-mesto.mjs zandvoort)
@@ -247,7 +291,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
   });
 })();
 ''' % dict(km='%.2f' % (LEN / 1000), zvh=zvh, desc=json.dumps(DESC, ensure_ascii=False), desc_en=json.dumps(DESC_EN, ensure_ascii=False), real=REAL_KM, names='\n'.join(names), turns=turns,
-           bank=json.dumps(BANK), pit=json.dumps(PIT), row=json.dumps(PIT_ROW), walls=json.dumps(WALLS), stands=js(STANDS).replace(',', ', '),
+           bank=json.dumps(BANK), pit=json.dumps(PIT), row=json.dumps(PIT_ROW), walls=json.dumps(WALLS), tyres=json.dumps(TYRES), mown=json.dumps(MOWN), traps=json.dumps(TRAPS), kerbs=json.dumps(KERBS), stavbe=js(outlines()), stands=js(STANDS).replace(',', ', '),
            sectors=json.dumps(SECTORS), dem=js(D), lc=js(LC), sk=js(SK), pts=pts)
     path = os.path.join(ROOT, 'js', 'tracks', 'zandvoort.js'); open(path, 'w').write(src)
     print('wrote', path, len(src.encode()) // 1024, 'KB;', NP, 'points, %.1f m;' % LEN, len(hk), 'heights; dem', D['nx'], 'x', D['nz'], '; lc', LC['nx'], 'x', LC['nz'],

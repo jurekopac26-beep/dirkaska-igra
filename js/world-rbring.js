@@ -411,7 +411,7 @@
     out.propFloor = T.bank ? propFloorTable(null, (i, side) => rbVerge(i, side).map(([o, h]) => [o, h + nrBankY(i, side * o)]), { cap: (i, side, o) => 0.3 + Math.max(0, nrBankY(i, side * o)) })   // (a banked corner: the floor rides with it, as the Karussell's)
       : propFloorTable(null, (i, side) => rbVerge(i, side));
     return out.propStats = roadsideProps(out.props, { post: per ? [150, 200] : [95, 130], postEdge: [1.6, 2.2], exits: per ? 0 : 8, apexes: per ? 0 : 2, wallEdge: [1.6, 2.2], stacks: [5, 7], rows2: 0.3,   // (per: the period look, no tyre stacks)
-      floor: out.propFloor, skip: (i, side) => skip(i, side) || !!(side > 0 ? T.gravR[i] : T.gravL[i]) });
+      floor: out.propFloor, skip: (i, side) => skip(i, side) || !!(T.gravW ? T.gravW[side > 0 ? 1 : 0][i] : side > 0 ? T.gravR[i] : T.gravL[i]) });
   }
 
   function buildRbring(scene, tex, opts) {
@@ -469,7 +469,8 @@
     const lMat = new THREE.MeshLambertMaterial({ vertexColors: true }), cMat = new THREE.MeshLambertMaterial({ map: LK.curbTex ? ownTex(LK.curbTex()) : tex.curb, vertexColors: true });   // (LK.curbTex: the kerbs' own colours, Pembrey's red and light blue per OSM)
     const addM = (g, mat, cast) => { if (g.empty) return null; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.castShadow = !!cast; m.matrixAutoUpdate = false; root.add(m); return m; };
     const kerb = [new Uint8Array(N), new Uint8Array(N)];   // inside of every bend, outside in the tighter ones
-    if (T.curbS) { kerb[0].set(T.curbS[0]); kerb[1].set(T.curbS[1]); } else   // (def.curbAt: the kerbs on the map's sides, Pembrey)
+    if (T.kerbLR) for (const h of [0, 1]) kerb[h].set(T.kerbLR[h]);   // (def.kerbs: where the map has them)
+    else if (T.curbS) { kerb[0].set(T.curbS[0]); kerb[1].set(T.curbS[1]); } else   // (def.curbAt: the kerbs on the map's sides, Pembrey)
     for (let i = 0; i < N; i++) if (T.curb[i]) { const k = T.k[i]; for (const side of [-1, 1]) { const inside = side * k > 0; if (inside || Math.abs(k) > 1 / 70) kerb[side > 0 ? 1 : 0][i] = 1; } }
     pitKerbs(kerb);   // (none on the pit lane's side where it joins the circuit)
     // a road of tarmac and gravel (def.surf: Kildare's rallycross): its gravel (Core's sf 5) drawn as gravel (js/world.js's makadam: the
@@ -531,6 +532,14 @@
         const flag = side > 0 ? T.gravR : T.gravL, bar = side > 0 ? T.br : T.bl;
         for (let i = 0; i < N; i++) {
           const j = (i + 1) % N; if (!flag[i] && !flag[j]) continue;
+          if (T.trI) {   // (def.traps, Zandvoort: the sand on the trap's own outline, on the verge as rbVerge has it; a mown strip's as before, without the wedge at its ends)
+            const h = side > 0 ? 1 : 0, mw = T.gmown ? T.gmown[h] : null, I = T.trI[h], O = T.trO[h];
+            if (!(mw && mw[i] && mw[j])) {
+              const mi = O[i] > 0 && !(mw && mw[i]), mj = O[j] > 0 && !(mw && mw[j]); if (!mi && !mj) continue;
+              const m0 = mi ? 0 : (I[j] + O[j]) / 2, m1 = mj ? 0 : (I[i] + O[i]) / 2, y = (k, o) => { const V = rbVerge(k, side), a = o > V[1][0] ? 1 : 0, b = a + 1; return V[a][1] + (V[b][1] - V[a][1]) * clamp((o - V[a][0]) / (V[b][0] - V[a][0]), 0, 1) + 0.028; };
+              const e = (k, m, o) => { const q = m || Math.max(o, w + (kerb[h][k] ? T.curbW : 0.05)); return Pt(k, side * q, y(k, q)); };
+              const a = e(i, m0, I[i]), b = e(i, m0, O[i]), c = e(j, m1, O[j]), d = e(j, m1, I[j]), u = (p) => [p[0] / 8, -p[2] / 8];
+              rc.get(a[0], a[2]).quadUp(a, b, c, d, [roC, roC, roC, roC], [u(a), u(b), u(c), u(d)]); continue; } }
           const fi = flag[i] ? 1 : 0, fj = flag[j] ? 1 : 0, inI = w + (kerb[side > 0 ? 1 : 0][i] ? T.curbW : 0.05), inJ = w + (kerb[side > 0 ? 1 : 0][j] ? T.curbW : 0.05);
           const outI = lerp(inI + 0.1, bar[i] - 0.7, fi), outJ = lerp(inJ + 0.1, bar[j] - 0.7, fj);
           const a = Pt(i, side * inI, 0.028), b = Pt(i, side * outI, 0.028), c = Pt(j, side * outJ, 0.028), d = Pt(j, side * inJ, 0.028), uvp = (p) => [p[0] / 8, -p[2] / 8];
@@ -637,8 +646,9 @@
     for (const [a, b, sd] of def.ga || []) for (let d = a - 10; d <= b + 10; d += ds) wallOn[side2(sd)][T.idx(sAt(d))] = 1;
     for (const [a, b, sd] of def.walls || []) for (let d = a - 20; d <= b + 20; d += ds) wallOn[side2(sd)][T.idx(sAt(d))] = 1;   // (the walls the track sets close to the road)
     const tyreOn = [new Uint8Array(N), new Uint8Array(N)];
-    for (const c of T.corners) { if (c.sev < 3) continue; const i1c = c.i1 < c.i0 ? c.i1 + N : c.i1, si = side2(-c.dir);
-      for (let k = c.i0 - 10; k <= i1c + 14; k++) { const ii = ((k % N) + N) % N; if ((si ? T.gravR : T.gravL)[ii]) tyreOn[si][ii] = 1; } }
+    if (!LK.tyresMap) for (const c of T.corners) { if (c.sev < 3) continue; const i1c = c.i1 < c.i0 ? c.i1 + N : c.i1, si = side2(-c.dir);
+      for (let k = c.i0 - 10; k <= i1c + 14; k++) { const ii = ((k % N) + N) % N; if ((si ? T.gravR : T.gravL)[ii]) tyreOn[si][ii] = 1; } }   // (LK.tyresMap: only the map's tyre walls, def.tyres: Zandvoort)
+    for (const [a, b, sd] of def.tyres || []) for (let d = a; d <= b; d += ds) tyreOn[side2(sd)][T.idx(sAt(d))] = 1;   // (and where the map has them: the look only, on the same line)
     const baleOn = [new Uint8Array(N), new Uint8Array(N)];   // (the 1930s: straw bales round the outside of the corners)
     if (PER) for (const c of T.corners) { if (c.sev < 2) continue; const i1c = c.i1 < c.i0 ? c.i1 + N : c.i1, si = side2(-c.dir); for (let k = c.i0 - 12; k <= i1c + 16; k++) baleOn[si][((k % N) + N) % N] = 1; }
     const kindAt = (i, side) => {   // -1 none (where the pit lane leaves and joins the circuit), 0 armco, 1 concrete wall, 2 tyre wall; the 1930s: 3 straw bales, 4 a timber fence
