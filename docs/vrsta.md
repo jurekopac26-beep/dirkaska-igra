@@ -7,8 +7,10 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
+| Popravek rdečega `main` 2328fce: `pits.test.js` (uvoz v bokse Burirama) in golden `seoul/crash` (čas trka) | jure.kopac26 | `popravek/rdec-main-2312` | ob vpisu | Ready 23. 12.; po združitvi golden za `buriram` |
 | `spoji-main` ob sporu v `README.md` izbriše zasluge zamrznjenih prog | jure.kopac26 | `popravek/spoji-zasluge` | #2083 | osnutek 22. 12.: popravljeno, test v `tests/spoji-main.test.js`; na `main` zaradi napake ne manjka nobena zasluga |
 | Notranjost MIŠKE na ravni KOLIBRIJA (sedeži, volan, armaturna plošča, pedala, ročica, obloge, tla) | partyslo | `notranjost/miska` | #1927 | Ready 22. 12.: popravek po pregledu (zadnja klop znotraj sten zadnjih kolotekov), spojen svež `main`; brskalniška `cars-ui` in `garage` v CI, golden prek `golden.yml` |
+| Golden: preverba seznama prog in osvežitev v 3 vzporednih delih (uporabnik 22. 12.) | jure.kopac26 | `testi/golden-seznam` | #2078 | v delu 22. 12.; prvi pravi zagon naredi Združevanje |
 | »Zaščite« v CI: preveri končno spremembo in sporočilo združitve, ne starih commitov (uporabnik 22. 12.) | jure.kopac26 | `testi/zascite-koncna` | #2075 | osnutek 22. 12.: narejeno, čaka pregled koordinacije |
 | CI hitreje: poteki samo za Ready PR, »Meja telefona« po oznaki, Hitri krog s toliko deli, kot jih rabi (uporabnik 22. 12.) | jure.kopac26 | `popravek/ci-hitreje` | #1918 | Ready 22. 12.: samo `.github/workflows/`, povezani testi in actionlint zeleni |
 | Rdeč `main`: nestabilna testa `perf` (`gneca-spa`, 243 klicev ob meji 238) in `denar` (obvestilo izgine po 6 s); samo testa, `docs/nestabilni-testi.md`, 16 in 17 | partyslo | `popravek/gneca-spa-nestabilen` | #1835 | popravljeno 21. 12.: Spa v 8 od 8 zagonih 204 (največ 212); meja in golden ista |
@@ -50,6 +52,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Dodelava Bathurst (P935): 6 zanimivosti OSM z vrsticami (16 skupaj); daljni razgled opuščen, ni viden iz kamere | biketraveler | `dodelava/bathurst-p935` | #1700 | v pregledu 9. 12. |
 | Bathurst: dan dirke (UKAZ 15.55), graditelj `js/world-bathurst-dan.js` v #1700 | jure.kopac26 | `dodelava/bathurst-p935` | #1700 | narejeno 9. 12. (59dfbaf), čaka kartico `bathurst-dan-dirke` in združitev #1700 |
 | Dodelava proge Seul po merilu (obzorje iz DEM, 13 krajev; P1011, O-28-6) | biketraveler | `dodelava/seoul-merilo` | #1731 | v delu 9. 12. |
+| Garaža: prevzem od jure.kopac26 (potrjeni del kode, spojler sp3 kamera za avtom; zbirna veja brez MROŽ E in SOVA 55) | biketraveler | `garaza/koda-potrjeni-del`, `zbirna/garaza-12-06` | #1766, #1583 | v delu 22. 12.: veja je na svežem `main`, povezani testi lokalno. Do Ready: »Zaščite« (stara sporočila commitov), vizualne odločitve uporabnika (slike `docs/slike/garaza/odprto/`), seznam v opisu PR. |
 | Seul: popravek vožnje (spoj z main) | biketraveler | `popravek-voznje/seoul` | #1337 | v delu 14. 12. (tema 2): spoj z main po #1731, popravek preverjen; golden prek golden.yml |
 | Lusail: nočna razsvetljava; drogovi čakajo natančnejši vir (d8-lusail-drogovi) | biketraveler | dodelava/lusail-noc | #1653 | Ready for review 9. 12. |
 | Optimizacija po progah, nato izletna cona (8.–9. 12.) | partyslo | ob vpisu | ob vpisu | od 6. 12. |
