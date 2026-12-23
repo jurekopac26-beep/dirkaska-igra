@@ -58,3 +58,27 @@ Popis na #1627; samo videz (`js/world-killar.js`), os, višine in širina ceste,
 - **Kamni ob robu** (1798, 1800, 2284 m): samo na desni, gorski strani (levo je prepad; stran po višinskem modelu, os ceste po OSM), ob vznožju vseka, 0,7–1,6 m za črto ograje (`T.br`), torej ~3–5,5 m od roba vozišča, ne več na njem.
 - **Slike** (levo prej, desno zdaj; 200, 2280, 4000, 4200 m): `docs/slike/killar/popis-pred-po.webp`.
 - **Čaka odločitev ali vir**: svoje silhuete cedre, bora, oreha in topola (možnosti s slikami), kolesnici na makadamu (vira ni), ostre rumene zaplate in razpotegnjena tekstura na strminah, svetlo pobočje pri 2550 m.
+
+### Druga faza: bolj podobno resnici (23. 12. 2026)
+
+Prevožena vsa proga s kamero za avtom (posnetek vsakih 100 m). Popravljene so samo napake v risanju (`js/world-killar.js`); os, višine in širina ceste, trki, tla za padec čez rob (`def.floor`, `def.rock`) in vožnja so nespremenjeni.
+
+- **Trava skozi cesto** (npr. 203, 448, 1210, 1470 m): narisana tla so bila na 317 izmerjenih mestih manj kot 5 cm pod voziščem ali nad njim; zdaj na nobenem. Spuščena so samo narisana tla pod cesto.
+- **Zaplate, kamni in šopi na mostu** (4089–4117 m): na betonski plošči jih ni več.
+- **Snežni količki ob prepadu**: 186 jih je viselo 0,4–1,1 m nad tlemi; zdaj stojijo na robu, vrhovi so na isti višini.
+- **Slike** (levo prej, desno zdaj; 203, 1210, 4100 m): `docs/slike/killar/realizem-pred-po.webp`.
+
+Primerjava z viri (OpenStreetMap, API OSM 23. 12. 2026; Copernicus GLO-30):
+
+- Cesta, most (~4093 m), potok Hangrung Nala (~4121 m) in križišče na startu se z OSM ujemajo. Drugih ustij cest, ograj, robnikov in znakov do 200 m od proge v OSM ni.
+- Tlorisi hiš v igri (95, od tega 8 do 60 m od ceste) so iz Overture; v današnjem OSM jih na tem območju ni (tam je samo 5 stavb, vse za ciljem). Izvor teh tlorisov ni preverjen.
+- Višina ceste se z modelom ujema do ~7 m na 0–1850 m in 3650 m do cilja; vmes je cesta v igri višje, ~21 m na 2150–2450 m in ~12–16 m na 2900–3500 m. Model ima mrežo 30 m, zato na navpični steni ni natančen; vzrok ni dokazan.
+
+Vprašanja za uporabnika (slika: `docs/slike/killar/realizem-vprasanja.webp`; zgoraj 2100 in 2500 m, spodaj 1500 in 2600 m):
+
+1. **Višina ceste na 1850–3650 m** (zgornji sliki): A pusti (priporočeno, vožnja ostane enaka); B znova izračunaj višine po modelu (spremeni vožnjo, rabi nov `def.floor` in golden).
+2. **Ostre rumene zaplate ob cesti** (vse slike): A pusti; B mehkejši rob in barva bliže tlom (koda je skupna z drugimi progami, zato samo za Killar).
+3. **Razpotegnjena tekstura na strmini pod cesto** (2100 m levo): A pusti; B tekstura po strmini za Killar.
+4. **Svetlo sivo pobočje pod cesto** (2500 in 2600 m levo): A pusti; B barva skale kot drugod ob progi (vira za barvo na tem mestu ni).
+
+Opaženo, ni popravljeno: posamezni kamni tik čez rob visijo 0,4–2,3 m nad tlemi (~506, 1276, 4097 m; skupna koda `js/world-chase-bt50.js`, `js/world-chase-bt81.js`); nazobčan temen rob za ograjo pri 1470 m (vzrok ni dokazan); snop žarometa ponoči odreže dvignjeni rob vozišča (203 m; enako pred popravkom).

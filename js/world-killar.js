@@ -123,13 +123,33 @@
     const G = API.VR.G, L = VRC * VRT, d = vrDist(G.x0 + (ti + 0.5) * L, G.z0 + (tj + 0.5) * L);
     return d < 300 ? 1 : d < 440 ? 2 : 0;
   }
-  function unTileGeo(ti, tj, st) {   // one 100 m terrain tile (every st-th grid vertex), as caTileGeo, coloured by unCol
+  /* Killar: the road's surface is drawn with its hollows and its tilt (def.cross: up to ~0.35 m under its profile), the ground under it lies 0.3 m
+     under the profile: in the deepest hollows the ground's 5 m triangles came up through the gravel. Where the drawn ground is less than 5 cm
+     under the drawn road, the tiles' vertices under the road (only those) go down by what is missing. Only the picture: unGround, def.floor and
+     def.rock keep their heights. Returns Map(grid vertex -> metres down) */
+  function unSink(T, w) {
+    const G = API.VR.G, M = new Map(), o2 = { dy: 0, sl: 0 }, LAT = 21, A = new Float32Array(LAT), B = new Float32Array(LAT), oAt = (c) => w * (c / 10 - 1);
+    const row = (i, a) => { for (let c = 0; c < LAT; c++) { T.bankAt(i * T.ds, oAt(c), o2); a[c] = T.hy[i] + 0.02 + o2.dy; } };
+    row(0, B);
+    for (let i = 0; i < T.N - 1; i++) { A.set(B); row(i + 1, B);
+      for (const u of [0, 0.5]) for (let c = 0; c < LAT; c++) {
+        const o = oAt(c), x = lerp(T.px[i] + T.nx[i] * o, T.px[i + 1] + T.nx[i + 1] * o, u), z = lerp(T.pz[i] + T.nz[i] * o, T.pz[i + 1] + T.nz[i + 1] * o, u);
+        const gx = clamp((x - G.x0) / VRC, 0, G.nx - 1.001), gz = clamp((z - G.z0) / VRC, 0, G.nz - 1.001), a = Math.floor(gx), b = Math.floor(gz), p = gx - a, q = gz - b;
+        const V = p + q <= 1 ? [[a, b, 1 - p - q], [a + 1, b, p], [a, b + 1, q]] : [[a + 1, b + 1, p + q - 1], [a, b + 1, 1 - p], [a + 1, b, 1 - q]];   // (unGround's two triangles)
+        let g = 0; for (const [k, l, t] of V) g += t * (unGH(k, l) - (M.get(l * G.nx + k) || 0));
+        const d = g + 0.05 - lerp(A[c], B[c], u); if (d <= 0) continue;
+        const under = V.filter(([k, l]) => Math.abs((G.x0 + k * VRC - T.px[i]) * T.nx[i] + (G.z0 + l * VRC - T.pz[i]) * T.nz[i]) < w + 0.3), W = under.reduce((e, v) => e + v[2], 0);
+        if (W > 0.15) for (const [k, l] of under) { const n = l * G.nx + k; M.set(n, (M.get(n) || 0) + d / W); }
+      } }
+    return M;
+  }
+  function unTileGeo(ti, tj, st, sink) {   // one 100 m terrain tile (every st-th grid vertex), as caTileGeo, coloured by unCol
     const G = API.VR.G, m = VRT / st, n = m + 1, pos = new Float32Array(n * n * 3), nor = new Float32Array(n * n * 3), col = new Float32Array(n * n * 3), uv = new Float32Array(n * n * 2), stp = new Float32Array(n * n), i0 = ti * VRT, j0 = tj * VRT;
     let k = 0;
     for (let b = 0; b < n; b++) for (let a = 0; a < n; a++, k++) {
       const i = i0 + a * st, j = j0 + b * st, x = G.x0 + i * VRC, z = G.z0 + j * VRC, h = unGH(i, j);
       let nx = -(unGH(i + st, j) - unGH(i - st, j)) / (2 * VRC * st), nz = -(unGH(i, j + st) - unGH(i, j - st)) / (2 * VRC * st), l = Math.hypot(nx, 1, nz); nx /= l; nz /= l; const ny = 1 / l;
-      pos[k * 3] = x; pos[k * 3 + 1] = h; pos[k * 3 + 2] = z; nor[k * 3] = nx; nor[k * 3 + 1] = ny; nor[k * 3 + 2] = nz;
+      pos[k * 3] = x; pos[k * 3 + 1] = h - ((sink && sink.get(j * G.nx + i)) || 0); pos[k * 3 + 2] = z; nor[k * 3] = nx; nor[k * 3 + 1] = ny; nor[k * 3 + 2] = nz;
       const gk = clamp(j, 0, G.nz - 1) * G.nx + clamp(i, 0, G.nx - 1), c = unCol(x, z, h, ny, nz, G.dd[gk], nx), dk = 1 - 0.4 * sstep(3, 45, unDeep(gk));   // (down in the gorge, below the road: in its shade, a bluer haze)
       col[k * 3] = c[0] * dk; col[k * 3 + 1] = c[1] * dk; col[k * 3 + 2] = c[2] * (0.08 + 0.92 * dk) + 0.04 * (1 - dk);
       uv[k * 2] = x / 10; uv[k * 2 + 1] = -z / 10; stp[k] = sstep(0.78, 0.5, ny);
@@ -428,10 +448,10 @@
     let nFar = 0;
     const tMat = pkGroundMat(), FL = LOD.tier === 0 ? [] : null, FAR = { tile: 115, tree: 90, plant: 60 };   // (farLo's list: NIZKA only)
     {
-      const G = P.G, grp = new THREE.Group(); root.add(grp); out.ground = grp;
+      const G = P.G, grp = new THREE.Group(), sink = UNK && T.bankAt ? unSink(T, T.w) : null; root.add(grp); out.ground = grp;
       for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) {
         const on = unTileOn(ti, tj); if (!on) continue; if (on === 1) G.on[tj * G.ntx + ti] = 1; else nFar++;
-        const m = new THREE.Mesh(unTileGeo(ti, tj, on), tMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m);
+        const m = new THREE.Mesh(unTileGeo(ti, tj, on, sink), tMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m);
         if (FL && on === 1) { const L = VRC * VRT, x0 = G.x0 + ti * L, z0 = G.z0 + tj * L; if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere();
           farLo(FL, m, { attributes: m.geometry.attributes, index: FL.tIdx || (FL.tIdx = unTileLoIdx(VRT)) }, FAR.tile, [x0, z0, x0 + L, z0 + L]); }
       }
@@ -924,7 +944,8 @@
       for (let i = 0; i < N; i += 8) for (const side of [-1, 1]) {   // the tall snow poles the ploughs steer by, right at the edge of every drop: from above a row of strokes (and their shadows) that marks the brink
         if (!dropAt(i, side) || galAt[i] || onBr[i]) continue;
         const o = side * ((side > 0 ? T.br[i] : T.bl[i]) + 0.12), px = T.px[i] + T.nx[i] * o, pz = T.pz[i] + T.nz[i] * o, g = scen.get(px, pz), hp = 2.4 + 0.3 * rpHash(i, 91);
-        box(g, px, T.hy[i] - 0.25, pz, 0.14, hp, 0.14, T.hd[i], [0.3, 0.26, 0.22], null, true); box(g, px, T.hy[i] - 0.25 + hp, pz, 0.16, 0.55, 0.16, T.hd[i], [1.0, 0.55, 0.06], [1.0, 0.75, 0.3], true); nPost++; }
+        const pr = vp[side > 0 ? 1 : 0][i], ao = Math.abs(o) + 0.1, k = clamp(pr.findIndex((q) => q[0] >= ao), 1, pr.length - 1), q0 = pr[k - 1], q1 = pr[k], fy = Math.min(-0.25, lerp(q0[1], q1[1], clamp((ao - q0[0]) / Math.max(0.01, q1[0] - q0[0]), 0, 1)) - 0.25);   // (its foot in the lip as drawn, which falls away under the edge: the tops stay where they were)
+        box(g, px, T.hy[i] + fy, pz, 0.14, hp - 0.25 - fy, 0.14, T.hd[i], [0.3, 0.26, 0.22], null, true); box(g, px, T.hy[i] - 0.25 + hp, pz, 0.16, 0.55, 0.16, T.hd[i], [1.0, 0.55, 0.06], [1.0, 0.75, 0.3], true); nPost++; }
       out.propR = 150; out.propFloor = propFloorTable(null, (i, side) => vp[side > 0 ? 1 : 0][i]);
       const sA = sStart + 30, sB = sFin - 30;
       out.propStats = roadsideProps(out.props, { spots: mkPosts, postEdge: [1.0, 1.4], postCol: () => 0, exits: 0, apexes: 0, wallEdge: [1.2, 1.6], stacks: [5, 6], rows2: 0, maxLat: T.w + 2,
@@ -1305,7 +1326,9 @@
     if (UNK && World.killarObcestje) World.killarObcestje.extra({ root, T, ground: unGround, blds, pads: P.pads }, tex);   // (their meshes)
     crowdFinish(CR, root, out);
     let dropM = 0; if (T.dropAt) for (let i = 0; i < N; i++) dropM += (T.dropAt[0][i] | T.dropAt[1][i]) * T.ds;
-    if (World.ext && World.ext.goreRob) World.ext.goreRob({ excluded, root, out }, 'killar', { gH: unGround, slope: unSlope });   // (the roadside ground for the chase camera: js/world-chase-bt13.js)
+    const onDeck = (x, z) => { const n = vrNear(x, z), i = n.i; if (i < 0 || !(onBr[Math.max(0, i - 1)] || onBr[Math.min(N - 1, i + 1)])) return false;   // (the bridge's bare concrete deck and 2 m past its edges: no grit, stones or grass on it)
+      const lat = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i]; return Math.abs(lat) < (lat > 0 ? T.br[i] : T.bl[i]) + 2; };
+    if (World.ext && World.ext.goreRob) World.ext.goreRob({ excluded, root, out }, 'killar', { gH: unGround, slope: unSlope, bad: onDeck });   // (the roadside ground for the chase camera: js/world-chase-bt13.js)
     out.stats = { trees: nTrees, nets: nNet, snowFences: nFence, snags: nSnag, shrubs: nShrub, logs: nLog, tufts: nTufts, flowers: nFlowers, animals: nBeast, turnouts: pulls.length, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, mines: nMine, posts: nPost, creeks: nCreek, galleries: GAL.length, drops: Math.round(dropM), sideRoads: out.stubStats.n };   // (read by the tests)
     if (FL && FL.length) { const prev = out.dyn.afterCam; out.dyn.afterCam = (cam, car) => { if (prev) prev(cam, car); farLoRun(FL, cam); }; }
     return out;
