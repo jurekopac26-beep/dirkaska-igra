@@ -35,21 +35,25 @@ doslej med obiskom ni spreminjala. Zdaj:
 - Velja **od naslednje graditve sveta** (naslednja dirka ali »Znova«, tudi v kvalifikacijah, pri »Na štart« in
   »Preskoči kvalifikacije«; ista proga se takrat zgradi znova; ne na spletu in ne na novi mapi), nikoli med dirko; največ ena stopnja na svet; samo pri nastavitvi »Samodejno«; brez obvestila.
 - **Telefon si znižano stopnjo zapomni za naslednje obiske** (uporabnikova odločitev, možnost B): ključ naprave
-  `tdgp-raven` (0 ali 1) v localStorage. Ob zagonu velja nižja od shranjene in zaznane stopnje. Ključ ne gre v
+  `tdgp-raven` v localStorage, stopnja (0 ali 1) z različico igre. Ob zagonu velja nižja od shranjene in zaznane stopnje. Ključ ne gre v
   datoteko profila in ne v kopije. Igralčeva izbira (Podrobnosti ali Grafika) ga pobriše. Brez shrambe ali s
   pokvarjeno vrednostjo velja zaznana stopnja. Računalnik: samo za ta obisk, kot doslej.
+- **Po posodobitvi igre telefon enkrat znova poskusi zaznano stopnjo** (uporabnikova odločitev 23. 12.: »Po posodobitvi
+  igre«): shranjena stopnja velja samo pri isti različici igre; zapis brez različice šteje za drugo. Če se spet
+  zatika, se stopnja zniža kot zgoraj in shrani z novo različico. Različica so naslovi skript v `index.html` z žigi
+  objave (`gameVer()`, prebrana ob zagonu: skripte, dodane pozneje, je ne spremenijo). Objava, ki spremeni samo slike,
+  slog ali podatke, ki se naložijo pozneje, zato ne šteje za novo različico.
 - Okrasje ni del fizike: cesta, ovire in trki so na vseh stopnjah enaki.
 
 ## Koda in testi
 
 - `js/game.js`: `adaptive()` (`perf.sur`, `perf.low`, `perf.lim30`, `lowTick`), `adaptBreak()` (`'full'`), `shadowLite()`,
   `worldTier`, `ensureTrack()`, `raceAgain()`; `keepTier()`, `keptTier()`, `dropTier()` (`tdgp-raven`); za teste `window.__game.adapt` in `adaptFeed(ms, delo, oken)`.
-- `tests/browser/sence-svet.test.mjs` (57 preverjanj, Jezero in Toskana): presežek, preklic, vklop ob premoru, vrnitev,
+- `tests/browser/sence-svet.test.mjs` (62 preverjanj, Jezero in Toskana): presežek, preklic, vklop ob premoru, vrnitev,
   zaklep, izbira igralca, znižanje stopnje, omejitev sistema na 30, ponovna graditev ob »Znova« (tudi v
-  kvalifikacijah), računalnik brez pravila; shranjena stopnja (zapis, branje po ponovnem nalaganju, izbris, shramba, ki zavrača).
+  kvalifikacijah), računalnik brez pravila; shranjena stopnja (zapis, branje po ponovnem nalaganju, izbris, nova različica igre, zapis brez
+  različice, shramba, ki zavrača).
 
 ## Odprto (za stran Odločitve)
 
-- Ali in kdaj naj telefon sam spet preizkusi višjo stopnjo (zdaj samo, ko igralec znova izbere Podrobnosti ali
-  Grafiko)? Vračanja stopnje navzgor v kodi ni bilo, zato ni dodano.
 - Meritev na pravem telefonu: pragovi (60 s, 8 ms, 30 s) so izbrani previdno in se po meritvi lahko premaknejo.
