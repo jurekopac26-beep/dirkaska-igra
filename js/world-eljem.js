@@ -378,6 +378,47 @@
     // the race day beside the road: fences, closures, marshals, the officials' canopies (js/world-eljem-dan.js; before the trees, which keep off it)
     if (World.ext.eljemDan) World.ext.eljemDan({ scen, CR, gy: nrGround, nearDD: (x, z) => nrNear(x, z).dd, excluded, exclPush, naSR, sStart, sFin });
 
+    /* ---- the square, the garden and the park beside the road by their OpenStreetMap outlines (the user, 23. 12. 2026: »B tlak in zelenje po
+       obrisih«): a square with `surface: paved` (1508 m2, d ~485-570 m on the left), a small garden (d ~674-704 m on the left, all of it between the road and its wall: grass only) and a park (d ~2129-2179 m
+       on the right). OSM gives the outline and »paved« only: the slabs' size and colour, the kerb and the grass are an approximation. A thin sheet
+       over the ground from 0.9 m beside the asphalt outwards, under the wall and on (look only: the grip beside the road stays); no random draw of R (the later walls keep their colours) ---- */
+    const PLO = [
+      { kind: 0, pts: [[590.2, -625], [598.2, -620.9], [603.4, -619.1], [609.7, -617.1], [614.4, -617.1], [618.3, -617.3], [624, -619.2], [630.1, -624.1], [634.9, -628.5], [636.9, -634.8], [638.1, -641.5], [637.7, -646.9], [637.3, -651.5], [634.7, -655.7], [624.9, -657.5], [613.8, -657.9], [612.3, -658.1], [608.8, -655.6], [601.9, -649.9], [593.5, -643.8]], ang: -0.66 },
+      { kind: 1, pts: [[626.1, -770.8], [633.2, -765.5], [631.5, -749], [638.1, -742], [632.1, -738.3], [628.7, -745.4]], ang: 0 },
+      { kind: 1, pts: [[1001.7, -2129.8], [1043.5, -2116.7], [1036.9, -2171.1], [1018.7, -2176.5]], ang: -0.3, sadi: [[1012, -2134, 1], [1024, -2128.5, 0], [1037, -2124, 1], [1019, -2146, 3], [1033, -2141, 2], [1023.5, -2158, 0], [1034, -2157.5, 3], [1025, -2170, 1]] }];
+    const naPl = (x, z) => PLO.some(o => inPoly(o.pts, x, z));
+    let nPlo = 0;
+    {
+      const plC = new Chunks(256), n1 = valueNoise2(2901, 9), n2 = valueNoise2(2902, 2.6);
+      const yP = (x, z) => { const n = nrNear(x, z), sd = n.lat > 0 ? 1 : -1, i = n.i, dd = n.dd; let y = nrGround(x, z) + 0.06; if (i >= 0 && dd < 3.2) { const v = n.hn + vergeAt(i, sd, dd > 0 ? (sd > 0 ? T.br[i] : T.bl[i]) + dd : n.d); y = dd > 0 ? Math.max(y, v) : v; } return y + 0.07; };
+      const rezi = (pl, f) => { const o = []; for (let k = 0; k < pl.length; k++) { const a = pl[k], b = pl[(k + 1) % pl.length], fa = f(a), fb = f(b); if (fa >= 0) o.push(a); if ((fa >= 0) !== (fb >= 0)) { const t = fa / (fa - fb); o.push([lerp(a[0], b[0], t), lerp(a[1], b[1], t)]); } } return o; };   // (the part of a polygon where f >= 0)
+      const KERB = [0.74, 0.7, 0.62];
+      for (const { kind, pts, ang } of PLO) {
+        const ca = Math.cos(ang), sa = Math.sin(ang), [cx, cz] = pts[0], cell = kind ? 2 : 1.5;
+        const L = pts.map(([x, z]) => [(x - cx) * ca + (z - cz) * sa, -(x - cx) * sa + (z - cz) * ca]), W = (u, v) => [cx + u * ca - v * sa, cz + u * sa + v * ca];
+        const us = L.map(q => q[0]), vs = L.map(q => q[1]);
+        const barva = (x, z, iu, iv) => {
+          if (kind) { const m = n1(x, z), q = n2(x, z), t = sstep(0.35, 0.8, m) * 0.6; return [lerp(0.38, 0.6, t) + (q - 0.5) * 0.1, lerp(0.4, 0.52, t) + (q - 0.5) * 0.1, lerp(0.22, 0.33, t) + (q - 0.5) * 0.06]; }   // (watered grass, dry in patches)
+          const pas = iu % 5 === 0 || iv % 5 === 0, k = (pas ? 0.78 : 1) * (0.94 + crH(iu, iv, 31) * 0.1 + (n1(x, z) - 0.5) * 0.1); return [0.66 * k, 0.6 * k, 0.51 * k]; };   // (pale slabs, a darker course every 7.5 m)
+        for (let iu = Math.floor(Math.min(...us) / cell); iu * cell < Math.max(...us); iu++) for (let iv = Math.floor(Math.min(...vs) / cell); iv * cell < Math.max(...vs); iv++) {
+          const u0 = iu * cell, v0 = iv * cell;
+          let pl = L; for (const f of [q => q[0] - u0, q => u0 + cell - q[0], q => q[1] - v0, q => v0 + cell - q[1]]) if (pl.length) pl = rezi(pl, f);
+          if (pl.length < 3) continue;
+          pl = rezi(pl.map(q => W(q[0], q[1])), q => { const n = nrNear(q[0], q[1]); return n.i < 0 ? 1 : n.d - T.wAt(n.i) - 0.9; }); if (pl.length < 3) continue;
+          let mx = 0, mz = 0; for (const q of pl) { mx += q[0] / pl.length; mz += q[1] / pl.length; }
+          if (naSR(mx, mz)) continue;
+          const g = plC.get(mx, mz), V = pl.map(q => [q[0], yP(q[0], q[1]), q[1]]), c0 = barva(mx, mz, iu, iv), C = V.map(q => kind ? barva(q[0], q[2]) : c0);
+          for (let k = 1; k + 1 < V.length; k++) { g.triUp(V[0], V[k], V[k + 1], [C[0], C[k], C[k + 1]]); nPlo++; }
+        }
+        if (kind) for (let k = 0; k < pts.length; k++) {   // the low stone kerb round the green
+          const a = pts[k], b = pts[(k + 1) % pts.length], len = Math.hypot(b[0] - a[0], b[1] - a[1]), m = Math.ceil(len / 3);
+          for (let j = 0; j < m; j++) { const x = lerp(a[0], b[0], (j + 0.5) / m), z = lerp(a[1], b[1], (j + 0.5) / m), n = nrNear(x, z); if ((n.i >= 0 && n.dd < 1) || naSR(x, z)) continue;
+            box(plC.get(x, z), x, yP(x, z) - 0.3, z, len / m + 0.04, 0.42, 0.22, Math.atan2(b[1] - a[1], b[0] - a[0]), KERB, KERB.map(v => v * 1.06), true); }
+        }
+      }
+      plC.addTo(root, matV, false, true);
+    }
+
     /* ---- the trees, within 60 m of the road only: the olive groves in their rows on the plain, palms, bushes on the scrub,
        palms and olives between the houses; the ground under the crowns turns to leaf litter (G.cov) ---- */
     const tMat = new THREE.MeshLambertMaterial({ vertexColors: true });
@@ -407,10 +448,10 @@
           if (rd > NEAR) continue;
           const cl = nrLC(x, z), h1 = crH(x, z, 24);
           if (cl === 0) continue;   // (the open plain: its own wide rows below)
-          const p = cl === 1 ? 0.6 : cl === 2 ? 0.35 : 0.08;
+          const p = cl === 1 ? 0.4 : cl === 2 ? 0.22 : 0.05;   // (a third fewer: the user, 23. 12. 2026)
           if (h1 > p) continue;
           const nn = nrNear(x, z), ni = nn.i, ndd = nn.dd; if (ni >= 0 && ndd < 3) continue;
-          if (excluded(x, z) || seaD(x, z) > -2 || inFort(x, z, 6)) continue;
+          if (excluded(x, z) || naPl(x, z) || seaD(x, z) > -2 || inFort(x, z, 6)) continue;
           const hq = crH(x, z, 25), hs = crH(x, z, 26), cv = 0.86 + crH(x, z, 27) * 0.28, col = [cv * (0.95 + hq * 0.1), cv, cv * (0.94 + hs * 0.1)];
           let sp;
           if (cl === 1) sp = hs < 0.3 ? 0 : hs < 0.85 ? 1 : 2;
@@ -421,18 +462,22 @@
           if (ni >= 0 && ndd < 3 + wid * 0.3 && sp !== 3) continue;   // (no crown over the barriers)
           plant(sp, x, z, hgt, wid, col);
         }
-        // the olive groves of the open plain: rows 20 m apart, about 5 trees a hectare, up to 6 m high, no palms (the canopy height map, 1 m: 3-7 crowns a hectare)
+        // the olive groves of the open plain: rows 20 m apart, about 4 trees a hectare, up to 6 m high, no palms (the canopy height map, 1 m: 3-7 crowns a hectare)
         for (let zz = Math.ceil(za / 20) * 20; zz < za + Lt; zz += 20) for (let xx = Math.ceil(xa / 20) * 20; xx < xa + Lt; xx += 20) {
-          if (crH(xx, zz, 24) > 0.24) continue;
+          if (crH(xx, zz, 24) > 0.16) continue;
           const x = xx + (crH(xx, zz, 22) - 0.5) * 2.4, z = zz + (crH(xx, zz, 23) - 0.5) * 2.4; if (nrDist(x, z) > NEAR || nrLC(x, z) !== 0) continue;
           const old = crH(x, z, 26) > 0.75, hq = crH(x, z, 25), hgt = old ? 4.2 + hq * 1.8 : 3.4 + hq * 2.2, wid = hgt * (old ? 1.35 : 1), nn = nrNear(x, z), cv = 0.86 + crH(x, z, 27) * 0.28;
-          if ((nn.i >= 0 && nn.dd < 3 + wid * 0.3) || excluded(x, z) || seaD(x, z) > -2 || inFort(x, z, 6)) continue;
+          if ((nn.i >= 0 && nn.dd < 3 + wid * 0.3) || excluded(x, z) || naPl(x, z) || seaD(x, z) > -2 || inFort(x, z, 6)) continue;
           plant(old ? 2 : 1, x, z, hgt, wid, [cv * (0.95 + hq * 0.1), cv, cv * 0.98]);
         }
       }
       for (const [x, z] of LD.trees) {   // OSM's single trees (palms and olives in the town)
         const nn = nrNear(x, z); if (nn.i >= 0 && nn.dd < 2.5) continue; if (excluded(x, z)) continue;
         const hgt = 10 + crH(x, z, 28) * 5; plant(0, x, z, hgt, hgt * 0.9, [0.95, 1, 0.95]);
+      }
+      for (const o of PLO) for (const [x, z, sp] of o.sadi || []) {   // the few olives, palms and bushes on the garden's and the park's grass
+        const nn = nrNear(x, z), h = crH(x, z, 28); if ((nn.i >= 0 && nn.dd < (sp === 3 ? 1.5 : 3.5)) || excluded(x, z)) continue;
+        const hgt = sp === 0 ? 9 + h * 4 : sp === 1 ? 4 + h * 2 : sp === 2 ? 5 + h : 1.3 + h; plant(sp, x, z, hgt, sp === 0 ? hgt * 0.9 : sp === 2 ? hgt * 1.35 : hgt, [0.95, 1, 0.95]);
       }
     }
     for (const t of TK) t.addTo(root, true);
@@ -496,10 +541,10 @@
     }
 
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
-    const rob = World.ext.eljemRob ? World.ext.eljemRob({ scen, excluded, root, matV, inFort: (x, z) => fortW(x, z) > 0 }) : null;   // (the roadside ground from the camera behind the car: js/world-realizem-bt4.js)
+    const rob = World.ext.eljemRob ? World.ext.eljemRob({ scen, excluded: (x, z) => excluded(x, z) || naPl(x, z), root, matV, inFort: (x, z) => fortW(x, z) > 0 }) : null;   // (the roadside ground from the camera behind the car: js/world-realizem-bt4.js)
     scen.addTo(sceneryGroup, matV, true, true);
     crowdFinish(CR, root, out);
-    out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, stone: nStone, fans: nFans, rocks: 0, rob };   // (read by the tests)
+    out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, stone: nStone, fans: nFans, rocks: 0, rob, ploskve: nPlo };   // (read by the tests)
     if (SR) Object.assign(out.stats, { stranske: SR.n, stebricki: nStb });
     return out;
   }
