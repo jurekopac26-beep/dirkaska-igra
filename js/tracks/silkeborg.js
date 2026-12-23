@@ -59,7 +59,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     pit: [14, -200, 165, 25],   // pit lane on the right of the finish straight: [centre offset to the right, from, to, the player's box] (metres from the start line)
     pitRow: [-40, 80],   // the first and the last of the 13 crews' boxes (the garages: RB_LOOK.silkeborg.pitBox)
     walls: [[-200, 165, 1, 2.5]],   // the pit wall 2.5 m past the road's edge along the lane
-    wide: [[1156, 1160, -1, -12.5, 18]],   // the barrier on the left comes in before the building by the back section (OSM: its corner 17 m from the centre line at 1156 m), eased over 18 m: the run-off narrower there
+    wide: [[1156, 1160, -1, -12.5, 36]],   // the barrier on the left comes in before the building by the back section (OSM: its corner 17 m from the centre line at 1156 m), eased over 36 m (1120-1196 m): the run-off narrower there
     // grandstands [from, to, side (-1 left, 1 right), rows, roof, sections, orange, name]: by the double left and along the run to the grandstand corner
     stands: [[195, 240, 1, 7, 0, 2, 0, "SKELLERUP"], [535, 600, 1, 7, 0, 4, 0, "HÅRUP"]],
     zaslon: { d: 84, side: -1, off: 17.5 },   // the big screen (js/world-zaslon.js) on the left by the start (across from the pits), turned towards the cars coming (node tools/zaslon-mesto.mjs silkeborg)
