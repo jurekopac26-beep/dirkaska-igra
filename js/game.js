@@ -6312,7 +6312,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   // room is full, or earlier when the one who waited first (the host) starts it, with everyone who is there. A big grid (over
   // NET_BIG cars) sends its states 10 times a second and the host passes them on in one message per friend (see netFrame).
   const NET_BIG = window.__netBig > 0 ? window.__netBig | 0 : 6;   // a grid of more cars than this is big (see netFrame; the tests: fewer)
-  // Trki med avti online (Trki C, c11; kartica trki-c-splet-2312 še odprta, do odgovora možnost 1). 1: gostiteljev način »Realistična« velja
+  // Trki med avti online (Trki C, c11; odločitev uporabnika 23. 12. 2026, kartica trki-c-splet: možnost 1). 1: gostiteljev način »Realistična« velja
   // za vse telefone dirke (dva avta si delita udarec, js/trki/splet.js: sporočili 'hit' in 'hok'); 0: online vedno »Simulacija«, kot prej
   const NET_KV = 1;
   const NET_V = 3;   // message format; together with the game's own version (the stamps of all its scripts on the published game; without stamps their addresses) both phones must match
