@@ -7,9 +7,8 @@
      yellow plates on a grey pole; blank, no text); the bus stops (shelter=no, departures_board=timetable: a pole, its plate and the
      timetable, blank). Not the milestone of km 55: the map has it set in a wall it does not map.
    - Izoard: the stone walls in the hairpins under the col (two retaining walls holding the road up: barrier=retaining_wall, their low side
-     away from the road by the ways' direction; one free-standing wall, barrier=wall: its height is not mapped, 1 m), the picnic tables and
-     the benches of wood (backrest=no), the cyclists' rack at the col (bicycle_parking=saddle_holder: a bar on two posts), the notice board,
-     the guideposts (wooden posts, light plates, blank), the steel mast (man_made=mast, height=9; no antennas mapped: a plain pole).
+     away from the road by the ways' direction; one free-standing wall, barrier=wall: its height is not mapped, 1 m). The picnic tables, the
+     benches, the rack, the board, the guideposts and the mast of the map are drawn by js/world-izoard-obcestje.js.
    Not drawn: what the passes already have (the houses, the parking places, the obelisk), the gates and the culverts (no side roads or
    streams in the game). Placed along the road (the station from the track's first point, the side, the gap from the OSM road's own edge,
    counted beyond the game's barrier line: the game's road is wider than the real one), so they keep to the verge the game draws; the
@@ -48,15 +47,7 @@
           4909.6, 3.01, 4911.2, 2.88, 4912.3, 2.89, 4913.1, 2.74, 4915.5, 2.25, 4916.2, 2.16, 4917.1, 2.16, 4919.2, 2.02, 4920.3, 2.18, 4921.2, 1.96,
           4923.1, 1.98, 4924.2, 1.93, 4925.4, 2.22] },   // (way 587253382, barrier=retaining_wall)
       ],
-      pts: [
-        ['table', 308.6, 1, 0.75], ['table', 314.1, 1, 0.3],   // (nodes 5135009084, 5135009083: leisure=picnic_table, material=wood)
-        ['post', 3401.1, -1, 8.96, 'fr'],   // (node 4567183933, information=guidepost)
-        ['mast', 3953.6, 1, 48.79, 9],   // (node 9953436362, man_made=mast, height=9)
-        ['bench', 4936.9, 1, 41.65], ['bench', 5159.2, 1, 11.06],   // (nodes 13898763907, 13898731598: amenity=bench, backrest=no, material=wood)
-        ['post', 5096.3, -1, 37.72, 'fr'],   // (node 12143630607, information=guidepost)
-        ['rack', 5101.8, 1, 4.23],   // (node 13898761510, bicycle_parking=saddle_holder)
-        ['post', 5126.5, 1, 8.92, 'fr'], ['board', 5126.6, 1, 10.59],   // (nodes 11212859690, information=guidepost; 12326896488, board_type=notice)
-      ],
+      // (the map's tables, benches, guideposts, rack, board and mast: js/world-izoard-obcestje.js, by the map's coordinates; here they stood twice)
     },
   };
   // [half the depth across the road, the room kept round it, half the length along it]
