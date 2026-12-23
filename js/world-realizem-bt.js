@@ -127,9 +127,10 @@
      lie among short tussocks, and where it is pale with cow parsley, taller stems tipped white stand in groups. */
   chainRb('kagerod', (L, ctx, st) => {
     const P = API.NR; if (!T || !P || !API.nrGround) return;
-    const grn = [0.34, 0.54, 0.22], yel = [0.9, 0.8, 0.2], wht = [0.9, 0.92, 0.84];
+    const grn = [0.34, 0.54, 0.22], yel = [0.9, 0.8, 0.2], wht = [0.9, 0.92, 0.84], dry = [0.46, 0.38, 0.27];
     [st.sopi, st.cvetje] = rbMeadow(ctx, 9419, 5, (gx, gz) => {
       const yf = sstep(0.58, 0.78, P.n3(gx * 0.9 + 90, gz * 0.9 - 40)), wf = sstep(0.62, 0.82, P.n1(gx * 1.3 - 210, gz * 1.3 + 75));
+      if (L.winter) return { k: Math.max(yf, wf), at: (k) => ({ col: dry, w: 0.3 + k * 0.25, h: 0.2 + k * 0.16 }) };   // (js/world-kagerod.js, winter: no flowers in December, the tussocks dead and low)
       return { k: Math.max(yf, wf), at: (k, a) => a > 0.7 ? { col: grn, w: 0.35 + k * 0.3, h: 0.24 + k * 0.2 }
         : wf > yf ? { col: grn, tip: wht, w: 0.3 + k * 0.25, h: 0.5 + k * 0.3 } : { col: yel, blob: true, w: 0.28 + k * 0.3, h: 0.24 } };
     });
