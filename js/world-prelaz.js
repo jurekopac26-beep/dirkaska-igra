@@ -139,7 +139,7 @@
       cars: [[0.9, 0.9, 0.88], [0.86, 0.86, 0.84], [0.16, 0.3, 0.62], [0.62, 0.5, 0.32], [0.55, 0.56, 0.58], [0.66, 0.16, 0.14]],   // (no black or very dark car: CLAUDE.md)
       roofs: [[0.62, 0.63, 0.64], [0.5, 0.3, 0.22], [0.55, 0.56, 0.58], [0.42, 0.24, 0.18]],
       sheep: 1, portal: 0, far: { lo: [0.3, 0.42, 0.2], hi: [0.3, 0.36, 0.22], dw: [0.22, 0.3, 0.14], snow: 9000 },
-      bkEnd: 14, cragK: 0.45,   // (m: the walls between the legs run out into the slope; the few crags small and sunk into it)
+      bkEnd: 14, bkJoin: 12, cragK: 0.45,   // (m: the walls between the legs run out into the slope, two less than 12 m apart are one; the few crags small and sunk into it)
     },
     // Sogeri (the Owen Stanley foothills above Port Moresby, Papua New Guinea): the Sogeri road up the Laloki gorge to the plateau, the slopes
     // under tall dry grass (kunai) with pale eucalypts, a dense tropical forest of broadleaves (L.trop) in the gully of the river, grey-brown
@@ -551,6 +551,10 @@
           a[i].p = [[o0, -0.08], [of, -cw]]; a[i].bank = [[of, -cw], [toe, -H - 0.6]]; a[i].o1 = Math.max(toe + 0.8, oL + 0.4); } }
       for (let i = 1; i < N - 1; i++) if (a[i] && !a[i - 1] && !a[i + 1]) a[i] = null;   // (no lone slivers)
       if (L.embank) for (let i = 0, m = Math.round(16 / T.ds); i < N;) { if (!a[i]) { i++; continue; } let j = i; while (j < N && a[j]) j++; if (j - i < m) a.fill(null, i, j); i = j; }   // (L.embank: nor a bank shorter than 16 m, where the slope is just at the limit: the ground's own slope there)
+      if (L.bkJoin) for (let i = 1, m = Math.round(L.bkJoin / T.ds); i < N; i++) { if (a[i] || !a[i - 1]) continue; let j = i; while (j < N && !a[j]) j++; if (j < N && j - i <= m) {   // (L.bkJoin, Kanaba's: two walls no more
+        // than so many metres apart are one, its foot and shelf even between them: else both ends run out into the short gap, sharp wedges of ground there)
+        const A = a[i - 1], B = a[j], d = (k) => (side > 0 ? T.br[k] : T.bl[k]) + 0.42; for (let k = i; k < j; k++) { const t = (k - i + 1) / (j - i + 1), mx = (u, v) => lerp(u, v, t), o0 = d(k);
+          a[k] = { p: [[o0, -0.08], [o0 + mx(A.p[1][0] - d(i - 1), B.p[1][0] - d(j)), mx(A.p[1][1], B.p[1][1])]], o1: o0 + mx(A.o1 - d(i - 1), B.o1 - d(j)), hl: mx(A.hl, B.hl) }; } } i = j; }
       for (let i = 0; i < N; i++) if (a[i]) { const o0 = a[i].p[0][0];   // (hashed by the cells the shelf crosses, for the terrain's look-up)
         for (const o of [o0 - 6, o0, a[i].o1]) { const k = Math.floor((T.px[i] + T.nx[i] * side * o) / BKC) * 65536 + Math.floor((T.pz[i] + T.nz[i] * side * o) / BKC);
           for (let da = -1; da <= 1; da++) for (let db = -1; db <= 1; db++) { const kk = k + da * 65536 + db; let Lq = BKH.get(kk); if (!Lq) BKH.set(kk, Lq = []); if (Lq[Lq.length - 1] !== si * N + i) Lq.push(si * N + i); } } }
@@ -558,12 +562,15 @@
     if (L.bkEnd) for (const a of bk) for (let i = 0; i < N;) { if (!a[i]) { i++; continue; } let j = i; while (j < N && a[j]) j++; const m = Math.min(L.bkEnd, (j - i) * T.ds / 2);   // (L.bkEnd, Kanaba's: over the last
       // so many metres of a wall the shelf under it rises back to the slope, so the wall runs out into the hillside and the terrain does not jump beside its end)
       for (let k = i; k < j; k++) a[k].e = sstep(0, m, Math.min(k - i, j - 1 - k) * T.ds); i = j; }
+    if (L.bkJoin) bk.forEach((a, si) => { const q = (k, o) => [T.px[k] + T.nx[k] * (si ? o : -o), T.pz[k] + T.nz[k] * (si ? o : -o)];   // (and outside a bend the sections fan out: how far apart they are
+      // at the shelf's end, so that no point of the terrain between two of them stays up)
+      for (let i = 1; i < N - 1; i++) if (a[i]) { const o = a[i].o1, c = q(i, o); a[i].fan = Math.max(T.ds, ...[i - 1, i + 1].map(k => { const e = q(k, o); return Math.hypot(e[0] - c[0], e[1] - c[1]); })); } });
     // the terrain at a wall: at most the lower leg's shelf, from under the upper verge (6 m in from the wall: out of sight under it) to the lower barrier
     API.caBank = !BKH.size ? null : { T, f: (x, z, h) => {
       const Lq = BKH.get(Math.floor(x / BKC) * 65536 + Math.floor(z / BKC)); let lo = Infinity; if (!Lq) return h;
       for (let q = 0; q < Lq.length; q++) { const si = Lq[q] >= N ? 1 : 0, i = Lq[q] - si * N, side = si ? 1 : -1, b = bk[si][i], dx = x - T.px[i], dz = z - T.pz[i];
-        if (Math.abs(dx * T.tx[i] + dz * T.tz[i]) > T.ds * 0.75) continue;
-        const o = (dx * T.nx[i] + dz * T.nz[i]) * side; if (o < b.p[0][0] - 6 || o > b.o1) continue;
+        const al = Math.abs(dx * T.tx[i] + dz * T.tz[i]); if (al > (b.fan || T.ds) * 0.75) continue;
+        const o = (dx * T.nx[i] + dz * T.nz[i]) * side; if (b.fan && al > lerp(T.ds, b.fan, clamp(o / b.o1, 0, 1)) * 0.75) continue; if (o < b.p[0][0] - (b.fan ? 10 : 6) || o > b.o1) continue;
         if (b.hl - 0.35 < h) { if (b.e === undefined) h = b.hl - 0.35; else lo = Math.min(lo, lerp(h, b.hl - 0.35, b.e)); } }
       return Math.min(h, lo); } };
 

@@ -83,7 +83,7 @@ Cesta je zaprta za en dan dirke (`js/world-kanaba-dan.js`, ovija `PL_LOOK.kanaba
 
 ## Dodelava realizma, B276 (23. 12. 2026)
 
-Veja `dodelava/kanaba-odgovori` nad #2056, po popisu na #2098 (komentar 7974388271). Pregledano samo s kamero za avtom, na 200 m in na sumljivih mestih. Slika: `docs/slike/kanaba/dodelava-2312-pred-po.webp`. L/D = levo/desno v smeri vožnje. Popravki so samo za Kanabo (`sideBank`, `bkEnd`, `cragK`, `fade`); os, širina ceste, fizika in nevidna meja vožnje so nespremenjene.
+Veja `dodelava/kanaba-odgovori` nad #2056, po popisu na #1627 (komentar 7974388271). Pregledano samo s kamero za avtom, na 200 m in na sumljivih mestih. Slika: `docs/slike/kanaba/dodelava-2312-pred-po.webp`. L/D = levo/desno v smeri vožnje. Popravki so samo za Kanabo (`sideBank`, `bkEnd`, `bkJoin`, `cragK`, `fade`); os, širina ceste, fizika in nevidna meja vožnje so nespremenjene.
 
 - **Popis #3, breg pod stransko cesto w1280824562 (4540–4690 D)**: namesto temne navpične stene pobočje, ki se spusti na 34 m širšem pasu.
 - **#8, konci opornih zidov (4380–4440 L, 4540 L)**: zid se na zadnjih 14 m spusti v brežino.
@@ -108,10 +108,12 @@ Popis in ocene po drugem krogu (obcestje do 60 m; cesta je povsod enaka: asfalt,
 | 3000–3600 | ograja, odprt spust | travnat breg | 4 (strmina vkopa: #2102) |
 | 3600–4200 | ograja, grmovje, spodnji krak ceste | travnat breg, skale | 4 (strmina vkopa: #2102) |
 | 4200–4440 | zgornji krak ceste, brežina, zid | ograja, spust | 4 |
-| 4440–4600 | visok zid zavoja | ograja, spust | **3**: pri 4540 L ostane kratek klin ob koncu zidu; znova po novih višinah (#2058) |
+| 4440–4600 | visok zid zavoja | ograja, spust | 4 (klini pri 4500–4540 L odpravljeni, B314); znova po novih višinah (#2058) |
 | 4600–4800 | travnat breg | hiši, stranska cesta (4700), pobočje | 4 (pobočje pri 4600 D je še temno in strmo) |
 | 4800–5030 | breg, parkirišče ob cilju | ograja, terase, hiše | 4 |
 
-- **Stranski učinek**: ograja čez ustje pri 4700 D je izginila sama, ker tla tam niso več strma; nevidna meja vožnje je ostala.
+- **Stranski učinek**: ograja čez ustje pri 4700 D je izginila sama, ker tla tam niso več strma; nevidna meja vožnje je ostala (~15 m od osi). Od B314 je tam vidna: glej spodaj.
+- **B314, klini ob zidu (4500–4540 L)**: vrzel ~8 m med zidovoma gornjega kraka je zaprta, teren med razmaknjenimi prerezi na zunanji strani zavoja pa izravnan (`bkJoin`, samo Kanaba). Slika: `docs/slike/kanaba/b314-pred-po.webp`.
+- **B314, ustje stranske ceste (4700 D)**: tik za mejo vožnje je napet varnostni trak v dveh vrstah, na kolih ob makadamu. Trk in meja sta nespremenjena. Vir (ugandska pravila relijev 2025, `kanaba-dan-dirke.md`) navaja trak čez križišča kot splošno pravilo, ne za ta kraj; bran je bil samo povzetek iskalnika, ne PDF. Trak je del dneva dirke: z `?dan=0` ga ni.
 - **Zmogljivost** (`perf.test.mjs`, NIZKA): povprečno 214 klicev risanja in 576 tisoč oglišč, največ 277 in 718 tisoč.
-- **Neznano, vprašanja** (OSM in višinski modeli tega nimajo): videz črt, ograj in bankin; fasade in višina podstavkov hiš; ali je pri 4380–4600 L zid ali zemeljska brežina.
+- **Neznano, vprašanja** (OSM in višinski modeli tega nimajo): videz črt, ograj in bankin; fasade in višina podstavkov hiš; ali je pri 4380–4600 L zid ali zemeljska brežina; ali v ustju pri 4700 D v resnici stoji kaj stalnega (ograja, zapora, količki): dokaza ni, zato brez dneva dirke meja tam ni označena.
