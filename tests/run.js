@@ -161,6 +161,7 @@ const RELATED = [
   [/^js\/(core|render)\.js$|^js\/promet\//, ['promet.test.js', 'promet-trki.test.js', 'promet-razbit-hitrost.test.js', 'browser/promet.test.mjs']],   // (the traffic's own vehicles and their knocks: the bumper, the lamps and the windscreen of every model off head-on, a wheel off when hit at it; #1627)
   [/^js\/core\.js$/, ['dnevnik-udrtin.test.js']],   // (the dents a race leaves for the garage: 60 knocks kept as at most 16 dents that add up to the damage; pregled #1932)
   [/^js\/core\.js$|^js\/trki\/|^js\/data\/ograje\.js$|^tools\/trki\/brez-dotika\.mjs$/, ['brez-dotika.test.js']],   // (the drive with no touch, bit for bit as before in every physics: Trki C, #1627; tests/lib/brez-dotika.js)
+  [/^js\/core\.js$|^js\/trki\/celo\.js$/, ['celo-zidu.test.js']],   // (Trki C3: head-on into the start of a wall, the pit wall's nose; Realistična only)
   [/^js\/trki\/|^js\/data\/ograje\.js$/, ['trki.test.js']],   // (Trki C's own files, read by the core: the knocks of Realistična)
   [/^js\/core\.js$|^js\/data\/ograje\.js$|^js\/tracks\/|^tools\/trki\/barkind\.mjs$/, ['ograje.test.js']],   // (the barriers' material as data, Trki C1, #1627: js/data/ograje.js in the core's Track; a track's own length changed = its entry measured again)
   [/^js\/core\.js$|^js\/trki\/|^js\/data\/ograje\.js$/, ['snovi.test.js']],   // (the barrier's answer by its material, Trki C2, #1627: steel, concrete and tyres in Realistična, every other physics and the lean as before; numbers: node tools/trki/snovi.js)
