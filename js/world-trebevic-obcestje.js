@@ -14,7 +14,7 @@
   if (typeof World === 'undefined' || !World.api || !World.api.PL_LOOK) return;
   const API = World.api, LK = API.PL_LOOK.trebevic;
   if (!LK) return;
-  const { box, caGround, vary, rng, parkedCar } = API;
+  const { box, caGround, ico, vary, rng, parkedCar } = API;
   let T; API.sync.push(() => { ({ T } = API); });
 
   // the bobsleigh track's lines (leisure=track, sport=bobsleigh, abandoned, width=3), x, z in the track's metres; the pieces the base draws
@@ -49,6 +49,14 @@
     ['bench', -418.3, 752.6], ['bench', -197.4, 1183.9], ['bench', 261.5, 1018.9, -1], ['basket', 263.4, 1018.4, -1], ['bench', 297.6, 1041.2],
     ['bench', 433.2, 1006.9], ['bench', 914.8, 981.1], ['shelter', 468.3, 1036.2], ['shelter', 488.5, 1019.8], ['stop', 474.5, 996.1, -1], ['board', 1295.1, 1063.6],
   ];
+  // two guideposts and three benches more (read 23. 12. 2026): n7098591533, n7098520377; n13245686951, n13245686950, n13245686949. Added after the
+  // others and without room of their own (o.exclPush), so the trees, the animals and the first ones stay where they were
+  const ITEMS2 = [
+    ['post', -502, 657.5], ['post', -466.1, 738.1], ['bench', -498.4, 661.5], ['bench', -444.4, 720.8], ['bench', -488.3, 744.9],
+  ];
+  // the scree by the road at 2543-2619 m (natural=scree), w750888612
+  const SCREE = [[200.9, 1063.1, 199, 1069.1, 187.4, 1065.7, 224.7, 1036, 254.1, 1025.8, 208.3, 1065.8]];
+  const STONE = [0.5, 0.49, 0.45];
   const CONC = [0.6, 0.6, 0.57], CONC_T = [0.68, 0.68, 0.64], MOSS = [0.4, 0.44, 0.3], LEAF = [0.33, 0.31, 0.23], WOOD = [0.5, 0.36, 0.22], WOOD_T = [0.58, 0.43, 0.28];
   const STEEL = [0.6, 0.61, 0.6], PANEL = [0.9, 0.9, 0.86], ROOF = [0.42, 0.32, 0.24], GRAVEL = [0.6, 0.57, 0.47];
   const STEP = 2.5, WIDE = 1.5, NARROW = 1.16, SIGN_LINE = 1.6, FAR = 60;
@@ -94,7 +102,7 @@
     if (LK.obcestje === false) return;   // (the tests' switch: the world without this file)
     RUNS = runs();
     // where the small things will stand, [x, z, r]: the race day's bales, tape and marshals keep off them (js/world-trebevic-dan.js)
-    LK.obMesta = ITEMS.map(([what, x0, z0, side]) => { const [x, z] = place(x0, z0, side); return [x, z, what === 'shelter' ? 2.6 : what === 'bench' || what === 'stop' ? 1.1 : 0.6]; });
+    LK.obMesta = [...ITEMS, ...ITEMS2].map(([what, x0, z0, side]) => { const [x, z] = place(x0, z0, side); return [x, z, what === 'shelter' ? 2.6 : what === 'bench' || what === 'stop' ? 1.1 : 0.6]; });
     const keep = (x, z, r) => { const n = near(x, z); if (n.d - r > n.bar + SIGN_LINE) o.exclPush(x, z, r); };
     for (const run of RUNS) run.forEach((p, k) => { if (k % 2 === 0 && !JOINTS.some(([x, z]) => Math.hypot(p.x - x, p.z - z) < 8)) keep(p.x, p.z, 2.6); });
     for (const H of HOUSES) for (let k = 0; k + 3 < H.length; k += 2) keep((H[k] + H[k + 2]) / 2, (H[k + 1] + H[k + 3]) / 2, 3.5);
@@ -106,6 +114,10 @@
   function inside(L, x, z) { let c = false; for (let a = 0, b = L.length - 2; a < L.length; b = a, a += 2) if ((L[a + 1] > z) !== (L[b + 1] > z) && x < (L[b] - L[a]) * (z - L[a + 1]) / (L[b + 1] - L[a + 1]) + L[a]) c = !c; return c; }
   // an outline cut to one half plane: axis 0 x or 1 z, the side q (+1 keeps what lies above v)
   function cut(P, ax, v, q) { const O = []; for (let k = 0; k < P.length; k++) { const a = P[k], b = P[(k + 1) % P.length], da = (a[ax] - v) * q, db = (b[ax] - v) * q;
+    if (da >= 0) O.push(a); if ((da >= 0) !== (db >= 0)) { const t = da / (da - db); O.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); } } return O; }
+
+  // the same by any field f(x, z): what lies above 0 is kept
+  function cutF(P, f) { const O = []; for (let k = 0; k < P.length; k++) { const a = P[k], b = P[(k + 1) % P.length], da = f(a[0], a[1]), db = f(b[0], b[1]);
     if (da >= 0) O.push(a); if ((da >= 0) !== (db >= 0)) { const t = da / (da - db); O.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); } } return O; }
 
   // the trough: its floor, the two walls rounded into it (the outer one of a bend higher), their outer faces down into the ground
@@ -130,20 +142,21 @@
   }
 
   // a car park: gravel laid on the ground inside its outline, up to the barrier's line
-  function lot(scen, L) {
+  function lot(scen, L, C = GRAVEL, free = null) {
     const [x0, z0, x1, z1] = bounds(L), P = []; let n = 0; for (let k = 0; k < L.length; k += 2) P.push([L[k], L[k + 1]]);
     const V = ([x, z]) => { const q = near(x, z), o = q.bar + 0.35; if (q.d < o) [x, z] = beside(q.i, q.sd, o); return [x, caGround(x, z) + 0.06, z]; };
-    const tone = ([x, , z]) => { const f = 0.93 + 0.05 * Math.sin(x * 0.31 + z * 0.17) + 0.04 * Math.sin(z * 0.43 - x * 0.23); return GRAVEL.map(v => v * f); };   // (worn patches, no squares)
+    const tone = ([x, , z]) => { const f = 0.93 + 0.05 * Math.sin(x * 0.31 + z * 0.17) + 0.04 * Math.sin(z * 0.43 - x * 0.23) + (free ? 0.13 * Math.sin(x * 1.7 + Math.sin(z * 1.3) * 2) * Math.sin(z * 2.1 - x * 0.6) : 0); return C.map(v => v * f); };   // (worn patches, no squares)
     for (let x = x0; x < x1; x += 2) for (let z = z0; z < z1; z += 2) {
-      const c = cut(cut(cut(cut(P, 0, x, 1), 0, x + 2, -1), 1, z, 1), 1, z + 2, -1); if (c.length < 3) continue;
+      let c = cut(cut(cut(cut(P, 0, x, 1), 0, x + 2, -1), 1, z, 1), 1, z + 2, -1); if (free && c.length > 2) c = cutF(c, free); if (c.length < 3) continue;
       const q = c.map(V), K = q.map(tone), g = scen.get(x, z); for (let k = 1; k + 1 < q.length; k++) g.triUp(q[0], q[k], q[k + 1], [K[0], K[k], K[k + 1]]); n++;
     }
     return n;
   }
 
   // (on or close by a side road of the map: no car parked there)
-  const onRoad = (x, z) => (T.def.stranske || []).some(r => { const L = r[6]; for (let k = 0; k + 3 < L.length; k += 2) { const dx = L[k + 2] - L[k], dz = L[k + 3] - L[k + 1], t = Math.max(0, Math.min(1, ((x - L[k]) * dx + (z - L[k + 1]) * dz) / (dx * dx + dz * dz || 1)));
-    if (Math.hypot(L[k] + dx * t - x, L[k + 1] + dz * t - z) < 4.5) return true; } return false; });
+  const roadGap = (x, z) => { let m = 1e9; for (const r of T.def.stranske || []) { const L = r[6]; for (let k = 0; k + 3 < L.length; k += 2) { const dx = L[k + 2] - L[k], dz = L[k + 3] - L[k + 1], t = Math.max(0, Math.min(1, ((x - L[k]) * dx + (z - L[k + 1]) * dz) / (dx * dx + dz * dz || 1)));
+    m = Math.min(m, Math.hypot(L[k] + dx * t - x, L[k + 1] + dz * t - z)); } } return m; };
+  const onRoad = (x, z, r0 = 4.5) => roadGap(x, z) < r0;
 
   const OBJ = {
     // (g, x, y the ground, z, hd the road's heading, sx, sz the way to the road)
@@ -166,7 +179,7 @@
   LK.extra = function (o) {
     if (extra0) extra0(o);
     if (LK.obcestje === false) return;
-    const { scen, out } = o, R = rng(LK.seed + 71), st = { bobM: 0, runs: RUNS.length, houses: 0, lots: 0, cars: 0, items: 0, places: [] };
+    const { scen, out } = o, R = rng(LK.seed + 71), st = { bobM: 0, runs: RUNS.length, houses: 0, lots: 0, cars: 0, items: 0, scree: 0, places: [] };
     for (const run of RUNS) { trough(scen, run, R); for (let k = 1; k < run.length; k++) st.bobM += Math.hypot(run[k].x - run[k - 1].x, run[k].z - run[k - 1].z); for (const p of run) st.places.push([p.x, p.z, p.w]); }
     st.bobM = Math.round(st.bobM);
     // the start houses: bare broken walls of concrete along their outlines, no roof
@@ -183,7 +196,16 @@
         parkedCar(scen.get(x, z), x, (Math.max(...Y) + Math.min(...Y)) / 2 + 0.06, z, hd, LK.cars[Math.floor(R() * LK.cars.length)], 4); put.push([x, z]); st.places.push([x, z, 1]); }
       st.cars += put.length;
     }
-    for (const [what, x0, z0, side] of ITEMS) {
+    // the scree: a bare stony patch with loose stones on it, the side road across it left clear
+    const R2 = rng(LK.seed + 72);
+    for (const L of SCREE) {
+      if (lot(scen, L, STONE, (x, z) => { const q = near(x, z); return Math.min(q.d - q.bar - 1.6, roadGap(x, z) - 3.6); })) st.scree++;
+      const [x0, z0, x1, z1] = bounds(L);
+      for (let t = 0, n = 0; t < 900 && n < 110; t++) { const x = x0 + R2() * (x1 - x0), z = z0 + R2() * (z1 - z0), r = 0.12 + R2() * R2() * 0.55, q = near(x, z);
+        if (!inside(L, x, z) || q.d < q.bar + 1.6 + r || onRoad(x, z, 3.2 + r)) continue;
+        ico(scen.get(x, z), x, caGround(x, z) + r * 0.2, z, r, 0.7, vary([0.64, 0.63, 0.59], R2, 0.12), R2, 0.35); st.places.push([x, z, r]); n++; }
+    }
+    for (const [what, x0, z0, side] of [...ITEMS, ...ITEMS2]) {
       const [x, z, q, sd] = place(x0, z0, side);
       OBJ[what](scen.get(x, z), x, caGround(x, z), z, T.hd[q.i], R, -T.nx[q.i] * sd, -T.nz[q.i] * sd); st.items++; st.places.push([x, z, 0.3]);
     }

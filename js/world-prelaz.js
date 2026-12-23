@@ -707,7 +707,7 @@
     // of the road a little before or after (at about its height or under it). Their rail, wall and ditch would stand in the grass inside the bend: not drawn
     const zanka = L.vergeSoft ? [-1, 1].map(side => { const bar = side > 0 ? T.br : T.bl, a = new Uint8Array(N); for (let i = 0; i < N; i++) { const o = side * (bar[i] + 0.12), x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o;
       for (let m = Math.max(0, i - 40); m <= Math.min(N - 1, i + 40) && !a[i]; m++) { const dx = x - T.px[m], dz = z - T.pz[m], q = (dx * T.nx[m] + dz * T.nz[m]) * side; if (q > 0 && q < bar[m] - 0.35 && Math.abs(dx * T.tx[m] + dz * T.tz[m]) < T.ds * 0.6 && T.hy[m] - T.hy[i] > -1.5) a[i] = 1; } }
-      for (let i = 1, l = -9; i < N; i++) if (a[i]) { if (i - l > 1 && i - l < 6) a.fill(1, l, i); l = i; } return a; }) : null;
+      for (let i = 1, l = -9; i < N; i++) if (a[i]) { if (i - l > 1 && i - l < 11) a.fill(1, l, i); l = i; } return a; }) : null;
     const vp = [-1, 1].map(side => { const a = []; const nsp = L.embank ? nasip(side) : null; for (let i = 0; i < N; i++) a.push(vProf(i, side, nsp)); return a; });
     // the roads of the map that meet this one, for the look only (package Realizem E, World.cesta.stranske; def.stranske, from OpenStreetMap through
     // tools/cesta/izvoz.py): measured here, drawn with the road's chunks and the scenery below; the model, the barrier's line and the cars know nothing
@@ -763,7 +763,7 @@
           for (const side of [-1, 1]) {
             const si = side > 0 ? 1 : 0, ci = vc[si][i], cj = vc[si][j], qi = vp[si][i], qj = vp[si][j];
             gs.quadUp(Pt(i, side * w, 0.012), Pt(i, side * (w + sw), -0.02), Pt(j, side * (w + sw), -0.02), Pt(j, side * w, 0.012), [gc, gc, gc, gc], [[0, s0], [sw / 4, s0], [sw / 4, s1], [0, s1]]);
-            const zk = zanka && zanka[si][i] && zanka[si][j];
+            const zk = zanka && (zanka[si][i] || zanka[si][j]);
             for (let k = 0; k < 4; k++) { if (zk && k > 1) break; const a = Pt(i, side * qi[k][0], qi[k][1]), b = Pt(i, side * qi[k + 1][0], qi[k + 1][1]), c = Pt(j, side * qj[k + 1][0], qj[k + 1][1]), d = Pt(j, side * qj[k][0], qj[k][1]);
               if (k === 1 && (qi[2][1] < -2.6 || qj[2][1] < -2.6) && !bk[si][i] && !bk[si][j] && !kn[si][i] && !kn[si][j]) wallQ(i, j, qi[1], qi[2], qj[1], qj[2], side);   // (the wall's face: out, towards the slope below)
               else gv.quadUp(a, b, c, d, [ci[k], ci[k + 1], cj[k + 1], cj[k]], [wuv(a), wuv(b), wuv(c), wuv(d)]);
@@ -1052,8 +1052,12 @@
           }
           continue;
         }
+        // (L.vergeSoft: the rail ends two samples before such a loop, and a piece under 8 samples left beside one is not drawn either)
+        const brez = zanka && new Uint8Array(N);
+        if (brez) { const zz = zanka[side > 0 ? 1 : 0]; for (let i = 0; i < N; i++) for (let k = -2; k <= 3; k++) if (zz[i + k]) brez[i] = 1;
+          for (let i = 0; i < N - 1;) { const ok = (k) => k < N - 1 && nd[k] && nd[k + 1] && !brez[k]; if (!ok(i)) { i++; continue; } let e = i; while (ok(e)) e++; if (e - i < 8 && (i && brez[i - 1] || brez[e])) brez.fill(1, i, e); i = e + 1; } }
         for (let i = 0; i < N - 1; i++) {
-          if (!(nd[i] && nd[i + 1])) continue; if (zanka && (zanka[side > 0 ? 1 : 0][i] || zanka[side > 0 ? 1 : 0][i + 1])) continue; const g = scen.get(T.px[i], T.pz[i]);   // W-beam: a front and a back face, a steel post every 4 m
+          if (!(nd[i] && nd[i + 1])) continue; if (brez && brez[i]) continue; const g = scen.get(T.px[i], T.pz[i]);   // W-beam: a front and a back face, a steel post every 4 m
           const a = Q(i, 0.45), b = Q(i + 1, 0.45), c = Q(i + 1, 0.8), d = Q(i, 0.8), ins = Q(i, 0.6, 3), ino = Q(i, 0.6, -3);
           g.quadO(a, b, c, d, steel, ins); g.quadO(a, b, c, d, steelB, ino);
           if (i % 2 === 0) { const p = Q(i, -0.35, 0.14); box(g, p[0], p[1], p[2], 0.12, 1.13, 0.12, T.hd[i], postC, null, true); }

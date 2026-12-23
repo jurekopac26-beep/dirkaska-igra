@@ -1,5 +1,5 @@
 // Trebević's roadside (js/world-trebevic-obcestje.js, docs/proge/trebevic.md »Ob cesti«): the rest of the old bobsleigh track within ~60 m,
-// the two ruined start houses, the car park, the shelters, benches, guideposts and the like, from OpenStreetMap. The world of the page: all of
+// the two ruined start houses, the car park, the scree, the shelters, benches, guideposts and the like, from OpenStreetMap. The world of the page: all of
 // it built, every part behind the barrier of the leg of the road nearest it, no draw call more than without it, few vertices, no errors.
 //   node tests/browser/trebevic-obcestje.test.mjs
 import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
@@ -24,7 +24,7 @@ async function world(on) {
 }
 try {
   const [q, z] = await Promise.all([world(true), world(false)]), s = q.st || {};
-  T.check('built: over 600 m of the old bobsleigh track in at least 8 pieces, two ruined start houses, the car park with a car or more, 14 small things', s.bobM > 600 && s.runs >= 8 && s.houses === 2 && s.lots === 1 && s.cars >= 1 && s.items === 14, JSON.stringify(q));
+  T.check('built: over 600 m of the old bobsleigh track in at least 8 pieces, two ruined start houses, the car park with a car or more, the scree, 19 small things', s.bobM > 600 && s.runs >= 8 && s.houses === 2 && s.lots === 1 && s.cars >= 1 && s.scree === 1 && s.items === 19, JSON.stringify(q));
   T.check('clear: every part behind the barrier of the nearest leg of the road', q.worst > 0.3, `${q.worst} m`);
   T.check('cost: no mesh more than without it, under 45 thousand vertices, every number finite', !z.st && q.meshes <= z.meshes && q.verts - z.verts < 45000 && q.nan === 0, `${q.meshes} / ${z.meshes} meshes, ${q.verts - z.verts} vertices`);
   T.check('no errors', errs.length === 0, errs.slice(0, 3).join(' | '));
