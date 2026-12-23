@@ -32,7 +32,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         plate: { z: 1, th: 0.4, m: 1, r: 0.17, h: 0.02, lx: -1.0, lz: 0, f: 0.35 },
         wiperFront: { z: 0, th: 0.65, m: 0.5, r: 0.45, h: 0.03, lx: 0.04, lz: -0.05, f: 0.66 },
       },
-      over: { doorL: { lx: -0.16, y: 0.78 }, doorR: { lx: -0.16, y: 0.78 }, mirrorL: { lx: 0, y: 0.93 }, mirrorR: { lx: 0, y: 0.93 } } },   // (the doors and their mirrors far back, where the look has them)
+      over: { doorL: { lx: -0.16, y: 0.78 }, doorR: { lx: -0.16, y: 0.78 }, mirrorL: { lx: 0, y: 0.93, on: 'doorL' }, mirrorR: { lx: 0, y: 0.93, on: 'doorR' } } },   // (the doors and their mirrors far back, where the look has them; each mirror on its door: goes with it)
     // where the garage's parts go (js/deli.js, look units): the wing on the short deck over the cut-off tail, in the tailgate (it opens
     // and goes with it); the head lamps in the place of each side's pair of lenses (every option in their stadium, PAIR), in the lamps'
     // parts; the rims
@@ -354,7 +354,10 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             const dif = [-1.28, 0.15, 0], fr = (sd) => [-1.12, 0.235, sd * 0.13], re = (sd) => [-1.42, 0.29, sd * 0.13];
             fc([fr(-1), fr(1), dif], GB2, [1, -1, 0]); fc([re(-1), re(1), dif], GB2, [-1, -1, 0]); for (const sd of [-1, 1]) fc([fr(sd), re(sd), dif], GB2, [0, -1, sd]);
             keel([-1.28, 0.275, -WZ], [-1.28, 0.275, WZ], 0.04, 0.045, STEEL);
-            for (const sd of [-1, 1]) { keel([1.04, FY, sd * 0.3], [X0, FY, sd * 0.3], 0.04, 0.03, PIPE); keel([X0, FY, sd * 0.3], [-2.2, 0.32, sd * 0.45], 0.04, 0.03, PIPE); }
+            // (the garage's exhaust: a single one, on the left, or a centre exit takes the stock pipes into its silencer's ends (js/deli/zadaj.js drum); the straight one (6, no silencer): the right pipe across under the shaft into the left)
+            const au = K.fitted && K.fitted.auspuh, twin = !au || (typeof DELI !== 'undefined' && DELI.twinExhaust(au)), mid = au === 12 || au === 15;
+            const end = (sd) => mid ? [-2.04, 0.26, sd * 0.22] : twin || sd < 0 ? [-2.2, 0.32, sd * 0.45] : au === 6 ? [-1.0, 0.165, -0.31] : [-2.04, 0.26, 0.13];
+            for (const sd of [-1, 1]) { keel([1.04, FY, sd * 0.3], [X0, FY, sd * 0.3], 0.04, 0.03, PIPE); keel([X0, FY, sd * 0.3], end(sd), 0.04, 0.03, PIPE); }
             rise(1.8, 0.2, HY, -WZ, WZ, -1); pan(1.8, 2.22, 0.2, -WZ, WZ);   // the tray under the radiator: the engine's guard from the road
           }, { sub: 'dno', noCrush: true }); });
         K.engine(0.98, 0.26, 0, { l: 0.92, w: 0.62, h: 0.46 });
