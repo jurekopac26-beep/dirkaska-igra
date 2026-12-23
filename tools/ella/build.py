@@ -33,6 +33,7 @@ RMIN = 7.0     # the least radius of the centre line in the tips of the hairpins
 GMAX = 0.12    # the steepest grade of the game's road up
 GDN = 0.04     # ... and down (the dips into the side valleys)
 GTIP = 0.5     # the share of GMAX left at a hairpin's apex (a Gaussian dip of 18 m round it): ~6 %
+CLOW = 2.0     # the canopy (Meta/WRI) under which a cell has no trees, m
 A64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'
 
 def log(*a): print(*a, flush=True)
@@ -295,6 +296,12 @@ def landcover(X, Z, ox, oz):
     E = json.load(open(os.path.join(HERE, 'extra.json')))
     votes[1] += 2 * poly_mask(E['woods'], ox, oz, x0, z0, nx, nz, cell); votes[0] += 2.5 * poly_mask(E['greens'], ox, oz, x0, z0, nx, nz, cell)
     votes[7] += 3 * poly_mask(E['fields'], ox, oz, x0, z0, nx, nz, cell); votes[6] += 5 * poly_mask(E['tea'], ox, oz, x0, z0, nx, nz, cell)
+    # OpenStreetMap's fields and greens where the canopy model shows no trees (the highest of the cell's four samples under CLOW m): WorldCover's
+    # trees there (the home gardens and the grass beside the forest) give way to the map's own outline; under a canopy the trees stay
+    gc, ch = grid('chm'); top = np.max([bilin(ch.astype(float), gc, GX + fx * cell + ox, GZ + fz * cell + oz, 0) for fx in (-0.3, 0.3) for fz in (-0.3, 0.3)], 0)
+    low = (top < CLOW) & ~poly_mask(E['woods'], ox, oz, x0, z0, nx, nz, cell) & (votes.argmax(0) == 1) & (bilin(lc.astype(float), g, GX + ox, GZ + oz, 0) > 0)
+    fld, grn = (poly_mask(E[k], ox, oz, x0, z0, nx, nz, cell) & low for k in ('fields', 'greens'))
+    votes[7] += 9 * fld; votes[0] += 9 * (grn & ~fld); log('fields and greens under WorldCover\'s trees, no canopy: %d and %d cells' % (fld.sum(), (grn & ~fld).sum()))
     cls = votes.argmax(0).astype(np.uint8)
     cnt = np.bincount(cls.ravel(), minlength=8)
     T = cKDTree(np.stack([X, Z], 1)); dn = T.query(np.stack([GX.ravel(), GZ.ravel()], 1))[0].reshape(nz, nx); c60 = np.bincount(cls[dn < 60], minlength=8)
@@ -316,7 +323,7 @@ def far(X, Z, ox, oz):
     return {'x0': float(x0), 'z0': float(z0), 'nx': n, 'nz': n, 'cell': cell, 'lo': lo, 'b64': b64(v.tobytes()), 'lake': [n * n]}
 
 # ================= the scenery =================
-def scenery(X, Z, s, i0, ox, oz):
+def scenery(X, Z, s, u, i0, ox, oz):
     E = json.load(open(os.path.join(HERE, 'extra.json'))); r1 = lambda v: round(float(v), 1)
     T = cKDTree(np.stack([X, Z], 1)); out = {}
     sh = lambda p: [r1(v - (ox if k % 2 == 0 else oz)) for k, v in enumerate(p)]
@@ -331,7 +338,9 @@ def scenery(X, Z, s, i0, ox, oz):
     out['poi'] = [[r1(p[0] - ox), r1(p[1] - oz), p[2]] for p in E['poi']]
     # the bus stops (OSM within 30 m: [metres after the start line, side (1 right, -1 left), a shelter]) and the bridges ([from, to] after the start line)
     su = s[i0]
-    out['stops'] = [[round(st[0] - su, 1), st[1], st[3]] for st in J['stops']]
+    # (ella.json's metres run along OpenStreetMap's line, the game's along its own, shorter through the opened hairpins: u is the one's metres
+    # at each sample of the other)
+    out['stops'] = [[round(float(np.interp(st[0], u, s)) - su, 1), st[1], st[3]] for st in J['stops']]
     out['bridges'] = [[round(a - su, 1), round(b - su, 1)] for a, b in J['bridges']]
     return out
 
@@ -376,7 +385,7 @@ def main():
     log('curves', curves); log('cps', cps)
     a0 = int(round(base)); data = {'alt': [a0, a0 + int(round(Hs[i1]))], 'realKm': round(race / 1000, 2), 'finish': [round(float(X[i1]), 1), round(float(Z[i1]), 1)], 'cps': cps, 'curves': curves,
             'dem': terrain(X, Z, ox, oz, base), 'lc': landcover(X, Z, ox, oz), 'farDem': far(X, Z, ox, oz)}
-    data.update(scenery(X, Z, s, i0, ox, oz))
+    data.update(scenery(X, Z, s, u, i0, ox, oz))
     data['points'] = pts
     keys = ['alt', 'realKm', 'finish', 'cps', 'curves', 'bridges', 'stops', 'dem', 'lc', 'farDem', 'bld', 'streams', 'views', 'parks', 'power', 'poi', 'points']
     A, B = '    // ---- podatki (tools/ella/build.py) ----\n', '    // ---- konec podatkov ----\n'
