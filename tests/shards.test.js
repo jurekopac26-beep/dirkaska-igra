@@ -1,5 +1,5 @@
 // The shares of the test runner (tests/run.js --shard k/n; GitHub runs the browser tests in 10 shares on 10 machines at once, see
-// .github/workflows/tests.yml): for every suite and 1-10 shares each test in exactly one share, none left out; the browser tests' shares
+// .github/workflows/tests.yml): for every suite and 1-12 shares each test in exactly one share, none left out; the browser tests' shares
 // as many as the workflow's (its matrix and its --shard k/n) and about as long as each other (by run.js's SECS); every browser test that
 // takes long (over 4 min) has its time in SECS, and SECS names only tests in the list; a bad --shard stops with an error, never runs
 // everything. --related (npm run test:related): the tests of the files given (--files) by their names and RELATED; --quiet: a passing test
@@ -7,7 +7,7 @@
 // or a .md a test reads (KODA_MD) does; every .md a test reads by its name is in KODA_MD. --dokumenti: the tests that read .md files they do
 // not name (MD_TESTS), every test that lists the repository's files among them, each in a suite too, and GitHub's job Dokumenti runs them.
 // The suites from the folders (tests/lib/nabor.js): every test file in exactly one suite or in none with its reason. Hitri krog stops when
-// the list of its share fails (tests.yml).
+// the list of its share fails, and has 1-8 or 12 shares by their times (tests.yml).
 //   node tests/shards.test.js
 'use strict';
 const { spawnSync } = require('child_process');
@@ -22,12 +22,12 @@ const run = (...a) => { const env = { ...process.env }; delete env.TEST_JOBS; de
 const par = (...a) => spawnSync(process.execPath, [RUN, ...a], { encoding: 'utf8', env: { ...process.env, TEST_JOBS: '2', TEST_BROWSER_JOBS: '2' } });
 const lines = (r) => r.stdout.trim().split('\n').filter(Boolean);
 
-// 1. every suite, 1-10 shares: each test in exactly one share
+// 1. every suite, 1-12 shares: each test in exactly one share
 {
   const out = [];
   for (const suite of ['node', 'fleet', 'browser']) {
     const all = lines(run(suite, '--list'));
-    for (let k = 1; k <= 10; k++) {
+    for (let k = 1; k <= 12; k++) {
       let got = [];
       for (let j = 1; j <= k; j++) got = got.concat(lines(run(suite, '--shard', `${j}/${k}`, '--list')).slice(1));
       const ok = all.length > 0 && got.length === all.length && new Set(got).size === got.length && all.every(f => got.includes(f));
@@ -37,7 +37,7 @@ const lines = (r) => r.stdout.trim().split('\n').filter(Boolean);
       }
     }
   }
-  check('every suite in 1-10 shares: each test in exactly one share, none left out', !out.length, out.join('; ') || 'node, fleet, browser');
+  check('every suite in 1-12 shares: each test in exactly one share, none left out', !out.length, out.join('; ') || 'node, fleet, browser');
 }
 
 // 2. the browser tests in as many shares as on GitHub (each job's matrix 1..n, its --shard k/n and its name k/n: the full suite's, browser,
@@ -128,9 +128,12 @@ const lines = (r) => r.stdout.trim().split('\n').filter(Boolean);
       const m = /^  if \(DEL === (\d) && VSE\)/.exec(l); if (m) d = +m[1];
       if (d) for (const id of avti_) if (new RegExp(`'${id}'|\\bcars\\.${id}\\b`).test(l.replace(/(^|\s)\/\/ .*$/, ''))) (v[d] = v[d] || new Set()).add(id);
     }
+    // (part 1's general sections run on the car of a fresh garage, named only outside them: the check »a fresh garage opens ...«)
+    const prvi = /a fresh garage opens on the real profile[^\n]*r\.car === '(\w+)'/.exec(fs.readFileSync(path.join(__dirname, 'browser', 'garage-telo.mjs'), 'utf8'));
+    if (prvi) (v[1] = v[1] || new Set()).add(prvi[1]);
     const zapis = (o) => Object.keys(o).sort().map(k => k + ': ' + [...o[k]].sort().join(' ')).join('; ');
     check('AVTI in the garage: the cars its own sections use by name, by part, are those of V_GARAZI (tests/lib/avti.js): that part runs whole when one of them has changed',
-      Object.keys(v).length > 0 && zapis(v) === zapis(V_GARAZI) && vGarazi(4, ['gad', 'titan']) && !vGarazi(4, ['gad']), zapis(v));
+      !!prvi && Object.keys(v).length > 1 && zapis(v) === zapis(V_GARAZI) && vGarazi(4, ['gad', 'titan']) && vGarazi(1, ['levs']) && !vGarazi(4, ['gad']), zapis(v));
   }
   const r = run('--files', 'js/core.js', '--list');
   check('--files without --related: an error (exit 2)', r.status === 2);
@@ -297,6 +300,34 @@ const lines = (r) => r.stdout.trim().split('\n').filter(Boolean);
     check('Hitri krog (tests.yml): two tests in the share: n=2; none: n=0, green; tests/run.js --list fails: the step fails, no n', !!blok && !/\$\{\{/.test(ukaz) && dva.status === 0 && dva.n === '2' && nic.status === 0 && nic.n === '0'
       && pade.status !== 0 && pade.n === undefined && napol.status !== 0 && napol.n === undefined, JSON.stringify({ dva, nic, pade, napol }));
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+}
+
+// 13. how many shares Hitri krog gets (tests.yml, the step d of the job Koda, run the same way; run.js gives the longest share by the number of
+// shares): a pull request the fewest that stay at 20 min (or as at 8), a push 8; both 12 when the longest of 8 is over 30 min and 12 make it at
+// least 5 min shorter; any error 8. And the quick round of shared code, every suite's tests in one list: in 12 shares each test in exactly one
+{
+  const wf = fs.readFileSync(path.join(__dirname, '..', '.github', 'workflows', 'tests.yml'), 'utf8'), ukaz = ((/\n      - id: d\n        name: Deli Hitrega kroga\n[\s\S]*?\n        run: \|\n((?: {10}.*\n|\n)+)/.exec(wf) || [])[1] || '').replace(/^ {10}/gm, '');
+  const dir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'deli-')), git = (...a) => spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', ...a], { cwd: dir, encoding: 'utf8' });
+  try {
+    fs.mkdirSync(path.join(dir, 'tests'));
+    git('init', '-q'); git('commit', '-q', '--allow-empty', '-m', '1');
+    fs.writeFileSync(path.join(dir, 'a.js'), ''); git('add', '.'); git('commit', '-q', '-m', '2');
+    // (sum: all tests' min, one: the longest test's; a share's longest is the larger of one and sum / n)
+    const deli = (dogodek, sum, one) => {
+      fs.writeFileSync(path.join(dir, 'tests', 'run.js'), sum ? `const n = +/--shard 1\\/(\\d+)/.exec(process.argv.join(' '))?.[1]; if (n) console.log('share 1/' + n + ': 1 of 9 tests, ~1 min on GitHub (the shares: ' + Array.from({ length: n }, (_, i) => i ? 1 : Math.round(Math.max(${one}, ${sum} / n))).join(', ') + ' min)');` : 'process.exit(2);');
+      fs.writeFileSync(path.join(dir, 'out'), '');
+      const r = spawnSync('bash', ['-e', '-c', ukaz], { cwd: dir, encoding: 'utf8', env: { ...process.env, DOGODEK: dogodek, GITHUB_OUTPUT: path.join(dir, 'out'), GITHUB_STEP_SUMMARY: path.join(dir, 'povzetek') } });
+      const out = fs.readFileSync(path.join(dir, 'out'), 'utf8'), d = +(/^delov=(\d+)$/m.exec(out) || [])[1];
+      return r.status === 0 && out.includes(`deli=[${Array.from({ length: d }, (_, i) => i + 1).join()}]\n`) ? d : `status ${r.status}: ${out}`;
+    };
+    const P = 'pull_request', primeri = [[P, 15, 5, 1], [P, 100, 5, 5], [P, 240, 5, 8], [P, 240, 40, 6], [P, 608, 56, 12], [P, 304, 39, 8], [P, 0, 0, 8],
+      ['push', 15, 5, 8], ['push', 240, 5, 8], ['push', 608, 56, 12], ['push', 240, 40, 8], ['push', 0, 0, 8]];
+    const slabo = primeri.map(([d, s, o, prav]) => [d, s, o, prav, deli(d, s, o)]).filter(([, , , prav, je]) => je !== prav);
+    check('Hitri krog\'s number of shares (tests.yml): a pull request 1-8 and a push 8, both 12 over 30 min when that helps, an error 8', !!ukaz && !slabo.length, slabo.map(x => x.join(' ')).join('; ') || primeri.map(([d, s, o, prav]) => `${d} ${s}/${o}: ${prav}`).join(', '));
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  const cel = lines(run('--list')), got = [];
+  for (let k = 1; k <= 12; k++) got.push(...lines(run('--shard', `${k}/12`, '--list')).slice(1));
+  check('every test of every suite together in 12 shares: each in exactly one, none left out', cel.length > 400 && got.length === cel.length && new Set(got).size === got.length && cel.every(f => got.includes(f)), `${got.length} of ${cel.length}`);
 }
 
 console.log(`\n${n - bad}/${n} checks passed`);
