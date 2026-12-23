@@ -182,7 +182,7 @@
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uHz;\nvarying float vHz;').replace('#include <dithering_fragment>', '#include <dithering_fragment>\ngl_FragColor.rgb = mix( gl_FragColor.rgb, uHz, vHz );'); };
     mt.customProgramCacheKey = () => 'irFar';   // (the same program as irFar's)
     const mesh = new THREE.Mesh(g, mt); mesh.frustumCulled = false; mesh.renderOrder = -50; mesh.matrixAutoUpdate = false; mesh.name = 'ngFar';
-    const out = { mesh, P0: Float32Array.from(P0), rim: Float32Array.from(RIM), cx: 1e9, cy: 0, cz: 0, cf: 0, herds: nHerd, specks: nSpeck,
+    const out = { mesh, P0: Float32Array.from(P0), rim: Float32Array.from(RIM), cx: 1e9, cy: 0, cz: 0, cf: 0, rn: 0, rn0: 0, herds: nHerd, specks: nSpeck,
       S, nt, so, sv: Uint32Array.from(SV), svo: SO, bx: new Float32Array(6 * S), vis: new Uint8Array(S), full: true };
     mesh.onBeforeRender = (r, sc, cam) => { if (sc && sc.fog) U.uHz.value.copy(sc.fog.color); ngFarCull(out, cam); };
     return out;
@@ -206,11 +206,12 @@
     F.mesh.visible = true;          // fifth in it, the far rim 15-20 km off about half); no camera: back to the nodes' own places (the world test's pose)
     const g = F.mesh.geometry, pa = g.attributes.position, ha = g.attributes.aHz;
     if (!cam) { F.full = true; if (F.cx !== 1e9) { pa.array.set(F.P0); ha.array.fill(0.5); pa.needsUpdate = ha.needsUpdate = true; F.cx = 1e9; } return; }
-    F.full = false; const c = cam.position; if (Math.abs(c.x - F.cx) + Math.abs(c.y - F.cy) + Math.abs(c.z - F.cz) < 0.5 && cam.far === F.cf) return;
-    F.cx = c.x; F.cy = c.y; F.cz = c.z; F.cf = cam.far;
-    const p = pa.array, hz = ha.array, P0 = F.P0, R0 = cam.far - 70, R1 = cam.far - 6;
+    F.full = false; const c = cam.position; if (Math.abs(c.x - F.cx) + Math.abs(c.y - F.cy) + Math.abs(c.z - F.cz) < 0.5 && cam.far === F.cf && Math.abs(F.rn - F.rn0) < 0.01) return;
+    F.cx = c.x; F.cy = c.y; F.cz = c.z; F.cf = cam.far; F.rn0 = F.rn;
+    const p = pa.array, hz = ha.array, P0 = F.P0, R0 = cam.far - 70, R1 = cam.far - 6,
+      rk = Math.min(1, F.rn * 1.5);   // (the rain, rn: the far land gone in the same mist the near land ends in, no sharp edge between the two)
     for (let v = 0, k = 0; k < P0.length; v++, k += 3) { const dx = P0[k] - c.x, dy = P0[k + 1] - c.y, dz = P0[k + 2] - c.z, D = Math.max(1, Math.hypot(dx, dy, dz)), r = R0 + (R1 - R0) * (1 - Math.exp(-Math.max(0, D - 400) / 3000)), f = r / D;
-      p[k] = c.x + dx * f; p[k + 1] = c.y + dy * f; p[k + 2] = c.z + dz * f; hz[v] = Math.max(F.rim[v], 0.14 + 0.5 * (1 - Math.exp(-Math.max(0, D - 500) / 7000))); }
+      p[k] = c.x + dx * f; p[k + 1] = c.y + dy * f; p[k + 2] = c.z + dz * f; const h = Math.max(F.rim[v], 0.14 + 0.5 * (1 - Math.exp(-Math.max(0, D - 500) / 7000))); hz[v] = h + (1 - h) * rk; }
     pa.needsUpdate = ha.needsUpdate = true;
     const B = F.bx, sv = F.sv, svo = F.svo;   // (each sector's box where its vertices are drawn now, for ngFarCull)
     for (let s = 0; s < F.S; s++) { let x0 = 1e9, y0 = 1e9, z0 = 1e9, x1 = -1e9, y1 = -1e9, z1 = -1e9;
@@ -924,7 +925,7 @@
         for (const [u, v] of [[-L / 2, -W / 2], [L / 2, -W / 2], [L / 2, W / 2], [-L / 2, W / 2], [0, 0]]) lo = Math.min(lo, caGround(x + c * u - s * v, z + s * u + c * v));
         const col = vary(kind ? [0.86, 0.84, 0.78] : wallC, RB, 0.05);
         const at = (u, v, y) => [x + c * u - s * v, lo + y, z + s * u + c * v], rh = W * 0.24, L2 = L / 2 + 0.35, W2 = W / 2 + 0.4, nr = vrNear(x, z), fr = nr.i >= 0 && (T.px[nr.i] - x) * -s + (T.pz[nr.i] - z) * c < 0 ? -1 : 1;   // (fr: the long side to the road)
-        box(gh, x, lo - 1.0, z, L, 3.6, W, -ang, col, col);
+        box(gh, x, lo - 1.0, z, L, 3.6, W, ang, col, col);   // (OSM's angle, as at(): the walls under the roof, the gables and the doors)
         for (const e of [-1, 1]) gh.triO(at(e * L / 2, -W / 2, 2.6), at(e * L / 2, W / 2, 2.6), at(e * L / 2, 0, 2.6 + rh), col, at(0, 0, 1));   // (the gables)
         const nS = Math.max(4, Math.round(L2 * 2 / 0.75));   // (the iron roof: a pitch, sheets side by side, each a shade off its neighbour, some rusting)
         for (const e of [-1, 1]) for (let k = 0; k < nS; k++) { const u0 = -L2 + 2 * L2 * k / nS, u1 = -L2 + 2 * L2 * (k + 1) / nS, t = (k % 2 ? 0.92 : 1.05) + (RB() - 0.5) * 0.06, ru = RB() < 0.14 ? 0.35 : 0, rc = [lerp(roofC[0] * t, 0.46, ru), lerp(roofC[1] * t, 0.34, ru), lerp(roofC[2] * t, 0.26, ru)], eav = 2.6 - rh * 0.4 / (W / 2);
@@ -933,7 +934,7 @@
         const frame = [0.74, 0.72, 0.66], glass = [0.27, 0.3, 0.31], doors = kind ? [-0.3, 0.3] : [0];   // (doors on the road's side, two on the toilets' block; windows between them and the corners)
         for (const d of doors) { hole(d * L, 0.02, -0.4, 2.1, 0.55, frame); hole(d * L, 0.04, -0.4, 2.02, 0.45, [0.4, 0.3, 0.2]); }
         for (const d of kind ? [-0.1, 0.1] : [-0.32, 0.32]) { hole(d * L, 0.02, kind ? 1.6 : 1.0, 2.1, kind ? 0.4 : 0.5, frame); hole(d * L, 0.04, kind ? 1.68 : 1.08, 2.02, kind ? 0.32 : 0.42, glass); }
-        exclPush(x, z, Math.hypot(L, W) / 2 + 2); CR.block(x, z, L + 1, W + 1, -ang); nBld++;
+        exclPush(x, z, Math.hypot(L, W) / 2 + 2); CR.block(x, z, L + 1, W + 1, ang); nBld++;
       }
       addM(gh, lMat);
       for (const p of def.steps || []) for (let k = 0; k + 3 < p.length; k += 2) {   // (the concrete steps to the toilets' block: a tread every 0.6 m, on the ground's height)
@@ -1140,7 +1141,7 @@
 
     /* ---- the view beyond the corridor (ngFar; World.update moves it with the camera); finish the meshes ---- */
     const FAR = ngFar(def); if (FAR) { FAR.mesh.visible = false; FAR.upd = ngFarUpdate; root.add(FAR.mesh); out.dyn.irFar = FAR; }   // (hidden until the first World.update; moved by its own ngFarUpdate)
-    out.dyn.ext = (t, car, cam, race) => ngLifeStep(life.L, t, car, race);
+    out.dyn.ext = (t, car, cam, race) => { if (FAR) FAR.rn = race && race.rain > 0 ? race.rain : 0; ngLifeStep(life.L, t, car, race); };
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
     scen.addTo(sceneryGroup, matV, true, true);
     const bm = addM(ban, new THREE.MeshLambertMaterial({ map: ngAtlas(cpAlt, fmtAlt(T.altAt(T.hy[T.finishIdx]))), side: THREE.FrontSide }), true); if (bm) bm.castShadow = false;
