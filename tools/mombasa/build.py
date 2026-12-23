@@ -261,6 +261,7 @@ def build_world():
     data = {
         'dem': D, 'lc': LC, 'far': FAR,
         'bld': [[b[0], b[1], b[2], b[3], round(b[4], 2), b[5], b[6]] for b in J['bld']],
+        'bldO': [[k, pl(p)] for k, p in J['bldOutline']],   # (OSM's outline of a building that is no rectangle, [index in bld, x, z, ...]: what is left of one cut back from the road)
         'walls': [[KIND_W.get(w[0], 3), pl(w[3])] for w in J['walls']],
         'coast': [pl(c_) for c_ in J['coast']],
         'cliffs': [pl(c_) for c_ in J['cliffs']],

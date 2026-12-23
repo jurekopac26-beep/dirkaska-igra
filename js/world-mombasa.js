@@ -287,8 +287,8 @@
     const WALL = [[0.93, 0.8, 0.58], [0.95, 0.78, 0.74], [0.96, 0.92, 0.8], [0.78, 0.86, 0.9], [0.8, 0.88, 0.76], [0.97, 0.96, 0.93], [0.92, 0.74, 0.56]];
     const ROOF = [[0.68, 0.36, 0.24], [0.62, 0.32, 0.22], [0.72, 0.42, 0.3]];
     const WIN = [[0.3, 0.32, 0.34], [0.42, 0.36, 0.3], [0.36, 0.44, 0.48]];
-    const house = (g, bx, bz, Lb, Wb, ang, y0, hh, flat, wc, front) => {
-      box(g, bx, y0 - 0.5, bz, Lb, hh + 0.5, Wb, ang, wc, vary([0.72, 0.68, 0.62], R, 0.05), true);
+    const house = (g, bx, bz, Lb, Wb, ang, y0, hh, flat, wc, front, Rh) => {
+      box(g, bx, y0 - 0.5, bz, Lb, hh + 0.5, Wb, ang, wc, vary([0.72, 0.68, 0.62], Rh || R, 0.05), true);
       World.ext.mombasaOkna(g, bx, bz, Lb, Wb, ang, y0, hh, WIN[Math.floor(crH(bx, bz, 13) * WIN.length)]);   // (js/world-mombasa-mesto.js)
       // (the user's choice, card mombasa-2312, »hiše 3«: the flat roof's walled edge, balconies and a door on the face to the road)
       if (flat) World.ext.mombasaStresniRob(g, box, bx, bz, Lb, Wb, ang, y0 + hh, wc);
@@ -297,16 +297,63 @@
       gable(g, bx, y0 + hh, bz, Lb + 0.6, Wb + 0.6, Math.min(2.4, Wb * 0.22), ang, ROOF[Math.floor(crH(bx, bz, 14) * ROOF.length)], wc);
     };
     const off = new GB();   // (what stands on a side road: drawn here and never shown, so that R runs on as before)
+    const CUT = [], DELI = World.ext.mombasaDeli;   // (the buildings that reach into the road's corridor: cut back below)
     for (const [bx, bz, Lb, Wb, ang, Hb, k0] of LD.bld) {
       if (inFort(bx, bz, 4) || inView(bx, bz, Math.max(Lb, Wb) / 2)) continue;   // (the fortress's own buildings are its model's; the view of it stays open)
       const ca = Math.cos(ang), sa = Math.sin(ang), corners = [[Lb / 2, Wb / 2], [Lb / 2, -Wb / 2], [-Lb / 2, Wb / 2], [-Lb / 2, -Wb / 2]].map(([a, b]) => [bx + ca * a - sa * b, bz + sa * a + ca * b]);
       let clash = false, y0 = 1e9, sea = false; for (const [cx, cz] of corners.concat([[bx, bz]])) { const n = nrNear(cx, cz); if (n.i >= 0 && n.dd < 1.2) clash = true; y0 = Math.min(y0, nrGround(cx, cz)); if (seaD(cx, cz) > 2) sea = true; }
+      if (clash && Lb >= 2.2 && Wb >= 2.2) CUT.push([bx, bz, Lb, Wb, ang, Hb, k0]);
       if (clash || sea || Lb < 2.2 || Wb < 2.2) continue;
       let srHit = false; { const u2 = Math.ceil(Lb / 4), v2 = Math.ceil(Wb / 4); for (let u = 0; u <= u2 && !srHit; u++) for (let v = 0; v <= v2; v++) { const a = (u / u2 - 0.5) * Lb, b = (v / v2 - 0.5) * Wb; if (inSR(bx + ca * a - sa * b, bz + sa * a + ca * b, -1.8)) { srHit = true; break; } } }
       const g = srHit ? off : scen.get(bx, bz), hk = crH(bx, bz, 11), area = Lb * Wb, big = k0 === 5 || k0 === 6 || k0 === 9 || area > 240;
       const hh = Hb || (big ? (3 + Math.floor(hk * 2)) * 3.1 : area < 45 || k0 === 4 ? 3 + hk : 6.2 + hk * 1.4);
       house(g, bx, bz, Lb, Wb, ang, y0, hh, big || crH(bx, bz, 15) < 0.7, vary(WALL[Math.floor(crH(bx, bz, 12) * WALL.length)], R, 0.05));
       if (!srHit) nBld++; CR.block(bx, bz, Lb, Wb, ang); exclPush(bx, bz, Math.max(Lb, Wb) / 2 + 2);
+    }
+    /* ---- the buildings that reach into the road's corridor (29 of OSM's footprints, the two tower blocks on the left at 324 and 362 m among
+       them; they were left out): they stand by the road in truth, so each is cut back to what of its footprint lies 2 m and more beyond the
+       barrier, off the side roads, the roundabouts' rings, the carriageways of the other direction and the sea (World.ext.mombasaRez; OSM's
+       outline where the building is no rectangle, LD.bldO), as up to three blocks of one height and colour. A building of which nothing of
+       4 m is left stays out. Their own random numbers (R2): the houses before and after them keep their colours. The large building on the
+       right at 345-398 m as its parts (World.ext.mombasaDeli, js/world-mombasa-mesto.js): two slabs, the round car park, the corridors. ---- */
+    let nCut = 0, nPart = 0; const CUTX = [], cutNo = [];
+    {
+      const R2 = rng(1699), OUT = new Map((LD.bldO || []).map(([k, p]) => [LD.bld[k][0] + ',' + LD.bld[k][1], p]));
+      const okCut = (x, z) => { const n = nrNear(x, z); return !(n.i >= 0 && n.dd < 2) && seaD(x, z) < 1 && !inSR(x, z, -1.8) && !(OB && (OB.naCesti(x, z) || OB.naVoz(x, z))); };
+      const block = (parts, ang, hh, flat, wc) => {
+        const ca = Math.cos(ang), sa = Math.sin(ang); let y0 = 1e9;
+        for (const [x, z, L, W] of parts) for (const [a, b] of [[0, 0], [L / 2, W / 2], [L / 2, -W / 2], [-L / 2, W / 2], [-L / 2, -W / 2]]) y0 = Math.min(y0, nrGround(x + ca * a - sa * b, z + sa * a + ca * b));
+        for (const [x, z, L, W] of parts) {
+          house(scen.get(x, z), x, z, L, W, ang, y0, hh, flat, wc, 0, R2); nPart++; CR.block(x, z, L, W, ang);
+          const lg = Math.max(L, W), sh = Math.min(L, W), n = Math.ceil(lg / sh), ux = L >= W ? ca : -sa, uz = L >= W ? sa : ca;   // (circles along the block: what keeps the street front, the trees and the fill off it)
+          for (let k = 0; k < n; k++) { const t = ((k + 0.5) / n - 0.5) * lg; CUTX.push([x + ux * t, z + uz * t, Math.hypot(lg / n, sh) / 2 + 1.5]); }
+        }
+        return y0;
+      };
+      for (const [bx, bz, Lb, Wb, ang, Hb, k0] of CUT) {
+        if (DELI && Math.hypot(bx - DELI.at[0], bz - DELI.at[1]) < 2) continue;   // (drawn as its parts)
+        const parts = World.ext.mombasaRez(bx, bz, Lb, Wb, ang, OUT.get(bx + ',' + bz), okCut, 3);
+        if (!parts.length) { cutNo.push(LD.bld.findIndex(b => b[0] === bx && b[1] === bz)); continue; }   // (its number in LD.bld, for the stats)
+        const hk = crH(bx, bz, 11), area = Lb * Wb, big = k0 === 5 || k0 === 6 || k0 === 9 || area > 240;
+        block(parts, ang, Hb || (big ? (3 + Math.floor(hk * 2)) * 3.1 : area < 45 || k0 === 4 ? 3 + hk : 6.2 + hk * 1.4), big || crH(bx, bz, 15) < 0.7, vary(WALL[Math.floor(crH(bx, bz, 12) * WALL.length)], R2, 0.05));
+        nCut++;
+      }
+      if (DELI) {
+        const conc = [0.8, 0.79, 0.76], dark = [0.2, 0.21, 0.23]; let yS = null;
+        for (const [x, z, L, W, a, H, poly] of DELI.slabs) {
+          const parts = World.ext.mombasaRez(x, z, L, W, a, poly, okCut, 3); if (!parts.length) continue;
+          yS = block(parts, a, H, true, vary(WALL[Math.floor(crH(x, z, 12) * WALL.length)], R2, 0.04)); nCut++;
+        }
+        const [rx, rz, rr, rh, rf] = DELI.round, ring = Array.from({ length: 12 }, (_, k) => [rx + Math.cos(k * TAU / 12) * rr, rz + Math.sin(k * TAU / 12) * rr]);
+        if (ring.every(([x, z]) => okCut(x, z))) {   // (the car park's open decks: a wall of 1.2 m and the dark opening over it on every floor)
+          const g = scen.get(rx, rz), y0 = Math.min(...ring.map(([x, z]) => nrGround(x, z)));
+          cyl(g, rx, y0 - 0.5, rz, rr, rh + 0.5, 32, conc, [0.6, 0.6, 0.58]);
+          for (let f = 0; f < rf; f++) cyl(g, rx, y0 + f * 3 + 1.2, rz, rr + 0.05, 1.8, 32, dark, dark);
+          CR.block(rx, rz, 2 * rr, 2 * rr, 0); CUTX.push([rx, rz, rr + 1.5]); nPart++;
+          const [lx, lz, lL, lW, la, lf] = DELI.link;
+          if (yS !== null) for (const f of lf) box(g, lx, y0 + f * 3, lz, lL, 3, lW, la, conc, conc);
+        }
+      }
     }
     /* ---- the street front of the town centre and the old town (d 280-1110; docs/proge/mombasa.md, »Raziskava«): a row of two- and
        three-storey houses close behind the pavement, square to the road, gaps where OSM's side streets come in (LD.streets); the old town's
@@ -325,7 +372,8 @@
         const ca = Math.cos(ang), sa = Math.sin(ang), cs = [[Lb / 2, Wb / 2], [Lb / 2, -Wb / 2], [-Lb / 2, Wb / 2], [-Lb / 2, -Wb / 2]].map(([a, b]) => [x + ca * a - sa * b, z + sa * a + ca * b]);
         let lo = 1e9, hi = -1e9, clash = false; for (const [cx, cz] of cs) { const h = nrGround(cx, cz), n = nrNear(cx, cz); lo = Math.min(lo, h); hi = Math.max(hi, h); if (n.i >= 0 && n.dd < 1.0) clash = true; if (excluded(cx, cz)) clash = true; }
         if (clash || hi - lo > 3) continue;
-        const g = scen.get(x, z), old = dc > 410, fl = old ? 2 + Math.floor(crH(x, z, 64) * 2) : 3 + Math.floor(crH(x, z, 64) * 3), hh = fl * 3.1;
+        const onCut = cs.concat([[x, z]]).some(([cx, cz]) => CUTX.some(([ex, ez, er]) => (cx - ex) ** 2 + (cz - ez) ** 2 < er * er));   // (a cut-back building of OSM stands here: drawn hidden, so that R runs on as before)
+        const g = onCut ? off : scen.get(x, z), old = dc > 410, fl = old ? 2 + Math.floor(crH(x, z, 64) * 2) : 3 + Math.floor(crH(x, z, 64) * 3), hh = fl * 3.1;
         const wc = vary(old ? OLD[Math.floor(crH(x, z, 65) * OLD.length)] : WALL[Math.floor(crH(x, z, 65) * WALL.length)], R, 0.04);
         house(g, x, z, Lb, Wb, ang, lo, hh, true, wc, old ? 2 : 1);
         const fx = -T.nx[i] * side, fz = -T.nz[i] * side, ex = x + fx * Wb / 2, ez = z + fz * Wb / 2, wd = WOOD[Math.floor(crH(x, z, 66) * WOOD.length)];   // (the face to the road)
@@ -336,8 +384,10 @@
           box(g, bx, lo + 5.3, bz, bl + 0.3, 0.12, 1.4, ang, wd.map(v => v * 0.8), null, true);
           for (const q of [-0.45, 0.45]) box(g, bx + ca * bl * q, lo + 4.35, bz + sa * bl * q, 0.12, 0.95, 0.12, ang, wd, null, true);
         }
+        if (onCut) continue;
         nFront++; CR.block(x, z, Lb, Wb, ang); exclPush(x, z, Math.max(Lb, Wb) / 2 + 1);
       }
+      for (const [x, z, r] of CUTX) exclPush(x, z, r);
     }
     /* ---- the lower light of Ras Serani (OSM n1297508051, NGA Pub. 112 / Admiralty D 6772: quick white, 26 m above the sea; the lighthouse
        directories: a round white metal tower of 12 m, 1902), 36 m from the road above the channel: the tower, its gallery and the lantern ---- */
@@ -556,7 +606,7 @@
     const rob = World.ext.mombasaRob ? World.ext.mombasaRob({ scen, excluded, seaD, inFort, root, out }) : null;   // (the roadside ground from the camera behind the car: js/world-realizem-bt4.js)
     scen.addTo(sceneryGroup, matV, true, true);
     crowdFinish(CR, root, out);
-    out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, fill: nFill, front: nFront, stone: nStone, fans: nFans, rocks: out.rocks, rob };   // (read by the tests)
+    out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, clash: CUT.length, cut: nCut, cutParts: nPart, cutNo, fill: nFill, front: nFront, stone: nStone, fans: nFans, rocks: out.rocks, rob };   // (read by the tests)
     out.stats.plocnik = PL;
     if (SC) Object.assign(out.stats, { stranske: SC.n, stebricki: nPost });
     if (dan) out.stats.dan = dan;

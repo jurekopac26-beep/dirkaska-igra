@@ -2,7 +2,9 @@
    drive on stay as they are). Two pieces called by js/world-mombasa.js:
    - World.ext.mombasaPlocnik: the pavements of the town part: a strip of dust along the asphalt, a low concrete kerb and paving all the way to
      the barriers, open where the side roads and the roundabouts' rings come in. OpenStreetMap maps no pavements here: an approximation.
-   - World.ext.mombasaOkna: a house's windows one by one on its four walls (they were dark bands round the whole house). */
+   - World.ext.mombasaOkna: a house's windows one by one on its four walls (they were dark bands round the whole house).
+   - World.ext.mombasaRez: a footprint cut back to what lies clear of the road; World.ext.mombasaDeli: the parts of the large building on the
+     right at 345-398 m as OpenStreetMap maps them. */
 'use strict';
 (() => {
   const A = World.api;
@@ -67,6 +69,50 @@
         g.quadO(V(u - w, y), V(u + w, y), V(u + w, y + 1.3), V(u - w, y + 1.3), col, inn);
       }
     }
+  };
+
+  /* A footprint cut back to what may be built on (the buildings of OSM that reach into the road's corridor: not left out, cut back). The
+     footprint (its box: centre, length, width, angle; poly: OSM's outline [x, z, ...] where it is no rectangle) on a grid of ~1 m in the box's
+     own frame; ok(x, z): a cell that is free. The largest rectangles of the free cells, one after another (up to `most`, each at least 4 m
+     wide and 30 m2): [[centre x, z, length, width], ...], all at the box's angle. */
+  World.ext.mombasaRez = function (bx, bz, Lb, Wb, ang, poly, ok, most) {
+    const nu = Math.max(1, Math.round(Lb)), nv = Math.max(1, Math.round(Wb)), cu = Lb / nu, cv = Wb / nv, ca = Math.cos(ang), sa = Math.sin(ang);
+    const P = poly ? Array.from({ length: poly.length >> 1 }, (_, k) => [poly[2 * k], poly[2 * k + 1]]) : null, free = new Uint8Array(nu * nv), hg = new Int32Array(nu), out = [];
+    for (let v = 0; v < nv; v++) for (let u = 0; u < nu; u++) {
+      const a = (u + 0.5) * cu - Lb / 2, b = (v + 0.5) * cv - Wb / 2, x = bx + ca * a - sa * b, z = bz + sa * a + ca * b;
+      free[v * nu + u] = (!P || A.inPoly(P, x, z)) && ok(x, z) ? 1 : 0;
+    }
+    const mu = Math.ceil(4 / cu), mv = Math.ceil(4 / cv);
+    for (let n = 0; n < most; n++) {
+      let best = 0, u0 = 0, u1 = 0, v0 = 0, v1 = 0; hg.fill(0);
+      for (let v = 0; v < nv; v++) {
+        for (let u = 0; u < nu; u++) hg[u] = free[v * nu + u] ? hg[u] + 1 : 0;   // (the free cells in a column up to this row)
+        for (let u = 0; u < nu; u++) for (let w = u, h = hg[u]; w < nu && h >= mv; w++) {
+          h = Math.min(h, hg[w]); const ar = h * (w - u + 1);
+          if (h >= mv && w - u + 1 >= mu && ar > best) { best = ar; u0 = u; u1 = w; v0 = v - h + 1; v1 = v; }
+        }
+      }
+      if (best * cu * cv < 30) break;
+      for (let v = v0; v <= v1; v++) for (let u = u0; u <= u1; u++) free[v * nu + u] = 0;
+      const a = (u0 + u1 + 1) / 2 * cu - Lb / 2, b = (v0 + v1 + 1) / 2 * cv - Wb / 2;
+      out.push([bx + ca * a - sa * b, bz + sa * a + ca * b, (u1 - u0 + 1) * cu, (v1 - v0 + 1) * cv]);
+    }
+    return out;
+  };
+
+  /* The large building on the right at 345-398 m: OSM maps it as a building of one floor (relation 19228875) and its parts, which cover all of
+     it (OpenStreetMap, © OpenStreetMap contributors, ODbL, the main API, 2026-12-23; x, z in metres from the road's first point; a floor 3 m
+     and 1.5 m of roof, as the other buildings' heights): two slabs of offices (relation 19228874: 7 floors; 19228872 with 19228871 on it: 9
+     floors; the first one's rounded end, ~3 m, is left square), the round multi-storey car park (19228873: 9 floors, radius ~18 m) and the
+     corridors between the second slab and the car park on the floors 1, 2 and 4 (19228870, 19228869, 19228868).
+     slabs: [centre x, z, length, width, angle, height, outline] */
+  World.ext.mombasaDeli = {
+    at: [456.3, 184.5],   // (the building's box in the data: its centre)
+    slabs: [
+      [468.1, 141.3, 49.9, 28.4, 0.235, 22.5, [441.8, 144.0, 443.1, 140.0, 448.7, 122.1, 495.7, 133.3, 490.0, 156.6, 465.0, 150.2, 463.5, 154.8, 456.3, 153.0, 457.9, 148.2]],
+      [456.4, 184.5, 52.6, 24.3, 0.264, 28.5, [479.7, 178.2, 484.7, 179.5, 480.3, 197.0, 474.8, 195.4, 458.8, 191.6, 455.5, 190.8, 453.2, 190.3, 451.8, 195.5, 444.7, 193.9, 446.3, 188.3, 429.4, 183.6, 434.9, 166.1]]],
+    round: [450.4, 225.5, 18.2, 28.5, 9],                 // (the car park: centre x, z, radius, height, floors)
+    link: [455.7, 199.4, 16.7, 3.9, -1.367, [1, 2, 4]],   // (the corridors: centre x, z, length, width, angle, the floors they are on)
   };
 
   /* The flat roof's walled edge (card mombasa-2312, »hiše 3«): four low walls round the roof, in the house's colour, a paler coping on top. */

@@ -6,12 +6,15 @@
      (a) asphalt, faded and patched, (b) the red earth of the coast, murram);
    - the lawns (patches of dry grass in them) of the park in front of the fortress and of the park on the shore past the finish
      (leisure=park), and of the golf course (leisure=golf_course);
-   - the golf course's two ponds (natural=water, golf=water_hazard): still, murky water.
+   - the golf course's two ponds (natural=water, golf=water_hazard): the water picture in a dull blue-green, darker at the bank;
    - the roads that lead to the car parks (the user's wish in the PR, 23. 11.): the OSM ways (service, parking aisles, the ring and
      its spurs by the hotels) from the barrier's gap to and through each car park, in the car parks' asphalt; P0 and P5 have no way
      in OSM, so a short drive from the road straight to them; P3 lies on the road itself;
    - the car parks' white stall lines (the user's wish in the PR, 23. 11.; OSM maps no stalls, so approximate): 2.5 × 5 m stalls
      in rows along the aisles' both sides and along the car parks' edges, kept off the roads, the barriers and the sea.
+   - the other carriageway of the dual road the race road is one half of (the inventory on #1627, 23. 12.; OSM ways 734532813,
+     1253290435, 99904261, the main API, 2026-12-23): plain asphalt from 0.8 m beyond the barriers, no lines and no traffic on it; OSM
+     gives no width, 3.5 m either side of the way assumed. Where the way runs inside the barriers (right, 536-576 m) nothing is laid.
    Kept open (OSM has no shape for them, or they are not to be drawn): the golf course's fairways, greens, tees and bunkers (none in
    OSM), the memorial and the information points in the park (nodes), the car parks' signs, the paths and the service roads in the
    parks and on the golf course. Not drawn again: the houses, the walls, the trees and the crowd stay js/world-mombasa.js's;
@@ -83,9 +86,13 @@
   const mix = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, p[2] + (q[2] - p[2]) * t];
   const asphaltAt = (x, z) => { const f = 0.82 + 0.14 * patch(x + 500, z) + 0.08 * patch(3 * x, 3 * z - 400); return PK_ASP.map(c => c * f); };   // (patches of 9 m and 3 m)
   const murramAt = (x, z) => { const f = 0.92 + 0.12 * patch(x + 300, z - 200); return PK_MUR.map(c => c * f); };
-  const lawnAt = (k) => (x, z) => mix(LW_GREEN[k], LW_DRY, Math.min(1, Math.max(0, patch(x - 700, z + 900) * 1.8 - (k ? 0.75 : 0.5))));
-  const W1 = () => [1, 1, 1];
+  // the other carriageway of the dual road the race road is one half of (OSM ways 734532813, to the first roundabout; 1253290435 and 99904261, after
+  // it; the main API, 2026-12-23; half the width first: OSM gives no width, 3.5 m as the rings): asphalt beyond the barriers, no traffic on it
+  const OPP = [[3.5, -100.7, -38.1, -23.8, -21.5, -9.5, -19.0, 3.4, -15.0, 105.0, 8.2, 114.7, 11.4, 121.5, 13.5, 159.7, 23.1, 189.4, 31.6, 193.4, 32.8, 212.9, 39.5, 369.0, 84.4],
+    [3.5, 501.7, 133.9, 402.0, 106.4, 395.1, 105.3, 387.9, 105.1], [3.5, 673.3, 158.4, 652.5, 161.4, 635.0, 162.0, 619.8, 162.0, 605.5, 158.5, 501.7, 133.9]];
 
+  const lawnAt = (k) => (x, z) => mix(LW_GREEN[k], LW_DRY, Math.min(1, Math.max(0, patch(x - 700, z + 900) * 1.8 - (k ? 0.75 : 0.5))));
+  
   let last = null;   // (the last build's numbers, for the stats)
   World.ext.mombasaOb = function (o) {
     const { eh, EHC, exclPush, seaD, inFort, root, tex, stranske } = o, { RB, nrGround, nrNear } = A, G = A.NR.G, X0 = G.x0, Z0 = G.z0;
@@ -152,6 +159,7 @@
     const segD = (Q, x, z) => { let b = 1e9; const n = Q.length / 2; for (let k = 0; k < n; k++) { const j = (k + 1) % n, ax = Q[2 * k], az = Q[2 * k + 1], vx = Q[2 * j] - ax, vz = Q[2 * j + 1] - az, t = Math.max(0, Math.min(1, ((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz || 1))); b = Math.min(b, Math.hypot(x - ax - vx * t, z - az - vz * t)); } return b; };
     const inQ = (Q, x, z) => { let c = false; const n = Q.length / 2; for (let k = 0, j = n - 1; k < n; j = k++) { const xi = Q[2 * k], zi = Q[2 * k + 1], xj = Q[2 * j], zj = Q[2 * j + 1]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c = !c; } return c; };
     const pondD = (x, z) => { let b = 1e9; for (const Q of POND) b = Math.min(b, segD(Q, x, z) * (inQ(Q, x, z) ? -1 : 1)); return b; };
+    const pondAt = (x, z) => { const t = Math.min(1, Math.max(0, -pondD(x, z) / 5)), f = 0.4 + 0.6 * t * t * (3 - 2 * t); return [f * (1.12 - 0.12 * t), f, f * (0.72 + 0.28 * t)]; };   // (the water darker and browner at its bank: the mud and the bank's shade, to the full colour 5 m in)
     const fGolf = (x, z) => Math.max(fFar(x, z), 6 - pondD(x, z));
     // the car parks and the ponds keep everything off for good; the lawns only the houses (their circles shrink to nothing in open())
     const held = new Set(), hold = (x, z, r) => { const e = { x, z, r, held: true };
@@ -162,14 +170,14 @@
     const fStr = (x, z) => { let b = 1e9; for (const W of SRW) b = Math.min(b, segO(W, x, z) - W[0]); return b; };
     for (const Q of LAWN) lay(Q.slice(1), 2, lawnAt(Q[0]), 0.06, 5, (x, z, C) => { hold(x, z, 0.75 * C); st.lawnCells++; }, [[fNear, 1, 0.05], [fStr, 1, 0.05], [Q[0] ? fGolf : fFar, 4, 0.5], [fSea, 1, 0.3]]);
     for (const Q of POND) { let lo = 1e9, hi = -1e9;   // (whole: off the barriers and the sea only)
-      lay(Q, 3, W1, 0.12, 8, (x, z, C) => { exclPush(x, z, 0.75 * C); st.pondCells++; const h = nrGround(x, z); lo = Math.min(lo, h); hi = Math.max(hi, h); }, [[fNear, 1, 0.05], [fSea, 1, 0.3]]);
+      lay(Q, 3, pondAt, 0.12, 8, (x, z, C) => { exclPush(x, z, 0.75 * C); st.pondCells++; const h = nrGround(x, z); lo = Math.min(lo, h); hi = Math.max(hi, h); }, [[fNear, 1, 0.05], [fSea, 1, 0.3]]);
       if (hi >= lo) st.pondDrop.push(Math.round((hi - lo) * 100) / 100); }
 
     // the roads to the car parks: asphalt as the car parks' (a little darker), off the car parks and the lawns, a mesh per car park's roads
     const fWays = (Ws) => (x, z) => { let b = -1e9; for (const W of Ws) b = Math.max(b, W[0] - segO(W, x, z)); return b; };
     const fOut = (x, z) => { let b = 1e9; for (const Q of PARK) b = Math.min(b, segD(Q, x, z) * (inQ(Q, x, z) ? -1 : 1)); for (const Q of LAWN) b = Math.min(b, segD(Q.slice(1), x, z) * (inQ(Q.slice(1), x, z) ? -1 : 1)); return b; };
     const roadAt = (x, z) => asphaltAt(x, z).map(c => c * 0.9);
-    for (const Ws of ROAD.concat(RING)) { if (!Ws.length) continue;
+    for (const Ws of ROAD.concat(RING, [OPP])) { if (!Ws.length) continue;
       let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9;
       for (const W of Ws) for (let k = 1; k < W.length; k += 2) { x0 = Math.min(x0, W[k] - W[0]); x1 = Math.max(x1, W[k] + W[0]); z0 = Math.min(z0, W[k + 1] - W[0]); z1 = Math.max(z1, W[k + 1] + W[0]); }
       lay([x0, z0, x1, z0, x1, z1, x0, z1], 0, roadAt, 0.07, 3, (x, z, C) => { exclPush(x, z, 0.75 * C); st.roadCells++; }, [[fWays(Ws), 1, 0.05], [fOut, 1, 0.05], [fNear, 1, 0.05], [fFar, 4, 0.5], [fSea, 1, 0.3]]);
@@ -217,15 +225,15 @@
 
     const MAT = [[tex.asphalt, 'roadside-asphalt'], [tex.sand, 'roadside-murram'], [tex.grass, 'roadside-lawn'], [null, 'roadside-pond']], mats = [], off = { polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 };
     const matOf = (mt) => mats[mt] || (mats[mt] = mt === 3
-      ? Object.assign(A.waterMat(tex, { plain: true, color: 0x4f5e3e, len: 0.5, amp: 0.3, refl: 0.38, land: 0.9, shal: 0, lap: 0.4, surf: 0 }), off, { polygonOffsetFactor: -4, polygonOffsetUnits: -10 })
+      ? Object.assign(A.waterMat(tex, { vc: true, color: 0x7d7c4e, len: 0.5, amp: 0.3, refl: 0.38, land: 0.9, shal: 0, lap: 0.4, surf: 0 }), off, { polygonOffsetFactor: -4, polygonOffsetUnits: -10 })
       : new THREE.MeshLambertMaterial(Object.assign({ map: MAT[mt][0], vertexColors: true }, off)));
     for (const { mt, rb } of tiles.values()) {
       if (rb.empty) continue;
       const m = new THREE.Mesh(rb.geometry(), matOf(mt)); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = MAT[mt][1]; root.add(m); st.meshes++;
     }
     last = st;
-    const fRing = fWays([].concat(...RING, ROAD[2]));
-    return { naCesti: (x, z) => fRing(x, z) > -1.5, open: () => { for (const k of held) eh.set(k, eh.get(k).filter(e => !e.held)); held.clear(); } };   // (the lawns' circles out of the hash again)
+    const fRing = fWays([].concat(...RING, ROAD[2])), fOpp = fWays(OPP);   // (the pavements keep off the rings only, as before: the other carriageway is laid beyond the barriers, a pavement is not)
+    return { naCesti: (x, z) => fRing(x, z) > -1.5, naVoz: (x, z) => fOpp(x, z) > -1.5, open: () => { for (const k of held) eh.set(k, eh.get(k).filter(e => !e.held)); held.clear(); } };   // (the lawns' circles out of the hash again)
   };
 
   // the numbers into the world's stats (read by the tests)
