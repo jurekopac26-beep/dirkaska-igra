@@ -14,7 +14,7 @@
    ========================================================================= */
 (() => {
   if (typeof World === 'undefined' || !World.obcestje) return;
-  const OB = World.obcestje, BREZ = { smerRed: 1e9, smerGost: 1e9, puscKot: 1e9 };   // (no posts, no chevrons)
+  const OB = World.obcestje, BREZ = { smerRed: Infinity, smerGost: Infinity, puscKot: Infinity };   // (no posts, no chevrons; a finite 1e9 drew one post per side, the counter starts there)
   const ZNAKI = {   // [x, z, kind (0 crossing, 1 stop, 2 give way), lane (crossing: 1 a primary/secondary road; signs: 1 the lap's, -1 the oncoming)]
     // (Luanda: no list here, its crossings are LU_DATA.onRoad of js/data/luanda.js, [m after the start, kind, lane], the ones its builder paints;
     // Krásna Hôrka: its three STOP signs are its builder's, js/world-krasnahorka.js; Medeu: no crossing painted on its road, so no sign;
