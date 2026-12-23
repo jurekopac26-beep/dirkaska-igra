@@ -28,12 +28,18 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         bumperR: { m: 3, f: 0.12 },
       },
     },
-    // where the garage's parts go (js/deli.js): 8 of the 38 (docs/deli.md, Dirkalni): a kart has no body to carry them (no loft: no
-    // stripes, decals, bonnet or grille; no wing, lamps, bumpers to tow from, mirrors, doors, roof, glass, boot or fuel cap on a side),
-    // its exhaust the two-stroke's chamber up beside the seat (no tips under a tail) and nothing hidden (the engine, the airbox and the
-    // axle in full view; no springs: the frame is the suspension): the rims, the brakes and the nuts on its wheels, the calipers, the
-    // paint's finish, the underglow, the tyres and their smoke
+    // where the garage's parts go (js/deli.js): 10 of the 38 (docs/deli.md, Dirkalni): the wing on the rear bumper, the exhaust's rear
+    // silencer and tips, the rims, the brakes and the nuts on its wheels, the calipers, the paint's finish, the underglow, the tyres and
+    // their smoke. Left out: what lies on a body's loft (a kart has none: bonnet, stripes, decals, sun strip, roof and its scoop, doors,
+    // mirrors, boot, tinted glass, louvres, mudflaps), the grille and the lamps (none on a kart; the sets are a car's in size), the aerial
+    // (a roof's fins), the aero kit (a lip or a diffuser under a bumper 5 cm off the ground would be in it), the tow hooks (the nose ends
+    // in a 2 cm edge), the fuel cap (the tank's is on its top, between the driver's legs), the parts under a bonnet (nothing to hide them:
+    // the engine, the airbox and the battery in full view) and the springs, dampers and bars (the frame is the suspension)
     mounts: {
+      // (zadaj) the wing on the rear bumper's top, as a superkart's, small; the exhaust's tips by the stock chamber's
+      // end, the rear silencer across behind the seat (a centre exit's right of the middle: its silencer on the chamber's end)
+      krilo: { x: -0.93, w: 0.5, part: 'bumperR', s: 0.58, front: -0.73, top: [[-0.92, 0.2], [-0.88, 0.2], [-0.72, 0.22], [-0.69, 0.22]] },
+      auspuh: { x: -0.73, y: 0.285, z: -0.4, r: 0.022, len: 0.08, part: 'body', drum: 0.3, drumX: -0.66, pipe: 0.3, pipeX: -0.66, mid: -0.18 },
       platisca: {},
       zavore: { s: 1 }, matice: { k: 3, r: 0.2 },
       barva: {}, luc_pod_avtom: {}, gume: {}, celjusti: { r: [0.035, 0.07], a: [70, 125] }, dim_gum: { w: 0.2 },
@@ -141,7 +147,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           const path = [[-0.12, 0.26, 0.42], [-0.06, 0.23, 0.47], [-0.13, 0.21, 0.51], [-0.3, 0.22, 0.48], [-0.47, 0.25, 0.44], [-0.62, 0.27, 0.42], [-0.72, 0.28, 0.42]];
           const rad = [0.024, 0.028, 0.04, 0.055, 0.05, 0.036, 0.034], ring = [0, 1, 2, 3, 4, 5].map(i => [Math.cos(i * Math.PI / 3), Math.sin(i * Math.PI / 3)]);
           K.sweep(ring, path, [0.36, 0.33, 0.31], { scale: (i) => rad[i], capA: DK, capB: DK });   // the expansion chamber (heat-blued), the silencer
-          K.exhaust(-0.79, 0.28, 0.42, 0.022, 0.08, { col: [0.6, 0.6, 0.62], n: 6 });
+          K.deli('auspuh', () => K.exhaust(-0.79, 0.28, 0.42, 0.022, 0.08, { col: [0.6, 0.6, 0.62], n: 6 }));
           K.box(-0.08, 0.12, -0.41, 0.33, 0.27, 0.05, 0, [0.34, 0.35, 0.37]);              // the radiator: its frame and black core
           K.rect(-0.08, 0.255, -0.437, 0.29, 0.23, B, { dir: '-z' }); K.rect(-0.08, 0.255, -0.383, 0.29, 0.23, B, { dir: 'z' });
           bar([-0.08, 0.12, -0.38], [-0.08, Y, -0.3], 0.012, FR);
@@ -322,6 +328,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           bar([-0.41, 0.085, -0.265], [-0.5, 0.21, -0.215], 0.004, DK);
           bar([0.3, 0.173, -0.05], [0.24, 0.2, -0.09], 0.004, HOSE2); bar([0.24, 0.2, -0.09], [0.225, 0.08, -0.115], 0.004, HOSE2);   // the tank's breather
         });
+        K.part('bumperR', () => K.deli('krilo', () => {}));   // (the garage's wing on the rear bumper: none stock)
         for (const id of ['celjusti', 'dim_gum']) K.deli(id, () => {});   // (the garage's calipers, the tyre smoke: none stock)
       },
     },
