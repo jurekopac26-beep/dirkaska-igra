@@ -13,6 +13,9 @@
    (prej iz poslanega stanja: stanje z lažno hitrostjo je mejo dvignilo do 452 km/h na udarec, znova in znova), največ do največje hitrosti
    njegovega avta. Meja ne raste več iz sunkov drugega nasprotnika (prej samo istega: dva v zmenku, eden naprej, drugi nazaj). Vsota sprememb
    hitrosti v oknu ZAPORA_S in v KNJIGA_S ima absolutno zgornjo mejo, izpeljano iz izmerjenih poštenih trkov pri 200 km/h (DV_K, V_CELNI).
+   Po petem pregledu c11: prijateljev avto se premakne enkrat na sličico (netFrame), dirka pa naredi več korakov; dovoljeni premik lege zato
+   raste s časom od zadnje spremembe lege (največ SKOK_S). Prej je bil pri 15 do 24 sličicah/s premik ene sličice »skok«, zgodovina lege se
+   je vsako sličico začela znova in pošten hiter trk je bil potrjen, a ne vzet.
    Naložena je pred js/core.js (index.html), zato jo vidi jedro v brskalniku in v testih (tests/lib/core.js naloži vse skripte strani do jedra).
    Velja samo v načinu trkov »Realistična« (Core krOn) in za stikalom KR_NET v jedru; drugje je trk s prijateljevim avtom natanko tak kot prej.
 
@@ -67,8 +70,10 @@ var TRKI_SPLET = (function () {
   // mejo vozi kot lastni ali stoji, kar da manj): do takrat velja samo rezerva VN_REZ. Sicer bi lega, ki skoči pred lastni avto, ali udarec pred
   // prvim korakom štela kot nalet lastnega avta v stoječega. Posledica: pošten trk v prvih 0,1 s po skoku lege je okrnjen na rezervo (varna stran).
   // Vrtenje enako iz spremembe smeri (najmanjše od doseženih, do W_NAJ).
-  // LEGE_N: toliko zadnjih korakov lege se hrani (0,4 s pri 120 korakih na sekundo je 48). SKOK_M: premik v enem koraku za toliko metrov čez
-  // največjo hitrost je skok (netPlace po izpadu, ponarejena lega): zgodovina se začne znova.
+  // LEGE_N: toliko zadnjih korakov lege se hrani (0,4 s pri 120 korakih na sekundo je 48). SKOK_M: premik za toliko metrov čez
+  // največjo hitrost je skok (netPlace po izpadu, ponarejena lega): zgodovina se začne znova. SKOK_S: največja hitrost šteje za čas od zadnje
+  // spremembe lege (lega se spremeni enkrat na sličico, ne na korak dirke), največ toliko sekund (10 sličic/s; kaze: do 10,9 m): daljša
+  // tišina ne odpre večjega skoka. OCENA; pri počasnejših sličicah se hiter trk spet okrni na rezervo (varna stran).
   // DV_K, V_CELNI: vsota sprememb hitrosti lastnega avta iz prejetih udarcev v oknu ZAPORA_S je največ DV_K krat delež mase nasprotnika
   // (njegova masa deljeno s skupno) krat hitrost približevanja, ta pa največ V_CELNI (m/s; čelni trk 200 proti 200 km/h) in največ vsota največjih
   // hitrosti obeh avtov. Izmerjeno pri poštenih trkih (tests/splet-sporocilo.test.js, čelno 200 proti 200 km/h in nalet 200 km/h v stoječega,
@@ -76,10 +81,10 @@ var TRKI_SPLET = (function () {
   // približevanja (enaka avta 202 km/h, 7000 proti 165 kg 391 km/h, 7000 proti 1240 kg 341 km/h), poševni udarci v prejšnjih pregledih do 1,33.
   // DV_K 1,5 je nad tem z rezervo; trk z več kot 400 km/h približevanja je okrnjen na to mejo.
   // KNJIGA_K: v KNJIGA_S največ toliko takih meja (dva največja poštena trka v šestih sekundah).
-  const OSNOVE = [0.1, 0.2, 0.4], LEGE_N = 128, SKOK_M = 2, DV_K = 1.5, V_CELNI = 2 * 200 / 3.6, KNJIGA_K = 2;
+  const OSNOVE = [0.1, 0.2, 0.4], LEGE_N = 128, SKOK_M = 2, SKOK_S = 0.1, DV_K = 1.5, V_CELNI = 2 * 200 / 3.6, KNJIGA_K = 2;
   const zamiki = new WeakMap();   // prijateljev avto -> koliko sekund v preteklosti je postavljen (netPlace: 0,1 s, veliko polje 0,2 s)
   const znane = new WeakMap();    // prijateljev avto -> { vx, vz, w, s }: zadnja znana hitrost in starost stanja (s), ko ga netPlace zaradi starega stanja ustavi (samo za izračun odločevalca v pred; za mejo prejetega udarca ne šteje)
-  // prijateljev avto -> { t, x, z, h: zadnjih LEGE_N korakov (ura dirke, lega, odvita smer), n: število vpisanih, od: ura, od katere je zgodovina zvezna, kot: zadnja smer }
+  // prijateljev avto -> { t, x, z, h: zadnjih LEGE_N korakov (ura dirke, lega, odvita smer), n: število vpisanih, od: ura, od katere je zgodovina zvezna, tp: ura zadnje spremembe lege, kot: zadnja smer }
   const lege = new WeakMap();
   // prijateljev avto -> WeakMap(lastni avto -> { z: zapora, t: ura ob udarcu, c: ura ob začetku čakanja, d: ura zadnjega dotika,
   //   u: udarec, ki čaka na potrditev (poslji), o: ura potrditve ali izteka čakanja (0: ni je),
@@ -114,17 +119,20 @@ var TRKI_SPLET = (function () {
     return v > 0 && v < V_NAJ ? v : V_NAJ;
   }
   // lega prijateljevega avta ta korak dirke v zgodovino (pred: enkrat na korak, preden je avto premaknjen na »zdaj«). Lega, ki ni število,
-  // prekinitev korakov ali skok: zgodovina se začne znova
+  // prekinitev korakov ali skok (premik čez največjo hitrost krat čas od zadnje spremembe lege, ta največ SKOK_S, in SKOK_M): zgodovina se začne znova
   function vzorec(tuji, ura) {
-    let L = lege.get(tuji); if (!L) lege.set(tuji, L = { t: new Float64Array(LEGE_N), x: new Float64Array(LEGE_N), z: new Float64Array(LEGE_N), h: new Float64Array(LEGE_N), n: 0, od: ura, kot: 0 });
+    let L = lege.get(tuji); if (!L) lege.set(tuji, L = { t: new Float64Array(LEGE_N), x: new Float64Array(LEGE_N), z: new Float64Array(LEGE_N), h: new Float64Array(LEGE_N), n: 0, od: ura, tp: ura, kot: 0 });
     if (!Number.isFinite(tuji.x + tuji.z + tuji.h)) { L.n = 0; return; }
     let hc = 0;
     if (L.n) { const j = (L.n - 1) % LEGE_N, dt = ura - L.t[j];
       if (dt === 0) return;
       if (!(dt > 0)) { L.n = 0; L.od = ura; }
-      else { if (!(dt <= OSNOVE[0]) || !(Math.hypot(tuji.x - L.x[j], tuji.z - L.z[j]) <= vNaj(tuji) * dt + SKOK_M)) L.od = ura;
+      else { const d = Math.hypot(tuji.x - L.x[j], tuji.z - L.z[j]);
+        if (!(dt <= OSNOVE[0]) || !(d <= vNaj(tuji) * Math.min(ura - L.tp, SKOK_S) + SKOK_M)) L.od = ura;
+        if (d > 0) L.tp = ura;
         let dh = (tuji.h - L.kot) % (2 * Math.PI); if (dh > Math.PI) dh -= 2 * Math.PI; else if (dh < -Math.PI) dh += 2 * Math.PI; hc = L.h[j] + dh; } }
     else L.od = ura;
+    if (!L.n) L.tp = ura;
     const i = L.n % LEGE_N; L.t[i] = ura; L.x[i] = tuji.x; L.z[i] = tuji.z; L.h[i] = hc; L.kot = tuji.h; L.n++;
   }
   // hitrost (o.tx, o.tz: m/s na OSNOVAH; o.n: koliko osnov zvezna zgodovina doseže) in vrtenje (o.w: rad/s, najmanjše od doseženih)
@@ -320,6 +328,6 @@ var TRKI_SPLET = (function () {
     k.push({ t: ura, p, P: P * f, A, C, dx: u.Px / masa, dz: u.Pz / masa, dw: Number.isFinite(dw) ? dw : Infinity });
     return 1;
   }
-  return { ZAPORA_S, LOCI_S, NAPREJ_S, VRSTA_N, CAKA_M, CAKA_S, STAR_MS, PONOVI_MS, VN_MAX, VN_REZ_K, VN_REZ, P_NA_MV, ROB_M, DOSEG_M, V_NAJ, V_NAJ_K, W_NAJ, SUNKI_N, P_VSOTA, SKUPNO_K, KNJIGA_S, KNJIGA_K, DV_K, V_CELNI, OSNOVE, SKOK_M, vNaj, korak, zamik, odloca, pred, po, udarec, vzet, prejmi, oddaj, velja,
+  return { ZAPORA_S, LOCI_S, NAPREJ_S, VRSTA_N, CAKA_M, CAKA_S, STAR_MS, PONOVI_MS, VN_MAX, VN_REZ_K, VN_REZ, P_NA_MV, ROB_M, DOSEG_M, V_NAJ, V_NAJ_K, W_NAJ, SUNKI_N, P_VSOTA, SKUPNO_K, KNJIGA_S, KNJIGA_K, DV_K, V_CELNI, OSNOVE, SKOK_M, SKOK_S, vNaj, korak, zamik, odloca, pred, po, udarec, vzet, prejmi, oddaj, velja,
     zapis, poslji, potrjen, kopija, beri, sprejmi };
 })();

@@ -10,6 +10,8 @@
 // Po četrtem pregledu c11: hitrost prijateljevega avta za mejo šteje po spremembi njegove lege (ne po poslani hitrosti), nasprotni sunki
 // drugih nasprotnikov meje ne dvigujejo, skupna sprememba hitrosti v oknu ima absolutno mejo iz poštenega čelnega trka pri 200 km/h.
 // Postavitve starejših preverjanj zato pred udarcem peljejo dirko (vozi): kar je prej povedala poslana hitrost, zdaj pove lega.
+// Po petem pregledu c11: počasne sličice (15 do 24/s in neenakomerne). Prijateljev avto se premakne enkrat na sličico, zato dovoljeni premik
+// lege raste s časom od zadnje spremembe lege (največ SKOK_S); pošten hiter trk se ne izgubi več, absolutna meja okna ostane.
 //   node tests/splet-sporocilo.test.js
 'use strict';
 const fs = require('fs'), path = require('path');
@@ -47,7 +49,7 @@ function tek(o) {
   const rnd = seeded(o.seme || 7), lat = o.lat || 0, place = o.brez ? netPlaceStar : netPlace;
   const model = (id) => C.MODELS.find(m => m.id === id) || C.MODELS[0], mod = { 1: model(o.ma), 2: model(o.mb) };   // (o.ma, o.mb: model avta A in B; brez: prvi model)
   const telefon = (me, it) => { const race = new C.Race(T, { numAI: 0, playerGrid: me, laps: 1, phys: 'cs', playerModel: mod[me], seed: 3, remote: [{ id: 'p' + it, model: mod[it], num: it, name: 'X', grid: it }] });
-    return { ime: 'p' + me, drugi: 'p' + it, race, P: race.player, F: race.remote, buf: [], zadnjiSt: -1e9, odlocil: 0, sprejel: 0, dvojnik: 0, zavrnil: 0, poslal: 0, potrdil: 0, cel: 1, sunek: 0, udarci: [] }; };   // (cel: najmanjši delež sunka in hitrosti iz sporočila, ki je šel v vrsto; sunek: vsota vzetih, N s; udarci: [ms, N s])
+    return { ime: 'p' + me, drugi: 'p' + it, race, P: race.player, F: race.remote, buf: [], zadnjiSt: -1e9, odlocil: 0, sprejel: 0, dvojnik: 0, zavrnil: 0, poslal: 0, potrdil: 0, cel: 1, sunek: 0, udarci: [], deli: [] }; };   // (cel: najmanjši delež sunka in hitrosti iz sporočila, ki je šel v vrsto; sunek: vsota vzetih, N s; udarci: [ms, N s])
   const A = telefon(1, 2), B = telefon(2, 1), oba = [A, B]; A.race.start(); B.race.start();
   for (let k = 0; k < 8 / DT && (A.P.locked || B.P.locked); k++) { A.race.step(DT); B.race.step(DT); }
   const i0 = T.idx(60), put = (c, s, dir, sp) => { const i = T.idx(60 + s), tx = T.tx[i] * dir, tz = T.tz[i] * dir; c.x = c.px = T.px[i]; c.z = c.pz = T.pz[i]; c.h = c.ph = Math.atan2(tz, tx); c.vx = tx * sp; c.vz = tz * sp; c.w = 0; c.vl = sp; T.query(c.x, c.z, -1, c.q); };
@@ -61,25 +63,28 @@ function tek(o) {
   };
   // pred začetkom: stanja iz preteklosti, kot da telefona že vozita (avto nazaj po svoji hitrosti)
   for (const X of oba) for (let k = -(lat + 250); k < 0; k += IV) { const m = stanjeOf(X.P, k); m.x = r2(X.P.x + X.P.vx * k / 1000); m.z = r2(X.P.z + X.P.vz * k / 1000); zica.push({ at: k + lat, za: X === A ? B : A, m }); }
-  const okvirjev = Math.round((o.trajanje || 2.5) / DT / OKVIR); let prvi = null, tujeSporocilo = 0;
-  for (let f = 0; f < okvirjev; f++) {
-    const now = f * OKVIR * DT * 1000;
+  // o.okvir: korakov dirke na sličico (število ali funkcija številke sličice; brez: OKVIR). Z njim netFrame teče z uro po korakih sličice, kot
+  // v igri (dirka dohiti uro, potem netFrame z Net.now()); brez njega kot prej z uro pred koraki (stalen zamik ure, ki izida ne spremeni)
+  const okv = typeof o.okvir === 'function' ? o.okvir : () => o.okvir || OKVIR, vsehKorakov = Math.round((o.trajanje || 2.5) / DT / OKVIR) * OKVIR; let prvi = null, tujeSporocilo = 0, koraki = 0;
+  for (let f = 0; koraki < vsehKorakov; f++) {
+    const N = okv(f), now = koraki * DT * 1000, nf = o.okvir && !o.uraPrej ? (koraki + N) * DT * 1000 : now;
     // onNet: kar je prišlo po žici
     for (let i = 0; i < zica.length;) { const w = zica[i]; if (w.at > now) { i++; continue; } zica.splice(i, 1); const X = w.za, m = w.m;
       if (m.t === 'st') { X.buf.push(m); X.buf.sort((p, q) => p.k - q.k); if (X.buf.length > 40) X.buf.shift(); }
       else if (X === B && o.star) tujeSporocilo++;   // (starejša različica igre: neznano sporočilo preskoči)
-      else if (m.t === 'hit') { const r = TS.sprejmi(X.race, m, now, X.P, X.F); if (r === 1) { X.sprejel++; const Q = TS.korak(X.race, 0), u = Q[Q.length - 1], P = Math.hypot(u.Px, u.Pz); X.sunek += P; X.udarci.push([now, P]); X.cel = Math.min(X.cel, P / Math.hypot(m.px, m.pz), u.vn / m.vn); } else if (r === 2) X.dvojnik++; else X.zavrnil++; if (r) poslji(X, { t: 'hok', k: m.k, od: m.od, za: m.za }, now); }
+      else if (m.t === 'hit') { const r = TS.sprejmi(X.race, m, now, X.P, X.F); if (r === 1) { X.sprejel++; const Q = TS.korak(X.race, 0), u = Q[Q.length - 1], P = Math.hypot(u.Px, u.Pz); X.sunek += P; X.udarci.push([now, P]); const del = Math.min(P / Math.hypot(m.px, m.pz), u.vn / m.vn); X.cel = Math.min(X.cel, del); X.deli.push(del); } else if (r === 2) X.dvojnik++; else X.zavrnil++; if (r) poslji(X, { t: 'hok', k: m.k, od: m.od, za: m.za }, now); }
       else if (m.t === 'hok') { if (TS.potrjen(X.race, m, X.drugi)) X.potrdil++; } }
     const va = kmh(A.P), vb = kmh(B.P);
     for (const X of oba) for (const c of [X.P]) { c.inThr = 0; c.inBrk = 0; c.inSteer = 0; }
-    for (let s = 0; s < OKVIR; s++) { A.race.step(DT); B.race.step(DT); }
+    for (let s = 0; s < N; s++) { A.race.step(DT); B.race.step(DT); }
+    koraki += N;
     if (prvi == null && (Math.abs(kmh(A.P) - va) > 0.5 || Math.abs(kmh(B.P) - vb) > 0.5)) prvi = now;
     // netFrame: svoje stanje, udarci za drugi telefon (novi in nepotrjeni), prijateljev avto na svoje mesto
     for (const X of oba) {
-      if (now - X.zadnjiSt >= IV) { X.zadnjiSt = now; poslji(X, stanjeOf(X.P, now), now); }
-      if (o.cv === 6 && !o.brez && !(X === B && o.star)) for (const h of TS.poslji(X.race, now)) { if (h.at === Math.round(now)) X.odlocil++; X.poslal++; poslji(X, h, now); }
+      if (nf - X.zadnjiSt >= IV) { X.zadnjiSt = nf; poslji(X, stanjeOf(X.P, nf), nf); }
+      if (o.cv === 6 && !o.brez && !(X === B && o.star)) for (const h of TS.poslji(X.race, nf)) { if (h.at === Math.round(nf)) X.odlocil++; X.poslal++; poslji(X, h, nf); }
       else if (o.brez) X.odlocil += TS.oddaj(X.race).length;
-      if (X.buf.length) place(X.F, X.buf, now, LAG);
+      if (X.buf.length) place(X.F, X.buf, nf, LAG);
     }
   }
   const al = (c) => (c.vx * T.tx[i0] + c.vz * T.tz[i0]) * 3.6;
@@ -361,6 +366,20 @@ for (const [ime, sc] of [['od zadaj', ZADAJ], ['čelno', CELNO]]) {
       const b = napad({ opis: 'žaga', N: 1, s: 6, lega: zaga, udarec: (g, i, c, d) => i % 12 === 0 ? [-c, -d] : null });
       check('napad z lego (nalet 360 km/h po legi in skok nazaj, 6 s; žaga): okno pod absolutno mejo, v 6 s največ KNJIGA_K takih; žaga pri meji rezerve', [a, a2].every(x => x.cel && x.vzetih >= 1 && x.okno <= x.dvAbs + 0.05 && x.vse <= TS.KNJIGA_K * x.dvAbs + 0.05) && b.cel && b.okno <= b.rez + 0.05,
         [a, a2, b].map(izpis).join('; ') + ` (absolutna meja okna ${kmh1(a.dvAbs)} in ${kmh1(a2.dvAbs)} km/h)`); }
+    // peti pregled c11: lega napadalca se spremeni samo enkrat na sličico (vsakih 8 ali 12 korakov, vmes stoji; po popravku počasnih sličic
+    // to ni več skok lege). Nalet po legi, tudi trije nasprotniki hkrati, ostane pod absolutno mejo okna in KNJIGA_K takih v KNJIGA_S;
+    // dolga tišina ne odpre skoka: 1 s mirovanja in skok 17 m tik pred udarcem je skok lege (zgodovina znova; vzame se toliko kot brez skoka,
+    // ko se lastni avto s 72 km/h sam približuje stoječemu); skok 10 m (do vNaj · SKOK_S + SKOK_M) šteje kot vožnja in ostane pod absolutno mejo
+    { const stop = (lega, K) => { const z = []; return (G, g, A, i, c, d) => { if (i % K === 0 || !z[g]) { lega(G, g, A, i, c, d); z[g] = [G.x, G.z]; } else { G.x = z[g][0]; G.z = z[g][1]; } }; };
+      const nalet = (kot) => (G, g, A, i, c, d) => { const k = (g - 1) * kot, px = c * Math.cos(k) - d * Math.sin(k), pz = d * Math.cos(k) + c * Math.sin(k), f = (i % 60) / 36, r = f < 1 ? 36 - 30 * f : 6; G.x = A.x + px * r; G.z = A.z + pz * r; G.h = Math.atan2(-pz, -px); G.vx = -px * 100; G.vz = -pz * 100; G.w = 0; };
+      const sunek = (kot) => (g, i, c, d) => { const k = (g - 1) * kot; return i % 60 === 40 ? [-(c * Math.cos(k) - d * Math.sin(k)), -(d * Math.cos(k) + c * Math.sin(k))] : null; };
+      const izidi = [];
+      for (const K of [8, 12]) for (const [ml, mt] of [['kaze', 'kaze'], ['kaze', 'kamen'], ['mravlja', 'kamen']]) for (const N of [1, 3]) izidi.push(napad({ opis: `${N} × ${ml}-${mt} vsakih ${K}`, N, ml, mt, s: 6, lega: stop(nalet(N === 1 ? 0 : 0.7), K), udarec: N === 1 ? (g, i, c, d) => sunek(0)(1, i, c, d) : sunek(0.7) }));
+      const tisina = (skok) => { let z = null; return (G, g, A, i, c, d) => { const f = i % 144; if (f === 0 || !z) z = [A.x + c * (30 + skok), A.z + d * (30 + skok)]; if (f === 120) { z[0] -= c * skok; z[1] -= d * skok; } G.x = z[0]; G.z = z[1]; G.h = Math.atan2(-d, -c); G.vx = -c * 300; G.vz = -d * 300; G.w = 0; }; };
+      const [t0, t, t10] = [0, 17, 10].map(skok => napad({ opis: skok ? `tišina 1 s in skok ${skok} m` : 'tišina brez skoka', N: 1, s: 6, lega: tisina(skok), udarec: (g, i, c, d) => i % 144 === 122 ? [-c, -d] : null }));
+      check('napad z lego enkrat na sličico (nalet po legi vsakih 8 in 12 korakov, 1 in 3 nasprotniki; tišina 1 s in skok 17 m): okno pod absolutno mejo, v 6 s največ KNJIGA_K takih; skok 17 m po tišini ne doda nič',
+        izidi.every(x => x.cel && x.vzetih >= 1 && x.okno <= x.dvAbs + 0.05 && x.vse <= TS.KNJIGA_K * x.dvAbs + 0.05) && t.cel && t.vzetih >= 1 && t.okno <= t0.okno + 0.05 && t10.okno <= t10.dvAbs + 0.05,
+        [...izidi, t0, t, t10].map(izpis).join('; ') + ` (absolutne meje okna ${[...new Set(izidi.map(x => kmh1(x.dvAbs)))].join(', ')} km/h)`); }
   }
   // pošten trk pri 200 km/h (čelni 200 proti 200 km/h, nalet 200 km/h v stoječega; enaka avta, 7000 proti 165 kg in obratno, 5300 proti
   // 798 kg; zakasnitev 0, 50 in 150 ms): sporočilo gre v vrsto neokrnjeno (delež 1), nobeno ni zavrnjeno
@@ -370,6 +389,20 @@ for (const [ime, sc] of [['od zadaj', ZADAJ], ['čelno', CELNO]]) {
     C.setTest({ cv: 6 });
     const slabi = izidi.filter(x => !(x.n >= 1 && x.zavr === 0 && x.cel > 0.999 && x.cela)), naj = izidi.reduce((a, b) => b.dv > a.dv ? b : a);
     check('pošten trk pri 200 km/h (čelni in nalet; enaka avta, težek proti lahkemu in obratno; zakasnitev do 150 ms): neokrnjen', slabi.length === 0, `${izidi.length} tekov, okrnjenih ${slabi.length}${slabi.length ? ' (' + slabi.map(x => `${x.opis}: delež ${x.cel.toFixed(2)}`).join(', ') + ')' : ''}; največji udarec ${naj.opis}: ${(naj.dv * 3.6).toFixed(0)} km/h`); }
+  // peti pregled c11, počasne sličice: prijateljev avto se premakne enkrat na sličico (netFrame po korakih sličice), dirka pa naredi 5 do 8
+  // korakov. Prej je bil premik ene sličice (300 km/h pri 20/s: 4,2 m) nad dovoljenim za en korak, zgodovina lege se je vsako sličico začela
+  // znova in pošten hiter trk je bil potrjen, a ne vzet. 15, 20 in 24 sličic/s in neenakomerne 15 do 30/s; nalet 250 v 120 in 300 v 150 km/h;
+  // zakasnitev 0, 50 in 150 ms; brez izgube in z izgubo 10 %: odločevalec odloči, prejemnik prvi udarec vzame neokrnjen
+  { const izidi = [];
+    for (const [ime, sc] of [['250 v 120', { a: [0, 1, 250], b: [30, 1, 120] }], ['300 v 150', { a: [0, 1, 300], b: [30, 1, 150] }]]) for (const [sl, K] of [['15/s', 8], ['20/s', 6], ['24/s', 5], ['15–30/s', 0]]) for (const lat of [0, 50, 150]) for (const izguba of [0, 0.1]) for (const seme of [3, 11, 29, 47]) {
+      const r = seeded(seme * 13 + 5), kor = [], okvir = K || ((f) => { while (kor.length <= f) kor.push(4 + Math.floor(r() * 5)); return kor[f]; });
+      const x = tek({ cv: 6, sc, lat, izguba, seme, okvir, trajanje: 3 });
+      izidi.push({ opis: `${ime} ${sl} ${lat} ms${izguba ? ' z izgubo' : ''} seme ${seme}`, sl, odl: x.A.odlocil, n: x.B.sprejel, del: x.B.deli.length ? x.B.deli[0] : 0, cela: x.cela }); }
+    C.setTest({ cv: 6 });
+    const brez = izidi.filter(x => !x.odl), izg = izidi.filter(x => x.odl && !x.n), okr = izidi.filter(x => x.n && !(x.del > 0.999)), necele = izidi.filter(x => !x.cela);
+    const po = (sez) => ['15/s', '20/s', '24/s', '15–30/s'].map(sl => `${sl} ${sez.filter(x => x.sl === sl).length}`).join(', ');
+    check('počasne sličice (15, 20, 24/s in neenakomerne 15–30/s; nalet 250 v 120 in 300 v 150 km/h; zakasnitev 0, 50, 150 ms; z izgubo 10 % in brez): noben pošten trk izgubljen ali okrnjen', brez.length + izg.length + okr.length + necele.length === 0,
+      `${izidi.length} tekov; brez odločitve ${brez.length}, izgubljenih ${izg.length} (${po(izg)}), prvi udarec okrnjen ${okr.length} (${po(okr)})${okr.length ? ', najmanjši delež ' + Math.min(...okr.map(x => x.del)).toFixed(2) : ''}`); }
   C.setTest({});
 }
 
