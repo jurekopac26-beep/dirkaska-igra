@@ -51,6 +51,12 @@
     if (u + v <= 1) { const a = tmGH(i, j); return a + u * (tmGH(i + 1, j) - a) + v * (tmGH(i, j + 1) - a); }
     const d = tmGH(i + 1, j + 1); return d + (1 - u) * (tmGH(i, j + 1) - d) + (1 - v) * (tmGH(i + 1, j) - d);
   }
+  function tmGround0(x, z) {   // the same surface before def.prostDoOgraje's clearing (vrClear): the race day's barriers behind the hairpins' blocks keep their height
+    const G = API.VR.G, gx = clamp((x - G.x0) / VRC, 0, G.nx - 1.001), gz = clamp((z - G.z0) / VRC, 0, G.nz - 1.001), i = Math.floor(gx), j = Math.floor(gz), u = gx - i, v = gz - j;
+    const H = (i, j) => tmH(G.x0 + i * VRC, G.z0 + j * VRC);
+    if (u + v <= 1) { const a = H(i, j); return a + u * (H(i + 1, j) - a) + v * (H(i, j + 1) - a); }
+    const d = H(i + 1, j + 1); return d + (1 - u) * (H(i, j + 1) - d) + (1 - v) * (H(i + 1, j) - d);
+  }
   function tmSlope(x, z) { const a = tmGround(x - 2.5, z), b = tmGround(x + 2.5, z), c = tmGround(x, z - 2.5), d = tmGround(x, z + 2.5); return Math.hypot(b - a, d - c) / 5; }
   const TMCOL = [0, 0, 0];
   let TMT = null;   // the measured hue's multiplier for what grows on the ground (World.rastje.tla, Realizem G); null: the game's own colours, to the number
@@ -651,7 +657,7 @@
         exclPush(x, z, 2.5); nSide++; }
     }
 
-    if (World.ext && World.ext.tianmenDan) World.ext.tianmenDan({ scen, CR, excl, crSoft, N, sStart, sFin, onBr, padS, padF }, { gy: tmGround, near: vrNear, slope: tmSlope, exclPush, onSide });   // the race day: js/world-tianmen-dan.js
+    if (World.ext && World.ext.tianmenDan) World.ext.tianmenDan({ scen, CR, excl, crSoft, N, sStart, sFin, onBr, padS, padF }, { gy: tmGround, gy0: tmGround0, bar: out.barKind, near: vrNear, slope: tmSlope, exclPush, onSide });   // the race day: js/world-tianmen-dan.js
 
     /* ---- spectators: the start and the finish, the checkpoints, every fourth bend, a few groups along the road ---- */
     {
