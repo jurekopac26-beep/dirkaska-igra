@@ -466,7 +466,7 @@ Pregled 3. 12. 2026 (seja P40, biketraveler, samo branje): zakaj sta Trki M1 (#1
 
 ## eljem-realizem
 
-23. 12. 2026, jure.kopac26 (nad #2198, veja `dodelava/eljem-odgovori-2312`). **Odločeno 23. 12. 2026:** trg, vrt in park **B, tlak in zelenje po obrisih OSM**; rastje: oljke in palme ostanejo, drevesa **redkejša**; živali **A, nazaj ob cesto** (štorklje, dodani osli). Vožnja enaka. Izvedeno: `docs/proge/eljem.md`, »Odgovori 23. 12.«. Odprto: `eljem-visina`.
+23. 12. 2026, jure.kopac26 (nad #2198, veja `dodelava/eljem-odgovori-2312`). **Odločeno 23. 12. 2026:** trg, vrt in park **B, tlak in zelenje po obrisih OSM**; rastje: oljke in palme ostanejo, drevesa **redkejša**; živali **A, nazaj ob cesto** (štorklje, dodani osli). Vožnja pri teh treh enaka. Višina ceste (`eljem-visina-23-12`) **A, popravi po javnem modelu višin** (izjema »spremeni vožnjo« samo za El Jem; nov `recId` `eljem3`). Izvedeno: `docs/proge/eljem.md`, »Odgovori 23. 12.«.
 
 ## dodelava-hiva
 
