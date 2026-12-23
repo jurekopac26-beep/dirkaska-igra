@@ -62,14 +62,14 @@
   const run = (root, matV, gT, near0, bad, seed, E, C) => {
     const T = API.T; if (!T || !T.br || !T.wAt || !gT || !near0 || !root || !matV) return null;
     const near = latOf(T, near0), R = rng(seed), soft = softScen(root, matV);
-    const tla = C.fade && BT.fadeSoil ? BT.fadeSoil(root) : null, lay = tla ? tla.add : (...a) => soil(soft, ...a);   // (C.fade: the patches with a soft edge)
+    const tla = C.fade && BT.fadeSoil ? BT.fadeSoil(root, C.fade) : null, lay = tla ? tla.add : (...a) => soil(soft, ...a);   // (C.fade: the patches with a soft edge)
     const st = band(soft, lay, near, gT, bad, R, C); st.rob = edge(lay, near, gT, bad, R, E);
     soft.done(); if (tla) tla.done(); return st;
   };
 
   /* Chapman's Peak: the colours of js/world-chase-bt25.js (ochre sand, granite grit, restio litter, grey-green lichen and shrubs) */
   const CPE = { step: 2.4, share: 0.55, col: (R) => R() < 0.6 ? vary(mix3([0.55, 0.55, 0.52], [0.6, 0.6, 0.56], R()), R, 0.015) : vary(mix3([0.66, 0.58, 0.44], [0.7, 0.62, 0.47], R()), R, 0.015) };
-  const CPF = { fade: 1, step: 3.4, n: 3, from: 6, reach: 58, pw: 1.25, drop: 6, rise: 45, maxSl: 1.4,
+  const CPF = { fade: { ro: -1, skip: (x, z, r) => BT.onSide(x, z, r) }, step: 3.4, n: 3, from: 6, reach: 58, pw: 1.25, drop: 6, rise: 45, maxSl: 1.4,
     keep: (d) => d < 20 ? 0.85 : 0.6,
     pick: (R, d, s) => { const r = R();
       if (s > 0.8) return null;   // (the steep rock stays its own face: flat patches stood out there as pale polygons, #1627)

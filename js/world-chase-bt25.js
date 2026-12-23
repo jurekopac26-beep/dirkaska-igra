@@ -27,7 +27,7 @@
   const bank = (root, matV, gT, bad, seed, C) => {
     const T = API.T, near = API.vrNear, st = { breg: 0, bregSopi: 0, bregGrmi: 0 };
     if (!T || !T.br || !near || !root || !matV) return st;
-    const R = rng(seed), soft = softScen(root, matV), tla = C.fade && API.chaseBt.fadeSoil ? API.chaseBt.fadeSoil(root) : null, N = T.px.length;
+    const R = rng(seed), soft = softScen(root, matV), tla = C.fade && API.chaseBt.fadeSoil ? API.chaseBt.fadeSoil(root, C.fade) : null, N = T.px.length;
     const slope = (x, z) => { const d = 0.8, a = gT(x + d, z) - gT(x - d, z), b = gT(x, z + d) - gT(x, z - d); return Math.hypot(a, b) / (2 * d); };
     for (let i = 0; i < N; i += Math.max(1, Math.round(C.step / T.ds))) for (const sd of [-1, 1]) {
       const bar = sd > 0 ? T.br[i] : T.bl[i];
@@ -55,13 +55,13 @@
      and the rusty restio litter in low patches, at its outer edge restio tufts; on the bank the grey-green lichen and the ochre soil in
      patches, restio tufts and the grey-green and silvery fynbos cushions where it is gentle enough. The patches with a soft edge
      (BT.fadeSoil) and none on the steep rock: with a hard rim they stood there as pale polygons (#1627). */
-  const CPV = { fade: 1, step: 2.6, share: 0.4, foot: 0.3,
+  const CPV = { fade: { ro: -1, skip: (x, z, r) => BT.onSide(x, z, r) }, step: 2.6, share: 0.4, foot: 0.3,
     patch: (R) => { const r = R();
       return r < 0.4 ? { col: vary(mix3([0.66, 0.58, 0.44], [0.7, 0.62, 0.47], R()), R, 0.015), r: 0.8 + R() * 1.0 }   // (ochre sandy soil)
         : r < 0.75 ? { col: vary(mix3([0.55, 0.55, 0.52], [0.6, 0.6, 0.56], R()), R, 0.015), r: 0.6 + R() * 0.8 }   // (granite grit)
         : { col: vary([0.56, 0.44, 0.31], R, 0.015), r: 0.7 + R() * 0.8 }; },   // (restio litter)
     tuft: (R) => vary(mix3([0.55, 0.42, 0.28], [0.47, 0.47, 0.3], R()), R, 0.03) };
-  const CPB = { fade: 1, step: 2.4, n: 3, reach: 7, share: 0.35, patchSl: 0.8, maxSl: 1.6, sl: 0.9, bushShare: 0.55,
+  const CPB = { fade: { ro: -1, skip: (x, z, r) => BT.onSide(x, z, r) }, step: 2.4, n: 3, reach: 7, share: 0.35, patchSl: 0.8, maxSl: 1.6, sl: 0.9, bushShare: 0.55,
     patch: (R, sl) => { const r = R();
       return r < 0.45 ? { col: vary(mix3([0.5, 0.53, 0.44], [0.55, 0.57, 0.48], R()), R, 0.015), r: 0.9 + R() * 1.2 }   // (grey-green lichen, low fynbos)
         : r < 0.8 || sl > 1.1 ? { col: vary(mix3([0.62, 0.53, 0.4], [0.66, 0.57, 0.43], R()), R, 0.015), r: 0.8 + R() * 1.0 }   // (ochre soil, sandstone grit)

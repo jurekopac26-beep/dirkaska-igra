@@ -21,7 +21,7 @@
   const verge = (root, matV, gT, seed, C, off) => {
     const T = API.T, near = API.vrNear, st = { zaplate: 0, sopi: 0 };
     if (!T || !T.br || !near || !root || !matV) return st;
-    const R = rng(seed), soft = softScen(root, matV), tla = C.fade && API.chaseBt.fadeSoil ? API.chaseBt.fadeSoil(root) : null, w = T.w, e0 = w + 0.9, N = T.px.length;
+    const R = rng(seed), soft = softScen(root, matV), tla = C.fade && API.chaseBt.fadeSoil ? API.chaseBt.fadeSoil(root, C.fade) : null, w = T.w, e0 = w + 0.9, N = T.px.length;
     for (let i = 0; i < N; i += Math.max(1, Math.round(C.step / T.ds))) for (const sd of [-1, 1]) {
       const r0 = R(), r1 = R(), r2 = R(), r3 = R(), bar = sd > 0 ? T.br[i] : T.bl[i], e1 = bar - 0.35;
       if (!(e1 - e0 > 0.9)) continue;
