@@ -6,7 +6,7 @@ Novost, ki jo je uporabnik izbral 5. 11. 2026: voziš po odprti cesti ali avtoce
 
 ## Na kratko
 
-- Nov način **Endless traffic** v izbiri načina (Single race). Izbereš odprto cesto in avto, štartaš leteče (~80 km/h), okoli tebe je promet obeh smeri: avti, kombiji, avtobusi in tovornjaki (brez motorjev, kolesarjev in pešcev).
+- Nov način **Endless traffic** v izbiri načina (Single race). Izbereš odprto cesto in avto, štartaš leteče (~80 km/h), okoli tebe je promet obeh smeri: avti, kombiji, avtobusi in tovornjaki (brez motoristov, kolesarjev in pešcev; motorjev ni od odločitve 29. 11. 2026).
 - **Točke**: za hitrost (vsak meter nad 60 km/h, več pri večji hitrosti) in za tesna prehitevanja ali srečanja (manj kot 1 m prostora); zaporedna tesna prehitevanja dvigujejo niz (×2 … ×5).
 - **Promet se gosti** s prevoženo razdaljo (+20 % na km, do 4-kratne gostote dvoboja v prometu).
 - **Konec ob trku** s prometom ali ob hudem udarcu v ograjo ali steno; dotik brez sunka samo prekine niz.
