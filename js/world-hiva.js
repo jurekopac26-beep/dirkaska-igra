@@ -301,14 +301,13 @@
       box(g, bx, y0 + hh, bz, Lb, 0.5, Wb, ang, wc.map(v => v * 0.93), [0.72, 0.64, 0.52]);
     };
     for (const [bx, bz, Lb, Wb, ang, Hb, k0] of LD.bld) {
-      const own = !!(API.hvOutline && API.hvOutline(bx, bz));   // (realizem 15: OSM way 555904126 by the road, at the east gate: its box over the asphalt and the gate, its outline beside both)
-      if (!own && nearLandmark(bx, bz, Math.max(Lb, Wb) / 2 + 4)) continue;   // (the walls and the minarets are the landmark's)
+      if (nearLandmark(bx, bz, Math.max(Lb, Wb) / 2 + 4)) continue;   // (the walls and the minarets are the landmark's)
       const ca = Math.cos(ang), sa = Math.sin(ang), corners = [[Lb / 2, Wb / 2], [Lb / 2, -Wb / 2], [-Lb / 2, Wb / 2], [-Lb / 2, -Wb / 2]].map(([a, b]) => [bx + ca * a - sa * b, bz + sa * a + ca * b]);
       let clash = false, y0 = 1e9; for (const [cx, cz] of corners.concat([[bx, bz]])) { const n = nrNear(cx, cz); if (n.i >= 0 && n.dd < 1.2) clash = true; y0 = Math.min(y0, nrGround(cx, cz)); }
-      if ((clash && !own) || Lb < 2.2 || Wb < 2.2) continue;
+      if (clash || Lb < 2.2 || Wb < 2.2) continue;
       const g = scen.get(bx, bz), hk = crH(bx, bz, 11), area = Lb * Wb, big = k0 === 5 || k0 === 6 || k0 === 9 || area > 240;
       const hh = Hb || (big ? (2 + Math.floor(hk * 2)) * 3.1 : area < 45 || k0 === 4 ? 3 + hk : 3.4 + hk * 2.6);
-      const wb = WALL[Math.floor(crH(bx, bz, 12) * WALL.length)], wc = own ? wb.slice() : vary(wb, R, 0.05);
+      const wc = vary(WALL[Math.floor(crH(bx, bz, 12) * WALL.length)], R, 0.05);
       if (!(API.hvHouse && API.hvHouse(g, bx, bz, y0, hh, wc, R))) house(g, bx, bz, Lb, Wb, ang, y0, hh, wc);   // (realizem 15: the building by the pond by its outline)
       nBld++; CR.block(bx, bz, Lb, Wb, ang); exclPush(bx, bz, Math.max(Lb, Wb) / 2 + 2);
     }
