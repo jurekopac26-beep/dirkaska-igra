@@ -164,8 +164,9 @@
         for (let k = 1; k < n; k++) { const o = -w + k * 2 * w / n; g.quadUp(Pt(i, o - 0.075, y), Pt(i, o + 0.075, y), Pt(i + 2, o + 0.075, y), Pt(i + 2, o - 0.075, y), [WL, WL, WL, WL]); }
       }
       // the zebra crossings: bars 45 cm wide along the road, 4 m long, across the whole width; a stop line before those with traffic lights
-      const HY = (p) => T.hy[p[3]] + y;
-      const bar2 = (g, s0, s1, o0, o1) => { const a = atSf(s0, o0), b = atSf(s0, o1), c = atSf(s1, o1), d = atSf(s1, o0); g.quadUp([a[0], HY(a), a[1]], [b[0], HY(b), b[1]], [c[0], HY(c), c[1]], [d[0], HY(d), d[1]], [WL, WL, WL, WL]); };
+      // (their height between the samples as the asphalt's, not the nearest sample's: on a slope that one hid them under the asphalt)
+      const hyF = (s) => { const [i, j, t] = fr(s / ds); return lerp(T.hy[i], T.hy[j], t); };
+      const bar2 = (g, s0, s1, o0, o1) => { const a = atSf(s0, o0), b = atSf(s0, o1), c = atSf(s1, o1), d = atSf(s1, o0), y0 = hyF(s0) + 0.034, y1 = hyF(s1) + 0.034; g.quadUp([a[0], y0, a[1]], [b[0], y0, b[1]], [c[0], y1, c[1]], [d[0], y1, d[1]], [WL, WL, WL, WL]); };
       for (const c of CROSS) {
         if (c.s < 6 || c.s > L - 6) continue;
         const i = T.idx(c.s), w = T.wAt(i), g = gm.get(T.px[i], T.pz[i]);
@@ -174,9 +175,9 @@
       }
       bar2(gm.get(T.px[T.startIdx], T.pz[T.startIdx]), sStart - 0.25, sStart + 0.25, -T.wAt(T.startIdx), T.wAt(T.startIdx));   // (the start's line)
       gm.addTo(root, lMat, false, true);
-      const iF = T.idx(sFin), wF = T.wAt(iF), gq = new GB(true), uM = Math.round(wF * 2 / 0.8) / 16, HYp = (p) => T.hy[p[3]];   // the finish's chequered line
+      const iF = T.idx(sFin), wF = T.wAt(iF), gq = new GB(true), uM = Math.round(wF * 2 / 0.8) / 16, yA = hyF(sFin - 0.8) + 0.034, yC = hyF(sFin + 0.8) + 0.034;   // the finish's chequered line
       const a = atSf(sFin - 0.8, -wF), b = atSf(sFin - 0.8, wF), c = atSf(sFin + 0.8, wF), d = atSf(sFin + 0.8, -wF);
-      gq.quadUp([a[0], HYp(a) + 0.04, a[1]], [b[0], HYp(b) + 0.04, b[1]], [c[0], HYp(c) + 0.04, c[1]], [d[0], HYp(d) + 0.04, d[1]], [W1, W1, W1, W1], [[0, 0], [uM, 0], [uM, 0.5], [0, 0.5]]);
+      gq.quadUp([a[0], yA, a[1]], [b[0], yA, b[1]], [c[0], yC, c[1]], [d[0], yC, d[1]], [W1, W1, W1, W1], [[0, 0], [uM, 0], [uM, 0.5], [0, 0.5]]);
       tex.checker.repeat.set(1, 1); addM(gq, new THREE.MeshLambertMaterial({ map: tex.checker }));
     }
 
@@ -295,7 +296,19 @@
     const bus = (g, x, y, z, ang, len) => { box(g, x, y + 0.3, z, len, 2.9, 2.5, ang, [0.86, 0.88, 0.86], [0.2, 0.52, 0.32]); box(g, x, y + 1.5, z, len + 0.04, 1.05, 2.54, ang, GLASS, GLASS); };
     for (const m of solid.filter(m => m.kind === 'buspark')) {
       const o = obb(m.pts), nb = Math.max(1, Math.min(4, Math.floor(o.W / 3.6)));
-      for (let k = 0; k < nb; k++) { const v = (k - (nb - 1) / 2) * 3.6, x = o.x - o.s * v, z = o.z + o.c * v; bus(scen.get(x, z), x, nrGround(x, z), z, o.ang, Math.min(10.5, o.L - 2)); }
+      // where the race's barriers run through the park each bus stands at the nearest place clear of them, of the houses, of the side roads and
+      // of the other buses; one without such a place within 14 m is left out
+      const len = Math.min(10.5, o.L - 2), put = [], hs = SD.bld.filter(b => Math.hypot(b[0] - o.x, b[1] - o.z) < 40 + Math.hypot(b[2], b[3]) / 2 && !inMark(b[0], b[1]));
+      const inHouse = (x, z) => hs.some(([bx, bz, Lb, Wb, a]) => { const c = Math.cos(a), s = Math.sin(a), dx = x - bx, dz = z - bz; return Math.abs(dx * c + dz * s) < Lb / 2 + 0.6 && Math.abs(-dx * s + dz * c) < Wb / 2 + 0.6; });
+      const room = (x, z) => {
+        for (const [px, pz] of put) { const dx = x - px, dz = z - pz; if (Math.abs(dx * o.c + dz * o.s) < len + 0.8 && Math.abs(-dx * o.s + dz * o.c) < 3.4) return false; }
+        for (let u = -3; u <= 3; u++) for (const w of [-1.25, 0, 1.25]) { const x1 = x + o.c * u * len / 6 - o.s * w, z1 = z + o.s * u * len / 6 + o.c * w; if (nrNear(x1, z1).dd < 1 || inHouse(x1, z1) || naCesti(x1, z1, 0)) return false; }
+        return true;
+      };
+      for (let k = 0; k < nb; k++) { const v = (k - (nb - 1) / 2) * 3.6, x0 = o.x - o.s * v, z0 = o.z + o.c * v; let best = room(x0, z0) ? [x0, z0] : null;
+        for (let r = 0.5; !best && r <= 14; r += 0.5) for (let q = 0, n = Math.ceil(r * 6); q < n && !best; q++) { const a = q / n * TAU, x = x0 + Math.cos(a) * r, z = z0 + Math.sin(a) * r; if (room(x, z)) best = [x, z]; }
+        if (!best) continue;
+        const [x, z] = best; put.push(best); bus(scen.get(x, z), x, nrGround(x, z), z, o.ang, len); CR.block(x, z, len, 2.5, o.ang); exclPush(x, z, len / 2 + 0.5); }
       CR.block(o.x, o.z, o.L, o.W, o.ang); exclPush(o.x, o.z, Math.max(o.L, o.W) / 2); nMark++;
     }
 
@@ -438,6 +451,7 @@
     }
 
     if (API.seRealizem15) API.seRealizem15({ T, scen, out, exclPush, inBld, bar, vergeRow });   // what OSM maps by the road and this world did not draw yet (js/world-realizem15-seoul.js); before the lamps and the trees, which keep clear of it
+    if (World.ext.seoulDan) out.seoulDan = World.ext.seoulDan({ T, scen, CR, exclPush, excluded, inBld, bar, nearCross, cross: CROSS, SC, naCesti, sStart, sFin, L });   // the race day by the road (js/world-seoul-dan.js)
 
     /* ---- the lamps along the road: slim grey posts with an arm over the verge (OSM has none here); on the left in the park, both sides in
        the town ---- */
@@ -509,8 +523,10 @@
       if (k === 4 || k === 5) continue;
       const pts = flat2(fl);
       for (let q = 0; q + 1 < pts.length; q++) {
-        const [ax, az] = pts[q], [bx, bz] = pts[q + 1], len = Math.hypot(bx - ax, bz - az); if (len < 0.6) continue;
-        const mx = (ax + bx) / 2, mz = (az + bz) / 2, nn = nrNear(mx, mz); if (nn.i >= 0 && nn.dd < 1.2 || nrDist(mx, mz) > 60) continue;
+        const [ax, az] = pts[q], [bx, bz] = pts[q + 1], len0 = Math.hypot(bx - ax, bz - az); if (len0 < 0.6) continue;
+        const cx = (ax + bx) / 2, cz = (az + bz) / 2, inRoad = (x, z) => { const nn = nrNear(x, z); return nn.i >= 0 && nn.dd < 1.2; }; if (inRoad(cx, cz) || nrDist(cx, cz) > 60) continue;
+        const ux = (bx - ax) / len0, uz = (bz - az) / len0, reach = (sg) => { for (let d = 0.5; d < len0 / 2; d += 0.5) if (inRoad(cx + ux * sg * d, cz + uz * sg * d)) return d - 0.5; return inRoad(cx + ux * sg * len0 / 2, cz + uz * sg * len0 / 2) ? Math.max(0, len0 / 2 - 0.5) : len0 / 2; };
+        const r0 = reach(-1), r1 = reach(1), whole = r0 + r1 >= len0 - 1e-9, len = whole ? len0 : r0 + r1, mx = whole ? cx : cx + ux * (r1 - r0) / 2, mz = whole ? cz : cz + uz * (r1 - r0) / 2; if (len < 0.6) continue;   // (cut back where an end reaches over the race's barriers)
         const y = nrGround(mx, mz), ang = Math.atan2(bz - az, bx - ax), g = scen.get(mx, mz);
         if (k === 2) box(g, mx, y - 0.2, mz, len + 0.3, 1.4, 1.0, ang, vary([0.26, 0.36, 0.2], R, 0.08), [0.3, 0.42, 0.22], true);
         else if (k === 3) box(g, mx, y, mz, len + 0.1, 1.2, 0.08, ang, [0.3, 0.32, 0.33], null, true);
