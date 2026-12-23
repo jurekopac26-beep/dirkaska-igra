@@ -21,11 +21,11 @@
   "jsMs": 1.03
  },
  "nring": {
-  "calls": 178,
-  "maxCalls": 205,
-  "kverts": 391,
-  "maxKverts": 422,
-  "jsMs": 2.76
+  "calls": 176,
+  "maxCalls": 204,
+  "kverts": 384,
+  "maxKverts": 415,
+  "jsMs": 3.86
  },
  "spa": {
   "calls": 190,
@@ -35,11 +35,11 @@
   "jsMs": 1.24
  },
  "rbring": {
-  "calls": 216,
-  "maxCalls": 272,
-  "kverts": 360,
-  "maxKverts": 449,
-  "jsMs": 1.07
+  "calls": 223,
+  "maxCalls": 284,
+  "kverts": 370,
+  "maxKverts": 467,
+  "jsMs": 1.09
  },
  "caracoles": {
   "calls": 181,
@@ -112,11 +112,11 @@
   "jsMs": 1.41
  },
  "silkeborg": {
-  "calls": 238,
-  "maxCalls": 293,
-  "kverts": 440,
-  "maxKverts": 522,
-  "jsMs": 1.01
+  "calls": 237,
+  "maxCalls": 291,
+  "kverts": 450,
+  "maxKverts": 536,
+  "jsMs": 1.8
  },
  "kagerod": {
   "calls": 226,
@@ -126,11 +126,11 @@
   "jsMs": 1.4
  },
  "sosnova": {
-  "calls": 198,
-  "maxCalls": 244,
-  "kverts": 424,
-  "maxKverts": 597,
-  "jsMs": 0.66
+  "calls": 199,
+  "maxCalls": 245,
+  "kverts": 392,
+  "maxKverts": 561,
+  "jsMs": 1.36
  },
  "izoard": {
   "calls": 169,
@@ -158,7 +158,7 @@
   "maxCalls": 264,
   "kverts": 661,
   "maxKverts": 855,
-  "jsMs": 1.2
+  "jsMs": 2.16
  },
  "kotor": {
   "calls": 210,
@@ -294,11 +294,11 @@
   "jsMs": 3.6
  },
  "killar": {
-  "calls": 152,
-  "maxCalls": 177,
-  "kverts": 332,
-  "maxKverts": 388,
-  "jsMs": 1.5
+  "calls": 148,
+  "maxCalls": 162,
+  "kverts": 333,
+  "maxKverts": 382,
+  "jsMs": 2.03
  },
  "luanda": {
   "calls": 135,
@@ -386,10 +386,10 @@
  },
  "quezaltepeque": {
   "calls": 239,
-  "maxCalls": 268,
-  "kverts": 443,
-  "maxKverts": 536,
-  "jsMs": 0.81
+  "maxCalls": 266,
+  "kverts": 446,
+  "maxKverts": 539,
+  "jsMs": 1.73
  },
  "aguascalientes": {
   "calls": 203,
@@ -427,11 +427,11 @@
   "jsMs": 1.69
  },
  "savusavu": {
-  "calls": 178,
-  "maxCalls": 213,
-  "kverts": 529,
-  "maxKverts": 640,
-  "jsMs": 1.13
+  "calls": 179,
+  "maxCalls": 215,
+  "kverts": 525,
+  "maxKverts": 639,
+  "jsMs": 2.06
  },
  "koror": {
   "calls": 163,
@@ -554,13 +554,13 @@
  },
  "gneca-nring": {
   "cars": 101,
-  "calls": 160,
-  "maxCalls": 171,
-  "kverts": 441,
-  "maxKverts": 454,
+  "calls": 162,
+  "maxCalls": 172,
+  "kverts": 445,
+  "maxKverts": 456,
   "fill": 0,
   "maxFill": 0,
-  "jsMs": 1.38,
+  "jsMs": 2.24,
   "quiet": 89
  },
  "gneca-spa": {
@@ -576,13 +576,13 @@
  },
  "gneca-killar": {
   "cars": 61,
-  "calls": 176,
-  "maxCalls": 198,
-  "kverts": 399,
-  "maxKverts": 467,
-  "fill": 4.5,
-  "maxFill": 9.6,
-  "jsMs": 1.85,
+  "calls": 163,
+  "maxCalls": 171,
+  "kverts": 379,
+  "maxKverts": 411,
+  "fill": 2,
+  "maxFill": 2.7,
+  "jsMs": 2.32,
   "quiet": 49
  },
  "newmap": {
