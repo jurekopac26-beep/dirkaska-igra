@@ -409,6 +409,19 @@
       ban.quadO(A, B, C, D, W1, [cx + tx, cy + H / 2, cz + tz], [[u0, v0], [u1, v0], [u1, v1], [u0, v1]]);
       box(scen.get(cx, cz), cx + tx * 0.06, cy - 0.02, cz + tz * 0.06, 0.08, H + 0.04, Wd + 0.04, Math.atan2(tz, tx), [0.3, 0.31, 0.33], null, true);
     };
+    const railBoard = (i, side, Wd, H, cellK) => {   // a sponsor's board Wd m long on the rail around station i, read from the road, along the rail as it runs (its bends and its slope): in one piece on a straight rail, bent into more where it curves
+      const [u0, v0, u1, v1] = nrAUV(cellK), at = (f, o, y) => PtF(f, side * (barF(f, side) + 0.35 + o), 0.78 + y);
+      const walk = (dir) => { let f = i, d = 0, p = at(f, 0, 0); while (d < Wd / 2) { const q = at(f + dir * 0.25, 0, 0), e = Math.hypot(q[0] - p[0], q[2] - p[2]); if (d + e >= Wd / 2) return f + dir * 0.25 * (Wd / 2 - d) / e; d += e; f += dir * 0.25; p = q; } return f; };
+      const fa = walk(side), fb = walk(-side), st = (q) => fa + (fb - fa) * q;   // (the text's left edge: ahead on the right of the road, behind on its left)
+      const off = (n) => { let m = 0; for (let k = 0; k < n; k++) { const a = at(st(k / n), 0, 0), b = at(st((k + 1) / n), 0, 0); for (const t of [0.25, 0.5, 0.75]) { const p = at(st((k + t) / n), 0, 0); m = Math.max(m, Math.hypot(...p.map((v, c) => v - lerp(a[c], b[c], t)))); } } return m; };
+      let n = 1; while (n < 6 && off(n) > 0.06) n++;   // (the rail nowhere more than 6 cm off the board)
+      const dk = [0.3, 0.31, 0.33], mid = at(i, 0, 0), g = scen.get(mid[0], mid[2]);
+      for (let k = 0; k < n; k++) { const f0 = st(k / n), f1 = st((k + 1) / n), ua = lerp(u0, u1, k / n), ub = lerp(u0, u1, (k + 1) / n), fm = (f0 + f1) / 2;
+        const A = at(f0, 0, 0), B = at(f1, 0, 0), C = at(f1, 0, H), D = at(f0, 0, H), A2 = at(f0, 0.1, -0.02), B2 = at(f1, 0.1, -0.02), C2 = at(f1, 0.1, H + 0.02), D2 = at(f0, 0.1, H + 0.02), inn = at(fm, 0.05, H / 2);
+        ban.quadO(A, B, C, D, W1, inn, [[ua, v0], [ub, v0], [ub, v1], [ua, v1]]);
+        g.quadO(A2, B2, C2, D2, dk, inn); g.quadO(D, C, C2, D2, dk, inn);   // (its dark back and top)
+        if (k === 0) g.quadO(A, D, D2, A2, dk, inn); if (k === n - 1) g.quadO(B, C, C2, B2, dk, inn); }
+    };
     const signPost = (s, side, extra, cellK, Wd, H, y0) => {   // a board on two posts beside the track, facing the traffic
       const [x, z, i] = onSide(s, side, extra), y = nrGround(x, z), g = scen.get(x, z), nx = T.nx[i], nz = T.nz[i];
       for (const o of [-Wd / 2 + 0.2, Wd / 2 - 0.2]) box(g, x + nx * o + T.tx[i] * 0.16, y - 0.3, z + nz * o + T.tz[i] * 0.16, 0.1, y0 + H + 0.3, 0.1, T.hd[i], [0.55, 0.56, 0.58]);
@@ -720,8 +733,7 @@
         for (const side of sides) for (let dd = a, k = 0; dd < b; dd += 14, k++) {
           const s = sAt(dd), i = T.idx(s); if (kindAt(i, side) !== 0) continue;
           if (SC) { let u = false; for (let d = -3; d <= 3 && !u; d++) u = usta((((i + d) % N) + N) % N, side); if (u) continue; }   // (none across an access road's mouth)
-          const [x, z] = onSide(s, side, 0.35), y = T.hy[i] + 0.78;
-          board(x, y, z, T.nx[i] * side, T.nz[i] * side, 9.6, 0.82, 40 + ((k + (side > 0 ? 3 : 0) + Math.floor(a / 7)) % 8));
+          railBoard(i, side, 9.6, 0.82, 40 + ((k + (side > 0 ? 3 : 0) + Math.floor(a / 7)) % 8));
         }
       }
       for (const [px, pz] of def.posts || []) {   // the marshals at their posts: two in orange, one with a flag
