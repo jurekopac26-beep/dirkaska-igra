@@ -18,6 +18,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     say: 'Portobelo', rainP: 0.5,   // (Portobelo: ~2800 mm a year, the wet season May-December: World Bank CCKP, README Zasluge)
     zivali: { a: ['egret', 'coati', 'caiman'], t: ['palmHut', 'waterTank', 'fallenTree'] },   // (the white-nosed coati of the coastal forest, the spectacled caiman of the creeks)
     id: 'portobelo', name: 'Portobelo, Panama', theme: 'portobelo', open: true, sea: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1,
+    recId: 'portobelo2',   // (the road on toward La Guaira, 3.88 km: its records and ghost apart from the old 2.57 km road's)
     maxRivals: 40,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the 150 m of the narrow road past the line
     halfWidth: 5.0,
     desc: "Odprta cesta ob karibski obali Paname: ob zalivu Portobelo med zelenimi griči deževnega gozda, čez greben nad vodo, mimo razvalin španske obalne trdnjave iz koralnega kamna, skozi staro mesto mimo kraljeve carinarnice z arkadami in bele cerkve z zvonikom ter ob ruševinah ob vzhodnem bregu zaliva (zgodovinske utrdbe ob zalivu), nato po cesti proti La Guairi stran od morja v gozdnato dolino Cascajala. Dirka s tekmeci, vožnja proti uri, dvoboj v prometu ali beg pred policijo.",
