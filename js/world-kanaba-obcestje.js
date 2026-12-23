@@ -255,7 +255,7 @@
     // a ribbon of cells across (4 on a road, 2 on a path), each corner on the ground one sees; where an edge stands over the ground (the culvert's
     // fill, the ground's folds) a bank of earth down to it; the colour wanders a little along (wheel ruts, puddles dried, fresh murram)
     PATHS.forEach((pa, k) => {
-      const M = pa.W >= 3 ? 4 : 2, lift = 0.06 + 0.006 * (k % 4), c0 = SURF[pa.kind], Q = pa.P;
+      const M = TO_ROAD.has(pa.id) ? 10 : pa.W >= 3 ? 4 : 2, lift = 0.06 + 0.006 * (k % 4), c0 = SURF[pa.kind], Q = pa.P;
       let rows = Q.map((p, j) => { const a = Q[Math.max(0, j - 1)], b = Q[Math.min(Q.length - 1, j + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, cx = -(b[1] - a[1]) / L, cz = (b[0] - a[0]) / L, R = [];
         for (let m = 0; m <= M; m++) { const o = -p[2] + 2 * p[2] * m / M, x = p[0] + cx * o, z = p[1] + cz * o, h = hAt(x, z, lift); R.push([x, h.y, z, h.b, h.hid]); } return R; });
       if (TO_ROAD.has(pa.id)) st.joined.push(pa.id);
@@ -270,7 +270,7 @@
           if (inPad(cxm, czm)) { st.pads++; continue; }
           if (inHouse(cxm, czm, 0.3)) { st.bldCells++; continue; }
           // the paths: the middle a shade paler where the feet go, the edges grown over a little
-          const e = M === 2 ? 1 : (m === 0 || m === M - 1 ? 0.94 : 1.03), cc = [col[0] * e, col[1] * e, col[2] * e];
+          const e = M === 2 ? 1 : (m < M / 4 || m >= M - M / 4 ? 0.94 : 1.03), cc = [col[0] * e, col[1] * e, col[2] * e];
           quad([a[0], a[1], a[2]], [b[0], b[1], b[2]], [c[0], c[1], c[2]], [d[0], d[1], d[2]], cc); st.cells++; }
         for (const m of [0, M]) { const a = A[m], d = B[m]; if (a[4] || d[4] || Math.max(a[1] - a[3], d[1] - d[3]) <= 0.085) continue;
           if (inPad((a[0] + d[0]) / 2, (a[2] + d[2]) / 2) || inHouse((a[0] + d[0]) / 2, (a[2] + d[2]) / 2, 0.3)) continue;
