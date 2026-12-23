@@ -34,7 +34,9 @@
     function between(a, b) { const d = V(b[0] - a[0], b[1] - a[1], b[2] - a[2]), L = d.length(); return [new T.Matrix4().compose(V((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2), new T.Quaternion().setFromUnitVectors(_up, d.normalize()), V(1, 1, 1)), L]; }
     function rod(a, b, r, col, r2, n) { const [m, L] = between(a, b); geo(new T.CylinderGeometry(r2 == null ? r : r2, r, L, n || 12), m, col); }   // (r at a, r2 at b, its ends closed)
     const ball = (x, y, z, r, col, sx, sy, sz) => geo(new T.SphereGeometry(r, 12, 8), new T.Matrix4().compose(V(x, y, z), new T.Quaternion(), V(sx || 1, sy || 1, sz || 1)), col);
-    function pipe(pts, r, col, seg) { geo(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p => V(...p)), false, 'catmullrom', 0.35), seg || pts.length * 5, r, 9, false), null, col); }
+    // (what a finger may tap, as lines: the exhaust's pipes and drums (by their colour), the anti-roll bars; js/garage3d.js, podAt)
+    const deli = { auspuh: [], stabilizatorji: [] }, exh = (col) => col === C.pipe || col === C.hot;
+    function pipe(pts, r, col, seg) { if (exh(col)) deli.auspuh.push(pts); geo(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p => V(...p)), false, 'catmullrom', 0.35), seg || pts.length * 5, r, 9, false), null, col); }
     const bolt = (x, y, z, r) => geo(new T.CylinderGeometry(r || 0.011, r || 0.011, 0.012, 6), at(x, y - 0.004, z), C.bolt);
     // a pan: a box whose lower face (y1) is smaller by k: a sump, a cover, a tank
     function pan(x0, x1, z0, z1, y0, y1, k, col, low) {
@@ -42,7 +44,7 @@
       const face = (a, b, c, d, co) => { const n = V(b[0] - a[0], b[1] - a[1], b[2] - a[2]).cross(V(c[0] - a[0], c[1] - a[1], c[2] - a[2])).normalize(), q = [n.x, n.y, n.z]; tri(a, b, c, q, q, q, co); tri(a, c, d, q, q, q, co); };
       face(B[0], B[1], B[2], B[3], c2); for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; face(A[i], A[j], B[j], B[i], col); } }
     // a muffler: an oval drum along an axis, its seams at the ends
-    function drum(x, y, z, len, ry, rz2, across, col) { const q = new T.CylinderGeometry(1, 1, len, 22), w = new T.CylinderGeometry(1.035, 1.035, 0.014, 22), m = at(x, y, z, across ? Math.PI / 2 : 0, 0, across ? 0 : Math.PI / 2), s = across ? [rz2, 1, ry] : [ry, 1, rz2];
+    function drum(x, y, z, len, ry, rz2, across, col) { if (exh(col)) deli.auspuh.push([-0.4, 0.4].map(k => across ? [x, y, z + k * len] : [x + k * len, y, z])); const q = new T.CylinderGeometry(1, 1, len, 22), w = new T.CylinderGeometry(1.035, 1.035, 0.014, 22), m = at(x, y, z, across ? Math.PI / 2 : 0, 0, across ? 0 : Math.PI / 2), s = across ? [rz2, 1, ry] : [ry, 1, rz2];
       geo(q, m.clone().multiply(new T.Matrix4().makeScale(...s)), col); for (const e of [-1, 1]) { geo(e < 0 ? w.clone() : w, m.clone().multiply(new T.Matrix4().makeTranslation(0, e * (len / 2 - 0.007), 0)).multiply(new T.Matrix4().makeScale(...s)), mul(col, 0.8)); } }
     function coil(x, y0, y1, z, r, col) { const p = [], n = 5, k = 60; for (let i = 0; i <= k; i++) { const t = i / k, a = t * n * Math.PI * 2; p.push(V(x + Math.cos(a) * r, y0 + (y1 - y0) * t, z + Math.sin(a) * r)); } geo(new T.TubeGeometry(new T.CatmullRomCurve3(p), 80, 0.0095, 6, false), null, col); }
 
@@ -76,7 +78,7 @@
       if (drv) half1(x, r, s, inner * 0.55, z); }
     function half1(x, r, s, zi, z) { const y = r - 0.015, zo = z - s * 0.12; rod([x, y, s * zi], [x, r, zo], 0.0135, C.shaft); for (const [q, d] of [[zi, 1], [Math.abs(zo), -1]]) { rod([x, y, s * q], [x, y, s * (q + d * 0.085)], 0.043, C.rub, 0.018); for (const k of [0.016, 0.036, 0.055]) rod([x, y, s * (q + d * k)], [x, y, s * (q + d * (k + 0.007))], 0.045 - k * 0.24, C.rub); } }
     const subframe = (x, w, y) => { for (const d of [-0.2 * S, 0.19 * S]) { box(x + d, y, 0, 0.075, 0.05, w * 2 + 0.05, C.sub); for (const s of [-1, 1]) bolt(x + d, y - 0.027, s * w, 0.015); } for (const s of [-1, 1]) box(x, y, s * w, 0.44 * S, 0.05, 0.065, C.sub); };
-    const roll = (x, inner, y) => pipe([[x + 0.11, y + 0.05, -inner - 0.2], [x, y, -inner - 0.05], [x, y, 0], [x, y, inner + 0.05], [x + 0.11, y + 0.05, inner + 0.2]], 0.0115, spr, 26);
+    const roll = (x, inner, y) => { deli.stabilizatorji.push([[x, y, -inner - 0.05], [x, y, inner + 0.05]]); pipe([[x + 0.11, y + 0.05, -inner - 0.2], [x, y, -inner - 0.05], [x, y, 0], [x, y, inner + 0.05], [x + 0.11, y + 0.05, inner + 0.2]], 0.0115, spr, 26); };
     function diff(x, y, r) { ball(x, y, 0, r, C.iron, 1.05, 0.95, 1.1); rod([x + r * 1.7, y, 0], [x + r * 0.5, y, 0], 0.042, C.iron, r * 0.72); rod([x - r * 0.9, y, 0], [x - r * 1.06, y, 0], r * 0.8, C.alu2, r * 0.72, 16); for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; geo(new T.CylinderGeometry(0.008, 0.008, 0.012, 6), at(x - r * 1.05, y + Math.sin(a) * r * 0.68, Math.cos(a) * r * 0.68, 0, 0, Math.PI / 2), C.bolt); }
       for (const s of [-1, 1]) rod([x, y, s * r * 0.8], [x, y, s * r * 1.55], r * 0.5, C.iron, r * 0.36); }
     function prop(xa, ya, xb, yb, z) { z = z || 0; const mx = (xa + xb) / 2, my = (ya + yb) / 2, long = xa - xb > 1.1; for (const [a, b] of long ? [[[xa, ya, z], [mx, my, z]], [[mx, my, z], [xb, yb, z]]] : [[[xa, ya, z], [xb, yb, z]]]) rod(a, b, 0.031 * S, C.shaft, null, 14);
@@ -193,7 +195,7 @@
     }
     function housings2(y) { for (const [a, b, inn] of zones) for (const s of [-1, 1]) { const zo = HZ, yt = y + 0.14, c = C.line, w = [0, 0, s], u = [0, -1, 0]; tri([a, y, s * inn], [b, y, s * inn], [b, yt, s * inn], w, w, w, c); tri([a, y, s * inn], [b, yt, s * inn], [a, yt, s * inn], w, w, w, c); tri([a, yt, s * inn], [b, yt, s * inn], [b, yt, s * zo], u, u, u, c); tri([a, yt, s * inn], [b, yt, s * zo], [a, yt, s * zo], u, u, u, c); } }
 
-    const q = new T.BufferGeometry(); q.setAttribute('position', new T.Float32BufferAttribute(g.P, 3)); q.setAttribute('normal', new T.Float32BufferAttribute(g.N, 3)); q.setAttribute('color', new T.Float32BufferAttribute(g.C, 3)); q.computeBoundingBox(); q.computeBoundingSphere(); return q;
+    const q = new T.BufferGeometry(); q.setAttribute('position', new T.Float32BufferAttribute(g.P, 3)); q.setAttribute('normal', new T.Float32BufferAttribute(g.N, 3)); q.setAttribute('color', new T.Float32BufferAttribute(g.C, 3)); q.computeBoundingBox(); q.computeBoundingSphere(); q.userData.deli = deli; return q;
   }
   root.GarageDno = { build, kind };
 })(typeof window !== 'undefined' ? window : globalThis);

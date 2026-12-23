@@ -169,8 +169,29 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       K.rect((x0 + xB) / 2 + 0.1, 0.9, sd * (w - 0.08), 0.3, 0.05, CAB, { dir: dz, part: sd < 0 ? 'doorL' : 'doorR', inner: true });
       K.rect((xB + xRD) / 2, 0.82, sd * (w - 0.07), xB - xRD - 0.12, 0.42, CARD, { dir: dz, part: 'body', inner: true }); }
     // inside: the seats, the dashboard, the wheel and its binnacle, the console with the gear and the transfer levers, the cargo floor
-    for (const sd of [-1, 1]) K.seat(xB + 0.36, clr + 0.32, sd * 0.38, { w: 0.5, back: 0.72 });
-    K.seat(xB - 0.52, clr + 0.3, 0, { w: 1.3, back: 0.64 });
+    // (the seats as K.seat's, their cushions down to the floor)
+    const IN = { inner: true, part: 'body' }, yF = clr + 0.09;
+    const seat = (x, y, z, sw, back) => { const x1 = x - 0.2, y1 = y - 0.02, x2 = x1 - Math.sin(0.22) * back, y2 = y1 + Math.cos(0.22) * back, h = sw / 2, c = [0.21, 0.2, 0.19];
+      K.box(x, yF + 0.005, z, 0.5, y - yF - 0.005, sw, 0, c, null, true, IN);
+      K.plate([[x1, y1, z - h], [x2, y2, z - h + 0.03], [x2, y2, z + h - 0.03], [x1, y1, z + h]], 0.1, c, IN); };
+    for (const sd of [-1, 1]) seat(xB + 0.36, clr + 0.32, sd * 0.38, 0.5, 0.72);
+    seat(xB - 0.52, clr + 0.3, 0, 1.3, 0.64);
+    // the car's underside (seen on its roof): a strip from the tail to the nose between the wheels, wide plates between the axles, behind and
+    // before them; the cabin's floor on it; the wall between the engine bay and the cabin (seen without the bonnet), wider over the wheel
+    // tubs, and the tunnel over the engine's rear end, which reaches through it under the dashboard. Flat faces, drawn once a part is off
+    const UN = [0.11, 0.11, 0.115], zN = r3(K.hw - K.wheels.w / 2 - 0.05), zW = r3(w - 0.06), zO = zW - 0.015, xW = r3(xCowl - 0.03);
+    const under = (xa, xb, z, y) => K.face([[xa, y, -z], [xb, y, -z], [xb, y, z], [xa, y, z]], UN, IN);
+    const floor = (xa, xb, z, y) => K.face([[xa, y, z], [xb, y, z], [xb, y, -z], [xa, y, -z]], CAB, IN);
+    under(T + 0.1, N - 0.1, zN, yF); under(XA + 0.01, XB - 0.01, zW, yF - 0.008);
+    under(T + 0.1, K.arches[1].x - K.arches[1].half - 0.01, zO, yF - 0.008); under(K.arches[0].x + K.arches[0].half + 0.01, N - 0.1, zO, yF - 0.008);
+    floor(T + 0.1, xW, zN, yF + 0.002); floor(XA + 0.01, XB - 0.01, zW, yF);
+    const yT = r3(K.arches[0].y + K.arches[0].r + 0.005), WALL = K.shade(P, 0.45);
+    for (const [y0, y1, z] of [[yF, yT, zN], [yT, hd - 0.05, 0.8]]) {
+      K.face([[xW, y0, z], [xW, y0, -z], [xW, y1, -z], [xW, y1, z]], WALL, IN);
+      K.face([[xW, y0, -z], [xW, y0, z], [xW, y1, z], [xW, y1, -z]], DK, IN); }
+    const xE = r3(a - 0.335), zE = 0.29, yE = clr + 0.47;   // (the engine: x from a - 0.325, z to 0.28; the tunnel's top in the dashboard)
+    K.face([[xE, yF, -zE], [xE, yF, zE], [xE, yE, zE], [xE, yE, -zE]], CAB, IN);
+    K.face([[xE, yF, zE], [xW, yF, zE], [xW, yE, zE], [xE, yE, zE]], CAB, IN); K.face([[xW, yF, -zE], [xE, yF, -zE], [xE, yE, -zE], [xW, yE, -zE]], CAB, IN);
     K.part('body', () => {
       K.box(xCowl - 0.22, clr + 0.46, 0, 0.32, 0.26, 1.62, 0, DK);
       K.box(xCowl - 0.42, 1.01, -0.38, 0.14, 0.07, 0.4, 0, DK);
