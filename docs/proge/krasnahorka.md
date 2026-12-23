@@ -63,7 +63,7 @@ Poraba (`tests/browser/perf.test.mjs`, telefon, največ in povprečje): 138 → 
 
 Ocene odsekov po spremembi (1–5; kamera za avtom, 12 mest): 0–800 m gozd 4; 800–1400 m serpentine 4; 1400–2400 m travniki in gozd 4; 2400–2600 m križišče 4 (prej 2: glavne ceste ni bilo); 2600–3000 m P2 in vas 3 (gradbišči iz OSM nista narisani, samo obris); 3000–3400 m grajski hrib 3 (stavba pri 3150 m in širine odcepov so iz uvoznega bloka, makadam od 3295 m je ocena videza).
 
-Ostane (potrebuje izbiro uporabnika ali skupno kodo, zato ni narejeno): gostota in višina gozda po odsekih (skupni graditelj); črte po državnem predpisu prek `stranske` graditelja (Slovaške ni v skupni tabeli črt); vdolbina pri 3174 m, grbina pri 1208 m, širine odcepov in stavba pri 3150 m (uvozni blok proge); videz makadama od 3295 m; gradbišči; okras, ki ni iz OSM. Neznano: resnične črte, širine pasov in višina posameznih dreves.
+Ostane (potrebuje izbiro uporabnika ali skupno kodo, zato ni narejeno): gostota in višina gozda po odsekih (skupni graditelj); črte po državnem predpisu prek `stranske` graditelja (Slovaške ni v skupni tabeli črt); grbina pri 1208 m, širine odcepov in stavba pri 3150 m (vdolbina pri 3174 m je odpravljena; glej »Tretja faza«); videz makadama od 3295 m; gradbišči; okras, ki ni iz OSM. Neznano: resnične črte, širine pasov in višina posameznih dreves.
 
 **Druga faza (23. 12. 2026)**: proga prevožena v pogledu za avtom vsakih 100 m (0–3380 m) in primerjana z OSM in višinami. Na dirkalni cesti ni lukenj, lebdenja, prekrivanja ali dreves na cesti.
 
@@ -75,6 +75,25 @@ Vprašanja druge faze (priporočena je možnost a):
 2. **Guba v asfaltu odcepa pri 3150 m** ([slika](https://github.com/jurekopac26-beep/dirkaska-igra/blob/slike/krasnahorka-faza-2/slike/krasnahorka-faza-2/odcep-3140.png)): odcep iz uvoznega bloka ima približno 20 m od proge temno zarezo (vdolbina pri 3174 m). a) ponovni uvoz proge s `tools/proga-podatki.py` v ločeni nalogi, hkrati stavba pri 3150 m po obrisu iz OSM (pot 71833360) in širine odcepov; b) ostane.
 3. **Grbina pri 1208 m** ([slika](https://github.com/jurekopac26-beep/dirkaska-igra/blob/slike/krasnahorka-faza-2/slike/krasnahorka-faza-2/grbina-1190.png)): višine so iz višinskega modela z ločljivostjo 30 m. a) ostane, ker je iz vira; b) zgladimo ob ponovnem uvozu.
 4. **Makadam od 3295 m** ([slika](https://github.com/jurekopac26-beep/dirkaska-igra/blob/slike/krasnahorka-faza-2/slike/krasnahorka-faza-2/makadam-3300.png)): prehod z asfalta na makadam je ocena videza. a) ostane; b) asfalt do cilja.
+
+**Tretja faza (23. 12. 2026)**: odgovori uporabnika na vprašanja druge faze: 1 b (drobna tla), 2 a (guba, stavba, širine), 3 a in 4 a (grbina in makadam ostaneta).
+
+**Tla ob glavni cesti** (stikalo `fine` v `js/world-gore.js`, privzeto izključeno; vklopi ga samo `js/world-krasnahorka.js`): ploščice terena ob vsej glavni cesti so zdaj drobne (5 m), tudi dlje kot 190 m od proge. Valovanje roba asfalta 180–260 m od križišča prej do 0,80 m na 40 m, zdaj do 0,07 m; dvig nad tlemi največ 0,16 → 0,03 m. Gozd se zato malo premakne po vsej progi.
+
+**Odcep pri 3174 m** ([prej in potem](https://github.com/jurekopac26-beep/dirkaska-igra/blob/slike/krasnahorka-faza-3/slike/krasnahorka-faza-3/krasnahorka-3140m-lezece-primerjava.png)): notranji rob 7 m širokega asfalta se je v ostrem lomu (polmer 4,8 m) prepognil sam čez sebe. Ovinka sta zaokrožena s 6,5 in 5,5 m (ocena; OSM ima oster lom), najmanjši polmer je 7,6 m, os se od temena odmakne največ 3,1 m. Popravek je ročen v uvoznem bloku; ponovnega uvoza ni bilo, ker bi orodje na tej veji višine prebralo po starem in izbrisalo ročno dodano cesto pri 512 m.
+
+**Dokaz za dirkalno cesto**: v vseh 1836 točkah so os, širina, višine, rob trka na obeh straneh in odprtine v ograji po obeh spremembah enaki kot prej; drugih šest odcepov je prav tako enakih. Poraba: največ 143 klicev in 602 tisoč oglišč.
+
+**Širine odcepov ostanejo**: nobeden od sedmih nima v OSM ne `width` ne `lanes`, zato velja pravilo za razred ceste (3,5 m × 2 = 7 m), ki ga podatki že imajo.
+
+**Stavba pri 3150 m ostane nenarisana**: podatki v igri se že ujemajo z obrisom iz OSM (pot 71833360, 156 m²). Graditelj jo izpusti, ker je cesta v igri dvakrat širša od resnične: najbližji vogal je 3,9 m od osi (rob asfalta je pri 4,6 m), stavba pa sega do 18–20 m, torej skoraj vsa pred rob trka (15,3–16,0 m).
+
+Vprašanji tretje faze (priporočena je možnost a):
+
+1. **Stavba pri 3150 m**: a) ostane nenarisana; b) narisana približno 12 m vstran, za robom trka, torej ne na resničnem mestu; c) narisana na resničnem mestu, vendar se rob trka tam zoži in stavba delno pokrije rob ceste.
+2. **Širine odcepov**: a) ostanejo 7 m; b) ožje po oceni, kar spremeni odprtine v ograji.
+
+Golden: potrebna sta nov posnetek videza za `krasnahorka` in referenca porabe v `tests/golden/perf.json`; tu nista osvežena.
 
 **Višine po popravljenem uvozu** (23. 12. 2026; orodje iz PR #2100): višinski model je bil prej prebran približno 15 m vstran. Črta ceste je ista, spremenijo se samo višine: start 623,8 → 622,0 m, cesta povprečno za 1,8 m, največ −6,5 m pri s ≈ 1476 m; največji naklon ostane 11,0 %. Z njimi so na novo izračunane višine stranskih cest (tudi ročno dodane pri 512 m), ploščadi pod gradom in stolpov. Vozila, šotori in stranišča dneva dirke se zdaj izognejo gledalcem (`folk` v `js/world-krasnahorka-dan.js`): po novih višinah bi gasilsko vozilo pri startu stalo med njimi, reševalno na cilju je že prej. **Odprtina v ograji pri 512 m desno** (508–514 m) je ustje makadamskega odcepa, ne napaka.
 
