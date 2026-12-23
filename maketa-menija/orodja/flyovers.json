@@ -2038,11 +2038,19 @@
     {
      "n": "Forest above Vaoala",
      "d": 1250
+    },
+    {
+     "n": "Tiapapata",
+     "d": 1910
+    },
+    {
+     "n": "Forest above Tiapapata",
+     "d": 2700
     }
    ],
    "alt": [
     306,
-    480
+    592
    ]
   }
  ],

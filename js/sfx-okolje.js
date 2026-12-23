@@ -67,7 +67,9 @@
     mapileng: [[-60, 110, 0.5]],   // (the hamlet below the road at the start: OSM landuse=residential ~110 m off it, its lane off the road at 30–56 m; a hamlet, no bells)
     chamarel: [[-80, 320, 0.5], [3450, 3790, 1]],   // (Case Noyale above the coast, the village of Chamarel round the junction for Plaine Champagne; docs/proge/chamarel-raziskava.md)
     savusavu: [[2300, 2650, 0.7]],   // (the town: OSM's place node at 2,500 m, its houses within 60 m of the road from 2,300 to 2,650 m; no church by the road in the OSM cache, so no bells: under 0.75)
-    vaoala: [[-60, 300, 0.5], [330, 920, 1], [990, 1080, 0.5]],   // (Letava, Vaoala, the houses below Lamosa: OpenStreetMap's buildings within 60 m of the road)
+    // (Letava, Vaoala, the houses below Lamosa, Lamosa, the houses above it, Tiapapata, its church, the houses above Tiapapata, those by the
+    // Malololelei turn-off: OpenStreetMap's buildings within 60 m of the road, the same as def.bld's; docs/proge/vaoala.md)
+    vaoala: [[-60, 300, 0.5], [330, 920, 1], [990, 1250, 0.5], [1310, 1530, 0.5], [1610, 1800, 0.5], [1920, 2050, 0.5], [2255, 2315, 0.5], [2810, 3080, 0.5], [3185, 3390, 0.5]],
   };
   // the churches within ~600 m of the road (OpenStreetMap, amenity=place_of_worship or building=church, tools/zvoki-pasovi.mjs --osm):
   // [metres from the start, the side (-1 left, 1 right), how far from the road (m)]; only those with bells (not a temple, a hall, a
@@ -79,7 +81,7 @@
     harju: [[50, 1, 239], [1430, 1, 452]],   // (Jyväskylä)
     chapman: [[-466, 1, 385]],   // (Hout Bay; the start moved 326 m up the road)
     chamarel: [[-150, 1, 591], [3670, -1, 26]],   // (Case Noyale by the coast, the village church of Chamarel by the junction)
-    vaoala: [[715, -1, 76], [863, 1, 51]],   // (the two churches of Vaoala by the road)
+    vaoala: [[715, -1, 76], [863, 1, 51], [1864, 1, 456], [2270, -1, 30]],   // (the two churches of Vaoala by the road, the two of Tiapapata; not the temple at 2,636 m, 233 m off the road)
     koror: [],   // (no church within 600 m nor a place within 400 m: OpenStreetMap, 9. 12. 2026; the nearest, the hamlet Ngerbodel, 433 m off the road at 2.4 km)
   };
 
