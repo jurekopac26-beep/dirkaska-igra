@@ -113,6 +113,8 @@
           h = lerp(hr, l, l > hr ? sstep(1.5, 12, dd) : sstep(3, 16, dd)); if (dd < 8) h = Math.min(h, NRN.hn - 0.3 + 0.12 * dd * dd); }
         else { const sg = NRN.lat > 0 ? 1 : -1, bar = sg > 0 ? T.br[i] : T.bl[i], a = Math.max(0, bar - NRN.lat * sg); let D = 0;   // (under the run-offs and the verge: lower where a bank rises outside, so the 8 m triangles across the barrier never show through them)
           if (a > 0.5 && a < 11) for (let b = 3; b < 11.4 - a + 2; b += 2) { const q = sg * (bar + b), H = Math.min(nrDem(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) - NRN.hn, 0.12 * b * b - 0.3); if (H > 0) D = Math.max(D, H * a / b); }
+          let dw = i * ds - sStart; dw = ((dw % L) + L) % L; if (dw > L / 2) dw -= L;
+          for (const q of WL) if (dw > q[0] - 30 && dw < q[1] + 50 && NRN.lat * q[2] > -5) D = 0;   // (not by the walls the track sets itself: the ground behind them is levelled at the road's height below, the paved lane lies on it)
           h -= Math.min(D, 4); }
         const lat = NRN.lat, hn = NRN.hn; let d = i * ds - sStart; d = ((d % L) + L) % L; if (d > L / 2) d -= L;
         if (PJ && lat > 0 && d >= PJ.a - 12 && d <= PJ.b + 12) { const p = T.pitAt(i * ds), reach = (p ? p.o : w + 3.6) + 22;   // (PJ: with the deceleration and acceleration lanes)
@@ -919,6 +921,34 @@
     out.stats = { tiles: nTiles, trees: nTrees, rows: nRows, posts: nPosts, buildings: nBld, stands: nStands, fans: nFans, stranske: SC ? SC.n : 0, stebricki: nStb };   // (read by the tests)
     if (HS) out.stats.stavbe = HS.stats; if (OK) out.stats.okolica = OK.stats;
     out.okolica = OK;   // (js/world-potke.js: where the footpaths are drawn)
+    // the ground given to what js/world.js and js/world-ljudje.js lay on it after this builder, along the service roads and footways (def.yard) and round
+    // the grandstands: the verge as drawn where it lies over the terrain, raised by a fold's height, and before a stand by what the ground bulges over the
+    // straight line from its front towards the barrier (its paving there is one flat piece across): no grass through them. The terrain itself, the
+    // camera's floor and the ground everywhere else stay as they are
+    { const Q = 2, near = new Map(), key = (x, z) => Math.floor(x / Q) * 65536 + Math.floor(z / Q);
+      const mark = (x, z, r, st) => { for (let a = x - r; a <= x + r + 0.01; a += Q / 2) for (let b = z - r; b <= z + r + 0.01; b += Q / 2) { const k = key(a, b), e = near.get(k); if (!e) near.set(k, { i: T.nearestIdx(a, b), st }); else if (st) e.st = st; } };
+      const cover = (x, z, i0) => {   // the highest drawn ground at (x, z)
+        const g = nrGround(x, z); let i = i0; for (let k = 0; k < 6; k++) { const al = (x - T.px[i]) * T.tx[i] + (z - T.pz[i]) * T.tz[i]; if (Math.abs(al) <= ds * 0.6) break; i = T.idx((i + Math.sign(al)) * ds); }
+        const lat = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i], s = lat > 0 ? 1 : -1, o = Math.abs(lat), bar = s > 0 ? T.br[i] : T.bl[i]; if (o < bar + 0.8 || o > bar + 3.2) return g;
+        const at = (q, h) => Math.max(T.hy[i] + h, nrGround(T.px[i] + T.nx[i] * s * q, T.pz[i] + T.nz[i] * s * q) + 0.06);
+        return Math.max(g, lerp(at(bar + 0.8, -0.16), at(bar + 3.2, -0.4), (o - bar - 0.8) / 2.4)); };
+      const raised = (x, z, i) => { const g = cover(x, z, i); let up = 0;
+        for (const r of [1.5, 4, 6.5]) for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, cx = Math.cos(a) * r, cz = Math.sin(a) * r, e = cover(x + cx, z + cz, i); for (const f of [0.25, 0.5, 0.75]) up = Math.max(up, cover(x + cx * f, z + cz * f, i) - lerp(g, e, f)); }
+        return g + Math.min(up, 0.5); };
+      for (const row of def.yard || []) if (row[0] < 2) for (let k = 1; k + 3 < row.length; k += 2) { const ax = row[k], az = row[k + 1], ex = row[k + 2] - ax, ez = row[k + 3] - az, n = Math.max(1, Math.ceil(Math.hypot(ex, ez) / 2)); for (let m = 0; m <= n; m++) mark(ax + ex * m / n, az + ez * m / n, 3); }
+      for (const [bx, bz, Lb, Wb, ang, , k] of def.bld || []) { if (k !== 2) continue;
+        const ca = Math.cos(ang), sa = Math.sin(ang), i = T.nearestIdx(bx, bz), fa = ((T.px[i] - bx) * -sa + (T.pz[i] - bz) * ca) > 0 ? 1 : -1, P2 = (a, b) => [bx + ca * a - sa * b * fa, bz + sa * a + ca * b * fa];   // (b: towards the road)
+        const nA = Math.ceil(Lb) + 13, B = new Float32Array(nA), st = { bx, bz, ca, sa, fa, Lb, Wb, B };
+        for (let m = 0; m < nA; m++) { const a = m - 6 - Lb / 2, g = []; for (let t = 0; t <= 14; t += 0.5) { const [x, z] = P2(a, Wb / 2 + t), j = T.nearestIdx(x, z), l = (x - T.px[j]) * T.nx[j] + (z - T.pz[j]) * T.nz[j]; if (Math.abs(l) < (l > 0 ? T.br[j] : T.bl[j]) + 1) break; g.push(cover(x, z, j)); mark(x, z, 1, st); }
+          for (let q = 1; q + 1 < g.length; q++) B[m] = Math.max(B[m], Math.min(0.6, g[q] - lerp(g[0], g[g.length - 1], q / (g.length - 1)))); }
+        const C = B.slice(); for (let m = 0; m < nA; m++) for (let q = -4; q <= 4; q++) B[m] = Math.max(B[m], C[clamp(m + q, 0, nA - 1)]);
+        for (let a = -Lb / 2 - 14; a <= Lb / 2 + 14; a += 2) for (let b = -Wb / 2 - 12; b <= Wb / 2 + 1; b += 2) { const [x, z] = P2(a, b); mark(x, z, 1, st); }
+      }
+      out.groundH = (x, z) => { const e = near.get(key(x, z)); if (!e) return nrGround(x, z);
+        const li = (x - T.px[e.i]) * T.nx[e.i] + (z - T.pz[e.i]) * T.nz[e.i]; if (Math.abs(li) < (li > 0 ? T.br[e.i] : T.bl[e.i])) return nrGround(x, z);   // (not inside the barriers: the cars)
+        const h = raised(x, z, e.i), s = e.st; if (!s) return h;
+        const a = s.ca * (x - s.bx) + s.sa * (z - s.bz), b = (-s.sa * (x - s.bx) + s.ca * (z - s.bz)) * s.fa - s.Wb / 2, m = Math.round(a + s.Lb / 2 + 6);
+        return b > -1 && b < 15 && m >= 0 && m < s.B.length ? Math.max(h, cover(x, z, e.i) + s.B[m]) : h; }; }
     return out;
   }
 
