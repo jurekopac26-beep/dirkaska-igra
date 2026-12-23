@@ -747,7 +747,12 @@
     // Styria (the user's choice, card "poti" option 1): a marshals' road ends before the kerb, not on it. Where the lap has a kerb on the
     // road's side its tarmac, grass edges and posts are laid out from the kerb's outer edge (one layout per side: a kerb is on one side of
     // the lap). The gaps in the fences, the crowds' and the trees' clearings stay SC's. Elsewhere SCP is [SC].
-    const SCP = !SC ? [] : THEME !== 'rbring' ? [SC] : [-1, 1].map(sd => { const ce = def.stranske.filter(c => (c[1] > 0 ? 1 : -1) === sd), kb = kerb[sd > 0 ? 1 : 0]; return ce.length ? World.cesta.stranske(Object.create(T, { wAt: { value: (i) => T.wAt(i) + (kb[i] ? T.curbW + 0.2 : 0) } }), ce, { tla: nrGround, rob: vergeAt, ton: (i) => 0.85 * secT[i] - 0.03, drzava }) : null; }).filter(Boolean);
+    // Their ground: the terrain's, raised before a crest of its mesh. The tarmac is straight between its rows ~2.6 m apart, so over a crest
+    // between two rows the grass came through it (1245 m on the right, 3 cm); half of what the ground stands over the line through the
+    // points 1.3 and 2.6 m on, in eight directions, keeps the tarmac over the crest, and is nothing on an even slope. The verge by the lap
+    // is taken 8 cm higher (its mesh came 2 cm through the tarmac by the mouth's first row).
+    const scTla = (x, z) => { const g = nrGround(x, z); let m = 0; for (let k = 0; k < 8; k++) { const dx = Math.cos(k * Math.PI / 4) * 1.3, dz = Math.sin(k * Math.PI / 4) * 1.3; m = Math.max(m, 2 * nrGround(x + dx, z + dz) - nrGround(x + 2 * dx, z + 2 * dz) - g); } return g + Math.min(0.12, m / 2); };
+    const SCP = !SC ? [] : THEME !== 'rbring' ? [SC] : [-1, 1].map(sd => { const ce = def.stranske.filter(c => (c[1] > 0 ? 1 : -1) === sd), kb = kerb[sd > 0 ? 1 : 0]; return ce.length ? World.cesta.stranske(Object.create(T, { wAt: { value: (i) => T.wAt(i) + (kb[i] ? T.curbW + 0.2 : 0) } }), ce, { tla: scTla, rob: (i, side, d) => vergeAt(i, side, d) + 0.08, ton: (i) => 0.85 * secT[i] - 0.03, drzava }) : null; }).filter(Boolean);
     const PADS = typeof LK.pads === 'function' ? LK.pads(def) : LK.pads;
     if (PADS && PADS.length) {   // (Aguascalientes: the infield's roads off the lap, [{ p: [x, z, ...], hw, k }], flat asphalt ribbons on the ground, resampled every 3 m: no trees, farms or crowds on them; cut short at the barriers and off the level pits; w (Silkeborg): a half width of its own at each point of p)
       const gp = new RB(true);

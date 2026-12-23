@@ -104,6 +104,7 @@
         for (let k = 0; k < pts.length; k++) {
           const [x, z] = pts[k], a = pts[Math.max(0, k - 1)], b = pts[Math.min(pts.length - 1, k + 1)], dl = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, vx = -(b[1] - a[1]) / dl, vz = (b[0] - a[0]) / dl;
           if (inPond(x, z) || !out2(x, z)) { prev = -1; continue; }
+          CR.avoid(x, z, 2.2);   // (nobody stands in the water: the crowds' own circles, no exclusion for the scenery)
           const r0 = pos.length / 3;
           for (let e = 0; e < 6; e++) { const px = x + vx * OFF[e], pz = z + vz * OFF[e]; pos.push(px, nrGround(px, pz) + (COL[e] === WAT ? 0.08 : 0.06), pz); col.push(COL[e][0], COL[e][1], COL[e][2]); }
           if (prev >= 0) for (const e of [0, 2, 4]) {
