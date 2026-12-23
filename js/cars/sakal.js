@@ -353,7 +353,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.box(FX, 0.2, 0, 0.1, 0.04, 0.84, 0, ST, null, false, o);
           K.cyl([FX + 0.25, 0.225, -0.3], [FX + 0.25, 0.225, 0.3], 0.02, AL2, ob(3, { capA: null, capB: null }));
           for (const s of [-1, 1]) { K.bar([FX, 0.222, s * 0.42], [FX, 0.235, s * 0.73], 0.018, AL, ob(3));
-            if (hi) K.bar([FX + 0.25, 0.225, s * 0.3], [FX + 0.17, 0.25, s * 0.68], 0.009, ST2, ob(3)); }
+            if (hi) K.bar([FX + 0.25, 0.225, s * 0.3], [FX + 0.01, 0.232, s * 0.6], 0.009, ST2, ob(3)); }   // (the track rod to the arm's outer end: clear of the tyre at full lock, 0.87 rad)
           // the exhaust: on from the downpipe, along the right of the tunnel under the floor, under the half shaft, the small silencer
           // under the boot, up into the big pipe in the bumper; Visoki: its rubber hangers, the alloy heat shield over the pipe
           // (the garage's exhaust: the downpipe on into its drum behind the fuel cell, options 6 and 9 to 16 into its own pipes' front ends)
