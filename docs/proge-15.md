@@ -18,7 +18,6 @@ Odločitev uporabnika 29. 11. 2026 ob ~2.40 (račun biketraveler, v pogovoru): �
 | 11 | Dalbeattie, Škotska | `dalbeattie` | rally makadam, gozd | |
 | 12 | Anykščiai, Litva (ali Elektrėnai) | `anyksciai` | rally makadam, gozd, pesek | |
 | 13 | Encarnación, Paragvaj | `encarnacion` | rally makadam, rdeča zemlja | |
-| 14 | Minas, Urugvaj | `minas` | rally makadam, griči | |
 | 15 | Piggs Peak, Esvatini | `piggspeak` | gorski makadam, plantaže | |
 
 ## Pravila teh prog

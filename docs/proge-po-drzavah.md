@@ -66,7 +66,6 @@ Pravilo v `CLAUDE.md` (»Ena proga na državo«): nova proga mora imeti izletno 
 | Lahıc, Azerbajdžan | zbirka `zbirna/proge-15-a` (PR #1356) | 0 % v OpenStreetMap (zidov in hiš ni do ~3 m); ustavi samo prepad | izjema »kot Killar« (ograja na strani prepada, `p15-lahic`); padca ni |
 | Dalbeattie, Škotska | zbirka `zbirna/proge-15-a` (PR #1356) | 0 % v OpenStreetMap (gozd, ograj, zidov in hiš ni do ~3 m) | izletna cona je; padca ni; izsek `p15-dalbeattie` |
 | Encarnación, Paragvaj | zbirka `zbirna/proge-15-a` (PR #1356) | 0,2 % v OpenStreetMap (stavbe kmetije) | izletna cona je; padca ni; izsek `p15-encarnacion` |
-| Minas, Urugvaj | PR #1320 | 0 % v OpenStreetMap; žična ograja 5,5 m od roba | izletna cona je; padca ni; izsek `p15-minas` |
 | Vaoala, Samoa | na `main` (PR #861) | 72 %, obe 5 % (v igri, povprečno 6,1 m; izmerjeno 2. 12. 2026, prej zapisano 17,5 %) | izjema (odločitev uporabnika 9. 12. 2026, vaoala-1237 = B): Vaoala obdrži 72 % izletne cone |
 | Killar, Indija | PR #283 | 99 %, obe 58 % (v igri, povprečno 2,3 m) | brez izletne cone (prepad in stena ob ozki polici); v PR, samo javljeno |
 | Pau, Francija | Nove proge 7 | ulična proga | **ne začni**: brez izletne cone (odločitev uporabnika 5. 11. 2026) |
@@ -187,7 +186,8 @@ Proge gredo v delo, ko pridejo na vrsto. Ko država dobi progo (na `main` ali v 
 | Šrilanka | Ella (kratke, C1) | narejena (PR #552, nove proge 1.0, del 2, A10; skupina N5), čaka na vrsto za `main` |
 | Zelenortski otoki | Santo Antão (kratke, C2) | po vrsti |
 | Mehika | Aguascalientes (oval, 1,34 km; PR #687, zbirna #762, nato #756), nova proga iz Mehike (uporabnik jo je vodil v seji proge 14. 11. 2026); Espinazo del Diablo (kratke, C2; PR #562, skupina N6) je od 13. 11. 2026 **testna** (`test: true`, odločitev uporabnika prek Mateja: »mehiko prestavi v test, čakamo novo progo iz Mehike«) | v delu (#756) |
-| Urugvaj | Minas (proga #14 iz `docs/proge-15.md`, makadam po gričih Lavalleje, 5,6 km; izsek potrdil uporabnik, vprašanje `p15-minas`); Punta del Este (kratke, D) | Minas: v delu, PR #1304, veja `nove-proge/minas`; prva proga države. Punta del Este: **ne začni** (brez izletne cone, 5. 11. 2026) |
+| Punta del Este, Urugvaj | kratke D | ulična proga | **ne začni**: brez izletne cone (odločitev uporabnika 5. 11. 2026) |
+| Urugvaj | Punta del Este (kratke, D) | **ne začni** (brez izletne cone, 5. 11. 2026) |
 | Ekvador | Quito (zavite, 2) | **ne začni** (brez izletne cone, 5. 11. 2026) |
 | Južna Koreja | Seul (zavite, 3) | po vrsti |
 | Tajska | nobene na čakanju; Bang Saen je od 5. 11. 2026 testna (`test: true`, za izbris; preveč ravnine; odločitev uporabnika, PR #379), zato Tajska nima prave proge v igri | prva nova proga iz Tajske, ko pride na vrsto: Buriram (dirkališče, Nove proge za 1.0; pogoj »šele ko je #379 na `main`« je izpolnjen z združitvijo #379) |
