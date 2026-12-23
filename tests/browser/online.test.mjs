@@ -50,7 +50,7 @@ try {
   const room = async (p) => p.evaluate(() => ({ players: document.getElementById('on-players').textContent, status: document.getElementById('on-status').textContent, go: !document.getElementById('on-go').classList.contains('off') && !document.getElementById('on-go').disabled }));
   const rA = await room(A.page), rB = await room(B.page);
   T.check('room: the host has a 4-character code, the friend joins with it (typed in small letters)', /^[A-Z2-9]{4}$/.test(code), code);
-  T.check('room: both phones list both players with their cars', /Ana \(ti\) · KAZE RS/.test(rA.players) && /Bor · PICO TURBO/.test(rA.players) && /Bor \(ti\) · PICO TURBO/.test(rB.players) && /Ana · KAZE RS/.test(rB.players), `host: ${rA.players} | friend: ${rB.players}`);
+  T.check('room: both phones list both players with their cars', /Ana \(ti\) · KAZE RS/.test(rA.players) && /Bor · LEV S/.test(rA.players) && /Bor \(ti\) · LEV S/.test(rB.players) && /Ana · KAZE RS/.test(rB.players), `host: ${rA.players} | friend: ${rB.players}`);
   T.check('room: only the host can start', rA.go && !rB.go, `host ${rA.go}, friend ${rB.go}`);
   await A.page.evaluate(() => { const t = document.getElementById('on-track'); t.value = 'jezero'; t.dispatchEvent(new Event('change')); const l = document.getElementById('on-laps'); l.value = '1'; l.dispatchEvent(new Event('change')); });
   const pick = await until(B.page, () => { const n = window.__game.net; return n.track === 'jezero' && n.laps === 1 ? { track: n.track, laps: n.laps, shown: document.getElementById('on-track').value } : null; });
@@ -85,7 +85,7 @@ try {
     `host +${oA.late.toFixed(0)} ms (the frame before at ${oA.before == null ? '-' : oA.before.toFixed(0)} ms, a frame ${oA.frame == null ? '-' : oA.frame.toFixed(0)} ms), friend +${oB.late.toFixed(0)} ms (${oB.before == null ? '-' : oB.before.toFixed(0)} ms, ${oB.frame == null ? '-' : oB.frame.toFixed(0)} ms)`);
   const cars = (p) => p.evaluate(() => { const r = window.__game.race; return { n: r.cars.length, me: r.player.num, it: r.remote.num, model: r.remote.m.id, grid: [r.player.grid, r.remote.grid] }; });
   const cA = await cars(A.page), cB = await cars(B.page);
-  T.check("race: the two of them on the grid, each with the other's car; the same start number is changed for the friend", cA.n === 2 && cB.n === 2 && cA.model === 'pico' && cB.model === 'kaze' && cA.me === 1 && cA.it === 2 && cB.me === 2 && cB.it === 1 && cA.grid.join() === '1,2' && cB.grid.join() === '2,1',
+  T.check("race: the two of them on the grid, each with the other's car; the same start number is changed for the friend", cA.n === 2 && cB.n === 2 && cA.model === 'levs' && cB.model === 'kaze' && cA.me === 1 && cA.it === 2 && cB.me === 2 && cB.it === 1 && cA.grid.join() === '1,2' && cB.grid.join() === '2,1',
     `host ${JSON.stringify(cA)}, friend ${JSON.stringify(cB)}`);
   // each sees the other's car where the other really is: the host's last frame showed the friend's car as it was 100 ms
   // earlier; after allowing for that and for the time between the two phones' last frames, within 12 m (a car standing still
@@ -201,7 +201,8 @@ try {
   T.check('quick match: a third one taps and comes into the same room (up to 22); everyone sees the three, the host can start now', rE.role === 'guest' && rE.host === 'Cene' && /V sobi vas je 3 od 22/.test(room3.status) && /V sobi vas je 3 od 22/.test(d3) &&
     ['Cene', 'Dana', 'Eva'].every(n => room3.players.includes(n)) && room3.go && !room3.locked, `${JSON.stringify(rE)} | host: ${JSON.stringify(room3)} | Dana: ${d3}`);
   // the host starts before the room is full: the race is for the three; the next one to tap waits in a new room
-  for (const x of [C, D, E]) await x.page.evaluate(() => { window.__game.autoDrive = true; const t = document.getElementById('on-track'); if (t.value !== 'jezero' && window.__game.net.role === 'host') { t.value = 'jezero'; t.dispatchEvent(new Event('change')); } });
+  // (Krásna Hôrka: its race loads scripts of its own, the region's traffic; see the versions below)
+  for (const x of [C, D, E]) await x.page.evaluate(() => { window.__game.autoDrive = true; const t = document.getElementById('on-track'); if (t.value !== 'krasnahorka' && window.__game.net.role === 'host') { t.value = 'krasnahorka'; t.dispatchEvent(new Event('change')); } });
   await C.page.evaluate(() => window.__game.onAction('net-go'));
   const lockC = await C.page.evaluate(() => { const g = window.__game.net; return { locked: g.locked, grid: g.setup ? g.setup.grid : g.race ? g.race.grid : null }; });
   await tap(F);
@@ -231,7 +232,10 @@ try {
   T.check('quick match: two who tap at the same moment meet (one waits, one connects)', sC !== sD && [sC, sD].includes('host'), `${sC} / ${sD}`);
   await leave(C); await leave(D); await wait(1500);
   // a waiting place whose owner is gone without a word (a phone that lost its network): skipped after a few seconds
-  const ver = (await E.page.evaluate(() => window.__game.ver)).replace(/[^A-Za-z0-9]/g, '');
+  const vers = await Promise.all([C, D, E, F].map(q => q.page.evaluate(() => ({ v: window.__game.ver, n: document.querySelectorAll('script[src]').length }))));
+  T.check('the same game is the same version on every phone, whatever tracks each has driven (the scripts a race added do not count)',
+    vers.every(x => x.v === vers[0].v) && new Set(vers.map(x => x.n)).size > 1, JSON.stringify(vers));
+  const ver = vers[2].v.replace(/[^A-Za-z0-9]/g, '');
   for (let k = 0; ; k++) {   // (the place must really be the dead one's: OPEN, not ID-TAKEN while the last room's host still holds it)
     dead = new WebSocket(`ws://127.0.0.1:${port}/peerjs?key=peerjs&id=apex-racing-dirkaska-q${ver}-0&token=dead`);
     const first = await new Promise((res) => { dead.once('message', (m) => res(String(m))); dead.once('error', (e) => res('error ' + e.message)); dead.once('close', () => res('closed')); });
@@ -263,7 +267,19 @@ try {
   const auto = await Promise.all([G, H, I].map(x => until(x.page, () => { const g = window.__game; return g.race && g.net && g.net.race ? { cars: g.race.cars.length, grid: g.net.race.grid.length } : null; }, null, 90000)));
   T.check('quick match: a full room starts its race by itself (all three on the grid), and takes nobody more', roles.filter(r => r === 'host').length === 1 && /Soba je polna \(3\)/.test(fullG.status) && fullG.locked && auto.every(a => a.cars === 3 && a.grid === 3), `${JSON.stringify(fullG)} | ${JSON.stringify(auto)}`);
   for (const x of [G, H, I]) await leave(x);
-  T.check('no page errors (quick match)', ![C, D, E, F].some(x => x.errors.length), [C, D, E, F].flatMap(x => x.errors).slice(0, 5).join(' | '));
+  // the game's version counts the files loaded only later too (a region's traffic, a track's data, the new version's scripts): a new stamp on
+  // one of them alone is another version, the same page read again is the same one
+  // (a page of its own without the service worker, which would answer the reload itself)
+  const V = await openGame(browser, srv.base + '/index.html', settings, { width: 360, height: 300 }, { context: { serviceWorkers: 'block' } });
+  let stamped = null, hits = 0;
+  await V.page.route('**/index.html', async (rt) => { const r = await rt.fetch(), html = await r.text(), out = stamped ? html.replace(stamped, `${stamped.slice(0, -1)}?v=0123abcd"`) : html; if (out !== html) hits++; await rt.fulfill({ response: r, body: out }); });
+  const verWith = async (file) => { stamped = file && `"${file}"`; await V.page.reload(); await V.page.waitForFunction(() => window.__game, null, { timeout: 180000 }); return V.page.evaluate(() => window.__game.ver); };
+  const later = ['js/promet/adaks.js', 'js/data/montreal.js', 'js/nvbase.js'], same = await verWith(null), byFile = [];
+  for (const f of later) byFile.push(await verWith(f));
+  T.check('a change in a file loaded only later (traffic, track data, nv*) is another version too', same === vers[0].v && hits === later.length && new Set([same, ...byFile]).size === later.length + 1,
+    `${same} | ${later.map((f, i) => f + ' ' + byFile[i]).join(', ')} | changed pages ${hits}`);
+  await V.ctx.close();
+  T.check('no page errors (quick match)', ![C, D, E, F, V].some(x => x.errors.length), [C, D, E, F, V].flatMap(x => x.errors).slice(0, 5).join(' | '));
   T.check('no page errors', !A.errors.length && !B.errors.length, A.errors.concat(B.errors).slice(0, 5).join(' | '));
 } catch (e) {
   T.check('the test ran to the end', false, String(e && e.message || e).split('\n')[0]);   // (a wait that timed out: what was waited for is in the message)

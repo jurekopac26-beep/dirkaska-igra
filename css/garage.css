@@ -25,6 +25,7 @@
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #0d1626; } }
 :root[data-theme="dark"] { --bg: #0d1626; }
 *, *::before, *::after { box-sizing: border-box; }
+:root, html, body { color-scheme: dark; forced-color-adjust: none; }   /* (Samsung, temni način telefona: barve kot v svetlem, kot index.html) */
 html, body { height: 100%; margin: 0; background: #070b12; color: var(--text); overflow: hidden; }
 body { font-family: var(--f); -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
 button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -56,10 +57,7 @@ svg { display: block; }
 
 /* ---- the workshop: under everything, the whole screen ---- */
 .g-stage { position: absolute; inset: 0; overflow: hidden; background: #0d1420; touch-action: none; }
-.g-tag { position: absolute; transform: translate(-50%, calc(-100% - 6px)); padding: 3px 8px; border-radius: 6px; background: rgba(10, 18, 30, .88); border: 1px solid #3fd6d0; color: #fff; font: 700 11px/1.2 system-ui, sans-serif; letter-spacing: .04em; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .15s; z-index: 3; }
-.g-tag.on { opacity: 1; }
 .g-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.g-vig { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(13, 22, 38, .55), rgba(13, 22, 38, 0) 16%, rgba(13, 22, 38, 0) 72%, rgba(13, 22, 38, .75)); }
 .g-chip { position: absolute; left: 50%; top: calc(150px + var(--st)); transform: translate(-50%, -50%) scale(.9); opacity: 0; pointer-events: none; padding: 10px 18px; border-radius: 14px; text-align: center;
   background: rgba(10, 16, 26, .82); border: 2px solid var(--cyan); box-shadow: 0 0 26px rgba(108, 200, 247, .35); transition: opacity .3s, transform .3s; white-space: nowrap; }
 .g-chip.on { opacity: 1; transform: translate(-50%, -50%) scale(1); }
@@ -101,7 +99,7 @@ svg { display: block; }
   text-shadow: 0 2px 0 rgba(0, 0, 0, .3); background: linear-gradient(180deg, #6fd0ff, #2f9ee0); border: 2px solid #b5e8ff; box-shadow: 0 5px 0 #1b6aa0, 0 8px 20px rgba(47, 158, 224, .35); white-space: nowrap; }
 .g-track:active { transform: translateY(2px); box-shadow: 0 2px 0 #1b6aa0; }
 /* (a flag, no words: the selected track's country) */
-.g-track.flag { position: relative; overflow: hidden; padding: 0; background: #fff; border-color: rgba(255, 255, 255, .85); box-shadow: 0 5px 0 rgba(0, 0, 0, .35), 0 8px 20px rgba(0, 0, 0, .3); }
+.g-track.flag { position: relative; overflow: hidden; padding: 0; background: #fff; border: 0; box-shadow: none; }   /* (no dark frame or plate round the flag, Matej 16. 12.) */
 .g-track .fl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
 /* (a car not the player's: grey, words in place of the flag: buy or rent it first) */
 .g-track.not { padding: 0 10px; font-size: clamp(13px, 3.9vw, 18px); line-height: 1.05; white-space: normal; color: #c9d2e0; text-shadow: none; background: linear-gradient(180deg, #59627a, #424a5e);
@@ -117,17 +115,18 @@ svg { display: block; }
 .g-coin { flex: 0 0 auto; width: 26px; height: 26px; border-radius: 50%; display: block;
   background: radial-gradient(circle at 40% 35%, #ffe28a, #f0b92e 55%, #b98419); box-shadow: inset 0 0 0 2px #d79f22, inset 0 0 0 4px #f7cf5a, 0 1px 2px rgba(0, 0, 0, .4); }
 .g-cr b { min-width: 0; overflow: hidden; text-overflow: ellipsis; font: italic 900 clamp(16px, 4.6vw, 21px)/1 var(--f); color: #fff; text-shadow: 0 2px 0 rgba(0, 0, 0, .3); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.g-snd { position: absolute; z-index: 3; right: 14px; top: calc(122px + var(--st)); width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: #e9eef7; background: rgba(12, 14, 19, .62); border: 1.5px solid rgba(255, 255, 255, .35); }
-.g-demo.off ~ .g-snd { top: calc(78px + var(--st)); }
-.g-snd svg { width: 20px; height: 20px; }
-.g-snd .g-snd-off { display: none; }
-.g-snd.mute .g-snd-off { display: block; }
-.g-snd.mute .g-snd-on { display: none; }
+/* the view from below: top right under the head, blue while it is on */
+.g-pod { position: absolute; z-index: 3; right: 10px; top: calc(118px + var(--st)); width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: #e9eef7; background: rgba(12, 14, 19, .62); border: 1.5px solid rgba(255, 255, 255, .35); }
+.g-demo.off ~ .g-pod { top: calc(74px + var(--st)); }
+.g-pod svg { width: 26px; height: 26px; }
+.g-pod.on { background: #1f6fd6; border-color: #bfe0ff; color: #fff; }
 
 /* ---- the bottom: the car's name, the cars before and after it (wide buttons, their pictures in them, « and » at the outer edge),
    back and Izberi ---- */
 .g-low { position: relative; z-index: 3; margin-top: auto; padding: 0 14px calc(14px); pointer-events: none; transition: opacity .25s, transform .25s; }
 .g-low > * { pointer-events: auto; }
+/* (N15: under the drawers the cabinet's blue runs softly into the buttons' dark ground: no line, no flat band) */
+.g-low::before { content: ''; position: absolute; z-index: -1; left: 0; right: 0; top: -9px; bottom: 0; pointer-events: none; background: linear-gradient(180deg, rgba(15, 21, 43, 0), rgba(15, 21, 43, .6) 12px, rgba(15, 21, 43, .95) 24px, #0f152b 36px); }
 .g-low.hide { opacity: 0; transform: translateY(30px); pointer-events: none; }
 .g-low.hide > * { pointer-events: none; }
 .g-namerow { display: flex; align-items: baseline; justify-content: center; gap: 10px; margin-bottom: 8px; pointer-events: none !important; }
@@ -141,8 +140,8 @@ svg { display: block; }
 /* (each car's button: « or », its picture, its name; the picture big, its foot in the button, a tall car's top over its edge (8. 11.),
    in the middle between the arrow and the name) */
 .g-cb { position: relative; flex: 1 1 0; min-width: 0; height: 64px; border-radius: 16px; overflow: visible; display: flex; align-items: center; gap: 2px; padding: 0 7px;
-  background: linear-gradient(180deg, #2c3b55, #1a2539); border: 2px solid #5b6f92; box-shadow: 0 4px 0 #0e1522, 0 6px 16px rgba(0, 0, 0, .4); }
-.g-cb:active { transform: translateY(2px); box-shadow: 0 2px 0 #0e1522; }
+  background: linear-gradient(180deg, #4a5c80, #33415f); border: 2px solid #8496ba; box-shadow: inset 0 2px 0 rgba(255, 255, 255, .22), 0 5px 0 #171e2e, 0 8px 22px rgba(0, 0, 0, .45); }   /* (N15: the shape of the »Kupi« button (its thick foot, a light line on top, its shade), the colour the grey blue of the back button's kind, lighter than the ground) */
+.g-cb:active { transform: translateY(2px); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .22), 0 2px 0 #171e2e; }
 .g-cb .th { position: relative; flex: 1 1 0; min-width: 0; align-self: stretch; display: block; pointer-events: none; container-type: inline-size; }
 .g-cb .th img { position: absolute; left: 50%; bottom: calc(9px - 48%); height: 152%; transform: translateX(-50%); }   /* (the car's wheels ~9 px over the foot: the car is 0.25..0.68 of its picture's height, 0.48 of its width) */
 /* (a narrow button: the picture smaller, the car (1.07 of the picture's height wide) ~2 px over its room's edges, clear of the arrow and
@@ -179,6 +178,12 @@ svg { display: block; }
 .g-demo.off ~ .g-menu { top: calc(76px + var(--st)); }
 .g-menu.bot { top: auto !important; bottom: calc(10px + var(--sb)); transform: translateY(14px) scale(.98); }
 .g-menu.on { opacity: 1; transform: none; pointer-events: auto; }
+/* (P861: a light drawer's tray: out of the drawer under it, navy as the drawer, its yellow pull across its foot; 0.35 s as the drawer) */
+.g-menu.d4 { top: auto !important; padding: 2px 8px 22px; border-radius: 16px 16px 46% 46% / 16px 16px 14px 14px; background: linear-gradient(180deg, #2c3f86, #1b2757); color: #fff; border: 2px solid #4a5fb0;
+  transform-origin: 50% 100%; transform: translateY(46px) scaleY(.35); transition: opacity .2s, transform .35s cubic-bezier(.3, .9, .4, 1); }
+.g-menu.d4.on { transform: none; }
+.g-menu.d4::after { content: ''; position: absolute; left: 14px; right: 14px; bottom: 7px; height: 8px; border-radius: 5px; background: linear-gradient(180deg, #ffe27a, #e0b02c); box-shadow: 0 2px 0 rgba(0, 0, 0, .35); }
+.g-menu.d4 .g-mh h3 { color: #fff; }
 .g-mt { display: flex; gap: 3px; margin: 0 -8px; padding: 8px 8px 0; border-radius: 18px 18px 0 0; background: #d9dfe8; }
 .g-mt button { flex: 1 1 0; min-width: 0; padding: 7px 3px 6px; border-radius: 11px 11px 0 0; background: #c8d0dc; color: #5a6880; text-align: center; }
 .g-mt button { display: flex; flex-direction: column; justify-content: flex-end; }
@@ -195,21 +200,10 @@ svg { display: block; }
 .g-tl.sel { background: #e9f6ff; border-color: #36aef2; box-shadow: 0 0 0 3px rgba(54, 174, 242, .25), 0 3px 8px rgba(20, 32, 51, .14); }
 .g-tl.fit::after { content: '✓'; position: absolute; right: 6px; top: 4px; font: 900 13px/1 var(--f); color: #23894a; }
 .g-tl.lock { opacity: .62; }
-/* the paint (plate an_barvanje 2/6): two pill tabs and the chamber's time in the head, four cards (the car in the colour, its name, a few words, the price) */
-.g-ch { align-items: center; flex-wrap: wrap; gap: 6px; }
-.g-ch h3 { margin-right: 2px; }
-.g-cp { padding: 3px 10px; border-radius: 999px; background: #e3e8f0; color: #46546c; font: 800 11.5px/1.2 var(--f); }
-.g-cp.sel { background: #36aef2; color: #fff; }
-.g-ch .g-ct { margin-left: auto; padding: 3px 8px; border-radius: 999px; background: #eef1f6; font: 800 11px/1.2 var(--f); color: #142033; }
-.g-mc .g-tl { gap: 6px; padding: 6px 6px; }
-.g-mc .g-tl .pi { width: 64px; height: 34px; }
-.g-mc .g-tl .pi img { width: 64px; height: auto; display: block; }
-.g-mc .g-tl .pi svg { width: 34px; height: 34px; }
-.g-mc .g-tl b { font-size: 13px; }
-.g-mc .g-tl small { font-size: 10.5px; }
-.g-mc .g-tl i { font-size: 11.5px; color: #23894a; }
 .g-tl .pi { flex: 0 0 auto; width: 44px; height: 44px; display: grid; place-items: center; filter: drop-shadow(0 2px 2px rgba(20, 32, 51, .3)); }
 .g-tl .pi svg { width: 44px; height: 44px; }
+.g-tl .pi:has(img.pt) { width: 52px; height: 52px; margin: -4px 0; }   /* (18. 12.: the part's picture larger, on a light studio backdrop) */
+.g-tl .pi img.pt { width: 100%; height: 100%; object-fit: contain; display: block; box-sizing: border-box; padding: 1px; border-radius: 10px; background: radial-gradient(circle at 50% 30%, #dfe5ee 0%, #aab5c6 55%, #7b879c 100%); box-shadow: inset 0 -2px 3px rgba(20, 32, 51, .25); }
 .g-tl > div { min-width: 0; }
 .g-tl b { display: block; font: 800 13.5px/1.12 var(--f); color: #142033; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .g-tl small { display: block; margin-top: 2px; font: 500 11px/1.15 var(--f); color: #4b5870; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -228,12 +222,21 @@ svg { display: block; }
 .g-mb button:active:not([disabled]) { transform: translateY(2px); }
 .g-mx { display: flex; justify-content: flex-end; margin-top: 8px; }
 .g-mx button { padding: 6px 12px; border-radius: 999px; font: 800 12px/1 var(--f); letter-spacing: .04em; color: #142033; background: #dfe5ee; border: 1.5px solid #b9c3d3; }
+/* the decals' drawer: the stripes' colour and the car's number under its tiles (N14) */
+.g-cx { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.g-vr { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.g-vr > span { font: 800 11.5px/1.2 var(--f); color: #46546c; margin-right: 4px; }
+.g-sw { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #d6dde8; padding: 0; }
+.g-sw.sel { border-color: #36aef2; box-shadow: 0 0 0 2px #36aef2; }
+.g-sa { padding: 3px 10px; border-radius: 999px; background: #e3e8f0; color: #46546c; font: 800 11.5px/1.2 var(--f); border: 0; }
+.g-sa.sel { background: #36aef2; color: #fff; }
+.g-nm { min-width: 28px; text-align: center; font: 800 14px/1 var(--f); color: #142033; }
 
 /* ---- the guide on the first visit: a dim veil, a ring round what to tap, a bubble with what it does ---- */
 .g-guide { position: absolute; inset: 0; z-index: 8; display: none; }
 .g-guide.on { display: block; }
 .g-guide .veil { position: absolute; inset: 0; background: rgba(4, 8, 14, .38); }
-.g-guide .ring { position: absolute; border: 3px solid #6fd0ff; border-radius: 16px; box-shadow: 0 0 0 4px rgba(111, 208, 255, .3), 0 0 22px rgba(111, 208, 255, .6); animation: g-pulse 1.2s ease-in-out infinite; pointer-events: none; }
+.g-guide .ring { position: absolute; border: 3px solid #6fd0ff; border-radius: 12px; box-shadow: 0 0 0 4px rgba(111, 208, 255, .3), 0 0 22px rgba(111, 208, 255, .6); animation: g-pulse 1.2s ease-in-out infinite; pointer-events: none; }
 @keyframes g-pulse { 50% { transform: scale(1.06); } }
 .g-guide .bub { position: absolute; left: 16px; right: 16px; padding: 14px 16px; border-radius: 16px; background: #f4f6fa; color: #142033; box-shadow: 0 10px 30px rgba(0, 0, 0, .5); }
 .g-guide .bub b { display: block; font: italic 900 18px/1.15 var(--f); margin-bottom: 4px; }
@@ -257,7 +260,7 @@ svg { display: block; }
   .g-track, .g-cr { height: 44px; }
   .g-track { flex: 0 1 300px; margin-right: auto; }
   .g-cr { flex: 0 0 180px; min-width: 0; max-width: none; }
-  .g-snd { top: calc(92px + var(--st)); }
+  .g-pod { top: calc(88px + var(--st)); }
   .g-steps, .g-pp { bottom: calc(74px + var(--sb)); }
   .g-low { padding: 0 12px 8px; display: grid; grid-template-columns: 1fr minmax(0, min(340px, 46vw)) 1fr; align-items: end; gap: 0 12px; }
   .g-cars2 { display: contents; }
@@ -267,60 +270,45 @@ svg { display: block; }
   .g-foot { grid-column: 2; grid-row: 1; }
   .g-btn { height: 50px; }
   .g-menu { left: 50%; right: auto; width: min(560px, calc(100% - 20px)); top: calc(62px + var(--st)); transform: translate(-50%, -14px) scale(.98); }
+  .g-menu.d4 { transform: translate(-50%, 46px) scaleY(.35); }
+  .g-menu.d4.on { transform: translate(-50%, 0); }
   .g-menu.bot { transform: translate(-50%, 14px) scale(.98); }
   .g-menu.on { transform: translate(-50%, 0); }
   .g-tl { min-height: 54px; }
   .g-tl .pi, .g-tl .pi svg { width: 36px; height: 36px; }
+  .g-tl .pi:has(img.pt) { width: 42px; height: 42px; margin: -3px 0; }
   .g-mb .back, .g-mb .buy { height: 44px; }
 }
 
 /* ---- the menu of a car's panel tapped (the hood, a door, the boot lid) lying: small at the bottom right, the open panel in sight ---- */
 @media (orientation: landscape) {
-  .g-menu.side { left: auto !important; right: 10px; top: auto !important; bottom: calc(8px + var(--sb)); width: min(470px, 50%); transform-origin: right bottom; transform: translateY(14px) scale(.84); }
+  .g-menu.side { left: auto !important; right: 10px; top: auto !important; bottom: calc(8px + var(--sb)); width: min(470px, 64%); transform-origin: right bottom; transform: translateY(14px) scale(.84); }
   .g-menu.side.on { transform: scale(.84); }
+  /* no label cut in the small menu: two lines instead of the dots (#382 A, 15. 12.) */
+  .g-menu.side .g-tl b, .g-menu.side .g-tl small, .g-menu.side .g-mt button small { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: break-word; }
+  .g-menu.side .g-mt button { padding-left: 2px; padding-right: 2px; }
+  .g-menu.side .g-mt button b { font-size: 9px; overflow-wrap: break-word; letter-spacing: -.02em; }
+  .g-menu.side .g-tl .pi, .g-menu.side .g-tl .pi svg { width: 28px; height: 28px; }
+  .g-menu.side .g-tl .pi:has(img.pt) { width: 32px; height: 32px; margin: -2px 0; }
+  .g-menu.side .g-mb .buy { white-space: normal; overflow: visible; text-overflow: clip; height: auto; min-height: 44px; padding: 4px 8px; }
 }
-/* V2 (docs/novosti-e.md): the stripes' colour and the car's number under the paint's cards */
-.g-cx { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
-.g-vr { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
-.g-vr > span { font: 800 11.5px/1.2 var(--f); color: #46546c; margin-right: 4px; }
-.g-sw { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #d6dde8; padding: 0; }
-.g-sw.sel { border-color: #36aef2; box-shadow: 0 0 0 2px #36aef2; }
-.g-sa { padding: 3px 10px; border-radius: 999px; background: #e3e8f0; color: #46546c; font: 800 11.5px/1.2 var(--f); border: 0; }
-.g-sa.sel { background: #36aef2; color: #fff; }
-.g-nm { min-width: 28px; text-align: center; font: 800 14px/1 var(--f); color: #142033; }
-/* e1 and f1 (#1068, maketi primerjava-1 and priporocen-1): above the cars' buttons the car »Za to progo« (gold) and »Primerjaj«; the
+/* POPRAVI: the car stands in the garage with the damage of a race (docs/garaza-detajl.md): the bodywork service from its view */
+.g-popravi { position: absolute; left: 14px; top: calc(128px + var(--st, 0px)); height: 44px; padding: 0 16px; border-radius: 12px; font: italic 900 16px/1 var(--f); letter-spacing: .04em; text-transform: uppercase; color: #fff; background: linear-gradient(180deg, #f0a030, #c96a10); border: 2px solid #ffd79a; box-shadow: 0 4px 0 #8a4708, 0 8px 18px rgba(201, 106, 16, .35); display: grid; grid-auto-flow: column; align-items: center; gap: 8px; z-index: 4; }
+.g-popravi[hidden] { display: none; }
+.g-popravi small { font: 800 12px/1 var(--f); opacity: .9; }
+/* e1 and f1 (#1068, maketi primerjava-1 and priporocen-1): the
    comparison of two cars over the garage (the car on the table cyan, the other red, the bars mirrored from the middle) */
-.g-tools { position: absolute; left: 14px; right: 14px; bottom: calc(100% + 6px); display: flex; justify-content: center; align-items: center; gap: 8px; flex-wrap: wrap; pointer-events: none !important; }
-.g-tools > button { pointer-events: auto; }
-.g-cmpb, .g-zp { min-height: 34px; padding: 6px 12px; border-radius: 999px; font: 800 12.5px/1.15 var(--f); color: #e9eef7; background: rgba(12, 14, 19, .72); border: 1.5px solid rgba(255, 255, 255, .35); }
-.g-zp { display: inline-flex; align-items: center; gap: 7px; max-width: 100%; border-color: var(--gold); color: #fff; }
-.g-zp b { flex: none; padding: 3px 7px; border-radius: 999px; background: var(--gold); color: #1d1606; font: 900 10.5px/1 var(--f); letter-spacing: .06em; }
-.g-zp span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.g-zp.on { background: rgba(60, 46, 10, .82); box-shadow: 0 0 0 2px rgba(245, 200, 76, .35); }
-.g-cmp { position: fixed; z-index: 30; left: 50%; top: 50%; width: min(440px, calc(100% - 24px)); max-height: calc(100% - 24px); overflow: auto; padding: 14px 14px 16px; border-radius: 18px; background: var(--card); border: 1px solid var(--edge); color: var(--text); box-shadow: 0 18px 50px rgba(0, 0, 0, .55); opacity: 0; pointer-events: none; transform: translate(-50%, -46%) scale(.97); transition: opacity .2s, transform .2s; }
-.g-cmp.on { opacity: 1; pointer-events: auto; transform: translate(-50%, -50%); }
-.g-cmp .hd { display: flex; align-items: baseline; gap: 8px; margin-bottom: 10px; }
-.g-cmp .hd b { font: italic 900 20px/1 var(--f); }
-.g-cmp .hd small { color: var(--muted); font: 700 12px/1 var(--f); }
-.g-cmp .x { margin-left: auto; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); background: transparent; color: var(--text); font: 800 15px/1 var(--f); }
-.g-cmp .cs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
-.g-cmp .c { display: flex; align-items: center; gap: 6px; padding: 9px 10px; border-radius: 12px; border: 2px solid var(--cyan); background: rgba(108, 200, 247, .08); min-width: 0; }
-.g-cmp .c.r { border-color: var(--red); background: rgba(226, 56, 45, .08); }
-.g-cmp .c > div { flex: 1; min-width: 0; text-align: center; }
-.g-cmp .c b { display: block; font: italic 900 14px/1.1 var(--f); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.g-cmp .c small { color: var(--muted); font: 700 11px/1.2 var(--f); }
-.g-cmp .ar { flex: none; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line); background: transparent; color: var(--text); font: 900 17px/1 var(--f); }
-.g-cmp .r { margin-top: 9px; }
-.g-cmp .lb { display: block; text-align: center; font: 800 12px/1.2 var(--f); color: var(--muted); margin-bottom: 4px; }
-.g-cmp .lb i { font-style: normal; opacity: .75; }
-.g-cmp .br { display: grid; grid-template-columns: 52px 1fr 1fr 52px; align-items: center; gap: 4px; }
-.g-cmp .br em { font: italic 900 14px/1 var(--f); }
-.g-cmp .br em.l { text-align: right; }
-.g-cmp .bl, .g-cmp .bb { height: 10px; border-radius: 5px; background: rgba(255, 255, 255, .07); display: flex; overflow: hidden; }
-.g-cmp .bl { justify-content: flex-end; }
-.g-cmp .bl i { background: var(--cyan); border-radius: 5px; }
-.g-cmp .bb i { background: var(--red); border-radius: 5px; }
-.g-cmp .ps { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.g-cmp .p { padding: 6px 8px; border-radius: 999px; text-align: center; font: 800 11.5px/1.2 var(--f); border: 1.5px solid var(--cyan); color: #d9f1fd; }
-.g-cmp .p.r { border-color: var(--red); color: #fde0dd; margin-top: 0; }
-.g-cmpb::before { content: '⇄ '; }
+
+/* the engine bay's tags (15. 12.): a numbered tag in the part's colour at the edge, a thin line to the part; only read */
+.g-bay { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.g-bay svg { position: absolute; left: 0; top: 0; }
+.g-bay line { stroke-width: 1.2; opacity: .85; }
+.g-bt { position: absolute; display: flex; align-items: center; gap: 5px; height: 24px; padding: 0 8px 0 2px; border: 1.5px solid; border-radius: 13px; background: rgba(8, 11, 18, .82); font: 700 11px/1 system-ui, sans-serif; white-space: nowrap; text-shadow: 0 0 6px currentColor; }
+.g-und .g-bt { pointer-events: auto; cursor: pointer; margin: 0; -webkit-tap-highlight-color: transparent; }
+.g-und .g-ut2 { padding: 0 9px; height: 24px; }
+.g-bt b { display: inline-grid; place-items: center; width: 19px; height: 19px; border-radius: 50%; color: #0a0d14; font-size: 11px; text-shadow: none; }
+
+/* ---- N23 (15. 12., uporabnik: »menu spodaj naj bo od levega do desnega roba«): the menu at the foot (bot; lying: side) from the screen's
+   left edge to its right one at every size of the window, flush with the foot; what it holds and its colours as they were ---- */
+.g-menu.bot, .g-menu.side { left: 0 !important; right: 0 !important; width: auto !important; top: auto !important; bottom: 0 !important; padding-bottom: calc(10px + var(--sb)); border-radius: 18px 18px 0 0; transform-origin: center bottom; transform: translateY(14px); }
+.g-menu.bot.on, .g-menu.side.on { transform: none; }

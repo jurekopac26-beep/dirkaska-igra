@@ -1,11 +1,11 @@
 {
  "sim": {
   "ujarras/race/cs": {
-   "digest": "45f9a12d3255b756bffab0ff",
-   "lead": 2156.7,
+   "digest": "42a61d152ae6f4f2e1ff74a5",
+   "lead": 2160.3,
    "car0": [
-    -1466.19,
-    -901.77
+    -1476.9,
+    -904.63
    ],
    "cover": {
     "dmg": 0.01,
@@ -15,7 +15,7 @@
    }
   },
   "ujarras/demo/cs": {
-   "digest": "45b9ce717b9e0c31d7d82bb7",
+   "digest": "e5eab0859736f9fb43b4f327",
    "lead": 2329.7,
    "car0": [
     -1757.31,
@@ -23,13 +23,13 @@
    ],
    "cover": {
     "dmg": 0,
-    "loose": 5,
+    "loose": 0,
     "rescues": 0,
     "repairs": 0
    }
   },
   "ujarras/upg/cs": {
-   "digest": "4e77457f4efbab553b125547",
+   "digest": "5dc288a7e1c452e85a0eca8c",
    "lead": 2332.4,
    "car0": [
     -1758.95,
@@ -43,56 +43,56 @@
    }
   },
   "ujarras/crash/cs": {
-   "digest": "7c3f652cf51853e866e5313b",
+   "digest": "d0822651383bf5a3afb3c954",
    "lead": 2143,
    "car0": [
-    -1432.04,
-    -894.41
+    -1414.08,
+    -885.82
    ],
    "cover": {
-    "dmg": 0.31,
+    "dmg": 0.34,
     "loose": 2,
     "rescues": 0,
     "repairs": 0
    }
   },
   "ujarras/formula/cs": {
-   "digest": "3ce591b9d59f5aa4fb67f00c",
-   "lead": 2510.9,
+   "digest": "fad1e92fc220ced945d73df7",
+   "lead": 2510.6,
    "car0": [
-    -1779.77,
-    -1015.57
+    -1779.16,
+    -1015.31
    ],
    "cover": {
     "dmg": 1,
-    "loose": 3,
+    "loose": 2,
     "rescues": 0,
     "repairs": 0
    }
   },
   "ujarras/lm/cs": {
-   "digest": "c08d46bcfc222f504e5f29c7",
-   "lead": 2479.1,
+   "digest": "bf2f5452b1a00ca7d9a7988b",
+   "lead": 2476.9,
    "car0": [
-    -1749.64,
-    -952.18
+    -1718.42,
+    -935.6
    ],
    "cover": {
-    "dmg": 0.69,
-    "loose": 4,
+    "dmg": 0.95,
+    "loose": 11,
     "rescues": 0,
     "repairs": 0
    }
   },
   "ujarras/car/cs": {
-   "digest": "80beaa91a637e68e411d962a",
-   "lead": 2128.1,
+   "digest": "62cef693644bc34c784d4ffe",
+   "lead": 2127.8,
    "car0": [
-    -1367.99,
-    -837.89
+    -1364.86,
+    -823.53
    ],
    "cover": {
-    "dmg": 0.43,
+    "dmg": 0.58,
     "loose": 1,
     "rescues": 0,
     "repairs": 0
@@ -103,74 +103,75 @@
   "ujarras/cs": {
    "finished": 13,
    "cars": 13,
-   "winner": 68.07,
+   "winner": 67.94,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "2ea31bd4e0ecd552d36aaceb"
+   "digest": "656f1a7830827791aa7d8fcb"
   },
   "ujarras/cs/rain": {
    "finished": 13,
    "cars": 13,
-   "winner": 81.21,
+   "winner": 81.26,
    "spins": 0,
-   "walls": 0,
+   "walls": 2,
    "rescues": 0,
    "nan": false,
-   "digest": "2a4338f2bb4d87eab6dec957"
+   "digest": "65bb4401f0918a553b76da0e"
   },
   "ujarras/cs/formula": {
    "finished": 13,
    "cars": 13,
-   "winner": 58.03,
+   "winner": 58.08,
    "spins": 0,
-   "walls": 0,
+   "walls": 2,
    "rescues": 0,
    "nan": false,
-   "digest": "678c5e75280a7f9a83641cec"
+   "digest": "edcd5854681999a059dda73b"
   },
   "ujarras/cs/lm": {
    "finished": 13,
    "cars": 13,
-   "winner": 59.77,
-   "spins": 1,
+   "winner": 59.74,
+   "spins": 0,
    "walls": 3,
-   "rescues": 1,
+   "rescues": 0,
    "nan": false,
-   "digest": "5b5945be42fc7b4457816355"
+   "digest": "ff08edf003345104156b42ad"
   },
   "ujarras/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 68.11,
+   "winner": 67.98,
    "spins": 0,
    "walls": 4,
    "rescues": 0,
    "nan": false,
-   "digest": "181f131e48aec2c6c061e2dd"
+   "digest": "3e14e366ca21089d9072f673"
   }
  },
  "world": {
   "ujarras": {
-   "meshes": 513,
-   "verts": 689350,
-   "instances": 7142,
+   "meshes": 519,
+   "verts": 736862,
+   "instances": 7032,
    "props": 124,
-   "crowd": 109,
-   "world": "a35499e4",
+   "crowd": 46,
+   "world": "54d67bd3",
    "propsHash": "733016e",
    "floor": "821a08af/5740",
    "groups": {
-    "-:MeshLambertMaterial": "f453a460",
+    "-:MeshLambertMaterial": "aaf8f4d0",
     "-:MeshPhongMaterial": "a8f9b9a9",
     "-:MeshBasicMaterial": "d4d841da",
     "irFar:MeshLambertMaterial": "20aa4b3b",
-    "rob:MeshLambertMaterial": "288b8c7a",
+    "rob:MeshLambertMaterial": "a6bb03d2",
     "roadside-ways:MeshLambertMaterial": "12f17caf",
-    "crowd:MeshLambertMaterial": "fcd85aa6",
+    "ujarras-zeleznica:MeshLambertMaterial": "3023cd6e",
+    "crowd:MeshLambertMaterial": "e07f02b8",
     "flags:MeshLambertMaterial": "8ef4fc72",
-    "ao:MeshBasicMaterial": "b7b9b37c",
+    "ao:MeshBasicMaterial": "d6fc66f1",
     "tyremarks:MeshBasicMaterial": "c184035a",
     "roadwear:MeshLambertMaterial": "30d186e6",
     "life:MeshLambertMaterial": "b28f06c7",

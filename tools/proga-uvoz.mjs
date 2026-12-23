@@ -15,7 +15,8 @@
 //   node tools/proga-uvoz.mjs <id>             podatki v tools/predogled/podatki/uvoz/<id>.json in v js/tracks/<id>.js med oznakama
 //                                              »// ---- uvoz: začetek« in »// ---- uvoz: konec« (datoteko proge naredi tools/nova-proga.mjs)
 // Možnosti (prepišejo proge.json uvoz): --pred <m> (start toliko pred začetkom odseka, cesta se po potrebi podaljša), --grid <m> (narisana cesta
-// pred startom), --izt <m> (iztek za ciljem), --hw <m> (polovična širina asfalta), --hwG <m> (na makadamu), --polmer <m>, --naklon <delež>, --sveze.
+// pred startom), --izt <m> (iztek za ciljem), --hw <m> (polovična širina asfalta), --hwG <m> (na makadamu), --polmer <m>, --naklon <delež>, --sveze,
+// --dvig <m> (vsa cesta toliko više ali niže glede na teren, naklon ostane: kjer jo omejeni naklon dvigne nad višinski model, npr. Tapini).
 import fs from 'node:fs';
 import path from 'node:path';
 import url from 'node:url';
@@ -381,8 +382,8 @@ const AK = { gondola: 'gondola', cable_car: 'gondola', mixed_lift: 'chair', chai
 /* ---------------- the import ---------------- */
 async function main() {
   const o = parseArgs(process.argv), id = o._[0], PJ = JSON.parse(fs.readFileSync(path.join(PRED, 'proge.json'), 'utf8')), E = id && PJ[id];
-  if (!E) { console.log('raba: node tools/proga-uvoz.mjs <id> [--pregled] [--pred m] [--grid m] [--izt m] [--hw m] [--hwG m] [--polmer m] [--naklon d] [--sveze]\n  id: ' + Object.keys(PJ).join(' ')); process.exit(2); }
-  const U = Object.assign({ pred: 0, grid: 260, izt: 160, hw: 5.0, polmer: 12, naklon: 0.11, ravno: 0.45 }, E.uvoz || {});
+  if (!E) { console.log('raba: node tools/proga-uvoz.mjs <id> [--pregled] [--pred m] [--grid m] [--izt m] [--hw m] [--hwG m] [--polmer m] [--naklon d] [--dvig m] [--sveze]\n  id: ' + Object.keys(PJ).join(' ')); process.exit(2); }
+  const U = Object.assign({ pred: 0, grid: 260, izt: 160, hw: 5.0, polmer: 12, naklon: 0.11, ravno: 0.45, dvig: 0 }, E.uvoz || {});
   for (const k of Object.keys(U)) if (o[k] != null && o[k] !== true) U[k] = +o[k];
   if (U.hwG == null) U.hwG = U.hw - 0.5;
   const bbox = E.bbox.split(',').map(Number), ds = 2, R = U.polmer, fresh = !!o.sveze;
@@ -418,7 +419,8 @@ async function main() {
   const i0 = Math.round(d0 / ds), i1 = Math.round(d1 / ds), iS = Math.round(sStart / ds) - i0, iF = Math.round(sFin / ds) - i0;
   const llS = G0.ll(...Q[i0 + iS]), G = geo(llS[0], llS[1]), toG = ([x, z]) => G.xz(...G0.ll(x, z)), at = (x, z) => { const [la, lo] = G.ll(x, z); return dem.lin(la, lo); };
   const S = Q.slice(i0, i1 + 1).map(toG), n = S.length, Sway = []; for (let i = i0; i <= i1; i++) Sway.push(wayAt(i));
-  const HT = roadHeights(S, ds, at, { grade: U.naklon, flat: U.ravno }), base = HT.h[iS];
+  const HT = roadHeights(S, ds, at, { grade: U.naklon, flat: U.ravno }); if (U.dvig) HT.h = HT.h.map(h => h + U.dvig);
+  const base = HT.h[iS];
   const RC = 64, rg = new Map(); for (let i = 0; i < n; i++) { const k = Math.floor(S[i][0] / RC) + ',' + Math.floor(S[i][1] / RC); let Lq = rg.get(k); if (!Lq) rg.set(k, Lq = []); Lq.push(i); }
   const near = (x, z, lim) => { let m = 1e9, mi = -1; const r = Math.ceil(lim / RC); for (let a = Math.floor(x / RC) - r; a <= Math.floor(x / RC) + r; a++) for (let b = Math.floor(z / RC) - r; b <= Math.floor(z / RC) + r; b++) { const Lq = rg.get(a + ',' + b); if (Lq) for (const i of Lq) { const d = Math.hypot(x - S[i][0], z - S[i][1]); if (d < m) { m = d; mi = i; } } } return { d: m, i: mi }; };
   const dRoad = (x, z, lim) => near(x, z, lim).d, pt = (nid) => { const nd = O.nodes.get(nid); return G.xz(nd.lat, nd.lon); };

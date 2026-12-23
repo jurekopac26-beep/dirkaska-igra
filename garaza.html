@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#0e1626">
+<meta name="color-scheme" content="dark">
+<meta name="supported-color-schemes" content="dark">
+<meta name="darkreader-lock">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -31,9 +34,9 @@
        coins at the top; the cars before and after it (their names in them; the car's own name only for the ear), back and Izberi at the bottom; a tapped part's menu (g-menu) -->
   <div class="g-stage" id="g-stage">
     <canvas id="g-gl"></canvas>
-    <div class="g-vig"></div>
     <div class="g-chip" id="g-chip"></div>
     <div class="g-steps" id="g-steps"><span class="d"></span><div class="bx"><b class="l"></b><span class="pr"><i></i></span></div><button class="sk" data-act="skip">PRESKOČI ›</button></div>   <!-- (a show's bar as it runs (the plates' an_common): its stages, the step now as a sentence and its line; PRESKOČI: to its end at once) -->
+    <button class="g-popravi" id="g-popravi" data-act="popravi" hidden>Popravi</button>   <!-- (the car came from a race damaged: the bodywork service from here) -->
     <button class="g-pp" id="g-pp" data-act="pp">PREJ</button>   <!-- (PREJ/POTEM after a part or the paint: the car before, then again now) -->
     <div class="g-load" id="g-load"><div class="g-spin"></div><p>Odpiram garažo …</p></div>
   </div>
@@ -42,11 +45,10 @@
     <button class="g-track" data-act="track" id="g-track">Izberi progo</button>
     <button class="g-cr" id="g-cr" data-act="coins" aria-label="Kovanci"><i class="g-coin"></i><b id="g-money">0</b></button>
   </header>
-  <button class="g-snd" id="g-snd" data-act="sound" aria-label="Zvok"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="g-snd-on" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="g-snd-off" d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+  <button class="g-pod" id="g-pod" data-act="under" aria-label="Pogled od spodaj" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2.5 11V8.6l3-.8L8 4.5h6.5l3 3.2 4 1V11h-2.2a2.3 2.3 0 0 0-4.4 0H9.1a2.3 2.3 0 0 0-4.4 0z" fill="currentColor"/><path d="M12 21v-6.5M8.8 17.2 12 14l3.2 3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 
   <div class="g-low" id="g-low">
-    <div class="g-namerow"><h2 id="g-name">PICO TURBO</h2><small id="g-sub"></small></div>
-    <div class="g-tools"><button class="g-zp" id="g-zp" data-act="zp" hidden></button><button class="g-cmpb" id="g-cmpb" data-act="cmp">Primerjaj</button></div>
+    <div class="g-namerow"><h2 id="g-name">LEV S</h2><small id="g-sub"></small></div>
     <div class="g-cars2">
       <button class="g-cb prev" data-act="prev" id="g-prev" aria-label="Prejšnji avto"><b>«</b><span class="th"></span><i class="nm"></i></button>
       <button class="g-cb next" data-act="next" id="g-next" aria-label="Naslednji avto"><i class="nm"></i><span class="th"></span><b>»</b></button>
@@ -58,7 +60,6 @@
     </footer>
   </div>
   <div class="g-menu" id="g-menu" aria-live="polite"></div>
-  <div class="g-cmp" id="g-cmp" role="dialog" aria-label="Primerjava"></div>
   <div class="g-guide" id="g-guide"></div>
   <div class="g-toast" id="g-toast"></div>
 </div>
@@ -122,12 +123,24 @@
 <script src="js/cars/zlatica.js"></script>
 <script src="js/cars/mrmot.js"></script>
 <script src="js/cars/skobec.js"></script>
+<script src="js/cars/mrozdirka.js"></script>
+<script src="js/cars/sovadirka.js"></script>
+<script src="js/cars/hudournik.js"></script>
+<script src="js/cars/srsen.js"></script>
+<script src="js/cars/los4x4.js"></script>
+<script src="js/cars/mamut.js"></script>
+<script src="js/cars/nosorogmt.js"></script>
+<script src="js/cars/slonmt.js"></script>
 <script src="js/core.js"></script>
 <script src="js/tex.js"></script>
 <script src="js/world.js"></script>
 <script src="js/render.js"></script>
 <script src="js/sfx.js"></script>
+<script src="js/garaza-dno.js"></script>
+<script src="js/garaza-detajl/seznam.js"></script>
+<script src="js/garaza-detajl/osnova.js"></script>
 <script src="js/garage3d.js"></script>
+<script src="js/garage-videz.js"></script>
 <script src="js/garage-shop.js"></script>
 <script src="js/shramba.js"></script>
 <script src="js/denar.js"></script>

@@ -657,7 +657,7 @@
   "tests/sogeri.test.js": "59018b74e85bca87",
   "tests/toronto.test.js": "721b6a6a588d95c4",
   "tests/townsville.test.js": "46346645a47694a8",
-  "tests/troisrivieres.test.js": "d2f4916e3dc5614b",
+  "tests/troisrivieres.test.js": "152da1a24d4491a7",
   "tests/uncompahgre.test.js": "a1e989ab82919ac6",
   "tests/vrsic.test.js": "9ed891c9c406a133",
   "tests/zurich.test.js": "01acecb2ebda6cca",
@@ -971,6 +971,11 @@
    "datum": "2026-12-05",
    "proga": "hotham",
    "razlog": "uporabnik 5. 12. 2026 ob 1.47 na strani Odločitve računa partyslo (»Odločitve 5. 12.«, https://claude.ai/artifact/7xgmT7k8e3nkpDh9xrtXHK, dokument odgovori/trki-m1-1391-ok): »Ok: M1 v pregled in na main; dovolim seme Hotham 11 → 29« (vprašanje »Trki M1: ok za jedro trkov Realistično?«, PR #1391); spremenjeno je samo seme pregona v tests/hotham.test.js, proga in igra ostaneta nespremenjeni"
+  },
+  {
+   "datum": "2026-12-22",
+   "proga": "troisrivieres",
+   "razlog": "uporabnik 22. 12. 2026 na strani Odločitve računa partyslo: »Dovolim popravek samo teh dveh testov: Medvode druga izbrana dirka, Trois-Rivières rešitev obtičalega avta na progo, kot jo naredi igra. Progi in meje v testih ostanejo enake.« (trki-zamrznjena-testa-1932-2212) in »Popravek testa Trois-Rivières gre v #1932.« (trki-zapis-dovoljenja-1932-2212); spremenjen je samo tests/troisrivieres.test.js, proga, igra in meje ostanejo enake"
   }
  ]
 }
