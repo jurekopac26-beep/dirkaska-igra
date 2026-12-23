@@ -1532,7 +1532,7 @@
         }
         addM(gb, gMat);
       }
-      if (SC) { const sMat = aMat.clone(); out.stebricki = []; nStb = 0; for (const S of SCP) { for (const g of S.asfalt(RB, LK.stranskaBarva ? (x, z) => LK.stranskaBarva(x, z, nrGCol) : nrGCol)) { const m = addM(g, sMat); if (m) m.userData.stranska = 1; } nStb += S.predmeti(World.cesta.CRTE[drzava] ? (x, z) => scen.get(x, z) : (x, z) => { const g = scen.get(x, z); return { quadO: (...a) => g.quadO(...a), triO: (...a) => g.triO(...a), quadUp() {}, triUp() {} }; }); out.stebricki = out.stebricki.concat(S.stebricki); } }   // the side roads (look only: OpenStreetMap, World.cesta; no paint at a mouth where the country has no row in CRTE)
+      if (SC) { const sMat = aMat.clone(); out.stebricki = []; nStb = 0; let nRow = 0; for (const S of SCP) { for (const g of S.asfalt(RB, LK.stranskaBarva ? (x, z) => LK.stranskaBarva(x, z, nrGCol) : nrGCol)) { const m = addM(g, sMat); if (m) m.userData.stranska = 1; } nStb += S.predmeti(World.cesta.CRTE[drzava] ? (x, z) => scen.get(x, z) : (x, z) => { const g = scen.get(x, z); return { quadO: (...a) => g.quadO(...a), triO: (...a) => g.triO(...a), quadUp() {}, triUp() {} }; }); out.stebricki = out.stebricki.concat(S.stebricki.map((v, k) => k % 4 === 3 ? v + nRow : v)); nRow += S.n; } }   // the side roads (look only: OpenStreetMap, World.cesta; no paint at a mouth where the country has no row in CRTE)
       G.col = G.cov = P.edge = null;   // (build only)
     }
 
