@@ -103,12 +103,13 @@ PIT = [-16, -200, 175, 5]   # (the player's box: the 7th crew's, 0 .. 10 m: Core
 PIT_ROW = [-60, 60]
 PIT_BOX = [-140, 150, -1]   # (the garages: World's RB_LOOK.riohondo.pitBox; the crews' 13 open)
 WALLS = [[-200, 175, -1, 2.5]]   # the pit wall along the lane
-# the barriers moved out (def.wide) where OSM's two grandstands stand back from the road on the outside of Turns 1-2 (their fronts 63-82 m
-# from the centre line, the run-off between: here at ~30 m)
+# the barriers moved out (def.wide) where OSM's two grandstands stand back from the road on the outside of Turns 1-2 (their fronts 63 m
+# and more from the centre line, the run-off between)
 WIDE = [[350, 465, -1, 16]]
-# grandstands [from, to, side, rows, roof, sections, orange, name] (OSM: the two building=grandstand on the outside of Turns 1-2): their names
-# places of the province and of the plain round the lake
-STANDS = [[358, 400, -1, 12, 0, 2, 0, 'LAS TERMAS'], [406, 458, -1, 14, 1, 2, 0, 'SANTIAGO']]
+# grandstands [from, to, side, rows, roof, sections, orange, name, front] (OSM: the two building=grandstand on the outside of Turns 1-2): their names
+# places of the province and of the plain round the lake; front: m from the centre line, as OSM has them (ways 768690357: 63-79 m, about
+# concentric with the bend, 104 m long; 768690358: 82-115 m, a straight 104 m, here following the bend at 92 m, about its middle)
+STANDS = [[354, 402, -1, 12, 0, 2, 0, 'LAS TERMAS', 92], [406, 455, -1, 14, 1, 2, 0, 'SANTIAGO', 65]]
 SECTORS = [1300, 3250]
 # the two DRS zones (Race._drs): [turn, detection, activation (metres before / after that turn), the next turn]: detection 60 m before Turn
 # 14, open from 60 m after it along the main straight to Turn 1; detection 100 m before Turn 4, open from 80 m after it down the long
@@ -302,7 +303,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     pitRow: %(row)s,   // the first and the last of the 13 crews' boxes (the garages: RB_LOOK.riohondo.pitBox)
     walls: %(walls)s,   // the pit wall 2.5 m past the road's edge along the lane
     wide: %(wide)s,   // the barriers back behind a wide run-off by the grandstands on the outside of Turns 1-2
-    // grandstands [from, to, side (-1 left, 1 right), rows, roof, sections, orange, name]: the two on the outside of Turns 1-2
+    // grandstands [from, to, side (-1 left, 1 right), rows, roof, sections, orange, name, front (m from the centre line)]: the two on the outside of Turns 1-2
     stands: %(stands)s,
     zaslon: { d: 28, side: 1, off: 18 },   // the big screen (js/world-zaslon.js) across from the pits on the right of the main straight, turned towards the cars coming down it (node tools/zaslon-mesto.mjs riohondo)
     drs: %(drs)s,   // the DRS zones: [turn, detection, activation (metres from that turn), the next turn]: the main straight from Turn 14 to Turn 1, the long straight from Turn 4 to the hairpin

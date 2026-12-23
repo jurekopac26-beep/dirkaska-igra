@@ -192,6 +192,9 @@ try {
       let t3 = null; for (let i = 0; i < 100 && t3 !== 'Real Roads Atlas 3'; i++) { await wait(300); try { t3 = await page.evaluate(() => (window.__game ? document.title : null)); } catch (_) { } }
       const fresh = await page.waitForFunction(() => window.__game, null, { timeout: 30000 }).then(() => page.evaluate(() => !window.__before)).catch(() => false);
       T.check('back in the open game: a new version loads by itself', !!sfx3 && steady && t3 === 'Real Roads Atlas 3' && fresh, `title ${t3}, reloaded ${fresh}, untouched before ${steady}`);
+      // (the page that has just loaded version 3 first settles: its own worker's update check and cache fill end, so a late reload of
+      // that start is not taken for one of this step; then the same check as before, 2.5 s)
+      await page.waitForFunction(() => window.__game, null, { timeout: 30000 }).catch(() => { }); await wait(4000);
       await back(); await wait(2500);
       const stayed = await page.evaluate(() => window.__before === 1).catch(() => false);
       T.check('back in the open game, nothing new: no reload', stayed, `stayed ${stayed}`);
