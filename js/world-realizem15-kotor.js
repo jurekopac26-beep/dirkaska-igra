@@ -13,7 +13,7 @@
 //   10925318705, 12137350048: the terraces at the hairpins' tips), the trodden path to the first of them (way 1311368323: on the
 //   terrace's gravel, inside the barrier line).
 // Not drawn at all, said in the pull request: the ruined shed (way 358634742: the game's road is wider than the real one and takes
-//   its ground), the gully and the bridges' openings at the other three crossings (the game's ground is smooth there), the bed between
+//   its ground; the second phase's question, drawn moved out only under ?kotorf2=B, below), the gully and the bridges' openings at the other three crossings (the game's ground is smooth there), the bed between
 //   the first and the second and between the third and the fourth crossing (the supporting walls of the legs stand there).
 // Assumed and said so in the pull request: the bed's width (1.6–3.4 m), its pale limestone gravel, earthen edges and blocks; dry (intermittent).
 //   The fourth crossing's opening: OpenStreetMap maps a bridge there and nothing of its size or form. The width of about 3 m, the gully's
@@ -27,7 +27,7 @@
   'use strict';
   if (typeof World === 'undefined' || !World.api || !World.api.PL_LOOK || !World.api.PL_LOOK.kotor) return;
   const API = World.api, L = API.PL_LOOK.kotor;
-  const { caGround, lerp, rng, rock, vary, vrNear, TAU } = API;
+  const { box, caGround, clamp, lerp, rng, rock, vary, vrNear, TAU } = API;
   let T; API.sync.push(() => { ({ T } = API); });
 
   const BAND = 60, STEP = 1, CLEAR = 0.7, MIN = 16;   // (the band by the road; a sample every metre; this far beyond the barrier line at least; no run under 16 m)
@@ -268,10 +268,41 @@
       for (let k = 0; k < 3; k++) g.quadO(pw(v, f + 0.3 + k * 0.3, 0.04), pw(q, f + 0.3 + k * 0.3, 0.04), pw(q, f + 0.6 + k * 0.3, 0.04), pw(v, f + 0.6 + k * 0.3, 0.04), sh(c, 0.94 + (k % 2) * 0.1), front); }
   }
 
+  /* ---- the second phase's open question (docs/proge/kotor.md, »Druga faza«): the ruined shed, drawn only under ?kotorf2=B ----
+     OpenStreetMap, way 358634742 (building=shed, ruins=yes), right of the road ~222 m after the start: its outline (below, metres on the
+     track's map). The game's road is wider than the real one and its barrier line cuts the outline: the ruin stands moved straight out from
+     the road until it clears the line by 0.6 m. Walls broken off at 0.35–2.2 m, no roof, a doorway, the fallen stones inside: estimates
+     without a source. Into the scenery's chunk there (no new draw call); no circle of its own in the scenery (the pass's world is drawn
+     the same with and without it); beyond the barrier line: nothing collides. */
+  const F2 = (() => { try { const m = /[?&]kotorf2=([ab])/i.exec(location.search); return m ? m[1].toUpperCase() : 'A'; } catch (e) { return 'A'; } })();
+  const RUIN = [[-54.5, 166.1], [-62.7, 165.0], [-68.7, 179.9], [-60.2, 180.3]];
+  function ruinAt() {
+    const cx = RUIN.reduce((a, p) => a + p[0], 0) / 4, cz = RUIN.reduce((a, p) => a + p[1], 0) / 4, v = vrNear(cx, cz); if (v.i < 0) return null;
+    let ux = cx - T.px[v.i], uz = cz - T.pz[v.i]; const l = Math.hypot(ux, uz) || 1; ux /= l; uz /= l;
+    const clear = (d) => { for (let k = 0; k < 4; k++) { const p = RUIN[k], q = RUIN[(k + 1) % 4]; for (let j = 0; j < 8; j++) if (near(lerp(p[0], q[0], j / 8) + ux * d, lerp(p[1], q[1], j / 8) + uz * d) < 0.6) return false; } return true; };
+    for (let d = 0; d <= 9; d += 0.5) if (clear(d)) return { x: cx + ux * d, z: cz + uz * d, d, p: RUIN.map(p => [p[0] + ux * d, p[1] + uz * d]) };
+    return null;
+  }
+  function ruinDraw(scen, U, R) {
+    const g = scen.get(U.x, U.z), pick = () => vary([0.53, 0.52, 0.48], R, 0.2), door = Math.floor(R() * 3) + 3;
+    for (let k = 0; k < 4; k++) {
+      const p = U.p[k], q = U.p[(k + 1) % 4], l = Math.hypot(q[0] - p[0], q[1] - p[1]), n = Math.round(l / 1.35), rot = Math.atan2(q[1] - p[1], q[0] - p[0]); let h = 1.7 + R() * 0.5;
+      for (let j = 0; j < n; j++) { const t = (j + 0.5) / n, x = lerp(p[0], q[0], t), z = lerp(p[1], q[1], t), corner = j === 0 || j === n - 1;
+        h = corner ? 1.6 + R() * 0.6 : clamp(h + (R() - 0.55) * 0.9, 0.35, 2.1); if (k === 1 && j === door) continue;   // (the doorway, a gap)
+        const e = (l / n) / 2, y = Math.min(caGround(x, z), caGround(x + Math.cos(rot) * e, z + Math.sin(rot) * e), caGround(x - Math.cos(rot) * e, z - Math.sin(rot) * e)), w = l / n + 0.02;
+        const y1 = caGround(x, z) + h, ym = Math.min(y1 - 0.25, caGround(x, z) + 0.45 + R() * 0.35), a = pick(), c = pick();   // (two courses of blocks, the upper one a little out of line)
+        box(g, x, y - 0.3, z, w, ym - y + 0.3, 0.6, rot, a, null, true);
+        box(g, x + (R() - 0.5) * 0.1, ym, z + (R() - 0.5) * 0.1, w * (0.86 + R() * 0.12), y1 - ym, 0.46 + R() * 0.12, rot + (R() - 0.5) * 0.08, c, [c[0] * 1.1, c[1] * 1.1, c[2] * 1.08], true); }
+    }
+    for (let k = 0; k < 8; k++) { const a = R(), b = R(), w = [(1 - a) * (1 - b), a * (1 - b), a * b, (1 - a) * b]; let x = 0, z = 0; U.p.forEach((p, i) => { x += p[0] * w[i]; z += p[1] * w[i]; });   // (the walls' and the roof's stones, fallen in)
+      const r = 0.35 + R() * 0.45; rock(g, x, caGround(x, z) + r * 0.15, z, r * 1.2, r * 0.6, r, R() * TAU, pick(), R, 0.25); }
+  }
+
   const pre0 = L.pre, extra0 = L.extra; let cur = null;
   L.pre = function (k) { if (pre0) pre0.call(this, k); cur = place(k); };
   L.extra = function (k) {
     if (extra0) extra0.call(this, k);
+    if (F2 === 'B') { const U = ruinAt(); if (U) { ruinDraw(k.scen, U, rng(L.seed + 1503)); if (k.out && k.out.marks) k.out.marks.kotorRuin = [U.x, U.z, U.d]; } }
     if (!cur) return;
     let G = gullyOf(cur);
     if (G && !cut(G, k.out && k.out.ground)) G = null;   // (no gully without its terrain: the bed stays on the ground as elsewhere)
