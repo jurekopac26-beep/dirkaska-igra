@@ -330,8 +330,15 @@
     const addM = (g, mat, cast) => { if (g.empty) return null; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.castShadow = !!cast; m.matrixAutoUpdate = false; root.add(m); return m; };
     const onBr = new Uint8Array(N), sw = 0.5, X0 = T.cross[0] || null;
     if (def.loopBridge) for (let s = sStart + def.loopBridge[0]; s <= sStart + def.loopBridge[1]; s += T.ds / 2) onBr[T.idx(s)] = 1;
+    // (the short bridge, 23. 12. 2026: the deck is open only over the lower road's corridor, skewed with it (dk, each edge its own); the rest of the span
+    // stands on wing walls. loLat: a point's signed distance from the lower road's axis; abA: the abutments' faces, just behind the lower road's low walls)
+    const dk = [new Uint8Array(N), new Uint8Array(N)], abA = X0 ? Math.max(T.bl[T.idx(X0.lo * T.ds)], T.br[T.idx(X0.lo * T.ds)]) + 0.6 : 0;
+    const nearI = (x, z, c) => { let m = 1e18, b = 0; for (let k = -30; k <= 30; k++) { const j = T.idx((Math.round(c) + k) * T.ds), d = (x - T.px[j]) ** 2 + (z - T.pz[j]) ** 2; if (d < m) { m = d; b = j; } } return b; };
+    const loLat = (x, z) => { const j = nearI(x, z, X0.lo); return (x - T.px[j]) * T.nx[j] + (z - T.pz[j]) * T.nz[j]; };
+    for (let i = 0; i < N; i++) if (onBr[i]) for (const si of [0, 1]) { const o = (si ? T.br[i] : -T.bl[i]) + (si ? 0.6 : -0.6); dk[si][i] = !X0 || Math.abs(loLat(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o)) < abA ? 1 : 0; }
+    const dkP = (bar) => [[w + sw, -0.02], [bar - 0.45, -0.02], [bar + 0.58, -0.02], [bar + 0.62, -1.3], [bar + 0.68, -1.4]];
     const vProf = (i, side) => { const bar = side > 0 ? T.br[i] : T.bl[i], e = w;
-      if (onBr[i]) return [[e + sw, -0.02], [bar - 0.45, -0.02], [bar + 0.58, -0.02], [bar + 0.62, -1.3], [bar + 0.68, -1.4]];
+      if (dk[side > 0 ? 1 : 0][i]) return dkP(bar);
       const y = T.hy[i], gAt = (o) => { const q = side * o; return tmGround(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) - y; }, lift = (o, h) => [o, Math.max(h, gAt(o) + 0.05)];
       if (gAt(bar + 0.45) < -2.6) return [[e + sw, -0.02], [bar + 0.3, -0.04], [bar + 0.42, gAt(bar + 0.42) - 0.08], [bar + 1.15, gAt(bar + 1.15) + 0.03], [bar + 1.9, gAt(bar + 1.9) + 0.03]];   // (a retaining wall: its top flush with the verge)
       return [[e + sw, -0.02], lift(Math.max(e + sw + 0.6, bar - 0.7), -0.12), [bar + 0.45, Math.min(-0.42, gAt(bar + 0.45) - 0.25)], lift(bar + 1.15, -0.3), [bar + 1.9, gAt(bar + 1.9) + 0.03]]; };
@@ -342,9 +349,10 @@
       // (the shoulder, 23. 12. 2026: grey and paved, no brown strip. gc: the 0.5 m strip by the edge line keeps the shared gravel texture (the road's
       // broken edge reads its tint from it, js/world-cesta.js), tinted against the texture's brown so it comes out grey; pv: the verge on to the barrier)
       const wht = [0.95, 0.95, 0.92], ylw = [0.95, 0.74, 0.14], gc = [0.86, 1.02, 1.26], pv = [0.57, 0.57, 0.55], deck = [0.62, 0.61, 0.58];
+      const dkC = [deck, deck, deck, [0.5, 0.49, 0.47], [0.5, 0.49, 0.47]];
       const vc = [-1, 1].map((side, si) => { const a = []; for (let i = 0; i < N; i++) { const bar = side > 0 ? T.br[i] : T.bl[i];
         a.push(vp[si][i].map(([o, y], k) => { const x = T.px[i] + T.nx[i] * side * o, z = T.pz[i] + T.nz[i] * side * o;
-          if (onBr[i]) return k < 3 ? deck : [0.5, 0.49, 0.47];
+          if (dk[si][i]) return dkC[k];
           const wl = vp[si][i][2][1] < -2.6; if (wl && (k === 1 || k === 2)) { const q = 0.92 + 0.12 * rpHash(i >> 2, 51 + si); return k === 1 ? [0.72 * q, 0.71 * q, 0.68 * q] : [0.5 * q, 0.5 * q, 0.47 * q]; }   // (the retaining wall's coping, its stained face)
           if (k === 4) return tmGCol(x, z);
           const sl = k === 2 ? tmSlope(x, z) : 0, l = Math.sqrt(1 + sl * sl), c = tmCol(x, z, T.hy[i] + y, 1 / l, Math.max(0, o - bar), 0, 0).slice();
@@ -360,10 +368,11 @@
           for (const [o0, o1] of [[-(w - 0.25), -(w - 0.4)], [w - 0.4, w - 0.25]]) gl.quadUp(Pt(i, o0, 0.036), Pt(i, o1, 0.036), Pt(j, o1, 0.036), Pt(j, o0, 0.036), [wht, wht, wht, wht]);
           gl.quadUp(Pt(i, -0.08, 0.036), Pt(i, 0.08, 0.036), Pt(j, 0.08, 0.036), Pt(j, -0.08, 0.036), [ylw, ylw, ylw, ylw]);
           for (const side of [-1, 1]) {
-            const si = side > 0 ? 1 : 0, ci = vc[si][i], cj = vc[si][j], qi = vp[si][i], qj = vp[si][j], sc = onBr[i] ? deck : gc;
+            const si = side > 0 ? 1 : 0, tr = dk[si][i] !== dk[si][j], sc = onBr[i] ? deck : gc;   // (tr: the deck's last piece, on to the wing wall's first sample)
+            const ci = tr ? dkC : vc[si][i], cj = tr ? dkC : vc[si][j], qi = tr ? dkP(side > 0 ? T.br[i] : T.bl[i]) : vp[si][i], qj = tr ? dkP(side > 0 ? T.br[j] : T.bl[j]) : vp[si][j];
             gs.quadUp(Pt(i, side * w, 0.012), Pt(i, side * (w + sw), -0.02), Pt(j, side * (w + sw), -0.02), Pt(j, side * w, 0.012), [sc, sc, sc, sc], [[0, s0], [sw / 4, s0], [sw / 4, s1], [0, s1]]);
             for (let k = 0; k < 4; k++) { const a = Pt(i, side * qi[k][0], qi[k][1]), b = Pt(i, side * qi[k + 1][0], qi[k + 1][1]), c = Pt(j, side * qj[k + 1][0], qj[k + 1][1]), d = Pt(j, side * qj[k][0], qj[k][1]);
-              if ((k === 1 && (qi[2][1] < -2.6 || qj[2][1] < -2.6)) || (onBr[i] && k === 2)) gv.quadO(a, b, c, d, null, Pt(i, 0, Math.min(qi[2][1], qj[2][1]) * 0.5), [wuv(a), wuv(b), wuv(c), wuv(d)], [ci[k], ci[k + 1], cj[k + 1], cj[k]]);   // (the wall's face: out, towards the leg below)
+              if ((k === 1 && (qi[2][1] < -2.6 || qj[2][1] < -2.6)) || ((dk[si][i] || tr) && k === 2)) gv.quadO(a, b, c, d, null, Pt(i, 0, Math.min(qi[2][1], qj[2][1]) * 0.5), [wuv(a), wuv(b), wuv(c), wuv(d)], [ci[k], ci[k + 1], cj[k + 1], cj[k]]);   // (the wall's face: out, towards the leg below)
               else gv.quadUp(a, b, c, d, [ci[k], ci[k + 1], cj[k + 1], cj[k]], [wuv(a), wuv(b), wuv(c), wuv(d)]); }
           }
           if (onBr[i] && onBr[j]) { const a = Pt(i, -T.bl[i] - 0.68, -1.4), b = Pt(i, T.br[i] + 0.68, -1.4), c = Pt(j, T.br[j] + 0.68, -1.4), d = Pt(j, -T.bl[j] - 0.68, -1.4); gv.quadO(a, b, c, d, null, Pt(i, 0, 2), [wuv(a), wuv(b), wuv(c), wuv(d)], [deck, deck, deck, deck]); }   // (the deck's underside)
@@ -553,10 +562,21 @@
         const [i, side] = sp2, o = side * ((side > 0 ? T.br[i] : T.bl[i]) + 0.42), p = [T.px[i] + T.nx[i] * o, T.hy[i], T.pz[i] + T.nz[i] * o], g = scen.get(p[0], p[2]);
         box(g, p[0], p[1] - 0.2, p[2], 0.13, 1.2, 0.13, T.hd[i], [0.94, 0.94, 0.92], null, true); box(g, p[0], p[1] + 0.72, p[2], 0.14, 0.2, 0.14, T.hd[i], [0.1, 0.1, 0.1], null, true);
       }
-      if (X0) {   // the bridge's piers: either side of the lower road, from the ground to the deck
-        const sn = Math.max(0.3, X0.sin);
-        for (const sd of [-1, 1]) { const s = X0.up * T.ds + sd * (T.w + 3.4 + 2.2) / sn, i = T.idx(s), x = T.px[i], z = T.pz[i], y0 = tmGround(x, z) - 0.5, y1 = T.hy[i] - 1.4;
-          if (y1 - y0 > 1) box(scen.get(x, z), x, y0, z, 2.2, y1 - y0, T.w * 2 + 1.5, T.hd[i], [0.62, 0.61, 0.58], null, true); }
+      if (X0) {   // the bridge's abutments: a concrete face along either side of the lower road, from the ground to the deck, closed to the wing walls at the deck's edges
+        const col = [0.62, 0.61, 0.58], lp = (f) => { const j0 = T.idx(Math.floor(f) * T.ds), j1 = T.idx((Math.floor(f) + 1) * T.ds), t = f - Math.floor(f); return [lerp(T.px[j0], T.px[j1], t), lerp(T.pz[j0], T.pz[j1], t), T.nx[j0], T.nz[j0]]; };
+        const post = (x, z, top, f, e) => ({ x, z, y0: tmGround(x, z) - 0.5, y1: top, f, e });   // (f: its place along the lower road, in samples)
+        for (const sd of [-1, 1]) { const pl = [];
+          for (let f = X0.lo - 16; f <= X0.lo + 16; f += 0.25) { const [lx, lz, nx, nz] = lp(f), x = lx + nx * sd * abA, z = lz + nz * sd * abA, u = nearI(x, z, X0.up), q = (x - T.px[u]) * T.nx[u] + (z - T.pz[u]) * T.nz[u];
+            if (q > -T.bl[u] - 0.6 && q < T.br[u] + 0.6) pl.push(post(x, z, T.hy[u] - 1.4, f, 0)); }
+          if (pl.length < 2) continue;
+          for (const si of [0, 1]) { let i0 = -1, i1 = -1; for (let i = 0; i < N; i++) if (dk[si][i]) { if (i0 < 0) i0 = i; i1 = i; }
+            if (i0 >= 0) for (const c of [i0 - 1, i1 + 1]) { const o = si ? T.br[c] + 0.5 : -T.bl[c] - 0.5, x = T.px[c] + T.nx[c] * o, z = T.pz[c] + T.nz[c] * o; if (loLat(x, z) * sd <= 0) continue;
+              const j = nearI(x, z, X0.lo); pl.push(post(x, z, T.hy[c] - 0.04, j + ((x - T.px[j]) * T.tx[j] + (z - T.pz[j]) * T.tz[j]) / T.ds, 1)); } }
+          { const ef = pl.filter(q => q.e).map(q => q.f), f0 = Math.min(...ef), f1 = Math.max(...ef), keep = pl.filter(q => q.e || ef.length < 2 || (q.f > f0 && q.f < f1)).sort((a, b) => a.f - b.f); pl.length = 0; pl.push(...keep); }
+          if (pl.length < 2) continue;
+          const ui = nearI(pl[pl.length >> 1].x, pl[pl.length >> 1].z, X0.up), sg = loLat(T.px[T.idx((ui + 4) * T.ds)], T.pz[T.idx((ui + 4) * T.ds)]) * sd > loLat(T.px[ui], T.pz[ui]) * sd ? 1 : -1, ii = T.idx((ui + sg * 5) * T.ds), ins = [T.px[ii], T.hy[ii] - 6, T.pz[ii]];
+          for (let k = 0; k + 1 < pl.length; k++) { const a = pl[k], b = pl[k + 1]; scen.get(a.x, a.z).quadO([a.x, a.y0, a.z], [b.x, b.y0, b.z], [b.x, b.y1, b.z], [a.x, a.y1, a.z], col, ins); }
+        }
       }
     }
 

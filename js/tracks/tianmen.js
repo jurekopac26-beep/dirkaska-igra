@@ -50,8 +50,9 @@ var TRACK_DEFS = TRACK_DEFS || [];
     elev: TIANMEN_H.map((h, i) => [i / (TIANMEN_H.length - 1), h / 10]),
     // medal times of the time trial (s), dry and in the rain, in summer and in winter (winter: the cold tarmac or the snow, docs/dez-sneg.md): the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: arcade physics)
     medals: {"cs":[177,186,200],"wet":{"cs":[211,221,238]},"winter":{"cs":[204,215,231],"wet":{"cs":[254,267,287]}}},
-    // the loop's bridge: the upper leg over the lower one at bend 90 ([from, to] metres after the start line; Track finds the crossing itself)
-    loopBridge: [3313.1,3361.1],
+    // the loop's bridge: the upper leg over the lower one at bend 90 ([from, to] metres after the start line; Track finds the crossing itself).
+    // 23. 12. 2026: the short bridge, 16.7 m either side of the crossing (3329.8 m); the deck itself is open only over the lower road (js/world-tianmen.js)
+    loopBridge: [3313.1,3346.5],
     // the numbered bends (counted from the foot of the road, as its name has it): [metres after the start line, altitude, 1 right / -1 left, its number]
     curves: [[-542.1,736,1,54],[-442.1,745,-1,55],[-401.1,748,1,56],[-338.2,755,-1,57],[-255.3,765,1,58],[-196.4,771,-1,59],[-84.5,783,1,60],[-44.2,787,-1,61],[104.9,801,1,62],[197.3,811,1,63],[297.3,821,1,64],[360.2,827,-1,65],[484.1,839,1,66],[661.3,858,-1,67],[805.2,873,1,68],[929.4,885,-1,69],[986.3,891,-1,70],[1109.2,903,1,71],[1207.4,913,-1,72],[1286.6,921,-1,73],[1360.7,928,-1,74],[1435.6,935,1,75],[1503.3,942,1,76],[1676,961,-1,77],[1804,974,1,78],[1934.2,986,1,79],[2034,996,-1,80],[2109.7,1005,1,81],[2197.5,1014,1,82],[2295.5,1025,-1,83],[2346.4,1030,1,84],[2415.3,1035,-1,85],[2534.2,1046,1,86],[2734.2,1067,-1,87],[2870.2,1082,1,88],[3062.3,1102,-1,89],[3280.3,1123,1,90],[3343,1130,-1,91],[3464.9,1143,1,92],[3566.8,1153,-1,93],[3724.9,1169,1,94],[3851.1,1182,1,95],[3910.1,1188,1,96],[3953.8,1191,-1,97],[4113.7,1207,1,98],[4255.6,1222,1,99]],
     // the traffic of the open road (the duel, the run from the police): the share of each kind of vehicle [car, van, bus, motorbike, truck] and a
