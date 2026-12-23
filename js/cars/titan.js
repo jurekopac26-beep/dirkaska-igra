@@ -317,7 +317,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             fc([[1.84, 0.41, -0.38], [2.62, 0.4, -0.38], [2.62, 0.4, 0.38], [1.84, 0.41, 0.38]], STL, [0, -1, 0]);
             // the front beam axle (dropped between the rails, under the crankcase), its ends, the spring perches, the tie rod, the radius rods (Visoki: their hangers)
             ub(1.65, 0.42, 0, 0.1, 0.09, 1.12, [], STL);
-            for (const sd of [-1, 1]) { ub(1.65, 0.48, sd * 0.71, 0.1, 0.09, 0.3, [-sd], STL); ub(1.65, 0.53, sd * 0.5, 0.22, 0.06, 0.14, [-1, 1], STL);
+            for (const sd of [-1, 1]) { ub(1.65, 0.48, sd * 0.71, 0.1, 0.09, 0.3, [-1, 1], STL); ub(1.65, 0.53, sd * 0.5, 0.22, 0.06, 0.14, [-1, 1], STL);
               if (hi) K.box(2.2, 0.5, sd * 0.45, 0.1, 0.12, 0.08, 0, STL); K.bar([2.16, 0.56, sd * 0.45], [1.7, 0.5, sd * 0.45], 0.028, STL, { n: NR }); }
             K.bar([1.47, 0.5, -0.82], [1.47, 0.5, 0.82], 0.02, STL, { n: NR });
             // the rear axle: the trailing arms from under the rails (Visoki: their hangers), the V stay to the differential, its rear cover
