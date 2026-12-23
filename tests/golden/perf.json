@@ -231,11 +231,11 @@
   "jsMs": 1.02
  },
  "seoul": {
-  "calls": 139,
-  "maxCalls": 152,
-  "kverts": 668,
-  "maxKverts": 765,
-  "jsMs": 1.4
+  "calls": 138,
+  "maxCalls": 150,
+  "kverts": 649,
+  "maxKverts": 742,
+  "jsMs": 0.79
  },
  "tuzla": {
   "calls": 205,
@@ -290,8 +290,8 @@
   "calls": 203,
   "maxCalls": 228,
   "kverts": 367,
-  "maxKverts": 418,
-  "jsMs": 3.6
+  "maxKverts": 420,
+  "jsMs": 2.7
  },
  "killar": {
   "calls": 148,
