@@ -215,7 +215,7 @@
         if (inn(117, 286) || inn(402, 860)) return 2;
         return undefined; },
       pitBox: [-140, -10, 1], mow: 0.4, vg: [0.87, 0.88, 0.72], noAds: true, banBlank: true,   // (the garages on the right of the straight; faint mowing stripes on an olive verge; no boards with any content on the walls; banBlank: the banners only in their colours, no words)
-      woods: PE_WOODS, extra: peExtra, pad: pePad, lane: true, fl: { wl: WL }, ck: 2, air: false,   // (ck: chunks twice as big: from most places much of the short circuit is in view)
+      woods: PE_WOODS, extra: peExtra, pad: pePad, lane: true, fl: { wl: WL }, ck: 2, tableEnkrat: true, air: false,   // (ck: chunks twice as big: from most places much of the short circuit is in view; tableEnkrat: one set of braking boards a corner, not a second beside Track.brakeBoards)
       flags: { stand: [{ wl: 0.7, tm: 0.2, rb: 0.1 }, { wl: 0.6, tm: 0.25, rb: 0.15 }], ga: { wl: 0.65, tm: 0.25, rb: 0.1 }, camp: { wl: 0.8, tm: 0.2 }, pole: 'wl', podium: 'wl' },
       vid: [], poles: [-100, 100, -1], runoff: ['PEMBREY', 'CYMRU', 'WALES'], straight: [-150, 120, -1],
       farm: { wall: [0.93, 0.92, 0.88], roof: [0.26, 0.27, 0.3], end: [0.92, 0.91, 0.87], barn: [0.52, 0.54, 0.52], barnRoof: [0.3, 0.33, 0.31], barnEnd: [0.52, 0.54, 0.52] },   // a white farmhouse under slate, a grey barn under dark sheeting
