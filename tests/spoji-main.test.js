@@ -7,7 +7,7 @@
 // the merge commit), a link to a deleted file (printed), a fast-forward, an up-to-date branch and uncommitted changes (exit 2). The
 // generated files: js/lang.js merged pair by pair (the same key changed differently stays a conflict), README »Zasluge« made again from
 // docs/zasluge after the merge, an older branch's README »Zasluge« line moved into docs/zasluge, and the frozen tracks' block of README
-// »Zasluge« kept (merged three-way) when README.md conflicts.
+// »Zasluge« kept (merged three-way) when README.md conflicts, and put back when one side has lost it and README.md does not conflict.
 'use strict';
 const { spawnSync } = require('child_process');
 const fs = require('fs'), os = require('os'), path = require('path'), assert = require('assert');
@@ -285,6 +285,51 @@ try {
   assert.ok(read('README.md').endsWith('\n- a\n' + block('- f1', '- f2')), read('README.md'));
   assert.strictEqual(read('docs/zasluge/splosno.md'), '- a\n');
   assert.strictEqual(zas(true).status, 0);
+
+  // 4k. one side has lost the block (an older tool dropped it) and README.md merges without a conflict, so git alone would take the loss:
+  // the block of the other side is put back, also while a .js conflict keeps the merge open and also when docs/zasluge has one (then
+  // »Zasluge« is not made again yet); lost on either side; a fast-forward stays as it is
+  const kept = ['- f1', '- f2', '- f3', '- f4', '- f5'];
+  git('checkout', '-q', '-b', 'h0', 'f0');
+  write('js/x.js', 'var X = 0;\n');
+  write('docs/zasluge/x.md', '- x\n');
+  zas(); commit('h0', '--strip');
+  const side = (name, x, lost, credit) => {
+    git('checkout', '-q', '-b', name, 'h0');
+    write('js/x.js', `var X = ${x};\n`);
+    if (credit) write('docs/zasluge/x.md', credit);
+    if (lost) write('README.md', read('README.md').replace(block(...kept), ''));
+    write('js/' + name + '.js', 'var N = 1;\n');
+    commit(name, '--strip');
+    assert.strictEqual(read('README.md').includes(FROZEN_BEGIN), !lost);
+  };
+  side('hcela', 1, false); side('hbrez', 2, true); side('hbrez1', 1, true); side('hx', 2, false, '- x (tam)\n'); side('hbrezx', 1, true, '- x (tu)\n');
+  const whole = (left, out) => {
+    assert.deepStrictEqual(conflicted(), left, out);
+    assert.ok(read('README.md').endsWith('\n' + block(...kept)), 'blok zamrznjenih prog ostane:\n' + read('README.md'));
+    assert.strictEqual(read('README.md').split(FROZEN_BEGIN).length, 2, 'en sam blok');
+    assert.strictEqual(git('diff', '--name-only', '--', 'README.md'), '', 'README.md staged');
+    assert.match(out, /blok zamrznjenih prog vrnjen v README\.md/);
+  };
+  for (const [ours, other, left] of [['hbrez', 'hcela', ['js/x.js']], ['hcela', 'hbrez', ['js/x.js']],
+    ['hbrezx', 'hx', ['docs/zasluge/x.md', 'js/x.js']]]) {
+    git('checkout', '-q', ours);
+    r = tool(other);
+    assert.strictEqual(r.status, 1, r.stdout + r.stderr);
+    whole(left, r.stdout);
+    git('merge', '--abort');
+  }
+  git('checkout', '-q', 'hbrez1');   // (the same x.js on both sides: no conflict at all)
+  r = tool('hcela');
+  assert.strictEqual(r.status, 0, r.stdout + r.stderr);
+  whole([], r.stdout);
+  assert.strictEqual(parents(), 2);
+  assert.strictEqual(git('status', '--porcelain'), '');
+  assert.strictEqual(zas(true).status, 0);
+  git('checkout', '-q', '-b', 'hff', 'h0');
+  r = tool('hbrez');
+  assert.strictEqual(r.status, 0, r.stdout + r.stderr);
+  assert.strictEqual(git('rev-parse', 'HEAD'), git('rev-parse', 'hbrez'));
 
   // 5. a fast-forward: main's commits stay as they are
   git('checkout', '-q', 'ff');

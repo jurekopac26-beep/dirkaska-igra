@@ -17,8 +17,8 @@
 // missing file is printed). When nothing is left: git add, git commit --no-edit (the merge commit; after a merge without conflicts the
 // stamps' change goes into it too).
 // Generated files are made again instead of merged by hand: README »Zasluge« (from docs/zasluge/*.md by tools/zasluge.mjs, after every
-// merge; a README.md conflict inside »Zasluge« is no conflict, only the frozen tracks' block in it is merged as text; a line an older
-// branch still put into README »Zasluge« goes into docs/zasluge/), js/lang.js pair by pair (both sides put a 'sl': 'en' pair on the same
+// merge; a README.md conflict inside »Zasluge« is no conflict, only the frozen tracks' block in it is merged as text, and put back when
+// one side has lost it; a line an older branch still put into README »Zasluge« goes into docs/zasluge/), js/lang.js pair by pair (both sides put a 'sl': 'en' pair on the same
 // line: both kept; the same key changed differently on both sides stays a conflict; a track's texts are in js/lang/<id>.js), the
 // stamps by stamp.js as above.
 // What is left is listed (file, line of each hunk) and the merge stays open: resolve it, then node tools/stamp.js --strip and --check,
@@ -117,6 +117,20 @@ function zasMigrate() {
   for (const n of touched) fs.writeFileSync(path.join(ZAS_DIR, n + '.md'), files.get(n).join('\n') + (files.get(n).length ? '\n' : ''));
   return [...touched].map(n => 'docs/zasluge/' + n + '.md');
 }
+// The frozen tracks' block of README »Zasluge« is in no other file, so when one side has lost it (an older tool dropped it) and README.md
+// merges without a conflict, git takes the loss: the other side's block is put back, before »Zasluge« is made again and also while other
+// conflicts (e.g. in a .js file) keep the merge open. A conflicted README.md: readmeMerge() below. Returns the files it changed
+const keepFrozen = () => {
+  const file = path.join(ROOT, 'README.md');
+  if (!ZAS || !ZAS.frozen || !fs.existsSync(file)) return [];
+  const text = fs.readFileSync(file, 'utf8');
+  if (ZAS.frozen(text)) return [];
+  const block = ZAS.frozen(show(before, 'README.md') || '') || ZAS.frozen(show(theirs, 'README.md') || '');
+  if (!block) return [];
+  fs.writeFileSync(file, text.replace(/\n*$/, '\n') + block);
+  console.log('Pozor: ena stran je izgubila blok zamrznjenih prog; blok zamrznjenih prog vrnjen v README.md.');
+  return ['README.md'];
+};
 // after the merge: the old side's credits moved, README »Zasluge« made again; returns the files it changed
 const zasluge = () => {
   if (!zasOn()) return [];
@@ -131,11 +145,11 @@ if (merge.code !== 0 && unmerged0.length === 0) die(`git merge ${ref}: ${merge.e
 if (unmerged0.length === 0) {
   const after = git(['rev-parse', 'HEAD']).out;
   if (after === before) { console.log(`Ni česa spojiti: ${ref} je že v veji.`); process.exit(0); }
-  const restamped = stamp(), zas = zasluge();
-  if (restamped.length || zas.length) {
-    git(['add', '--', ...restamped, ...zas]);
-    // our own merge commit takes the stamps; after a fast-forward (commits that are already on the other branch) a new commit
-    const isMerge = git(['rev-parse', '-q', '--verify', 'HEAD^2']).code === 0;
+  // our own merge commit takes the changes below; after a fast-forward (commits that are already on the other branch) a new commit
+  const isMerge = after !== theirs;
+  const restamped = stamp(), back = isMerge ? keepFrozen() : [], zas = zasluge();
+  if (restamped.length || back.length || zas.length) {
+    git(['add', '--', ...restamped, ...back, ...zas]);
     const c = isMerge ? git(['commit', '-q', '--amend', '--no-edit']) : git(['commit', '-q', '-m', 'Brez žigov po spoju ' + ref]);
     if (c.code) die('git commit: ' + c.err);
   }
@@ -370,8 +384,8 @@ for (const file of order(conflicts())) {
 }
 
 if (leftovers.length === 0) {
-  const restamped = stamp(), zas = zasluge();
-  if (restamped.length || zas.length) git(['add', '--', ...restamped, ...zas]);
+  const restamped = stamp(), back = keepFrozen(), zas = zasluge();
+  if (restamped.length || back.length || zas.length) git(['add', '--', ...restamped, ...back, ...zas]);
   const c = git(['commit', '-q', '--no-edit']);
   if (c.code) die('git commit: ' + (c.err || c.out));
   console.log(`Spojeno (${ref}); samodejno rešeni spori: ${resolved.join(', ')}` + stamped(restamped) + made(zas) + '.');
@@ -382,6 +396,8 @@ if (leftovers.length === 0) {
 // the merge stays open: the resolved pages lose their stamps already (taking them off is always right)
 const stripped = stamp().filter(f => !leftovers.some(l => l.file === f));
 if (stripped.length) git(['add', '--', ...stripped]);
+// the frozen tracks' block now, not only after the last conflict is resolved
+if (!leftovers.some(l => l.file === 'README.md') && keepFrozen().length) git(['add', '--', 'README.md']);
 // »Zasluge« too, when docs/zasluge and README.md are resolved
 if (!leftovers.some(l => l.file === 'README.md' || l.file.startsWith('docs/zasluge/'))) { const z = zasluge(); if (z.length) git(['add', '--', ...z]); }
 console.log(`Spoj ${ref} je odprt.` + (resolved.length ? ` Samodejno rešeno: ${resolved.join(', ')}.` : '') + (stripped.length ? ` Žigi odstranjeni iz ${stripped.join(', ')}.` : ''));
