@@ -10,7 +10,7 @@ try {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', { intro: 2, quali: 0 }, { width: 412, height: 915 }, { menu: true });
   const ready = () => page.waitForFunction(() => window.Menu && Menu.ready && document.getElementById('menu-host').shadowRoot.querySelector('#s-title'), null, { timeout: 60000 });
   await ready();
-  await page.evaluate(() => localStorage.setItem('tdgp-career', JSON.stringify({ v: 1, on: true, money: 4200, cars: ['pico', 'kaze'], upg: {}, earned: 0, races: 3, wins: 1, pot: { stopnja: 1, pokali: {}, cilji: {}, prve: [], km: {} } })));
+  await page.evaluate(() => localStorage.setItem('tdgp-career', JSON.stringify({ v: 1, on: true, money: 4200, cars: ['levs', 'kaze'], upg: {}, earned: 0, races: 3, wins: 1, pot: { stopnja: 1, pokali: {}, cilji: {}, prve: [], km: {} } })));
   await page.reload(); await ready();
   const open = async () => {
     await page.click('[data-act="kkrog"] >> visible=true');
@@ -34,17 +34,17 @@ try {
   const race = (id) => page.waitForFunction((t) => { const g = window.__game; return g.race && g.race.champ && g.race.track.def.id === t; }, id, { timeout: 40000 });
   const cup = await page.evaluate(() => __game.kariera().krog.dogodki.find(e => e.id === 'k-asia').tracks);
   const car = () => page.evaluate(() => Core.MODELS[__game.S.car].id);
-  await page.evaluate(() => __game.karieraStart('k-asia', 1, ['kaze', 'pico'])); await race(cup[0]);
+  await page.evaluate(() => __game.karieraStart('k-asia', 1, ['kaze', 'levs'])); await race(cup[0]);
   const c1 = await car();
   await page.reload(); await ready();
   await page.evaluate(() => __game.karieraStart('k-asia'));   // (NADALJUJ: no picker)
   await race(cup[0]);
   const kept = await page.evaluate(() => JSON.parse(localStorage.getItem('tdgp-champ')).cars || null);
-  T.check('a cup going on after a reload: the picked cars kept', c1 === 'kaze' && JSON.stringify(kept) === '["kaze","pico"]' && await car() === 'kaze', JSON.stringify({ c1, kept, now: await car() }));
+  T.check('a cup going on after a reload: the picked cars kept', c1 === 'kaze' && JSON.stringify(kept) === '["kaze","levs"]' && await car() === 'kaze', JSON.stringify({ c1, kept, now: await car() }));
   await page.evaluate(() => { const R = __game.race; R.player.finished = true; R.player.finishTime = R.time || 60; R.finishOrder.push(R.player); document.querySelector('[data-act="restart"]').click(); });
   await page.waitForFunction(() => __game.screen === 'champ', null, { timeout: 15000 }).catch(() => {});
-  const st = await page.evaluate(() => ({ screen: __game.screen, n: (JSON.parse(localStorage.getItem('tdgp-champ')).rounds || []).length, my: document.getElementById('ch-mycar').textContent, pico: Core.MODELS.find(m => m.id === 'pico').name }));
-  T.check('after a race of the cup the standings show the next picked car', st.n === 1 && await car() === 'pico' && st.my === st.pico, JSON.stringify(st));
+  const st = await page.evaluate(() => ({ screen: __game.screen, n: (JSON.parse(localStorage.getItem('tdgp-champ')).rounds || []).length, my: document.getElementById('ch-mycar').textContent, levs: Core.MODELS.find(m => m.id === 'levs').name }));
+  T.check('after a race of the cup the standings show the next picked car', st.n === 1 && await car() === 'levs' && st.my === st.levs, JSON.stringify(st));
   // the cup going on, in the menu (SCHOOL done): its window shows the player's points and place so far, and its button goes straight to
   // the next race with the picked cars kept (no picker: START there would put one car in their place)
   await page.evaluate(() => { const c = JSON.parse(localStorage.getItem('tdgp-career')); c.pot.sola = Array(12).fill(100); localStorage.setItem('tdgp-career', JSON.stringify(c)); });
@@ -59,7 +59,7 @@ try {
   const picker = await page.evaluate(() => !!document.getElementById('menu-host').shadowRoot.querySelector('.sheet.kav'));
   if (!picker) await race(cup[1]);
   const go = await page.evaluate(() => JSON.parse(localStorage.getItem('tdgp-champ')).cars || null);
-  T.check('CONTINUE of a cup going on: no picker, the picked cars kept', inf.go && !picker && JSON.stringify(go) === '["kaze","pico"]' && await car() === 'pico', JSON.stringify({ go: inf.go, picker, cars: go, now: await car() }));
+  T.check('CONTINUE of a cup going on: no picker, the picked cars kept', inf.go && !picker && JSON.stringify(go) === '["kaze","levs"]' && await car() === 'levs', JSON.stringify({ go: inf.go, picker, cars: go, now: await car() }));
   await page.reload(); await ready();
   // the English game: the words of how many cars to pick, on Career path's class cups, in English
   const en = await page.evaluate(async () => {

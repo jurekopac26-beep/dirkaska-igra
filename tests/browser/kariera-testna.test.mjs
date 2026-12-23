@@ -20,12 +20,12 @@ try {
   };
   const won = () => page.evaluate(() => JSON.stringify([(JSON.parse(localStorage.getItem('tdgp-records') || '{}')).champ || {}, (JSON.parse(localStorage.getItem('tdgp-stats') || '{}')).titles || 0]));
   await ready();
-  await page.evaluate(() => localStorage.setItem('tdgp-career', JSON.stringify({ v: 1, on: true, money: 5300, cars: ['pico', 'kaze'], upg: {}, earned: 0, races: 3, wins: 1, pot: { stopnja: 1, pokali: {}, cilji: {}, prve: [], km: {}, sola: Array(12).fill(100) } })));
+  await page.evaluate(() => localStorage.setItem('tdgp-career', JSON.stringify({ v: 1, on: true, money: 5300, cars: ['levs', 'kaze'], upg: {}, earned: 0, races: 3, wins: 1, pot: { stopnja: 1, pokali: {}, cilji: {}, prve: [], km: {}, sola: Array(12).fill(100) } })));
   await page.reload(); await ready();
   const [cup, cupT] = await page.evaluate(() => ['k-asia', 'k-america'].map(id => __game.kariera().krog.dogodki.find(e => e.id === id).tracks));
 
   // a real cup, its first round driven
-  await page.evaluate(() => __game.karieraStart('k-asia', 1, ['kaze', 'pico'])); await race(cup[0]); await finish();
+  await page.evaluate(() => __game.karieraStart('k-asia', 1, ['kaze', 'levs'])); await race(cup[0]); await finish();
   const real = await get('tdgp-career'), realCup = await get('tdgp-champ'), titles = await won();
   T.check('a real cup going on (one round driven)', JSON.parse(realCup).id === 'k-asia' && JSON.parse(realCup).rounds.length === 1, realCup.slice(0, 200));
   await page.reload(); await ready();
@@ -36,7 +36,7 @@ try {
   const gar = await page.evaluate(async () => {
     const f = document.createElement('iframe'); f.src = 'garaza.html?vgrajena=1&lahka=1'; f.style.cssText = 'position:fixed;left:0;top:0;width:412px;height:700px;'; document.body.appendChild(f);
     const until = async (fn) => { for (let i = 0; i < 300; i++) { try { const v = fn(); if (v) return v; } catch (_) { /* not there yet */ } await new Promise(r => setTimeout(r, 100)); } return null; };
-    await until(() => f.contentWindow.__garageEmbed); f.contentWindow.__garageEmbed.open({ car: 'pico' });
+    await until(() => f.contentWindow.__garageEmbed); f.contentWindow.__garageEmbed.open({ car: 'levs' });
     const G = await until(() => f.contentWindow.__garage && f.contentWindow.__garageEmbed.shown && f.contentWindow.__garage); if (!G) { f.remove(); return null; }
     await new Promise(r => setTimeout(r, 300)); const shown = G.S.money; G.S.money -= 100; f.contentWindow.__garageEmbed.back();
     await new Promise(r => setTimeout(r, 300)); f.remove(); return { shown };
@@ -45,7 +45,7 @@ try {
   T.check('the garage in the page: the test career\'s coins shown and spent, the real one\'s untouched', !!gar && gar.shown === t0.money && gT.money === t0.money - 100 && gR.money === 5300, JSON.stringify({ gar, test: gT.money, real: gR.money }));
 
   // a cup in the test career, one round driven, then won to its end: under its own key, paid there only
-  await page.evaluate(() => __game.karieraStart('k-america', 1, ['pico'])); await race(cupT[0]); await finish();
+  await page.evaluate(() => __game.karieraStart('k-america', 1, ['levs'])); await race(cupT[0]); await finish();
   T.check('a cup of the test career: under its own key, the real one as it was', (await obj('tdgp-champ-test') || {}).id === 'k-america' && await get('tdgp-champ') === realCup, (await get('tdgp-champ') || '').slice(0, 200));
   for (let i = 1; i < cupT.length; i++) { await page.evaluate(() => __game.karieraStart('k-america')); await race(cupT[i]); await finish(); }
   const eT = await obj('tdgp-career-test') || {}, eR = await obj('tdgp-career');
