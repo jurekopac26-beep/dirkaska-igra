@@ -36,6 +36,21 @@ const look = (page) => page.evaluate(() => {
       profil: [P.width, P.height], sum: [N.width, N.height], dirka: U.uCeA.value.y, prah: U.uCeA.value.z, olje: U.uCeA.value.w, len: Math.round(1 / U.uCeA.value.x) === Math.round(window.__game.race.track.len) }; }
   return r;
 });
+// what the road and its paint are made of, whatever meshes they are split into (on a phone js/telefon-spoj.js joins them into fewer
+// meshes): for each kind and colour the points, the triangles, the extent (cm) and the sum of the triangles' hashes (their corners in
+// the world, to the cm, in order: the same triangles in any order and any split give the same sum; one gone or moved another one)
+const content = (page) => page.evaluate(() => {
+  const by = {}, v = new THREE.Vector3(), W = Render.world; W.root.updateMatrixWorld(true);
+  const mix = (h, x) => { h = Math.imul(h ^ (x | 0), 0x9e3779b1); return h ^ (h >>> 15); };
+  W.root.traverse(o => { const m = o.material; if (!o.isMesh || !m || Array.isArray(m) || !/^(asfalt|barva)$/.test(m.userData.cesta)) return;
+    const P = o.geometry.attributes.position, I = o.geometry.index, n = I ? I.count : P.count, k = m.userData.cesta + ' ' + m.color.getHexString();
+    const e = by[k] || (by[k] = { verts: 0, tris: 0, box: [1e9, 1e9, 1e9, -1e9, -1e9, -1e9], h1: 0, h2: 0 }), q = new Int32Array(P.count * 3);
+    for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld); ['x', 'y', 'z'].forEach((c, j) => { const x = q[i * 3 + j] = Math.round(v[c] * 100); e.box[j] = Math.min(e.box[j], x); e.box[j + 3] = Math.max(e.box[j + 3], x); }); }
+    e.verts += P.count; e.tris += n / 3;
+    for (let t = 0; t < n; t += 3) { let a = 1, b = 2; for (let c = 0; c < 3; c++) { const i = I ? I.getX(t + c) : t + c; for (let j = 0; j < 3; j++) { a = mix(a, q[i * 3 + j]); b = mix(b, q[i * 3 + j] + 77); } } e.h1 = (e.h1 + a) | 0; e.h2 = (e.h2 + b) | 0; } });
+  return Object.keys(by).sort().map(k => [k, by[k]]);
+});
+const same = (a, b) => a.length >= 2 && JSON.stringify(a) === JSON.stringify(b);
 try {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'high', detail: 'high', shadows: 1, camera: 'chase' }, { width: 640, height: 360 });
   const tab = await page.evaluate(() => { const C = World.cesta, ids = Object.keys(C.PROGE), by = new Map(Core.TRACKS.map(d => [d.id, d]));
@@ -45,7 +60,7 @@ try {
     tab.ids.length >= 12 && !tab.missing.length && !tab.noCountry.length && !tab.kinds.length, JSON.stringify(tab));
 
   await startTrack(page, 'spa');
-  const spa = await look(page);
+  const spa = await look(page), spaC = await content(page);
   T.check('Spa: the road\'s meshes and the lines\' take the look (the world\'s count is what is in the world)',
     spa.cesta && spa.cesta.id === 'spa' && spa.cesta.asfalt >= 10 && spa.cesta.barva >= 10 && spa.road === spa.cesta.asfalt && spa.paint === spa.cesta.barva, JSON.stringify(spa));
   T.check('Spa: one road material, a copy of the builder\'s (its texture, its colours), a circuit\'s; the lap\'s profile 2048 x 1 over its length, the noise 128 x 128',
@@ -82,7 +97,7 @@ try {
     off && spa0.cesta === null && spa0.road === 0 && spa0.paint === 0 && spa0.meshes === spa.meshes && spa0.verts === spa.verts && spa0.plain === spa.plain + spa.road, JSON.stringify({ spa0, meshes: spa.meshes, verts: spa.verts, plain: spa.plain, road: spa.road }));
 
   await startTrack(page, 'tianmen');
-  const tia = await look(page);
+  const tia = await look(page), tiaC = await content(page);
   T.check('Tianmen: an open road\'s look (the lanes\' oil strip), every road mesh and the lines',
     tia.cesta && tia.cesta.asfalt >= 10 && tia.cesta.barva >= 10 && tia.road === tia.cesta.asfalt && tia.mat && tia.mat.dirka === 0 && tia.mat.olje > 0 && tia.mat.only && tia.mat.len, JSON.stringify(tia));
   // the broken edge: the road's material reads it from the profile's second row; every line mesh knows its place on the road (ceSO, as
@@ -633,13 +648,25 @@ try {
 
   const low = await openGame(browser, srv.base + '/index.html', { quality: 'normal', detail: 'low', shadows: 1, camera: 'chase' }, { width: 640, height: 360 });
   await startTrack(low.page, 'spa');
-  const spaL = await look(low.page);
+  const spaL = await look(low.page), spaLC = await content(low.page);
   await low.page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
   await startTrack(low.page, 'tianmen');
-  const tiaL = await look(low.page);
+  const tiaL = await look(low.page), tiaLC = await content(low.page);
   await low.page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
-  T.check('NIZKA: the same look (a phone\'s tier; an open road\'s broken edge too), no errors', spaL.cesta && spaL.road === spa.road && spaL.paint === spa.paint && tiaL.cesta && tiaL.cesta.rob === tia.cesta.rob && tiaL.road === tia.road && low.errors.length === 0,
-    JSON.stringify([spaL.cesta, tiaL.cesta]) + ' ' + low.errors.slice(0, 3).join(' | '));
+  T.check('NIZKA: the same look (a phone\'s tier; an open road\'s broken edge too), no errors', spaL.cesta && same(spaLC, spaC) && tiaL.cesta && tiaL.cesta.rob === tia.cesta.rob && same(tiaLC, tiaC) && low.errors.length === 0,
+    JSON.stringify([spaL.cesta, tiaL.cesta, spaLC, spaC, tiaLC, tiaC]) + ' ' + low.errors.slice(0, 3).join(' | '));
+  // ... and that comparison does see one mesh of the road or of the paint gone, or moved by 5 cm (each put back after)
+  const seen = [];
+  for (const kind of ['asfalt', 'barva']) for (const how of ['gone', 'moved']) {
+    const swap = (on) => low.page.evaluate(([kind, how, on]) => {
+      if (on) { const L = []; Render.world.root.traverse(o => { if (o.isMesh && o.material && !Array.isArray(o.material) && o.material.userData.cesta === kind) L.push(o); }); const m = L[L.length >> 1]; window.__one = { m, p: m.parent, at: m.parent.children.indexOf(m) }; }
+      const { m, p, at } = window.__one;
+      if (how === 'moved') m.matrix.elements[12] += on ? 0.05 : -0.05; else if (on) p.children.splice(at, 1); else p.children.splice(at, 0, m);
+    }, [kind, how, on]);
+    await swap(true); const c = await content(low.page); await swap(false);
+    seen.push([kind, how, !same(c, tiaC), same(await content(low.page), tiaC)]);
+  }
+  T.check('NIZKA: the comparison fails with one mesh of the road or of the paint gone or moved by 5 cm', seen.length === 4 && seen.every(e => e[2] && e[3]), JSON.stringify(seen));
 
   // group 762a (package E, docs/realizem/paket-e.md): the side roads of OpenStreetMap on Canaries and Kanaba (the pass builder,
   // js/world-prelaz.js) and Koli (the mountain builder, js/world-gore.js; its winter: each strip packed snow on the ground's material, the
