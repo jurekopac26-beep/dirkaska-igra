@@ -85,15 +85,15 @@
    }
   },
   "trebevic/car/cs": {
-   "digest": "ce9e8b2104286bfe249434aa",
-   "lead": 1319.7,
+   "digest": "c1886a8db75c7835d876d1d9",
+   "lead": 1320.1,
    "car0": [
-    -496.89,
-    672.9
+    -431.58,
+    689.65
    ],
    "cover": {
-    "dmg": 0.54,
-    "loose": 1,
+    "dmg": 0.81,
+    "loose": 3,
     "rescues": 1,
     "repairs": 0
    }
@@ -143,12 +143,12 @@
   "trebevic/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 156.4,
+   "winner": 156.41,
    "spins": 0,
-   "walls": 3,
+   "walls": 6,
    "rescues": 0,
    "nan": false,
-   "digest": "9cf6c9d2a26a92d1a45723cd"
+   "digest": "d12475bb34150a79762f50bc"
   }
  },
  "world": {

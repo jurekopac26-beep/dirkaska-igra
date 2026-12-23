@@ -85,16 +85,16 @@
    }
   },
   "portomoniz/car/cs": {
-   "digest": "b66ca43121a9ef92ff8a32af",
-   "lead": 1713.2,
+   "digest": "f7c8d492e6c6057c82f1f56f",
+   "lead": 1702.7,
    "car0": [
-    576.54,
-    -285.19
+    658.82,
+    -250.34
    ],
    "cover": {
-    "dmg": 1,
+    "dmg": 0.72,
     "loose": 6,
-    "rescues": 0,
+    "rescues": 1,
     "repairs": 0
    }
   }
@@ -143,12 +143,12 @@
   "portomoniz/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 133.09,
+   "winner": 132.99,
    "spins": 0,
-   "walls": 2,
+   "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "3e27d0d3b3c13cacecf1238e"
+   "digest": "7a61574392acb4a4770285bd"
   }
  },
  "world": {

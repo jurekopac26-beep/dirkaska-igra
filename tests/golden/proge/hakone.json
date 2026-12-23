@@ -85,14 +85,14 @@
    }
   },
   "hakone/car/cs": {
-   "digest": "148c998b270fbf660fb821d5",
-   "lead": 2001.2,
+   "digest": "78c0b465a15932d67d227bfc",
+   "lead": 1997.5,
    "car0": [
-    -1646.32,
-    37.01
+    -1627.4,
+    57.01
    ],
    "cover": {
-    "dmg": 0.38,
+    "dmg": 0.58,
     "loose": 2,
     "rescues": 0,
     "repairs": 0
@@ -143,12 +143,12 @@
   "hakone/cs/car": {
    "finished": 21,
    "cars": 21,
-   "winner": 823.26,
+   "winner": 822.86,
    "spins": 0,
-   "walls": 0,
+   "walls": 6,
    "rescues": 0,
    "nan": false,
-   "digest": "ca6959093790f6025213f5ba"
+   "digest": "6477b1687589fdcc7de9d218"
   }
  },
  "world": {

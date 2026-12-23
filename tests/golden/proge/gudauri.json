@@ -85,16 +85,16 @@
    }
   },
   "gudauri/car/cs": {
-   "digest": "39155c9f3618670a6d82de18",
-   "lead": 1699.8,
+   "digest": "7026ae1c86e5ca7aa4b867a2",
+   "lead": 1699.4,
    "car0": [
-    -183.94,
-    -756.06
+    -294.3,
+    -773.4
    ],
    "cover": {
-    "dmg": 1,
-    "loose": 4,
-    "rescues": 0,
+    "dmg": 0.26,
+    "loose": 1,
+    "rescues": 1,
     "repairs": 0
    }
   }
@@ -143,12 +143,12 @@
   "gudauri/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 151.3,
-   "spins": 0,
-   "walls": 0,
-   "rescues": 0,
+   "winner": 155.27,
+   "spins": 1,
+   "walls": 3,
+   "rescues": 1,
    "nan": false,
-   "digest": "fe49911de3087652b8868c66"
+   "digest": "3cb47a70edd74ee9ece9cd54"
   }
  },
  "world": {

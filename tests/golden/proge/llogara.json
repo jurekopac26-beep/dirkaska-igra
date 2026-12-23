@@ -85,15 +85,15 @@
    }
   },
   "llogara/car/cs": {
-   "digest": "c16cd4bb4478f435322c180e",
-   "lead": 1359.5,
+   "digest": "ed8f5a505aa5dccdf90a3e0a",
+   "lead": 1359.8,
    "car0": [
-    280.04,
-    463.31
+    244.37,
+    359.05
    ],
    "cover": {
     "dmg": 1,
-    "loose": 3,
+    "loose": 5,
     "rescues": 0,
     "repairs": 0
    }
@@ -143,12 +143,12 @@
   "llogara/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 141.62,
+   "winner": 140.74,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "1a2b201d6be12ad530f69d4f"
+   "digest": "70e8a649aae573169b1f5065"
   }
  },
  "world": {

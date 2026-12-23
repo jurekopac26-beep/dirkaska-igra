@@ -85,16 +85,16 @@
    }
   },
   "ngorongoro/car/cs": {
-   "digest": "67b518a7ebb7f19bb38e0681",
-   "lead": 1862.6,
+   "digest": "e0b35e2934306c02da693941",
+   "lead": 1862.7,
    "car0": [
-    561.67,
-    964.7
+    606.17,
+    1102.74
    ],
    "cover": {
-    "dmg": 0.8,
-    "loose": 3,
-    "rescues": 1,
+    "dmg": 0.28,
+    "loose": 1,
+    "rescues": 0,
     "repairs": 0
    }
   }
@@ -143,12 +143,12 @@
   "ngorongoro/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 89.9,
+   "winner": 89.36,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "01308e904e0a5884b342153d"
+   "digest": "7d08929fc3024b70a540d92c"
   }
  },
  "world": {

@@ -85,15 +85,15 @@
    }
   },
   "ghoufi/car/cs": {
-   "digest": "f0d7134c394763f52ed326e4",
-   "lead": 711.4,
+   "digest": "73b8ebf484509905a6199ac9",
+   "lead": 710.8,
    "car0": [
-    -341.01,
-    377.35
+    -331.57,
+    363.48
    ],
    "cover": {
-    "dmg": 0.52,
-    "loose": 1,
+    "dmg": 1,
+    "loose": 6,
     "rescues": 0,
     "repairs": 0
    }
@@ -143,12 +143,12 @@
   "ghoufi/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 19.13,
+   "winner": 19.09,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "de6d1e191754d3441d223f6c"
+   "digest": "c13e5c05894bdc9cd6645a73"
   }
  },
  "world": {

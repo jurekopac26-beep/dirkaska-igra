@@ -85,16 +85,16 @@
    }
   },
   "pikesg/car/cs": {
-   "digest": "c9c23ba6fc945fd91ef7b06b",
-   "lead": 1815.1,
+   "digest": "f1366c1c0f6e8294a2d480d2",
+   "lead": 1817.8,
    "car0": [
-    -244.61,
-    -1350.05
+    -247.26,
+    -1350.64
    ],
    "cover": {
-    "dmg": 0.74,
-    "loose": 3,
-    "rescues": 1,
+    "dmg": 0.52,
+    "loose": 1,
+    "rescues": 0,
     "repairs": 0
    }
   }
@@ -143,12 +143,12 @@
   "pikesg/cs/car": {
    "finished": 1,
    "cars": 1,
-   "winner": 192.18,
+   "winner": 198.32,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "ea3babc888f1ea5f8e17af13"
+   "digest": "de572eb06fd4a60661622da5"
   }
  },
  "world": {

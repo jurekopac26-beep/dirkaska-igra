@@ -85,14 +85,14 @@
    }
   },
   "lusail/car/cs": {
-   "digest": "d4f2e8c04156be1cf56333a3",
-   "lead": 8535.6,
+   "digest": "93fdff8aed43541d6e7746ed",
+   "lead": 8534.8,
    "car0": [
-    246.83,
-    -762.43
+    324.58,
+    -847.66
    ],
    "cover": {
-    "dmg": 0.77,
+    "dmg": 0.92,
     "loose": 3,
     "rescues": 0,
     "repairs": 1
@@ -143,12 +143,12 @@
   "lusail/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 260.65,
+   "winner": 256.52,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "a021ed7fb29d27e698537c6b"
+   "digest": "d6a7d5631ed93c8ffc551b3e"
   }
  },
  "world": {

@@ -85,16 +85,16 @@
    }
   },
   "katu/car/cs": {
-   "digest": "e066c1b08cb54a8254797bb4",
-   "lead": 1874.4,
+   "digest": "7b2d7e99d0393366fcac4f5f",
+   "lead": 1779.2,
    "car0": [
-    1005.09,
-    254.86
+    935.98,
+    197.14
    ],
    "cover": {
-    "dmg": 0.75,
-    "loose": 3,
-    "rescues": 1,
+    "dmg": 0.51,
+    "loose": 1,
+    "rescues": 0,
     "repairs": 0
    }
   }
@@ -143,12 +143,12 @@
   "katu/cs/car": {
    "finished": 1,
    "cars": 1,
-   "winner": 129.79,
+   "winner": 140.45,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "f41ae653769ba56e196a1f4f"
+   "digest": "76ae37ff2c5ba7ce37e0aa3e"
   }
  },
  "world": {

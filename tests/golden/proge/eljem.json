@@ -85,16 +85,16 @@
    }
   },
   "eljem/car/cs": {
-   "digest": "9670536deb4b52283f3144a9",
+   "digest": "2339eb4230ab775f1c17d493",
    "lead": 1616.8,
    "car0": [
     787.05,
     -1666.08
    ],
    "cover": {
-    "dmg": 0.62,
-    "loose": 1,
-    "rescues": 1,
+    "dmg": 1,
+    "loose": 7,
+    "rescues": 0,
     "repairs": 0
    }
   }
@@ -143,12 +143,12 @@
   "eljem/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 37.96,
+   "winner": 37.91,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "90009ccf219dd412d85a03af"
+   "digest": "4bf90b7c53665902e077864a"
   }
  },
  "world": {

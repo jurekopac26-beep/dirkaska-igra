@@ -85,14 +85,14 @@
    }
   },
   "portobelo/car/cs": {
-   "digest": "ac6b2546c8445ae4c61911b6",
-   "lead": 2448.6,
+   "digest": "be1ec040df4a31e0e5fdc011",
+   "lead": 2402,
    "car0": [
-    2238.69,
-    -678.11
+    2106.51,
+    -630.84
    ],
    "cover": {
-    "dmg": 0.46,
+    "dmg": 0.48,
     "loose": 1,
     "rescues": 0,
     "repairs": 0
@@ -143,12 +143,12 @@
   "portobelo/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 62.17,
+   "winner": 63.24,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "d9c15314225eff125512e6d6"
+   "digest": "c66b839edb50c17297bad47a"
   }
  },
  "world": {

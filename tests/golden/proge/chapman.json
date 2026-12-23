@@ -85,15 +85,15 @@
    }
   },
   "chapman/car/cs": {
-   "digest": "7293df95a97f2696acee6db5",
-   "lead": 2060.2,
+   "digest": "27f70b8216d2d33800d84f4e",
+   "lead": 2022,
    "car0": [
-    940.61,
-    1674.95
+    880.99,
+    1548.68
    ],
    "cover": {
-    "dmg": 0.54,
-    "loose": 1,
+    "dmg": 0.28,
+    "loose": 2,
     "rescues": 0,
     "repairs": 0
    }
@@ -143,12 +143,12 @@
   "chapman/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 123.11,
+   "winner": 124.96,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "b59129ba69d8532818691ab4"
+   "digest": "adc71805e1aadea1276c3edb"
   }
  },
  "world": {

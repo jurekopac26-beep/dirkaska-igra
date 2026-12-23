@@ -85,16 +85,16 @@
    }
   },
   "tatev/car/cs": {
-   "digest": "bfd7ba54179d1d3a530dcc27",
-   "lead": 2205.8,
+   "digest": "f9b4254f2c9742cb1a5313a6",
+   "lead": 2205.7,
    "car0": [
-    -410.34,
-    219.89
+    -423.73,
+    177.02
    ],
    "cover": {
-    "dmg": 0.7,
-    "loose": 2,
-    "rescues": 1,
+    "dmg": 1,
+    "loose": 18,
+    "rescues": 0,
     "repairs": 0
    }
   }
@@ -143,12 +143,12 @@
   "tatev/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 239.28,
-   "spins": 0,
-   "walls": 5,
+   "winner": 239.14,
+   "spins": 1,
+   "walls": 2,
    "rescues": 0,
    "nan": false,
-   "digest": "66712679c0bce57b7b34c7e5"
+   "digest": "64db45861ac5eeeb938772bb"
   }
  },
  "world": {

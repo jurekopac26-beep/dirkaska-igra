@@ -85,15 +85,15 @@
    }
   },
   "seoul/car/cs": {
-   "digest": "1b0770d8fec5ce416faf6ad6",
-   "lead": 1822.3,
+   "digest": "ee0da6f07dee06c5dee01daf",
+   "lead": 1817,
    "car0": [
-    -1128.06,
-    -517.01
+    -1057.48,
+    -463.02
    ],
    "cover": {
-    "dmg": 0.5,
-    "loose": 1,
+    "dmg": 0.76,
+    "loose": 2,
     "rescues": 0,
     "repairs": 0
    }
@@ -143,12 +143,12 @@
   "seoul/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 77.89,
+   "winner": 78.87,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "991bda80583a515455e945ac"
+   "digest": "91771be34fba203212ecfd7a"
   }
  },
  "world": {

@@ -85,14 +85,14 @@
    }
   },
   "luanda/car/cs": {
-   "digest": "4bd9983b428f7302050df4cb",
-   "lead": 2726,
+   "digest": "a4371d5c035ac8a7ef249914",
+   "lead": 2704.9,
    "car0": [
-    965.52,
-    -2227.04
+    910.04,
+    -2278.51
    ],
    "cover": {
-    "dmg": 0.46,
+    "dmg": 0.35,
     "loose": 1,
     "rescues": 0,
     "repairs": 0
@@ -143,12 +143,12 @@
   "luanda/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 88.64,
+   "winner": 90.47,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "6a30aec95b792b460408968f"
+   "digest": "7695e3c218e44b500ab755f6"
   }
  },
  "world": {

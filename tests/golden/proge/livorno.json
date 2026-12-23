@@ -85,16 +85,16 @@
    }
   },
   "livorno/car/cs": {
-   "digest": "e029cd84977f24470a240584",
-   "lead": 2172.6,
+   "digest": "be471050ef3ea517573e8863",
+   "lead": 2172,
    "car0": [
-    1034.43,
-    211.09
+    1155.99,
+    272.19
    ],
    "cover": {
     "dmg": 1,
     "loose": 10,
-    "rescues": 0,
+    "rescues": 1,
     "repairs": 0
    }
   }
@@ -143,12 +143,12 @@
   "livorno/cs/car": {
    "finished": 21,
    "cars": 21,
-   "winner": 517.39,
+   "winner": 490.44,
    "spins": 0,
-   "walls": 2,
+   "walls": 3,
    "rescues": 0,
    "nan": false,
-   "digest": "678386ea00ab605a150efe8b"
+   "digest": "36fd664b615d553a58a1c6e2"
   }
  },
  "world": {

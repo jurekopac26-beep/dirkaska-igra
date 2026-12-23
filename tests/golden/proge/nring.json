@@ -85,16 +85,16 @@
    }
   },
   "nring/car/cs": {
-   "digest": "b47564369762157944c09dab",
+   "digest": "2c00d17177caed133ea1fe37",
    "lead": 2477,
    "car0": [
-    -1603.44,
-    -663.73
+    -1596.57,
+    -659.4
    ],
    "cover": {
-    "dmg": 0.69,
-    "loose": 3,
-    "rescues": 1,
+    "dmg": 0.52,
+    "loose": 1,
+    "rescues": 0,
     "repairs": 0
    }
   }
@@ -143,12 +143,12 @@
   "nring/cs/car": {
    "finished": 21,
    "cars": 21,
-   "winner": 435.09,
+   "winner": 441.83,
    "spins": 0,
-   "walls": 0,
+   "walls": 2,
    "rescues": 0,
    "nan": false,
-   "digest": "81ed13bd61240c26907b83ae"
+   "digest": "ddb93bfbad77cc09230c55cc"
   }
  },
  "world": {

@@ -85,16 +85,16 @@
    }
   },
   "isuna/car/cs": {
-   "digest": "b4c9fe7a5a11ea3424e30f0a",
-   "lead": 2512.2,
+   "digest": "bcd11810004e56d46e7882d0",
+   "lead": 2511.9,
    "car0": [
-    -2046.32,
-    318.54
+    -2051.89,
+    317.84
    ],
    "cover": {
-    "dmg": 1,
-    "loose": 4,
-    "rescues": 0,
+    "dmg": 0.41,
+    "loose": 1,
+    "rescues": 1,
     "repairs": 0
    }
   }
@@ -143,12 +143,12 @@
   "isuna/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 95.83,
+   "winner": 94.29,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "5c733218f63d798f4d0b9783"
+   "digest": "4ca458e516b2acd87091ad0f"
   }
  },
  "world": {
