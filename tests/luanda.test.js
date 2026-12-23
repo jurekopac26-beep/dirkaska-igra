@@ -126,6 +126,12 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
     const [s, o] = W.nas[k][e ? W.nas[k].length - 1 : 0], i = T.idx(s), P = [[T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o]]; for (let q = 0; q < f.length; q += 3) P.push([f[q], f[q + 1]]);
     return f.length % 3 === 0 && P.every((p, q) => !q || Math.hypot(p[0] - P[q - 1][0], p[1] - P[q - 1][1]) < 40);
   }), `${W.nasK.length} ends`);
+  // (the bridge the ramp comes down from: OSM's way, from the start of the run it meets; its heights are estimates, MOST in js/world-luanda.js)
+  check('bridge: LD.most goes on from a run\'s end along OSM\'s bridge, the ways under it in order; the builder draws it on estimated heights', W.most.length === 1 && W.most.every(([k, e, u0, f, pod, way]) => {
+    const [s, o] = W.nas[k][e ? W.nas[k].length - 1 : 0], i = T.idx(s), P = [[T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o]]; for (let q = 0; q < f.length; q += 3) P.push([f[q], f[q + 1]]);
+    let len = u0; for (let q = 1; q < P.length; q++) len += Math.hypot(P[q][0] - P[q - 1][0], P[q][1] - P[q - 1][1]);
+    return f.length % 3 === 0 && u0 >= 0 && /^\d+$/.test(way) && pod.length > 0 && up(pod) && pod.every(([m]) => m > 0 && m < len) && pod.some(([, h]) => h === 'primary') && len > 100 && len < 260;
+  }) && /const MOST = \{ svetla: [\d.]+, deb: [\d.]+, naklon: 0\.0\d+, ograja: [\d.]+ \}/.test(txt) && /mostSteber/.test(txt), `${W.most.length} bridge, ${W.most[0][4].length} ways under it`);
   check('crossings: metres after the start, on the lap', W.onRoad.length > 0 && up(W.onRoad) && W.onRoad.every(([d]) => d > 0 && d < T.raceLen), `${W.onRoad.length}`);
   check('the world draws them, and no centre line on the one-way road', /LD\.pas/.test(txt) && /LD\.nas/.test(txt) && /LD\.sem/.test(txt) && !/CL\[i\]/.test(txt));
   // (the two exports of OSM in one frame: the first osm-dec.json had the latitudes on the equatorial radius, everything up to ~13 m too far north)

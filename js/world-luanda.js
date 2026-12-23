@@ -213,7 +213,11 @@
        game's road, wider than the real one, comes too near, it is moved out so that a strip of the median stays (NG m from the barrier). It lies
        on the ground, level across, a kerb on both edges; circles keep the houses, the trees and the crowd off it. Where it leaves the lap it goes
        on along OSM's line (LD.nasK), up to 80 m from the lap: a step of the run's end each (k: its number, i: the end's own) ---- */
-    let nPas = 0, nNas = 0; const NAS = [], NG = 1.4, NST = 2, gCol = (x, z) => P.colFn(x, z, 1, 99, 0, []);
+    /* the road bridge the other carriageway comes down from (LD.most: OSM's bridge=yes way, its line and the ways that go under it). OSM has no height
+       for it and the ground model is level there, so ITS HEIGHTS ARE ESTIMATES: svetla m clear over the ways under it, a deck deb m deep, the way up
+       to it no steeper than naklon (on a bank between walls before OSM's bridge begins), a parapet ograja m high, the far end on a wall */
+    const MOST = { svetla: 4.7, deb: 1.1, naklon: 0.08, ograja: 0.9 }, KON = [...(LD.nasK || []), ...(LD.most || []).map(([k, e, u0, fl, pod]) => [k, e, fl, { u0, pod }])];
+    let nPas = 0, nNas = 0, nSteb = 0; const NAS = [], NG = 1.4, NST = 2, gCol = (x, z) => P.colFn(x, z, 1, 99, 0, []);
     for (const [nr, run] of (LD.nas || []).entries()) {
       const n0 = NAS.length;
       const at = (s) => { let k = 0; while (k + 2 < run.length && run[k + 1][0] <= s) k++; const a = run[k], b = run[k + 1], t = clamp((s - a[0]) / (b[0] - a[0]), 0, 1), h = (n) => (n < 2 ? 2.4 : n * 1.65 + 0.3); return [lerp(a[1], b[1], t), lerp(h(a[2]), h(b[2]), t), a[2]]; };
@@ -228,7 +232,7 @@
         last = { i, x, z, hw: q.hw, n: q.n, s: i * ds }; R0.push(last);
       });
       close();
-      for (const [kr, konec, fl] of LD.nasK || []) if (kr === nr && NAS.length > n0) {
+      for (const [kr, konec, fl, mo] of KON) if (kr === nr && NAS.length > n0) {
         const Rn = NAS[konec ? NAS.length - 1 : n0], e = Rn[konec ? Rn.length - 1 : 0], [oe, , ne] = at(e.s), ce = Pt(e.i, oe, 0), V = [[ce[0], ce[2], ne]], S = [0], st = NST * ds;
         for (let q = 0; q < fl.length; q += 3) V.push([fl[q], fl[q + 1], fl[q + 2]]);
         for (let q = 1; q < V.length; q++) S.push(S[q - 1] + Math.hypot(V[q][0] - V[q - 1][0], V[q][1] - V[q - 1][1]));
@@ -238,8 +242,9 @@
           const u = k * st, h = Math.min(6, u, dol - u), P3 = [-1, -0.5, 0, 0.5, 1].map(f => na(u + f * h)), w = sstep(30, 0, u), n = na(u)[2], W = [-12, -8, -4, 0, 4, 8, 12].map(d => (u + d < 0 ? e.hw : sir(na(Math.min(u + d, dol))[2]))), hw = W.reduce((a, b) => a + b, 0) / W.length;
           const x = P3.reduce((a, q) => a + q[0], 0) / 5 + (e.x - ce[0]) * w, z = P3.reduce((a, q) => a + q[1], 0) / 5 + (e.z - ce[2]) * w;
           if (seaD(x, z) > -hw - 1.5 || inFort(x, z, hw + 1)) break;
-          add.push({ i: e.i, k, x, z, hw, n, s: e.s + (konec ? u : -u) });
+          add.push({ i: e.i, k, x, z, hw, n, s: e.s + (konec ? u : -u), mo, U: mo ? mo.u0 + u : 0 });
         }
+        if (mo && add.length) for (const r of Rn) { r.mo = mo; r.U = mo.u0 - Math.abs(r.s - e.s); }   // (U: metres along the bridge from its end by the lap, below 0 before it)
         if (konec) Rn.push(...add); else Rn.unshift(...add.reverse());
         // (where the run, moved out from OSM's line, goes over into it: the corner there is the game's, not OSM's; evened out over 7 steps to each side, less and less, no nearer to the barrier)
         const j = konec ? Rn.length - add.length : add.length;
@@ -256,26 +261,50 @@
       // (past the lap over 4 m to a side instead of 12: on the falling ground there the wider window lifted the road up to 1.9 m over the ground model)
       const okno = Rn.map((r) => (r.k ? Math.max(1, 3 - (r.k >> 1)) : 3)), mx = need.map((_, k) => Math.max(...need.slice(Math.max(0, k - okno[k]), k + okno[k] + 1)));
       Rn.forEach((r, k) => { const w = mx.slice(Math.max(0, k - okno[k]), k + okno[k] + 1); r.y = Math.max(need[k], w.reduce((a, b) => a + b, 0) / w.length); const e = exclPush(r.x, r.z, r.hw + 1.8); e.sc = 1; if (r.k) { e.nk = 1; nasK.push(r); } nNas++; });
+      const mo = (Rn.find(r => r.mo) || {}).mo, ob = mo ? Rn.filter(r => r.U >= mo.pod[0][0] - 4 && r.U <= mo.pod[mo.pod.length - 1][0] + 4) : [];
+      if (ob.length) {   // (level over the ways under it, up to it from the lap's side over a length that keeps to MOST.naklon, down again past the last of them)
+        const U1 = mo.pod[0][0] - 4, U2 = mo.pod[mo.pod.length - 1][0] + 4, Yc = Math.max(...ob.map(r => r.y)) + MOST.svetla + MOST.deb, Ua = U1 - 1.5 * (Yc - ob.reduce((a, r) => (r.U < a.U ? r : a)).y) / MOST.naklon;
+        const Um = Math.max(...Rn.map(r => r.U)), pod = (U) => mo.pod.some(([m, h]) => Math.abs(U - m) < (h.startsWith('primary') ? 8 : h === 'footway' ? 3 : 4)); let zs = 0, st = 0;
+        for (const r of Rn) { const d = r.U - U2, y = r.U <= U1 ? lerp(r.y, Yc, sstep(Ua, U1, r.U)) : d <= 0 ? Yc : Yc - MOST.naklon * (d < 10 ? d * d / 20 : d - 5); r.lift = Math.max(0, y - r.y); r.y += r.lift; r.poln = r.U < 0 || r.U === Um; }
+        // (the piers: ~24 m apart, none where a way of OSM or a side road of the game goes under: up to 32 m there)
+        const od = Rn.filter(r => !r.poln && !pod(r.U) && Um - r.U >= 8 && !(SC && SC.krogi.some(([x, z, R]) => Math.hypot(x - r.x, z - r.z) < R + 2))).sort((a, b) => a.U - b.U);
+        od.forEach((r, k) => { const nx = k + 1 < od.length ? od[k + 1].U : Um; if (r.U - zs >= 22 || (nx - zs > 32 && r.U - zs >= 8)) { r.steber = 1; zs = r.U; st++; } });
+        out.most = { dol: +Um.toFixed(1), vrh: +Yc.toFixed(2), nad: +(Yc - MOST.deb - Math.max(...ob.map(r => r.y - r.lift))).toFixed(2), stebri: st, dovoz: +(-Ua).toFixed(1), konec: +Rn.find(r => r.U === Um).lift.toFixed(2), ocena: MOST };
+      }
     }
     // (js/world-realizem7.js: does the line from a to b come on to the other carriageway? OSM's walls and fences are left out there)
     out.naCesti = (ax, az, bx, bz) => { const n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az)));
       for (let k = 0; k <= n; k++) { const x = lerp(ax, bx, k / n), z = lerp(az, bz, k / n); if (NAS.some(Rn => Rn.some(r => Math.hypot(x - r.x, z - r.z) < r.hw + 0.8))) return true; } return false; };
     const nasP = (r, u, y) => [r.x + r.nx * u, r.y + y, r.z + r.nz * u];
     const nasDraw = (gr, gl, c0) => {
-      const kc = [0.74, 0.73, 0.7], kt = [0.84, 0.83, 0.79];
-      for (const Rn of NAS) { let pr = -1, pe = null, q = null, pk = null;
+      const kc = [0.74, 0.73, 0.7], kt = [0.84, 0.83, 0.79], ko = [0.66, 0.65, 0.62], kb = [0.5, 0.5, 0.48];
+      // (the bridge and the bank up to it: a parapet instead of the kerb, its outer face down to the deck's underside, or to the ground where it stands on a bank or a wall)
+      const tlaR = (r, u) => { const g = nasP(r, u, 0); return Math.min(nrGround(g[0], g[2]) - r.y, -r.lift) - 0.3; };
+      const mostRob = (gl, r, sd) => { const w = r.hw, o = w + 0.3, h = Math.min(MOST.ograja, 0.13 + r.lift * 2), yb = r.poln ? tlaR(r, sd * o) : -MOST.deb;
+        let p = [nasP(r, sd * w, 0), nasP(r, sd * w, h), nasP(r, sd * o, h), nasP(r, sd * o, Math.max(yb, -0.3)), nasP(r, sd * o, yb)], c = [kc, kt, kt, ko, ko]; if (sd < 0) { p = p.reverse(); c = c.reverse(); } return gl.row(p, c); };
+      const mostStena = (gl, r) => { const o = r.hw + 0.3, yb = Math.min(tlaR(r, -o), tlaR(r, o)), A = [nasP(r, -o, -0.02), nasP(r, o, -0.02)], B = [nasP(r, -o, yb), nasP(r, o, yb)];   // (the wall across under the deck's end: seen from both sides)
+        for (const [a, b] of [[A, B], [B, A]]) gl.link(gl.row(a, [ko, ko]), gl.row(b, [ko, ko]), 0, 1); };
+      const mostSteber = (gl, r) => { const pw = r.hw * 0.55, tx = -r.nz, tz = r.nx, K = [[-pw, -0.6], [pw, -0.6], [pw, 0.6], [-pw, 0.6], [-pw, -0.6]].map(([u, v]) => [r.x + r.nx * u + tx * v, r.z + r.nz * u + tz * v]);
+        const yb = Math.min(...K.map(q => nrGround(q[0], q[1]))) - 0.5, yt = r.y - MOST.deb, cr = (K[1][0] - K[0][0]) * (K[3][1] - K[0][1]) - (K[1][1] - K[0][1]) * (K[3][0] - K[0][0]); if (cr > 0) K.reverse();   // (the faces outwards)
+        gl.link(gl.row(K.map(q => [q[0], yt, q[1]]), K.map(() => ko)), gl.row(K.map(q => [q[0], yb, q[1]]), K.map(() => kb)), 0, 4); nSteb++; };
+      for (const Rn of NAS) { let pr = -1, pe = null, q = null, pk = null, ps = null;
         for (let k = 0; k < Rn.length; k++) { const r = Rn[k]; if (r.i < c0 || r.i > c0 + RC) { if (!(k + 1 < Rn.length && Rn[k + 1].i > c0 && r.i < c0)) continue; }
           const w = r.hw, us = [-w, 0, w], tn = 0.86 * secT[r.i] - 0.04, row = gr.row(us.map(u => nasP(r, u, 0)), us.map(u => { const c = tn - (u ? 0.05 : 0); return [c, c, c * 1.02]; }), us.map(u => [(u + w) / tileL, r.s / tileL]));
-          const sr = SC ? SC.krogi.some(([x, z, R]) => Math.hypot(x - r.x, z - r.z) < R + w - 1.5) : false;   // (open at the side roads' mouths)
+          const sr = SC && !(r.lift > 0.05) ? SC.krogi.some(([x, z, R]) => Math.hypot(x - r.x, z - r.z) < R + w - 1.5) : false;   // (open at the side roads' mouths)
           const e = sr ? null : [-1, 1].map(sd => gl.row([nasP(r, sd * (w - 0.3) - 0.07, 0.016), nasP(r, sd * (w - 0.3) + 0.07, 0.016)], [WL, WL]));
-          const kr = sr ? null : [-1, 1].map(sd => { const g0 = nasP(r, sd * (w + 1.3), 0); g0[1] = Math.min(nrGround(g0[0], g0[2]) - 0.05, r.y + 0.1);
+          const kr = sr ? null : [-1, 1].map(sd => { if (r.lift > 0.05) return mostRob(gl, r, sd);
+            const g0 = nasP(r, sd * (w + 1.3), 0); g0[1] = Math.min(nrGround(g0[0], g0[2]) - 0.05, r.y + 0.1);
             let p = [nasP(r, sd * w, 0), nasP(r, sd * w, 0.13), nasP(r, sd * (w + 0.22), 0.13), nasP(r, sd * (w + 0.24), 0.06), g0], gc = gCol(g0[0], g0[2]).map(v => v * 0.86), c = [kc, kt, kt, gc, gc]; if (sd < 0) { p = p.reverse(); c = c.reverse(); } return gl.row(p, c); });
+          const sf = r.lift > MOST.deb + 0.2 ? gl.row([nasP(r, w + 0.3, -MOST.deb), nasP(r, -w - 0.3, -MOST.deb)], [kb, kb]) : null;   // (the deck's underside)
+          if (r.steber) mostSteber(gl, r);
+          if (pr >= 0 && r.mo && !r.poln !== !q.poln) mostStena(gl, r.poln ? r : q);
+          if (pr >= 0 && sf !== null && ps !== null) gl.link(ps, sf, 0, 1);
           if (pr >= 0) { gr.link(pr, row, 0, 2);
             if (e && pe) for (const j of [0, 1]) gl.link(pe[j], e[j], 0, 1);
             if (kr && pk) for (const j of [0, 1]) gl.link(pk[j], kr[j], 0, 4);
             if (e && pe && r.n > 1 && (r.k || r.i / NST) % 3 === 0) for (let m = 1; m < r.n; m++) { const u = (a) => -a.hw + 2 * a.hw * m / r.n, f = 0.25;   // (a broken line between the lanes, ~3 m in every ~12)
               const a = q, b = r, l0 = gl.row([nasP(a, u(a) - 0.07, 0.016), nasP(a, u(a) + 0.07, 0.016)], [WL, WL]), t = 1 - f, pm = (d) => { const A = nasP(a, u(a) + d, 0.016), B = nasP(b, u(b) + d, 0.016); return A.map((v, j) => lerp(v, B[j], t)); }, l1 = gl.row([pm(-0.07), pm(0.07)], [WL, WL]); gl.link(l0, l1, 0, 1); } }
-          pr = row; pe = e; pk = kr; q = r; } }
+          pr = row; pe = e; pk = kr; q = r; ps = sf; } }
     };
     for (let c0 = 0; c0 < N - 1; c0 += RC) {
       const gr = new RB(true), gl = new RB(); let pr = -1;
@@ -634,7 +663,7 @@
     const rob = World.ext.luandaRob ? World.ext.luandaRob({ scen, excluded: (x, z) => excluded(x, z) || parkW(x, z) > 0.3 || zelW(x, z, 1, 3) > 0.3, seaD, inFort, root, out }) : null;   // (the roadside ground from the camera behind the car: js/world-realizem-bt4.js)
     scen.addTo(sceneryGroup, matV, true, true);
     crowdFinish(CR, root, out);
-    out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, fill: nFill, brez: nBrez, stone: nStone, fans: nFans, cannons: nCan, rocks: out.rocks, rob, dan, pasovi: nPas, nasprotno: nNas, bloki: nLoc, semaforji: nSem };   // (read by the tests)
+    out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, fill: nFill, brez: nBrez, stone: nStone, fans: nFans, cannons: nCan, rocks: out.rocks, rob, dan, pasovi: nPas, nasprotno: nNas, bloki: nLoc, semaforji: nSem, most: out.most ? { ...out.most, narisani: nSteb } : null };   // (read by the tests)
     if (SC) Object.assign(out.stats, { stranske: SC.n, stebricki: nPost });
     return out;
   }
