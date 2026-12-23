@@ -79,6 +79,7 @@ Prevožena vsa proga (kamera za avtom, 0–4950 m; pred popravki posnetek na ~10
 Popravljene napake v risanju:
 - **Skale so visele v zraku** (`cragSit`): kamen je stal na višini tal pod svojo sredino, zato je na strmini na spodnji strani visel (od 870 kamnov 549 za več kot 2 m, največ 22 m). Zdaj stoji na najnižjih tleh pod svojim obrisom. Najbolj vidno pri 500 in 2150 m desno, 1250 m levo, 3700 m desno.
 - **Konci zidov in brežin** (`bkEnd`): zid in brežina gresta na koncu v tla; na stiku brežine in globokega zidu ni več svetlega »rezila« in reže (772 in 836 m, 1572–1580 m levo, 2934 in 3440–3450 m desno).
+- **Prosti konec zidu** (`wlEnd`, ~800 m): zid se je pri padcu 2,6 m odrezal in ob njem je stala temna plošča. Zdaj teče naprej, dokler so tla več kot 0,5 m pod cesto, in se izteče v bankino. Samo risanje; `def.hills`, ograje in trki so enaki.
 - **Temni trikotni pasovi** na brežinah in žarki na bankini v vrhu serpentin: ena osvetlitev na ploskev (najbolj vidno 500–626 m desno).
 
 Primerjava z OSM: nič dokazano manjkajočega. Od 12 znakov za nevaren ovinek (`hazard=curve`) jih igra pokrije s trikotnikom pred vsako serpentino; položaj posameznega znaka ni bil primerjan.
