@@ -1,0 +1,180 @@
+{
+ "sim": {
+  "livorno/race/cs": {
+   "digest": "5b601641952b407dbb9ec42d",
+   "lead": 2185.5,
+   "car0": [
+    1368.81,
+    424.16
+   ],
+   "cover": {
+    "dmg": 0.02,
+    "loose": 0,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "livorno/demo/cs": {
+   "digest": "4ffdbe93a4cd3efbe3c052e9",
+   "lead": 2356.5,
+   "car0": [
+    1438.98,
+    654.93
+   ],
+   "cover": {
+    "dmg": 0,
+    "loose": 0,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "livorno/upg/cs": {
+   "digest": "4810fb73656967be1116d664",
+   "lead": 2341,
+   "car0": [
+    1424.92,
+    629.24
+   ],
+   "cover": {
+    "dmg": 0,
+    "loose": 0,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "livorno/crash/cs": {
+   "digest": "4715fff28adbdc685c981f71",
+   "lead": 2172,
+   "car0": [
+    1130.49,
+    260.59
+   ],
+   "cover": {
+    "dmg": 1,
+    "loose": 9,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "livorno/formula/cs": {
+   "digest": "2e8a5a5dfb009fd1b93ad054",
+   "lead": 2631.3,
+   "car0": [
+    1378.13,
+    441.04
+   ],
+   "cover": {
+    "dmg": 1,
+    "loose": 6,
+    "rescues": 1,
+    "repairs": 0
+   }
+  },
+  "livorno/lm/cs": {
+   "digest": "c49f091f1808f04d5c78a1fe",
+   "lead": 2583.2,
+   "car0": [
+    1351.01,
+    396.56
+   ],
+   "cover": {
+    "dmg": 0.98,
+    "loose": 4,
+    "rescues": 1,
+    "repairs": 0
+   }
+  },
+  "livorno/car/cs": {
+   "digest": "e029cd84977f24470a240584",
+   "lead": 2172.6,
+   "car0": [
+    1034.43,
+    211.09
+   ],
+   "cover": {
+    "dmg": 1,
+    "loose": 10,
+    "rescues": 0,
+    "repairs": 0
+   }
+  }
+ },
+ "races": {
+  "livorno/cs": {
+   "finished": 21,
+   "cars": 21,
+   "winner": 498.68,
+   "spins": 2,
+   "walls": 7,
+   "rescues": 0,
+   "nan": false,
+   "digest": "35b03ca10694e712e5920216"
+  },
+  "livorno/cs/rain": {
+   "finished": 21,
+   "cars": 21,
+   "winner": 587.88,
+   "spins": 1,
+   "walls": 2,
+   "rescues": 0,
+   "nan": false,
+   "digest": "13fd7ecafdfc589e9d99a4be"
+  },
+  "livorno/cs/formula": {
+   "finished": 21,
+   "cars": 21,
+   "winner": 450.34,
+   "spins": 0,
+   "walls": 5,
+   "rescues": 0,
+   "nan": false,
+   "digest": "bef545d6bd9095413bc4f88e"
+  },
+  "livorno/cs/lm": {
+   "finished": 21,
+   "cars": 21,
+   "winner": 456.21,
+   "spins": 5,
+   "walls": 9,
+   "rescues": 0,
+   "nan": false,
+   "digest": "000026f5dd5a219092e222d9"
+  },
+  "livorno/cs/car": {
+   "finished": 21,
+   "cars": 21,
+   "winner": 517.39,
+   "spins": 0,
+   "walls": 2,
+   "rescues": 0,
+   "nan": false,
+   "digest": "678386ea00ab605a150efe8b"
+  }
+ },
+ "world": {
+  "livorno": {
+   "meshes": 1956,
+   "verts": 2390142,
+   "instances": 35045,
+   "props": 9,
+   "crowd": 393,
+   "world": "3916e4d",
+   "propsHash": "bd604ff5",
+   "floor": null,
+   "groups": {
+    "-:MeshLambertMaterial": "ebabe4d2",
+    "-:MeshPhongMaterial": "b6985ac9",
+    "crowd:MeshLambertMaterial": "cf514396",
+    "rob:MeshLambertMaterial": "9e6de798",
+    "flags:MeshLambertMaterial": "34784006",
+    "ao:MeshBasicMaterial": "36818734",
+    "tyremarks:MeshBasicMaterial": "c2faa419",
+    "roadwear:MeshLambertMaterial": "85e463e5",
+    "zivice0:MeshLambertMaterial": "1ce1879b",
+    "zivice2:MeshLambertMaterial": "24b5341a",
+    "worn:MeshLambertMaterial": "fb5561fc",
+    "brakeBoards:MeshLambertMaterial": "43625280"
+   }
+  }
+ }
+}
