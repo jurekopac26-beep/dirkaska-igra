@@ -95,6 +95,14 @@ for d in range(0, 2500, 100):
     if max(r) >= 5 or max(int(t.split('>')[1]) for t in txt) >= 5: print('  %4d  L %s   D %s' % (d, ' '.join(txt[:5]), ' '.join(txt[5:])))
 print('  srednji odmik vir - igra po pasovih: %.1f odstotne tocke' % (100 * np.mean(err)))
 print('\ntabela za js/world-isalo.js (KR_T: vrstica na 100 m, 5 pasov levo, 5 desno, v %):\n[' + ', '.join('[' + ','.join(map(str, r)) + ']' for r in rows) + ']')
+# the map's crown cells beside the road, 9-30 m off the axis (the trees right behind the bank: the user's answer isalo-drevesa-nasip, 23. 12. 2026)
+kr = []
+for j in range(g['nz']):
+    for i in range(g['nx']):
+        if CHM[j, i] < 2: continue
+        x = g['x0'] + (i + 0.5) * g['cell']; z = g['z0'] + (j + 0.5) * g['cell']; dd = np.hypot(P[:, 0] - x, P[:, 1] - z); k = int(dd.argmin()); d = k * ds - S0
+        if 9 <= dd[k] <= 30 and 0 <= d <= 2520: kr.append((d, int(x), int(z), int(CHM[j, i])))
+print('\ntabela za js/world-isalo.js (KR_C: celice krosenj 9-30 m od osi, x, z, visina v m), %d celic:\n[' % len(kr) + ', '.join('[%d, %d, %d]' % c[1:] for c in sorted(kr)) + ']')
 if feats:
     print('\nOSM v 60 m od osi (razen ceste same):'); R = P[int(S0 / ds):int((S0 + 2500) / ds)]
     for name, tg, pts in feats:

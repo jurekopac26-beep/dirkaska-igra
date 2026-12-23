@@ -335,6 +335,14 @@
       const u = clamp(d / 100 - 0.5, 0, 24), a = Math.floor(u), fa = sstep(0.3, 0.7, u - a), v = clamp((Math.abs(lat) - 15) / 10, 0, 3.999), b = Math.floor(v) + (lat > 0 ? 5 : 0), fb = sstep(0.2, 0.8, v - Math.floor(v));
       const r0 = KR_T[a] || KR_0, r1 = KR_T[a + 1] || KR_0;
       return lerp(lerp(r0[b], r0[b + 1], fb), lerp(r1[b], r1[b + 1], fb), fa) / 100; };
+    // right behind the bank, 9-30 m off the axis, the trees stand where the map has its crowns (the user's answer of 23. 12.: »drevesa bližje cesti, kot kaže
+    // karta krošenj«): the map's 10 m cells there [x, z of the middle, the mean height of the crowns in m], printed by tools/isalo/primerjaj.py. The table
+    // above is for the rest of the strip; four trees to a cell, their place in it and their tops over the mean height are an estimate
+    const KR_IN = 30, KR_C = [
+      [-225, 235, 2], [-235, 245, 3], [-245, 245, 2], [-245, 255, 4], [-255, 255, 4], [-255, 265, 2], [-285, 235, 2], [-295, 235, 2], [-295, 245, 2], [-315, 245, 2],
+      [-315, 265, 2], [-325, 255, 4], [-325, 265, 3], [-295, 305, 2], [-335, 265, 2], [-325, 275, 5], [-335, 275, 3], [-335, 285, 2], [-475, 465, 4], [-485, 465, 2],
+      [-485, 475, 2], [-495, 475, 3], [-505, 475, 2], [-505, 485, 4], [-515, 495, 4], [-525, 505, 2], [-535, 515, 3], [-575, 555, 3], [-585, 555, 2], [-585, 565, 3],
+      [-595, 565, 3], [-595, 575, 2], [-605, 575, 2], [-1645, 785, 3], [-1655, 785, 2], [-1795, 895, 2], [-1805, 895, 4], [-1815, 905, 2]];
     const plant = (sp, x, z, hgt, wid, c) => {   // sp: 0 fan palm, 1 round tree, 2 grass tuft
       const y = nrGround(x, z) - 0.1, rot = crH(x, z, 21) * TAU;
       if (sp >= 2) TK[sp].add(x, y - (sp === 2 ? 0.25 : 0.05) * hgt, z, rot, wid, hgt, c);
@@ -351,7 +359,7 @@
           const cl = nrLC(x, z), h1 = crH(x, z, 24);
           const p = cl === 1 ? 0.45 : cl === 2 ? 0.25 : 0.1;
           const nn = nrNear(x, z), ni = nn.i, ndd = nn.dd, kr = ni >= 0 ? krAt(ni, nn.lat) : -1;
-          const tree = kr >= 0 && crH(x, z, 28) < Math.min(KR_MAX, kr * KR_K), thick = kr > 0 ? sstep(0.4, 0.9, kr) : 0;   // (a palm or a tree by the canopy map's share; thick: the closed thicket)
+          const tree = kr >= 0 && Math.abs(nn.lat) >= KR_IN && crH(x, z, 28) < Math.min(KR_MAX, kr * KR_K), thick = kr > 0 ? sstep(0.4, 0.9, kr) : 0;   // (a palm or a tree by the canopy map's share; thick: the closed thicket)
           if (!tree && h1 > p) continue;
           if (ni >= 0 && ndd < 3) continue;
           if (excluded(x, z)) continue;
@@ -368,6 +376,15 @@
           const wid = sp === 0 ? hgt * 0.8 : sp === 1 ? hgt * (1.0 + hs * 0.3) * (1 + 0.45 * thick) : hgt * 1.4;   // (the crowns of the thicket close)
           if (ni >= 0 && ndd < 3 + wid * 0.3 && sp !== 2) continue;   // (no crown over the barriers)
           plant(sp, x, z, hgt, wid, col);
+        }
+      }
+      for (const [cx, cz, h] of KR_C) for (let q = 0; q < 4; q++) {   // (the map's cells by the road: a crown in each quarter of the cell)
+        for (let t = 0; t < 8; t++) {   // (the first place past the foot of the bank that the shared thinning by the road, IChunks' THIN, leaves: its hash 7.7 under keepNear)
+          const x = cx + (q % 2 ? 2.5 : -2.5) + (crH(cx + t, cz, 91 + q) - 0.5) * 3, z = cz + (q > 1 ? 2.5 : -2.5) + (crH(cx + t, cz, 95 + q) - 0.5) * 3, nn = nrNear(x, z);
+          if (nn.i < 0 || nn.dd < 2.2 || crH(x, z, 7.7) >= 0.5 || excluded(x, z)) continue;
+          const hq = crH(x, z, 25), hs = crH(x, z, 26), cv = 0.86 + crH(x, z, 27) * 0.28, hgt = 1.4 + h * (1.15 + hq * 0.35);
+          const wid = Math.min(hgt * (1.05 + hs * 0.3) + 0.8, (nn.dd - 0.2) * 1.9);   // (no crown over the barriers: its radius is half the width)
+          plant(1, x, z, hgt, wid, [cv * (0.95 + hq * 0.1), cv, cv * (0.94 + hs * 0.1)]); break;
         }
       }
     }
