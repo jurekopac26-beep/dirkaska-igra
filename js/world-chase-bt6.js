@@ -29,6 +29,11 @@
       for (let q = 0; q < k; q++) { const a = a0 + q / k * TAU, r = rr * 1.15 * (0.65 + R() * 0.6), c = Math.cos(a) * r, s = Math.sin(a) * r * 0.75; if (!small) put(gx + c * 0.5, gz + s * 0.5, 0.6); put(gx + c, gz + s, 0); }
       if (small) for (let q = 0; q < k; q++) B.idx.push(v0, v0 + 1 + (q + 1) % k, v0 + 1 + q);
       else for (let q = 0; q < k; q++) { const a = v0 + 1 + q * 2, b = v0 + 1 + (q + 1) % k * 2; B.idx.push(v0, b, a, a, b, b + 1, a, b + 1, a + 1); } },
+    quad(a, b, c, d, ca, cb, cc, cd) {   // (a strip's piece in the same mesh: four corners in turn, each with its colour and opacity [r, g, b, a]; turned to face up. Silkeborg's worn edge, js/world-chase-bt69.js)
+      const key = Math.floor(a[0] / 256) + ',' + Math.floor(a[2] / 256); let B = ch.get(key); if (!B) ch.set(key, B = { pos: [], col: [], idx: [] });
+      const v0 = B.pos.length / 3, up = (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]) >= 0;
+      for (const [p, k] of [[a, ca], [b, cb], [c, cc], [d, cd]]) { B.pos.push(p[0], p[1], p[2]); B.col.push(k[0], k[1], k[2], k[3]); }
+      if (up) B.idx.push(v0, v0 + 1, v0 + 2, v0, v0 + 2, v0 + 3); else B.idx.push(v0, v0 + 2, v0 + 1, v0, v0 + 3, v0 + 2); },
     done() { if (!ch.size) return; const grp = new THREE.Group(), mat = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
       for (const B of ch.values()) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(B.pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(B.col, 4)); g.setIndex(B.idx); g.computeVertexNormals();
         const m = new THREE.Mesh(g, mat); m.name = 'rob'; m.userData.rob = m.userData.lj = true; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); grp.add(m); }

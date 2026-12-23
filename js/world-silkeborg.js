@@ -183,7 +183,7 @@
   }
 
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
-    silkeborg: { ban: SK_BAN, at: SK_AT, nums: 0, shirts: SK_SHIRTS, smoke: false, camps: 0, seC: [1.12, 1.02, 0.86], gravel: true, noVid: true, lane: true,   // (lane: the pit lane's asphalt past the apron too, to where it joins the circuit)
+    silkeborg: { ban: SK_BAN, at: SK_AT, nums: 0, shirts: SK_SHIRTS, smoke: false, camps: 0, seC: [1.12, 1.02, 0.86], gravel: true, noVid: true, lane: true, softEdge: true,   // (lane: the pit lane's asphalt past the apron too, to where it joins the circuit; softEdge: the worn edge by the asphalt as soft bands, js/world-chase-bt69.js)
       pitBox: [-40, 90, 1], vg: [0.95, 0.98, 0.8], edge: [1.12, 1.0, 0.88], mow: 0.5,   // (the pit building on the right of the straight; the verge drier at the end of the summer, worn sandy by the asphalt; fainter mowing stripes)
       woods: SK_WOODS, extra: skExtra,
       pads: (def) => { const L = (def.sk && def.sk.pads) || []; TAR = onLines(L.filter(q => !q[0])); return ribbons(L); },   // the asphalt off the lap
