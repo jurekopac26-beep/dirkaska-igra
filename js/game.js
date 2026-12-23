@@ -1888,7 +1888,11 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   function careerAfter() {
     const P = race && race.player; if (!inCareer() || !P || (mp && mp.race)) return;
     const id = P.m.id;
-    if (rentId() === id) { delete career.rent; careerSave(); return; }
+    if (rentId() === id) {   // (the depot's own lent truck: the garage's rent from before it, not used yet, back at once; its object is only in this career and only till now)
+      const prej = kDepo && kDepo.lent === career.rent ? kDepo.rent : null;
+      if (prej) career.rent = prej; else delete career.rent;
+      careerSave(); return;
+    }
     if (!career.cars.includes(id) || race.chal || school) return;
     if (!isObj(career.garage)) career.garage = { car: id, cars: {} }; if (!isObj(career.garage.cars)) career.garage.cars = {};
     const g = career.garage.cars[id] = garOf(id) || { deli: {}, color: colOf(id), stripe: true, cond: {}, have: {} };
@@ -7410,8 +7414,8 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     if (!x || T < 0) return false;
     if (x.stanje === 'zaklenjen') { toast(tr('Ta dogodek je še zaklenjen.'), 3000); return false; }
     if (champ && !champDone()) { toast(tr('Najprej končaj ali opusti prvenstvo, ki ga voziš.'), 3500); return false; }
-    depoBack(); kDepo = { id, track: x.tracks[0], diff: clamp(x.diff, 0, 2), car: S.car, rent: isObj(career.rent) ? career.rent : null };   // (the garage's rent, if any, kept and given back in depoBack)
-    if (!career.cars.includes(Core.MODELS[T].id)) { career.rent = { id: Core.MODELS[T].id }; careerSave(); }
+    depoBack(); kDepo = { id, track: x.tracks[0], diff: clamp(x.diff, 0, 2), car: S.car, rent: isObj(career.rent) ? career.rent : null };   // (the garage's rent, if any, kept and given back in careerAfter or depoBack; lent: the truck's own)
+    if (!career.cars.includes(Core.MODELS[T].id)) { career.rent = kDepo.lent = { id: Core.MODELS[T].id }; careerSave(); }
     S.car = T; save();
     if (S.control === 'tilt') enableTilt(true);
     kIzid = null; nv = null; Comm.unlock(); school = null; qual = null; champRun = false;

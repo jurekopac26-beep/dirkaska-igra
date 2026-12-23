@@ -2,6 +2,7 @@
 // js/game.js). Each request undoes only what it set itself.
 // - the truck depot's race: the lent truck back, the player's own car and the car rented before in the settings and in the saved career; two
 //   races asked in a row: the newer one keeps its truck; with the network back the same race starts in the truck; the truck back once left
+//   or driven to the end, the car rented before not lost with it, given back once and never into a new career
 // - Prvič na cesti's first race and a mission: the next race on another track is the player's own, not with their options
 //   node tests/browser/depo-prenos.test.mjs
 import { serve, launch, openGame, checker, driveToResults } from './lib.mjs';
@@ -66,13 +67,26 @@ try {
     T.check('failed, the page opened again: the own car and the rent', is(s8, own, rent), J(s8));
     await back(p, z.track);
 
-    // 5. the ordinary way: a race driven to its results, back to the title
-    await depo(p, x.id); await racing(p, x.track); const s6 = await st(p);
-    await driveToResults(p, { max: 600 }); await act(p, 'to-title'); const s7 = await st(p);
-    T.check('a race driven to the end: the truck in it, then the own car and no truck', s6.cls === truck && s7.car === own && s7.saved === own && s7.rent !== s6.car && s7.savedRent !== s6.car, J([s6, s7]));
+    // 5. the ordinary way: a race driven to its results, back to the title; the garage's rent then used in a race is gone for good
+    const drive = async () => { await driveToResults(p, { max: 600 }); const r = await st(p); await act(p, 'to-title'); return [r, await st(p)]; };
+    await depo(p, x.id); await racing(p, x.track); const s6 = await st(p), [e1, s7] = await drive();
+    T.check('a race driven to the end: the truck in it, the rent back at the results', s6.cls === truck && s6.rent === s6.car && e1.rent === rent && e1.savedRent === rent, J([s6, e1]));
+    T.check('back to the title: the own car and the rent', is(s7, own, rent), J(s7));
+    await p.evaluate((id) => { const g = window.__game; g.S.car = Core.MODELS.findIndex(m => m.id === id); g.S.track = 'jezero'; g.onAction('start'); }, rent);
+    const g2 = await racing(p, 'jezero'), [, s9] = await drive();
+    T.check('a race in the garage\'s rented car: its rent over', g2.car === rent && !s9.rent && !s9.savedRent, J([g2, s9]));
+    await p.evaluate(() => { const g = window.__game; g.S.car = Core.MODELS.findIndex(m => m.id === 'levs'); });
+    await depo(p, x.id); await racing(p, x.track); const [e2, s10] = await drive();
+    T.check('a depot race with no rent before it: none after it, the used one not back', !e2.rent && !e2.savedRent && is(s10, own, null), J([e2, s10]));
+
+    // 6. a new career begun while the depot's race is on: the old career's rent does not come into it
+    await p.evaluate((r) => { window.__game.career.rent = { id: r }; }, rent);
+    await depo(p, x.id); await racing(p, x.track); await act(p, 'career-reset'); await act(p, 'career-reset');
+    const s11 = await st(p); await act(p, 'to-title'); const s12 = await st(p);
+    T.check('a new career begun meanwhile: no rent in it', !s11.rent && !s12.rent && !s12.savedRent, J([s11, s12]));
     await ctx.close();
   }
-  // 6. Prvič na cesti's first race and a mission that do not load: the next race the player's own (4 cars, no mission)
+  // 7. Prvič na cesti's first race and a mission that do not load: the next race the player's own (4 cars, no mission)
   for (const [name, id, go] of [['the first race (Prvič na cesti)', 'rbring', () => window.__game.onAction('prvi-race')], ['a mission', 'pikes', () => Missions.start('04')]]) {
     const { page: p, ctx } = await open(null);
     if (id === 'pikes') { await act(p, 'to-missions'); await until(p, () => typeof Missions !== 'undefined' && !!Missions.byId('04')); }
