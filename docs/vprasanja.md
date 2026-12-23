@@ -185,11 +185,15 @@ Ghoufi, dan dirke ob RN 31 in cesti ob kanjonu (`js/world-ghoufi-dan.js`, razisk
 4. Ne, brez dneva dirke.
 
 ### `seoul-dan-dirke`
+
 Seul, dan dirke (UKAZ 15.55, PR #1686, `js/world-seoul-dan.js`): stranske ulice zaprte ~2,5 m za lovilno ograjo z vrsto rdeče-belih vodnih ovir, stožci z belimi pasovi in rumenim trakom, ob zapori policist v rumeno-zelenem jopiču; ob startu in cilju beli šotori 3 × 3 m, nekaj modrih, prenosna stranišča, bela ambulanta z rdeče-oranžnim pasom in svetel kombi; redarji v oranžnem na ~220 m; ljudi malo. Vse za ograjo, nič ne trči, brez napisov in znakov; obremenitev največ 144 → 145 klicev, 806,7 → 810,3 tisoč oglišč. Slike: `docs/slike/seoul-dan-dirke/` (480 m: zapora pri stranski ulici; 2955 m: cilj; `-a`, `-b`, `-c`).
+
 Odločeno 22. 12. 2026: **A** (najbližje virom), privzeto A; nadomešča odločitev 9. 12. 2026, 17.35 (»C (polno)«, na tej kartici B). B in C ostaneta za slike (`?seouldan=B`).
+
 1. **A: zapore, beli šotori 3 × 3 m, ambulanta, redarji (najbližje virom) — izbrano, privzeto.**
 2. B: gosteje ob startu in cilju (večji beli piramidni šotori, zastavice brez napisov, več ljudi).
 3. C: samo zapore stranskih ulic in redarji.
+
 ### `dd-mapileng`
 
 Mã Pí Lèng, dan dirke ob cesti QL4C (`js/world-mapileng-dan.js`, raziskava `docs/proge/mapileng-dan-dirke.md`): avtomobilske dirke na prelazu javno ni (čezenj tečejo le cestni teki), zato je zapora narejena tako, kot jo za teke v Vietnamu naredi prometna policija (bel avto z modrimi črtami in beli motorji, policisti v rumenem, plastične ovire z vodo in stožci, rdeče-bel trak, redarji v jopičih z gasilnikom, reševalno vozilo na startu, pri spomeniku in na cilju). Slike s kamere za avtom, start in cilj: `docs/slike/mapileng-dan-dirke/A-0.webp`, `A-960.webp`, `B-0.webp`, `B-960.webp`, `C-0.webp`, `C-960.webp`. Kaj naj bo?
