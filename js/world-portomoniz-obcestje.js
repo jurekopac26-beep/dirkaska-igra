@@ -275,29 +275,37 @@
     const hs = new Map(), lotY = (x, z) => { const key = x.toFixed(2) + ',' + z.toFixed(2); let h = hs.get(key); if (h == null) { h = -1e9; for (const [u, v] of [[0, 0], [0.7, 0], [-0.7, 0], [0, 0.7], [0, -0.7], [1.5, 0], [-1.5, 0], [0, 1.5], [0, -1.5], [1.1, 1.1], [-1.1, 1.1], [1.1, -1.1], [-1.1, -1.1]]) h = Math.max(h, topY(x + u, z + v)); hs.set(key, h += 0.06); } return h; };
     const past = ([x, z]) => { const n = near(x, z); return n ? Math.abs(n.lat) - wAt(n.i) - (M[n.sd > 0 ? 1 : 0][n.i] ? WIDE : SW) - 0.02 : 1; };
     const wayY = (x, z) => { const n = near(x, z); return n && Math.abs(n.lat) < bar(n.i, n.sd) + 2.5 ? lotY(x, z) : topY(x, z) + LW; };   // (by the road the ditch is filled under the way, as under the car parks)
+    // a way ends at a car park: its pieces on the asphalt are not drawn (both lay at nearly the same height and showed through each other), a piece
+    // over the outline dips under it
+    const onLot = (x, z) => PARKS.some((Q) => inPoly(Q, x, z)), wayTop = (x, z) => (onLot(x, z) ? lotY(x, z) - 0.12 : wayY(x, z));
     // each way in runs without a gap, cut at the road's edge; a run under 4 m left over by the wider road or a wall is not drawn
     { let run = [], len = 0, last = -1; const flush = () => { if (len >= 4) { for (const [V, col] of run) for (let a = 1; a + 1 < V.length; a += 2) quad(V[0], V[a], V[a + 1], V[Math.min(a + 2, V.length - 1)], col); st.ways += len; } run = []; len = 0; };
       alongWays((q, x, z, dx, dz, corner, first) => { const [kind, w] = WAYS[q], c = WAYC[kind], m = Math.max(1, Math.round(w / 1.6)), row = [];
         if (q !== last) { flush(); last = q; pv = null; }
         for (let a = 0; a <= m; a++) { const o = (a / m - 0.5) * w; row.push([x - dz * o, z + dx * o]); }
-        if (!first && pv) { const k = 0.95 + R3() * 0.1, col = [c[0] * k, c[1] * k, c[2] * k], d = Math.hypot(x - pv.x, z - pv.z); let any = d < 0.05;
+        if (!first && pv) { const k = 0.95 + R3() * 0.1, col = [c[0] * k, c[1] * k, c[2] * k], d = Math.hypot(x - pv.x, z - pv.z); let any = d < 0.05, lot = false;
           for (let a = 0; a < m && d + w > 0.05; a++) { let P = [pv[a], pv[a + 1], row[a + 1], row[a]].filter((v, i, L) => { const u = L[(i + 1) % L.length]; return Math.hypot(v[0] - u[0], v[1] - u[1]) > 0.02; });
-            if (P.length < 3) continue; P = cut(P, past); if (P.length < 3) continue;
-            const V = P.map(([u, v]) => [u, wayY(u, v), v]), ys = V.map((p) => p[1]); if (Math.max(...ys) - Math.min(...ys) > 1.4) continue;   // (over a wall's edge: no strip)
+            if (P.length < 3) continue; P = cut(P, past); if (P.length < 3) continue; if (P.every(([u, v]) => onLot(u, v))) { lot = true; continue; }
+            const V = P.map(([u, v]) => [u, wayTop(u, v), v]), ys = V.map((p) => p[1]); if (Math.max(...ys) - Math.min(...ys) > 1.4) continue;   // (over a wall's edge: no strip)
             run.push([V, col]); any = true; }
-          if (any) len += d; else flush(); }
+          if (any) len += d; else if (!lot) flush(); }
         pv = row; pv.x = x; pv.z = z; });
       flush(); }
     st.ways = Math.round(st.ways);
-    // the car parks: asphalt in 1 m cells cut at the lot's outline and at the road's strip or sidewalk, so both edges run clean.
-    { const p3 = park3(); for (const Q of p3 ? [...PARKS, p3] : PARKS) { let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; const q = [];
+    // the car parks: asphalt in 1 m cells cut at the lot's outline and at the road's strip or sidewalk, so both edges run clean; where
+    // the outline stands over the ground (the slope falls away under it) a low stone face closes it down into the ground
+    { const p3 = park3(); for (const Q of p3 ? [...PARKS, p3] : PARKS) { let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; const q = [], rim = new Map(), key = (p) => p[0].toFixed(2) + ',' + p[2].toFixed(2);
         for (let k = 0; k < Q.length; k += 2) { q.push([Q[k], Q[k + 1]]); x0 = Math.min(x0, Q[k]); x1 = Math.max(x1, Q[k]); z0 = Math.min(z0, Q[k + 1]); z1 = Math.max(z1, Q[k + 1]); }
         for (let x = Math.floor(x0); x < x1; x++) for (let z = Math.floor(z0); z < z1; z++) {
           let c = cut(cut(cut(cut(q, (p) => p[0] - x), (p) => x + 1 - p[0]), (p) => p[1] - z), (p) => z + 1 - p[1]); if (c.length < 3) continue;
           c = cut(c, past); if (c.length < 3) continue;
           let ar = 0; for (let a = 0; a < c.length; a++) { const b = c[(a + 1) % c.length]; ar += c[a][0] * b[1] - b[0] * c[a][1]; } if (Math.abs(ar) < 0.02) continue; if (ar < 0) c.reverse();
           const V = c.map(([u, v]) => [u, lotY(u, v), v]), ys = V.map((p) => p[1]); if (Math.max(...ys) - Math.min(...ys) > 0.9) continue;
-          const k = 0.36 + 0.03 * rpHash(Math.floor(x / 3), Math.floor(z / 3) + 7), col = [k, k, k + 0.01]; for (let a = 1; a + 1 < V.length; a += 2) quad(V[0], V[a], V[a + 1], V[Math.min(a + 2, V.length - 1)], col); st.park++; } } }
+          const k = 0.36 + 0.03 * rpHash(Math.floor(x / 3), Math.floor(z / 3) + 7), col = [k, k, k + 0.01]; for (let a = 1; a + 1 < V.length; a += 2) quad(V[0], V[a], V[a + 1], V[Math.min(a + 2, V.length - 1)], col); st.park++;
+          V.forEach((A, a) => { const B = V[(a + 1) % V.length], ka = key(A), kb = key(B), e = ka < kb ? ka + '|' + kb : kb + '|' + ka; if (ka !== kb) rim.set(e, rim.has(e) ? null : [A, B, V]); }); }
+        for (const e of rim.values()) { if (!e) continue; const [A, B, V] = e, ga = topY(A[0], A[2]), gb = topY(B[0], B[2]); if (Math.max(A[1] - ga, B[1] - gb) < 0.12) continue;   // (an edge of one cell only: the outline)
+          let cx = 0, cz = 0; for (const p of V) { cx += p[0] / V.length; cz += p[2] / V.length; }
+          wall([A[0], ga - 0.6, A[2]], [B[0], gb - 0.6, B[2]], B, A, [0.44, 0.42, 0.4], [cx, A[1] - 1, cz]); } } }
     // the pools: a pale rim levelled on the ground, the water a little under it
     for (const [x, z, L, W, a, round] of POOLS) { const g = scen.get(x, z); let lo = 1e9, hi = -1e9; for (const [u, v] of [[-L, -W], [L, -W], [L, W], [-L, W], [0, 0]]) { const y = caGround(x + u / 2, z + v / 2); lo = Math.min(lo, y); hi = Math.max(hi, y); }
       const rim = [0.86, 0.85, 0.81], wat = [0.3, 0.66, 0.74];

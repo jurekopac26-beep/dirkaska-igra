@@ -69,6 +69,8 @@ Levo in desno v smeri vožnje, do 60 m od osi. Viri: OpenStreetMap (ODbL 1.0), E
 
 Slike pred in po: `docs/slike/portomoniz/podrobno-{1650,2590,3590}m-{pred,po}.webp`.
 
+**Popravek parkirišč (23. 12. 2026)**: spodnji rob parkirišča v mestu (~3628 m) je visel do 1,7 m nad tlemi, rob ob razgledišču (~1670 m) do 1,1 m; zdaj ga do tal zapira nizek kamnit zid (videz zidu je približek, na karti ga ni). Rjave lise v asfaltu pri ~1640 m niso bile teren, ampak makadamska pot s karte v isti višini; poti se zdaj končajo ob robu parkirišča. Slike: `docs/slike/portomoniz/parkirisce-{1640,3615}m-{pred,po}.webp`.
+
 ## Raziskava kraja (dodelava, PR »Dodelava proge: Porto Moniz, Portugalska«)
 
 - **Lega**: severozahodni rt Madeire (32,86° S, 17,17° Z), mestece na nizki lavini ploščadi ob Atlantiku, nad njim strmo severno pobočje do planote Paul da Serra (~1400 m).
