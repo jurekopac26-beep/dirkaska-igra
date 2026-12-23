@@ -77,11 +77,11 @@
   "jsMs": 1.22
  },
  "tianmen": {
-  "calls": 192,
-  "maxCalls": 230,
-  "kverts": 596,
-  "maxKverts": 728,
-  "jsMs": 1.27
+  "calls": 190,
+  "maxCalls": 227,
+  "kverts": 568,
+  "maxKverts": 691,
+  "jsMs": 1.7
  },
  "rastro": {
   "calls": 216,
