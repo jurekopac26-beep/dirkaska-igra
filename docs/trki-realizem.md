@@ -86,7 +86,7 @@ Od prej veljajo: vožnja brez dotika do številke enaka; samo fizika trkov; pade
 | Odpadlo kolo | **konec dirke** / dirka teče naprej | na sliki `deli-kolo-200kmh.jpg` kolo odpade pri poškodbah Vklop (`"skoda": 2` v prizoru `kolo`, `tools/trki/slike-scenariji.json`); kdaj odpade pri Samo videz, določi zasnova skupaj s Poškodbami |
 | Poškodbe | Izklop / **Samo videz** / Vklop | gumb že obstaja (`docs/igra.md`, »Poškodbe avtov«) |
 
-Pred `main` seja pošlje Mateju (tabla #382) **seznam možnosti s privzetimi vrednostmi** in **primerjavo ZDAJ/POTEM v slikah** (kamera za avtom, prava proga: Spa); uporabnik da »ok«.
+Pred `main` seja pošlje Mateju (tabla #2098) **seznam možnosti s privzetimi vrednostmi** in **primerjavo ZDAJ/POTEM v slikah** (kamera za avtom, prava proga: Spa); uporabnik da »ok«.
 
 **12. 11. 2026: narejeno** po tej tabeli. Seznam možnosti s privzetimi vrednostmi, izbire seje (starejše različice v Preizkusu, Izklop = deli brez dotika, enkratni preklop obstoječih igralcev) in razlogi so v razdelku »Gumbi v Nastavitvah: izvedba«.
 
@@ -1761,7 +1761,7 @@ Vse štiri vrstice so v Nastavitvah v glavnem seznamu, druga pod drugo; vrstica 
 ### Odprto
 
 1. **Brskalniški testi: narejeno** 12. 11. na `9d21d2d`. Povezani brskalniški nabor je zelen, 24 od 24, pognan v treh delih. `sledi` in `menu` sta ob hkratnem teku dveh delov presegla čas, sama sta zelena (11 od 11 in 278 od 278 preverjanj). `tests/browser/nova.test.mjs` potrdi, da nobena vidna vrstica izbir v Nastavitvah ni odrezana (več kot 30 vrstic, med njimi Trki, Odpadlo kolo in Starejše različice) na 320 × 640 in 360 × 640 pokonci ter na 640 × 360 ležeče. Povezani Node nabor 30 od 30, `stamp.js --check` v redu.
-2. **Slike zdaj/potem in uporabnikov »ok«**; seznam možnosti (tabela zgoraj) gre na tablo #382 (glavna seja ali koordinacija).
+2. **Slike zdaj/potem in uporabnikov »ok«**; seznam možnosti (tabela zgoraj) gre na tablo #2098 (glavna seja ali koordinacija).
 3. **Angleška imena** (Knocks, As now, Debris, Lost wheel, Race over, Race goes on) so predlog seje.
 4. **Svetovna lestvica:** ključ rekorda nima različice trkov (»Okvir«); privzeta je zdaj Realistična, ki čase s stikom z ograjo spremeni. Odloči uporabnik ali seja lestvice.
 5. **Poškodbe P1–P6** (P1 narejen 13. 11., razdelek »Poškodbe P1«) in kdaj kolo odpade pri Samo videz brez pravila koles (točka 4 zgoraj).
