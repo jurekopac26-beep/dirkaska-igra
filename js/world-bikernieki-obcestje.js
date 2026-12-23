@@ -7,8 +7,8 @@
      and 4 lanes as OSM's lanes tag), the street to the east (tertiary, 4 lanes), the asphalt road without a class, the complex's service
      roads (no surface tag: asphalt, assumed; the one of paving stones, surface=paving_stones, paler) and the car parks' aisles
      (service=parking_aisle); the car parks (OSM amenity=parking, parking=surface or no tag, no building; no surface tag: asphalt, assumed);
-     the bus stop's grey pole with a blank plate (no text), its bench and its bin (OSM highway=bus_stop ~47 m from the circuit: bench=yes,
-     bin=yes, shelter=no).
+     the bus stops' grey poles with a blank plate (no text), a bench and a bin (OSM highway=bus_stop within 166 m of the circuit: bench=yes,
+     bin=yes; a shelter where shelter=yes, its size assumed).
      Widths (OSM has no width tags here): from OSM's lanes tag × the lane widths of the Latvian design recommendations (Latvijas Valsts
      ceļi, 2023, after LVS 190-2: 3.0 to 3.75 m lanes): the main street 3.5 m lanes and 0.5 m by the kerb each side (8, 11.5 and 15 m for 2,
      3 and 4 lanes), the street to the east 3.25 m and 0.5 m (14 m), the road without a class 3.0 m and 0.25 m (6.5 m); with no lanes tag
@@ -28,10 +28,10 @@
   const A = World.api, LK = A.rbLook && A.rbLook.bikernieki;
   if (!LK || typeof LK.extra !== 'function') return;
 
-  // the bus stop: x, z; the car parks: their outlines; the roads: [class, lanes, x0, z0, ...]: class 0 the city's main street to the south
+  // the bus stops: x, z; the car parks: their outlines; the roads: [class, lanes, x0, z0, ...]: class 0 the city's main street to the south
   // (OSM secondary), 1 the street to the east (tertiary), 2 the asphalt road without a class (unclassified), 3 the service roads, 4 the car
   // parks' aisles (service=parking_aisle), 5 the service roads of paving stones (surface=paving_stones); lanes as OSM's lanes tag (0: none)
-  const STOP = [138.3, 468.9];
+  const STOP = [138.3, 468.9, 206.6, 418.3, 79.1, 636.0, 60.4, -559.6], SHELTER = 2;   // (SHELTER: the stop with a shelter, OSM shelter=yes: the third)
   const PARK = [
     [85.2,-99.9,170.4,-136,99.9,-301.6,14.6,-265.5],
     [77,-358.6,31.6,-342.9,21.9,-346.2,21.9,-349.1,19.6,-363.3,16.7,-375.1,12.8,-385.9,21.6,-390.3,22.8,-391.9,23.3,-393.8,32.3,-396.8,36.4,-393.4,39,-392.3,42.9,-392.5,55.7,-396.7,59.4,-396.5,61,-395.4],
@@ -347,8 +347,8 @@
       }
     }
 
-    // the bus stop: a grey pole with a blank plate across the nearest road (no text), its bench facing the road and its bin (OSM bench=yes,
-    // bin=yes, shelter=no: no shelter)
+    // the bus stops: a grey pole with a blank plate across the nearest road (no text), its bench facing the road and its bin (OSM bench=yes,
+    // bin=yes; a shelter only where OSM has shelter=yes)
     for (let s = 0; s + 1 < STOP.length; s += 2) {
       const x = STOP[s], z = STOP[s + 1]; if (!cyl || !past(x, z, 2)) continue;
       let best = 1e9, ang = 0, rx = x, rz = z;
@@ -365,6 +365,11 @@
       box(g, sx, ys + 0.42, sz, 1.7, 0.05, 0.44, ang, SEAT, SEAT);
       box(g, sx + bx * 0.22, ys + 0.5, sz + bz * 0.22, 1.7, 0.4, 0.04, ang, SEAT, SEAT);
       cyl(g, x - ux * 1.1, nrGround(x - ux * 1.1, z - uz * 1.1) - 0.05, z - uz * 1.1, 0.22, 0.8, 8, BIN, BIN);
+      if (s / 2 === SHELTER) {   // its shelter over the bench: four posts, a back, a flat roof (its size assumed: 3.4 x 1.5 m, 2.4 m high)
+        for (const u of [-1.6, 1.6]) for (const v of [-0.65, 0.65]) box(g, sx + ux * u + bx * v, ys - 0.2, sz + uz * u + bz * v, 0.07, 2.6, 0.07, ang, POLE, POLE);
+        box(g, sx + bx * 0.65, ys + 0.3, sz + bz * 0.65, 3.2, 1.7, 0.04, ang, PLATE, PLATE);
+        box(g, sx, ys + 2.4, sz, 3.4, 0.1, 1.5, ang, POLE, POLE); exclPush(sx, sz, 2.6); CR.avoid(sx, sz, 2.4);
+      }
       exclPush(sx, sz, 1.4); CR.avoid(sx, sz, 1.2);
       exclPush(x, z, 1.2); CR.avoid(x, z, 1); st.stops++;
     }

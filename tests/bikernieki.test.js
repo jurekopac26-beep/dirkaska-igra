@@ -77,7 +77,7 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
   const sk = def.sk, L = sk.lakes.find(l => l[0] === 'Linezers');
   const inGrid = (g) => { const x1 = g.x0 + g.nx * g.cell, z1 = g.z0 + g.nz * g.cell; for (let i = 0; i < T.N; i++) if (T.px[i] < g.x0 + 300 || T.px[i] > x1 - 300 || T.pz[i] < g.z0 + 300 || T.pz[i] > z1 - 300) return false; return true; };
   check('scenery: terrain and land cover 300 m and more round the whole track; 5 grandstands (MEŽCIEMS, BIĶERNIEKI, RĪGA, LATVIJA, VIDZEME); 8 or more buildings',
-    inGrid(def.dem) && inGrid(def.lc) && def.stands.map(s => s[7]).join() === 'MEŽCIEMS,BIĶERNIEKI,RĪGA,LATVIJA,VIDZEME' && sk.bld.length / 6 >= 8, `${sk.bld.length / 6} buildings`);
+    inGrid(def.dem) && inGrid(def.lc) && def.stands.map(s => s[7]).filter(Boolean).join() === 'MEŽCIEMS,BIĶERNIEKI,RĪGA,LATVIJA,VIDZEME' && sk.bld.length / 6 >= 8, `${sk.bld.length / 6} buildings`);
   let best = 1e9, bd = 0, side = 0, under = false;
   if (L) for (let k = 1; k + 1 < L.length; k += 2) { const q = near(L[k], L[k + 1]), e = Math.abs(q.lat) - (q.lat > 0 ? T.br[q.i] : T.bl[q.i]); if (Math.abs(q.lat) < T.w) under = true; if (e < best) { best = e; bd = q.d; side = Math.sign(q.lat); } }
   check('the lake Linezers: on the left by the lakeside left (nearest 1.4-1.6 km after the start line), at least 5 m past the barriers, never under the road; 4 more ponds and lakes, 2 reedbeds',
