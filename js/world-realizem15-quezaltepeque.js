@@ -11,7 +11,7 @@
      parts one on the other (def.sk.bld, 3, 6, 9, 12 and 15 m high), light grey (#e1dfdf) up to 6 m and from 9 to 12 m, dark blue (#16106a)
      from 6 to 9 m and from 12 to 15 m and on the top; each part's band (from the part under it to its own top) a shell 4 cm outside the
      world's white box of that part.
-   Kept open (docs/realizem): the service roads OSM tags unpaved or paving stones, which the world draws as asphalt; the underpass of the unpaved service road under the circuit before Turn 11; the
+   Kept open (docs/realizem): the underpass of the unpaved service road under the circuit before Turn 11; the
      83 m raceway OSM maps across the infield at Turn 10 (highway=raceway, sport=motor, no surface).
    Not drawn again (the world has them): the grandstands (OSM bleachers: def.stands), the service roads and the dirt tracks (def.sk.svc,
      sk.trk), the houses and the towers (def.sk.bld), the old lava (def.sk.lava), the grass (OSM landuse=grass: the land cover), the pit lane.
