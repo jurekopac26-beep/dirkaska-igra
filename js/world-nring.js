@@ -313,7 +313,7 @@
     /* ---- buildings (OpenStreetMap footprints near the track) and the T13 grandstand ---- */
     // (the buildings from NR_BLD0 on, added later, draw from a stream of their own: the forest and the older buildings stay as they were)
     // (and they keep the trees off after the forest's draws, nrLate in plant() below, not through excl: an excluded spot would shift the shared stream)
-    let nBld = 0; const crB0 = excl.length, R0 = R, RN = rng(9450), NR_BLD0 = 136, nrLate = [];
+    let nBld = 0; const crB0 = excl.length, R0 = R, RN = rng(9450), NR_BLD0 = 136, nrLate = [], nrLateB = [];
     yield;
     // (the houses: the builder of js/world-stavbe.js with Germany's kit, where the track has it; the halls and the grandstand stay here)
     const HS = World.stavbe ? World.stavbe.setup({ Chunks, list: def.bld || [], T, near: nrNear, gH: nrGround }) : null; let bi = -1;
@@ -363,7 +363,7 @@
           if (rc) gable(g, bx, y0 + hh, bz, L + 0.6, W + 0.6, Math.min(4.2, W * 0.42), ang, rc, [0.8, 0.78, 0.74]);
           else box(g, bx, y0 + hh, bz, L, 0.5, W, ang, [0.5, 0.5, 0.52]);
         }
-        if (late) nrLate.push([bx, bz, Math.max(L, W) / 2 + 3]); else exclPush(bx, bz, Math.max(L, W) / 2 + 3);
+        if (late) { nrLate.push([bx, bz, Math.max(L, W) / 2 + 3]); nrLateB.push([bx, bz, L, W, ca, sa]); } else exclPush(bx, bz, Math.max(L, W) / 2 + 3);
       }
     }
 
@@ -445,7 +445,9 @@
         // (not on a way to a house nor on the ground round one: the draws as ever, so that the other tents and cars stay where they were)
         const way = onWay(x, z, 3.2) || (OK && OK.on(x, z, 2));
         if (R() < 0.55) { const rot = T.hd[i] + (R() - 0.5) * 0.6, col = tcols[Math.floor(R() * tcols.length)]; if (!way) tent(x, z, rot, col); }
-        else { const rot = T.hd[i] + (R() - 0.5) * 0.8, col = vary(fans[Math.floor(R() * fans.length)], R, 0.2); if (!way) carPk(x, z, rot, col); }
+        else { const rot = T.hd[i] + (R() - 0.5) * 0.8, col = vary(fans[Math.floor(R() * fans.length)], R, 0.2); 
+          // (not into a building added later: its corner stood in the car, Breidscheid; 3.2 m: the car's half diagonal and room to walk round; the same draws whether it is parked or not)
+          if (!way && !nrLateB.some(([bx, bz, L, W, ca, sa]) => Math.abs((x - bx) * ca + (z - bz) * sa) < L / 2 + 3.2 && Math.abs((z - bz) * ca - (x - bx) * sa) < W / 2 + 3.2)) carPk(x, z, rot, col); }
       }
       const [ex, ez] = onSide(sm, side, 14); exclPush(ex, ez, half + 10);
     }
