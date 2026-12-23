@@ -103,4 +103,6 @@ Uporabnik je 23. 12. na strani Odločitve izbral (kartice 329–331); narejeno j
 
 **Golden**: ni osvežen. Po združitvi je potreben golden za `trebevic` (posnetki proge in števila oglišč), samo prek `golden.yml`.
 
+**`barKind` levo na vzorcih 806–956 (preverjeno 23. 12., B580)**: 0 je pravilna, koda ostane. 0 pomeni jekleno ograjo, 1 beton ali kamen, −1 nič; tu je narisana jeklena ograja, enaka skupni (`rail: 'steel'`). `fence()` spremeni samo 151 vzorcev, ki so bili prej −1, vse v 0; desna stran in obstoječe vrednosti so enake. Ustje stranske ceste pri vzorcu 825 je na desni, na levi v tem odseku ustja ni. `barKind` je namenjen samo prahu ob zidu (drobci le pri 1); na tej veji ga igra še ne bere, zato na trk, zvok in iskre ne vpliva. Preverja `tests/browser/trebevic-obcestje.test.mjs`.
+
 **Ni narejeno / odprto**: druge vrzeli brez vidne ograje (levo npr. 0–26 m, 100–270 m, 1842–2076 m; desno 1460–1724 m) niso bile vprašane in niso spremenjene. Ruševina ob parkirišču (w750679232) ni dodana.
