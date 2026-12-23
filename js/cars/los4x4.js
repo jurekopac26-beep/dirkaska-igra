@@ -30,7 +30,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       over: { doorL: { lx: 0, y: 1.1 }, doorR: { lx: 0, y: 1.1 }, fenderL: { h: 0.16 }, fenderR: { h: 0.16 }, mirrorL: { lx: 0.32, lz: -0.92, y: 1.33 }, mirrorR: { lx: 0.32, lz: 0.92, y: 1.33 },
         hood: { lx: 0.66, y: 1.24 }, bumperF: { lx: 0.98, y: 0.5 }, bumperR: { lx: -0.98, y: 0.45 } } },
     mounts: {
-      zarometi: { x: 2.392, y0: 0.98, lean: 0, zc: 0.64, yc: 0.98, s: 0.3, hosts: ['headL', 'headR'], depth: 0.03 },
+      zarometi: { x: 2.392, y0: 0.98, lean: 0, zc: 0.64, yc: 0.98, s: 0.55, hosts: ['headL', 'headR'], depth: 0.03 },
       platisca: {},
       aero: { xf: 2.48, xr: -2.7, w: 0.9, yf: 0.48, yr: 0.44, ws: 1.06, canY: 0.55 },   // (no sill: the rock sliders stand there)
       hauba: { x0: 0.84, x1: 2.3, w: 0.86, rel: true },
@@ -52,7 +52,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       zamasek: { x: -1.85, y: 1.06, z: 0.92, r: 0.06 },
       zavore: { s: 1 }, matice: { k: 6, r: 0.2 }, celjusti: { r: [0.12, 0.2], a: [70, 125] },
       barva: {}, zatemnitev: {}, luc_pod_avtom: {}, gume: {},
-      crte: { z: [0.32, 0.48], x: [[0.9, 2.25]], sx: [-1.1, 0.8], dy: 0.22 },
+      crte: { z: [0.12, 0.3], x: [[-1.9, 0.2], [0.9, 2.25]], sx: [-1.1, 0.8], dy: 0.22 },
       nalepke: { side: [[-1.06, -0.22]], y: [0.72, 1.06], hood: { x: [0.95, 2.2], z: [0.5, 0.82] } },
       soncni_pas: { x: [0.565, 0.61], w: 0.82 },
       filter_zraka: { x: 1.06, y: 0.88, z: 0.56 }, akumulator: { x: 2.09, y: 0.63, z: -0.52 },
