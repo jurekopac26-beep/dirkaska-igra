@@ -2,10 +2,10 @@
    REALIZEM 15 — Quezaltepeque, Salvador: what OpenStreetMap maps within 60 m of the circuit that its world (js/world-quezaltepeque.js on
    js/world-rbring.js) does not draw yet. Loaded after js/world-quezaltepeque.js (index.html); it wraps RB_LOOK.quezaltepeque's extra hook.
    Drawn: the kart track in the infield (OSM highway=raceway, sport=karting, and the 20 m raceway that joins it) as asphalt on the ground
-     where it comes within 60 m: on the right from Turns 6-7 to the lava straight, and before Turn 10; (IZBIRA 'b' only) 4 of the 8 lone trees OSM maps
+     where it comes within 60 m: on the right from Turns 6-7 to the lava straight, and before Turn 10, up to 0.9 m behind the barriers; (IZBIRA 'b' only) 4 of the 8 lone trees OSM maps
      (natural=tree: two on the right after Turn 9, one on the left before Turn 10 and one after it); 3 of the 12 picnic tables behind the
-     grandstand outside the long left of Turn 5 (leisure=picnic_table). The trees and the tables only 1.5 m past the barriers, the kart track
-     not within 4 m of them (the run-offs and the joins are the builder's): the other 4 trees and 9 tables are inside the barrier line the
+     grandstand outside the long left of Turn 5 (leisure=picnic_table); the small open stand in the infield behind them (leisure=bleachers). The trees and the tables only 1.5 m past the barriers
+     (the run-offs and the joins are the builder's): the other 4 trees and 9 tables are inside the barrier line the
      world draws there (the run-offs of the lava straight, Turn 10 and Turn 5). The scenery and the people are kept off all of it.
    The observation tower by the main straight in its OSM colours (building:colour, the user's choice b on 23. 11.): OSM maps it as five
      parts one on the other (def.sk.bld, 3, 6, 9, 12 and 15 m high), light grey (#e1dfdf) up to 6 m and from 9 to 12 m, dark blue (#16106a)
@@ -18,7 +18,7 @@
    Left to realizem 13 (PR #844, js/world-realizem13.js): the fences and the walls of the grounds (OSM barrier=fence, barrier=wall).
    Not drawn at all: points without an outline (the car parks, the toilets, the helipad, the gates), the viewpoints, any names.
    Assumed (OSM has no tags for them): the kart track 7 m wide; the trees broadleaf, 6 m high; the tables timber, 1.8 m long, along the road
-     like the grandstand.
+     like the grandstand; the small stand four concrete steps of 0.4 m, facing Turn 5.
    Data: OpenStreetMap (© OpenStreetMap contributors, ODbL), the main API, 2026-11-22; metres, origin = the finish line, x east, z south.
    ========================================================================= */
 (function () {
@@ -44,13 +44,29 @@
     });
     const past = (x, z, m) => { const n = nrNear(x, z); return n.i < 0 || n.dd >= m; };
 
-    // the kart track: asphalt 7 m wide on the ground, three points across every 3 m, over the service roads it meets
-    const rb = new RB(true), HW = 3.5, KC = [0.84, 0.84, 0.86]; let prev = -1, pa = 0; st.kart = 0;
-    runs(KART, 3, (x, z, dx, dz, along, first) => {
+    // the kart track: asphalt 7 m wide on the ground, three points across every 2 m, over the service roads it meets
+    // (up to EDGE m behind the barriers: across each row only the widest part of it that is past them, so the track runs on along a barrier
+    // and ends at it, not 4 m before it as separate pieces)
+    const rb = new RB(true), HW = 3.5, EDGE = 0.9, KC = [0.84, 0.84, 0.86]; let prev = -1, pa = 0; st.kart = 0;
+    // each bend's corner points cut by up to 2 m: OSM's points are 3-60 m apart, the edges of a 7 m wide track would kink at them
+    const round = p => {
+      const r = [p[0], p[1]], n = p.length;
+      for (let q = 2; q + 2 < n; q += 2) for (const w of [q - 2, q + 2]) { const vx = p[w] - p[q], vz = p[w + 1] - p[q + 1], c = Math.min(0.25, 2 / Math.hypot(vx, vz)); r.push(p[q] + vx * c, p[q + 1] + vz * c); }
+      return r.push(p[n - 2], p[n - 1]), r;
+    };
+    runs(KART.map(p => round(round(p))), 2, (x, z, dx, dz, along, first) => {
       if (first) prev = -1;
-      if (!past(x, z, 4 + HW)) { prev = -1; return; }
-      const row = [-HW, 0, HW].map(f => { const px = x - dz * f, pz = z + dx * f; return [px, nrGround(px, pz) + 0.1, pz]; });
-      const r = rb.row(row, [KC, KC, KC], row.map((e, j) => [j * HW / 4, along / 4]));
+      let a = 0, b = -1, s0 = 0;
+      for (let k = 0; k <= 29; k++) {
+        const f = -HW + k / 4;
+        if (k < 29 && past(x - dz * f, z + dx * f, EDGE)) continue;
+        if (k - 1 - s0 > b - a) { a = s0; b = k - 1; }
+        s0 = k + 1;
+      }
+      if (b - a < 4) { prev = -1; return; }
+      const f0 = -HW + a / 4, f1 = -HW + b / 4, F = [f0, (f0 + f1) / 2, f1];
+      const row = F.map(f => { const px = x - dz * f, pz = z + dx * f; return [px, nrGround(px, pz) + 0.1, pz]; });
+      const r = rb.row(row, [KC, KC, KC], F.map(f => [(f + HW) / 4, along / 4]));
       if (prev >= 0) { rb.link(prev, r, 0, 2); st.kart += along - pa; }
       prev = r; pa = along;
       exclPush(x, z, HW + 1.5); CR.avoid(x, z, HW + 0.5);
@@ -71,6 +87,19 @@
       for (const b of [-0.6, 0.6]) { const [bx, bz] = at(0, b); box(g, bx, y + 0.4, bz, 1.8, 0.05, 0.28, rot, TC, TC, true); }
       for (const a of [-0.7, 0.7]) { const [lx, lz] = at(a, 0); box(g, lx, y - 0.1, lz, 0.08, 0.8, 1.45, rot, TD, TD, true); }
       exclPush(x, z, 2); CR.avoid(x, z, 1.5); st.tables++;
+    }
+
+    // the small open stand in the infield between Turn 5 and the last hairpin (OSM w1161786564, leisure=bleachers, 15.8 x 5.7 m; def.stands has the other
+    // two): four concrete steps up from the side of Turn 5
+    {
+      const x = 96, z = 112.4, L = 15.8, W = 5.7, rot = -69.8 * Math.PI / 180, c = Math.cos(rot), s = Math.sin(rot), at = (a, b) => [x + a * c - b * s, z + a * s + b * c];
+      const Y = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => at(a * L / 2, b * W / 2)), h = Y.map(p => nrGround(p[0], p[1])), lo = Math.min(...h) - 0.3, hi = Math.max(...h);
+      st.steps = 0;
+      if (Y.every(p => past(p[0], p[1], 1))) {
+        const g = scen.get(x, z), SC = [0.47, 0.46, 0.44], ST = [0.58, 0.57, 0.54];
+        for (let k = 0; k < 4; k++) { const [sx, sz] = at(0, W / 2 - (k + 0.5) * W / 4), top = hi + 0.4 * (k + 1); box(g, sx, lo, sz, L, top - lo, W / 4, rot, SC, ST, true); st.steps++; }
+        for (const a of [-5, 0, 5]) { const [ex, ez] = at(a, 0); exclPush(ex, ez, 5); CR.avoid(ex, ez, 4.5); }
+      }
     }
 
     // the observation tower (OSM w1222268361-w1222268364, w421840935): its parts' bands in their OSM colours; [x, z, length, width, angle,
