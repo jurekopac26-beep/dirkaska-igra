@@ -251,7 +251,7 @@ try {
     });
     T.check('the load: at most 0.05 ms a frame at 60 frames a second (SfxOkolje.step, up to 600 frames of the race), at most 25 nodes', ld.calls >= 100 && ld.per60 <= 0.05 && ld.nodes <= 25, JSON.stringify(ld));
     // (the sound's own thread: a new race at Medvode, the car left on the grid, its engine idling, the rivals gone after 12 s; the sounds by
-    // the road off and on in turn, 4 s each, four times, the birds ten times as often (the most it plays); a CPU tick is 10 ms)
+    // the road off and on in turn, 5 s each, six times, the birds ten times as often (the most it plays); a CPU tick is 10 ms)
     await startTrack(page, 'medvode');
     await page.evaluate(() => { window.__game.autoDrive = false; SfxOkolje.opts.birdP = 10; });
     await wait(12000);
