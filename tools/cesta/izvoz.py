@@ -74,6 +74,9 @@ PROGE = {'nring': dict(start=(230, 290), trk=12.0, kinds={'raceway'}), 'montreal
          # Ella: the road into the town (3742 m, left) turns back on itself 40 m on: its two arms, each drawn wider than it is, would
          # leave a sliver of grass between them
          'ella': dict(predmeti=False, krajsaj=[(3742, -1, 38)]),
+         # Trebević: the lane under the old bobsleigh track's double bend (2135 m, right) is the track's own landmark (js/world-trebevic.js),
+         # drawn there with the bridge over it
+         'trebevic': dict(predmeti=False, izpusti=[(2136, 1)]),
          # Rio do Rastro: a farm track that runs along the road inside the barrier's line (3180 m, left) and a 22 m stub that curls back
          # beside the finish's wide verge (4132 m, right); the roads of the plateau past the finish are drawn too (the gantry's circle is 6 m, the
          # run-off is a kilometre long), and the lamps of the viewpoint's car park, 30-60 m off the line
@@ -97,10 +100,10 @@ PROGE = {'nring': dict(start=(230, 290), trk=12.0, kinds={'raceway'}), 'montreal
          'kagerod': dict(kinds={'raceway'}, predmeti=False), 'kildare': dict(kinds={'raceway'}, predmeti=False),
          # the tracks from pull requests get the side roads only, no street lamps or bus stops (docs/realizem.md: those are for the 15
          # tracks of main; 16. 11. 2026, group 569b)
-         # Izoard 3871 m right: a track at its real width (4.8 m with the road scale 1.38, 23. 11. 2026, #1025) whose left edge meets the
+         # Izoard 3844 m right (3871 m before the loop at 1.1 km was moved, 23. 12. 2026): a track at its real width (4.8 m with the road scale 1.38, 23. 11. 2026, #1025) whose left edge meets the
          # barrier's line 22.5 m in (the verge is 11.7 m deep), beyond the builder's 22 m of the time; it stays left out at 30 m by the
          # decision of 24. 11. 2026 (e-stranske-sirina 3): Izoard has no side road
-         'hakone': dict(predmeti=False), 'izoard': dict(predmeti=False, izpusti=[(3871, 1)]),
+         'hakone': dict(predmeti=False), 'izoard': dict(predmeti=False, izpusti=[(3844, 1)]),
          # group 569e (17. 11. 2026): the circuits' own roads are not side roads, the same as the other circuits; Sakhir 1816 m right and
          # 4727 m left: service ways that cross a run-off (a pale asphalt apron to the barrier 32 m out, T.gravL/gravR), as Buriram's.
          # Left out too where World.cesta.stranske finds no opening (an edge of the strip not across the fence line within 22 m, 30 m since
@@ -130,16 +133,20 @@ PROGE = {'nring': dict(start=(230, 290), trk=12.0, kinds={'raceway'}), 'montreal
          # (24. 11. 2026, cut at the houses, no longer by hand): 3476 m left, a service way that passes an OSM house's corner 1.83 m from its
          # centre line (4.8 m wide with the road scale 1.38), stops 1 m before it (48 m); 2604 m left (a street 7.6 m wide) and 2793 m left
          # would stop at a house 3.6 m and 7.4 m beyond the track's edge, too short to draw (dropped: house)
-         'aguascalientes': dict(kinds={'raceway'}, predmeti=False), 'canaries': dict(predmeti=False), 'kanaba': dict(predmeti=False),
+         'aguascalientes': dict(kinds={'raceway'}, predmeti=False), 'canaries': dict(predmeti=False),   # (the rows of canaries are written by tools/canaries/build.py since 21. 12. 2026: do not write over them)
+         'kanaba': dict(predmeti=False),
          'koli': dict(predmeti=False),
          # group 762b (18. 11. 2026): the tracks from pull requests get the side roads only, no street lamps or bus stops (docs/realizem.md:
          # those are for the 15 tracks of main); Quezaltepeque a circuit, fitted to its own line (raceway) as the other circuits. Left out:
          # on Savusavu two streets that leave at a slant (22 and 23 degrees) and run on beside the road about the barrier's line (653 m,
          # left; 810 m, right); on Quezaltepeque two service tracks of the venue that end in the run-off short of the fence (1940 m, left;
          # 2119 m, right)
-         'koror': dict(predmeti=False), 'savusavu': dict(predmeti=False, izpusti=[(653, -1), (810, 1)]),
+         # Koror (21. 12. 2026): the start's 150 m cut to 50 m (an open road: two streets of Babeldaob join at 62 m and 107 m, clear of the
+         # portal) and the finish's 330 m to 200 m (four more at 3.5-3.7 km); 3369 m left leaves at a slant and World.cesta.stranske finds
+         # no opening in the barrier for it
+         'koror': dict(start=(50, 200), predmeti=False, izpusti=[(3369, -1)]), 'savusavu': dict(predmeti=False, izpusti=[(653, -1), (810, 1)]),
          'quezaltepeque': dict(kinds={'raceway'}, predmeti=False, izpusti=[(1940, -1), (2119, 1)]),
-         'rbring': dict(kinds={'raceway'}, izpusti=[(1254, -1)]), 'hiva': dict(predmeti=False),
+         'rbring': dict(kinds={'raceway'}, izpusti=[(1254, -1)]), 'hiva': dict(start=(20, 40), predmeti=False),   # (the service roads at the start, ~35, 2922 and 2956 m left, open the white wall: the user's decision, 23. 12. 2026)
          # Ma Pi Leng (a track of main since 22. 11. 2026, not among the 15): the side roads only
          'mapileng': dict(predmeti=False)}
 PRIVZETO = dict(start=(150, 330), trk=6.0, kinds=osm.ROADS - {'raceway'}, cilj=70.0, luci=30.0)   # luci: how far from the centre line a street lamp still counts (m)

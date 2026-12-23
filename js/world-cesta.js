@@ -452,8 +452,9 @@ ${V.paint ? '  float ceA0 = 1.0 - step( 0.03, vPaint );\n  diffuseColor.rgb *= m
 
   /* ---- side roads for the look only (package E, docs/realizem/paket-e.md) ----
      ceste: the generator's rows [s, side, class (0 a driveway or a track, 1 a street, 2 tertiary, 3 secondary or a main road), width (m),
-     one-way, end (0 fades into the terrain, 1 joins another of these roads), [x, z, …], optional sign (OpenStreetMap's, at the mouth:
-     1 a stop line, 2 a give-way line, 3 no paint; missing or 0: by the class)]; the side and the place of the mouth are taken
+     one-way, end (0 fades into the terrain, 1 joins another of these roads), [x, z, …], optional: a number is the sign (OpenStreetMap's, at
+     the mouth: 1 a stop line, 2 a give-way line, 3 no paint; missing or 0: by the class), a list is the colour over the asphalt texture
+     (six numbers: then also the middle's)]; the side and the place of the mouth are taken
      from the geometry. Nothing here is part of the track's model: nobody drives on these strips (the barrier on the fence line stays),
      they are the picture of a junction. Two phases, as a builder needs them:
        const SC = stranske(T, ceste, { tla, rob, ton })   // measures: the mouths, the strips' rows and heights
@@ -514,7 +515,7 @@ ${V.paint ? '  float ceA0 = 1.0 - step( 0.03, vPaint );\n  diffuseColor.rgb *= m
     };
     const hs = (px[1] - px[0]) * nz[0] - (pz[1] - pz[0]) * nx[0], E = [-1, -0.5, 0, 0.5, 1], R = [], ustja = [], krogi = [];
     for (let ri = 0; ri < ceste.length; ri++) {
-      const c = ceste[ri], razred = c[2], hw = Math.max(1.2, c[3] / 2), eno = !!c[4], konec = c[5], xy = c[6], znak = c[7] || 0, np = xy.length >> 1; if (np < 2) continue;
+      const c = ceste[ri], razred = c[2], hw = Math.max(1.2, c[3] / 2), eno = !!c[4], konec = c[5], xy = c[6], znak = typeof c[7] === 'number' ? c[7] : 0, np = xy.length >> 1; if (np < 2) continue;
       const cum = [0]; for (let k = 1; k < np; k++) cum.push(cum[k - 1] + Math.hypot(xy[2 * k] - xy[2 * k - 2], xy[2 * k + 1] - xy[2 * k - 1]));
       const U = cum[np - 1];
       const at = (u) => { let k = 1; while (k < np - 1 && cum[k] < u) k++; const a = k - 1, t = (u - cum[a]) / (cum[k] - cum[a] || 1); return [xy[2 * a] + (xy[2 * k] - xy[2 * a]) * t, xy[2 * a + 1] + (xy[2 * k + 1] - xy[2 * a + 1]) * t]; };   // (the end segments carry on straight)
@@ -567,7 +568,7 @@ ${V.paint ? '  float ceA0 = 1.0 - step( 0.03, vPaint );\n  diffuseColor.rgb *= m
       { let a = crt[0] * ds - 0.4, b = crt[1] * ds + 0.4; if (a < 0) { a += L; b += L; } ustja.push([a, b, side]); }
       for (let u = uc, st = Math.max(2, hw * 1.2); u <= uEnd; u += st) { const p = at(u); krogi.push([p[0], p[1], hwf(u) + 1.8]); }
       mr(V[1][2][0], V[1][2][2]);
-      R.push({ razred, znak, asf: razred || c[8], hw, eno, konec, side, si, i0, zid, crt, V, OFF, UU, dr, nr, D, hwM: hwf(u0[2] + 0.6), dp: Math.max(0.5, Q.d - Q.w + 0.15), hh: hsh(ri, 3) });
+      R.push({ razred, znak, asf: razred || c[8], barva: Array.isArray(c[7]) ? c[7] : null, hw, eno, konec, side, si, i0, zid, crt, V, OFF, UU, dr, nr, D, hwM: hwf(u0[2] + 0.6), dp: Math.max(0.5, Q.d - Q.w + 0.15), hh: hsh(ri, 3) });
     }
     // a shoulder's two points beside the strip's edge in row k (sg -1 the left edge, 1 the right): the outer one under the ground, the
     // inner one at the edge
@@ -602,10 +603,11 @@ ${V.paint ? '  float ceA0 = 1.0 - step( 0.03, vPaint );\n  diffuseColor.rgb *= m
       const B = new Map();
       for (const r of R) {
         const kb = r.i0 >> 8; let g = B.get(kb); if (!g) B.set(kb, g = new RBc(true));
-        const m = ton(r.i0), k1 = 0.78 * (0.92 + 0.14 * r.hh), own = r.asf ? [k1, k1, k1 * 1.02] : [1.5, 1.42, 1.26].map(v => v * (0.94 + 0.1 * r.hh)); let prev = -1;
+        const m = ton(r.i0), k1 = 0.78 * (0.92 + 0.14 * r.hh), own = r.barva ? r.barva.slice(0, 3).map(v => v * (0.94 + 0.1 * r.hh)) : r.asf ? [k1, k1, k1 * 1.02] : [1.5, 1.42, 1.26].map(v => v * (0.94 + 0.1 * r.hh)); let prev = -1;
+        const sr = r.barva && r.barva.length > 3 ? r.barva.slice(3) : null;
         for (let k = 0; k < r.nr; k++) {
           const d = r.dr[k], c = mix3([m, m, m * 1.02], own, sstep(0.3, r.razred ? 5 : 3.5, d)), fd = r.konec ? 0 : sstep(r.D - 6, r.D - 0.5, d);
-          const cols = r.V[k].map((p, j) => { const q = j === 0 || j === 4 ? 0.95 : 1, v = [c[0] * q, c[1] * q, c[2] * q]; if (!fd) return v; const gc = barva(p[0], p[2]); return mix3(v, [gc[0] * 1.2, gc[1] * 1.2, gc[2] * 1.2], fd); });
+          const cols = r.V[k].map((p, j) => { const q = j === 0 || j === 4 ? 0.95 : 1, v = sr && j === 2 ? mix3(c, sr, sstep(3, 9, d)) : [c[0] * q, c[1] * q, c[2] * q]; if (!fd) return v; const gc = barva(p[0], p[2]); return mix3(v, [gc[0] * 1.2, gc[1] * 1.2, gc[2] * 1.2], fd); });
           const row = g.row(r.V[k], cols, r.V[k].map((p, j) => [(r.OFF[k][j] + r.hw) / TILE, r.UU[k][j] / TILE]));
           if (prev >= 0) g.link(prev, row, 0, 4); prev = row;
         }

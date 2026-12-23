@@ -161,7 +161,9 @@
   };
 
   const L = API.rbLook || {};
-  if (L.lusail) chain(L.lusail, (ctx) => { try { soil = soilK(5); lusail(ctx); } catch (e) { console.error('chase-bt45 (lusail):', e); } });
+  if (L.lusail) chain(L.lusail, (ctx) => { try {   // (its patches with a soft edge, no pentagons on the plain; the same corners and random draws)
+    const F = BT.fadeSoil && ctx.root ? BT.fadeSoil(ctx.root, 512) : null; soil = F ? (scen, gH, gx, gz, rr, col, R, lift) => F.add(gH, gx, gz, rr, col, R, lift, 5) : soilK(5);
+    lusail(ctx); if (F) F.done(); } catch (e) { console.error('chase-bt45 (lusail):', e); } });
   /* Tuzla's look says zaplate: 1 (the user's choice on #1627: »zaplate 1 (manjše, brez kupčkov)«): its patches seven tenths the size and
      with the sixth group's soft edge (fadeSoil: the same random draws as soil), its tufts not drawn (their one draw still taken), so
      every place stays where it was. Lusail and a Tuzla without the flag: as before */

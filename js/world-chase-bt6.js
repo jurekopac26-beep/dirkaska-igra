@@ -20,11 +20,22 @@
     const k = sides || 7, a0 = R() * TAU, rim = [col[0] * 0.9 + 0.05, col[1] * 0.9 + 0.07, col[2] * 0.9 + 0.03], g = scen.get(gx, gz), up = lift || 0.05, ctr = [gx, gH(gx, gz) + up + 0.02, gz], P = [];
     for (let q = 0; q < k; q++) { const a = a0 + q / k * TAU, r = rr * (0.65 + R() * 0.6), x = gx + Math.cos(a) * r, z = gz + Math.sin(a) * r * 0.75; P.push([x, gH(x, z) + up, z]); }
     for (let q = 0; q < k; q++) g.triO(ctr, P[q], P[(q + 1) % k], col, [gx, ctr[1] - 5, gz], rim, rim); };
+  /* the same patch on steep, creased ground (Katu): between its corners the flat faces hung over the ground's creases, so where one would
+     hang more than 0.15 m over it the whole patch is smaller (down to a quarter); the same random draws */
+  const soilFit = (scen, gH, gx, gz, rr, col, R, lift) => {
+    const k = 7, a0 = R() * TAU, y0 = gH(gx, gz), C = []; for (let q = 0; q < k; q++) { const a = a0 + q / k * TAU, r = rr * (0.65 + R() * 0.6); C.push([Math.cos(a) * r, Math.sin(a) * r * 0.75]); }
+    let f = 1; for (const t of [1, 0.75, 0.55, 0.4, 0.25]) { f = t; const Y = C.map(c => gH(gx + c[0] * t, gz + c[1] * t)); let m = 0;
+      for (let q = 0; q < k && m < 0.15; q++) { const c = C[q], d = C[(q + 1) % k], y = Y[q], z = Y[(q + 1) % k];
+        for (const [u, v] of [[0.5, 0], [0.8, 0], [0.5, 0.5], [0.33, 0.33]]) m = Math.max(m, y0 + (y - y0) * u + (z - y0) * v - gH(gx + (c[0] * u + d[0] * v) * t, gz + (c[1] * u + d[1] * v) * t)); }
+      if (m < 0.15) break; }
+    const rim = [col[0] * 0.9 + 0.05, col[1] * 0.9 + 0.07, col[2] * 0.9 + 0.03], g = scen.get(gx, gz), up = lift || 0.05, ctr = [gx, y0 + up + 0.02, gz], P = C.map(c => { const x = gx + c[0] * f, z = gz + c[1] * f; return [x, gH(x, z) + up, z]; });
+    for (let q = 0; q < k; q++) g.triO(ctr, P[q], P[(q + 1) % k], col, [gx, ctr[1] - 5, gz], rim, rim); };
   /* the same patches with a soft edge (C.fade: Bâlea): the colour thins out to nothing at the rim and the ground's own grain shows through
-     it, so no outline lies on the grass; a small patch (under 1.1 m) has no middle ring. One transparent mesh per 256 m, out of the tests of a free place as softScen's; the same random draws */
-  const fadeSoil = (root) => { const ch = new Map(); return {
-    add(gH, gx, gz, rr, col, R, lift) {
-      const k = 7, small = rr < 1.1, a0 = R() * TAU, key = Math.floor(gx / 256) + ',' + Math.floor(gz / 256), up = lift || 0.05; let B = ch.get(key); if (!B) ch.set(key, B = { pos: [], col: [], idx: [] });
+     it, so no outline lies on the grass; a small patch (under 1.1 m) has no middle ring. One transparent mesh per 256 m, out of the tests of a free place as softScen's; the same random draws.
+     (cell: the meshes' size, m; add's n: the corners, as soilK's of js/world-chase-bt45.js) */
+  const fadeSoil = (root, cell) => { const CE = cell || 256, ch = new Map(); return {
+    add(gH, gx, gz, rr, col, R, lift, n) {
+      const k = n || 7, small = rr < 1.1, a0 = R() * TAU, key = Math.floor(gx / CE) + ',' + Math.floor(gz / CE), up = lift || 0.05; let B = ch.get(key); if (!B) ch.set(key, B = { pos: [], col: [], idx: [] });
       const v0 = B.pos.length / 3, put = (x, z, a) => { B.pos.push(x, gH(x, z) + up, z); B.col.push(col[0], col[1], col[2], a); }; put(gx, gz, 0.75);
       for (let q = 0; q < k; q++) { const a = a0 + q / k * TAU, r = rr * 1.15 * (0.65 + R() * 0.6), c = Math.cos(a) * r, s = Math.sin(a) * r * 0.75; if (!small) put(gx + c * 0.5, gz + s * 0.5, 0.6); put(gx + c, gz + s, 0); }
       if (small) for (let q = 0; q < k; q++) B.idx.push(v0, v0 + 1 + (q + 1) % k, v0 + 1 + q);
@@ -84,14 +95,14 @@
     walk(env, seed, C.step, C.reach, 1.8, ok, (gx, gz, k, R, free) => {
       const c = vrLC(gx, gz), sl = caSlope(gx, gz), e = 1.2, dx = caGround(gx + e, gz) - caGround(gx - e, gz), dz = caGround(gx, gz + e) - caGround(gx, gz - e), dl = Math.hypot(dx, dz);
       let ax = dl > 0.02 ? -dz / dl : Math.cos(R() * TAU), az = dl > 0.02 ? dx / dl : Math.sin(R() * TAU);   // (along the contour)
-      const rocky = c === 4 || c === 7 ? (C.scree == null ? 1 : C.scree) : c === 1 ? C.wood : C.rocky, ra = R(), rb = R(), rk = C.ribLen || 1;   // (C.scree, C.ribLen: the later groups' own measure)
+      const rocky = c === 4 || c === 7 ? (C.scree == null ? 1 : C.scree) : c === 1 ? C.wood : C.rocky, ra = R(), rb = R(), rk = C.ribLen || 1;   // (C.scree, C.ribLen: the later groups' own measure; C.noRib: the land cover on which no rib comes out, the random sequence stays)
       if (ra < rocky) {   // the ribs: two to four in a row, one behind the other up the slope
         const cnt = 2 + Math.floor(R() * 4), cx = -az, cz = ax;
         for (let q = 0; q < cnt; q++) {
           const u = (R() - 0.5) * 3.2, v = (q - (cnt - 1) / 2) * (1.6 + R() * 1.1), x = gx + ax * u + cx * v, z = gz + az * u + cz * v, len = (2.5 + R() * 4) * rk, w = (1.3 + R() * 1.6) * rk, h = 0.28 + R() * 0.42, t = R();
           if (!free(x, z, 2.2 + len * 0.5)) continue;
           const wob = (R() - 0.5) * 0.5, c0 = Math.cos(wob), s0 = Math.sin(wob);
-          rib(scen.get(x, z), caGround, x, z, ax * c0 - az * s0, ax * s0 + az * c0, len, w, h, vary(dk(C.rock[Math.floor(t * C.rock.length)], C.pale), R, 0.025), R); st.rebra++; }
+          rib(C.noRib && C.noRib.includes(vrLC(x, z)) ? scen.brezSkal || { triO() {} } : scen.get(x, z), caGround, x, z, ax * c0 - az * s0, ax * s0 + az * c0, len, w, h, vary(dk(C.rock[Math.floor(t * C.rock.length)], C.pale), R, 0.025), R); st.rebra++; }
       }
       if (rb < C.slab && sl < 0.38 && c !== 1 && free(gx, gz, 4.5)) { const rr = 1.5 + R() * 2, cl = vary(C.bare, R, 0.025); if (tla) tla.add(caGround, gx, gz, rr, cl, R, 0.09); else soil(scen, caGround, gx, gz, rr, cl, R, 0.09); st.plosce++; }   // the bare ground
       if (c === 1 && !C.woodTufts) return;
@@ -202,5 +213,5 @@
     if (soft.done) soft.done();
     return { sopi: n, prst: m };
   };
-  API.chaseBt = { karst, chain, walk, tuft, cushion, soil, fadeSoil, softScen, rbEnv, mix3, dk };   // (the next groups' files build on the same walk: js/world-chase-bt7.js, js/world-chase-bt9.js)
+  API.chaseBt = { karst, chain, walk, tuft, cushion, soil, soilFit, fadeSoil, softScen, rbEnv, mix3, dk };   // (the next groups' files build on the same walk: js/world-chase-bt7.js, js/world-chase-bt9.js)
 })();

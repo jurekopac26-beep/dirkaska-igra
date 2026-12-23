@@ -91,7 +91,18 @@
   LK.lotOk = (x, z) => (!lotOk0 || lotOk0(x, z)) && !LK.lawn(x, z, 8) && (inPad(x, z) || !WSEG.some((S, k) => WAYS[k][0] === 1 && segD(S, x, z) < 14));
 
   const base = LK.extra;
-  LK.extra = function (o) { const mine = lay(o); const st = base(o) || {}; st.roadside = mine; return st; };
+  LK.extra = function (o) { const mine = lay(o); const st = base(o) || {}; st.roadside = mine; footShade(o.out); return st; };
+
+  // the soft shade at the foot of the walls (js/world.js aoWorld, added after this build): its picture is uploaded upside down (flipY), so
+  // the dark edge lies out on the ground and the foot is clear. Turned round on this track's own strips, once, before the first frame (as
+  // js/world-kagerod.js; nothing to do once the shared picture is put right)
+  function footShade(out) {
+    const d = out.dyn, e0 = d.ext; let done = false;
+    d.ext = (t, car, cam, race) => {
+      if (!done) { done = true; out.root.traverse(m => { if (m.name !== 'ao' || !m.material.map || !m.material.map.flipY) return; const u = m.geometry.attributes.uv; for (let k = 1; k < u.array.length; k += 2) u.array[k] = 1 - u.array[k]; u.needsUpdate = true; }); }
+      if (e0) e0(t, car, cam, race);
+    };
+  }
 
   function lay(o) {
     const { root, exclPush, excluded, CR, tex } = o, { RB, nrGround, nrNear, rbVerge } = A, T = A.T;
@@ -214,7 +225,7 @@
 
     // where a link meets the lap: its outline cut to the verge's own triangles (rbVerge: from the lap's edge, or its kerb, to 3.2 m past the
     // barrier), so the tarmac lies on the verge from the lap on, under the barrier, which stays (closed for the race: the driving is as it
-    // was); not over the pit lane, nor a gravel trap, except beside the lane into and out of the pits (T.pitLead: tarmac, no trap there)
+    // was); not over the pit lane, nor a gravel trap (there only from the barrier out, so the tarmac does not end in teeth before it), except beside the lane into and out of the pits (T.pitLead: tarmac, no trap there)
     const N = T.N, box = LPOLY.map(P => [Math.min(...P.map(p => p[0])), Math.min(...P.map(p => p[1])), Math.max(...P.map(p => p[0])), Math.max(...P.map(p => p[1]))]);
     const rowOf = (i, side) => {
       const pr = rbVerge(i, side), kerb = T.curbS ? T.curbS[side > 0 ? 1 : 0][i] : T.curb[i], o0 = T.w + (kerb ? T.curbW : -0.05), bar = pr[2][0], o1 = Math.max(o0 + 0.05, T.w + 1.2);
@@ -223,12 +234,12 @@
     };
     const PSD = T.def.pit && T.def.pit[0] < 0 ? -1 : 1;
     for (let i = 0; i < N; i++) for (const side of [-1, 1]) {
-      const j = (i + 1) % N, gr = side > 0 ? T.gravR : T.gravL, lead = side === PSD && !!T.pitLead && T.pitLead(i * T.ds) >= 0; if (!lead && (gr[i] || gr[j])) continue;
+      const j = (i + 1) % N, gr = side > 0 ? T.gravR : T.gravL, lead = side === PSD && !!T.pitLead && T.pitLead(i * T.ds) >= 0, trap = !lead && (gr[i] || gr[j]);
       const pit = T.pitAt && T.pitAt(i * T.ds); if (pit && side === (pit.sd || 1)) continue;
       const x = T.px[i] + T.nx[i] * side * 12, z = T.pz[i] + T.nz[i] * side * 12;
       const hit = LINKS.map((_, k) => k).filter(k => x > box[k][0] - 20 && x < box[k][2] + 20 && z > box[k][1] - 20 && z < box[k][3] + 20); if (!hit.length) continue;
       const ra = rowOf(i, side), rb2 = rowOf(j, side), rn = Math.sign(T.nx[i] * T.tz[i] - T.nz[i] * T.tx[i]);
-      for (let q = 0; q + 1 < ra.length; q++) for (const t of [[ra[q], ra[q + 1], rb2[q + 1]], [ra[q], rb2[q + 1], rb2[q]]]) {
+      for (let q = trap ? 4 : 0; q + 1 < ra.length; q++) for (const t of [[ra[q], ra[q + 1], rb2[q + 1]], [ra[q], rb2[q + 1], rb2[q]]]) {
         const [a, b, c] = t, det = (b[0] - a[0]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[0] - a[0]); if (det * side * rn < 1e-3) continue;   // (folded over inside a tight bend)
         const hAt = (px, pz) => { const u = ((px - a[0]) * (c[2] - a[2]) - (pz - a[2]) * (c[0] - a[0])) / det, v = ((b[0] - a[0]) * (pz - a[2]) - (b[2] - a[2]) * (px - a[0])) / det; return a[1] + (b[1] - a[1]) * u + (c[1] - a[1]) * v; };
         for (const k of hit) {

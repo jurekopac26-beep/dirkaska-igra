@@ -62,13 +62,20 @@ try {
     if (dy) for (let o = -50; o <= 250 && !bridge; o += 2) { const i = Tr.idx(at(dy.d + o)); ray.set(new THREE.Vector3(Tr.px[i], Tr.hy[i] + 40, Tr.pz[i]), new THREE.Vector3(0, -1, 0));
       const h = ray.intersectObject(W.root, true).find(q => q.object.isMesh && q.point.y > Tr.hy[i] + 1.5 && q.object.name !== 'hkFar' && q.object.name !== 'hkFuji'); if (h) bridge = { d: Math.round(o + dy.d), clear: +(h.point.y - Tr.hy[i]).toFixed(1) }; }
     let fuji = null, farTris = 0, farN = 0; W.root.traverse(o => { if (o.name === 'hkFuji') fuji = o; if (o.name === 'hkFar') { farTris += o.geometry.index.count / 3; farN++; } });
+    // the hairpins (17.78-19.95 km): the ground from the middle to the barrier, every 2 m on both sides, over the road's height (an upper leg's
+    // bank spilled up to 9 m over the verge and the white line, 23. 12. 2026)
+    let hpV = -9, hpR = -9; const hpBad = [];
+    for (let d = 17780; d <= 19950; d += 2) { const i = Tr.idx(at(d));
+      for (const sd of [-1, 1]) { const bar = sd > 0 ? Tr.br[i] : Tr.bl[i], w = Tr.wAt(i); let m = -9;
+        for (let o = 0; o <= bar; o += 0.25) { const h = A.vrGround(Tr.px[i] + Tr.nx[i] * sd * o, Tr.pz[i] + Tr.nz[i] * sd * o) - Tr.hy[i]; m = Math.max(m, h); if (o <= w) hpR = Math.max(hpR, h); }
+        hpV = Math.max(hpV, m); if (m > 0.3 && hpBad.length < 4) hpBad.push([d, sd, +m.toFixed(2)]); } }
     // the small things and the signals' posts off the asphalt, each signal's head over it (js/world-hakone-okolica.js, its out.okolica.at)
     const things = W.okolica;
     let thOn = 0, hdOff = 0, sig = 0; const thBad = [];
     for (const [k, x, z, hx, hz] of (things && things.at) || []) { const n = A.vrNear(x, z);
       if (n.d < Tr.wAt(n.i) + 0.5) { thOn++; if (thBad.length < 4) thBad.push([k, +n.lat.toFixed(1)]); }
       if (k === 'signal') { sig++; const h = A.vrNear(hx, hz); if (h.d > Tr.wAt(h.i) - 1 || h.d < 1 || h.lat * n.lat < 0) hdOff++; } }
-    return { S, nThings: things && things.at ? things.at.length : 0, thOn, hdOff, sig, thBad, plants, cut, thin: W.thinned || 0, far, onRoad, badF, badR, onRail, badB, open, ends: ends.length, nBld: W.bldBoxes.length, bOn, bFar, bBad, tiles, tileFar, dK, dH, water, bridge,
+    return { S, hpV, hpR, hpBad, nThings: things && things.at ? things.at.length : 0, thOn, hdOff, sig, thBad, plants, cut, thin: W.thinned || 0, far, onRoad, badF, badR, onRail, badB, open, ends: ends.length, nBld: W.bldBoxes.length, bOn, bFar, bBad, tiles, tileFar, dK, dH, water, bridge,
       fuji: fuji ? { depthTest: fuji.material.depthTest, ro: fuji.renderOrder, tris: fuji.geometry.index.count / 3, culled: fuji.frustumCulled } : null, farTris, farN };
   });
   const S = r.S;
@@ -82,6 +89,8 @@ try {
   T.check('the railway finished: every free end of a line has a buffer stop (by the road) or a tunnel\'s portal in a hill (farther out), none ends in the open',
     r.open === 0 && S.stops >= 2 && S.portals >= 6 && r.ends === S.stops + S.portals, `${S.stops} stops, ${S.portals} portals, ${r.open} open ends`);
   T.check('the railway\'s bridge at Deyama over the road, 5.5 m above it at least (a car passes under it)', !!r.bridge && r.bridge.clear >= 5.5 && r.bridge.clear < 20, JSON.stringify(r.bridge));
+  T.check('the hairpins (17.78-19.95 km): the ground under the asphalt and no more than 0.3 m over the road inside the barriers (no upper leg\'s bank over the verge)', r.hpR < 0 && r.hpV <= 0.3,
+    `${r.hpV.toFixed(2)} m over the road at most, ${r.hpR.toFixed(2)} on the asphalt ${JSON.stringify(r.hpBad)}`);
   T.check('the small things of the map (phone boxes, boards, shelters) and the traffic signals\' posts beside the asphalt, none on it; every signal\'s head over its own half of the road',
     r.nThings > 60 && r.sig >= 6 && r.thOn === 0 && r.hdOff === 0, `${r.nThings} things, ${r.sig} signals, ${r.thOn} on the asphalt ${JSON.stringify(r.thBad)}, ${r.hdOff} heads off their half`);
   T.check('the villages\' utility poles, the old road\'s stones, the torii at Hatajuku (within 400 m of the place on the HUD)', S.poles > 50 && S.paving > 500 && r.dH < 400,

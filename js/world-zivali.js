@@ -718,6 +718,9 @@
         const cx = Math.floor((X - x0) / C), cz = Math.floor((Zw - z0) / C); if (cx < 0 || cz < 0 || cx >= nx || cz >= nz) continue;
         const id = cz * nx + cx; if (Y > top[id]) top[id] = Y; }
     });
+    const bs = o.root.userData.brezSkal; if (bs) {   // (the rocks a pass leaves out, L.noRockLC in js/world-prelaz.js: their cells as if they stood)
+      for (let q = 0; q < bs.P.length; q += 3) { const cx = Math.floor((bs.P[q] - x0) / C), cz = Math.floor((bs.P[q + 2] - z0) / C); if (cx < 0 || cz < 0 || cx >= nx || cz >= nz) continue; const id = cz * nx + cx; if (bs.P[q + 1] > top[id]) top[id] = bs.P[q + 1]; }
+      delete o.root.userData.brezSkal; }
     return { x0, z0, C, nx, nz, top };
   }
   function occupied(G, gH, cl, x, z, r) {   // the cells within r with something standing over the ground (0.5 m), not the road's edge
@@ -846,7 +849,7 @@
     // 1) the track's scenes (sixteen tracks, two on two of them), first: the glades keep away from them. A scene with its place (m, side, b: where
     // it really is) there; the others where the search finds a flat open spot, 200 m or more from the scene before
     const done = [];
-    for (const Sc of [].concat(SCENE[def.id] || [])) {
+    for (const Sc of noAnim ? [] : [].concat(SCENE[def.id] || [])) {
       let c = null;
       if (Sc.m != null) { const s = (T.startS || 0) + Sc.m, i = T.idx(((s % T.len) + T.len) % T.len), bar = Sc.side > 0 ? T.br[i] : T.bl[i], off = Sc.side * (bar + Sc.b);
         c = [0, i, Sc.side, T.px[i] + T.nx[i] * off, T.pz[i] + T.nz[i] * off, Sc.b]; }

@@ -320,6 +320,14 @@ Zandvoort, Nizozemska: dan dirke za ograjami (`js/world-zandvoort-dan.js`, PR #1
 1. **Ok, a (privzeto, po virih).**
 2. b: lažje (krajša ograja ob sipinah, samo stranišča in redarji, brez stojnic in koles).
 3. c: polneje (dvakrat več koles, navijaška cona z velikim zaslonom za nagnjenim zadnjim ovinkom, stojnice za vsemi tribunami).
+### `spa-odgovori-2312`
+
+Spa, Belgija (#2230), odločeno 23. 12. 2026, izvedeno na veji `dodelava/spa-odgovori-2312`:
+
+1. Pokošeni pasovi, enaki šopi trave in reklamne table brez vira: **odstranjeno**.
+2. Zidovi po OpenStreetMap: **dodano** (5335–5627 m desno).
+3. Pesek po OpenStreetMap: **širši, ograja dlje ven** (5190–5640 m levo, 5690–6340 m desno; spremeni vožnjo, nov `recId`).
+
 ### `spa-dan-dirke`
 
 Spa, Belgija: dan dirke ob progi (PR #1721, `js/world-spa-dan.js`; slike `docs/slike/spa-dan-dirke/`, kamera za avtom, ležeče; raziskava v `docs/proge/spa.md`, »Dan dirke«). Ob redarskih postajah gasilni aparati pod belo tablo z rdečim gasilnikom (tako jih označuje proga), metle, koš in vreče posipa; kjer sta postaji več kot 300 m narazen, vmes dodatna gasilna točka (11). Okoli kroga 8 vozil z redarjem v oranžnem: štirje sivi karavani za hitro posredovanje (voznik, gasilec, zdravnik; po eden na četrtino kroga), srebrn gasilski pick-up, tovornjak z dvigalom; na dostopnih cestah za odprtinami v ograji (po OSM) ali ob postaji. Vse za ograjo, brez trkov, brez napisov; na celem krogu +13 tisoč oglišč (C +20 tisoč), meje risanja ostanejo. Kaj naj bo?
@@ -347,6 +355,12 @@ Koror, Palau: dan dirke (`js/world-koror-dan.js`, PR #1687). Zapora pod štartom
 4. Ne, brez dneva dirke.
 
 En »ok« = B. **Odločeno 9. 12.: C** (#1621); privzeto v kodi je C.
+
+### `koror-svetilke`, `koror-rob` (23. 12. 2026, PR #2197) — **odločeno 23. 12.**
+
+- Svetilke 822–3961 m: **A**, 79 svetilk levo, vsakih 40 m.
+- Rob nasipov 822–1218 in 1366–1540 m: **B**, nizek kamnit rob ob vodi. Vožnja je enaka. Podrobno: `docs/proge/koror.md`.
+
 ### `bathurst-dan-dirke`
 
 Bathurst, Avstralija, dan dirke (PR #1700, `js/world-bathurst-dan.js`, slike `docs/slike/bathurst-dan-dirke/`): redarji v oranžnih jopičih pri vsaki redarski hiški (38), 4 vlečna vozila s ploščadjo za ograjo za ovinki 2, 7, 15 in 18, kamera na jeklenici med dvema 26 m drogovoma (ovinek 18–start) in velik zaslon brez napisa za ograjo pri šikani; vse za ograjo, brez trkov, brez novih gledalcev. Slike: `moznost-a.webp` (1 · vse), `moznost-b.webp` (2 · brez kamere na jeklenici; 3 je na tem mestu enaka 2), pari pred in po pri ovinkih 1, 2, na vrhu in 18. Kaj naj bo?
@@ -508,6 +522,8 @@ Pregled 3. 12. 2026 (seja P40, biketraveler, samo branje): zakaj sta Trki M1 (#1
 - **Vprašanje `hiva-prelet`:** prelet (`def.fly`, merilo 3) na krožnih progah ne deluje (`js/render.js` pkFly vzame cilj = start). Za Hivo bi potreboval primer za krog v skupni kodi preleta (grafika, Fable).
   1. ne zdaj; Hiva ostane brez preleta, kot druge krožne proge (priporočeno; brez dela na grafiki pred 1.0)
   2. da, seja grafike (Fable) doda prelet za krožne proge, nato `fly` za Hivo
+- **`hiva-krizisca` (23. 12. 2026, PR #2193), odločeno 23. 12.: B**, križišča pri ~35 m, 2.922 m in 2.956 m levo so narisana.
+- **`hiva-ograja-23-12` (23. 12. 2026, PR #2193), odločeno 23. 12.: B**, nizka betonska ograja ob cesti ostane; vira v OSM nima (približek).
 
 ### `garaza-ttd-roke` (15. 12. 2026, PR #1766, biketraveler) — odgovorjeno 15. 12.
 
@@ -533,7 +549,35 @@ Popisa na #1627 (Ella 7974350405, Río Hondo 7974626687). Kar ima vir, je v PR; 
 
 1. **Ella, črno-bel zid** (200–3800 m): barva je brez vira. **A** ostane; **B** drugače (seja pripravi slike).
 2. **Ella, ustja za ciljem** (4039 L, 4104 D, 4133 L; vir OSM): **A** ostanejo nenarisana, ker tam stojijo avti in gledalci (priporočeno); **B** narišemo.
-3. **Río Hondo, trava:** **A** zelena; **B** zelena do ~12 m od ograje, naprej slamnata (priporočeno, tako piše v opisu proge); **C** skoraj vsa slamnata.
+3. **Río Hondo, trava:** **A** zelena; **B** zelena do ~12 m od ograje, naprej slamnata (priporočeno, tako piše v opisu proge); **C** skoraj vsa slamnata. **Odgovorjeno 23. 12.: B; izvedeno** na veji `dodelava/riohondo-odgovori-2312`.
 4. **Río Hondo, posamezna drevesa do 60 m:** **A** ostanejo; **B** samo pri 4000–4400 m levo, okoli 6 m visoka (priporočeno); **C** povsod polovica.
 5. **Río Hondo, zeleni pas ob robnikih:** **A** ostane; **B** gladek potek (priporočeno; skupni graditelj); **C** se odstrani.
 6. **Río Hondo, tri javne ceste** 133–245 m od proge (OSM w436869053, w436869064, w170934731; lega je znana, širina in podlaga ne): **A** ne rišemo (priporočeno, komaj vidne); **B** narišemo z ocenjeno širino.
+
+### `riohondo-realizem` (23. 12. 2026, jure.kopac26)
+
+Prevoz cele proge (posnetek na 100 m) in primerjava z OSM. Slike: `docs/slike/riohondo-realizem/`. Fizika se pri nobeni možnosti ne spremeni.
+
+1. **Servisna cesta znotraj kroga** (OSM w385349333; `servisna-cesta-220.webp`): v OSM je neprekinjena, v igri se ravno odreže na štirih mestih (okoli 220, 1150–1230, 2030 in 4560–4610 m levo), ker je naša izletna cona širša od prostora do ceste. **A** ostane; **B** neprekinjena: ob coni se odmakne za ograjo (priporočeno; lega tam ni več točno po OSM). **Odgovorjeno 23. 12.: B; izvedeno** na veji `dodelava/riohondo-odgovori-2312`. Popravek popisa: pri 1150–1230 m je bila cesta že prej neprekinjena, siva zanka pri 4560–4610 m pa je boksarski pas (OSM 677314876), ne ta cesta.
+2. **Začetki in konci asfaltnih izletnih con** (`servisna-cesta-in-cona-2030.webp`; npr. 700, 1230, 2030, 3200 in 4200 m): rob je odrezan ravno počez, vira za obliko nimamo. **A** ostane; **B** rob poševno steče v travo (samo barva, oprijem ostane, zato se videz in oprijem na nekaj metrih ne ujemata); **priporočeno A**. **Odgovorjeno 23. 12.: B; izvedeno** na veji `dodelava/riohondo-odgovori-2312`. Popravljen je tudi zelen trikotnik pri ~400 m (napaka risanja).
+### `canaries-ustje-81`, `canaries-skale`, `canaries-sopi`, `canaries-hise` (23. 12. 2026, PR #2224, jure.kopac26) — **odločeno 23. 12.: B, B, B, A**
+Priključek pri ~81 m levo z vrzeljo v ograji in stožci; brez skal na travi in v gozdu; popravljeni šopi v skupni kodi; izpuščenih hiš ne dodamo, ovira ostane. Izvedeno na veji `dodelava/canaries-odgovori-2312`, podrobnosti in prizadete proge v `docs/proge/canaries.md`. `canaries-zid-zavetisce` **C** (23. 12.): majhno zavetišče levo pri ~2.570 m odstranjeno, kamniti zid levo pri 4.200 m ostane.
+## Izoard: odločitve 23. 12. 2026
+Vprašanja in slike: `docs/proge/izoard.md`. Skala na brežinah nad ~55–60° (**B**), več dreves po BD TOPO (**B**), stavbe brez vira pri 4871–4923 m odstranjene (**A**): veja `dodelava/izoard-odgovori-2312`. Serpentina 1040–1200 m po državnem zemljevidu (**B**, spremeni vožnjo; kraka 17 m narazen namesto pravih 10,6 m, ker je cesta v igri široka 10 m; nove medalje in rekordi): veja `dodelava/izoard-serpentina-2312`. Vse štiri odločitve so izvedene.
+### `savusavu-obala` (23. 12. 2026, po PR #2129, jure.kopac26) — **odločeno 23. 12.: B**
+Kje naj bo obala Savusavuja levo od ceste med 2670 in 3330 m? Slika: `docs/slike/popis-2312/savusavu-obala-A-B.webp` (podrobnosti: `docs/proge/savusavu.md`, »Druga faza 23. 12. 2026«).
+1. **A**: ostane, kot je; morje je na večini mest 20–85 m bliže cesti kot v OpenStreetMap.
+2. **B**: po OpenStreetMap; spremeni se teren (`dem`) levo od ceste, potreben je golden.
+### `sacalobra-visine` (23. 12. 2026, po PR #2228, jure.kopac26) — **odločeno 23. 12.: B**
+Cesta na 1950–4100 m niže po višinskem modelu Copernicus GLO-30 (A: ostane). Izvedeno, vožnja je drugačna. V vprašanju navedenih 17 m je bilo narobe izmerjenih, pravih je 8,7 m (podrobnosti: `docs/proge/sacalobra.md`, »Višine po modelu«).
+### `lusail-servisne-ceste` (23. 12. 2026, jure.kopac26) — odgovorjeno 23. 12.: B
+Servisne ceste so se končale 4 m pred ograjo, v OSM tečejo naprej. **B** podaljšane do ograje, brez podvozov. Izvedeno na veji `dodelava/lusail-odgovori-2312` (podrobnosti v `docs/proge/lusail.md`).
+### `lusail-robnik` (23. 12. 2026, jure.kopac26) — odgovorjeno 23. 12.: B
+4 m dolg drobec robnika levo pri 2632–2636 m (popis #1627, brez vira). **B** odstranjen. Izvedeno na veji `dodelava/lusail-odgovori-2312`, samo slika; oprijem in trk sta enaka (podrobnosti v `docs/proge/lusail.md`).
+## sosnova-realizem
+Sosnová, popis na #1627 (23. 12. 2026, PR #2233, jure.kopac26). Slike `docs/slike/sosnova/vprasanje-*.webp` (kamera za avtom, stanje zdaj). Odgovorjeno 23. 12. (1 A, 2 B, 3 B, 4 B, 5 B). Ortofoto ČÚZK je CC BY 4.0 (dokaz v `docs/proge/sosnova.md`, »Pravica do ortofota«). Vse izvedeno na veji `dodelava/sosnova-odgovori-2312`: 2 B in 3 B (spremenita vožnjo; širok asfalt po ortofotu 1.632–1.691 in 0–90 m, tribuna levo 14–44 m, lega dokazana z ortofotom), 4 B in 5 B (samo videz).
+1. **Ortofoto ČÚZK kot vir:** **A** seja poišče pisne pogoje; če dovolijo rabo z navedbo, ga vpiše v zasluge in po njem popravi točke, kjer izbereš B (priporočeno); **B** ga ne uporabljamo, točke 2–5 ostanejo, kot so.
+2. **Pesek v ovinkih** (`vprasanje-pesek-100m.webp`; spremeni vožnjo): **A** ostane v skoraj vseh ovinkih; **B** samo levo pri 505–610, 718–755, 918–985 in 1.548–1.590 m, drugod trava (priporočeno, če je 1 A).
+3. **Desno ob startu, 1.620–1.690 in 0–100 m** (`vprasanje-tribuna-1680m.webp`; asfalt spremeni vožnjo): **A** trava in tribuna ostaneta; **B** širok asfalt (12–20 m), tribuna drugam; njeno pravo mesto (morda levo, 5–35 m) ni dokazano.
+4. **Povezave dirkališča čez notranjost** (`vprasanje-povezava-1200m.webp`: kos asfalta desno se konča v travi): **A** ostanejo samo kosi iz OSM zunaj pregrad (odločitev 21. 12.); **B** dorišemo manjkajoče po ortofotu, samo videz (priporočeno, če je 1 A).
+5. **Stavbe in ograje** (`vprasanje-stavbe-1600m.webp`): **A** ostane; **B** bele strehe treh hal levo pri 1.590–1.690 m, pregrade iz gum levo pri 1.060–1.210 in 1.500–1.600 m, rumena oziroma rumeno-modra ograja levo pri 610–810 m (priporočeno, če je 1 A).

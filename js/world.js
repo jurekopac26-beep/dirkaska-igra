@@ -3802,7 +3802,7 @@ const World = (function () {
     const at = (k) => (open ? clamp(k, 0, N - 1) : ((k % N) + N) % N), HYi = (i) => (T.hasElev ? T.hy[i] : 0);
     // (a stage of several widths and surfaces, Track.wa / sf (Harju): its own width at each sample, and only its tarmac worn, not the gravel or the cobbles)
     const iOd = slediOdI() + (T.def.slediOd != null ? Math.ceil(2 / ds) : 0);   // (2 m past the zone's start: a strip across the road, turned a little, does not reach back over it)
-    const wAt = (i) => (T.wa ? T.wa[i] : w), limAt = (i) => (T.wa ? T.wa[i] - 0.6 : lim), bare = (s) => at(Math.round(s / ds)) < iOd || (!!T.sf && T.sf[at(Math.round(s / ds))] !== 0) || (!!T.def.wearPaved && !T.pavedAt[at(Math.round(s / ds))]);
+    const wAt = (i) => (T.wa ? T.wa[i] : w), limAt = (i) => (T.wa ? T.wa[i] - 0.6 : lim), bare = (s) => at(Math.round(s / ds)) < iOd || (!!T.sf && T.sf[at(Math.round(s / ds))] !== 0) || (!!T.def.wearPaved && !T.pavedAt[at(Math.round(s / ds))]) || (!!o.wearBare && o.wearBare(s));   // (o.wearBare: a world whose road is not asphalt everywhere for the look alone, js/world-hiva.js)
     const sp = T.sf ? 0.5 : 1;   // (and a stage through a town, its streets patched and cracked twice as often)
     const deck = (i) => { for (const c of T.cross || []) { const d = Math.abs(i - c.up); if (Math.min(d, N - d) * ds < c.upZ + 30) return true; } return false; };   // (Suzuka's bridge fades out while the car drives under it)
     const WC = o.wearCell || 256;   // (o.wearCell: bigger cells, fewer draws, where the phone's budget of draws is short: js/world-rbring.js, LK.wearCell)
@@ -4041,6 +4041,7 @@ const World = (function () {
     return mat;
   }
   function verge(o) {
+    if (T.def.noTufts) return;   // (a track whose sources show no such clumps: Spa)
     if (T.open || ['city', 'monaco', 'newcastle'].includes(THEME)) return;
     const mat = tuftWindMat(o.dyn.wind || (o.dyn.wind = { value: 0 }));
     const tu = new IChunks(tuftGeo(false), mat, 160), fl = new IChunks(tuftGeo(true), mat, 160), q = {}, gH = o.groundH;
@@ -4414,6 +4415,15 @@ const World = (function () {
       }
       if (kind <= 1) {   // a service road or a footway: a ribbon over the ground
         const hw = kind === 0 ? 2.0 : 1.0, col = ROADC[kind];
+        if (o.yardH) {   // laid on the drawn ground in pieces of about 1 m (a world that gives its height there: Spa)
+          const f = [], nc = hw * 2;
+          for (let m = 0; m + 1 < q.length; m++) { const n = Math.max(1, Math.round(Math.hypot(q[m + 1][0] - q[m][0], q[m + 1][1] - q[m][1]))); for (let k = m ? 1 : 0; k <= n; k++) f.push([q[m][0] + (q[m + 1][0] - q[m][0]) * k / n, q[m][1] + (q[m + 1][1] - q[m][1]) * k / n]); }
+          const rows = f.map((p, m) => { const a = f[Math.max(0, m - 1)], b = f[Math.min(f.length - 1, m + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ox = -(b[1] - a[1]) / l, oz = (b[0] - a[0]) / l, r = [];
+            for (let k = 0; k <= nc; k++) { const x = p[0] + ox * (k - hw), z = p[1] + oz * (k - hw); r.push([x, o.yardH(x, z) + 0.1, z]); } return r; });
+          for (let m = 0; m + 1 < rows.length; m++) for (let k = 0; k < nc; k++) { const a0 = rows[m][k], a1 = rows[m][k + 1], b0 = rows[m + 1][k], b1 = rows[m + 1][k + 1];
+            ya.get(a0[0], a0[2]).quadUp(a0, a1, b1, b0, [col, col, col, col], [uv8(a0), uv8(a1), uv8(b1), uv8(b0)]); }
+          continue;
+        }
         const rows = q.map((p, m) => { const a = q[Math.max(0, m - 1)], b = q[Math.min(q.length - 1, m + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ox = -(b[1] - a[1]) / l * hw, oz = (b[0] - a[0]) / l * hw;
           return [[p[0] - ox, p[1] - oz], [p[0] + ox, p[1] + oz]].map(([x, z]) => [x, gH(x, z) + 0.1, z]); });
         for (let m = 0; m + 1 < rows.length; m++) { const [a0, a1] = rows[m], [b0, b1] = rows[m + 1];

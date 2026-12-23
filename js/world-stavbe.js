@@ -602,7 +602,7 @@
      two lie on each other; drawn on a grid of cells (2 m, the ways and the yards 1 m: the edge where the field crosses 0, as straight as the
      map's) a few cm over the ground: the asphalt with the road's texture, the unpaved ground (gravel, trodden) with the makadam road's texture and
      relief (its bump map) and a darker berm at the edge. Two Chunks, one material each.
-     cfg: Chunks, T, near, gH, yard (def.yard: the ways drawn already). Returns { on(x, z, r): on one of them (or on a way of def.yard) within
+     cfg: Chunks, T, near, gH, yard (def.yard: the ways drawn already), fold (gH is the terrain's own surface: the cells split where it folds). Returns { on(x, z, r): on one of them (or on a way of def.yard) within
      r m, addTo(group, tex), stats } or null where the track has none. ---- */
   function okolica(cfg) {
     const T = cfg.T, O = T && T.def && T.def.okolica; if (!O) return null;
@@ -649,7 +649,14 @@
         const g = (loose ? CM : CA).get(poly2[0][0], poly2[0][1]), P3 = poly2.map(([x, z]) => [x, gH(x, z) + 0.09, z]), U = poly2.map(([x, z]) => [x / tl, -z / tl]);
         const C3 = pv.map(v => { if (!loose) return col; if (sh.soft) { const e = 1 - Math.min(1, v / 0.9); return [col[0] + (WORN[0] - col[0]) * e, col[1] + (WORN[1] - col[1]) * e, col[2] + (WORN[2] - col[2]) * e]; }
           const e = 1 - Math.min(1, v / 0.6); return [col[0] * (1 - 0.1 * e), col[1] * (1 - 0.03 * e), col[2] * (1 - 0.22 * e)]; });
-        for (let k = 1; k + 1 < P3.length; k++) { g.triUp(P3[0], P3[k], P3[k + 1], [C3[0], C3[k], C3[k + 1]], [U[0], U[k], U[k + 1]]); st.vertices += 3; }
+        if (cfg.fold) {   // cut along the cell's diagonal from (i + 1, j) to (i, j + 1), where the terrain's own triangles meet: every piece lies flat on one of them
+          const e = poly2.map(([x, z]) => x / cs - i0 - i + z / cs - j0 - j - 1), mix = (p, q, t) => p.map((v, m) => v + (q[m] - v) * t);
+          for (const s of [-1, 1]) { const A = [], B = [], D = [];
+            for (let k = 0; k < e.length; k++) { const n = (k + 1) % e.length, a = e[k] * s, b = e[n] * s;
+              if (a > -1e-6) { A.push(P3[k]); B.push(C3[k]); D.push(U[k]); }
+              if ((a > 1e-6 && b < -1e-6) || (a < -1e-6 && b > 1e-6)) { const t = a / (a - b), p = mix(P3[k], P3[n], t); p[1] = gH(p[0], p[2]) + 0.09; A.push(p); B.push(mix(C3[k], C3[n], t)); D.push(mix(U[k], U[n], t)); } }
+            for (let k = 1; k + 1 < A.length; k++) { g.triUp(A[0], A[k], A[k + 1], [B[0], B[k], B[k + 1]], [D[0], D[k], D[k + 1]]); st.vertices += 3; } }
+        } else for (let k = 1; k + 1 < P3.length; k++) { g.triUp(P3[0], P3[k], P3[k + 1], [C3[0], C3[k], C3[k + 1]], [U[0], U[k], U[k + 1]]); st.vertices += 3; }
         st.area += vs.every(v => v > 0) ? cs * cs : cs * cs / 2; } }
     st.area = Math.round(st.area);
     return { stats: st, clip,
