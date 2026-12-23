@@ -18,6 +18,8 @@ const DT = 1 / 120;
 
 const checks = [];
 function check(name, cond, detail) { checks.push(!!cond); console.log(`${cond ? 'ok  ' : 'FAIL'} ${name}${detail ? '  ' + detail : ''}`); }
+// strmina neposredno, avto v udarcu: vogal gre 20 m/s prečno v ograjo (nad K.v1; (nx, nz) je prečna normala iz ograje). Avto, ki na črti sloni, je spodaj
+const strm = (T, k, q, wx, wz, pen, nx, nz, out) => CELO.strmina({ vx: -20 * nx, vz: -20 * nz, w: 0 }, T, k, q, wx, wz, pen, nx, nz, out);
 
 // en avto (rally) sam na progi, brez vnosov, 3 s. hit: najmočnejši udarec v ograjo (m/s); skok: največ, kolikor se je avto v koraku premaknil
 // dlje od hitrost krat korak (m); dotik: koraki z dotikom ograje; boksi: koraki, ko ga igra šteje v bokse; odtis: lega in hitrost vsakega koraka
@@ -100,13 +102,13 @@ for (const [tid, side, kmh] of [['montreal', -1, 60], ['montreal', -1, 120], ['s
 { const out = [0, 0, 0, 0, 0, 0, 0];
   const trk = (k) => ({ N: 8, ds: 2, open: false, br: [10, 10, 10, 10 + 2 * k, 10 + 2 * k, 10, 10, 10], bl: [10, 10, 10, 10, 10, 10, 10, 10] });
   const q = (d, br) => ({ a: 2, d, br, bl: 10, nx: 0, nz: 1, tx: 1, tz: 0 });   // (cesta vzdolž x, desno je +z)
-  check('strmina: naklon pod K.s0 vrne 0 (prečni odriv kot doslej)', CELO.strmina({}, trk(-0.3), 0, q(9.9, 9.7), 0, 0, 0.2, 0, -1, out) === 0);
-  check('strmina: črta, ki se odmika od ceste, položno, vrne 0', CELO.strmina({}, trk(0.3), 0, q(10.5, 10.3), 0, 0, 0.2, 0, -1, out) === 0);
-  const k = -1.5, pen = 0.3, je = CELO.strmina({}, trk(k), 0, q(9 + pen, 9), 0, 0, pen, 0, -1, out), l = Math.sqrt(1 + k * k);
+  check('strmina: naklon pod K.s0 vrne 0 (prečni odriv kot doslej)', strm(trk(-0.3), 0, q(9.9, 9.7), 0, 0, 0.2, 0, -1, out) === 0);
+  check('strmina: črta, ki se odmika od ceste, položno, vrne 0', strm(trk(0.3), 0, q(10.5, 10.3), 0, 0, 0.2, 0, -1, out) === 0);
+  const k = -1.5, pen = 0.3, je = strm(trk(k), 0, q(9 + pen, 9), 0, 0, pen, 0, -1, out), l = Math.sqrt(1 + k * k);
   check('strmina: strm odsek, prava normala lomljenke (nazaj in od ograje)', je === 1 && Math.abs(out[0] - k / l) < 1e-12 && Math.abs(out[1] + 1 / l) < 1e-12, `(${out[0].toFixed(3)}, ${out[1].toFixed(3)})`);
   check('strmina: globina je razdalja do črte po njeni normali', Math.abs(out[2] - pen / l) < 1e-12, `${out[2].toFixed(4)} : ${(pen / l).toFixed(4)}`);
-  check('strmina: odriv, ki ni od črte ograje (drug rob), vrne 0', CELO.strmina({}, trk(k), 0, q(9.3, 9), 0, 0, 0.1, 0, -1, out) === 0);
-  check('strmina: normala, ki ni prečna (stranska cesta, hrib), vrne 0', CELO.strmina({}, trk(k), 0, q(9.3, 9), 0, 0, 0.3, -0.6, -0.8, out) === 0);
+  check('strmina: odriv, ki ni od črte ograje (drug rob), vrne 0', strm(trk(k), 0, q(9.3, 9), 0, 0, 0.1, 0, -1, out) === 0);
+  check('strmina: normala, ki ni prečna (stranska cesta, hrib), vrne 0', strm(trk(k), 0, q(9.3, 9), 0, 0, 0.3, -0.6, -0.8, out) === 0);
 }
 // C) dodatek po pregledu #2169: desna stran, vožnja v obratni smeri, končna točka zidu
 for (const [tid, side, dir, kmh] of [['bathurst', 1, 1, 120], ['bathurst', 1, 1, 60], ['sosnova', 1, -1, 120], ['montreal', -1, -1, 120], ['montreal', -1, -1, 60]]) {
@@ -137,7 +139,7 @@ for (const kmh of [60, 120]) {   // končna točka: bok avta zadene zadnjih 5 cm
           const cx = T.px[a] + (T.px[a + 1] - T.px[a]) * tt, cz = T.pz[a] + (T.pz[a + 1] - T.pz[a]) * tt, q0 = {}, q = {}, q2 = {}, q3 = {}, out = [];
           T.query(cx, cz, a, q0); const d = side * (B[a] + (B[a + 1] - B[a]) * tt + pen), px = cx + q0.nx * d, pz = cz + q0.nz * d;
           T.query(px, pz, a, q); const rt = q.d > 0, p0 = pen1(q, rt), sg = rt ? -1 : 1;
-          if (q.k >= 0 || (rt ? 1 : -1) !== side || !(p0 > 0) || !CELO.strmina({}, T, 0, q, 0, 0, p0, sg * q.nx, sg * q.nz, out)) continue;
+          if (q.k >= 0 || (rt ? 1 : -1) !== side || !(p0 > 0) || !strm(T, 0, q, 0, 0, p0, sg * q.nx, sg * q.nz, out)) continue;
           T.query(px + out[0] * out[2], pz + out[1] * out[2], q.i, q2); T.query(px + sg * q.nx * p0, pz + sg * q.nz * p0, q.i, q3);
           const r = (q2.d > 0) === rt ? pen1(q2, rt) : -99, rb = (q3.d > 0) === rt ? pen1(q3, rt) : -99;
           n++; if (tt === 0.5 && q2.a === q.a) { sred++; naj = Math.max(naj, Math.abs(r) / p0); } else if (tt !== 0.5) robni++;
@@ -167,23 +169,23 @@ for (const kmh of [60, 120]) {   // končna točka: bok avta zadene zadnjih 5 cm
   const out = [0, 0, 0, 0, 0, 0, 0], K0 = -1.5, pen = 0.3, l = Math.sqrt(1 + K0 * K0);
   const trk = (kd, kl, open) => ({ N: 8, ds: 2, open: !!open, br: [10, 10, 10, 10 + 2 * kd, 10 + 2 * kd, 10, 10, 10 + (open ? 2 * kd : 0)], bl: [10, 10, 10, 10 + 2 * kl, 10 + 2 * kl, 10, 10, 10] });
   const q = (a, d, br, bl) => ({ a, d, br, bl, nx: 0, nz: 1, tx: 1, tz: 0 });   // (cesta vzdolž x, desno je +z, levo -z)
-  let je = CELO.strmina({}, trk(0, K0), 0, q(2, -(9 + pen), 10, 9), 0, 0, pen, 0, 1, out);
+  let je = strm(trk(0, K0), 0, q(2, -(9 + pen), 10, 9), 0, 0, pen, 0, 1, out);
   check('strmina: leva stran, strm odsek, normala nazaj in od ograje (zrcalno desni)', je === 1 && Math.abs(out[0] - K0 / l) < 1e-12 && Math.abs(out[1] - 1 / l) < 1e-12 && Math.abs(out[2] - pen / l) < 1e-12, `(${out[0].toFixed(3)}, ${out[1].toFixed(3)}), globina ${out[2].toFixed(4)}`);
-  check('strmina: leva stran, položno (pod K.s0) vrne 0', CELO.strmina({}, trk(0, -0.3), 0, q(2, -9.9, 10, 9.7), 0, 0, 0.2, 0, 1, out) === 0);
-  je = CELO.strmina({}, trk(-K0, 0), 0, q(2, 11 + pen, 11, 10), 0, 0, pen, 0, -1, out);
+  check('strmina: leva stran, položno (pod K.s0) vrne 0', strm(trk(0, -0.3), 0, q(2, -9.9, 10, 9.7), 0, 0, 0.2, 0, 1, out) === 0);
+  je = strm(trk(-K0, 0), 0, q(2, 11 + pen, 11, 10), 0, 0, pen, 0, -1, out);
   check('strmina: črta, ki se cesti bliža v obratni smeri (desno), normala naprej in od ograje', je === 1 && Math.abs(out[0] + K0 / l) < 1e-12 && Math.abs(out[1] + 1 / l) < 1e-12 && Math.abs(out[2] - pen / l) < 1e-12, `(${out[0].toFixed(3)}, ${out[1].toFixed(3)})`);
-  je = CELO.strmina({}, trk(0, -K0), 0, q(2, -(11 + pen), 10, 11), 0, 0, pen, 0, 1, out);
+  je = strm(trk(0, -K0), 0, q(2, -(11 + pen), 10, 11), 0, 0, pen, 0, 1, out);
   check('strmina: črta, ki se cesti bliža v obratni smeri (levo), normala naprej in od ograje', je === 1 && Math.abs(out[0] + K0 / l) < 1e-12 && Math.abs(out[1] - 1 / l) < 1e-12, `(${out[0].toFixed(3)}, ${out[1].toFixed(3)})`);
-  check('strmina: končna točka, odsek za strmim (raven) vrne 0', CELO.strmina({}, trk(K0, 0), 0, q(3, 7 + pen, 7, 10), 0, 0, pen, 0, -1, out) === 0);
-  check('strmina: končna točka, odsek pred strmim (raven) vrne 0', CELO.strmina({}, trk(K0, 0), 0, q(1, 10 + pen, 10, 10), 0, 0, pen, 0, -1, out) === 0);
-  check('strmina: odprta proga, zadnji vzorec (naslednjega ni) vrne 0', CELO.strmina({}, trk(K0, 0, true), 0, q(7, 7 + pen, 7, 10), 0, 0, pen, 0, -1, out) === 0);
-  je = CELO.strmina({}, trk(K0, 0, true), 0, q(6, 9 + pen, 9, 10), 0, 0, pen, 0, -1, out);
+  check('strmina: končna točka, odsek za strmim (raven) vrne 0', strm(trk(K0, 0), 0, q(3, 7 + pen, 7, 10), 0, 0, pen, 0, -1, out) === 0);
+  check('strmina: končna točka, odsek pred strmim (raven) vrne 0', strm(trk(K0, 0), 0, q(1, 10 + pen, 10, 10), 0, 0, pen, 0, -1, out) === 0);
+  check('strmina: odprta proga, zadnji vzorec (naslednjega ni) vrne 0', strm(trk(K0, 0, true), 0, q(7, 7 + pen, 7, 10), 0, 0, pen, 0, -1, out) === 0);
+  je = strm(trk(K0, 0, true), 0, q(6, 9 + pen, 9, 10), 0, 0, pen, 0, -1, out);
   check('strmina: odprta proga, zadnji odsek (strm) dobi pravo normalo', je === 1 && Math.abs(out[0] - K0 / l) < 1e-12 && Math.abs(out[1] + 1 / l) < 1e-12);
   const zap = { N: 8, ds: 2, open: false, br: [7, 7, 7, 7, 7, 7, 7, 10], bl: [10, 10, 10, 10, 10, 10, 10, 10] };
-  je = CELO.strmina({}, zap, 0, q(7, 9 + pen, 9, 10), 0, 0, pen, 0, -1, out);
+  je = strm(zap, 0, q(7, 9 + pen, 9, 10), 0, 0, pen, 0, -1, out);
   check('strmina: sklenjena proga, odsek čez šiv (zadnji vzorec do prvega) dobi pravo normalo', je === 1 && Math.abs(out[0] - K0 / l) < 1e-12 && Math.abs(out[1] + 1 / l) < 1e-12);
   // meja globine: K.glob m poti vzdolž ceste, torej prečno K.glob krat naklon (naklon 1,5: 1,5 m); pod naklonom 1 ostane K.glob
-  const g = CELO.K.glob, m15 = g * Math.abs(K0), mej = (kd, sred, p) => CELO.strmina({}, trk(kd, 0), 0, q(2, sred + p, sred, 10), 0, 0, p, 0, -1, out);
+  const g = CELO.K.glob, m15 = g * Math.abs(K0), mej = (kd, sred, p) => strm(trk(kd, 0), 0, q(2, sred + p, sred, 10), 0, 0, p, 0, -1, out);
   check('strmina: naklon 1,5, prečna globina nad K.glob in pod K.glob krat naklon še velja (toga meja 1 m jo je zavrnila)', mej(K0, 9, g + 0.2) === 1 && g + 0.2 < m15);
   check('strmina: naklon 1,5, globina do K.glob krat naklon še velja', mej(K0, 9, m15) === 1);
   check('strmina: naklon 1,5, globlje od K.glob krat naklon (avto je že v ograji) vrne 0, prečni odriv kot doslej', mej(K0, 9, m15 + 0.01) === 0);
@@ -209,6 +211,37 @@ for (const [dir, kmh] of [[1, 200], [1, 250], [-1, 200], [-1, 250]]) {
   check('nosova (Spa): na vhodu in izhodu, do pol metra od pitJ', !!G && Math.abs(G[0] - J.ga) <= 0.5 && Math.abs(G[1] - J.gb) <= 0.5, G ? `${G[0].toFixed(3)} (${J.ga}), ${G[1].toFixed(3)} (${J.gb})` : '');
   check('nosova (Spa): tik pred nosom odprtina, tik za njim zid', !!G && gap(G[0] - 0.001) && !gap(G[0] + 0.001) && gap(G[1] + 0.001) && !gap(G[1] - 0.001));
   check('nosova: proga brez boksov nima nosu', CELO.nosova(new C.Track(C.TRACKS.find(d => d.id === 'sosnova'))) === null);
+}
+
+// zagozdenje ob strmem začetku ograje (pregled #2169/#2171): avto, ki na strmi črti sloni, ni udarec. Z mesta, poln plin in volan v ograjo 6 s,
+// nato poln plin in volan naravnost 6 s. Prej (prava normala pri vsaki hitrosti) je obtičal pri 0,2 do 2 km/h, tudi z volanom naravnost.
+{ const out = [0, 0, 0, 0, 0, 0, 0], KV = CELO.K, k = -1.5, pen = 0.3, l = Math.sqrt(1 + k * k);
+  const trk = { N: 8, ds: 2, open: false, br: [10, 10, 10, 10 + 2 * k, 10 + 2 * k, 10, 10, 10], bl: [10, 10, 10, 10, 10, 10, 10, 10] }, q = { a: 2, d: 9 + pen, br: 9, bl: 10, nx: 0, nz: 1, tx: 1, tz: 0 };
+  const sv = (u) => CELO.strmina({ vx: -u * k / l, vz: u / l, w: 0 }, trk, 0, q, 0, 0, pen, 0, -1, out);   // (vogal gre v črto s hitrostjo u po njeni normali)
+  check('strmina: avto, ki na strmi črti sloni (pod K.v0), dobi prečni odriv kot doslej', sv(0) === 0 && sv(KV.v0 - 1e-9) === 0 && sv(-3) === 0);
+  const je = sv((KV.v0 + KV.v1) / 2), tx = out[0], g = out[2];
+  check('strmina: med K.v0 in K.v1 je normala med prečno in pravo, odriv še vedno natanko do črte', je === 1 && tx < -0.05 && tx > k / l + 0.05 && Math.abs((q.d + g * out[1]) - (9 + k * g * out[0])) < 1e-12, `vzdolžni del ${tx.toFixed(3)} (prava ${(k / l).toFixed(3)})`);
+  check('strmina: nad K.v1 prava normala (udarec)', sv(KV.v1) === 1 && Math.abs(out[0] - k / l) < 1e-12 && sv(30) === 1 && Math.abs(out[0] - k / l) < 1e-12);
+  const izvlek = (K, cv) => { Math.random = SIM.seeded(20261223); K.setTest({ cv });
+    const T = new K.Track(K.TRACKS.find(d => d.id === 'bathurst')), race = new K.Race(T, { numAI: 0, playerGrid: 1, laps: 99, playerModel: K.MODELS.find(m => m.id === 'rally'), assist: 2, seed: 9, difficulty: 1, damage: 2 });
+    race.start();
+    const c = race.player, v = najstrmejsi(T, 1, -1).i + 1, P = naProgi(T, c, v + 3, 1, T.br[v + 3] - 2, -1);   // (desna ograja, obratna smer; 3 vzorce pred začetkom najstrmejšega odseka, bok 2 m od ograje)
+    c.place(P.x, P.z, P.h); c.locked = false; c.steer = 0; c.inSteer = c.inThr = c.inBrk = c.inHand = 0; c.digitalSteer = true; c.vx = c.vz = 0; c.gear = 1; T.query(c.x, c.z, -1, c.q);
+    let skok = 0, dotik = 0, najv = 0, cez = 0, x6 = 0, z6 = 0, kmh6 = 0;
+    for (let i = 0; i < 12 * 120; i++) { c.inThr = 1; c.inSteer = i < 6 * 120 ? -1 : 0; c.inBrk = 0;
+      if (i === 6 * 120) { x6 = c.x; z6 = c.z; kmh6 = Math.hypot(c.vx, c.vz) * 3.6; }
+      const x = c.x, z = c.z, sp = Math.hypot(c.vx, c.vz);
+      c.wallX = NaN; race.step(DT);
+      skok = Math.max(skok, Math.hypot(c.x - x, c.z - z) - sp * DT); if (!Number.isNaN(c.wallX)) { dotik++; najv = Math.max(najv, Math.hypot(c.vx, c.vz) * 3.6); }
+      if (c.q.d > c.q.br) cez++;
+      c.hitWall = 0; c.hitCar = 0; c.fxWall = 0; }
+    return { skok, dotik, najv, cez, kmh6, kmh: Math.hypot(c.vx, c.vz) * 3.6, pot: Math.hypot(c.x - x6, c.z - z6), naklon: najstrmejsi(T, 1, -1).k }; };
+  const ime = 'bathurst, desna ograja v obratni smeri, z mesta ob strmem začetku, plin in volan v ograjo, nato naravnost';
+  const r = izvlek(C, 6), v0 = KV.v0, v1 = KV.v1; KV.v0 = -2; KV.v1 = -1; const st = izvlek(C, 6); KV.v0 = v0; KV.v1 = v1;
+  check(`${ime}: Realistična, avto se z volanom naravnost izvleče`, r.dotik > 600 && r.kmh > 4 && r.pot > 5, `naklon ${r.naklon.toFixed(2)}, po 6 s ${r.kmh6.toFixed(1)} km/h, po 12 s ${r.kmh.toFixed(1)} km/h, pot ${r.pot.toFixed(1)} m`);
+  check(`${ime}: počasi, brez skoka in ne skozi ograjo`, r.najv < 30 && r.skok < 0.05 && r.cez === 0, `v dotiku največ ${r.najv.toFixed(1)} km/h, največji skok ${(100 * r.skok).toFixed(0)} cm, korakov s sredino čez črto ${r.cez}`);
+  check(`${ime}: s pravo normalo pri vsaki hitrosti (prej) obtiči (test loči staro od novega)`, st.kmh < 2 && st.pot < 2, `po 12 s ${st.kmh.toFixed(1)} km/h, pot ${st.pot.toFixed(1)} m`);
+  check(`${ime}: Simulacija enaka kot brez modula`, JSON.stringify(izvlek(C, 1)) === JSON.stringify(izvlek(BREZ.Core, 1)));
 }
 
 const n = checks.length, bad = checks.filter(c => !c).length;
