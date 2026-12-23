@@ -41,7 +41,7 @@
     const mine = [];
     const taken = (x, z, r) => { for (const m of mine) if ((x - m[0]) ** 2 + (z - m[1]) ** 2 < (r + m[2]) ** 2) return true; return false; };
     const rough = (x, z, r) => { const a = nrGround(x + r, z), b = nrGround(x - r, z), c = nrGround(x, z + r), d = nrGround(x, z - r); return Math.max(a, b, c, d) - Math.min(a, b, c, d); };
-    const clear = (x, z, r) => { const n = nrNear(x, z); return (n.i < 0 || n.dd >= Math.min(r, 2) + 0.8) && !excluded(x, z) && !taken(x, z, r); };
+    const clear = (x, z, r) => { const n = nrNear(x, z); return (n.i < 0 || n.dd >= Math.min(r, 2) + 0.8) && !excluded(x, z) && !taken(x, z, r) && !(LK.byBuilding && LK.byBuilding(x, z, r)); };
     const free = (p, r, maxRough) => p && clear(p.x, p.z, r) && rough(p.x, p.z, r) <= (maxRough == null ? 0.6 : maxRough);
     const claim = (p, r) => { mine.push([p.x, p.z, r]); return p; };   // (the trees and the builder's crowds kept clear of it at the end: keep())
     const spot = (ma, mb, side, exs, r, maxRough) => { for (let m = ma; m <= mb; m += 3) for (const ex of exs) { const p = pt(m, side, ex); if (free(p, r, maxRough)) return claim(p, r); } return null; };
@@ -124,14 +124,14 @@
     /* ---- the paddock behind the pits (left of the straight): canopies, each with its entrant's van or pick-up; cones at its gate ---- */
     let pads = 0;
     for (let m = -260; m <= -130 && pads < 6; m += 4) {
-      const p = pt(m, -1, 18 + (pads % 2) * 6); if (!free(p, 2.2, 0.7)) continue;
+      const p = [18, 24, 38, 44, 50, 56].map(ex => pt(m, -1, ex + (pads % 2) * 3)).find(q => free(q, 2.2, 0.7)); if (!p) continue;   // (behind the stands where they stand: js/world-bikernieki-stavbe.js)
       const c = Math.cos(p.rot), s = Math.sin(p.rot), vx = p.x + c * 5, vz = p.z + s * 5, van = clear(vx, vz, 2.2) && rough(vx, vz, 2) < 0.7;
       claim(p, 2.2); canopy(p, pick(TENTS), p.rot);
       if (van) { parkedCar(scen.get(vx, vz), vx, nrGround(vx, vz), vz, p.rot, pick(CARS), R() < 0.5 ? 4 : 5); st.vehicles++; mine.push([vx, vz, 2.4]); }
       if (R() < 0.6) man(p.x - p.ox * 1.8, p.z - p.oz * 1.8, p.ox, p.oz, pick(LK.shirts));
       pads++; m += 6;
     }
-    for (let m = -280; m <= -120 && !st.cones; m += 8) for (const ex of [10, 14]) { const p = pt(m, -1, ex);   // (a row of four at the paddock's gate)
+    for (let m = -280; m <= -120 && !st.cones; m += 8) for (const ex of [10, 14, 36, 42]) { const p = pt(m, -1, ex);   // (a row of four at the paddock's gate)
       if (!p || st.cones) continue; const xs = [0, 1, 2, 3].map(k => [p.x + Math.cos(p.rot) * k * 1.6, p.z + Math.sin(p.rot) * k * 1.6]);
       if (xs.every(([x, z]) => clear(x, z, 0.3))) for (const [x, z] of xs) { trafficCone(x, z); mine.push([x, z, 0.3]); } }
 

@@ -196,6 +196,16 @@ Mã Pí Lèng, dan dirke ob cesti QL4C (`js/world-mapileng-dan.js`, raziskava `d
 
 Odprto: barve ovir, stožcev, traku, jopičev in reševalnega vozila niso potrjene po virih (potrjene so samo policijske); ostanejo do vira.
 
+### `sacalobra-dan-dirke`
+
+Sa Calobra, dan dirke (`js/world-sacalobra-dan.js`, PR #1638, `index.html?…&dan=a|b|c`). Elementi so po pravilih (FIA, dodatek I) in navodilih za redarje. Na obeh koncih je cesta zaprta z znakom prepovedi in jeklenimi ograjami. Na drogovih so kontrolni znaki po 70 cm: rumen pomeni začetek cone, rdeč kontrolo, bež konec cone. Kjer gledalci ne smejo stati, je rdeč trak. Redarji nosijo oranžne jopiče, vozilo organizatorja ima rumeno luč. Vse stoji za zidci in nič ne trči; gledalcev ni več, napisov ni. V resnici se vozi navzgor, v igri navzdol, zato so elementi postavljeni na začetek in cilj igre. Obremenitev: klici 291 → 291, oglišča 894,5k → 896,9k. Slike so v `docs/slike/sacalobra-dan-dirke/`. Kaj naj bo?
+
+1. Redar in trak pri vsakem drugem ozkem ovinku (`a`, priporočeno).
+2. **Pri vsakem ovinku, trak tudi na notranji strani (`b`).**
+3. Samo zapore in kontrolni znaki, v ovinkih nič (`c`).
+
+Odgovor 14. 12. ob 20.36: **2** (`b`, zdaj privzeto). Obremenitev na svežem `main`: oglišča 855,3k (brez) → 859,0k (`b`), klici 291.
+
 ### `cusco-dan-dirke` (9. 12. 2026, PR #1680, odgovorjeno 9. 12. 2026 ob 17.35: B, izvedeno v privzetem)
 Cusco, Peru, dan dirke (`js/world-cusco-dan.js`, PR #1680; slike `docs/slike/cusco-dan-dirke/`): vse za črto ograje, brez trkov. Cesto so doslej zaprli samo ob junijskem praznovanju (policija, brez ograj), zato je bil predlog A; odločitev je B. Kaj naj bo?
 1. **A · policijska zapora (priporočeno):** policija, stožci in zapornice na startu in cilju, reševalci, gasilci; na odcepih stožca in policist.
@@ -401,6 +411,34 @@ Mombasa, dan dirke (`js/world-mombasa-dan.js`, raziskava `docs/proge/mombasa-dan
 
 En »ok« = B. **Odločeno 9. 12. (#1627): C**, vklopljeno; slika `docs/slike/mombasa-dan-dirke/C-1.webp`.
 
+### `pikesg-dan-dirke`
+
+Kamera za avtom, Pikes Peak na makadamu (#1849, `docs/proge/pikesg.md`, »Dan dirke«): dan dirke iz let makadama ob cesti, preprostejši od asfaltnega (#1702): prenosna stranišča, enobarvni šotori, stožci, redarji in lesene pregrade. Brez novih klicev risanja, nič ne trči. Slike (ista štiri mesta): `docs/slike/pikesg-dan-dirke-a.webp`, `-b.webp`, `-c.webp`. Kaj naj bo?
+
+1. **C: start, cilj, pet mest za gledalce in lesene pregrade (priporočeno).**
+2. B: start, cilj in mesta za gledalce, brez pregrad.
+3. A: samo start in cilj.
+4. Ne, odstrani.
+
+**Odločeno 22. 12. (stran Odločitve): C**, v kodi že privzeto.
+
+### `ujarras-hise`, `ujarras-google-stavbe`, `ujarras-visina`
+
+Tri vprašanja iz `docs/proge/ujarras.md` (»Vprašanja za uporabnika«), PR #2199. **Odgovorjeno 23. 12. 2026: B, B, B; narejeno v veji `dodelava/ujarras-odgovori-2312`**: (1) 28 dodatnih hiš iz Microsoft ML Buildings; (2) 154 stavb iz Google Open Buildings (odprta zbirka tlorisov, izrecno dovoljena; Google Maps, Earth in Street View ostanejo prepovedani); (3) cesta med 200 in 2000 m od starta višja po modelu višin, kar spremeni vožnjo.
+
+### `ujarras-dan-dirke`
+
+Dan dirke na progi Ujarrás (PR #1678, `js/world-ujarras-dan.js`; raziskava v `docs/proge/ujarras.md`, »Dan dirke«). Na cesti 224 dirke ni bilo; po virih so zapore (prometna policija, naprave po priročniku SIECA), postaje redarjev (Dodatek H FIA: vsaka vidi sosednji) in reševanje. Slike za vsako možnost (kamera za avtom): `docs/slike/ujarras-dan-dirke/` (`a|b|c-start`, `-ovinek`, `-zapora`, `-razgledisce`, `-cilj`). Obremenitev (`node tools/obremenitev.mjs ujarras --n 4`, šest točk, največ): prej 156 klicev / 516,6 tisoč oglišč, B 156 / 513,5 tisoč (po točkah največ +2 klica, ~+10 tisoč), C 157 / 527,7 tisoč (največ +2 klica, ~+39 tisoč); pod mejo ~300 klicev in ~900 tisoč oglišč. Preklop za ogled: `?dan=A|B|C`.
+
+1. A · samo to, kar viri imenujejo: 8 zapor stranskih cest (zapornici, stožci, prometnik v svetlo modrem), 19 postaj redarjev, reševalno in gasilsko vozilo ob startu, reševalno za ciljem, stožci, start in cilj.
+2. **B · A + zeleni trak okoli mest za gledalce in rdeče-beli na zunanji strani velikih ovinkov, nekaj ljudi pri razgledišču, nadstreški ob startu in cilju, svetel poltovornjak brez oznak ob štirih zaporah, sodi (priporočeno; najbližje virom).**
+3. C · B + jeklene ograje ob startu in cilju namesto traku, gume na zunanji strani ostrih ovinkov, senčniki in gasilni aparati na postajah, nadstrešek prve pomoči in vlečni poltovornjak pri razgledišču, dve prenosni kabini ob startu (običajno na takih dirkah, za Ujarrás ni vira).
+4. Ne, brez dneva dirke.
+
+**Odgovorjeno 23. 12. 2026: C, polno**; vklopljeno v veji `dodelava/ujarras-odgovori-2312` (na novi višini ceste največ 179 klicev in 510 tisoč oglišč, `tests/browser/perf.test.mjs`).
+
+Česar viri ne povedo (v B je priporočeno): **vozilo prometne policije ob zaporah**: (a) bel poltovornjak brez oznak (priporočeno, zdaj v B), (b) z modro lučjo na strehi, (c) brez vozila. Barve policijskih vozil v virih nismo našli.
+
 ## Preklic
 
 Ko uporabnik reče »prekliči zbiranje vprašanj« ali spremeni ure, seja na računu (in vsakem drugem, kjer je nastavljeno) izbriše ali spremeni štiri opravila (`list_triggers`, nato `delete_trigger` ali `update_trigger`), sejo zbiranja arhivira (`archive_session`) in tu v Stanju zapiše datum. Stran ostane.
@@ -464,6 +502,10 @@ Pregled 3. 12. 2026 (seja P40, biketraveler, samo branje): zakaj sta Trki M1 (#1
 - **C · več opreme:** A in jeklene ograje z gledalci, vodne pregrade, šotori, stranišča, zastavice, odr za kamero (v virih za Tunizijo niso potrjeni).
 - **Odločeno 9. 12. 2026 (#1621): B**, privzeto v kodi. Prej: en »ok« = A. Druga izbira: `World.ext.eljemDan.look = 'A'` ali `'C'` v `js/world-eljem-dan.js`.
 
+## balea-realizem
+
+23. 12. 2026, jure.kopac26 (nad #2189, veja `dodelava/balea-odgovori-2312`). **Odločeno 23. 12. 2026:** krpe z ravnim robom ob mostovih **B, popravi**; raztegnjen vzorec na strmih brežinah **B, popravi**; potok **ostane, kot je**. Vožnja enaka. Izvedeno: `docs/proge/balea.md`, »Odgovori 23. 12.«.
+
 ## dodelava-hiva
 
 7. 12. 2026 (dodelava Hiva, jure.kopac26, PR #1598). Hiva ima po #1598 vsa merila razen preleta.
@@ -489,6 +531,9 @@ Slike 1080×2340, Kolibri, mapa `docs/slike/garaza/odlocitve/`. Šipa A2 je nare
 3. **Spodnji 4 predali** (`predali-1..5.webp`, napisi ostanejo): **1** kot zdaj; **2** barvni rob po vrsti dela; **3** kovinski ročaj; **4** majhna ikona dela v kotu; **5** predal izbranega dela zasveti (priporočeno).
 4. **Ikoni »Avti | Kamioni«** (`ikoni-*.webp`, povečano na sredini): **A** polni silhueti (zdaj, priporočeno); **B** obrisi, izbrana polna; **C** silhueta in število vozil.
 5. **Drugi dotik luči** (`luc-0.webp` prvi dotik, `luc-a`, `luc-b`): **A** luč ugasne in meni se zapre (zdaj); **B** luč ugasne, meni ostane odprt (priporočeno: meni zapre NAZAJ).
+
+### `chapman-brezina` (23. 12. 2026, PR #2121, jure.kopac26) — **odločeno 23. 12.: B**
+Desni rob pri Chapmanu: **A** odprt pogled na morje brez brežine; **B** brežina nazaj, avto lahko zapelje nanjo, morje je tam zakrito. Izvedeno na veji `dodelava/chapman-odgovori-2312`; vožnja je enaka kot na `main`.
 
 ### `ella-riohondo-popis` (23. 12. 2026, jure.kopac26)
 
