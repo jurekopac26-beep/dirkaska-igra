@@ -105,6 +105,8 @@
     const { caGround, caSlope, vrNear, vrLC } = API, { scen, excluded } = ctx, st = { rebra: 0, plosce: 0, sopi: 0, grmi: 0 }, soft = C.soft && ctx.root && ctx.matV ? softScen(ctx.root, ctx.matV, ctx.hide) : scen, tla = C.fade && ctx.root ? fadeSoil(ctx.root) : null;
     if (!caGround || !vrNear || !vrLC) return st;
     const env = { near: vrNear, excluded };
+    // (C.ribFlat, Kotor's: a rib whose corners' ground differs by more than so many of its widths is not shown: on the edge of a steep fill its faces were drawn out into tall pale spikes)
+    const steep = (x, z, ax, az, hl, hw) => { let lo = 1e9, hi = -1e9; for (const [a, b] of [[-hl, -hw], [hl, -hw], [hl, hw], [-hl, hw]]) { const y = caGround(x + ax * a - az * b, z + az * a + ax * b); lo = Math.min(lo, y); hi = Math.max(hi, y); } return hi - lo; };
     const ok = (x, z) => { const c = vrLC(x, z), sl = caSlope(x, z); if (c === 3 || c === 5 || c === 6 || sl > C.maxSl) return 0; return C.share(c, x, z); };
     walk(env, seed, C.step, C.reach, 1.8, ok, (gx, gz, k, R, free) => {
       const c = vrLC(gx, gz), sl = caSlope(gx, gz), e = 1.2, dx = caGround(gx + e, gz) - caGround(gx - e, gz), dz = caGround(gx, gz + e) - caGround(gx, gz - e), dl = Math.hypot(dx, dz);
@@ -116,7 +118,7 @@
           const u = (R() - 0.5) * 3.2, v = (q - (cnt - 1) / 2) * (1.6 + R() * 1.1), x = gx + ax * u + cx * v, z = gz + az * u + cz * v, len = (2.5 + R() * 4) * rk, w = (1.3 + R() * 1.6) * rk, h = 0.28 + R() * 0.42, t = R();
           if (!free(x, z, 2.2 + len * 0.5)) continue;
           const wob = (R() - 0.5) * 0.5, c0 = Math.cos(wob), s0 = Math.sin(wob);
-          rib(C.noRib && C.noRib.includes(vrLC(x, z)) ? scen.brezSkal || { triO() {} } : scen.get(x, z), caGround, x, z, ax * c0 - az * s0, ax * s0 + az * c0, len, w, h, vary(dk(C.rock[Math.floor(t * C.rock.length)], C.pale), R, 0.025), R); st.rebra++; }
+          rib((C.noRib && C.noRib.includes(vrLC(x, z))) || (C.ribFlat && steep(x, z, ax, az, len / 2, w / 2) > C.ribFlat * w) ? scen.brezSkal || { triO() {} } : scen.get(x, z), caGround, x, z, ax * c0 - az * s0, ax * s0 + az * c0, len, w, h, vary(dk(C.rock[Math.floor(t * C.rock.length)], C.pale), R, 0.025), R); st.rebra++; }
       }
       if (rb < C.slab && sl < 0.38 && c !== 1 && free(gx, gz, 4.5)) { const rr = 1.5 + R() * 2, cl = vary(C.bare, R, 0.025); if (tla) tla.add(caGround, gx, gz, rr, cl, R, 0.09); else soil(scen, caGround, gx, gz, rr, cl, R, 0.09); st.plosce++; }   // the bare ground
       if (c === 1 && !C.woodTufts) return;
@@ -137,7 +139,7 @@
      serpentines are all in view at once. */
   if (API.PL_LOOK && API.PL_LOOK.kotor) chain(API.PL_LOOK.kotor, (ctx) => {
     const L = API.PL_LOOK.kotor, P = API.VR;
-    ctx.out.rob = karst(ctx, 9511, { step: 3, reach: 20, rocky: 0.6, wood: 0.55, slab: 0.3, tufts: 3, scrub: 0.14, maxSl: 1.6, woodTufts: true, pale: 1.03, sides: 4,
+    ctx.out.rob = karst(ctx, 9511, { step: 3, reach: 20, rocky: 0.6, wood: 0.55, slab: 0.3, tufts: 3, scrub: 0.14, maxSl: 1.6, ribFlat: 1, woodTufts: true, pale: 1.03, sides: 4,
       rock: L.rockCols, bare: [0.72, 0.71, 0.66], dry: [0.66, 0.61, 0.42], gold: [0.78, 0.7, 0.44], shrub: [0.22, 0.29, 0.16],
       share: (c, x, z) => (c === 1 ? 0.6 : 0.75) * (0.55 + 0.45 * sstep(0.3, 0.7, P.c2(x * 1.3 + 40, z * 1.3 - 90))) });
   });

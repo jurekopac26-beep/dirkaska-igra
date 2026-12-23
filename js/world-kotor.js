@@ -18,6 +18,16 @@
   // stands the wall on the lower leg's shelf, as on the other passes, and plants nothing between the legs. Kotor's alone: set here, not
   // in js/world-prelaz.js.
   LK.bkCap = 0;
+  LK.cragSit = 1; LK.bkEnd = 1; LK.wlEnd = 0.5; LK.footSteep = 1.2; LK.archFoot = 1;
+  // (cragSit: a stone stands on the lowest ground under it, none hangs over the slope; bkEnd, wlEnd: a wall between the legs runs out into the
+  // ground at its ends; archFoot: a gantry's post and a finish flag's pole past a wall stand on the ground below it)
+  // no crag of the slope on the car park, on the viewpoints' plots nor where the rescue van and the tow truck wait halfway
+  // (js/world-kotor-dan.js; one stood through them)
+  { const pre0 = LK.pre; let keep = [];
+    LK.pre = function (k) { const T = API.T; keep = ((k.P && k.P.pads) || []).slice();
+      for (const m of [2495, 2500]) { const i = T.idx(T.startS + m), o = T.bl[i] + 3.5; keep.push({ x: T.px[i] - T.nx[i] * o, z: T.pz[i] - T.nz[i] * o, r: 3.5 }); }
+      if (pre0) pre0.call(this, k); };
+    LK.noCrag = (x, z, q) => keep.some(p => Math.hypot(p.x - x, p.z - z) < p.r + q); }
 
   // the bay's grid (tools/proga/kotor-zaliv.py): heights above the sea, 0.5 m steps from -50 m, big-endian uint16 in base64; wet: runs of
   // dry and wet nodes in row order (the sea: the coastline's side near the shore, the model's flat 0 m away from it)
