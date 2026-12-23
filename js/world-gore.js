@@ -38,6 +38,16 @@
   let S = DEF, SN = 1, SNL = 1e9;   // (the style of the build under way; snow everywhere (1) or above SNL)
   const GCOL = [0, 0, 0];
 
+  // moss on a boulder just drawn into g (its vertices from c0 on in g.N): thick on the faces that look up, in patches on the sides (a face
+  // whole or not at all, from where it stands: no random stream is drawn from, no vertex added)
+  function mossOn(g, c0, col, x, z) {
+    const w = g.A ? 4 : 3;
+    for (let i = c0; i < g.N.length; i += 9) {   // (a triangle: three vertices with one normal)
+      const h = rpHash(Math.round(x * 10) + i - c0, Math.round(z * 10)), k = clamp(sstep(0.1, 0.75, g.N[i + 1]) + (h - 0.6) * 0.7, 0, 0.9), t = 0.85 + 0.3 * rpHash(Math.round(z * 10), Math.round(x * 10) + i - c0);
+      for (let v = 0; v < 3; v++) { const c = (i / 3 + v) * w; for (let q = 0; q < 3; q++) g.C[c + q] = lerp(g.C[c + q], col[q] * t, k); }
+    }
+  }
+
   /* ---------------- the ground's colour (times the grit map): snow (blue in the hollows, rock showing on the steep faces, the ski runs groomed and
      brighter, the village's ploughed patches greyer, a slushy verge) or, where there is none, the land cover's own colours ---------------- */
   function snowAt(x, z, A, ny) {
@@ -801,13 +811,13 @@
 
     /* ---- the rock: grey boulders at the foot of the cuts and tors on the steep slopes beside the road (snow on their tops) ---- */
     if (S.rocks) {
-      const RV = rng(S.seed * 7 + 7), grey = [[0.6, 0.6, 0.58], [0.56, 0.55, 0.52], [0.64, 0.63, 0.6], [0.52, 0.52, 0.5]];
+      const RV = rng(S.seed * 7 + 7), grey = S.rocks.cols || [[0.6, 0.6, 0.58], [0.56, 0.55, 0.52], [0.64, 0.63, 0.6], [0.52, 0.52, 0.5]], moss = S.rocks.moss;   // (rocks: true, or { cols: four colours of the stone, moss: the moss's colour }: Tapini. The same boulders in the same places, only their colours)
       API.ROCK_SMOOTH = false;
       for (let s = 10; s < T.len - 10; s += 8) for (const side of [-1, 1]) {
         if (RV() > 0.3) continue;
         const o = 1.6 + Math.pow(RV(), 1.5) * 30, [x, z] = onSide(s, side, o), sz = 0.4 + RV() * 1.2; if (vrNear(x, z).dd < sz + 0.6 || excluded(x, z, 1) || isRun(x, z)) continue;
         const y = vrGround(x, z), sl = vrSlope(x, z); if (sl < 0.35 && vrLC(x, z) !== 4) continue;
-        const g = naSR(x, z) ? off : scen.get(x, z), rot = RV() * TAU; rock(g, x, y + sz * 0.3, z, sz * 1.25, sz, sz, rot, vary(grey[Math.floor(RV() * grey.length)], RV, 0.1), RV, 0.28);
+        const g = naSR(x, z) ? off : scen.get(x, z), c0 = g.N.length, rot = RV() * TAU; rock(g, x, y + sz * 0.3, z, sz * 1.25, sz, sz, rot, vary(grey[Math.floor(RV() * grey.length)], RV, 0.1), RV, 0.28); if (moss) mossOn(g, c0, moss, x, z);
         if (SN) rock(g, x, y + sz * 0.62, z, sz * 1.0, sz * 0.32, sz * 0.8, rot, [0.94, 0.95, 0.99], RV, 0.2);
       }
     }
@@ -818,6 +828,7 @@
       const RA = rng(S.seed * 7 + 11 + A.kind.length), geo = animalGeo(A.kind), fly = !AN[A.kind] || !AN[A.kind][3];
       if (fly) { const im = new THREE.InstancedMesh(geo, matV, A.n); im.castShadow = true; im.frustumCulled = false; root.add(im);
         const list = []; for (let k = 0; k < A.n; k++) { const i = T.idx(RA() * T.len); list.push({ cx: T.px[i] + (RA() - 0.5) * 60, cz: T.pz[i] + (RA() - 0.5) * 60, cy: T.hy[i] + 25 + RA() * 25, r: 20 + RA() * 25, v: 0.15 + RA() * 0.1, ph: RA() * TAU }); }
+        if (A.clear) for (const b of list) for (let q = 0; q < 48; q++) b.cy = Math.max(b.cy, vrGround(b.cx + Math.cos(q * TAU / 48) * b.r, b.cz + Math.sin(q * TAU / 48) * b.r) + A.clear);   // (clear: metres over the ground at least, a hill beside the road: Tapini)
         birds.push({ im, list, k: A.kind === 'condor' ? 1 : 0.45 }); nAnimal += A.n; continue; }
       const ic = new IChunks(geo, matV, 128); let n = 0, tries = 0;
       while (n < A.n && tries++ < A.n * 40) { const s = RA() * T.len, side = RA() < 0.5 ? -1 : 1, [x0, z0] = onSide(s, side, 2 + RA() * 18), herd = 1 + Math.floor(RA() * 4);
