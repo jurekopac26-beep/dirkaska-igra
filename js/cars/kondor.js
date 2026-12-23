@@ -114,7 +114,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         let lip = false;   // (the stock splitter drawn: no garage kit fitted, so the stock under-box of the tail too)
         K.part('bumperF', () => {
           K.deli('maska', () => K.grille(2.383, 0.38, 0, 1.1, 0.22, { slats: 5, frame: [0.7, 0.71, 0.73] }));   // (the garage's grille in the mouth: mounts.maska)
-          K.deli('aero', () => { K.box(2.3, 0.15, 0, 0.28, 0.025, 1.9, 0, DK); lip = true; });   // (the garage's kit in its place: mounts.aero)
+          K.deli('aero', () => { K.box(2.3, 0.225, 0, 0.28, 0.025, 1.9, 0, DK); lip = true; });   // (the garage's kit in its place: mounts.aero)
           K.deli('relijske_luci', () => {});   // (stock: none)
         }, { hinge: [[2.25, 0.3, -0.8], [2.25, 0.3, 0.8]] });
         K.deli('zmigavci', () => {});   // (stock: none)
@@ -316,10 +316,10 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
               if (mid || z1 * sd > 0) tube([0.86, 0.27, sd * PZ], [x1, 0.236, z1], 0.024, EXH, hi ? 5 : 4);
               else { const xm = fit === 6 ? 0.42 : 0.74; tube([0.86, 0.27, sd * PZ], [xm, 0.214, sd * 0.02], 0.024, EXH, hi ? 5 : 4); tube([xm, 0.214, sd * 0.02], [x1, 0.236, z1], 0.024, EXH, hi ? 5 : 4); } }
             if (hi) {
-              K.cyl([1.44, 0.215, -0.3], [1.44, 0.215, 0.3], 0.016, ALU2, { n: 6, capA: null, capB: null });   // the steering rack under the sump, its track rods
+              K.cyl([1.44, 0.215, -0.39], [1.44, 0.215, 0.39], 0.016, ALU2, { n: 6, capA: null, capB: null });   // the steering rack under the sump, its track rods
               for (const sd of [-1, 1]) {
-                K.bar([1.44, 0.215, sd * 0.39], [1.42, 0.25, sd * 0.7], 0.008, STL, { n: 3 });
-                K.bar([1.0, 0.25, sd * 0.4], [1.3, 0.222, sd * 0.68], 0.013, STL, { n: 3 });   // the front arms' rear legs
+                K.bar([1.44, 0.215, sd * 0.39], [1.34, 0.27, sd * 0.7], 0.008, STL, { n: 3 });
+                K.bar([1.0, 0.25, sd * 0.4], [1.3, 0.222, sd * 0.62], 0.013, STL, { n: 3 });   // the front arms' rear legs
                 K.bar([-1.36, 0.205, sd * 0.3], [-1.55, 0.215, sd * 0.68], 0.013, STL, { n: 3 });   // the rear arms' second legs
                 K.bar([0.5, own ? 0.275 : 0.236, sd * 0.1], [0.5, FY - 0.004, sd * 0.5], 0.014, STL, { n: 3 });   // the gearbox's mount, across the recess to the floors
                 pan(-0.82, -0.18, HY - 0.004, sd * PZ - 0.058, sd * PZ + 0.058, ALU);   // the heat shields over the middle silencers
