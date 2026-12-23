@@ -205,9 +205,9 @@
  "medeu": {
   "calls": 167,
   "maxCalls": 198,
-  "kverts": 483,
-  "maxKverts": 558,
-  "jsMs": 1.92
+  "kverts": 485,
+  "maxKverts": 563,
+  "jsMs": 2.52
  },
  "ella": {
   "calls": 178,
