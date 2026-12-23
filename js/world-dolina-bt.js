@@ -19,10 +19,11 @@
   const lineD = (L, o, x, z) => { let m = 1e18; for (let k = o; k + 3 < L.length; k += 2) { const ax = L[k], az = L[k + 1], bx = L[k + 2] - ax, bz = L[k + 3] - az, t = clamp(((x - ax) * bx + (z - az) * bz) / (bx * bx + bz * bz || 1), 0, 1), dx = x - ax - bx * t, dz = z - az - bz * t, d = dx * dx + dz * dz; if (d < m) m = d; } return Math.sqrt(m); };
 
   /* the land's colours where the track has no far view to take them from: (A: the height above the sea, sl: the slope, q: noise -0.5..0.5,
-     x, z, def) -> [r, g, b]; hz: the haze's [floor, rise] with the distance */
+     x, z, def) -> [r, g, b]; hz: the haze's [floor, rise] with the distance; bel (only Killar): the haze's [most, from, to], m from the
+     far plane: the slope 170-440 m away keeps its own colour, else it stood white in front of the clearer land behind it */
   const LAND = {
     // Killar (Pangi, the Chenab's gorge): dry olive and straw slopes, grey-brown schist and scree on the steep faces, the silty river below
-    killar: { hz: [0.3, 0.5], col(A, sl, q, x, z, def) {
+    killar: { hz: [0.3, 0.5], bel: [0.55, -90, 40], col(A, sl, q, x, z, def) {
       let c = mix3([0.4, 0.39, 0.25], [0.5, 0.45, 0.3], clamp(0.5 + q * 1.6, 0, 1));
       c = mix3(c, [0.27, 0.33, 0.19], sstep(2260, 2120, A) * 0.6);   // (greener towards the river: the fields and trees of the valley's floor)
       c = mix3(c, [0.43 + q * 0.06, 0.39 + q * 0.05, 0.34], sstep(0.55, 1.05, sl));
@@ -91,12 +92,12 @@
     mesh.onBeforeRender = (r, sc) => { if (sc && sc.fog) U.uHz.value.copy(sc.fog.color); };
     out.root.add(mesh);
     const hz = (F && F.hz) || (land && land.hz) || [0.3, 0.5];
-    return { mesh, P0, rim, cx: 1e9, cy: 0, cz: 0, cf: 0, hz };
+    return { mesh, P0, rim, cx: 1e9, cy: 0, cz: 0, cf: 0, hz, bel: land && land.bel };
   }
 
   /* the haze of a node D m from the camera: the fog's own colour where the near world's fog ends (cam.far - 40, js/render.js), clearing
      over the next 260 m to the far views' haze (its floor and its rise with the distance) */
-  const haze = (D, far, H0, H1) => { const s = sstep(far - 90, far + 170, D); return 1 - s * (1 - (H0 + H1 * (1 - Math.exp(-Math.max(0, D - 500) / 5000)))); };
+  const haze = (D, far, H0, H1, B) => { const s = B ? sstep(far + B[1], far + B[2], D) : sstep(far - 90, far + 170, D), t = B ? B[0] : 1; return t - s * (t - (H0 + H1 * (1 - Math.exp(-Math.max(0, D - 500) / 5000)))); };
 
   // each frame (World.update): the nodes onto the camera's lines of sight, 5 m in front of where the far view puts a node as far away
   function update(V, cam) {
@@ -108,7 +109,7 @@
     for (let v = 0, k = 0; k < P0.length; v++, k += 3) { const dx = P0[k] - c.x, dy = P0[k + 1] - c.y, dz = P0[k + 2] - c.z, D = Math.max(1, Math.hypot(dx, dy, dz));
       if (D < 170) { p[k] = c.x; p[k + 1] = c.y - R0; p[k + 2] = c.z; hz[v] = 1; continue; }   // (round the camera, where the near world stands: gathered into one point under it, all haze; else a cell under the camera, its corners on every side, would cut across the view)
       const r = R0 + (R1 - R0) * (1 - Math.exp(-Math.max(0, D - 400) / 3000)), f = r / D;
-      p[k] = c.x + dx * f; p[k + 1] = c.y + dy * f; p[k + 2] = c.z + dz * f; hz[v] = Math.max(V.rim[v], haze(D, cam.far, H0, H1)); }
+      p[k] = c.x + dx * f; p[k + 1] = c.y + dy * f; p[k + 2] = c.z + dz * f; hz[v] = Math.max(V.rim[v], haze(D, cam.far, H0, H1, V.bel)); }
     g.attributes.position.needsUpdate = true; g.attributes.aHz.needsUpdate = true;
   }
 
@@ -126,7 +127,7 @@
       update(V, cam);
       if (F.cx !== a || F.cy !== b || F.cz !== c || F.cf !== f) {   // (the far view moved its nodes and set their haze anew)
         const hz = F.mesh.geometry.attributes.aHz.array, P0 = F.P0, p = cam.position, H0 = V.hz[0], H1 = V.hz[1];
-        for (const k of near) { const D = Math.hypot(P0[k * 3] - p.x, P0[k * 3 + 1] - p.y, P0[k * 3 + 2] - p.z); hz[k] = Math.max(hz[k], haze(D, cam.far, H0, H1)); }
+        for (const k of near) { const D = Math.hypot(P0[k * 3] - p.x, P0[k * 3 + 1] - p.y, P0[k * 3 + 2] - p.z); hz[k] = Math.max(hz[k], haze(D, cam.far, H0, H1, V.bel)); }
         F.mesh.geometry.attributes.aHz.needsUpdate = true; }
     };
   }

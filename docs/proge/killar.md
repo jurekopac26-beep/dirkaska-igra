@@ -57,7 +57,7 @@ Popis na #1627; samo videz (`js/world-killar.js`), os, višine in širina ceste,
 - **Podorna mreža**: spodnji rob poravnan po pobočju (prej cikcak); drevesa in skale v pas mreže ne sežejo več.
 - **Kamni ob robu** (1798, 1800, 2284 m): samo na desni, gorski strani (levo je prepad; stran po višinskem modelu, os ceste po OSM), ob vznožju vseka, 0,7–1,6 m za črto ograje (`T.br`), torej ~3–5,5 m od roba vozišča, ne več na njem.
 - **Slike** (levo prej, desno zdaj; 200, 2280, 4000, 4200 m): `docs/slike/killar/popis-pred-po.webp`.
-- **Čaka odločitev ali vir**: svoje silhuete cedre, bora, oreha in topola (možnosti s slikami), kolesnici na makadamu (vira ni), ostre rumene zaplate in razpotegnjena tekstura na strminah, svetlo pobočje pri 2550 m.
+- **Čaka odločitev ali vir**: svoje silhuete cedre, bora, oreha in topola (možnosti s slikami), kolesnici na makadamu (vira ni), ostre rumene zaplate in razpotegnjena tekstura na strminah.
 
 ### Druga faza: bolj podobno resnici (23. 12. 2026)
 
@@ -79,6 +79,6 @@ Vprašanja za uporabnika (slika: `docs/slike/killar/realizem-vprasanja.webp`; zg
 1. **Višina ceste na 1850–3650 m** (zgornji sliki): A pusti (priporočeno, vožnja ostane enaka); B znova izračunaj višine po modelu (spremeni vožnjo, rabi nov `def.floor` in golden).
 2. **Ostre rumene zaplate ob cesti** (vse slike): A pusti; B mehkejši rob in barva bliže tlom (koda je skupna z drugimi progami, zato samo za Killar).
 3. **Razpotegnjena tekstura na strmini pod cesto** (2100 m levo): A pusti; B tekstura po strmini za Killar.
-4. **Svetlo sivo pobočje pod cesto** (2500 in 2600 m levo): A pusti; B barva skale kot drugod ob progi (vira za barvo na tem mestu ni).
+4. **Svetlo sivo pobočje pod cesto** (2500 in 2600 m levo): rešeno 23. 12. 2026 (B543), bila je napaka v risanju, ne barva skale. Groba mreža doline (`js/world-dolina-bt.js`) je pobočju 170–440 m od kamere dala skoraj polno barvo meglice, zemlji za njim pa manj, zato je bližnje pobočje stalo belo pred jasnejšim ozadjem. Barve tal na tem mestu so 0,18–0,43 (ne sneg, ne svetla skala). Zdaj ima Killar svojo mejo (`bel`): bližnje pobočje dobi največ 55 % meglice. Isto se je videlo še pri 1400, 2800, 3100, 3700 in 4300 m; popravljeno skupaj, druge proge enake. Slika pred in potem (2500 in 2800 m): `docs/slike/killar/brezina-pred-po.webp`.
 
 Opaženo, ni popravljeno: posamezni kamni tik čez rob visijo 0,4–2,3 m nad tlemi (~506, 1276, 4097 m; skupna koda `js/world-chase-bt50.js`, `js/world-chase-bt81.js`); nazobčan temen rob za ograjo pri 1470 m (vzrok ni dokazan); snop žarometa ponoči odreže dvignjeni rob vozišča (203 m; enako pred popravkom).
