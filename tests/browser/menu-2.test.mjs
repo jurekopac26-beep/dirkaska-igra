@@ -457,6 +457,10 @@ await menuTest('menu 2/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     await click(page, 'weather:dry');
     const t0 = await ev(page, 'const i = MenuVreme.info(); return [i.settled, i.ws.snow];');
     await page.waitForTimeout(3000);
+    // (the fade is closed by the first frame drawn after its end (2.45 s): on a loaded runner that frame can still be on its way at 3 s, the
+    // snow at 0 but not settled (job 157335540559). So up to two of the menu's frames more; a fade longer than 3 s is still seen)
+    await page.evaluate(() => { window.__f3 = MenuVreme.info().frames; });
+    await page.waitForFunction(() => { const i = MenuVreme.info(); return (i.settled && !i.moving) || i.frames >= window.__f3 + 2; }, null, { timeout: 10000 }).catch(() => {});
     const t1 = await ev(page, INK + 'const i = MenuVreme.info(); return { settled: i.settled, moving: i.moving, snow: i.ws.snow, air: ink(q("#mn > canvas.wxair")), ui: ink(q("#mn > canvas.wxui")) };');
     T.check('Snow to Dry: a fade (the snow still there at first), in 3 s gone and nothing moving', !t0[0] && t0[1] > 0.5 && t1.settled && !t1.moving && t1.snow === 0 && t1.air === 0 && t1.ui === 0, JSON.stringify({ t0, t1 }));
     // under the Earth it rests; closed: it moves again
@@ -610,7 +614,7 @@ await menuTest('menu 2/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
 
 
   // 5a2. the row's mode and difficulty (the user, 16. 11. 2026): a tap the next one, no window (Chapman's Peak: Classic race, Street race,
-  //      Police chase, round again; Endless traffic, which it has not, skipped; Spa, a circuit: Classic race alone, a tap leaves it so); Easy,
+  //      Police chase, Endless traffic (its road too: Core.EN.tracks), round again; Kotor: Endless traffic, which it has not, skipped; Spa, a circuit: Classic race alone, a tap leaves it so); Easy,
   //      Medium, Hard, Super hard, round again. Police chase, Race!: the side first, in the race weekend's frame: the getaway chosen, the
   //      police's page grey; a tap on it chooses it, Back to the tracks, Race! again: the police remembered, Race! the pursuit (the player's
   //      patrol car, js/zabava/lov.js); on its side the pad's LB and RB the sides, Start the getaway's race in the police mode
@@ -627,11 +631,11 @@ await menuTest('menu 2/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     // (the row's cells, their left and width: a mode's change moves none of them, as the difficulty's; the user, 7. 12. 2026)
     const cells = () => ev(page, 'return [...root.querySelectorAll(".trow > div")].map(e => { const r = e.getBoundingClientRect(); return e.className.split(" ")[0] + ":" + r.left.toFixed(1) + "/" + r.width.toFixed(1); }).join(" ");');
     const seen = [await row(page)], at = [await cells()];
-    for (let k = 0; k < 3; k++) { await click(page, 'rmode-next'); seen.push(await row(page)); at.push(await cells()); }
+    for (let k = 0; k < 4; k++) { await click(page, 'rmode-next'); seen.push(await row(page)); at.push(await cells()); }
     T.check('the row\'s mode, a tap: no cell of the row moves (the last cell, the opponents or the police, as wide in every mode)',
       at.every(x => x.replace(/ (opp|pol|gt|clk):/, ' last:') === at[0].replace(/ (opp|pol|gt|clk):/, ' last:')), JSON.stringify(at));
-    T.check('the row\'s mode, a tap: the next one the track has, no window (Chapman\'s Peak: Classic race, Street race, Police chase, Classic race again; Endless traffic skipped)',
-      JSON.stringify(seen.map(r => r.md)) === '["Classicrace","Streetrace","Policechase","Classicrace"]' && JSON.stringify(seen.map(r => r.mode)) === '["race","duel","chase","race"]' &&
+    T.check('the row\'s mode, a tap: the next one the track has, no window (Chapman\'s Peak: Classic race, Street race, Police chase, Endless traffic, Classic race again)',
+      JSON.stringify(seen.map(r => r.md)) === '["Classicrace","Streetrace","Policechase","Endlesstraffic","Classicrace"]' && JSON.stringify(seen.map(r => r.mode)) === '["race","duel","chase","endless","race"]' &&
       seen.every(r => !r.sheet && !r.popup && r.at === 'chapman'), JSON.stringify(seen));
     const ds = [];
     for (let k = 0; k < 4; k++) { await click(page, 'diff-next'); ds.push(await row(page)); }
@@ -671,6 +675,18 @@ await menuTest('menu 2/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     T.check('Spa (a circuit, Classic race alone): a tap on the mode leaves it, no window', m0[2] === 'spa' && m0[0] === 'Classicrace' && m1[0] === 'Classicrace' && m1[1] === 'race' && !m1[2], JSON.stringify({ m0, m1 }));
     await ctx.close();
     T.check('no page errors on Spa\'s row', !real(errors).length, real(errors).join(' | '));
+  }
+  {   // (Kotor, a road without Endless traffic: the tap after Police chase skips it, Classic race again)
+    const { ctx, page, errors } = await open({ intro: 0, track: 'kotor', mode: 'race', lastTrack: 'kotor' }, { width: 360, height: 640 });
+    await ready(page);
+    await click(page, 'single');
+    const md = () => ev(page, 'return [root.querySelector(".trow .md").textContent, Menu.debug().mode, Menu.debug().list[Menu.debug().trackIdx], !!root.querySelector(".sheet, .intro")];');
+    const seen = [await md()];
+    for (let k = 0; k < 3; k++) { await click(page, 'rmode-next'); seen.push(await md()); }
+    T.check('Kotor (a road without Endless traffic): Classic race, Street race, Police chase, Classic race again; Endless traffic, which it has not, skipped, no window',
+      JSON.stringify(seen.map(r => r[0])) === '["Classicrace","Streetrace","Policechase","Classicrace"]' && JSON.stringify(seen.map(r => r[1])) === '["race","duel","chase","race"]' && seen.every(r => r[2] === 'kotor' && !r[3]), JSON.stringify(seen));
+    await ctx.close();
+    T.check('no page errors on Kotor\'s row', !real(errors).length, real(errors).join(' | '));
   }
   {
     const { ctx, page, errors } = await open({ intro: 0, track: 'chapman', mode: 'police', lastTrack: 'chapman' }, { width: 640, height: 360 });

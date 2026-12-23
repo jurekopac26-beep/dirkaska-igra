@@ -7,11 +7,14 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
+| Notranjost MIŠKE na ravni KOLIBRIJA (sedeži, volan, armaturna plošča, pedala, ročica, obloge, tla) | partyslo | `notranjost/miska` | #1927 | Ready 22. 12.: popravek po pregledu (zadnja klop znotraj sten zadnjih kolotekov), spojen svež `main`; brskalniška `cars-ui` in `garage` v CI, golden prek `golden.yml` |
+| »Zaščite« v CI: preveri končno spremembo in sporočilo združitve, ne starih commitov (uporabnik 22. 12.) | jure.kopac26 | `testi/zascite-koncna` | #2075 | osnutek 22. 12.: narejeno, čaka pregled koordinacije |
 | CI hitreje: poteki samo za Ready PR, »Meja telefona« po oznaki, Hitri krog s toliko deli, kot jih rabi (uporabnik 22. 12.) | jure.kopac26 | `popravek/ci-hitreje` | #1918 | Ready 22. 12.: samo `.github/workflows/`, povezani testi in actionlint zeleni |
 | Rdeč `main`: nestabilna testa `perf` (`gneca-spa`, 243 klicev ob meji 238) in `denar` (obvestilo izgine po 6 s); samo testa, `docs/nestabilni-testi.md`, 16 in 17 | partyslo | `popravek/gneca-spa-nestabilen` | #1835 | popravljeno 21. 12.: Spa v 8 od 8 zagonih 204 (največ 212); meja in golden ista |
 | Popravek rdečega `main`: kit.test.js (medved), odsevnika iz `avti-realizem.js` (#1618) v četrtinah | biketraveler | `popravek-main-kit-medved` | #1795 | Ready 21. 12.: odsevnika na `bumperR`, kit in povezani zeleni |
-| Popravek `main`: v dirki na telefonu (Android) še vedno ni zvoka, #1793 ni pomagal | jure.kopac26 | `popravek/zvok-dirka-telefon` | #1865 | osnutek 22. 12.: dirka sama preverja zvok, glasnost popravi, mrtev kontekst zgradi znova; v emulaciji napake ni, zato potrdi šele preizkus na telefonu |
 | Popravek `main`: zvok v dirki (telefon Android: brez zvoka na vseh progah, v garaži zvok dela; Koordinacija 20. 12.) | biketraveler | `popravek/zvok-main` | #1793 | osnutek 20. 12.: samozagon konteksta med dirko + utrditev odklepa; povezani 12/12, sound, zvok-dirka, menu-zvok zeleni |
+| V dirki na telefonu ni zvoka: **vzrok na uporabnikovem telefonu še ni znan**. Stanje zvoka v vsakem poročilu Napake in v posnetku `.rrp`; `sw.js` ne obdrži stare datoteke pod novim žigom; dirka pove, če je zvok izklopljen | jure.kopac26 | `popravek/zvok-main-3` | #2047 | Ready 22. 12.: diagnostika in varovalka, ne dokazan popravek; čaka poročilo ali posnetek s telefona |
+| Nestabilen `menu.test.mjs`: iztek v `openGame` (180 s); drugo odpiranje brez odprte prve strani, ob izteku izpis, na kaj čaka; samo testi, `docs/nestabilni-testi.md` 20 | jure.kopac26 | `popravek/odpiranje-igre` | #2086 | osnutek 22. 12.: povezani 4 od 4, `menu.test.mjs` 94 od 94 |
 | Ngorongoro: optimizacija ngFar, prelet proge | biketraveler | `dodelava/ngorongoro` | #1245 | v delu 15. 12. (biketraveler): spoj svežega `main`, rdeči testi, nato Ready |
 | Garaža: deli GADA 7L (izpuh iz garaže, 35. mesto od 38; dodelil #382) | biketraveler | `garaza/gad-deli` | #1885 | 22. 12.: mesto `auspuh` (35 od 38), pregled delov 15/15, povezani testi 8 od 8; čaka CI in Združevanje |
 | Hitrejše združevanje: »Zasluge« v `docs/zasluge/`, opozorilo za golden v PR, `spoji-main` znova ustvari ustvarjene datoteke ob sporu (uporabnik 19. 12.) | partyslo | `claude/hitrejse-zdruzevanje` | #1788 | osnutek, povezani testi zeleni 19. 12. |
@@ -73,11 +76,16 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Dan dirke Envalira (UKAZ 15.55) | jure.kopac26 | dodelava/envalira-0912 | #1692 | narejeno 9. 12. (možnost C v kodi po odločitvi 17.35, kartica `envalira-dan-dirke`); pregled #1621 opravljen, čaka združitev. |
 | Isuna, Butan: dan dirke (Pregled 16.25, #1627) | croatiadata | `dodelava/isuna-dan-dirke` | #1716 | Ready 9. 12.: Matej izbral C (polno, #1626); združi po #1688 |
 | Kildare, Irska: dan dirke (Pregled 16.25, #1627) | croatiadata | `dodelava/kildare-dan-dirke` | #1719 | v delu 9. 12.; združi po #1650 |
+| Skupna antena pri sedmih avtih: palica iz `js/avti-realizem.js` štrli iz odprtega kokpita (LISICA, GAD, LEV KABRIO, BIZON, BLISK) ali križa serijsko anteno (LEV, KOZOROG); odstranjena (uporabnik 22. 12., kartica `antena-kabrio-1924-2212`: A). BLISK tudi brez obeh skupnih brisalcev (kartica `blisk-brisalec-2212`: 1) | partyslo | `popravek/antena-odprti-avti` | #2048 | narejeno 22. 12. v `js/avti-realizem.js`; čaka »Ready« in združitev (uredi Združevanje po 0.00) |
 | Hakone, Japonska: dan dirke (Matej 16.25–17.05, #1627) | croatiadata | `dodelava/hakone-dan-dirke` | #1720 | v delu 9. 12.; združi po #1171 |
 | Ngorongoro, Tanzanija: dan dirke (odločitev `dd-ngorongoro`; Pregled 16.25, #1627) | croatiadata (prevzel od partyslo) | `dodelava/ngorongoro-dan-dirke` | #1729 | C (Matej 9. 12.), Ready; združi neodvisno |
 | Bathurst, Avstralija: dodelava po merilu (prelet proge, P1003) | biketraveler | `dodelava/bathurst-merilo` | #1723 | v delu 9. 12. |
 | Kotor, Črna gora: dan dirke (Pregled 16.25, #1627) | biketraveler | `dodelava/kotor-dan-dirke` | #1713 | v delu 9. 12. |
 | Izoard, Francija: dodelava z dnem dirke (`js/world-izoard-dan.js`) | partyslo | `dodelava/izoard` | #1248 | v delu 18. 12.: spojen `main`, proračun telefona. Živa pot je #1248 (#1323 ima starejši Izoard). |
+| LEVK v enem PR: notranjost, motorni prostor in podvozje (samo `js/cars/levk.js`) | partyslo | `podvozje/levk` | #2023 | 22. 12.: vsebuje #1926 in #1978 ter svež `main`; kabina v notranjem bloku: zunaj 1400 / Visoki 1422 (kot `main`), notri 1161 / 1708 (meja 1400 / 1750). Čaka CI in Združevanje |
+| VRAN 01: podrobna notranjost (raven Kolibrija; samo blok notranjosti v `js/cars/vran.js`) | partyslo | `notranjost/vran` | #1912 | koda narejena, 22. 12. spojen svež `main`; čaka CI in združitev; meja trikotnikov za notranjost čaka odločitev uporabnika; golden samo v Actions. |
+| Motorni prostor VRANA (`vran`) na ravni KOLIBRIJA: V8 in vse okrog njega; samo notranji blok v `js/cars/vran.js` | partyslo | `masina/vran` | #1967 | nadomešča ga #2002 (vsebuje ta motor); po združitvi #2002 se zapre. |
+| VRAN 01 (`vran`): motorni prostor, notranjost in dno za pogled od spodaj (notranji blok; `js/cars/vran.js`); nadomesti #1967 | partyslo | `podvozje/vran` | #2002 | 22. 12.: v meji 1400 / 1750 (znotraj 1399 / 1750, zunaj 971 nespremenjeno), spojen svež `main`; na `main` po #1912; pogled od spodaj pride z #1966 |
 | GAD 7L: podrobna notranjost (raven Kolibrija, odprt kokpit; samo `js/cars/gad.js`); na `main` za #1885 | jure.kopac26 | `notranjost/gad` | #1897 | Ready 22. 12.: notranjost narejena, svež `main` z #1885 vlit, povezani testi; čaka CI in Združevanje |
 
 ## Različica 1.0 (odločitev uporabnika 7. 11. 2026)
@@ -295,11 +303,13 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 | 10.27 | #1618 | Zbirka: zelene dodelave biketraveler 8. 12. (#1260 Koror, #1254 Porto Moniz, #1541 test:related, `js/avti-realizem.js` iz #1591 »Avti za dirko A«; `zbirna/dodelave-bt-8-12`) | biketraveler | svež `main` spojen 9. 12., golden iz `main` (osveži `golden.yml`); »Ready for review« ob mestu med prvima dvema. |
 | 10.28 | #1569 | Dodelava: Sosnová, Češka (komentator `comm.introOne`, dež `rainP: 0.35`; `komentator/sosnova`) | biketraveler | Ready for review; merge `main` brez sporov, `stamp --check` OK. |
 | 10.27 | #1617 | Dodelava: Mombasa, Kenija (`mombasa-dodelava`): ulična fronta starega dela, svetilnik Ras Serani, imena po OSM. | biketraveler | Ready for review 9. 12.; prenesen popravek križišč iz #1339 (zaprt), golden po združitvi v Actions. |
+| 10.28 | #1879 | Meni: prelet (kamera 2) za Tuzlo, Medeu, Silkeborg, Trebević, Tatev, Zandvoort, Tapini, s kamero 1 in `assets/geo` (`meni/prelet-kamera2-2026-12-22`) | jure.kopac26 | 22. 12.: kamera 1 in `assets/geo` preneseni iz #1733 na svež `main`, vseh 7 preletov izrisanih na novo (CRF 38, 700 kbps) s cesto z `main`; nadomesti #1733 in Tapini iz #1131. |
 | 13. 12. | #1750 | Popravek rdečega `main` 38626f2: `memory3` poslušalci rastejo, `app` »no reload« (`claude/rdec-main-13-12`, O-12-1) | jure.kopac26 | osnutek; prvi v oknu 23.30, za njim #1643. |
 | 21. 12. | #1783 #1779 #1683 #1503 #1501 | Osvežitev PR s spori, lihi, skupina A (tabla #382, točka 3) | partyslo | seja teče. |
 | 21. 12. | #1319 #1191 #1095 #1061 #685 | Osvežitev PR s spori, lihi, skupina B (točka 3) | partyslo | seja teče. |
 | 21. 12. | — | Zapiranje zastarelih PR po h-03/h-04/h-09 (točka 4) | partyslo | seja teče; veje ostanejo. |
 | 21. 12. | #1596 | Lokalni pregled pred golden (točka 6); #1254, #1330, #1422, #1622 pregledani prej isti dan | partyslo | seja teče. |
 | 21. 12. | #1833 | Lokalni pregled Ready PR iz `realizem-popravek/koror` (točka 7) | partyslo | seja teče; poročilo v #1625. |
+| 21. 12. | #1804 | Dodelava: Batangas, Filipini (`dodelava/batangas-resnica`): teren ob boksih s ceste, povezava med krakoma po OSM, hiše, hišici za ograjo. | jure.kopac26 | Ready 21. 12.; pregled brez napak, »ok« prejet 22. 12.; `main` združen v vejo, čaka zelen CI in golden prek `golden.yml`. |
 
 Zgodovina (vrstni red 4. in 7. 11., premiki 10. 11., stari prevzemi, odprti PR drugih računov): `docs/arhiv/vrsta-zgodovina.md`.
