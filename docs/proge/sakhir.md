@@ -108,3 +108,7 @@ Odločitve O-28-6, O-28-7 in O-1-14/3; merilo v `docs/dodelava-prog.md`. Samo de
 - **Še odprto (vrzel iz `docs/dodelava-prog.md`):** svetloba pod reflektorji (`look`, senčilniki: grafika, ne ta tema); prelet (`def.fly` samo za odprte ceste); svoj veter v `sfx`; stranske ceste v PR #1135 (partyslo).
 - **Viri:** OSM (ODbL), Copernicus DEM GLO-30, ESA WorldCover 2021, Meta in WRI (glej zgoraj in »Zasluge« v `README.md`).
 - **Slike pred/po** (kamera za avtom): s 4400 m `docs/slike/realizem/sakhir-pred.webp`, `sakhir-po.webp`; s 1050 m `sakhir-b-pred.webp`, `sakhir-b-po.webp`. Popravek stavb (B356), levo prej, desno potem, s 1130 m: `sakhir-b356.webp`; v kadru so drugačne samo velikosti palm (ena stavba manj premakne naključno zaporedje), popravljenih stavb s kamere za avtom ni videti.
+
+## Živali (23. 12., K71)
+
+- **Kamele: 32 (`Render.world.lifeStats`, VISOKA; `main` 77, zbirka pred popravkom 8).** Vzrok padca ni #2102: druga faza proge pusti kamele samo v pesku (`lifeAvoid` v `js/world-sakhir.js`, točka 8 zgoraj), na `main` so stale tudi na asfaltu, travi in v padoku. Z istimi poskusi jih je v pesek padlo 8. Meja, teren in `lifeAvoid` niso spremenjeni; proga ima v `zivali` več poskusov (`gost: 3`) in svoj tok naključnih števil (`tok: 1`). Števila z `main` samo v pesku ni mogoče doseči (izmerjeno: `gost` 6 → 39, 10 → 46, 14 → 41). Oglišča živali: 21 888 (`main` 52 497). Golden ni osvežen (samo `golden.yml`).
