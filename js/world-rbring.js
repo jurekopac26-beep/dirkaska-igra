@@ -533,7 +533,10 @@
           const fi = flag[i] ? 1 : 0, fj = flag[j] ? 1 : 0, inI = w + (kerb[side > 0 ? 1 : 0][i] ? T.curbW : 0.05), inJ = w + (kerb[side > 0 ? 1 : 0][j] ? T.curbW : 0.05);
           const outI = lerp(inI + 0.1, bar[i] - 0.7, fi), outJ = lerp(inJ + 0.1, bar[j] - 0.7, fj);
           const a = Pt(i, side * inI, 0.028), b = Pt(i, side * outI, 0.028), c = Pt(j, side * outJ, 0.028), d = Pt(j, side * inJ, 0.028), uvp = (p) => [p[0] / 8, -p[2] / 8];
-          rc.get(a[0], a[2]).quadUp(a, b, c, d, [roC, roC, roC, roC], [uvp(a), uvp(b), uvp(c), uvp(d)]);
+          if (LK.roCuts) {   // (a wide run-off inside a bend, its strips closing to a point: cut across every LK.roCuts m, as the band and the sand below, else on a slope their triangles show through each other)
+            const n = Math.max(1, Math.ceil(Math.max(outI - inI, outJ - inJ) / LK.roCuts)); for (let k = 0; k < n; k++) { const P = [Pt(i, side * lerp(inI, outI, k / n), 0.028), Pt(i, side * lerp(inI, outI, (k + 1) / n), 0.028), Pt(j, side * lerp(inJ, outJ, (k + 1) / n), 0.028), Pt(j, side * lerp(inJ, outJ, k / n), 0.028)];
+              rc.get(P[0][0], P[0][2]).quadUp(P[0], P[1], P[2], P[3], [roC, roC, roC, roC], P.map(uvp)); }
+          } else rc.get(a[0], a[2]).quadUp(a, b, c, d, [roC, roC, roC, roC], [uvp(a), uvp(b), uvp(c), uvp(d)]);
           if (fi && fj && !LK.gravel) { const e0 = Math.min(outI, inI + 2.2), e1 = Math.min(outJ, inJ + 2.2);   // the green band just outside the kerb
             gb.get(a[0], a[2]).quadUp(Pt(i, side * (inI + 0.9), 0.034), Pt(i, side * e0, 0.034), Pt(j, side * e1, 0.034), Pt(j, side * (inJ + 0.9), 0.034), [grn, grn, grn, grn]); }
         }
@@ -544,7 +547,8 @@
       const sg = new Chunks(128 * CKF, true), uvs = (p) => [p[0] / 5, -p[2] / 5], tone = (p) => { const k = 1 + 0.06 * Math.sin(p[0] * 0.31 + 2 * Math.sin(p[2] * 0.17)) + 0.05 * Math.sin(p[2] * 0.53 + p[0] * 0.12); return [0.76 * k, 0.72 * k, 0.76 * k]; };
       for (const side of [-1, 1]) { const G = T.sand[side > 0 ? 1 : 0], br = side > 0 ? T.br : T.bl; for (let i = 0; i < N; i++) { const j = (i + 1) % N, i0 = G[2 * i], i1 = Math.min(G[2 * i + 1], br[i] - 0.1), j0 = G[2 * j], j1 = Math.min(G[2 * j + 1], br[j] - 0.1);
         if (!i1 || !j1 || (i1 <= i0 && j1 <= j0) || i1 < 0 || j1 < 0) continue;
-        for (let k = 0; k < 2; k++) { const at = (a, b, t) => a + (b - a) * t, P = [Pt(i, side * at(i0, i1, k / 2), 0.042), Pt(i, side * at(i0, i1, (k + 1) / 2), 0.042), Pt(j, side * at(j0, j1, (k + 1) / 2), 0.042), Pt(j, side * at(j0, j1, k / 2), 0.042)];
+        const n = LK.roCuts ? Math.max(2, Math.ceil(Math.max(i1 - i0, j1 - j0) / LK.roCuts)) : 2;
+        for (let k = 0; k < n; k++) { const at = (a, b, t) => a + (b - a) * t, P = [Pt(i, side * at(i0, i1, k / n), 0.042), Pt(i, side * at(i0, i1, (k + 1) / n), 0.042), Pt(j, side * at(j0, j1, (k + 1) / n), 0.042), Pt(j, side * at(j0, j1, k / n), 0.042)];
           sg.get(P[0][0], P[0][2]).quadUp(P[0], P[1], P[2], P[3], P.map(tone), P.map(uvs)); } } }
       sg.addTo(root, new THREE.MeshLambertMaterial({ map: tex.sand, vertexColors: true }), false, true);
     }

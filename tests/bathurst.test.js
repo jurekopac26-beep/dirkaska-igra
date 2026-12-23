@@ -20,8 +20,17 @@ check('track: a circuit named after the place, ~6.2 km, 165-180 m of height diff
   `${def.name}, ${Math.round(T.len)} m, ${(hi - lo).toFixed(1)} m, grade ${(gmax * 100).toFixed(1)} %`);
 let left = 0; for (let i = 0; i < T.N; i++) left += T.k[i];
 check('track: anticlockwise (it turns left in all: Turn 1 a left at the end of the main straight)', left < 0 && T.k[T.idx(T.startS + 264)] < 0, `sum of curvature ${left.toFixed(2)}`);
-const iTop = T.idx(T.startS + 2800);
-check('track: the walls 1.5 m past the road over the top of the hill', Math.abs(T.bl[iTop] - T.w - 1.5) < 0.2 && Math.abs(T.br[iTop] - T.w - 1.5) < 0.2, `left ${(T.bl[iTop] - T.w).toFixed(2)} m, right ${(T.br[iTop] - T.w).toFixed(2)} m`);
+const iTop = T.idx(T.startS + 2650), bar = (m, sd) => (sd > 0 ? T.br : T.bl)[T.idx(T.startS + m)];
+check('track: 12 m between the walls over the top of the hill (1700-3800 m), wider before it, eased in', Math.abs(T.bl[iTop] + T.br[iTop] - 12) < 0.1 && Math.abs(bar(1640, 1) + bar(1640, -1) - 19) < 0.1 && [-1, 1].every(sd => { for (let m = 1640; m < 1760; m += 2) if (Math.abs(bar(m + 2, sd) - bar(m, sd)) > 0.4) return false; return true; }),
+  `${(T.bl[iTop] + T.br[iTop]).toFixed(2)} m, before it ${(bar(1640, 1) + bar(1640, -1)).toFixed(2)} m`);
+// the walls against their lines in OpenStreetMap (© OpenStreetMap contributors, ODbL): [m after the start, side, m from the centre line]
+{
+  const OSM = [[5140, -1, 19.8], [5180, -1, 31.3], [5220, -1, 42.9], [5260, -1, 54.9], [5350, 1, 9.8], [5370, 1, 12.5], [5720, -1, 26.7], [5750, -1, 30.3], [5810, -1, 31.8], [5840, -1, 29.6], [5870, -1, 29.3], [5900, -1, 35.1], [5880, 1, 9.6], [5920, 1, 10], [5980, 1, 21.9]];
+  const d = OSM.map(([m, sd, o]) => [m, Math.abs(bar(m, sd) - o)]).sort((a, b) => b[1] - a[1])[0];
+  check('track: the walls of the lower part within 1 m of OpenStreetMap', d[1] < 1, `largest difference ${d[1].toFixed(2)} m (${d[0]} m)`);
+  let trava = 0, n0 = 0; for (let m = 340; m <= 820; m += 10) { const i = T.idx(T.startS + m); if (T.bl[i] < 12) continue; n0++; if (T.surface(T.query(T.px[i] - T.nx[i] * 10, T.pz[i] - T.nz[i] * 10, i, {})) === 2) trava++; }
+  check('track: grass (2), no run-off, before the far walls of the climb on the left', n0 > 30 && trava === n0, `${trava} of ${n0} places`);
+}
 
 // 2. the pit lane on the left of the main straight
 const p0 = T.pitAt(T.startS + 0), pIn = T.pitAt(T.startS - 214), pOut = T.pitAt(T.startS + 229);
@@ -79,13 +88,13 @@ check('pit lane: on the left (sd -1), behind the left wall along the straight, o
       T.query(x, z, P.q.i, q); const s = q.d > 0 ? 1 : -1, bar = (s > 0 ? T.br : T.bl)[q.a], o = q.deep ? 9 : Math.abs(q.d) - bar; ven = Math.max(ven, Math.min(Math.max(0, o), q.k >= 0 ? Math.max(0, T.stubPen(q, 0, [])) : 9)); }
       skok = Math.max(skok, Math.abs(P.y - T.yAt(P.q))); };
     // sand: across each zone's middle, straight in from the road's edge at 25 m/s, braking; then back to the road under its own power
-    const Z = [[290, 1], [5400, 1], [5510, -1], [5985, 1]], rs = [];
+    const Z = [[290, 1], [2950, 1], [5250, -1], [5400, 1], [5510, -1], [5800, -1], [5922, -1], [5985, -1], [5985, 1]], rs = [];
     for (const [m, sd] of Z) { const i = T.idx(T.startS + m), G = T.sand[sd > 0 ? 1 : 0], mid = (G[2 * i] + G[2 * i + 1]) / 2, a = T.query(T.px[i] + T.nx[i] * sd * mid, T.pz[i] + T.nz[i] * sd * mid, i, {});
       const kod = T.surface(a), rob = T.surface(T.query(T.px[i] + T.nx[i] * sd * (T.w + T.curbW + 0.15), T.pz[i] + T.nz[i] * sd * (T.w + T.curbW + 0.15), i, {}));
       put(a.d * T.nx[i] + T.px[i], a.d * T.nz[i] + T.pz[i], T.hd[i] + sd * 0.5, 2, i); let t = 0; ven = skok = 0;   // (standing almost still in the middle of the sand, turned away from the road)
       while (t < 25 && Math.abs(P.q.d) > T.w - 1) { const j = P.q.i, la = T.idx(P.q.s + 25), h = Math.atan2(T.pz[la] - P.z, T.px[la] - P.x); step(Math.max(-1, Math.min(1, wrap(h - P.h) * 2.5)), V() < 12 ? 0.8 : 0, 0); watch(); t += DT; }
-      rs.push({ m, kod, rob, t, ven, ok: kod === 3 && rob !== 3 && t < 25 }); }
-    check('sand: gravel (3) in Turn 1, the chicane (both sides) and the last corner, not beside the kerb; from the middle of it a car drives itself back to the road', rs.every(x => x.ok && x.ven < 0.3), rs.map(x => `${x.m} m: ${x.kod}/${x.rob}, ${x.t.toFixed(1)} s`).join('; '));
+      rs.push({ m, kod, rob, t, ven, ok: kod === 3 && (rob !== 3 || m === 2950) && t < 25 }); }
+    check('sand: gravel (3) in Turn 1, over the top, on the way to the chicane, in it (both sides), before the last corner, at the pit entry and in the last corner, not beside the kerb (over the top it reaches the road, as in OpenStreetMap); from the middle of it a car drives itself back to the road', rs.every(x => x.ok && x.ven < 0.3), rs.map(x => `${x.m} m: ${x.kod}/${x.rob}, ${x.t.toFixed(1)} s`).join('; '));
     // passages: in from the road, to the gate, and in reverse back out to the road
     const rp = [], S0 = T.stubs, pt = {};
     for (const S of S0) { T.stubPt(S.k, S.te - 2, pt); put(pt.x, pt.z, Math.atan2(pt.tz, pt.tx), 5, S.i0); ven = skok = 0; let t = 0, far = 0, on = 0, n = 0;

@@ -17,6 +17,8 @@ var TRACK_DEFS = TRACK_DEFS || [];
   // Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved; the land cover © ESA WorldCover
   // project 2021 (contains modified Copernicus Sentinel data, CC BY 4.0).
   const BAT_H = [0,0,0,0,1,2,3,4,5,6,8,10,12,14,17,20,22,25,27,28,30,32,35,37,40,42,45,47,50,52,56,59,63,67,72,76,81,85,90,94,98,102,106,111,116,120,125,130,135,140,145,150,155,161,167,173,179,186,193,200,207,214,221,227,233,239,245,251,257,264,270,276,281,287,291,295,301,307,314,322,330,339,347,355,362,369,374,379,384,387,391,394,397,401,404,407,409,411,411,410,408,406,405,405,406,409,412,415,418,420,421,421,420,420,421,423,426,431,437,444,453,462,471,482,493,504,515,525,534,542,550,557,565,573,581,591,601,612,623,635,648,660,672,685,697,710,722,733,745,756,766,776,786,796,807,818,829,841,854,867,880,893,906,920,934,947,961,975,989,1003,1016,1027,1037,1047,1056,1065,1076,1088,1100,1113,1126,1139,1151,1163,1175,1186,1197,1207,1216,1226,1234,1243,1250,1257,1263,1268,1272,1275,1277,1280,1284,1289,1296,1304,1312,1322,1331,1339,1347,1355,1363,1371,1380,1389,1399,1409,1420,1432,1444,1459,1472,1485,1499,1512,1525,1537,1549,1560,1570,1578,1586,1592,1597,1601,1605,1608,1610,1613,1615,1616,1617,1617,1616,1614,1611,1608,1604,1599,1594,1589,1586,1583,1582,1583,1586,1589,1593,1598,1603,1608,1613,1618,1623,1628,1632,1635,1638,1640,1642,1644,1646,1648,1649,1650,1650,1650,1649,1649,1648,1646,1645,1642,1638,1634,1629,1623,1618,1613,1609,1606,1603,1601,1599,1596,1594,1591,1587,1584,1581,1579,1577,1575,1574,1573,1571,1570,1569,1568,1566,1565,1563,1560,1557,1553,1547,1540,1532,1524,1515,1505,1496,1486,1476,1465,1453,1441,1428,1414,1399,1385,1370,1357,1344,1332,1321,1311,1302,1291,1280,1268,1254,1239,1223,1207,1191,1177,1163,1152,1142,1134,1128,1122,1116,1110,1103,1096,1088,1081,1073,1065,1057,1049,1041,1032,1024,1015,1006,996,987,976,965,953,941,929,917,904,892,880,868,855,842,828,814,800,787,775,764,752,741,729,715,702,688,673,660,647,635,624,614,605,596,588,580,574,567,561,555,548,540,532,523,515,506,497,488,478,467,455,442,429,416,404,394,384,375,366,357,349,340,332,325,318,312,307,302,298,294,290,287,284,281,279,277,276,276,277,279,281,283,286,290,294,298,303,308,313,318,322,326,329,331,332,332,332,331,330,329,327,324,321,318,314,309,305,301,297,293,289,284,280,275,270,265,260,254,248,242,236,229,222,214,207,200,194,188,183,178,173,169,164,159,154,149,144,139,134,129,125,120,116,112,108,104,101,97,94,90,86,82,78,73,69,65,62,58,56,53,52,52,52,52,54,56,58,61,65,69,74,78,82,86,89,92,94,95,96,96,95,93,91,88,86,83,81,78,76,74,72,70,69,68,67,66,65,63,61,58,54,49,43,37,31,24,18,11,5,-1,-7,-13,-19,-25,-30,-36,-41,-46,-50,-54,-58,-61,-64,-67,-69,-71,-72,-73,-72,-72,-70,-67,-63,-59,-53,-46,-40,-33,-28,-23,-20,-17,-15,-13,-11,-9,-6,-4,-2,-1,0,0];
+  // a wall by its distances from the centre line (m) every st metres from a on: rows of def.walls (js/core.js), each eased into the next
+  const zid = (side, a, st, D) => D.map((d, k) => [a + k * st, a + (k + 1) * st, side, +(d - 5.5).toFixed(2), st]);
   TRACK_DEFS.push({
     // ---- its own, once in the shared lists (tools/razdeli-proge.mjs): look (render.js), say, rainP (game.js), cloudTh, roadWear, grassNat, lawn, bbClassic (world.js), zivali (world-zivali.js)
     look: { fog: 0xafc7e2, fogK: 1.4, sun: 0xfff4e0, sunI: 1.22, sky: 0xc6dcf6, gnd: 0x6b6a3c, hemiI: 0.6, tint: [1.02, 1.0, 0.97], sat: 1.0, sunOff: [-74, 86, -56], split: [[0.96, 1.0, 1.05], [1.03, 1.0, 0.96]] },   // Bathurst: a clear spring afternoon in New South Wales, the sun from the north-west (the southern hemisphere), green pastures in a clean light, the haze blue over the gum woods and the view long (fogK)
@@ -28,17 +30,32 @@ var TRACK_DEFS = TRACK_DEFS || [];
     en: { name: 'Bathurst, Australia', desc: 'A circuit on the public roads round the hill above the town of Bathurst in Australia, at full scale: 6.2 km and 172 m of height difference. A tight left at the end of the main straight, a steep climb (up to 16 %) to the ridge, corners between concrete walls along the top of the hill, a steep drop through the esses, a long straight downhill over a hump and a chicane before the last corner. Eucalyptus woods and fans camping on the hill. Data: © OpenStreetMap (ODbL), Copernicus DEM, ESA WorldCover.' },   // (the English page: Jezik · Language)
     start: [0, 0], runoff: 0.8, inner: 3.5, side: 4, gradeForce: true, elevSmooth: 12, realKm: 6.213, runoffTarmac: true,
     elev: BAT_H.map((h, i) => [i / BAT_H.length, h / 10]),
-    // the walls close to the road (metres after the start line): along the climb, between the walls on top of the hill and down the esses,
-    // along the long straight
-    walls: [[330, 1300, -1, 2.5], [330, 1300, 1, 2.5], [1700, 3820, -1, 1.5], [1700, 3820, 1, 1.5], [3880, 5050, -1, 4], [3880, 5050, 1, 4]],
-    // run-off on the outside of Turn 1, the chicane and the last corner (asphalt: runoffTarmac)
-    wide: [[230, 300, 1, 9], [5330, 5520, 1, 12], [5890, 5990, 1, 9]],
-    // sand traps inside the barriers, by their outlines in OpenStreetMap ([from, to (m), side, [x, z, ...]]; Core: Track._buildSand): Turn 1, the
-    // chicane (both sides) and the last corner. The rest of the run-off stays asphalt (docs/proge/bathurst.md)
+    // the walls (metres after the start line): along the climb, 12 m apart between the walls on top of the hill and down the esses (OSM: ~11.7 m),
+    // along the long straight; where OpenStreetMap has them further out, by its lines (zid, below: its distances from the centre line)
+    walls: [[800, 1300, -1, 2.5], [330, 1300, 1, 2.5], [1700, 3800, -1, 0.5, 40], [1700, 3800, 1, 0.5, 40], [3880, 5050, -1, 4], [3880, 5050, 1, 4],
+      // the start of the climb
+      ...zid(-1, 320, 20, [17.5, 17.5, 17.3, 17, 16.8, 16.8, 16.7, 16.7, 16.7, 16.7, 19, 22.2, 21.1, 20.1, 19.1, 18, 16.9, 15.8, 14.8, 13.8, 12.8, 11.7, 10.6, 9.6, 8]),
+      // round the sand on top of the hill
+      ...zid(1, 2840, 10, [6, 9, 12.9, 15.3, 17.1, 19, 20.7, 24.3, 27.8, 30.8, 33.5, 33.1, 31.7, 29.2, 26.4, 23.4, 20.6, 17.7, 14.9, 12, 9.2, 7, 6]),
+      // the chicane: behind the sand on its left (no further than 60 m, and inside the bend at least 5 m short of halfway to the road past it: Core keeps one distance per metre of the lap, and the two roads differ in height), the wall across its far end; on its right up to the bend
+      ...zid(-1, 5080, 10, [9.5, 9.5, 9.7, 11.7, 14.1, 16.9, 19.8, 22.6, 25.5, 28.3, 31.3, 34, 36.9, 39.9, 42.9, 45.7, 48.9, 51.8, 54.9, 58.3, 60, 60, 60, 60, 58, 56, 52, 40, 31, 23, 22, 21.5, 21.5, 19.5, 15.5, 22.3, 31.2, 36, 30.4, 22.6]),
+      ...zid(1, 5290, 10, [9.6, 9.9, 9.9, 9.9, 9.9, 9.8, 9.8, 10.3, 12.5, 20.1, 28, 33.5]),
+      // the last corner: behind the sand on both sides (inside the bend likewise; its left closes on the pit lane's way in, def.pit)
+      ...zid(-1, 5690, 10, [9.5, 17, 26.3, 26.7, 29.2, 30.2, 30.3, 30.4, 30.5, 32, 33.8, 32.8, 31.8, 30.8, 29.9, 29.6, 29.5, 29.4, 29.3, 29.3, 29.6, 35.1, 36, 28, 20.5, 20, 19, 23, 24.5, 30, 32, 16, 10.3, 9.5]),
+      ...zid(1, 5860, 10, [9.5, 9.6, 9.6, 9.7, 9.7, 9.8, 10, 10.6, 18.3, 31.3, 31.3, 27, 21.9, 18.9, 16.3, 14.4, 12.9, 11, 9.5])],
+    noGravel: [[318, 830, -1]],   // the start of the climb: grass up to the walls, however far they are
+    // run-off on the outside of Turn 1 and the chicane (asphalt: runoffTarmac)
+    wide: [[230, 300, 1, 9], [5434, 5520, 1, 12]],
+    // sand traps inside the barriers, by their outlines in OpenStreetMap ([from, to (m), side, [x, z, ...]]; Core: Track._buildSand): all
+    // eight: Turn 1, the top of the hill, the chicane (left before it, right, left after it), before the last corner and on both sides of it. The rest of the run-off stays asphalt (docs/proge/bathurst.md)
     sand: [
       [258, 316, 1, [-278.1, 23, -281.9, -0.5, -281.7, -11.4, -276.8, -39.6, -273.1, -38.1, -266.1, -32.7, -266, -28, -267.9, -12.1, -273.8, 23.4, -278.1, 23]],
+      [2846, 3040, 1, [-776, 1825.4, -767.6, 1832.9, -843.4, 1853.5, -868.6, 1854.6, -894.9, 1845.5, -923.1, 1829.4, -932.5, 1822.4, -942.4, 1814.2, -952.6, 1803.2, -948.5, 1799.4, -945, 1798.9, -922, 1812.8, -907.4, 1819.5, -898.8, 1821.8, -776, 1825.4]],
+      [5130, 5440, -1, [126.1, 809.5, 137.7, 739.9, 163.6, 566.8, 213.8, 576.8, 220, 583.1, 230, 597, 228.6, 615.9, 130, 810.2, 126.1, 809.5]],
       [5380, 5420, 1, [266.3, 579.7, 256.7, 570.6, 240.2, 537.6, 228.1, 507.4, 222.6, 482.3, 222.4, 469.1, 303, 442.4, 312.7, 444.1, 317.3, 452.3, 315.5, 463, 285.5, 530.2, 274.2, 561.2, 266.3, 579.7]],
       [5466, 5660, -1, [160.2, 545.1, 150.9, 480.8, 156, 463, 175.1, 347.6, 174.7, 331.3, 196.7, 335.9, 171.2, 489.3, 170.1, 521.5, 166.6, 545.8, 160.2, 545.1]],
+      [5716, 5892, -1, [190.2, 273.7, 188, 266.4, 188.3, 254.3, 191.8, 232.7, 198, 220.4, 197.2, 199.2, 209.6, 136.1, 213.3, 106.1, 221.1, 106.6, 210.1, 217.8, 199.2, 275.8, 190.2, 273.7]],
+      [5898, 6004, -1, [234.7, 64.3, 234.9, 73.9, 231.4, 90, 227.2, 90, 213.9, 81.3, 211.5, 76.7, 207.8, 67.3, 205.3, 65.5, 189.5, 58.1, 187.2, 50.7, 207.9, 55.7, 227.5, 61.2, 234.7, 64.3]],
       [5946, 6016, 1, [286.1, -8.8, 293, -1.6, 257.3, 25.3, 249.6, 28.8, 240.8, 29.5, 179.4, 21.6, 179.8, 16.9, 201.1, 16.3, 221.4, 13.6, 244.7, 8, 268.2, -0.1, 286.1, -8.8]]],
     // the openings in the walls of the climb for the driveways that OpenStreetMap has there (rows as def.sideRoads, js/core.js _buildStubs:
     // m, side, angle, 1 paved / 2 dirt, dirt, length to the gate, -, half width, verge, no name, [x, z, y, ...] from the centre line out)

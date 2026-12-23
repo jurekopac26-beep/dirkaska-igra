@@ -8,8 +8,8 @@
    long side, the orchard's trees 6 m apart, trees 7-11 m, poles 10 m, walls 1 m; where a way has no surface tag, dirt.
    Everything lies past the game's own barriers (nrNear: dd), within 62 m of the centre line and off the build's excluded places, in the
    builder's scenery chunks (no draw calls of its own). Loaded after the houses (js/world-realizem14.js) and the boardwalk, before the
-   grass tufts (js/world-realizem-bt.js and later): they keep off what is laid here. Where a sand trap reaches inside the barriers of Turn 1,
-   the chicane and the last corner it is the track's own (def.sand, js/world-rbring.js); elsewhere the game's asphalt or grass stays.
+   grass tufts (js/world-realizem-bt.js and later): they keep off what is laid here. Where a sand trap reaches inside the barriers (Turn 1,
+   the top of the hill, the last bends and the pit entry) it is the track's own (def.sand, js/world-rbring.js); elsewhere the game's asphalt or grass stays.
    The driveways that open onto the climb are driven (def.prehodi: Core's stubs, js/tracks/bathurst.js): their surface is drawn here from the
    same figures, with the ends of the concrete walls, a post-and-rail fence along both sides and a closed gate where the way ends (assumed).
    ========================================================================= */
@@ -123,9 +123,16 @@
       for (let j = 0; j + 1 < S.n; j++) { const X = S.x[j], Z = S.z[j], dx = S.x[j + 1] - X, dz = S.z[j + 1] - Z, l = dx * dx + dz * dz || 1, f = Math.max(0, Math.min(1, ((x - X) * dx + (z - Z) * dz) / l)), px = x - X - dx * f, pz = z - Z - dz * f, t = (j + f) * 2;
         if (t > S.L + 6) break; const u = (pz * dx - px * dz) / Math.sqrt(l), e = Math.hypot(px, pz) - T.stubHw(S, t, u) - S.lim; if (e < o.e) { o.S = S; o.e = e; o.t = t; o.u = u; o.y = S.Y[j] + (S.Y[j + 1] - S.Y[j]) * f; } } }
     return o; };
+  // inside the two last bends the walls stand far out and the road past the bend is up to 3 m higher or lower: the ground between the two walls stays
+  // under the floor inside either of them (a cell of the terrain's grid past the wall too), else it shows through the sand ([from, to (m), side])
+  const DNO = [[5080, 5480, -1], [5690, 6020, -1]];
+  const dno = (T, x, z, h) => { for (const [a, b, sd] of DNO) for (let i = T.idx(T.startS + a), e = T.idx(T.startS + b); i <= e; i++) { const dx = x - T.px[i], dz = z - T.pz[i]; if (Math.abs(dx * T.tx[i] + dz * T.tz[i]) > 6) continue;
+    const o = sd * (dx * T.nx[i] + dz * T.nz[i]), w = (sd > 0 ? T.br : T.bl)[i]; if (o > 0 && o < w + 20) h = Math.min(h, T.hy[i] - 0.3 + Math.max(0, o - w - 10) * 0.6); }
+    return h; };
   const _c = {}, _q = {}, pad0 = LK.pad;
+  LK.roCuts = 3;   // (js/world-rbring.js: the wide run-offs inside the last bends cut across every 3 m)
   LK.pad = (base) => { const b = pad0 ? pad0(base) : base, T = API.T; if (!T || !T.def.prehodi || !T.stubs) return b;
-    return (x, z, h) => { h = b(x, z, h); const c = cesta(T, x, z, 10, _c); if (!c.S) return h; const l = API.sstep(c.S.L + 6, c.S.L + 1, c.t); T.query(x, z, c.S.i0, _q); const y = _q.deep || _q.k !== c.S.k ? c.y : T.yAt(_q), e = y - 0.14 - h;
+    return (x, z, h) => { h = dno(T, x, z, b(x, z, h)); const c = cesta(T, x, z, 10, _c); if (!c.S) return h; const l = API.sstep(c.S.L + 6, c.S.L + 1, c.t); T.query(x, z, c.S.i0, _q); const y = _q.deep || _q.k !== c.S.k ? c.y : T.yAt(_q), e = y - 0.14 - h;
       return e < 0 ? h + e * l * API.sstep(10, 6, c.e) : h + e * l * API.sstep(5, 0.8, c.e) * API.sstep(T.w + 4, T.w + 7, Math.abs(_q.d)); }; };   // (down a whole cell of the terrain's grid beside it, else a high corner shows through its surface; up only away from the road: under it the ground stays as it was)
   const build = (ctx) => {
     const { nrGround: gH, nrNear, cyl, ico, rng, clamp } = API, scen = ctx.scen, st = { pesek: 0, zid: 0, dovozi: 0, trta: 0, sadje: 0, drogovi: 0, drevesa: 0 }, R = rng(2312);
