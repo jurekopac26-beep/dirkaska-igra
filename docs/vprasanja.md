@@ -496,7 +496,7 @@ Popisa na #1627 (Ella 7974350405, Río Hondo 7974626687). Kar ima vir, je v PR; 
 
 1. **Ella, črno-bel zid** (200–3800 m): barva je brez vira. **A** ostane; **B** drugače (seja pripravi slike).
 2. **Ella, ustja za ciljem** (4039 L, 4104 D, 4133 L; vir OSM): **A** ostanejo nenarisana, ker tam stojijo avti in gledalci (priporočeno); **B** narišemo.
-3. **Río Hondo, trava:** **A** zelena; **B** zelena do ~12 m od ograje, naprej slamnata (priporočeno, tako piše v opisu proge); **C** skoraj vsa slamnata.
+3. **Río Hondo, trava:** **A** zelena; **B** zelena do ~12 m od ograje, naprej slamnata (priporočeno, tako piše v opisu proge); **C** skoraj vsa slamnata. **Odgovorjeno 23. 12.: B; izvedeno** na veji `dodelava/riohondo-odgovori-2312`.
 4. **Río Hondo, posamezna drevesa do 60 m:** **A** ostanejo; **B** samo pri 4000–4400 m levo, okoli 6 m visoka (priporočeno); **C** povsod polovica.
 5. **Río Hondo, zeleni pas ob robnikih:** **A** ostane; **B** gladek potek (priporočeno; skupni graditelj); **C** se odstrani.
 6. **Río Hondo, tri javne ceste** 133–245 m od proge (OSM w436869053, w436869064, w170934731; lega je znana, širina in podlaga ne): **A** ne rišemo (priporočeno, komaj vidne); **B** narišemo z ocenjeno širino.
@@ -505,5 +505,5 @@ Popisa na #1627 (Ella 7974350405, Río Hondo 7974626687). Kar ima vir, je v PR; 
 
 Prevoz cele proge (posnetek na 100 m) in primerjava z OSM. Slike: `docs/slike/riohondo-realizem/`. Fizika se pri nobeni možnosti ne spremeni.
 
-1. **Servisna cesta znotraj kroga** (OSM w385349333; `servisna-cesta-220.webp`): v OSM je neprekinjena, v igri se ravno odreže na štirih mestih (okoli 220, 1150–1230, 2030 in 4560–4610 m levo), ker je naša izletna cona širša od prostora do ceste. **A** ostane; **B** neprekinjena: ob coni se odmakne za ograjo (priporočeno; lega tam ni več točno po OSM).
-2. **Začetki in konci asfaltnih izletnih con** (`servisna-cesta-in-cona-2030.webp`; npr. 700, 1230, 2030, 3200 in 4200 m): rob je odrezan ravno počez, vira za obliko nimamo. **A** ostane; **B** rob poševno steče v travo (samo barva, oprijem ostane, zato se videz in oprijem na nekaj metrih ne ujemata); **priporočeno A**.
+1. **Servisna cesta znotraj kroga** (OSM w385349333; `servisna-cesta-220.webp`): v OSM je neprekinjena, v igri se ravno odreže na štirih mestih (okoli 220, 1150–1230, 2030 in 4560–4610 m levo), ker je naša izletna cona širša od prostora do ceste. **A** ostane; **B** neprekinjena: ob coni se odmakne za ograjo (priporočeno; lega tam ni več točno po OSM). **Odgovorjeno 23. 12.: B; izvedeno** na veji `dodelava/riohondo-odgovori-2312`. Popravek popisa: pri 1150–1230 m je bila cesta že prej neprekinjena, siva zanka pri 4560–4610 m pa je boksarski pas (OSM 677314876), ne ta cesta.
+2. **Začetki in konci asfaltnih izletnih con** (`servisna-cesta-in-cona-2030.webp`; npr. 700, 1230, 2030, 3200 in 4200 m): rob je odrezan ravno počez, vira za obliko nimamo. **A** ostane; **B** rob poševno steče v travo (samo barva, oprijem ostane, zato se videz in oprijem na nekaj metrih ne ujemata); **priporočeno A**. **Odgovorjeno 23. 12.: B; izvedeno** na veji `dodelava/riohondo-odgovori-2312`. Popravljen je tudi zelen trikotnik pri ~400 m (napaka risanja).
