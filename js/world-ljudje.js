@@ -1664,6 +1664,7 @@
   // middle). A steep one (a wall of people) keeps its surface with empty seats painted (Tex.crowdSeats), nobody on it
   const SEAT_W = 0.55, BENCH = { back: 0.06, depth: 0.42, h: 0.44, rest: 0.4 }, BLOCK = 15, AISLE = 1.2, KIT = Tex.STAND_KIT;
   const STAND_TEMP = new Set(['newcastle', 'toronto', 'townsville', 'montreal', 'detroit', 'bangsaen', 'troisrivieres', 'monterey', 'marrakesh', 'riverside']);   // (put up for the race, or bleachers: on scaffolding)
+  const STAND_SLOPE = new Set(['rbring']);   // (stands along a slope: the half steps in their aisles from the lower tread's height at the aisle, not at the stand's middle; the other tracks with such stands once their reference world is refreshed)
   const STAND_BENCH = { longford: 'wood', cpalace: 'wood', riverside: 'wood', monterey: 'alu', troisrivieres: 'alu' };   // (benches, not seats: the period stands' of timber, the bleachers' of aluminium)
   const BENCH_COL = { wood: [0.6, 0.46, 0.3], alu: [0.8, 0.82, 0.85] }, DECK_COL = { wood: [0.62, 0.52, 0.4], alu: [0.72, 0.74, 0.77] };
   const SEAT_COLS = [[0.12, 0.28, 0.6], [0.64, 0.12, 0.11], [0.46, 0.48, 0.52], [0.1, 0.42, 0.22], [0.88, 0.4, 0.07], [0.86, 0.66, 0.08], [0.84, 0.84, 0.82], [0.18, 0.52, 0.78]];   // blue, red, grey, green, orange, yellow, white, sky
@@ -2099,7 +2100,7 @@
     }
   }
   function standBuild(o, A, hsh, def, circles) {
-    const t0 = performance.now(), seats = [], flat = new Map(), cells = new Map(), feet = [], standWays = [], temp = STAND_TEMP.has(def.id), tier = A.LOD.tier, gH = o.groundH;
+    const t0 = performance.now(), seats = [], flat = new Map(), cells = new Map(), feet = [], standWays = [], temp = STAND_TEMP.has(def.id), slope = STAND_SLOPE.has(def.id), tier = A.LOD.tier, gH = o.groundH;
     const sbAt = (x, z) => { const k = Math.floor(x / 128) + ',' + Math.floor(z / 128); let g = cells.get(k); if (!g) cells.set(k, g = new SB()); return g; };   // (128 m pieces: only those in view drawn)
     const FLU = kq(KIT.plain, 0, 1, 0.5, 0.5), bench = STAND_BENCH[def.id] || null, conc = bench ? DECK_COL[bench] : temp ? ST_DECK : ST_CONC, wall = bench === 'wood' ? DECK_COL.wood : ST_CONC, H2 = (a, b) => Math.hypot(a[0] - b[0], a[2] - b[2]), tq = {}, trackD = (p) => { A.T.query(p[0], p[2], -1, tq); return Math.abs(tq.d); };
     o.root.updateMatrixWorld(true);
@@ -2200,7 +2201,8 @@
         const aisleRec = new Map();   // (the treads drawn in each aisle where its handrail runs, for the walkers' ways: aisleRec)
         rows.forEach((row, ri) => {
           const { part, vf, vb } = row, Q = part.Q, U = part.U, prev = ri > 0 ? rows[ri - 1] : null, Qb = (u) => { const p = Q(u, vb); return p && [p[0], p[1] + row.dy, p[2]]; };   // (Qb: the back edge, the row's tread)
-          const yPrev = (u, F) => row.flat ? (row.dyP != null ? F[1] + row.dyP : prev && prev.yb < row.yb - 0.05 ? prev.yb : null) : F[1];   // (the tread in front of its riser)
+          const treadY = (r, u, F) => { const p = slope && r.part.Q(u, r.vb); return p && H2(p, F) < 0.5 ? p[1] + r.dy : r.yb; };   // (STAND_SLOPE: the tread's height here)
+          const yPrev = (u, F) => row.flat ? (row.dyP != null ? F[1] + row.dyP : prev && prev.yb < row.yb - 0.05 ? treadY(prev, u, F) : null) : F[1];   // (the tread in front of its riser)
           // the back edge's length along u (the seats' places), each block's seats (centred, whole ones)
           const D = [0]; for (let j = 1; j < U.length; j++) { const a = Q(U[j - 1], vb), b = Q(U[j], vb); D.push(D[j - 1] + (a && b ? H2(a, b) : (U[j] - U[j - 1]) * len / (uB - uA))); }
           const dAt = (u) => { let j = 0; while (j < U.length - 2 && U[j + 1] < u) j++; return D[j] + (D[j + 1] - D[j]) * (u - U[j]) / ((U[j + 1] - U[j]) || 1); };

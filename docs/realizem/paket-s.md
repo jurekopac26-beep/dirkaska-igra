@@ -207,7 +207,7 @@ Odločitev Mateja na tabli #382 (14. 11. 2026): »S1: prevzemi«. Veja je nareje
 - 107 hiš gradi skupni graditelj (komplet Nemčije, slog `north`; 11 ob cesti); hale in tribuna (nad 1500 m²) ostanejo svoje.
 - Okolica iz OSM po pravilih S0 (Predaja 6, `tools/dovozi-osm.mjs --okolica`):
   - v `yard` 1 pot do hiše in 13 asfaltnih poti (samo strnjeni odseki do 30 m od hiš);
-  - v `okolica` 168 oblik: 163 makadamskih poti (zrastejo iz poti ob hišah po skupnih točkah, slepi konci so obrezani) in 5 parkirišč;
+  - v `okolica` 168 oblik: 163 makadamskih poti (zrastejo iz poti ob hišah po skupnih točkah, slepi konci so obrezani) in 5 parkirišč (od 23. 12. 2026 parkirišča riše samo `parkirisca` iz #2054, v `okolica` ostane 163 poti);
   - skromna dopolnitev pri 9 hišah (15 vrstic `gen`).
 - Ob potkah 104 prizori in 410 ljudi, od 0,6 do 19,4 km, ob gozdnih in travniških poteh (izmerjeno 16. 11. 2026, `Render.world.peopleStats`; prej zapisano 62 / 246). Svetilke, koš, stojalo in smeti so samo ob 7 potkah blizu hiš (pri 2,3, 8,4, 8,6, 16,1, 16,2, 16,3 in 19,4 km), drugod samo klop in sprehajalci.
 - Drevesa in tabor navijačev se okolici umaknejo z enakimi žrebi. Drevesa na poteh samo izginejo, nobeno se ne premakne (slike pri 4370 m).

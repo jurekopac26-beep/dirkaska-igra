@@ -1,12 +1,14 @@
 // Štajerska, Avstrija: the circuit at Spielberg in the Styrian hills (4.318 km, 10 turns, clockwise; docs/proge/rbring.md). The layout at its
 // real length, clockwise, a closed circuit of 2 laps; its ten turns (def.turns: their boards) each on the road in their order round the lap,
-// each turning its way (Turn 2 a left kink, Turns 6 and 7 the fast lefts, the rest rights); the named places only "Zavoj N" (no names of
+// each turning its way (Turn 2 a left kink, Turns 6 and 7 the fast lefts, the rest rights); the named turns only "Zavoj N" (no names of
 // people, the circuit's owners or sponsors in the game's text); the heights from the Austrian terrain model (the top of the hill at Turn 3
 // ~64 m over the start line, the climb from Turn 1 up to ~12 %, nowhere down steeper than ~9 %, the main straight the lowest); the pits on
 // the right of the main straight; the three DRS zones of the race (detection 160 m before Turn 1, 40 m before Turn 3, 120 m before Turn 10);
 // the 2024 gravel strips (2.5 m) past the kerbs at the exits of Turns 9 and 10; the TV sectors (1.4 km and 3 km); the grandstands.
 // A whole race on autopilot (21 AI + the player, 2 laps) in the dry and in the rain: every car finishes, no car leaves the road (never past
 // its kerb), none stuck and none put back (no rescue); DRS opens only from the 2nd lap and only in its zones; the sectors are timed.
+// The barriers (def.wide: moved onto the real circuit's walls, OpenStreetMap; tools/rbring/ograde.mjs): 9-36 m from the road's middle, no
+// steps in their line, wide where the real run-offs are; a car driven into them all round the lap (15-75 m/s, 15-80°) stays inside.
 //   node tests/rbring.test.js
 'use strict';
 const { loadCore } = require('./lib/core.js');
@@ -106,6 +108,37 @@ const apex = def.turns.map(([x, z]) => near(x, z).d);   // (Turns 1-10, metres a
 
 // 6. a whole race on autopilot: 21 AI and the player, 2 laps, in the dry and in the rain; every car to the finish; nobody put back (no rescue
 // of the player or of the AI), nobody off the road (never past the kerb's outer edge: |d| <= w + curbW), nobody stuck for more than 2 s; DRS
+// the barriers: def.wide lays them on the real circuit's walls: their distance from the road's middle, no step in their line (1 m per 2 m along
+// the road at the most), far off where the real run-offs are wide (Turns 1, 4, 6, 9, 10: 20 m or more somewhere past them), close along the
+// straight between Turns 8 and 9 on the right; then the player alone driven into them from the road's edge every 60 m on both sides (not at
+// the pits), coasting for 3 s: finite, its middle never past the barrier
+{
+  const pit = (d, right) => right && (d > T.len - 430 || d < 310);
+  let lo = 99, hi = 0, step = 0;
+  for (let i = 0; i < T.N; i++) for (const b of [T.bl, T.br]) { lo = Math.min(lo, b[i]); hi = Math.max(hi, b[i]); if (!pit(dS(i * T.ds), b === T.br)) step = Math.max(step, Math.abs(b[(i + 1) % T.N] - b[i])); }
+  const most = (b, a, z) => { let m = 0; for (let d = a; d <= z; d += 4) m = Math.max(m, b[at(d)]); return m; };
+  const wide = [most(T.bl, 330, 460), most(T.bl, 2100, 2260), most(T.br, 2600, 2760), most(T.bl, 3680, 3820), most(T.bl, 3880, 3960)], close = most(T.br, 3300, 3560);
+  check('barriers: 9-36 m from the road\'s middle, no step in their line, far off past Turns 1, 4, 6, 9 and 10, close on the right between Turns 8 and 9',
+    lo > 9 && hi < 36 && step < 1 && wide.every(m => m >= 20) && close < 14, `${lo.toFixed(1)}-${hi.toFixed(1)} m, the steepest ${step.toFixed(2)} m per 2 m, the widest there ${wide.map(m => m.toFixed(1)).join(', ')} m, close ${close.toFixed(1)} m`);
+  const orig = Math.random; let cars = 0, hits = 0, over = -99, overAt = '', nan = 0;
+  try {
+    for (const [v, a] of [[15, 45], [40, 15], [40, 80], [75, 45]]) for (let d = 0; d < T.len; d += 60) for (const side of [-1, 1]) {
+      if (pit(d, side > 0)) continue;
+      Math.random = seeded(7);
+      const r = new C.Race(T, { laps: 2, diff: 1, tt: true, numAI: 0, playerGrid: 1 }), P = r.player, i = at(d), h = T.hd[i] + side * a * Math.PI / 180, off = side * (T.w - 2), q = {}; let hit = 0;
+      P.place(T.px[i] + T.nx[i] * off, T.pz[i] + T.nz[i] * off, h); P.y = P.py = T.hy[i]; P.q = T.query(P.x, P.z, i, {}); P.sPrev = P.q.s; P.dist = d; P.vx = Math.cos(h) * v; P.vz = Math.sin(h) * v; r.start();
+      for (let t = 0; t < 3; t += DT) {
+        P.inThr = 0; P.inBrk = 0; P.inSteer = 0; P.inHand = 0; r.step(DT);
+        if (![P.x, P.y, P.z, P.vx, P.vz].every(Number.isFinite)) { nan++; break; }
+        hit = Math.max(hit, P.hitWall || 0); T.query(P.x, P.z, P.q.i, q);
+        const j = Math.round(q.s / T.ds) % T.N, o = Math.abs(q.d) - (q.d > 0 ? T.br[j] : T.bl[j]); if (o > over && !pit(dS(q.s), q.d > 0)) { over = o; overAt = `${Math.round(dS(q.s))} m`; }
+      }
+      cars++; if (hit) hits++;
+    }
+  } finally { Math.random = orig; }
+  check('barriers: driven into all round the lap (15-75 m/s, 15-80°) the car stays inside them', !nan && hits > cars * 0.8 && over < 0, `${cars} cars, ${hits} knocks, the middle at the most ${(-over).toFixed(2)} m inside (${overAt}), ${nan} not finite`);
+}
+
 // opens (for a few cars at least) only from the 2nd lap, only in its zones; the TV sectors timed (the best three add up to about a lap)
 const race = (rain) => {
   const orig = Math.random; Math.random = seeded(3);
