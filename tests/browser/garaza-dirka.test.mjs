@@ -105,6 +105,16 @@ try {
   await startTrack(page, 'jezero');
   const r6 = await page.evaluate(() => { const P = window.__game.race.player; return { id: P.m.id, color: P.color, deli: P.deli, num: P.num, w: Core.wreckOf(P) }; });   // (not P.dents: used up as they are drawn)
   T.check('its race: the heir in the old car\'s paint, with its part, number and dents', r6.id === 'ris' && r6.color === 0x8e3bd6 && r6.deli && r6.deli.vzmeti === 16 && r6.num === 42 && r6.w && same(r6.w.d, W.d) && same(r6.w.lo, W.lo), JSON.stringify(r6));
+  // the heir raced before the garage was opened (its entry only what the race makes: B432), a broken save's keys among the old car's parts
+  const raced = JSON.stringify(career(['ris'], { vortex: old(), ris: { deli: {}, color: 5, stripe: true, cond: { clean: 0.9, body: 0.95, engine: 0.98 }, have: {} } })).replace('"neznan":3', '"neznan":3,"constructor":2,"__proto__":3').replace('"neznan":[1]', '"neznan":[1],"constructor":[1],"__proto__":[2]');
+  const putRaw = (s) => page.evaluate((s) => { localStorage.setItem('tdgp-career', s); localStorage.removeItem('apex-garage'); }, s);
+  await putRaw(raced); await game();
+  const g7 = await page.evaluate(() => JSON.parse(JSON.stringify(window.__game.career ? window.__game.career.garage.cars : null)));
+  await putRaw(raced);
+  const b7 = await garage('?car=ris'), k7 = await kept(), b8 = await garage('?car=ris'), k8 = await kept();
+  const isRaced = (k) => !!k && k.color === 5 && k.num === 42 && k.cond.engine === 0.98 && !k.wreck && same(k.have.vzmeti, [15, 16]);
+  T.check('the heir only raced, never in the garage, and broken keys in the save: the game and the garage load, the old car\'s parts and number on it, its own paint and wear; the second opening changes nothing',
+    g7 && isRaced(g7.ris) && g7.ris.deli.vzmeti === 16 && !('vortex' in g7) && isRaced(b7.cars.ris) && same(b7.cars.ris.parts.vzmeti, [3, 3]) && same(b7.cars, b8.cars) && k7 === k8, JSON.stringify({ g: g7 && g7.ris, k: b7.cars.ris }));
   // no retired car: the career as it was, to the letter
   const plain = career(['kaze', 'ris'], { ris: own, kaze: old() }, { rent: { id: 'merjasec' } });
   T.check('a career with no retired car: passed through unchanged', await page.evaluate((c) => { const s = JSON.stringify(c); Core.heirGarage(c); return JSON.stringify(c) === s; }, plain));

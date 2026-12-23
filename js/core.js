@@ -2004,15 +2004,21 @@ const Core = (function () {
   // a career's garage (garage.cars[id]: a car's paint, parts, stripes, number, wear and damage, js/garage.js) with a retired model's data on
   // its heir (B385), the career changed in place: the heir's own stay; none, or the heir not owned (c.cars) and the old car owned: the old
   // car's; the parts bought (have, 1 .. 16 of an element) are all of theirs, the fitted ones too. No retired car in it: nothing changed
+  // The heir's entry blank (no part, number or stripes of its own: what a race alone makes, js/game.js careerAfter; B432): the old car's
+  // fitted parts and number on it; its paint and wear stay, as they may be the player's own (chosen in the menu, driven)
   function heirGarage(c) {
     const isO = (o) => !!o && typeof o === 'object' && !Array.isArray(o), gc = isO(c) && isO(c.garage) && isO(c.garage.cars) ? c.garage.cars : null; if (!gc) return c;
     const own = (id) => id === CAREER.car0 || (Array.isArray(c.cars) && c.cars.includes(id)), from = {};
     for (const id of Object.keys(gc)) { const M = MODELS.find(m => m.id === id), h = M ? heirOf(M).id : id; if (h === id) continue;
       if (isO(gc[id])) (from[h] || (from[h] = [])).push(id); else delete gc[id]; }
     for (const h in from) {
-      const L = (isO(gc[h]) ? [h] : []).concat(from[h]), top = L.find(own) || L[0], k = gc[top], have = {};
+      const L = (isO(gc[h]) ? [h] : []).concat(from[h]), top = L.find(own) || L[0], k = gc[top], have = Object.create(null);   // (no prototype: a broken save's 'constructor' or '__proto__' is a key like any other)
       const add = (el, n) => { if (!Number.isInteger(n) || n < 1 || n > 16) return; const a = have[el] || (have[el] = []); if (!a.includes(n)) a.push(n); };
       for (const id of L) { const q = gc[id]; if (isO(q.have)) for (const el in q.have) if (Array.isArray(q.have[el])) for (const n of q.have[el]) add(el, n); if (isO(q.deli)) for (const el in q.deli) add(el, q.deli[el]); }
+      if (top === h && !Object.keys(isO(k.deli) ? k.deli : {}).length && !Object.values(isO(k.have) ? k.have : {}).some(a => Array.isArray(a) && a.length) && !k.num && k.stripe !== false && !(k.sc >= 0)) {
+        const D = from[h].filter(id => isO(gc[id].deli) && Object.keys(gc[id].deli).length || gc[id].num), q = gc[D.find(own) || D[0]];
+        if (q) { if (isO(q.deli)) k.deli = q.deli; if (q.num) k.num = q.num; }
+      }
       for (const id of from[h]) delete gc[id];
       k.have = have; gc[h] = k;
     }
