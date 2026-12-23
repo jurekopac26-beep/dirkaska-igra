@@ -34,6 +34,12 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
     T.names.some(q => q.n === 'Trdnjava' && (q.d - T.startS) / T.raceLen > 0.25 && (q.d - T.startS) / T.raceLen < 0.75),
     T.names.map(q => `${q.n}@${Math.round(q.d)}`).join(', '));
 }
+{   // the real side roads (def.stranske: tools/cesta/izvoz.py from OSM) are only looks: the same track with and without them
+  const L = def.stranske || [], T0 = new C.Track(Object.assign({}, def, { stranske: undefined })), same = ['px', 'pz', 'hy', 'bl', 'br'].every(k => T0[k].length === T[k].length && T0[k].every((v, i) => v === T[k][i]));
+  const len = L.map(c => { let l = 0; for (let k = 2; k < c[6].length; k += 2) l += Math.hypot(c[6][k] - c[6][k - 2], c[6][k + 1] - c[6][k - 1]); return l; });
+  check('road: the 30 side roads of OpenStreetMap on both sides, 5-70 m of each, and the track model does not know them', L.length === 30 && [1, -1].every(k => L.some(c => c[1] === k)) && len.every(l => l > 5 && l < 70) && same,
+    `${L.length} side roads, ${Math.round(len.reduce((a, b) => a + b, 0))} m, the same track ${same}`);
+}
 
 // 2. the ways to drive it
 {
@@ -88,6 +94,21 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   check('medals: gold < silver < bronze, dry and wet, the rain slower; gold = the stock rally car on the autopilot x 1.01',
     asc(M.cs) && asc(M.wet.cs) && M.wet.cs[0] > M.cs[0] && P.finished && Math.abs(P.finishTime * 1.01 - M.cs[0]) < 1.5,
     `gold ${M.cs[0]} s, autopilot ${P.finishTime ? (P.finishTime * 1.01).toFixed(1) : '-'} s`);
+}
+
+// 6. the buildings and the other carriageway (OSM way 734532813): six of OSM's buildings reach onto its asphalt in the source itself; the
+// world sends every building that touches the asphalt (whole or invented) through its cut, which keeps off the carriageway. The built
+// world (no drawn footprint within 3.5 m of the axis, the cut-back ones and the straight 270-510 m too): tests/browser/mombasa-stavbe.test.mjs
+{
+  const rd = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8'), ob = rd('js/world-mombasa-obcestje.js'), w = rd('js/world-mombasa.js');
+  const OPP = JSON.parse(ob.match(/const OPP = (\[\[[\s\S]*?\]\]);/)[1]), LD = new Function(rd('js/data/mombasa.js') + '; return MO_DATA;')();
+  const dist = (x, z) => { let b = 1e9; for (const q of OPP) for (let k = 1; k + 3 < q.length; k += 2) { const ax = q[k], az = q[k + 1], dx = q[k + 2] - ax, dz = q[k + 3] - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))); b = Math.min(b, Math.hypot(x - ax - t * dx, z - az - t * dz)); } return b; };
+  const near = (k) => { const [x, z, L, W, a] = LD.bld[k], ca = Math.cos(a), sa = Math.sin(a); let b = 1e9; for (let p = 0; p <= 40; p++) for (const [u, v] of [[p / 20 - 1, 1], [p / 20 - 1, -1], [1, p / 20 - 1], [-1, p / 20 - 1]]) b = Math.min(b, dist(x + ca * u * L / 2 - sa * v * W / 2, z + sa * u * L / 2 + ca * v * W / 2)); return b; };
+  const six = [32, 38, 39, 41, 49, 50].map(k => [k, near(k)]);
+  check('buildings: the six of OSM\'s that reach onto the other carriageway\'s asphalt (3.5 m each side of its axis) in the source; the world asks the asphalt of every whole and invented building and its cut keeps off the carriageway',
+    six.every(q => q[1] < 3.5) && /const voz = !srHit && naVozu\(/.test(w) && /voz = !sr && naVozu\(/.test(w) && /okCut = [^\n]*OB\.naVoz\(x, z\)/.test(w) && /naAsfaltu: /.test(ob) &&
+    fs.existsSync(path.join(__dirname, 'browser', 'mombasa-stavbe.test.mjs')) && rd('tests/run.js').includes("'browser/mombasa-stavbe.test.mjs'"),
+    six.map(q => `${q[0]}: ${q[1].toFixed(2)} m`).join(', '));
 }
 
 console.log(`\n${n - bad}/${n} OK`);
