@@ -499,3 +499,14 @@ Slike 1080×2340, Kolibri, mapa `docs/slike/garaza/odlocitve/`. Šipa A2 je nare
 3. **Spodnji 4 predali** (`predali-1..5.webp`, napisi ostanejo): **1** kot zdaj; **2** barvni rob po vrsti dela; **3** kovinski ročaj; **4** majhna ikona dela v kotu; **5** predal izbranega dela zasveti (priporočeno).
 4. **Ikoni »Avti | Kamioni«** (`ikoni-*.webp`, povečano na sredini): **A** polni silhueti (zdaj, priporočeno); **B** obrisi, izbrana polna; **C** silhueta in število vozil.
 5. **Drugi dotik luči** (`luc-0.webp` prvi dotik, `luc-a`, `luc-b`): **A** luč ugasne in meni se zapre (zdaj); **B** luč ugasne, meni ostane odprt (priporočeno: meni zapre NAZAJ).
+
+### `ella-riohondo-popis` (23. 12. 2026, jure.kopac26)
+
+Popisa na #1627 (Ella 7974350405, Río Hondo 7974626687). Kar ima vir, je v PR; to nima vira ali spremeni videz, zato ni narejeno.
+
+1. **Ella, črno-bel zid** (200–3800 m): barva je brez vira. **A** ostane; **B** drugače (seja pripravi slike).
+2. **Ella, ustja za ciljem** (4039 L, 4104 D, 4133 L; vir OSM): **A** ostanejo nenarisana, ker tam stojijo avti in gledalci (priporočeno); **B** narišemo.
+3. **Río Hondo, trava:** **A** zelena; **B** zelena do ~12 m od ograje, naprej slamnata (priporočeno, tako piše v opisu proge); **C** skoraj vsa slamnata.
+4. **Río Hondo, posamezna drevesa do 60 m:** **A** ostanejo; **B** samo pri 4000–4400 m levo, okoli 6 m visoka (priporočeno); **C** povsod polovica.
+5. **Río Hondo, zeleni pas ob robnikih:** **A** ostane; **B** gladek potek (priporočeno; skupni graditelj); **C** se odstrani.
+6. **Río Hondo, tri javne ceste** 133–245 m od proge (OSM w436869053, w436869064, w170934731; lega je znana, širina in podlaga ne): **A** ne rišemo (priporočeno, komaj vidne); **B** narišemo z ocenjeno širino.
