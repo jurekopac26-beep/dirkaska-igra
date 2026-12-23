@@ -161,13 +161,28 @@ def osm_extra(raw):
             if len(out) >= 6: power.append([kv, out])
     # the circuit's other raceways (its layouts this lap leaves out, the rallycross's other gravel): every raceway with a node within 150 m
     # of the lap, its nodes as they are: [surface (0 asphalt, 5 gravel), [x, z, ...]] (World draws them up to the barriers of the lap)
-    route = set(str(w[0]) for w in json.load(open(os.path.join(raw, 'kildare-route.json')))['ways'])
-    race = []
+    # A raceway of the lap's own route is left out only where the lap drives it: the rest of it (its nodes the lap does not pass, with the
+    # driven node at each end of the run, where it leaves the lap) is another layout's road as any other (popis #1627, 2: the junctions
+    # were cut off 80-135 m short). They come after the others, in the order of OSM's download.
+    RJ = json.load(open(os.path.join(raw, 'kildare-route.json'))); route = set(str(w[0]) for w in RJ['ways']); driven = set(str(n[0]) for n in RJ['nodes'])
+    race = []; rest = []; gsf = lambda t: 5 if t.get('surface') in ('gravel', 'dirt', 'unpaved', 'compacted', 'fine_gravel') else 0
     for wid, nodes, t in ways:
-        if t.get('highway') != 'raceway' or wid in route: continue
+        if t.get('highway') != 'raceway': continue
+        if wid in route:
+            nd = [n for n in nodes if n in N]; k = 0
+            while k < len(nd):
+                if nd[k] in driven: k += 1; continue
+                m = k
+                while m < len(nd) and nd[m] not in driven: m += 1
+                run = nd[max(0, k - 1):min(len(nd), m + 1)]; k = m
+                pts = [xz(n) for n in run]
+                if len(pts) >= 2 and sum(math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(pts, pts[1:])) > 8:
+                    rest.append([gsf(t), [round(v, 1) for p in pts for v in p]])
+            continue
         pts = [xz(n) for n in nodes if n in N]
         if len(pts) < 2 or min(near(x, z) for x, z in pts) > 150: continue
-        race.append([5 if t.get('surface') in ('gravel', 'dirt', 'unpaved', 'compacted', 'fine_gravel') else 0, [round(v, 1) for p in pts for v in p]])
+        race.append([gsf(t), [round(v, 1) for p in pts for v in p]])
+    race += rest
     # the footbridge over the lap (OSM: a footway on a bridge, its steps at both ends): [x, z, ...] of its deck
     foot = []
     for wid, nodes, t in ways:
