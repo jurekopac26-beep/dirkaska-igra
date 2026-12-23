@@ -9,6 +9,7 @@
 //                                                 first) with the crash, the wrecks and the car menu
 //   node tests/browser/memory2.test.mjs           the other half of the tracks (MEM_DEL=2; the same rounds, the same measurements): each
 //                                                 part within GitHub's time limit, over 2 h with every track in one (tests/run.js SECS)
+//   MEM_PROG=8 (tests/run.js, GitHub's quick round)    only 8 tracks of the part, spread evenly over it
 //   MEM_DEL=vse node tests/browser/memory.test.mjs  every track in one go (PROGE: all its tracks in the first part, the second has none)
 import { serve, launch, openGame, startTrack, trackIds, simulate, checker } from './lib.mjs';
 
@@ -19,7 +20,8 @@ const srv = await serve();
 const browser = await launch(['--js-flags=--expose-gc', '--enable-precise-memory-info']);
 try {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'high', shadows: 1, camera: 'chase', zoom: 1.2, damage: 2 }, undefined, { seed: 777 });
-  const all = await trackIds(page), ids = DEL === 'vse' || PROGE ? all : all.filter((_, i) => i % 2 === (DRUGI ? 1 : 0));   // (the half of this part)
+  const all = await trackIds(page), del = DEL === 'vse' || PROGE ? all : all.filter((_, i) => i % 2 === (DRUGI ? 1 : 0));   // (the half of this part)
+  const MP = PROGE ? 0 : +process.env.MEM_PROG || 0, ids = MP > 0 && MP < del.length ? Array.from({ length: MP }, (_, i) => del[Math.floor(i * del.length / MP)]) : del;
   const measure = async () => {
     await startTrack(page, 'jezero'); await simulate(page, 2);
     return page.evaluate(async () => {
