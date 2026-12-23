@@ -17,6 +17,16 @@ import { openGame } from './lib.mjs';
 import { menuTest } from './menu-lib.mjs';
 
 await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, click, done, shown, nuPick, modes, real, raceOn, pageState, KF, zem, EARTH, hit, clean, wrap }) => {
+  const first = 'const id = Menu.debug().list[0], d = Core.TRACKS.find(x => x.id === id) || {}, full = (d.en || {}).name || d.name || "", k = full.lastIndexOf(", "); return { id, name: k > 0 ? full.slice(0, k) : full, real: !d.test && !d.pending, race: (d.modes || [d.timeTrial ? "tt" : "race"]).includes("race"), game: __game.S.track };';
+  // (opened on its own, before the title's page below: two pages share the browser's one GPU process, and on a loaded machine the drawing of
+  // the first made the second's start, its shaders, about twice as long or more: docs/nestabilni-testi.md 20)
+  {   // (a fresh player, no track saved: the game's own default track is that one, firstTrackId in js/game.js)
+    const o = await openGame(browser, PAGE, '{"sound":0,"intro":2,"quali":0}', { width: 412, height: 915 }, { menu: true });   // (the settings as a string: lib.mjs adds no track)
+    await ready(o.page);
+    const g = await ev(o.page, first);
+    T.check('a fresh player (no track saved): the game\'s own track is the first real one of Circuit race, the one on the title', g.real && g.race && g.game === g.id, JSON.stringify(g));
+    await o.ctx.close();
+  }
   // 1. the title: the menu is the screen on show; a new player's track is a real one, not the test track the game starts on
   {
     const { ctx, page, errors } = await open();
@@ -33,25 +43,17 @@ await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
       T.check('the title: no "Full screen" among the small buttons; the blue corner icon top right (within 12 px of the edges, ≥ 40 px, on top), a tap turns full screen on (corners in), another off', !t.small.includes('Full screen') && !!c0 && !c0.on && c0.top <= 12 && c0.right <= 12 && c0.w >= 40 && c0.hit && /rgb\(59, 149, 255\)/.test(c0.bg) && c1.fs && c1.on && c1.pressed === 'true' && !c2.fs && !c2.on && c2.pressed === 'false', JSON.stringify({ small: t.small, c0, c1, c2 }));
     }
     // (the game's track here Jezero, hidden behind NEUPORABNO: the title shows the first real one of Circuit race, the default mode, instead)
-    const first = 'const id = Menu.debug().list[0], d = Core.TRACKS.find(x => x.id === id) || {}, full = (d.en || {}).name || d.name || "", k = full.lastIndexOf(", "); return { id, name: k > 0 ? full.slice(0, k) : full, real: !d.test && !d.pending, race: (d.modes || [d.timeTrial ? "tt" : "race"]).includes("race"), game: __game.S.track };';
     const f = await ev(page, first);
     T.check('the menu is the screen on show; a new player starts on a real track, not the test one (Jezero): the first real one of Circuit race, the default mode (now Aguascalientes, the shortest; Hai Van, Batangas and Sogeri are pending; a rally stage, a time trial only, is not in it)', (await shown(page)).join() === 's-menu' && !/Jezero/.test(t.sub) && f.real && f.race && t.sub === f.name + ' · Circuit race', t.sub + ' ' + JSON.stringify(f));
-    {   // (a fresh player, no track saved: the game's own default track is that one, firstTrackId in js/game.js)
-      const o = await openGame(browser, PAGE, '{"sound":0,"intro":2,"quali":0}', { width: 412, height: 915 }, { menu: true });   // (the settings as a string: lib.mjs adds no track)
-      await ready(o.page);
-      const g = await ev(o.page, first);
-      T.check('a fresh player (no track saved): the game\'s own track is the first real one of Circuit race, the one on the title', g.real && g.race && g.game === g.id, JSON.stringify(g));
-      await o.ctx.close();
-    }
 
     // 2. the modes (behind NEUPORABNO since 14. 12. 2026: the title's Single race goes straight to Circuit race's tracks)
     await modes(page);
     const m = await ev(page, 'return [...root.querySelectorAll(".t-sub .mode b")].map(e => e.textContent);');
     T.check('Single race: the eight modes (Elimination, Pursuit and Drag race: Zabava, docs/zabava.md; Endless traffic: docs/neskoncna-voznja.md; Drag race: docs/drag-dirka.md)', JSON.stringify(m) === '["Circuit race","Police chase","Time trial","Traffic duel","Elimination","Pursuit","Endless traffic","Drag race"]', JSON.stringify(m));
-    // Endless traffic: Bathurst its only track (Core.EN.tracks), the clock at the start (the game's level, Srednja: 30 s) in the row's last cell (the new menu's row: flag, best, length, climb, then this)
+    // Endless traffic: its four tracks (Core.EN.tracks: Bathurst and three open roads with normal traffic), the clock at the start (the game's level, Srednja: 12 s) in the row's last cell (the new menu's row: flag, best, length, climb, then this)
     await click(page, 'mode:endless');
     const en = await page.evaluate(() => { const root = document.getElementById('menu-host').shadowRoot, c = root.querySelector('.trow > div:last-child'); return { list: Menu.debug().list, cell: c ? [c.querySelector('small').textContent, c.querySelector('b').textContent] : null }; });
-    T.check('Endless traffic: Bathurst only; the last cell Clock 30 s', JSON.stringify(en.list) === '["bathurst"]' && JSON.stringify(en.cell) === '["Clock","30 s"]', JSON.stringify(en));
+    T.check('Endless traffic: Bathurst, Chapman\'s Peak, Caracoles and Bălea; the last cell Clock 12 s', JSON.stringify([...en.list].sort()) === '["balea","bathurst","caracoles","chapman"]' && JSON.stringify(en.cell) === '["Clock","12 s"]', JSON.stringify(en));
     await page.click('.thead [data-act="back"]');   // (back to the title: the head's arrow)
 
     // 3. the tracks of every mode: one list, no groups (the real tracks from the shortest to the longest; equal lengths by id), every track
