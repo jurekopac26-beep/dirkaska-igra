@@ -43,11 +43,11 @@
    }
   },
   "buriram/crash/cs": {
-   "digest": "a956001c848f34e98f54b16f",
+   "digest": "d2ef8ea4f239857f5ecdebb8",
    "lead": 7301,
    "car0": [
-    -154,
-    -600.67
+    -155.13,
+    -595.55
    ],
    "cover": {
     "dmg": 0.48,
@@ -57,11 +57,11 @@
    }
   },
   "buriram/formula/cs": {
-   "digest": "6ccd5194ae34e2371e99f58f",
+   "digest": "b3f24a65e226edc7a402fb01",
    "lead": 8986.1,
    "car0": [
-    -14.61,
-    -159.18
+    -15.35,
+    -159.95
    ],
    "cover": {
     "dmg": 0.92,
@@ -71,11 +71,11 @@
    }
   },
   "buriram/lm/cs": {
-   "digest": "e6ce514a3b5f364c9d63c8d4",
+   "digest": "ef63be384a85fe49ecec5435",
    "lead": 8884.4,
    "car0": [
-    -40.6,
-    -186.02
+    -40.93,
+    -186.36
    ],
    "cover": {
     "dmg": 0.83,
@@ -85,11 +85,11 @@
    }
   },
   "buriram/car/cs": {
-   "digest": "aba11d2cb85ede35ea1bd82d",
+   "digest": "500a40f859cb2622262660f0",
    "lead": 7702,
    "car0": [
-    -104.74,
-    -867.68
+    -105.85,
+    -859.87
    ],
    "cover": {
     "dmg": 0.75,
@@ -154,15 +154,15 @@
  "world": {
   "buriram": {
    "meshes": 678,
-   "verts": 799046,
-   "instances": 7731,
+   "verts": 799136,
+   "instances": 7729,
    "props": 73,
    "crowd": 15,
-   "world": "8fd57ece",
+   "world": "99d502a3",
    "propsHash": "b7f07504",
    "floor": "b942a611/9100",
    "groups": {
-    "-:MeshLambertMaterial": "d4535140",
+    "-:MeshLambertMaterial": "505ef4ef",
     "-:MeshBasicMaterial": "a0fb767f",
     "buriram service roads:MeshLambertMaterial": "14ffb2c3",
     "buriram pond:MeshPhongMaterial": "8d04649b",
@@ -170,7 +170,7 @@
     "flags:MeshLambertMaterial": "f420a1e6",
     "buriram main grandstand crowd:MeshLambertMaterial": "f9d3d872",
     "rsFar:MeshBasicMaterial": "a975f7fe",
-    "rob:MeshLambertMaterial": "36c990f3",
+    "rob:MeshLambertMaterial": "66935ff1",
     "crowd:MeshLambertMaterial": "1b73aa16",
     "jet smoke:MeshBasicMaterial": "684b759b",
     "ao:MeshBasicMaterial": "3b721876",
