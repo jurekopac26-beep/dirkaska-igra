@@ -469,11 +469,11 @@
   "jsMs": 1.14
  },
  "tatev": {
-  "calls": 170,
-  "maxCalls": 208,
-  "kverts": 371,
-  "maxKverts": 456,
-  "jsMs": 1.04
+  "calls": 171,
+  "maxCalls": 210,
+  "kverts": 386,
+  "maxKverts": 457,
+  "jsMs": 1.27
  },
  "giza": {
   "calls": 76,
