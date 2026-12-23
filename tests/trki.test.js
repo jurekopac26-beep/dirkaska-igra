@@ -550,19 +550,31 @@ const run = (H, tx, k, secs = 2) => duel(H, tx, SC[k](H), secs);
 
   // through a race's own step (the car's step, the barrier, a semi-trailer's kingpin and its barrier): a lone car on the straight, th deg off
   // the road toward the barrier on the side. first: the first step with a touch (firstC the car's, firstT its trailer's)
-  function ride(tx, id, th, kmh, side, secs) {
+  // Beside the state: the whole rig's kinetic energy with the turning (the tractor, the trailer, a second tank) over each step, its largest
+  // rise in a step with a touch (dE) and in one without (dE0), as a share of the energy it came with; the largest yaw rate of the tractor (wC) and of a trailer (wT), the largest
+  // angle at the kingpin (fold, rad); the touch's mark for the slide as the race leaves it after every step (tK: Core c.tlK, Race._tlStep; tKr: by
+  // Realistična's rule at every step: KV.real.glT x (1 + glX) after a step with a knock of the rig (the trailer's is the tractor's by then), else the
+  // one before less the step, not under 0), last: the last step with a touch, lastH: with a knock; nan: any of the bodies. o.pre(c): before the first step; o.each(c, k): after every step
+  const KTL = C.KV.real.glT * (1 + C.KV.real.glX);
+  function ride(tx, id, th, kmh, side, secs, o) {
     return test(tx, () => {
-      const race = mkRace(id), c = race.player, P = spot(c, side, th / D, 0.3), L = [], tl = c.tl, t2 = tl && tl.next;
-      placeCar(c, P.x, P.z, P.h, kmh / 3.6);
-      let firstC = 0, firstT = 0, nan = false;
+      const race = mkRace(id), c = race.player, P = spot(c, side, th / D, 0.3), L = [], tl = c.tl, t2 = tl && tl.next, B = [c, tl, t2].filter(Boolean), tK = [];
+      placeCar(c, P.x, P.z, P.h, kmh / 3.6); if (o && o.pre) o.pre(c);
+      const E = () => B.reduce((s, b) => s + 0.5 * ((b === c ? mOf(c) : b.m.mass) * (b.vx * b.vx + b.vz * b.vz) + (b === c ? IOf(c) : b.I) * b.w * b.w), 0);
+      let firstC = 0, firstT = 0, last = 0, nan = false, dE = -Infinity, dE0 = -Infinity, wC = 0, wT = 0, fold = 0, tKr = true, lastH = 0; const E0 = E();
       for (let k = 1; k <= Math.round(secs / DT); k++) {
         c.wallX = NaN; if (tl) tl.wallX = NaN; if (t2) t2.wallX = NaN;
+        const e0 = E();
         stepR(race, k);
         if (!firstC && !Number.isNaN(c.wallX)) firstC = k; if (!firstT && ((tl && !Number.isNaN(tl.wallX)) || (t2 && !Number.isNaN(t2.wallX)))) firstT = k;
-        if (!fin(c)) nan = true; L.push(stateLine(c) + (tl ? '|' + stateLine(tl) : ''));
+        const hit = B.some(b => !Number.isNaN(b.wallX)), de = (E() - e0) / E0; if (hit) { last = k; dE = Math.max(dE, de); } else dE0 = Math.max(dE0, de);
+        { const kn = c.hitWall > 0 || c.hitCar > 0, prev = tK.length ? tK[tK.length - 1] : 0; if (kn) lastH = k; if ((c.tlK || 0) !== (kn ? KTL : Math.max(0, prev - DT))) tKr = false; }
+        wC = Math.max(wC, Math.abs(c.w)); if (tl) { wT = Math.max(wT, Math.abs(tl.w), t2 ? Math.abs(t2.w) : 0); fold = Math.max(fold, Math.abs(wrap(tl.h - c.h))); }
+        if (!B.every(fin)) nan = true; tK.push(c.tlK || 0); L.push(stateLine(c) + (tl ? '|' + stateLine(tl) : ''));
+        if (o && o.each) o.each(c, k);
       }
       const q = OV.query(c.x, c.z, c.q.i, _cq);
-      return { first: firstC && firstT ? Math.min(firstC, firstT) : firstC || firstT, firstC, firstT, nan, L, end: [q.s, q.d, wrap(c.h - OV.hd[q.i]) * D, Math.hypot(c.vx, c.vz) * 3.6] };
+      return { first: firstC && firstT ? Math.min(firstC, firstT) : firstC || firstT, firstC, firstT, last, lastH, nan, L, dE, dE0, wC, wT, fold, tK, tKr, end: [q.s, q.d, wrap(c.h - OV.hd[q.i]) * D, Math.hypot(c.vx, c.vz) * 3.6] };
     });
   }
 
@@ -577,12 +589,13 @@ const run = (H, tx, k, secs = 2) => duel(H, tx, SC[k](H), secs);
       ['tbone-front-120', HC, sr(H => SR.tbone(H, 120 / 3.6, 1.2, 1))], ['tbone-rear-60', HC, sr(H => SR.tbone(H, 60 / 3.6, -1.2, 1))], ['head-off-120', HC, sr(H => SR.head(H, 120 / 3.6, 0.6, 1))],
       ['rear-off-120', HC, sr(H => SR.rear(H, 120 / 3.6, 0.6, 1))], ['pit-60-rear-8', HC, sr(H => SR.pit(H, 60 / 3.6, 8, 1, 0))], ['pit-120-front-4', HC, sr(H => SR.pit(H, 120 / 3.6, 4, 1, 1))]];
     const GW = [[5, 60], [15, 120], [30, 120], [90, 60], [85, 120]], GP = [['cone', 120], ['tyre', 60], ['bale', 120], ['bstack', 60], ['lamp', 60]], GD = [['hood', 120], ['bumperF', 200]];
+    const rg = {};
     for (const [id, tx] of VS) {
       for (const [name, H, mk] of GK) { const [S, o, secs] = mk(H); ref(`knock/${name}/${id}`, knock(H, tx, S, secs, o)); }
       for (const [th, kmh] of GW) ref(`wall/${th}-${kmh}/${id}`, wall(tx, th, kmh, 1, 2));
       for (const [kind, kmh] of GP) ref(`prop/${kind}-${kmh}/${id}`, prop(tx, kind, kmh, 0, 1.2));
       for (const [name, kmh] of GD) ref(`part/${name}-${kmh}/${id}`, part(tx, name, kmh, 2));
-      ref(`rig/wall-15-90/${id}`, ride(tx, RIG, 15, 90, 1, 2));
+      ref(`rig/wall-15-90/${id}`, rg[id] = ride(tx, RIG, 15, 90, 1, 2));
     }
     const keys = Object.keys(gold), G0 = !UPDATE && fs.existsSync(GFILE) ? JSON.parse(fs.readFileSync(GFILE, 'utf8')) : {};
     if (UPDATE) { fs.writeFileSync(GFILE, JSON.stringify(gold, null, 1) + '\n'); console.log(`reference written: tests/golden/trki.json (${keys.length} entries)`); }
@@ -591,9 +604,11 @@ const run = (H, tx, k, secs = 2) => duel(H, tx, SC[k](H), secs);
     for (const k of gone) console.log(`NOT RUN ${k}`);
     const dg = (k) => gold[k].digest, five = ['sim', 'arc', 'soft', 'stunt', 'old'], eq = (grp, ids) => keys.filter(k => k.startsWith(grp) && k.endsWith('/' + ids[0])).every(k => ids.every(id => dg(k.replace(/[^/]+$/, id)) === dg(k)));
     const mine = keys.filter(k => k.endsWith('/real') && !k.startsWith('rig/')), own = mine.filter(k => dg(k) !== dg(k.replace(/real$/, 'sim'))), asSim = mine.filter(k => !own.includes(k)).map(k => k.replace(/\/real$/, ''));
-    ok('the versions, the reference (tests/golden/trki.json): 12 knocks between cars, 5 barriers, 5 things by the road, 2 loose parts and a truck with its semi-trailer at the barrier end in the recorded state in each of the six versions (the whole state after every step); the barrier, the things and the loose parts are the same in cv 1 to 5 (the walls as they were); Realistična has its own in at least 16 of the 24 scenes and Simulacija\'s for the truck with its trailer',
-      keys.length === 25 * 6 && !bad.length && !gone.length && eq('wall/', five) && eq('prop/', five) && eq('part/', five) && eq('rig/', ['sim', 'old', 'real']) && own.length >= 16,
-      UPDATE ? `${keys.length} entries written` : bad.length || gone.length ? `${bad.length} changed or without a reference, ${gone.length} not run: ${bad.concat(gone).slice(0, 6).join(', ')} (after a wanted change of a version: node tests/trki.test.js --update; npm run golden:update does not write this reference)` : `${keys.length} entries; Realistična differs from Simulacija in ${own.length} of ${mine.length} (as Simulacija: ${asSim.join(', ') || 'none'})`);
+    ok('the versions, the reference (tests/golden/trki.json): 12 knocks between cars, 5 barriers, 5 things by the road, 2 loose parts and a truck with its semi-trailer at the barrier end in the recorded state in each of the six versions (the whole state after every step); the barrier, the things and the loose parts are the same in cv 1 to 5 (the walls as they were); Realistična has its own in at least 16 of the 24 scenes; the truck with its trailer: Stara as Simulacija to the last digit, Realistična its own (KR_TL) and only from the step of the first touch: the same touch, every step before it as Simulacija, the touch\'s mark (tlK) left by that step and never in Simulacija or Stara, finite',
+      keys.length === 25 * 6 && !bad.length && !gone.length && eq('wall/', five) && eq('prop/', five) && eq('part/', five) && own.length >= 16
+        && eq('rig/', ['sim', 'old']) && same(rg.sim.L, rg.old.L) && dg('rig/wall-15-90/real') !== dg('rig/wall-15-90/sim') && rg.sim.first > 1 && rg.real.first === rg.sim.first && firstDiff(rg.sim.L, rg.real.L) === rg.sim.first
+        && rg.real.tK[rg.real.first - 1] === KTL && rg.real.tK.slice(0, rg.real.first - 1).every(x => x === 0) && rg.sim.tK.concat(rg.old.tK).every(x => x === 0) && !rg.real.nan && !rg.sim.nan,
+      UPDATE ? `${keys.length} entries written` : bad.length || gone.length ? `${bad.length} changed or without a reference, ${gone.length} not run: ${bad.concat(gone).slice(0, 6).join(', ')} (after a wanted change of a version: node tests/trki.test.js --update; npm run golden:update does not write this reference)` : `${keys.length} entries; Realistična differs from Simulacija in ${own.length} of ${mine.length} (as Simulacija: ${asSim.join(', ') || 'none'}); the truck with its trailer: the first touch at step ${rg.sim.first}, Realistična differs from Simulacija from step ${firstDiff(rg.sim.L, rg.real.L)}, Stara from step ${firstDiff(rg.sim.L, rg.old.L) || 'none'}`);
   }
 
   // -- the exemption (Core krOn): a car in the run from the police (c.ck)
@@ -614,13 +629,26 @@ const run = (H, tx, k, secs = 2) => duel(H, tx, SC[k](H), secs);
 
     // a truck with its semi-trailer takes Realistična's rules as the same tractor without one does
     const TR = 'titan', rw = two(tx => ride(tx, RIG, 15, 90, 1, 2)), tw = two(tx => ride(tx, TR, 15, 90, 1, 2)), rp = two(tx => prop(tx, 'bale', 60, 0, 1.2, { id: RIG })), tp = two(tx => prop(tx, 'bale', 60, 0, 1.2, { id: TR }));
-    const rs = two(tx => slide(tx, RIG)), rsK = two(tx => slide(tx, RIG, c => { c.tlK = 1.2; })), ts = two(tx => slide(tx, TR)), rk = two(tx => knock(HC, tx, tb(RIG), 1, { lines: true })), tk = two(tx => knock(HC, tx, tb(TR), 1, { lines: true }));
+    const rs = two(tx => slide(tx, RIG)), tk0 = rw[1].tK[rw[1].first - 1], rsK = two(tx => slide(tx, RIG, c => { c.tlK = tk0; })), ts = two(tx => slide(tx, TR)), rk = two(tx => knock(HC, tx, tb(RIG), 1, { lines: true })), tk = two(tx => knock(HC, tx, tb(TR), 1, { lines: true }));
     const lb = (p) => (p[0].first && p[1].first && p[0].first.i === p[1].first.i ? p[0].first.lb === p[1].first.lb : null);
     // a loose part; the truck into a standing car and into a standing truck (80 km/h, nose-on: the push is along the one that hits, whose own share is the same
     // in both versions with or without the mark; what tells them apart is the one hit)
     const rd = hood({ id: RIG }), td = hood({ id: TR }), into2 = (idB, idA) => two(tx => knock(HC, tx, SR.tbone(HC, 80 / 3.6, 1.2, 1, idB, idA), 1, { lines: true }));
     const rc = into2(null, RIG), rr = into2(RIG, RIG), tt = into2(TR, TR);
-    ok('Realistična, a truck with its semi-trailer (KR_TL, no longer exempt): at the barrier (15 deg, 90 km/h, through the race\'s step: the tractor and the trailer both touch it) its state differs from cv 1 from the step of the first touch and stays finite, at a bale and at a loose part (a bonnet at 120 km/h) it differs too; hit by a car at 100 km/h it takes Realistična\'s share, the car it hits at 80 km/h too, and a truck into a standing truck differs; a push across without any touch (the trailer\'s pull) is scrubbed as in cv 1 to the last digit, with a touch\'s mark (tlK) by Realistična\'s slide; the same tractor without the trailer differs in all of them',
+    // the rig at the barrier by its measures, through the race's step (Race._tlStep): the mark of a touch (c.tlK) comes from there and from nowhere else.
+    // Without it (wiped after every step) the same ride goes on as before through the first knock and differs once a push across is scrubbed; the road train (two tanks) comes away
+    // from the barrier and its mark runs out glT x (1 + glX) after the last knock; the sweep: both rigs at 5 to 60 deg (from 25 deg on the trailer starts
+    // across the far barrier: a hard case, the fold up to its stop at 60)
+    const RT = (C.MODELS.find(m => m.trailer && m.trailer.next) || {}).id, noTK = (L) => L.map(x => x.replace(/;tlK=[^;]*/, '')), wMax = C.KV.real.wMax, pos = (r) => r.tK.filter(x => x > 0).length;
+    const rw0 = ride(REAL, RIG, 15, 90, 1, 2, { each: (c) => { c.tlK = 0; } }), dW = firstDiff(noTK(rw[1].L), noTK(rw0.L)), rt = RT ? ride(REAL, RT, 10, 120, 1, 3) : null;
+    const SW = [RIG, RT].filter(Boolean).flatMap(id => [[5, 150], [15, 90], [30, 120], [60, 90]].map(([th, kmh]) => ({ id, th, kmh, r: ride(REAL, id, th, kmh, 1, 3) }))), mx = (fn) => SW.reduce((a, q) => Math.max(a, fn(q.r)), -Infinity);
+    const calm = (r) => !r.nan && r.first > 1 && r.dE <= 0 && r.dE0 <= 0 && r.wC <= wMax / 3 && r.wT <= wMax / 3 && r.fold < C.TLK.lim / 2 && r.tKr && r.tK.slice(0, r.lastH ? r.first - 1 : 0).every(x => x === 0);
+    ok('Realistična, a truck with its semi-trailer at the barrier by its measures (through the race\'s step): at 15 deg and 90 km/h and for the road train at 10 deg and 120 km/h the rig\'s energy (the tractor, every trailer, with the turning) rises in no step, with a touch or without; the tractor and the trailers turn at no more than a third of wMax and fold to less than half the stop (TLK.lim); the mark of a touch (tlK) is what the race\'s step leaves: nothing before the first knock, glT x (1 + glX) after every step with a knock of the tractor or a trailer, a step less after every other, gone that long after the last knock; never in Simulacija and never for the tractor without a trailer; with the mark wiped after every step the ride is the same through the step of the first knock and differs after it (the mark acts on the scrub of a push across: Core stepCS, kSlideR); in the sweep (both rigs, 5 to 60 deg, 3 s) all finite, the mark by the rule, the turning under wMax, the fold not past its stop and no step with a touch adds more than a thousandth of the energy the rig came with',
+      !!RT && tk0 === KTL && KTL > 0 && calm(rw[1]) && rw[1].lastH >= rw[1].first && calm(rt) && rt.firstT > rt.firstC && rt.lastH > 0 && rt.lastH < rt.L.length - KTL / DT - 2 && Math.abs(pos(rt) - (rt.lastH - rt.first + KTL / DT)) <= 1 && rt.tK[rt.tK.length - 1] === 0
+        && rw[0].tK.every(x => x === 0) && !rw[0].nan && tw.every(r => r.tK.every(x => x === 0) && !r.nan && r.dE <= 0) && dW > rw[1].first && dW <= rw[1].lastH
+        && SW.length === 8 && SW.every(q => !q.r.nan && q.r.tKr && q.r.first > 0 && q.r.wC <= wMax && q.r.wT <= wMax && q.r.fold <= C.TLK.lim + 1e-9 && q.r.dE <= 1e-3),
+      `${RIG} 15 deg 90 km/h: energy per step at most ${rw[1].dE.toExponential(2)} with a touch, ${rw[1].dE0.toExponential(2)} without (Simulacija ${rw[0].dE.toExponential(2)}); turning ${f(rw[1].wC, 2)} / ${f(rw[1].wT, 2)} rad/s of ${wMax} (the tractor / the trailer; ${TR} alone ${f(tw[1].wC, 2)}), fold ${f(rw[1].fold * D, 1)} deg of ${f(C.TLK.lim * D, 1)}; the mark ${tk0} s from step ${rw[1].first}, without it the ride differs from step ${dW}; ${RT} 10 deg 120 km/h: energy ${rt ? rt.dE.toExponential(2) : '-'}, the last knock at step ${rt ? rt.lastH : '-'}, the mark above 0 for ${rt ? pos(rt) : '-'} steps; the sweep: energy at most ${mx(r => r.dE).toExponential(2)}, turning ${f(mx(r => r.wC), 2)} / ${f(mx(r => r.wT), 2)} rad/s, fold ${f(mx(r => r.fold) * D, 1)} deg`);
+    ok('Realistična, a truck with its semi-trailer (KR_TL, no longer exempt): at the barrier (15 deg, 90 km/h, through the race\'s step: the tractor and the trailer both touch it) its state differs from cv 1 from the step of the first touch and stays finite, at a bale and at a loose part (a bonnet at 120 km/h) it differs too; hit by a car at 100 km/h it takes Realistična\'s share, the car it hits at 80 km/h too, and a truck into a standing truck differs; a push across without any touch (the trailer\'s pull) is scrubbed as in cv 1 to the last digit, with a touch\'s mark (tlK, as the race\'s step left it at the barrier) by Realistična\'s slide; the same tractor without the trailer differs in all of them',
       base && !!RIG && model(RIG).mass === model(TR).mass && !model(TR).trailer && !eqL(lines(rw)) && firstDiff(rw[0].L, rw[1].L) === rw[0].first && rw[0].firstC > 1 && rw[0].firstT > 1 && !rw[1].nan && !eqL(lines(rp)) && rp[0].first > 0 && !eqL(lines(rd)) && rd[0].first > 0 && eqL(rs) && !eqL(rsK) && lb(rk) === false
         && lb(rc) === false && !eqL(lines(rr)) && rr[0].hits > 0
         && !eqL(lines(tw)) && firstDiff(tw[0].L, tw[1].L) === tw[0].first && !eqL(lines(tp)) && !eqL(lines(td)) && td[0].first > 0 && !eqL(ts) && lb(tk) === false && !eqL(lines(tt)),
@@ -632,9 +660,13 @@ const run = (H, tx, k, secs = 2) => duel(H, tx, SC[k](H), secs);
     const ch = twin((K) => raceOn(K, 'chapman', { laps: 1, seed: 11, difficulty: 3, police: true }), 9, { drive: into(3, 5.5, 1), more: (r) => r.pol.cars.map(c => stateLine(c)).join('\n') });
     const cw = two(tx => wall(tx, 30, 120, 1, 2, { pre: ckOf })), cp = two(tx => prop(tx, 'bale', 120, 0, 1.2, { pre: ckOf })), cs = two(tx => slide(tx, 'rally', ckOf)), cd = hood({ pre: ckOf });
     const ck1 = two(tx => knock(HC, tx, tb(), 1, { lines: true, pre: (A, B) => ckOf(B) })), ck2 = two(tx => knock(HC, tx, tb(), 1, { lines: true, pre: (A, B) => { ckOf(A); ckOf(B); } }));
-    ok('Realistična, exempt: a car in the run from the police keeps Simulacija\'s rules: a real run (Chapman\'s Peak, the player\'s car with the chase\'s mark, turned into the sea side\'s barrier after 3 s) is the same in cv 6 as in cv 1 after every step, the patrol car with it; a car with the mark at the barrier (30 deg, 120 km/h), at a bale, at a loose part (a bonnet at 120 km/h) and in the slide a knock leaves is the same after every step; hit at 100 km/h it takes its share as in cv 1 (two cars with the mark: the same to the end)',
-      base && !!ch.P[0].ck && !!ch.P[1].ck && ch.R[0].pol.cars.length > 0 && ch.hw > 3 && !ch.diff && eqL(lines(cw)) && cw[0].first > 0 && eqL(lines(cp)) && cp[0].first > 0 && eqL(lines(cd)) && cd[0].first > 0 && eqL(cs) && lb(ck1) === true && eqL(lines(ck2)) && !same(ck1[0].L, ck1[1].L),
-      `the run: ${ch.R[0].pol.cars.length} patrol car(s), the barrier first at step ${ch.wallAt} (the hardest ${f(ch.hw, 1)} m/s), ${ch.diff ? `cv 6 differs at step ${ch.diff}: ${ch.fld}` : 'no difference'}; the barrier at step ${cw[0].first}, the bale ${f(cp[0].loss, 2)} / ${f(cp[1].loss, 2)} % (without the mark ${f(p0[0].loss, 2)} / ${f(p0[1].loss, 2)} %), the bonnet ${f(cd[0].loss, 2)} / ${f(cd[1].loss, 2)} % (without ${f(d0[0].loss, 2)} / ${f(d0[1].loss, 2)} %)`);
+    // a truck with its semi-trailer in the run (through the race's step): the trailer's body, a road train's second tank too, is exempt with its tractor
+    // (Core krOn: the tractor's mark on the body, tlStep) and the rig's mark of a touch stays 0 (Race._tlStep), so the whole rig is cv 1's after every step
+    const crw = two(tx => ride(tx, RIG, 15, 90, 1, 2, { pre: ckOf })), crt = RT ? two(tx => ride(tx, RT, 10, 120, 1, 3, { pre: ckOf })) : null, noK = (p) => p.every(r => r.tK.every(x => x === 0) && !r.nan);
+    ok('Realistična, exempt: a car in the run from the police keeps Simulacija\'s rules: a real run (Chapman\'s Peak, the player\'s car with the chase\'s mark, turned into the sea side\'s barrier after 3 s) is the same in cv 6 as in cv 1 after every step, the patrol car with it; a car with the mark at the barrier (30 deg, 120 km/h), at a bale, at a loose part (a bonnet at 120 km/h) and in the slide a knock leaves is the same after every step; hit at 100 km/h it takes its share as in cv 1 (two cars with the mark: the same to the end); a truck with its semi-trailer with the mark at the barrier (15 deg, 90 km/h, through the race\'s step: the tractor and the trailer both touch it) is the same after every step, the trailer\'s body with its tractor, the road train with its two tanks (10 deg, 120 km/h) too, and the rig\'s mark of a touch (tlK) stays 0',
+      base && !!ch.P[0].ck && !!ch.P[1].ck && ch.R[0].pol.cars.length > 0 && ch.hw > 3 && !ch.diff && eqL(lines(cw)) && cw[0].first > 0 && eqL(lines(cp)) && cp[0].first > 0 && eqL(lines(cd)) && cd[0].first > 0 && eqL(cs) && lb(ck1) === true && eqL(lines(ck2)) && !same(ck1[0].L, ck1[1].L)
+        && eqL(lines(crw)) && crw[0].firstC > 1 && crw[0].firstT > 1 && noK(crw) && !!crw[1].L[0] && crw[1].L[0].includes('|') && !!crt && eqL(lines(crt)) && crt[0].firstC > 1 && crt[0].firstT > 1 && noK(crt),
+      `the run: ${ch.R[0].pol.cars.length} patrol car(s), the barrier first at step ${ch.wallAt} (the hardest ${f(ch.hw, 1)} m/s), ${ch.diff ? `cv 6 differs at step ${ch.diff}: ${ch.fld}` : 'no difference'}; the barrier at step ${cw[0].first}, the bale ${f(cp[0].loss, 2)} / ${f(cp[1].loss, 2)} % (without the mark ${f(p0[0].loss, 2)} / ${f(p0[1].loss, 2)} %), the bonnet ${f(cd[0].loss, 2)} / ${f(cd[1].loss, 2)} % (without ${f(d0[0].loss, 2)} / ${f(d0[1].loss, 2)} %); ${RIG} with the mark at the barrier (15 deg, 90 km/h): the tractor at step ${crw[0].firstC}, the trailer at step ${crw[0].firstT}, ${firstDiff(crw[0].L, crw[1].L) ? `cv 6 differs from step ${firstDiff(crw[0].L, crw[1].L)}` : 'no difference'} (without the mark from step ${firstDiff(rw[0].L, rw[1].L)}); ${RT} (10 deg, 120 km/h): the tanks at step ${crt ? crt[0].firstT : '-'}, ${crt && firstDiff(crt[0].L, crt[1].L) ? `cv 6 differs from step ${firstDiff(crt[0].L, crt[1].L)}` : 'no difference'}`);
 
     // the pit lane: a real one (Spa: the car in the middle of the lane, 30 deg toward its wall at 55 km/h, the race's own step keeps it in the lane)
     const inPit = (c) => { c.inPit = true; };
