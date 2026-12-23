@@ -217,7 +217,7 @@
       for (let o = -T.bl[i]; o <= T.br[i]; o += 2.05) { const bx = ex + T.nx[i] * o, bz = ez + T.nz[i] * o; box(scen.get(bx, bz), bx, T.hy[i] - 0.1, bz, 0.7, 0.92, 1.95, T.hd[i], [0.8, 0.8, 0.78], CON); } }
 
     const CR = crowdCtx({ gH: nrGround, near: (x, z) => nrNear(x, z).dd, maxSlope: 0.5 });
-    let nBld = 0, nMark = 0, nLamp = 0, nStop = 0, nWall = 0, nPost = 0;
+    let nBld = 0, nMark = 0, nLamp = 0, nStop = 0, nWall = 0, nWallHi = 0, nShelter = 0, nPost = 0;
     const markRaw = SD.marks.map(([lab, kind, s, d, fl]) => ({ lab, kind, s, d, pts: flat2(fl) }));
     const solid = markRaw.filter(m => m.pts.length > 2 && (m.kind === 'tower' || m.kind === 'pavilion' || m.kind === 'buspark'));
     const inMark = (x, z) => solid.some(m => inPoly(m.pts, x, z));
@@ -313,8 +313,16 @@
     }
 
     /* ---- the old city wall: granite blocks ~4 m over the ground, a parapet with its gaps capped with dark tiles; where OSM has it inside the
-       race's barriers, right behind them; open where the road goes through it ---- */
+       race's barriers, right behind them; open where the road goes through it. Where the road runs under its outer side (on the right at
+       995-1081 m and 1430-1576 m from the start) OSM has it 11 m high: that high there, with 10 m to ease into it at each end ---- */
     {
+      const OUTER = [[985, 1091], [1420, 1586]].map(([a, b]) => [T.idx(sStart + a), T.idx(sStart + b)]);
+      const outer = (x, z) => {   // 0..1: how much of the outer side's height a piece of the wall at (x, z) has
+        let f = 0;
+        for (const [i0, i1] of OUTER) { let bi = -1, bd = 45 * 45; for (let i = i0; i <= i1; i++) { const d = (x - T.px[i]) ** 2 + (z - T.pz[i]) ** 2; if (d < bd) { bd = d; bi = i; } }
+          if (bi > i0 && bi < i1 && (x - T.px[bi]) * T.nx[bi] + (z - T.pz[bi]) * T.nz[bi] > 0) f = Math.max(f, clamp(Math.min(bi - i0, i1 - bi) * ds / 10, 0, 1)); }
+        return f;
+      };
       const cw = markRaw.find(m => m.kind === 'citywall'), lines = [];
       if (cw) lines.push(cw.pts);
       for (const [k, fl] of SD.walls) if (k === 5) { const pts = flat2(fl); if (!cw || pts.some(([x, z]) => lineDist(cw.pts, x, z) > 3)) lines.push(pts); }   // (the pieces of the wall the mark's line has not)
@@ -333,8 +341,10 @@
           const a = P2[k], b = P2[k + 1]; if (!a || !b) continue;
           const len = Math.hypot(b[0] - a[0], b[1] - a[1]); if (len < 0.3 || len > 6) continue;
           const mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2, ang = Math.atan2(b[1] - a[1], b[0] - a[0]), y = Math.min(nrGround(a[0], a[1]), nrGround(b[0], b[1])), g = scen.get(mx, mz);
-          const col = vary(STONE, R, 0.05), H = 3.4 + crH(mx, mz, 61) * 0.5;
-          box(g, mx, y - 1.4, mz, len + 0.12, H + 1.4, 2.2, ang, col.map(v => v * 0.96), col, true);
+          const col = vary(STONE, R, 0.05), fo = outer(mx, mz), H = 3.4 + crH(mx, mz, 61) * 0.5 + fo * 6.4; if (fo > 0.5) nWallHi += len;
+          if (fo > 0.2) { const nc = Math.round(H / 1.7), hc = H / nc;   // (the high side: in courses of big blocks, each a little behind the one under it)
+            for (let j = 0; j < nc; j++) { const sh = 0.9 + crH(mx + j * 7.3, mz - j * 3.1, 62) * 0.1; box(g, mx, j ? y + hc * j : y - 1.4, mz, len + 0.12, j ? hc : hc + 1.4, 2.2 + (nc - 1 - j) * 0.14, ang, col.map(v => v * sh), col, true); } }
+          else box(g, mx, y - 1.4, mz, len + 0.12, H + 1.4, 2.2, ang, col.map(v => v * 0.96), col, true);
           if (k % 2 === 0) { box(g, mx, y + H, mz, len * 2 - 0.5, 0.95, 0.75, ang, col, col, true); box(g, mx, y + H + 0.95, mz, len * 2 - 0.3, 0.16, 0.95, ang, TILE, TILE, true); }
           exclPush(mx, mz, 3); nWall += len;
         }
@@ -399,6 +409,33 @@
     const bhPush = (pts) => { let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const [x, z] of pts) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
       for (let a = Math.floor(x0 / BHC); a <= Math.floor(x1 / BHC); a++) for (let b = Math.floor(z0 / BHC); b <= Math.floor(z1 / BHC); b++) { const k = a + ',' + b; let Lc = BH.get(k); if (!Lc) BH.set(k, Lc = []); Lc.push(pts); } };
     const inBld = (x, z) => { const Lc = BH.get(Math.floor(x / BHC) + ',' + Math.floor(z / BHC)); if (!Lc) return false; for (const p of Lc) if (inPoly(p, x, z)) return true; return false; };
+    /* a shelter or a viewpoint of the park (OSM: amenity=shelter, tourism=viewpoint, building=roof): open, roofs of dark tiles on red posts, 3.1 m
+       over the floor; in bays of 8 m at most, each inside the footprint and level, so that a long one steps down its slope; a wooden floor where
+       the ground under a bay is not level. (The sources give its use and its footprint only: the look is an estimate.) */
+    const shelter = (g, rg, pts, o) => {
+      const c = Math.cos(o.ang), s = Math.sin(o.ang), nb = Math.max(1, Math.round(o.L / 8)), bl = o.L / nb, P = (u, v) => [o.x + c * u - s * v, o.z + s * u + c * v];
+      const Q = pts.map(([x, z]) => [(x - o.x) * c + (z - o.z) * s, -(x - o.x) * s + (z - o.z) * c]);
+      const across = (u) => { let v0 = 1e9, v1 = -1e9;   // (the footprint's reach across its box at u)
+        for (let k = 0; k < Q.length; k++) { const a = Q[k], b = Q[(k + 1) % Q.length]; if (a[0] === b[0] || (a[0] - u) * (b[0] - u) > 0) continue; const v = a[1] + (b[1] - a[1]) * (u - a[0]) / (b[0] - a[0]); v0 = Math.min(v0, v); v1 = Math.max(v1, v); }
+        return [v0, v1]; };
+      for (let b = 0; b < nb; b++) {
+        const ua = -o.L / 2 + bl * b; let w0 = -1e9, w1 = 1e9;
+        for (const f of [0.06, 0.5, 0.94]) { const [a, d] = across(ua + bl * f); w0 = Math.max(w0, a); w1 = Math.min(w1, d); }
+        if (w1 - w0 < 2.4) continue;
+        const nw = Math.max(1, Math.round((w1 - w0) / 8)), bw = (w1 - w0) / nw;
+        for (let q = 0; q < nw; q++) {
+          const va = w0 + bw * q, nu = Math.max(1, Math.ceil((bl - 0.6) / 4.5)), nv = Math.max(1, Math.ceil((bw - 0.6) / 4.5)), posts = []; let lo = 1e9, hi = -1e9;
+          for (let a = 0; a <= nu; a++) for (let d = 0; d <= nv; d++) { if (a > 0 && a < nu && d > 0 && d < nv) continue;
+            const [x, z] = P(ua + 0.3 + (bl - 0.6) * a / nu, va + 0.3 + (bw - 0.6) * d / nv), y = nrGround(x, z); posts.push([x, z, y]); lo = Math.min(lo, y); hi = Math.max(hi, y); }
+          const [mx, mz] = P(ua + bl / 2, va + bw / 2), yR = hi + 3.1;
+          for (const [x, z, y] of posts) box(g, x, y - 0.3, z, 0.2, yR - y + 0.3, 0.2, o.ang, POST);
+          if (hi - lo > 0.4) box(g, mx, hi - 0.1, mz, bl, 0.16, bw, o.ang, WOOD, WOODT);
+          box(g, mx, yR, mz, bl + 0.3, 0.16, bw + 0.3, o.ang, WOOD, WOOD);
+          gable(rg, mx, yR + 0.16, mz, bl + 0.9, bw + 0.9, clamp(bw * 0.16, 0.5, 1.1), o.ang, TILE, WOOD);
+        }
+      }
+      nShelter++;
+    };
     SD.bld.forEach(([bx, bz, Lb, Wb, ang, Hb, kind], n) => {
       if (inMark(bx, bz)) return;
       const ca = Math.cos(ang), sa = Math.sin(ang);
@@ -418,12 +455,14 @@
       let ar = 0; for (let k = 0; k < pts.length; k++) { const a = pts[k], b = pts[(k + 1) % pts.length]; ar += a[0] * b[1] - b[0] * a[1]; }
       if (pts.length < 3 || Math.abs(ar) / 2 < 16 || Lb < 2.5 || Wb < 2.5) return;
       let y0 = 1e9; for (const [cx, cz] of pts) y0 = Math.min(y0, nrGround(cx, cz));
-      const hk = crH(bx, bz, 11), area = Lb * Wb, small = kind === 4 || area < 45;
-      const H = Hb > 3 ? Hb : small ? 4 + hk * 3 : kind === 9 ? 18 + hk * 24 : kind === 5 ? 12 + hk * 14 : kind === 6 ? 12 + hk * 8 : kind === 1 ? 14 : 9 + hk * 6;
-      const pi = crH(bx, bz, 12), col = vary(PAL[Math.floor(pi * PAL.length)], R, 0.04), shop = !small && (kind === 5 || nrDist(bx, bz) < 30);
+      const hk = crH(bx, bz, 11), area = Lb * Wb, low = kind === 12, small = kind === 4 || area < 45;   // (12: the park's toilets and information centre, one storey)
+      if (kind === 11) { const o = outOf.has(n) || cutB ? obb(pts) : { x: bx, z: bz, L: Lb, W: Wb, ang }; shelter(scen.get(bx, bz), roofs.get(bx, bz), pts, o); bhPush(pts); CR.block(o.x, o.z, o.L, o.W, o.ang); exclPush(o.x, o.z, Math.max(o.L, o.W) / 2 + 1.5); nBld++; return; }
+      const H = low ? 3.1 + hk * 0.4 : Hb > 3 ? Hb : small ? 4 + hk * 3 : kind === 9 ? 18 + hk * 24 : kind === 5 ? 12 + hk * 14 : kind === 6 ? 12 + hk * 8 : kind === 1 ? 14 : 9 + hk * 6;
+      const pi = crH(bx, bz, 12), col = vary(PAL[Math.floor(pi * PAL.length)], R, 0.04), shop = !small && !low && (kind === 5 || nrDist(bx, bz) < 30);
       y0 -= 0.2; wallsOf(facC.get(bx, bz), pts, y0, H, col, 3.4, shop);
       const o = outOf.has(n) || cutB ? obb(pts) : { x: bx, z: bz, L: Lb, W: Wb, ang }, rg = roofs.get(bx, bz);
-      if (!small || crH(bx, bz, 15) < 0.4) { flatRoof(rg, pts, y0 + H, crH(bx, bz, 16) < 0.35 ? [0.36, 0.5, 0.4] : [0.56, 0.56, 0.55]); }   // (the flat roofs: grey, some painted green)
+      if (low) gable(rg, o.x, y0 + H, o.z, o.L + 0.7, o.W + 0.7, Math.min(1.6, o.W * 0.2), o.ang, vary(TILE, R, 0.05), col);
+      else if (!small || crH(bx, bz, 15) < 0.4) { flatRoof(rg, pts, y0 + H, crH(bx, bz, 16) < 0.35 ? [0.36, 0.5, 0.4] : [0.56, 0.56, 0.55]); }   // (the flat roofs: grey, some painted green)
       else gable(rg, o.x, y0 + H, o.z, o.L + 0.5, o.W + 0.5, Math.min(3.4, o.W * 0.3), o.ang, vary(TILE, R, 0.05), col);
       bhPush(pts); CR.block(o.x, o.z, o.L, o.W, o.ang); exclPush(o.x, o.z, Math.max(o.L, o.W) / 2 + 1.5); nBld++;
     });
@@ -496,22 +535,24 @@
         const hgt = 7 + crH(s, side, 34) * 3.5, cv = 0.9 + crH(s, side, 35) * 0.2; plant(2, x, z, hgt, hgt * 1.0, [cv, cv, cv * 0.95]);
       }
     }
-    {
-      const Lt = NRC * NRT, seen = new Set();
+    {   // the woods: where and how tall by the canopy model (SD.chm: 16 m cells, the trees' height and their share of the cell); mostly broadleaves, 15 % pines
+      const Lt = NRC * NRT, seen = new Set(), CH = SD.chm, chb = CH ? atob(CH.b64) : '';
+      const canopy = (x, z) => { const i = Math.floor((x - CH.x0) / CH.cell), j = Math.floor((z - CH.z0) / CH.cell); return i < 0 || j < 0 || i >= CH.nx || j >= CH.nz ? 0 : chb.charCodeAt(j * CH.nx + i); };
       for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) {
         if (!G.on[tj * G.ntx + ti]) continue;
         const xa = G.x0 + ti * Lt, za = G.z0 + tj * Lt;
         for (let zz = za + 2; zz < za + Lt; zz += 4) for (let xx = xa + 2; xx < xa + Lt; xx += 4) {
           const rd = nrDist(xx, zz); if (rd > 250) continue;
           const far = rd > 70, h1 = crH(xx, zz, 81), cl = nrLC(xx, zz);
-          const p = cl === 1 ? (far ? 0.36 : 0.62) : cl === 2 ? (far ? 0 : 0.1) : cl === 0 ? (far ? 0.04 : 0.1 + API.nrEdge(xx, zz) * 0.4) : (far ? 0 : 0.025);
+          const cb = cl === 1 ? canopy(xx, zz) : 0, cov = (cb & 7) / 7, ch = cb >> 3;
+          const p = cl === 1 ? (far ? 0.36 : 0.62) * (cb ? clamp(cov * 1.15, 0.12, 1) : far ? 0 : 0.12) : cl === 2 ? (far ? 0 : 0.1) : cl === 0 ? (far ? 0.04 : 0.1 + API.nrEdge(xx, zz) * 0.4) : (far ? 0 : 0.025);
           if (h1 >= p) continue;
           const x = xx + (crH(xx, zz, 82) - 0.5) * 3.2, z = zz + (crH(xx, zz, 83) - 0.5) * 3.2;
           if (!far) { const nn = nrNear(x, z); if (nn.i >= 0 && (nn.dd < 2.6 || (nn.dd < 6 && h1 > p * 0.5))) continue; }
           const k = tgK(x, z); if (seen.has(k) || TG.has(k) || noTree(x, z)) continue; seen.add(k);
-          const pine = cl === 1 ? crH(xx, zz, 84) < 0.55 : crH(xx, zz, 84) < 0.25, hq = crH(xx, zz, 85), cv = 0.88 + crH(xx, zz, 86) * 0.24, c = [cv * 0.98, cv, cv * 0.94];
-          if (pine) { const hgt = 13 + hq * 8; plant(far ? 3 : 0, x, z, hgt, hgt * (far ? 1.0 : 0.9), c); }
-          else { const hgt = (11 + hq * 7) * (far ? 1.08 : 1); plant(far ? 4 : 1, x, z, hgt, hgt * (0.86 + crH(xx, zz, 87) * 0.2), c); }
+          const pine = crH(xx, zz, 84) < 0.15, ht = cl === 1 ? clamp((ch || 3) * 1.1 * (0.8 + crH(xx, zz, 85) * 0.4), 4, 24) : 0, hq = crH(xx, zz, 85), cv = 0.88 + crH(xx, zz, 86) * 0.24, c = [cv * 0.98, cv, cv * 0.94];
+          if (pine) { const hgt = ht || 13 + hq * 8; plant(far ? 3 : 0, x, z, hgt, hgt * (far ? 1.0 : 0.9), c); }
+          else { const hgt = ht || (11 + hq * 7) * (far ? 1.08 : 1); plant(far ? 4 : 1, x, z, hgt, hgt * (0.86 + crH(xx, zz, 87) * 0.2), c); }
         }
       }
     }
@@ -609,7 +650,7 @@
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
     scen.addTo(sceneryGroup, matV, true, true);
     crowdFinish(CR, root, out);
-    out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, landmarks: nMark, wall: Math.round(nWall), lamps: nLamp, stops: nStop, towers: nTower, fans: nFans, far: nFar };   // (read by the tests)
+    out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, landmarks: nMark, wall: Math.round(nWall), wallHigh: Math.round(nWallHi), shelters: nShelter, lamps: nLamp, stops: nStop, towers: nTower, fans: nFans, far: nFar };   // (read by the tests)
     if (SC) Object.assign(out.stats, { stranske: SC.n, stebricki: nPost });
     return out;
   }
