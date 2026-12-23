@@ -80,3 +80,16 @@ Meritve: odtisi `px, pz, nx, nz, bl, br, hy, k` (2145 točk) so pred spremembo i
 3. **Čaplje**: po popravku naključno ni nobene (prej 2 od 5 skupin). a) pusti izid semena (priporočeno skupaj z 1b, ker se mesta tako ali tako znova izberejo); b) določi vsaj eno skupino čapelj ob potokih.
 
 Ni preverjeno v tej fazi: lega temeljev stavb na hribu (1,97–2,56 km) glede na tla, palme med stojnicami dirkalnega dne pri ~800 m. Pas ob obzorju čaka #2100, table 300/200/100 dela #2173. Napaka v skupni kodi (samo opis): `js/world-zivali.js` brez kljuke `lifeAvoid` ne ve za ravne ceste sveta, zato jo mora imeti vsaka proga s servisnimi cestami.
+
+## Tretja faza (23. 12. 2026)
+
+Odgovori uporabnika na vprašanja druge faze (#1627): 1 → c (brez živali ob progi), 2 → a (asfalt do ograje), 3 → b (vsaj ena skupina čapelj ob potokih).
+
+- **Živali:** bivolov (438, 524 in 566 m levo) in naključnih skupin ni več. Ostaneta dve skupini čapelj ob odprtih potokih iz OSM: 7 pri 2641 m desno (9 m za ograjo, 0,2 m od potoka) in 5 pri 766 m desno (14 m za ograjo, 1,3 m od potoka). Potoka sta iz OSM, število in lega čapelj sta ocena. Prizora sta v podatkih proge (`zivali.prizori`); skupna `js/world-zivali.js` ju samo prebere, za druge proge se nič ne spremeni.
+- **Servisne ceste:** asfalt sega do ograje in se tam konča; konec je obrezan vzdolž črte ograje, 0,2–0,6 m za njo. Znotraj ograje asfalta ni. Vrat ni, ker jih OSM nima. Mreža cest ima 14.583 oglišč (prej 10.707), klic risanja je isti.
+- **Šopi trave:** podaljški imajo izključitvene kroge, zato na asfaltu ni nobenega šopa, drevesa ali grma (prej 42 šopov v pasu ceste). Seme rastja je isto, izid pa drug: del rastja in lis trave je na drugih mestih.
+- **Ograja in vožnja:** odtisa `px, pz, nx, nz, bl, br, hy, k` (2145 točk) pred spremembo in po njej sta enaka, dolžina 4290,92 m.
+- **Meritev** (`perf.test.mjs`, telefon, prej → zdaj): klicev risanja na sliko 204 → 203, največ 230 → 227; oglišč 463 → 473 tisoč, največ 574 → 580 tisoč.
+- **Golden:** potreben je `tests/golden/proge/lombok.json` (svet: živali, rastje, mreža cest); `perf.json` ostane v mejah. V tej fazi ni pognan in ne osvežen.
+
+Slike pred/po (kamera za avtom): veja `slike/lombok-faza-3`, mapa `slike/lombok-faza-3/`. Suho dno potokov (`LB_STR`) čaka na izbiro uporabnika.
