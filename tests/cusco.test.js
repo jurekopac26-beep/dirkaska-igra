@@ -50,5 +50,10 @@ const G = goreTrack('cusco', [2900, 3050]);
   const d = C.map(c => Math.min(...[0, 2, 4, 6].map(q => { let b = 1e9; for (let i = 0; i < T.px.length; i++) b = Math.min(b, Math.hypot(T.px[i] - c[q], T.pz[i] - c[q + 1])); return b; })));
   G.check('courts: seven, 5-6 x 10.5-12 m, three of them clear of the asphalt', C.length === 7 && d.filter(v => v > 4.8).length === 3 && C.every(c => { const a = Math.hypot(c[2] - c[0], c[3] - c[1]), b = Math.hypot(c[4] - c[2], c[5] - c[3]); return a > 5 && a < 6 && b > 10.5 && b < 12; }),
     d.map(v => v.toFixed(1)).join(', ') + ' m from the middle');
+  // the third phase, 23. 12. 2026 (the user's choices): the shoulder grey as Tianmen's (the tint against the gravel texture's brown), and the tree
+  // row w1039912209 moved out past the barrier line, over the stretch OSM has it on
+  G.check('the shoulder is tinted grey (bluer than red, against the brown texture)', /road: \{[^}]*shoulder: \[0\.86, 1\.02, 1\.26\]/.test(rd('world-cusco.js')));
+  const ro = /const ROWOUT = \[(\d+), (\d+), 1, ([\d.]+)\]/.exec(rd('world-cusco-realizem.js'));
+  G.check('the tree row w1039912209: 2367-2529 m, right, 1-3 m past the barrier line', !!ro && +ro[1] === 2367 && +ro[2] === 2529 && +ro[3] >= 1 && +ro[3] <= 3, ro ? ro.slice(1).join(', ') : 'none');
 }
 G.done();
