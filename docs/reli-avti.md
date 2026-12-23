@@ -71,7 +71,7 @@ Okvir za fiziko je razred z 2,0-litrskim turbo motorjem in omejevalnikom zraka (
    - `ROSTER` v `tests/fleet.test.js`;
    - `js/lang.js` (opis do 90 znakov, brez kW in kg);
    - števci kategorij v `tests/browser/cars-ui.test.mjs` in `tests/browser/lang.test.mjs`;
-   - `docs/igra.md` (Vozni park in število), `README.md` (število), vrstica v `docs/deli.md`.
+   - `docs/igra.md` (Vozni park in število), `README.md` (število), nova datoteka `docs/deli/<id>.md`.
 5. Meritve morajo biti v mejah kategorije `reli`. Preveri vožnjo na makadamu (`loose`), vožnjo na Spa s kamero za avtom in obremenitev z `node tools/obremenitev.mjs spa`.
 6. Preizkusi:
    - `node tests/kit.test.js`, `node tests/deli.test.js`, `node tests/fleet.test.js`;
