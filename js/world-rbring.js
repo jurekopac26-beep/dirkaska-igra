@@ -526,10 +526,35 @@
     const roMat = new THREE.MeshLambertMaterial({ map: LK.gravel ? tex.sand : tex.asphalt, vertexColors: true });   // (LK.gravel: sand traps instead, Rio in the 1980s)
     {
       const rc = new Chunks(128 * CKF, true), gb = new Chunks(128 * CKF), roC = LK.gravel ? [0.84, 0.8, 0.7] : [1.02, 1.02, 1.04], grn = [0.22, 0.55, 0.32];
+      // LK.roTaper (Buriram), only the drawing (Core's flags and the grip stay): [the run-off's ends widen over this many metres instead of being cut
+      // square across, the green band moves out round a kerb over this many metres instead of in one step]; the outer edge rides over the verge
+      // where that rises onto the ground by the barrier (else a wedge of grass came through the asphalt)
+      const roTaper = (flag, bar, side) => {
+        const kb = kerb[side > 0 ? 1 : 0], nT = Math.max(1, Math.round(LK.roTaper[0] / ds)), nB = Math.max(1, Math.round(LK.roTaper[1] / ds)), out = new Float32Array(N), hO = new Float32Array(N).fill(0.028), inn = new Float32Array(N), band = new Float32Array(N), f = new Float32Array(N);
+        for (let i = 0; i < N; i++) {
+          inn[i] = w + (kb[i] ? T.curbW : 0.05);
+          let k = 0; if (flag[i]) { k = 1; while (k < nT && flag[(i + k) % N] && flag[(i - k + N) % N]) k++; }   // (samples to the nearer end)
+          f[i] = k ? sstep(0, 1, k / nT) : 0; out[i] = lerp(inn[i] + 0.1, bar[i] - 0.7, f[i]);
+          let m = nB; for (let q = 0; q < nB; q++) if (kb[(i + q) % N] || kb[(i - q + N) % N]) { m = q; break; }   // (samples to the nearest kerb)
+          band[i] = w + lerp(T.curbW, 0.05, sstep(0, 1, m / nB));
+          if (k) { const pr = rbVerge(i, side), [o1, h1] = pr[1], [o2, h2] = pr[2]; hO[i] = Math.max(0.028, h1 + (h2 - h1) * clamp((out[i] - o1) / (o2 - o1), 0, 1) + 0.03); }
+        }
+        for (let q = 0; q < 2 * N; q++) { const i = q % N, j = (i + 1) % N, a = N - 1 - i, b = (a - 1 + N) % N; if (flag[j]) hO[j] = Math.max(hO[j], hO[i] - 0.012); if (flag[b]) hO[b] = Math.max(hO[b], hO[a] - 0.012); }   // (that rise eases in along the track)
+        return { inn, out, hO, band, f };
+      };
+      const roSeg = (R, i, j, side) => {
+        const q0 = Math.min(R.inn[i], R.inn[j]), a = Pt(i, side * q0, 0.028), b = Pt(i, side * R.out[i], R.hO[i]), c = Pt(j, side * R.out[j], R.hO[j]), d = Pt(j, side * q0, 0.028), uvp = (p) => [p[0] / 8, -p[2] / 8];   // (q0: up to the road's edge where the kerb ends, no bit of grass there)
+        rc.get(a[0], a[2]).quadUp(a, b, c, d, [roC, roC, roC, roC], [uvp(a), uvp(b), uvp(c), uvp(d)]);
+        if (LK.gravel) return;
+        const e = (k, o) => side * Math.min(R.band[k] + o, Math.max(R.inn[k] + 0.1, R.out[k] - 0.3));   // (the band stays on the run-off's asphalt)
+        const bp = (k, o) => { const q = e(k, o); return Pt(k, q, 0.034 + (R.hO[k] - 0.028) * clamp((Math.abs(q) - q0) / (R.out[k] - q0), 0, 1)); };   // (6 mm over the asphalt, also where that slopes)
+        gb.get(a[0], a[2]).quadUp(bp(i, 0.9), bp(i, 2.2), bp(j, 2.2), bp(j, 0.9), [grn, grn, grn, grn]);
+      };
       for (const side of [-1, 1]) {
-        const flag = side > 0 ? T.gravR : T.gravL, bar = side > 0 ? T.br : T.bl;
+        const flag = side > 0 ? T.gravR : T.gravL, bar = side > 0 ? T.br : T.bl, RT = LK.roTaper ? roTaper(flag, bar, side) : null;
         for (let i = 0; i < N; i++) {
           const j = (i + 1) % N; if (!flag[i] && !flag[j]) continue;
+          if (RT) { roSeg(RT, i, j, side); continue; }
           const fi = flag[i] ? 1 : 0, fj = flag[j] ? 1 : 0, inI = w + (kerb[side > 0 ? 1 : 0][i] ? T.curbW : 0.05), inJ = w + (kerb[side > 0 ? 1 : 0][j] ? T.curbW : 0.05);
           const outI = lerp(inI + 0.1, bar[i] - 0.7, fi), outJ = lerp(inJ + 0.1, bar[j] - 0.7, fj);
           const a = Pt(i, side * inI, 0.028), b = Pt(i, side * outI, 0.028), c = Pt(j, side * outJ, 0.028), d = Pt(j, side * inJ, 0.028), uvp = (p) => [p[0] / 8, -p[2] / 8];
