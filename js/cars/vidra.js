@@ -56,8 +56,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       lovilci_blata: { x: [1.0, -1.93], z: [0.7, 0.94], y: [0.33, 0.07], sill: [-1.05, 0.97, 0.26, 0.94], part: 'body' },
       // (js/deli/streha.js) the roof is glass from the windscreen to the tail: no sunroof, no roof scoop (the electric takes in no air); the
       // aerials glued on the glass's flat middle (y: just over it, the longest too, the glass falls 2.5 cm a metre to the tail; on the paint
-      // there is no room: the boot lid's strip is 20 cm long); the louvres on the rear glass
-      antena: { x: -0.1, z: 0.25, fin: [-0.28, 0.25], front: [-0.05, 0.25], whip: -0.15, y: 1.4131, part: 'body' },
+      // there is no room: the boot lid's strip is 20 cm long), beside the roof's number: the rods on its right, the fins on its left (the
+      // prototype wing's +0.2 brings those in, not out over the falling edge); the louvres on the rear glass
+      antena: { x: -0.1, z: 0.25, fin: [-0.26, -0.25], front: [-0.05, 0.25], whip: -0.15, y: 1.4131, part: 'body' },
       zaluzije: { x0: -1.95, y0: 1.072, x1: -1.3, y1: 1.242, w: 0.5, part: 'trunk' },
       // (js/deli/bok.js) the mirrors in the camera pods' places; the long doors inside their shut lines, their flush handles, their glass (a
       // net, a light pane) up to the roof's front edge, the slanting corner ahead of it left as it is; brakes, nuts
