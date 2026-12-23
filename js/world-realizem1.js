@@ -346,6 +346,13 @@
           const dx = x - T.px[j], dz = z - T.pz[j]; if (Math.abs(dx * T.tx[j] + dz * T.tz[j]) > ds * 0.75) continue;
           const lt = dx * T.nx[j] + dz * T.nz[j]; if (Math.abs(lt) < (lt > 0 ? T.br[j] : T.bl[j]) + 1) return true; } }
       return false; };
+    // (def.prostDoOgraje: the lowest road of a leg below, at about yRef, whose barrier's line + pad holds (x, z); none: Infinity)
+    const lowAt = (i, x, z, pad, yRef) => { const cx = Math.floor(x / HC), cz = Math.floor(z / HC); let y = Infinity;
+      for (let a = cx - 1; a <= cx + 1; a++) for (let b = cz - 1; b <= cz + 1; b++) { const L = hash.get(hk(a, b)); if (!L) continue;
+        for (const j of L) { if (T.hy[j] > T.hy[i] - 1 || T.hy[j] >= y || T.hy[j] < yRef - 3 || T.hy[j] > yRef + 0.5 || Math.abs(j - i) * ds < 1.3 * Math.hypot(T.px[j] - T.px[i], T.pz[j] - T.pz[i]) + 4) continue;
+          const dx = x - T.px[j], dz = z - T.pz[j]; if (Math.abs(dx * T.tx[j] + dz * T.tz[j]) > ds * 0.75) continue;
+          const lt = dx * T.nx[j] + dz * T.nz[j]; if (Math.abs(lt) < (lt > 0 ? T.br[j] : T.bl[j]) + pad) y = T.hy[j]; } }
+      return y; };
     const footO = (i, side, hw) => { const bar = barOf(i, side), o0 = bar + 0.3 + 0.08 * hw, yF = T.hy[i] - 0.04 - hw, inC = (o) => { const q = side * o; return inLow(i, T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q, yF); };
       if (!inC(o0)) return o0; let lo = bar + 0.3, hi = o0; if (inC(lo)) return lo;
       for (let k = 0; k < 6; k++) { const mid = (lo + hi) / 2; if (inC(mid)) hi = mid; else lo = mid; }
@@ -360,13 +367,20 @@
       for (let k = 1; k <= 130; k++) { const o = oW + k * 0.75, ys = yW - (o - oW) * m;
         if (ys <= gAt(i, side, o)) { let lo = prev, hi = o; for (let it = 0; it < 6; it++) { const mid = (lo + hi) / 2; if (yW - (mid - oW) * m <= gAt(i, side, mid)) hi = mid; else lo = mid; } if (m * (hi - oW) - yW > BANK) return null; return { oW, yW, hw, m, oM: hi, land: 0 }; }
         const [x, z] = at(o), L = lowLeg(i, x, z, T.hy[i] + ys, o);
-        if (L) { const j = L.j, yB = T.hy[j] - T.hy[i] - 0.05, lim = (L.lat > 0 ? T.br[j] : T.bl[j]) + 2, inside = (oo) => { const [a, b] = at(oo); return Math.abs(latTo(j, a, b)) < lim; };
-          let oM = o, yL = ys, land = 2;
+        if (L) { const j = L.j, lim = (L.lat > 0 ? T.br[j] : T.bl[j]) + 2, inside = (oo) => { const [a, b] = at(oo); return Math.abs(latTo(j, a, b)) < lim; };
+          let yB = T.hy[j] - T.hy[i] - 0.05, oM = o, yL = ys, land = 2;
           if (L.cut) { let lo = prev, hi = o; for (let it = 0; it < 5; it++) { const mid = (lo + hi) / 2; if (inside(mid)) hi = mid; else lo = mid; } oM = hi; yL = yW - (oM - oW) * m; land = 1; }
           else { oM = Math.max(oW + 0.2, oW + (yW - yB) / m); yL = yB; }
           // over a pit (the ground well under the leg's level): on, flat at its level, to its wall (its barrier + 0.32 m) where the slope runs towards it
           let oE = 0; if (gAt(i, side, oM + 0.5) < yB - 0.4) { const r = -Math.sign(L.lat) * side * (T.nx[i] * T.nx[j] + T.nz[i] * T.nz[j]);
             if (r > 0.25) oE = Math.max(oM + 0.4, o + Math.min(16, (Math.abs(L.lat) - (lim - 2 + 0.32)) / r)); }
+          if (def.prostDoOgraje && oE > 0) {   // (#2164: the leg's samples by the fill's end can lie lower than j: the fill at the lowest of them, and never in over a barrier's line)
+            let e = oE, yb = yB;
+            for (let oo = oM + 0.25; oo < oE + 0.25; oo += 0.25) { const q = Math.min(oo, oE), [a, b] = at(q);
+              if (lowAt(i, a, b, 0.1, T.hy[j]) < Infinity) { e = q - 0.25; break; }
+              const y = lowAt(i, a, b, 0.6, T.hy[j]) - T.hy[i] - 0.05; if (y < yb) yb = y; }
+            if (yb < yB - 0.02) { yB = yb; if (land === 2) { oM = Math.max(oW + 0.2, oW + (yW - yB) / m); yL = yB; } }
+            oE = Math.max(oM + 0.4, e); }
           if (-yB > BANK || oE - oM > FILL) return null;
           return { oW, yW, hw, m, oM, yL, yB, land, oE }; }
         prev = o; }

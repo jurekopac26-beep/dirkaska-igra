@@ -21,7 +21,7 @@
   const verge = (root, matV, gT, seed, C, off) => {
     const T = API.T, near = API.vrNear, st = { zaplate: 0, sopi: 0 };
     if (!T || !T.br || !near || !root || !matV) return st;
-    const R = rng(seed), soft = softScen(root, matV), tla = C.fade && API.chaseBt.fadeSoil ? API.chaseBt.fadeSoil(root) : null, w = T.w, e0 = w + 0.9, N = T.px.length;
+    const R = rng(seed), soft = softScen(root, matV), tla = C.fade && API.chaseBt.fadeSoil ? API.chaseBt.fadeSoil(root) : null, w = T.w, e0 = w + 0.9, N = T.px.length, flat = !!(T.def && T.def.prostDoOgraje);
     for (let i = 0; i < N; i += Math.max(1, Math.round(C.step / T.ds))) for (const sd of [-1, 1]) {
       const r0 = R(), r1 = R(), r2 = R(), r3 = R(), bar = sd > 0 ? T.br[i] : T.bl[i], e1 = bar - 0.35;
       if (!(e1 - e0 > 0.9)) continue;
@@ -29,7 +29,7 @@
       const at = (o) => [T.px[i] + T.nx[i] * sd * o, T.pz[i] + T.nz[i] * sd * o];
       const own = (x, z) => { const q = near(x, z); return q.i >= 0 && Math.abs(q.i - i) * T.ds < 12 && q.dd <= 0 && Math.abs(q.lat) < bar - 0.3; };   // (this leg's verge, no other road nearer: inside its barrier dd is 0)
       const sunk = (x, z) => gT(x, z) < T.hy[i] - 3;   // (a bridge or a high fill: the verge is not on the ground there)
-      const gV = (x, z) => { const q = near(x, z), j = q.i >= 0 ? q.i : i, o = Math.abs(q.lat);
+      const gV = (x, z) => { const q = near(x, z), mine = !flat || (q.i >= 0 && Math.abs(q.i - i) * T.ds < 12), j = q.i >= 0 && mine ? q.i : i, o = mine ? Math.abs(q.lat) : bar;   // (flat: a patch's rim by another leg stays at this leg's level, not up at that leg's)
         const t = Math.min(1, Math.max(0, (o - (w + 0.5)) / Math.max(0.3, lip - (w + 0.5)))); return T.hy[j] - 0.02 - 0.1 * t; };
       if (r0 < C.share) {   // a patch on the strip
         const o = e0 + r1 * (e1 - e0), [x, z] = at(o), P = C.patch(R, i), rr = Math.min(P.r, (e1 - e0) * 0.5, o - e0 + 0.4, e1 - o + 0.4);
