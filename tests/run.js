@@ -160,6 +160,8 @@ const RELATED = [
   [/^js\/render\.js$/, ['promet-barve.test.js']],   // (the traffic's colours: none dark, CLAUDE.md »Barve avtov«)
   [/^js\/(core|render)\.js$|^js\/promet\//, ['promet.test.js', 'promet-trki.test.js', 'promet-razbit-hitrost.test.js', 'browser/promet.test.mjs']],   // (the traffic's own vehicles and their knocks: the bumper, the lamps and the windscreen of every model off head-on, a wheel off when hit at it; #1627)
   [/^js\/core\.js$/, ['dnevnik-udrtin.test.js']],   // (the dents a race leaves for the garage: 60 knocks kept as at most 16 dents that add up to the damage; pregled #1932)
+  [/^js\/core\.js$|^js\/trki\/|^js\/data\/ograje\.js$|^tools\/trki\/brez-dotika\.mjs$/, ['brez-dotika.test.js']],   // (the drive with no touch, bit for bit as before in every physics: Trki C, #1627; tests/lib/brez-dotika.js)
+  [/^js\/trki\/|^js\/data\/ograje\.js$/, ['trki.test.js']],   // (Trki C's own files, read by the core: the knocks of Realistična)
   [/^js\/core\.js$/, ['traffic.test.js', 'police.test.js']],   // (the traffic on the open road: its lanes, its people, what a knock with it costs the car; the run from the police, its patrol cars driven by the rivals' own aiDrive; left out before 22. 12. 2026, so #1794's red checks were not seen)
   [/^js\/izdelava\.js$|^js\/tracks\//, ['izdelava.test.js', 'browser/menu.test.mjs']],   // (the tracks' completion, js/izdelava.js: every id a track, none frozen; the row's cell)
   [/^(js|css)\/|^index\.html$|^garaza\.html$|^sw\.js$|^tools\/stamp\.js$/, ['stamp.test.js']],   // (the pages' links: every file there, no stamps; the publish step's stamping)
