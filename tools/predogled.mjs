@@ -31,8 +31,10 @@ const MAX = 12;
 // overhead (9. 11. 2026: 3 previews and main with maketa-menija/ made an artifact of ~940 MB, with the 22 new tracks of #569 it would be ~1.2 GB)
 const LIMIT = 950;
 // left out of the root: maketa-menija/ is the standalone mockup of the menu and its picture tools (~107 MB, mostly pictures in its assets/):
-// the menu is in the game (js/menu.js, css/menu.css), and nothing on the site links to the mockup (it is opened from a local server, its README)
-const ROOT_OUT = ['maketa-menija'];
+// the menu is in the game (js/menu.js, css/menu.css), and nothing on the site links to the mockup (it is opened from a local server, its README);
+// docs/ is the project's own notes and their pictures (~92 MB on 21. 12. 2026): the game reads none of it and no page links to it (it is read on GitHub),
+// and without it the previews that were over LIMIT go in
+const ROOT_OUT = ['maketa-menija', 'docs'];
 const GAME =['index.html', 'garaza.html', 'temni-nacin.html', 'zasebnost.html', 'privacy.html', 'sw.js', 'manifest.webmanifest', 'js', 'css', 'assets', 'fonts', 'icons'];   // (garaza.html: the garage, opened from the game's car screen; temni-nacin.html: the colours in a browser that darkens by force)
 
 const args = process.argv.slice(2), flag = (k) => { const i = args.indexOf(k); return i >= 0 ? args.splice(i, 2)[1] : null; };
