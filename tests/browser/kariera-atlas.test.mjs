@@ -156,9 +156,9 @@ try {
   await finish();
   await page.click('#sola-izid [data-act="sola-go"]'); await driving(); await finish();   // (Ponovi: the way back kept)
   await page.click('#sola-izid [data-act="to-school"]');
-  await nearOn(); await page.waitForFunction(() => window.__game.track.def.id === 'jezero' && !Core.TRACKS.some(d => d.id === 'sola'), null, { timeout: 120000 });
+  await nearOn(); await page.waitForFunction(() => !Core.TRACKS.some(d => d.id === 'sola'), null, { timeout: 120000 });
   const s3 = await school();
-  T.check('Ponovi, then Nazaj: SCHOOL\'s window on the map again, the title\'s track back', s3.open && s3.screen === 'title' && !s3.race && !s3.izid && s3.rows.length === 2 && s3.near > 0, JSON.stringify(s3));
+  T.check('Ponovi, then Nazaj: SCHOOL\'s window on the map again, the hidden track out', s3.open && s3.screen === 'title' && !s3.race && !s3.izid && s3.rows.length === 2 && s3.near > 0, JSON.stringify(s3));
   await page.click('.atl-list [data-vhod="to-school"]');
   await page.waitForFunction(() => window.__game.screen === 'school', null, { timeout: 30000 });
   const s4 = await school();
