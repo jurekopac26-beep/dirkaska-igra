@@ -53,6 +53,11 @@ check("drivers: the race's AI drivers are the championship's (same names, cars a
   const ids = C.TRACKS.map(d => d.id), bads = C.CHAMPS.filter(s => s.tracks.length < (s.id === 'domaci' || s.id === 'superstars' ? 2 : 3) || s.tracks.some(t => !ids.includes(t) || !circuit(C.TRACKS.find(d => d.id === t))));
   check('series: every round a circuit of the game, at least three rounds each (the cups of the test tracks, Home Cup and Short tracks, two)', C.CHAMPS.length >= 3 && !bads.length && new Set(C.CHAMPS.map(s => s.id)).size === C.CHAMPS.length,
     C.CHAMPS.map(s => `${s.id}: ${s.tracks.join(' ')}`).join(' | '));
+  // a description that counts its tracks counts the rounds the game drives (frozen tracks left out, unless the whole series is frozen)
+  const NUM = [['Dve', 'Two'], ['Tri', 'Three'], ['Štiri', 'Four'], ['Pet', 'Five'], ['Šest', 'Six'], ['Sedem', 'Seven'], ['Osem', 'Eight']];
+  const driven = (s) => s.tracks.filter(t => { const d = C.TRACKS.find(x => x.id === t); return !(d.test || d.pending); }).length || s.tracks.length;
+  const miscounted = C.CHAMPS.filter(s => NUM.some(([sl, en], i) => (s.desc.startsWith(sl + ' ') && i + 2 !== driven(s)) || (s.en.desc.startsWith(en + ' ') && i + 2 !== driven(s))));
+  check('series: a description that names a count names the number of rounds driven', !miscounted.length, miscounted.map(s => `${s.id}: ${driven(s)}`).join(' | '));
   const all = C.CHAMPS.find(s => s.id === 'veliko');
   check('series: the big championship has every circuit', !!all && all.tracks.length === C.TRACKS.filter(circuit).length, all && all.tracks.join(' '));
 }

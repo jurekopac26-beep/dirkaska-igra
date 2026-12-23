@@ -1,21 +1,21 @@
 {
  "sim": {
   "sakhir/race/cs": {
-   "digest": "19ee36736c3055b11c800158",
-   "lead": 2210.4,
+   "digest": "d3b4dcff71c729e12e9ced9d",
+   "lead": 2209.9,
    "car0": [
-    265.46,
-    21.81
+    263.37,
+    28.91
    ],
    "cover": {
-    "dmg": 0.03,
-    "loose": 1,
+    "dmg": 0,
+    "loose": 0,
     "rescues": 0,
     "repairs": 0
    }
   },
   "sakhir/demo/cs": {
-   "digest": "eac2a2bdb50021def11c7188",
+   "digest": "d7b2ed9873f1d0cf7e343e78",
    "lead": 2362,
    "car0": [
     292.63,
@@ -29,7 +29,7 @@
    }
   },
   "sakhir/upg/cs": {
-   "digest": "1a8e76b2b689dccb6d000deb",
+   "digest": "5a53495a2d9a6cdfc803ae8c",
    "lead": 2346.5,
    "car0": [
     290.89,
@@ -43,25 +43,25 @@
    }
   },
   "sakhir/crash/cs": {
-   "digest": "f60bb8b35a9d9427333d1216",
+   "digest": "0a634959b1be08900006470b",
    "lead": 8027.1,
    "car0": [
-    580.51,
-    -445.23
+    518.37,
+    -456.94
    ],
    "cover": {
-    "dmg": 0.64,
-    "loose": 1,
+    "dmg": 0.76,
+    "loose": 2,
     "rescues": 0,
     "repairs": 1
    }
   },
   "sakhir/formula/cs": {
-   "digest": "573ce3d419140c2f6b1e7f0e",
+   "digest": "3f58d4a194f045ce28b29419",
    "lead": 10155.7,
    "car0": [
-    243.6,
-    -361.54
+    240.2,
+    -362.64
    ],
    "cover": {
     "dmg": 0.98,
@@ -71,11 +71,11 @@
    }
   },
   "sakhir/lm/cs": {
-   "digest": "afd47eeb5c3d0aa936003174",
+   "digest": "b942be764aa5dcd4332b268c",
    "lead": 10086.3,
    "car0": [
-    295.62,
-    -305.01
+    286.11,
+    -323.76
    ],
    "cover": {
     "dmg": 1,
@@ -85,15 +85,15 @@
    }
   },
   "sakhir/car/cs": {
-   "digest": "a9a344f8070ba156f68287a9",
-   "lead": 8552.4,
+   "digest": "73912de9db789c8f13a15cc9",
+   "lead": 8551.2,
    "car0": [
-    695.64,
-    -423.27
+    635.93,
+    -227.76
    ],
    "cover": {
-    "dmg": 0.72,
-    "loose": 2,
+    "dmg": 1,
+    "loose": 5,
     "rescues": 0,
     "repairs": 1
    }
@@ -103,52 +103,52 @@
   "sakhir/cs": {
    "finished": 13,
    "cars": 13,
-   "winner": 250.07,
+   "winner": 252.34,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "392011d158359f854a504366"
+   "digest": "e68db48d9635c53edf47c3dd"
   },
   "sakhir/cs/rain": {
    "finished": 13,
    "cars": 13,
-   "winner": 290.92,
+   "winner": 291.79,
    "spins": 0,
-   "walls": 2,
+   "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "420b01b5685afa927bcfcfed"
+   "digest": "c7ae2893fe06c53127bc37ae"
   },
   "sakhir/cs/formula": {
    "finished": 13,
    "cars": 13,
-   "winner": 217.79,
+   "winner": 218.27,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "c89a531dede47353474e2020"
+   "digest": "7f661dc14850eaf35b99da1a"
   },
   "sakhir/cs/lm": {
    "finished": 13,
    "cars": 13,
-   "winner": 218.53,
+   "winner": 217.8,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "a29839604ae32c26b703b6c8"
+   "digest": "1c9b11127517f8d39bcf3baf"
   },
   "sakhir/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 258.84,
+   "winner": 244.01,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "ab0b9ae720531c45d441dd28"
+   "digest": "06c49e8de1c035e628e998ef"
   }
  },
  "world": {

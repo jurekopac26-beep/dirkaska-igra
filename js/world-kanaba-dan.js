@@ -80,6 +80,14 @@
           g.quadO(L(t0, 0.93), L(t1, 0.93), L(t1, 1.0), L(t0, 1.0), c, [(a.x + p.x) / 2 + p.ox, p.y + 0.95, (a.z + p.z) / 2 + p.oz]);
           g.quadO(L(t0, 0.93), L(t1, 0.93), L(t1, 1.0), L(t0, 1.0), c, [(a.x + p.x) / 2 - p.ox, p.y + 0.95, (a.z + p.z) / 2 - p.oz]); }
         a = p; } };
+    // the same tape across a side road's mouth, where no rail stands on the barrier line (the rally's rules tape the junctions: docs/proge/kanaba-dan-dirke.md),
+    // just beyond that line, so one sees where the driving ends: the stakes beside the side road, none on it, two lines of tape over it in one span
+    const mouthTape = (sr, sa, sb) => { const q = sr[10] || [], side = sr[1], onIt = (p) => { for (let k = 0; k < q.length; k += 3) if (Math.hypot(p.x - q[k], p.z - q[k + 1]) < 3.6) return true; return false; }; let a = null;
+      for (let s = sa; s <= sb + 0.01; s += 3) { const p = pt(s, side, 0.5); if (near(p.x, p.z) < 0.3 || Math.abs(p.y - p.hy) > 1.3) { a = null; continue; } if (onIt(p)) continue;
+        const g = G(p); box(g, p.x, p.y - 0.15, p.z, 0.06, 1.22, 0.06, p.rot, EUC, null, true);
+        if (a) { const n = 2 * Math.max(2, Math.round(Math.hypot(p.x - a.x, p.z - a.z) / 1.5)); for (let k = 0; k < n; k++) { const t0 = k / n, t1 = (k + 1) / n, L = (u, h) => [a.x + (p.x - a.x) * u, a.y + (p.y - a.y) * u + h, a.z + (p.z - a.z) * u], c = k % 2 ? WHITE : RED;
+          for (const h of [0.45, 0.92]) for (const o of [1, -1]) g.quadO(L(t0, h), L(t1, h), L(t1, h + 0.1), L(t0, h + 0.1), c, [(a.x + p.x) / 2 + o * p.ox, p.y + 0.95, (a.z + p.z) / 2 + o * p.oz]); } }
+        a = p; } };
     // a canopy 3 m x 3 m with a flat top (no print), four legs, a table under it
     const canopy = (p, col) => { const g = G(p), c = Math.cos(p.rot), s = Math.sin(p.rot), y = lowY(p, 1.5) - 0.03;
       for (const [u, v] of [[-1.45, -1.45], [1.45, -1.45], [1.45, 1.45], [-1.45, 1.45]]) box(g, p.x + u * c - v * s, y, p.z + u * s + v * c, 0.05, 2.12 + p.y - y, 0.05, p.rot, STEEL, null, true);
@@ -149,6 +157,9 @@
       if (C && sv != null) group(sv - 20, sv + 20, -1, 4);
       if (C) { const s1 = at('Serpentina'); if (s1 != null) { tape(s1 - 40, s1 - 16, level(s1 - 40, s1 - 16, 2), 1.4); } }
     }
+
+    /* ---- the side road's mouth at 4700 m, right: the rails end before it and begin after it ---- */
+    if (B) for (const sr of T.def.sideRoads || []) if (sr[1] > 0 && Math.abs(sr[0] - 4700) < 5) mouthTape(sr, sStart + 4680, sStart + 4710);   // (from 4680 m: its first stake stands behind the rail's end, no gap between them)
 
     /* ---- the finish: marshals at the line, the ambulance, the road closed beyond the cars' park ---- */
     {

@@ -1,21 +1,21 @@
 {
  "sim": {
   "ngorongoro/race/cs": {
-   "digest": "e050d3da7abd2e22e794c3ce",
-   "lead": 1864,
+   "digest": "de873c2ca5071da4847efc01",
+   "lead": 1866.4,
    "car0": [
-    609.7,
-    1101.33
+    606.39,
+    1123.6
    ],
    "cover": {
-    "dmg": 0.04,
+    "dmg": 0,
     "loose": 0,
     "rescues": 0,
     "repairs": 0
    }
   },
   "ngorongoro/demo/cs": {
-   "digest": "92a02444fbfa7f535d00b9ad",
+   "digest": "92f5970e82c2017f55c7b123",
    "lead": 2023.7,
    "car0": [
     791.2,
@@ -29,11 +29,11 @@
    }
   },
   "ngorongoro/upg/cs": {
-   "digest": "57340d6961d21c7a8ad3c59a",
+   "digest": "35912815f2b8317d4a45ee89",
    "lead": 2001.7,
    "car0": [
-    735.86,
-    1242.17
+    746.09,
+    1249.33
    ],
    "cover": {
     "dmg": 0,
@@ -43,25 +43,25 @@
    }
   },
   "ngorongoro/crash/cs": {
-   "digest": "a00636d2f22150a5339f9f8e",
+   "digest": "67c9971c95b2b25f5a95e1e5",
    "lead": 1862.4,
    "car0": [
-    610.21,
-    1082.9
+    615.86,
+    1052.84
    ],
    "cover": {
-    "dmg": 0.75,
+    "dmg": 0.77,
     "loose": 2,
     "rescues": 0,
     "repairs": 0
    }
   },
   "ngorongoro/formula/cs": {
-   "digest": "f25ff4646013f89b405d5e0a",
+   "digest": "5c45080053886d341bf5a3e5",
    "lead": 2027.9,
    "car0": [
-    606.34,
-    1112.2
+    604.56,
+    1112.03
    ],
    "cover": {
     "dmg": 0.63,
@@ -71,11 +71,11 @@
    }
   },
   "ngorongoro/lm/cs": {
-   "digest": "0ecc60e39af1d1531be60c3a",
+   "digest": "3befa076b9d05dd41db2ba86",
    "lead": 1990.7,
    "car0": [
-    606.14,
-    1109.24
+    604.74,
+    1108.01
    ],
    "cover": {
     "dmg": 0.57,
@@ -85,16 +85,16 @@
    }
   },
   "ngorongoro/car/cs": {
-   "digest": "e0b35e2934306c02da693941",
-   "lead": 1862.7,
+   "digest": "1314bf996744ef7a8afdf9a1",
+   "lead": 1862.6,
    "car0": [
-    606.17,
-    1102.74
+    558.72,
+    964.51
    ],
    "cover": {
-    "dmg": 0.28,
-    "loose": 1,
-    "rescues": 0,
+    "dmg": 0.8,
+    "loose": 3,
+    "rescues": 1,
     "repairs": 0
    }
   }
@@ -103,22 +103,22 @@
   "ngorongoro/cs": {
    "finished": 13,
    "cars": 13,
-   "winner": 89.93,
-   "spins": 0,
-   "walls": 4,
-   "rescues": 0,
-   "nan": false,
-   "digest": "7cb5d070495eb2c10df7b989"
-  },
-  "ngorongoro/cs/rain": {
-   "finished": 13,
-   "cars": 13,
-   "winner": 111.95,
+   "winner": 89.85,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "49f4d6b1c51589e5c97dd797"
+   "digest": "eb905359d0851c01c7c21d72"
+  },
+  "ngorongoro/cs/rain": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 112.16,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "a4962b1a01a3574203125515"
   },
   "ngorongoro/cs/formula": {
    "finished": 13,
@@ -128,7 +128,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "b68033e152af60a785d5810a"
+   "digest": "2578daa967865597dd67dac5"
   },
   "ngorongoro/cs/lm": {
    "finished": 13,
@@ -138,17 +138,17 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "4dde277ed85d13b90ed02afa"
+   "digest": "b9ef5f0e30a5347d1422be45"
   },
   "ngorongoro/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 89.36,
+   "winner": 89.9,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "7d08929fc3024b70a540d92c"
+   "digest": "3171c612ebc5c5314d933c28"
   }
  },
  "world": {

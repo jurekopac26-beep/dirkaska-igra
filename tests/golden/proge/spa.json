@@ -1,21 +1,21 @@
 {
  "sim": {
   "spa/race/cs": {
-   "digest": "40a61d84b69ac78f7b9949e6",
-   "lead": 2546.4,
+   "digest": "1a2065a9ead544fe1db0b86e",
+   "lead": 2548.9,
    "car0": [
-    839.72,
-    1599.21
+    839.89,
+    1600.54
    ],
    "cover": {
-    "dmg": 0.03,
+    "dmg": 0.01,
     "loose": 0,
     "rescues": 0,
     "repairs": 0
    }
   },
   "spa/demo/cs": {
-   "digest": "2554eb9400a04b72a4cbc490",
+   "digest": "98fbeed140e89f2eb3df8238",
    "lead": 2648.3,
    "car0": [
     756.79,
@@ -29,11 +29,11 @@
    }
   },
   "spa/upg/cs": {
-   "digest": "81275abf9c0c671e2c260b00",
-   "lead": 2645.9,
+   "digest": "14e8a3ad21b350a08f48513f",
+   "lead": 2666.4,
    "car0": [
-    757.92,
-    1690.82
+    741.02,
+    1702.5
    ],
    "cover": {
     "dmg": 0,
@@ -43,57 +43,57 @@
    }
   },
   "spa/crash/cs": {
-   "digest": "a2f2099f858beda4acad2684",
-   "lead": 10846.9,
+   "digest": "86102bed2703b1ebf7864c5c",
+   "lead": 10852.4,
    "car0": [
-    564.9,
-    1821.27
+    511.66,
+    1796.36
    ],
    "cover": {
-    "dmg": 0.69,
-    "loose": 1,
+    "dmg": 0.72,
+    "loose": 2,
     "rescues": 0,
     "repairs": 1
    }
   },
   "spa/formula/cs": {
-   "digest": "358db9a53f6eeb9057e802b2",
-   "lead": 13676,
+   "digest": "38f4f1e1268b4493cc0b0421",
+   "lead": 13676.4,
    "car0": [
-    -330.7,
-    1641.64
+    -362.18,
+    1460.86
    ],
    "cover": {
     "dmg": 1,
-    "loose": 6,
-    "rescues": 1,
+    "loose": 3,
+    "rescues": 0,
     "repairs": 1
    }
   },
   "spa/lm/cs": {
-   "digest": "630fa52f02d46ce694ba6be4",
-   "lead": 13596.8,
+   "digest": "fef702cc9874f036bf449dfb",
+   "lead": 13596.2,
    "car0": [
-    -384.91,
-    1579.84
+    -373.87,
+    1602.33
    ],
    "cover": {
-    "dmg": 1,
+    "dmg": 0.97,
     "loose": 2,
     "rescues": 0,
     "repairs": 1
    }
   },
   "spa/car/cs": {
-   "digest": "dc0206cae23d573fa76cbe0c",
-   "lead": 11366.3,
+   "digest": "05953c8bd8f6a5c7f3ace5d3",
+   "lead": 11334.4,
    "car0": [
-    556.39,
-    1235.68
+    635.35,
+    1775.82
    ],
    "cover": {
-    "dmg": 0.65,
-    "loose": 1,
+    "dmg": 0.76,
+    "loose": 8,
     "rescues": 0,
     "repairs": 1
    }
@@ -103,52 +103,52 @@
   "spa/cs": {
    "finished": 13,
    "cars": 13,
-   "winner": 309.42,
+   "winner": 310.57,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "eedf91c4f569bc8ddd5d0e31"
+   "digest": "23064389aae9cf865bbc3a75"
   },
   "spa/cs/rain": {
    "finished": 13,
    "cars": 13,
-   "winner": 360.43,
+   "winner": 358.27,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "7aa31df1c636f175022cca11"
+   "digest": "b4a5a248ed0cb8cf24b63289"
   },
   "spa/cs/formula": {
    "finished": 13,
    "cars": 13,
-   "winner": 267.09,
+   "winner": 266.59,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "3120a365ad23f17ae747d148"
+   "digest": "f32f4afca5de5a6bad429436"
   },
   "spa/cs/lm": {
    "finished": 13,
    "cars": 13,
-   "winner": 269.76,
+   "winner": 268.97,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "cd9f08006bef8a00b09abac4"
+   "digest": "6db62e6a50365927f023667f"
   },
   "spa/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 303.09,
+   "winner": 324.12,
    "spins": 0,
-   "walls": 1,
+   "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "3bfece595bbfd46c32d1890c"
+   "digest": "de3fdd5eed166839bdeadd8f"
   }
  },
  "world": {

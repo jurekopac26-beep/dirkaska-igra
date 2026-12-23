@@ -142,6 +142,34 @@ try {
   primer('z izbrisano progo iz testne-proge.json gre tudi druga: zavrnjen', false, () => { brezElle(); const o = beri(TESTNE); o.proge = []; j(TESTNE, o); clovek(); });
   primer('odmrznjena datoteka v testne-proge.json ročno: zavrnjen', false, () => { nastavi(TESTNE, ['datoteke', 'js/tracks/spa.js'], 'x'); clovek(); });
 
+  // edina izjema (IZJEMA): en zapis dovoljenja uporabnika in en odtis za zamrznjeno progo troisrivieres; vse drugo v testne-proge.json pade
+  const { IZJEMA } = require(SKRIPTA), TR = IZJEMA.datoteka, STARO = { datum: '2026-01-01', proga: 'ella', razlog: 'staro' };
+  git(['checkout', '-q', '-B', 'main', 'osnova']);
+  { const o = beri(TESTNE); o.proge.push('troisrivieres'); Object.assign(o.datoteke, { [TR]: 'h', 'js/tracks/troisrivieres.js': 'h' }); o.dovoljenja = [STARO]; j(TESTNE, o); }
+  clovek('osnova izjeme'); git(['tag', 'osnova4']);
+  nastavi(TESTNE, ['dovoljenja'], [STARO, { ...STARO, razlog: 'novo na main' }]); clovek('main naprej'); git(['tag', 'main4']);
+  const izjema = (ime, pricakovano, spremeni = () => {}, main = 'osnova4', potem = () => {}) => primer(`izjema troisrivieres: ${ime}`, pricakovano, () => {
+    git(['reset', '-q', '--hard', 'osnova4']);
+    const o = beri(TESTNE); o.datoteke[TR] = IZJEMA.odtis; o.dovoljenja.push({ ...IZJEMA.dovoljenje }); spremeni(o); j(TESTNE, o); clovek('dovoljenje'); potem();
+  }, {}, main);
+  check('izjema je samo za test proge troisrivieres', TR === 'tests/troisrivieres.test.js' && IZJEMA.dovoljenje.proga === 'troisrivieres');
+  izjema('njen zapis in odtis: v redu', true);
+  izjema('main ima medtem nov zapis, veja brez spojitve: v redu', true, undefined, 'main4');
+  izjema('main z novim zapisom spojen, oba ostaneta: v redu', true, undefined, 'main4', () => spoji('main4', () => { git(['checkout', 'main4', '--', TESTNE]); const m = beri(TESTNE); m.datoteke[TR] = IZJEMA.odtis; m.dovoljenja.push({ ...IZJEMA.dovoljenje }); j(TESTNE, m); }));
+  izjema('spojitev izpusti novi zapis z main: zavrnjen', false, undefined, 'main4', () => spoji('main4', () => { git(['checkout', 'main4', '--', TESTNE]); nastavi(TESTNE, ['datoteke', TR], IZJEMA.odtis); nastavi(TESTNE, ['dovoljenja'], [STARO, IZJEMA.dovoljenje]); }));
+  const r7 = izjema('zraven odtis druge zamrznjene proge: zavrnjen', false, (o) => { o.datoteke['js/tracks/spa.js'] = 'x'; });
+  check('  napaka imenuje samo drugo progo', /js\/tracks\/spa\.js/.test(r7.stderr) && !/troisrivieres|dovoljenja/.test(r7.stderr), r7.stderr.trim());
+  izjema('zraven zapis dovoljenja za drugo progo: zavrnjen', false, (o) => { o.dovoljenja.push({ ...IZJEMA.dovoljenje, proga: 'spa' }); });
+  izjema('zraven druga datoteka iste proge: zavrnjen', false, (o) => { o.datoteke['js/tracks/troisrivieres.js'] = 'x'; });
+  izjema('zraven nova zamrznjena datoteka: zavrnjen', false, (o) => { o.datoteke['tests/spa.test.js'] = 'x'; });
+  izjema('zraven odmrznjena druga proga: zavrnjen', false, (o) => { o.proge = o.proge.filter((x) => x !== 'spa'); });
+  izjema('drug odtis iste datoteke: zavrnjen', false, (o) => { o.datoteke[TR] = 'x'; });
+  izjema('odtis brez zapisa dovoljenja: zavrnjen', false, (o) => { o.dovoljenja.pop(); });
+  izjema('spremenjeno besedilo zapisa: zavrnjen', false, (o) => { o.dovoljenja[1].razlog += '.'; });
+  izjema('zapis dvakrat: zavrnjen', false, (o) => { o.dovoljenja.push({ ...IZJEMA.dovoljenje }); });
+  izjema('spremenjen starejši zapis: zavrnjen', false, (o) => { o.dovoljenja[0].razlog = 'x'; });
+  izjema('zraven ročna vrednost golden: zavrnjen', false, () => { nastavi(PERF, ['spa', 'c'], 99); });
+
   // stara oblika (sim.json, races.json, world.json) -> proge/<id>.json (#1848)
   git(['checkout', '-q', '-B', 'main', 'osnova']);
   const vStaro = () => { for (const v of ['sim', 'races', 'world']) j(`tests/golden/${v}.json`, Object.assign({}, ...['ella', 'spa'].map((id) => beri(`${P}${id}.json`)[v]))); rm(P + 'ella.json', P + 'spa.json'); };

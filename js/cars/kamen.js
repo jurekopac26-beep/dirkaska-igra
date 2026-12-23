@@ -51,7 +51,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // four stock spots), a pod on the guard
       maska: { x: 3.033, y0: 1.55, lean: 0, yc: 1.55, w: 1.24, h: 0.6, comb: 2.6, part: 'hood' },
       zmigavci: { front: { x: 2.952, y: 1.2, z: 0.98, w: 0.2, h: 0.07, part: 'hood' }, side: { x: 1.2, y: 1.9, z: 1.17, host: 'body' },
-        rear: { x: -3.108, y: 1.5, z: 0.73, part: 'body' } },
+        rear: { x: -3.108, y: 1.5, z: 0.73, hosts: ['tailL', 'tailR'] } },
       relijske_luci: { bumper: [3.114, 1.0, 0.75], nose: [3.033, 1.95], intake: [3.033, 1.55, 1.24, 0.6], roof: [0.86, 0.6], pod: [3.1, 1.9, 1.52, 0.6], foot: 1.14, part: 'bumperF' },
       // (sklop 2 · zadaj) the tail lamps in place of the stock ones in their black panels; no exhaust of the garage's (the stock pipes under
       // the frame) and no boot; the tow points in place of the hooks and the hitch; the flaps in place of the stock ones behind the wheels
@@ -158,11 +158,12 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           for (const sd of [-1, 1]) BN.decal.top([[1.26, sd * 0.1], [2.98, sd * 0.1], [2.98, sd * 0.24], [1.26, sd * 0.24]], S, 0.008);   // the two bonnet stripes
           K.deli('maska', () => K.grille(3.033, 1.55, 0, 1.24, 0.6, { slats: 6, slatCol: [0.3, 0.31, 0.33], frame: D, frameH: 0.03 }));   // (the garage's grille in its place: mounts.maska)
           for (const sd of [-1, 1]) { K.rect(2.6, 1.82, sd * 0.806, 0.46, 0.15, B, { dir: side(sd) }); for (const y of [1.79, 1.85]) K.rect(2.6, y, sd * 0.809, 0.44, 0.012, [0.3, 0.31, 0.33], { dir: side(sd) }); }   // the louvres in the bonnet's sides
-          zm = K.deli('zmigavci', () => { for (const sd of [-1, 1]) K.rect(2.952, 1.2, sd * 0.98, 0.2, 0.07, K.rgb(0xf29a1a), { dir: 'x' }); });   // the indicators under the head lamps (the garage's in their place: mounts.zmigavci)
           for (const sd of [-1, 1]) {
             K.flare(K.fx, 0.75, 0.86, sd * 1.19, sd * 1.26, B, { a0: 0.72, a1: Math.PI - 0.72, n: 5 });
           }
         }, { hinge: [[2.95, 1.15, -1.0], [2.95, 1.15, 1.0]] });
+        // the indicators under the head lamps, on the tilting front (the garage's in their place: mounts.zmigavci, its repeaters on the cab: not inside the front's K.part, they would leave with it)
+        zm = K.deli('zmigavci', () => K.part('hood', () => { for (const sd of [-1, 1]) K.rect(2.952, 1.2, sd * 0.98, 0.2, 0.07, K.rgb(0xf29a1a), { dir: 'x' }); }));
         // the head lamps in the wings' fronts, each with its black frame flat on the wing's face: parts of their own on the tilting front
         // (headL, headR); the garage's in their place, in the frame (K.deli, mounts.zarometi)
         for (const sd of [-1, 1]) K.rect(2.952, 1.36, sd * 0.96, 0.364, 0.174, B, { host: sd < 0 ? 'headL' : 'headR' });
