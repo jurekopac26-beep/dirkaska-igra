@@ -3298,7 +3298,7 @@ const Core = (function () {
     get speed() { return Math.hypot(this.vx, this.vz); }
 
     place(x, z, h) {
-      this.x = this.px = x; this.z = this.pz = z; this.h = this.ph = h; if (this.nvA) this.nvA = 0;
+      this.x = this.px = x; this.z = this.pz = z; this.h = this.ph = h; if (this.nvA) this.nvA = 0; if (this.ogrT) this.ogrT = 0;
       this.y = this.py = 0; this.vy = 0; this.air = 0; this.airT = 0; this.landT = 0;
       this.vx = this.vz = this.w = 0; this.gear = 1; this.rpm = this.m.idle; this.q.i = -1; this.cSx = this.cSz = 0; this.cSr = null; this.xgl = 0; this.xglT = 0;   // (a knock's slide and lost grip gone: kTake)
       this.wPath = 0; this.vAngP = null; this.csS = 0; this.csWd = 0; this.csB = 0; this.csBx = 0; this.csCo = 0; this.csLt = 0; this.csLp = 0; this.csThrP = 0; this.csK = 0; this.csKc = 0; this.csKs = null; this.csAn = 0; this.csAT = 0; this.csWcap = 1;
@@ -4629,6 +4629,9 @@ const Core = (function () {
   // (Trki C2, #1627: the barrier's answer by its material, js/trki/snovi.js; a page without that file (maketa-delov): none, concrete everywhere.
   // sn: what the barrier is made of, Track.snov; concrete or not given: KC.wall as it is)
   const SNOV = typeof TRKI_SNOVI !== 'undefined' && TRKI_SNOVI && typeof TRKI_SNOVI.odziv === 'function' ? TRKI_SNOVI : null;
+  // (Trki C4, #1627: the scrape along a barrier the car leans on, by its material and the time of the touch, js/trki/drsenje.js; a page without
+  // that file: CSK.wallMu as ever. Realistična only, krOn; c.ogrT: the seconds of the touch, kept by OGDRS.korak at the end of wallCollide)
+  const OGDRS = typeof TRKI_DRSENJE !== 'undefined' && TRKI_DRSENJE && typeof TRKI_DRSENJE.mu === 'function' ? TRKI_DRSENJE : null;
   function wallR(c, wx, wz, nx, nz, k, trk, sn) {
     const W = SNOV && sn !== 1 && sn != null ? SNOV.odziv(sn, KC.wall) : KC.wall; let ax = wx, az = wz;
     if (k >= 0) { const vn0 = (c.vx - c.w * wz) * nx + (c.vz + c.w * wx) * nz, cr = clamp(-W.face * vn0, W.cr0, W.cr1), ch = Math.cos(c.h), sh = Math.sin(c.h), P = c.corners, D = wallRoom(c, trk, k, W.cr0); let sw = 0, dm = 0;
@@ -4673,6 +4676,7 @@ const Core = (function () {
     const ch = Math.cos(c.h), sh = Math.sin(c.h);
     let hit = 0, hitK = 0, hnx = 0, hnz = 0;
     let sn = 1, hitS = 1;   // (Trki C2: the material of the side barrier this corner is in, Track.snov, and of the hardest knock; 1 concrete: everything as before)
+    let drsN = 0;   // (Trki C4: the corners that leaned on a barrier this step, Realistična: OGDRS.korak below)
     const touch = (wx, wz, pen, nx, nz, k, rnd) => {   // a contact at the car's offset (wx, wz) (corner k, or the nearest corner), pen deep along the wall's normal (nx, nz): out of it, the impulse; rnd: a round thing met along the car's side, not at a corner (wallR)
       c.wallX = c.x + wx; c.wallZ = c.z + wz;
       // positional correction
@@ -4680,7 +4684,7 @@ const Core = (function () {
       // corner velocity
       const vcx = c.vx - c.w * wz, vcz = c.vz + c.w * wx;
       const vn = vcx * nx + vcz * nz;
-      if (krOn(c) && vn < -KC.wall.v0) { if (wallR(c, wx, wz, nx, nz, rnd ? -1 : k, trk, rnd ? 1 : sn) && -vn > hit) { hit = -vn; hitK = k; hnx = nx; hnz = nz; hitS = rnd ? 1 : sn; } }   // (Realistična: a knock, wallR; no push given: no blow either; leaning on it, in the run from the police, a semi-trailer and in the pit lane as before)
+      if (krOn(c) && vn < -KC.wall.v0 * (OGDRS && c.ogrT > 0 ? OGDRS.prag(c) : 1)) { if (wallR(c, wx, wz, nx, nz, rnd ? -1 : k, trk, rnd ? 1 : sn) && -vn > hit) { hit = -vn; hitK = k; hnx = nx; hnz = nz; hitS = rnd ? 1 : sn; } }   // (Realistična: a knock, wallR; no push given: no blow either; leaning on it, in the run from the police, a semi-trailer and in the pit lane as before)
       else if (vn < 0) {
         const rn = wx * nz - wz * nx, vx0 = c.vx, vz0 = c.vz, w0 = c.w;
         // (the push with wallYaw of the turn, as ever. Realistična, krOn: where that would leave the car with more energy than it came with (a corner
@@ -4696,14 +4700,14 @@ const Core = (function () {
           const vtan = (c.vx - c.w * wz) * tx + (c.vz + c.w * wx) * tz;
           const rt = wx * tz - wz * tx;
           let Jt = -vtan / (1 / c.m.mass + rt * rt / c.I * wy);
-          const mu = CSK.wallMu;
+          const mu = OGDRS && krOn(c) ? OGDRS.mu(c, rnd ? 1 : sn, CSK.wallMu) : CSK.wallMu;   // (Trki C4, Realistična: the scrape by the barrier's material and by how long the car has slid along it, js/trki/drsenje.js; a first touch: wallMu as ever)
           Jt = clamp(Jt, -mu * J, mu * J);
           c.vx += Jt * tx / c.m.mass; c.vz += Jt * tz / c.m.mass;
           c.w += rt * Jt / c.I * wy;
           if (wy === 1 || !krOn(c) || c.m.mass * ((c.vx - vx0) * (c.vx + vx0) + (c.vz - vz0) * (c.vz + vz0)) + c.I * (c.w - w0) * (c.w + w0) <= 2e-6) break;
           c.vx = vx0; c.vz = vz0; c.w = w0;
         }
-        if (krOn(c)) c.w = clamp(c.w, -KC.wMax, KC.wMax);   // (Realistična: at most wMax also when it leans on the barrier, as wallR, whichever car)
+        if (krOn(c)) { c.w = clamp(c.w, -KC.wMax, KC.wMax); drsN++; }   // (Realistična: at most wMax also when it leans on the barrier, as wallR, whichever car)
         if (-vn > hit) { hit = -vn; hitK = k; hnx = nx; hnz = nz; }
       }
     };
@@ -4789,6 +4793,7 @@ const Core = (function () {
         touch(wx, wz, pen, nx, nz, (lx >= 0 ? 0 : 2) + (lz >= 0 ? 1 : 0), 1);
       }
     }
+    if (OGDRS && (drsN > 0 || c.ogrT > 0)) OGDRS.korak(c, drsN > 0, dt);   // (Trki C4: the time the car has slid along a barrier, c.ogrT; a car that never leaned on one in Realistična has none)
     if (hit > 0) { c.hitWall = Math.max(c.hitWall, hit); c.fxWall = Math.max(c.fxWall || 0, hit); }
     if (hit > 2.5) {   // 36 km/h into the wall ≈ 21 % (times model.knockK: the Kolibri's 6 %); which face hit follows from the wall direction seen from the car
       const fx = -(hnx * ch + hnz * sh), fz = -(-hnx * sh + hnz * ch), cx = c.corners[hitK][0], cz = c.corners[hitK][1];
