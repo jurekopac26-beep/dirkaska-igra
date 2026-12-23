@@ -66,7 +66,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       vlecne_kljuke: { f: [2.334, 0.22, -0.46], r: [-2.352, 0.47, 0.3] },
       lovilci_blata: { x: [0.9, -1.8], z: [0.84, 0.98], y: [0.4, 0.1], sill: [-0.96, 0.86, 0.16, 0.9], part: 'body', parts: ['fenderL', 'fenderR', 'quarterL', 'quarterR'] },
       // (sklop 2 · streha) no sunroof and no roof scoop (the roof 0.53 m short); the aerials on the roof, the louvres on the fastback's glass
-      antena: { x: -0.9, z: 0.45, fin: [-1.06, 0], front: [-0.72, 0.4], whip: -0.7 },
+      antena: { x: -0.9, z: 0.45, fin: [-1.1, -0.28], side: true, front: [-0.72, 0.4], whip: -0.7 },
       zaluzije: { x0: -1.8, y0: 0.9986, x1: -1.3, y1: 1.1458, w: 0.4, part: 'trunk' },
       // (sklop 2 · bok) the mirrors on their stalks, the doors (the start number on them stays; no glass of
       // the garage's: the stock windows curve with the tumblehome), the brakes, the nuts (a centre lock)

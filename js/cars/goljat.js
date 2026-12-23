@@ -63,11 +63,11 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       vlecne_kljuke: { f: [2.52, 1.43, 0.75], r: [-2.52, 1.43, 0.5] },
       // (js/deli/streha.js) the sunroof on the cab's short roof (its rear end clear of the wing), the roof scoop at its front (back: the
       // scoops ahead of the wings' feet); the aerials (none stock: in the body) in a lane between the wings' feet, 0.62 m out (the rods,
-      // the stub, the whip: its tip ahead of the wings' planes), the fins on the roof's rear middle ahead of the wing; the louvres over
+      // the stub, the whip: its tip ahead of the wings' planes), the fins in the same lane on the left, beside the number and the sunroof (lane), ahead of the wings' feet; the louvres over
       // the rear window on the cab's back wall
       streha: { x0: -0.45, x1: 0.42, xf: 0.38, xr: -0.28, back: -0.4, part: 'body' },
       stresna_zajemalka: { x: 0.32, z: 0, back: -0.22, part: 'body' },
-      antena: { x: 0.0, z: 0.62, fin: [-0.2, 0], front: [0.22, 0.66], whip: 0.3, part: 'body' },
+      antena: { x: 0.0, z: 0.62, fin: [-0.07, -0.62], side: true, lane: true, front: [0.22, 0.66], whip: 0.3, part: 'body' },
       zaluzije: { x0: -0.457, y0: 2.48, x1: -0.457, y1: 2.92, w: 0.68, part: 'body' },
       // (js/deli/bok.js) no mirrors (ogledala: none stock); the doors' skins under their open windows (the window nets and the light
       // glass in them, 9 mm nearer the window's face: netIn), the handles; the brakes behind the monster rims, the nuts on them

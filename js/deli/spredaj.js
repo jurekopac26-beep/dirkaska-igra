@@ -133,9 +133,15 @@
     const pt = (x, z, l) => [x, T(x, z) + l, z];
     // a skin of the bonnet's top over [xa, xb] x [za, zb] (nx by nz cells, col(i, j)), lift off the paint
     // (c2: each cell's two triangles in two shades, alternating: carbon's twill)
-    const top = (xa, xb, za, zb, col, lift, nx, nz, c2) => { for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
-      const x0 = xa + (xb - xa) * i / nx, x1 = xa + (xb - xa) * (i + 1) / nx, z0 = za + (zb - za) * j / nz, z1 = za + (zb - za) * (j + 1) / nz;
-      const A = pt(x0, z0, lift), B = pt(x1, z0, lift), C = pt(x1, z1, lift), D = pt(x0, z1, lift);
+    // (m.bends: the x of the top's own bends inside the bonnet: the nearest line across moves onto each, the nearest ones along onto the
+    // crown's edges, |z| 0.38 of the top's half width (as K.topY bends): as many cells, none of them a chord under the paint)
+    const near = (a, b, n, v) => { const i = Math.round((v - a) / (b - a) * n); return i > 0 && i < n ? i : -1; };
+    const top = (xa, xb, za, zb, col, lift, nx, nz, c2) => {
+      const Xs = Array.from({ length: nx + 1 }, (_, i) => xa + (xb - xa) * i / nx), Zs = Xs.map(() => Array.from({ length: nz + 1 }, (_, j) => za + (zb - za) * j / nz));
+      if (m.bends) { for (const v of m.bends) { const i = v > xa && v < xb ? near(xa, xb, nx, v) : -1; if (i > 0) Xs[i] = v; }
+        const LD = K.mainDecal(), xm = (xa + xb) / 2; for (const s of [-1, 1]) { const j = near(za, zb, nz, s * LD.prop(xm, 'wt') * 0.38); if (j > 0) Zs.forEach((Z, i) => { Z[j] = s * LD.prop(Xs[i], 'wt') * 0.38; }); } }
+      for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
+      const x0 = Xs[i], x1 = Xs[i + 1], A = pt(x0, Zs[i][j], lift), B = pt(x1, Zs[i + 1][j], lift), C = pt(x1, Zs[i + 1][j + 1], lift), D = pt(x0, Zs[i][j + 1], lift);
       if (!c2) { fc(K, [A, B, C, D], col, up); continue; }
       const f = (i + j) % 2; fc(K, f ? [A, B, C] : [A, B, D], f ? col : c2, up); fc(K, f ? [A, C, D] : [B, C, D], f ? c2 : col, up); } };
     // the whole bonnet: carbon's weave (finer on Visoki), a bare metal's in one shade
