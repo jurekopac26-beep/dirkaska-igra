@@ -92,7 +92,7 @@
     [3.5, 501.7, 133.9, 402.0, 106.4, 395.1, 105.3, 387.9, 105.1], [3.5, 673.3, 158.4, 652.5, 161.4, 635.0, 162.0, 619.8, 162.0, 605.5, 158.5, 501.7, 133.9]];
 
   const lawnAt = (k) => (x, z) => mix(LW_GREEN[k], LW_DRY, Math.min(1, Math.max(0, patch(x - 700, z + 900) * 1.8 - (k ? 0.75 : 0.5))));
-  
+
   let last = null;   // (the last build's numbers, for the stats)
   World.ext.mombasaOb = function (o) {
     const { eh, EHC, exclPush, seaD, inFort, root, tex, stranske } = o, { RB, nrGround, nrNear } = A, G = A.NR.G, X0 = G.x0, Z0 = G.z0;
@@ -177,10 +177,23 @@
     const fWays = (Ws) => (x, z) => { let b = -1e9; for (const W of Ws) b = Math.max(b, W[0] - segO(W, x, z)); return b; };
     const fOut = (x, z) => { let b = 1e9; for (const Q of PARK) b = Math.min(b, segD(Q, x, z) * (inQ(Q, x, z) ? -1 : 1)); for (const Q of LAWN) b = Math.min(b, segD(Q.slice(1), x, z) * (inQ(Q.slice(1), x, z) ? -1 : 1)); return b; };
     const roadAt = (x, z) => asphaltAt(x, z).map(c => c * 0.9);
+    // the other carriageway's edge by the barriers follows the barrier's own line, straight from sample to sample as the fence is drawn (nrNear's distance
+    // steps with each sample where the barrier widens, right, 510-570 m: the asphalt's edge came out notched there); the same 0.8 m beyond it
+    const T = A.T, fBar = (x, z) => {
+      const n = nrNear(x, z), i = n.i; if (i < 0 || n.dd > 6) return (i < 0 ? 99 : n.dd) - 0.8;
+      const s = n.lat > 0 ? 1 : -1, B = s > 0 ? T.br : T.bl, N = T.N, at = (k) => { k = T.open ? Math.max(0, Math.min(N - 1, k)) : ((k % N) + N) % N; return [T.px[k] + T.nx[k] * s * B[k], T.pz[k] + T.nz[k] * s * B[k]]; };
+      let b = 1e9, sg = 1, p = at(i - 4);
+      for (let k = i - 3; k <= i + 4; k++) {
+        const q = at(k), dx = q[0] - p[0], dz = q[1] - p[1], t = Math.max(0, Math.min(1, ((x - p[0]) * dx + (z - p[1]) * dz) / (dx * dx + dz * dz || 1))), ex = x - p[0] - t * dx, ez = z - p[1] - t * dz, d = Math.hypot(ex, ez);
+        if (d < b) { b = d; sg = (ex * T.nx[i] + ez * T.nz[i]) * s < 0 ? -1 : 1; }
+        p = q;
+      }
+      return sg * b - 0.8;
+    };
     for (const Ws of ROAD.concat(RING, [OPP])) { if (!Ws.length) continue;
       let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9;
       for (const W of Ws) for (let k = 1; k < W.length; k += 2) { x0 = Math.min(x0, W[k] - W[0]); x1 = Math.max(x1, W[k] + W[0]); z0 = Math.min(z0, W[k + 1] - W[0]); z1 = Math.max(z1, W[k + 1] + W[0]); }
-      lay([x0, z0, x1, z0, x1, z1, x0, z1], 0, roadAt, 0.07, 3, (x, z, C) => { exclPush(x, z, 0.75 * C); st.roadCells++; }, [[fWays(Ws), 1, 0.05], [fOut, 1, 0.05], [fNear, 1, 0.05], [fFar, 4, 0.5], [fSea, 1, 0.3]]);
+      lay([x0, z0, x1, z0, x1, z1, x0, z1], 0, roadAt, 0.07, 3, (x, z, C) => { exclPush(x, z, 0.75 * C); st.roadCells++; }, [[fWays(Ws), 1, 0.05], [fOut, 1, 0.05], [Ws === OPP ? fBar : fNear, 1, 0.05], [fFar, 4, 0.5], [fSea, 1, 0.3]]);
     }
     // the stalls' white lines (OSM maps no stalls: 2.5 by 5 m, as the usual, in rows along the aisles (the ways inside the car park, both sides) and
     // inward from the car park's sides; a stall whole inside the car park, off the aisles and the roads, past the barriers, within the 62 m and not
@@ -233,7 +246,7 @@
     }
     last = st;
     const fRing = fWays([].concat(...RING, ROAD[2])), fOpp = fWays(OPP);   // (the pavements keep off the rings only, as before: the other carriageway is laid beyond the barriers, a pavement is not)
-    return { naCesti: (x, z) => fRing(x, z) > -1.5, naVoz: (x, z) => fOpp(x, z) > -1.5, open: () => { for (const k of held) eh.set(k, eh.get(k).filter(e => !e.held)); held.clear(); } };   // (the lawns' circles out of the hash again)
+    return { naCesti: (x, z) => fRing(x, z) > -1.5, naVoz: (x, z) => fOpp(x, z) > -1.5, naAsfaltu: (x, z, m) => fOpp(x, z) > -(m || 0), open: () => { for (const k of held) eh.set(k, eh.get(k).filter(e => !e.held)); held.clear(); } };   // (the lawns' circles out of the hash again)
   };
 
   // the numbers into the world's stats (read by the tests)
