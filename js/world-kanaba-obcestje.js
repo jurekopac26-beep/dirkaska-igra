@@ -45,11 +45,16 @@
 
   /* ---- the place's board (OSM node 3959532495, traffic_sign=city_limit, name=Kanaba; read through the OpenStreetMap API 23. 12. 2026): the node
      lies on the road's line 2486 m after the start line (the game's metres, x east, z south). Its side and its look are not on the map: on
-     the left of the way driven (one drives on the left here), past the signs' line, a grey post and a white board in a dark frame across the
-     road, facing the way in, blank (no letters, as js/world-gudauri-obcestje.js). Moved along and out in half metres until clear of the ways and
+     the left of the way driven (one drives on the left here), past the signs' line, a grey post and a white board (1.8 m x 0.7 m) in a dark frame across the
+     road, facing the way in, with the place's name KANABA on the face one drives towards (the user's choice C, 23. 12. 2026: a geographic name only;
+     dark letters of a 5 x 7 grid, each row's runs a thin box on the board: vertex colours, no texture). Moved along and out in half metres until clear of the ways and
      the houses. Graphics only, into the scenery's chunk, nothing knockable ---- */
   const CITY = [-1583.3, -903.8];
   const STEEL = [0.6, 0.61, 0.6], FRAME = [0.3, 0.3, 0.3], WHITE = [0.93, 0.92, 0.9];
+  const INK = [0.13, 0.13, 0.14], PX = 0.046;   // (the letters' colour; one cell of their grid, m)
+  const GLYPH = { K: ['10001', '10010', '10100', '11000', '10100', '10010', '10001'], A: ['01110', '10001', '10001', '11111', '10001', '10001', '10001'],
+    N: ['10001', '11001', '10101', '10011', '10001', '10001', '10001'], B: ['11110', '10001', '10001', '11110', '10001', '10001', '11110'] };
+  const NAME = 'KANABA';
   let CITY_AT = null;
   const offWays = (x, z, m) => { for (const pa of PATHS) for (const q of pa.P) if (Math.hypot(x - q[0], z - q[1]) < q[2] + m) return false; return true; };
   function citySpot() {
@@ -245,8 +250,16 @@
     layMarsh(scen, st);
     // the place's board: the post, the frame and the white board across the road (as js/world-gudauri-obcestje.js)
     if (CITY_AT && !inPad(CITY_AT.x, CITY_AT.z)) { const p = CITY_AT, g = scen.get(p.x, p.z), y = caGround(p.x, p.z), hs = Math.atan2(T.tz[p.i], T.tx[p.i]);
-      box(g, p.x, y - 0.3, p.z, 0.08, 2.5, 0.08, hs, STEEL);
-      box(g, p.x, y + 1.62, p.z, 0.03, 0.56, 1.24, hs, FRAME, FRAME); box(g, p.x, y + 1.66, p.z, 0.05, 0.48, 1.16, hs, WHITE, WHITE);
+      const tx = T.tx[p.i], tz = T.tz[p.i], bx = p.x - tx * 0.07, bz = p.z - tz * 0.07;   // (the board on the post's face towards the one driving in)
+      box(g, p.x, y - 0.3, p.z, 0.08, 2.76, 0.08, hs, STEEL);
+      box(g, bx, y + 1.7, bz, 0.03, 0.78, 1.88, hs, FRAME, FRAME); box(g, bx, y + 1.74, bz, 0.05, 0.7, 1.8, hs, WHITE, WHITE);
+      // the name: read from the left by the one driving in (right of the way driven: (-tz, tx)), centred on the board
+      { const rx = -tz, rz = tx, W = (NAME.length * 6 - 1) * PX, yT = y + 2.09 + 3.5 * PX; let n = 0;
+        for (let k = 0; k < NAME.length; k++) { const G = GLYPH[NAME[k]];
+          for (let r = 0; r < 7; r++) for (let c = 0; c < 5;) { if (G[r][c] !== '1') { c++; continue; } let e = c; while (e < 5 && G[r][e] === '1') e++;
+            const u = -W / 2 + (k * 6 + (c + e) / 2) * PX;
+            box(g, bx - tx * 0.03 + rx * u, yT - (r + 1) * PX, bz - tz * 0.03 + rz * u, 0.012, PX, (e - c) * PX, hs, INK, INK); n++; c = e; } }
+        st.cityName = NAME; st.cityBoxes = n; }
       st.city = 1; st.cityAt = { d: p.d, side: p.sd, moved: p.moved, x: +p.x.toFixed(1), z: +p.z.toFixed(1) }; }
     st.ribbon = Math.round(st.ribbon);
     for (const g of scen.map.values()) st.verts += g.P.length / 3; st.verts -= v0;
