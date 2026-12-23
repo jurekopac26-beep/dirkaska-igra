@@ -128,6 +128,13 @@ var TRACK_DEFS = TRACK_DEFS || [];
     realKm: %(km)s, alt: [%(a0)s, %(a1)s],
     start: %(start)s, finish: %(finish)s, cps: %(cps)s,
     runoff: 0.55, inner: 3.0, side: 3.4, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 20,
+    // the barrier (the collision edge) at the inside of three sharp bends, smoothed sample by sample, where the offset is longer than the
+    // bend's radius and the edge ran back on itself (a kink in the wall): at most 0.69 m (251 m left), 1.10 m (1005 m right), 0.23 m (1297 m left)
+    // (23. 12. 2026, docs/proge/mombasa.md; the niche at 962-984 m left stays)
+    wide: [
+      [238.3, 238.3, -1, 0.01, 2], [240.3, 240.3, -1, 0.19, 2], [242.3, 242.3, -1, 0.56, 2], [244.3, 244.3, -1, 0.69, 2], [246.3, 246.3, -1, 0.59, 2], [248.3, 248.3, -1, 0.43, 2], [250.3, 250.3, -1, 0.14, 2], [252.3, 252.3, -1, -0.05, 2], [254.3, 254.3, -1, -0.39, 2], [256.3, 256.3, -1, -0.61, 2], [258.3, 258.3, -1, -0.65, 2], [260.3, 260.3, -1, -0.38, 2], [262.3, 262.3, -1, -0.04, 2],
+      [984.2, 984.2, 1, -0.1, 2], [986.2, 986.2, 1, -0.2, 2], [988.2, 988.2, 1, -0.2, 2], [990.2, 990.2, 1, -0.2, 2], [992.2, 992.2, 1, -0.15, 2], [994.2, 994.2, 1, -0.1, 2], [996.2, 996.2, 1, -1, 2], [998.2, 998.2, 1, -0.25, 2], [1000.2, 1000.2, 1, -0.45, 2], [1002.2, 1002.2, 1, -1, 2], [1004.2, 1004.2, 1, -1.1, 2], [1006.2, 1006.2, 1, -0.8, 2], [1008.2, 1008.2, 1, -0.45, 2], [1010.2, 1010.2, 1, -0.2, 2], [1012.2, 1012.2, 1, -0.05, 2],
+      [1284.2, 1284.2, -1, -0.23, 2], [1286.2, 1286.2, -1, 0.03, 2], [1288.2, 1288.2, -1, -0.02, 2], [1290.2, 1290.2, -1, 0.12, 2], [1292.2, 1292.2, -1, 0.2, 2]],
     elev: MO_H.map((h, i) => [i / (MO_H.length - 1), h / 10]),
     widths: %(widths)s,
     // medal times of the time trial (s), dry and in the rain, in summer and in winter: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: arcade physics)
