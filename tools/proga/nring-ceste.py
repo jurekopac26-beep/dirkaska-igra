@@ -22,6 +22,8 @@ _sp = importlib.util.spec_from_file_location('nring_rastje', os.path.join(HERE, 
 OD, DO, PAS, ROB, USEK = 17780.0, 20700.0, 90.0, 3.4, 13.0   # USEK: pol širine useka pod mostom proge (js/world.js nrH: dno 12 m, strme brežine)
 ZID, ZROB = [(7860.0, 8180.0)], 1.0
 # javne ceste drugod ob progi (popis #1627): samo ceste (vrsta 0), ožji pas; cesta na mostu čez progo (bridge) se ne riše
+# zasilni izhodi (highway=raceway, kratek krak od osi proge na D): samo del za ograjo kot asfaltni trak; ograja ostane zaprta (črta trka enaka)
+IZHODI, IROB, ISIR = [(6060.0, 6115.0), (6755.0, 6810.0), (7805.0, 7865.0), (8055.0, 8115.0), (8460.0, 8500.0)], 0.6, 5.0
 DRUGOD, DPAS = [(300.0, 900.0), (1700.0, 2100.0), (15100.0, 15500.0)], 60.0   # zid v Breidscheidu, levo
 TRACK = os.path.join(HERE, '..', '..', 'js', 'tracks', 'nring.js')
 RAZRED = {'primary': 7.5, 'secondary': 6.5, 'tertiary': 6.0}
@@ -43,7 +45,7 @@ def poenostavi(Y, tol):   # Douglas-Peucker za odprto črto
 def main():
     C = json.load(open(sys.argv[1]))['nring']; raw = sys.argv[2]
     g = C['geo']; geo = osm.Geo(g['lat0'], g['lon0'], g['rot'], g.get('scale', 1.0)); P = np.column_stack([C['px'], C['pz']])
-    nodes, ntag, ways, Q = {}, {}, {}, []
+    nodes, ntag, ways, Q, RW = {}, {}, {}, [], {}
     for f in sorted(glob.glob(os.path.join(raw, '*'))):
         r = ET.parse(f).getroot()
         for n in r.iter('node'):
@@ -52,7 +54,7 @@ def main():
                 if x.get('k') == 'power': ntag[n.get('id')] = x.get('v')
         for w in r.iter('way'):
             t = {x.get('k'): x.get('v') for x in w.iter('tag')}; nds = [n.get('ref') for n in w.iter('nd')]
-            if t.get('highway') == 'raceway': Q.append(nds)
+            if t.get('highway') == 'raceway': Q.append(nds); RW[w.get('id')] = (nds, t)
             elif t.get('highway', '').replace('_link', '') in RAZRED or t.get('barrier') in ('jersey_barrier', 'wall') or t.get('power') in ('minor_line', 'line'): ways[w.get('id')] = (nds, t)
     def xz(nds): ll = np.array([nodes[n] for n in nds if n in nodes]); return np.column_stack(geo.to_xz(*ll.T))
     Qg = np.array([p for nds in Q if len([n for n in nds if n in nodes]) > 1 for p in osm.dense([tuple(q) for q in xz(nds)])])
@@ -98,6 +100,14 @@ def main():
         if len(cur) > 1: out.append(np.array(cur))
         return out
     out = []
+    for wid in sorted(RW, key=int):   # zasilni izhodi: krak, ki se začne na osi proge in konča za ograjo
+        nds, t = RW[wid]; nn = [n for n in nds if n in nodes]
+        if len(nn) < 2 or t.get('bridge') or t.get('layer'): continue
+        X = igra(xz(nn))
+        ra, rb = rob(X[0]), rob(X[-1]); l = sum(math.hypot(*(b - a)) for a, b in zip(X, X[1:]))
+        if l > 70 or min(ra[0], rb[0]) > 3 or max(ra[1], rb[1]) < 1.5: continue
+        D = [p for p in np.array(osm.dense([tuple(q) for q in X])) if rob(p)[1] >= IROB + ISIR / 4 and any(a <= rob(p)[2] <= b for a, b in IZHODI)]
+        if len(D) > 1 and math.hypot(*(D[-1] - D[0])) >= 1.5: K = poenostavi(np.array(D), 0.3); out.append((rob(K[0])[2], [0, float(t.get('width', ISIR)), K]))
     for wid in sorted(ways, key=int):
         nds, t = ways[wid]; nn = [n for n in nds if n in nodes]
         if len(nn) < 2: continue
