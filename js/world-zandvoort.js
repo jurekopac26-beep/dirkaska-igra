@@ -269,7 +269,9 @@
     // the mown grass: 3 m bands, light and dark in turn (the verge's own colours and picture), 1.7 cm over the builder's sand
     const g = new GB(true), VG = [0.9, 0.99, 0.86], MOW = 0.7, VD = [VG[0] * (1 - 0.22 * MOW), VG[1] * (1 - 0.15 * MOW), VG[2] * (1 - 0.18 * MOW)], Y = 0.045, FADE = 8, uv = (p) => [p[0] / 14, -p[2] / 14];
     for (const [a, b, side] of T.def.mown || []) {
-      const flag = side > 0 ? T.gravR : T.gravL, bar = side > 0 ? T.br : T.bl, i0 = Math.round(a / ds), i1 = Math.round(b / ds), cut = !!flag[(i0 - 1 + N) % N];   // (cut: the sand goes on before it, the grass comes in aslant over FADE samples)
+      const flag = side > 0 ? T.gravR : T.gravL, bar = side > 0 ? T.br : T.bl, gm = T.trI && T.gmown ? T.gmown[side > 0 ? 1 : 0] : null;
+      let i0 = Math.round(a / ds), i1 = Math.round(b / ds); if (gm) { while (gm[(i0 - 1 + N) % N]) i0--; while (gm[(i1 + 1) % N]) i1++; }   // (def.traps: over the whole strip as Core has it)
+      const cut = !gm && !!flag[(i0 - 1 + N) % N];   // (cut: the sand goes on before it, the grass comes in aslant over FADE samples; with def.traps the sand ends on its own outline)
       const edge = (k) => { const i = ((k % N) + N) % N, f = flag[i] ? 1 : 0, inn = w + (kerb(i, side) ? T.curbW : 0.05), o = inn + 0.1 + (bar[i] - 0.7 - inn - 0.1) * f + 0.06 * f;
         return [cut ? o + (inn - o) * clamp((k - i0) / FADE, 0, 1) : inn, o, i]; };
       for (let k = i0; k < i1; k++) {
