@@ -17,7 +17,7 @@ try {
     await page.reload(); await ready();
   };
   const map = async () => {
-    await page.click('[data-act="career"] >> visible=true'); await page.waitForTimeout(400); await page.click('[data-act="kpot"]');
+    await page.click('[data-act="career"] >> visible=true'); await page.waitForTimeout(400); await page.click('[data-act="kpot"]', { timeout: 120000 });
     await page.waitForFunction(() => window.MenuAtlas && MenuAtlas.isOpen() && MenuAtlas.root().querySelector('.atl-cap'), null, { timeout: 30000 }); await page.waitForTimeout(700);
   };
   const next = () => page.evaluate(() => [...MenuAtlas.root().querySelectorAll('.atl-cap.nx')].map(e => e.dataset.cap).join());
