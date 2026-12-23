@@ -160,6 +160,29 @@ Verigo vodi majhna koordinacijska seja z naporom medium (`.claude/settings.local
 4. Naslednji korak: veja `gorske-proge/skupina-<X>` iz `origin/main` z enim začasnim commitom (`.claude/settings.json`: `env.CLAUDE_CODE_EFFORT_LEVEL` = `xhigh`), nato `create_session` s te veje (model `claude-opus-5-5`, `outcome_branch` ta veja), navodilo »Naredi skupino X po docs/gorske-proge.md«. Seja skupine začasni commit vrne, preden pull request označi kot pripravljen, in koordinacijski seji pošlje eno vrstico.
 5. Uporabniku ob vsakem koraku na `main` ena kratka vrstica; ob »stop« ustavi.
 
+## Živali po novem terenu ob cesti (23. 12.)
+
+Pravi teren je po popravku `vrBlend` (`js/world-vrsic.js`, #2102) že 20 m od ograje, pobočja ob cesti so bolj strma in meja naklona jas zavrne več mest (izmerjeno s starim in novim `vrBlend`; pri Kanarskih otokih to ni vzrok, pri Tianmenu in Santo Antão ni izmerjeno). Meja naklona, razdalje, teren in vožnja niso spremenjeni; spremenjene so samo nastavitve živali posamezne proge: gostota poskusov (`gost`), delež predmetov (`stvari`) v `zivali` ali številka žreba (`GLADE_RUN` v `js/world-zivali.js`). Živali stojijo na drugih mestih, ob jasah se zato posekajo druga drevesa. Število ob progi (`Render.world.lifeStats`, VISOKA; main je stanje pred novim terenom):
+
+| Proga | main | prej v zbirki | zdaj | nastavitev |
+|---|---|---|---|---|
+| medeu | 47 | 6 | 41 | `gost` 3,5, `stvari` 0,25 |
+| ella | 22 | 3 | 22 | `gost` 2, žreb 6 |
+| balea | 12 | 3 | 12 | `gost` 1,5 |
+| rastro | 17 | 5 | 16 | žreb 1 |
+| portomoniz | 41 | 14 | 42 | `gost` 2,5, `stvari` 0,25, žreb 18 |
+| koror | 38 | 18 | 39 | žreb 4 |
+| santoantao | 38 | 25 | 38 | `gost` 2 |
+| izoard | 25 | 16 | 26 | žreb 19 |
+| llogara | 49 | 39 | 46 | `gost` 1,5 |
+| canaries | 9 | 2 | 10 | `gost` 1,5 |
+| sacalobra | 3 | 0 | 3 | žreb 12 |
+| kotor | 2 | 0 | 2 | `gost` 2, `stvari` 0,15 |
+| tianmen | 1 | 0 | 1 | žreb 10 |
+| trebevic | 88 | 77 | 81 | `gost` 1,92 |
+
+Število je odvisno od žreba: ob spremembi terena ali gozda ob cesti ga je treba izmeriti znova.
+
 ## Stanje
 
 Uporabnik je napisal »začni« (1. 11. 2026). Navodilo seji skupine: »Naredi skupino X po docs/gorske-proge.md«. Proga 1 nadaljuje seja, ki je 31. 10. začela Mount Norquay in je bila ustavljena, preden je karkoli spremenila; zato ima veja proge 1 staro ime.
