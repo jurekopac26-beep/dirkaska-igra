@@ -30,7 +30,7 @@
   const heirId = (id) => { const M = model(id); return M ? Core.heirOf(M).id : id; };
   // each car's colour in a new profile (the 10 older ones as before; the others in turn round the colours by their place in the order)
   const COLOR0 = { pico: 2, kaze: 0, muscle: 6, strega: 3, vortex: 1, truck: 4, rally: 1, ev: 5, formula: 0, lm: 2 }, color0 = (id) => COLOR0[id] != null ? COLOR0[id] : ORDER.indexOf(id) % COLORS.length;
-  const FREE = ['pico', 'kaze', 'muscle'];   // (the free game's cars; the rest come with the full game)
+  const FREE = ['levs', 'kaze', 'muscle'];   // (the free game's cars; the rest come with the full game)
   // service: w = 1 - the row's state; f = (the car's worth / 68.000)^0.8 (the wash ^0.3); the wash (20 + 280 w) f, the body (150 +
   // 15.000 w^1.6) f, the engine and its oil (180 + 9.000 w^1.8) f; under 1.000 to 10, over it to 50 (coins); a full service 15 % off;
   // under 2 % wear it is free (nacrti/cene/ekonomija.json)
@@ -110,15 +110,15 @@
     for (const el in EL) if (el !== 'barva') EL[el].c.forEach((c, t) => c[1].forEach((o, j) => { s += price(el, t, j); }));
     return Math.ceil(s / 100000) * 100000; }
   function profile(mode) {   // the mockup's three profiles: a new player (free), the full game, a veteran
-    const S = { v: 2, mode, money: 11500, car: 'pico', cars: {}, rent: null, lang: S0lang(), sound: S0sound(), guide: 0, flag: '' };
-    for (const id of ORDER) S.cars[id] = carNew(id, id === 'pico');
-    S.cars.pico.cond = { clean: 0.35, body: 0.6, engine: 0.42 };
+    const S = { v: 2, mode, money: 11500, car: 'levs', cars: {}, rent: null, lang: S0lang(), sound: S0sound(), guide: 0, flag: '' };
+    for (const id of ORDER) S.cars[id] = carNew(id, id === 'levs');
+    S.cars.levs.cond = { clean: 0.35, body: 0.6, engine: 0.42 };
     if (mode === 'vet') {
       S.money = vetMoney(); S.vm = VET_V; S.car = 'kaze';
       const set = (id, P, c) => { const k = S.cars[id]; k.own = true; for (const el in P) { const o = findOpt(el, P[el]); if (o) k.parts[el] = o; } if (c) k.cond = c; };
-      set('pico', { turbo: 'Turbo', cip: 'Chip', gume: 'Track Semi-slick', zavore: 'Sport pads', krilo: 'Arch' }, { clean: 0.9, body: 0.85, engine: 0.8 });
+      set('levs', { turbo: 'Turbo', cip: 'Chip', gume: 'Track Semi-slick', zavore: 'Sport pads', krilo: 'Arch' }, { clean: 0.9, body: 0.85, engine: 0.8 });
       set('kaze', { turbo: 'Turbo kit', cip: 'Stage 3 map', auspuh: 'Titanium', gume: 'Track Slick', zavore: 'Racing discs', aero: 'Sport', krilo: 'GT wing' }, { clean: 0.55, body: 0.72, engine: 0.66 });
-      set('muscle', { auspuh: 'Dual', gume: 'Premium Summer' }); set('strega', { aero: 'Street', gume: 'Street Semi-slick' }); set('vortex', {}); set('rally', { gume: 'Rally Gravel', zavore: 'Slotted discs' }, { clean: 0.2, body: 0.5, engine: 0.7 }); set('ev', { cip: 'Stage 1 map' });
+      set('muscle', { auspuh: 'Dual', gume: 'Premium Summer' }); set('merjasec', { aero: 'Street', gume: 'Street Semi-slick' }); set('ris', {}); set('rally', { gume: 'Rally Gravel', zavore: 'Slotted discs' }, { clean: 0.2, body: 0.5, engine: 0.7 }); set('ev', { cip: 'Stage 1 map' });
     }
     return S;
   }
@@ -143,7 +143,7 @@
     for (const id of ORDER) { const c = s.cars[id], o = d.cars[id]; if (!c || typeof c !== 'object') continue; o.own = !!c.own; carFrom(o, c); }
     d.money = Number.isFinite(s.money) ? Math.max(0, Math.round(s.money)) : d.money; d.car = ORDER.includes(heirId(s.car)) ? heirId(s.car) : d.car; pageOwn(d, s);
     if (d.mode === 'vet' && s.vm !== VET_V) d.money = Math.max(d.money, vetMoney());   // (a veteran saved before 9. 11. 2026: the new test money)
-    if (!d.cars.pico.own) d.cars.pico.own = true;
+    if (!d.cars.levs.own) d.cars.levs.own = true;
     d.rent = rentFrom(s.rent, d); for (const id of ORDER) haveFitted(d.cars[id]);
     return d;
   }
@@ -877,7 +877,8 @@
   // chest down to the cars' buttons (Garage3D.fitShift; lying down the whole regal, odlocitve 8. 11.)
   // (the cars' names in their buttons: a word not broken, the letters smaller till the longest fits (a narrow button: lying down))
   function fitNames() { for (const el of [$('g-prev'), $('g-next')]) { const n = el.querySelector('.nm'); n.style.fontSize = ''; for (let f = 12; f > 8 && n.scrollWidth > n.clientWidth + 0.5; ) n.style.fontSize = --f + 'px'; } }
-  function resize() { const st = $('g-stage'), r = st.getBoundingClientRect(); fitNames();
+  function resize() { if (stG && !stUp) return;   // (the scene still built in steps, startSoon: sized at their end)
+    const st = $('g-stage'), r = st.getBoundingClientRect(); fitNames();
     const a = $('g-track').getBoundingClientRect(), b = $('g-prev').getBoundingClientRect();
     G.resize(r.width, r.height, Math.min(window.devicePixelRatio || 1, 2));
     // (19. 12., odločitev B »Trak ostane«: the MOCKUP row stays, the picture fitted as without it (the garage as big; the row and the
@@ -1007,14 +1008,28 @@
     const go = () => warm(n - 1); if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 2000 }); else setTimeout(go, 200);
   }
   let built = false;   // (the scene: in the game's frame on a weak phone or in a race only on the tap or back on the menus, boot)
-  function start() {
-    built = true;
+  // (in steps, startG: all at once on the page and on the tap, start; in the game's frame beforehand a step at a time in the device's
+  // idle time, startSoon, the game's picture behind its menus not frozen by one long step (prijava 16. 12. 2026); a tap meanwhile: the
+  // steps left at once; in a race none (parent.__garageMay), the game's garSoon goes on with them back on the menus; the last steps,
+  // on the graphics card (shaders made, each a long one): only with the game's picture at rest behind a menu, parent.__garageHeavy)
+  let stG = null, stUp = false, stT = 0, stGl = false;
+  function start() { if (built) return; if (!stG) stG = startG(); while (!stG.next().done); }
+  function startSoon() {
+    if (built || stT) return; if (!stG) stG = startG();
+    const idle = (f) => { stT = 1; if (window.requestIdleCallback) requestIdleCallback(f, { timeout: 300 }); else setTimeout(f, 60); };
+    const go = () => { stT = 0; if (built) return; try { if (parent.__garageMay && !parent.__garageMay()) return; } catch (_) { }
+      try { if (stGl && parent.__garageHeavy && !parent.__garageHeavy()) return; } catch (_) { }
+      const t0 = performance.now(); do { const r = stG.next(); if (r.done) return; if (r.value) stGl = true; } while (!stGl && performance.now() - t0 < 4); idle(go); };
+    idle(go);
+  }
+  function* startG() {
     S = load(); { let P = null; try { if (EMB && parent.__garageNow) P = new URLSearchParams(parent.__garageNow()); } catch (_) { } fromGame(P); } Lang.set(S.lang);
     $('g-demo').classList.remove('off');   // (the MOCKUP row shown on each opening, a demo: false saved before ignored: Matej 27. 11. 2026)
     bind(); markMode();
-    G.init($('g-gl')); resize();
-    G.show(spec(S.car));
-    setLang();
+    yield* G.initG($('g-gl')); stUp = true; resize();
+    yield 1; G.show(spec(S.car));
+    yield 1; setLang();
+    yield 1; built = true;
     { const e = document.querySelector('script[src^="js/garage3d.js"]'), m = e && /[?&]v=(\w+)/.exec(e.getAttribute('src')), v = $('g-ver'); if (v && m) { v.textContent = m[1]; v.hidden = false; } }   // (the stamp, only on a published page)
     if (EMB) {   // (built in the background: one picture drawn (its shaders and textures made), then still till the game shows it)
       run = false; G.frame(0.016);
@@ -1048,12 +1063,14 @@
   function boot() {
     if (EMB) {
       let may = true; try { if (parent.__garageMay) may = parent.__garageMay(); } catch (_) { }
-      if (!may || /[?&]lahka=1\b/.test(location.search)) { run = false; try { parent.__garageLoaded(); } catch (_) { } return; }
+      run = false; try { parent.__garageLoaded(); } catch (_) { }
+      if (may && !/[?&]lahka=1\b/.test(location.search)) startSoon();
+      return;
     }
     start();
   }
   // (open before the scene is built: Odpiram garažo painted first, then built and shown)
   const embShow = (p) => { if (built) { embOpen(p); return; } run = true; requestAnimationFrame(() => setTimeout(() => { if (!built) start(); embOpen(p); }, 0)); };
-  if (EMB) window.__garageEmbed = { open: embShow, build: () => { if (!built) start(); }, back: () => onAct('back'), get shown() { return run; } };
+  if (EMB) window.__garageEmbed = { open: embShow, build: startSoon, back: () => onAct('back'), get shown() { return run; } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
