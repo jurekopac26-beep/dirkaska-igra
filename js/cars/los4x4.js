@@ -245,14 +245,14 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           for (const x of [2.14, 0.66, -0.72, -1.82, -2.45]) { dn(x - 0.045, x + 0.045, 0.555, 0.555, -0.385, 0.385, FR);
             for (const d of [-1, 1]) fc([[x + d * 0.045, 0.555, -0.385], [x + d * 0.045, 0.555, 0.385], [x + d * 0.045, 0.615, 0.385], [x + d * 0.045, 0.615, -0.385]], [d, 0, 0], FR, o); }
           dn(1.94, 2.35, 0.43, 0.535, -0.38, 0.38, ALU); for (const s of [-1, 1]) fc([[1.94, 0.43, s * 0.38], [2.35, 0.535, s * 0.38], [1.94, 0.54, s * 0.38]], [0, 0, s], ALU, o); fc([[1.94, 0.43, -0.38], [1.94, 0.43, 0.38], [1.94, 0.54, 0.38], [1.94, 0.54, -0.38]], [-1, 0, 0], FR, o);   // the skid plate
-          K.bar([1.5, 0.45, -0.67], [1.5, 0.45, 0.67], 0.062, AX, { n: 6 });                                                     // the front axle (the rear one is the shell's)
-          K.bar([1.74, 0.4, -0.47], [1.74, 0.4, 0.47], 0.018, ST, { n: 4 });                                                     // the track rod
+          K.bar([1.5, 0.45, -0.74], [1.5, 0.45, 0.74], 0.062, AX, { n: 6 });                                                     // the front axle (the rear one is the shell's)
+          K.bar([1.74, 0.4, -0.7], [1.74, 0.4, 0.7], 0.018, ST, { n: 4 }); for (const s of [-1, 1]) K.bar([1.75, 0.4, s * 0.69], [1.5, 0.44, s * 0.69], 0.022, ST, { n: 4 });   // the track rod, its arms to the axle
           for (const [x, d] of [[1.5, 1], [-1.6, -1]]) { K.cyl([x - d * 0.09, 0.45, 0.18], [x + d * 0.11, 0.45, 0.18], 0.13, AX, { n: 8, r2: 0.09 });   // the differential: its housing, its pinion's nose
             K.bar([x - d * 0.24, 0.47, 0.18], [x - d * 0.09, 0.45, 0.18], 0.045, AX, { n: 6, r2: 0.08 }); }
           bx(1.4, 0.53, 0, 0.44, 0.09, 0.26, EB); bx(1.78, 0.45, 0, 0.24, 0.17, 0.26, EB);                                     // the sump over the axle, its deep end ahead of it
           K.cyl([1.17, 0.6, 0], [0.93, 0.53, 0], 0.16, ALU, { n: 8, r2: 0.09 }); K.bar([0.93, 0.53, 0], [0.4, 0.53, 0], 0.08, ALU, { n: 8 }); bx(0.24, 0.42, 0.08, 0.36, 0.2, 0.34, ALU);       // the gearbox, the transfer case
           K.bar([0.42, 0.5, 0.18], [1.26, 0.47, 0.18], 0.032, ST, { n: 6 }); K.bar([0.06, 0.5, 0.18], [-1.36, 0.47, 0.18], 0.036, ST, { n: 6 });   // the prop shafts
-          for (const s of [-1, 1]) K.bar([1.03, 0.61, s * 0.27], [0.86, 0.5, -0.27], 0.032, EX, { n: 5 });                      // the exhaust: the two down pipes into one, the silencer, over the axle, out at the left
+          K.bar([1.03, 0.61, -0.27], [0.86, 0.5, -0.27], 0.032, EX, { n: 5 }); K.bar([1.03, 0.61, 0.27], [0.99, 0.405, 0.24], 0.032, EX, { n: 5 }); K.bar([0.99, 0.405, 0.24], [0.94, 0.405, -0.1], 0.032, EX, { n: 5 }); K.bar([0.94, 0.405, -0.1], [0.84, 0.5, -0.27], 0.032, EX, { n: 5 });   // the exhaust: the two down pipes into one (the right one under the gearbox), the silencer, over the axle, out at the left
           K.bar([0.88, 0.5, -0.27], [-0.02, 0.5, -0.27], 0.036, EX, { n: 5 }); K.cyl([0, 0.5, -0.25], [-0.62, 0.5, -0.25], 0.085, EX, { n: 8 });
           K.bar([-0.6, 0.5, -0.27], [-1.4, 0.565, -0.27], 0.03, EX, { n: 5 }); K.bar([-1.4, 0.565, -0.27], [-1.9, 0.52, -0.3], 0.03, EX, { n: 5 }); K.cyl([-1.9, 0.52, -0.3], [-2.5, 0.48, -0.56], 0.03, EX, { n: 5, capA: null, capB: B });
           bx(-2.14, 0.43, 0.1, 0.46, 0.185, 0.54, HS);                                                                            // the tank
