@@ -364,24 +364,56 @@
         const tx = Math.cos(T.hd[i]), tz = Math.sin(T.hd[i]), f = tx * (x - T.px[i]) + tz * (z - T.pz[i]), sg = -tz * (far[0] - T.px[i]) + tx * (far[1] - T.pz[i]) < 0 ? -1 : 1, w = T.wAt(i) + EDGE;
         return [T.px[i] + tx * f - tz * sg * w, T.pz[i] + tz * f + tx * sg * w, 1]; };
       // its surface: the ground, on the race road's verge that; across the verge's ditch at the fence line (13…19 m from the axis) level from one to the other
-      const surf = (x, z) => { const q = A.vrNear(x, z), a = Math.abs(q.lat); if (q.i < 0 || a > 19) return gH(x, z); const y = top(x, z); if (a < 13) return y;   // (beyond the verge `top` is not the ground: it keeps to the ditch's level)
+      // (the ground as it is drawn: beyond 190 m from the race road the terrain's tiles are coarse, every other grid vertex, and stand up to 0.9 m off
+      // groundH there; a full tile's edge to a coarse one runs straight between every other vertex. World.gore's tileGeo, the same two triangles a cell)
+      const G = A.VR.G, VT = A.VRT, VC = A.VRC, full = (ti, tj) => ti >= 0 && tj >= 0 && ti < G.ntx && tj < G.ntz && G.on[tj * G.ntx + ti] === 1;
+      const drawnH = (x, z) => { const gx = Math.max(0, Math.min(G.nx - 1.001, (x - G.x0) / VC)), gz = Math.max(0, Math.min(G.nz - 1.001, (z - G.z0) / VC)), ti = Math.floor(gx / VT), tj = Math.floor(gz / VT), st = full(ti, tj) ? 1 : 2;
+        const i = Math.floor(gx / st) * st, j = Math.floor(gz / st) * st, u = (gx - i) / st, v = (gz - j) / st;
+        const H = (a, b) => { if (st === 1) { const da = a - ti * VT, db = b - tj * VT;
+            if (da & 1 && ((db === 0 && !full(ti, tj - 1)) || (db === VT && !full(ti, tj + 1)))) return (A.vrGH(a - 1, b) + A.vrGH(a + 1, b)) / 2;
+            if (db & 1 && ((da === 0 && !full(ti - 1, tj)) || (da === VT && !full(ti + 1, tj)))) return (A.vrGH(a, b - 1) + A.vrGH(a, b + 1)) / 2; }
+          return A.vrGH(a, b); };
+        if (u + v <= 1) { const a = H(i, j); return a + u * (H(i + st, j) - a) + v * (H(i, j + st) - a); }
+        const d = H(i + st, j + st); return d + (1 - u) * (H(i, j + st) - d) + (1 - v) * (H(i + st, j) - d); };
+      const surf = (x, z) => { const q = A.vrNear(x, z), a = Math.abs(q.lat); if (q.i < 0 || a > 19) return drawnH(x, z); const y = top(x, z); if (a < 13) return y;   // (beyond the verge `top` is not the ground: it keeps to the ditch's level)
         const i = q.i, f = (Math.cos(T.hd[i]) * (x - T.px[i]) + Math.sin(T.hd[i]) * (z - T.pz[i])) / T.ds, j = T.idx((i + (f < 0 ? -1 : 1)) * T.ds), k = Math.min(1, Math.abs(f));
         return Math.max(y, T.hy[i] * (1 - k) + T.hy[j] * k - 0.09 - 0.21 * (a - 13) / 6); };
-      let prev = null;
-      for (let k = 0; k < n; k++) { const [x, z] = MAIN[k], [nx, nz] = nrm(k), s = MAINS[k], hw = mainHalf(s), al = fade(s), pts = [], cols = [], uvs = [], on = [];
+      // rows across it every 2 m, 11 points each. The terrain's own mesh has 5 or 10 m cells: where one of its creases crosses a quad it stands above
+      // the quad's two triangles (grass over the asphalt). `over` measures that for every quad (41 points of it); the rows around it are lifted
+      // by as much (the largest within two rows and columns, then evened out over one: never less than
+      // the quad's own), so the asphalt lies on the creases; no lift where it meets the race's asphalt
+      const rows = MAIN.map(([x, z], k) => { const [nx, nz] = nrm(k), s = MAINS[k], hw = mainHalf(s), al = fade(s), pts = [], cols = [], uvs = [], on = [];
         for (let j = 0; j <= NC; j++) { const f = -hw + 2 * hw * j / NC, [px, pz, o] = snap(x + nx * f, z + nz * f), t = 0.97 + 0.06 * hash(Math.round(px * 2), Math.round(pz * 2));
-          pts.push([px, surf(px, pz) + 0.085, pz]); cols.push([col[0] * t, col[1] * t, col[2] * t, al]); uvs.push([f / U, s / U]); on.push(o); }
-        const cur = { pts, cols, uvs, on, al, i: new Map() };
-        if (prev) { const rb = prev.al < 1 || al < 1 ? fading : solid, id = (r) => { if (!r.i.has(rb)) r.i.set(rb, rb.row(r.pts, r.cols, r.uvs)); return r.i.get(rb); }, a = id(prev), b = id(cur);
-          for (let j = 0; j < NC; j++) if (!(prev.on[j] && prev.on[j + 1] && on[j] && on[j + 1])) rb.link(a, b, j, j + 1); }
-        prev = cur; if (k % 3 === 0) ctx.CR.avoid(x, z, hw + 0.3);
-      }
+          pts.push([px, surf(px, pz), pz]); cols.push([col[0] * t, col[1] * t, col[2] * t, al]); uvs.push([f / U, s / U]); on.push(o); }
+        return { pts, cols, uvs, on, al, s, hw, i: new Map() }; });
+      const drawn = (k, j) => !(rows[k - 1].on[j] && rows[k - 1].on[j + 1] && rows[k].on[j] && rows[k].on[j + 1]);
+      const over = (k, j) => { const a = rows[k - 1].pts[j], b = rows[k - 1].pts[j + 1], c = rows[k].pts[j + 1], d = rows[k].pts[j]; let e = 0;
+        for (let v = 0; v <= 8; v++) for (let u = 0; u <= 4; u++) { if ((v === 0 || v === 8) && (u === 0 || u === 4)) continue;
+          const p = u / 4, q = v / 8, lo = p + q <= 1, o = lo ? a : c, e1 = lo ? b : d, e2 = lo ? d : b, f1 = lo ? p : 1 - p, f2 = lo ? q : 1 - q;
+          const at = (m) => o[m] + f1 * (e1[m] - o[m]) + f2 * (e2[m] - o[m]); e = Math.max(e, surf(at(0), at(2)) - at(1)); }
+        return e; };
+      const need = rows.map(() => new Float64Array(NC + 1));
+      for (let k = 1; k < n; k++) for (let j = 0; j < NC; j++) if (drawn(k, j)) { const e = over(k, j); if (e > 0) for (const [r, c] of [[k - 1, j], [k - 1, j + 1], [k, j], [k, j + 1]]) need[r][c] = Math.max(need[r][c], e); }
+      const box = (F, R, max) => F.map((_, k) => Float64Array.from({ length: NC + 1 }, (_, j) => { let v = 0, m = 0;
+        for (let a = Math.max(0, k - R); a <= Math.min(n - 1, k + R); a++) for (let b = Math.max(0, j - R); b <= Math.min(NC, j + R); b++) { v = max ? Math.max(v, F[a][b]) : v + F[a][b]; m++; }
+        return max ? v : v / m; }));
+      const lift = box(box(need, 2, true), 1, false);
+      rows.forEach((r, k) => r.pts.forEach((p, j) => { p[1] += 0.085 + (r.on[j] ? 0 : lift[k][j]); }));
+      for (let k = 1; k < n; k++) { const prev = rows[k - 1], cur = rows[k], rb = prev.al < 1 || cur.al < 1 ? fading : solid, id = (r) => { if (!r.i.has(rb)) r.i.set(rb, rb.row(r.pts, r.cols, r.uvs)); return r.i.get(rb); }, a = id(prev), b = id(cur);
+        for (let j = 0; j < NC; j++) if (drawn(k, j)) rb.link(a, b, j, j + 1); }
+      for (let k = 0; k < n; k += 3) ctx.CR.avoid(MAIN[k][0], MAIN[k][1], rows[k].hw + 0.3);
+      // the asphalt's height s along and f across (between two rows at the same share of the width)
+      const roadY = (s, f) => { let k = 1; while (k < n - 1 && MAINS[k] < s) k++; const t = Math.max(0, Math.min(1, (s - MAINS[k - 1]) / (MAINS[k] - MAINS[k - 1])));
+        const y = (r) => { const g = Math.max(0, Math.min(NC - 1e-6, (f + r.hw) / (2 * r.hw) * NC)), j = Math.floor(g); return r.pts[j][1] + (g - j) * (r.pts[j + 1][1] - r.pts[j][1]); };
+        return y(rows[k - 1]) * (1 - t) + y(rows[k]) * t; };
       // the lines: [across (to the left of the way's direction; the lane towards the castle's side is the one away from the junction), broken, from, to]
       const at = (s, f) => { let k = 1; while (k < n - 1 && MAINS[k] < s) k++; const t = (s - MAINS[k - 1]) / (MAINS[k] - MAINS[k - 1]), [nx, nz] = nrm(k), x = MAIN[k - 1][0] + (MAIN[k][0] - MAIN[k - 1][0]) * t + nx * f, z = MAIN[k - 1][1] + (MAIN[k][1] - MAIN[k - 1][1]) * t + nz * f; return [x, z]; };
       const clear = ([x, z]) => { const q = A.vrNear(x, z); return q.i < 0 || Math.abs(q.lat) > T.wAt(q.i) + 1.2; }, LW = 0.075, WH = [0.84, 0.84, 0.82];
-      const piece = (fAt, s0, s1) => { let pi = -1; for (let s = s0; s < s1 + 0.01; s += Math.min(2, Math.max(0.5, s1 - s) || 2)) { const f = fAt(s), a = at(s, f - LW), b = at(s, f + LW);
-        if (!clear(a) || !clear(b)) { pi = -1; continue; }
-        const c = [WH[0], WH[1], WH[2], fade(s) * 0.92], i = lines.row([a, b].map(([x, z]) => [x, surf(x, z) + 0.1, z]), [c, c]); if (pi >= 0) lines.link(pi, i, 0, 1); pi = i; } };
+      // (a row of a line at each of the asphalt's rows, 15 mm over it: between the rows both are straight)
+      const piece = (fAt, s0, s1) => { let pi = -1; const S = [s0, ...MAINS.filter(m => m > s0 + 0.05 && m < s1 - 0.05), s1];
+        for (const s of S) { const f = fAt(s), a = at(s, f - LW), b = at(s, f + LW);
+          if (!clear(a) || !clear(b)) { pi = -1; continue; }
+          const c = [WH[0], WH[1], WH[2], fade(s) * 0.92], i = lines.row([[a, f - LW], [b, f + LW]].map(([[x, z], g]) => [x, roadY(s, g) + 0.015, z]), [c, c]); if (pi >= 0) lines.link(pi, i, 0, 1); pi = i; } };
       for (const sd of [-1, 1]) piece((s) => sd * (mainHalf(s) - 0.4), 0, Lm);
       piece((s) => 1.75 * mainLane3(s), 0, MAIN3 + 20);
       for (let s = MAIN3 + 23; s + 3 < Lm; s += 9) piece(() => 0, s, s + 3);
