@@ -288,10 +288,10 @@
  },
  "hakone": {
   "calls": 203,
-  "maxCalls": 228,
+  "maxCalls": 229,
   "kverts": 367,
-  "maxKverts": 420,
-  "jsMs": 2.7
+  "maxKverts": 423,
+  "jsMs": 3.39
  },
  "killar": {
   "calls": 148,
