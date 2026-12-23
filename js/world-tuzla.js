@@ -257,7 +257,7 @@
       for (let q = 0; q < pts.length; q++) {
         const [x, z] = pts[q], a = pts[Math.max(0, q - 1)], b = pts[Math.min(pts.length - 1, q + 1)], dx = b[0] - a[0], dz = b[1] - a[1], dl = Math.hypot(dx, dz) || 1;
         if (q) along += Math.hypot(x - pts[q - 1][0], z - pts[q - 1][1]);
-        const nn = nrNear(x, z); if (nn.i >= 0 && nn.dd < 4 + HW) { prev = lp = -1; continue; }
+        const nn = nrNear(x, z); if (nn.i >= 0 && nn.dd < 1.5 + HW) { prev = lp = -1; continue; }   // (its edge 1.5 m past the barrier at the nearest: OSM's w498098082 runs 17 m from the centre line at 4.42-4.61 km, whole)
         const nx = -dz / dl, nz = dx / dl, row = [-HW, 0, HW].map(o => { const px = x + nx * o, pz = z + nz * o; return [px, tzGround(px, pz) + 0.08, pz]; });   // (left to right in the way's direction: (nx, nz) its right)
         const r = B.row(row, C, row.map((e, j) => [j * HW / 4, along / 4]));
         if (prev >= 0) B.link(prev, r, 0, 2); prev = r;
@@ -421,7 +421,7 @@
     tuzla: { ban: TZ_BAN, at: TZ_AT, nums: 14, numC: ['#c8102e', '#fff', '#fff'], shirts: TZ_SHIRTS, smoke: false, camps: 0, farms: 0, seC: [1.1, 1.02, 0.84], gravel: false, noVid: true,
       pitBox: [-260, 90, -1], mow: 0.7, zaplate: 1, tlak: tzTlak,   // (zaplate: 1: the user's choice on #1627, the patches on the grass smaller and soft-edged, no tufts or cushions: js/world-chase-bt6.js, -bt45.js, -bt85.js)   // (the pit building on the left of the main straight, its garages from the pit entry's end to Turn 1's brakes; fainter mowing stripes; no farms on the circuit's hills)
       // (lotOk: none of the builder's own car lots on the right at 3,460-3,940 m, where OSM has no car park; the three real ones: tzPark)
-      woods: TZ_WOODS, extra: tzExtra, build: tzKeep, lotOk: (x, z) => !(x > 16 && x < 176 && z > -880 && z < -480), lane: true, fl: { tr: TR }, ck: 2,   // (ck: chunks twice as big: fewer draws where much of the circuit is in view)
+      woods: TZ_WOODS, extra: tzExtra, build: tzKeep, lotOk: (x, z) => !(x > 16 && x < 176 && z > -880 && z < -480), lane: true, fl: { tr: TR }, ck: 2, tableEnkrat: true,   // (ck: chunks twice as big: fewer draws where much of the circuit is in view)
       flags: { stand: [{ tr: 0.8, tm: 0.2 }, { tr: 0.7, tm: 0.2, rb: 0.1 }], ga: { tr: 0.75, tm: 0.25 }, camp: { tr: 0.85, tm: 0.15 }, pole: 'tr', podium: 'tr' },
       vid: [], poles: [-240, 120, 1], runoff: ['TUZLA', 'İSTANBUL', 'TÜRKİYE'], straight: [-300, 130, 1],
       farm: { wall: [0.93, 0.9, 0.84], roof: [0.62, 0.32, 0.22], end: [0.9, 0.87, 0.8], barn: [0.55, 0.45, 0.35], barnRoof: [0.62, 0.32, 0.22], barnEnd: [0.52, 0.42, 0.32] },
