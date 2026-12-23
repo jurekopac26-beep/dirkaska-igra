@@ -12,6 +12,8 @@ Izpiše JSON (stdout) za blok LV_OBC v js/world-livorno.js, v okviru tools/livor
         čez progo in še sosednja opora na vsako stran (do 260 m), da se žice ne končajo v zraku ob cesti.
   zice  [x0, z0, x1, z1, razred]: razponi med temi oporami.
   precka [d]: kje vodi prečkajo progo.
+  luci  [x, z]: cestne svetilke (highway=street_lamp) 30-60 m od osi proge (bližje jih ima že js/data/livorno.js).
+  bunker [[x, z, ...]]: tlorisi ostankov bunkerjev (historic=bunker ali abandoned:military=bunker, nad zemljo) do 60 m od osi.
 Višin opor OSM ne navaja (neznano): videz določi js/world-livorno.js po razredu in napetosti, kar je zapisano v docs/proge/livorno.md.
 """
 import json, math, os, sys, time, urllib.request, urllib.error
@@ -97,7 +99,7 @@ def main():
                     nodes[el.get('id')] = (float(el.get('lat')), float(el.get('lon')), tg)
                 elif el.tag == 'way':
                     tg = {t.get('k'): t.get('v') for t in el.findall('tag')}
-                    if 'highway' in tg or 'power' in tg: ways[el.get('id')] = ([n.get('ref') for n in el.findall('nd')], tg)
+                    if 'highway' in tg or 'power' in tg or tg.get('historic') == 'bunker' or tg.get('abandoned:military') == 'bunker': ways[el.get('id')] = ([n.get('ref') for n in el.findall('nd')], tg)
     NS = int(round(LEN / STEP))
     ploc = {-1: bytearray(NS), 1: bytearray(NS)}; kolo = {-1: bytearray(NS), 1: bytearray(NS)}
     def mark(arr, d0, d1):
@@ -203,6 +205,18 @@ def main():
             else: o[2] = max(o[2], P[k][2]); o[3] = max(o[3], cls); o[4] = max(o[4], kv)
             if k + 1 < len(P) and keep[k + 1]: ZI.append([key[0], key[1], round(P[k + 1][0], 1), round(P[k + 1][1], 1), cls])
         CR += cr
-    json.dump({'ploc': PL, 'op': sorted(OP.values()), 'zice': sorted(ZI), 'precka': sorted(set(CR))}, sys.stdout, separators=(',', ':'))
+    LU = []
+    for la, lo, nt in nodes.values():
+        if nt.get('highway') != 'street_lamp': continue
+        x, z = xz(la, lo); nr = near(x, z, 2)
+        if nr and 30 < nr[0] <= 60: LU.append([round(x, 1), round(z, 1)])
+    BU = []
+    for wid, (nd, tg) in sorted(ways.items()):
+        if not (tg.get('historic') == 'bunker' or tg.get('abandoned:military') == 'bunker') or tg.get('location') == 'underground': continue
+        pts = [xz(*nodes[n][:2]) for n in nd if n in nodes]
+        if len(pts) > 3 and pts[0] == pts[-1]: pts = pts[:-1]
+        if len(pts) < 3 or min((near(x, z, 2) or (1e9,))[0] for x, z in pts) > 60: continue
+        BU.append([round(v, 1) for p in pts for v in p])
+    json.dump({'ploc': PL, 'op': sorted(OP.values()), 'zice': sorted(ZI), 'precka': sorted(set(CR)), 'luci': sorted(LU), 'bunker': sorted(BU)}, sys.stdout, separators=(',', ':'))
 
 if __name__ == '__main__': main()

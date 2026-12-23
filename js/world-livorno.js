@@ -53,8 +53,9 @@
   /* The pavements and the overhead power lines by the road, OpenStreetMap (© OpenStreetMap contributors, ODbL 1.0), tools/livorno/plocnik-daljnovod.py:
      ploc [d0, d1, side, cycleway beside it]: where the lap's roads have a pavement in OSM (metres after the start; side -1 left, 1 right);
      op [x, z, kind, class]: the lines' supports (kind 1 tower, 0 pole, -1 a bend with no support mapped; class 1 power=line, 0 minor_line);
-     zice [x0, z0, x1, z1, class]: the spans between them. Generated: do not edit by hand. */
-  const LV_OBC = {ploc:[[0,5,-1,0],[50,185,-1,0],[50,185,1,0],[865,990,1,0],[1045,1115,1,0],[17417,17482,-1,0],[17757,18947,-1,1],[18202,18322,1,0],[19047,19092,-1,0]],op:[[955.3,3830.2,0,0],[960.1,3987.8,0,0],[977.6,3807.0,0,0],[1000.6,3866.7,0,0],[1004.0,4072.1,0,0],[1009.1,3945.4,1,1],[1011.5,3834.2,0,0],[1019.2,4175.1,0,0],[1035.1,3824.4,1,1],[1065.9,4350.3,0,0],[1066.8,4304.0,0,0],[1071.1,3636.3,1,1],[1133.5,4232.9,1,1],[1170.3,4321.6,1,1],[1335.5,4498.7,1,1],[1425.2,4594.8,1,1],[2193.1,5159.1,1,1],[2236.7,5172.5,1,1],[2251.0,5202.0,0,0],[2258.3,5237.9,-1,0],[2264.9,5149.0,0,0],[2271.1,5179.0,1,1],[2531.1,5148.5,1,1],[2879.2,5107.1,1,1],[3102.2,5192.5,1,1],[3129.5,5203.2,-1,1],[3132.1,5205.2,-1,1],[3169.4,5015.2,1,1],[3176.7,5202.1,1,1],[3181.1,4952.5,1,1],[3195.1,4883.7,1,1],[3202.3,4831.6,1,1],[3262.5,5196.1,1,1],[3276.0,4587.3,1,1],[3342.7,5207.9,1,1],[3472.7,4035.5,0,1],[3489.2,3949.2,0,1],[3529.1,3883.8,0,1],[3599.9,3770.9,0,1],[3648.4,3693.6,0,1],[3688.9,3625.8,0,1],[3722.2,3573.2,0,1],[4099.4,3595.5,0,0],[4104.6,3625.3,0,0]],zice:[[960.1,3987.8,1000.6,3866.7,0],[977.6,3807.0,955.3,3830.2,0],[1000.6,3866.7,1011.5,3834.2,0],[1004.0,4072.1,960.1,3987.8,0],[1011.5,3834.2,977.6,3807.0,0],[1019.2,4175.1,1004.0,4072.1,0],[1035.1,3824.4,1009.1,3945.4,1],[1065.9,4350.3,1066.8,4304.0,0],[1066.8,4304.0,1019.2,4175.1,0],[1071.1,3636.3,1035.1,3824.4,1],[1133.5,4232.9,1170.3,4321.6,1],[1170.3,4321.6,1335.5,4498.7,1],[1335.5,4498.7,1425.2,4594.8,1],[2193.1,5159.1,2236.7,5172.5,1],[2236.7,5172.5,2251.0,5202.0,0],[2236.7,5172.5,2264.9,5149.0,0],[2236.7,5172.5,2271.1,5179.0,1],[2251.0,5202.0,2258.3,5237.9,0],[2271.1,5179.0,2531.1,5148.5,1],[2879.2,5107.1,3102.2,5192.5,1],[3102.2,5192.5,3129.5,5203.2,1],[3132.1,5205.2,3176.7,5202.1,1],[3169.4,5015.2,3181.1,4952.5,1],[3176.7,5202.1,3262.5,5196.1,1],[3181.1,4952.5,3195.1,4883.7,1],[3195.1,4883.7,3202.3,4831.6,1],[3202.3,4831.6,3276.0,4587.3,1],[3262.5,5196.1,3342.7,5207.9,1],[3472.7,4035.5,3489.2,3949.2,1],[3489.2,3949.2,3529.1,3883.8,1],[3529.1,3883.8,3599.9,3770.9,1],[3599.9,3770.9,3648.4,3693.6,1],[3648.4,3693.6,3688.9,3625.8,1],[3688.9,3625.8,3722.2,3573.2,1],[4104.6,3625.3,4099.4,3595.5,0]]};
+     zice [x0, z0, x1, z1, class]: the spans between them; luci [x, z]: the street lamps 30 to 60 m from the lap's line (the nearer ones are
+     in js/data/livorno.js); bunker [[x, z, ...]]: the footprints of the two bunker ruins by the coast road. Generated: do not edit by hand. */
+  const LV_OBC = {ploc:[[0,5,-1,0],[50,185,-1,0],[50,185,1,0],[865,990,1,0],[1045,1115,1,0],[17417,17482,-1,0],[17757,18947,-1,1],[18202,18322,1,0],[19047,19092,-1,0]],op:[[955.3,3830.2,0,0],[960.1,3987.8,0,0],[977.6,3807.0,0,0],[1000.6,3866.7,0,0],[1004.0,4072.1,0,0],[1009.1,3945.4,1,1],[1011.5,3834.2,0,0],[1019.2,4175.1,0,0],[1035.1,3824.4,1,1],[1065.9,4350.3,0,0],[1066.8,4304.0,0,0],[1071.1,3636.3,1,1],[1133.5,4232.9,1,1],[1170.3,4321.6,1,1],[1335.5,4498.7,1,1],[1425.2,4594.8,1,1],[2193.1,5159.1,1,1],[2236.7,5172.5,1,1],[2251.0,5202.0,0,0],[2258.3,5237.9,-1,0],[2264.9,5149.0,0,0],[2271.1,5179.0,1,1],[2531.1,5148.5,1,1],[2879.2,5107.1,1,1],[3102.2,5192.5,1,1],[3129.5,5203.2,-1,1],[3132.1,5205.2,-1,1],[3169.4,5015.2,1,1],[3176.7,5202.1,1,1],[3181.1,4952.5,1,1],[3195.1,4883.7,1,1],[3202.3,4831.6,1,1],[3262.5,5196.1,1,1],[3276.0,4587.3,1,1],[3342.7,5207.9,1,1],[3472.7,4035.5,0,1],[3489.2,3949.2,0,1],[3529.1,3883.8,0,1],[3599.9,3770.9,0,1],[3648.4,3693.6,0,1],[3688.9,3625.8,0,1],[3722.2,3573.2,0,1],[4099.4,3595.5,0,0],[4104.6,3625.3,0,0]],zice:[[960.1,3987.8,1000.6,3866.7,0],[977.6,3807.0,955.3,3830.2,0],[1000.6,3866.7,1011.5,3834.2,0],[1004.0,4072.1,960.1,3987.8,0],[1011.5,3834.2,977.6,3807.0,0],[1019.2,4175.1,1004.0,4072.1,0],[1035.1,3824.4,1009.1,3945.4,1],[1065.9,4350.3,1066.8,4304.0,0],[1066.8,4304.0,1019.2,4175.1,0],[1071.1,3636.3,1035.1,3824.4,1],[1133.5,4232.9,1170.3,4321.6,1],[1170.3,4321.6,1335.5,4498.7,1],[1335.5,4498.7,1425.2,4594.8,1],[2193.1,5159.1,2236.7,5172.5,1],[2236.7,5172.5,2251.0,5202.0,0],[2236.7,5172.5,2264.9,5149.0,0],[2236.7,5172.5,2271.1,5179.0,1],[2251.0,5202.0,2258.3,5237.9,0],[2271.1,5179.0,2531.1,5148.5,1],[2879.2,5107.1,3102.2,5192.5,1],[3102.2,5192.5,3129.5,5203.2,1],[3132.1,5205.2,3176.7,5202.1,1],[3169.4,5015.2,3181.1,4952.5,1],[3176.7,5202.1,3262.5,5196.1,1],[3181.1,4952.5,3195.1,4883.7,1],[3195.1,4883.7,3202.3,4831.6,1],[3202.3,4831.6,3276.0,4587.3,1],[3262.5,5196.1,3342.7,5207.9,1],[3472.7,4035.5,3489.2,3949.2,1],[3489.2,3949.2,3529.1,3883.8,1],[3529.1,3883.8,3599.9,3770.9,1],[3599.9,3770.9,3648.4,3693.6,1],[3648.4,3693.6,3688.9,3625.8,1],[3688.9,3625.8,3722.2,3573.2,1],[4104.6,3625.3,4099.4,3595.5,0]],luci:[[-42.0,-178.3],[-25.6,-199.3],[24.1,529.2],[31.0,516.5],[35.7,548.1],[41.6,570.4],[48.6,590.1],[56.7,610.8],[304.5,1677.1],[491.3,-461.5],[492.6,-437.4],[511.7,-225.3],[518.3,1584.2],[520.9,1573.0],[526.5,-223.3],[538.3,-209.1],[538.9,-235.4],[558.4,-187.6],[621.8,-56.3],[624.6,-29.6],[633.3,-191.0],[638.2,1876.0],[642.2,-23.3],[646.9,-197.6],[652.5,-9.8],[664.9,2180.6],[681.9,2218.3],[748.9,2411.3],[754.9,2424.6],[756.9,2189.5],[758.2,2436.0],[764.3,2402.3],[773.2,2431.7],[781.9,2480.1],[805.1,2492.4],[1926.5,1429.9],[1934.9,1442.8]],bunker:[[1156.2,4415.8,1155.7,4416.3,1155.4,4417.1,1155.5,4417.8,1155.9,4418.2,1156.3,4418.6,1157.1,4418.8,1157.7,4418.7,1158.4,4417.8,1158.6,4417.2,1158.4,4416.5,1159.1,4412.8,1156.8,4412.5],[1282.5,4540.5,1281.8,4540.4,1280.9,4540.8,1280.5,4541.3,1280.4,4541.9,1280.3,4542.5,1280.7,4543.3,1281.1,4543.7,1282.4,4543.7,1283.0,4543.4,1283.4,4542.8,1286.9,4540.8,1285.6,4538.8]]};
 
   function buildLivorno(scene, tex, opts) {
     const R = rng(1922), N = T.N, ds = T.ds, sStart = T.startS, def = T.def, L = T.len, LD = LV_DATA;
@@ -338,7 +339,7 @@
     /* ---- scenery chunks (vertex coloured, 128 m) and the spectators ---- */
     const scen = new Chunks(128);
     const CR = crowdCtx({ gH: nrGround, near: (x, z) => nrNear(x, z).dd, maxSlope: 0.7 });
-    let nBld = 0, nCast = 0, nLamp = 0, nStop = 0, nPost = 0;
+    let nBld = 0, nCast = 0, nLamp = 0, nLampFar = 0, nStop = 0, nPost = 0, nWallM = 0, nBunk = 0;
     const BLD = [];   // (the houses that stand: [x, z, half length, half width, cos, sin], for the lamps and the stops)
 
     /* ---- the buildings (OSM footprints within 60 m): houses and villas in ochre, cream, salmon and white with terracotta roofs, blocks of flats with
@@ -611,15 +612,21 @@
     for (const t of TK) t.addTo(root, true);
 
     /* ---- the stone walls and hedges of OSM by the road (within 30 m): a low wall or a hedge along each line ---- */
+    const WPUSH = [], WOCC = new Map(); let wi = 0;   // (the pieces inside the road here, for the block after the lamps; where a wall stands by the fence: side * (index + 1) -> its line)
     for (const [k, fl] of LD.walls) {
-      if (k > 2) continue;
+      if (k > 2) continue; wi++;
       for (let q = 0; q + 3 < fl.length; q += 2) {
         const ax = fl[q], az = fl[q + 1], bx = fl[q + 2], bz = fl[q + 3], len = Math.hypot(bx - ax, bz - az); if (len < 0.6) continue;
         const np = Math.max(1, Math.ceil(len / 5)), hw = k === 2 ? 0.55 : 0.225, hh = k === 2 ? 1.4 : k === 1 ? 1.2 : 0.9, col = k === 2 ? vary([0.26, 0.36, 0.2], R, 0.08) : vary(stone, R, 0.06), colT = k === 2 ? [0.3, 0.42, 0.22] : stoneT;
         const ox = -(bz - az) / len * hw, oz = (bx - ax) / len * hw; let py = nrGround(ax, az), was = false;
         for (let p = 0; p < np; p++) {   // (each piece from the ground at its own two ends: no wall hanging over a slope or sunk in it)
           const x0 = ax + (bx - ax) * p / np, z0 = az + (bz - az) * p / np, x1 = ax + (bx - ax) * (p + 1) / np, z1 = az + (bz - az) * (p + 1) / np, ya = py, yb = nrGround(x1, z1); py = yb;
-          const mx = (x0 + x1) / 2, mz = (z0 + z1) / 2, nn = nrNear(mx, mz); if (nn.i >= 0 && nn.dd < 0.8) { was = false; continue; }
+          const mx = (x0 + x1) / 2, mz = (z0 + z1) / 2, nn = nrNear(mx, mz);
+          if (nn.i >= 0 && nn.dd < 0.8) {   // (inside the road, which is wider here than the real one: a piece along the road is kept for behind the fence, below)
+            if (Math.abs(nn.lat) > 1.5 && Math.abs((x1 - x0) * T.tx[nn.i] + (z1 - z0) * T.tz[nn.i]) > 0.8 * Math.hypot(x1 - x0, z1 - z0)) WPUSH.push([k, wi, x0, z0, x1, z1]);
+            was = false; continue;
+          }
+          if (nn.i >= 0 && nn.dd < 3.2) for (let e = -1; e <= 1; e++) WOCC.set((nn.lat < 0 ? -1 : 1) * (T.idx(nn.i + e) + 1), wi);
           const g = scen.get(mx, mz), inn = [mx, Math.min(ya, yb) - 3, mz], P = (x, z, sd, y) => [x + ox * sd, y, z + oz * sd];
           g.quadO(P(x0, z0, -1, ya + hh), P(x0, z0, 1, ya + hh), P(x1, z1, 1, yb + hh), P(x1, z1, -1, yb + hh), colT, inn);
           for (const sd of [-1, 1]) g.quadO(P(x0, z0, sd, ya + hh), P(x0, z0, sd, ya - 0.5), P(x1, z1, sd, yb - 0.5), P(x1, z1, sd, yb + hh), col, inn);
@@ -700,7 +707,7 @@
         const inB = (x, z, m) => { for (const b of BLD) { const dx = x - b[0], dz = z - b[1]; if (Math.abs(dx * b[4] + dz * b[5]) < b[2] + m && Math.abs(dz * b[4] - dx * b[5]) < b[3] + m) return true; } return false; };
         const onS = (x, z, m) => { if (SC) for (const k of SC.krogi) { const r = k[2] - 1.2 + m; if ((x - k[0]) ** 2 + (z - k[1]) ** 2 < r * r) return true; } return false; };
         const spot = (x, z, m) => { const n = nrNear(x, z); return n.i >= 0 && n.dd >= 0.6 + m && !underBridge(n) && seaD(x, z) < -0.5 && !onS(x, z, m) && !inB(x, z, 0.3 + m); };
-        const LP = [];
+        const LP = [], STP = [];
         for (const [lx, lz] of LD.lamps || []) {
           const n = nrNear(lx, lz); if (n.i < 0) continue;
           const i = n.i, sg = n.lat < 0 ? -1 : 1; let x = lx, z = lz, ok = false;
@@ -713,8 +720,49 @@
           for (const k of [0, 3, -3, 6, -6, 9, -9]) {   // (off a side road's mouth: a few metres along the road)
             const i = T.idx(sAt(sd) + k * ds), o = side * Math.max(dist, (side > 0 ? T.br[i] : T.bl[i]) + (shel ? 1.3 : 1.0)), x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o;
             if (!spot(x, z, shel ? 0.3 : 0) || (shel && !(spot(x + T.tx[i] * 1.8, z + T.tz[i] * 1.8, 0) && spot(x - T.tx[i] * 1.8, z - T.tz[i] * 1.8, 0)))) continue;
-            World.cesta.postaja(scen.get(x, z), x, nrGround(x, z), z, Math.atan2(-side * T.nz[i], -side * T.nx[i]), shel); nStop++; break;
+            World.cesta.postaja(scen.get(x, z), x, nrGround(x, z), z, Math.atan2(-side * T.nz[i], -side * T.nx[i]), shel); STP.push([x, z]); nStop++; break;
           }
+        }
+        /* OSM's street lamps 30 to 60 m from the line (LV_OBC.luci: on the side streets and the squares), where they stand in OSM; the arm
+           towards the lap's road (OSM has no direction). Counted apart from the ones by the road. */
+        for (const [x, z] of LV_OBC.luci) {
+          const n = nrNear(x, z), i = n.i, sg = n.lat < 0 ? -1 : 1; if (i < 0 || !spot(x, z, 0) || excluded(x, z) || LP.some(q => (q[0] - x) ** 2 + (q[1] - z) ** 2 < 36)) continue;
+          LP.push([x, z]); World.cesta.svetilka(scen.get(x, z), x, nrGround(x, z), z, Math.atan2(-sg * T.nz[i], -sg * T.nx[i])); nLampFar++;
+        }
+        /* The walls and hedges that OSM has along the real road's edge. The road here is wider than the real one, so those lines fall inside
+           it and were left out; each piece along the road now stands behind the fence instead (1.6 m, a hedge 2.0 m: an approximation of
+           the place, like the lamps'), from the ground at its own two ends. Not on a side road's mouth, in a house, by a bridge, by a
+           stop, or where another wall already stands on that side. */
+        let pe = null;
+        for (const [k, w, ax, az, bx, bz] of WPUSH) {
+          const off = k === 2 ? 2.0 : 1.6, E = [[ax, az], [bx, bz]].map(([x, z]) => { const n = nrNear(x, z), i = n.i, sg = n.lat < 0 ? -1 : 1; if (i < 0) return null; const o = sg * ((sg > 0 ? T.br[i] : T.bl[i]) + off); return n.dd < off ? [T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o, i, sg] : [x, z, i, sg]; });
+          if (!E[0] || !E[1] || E[0][3] !== E[1][3]) continue;
+          const [x0, z0, i0, sg] = E[0], [x1, z1, i1] = E[1], len = Math.hypot(x1 - x0, z1 - z0), l0 = Math.hypot(bx - ax, bz - az);
+          if (len < 0.4 * l0 || len > 2.5 * l0 || (x1 - x0) * (bx - ax) + (z1 - z0) * (bz - az) <= 0 || Math.abs(i1 - i0) > 8) continue;   // (the inside of a tight bend, where the line behind the fence folds over itself)
+          const mx = (x0 + x1) / 2, mz = (z0 + z1) / 2, im = nrNear(mx, mz).i, oc = WOCC.get(sg * (im + 1));
+          if ((oc && oc !== w) || !spot(mx, mz, 0.5) || !spot(x0, z0, 0.3) || !spot(x1, z1, 0.3) || STP.some(q => (q[0] - mx) ** 2 + (q[1] - mz) ** 2 < 16)) continue;
+          for (let i = Math.min(i0, i1); i <= Math.max(i0, i1); i++) WOCC.set(sg * (i + 1), w);
+          const hw = k === 2 ? 0.55 : 0.225, hh = k === 2 ? 1.4 : k === 1 ? 1.2 : 0.9, col = k === 2 ? vary([0.26, 0.36, 0.2], R, 0.08) : vary(stone, R, 0.06), colT = k === 2 ? [0.3, 0.42, 0.22] : stoneT;
+          const ox = -(z1 - z0) / len * hw, oz = (x1 - x0) / len * hw, ya = nrGround(x0, z0), yb = nrGround(x1, z1);
+          const g = scen.get(mx, mz), inn = [mx, Math.min(ya, yb) - 3, mz], P = (x, z, sd, y) => [x + ox * sd, y, z + oz * sd];
+          g.quadO(P(x0, z0, -1, ya + hh), P(x0, z0, 1, ya + hh), P(x1, z1, 1, yb + hh), P(x1, z1, -1, yb + hh), colT, inn);
+          for (const sd of [-1, 1]) g.quadO(P(x0, z0, sd, ya + hh), P(x0, z0, sd, ya - 0.5), P(x1, z1, sd, yb - 0.5), P(x1, z1, sd, yb + hh), col, inn);
+          if (!pe || pe[0] !== w || (pe[1] - x0) ** 2 + (pe[2] - z0) ** 2 > 0.01) g.quadO(P(x0, z0, -1, ya + hh), P(x0, z0, 1, ya + hh), P(x0, z0, 1, ya - 0.5), P(x0, z0, -1, ya - 0.5), col, inn);
+          g.quadO(P(x1, z1, -1, yb + hh), P(x1, z1, 1, yb + hh), P(x1, z1, 1, yb - 0.5), P(x1, z1, -1, yb - 0.5), col, inn); pe = [w, x1, z1]; nWallM += len;
+        }
+        /* The two bunker ruins by the coast road (LV_OBC.bunker: OSM's footprints, a round part with an arm, some 17 m left of the line at
+           13.92 and 14.10 km): a low block of weathered concrete. OSM gives no height: 1.5 m is an estimate (docs/proge/livorno.md). */
+        for (const fl of LV_OBC.bunker) {
+          const np = fl.length / 2; let cx = 0, cz = 0, y0 = 1e9, y1 = -1e9;
+          for (let q = 0; q < np; q++) { cx += fl[2 * q] / np; cz += fl[2 * q + 1] / np; const y = nrGround(fl[2 * q], fl[2 * q + 1]); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+          const nb = nrNear(cx, cz); if (nb.i < 0 || nb.dd < 2 || seaD(cx, cz) > -0.5) continue;
+          const g = scen.get(cx, cz), top = y1 + 1.5, inn = [cx, y0 - 3, cz], con = [0.6, 0.59, 0.55], conT = [0.66, 0.65, 0.61];
+          for (let q = 0; q < np; q++) {
+            const a = [fl[2 * q], fl[2 * q + 1]], b = [fl[2 * ((q + 1) % np)], fl[2 * ((q + 1) % np) + 1]];
+            g.quadO([a[0], top, a[1]], [b[0], top, b[1]], [b[0], y0 - 0.5, b[1]], [a[0], y0 - 0.5, a[1]], vary(con, R, 0.04), inn);
+            g.triO([cx, top, cz], [a[0], top, a[1]], [b[0], top, b[1]], conT, inn);
+          }
+          nBunk++;
         }
       }
       G.col = G.cov = P.edge = null;   // (build only)
@@ -724,7 +772,7 @@
     scen.addTo(sceneryGroup, matV, true, true);
     crowdFinish(CR, root, out);
     if (World.ext && World.ext.goreRob) World.ext.goreRob({ excluded, root, out }, 'livorno', { gH: nrGround, slope: API.nrSlope, lc: nrLC, near: nrNear, bad: (x, z) => { const sd = seaD(x, z); return sd > -2 || (sd > -16 && nrDem(x, z) < 2.0) || (BRC.length > 0 && deckH(x, z) != null); } });   // (the roadside ground for the chase camera: js/world-chase-bt18.js)
-    out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, stone: nCast, lamps: nLamp, stops: nStop, mouthPosts: nPost, fans: nFans, rocks: out.rocks };   // (read by the tests)
+    out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, stone: nCast, lamps: nLamp, lampsFar: nLampFar, wallsMoved: Math.round(nWallM), bunkers: nBunk, stops: nStop, mouthPosts: nPost, fans: nFans, rocks: out.rocks };   // (read by the tests)
     return out;
   }
 
