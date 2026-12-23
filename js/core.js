@@ -1284,11 +1284,13 @@ const Core = (function () {
       if (this.def.roadSurface === 'makadam') curb.fill(0);   // dirt rally road: no kerbs
       if (this.sf) for (let i = 0; i < N; i++) if (this.sf[i] === 5) curb[i] = 0;   // (a road of tarmac and gravel, def.surf: none on its gravel, Kildare's rallycross; the others with def.surf have def.noCurbs)
       this.curb = curb;
+      if (this.def.curbAt) { curb.fill(0); const cs = this.curbS = [new Uint8Array(N), new Uint8Array(N)]; for (const [a, b, sd] of this.def.curbAt) for (let s = a; s < b; s += this.ds) { const i = ((Math.round(s / this.ds) % N) + N) % N; curb[i] = 1; cs[sd > 0 ? 1 : 0][i] = 1; } }   // (the kerbs where the map has them, [from, to, side] in metres, each on its own side: Pembrey, raceway=kerb in OSM)
       this.curbW = 1.5;
       // gravel: side where barrier far away
       const gl = new Uint8Array(N), gr = new Uint8Array(N);
       for (let i = 0; i < N; i++) { const wi = wa ? wa[i] : w; gl[i] = BL[i] > wi + 11 ? 1 : 0; gr[i] = BR[i] > wi + 11 ? 1 : 0; }
       if (this.def.roadSurface === 'makadam' || this.def.noGravel) { gl.fill(0); gr.fill(0); } // rally stage: grass/forest verge, no gravel traps
+      if (this.def.gravelAt) { gl.fill(0); gr.fill(0); for (const [a, b, sd] of this.def.gravelAt) for (let s = a; s < b; s += this.ds) (sd > 0 ? gr : gl)[((Math.round(s / this.ds) % N) + N) % N] = 1; }   // (the run-offs where the map has them, [from, to, side] in metres: Pembrey, raceway=run-off in OSM)
       this.gravL = gl; this.gravR = gr;
       // (Trki C1, #1627) what stands on each barrier line, a sample and a side: the world's own answer (world.barKind) kept as data, js/data/ograje.js
       // (made by tools/trki/barkind.mjs): -1 nothing, 0 a steel rail, 1 a concrete or stone wall, 2 a tyre wall, 3 straw bales, 4 a timber fence.
@@ -1896,7 +1898,7 @@ const Core = (function () {
         if (dl > 0 && dl >= V[a] + (V[b] - V[a]) * t) { if (dl <= V[a + 1] + (V[b + 1] - V[a + 1]) * t) return 0; if (dl <= V[a + 2] + (V[b + 2] - V[a + 2]) * t) return 4; }
       }
       const i = q.a;
-      if (this.curb[i] && ad <= w + this.curbW) return 1;
+      if ((this.curbS ? this.curbS[d > 0 ? 1 : 0][i] : this.curb[i]) && ad <= w + this.curbW) return 1;   // (curbS: def.curbAt, only on its side)
       if (this.gstrip) { const g = this.gstrip[d > 0 ? 1 : 0][i]; if (g > 0 && ad <= w + this.curbW + g) return 3; }
       const grav = d > 0 ? this.gravR[i] : this.gravL[i];
       if (this.vg && !grav) return this.vg[d > 0 ? 1 : 0][i];
@@ -1907,27 +1909,29 @@ const Core = (function () {
   /* ---------------------------------------------------------------------
      CAR MODELS
      --------------------------------------------------------------------- */
+  // VORTEX, PICO and STREGA (O-7-21, 7. 12. 2026) are retired as the model at index 5 below (heirs RIS G, LEV S, MERJASEC V8): kept
+  // in their places with their physics, so old saves, records, ghosts, the police car (a VORTEX), the rivals' field (aiModel) and the missions still find them
   const MODELS = [
     { id: 'kaze', name: 'KAZE RS', drive: 'FR', desc: 'Zadnji pogon, rojen za drift',
       mass: 1240, a: 1.20, b: 1.30, hcg: 0.46, kI: 1.22, kw: 262, redline: 7800, idle: 950,
       gears: [3.20, 2.08, 1.50, 1.17, 0.95, 0.80], final: 4.1, rw: 0.31,
       gripF: 1.0, gripR: 1.075, cDrag: 0.42, down: 0.20, brake: 11.5, steerMax: 0.62,
       driftLoss: 0.3, len: 4.35, wid: 1.78, body: 'coupe', stats: { power: 7, grip: 6, weight: 6, drift: 9 } },
-    { id: 'vortex', name: 'VORTEX 4WD', drive: 'AWD', desc: 'Štirikolesni pogon, stabilen in hiter',
+    { id: 'vortex', name: 'RIS G', drive: 'AWD', desc: 'Upokojen model: nadomešča ga RIS G',
       mass: 1400, a: 1.25, b: 1.35, hcg: 0.48, kI: 1.25, kw: 297, redline: 7300, idle: 900,
       gears: [3.35, 2.10, 1.52, 1.18, 0.96, 0.81], final: 4.0, rw: 0.32,
       gripF: 1.02, gripR: 1.10, cDrag: 0.44, down: 0.24, brake: 11.8, steerMax: 0.6,
-      driftLoss: 0.34, len: 4.55, wid: 1.80, body: 'sedan', stats: { power: 8, grip: 9, weight: 4, drift: 5 } },
-    { id: 'pico', name: 'PICO TURBO', drive: 'FF', desc: 'Lahek hatchback s prednjim pogonom',
+      driftLoss: 0.34, len: 4.55, wid: 1.80, body: 'sedan', retired: true, heir: 'ris', stats: { power: 8, grip: 9, weight: 4, drift: 5 } },
+    { id: 'pico', name: 'LEV S', drive: 'FF', desc: 'Upokojen model: nadomešča ga LEV S',
       mass: 1040, a: 1.02, b: 1.40, hcg: 0.47, kI: 1.12, kw: 214, redline: 8200, idle: 1000,
       gears: [3.45, 2.20, 1.58, 1.22, 0.99, 0.84], final: 4.3, rw: 0.30,
       gripF: 1.04, gripR: 1.12, cDrag: 0.40, down: 0.16, brake: 12.0, steerMax: 0.64,
-      driftLoss: 0.38, len: 3.95, wid: 1.70, body: 'hatch', stats: { power: 5, grip: 8, weight: 9, drift: 4 } },
-    { id: 'strega', name: 'STREGA MR', drive: 'MR', desc: 'Motor na sredini, živahen in oster',
+      driftLoss: 0.38, len: 3.95, wid: 1.70, body: 'hatch', retired: true, heir: 'levs', stats: { power: 5, grip: 8, weight: 9, drift: 4 } },
+    { id: 'strega', name: 'MERJASEC V8', drive: 'MR', desc: 'Upokojen model: nadomešča ga MERJASEC V8',
       mass: 1180, a: 1.34, b: 1.12, hcg: 0.44, kI: 1.12, kw: 283, redline: 8300, idle: 1000,
       gears: [3.10, 2.05, 1.50, 1.18, 0.97, 0.82], final: 4.1, rw: 0.31,
       gripF: 1.0, gripR: 1.07, cDrag: 0.38, down: 0.26, brake: 12.2, steerMax: 0.6,
-      driftLoss: 0.27, len: 4.2, wid: 1.82, body: 'wedge', stats: { power: 8, grip: 7, weight: 7, drift: 7 } },
+      driftLoss: 0.27, len: 4.2, wid: 1.82, body: 'wedge', retired: true, heir: 'merjasec', stats: { power: 8, grip: 7, weight: 7, drift: 7 } },
   ];
   // the player's rally car (from the user's reference image): 80s 4WD rally hatchback, number 7
   MODELS.push({ id: 'rally', name: 'BURJA R7', drive: 'AWD', driftDR: 1, desc: 'Relijski dirkač, pogon na vsa kolesa',
@@ -5785,6 +5789,7 @@ const Core = (function () {
       for (const c of cl) { for (const v of this.veh) if (!v.off && !v.hid) { const imp = this._hitVeh(c, v); if (imp > 0 && W && c === race.player) { v.enH = true; if (imp > W.imp) { W.imp = imp; W.v = v; } } } }   // (the endless drive: the hardest knock of the player since Endless last looked, and the vehicle; enH: every vehicle knocked, Endless._passes)
       for (const v of this.pmCars) this._pmSync(v);
       this._hitPeds();
+      for (const v of this.veh) if (v.st !== 0) this._vv(v);   // (one off its lane, touched in this step: its speed after the touch)
     }
     // the moving vehicles of each way in order along the road, and the things standing in the way (wrecks, people on the road)
     _order() {
@@ -5966,8 +5971,9 @@ const Core = (function () {
           const pen = q.d > 0 ? q.d - (q.br - hw) : -q.bl + hw - q.d, sg = q.d > 0 ? -1 : 1;
           v.x += q.nx * pen * sg; v.z += q.nz * pen * sg; const vn = v.vx * q.nx + v.vz * q.nz, kb = pm ? 1.05 : 1.3; if (vn * sg < 0) { v.vx -= q.nx * vn * kb; v.vz -= q.nz * vn * kb; }
         }
-        v.s = this.loop ? this._rs(q.s, v.s) : q.s; v.d = q.d; v.i = q.a; v.y = T.hy ? T.yAt(q) : 0; if (T.relief) v.y += T.bankAt(q.s, q.d, _bk).dy; v.v = 0; v.brake = true;   // (the loop: its continuous s)
+        v.s = this.loop ? this._rs(q.s, v.s) : q.s; v.d = q.d; v.i = q.a; v.y = T.hy ? T.yAt(q) : 0; if (T.relief) v.y += T.bankAt(q.s, q.d, _bk).dy; v.brake = true;   // (the loop: its continuous s)
         if (Math.hypot(v.vx, v.vz) < 0.25 && Math.abs(v.w) < 0.25) { v.st = 2; v.t = 0; v.vx = v.vz = v.w = 0; }
+        this._vv(v);
       } else if (v.st === 2) {
         v.t += dt;
         const f = Math.cos(v.h - Math.atan2(T.tz[v.i] * v.dir, T.tx[v.i] * v.dir));
@@ -5975,6 +5981,9 @@ const Core = (function () {
         else if (v.t > 20 && !this._dead(v)) { let far = true; for (const c of this.cl) if (Math.abs(this._cs(c) - v.s) < 350) { far = false; break; } if (far) { v.off = true; this._recycle(v); } }
       }
     }
+    // the speed of a vehicle off its lane, for all that read v.v (the people stepping onto the road, a lane change on the loop): its real one
+    // while it slides (st 1), 0 where it stands (st 2); never what a touch would have added to it along its lane
+    _vv(v) { v.v = v.st === 1 ? Math.hypot(v.vx, v.vz) : 0; }
     _dead(v) { return !!(v.rider && (v.rider.st === 'dead' || v.rider.st === 'hit')); }   // (a bicycle whose rider lies dead by it: it lies there for good)
     // a vehicle hit (imp: how fast the two close, m/s; px, pz: where; mo: the other's weight, a car's without one): its damage by the crash's
     // energy (pmAmt). Every vehicle keeps its own: v.dmg (0..1) and v.dz (front, rear, left, right, as a car's zones; the renderer crushes
@@ -6160,7 +6169,7 @@ const Core = (function () {
       const imp = -vrel, dvb = J * ib;
       if (v.st === 0 && (dvb > 1.4 || (v.kind >= 3 && dvb > 0.6))) { this._knock(v); v.w = 0; if (v.kind >= 3) this._throwRider(v, c.vx, c.vz, c); }
       if (v.st === 1) { v.vx -= J * bnx * ib; v.vz -= J * bnz * ib; v.w -= rnb * J / Ib; }
-      else { const tx = this.T.tx[v.i], tz = this.T.tz[v.i]; v.v = Math.max(0, v.v - (J * bnx * ib * tx + J * bnz * ib * tz) * v.dir); }
+      else if (v.st === 0) { const tx = this.T.tx[v.i], tz = this.T.tz[v.i]; v.v = Math.max(0, v.v - (J * bnx * ib * tx + J * bnz * ib * tz) * v.dir); }   // (one standing there knocked, st 2: moved out of the car's way above, no speed of its own)
       c.hitCar = Math.max(c.hitCar, imp); c.fxCar = Math.max(c.fxCar || 0, imp); c.contactX = bpx; c.contactZ = bpz;
       this._dent(v, imp, bpx, bpz, ma);
       if (imp > 3.5 && v.kind < 4 && !c.net) { const dx = bpx - c.x, dz = bpz - c.z; knock(c, (imp - 3.5) * 0.016 * clamp(mb / 1300, 0.4, 1.8), dx * cha + dz * sha, -dx * sha + dz * cha); }
@@ -6824,9 +6833,9 @@ const Core = (function () {
   // road behind them; a car over a log is jolted and slowed (a patrol car's tyres burst). Everything by the game's difficulty: POL_DIFF.
   const POL_UPG = { motor: 3, gume: 2, zavore: 2, aero: 1 };
   // the police's motorbike (a Car narrow and light, drawn on two wheels) and van (long and heavy; it only ever stands across the road)
-  const POL_MOTO = Object.assign({}, MODELS[3], { id: 'polmoto', name: 'POLICIJA', drive: 'MR', mass: 340, a: 0.7, b: 0.74, hcg: 0.6, kI: 0.78, kw: 110, redline: 10500, idle: 1300,
+  const POL_MOTO = Object.assign({}, MODELS[3], { id: 'polmoto', name: 'POLICIJA', retired: false, heir: null, drive: 'MR', mass: 340, a: 0.7, b: 0.74, hcg: 0.6, kI: 0.78, kw: 110, redline: 10500, idle: 1300,
     gears: [2.9, 2.1, 1.66, 1.38, 1.18, 1.04], final: 3.6, rw: 0.3, gripF: 1.12, gripR: 1.16, cDrag: 0.32, down: 0.08, brake: 12.5, steerMax: 0.66, driftLoss: 0.3, len: 2.2, wid: 0.8, body: 'moto', stats: null });
-  const POL_VAN = Object.assign({}, MODELS[1], { id: 'polvan', name: 'POLICIJA', drive: 'FF', mass: 2600, a: 1.55, b: 1.75, hcg: 0.8, kI: 1.4, kw: 120, len: 5.3, wid: 2.0, body: 'van', stats: null });
+  const POL_VAN = Object.assign({}, MODELS[1], { id: 'polvan', name: 'POLICIJA', retired: false, heir: null, drive: 'FF', mass: 2600, a: 1.55, b: 1.75, hcg: 0.8, kI: 1.4, kw: 120, len: 5.3, wid: 2.0, body: 'van', stats: null });
   for (const M of [POL_MOTO, POL_VAN]) M.Tmax = M.kw * 1000 / (M.redline * TAU / 60 * tqShape(1.0));
   ARC.polmoto = { amax: 1.9, kv: 2.4, bscale: 0.8, rmin: 3.2 }; ARC.polvan = { amax: 1.5, kv: 1.8, bscale: 0.8, rmin: 6 };
   CSP.polmoto = { bx: 0.1, coast: -0.08, thr: -0.02, liftP: 0, pwr: 0.02, out: 0.9, turn: 1.2, w: 1.12 };
@@ -7640,7 +7649,7 @@ const Core = (function () {
   }
   const fieldOf = (pm) => pm ? modelsOf(pm.field) : null;
   function aiModel(k, pm, n) {
-    const F = fieldOf(pm); if (!F) return MODELS[(k * 3 + 1) % 4];
+    const F = fieldOf(pm); if (!F) return MODELS[(k * 3 + 1) % 4];   // (the retired ones among them too, by the user's choice: the rivals' field and its crashes stay as they were)
     const L = modelsOf(pm.fill), h = pm.fieldN; if (!L || !h || !(n > h)) return F[k % F.length];
     const j = Math.floor(k * h / n);   // (its own cars before driver k)
     return (k * h) % n < h ? F[j % F.length] : L[(k - j - 1) % L.length];
@@ -9623,8 +9632,9 @@ const Core = (function () {
         // The usual field on a road too short for its 13 slots: none nearer than its car can stop from its speed over the line (55 m/s: ~90 m,
         // the first one was at 38 m: the car rolled on into the next ones' slots), and the cars after it share what is left of the road, never
         // closer on a side than the longest car (the last ones, clamped to the road's end, stood in one another)
-        if (!this.timeTrial) { const X = this._gTl, room = T.len - 20 - T.finishS, nP = X ? Math.max(1, this._gridN - 1) : Math.max(12, this._gridN - 1), st = Math.min(9, (room - 38) / nP), a0 = X ? Math.min(70, room - nP * st) : st < 9 ? room - nP * st : nP > 12 ? Math.min(70, room - nP * st) : 70;   // (semi-trailers, _gTl: the slots for its own field, the last within the road)
-          let L = 0, W = 0; if (X) { L = X.nose + X.tail; W = X.wid; } else for (const o of this.cars) { L = Math.max(L, o.m.len || 4.4); W = Math.max(W, o.m.wid || 1.9); }   // (the field's longest and widest car; a rig: its tractor's nose to its trailer's tail)
+        if (!this.timeTrial) { const X = this._gTl, room = T.len - 20 - T.finishS, nP = X ? Math.max(1, this._gridN - 1) : Math.max(12, this._gridN - 1); let st = Math.min(9, (room - 38) / nP), a0 = X ? Math.min(70, room - nP * st) : st < 9 ? room - nP * st : nP > 12 ? Math.min(70, room - nP * st) : 70;   // (semi-trailers, _gTl: the slots for its own field, the last within the road)
+          let L = 0, W = 0, l = 99; if (X) { L = X.nose + X.tail; W = X.wid; } else for (const o of this.cars) { L = Math.max(L, o.m.len || 4.4); W = Math.max(W, o.m.wid || 1.9); l = Math.min(l, o.m.len || 4.4); }   // (the field's longest and widest car, its shortest; a rig: its tractor's nose to its trailer's tail)
+          if (l < 99 && nP > 12 && 4 * st < l + 0.3) { st = Math.max(st, Math.min((l + 0.32) / 4, (room - 30) / nP)); a0 = room - nP * st; }   // (a big field of long cars only, the HUDOURNIK's 5.6 m: even the two rows' slots, 4 st apart in a row, closer than its shortest car: from nearer the line, 30 m at least; a mixed field's long ones stand between shorter ones)
           const two = (nP > 12 || !!X) && 2 * st < L + 0.8, k = two ? Math.max(0, nP - nA + 1) : nA - 1, sd = k % 2 ? -1 : 1;
           let at = a0 + st * k; if (!X && nP === 12 && room < 177) { const v = c.speed || 0, n = Math.max(0, nP + 1 - nA); let p = 0; for (const o of F) if (o !== c && o.parkS != null) p = Math.max(p, o.parkS - T.finishS);   // (n: the slots still to come after this one, p: the last one given)
             at = Math.max(nA > 1 ? p + Math.min(9, (room - p) / (n + 1)) : a0, Math.min(v * v / (2 * PARK_G * c.brakeG * this.wxB * G) + 3, room - n * (L + 0.8) / 2)); }
@@ -9937,7 +9947,7 @@ const Core = (function () {
   const champKeys = (nAI) => [PLAYER_KEY].concat(Array.from({ length: nAI }, (_, k) => aiDriver(k).name));
 
   /* ---------------------------------------------------------------------
-     CAREER (kariera): prize money from races buys cars and upgrades. Start with 10 000 coins and the PICO TURBO. The prices are real ones
+     CAREER (kariera): prize money from races buys cars and upgrades. Start with 10 000 coins and the LEV S. The prices are real ones
      (1 coin = 1 EUR; the user's choice 3. 11. 2026, nacrti/odlocitve.md): a car what such a car costs new (a classic: one kept well; a
      vehicle not in the table: its def's price). The prize by the finishing place (the winner 15 000, the last of 13 750; in a bigger
      field the 13th and later 750), more for a longer race (by the distance: a 2 km race 0.6x, 8 km 1x, up to 2.5x) and a harder field
@@ -9948,7 +9958,7 @@ const Core = (function () {
      parts are free)
      --------------------------------------------------------------------- */
   const CAREER = {
-    start: 10000, car0: 'pico',
+    start: 10000, car0: 'levs',
     car: { pico: 48000, p206: 36000, kaze: 62000, muscle: 68000, strega: 95000, vortex: 78000, truck: 350000, rally: 400000, ev: 160000, formula: 650000, lm: 600000,
       miska: 35000, kolibri: 12000, raketa: 22000, levs: 36000, levk: 40000, lisica: 18000, sokol: 65000, panter: 125000, jelen: 280000, modras: 260000, perun: 500000,
       skorpijon: 1400000, jastreb: 130000, gad: 190000, blisk: 450000, lev: 800000, zmaj: 1200000, hrosc: 28000, medved: 190000, gozdar: 300000, pescenjak: 500000,

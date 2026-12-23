@@ -42,7 +42,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
       {"n": "Pašniki", "d": 330, "say": ["Across the grazing land, watch for the zebu!", "Open grass both sides, the herds graze right up to the road!"]},
       {"n": "Dolinica", "d": 460, "say": ["Down into the little dip and up again!", "Through the hollow at the bottom, 831 metres!"]},
       {"n": "Kolovoz", "d": 700, "say": ["A dirt track off to the left, away to the south-east!", "The red track turns off on the left, dust over the grass!"]},
-      {"n": "Pod skalami", "d": 860, "say": ["Into the bends under the sandstone!", "The long left-hand sweep begins, the rocks on the right!"]},
+      {"n": "Dolgi levi zavoj", "d": 860, "say": ["Into the long left-hander across the grass!", "The long left-hand sweep begins, hold the line!"]},
       {"n": "Pogled na masiv", "d": 1000, "say": ["The massif on the right, the sandstone rises to a thousand metres!", "Look right, the walls of the Isalo massif, red and grey!"]},
       {"n": "Vrh klanca", "d": 1200, "say": ["Over the crest of the rise!", "Up on the top of the rise, 851 metres, and down the other side!"]},
       {"n": "Pogorišča", "d": 1450, "say": ["Burnt grass by the road, the fresh green coming through!", "Black patches in the grass, burnt off for the grazing!"]},
