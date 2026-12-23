@@ -207,6 +207,12 @@
       if (Math.hypot(b[0] - x, b[1] - z) < d + Math.max(b[2], b[3]) * 0.5) return true; return false; };
     const s0 = T.startS, sF = T.finishS, st = { fern: 0, banana: 0, bread: 0, vine: 0, bush: 0, hedge: 0, tuft: 0 };
     const clearOf = (x, z, r) => { const n = vrNear(x, z); return n.i >= 0 && Math.abs(n.lat) > (n.lat > 0 ? T.br[n.i] : T.bl[n.i]) + r; };   // (each side's own barrier)
+    // a wide plant (ext: how far its leaves reach) moved out until it stays behind the barrier's line: a mound of 2-3 m hung up to 2.3 m over it,
+    // at 1194 m nearly to the asphalt. null: something stands where it would go
+    const behind = (s, side, o, x, z, ext) => { const n = vrNear(x, z), d = n.i < 0 ? 0 : ext - (Math.abs(n.lat) - (n.lat > 0 ? T.br[n.i] : T.bl[n.i])); if (d <= 0) return [x, z];
+      const p = onSide(s, side, o + d); return excluded(p[0], p[1]) || !clearOf(p[0], p[1], 1.6) || !chunk(p[0], p[1]) ? null : p; };
+    const mound = (f, s, side, o, x, z, r, reach, ...a) => { const p = behind(s, side, o, x, z, r * reach); if (p) f(chunk(p[0], p[1]), p[0], caGround(p[0], p[1]), p[1], r, ...a); return p ? 1 : 0; };
+    const VINE_R = 1.5, BUSH_R = 1.6;   // (the reach of vine() and bush() in their radius: the farthest lobe)
     for (let s = s0 - 40; s < sF + 150; s += 2.6) {
       if (Math.abs(s - s0) < 22 || Math.abs(s - sF) < 30) continue;   // (the start's and the finish's gantries, the marshals, the crowd)
       for (const side of [-1, 1]) {
@@ -219,11 +225,11 @@
         if (!vil && (c === 1 || c === 2)) {   // the forest's edge and the bush
           if (q2 < 0.34) { treeFern(g, x, y, z, 2.2 + 2.6 * q, 2.2 + q, q2 * 9); st.fern++; }
           else if (q2 < 0.56) { banana(g, x, y, z, 2.3 + q, q2 * 5, 1); st.banana++; }
-          else { vine(g, x, y, z, 1.6 + 2.2 * q2, q, r_); st.vine++; }
+          else st.vine += mound(vine, s, side, o, x, z, 1.6 + 2.2 * q2, VINE_R, q, r_);
         } else if (vil) {   // the gardens by the houses
           if (q2 < 0.4) { banana(g, x, y, z, 2.1 + q * 0.8, q2 * 5, 0); st.banana++; }
           else if (q2 < 0.52 && o > 6) { breadfruit(g, x, y, z, q, r_); st.bread++; }
-          else if (q2 < 0.66) { bush(g, x, y, z, 0.6 + 0.6 * q, CROTON[Math.floor(q2 * 97) % 4], q, r_); st.bush++; }
+          else if (q2 < 0.66) st.bush += mound(bush, s, side, o, x, z, 0.6 + 0.6 * q, BUSH_R, CROTON[Math.floor(q2 * 97) % 4], q, r_);
           else if (q2 < 0.9) { for (let k = 0; k < 3; k++) { const a = q * 9 + k * 2.1, tx = x + Math.cos(a) * 0.9, tz = z + Math.sin(a) * 0.9; tuft(g, tx, caGround(tx, tz), tz, 0.6 + 0.3 * rpHash(k, q * 7), rpHash(k, q * 19), TARO); } st.tuft += 3; }
         } else if (q2 > 0.3 && q2 < 0.3 + 0.4 * (0.5 + 0.5 * Math.sin(s * 0.043 + side))) {   // the pasture's uncut patches: tall grass and weeds, here and there a tree left standing
           if (o > 7 && q2 < 0.36) { breadfruit(g, x, y, z, q, r_); st.bread++; }
@@ -231,7 +237,7 @@
         } else if (q2 < 0.3) {   // the open ground: a few clumps of fern and bush, banana gone wild
           if (q2 < 0.12) { treeFern(g, x, y, z, 1.6 + 1.5 * q, 1.8, q2 * 9); st.fern++; }
           else if (q2 < 0.2) { banana(g, x, y, z, 2 + q, q2 * 5, 1); st.banana++; }
-          else { bush(g, x, y, z, 0.8 + 0.9 * q, mix(BUSH, VINE2, q2 * 2), q, r_); st.bush++; }
+          else st.bush += mound(bush, s, side, o, x, z, 0.8 + 0.9 * q, BUSH_R, mix(BUSH, VINE2, q2 * 2), q, r_);
         }
       }
     }
@@ -242,8 +248,8 @@
       for (const side of [-1, 1]) {
         const q = rpHash(Math.round(s * 10), side + 61), q2 = rpHash(Math.round(s * 7), side + 67), o = 1.6 + 4.5 * q, [x, z] = onSide(s, side, o), [xo, zo] = onSide(s, side, o + 10), c = vrLC(xo, zo);
         if (c !== 1 && c !== 2 || excluded(x, z) || !clearOf(x, z, 1.4) || caSlope(x, z) > 1.2 || nearHouse(x, z, 14)) continue;
-        const g = chunk(x, z), y = caGround(x, z);
-        if (q2 < 0.4) bush(g, x, y, z, 0.9 + 1.1 * q, mix(BUSH, VINE, q2), q, r_);
+        const g = chunk(x, z), y = caGround(x, z); if (!g) continue;
+        if (q2 < 0.4) { if (!mound(bush, s, side, o, x, z, 0.9 + 1.1 * q, BUSH_R, mix(BUSH, VINE, q2), q, r_)) continue; }
         else if (q2 < 0.6) treeFern(g, x, y, z, 1.2 + 1.6 * q, 1.7 + 0.6 * q, q2 * 9);
         else tuft(g, x, y, z, 0.9 + 0.8 * q, q, WEED[Math.floor(q2 * 40) % 3]);
         st.edge++;
@@ -256,8 +262,8 @@
       const i = T.idx(s), bar = side > 0 ? T.br[i] : T.bl[i], free = bar - T.def.halfWidth - 1.5, patch = 0.5 + 0.5 * Math.sin(s * 0.11 + side * 2) * Math.sin(s * 0.037 + side);
       const q = rpHash(Math.round(s * 10), side + 83), q2 = rpHash(Math.round(s * 7), side + 89); if (free < 0.8 || q2 > 0.3 + 0.6 * patch) continue;
       const d = bar - 0.4 - q * q * free * 0.75, x = T.px[i] + T.nx[i] * side * d, z = T.pz[i] + T.nz[i] * side * d; if (excluded(x, z)) continue;
-      const v = k.vergeAt(i, side, d); if (v < -1.5) continue;
-      tuft(chunk(x, z), x, T.hy[i] + v, z, 0.2 + 0.26 * rpHash(Math.round(s * 3), side + 97), q, WEED[Math.floor(q2 * 80) % 4]); st.verge++;
+      const v = k.vergeAt(i, side, d), g = chunk(x, z); if (v < -1.5 || !g) continue;
+      tuft(g, x, T.hy[i] + v, z, 0.2 + 0.26 * rpHash(Math.round(s * 3), side + 97), q, WEED[Math.floor(q2 * 80) % 4]); st.verge++;
     }
     // the second band, 14-36 m out where the land cover is forest or bush: denser and taller than the edge, so the road runs in a green cut
     st.band = 0;
@@ -269,7 +275,7 @@
         const c = vrLC(x, z); if (c !== 1 && c !== 2 || nearHouse(x, z, 25)) continue;
         const g = chunk(x, z); if (!g) continue;
         const y = caGround(x, z), q2 = rpHash(Math.round(s * 7) + row * 104729, side + 43);
-        if (q2 < 0.45) { vine(g, x, y, z, 2.4 + 2.4 * q, q2 * 2, r_); st.vine++; }
+        if (q2 < 0.45) st.vine += mound(vine, s + row * 1.5, side, o, x, z, 2.4 + 2.4 * q, VINE_R, q2 * 2, r_);
         else if (q2 < 0.7) { treeFern(g, x, y, z, 3 + 2.5 * q, 2.4 + q, q2 * 9); st.fern++; }
         else if (q2 < 0.9) { pioneer(g, x, y, z, 6 + 3 * q, q, r_); st.pioneer = (st.pioneer || 0) + 1; }
         else { banana(g, x, y, z, 2.4 + q, q2 * 5, 1); st.banana++; }

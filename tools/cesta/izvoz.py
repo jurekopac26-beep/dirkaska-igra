@@ -135,7 +135,9 @@ PROGE = {'nring': dict(start=(230, 290), trk=12.0, kinds={'raceway'}), 'montreal
          'rbring': dict(kinds={'raceway'}, izpusti=[(1254, -1)]), 'hiva': dict(predmeti=False),
          # Ma Pi Leng (a track of main since 22. 11. 2026, not among the 15): the side roads only
          'mapileng': dict(predmeti=False)}
-PROGE['vaoala'] = dict(start=(60, 330), predmeti=False)   # (the 75 m junction stands clear of the start's gantry and marshals)
+PROGE['vaoala'] = dict(start=(60, 330), predmeti=False,   # (the 75 m junction stands clear of the start's gantry and marshals)
+                       izpusti=[(814, -1)],   # (814 m leads to the car park the game draws itself, def.pulls)
+                       parcele={1416197466, 1433887176, 1433890468})   # (whole plots of 0.6-4.8 ha the map tags building=*, a hotel's and two churches': no house cuts a junction there)
 PRIVZETO = dict(start=(150, 330), trk=6.0, kinds=osm.ROADS - {'raceway'}, cilj=70.0)
 RUN, FAR, OWN = 150.0, 25.0, 30.0   # a way that goes on beyond the game's line is the track with this long a stretch on it (m); a junction
                                     # this far off the line is not on the track; no road for the look this near a mouth of the track's own
@@ -365,7 +367,7 @@ def main():
     Q = np.asarray([p for refs, t in ways.values() if t.get('highway') in cfg['kinds'] and len(refs) > 1 for p in osm.dense([tuple(xz0[at0[r]]) for r in refs if r in at0])])
     s, R, t = similarity(G, Q); XZ = s * xz0 @ R.T + t; xz = lambda r: XZ[at0[r]]
     # the houses of the map within 150 m of the line, their outlines a point each 0.5 m (the cut at the houses)
-    hv = [refs for refs in houses.values() if all(r in at0 for r in refs)]
+    hv = [refs for w_, refs in houses.items() if w_ not in cfg.get('parcele', ()) and all(r in at0 for r in refs)]   # (parcele: whole plots tagged as a building, PROGE)
     if hv: hv = [refs for refs, d in zip(hv, tree.query(np.asarray([xz(refs[0]) for refs in hv]))[0]) if d < 150]
     HP = np.asarray([p for refs in hv for p in osm.dense([tuple(xz(r)) for r in refs], 0.5)]) if hv else np.zeros((0, 2)); HT = cKDTree(HP) if len(HP) else None
     # the ways of the track itself, their nodes and points
