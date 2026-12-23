@@ -188,8 +188,8 @@ Slike (levo prej, desno zdaj): [vrh, 2860 m](../slike/dodelava/bathurst-pregled-
 ## Odprte odločitve
 
 1. **Prehodi na dolgi ravnini**: zidovi so tam še zvezni, dovozi se končajo pri zidu; odprti so samo ob vzponu.
-2. **Pesek na vrhu, 2846–3040 m desno**: v OSM je pesek do roba ceste, v igri je zdaj trava. Ga dodamo?
-3. **Pesek pred zadnjim zavojem, 5716–5892 m levo**: v OSM je pesek, v igri je zdaj trava. Ga dodamo?
+2. ~~Pesek na vrhu, 2846–3040 m desno~~: odločeno 23. 12. 2026, ostane trava.
+3. ~~Pesek pred zadnjim zavojem, 5716–5892 m levo~~: odločeno 23. 12. 2026, dodan ([bathurst.md](bathurst.md), »Odgovori 23. 12.«).
 
 ## Veje s staro dodelavo
 

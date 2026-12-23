@@ -26,6 +26,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     grassNat: 0.7, lawn: [1.0, 1.0, 0.86],
     zivali: { a: ['kangaroo', 'cockatoo', 'galah', 'wombat'], t: ['waterTank', 'windpump', 'logPile', 'fallenTree'], open: true },
     id: 'bathurst', name: 'Bathurst, Avstralija', theme: 'bathurst', laps: 2, halfWidth: 5.5, leftHand: true,   // (leftHand: Australia keeps left, the endless drive's traffic, js/core.js Traffic)
+    recId: 'bathurst2',   // (sand along the straight before the last corner since 23. 12. 2026, the user's decision: its records and ghost apart from the old road's)
     desc: 'Proga po javnih cestah na hribu nad mestom Bathurst v Avstraliji, v pravem merilu: 6,2 km in 172 m višinske razlike. Ostri levi na koncu ciljne ravnine, strm vzpon (do 16 %) na greben, zavoji med betonskimi zidovi na vrhu hriba, strm spust skozi esse, dolga ravnina navzdol z grbino in šikana pred zadnjim zavojem. Evkaliptusovi gozdovi in navijači s šotori na hribu. Podatki: © OpenStreetMap (ODbL), Copernicus DEM, ESA WorldCover.',
     en: { name: 'Bathurst, Australia', desc: 'A circuit on the public roads round the hill above the town of Bathurst in Australia, at full scale: 6.2 km and 172 m of height difference. A tight left at the end of the main straight, a steep climb (up to 16 %) to the ridge, corners between concrete walls along the top of the hill, a steep drop through the esses, a long straight downhill over a hump and a chicane before the last corner. Eucalyptus woods and fans camping on the hill. Data: © OpenStreetMap (ODbL), Copernicus DEM, ESA WorldCover.' },   // (the English page: Jezik · Language)
     start: [0, 0], runoff: 0.8, inner: 3.5, side: 4, gradeForce: true, elevSmooth: 12, realKm: 6.213, runoffTarmac: true,
@@ -43,19 +44,21 @@ var TRACK_DEFS = TRACK_DEFS || [];
       // the last corner: behind the sand on both sides (inside the bend likewise; its left closes on the pit lane's way in, def.pit)
       ...zid(-1, 5690, 10, [9.5, 17, 26.3, 26.7, 29.2, 30.2, 30.3, 30.4, 30.5, 32, 33.8, 32.8, 31.8, 30.8, 29.9, 29.6, 29.5, 29.4, 29.3, 29.3, 29.6, 35.1, 36, 28, 20.5, 20, 19, 23, 24.5, 30, 32, 16, 10.3, 9.5]),
       ...zid(1, 5860, 10, [9.5, 9.6, 9.6, 9.7, 9.7, 9.8, 10, 10.6, 18.3, 31.3, 31.3, 27, 21.9, 18.9, 16.3, 14.4, 12.9, 11, 9.5])],
-    // grass up to the walls, however far they are: the start of the climb; the top of the hill and before the last corner, where OpenStreetMap
-    // has sand that is not confirmed for the game (docs/proge/bathurst-popis.md, »Odprte odločitve«)
-    noGravel: [[318, 830, -1], [2840, 3046, 1], [5690, 5894, -1]],
+    // grass up to the walls, however far they are: the start of the climb; the top of the hill, where OpenStreetMap has sand that the
+    // user's decision of 23. 12. 2026 keeps as grass (docs/proge/bathurst.md, »Odgovori 23. 12.«)
+    noGravel: [[318, 830, -1], [2840, 3046, 1]],
     // run-off on the outside of Turn 1 and the chicane (asphalt: runoffTarmac)
     wide: [[230, 300, 1, 9], [5434, 5520, 1, 12]],
     // sand traps inside the barriers, by their outlines in OpenStreetMap ([from, to (m), side, [x, z, ...]]; Core: Track._buildSand): Turn 1,
-    // the chicane (left on the way into its first bend, right, left after it), the pit entry and the last corner. The rest of the run-off
+    // the chicane (left on the way into its first bend, right, left after it), along the straight before the last corner (the user's decision of
+    // 23. 12. 2026: with it the road drives differently, hence recId), the pit entry and the last corner. The rest of the run-off
     // stays asphalt or grass (docs/proge/bathurst.md)
     sand: [
       [258, 316, 1, [-278.1, 23, -281.9, -0.5, -281.7, -11.4, -276.8, -39.6, -273.1, -38.1, -266.1, -32.7, -266, -28, -267.9, -12.1, -273.8, 23.4, -278.1, 23]],
       [5130, 5440, -1, [126.1, 809.5, 137.7, 739.9, 163.6, 566.8, 213.8, 576.8, 220, 583.1, 230, 597, 228.6, 615.9, 130, 810.2, 126.1, 809.5]],
       [5380, 5420, 1, [266.3, 579.7, 256.7, 570.6, 240.2, 537.6, 228.1, 507.4, 222.6, 482.3, 222.4, 469.1, 303, 442.4, 312.7, 444.1, 317.3, 452.3, 315.5, 463, 285.5, 530.2, 274.2, 561.2, 266.3, 579.7]],
       [5466, 5660, -1, [160.2, 545.1, 150.9, 480.8, 156, 463, 175.1, 347.6, 174.7, 331.3, 196.7, 335.9, 171.2, 489.3, 170.1, 521.5, 166.6, 545.8, 160.2, 545.1]],
+      [5716, 5892, -1, [190.2, 273.7, 188, 266.4, 188.3, 254.3, 191.8, 232.7, 198, 220.4, 197.2, 199.2, 209.6, 136.1, 213.3, 106.1, 221.1, 106.6, 210.1, 217.8, 199.2, 275.8, 190.2, 273.7]],
       [5898, 6004, -1, [234.7, 64.3, 234.9, 73.9, 231.4, 90, 227.2, 90, 213.9, 81.3, 211.5, 76.7, 207.8, 67.3, 205.3, 65.5, 189.5, 58.1, 187.2, 50.7, 207.9, 55.7, 227.5, 61.2, 234.7, 64.3]],
       [5946, 6016, 1, [286.1, -8.8, 293, -1.6, 257.3, 25.3, 249.6, 28.8, 240.8, 29.5, 179.4, 21.6, 179.8, 16.9, 201.1, 16.3, 221.4, 13.6, 244.7, 8, 268.2, -0.1, 286.1, -8.8]]],
     // the openings in the walls of the climb for the driveways that OpenStreetMap has there (rows as def.sideRoads, js/core.js _buildStubs:
