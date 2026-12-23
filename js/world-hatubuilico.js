@@ -262,7 +262,8 @@
     };
 
     /* ---- the dry stone retaining wall between the two arms of a hairpin: from the edge of the upper arm down to the lower one, on the line half way
-       between them, from where they begin to differ in height ---- */
+       between them, from where they begin to differ in height. No source shows a wall here (an estimate); plain coloured faces without a stone
+       texture, so up close it reads as a smooth grey surface ---- */
     {
       const gs = new RB(), wallMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, emissive: 0x3a3631 }); let nw = 0;   // (a little light of its own: the shaded face is not black)
       for (const side of [-1, 1]) {

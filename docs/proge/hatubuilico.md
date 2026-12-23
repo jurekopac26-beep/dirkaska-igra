@@ -11,7 +11,7 @@ Strma ozka gorska cesta iz zemlje in kamenja pod Ramelau, najvišjo goro Timorja
 - **Imena pod uro**: Greben nad vasjo, Serpentine nad dolino, Brod, Hatubuilico, Vzpon proti Ramelau, Pod Ramelau. Samo zemljepisna in opisna imena, brez imen gostišč in drugih ustanov.
 - **Oblika in višine**: sredinska črta iz OpenStreetMap (ceste in kolovozi v vrstnem redu vožnje), zglajena. Po meritvah 81 ovinkov in 7 lasnic, najdaljša ravnina 150 m. Cesta je ozka (v igri ~9 m za dirko, v lasnicah širša). Višine iz Copernicus DEM GLO-30, očiščene, naklon največ 12 %.
 - **Lasnici, kjer sta kraka tik drug ob drugem** (popravek 23. 12. 2026, samo risanje in izsek za ciljem; dirka, širine in višine so enake):
-  - ~1,44 km od začetka črte (~1,31 km od štarta): ostri zavoj je tudi v OpenStreetMap (stik poti 660012584 in 1206300752). Vozišče, bankina in nasip se zdaj končajo na polovici med krakoma, višinsko razliko drži suhozid iz apnenca, teren ob spodnjem kraku ostane pod cesto.
+  - ~1,44 km od začetka črte (~1,31 km od štarta): ostri zavoj je tudi v OpenStreetMap (stik poti 660012584 in 1206300752). Vozišče, bankina in nasip se zdaj končajo na polovici med krakoma, višinsko razliko drži suhozid iz apnenca (ocena brez vira: zidu ni v OpenStreetMap, dodan je, ker sta kraka na različnih višinah), teren ob spodnjem kraku ostane pod cesto.
   - ~7,4 km, za ciljem: črta gre po pravi cesti (pot 43699619) okoli lasnice, ne več po bližnjici pešpoti, zato se cesta ne prekriva več.
   - Predlog, ki bi spremenil vožnjo (ni narejen, čaka odločitev): v ostrem zavoju ~1,44 km izravnati teme na ~12 m v vsako smer ali zožiti notranjo stran; zdaj sta kraka tam na isti točki do ~2,5 m narazen po višini.
 - **Podlaga**: makadam (`roadSurface: 'makadam'`), svetel zdrobljen apnenec čez rdeče-rjavo zemljo, dve kolesnici; ob cesti prod in trava.
@@ -25,7 +25,7 @@ Okolica: lastna gradnja `js/world-hatubuilico.js` (`World.ext.hatubuilico`) s sk
   - rdeče-rjava prst v brežinah in kolesnicah;
   - daleč za progo greben Ramelau iz višinskega modela.
 - **Znamenitosti sredi proge** (do 60 m od ceste, potrdil uporabnik):
-  - brod čez potok in kratek betonski most z nizkima zidcema;
+  - prehod čez potok (v igri »Brod«, angleško »Stream Crossing«) in kratek betonski most z nizkima zidcema;
   - vas Hatubuilico: majhne bele in pastelne hiše s pločevinastimi strehami, med njimi okrogle koče s slamnato streho (stavbe iz OSM);
   - bela cerkev (obris iz OSM);
   - pokopališče s poslikanimi grobovi.
