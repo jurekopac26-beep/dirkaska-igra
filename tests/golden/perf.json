@@ -165,7 +165,7 @@
   "maxCalls": 254,
   "kverts": 590,
   "maxKverts": 792,
-  "jsMs": 1.05
+  "jsMs": 1.18
  },
  "bikernieki": {
   "calls": 201,
@@ -186,7 +186,7 @@
   "maxCalls": 187,
   "kverts": 442,
   "maxKverts": 594,
-  "jsMs": 0.99
+  "jsMs": 1.05
  },
  "gudauri": {
   "calls": 170,
@@ -245,11 +245,11 @@
   "jsMs": 1.74
  },
  "sepang": {
-  "calls": 178,
-  "maxCalls": 210,
-  "kverts": 335,
-  "maxKverts": 422,
-  "jsMs": 0.8
+  "calls": 177,
+  "maxCalls": 209,
+  "kverts": 337,
+  "maxKverts": 423,
+  "jsMs": 1.13
  },
  "lombok": {
   "calls": 223,
@@ -305,7 +305,7 @@
   "maxCalls": 145,
   "kverts": 288,
   "maxKverts": 405,
-  "jsMs": 0.58
+  "jsMs": 0.91
  },
  "ujarras": {
   "calls": 158,
@@ -333,7 +333,7 @@
   "maxCalls": 236,
   "kverts": 326,
   "maxKverts": 402,
-  "jsMs": 0.54
+  "jsMs": 0.69
  },
  "isalo": {
   "calls": 127,
@@ -347,7 +347,7 @@
   "maxCalls": 149,
   "kverts": 264,
   "maxKverts": 329,
-  "jsMs": 0.51
+  "jsMs": 0.59
  },
  "eljem": {
   "calls": 112,
@@ -396,7 +396,7 @@
   "maxCalls": 225,
   "kverts": 475,
   "maxKverts": 629,
-  "jsMs": 1.04
+  "jsMs": 1.19
  },
  "koli": {
   "calls": 177,

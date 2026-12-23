@@ -154,15 +154,15 @@
  "world": {
   "kotor": {
    "meshes": 956,
-   "verts": 968946,
+   "verts": 960816,
    "instances": 15269,
    "props": 79,
    "crowd": 150,
-   "world": "defa0265",
+   "world": "acb2a7a6",
    "propsHash": "67c890c8",
    "floor": "c3122f3f/10696",
    "groups": {
-    "-:MeshLambertMaterial": "9daa4e01",
+    "-:MeshLambertMaterial": "9e4aadbd",
     "-:MeshPhongMaterial": "c75c4682",
     "-:MeshBasicMaterial": "674336a7",
     "rob:MeshLambertMaterial": "d3d46063",
