@@ -295,6 +295,14 @@ Zandvoort, Nizozemska: dan dirke za ograjami (`js/world-zandvoort-dan.js`, PR #1
 1. **Ok, a (privzeto, po virih).**
 2. b: lažje (krajša ograja ob sipinah, samo stranišča in redarji, brez stojnic in koles).
 3. c: polneje (dvakrat več koles, navijaška cona z velikim zaslonom za nagnjenim zadnjim ovinkom, stojnice za vsemi tribunami).
+### `spa-odgovori-2312`
+
+Spa, Belgija (#2230), odločeno 23. 12. 2026, izvedeno na veji `dodelava/spa-odgovori-2312`:
+
+1. Pokošeni pasovi, enaki šopi trave in reklamne table brez vira: **odstranjeno**.
+2. Zidovi po OpenStreetMap: **dodano** (5335–5627 m desno).
+3. Pesek po OpenStreetMap: **širši, ograja dlje ven** (5190–5640 m levo, 5690–6340 m desno; spremeni vožnjo, nov `recId`).
+
 ### `spa-dan-dirke`
 
 Spa, Belgija: dan dirke ob progi (PR #1721, `js/world-spa-dan.js`; slike `docs/slike/spa-dan-dirke/`, kamera za avtom, ležeče; raziskava v `docs/proge/spa.md`, »Dan dirke«). Ob redarskih postajah gasilni aparati pod belo tablo z rdečim gasilnikom (tako jih označuje proga), metle, koš in vreče posipa; kjer sta postaji več kot 300 m narazen, vmes dodatna gasilna točka (11). Okoli kroga 8 vozil z redarjem v oranžnem: štirje sivi karavani za hitro posredovanje (voznik, gasilec, zdravnik; po eden na četrtino kroga), srebrn gasilski pick-up, tovornjak z dvigalom; na dostopnih cestah za odprtinami v ograji (po OSM) ali ob postaji. Vse za ograjo, brez trkov, brez napisov; na celem krogu +13 tisoč oglišč (C +20 tisoč), meje risanja ostanejo. Kaj naj bo?
