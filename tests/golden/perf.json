@@ -210,11 +210,11 @@
   "jsMs": 1.21
  },
  "ella": {
-  "calls": 179,
-  "maxCalls": 226,
-  "kverts": 433,
-  "maxKverts": 594,
-  "jsMs": 1.37
+  "calls": 178,
+  "maxCalls": 219,
+  "kverts": 423,
+  "maxKverts": 573,
+  "jsMs": 1.43
  },
  "llogara": {
   "calls": 176,
@@ -232,10 +232,10 @@
  },
  "seoul": {
   "calls": 138,
-  "maxCalls": 151,
-  "kverts": 655,
-  "maxKverts": 761,
-  "jsMs": 0.53
+  "maxCalls": 150,
+  "kverts": 649,
+  "maxKverts": 742,
+  "jsMs": 0.79
  },
  "tuzla": {
   "calls": 210,
@@ -329,18 +329,18 @@
   "jsMs": 1.07
  },
  "mombasa": {
-  "calls": 152,
-  "maxCalls": 215,
-  "kverts": 322,
-  "maxKverts": 405,
-  "jsMs": 0.58
+  "calls": 156,
+  "maxCalls": 236,
+  "kverts": 352,
+  "maxKverts": 419,
+  "jsMs": 0.69
  },
  "isalo": {
-  "calls": 129,
-  "maxCalls": 162,
-  "kverts": 423,
-  "maxKverts": 508,
-  "jsMs": 0.61
+  "calls": 126,
+  "maxCalls": 142,
+  "kverts": 409,
+  "maxKverts": 480,
+  "jsMs": 0.87
  },
  "portobelo": {
   "calls": 126,
