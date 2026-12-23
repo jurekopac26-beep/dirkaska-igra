@@ -2509,6 +2509,8 @@ const Core = (function () {
                        // pushed axle; while it is gone the drift assist and the stability aid let go by the same share. ESTIMATE (OCENA), set so
                        // that a hard side knock into the rear part (100 km/h, 8 m/s across, the car that knocked lifting off) turns the car 30-40
                        // deg and it is straight again 0.5-0.7 s after the touch (docs/nova-fizika-meritve.md, 3: "Močan trk v skupino")
+                       // (the rally car; a heavier one hit by it stays at 13-18 deg: muscle, ev, truck). A knock by the traffic (_hitVehR) counts too: from
+                       // behind, off the middle, at 100 km/h the car turns ~42 deg instead of ~23
     kick: 4,           // a cs attitude kick from the traffic, debris or the police (csKc, rad) becomes this much yaw rate (rad/s per rad)
     aiSpr: 0.6, aiPush: 0.02, aiFolM: 1.5,   // the rivals (the reference video: a tight field, ~10 passes a minute among 12, a train ~1.33 car lengths
                        // rear to rear): their spread of pace this share of cs's (DIFF: the slowest to the fastest skill; the fastest as in cs); right
@@ -4971,7 +4973,7 @@ const Core = (function () {
   // the knock costs it, by the same rule as Klasična's (kGripR: how far past its tyres the push was, with the player's and the rivals'
   // shares): Car.xgl, back in NVK.hitT s (longer for a harder pushed axle, KV.real.glX), and the mark xgK: this grip went by a car's knock.
   // _nova reads both: the tyres' side force and the two helpers (the drift assist's steer, the stability aid) go by that share, so the yaw
-  // the knock gave turns the car further before it catches. Without a knock nothing here runs
+  // the knock gave turns the car further before it catches. The same for a knock by the traffic's vehicle (_hitVehR, o null). Without a knock nothing here runs
   function kTakeN(c, dvx, dvz, dw, K, o) {
     const ch = Math.cos(c.h), sh = Math.sin(c.h), lt = dvz * ch - dvx * sh;
     const G2 = kGripR(c, lt, dw, Math.hypot(c.vx, c.vz), Math.hypot(c.vx + dvx, c.vz + dvz), K, c.isPlayer ? K.glP : K.glA * (o && !o.isPlayer && !o.net ? K.glR : 1)), g = G2[0];
