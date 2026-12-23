@@ -94,7 +94,9 @@
   /* ---------------- terrain tiles: 100 m, full within S.tileR of the road (or in a zone: the lifts' stations and lower towers), coarse to S.tileR2;
      merged four to a mesh (fewer draw calls) ---------------- */
   let ZN = [];
-  function tileOn(ti, tj) {
+  const RIVT = new Set();   // (the tiles a river with water runs through, of the build under way)
+  function tileOn(ti, tj) { const on = tileBy(ti, tj); return on === 2 && RIVT.has(tj * API.VR.G.ntx + ti) ? 1 : on; }   // (a river's tile fine: a bed 12 m wide is lost in the coarse 10 m cells)
+  function tileBy(ti, tj) {   // a tile by its distance from the road: fine (with the forest), coarse, or none
     const G = API.VR.G, L = VRC * VRT, x = G.x0 + (ti + 0.5) * L, z = G.z0 + (tj + 0.5) * L, d = vrDist(x, z);
     let dz = 1e9; for (const [zx, zz, r] of ZN) dz = Math.min(dz, Math.hypot(x - zx, z - zz) - r);
     return d < S.tileR || dz < 60 ? 1 : d < S.tileR2 || dz < 150 ? 2 : 0;
@@ -343,10 +345,13 @@
     const tMat = pkGroundMat();
     {
       const G = P.G, grp = new THREE.Group(); root.add(grp); out.ground = grp;
+      // the rivers with water (def.riverBeds); Longyearbyen is a frozen test track: its bed stays without the water, as it was frozen
+      const rivers = def.id === 'longyearbyen' ? [] : P.rivers, tileAt = (x, z) => [Math.floor((x - G.x0) / (VRC * VRT)), Math.floor((z - G.z0) / (VRC * VRT))];
+      RIVT.clear(); for (const R of rivers) for (const [x, z] of R.pts) for (const [a, b] of [[0, 0], [-12, 0], [12, 0], [0, -12], [0, 12]]) { const [ti, tj] = tileAt(x + a, z + b); RIVT.add(tj * G.ntx + ti); }
       for (let tj = 0; tj < G.ntz; tj += 2) for (let ti = 0; ti < G.ntx; ti += 2) {
         const pos = [], nor = [], col = [], uv = [], stp = [], idx = []; let nv = 0;
         for (let b = 0; b < 2; b++) for (let a = 0; a < 2; a++) { const i = ti + a, j = tj + b; if (i >= G.ntx || j >= G.ntz) continue; const on = tileOn(i, j); if (!on) continue;
-          if (on === 1) { G.on[j * G.ntx + i] = 1; nTile++; } else nFar++; nv += tileGeo(i, j, on, pos, nor, col, uv, stp, idx, nv); }
+          if (tileBy(i, j) === 1) { G.on[j * G.ntx + i] = 1; nTile++; } else nFar++; nv += tileGeo(i, j, on, pos, nor, col, uv, stp, idx, nv); }
         if (!nv) continue;
         const g = new THREE.BufferGeometry();
         g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
@@ -367,7 +372,17 @@
         if (!g.empty) { const m = new THREE.Mesh(g.geometry(), wMat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); root.add(m); }
         exclPush(L.cx, L.cz, Math.max(L.x1 - L.x0, L.z1 - L.z0) / 2 + 6);
       }
-      if (P.lakes.length && !S.dryLakes && !SN) out.dyn.water = tex.water;
+      for (const R of rivers) {   // a ribbon of water down the bed, only where the ground is drawn: level from bank to bank, its edges 4 m into the banks or, where the land falls away, down into it (never in the air)
+        const g = new GB(true), hw = R.w / 2, O = [-hw - 4, -hw, -hw * 0.5, 0, hw * 0.5, hw, hw + 4], n = R.pts.length, uv = (q) => [q[0] / 14, -q[2] / 14];
+        const col = O.map(o => [0, 1, 2].map(k => lerp(shal[k], deep[k], sstep(1, 8, hw - Math.abs(o)))));
+        const row = (k) => { const p = R.pts[k], q = R.pts[Math.min(n - 1, k + 1)], r = R.pts[Math.max(0, k - 1)], tx = q[0] - r[0], tz = q[1] - r[1], l = Math.hypot(tx, tz) || 1;
+          return O.map(o => { const x = p[0] - tz / l * o, z = p[1] + tx / l * o; const y = vrGround(x, z), h = R.h[k]; return [x, Math.abs(o) < hw ? (y < h + 0.6 ? Math.max(h, y + 0.12) : h) : Math.min(h, y - (Math.abs(o) > hw ? 0.4 : -0.1)), z]; }); };   // (a shoal just out of the water, where the road's slope meets the bed: the water over it, unbroken)
+        for (let k = 1, A = row(0); k < n; k++) { const B = row(k);
+          if (tileOn(...tileAt(R.pts[k][0], R.pts[k][1]))) for (let m = 0; m + 1 < O.length; m++) g.quadUp(A[m], A[m + 1], B[m + 1], B[m], [col[m], col[m + 1], col[m + 1], col[m]], [uv(A[m]), uv(A[m + 1]), uv(B[m + 1]), uv(B[m])]);
+          A = B; }
+        if (!g.empty) { const m = new THREE.Mesh(g.geometry(), wMat); m.name = 'river'; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); root.add(m); }
+      }
+      if ((P.lakes.length && !S.dryLakes || rivers.length) && !SN) out.dyn.water = tex.water;
     }
 
     /* ---- the road: asphalt with its lines (S.road: white or yellow, a broken centre line, the double unbroken one through the sharper bends, the
@@ -723,7 +738,7 @@
     {
       const hard = (x, z) => { for (let k = 0; k < excl.length; k++) { const e = excl[k]; if (crSoft.has(e)) continue; const dx = x - e.x, dz = z - e.z; if (dx * dx + dz * dz < e.r * e.r) return true; } return false; };
       const M = { first: 2.6, gap: 1.05, below: 1.2, maxSlope: 0.55, excluded: hard, sit: SN ? 0 : 0.25, flag: 0.12, keepBar: 1.6 };
-      const FD = S.fans == null ? 1 : S.fans;   // (S.fans: fewer of them, a share of the usual density)
+      const FD = S.fans == null ? 1 : S.fans;   // (S.fans: fewer of them, a share of the usual density, in one row)
       const run = (sa, sb, side, o) => crowdRun(CR, Math.max(sa, 8), Math.min(sb, T.len - 8), side, FD === 1 ? Object.assign({}, M, o) : Object.assign({}, M, o, { dens: o.dens * FD, rows: 1 }));
       for (const sd of [-1, 1]) { run(sStart - 60, sStart + 60, sd, { rows: 2, dens: 0.55, label: 'GO start' }); run(sFin - 70, sFin + 12, sd, { rows: 2, dens: 0.55, label: 'GO finish' }); }
       T.cpS.forEach((s0) => { const i = T.idx(s0), side = T.br[i] > T.bl[i] ? 1 : -1; run(s0 - 20, s0 + 16, side, { rows: 2, dens: 0.5, label: 'GO cp' }); });
