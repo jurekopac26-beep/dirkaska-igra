@@ -162,6 +162,17 @@ Odgovor 23. 11. 2026 (`garaza-klik-deli-izbira`): **možnost 1**, sedanji meni d
 
 Narejeno 23. 11. 2026: tap na karoserijo poišče del po trikotniku (`partAt`, območja `ranges`; brez območja ugib po škatli `partZone`, samo meni), meni `hauba`/`vrata`/`prtljaznik` (`.bot` pokonci, `.side` ležeče), del se odpre na tečaju v 0,4 s (`openPart`, `hinged`, hauba prek `bonnet()`), zapre se ob `closeMenu`, nakupu, menjavi avta. Deli samo videz.
 
+## Deli, ki niso imeli nobene kode (21. 12. 2026, veja `garaza/animacije-deli`, #1857)
+
+Nov modul `js/garage-anim-deli.js` (`GarageAnimDeli`), priklop v `js/garage3d.js` na štirih mestih (`partSpot`, `fitPart` po menjavi in pred koncem, API `fitPart`). Deset delov; `stevilke` so ukinjene (`docs/deli.md`) in izpuščene.
+
+- **Sedem trdih delov** (`relijske_luci`, `stresna_zajemalka`, `antena`, `zaluzije`, `streha`, `vlecne_kljuke`, `lovilci_blata`): voziček, roka prime pravi kos (`Render.deliMesh`), položi ga na **svoje mesto** (nos, streha, zadnje steklo, zadek, za zadnjim kolesom; prej bi šel na sredino boka), zaskok z iskrami (`deli.snap`), roka se umakne, kamera pogleda del (`deli.look`; relijske luči dvakrat utripnejo), KONČANO. Koraki v `FIT.log`: `plan,cart.in,cart.parked,grab,swap,deli.snap,put,deli.look,cart.out`.
+- **Tri folije** (`soncni_pas`, `zatemnitev`, `crte`) po predlogi barvanje: komora, rez z vrha navzdol samo čez svoj pas (senčni pas vrh vetrobrana, zatemnitev do roba stekel, črte čez ves avto), steber posuši. Koraki: `plan,film.chamber,film.lay,swap,film.dry`.
+- Odstopanje od tabele zgoraj: relijske luči gredo z vozička (ne iz predala), vse trde z eno roko (staro stanje je »brez dela«, ni kaj odnesti).
+- Meje: v meniju na `main` teh delov še ni (`EL` v `js/garage.js`), predstave tečejo prek `Garage3D.fitPart`; avto brez kompleta (`M.kit`) nosi siv zaboj; zatemnitev nima mreže (odtenek stekla riše `js/render.js`, ko ga bo).
+- Test: `tests/browser/garage-anim-deli.test.mjs`.
+- Slike (Kolibri): `docs/slike/garaza-animacije-deli-trdi-1.webp`, `-trdi-2.webp`, `-folije.webp`.
+
 ## Pogled od spodaj (22. 12. 2026, veja `garaza/pogled-spodaj`)
 
 Odločitev uporabnika 22. 12.: gumb v garaži (`#g-pod`, 44 × 44 px, desno zgoraj pod kovanci) dvigne avto na dvigalo in kamero spusti pod avto, pogled navzgor na dno; nazaj isti gumb, gumb nazaj, Escape ali telefonov Nazaj (garaža ostane odprta, zapre jo šele naslednji). Samo garaža; kamera v dirki ostane `chase`.

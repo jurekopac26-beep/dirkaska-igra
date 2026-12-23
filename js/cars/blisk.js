@@ -24,10 +24,11 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       },
     },
     // where the garage's parts go (js/deli.js, look units): the wing on the boat tail's deck behind the cockpit, in the tail (it goes with
-    // it); the rims on its wheels (the tyres its own). 19 of the 38 (docs/deli/blisk.md): no lamps, indicators or tail lamps (a Grand
-    // Prix car: none), no bumpers (no aero kit, rally lamps or tow points), open wheels (no mud flaps), no roof, doors, mirrors, boot lid or
-    // windows (the aero screen a hand high: no tint, no sun strip), no aerial, no fuel cap on a side (its filler on the tail's deck), its
-    // own exhaust along the body, no air filter (the bay full: the straight eight and its blower, 15 cm beside the block each side)
+    // it); the rims on its wheels (the tyres its own). 22 of the 38 (docs/deli/blisk.md): no lamps, indicators or tail lamps (a Grand
+    // Prix car: none), no bumpers (no aero kit, no rally lamps), open wheels (no mud flaps), no roof, doors, boot lid or windows (the aero
+    // screen a hand high: its tint only, no sun strip), no aerial, no fuel cap on a side (its filler on the tail's deck, the tail a part
+    // of its own), its own exhaust along the body (the garage's silencer lies across: no place under a boat tail), no air filter (the bay
+    // full: the straight eight and its blower, 15 cm beside the block each side)
     mounts: {
       krilo: { x: -1.2, w: 0.26, part: 'tail' },
       platisca: {},
@@ -38,10 +39,15 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       maska: { x: 1.826, y0: 0.575, lean: 0.1, yc: 0.575, w: 0.2, h: 0.3, part: 'nose' },
       // (sklop 2 · bok, js/deli/bok.js) the brakes and the nuts on the wheels
       zavore: { s: 1 }, matice: { k: 4, r: 0.2, lock: true },
+      // the mirrors (none stock): small ones on the scuttle's sides beside the aero screen, on arms out of its shoulders
+      ogledala: { x: 0.1, y: 0.88, z: 0.41, w: 0.04, h: 0.05, d: 0.08, z0: 0.35 },
+      // (sklop 2 · zadaj, js/deli/zadaj.js) the tow points: the left dumb iron's end under the cowl, the boat tail's point (on tubes and
+      // a point: no face for the rules' arrow, tube without its places)
+      vlecne_kljuke: { f: [1.712, 0.312, 0.24], r: [-1.84, 0.49, 0], tube: [null, null], partF: 'body', partR: 'tail' },
       // (sklop 3 · barve, js/deli/barve.js) the stripes over the bonnet only (not over the open cockpit, the scuttle's screen or the
       // tail's start number; the coach line along the sides stays); the decals on the sides (the cockpit's, the bonnet's and the tail's;
       // the start number's white roundels the stock ones) and on the bonnet beside a scoop; the calipers
-      barva: {}, luc_pod_avtom: {}, gume: {},
+      barva: {}, luc_pod_avtom: {}, gume: {}, zatemnitev: {},   // (the tint: the aero screen's three panes)
       crte: { z: [0.09, 0.19], x: [[0.42, 1.5]], w: 0.3 },
       nalepke: { side: [[-0.72, 0.06], [0.45, 1.45], [-1.52, -0.8]], y: [0.38, 0.6], hood: { x: [0.6, 1.3], z: [0.09, 0.19] } },
       celjusti: { r: [0.1, 0.187], a: [70, 125] },
@@ -236,7 +242,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         // ---- the tail: the fuel filler cap on its deck; the garage's wing over it (mounts.krilo; none stock) ----
         K.cyl([-1.28, 0.8, 0], [-1.28, 0.835, 0], 0.05, CH, { n: 6, capA: null, part: 'tail' });
         K.part('tail', () => K.deli('krilo', () => {}));
-        for (const id of ['crte', 'celjusti']) K.deli(id, () => {});   // (the garage's stripes, the body's calipers: none stock)
+        for (const id of ['crte', 'celjusti', 'ogledala', 'vlecne_kljuke']) K.deli(id, () => {});   // (the garage's stripes, calipers, mirrors and tow points: none stock)
         // ---- the underside (the garage's view from below, the car on the lift; user's decision 22. 12.: in the INNER block, the outer
         //      shell as it was). It joins what the inner block has already: the frame's rails, the crankcase, the gearbox, the shaft, the
         //      rear axle's differential, the fuel tank across the tail. The aluminium undertray (the floor's own underside, 2.6 cm up from

@@ -25,10 +25,11 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       },
     },
     // where the garage's parts go (js/deli.js, look units): the wing on the engine cover behind the exhaust stacks, in the cover (it goes
-    // with it); the rims (no head lamps). 19 of the 38 (docs/deli.md, Dirkalni): no lamps, indicators or tail lamps (a 1961 Formula car:
-    // none), no bumpers (no aero kit, rally lamps or tow points), open wheels (no mud flaps), no roof, doors, boot lid or windows (the
-    // wrap-around screen a hand high: no tint, no sun strip), no bonnet (the nose cone a skin of its own), no aerial, its filler on the
-    // scuttle (no cap on a side), its exhaust the eight stacks up behind the engine (no tips under a tail), no air filter (the V8's trumpets open)
+    // with it); the rims (no head lamps). 21 of the 38 (docs/deli.md, Dirkalni): no lamps, indicators or tail lamps (a 1961 Formula car:
+    // none), no bumpers or sills (no aero kit, no rally lamps), open wheels (no mud flaps), no roof, doors or boot lid (the wrap-around
+    // screen a hand high: tinted, but no sun strip), no bonnet panel free (the cover's crown carries the start number and the wing: no
+    // scoops or vents on it), no aerial, its filler on the scuttle (no cap on a side), its exhaust the eight stacks up behind the engine
+    // (the tail a cigar 12 cm wide: no drum or tips under it), no air filter (the V8's trumpets open, the bay full to the cover)
     mounts: {
       krilo: { x: -1.48, w: 0.2, part: 'cover' },
       platisca: {},
@@ -39,7 +40,10 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       zavore: { s: 1 }, matice: { k: 4, r: 0.2, lock: true },
       // (sklop 3 · barve) the stripes over the engine cover and the scuttle (not over the cockpit); the decals on the flanks (the nose's
       // and the tail's, clear of the roundels and the louvres) and on the scuttle beside the filler; the calipers
-      barva: {}, luc_pod_avtom: {}, gume: {},
+      barva: {}, luc_pod_avtom: {}, gume: {}, zatemnitev: {},   // (the tint: the wrap-around screen's panes)
+      // (sklop 2 · zadaj) the tow points: on the intake's lower lip (the nose cone's) and on the tail's tip under the cover's split; no
+      // arrow or sticker (tube: the tip narrower than they are, the intake open behind the front one)
+      vlecne_kljuke: { f: [1.798, 0.2465, 0], r: [-1.792, 0.3, 0], partF: 'nose', partR: 'body', tube: [null, null] },
       crte: { z: [0.05, 0.13], x: [[-1.3, -0.38], [0.48, 1.18]], fit: true, dy: -0.36, sx: [-0.34, 1.15] },
       nalepke: { side: [[-1.4, -0.76], [0.5, 1.15]], y: [0.16, 0.36], hood: { x: [0.76, 1.12], z: [0.05, 0.15] } },
       celjusti: { r: [0.1, 0.187], a: [70, 125] },
@@ -149,7 +153,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.part('body', () => face(oct, WH, [x, y, sd * 2]));
           K.number(x, y, z + sd * 0.002, 0.12, { dir: sd < 0 ? '-z' : 'z', bg: WH, w: 0.14, part: 'body' });
         }
-        for (const id of ['crte', 'nalepke', 'celjusti']) K.deli(id, () => {});   // (the garage's stripes, decals, the body's calipers: none stock)
+        for (const id of ['vlecne_kljuke', 'crte', 'nalepke', 'celjusti']) K.deli(id, () => {});   // (the garage's tow points, stripes, decals, the body's calipers: none stock)
+        // (a folded tow ring, mounts.vlecne_kljuke 9-11: its bracket, an aluminium tab down from the intake's lower lip for it to lie against)
+        if (K.fitted && K.fitted.vlecne_kljuke >= 9 && K.fitted.vlecne_kljuke <= 11) K.part('nose', () => K.box(1.794, 0.16, 0, 0.008, 0.078, 0.086, 0, [0.72, 0.73, 0.75]));
         // ---- inside (seen once a part is off): the radiator behind the nose, the V8 under the cover, the gearbox ----
         { const F = {}; for (const k of ['w', 'yb', 'tk', 'ybelt', 'wt', 'yt', 'cr']) F[k] = L.prop(1.22, k);   // (the loft open at the front: its bulkhead here, inside the nose)
           const half = [[F.yb, 0.93 * F.w], [F.yb + F.tk, F.w], [F.ybelt, F.w], [F.yt, F.wt], [F.yt + F.cr, 0.38 * F.wt]];
