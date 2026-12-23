@@ -411,6 +411,17 @@ Mombasa, dan dirke (`js/world-mombasa-dan.js`, raziskava `docs/proge/mombasa-dan
 
 En »ok« = B. **Odločeno 9. 12. (#1627): C**, vklopljeno; slika `docs/slike/mombasa-dan-dirke/C-1.webp`.
 
+### `dd-medeu`
+
+Medeu, dan dirke (`js/world-medeu-dan.js`, PR #1728, opis `docs/proge/medeu-dan-dirke.md`, slike `docs/slike/medeu-dan-dirke/`): zapora pod drsališčem s policijskim avtom, start s časomerilno hišico in šotori, limonino rumen rešilec, bale in gume v obeh serpentinah, redarji, trak na kolih; vse za ograjo, brez trkov in napisov, do 540 tisoč oglišč od 900. Kaj naj bo?
+
+1. **A (priporočeno):** vse našteto, gasilci na startu, vlečno vozilo in rešilec na cilju, 4 ljudje pri razgledišču.
+2. B: najmanj (zapora, trak, bale, redarji, 1 šotor, 1 rešilec), brez gledalcev.
+3. C: kot A, še ljudje na kroni jezu in za drugo serpentino, 3 parkirani avti.
+4. Ne, brez dneva dirke.
+
+**Odločeno 11. 12. 2026: C**, vklopljeno; slike `docs/slike/medeu-dan-dirke/C-{2120,2660}.webp`.
+
 ### `pikesg-dan-dirke`
 
 Kamera za avtom, Pikes Peak na makadamu (#1849, `docs/proge/pikesg.md`, »Dan dirke«): dan dirke iz let makadama ob cesti, preprostejši od asfaltnega (#1702): prenosna stranišča, enobarvni šotori, stožci, redarji in lesene pregrade. Brez novih klicev risanja, nič ne trči. Slike (ista štiri mesta): `docs/slike/pikesg-dan-dirke-a.webp`, `-b.webp`, `-c.webp`. Kaj naj bo?
@@ -502,6 +513,10 @@ Pregled 3. 12. 2026 (seja P40, biketraveler, samo branje): zakaj sta Trki M1 (#1
 - **C · več opreme:** A in jeklene ograje z gledalci, vodne pregrade, šotori, stranišča, zastavice, odr za kamero (v virih za Tunizijo niso potrjeni).
 - **Odločeno 9. 12. 2026 (#1621): B**, privzeto v kodi. Prej: en »ok« = A. Druga izbira: `World.ext.eljemDan.look = 'A'` ali `'C'` v `js/world-eljem-dan.js`.
 
+## eljem-realizem
+
+23. 12. 2026, jure.kopac26 (nad #2198, veja `dodelava/eljem-odgovori-2312`). **Odločeno 23. 12. 2026:** trg, vrt in park **B, tlak in zelenje po obrisih OSM**; rastje: oljke in palme ostanejo, drevesa **redkejša**; živali **A, nazaj ob cesto** (štorklje, dodani osli). Vožnja pri teh treh enaka. Višina ceste (`eljem-visina-23-12`) **A, popravi po javnem modelu višin** (izjema »spremeni vožnjo« samo za El Jem; nov `recId` `eljem3`). Izvedeno: `docs/proge/eljem.md`, »Odgovori 23. 12.«.
+
 ## balea-realizem
 
 23. 12. 2026, jure.kopac26 (nad #2189, veja `dodelava/balea-odgovori-2312`). **Odločeno 23. 12. 2026:** krpe z ravnim robom ob mostovih **B, popravi**; raztegnjen vzorec na strmih brežinah **B, popravi**; potok **ostane, kot je**. Vožnja enaka. Izvedeno: `docs/proge/balea.md`, »Odgovori 23. 12.«.
@@ -532,6 +547,17 @@ Slike 1080×2340, Kolibri, mapa `docs/slike/garaza/odlocitve/`. Šipa A2 je nare
 4. **Ikoni »Avti | Kamioni«** (`ikoni-*.webp`, povečano na sredini): **A** polni silhueti (zdaj, priporočeno); **B** obrisi, izbrana polna; **C** silhueta in število vozil.
 5. **Drugi dotik luči** (`luc-0.webp` prvi dotik, `luc-a`, `luc-b`): **A** luč ugasne in meni se zapre (zdaj); **B** luč ugasne, meni ostane odprt (priporočeno: meni zapre NAZAJ).
 
+### `buriram-servisne-ceste` (23. 12. 2026, PR #2188, jure.kopac26) — **odločeno 23. 12.: A in A**
+
+1. **Ustja servisnih cest** (~800, 900 in 960 D, 1400 D, 3380 in 3409 D, 4009 m): **A**, v asfaltu kot cesta (prej svetla kot makadam). Slika `docs/slike/realizem/buriram-ustja-pred-po.webp`.
+2. **Slepe servisne ceste** (1700–4180 m): **A**, podaljšane do ograje, z zaprtimi vrati. Slika `docs/slike/realizem/buriram-vrata-pred-po.webp`.
+
+Izvedeno na veji `dodelava/buriram-odgovori-2312`; vožnja je enaka.
+
+### `buriram-barve-23-12` (23. 12. 2026, jure.kopac26) — **odločeno 23. 12.: A**
+
+Bolj naravne barve: ribnik levo (~2280–2860 m) moten in zelenkasto siv, trava bolj umirjena. Slika `docs/slike/realizem/buriram-barve-pred-po.webp`. Izvedeno na veji `dodelava/buriram-odgovori-2312`; vožnja je enaka.
+
 ### `chapman-brezina` (23. 12. 2026, PR #2121, jure.kopac26) — **odločeno 23. 12.: B**
 Desni rob pri Chapmanu: **A** odprt pogled na morje brez brežine; **B** brežina nazaj, avto lahko zapelje nanjo, morje je tam zakrito. Izvedeno na veji `dodelava/chapman-odgovori-2312`; vožnja je enaka kot na `main`.
 
@@ -552,3 +578,10 @@ Srednja kakovost grafike: kako velik kos sveta zajame senca sonca. Slike (katu 3
 - **B** tesna škatla okoli vidnega dela, kot na nizki stopnji: sence segajo dlje v daljavo in so nekoliko ostrejše, daleč na pobočju so progaste. Spremeni se do 12 % slikovnih točk, oglišč je v povprečju samo še za okoli 2 % manj. V gibanju ni preverjeno.
 
 Krajša razdalja risanja rastlinja (320 → 240 m) prihrani do 6 %, a na medeu spremeni 176 točk slike; ni predlagana.
+
+### `ella-hise-strmina` (23. 12. 2026, jure.kopac26)
+
+Ella, hiše na strmini (slika `docs/slike/dodelava/ella-realizem-pred-po.webp`, 1500 m in 3450 m desno). Prej je breg prebil strehe. OSM ima samo tlorise, višine tal ne.
+
+1. **Videz spodnjega dela:** **A** zidan podzidek in terase, kot je v PR (priporočeno); **B** kot A, najvišji podzidki (nad 5 m, 10 hiš) pa na betonskih stebrih namesto polnega zidu; **C** kot prej, hiše vkopane v breg.
+   **Odločeno 23. 12.: B.** Izvedeno na veji `dodelava/ella-odgovori-2312`: 10 hiš na betonskih stebrih, druge na strmini imajo zidan podstavek do tal.
