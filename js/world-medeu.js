@@ -19,7 +19,7 @@
      with wild apple, hawthorn and juniper scrub, grey granite with a pink cast in crags and boulder fields, snow only on the high ridges far
      up the valley; Kazakhstan's road markings (white, the centre line dashed 3 m / 9 m) and signs (the red chevrons, the warning triangles) ---- */
   const LOOK = API.PL_LOOK.medeu = {
-    seed: 4730, board: 'MEDEU', sub: 'ILE ALATAU', banner: ['MEDEU', 'ILE ALATAU · 2 SERPENTINES'],
+    seed: 4730, bkSmooth: 1, board: 'MEDEU', sub: 'ILE ALATAU', banner: ['MEDEU', 'ILE ALATAU · 2 SERPENTINES'],
     grass: [0.42, 0.5, 0.25], grassDry: [0.62, 0.57, 0.33], grassLush: [0.32, 0.47, 0.2], shrub: [0.2, 0.3, 0.15],
     rock: [0.55, 0.52, 0.5], rockWarm: [0.62, 0.54, 0.49], lichen: [0.38, 0.38, 0.33], scree: [0.64, 0.61, 0.58],
     sat: 0.5, satV: 1.3, snowLine: 3550, snowC: [1.0, 1.02, 1.06],
