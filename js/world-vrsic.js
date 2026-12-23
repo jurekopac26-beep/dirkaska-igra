@@ -189,9 +189,15 @@
       VRSP.S = null; if (!T._stubProj(S, x, z, VRSP)) continue;
       const t = VRSP.t, au = Math.abs(VRSP.u), hw = T.stubHw(S, t, VRSP.u), end = S.end === 2 ? S.L + 1 : S.Lend;
       if (t < 0 || t > end + 10 + SW || au > hw + 13 + SW) continue;
-      const f = (SW ? clamp((hw + 13 + SW - au) / (9 + SW), 0, 1) : sstep(hw + 13, hw + 4, au)) * sstep(end + 10 + SW, end, t) * sstep(0.5, 3, dd); if (f <= 0) continue;
+      const f = (SW ? clamp((hw + 13 + SW - au) / (9 + SW), 0, 1) : sstep(hw + 13, hw + (T.def.mouths === 'round' ? 6 : 4), au)) * sstep(end + 10 + SW, end, t) * sstep(0.5, 3, dd); if (f <= 0) continue;
       const q = au < hw + S.lim + 3 ? T.queryLook(x, z, T.stubHint(S.k, t), VRSQ) : null, ys = q && q.k === S.k ? q.y : T.stubPt(S.k, t, VRSQ).y;   // (its surface; the profile out where the query gives the road's)
-      h = lerp(h, ys - 0.15, f);
+      let dip = 0;
+      if (T.def.mouths === 'round' && q && q.k === S.k) {   // (in a dip the coarse grid's straight cells came up through the asphalt: each vertex as much lower as the line to its neighbour is over the surface halfway)
+        const y0 = T.yAt(q), t0 = T.stubHint(S.k, t), y = (a, b) => { const e = T.queryLook(x + a * VRC, z + b * VRC, t0, VRSQ); return e.k === S.k ? T.yAt(e) : NaN; };
+        for (const [a, b] of [[1, 0], [0, 1], [1, -1], [-1, 0], [0, -1], [-1, 1]]) { const m = (y0 + y(a, b)) / 2 - y(a / 2, b / 2); if (m > dip) dip = m; }
+        dip = Math.min(dip, 0.4);
+      }
+      h = lerp(h, ys - 0.15 - dip, f);
     }
     return h;
   }
@@ -413,16 +419,28 @@
      stubRails). stubGeo draws the surfaces into the road's own 120 m chunks (emit: no draw call of their own); stubProps the knockable posts
      and cones, the rail or the gate at its end with the closure board, the street's name. ---- */
   function stubCorner(S, c) {   // corner c (0: left of it going in, 1: right): its apex V (where the two edges meet) and the arc's points from its own edge to the road's, each [x, z]; UT: each one's [t, u] on the side road (the texture's way)
-    const k = S.k, sg = c ? 1 : -1, r = S.cr, lt = S.lt[c], th = S.th[c], tv = S.tv[c], n = Math.max(3, Math.ceil((Math.PI - th) / 0.2)), F = {}, Q = {}, w = T.w;
+    const k = S.k, sg = c ? 1 : -1, r = S.cr, lt = S.lt[c], th = S.th[c], tv = S.tv[c], n = Math.max(3, Math.ceil((Math.PI - th) / 0.2)), F = {}, Q = {}, w = T.w - (T.def.mouths === 'round' ? 0.06 : 0);   // ('round': the mouth laps 4 cm over the road's edge, no gap between)
     const at = (a, e) => { const p = T.stubPt(k, tv + a, F), u = sg * (S.hw + e); return [p.x - p.tz * u, p.z + p.tx * u]; };
     const edge = (P, onto) => { const q = T.queryLook(P[0], P[1], S.i0, Q); if (q.deep) return P; const e = w + 0.02 - Math.abs(q.d), sd = q.d >= 0 ? 1 : -1;   // (onto the road's edge along its normal: a point on its asphalt out, onto: one short of it in too)
       if (e > 0 || onto) { P[0] += q.nx * sd * e; P[1] += q.nz * sd * e; } return P; };
     const V = edge(at(0, 0), true), A = [], UT = [[tv, sg * S.hw]];
+    /* def.mouths 'round' (Ujarrás): the arc a true circle touching both edges: it leaves the side road's edge where the surface's own corner does (lt), its
+       radius found so that it just reaches the road's edge there. The fixed radius does not at a sharp angle (28°) or on a bend: a torn, wavy corner */
+    if (T.def.mouths === 'round') {
+      const mid = (r) => { const M = at(lt, r), q = T.queryLook(M[0], M[1], S.i0, Q); return q.deep ? null : { x: M[0], z: M[1], g: Math.abs(q.d) - (w + 0.02) - r, nx: q.nx * (q.d >= 0 ? -1 : 1), nz: q.nz * (q.d >= 0 ? -1 : 1) }; };   // (g: from the circle to the road's edge; n: towards the road)
+      let lo = 0.2, hi = 24, M = mid(lo);
+      if (M && M.g > 0) {
+        for (let it = 0; it < 22; it++) { const m = (lo + hi) / 2, C = mid(m); if (C && C.g > 0) { lo = m; M = C; } else hi = m; }
+        const E = at(lt, 0), a0 = Math.atan2(E[1] - M.z, E[0] - M.x), da = Math.atan2(M.nz, M.nx) - a0, sw = Math.atan2(Math.sin(da), Math.cos(da)), n1 = Math.max(4, Math.ceil(Math.abs(sw) / 0.24)), P0 = T.stubPt(k, tv + lt, F), tx = P0.tx, tz = P0.tz;
+        for (let m = 0; m <= n1; m++) { const f = a0 + sw * m / n1, P = edge([M.x + lo * Math.cos(f), M.z + lo * Math.sin(f)], m === n1), dx = P[0] - E[0], dz = P[1] - E[1]; A.push(P); UT.push([tv + lt + dx * tx + dz * tz, sg * S.hw - dx * tz + dz * tx]); }
+        return { V, A, UT, round: true, side: (f) => edge(at(lt * f, -0.06)) };   // (side: the side road's own edge from V to the arc, curved as it is: a straight one left a gap)
+      }
+    }
     for (let m = 0; m <= n; m++) { const ph = -Math.PI / 2 - (Math.PI - th) * m / n, a = lt + r * Math.cos(ph), e = r + r * Math.sin(ph); A.push(edge(at(a, e), m === n)); UT.push([tv + a, sg * (S.hw + e)]); }
     return { V, A, UT };
   }
   function stubGeo(K) {
-    const w = T.w, N = T.N, Q = {}, F = {}, RS = rng(7671), list = T.stubs || [];
+    const w = T.w, we = w + (T.def.mouths === 'round' ? -0.04 : 0.02), N = T.N, Q = {}, F = {}, RS = rng(7671), list = T.stubs || [];   // (we: where the side road's surface ends at the road's edge)
     const dash = K.edge === 'dash', lh = !!T.def.leftHand, yAt = (x, z, S, t) => T.yAt(T.queryLook(x, z, T.stubHint(S.k, t), Q));   // (the surface there, as the cars drive on it)
     // the corners, and where the mouth crosses the road's edge: from one arc's end to the other's (mouthE), the verge at its surface there and where the barrier is open (mouthV)
     const cor = list.map(S => [stubCorner(S, 0), stubCorner(S, 1)]);
@@ -446,7 +464,7 @@
         const shL = 0.6 * sstep(0, 1.5, tt - S.tv[0] - S.lt[0]), shR = 0.6 * sstep(0, 1.5, tt - S.tv[1] - S.lt[1]), us = [-hw - shL, -hw, -hw / 2, 0, hw / 2, hw, hw + shR];
         const fade = tEnd > S.L + 10 ? sstep(S.L + 6, tEnd, tt) : 0, sink = tEnd > S.L + 10 ? sstep(tEnd - 6, tEnd, tt) * 0.12 : 0;   // (the road on past the rail fades into the ground; one ending at a building does not)
         secs.push({ t: tt, pts: us.map((u, j) => { let x = p.x + nx * u, z = p.z + nz * u;
-          for (let it = 0; it < 3; it++) { const q = T.queryLook(x, z, S.i0, Q); if (q.deep) break; const e = w + 0.02 - Math.abs(q.d); if (e <= 0) break; const sa = Math.max(0.3, Math.abs(p.tx * q.nx + p.tz * q.nz)); x += p.tx * e / sa; z += p.tz * e / sa; }   // (onto the road's edge, along the side road)
+          for (let it = 0; it < 3; it++) { const q = T.queryLook(x, z, S.i0, Q); if (q.deep) break; const e = we - Math.abs(q.d); if (e <= 0) break; const sa = Math.max(0.3, Math.abs(p.tx * q.nx + p.tz * q.nz)); x += p.tx * e / sa; z += p.tz * e / sa; }   // (onto the road's edge, along the side road)
           const out = j === 0 || j === 6, y = yAt(x, z, S, tt) + (out ? 0.035 : 0.055) - sink, gc = gC(x, z), s0 = gcol(x, z, sC), c = out ? [lerp(s0[0], gc[0], 0.6), lerp(s0[1], gc[1], 0.6), lerp(s0[2], gc[2], 0.6)] : paved ? pc : gcol(x, z, pc);
           return [x, y, z, [lerp(c[0], gc[0], fade), lerp(c[1], gc[1], fade), lerp(c[2], gc[2], fade)], u, tt]; }) });
         if (tt >= tEnd) break; }
@@ -456,6 +474,13 @@
           g.quadUp([p[0], p[1], p[2]], [q[0], q[1], q[2]], [r[0], r[1], r[2]], [s[0], s[1], s[2]], [p[3], q[3], r[3], s[3]], [uv(p), uv(q), uv(r), uv(s)]); } }
       // the two kerb returns: a fan from the corner's apex to its arc
       for (const C of cor[n]) { const P = [C.V, ...C.A].map(([x, z]) => [x, yAt(x, z, S, S.te) + 0.055, z]), wv = GV && !paved, uv = wv ? P.map(p => vUV(p[0], p[2])) : C.UT.map(([t, u]) => uvS(u, t));
+        if (C.round) {   // (in rings from the apex, each point at the surface there: long flat triangles sank under the verge and stood over it)
+          const far = Math.max(...P.map(p => Math.hypot(p[0] - P[0][0], p[2] - P[0][2]))), nr = Math.max(1, Math.ceil(far / 3)), M = P.length - 1;
+          const pt = (m, f) => { const E = m === 1 && f > 0 && f < 1 ? C.side(f) : null, x = E ? E[0] : lerp(P[0][0], P[m][0], f), z = E ? E[1] : lerp(P[0][2], P[m][2], f), u = lerp(C.UT[0][1], C.UT[m][1], f), t = lerp(C.UT[0][0], C.UT[m][0], f); return { p: [x, yAt(x, z, S, t) + 0.055, z], uv: wv ? vUV(x, z) : uvS(u, t), c: paved ? pc : gcol(x, z, pc) }; };
+          for (let m = 1; m < M; m++) for (let q = 0; q < nr; q++) { const a = pt(m, q / nr), b = pt(m, (q + 1) / nr), c = pt(m + 1, (q + 1) / nr), d = pt(m + 1, q / nr);
+            if (q) GS.quadUp(a.p, b.p, c.p, d.p, [a.c, b.c, c.c, d.c], [a.uv, b.uv, c.uv, d.uv]); else GS.triUp(a.p, b.p, c.p, [a.c, b.c, c.c], [a.uv, b.uv, c.uv]); }
+          continue;
+        }
         const cl = P.map(p => (paved ? pc : gcol(p[0], p[2], pc)));
         for (let m = 1; m + 1 < P.length; m++) { const a = P[0], b = P[m], c = P[m + 1]; if (Math.abs((b[0] - a[0]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[0] - a[0])) < 1e-3) continue;
           GS.triUp(a, b, c, [cl[0], cl[m], cl[m + 1]], [uv[0], uv[m], uv[m + 1]]); }

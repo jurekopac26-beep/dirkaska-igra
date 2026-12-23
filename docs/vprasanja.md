@@ -412,6 +412,23 @@ Kamera za avtom, Pikes Peak na makadamu (#1849, `docs/proge/pikesg.md`, »Dan di
 
 **Odločeno 22. 12. (stran Odločitve): C**, v kodi že privzeto.
 
+### `ujarras-hise`, `ujarras-google-stavbe`, `ujarras-visina`
+
+Tri vprašanja iz `docs/proge/ujarras.md` (»Vprašanja za uporabnika«), PR #2199. **Odgovorjeno 23. 12. 2026: B, B, B; narejeno v veji `dodelava/ujarras-odgovori-2312`**: (1) 28 dodatnih hiš iz Microsoft ML Buildings; (2) 154 stavb iz Google Open Buildings (odprta zbirka tlorisov, izrecno dovoljena; Google Maps, Earth in Street View ostanejo prepovedani); (3) cesta med 200 in 2000 m od starta višja po modelu višin, kar spremeni vožnjo.
+
+### `ujarras-dan-dirke`
+
+Dan dirke na progi Ujarrás (PR #1678, `js/world-ujarras-dan.js`; raziskava v `docs/proge/ujarras.md`, »Dan dirke«). Na cesti 224 dirke ni bilo; po virih so zapore (prometna policija, naprave po priročniku SIECA), postaje redarjev (Dodatek H FIA: vsaka vidi sosednji) in reševanje. Slike za vsako možnost (kamera za avtom): `docs/slike/ujarras-dan-dirke/` (`a|b|c-start`, `-ovinek`, `-zapora`, `-razgledisce`, `-cilj`). Obremenitev (`node tools/obremenitev.mjs ujarras --n 4`, šest točk, največ): prej 156 klicev / 516,6 tisoč oglišč, B 156 / 513,5 tisoč (po točkah največ +2 klica, ~+10 tisoč), C 157 / 527,7 tisoč (največ +2 klica, ~+39 tisoč); pod mejo ~300 klicev in ~900 tisoč oglišč. Preklop za ogled: `?dan=A|B|C`.
+
+1. A · samo to, kar viri imenujejo: 8 zapor stranskih cest (zapornici, stožci, prometnik v svetlo modrem), 19 postaj redarjev, reševalno in gasilsko vozilo ob startu, reševalno za ciljem, stožci, start in cilj.
+2. **B · A + zeleni trak okoli mest za gledalce in rdeče-beli na zunanji strani velikih ovinkov, nekaj ljudi pri razgledišču, nadstreški ob startu in cilju, svetel poltovornjak brez oznak ob štirih zaporah, sodi (priporočeno; najbližje virom).**
+3. C · B + jeklene ograje ob startu in cilju namesto traku, gume na zunanji strani ostrih ovinkov, senčniki in gasilni aparati na postajah, nadstrešek prve pomoči in vlečni poltovornjak pri razgledišču, dve prenosni kabini ob startu (običajno na takih dirkah, za Ujarrás ni vira).
+4. Ne, brez dneva dirke.
+
+**Odgovorjeno 23. 12. 2026: C, polno**; vklopljeno v veji `dodelava/ujarras-odgovori-2312` (na novi višini ceste največ 179 klicev in 510 tisoč oglišč, `tests/browser/perf.test.mjs`).
+
+Česar viri ne povedo (v B je priporočeno): **vozilo prometne policije ob zaporah**: (a) bel poltovornjak brez oznak (priporočeno, zdaj v B), (b) z modro lučjo na strehi, (c) brez vozila. Barve policijskih vozil v virih nismo našli.
+
 ## Preklic
 
 Ko uporabnik reče »prekliči zbiranje vprašanj« ali spremeni ure, seja na računu (in vsakem drugem, kjer je nastavljeno) izbriše ali spremeni štiri opravila (`list_triggers`, nato `delete_trigger` ali `update_trigger`), sejo zbiranja arhivira (`archive_session`) in tu v Stanju zapiše datum. Stran ostane.
