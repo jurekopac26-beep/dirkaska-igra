@@ -26,7 +26,7 @@ try {
   const [q, z] = await Promise.all([world(true), world(false)]), s = q.st || {};
   T.check('built: over 600 m of the old bobsleigh track in at least 8 pieces, two ruined start houses, the car park with a car or more, the scree, 19 small things', s.bobM > 600 && s.runs >= 8 && s.houses === 2 && s.lots === 1 && s.cars >= 1 && s.scree === 1 && s.items === 19, JSON.stringify(q));
   T.check('clear: every part behind the barrier of the nearest leg of the road', q.worst > 0.3, `${q.worst} m`);
-  T.check('cost: no mesh more than without it, under 45 thousand vertices, every number finite', !z.st && q.meshes <= z.meshes && q.verts - z.verts < 45000 && q.nan === 0, `${q.meshes} / ${z.meshes} meshes, ${q.verts - z.verts} vertices`);
+  T.check('cost: one mesh more than without it (the scree, in the material of the ground), under 45 thousand vertices, every number finite', !z.st && q.meshes <= z.meshes + 1 && q.verts - z.verts < 45000 && q.nan === 0, `${q.meshes} / ${z.meshes} meshes, ${q.verts - z.verts} vertices`);
   T.check('no errors', errs.length === 0, errs.slice(0, 3).join(' | '));
 } finally {
   await browser.close(); await srv.close();

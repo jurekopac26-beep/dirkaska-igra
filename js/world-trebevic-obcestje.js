@@ -142,14 +142,31 @@
   }
 
   // a car park: gravel laid on the ground inside its outline, up to the barrier's line
-  function lot(scen, L, C = GRAVEL, free = null) {
+  function lot(scen, L) {
     const [x0, z0, x1, z1] = bounds(L), P = []; let n = 0; for (let k = 0; k < L.length; k += 2) P.push([L[k], L[k + 1]]);
     const V = ([x, z]) => { const q = near(x, z), o = q.bar + 0.35; if (q.d < o) [x, z] = beside(q.i, q.sd, o); return [x, caGround(x, z) + 0.06, z]; };
-    const tone = ([x, , z]) => { const f = 0.93 + 0.05 * Math.sin(x * 0.31 + z * 0.17) + 0.04 * Math.sin(z * 0.43 - x * 0.23) + (free ? 0.13 * Math.sin(x * 1.7 + Math.sin(z * 1.3) * 2) * Math.sin(z * 2.1 - x * 0.6) : 0); return C.map(v => v * f); };   // (worn patches, no squares)
+    const tone = ([x, , z]) => { const f = 0.93 + 0.05 * Math.sin(x * 0.31 + z * 0.17) + 0.04 * Math.sin(z * 0.43 - x * 0.23); return GRAVEL.map(v => v * f); };   // (worn patches, no squares)
     for (let x = x0; x < x1; x += 2) for (let z = z0; z < z1; z += 2) {
-      let c = cut(cut(cut(cut(P, 0, x, 1), 0, x + 2, -1), 1, z, 1), 1, z + 2, -1); if (free && c.length > 2) c = cutF(c, free); if (c.length < 3) continue;
+      const c = cut(cut(cut(cut(P, 0, x, 1), 0, x + 2, -1), 1, z, 1), 1, z + 2, -1); if (c.length < 3) continue;
       const q = c.map(V), K = q.map(tone), g = scen.get(x, z); for (let k = 1; k + 1 < q.length; k++) g.triUp(q[0], q[k], q[k + 1], [K[0], K[k], K[k + 1]]); n++;
     }
+    return n;
+  }
+
+  // the scree: bare stone inside its outline, its edge uneven and fading into the ground's own colour over the last ~2 m (a mapped outline is not a sharp line)
+  const wob = (x, z) => 0.9 * Math.sin(x * 0.55 + 1.3 * Math.sin(z * 0.37)) + 0.7 * Math.sin(z * 0.83 - x * 0.41) + 0.45 * Math.sin(x * 1.9 + z * 1.3);
+  const edge = (L, x, z) => { let m = 1e9; for (let k = 0; k < L.length; k += 2) { const b = (k + 2) % L.length, dx = L[b] - L[k], dz = L[b + 1] - L[k + 1], t = Math.max(0, Math.min(1, ((x - L[k]) * dx + (z - L[k + 1]) * dz) / (dx * dx + dz * dz || 1))); m = Math.min(m, Math.hypot(L[k] + dx * t - x, L[k + 1] + dz * t - z)); } return inside(L, x, z) ? m : -m; };   // (m inside the outline)
+  function scree(o, L) {   // (one mesh in the ground's own material: its grain and its light run on across the edge)
+    const pos = [], nor = [], C = [], uv = [], st = [], idx = [], up = (x, z) => { const a = caGround(x - 2, z) - caGround(x + 2, z), b = caGround(x, z - 2) - caGround(x, z + 2), l = Math.hypot(a, 4, b); return [a / l, 4 / l, b / l]; };
+    const [x0, z0, x1, z1] = bounds(L), S = 1.5, F = (x, z) => { const q = near(x, z); return Math.min(edge(L, x, z) + 0.6 + wob(x, z), q.d - q.bar - 1.6, roadGap(x, z) - 3.6); }; let n = 0;
+    const col = (x, z) => { const t = Math.max(0, Math.min(1, F(x, z) / 2.4)), a = t * t * (3 - 2 * t), g = API.plGCol(x, z), f = 0.95 + 0.06 * Math.sin(x * 0.31 + z * 0.17) + 0.09 * Math.sin(x * 1.7 + Math.sin(z * 1.3) * 2) * Math.sin(z * 2.1 - x * 0.6); return STONE.map((v, k) => g[k] + (v * f - g[k]) * a); };
+    for (let x = x0 - 3; x < x1 + 3; x += S) for (let z = z0 - 3; z < z1 + 3; z += S) {
+      const c = cutF([[x, z], [x + S, z], [x + S, z + S], [x, z + S]], F); if (c.length < 3) continue;
+      const b0 = pos.length / 3; for (const [a, b] of c) { const m = up(a, b); pos.push(a, caGround(a, b) + 0.05, b); nor.push(...m); C.push(...col(a, b)); uv.push(a / 10, -b / 10); st.push(Math.max(0, Math.min(1, (0.78 - m[1]) / 0.28))); }
+      for (let k = 1; k + 1 < c.length; k++) idx.push(b0, b0 + k + 1, b0 + k); n++;   // (the cell runs +x, then +z: this way round it faces up)
+    }
+    if (n) { const g = new THREE.BufferGeometry(); for (const [k, a, s] of [['position', pos, 3], ['normal', nor, 3], ['color', C, 3], ['uv', uv, 2], ['steep', st, 1]]) g.setAttribute(k, new THREE.Float32BufferAttribute(a, s)); g.setIndex(idx); g.computeBoundingSphere();
+      const m = new THREE.Mesh(g, o.tMat); m.receiveShadow = true; m.matrixAutoUpdate = false; o.root.add(m); }
     return n;
   }
 
@@ -199,7 +216,7 @@
     // the scree: a bare stony patch with loose stones on it, the side road across it left clear
     const R2 = rng(LK.seed + 72);
     for (const L of SCREE) {
-      if (lot(scen, L, STONE, (x, z) => { const q = near(x, z); return Math.min(q.d - q.bar - 1.6, roadGap(x, z) - 3.6); })) st.scree++;
+      if (scree(o, L)) st.scree++;
       const [x0, z0, x1, z1] = bounds(L);
       for (let t = 0, n = 0; t < 900 && n < 110; t++) { const x = x0 + R2() * (x1 - x0), z = z0 + R2() * (z1 - z0), r = 0.12 + R2() * R2() * 0.55, q = near(x, z);
         if (!inside(L, x, z) || q.d < q.bar + 1.6 + r || onRoad(x, z, 3.2 + r)) continue;
