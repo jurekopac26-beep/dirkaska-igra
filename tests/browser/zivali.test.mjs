@@ -113,16 +113,16 @@ try {
   const rh = await page.evaluate(() => {
     const w = Render.world, T = window.__game.race.track, D = T.def, S = D.sk.svc, at = new Map(), bad = [];
     w.root.getObjectByName('life').traverse(m => { const L = m.isMesh && m.geometry.attributes.aL, M = L && m.geometry.attributes.aM; if (L) for (let v = 0; v < L.count; v++) if (M.getX(v) >= 50) at.set(L.getX(v) + ',' + L.getZ(v), [L.getX(v), L.getZ(v)]); });
-    for (const a of w.dyn.life.live) at.set('live' + a.cx + ',' + a.cz, [a.cx, a.cz]);
+    for (const a of w.dyn.life ? w.dyn.life.live : []) at.set('live' + a.cx + ',' + a.cz, [a.cx, a.cz]);
     for (const [x, z] of at.values()) {
       const i = T.nearestIdx(x, z), o = ((x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i]) * Math.sign(D.pit[0]); let q = i * T.ds - T.startS; if (q > T.len / 2) q -= T.len;
       if (q > D.pit[1] && q < D.pit[2] && o > 0 && o < 90) bad.push(['pits', Math.round(q), Math.round(o)]);
       for (let k = 0; k < S.length; k += 1 + S[k] * 2) for (let n = 0; n + 1 < S[k]; n++) { const [xa, za, xb, zb] = S.slice(k + 1 + n * 2, k + 5 + n * 2), ex = xb - xa, ez = zb - za, f = Math.max(0, Math.min(1, ((x - xa) * ex + (z - za) * ez) / (ex * ex + ez * ez || 1)));
         if (Math.hypot(x - xa - ex * f, z - za - ez * f) < 2.5) bad.push(['road', Math.round(q), Math.round(o)]); }
     }
-    return { n: at.size, bad };
+    return { bare: World.noAnimals(D), n: at.size, bad };   // (bare: a circuit without animals, the user's choice of 24. 11. 2026: then none at all)
   });
-  T.check('riohondo: no animal in the pit lane, before the garages, in the paddock or on the service roads', rh.n >= 20 && !rh.bad.length, JSON.stringify(rh));
+  T.check('riohondo: no animal in the pit lane, before the garages, in the paddock or on the service roads', (rh.bare ? rh.n === 0 : rh.n >= 20) && !rh.bad.length, JSON.stringify(rh));
   const car = await page.evaluate(() => {   // every kind of the parked car, and the car parks' lite one
     const A = World.api, out = [];
     for (let k = 0; k < 6; k++) { const g = new World.GB(); A.parkedCar(g, 0, 0, 0, 0, [0.8, 0.2, 0.2], k); out.push(g.P.length / 3); }
