@@ -94,8 +94,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             wr({ decal: () => dec([[-0.35, 0.36, 0.1, 0.37, 0.26, 0.564, 0, 'b'], [0.3, 0.33, 0.1, 0.365, 0.238, 0.556, 0, 'b'], [0.8, 0.27, 0.11, 0.36, 0.194, 0.54, 0, 'b'], [1.35, 0.19, 0.2, 0.375, 0.137, 0.501, 0, 'b']]) }, () => K.deli('ogledala', () => { mirror(-1); mirror(1); })); }
           for (const sd of [-1, 1]) {
             if (!fit('ogledala')) mirror(sd);
-            K.wingPlank(K.fx + 0.1, 0.72, K.fx - 0.1, 0.75, 0.012, sd * (K.hw - 0.15), sd * (K.hw + 0.02), CF);   // the wheel-wake winglets
-            bar([K.fx - 0.07, 0.457, sd * 0.62], [K.fx, 0.712, sd * 0.62], 0.01, CF); bar([K.fx, 0.712, sd * 0.62], [K.fx, 0.733, sd * 0.84], 0.01, CF);   // (each on its arm from the upper wishbone, inboard of the tyre)
+            K.wingPlank(K.fx + 0.1, 0.72, K.fx - 0.1, 0.75, 0.012, sd * (K.hw - 0.19), sd * (K.hw + 0.02), CF);   // the wheel-wake winglets
+            bar([K.fx, 0.44, sd * (K.hw - 0.17)], [K.fx, 0.74, sd * (K.hw - 0.17)], 0.018, CF);   // (each on a strut up the tyre's inner side from the upper wishbone)
           }
         });
         // ---- the engine cover with the roll hoop's triangular intake over the head: 'cover' (the same skin as ever, now a part of its own) ----

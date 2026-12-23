@@ -141,11 +141,13 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.box(2.88, 0.62, 0, 0.18, 0.2, 1.96, 0, DK);
           K.deli('maska', () => K.grille(2.97, 0.66, 0, 1.0, 0.1, { slats: 2 }));
           K.box(2.84, 0.46, 0, 0.3, 0.04, 1.2, 0, ST);
-          for (const z of [-0.45, 0.45]) K.box(2.86, 0.49, z, 0.12, 0.14, 0.06, 0, DK);   // (its two brackets up to the bumper)
+          K.box(2.84, 0.49, 0, 0.2, 0.14, 1.1, 0, DK);   // (the skid plate's mount, up into the bumper)
         }, { hinge: [[2.8, 0.66, -0.9], [2.8, 0.66, 0.9]] });
-        // the roof rails, each on its two feet
-        for (const sd of [-1, 1]) { K.bar([-0.6, 1.94, sd * 0.78], [0.4, 1.96, sd * 0.78], 0.025, DK, { n: 5 });
-          for (const [x, y] of [[-0.53, 1.88], [0.33, 1.9]]) K.box(x, y, sd * 0.78, 0.09, 0.05, 0.036, 0, DK); }
+        // the roof rails, each on three feet
+        for (const sd of [-1, 1]) {
+          K.bar([-0.6, 1.94, sd * 0.78], [0.4, 1.96, sd * 0.78], 0.025, DK, { n: 5 });
+          for (const x of [-0.55, -0.1, 0.35]) K.box(x, 1.84, sd * 0.78, 0.1, 0.1 + (x + 0.6) * 0.02, 0.045, 0, DK, null, true);
+        }
         // the bed: the liner along its walls, its floor and ends (closes the floor's seam), the rails along its sides, two crates strapped in it
         for (const sd of [-1, 1]) K.box(-1.86, 0.62, sd * 0.97, 2.1, 0.58, 0.05, 0, DK, null, false, { part: 'body' });
         K.box(-1.86, 0.6, 0, 2.1, 0.04, 1.9, 0, DK, null, false, { part: 'body' });   // (the liner's floor and its two ends: the bed graphite inside, never black)

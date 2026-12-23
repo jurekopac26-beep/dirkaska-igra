@@ -28,8 +28,17 @@
   const isTruck = (id) => { const M = model(id); return !!M && (KAMIONI.includes(M.cat) || KAMIONI_ID.includes(M.id)); };
   const row = () => ORDER;   // the cars « » step through: only that half
   const heirId = (id) => { const M = model(id); return M ? Core.heirOf(M).id : id; };
-  // each car's colour in a new profile (the 10 older ones as before; the others in turn round the colours by their place in the order)
-  const COLOR0 = { pico: 2, kaze: 0, muscle: 6, strega: 3, vortex: 1, truck: 4, rally: 1, ev: 5, formula: 0, lm: 2, mrozdirka: 10, sovadirka: 0, los4x4: 6, mamut: 3, nosorogmt: 10, slonmt: 10 }, color0 = (id) => COLOR0[id] != null ? COLOR0[id] : ORDER.indexOf(id) % COLORS.length;
+  // each car's colour in a new profile: every car's own, so that a new car or a new order changes nobody's (only a car not
+  // written here gets one by its place in the order)
+  const COLOR0 = {
+    pico: 2, kaze: 0, muscle: 6, strega: 3, vortex: 1, truck: 4, rally: 1, ev: 5, formula: 0, lm: 2, mrozdirka: 10, sovadirka: 0, los4x4: 6, mamut: 3, nosorogmt: 10,
+    slonmt: 10, hudournik: 8, srsen: 14, kolibri: 1, raketa: 3, pdruzinski: 4, pelektricni: 5, pkompaktni: 6, pkompaktnix: 7, pkupex: 8, plimuzina: 9, pmalix: 10,
+    pmestni: 11, pobli: 12, pokrogli: 13, postri: 14, pterenec: 15, kuna: 1, miska: 2, levs: 4, levk: 5, osa: 6, lisica: 2, sokol: 8, ris: 12, merjasec: 14, panter: 15,
+    sakal: 4, jelen: 8, modras: 7, kondor: 11, perun: 2, skorpijon: 3, jastreb: 0, gad: 5, blisk: 0, zlatica: 3, skobec: 9, mrmot: 11, lev: 13, gams: 0, zmaj: 2, hrosc: 0,
+    tur: 11, medved: 6, gozdar: 9, pescenjak: 4, mravlja: 0, kozorog: 1, strelica: 13, tornado: 15, bizon: 5, orel: 7, tiger: 8, titan: 6, kamen: 14, cisterna: 15,
+    zrcalni: 1, jezek: 3, vidra: 13, vran: 10, predsednik: 2, goljat: 10, superkombi: 1,
+  };
+  const color0 = (id) => COLOR0[id] != null ? COLOR0[id] : ORDER.indexOf(id) % COLORS.length;
   const FREE = ['levs', 'kaze', 'muscle'];   // (the free game's cars; the rest come with the full game)
   // service: w = 1 - the row's state; f = (the car's worth / 68.000)^0.8 (the wash ^0.3); the wash (20 + 280 w) f, the body (150 +
   // 15.000 w^1.6) f, the engine and its oil (180 + 9.000 w^1.8) f; under 1.000 to 10, over it to 50 (coins); a full service 15 % off;

@@ -4,7 +4,7 @@ Stanje 4. 12. 2026 (`main` `69ea2be`, odprti PR ta dan); cilj 5. 12. znižan s 5
 
 ## Na kratko
 
-- Na `main` (22. 12., z zbirko osmih novih avtov #1501, #1302, #1762): **57 avtov** v `ROSTER`, z desetimi prvotnimi **67 vozil** v igri; cilj 45 je dosežen. Kariera mora vsebovati vsakega vsaj enkrat (veja `kariera/vsi-avti`, test `tests/kariera-avti.test.js`).
+- Na `main` (22. 12., z zbirko osmih novih avtov #1501, #1302, #1762): **57 avtov** v `ROSTER`, s sedmimi prvotnimi (štiri so upokojeni) **64 vozil** v igri; cilj 45 je dosežen. Kariera mora vsebovati vsakega vsaj enkrat (veja `kariera/vsi-avti`, test `tests/kariera-avti.test.js`).
 - V odprtih PR (4. 12.): **21 novih avtov** v 9 PR (#1061 podvaja 5 vozil iz #685, ni šteto; #480 doda samo `stari.js` za stare avte, ni nov avto).
 - Če pride vse na `main`: **66 avtov** (21 nad ciljem).
 

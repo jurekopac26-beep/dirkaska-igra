@@ -138,7 +138,11 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.box(-2.3, 0.26, 0, 0.03, 0.06, 0.1, 0, [1, 0.12, 0.08]);                      // the rain light
           K.deli('ogledala', () => { for (const sd of [-1, 1]) { bar([0.15, 0.6, sd * 0.3], [0.2, 0.7, sd * 0.42], 0.01, CF); K.box(0.2, 0.68, sd * 0.45, 0.06, 0.05, 0.13, 0, P); } });   // the mirrors
           // the wheel-wake winglets over the front tyres (on the brake ducts)
-          for (const sd of [-1, 1]) K.wingPlank(K.fx + 0.12, 0.76, K.fx - 0.12, 0.79, 0.012, sd * (K.hw - 0.17), sd * (K.hw + 0.02), CF);
+          for (const sd of [-1, 1]) {
+            K.wingPlank(K.fx + 0.12, 0.76, K.fx - 0.12, 0.79, 0.012, sd * (K.hw - 0.2), sd * (K.hw + 0.02), CF);
+            { const z = K.hw - 0.18, A = [K.fx + 0.016, sd * (z + 0.009)], B = [K.fx, sd * (z - 0.018)], C = [K.fx - 0.016, sd * (z + 0.009)];   // (its strut, up the tyre's inner side from the upper wishbone: the side to the tyre left out, the shell's 1575)
+              for (const [a, b] of [[A, B], [B, C]]) { const q = [[a[0], 0.46, a[1]], [a[0], 0.78, a[1]], [b[0], 0.78, b[1]], [b[0], 0.46, b[1]]]; K.face(sd > 0 ? q.reverse() : q, CF); } }
+          }
         });
         // ---- the slim engine cover with the airbox over the head, hinged at the tail: 'cover' ----
         K.part('cover', () => {

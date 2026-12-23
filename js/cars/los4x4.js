@@ -15,7 +15,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     arc: { amax: 1.66, kv: 1.9, rmin: 5.8 },
     csp: { bx: 0.15, coast: -0.045, thr: 0.02, liftP: 0.1, pwr: 0.13, out: 1.3, turn: 0.9, w: 0.95, tv: 1.5 },
     stats: { power: 10, grip: 5, weight: 1, drift: 10 },
-    price: 58000, pk: 'open', field: ['los4x4'],
+    price: 58000, pk: 'open', field: ['los4x4'], fieldN: 5, fill: ['medved'],   // (a bigger race: 5 of its own through the field, the rest the MEDVED of its pace: 12 of its own crash into each other too much)
     expect: { t100: [2.8, 3.15], vmax: [180, 194], latG: [2.04, 2.14], d100: [23.5, 25.5] },   // (measured 2.96 / 187 / 2.09 / 24.5)
     snd: { kind: 'v8', hz: 0.8, loud: 1.25 },
     partNames: { tailgate: 'tailgate', headL: 'left head lamp', headR: 'right head lamp', tailL: 'left tail lamp', tailR: 'right tail lamp' },
