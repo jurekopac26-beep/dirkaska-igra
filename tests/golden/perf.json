@@ -128,9 +128,9 @@
  "sosnova": {
   "calls": 199,
   "maxCalls": 245,
-  "kverts": 392,
-  "maxKverts": 561,
-  "jsMs": 1.36
+  "kverts": 407,
+  "maxKverts": 588,
+  "jsMs": 1.38
  },
  "izoard": {
   "calls": 169,
@@ -156,9 +156,9 @@
  "sacalobra": {
   "calls": 226,
   "maxCalls": 264,
-  "kverts": 661,
-  "maxKverts": 855,
-  "jsMs": 2.16
+  "kverts": 664,
+  "maxKverts": 859,
+  "jsMs": 1.6
  },
  "kotor": {
   "calls": 210,
@@ -204,10 +204,10 @@
  },
  "medeu": {
   "calls": 160,
-  "maxCalls": 180,
-  "kverts": 434,
-  "maxKverts": 509,
-  "jsMs": 2.38
+  "maxCalls": 186,
+  "kverts": 439,
+  "maxKverts": 516,
+  "jsMs": 1.29
  },
  "ella": {
   "calls": 178,
@@ -427,11 +427,11 @@
   "jsMs": 1.69
  },
  "savusavu": {
-  "calls": 179,
+  "calls": 178,
   "maxCalls": 215,
   "kverts": 525,
-  "maxKverts": 639,
-  "jsMs": 2.06
+  "maxKverts": 652,
+  "jsMs": 1.55
  },
  "koror": {
   "calls": 163,
