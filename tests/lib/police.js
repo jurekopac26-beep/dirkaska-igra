@@ -1,4 +1,4 @@
-// The whole runs from the police on Vršič, one seed at a time (tests/police.test.js with the old contacts, tests/police-cv6-2.test.js with
+// The whole runs from the police on Vršič, one seed at a time (tests/police.test.js with the old contacts, tests/police-cv6-2.test.js and -3 with
 // Realistična over many seeds): autoRun the autopilot from the start to the building at the top or its arrest, sideRun the player down the
 // side road past Šumica with the police after them. The same seed always gives the same run.
 'use strict';

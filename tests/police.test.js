@@ -19,7 +19,7 @@ const CV = +process.env.POLICE_CV || 1; if (CV !== 1) C.setTest({ cv: CV });   /
 // so the two part at up to 1.34 m/s, 1.27 measured a step later; the old contact has none, under 1 m/s): there the check asks for under 1.5 m/s
 // The whole runs on autopilot and the side road in Realistična (the user's decision of 23. 12. 2026, #1627: the new knocks in the run from the
 // police too, the test with its own expectations there): how each seed ends changes with every small change of a contact, so there they are
-// counted over many seeds in tests/police-cv6-2.test.js (its limits and where they come from)
+// counted over many seeds in tests/police-cv6-2.test.js and police-cv6-3.test.js (the limits and where they come from)
 let bad = 0, n = 0;
 const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
 const def = C.TRACKS.find(d => d.id === 'vrsic'), T = new C.Track(def);
@@ -322,7 +322,7 @@ const toCheck = (r) => { const P = r.player, K = r.pol.chk; drive(r, 120, () => 
 //     in), one stops in its mouth at its side;
 //     at its dead end (stubEnd) they pin the player: busted
 {
-  // (Realistična: over 12 seeds in tests/police-cv6-2.test.js: there the autopilot is caught before the road in a third of them, 11 too)
+  // (Realistična: over 12 seeds in tests/police-cv6-3.test.js: there the autopilot is caught before the road in a third of them, 11 too)
   const q = CV === 6 ? null : sideRun(C, T, 11);
   if (q) check('a side road: the player down it, the police after them: they hear of it (stubIn), come in after them (one that went past the junction backs up to it), one stops in its mouth at its side; at its dead end they pin the player: busted',
     q.ok, q.txt);
