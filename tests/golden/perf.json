@@ -211,10 +211,10 @@
  },
  "ella": {
   "calls": 178,
-  "maxCalls": 218,
-  "kverts": 432,
-  "maxKverts": 591,
-  "jsMs": 1.74
+  "maxCalls": 219,
+  "kverts": 423,
+  "maxKverts": 573,
+  "jsMs": 1.43
  },
  "llogara": {
   "calls": 178,
