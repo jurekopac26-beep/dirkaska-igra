@@ -67,6 +67,7 @@ Odločitvi uporabnika 23. 12. 2026 (višine, zidovi) in dokazani popravki iz pop
 - **Teren ob cesti** (`dem`, ista mreža 32 m) je na novo iz IGN LiDAR HD; ob cesti se je spremenil v povprečju za 3,1 m.
 - **Medalje**: izmerjene znova, avtopilot 184,6 s na suhem in 220,6 s v dežju; zaokroženo enako kot prej, zato se niso spremenile.
 - **Zidovi**: tudi oporni zid pri 4260–4330 m (`js/world-realizem12.js`) nima več delov nad 4 m (prej do 17,5 m). BD TOPO ima ob progi en sam oporni zid (4136–4170 m L).
+- **Kratki osamljeni kosi zidu** (`wlMin`, ~3600 in 4786–4792 m levo): padec čez 2,6 m na manj kot treh zaporednih vzorcih osi (~6 m) brez zidu ali brežine ob sebi ni več zid, bankina se tam spusti na pobočje kot ob njem. Samo risanje, trki so enaki.
 - **Gledalci** ob serpentinah: 243 namesto 366 (na strmih brežinah pod zidovi jih ni).
 - **Novo po virih**: spomenik, parkirišče za motorje in polnilnica za kolesa (OpenStreetMap), majhno parkirišče 3230–3237 m D (BD TOPO; v igri ravna travnata ploskev, kot druga počivališča). Velikosti v virih ni: približek.
 - **Samo zapisano, brez vira ali nedokazano**: ograji mostov 2370–2392 m in 3554–3572 m (oblika neznana); prepust 145–153 m in kratek most 3657–3665 m (oblika neznana); nazobčan teren ob serpentinah pri ~1000, 4140 in 4735 m (vzrok in popravek: naslednji razdelek); drobni deli nad tlemi pri 1010 m D, 2974 m D in 4406 m L (izvor ni ugotovljen); prava širina vozišča ~5,5 m; pet stavb nad 4876 m brez navedenega vira; še pet klopi in nekaj parkirišč v OpenStreetMap; za prelazom prava cesta pade za ~15 m, v igri je ravna.
@@ -86,7 +87,7 @@ Primerjava z viri (OpenStreetMap, IGN BD TOPO, IGN RGE ALTI):
 - **Električni drogovi**: vseh 29 je do 0,2 m od OpenStreetMap, do 120 m od ceste ne manjka noben.
 - **Ograje, robniki, table**: v OpenStreetMap jih ob progi ni, zato položaja ni bilo s čim primerjati. Ustja stranskih cest: velja odločitev 24. 11. 2026, da se ne rišejo.
 
-Ostaja odprto (samo risanje, majhno): kratek osamljen kos zidu s travnato vrzeljo pri 4786–4792 m L; tanke temne ploskve na tleh pri 2616–2630 m D; velike rumene in oranžne lise trave (izvor ni preverjen).
+Ostaja odprto (samo risanje, majhno): tanke temne ploskve na tleh pri 2616–2630 m D; velike rumene in oranžne lise trave (izvor ni preverjen).
 
 **Vprašanja za uporabnika** (nič od tega ni spremenjeno):
 1. **Najstrmejše brežine** (1060, 1110, 1112 m; `vprasanje-brezina-a-b.webp`, desno poskusna slika): **A** trava kot zdaj, po odločitvi 23. 12. (priporočeno); **B** skala, kjer je brežina strmejša od ~55–60°.

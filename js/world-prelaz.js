@@ -61,7 +61,7 @@
       cars: [[0.85, 0.85, 0.83], [0.2, 0.22, 0.25], [0.6, 0.62, 0.64], [0.14, 0.24, 0.46], [0.62, 0.14, 0.12], [0.74, 0.72, 0.66]],
       roofs: [[0.3, 0.32, 0.34], [0.42, 0.26, 0.17], [0.24, 0.26, 0.28], [0.5, 0.48, 0.44]],   // (grey slate and metal, old larch shingles)
       sheep: 0, portal: 0, forest: 'larch', treeline: 2250, power: 1, shrubR: 120,
-      bkCap: 4, bkTol: 0, bkGrass: [0.64, 0.64, 0.4], fansK: 0.45,   // (the walls between the legs at most 4 m, the user's choice of 23. 12. 2026: BD TOPO and OpenStreetMap have a wall only at ~4170 and ~4740 m, elsewhere grassy embankments: under them a bank of rock and dry grass)
+      bkCap: 4, bkTol: 0, wlMin: 3, bkGrass: [0.64, 0.64, 0.4], fansK: 0.45,   // (the walls between the legs at most 4 m, the user's choice of 23. 12. 2026: BD TOPO and OpenStreetMap have a wall only at ~4170 and ~4740 m, elsewhere grassy embankments: under them a bank of rock and dry grass; wlMin: a drop over 2.6 m on fewer sections than this gets no wall of its own, a lone 2 m patch of masonry in the slope)
       treeFar: 90, plantR: [110, 70], shrubShadow: 0, roadChunk: 120,   // (#1456: beyond 90 m one tree spot in four, the pasture's plants to 110 m, the low shrubs without a shadow, the road in chunks twice as long: the phone's load)
       far: { lo: [0.42, 0.47, 0.28], hi: [0.6, 0.58, 0.54], dw: [0.24, 0.31, 0.18], snow: 2950, tree: [2250, 2050], fc: [0.16, 0.25, 0.13], rk: [2400, 2750], dwb: [2150, 2300, 2650, 2450] },
     },
@@ -706,10 +706,14 @@
         let t = o0 + 0.5; while (t < o0 + 24 && gAt(t) < -L.bkCap - (t - o0) * 0.9 && !on(t + 0.5)) t += 0.5;
         const m = (o0 + t) / 2, g = gAt(t); return [[e + sw, -0.02], [bar + 0.3, -0.04], [o0, -L.bkCap], [m, Math.max((g - L.bkCap) / 2, gAt(m)) + 0.03], [t, g + 0.03]]; }
       if (nsp && nsp[i]) { const o0 = bar + 0.42, d = nsp[i], m = o0 + d / 2, gt = gAt(o0 + d); return [[e + sw, -0.02], [bar + 0.3, -0.04], [o0, -0.08], [m, Math.max(gt / 2, gAt(m) + 0.03)], [o0 + d, gt + 0.03]]; }   // (an earth bank: L.embank)
-      if (gAt(bar + 0.45) < -2.6) return [[e + sw, -0.02], [bar + 0.3, -0.04], [bar + 0.42, gAt(bar + 0.42) - 0.08], [bar + 1.15, gAt(bar + 1.15) + 0.03], [bar + 1.9, gAt(bar + 1.9) + 0.03]];   // (a retaining wall: its top flush with the verge)
+      if (gAt(bar + 0.45) < -2.6 && !(wlNo && wlNo[side > 0 ? 1 : 0][i])) return [[e + sw, -0.02], [bar + 0.3, -0.04], [bar + 0.42, gAt(bar + 0.42) - 0.08], [bar + 1.15, gAt(bar + 1.15) + 0.03], [bar + 1.9, gAt(bar + 1.9) + 0.03]];   // (a retaining wall: its top flush with the verge)
       if (RN) return [[e + sw, -0.02], lift(Math.max(e + sw + 0.6, bar - 0.7), -0.06), lift(bar + 0.45, -0.07), lift(bar + 1.15, -0.1), [bar + 1.9, gAt(bar + 1.9) + 0.03]];   // (L.hills: no ditch, rail or not: the verge runs on at the road's level into the ground or to the wall)
       return [[e + sw, -0.02], lift(Math.max(e + sw + 0.6, bar - 0.7), -0.12), [bar + 0.45, Math.min(-0.42, gAt(bar + 0.45) - 0.25)], L.bkTol === 0 ? [bar + 1.15, gAt(bar + 1.15) + 0.05] : lift(bar + 1.15, -0.3), [bar + 1.9, gAt(bar + 1.9) + 0.03]]; };   // (L.bkTol 0: the ditch's far lip on the ground, not a ridge up to 2 m over it where the ground falls away behind the barrier)
+    // (L.wlMin: the drops too short for a retaining wall of their own, fewer sections than that with no wall beside them: the verge there falls to the slope as next to it)
+    const wlNo = L.wlMin ? [-1, 1].map((side, si) => { const a = new Uint8Array(N), wa = (i) => { if (bk[si][i] || kn[si][i]) return true; const o = side * ((side > 0 ? T.br[i] : T.bl[i]) + 0.45); return caGround(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o) - T.hy[i] < -2.35; };   // (-2.35: with the ditch's 0.25 the verge is 2.6 m down)
+      for (let i = 0; i < N; i++) { if (!wa(i)) continue; let j = i, own = true; for (; j < N && wa(j); j++) if (bk[si][j] || kn[si][j]) own = false; if (own && j - i < L.wlMin) a.fill(1, i, j); i = j; } return a; }) : null;
     const vp = [-1, 1].map(side => { const a = []; const nsp = L.embank ? nasip(side) : null; for (let i = 0; i < N; i++) a.push(vProf(i, side, nsp)); return a; });
+    const isW = (si, i) => vp[si][i][2][1] < -2.6 && !(wlNo && wlNo[si][i]);   // (a retaining wall's own section)
     // the roads of the map that meet this one, for the look only (package Realizem E, World.cesta.stranske; def.stranske, from OpenStreetMap through
     // tools/cesta/izvoz.py): measured here, drawn with the road's chunks and the scenery below; the model, the barrier's line and the cars know nothing
     // of them. A pass is an open road: its edge line is broken at the mouths and the rail opens there. drzava (from the track's name): the country whose rules for the lines
@@ -733,7 +737,7 @@
       const vc = [-1, 1].map((side, si) => { const a = []; for (let i = 0; i < N; i++) { const bar = side > 0 ? T.br[i] : T.bl[i];
         a.push(vp[si][i].map(([o, y], k) => { const x = T.px[i] + T.nx[i] * side * o, z = T.pz[i] + T.nz[i] * side * o;
           if (kn[si][i] && k === 0) { const q = 0.92 + 0.1 * rpHash(i >> 1, 45 + si); return [0.6 * q, 0.58 * q, 0.54 * q]; }   // (the bridge's paved verge)
-          const wl = vp[si][i][2][1] < -2.6 || bk[si][i] || kn[si][i]; if (wl && (k === 1 || k === 2)) { const q = 0.9 + 0.14 * rpHash(i >> 1, 43 + si); return k === 1 ? [0.62 * q, 0.6 * q, 0.56 * q] : [0.47 * q, 0.45 * q, 0.42 * q]; }   // (the wall's coping, its stones)
+          const wl = isW(si, i) || bk[si][i] || kn[si][i]; if (wl && (k === 1 || k === 2)) { const q = 0.9 + 0.14 * rpHash(i >> 1, 43 + si); return k === 1 ? [0.62 * q, 0.6 * q, 0.56 * q] : [0.47 * q, 0.45 * q, 0.42 * q]; }   // (the wall's coping, its stones)
           if (k === 4) return plGCol(x, z);
           const sl = k === 2 ? caSlope(x, z) : 0, l = Math.sqrt(1 + sl * sl); return plCol(x, z, T.hy[i] + y, 1 / l, 0, Math.max(0, o - bar), 0).slice(); })); } return a; });
       // the retaining walls (between the legs and wherever the ground drops away under the barrier): one mesh of masonry for the whole road, the
@@ -772,7 +776,7 @@
             const si = side > 0 ? 1 : 0, ci = vc[si][i], cj = vc[si][j], qi = vp[si][i], qj = vp[si][j];
             gs.quadUp(Pt(i, side * w, 0.012), Pt(i, side * (w + sw), -0.02), Pt(j, side * (w + sw), -0.02), Pt(j, side * w, 0.012), [gc, gc, gc, gc], [[0, s0], [sw / 4, s0], [sw / 4, s1], [0, s1]]);
             for (let k = 0; k < 4; k++) { const a = Pt(i, side * qi[k][0], qi[k][1]), b = Pt(i, side * qi[k + 1][0], qi[k + 1][1]), c = Pt(j, side * qj[k + 1][0], qj[k + 1][1]), d = Pt(j, side * qj[k][0], qj[k][1]);
-              if (k === 1 && (qi[2][1] < -2.6 || qj[2][1] < -2.6) && !bk[si][i] && !bk[si][j] && !kn[si][i] && !kn[si][j]) wallQ(i, j, qi[1], qi[2], qj[1], qj[2], side);   // (the wall's face: out, towards the slope below)
+              if (k === 1 && (isW(si, i) || isW(si, j)) && !bk[si][i] && !bk[si][j] && !kn[si][i] && !kn[si][j]) wallQ(i, j, qi[1], qi[2], qj[1], qj[2], side);   // (the wall's face: out, towards the slope below)
               else if (L.bkTol === 0 && k < 2) { const ni = upN(i), nj = upN(j); gv.quadON(a, b, c, d, ni, ni, nj, nj, under(a, b, c, d), ci[k], ci[k + 1], cj[k + 1], cj[k], [wuv(a), wuv(b), wuv(c), wuv(d)]); }   // (the verge lit as the smooth surface it is: at a hairpin's inner barrier its triangles are slivers, tilted by the climb, dark rays when lit each on its own)
               else gv.quadUp(a, b, c, d, [ci[k], ci[k + 1], cj[k + 1], cj[k]], [wuv(a), wuv(b), wuv(c), wuv(d)]);
               if (L.embank && k < 2) { const h = Math.hypot(T.px[j] - T.px[i], T.pz[j] - T.pz[i]) || 1, gy = (T.hy[j] - T.hy[i]) / h, l = Math.hypot(gy, 1), n = [-gy * (T.px[j] - T.px[i]) / h / l, 1 / l, -gy * (T.pz[j] - T.pz[i]) / h / l]; for (let q = gv.N.length - 18; q < gv.N.length; q++) gv.N[q] = n[q % 3]; } }   // (the verge is lit as the road beside it: at a hairpin's pin its narrow inner triangles are steep)
@@ -819,7 +823,7 @@
           for (let k = 0; k + 1 < P.length; k++) { const p0 = P[k], p1 = P[k + 1]; if (p0 < i0 - 1e-6 || p1 > i1 + 1e-6) continue; face(side, p0, p1, inArch(p0) && inArch(p1)); }
           for (const [i, j] of [[i0, i0 - 1], [i1, i1 + 1]]) { if (j < 0 || j >= N) continue;   // (the ends: on to the next sample's verge, its ditch or its own retaining wall)
             const bar = side > 0 ? T.br[i] : T.bl[i], q = vp[si][j], gj = (o) => caGround(T.px[j] + T.nx[j] * side * o, T.pz[j] + T.nz[j] * side * o) - T.hy[j], fq = fp(i, side, 0.42, 0), gi = caGround(fq[0], fq[2]) - T.hy[i];
-            const wl = q[2][1] < -2.6; wallQ(i, j, [bar + 0.42, -0.08], [bar + 0.42, gi - 0.6], wl ? q[1] : q[2], wl ? q[2] : [q[2][0], gj(q[2][0]) - 0.6], side, fadeI[i] && fadeI[j] ? FB.gw : null); } }
+            const wl = isW(si, j); wallQ(i, j, [bar + 0.42, -0.08], [bar + 0.42, gi - 0.6], wl ? q[1] : q[2], wl ? q[2] : [q[2][0], gj(q[2][0]) - 0.6], side, fadeI[i] && fadeI[j] ? FB.gw : null); } }
         for (let k = 0; k + 1 < P.length; k++) { const p0 = P[k], p1 = P[k + 1]; if (!(inArch(p0) && inArch(p1))) continue;   // the barrel: from face to face, facing down
           const a = fp(p0, -1, 0.42, 0), b = fp(p0, 1, 0.42, 0), c = fp(p1, 1, 0.42, 0), d = fp(p1, -1, 0.42, 0); for (const v of [a, b, c, d]) v[1] = bot(v, true);
           const uv = (v) => [tOf(v[0], v[2]) / 3.5, uOf(v[0], v[2]) / 3.5], up = [(a[0] + c[0]) / 2, Math.max(a[1], c[1]) + 3, (a[2] + c[2]) / 2];
@@ -1048,7 +1052,7 @@
         nRail += nd.reduce((a, b) => a + b, 0);
         const Q = (i, y, e) => { const o = side * (bar[i] + 0.12 + (e || 0)); return [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o]; };
         if (stone) {   // a low wall of the limestone's masonry (Sa Calobra's): the inner face, its top, the outer face down to the ground (to the wall or the bridge's face below, where one is)
-          const si = side > 0 ? 1 : 0, ob = (k) => (kn[si][k] || bk[si][k] || vp[si][k][2][1] < -2.6) ? -0.06 : -0.6, q = (k) => 0.9 + 0.14 * rpHash(k >> 1, 53 + si);
+          const si = side > 0 ? 1 : 0, ob = (k) => (kn[si][k] || bk[si][k] || isW(si, k)) ? -0.06 : -0.6, q = (k) => 0.9 + 0.14 * rpHash(k >> 1, 53 + si);
           const cF = (k) => [1.12 * q(k), 1.1 * q(k), 1.04 * q(k)], cT = (k) => [1.44 * q(k), 1.4 * q(k), 1.32 * q(k)], cC = (k) => [1.6 * q(k), 1.56 * q(k), 1.47 * q(k)];
           for (let i = 0; i < N - 1; i++) {
             if (!(nd[i] && nd[i + 1])) continue; const j = i + 1, s0 = i * T.ds / 3.5, s1 = j * T.ds / 3.5, inn = Q(i, 0.2, 0.06), wallG = FB && fadeI[i] ? FB.gw : wallG0;
@@ -1438,7 +1442,7 @@
     if (RN) out.hillProbe = { holds, rail: RN, bk, kn,   // (L.hills: the ground a car finds past the barrier line, o m from the centre line: the verge as drawn, the terrain past it; where no hill may be; tools/sacalobra-hribi.mjs)
       g: (i, side, o) => { const si = side > 0 ? 1 : 0, v = vp[si][i]; if (o <= v[v.length - 1][0]) { let k = 1; while (k < v.length - 1 && o > v[k][0]) k++; const [o0, y0] = v[k - 1], [o1, y1] = v[k]; return y0 + (y1 - y0) * Math.max(0, Math.min(1, (o - o0) / Math.max(1e-6, o1 - o0))); }
         const q = side * o; return caGround(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) - T.hy[i]; },
-      skip: (i, side) => { const si = side > 0 ? 1 : 0; return !!(RN[si][i] || bk[si][i] || kn[si][i] || vp[si][i][2][1] < -2.6); } };
+      skip: (i, side) => { const si = side > 0 ? 1 : 0; return !!(RN[si][i] || bk[si][i] || kn[si][i] || isW(si, i)); } };
     out.stats = { sideRoads: SB.n, trees: nTrees, plants: nPlants, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, rails: +(nRail / (2 * N)).toFixed(3), snow: nSnow, sheep: nSheep, pylons: nPyl, poles: nPole, lakes: P.lakes.length, pulls: pulls.length, sat: !!SAT };   // (read by the tests)
     if (SR) Object.assign(out.stats, { stranske: SR.n, stebricki: nStb, stops: nStop });
     return out;
