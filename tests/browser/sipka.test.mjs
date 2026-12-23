@@ -24,7 +24,7 @@ try {
     const start = cost();
     // the same view by the finish: the player's car set on the road 60 m before the line (the summit's end of the road)
     const i = T.idx(T.finishS - 60);
-    P.place(T.px[i], T.pz[i], T.hd[i]); if (T.hasElev) P.y = P.py = T.hy[i];
+    P.place(T.px[i], T.pz[i], T.hd[i]); if (T.hasElev) P.y = P.py = T.hy[i]; P.roadY = P.y; P.q = T.query(P.x, P.z, i, P.q); Render.resetCam();   // (its place on the road known and the camera there at once, else it looks from under the ground)
     const finish = cost();
     return { src, theme: def.id, modes: def.modes, st: W.sipka || null, start, finish };
   });
