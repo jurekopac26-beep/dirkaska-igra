@@ -3429,7 +3429,7 @@ const Render = (function () {
       crackWarm = new THREE.Mesh(g, matCrack); crackWarm.frustumCulled = false; crackWarm.onAfterRender = () => { crackWarm.userData.drawn = true; }; }
     particles = new Particles(2400); scene.add(particles.points);
     sparkP = new Particles(700, true); scene.add(sparkP.points);
-    glows = new Glows(10 * 16 + 240 + 96 + 200); scene.add(glows.points);   // (the race's cars, up to three points a lamp at night; the open road's traffic and patrol cars, its reversing, fog and bus-window lamps; the pits' lamps)
+    glows = new Glows(10 * 16 + 240 + 96 + 200 + 22 * 2 * RING_N); scene.add(glows.points);   // (the race's cars, up to three points a lamp at night, and the rings on their front brake discs; the open road's traffic and patrol cars, its reversing, fog and bus-window lamps; the pits' lamps)
     skids = new Skids(8000); scene.add(skids.mesh);
     rain = new Rain(3200); scene.add(rain.mesh);
     streaks = new Streaks(420); scene.add(streaks.mesh); splash = new Splashes(360); scene.add(splash.mesh);   // (the wet road: the lights' reflections, the drops' splashes)
@@ -5718,6 +5718,8 @@ const Render = (function () {
      revs and on a gear change, a stream of sparks while the car scrapes along the barrier (the stock burst covers the hits) and, a formula
      at speed, sparks from its plank touching the road (in bursts, more over a kerb, a shower on landing). The particles only for the cars
      round the view ---------------- */
+  const RING_N = 32, RING_D = 65;   // (the points of a brake disc's ring; how far from the camera it is drawn, m: carFx)
+  const _ringM = new THREE.Matrix4(), _ringM2 = new THREE.Matrix4(), _ringB = new THREE.Box3();
   function carFx(v, c, dt, live) {
     const f = v.cfx || (v.cfx = { heat: 0, thr: 0, pop: 0, pt: 0, sh: false, sc: 0, pl: 0 }), M = c.m, R = Math.random;
     if (!v.axW) { const sc = M.len / 4.4; v.axW = v.pk ? v.pk.w.value : v.wf.length && v.wr.length ? { x: v.wf[0].position.x, y: v.wr[0].position.x, z: v.wf[0].position.y } : { x: M.a * sc * 0.98 + 0.05, y: -M.b * sc * 0.98, z: M.rw }; }
@@ -5730,7 +5732,23 @@ const Render = (function () {
     const bk = c.inBrk > 0.3 && c.vl > 6 && !c.air ? c.inBrk * (c.vl - 6) * dt * 0.04 : 0;
     if (dt > 0) f.heat = Math.min(1.25, f.heat * Math.exp(-dt / 2.6) + bk);
     { const g = Core.sstep(0.25, 0.95, f.heat);
-      if (g > 0.01) for (const sd of [-1, 1]) { at(W.x, W.z, sd * (wz + 0.2)); glows.add(_pkE.x, _pkE.y, _pkE.z, 1.1 + 0.6 * g, 1.0, 0.28 + 0.14 * g, 0.04, g * night); glows.add(_pkE.x, _pkE.y, _pkE.z, 0.5, 1.0, 0.55 + 0.25 * g, 0.2, g * g * night); } }
+      if (g > 0.01) for (const sd of [-1, 1]) { at(W.x, W.z, sd * (wz + 0.2)); glows.add(_pkE.x, _pkE.y, _pkE.z, 1.0 + 0.4 * g, 1.0, 0.3 + 0.14 * g, 0.04, 0.45 * g * night); } }
+    // and on each front disc a thin, dim orange ring, its brake track (seen through the spokes): it shows only on hard braking and the harder the
+    // braking the brighter it is; a circle of small glows on the wheel's outer face, turned with the steering (the pool: no draw calls);
+    // none for a car out of the view, past RING_D m from the camera (65 m: drawn at the usual camera distance too) or on a side whose wheel is off (lost, or with the pit crew)
+    { const k = glows.mute ? 0 : Core.sstep(0.2, 1, f.heat), cp = camera.position;
+      if (k > 0.01 && (X - cp.x) ** 2 + (me[13] - cp.y) ** 2 + (Z - cp.z) ** 2 < RING_D * RING_D) {
+        const r = 0.44 * W.z, d = c.delta || 0, cd = Math.cos(d), sn = Math.sin(d), a = 0.5 * k * Math.max(night, 0.85), sz = r * (0.32 + 0.04 * k);   // (a point is wider than the gap to the next one, 0.2 r: a line, not beads)
+        if (v.ringOz == null) {   // (1 cm past the wheel's outer face, so the tyre never covers the ring on any car; the wheel's half width measured once)
+          let hw = 0.13; const w = v.wf[0];
+          if (w) { w.updateWorldMatrix(true, true); const inv = _ringM.copy(w.matrixWorld).invert(); hw = 0;
+            w.traverse(o => { if (o.geometry) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); const b = _ringB.copy(o.geometry.boundingBox).applyMatrix4(_ringM2.multiplyMatrices(inv, o.matrixWorld)); hw = Math.max(hw, Math.abs(b.min.z), Math.abs(b.max.z)); } });
+            hw = hw > 0.02 && hw < 0.6 ? hw * Math.abs(w.scale.z) : 0.13; }
+          v.ringOz = hw + 0.01; }
+        for (const sd of [-1, 1]) { if (v.wf.some(w => !w.visible && w.position.z * sd > 0)) continue;
+          const oz = sd * v.ringOz;
+          for (let i = 0; i < RING_N; i++) { const t = i * 6.2832 / RING_N, ox = Math.cos(t) * r;
+            at(W.x + ox * cd - oz * sn, W.z + Math.sin(t) * r, sd * wz + ox * sn + oz * cd); glows.add(_pkE.x, _pkE.y, _pkE.z, sz, 1.0, 0.58 + 0.12 * k, 0.12 + 0.06 * k, a); } } } }
     if (!live) return;
     const near = c.isPlayer || (X - (cam.vcx || 0)) ** 2 + (Z - (cam.vcz || 0)) ** 2 < 150 * 150;
     // exhaust: a string of pops after lifting off at high revs, a flame on every gear change
