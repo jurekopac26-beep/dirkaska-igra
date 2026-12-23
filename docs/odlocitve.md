@@ -488,3 +488,7 @@ Zgodovina; novejša odločitev je pred starejšo (npr. O-1-28, O-2-2 za število
 8. Najprej gredo zeleni PR, ki imajo `main` že spojen.
 9. Zastareli osnutki nad 24 h in podvojeni PR se zaprejo, veja ostane.
 10. partyslo ima za svoje PR drugo Združevanje (izjema od O-13-3).
+
+## Odločitve 23. 12. 2026
+
+- **HUDOURNIK 26** (uporabnik s klikom 23. 12. ob 4.40): izjema, zunanja lupina do 1575 trikotnikov (sedaj 1567, običajna meja 1480), samo za ta avto.
