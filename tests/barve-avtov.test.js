@@ -6,6 +6,7 @@
 // »ne«, 23. 11.). The AI drivers' colours stay apart (CIE76 ΔE: no two alike, none like the one before it on the grid). And it holds on
 // EVERY track (circuits too): a race is built on each one with its own field, and every car in it has one of the checked colours.
 //   node tests/barve-avtov.test.js
+// @run with ^js\/(core|render|game|garage|garage3d)\.js$
 'use strict';
 const fs = require('fs'), path = require('path');
 const { loadCore } = require('./lib/core.js');
