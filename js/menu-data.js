@@ -120,7 +120,7 @@ window.MENU = {
   "livorno": 240,
   "furka": 300,
   "gudauri": 300,
-  "ghoufi": 300,
+  "ghoufi": 500,
   "hakone": 300,
   "riohondo": 240,
   "sakhir": 240,
