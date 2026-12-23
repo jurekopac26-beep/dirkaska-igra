@@ -347,8 +347,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
               for (const x of [-0.72, -0.5]) fc([[x - 0.012, 0.2605, -0.68], [x + 0.012, 0.2605, -0.68], [x + 0.012, 0.2605, -0.16], [x - 0.012, 0.2605, -0.16]], STL, [0, -1, 0]);   // its straps
               for (const sd of [-1, 1]) {
                 K.bar([1.27, 0.33, sd * 0.3], [1.27, 0.33, sd * 0.67], 0.021, STL, { n: 3 });   // the front half shafts
-                K.bar([1.15, 0.275, sd * 0.3], [1.27, 0.25, sd * 0.66], 0.018, STL, { n: 3 });   // the front lower arms
-                K.bar([-1.25, 0.275, sd * 0.14], [-1.36, 0.25, sd * 0.66], 0.018, STL, { n: 3 });   // the rear lower arms
+                K.bar([1.15, 0.275, sd * 0.3], [1.27, 0.25, sd * 0.615], 0.018, STL, { n: 3 }); K.bar([1.27, 0.235, sd * 0.615], [1.27, 0.35, sd * 0.615], 0.016, STL, { n: 3 });   // the front lower arms, each to its hub carrier (inside the rim's sweep at full lock)
+                K.bar([-1.25, 0.275, sd * 0.14], [-1.36, 0.25, sd * 0.68], 0.018, STL, { n: 3 });   // the rear lower arms
                 for (const [x, xt] of [[1.27, 1.27], [-1.36, -1.38]]) K.bar([x, 0.27, sd * 0.585], [xt, 0.62, sd * 0.565], 0.026, [0.62, 0.52, 0.2], { n: 3 });   // the dampers
                 for (const z of [0.3]) { const p = [[-1.94, 0.225, sd * z], [-1.94, FY, sd * z], [-1.6, FY, sd * z]]; K.face(p, PAN2); K.face(p.slice().reverse(), PAN2); } }   // the diffuser's strakes
               K.bar([1.44, 0.305, -0.5], [1.44, 0.305, 0.5], 0.011, STL, { n: 3 }); K.bar([-1.5, 0.3, -0.48], [-1.5, 0.3, 0.48], 0.011, STL, { n: 3 });   // the anti-roll bars
