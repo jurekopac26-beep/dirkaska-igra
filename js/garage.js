@@ -15,7 +15,10 @@
   const MODELS = Core.MODELS, PRICE = Core.CAREER.car, EL = GarageShop.EL;
   // the game's colours (game.js PLAYER_COLORS), their names
   const COLORS = [[0xd81f2a, 'Rdeča'], [0xf5f5f0, 'Bela'], [0x1c5fd6, 'Modra'], [0xf2c230, 'Rumena'], [0x5c6168, 'Grafitna'], [0x2fa84f, 'Zelena'], [0xff7a1a, 'Oranžna'], [0x8e3bd6, 'Vijolična'],
-    [0xb8bcc2, 'Srebrna'], [0x7d8288, 'Siva'], [0x4a78b5, 'Srednje modra'], [0xa83248, 'Bordo'], [0x1fb5b0, 'Turkizna'], [0xf06aa8, 'Roza'], [0xa6d62b, 'Limeta'], [0xb07a3c, 'Bronasta']];   // (the last eight: docs/novosti-e.md Novost 1, V3)
+    [0xb8bcc2, 'Srebrna'], [0x7d8288, 'Siva'], [0x4a78b5, 'Srednje modra'], [0xa83248, 'Bordo'], [0x1fb5b0, 'Turkizna'], [0xf06aa8, 'Roza'], [0xa6d62b, 'Limeta'], [0xb07a3c, 'Bronasta'],   // (these eight: docs/novosti-e.md Novost 1, V3)
+    [0x8fa9c4, 'Jeklena'], [0xc9cdd2, 'Srebrna'], [0xa0a5ab, 'Siva']];
+  // the colours offered, as game.js COLOR_OFFER: 16, 17, 18 instead of 4, 8, 9, which stay only on what the player already painted so
+  const OFFER = [0, 1, 2, 3, 16, 5, 6, 7, 17, 18, 10, 11, 12, 13, 14, 15], offer = (k) => k == null || k < 0 || OFFER.includes(k) ? OFFER : OFFER.concat(k);
   const CSS = (h) => '#' + h.toString(16).padStart(6, '0');
   // the cars in the game's display order (game.js's car screen: by category in Core.CATS' order, in each the cheapest first (the career
   // price), then by id); a retired model never listed (a stored one is its heir's, Core.heirOf)
@@ -38,7 +41,7 @@
     medved: 15, gozdar: 0, pescenjak: 2, mravlja: 3, kozorog: 4, strelica: 5, tornado: 6, bizon: 7, orel: 8, tiger: 9, titan: 12, kamen: 13, cisterna: 14, zrcalni: 15,
     jezek: 0, vidra: 1, vran: 3, predsednik: 4, goljat: 5, superkombi: 6,
   };
-  const color0 = (id) => COLOR0[id] != null ? COLOR0[id] : ORDER.indexOf(id) % COLORS.length;
+  const color0 = (id) => OFFER[COLOR0[id] != null ? COLOR0[id] : ORDER.indexOf(id) % OFFER.length];   // (a place in OFFER: a new car never gets a colour no longer offered)
   const FREE = ['levs', 'kaze', 'muscle'];   // (the free game's cars; the rest come with the full game)
   // service: w = 1 - the row's state; f = (the car's worth / 68.000)^0.8 (the wash ^0.3); the wash (20 + 280 w) f, the body (150 +
   // 15.000 w^1.6) f, the engine and its oil (180 + 9.000 w^1.8) f; under 1.000 to 10, over it to 50 (coins); a full service 15 % off;
@@ -478,7 +481,7 @@
       if (el === 'nalepke') {   // (the stripes' colour and the car's number: out of the paint's menu (gone with N13) into the decals' drawer, free, at once; the user's decision 15. 12., N14)
         const sc = c.stripe === false ? 'off' : c.sc >= 0 ? c.sc : -1;
         html += '<div class="g-cx">' + (M().kit ? '<div class="g-vr"><span>' + esc(tr('Barva črt')) + '</span><button class="g-sa' + (sc === -1 ? ' sel' : '') + '" data-sc="-1">' + esc(tr('Samodejno')) + '</button>' +   // (the stripes' colour: a kit body's only, render.js kitBodyGeo)
-          COLORS.map((q, i) => '<button class="g-sw' + (sc === i ? ' sel' : '') + '" data-sc="' + i + '" style="background:' + CSS(q[0]) + '" aria-label="' + esc(tr(q[1])) + '"></button>').join('') +
+          offer(c.sc).map((i) => '<button class="g-sw' + (sc === i ? ' sel' : '') + '" data-sc="' + i + '" style="background:' + CSS(COLORS[i][0]) + '" aria-label="' + esc(tr(COLORS[i][1])) + '"></button>').join('') +
           '<button class="g-sa' + (sc === 'off' ? ' sel' : '') + '" data-sc="off">' + esc(tr('Brez črt')) + '</button></div>' : '') + '<div class="g-vr"><span>' + esc(tr('Številka')) + '</span><button class="g-sa" data-num="-1" aria-label="−">−</button><b class="g-nm">' + numOf(S.car) + '</b><button class="g-sa" data-num="1" aria-label="+">+</button></div></div>';
       }
       if (c.parts[el] && !isStock(el, c.parts[el])) html += '<div class="g-mx"><button data-mact="stock">↺ ' + esc(tr('SERIJSKO')) + '</button></div>';
