@@ -1175,7 +1175,7 @@
     const ok = D.open({
       root: app, view: v, izid: izid || null, from: () => $('.k-strip', app),
       start: (id) => { if (!G.karieraStart(id)) return false; started = true; if (NZ()) NZ().clear(); return true; },   // (refused: the game's toast says why, the valley stays)
-      act: (a) => { started = true; if (NZ()) NZ().clear(); dolShut(); G.act(a === 'sola-go' ? 'sola-kraj' : a); },   // (a place's own way in, SCHOOL: the map closed first; the drive's Nazaj comes back to the place, kraj)
+      act: (a) => { started = true; if (NZ()) NZ().clear(); dolShut(); G.act(a === 'sola-go' ? 'sola-kraj' : a === 'to-school' ? 'lekcije-kraj' : a); },   // (a place's own way in, SCHOOL: the map closed first; Nazaj after the drive and from the lessons comes back to the place, kraj)
       close: () => { if (!started && NZ()) NZ().drop('dolina'); if (!dolQuiet && app && app.isConnected && screen === 'title') render(true); },
     });
     if (ok === false) return false;
@@ -1183,7 +1183,7 @@
     if (NZ()) NZ().push('dolina', () => { if (dolOpen()) DO().close(true); });
     return true;
   }
-  // back at a place of the career's map (js/game.js: Nazaj after the drive begun in SCHOOL's window), from the title; false: no map
+  // back at a place of the career's map (js/game.js: Nazaj after the drive begun in SCHOOL's window or from the lessons opened there), from the title; false: no map
   function kraj(id) {
     if (!ready || screen !== 'title' || !dolCan()) return false;
     titleSub = 'career'; sheet = null; render();

@@ -9,7 +9,7 @@
 //   5. the picture as the plan (1280 × 720): each capsule its name and icon, all on the screen and none under the head; the head (CAREER
 //      ROOKIE, ★ N/M to CLUB, its bar, the coins); NEXT's badge; the lots (AtlasElementi.lots); TRAIN »In development«, closed by ×; a drag
 //      moves the camera; no new pictures while nothing moves
-//   6. SCHOOL: the drive through the school from its window and back to it (Nazaj), the lessons from there too
+//   6. SCHOOL: the drive through the school from its window and back to it (Nazaj), the lessons from there too, their Nazaj back to the window
 // (the data, the roads and the build without a browser: tests/kariera-atlas.test.js)
 // Run: node tests/browser/kariera-atlas.test.mjs
 import { serve, launch, openGame, simulate, checker } from './lib.mjs';
@@ -167,6 +167,24 @@ try {
   await page.waitForFunction(() => window.__game.screen === 'school' && !window.__game.race, null, { timeout: 60000 });
   const s5 = await school();
   T.check('OPEN: the Šola vožnje screen, the map closed; the drive begun there goes back there', !s4.open && !s5.open && s5.screen === 'school' && !s5.izid, JSON.stringify({ s4, s5 }));
+  // Nazaj on that screen: SCHOOL's window again (after the drive above and after a lesson too); opened any other way: the title, as before
+  const nazaj = async () => { await page.click('#s-school .btns [data-act="to-title"]'); await nearOn(); return school(); };
+  const inWin = (s) => s.open && s.screen === 'title' && !s.race && s.rows.length === 2 && s.near > 0;
+  const s6 = await nazaj();
+  await page.click('.atl-list [data-vhod="to-school"]');
+  await page.waitForFunction(() => window.__game.screen === 'school', null, { timeout: 30000 });
+  await page.click('#school-list [data-lesson="start"]');
+  await page.waitForFunction(() => window.__game.race && window.__game.screen === 'none', null, { timeout: 120000 });
+  await page.evaluate(() => window.__game.onAction('to-school'));
+  await page.waitForFunction(() => window.__game.screen === 'school' && !window.__game.race, null, { timeout: 60000 });
+  const s7 = await nazaj();
+  T.check('Nazaj from the lessons opened with OPEN: SCHOOL\'s window on the map again, after a drive and after a lesson', inWin(s6) && inWin(s7), JSON.stringify({ s6, s7 }));
+  await page.evaluate(() => { MenuAtlas.close(true); window.__game.onAction('to-title'); window.__game.onAction('to-school'); });
+  await page.waitForFunction(() => window.__game.screen === 'school', null, { timeout: 30000 });
+  await page.click('#s-school .btns [data-act="to-title"]');
+  await page.waitForFunction(() => window.__game.screen === 'title', null, { timeout: 30000 });
+  const s8 = await school();
+  T.check('the lessons opened another way: Nazaj to the title, no map', !s8.open && s8.screen === 'title', JSON.stringify(s8));
 
   T.check('no error in the console', errors.length === 0, errors.slice(0, 3).join(' | '));
 } finally {
