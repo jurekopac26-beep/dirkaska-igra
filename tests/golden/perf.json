@@ -175,11 +175,11 @@
   "jsMs": 0.94
  },
  "zandvoort": {
-  "calls": 200,
-  "maxCalls": 234,
-  "kverts": 399,
-  "maxKverts": 506,
-  "jsMs": 0.85
+  "calls": 204,
+  "maxCalls": 236,
+  "kverts": 401,
+  "maxKverts": 517,
+  "jsMs": 1.25
  },
  "santoantao": {
   "calls": 165,
