@@ -363,7 +363,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.box(1.45, 0.54, 0.02, 0.36, 0.1, 0.56, 0, AL, null, true, o);    // the head
           K.box(1.45, 0.64, 0.02, 0.26, 0.06, 0.52, 0, RD, null, true, o);   // the valve cover
           K.box(1.45, 0.24, -0.41, 0.36, 0.315, 0.3, 0, AL2, AL, true, o);   // the gearbox (its top the airbox's seat)
-          K.bar([1.3, 0.33, -0.56], [1.3, 0.33, -0.74], 0.022, IR, ob(3)); K.bar([1.22, 0.33, -0.34], [1.3, 0.33, 0.74], 0.022, IR, ob(3));   // the shafts: the short left one, the right one behind the block
+          K.bar([1.3, 0.33, -0.56], [1.3, 0.33, -0.74], 0.022, IR, ob(3)); for (const [a, b] of [[[1.28, -0.42], [1.22, -0.28]], [[1.22, -0.28], [1.22, 0.34]], [[1.22, 0.34], [1.3, 0.74]]]) K.bar([a[0], 0.33, a[1]], [b[0], 0.33, b[1]], 0.022, IR, ob(3));   // the shafts: the short left one, the right one out of the gearbox, straight behind the block, then to the wheel
           for (const z of CZ) K.bar([1.63, 0.59, z], [1.72, 0.5, 0.13 + z * 0.2], 0.022, EX, ob(3));   // the exhaust's runners into the turbine
           K.bar([1.74, 0.38, 0.17], [1.64, 0.19, 0.3], 0.035, EX, ob(3)); K.bar([1.64, 0.19, 0.3], [0.8, 0.19, 0.3], 0.035, EX, ob(3));   // the downpipe
           K.deli('turbo', () => {   // the turbo on the runners: the compressor (left), the turbine, the charge pipe to the intercooler (the garage's in their place: mounts.turbo)
