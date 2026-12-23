@@ -729,8 +729,8 @@ window.MENU = {
    "start": "Delgadim",
    "finish": "Ribeira Grande",
    "alt": [
-    672,
-    336
+    667,
+    333
    ]
   },
   "savusavu": {

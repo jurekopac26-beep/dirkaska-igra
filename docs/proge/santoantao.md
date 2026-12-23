@@ -2,14 +2,14 @@
 
 [← Vse proge](../../README.md#proge) · proga `santoantao` (`js/tracks/santoantao.js`)
 
-Tlakovana cesta EN1-SA-01 med Porto Novom in Ribeiro Grande na severovzhodu otoka Santo Antão, v pravem merilu: ozek greben Delgadim, kjer pobočji na obeh straneh ceste strmo padata v doline, nato severni odrastek grebena s šestimi serpentinami navzdol proti Ribeiri Grande in Atlantiku. Proga se začne na južnem koncu grebena (672 m, 17,1489° S, 25,0851° Z), gre čez sedlo Delgadim (652 m) na vrh grebena (710 m) in se po šestih serpentinah spusti nad Ribeiro Grande (336 m, 17,1731° S, 25,0737° Z): 4,96 km, 87 m vzpona in 423 m spusta. Za ciljem je ~256 m ceste za mesta avtov po dirki. Kartica proge je ena, na njej pa je stikalo **Dirka / Kronometer / Promet / Policija** (kot na Dadèsu):
+Tlakovana cesta EN1-SA-01 med Porto Novom in Ribeiro Grande na severovzhodu otoka Santo Antão, v pravem merilu: ozek greben Delgadim, kjer pobočji na obeh straneh ceste strmo padata v doline, nato severni odrastek grebena s šestimi serpentinami navzdol proti Ribeiri Grande in Atlantiku. Proga se začne na južnem koncu grebena (667 m, 17,1489° S, 25,0851° Z), gre čez sedlo Delgadim (648 m) na vrh grebena (714 m) in se po šestih serpentinah spusti nad Ribeiro Grande (333 m, 17,1731° S, 25,0737° Z): 4,96 km, 143 m vzpona in 477 m spusta. Za ciljem je ~256 m ceste za mesta avtov po dirki. Kartica proge je ena, na njej pa je stikalo **Dirka / Kronometer / Promet / Policija** (kot na Dadèsu):
 
 - **Dirka**: 21 tekmecev (v meniju *Opponents* od 0 do največ 60: za ciljem je le ~256 m ozke ceste; `maxRivals`), leteči start kot na vseh odprtih cestah, ena vožnja do cilja. Pod mestom so prevoženi kilometri in nadmorska višina, ki gre na tej progi gor in potem dol (`altTop`: višina v HUD gre do vrha grebena, ne le med višinama starta in cilja); po cilju vsak avto zapelje na svoje mesto ob cesti. Kvalifikacij ni (odprta cesta).
-- **Kronometer**: sam proti uri, štiri kontrolne točke z vmesnimi časi in višino, lestvica najboljših 10, duh in medalje (zlata 3:00, srebrna 3:10, bronasta 3:23, v dežju 3:49 / 4:00 / 4:18, izmerjeno znova na mokri cesti; zlato je čas relijskega avta na avtopilotu, kot na Vršiču).
+- **Kronometer**: sam proti uri, štiri kontrolne točke z vmesnimi časi in višino, lestvica najboljših 10, duh in medalje (zlata 3:00, srebrna 3:08, bronasta 3:22, v dežju 3:49 / 3:59 / 4:16, izmerjeno znova 23. 12. po novih višinah; zlato je čas relijskega avta na avtopilotu, kot na Vršiču).
 - **Promet**: dvoboj z enim tekmecem po odprti cesti: avtomobili in poltovornjaki, minibusi, ki vozijo ljudi med vasmi in pristaniščem, nekaj motoristov in tovornjakov; po kockah redki kolesarji.
 - **Policija**: beg pred policijo (pregon se začne že na štartu, pobegneš čez cilj). Patrulje imajo ob bokih modro progo z generičnim napisom POLÍCIA (brez imena ali znaka katere koli službe), v rezultatih pobega piše »Do Ribeire Grande v …«.
-- **Serpentine**: na pravi cesti niso oštevilčene; igra jih šteje od vrha navzdol (Serpentina 1–6). Pod uro se izpišejo z višino (Serpentina 1 · 680 m … Serpentina 6 · 374 m), še sedlo (Delgadim · 652 m), vrh grebena (Vrh grebena · 710 m) in dolina na cilju (Ribeira Grande · 343 m); komentator ima na tej progi svoje stavke ob startu, ob cilju in ob pobegu.
-- **Oblika in višine**: sredinska črta je iz OpenStreetMap (vsakih 5 m, zglajena), taka, kot je: kraki serpentin so najmanj 26 m narazen, konice imajo polmer 8,8 m in več. Prava cesta je široka ~6 m, v igri 9 m. Višine so iz višinskega modela Copernicus DEM GLO-30, ki ceste na ostrem grebenu ne vidi (30 m celice povprečijo padce na obeh straneh) in ne v usekih niže: profil se mu približa od spodaj, z naklonom največ 12 % in z bolj položnimi konicami serpentin (kot so zgrajene). Četrta serpentina je zadnji ovinek cik-caka treh ovinkov.
+- **Serpentine**: na pravi cesti niso oštevilčene; igra jih šteje od vrha navzdol (Serpentina 1–6). Pod uro se izpišejo z višino (Serpentina 1 · 681 m … Serpentina 6 · 378 m), še sedlo (Delgadim · 651 m), vrh grebena (Vrh grebena · 714 m) in dolina na cilju (Ribeira Grande · 342 m); komentator ima na tej progi svoje stavke ob startu, ob cilju in ob pobegu.
+- **Oblika in višine**: sredinska črta je iz OpenStreetMap (vsakih 5 m, zglajena), taka, kot je: kraki serpentin so najmanj 26 m narazen, konice imajo polmer 8,8 m in več. Prava cesta je široka ~6 m, v igri 9 m. Višine so iz višinskega modela Copernicus DEM GLO-30, ki ceste na ostrem grebenu ne vidi (30 m celice povprečijo padce na obeh straneh) in ne v usekih niže: profil se mu približa od spodaj, z naklonom največ 16 % (do 23. 12. 2026 12 %) in z bolj položnimi konicami serpentin (kot so zgrajene). Četrta serpentina je zadnji ovinek cik-caka treh ovinkov.
 
 Okolica (gradi jo svoj graditelj `buildSantoAntao` v `js/world-santoantao.js`; teren s pomožnimi funkcijami Vršiča in Los Caracoles kot Dadès, zidovi med kraki kot na prelazih, `js/world-prelaz.js` ostane nespremenjen):
 
@@ -30,13 +30,13 @@ Okolica (gradi jo svoj graditelj `buildSantoAntao` v `js/world-santoantao.js`; t
 
 ## Raziskava kraja (dodelava, viri)
 
-- **Lega**: severovzhod otoka Santo Antão (Zelenortski otoki, 17,15° S, 25,08° Z), greben Delgadim med pogorjem okrog Cove in dolino Ribeira Grande; cesta EN1-SA-01 (OSM) od 672 m čez vrh grebena (~710 m) do 336 m nad Ribeiro Grande, morje ~3 km severno.
+- **Lega**: severovzhod otoka Santo Antão (Zelenortski otoki, 17,15° S, 25,08° Z), greben Delgadim med pogorjem okrog Cove in dolino Ribeira Grande; cesta EN1-SA-01 (OSM) od 667 m čez vrh grebena (~714 m) do 333 m nad Ribeiro Grande, morje ~3 km severno.
 - **Podnebje**: suho tropsko (Köppen BWh/BSh na nižinah, na grebenih vlažnejše); vse leto stalni severovzhodni pasat, ki na grebenih in prelazih piha najmočneje, vlago nosi na severovzhodno stran otoka (zato je ta stran zelena, jugozahodna gola); deževje kratko, avgust–oktober; nad morjem meglica pasata in pogosti oblaki na grebenih (vir: Wikipedia, »Santo Antão, Cape Verde«, »Climate of Cape Verde«, CC BY-SA 4.0).
 - **Kamnine in prst**: mlad vulkanski otok (bazalti, fonoliti, piroklastični tufi), globoko vrezane doline (»ribeiras«), rdečerjava prst; struge so večino leta suhe (vir: Wikipedia, »Santo Antão«, CC BY-SA 4.0; OSM `waterway=stream` brez stalnih voda ob progi).
 - **Rastje**: travišča in grmovje, pogozdeni pasovi (evkalipt, cipresa, akacija, bor) na grebenih nad 600 m, terase s polji v dolinah (ESA WorldCover 2021, CC BY 4.0; model višine krošenj kot doslej; Wikipedia).
 - **Gradnja**: ozka cesta, vsa tlakovana z bazaltnimi kockami, nizki kamniti zidovi na robu; majhne hiše z ravnimi strehami, raztresene po pobočjih in v zaselkih pod grebenom (OSM `building`).
 - **Življenje ob cesti**: koze in osli, pešpoti po grebenu, minibusi med vasmi (Wikipedia; OSM `highway=path`).
-- **Zvok kraja**: pasat (stalen, s sunki; najmočnejši na golem grebenu Delgadim, slabši v serpentinah pod zavetjem pobočja), suho šumenje trave in grmovja, zaselki pod cesto; brez potokov in slapov ob progi; morje je predaleč, da bi se slišalo. V igri: lega in višina kraja v `js/sfx-okolje.js` (`PLACE`: 17,15°, višina starta 672 m, kjer je y = 0), morje med velikimi vodami (`SEA`), da veter dobi morski del. Pasat ne poneha: `windMin: 0.32` v `js/tracks/santoantao.js` je spodnja meja vetra po vsej progi (pod drevesi manj); veter se zdaj sliši po vsej dolžini (`node tools/zvoki-pasovi.mjs santoantao`), prej le na grebenu.
+- **Zvok kraja**: pasat (stalen, s sunki; najmočnejši na golem grebenu Delgadim, slabši v serpentinah pod zavetjem pobočja), suho šumenje trave in grmovja, zaselki pod cesto; brez potokov in slapov ob progi; morje je predaleč, da bi se slišalo. V igri: lega in višina kraja v `js/sfx-okolje.js` (`PLACE`: 17,15°, višina starta 667 m, kjer je y = 0), morje med velikimi vodami (`SEA`), da veter dobi morski del. Pasat ne poneha: `windMin: 0.32` v `js/tracks/santoantao.js` je spodnja meja vetra po vsej progi (pod drevesi manj); veter se zdaj sliši po vsej dolžini (`node tools/zvoki-pasovi.mjs santoantao`), prej le na grebenu.
 - **Svetloba po kraju**: kot na Pikes Peaku se svetloba spreminja z višino kamere (`saLight` v `js/render.js`). Nižje v serpentinah je zrak jasnejši, sonce toplejše, prst toplejša. Na grebenu (zgornjih ~20 % višine proge) je oblak pasata, na vsaki dirki enak (`SA_CLOUD`): bledo siva megla bliže, sonce šibkejše, barve manj nasičene. Ponoči, ob mraku in v dežju je učinek manjši ali ga ni. Brez novih klicev risanja. Jakost izbere Matej na strani Odločitve (A rahel oblak 0,55, B gost 1, C brez 0; slika C/A/B na veji `claude/kanal-croatiadata`, `docs/kanali/slike/croatiadata/santoantao-svetloba.webp`); v igri je A. Vir: »Podnebje« zgoraj.
 - **Zanimivosti do 60 m** (OSM): sedlo Delgadim z razglediščema (`tourism=viewpoint`) in tablo, skalna stena (`natural=cliff`, ~12 m od ceste pri ~475 m), vrh grebena, šest serpentin, gola skala (`natural=bare_rock`, ~33 m, pri ~2530 m), cesta po vrhu grebena (`natural=ridge`, pri ~3070 m), osamljeno drevo na grebenu; zaselkov do 60 m ni (Lugar de Guene ~420 m, Longueira ~700 m), zato so zaselki samo v daljavi; na preletu proge (`fly`) so napisi: Sedlo Delgadim, Vrh grebena, Šest serpentin, Gola skala, Po grebenu, Spust proti Ribeiri Grande (skalna stena pri ~475 m je preblizu sedla, da bi imela svoj napis).
 
@@ -47,52 +47,54 @@ Vsa proga za avtom (`chase`), posnetek na ~100 m pred popravkom in po njem. Levo
 - **Cesta in priključki**: os je povsod do 2,8 m od OSM; do 60 m ni priključka za vozila. Pešpoti w649221182 in w649221183, razgledišči, tabla, drevo, stene in gola skala so v igri.
 - **Stavbe**: v OSM do 60 m od ceste ni nobene, zato ocene ni (»–«); hišica in šotori ob startu so oprema dirke. Drevesnica (w637237181) je ~63 m levo pri ~2450 m, zunaj pasu.
 - **Ograje, robniki, table**: OSM jih ob tej cesti nima vpisanih; kje v resnici stojijo zidovi, koliko so pobeljeni in katere table so ob cesti, je **neznano**.
-- **Višina ceste** proti GLO-30: razlika povprečno +0,3 m, srednja kvadratna 12 m, največ +40 in −29 m. Celica 30 m na ostrem grebenu ceste ne vidi, zato to ni dokazana napaka (»Oblika in višine«); sprememba bi spremenila vožnjo.
+- **Višina ceste** proti GLO-30 (po izbiri 2 B): razlika povprečno 0,0 m, srednja kvadratna 9,2 m, največ +35 in −24 m, naklon do 16 % (prej +1,3 m, 12,2 m, +42 in −29 m, do 12 %). Še bližje bi šlo samo z večjim naklonom; celica 30 m na ostrem grebenu ceste ne vidi, zato preostanek ni dokazana napaka.
 - **Popravljeno**: samo konci treh podpornih zidov. Vzrok: brežina se pri razprtih prerezih zunaj zavoja vzdolž ceste ni dovolj raztegnila, lice zidu pa se je končalo, preden so se tla dvignila. Os, širina, ograje in trki so enaki.
 - **Krošnje ob ograji** (~1600 m levo): drevesa po modelu krošenj, ki bi s krošnjo segla čez črto ograje, se ne narišejo (dve ob progi). Osamljena akacija z zemljevida pri ~1130 m levo ostane; krošnja sega ~1,3 m čez ograjo, ne nad asfalt.
 
 | m | Levo do 60 m | Desno do 60 m | Višina ceste − GLO-30 (m, na začetku odseka) | Cesta | Objekti ob cesti | Stavbe | Rastje |
 |---|---|---|---|---|---|---|---|
-| 0–200 | skalnato pobočje navzgor, bela hišica in šotori ob startu | zid, strm padec, akacije, gledalci | −6 | 4 | 4 | 4 | 4 |
-| 200–400 | greben: terasa razgledišča, tabla kraja, tla položna, dlje padec | zid, razgledišče, strm padec | −14 | 4 | 4 | – | 4 |
-| 400–600 | nizek zid, padec | v ovinku pobeljen zid, za njim rob grebena | +27 | 4 | 4 | – | 4 |
-| 600–800 | zid se konča v tleh, položna trava | trava in grmičevje, dlje padec; koze | −15 | 4 | 4 | – | 4 |
-| 800–1000 | zid, rdečerjavo pobočje navzgor | pobeljen zid, tabla, strm padec | −5 | 4 | 4 | – | 4 |
-| 1000–1200 | pobočje navzgor, skale (1. serpentina) | pobeljen zid v ovinku, padec | −2 | 4 | 4 | – | 4 |
-| 1200–1400 | pobeljen zid v ovinku (2. serpentina), položno | podporni zid zgornjega kraka (popravljen konec); kratek kos ograje | +13 | 4 | 3 | – | 4 |
-| 1400–1600 | podporni zid, pod njim drugi krak ceste | pobočje navzgor, skale in grmičevje | −3 | 4 | 4 | – | 4 |
-| 1600–1800 | notranja stran 3. serpentine, grmičevje v senci | pobeljen zid, padec, akacije | −2 | 4 | 4 | – | 4 |
-| 1800–2000 | pobeljen zid, pobočje navzgor | usek brez zidu, kratek kos ograje na 1880 m | −12 | 4 | 3 | – | 4 |
-| 2000–2200 | pobeljen zid, ograja v dveh kosih | pobeljen zid, usek; modri portal | −16 | 4 | 3 | – | 4 |
-| 2200–2400 | trava, akacije, padec | zid, skale, položno | +4 | 4 | 4 | – | 4 |
-| 2400–2600 | zid, padec, posamezna drevesa | trava, grmičevje; gola skala iz OSM ~33 m pri ~2530 m | +17 | 4 | 4 | – | 4 |
-| 2600–2800 | pobeljen zid, padec | zid, rdečerjavo pobočje navzgor | +7 | 4 | 4 | – | 4 |
-| 2800–3000 | pobeljen zid, gosto grmičevje v padcu | rdečerjava prst, koze | +3 | 4 | 4 | – | 4 |
-| 3000–3200 | zid v dveh kosih, padec, akacije | zid, pobočje navzgor; na 3040 m kratek kos | 0 | 4 | 3 | – | 4 |
-| 3200–3400 | padec, ciprese in akacije, skale | zid, travnato pobočje navzgor, akacija | −2 | 4 | 4 | – | 4 |
+| 0–200 | skalnato pobočje navzgor, bela hišica in šotori ob startu | zid, strm padec, akacije, gledalci | −7 | 4 | 4 | 4 | 4 |
+| 200–400 | greben: terasa razgledišča, tabla kraja, tla položna, dlje padec | zid, razgledišče, strm padec | −9 | 4 | 4 | – | 4 |
+| 400–600 | nizek zid, padec | v ovinku pobeljen zid, za njim rob grebena | +22 | 4 | 4 | – | 4 |
+| 600–800 | zid se konča v tleh, položna trava | trava in grmičevje, dlje padec; koze | −12 | 4 | 4 | – | 4 |
+| 800–1000 | zid, rdečerjavo pobočje navzgor | pobeljen zid, tabla, strm padec | −9 | 4 | 4 | – | 4 |
+| 1000–1200 | pobočje navzgor, skale (1. serpentina) | pobeljen zid v ovinku, padec | +1 | 4 | 4 | – | 4 |
+| 1200–1400 | pobeljen zid v ovinku (2. serpentina), položno | sklenjen svetel zid v notranjosti ovinka, za njim podporni zid zgornjega kraka | +8 | 4 | 4 | – | 4 |
+| 1400–1600 | podporni zid, pod njim drugi krak ceste | pobočje navzgor, skale in grmičevje | −2 | 4 | 4 | – | 4 |
+| 1600–1800 | notranja stran 3. serpentine, grmičevje v senci | pobeljen zid, padec, akacije | −1 | 4 | 4 | – | 4 |
+| 1800–2000 | pobeljen zid, sklenjen tudi v notranjosti ovinka; pobočje navzgor | usek brez zidu | −2 | 4 | 4 | – | 4 |
+| 2000–2200 | pobeljen zid, sklenjen do ~2120 m | sklenjen pobeljen zid od ~2010 m, usek; modri portal | −9 | 4 | 4 | – | 4 |
+| 2200–2400 | trava, akacije, padec | zid, skale, položno | +3 | 4 | 4 | – | 4 |
+| 2400–2600 | zid, padec, posamezna drevesa | trava, grmičevje; gola skala iz OSM ~33 m pri ~2530 m | +9 | 4 | 4 | – | 4 |
+| 2600–2800 | pobeljen zid, padec | zid, rdečerjavo pobočje navzgor | +1 | 4 | 4 | – | 4 |
+| 2800–3000 | pobeljen zid, gosto grmičevje v padcu | rdečerjava prst, koze | +4 | 4 | 4 | – | 4 |
+| 3000–3200 | sklenjen zid do ~3140 m, padec, akacije | zid, pobočje navzgor | 0 | 4 | 4 | – | 4 |
+| 3200–3400 | padec, ciprese in akacije, skale | zid, travnato pobočje navzgor, akacija | −1 | 4 | 4 | – | 4 |
 | 3400–3600 | položna trava, koze | rdečerjava prst, ciprese, skale | 0 | 4 | 4 | – | 4 |
-| 3600–3800 | pobeljen zid, padec (4. serpentina pri 3694 m) | ograja in lok zidu v notranjosti ovinka se ne stikata | +1 | 4 | 3 | – | 4 |
-| 3800–4000 | pobeljen zid, strm padec | zid, pobočje navzgor | −12 | 4 | 4 | – | 4 |
-| 4000–4200 | zid, padec, skale | trava, grmičevje, kontrolni portal | 0 | 4 | 4 | – | 4 |
+| 3600–3800 | pobeljen zid, padec (4. serpentina pri 3694 m) | sklenjen zid v notranjosti ovinka | −2 | 4 | 4 | – | 4 |
+| 3800–4000 | pobeljen zid, strm padec | zid, pobočje navzgor | −10 | 4 | 4 | – | 4 |
+| 4000–4200 | zid, padec, skale | trava, grmičevje, kontrolni portal | −1 | 4 | 4 | – | 4 |
 | 4200–4400 | rdečerjavo pobočje, skale, padec (5. serpentina pri 4279 m) | trava, skala, grmičevje | 0 | 4 | 4 | – | 4 |
-| 4400–4600 | pobeljen zid, spodaj krak ceste; podporni zid (popravljen konec) | zid, temno pobočje navzgor; kosi ograje 4470–4530 m | −2 | 4 | 3 | – | 4 |
-| 4600–4800 | notranja stran 6. serpentine: lok zidu in ograje, ljudje | pobeljen zid, padec | −11 | 4 | 4 | – | 4 |
-| 4800–4960 | zid, strmo skalnato pobočje navzgor | pobeljen zid, zelo strm padec, gledalci do cilja | +11 | 4 | 4 | – | 4 |
+| 4400–4600 | sklenjen pobeljen zid, spodaj krak ceste; podporni zid | sklenjen zid od ~4370 m, temno pobočje navzgor | −2 | 4 | 4 | – | 4 |
+| 4600–4800 | notranja stran 6. serpentine: lok zidu in ograje, ljudje | pobeljen zid, padec | −8 | 4 | 4 | – | 4 |
+| 4800–4960 | zid, strmo skalnato pobočje navzgor | pobeljen zid, zelo strm padec, gledalci do cilja | +6 | 4 | 4 | – | 4 |
 
-Objekti 3 (1200, 1800, 2000, 3000, 3600, 4400 m): ograja na notranji strani ostrih zavojev se konča v kratkih ločenih kosih ali se kosi križajo. Ograja je tudi rob za trke, zato je to vprašanje, ne popravek.
+Objekti so bili pri 1200, 1800, 2000, 3000, 3600 in 4400 m ocenjeni s 3 (kratki ločeni ali križajoči se kosi ograje); po izbiri 1 B so zidovi sklenjeni.
 
-**Vprašanja za uporabnika** (slika kaže stanje A, možnost B ni narisana)
+**Odločeno 23. 12. 2026: 1 B, 2 B, 3 B** (vprašanja `santoantao-realizem-2312`, stanje A na [sliki](../slike/santoantao/vprasanja-2312.webp))
 
-![Ograje pri 1215, 3600 in 4500 m, podporni zid pri 4720 m](../slike/santoantao/vprasanja-2312.webp)
+![Prej in potem pri 1190, 3580, 4500 in 4700 m](../slike/santoantao/odgovori-2312.webp)
 
-1. Ograja v notranjosti ostrih zavojev (1215, 1240, 1880, 2050, 3040, 3600, 4470–4530 m): **A** ostane, **B** kosi se povežejo v en zid z lepim koncem (spremeni se rob za trke na teh mestih).
-2. Višina ceste (največja razlika proti GLO-30 +40 m): **A** ostane gladek profil z naklonom do 12 %, **B** cesta bliže modelu (spremeni vožnjo in čase medalj).
-3. Visoki podporni zidovi v senci so skoraj črni: **A** ostanejo, **B** svetlejši bazalt v senci.
+1. **Zid v notranjosti ostrih zavojev** (1 B): na sedmih mestih (`walls` v `js/tracks/santoantao.js`) je en sklenjen zid z enakomernim lokom; je tudi rob za trke, v konicah 7,7–10,5 m od osi (prej neenakomerno do ~15 m). Drugje je rob enak.
+2. **Višina ceste** (2 B, spremeni vožnjo): bliže modelu, naklon do 16 % (`GMAX` v `tools/santoantao/build.py`), na spustu nekaj kratkih vzponov, ki jih ima tudi model. Start 667 m, vrh 714 m, cilj 333 m; os, širina in dolžina so enake. Medalje so izmerjene znova, rekordi in duhovi so ločeni od stare ceste (`recId: 'santoantao2'`).
+3. **Kamen zidov** (3 B): svetlejši bazalt; senčna stena pri 4700 m je na posnetku za ~55 % svetlejša (povprečna svetlost 41 → 64 od 255), še vedno pa temna, ker je v senci. Novi zidci na strmih brežinah ne mečejo sence skozi zemljo na spodnji krak.
+
+Predogled in zemljevid proge v meniju sta slikana pred novimi višinami.
 
 Ponoči ter v dežju (pokončno) sta pogledani samo mesti 1260 in 4720 m, brez napak. Ni preverjeno: ostala proga ponoči in v dežju; migotanje med vožnjo (posnetki so mirni).
 
-Obremenitev telefona (`tests/golden/perf.json`, nizka podrobnost): 23. 12. 2026 izmerjeno v povprečju 165 klicev risanja in 482 tisoč oglišč, največ 196 klicev in 650 tisoč oglišč (pred dodelavo bankine 158 in 442 tisoč, največ 187 in 594 tisoč); po popravku koncev podpornih zidov 166 in 482 tisoč, največ 196 in 652 tisoč.
+Obremenitev telefona (`tests/golden/perf.json`, nizka podrobnost): 23. 12. 2026 izmerjeno v povprečju 165 klicev risanja in 482 tisoč oglišč, največ 196 klicev in 650 tisoč oglišč (pred dodelavo bankine 158 in 442 tisoč, največ 187 in 594 tisoč); po popravku koncev podpornih zidov 166 in 482 tisoč, največ 196 in 652 tisoč. Po izbirah 1 B, 2 B, 3 B 158 in 473 tisoč v povprečju (`tests/browser/perf.test.mjs`, v meji).
 
 Podatke proge pripravijo orodja `tools/proga-podatki.py` (nastavitve v `tools/santoantao/config.json`), `tools/santoantao/build.py` (`python3 -I tools/santoantao/build.py`: podatkovni blok in višine `SANTOANTAO_H` v `js/tracks/santoantao.js`; `--png` načrt in profil) in za drevesa ob cesti `tools/santoantao/krosnje.py` (`python3 -I tools/santoantao/krosnje.py`: `krosnje.png` in blok krošenj `ch` v `js/tracks/santoantao.js`; `--zapisi` samo blok). Vire glej v `README.md` pod »Zasluge«.
 
-- **Izletna cona** (izmerjeno v igri 2. 12. 2026: `node tools/izletna-cona.js santoantao`): pregrada do 3 m od roba asfalta na 24 % dolžine (levo 10 %, desno 15 %, obe 0 %; povprečno 7,7 m od roba), manj kot polovica: izletna cona je.
+- **Izletna cona** (izmerjeno v igri 23. 12. 2026: `node tools/izletna-cona.js santoantao`): pregrada do 3 m od roba asfalta na 24 % dolžine (levo 9 %, desno 15 %, obe 0 %; povprečno 7,5 m od roba), manj kot polovica: izletna cona je.

@@ -408,7 +408,7 @@
       const offs = [-w, -w * 0.5, 0, w * 0.5, w], tileL = 2.4, kerbL = 3.8;
       const shade = (i, o) => { const rl = T.rl[i]; let k = 0.94 - 0.07 * Math.exp(-((o - rl - 0.9) * (o - rl - 0.9)) / 0.6) - 0.07 * Math.exp(-((o - rl + 0.9) * (o - rl + 0.9)) / 0.6); if (Math.abs(o) > w * 0.86) k -= 0.04;
         k *= 0.95 + 0.1 * P.n2(T.px[i] * 0.5 + o, T.pz[i] * 0.5); return [k, k, k * 1.02]; };
-      const kc = [1.12, 1.1, 1.08], wallC = [0.4, 0.39, 0.37], copeC = [0.55, 0.54, 0.51];
+      const kc = [1.12, 1.1, 1.08], wallC = [0.62, 0.6, 0.56], copeC = [0.72, 0.7, 0.66];
       const straw = (x, z, k) => {   // the verge from the kerb to the barrier line (the user's choice, card `bankina 1`): dry straw-coloured grass, the soil showing in places, a little dustier by the kerb
         const a = P.n6(x, z), b = P.n2(x, z), t = clamp(0.5 + (b - 0.5) * 1.1, 0.1, 0.9), q = 0.9 + 0.2 * a, d = (k ? 0.12 : 0.3) * (0.6 + 0.8 * a);
         return [lerp(lerp(0.55, 0.43, t), 0.47, d) * q, lerp(lerp(0.51, 0.44, t), 0.39, d) * q, lerp(lerp(0.34, 0.27, t), 0.3, d) * q]; };
@@ -464,7 +464,7 @@
     }
 
     /* ---- scenery (vertex coloured, 110 m chunks) ---- */
-    const scen = new Chunks(110), ban = new GB(true), ban2 = new GB(true), W1 = [1, 1, 1];   // (ban: the race's boards, ban2: the signs)
+    const scen = new Chunks(110), scenN = new Chunks(110), ban = new GB(true), ban2 = new GB(true), W1 = [1, 1, 1];   // (ban: the race's boards, ban2: the signs)
     const onSide = (s, side, extra) => { const i = T.idx(s), o = side * ((side > 0 ? T.br[i] : T.bl[i]) + extra); return [T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o, i]; };
     const fans = [[0.84, 0.16, 0.14], [0.95, 0.95, 0.94], [0.12, 0.26, 0.56], [0.97, 0.82, 0.1], [0.18, 0.46, 0.3], [0.5, 0.32, 0.2], [0.12, 0.14, 0.2], [0.86, 0.62, 0.42], [0.46, 0.66, 0.86], [0.7, 0.2, 0.36]];
     const CR = crowdCtx({ gH: caGround, near: (x, z) => vrNear(x, z).dd, excluded, maxSlope: 0.6, water: () => false, shirts: fans }), crSoft = new Set();
@@ -583,18 +583,28 @@
       for (let i = 0; i < N; i += 2) for (const side of [-1, 1]) { const bar = side > 0 ? T.br[i] : T.bl[i];
         for (const d of [4, 8, 13, 19, 26]) { const o = side * (bar + d);
           if (caGround(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o) < T.hy[i] - (d <= 8 ? 2.4 : 2.4 + (d - 8) * 0.35)) { need[side > 0 ? 1 : 0][i] = 1; if (i + 1 < N) need[side > 0 ? 1 : 0][i + 1] = 1; break; } } }
-      const iS0 = T.idx(sStart + 30), iS1 = T.idx(sFin - 30), white = [0.9, 0.89, 0.85], stone = [0.4, 0.39, 0.37], back = [0.34, 0.33, 0.31];
+      const iS0 = T.idx(sStart + 30), iS1 = T.idx(sFin - 30), white = [0.9, 0.89, 0.85], stone = [0.54, 0.525, 0.49], back = [0.46, 0.45, 0.42];
+      // the ground casts no shadow, so a wall on a steep bank would throw its own through the bank onto the leg below: a sun's ray (def.look.sunOff)
+      // from the coping at sample i that goes into the ground and comes out again within 60 m: that piece of the new walls casts none (scenN),
+      // nor does the one on the top of a retaining wall (a thin arc on the leg below, the wall under it casting nothing)
+      const noSh = [new Uint8Array(N), new Uint8Array(N)], SO = def.look.sunOff, sh = Math.hypot(SO[0], SO[2]);
+      const sunThrough = (i, o) => { let un = false;
+        for (let k = 1; k < 60; k++) { const d = T.hy[i] + 0.6 - SO[1] / sh * k - caGround(T.px[i] + T.nx[i] * o - SO[0] / sh * k, T.pz[i] + T.nz[i] * o - SO[2] / sh * k); if (d < -0.8) un = true; else if (un && d > 0.3) return true; }
+        return false; };
       const nearPad = (i) => { for (const p of views) if (Math.hypot(T.px[i] - p.x, T.pz[i] - p.z) < p.r + 4) return true; return false; };
       for (const side of [-1, 1]) {
         const si = side > 0 ? 1 : 0, nd = need[si], bar = side > 0 ? T.br : T.bl;
         for (let i = 0; i < N; i++) if (i < iS0 || i > iS1 || nearPad(i) || bk[si][i]) nd[i] = 0;
+        for (const [a, b, sd, , e] of def.walls || []) if ((sd > 0 ? 1 : 0) === si) {   // (the inside of the tight bends: one joined parapet, on over the top of a retaining wall it meets)
+          let i = T.idx(sStart + a - (e || 20)), j = T.idx(sStart + b + (e || 20)); while (i > iS0 && bk[si][i]) i--; while (j < iS1 && bk[si][j]) j++;
+          for (; i <= j; i++) { nd[i] = 1; if (bk[si][i] || sunThrough(i, side * (bar[i] + 0.3))) noSh[si][i] = 1; } }
         for (let i = 1, last = -1; i < N; i++) { if (nd[i]) { if (last >= 0 && i - last > 1 && i - last < 12) for (let k = last; k < i; k++) nd[k] = 1; last = i; } }
         for (let i = 0; i < N;) { if (!nd[i]) { i++; continue; } let j = i; while (j < N && nd[j]) j++; if (j - i < 6) for (let k = i; k < j; k++) nd[k] = 0; i = j; }
         nRail += nd.reduce((a, b) => a + b, 0);
         const Q = (i, y, e) => { const o = side * (bar[i] + 0.15 + (e || 0)); return [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o]; };
         for (let i = 0; i < N - 1; i++) {
           if (nd[i] && nd[i + 1]) {   // the parapet: its face to the road in stones of a shade each, its top (whitewashed in 2 m blocks round the hairpins), the back
-            const g = scen.get(T.px[i], T.pz[i]), blk = Math.floor(i * T.ds / 2), q = 0.9 + 0.16 * rpHash(blk, 83 + si), fc = [stone[0] * q, stone[1] * q, stone[2] * q];
+            const g = (noSh[si][i] ? scenN : scen).get(T.px[i], T.pz[i]), blk = Math.floor(i * T.ds / 2), q = 0.9 + 0.16 * rpHash(blk, 83 + si), fc = [stone[0] * q, stone[1] * q, stone[2] * q];
             const tc = hp[i] && blk % 2 ? white : [stone[0] * q * 1.2, stone[1] * q * 1.2, stone[2] * q * 1.2];
             const h0 = i > 0 && nd[i - 1] ? 0.6 : -0.12, h1 = i + 2 < N && nd[i + 2] ? 0.6 : -0.12;   // (its ends slope down into the ground)
             const a = Q(i, -0.2), b = Q(i + 1, -0.2), c = Q(i + 1, h1), d = Q(i, h0);
@@ -769,7 +779,7 @@
        the camera); finish the meshes ---- */
     const FAR = API.irFar ? API.irFar(saFarCol) : null; if (FAR) { FAR.mesh.visible = false; root.add(FAR.mesh); out.dyn.irFar = FAR; }   // (hidden until the first World.update)
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
-    scen.addTo(sceneryGroup, matV, true, true);
+    scen.addTo(sceneryGroup, matV, true, true); scenN.addTo(sceneryGroup, matV, false, true);
     const bm = addM(ban, new THREE.MeshLambertMaterial({ map: saAtlas(cpAlt, fmtAlt(T.altAt(T.hy[T.finishIdx]))), side: THREE.FrontSide }), true); if (bm) bm.castShadow = false;
     const bm2 = addM(ban2, new THREE.MeshLambertMaterial({ map: saAtlas2(), side: THREE.FrontSide }), true); if (bm2) bm2.castShadow = false;
     crowdFinish(CR, root, out);
