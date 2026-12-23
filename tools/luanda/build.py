@@ -281,6 +281,9 @@ def car_parks():
 # the row of concrete blocks between the two carriageways (OSM barrier=block, ways 530916963 and 530916950), metres along the road's line
 BLOCKS = DEC['bloki']
 
+LONG_BLD = [4, 0]   # (luanda.json's bld: OSM way 371901332, building=office, 86 m; and the building at the footbridge's other end, 151 m)
+
+
 def build_world():
     P = LINE; M = 800
     x0 = math.floor((P[:, 0].min() - M) / 32) * 32; z0 = math.floor((P[:, 1].min() - M) / 32) * 32
@@ -328,6 +331,10 @@ def build_world():
         'pas': lanes(), 'nas': nas, 'nasK': opposite_ends(nas), 'most': bridge_ends(nas), 'loc': BLOCKS,
         'sem': [r[0] for r in DEC['naCesti'] if r[1] == 'traffic_signals'],
         'park': car_parks(), 'zel': [[k, [round(v, 1) for v in xy]] for k, _, xy in DEC['zelenje']],
+        # the user's decision luanda-brv C (23. 12. 2026): trg: the square's outline (OSM place=square, the pedestrian area's outer ring; its lawns are in zel);
+        # brv: the footbridge between two buildings [x, z, x, z]; dol: the two buildings it joins, both longer than 70 m [index in bld, outline or 0 (a rectangle)]
+        'trg': [xy for _, xy in DEC.get('trgi', [])], 'brv': [xy for _, xy in DEC.get('brvi', [])],
+        'dol': [[i, next((pl(o[1]) for o in J['bldOutline'] if o[0] == i), 0)] for i in LONG_BLD],
     }
     src = HEAD + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n'
     path = os.path.join(ROOT, 'js', 'data', 'luanda.js'); open(path, 'w').write(src)

@@ -144,6 +144,15 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   check('lawns, parks and woods from OSM (LD.zel): as many as in osm-dec.json, closed outlines of the kinds 1-3; the world leaves its added houses off lawns and parks',
     W.zel.length === DEC.zelenje.length && W.zel.length > 30 && W.zel.every(([k, xy], i) => k === DEC.zelenje[i][0] && k >= 1 && k <= 3 && xy.length >= 8 && xy.length % 2 === 0 && xy[0] === xy[xy.length - 2] && xy[1] === xy[xy.length - 1]) &&
     /LD\.zel/.test(txt) && /brez: nBrez/.test(txt), `${W.zel.length} outlines`);
+  // (the square, the two long office buildings and the footbridge between them: docs/proge/luanda.md, »Stavbi, brv in tlakovan trg«)
+  const brv = W.brv[0], dolP = W.dol.map(([i, xy]) => { const B = W.bld[i], pts = []; if (xy) for (let k = 0; k + 1 < xy.length; k += 2) pts.push([xy[k], xy[k + 1]]);
+    else { const ca = Math.cos(B[4]), sa = Math.sin(B[4]); for (const [u, v] of [[1, 1], [1, -1], [-1, -1], [-1, 1]]) pts.push([B[0] + ca * u * B[2] / 2 - sa * v * B[3] / 2, B[1] + sa * u * B[2] / 2 + ca * v * B[3] / 2]); } return pts; });
+  const toP = (pts, x, z) => { let m = 1e9; for (let k = 0; k < pts.length; k++) { const a = pts[k], c = pts[(k + 1) % pts.length], dx = c[0] - a[0], dz = c[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1))); m = Math.min(m, Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t)); } return m; };
+  check('the square, the footbridge and the two long buildings it joins, from OSM (LD.trg, LD.brv, LD.dol): the bridge\'s ends on the buildings\' outlines; the heights and the paving marked as estimates',
+    W.trg.length === DEC.trgi.length && W.trg.length === 1 && W.trg[0].length >= 8 && W.brv.length === DEC.brvi.length && W.brv.length === 1 && W.dol.length === 2 &&
+    W.dol.every(([i]) => Math.max(W.bld[i][2], W.bld[i][3]) > 70) && toP(dolP[0], brv[0], brv[1]) < 1.5 && toP(dolP[1], brv[brv.length - 2], brv[brv.length - 1]) < 1.5 &&
+    /LD\.trg/.test(txt) && /LD\.brv/.test(txt) && /LD\.dol/.test(txt) && /BRV_Y = [\d.]+, BRV_W = [\d.]+;\s+\/\/ \(.*estimates/.test(txt) && /dolgeHise: nDolF/.test(txt),
+    `bridge ${Math.hypot(brv[brv.length - 2] - brv[0], brv[brv.length - 1] - brv[1]).toFixed(1)} m, its ends ${toP(dolP[0], brv[0], brv[1]).toFixed(1)} and ${toP(dolP[1], brv[brv.length - 2], brv[brv.length - 1]).toFixed(1)} m from the outlines`);
 }
 
 console.log(`\n${n - bad}/${n} OK`);

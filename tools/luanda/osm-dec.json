@@ -1,5 +1,5 @@
 {
-  "vir": "© OpenStreetMap contributors (ODbL 1.0), API 0.6, 22. 12. 2026, v okviru luanda.json (tools/luanda/osm-dec.py). naCesti: vozlišča na voznem pasu proge [m vzdolž črte, vrsta, crossing]; parkirisca: amenity=parking do 45 m od proge, nad 100 m2, poenostavljeno na 0,6 m [način OSM, [x, z, …]]; bloki: barrier=block do 15 m levo od proge [od, do, m vzdolž črte]; zelenje: 1 landuse=grass, 2 leisure=park/garden, 3 landuse=forest/natural=wood do 90 m od proge [vrsta, način OSM, [x, z, …]]; mostovi (23. 12. 2026): cestni mostovi (bridge=yes, enosmerni), ki se končajo do 40 m od proge [način OSM, pasovi, [x, z, …], [[m vzdolž mostu, highway prečkane poti], …]]",
+  "vir": "© OpenStreetMap contributors (ODbL 1.0), API 0.6, 22. 12. 2026, v okviru luanda.json (tools/luanda/osm-dec.py). naCesti: vozlišča na voznem pasu proge [m vzdolž črte, vrsta, crossing]; parkirisca: amenity=parking do 45 m od proge, nad 100 m2, poenostavljeno na 0,6 m [način OSM, [x, z, …]]; bloki: barrier=block do 15 m levo od proge [od, do, m vzdolž črte]; zelenje: 1 landuse=grass, 2 leisure=park/garden, 3 landuse=forest/natural=wood do 90 m od proge [vrsta, način OSM, [x, z, …]]; mostovi (23. 12. 2026): cestni mostovi (bridge=yes, enosmerni), ki se končajo do 40 m od proge [način OSM, pasovi, [x, z, …], [[m vzdolž mostu, highway prečkane poti], …]]; trgi (23. 12. 2026): place=square, zunanji obroč peš površine (relacija 7635415, highway=pedestrian, area=yes; oznake surface ni) [način OSM, [x, z, …]]; brvi: highway=footway, bridge=yes med stavbama [način OSM, [x, z, …]]",
   "naCesti": [[1509, "crossing", "marked"], [1649, "crossing", "marked"], [1983, "crossing", "zebra"], [2439, "crossing", "marked"], [2843, "crossing", "uncontrolled"], [3207, "traffic_signals", ""], [3260, "crossing", "zebra"], [3721, "crossing", "zebra"], [4028, "crossing", "marked"], [4038, "traffic_signals", ""], [4262, "crossing", "marked"], [4309, "traffic_signals", ""]],
   "bloki": [[1565, 2341]],
   "parkirisca": [
@@ -78,5 +78,7 @@
   "mostovi": [
     ["460638748", 3, [976.2, -2272.5, 925.7, -2357.2, 911.6, -2386.1, 905.0, -2401.2, 899.1, -2417.0, 890.2, -2442.8], [[33.8, "footway"], [36.4, "primary_link"], [44.9, "primary"], [71.4, "service"], [87.6, "service"], [96.9, "footway"], [111.3, "footway"], [136.1, "unclassified"]]],
     ["530687957", 3, [889.7, -2400.8, 913.7, -2351.4, 916.6, -2346.6, 934.4, -2316.8, 964.8, -2266.1], [[10.8, "unclassified"], [38.6, "footway"], [53.4, "footway"], [60.9, "service"], [74.6, "service"], [106.4, "primary"], [114.8, "primary_link"], [115.9, "footway"]]]
-  ]
+  ],
+  "trgi": [["530916981", [73.7, -239.0, 46.2, -243.9, 37.3, -285.7, 33.5, -328.0, 33.1, -349.4, 34.4, -371.3, 40.4, -414.0, 45.3, -435.1, 51.4, -455.7, 58.6, -476.2, 67.5, -496.1, 88.4, -533.5, 113.1, -568.1, 133.2, -563.2, 130.3, -542.1, 129.5, -521.5, 126.1, -484.4, 121.4, -481.1, 109.9, -410.6, 115.1, -415.3, 109.8, -385.2, 106.1, -389.8, 99.2, -356.3, 91.5, -322.8, 74.4, -255.8, 77.4, -252.4, 73.7, -239.0]]],
+  "brvi": [["371901333", [280.2, -937.8, 290.5, -964.8]]]
 }

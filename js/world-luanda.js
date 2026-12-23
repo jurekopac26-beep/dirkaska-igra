@@ -143,6 +143,17 @@
     const ZE = (LD.zel || []).map(([k, fl]) => { const pts = []; for (let q = 0; q + 1 < fl.length; q += 2) pts.push([fl[q], fl[q + 1]]); const X = pts.map(p => p[0]), Z = pts.map(p => p[1]); return { k, pts, b: [Math.min(...X) - 3, Math.max(...X) + 3, Math.min(...Z) - 3, Math.max(...Z) + 3] }; });
     const zelW = (x, z, k0, k1) => { let w = 0; for (const { k, pts, b } of ZE) if (w < 1 && k >= k0 && k <= k1 && x > b[0] && x < b[1] && z > b[2] && z < b[3]) w = Math.max(w, inPoly(pts, x, z) ? 1 : sstep(3, 0, segD(pts, x, z))); return w; };
     const zelK = (x, z) => { for (const { k, pts, b } of ZE) if (x > b[0] && x < b[1] && z > b[2] && z < b[3] && inPoly(pts, x, z)) return k; return 0; };
+    // OSM's paved square by the bay (LD.trg: way 530916981, place=square, the outer ring of the pedestrian area 7635415): 1 inside, soft over 2 m.
+    // OSM has no surface for it: the paving's colour is an approximation (docs/proge/luanda.md)
+    const TG = (LD.trg || []).map(fl => { const pts = []; for (let k = 0; k + 1 < fl.length; k += 2) pts.push([fl[k], fl[k + 1]]); const X = pts.map(p => p[0]), Z = pts.map(p => p[1]); return { pts, b: [Math.min(...X) - 2, Math.max(...X) + 2, Math.min(...Z) - 2, Math.max(...Z) + 2] }; });
+    const trgW = (x, z) => { let w = 0; for (const { pts, b } of TG) if (x > b[0] && x < b[1] && z > b[2] && z < b[3]) w = Math.max(w, inPoly(pts, x, z) ? 1 : sstep(2, 0, segD(pts, x, z))); return w; };
+    // the two long office buildings the footbridge joins (LD.dol: the building's index in LD.bld and OSM's outline, 0 = its rectangle): closed outlines
+    const DOL = (LD.dol || []).map(([n, fl]) => { const B = LD.bld[n], pts = [];
+      if (fl) for (let k = 0; k + 1 < fl.length; k += 2) pts.push([fl[k], fl[k + 1]]);
+      else { const ca = Math.cos(B[4]), sa = Math.sin(B[4]); for (const [u, v] of [[1, 1], [1, -1], [-1, -1], [-1, 1]]) pts.push([B[0] + ca * u * B[2] / 2 - sa * v * B[3] / 2, B[1] + sa * u * B[2] / 2 + ca * v * B[3] / 2]); }
+      if (pts.length > 3 && Math.hypot(pts[0][0] - pts[pts.length - 1][0], pts[0][1] - pts[pts.length - 1][1]) < 0.05) pts.pop();
+      const X = pts.map(p => p[0]), Z = pts.map(p => p[1]); return { n, B, pts, cl: pts.concat([pts[0]]), b: [Math.min(...X), Math.max(...X), Math.min(...Z), Math.max(...Z)] }; });
+    const dolIn = (x, z, m) => { for (const { cl, b } of DOL) if (x > b[0] - m && x < b[1] + m && z > b[2] - m && z < b[3] + m && (inPoly(cl, x, z) || segD(cl, x, z) < m)) return true; return false; };
     P.colFn = (x, z, ny, dd, cov, o) => {
       const m = P.n3(x, z), q = P.n4(x, z), fo = nrLCf(x, z, 1), sc = nrLCf(x, z, 2), se = nrLCf(x, z, 3), sd = seaD(x, z), h = nrDem(x, z);
       let r = 0.92 + (m - 0.5) * 0.18, g = 0.74 + (m - 0.5) * 0.12 + (q - 0.5) * 0.06, b = 0.56 + (q - 0.5) * 0.08;
@@ -158,6 +169,7 @@
       // (OSM's woods, parks and lawns: the green ground under them; then the paved walk along the shore, from the bank's top: OSM's footways 8-15 m
       // from the coastline, ways 527981635-527981645)
       const zf = zelW(x, z, 3, 3) * 0.75, zl = zelW(x, z, 1, 2) * 0.88, zt = 0.94 + (m - 0.5) * 0.2 + (q - 0.5) * 0.08;
+      const tw = TG.length ? trgW(x, z) : 0; if (tw > 0) { const pv = 0.97 + (q - 0.5) * 0.08 + (m - 0.5) * 0.05; r = lerp(r, 0.8 * pv, tw); g = lerp(g, 0.77 * pv, tw); b = lerp(b, 0.71 * pv, tw); }   // (the square's paving: an approximation)
       if (zf > 0) { r = lerp(r, 0.47 * zt, zf); g = lerp(g, 0.52 * zt, zf); b = lerp(b, 0.3 * zt, zf); }
       if (zl > 0) { r = lerp(r, 0.5 * zt, zl); g = lerp(g, 0.62 * zt, zl); b = lerp(b, 0.33 * zt, zl); }
       if (qd < 40) { const t = sstep(17, 12, qd) * sstep(QB - 1, QB + 1, qd), pv = 0.97 + (q - 0.5) * 0.08;
@@ -377,7 +389,8 @@
 
     /* ---- the spectators' context ---- */
     const CR = crowdCtx({ gH: nrGround, near: (x, z) => nrNear(x, z).dd, maxSlope: 0.7 });
-    let nBld = 0, nFill = 0, nBrez = 0, nStone = 0, nPost = 0;
+    let nBld = 0, nFill = 0, nBrez = 0, nStone = 0, nPost = 0, nDolF = 0;
+    const dolS = [], brvS = [], BRV_Y = 6.2, BRV_W = 2.6;   // (the footbridge's deck above the ground and its width: estimates, not in OSM)
 
     /* ---- the fortress on the hill: the simple one (one mesh) until the model of assets/landmarks/luanda.glb has loaded (World.znamenitost):
        its walls along the outline, battered, ochre, a white cordon under the parapet, the parapet's merlons, a sentry box on each bastion's
@@ -462,14 +475,60 @@
             let m = 1, mr = null; for (const r of nasK) { const dx = r.x - hx, dz = r.z - hz, g = Math.hypot(Math.max(0, Math.abs(dx * ca + dz * sa) - Lb / 2), Math.max(0, Math.abs(dz * ca - dx * sa) - Wb / 2)) - r.hw; if (g < m) { m = g; mr = r; } }
             if (!mr) break; if (q === 20) { sr = true; break; } const l = Math.hypot(hx - mr.x, hz - mr.z) || 1; hx += (hx - mr.x) / l * 0.5; hz += (hz - mr.z) / l * 0.5;
           }
-          house(sr || zel ? off : scen.get(hx, hz), hx, hz, Lb, Wb, ang, lo, fl * 3.1, crH(x, z, 46) < 0.85, vary(WALL[Math.floor(crH(x, z, 47) * WALL.length)], R, 0.05));
+          // (a house where one of the two long office buildings stands gives way to it: drawn aside as on a side road, so that R runs on as before)
+          let dl = false; if (DOL.length) for (let u = -2; u <= 2 && !dl; u++) for (let v = -2; v <= 2 && !dl; v++) dl = dolIn(hx + ca * u / 4 * Lb - sa * v / 4 * Wb, hz + sa * u / 4 * Lb + ca * v / 4 * Wb, 1.5);
+          house(sr || zel || dl ? off : scen.get(hx, hz), hx, hz, Lb, Wb, ang, lo, fl * 3.1, crH(x, z, 46) < 0.85, vary(WALL[Math.floor(crH(x, z, 47) * WALL.length)], R, 0.05));
           const ex = exclPush(hx, hz, Math.max(Lb, Wb) / 2 + 2);
           if (zel && !sr) { brez.push(ex); continue; }
+          if (dl && !sr) { nDolF++; continue; }   // (its circle stays, so that the trees and the roadside ground round it are decided as before)
           if (!sr) nFill++; CR.block(hx, hz, Lb, Wb, ang);
         }
       }
       for (const ex of brez) ex.r = 0;
       nBrez = brez.length;
+    }
+
+    /* ---- the two long office buildings and the footbridge between them (the user's decision »luanda-brv« C, 23. 12. 2026). OSM: ways 371901332
+       and 159803748 (building=office), 86 and 151 m long, were left out by the rule above (over 70 m); the footbridge is way 371901333
+       (highway=footway, bridge=yes; LD.brv). The outlines are OSM's; the heights of the buildings and of the bridge are not in OSM: estimates
+       (docs/proge/luanda.md). Drawn without R (hashed colours), so that nothing else changes ---- */
+    {
+      const earClip = (pts) => { const n = pts.length, ar = pts.reduce((a, p, k) => a + p[0] * pts[(k + 1) % n][1] - pts[(k + 1) % n][0] * p[1], 0), I = pts.map((_, k) => k), tr = []; if (ar < 0) I.reverse();
+        const cr = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+        for (let guard = 0; I.length > 3 && guard < 200; guard++) { let cut = false;
+          for (let k = 0; k < I.length; k++) { const a = pts[I[(k + I.length - 1) % I.length]], b = pts[I[k]], c = pts[I[(k + 1) % I.length]]; if (cr(a, b, c) <= 1e-9) continue;
+            if (I.some(q => { const p = pts[q]; return p !== a && p !== b && p !== c && cr(a, b, p) >= 0 && cr(b, c, p) >= 0 && cr(c, a, p) >= 0; })) continue;
+            tr.push([a, b, c]); I.splice(k, 1); cut = true; break; }
+          if (!cut) break; }
+        if (I.length === 3) tr.push([pts[I[0]], pts[I[1]], pts[I[2]]]); return tr; };
+      const dolY = [];
+      // (how far a point stands outside the barrier's line, and the nearest point of the road)
+      const odRoba = (x, z) => { let m = 1e9, mi = 0; for (let i = 0; i < N; i++) { const d = (x - T.px[i]) ** 2 + (z - T.pz[i]) ** 2; if (d < m) { m = d; mi = i; } } const o = (x - T.px[mi]) * T.nx[mi] + (z - T.pz[mi]) * T.nz[mi]; return { i: mi, o, gap: Math.abs(o) - (o > 0 ? T.br[mi] : T.bl[mi]) }; };
+      for (const { B, pts, cl, b } of DOL) {
+        // (a corner nearer than 1.5 m to the barrier's line moves straight away from the road until it is 1.5 m clear: the road and its barriers stay as they are)
+        let premik = 0; for (const p of pts) { const q = odRoba(p[0], p[1]); if (q.gap < 1.5) { const d = (1.5 - q.gap) * Math.sign(q.o || 1); p[0] += T.nx[q.i] * d; p[1] += T.nz[q.i] * d; premik = Math.max(premik, Math.abs(d)); } }
+        const n = pts.length, cx = B[0], cz = B[1], g = scen.get(cx, cz), hk = crH(cx, cz, 11), hh = (3 + Math.floor(hk * 2)) * 3.1;   // (the height: as the other public buildings', three or four floors)
+        let y0 = 1e9, dmin = 1e9, sr = false; for (let k = 0; k < n; k++) { const a = pts[k], c = pts[(k + 1) % n], ns = Math.max(1, Math.ceil(Math.hypot(c[0] - a[0], c[1] - a[1]) / 3));
+          for (let u = 0; u < ns; u++) { const x = a[0] + (c[0] - a[0]) * u / ns, z = a[1] + (c[1] - a[1]) * u / ns; y0 = Math.min(y0, nrGround(x, z)); dmin = Math.min(dmin, odRoba(x, z).gap); if (inSR(x, z, -1.8)) sr = true; } }
+        const wc = WALL[Math.floor(crH(cx, cz, 12) * WALL.length)], win = WIN[Math.floor(crH(cx, cz, 13) * WIN.length)], ar = pts.reduce((a, p, k) => a + p[0] * pts[(k + 1) % n][1] - pts[(k + 1) % n][0] * p[1], 0) > 0 ? 1 : -1;
+        for (let k = 0; k < n; k++) { const a = pts[k], c = pts[(k + 1) % n], len = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1, tx = (c[0] - a[0]) / len, tz = (c[1] - a[1]) / len, ox = tz * ar, oz = -tx * ar;   // (o: out of the building)
+          const inn = [(a[0] + c[0]) / 2 - ox * 2, y0 + hh / 2, (a[1] + c[1]) / 2 - oz * 2];
+          g.quadO([a[0], y0 - 0.5, a[1]], [c[0], y0 - 0.5, c[1]], [c[0], y0 + hh + 0.6, c[1]], [a[0], y0 + hh + 0.6, a[1]], wc, inn);
+          const e = Math.min(0.8, len * 0.2); if (len > 3) for (let f = 1; f <= Math.round(hh / 3.1); f++) { const ya = y0 + f * 3.1 - 1.9, p0 = [a[0] + tx * e + ox * 0.04, a[1] + tz * e + oz * 0.04], p1 = [c[0] - tx * e + ox * 0.04, c[1] - tz * e + oz * 0.04];
+            g.quadO([p0[0], ya, p0[1]], [p1[0], ya, p1[1]], [p1[0], ya + 1.0, p1[1]], [p0[0], ya + 1.0, p0[1]], win, inn); }   // (the rows of windows)
+        }
+        for (const t of earClip(pts)) g.triO([t[0][0], y0 + hh + 0.35, t[0][1]], [t[1][0], y0 + hh + 0.35, t[1][1]], [t[2][0], y0 + hh + 0.35, t[2][1]], [0.7, 0.64, 0.58], [cx, y0, cz]);   // (the flat roof inside its parapet)
+        let nc = 0; for (let x = b[0] + 2.5; x < b[1]; x += 5) for (let z = b[2] + 2.5; z < b[3]; z += 5) if (inPoly(cl, x, z) || segD(cl, x, z) < 2.5) { exclPush(x, z, 5).dol = 1; CR.block(x, z, 5, 5, 0); nc++; }
+        dolY.push(y0); dolS.push({ n: LD.dol[dolS.length][0], oglisc: n, h: +hh.toFixed(1), rob: +dmin.toFixed(2), premik: +premik.toFixed(2), sr, krogi: nc });
+      }
+      for (const fl of LD.brv || []) {
+        const ax = fl[0], az = fl[1], bx = fl[fl.length - 2], bz = fl[fl.length - 1], len = Math.hypot(bx - ax, bz - az), ang = Math.atan2(bz - az, bx - ax), mx = (ax + bx) / 2, mz = (az + bz) / 2, g = scen.get(mx, mz);
+        const y = Math.max(nrGround(ax, az), nrGround(bx, bz), ...dolY) + BRV_Y, c = Math.cos(ang), s = Math.sin(ang);
+        box(g, mx, y - 0.4, mz, len + 1.2, 0.4, BRV_W, ang, [0.74, 0.73, 0.7], [0.66, 0.65, 0.62]);
+        for (const sd of [-1, 1]) box(g, mx - s * sd * (BRV_W / 2 - 0.06), y, mz + c * sd * (BRV_W / 2 - 0.06), len + 1.2, 1.1, 0.12, ang, [0.86, 0.86, 0.84], null, true);
+        for (let t = 2.5; t < len; t += 5) { exclPush(ax + c * t, az + s * t, 3).dol = 1; }
+        brvS.push({ dolzina: +len.toFixed(1), nad: +(y - nrGround(mx, mz)).toFixed(1), sirina: BRV_W });
+      }
     }
 
     /* ---- the two old cannons on the slope under the fortress, by the road (OSM historic=cannon; LD.cannons): an iron barrel on a wooden
@@ -660,10 +719,13 @@
     }
 
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
-    const rob = World.ext.luandaRob ? World.ext.luandaRob({ scen, excluded: (x, z) => excluded(x, z) || parkW(x, z) > 0.3 || zelW(x, z, 1, 3) > 0.3, seaD, inFort, root, out }) : null;   // (the roadside ground from the camera behind the car: js/world-realizem-bt4.js)
+    // (the roadside ground is decided as before the square and the long buildings were drawn, with the same random numbers, so that no tuft moves
+    // elsewhere; what would land on the paving or in a building is drawn aside)
+    const excludedR = (x, z) => { const Lc = eh.get(Math.floor(x / EHC) + ',' + Math.floor(z / EHC)); if (!Lc) return false; for (const e of Lc) if (!e.dol && (x - e.x) ** 2 + (z - e.z) ** 2 < e.r * e.r) return true; return false; };
+    const rob = World.ext.luandaRob ? World.ext.luandaRob({ scen: { get: (x, z) => (TG.length && trgW(x, z) > 0.3) || dolIn(x, z, 2) ? off : scen.get(x, z) }, excluded: (x, z) => excludedR(x, z) || parkW(x, z) > 0.3 || zelW(x, z, 1, 3) > 0.3, seaD, inFort, root, out }) : null;   // (the roadside ground from the camera behind the car: js/world-realizem-bt4.js)
     scen.addTo(sceneryGroup, matV, true, true);
     crowdFinish(CR, root, out);
-    out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, fill: nFill, brez: nBrez, stone: nStone, fans: nFans, cannons: nCan, rocks: out.rocks, rob, dan, pasovi: nPas, nasprotno: nNas, bloki: nLoc, semaforji: nSem, most: out.most ? { ...out.most, narisani: nSteb } : null };   // (read by the tests)
+    out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, fill: nFill, brez: nBrez, stone: nStone, fans: nFans, cannons: nCan, rocks: out.rocks, rob, dan, pasovi: nPas, nasprotno: nNas, bloki: nLoc, semaforji: nSem, most: out.most ? { ...out.most, narisani: nSteb } : null, trg: TG.length, dolge: dolS, brv: brvS, dolgeHise: nDolF };   // (read by the tests)
     if (SC) Object.assign(out.stats, { stranske: SC.n, stebricki: nPost });
     return out;
   }

@@ -11,6 +11,7 @@ A_WGS, F_WGS = 6378137.0, 1 / 298.257223563
 e2 = F_WGS * (2 - F_WGS); sn = math.sin(math.radians(J['lat0'])); w = math.sqrt(1 - e2 * sn * sn); M, N = A_WGS * (1 - e2) / w ** 3, A_WGS / w; C = math.cos(math.radians(J['lat0']))
 def proj(lat, lon): return (math.radians(lon - J['lon0']) * N * C, -math.radians(lat - J['lat0']) * M)
 LINE = np.array(J['line']).reshape(-1, 2); STEP = J['step']
+TRGI, BRVI = ['530916981'], ['371901333']   # (place=square, the outer ring of the pedestrian area's relation 7635415; highway=footway + bridge=yes)
 
 def read():
     if len(sys.argv) > 1: return [open(os.path.join(sys.argv[1], f), 'rb').read() for f in sorted(os.listdir(sys.argv[1])) if f.endswith('.osm')]
@@ -73,6 +74,9 @@ def main():
                     x = cross(P[k], P[k + 1], c, d)
                     if x is not None: under.append([round(float(cum[k] + x * (cum[k + 1] - cum[k])), 1), t2['highway']])
         spans.append([wid, int(t.get('lanes', 0) or 0), [round(float(v), 1) for p in P for v in p], sorted(under)])
+    # the paved square by the road and the footbridge between two buildings (the user's decision luanda-brv C, 23. 12. 2026): by their OSM ids
+    trgi = [[w_, [round(float(v), 1) for p in simplify([nodes[n] for n in ways[w_][1][:-1]], 0.3) + [nodes[ways[w_][1][0]]] for v in p]] for w_ in TRGI if w_ in ways]
+    brvi = [[w_, [round(float(v), 1) for n in ways[w_][1] for v in nodes[n]]] for w_ in BRVI if w_ in ways]
     rows = []
     for a, b in sorted(blocks):   # (ways that meet end to end are one row)
         if rows and a <= rows[-1][1] + 2: rows[-1][1] = max(rows[-1][1], b)
@@ -80,10 +84,11 @@ def main():
     out = {'vir': '© OpenStreetMap contributors (ODbL 1.0), API 0.6, 22. 12. 2026, v okviru luanda.json (tools/luanda/osm-dec.py). naCesti: vozlišča na voznem pasu proge [m vzdolž črte, vrsta, crossing]; '
                   'parkirisca: amenity=parking do 45 m od proge, nad 100 m2, poenostavljeno na 0,6 m [način OSM, [x, z, …]]; bloki: barrier=block do 15 m levo od proge [od, do, m vzdolž črte]; '
                   'zelenje: 1 landuse=grass, 2 leisure=park/garden, 3 landuse=forest/natural=wood do 90 m od proge [vrsta, način OSM, [x, z, …]]; '
-                  'mostovi (23. 12. 2026): cestni mostovi (bridge=yes, enosmerni), ki se končajo do 40 m od proge [način OSM, pasovi, [x, z, …], [[m vzdolž mostu, highway prečkane poti], …]]',
-           'naCesti': sorted(on.values()), 'bloki': rows, 'parkirisca': [p for _, p in sorted(parks, key=lambda q: q[0])], 'zelenje': [p for _, _, p in sorted(land, key=lambda q: q[:2])], 'mostovi': spans}
+                  'mostovi (23. 12. 2026): cestni mostovi (bridge=yes, enosmerni), ki se končajo do 40 m od proge [način OSM, pasovi, [x, z, …], [[m vzdolž mostu, highway prečkane poti], …]]; '
+                  'trgi (23. 12. 2026): place=square, zunanji obroč peš površine (relacija 7635415, highway=pedestrian, area=yes; oznake surface ni) [način OSM, [x, z, …]]; brvi: highway=footway, bridge=yes med stavbama [način OSM, [x, z, …]]',
+           'naCesti': sorted(on.values()), 'bloki': rows, 'parkirisca': [p for _, p in sorted(parks, key=lambda q: q[0])], 'zelenje': [p for _, _, p in sorted(land, key=lambda q: q[:2])], 'mostovi': spans, 'trgi': trgi, 'brvi': brvi}
     with open(os.path.join(HERE, 'osm-dec.json'), 'w') as f:
-        f.write('{\n  "vir": %s,\n  "naCesti": %s,\n  "bloki": %s,\n  "parkirisca": [\n    %s\n  ],\n  "zelenje": [\n    %s\n  ],\n  "mostovi": [\n    %s\n  ]\n}\n' % (json.dumps(out['vir'], ensure_ascii=False), json.dumps(out['naCesti'], ensure_ascii=False), json.dumps(out['bloki']), ',\n    '.join(json.dumps(p) for p in out['parkirisca']), ',\n    '.join(json.dumps(p) for p in out['zelenje']), ',\n    '.join(json.dumps(p) for p in out['mostovi'])))
+        f.write('{\n  "vir": %s,\n  "naCesti": %s,\n  "bloki": %s,\n  "parkirisca": [\n    %s\n  ],\n  "zelenje": [\n    %s\n  ],\n  "mostovi": [\n    %s\n  ],\n  "trgi": %s,\n  "brvi": %s\n}\n' % (json.dumps(out['vir'], ensure_ascii=False), json.dumps(out['naCesti'], ensure_ascii=False), json.dumps(out['bloki']), ',\n    '.join(json.dumps(p) for p in out['parkirisca']), ',\n    '.join(json.dumps(p) for p in out['zelenje']), ',\n    '.join(json.dumps(p) for p in out['mostovi']), json.dumps(out['trgi']), json.dumps(out['brvi'])))
     print('naCesti', len(out['naCesti']), out['naCesti']); print('bloki', out['bloki']); print('parkirisca', len(out['parkirisca'])); print('zelenje', [p[:2] for p in out['zelenje']]); print('mostovi', [(p[0], p[1], p[3]) for p in out['mostovi']])
 
 if __name__ == '__main__': main()
