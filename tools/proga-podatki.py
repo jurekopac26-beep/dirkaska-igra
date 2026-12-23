@@ -117,7 +117,11 @@ def step_osm(raw):
         if t.get('type') != 'multipolygon' or not any(test(t) for _, test, _ in LU) or all(ref in ways for typ, ref, _ in mem if typ == 'way'): continue
         path = os.path.join(raw, 'osm', 'rel-%s.osm' % rid)
         if not os.path.exists(path):
-            data = http_get('https://api.openstreetmap.org/api/0.6/relation/%s/full' % rid); open(path, 'wb').write(data); time.sleep(1)
+            try: data = http_get('https://api.openstreetmap.org/api/0.6/relation/%s/full' % rid)
+            except urllib.error.HTTPError as e:
+                if e.code not in (404, 410): raise
+                print('osm: relation %s is no longer in OSM (%d); its open rings are left out' % (rid, e.code), flush=True); continue
+            open(path, 'wb').write(data); time.sleep(1)
         X = ET.parse(path).getroot()
         for n in X.iter('node'): more['nodes'][n.get('id')] = [float(n.get('lat')), float(n.get('lon'))]
         for w in X.iter('way'): more['ways'][w.get('id')] = [[nd.get('ref') for nd in w.findall('nd')], {}]
@@ -507,9 +511,12 @@ def raster_lu(D, F, x0, z0, nx, nz, cell):
             except Exception: ok = False
             if not ok: continue
             mask = Image.new('1', (nx, nz), 0); dr = ImageDraw.Draw(mask)
+            rings = []
             for ring, v in [(r, 1) for r in outer] + [(r, 0) for r in inner]:
                 lat = np.array([p[0] for p in ring]); lon = np.array([p[1] for p in ring]); x, z = F.xz(lat, lon)
-                pts = list(zip(((x - x0) / cell).tolist(), ((z - z0) / cell).tolist()))
+                x, z = (x - x0) / cell, (z - z0) / cell
+                rings.append((abs(float(np.sum((x[:-1] - x[0]) * (z[1:] - z[0]) - (x[1:] - x[0]) * (z[:-1] - z[0])))), v, list(zip(x.tolist(), z.tolist()))))
+            for _, v, pts in sorted(rings, key=lambda r: -r[0]):   # the largest first: an island in a hole is drawn after the hole
                 if len(pts) > 2: dr.polygon(pts, fill=v)
             img.paste(code, (0, 0), mask)
     return np.asarray(img)
