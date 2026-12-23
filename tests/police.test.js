@@ -13,6 +13,9 @@ const { loadCore } = require('./lib/core.js');
 const { DT, seeded } = require('./lib/sim.js');
 
 const C = loadCore();
+const CV = +process.env.POLICE_CV || 1; if (CV !== 1) C.setTest({ cv: CV });   // (the collisions' version: 1 as before (Simulacija, the run's old contacts), 6 Realistična, the game's own: tests/police-cv6.test.js)
+// The push from behind in Realistična (cv 6): the bounce is by the closing speed (KV.real e0 0.3, e1 0.03, eV 10: at the 10 m/s here e = 0.134,
+// so the two part at up to 1.34 m/s, 1.27 measured a step later; the old contact has none, under 1 m/s): there the check asks for under 1.5 m/s
 let bad = 0, n = 0;
 const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
 const def = C.TRACKS.find(d => d.id === 'vrsic'), T = new C.Track(def);
@@ -320,7 +323,7 @@ const toCheck = (r) => { const P = r.player, K = r.pol.chk; drive(r, 120, () => 
   const a3 = car(V, s0, 0.4, 0, 20), b3 = car(M, s0 + 6, -0.4, Math.PI, 20, true); go(a3, b3, thr, thr, 0.6);
   const rc = new C.Race(T, opts({ police: false, numAI: 1, playerGrid: 2 }));
   check('the contacts as in GTA V: a push from behind does not bounce, a nudge on the rear quarter (the PIT) spins the car round, an offset head-on stops both; only in the run from the police',
-    sep != null && Math.abs(sep) < 1 && pit.yaw > 90 && a3.speed < 9 && b3.speed < 9 && !rc.cars.some(c => c.ck),
+    sep != null && (CV === 6 ? sep > 0 && sep < 1.5 : Math.abs(sep) < 1) && pit.yaw > 90 && a3.speed < 9 && b3.speed < 9 && !rc.cars.some(c => c.ck),
     `separating at ${sep == null ? '-' : sep.toFixed(2)} m/s after the push; the PIT turned the car ${pit.yaw.toFixed(0)} deg in 1.5 s; head-on: ${a3.speed.toFixed(1)} and ${b3.speed.toFixed(1)} m/s after 0.6 s`);
 }
 
@@ -376,6 +379,42 @@ const toCheck = (r) => { const P = r.player, K = r.pol.chk; drive(r, 120, () => 
   check('a road without a checkpoint (Los Caracoles): the chase from the start (a patrol car on the grid behind the player, off after 2 s), the escape over the finish (no building); on autopilot at the easy level it gets away now and then',
     runs.every(r => r.st.stage === 'chase' && !r.st.chk && !r.st.goal && r.st.n === 1 && r.st.chase && r.st.back > 10 && r.st.back < 45 && r.st.locked && r.off2 > 1.9 && r.off2 < 2.2 && !r.nan && (r.evs.join || 0) >= 1 && (r.escaped || r.busted)) && runs.some(r => r.escaped),
     runs.map(r => `seed ${r.seed}: ${r.escaped ? 'escaped' : r.busted ? 'busted' : '-'} in ${r.t.toFixed(0)} s at ${r.at.toFixed(0)} m (a patrol car ${r.st.back.toFixed(0)} m behind at the start, off at ${r.off2 != null ? r.off2.toFixed(1) : '-'} s)`).join('; '));
+}
+
+// 21. Trki C (#1627; the review of #2157): what trki/c6-beg changed of the patrol cars' driving in a side road (polStub: where the one in its
+//     mouth stops, how far the others pass it) is Realistična's alone (KR && KR_CK). In Simulacija (cv 1) and Stara (cv 5) the patrol cars
+//     drive after the player down the side roads at 3504 m and 3928 m bit for bit as before it (trki/c0-ogrodje, 2ad6e1c): the fingerprint
+//     (sha256 over x, z, h, vx, vz, w of the player and every patrol car after each step from the turn in, 60 s) is the one taken there.
+//     Vršič is only read. Taken again (only when the driving there is meant to change in every version: the PR says so):
+//       POLICE_ODTIS=1 node tests/police.test.js
+if (CV === 1) {
+  const WAS = { 'cv 1, 3504 m': '5ad959e470a46fda', 'cv 1, 3928 m': '5e0aca93e4b12acb', 'cv 5, 3504 m': '5ad959e470a46fda', 'cv 5, 3928 m': '5e0aca93e4b12acb' };
+  const run = (cv, at) => {
+    C.setTest({ cv });
+    try {
+      Math.random = seeded(3);
+      const r = new C.Race(T, opts({})), P = r.player, pol = r.pol; r.start(); pol._flee('skip'); Math.random = orig;
+      const K = T.stubs.findIndex(S => Math.abs(S.s0 - T.startS - at) < 2), S = T.stubs[K];
+      pol.D = Object.assign({}, pol.D, { side: 0 }); pol.plan = pol.plan.filter(e => Math.abs(e.s - S.s0) > 900);
+      let k = 0, inMax = 0, blk = false; const h = require('crypto').createHash('sha256');
+      for (; P.q.s < S.s0 - 30 && !P.finished; ) { Math.random = seeded(9000 + (++k)); C.aiControl(P, r, DT); r.step(DT); }
+      for (let t = 0; t < 60 && !P.finished; t += DT) {
+        Math.random = seeded(9000 + (++k));
+        C.stubDrive(P, r, K, 1); r.step(DT);
+        const cars = [P].concat(pol.cars), buf = new Float64Array(cars.length * 6); let i = 0;
+        for (const c of cars) { buf[i++] = c.x; buf[i++] = c.z; buf[i++] = c.h; buf[i++] = c.vx; buf[i++] = c.vz; buf[i++] = c.w; }
+        h.update(Buffer.from(buf.buffer));
+        if (pol.cars.some(c => c.pol.stub && c.pol.stub.k === K && c.pol.stub.block)) blk = true;
+        inMax = Math.max(inMax, pol.cars.filter(c => c.q.k === K && c.pol.mode === 'chase').length);
+      }
+      return { odtis: h.digest('hex').slice(0, 16), inMax, blk, busted: pol.busted };
+    } finally { Math.random = orig; C.setTest(null); }
+  };
+  const got = {}; for (const key of Object.keys(WAS)) { const m = /^cv (\d), (\d+) m$/.exec(key); got[key] = run(+m[1], +m[2]); }
+  if (process.env.POLICE_ODTIS) console.log(JSON.stringify(Object.fromEntries(Object.keys(got).map(k => [k, got[k].odtis]))));
+  check('Trki C: the patrol cars after the player down a side road (Vršič, 3504 m and 3928 m; one stops in its mouth, the others pass it) drive in Simulacija (cv 1) and Stara (cv 5) bit for bit as before trki/c6-beg',
+    Object.keys(WAS).every(k => got[k].odtis === WAS[k] && got[k].inMax >= 2 && got[k].blk),
+    Object.keys(WAS).map(k => `${k}: ${got[k].odtis === WAS[k] ? 'as before' : `${got[k].odtis}, before ${WAS[k]}`} (${got[k].inMax} in it${got[k].blk ? ', one in its mouth' : ''}${got[k].busted ? ', busted' : ''})`).join('; '));
 }
 
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);

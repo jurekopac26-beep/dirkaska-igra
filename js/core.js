@@ -5069,7 +5069,7 @@ const Core = (function () {
      bumper or flank pushes square on, the overlap taken away by RB_*) and the bounce by the closing speed (KC's e0, e1, eV, eT: its sources in
      docs/trki-realizem.md); the masses (ck.m), the rub (mu), the rigid bodies' whole turn (the PIT) and the grip (ck.gl, crashLoss) stay the
      run's own. What Realistična's other places take of a run's car's grip (a barrier, wallR; a prop or a person, kTakeR: xgl) goes to ck.gl
-     (ckGrip, once a step, Police.collide): its tyres read only that. CRASH: e, eV (closing speed below which no bounce), mu, slop / push (overlap left / taken away per step: no pop),
+     (ckGrip, once a step, Police.collide, and after the race's barriers, Race.step; the player's by CRASH.pl as below): its tyres read only that. CRASH: e, eV (closing speed below which no bounce), mu, slop / push (overlap left / taken away per step: no pop),
      glDv / glK / glW / glT0 / glT1 / glTmax (the grip loss by the change of speed and of yaw rate, and how long), lat0 / latK (a side push
      behind the middle against what the rear tyres hold), slide (the scrub, g), yawT / yawC (a free spin dying away), dv0 / dmg (damage),
      pl (the player's share of a grip loss) */
@@ -5110,8 +5110,10 @@ const Core = (function () {
     if (g > c.ck.gl) { c.ck.gl = g; c.ck.glT = Math.min(CRASH.glTmax, CRASH.glT0 + CRASH.glT1 * dv); }
   }
   // Realistična in the run from the police (KR_CK): the grip its other places took of a run's car this step (xgl, xglT: wallR, kTakeR) into the
-  // run's own (ck.gl, ck.glT: what the car's tyres read; the greater stays), xgl empty again
-  function ckGrip(c) { if (c.ck && c.xgl > 0) { if (c.xgl > c.ck.gl) { c.ck.gl = c.xgl; c.ck.glT = c.xglT || KC.glT; } c.xgl = 0; } }
+  // run's own (ck.gl, ck.glT: what the car's tyres read; the greater stays), xgl empty again. The player's share of it is CRASH.pl, as of
+  // every other grip loss of the run (crashLoss: never lose the controls); whole, a barrier or a prop took the player's grip for 0.6 s at 1
+  // where the old contacts take 0.35. With the share the autopilot gets away in 4 of 12 runs on Vršič (7 of 12 in Simulacija)
+  function ckGrip(c) { if (c.ck && c.xgl > 0) { const g = c.xgl * (c.isPlayer ? CRASH.pl : 1); if (g > c.ck.gl) { c.ck.gl = g; c.ck.glT = c.xglT || KC.glT; } c.xgl = 0; } }
   // two cars of the run from the police (a, b: Car), as above; returns the closing speed (m/s) as carCollide does
   function crashCollide(a, b) {
     const dx0 = b.x - a.x, dz0 = b.z - a.z, rr = (a.m.len + b.m.len) * 0.5 + 1.5;
@@ -5142,6 +5144,7 @@ const Core = (function () {
     const Jt = clamp(-vt / (tot + rta * rta / Ia + rtb * rtb / Ib), -CRASH.mu * J, CRASH.mu * J);   // (the bodies grind: they do not slide past each other)
     const Px = J * bnx + Jt * tx, Pz = J * bnz + Jt * tz, dwa = (rna * J + rta * Jt) / Ia, dwb = -(rnb * J + rtb * Jt) / Ib;
     a.vx += Px * ia; a.vz += Pz * ia; a.w += dwa; b.vx -= Px * ib; b.vz -= Pz * ib; b.w += dwb;
+    if (kr) { a.w = clamp(a.w, -KC.wMax, KC.wMax); b.w = clamp(b.w, -KC.wMax, KC.wMax); }   // (Realistična: the yaw rate after a knock at most wMax, as its other places: wallR, kTakeR)
     const P = Math.hypot(Px, Pz), dva = P * ia, dvb = P * ib;
     crashLoss(a, dva, dwa, Px, Pz, ma, bpx, bpz); crashLoss(b, dvb, dwb, -Px, -Pz, mb, bpx, bpz);
     const imp = -vrel;
@@ -7464,13 +7467,13 @@ const Core = (function () {
         return true;
       }
     }
-    if (st.block) { const tB = Math.min(S.L - 8, Math.max(S.tb, S.tv[0], S.tv[1]) + 2); if (ck && c.q.st > tB) { c.inThr = 0; c.inBrk = 1; c.inSteer = 0; c.inHand = 0; return true; } stubDrive(c, race, st.k, 1, st.bs * Math.max(0, T.stubHw(S, tB, st.bs) - 1.1, S.hw - 0.6)); stubQueue(c, race, S, 1); return true; }   // (at the side of its mouth, where all of it has left the road: by its corner's kerb return, at least its own edge)
+    if (st.block) { const tB = Math.min(S.L - 8, Math.max(S.tb, S.tv[0], S.tv[1]) + 2); const oB = st.bs * Math.max(0, T.stubHw(S, tB, st.bs) - 1.1, S.hw - 0.6), kr = KR && KR_CK; if (ck && c.q.st > tB && (!kr || Math.abs(c.q.u - oB) < 0.4 || c.q.st > tB + 12)) { c.inThr = 0; c.inBrk = 1; c.inSteer = 0; c.inHand = 0; return true; } stubDrive(c, race, st.k, 1, oB); if (kr) { const vB = c.q.st > tB ? 3 : 5; if (ck && Math.abs(c.q.u - oB) > 0.4 && c.speed > vB) { c.inThr = 0; c.inBrk = Math.max(c.inBrk, clamp((c.speed - vB) / 4, 0.3, 1)); } } stubQueue(c, race, S, 1); return true; }   // (at the side of its mouth, where all of it has left the road: by its corner's kerb return, at least its own edge; in Realistična (KR_CK; the other versions as before, bit for bit: tests/police.test.js, 21) it stops there only once at its side (within 0.4 m, or 12 m past the place), and comes to it slowly (5 m/s, 3 m/s past the place) while not: stopped short of its side (0.6-0.9 m from the middle, in at 12 m/s) the next car caught its corner in Realistična and stood pushing it, both wrecks, the road left shut and nobody to the player)
     if (ck && pk && P.q.st < c.q.st - 5 && dP > 7) { c.pol.stub = { k: st.k, dir: -1, wait: false, t: 0, chase: true }; return polStub(c, race, c.pol.stub, dt); }   // (they got past it: round and after them)
     if (ck && pk && P.q.st > c.q.st && dP < 22 && P.speed < 6) {   // (close to them down there, them slow (stopped, turning round): at them, the push held to a few m/s)
       steerAt(c, P.x, P.z); const vC = P.speed + clamp(dP * 0.25, 1, 5); c.inThr = c.speed < vC ? 0.8 : 0; c.inBrk = c.speed > vC + 1.5 ? 0.6 : 0; c.inHand = 0;
-    } else {   // (in along it, on their tail when close (no faster than them and 2 m/s); past the one stopped in its mouth on the other side of it)
-      let off = 0; const me = ck ? c.q.st : 0;
-      for (const o of race.pol.cars) { const ot = o.pol.stub; if (o !== c && ot && ot.block && ot.k === st.k && o.q.k === st.k && o.q.st > me - 4 && o.q.st < me + 25) off = -ot.bs * 1.2; }
+    } else {   // (in along it, on their tail when close (no faster than them and 2 m/s); past the one stopped in its mouth on the other side of it: 1.2 m, in Realistična (KR_CK) more when the one stopped stands nearer the middle (half a metre between the two), as far as the side road is wide)
+      let off = 0; const me = ck ? c.q.st : 0, kr = KR && KR_CK;
+      for (const o of race.pol.cars) { const ot = o.pol.stub; if (o !== c && ot && ot.block && ot.k === st.k && o.q.k === st.k && o.q.st > me - 4 && o.q.st < me + 25) off = -ot.bs * (kr ? clamp(-ot.bs * o.q.u + (c.m.wid + o.m.wid) / 2 + 0.5, 1.2, Math.max(1.2, T.stubHw(S, o.q.st, -ot.bs) - c.m.wid / 2 - 0.1)) : 1.2); }
       stubDrive(c, race, st.k, 1, off);
       if (ck && pk && P.q.st > c.q.st && dP < 16 && c.speed > P.speed + 2) { c.inThr = 0; c.inBrk = Math.max(c.inBrk, clamp((c.speed - P.speed - 2) / 4, 0.2, 1)); }
     }
@@ -8831,6 +8834,7 @@ const Core = (function () {
       for (let ci = 0; ci < cars.length; ci++) { const c = cars[ci]; if (!c.net && !c.fall && !(ST && !ST[ci])) wallCollide(c, T, true, this, dt); }
       if (T.unf) for (let ci = 0; ci < cars.length; ci++) { const c = cars[ci]; if (!c.net && !c.fall && !(ST && !ST[ci])) this._offRoad(c, SD ? SD[ci] : dt); }   // (def.unfenced: over the edge, or too far off the road: back on it)
       this._tlStep(dt, lv);   // (the semi-trailers: their knocks and walls, on the kingpin again)
+      if (this.pol && KR && KR_CK) for (const c of cars) ckGrip(c);   // (Realistična in the run from the police: the barrier's knock of this step is the car's grip from its next step on, as in a race: Police.collide ran before the walls)
       if (T.def.pit && !T.free) for (const c of cars) if (c.isPlayer || c.pitWant || c.inPit) this.pitStep(c, dt, false);  // speed limiter, stopping at the box, repair
       for (const c of cars) if (c.detach.length) { for (const name of c.detach) this.spawnDebris(c, name); c.detach.length = 0; }
       if (this.pol) for (const c of this.pol.cars) if (c.detach.length) { for (const name of c.detach) this.spawnDebris(c, name, this.pol.RD); c.detach.length = 0; }   // (the run from the police: a battered patrol car's panels on the road too, thrown with the police's own random numbers: the race's draws stay as they were)
