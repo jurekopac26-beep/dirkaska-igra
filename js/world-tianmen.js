@@ -755,7 +755,7 @@
           const c = vrLC(x, z), y0 = tmGround(x, z), sl = tmSlope(x, z), A = y0 + base;
           let kind = -1;
           if (c === 0) kind = r1 < 0.6 ? 0 : r1 < 0.8 ? 1 : r1 < 0.86 && A < 1050 ? 2 : 3;
-          else if (c === 1 || c === 4) kind = r1 < 0.55 ? 3 : r1 < 0.75 ? 0 : -1;
+          else if (c === 1 || c === 4) kind = r1 < 0.55 ? 3 : r1 < 0.61 ? 0 : -1;   // (scrub and grass by WorldCover: shrubs, a lone tree in ~16 spots, before one in 5)
           else if (c === 2) kind = r1 < 0.15 ? 3 : r1 < 0.2 ? 4 : -1;
           if (kind < 0) continue;
           // (the trees cling to the steep slopes too: in the forest (WorldCover lc 0, 85 % of the band 8-60 m from the road) the broadleaves and
@@ -763,9 +763,11 @@
           if (sl > 1.7) { if (c === 0 && kind < 2 ? sl > 2.5 || r2 < 0.25 : kind !== 3 || sl > 2.6 || r2 < 0.4) continue; }
           const nn = vrNear(x, z); if (nn.i >= 0 && nn.dd < (kind < 2 ? 1.3 : 1.0)) continue;   // (the crowns lean over the barrier, as the forest stands right at the road)
           if (excluded(x, z)) continue;
-          if (kind === 0) pk[0].add(x, y0 - 0.2, z, r2 * TAU, 6 + r3 * 5, 8 + r4 * 9, [0.85 + r2 * 0.3, 0.88 + r3 * 0.24, 0.85 + r4 * 0.2]);
-          else if (kind === 1) pk[1].add(x, y0 - 0.2, z, r2 * TAU, 7 + r3 * 4, 12 + r4 * 9, [0.88 + r2 * 0.2, 0.9 + r3 * 0.16, 0.9]);
-          else if (kind === 2) pk[2].add(x, y0 - 0.1, z, r2 * TAU, 2.6 + r3 * 1.5, 7 + r4 * 5, [0.9 + r2 * 0.2, 0.95 + r3 * 0.1, 0.9]);
+          // (the trees' heights, 23. 12. 2026: 5-12 m, half of them under ~7 m, as the canopy height model has the low forest of these slopes
+          // (High Resolution Canopy Height Maps, Meta and World Resources Institute 2024; before 8-21 m). The crowns as wide as the trees are tall by 0.62-0.84)
+          if (kind === 0) { const ht = 5 + 7 * Math.pow(r4, 1.8); pk[0].add(x, y0 - 0.2, z, r2 * TAU, ht * (0.62 + r3 * 0.22), ht, [0.85 + r2 * 0.3, 0.88 + r3 * 0.24, 0.85 + r4 * 0.2]); }
+          else if (kind === 1) { const ht = 5.5 + 6.5 * Math.pow(r4, 1.6); pk[1].add(x, y0 - 0.2, z, r2 * TAU, ht * (0.5 + r3 * 0.16), ht, [0.88 + r2 * 0.2, 0.9 + r3 * 0.16, 0.9]); }
+          else if (kind === 2) pk[2].add(x, y0 - 0.1, z, r2 * TAU, 2.2 + r3 * 1.3, 5 + r4 * 5, [0.9 + r2 * 0.2, 0.95 + r3 * 0.1, 0.9]);
           else if (kind === 3) pk[3].add(x, y0 - 0.1, z, r2 * TAU, 1.2 + r3 * 1.6, 1.0 + r4 * 1.3, [0.88 + r2 * 0.24, 0.9 + r3 * 0.2, 0.88]);
           else { const k = 0.85 + r3 * 0.3; pk[4].add(x, y0 - 0.15, z, r4 * TAU, 0.6 + r3 * 1.6, 0.5 + r4 * 1.0, [k, k, k]); }
           if (++nPlants >= maxT) break grid;
