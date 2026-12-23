@@ -34,7 +34,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     },
     // the look: no loft: the tub, the floor, the halo, the suspension and the driver in 'body'; the nose with the front wing ('nose'), the
     // rear wing ('wing'), the side pods ('podL' / 'podR'), the engine cover with the roll hoop's intake ('cover'). Whole, the car is the
-    // outer shell alone, triangle for triangle as before; the inner block (the cockpit's fittings, what is under the cover, behind the
+    // outer shell alone; the inner block (the cockpit's fittings, what is under the cover, behind the
     // nose and in the pods, the underside) is drawn from the first part that hangs or is gone: its limit 1400 (Visoki 1750)
     look: {
       budget: { inner: 1400 }, budgetHi: { inner: 1750 },
@@ -64,11 +64,13 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.face([[0.4, 0.628, -0.19], [0.4, 0.628, 0.19], [-0.4, 0.648, 0.23], [-0.4, 0.648, -0.23]].reverse(), DK);
           K.box(0.0, 0.03, 0, 2.5, 0.035, 1.42, 0, CF);                                    // the floor, out to the tyres
           K.face([[-1.15, 0.065, -0.52], [-1.15, 0.065, 0.52], [-2.02, 0.34, 0.52], [-2.02, 0.34, -0.52]], DK);
+          K.face([[-1.15, 0.065, -0.52], [-2.02, 0.34, -0.52], [-2.02, 0.34, 0.52], [-1.15, 0.065, 0.52]], CF);   // (its upper side: no hole seen from above)
           for (const z of [-0.52, 0.52]) K.endplate([[-1.15, 0.05], [-2.05, 0.05], [-2.05, 0.36], [-1.15, 0.08]], z, 0.01, CF);
           K.box(-2.08, 0.24, 0, 0.03, 0.06, 0.09, 0, [1, 0.12, 0.08]);                    // the rain light
           for (const sd of [-1, 1]) {
             bar([0.12, 0.58, sd * 0.29], [0.18, 0.68, sd * 0.4], 0.01, CF); K.box(0.18, 0.66, sd * 0.43, 0.05, 0.045, 0.11, 0, P);   // the mirrors
             K.wingPlank(K.fx + 0.1, 0.72, K.fx - 0.1, 0.75, 0.012, sd * (K.hw - 0.15), sd * (K.hw + 0.02), CF);   // the wheel-wake winglets
+            bar([K.fx - 0.07, 0.457, sd * 0.62], [K.fx, 0.712, sd * 0.62], 0.01, CF); bar([K.fx, 0.712, sd * 0.62], [K.fx, 0.733, sd * 0.84], 0.01, CF);   // (each on its arm from the upper wishbone, inboard of the tyre)
           }
         });
         // ---- the engine cover with the roll hoop's triangular intake over the head: 'cover' (the same skin as ever, now a part of its own) ----
@@ -198,11 +200,11 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
               tb([1.92, 0.33, sd * 0.035], [2.02, 0.33, sd * 0.035], 0.016, ALU, 5, null, ALU); tb([1.97, 0.343, sd * 0.035], [1.97, 0.385, sd * 0.035], 0.013, WH, 4, null, BLU);
               tb([1.4, 0.468, sd * 0.042], [1.64, 0.438, sd * 0.042], 0.012, TI, 5, TI, TI); tb([1.44, 0.463, sd * 0.042], [1.58, 0.4455, sd * 0.042], 0.02, SPR, 6, SPR, SPR); } }
           // -- in the pods: the radiator lying back between its tanks, the hose to the engine, two side impact tubes --
-          for (const sd of [-1, 1]) { const zz = (a, b) => sd > 0 ? [a, b] : [-b, -a], [r0, r1] = zz(0.41, 0.56), rp = (t, z) => [0.2 - 0.5 * t, 0.19 + 0.23 * t, z];
+          for (const sd of [-1, 1]) { const zz = (a, b) => sd > 0 ? [a, b] : [-b, -a], [r0, r1] = zz(0.43, 0.54), rp = (t, z) => [0.2 - 0.5 * t, 0.232 + 0.188 * t, z];
             for (let i = 0; i < 5; i++) face([rp(i / 5, r0), rp(i / 5, r1), rp((i + 1) / 5, r1), rp((i + 1) / 5, r0)], i % 2 ? RAD2 : RAD, [0.3, 1, 0]);
             face([rp(0, r0), rp(0, r1), rp(1, r1), rp(1, r0)], RAD2, [-0.3, -1, 0]);
-            bx(-0.345, -0.295, 0.395, 0.44, r0, r1, ALU, 'ulrab', TI); bx(0.195, 0.24, 0.155, 0.2, r0, r1, ALU, 'ulrab', TI);
-            K.bar([-0.345, 0.415, sd * 0.43], [-0.42, 0.38, sd * 0.3], 0.018, HOSE, { n: 4 }); K.bar([-0.42, 0.38, sd * 0.3], [-0.5, 0.36, sd * 0.13], 0.018, HOSE, { n: 4 });
+            bx(-0.345, -0.295, 0.395, 0.44, r0, r1, ALU, 'ulrab', TI); bx(0.195, 0.24, 0.208, 0.25, r0, r1, ALU, 'ulrab', TI);
+            K.bar([-0.345, 0.415, sd * 0.445], [-0.42, 0.38, sd * 0.3], 0.018, HOSE, { n: 4 }); K.bar([-0.42, 0.38, sd * 0.3], [-0.5, 0.36, sd * 0.13], 0.018, HOSE, { n: 4 });
             tb([0.3, 0.42, sd * 0.25], [0.3, 0.42, sd * 0.64], 0.022, CF2, 5, null, CF2); tb([0.34, 0.27, sd * 0.25], [0.34, 0.27, sd * 0.55], 0.02, CF2, 5, null, CF2);
             if (sd < 0) { const [c0, c1] = zz(0.31, 0.47); bx(-0.75, -0.47, 0.2, 0.265, c0, c1, ALU, 'ulrab', RAD); }                                             // (the charge cooler)
             else { bx(-0.72, -0.5, 0.17, 0.25, 0.32, 0.45, STL, 'ulrab', CF2); face([[-0.56, 0.253, 0.345], [-0.56, 0.253, 0.425], [-0.52, 0.253, 0.425], [-0.52, 0.253, 0.345]], SPR, [0, 1, 0]);
