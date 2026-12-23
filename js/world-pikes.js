@@ -717,23 +717,23 @@
     for (let k = kS; k < n; k += 5) excl.push({ x: X[k], z: Z[k], r: 3 + 1.4 * Math.max(0.35, Y[k] - gC[k]) });
   }
 
-  /* ---- race day: marshal posts with flags at the corners, safety and recovery vehicles, photographers, sponsor banners,
+  /* ---- race day: marshal posts with flags at the corners, safety and recovery vehicles, photographers, banners,
      mile markers and altitude boards (own random stream; text boards on this build's own texture) */
   function pkRaceOps(K) {
     const R = rng(9303), { scen, excl, excluded, onSide, sStart, sFin } = K, gy = pkGround, tg = K.txt(), W1 = [1, 1, 1];
-    // own text atlas (1024 x 1024): six sponsor banners 512 x 128 (rows 0-383), mile posts MILE 8-19 128 x 160 (384-703), five altitude boards 341 x 160 (704-1023)
+    // own text atlas (1024 x 1024): six banners 512 x 128 (rows 0-383), mile posts MILE 8-19 128 x 160 (384-703), five altitude boards 341 x 160 (704-1023)
     const cv = document.createElement('canvas'); cv.width = cv.height = 1024; const cx = cv.getContext('2d');
     const txt = (s, x, y, px, col, w, it) => { cx.fillStyle = col; cx.font = (it ? 'italic ' : '') + '900 ' + px + 'px Arial, sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(s, x, y, w); };
     const rect = (x, y, w, h, col) => { cx.fillStyle = col; cx.fillRect(x, y, w, h); };
     const poly = (x, y, pts, col) => { cx.fillStyle = col; cx.beginPath(); pts.forEach(([a, b], k) => k ? cx.lineTo(x + a, y + b) : cx.moveTo(x + a, y + b)); cx.fill(); };
     const ring = (x, y, r, lw, col) => { cx.strokeStyle = col; cx.lineWidth = lw; cx.beginPath(); cx.arc(x, y, r, 0, TAU); cx.stroke(); };
-    const logos = [   // fictional brands: background, a small emblem on the left, the name
+    const logos = [   // places and heights of the mountain (no firms): background, a small emblem on the left, the name
       (x, y) => { rect(x, y, 512, 128, '#121316'); for (let k = 0; k < 3; k++) poly(x + k * 26, y, [[18, 104], [40, 24], [54, 24], [32, 104]], '#e02a1f'); rect(x + 110, y + 104, 380, 8, '#e02a1f'); txt('COLORADO', x + 300, y + 62, 46, '#fff', 390, 1); },
       (x, y) => { rect(x, y, 512, 128, '#f2c230'); poly(x, y, [[12, 106], [62, 20], [112, 106]], '#13306b'); poly(x, y, [[47, 46], [62, 20], [77, 46], [62, 38]], '#fff'); txt('4301 m', x + 316, y + 68, 74, '#13306b', 370); },
       (x, y) => { rect(x, y, 512, 128, '#1b2f6e'); rect(x, y + 6, 512, 10, '#f2c230'); rect(x, y + 112, 512, 10, '#f2c230'); ring(x + 62, y + 64, 29, 20, '#0c0c0e'); ring(x + 62, y + 64, 12, 6, '#9aa0a8'); txt('ROCKY MOUNTAINS', x + 306, y + 66, 68, '#fff', 380); },
-      (x, y) => { rect(x, y, 512, 128, '#1f8f3a'); poly(x, y, [[74, 10], [30, 72], [58, 72], [42, 120], [94, 50], [66, 50], [88, 10]], '#f5e23a'); txt('HIGH ALT', x + 300, y + 44, 54, '#fff', 380); txt('ENERGY', x + 300, y + 96, 48, '#f5e23a', 380); },
+      (x, y) => { rect(x, y, 512, 128, '#1f8f3a'); for (const dx of [0, 44]) { poly(x + dx, y, [[14, 104], [40, 58], [66, 104]], '#f5e23a'); poly(x + dx, y, [[20, 74], [40, 24], [60, 74]], '#f5e23a'); } txt('GLEN COVE', x + 312, y + 68, 68, '#fff', 370); },
       (x, y) => { rect(x, y, 512, 128, '#4a2c1a'); rect(x + 26, y + 44, 58, 62, '#f0dcb4'); cx.strokeStyle = '#f0dcb4'; cx.lineWidth = 9; cx.beginPath(); cx.arc(x + 86, y + 74, 15, -1.4, 1.4); cx.stroke(); rect(x + 20, y + 106, 70, 8, '#f0dcb4'); txt('14,115 FT', x + 306, y + 68, 70, '#f0dcb4', 380); },
-      (x, y) => { rect(x, y, 512, 128, '#f4f4f2'); rect(x, y, 512, 10, '#d8261e'); rect(x, y + 118, 512, 10, '#d8261e'); ring(x + 62, y + 70, 32, 9, '#d8261e'); rect(x + 55, y + 22, 14, 14, '#d8261e'); rect(x + 58, y + 46, 8, 26, '#111'); txt('PEAK TIMING', x + 306, y + 68, 68, '#111', 380); },
+      (x, y) => { rect(x, y, 512, 128, '#f4f4f2'); rect(x, y, 512, 10, '#d8261e'); rect(x, y + 118, 512, 10, '#d8261e'); poly(x, y, [[8, 106], [56, 24], [82, 68], [94, 50], [122, 106]], '#d8261e'); poly(x, y, [[44, 46], [56, 24], [69, 46], [57, 56]], '#fff'); txt('PIKES PEAK', x + 316, y + 68, 68, '#111', 360); },
     ];
     logos.forEach((f, k) => f((k % 2) * 512, Math.floor(k / 2) * 128));
     for (let k = 0; k < 12; k++) { const x = (k % 8) * 128, y = 384 + Math.floor(k / 8) * 160;   // green highway mile posts
@@ -919,7 +919,7 @@
       excl.push({ x: p.x, z: p.z, r: 2.6 });
     });
 
-    /* sponsor banners (fictional brands) on frames just beyond the barrier, facing the road: after the start, around each checkpoint gantry, before the finish */
+    /* banners with the places and heights of the mountain on frames just beyond the barrier, facing the road: after the start, around each checkpoint gantry, before the finish */
     const row = (sa, sb, side) => { let b = Math.floor(R() * 6);
       for (let s = sa; s < sb; s += 5.4) { const p = spot(s, [side], [0.05, 0.5], 4.8, 0.8, 0, 0.8); if (!p) continue; b = (b + 1) % 6;
         const g = scen.get(p.x, p.z), mid = board(p.x, p.hi + 0.45, p.z, -p.nx, -p.nz, 4.4, 1.1, 0.6, q((b % 2) * 512, Math.floor(b / 2) * 128, 512, 128), [0.3, 0.3, 0.32]);
@@ -1905,7 +1905,7 @@
 
     /* ---- the winners' podium on the summit, where the portrait chase camera looks once the car has stopped past the line (the game brakes it straight on, ~46 m):
        in the upper part of that view, beside the last metres of the road, clear of the cog railway, the car park and the crowds, on a stage where the ground slopes;
-       three steps with their numbers, the sponsor backdrop "UP TO THE SUMMIT" between two chequered flags, a red carpet, the three winners on the steps, officials
+       three steps with their numbers, the backdrop "UP TO THE SUMMIT" between two chequered flags, a red carpet, the three winners on the steps, officials
        beside them, photographers and fans in front; facing the stopped car (or turned towards the road where that fits better) ---- */
     {
       const iF = T.idx(sFin), hx = T.tx[iF], hz = T.tz[iF], nx = -hz, nz = hx, ax = T.px[iF] + hx * 46, az = T.pz[iF] + hz * 46, pE = K.padE;
@@ -3006,7 +3006,7 @@
       return (0.35 + 0.6 * sstep(0.3, 0.62, P.n3(x * 1.3 + 100, z * 1.3))) * sstep(tl + 12, tl - 22, y); };
   }
 
-  /* ---- round 6: the summit on race day (chimney smoke, sponsor flags, the car park, team tents) and the sea of clouds in the valleys below the upper road
+  /* ---- round 6: the summit on race day (chimney smoke, flags, the car park, team tents) and the sea of clouds in the valleys below the upper road
      (own random stream; pkSummitUpdate runs every frame when out.dyn.pkSum is set) ---- */
   function pkSummit6(K) {
     const out = K.out, root = K.root, P = K.P, G = P.G, R = rng(9611), gy = pkGround;
@@ -3121,7 +3121,7 @@
         const [fx, fz] = L(1.9, -S - 0.3); cyl(g, fx, y, fz, 0.05, 6.2, 5, [0.85, 0.85, 0.88]); flags.push([fx, y + 6.1, fz, WD + (R() - 0.5) * 0.3, [[c1, c1, c2], [c1, c2, c1]], 1.8, 1.05]); nFlag++;   // the team's flag at the tent's corner
       }); }
 
-    // the sponsors' flags on tall poles behind the barriers of the last straight, both sides, and along the car park's edge by the road's end (fictional brands: their colours)
+    // flags on tall poles behind the barriers of the last straight, both sides, and along the car park's edge by the road's end (plain colours)
     { const pats = [[[[0.98, 0.82, 0.1]], [[0.1, 0.1, 0.12]]], [[[0.1, 0.34, 0.86], [0.95, 0.95, 0.95], [0.1, 0.34, 0.86]]], [[[0.86, 0.1, 0.1]], [[0.95, 0.95, 0.95]], [[0.86, 0.1, 0.1]]],
         [[[1, 0.48, 0.06], [1, 0.48, 0.06], [0.1, 0.1, 0.12]]], [[[0.16, 0.62, 0.28], [0.95, 0.95, 0.95]], [[0.95, 0.95, 0.95], [0.16, 0.62, 0.28]]], [[[0.52, 0.14, 0.62]], [[0.42, 0.74, 0.96]]]];
       const pole = (x, z, k) => { const y = gy(x, z) - 0.1, hgt = 7.6 + R() * 0.8; occ.push([x, z, 0.6]);
@@ -3291,7 +3291,7 @@
 
     /* ---- the atlas (1024 x 1024; the rows above 256 px glow at night: the screens): the big screen's live picture 512 x 256, the chargers' screens, the
        timing ticker, the inflatable arch's print 1024 x 128, four team liveries 512 x 128, the helipad's H, the catch fence's mesh (transparent), the TV
-       channel's board, the charging canopy's fascia; fictional brands only ---- */
+       channel's board, the charging canopy's fascia; places and heights only, no firms ---- */
     const cv = document.createElement('canvas'); cv.width = cv.height = 1024; const cx = cv.getContext('2d');
     const txt = (s, x, y, px, col, mw, it) => { cx.fillStyle = col; cx.font = (it ? 'italic ' : '') + '900 ' + px + 'px Arial, sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(s, x, y, mw); };
     const rect = (x, y, w2, h, col) => { cx.fillStyle = col; cx.fillRect(x, y, w2, h); };
@@ -3312,15 +3312,15 @@
       { const [a, b] = AT.ev; rect(a, b, 256, 128, '#062218'); txt('EV', a + 70, b + 64, 64, '#39e07a', 110); rect(a + 140, b + 30, 96, 68, '#39e07a'); rect(a + 146, b + 36, 50, 56, '#0b4a2a'); txt('84%', a + 190, b + 66, 30, '#062218', 80); }
       { const [a, b] = AT.led; rect(a, b, 512, 128, '#050607'); txt('LIVE TIMING', a + 256, b + 40, 40, '#ffb61e', 480); txt('SPLIT 2   2:06.94', a + 256, b + 92, 40, '#39e07a', 480); }
     }
-    { const [a, b] = AT.arch; rect(a, b, 1024, 128, '#e8231c'); rect(a, b + 8, 1024, 6, '#fff'); rect(a, b + 114, 1024, 6, '#fff'); txt('CLOUDLINE ENERGY', a + 512, b + 66, 92, '#fff', 980, 1); }
-    const LIV = [['#0e1a2b', '#38e0c8', 'VOLTWERK RACING', '#fff'], ['#f2f2ee', '#d8261e', 'NORDIC GRAVITY', '#141416'], ['#121316', '#e02a1f', 'COLORADO', '#fff'], ['#f2c230', '#13306b', 'HIGHLINE MOTORSPORT', '#13306b']];
+    { const [a, b] = AT.arch; rect(a, b, 1024, 128, '#e8231c'); rect(a, b + 8, 1024, 6, '#fff'); rect(a, b + 114, 1024, 6, '#fff'); txt('PIKES PEAK  ·  4301 m', a + 512, b + 66, 92, '#fff', 980, 1); }
+    const LIV = [['#0e1a2b', '#38e0c8', 'PIKES PEAK', '#fff'], ['#f2f2ee', '#d8261e', 'GLEN COVE', '#141416'], ['#121316', '#e02a1f', 'COLORADO', '#fff'], ['#f2c230', '#13306b', '4301 m', '#13306b']];
     LIV.forEach(([bg, ac, nm, ink], k) => { const [a, b] = AT.liv[k]; rect(a, b, 512, 128, bg); poly([[a, b + 128], [a + 150, b], [a + 210, b], [a + 60, b + 128]], ac); poly([[a + 452, b + 128], [a + 512, b + 40], [a + 512, b + 128]], ac); txt(nm, a + 300, b + 64, 50, ink, 380, 1); });
     { const [a, b] = AT.hpad; rect(a, b, 256, 256, '#3c3f44'); cx.strokeStyle = '#f2c230'; cx.lineWidth = 8; cx.strokeRect(a + 8, b + 8, 240, 240);
       cx.strokeStyle = '#f4f4f2'; cx.lineWidth = 12; cx.beginPath(); cx.arc(a + 128, b + 128, 92, 0, TAU); cx.stroke(); rect(a + 86, b + 74, 20, 108, '#f4f4f2'); rect(a + 150, b + 74, 20, 108, '#f4f4f2'); rect(a + 106, b + 118, 44, 20, '#f4f4f2'); }
     { const [a, b] = AT.mesh; cx.clearRect(a, b, 256, 256); cx.save(); cx.beginPath(); cx.rect(a, b, 256, 256); cx.clip(); cx.strokeStyle = 'rgba(214,218,222,0.95)'; cx.lineWidth = 2.2;   // the chain-link mesh (the rest of the cell stays transparent)
       for (let k = -256; k <= 256; k += 16) { cx.beginPath(); cx.moveTo(a + k, b); cx.lineTo(a + k + 256, b + 256); cx.stroke(); cx.beginPath(); cx.moveTo(a + k + 256, b); cx.lineTo(a + k, b + 256); cx.stroke(); }
       rect(a, b, 256, 7, 'rgba(70,74,78,1)'); rect(a, b + 249, 256, 7, 'rgba(70,74,78,1)'); rect(a, b + 84, 256, 3, 'rgba(150,154,158,1)'); rect(a, b + 168, 256, 3, 'rgba(150,154,158,1)'); cx.restore(); }   // (tension wires)
-    { const [a, b] = AT.tv; rect(a, b, 512, 64, '#13306b'); rect(a, b, 120, 64, '#f2c230'); txt('S·TV', a + 60, b + 33, 36, '#13306b', 110); txt('SUMMIT TV  LIVE', a + 316, b + 33, 38, '#fff', 370); }
+    { const [a, b] = AT.tv; rect(a, b, 512, 64, '#13306b'); rect(a, b, 120, 64, '#f2c230'); txt('4301 m', a + 60, b + 33, 30, '#13306b', 110); txt('PIKES PEAK  LIVE', a + 316, b + 33, 38, '#fff', 370); }
     { const [a, b] = AT.amb; rect(a, b, 512, 64, '#f4f4f2'); rect(a, b + 4, 512, 6, '#d8261e'); rect(a, b + 54, 512, 6, '#d8261e'); txt('RACE RESCUE', a + 256, b + 33, 40, '#d8261e', 480); }
     { const [a, b] = AT.zone; rect(a, b, 1024, 128, '#0e1a2b'); rect(a, b + 112, 1024, 16, '#38e0c8'); txt('CHARGE ZONE  ·  ELECTRIC CLASS', a + 560, b + 60, 66, '#fff', 860); poly([[a + 70, b + 14], [a + 30, b + 70], [a + 62, b + 70], [a + 46, b + 114], [a + 100, b + 50], [a + 68, b + 50], [a + 90, b + 14]], '#38e0c8'); }
     // a textured quad A B C D (bottom left, bottom right, top right, top left as read from its front) with the atlas cell c; the back (if col) a plain quad in the scenery

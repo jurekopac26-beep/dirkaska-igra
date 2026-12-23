@@ -760,7 +760,7 @@
     if (LK.postSh === false) for (let k = nCh0; k < root.children.length; k++) root.children[k].castShadow = false;   // (LK.postSh false: the 13 cm posts behind the rail cast no shadow of their own, the rail's covers it: the phone's budget; the meshes and their names as before)
     if (SC) for (let si = 0; si < 2; si++) for (let i = 0; i < N; i++) if (SC.rez[si][i] & 1) fence[si][i] = 0;   // (no debris fence across a side road's mouth)
     const odprto = (side, i) => !!SC && !!(SC.rez[side2(side)][i] & 1);   // (the wall open there: a side road's mouth)
-    // advertising boards on the concrete walls (the game's own brands, tex.sponsors: 4 m boards, the text read from the road)
+    // advertising boards on the concrete walls (the places round the track, Tex.krajiTex; the frozen tracks: the game's own brands: 4 m boards, the text read from the road)
     if (!LK.noAds) { const sb = new Chunks(128 * CKF, true);
       for (const side of [-1, 1]) for (let i = 0, n = 0; i + 2 <= N; i += 2) {
         const j = (i + 2) % N; if (kindAt(i, side) !== 1 || kindAt(j, side) !== 1 || kindAt((i + 1) % N, side) !== 1) continue;
@@ -768,7 +768,7 @@
         const k = (n++ * 3 + (side > 0 ? 1 : 0)) % 8, u0 = (k % 2) * 0.5, v1 = 1 - Math.floor(k / 2) * 0.25, bar = side > 0 ? T.br : T.bl, o = (ii) => side * (bar[ii] + 0.1);
         const di = dvigI(i, side), dj = dvigI(j, side), A = Pt(i, o(i), 0.14 + di), B = Pt(j, o(j), 0.14 + dj), C = Pt(j, o(j), 0.96 + dj), D = Pt(i, o(i), 0.96 + di), uL = side < 0 ? u0 : u0 + 0.5, uR = side < 0 ? u0 + 0.5 : u0;
         sb.get(A[0], A[2]).quadO(A, B, C, D, W1, Pt(i, side * (bar[i] + 2), 0.5), [[uL, v1 - 0.25], [uR, v1 - 0.25], [uR, v1], [uL, v1]]); }
-      sb.addTo(root, new THREE.MeshLambertMaterial({ map: tex.sponsors }), false, true); }
+      sb.addTo(root, new THREE.MeshLambertMaterial({ map: Tex.krajiTex(T.def) }), false, true); }
     // debris fences (chain link on posts) behind the walls and the tyre walls
     const scen = new Chunks(128 * CKF), ban = new GB(true), fenceG = new GB(true);
     const garZ = [];   // (the garages' middles, LK.pitBox: a world's own scenery, LK.extra, keeps out of them)
