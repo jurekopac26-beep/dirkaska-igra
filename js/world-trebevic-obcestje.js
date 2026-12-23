@@ -2,7 +2,7 @@
    WORLD — Trebević, Bosnia and Herzegovina: what stands beside the road (docs/proge/trebevic.md, »Ob cesti«), on top of the pass's own world
    (js/world-trebevic.js; its hooks LOOK.pre and LOOK.extra wrapped, the base hook's own work first): the rest of the old concrete bobsleigh
    track within ~60 m of the road (the base draws only its finish, its double bend and its start), its two ruined start houses, the car
-   park by the viewpoint, the shelters, the benches, the waste basket, the guideposts, the information board, the bus stop's pole and the scree by the road. The roads that meet
+   park by the viewpoint, the shelters, the benches, the waste basket, the guideposts, the information board, the bus stop's pole and the scree by the road. The third phase (the user's choices): a second car park, a footbridge, the rail on the left at 1454-1754 m. The roads that meet
    this one are the shared builder's (def.stranske, World.cesta.stranske). Places, widths and surfaces from OpenStreetMap (© OpenStreetMap
    contributors, ODbL 1.0, read through the OpenStreetMap API 21. and 23. 12. 2026; docs/zasluge/trebevic.md; the ids by each list); heights and looks
    are not on the map: plain and generic, no names, letters or signs. Graphics only, into the scenery's chunks (no draw call of its own),
@@ -46,6 +46,18 @@
   const LOTS = [
     [[457, 1008.2, 463.4, 1020.5, 465.4, 1042.6, 444.9, 1044, 427.5, 1027.5, 436, 1017], 3],
   ];
+  // the car park at the end of the side road at 1492 m (w419650395, amenity=parking, parking=surface, no surface on the map; read 23. 12. 2026):
+  // its mapped outline, gravel as the side road to it, no lines and no cars (the user's choice, the third phase). Kept apart from LOTS and
+  // its room (o.exclPush) taken after all the others', so the first car park's cars stay where they were
+  const LOT2 = [-466.5, 817.7, -477.3, 827.1, -480.2, 829.3, -483.6, 834.1, -491.3, 835.8, -498.4, 838.6, -507.3, 834, -520.1, 827.5, -523.1, 825.3, -527.4, 822.2, -543.3, 803.9];
+  // the footbridge by the road at 1722-1746 m (w1237636898, highway=footway, bridge=yes, layer=1; no width, height or material on the map): its two
+  // ends. On the map it lies 7-8 m from the road's centre line, inside the line the cars are held at (11.6-13.4 m there), so it is drawn
+  // behind that line (BRV_OFF from it to the deck's middle), ~5 m further from the road than mapped. ESTIMATES, not from any source: the
+  // width BRV_W, the deck BRV_H above the ground, the timber, the railing BRV_RAIL high, the supports
+  const BRV = [-180.1, 858.2, -154.6, 862.7], BRV_OFF = 2.2, BRV_W = 1.6, BRV_H = 0.8, BRV_RAIL = 1.05, BRV_N = 12;
+  // the steel rail on the line the cars are held at, on the left at 1454-1754 m (samples 806-956), where the shared builder draws none (no
+  // bend's outside, no drop): the user's choice (the third phase), so that the line shows. Graphics only: T.bl is not touched
+  const FENCE = [806, 956, -1];
   // the small things: n-type nodes [what, x, z, side (0: the nearest)]
   const ITEMS = [
     ['post', -419.5, 746.2], ['post', -246, 850.6], ['post', -184.9, 1160.7],
@@ -97,7 +109,16 @@
     return out;
   }
 
-  let RUNS = [], RAVNI = [];
+  // the footbridge's middle line, BRV_N pieces: its mapped ends moved out behind the barrier's line, the whole moved further out where a place between them would lie nearer
+  function brvLine() {
+    const E = [0, 2].map((k) => { const q = near(BRV[k], BRV[k + 1]), [x, z] = beside(q.i, q.sd, Math.max(q.d, q.bar + BRV_OFF)); return { x, z, q }; });
+    const at = (t, e) => [E[0].x + (E[1].x - E[0].x) * t + e[0], E[0].z + (E[1].z - E[0].z) * t + e[1]]; let e = [0, 0];
+    for (let r = 0; r < 4; r++) { let lack = 0, m = null; for (let k = 0; k <= BRV_N; k++) { const [x, z] = at(k / BRV_N, e), q = near(x, z); if (q.bar + BRV_OFF - q.d > lack) { lack = q.bar + BRV_OFF - q.d; m = q; } }
+      if (!m) break; e = [e[0] + T.nx[m.i] * m.sd * (lack + 0.05), e[1] + T.nz[m.i] * m.sd * (lack + 0.05)]; }
+    const P = []; for (let k = 0; k <= BRV_N; k++) { const [x, z] = at(k / BRV_N, e); P.push({ x, z }); }
+    return P;
+  }
+  let RUNS = [], RAVNI = [], BRVP = null;
   const pre0 = LK.pre, extra0 = LK.extra;
   LK.pre = function (o) {
     if (pre0) pre0(o);
@@ -111,6 +132,9 @@
     for (const H of HOUSES) for (let k = 0; k + 3 < H.length; k += 2) keep((H[k] + H[k + 2]) / 2, (H[k + 1] + H[k + 3]) / 2, 3.5);
     for (const [L] of LOTS) { const [x0, z0, x1, z1] = bounds(L); for (let x = x0 + 2; x < x1; x += 4) for (let z = z0 + 2; z < z1; z += 4) if (inside(L, x, z)) keep(x, z, 3); }
     for (const [what, x, z] of ITEMS) keep(x, z, what === 'shelter' ? 4 : 1.6);
+    BRVP = LK.brv === false ? null : brvLine();
+    if (BRVP) for (const p of BRVP) { LK.obMesta.push([p.x, p.z, BRV_W / 2 + 0.4]); keep(p.x, p.z, 0.55); const q = near(p.x, p.z), [x, z] = beside(q.i, q.sd, q.d + 1); keep(x, z, 1.4); }
+    if (LK.lot2 !== false) { const [x0, z0, x1, z1] = bounds(LOT2); for (let x = x0 + 1.5; x < x1; x += 3) for (let z = z0 + 1.5; z < z1; z += 3) if (inside(LOT2, x, z)) keep(x, z, 2.4); }   // (no tree or bush on the gravel)
   };
 
   const bounds = (L) => { const X = L.filter((v, k) => k % 2 === 0), Z = L.filter((v, k) => k % 2 === 1); return [Math.min(...X), Math.min(...Z), Math.max(...X), Math.max(...Z)]; };
@@ -156,6 +180,50 @@
     return n;
   }
 
+  // the footbridge: a timber deck on pairs of posts, straight between its ends and BRV_H above the ground between them (a short ramp at
+  // each end), a railing of two rails on posts on both sides
+  function brv(scen, P, st) {
+    const M = P.length - 1, dx = P[M].x - P[0].x, dz = P[M].z - P[0].z, l = Math.hypot(dx, dz), tx = dx / l, tz = dz / l, nx = -tz, nz = tx, hd = Math.atan2(dz, dx), w = BRV_W / 2;
+    const g0 = caGround(P[0].x, P[0].z), g1 = caGround(P[M].x, P[M].z), ramp = (k) => Math.min(1, k / 2, (M - k) / 2);
+    const Y = P.map((p, k) => Math.max(g0 + (g1 - g0) * k / M + BRV_H * ramp(k), caGround(p.x, p.z) + 0.1 + (BRV_H - 0.1) * ramp(k)));
+    const at = (k, o, h) => [P[k].x + nx * o, Y[k] + h, P[k].z + nz * o];
+    for (let k = 0; k < M; k++) {
+      const g = scen.get(P[k].x, P[k].z), j = k + 1, mid = at(k, 0, -0.06), up = at(k, 0, 5), dn = at(k, 0, -5);
+      g.quadO(at(k, -w, 0), at(k, w, 0), at(j, w, 0), at(j, -w, 0), k % 2 ? WOOD_T : WOOD_T.map(v => v * 0.93), dn);   // (the deck's top, its underside, its two edges)
+      g.quadO(at(k, -w, -0.14), at(k, w, -0.14), at(j, w, -0.14), at(j, -w, -0.14), WOOD.map(v => v * 0.7), up);
+      for (const q of [-1, 1]) { g.quadO(at(k, q * w, -0.14), at(j, q * w, -0.14), at(j, q * w, 0), at(k, q * w, 0), WOOD, mid);
+        for (const [h0, h1] of [[BRV_RAIL - 0.1, BRV_RAIL], [BRV_RAIL * 0.5 - 0.05, BRV_RAIL * 0.5 + 0.05]]) for (const e of [-3, 3]) {   // (the two rails, seen from both sides)
+          const a = at(k, q * (w - 0.05), h0), b = at(j, q * (w - 0.05), h0), c = at(j, q * (w - 0.05), h1), d = at(k, q * (w - 0.05), h1); g.quadO(a, b, c, d, e * q > 0 ? WOOD : WOOD_T, at(k, q * (w - 0.05) + e, (h0 + h1) / 2)); } }
+    }
+    for (let k = 0; k <= M; k++) { const g = scen.get(P[k].x, P[k].z);
+      for (const q of [-1, 1]) { const [x, y, z] = at(k, q * (w - 0.05), 0); box(g, x, y - 0.14, z, 0.09, BRV_RAIL + 0.14, 0.09, hd, WOOD, WOOD_T, true);   // (the railing's posts)
+        if (k % 3 === 0 && k > 0 && k < M) { const [px, , pz] = at(k, q * (w - 0.2), 0), gy = caGround(px, pz) - 0.4; box(g, px, gy, pz, 0.16, Y[k] - 0.14 - gy, 0.16, hd, WOOD.map(v => v * 0.8), null, true); } }   // (the supports)
+      st.places.push([P[k].x, P[k].z, w + 0.1]); }
+    for (const k of [0, M]) { const g = scen.get(P[k].x, P[k].z), q = k ? 1 : -1, a = at(k, -w, 0), b = at(k, w, 0), y = Math.min(caGround(a[0], a[2]), caGround(b[0], b[2])) - 0.3;   // (the two ends, down into the ground)
+      g.quadO(a, b, [b[0], y, b[2]], [a[0], y, a[2]], CONC, [P[k].x - tx * q * 3, Y[k], P[k].z - tz * q * 3]); }
+    st.brvM = Math.round(l * 10) / 10; st.brvUp = Math.round(Math.max(...P.map((p, k) => Y[k] - caGround(p.x, p.z))) * 100) / 100;
+  }
+
+  // the steel rail on the barrier's line where the shared builder left it open: its W-beam (the same faces, colours and posts as js/world-prelaz.js),
+  // at the height of the drawn verge there; joined to the shared rail at both ends. out.barKind answers 0 (the steel rail) along it
+  function fence(o, st) {
+    const { scen, out, vergeAt } = o, [i0, i1, side] = FENCE, bar = side > 0 ? T.br : T.bl, bk = out.barKind, steel = [0.8, 0.82, 0.84], steelB = [0.56, 0.58, 0.6], postC = [0.5, 0.52, 0.54];
+    if (!bk) return;
+    const open = {}; for (let i = i0 - 1; i <= i1 + 1; i++) open[i] = bk(i, side) < 0;
+    const Y = {}; for (let i = i0 - 1; i <= i1 + 1; i++) { const d = bar[i] + 0.12, G = caGround(T.px[i] + T.nx[i] * side * d, T.pz[i] + T.nz[i] * side * d), v = vergeAt ? vergeAt(i, side, d) : -9; Y[i] = !open[i] ? T.hy[i] : v > -8.9 ? T.hy[i] + v : G; }   // (vergeAt: from the road's height; -9 past the verge)
+    const Q = (i, y, e) => { const d = side * (bar[i] + 0.12 + (e || 0)); return [T.px[i] + T.nx[i] * d, Y[i] + y, T.pz[i] + T.nz[i] * d]; };
+    const done = {}; let n = 0, dy = 0;
+    for (let i = i0 - 1; i <= i1; i++) {
+      if (!open[i] && !open[i + 1]) continue; const g = scen.get(T.px[i], T.pz[i]);
+      const a = Q(i, 0.45), b = Q(i + 1, 0.45), c = Q(i + 1, 0.8), d = Q(i, 0.8);
+      g.quadO(a, b, c, d, steel, Q(i, 0.6, 3)); g.quadO(a, b, c, d, steelB, Q(i, 0.6, -3));
+      if (i % 2 === 0 && open[i]) { const p = Q(i, -0.35, 0.14); box(g, p[0], p[1], p[2], 0.12, 1.13, 0.12, T.hd[i], postC, null, true); }
+      done[i] = done[i + 1] = 1; n++; dy = Math.max(dy, Math.abs(Y[i] - T.hy[i]));
+    }
+    out.barKind = (i, sd) => ((sd > 0 ? 1 : -1) === side && done[i] && bk(i, sd) < 0 ? 0 : bk(i, sd));
+    st.fence = n; st.fenceDy = Math.round(dy * 100) / 100;
+  }
+
   // the scree: bare stone inside its outline, its edge uneven and fading into the ground's own colour over the last ~2 m (a mapped outline is not a sharp line)
   const wob = (x, z) => 0.9 * Math.sin(x * 0.55 + 1.3 * Math.sin(z * 0.37)) + 0.7 * Math.sin(z * 0.83 - x * 0.41) + 0.45 * Math.sin(x * 1.9 + z * 1.3);
   const edge = (L, x, z) => { let m = 1e9; for (let k = 0; k < L.length; k += 2) { const b = (k + 2) % L.length, dx = L[b] - L[k], dz = L[b + 1] - L[k + 1], t = Math.max(0, Math.min(1, ((x - L[k]) * dx + (z - L[k + 1]) * dz) / (dx * dx + dz * dz || 1))); m = Math.min(m, Math.hypot(L[k] + dx * t - x, L[k + 1] + dz * t - z)); } return inside(L, x, z) ? m : -m; };   // (m inside the outline)
@@ -199,7 +267,7 @@
   LK.extra = function (o) {
     if (extra0) extra0(o);
     if (LK.obcestje === false) return;
-    const { scen, out } = o, R = rng(LK.seed + 71), st = { bobM: 0, runs: RUNS.length, houses: 0, lots: 0, cars: 0, items: 0, scree: 0, places: [] };
+    const { scen, out } = o, R = rng(LK.seed + 71), st = { bobM: 0, runs: RUNS.length, houses: 0, lots: 0, cars: 0, items: 0, scree: 0, lot2: 0, brvM: 0, fence: 0, places: [] };
     for (const run of RUNS) { trough(scen, run, R); for (let k = 1; k < run.length; k++) st.bobM += Math.hypot(run[k].x - run[k - 1].x, run[k].z - run[k - 1].z); for (const p of run) st.places.push([p.x, p.z, p.w]); }
     st.bobM = Math.round(st.bobM);
     { const R2 = rng(LK.seed + 73); for (const run of RAVNI) { trough(scen, run, R2); for (const p of run) st.places.push([p.x, p.z, p.w]); } }
@@ -230,7 +298,11 @@
       const [x, z, q, sd] = place(x0, z0, side);
       OBJ[what](scen.get(x, z), x, caGround(x, z), z, T.hd[q.i], R, -T.nx[q.i] * sd, -T.nz[q.i] * sd); st.items++; st.places.push([x, z, 0.3]);
     }
+    // the third phase (the user's choices of 23. 12. 2026), each with the tests' switch: the second car park, the footbridge, the rail on the left
+    if (LK.lot2 !== false) st.lot2 = lot(scen, LOT2);
+    if (BRVP) brv(scen, BRVP, st);
+    if (LK.fence !== false) fence(o, st);
     out.trebevicOb = st;   // (what was built and where: the tests)
-    RUNS = [];
+    RUNS = []; BRVP = null;
   };
 })();
