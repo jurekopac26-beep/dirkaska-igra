@@ -178,6 +178,15 @@ Kamera za avtom, skupina 82 (drugi prehod, `js/world-chase-bt82.js`): Seul (zgna
 3. Seul samo cesta (žleb, krpe, rešetke), brez plošč in zaplat za bloki.
 4. Ne, odstrani skupino 82.
 
+### `dd-ghoufi`
+
+Ghoufi, dan dirke ob RN 31 in cesti ob kanjonu (`js/world-ghoufi-dan.js`, raziskava `docs/proge/ghoufi-dan-dirke.md`). Dirke na tej cesti javno ni, zato je zapora narejena tako, kot bi bila v Alžiriji: žandarmerija in betonski bloki na obeh koncih (cesta je tam končana), rdeče-bel trak, redarji v oranžnem z gasilnikom, reševalno vozilo civilne zaščite na startu, pred razgledno točko in na cilju. Barve vozil so predpostavka. Slike s kamere za avtom pri 60 m (start) in 615 m (razgledna točka): `docs/slike/ghoufi-dan-dirke/A-60.webp`, `A-615.webp`, `B-60.webp`, `B-615.webp`, `C-60.webp`, `C-615.webp`. V kodi je privzeta B. Kaj naj bo?
+
+1. **B srednje (priporočeno, privzeto):** zapore, trak, redar v vsakem ovinku, nadstreški na startu in cilju.
+2. A skromno: samo zapore, redarske točke in reševalna vozila.
+3. C polno: B in še stranišča, vozila ekip, majhna skupina gledalcev pred razgledno točko.
+4. Ne, brez dneva dirke.
+
 ### `seoul-dan-dirke`
 
 Seul, dan dirke (UKAZ 15.55, PR #1686, `js/world-seoul-dan.js`): stranske ulice zaprte ~2,5 m za lovilno ograjo z vrsto rdeče-belih vodnih ovir, stožci z belimi pasovi in rumenim trakom, ob zapori policist v rumeno-zelenem jopiču; ob startu in cilju beli šotori 3 × 3 m, nekaj modrih, prenosna stranišča, bela ambulanta z rdeče-oranžnim pasom in svetel kombi; redarji v oranžnem na ~220 m; ljudi malo. Vse za ograjo, nič ne trči, brez napisov in znakov; obremenitev največ 144 → 145 klicev, 806,7 → 810,3 tisoč oglišč. Slike: `docs/slike/seoul-dan-dirke/` (480 m: zapora pri stranski ulici; 2955 m: cilj; `-a`, `-b`, `-c`).

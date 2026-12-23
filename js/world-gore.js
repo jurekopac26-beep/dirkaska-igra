@@ -801,7 +801,7 @@
     /* ---- the rock: grey boulders at the foot of the cuts and tors on the steep slopes beside the road (snow on their tops) ---- */
     // (S.rockOff(x, z, size): a rock that would reach onto a track's own path is built and dropped, so the others stay where they were; Cusco)
     if (S.rocks) {
-      const RV = rng(S.seed * 7 + 7), grey = [[0.6, 0.6, 0.58], [0.56, 0.55, 0.52], [0.64, 0.63, 0.6], [0.52, 0.52, 0.5]];
+      const RV = rng(S.seed * 7 + 7), grey = S.rockCols || [[0.6, 0.6, 0.58], [0.56, 0.55, 0.52], [0.64, 0.63, 0.6], [0.52, 0.52, 0.5]];   // (S.rockCols: the boulders' colours where the rock is not grey; Ghoufi's ochre)
       API.ROCK_SMOOTH = false;
       for (let s = 10; s < T.len - 10; s += 8) for (const side of [-1, 1]) {
         if (RV() > 0.3) continue;
