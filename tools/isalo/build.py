@@ -92,6 +92,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     say: 'Isalo',
     zivali: { a: ['egret', 'zebu'], t: [], open: true },   // (no huts: OSM has no buildings within 60 m of this road; the zebu herds graze the plains along the RN7: docs/proge/isalo-raziskava.md)
     id: 'isalo', name: 'Isalo, Madagaskar', theme: 'isalo', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1,
+    recId: 'isalo2',   // (the road made longer to the south, %(km)s km: its records and ghost apart from the old 2.50 km road's)
     halfWidth: 5.0,
     desc: %(desc)s,
     en: { name: 'Isalo, Madagascar', desc: %(desc_en)s, escTo: 'To the plain' },
