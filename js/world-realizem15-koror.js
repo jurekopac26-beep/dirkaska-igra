@@ -79,7 +79,7 @@
   const WATER = [0.2, 0.31, 0.32], GLINT = [0.36, 0.48, 0.48], EARTH = [0.45, 0.35, 0.27], MUD = [0.27, 0.22, 0.17];   // (the stream's water, its paler ripples, its banks, the wet earth at its edge)
   const BED = [-1.75, -1.1, -0.75, 0, 0.75, 1.1, 1.75], STEP = 0.5, BAND = 60, MIN = 6, BROOM = 2.2;   // (across the stream: the banks' feet, their crests, the water's edges, its middle; a sample every half metre; only a stream that comes this near the road; no stretch under 6 m; its room)
   const LAMP = [822, 40, 79], LAMP_O = 1;   // the street lamps: the first one (m after the start line), the step, how many; metres behind the barrier's line
-  const EDGE = [[822, 1218], [1366, 1540]], ROCK = [0.5, 0.49, 0.46], ROCK_TOP = [0.62, 0.61, 0.57];   // the causeways with the stone edge; its stones
+  const EDGE = [[822, 1232, 1218], [1366, 1540, 1540]], ROCK = [0.5, 0.49, 0.46], ROCK_TOP = [0.62, 0.61, 0.57];   // the causeways with the stone edge [from, to on the left, to on the right]; its stones
   let SEA = 0;
   const mix = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
 
@@ -109,9 +109,25 @@
 
   L.laidGround = ground;   // (js/world-koror.js: the small islet's scrub stands on it)
 
+  // the laid ground as drawn: its triangles by 6 m cells, and the height of the drawn ground (the laid one or the game's, the higher)
+  const TRI = new Map(), cell = (x, z) => Math.floor(x / 6) + ',' + Math.floor(z / 6);
+  function keep(a, b, c) {
+    for (let i = Math.floor(Math.min(a[0], b[0], c[0]) / 6); i <= Math.floor(Math.max(a[0], b[0], c[0]) / 6); i++) for (let j = Math.floor(Math.min(a[2], b[2], c[2]) / 6); j <= Math.floor(Math.max(a[2], b[2], c[2]) / 6); j++) {
+      const k = i + ',' + j; if (!TRI.has(k)) TRI.set(k, []); TRI.get(k).push([a, b, c]);
+    }
+  }
+  function drawn(x, z) {
+    let y = caGround(x, z);
+    for (const [a, b, c] of TRI.get(cell(x, z)) || []) {
+      const D = (b[2] - c[2]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[2] - c[2]), u = ((b[2] - c[2]) * (x - c[0]) + (c[0] - b[0]) * (z - c[2])) / D, v = ((c[2] - a[2]) * (x - c[0]) + (a[0] - c[0]) * (z - c[2])) / D;
+      if (u >= 0 && v >= 0 && u + v <= 1) y = Math.max(y, u * a[1] + v * b[1] + (1 - u - v) * c[1]);
+    }
+    return y;
+  }
+
   // the laid ground on a 6 m grid over each ring and the skirt beyond it, where it stands above the game's
   function land(scen) {
-    const S = 6;
+    const S = 6; TRI.clear();
     for (const R of LAND) {
       const X = R.p.filter((_, i) => !(i & 1)), Z = R.p.filter((_, i) => i & 1), x0 = Math.min(...X) - SKIRT - S, z0 = Math.min(...Z) - SKIRT - S;
       const nx = Math.ceil((Math.max(...X) + SKIRT + S - x0) / S) + 1, nz = Math.ceil((Math.max(...Z) + SKIRT + S - z0) / S) + 1, V = [];
@@ -124,7 +140,7 @@
       for (let j = 0; j + 1 < nz; j++) for (let i = 0; i + 1 < nx; i++) {
         const a = V[j * nx + i], b = V[j * nx + i + 1], c = V[(j + 1) * nx + i], d = V[(j + 1) * nx + i + 1];
         if (!(a.c && b.c && c.c && d.c) || Math.max(a.sd, b.sd, c.sd, d.sd) < -SKIRT || !(a.over || b.over || c.over || d.over)) continue;
-        scen.get(a[0], a[2]).quadUp(a, b, d, c, [a.c, b.c, d.c, c.c]);
+        scen.get(a[0], a[2]).quadUp(a, b, d, c, [a.c, b.c, d.c, c.c]); keep(a, b, d); keep(a, d, c);
       }
     }
   }
@@ -237,13 +253,13 @@
   // the stone edge: a stone about every 1.3 m where the bank's ground goes under the water, its top 0.3-0.45 m above it; none where the land goes on
   function edge(scen, R) {
     let n = 0;
-    for (const [a, b] of EDGE) for (const sg of [-1, 1]) {
-      const row = [];
+    for (const [a, bl, br] of EDGE) for (const sg of [-1, 1]) {
+      const row = [], b = sg < 0 ? bl : br;
       for (let d = a; d <= b; d += 1.3) {
         const f = (T.startS + d) / T.ds, i = Math.floor(f), t = f - i, at = (o) => [lerp(T.px[i] + sg * T.nx[i] * o, T.px[i + 1] + sg * T.nx[i + 1] * o, t), lerp(T.pz[i] + sg * T.nz[i] * o, T.pz[i + 1] + sg * T.nz[i + 1] * o, t)];
         const bar = lerp(sg > 0 ? T.br[i] : T.bl[i], sg > 0 ? T.br[i + 1] : T.bl[i + 1], t); let o = bar + 0.6;
-        while (o < bar + 9 && ground(...at(o)) > SEA + 0.05) o += 0.2;
-        row.push(o < bar + 9 && ground(...at(o + 3)) < SEA ? { o, at } : null);
+        while (o < bar + 9 && drawn(...at(o)) > SEA + 0.05) o += 0.2;
+        row.push(o < bar + 9 && drawn(...at(o + 3)) < SEA ? { o, at } : null);
       }
       const p = row.map((q, k) => { if (!q) return null; let s = 0, m = 0; for (let j = k - 2; j <= k + 2; j++) if (row[j]) { s += row[j].o; m++; } return q.at(s / m); });   // (the terrain's facets smoothed out of its line)
       for (let k = 0; k + 1 < p.length; k++) {

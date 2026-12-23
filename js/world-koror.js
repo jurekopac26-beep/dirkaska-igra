@@ -112,7 +112,7 @@
       const x = x0 + i * S + (rpHash(i, j) - 0.5) * 1.5, z = z0 + j * S + (rpHash(j, i + 50) - 0.5) * 1.5, sd = sdist(x, z), cg = caGround(x, z);
       let y = isleY(x, z, sd); if (sd > 2 && cg > SEA + 0.3) y = lerp(y, Math.min(y, cg - 0.5), sstep(2, 7, sd));
       const nn = vrNear(x, z);
-      V.push([x, y, z]); D.push(sd); O.push(y > cg + 0.05 && !(nn.i >= 0 && nn.dd < 1.5));   // (not over the road's verge: the islet's tip meets the causeway)
+      V.push([x, y, z]); D.push(sd); O.push(y > cg + 0.05 && !(sd < 0 && cg > SEA) && !(nn.i >= 0 && nn.dd < 1.5));   // (not over the road's verge: the islet's tip meets the causeway; its skirt not over the game's own land)
       const t = sstep(0.5, 9, sd), m = rpHash(i + 9, j + 4);
       V[V.length - 1].c = sd < 0 ? MUDW : sd < 2 ? mix(MUDW, MUD, sd / 2) : mix(sh(MUD, 0.9 + 0.2 * m), sh(FLOOR, 0.85 + 0.3 * m), t);
     }
