@@ -68,7 +68,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.box(-2.08, 0.24, 0, 0.03, 0.06, 0.09, 0, [1, 0.12, 0.08]);                    // the rain light
           for (const sd of [-1, 1]) {
             bar([0.12, 0.58, sd * 0.29], [0.18, 0.68, sd * 0.4], 0.01, CF); K.box(0.18, 0.66, sd * 0.43, 0.05, 0.045, 0.11, 0, P);   // the mirrors
-            K.wingPlank(K.fx + 0.1, 0.72, K.fx - 0.1, 0.75, 0.012, sd * (K.hw - 0.15), sd * (K.hw + 0.02), CF);   // the wheel-wake winglets
+            K.wingPlank(K.fx + 0.1, 0.72, K.fx - 0.1, 0.75, 0.012, sd * (K.hw - 0.19), sd * (K.hw + 0.02), CF);   // the wheel-wake winglets
+            bar([K.fx, 0.44, sd * (K.hw - 0.17)], [K.fx, 0.74, sd * (K.hw - 0.17)], 0.018, CF);   // (each on a strut up the tyre's inner side from the upper wishbone)
           }
         });
         // ---- the halo in the body's colour ----

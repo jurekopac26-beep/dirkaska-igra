@@ -70,7 +70,10 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.box(-2.3, 0.26, 0, 0.03, 0.06, 0.1, 0, [1, 0.12, 0.08]);                      // the rain light
           for (const sd of [-1, 1]) { bar([0.15, 0.6, sd * 0.3], [0.2, 0.7, sd * 0.42], 0.01, CF); K.box(0.2, 0.68, sd * 0.45, 0.06, 0.05, 0.13, 0, P); }   // the mirrors
           // the wheel-wake winglets over the front tyres (on the brake ducts)
-          for (const sd of [-1, 1]) K.wingPlank(K.fx + 0.12, 0.76, K.fx - 0.12, 0.79, 0.012, sd * (K.hw - 0.17), sd * (K.hw + 0.02), CF);
+          for (const sd of [-1, 1]) {
+            K.wingPlank(K.fx + 0.12, 0.76, K.fx - 0.12, 0.79, 0.012, sd * (K.hw - 0.2), sd * (K.hw + 0.02), CF);
+            bar([K.fx, 0.46, sd * (K.hw - 0.18)], [K.fx, 0.78, sd * (K.hw - 0.18)], 0.018, CF);   // (its strut, up the tyre's inner side from the upper wishbone)
+          }
         });
         // ---- the halo over the cockpit in the body's colour: a hoop round the head, its centre post down to the tub ----
         K.part('body', () => {
