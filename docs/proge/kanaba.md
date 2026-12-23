@@ -78,7 +78,5 @@ Cesta je zaprta za en dan dirke (`js/world-kanaba-dan.js`, ovija `PL_LOOK.kanaba
 ## Popravki po OSM (21. 12. 2026, jure.kopac26)
 
 - **Poti so narisane enkrat**: 9 od 10 poti OSM v `js/world-realizem15-kanaba.js` je bilo narisanih dvakrat (še v `js/world-kanaba-obcestje.js` ali v podatkih proge, 92–100 % dolžine v pasu 60 m od ceste). Ostane samo w1281978708 (d ≈ 5130, za ciljem), ki je drugje ni. V sliki se razlika skoraj ne vidi (do 0,21 % točk pri d 3950, drugi rob steze). Preizkus: `tests/kanaba.test.js`, 9. del.
-- **Krajevna tabla KANABA** (`js/world-kanaba-obcestje.js`, `SIGN`, d ≈ 2488): vozlišče OSM 3959532495 (`name=Kanaba`, `traffic_sign=city_limit`) na cesti. Bela tabla s črnim robom in črnimi črkami po znaku G22.1 iz ugandskega priročnika za prometne znake.
-- **Predpostavke pri tabli** (v virih jih ni): stoji desno v smeri dirke, 1,55 × 0,5 m, na dveh jeklenih stebrih. **Smer: obrnjena je proti dirkaču** (izbira uporabnika 21. 12. 2026); na pravi cesti je verjetneje obrnjena proti prometu iz Kisora (hiše vasi so pred njo, za njo jih ni več). Videz na kraju samem ni preverjen.
+- **Krajevna tabla KANABA**: tabla z dne 21. 12. (desno, po znaku G22.1) je nadomeščena s tablo po odločitvi C z dne 23. 12. (levo, d ≈ 2486; opis zgoraj, »Tabla kraja«). V igri je ena sama tabla.
 - **Pregled**: ceste, poti in 52 stavb OSM do 60 m od ceste so že v igri. Širina ceste ostane 9 m (ocena prave ~7 m; izbira uporabnika 21. 12. 2026), ker se fizika vožnje ne spreminja; peščenih con in robnikov popravek ne premika. Teren tokrat ni bil primerjan z višinskim modelom.
-- Slika: `docs/slike/kanaba/tabla-2488m-pred-po.webp` (pred, po, tabla od blizu).
