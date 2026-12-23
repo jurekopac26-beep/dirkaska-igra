@@ -98,11 +98,11 @@
   "jsMs": 2.13
  },
  "livorno": {
-  "calls": 152,
+  "calls": 151,
   "maxCalls": 169,
-  "kverts": 386,
-  "maxKverts": 485,
-  "jsMs": 4.11
+  "kverts": 406,
+  "maxKverts": 503,
+  "jsMs": 2.04
  },
  "balea": {
   "calls": 161,
@@ -149,9 +149,9 @@
  "kildare": {
   "calls": 230,
   "maxCalls": 265,
-  "kverts": 634,
-  "maxKverts": 743,
-  "jsMs": 0.75
+  "kverts": 636,
+  "maxKverts": 745,
+  "jsMs": 0.95
  },
  "sacalobra": {
   "calls": 226,
@@ -287,11 +287,11 @@
   "jsMs": 0.94
  },
  "hakone": {
-  "calls": 204,
+  "calls": 206,
   "maxCalls": 229,
-  "kverts": 345,
+  "kverts": 349,
   "maxKverts": 403,
-  "jsMs": 3.37
+  "jsMs": 2.93
  },
  "killar": {
   "calls": 152,
@@ -364,11 +364,11 @@
   "jsMs": 1.08
  },
  "hiva": {
-  "calls": 173,
+  "calls": 172,
   "maxCalls": 208,
-  "kverts": 475,
-  "maxKverts": 539,
-  "jsMs": 0.62
+  "kverts": 505,
+  "maxKverts": 582,
+  "jsMs": 0.47
  },
  "mapileng": {
   "calls": 153,
@@ -399,11 +399,11 @@
   "jsMs": 0.99
  },
  "koli": {
-  "calls": 177,
-  "maxCalls": 285,
-  "kverts": 583,
-  "maxKverts": 698,
-  "jsMs": 0.69
+  "calls": 176,
+  "maxCalls": 284,
+  "kverts": 613,
+  "maxKverts": 728,
+  "jsMs": 0.75
  },
  "kanaba": {
   "calls": 206,

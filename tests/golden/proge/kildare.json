@@ -154,11 +154,11 @@
  "world": {
   "kildare": {
    "meshes": 217,
-   "verts": 369118,
+   "verts": 371554,
    "instances": 1316,
    "props": 60,
    "crowd": 20,
-   "world": "665e5562",
+   "world": "3c32b049",
    "propsHash": "d6b8ce25",
    "floor": "ddcb77c9/2296",
    "groups": {
@@ -167,7 +167,7 @@
     "-:MeshBasicMaterial": "f488fa01",
     "rsFar:MeshBasicMaterial": "633e48c1",
     "osmWays:MeshLambertMaterial": "3319bd4a",
-    "kdObcestje:MeshLambertMaterial": "6df82cd3",
+    "kdObcestje:MeshLambertMaterial": "16ef37de",
     "kdMeje:MeshLambertMaterial": "46710dad",
     "rob:MeshLambertMaterial": "6ca3917e",
     "crowd:MeshLambertMaterial": "776f9858",

@@ -153,16 +153,16 @@
  },
  "world": {
   "hakone": {
-   "meshes": 5300,
-   "verts": 5284818,
+   "meshes": 5389,
+   "verts": 5319693,
    "instances": 19512,
    "props": 15,
    "crowd": 52,
-   "world": "d28b1f4",
+   "world": "4b17d39c",
    "propsHash": "360ab95",
    "floor": null,
    "groups": {
-    "-:MeshLambertMaterial": "72c3eff6",
+    "-:MeshLambertMaterial": "ebee18f9",
     "-:MeshPhongMaterial": "925b0c4f",
     "hkFar:MeshLambertMaterial": "cb7cb003",
     "hkWires:LineBasicMaterial": "bfc4db08",
