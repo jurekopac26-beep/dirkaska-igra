@@ -117,8 +117,11 @@ PROGE = {'nring': dict(start=(230, 290), trk=12.0, kinds={'raceway'}), 'montreal
          # group 756a (17. 11. 2026): roads from pull requests, side roads only
          'cusco': dict(predmeti=False), 'eljem': dict(predmeti=False), 'ghoufi': dict(predmeti=False), 'isalo': dict(predmeti=False),
          'isuna': dict(predmeti=False),
-         # group 756b (17. 11. 2026): Portobelo: a drive at the finish's white wall and catch fence (2491 m, left)
-         'luanda': dict(predmeti=False), 'mombasa': dict(predmeti=False), 'portobelo': dict(predmeti=False, izpusti=[(2491, -1)]),
+         # group 756b (17. 11. 2026): Portobelo: k by hand, 10 m in the game over 7.25 m (a secondary road, two lanes): 2080 m of the road carry
+         # no lanes in OSM, the short pieces at the bridges and the road on to La Guaira lanes=1 with oneway=no (one lane each way), which
+         # the median over the ways would take for a road 3.25 m wide (k 2.0, streets of 11 m beside a road of 10 m);
+         # the drive at 2491 m left is back: the finish it stood at has moved 1.3 km on
+         'luanda': dict(predmeti=False), 'mombasa': dict(predmeti=False), 'portobelo': dict(k=1.38, predmeti=False),
          # group 762a (17. 11. 2026): Aguascalientes (a circuit), Canaries, Kanaba and Koli (open roads): the side roads only; Canaries
          # (24. 11. 2026, cut at the houses, no longer by hand): 3476 m left, a service way that passes an OSM house's corner 1.83 m from its
          # centre line (4.8 m wide with the road scale 1.38), stops 1 m before it (48 m); 2604 m left (a street 7.6 m wide) and 2793 m left
