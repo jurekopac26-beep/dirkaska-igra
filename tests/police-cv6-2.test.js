@@ -7,6 +7,9 @@
 // in 26 %, caught or away after 8.8 km on average (SD 3.4 km). A change that leaves the run as hard as it is fails them by chance rarely:
 // no escape in 16 runs 0.8 %, a mean under 6.6 km 0.5 %. A red check here after a change of the contacts: measure more seeds before the
 // limits are touched.
+// What they catch (16 runs of each, made worse on purpose, 23. 12. 2026): the easy level driven as the hardest (POL_DIFF) is red on both: no
+// escape, 4.5 km. They are blunt: the contacts alone made worse (the grip lost ten times as long, four times the friction, three times the
+// patrol car's mass ...) took at most 1.5 km off the mean and stayed green; the grip lost longer shows in police-cv6-3.test.js.
 //   node tests/police-cv6-2.test.js
 'use strict';
 const { loadCore } = require('./lib/core.js');
