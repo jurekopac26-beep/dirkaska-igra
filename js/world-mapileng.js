@@ -467,6 +467,7 @@
     const edgeTone = (i) => { let sd = 1; for (const u of SR.ustja) if (i * T.ds >= u[0] - T.ds && i * T.ds <= u[1] + T.ds) sd = u[2]; const o = sd * w, rl = T.rl[i];   // (the asphalt's tone at its edge on the mouth's side: shade below)
       return (0.84 - 0.07 * Math.exp(-((o - rl - 0.9) ** 2) / 0.6) - 0.07 * Math.exp(-((o - rl + 0.9) ** 2) / 0.6)) * (0.95 + 0.1 * P.n2(T.px[i] * 0.5 + o, T.pz[i] * 0.5)); };
     const drzava = ((c) => World.cesta && World.cesta.CRTE && World.cesta.CRTE[c] ? c : null)(String(def.name || '').split(',').pop().trim());
+    const srB = [];   // (the side roads' shoulders as built, for the lanes that leave them)
     const SR = World.cesta && World.cesta.stranske && def.stranske ? World.cesta.stranske(T, def.stranske, { tla: caGround, rob: vergeAt, ton: edgeTone, odprta: !!T.open, drzava: drzava || undefined, barva: drzava ? undefined : false }) : null;
     const PtF = (f, o, y) => { const a = Math.floor(f), t = f - a; if (t < 1e-4) return Pt(a, o, y); const p = Pt(a, o, y), q = Pt(a + 1, o, y); return [lerp(p[0], q[0], t), lerp(p[1], q[1], t), lerp(p[2], q[2], t)]; };   // (a point at a fractional station)
     let nStb = 0;
@@ -523,7 +524,7 @@
           }
         }
         addM(gr, aMat); addM(gl, lMat); addM(gs, sMat); addM(gv, gMat); addM(gw, gMat);
-        if (SR) { const gsr = new API.RB(true); SR.robovi(gsr, c0, Math.min(c0 + 60, N), krGCol); addM(gsr, gMat); }   // (the side roads' shoulders: the ground's colour and the verges' material)
+        if (SR) { const gsr = new API.RB(true); SR.robovi(gsr, c0, Math.min(c0 + 60, N), krGCol); addM(gsr, gMat); srB.push(gsr); }   // (the side roads' shoulders: the ground's colour and the verges' material)
       }
       if (SR) { const sM = aMat.clone(); for (const g of SR.asfalt(API.RB, krGCol)) { const m = addM(g, sM); if (m) m.userData.stranska = 1; } }   // (their strips: a clone of the asphalt's material)
       const gq = new GB(true), gw2 = new GB(), uM = Math.round(w * 2 / 0.8) / 16, W1 = [1, 1, 1], wht = [0.94, 0.93, 0.88];   // chequered start and finish lines, a white line at each checkpoint
@@ -535,7 +536,7 @@
     }
 
     /* ---- the village's lanes and drives (def.lanes [width, dirt, x, z, ...]: OpenStreetMap's, from the road out): a strip of concrete (dirt 1:
-       of earth; 2: the pale gravel of the side roads, def.stranske, its last 8 m fading into the ground) on the ground every ~1.5 m from the asphalt's edge out to 70 m beyond the barrier: on the verge as it lies, over the ditch a
+       of earth; 2: the pale gravel of the side roads, def.stranske, its last 8 m fading into the ground; laid by armQ) on the ground every ~1.5 m from the asphalt's edge out to 70 m beyond the barrier: on the verge as it lies, over the ditch a
        slab from the verge's end to the ground beyond it, then on the ground (an edge that would lie on the asphalt drawn at the shoulder's
        edge instead: the mouth widens along the road); the plants, the rocks and the signs kept off the whole lane, the parapets and the posts
        open where it leaves the road (laneM: the mouths, below). One mesh, drawn over the ground (polygonOffset). In the same mesh the paved
@@ -553,6 +554,29 @@
         if (o >= e4) return [x, caGround(x, z) + 0.05, z, false, i, side, dd];
         const t = clamp((o - e1) / Math.max(0.1, e4 - e1), 0, 1), slab = o > e1 ? q[1][1] + (q[4][1] - q[1][1]) * t : -1e9;
         return [x, hy + Math.max(slab, vAtQ(q, o)) + 0.05, z, false, i, side, dd]; };
+      const cut = (poly, a, b, c) => {   // the part of a convex polygon inside the triangle a, b, c
+        const sg = Math.sign((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]));
+        for (const [p, q] of [[a, b], [b, c], [c, a]]) { const f = (v) => sg * ((q[0] - p[0]) * (v[1] - p[1]) - (q[1] - p[1]) * (v[0] - p[0])), o = [];
+          for (let k = 0; k < poly.length; k++) { const u = poly[k], v = poly[(k + 1) % poly.length], fu = f(u), fv = f(v); if (fu >= 0) o.push(u); if ((fu > 0 && fv < 0) || (fu < 0 && fv > 0)) { const t = fu / (fu - fv); o.push([u[0] + (v[0] - u[0]) * t, u[1] + (v[1] - u[1]) * t]); } }
+          poly = o; if (poly.length < 3) return poly; }
+        return poly; };
+      // the gravel arm (dirt 2) between two stations: cut along the drawn ground's own triangles, so the ground's folds (5 m cells) stay under it, and
+      // along the shoulder of the side road it leaves (its bank up to that road's strip), laid over both; ca, cb: the colours at its two ends
+      const armQ = (pA, pB, B, A, ca, cb) => {
+        const E = [pA, pB, B, A].map(v => [v[0], v[2]]), G = P.G, m0 = [(E[0][0] + E[1][0]) / 2, (E[0][1] + E[1][1]) / 2], m1 = [(E[2][0] + E[3][0]) / 2, (E[2][1] + E[3][1]) / 2], dx = m1[0] - m0[0], dz = m1[1] - m0[1], d2 = dx * dx + dz * dz || 1;
+        const strip = (x, z) => { for (const [a, b, c, end] of [[pA, pB, B], [pA, B, A, true]]) { const D = (b[0] - a[0]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[0] - a[0]); if (Math.abs(D) < 1e-6) continue;   // (the plain strip's own height, over the ditch too)
+          const u = ((x - a[0]) * (c[2] - a[2]) - (z - a[2]) * (c[0] - a[0])) / D, v = ((b[0] - a[0]) * (z - a[2]) - (b[2] - a[2]) * (x - a[0])) / D; if (end || v < 0 || u >= -1e-6) return a[1] + (b[1] - a[1]) * u + (c[1] - a[1]) * v; } return -1e9; };
+        const lay = (tri, hAt) => { const pc = cut(E, ...tri); if (pc.length < 3) return;
+          const V = pc.map(([x, z]) => [x, hAt(x, z), z]), C = pc.map(([x, z]) => { const t = clamp(((x - m0[0]) * dx + (z - m0[1]) * dz) / d2, 0, 1); return [0, 1, 2].map(k => ca[k] + (cb[k] - ca[k]) * t); });
+          for (let k = 1; k + 1 < V.length; k++) gL.triUp(V[0], V[k], V[k + 1], [C[0], C[k], C[k + 1]], [V[0], V[k], V[k + 1]].map(v => [v[0] / 4, -v[2] / 4])); };
+        const xs = E.map(v => v[0]), zs = E.map(v => v[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs), onG = (x, z) => Math.max(strip(x, z), caGround(x, z) + 0.05);
+        for (let b = Math.floor((z0 - G.z0) / VRC); G.z0 + b * VRC < z1; b++) for (let a = Math.floor((x0 - G.x0) / VRC); G.x0 + a * VRC < x1; a++) {
+          const x = G.x0 + a * VRC, z = G.z0 + b * VRC, Bc = [x + VRC, z], Cc = [x, z + VRC]; lay([[x, z], Bc, Cc], onG); lay([[x + VRC, z + VRC], Cc, Bc], onG); }
+        for (const g of srB) for (let k = 0; k < g.I.length; k += 3) {
+          const [a, b, c] = [0, 1, 2].map(q => g.I[k + q] * 3).map(o => [g.P[o], g.P[o + 2], g.P[o + 1]]); if (Math.max(a[0], b[0], c[0]) < x0 || Math.min(a[0], b[0], c[0]) > x1 || Math.max(a[1], b[1], c[1]) < z0 || Math.min(a[1], b[1], c[1]) > z1) continue;
+          const D = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]); if (Math.abs(D) < 1e-6) continue;
+          lay([a, b, c], (x, z) => { const u = ((x - a[0]) * (c[1] - a[1]) - (z - a[1]) * (c[0] - a[0])) / D, v = ((b[0] - a[0]) * (z - a[1]) - (b[1] - a[1]) * (x - a[0])) / D; return a[2] + (b[2] - a[2]) * u + (c[2] - a[2]) * v + 0.02; }); }
+      };
       for (const Ln of def.lanes || []) {
         const hw = Ln[0] / 2, c0 = Ln[1] === 2 ? grav : Ln[1] ? dirtC : con, P0 = []; for (let k = 2; k + 1 < Ln.length; k += 2) P0.push([Ln[k], Ln[k + 1]]); if (P0.length < 2) continue;
         const S = []; for (let k = 0; k + 1 < P0.length; k++) { const [ax, az] = P0[k], [bx, bz] = P0[k + 1], d = Math.hypot(bx - ax, bz - az), m = Math.max(1, Math.ceil(d / 1.5)); for (let q = 0; q < m; q++) S.push([ax + (bx - ax) * q / m, az + (bz - az) * q / m]); }
@@ -569,19 +593,13 @@
           const q = 0.93 + 0.1 * RL(), col = [c0[0] * q, c0[1] * q, c0[2] * q], one = !prev && A[3] !== Bq[3]; if (one) { if (A[3]) Bq = edgeAt(x - px, z - pz, true); else A = edgeAt(x + px, z + pz, true); }   // (the mouth: both its edges begin at the asphalt)
           if (Ln[1] === 2) { const f = sstep(8, 0.5, (S.length - 1 - k) * 1.5), gc = krGCol(x, z); for (let c = 0; c < 3; c++) col[c] += (gc[c] - col[c]) * f; }
           const cur = [A, Bq, col];
-          if (prev) { const [pA, pB, pc] = prev; gL.quadUp([pA[0], pA[1], pA[2]], [pB[0], pB[1], pB[2]], [Bq[0], Bq[1], Bq[2]], [A[0], A[1], A[2]], [pc, pc, col, col], [[pA[0] / 4, -pA[2] / 4], [pB[0] / 4, -pB[2] / 4], [Bq[0] / 4, -Bq[2] / 4], [A[0] / 4, -A[2] / 4]]); nLane++; }
+          if (prev) { const [pA, pB, pc] = prev; if (Ln[1] === 2) armQ(pA, pB, Bq, A, pc, col); else gL.quadUp([pA[0], pA[1], pA[2]], [pB[0], pB[1], pB[2]], [Bq[0], Bq[1], Bq[2]], [A[0], A[1], A[2]], [pc, pc, col, col], [[pA[0] / 4, -pA[2] / 4], [pB[0] / 4, -pB[2] / 4], [Bq[0] / 4, -Bq[2] / 4], [A[0] / 4, -A[2] / 4]]); nLane++; }
           prev = cur;
         }
       }
       for (const Pz of def.plazas || []) {
         const P0 = []; for (let k = 0; k + 1 < Pz.length; k += 2) P0.push(new THREE.Vector2(Pz[k], Pz[k + 1]));
         const h = VRC / 2, G = P.G, c0 = LK.pal.plaza || [0.66, 0.65, 0.61], done = new Set();
-        const cut = (poly, a, b, c) => {   // the part of a convex polygon inside the triangle a, b, c
-          const sg = Math.sign((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]));
-          for (const [p, q] of [[a, b], [b, c], [c, a]]) { const f = (v) => sg * ((q[0] - p[0]) * (v[1] - p[1]) - (q[1] - p[1]) * (v[0] - p[0])), o = [];
-            for (let k = 0; k < poly.length; k++) { const u = poly[k], v = poly[(k + 1) % poly.length], fu = f(u), fv = f(v); if (fu >= 0) o.push(u); if ((fu > 0 && fv < 0) || (fu < 0 && fv > 0)) { const t = fu / (fu - fv); o.push([u[0] + (v[0] - u[0]) * t, u[1] + (v[1] - u[1]) * t]); } }
-            poly = o; if (poly.length < 3) return poly; }
-          return poly; };
         for (const tri of THREE.ShapeUtils.triangulateShape(P0, [])) {
           const E = tri.map(k => [P0[k].x, P0[k].y]), xs = E.map(v => v[0]), zs = E.map(v => v[1]);
           for (let b = Math.floor((Math.min(...zs) - G.z0) / h); G.z0 + b * h < Math.max(...zs); b++) for (let a = Math.floor((Math.min(...xs) - G.x0) / h); G.x0 + a * h < Math.max(...xs); a++) {
