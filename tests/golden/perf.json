@@ -434,11 +434,11 @@
   "jsMs": 2.06
  },
  "koror": {
-  "calls": 162,
-  "maxCalls": 188,
+  "calls": 161,
+  "maxCalls": 191,
   "kverts": 420,
-  "maxKverts": 556,
-  "jsMs": 1.61
+  "maxKverts": 559,
+  "jsMs": 1.15
  },
  "vaoala": {
   "calls": 151,
