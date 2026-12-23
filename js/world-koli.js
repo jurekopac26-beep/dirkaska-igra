@@ -19,6 +19,10 @@
      quartzite and cliffs the map has beside the upper road (OSM); the third round (O-28-6): the bus stops' signs (seven since the lower road, 9. 12. 2026) (a pole, the blue square
      with a white bus) and the drinking-water tap past the finish; the fourth (5. 12. 2026): the open snowy fields beside the lower road kept clear
      of trees (landuse=farmland, meadow)
+   - the user's answers of 23. 12. 2026 (gozd 2, krpe 3, pas 2; the survey per 200 m, docs/proge/koli.md): a belt of snowy spruces right behind
+     the barrier, as dense and as tall per 200 m as the sources have the crowns beside the road (SEC); the ploughed bank clean and white (the
+     roadside look under an id of its own, so the grey and blue patches of js/world-chase-bt52.js stay away); on the outer part of the snowy strip
+     between the asphalt and the barrier young spruces, bushes and stones under the snow, none of them an obstacle
    No signs, inscriptions or names. The roadside ground of the chase camera stays js/world-chase-bt*.js's (goreRob).
    ========================================================================= */
 (function () {
@@ -29,6 +33,61 @@
   const BIRCH = [0.9, 0.89, 0.85], BIRCH2 = [0.84, 0.83, 0.79], FOOT = [0.3, 0.27, 0.25], MARK = [0.2, 0.19, 0.18], TWIG = [0.34, 0.25, 0.24];   // (the winter crown of the birch: a red-brown haze)
   const SUMMIT = [1209.7, 2455.2];   // Ukko-Koli's top in the game's DEM (x east, z south)
   let PLAN = null;   // (the positions keepOut chose, drawn by extra)
+
+  /* ---- the survey per 200 m from the start (docs/proge/koli.md, 23. 12. 2026): the crowns' share in % within 60 m of the road by the sources
+     [left, right], and within 5-15 m by the sources and in the game before this [left: sources, game; right: sources, game]. Sources: ESA
+     WorldCover 2021 and the canopy height of Meta and WRI (both CC BY 4.0). The belt of spruces fills what the game lacks beside the road;
+     its height follows the 60 m share between the survey's two anchors (7 m by the village and the fields, 17 m in the forest at 2.6-2.8 km):
+     an estimate between them ---- */
+  const SEC = [[96, 79, 84, 8, 54, 10], [85, 55, 79, 15, 52, 20], [38, 20, 29, 6, 7, 1], [59, 60, 7, 10, 25, 12], [12, 58, 4, 4, 13, 20],
+    [56, 10, 27, 8, 11, 17], [37, 24, 15, 12, 32, 6], [27, 62, 10, 10, 64, 11], [63, 65, 44, 14, 32, 7], [38, 53, 21, 15, 40, 8],
+    [66, 17, 0, 14, 22, 4], [60, 57, 29, 4, 68, 2], [94, 47, 73, 8, 72, 8], [90, 97, 43, 1, 88, 17], [85, 88, 41, 12, 82, 26],
+    [83, 41, 35, 8, 54, 7], [79, 83, 30, 15, 61, 8], [79, 35, 58, 8, 18, 5], [79, 80, 53, 3, 75, 2], [67, 85, 46, 7, 73, 3]];
+  const BELT = 0.7;   // (the belt's share of the missing crowns: the phone budget of 900 thousand vertices keeps it under 1)
+  const secAt = (m) => SEC[Math.max(0, Math.min(SEC.length - 1, Math.floor(m / 200)))];
+  const secH = (m) => {   // (the trees' height at m metres from the start, between the sections' middles)
+    const hk = (j) => { const e = SEC[Math.max(0, Math.min(SEC.length - 1, j))]; return 7 + 10 * Math.max(0, Math.min(1, ((e[0] + e[1]) / 2 - 30) / 63.5)); };
+    const f = m / 200 - 0.5, k = Math.floor(f); return hk(k) + (hk(k + 1) - hk(k)) * (f - k);
+  };
+  const TRUNK = [0.3, 0.25, 0.21], TWIGS = [0.3, 0.23, 0.2], STONE = [[0.46, 0.46, 0.47], [0.56, 0.55, 0.54]];
+  // a spruce of the belt: a trunk and three or four tiers of dark needles, each under its snow (cones: a fifth of the shared tree's vertices)
+  function beltSpruce(g, x, y, z, h, R, A) {
+    const n = h < 9 ? 3 : 4, t0 = h * (0.1 + R() * 0.08), w = h * (0.17 + R() * 0.05), rot = R() * A.TAU, th = (h - t0) / n * 1.5;
+    A.cyl(g, x, y - 0.4, z, Math.max(0.1, h * 0.017), t0 + 0.4 + th * 0.4, 5, TRUNK, TRUNK);
+    for (let k = 0; k < n; k++) {
+      const f = k / n, yb = y + t0 + (h - t0 - th) * (n > 1 ? k / (n - 1) : 0), r = w * (1 - f * 0.68), u = R() * 0.03;
+      A.cone(g, x, yb, z, r, th, 6, [NEEDLE[0] - u, NEEDLE[1] - u, NEEDLE[2] - u], NEEDLE2, rot + k * 0.9);
+      A.cone(g, x, yb + th * 0.26, z, r * 0.84, th * 0.76, 6, RIME, SNOWC, rot + k * 0.9 + 0.5);
+    }
+  }
+  // pas 2: the outer part of the snowy strip between the asphalt and the barrier (from 2.6 m off the asphalt to the barrier's foot): young
+  // spruces, bushes and stones under the snow, drawn only (no obstacle, nothing on the asphalt or by the buildings, the runs and the side roads)
+  function strip(ctx, A, offSide) {
+    const T = A.T, S0 = T.startS || 0, gH = A.vrGround, R = A.rng(23123), scen = ctx.scen, ex = ctx.excluded || (() => false), st = { smreke: 0, grmi: 0, skale: 0 };
+    for (let m = 0; m < T.len; m += 3.5) for (const sd of [-1, 1]) {
+      if (R() > 0.62) continue;
+      const i = T.idx(S0 + m + R() * 3.5), bar = sd > 0 ? T.br[i] : T.bl[i], e0 = (T.wAt ? T.wAt(i) : T.w) + 2.6, e1 = bar - 0.5;
+      if (!(e1 - e0 > 0.3)) continue;
+      const o = e1 - Math.pow(R(), 1.5) * (e1 - e0), x = T.px[i] + T.nx[i] * sd * o, z = T.pz[i] + T.nz[i] * sd * o;
+      const q = A.vrNear(x, z); if (q.i < 0 || q.dd > 0 || Math.abs(q.lat) < e0 - 0.2 || Math.abs(q.i - i) * T.ds > o + 10) continue;
+      const lc = A.vrLC(x, z); if (lc === 3 || lc === 5 || lc === 6 || ex(x, z) || !offSide(x, z, 6)) continue;
+      const g = scen.get(x, z), y = Math.max(gH(x, z) + 0.05, T.hy[i] + 0.03) - 0.06, u = R(), h = R(), rot = R() * A.TAU;
+      if (u < 0.4) {   // a young spruce, its upper half under the crown snow
+        const ht = 0.9 + h * 1.7, wd = 0.36 + h * 0.3;
+        A.cone(g, x, y, z, wd, ht, 6, [NEEDLE[0] * 0.8, NEEDLE[1] * 0.8, NEEDLE[2] * 0.8], NEEDLE2, rot);
+        A.cone(g, x, y + ht * 0.5, z, wd * 0.62, ht * 0.54, 6, RIME, SNOWC, rot + 0.5); st.smreke++;
+      } else if (u < 0.75) {   // a bush under the snow: a low white mound, a few bare twigs out of it
+        const wd = 0.55 + h * 0.5, ht = 0.3 + h * 0.3;
+        A.cone(g, x, y, z, wd, ht, 6, RIME, SNOWC, rot);
+        for (let k = 0; k < 3; k++) { const a = rot + k * 2.1 + R(), d = wd * (0.15 + R() * 0.3); A.cone(g, x + Math.cos(a) * d, y + ht * 0.3, z + Math.sin(a) * d, 0.035, 0.45 + R() * 0.5, 3, TWIGS, TWIGS, a); }
+        st.grmi++;
+      } else {   // a stone under its snow cap
+        const wd = 0.45 + h * 0.5, ht = 0.4 + h * 0.35, c = STONE[R() < 0.5 ? 0 : 1];
+        A.cone(g, x, y - 0.08, z, wd, ht * 0.7, 6, c, c, rot); A.cone(g, x, y + ht * 0.4, z, wd * 0.6, ht * 0.42, 6, SNOWC, SNOWC, rot + 0.4); st.skale++;
+      }
+    }
+    return st;
+  }
 
   /* ---- the places by the road from OpenStreetMap (© OpenStreetMap contributors, ODbL 1.0; the map of 28. 11. 2026, api.openstreetmap.org),
      in the game's metres (the import's origin, tools/proga-uvoz.mjs geo()); only those within ~60 m of the road ---- */
@@ -309,8 +368,7 @@
     for (const L of def.lifts || []) { const p = L[2] || []; for (let k = 0; k + 5 < p.length; k += 3) lines.push([p[k], p[k + 1], p[k + 3], p[k + 4]]); }
     const segD = (x, z, s) => { const vx = s[2] - s[0], vz = s[3] - s[1], l2 = vx * vx + vz * vz || 1, t = Math.max(0, Math.min(1, ((x - s[0]) * vx + (z - s[1]) * vz) / l2)); return Math.hypot(x - s[0] - vx * t, z - s[1] - vz * t); };
     const roadOff = (x, z) => { const n = A.vrNear(x, z); return n.i < 0 ? 1e9 : n.dd; };
-    const free = (x, z, r) => {
-      if (roadOff(x, z) < 4 + r) return false;
+    const clear = (x, z, r) => {
       const lc = A.vrLC(x, z); if (lc === 5 || lc === 6 || lc === 3) return false;
       if (A.vrWater && A.vrWater(x, z).e > -3) return false;
       for (const b of blds) if (Math.hypot(x - b[0], z - b[1]) < b[2] + r) return false;
@@ -319,6 +377,9 @@
       for (const pl of OSM.field) if (inPoly(x, z, pl)) return false;
       return true;
     };
+    const free = (x, z, r) => roadOff(x, z) >= 4 + r && clear(x, z, r);
+    // (the map's roads that meet this one, def.stranske: nothing of the belt or the strip within r of their lines)
+    const offSide = (x, z, r) => { for (const s of def.stranske || []) { const p = s[6] || []; for (let k = 0; k + 3 < p.length; k += 2) if (segD(x, z, [p[k], p[k + 1], p[k + 2], p[k + 3]]) < r + (s[3] || 3.5) / 2) return false; } return true; };
     const P = { rock: [], tyk: [], bir: [] }, taken = [];
     const clash = (x, z, r) => taken.some(t => Math.hypot(x - t[0], z - t[1]) < t[2] + r);
     const take = (x, z, r, e) => { taken.push([x, z, r]); push(x, z, e); };
@@ -355,8 +416,9 @@
     cand.sort((a, b) => (a[2] >= 7 && a[2] <= 45 ? 0 : 1) - (b[2] >= 7 && b[2] <= 45 ? 0 : 1));
     for (const [x, z] of cand) { if (P.tyk.length >= 110) break; if (!free(x, z, 1.5) || roadOff(x, z) < 5 || clash(x, z, 2)) continue; P.tyk.push([x, z, 7 + R() * 6]); take(x, z, 2, 2.5); }
     // the birches: in groups of 1-3 at the forest's edge beside the lower road up to ~3.1 km (6-40 m out)
+    // (one in five places, so the 200 last to the 3.1 km: before 23. 12. 2026 they ran out at ~1.8 km)
     for (let s = S0; s < S0 + 3090 && P.bir.length < 200; s += 6) for (const sd of [-1, 1]) {
-      if (R() > 0.35) continue;
+      if (R() > 0.2) continue;
       const i = T.idx(s), o = 6 + R() * 34, x0 = T.px[i] + T.nx[i] * sd * o, z0 = T.pz[i] + T.nz[i] * sd * o, lc = A.vrLC(x0, z0);
       if (lc > 2) continue;
       const n = 1 + Math.floor(R() * 3);
@@ -374,18 +436,32 @@
       let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const [x, z] of pl) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
       for (let gx = x0; gx <= x1; gx += 6.5) for (let gz = z0; gz <= z1; gz += 6.5) {
         const x = gx + R() * 6, z = gz + R() * 6, o = roadOff(x, z);
-        if (!inPoly(x, z, pl) || o < 8 || o > 60 || R() > 0.75) continue;
-        const size = 1.4 + R() * (o < 20 ? 1.2 : 2.2); if (!free(x, z, size) || clash(x, z, size)) continue;
+        if (!inPoly(x, z, pl) || o > 60 || R() > 0.75) continue;
+        const size = 1.4 + R() * (o < 20 ? 1.2 : 2.2); if (o < 2 + size || !clear(x, z, size) || clash(x, z, size)) continue;   // (from ~2 m behind the barrier: the map has the rock from ~5 m off the asphalt)
         P.rock.push([x, z, size]); take(x, z, size, size * 0.8); P.osmRock++;
       }
     }
     for (const cl of OSM.cliff) for (const p of along(cl, 4.2)) {
       const x = p[0] + (R() - 0.5), z = p[1] + (R() - 0.5), o = roadOff(x, z);
-      if (o < 10 || o > 70 || clash(x, z, 1.2)) continue;
+      if (o < 3 || o > 70 || clash(x, z, 1.2)) continue;   // (from 3 m behind the barrier: the map's cliff starts ~6 m off the asphalt)
       P.cliff.push([x, z, p[2], (o < 25 ? 1.3 : 2.2) + R() * 1.4]); take(x, z, 1.5, 3);
     }
     // the fields: kept clear of trees (a keep-out every 7 m inside each), an open white field beside the road
     for (const pl of OSM.field) grid(pl, 7, (x, z) => { if (inPoly(x, z, pl)) push(x, z, 6); });
+    // gozd 2: the belt of spruces 1.4-11 m behind the barrier, per 200 m and side as many as the sources' crowns beside the road lack in the
+    // game (SEC), as tall as the section's forest; off the buildings, the lifts, the runs, the fields, the side roads and the things above
+    P.belt = []; P.offSide = offSide;
+    const RB = A.rng(23121);
+    for (let m = 0; m < T.len; m += 2) for (const sd of [-1, 1]) {
+      const e = secAt(m), lack = Math.max(0, sd < 0 ? e[2] - e[3] : e[4] - e[5]) / 100, hs = secH(m);
+      const want = BELT * lack * 2 * 9.6 / (Math.PI * Math.pow(0.2 * hs, 2));
+      for (let n = Math.floor(want) + (RB() < want % 1 ? 1 : 0); n > 0; n--) {
+        const i = T.idx(S0 + m + RB() * 2), bar = sd > 0 ? T.br[i] : T.bl[i], d = 1.4 + Math.pow(RB(), 1.3) * 9.6, o = bar + d;
+        const x = T.px[i] + T.nx[i] * sd * o, z = T.pz[i] + T.nz[i] * sd * o, h = Math.max(4, hs * (0.62 + RB() * 0.6) * (d < 4 ? 0.8 : 1));
+        if (roadOff(x, z) < 1.3 || A.vrLC(x, z) > 2 || A.vrSlope(x, z) > 1.2 || !clear(x, z, 1) || !offSide(x, z, 5) || clash(x, z, 1.1)) continue;
+        P.belt.push([x, z, h]); take(x, z, 1.1, Math.max(1.6, h * 0.14));
+      }
+    }
     return P;
   }
 
@@ -406,9 +482,18 @@
       steps: OSM.steps.reduce((a, st) => a + stairs(scen, A, st), 0), zebra: zebra(scen, A), bikes: bikes(scen, A), wall: wall(scen, A), board: boards(scen, A), stops: stops(scen, A), tap: tap(scen, A),
       ski: skiTracks(scen, A, roadOff), rock: P.osmRock || 0, cliff: (P.cliff || []).length };
     out.koli = { outcrops: P.rock.length, slabs, tykky: P.tyk.length, birches: P.bir.length, osm };
+    // the answers of 23. 12. 2026: the belt of spruces behind the barrier (gozd 2), the snowy strip's young spruces, bushes and stones (pas 2)
+    const RT = A.rng(23122); A.ROCK_SMOOTH = true;
+    for (const [x, z, h] of P.belt || []) beltSpruce(scen.get(x, z), x, gH(x, z), z, h, RT, A);
+    out.koli.pasDreves = (P.belt || []).length; out.koli.pas = strip(ctx, A, P.offSide || (() => true));
+    A.ROCK_SMOOTH = rs;
     World.ext.koli.plan = P;   // (for the checks: tests/browser)
     if (World.ext.koliDan) World.ext.koliDan.build(ctx);   // (the race day: js/world-koli-dan.js)
-  if (World.ext.goreRob) World.ext.goreRob(ctx, 'koli');   // (the roadside ground from the chase camera: js/world-chase-bt*.js)
+    // (the roadside ground from the chase camera, js/world-chase-bt*.js: Koli's look under an id of its own, so the grey and blue patches on the
+    // ploughed bank and the far band of js/world-chase-bt52.js, which draws them for the id 'koli' only, stay away: krpe 3, a clean white edge)
+    const rob = World.ext.goreRob, LK = rob && rob.LOOK;
+    if (LK && LK.koli && !LK.koliCist) LK.koliCist = LK.koli;
+    if (rob) rob(ctx, LK && LK.koliCist ? 'koliCist' : 'koli');
     out.koli.merged = mergeSparse(scen, 9000);
   }
 

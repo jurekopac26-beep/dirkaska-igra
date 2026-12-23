@@ -33,3 +33,40 @@ Prej je `main` (2 km), potem veja `podaljsava/koli` (3,93 km); isti kraj na cest
 | 490 m, zavoj na Ylä-Kolintie | nov del | ![potem](../slike/koli/podaljsava-po-490m.webp) |
 | 1000 m | nov del | ![potem](../slike/koli/podaljsava-po-1000m.webp) |
 | 1590 m, Suopelto | nov del | ![potem](../slike/koli/podaljsava-po-1590m.webp) |
+
+## Po odgovorih uporabnika: gozd, rob, pas (23. 12. 2026)
+
+Izbire (stran Odločitve, 23. 12.): **gozd 2** (gostejši, po odsekih različno visok, pas dreves ob cesti), **krpe 3** (brez krp, čist bel rob), **pas 2** (mlade smreke, grmi in skale pod snegom). Zima ostane. Vse v `js/world-koli.js`; os, širina, pregrade, trki in vožnja so enaki.
+
+- **Gozd 2**: tik za pregrado (1,4–11 m) je pas lastnih smrek (stožci, ~110–180 oglišč na drevo namesto ~700), ki ga po odsekih 200 m vodi tabela `SEC`: delež krošenj v pasu 60 m (ESA WorldCover 2021) in razlika med virom in igro na robu, levo in desno posebej. Višina po odsekih 7–17 m (sidri: 7 m vas in polja, 17 m odsek 2600–2800 m; vmes približek po deležu krošenj). V poskusu z gostejšim gozdom graditelja (`forest 0,62`) je bilo 962 tisoč oglišč, zato gozd graditelja ostane (`forest 0,4`) in je gostejši samo pas ob cesti (`BELT 0,7`). Dreves v pasu: števec `out.koli.pasDreves`. Brez trka (stojijo za pregrado).
+- **Krpe 3**: rob riše osnovni `goreRob` pod lastnim imenom videza (`koliCist`, enak videz kot `koli`), zato odpadejo rjave in sive krpe med asfaltom in pregrado ter kamni in smrečice daljnega pasu iz `js/world-chase-bt52.js` (skupna koda ni spremenjena). Rob je čist bel.
+- **Pas 2**: na zunanjem delu snežnega pasu med asfaltom in pregrado (od 2,6 m od roba asfalta do 0,5 m pred pregrado, gosteje ob pregradi) so mlade smreke, grmi pod snegom in skale s snežno kapo, brez trka; izpuščeno na asfaltu, pri stranskih cestah, parkiriščih, stavbah in vodi. Števec `out.koli.pas`.
+- **Popravki po OSM**: breze (prej samo do ~1800 m) zdaj do ~3090 m; skale na golem kvarcitu in klif (`natural=bare_rock`, `natural=cliff`) so lahko od 2–3 m za pregrado (prej 8–10 m; po OSM se klif začne ~6 m od asfalta). Prehod čez progo (`OSM.zebra`) je v tej datoteki že na [913.2, 2272.3].
+
+**Meritev** (`PERF_ONLY=koli node tests/browser/perf.test.mjs`, kamera za avtom, cel krog):
+
+| | Klici risanja (povp. / največ) | Oglišča (povp. / največ) | JS na sličico |
+|---|---|---|---|
+| Prej (#1683) | 168 / 287 | 613 tisoč / 798 tisoč | 1,38 ms |
+| Potem | 157 / 278 | 610 tisoč / 797 tisoč | 1,39 ms |
+
+Meja je 300 klicev in 900 tisoč oglišč; rezerva ostane ~100 tisoč oglišč. **Golden `perf` potrebuje novo vrednost**: referenca za Koli je 788 tisoč oglišč (iz časa pred podaljšavo), zato test `perf` javi prekoračitev že na #1683 (798 tisoč) in tudi tu (797 tisoč); golden datoteke ta veja ne spreminja (požene Združevanje).
+
+| Kraj | Prej | Potem |
+|---|---|---|
+| 100 m, Merilänrannantie | ![prej](../slike/koli/odgovori-pred-100m.webp) | ![potem](../slike/koli/odgovori-po-100m.webp) |
+| 1400 m | ![prej](../slike/koli/odgovori-pred-1400m.webp) | ![potem](../slike/koli/odgovori-po-1400m.webp) |
+| 2730 m | ![prej](../slike/koli/odgovori-pred-2730m.webp) | ![potem](../slike/koli/odgovori-po-2730m.webp) |
+| 3700 m, lasnica | ![prej](../slike/koli/odgovori-pred-3700m.webp) | ![potem](../slike/koli/odgovori-po-3700m.webp) |
+
+Pri 3700 m je na sliki »potem« vidna oranžna mreža za gledalce iz dneva dirke (`js/world-koli-dan.js`): prej jo je na tem mestu izrinila naključna skala, zdaj je mesto prosto.
+
+**Neznano / približek**: sestava vrst (smreka, bor, breza) po odsekih ni v virih; višine med sidri so približek; mesta posameznih dreves so naključna po deležu krošenj, ne resnična; mesta svetilk (`lit=yes`) niso znana.
+
+**Viri**: OpenStreetMap (ODbL), Copernicus GLO-30, ESA WorldCover 2021 (CC BY 4.0), višina krošenj Meta/WRI (CC BY 4.0; v `README.md`, »Zasluge«, še ni vpisana).
+
+**Odprto** (zunaj datotek proge ali brez podatkov):
+- gostota in višina gozda graditelja **za** pasom ostaneta enotni za vso progo (`js/world-gore.js`, skupna koda): npr. 1000–1200 m desno je dreves preveč, 1200–1400 m so previsoka;
+- krajevne table (408, 465, 527, 1276 m) in znaki pri prehodih: znake in robnike dela #1537 (`grafika/obcestje-b2`), da se ne podvaja; prehod na starem izhodišču [912.7, 586.0] je v `js/world-obcestje-b.js` (pravilno [913.2, 2272.3], 3566 m);
+- drogovi (209, 320, 1675, 1677, 1841, 2310, 2313 m), transformatorja (1246, 2893 m), vod pri 2905 m: koordinat OSM za te predmete ni v podatkih proge; izpuščene stavbe odloča skupni graditelj;
+- nova vrednost goldna `perf` za Koli; vpis vira višine krošenj v `README.md`.
