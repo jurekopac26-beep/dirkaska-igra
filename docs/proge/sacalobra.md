@@ -70,3 +70,21 @@ Najdeno, a nespremenjeno:
 - Višine 1950–4100 m so 14–26 m nad modelom Copernicus GLO-30, ki strma pobočja zgladi: domneva, za popravek je potreben natančnejši španski model.
 
 Ocena 1–5 (lastna, brez neodvisnega pregleda): cesta 3 (sredinska črta, zgoraj), obcestje 4 (prej 3), stavbe 5, rastje 4, teren 3 (prej 2; višine, zgoraj).
+
+## Druga faza 23. 12. 2026 (bolj podobno resnici)
+
+Prevožena vsa proga (kamera za avtom, 0–4950 m; pred popravki posnetek na ~100 m, po njih na 200 m in na popravljenih mestih) in primerjana z OpenStreetMap (ODbL 1.0) in Copernicus DEM GLO-30. Slike pred/po: `docs/slike/sacalobra-realizem-2312/`. Os, višina ceste in meje vožnje so v igri pred in po številčno enake; stikali `cragSit` in `bkEnd` v `js/world-prelaz.js` veljata samo za Sa Calobro.
+
+Popravljene napake v risanju:
+- **Skale so visele v zraku** (`cragSit`): kamen je stal na višini tal pod svojo sredino, zato je na strmini na spodnji strani visel (od 870 kamnov 549 za več kot 2 m, največ 22 m). Zdaj stoji na najnižjih tleh pod svojim obrisom. Najbolj vidno pri 500 in 2150 m desno, 1250 m levo, 3700 m desno.
+- **Konci zidov in brežin** (`bkEnd`): zid in brežina gresta na koncu v tla; na stiku brežine in globokega zidu ni več svetlega »rezila« in reže (772 in 836 m, 1572–1580 m levo, 2934 in 3440–3450 m desno).
+- **Temni trikotni pasovi** na brežinah in žarki na bankini v vrhu serpentin: ena osvetlitev na ploskev (najbolj vidno 500–626 m desno).
+
+Primerjava z OSM: nič dokazano manjkajočega. Od 12 znakov za nevaren ovinek (`hazard=curve`) jih igra pokrije s trikotnikom pred vsako serpentino; položaj posameznega znaka ni bil primerjan.
+
+Najdeno, a nespremenjeno:
+- **Višine (vprašanje za uporabnika):** cesta v igri je na 1950–4100 m v povprečju 17 m nad GLO-30 (največ 28 m pri ~3310 m), na 0–1950 m 6 m, na 4100–5000 m 8 m; graf `visine-glo30.webp`. Model strma pobočja zgladi, zato to ni dokaz napake. **A:** pusti, dokler ni natančnejšega javnega španskega modela (priporočeno). **B:** spusti cesto proti GLO-30; spremeni vožnjo (klanci) in golden.
+- Domneve brez vira: zobat rob terena ob koncih zidov (mreža 5 m; 836 in 1590 m levo), reža ~1,5 m v terenu pred zidom pri 636 m desno, skale kot ravne prizme (600 m levo, 1360 in 2590 m desno), grmi skozi zidec pri 3600 m desno.
+- Natančnejši španski model višin (IGN, ICGC, IDEIB) iz okolja ni dosegljiv (omrežje).
+
+Obremenitev (šest vzorcev, telefon, pred → po): klici največ 301 → 301, oglišča največ 867,8k → 867,9k; v posameznem vzorcu največ +1 klic in +2,2k oglišč.
