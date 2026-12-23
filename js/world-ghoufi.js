@@ -124,8 +124,10 @@
   /* a cliff on the smooth terrain (GLO-30 spreads its drop over a slope; the ground is not dug): along the OSM line the rock runs level from the
      line out to its low side and breaks off there down to the ground, so its height is the terrain's own fall over that reach (1.2 m or more, else
      no rock there; at most 7 m). In two beds, the lower one standing out, its edge uneven; its random numbers its own (the rest of the scenery stays) */
+  const TOPS = [];   // (the rock faces' tops, drawn by river() in the textured mesh)
   function cliffs(ctx, placed) {
     const { scen } = ctx, A = World.api, gH = A.vrGround, R = A.rng(4171); let n = 0;
+    TOPS.length = 0;
     // softer (card 308, 23. 12. 2026): the edge's reach, its crest and its bed are smoothed along the line (no saw teeth), the crest lies a little
     // under the ground's own level and every face takes the colour of the ground round it (ROCK_K of it: bare rock a shade darker), on the same line
     const ROCK_K = [0.9, 0.8, 0.86], sm = (V) => V.map((_, k) => { let t = 0, m = 0; for (let j = Math.max(0, k - 2); j <= Math.min(V.length - 1, k + 2); j++) { t += V[j]; m++; } return t / m; });
@@ -142,7 +144,7 @@
       for (let k = 1; k < Q.length; k++) { const q = Q[k - 1], p = Q[k];
         if (q.ok && p.ok) { const g = scen.get(p.x, p.z), in1 = [p.in[0], p.in[1] - 20, p.in[2]];
           const f = (Q, K) => Q.foot.map((v, i) => (v * 0.6 + Q.lip[i] * 0.4) * K + Q.j);   // (a face: the colour of the ground at its foot and at its lip)
-          g.quadO(q.a, p.a, p.b, q.b, q.col, in1, null, [q.col, p.col, p.lip, q.lip]);
+          TOPS.push([q.a, p.a, p.b, q.b, [q.col, p.col, p.lip, q.lip], in1]);   // (its top is drawn by river() in the bed's mesh, with the ground's texture and slope: it showed as a pale band on the rim, 900-1100 m; 23. 12. 2026)
           g.quadO(q.b, p.b, p.c, q.c, f(p, ROCK_K[0]), p.in, null, [f(q, ROCK_K[0]), f(p, ROCK_K[0]), f(p, ROCK_K[1]), f(q, ROCK_K[1])]);
           g.quadO(q.c, p.c, p.d, q.d, f(p, ROCK_K[2]), in1, null, [f(q, ROCK_K[2]), f(p, ROCK_K[2]), f(p, ROCK_K[2]), f(q, ROCK_K[2])]);
           g.quadO(q.d, p.d, p.e, q.e, f(p, ROCK_K[1]), p.in, null, [f(q, ROCK_K[1]), f(p, ROCK_K[1]), p.foot, q.foot]); n++; }
@@ -273,6 +275,10 @@
         return { p: [u, gH(u, v) + (e ? 0.04 : 0.12), v], c: e ? G : TRACKCOL.map((t, i) => (t * 0.6 + G[i] * 0.4) * k + jit(u, v) * 0.05), u: [u / 10, -v / 10] }; });
       if (V0) { for (let j = 0; j < 6; j++) bed.quadUp(V0[j].p, V0[j + 1].p, Q[j + 1].p, Q[j].p, [V0[j].c, V0[j + 1].c, Q[j + 1].c, Q[j].c], [V0[j].u, V0[j + 1].u, Q[j + 1].u, Q[j].u]); nSv++; }
       V0 = Q; }
+    // the rock faces' tops: the ground's colour, texture and slope (the terrain's own normal at each corner, so the sun lights them as the ground beside them: a level ledge shone as a pale band on the shaded rim)
+    const gN = (v) => { const dx = (gH(v[0] + 2.5, v[2]) - gH(v[0] - 2.5, v[2])) / 5, dz = (gH(v[0], v[2] + 2.5) - gH(v[0], v[2] - 2.5)) / 5, l = Math.hypot(dx, 1, dz); return [-dx / l, 1 / l, -dz / l]; };
+    for (const [a, b, c, d, cols, inn] of TOPS) { const V = [a, b, c, d], N = V.map(gN), U = V.map(v => [v[0] / 10, -v[2] / 10]);
+      for (const [i, j, k] of [[0, 1, 2], [0, 2, 3]]) bed.triON(V[i], V[j], V[k], N[i], N[j], N[k], inn, cols[i], cols[j], cols[k], U[i], U[j], U[k]); }
     const nP = parks(ctx, bed);   // (the car parks in the same mesh: the same gravel's texture, no draw call of their own)
     // the water: the whole bed (WATER_W 0) or WATER_W metres on the lowest line; shallow at its edges, deeper inside
     const wat = new A.GB(true), wa = (r) => WATER_W ? Math.min(WATER_W, r.b - r.a - 2) : r.b - r.a - 2;
