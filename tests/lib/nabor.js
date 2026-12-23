@@ -41,6 +41,7 @@ const IZVZETI = {
   'browser/promet-jev.test.mjs': 'traffic of one region; ' + PREJ,
   'browser/promet-kav.test.mjs': 'traffic of one region; ' + PREJ,
   'browser/realizem3.test.mjs': PREJ,
+  'gneca.test.js': 'the time of a physics step, run by hand (docs/gneca-meritve.md, »Lahek test«)',
   'nring.test.js': PREJ + ' (passes)',
   'promet-afr.test.mjs': PROMET,
   'promet-bv.test.mjs': 'traffic of one region; ' + PREJ,
