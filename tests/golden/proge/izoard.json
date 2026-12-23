@@ -153,12 +153,12 @@
  },
  "world": {
   "izoard": {
-   "meshes": 1642,
-   "verts": 843040,
-   "instances": 34422,
+   "meshes": 1640,
+   "verts": 842810,
+   "instances": 34373,
    "props": 93,
-   "crowd": 375,
-   "world": "8e544017",
+   "crowd": 326,
+   "world": "cf8b2afe",
    "propsHash": "da8d385b",
    "floor": "afe63818/10612",
    "groups": {
@@ -167,7 +167,7 @@
     "-:MeshBasicMaterial": "c2129465",
     "rob:MeshLambertMaterial": "4b6d9ae9",
     "irFar:MeshLambertMaterial": "24ed488f",
-    "crowd:MeshLambertMaterial": "1532c39a",
+    "crowd:MeshLambertMaterial": "f8cbc7b7",
     "ao:MeshBasicMaterial": "1fc10f72",
     "tyremarks:MeshBasicMaterial": "3a99f907",
     "roadwear:MeshLambertMaterial": "5d2457d5",
