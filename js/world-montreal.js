@@ -146,8 +146,8 @@
     tag(() => mtRoads(ctx), 'mtRoads');
     tag(() => mtJunctions(ctx), 'mtJunctions');
     let fadeB = null; tag(() => { fadeB = mtBrv(ctx); }, 'mtBrv');
+    let fade = null; tag(() => { fade = mtBridges(ctx); }, 'mtBridges');   // (before the trees: none through the ramp)
     tag(() => mtTrees(ctx), 'mtTrees');
-    let fade = null; tag(() => { fade = mtBridges(ctx); }, 'mtBridges');
     tag(() => mtBasin(ctx), 'mtBasin');
     const ships = mtShips(ctx), far = mtFar(ctx);
     out.dyn.ext = (t, car, cam) => { ships(t); far(cam); fade(t, car); fadeB(t, car); };
@@ -946,28 +946,42 @@
      parapets, piers outside the circuit's barriers; and the small bridges and footbridges of the island over its canals ---- */
   function mtBridges(C) {
     const { D, root, aMat, near } = C, g = new K.Chunks(192), gd = new K.Chunks(192, true), conc = [0.74, 0.74, 0.72], concD = [0.56, 0.56, 0.55], HD = 7.5;
-    for (const [nm, cls, pts] of D.bridgeRoads) {
+    const i0 = C.T.idx(C.sAt(2122)), X0 = C.T.px[i0], Z0 = C.T.pz[i0], cD = [0.9, 0.9, 0.92], RUN = 44;
+    for (const [nm, cls, pts, lev] of D.bridgeRoads) {
       if (!/Concorde|Pierre-Dupuy/.test(nm) || cls === 'cycleway') continue;
-      const hw = cls === 'cycleway' ? 1.8 : cls === 'tertiary' ? 4.2 : 3.6;
-      for (let k = 0; k + 1 < pts.length; k++) {
-        const [ax, az] = pts[k], [bx, bz] = pts[k + 1], l = Math.hypot(bx - ax, bz - az); if (l < 0.5) continue;
-        const nx = -(bz - az) / l, nz = (bx - ax) / l, n = Math.ceil(l / 6);
-        for (let q = 0; q < n; q++) {
-          const t0 = q / n, t1 = (q + 1) / n, x0 = ax + (bx - ax) * t0, z0 = az + (bz - az) * t0, x1 = ax + (bx - ax) * t1, z1 = az + (bz - az) * t1;
-          if (Math.hypot(x0 - C.T.px[C.T.idx(C.sAt(2122))], z0 - C.T.pz[C.T.idx(C.sAt(2122))]) > 520) continue;
-          const A = [x0 + nx * hw, HD, z0 + nz * hw], B = [x0 - nx * hw, HD, z0 - nz * hw], Cq = [x1 - nx * hw, HD, z1 - nz * hw], Dq = [x1 + nx * hw, HD, z1 + nz * hw], uv = (p) => [p[0] / 8, -p[2] / 8];
-          gd.get(x0, z0).quadUp(A, B, Cq, Dq, [[0.9, 0.9, 0.92], [0.9, 0.9, 0.92], [0.9, 0.9, 0.92], [0.9, 0.9, 0.92]], [uv(A), uv(B), uv(Cq), uv(Dq)]);
-          const gg = g.get(x0, z0), lo = HD - 1.3;
-          gg.quadO([A[0], lo, A[2]], [Dq[0], lo, Dq[2]], [Cq[0], lo, Cq[2]], [B[0], lo, B[2]], concD, [(x0 + x1) / 2, HD + 3, (z0 + z1) / 2]);   // underside (seen from the road)
-          for (const sg of [-1, 1]) { const e0 = [x0 + nx * hw * sg, 0, z0 + nz * hw * sg], e1 = [x1 + nx * hw * sg, 0, z1 + nz * hw * sg], o = [nx * sg * 0.3, nz * sg * 0.3];
-            gg.quadO([e0[0], lo, e0[2]], [e1[0], lo, e1[2]], [e1[0], HD + 1.0, e1[2]], [e0[0], HD + 1.0, e0[2]], conc, [(x0 + x1) / 2 - nx * sg * 2, HD, (z0 + z1) / 2 - nz * sg * 2]);   // the outer face and the parapet
-            gg.quadO([e0[0] - o[0], HD, e0[2] - o[1]], [e1[0] - o[0], HD, e1[2] - o[1]], [e1[0] - o[0], HD + 1.0, e1[2] - o[1]], [e0[0] - o[0], HD + 1.0, e0[2] - o[1]], [0.82, 0.82, 0.8], [(x0 + x1) / 2 + nx * sg * 2, HD, (z0 + z1) / 2 + nz * sg * 2]);
-            gg.quadUp([e0[0] - o[0], HD + 1.0, e0[2] - o[1]], [e0[0], HD + 1.0, e0[2]], [e1[0], HD + 1.0, e1[2]], [e1[0] - o[0], HD + 1.0, e1[2] - o[1]], [[0.86, 0.86, 0.84], [0.86, 0.86, 0.84], [0.86, 0.86, 0.84], [0.86, 0.86, 0.84]]); }
-          if (q % 5 === 0 && cls !== 'cycleway') { const qn = near(x0, z0); if (qn.d > 1.0) { const y0 = Math.min(-0.2, mtGround(x0, z0)); box(gg, x0, y0 - 1, z0, 1.4, lo - y0 + 1, hw * 1.6, Math.atan2(nz, nx), concD); } }
-        }
+      const hw = cls === 'tertiary' ? 4.2 : 3.6, part = /between': \[0\.0, (0\.\d+)\]/.exec(lev || ''), seg = [], S = [];
+      for (let k = 0; k + 1 < pts.length; k++) { const l = Math.hypot(pts[k + 1][0] - pts[k][0], pts[k + 1][1] - pts[k][1]); if (l >= 0.5) seg.push([pts[k], pts[k + 1], l]); }
+      // the stations along the way (every ~6 m), the corners mitred: the slabs share their edges (no gaps on the outside of a bend)
+      let cum = 0;
+      seg.forEach(([a, b, l], k) => { const nx = -(b[1] - a[1]) / l, nz = (b[0] - a[0]) / l, n = Math.ceil(l / 6);
+        for (let q = k ? 1 : 0; q <= n; q++) S.push({ x: a[0] + (b[0] - a[0]) * q / n, z: a[1] + (b[1] - a[1]) * q / n, nx, nz, c: cum + l * q / n });
+        cum += l; const e = S[S.length - 1], nb = seg[k + 1];
+        if (nb) { const mx = -(nb[1][1] - nb[0][1]) / nb[2] + nx, mz = (nb[1][0] - nb[0][0]) / nb[2] + nz, ml = Math.hypot(mx, mz) || 1, cs = Math.max(0.5, (mx * nx + mz * nz) / ml); e.nx = mx / ml / cs; e.nz = mz / ml / cs; } });
+      /* the ramp down to the circuit (OSM: a bridge, layer 1, only over the first part of the way, the road on the ground after it):
+         the deck comes down over RUN metres either side of the bridge's end (half its height there, an embankment between walls after
+         it; the grade is not in the sources) and meets the ground outside the circuit's wall; the other ways stay HD up */
+      const cB = part ? +part[1] * cum : 1e9, hAt = (c) => HD * clamp((cB + RUN - c) / (2 * RUN), 0, 1);
+      let lastP = -1e9;
+      for (let q = 0; q + 1 < S.length; q++) {
+        const s0 = S[q], s1 = S[q + 1], x0 = s0.x, z0 = s0.z, x1 = s1.x, z1 = s1.z, h0 = hAt(s0.c), h1 = hAt(s1.c), mx = (x0 + x1) / 2, mz = (z0 + z1) / 2;
+        if (Math.hypot(x0 - X0, z0 - Z0) > 520) continue;
+        const flat = h0 < 0.05 && h1 < 0.05, emb = s0.c >= cB - 0.01, y0 = Math.max(h0, 0.04), y1 = Math.max(h1, 0.04);
+        if (flat && near(mx, mz).d < 0.6) continue;   // (the mouth at the circuit: the junction's own asphalt, nothing on the circuit)
+        if (part && s0.c > cB - RUN) C.exclPush(mx, mz, hw + 2.5);   // (no tree through the ramp)
+        const A = [x0 + s0.nx * hw, y0, z0 + s0.nz * hw], B = [x0 - s0.nx * hw, y0, z0 - s0.nz * hw], Cq = [x1 - s1.nx * hw, y1, z1 - s1.nz * hw], Dq = [x1 + s1.nx * hw, y1, z1 + s1.nz * hw], uv = (p) => [p[0] / 8, -p[2] / 8];
+        gd.get(x0, z0).quadUp(A, B, Cq, Dq, [cD, cD, cD, cD], [uv(A), uv(B), uv(Cq), uv(Dq)]);
+        if (flat) continue;
+        const gg = g.get(x0, z0), l0 = emb ? Math.min(-0.3, mtGround(x0, z0) - 0.3) : h0 - 1.3, l1 = emb ? Math.min(-0.3, mtGround(x1, z1) - 0.3) : h1 - 1.3;
+        if (!emb) gg.quadO([A[0], l0, A[2]], [Dq[0], l1, Dq[2]], [Cq[0], l1, Cq[2]], [B[0], l0, B[2]], concD, [mx, y0 + 3, mz]);   // underside (seen from the road)
+        for (const sg of [-1, 1]) { const e0 = [x0 + s0.nx * hw * sg, z0 + s0.nz * hw * sg], e1 = [x1 + s1.nx * hw * sg, z1 + s1.nz * hw * sg], f0 = [e0[0] - s0.nx * sg * 0.3, e0[1] - s0.nz * sg * 0.3], f1 = [e1[0] - s1.nx * sg * 0.3, e1[1] - s1.nz * sg * 0.3], ox = (s0.nx + s1.nx) / 2 * sg, oz = (s0.nz + s1.nz) / 2 * sg;
+          gg.quadO([e0[0], l0, e0[1]], [e1[0], l1, e1[1]], [e1[0], y1 + 1.0, e1[1]], [e0[0], y0 + 1.0, e0[1]], conc, [mx - ox * 2, y0, mz - oz * 2]);   // the outer face and the parapet (the embankment's wall down to the ground)
+          gg.quadO([f0[0], y0, f0[1]], [f1[0], y1, f1[1]], [f1[0], y1 + 1.0, f1[1]], [f0[0], y0 + 1.0, f0[1]], [0.82, 0.82, 0.8], [mx + ox * (hw + 2), y0, mz + oz * (hw + 2)]);
+          gg.quadUp([f0[0], y0 + 1.0, f0[1]], [e0[0], y0 + 1.0, e0[1]], [e1[0], y1 + 1.0, e1[1]], [f1[0], y1 + 1.0, f1[1]], [[0.86, 0.86, 0.84], [0.86, 0.86, 0.84], [0.86, 0.86, 0.84], [0.86, 0.86, 0.84]]); }
+        // piers under the bridge (not under the embankment), at least 30 m apart and 3 m clear of the circuit's walls
+        if (!emb && l0 > 1.2 && s0.c - lastP >= 30 && near(x0, z0).d > 3) { const yb = Math.min(-0.2, mtGround(x0, z0)); box(gg, x0, yb - 1, z0, 1.4, l0 - yb + 1, hw * 1.6, Math.atan2(s0.nz, s0.nx), concD); lastP = s0.c; }
       }
     }
-    const bm = new THREE.MeshLambertMaterial({ vertexColors: true }), ba = aMat.clone(), i0 = C.T.idx(C.sAt(2122)), X0 = C.T.px[i0], Z0 = C.T.pz[i0];
+    const bm = new THREE.MeshLambertMaterial({ vertexColors: true }), ba = aMat.clone();
     g.addTo(root, bm, true, true); gd.addTo(root, ba, false, true);
     let op = 1;   // the decks fade out while the followed car drives under them (the high cameras would lose it)
     return (t, car) => { const under = car && Math.hypot(car.x - X0, car.z - Z0) < 34, want = under ? 0.18 : 1; if (Math.abs(op - want) < 0.01) return;
