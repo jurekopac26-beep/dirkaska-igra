@@ -35,14 +35,14 @@ Samo videz, vse lege iz OSM (ODbL); črta ograj, trki in vožnja so enaki.
 
 ## Popis po 200 m in popravki (23. 12. 2026, B316)
 
-Samo videz. Os, širina ceste, ograje, trki, podlaga in fizika so enaki. Popis: #2098, komentar 7974646459. Številke so metri od črte, L levo, D desno.
+Samo videz. Os, širina ceste, ograje, trki, podlaga in fizika so enaki. Popis: #1627, komentar 7974646459. Številke so metri od črte, L levo, D desno.
 
 | Najdba | Popravljeno |
 |---|---|
 | 1. Pretrgani in potopljeni zidovi (3000 L, 400 D) | zid stoji na tleh, sklenjen; senca ob vznožju je mehka in prav obrnjena |
 | 2. Odrezane servisne ceste | konec zbledi v pesek; kjer se dotakne druge narisane ceste, se prelije v njeno barvo |
 | 3. Pesek kot kamnite plošče (ves krog) | droben pesek z mehkimi lisami prahu in grušča |
-| 4. Manjkajoče stavbe | 87 tlorisov iz OSM (`sk.bld`) |
+| 4. Manjkajoče stavbe | 86 tlorisov iz OSM (`sk.bld`; dva pri 1165–1185 m L sta skrajšana do roba servisne ceste) |
 | 5. Stavbe brez oken | okna in vrata; nadstrešnice so odprte |
 | 7. Tribuni 464–534 L in 738–812 L v tleh | prva vrsta stoji na terenu |
 | 8. Kamele na asfaltu in v padoku | samo v pesku |
@@ -85,4 +85,4 @@ Odločitve O-28-6, O-28-7 in O-1-14/3; merilo v `docs/dodelava-prog.md`. Samo de
 - **Gradnja ob cesti (do 60 m, OSM):** glavna tribuna s šotorskimi strehami ob ciljni ravnini (34 m), tribuna pri 1. ovinku (36 m), stavba boksov, steza za pospeševanje ob zadnji ravnini za 10. ovinkom (~30 m), trije ribniki na notranji strani (52–65 m od ceste pri 4., 11. in 12. ovinku), 126 stebrov reflektorjev okoli proge. Okrogli stolp za 1. ovinkom je ~92 m od ceste, zunaj pasu zanimivosti.
 - **Še odprto (vrzel iz `docs/dodelava-prog.md`):** svetloba pod reflektorji (`look`, senčilniki: grafika, ne ta tema); prelet (`def.fly` samo za odprte ceste); svoj veter v `sfx`; stranske ceste v PR #1135 (partyslo).
 - **Viri:** OSM (ODbL), Copernicus DEM GLO-30, ESA WorldCover 2021, Meta in WRI (glej zgoraj in »Zasluge« v `README.md`).
-- **Slike pred/po** (kamera za avtom): s 4400 m `docs/slike/realizem/sakhir-pred.webp`, `sakhir-po.webp`; s 1050 m `sakhir-b-pred.webp`, `sakhir-b-po.webp`.
+- **Slike pred/po** (kamera za avtom): s 4400 m `docs/slike/realizem/sakhir-pred.webp`, `sakhir-po.webp`; s 1050 m `sakhir-b-pred.webp`, `sakhir-b-po.webp`. Popravek stavb (B356), levo prej, desno potem, s 1130 m: `sakhir-b356.webp`; v kadru so drugačne samo velikosti palm (ena stavba manj premakne naključno zaporedje), popravljenih stavb s kamere za avtom ni videti.

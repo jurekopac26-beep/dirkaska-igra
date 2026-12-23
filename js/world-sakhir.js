@@ -459,7 +459,9 @@
       if (h < 0) {   // (an open roof or a carport: a thin slab on posts)
         const g = scen.get(x, z), nx = Math.max(1, Math.round(L / 8)), top = nrGround(x, z) - h; box(g, x, top - 0.25, z, L, 0.25, W, rot, ROOF[1], ROOF[0], true);
         for (let a = 0; a <= nx; a++) for (const b of [-1, 1]) { const u = (a / nx - 0.5) * (L - 0.6), v = b * (W / 2 - 0.3), px = x + u * c - v * s, pz = z + u * s + v * c; cyl(g, px, y - 0.4, pz, 0.09, top - y + 0.2, 5, [0.5, 0.51, 0.52]); }
-        st.bld++; continue;
+        const nk = Math.max(1, Math.ceil(L / W)), rk = Math.hypot(L / nk, W) / 2;   // (kept clear along its length, not in one circle: OSM's palms beside a long roof stay)
+        for (let a = 0; a < nk; a++) { const u = ((a + 0.5) / nk - 0.5) * L, px = x + u * c, pz = z + u * s; exclPush(px, pz, rk + 2); CR.avoid(px, pz, rk + 1); }
+        st.buildings++; continue;
       }
       box(scen.get(x, z), x, y - 0.4, z, L, h + 0.4, W, rot, WALL[Math.floor(R() * 3)], ROOF[Math.floor(R() * 2)], true);
       skOkna(scen.get(x, z), x, y, z, L, W, rot, h);
