@@ -11,7 +11,7 @@
 # Mostovi proge čez cesto (brO v datoteki proge): igra tam sama izkoplje usek in položi cesto pod mostom, zato cesta iz OSM, ki se v useku
 # konča ali gre pod progo, v pasu useka izpade; cesta, ki gre čez usek (vzdolž proge), ostane in jo igra položi na most.
 #   python3 tools/proga/nring-ceste.py <crte.json> <osm-raw mapa> [--pisi] [--izpis]
-import sys, os, re, json, math, glob
+import sys, os, re, json, math, glob, subprocess
 import xml.etree.ElementTree as ET
 import numpy as np
 from scipy.spatial import cKDTree
@@ -22,8 +22,11 @@ _sp = importlib.util.spec_from_file_location('nring_rastje', os.path.join(HERE, 
 OD, DO, PAS, ROB, USEK = 17780.0, 20700.0, 90.0, 3.4, 13.0   # USEK: pol širine useka pod mostom proge (js/world.js nrH: dno 12 m, strme brežine)
 ZID, ZROB = [(7860.0, 8180.0)], 1.0
 # javne ceste drugod ob progi (popis #1627): samo ceste (vrsta 0), ožji pas; cesta na mostu čez progo (bridge) se ne riše
-# zasilni izhodi (highway=raceway, kratek krak od osi proge na D): samo del za ograjo kot asfaltni trak; ograja ostane zaprta (črta trka enaka)
+# zasilni izhodi (highway=raceway, kratek krak od osi proge na D): pri dveh samo del za ograjo kot asfaltni trak (ograja zaprta);
+# pri treh (ODPRTI, odgovor uporabnika v #1627, nring-odprtine-ograja) je ograja odprta: krak gre v vrstico odcepi (Track.stubs), od osi proge do konca,
+# točka na ~6 m, višina najbližje točke proge (iz igre, node), polovična širina OSIR in rob OROB sta oceni
 IZHODI, IROB, ISIR = [(6060.0, 6115.0), (6755.0, 6810.0), (7805.0, 7865.0), (8055.0, 8115.0), (8460.0, 8500.0)], 0.6, 5.0
+ODPRTI, OSIR, OROB = [(6060.0, 6115.0), (7805.0, 7865.0), (8055.0, 8115.0)], 2.5, 0.6
 DRUGOD, DPAS = [(300.0, 900.0), (1700.0, 2100.0), (15100.0, 15500.0)], 60.0   # zid v Breidscheidu, levo
 # cesti, ki gresta pod progo pri 1,91 in 17,81 km (brO), in ceste, ki se nanju vežejo: do DPROGA m od proge (teren sega 480 m) in DMOST m od mostu,
 # da se s proge ne vidi slepega konca (odgovor uporabnika v #1627, nring-slepi-cesti)
@@ -111,13 +114,19 @@ def main():
             else: cur.append(p)
         if len(cur) > 1: out.append(np.array(cur))
         return out
-    out = []
+    def odcep(X):   # vrstica odcepi: [m od štarta, stran, kot, vrsta, makadam, dolžina, konec, pol širine, rob, ime, [x, z, y, ...]]
+        l = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(X, axis=0).T))]); u = np.linspace(0, l[-1], max(2, round(l[-1] / 6)) + 1)
+        K = np.column_stack([np.interp(u, l, X[:, 0]), np.interp(u, l, X[:, 1])])
+        return [round(rob(K[0])[2]), rob(X[-1])[3], 145, 1, 0, int(l[-1]), 2, OSIR, OROB, '', [round(float(v), n) for p in K for v, n in ((p[0], 1), (p[1], 1), (HY[T.query(p)[1]], 2))]]
+    HY = json.loads(subprocess.run(['node', '-e', "const C=require('./tests/lib/core.js').loadCore(),T=new C.Track(C.TRACKS.find(d=>d.id==='nring'));console.log(JSON.stringify([...T.hy]))"], cwd=os.path.join(HERE, '..', '..'), capture_output=True, text=True, check=True).stdout)
+    out, odc = [], []
     for wid in sorted(RW, key=int):   # zasilni izhodi: krak, ki se začne na osi proge in konča za ograjo
         nds, t = RW[wid]; nn = [n for n in nds if n in nodes]
         if len(nn) < 2 or t.get('bridge') or t.get('layer'): continue
         X = igra(xz(nn))
         ra, rb = rob(X[0]), rob(X[-1]); l = sum(math.hypot(*(b - a)) for a, b in zip(X, X[1:]))
         if l > 70 or min(ra[0], rb[0]) > 3 or max(ra[1], rb[1]) < 1.5: continue
+        if any(a <= rob(X[0])[2] <= b or a <= rob(X[-1])[2] <= b for a, b in ODPRTI): odc.append(odcep(X if ra[0] < rb[0] else X[::-1])); continue
         D = [p for p in np.array(osm.dense([tuple(q) for q in X])) if rob(p)[1] >= IROB + ISIR / 4 and any(a <= rob(p)[2] <= b for a, b in IZHODI)]
         if len(D) > 1 and math.hypot(*(D[-1] - D[0])) >= 1.5: K = poenostavi(np.array(D), 0.3); out.append((rob(K[0])[2], [0, float(t.get('width', ISIR)), K]))
     for wid in sorted(ways, key=int):
@@ -163,6 +172,7 @@ def main():
     if '--izpis' in sys.argv:
         for k, s, q in out: a, b = rob(np.array(q[:2])), rob(np.array(q[-2:])); print(k, s, len(q) // 2, 'od %d m, %+.0f m' % (a[2], a[3] * a[0]), 'do %d m, %+.0f m' % (b[2], b[3] * b[0]))
     print('javne', [sum(e[0] == k for e in out) for k in range(4)], 'točk', sum(len(e[2]) // 2 for e in out))
+    for q in sorted(odc): print('odcepi', json.dumps(q, separators=(',', ':')))   # (v js/tracks/nring.js: odcepi, ročno)
     if '--pisi' in sys.argv:
         s = json.dumps(out, separators=(',', ':'))
         src, n = re.subn(r'(\n    javne: ).*?(,?\n)', lambda q: q.group(1) + s + ',\n', src, count=1); assert n == 1, 'javne: v datoteki proge ni vrstice'
