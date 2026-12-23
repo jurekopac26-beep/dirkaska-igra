@@ -5751,7 +5751,7 @@ const Render = (function () {
     // the barrier: a stream of sparks from the corner that rubs along it (and a burst for a light knock the stock sparks leave out)
     const q = c.q, T = curRace && curRace.track;
     if (q && q.br != null && spd > 3 && !(T && T.free) && !(q.k >= 0 && (q.deep || T.gap[q.d > 0 ? 1 : 0][q.a])) && !c.inPit) {   // (on the pit road, c.inPit: no rail beside the car either, the circuit's barriers are not the lane's walls; in a side road, or in its mouth: no rail beside the car; the new map's free driving, T.free: no rails at all)
-      const nx = q.nx, nz = q.nz, fn = fx * nx + fz * nz, ln = lx * nx + lz * nz, L = M.len * 0.5, H = M.wid * 0.5, e = L * Math.abs(fn) + H * Math.abs(ln);
+      const nx = q.nx, nz = q.nz, gF = v.gbF && v.gbF[4] ? v.gbF : null, fn = gF ? gF[0] * nx + gF[1] * nz : fx * nx + fz * nz, ln = gF ? gF[2] * nx + gF[3] * nz : lx * nx + lz * nz, L = M.len * 0.5, H = M.wid * 0.5, e = L * Math.abs(fn) + H * Math.abs(ln);
       const gR = q.br - (q.d + e), gL = q.bl - (-q.d + e), side = gR < gL ? 1 : -1, gap = Math.min(gR, gL);
       if ((gap < 0.12 && !hillOn(T, q, side)) || (c.fxWall > 0 && c.fxWall <= 2.5)) {   // (a hill behind the line: no rail there to rub, hillOn)
         const sx = Math.sign(fn * side) * L, sz = Math.sign(ln * side) * H, px = X + fx * sx + lx * sz + nx * side * Math.max(0, gap), pz = Z + fz * sx + lz * sz + nz * side * Math.max(0, gap);
@@ -7734,6 +7734,8 @@ const Render = (function () {
         if (any) { gbY = (hk[0] + hk[1] + hk[2] + hk[3]) * 0.25; gbR = ((hk[0] + hk[2]) - (hk[1] + hk[3])) * 0.5 / Math.max(0.5, 2 * (c.tw || 0.75)); gbP = ((hk[0] + hk[1]) - (hk[2] + hk[3])) * 0.5 / Math.max(1, M.a + M.b); } }
       const gk = Math.min(1, dt * 30); v.gbY = (v.gbY || 0) + (gbY - (v.gbY || 0)) * gk; v.gbR = (v.gbR || 0) + (gbR - (v.gbR || 0)) * gk; v.gbP = (v.gbP || 0) + (gbP - (v.gbP || 0)) * gk;
       if (v.gbY) { v.grp.position.y += v.gbY; if (c.isPlayer && c.speed > 6 && gbY && cam.shOn.kerb) cam.shG = Math.max(cam.shG || 0, 0.05 + clamp(c.speed / 40, 0, 1) * 0.12); }   // (the view trembles over the bumps, with Tresenje kamere · na robnikih: its own tremble, cam.shG, drawn from its own generator: a seeded race runs as without the bumps)
+      if ((v.gbR || v.gbP) && !c.rl && !fb) { v.grp.rotation.set(v.broll + (c.nvR || 0), -h, v.gpitch + (jk ? crew.liftP : 0) + (c.nvP || 0), 'YZX'); v.grp.updateMatrix(); const e = v.grp.matrix.elements, F = v.gbF || (v.gbF = [0, 0, 0, 0, 0]); F[0] = e[0]; F[1] = e[2]; F[2] = e[8]; F[3] = e[10]; F[4] = 1; }   // (the car's forward and right without the bumps' tilt: the gap to the barrier, pkFx, as on level grass, so a seeded race draws its sparks as without the bumps)
+      else if (v.gbF) v.gbF[4] = 0;
       v.grp.rotation.set(v.broll + (c.nvR || 0) + (v.gbR || 0), -h, v.gpitch + (jk ? crew.liftP : 0) + (c.nvP || 0) + (v.gbP || 0), 'YZX');   // whole car (incl. separate front wheels) follows the slope (and the bank)
       const by = Math.abs(v.roll) * 0.4 + (c.onCurb ? Math.sin(time * 60) * 0.015 : 0) - (v.dl ? v.dl.low : 0);
       if (lazy) { v.lazy = true; v.poseY = by; }
