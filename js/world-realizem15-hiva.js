@@ -33,6 +33,7 @@
      of tools/hiva/obzidje.py, less the start line's point; the closed ones without the last point again) ---- */
   const POND = pts([320.3, -565.7, 341.8, -568, 358.4, -569.6, 362.7, -570.1, 364.8, -569.5, 365.6, -567.8, 366.6, -562.2, 368.5, -546.8, 369.8, -537.6, 370.5, -529.7, 370.4, -526.5, 369.2, -524.9, 366.8, -524.5, 361.4, -524, 338.8, -522.2, 319.5, -520.8, 313.9, -520.3, 312.5, -520.6, 311.6, -521.9, 311.1, -525.1, 311.2, -527, 311.9, -528.4, 313.2, -528.9, 317.3, -529.5, 320.7, -530.2, 323.6, -532.8, 325.6, -536, 326, -540.4, 325.3, -544.6, 322.9, -547.7, 319.8, -550.5, 315.3, -552.2, 312.3, -553.4, 310.9, -555.1, 310, -558.1, 309.8, -562.2, 310.2, -563.9, 311.8, -564.8, 314.2, -565.2]);
   const HOUSE = pts([307.7, -565.5, 339.2, -569.4, 338.3, -577.1, 306.6, -574, 307.3, -567.2, 304.1, -566.5, 301.9, -583.3, 260.8, -568.6, 258.2, -532.2, 308.2, -530.4, 313.7, -530.1, 320.2, -531.6, 322.9, -536.5, 323.3, -541.1, 322.2, -546.3, 317.8, -549.6, 312.4, -550.2, 308.9, -550.6]);
+  const HOUSE2 = pts([489.7, 24, 482.6, 39.4, 478.2, 41.1, 454.3, 29.1, 439.3, 24.4, 443.4, 5.7, 444.9, 6.1, 462.8, 10.2, 467.2, 11.3, 469.5, 6.1, 480.5, 12.5, 492, 19]);   // (way 555904126, by the road: its bounding box would stand on the asphalt; so would ~1 m of its corner at 481.1, 42.6, cut back ~3.5 m along both walls: 1.4 m off the asphalt)
   const FOUNTAIN = pts([197.1, -516.7, 197.2, -514, 195.3, -511.6, 198.1, -509.4, 198, -506.9, 200.3, -506.8, 201.9, -505, 204, -506.9, 207.1, -506.9, 207.1, -510, 209.4, -511.6, 207.1, -513.3, 207.2, -516.4, 204.1, -516.5, 202.6, -518.9, 201, -516.8]);
   const PARK = pts([103, -497.7, 102.4, -493.7, 200.1, -491.3, 209.4, -493.2, 220.4, -498.9, 230.2, -507.1, 233.6, -510.4, 259.6, -508.9, 261.1, -527.8, 236.3, -530.3, 238.4, -559.1]);
   const PARKING = pts([76.8, -188.8, 100.8, -178.8, 102.2, -186.6, 104.7, -194, 110.2, -198.7, 113.5, -200.2, 115.2, -209, 111, -211.5, 109.4, -222, 102, -225.4, 94.5, -228.8, 81.7, -200]);
@@ -228,10 +229,13 @@
     }
   };
 
-  /* ---- the building by the pond (way 785693077) by its outline; the height, the colours and the windows as the world's house box ---- */
+  /* ---- the building by the pond (way 785693077) and the one by the road (way 555904126) by their outlines; the height, the colours and the windows as the world's house box ---- */
+  const OUTLINES = [[299, -557.1, HOUSE], [464.5, 19.7, HOUSE2]], outlineAt = (bx, bz) => { const o = OUTLINES.find(q => Math.abs(bx - q[0]) <= 0.5 && Math.abs(bz - q[1]) <= 0.5); return o ? o[2] : null; };
+  A.hvOutline = (bx, bz) => outlineAt(bx, bz) === HOUSE2;   // (the building the world's box left out for the road: built all the same, by its outline; no draw of the world's random numbers for it)
   A.hvHouse = (g, bx, bz, y0, hh, wc, R) => {
-    if (Math.abs(bx - 299) > 0.5 || Math.abs(bz + 557.1) > 0.5) return false;
-    R();   // (the one draw of the world's house box: the colours of the houses after it stay as they were)
+    const HOUSE = outlineAt(bx, bz);
+    if (!HOUSE) return false;
+    if (HOUSE !== HOUSE2) R();   // (the one draw of the world's house box: the colours of the houses after it stay as they were)
     const n = HOUSE.length, win = WIN[Math.floor(A.crH(bx, bz, 13) * WIN.length)], par = wc.map(v => v * 0.93);
     let sa = 0, yb = y0 - 0.5;
     for (let i = 0; i < n; i++) { const p = HOUSE[i], q = HOUSE[(i + 1) % n]; sa += p[0] * q[1] - q[0] * p[1]; yb = Math.min(yb, nrGround(p[0], p[1]) - 0.3, nrGround((p[0] + q[0]) / 2, (p[1] + q[1]) / 2) - 0.3); }
