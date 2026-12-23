@@ -492,7 +492,7 @@ Slike 1080×2340, Kolibri, mapa `docs/slike/garaza/odlocitve/`. Šipa A2 je nare
 
 ## sosnova-realizem
 
-Sosnová, popis na #1627 (23. 12. 2026, PR @PR@, jure.kopac26). Slike `docs/slike/sosnova/vprasanje-*.webp` (kamera za avtom, stanje zdaj). Točke 2–5 slonijo na ortofotu ČÚZK, katerega licence nismo potrdili, zato v igri ni nič spremenjeno.
+Sosnová, popis na #1627 (23. 12. 2026, PR #2233, jure.kopac26). Slike `docs/slike/sosnova/vprasanje-*.webp` (kamera za avtom, stanje zdaj). Točke 2–5 slonijo na ortofotu ČÚZK, katerega licence nismo potrdili, zato v igri ni nič spremenjeno.
 
 1. **Ortofoto ČÚZK kot vir:** **A** seja poišče pisne pogoje; če dovolijo rabo z navedbo, ga vpiše v zasluge in po njem popravi točke, kjer izbereš B (priporočeno); **B** ga ne uporabljamo, točke 2–5 ostanejo, kot so.
 2. **Pesek v ovinkih** (`vprasanje-pesek-100m.webp`; spremeni vožnjo): **A** ostane v skoraj vseh ovinkih; **B** samo levo pri 505–610, 718–755, 918–985 in 1.548–1.590 m, drugod trava (priporočeno, če je 1 A).
