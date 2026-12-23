@@ -41,6 +41,8 @@
     fans: [[0.84, 0.14, 0.14], [0.95, 0.95, 0.95], [0.12, 0.24, 0.62], [0.98, 0.82, 0.12], [0.2, 0.5, 0.32], [0.95, 0.5, 0.14], [0.12, 0.14, 0.2], [0.55, 0.62, 0.7]],
     cars: [[0.85, 0.85, 0.83], [0.62, 0.12, 0.1], [0.14, 0.26, 0.5], [0.16, 0.16, 0.18], [0.5, 0.52, 0.55], [0.72, 0.7, 0.66]],
     roofs: [[0.32, 0.18, 0.12], [0.26, 0.27, 0.28], [0.44, 0.2, 0.14], [0.2, 0.24, 0.22]],
+    deckTone: 0.45,   // (the bridges' verges in the verge's own colour, a little greyer, and that ends in patches: js/world-prelaz.js)
+    bkFine: 1,   // (the steep banks between the legs in seven rows with a pattern that is not drawn out down them)
     embank: 0.8, bkCap: 2.5, bkGrass: [0.5, 0.53, 0.33], sheep: 1, portal: 1, far: { lo: [0.36, 0.44, 0.26], hi: [0.5, 0.49, 0.45], dw: [0.18, 0.26, 0.16], snow: 2250 },
   };
 
