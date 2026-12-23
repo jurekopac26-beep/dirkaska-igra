@@ -233,8 +233,8 @@
     }
     // (murky, greenish grey: a pond of the plain, the user's decision of 23 December 2026: no picture of blue water with light lines on it (plain: the colour alone), less of the sky in it, its margin hardly paler; the hue itself is an estimate)
     const WO = { plain: true, color: 0x3a4634, len: 0.9, amp: 0.5, refl: 0.35, land: 0.9, shal: 0.25, lap: 0.25, surf: 0 }, wm = new THREE.Mesh(gw.geometry(), waterMat(tex, WO));
-    wm.receiveShadow = true; wm.matrixAutoUpdate = false; wm.updateMatrix(); wm.name = 'buriram pond'; root.add(wm); out.dyn.water = tex.water;
-    addShore(root, mergeBands(bands), { map: tex.water, color: wm.material.color }, WO);   // (the pond's material has no picture: the waves' clock from the shared one)
+    wm.receiveShadow = true; wm.matrixAutoUpdate = false; wm.updateMatrix(); wm.name = 'buriram pond'; wm.material.userData.noCloud = true; root.add(wm); out.dyn.water = tex.water;   // (noCloud: the cloud shadows know the water by its picture, this one has none)
+    const sh = addShore(root, mergeBands(bands), { map: tex.water, color: wm.material.color }, WO); if (sh) sh.material.userData.noCloud = true;   // (the pond's material has no picture: the waves' clock from the shared one)
   }
 
   // the wetlands (def.sk.wet: OSM) and the pond's shore: tufts of rank grass and reeds (World's wind-swayed tufts) on a 2.8 m grid in the
