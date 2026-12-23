@@ -38,9 +38,11 @@ Podatke proge pripravi orodje `tools/proga/proga.py` (`python3 tools/proga/proga
 
 ## Dodelava 23. 12. 2026 (popis po 200 m, #2098)
 
-Fizika, os in širina ceste so enake. Metri so od starta, L levo, D desno. Slike s kamero za avtom: `docs/slike/gudauri/crpalka-500m-*.webp`, `prikljucek-560m-*`, `prikljucek-2010m-*`, `prikljucek-2960m-*`, `hotel-3620m-*`.
+Fizika, os in širina ceste so enake. Metri so od starta, L levo, D desno. Slike s kamero za avtom: `docs/slike/gudauri/crpalka-500m-*.webp`, `prikljucek-560m-*`, `prikljucek-2010m-*`, `prikljucek-2960m-*`, `hotel-3620m-*`, po pregledu `prikljucek-860m-*`, `prikljucek-3425m-*`, `prikljucek-3450m-*`, `rastje-4440m-*`.
 
 - **Priključki** (OSM): 16; pregrada se na ustju odpre, čez njo so oranžni stebrički. Prej jih je bilo narisanih 7, čez nje je tekla pregrada. Nenarisani: 476 L, 502 L, 548 L, 850 D, 3660 L in 3994 L (pot teče skoraj vzporedno s cesto, zato odprtine v pregradi ni mogoče narediti).
+- **Dva priključka sta krajša kot v OSM** (`krajsaj` v `tools/cesta/izvoz.py`): 884 D na 54 m, ker bi zadnjih ~10 m segalo v stavbo 844 D; 3493 D na 28 m, ker pobočje za njim pada in bi trak stal do 4 m nad tlemi. Konec 3493 D je zdaj ~1,4 m nad tlemi (prej 4,0 m). Konec 884 D je še ~2,9 m nad tlemi (prej 3,5 m), pod podpornim zidom.
+- **Gozd 4400–4600 m L**: 22 celic po 10 m, ki so po ESA WorldCover 2021 drevesa in imajo krošnje vsaj 3,5 m, igra pa je tam imela travo ali grmovje, je zdaj gozd (`GOZD` v `js/world-gudauri-obcestje.js`). Večina je pod robom pobočja, zato je razlika s ceste majhna. OSM ima tam grmičevje.
 - **Stavbe** (`js/world-gudauri-stavbe.js`): 24 velikih na pravih obrisih iz OSM (prej pravokotniki do 34 x 20 m), nadstrešek črpalke 518 L (`building=roof`) odprt na stebrih, 41 najmanjših (pod 62 m²) z eno etažo. Etaže brez podatka: največ 3, nad 400 m² največ 4 (ocena).
 - **Kilometrski kamni**: podvojeni odstranjeni, ostane 5 iz OSM.
 - **Melišča**: 252 celic rabe tal je po ESA WorldCover 2021 golih (vsaj 60 % celice), vsaj 30 m od ceste in 40 m od stavb.
@@ -75,7 +77,7 @@ C cesta, P predmeti, S stavbe, R rastje in tla; »–«: tam ni ničesar.
 | 3800–4000 | 3 | 4 | 3 | 4 | priključek 3994 L ni narisan; podstavek 3880 D (#2058) |
 | 4000–4200 | 4 | 3 | 3 | 4 | videz izvira 4198 L neznan; podstavek 4030 L (#2058) |
 | 4200–4400 | 4 | 4 | 3 | 4 | videz stavb neznan |
-| 4400–4600 | 4 | 4 | 3 | 3 | videz stavb neznan; gozd L redkejši kot v resnici |
+| 4400–4600 | 4 | 4 | 3 | 3 | videz stavb neznan; gozd L dopolnjen po WorldCover, s ceste je razlika majhna |
 | 4600–4770 | 2 | 2 | – | 3 | most 4658–4674 in potok 4666 nista vidna: teren je previsok (#2102) |
 
 ### Odprta vprašanja
@@ -84,4 +86,4 @@ C cesta, P predmeti, S stavbe, R rastje in tla; »–«: tam ni ničesar.
 2. Kakšna je ograja mostu 4658–4674 in kakšen je izvir 4198 L?
 3. Etaže, barve in oblike streh pri večini stavb niso na karti: ostanejo ocena.
 4. Videz (stavbe, melišča, travnik) čaka na uporabnikov »ok« po slikah.
-5. Microsoft ML Building Footprints še ni v `README.md`, »Zasluge« (ločen PR).
+5. Priključek 2981 D se konča tik za stebrički, v OSM se cesta nadaljuje.

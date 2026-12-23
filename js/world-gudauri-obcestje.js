@@ -89,9 +89,15 @@
       -845,-2354,-861,-2363,-875,-2362,-883,-2357,-892,-2338,-894,-2303,-903,-2273,-944,-2254,-960,-2226]]];
   for (const v of VEG) { const X = v[1].filter((_, j) => !(j & 1)), Z = v[1].filter((_, j) => j & 1); v[2] = [Math.min(...X), Math.max(...X), Math.min(...Z), Math.max(...Z)]; }
   const inRing = (R, x, z) => { let c = false; for (let i = 0, j = R.length - 2; i < R.length; j = i, i += 2) if ((R[i + 1] > z) !== (R[j + 1] > z) && x < (R[j] - R[i]) * (z - R[i + 1]) / (R[j + 1] - R[i + 1]) + R[i]) c = !c; return c; };
+  // the trees left of the road at 4400-4600 m that the land cover's 16 m cells miss: the 10 m cells of ESA WorldCover 2021 that are trees (class 10)
+  // and at least 3.5 m high on the canopy height map, where the game's class is pasture or shrubs: runs along a row [z of its middle, x from, x to]
+  const GOZD = [-2113.3,-1031.2,-1024.3, -2122.6,-976.3,-969.5, -2150.4,-976.3,-969.5, -2159.6,-976.3,-969.5, -2159.6,-928.4,-907.8, -2168.9,-914.6,-907.8, -2178.1,-996.9,-990,
+    -2178.1,-935.2,-928.4, -2196.7,-983.2,-969.5, -2205.9,-948.9,-928.4, -2205.9,-887.2,-880.4, -2215.2,-887.2,-880.4, -2224.4,-921.5,-894.1, -2233.7,-900.9,-894.1];
+  const inGozd = (x, z) => { if (x < -1032 || x > -880 || z < -2239 || z > -2108) return false;
+    for (let k = 0; k < GOZD.length; k += 3) if (Math.abs(z - GOZD[k]) < 4.63 && x >= GOZD[k + 1] && x < GOZD[k + 2]) return true; return false; };
   // the class for the trees and shrubs alone: in the map's wood the pasture and the shrubs are forest, in its scrub the pasture is shrubs; the trees
   // the canopy heights measured stay, and nothing grows on the built ground, the rock, the scree (the ground's own class stays as it was)
-  LK.vegLC = (x, z, c) => { if (c !== 0 && c !== 2) return c;
+  LK.vegLC = (x, z, c) => { if (c !== 0 && c !== 2) return c; if (inGozd(x, z)) return 1;
     for (const [k, R, b] of VEG) if (x > b[0] && x < b[1] && z > b[2] && z < b[3] && inRing(R, x, z)) return k; return c; };
 
   const SURF = [[0.42, 0.42, 0.43], [0.66, 0.65, 0.62], [0.55, 0.53, 0.5], [0.52, 0.49, 0.44], [0.5, 0.42, 0.32]];
