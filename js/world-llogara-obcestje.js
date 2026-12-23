@@ -7,12 +7,13 @@
 //    the roadside ones, LOOK.flag in js/world-llogara.js) stand on the same spots in the bent shape. The forest's pines stay upright.
 //  - the stop sign of the gravel track that leaves the road at the pass (OSM node 6470054941, highway=stop, on way 234933628): a plain red
 //    octagon with its white rim and bar, no word, its face to the drivers who come up the track, on their right-hand side.
-//  - twelve side roads of the map that the pass's own def.sideRoads leaves out: the gravel track at the pass (OSM way 234933628, two wheel ruts),
-//    the drive by it (1319029068), the car park's way at the first hairpin (312064075) and, on the north side, the nine that meet the road
-//    between the village at the start and the forest's upper end (756104894 a dirt street, 756104892, 756079896, 527283423, 1007778262 and
-//    1392318544 service roads, 497188055, 1319029098 and 635438584 tracks). For the look only, as the other two: closed at the barrier,
-//    drawn to 60 m from the road, the plants kept off them. Left out: the loops of the two lay-bys (1319029136, 1319029095: def.pulls
-//    draws their ground) and the footpaths and steps.
+//  - eight side roads of the map that the pass's own def.sideRoads leaves out: the gravel track at the pass (OSM way 234933628, two wheel ruts),
+//    the drive by it (1319029068), the car park's way at the first hairpin (312064075) and, on the north side, five that meet the road
+//    between the village at the start and the forest's upper end (756104894 a dirt street, 527283423 and 1392318544 service roads,
+//    497188055 and 635438584 tracks). For the look only, as the other two: closed at the barrier, drawn to 60 m from the road, the
+//    plants kept off them. Left out: the loops of the two lay-bys (1319029136, 1319029095: def.pulls draws their ground), the footpaths
+//    and steps, and four more mapped side roads (756104892, 756079896, 1007778262, 1319029098): the room kept free for them makes the
+//    shared scenes with people (js/world-ljudje.js) clear other trees along the whole road (docs/proge/llogara.md, »Druga faza«).
 // Assumed and said so in the pull request: »the top« = open ground no more than 60 m below the highest point of the road; the wind from the
 //   south-west (as the windsock at the launch), so the crowns point to the north-east; how much they lean, a quarter lower than the upright
 //   ones; the sign's size, post and side of the track; the side roads 3.5 m wide and all drawn as gravel (no width
@@ -37,12 +38,8 @@
     [1319029068, 0, [-616.5, -1088.7, -610.1, -1093.1, -599.1, -1095.9, -574.1, -1090, -550.5, -1082.8]],
     [312064075, 0, [-1198, -1826, -1200.1, -1819.6, -1202.4, -1813.5, -1204.6, -1808.3, -1207.2, -1803.2, -1209.7, -1797.8, -1211.5, -1793.2, -1212.6, -1788.7, -1213.6, -1783.8, -1214, -1775.3, -1213.6, -1766.4, -1213.3, -1764.6, -1212.9, -1761.4]],
     [756104894, 0, [-2035.7, -4627, -2043.8, -4618.9, -2049.4, -4609.5, -2054.6, -4602.9, -2062.6, -4597, -2076.7, -4589.2, -2097.7, -4579.6]],
-    [756104892, 0, [-1914.4, -4590, -1923.6, -4574.1, -1944, -4548.8, -1953.1, -4535.5, -1961.1, -4525.2]],
-    [756079896, 0, [-1894.6, -4588.6, -1880.2, -4601.3, -1869.6, -4608.8, -1856.6, -4614.5, -1852.3, -4617.8, -1850.2, -4623.4, -1848.9, -4631.7, -1849.7, -4639.1, -1852.4, -4644.9]],
     [527283423, 0, [-1750.2, -3112.9, -1760.8, -3115, -1782.2, -3153.6, -1794.9, -3175.2]],
-    [1007778262, 0, [-1739.3, -3005.9, -1725.1, -3005.3, -1710.8, -3017.4, -1706.7, -3025, -1704, -3061.3]],
     [497188055, 0, [-1741.4, -2602.9, -1673.2, -2591.8]],
-    [1319029098, 0, [-1752.2, -2528.6, -1757.4, -2523.3, -1767.5, -2510.2, -1773.9, -2499.1, -1782.6, -2489.6, -1792.8, -2484.2, -1805.1, -2482.8, -1811.5, -2484.1]],
     [1392318544, 0, [-1724.9, -2421.3, -1742.9, -2421.6, -1767.1, -2403.8, -1795.4, -2388.9]],
     [635438584, 0, [-1479.4, -2131.2, -1474.9, -2112.5, -1463.7, -2088.4, -1448.7, -2080.5, -1445.5, -2063.6]],
   ];
