@@ -401,6 +401,10 @@ Mombasa, dan dirke (`js/world-mombasa-dan.js`, raziskava `docs/proge/mombasa-dan
 
 En »ok« = B. **Odločeno 9. 12. (#1627): C**, vklopljeno; slika `docs/slike/mombasa-dan-dirke/C-1.webp`.
 
+### `ujarras-hise`, `ujarras-google-stavbe`, `ujarras-visina`
+
+Tri vprašanja iz `docs/proge/ujarras.md` (»Vprašanja za uporabnika«), PR #2199. **Odgovorjeno 23. 12. 2026: B, B, B; narejeno v veji `dodelava/ujarras-odgovori-2312`**: (1) 28 dodatnih hiš iz Microsoft ML Buildings; (2) 154 stavb iz Google Open Buildings (odprta zbirka tlorisov, izrecno dovoljena; Google Maps, Earth in Street View ostanejo prepovedani); (3) cesta med 200 in 2000 m od starta višja po modelu višin, kar spremeni vožnjo. Vprašanje `ujarras-dan-dirke` spodaj je še odprto.
+
 ### `ujarras-dan-dirke`
 
 Dan dirke na progi Ujarrás (PR #1678, `js/world-ujarras-dan.js`; raziskava v `docs/proge/ujarras.md`, »Dan dirke«). Na cesti 224 dirke ni bilo; po virih so zapore (prometna policija, naprave po priročniku SIECA), postaje redarjev (Dodatek H FIA: vsaka vidi sosednji) in reševanje. Slike za vsako možnost (kamera za avtom): `docs/slike/ujarras-dan-dirke/` (`a|b|c-start`, `-ovinek`, `-zapora`, `-razgledisce`, `-cilj`). Obremenitev (`node tools/obremenitev.mjs ujarras --n 4`, šest točk, največ): prej 156 klicev / 516,6 tisoč oglišč, B 156 / 513,5 tisoč (po točkah največ +2 klica, ~+10 tisoč), C 157 / 527,7 tisoč (največ +2 klica, ~+39 tisoč); pod mejo ~300 klicev in ~900 tisoč oglišč. Preklop za ogled: `?dan=A|B|C`.
