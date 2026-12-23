@@ -192,7 +192,7 @@ const RELATED = [
   [/^js\/render(-senca)?\.js$/, ['browser/senca.test.mjs']],   // (the sun's shadow box: its soft edge, H6, js/render-senca.js)
   [/^js\/render(-vecer)?\.js$/, ['browser/atmos.test.mjs', 'browser/vecer.test.mjs']],   // (the time of day's lights: the evening's, js/render-vecer.js)
   [/^js\/(menu|menu-data)\.js$|^css\/menu\.css$/, ['browser/menu.test.mjs', 'browser/menu-2.test.mjs', 'browser/menu-3.test.mjs', 'browser/prelet-kamera2.test.mjs', 'browser/darktip.test.mjs']],
-  [/^js\/menu\.js$/, ['browser/menu-zvok.test.mjs']],   // (the intro's sounds let go: js/menu.js make)
+  [/^js\/menu\.js$/, ['browser/menu-zvok.test.mjs', 'browser/atlas-klik.test.mjs', 'browser/kariera-avto.test.mjs']],   // (the intro's sounds let go: js/menu.js make)
   [/^temni-nacin\.html$/, ['browser/darktip.test.mjs']],
   [/^js\/sence\.js$/, ['browser/menu.test.mjs', 'browser/menu-2.test.mjs', 'browser/menu-3.test.mjs', 'browser/darktip.test.mjs', 'browser/hud.test.mjs']],
   [/^js\/net\.js$/, ['net-core.test.js', 'browser/online.test.mjs']],
@@ -205,8 +205,9 @@ const RELATED = [
   [/^js\/tracks\/|^js\/core\.js$|^js\/routes\.js$|^tools\/menu-lens\.js$|^assets\/maps\/fly-/, ['menu-lens.test.js']],
   [/^js\/tracks\/|^js\/core\.js$/, ['kariera.test.js', 'kariera-pot.test.js']],   // (the career's path of 1.0 from the real tracks and the classes: its cups, their km, the rewards; docs/kariera-1-0.md)
   [/^js\/game\.js$/, ['browser/kariera-pot.test.mjs']],   // (the path in the game: the menu's bridge to it, an old or a damaged save loaded, a race's end paid; js/kariera.js: by its name)
+  [/^js\/kariera\.js$|^js\/tracks\//, ['kariera-krog.test.js']],   // (CIRCUIT, P862: its 22 circuits (the Nordschleife in OPEN ROADS), 5 cups, laps, pits, stars, buttons, an older save)
   [/^js\/kariera(-mesta(-[a-z]+)?)?\.js$|^css\/kariera-mesta\.css$|^js\/tracks\//, ['kariera-mesta.test.js']],   // (Kariera Atlas: the truck depot and the airfield, their windows and the map's hook, PR #1573)
-  [/^js\/kariera(-atlas-[a-z]+|-dolina)?\.js$|^js\/tracks\//, ['kariera-atlas.test.js', 'browser/kariera-atlas.test.mjs', 'browser/atlas-telefon.test.mjs']],   // (Kariera Atlas, the map: its places, stages, roads and limits, PR #1572)
+  [/^js\/kariera(-atlas-[a-z]+|-dolina)?\.js$|^js\/tracks\//, ['kariera-atlas.test.js', 'browser/kariera-atlas.test.mjs', 'browser/atlas-telefon.test.mjs', 'browser/atlas-klik.test.mjs', 'browser/kariera-avto.test.mjs']],   // (Kariera Atlas, the map: its places, stages, roads and limits, PR #1572)
   [/^js\/tracks\/|^js\/core\.js$/, ['rivals-n.test.js', 'grid.test.js']],   // (the menu's Opponents: the most rivals each track's start and finish take, def.maxRivals)   // (the menu's tables of the tracks' lengths and heights)
   [/^js\/tracks\/|^js\/geo\.js$|^tools\/menu-globe\.mjs$|^assets\/flags\/|^assets\/geo\/earth-s\.webp$/, ['menu-globe.test.js']],   // (the countries: the flags, the globe's outlines and places)
   [/^js\/tracks\/|^js\/menu-data\.js$|^tools\/menu-corner|^assets\/maps\/corner-/, ['menu-corner.test.js', 'browser/menu.test.mjs', 'browser/menu-2.test.mjs', 'browser/menu-3.test.mjs']],   // (the corner camera: its corners, videos and posters, MENU.corners)

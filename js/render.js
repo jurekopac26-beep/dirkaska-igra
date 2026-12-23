@@ -11408,7 +11408,19 @@ const Render = (function () {
         const tex = new THREE.CanvasTexture(cv), m = new THREE.Mesh(new THREE.PlaneGeometry(T.w * 2, 0.8), new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
         m.rotation.order = 'YXZ'; m.rotation.set(-Math.PI / 2, Math.atan2(-nz, nx), 0); m.position.set(x, y + 0.04, z); marks.add(m);   // (flat on the road, its long side across it)
       }
-      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: markTex(e.label, e.kind === 'stop' ? '#d8261c' : '#1d4fa8', '#ffffff') }));   // the sign on the right, 2.2 m up
+      const d = e.d || 0, px = x + nx * d, pz = z + nz * d, a = T.hd[i] + (e.rot || 0);   // (the career's SCHOOL, 18. 12.: its objects at d across the road, +d right)
+      if (e.kind === 'cone') { const m = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.7, 10), new THREE.MeshLambertMaterial({ color: 0xff6a10 })); m.position.set(px, y + 0.35, pz); marks.add(m); continue; }
+      if (e.kind === 'car') { const m = new THREE.Mesh(new THREE.BoxGeometry(4.2, 1.4, 1.8), new THREE.MeshLambertMaterial({ color: 0xc9d3dc })); m.rotation.y = -a; m.position.set(px, y + 0.7, pz); marks.add(m); continue; }   // (a parked car: a light one)
+      if (e.kind === 'box') {   // a painted frame on the road: len along a, wid across, 0.15 m lines
+        const mat = new THREE.MeshBasicMaterial({ color: new THREE.Color(e.col || '#ffffff'), side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), c = Math.cos(a), sn = Math.sin(a);
+        for (const [u, v, L, W] of [[0, -e.wid / 2, e.len, 0.15], [0, e.wid / 2, e.len, 0.15], [-e.len / 2, 0, 0.15, e.wid], [e.len / 2, 0, 0.15, e.wid]]) {
+          const m = new THREE.Mesh(new THREE.PlaneGeometry(L, W), mat); m.rotation.order = 'YXZ'; m.rotation.set(-Math.PI / 2, -a, 0); m.position.set(px + c * u - sn * v, y + 0.04, pz + sn * u + c * v); marks.add(m);
+        }
+        continue;
+      }
+      if (e.kind === 'line') { const m = new THREE.Mesh(new THREE.PlaneGeometry(T.w * 2, 0.4), new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+        m.rotation.order = 'YXZ'; m.rotation.set(-Math.PI / 2, Math.atan2(-nz, nx), 0); m.position.set(x, y + 0.04, z); marks.add(m); continue; }
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: markTex(e.label, e.kind === 'stop' || e.kind === 'red' ? '#d8261c' : '#1d4fa8', '#ffffff') }));   // the sign on the right, 2.2 m up
       sp.scale.set(1.6, 1.6, 1); sp.position.set(x + nx * (T.w + 1.6), y + 2.2, z + nz * (T.w + 1.6)); marks.add(sp);
       const post = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.5, 6), new THREE.MeshLambertMaterial({ color: 0x9aa3ad })); post.position.set(sp.position.x, y + 0.75, sp.position.z); marks.add(post);
     }

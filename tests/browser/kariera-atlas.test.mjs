@@ -4,10 +4,10 @@
 //   2. the limits of the renderer's own count: at most 25 draw calls, at most 250 thousand vertices
 //   3. the 18 capsules; new: the stage capsules locked ('Opens at N ★', the lock), one NEXT; 9 ★: CLUB open, the rest still locked
 //   4. a capsule tapped: its list over the map and the close view (step 3: js/kariera-atlas-blizu.js loaded then, its few draw calls);
-//      Back closes the list and the close view first, then the map; AIRFIELD and TRUCK DEPOT (#1573): the place's window on the right,
+//      Back closes the list and the close view first, then the map; TRUCK DEPOT (#1573; AIRFIELD off 17. 12.): the place's window on the right,
 //      the close view behind it on the left; ✕ closes both, Back closes both, Back again the map
 //   5. the picture as the plan (1280 × 720): each capsule its name and icon, all on the screen and none under the head; the head (CAREER
-//      ROOKIE, ★ N/M to CLUB, its bar, the coins); NEXT's badge; the lots (AtlasElementi.lots); TRAIN »In development«, closed by ×; a drag
+//      ROOKIE, ★ N/M to CLUB, its bar, the coins); NEXT's badge; the lots (AtlasElementi.lots); SCHOOL »In development«, closed by ×; a drag
 //      moves the camera; no new pictures while nothing moves
 // (the data, the roads and the build without a browser: tests/kariera-atlas.test.js)
 // Run: node tests/browser/kariera-atlas.test.mjs
@@ -45,7 +45,6 @@ try {
   });
   const over = (a, b) => a && b && a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
   const capOf = (r, id) => r.caps.find(c => c.id === id) || {};
-  const ST = ['club', 'national', 'elite', 'atlascup'];
 
   // 1.–3. a new career
   await reload({ v: 2, on: true, money: 0, earned: 0, races: 0, wins: 0, cars: ['levs'], upg: { levs: U }, pot: { stopnja: 1, pokali: {}, cilji: {}, prve: [], km: {} } });
@@ -54,26 +53,25 @@ try {
   T.check('a picture drawn (frames, draw calls, vertices)', a.R && a.R.frames >= 1 && a.R.calls >= 1 && a.R.verts > 1000, JSON.stringify(a.R));
   T.check('at most 25 draw calls (the renderer\'s own count)', a.R && a.R.calls <= 25, a.R && a.R.calls + ' calls');
   T.check('at most 250 thousand vertices', a.R && a.R.verts <= 250000, a.R && a.R.verts + ' vertices');
-  T.check('18 capsules, each once, each shown', a.caps.length === 18 && new Set(a.caps.map(c => c.id)).size === 18 && a.R && a.R.caps === 18, a.caps.map(c => c.id).join());
-  T.check('new: the four stage capsules locked, \'Opens at N ★\'', ST.every(id => capOf(a, id).lk && /^Opens at \d+ ★$/.test(capOf(a, id).sub)), ST.map(id => id + ':' + capOf(a, id).sub).join(' | '));
-  T.check('new: CLUB opens at 9 ★', capOf(a, 'club').sub === 'Opens at 9 ★', capOf(a, 'club').sub);
+  T.check('10 capsules (17. 12.), each once, each shown', a.caps.length === 10 && new Set(a.caps.map(c => c.id)).size === 10 && a.R && a.R.caps === 10, a.caps.map(c => c.id).join());
+  T.check('the 8 places off the map (17. 12.)', ['airfield', 'trophies', 'train', 'guestcars', 'club', 'national', 'elite', 'atlascup'].every(id => !capOf(a, id).id), a.caps.map(c => c.id).join());
   T.check('one capsule NEXT', a.caps.filter(c => c.nx).length === 1, a.caps.filter(c => c.nx).map(c => c.id).join());
 
   // 5. the picture as the plan
   const L = await look();
-  T.check('each capsule its name and its icon (em svg)', L.caps.length === 18 && L.caps.every(c => c.name && c.svg), L.caps.filter(c => !c.name || !c.svg).map(c => c.id).join());
+  T.check('each capsule its name and its icon (em svg)', L.caps.length === 10 && L.caps.every(c => c.name && c.svg), L.caps.filter(c => !c.name || !c.svg).map(c => c.id).join());
   T.check('every capsule on the screen (1280 × 720)', L.W === 1280 && L.H === 720 && L.caps.every(c => c.shown && c.x0 >= 0 && c.y0 >= 0 && c.x1 <= L.W && c.y1 <= L.H), L.caps.filter(c => !(c.x0 >= 0 && c.y0 >= 0 && c.x1 <= L.W && c.y1 <= L.H)).map(c => c.id + '@' + [c.x0, c.y0, c.x1, c.y1].map(Math.round)).join(' '));
   T.check('no capsule under the head (Back, the title, the stars, the coins)', L.head.every(Boolean) && L.caps.every(c => !L.head.some(h => over(c, h))), L.caps.filter(c => L.head.some(h => over(c, h))).map(c => c.id).join() || L.head.map(Boolean).join());
-  T.check('the head: CAREER ROOKIE, ★ 0/9 to CLUB, the bar empty, the coins', L.title === 'CAREER ROOKIE' && /^★ 0\/9 to CLUB$/.test(L.z) && L.bar === '0%' && L.barW > 20 && /\d/.test(L.coins), JSON.stringify({ t: L.title, z: L.z, bar: L.bar, barW: L.barW, coins: L.coins }));
+  T.check('the head: CAREER ROOKIE, ★ 0 of them all (17. 12.: CLUB off the map, no »to CLUB«), the bar empty, the coins', L.title === 'CAREER ROOKIE' && /^★ 0\/\d+$/.test(L.z) && !/CLUB/.test(L.z) && L.bar === '0%' && L.barW > 20 && /\d/.test(L.coins), JSON.stringify({ t: L.title, z: L.z, bar: L.bar, barW: L.barW, coins: L.coins }));
   T.check('NEXT: its badge (.atl-nx) on it alone', L.caps.filter(c => c.nx).length === 1 && L.caps.every(c => c.badge === c.nx), L.caps.filter(c => c.badge || c.nx).map(c => c.id).join());
-  T.check('the lots (AtlasElementi.lots): 8 or more, half sizes between 0 and 40 m', Array.isArray(L.lots) && L.lots.length >= 8 && L.lots.every(l => l.hw > 0 && l.hw < 40 && l.hd > 0 && l.hd < 40 && Number.isFinite(l.dx) && Number.isFinite(l.dz)), L.lots && L.lots.length + ' ' + JSON.stringify(L.lots && L.lots.find(l => !(l.hw > 0 && l.hw < 40 && l.hd > 0 && l.hd < 40))));
+  T.check('the lots (AtlasElementi.lots): 6 or more (17. 12.: 10 capsules), half sizes between 0 and 40 m', Array.isArray(L.lots) && L.lots.length >= 6 && L.lots.every(l => l.hw > 0 && l.hw < 40 && l.hd > 0 && l.hd < 40 && Number.isFinite(l.dx) && Number.isFinite(l.dz)), L.lots && L.lots.length + ' ' + JSON.stringify(L.lots && L.lots.find(l => !(l.hw > 0 && l.hw < 40 && l.hd > 0 && l.hd < 40))));
   const tr = await page.evaluate(async () => {
-    const el = MenuAtlas.root(); el.querySelector('.atl-cap[data-cap="train"]').click(); await new Promise(q => setTimeout(q, 300));
+    const el = MenuAtlas.root(); el.querySelector('.atl-cap[data-cap="school"]').click(); await new Promise(q => setTimeout(q, 300));
     const o = el.querySelector('.atl-over'), txt = o ? o.textContent : '';
     const x = o && o.querySelector('[data-x]'); if (x) x.click(); await new Promise(q => setTimeout(q, 300));
     return { over: !!o, dev: /In development/.test(txt), x: !!x, after: !!el.querySelector('.atl-over'), open: MenuAtlas.isOpen() };
   });
-  T.check('TRAIN tapped: »In development« over the map; × closes it, the map stays', tr.over && tr.dev && tr.x && !tr.after && tr.open, JSON.stringify(tr));
+  T.check('SCHOOL tapped: its window over the map (17. 12.: the school, no »In development«); × closes it, the map stays', tr.over && !tr.dev && tr.x && !tr.after && tr.open, JSON.stringify(tr));
   // (on a slow machine (CI, software drawing) the last frame can still be pending: first wait for it, up to 8 s, then 1 s of nothing)
   const still = await page.evaluate(async () => { const t0 = performance.now(); while (MenuAtlas._R().moving && performance.now() - t0 < 8000) await new Promise(q => setTimeout(q, 100));
     const f0 = MenuAtlas._R().frames; await new Promise(q => setTimeout(q, 1000)); const r = MenuAtlas._R(); return { f0, f1: r.frames, moving: r.moving }; });
@@ -85,7 +83,7 @@ try {
 
   // 4. a capsule tapped: its list and the close view (step 3, loaded at the tap), Back
   const tap = await page.evaluate(async () => {
-    const el = MenuAtlas.root(), b = el.querySelector('.atl-cap[data-cap="club"]');
+    const el = MenuAtlas.root(), b = el.querySelector('.atl-cap[data-cap="police"]');
     b.click(); const t0 = performance.now();
     // (the close view loaded and its frames drawn: on a slow machine (CI) the map's last frame can still be the one counted)
     while (!(MenuAtlas._R().near > 0 && !MenuAtlas._R().moving && MenuAtlas._R().calls <= 4) && performance.now() - t0 < 8000) await new Promise(q => setTimeout(q, 100));
@@ -97,19 +95,19 @@ try {
     MenuAtlas.back(); await new Promise(q => setTimeout(q, 600));
     return { over, txt: txt.slice(0, 80), near, after1, after2: MenuAtlas.isOpen() };
   });
-  T.check('CLUB tapped: its list over the map (still locked: \'Opens at 9 ★\')', tap.over && /Opens at 9 ★/.test(tap.txt), JSON.stringify(tap));
-  T.check('CLUB tapped: the close view (its file loaded only then, its vertices, at most 4 draw calls)', !a.blizu && tap.near.lazy && tap.near.verts > 500 && tap.near.calls >= 1 && tap.near.calls <= 4 && tap.near.cls, JSON.stringify(Object.assign({ atOpen: a.blizu }, tap.near)));
+  T.check('POLICE tapped: its window over the map', tap.over && /In development/.test(tap.txt), JSON.stringify(tap));
+  T.check('POLICE tapped: the close view (its file loaded only then, its vertices, at most 4 draw calls)', !a.blizu && tap.near.lazy && tap.near.verts > 500 && tap.near.calls >= 1 && tap.near.calls <= 4 && tap.near.cls, JSON.stringify(Object.assign({ atOpen: a.blizu }, tap.near)));
   T.check('Back: the list and the close view closed, the map still open; Back again: the map closed', tap.after1.open && !tap.after1.over && !tap.after1.near && !tap.after1.cls && tap.after2 === false, JSON.stringify(tap));
 
   // 3. the stars of stage 2's threshold (three stage 1 events won: 3 ★ each)
   const ids = await page.evaluate(() => window.__game.kariera().atlas.stopnje[0].dogodki.filter(e => e.vrsta !== 'razred').slice(0, 3).map(e => e.id));
   await reload({ v: 2, on: true, money: 0, earned: 0, races: 0, wins: 0, cars: ['levs'], upg: { levs: U }, pot: { stopnja: 1, pokali: Object.fromEntries(ids.map(id => [id, 1])), cilji: {}, prve: [], km: {} } });
   const b = await open();
-  T.check('9 ★: CLUB open (its stars, no lock), NATIONAL, ELITE, ATLAS CUP still locked', b.atlas && !capOf(b, 'club').lk && /★ \d+\/\d+/.test(capOf(b, 'club').sub) && ST.slice(1).every(id => capOf(b, id).lk),
-    ST.map(id => id + ':' + capOf(b, id).lk + ':' + capOf(b, id).sub).join(' | '));
+  const sto = await page.evaluate(() => window.__game.kariera().atlas.stopnje.map(s => !!s.odprta));
+  T.check('9 ★: stage 2 open, 3–5 still locked (the stars\' logic as before)', b.atlas && sto[1] && !sto[2] && !sto[3] && !sto[4], sto.join());
   T.check('9 ★: the limits still kept', b.R && b.R.calls <= 25 && b.R.verts <= 250000, JSON.stringify(b.R));
 
-  // 4. AIRFIELD and TRUCK DEPOT (#1573): the place's window on the right, its close view behind it on the left; ✕ closes both;
+  // 4. TRUCK DEPOT (#1573): the place's window on the right, its close view behind it on the left; ✕ closes both;
   //    Back closes both (the map still open), Back again the map
   const win = await page.evaluate(async () => {
     const el = MenuAtlas.root(), R = () => MenuAtlas._R() || {}, pause = (ms) => new Promise(q => setTimeout(q, ms));
@@ -119,13 +117,13 @@ try {
       return { win: !!w, left: r ? Math.round(r.left) : null, near: R().near || 0, calls: R().calls, cls: el.classList.contains('near'), open: MenuAtlas.isOpen() }; };
     el.querySelector('.atl-cap[data-cap="truck"]').click(); await wait(); const truck = st();
     const x = el.querySelector('.km-ovoj [data-km-x]'); if (x) x.click(); await pause(300); const shut = st();
-    el.querySelector('.atl-cap[data-cap="airfield"]').click(); await wait(); const air = st();
+    el.querySelector('.atl-cap[data-cap="truck"]').click(); await wait(); const air = st();
     MenuAtlas.back(); await pause(300); const back1 = st();
     MenuAtlas.back(); await pause(600);
-    return { W: innerWidth, truck, shut, air, back1, back2: MenuAtlas.isOpen() };
+    return { W: innerWidth, truck, shut, air, back1, back2: MenuAtlas.isOpen(), noAir: !el.querySelector('.atl-cap[data-cap="airfield"]') };
   });
   const both = (s) => s.win && s.near > 500 && s.calls >= 1 && s.calls <= 4 && s.cls && s.left > win.W * .3;
-  T.check('TRUCK DEPOT, AIRFIELD tapped: the place\'s window on the right, its close view behind it (at most 4 draw calls)', both(win.truck) && both(win.air), JSON.stringify(win));
+  T.check('TRUCK DEPOT tapped (twice): the place\'s window on the right, its close view behind it (at most 4 draw calls); no AIRFIELD', both(win.truck) && both(win.air) && win.noAir, JSON.stringify(win));
   T.check('the window\'s ✕: the window and the close view closed, the map still open', !win.shut.win && !win.shut.near && !win.shut.cls && win.shut.open, JSON.stringify(win.shut));
   T.check('Back: the window and the close view closed, the map still open; Back again: the map closed', !win.back1.win && !win.back1.near && !win.back1.cls && win.back1.open && win.back2 === false, JSON.stringify({ back1: win.back1, back2: win.back2 }));
   await page.evaluate(() => MenuAtlas.close(true));

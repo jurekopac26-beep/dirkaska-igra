@@ -265,6 +265,33 @@ svg { display: block; }
 .k-cup.zaklenjen { opacity: .62; }
 .k-cup.zaklenjen small { color: var(--muted); }
 .k-cls { display: flex; flex-direction: column; gap: 5px; }
+.k-ccard { position: relative; overflow: hidden; width: 100%; min-height: 150px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 10px; padding: 10px 12px; border-radius: 13px; border: 1.5px solid rgba(255, 255, 255, .16); background: #121a2a; color: var(--text); text-align: left; cursor: pointer; isolation: isolate; }
+.k-ccard .kcc-bg { position: absolute; top: 0; bottom: 0; right: 0; width: 62%; display: flex; z-index: -2; }
+.k-ccard .kcc-bg i { flex: 1; background: center / cover no-repeat; }
+.k-ccard::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, #121a2a 0%, #121a2a 38%, rgba(18, 26, 42, .75) 52%, rgba(18, 26, 42, .25) 72%, rgba(18, 26, 42, 0) 88%), linear-gradient(0deg, rgba(18, 26, 42, .55) 0%, rgba(18, 26, 42, 0) 40%); }
+.k-ccard .kcc-big { position: absolute; left: 10px; top: 4px; font: 900 italic 34px/1 var(--f-ui); letter-spacing: .02em; color: rgba(255, 255, 255, .13); white-space: nowrap; pointer-events: none; }
+.k-ccard .kcc-cars { position: absolute; left: 8px; width: 52%; top: 38px; display: flex; gap: 0; pointer-events: none; }
+.k-ccard .kcc-cars img { width: 25%; min-width: 0; flex: 1 1 0; max-width: 64px; height: auto; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .5)); }
+.k-ccard .kcc-tx { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding-top: 0; }
+.k-ccard .kcc-fl { position: absolute; left: 12px; top: 12px; }
+.k-ccard .kcc-fl { display: flex; align-items: center; gap: 4px; }
+.k-ccard .kcc-fl img { width: 18px; height: 12px; border-radius: 2px; object-fit: cover; }
+.k-ccard .kcc-fl small { font: 700 11px/1.2 var(--f-ui); color: var(--lav); }
+.k-ccard b { font: 800 italic 17px/1.15 var(--f-ui); text-shadow: 0 1px 3px rgba(0, 0, 0, .6); }
+.k-ccard > .kcc-tx > small { font: 700 11.5px/1.2 var(--f-ui); color: var(--gold); }
+.k-ccard .kcc-st { letter-spacing: .08em; }
+.k-ccard .kcc-st i { font-style: normal; color: rgba(255, 255, 255, .28); }
+.k-ccard .kcc-st i.on { color: var(--gold); }
+.k-ccard.osvojen { border-color: rgba(255, 198, 41, .6); }
+.k-ccard.zaklenjen { filter: saturate(.55); }
+.k-ccard.zaklenjen .kcc-tx > small { color: var(--muted); }
+/* (19. 12., the user: option 1, maketa c1) cars per event: the row above the class cups, a pill on each card */
+.kp-leg { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; margin: 0 0 10px; padding: 7px 10px; border-radius: 10px; background: #172038; font: 700 11px/1.3 var(--f-ui); color: var(--lav); }
+.kp-leg b { color: #fff; }
+.k-ccard .kcc-avt, .kv-avt { position: absolute; z-index: 2; right: 12px; top: 10px; padding: 3px 7px; border-radius: 7px; background: #2b6cf0; color: #fff; font: 800 11px/1.2 var(--f-ui); pointer-events: none; }
+.k-ccard { min-height: 164px; }
+.k-ccard .kcc-cars { top: 34px; }
+.k-ccard .kcc-cars img { max-height: 44px; object-fit: contain; }
 .kg-row { display: flex; flex-wrap: wrap; gap: 5px; padding: 0 2px 4px; }
 .kg { display: inline-flex; align-items: center; gap: 4px; font: 700 italic 11px/1 var(--f-ui); padding: 4px 7px; border-radius: 5px; background: rgba(255, 255, 255, .08); color: var(--muted); }
 .kg svg { width: 11px; height: 11px; }
@@ -1795,6 +1822,15 @@ path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; 
 .atl.near .km-okno { background: linear-gradient(#172234, #172234); }   /* (its own colour as a gradient: Chrome drew no canvas above a scrolling window of a plain colour, the close view gone on a tall screen) */
 .atl.near .km-letalisce .km-okno { background: linear-gradient(#1a2232, #1a2232); }
 @media (max-aspect-ratio: 1/1) {
+  /* (a portrait phone: --k by the width alone made letters of 3-4 px and plates 10 px tall; the same shapes at a size that is read and tapped, the stars under the coins) */
+  .atl { --k: max(.58px, calc(56.25vw / 1080)); }
+  .atl-cap small { font-size: max(11px, calc(14.5 * var(--k))); }
+  .atl-nx { font-size: max(11px, calc(12 * var(--k))); top: auto; bottom: calc(100% + 1px); }
+  .atl-title small { font-size: max(11px, calc(20 * var(--k))); }
+  .atl-head { flex-direction: column-reverse; align-items: flex-end; gap: calc(8 * var(--k)); }
+  .atl-z { min-width: calc(190 * var(--k)); padding: calc(9 * var(--k)) calc(18 * var(--k)); gap: calc(7 * var(--k)); }
+  .atl-coins { height: calc(52 * var(--k)); padding: 0 calc(18 * var(--k)); }
+  @media (max-height: 620px) { .atl-head { top: calc(8px + var(--st)); } .atl-bar { display: none; } }
   .atl-over.near { background: linear-gradient(0deg, rgba(8, 16, 30, .45), rgba(8, 16, 30, 0) 50%); place-items: end center; padding: 0 0 16px; }
   .atl-over.near .atl-list { width: min(420px, calc(100% - 32px)); max-height: 46%; }
   .atl.near .km-ovoj { align-items: flex-end; justify-content: center; background: linear-gradient(0deg, rgba(6, 12, 22, .5), rgba(6, 12, 22, 0) 50%); }
@@ -1809,8 +1845,340 @@ path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; 
 .atl-list li { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 9px; background: rgba(255, 255, 255, .06); }
 .atl-list li > div { flex: 1; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .atl-list li b { font: 800 14px/1.1 var(--f-ui); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.atl-sola li b { white-space: normal; }   /* (a long task's name in two lines, not cut) */
 .atl-list li small { font: 700 11px/1 var(--f-ui); color: #c9d4e6; }
 .atl-list li.off { opacity: .6; }
 .atl-list li em svg { width: 18px; height: 18px; }
 .atl-list .go { min-width: 0; height: 36px; padding: 0 14px; font-size: 14px; }
 .atl-list p { margin: 0; padding: 4px 14px 16px; font: 700 13px/1.3 var(--f-ui); color: #c9d4e6; }
+/* CIRCUIT (menu.js krogSheet; maketa P862 v19l) */
+.k-strip.krog { border-color: rgba(120, 200, 255, .55); }
+.sheet.krog h2 { display: flex; align-items: center; gap: 8px; }
+.kk-back { min-width: 44px; min-height: 44px; border-radius: 10px; border: 1.5px solid rgba(255, 255, 255, .2); background: rgba(255, 255, 255, .06); color: var(--text); font: 900 22px/1 var(--f-ui); cursor: pointer; }
+.kk-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+.kk-card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 8px; border-radius: 12px; border: 1.5px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .05); }
+.kk-card.cup { border-color: rgba(255, 198, 41, .55); }
+.kk-card.zaklenjen { opacity: .72; }
+.kk-open { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "sh nm st" "sh ch ch"; align-items: center; gap: 4px 8px; padding: 0; border: 0; background: none; color: var(--text); text-align: left; cursor: pointer; min-height: 44px; }
+.kk-card.cup .kk-open { grid-template-areas: "nm nm st" "ch ch ch"; }
+.kk-open .kk-sh { grid-area: sh; }
+.kk-nm { grid-area: nm; display: flex; align-items: center; gap: 6px; min-width: 0; }
+.kk-nm span { display: flex; flex-direction: column; min-width: 0; }
+.kk-nm b { font: 900 italic 15px/1.15 var(--f-ui); overflow-wrap: anywhere; }
+.kk-nm small { font: 600 12px/1.2 var(--f-ui); opacity: .8; }
+.kk-alt { display: block; width: 100%; height: 30px; }
+.kk-alt .ar { fill: rgba(255, 210, 58, .22); }
+.kk-alt .ln { fill: none; stroke: var(--gold); stroke-width: 1.6; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.kk-open .kk-alt { grid-column: 1 / -1; }
+.kk-tx .kk-alt { width: 120px; height: 22px; }
+.kk-alts { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 6px; margin: 0 0 10px; }
+.kk-alts .kk-alt { height: 26px; }
+.kk-ch { grid-area: ch; display: flex; flex-wrap: wrap; gap: 4px; }
+.kk-ch .chip, .kk-tr .chip { font-size: 11px; }
+.chip.wx { display: inline-flex; align-items: center; gap: 3px; background: rgba(120, 180, 255, .16); color: #d6e8ff; }
+.chip.wx svg { width: 15px; height: 15px; flex: 0 0 auto; }
+.chip.wx.dez { background: rgba(60, 160, 255, .24); }
+.kk-st { grid-area: st; font: 800 13px/1 var(--f-ui); color: var(--gold); white-space: nowrap; }
+.kk-fl { width: 22px; height: 15px; border-radius: 2px; flex: 0 0 auto; object-fit: cover; }
+.kk-sh { width: 46px; height: 40px; flex: 0 0 auto; }
+.kk-sh path { fill: none; stroke: var(--text); stroke-width: 14; stroke-linejoin: round; opacity: .85; }
+.kk-go { width: 100%; min-height: 44px; }
+.kk-go[aria-disabled="true"], .kk-lk { opacity: .7; }
+.kk-lk { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; border-radius: 10px; border: 1.5px dashed rgba(255, 255, 255, .25); font: 800 13px/1 var(--f-ui); }
+.kk-lk svg, .kk-go svg { width: 15px; height: 15px; }
+.kk-ban { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 12px; padding: 10px 12px; border: 1.5px solid #e8b84a; border-radius: 12px; background: rgba(232, 184, 74, .12); }
+.kk-ban > span { display: flex; align-items: center; gap: 8px; font: 800 14px/1.2 var(--f-ui); color: #fff; }
+.kk-ban svg { width: 16px; height: 16px; flex: 0 0 auto; color: #e8b84a; }
+.kk-ban .go { flex: 0 0 auto; margin: 0; padding: 0 14px; min-height: 40px; }
+.kk-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.kk-tabs button { min-height: 40px; display: flex; align-items: center; justify-content: center; padding: 6px; }
+.kk-tabs button span { font: 800 italic 15px/1 var(--f-ui); }
+.sheet.krog { min-height: min(82vh, 760px); }
+/* 17. 12.: CIRCUIT and OPEN ROADS fill the screen, opaque and without the fade or the slide-in: one menu at a time, nothing of the
+   screen beneath shows through, not even while it opens or scrolls (lying ≤520 px keeps its carousel over the diorama, below) */
+@media not all and (orientation: landscape) and (max-height: 520px) {
+  .sheet-bg.kk-bg { background: #0b1526; animation: none; align-items: stretch; justify-content: center; }
+  .sheet-bg.kk-bg > .sheet.krog { height: 100%; max-height: none; min-height: 0; border-radius: 0; border-top: 0; animation: none; overflow-y: auto; overscroll-behavior: contain; }
+}
+.kk-info { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 12px; margin: 0 0 10px; font: 600 14px/1.3 var(--f-ui); }
+.kk-info dt { opacity: .7; }
+.kk-info dd { margin: 0; }
+.kk-zv { display: flex; flex-wrap: wrap; gap: 4px 10px; font: 700 12px/1.3 var(--f-ui); color: var(--gold); }
+.kk-note { font: 600 13px/1.3 var(--f-ui); opacity: .8; }
+/* v19t (17. 12.): the cards, the cup's window, the car picker (js/menu.js kkCard, kkInfo, kkAvHtml) */
+.kk-card { position: relative; }
+.kk-card.zaklenjen { opacity: 1; }
+.kk-card.zaklenjen .kk-open { opacity: .78; }
+.kk-open, .kk-card.cup .kk-open { display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
+.kk-nm .kk-tg, .kk-nm .kk-fls { display: inline-flex; flex-direction: row; align-items: center; gap: 6px; flex: 0 0 auto; }
+.kk-card.zaklenjen .kk-nm { padding-right: 34px; }
+.kk-card .kk-nm { flex-wrap: nowrap; }
+.kk-nm .kk-tg { flex: 0 1 auto; min-width: 0; overflow: hidden; }
+.kk-nm .kk-fls { flex-wrap: nowrap; }
+.kk-nm .kk-fls > * { flex: 0 0 auto; }
+.kk-lkb svg { width: 15px; height: 15px; }
+.kk-fls { display: flex; align-items: center; gap: 3px; flex-wrap: wrap; }
+.kk-fls i { font: 800 12px/1 var(--f-ui); font-style: normal; opacity: .85; margin-left: 2px; }
+.kk-nd { display: inline-flex; align-items: center; gap: 4px; font: 900 14px/1 var(--f-ui); font-style: normal; }
+.kk-nd svg { width: 16px; height: 16px; }
+.kk-nm { flex-wrap: wrap; }
+.kk-nm .bigcup { width: 26px; height: 26px; flex: 0 0 auto; }
+.kk-nm b { font-size: 17px; }
+.kk-prz { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; }
+.kk-prz svg, .kk-dl svg { width: 15px; height: 15px; }
+.kk-wx { display: inline-flex; align-items: center; gap: 2px; font: 700 12px/1 var(--f-ui); color: #d6e8ff; }
+.kk-wx svg { width: 17px; height: 17px; flex: 0 0 auto; }
+.kk-ch { align-items: center; gap: 8px; }
+.kk-st { display: flex; gap: 2px; font-size: 16px; }
+.kk-st i { font-style: normal; color: rgba(255, 255, 255, .22); }
+.kk-st i.on { color: var(--gold); }
+.kk-st.n { align-items: center; gap: 4px; font-size: 14px; color: var(--gold); }
+.kk-lkb { position: absolute; top: 6px; right: 6px; width: 28px; height: 28px; border-radius: 10px; display: grid; place-items: center; background: rgba(0, 0, 0, .45); border: 1.5px solid rgba(255, 255, 255, .3); color: #fff; z-index: 1; }
+.kk-lkb svg { width: 17px; height: 17px; }
+.kk-card .kk-lk { border: 0; min-height: 0; justify-content: flex-start; color: var(--gold); opacity: 1; font: 700 12px/1.3 var(--f-ui); text-align: left; }
+.kk-go:not([aria-disabled="true"]) { background: linear-gradient(180deg, #ffd84a, #f0a800); color: #2a1c00; border-color: #8a6200; }
+.kk-go[aria-disabled="true"] { background: rgba(255, 255, 255, .12); color: #e4e8ee; border-color: rgba(255, 255, 255, .25); display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.kk-hd { position: relative; margin: -4px -4px 10px; padding: 10px 12px 12px; border-radius: 14px; border-left: 5px solid var(--gold); background-size: cover; background-position: center; color: #fff; text-shadow: 0 1px 4px rgba(0, 0, 0, .7); box-shadow: inset 0 0 0 999px rgba(8, 12, 18, .5); }
+.kk-hb { display: flex; align-items: center; gap: 8px; }
+.kk-hb .kk-fls { flex: 1 1 auto; justify-content: center; }
+.kk-x { min-width: 44px; min-height: 44px; border-radius: 10px; border: 1.5px solid rgba(255, 255, 255, .3); background: rgba(0, 0, 0, .35); color: #fff; font: 900 18px/1 var(--f-ui); cursor: pointer; }
+.kk-hd .kk-back { background: rgba(0, 0, 0, .35); border-color: rgba(255, 255, 255, .3); color: #fff; }
+.sheet.krog .kk-hd h2 { justify-content: flex-start; margin: 8px 0 4px; font: 900 italic 24px/1.1 var(--f-ui); }
+.kk-hd h2 .bigcup { width: 30px; height: 30px; }
+.kk-hm { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 4px 0 0; font: 700 13px/1.2 var(--f-ui); }
+.kk-hm em { font-style: normal; padding: 4px 8px; border-radius: 8px; background: rgba(0, 0, 0, .4); }
+.kk-hm span { font-weight: 900; color: var(--gold); }
+.kk-tabs button[aria-selected="true"] { background: linear-gradient(180deg, #ffd84a, #f0a800); color: #2a1c00; border-color: #8a6200; }
+.kk-tabs button .bigcup { width: 18px; height: 18px; margin-right: 4px; vertical-align: -3px; }
+.kk-tabs button span { display: inline-flex; align-items: center; gap: 4px; }
+.kk-box { margin: 0 0 10px; padding: 10px; border-radius: 12px; border: 1.5px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .05); }
+.kk-box h4 { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 0 0 8px; font: 900 15px/1.2 var(--f-ui); }
+.kk-box h4 small { margin-left: auto; font: 700 12px/1 var(--f-ui); opacity: .8; }
+.kk-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; }
+.kk-3 span { padding: 6px; border-radius: 10px; background: rgba(0, 0, 0, .3); text-align: center; font: 600 11px/1.2 var(--f-ui); }
+.kk-3 b { display: block; font: 900 16px/1.1 var(--f-ui); color: var(--gold); }
+.kk-l { margin: 0 0 4px; font: 700 12px/1.2 var(--f-ui); }
+.kk-rl { margin: 8px 0 0; font: 600 11px/1.35 var(--f-ui); opacity: .75; }
+.kk-dl dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 12px; margin: 0; font: 600 14px/1.3 var(--f-ui); }
+.kk-dl dt { opacity: .7; }
+.kk-dl dd { margin: 0; display: flex; align-items: center; gap: 4px; justify-content: flex-end; text-align: right; }
+.kk-dl dd.gold { color: var(--gold); font-weight: 900; }
+.kk-rz { font: 700 11px/1 var(--f-ui); font-style: normal; padding: 3px 7px; border-radius: 7px; background: rgba(120, 200, 255, .18); }
+.kk-av { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 4px; }
+.kk-ar { width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, .3); background: rgba(0, 0, 0, .35); color: #fff; font: 900 24px/1 var(--f-ui); cursor: pointer; }
+.kk-avp { position: relative; display: block; aspect-ratio: 52 / 30; }
+.kk-avi { display: block; width: 100%; height: 100%; object-fit: contain; }
+.kk-avi:not([src]), .kk-avi[src=""] { visibility: hidden; }
+.kk-avc { position: absolute; left: 50%; bottom: 4px; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px; border-radius: 999px; background: rgba(0, 0, 0, .65); color: var(--gold); font: 900 13px/1 var(--f-ui); font-style: normal; }
+.kk-avc svg { width: 13px; height: 13px; }
+.kk-avn { display: block; text-align: center; font: 900 italic 17px/1.2 var(--f-ui); }
+.kk-avr { display: block; text-align: center; font: 600 12px/1.2 var(--f-ui); opacity: .75; }
+.kk-cols { display: flex; justify-content: center; gap: 8px; margin-top: 8px; }
+.kk-cols button { width: 30px; height: 30px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .35); cursor: pointer; padding: 0; }
+.kk-cols button[aria-checked="true"] { border-color: #fff; box-shadow: 0 0 0 2px var(--gold); }
+/* lying (17. 12.): the carousel over the diorama, full screen (js/menu.js kkCarHtml, kk3On); upright: the list */
+.kk-car, .kk-3d { display: none; }
+@media (orientation: landscape) and (max-height: 520px) {
+  .sheet-bg.kk-bg.lie { padding: 0; align-items: stretch; justify-content: stretch; background: linear-gradient(160deg, #a3ad8b, #7d8d66 55%, #637b53); }
+  .sheet-bg.kk-bg.lie .kk-3d { display: block; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .sheet.krog.car { position: relative; width: 100%; max-width: none; height: 100%; max-height: none; min-height: 0; margin: 0; border-radius: 0; border: 0; padding: 8px max(16px, env(safe-area-inset-right)) 8px max(16px, env(safe-area-inset-left)); background: none; box-shadow: none; overflow: hidden; display: flex; flex-direction: column; }
+  .sheet.krog.car h2 { justify-content: center; position: relative; margin: 0; color: #fff; text-shadow: 0 2px 8px rgba(0, 0, 0, .45); }
+  .sheet.krog.car h2 .kk-back { position: absolute; left: 0; top: 0; background: rgba(0, 0, 0, .35); }
+  .sheet.krog.car .kk-list { display: none; }
+  .sheet.krog.car .kp-prog { display: flex; flex-direction: row; justify-content: center; align-items: baseline; gap: 12px; margin: 2px 0 0; color: #fff; text-shadow: 0 1px 4px rgba(0, 0, 0, .5); }
+  .sheet.krog.car .kp-prog .bar { display: none; }
+  .kk-cs .kk-ch { flex-wrap: wrap; }
+  .kk-cs .kk-ch .chip.wx { display: flex; flex-wrap: wrap; max-width: 100%; }
+  .sheet.krog.car .row { position: absolute; right: max(16px, env(safe-area-inset-right)); top: 8px; margin: 0; }
+  .sheet.krog.car .row .go { min-height: 44px; padding: 0 16px; }
+  .kk-car { display: block; position: relative; flex: 1 1 auto; min-height: 0; }
+  .kk-cs { position: absolute; left: 50%; top: 64%; width: 280px; transition: transform .28s ease, opacity .28s ease; }
+  .kk-cs[data-p="x"] { opacity: 0; pointer-events: none; }
+  .kk-cs .kk-card { background: rgba(20, 24, 30, .86); border-color: rgba(255, 255, 255, .22); box-shadow: 0 8px 22px rgba(0, 0, 0, .35); }
+  .kk-cs:not([data-p="0"]) .kk-card { opacity: .9; }
+  .kk-cs:not([data-p="0"]) :is(.kk-ch, .kk-go, .kk-lk, .kk-alt) { visibility: hidden; }
+  .kk-pick { display: none; position: absolute; inset: 0; border: 0; background: none; cursor: pointer; border-radius: 12px; }
+  .kk-cs:not([data-p="0"]):not([data-p="x"]) .kk-pick { display: block; }
+  .kk-car > .kk-ar { position: absolute; top: 64%; transform: translate(-50%, -50%); width: 48px; height: 48px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .7); background: rgba(20, 24, 30, .75); color: #fff; font: 900 30px/1 var(--f-ui); cursor: pointer; z-index: 2; }
+  .kk-car > .kk-ar.l { left: calc(50% - 170px); }
+  .kk-car > .kk-ar.r { left: calc(50% + 170px); }
+  .kk-car-n { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); font: 800 12px/1 var(--f-ui); color: #fff; opacity: .8; }
+}
+.kk-tr { list-style: none; margin: 0 0 10px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.kk-tr li { display: grid; grid-template-columns: 18px 104px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 6px; border-radius: 10px; background: rgba(255, 255, 255, .05); border: 1.5px solid transparent; }
+.kk-tr li.next { border-color: var(--gold); }
+.kk-tr i { font: 900 italic 15px/1 var(--f-ui); text-align: center; }
+.kk-cn { width: 104px; height: 78px; object-fit: cover; border-radius: 8px; }
+.kk-tx { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }
+.kk-tx b { font: 800 italic 14px/1.15 var(--f-ui); overflow-wrap: anywhere; }
+.kk-tx small { font: 600 12px/1.2 var(--f-ui); opacity: .8; }
+.kk-tr .kk-sh { width: 36px; height: 32px; }
+/* v25 (17. 12., the CIRCUIT mock-up P862): upright CIRCUIT a 3D hero, a gold title row and tall cards (js/menu.js kvHead, kvCard);
+   lying keeps its carousel; OPEN ROADS and an event's window unchanged */
+.kv { display: none; }
+@media not all and (orientation: landscape) and (max-height: 520px) {
+  .sheet.krog.v25 { padding: 0 0 calc(18px + var(--sb, 0px)); background: #0b1626; border-top: 0; }
+  .sheet.krog.v25 > :is(h2, .kp-prog, .kk-ban, .kk-list, .row, .kk-car) { display: none; }
+  .sheet.krog.v25 > .kv { display: block; }
+}
+.kv { color: #fff; font-family: Inter, var(--f-ui); }
+.kv-hero { position: relative; height: 300px; overflow: hidden; background: radial-gradient(120% 90% at 50% 40%, #9aa585, #6f8158 70%, #556b46); }
+.kv-3d { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.kv-hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 40px; background: linear-gradient(transparent, #0b1626); }
+.kv-bar { position: absolute; left: 0; right: 0; top: 0; z-index: 1; display: flex; gap: 8px; align-items: center; padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 0; }
+.kv-back { flex: 0 0 auto; width: 58px; height: 62px; border-radius: 16px; display: grid; place-items: center; color: #fff; background: linear-gradient(180deg, #5d636d, #454a53); border: 2px solid #8d939d; box-shadow: 0 5px 0 #262a31; padding: 0; cursor: pointer; }
+.kv-back svg { width: 28px; height: 28px; }
+.kv-kar { height: 34px; padding: 0 12px; border-radius: 11px; background: #ffc928; color: #1a1300; border: 1.5px solid #fff1a8; font: 900 italic 13px Inter, var(--f-ui); white-space: nowrap; margin-left: auto; box-shadow: 0 2px 8px rgba(0, 0, 0, .4); cursor: pointer; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.kv-bar .money { height: 40px; padding: 0 12px; border-radius: 12px; background: rgba(8, 18, 34, .82); border: 0; font-size: 17px; color: #fff; }
+.kv-eh { display: flex; align-items: center; gap: 10px; padding: 4px 16px 10px; position: relative; }
+.kv-ei { flex: 0 0 auto; width: 46px; height: 46px; border-radius: 13px; display: grid; place-items: center; background: linear-gradient(#ffe066, #ffc21a 55%, #f0a800); border: 1.5px solid #fff1a8; box-shadow: 0 0 10px rgba(255, 200, 40, .45); }
+.kv-ei svg { width: 30px; height: 30px; }
+.kv-et { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.kv-en { font: 900 italic 28px/1 Inter, var(--f-ui); }
+.kv-es { font: 600 italic 13px/1.2 Inter, var(--f-ui); color: #b9c6d8; margin-top: 3px; }
+.kv-est { flex: 0 0 auto; height: 36px; padding: 0 10px; border-radius: 12px; background: #13233a; display: flex; align-items: center; gap: 6px; font: 800 italic 15px/1 Inter, var(--f-ui); color: #ffc928; }
+.kv-est b { color: #fff; font-weight: 800; }
+.kv-x { flex: 0 0 auto; width: 44px; height: 44px; border-radius: 12px; border: 1.5px solid rgba(255, 255, 255, .25); background: rgba(8, 18, 34, .85); color: #fff; font: 800 24px/1 Inter, var(--f-ui); cursor: pointer; padding: 0; }
+.sheet.krog.v25 > .kv > .kk-ban { margin: 0 16px 14px; }
+.kv-card { --c: #3f9bff; position: relative; display: block; width: calc(100% - 32px); margin: 0 16px 14px; height: 268px; border-radius: 20px; overflow: hidden; border: 2px solid var(--c); box-shadow: 0 0 14px color-mix(in srgb, var(--c) 55%, transparent); background: #0d1b2e; }
+.kv-card.tt { --c: #2fe0b4; }
+.kv-card.cup { --c: #ffc928; border-width: 3.5px; }
+.kv-art { position: absolute; inset: 0; background: #0d1b2e center -52px / auto 262px no-repeat; }
+.kv-card.hi .kv-art { background-position: center 0; background-size: auto 300px; }
+.kv-fade { position: absolute; left: 0; right: 0; bottom: 0; height: 190px; background: linear-gradient(to bottom, rgba(13, 27, 46, 0), rgba(13, 27, 46, .8) 35%, #0d1b2e 60%); }
+.kv-chk { position: absolute; right: 40px; bottom: 78px; width: 150px; height: 70px; opacity: .12; background: conic-gradient(#fff 25%, transparent 0 50%, #fff 0 75%, transparent 0) 0 0 / 22px 22px; transform: skewX(-28deg); -webkit-mask: linear-gradient(to right, transparent, #000 40%, #000 70%, transparent); mask: linear-gradient(to right, transparent, #000 40%, #000 70%, transparent); }
+.kv-hit { position: absolute; inset: 0; z-index: 1; border: 0; background: none; padding: 0; cursor: pointer; }
+.kv-top, .kv-tro, .kv-lap, .kv-prz, .kv-min, .kv-btm, .kv-bigl { z-index: 2; pointer-events: none; }
+.kv-top { position: absolute; left: 12px; top: 12px; right: 72px; display: flex; gap: 6px; flex-wrap: wrap; }
+.kv-fl { width: 36px; height: 25px; border-radius: 6px; overflow: hidden; border: 1.5px solid rgba(255, 255, 255, .85); box-shadow: 0 2px 5px rgba(0, 0, 0, .45); }
+.kv-fl img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.kv-more { height: 25px; padding: 0 6px; border-radius: 6px; background: rgba(8, 18, 34, .85); font: 800 italic 13px/25px Inter, var(--f-ui); }
+.kv-lap { position: absolute; left: 12px; top: 42px; height: 22px; padding: 0 8px; border-radius: 7px; background: rgba(8, 18, 34, .85); display: flex; align-items: center; gap: 4px; font: 800 italic 13px Inter, var(--f-ui); }
+.kv-lap svg { width: 14px; height: 14px; }
+.kv-tro { position: absolute; right: 12px; top: 12px; width: 48px; height: 42px; border-radius: 12px; background: rgba(8, 18, 34, .85); display: grid; place-items: center; }
+.kv-tro svg { width: 30px; height: 30px; }
+.kv-prz { position: absolute; right: 12px; top: 58px; height: 24px; min-width: 48px; padding: 0 7px; border-radius: 8px; background: rgba(8, 18, 34, .85); display: flex; align-items: center; justify-content: center; gap: 5px; font: 800 italic 13px Inter, var(--f-ui); color: #ffd75a; }
+.kv-prz svg { width: 14px; height: 14px; }
+.kv-min { position: absolute; right: 12px; top: 88px; min-width: 48px; text-align: center; font: 800 italic 12px Inter, var(--f-ui); background: rgba(8, 18, 34, .85); border-radius: 8px; padding: 3px 6px; }
+.kv-btm { position: absolute; left: 14px; bottom: 88px; right: 76px; display: flex; gap: 10px; }
+.kv-btm .ln { flex: 0 0 4px; border-radius: 2px; background: var(--c); transform: skewX(-12deg); box-shadow: 0 0 6px var(--c); }
+.kv-nm { display: flex; align-items: center; gap: 6px; font: 900 italic 19px/1.05 Inter, var(--f-ui); text-shadow: 0 2px 6px rgba(0, 0, 0, .5); }
+.kv-card.cup .kv-nm { font-size: 21px; }
+.kv-nm svg { width: 22px; height: 22px; flex: 0 0 auto; }
+.kv-sb { color: #d5deea; font: 600 italic 13px Inter, var(--f-ui); margin-top: 4px; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
+.kv-wx { display: inline-flex; align-items: center; gap: 3px; color: #e6eef8; font: 700 italic 13px Inter, var(--f-ui); }
+.kv-wx :is(svg, img) { width: 18px; height: 18px; }
+.kv-st i { font-style: normal; color: rgba(255, 255, 255, .3); }
+.kv-st i.on, .kv-st.n { color: #ffc928; }
+.kv-go { position: absolute; z-index: 3; left: 12px; right: 12px; bottom: 14px; height: 62px; border-radius: 16px; background: linear-gradient(180deg, #ffd25a, #e8a91e); border: 2px solid #ffe7a0; box-shadow: 0 5px 0 #97690e, 0 8px 22px rgba(245, 200, 76, .3); display: flex; align-items: center; justify-content: center; gap: 10px; color: #2a1a00; font: 900 italic 17px Inter, var(--f-ui); cursor: pointer; padding: 0; }
+.kv-go svg { width: 26px; height: 26px; }
+.kv-go .km { font-weight: 800; opacity: .9; }
+.kv-go .dt { opacity: .55; }
+.kv-card.tr .kv-go { background: linear-gradient(180deg, #4aa8ff, #1f6fd6); border-color: #9cd0ff; box-shadow: 0 5px 0 #154a94, 0 8px 22px rgba(63, 155, 255, .35); color: #fff; text-shadow: 0 2px 0 rgba(0, 0, 0, .35); }
+.kv-card.tt .kv-go { background: linear-gradient(180deg, #3fe6bf, #13a684); border-color: #a4f3de; box-shadow: 0 5px 0 #0b6b55; color: #fff; }
+.kv-card.lkd .kv-art { filter: grayscale(.9) brightness(.5); }
+.kv-card.lkd .kv-go { background: linear-gradient(180deg, #3a4456, #2a3242); border-color: #56627a; box-shadow: 0 5px 0 #161b25; color: #b9c4d8; text-shadow: none; cursor: default; }
+.kv-card.lkd .kv-go svg { width: 16px; height: 18px; }
+.kv-card.lkd .kv-tro svg { width: 20px; height: 22px; }
+.kv-bigl { position: absolute; left: 50%; top: 38px; transform: translateX(-50%); width: 44px; height: 44px; border-radius: 50%; background: rgba(8, 18, 34, .85); border: 2px solid rgba(255, 255, 255, .3); display: grid; place-items: center; }
+.kv-bigl svg { width: 20px; height: 22px; }
+.kv-go svg [fill^="url"] { fill: currentColor; }
+.kv-go svg [stroke^="url"] { stroke: currentColor; }
+
+/* (19. 12., the user: option 1 for every card of the career, maketa r1) dark left with flags and a car, the corner fading in on the right;
+   the car sits between the flags and the name, never over the name or the weather */
+.kv-card.n1 { height: 262px; background: #121a2a; }
+.kv-card.n1 .kv-art { left: auto; width: 64%; background-position: center; background-size: cover; }
+.kv-card.n1.hi .kv-art { background-position: center; background-size: cover; }
+.kv-card.n1 .kv-fade { top: 0; height: auto; background: linear-gradient(90deg, #121a2a 0%, #121a2a 38%, rgba(18, 26, 42, .75) 54%, rgba(18, 26, 42, .2) 76%, rgba(18, 26, 42, 0) 92%), linear-gradient(0deg, rgba(18, 26, 42, .85) 0%, rgba(18, 26, 42, 0) 45%); }
+.kv-card.n1 .kv-car { position: absolute; z-index: 2; left: 10px; top: 72px; width: 118px; max-height: 66px; object-fit: contain; filter: drop-shadow(0 4px 5px rgba(0, 0, 0, .6)); pointer-events: none; }
+.kv-card.n1.lkd .kv-car { filter: grayscale(.9) brightness(.55); }
+.kv-card.n1 .kv-avt { top: 60px; }
+.kv-card.n1 .kv-prz { top: 86px; }
+.kv-card.n1 .kv-min { top: 116px; }
+.kv-card.n1 .kv-btm { bottom: 72px; }
+.kv-card.n1 .kv-go { height: 50px; bottom: 12px; }
+.kv-card.n1 .kv-bigl { display: none; }   /* (the trophy's corner shows the lock already) */
+/* the cars the same size on every card (19. 12., the user: 1, 2 or 4 alike): 72 px each, more of them overlap, not smaller */
+.k-ccard .kcc-cars { width: auto; max-width: calc(100% - 16px); }
+.k-ccard .kcc-cars img, .kv-card.n1 .kv-car { flex: none; width: 72px; max-width: none; height: 40px; max-height: none; object-fit: contain; }
+.k-ccard .kcc-cars img + img { margin-left: -18px; }
+.kv-card.n1 .kv-car { top: 84px; }
+/* the player's cars picker */
+.sheet.kav { max-width: 420px; }
+.sheet.kav .kav-n { margin: 0 0 10px; color: #c9d3e6; font-size: 14px; }
+.sheet.kav .kav-n b { color: #fff; margin-left: 6px; }
+.sheet.kav .kav-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; max-height: 52vh; overflow-y: auto; }
+.sheet.kav .kav-c { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 6px; border-radius: 12px; border: 2px solid rgba(255, 255, 255, .12); background: #18213a; color: #e8eefb; font: inherit; font-size: 13px; }
+.sheet.kav .kav-c img { width: 72px; height: 40px; object-fit: contain; }
+.sheet.kav .kav-c.on { border-color: #2b6cf0; background: #1d2f5c; }
+.sheet.kav .kav-c b { position: absolute; top: 6px; right: 8px; width: 22px; height: 22px; border-radius: 50%; background: #2b6cf0; color: #fff; font-size: 13px; line-height: 22px; }
+.sheet.kav .row { display: flex; gap: 8px; margin-top: 12px; }
+.sheet.kav .row button { flex: 1; }
+/* the event's name big right under the car (19. 12., the user: no empty space under the cars) */
+.kv-card.n1 .kv-nm { font-size: 30px; line-height: 1; }
+.kv-card.n1 .kv-nm svg { width: 28px; height: 28px; }
+.kv-card.n1.tr .kv-nm, .kv-card.n1.tt .kv-nm { font-size: 24px; }
+/* the cars bright on every card, locked too (19. 12., the user: the lock and the button say it), a contact shadow and a fading reflection under each (3D) */
+.k-ccard.zaklenjen { filter: none; }
+.k-ccard.zaklenjen .kcc-bg { filter: saturate(.55); }
+.kv-card.n1.lkd .kv-car { filter: none; }
+.kcar { position: relative; display: block; flex: none; width: 72px; height: 40px; isolation: isolate; }
+.k-ccard .kcc-cars .kcar + .kcar { margin-left: -18px; }
+.kv-card.n1 .kv-car.kcar { position: absolute; z-index: 2; left: 10px; top: 84px; width: 72px; height: 40px; max-height: none; filter: none; }
+.kcar img, .k-ccard .kcc-cars .kcar img { display: block; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; object-fit: contain; object-position: center bottom;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .55)); -webkit-box-reflect: below 1px linear-gradient(transparent 58%, rgba(255, 255, 255, .32)); }
+.kcar::after { content: ''; position: absolute; z-index: -1; left: 6%; right: 6%; bottom: -5px; height: 11px; border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, .8) 0%, rgba(0, 0, 0, .45) 40%, rgba(0, 0, 0, 0) 72%); }
+/* (19. 12., the user) the cars under the name and the stage line, 4 per cup */
+.k-ccard { min-height: 158px; }
+.k-ccard .kcc-big { display: none; }
+.k-ccard .kcc-tx { position: absolute; left: 12px; right: 100px; top: 32px; }
+.k-ccard .kcc-cars { top: auto; bottom: 16px; }
+.k-ccard .kcc-tx { top: 12px; gap: 4px; }
+.k-ccard .kcc-tx .kcc-fl { position: static; }
+.k-ccard > .chip { position: absolute; right: 12px; bottom: 14px; }
+.k-ccard .kcc-cars { gap: 6px; max-width: none; }
+.k-ccard .kcc-cars .kcar + .kcar { margin-left: 0; }
+.k-ccard > .chip { bottom: auto; top: 40px; }
+.k-ccard { min-height: 172px; }
+.k-ccard > .kcc-tx > b { font-size: 38px; line-height: 1.05; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.k-ccard > .chip.lk { background: rgba(8, 18, 34, .88); color: #c9d3e6; border-color: rgba(255, 255, 255, .25); }
+/* (19. 12., the user) cars close together, all the letters bigger */
+.k-ccard { min-height: 196px; }
+.k-ccard .kcc-cars { gap: 0; }
+.k-ccard .kcc-tx { right: 12px; top: 12px; gap: 5px; }
+.k-ccard > .kcc-tx > b { font-size: 46px; }
+.k-ccard .kcc-fl img { width: 24px; height: 16px; }
+.k-ccard .kcc-fl small { font-size: 14px; }
+.k-ccard > .kcc-tx > small { font-size: 15px; }
+.k-ccard .kcc-avt { font-size: 14px; padding: 4px 9px; top: 10px; }
+.k-ccard > .chip { top: 98px; font-size: 14px; padding: 4px 10px; }
+.k-ccard > .chip svg { width: 13px; height: 13px; }
+/* (19. 12., the user, maketa v11) OPEN ROADS / CIRCUIT cards: a row of up to 4 cars with reflections under the name,
+   the race's kind in big letters over it (no CUP – the icon top right says it), a cup's stars drawn (World 2 × 10),
+   laps, coins and minutes in one box under the badge, exactly as wide as it */
+.kv-card.n1 { height: 280px; }
+.kv-card.n1.rw .kv-btm { bottom: 122px; }
+.kv-card.n1.rw .kv-car, .kv-card.n1.rw .kv-avt { display: none; }
+.kv-card.n1.lkd .kv-tro svg { width: 30px; height: 30px; }
+.kv-card.n1 .kv-cars { position: absolute; z-index: 2; left: 10px; bottom: 76px; display: flex; gap: 4px; pointer-events: none; }
+.kv-card.n1 .kv-cars .kcar { width: 58px; height: 33px; -webkit-box-reflect: below 1px linear-gradient(transparent 45%, rgba(255, 255, 255, .38)); }
+.kv-card.n1 .kv-cars .kcar::after { display: none; }
+.kv-card.n1 .kv-cars .kcar + .kcar { margin-left: 0; }
+.kv-vrs { display: block; margin-bottom: 3px; color: #fff; font: 900 italic 18px/1 Inter, var(--f-ui); letter-spacing: .08em; text-shadow: 0 2px 6px rgba(0, 0, 0, .6); }
+.kv-vrs.tt { font-size: 31px; letter-spacing: .04em; margin-bottom: 2px; }
+.kv-card.n1 .kv-nm { font-size: 33px; }
+.kv-card.n1.tr .kv-nm, .kv-card.n1.tt .kv-nm { font-size: 26px; }
+.kv-card.n1.cup .kv-nm { font-size: 41px; white-space: nowrap; }
+.kv-card.n1.cup .kv-nm.dolg { font-size: 31px; }
+.kv-card.n1.cup .kv-nm svg { width: 32px; height: 32px; }
+.kv-card.n1 .kv-sb { font-size: 15px; }
+.kv-st.m { flex-basis: 100%; display: grid; grid-template-columns: repeat(10, 17px); gap: 0 2px; font-size: 17px; line-height: 1.05; font-style: normal; }
+.kv-st.m.m2 { grid-template-columns: repeat(10, 14px); font-size: 14px; }
+.kv-st.m i { color: rgba(255, 255, 255, .28); text-shadow: 0 1px 2px rgba(0, 0, 0, .6); }
+.kv-st.m i.on { color: #ffc928; }
+.kv-card.n1 .kv-inf { position: absolute; z-index: 2; pointer-events: none; right: 12px; top: 60px; width: 48px; box-sizing: border-box; padding: 3px 0; border-radius: 12px; background: rgba(8, 18, 34, .85); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1); display: flex; flex-direction: column; align-items: stretch; }
+.kv-card.n1 .kv-inf > span { position: static; top: auto; left: auto; right: auto; background: none; box-shadow: none; border-radius: 0; height: 21px; min-width: 0; padding: 0 1px; display: flex; align-items: center; justify-content: center; gap: 2px; font-size: 11px; letter-spacing: -.3px; white-space: nowrap; }
+.kv-card.n1 .kv-inf > span + span { border-top: 1px solid rgba(255, 255, 255, .12); }
+.kv-card.n1 .kv-inf svg { width: 10px; height: 10px; flex: none; }
