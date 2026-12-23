@@ -651,7 +651,18 @@
     for (const [a, b, sd] of def.tyres || []) for (let d = a; d <= b; d += ds) tyreOn[side2(sd)][T.idx(sAt(d))] = 1;   // (and where the map has them: the look only, on the same line)
     const baleOn = [new Uint8Array(N), new Uint8Array(N)];   // (the 1930s: straw bales round the outside of the corners)
     if (PER) for (const c of T.corners) { if (c.sev < 2) continue; const i1c = c.i1 < c.i0 ? c.i1 + N : c.i1, si = side2(-c.dir); for (let k = c.i0 - 12; k <= i1c + 16; k++) baleOn[si][((k % N) + N) % N] = 1; }
-    const kindAt = (i, side) => {   // -1 none (where the pit lane leaves and joins the circuit), 0 armco, 1 concrete wall, 2 tyre wall; the 1930s: 3 straw bales, 4 a timber fence
+    /* LK.padBar (Silkeborg): where another layout's asphalt (LK.pads) crosses the barrier line, low movable barriers stand on the asphalt in
+       place of the wall or the rail, on the same line: [[from, to (metres after the start), side], ...], the places it may do so; barM: the
+       segments i to i + 1 (left, right) with asphalt under them. Only the picture: the crash edge stays where it is. */
+    const barM = LK.padBar && LK.pads ? [new Uint8Array(N), new Uint8Array(N)] : null;
+    if (barM) {
+      const PB = typeof LK.pads === 'function' ? LK.pads(def) : LK.pads;
+      const asf = (x, z) => PB.some(({ p, hw, w }) => { for (let k = 2; k < p.length; k += 2) { const ax = p[k - 2], az = p[k - 1], dx = p[k] - ax, dz = p[k + 1] - az, t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1), 0, 1), h = w ? lerp(w[k / 2 - 1], w[k / 2], t) : hw; if (Math.hypot(x - ax - dx * t, z - az - dz * t) < h) return true; } return false; });
+      for (const [a, b, side] of LK.padBar) for (let d = a; d <= b; d += ds) { const i = T.idx(sAt(d)), j = (i + 1) % N, bar = side > 0 ? T.br : T.bl, A = Pt(i, side * (bar[i] + 0.12), 0), B = Pt(j, side * (bar[j] + 0.12), 0);
+        for (let q = 0; q <= 4; q++) if (asf(lerp(A[0], B[0], q / 4), lerp(A[2], B[2], q / 4))) barM[side2(side)][i] = 1; }
+    }
+    const kindAt = (i, side) => {   // -1 none (where the pit lane leaves and joins the circuit), 0 armco, 1 concrete wall, 2 tyre wall; the 1930s: 3 straw bales, 4 a timber fence; 5 low movable barriers (LK.padBar, built below)
+      if (barM && barM[side2(side)][i]) return 5;
       if (side === PSD && PD && pitOpen(i)) return -1;   // (and along the deceleration and acceleration lanes)
       if (PER) { if (side === PSD && PD) { const p = T.pitAt(i * ds); if (p) return p.gap ? -1 : 4; } return baleOn[side2(side)][i] || wallOn[side2(side)][i] ? 3 : 4; }
       if (side === PSD && PD) { const p = T.pitAt(i * ds); if (p) return p.gap ? -1 : 1; }
@@ -661,7 +672,7 @@
       const d = dS(i * ds); if (d > -420 && d < 280) return 1;
       return wallOn[side2(side)][i] ? 1 : 0;
     };
-    out.barKind = kindAt;   // (Render: what a car that knocks the barrier at sample i on that side breaks grit off, a concrete wall only)
+    out.barKind = barM ? (i, side) => { const k = kindAt(i, side); return k === 5 ? 4 : k; } : kindAt;   // (Render: what a car that knocks the barrier at sample i on that side breaks grit off, a concrete wall only; the plastic barriers as the timber fence, neither grit nor steel)
     if (SC) { const bk0 = out.barKind, rz = SC.rez; out.barKind = (i, side) => (rz[side > 0 ? 1 : 0][i] & 1 ? -1 : bk0(i, side)); }   // (Render: nothing stands on the barrier line across a side road's mouth, World.cesta.stranske's openings: -1)
     const rMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
     const fMat = new THREE.MeshLambertMaterial({ map: tex.fence, vertexColors: true, alphaTest: 0.5, side: THREE.DoubleSide });
@@ -711,7 +722,7 @@
           const ib = (i - 1 + N) % N;   // (the bale that ends at sample i)
           if (k === 0 && railGap.some(([sd, a, b]) => sd === side && fi > a && fi < b)) { prev = -1; pk = -1; continue; }
           if (prev >= 0 && k !== pk) { if (pk === 2) gt.link(prev, tyreRow(gt, fi, side, acc / 3), 0, 2); else if (pk >= 0) gr.link(prev, railRow(gr, fi, side, pk, ib), 0, 4); prev = -1; }   // the old kind runs up to here
-          if (k < 0) { pk = k; continue; }
+          if (k < 0 || k === 5) { pk = k; continue; }
           const r = k === 2 ? tyreRow(gt, fi, side, acc / 3) : railRow(gr, fi, side, k);
           if (prev >= 0) { if (k === 2) gt.link(prev, r, 0, 2); else if (k === 3) gr.link(prev, railRow(gr, fi, side, 3, ib), 0, 4); else gr.link(prev, r, 0, 4); } prev = r; pk = k;   // (bales: a row of its own closes the one before, so each bale has its own colour and height)
           if (k === 0 && (e0 || e1 || (ii === Math.floor(ii) && ii % 2 === 0 && ii < c0 + CH))) { const f = ii + (e0 ? 0.05 : e1 ? -0.05 : 0), p = PtF(f, side * (barF(f, side) + 0.24), 0); posts.add(p[0], p[1] - 0.35, p[2], T.hd[i], 1, 1.25); }   // (a post at the rail's ends by a mouth too)
@@ -739,15 +750,28 @@
     for (const side of [-1, 1]) {
       const fc = fence[side2(side)], bar = side > 0 ? T.br : T.bl; let acc = 0;
       for (let i = 0; i < N; i++) {
-        const j = (i + 1) % N; if (!fc[i] || !fc[j] || (side === PSD && PD && (pitOpen(i) || pitOpen(j))) || (LK.fence && !LK.fence.sides.includes(side))) { acc += ds; continue; }   // (none where the pit lane joins the circuit, nor on the sides a track keeps open)
+        const j = (i + 1) % N, bm = barM && barM[side2(side)]; if (!fc[i] || (!fc[j] && !(bm && bm[j])) || (side === PSD && PD && (pitOpen(i) || pitOpen(j))) || (LK.fence && !LK.fence.sides.includes(side))) { acc += ds; continue; }   // (none where the pit lane joins the circuit, nor on the sides a track keeps open)
         const e = fc[i] === 2 ? 1.25 : 0.55, Q = (ii, y) => { const o = side * (bar[ii] + e); return [T.px[ii] + T.nx[ii] * o, T.hy[ii] + y + (T.bank ? nrBankY(ii, o) : 0), T.pz[ii] + T.nz[ii] * o]; };
         const u0 = acc / 2.5, u1 = (acc + ds) / 2.5, ins = Q(i, 1); ins[0] += T.nx[i] * side * 3; ins[2] += T.nz[i] * side * 3;
         const fl = LK.fence, fc0 = fl ? fl.col : W1, ft = fl ? fl.top : 4.2, fv = fl ? (ft - 1) / 2.46 : 1.3;   // (a track's own mesh colour and height)
         fenceG.quadO(Q(i, 1.0), Q(j, 1.0), Q(j, ft), Q(i, ft), fc0, ins, [[u0, 0], [u1, 0], [u1, fv], [u0, fv]]);
-        if (i % 3 === 0) { const p = Q(i, 0); box(scen.get(p[0], p[2]), p[0], p[1] - 0.2, p[2], 0.1, ft + 0.25, 0.1, T.hd[i], fl ? fl.post : [0.6, 0.61, 0.64]); }
+        for (const ii of [i, j]) if (ii === i ? i % 3 === 0 || (bm && bm[(i - 1 + N) % N]) : bm && bm[j]) { const p = Q(ii, 0); box(scen.get(p[0], p[2]), p[0], p[1] - 0.2, p[2], 0.1, ft + 0.25, 0.1, T.hd[ii], fl ? fl.post : [0.6, 0.61, 0.64]); }   // (a post at the fence's ends by the movable barriers too)
         acc += ds;
       }
     }
+
+    if (barM) { let nB = 0;   // the low movable barriers (LK.padBar): water-filled plastic blocks 1 m long, 0.85 m high, red and white in turn, their road side on the barrier line; the wall's or the rail's open ends closed
+      const RW = [[0.8, 0.13, 0.11], [0.93, 0.93, 0.91]];
+      for (const side of [-1, 1]) { const bm = barM[side2(side)], bar = side > 0 ? T.br : T.bl;
+        for (let i = 0; i < N; i++) { if (!bm[i] || odprto(side, i)) continue;
+          const j = (i + 1) % N, h = (i - 1 + N) % N, at = (ii, e) => Pt(ii, side * (bar[ii] + 0.12 + e), 0), A = at(i, 0.27), B = at(j, 0.27), a = Math.atan2(B[2] - A[2], B[0] - A[0]), l = Math.hypot(B[0] - A[0], B[2] - A[2]) / 2;
+          for (let q = 0; q < 2; q++) { const u = (q + 0.5) / 2, x = lerp(A[0], B[0], u), y = lerp(A[1], B[1], u), z = lerp(A[2], B[2], u), c = RW[q], g = scen.get(x, z);
+            box(g, x, y - 0.3, z, l - 0.04, 0.62, 0.54, a, c); box(g, x, y + 0.32, z, l - 0.12, 0.53, 0.28, a, c); nB++; }
+          for (const [ii, kk, s] of [[i, bm[h] ? -1 : kindAt(h, side), -1], [j, bm[j] ? -1 : kindAt(j, side), 1]]) { if (kk < 0 || kk > 2) continue;
+            const W = kk === 0 ? 0.3 : kk === 1 ? 0.33 : 0.8, p = at(ii, W / 2 - 0.01), x = p[0] + T.tx[ii] * s * 0.06, z = p[2] + T.tz[ii] * s * 0.06;
+            box(scen.get(x, z), x, p[1] - 0.4, z, 0.14, (kk === 0 ? 0.95 : kk === 1 ? 1.1 : 0.95) + 0.4, W, T.hd[ii], kk === 0 ? steelD : kk === 1 ? conc : [0.3, 0.3, 0.32]); }
+        } }
+      out.padBar = nB; }   // (how many blocks, for the tests)
 
     /* ---- scenery helpers (vertex coloured, 128 m chunks) ---- */
     const atlas = ownTex(rbAtlas(LK)), AUV = (k) => { const u0 = (k % 4) / 4, v1 = 1 - Math.floor(k / 4) / 16; return [u0, v1 - 1 / 16, u0 + 0.25, v1]; };
