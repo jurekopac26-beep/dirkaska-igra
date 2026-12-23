@@ -333,7 +333,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           for (const sd of [-1, 1]) K.rect(1.33, 0.45, sd * 0.52, 0.74, 0.5, D, { dir: sd < 0 ? 'z' : '-z', inner: true, part: 'body' });   // the inner wings (no tyre in the bay)
           K.deli('akumulator', () => K.box(0.62, 0.2, 0.4, 0.2, 0.17, 0.14, 0, [0.08, 0.08, 0.09], [0.16, 0.16, 0.18], true, o));   // the battery low beside the block
           // the floor seen from above, at the sill's height through the author's sections: what lies ahead of the radiator is the bumper's
-          { const Q = K.body.secs.map(q => [q[0], q[1] * 0.93 - 0.02, q[2] + 0.03]), n = Q.findIndex(q => q[0] > 1.93), A = Q[n - 1], C = Q[n], t = (1.93 - A[0]) / (C[0] - A[0]);
+          { const Q = K.body.secs.map(q => [q[0], q[1] * 0.93 - 0.02, q[2] + 0.03]), n = Q.findIndex(q => q[0] > 1.99), A = Q[n - 1], C = Q[n], t = (1.99 - A[0]) / (C[0] - A[0]);
             Q.splice(n, 0, A.map((v, i) => i === 1 ? 0.31 : v + (C[i] - v) * t));   // (there no wider than the radiator: its corners would stand out ahead of a crushed one)
             const pt = ([x, w, y], sd) => [x, y, sd * w];
             for (let i = 0; i + 1 < Q.length; i++) { const a = i === n ? [A[0], A[1], A[2] - 0.003] : Q[i], b = Q[i + 1];   // (the bumper's first piece from the section behind, just under the body's)
@@ -379,7 +379,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             face([[-0.73, 0.172, sd * W], [-0.73, 0.5, sd * W], [KX, 0.5, sd * W]], PAN, [0, 0, sd]);                      // (the kick's end, towards the wheel)
             dn(0.6, 0.95, 0.285, sd * 0.52, sd * 0.8, sd * 0.52, sd * 0.8); }
           dn(kx(0.36), 0.6, 0.36, -T, T, -T, T); wall(0.6, 0.285, 0.36, -T, T, -1); kick(0.36, -T, T);
-          dn(0.6, 1.71, 0.285, -0.52, 0.52, -0.52, 0.52); dn(1.71, 1.93, 0.285, -zb(1.71), zb(1.71), -0.31, 0.31, PAN, 0.295);   // (under the nose it goes on with the bumper: below)
+          dn(0.6, 1.71, 0.285, -0.52, 0.52, -0.52, 0.52); dn(1.71, 1.99, 0.285, -zb(1.71), zb(1.71), -0.31, 0.31, PAN, 0.295);   // (under the nose it goes on with the bumper: below)
           dn(-1.49, KX, 0.5, -W, W, -W, W); wall(-1.49, 0.31, 0.5, -W, W, 1); dn(-2.08, -1.49, 0.31, -zb(-2.08), zb(-2.08), -zb(-1.49), zb(-1.49));
           // the six's sump, the bell housing and the gearbox, the prop shaft, the differential, the half shafts; the tank under the boot's left
           tub(0.72, 1.17, 0.2, 0.285, -0.1, 0.1, UA);
