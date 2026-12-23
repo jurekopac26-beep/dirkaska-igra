@@ -41,7 +41,7 @@ const World = (function () {
   // the people beside the road on the real tracks (the user's decision, 31. 10. 2026): as few as can be, rare groups (CR_KEEP of the 30 m cells
   // along it keep theirs), calm (no jumping, no waving); the marshals, the cameramen and the crews stay, and the grandstands' people; the
   // tracks kept for testing (def.test) as they were
-  const fewFans = () => !!(T && T.def && !T.def.test), CR_KEEP = 0.18, CR_KEEPC = 0.07, CR_KEEPT = { nring: 0.025 }, crKeep = () => (T && T.def && CR_KEEPT[T.def.id]) || (T && !T.open ? CR_KEEPC : CR_KEEP);   // (CR_KEEPT: a track that wants hardly any, the user's wish 1. 11. 2026, docs/ljudje-predlogi.md: »Nürburg je lahko skoraj brez gledalcev«; CR_KEEPC: a circuit's, 3. 11. 2026: »na dirkališčih naj bo čim manj ljudi okoli proge, tam naj bo več zaposlenih«)
+  const fewFans = () => !!(T && T.def && !T.def.test), CR_KEEP = 0.18, CR_KEEPC = 0.07, CR_KEEPT = { nring: 0.025, ujarras: 0.042, cusco: 0.07, koli: 0.06, eljem: 0.085, montreal: 0.05, izoard: 0.15 }, crKeep = () => (T && T.def && CR_KEEPT[T.def.id]) || (T && !T.open ? CR_KEEPC : CR_KEEP);   // (CR_KEEPT: a track that wants hardly any, the user's wish 1. 11. 2026, docs/ljudje-predlogi.md: »Nürburg je lahko skoraj brez gledalcev«; CR_KEEPC: a circuit's, 3. 11. 2026: »na dirkališčih naj bo čim manj ljudi okoli proge, tam naj bo več zaposlenih«; harju … izoard: 22. 11. 2026 izstopale s 60–380 gledalci/km, CLAUDE.md »gledalcev čim manj«, najprej 20–40/km; odločitev 26. 11. 2026 (kartica grafika-1014-gledalci-25-11, možnost 2): preveč prazno, približno dvakrat več, 40–80/km; ujarras 26/km (odgovor na kartico gledalci-ujarras-1014, 26. 11. 2026: ne 85; vmesne stopnje ni, ena skupina šteje 64 ljudi); zaposleni ostanejo)
   function parkOn(fn, gH, L, g, x, y, z, rot, ...rest) {
     const c = Math.cos(rot), s = Math.sin(rot), y0 = gH(x, z);
     for (const [a, b] of [[L / 2, 1], [L / 2, -1], [-L / 2, 1], [-L / 2, -1]]) if (Math.abs(gH(x + c * a - s * b, z + s * a + c * b) - y0) > 0.35) return false;
@@ -4107,7 +4107,8 @@ const World = (function () {
     const gh0 = o.groundH; if (!gh0) return;
     const ghC = new Map(), gh = (x, z) => { const k = Math.round(x * 8) * 1048576 + Math.round(z * 8); let h = ghC.get(k); if (h === undefined) ghC.set(k, h = gh0(x, z)); return h; };   // (neighbouring strips share their corners)
     o.root.updateMatrixWorld(true);
-    const cells = new Map(), chunk = (x, z) => { const k = Math.floor(x / 256) + ',' + Math.floor(z / 256); let c = cells.get(k); if (!c) cells.set(k, c = { P: [], C: [], U: [], I: [] }); return c; };
+    const cells = new Map(), AC = o.aoCell || 256, chunk = (x, z) => { const k = Math.floor(x / AC) + ',' + Math.floor(z / AC);   // (o.aoCell: another chunk size, so one wall is not cut in two draw calls)
+      let c = cells.get(k); if (!c) cells.set(k, c = { P: [], C: [], U: [], I: [] }); return c; };
     const V = new Float64Array(9);
     const strip = (x0, y0, z0, x1, y1, z1, ox, oz, h) => {   // the foot (x0..x1), the face's outward level normal, its height
       const g0 = gh(x0, z0); if (y0 - g0 > 0.25 || y0 - g0 < -0.45) return;   // (not standing on the ground: a bridge, a roof, a balcony)
@@ -4556,8 +4557,9 @@ const World = (function () {
     const F = P.F = { S: 104, i0: Math.floor(x0 / 104) - 1, j0: Math.floor(z0 / 104) - 1 }; F.ni = Math.floor((x0 + G.nx * NRC) / 104) + 2 - F.i0; F.nj = Math.floor((z0 + G.nz * NRC) / 104) + 2 - F.j0; F.c = new Float32Array(F.ni * F.nj * 3);
     for (let j = 0; j < F.nj; j++) for (let i = 0; i < F.ni; i++) { const a = i + F.i0, b = j + F.j0, k = (j * F.ni + i) * 3; F.c[k] = (a + 0.2 + 0.6 * crH(a, b, 21)) * 104; F.c[k + 1] = (b + 0.2 + 0.6 * crH(a, b, 22)) * 104; F.c[k + 2] = crH(a, b, 23); }
     // the roads under the track's bridges (def.brO, not the two by T13): nrH digs a cutting for each, 6 m below the road, straight across the track
-    P.br = (def.brO || []).map(([x, z]) => T.nearestIdx(x, z)).filter(i => { const d = ((i * T.ds - T.startS) % T.len + T.len) % T.len; return d > 250 && d < T.len - 250; })
-      .map(i => ({ i, x: T.px[i], z: T.pz[i], tx: T.tx[i], tz: T.tz[i], nx: T.nx[i], nz: T.nz[i], y: T.hy[i] - 6 }));
+    // (an entry may give the cutting's extent across the track, where the map shows it: [x, z, f1, r1, f0, r0] = flat to f, back at the land by r, on the +n / -n side)
+    P.br = (def.brO || []).map(([x, z, f1, r1, f0, r0]) => [T.nearestIdx(x, z), f1 || 45, r1 || 95, f0 || 45, r0 || 95]).filter(([i]) => { const d = ((i * T.ds - T.startS) % T.len + T.len) % T.len; return d > 250 && d < T.len - 250; })
+      .map(([i, f1, r1, f0, r0]) => ({ i, x: T.px[i], z: T.pz[i], tx: T.tx[i], tz: T.tz[i], nx: T.nx[i], nz: T.nz[i], y: T.hy[i] - 6, f1, r1, f0, r0 }));
   }
   function nrChamfer(d, nx, nz, c) {   // two-pass 3x3 chamfer distance transform (in place)
     const c2 = c * Math.SQRT2;
@@ -4638,8 +4640,8 @@ const World = (function () {
     else { const hr = lerp(hn, n.h, sstep(0, 6, dd)) - 0.3; h = dd <= 1 ? hr : lerp(hr, nrFar(x, z), sstep(2, 60, dd)); }
     if (i >= 0 && dd < 6) h = Math.min(h, hn - 0.3 + 0.12 * dd * dd);   // never above the road inside the barriers, only a gentle rise right behind them
     for (const b of NR.br || []) {   // a cutting for the road under a bridge of the track: flat 12 m wide at the bottom, steep sides, rising to the land 45-95 m out
-      const dx = x - b.x, dz = z - b.z, al = Math.abs(dx * b.tx + dz * b.tz), lat = Math.abs(dx * b.nx + dz * b.nz);
-      if (al < 18 && lat < 95) h = Math.min(h, lerp(h, b.y, sstep(95, 45, lat)) + Math.max(0, al - 6) * 1.1);
+      const dx = x - b.x, dz = z - b.z, al = Math.abs(dx * b.tx + dz * b.tz), ls = dx * b.nx + dz * b.nz, lat = Math.abs(ls), r = ls > 0 ? b.r1 : b.r0;
+      if (al < 18 && lat < r) h = Math.min(h, lerp(h, b.y, sstep(r, ls > 0 ? b.f1 : b.f0, lat)) + Math.max(0, al - 6) * 1.1);
     }
     NRN.dd = i >= 0 ? dd : 999;
     return NR.pad ? NR.pad(x, z, h) : h;   // (pad: level ground the world builder asks for, e.g. under the Styria circuit's pit building)

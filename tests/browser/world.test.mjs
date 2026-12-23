@@ -4,6 +4,7 @@
 // included (canvas drawing may differ between systems). Proves that a code reorganisation left every track as it was. Also the
 // braking boards: on every circuit all of them (Track.brakeBoards) in one mesh without a shadow, each standing on the ground; none elsewhere.
 // And where a track has the ground a falling car lands on (def.floor: Killar), it is the ground drawn there.
+// And where a track has drops (def.drops) but no such ground, the drawn ground falls away at least as fast as a car over the edge (Tapini had them by a level verge).
 // Chapman's Peak's hills behind the barrier line (def.hills) as its terrain gives them (tools/chapman-hribi.mjs); Sa Calobra's where no wall is
 // drawn (tools/sacalobra-hribi.mjs: every stretch without a rail or wall a hill, none at a wall).
 //   node tests/browser/world.test.mjs            check
@@ -104,11 +105,21 @@ try {
         for (const key of Fl.M.keys()) { const i = key % 65536, j = Math.floor(key / 65536);
           for (const [u, v] of [[0.25, 0.5], [0.7, 0.6]]) { const x = Fl.x0 + (i + u) * Fl.c, z = Fl.z0 + (j + v) * Fl.c; if (!Tr.floorAt(x, z, o)) continue;
             const e = Math.abs(o.h - W.groundH(x, z)); fall.n++; if (e > fall.worst) { fall.worst = e; fall.at = `${x.toFixed(1)}, ${z.toFixed(1)}`; } } } }
-      return { bb, fnan, lakes, fall, meshes, verts, instances: inst, props: props.length, crowd: W.crowdN || 0, world: h.toString(16), propsHash: ph.toString(16), floor: F ? fh.toString(16) + '/' + fn : null, groups: Object.fromEntries(Object.entries(groups).map(([k, v]) => [k, v.toString(16)])) };
+      // the drops of a track without that ground (Track.dropAt; not the frozen ones): a car over the edge falls free for 1.6 s (core overEdge, Race._fall), so
+      // the drawn ground must be below its path, at the slowest it goes over (4.5 m/s outward, 1.2 up, JUMP_G 14): else it falls through ground one sees (Tapini, 22. 12. 2026)
+      let drop = null;
+      if (Tr.dropAt && !Tr.floor && !Tr.def.test && !Tr.def.pending && W.groundH) { drop = { n: 0, bad: 0, worst: -1e9, at: 0 };
+        for (const sd of [-1, 1]) for (let i = 0; i < Tr.N; i++) { if (!Tr.dropAt[sd > 0 ? 1 : 0][i]) continue;
+          let e = -1e9, d = sd > 0 ? Tr.br[i] : Tr.bl[i], y = Tr.hy[i], v = 4.5, vy = 1.2;
+          for (let t = 0.05; t <= 1.6; t += 0.05) { vy -= 14 * 0.05; y += vy * 0.05; d += v * 0.05; v *= 1 - 0.35 * 0.05; e = Math.max(e, W.groundH(Tr.px[i] + Tr.nx[i] * sd * d, Tr.pz[i] + Tr.nz[i] * sd * d) - y); }
+          drop.n++; if (e > 1) drop.bad++; if (e > drop.worst) { drop.worst = e; drop.at = Math.round(i * Tr.ds - Tr.startS); } } }
+      return { bb, fnan, lakes, fall, drop, meshes, verts, instances: inst, props: props.length, crowd: W.crowdN || 0, world: h.toString(16), propsHash: ph.toString(16), floor: F ? fh.toString(16) + '/' + fn : null, groups: Object.fromEntries(Object.entries(groups).map(([k, v]) => [k, v.toString(16)])) };
     });
-    const bb = fp.bb, fnan = fp.fnan, lakes = fp.lakes, fall = fp.fall; delete fp.bb; delete fp.fnan; delete fp.lakes; delete fp.fall;
+    const bb = fp.bb, fnan = fp.fnan, lakes = fp.lakes, fall = fp.fall, drop = fp.drop; delete fp.drop; delete fp.bb; delete fp.fnan; delete fp.lakes; delete fp.fall;
     if (fall) T.check(`${id}: the ground a falling car lands on (def.floor) is the ground drawn there (within 0.3 m; tools/killar-skala.mjs)`, fall.n > 1000 && fall.worst <= 0.3,
       `${fall.n} points, at most ${fall.worst.toFixed(2)} m off${fall.worst > 0.3 ? ' at ' + fall.at : ''}`);
+    if (drop) T.check(`${id}: the drops (def.drops) only where the drawn ground has them (a car over the edge at most 1 m into it)`, drop.n > 0 && !drop.bad,
+      `${drop.bad} of ${drop.n} samples in the ground, the worst ${drop.worst.toFixed(1)} m deep ${drop.at} m after the start`);
     if (lakes && lakes.wet) T.check(`${id}: the far view's lakes at their own level (no wet node a pit below its neighbours)`, !lakes.pits.length,
       `${lakes.wet} wet nodes${lakes.pits.length ? '; pits at ' + lakes.pits.slice(0, 4).join('; ') : ''}`);
     if (fp.floor) T.check(`${id}: prop floor a number beside the road (0.1–12 m past its edge)`, !fnan, `NaN at ${fnan} of ${fp.floor.split('/')[1]} points`);

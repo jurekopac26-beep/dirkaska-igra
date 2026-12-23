@@ -50,6 +50,14 @@ for mem, t in rels:
     for r in rings([ref for ref, role in mem if role in ('outer', '')]):
         p = pts(r)
         if len(p) > 3 and near(p): beach.append(flat(p[:-1]))
-json.dump(dict(about='OSM (ODbL) natural=beach, natural=cliff, place=islet within %d m of the circuit; the frame of lombok.json' % R,
-               beach=beach, cliff=cliff, islet=islet), open(os.path.join(HERE, 'obala.json'), 'w'), separators=(',', ':'))
-print('beach', len(beach), 'cliff', len(cliff), 'islet', len(islet))
+# the tidal bay west of the circuit (natural=coastline way 127738544, closed across its mouth); the buildings standing today farther than
+# lombok.json's 60 m from the road (building=yes: three north of Turn 11, 1154505260-62, first; then the small ones on the inland side and the
+# circuit's medical centre, way 1041715057, 1 level: their outlines); the paved car parks (park: amenity=parking and
+# motorcycle_parking, surface=concrete)
+def out(ids): return [flat(pts(ways[w][0])[:-1] if ways[w][0][0] == ways[w][0][-1] else pts(ways[w][0])) for w in ids]
+bay = out(['127738544'])
+bld = out(['1154505260', '1154505261', '1154505262', '605286675', '605286676', '605286678', '605286680', '605286681', '605286702', '1041715057'])
+park = out(['1194049492', '1194049523', '1194049552', '1041715053', '1194049521', '1194049524', '1300370478', '1041715059'])
+json.dump(dict(about='OSM (ODbL) natural=beach, natural=cliff, place=islet within %d m of the circuit, the tidal bay to the west (bay), buildings past lombok.json\'s 60 m (bld), the paved car parks (park); the frame of lombok.json' % R,
+               beach=beach, cliff=cliff, islet=islet, bay=bay, bld=bld, park=park), open(sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, 'obala.json'), 'w'), separators=(',', ':'))
+print('beach', len(beach), 'cliff', len(cliff), 'islet', len(islet), 'bld', len(bld), 'park', len(park))

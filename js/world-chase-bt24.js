@@ -21,7 +21,7 @@
   const verge = (root, matV, gT, seed, C, off) => {
     const T = API.T, near = API.vrNear, st = { zaplate: 0, sopi: 0 };
     if (!T || !T.br || !near || !root || !matV) return st;
-    const R = rng(seed), soft = softScen(root, matV), tla = C.fade && API.chaseBt.fadeSoil ? API.chaseBt.fadeSoil(root) : null, w = T.w, e0 = w + 0.9, N = T.px.length;
+    const R = rng(seed), soft = softScen(root, matV), tla = C.fade && API.chaseBt.fadeSoil ? API.chaseBt.fadeSoil(root, C.fade) : null, w = T.w, e0 = w + 0.9, N = T.px.length;
     for (let i = 0; i < N; i += Math.max(1, Math.round(C.step / T.ds))) for (const sd of [-1, 1]) {
       const r0 = R(), r1 = R(), r2 = R(), r3 = R(), bar = sd > 0 ? T.br[i] : T.bl[i], e1 = bar - 0.35;
       if (!(e1 - e0 > 0.9)) continue;
@@ -30,15 +30,15 @@
       const own = (x, z) => { const q = near(x, z); return q.i >= 0 && Math.abs(q.i - i) * T.ds < 12 && q.dd <= 0 && Math.abs(q.lat) < bar - 0.3; };   // (this leg's verge, no other road nearer: inside its barrier dd is 0)
       const sunk = (x, z) => gT(x, z) < T.hy[i] - 3;   // (a bridge or a high fill: the verge is not on the ground there)
       const gV = (x, z) => { const q = near(x, z), j = q.i >= 0 ? q.i : i, o = Math.abs(q.lat);
-        const t = Math.min(1, Math.max(0, (o - (w + 0.5)) / Math.max(0.3, lip - (w + 0.5)))); return T.hy[j] - 0.02 - 0.1 * t; };
+        const t = Math.min(1, Math.max(0, (o - (w + 0.5)) / Math.max(0.3, lip - (w + 0.5)))); return (C.hy ? C.hy(x, z, j) : T.hy[j]) - 0.02 - 0.1 * t; };   // (C.hy: the road's height there, between the samples)
       if (r0 < C.share) {   // a patch on the strip
         const o = e0 + r1 * (e1 - e0), [x, z] = at(o), P = C.patch(R, i), rr = Math.min(P.r, (e1 - e0) * 0.5, o - e0 + 0.4, e1 - o + 0.4);
-        if (rr > 0.3 && own(x, z) && !sunk(x, z) && !(off && off(x, z))) { if (tla) tla.add(gV, x, z, rr, P.col, R, 0.05); else soil(soft, gV, x, z, rr, P.col, R, 0.05); st.zaplate++; }
+        if (rr > 0.3 && own(x, z) && !sunk(x, z) && !(off && off(x, z)) && !(C.bad && C.bad(x, z, rr))) { if (tla) tla.add(gV, x, z, rr, P.col, R, 0.05); else soil(soft, gV, x, z, rr, P.col, R, 0.05); st.zaplate++; }
       }
       if (r2 < C.foot) {   // low tufts at the barrier's foot
         const n = 1 + Math.floor(r3 * 3);
         for (let q = 0; q < n; q++) { const o = e1 - 0.15 - R() * 0.4, [x0, z0] = at(o), x = x0 + T.tx[i] * (R() - 0.5) * 2.4, z = z0 + T.tz[i] * (R() - 0.5) * 2.4;
-          if (!own(x, z) || sunk(x, z) || (off && off(x, z))) continue;
+          if (!own(x, z) || sunk(x, z) || (off && off(x, z)) || (C.bad && C.bad(x, z, 0.3))) continue;   // (C.bad: a side road's mouth)
           const h = R(); tuft(soft.get(x, z), x, gV(x, z), z, 0.22 + h * 0.16, 0.24 + h * 0.22, C.tuft(R, i), R, 5); st.sopi++; }
       }
     }

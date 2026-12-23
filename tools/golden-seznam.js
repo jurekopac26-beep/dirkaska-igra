@@ -5,6 +5,8 @@
 // Čigava je datoteka: js/tracks/<id>.js, js/data/<id>.js, js/world-<tema>.js (tudi proge, katerih svet kliče World.ext.<tema>) in datoteke sveta z
 // id-jem v imenu (js/world-izoard-dan.js, js/world-realizem15-koli.js); različica gre s svojo progo (variantOf). Testne proge nimajo referenc.
 // Dokumenti, slike, testi, meni, prevodi, kariera, zvok … (NE_GOLDEN) na reference ne vplivajo. Datoteka v js/, ki je tu ni, je skupna.
+// Skupne so zato tudi js/newmap.js in njeni deli js/nv*.js (nvpark, nvbake …): gradijo novi zemljevid, ki ga perf.json meri kot »newmap«, ta vnos pa osveži
+// samo polna osvežitev.
 // Namerna izjema (vhod »izjema«, besedilo z razlogom): napake postanejo opozorilo, npr. skupna koda se je spremenila samo za eno progo ali je
 // bila po njej že polna osvežitev.
 //   node tools/golden-seznam.js <osnova> <glava> <proge> [<izjema>]     osnova: origin/main (vzame se merge-base); proge: id-ji z vejico
@@ -16,7 +18,7 @@ const { progeV, gitIn, SKUPNE } = require('../tests/lib/krog.js');
 
 const NE_GOLDEN = new RegExp('^js/(' + [
   'lang', 'lang/.*', 'menu', 'menu-.*', 'routes', 'geo', 'intro-data', 'journey', 'izdelava', 'najboljse', 'lestvica', 'svet',
-  'kariera', 'kariera-.*', 'missions', 'missions/.*', 'zabava', 'zabava/.*', 'neskoncna', 'garage', 'garage3d', 'garage-shop', 'nv[a-z]+',
+  'kariera', 'kariera-.*', 'missions', 'missions/.*', 'zabava', 'zabava/.*', 'neskoncna', 'garage', 'garage3d', 'garage-shop',
   'sfx', 'sfx-.*', 'comm', 'net', 'vendor/peerjs\\.min', 'input', 'vnos', 'shramba', 'denar', 'ocena', 'napake', 'tester',
   'sence', 'nalozi-podatke', 'data/sovoznik-en',
 ].join('|') + ')\\.js$');

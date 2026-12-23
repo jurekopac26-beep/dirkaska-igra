@@ -491,6 +491,11 @@ Urnik oken (del O-19-1) in meja »Ready« (O-19-3) sta medtem nadomeščena z od
 - **O-19-2** Golden posnetki se ne nosijo v PR. Združevanje jih osveži enkrat po paketu (`golden.yml`). Nadomešča O-12-7 (sveženj čez dan pred oknom).
 - **O-19-4** Majhni PR: ena proga ali ena sprememba na PR; README »Zasluge« in golden ne v istem PR s kodo; veje nad 3 dni se razdelijo (O-1-32).
 
+## Odločitve 21. 12. 2026 o progah Lusail in Pembrey (po odločitvi uporabnika)
+
+- **Lusail, širina steze:** izbrano »B · po OSM«: 11,4 m namesto 12 m (mediana tlakovane površine v OSM). Vožnja se zato malo spremeni (PR #1809, delo je v #2056).
+- **Pembrey, robniki, pesek in izletne cone:** potrjeno po OSM: peščene izletne cone samo tam, kjer jih ima OSM (drugod trava), robniki vsak na svoji strani. Vpliva na vožnjo (PR #1801, delo je v #2056).
+
 ## Odločitve 22. 12. 2026 (uporabnik potrdil 10 predlogov za več PR na `main`; nadomeščajo starejše)
 
 1. Golden v svežnjih po 5–10 PR (en zagon `golden.yml` za vse v svežnju).
@@ -503,6 +508,7 @@ Urnik oken (del O-19-1) in meja »Ready« (O-19-3) sta medtem nadomeščena z od
 8. Najprej gredo zeleni PR, ki imajo `main` že spojen.
 9. Zastareli osnutki nad 24 h in podvojeni PR se zaprejo, veja ostane.
 10. partyslo ima za svoje PR drugo Združevanje (izjema od O-13-3).
+11. LEV R ima dvignjeno mejo notranjega bloka: 1660 / Visoki 2190 trikotnikov (odločitev uporabnika; samo ta avto, drugi 1400 / 1750), glej `js/cars/lev.js:118`.
 
 ## Odločitve 22. 12. 2026, drugi sklop (po odločitvi uporabnika; nadomeščajo starejše, tudi iz prvega sklopa)
 

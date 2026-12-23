@@ -9,7 +9,7 @@
 //     README.md               vrstica v »Proge« in v »Zasluge«
 //     docs/proge/<id>.md      osnutek opisa
 //     docs/kazalo.md          vrstica v tabeli prog
-//     tests/<id>.test.js      test proge (skupni preizkusi tests/lib/gore.js), vpis v tests/run.js in tests/README.md; stranske ceste: tests/junctions.test.js
+//     tests/<id>.test.js      test proge (skupni preizkusi tests/lib/gore.js), vpis v tests/README.md (tests/run.js ga najde sam); stranske ceste: tests/junctions.test.js
 //     js/menu-data.js         tabele novega menija: dolžina in višine za graf (tools/menu-lens.js), kraj na globusu (tools/menu-globe.mjs: iz oznake uvoza)
 //     tools/menu-corners.json zavoj za kamero 3 menija (prva serpentina, sicer najostrejši ovinek) in njegov video (tools/menu-corner.mjs: ~5 min)
 //   node tools/nova-proga.mjs <id> --medalje    samo znova izračuna medalje
@@ -137,7 +137,6 @@ const { goreTrack } = require('./lib/gore.js');
 const G = goreTrack('${id}');
 G.done();
 `);
-  let rr = rd('tests/run.js'); if (!rr.includes("'" + id + ".test.js'")) { rr = rr.replace("'lang.test.js', 'fuel.test.js'", `'${id}.test.js', 'lang.test.js', 'fuel.test.js'`); wr('tests/run.js', rr); }
   let tr = rd('tests/README.md'); if (!tr.includes('`' + id + '.test.js`')) { tr = tr.replace(/(\n\| `hotham\.test\.js` \|[^\n]*)/, `$1\n| \`${id}.test.js\` | ${name}, kratka proga sklopa \`docs/gorske-proge.md\` (brez brskalnika): skupni preizkusi \`tests/lib/gore.js\` (ime, štirje načini vožnje, 2,5–3 km, podatki uvoza, ovinki, kraki narazen, cela dirka in dvoboj v prometu na avtopilotu, medalje) in posebnosti proge. |`); wr('tests/README.md', tr); }
 }
 // the side roads' test: every open road with side roads is on its list

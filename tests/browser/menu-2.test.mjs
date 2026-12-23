@@ -435,9 +435,31 @@ await menuTest('menu 2/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     const dry = await look();
     T.check('Dry: the warm sun (the picture bright; no sun rays over it: the user, 12. 11. 2026), nothing on the buttons, nothing in the air, the model or map dry',
       dry.ink.st === 0 && dry.ink.ui === 0 && dry.ink.air === 0 && dry.wet === 0 && /^brightness\(1\.06/.test(dry.f), JSON.stringify(dry));
-    await click(page, 'weather:rain');
-    const tap = await ev(page, 'return MenuVreme.info();');
-    T.check('a weather tapped: it fades in (not there at once), a ring on its icon', tap.look === 'rain' && !tap.settled && tap.taps === 1 && tap.moving, JSON.stringify(tap));
+    // (a weather's tap watched by the page itself, asked for before it: at the click, once the menu has had it, and in every frame of the
+    // next `early` ms; read by a second call to the page, on a loaded runner the whole fade could be over before the first look. end: then
+    // also the first moment the menu draws after `end` ms, not before; the click or that drawing not come in 60 s: seen as missing)
+    const tapWeather = async (act, early, end) => (await Promise.all([page.evaluate(([early, end]) => new Promise((res) => {
+      const out = { early: [], end: null }; let t0 = 0, t1 = 0, at = -1;
+      const stop = () => { clearTimeout(none); window.removeEventListener('click', before, true); window.removeEventListener('click', after); res(out); };
+      const none = setTimeout(stop, 60000);
+      const look = (t) => { const i = MenuVreme.info(); out.early.push({ t: Math.round(t - t0), look: i.look, settled: i.settled, moving: i.moving, taps: i.taps, snow: i.ws.snow }); };
+      const step = (t) => {
+        if (t - t0 <= early) look(t); else if (!end) return stop();
+        if (end && t - t1 >= end) {
+          // (the fade is closed by the first frame drawn after its end (2.45 s): on a loaded runner that frame can still be on its way at 3 s,
+          // the snow last drawn not yet at 0 (jobs 157335540559, 158237710500). So the first frame drawn after 3 s: the snow gone in it, and
+          // at most one more until nothing moves; a fade longer than 3 s is still seen)
+          const i = MenuVreme.info(), rest = i.settled && !i.moving; if (at < 0) at = i.frames;
+          if (!out.end && (i.frames > at || rest)) out.end = { t: Math.round(t - t1), snow: i.ws.snow };
+          if (out.end && (rest || i.frames >= at + 2)) { Object.assign(out.end, { settled: i.settled, moving: i.moving }); return stop(); }
+        }
+        requestAnimationFrame(step);
+      };
+      const before = () => { t0 = performance.now(); }, after = () => { t1 = performance.now(); look(t1); requestAnimationFrame(step); };
+      window.addEventListener('click', before, { capture: true, once: true }); window.addEventListener('click', after, { once: true });
+    }), [early, end]), click(page, act)]))[0];
+    const tap = (await tapWeather('weather:rain', 400, 0)).early;
+    T.check('a weather tapped: it fades in (not there at once), a ring on its icon', tap.length > 0 && tap.every(i => i.look === 'rain' && !i.settled && i.taps === 1 && i.moving), JSON.stringify(tap));
     const rain = await look();
     T.check('Rain: the picture darker and wet, the rain over the whole screen, drops on the lens, the buttons and the sign, the floor wet (the car\'s reflection, ripples), the car darker',
       rain.i.look === 'rain' && rain.wet === 1 && rain.ink.air > 0.002 && rain.ink.st > 0.002 && rain.ink.ui > 0.002 && rain.ink.face > 0.01 && rain.ink.fl > 0.05 && rain.ink.rm > 0.05 && /^brightness\(0\.74/.test(rain.f) && /^brightness\(0\.84/.test(rain.car) && rain.i.car && rain.i.car.src === '3d|', JSON.stringify(rain));
@@ -454,17 +476,9 @@ await menuTest('menu 2/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     T.check('Snow: the picture in the snow (its snowy copy made, in a worker, and shown), the blizzard, snow on the buttons, the sign\'s top, the car (and frost) and the floor',
       ready2 && snow.i.look === 'snow' && snow.i.enc === 'worker' && snow.wet === 0 && snow.snw && snow.snw[0] === 1 && snow.snw[1] === 'blob:' && snow.ink.air > 0.01 && snow.ink.ui > 0.002 && snow.ink.sc > 0.01 && snow.ink.car > 0.005 && snow.ink.fl > 0.2 && snow.i.car && snow.i.car.runs > 0, JSON.stringify({ ready2, snow }));
     // back to Dry: the light in ~1 s, the snow gone in ~2.5 s, then nothing moves
-    await click(page, 'weather:dry');
-    const t0 = await ev(page, 'const i = MenuVreme.info(); return [i.settled, i.ws.snow];');
-    await page.waitForTimeout(3000);
-    // (the fade is closed by the first frame drawn after its end (2.45 s): on a loaded runner that frame can still be on its way at 3 s, the
-    // snow at 0 but not settled (job 157335540559). So up to two of the menu's frames more; a fade longer than 3 s is still seen)
-    // (the snow itself must be gone at 3 s, before those frames: snow3)
-    const snow3 = await ev(page, 'return MenuVreme.info().ws.snow;');
-    await page.evaluate(() => { window.__f3 = MenuVreme.info().frames; });
-    await page.waitForFunction(() => { const i = MenuVreme.info(); return (i.settled && !i.moving) || i.frames >= window.__f3 + 2; }, null, { timeout: 10000 }).catch(() => {});
-    const t1 = await ev(page, INK + 'const i = MenuVreme.info(); return { settled: i.settled, moving: i.moving, snow: Math.max(i.ws.snow, ' + snow3 + '), air: ink(q("#mn > canvas.wxair")), ui: ink(q("#mn > canvas.wxui")) };');
-    T.check('Snow to Dry: a fade (the snow still there at first), in 3 s gone and nothing moving', !t0[0] && t0[1] > 0.5 && t1.settled && !t1.moving && t1.snow === 0 && t1.air === 0 && t1.ui === 0, JSON.stringify({ t0, t1 }));
+    const td = await tapWeather('weather:dry', 1000, 3000), t0 = td.early;
+    const t1 = Object.assign({ settled: false, moving: true, snow: -1 }, td.end, await ev(page, INK + 'return { air: ink(q("#mn > canvas.wxair")), ui: ink(q("#mn > canvas.wxui")) };'));
+    T.check('Snow to Dry: a fade (the snow still there at first), in 3 s gone and nothing moving', t0.length > 0 && t0.every(i => !i.settled && i.snow > 0.5) && t1.settled && !t1.moving && t1.snow === 0 && t1.air === 0 && t1.ui === 0, JSON.stringify({ t0, t1 }));
     // under the Earth it rests; closed: it moves again
     await click(page, 'weather:rain'); await page.evaluate(() => MenuVreme.settle());
     await page.click('.thead .globe'); await zem(page, 1);
