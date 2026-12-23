@@ -31,10 +31,32 @@
     if (alt < 4) return d - (4 - Math.max(0, alt)) * 1.6 - Math.max(0, -alt);   // (the shore: the water line at ~2.5 m of the model)
     return d + ((P.n1(x, z) - 0.5) * 5 + (P.n2(x, z) - 0.5) * 2) * sstep(4, 20, alt);
   }
+  // the sea side (the user, 23. 12. 2026: the bank 3-9 m high there, hiding the sea, taken away): the road lies ~5-14 m under the model of the ground
+  // along it (the model blurs the shelf cut into the cliff), so the ground beside it rose where the real one falls. On its right the model is
+  // lowered by as much as it stands above the road (CUT.o per sample: the most within 30 m, smoothed), from the road to 80 m out, less and less
+  // to 320 m; the shore (under 4 m of the model) stays. CUT.f: that lowering at the model's nodes, for the ground more than ~50 m from the road
+  let CUT = null;
+  function chCutPrep() {
+    const P = API.VR, D = P.D, N = T.N, a = new Float32Array(N), m = new Float32Array(N), o = new Float32Array(N), R = Math.round(30 / T.ds), f = new Float32Array(D.nx * D.nz);
+    for (let i = 0; i < N; i++) a[i] = Math.max(0, vrDem(T.px[i], T.pz[i]) - T.hy[i]);
+    for (let i = 0; i < N; i++) for (let k = Math.max(0, i - R); k <= Math.min(N - 1, i + R); k++) m[i] = Math.max(m[i], a[k]);
+    for (let i = 0; i < N; i++) { let s = 0, w = 0; for (let k = -R; k <= R; k++) { s += m[clamp(i + k, 0, N - 1)]; w++; } o[i] = s / w * sstep(0, 60, i * T.ds) * sstep(0, 60, (N - 1 - i) * T.ds); }   // (none at the road's ends)
+    for (let j = 0; j < D.nz; j++) for (let i = 0; i < D.nx; i++) { const x = D.x0 + i * D.cell, z = D.z0 + j * D.cell; let b = 320 * 320, q = -1;
+      for (let k = 0; k < N; k += 4) { const dx = x - T.px[k], dz = z - T.pz[k], d2 = dx * dx + dz * dz; if (d2 < b) { b = d2; q = k; } }
+      if (q >= 0 && (x - T.px[q]) * T.nx[q] + (z - T.pz[q]) * T.nz[q] > 0) f[j * D.nx + i] = o[q] * sstep(320, 80, Math.sqrt(b)); }
+    CUT = { o, f };
+  }
+  function chCut(x, z, i, d) {   // how much the ground at (x, z) is lowered (i, d: the road's nearest sample and its distance, i < 0: none near)
+    const D = API.VR.D, u = clamp((x - D.x0) / D.cell, 0, D.nx - 1.001), v = clamp((z - D.z0) / D.cell, 0, D.nz - 1.001), a = Math.floor(u), b = Math.floor(v), k = b * D.nx + a, s = u - a, t = v - b, F = CUT.f;
+    let c = (F[k] * (1 - s) + F[k + 1] * s) * (1 - t) + (F[k + D.nx] * (1 - s) + F[k + D.nx + 1] * s) * t;
+    if (i >= 0) c = lerp((x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i] > 0 ? CUT.o[i] : 0, c, sstep(40, 62, d));
+    return c && c * sstep(4, 34, vrDem(x, z) + D.base);
+  }
   function chH(x, z) {   // terrain height (as caH, on caNear: the road's blend near it, the real terrain and the sea floor farther out)
     const n = caNear(x, z), i = n.i, dd = n.dd; let h;
-    if (i < 0) h = chFar(x, z);
-    else { const hr = n.h - 0.3, f0 = chFar(x, z), seaL = -API.VR.D.base, ex = sstep(170, 50, dd) * 0.7;   // (below the road the drop exaggerated, the model blurs the cliffs; never below halfway to the sea)
+    const cut = chCut(x, z, i, n.d);
+    if (i < 0) h = chFar(x, z) - cut;
+    else { const hr = n.h - 0.3, f0 = lerp(chFar(x, z), vrDem(x, z), sstep(2, 8, cut) * sstep(40, 10, dd)) - cut, seaL = -API.VR.D.base, ex = sstep(170, 50, dd) * 0.7 * sstep(8, 2, cut);   // (below the road the drop exaggerated, the model blurs the cliffs; never below halfway to the sea; where the model is lowered neither that nor the made-up relief by the road)
       const f = f0 < hr ? Math.max(seaL + 0.5 * Math.max(0, f0 - seaL), f0 - (hr - f0) * ex) : f0; h = dd <= 1 ? hr : lerp(hr, f, sstep(1, 42, dd));
       if (dd > 1.5 && f > hr) h = Math.max(h, Math.min(f, hr + 1.7 * (dd - 1.5)));   // (uphill: the road cut into the rock, a steep face behind it)
       else if (dd > 2 && f < hr) h = Math.min(h, Math.max(f, hr - 2.4 * (dd - 2))); }   // (downhill: the cliff under the road, falling steeply to the ground (the model blurs it to a gentle slope))
@@ -195,7 +217,7 @@
     const R = rng(3011), N = T.N, w = T.w, dens = opts.density || 1, def = T.def, PI = Math.PI;
     const root = new THREE.Group(); scene.add(root);
     const out = { root, dyn: {}, groundH: chGround, camFloor: chGround, props: [], farClip: true, ownTex: [], dust: [0.7, 0.64, 0.54], noSnow: true };   // (noSnow: the Cape's winter is green and rainy)
-    vrPrep();
+    vrPrep(); chCutPrep();
     const P = API.VR, iE = N - 1, sStart = T.startS, sFin = T.finishS, base = P.D.base, seaY = -base;
     P.c1 = valueNoise2(731, 120); P.c2 = valueNoise2(732, 50); P.c3 = valueNoise2(733, 160); P.c4 = valueNoise2(734, 260);
     P.st = [T.px[T.idx(sStart)], T.pz[T.idx(sStart)]];
