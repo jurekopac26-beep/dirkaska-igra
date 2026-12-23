@@ -1,13 +1,12 @@
 /* =========================================================================
-   WORLD — the roadside ground from the camera behind the car (chase), the fiftieth group of the real tracks (the second pass): Killar and
-   Ngorongoro, both on Vršič's corridor with a ground of their own and both calling World.ext.goreRob (js/world-chase-bt11.js) as the
-   build's last step (Killar js/world-killar.js, Ngorongoro js/world-ngorongoro.js after its animals). The first pass (js/world-chase-bt13.js,
-   js/world-chase-bt20.js) put tufts and cushions behind the barrier line; from the camera the ground under them still read as one even
-   green. So, chained after goreRob for these two ids only: on the strip from the asphalt's edge to the barrier (or to 3 m where there is
+   WORLD — the roadside ground from the camera behind the car (chase), the fiftieth group of the real tracks (the second pass): Killar, on
+   Vršič's corridor with a ground of its own, calling World.ext.goreRob (js/world-chase-bt11.js) as the build's last step
+   (js/world-killar.js). The first pass (js/world-chase-bt13.js) put tufts and cushions behind the barrier line; from the camera the ground under them still read as one even
+   green. So, chained after goreRob for this id only: on the strip from the asphalt's edge to the barrier (or to 3 m where there is
    none) the shoulder's grit, dust and dry grass in low patches and a few tufts at its outer edge; past it to ~12 m the dry slope's own
    patches (straw, olive grass, bare earth, scree), more tufts and low shrubs; out to ~55 m a sparse band of wide patches, only where the
    ground there is not far below the road (nothing over the drop, on the cliffs or in a valley under a fill). All of it in one mesh set of
-   its own (softScen: 256 m chunks, no shadow); the terrain, the road, the barriers, the animals and the driving stay. Colours follow
+   its own (softScen: 256 m chunks, no shadow); the terrain, the road, the barriers and the driving stay. Colours follow
    docs/proge/<id>.md, all mid tones (nothing dark).
    ========================================================================= */
 (function () {
@@ -42,32 +41,7 @@
           : r < 0.75 ? { col: vary(mix3([0.5, 0.5, 0.31], [0.54, 0.53, 0.33], R()), R, 0.015), r: (1.4 + R() * 1.3) * k }   // (olive grass)
           : { col: vary(mix3([0.52, 0.5, 0.45], [0.58, 0.55, 0.5], R()), R, 0.015), r: (1.1 + R() * 1.1) * k }; } } };   // (slate and scree)
 
-  /* Ngorongoro: docs/proge/ngorongoro.md: »grobe sivo-rjave kamnite kocke z rdečim prahom v fugah … bankina do jarka«, the dry season's
-     yellow-brown grass, the red-brown volcanic soil bare in patches, greener by the streams. The shoulder: the red dust off the setts, the
-     murram's red-brown earth and the grey-brown grit, tawny tufts at its edge. The slope: tawny and straw grass, the red soil bare, a
-     greener patch where the map has the streams' margins (class 6, its own colour), tufts and the dark-ish (mid) shrubs' cushions. Nothing
-     on the built ground (3), water (5), steep rock, in the stream beds or where the animals are (the builder's o.bad). */
-  const NGO = { seed: 50201, dim: 0.8, cls: (c) => c !== 3 && c !== 5,
-    V: { share: 0.75, foot: 0.45, reach: 3,
-      patch: (R) => { const r = R();
-        return r < 0.45 ? { col: vary(mix3([0.6, 0.42, 0.3], [0.63, 0.45, 0.32], R()), R, 0.015), r: 0.7 + R() * 0.9 }   // (red dust off the setts)
-          : r < 0.75 ? { col: vary(mix3([0.56, 0.5, 0.42], [0.6, 0.53, 0.44], R()), R, 0.015), r: 0.6 + R() * 0.8 }   // (grey-brown grit)
-          : { col: vary(mix3([0.64, 0.55, 0.36], [0.6, 0.52, 0.33], R()), R, 0.015), r: 0.7 + R() * 0.8 }; },   // (tawny grass)
-      tuft: (R) => vary(mix3([0.6, 0.5, 0.3], [0.68, 0.61, 0.39], R()), R, 0.03) },
-    B: { n: 2, reach: 10, share: 0.5, maxSl: 1.0, sl: 0.6, bushShare: 0.25, wet: [0.42, 0.5, 0.24],
-      patch: (R) => { const r = R();
-        return r < 0.4 ? { col: vary(mix3([0.6, 0.5, 0.3], [0.64, 0.54, 0.33], R()), R, 0.015), r: 1.0 + R() * 1.3 }   // (tawny grass)
-          : r < 0.65 ? { col: vary(mix3([0.67, 0.6, 0.39], [0.7, 0.62, 0.41], R()), R, 0.015), r: 1.0 + R() * 1.2 }   // (straw)
-          : { col: vary(mix3([0.55, 0.37, 0.26], [0.58, 0.4, 0.28], R()), R, 0.015), r: 0.8 + R() * 1.1 }; },   // (red-brown soil)
-      tuft: (R) => vary(mix3([0.6, 0.5, 0.3], [0.68, 0.61, 0.39], R()), R, 0.03),
-      bush: (R) => vary(mix3([0.3, 0.36, 0.2], [0.34, 0.38, 0.22], R()), R, 0.025) },
-    F: { step: 7, share: 0.4, from: 8, to: 55, drop: 8, maxSl: 0.9, wet: [0.42, 0.5, 0.24],
-      patch: (R, o) => { const r = R(), k = 1 + 0.45 * (o - 8) / 47;
-        return r < 0.45 ? { col: vary(mix3([0.6, 0.5, 0.3], [0.64, 0.54, 0.33], R()), R, 0.015), r: (1.4 + R() * 1.4) * k }   // (tawny grass)
-          : r < 0.75 ? { col: vary(mix3([0.67, 0.6, 0.39], [0.7, 0.62, 0.41], R()), R, 0.015), r: (1.4 + R() * 1.3) * k }   // (straw)
-          : { col: vary(mix3([0.55, 0.37, 0.26], [0.58, 0.4, 0.28], R()), R, 0.015), r: (1.1 + R() * 1.1) * k }; } } };   // (red-brown soil)
-
-  const CFG = { killar: KIL, ngorongoro: NGO };
+  const CFG = { killar: KIL };
 
   /* the three rows for one track, in one softScen; o: goreRob's own options (the track's ground, slope, nearest leg, land cover, bad) */
   const add = (ctx, C, o) => {
@@ -123,7 +97,7 @@
     return st;
   };
 
-  /* goreRob chained for these two ids (LOOK and the other properties stay the same objects); what is added counts in out.stats.rob.bt50 */
+  /* goreRob chained for this id (LOOK and the other properties stay the same objects); what is added counts in out.stats.rob.bt50 */
   const base = World.ext.goreRob;
   const f = function (ctx, id, o) {
     let r = base.call(this, ctx, id, o);
