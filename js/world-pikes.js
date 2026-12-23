@@ -2795,7 +2795,7 @@
     { s: 2078, sd: -1, a: 1.95, L: 50, W: 4.6, fl: 3, gravel: 1, close: 'gate', vol: 1, name: 'SKI AREA ROAD', sub: 'Service vehicles only', col: '#1f5a3a' },
     { s: 2232, cross: 1, a: 1.3, L: 18, W: 1.8, fl: 0.8, dirt: 1, name: 'ELK PARK TRAIL' },
     { s: 2779, sd: -1, a: Math.PI / 2, apron: 2.2, W: 5.2, fl: 2, close: 'tape', vol: 1, name: 'GLEN COVE', sub: 'Inn · Gift shop · Parking' },
-    { s: 2990, sd: 1, a: 1.95, L: 40, W: 3.8, fl: 2.2, gravel: 1, close: 'gate' },   // (the two gravel service roads on the W's: OpenStreetMap)
+    { s: 2990, sd: 1, a: 1.95, L: 40, W: 3.8, fl: 2.2, gravel: 1, close: 'gate', open: 1 },   // (the two gravel service roads on the W's: OpenStreetMap; open: the guardrail and the foam blocks broken across the mouth)
     { s: 3174, sd: 1, a: 1.95, L: 34, W: 3.8, fl: 2.2, gravel: 1, close: 'gate' },
     { s: 3642, sd: 1, a: 1.57, L: 40, W: 4.4, fl: 3, gravel: 1, lot: 4, cars: 3, close: 'tape', vol: 1, name: 'ELK PARK TRAILHEAD', sub: 'Barr Trail · Hikers' },
     { s: 4020, sd: -1, a: 1.57, L: 40, W: 6, fl: 4, lot: 5.5, cars: 6, gravel: 1, close: 'bar', marshal: 1, name: "DEVIL'S PLAYGROUND", sub: 'Parking · Crags Trail' },
@@ -2812,6 +2812,10 @@
   };
   const pkJN = () => PK_JN.filter(J => PK_JN_OSM[J.s] !== null).map(J => Object.assign({}, J, PK_JN_OSM[J.s]))
     .concat({ s: 400, sd: -1, a: 1.95, L: 46, W: 4.2, fl: 2.5, gravel: 1, close: 'gate', name: 'FOREST ROAD 334C', sub: 'Service road', col: '#1f5a3a' }).sort((a, b) => a.s - b.s);
+  // the mouths of the side roads marked open on one side, [from, to] along the course where each crosses the barrier line (w: the road's half width):
+  // nothing for the look stands across them (the barrier line itself, what the cars touch, stays as it is)
+  const pkMouths = (side, w) => pkJN().filter(J => J.open && J.sd === side).map(J => {
+    const sm = J.s + ((side > 0 ? T.br : T.bl)[T.idx(J.s)] - w) / Math.tan(J.a), h = (J.W / 2 + 1) / Math.sin(J.a); return [sm - h, sm + h]; });
   function pkJunctions(K) {
     const R = rng(9621), { scen, w, N } = K, gy = pkGround, out = K.out, PI = Math.PI, ds = T.ds;
     const rail = out.pkRail || [new Uint8Array(N), new Uint8Array(N)]; delete out.pkRail;
@@ -3385,7 +3389,10 @@
 
     /* ---- 1. safety: foam block walls (blue and white) along the rail on the outside of the hairpins and of the fast bends, just in front of it ---- */
     const foamC = [[0.12, 0.3, 0.76], [0.92, 0.92, 0.9]], foamT = [[0.2, 0.42, 0.88], [0.98, 0.98, 0.96]];
-    const foam = (s0, s1, side) => { const pts = [], fm = out.barKind && out.barKind.foam ? out.barKind.foam[side > 0 ? 1 : 0] : null;   // (no shadow: in the terrain tiles; only the faces that show: the front, the top, the row's two ends; 12-18 vertices a block)
+    const foam = (s0, s1, side) => {   // (in runs: broken where a side road marked open crosses the barrier line, pkMouths)
+      for (const [a, b] of pkMouths(side, K.w)) if (a < s1 && b > s0) { if (a - s0 > 1.5) foamRun(s0, a, side); s0 = b; }
+      if (s1 - s0 > 1.5) foamRun(s0, s1, side); };
+    const foamRun = (s0, s1, side) => { const pts = [], fm = out.barKind && out.barKind.foam ? out.barKind.foam[side > 0 ? 1 : 0] : null;   // (no shadow: in the terrain tiles; only the faces that show: the front, the top, the row's two ends; 12-18 vertices a block)
       for (let s = s0; s <= s1; s += 0.25) { const q = crAt(s); if (!q) continue; const o = side * ((side > 0 ? q.br : q.bl) + 0.05); pts.push([q.px + q.nx * o, q.hy, q.pz + q.nz * o, q.nx * side * 0.23, q.nz * side * 0.23, q.i]); }
       const F = (p, e, y) => [p[0] - p[3] * e, y, p[2] - p[4] * e];   // e: +1 the front (towards the road), -1 the back
       let a = 0, k = 0;
@@ -3403,8 +3410,9 @@
     /* ---- tall catch fences in front of the spectators at the hairpins (both sides): posts every ~3.4 m 1.7 m beyond the barrier, the chain-link panels (transparent,
        in the atlas mesh: both faces) between them; broken where a marshal post, a camp or a building stands (posts and foam: no shadow, in the terrain tiles) ---- */
     const FH = 3.6, postC = [0.2, 0.24, 0.22];
-    const fence = (s0, s1, side) => { let last = null;
-      for (let s = s0; s <= s1; s += 0.4) { const q = crAt(s); if (!q) continue; const o = side * ((side > 0 ? q.br : q.bl) + 1.7), x = q.px + q.nx * o, z = q.pz + q.nz * o;
+    const fence = (s0, s1, side) => { let last = null; const M = pkMouths(side, K.w);
+      for (let s = s0; s <= s1; s += 0.4) { if (M.some(m => s > m[0] && s < m[1])) { last = null; continue; }   // (nor across an open side road's mouth)
+        const q = crAt(s); if (!q) continue; const o = side * ((side > 0 ? q.br : q.bl) + 1.7), x = q.px + q.nx * o, z = q.pz + q.nz * o;
         if (last && Math.hypot(x - last[0], z - last[2]) < 3.4) continue;
         const ok = pkNear(x, z).dd >= 1.5 && !hard(x, z) && gy(x, z) > q.hy - 2.2 && gy(x, z) < q.hy + 3;
         if (!ok) { last = null; continue; }
@@ -4379,9 +4387,7 @@
         const base = old ? (c === steel ? oldF : oldB) : c, ru = st > 0.5 ? rustA : rustB; return [lerp(base[0], ru[0], r), lerp(base[1], ru[1], r), lerp(base[2], ru[2], r)]; };
       // the mouth of a side road marked open (pkJN): no beam where it crosses the barrier line (the marker posts and what else keeps off the rail stay as with a whole one)
       const mouth = [new Uint8Array(N), new Uint8Array(N)];   // (per side: 1 = the piece from sample i to i + 1 left out)
-      for (const J of pkJN()) { if (!J.open) continue;
-        const bar = J.sd > 0 ? T.br : T.bl, sm = J.s + (bar[T.idx(J.s)] - w) / Math.tan(J.a), h = (J.W / 2 + 1) / Math.sin(J.a);
-        for (let i = Math.max(0, Math.floor((sm - h) / T.ds)); i < Math.min(N, (sm + h) / T.ds); i++) mouth[J.sd > 0 ? 1 : 0][i] = 1; }
+      for (const sd of [-1, 1]) for (const [a, b] of pkMouths(sd, w)) for (let i = Math.max(0, Math.floor(a / T.ds)); i < Math.min(N, b / T.ds); i++) mouth[sd > 0 ? 1 : 0][i] = 1;
       for (const side of [-1, 1]) {
         const nd = need[side > 0 ? 1 : 0], mo = mouth[side > 0 ? 1 : 0], bar = side > 0 ? T.br : T.bl;
         for (let i = 0; i < N; i++) if (i < iS0 || i > iS1) nd[i] = 0;   // start and summit areas stay open (crowds, car parks)
