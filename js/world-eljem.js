@@ -122,6 +122,17 @@
       const w = T.wAt(i), bar = side > 0 ? T.br[i] : T.bl[i], y = T.hy[i], lift = (o, h) => { const q = side * o, g = nrGround(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) + 0.06 - y; return [o, Math.max(h, g)]; };
       return [[w, 0.0], [w + 0.8, -0.04], lift(Math.max(w + 1.2, bar - 0.3), -0.08), lift(bar + 0.8, -0.16), lift(bar + 3.2, -0.4)];
     };
+    // (inside a bend tighter than its offset a line beside the road crosses itself, and the loop between would stand as a loose end of the wall or a
+    // fold of the verge in front of it: per sample of the loop the point where the line is cut, else null. Only the drawing; T.bl / T.br stay)
+    const zanke = (side, odmik) => {
+      const P = [], out = new Array(N).fill(null), str = (a, b, c) => (b[0] - a[0]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[0] - a[0]);
+      for (let i = 0; i < N; i++) P.push(Pt(i, side * odmik(i), 0));
+      for (let i = 0; i + 3 < N; i++) {
+        let h = -1; for (let j = i + 2; j < Math.min(N - 1, i + 40); j++) if (str(P[i], P[i + 1], P[j]) * str(P[i], P[i + 1], P[j + 1]) < 0 && str(P[j], P[j + 1], P[i]) * str(P[j], P[j + 1], P[i + 1]) < 0) h = j;
+        if (h > 0) { const m = [0, 1, 2].map(c => (P[i][c] + P[h + 1][c]) / 2); for (let k = i + 1; k <= h; k++) out[k] = m; i = h; }
+      }
+      return out;
+    };
 
     /* ---- the side roads of OpenStreetMap at the road (World.cesta.stranske, as Livorno: look only; T.bl / T.br, the barrier and the driving
        stay as they are): their asphalt up to ~60 m, the mouths with the posts, the edge line and the wall open at each mouth ---- */
@@ -190,6 +201,7 @@
     const back = (j, i, side) => { const oj = side * ((side > 0 ? T.br[j] : T.bl[j]) + 0.1), oi = side * ((side > 0 ? T.br[i] : T.bl[i]) + 0.1);
       const dx = T.px[i] + T.nx[i] * oi - T.px[j] - T.nx[j] * oj, dz = T.pz[i] + T.nz[i] * oi - T.pz[j] - T.nz[j] * oj;
       return dx * (T.px[i] - T.px[j]) + dz * (T.pz[i] - T.pz[j]) <= 0; };
+    const zidZ = [-1, 1].map(side => zanke(side, (i) => (side > 0 ? T.br[i] : T.bl[i]) + 0.1));
     const wallRow = (gr, f, side, k) => {
       const i = Math.floor(f), bar = barF(f, side), o = side * (bar + 0.1), o2 = side * (bar + 0.5), h = k === 1 ? 1.15 : 0.85, tone = 0.94 + crH(i >> 3, side, 71) * 0.1;
       const c0 = k === 1 ? whD : concD.map(v => v * tone), c1 = k === 1 ? wh : conc.map(v => v * tone), c2 = k === 0 ? concT : wh;
@@ -203,6 +215,7 @@
         let prev = -1, pk = -1, li = -1;
         for (const f of run) {
           const i = fA(f) + (f >= N - 1 ? 1 : 0), k = kindAt(i);
+          if (zidZ[side > 0 ? 1 : 0][i]) continue;   // (the loop of the line in a tight bend: the wall goes straight on past it)
           if (f === Math.floor(f)) { if (li >= 0 && back(li, i, side)) continue; li = i; }   // (inside a bend tighter than the barrier's offset its line would loop back: left out)
           if (prev >= 0 && k !== pk) { gr.link(prev, wallRow(gr, f, side, pk), 0, 3); prev = -1; }
           const r = wallRow(gr, f, side, k); if (prev >= 0) gr.link(prev, r, 0, 3); prev = r; pk = k;
@@ -460,12 +473,13 @@
       const grp = new THREE.Group(); root.add(grp); out.ground = grp;
       for (let k = 0; k < tiles.length; k += 3) { const m = new THREE.Mesh(nrTileGeo(tiles[k], tiles[k + 1], tiles[k + 2] === 1 ? 1 : 4), gMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m); nTiles++; }
       const vg = [0.92, 0.82, 0.68], dirt = [0.96, 0.78, 0.6];
+      const robZ = [-1, 1].map(side => [2, 3, 4].map(k => zanke(side, (i) => vergeRow(i, side)[k][0])));
       for (let c0 = 0; c0 < N - 1; c0 += RCR) {
         const gv = new RB(true), pv = [-1, -1];
         for (let i = c0; i <= Math.min(c0 + RCR, N - 1); i++) {
           const wr = 0.2 + 0.6 * sstep(0.4, 0.85, P.n7(T.px[i], T.pz[i])), vw = [lerp(vg[0], dirt[0], wr), lerp(vg[1], dirt[1], wr), lerp(vg[2], dirt[2], wr)];
           for (const side of [-1, 1]) {
-            const si = side > 0 ? 1 : 0, vr = vergeRow(i, side), pts = vr.map(([o, h]) => Pt(i, side * o, h)), cols = vr.map(([o], k) => { const p = pts[k]; if (k === 0) return vw; if (k < 3) return vg; const gc = API.nrGCol(p[0], p[2]); return k === 3 ? [lerp(vg[0], gc[0], 0.5), lerp(vg[1], gc[1], 0.5), lerp(vg[2], gc[2], 0.5)] : gc; });
+            const si = side > 0 ? 1 : 0, vr = vergeRow(i, side), pts = vr.map(([o, h], k) => { const p = Pt(i, side * o, h), z = k > 1 && robZ[si][k - 2][i]; return z ? [z[0], Math.max(z[1] - 0.08 * 2 ** (k - 2), nrGround(z[0], z[2]) + 0.06), z[2]] : p; }), cols = vr.map(([o], k) => { const p = pts[k]; if (k === 0) return vw; if (k < 3) return vg; const gc = API.nrGCol(p[0], p[2]); return k === 3 ? [lerp(vg[0], gc[0], 0.5), lerp(vg[1], gc[1], 0.5), lerp(vg[2], gc[2], 0.5)] : gc; });
             const ordered = side > 0 ? { p: pts, c: cols } : { p: pts.slice().reverse(), c: cols.slice().reverse() };
             const rv = gv.row(ordered.p, ordered.c, ordered.p.map(p => [p[0] / 14, -p[2] / 14]));
             if (pv[si] >= 0) gv.link(pv[si], rv, 0, 4); pv[si] = rv;
