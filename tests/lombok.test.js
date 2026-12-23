@@ -2,7 +2,7 @@
 // The layout at its real length, clockwise; its 17 corners by plain descriptions in their order round the lap, each turning its way (the
 // tight right of Turn 16 the tightest); the heights (a coastal plain: under 5 m from the lowest to the highest, the main straight level);
 // the pits on the left of the main straight; the wide run-offs; the scenery data (terrain, land cover, the sea to the south, the hills on
-// the horizon, the ten grandstands named after the places round it, the service roads, the streams and the bridges; no names of the
+// the horizon, the grandstands in ten groups named after the places round it, the service roads, the streams and the bridges; no names of the
 // circuit); a whole AI race in the dry and in the rain.
 //   node tests/lombok.test.js
 'use strict';
@@ -73,15 +73,24 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
   check('run-offs: the barriers more than 3 m past the asphalt along more than 90 % of the lap, nowhere nearer than the pit wall (2.5 m)', wide / all > 0.9 && min >= 2.4, `${(wide / all * 100).toFixed(0)} % past 3 m, nearest ${min.toFixed(1)} m`);
 }
 // 5. the scenery data (tools/lombok/build.py): terrain and land cover round the track, the sea (its level the finish line's height below it,
-// the terrain's sea cells under it all south of the circuit), the hills on the horizon, the ten grandstands (named after the places round
-// it: the main one roofed) back from the road (the barrier in front of each moved out: def.wide), the building, the service roads and the dirt tracks,
+// the terrain's sea cells under it all south of the circuit), the hills on the horizon, the 36 grandstands (OSM's; ten groups named after the places
+// round it: the main one roofed) where they really stand (the barriers moved out for them: def.wide), the building, the service roads and the dirt tracks,
 // the streams and the bridges (OSM); only place names
 {
   const sk = def.sk, inGrid = (g) => { const x1 = g.x0 + g.nx * g.cell, z1 = g.z0 + g.nz * g.cell; for (let i = 0; i < T.N; i++) if (T.px[i] < g.x0 + 300 || T.px[i] > x1 - 300 || T.pz[i] < g.z0 + 300 || T.pz[i] > z1 - 300) return false; return true; };
   const names = 'LOMBOK,KUTA,PRAYA,PUJUT,SEGER,SENGKOL,GERUPUK,MERESE,TANJUNG,RINJANI', roofed = def.stands.filter(s => s[4]).map(s => s[7]).join();
-  let farIn = 0; for (const [a, b, sd] of def.stands) for (let d = a; d <= b; d += 5) { const i = T.idx(T.startS + d); if ((sd > 0 ? T.br[i] : T.bl[i]) < 17.5) farIn++; }
-  check('scenery: terrain and land cover 300 m and more round the whole track; 10 grandstands (' + names + '), LOMBOK roofed, each with its barrier 17.5 m or more from the centre line (its front 20 m or more); 1 building',
-    inGrid(def.dem) && inGrid(def.lc) && def.stands.map(s => s[7]).join() === names && roofed === 'LOMBOK' && !farIn && sk.bld.length / 6 === 1, `${sk.bld.length / 6} buildings, roofed ${roofed}, ${farIn} stand places nearer`);
+  // the grandstands: OSM's 36, each with its front (s[8], m from the centre line) where OSM has it, clear of the barrier; no two overlap; one named in each of the ten groups
+  let farIn = 0, close = 0; const rail = (d, sd) => { const i = T.idx(((T.startS + d) % T.len + T.len) % T.len); return sd > 0 ? T.br[i] : T.bl[i]; };
+  for (const [a, b, sd] of def.wide) for (let d = a + 5; d <= b - 5; d += 5) if (rail(d, sd) < 17.5) farIn++;
+  for (const [a, b, sd, , , , , , f] of def.stands) { if (!(f >= 35 && f <= 115)) close++; for (let d = a; d <= b; d += 5) if (rail(d, sd) + 2.6 > f) close++; }
+  let over = 0; for (const sd of [1, -1]) { const q = def.stands.filter(s => s[2] === sd).sort((a, b) => a[0] - b[0]); for (let k = 1; k < q.length; k++) if (q[k][0] < q[k - 1][1] + 1) over++; }
+  check('scenery: terrain and land cover 300 m and more round the whole track; 36 grandstands (OSM) in ten named groups (' + names + '), LOMBOK roofed, their fronts 35-115 m from the centre line, 2.6 m or more past the barrier, none over another; the barriers moved out for them (def.wide) 17.5 m or more; 11 buildings (OSM)',
+    inGrid(def.dem) && inGrid(def.lc) && def.stands.length === 36 && def.stands.map(s => s[7]).filter(Boolean).join() === names && roofed === 'LOMBOK' && !farIn && !close && !over && sk.bld.length / 6 === 11, `${sk.bld.length / 6} buildings, roofed ${roofed}, ${def.stands.length} stands, ${close} places too near, ${over} over another, ${farIn} barrier places nearer`);
+  // the paved car parks (OSM), all of them clear of the asphalt, and the ground's classes (Sentinel-2): the run lengths fill the grid exactly, the bare grey belt where the scenes have it
+  { const parks = []; for (let k = 0; k < sk.park.length; k += 1 + sk.park[k] * 2) parks.push(sk.park.slice(k + 1, k + 1 + sk.park[k] * 2)); let pmin = 1e9; for (const p of parks) for (let q = 0; q < p.length; q += 2) pmin = Math.min(pmin, near(p[q], p[q + 1]).off);
+    const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_', L = sk.tla, g = []; for (let p = 0; p < L.rle.length;) { const v = A.indexOf(L.rle[p++]); let n = (v & 15) + 1; if ((v & 15) === 15) { let e; do { e = A.indexOf(L.rle[p++]); n += e; } while (e === 63); } for (let k = 0; k < n; k++) g.push(v >> 4); }
+    const grey = g.filter(v => v === 1).length / g.length;
+    check('scenery: 8 paved car parks (OSM) 20 m or more from the asphalt; the ground\'s classes (Sentinel-2, 10 m) fill their grid, a tenth to a third of it the bare grey belt', parks.length === 8 && pmin > 20 && g.length === L.nx * L.nz && L.cell === 10 && grey > 0.1 && grey < 0.34, `${parks.length} parks, nearest ${pmin.toFixed(0)} m; ${g.length} of ${L.nx * L.nz} cells, ${(grey * 100).toFixed(0)} % grey`); }
   const D = def.dem, bin = Buffer.from(D.b64, 'base64'); let nSea = 0, north = 0;
   for (let j = 0; j < D.nz; j++) for (let i = 0; i < D.nx; i++) if (D.lo + bin[j * D.nx + i] * D.step < sk.sea.y - 0.5) { nSea++; if (D.z0 + j * D.cell < sk.sea.z0) north++; }
   check('scenery: the sea at the finish line\'s height below it (4-5 m), the terrain\'s sea cells under it (1000 or more, none north of the plane\'s edge), the hills on the horizon (def.far, 10 rings to 11.5 km)',
@@ -89,6 +98,14 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
   const polys = (S) => { let n = 0; for (let k = 0; k < (S || []).length; k += 1 + S[k] * 2) n++; return n; }, nB = polys(sk.beach), nK = polys(sk.cliff);
   check('scenery: the coast (OSM): the beaches\' outlines (3 or more, the sand) and the cliffs (1 or more, the rock) on the terrain, the sea\'s plane over the bay to the west (its north edge z < 200 m)',
     nB >= 3 && nK >= 1 && sk.sea.z0 < 200 && sk.sea.d > 4600, `${nB} beaches, ${nK} cliffs, the sea from z ${sk.sea.z0} (${sk.sea.d} m)`);
+  // the tidal bay west of the lap (OSM natural=bay, way 127738544): its outline, how near the lap it comes, the terrain in it partly under the sea's plane
+  const M = sk.mud || [], bay = []; for (let q = 0; q < (M[0] || 0); q++) bay.push([M[1 + q * 2], M[2 + q * 2]]);
+  let bo = { off: 1e9 }, wet = 0, inBay = 0; for (const [x, z] of bay) { const q = near(x, z); if (q.off < bo.off) bo = q; }
+  for (let j = 0; j < D.nz; j++) for (let i = 0; i < D.nx; i++) { const x = D.x0 + i * D.cell, z = D.z0 + j * D.cell; let ins = false;
+    for (let q = 0, r = bay.length - 1; q < bay.length; r = q++) { const [ax, az] = bay[q], [bx, bz] = bay[r]; if ((az > z) !== (bz > z) && x < (bx - ax) * (z - az) / (bz - az) + ax) ins = !ins; }
+    if (ins) { inBay++; if (D.lo + bin[j * D.nx + i] * D.step < sk.sea.y) wet++; } }
+  check('scenery: the tidal bay west of the lap (OSM): one outline, 80-105 m left of the road at its nearest, between 2400 and 2520 m, 15-60 % of its ground under the sea\'s level, the rest mud flats',
+    polys(M) === 1 && bay.length > 50 && bo.off > 80 && bo.off < 105 && bo.lat < 0 && bo.d > 2400 && bo.d < 2520 && inBay > 300 && wet / inBay > 0.15 && wet / inBay < 0.6, `${bay.length} points, ${bo.off.toFixed(0)} m at ${Math.round(bo.d)} m, ${wet} of ${inBay} cells under the sea`);
   const ways = (S) => { let nr = 0, np = 0, inb = 0, short = 0; for (let k = 0; k < S.length;) { const m = S[k]; nr++; if (m < 2) short++;
     for (let q = 0; q < m; q++) { const qq = near(S[k + 1 + q * 2], S[k + 2 + q * 2]); np++; if (Math.abs(qq.lat) < (qq.lat > 0 ? T.br[qq.i] : T.bl[qq.i])) inb++; } k += 1 + m * 2; } return { nr, np, inb, short }; };
   const sv = ways(sk.svc), tr = ways(sk.trk);
@@ -99,6 +116,11 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
     for (let q = 0; q < m && !cul; q++) { const qq = near(S[k + 2 + q * 2], S[k + 3 + q * 2]); if (Math.abs(qq.lat) < (qq.lat > 0 ? T.br[qq.i] : T.bl[qq.i])) st.inb++; } k += 2 + m * 2; }
   check('scenery: 10 or more streams (OSM waterway=stream), each of 2 points or more, 5 or more of them in culverts under the roads, no open stream inside the barriers; 1 or more bridges (bridge=yes), each of 2 points or more',
     st.nr >= 10 && !st.short && st.cul >= 5 && !st.inb && bg.nr >= 1 && !bg.short, `${st.nr} streams, ${st.cul} in culverts, ${st.inb} open points inside the barriers, ${bg.nr} bridges`);
+  const open = []; for (let k = 0; k < S.length; k += 2 + S[k] * 2) if (!S[k + 1]) for (let q = 0; q + 1 < S[k]; q++) open.push([0, 1, 2, 3].map(j => S[k + 2 + q * 2 + j]));   // (the open streams' pieces)
+  const Z = def.zivali, eg = (Z.prizori || []).map(e => { const i = T.idx((T.startS || 0) + e.m), o = e.side * ((e.side > 0 ? T.br[i] : T.bl[i]) + e.b), x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o;
+    return Math.min(...open.map(([ax, az, bx, bz]) => { const dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(x - ax - dx * t, z - az - dz * t); })); });
+  check('animals: none by the track but the egrets: one flock or more, each within 3 m of an open stream, 3-20 m past the barrier',
+    !Z.a.length && eg.length >= 1 && Z.prizori.every(e => e.kind === 'egret' && !e.with && e.n >= 3 && e.b >= 3 && e.b <= 20) && eg.every(d => d <= 3), eg.map((d, j) => `${Z.prizori[j].n} at ${Z.prizori[j].m} m, ${d.toFixed(1)} m from the stream`).join('; '));
   const words = JSON.stringify([def.name, def.desc, def.en, def.names, def.stands.map(s => s[7])]);
   check('names: only places and plain descriptions (no name of the circuit, its area, its races or sponsors)', !/mandalika|pertamina|formula|grand prix|\bgp\b|motogp|superbike|sirkuit/i.test(words));
 }
