@@ -74,7 +74,8 @@
     }
     houses = blds;
     for (let k = 0; k < FIELD.length; k += 2) exclPush(FIELD[k], FIELD[k + 1], 6.2);   // (no tree in the cane)
-    { const [a, , m] = PARK_Q; for (const [u, v] of [a, m]) exclPush(u + (2392.8 - u) * 0.25, v + (955.1 - v) * 0.25, 9); }   // (the bigger car park's two ends)
+    { const [a, , m] = PARK_Q; for (const [u, v] of [a, m]) exclPush(u + (2392.8 - u) * 0.25, v + (955.1 - v) * 0.25, 9);
+      for (let k = 0; k <= 10; k++) for (const w of [0.12, 0.88]) { const t = k / 10, [A, B, C, E] = PARK_Q, e = (f, g, q) => f[q] + (g[q] - f[q]) * t; exclPush(e(A, B, 0) * (1 - w) + e(E, C, 0) * w, e(A, B, 1) * (1 - w) + e(E, C, 1) * w, 5); } }   // (the bigger car park: its two ends, and no bush on its surface)
     const D = P.D, dem = (x, z) => { const i = clamp(Math.round((x - D.x0) / D.cell), 0, D.nx - 1), j = clamp(Math.round((z - D.z0) / D.cell), 0, D.nz - 1); return P.dem[j * D.nx + i]; };
     const low = [-1, 1].map(sd => { const [x, z] = atS(VIEW_S, sd, 30); return dem(x, z); }), sd = low[0] < low[1] ? -1 : 1;
     const [x, z, hd, , i] = atS(VIEW_S, sd, 4.5);
@@ -147,7 +148,7 @@
      the short access road at s ~3030): an even, dark surface with straight edges (no lines: none in the source) laid on the builder's level plots, a way in (from the
      access roads, def.stranske: the small one's from the end of its own, the bigger one's by the map's short link from the one at s ~4368), a few cars in light paint, parked square to the road. [half the length, half the width, the
      cars' places along it, the way in: from, to along it, from, to across it, or the link's points x, z]. The surface's material is not in the source ---- */
-  const PARKS = [[20, 7, [-13, -7.5, 4.5, 10], [2358.3, 991.2, 2371.2, 979.5, 2380.6, 965.6]], [6, 5.5, [-2.6, 2.4], [-11, -6, -6.5, -2.5]]], PARK_C = [0.38, 0.38, 0.385];
+  const PARKS = [[20, 7, [-13, -7.5, 4.5, 10], [2358.3, 991.2, 2371.2, 979.5, 2380.6, 965.6]], [6, 5.5, [-2.6, 2.4], [1238.9, 454.3, 1238, 455.9, 1236.4, 461.5]]], PARK_C = [0.38, 0.38, 0.385];
   const PARK_Q = [[2365.3, 967.8], [2409.2, 929.7], [2420.1, 942], [2376.1, 980.2]];   // (the bigger one's outline, OpenStreetMap)
   const PARK_CARS = [[0.92, 0.92, 0.9], [0.62, 0.74, 0.86], [0.82, 0.8, 0.7], [0.74, 0.76, 0.78]];   // (light paint only)
   function carParks(scen, pulls, st) {
