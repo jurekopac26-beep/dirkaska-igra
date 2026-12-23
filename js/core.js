@@ -1896,27 +1896,29 @@ const Core = (function () {
   /* ---------------------------------------------------------------------
      CAR MODELS
      --------------------------------------------------------------------- */
+  // VORTEX, PICO and STREGA (O-7-21, 7. 12. 2026) are retired as the model at index 5 below (heirs RIS G, LEV S, MERJASEC V8): kept
+  // in their places with their physics, so old saves, records, ghosts, the police car (a VORTEX), the rivals' field (aiModel) and the missions still find them
   const MODELS = [
     { id: 'kaze', name: 'KAZE RS', drive: 'FR', desc: 'Zadnji pogon, rojen za drift',
       mass: 1240, a: 1.20, b: 1.30, hcg: 0.46, kI: 1.22, kw: 262, redline: 7800, idle: 950,
       gears: [3.20, 2.08, 1.50, 1.17, 0.95, 0.80], final: 4.1, rw: 0.31,
       gripF: 1.0, gripR: 1.075, cDrag: 0.42, down: 0.20, brake: 11.5, steerMax: 0.62,
       driftLoss: 0.3, len: 4.35, wid: 1.78, body: 'coupe', stats: { power: 7, grip: 6, weight: 6, drift: 9 } },
-    { id: 'vortex', name: 'VORTEX 4WD', drive: 'AWD', desc: 'Štirikolesni pogon, stabilen in hiter',
+    { id: 'vortex', name: 'RIS G', drive: 'AWD', desc: 'Upokojen model: nadomešča ga RIS G',
       mass: 1400, a: 1.25, b: 1.35, hcg: 0.48, kI: 1.25, kw: 297, redline: 7300, idle: 900,
       gears: [3.35, 2.10, 1.52, 1.18, 0.96, 0.81], final: 4.0, rw: 0.32,
       gripF: 1.02, gripR: 1.10, cDrag: 0.44, down: 0.24, brake: 11.8, steerMax: 0.6,
-      driftLoss: 0.34, len: 4.55, wid: 1.80, body: 'sedan', stats: { power: 8, grip: 9, weight: 4, drift: 5 } },
-    { id: 'pico', name: 'PICO TURBO', drive: 'FF', desc: 'Lahek hatchback s prednjim pogonom',
+      driftLoss: 0.34, len: 4.55, wid: 1.80, body: 'sedan', retired: true, heir: 'ris', stats: { power: 8, grip: 9, weight: 4, drift: 5 } },
+    { id: 'pico', name: 'LEV S', drive: 'FF', desc: 'Upokojen model: nadomešča ga LEV S',
       mass: 1040, a: 1.02, b: 1.40, hcg: 0.47, kI: 1.12, kw: 214, redline: 8200, idle: 1000,
       gears: [3.45, 2.20, 1.58, 1.22, 0.99, 0.84], final: 4.3, rw: 0.30,
       gripF: 1.04, gripR: 1.12, cDrag: 0.40, down: 0.16, brake: 12.0, steerMax: 0.64,
-      driftLoss: 0.38, len: 3.95, wid: 1.70, body: 'hatch', stats: { power: 5, grip: 8, weight: 9, drift: 4 } },
-    { id: 'strega', name: 'STREGA MR', drive: 'MR', desc: 'Motor na sredini, živahen in oster',
+      driftLoss: 0.38, len: 3.95, wid: 1.70, body: 'hatch', retired: true, heir: 'levs', stats: { power: 5, grip: 8, weight: 9, drift: 4 } },
+    { id: 'strega', name: 'MERJASEC V8', drive: 'MR', desc: 'Upokojen model: nadomešča ga MERJASEC V8',
       mass: 1180, a: 1.34, b: 1.12, hcg: 0.44, kI: 1.12, kw: 283, redline: 8300, idle: 1000,
       gears: [3.10, 2.05, 1.50, 1.18, 0.97, 0.82], final: 4.1, rw: 0.31,
       gripF: 1.0, gripR: 1.07, cDrag: 0.38, down: 0.26, brake: 12.2, steerMax: 0.6,
-      driftLoss: 0.27, len: 4.2, wid: 1.82, body: 'wedge', stats: { power: 8, grip: 7, weight: 7, drift: 7 } },
+      driftLoss: 0.27, len: 4.2, wid: 1.82, body: 'wedge', retired: true, heir: 'merjasec', stats: { power: 8, grip: 7, weight: 7, drift: 7 } },
   ];
   // the player's rally car (from the user's reference image): 80s 4WD rally hatchback, number 7
   MODELS.push({ id: 'rally', name: 'BURJA R7', drive: 'AWD', driftDR: 1, desc: 'Relijski dirkač, pogon na vsa kolesa',
@@ -2340,13 +2342,36 @@ const Core = (function () {
   // body, engine 0..1, 1 as new; js/game.js careerCond): the body's knocks as damage spread over the car (at most half: it still drives)
   // with a few old dents (old: drawn, no glass, chips or parts off), the engine's wear as power (down to 88 %), the dirt the renderer's
   // to start with (c.dirt0)
-  function careerWear(c, cond) {
+  // the point 16 A (the user's, 20. 12. 2026): all a race's damage stays on the career's car till the garage's Karoserija or Popoln service:
+  // its dents where they were (DLOG, at most DLOG_N), the lamps and the panes broken, the parts off (not the wheels, not the spares: an
+  // off wheel ends the race, the crew fits a new one), the roof; drawn only (the parts off leave nothing on the road; the grip, the downforce
+  // and the engine stay careerWear's): wreckOf at the finish (js/game.js careerAfter), wreckWear at the next start (careerCond)
+  const DLOG_N = 16, num = (v) => Number.isFinite(+v) ? +v : 0, r2 = (v) => Math.round(v * 100) / 100;
+  const DLOG = new WeakMap();   // (kept off the car's own keys: its shape and the golden hashes as they were)
+  const dLog = (c, d) => { let L = DLOG.get(c); if (!L) DLOG.set(c, L = []); if (L.length < DLOG_N) L.push({ lx: d.lx, lz: d.lz, amt: d.amt }); };
+  const keptOff = (P) => !!P && P.wh == null && !P.spare && !P.tl;
+  function wreckOf(c) {
+    if (!c || !c.dmgMode) return null;
+    const PT = partsOf(c.m), lost = Object.keys(c.lost || {}).filter(n => keptOff(PT[n])), d = (DLOG.get(c) || []).map(e => [r2(e.lx), r2(e.lz), r2(e.amt)]);
+    const lo = (c.lightOut || []).map(v => v ? 1 : 0), wo = (c.winOut || []).map(v => v ? 1 : 0), rf = r2(c.roofDmg || 0);
+    return d.length || lost.length || lo.some(Boolean) || wo.some(Boolean) || rf > 0 ? { d, lo, wo, lost, rf } : null;
+  }
+  function wreckWear(c, w) {
+    const PT = partsOf(c.m);
+    for (let k = 0; k < 4; k++) { if (w.lo && w.lo[k]) c.lightOut[k] = 1; if (w.wo && w.wo[k]) c.winOut[k] = 1; }
+    c.roofDmg = Math.max(c.roofDmg || 0, clamp(num(w.rf), 0, 1));
+    for (const n of Array.isArray(w.lost) ? w.lost : []) if (keptOff(PT[n])) c.lost[n] = 1;   // (no c.detach: no piece on the road)
+  }
+  function careerWear(c, cond, wreck) {
     if (!c || !cond) return;
     const v = (x) => Number.isFinite(x) ? clamp(1 - x, 0, 1) : 0, b = Math.min(0.5, v(cond.body)), e = v(cond.engine);
     if (b > 0.01 && c.dmgMode) {
       applyDamage(c, b / ((c.dmgK || 1) * (c.m.dmgK || 1)));
       const L = c.m.len * 0.5, W = c.m.wid * 0.5;
-      for (const [x, z, k] of [[0.85, -0.7, 0.45], [-0.8, 0.6, 0.35], [0.1, 1, 0.25]]) c.dents.push({ lx: L * x, lz: W * z, amt: b * k, old: true });
+      const D = wreck && Array.isArray(wreck.d) && wreck.d.length ? wreck.d.slice(0, DLOG_N).map(e => ({ lx: num(e[0]), lz: num(e[1]), amt: clamp(num(e[2]), 0, 0.6) }))
+        : [[0.85, -0.7, 0.45], [-0.8, 0.6, 0.35], [0.1, 1, 0.25]].map(([x, z, k]) => ({ lx: L * x, lz: W * z, amt: b * k }));
+      for (const d of D) { c.dents.push(Object.assign({ old: true }, d)); if (wreck) dLog(c, d); }   // (the race's own dents, the garage's point 16 A; else three made up)
+      if (wreck) wreckWear(c, wreck);
     }
     if (e > 0.01) { const M = Object.assign({}, c.m, { kw: c.m.kw * (1 - 0.12 * e) }); M.Tmax = M.kw * 1000 / (M.redline * TAU / 60 * tqShape(1.0)); c.m = M; }
     c.dirt0 = v(cond.clean);
@@ -3797,6 +3822,7 @@ const Core = (function () {
     const zone = Math.abs(lx) / hl >= Math.abs(lz) / hw ? (lx >= 0 ? 0 : 1) : (lz < 0 ? 2 : 3);
     c.dz[zone] = Math.min(1, c.dz[zone] + amt * 1.7);
     if (c.dents.length < 24) c.dents.push({ lx, lz, amt });
+    dLog(c, { lx, lz, amt });   // (the race's dents kept for the garage: point 16 A)
     if (XR.glass && amt >= GLASS.amt && (c.glassN || 0) < GLASS.perCar) {   // (Razbijanje: šipe: a pane broken by it, its glass on the road there: Race._glassStep)
       c.glassN = (c.glassN || 0) + 1; const gh = Math.cos(c.h), gs = Math.sin(c.h); (c.glassReq || (c.glassReq = [])).push(c.x + lx * gh - lz * gs, c.z + lx * gs + lz * gh); }
     // corner damage (FL, FR, RL, RR): a solid hit on a corner breaks that corner's light (a breakable vehicle, kitParts: the reach of a
@@ -6676,9 +6702,9 @@ const Core = (function () {
   // road behind them; a car over a log is jolted and slowed (a patrol car's tyres burst). Everything by the game's difficulty: POL_DIFF.
   const POL_UPG = { motor: 3, gume: 2, zavore: 2, aero: 1 };
   // the police's motorbike (a Car narrow and light, drawn on two wheels) and van (long and heavy; it only ever stands across the road)
-  const POL_MOTO = Object.assign({}, MODELS[3], { id: 'polmoto', name: 'POLICIJA', drive: 'MR', mass: 340, a: 0.7, b: 0.74, hcg: 0.6, kI: 0.78, kw: 110, redline: 10500, idle: 1300,
+  const POL_MOTO = Object.assign({}, MODELS[3], { id: 'polmoto', name: 'POLICIJA', retired: false, heir: null, drive: 'MR', mass: 340, a: 0.7, b: 0.74, hcg: 0.6, kI: 0.78, kw: 110, redline: 10500, idle: 1300,
     gears: [2.9, 2.1, 1.66, 1.38, 1.18, 1.04], final: 3.6, rw: 0.3, gripF: 1.12, gripR: 1.16, cDrag: 0.32, down: 0.08, brake: 12.5, steerMax: 0.66, driftLoss: 0.3, len: 2.2, wid: 0.8, body: 'moto', stats: null });
-  const POL_VAN = Object.assign({}, MODELS[1], { id: 'polvan', name: 'POLICIJA', drive: 'FF', mass: 2600, a: 1.55, b: 1.75, hcg: 0.8, kI: 1.4, kw: 120, len: 5.3, wid: 2.0, body: 'van', stats: null });
+  const POL_VAN = Object.assign({}, MODELS[1], { id: 'polvan', name: 'POLICIJA', retired: false, heir: null, drive: 'FF', mass: 2600, a: 1.55, b: 1.75, hcg: 0.8, kI: 1.4, kw: 120, len: 5.3, wid: 2.0, body: 'van', stats: null });
   for (const M of [POL_MOTO, POL_VAN]) M.Tmax = M.kw * 1000 / (M.redline * TAU / 60 * tqShape(1.0));
   ARC.polmoto = { amax: 1.9, kv: 2.4, bscale: 0.8, rmin: 3.2 }; ARC.polvan = { amax: 1.5, kv: 1.8, bscale: 0.8, rmin: 6 };
   CSP.polmoto = { bx: 0.1, coast: -0.08, thr: -0.02, liftP: 0, pwr: 0.02, out: 0.9, turn: 1.2, w: 1.12 };
@@ -7492,7 +7518,7 @@ const Core = (function () {
   }
   const fieldOf = (pm) => pm ? modelsOf(pm.field) : null;
   function aiModel(k, pm, n) {
-    const F = fieldOf(pm); if (!F) return MODELS[(k * 3 + 1) % 4];
+    const F = fieldOf(pm); if (!F) return MODELS[(k * 3 + 1) % 4];   // (the retired ones among them too, by the user's choice: the rivals' field and its crashes stay as they were)
     const L = modelsOf(pm.fill), h = pm.fieldN; if (!L || !h || !(n > h)) return F[k % F.length];
     const j = Math.floor(k * h / n);   // (its own cars before driver k)
     return (k * h) % n < h ? F[j % F.length] : L[(k - j - 1) % L.length];
@@ -9417,7 +9443,7 @@ const Core = (function () {
       if (c.isPlayer) c.secEv = [k, st, col];
     }
     repairCar(c) {   // good as new: body, panels, lamps, glass; the renderer rebuilds the car when repairN changes (shown bit by bit over the stop before it: REPAIR)
-      c.dmg = 0; c.dz = [0, 0, 0, 0]; c.dents = []; c.cd = [0, 0, 0, 0]; c.lightOut = [0, 0, 0, 0]; c.lamp1 = 0; c.glassN = 0; c.lost = {}; c.detach = []; c.winOut = [0, 0, 0, 0]; c.roofDmg = 0;
+      c.dmg = 0; c.dz = [0, 0, 0, 0]; c.dents = []; DLOG.delete(c); c.cd = [0, 0, 0, 0]; c.lightOut = [0, 0, 0, 0]; c.lamp1 = 0; c.glassN = 0; c.lost = {}; c.detach = []; c.winOut = [0, 0, 0, 0]; c.roofDmg = 0;
       if (c.aeroK0 != null) c.aeroK = c.aeroK0;   // (new wings)
       if (c.wreck) wreck0(c.wreck);   // (a kit vehicle: its wheels back on, no wreck to shed; a retirement stays)
       if (c.flt) { c.flt.pw = -1; c.flt.pk = 0; }   // (failures: a new tyre for a cut one)
@@ -9437,7 +9463,7 @@ const Core = (function () {
       c.lightOut = [0, 0, 0, 0]; c.lamp1 = 0; c.glassN = 0; c.winOut = [0, 0, 0, 0]; c.lost = {}; c.detach = [];
       if (c.aeroK0 != null) c.aeroK = c.aeroK0;   // (new wings)
       if (W) wreck0(W);
-      c.dents = []; [[hl * 0.85, 0], [-hl * 0.85, 0], [0, -hw], [0, hw]].forEach(([lx, lz], i) => { if (c.dz[i] > 0.03) c.dents.push({ lx, lz, amt: Math.min(0.35, c.dz[i] / 1.7) }); });   // (applyDamage's zone takes 1.7 x a knock)
+      c.dents = []; [[hl * 0.85, 0], [-hl * 0.85, 0], [0, -hw], [0, hw]].forEach(([lx, lz], i) => { if (c.dz[i] > 0.03) c.dents.push({ lx, lz, amt: Math.min(0.35, c.dz[i] / 1.7) }); }); DLOG.set(c, c.dents.map(d => ({ lx: d.lx, lz: d.lz, amt: d.amt })));   // (applyDamage's zone takes 1.7 x a knock)
       c.repairN = (c.repairN || 0) + 1;
     }
 
@@ -9781,7 +9807,7 @@ const Core = (function () {
   const champKeys = (nAI) => [PLAYER_KEY].concat(Array.from({ length: nAI }, (_, k) => aiDriver(k).name));
 
   /* ---------------------------------------------------------------------
-     CAREER (kariera): prize money from races buys cars and upgrades. Start with 10 000 coins and the PICO TURBO. The prices are real ones
+     CAREER (kariera): prize money from races buys cars and upgrades. Start with 10 000 coins and the LEV S. The prices are real ones
      (1 coin = 1 EUR; the user's choice 3. 11. 2026, nacrti/odlocitve.md): a car what such a car costs new (a classic: one kept well; a
      vehicle not in the table: its def's price). The prize by the finishing place (the winner 15 000, the last of 13 750; in a bigger
      field the 13th and later 750), more for a longer race (by the distance: a 2 km race 0.6x, 8 km 1x, up to 2.5x) and a harder field
@@ -9792,7 +9818,7 @@ const Core = (function () {
      parts are free)
      --------------------------------------------------------------------- */
   const CAREER = {
-    start: 10000, car0: 'pico',
+    start: 10000, car0: 'levs',
     car: { pico: 48000, p206: 36000, kaze: 62000, muscle: 68000, strega: 95000, vortex: 78000, truck: 350000, rally: 400000, ev: 160000, formula: 650000, lm: 600000,
       miska: 35000, kolibri: 12000, raketa: 22000, levs: 36000, levk: 40000, lisica: 18000, sokol: 65000, panter: 125000, jelen: 280000, modras: 260000, perun: 500000,
       skorpijon: 1400000, jastreb: 130000, gad: 190000, blisk: 450000, lev: 800000, zmaj: 1200000, hrosc: 28000, medved: 190000, gozdar: 300000, pescenjak: 500000,
@@ -10068,8 +10094,8 @@ const Core = (function () {
 
   return { ways, EN, Endless, setCrash, XR, setTest, TX, KV, KV_IDS, XROLL, crashCollide, CRASH, G, clamp, lerp, wrapPi, sstep, rng, LAUNCH, launchSev, PIT_LAUNCH, Track, BB, RUB, TCOLD, noteGrade, codrvSay, codrvCap, codrvRoad, CD_CAP, CD_EN, CD_MAX, CD_MAX2, TRACK_DEF, PIKES_DEF, TRACKS, MODELS, PROMET, PROMET_SKIPPED, PROMET_SETS, prometOf, prometKeys, prometAdd: registerPromet, ASSISTS, autoBrake, AB, Car, Race, wallCollide, carCollide, aiControl, stubDrive, stubPlace, DRIVER_NAMES, driverChar, UPG, upgMods, upgStats, applyDeli, dressOnly, lookWire, lookRead, CSK, CSP, CSASSIST, CSSURF, NVK, NVASSIST,
     aiDriver, CHAMPS, CHAMP_PTS, PLAYER_KEY, champPoints, champTable, champKeys, tyreFor, TYRE_GRIP, TYRE_BRK, WET, WET_BRK, COLD, TYRE_CMP, cmpFor, STRAT, TYRE_WORN, TYRE_CLIFF, TYRE_BURST, TYRE_WMAX, tyreCliff, tyreCliff4, tyreWear4, tyreW4, TW4, RAIN_STOP, CAREER, careerPrize, careerCarK, careerUpgPrice,
-    TEZA, DEFS, DEFS_SKIPPED, CATS, SND_KINDS, PARTS, PART_SETS, partsOf, SPARE, applyDamage, careerWear, detachPart, DEB, KT, ktGrip, ktWear, wreckCar, maskHeld, aiModel, fieldSize, statsOf, ARC, heirOf, fuelTank, REPAIR, repairU, BAY, RED, LOD, quickArgs, HAPTIC, CREW_U, Haptic, PIT_V, stopDur, stopJobs, keepTyres, NEED_DMG, TLK, tlPlace, tlPose, voznjaFaze, voznjaIzSloga, voznjaOdmik,
-    MAN, manRev, DRAG, PWR_MULT };
+    TEZA, DEFS, DEFS_SKIPPED, CATS, SND_KINDS, PARTS, PART_SETS, partsOf, SPARE, applyDamage, careerWear, wreckOf, wreckWear, detachPart, DEB, KT, ktGrip, ktWear, wreckCar, maskHeld, aiModel, fieldSize, statsOf, ARC, heirOf, fuelTank, REPAIR, repairU, BAY, RED, LOD, quickArgs, HAPTIC, CREW_U, Haptic, PIT_V, stopDur, stopJobs, keepTyres, NEED_DMG, TLK, tlPlace, tlPose, voznjaFaze, voznjaIzSloga, voznjaOdmik,
+    MAN, manRev, DRAG, PWR_MULT, SW_DRAG };
 })();
 
 
