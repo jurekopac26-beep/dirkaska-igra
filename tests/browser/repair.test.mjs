@@ -94,6 +94,40 @@ try {
     T.check('KOLIBRI in the new crash mode: the table\'s broken glass back with the panes (its overlay hidden, the cut triangles drawn again from u 0.1)', x.steps.filter(q => q.u >= 0.1).every(q => !q.cut && !q.overlay), x.steps.map(q => `${q.u}:${+q.cut}${+q.overlay}`).join(' '));
     T.check('KOLIBRI in the new crash mode: no page errors', !er.length, er.slice(0, 5).join(' | '));
   }
+
+  // The game as it is (no switch of the new crash mode): a kit car's broken pane is open (the user's choice of 14. 12. 2026: the whole pane
+  // cracks at the blow, half of it falls out, more with the side's further damage) and the repair puts the glass back.
+  {
+    const { page: pg, errors: er, ctx } = await openGame(browser, srv.base + '/index.html', { quality: 'high', shadows: 1, camera: 'chase', zoom: 1.2, damage: 2, carDet: 'normal' }, undefined, { seed: 777 });
+    await pg.evaluate(() => { const g = window.__game; g.S.car = Core.MODELS.findIndex(m => m.id === 'kolibri'); });
+    await startTrack(pg, 'gozd');
+    const x = await pg.evaluate(() => {
+      const g = window.__game, P = g.race.player; g.pause();
+      const fr = () => Render.frame(1 / 60, 1, P, g.S.camera, {});
+      g.sim(1, true); fr();
+      const v0 = Render.viewOf(P), vis = () => !!(v0.xtO && v0.xtO.mesh.visible), n = () => (v0.xtO && v0.xtO.mesh.visible ? v0.xtO.g.drawRange.count : 0), st = () => (v0.xtP && v0.xtP.DL ? v0.xtP.DL.st : 0);   // (st: the share of the left door's pane out of its frame)
+      const whole = { overlay: vis(), cut: !!v0.xtCut };
+      let k = 0; while (!P.winOut[2] && k < 60) { Core.applyDamage(P, 0.05, 0, -P.m.wid / 2); k++; fr(); }
+      for (let i = 0; i < 3; i++) fr();
+      const first = { out: P.winOut.join(''), dmg: +P.dmg.toFixed(3), dz: +P.dz[2].toFixed(3), overlay: vis(), cut: !!v0.xtCut, idx: n(), st: st() };
+      for (let i = 0; i < 12 && P.dz[2] < 0.42 + 0.31 && P.dmg < 0.9; i++) { Core.applyDamage(P, 0.05, 0, -P.m.wid / 2); fr(); }
+      for (let i = 0; i < 3; i++) fr();
+      const more = { dmg: +P.dmg.toFixed(3), dz: +P.dz[2].toFixed(3), overlay: vis(), idx: n(), st: st() };
+      P.pitState = 'repair'; P.pitDur = 4; P.pitT = 0.5 * P.pitDur; fr();
+      const mid = { overlay: vis(), cut: !!Render.viewOf(P).xtCut };
+      g.race.repairCar(P); P.pitState = 'done'; fr(); P.pitState = null; fr();
+      const v1 = Render.viewOf(P), after = { fresh: v1 !== v0, overlay: !!(v1.xtO && v1.xtO.mesh.visible), cut: !!v1.xtCut, out: P.winOut.join('') };
+      g.resume();
+      return { whole, first, more, mid, after };
+    });
+    await ctx.close();
+    console.log(`KOLIBRI (razbita šipa, igra): ${JSON.stringify(x)}`);
+    T.check('KOLIBRI in the game as it is: whole panes, no broken-glass overlay', !x.whole.overlay && !x.whole.cut, JSON.stringify(x.whole));
+    T.check('KOLIBRI in the game as it is: the blow that breaks the left panes opens them (the panes cut from the body, half of the door pane out, the cracked rest drawn)', x.first.out[2] === '1' && x.first.overlay && x.first.cut && x.first.idx > 0 && x.first.st === 0.5, JSON.stringify(x.first));
+    T.check('KOLIBRI in the game as it is: further blows to that side leave less glass in the frame', x.more.overlay && x.more.idx > 0 && x.more.st > x.first.st, `${x.first.st} < ${x.more.st}`);
+    T.check('KOLIBRI in the game as it is: the repair puts the panes back (the overlay hidden half-way, a fresh whole view after)', !x.mid.overlay && !x.mid.cut && x.after.fresh && !x.after.overlay && !x.after.cut && !/1/.test(x.after.out), JSON.stringify([x.mid, x.after]));
+    T.check('KOLIBRI in the game as it is: no page errors', !er.length, er.slice(0, 5).join(' | '));
+  }
 } finally {
   await browser.close(); await srv.close();
 }
