@@ -1,0 +1,191 @@
+# Ena osvežitev golden, razdeljena na vzporedne dele (kliče jo samo golden.yml, ki drži mesto in vrsto za celo osvežitev; zato tu ni concurrency:
+# deli iste osvežitve bi čakali drug na drugega). Razdelitev → deli (največ 3, vsak samo svoje proge, brez pravice pisanja) → Združitev: preveri, da so
+# osvežene vse proge in da ni spremenjeno nič drugega, nato en commit. Če kateri del pade, commita ni; »Re-run failed jobs« ponovi samo padle dele.
+# Logika: tools/golden-deli.js (z main, tudi za starejše veje), test tests/golden-orodja.test.js; število delov: docs/krog-testov.md.
+name: Osvežitev golden po delih
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: 'Veja, na katero gre commit'
+        type: string
+        required: true
+      proge:
+        description: 'Id-ji prog z vejico (prazno = vse in trki.json; »trki« = tudi trki.json)'
+        type: string
+        required: false
+        default: ''
+      odmrzni:
+        description: 'Zamrznjena proga za vpis v testne-proge.json (prazno = brez vpisa)'
+        type: string
+        required: false
+        default: ''
+      razlog:
+        description: 'Odločitev uporabnika za odmrznitev, z datumom'
+        type: string
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  razdeli:
+    name: Razdelitev
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      sha: ${{ steps.nacrt.outputs.sha }}
+      nacrt: ${{ steps.nacrt.outputs.nacrt }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          path: golden-orodje
+          sparse-checkout: tools
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - id: nacrt
+        name: Načrt delov
+        env:
+          IZBRANE: ${{ inputs.proge }}
+        run: |
+          nacrt=$(node golden-orodje/tools/golden-deli.js razdeli "$IZBRANE")
+          echo "nacrt=$nacrt" >> "$GITHUB_OUTPUT"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          printf '%s' "$nacrt" | jq -r '.deli[] | "- Del \(.st)/\(.od), ocena \(.min) min: \(.proge)\(if .trki then " + trki.json" else "" end)"' | tee -a "$GITHUB_STEP_SUMMARY"
+      # (tu in ne v združitvi: skripta je z veje, ta posel pa nima pravice pisanja; združitev preveri, da je spremenjena samo ta proga)
+      - name: Odmrznitev proge
+        env:
+          ODMRZNI: ${{ inputs.odmrzni }}
+          RAZLOG: ${{ inputs.razlog }}
+        run: |
+          [ -n "$ODMRZNI" ] || exit 0
+          rm -rf golden-orodje   # (njene tools/<proga>/ bi šle v seznam; ta posel je ne rabi več)
+          node tests/testne-proge.test.js --dovoli "$ODMRZNI" "$RAZLOG"
+          mkdir -p golden-izhod/odmrzni && cp tests/golden/testne-proge.json golden-izhod/odmrzni/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: golden-del-odmrzni
+          path: golden-izhod
+          if-no-files-found: ignore   # (brez odmrznitve)
+          retention-days: 3
+          overwrite: true
+
+  del:
+    name: Del ${{ matrix.del.st }}/${{ matrix.del.od }}
+    needs: razdeli
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120   # (vse proge: ~45 min na del, na počasnem stroju do ~60; cela osvežitev v enem delu je trajala 71–172 min)
+    strategy:
+      fail-fast: false
+      matrix:
+        del: ${{ fromJSON(needs.razdeli.outputs.nacrt).deli }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.razdeli.outputs.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          path: golden-orodje
+          sparse-checkout: tools
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps --only-shell chromium   # (world in perf tečeta v Chromium headless shell)
+      # (--only z več progami ne izbere nobene, zato golden in races za vsako posebej in po vrsti; ne z okoljem PROGE: to pri --update izbriše druge proge)
+      - name: Osvežitev prog tega dela
+        env:
+          TEST_SLOW: 2
+          MOJE: ${{ matrix.del.proge }}
+          PERF: ${{ matrix.del.perf }}
+          TRKI: ${{ matrix.del.trki }}
+        run: |
+          node golden-orodje/tools/golden-deli.js pripravi "$MOJE" "$PERF" "$TRKI"
+          # trki.json ni po progah: zapiše ga natanko en del (polna osvežitev ali »trki« na seznamu), prvi, da se napaka v trkih pokaže takoj
+          if [ "$TRKI" = true ]; then node tests/trki.test.js --update; fi
+          if [ -z "$MOJE" ]; then exit 0; fi   # (samo trki.json; prazen WORLD_ONLY bi pomenil vse proge)
+          for id in ${MOJE//,/ }; do
+            node tests/golden.test.js --update --only="$id"
+            node tests/races.test.js --update --only="$id"
+          done
+          WORLD_ONLY=$MOJE node tests/browser/world.test.mjs --update
+          PERF_ONLY=$PERF node tests/browser/perf.test.mjs --update
+      - name: Reference tega dela
+        env:
+          DEL: ${{ matrix.del.st }}
+        run: mkdir golden-izhod && cp -r tests/golden "golden-izhod/del-$DEL"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: golden-del-${{ matrix.del.st }}
+          path: golden-izhod
+          if-no-files-found: error
+          retention-days: 3
+          overwrite: true   # (ponovljen del)
+
+  zdruzi:
+    name: Združitev
+    needs: [razdeli, del]   # (samo, če so uspeli vsi deli)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.razdeli.outputs.sha }}
+      - uses: actions/checkout@v5
+        with:
+          path: golden-orodje
+          sparse-checkout: tools
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: golden-del-*
+          path: golden-izhod
+          merge-multiple: true
+      - name: Združitev in preverba
+        shell: bash   # (pipefail: izhod orodja, ne tee)
+        env:
+          NACRT: ${{ needs.razdeli.outputs.nacrt }}
+          ODMRZNI: ${{ inputs.odmrzni }}
+          RAZLOG: ${{ inputs.razlog }}
+        run: node golden-orodje/tools/golden-deli.js zdruzi "$NACRT" golden-izhod "$ODMRZNI" "$RAZLOG" 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Commit in push
+        env:
+          REF: ${{ inputs.ref }}
+          OSNOVA: ${{ needs.razdeli.outputs.sha }}
+        run: |
+          git add -A tests/golden
+          if git diff --cached --quiet; then echo "Golden je že sveže: nič za commit." | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          git diff --cached --stat
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -q -m 'golden: osvežitev (Actions)'
+          # golden velja samo za izmerjeno kodo (OSNOVA): na veji so med osveževanjem lahko prišli le golden in dokumenti. Vsak ukaz je v svoji
+          # vrstici (brez &&), da napaka ustavi posel; rebase gre na isti FETCH_HEAD, ki je preverjen; veja se lahko premakne še med tem, zato 3 poskusi
+          potisnjeno=
+          for poskus in 1 2 3; do
+            git fetch origin "refs/heads/$REF"
+            prepisana=
+            git merge-base --is-ancestor "$OSNOVA" FETCH_HEAD || prepisana=1
+            if [ -n "$prepisana" ]; then echo "Veja $REF je bila med osveževanjem prepisana: golden ni potisnjen, zaženi osvežitev znova." | tee -a "$GITHUB_STEP_SUMMARY"; exit 1; fi
+            drugo=$(git diff --no-renames --name-only "$OSNOVA" FETCH_HEAD -- . ':(exclude)tests/golden' ':(exclude)docs')
+            if [ -n "$drugo" ]; then printf 'Na veji %s se je med osveževanjem spremenila koda: golden (izmerjen na stari) ni potisnjen, zaženi osvežitev znova. Spremenjeno:\n%s\n' "$REF" "$drugo" | tee -a "$GITHUB_STEP_SUMMARY"; exit 1; fi
+            git rebase FETCH_HEAD
+            if git push origin "HEAD:refs/heads/$REF"; then potisnjeno=1; break; fi
+          done
+          if [ -z "$potisnjeno" ]; then echo "Push na vejo $REF ni uspel: golden ni potisnjen." | tee -a "$GITHUB_STEP_SUMMARY"; exit 1; fi
+          echo "Osvežen golden na veji $REF: $(git rev-parse --short HEAD)" | tee -a "$GITHUB_STEP_SUMMARY"
