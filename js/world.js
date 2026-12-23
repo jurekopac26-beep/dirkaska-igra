@@ -4084,7 +4084,8 @@ const World = (function () {
     o.nTufts = n1 + fl.addTo(grp, false);
   }
   // the bumps in the grass by the asphalt's edge, 0.4-3.6 m past it, on every track but the frozen ones (?grbine=0: without), in pieces of 60 m
-  // shown near the camera; the look only (the physics drives on its own ground, not on this layer)
+  // shown near the camera; the look only (the physics drives on its own ground, not on this layer). Before a barrier (T.bl, T.br, as the
+  // clumps of verge) the strip ends: flat from 0.8 m before it, none from 0.3 m before it, none behind it, none where no bump is left
   function grbine(o) {
     globalThis.GRBINE = null; GRB.M = null; if (!GRB.on()) return;
     let gm = null; o.root.traverse(m => { if (!gm && m.isMesh && m.material && !Array.isArray(m.material) && m.material.userData.grassLook) gm = m.material; });
@@ -4094,24 +4095,28 @@ const World = (function () {
     const grp = new THREE.Group(); grp.name = 'grbine';
     o.root.updateMatrixWorld(true); const vv = new THREE.Vector3();
     const gms = []; o.root.traverse(m => { if (m.isMesh && !m.isInstancedMesh && m.material && !Array.isArray(m.material) && (m === o.ground || m.material.userData.grassLook)) gms.push(m); });   // (the ground and the grass strips laid over it by the road)
-    const TG = triGrid(gms, M, false);   // (the strip lies on the lawn's own triangles: the exact height under each of its points)
-    const gc = o.ground && o.ground.geometry && o.ground.geometry.attributes.color, G = o.gGrid, END = (a) => clamp(Math.min(a, ns - a) / 3, 0, 1);   // (END: the bumps fade out to the strip's two ends, the start line's seam and an open track's ends)
+    const gc = o.ground && o.ground.geometry && o.ground.geometry.attributes.color, G = o.gGrid, own = !(G && gc);   // (own: a corridor builder's ground, not the default builder's grid)
+    const TG = triGrid(gms, M, own), END = (a) => clamp(Math.min(a, ns - a) / 3, 0, 1);   // (END: the bumps fade out to the strip's two ends, the start line's seam and an open track's ends)
     const near = []; let any = 0;
     for (const side of [-1, 1]) {
       const P = new Float32Array((ns + 1) * W * 3), UV = new Float32Array((ns + 1) * W * 2), C = new Float32Array((ns + 1) * W * 3), ok = new Uint8Array((ns + 1) * W), H = M.H[side < 0 ? 0 : 1];
+      const BR = side > 0 ? T.br : T.bl, room = new Float32Array(ns + 1), on = new Uint8Array(ns + 1);   // (room: from the asphalt's edge to the nearest barrier about the row; on: a row with a bump)
       for (let a = 0; a <= ns; a++) { GRB.row(M, a, R);
+        let bar = 1e9; if (BR) for (let j = R.i - 1; j <= R.i + 2; j++) bar = Math.min(bar, BR[T.open ? clamp(j, 0, T.N - 1) : (j + T.N) % T.N]); room[a] = bar - R.w;
         for (let b = 0; b <= nl; b++) { const d = R.w + a0 + b * dd, x = R.x + R.nx * d * side, z = R.z + R.nz * d * side, k = a * W + b;
-          P[k * 3] = x; P[k * 3 + 2] = z; if ((T.open && (a < 1 || a > ns - 1)) || T.surface(T.query(x, z, R.i, q)) !== 2 || pitRoadAt(x, z, 0.5)) continue;   // (an open track's very ends: the ground's own edge, no strip)
+          P[k * 3] = x; P[k * 3 + 2] = z; if (a0 + b * dd > room[a] - 0.3 || (T.open && (a < 1 || a > ns - 1)) || T.surface(T.query(x, z, R.i, q)) !== 2 || pitRoadAt(x, z, 0.5)) continue;   // (an open track's very ends: the ground's own edge, no strip)
           const y0 = TG.at(x, z, R.y); if (y0 === null) continue; ok[k] = 1; P[k * 3 + 1] = y0;
           UV[k * 2] = x / 14; UV[k * 2 + 1] = -z / 14;
-          let r = 1, g = 1, bl = 1; if (G && gc) { const ii = clamp(Math.round((x - G.x0) / G.cell), 0, G.nx), jj = clamp(Math.round((z - G.z0) / G.cell), 0, G.nz), kk = (jj * (G.nx + 1) + ii) * 3; r = gc.array[kk]; g = gc.array[kk + 1]; bl = gc.array[kk + 2]; }
+          let r = 1, g = 1, bl = 1; if (G && gc) { const ii = clamp(Math.round((x - G.x0) / G.cell), 0, G.nx), jj = clamp(Math.round((z - G.z0) / G.cell), 0, G.nz), kk = (jj * (G.nx + 1) + ii) * 3; r = gc.array[kk]; g = gc.array[kk + 1]; bl = gc.array[kk + 2]; } else { r = TG.TO[2]; g = TG.TO[3]; bl = TG.TO[4]; }   // (the lawn's own colour under the point: no lighter band)
           C[k * 3] = r; C[k * 3 + 1] = g; C[k * 3 + 2] = bl; } }
       const idx = [];
       for (let a = 0; a <= ns; a++) for (let b = 0; b <= nl; b++) { const k = a * W + b;   // the bump only where it and its neighbours are grass; its height fades in from the asphalt's edge
         let all = ok[k]; for (let da = -1; da <= 1 && all; da++) for (let db = -1; db <= 1; db++) { const aa = a + da, bb = b + db; if (aa < 0 || aa > ns || bb < 0 || bb > nl) continue; if (!ok[aa * W + bb]) { all = 0; break; } }
-        const fade = GRB.fade(a0 + b * dd) * END(a), bv = all ? bump(P[k * 3], P[k * 3 + 2]) * fade : 0, h = GRB.A * bv; H[k] = h;
+        const fade = GRB.fade(a0 + b * dd) * END(a) * clamp((room[a] - 0.8 - a0 - b * dd) / 0.6, 0, 1), bv = all ? bump(P[k * 3], P[k * 3 + 2]) * fade : 0, h = GRB.A * bv; H[k] = h; if (h > 0) on[a] = 1;
         P[k * 3 + 1] += 0.03 + h; const sh = all ? lerp(1, 0.62 + 0.6 * bv, fade) : 1; C[k * 3] = Math.min(1, C[k * 3] * sh); C[k * 3 + 1] = Math.min(1, C[k * 3 + 1] * sh); C[k * 3 + 2] = Math.min(1, C[k * 3 + 2] * sh);
-        if (a < ns && b < nl && ok[k] && ok[k + 1] && ok[k + W] && ok[k + W + 1]) { if (side < 0) idx.push(k, k + W, k + 1, k + 1, k + W, k + W + 1); else idx.push(k, k + 1, k + W, k + 1, k + W + 1, k + W); } }
+      }
+      for (let a = 0; a < ns; a++) if (on[a] || on[a + 1]) for (let b = 0; b < nl; b++) { const k = a * W + b;
+        if (ok[k] && ok[k + 1] && ok[k + W] && ok[k + W + 1]) { if (side < 0) idx.push(k, k + W, k + 1, k + 1, k + W, k + W + 1); else idx.push(k, k + 1, k + W, k + 1, k + W + 1, k + W); } }
       if (!idx.length) continue;
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setIndex(idx); g.computeVertexNormals();   // (the normals over the whole strip: no seams between the pieces)
       const N = g.attributes.normal.array, mat = gm;
@@ -4129,7 +4134,9 @@ const World = (function () {
   }
   /* ---- the gravel shoulder made 3D (kamenci; ?kamenci=0: without), the look only (no physics): an uneven gravel strip laid over the flat one
      (mounds to +8 cm and ruts to -4 cm, darker in the hollows) and small stones on it (~7-24 cm across, more near the asphalt, where the cars throw
-     them: one shared stone, instanced), in 50 m pieces of both sides, drawn only near the camera ---- */
+     them: one shared stone, instanced), in 50 m pieces of both sides, drawn only near the camera. On sand (SAND: the sand goes on past the strip, the same all the way out)
+     its outer edge is no line: the mounds, their shade and the stones fade out unevenly, 0.6-1.6 m past the asphalt ---- */
+  const SAND = ['giza', 'eljem'];
   function kamenci(o) {
     globalThis.KAMENCI = null; if (typeof location === 'undefined' || /[?&]kamenci=0/.test(location.search) || !T.def || T.def.test || T.def.pending || T.def.ice || !LOD.draw('grbine')) return;   // (every track with a gravel shoulder but the frozen ones and the ice ring, on VISOKA only; ?kamenci=0: without)
     const q = {}, R = {}, L = T.len, ds = 0.5, dd = 0.2, a0 = 0.02, a1 = 1.62, nl = Math.round((a1 - a0) / dd), W = nl + 1, ns = Math.floor(L / ds), CR = 100;
@@ -4151,21 +4158,22 @@ const World = (function () {
       g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex([4, 0, 1, 4, 1, 2, 4, 2, 3, 4, 3, 0]); g.computeVertexNormals(); return g; })();
     const sm = new THREE.MeshLambertMaterial({ color: 0xffffff }), M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), S = new THREE.Vector3(), Pp = new THREE.Vector3(), col = new THREE.Color(), c2 = new THREE.Color(0.7, 0.68, 0.64);
     const gcol = new THREE.Color(0.7, 0.48, 0.32), mat = gm;   // (the gravel's own colour, as its picture)
-    const near = []; let nSt = 0;
+    const near = [], sand = SAND.includes(THEME); let nSt = 0;
+    const out = (x, z, e) => sand ? clamp((0.6 + 1.0 * GRB.vn(x / 2.3, z / 2.3, 71) - e) / 0.6 + 0.5, 0, 1) : 1;   // (sand: 1 by the asphalt, 0 at the strip's uneven outer edge)
     for (let c0 = 0; c0 < ns; c0 += CR) { const c1 = Math.min(ns, c0 + CR), Rn = c1 - c0 + 1, VS = Rn * W, P = new Float32Array(2 * VS * 3), UV = new Float32Array(2 * VS * 2), C = new Float32Array(2 * VS * 3), ok = new Uint8Array(2 * VS), idx = [], st = [];
       for (const side of [-1, 1]) { const o0 = side < 0 ? 0 : VS, H = M.H[side < 0 ? 0 : 1]; let anyS = 0;
         for (let a = 0; a < Rn; a++) { GRB.row(M, c0 + a, R);
           for (let b = 0; b <= nl; b++) { const d = R.w + a0 + b * dd, x = R.x + R.nx * d * side, z = R.z + R.nz * d * side, k = o0 + a * W + b; P[k * 3] = x; P[k * 3 + 2] = z;
             if ((T.open && (c0 + a < 2 || c0 + a > ns - 2)) || T.surface(T.query(x, z, R.i, q)) !== 3) continue; const y0 = TG.at(x, z, R.y); if (y0 === null) continue; ok[k] = 1; anyS = 1;
-            const fade = clamp(b * dd / 0.25, 0, 1) * END(c0 + a), bv = bump(x, z), h = (bv - 0.3) * 0.12 * fade;   // mounds to +8 cm, ruts to -4 cm
+            const fade = clamp(b * dd / 0.25, 0, 1) * END(c0 + a) * out(x, z, b * dd) * (b === nl && sand ? 0 : 1), bv = bump(x, z), h = (bv - 0.3) * 0.12 * fade;   // mounds to +8 cm, ruts to -4 cm
             P[k * 3 + 1] = y0 + 0.012 + h; H[(c0 + a) * W + b] = h;
-            UV[k * 2] = TO[0]; UV[k * 2 + 1] = TO[1]; const sh = lerp(1, 0.55 + 0.75 * bv, fade); C[k * 3] = Math.min(1, TO[2] * sh); C[k * 3 + 1] = Math.min(1, TO[3] * sh); C[k * 3 + 2] = Math.min(1, TO[4] * sh); } }
+            UV[k * 2] = TO[0]; UV[k * 2 + 1] = TO[1]; const sh = lerp(1, sand ? 0.68 + 0.62 * bv : 0.55 + 0.75 * bv, fade); C[k * 3] = Math.min(1, TO[2] * sh); C[k * 3 + 1] = Math.min(1, TO[3] * sh); C[k * 3 + 2] = Math.min(1, TO[4] * sh); } }
         if (!anyS) continue;
         for (let a = 0; a < Rn; a++) for (let b = 0; b <= nl; b++) { const k = o0 + a * W + b; if (ok[k] && (b === nl || !ok[k + 1] || (b > 0 && !ok[k - 1]))) { const yb = P[k * 3 + 1], yf = TG.at(P[k * 3], P[k * 3 + 2], yb), yn = yf === null ? yb : Math.min(yb, yf + 0.012); H[(c0 + a) * W + b] += yn - yb; P[k * 3 + 1] = yn; } }   // (the band's edges: back down onto the flat gravel)
         for (let a = 0; a < Rn - 1; a++) for (let b = 0; b < nl; b++) { const k = o0 + a * W + b; if (!(ok[k] && ok[k + 1] && ok[k + W] && ok[k + W + 1])) continue;
           if (side < 0) idx.push(k, k + W, k + 1, k + 1, k + W, k + W + 1); else idx.push(k, k + 1, k + W, k + 1, k + W + 1, k + W);
           // the stones: more near the asphalt (thrown out by the wheels), a few bigger ones further out (~3 a square metre by the asphalt, ~1 further out)
-          const pn = crH(c0 + a, b * side, 63); if (pn >= (b * dd < 0.6 ? 0.3 : 0.12)) continue;
+          const pn = crH(c0 + a, b * side, 63); if (pn >= (b * dd < 0.6 ? 0.3 : 0.12) * out(P[k * 3], P[k * 3 + 2], b * dd)) continue;
           const u = crH(c0 + a, b * 7, 64 + side), v = crH(c0 + a, b * 7, 66 + side), kk = k + (u > 0.5 ? W : 0), x = lerp(P[k * 3], P[(k + W + 1) * 3], u), z = lerp(P[k * 3 + 2], P[(k + W + 1) * 3 + 2], v);
           const big = crH(c0 + a, b * 7, 68) < 0.3, r = big ? 0.075 + 0.025 * u : 0.045 + 0.03 * v;   // (to ~20 cm across: seen from behind the car)
           st.push(x, P[kk * 3 + 1] - r * 0.15, z, r, crH(c0 + a, b * 7, 69)); } }

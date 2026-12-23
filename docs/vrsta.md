@@ -7,7 +7,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
-| Grafika: grbine v travi ob asfaltu in 3D kamenčki na makadamskem robu (samo videz) | biketraveler | `grafika/trava-grbine-2` | #2027 (nadomešča #1787) | popravki po pregledu 22. 12.: samo VISOKA (SREDNJA in NIZKA kot `main`), led in zamrznjene brez; golden se spremeni (samo Združevanje). |
+| Grafika: grbine v travi ob asfaltu in 3D kamenčki na makadamskem robu (samo videz) | biketraveler | `grafika/trava-grbine-2` | #2027 (nadomešča #1787) | popravki po pregledu 22. 12.: samo VISOKA (SREDNJA in NIZKA kot `main`), led in zamrznjene brez; ob ograji ravno, barva pasu kot tla, na pesku brez ravnega roba (23. 12.); golden se spremeni (samo Združevanje). |
 | `spoji-main` ob sporu v `README.md` izbriše zasluge zamrznjenih prog | jure.kopac26 | `popravek/spoji-zasluge` | #2083 | osnutek 22. 12.: popravljeno, test v `tests/spoji-main.test.js`; na `main` zaradi napake ne manjka nobena zasluga |
 | Notranjost MIŠKE na ravni KOLIBRIJA (sedeži, volan, armaturna plošča, pedala, ročica, obloge, tla) | partyslo | `notranjost/miska` | #1927 | Ready 22. 12.: popravek po pregledu (zadnja klop znotraj sten zadnjih kolotekov), spojen svež `main`; brskalniška `cars-ui` in `garage` v CI, golden prek `golden.yml` |
 | »Zaščite« v CI: preveri končno spremembo in sporočilo združitve, ne starih commitov (uporabnik 22. 12.) | jure.kopac26 | `testi/zascite-koncna` | #2075 | osnutek 22. 12.: narejeno, čaka pregled koordinacije |
