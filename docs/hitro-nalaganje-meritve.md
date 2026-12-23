@@ -135,6 +135,17 @@ toplo proga: HTML 0.0 s · prvi izris 0.7 s · zadnja skripta prispela 0.3 s (21
    proga bathurst: svet 0.0 s, senčilniki 0.0 s · do vožnje 11.8 s
 ```
 
+### `main` in `popravek/hitro-nalaganje-2` (23. 12. 2026; prvi obisk, CPU 4×, počasno 4G, samo meni, po 2 kroga izmenično)
+
+| | `main` | veja |
+|---|---|---|
+| skripte ob zagonu (gzip, nepomanjšano) | 654, 11,89 MB | 527, 8,70 MB |
+| prvi izris | 46,1 / 46,5 s | 19,2 / 17,4 s |
+| skripte izvedene | 67,7 / 67,7 s | 50,2 / 50,1 s |
+| meni pripravljen | 74,5 / 74,0 s | 57,2 / 57,2 s |
+
+Brez pomanjšanja ob objavi (korak 7), ki prenos še zmanjša. Orodje je v tej meritvi naštelo le okoli 250 skript, zato sta število in velikost prenosa izračunana iz `index.html`.
+
 ## Gradnja prog iz menija
 
 Stari meni (`tdgp-menu=old`), proga izbrana na kartici, `start` → dirka teče in zaslon z nalaganjem izgine (CPU 4×, toplo, brez omejitve omrežja, naslovnica `jezero`). Svet: `Render.buildWorld` (od tega `World.build`), senčilniki: `Render.precompile`; ostanek do vožnje: postavitev dirke in prve slike. Novi programi: `Render.info().programs` po progi minus pred njo.
