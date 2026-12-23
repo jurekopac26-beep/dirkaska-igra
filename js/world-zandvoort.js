@@ -382,5 +382,10 @@
       } },
   });
   World.keep('NR', 'zandvoort');   // (its grids kept between its builds; World.build frees the others')
-  World.ext.zandvoort = (scene, tex, opts) => World.ext.rbring(scene, tex, opts);   // (the shared builder: js/world-rbring.js)
+  World.ext.zandvoort = (scene, tex, opts) => {   // (the shared builder: js/world-rbring.js)
+    const out = World.ext.rbring(scene, tex, opts);
+    // the three jets before the start fly 48 m up, over the chase camera's frame: their shadows ran over the pit entry (~4100 m) with nothing to be seen above them
+    if (out && out.air) for (const m of out.air.jets) m.castShadow = false;
+    return out;
+  };
 })();
