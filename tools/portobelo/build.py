@@ -47,7 +47,7 @@ NAMES = [
     ('Vzhodni breg', 2250, ['Out along the east of the bay!', 'The last of the town, flat out along the bay!']),
     ('Ruševine', 2440, ['Old stone ruins in the grass by the road!', 'Ruined walls of coral stone, the bay is nearly behind us!']),
     ('Hiše ob cesti', 2830, ['A few houses by the road, keep it tidy!', 'Past the houses at the end of the bay!']),
-    ('Dolina Cascajala', 3100, ['Away from the bay, into the valley of the Cascajal!', 'Inland now, the jungle closing in on both sides!']),
+    ('Dolina Cascajala', 3100, ['Away from the bay, into the valley of the Cascajal!', 'Inland now, meadow on the left and jungle on the right!']),
     ('Desni ovinek', 3315, ['A right-hander in the forest, brake!', 'Turn in right, the trees right up to the road!']),
     ('Proti La Guairi', 3600, ['On toward La Guaira, the finish is near!', 'The road to La Guaira, give it everything!']),
 ]

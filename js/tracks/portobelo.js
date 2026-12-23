@@ -54,7 +54,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
       {"n": "Vzhodni breg", "d": 2250, "say": ["Out along the east of the bay!", "The last of the town, flat out along the bay!"]},
       {"n": "Ruševine", "d": 2440, "say": ["Old stone ruins in the grass by the road!", "Ruined walls of coral stone, the bay is nearly behind us!"]},
       {"n": "Hiše ob cesti", "d": 2830, "say": ["A few houses by the road, keep it tidy!", "Past the houses at the end of the bay!"]},
-      {"n": "Dolina Cascajala", "d": 3100, "say": ["Away from the bay, into the valley of the Cascajal!", "Inland now, the jungle closing in on both sides!"]},
+      {"n": "Dolina Cascajala", "d": 3100, "say": ["Away from the bay, into the valley of the Cascajal!", "Inland now, meadow on the left and jungle on the right!"]},
       {"n": "Desni ovinek", "d": 3315, "say": ["A right-hander in the forest, brake!", "Turn in right, the trees right up to the road!"]},
       {"n": "Proti La Guairi", "d": 3600, "say": ["On toward La Guaira, the finish is near!", "The road to La Guaira, give it everything!"]},
     ],
