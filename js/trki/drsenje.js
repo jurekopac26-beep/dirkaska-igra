@@ -8,7 +8,7 @@
    Kako: naslon je sunek J pravokotno na ograjo (kolikor avto v tem koraku pritiska nanjo) in sunek vzdolž nje, največ mu·J (Coulomb):
    zaviranje je torej mu × pritisk, brez pritiska ga ni. Jedro je imelo za vse ograje mu 0,25 (CSK.wallMu). Tu je mu po snovi in raste
    s trajanjem dotika: ob prvem dotiku je tak kot prej (mu0, brez skoka hitrosti), po T_POLNO sekundah neprekinjenega drsenja doseže
-   vrednost snovi. Stanje (c.ogrT: sekunde dotika) nastane šele ob prvem naslonu v Realistični, zato ga avto brez dotika nima. Dotik, ki
+   vrednost snovi. Stanje (c.ogrT: sekunde dotika) je v konstruktorju avta 0 in teče samo ob naslonu v Realistični. Dotik, ki
    za korak ali dva popusti (avto ob ograji poskakuje, odstopanje 27), šteje kot isti: stanje se prazni s hitrostjo T_POLNO / T_PUSTI.
    Sunek vzdolž ograje hitrosti dotikališča nikoli ne obrne (jedro: Jt = −vtan / …, nato meja ±mu·J), zato se avto od ograje odlepi
    takoj, ko pritiska ni več. Čas teče v sekundah (dt koraka avta; oddaljenemu tekmecu v velikem polju čas, ki ga njegov korak pokrije),
@@ -20,21 +20,23 @@
    od V_POLNO m/s naprej polno po snovi, vmes gladka stopnica (zvezno, brez skoka). Avto iz mirovanja zato odpelje skoraj tako kot brez
    modula (isti primer: 217, 216 in 215 m), pri hitrosti pa ograja zavira kot prej (ravnina pri 60 in 150 km/h ter ovinki R 30–100 m
    so do prikazane decimalke enaki). Meji sta OCENA (izbrani z meritvijo: tools/trki/drsenje.js --del speljevanje; nižji par 2/6 m/s
-   speljevanje še opazno zavre, višji 8/16 m/s že spremeni drsenje pri 60 km/h). Ostane: avto, ki z ~30 km/h zapelje pod 30° v gume,
-   se skoraj ustavi in nato spelje kot iz mirovanja (nova fizika: po 4 s 2,6 m, brez modula 57,7 m; po 10 s 96,8 m).
+   speljevanje še opazno zavre, višji 8/16 m/s že spremeni drsenje pri 60 km/h). Ostane: avto, ki s 15–60 km/h
+   zapelje pod 30° v gume, se kljub polnemu plinu močno upočasni, v obeh fizikah, in nato spelje (pot po 4 s, C3 brez tega modula -> z
+   njim: klasična 15 km/h 40,0 -> 1,9 m, nova 30 km/h 67,3 -> 2,7 m, nova 60 km/h 112,4 -> 21,9 m; po 10 s 121–210 km/h; pregled #2171).
 
    Poskakovanje (odstopanje 27): avto, ki že drsi ob ograji, se nanjo nasloni tudi pri do K_PRAG-krat hitrejšem pritisku (prag
    KC.wall.v0 × prag(c)); prej je vsak tak sunek veljal za nov udarec z odbojem, ki je avto od ograje odbil in trenje preskočil.
    Ob prvem dotiku je prag tak kot prej.
 
    Številke (docs/trki-realizem.md, odstopanja 13, 27 in 43: trenje avta ob betonu 0,15–0,4, karoserije ob jeklu 0,2–0,4; številke v
-   dokumentu so navedene iz spomina, zato je vse spodaj OCENA, dokler ni odgovora na kartico trki-c-drsenje-2312, priporočena možnost 1:
+   dokumentu so navedene iz spomina, zato je vse spodaj OCENA; tako je potrdil uporabnik, kartica trki-c-drsenje, možnost 1:
    ograja občutno zavira, beton bolj kot jeklo):
    - jeklo 0,45: gladek trak, tik nad razponom dokumenta (OCENA)
    - beton ali kamen 0,60: hrapav, nad razponom dokumenta (OCENA: uglašeno na merilo odstopanja 13, po ograji skozi ovinek R 60 m
      ne hitreje kot po cesti; meritve: tools/trki/drsenje.js)
    - gume 0,80 (OCENA: guma ob lak in gumo; podatka o drsenju ob stenah iz gum v virih ni)
-   - bale kot gume, les kot jeklo (OGRAJE_DATA.kot, kot js/trki/snovi.js): OCENA, dokler ni odgovora na kartico trki-c-bale-2312.
+   - bale kot gume, les kot jeklo (OGRAJE_DATA.kot, kot js/trki/snovi.js): OCENA (virov ni); tako je potrdil uporabnik
+     23. 12. 2026 (kartica trki-c-bale, #1627).
    Odprto (izmerjeno, tools/trki/drsenje.js): skozi R 30 m je vožnja po ograji še vedno hitrejša kot po cesti (jeklo 7 %, beton 10 %,
    gume 2 %), ker tam večino pritiska prevzamejo udarci (Core wallR, C2), ne naslon; skozi R 60 m je hitrejša samo še ob jeklu (3 %). */
 var TRKI_DRSENJE = (function () {
