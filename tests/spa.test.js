@@ -35,10 +35,25 @@ const alt = (i) => T.hy[i] + 350;   // (SPA_H: decimetres above 350 m a.s.l.)
 {
   const order = ['La Source', 'Eau Rouge', 'Raidillon', 'Kemmel', 'Les Combes', 'Malmedy', 'Bruxelles', 'Kratki levi', 'Pouhon', 'Fagnes', 'Campus', 'Dolgi desni', 'Blanchimont', 'Bus Stop'];
   const want = { 'La Source': [-1, 120], 'Les Combes': [-1, 45], 'Malmedy': [-1, 45], 'Bruxelles': [-1, 45], 'Kratki levi': [1, 40], 'Pouhon': [1, 30], 'Campus': [-1, 45], 'Dolgi desni': [-1, 25], 'Bus Stop': [-1, 70] };
-  const at = def.names.map(([nm, x, z]) => { const q = near(x, z); return { nm, d: q.d, off: q.off, deg: turnAB(q.d - 50, q.d + 50) }; });
+  const nm14 = def.names.filter(Array.isArray), at = nm14.map(([nm, x, z]) => { const q = near(x, z); return { nm, d: q.d, off: q.off, deg: turnAB(q.d - 50, q.d + 50) }; });
   check('corners: the 14 names in their order round the lap (La Source ... Bus Stop), each on the road, two or more commentator\'s lines for each',
-    at.map(c => c.nm).join('|') === order.join('|') && at.every((c, k) => c.off < 6 && (k === 0 || c.d > at[k - 1].d)) && def.names.every(c => Array.isArray(c[3]) && c[3].length >= 2),
+    at.map(c => c.nm).join('|') === order.join('|') && at.every((c, k) => c.off < 6 && (k === 0 || c.d > at[k - 1].d)) && nm14.every(c => Array.isArray(c[3]) && c[3].length >= 2),
     at.map(c => `${c.nm} ${Math.round(c.d)} m`).join(', '));
+  // the five places by the road the commentator names but the HUD does not show ({ n, d, hud: false, say }): each between its two corners and by
+  // what it names: the support pits' and the main pit buildings (bld kind 3), the grandstands (kind 2) within 60 m of the road there, the forest
+  // (def.lc class 1, run-length coded as World reads it) within 30 m of the road's edge on both sides
+  const by = { 'Boksi ob spustu': ['La Source', 'Eau Rouge', 3], 'Tribune nad Raidillonom': ['Raidillon', 'Kemmel', 2], 'Gozd ob Kemmlu': ['Kemmel', 'Les Combes', 'forest'],
+    'Gozd pred Pouhonom': ['Kratki levi', 'Pouhon', 'forest'], 'Boksi': ['Bus Stop', null, 3] };
+  const L = def.lc, A64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_', lc = [];
+  for (let p = 0; p < L.rle.length;) { const v = A64.indexOf(L.rle[p++]); let m = (v & 15) + 1; if ((v & 15) === 15) { let e; do { e = A64.indexOf(L.rle[p++]); m += e; } while (e === 63); } while (m--) lc.push(v >> 4); }
+  const wood = (i, off) => lc[Math.floor((T.pz[i] + T.nz[i] * off - L.z0) / L.cell) * L.nx + Math.floor((T.px[i] + T.nx[i] * off - L.x0) / L.cell)] === 1;
+  const said = T.names.filter(q => !q.hud), dOf = (nm) => at.find(c => c.nm === nm).d;
+  const pl = said.map(q => { const [a, b, what] = by[q.n] || [], i = T.idx(T.startS + q.d);
+    const ok = what === 'forest' ? [-1, 1].every(sd => [5, 10, 15, 20, 25, 30].some(o => wood(i, sd * (T.w + o)))) : def.bld.some(h => h[6] === what && Math.hypot(h[0] - T.px[i], h[1] - T.pz[i]) < 60);
+    return { n: q.n, d: q.d, ok, in: !!a && q.d > dOf(a) && q.d < (b ? dOf(b) : T.len), say: !!q.say && q.say.length >= 2 }; });
+  check('by the road: the 5 places said only (hud false), in order, each between its corners and by its pits, grandstands or forest, two or more lines for each; nothing else in the list',
+    lc.length === L.nx * L.nz && pl.map(q => q.n).join('|') === Object.keys(by).join('|') && pl.every(q => q.ok && q.in && q.say) && def.names.length === 19 && T.names.length === 19,
+    pl.map(q => `${q.n} ${Math.round(q.d)} m${q.ok && q.in && q.say ? '' : ' (!)'}`).join(', '));
   const cs = at.filter(c => want[c.nm]);
   check('corners: each turns its way: right at La Source, Les Combes, Malmedy, Bruxelles, Campus, the long right and the Bus Stop; left at the short left and Pouhon',
     cs.length === 9 && cs.every(c => Math.sign(c.deg) === want[c.nm][0] && Math.abs(c.deg) >= want[c.nm][1]), cs.map(c => `${c.nm} ${c.deg > 0 ? 'L' : 'R'} ${Math.abs(Math.round(c.deg))}°`).join(', '));
