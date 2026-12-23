@@ -847,9 +847,9 @@ select.txt:disabled { opacity: .75; }
 .ch-card .ttracks { font: 600 clamp(11px, 3vh, 12.5px)/1.35 var(--f-ui); color: var(--chalk); opacity: .85; margin-top: 4px; }
 @media (max-height: 420px) { .ch-card .tdesc { display: none; } }
 
-/* commentator voice test */
-.mini { min-height: 34px; padding: 6px 12px; border-radius: 9px; border: 2px solid rgba(255,255,255,.22); background: transparent; color: var(--chalk); font: 700 italic clamp(12px, 3.3vh, 14px)/1 var(--f-ui); cursor: pointer; }
-.mini:active { background: rgba(255,255,255,.12); }
+/* commentator voice test (the plain .mini buttons; .btn.mini keeps its own look) */
+.mini:not(.btn) { min-height: 34px; padding: 6px 12px; border-radius: 9px; border: 2px solid rgba(255,255,255,.22); background: transparent; color: var(--chalk); font: 700 italic clamp(12px, 3.3vh, 14px)/1 var(--f-ui); cursor: pointer; }
+.mini:not(.btn):active { background: rgba(255,255,255,.12); }
 .vinfo { flex-basis: 100%; font: 500 clamp(11px, 3vh, 12.5px)/1.3 var(--f-ui); color: var(--muted); }
 
 
