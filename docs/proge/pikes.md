@@ -31,7 +31,7 @@ Ocene 1–5 je dala seja sama po popisu in slikah s kamero za avtom na 31 mestih
 | 1200–1400 | 4 | 4 | 4 | 3 | teren za 31/29 m previsok ali prenizek pri 60 m |
 | 1400–1600 | 4 | 4 | 4 | 2 | teren obrnjen na obeh straneh |
 | 1600–1800 | 4 | 3 → 4 | 3 | 3 | teren za 17 m previsok ali prenizek pri 60 m; gozd se konča prezgodaj |
-| 1800–2000 | 4 | 4 | 3 | 2 | teren obrnjen na obeh straneh; gozd se konča prezgodaj; žičnica: v OSM je ni, neznano |
+| 1800–2000 | 4 | 4 | 3 | 2 | teren obrnjen na obeh straneh; gozd se konča prezgodaj; žičnica odstranjena 23. 12. (v OSM je ni), jasa in tabla ostaneta |
 | 2000–2200 | 4 | 4 | 4 | 4 | – |
 | 2200–2400 | 4 | 3 → 4 | 4 | 2 | teren obrnjen na obeh straneh |
 | 2400–2600 | 4 | 4 | 4 | 2 | teren obrnjen na eni strani |
@@ -59,6 +59,25 @@ Ocene 1–5 je dala seja sama po popisu in slikah s kamero za avtom na 31 mestih
 - **Teren ob cesti** čaka odločitev uporabnika (d12-pikes-teren).
 - **Gozd od ~2600 do ~3300** je delo odprtega #1581.
 - **Melišča** (po krajih d ~2791, 2951, 3072, 3217 in 3423): preizkušene ploskve na slikah niso bile videti kot melišče, zato jih v kodi ni.
-- **Vprašanja**: zbiralnik pri 205, enotna preslikava, center za obiskovalce na vrhu; žičnica pri 1959 in potok pri 3564 v OSM nista zapisana, zato je njun izvor neznan.
+- **Vprašanja**: zbiralnik pri 205, enotna preslikava, center za obiskovalce na vrhu; potok pri 3564 v OSM ni zapisan, zato je njegov izvor neznan (žičnica pri 1959 je odstranjena, glej spodaj).
 
 Popravki in slike: [pikes-osm.md](pikes-osm.md).
+
+## Tretja faza (23. 12. 2026, veja `dodelava/pikes-faza-3`)
+
+Izvedene so izbire uporabnika s strani Odločitve (kartice 318–320); velja za `pikes` in `pikesg` (skupni svet `js/world-pikes.js`).
+
+- **318, Glen Cove, desno parkirišče: še ni dodano.** Izbrano je bilo »dodamo, ko je teren urejen«. Teren ob cesti še ni urejen (#2102 je odprt osnutek in `js/world-pikes.js` ne spreminja; desno pri 2600–2700 m teren pade 4–14 m), zato parkirišče čaka nanj.
+- **319, žičnica pri 1959 m: odstranjena** (postaji, stebri, vrv, sedeži, stojalo in hišica); heliport pri Glen Cove ostane nespremenjen. Jasa žičnice ostane (isti izključitveni krogi v istem vrstnem redu in istih 38 naključnih števil), zato gozd, skale in vse drugo ob progi stoji, kjer je stalo. Obledela tabla ob serpentini ostane. Komentator stebrov in trase žičnice ne omenja več (`js/tracks/pikes.js`, `js/tracks/pikesg.js`).
+- **320, rob snega: mehkejši in nepravilen.** Prehod je trikrat širši (pas šuma ±0,12 namesto ±0,04) in rob premikata dva dodatna šuma (9 m in 60 m). Razporeda snega konec junija ni v nobenem viru, zato je oblika roba **ocena**. Količina snega, izmerjena kot vsota deleža snega v 9209 točkah 8–60 m ob cesti nad mejo snega: 2905 prej, 2938 zdaj (+1,1 %); točk v prehodnem pasu 1569 prej, 2757 zdaj.
+- **Rob trka in naklon ceste se nista spremenila** (spremenjeni so samo okrasni predmeti in barva tal), zato meritev pred/po ni. Risanje: žičnica je odpadla, novega ni nič, torej manj klicev in oglišč kot prej.
+- **Golden**: potrebna sta `pikes` in `pikesg` (samo `golden.yml`, v tej veji ni osvežen).
+- **Odprto vprašanje** (ni odločeno): ali ostaneta obledela tabla ob serpentini in jasa nekdanje žičnice.
+
+Slike s kamero za avtom, prej in potem:
+
+| | prej | potem |
+|---|---|---|
+| 1940 m, žičnica | ![prej](../slike/pikes-faza-3/zicnica-1940m-pred.webp) | ![potem](../slike/pikes-faza-3/zicnica-1940m-po.webp) |
+| 5200 m, sneg | ![prej](../slike/pikes-faza-3/sneg-5200m-pred.webp) | ![potem](../slike/pikes-faza-3/sneg-5200m-po.webp) |
+| 5900 m, sneg | ![prej](../slike/pikes-faza-3/sneg-5900m-pred.webp) | ![potem](../slike/pikes-faza-3/sneg-5900m-po.webp) |
