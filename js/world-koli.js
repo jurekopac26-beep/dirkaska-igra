@@ -54,13 +54,14 @@
   // and their lean. A tier is one skirt from the branch tips over a shoulder to a point inside the tier above, and the snow is
   // poured into the needles with the vertex colours: dark needles at the hanging tips, white from the shoulder up, a tip here and there laden
   // white. No white cone over a green one any more: from close by they read as hard white and green rings beside the shared builder's soft
-  // trees (the review of 23. 12. 2026)
+  // trees (the review of 23. 12. 2026). Second round (review 7979019158): seven or eight sides and an evener rim instead of five or six, the
+  // shoulder green under a light rime and fewer laden tips, so a tier no longer reads as a white angular slab from above.
   const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
   function beltSpruce(g, x, y, z, h, R, A) {
-    const n = h < 9 ? 3 : 4, S = h < 14 ? 5 : 6, TAU = A.TAU, t0 = h * (0.1 + R() * 0.08), w = h * (0.17 + R() * 0.05);
+    const n = h < 9 ? 3 : 4, S = h < 14 ? 7 : 8, TAU = A.TAU, t0 = h * (0.1 + R() * 0.08), w = h * (0.17 + R() * 0.05);
     const st = [0]; for (let k = 0; k < n; k++) st.push(st[k] + (1 - k * 0.1) * (0.72 + R() * 0.56));   // (the tiers' feet: unequal steps)
     const Y = st.map(v => y + t0 + (h - t0) * v / st[n]), rad = []; for (let k = 0; k < n; k++) rad.push(w * (1 - st[k] / st[n] * 0.72) * (0.86 + R() * 0.28));
-    A.cyl(g, x, y - 0.4, z, Math.max(0.1, h * 0.017), Y[1] - y + 0.4, 3, TRUNK, TRUNK);
+    A.cyl(g, x, y - 0.7, z, Math.max(0.1, h * 0.017), Y[1] - y + 0.7, 3, TRUNK, TRUNK);
     let rot = R() * TAU;
     for (let k = 0; k < n; k++) {
       const top = k === n - 1, r = rad[k], dy = (top ? y + h : Y[k + 1]) - Y[k], Yt = top ? y + h : Y[k + 1] + (Y[k + 2] - Y[k + 1]) * 0.6, ap = [x, Yt, z];
@@ -70,9 +71,9 @@
       const dr = r * 0.18, d0 = dy * 0.34 + dr, e0 = r * 0.42, l0 = Math.hypot(d0, e0), d1 = Yt - Y[k] - dy * 0.34, e1 = r * 0.58, l1 = Math.hypot(d1, e1);
       const na = [d0 / l0, e0 / l0], nc = [d1 / l1, e1 / l1], lb = Math.hypot(na[0] + nc[0], na[1] + nc[1]), nb = [(na[0] + nc[0]) / lb, (na[1] + nc[1]) / lb];
       for (let i = 0; i < S; i++) {
-        const a = rot + i / S * TAU, c = Math.cos(a), s = Math.sin(a), rr = r * (0.84 + R() * 0.3), laden = R() < 0.2 ? 0.3 + R() * 0.4 : R() * 0.08, sh = 0.54 + R() * 0.08;
+        const a = rot + i / S * TAU, c = Math.cos(a), s = Math.sin(a), rr = r * (0.92 + R() * 0.16), laden = R() < 0.12 ? 0.15 + R() * 0.2 : R() * 0.06, sh = 0.54 + R() * 0.08;
         P0.push([cx + c * rr, Y[k] - r * (0.1 + R() * 0.16), cz + s * rr]); C0.push(mix(dark, RIME, laden)); N0.push([c * na[0], na[1], s * na[0]]);
-        P1.push([cx + c * rr * sh, Y[k] + dy * (0.28 + R() * 0.12), cz + s * rr * sh]); C1.push(mix(RIME, NEEDLE2, R() * 0.22)); N1.push([c * nb[0], nb[1], s * nb[0]]);
+        P1.push([cx + c * rr * sh, Y[k] + dy * (0.28 + R() * 0.12), cz + s * rr * sh]); C1.push(mix(NEEDLE2, RIME, 0.55 + R() * 0.3)); N1.push([c * nb[0], nb[1], s * nb[0]]);
       }
       for (let i = 0; i < S; i++) {
         const j = (i + 1) % S, am = rot + (i + 0.5) / S * TAU;
@@ -80,6 +81,26 @@
         g.triON(P1[i], ap, P1[j], N1[i], [Math.cos(am) * nc[0], nc[1], Math.sin(am) * nc[0]], N1[j], inn, C1[i], SNOWC, C1[j]);
       }
     }
+  }
+  // The small plants' feet go DEEP under the snow (the visible part keeps its size): the shared foot shadows (js/world.js, aoWorld) lay a
+  // strip at the foot of every upright face that stands on the ground, and on white snow the ring of strips round a six-sided cone read as a
+  // grey star (the review of 23. 12. 2026, at 1400 and 2730 m). A foot more than 0.45 m under the ground gets none.
+  const DEEP = 0.9;
+  const sunk = (A, g, x, y, z, w, h, n, c0, c1, rot) => A.cone(g, x, y - DEEP, z, w * (h + DEEP) / h, h + DEEP, n, c0, c1, rot);
+  // the roadside look 'koliCist': LOOK.koli's bands, seed, colours and counts (js/world-chase-bt19.js), drawn with sunk feet
+  function cleanLook(L, A) {
+    const TAU = A.TAU, vary = A.vary, mix3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+    const tuft = (g, x, y, z, w, h, col, R, n) => sunk(A, g, x, y - 0.08, z, w, h, n, [col[0] * 0.62, col[1] * 0.66, col[2] * 0.6], col, R() * TAU);
+    const blade = (S, x, y, z, h, R, h0, hk) => { tuft(S.g(x, z), x, y - 0.05, z, 0.14 + h * 0.12, h0 + h * hk, vary(mix3(S.c.straw, S.c.stalk, R()), R, 0.03), R, 4); S.st.bilke++; };
+    const spruce = (S, g, x, y, z, ht, wd, R) => { tuft(g, x, y - 0.05, z, wd, ht, vary(S.c.spruce, R, 0.025), R, 6);
+      A.cone(g, x, y + ht * 0.56, z, wd * 0.6, ht * 0.5, 6, vary(S.c.blue, R, 0.012), S.c.snow, R() * TAU); S.st.smrecice++; };
+    return Object.assign({}, L, {
+      edge: Object.assign({}, L.edge, { put: (S, x, y, z, h, R) => blade(S, x, y, z, h, R, 0.34, 0.34) }),
+      mid: Object.assign({}, L.mid, { put: (S, x, y, z, h, R, w) => {
+        if ((w > 0.3 || R() < 0.25) && R() < 0.55) spruce(S, S.g(x, z), x, y, z, 0.9 + h * 1.4, 0.35 + h * 0.3, R); else blade(S, x, y, z, h, R, 0.4, 0.36); } }),
+      far: Object.assign({}, L.far, { put: (S, x, y, z, h, R, w) => { const g = S.g(x, z);
+        if (w > 0.3 && R() < 0.6) spruce(S, g, x, y, z, 1.4 + h * 1.6, 0.45 + h * 0.35, R);
+        else if (R() < 0.5) spruce(S, g, x, y, z, 0.7 + h * 0.8, 0.3 + h * 0.2, R); } }) });
   }
   // pas 2: the outer part of the snowy strip between the asphalt and the barrier (from 2.6 m off the asphalt to the barrier's foot): young
   // spruces, bushes and stones under the snow, drawn only (no obstacle, nothing on the asphalt or by the buildings, the runs and the side roads)
@@ -95,7 +116,7 @@
       const g = scen.get(x, z), y = Math.max(gH(x, z) + 0.05, T.hy[i] + 0.03) - 0.06, u = R(), h = R(), rot = R() * A.TAU;
       if (u < 0.4) {   // a young spruce, its upper half under the crown snow
         const ht = 0.9 + h * 1.7, wd = 0.36 + h * 0.3;
-        A.cone(g, x, y, z, wd, ht, 6, [NEEDLE[0] * 0.8, NEEDLE[1] * 0.8, NEEDLE[2] * 0.8], NEEDLE2, rot);
+        sunk(A, g, x, y, z, wd, ht, 6, [NEEDLE[0] * 0.8, NEEDLE[1] * 0.8, NEEDLE[2] * 0.8], NEEDLE2, rot);
         A.cone(g, x, y + ht * 0.5, z, wd * 0.62, ht * 0.54, 6, RIME, SNOWC, rot + 0.5); st.smreke++;
       } else if (u < 0.75) {   // a bush under the snow: a low white mound, a few bare twigs out of it
         const wd = 0.55 + h * 0.5, ht = 0.3 + h * 0.3;
@@ -472,6 +493,9 @@
     // gozd 2: the belt of spruces 1.4-11 m behind the barrier, per 200 m and side as many as the sources' crowns beside the road lack in the
     // game (SEC), as tall as the section's forest; off the buildings, the lifts, the runs, the fields, the side roads and the things above
     P.belt = []; P.offSide = offSide;
+    // (no belt spruce on a car park: def.pulls has the centre and the radius of the circle of the map's area, amenity=parking; the canopy
+    // height model has 0 m there. At 3602-3618 m four stood on the edge of the lower car park)
+    const onPark = (x, z) => (def.pulls || []).some(p => Math.hypot(x - p[0], z - p[1]) < p[2] + 4);
     const RB = A.rng(23121);
     for (let m = 0; m < T.len; m += 2) for (const sd of [-1, 1]) {
       const e = secAt(m), lack = Math.max(0, sd < 0 ? e[2] - e[3] : e[4] - e[5]) / 100, hs = secH(m);
@@ -479,7 +503,7 @@
       for (let n = Math.floor(want) + (RB() < want % 1 ? 1 : 0); n > 0; n--) {
         const i = T.idx(S0 + m + RB() * 2), bar = sd > 0 ? T.br[i] : T.bl[i], d = 1.4 + Math.pow(RB(), 1.3) * 9.6, o = bar + d;
         const x = T.px[i] + T.nx[i] * sd * o, z = T.pz[i] + T.nz[i] * sd * o, h = Math.max(4, hs * (0.62 + RB() * 0.6) * (d < 4 ? 0.8 : 1));
-        if (roadOff(x, z) < 1.3 || A.vrLC(x, z) > 2 || A.vrSlope(x, z) > 1.2 || !clear(x, z, 1) || !offSide(x, z, 5) || clash(x, z, 1.1)) continue;
+        if (roadOff(x, z) < 1.3 || A.vrLC(x, z) > 2 || A.vrSlope(x, z) > 1.2 || !clear(x, z, 1) || !offSide(x, z, 5) || clash(x, z, 1.1) || onPark(x, z)) continue;
         // (between the legs of the last hairpin the canopy height model has 7-12 m of trees and none taller: no 17 m spruce over the second leg)
         P.belt.push([x, z, x > 894 && x < 913 && z > 2166 && z < 2234 ? Math.min(h, 12) : h]); take(x, z, 1.1, Math.max(1.6, h * 0.14));
       }
@@ -514,7 +538,7 @@
     // (the roadside ground from the chase camera, js/world-chase-bt*.js: Koli's look under an id of its own, so the grey and blue patches on the
     // ploughed bank and the far band of js/world-chase-bt52.js, which draws them for the id 'koli' only, stay away: krpe 3, a clean white edge)
     const rob = World.ext.goreRob, LK = rob && rob.LOOK;
-    if (LK && LK.koli && !LK.koliCist) LK.koliCist = LK.koli;
+    if (LK && LK.koli && !LK.koliCist) LK.koliCist = cleanLook(LK.koli, A);
     if (rob) rob(ctx, LK && LK.koliCist ? 'koliCist' : 'koli');
     out.koli.merged = mergeSparse(scen, 9000);
   }

@@ -75,7 +75,24 @@ Pri 3700 m je na sliki »potem« vidna oranžna mreža za gledalce iz dneva dirk
 
 **Ocena po drugem krogu ogleda: 4 od 5.** Pas se zdaj bere kot zasnežen smrekov gozd in se ujema s starimi drevesi; do 5 manjkajo po odsekih različen gozd za pasom, izpuščene stavbe in drobni predmeti s popisa (spodaj).
 
-**Ostanek popisa 7975439100 in 7975439404 (ni narejeno v tej seji)**: izpuščene stavbe OSM (336 L, 346 D, 358 L, 380 D, 486 D, 528 L, 536 D, 3208 D, spodnja postaja vzpenjače 3554 D, 3977 L; pogoj je v skupnem `js/world-gore.js`); skale in klif 3448–3831 D ter 3694–3764 L; razpored brez; siva zvezda pod mladimi smrekami pasu 2 (vidna pri 2730 m desno spodaj); štiri smreke pasu pri 3602–3618 m stojijo na robu parkirišča, kjer ima višina krošenj 0 m; 46 krošenj sega čez pregrado (samo videz).
+## Najdbi pregleda 7979019158 (23. 12. 2026)
+
+- **Smreke pasu niso več bele in oglate** (`js/world-koli.js`, `beltSpruce`): nadstropje ima 7 ali 8 stranic namesto 5 ali 6, rob je enakomernejši, rama je zelena pod tankim ivjem (prej skoraj bela), konic pod snegom je manj. Primerjano s starejšimi drevesi pri 100 in 2730 m.
+- **Sive zvezdaste lise ni več** (1400 in 2730 m): lisa ni bila del smrek, ampak trakovi sence ob vznožju, ki jih skupni `aoWorld` (`js/world.js`) nariše pod vsako pokončno ploskev. Mlade smreke pasu 2 in šopi obcestja imajo v Koli zdaj vznožje 0,9 m pod tlemi (lasten videz `koliCist`, izpeljan iz skupnega `koli`), zato trakov tam ni: 11.942 → 1.438 trakov. Skupna koda ni spremenjena.
+- **Štiri smreke pri 3602–3618 m odstranjene**: stale so na robu spodnjega parkirišča (OSM `amenity=parking`, višina krošenj 0 m). Pas ne sadi več na parkirišča iz `def.pulls`; dreves pasu 663 → 659, drugje nobene spremembe.
+- **Preverjeno, brez spremembe**: breze so v veji že razporejene po dolžini (po 500 m: 43, 29, 29, 33, 25, 36, nad 3000 m 5; skupaj 200); skale in stene 3448–3839 m že sledijo OSM (71 skal od 5 m za pregrado, 22 plošč klifa: D 3452–3484, 3572–3604, 3927–3951, L 3704–3740). Dodatnih virov ni.
+- Trkalni rob, os, dolžina in fizika nespremenjeni. Risanje: največ 276 klicev in 805 tisoč oglišč (proračun 300 in 900 tisoč).
+
+| Mesto | Prej (f8b1cd2) | Potem |
+|---|---|---|
+| 100 m | ![prej](../slike/koli/najdbi-pred-100m.webp) | ![potem](../slike/koli/najdbi-po-100m.webp) |
+| 1400 m | ![prej](../slike/koli/najdbi-pred-1400m.webp) | ![potem](../slike/koli/najdbi-po-1400m.webp) |
+| 2730 m | ![prej](../slike/koli/najdbi-pred-2730m.webp) | ![potem](../slike/koli/najdbi-po-2730m.webp) |
+| 3610 m, parkirišče | ![prej](../slike/koli/najdbi-pred-3610m.webp) | ![potem](../slike/koli/najdbi-po-3610m.webp) |
+
+**Ocena po tem krogu: 4 od 5** (nespremenjena); do 5 manjkajo izpuščene stavbe, po odsekih različen gozd za pasom in drobni predmeti s popisa.
+
+**Ostanek popisa 7975439100 in 7975439404**: izpuščene stavbe OSM (336 L, 346 D, 358 L, 380 D, 486 D, 528 L, 536 D, 3208 D, spodnja postaja vzpenjače 3554 D, 3977 L): pogoj je v skupnem `js/world-gore.js` (vogal manj kot 1,5 m od pregrade ali na stranski cesti); rešitev bi bili resnični tlorisi namesto pravokotnikov, kar je sprememba skupne kode in odločitev o videzu, zato samo opisano. 46 krošenj sega čez pregrado (samo videz). Preliv sence ob vznožju v `js/world.js` (`aoTex`) je obrnjen (temen na zunanjem koncu traku namesto ob vznožju); to je skupna koda za vse proge in tu ni popravljeno.
 
 **Neznano / približek**: sestava vrst (smreka, bor, breza) po odsekih ni v virih; višine med sidri so približek; mesta posameznih dreves so naključna po deležu krošenj, ne resnična; mesta svetilk (`lit=yes`) niso znana.
 
@@ -85,4 +102,4 @@ Pri 3700 m je na sliki »potem« vidna oranžna mreža za gledalce iz dneva dirk
 - gostota in višina gozda graditelja **za** pasom ostaneta enotni za vso progo (`js/world-gore.js`, skupna koda): npr. 1000–1200 m desno je dreves preveč, 1200–1400 m so previsoka;
 - krajevne table (408, 465, 527, 1276 m) in znaki pri prehodih: znake in robnike dela #1537 (`grafika/obcestje-b2`), da se ne podvaja; prehod na starem izhodišču [912.7, 586.0] je v `js/world-obcestje-b.js` (pravilno [913.2, 2272.3], 3566 m);
 - drogovi (209, 320, 1675, 1677, 1841, 2310, 2313 m), transformatorja (1246, 2893 m), vod pri 2905 m: koordinat OSM za te predmete ni v podatkih proge; izpuščene stavbe odloča skupni graditelj;
-- nova vrednost goldna `perf` za Koli (zdaj največ 804 tisoč oglišč in 278 klicev; meja testa 788 tisoč, proračun 900 tisoč in 300): vpiše Združevanje.
+- nova vrednost goldna `perf` za Koli (zdaj največ 805 tisoč oglišč in 276 klicev; meja testa 788 tisoč, proračun 900 tisoč in 300): vpiše Združevanje.
