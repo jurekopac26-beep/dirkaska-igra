@@ -630,7 +630,7 @@
   "maketa-menija/izbira-proge/orodja/proge/suzuka.json": "c2bd63dbfb363a58",
   "maketa-menija/orodja/geo_monaco.py": "e240c4ea72f8bc8a",
   "maketa-menija/orodja/glasba/monaco.py": "175a9ec7cb667681",
-  "tests/baldy.test.js": "3746e48cdc43b955",
+  "tests/baldy.test.js": "befe1a577e7f0ded",
   "tests/bangsaen.test.js": "02c21d8efe12f66c",
   "tests/beartooth.test.js": "2a2c00ed21a2fbb4",
   "tests/bigsur.test.js": "4068fc7d414012dd",
@@ -657,7 +657,7 @@
   "tests/sogeri.test.js": "59018b74e85bca87",
   "tests/toronto.test.js": "721b6a6a588d95c4",
   "tests/townsville.test.js": "46346645a47694a8",
-  "tests/troisrivieres.test.js": "d2f4916e3dc5614b",
+  "tests/troisrivieres.test.js": "152da1a24d4491a7",
   "tests/uncompahgre.test.js": "a1e989ab82919ac6",
   "tests/vrsic.test.js": "9ed891c9c406a133",
   "tests/zurich.test.js": "01acecb2ebda6cca",
@@ -973,9 +973,9 @@
    "razlog": "uporabnik 5. 12. 2026 ob 1.47 na strani Odločitve računa partyslo (»Odločitve 5. 12.«, https://claude.ai/artifact/7xgmT7k8e3nkpDh9xrtXHK, dokument odgovori/trki-m1-1391-ok): »Ok: M1 v pregled in na main; dovolim seme Hotham 11 → 29« (vprašanje »Trki M1: ok za jedro trkov Realistično?«, PR #1391); spremenjeno je samo seme pregona v tests/hotham.test.js, proga in igra ostaneta nespremenjeni"
   },
   {
-   "datum": "2026-12-18",
-   "proga": "baldy",
-   "razlog": "uporabnik 18. 12. 2026 ob 18.08: »--dovoli baldy za #1596«, samo za semena v tests/baldy.test.js (PR #1596, komentar 7847633875); spremenjena so samo semena pregona na avtopilotu 11, 12, 13 → 14, 15, 16 v tests/baldy.test.js (commit 395beb42, Trki M3: cilj odprte ceste z okvarami), proga js/tracks/baldy.js in ostale datoteke proge ostanejo nespremenjene"
+   "datum": "2026-12-22",
+   "proga": "troisrivieres",
+   "razlog": "uporabnik 22. 12. 2026 na strani Odločitve računa partyslo: »Dovolim popravek samo teh dveh testov: Medvode druga izbrana dirka, Trois-Rivières rešitev obtičalega avta na progo, kot jo naredi igra. Progi in meje v testih ostanejo enake.« (trki-zamrznjena-testa-1932-2212) in »Popravek testa Trois-Rivières gre v #1932.« (trki-zapis-dovoljenja-1932-2212); spremenjen je samo tests/troisrivieres.test.js, proga, igra in meje ostanejo enake"
   }
  ]
 }

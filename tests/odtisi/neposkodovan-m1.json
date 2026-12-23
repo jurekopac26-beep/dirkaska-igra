@@ -1,5 +1,5 @@
 {
- "vir": "trki/m1-jedro: node tests/neposkodovan.test.js --odtisi <mapa z jedrom M1>",
+ "vir": "main 92e4932ed: node tests/neposkodovan.test.js --odtisi <mapa z jedrom 92e4932ed>",
  "prizori": {
   "spa/rally/vklop": {
    "koraki": 3600,
@@ -39,11 +39,11 @@
   },
   "spa/polje6/vklop": {
    "koraki": 2400,
-   "odtis": "ffcfe574737ff822973459a7f2139a4a"
+   "odtis": "666323d62265506a84f87679c7cca104"
   },
   "lusail/polje12/vklop": {
-   "koraki": 1560,
-   "odtis": "b465cc52eca3fea109a56ebd57ed93c5"
+   "koraki": 1200,
+   "odtis": "3f13260c781d4f421aaeb99e915e2681"
   },
   "rbring/polje8/vklop": {
    "koraki": 960,
@@ -55,7 +55,7 @@
   },
   "montreal/polje10/vklop-dez": {
    "koraki": 1560,
-   "odtis": "b9eca5ec8cc6d96f13b3306c91f7ce2e"
+   "odtis": "e15344a8afb7f1d480b07ab1cd6b1e0b"
   },
   "spa/polje12/vklop-dez": {
    "koraki": 1080,

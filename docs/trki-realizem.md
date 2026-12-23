@@ -86,7 +86,7 @@ Od prej veljajo: vožnja brez dotika do številke enaka; samo fizika trkov; pade
 | Odpadlo kolo | **konec dirke** / dirka teče naprej | na sliki `deli-kolo-200kmh.jpg` kolo odpade pri poškodbah Vklop (`"skoda": 2` v prizoru `kolo`, `tools/trki/slike-scenariji.json`); kdaj odpade pri Samo videz, določi zasnova skupaj s Poškodbami |
 | Poškodbe | Izklop / **Samo videz** / Vklop | gumb že obstaja (`docs/igra.md`, »Poškodbe avtov«) |
 
-Pred `main` seja pošlje Mateju (tabla #382) **seznam možnosti s privzetimi vrednostmi** in **primerjavo ZDAJ/POTEM v slikah** (kamera za avtom, prava proga: Spa); uporabnik da »ok«.
+Pred `main` seja pošlje Mateju (tabla #2098) **seznam možnosti s privzetimi vrednostmi** in **primerjavo ZDAJ/POTEM v slikah** (kamera za avtom, prava proga: Spa); uporabnik da »ok«.
 
 **12. 11. 2026: narejeno** po tej tabeli. Seznam možnosti s privzetimi vrednostmi, izbire seje (starejše različice v Preizkusu, Izklop = deli brez dotika, enkratni preklop obstoječih igralcev) in razlogi so v razdelku »Gumbi v Nastavitvah: izvedba«.
 
@@ -1761,7 +1761,7 @@ Vse štiri vrstice so v Nastavitvah v glavnem seznamu, druga pod drugo; vrstica 
 ### Odprto
 
 1. **Brskalniški testi: narejeno** 12. 11. na `9d21d2d`. Povezani brskalniški nabor je zelen, 24 od 24, pognan v treh delih. `sledi` in `menu` sta ob hkratnem teku dveh delov presegla čas, sama sta zelena (11 od 11 in 278 od 278 preverjanj). `tests/browser/nova.test.mjs` potrdi, da nobena vidna vrstica izbir v Nastavitvah ni odrezana (več kot 30 vrstic, med njimi Trki, Odpadlo kolo in Starejše različice) na 320 × 640 in 360 × 640 pokonci ter na 640 × 360 ležeče. Povezani Node nabor 30 od 30, `stamp.js --check` v redu.
-2. **Slike zdaj/potem in uporabnikov »ok«**; seznam možnosti (tabela zgoraj) gre na tablo #382 (glavna seja ali koordinacija).
+2. **Slike zdaj/potem in uporabnikov »ok«**; seznam možnosti (tabela zgoraj) gre na tablo #2098 (glavna seja ali koordinacija).
 3. **Angleška imena** (Knocks, As now, Debris, Lost wheel, Race over, Race goes on) so predlog seje.
 4. **Svetovna lestvica:** ključ rekorda nima različice trkov (»Okvir«); privzeta je zdaj Realistična, ki čase s stikom z ograjo spremeni. Odloči uporabnik ali seja lestvice.
 5. **Poškodbe P1–P6** (P1 narejen 13. 11., razdelek »Poškodbe P1«) in kdaj kolo odpade pri Samo videz brez pravila koles (točka 4 zgoraj).
@@ -2226,7 +2226,7 @@ Zbrano iz razdelkov zgoraj; o vprašanjih uporabnika ta razdelek ničesar ne odl
 - `trki-obremenitev-kup-19-11` = 2: pri več kot ~6 poškodovanih avtih oddaljeni rišejo lažje poškodbe (cilj pod 300 klicev).
 - `trki-tovornjak-20-11` = 1 + opomba: privzeto ostane na pasu; v Nastavitvah dodati druge možnosti. Izvedeno: Nastavitve »Trk s prometom« (Po masah privzeto, Tovornjak izbit od 120 km/h, Stari dotik; Core `TX.tf`, samo Realistična, nikoli v dirki s prijateljem).
 - `trki-ozke-proge-20-11` = 2: tekmeci se avtu počez bolje izognejo (zavirajo prej); vožnja brez ustavljenega ali poškodovanega avta na cesti ostane do števke enaka.
-  - Veja `trki/pocez` (`aiHazard`), po pregledu: redarji tekmeca, ki obstane tik za avtom počez, postavijo ob stran (na njegovo pot okoli) in stoječega, ne z 8 m/s v avto pred njim; avtopilot v boksih pravilo izgubi samo v boksih in tik pred uvozom. `pocez.js skoda` (cusco, hiva, tianmen, semeni 71/72, 50 s): škoda tekmecev 741 % → 467 %, mimo vsi 12/12; Cusco 71 »v druge« ostane 46 → 109 % (naleti v gneči pri avtu počez, odprto).
+  - Veja `trki/pocez` (`aiHazard`; od 23. 12. 2026 odstranjen, velja `AIF` iz #1932), po pregledu: redarji tekmeca, ki obstane tik za avtom počez, postavijo ob stran (na njegovo pot okoli) in stoječega, ne z 8 m/s v avto pred njim; avtopilot v boksih pravilo izgubi samo v boksih in tik pred uvozom. `pocez.js skoda` (cusco, hiva, tianmen, semeni 71/72, 50 s): škoda tekmecev 741 % → 467 %, mimo vsi 12/12; Cusco 71 »v druge« ostane 46 → 109 % (naleti v gneči pri avtu počez, odprto).
 
 **Čaka na uporabnika**
 - `trki-vrata-jezek-20-11`: JEŽEK E ostane trivratni (1, priporočeno), postane petvratni (2) ali vseh pet z ozkim zadnjim delom (3). **Odgovorjeno 24. 11. (`trki-jezek-vrata` = 1): trivratni.**
@@ -2399,7 +2399,7 @@ Zbrano iz razdelkov zgoraj; o vprašanjih uporabnika ta razdelek ničesar ne odl
 
 **Uveljavljeno: fizika-2** (`c727c8d`, samo Realistična, cv 6; možnost A iz kroga 25. 11., `krog-25-11/f2/fizika-2.patch` se je nanesel brez sprememb):
 
-- Avto, ki od štarta še ni dosegel `HZ.vs` (3 m/s), za tekmece ni »obtičana ovira« (`_hzGo`, WeakSet ob avtu; v `aiHazard` pogoj `o.stuckT > HZ.st && _hzGo.has(o)`). Izpadel avto, avto proti smeri vožnje in avto, ki obtiči potem, ko je že peljal, ostanejo ovira.
+- Avto, ki od štarta še ni dosegel `HZ.vs` (3 m/s), za tekmece ni »obtičana ovira« (`_hzGo`, WeakSet ob avtu; v `aiHazard` pogoj `o.stuckT > HZ.st && _hzGo.has(o)`). Izpadel avto, avto proti smeri vožnje in avto, ki obtiči potem, ko je že peljal, ostanejo ovira. **Od 23. 12. 2026 ne velja več:** `aiHazard` je odstranjen, za stoječ ali razbit avto velja `AIF` (#1932).
 - Merilo je trdo pravilo veje, ne vir iz resničnih trkov: dokler se nihče ničesar ne dotakne, polje vozi do števke enako kot na `main`.
 - **Številke (pred `84d5950` → po `c727c8d`, proti `main` `a8cde61`):** štart 13 avtov do prvega dotika, prog z oviro pred prvim dotikom: nabor `race` 5 → 0 od 60 (rastro prej 1,22 m odmika od `main`), `upg` 2 → 0 od 60, `demo`, `formula`, `lm` 0 → 0; 13 avtov 20 s na 65 progah, razlika pred prvim dotikom 5 → 0; dež, zima, zima + dež in spremenljivo vreme (120 voženj po 90 s) 61 → 0; sam avto 60 s 65 od 65 enakih pred in po. Pogoj zamolči člen »obtičan« v 38 avto-korakih na 8 od 60 prog, vse 1,23–1,60 s po štartu, po prvem dotiku nikoli.
 - **Kaj je drugače v drugo smer:** avto, ki ob štartu sploh ne spelje (igralec brez plina na 4. mestu, 12 tekmecev, 8 s), ni več ovira, kot na `main`: tekmeci ga zadenejo po 3,33–4,71 s (prej 4,53–6,17 s, cusco in kotor nikoli), za njim pa nihče več ne obstane (cusco in kotor: v vožnji po 8 s 8 od 12 → 12 od 12). Po prvem dotiku je spet ovira.

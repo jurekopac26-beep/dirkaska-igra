@@ -1,14 +1,15 @@
-// Trki M3 (okvare po trku: P3 vleka krmila, P2.3 motor, K odpadlo kolo starejših modelov, izogibanje oviri): a car that has touched
-// nothing drives as on trki/m1-jedro, to the bit. The fizika vožnje is not M3's to change: only what follows a knock is.
+// @run with ^js/core\.js$
+// Trki M3 (okvare po trku: P3 vleka krmila, P2.3 motor, K odpadlo kolo starejših modelov): a car that has touched
+// nothing drives as on main before M3 (M1 with #1932), to the bit. The fizika vožnje is not M3's to change: only what follows a knock is.
 //
 // 1. The fingerprints (tests/odtisi/neposkodovan-m1.json): runs with no touch at all (alone on the road and in a field up to just
 //    before its first touch; damage Vklop with the wheel rule on, Samo videz, Izklop; Simulacija and Realistična; dry and wet), every
-//    car's motion at every step hashed. They were computed from the core of trki/m1-jedro, NOT from this branch:
-//      git archive origin/trki/m1-jedro index.html js | tar -x -C <mapa>
-//      node tests/neposkodovan.test.js --odtisi <mapa>          (writes the file; each run cut a second before M1's first touch)
+//    car's motion at every step hashed. They were computed from the core of main before M3 (92e4932ed), NOT from M3's:
+//      git archive 92e4932ed index.html js | tar -x -C <mapa>
+//      node tests/neposkodovan.test.js --odtisi <mapa>          (writes the file; each run cut a second before that core's first touch)
 //    A run that differs here is M3's fault, to be mended in its part of the knocks, never by writing the fingerprints anew from M3.
 //      node tests/neposkodovan.test.js --primerjaj <mapa>       (both cores side by side: the first step, car and number that differ)
-// 2. The hooks M3 put into the step (Core.dmgSteer, engStep, engK, aiHazard): an undamaged car passes them untouched (0, 1, nothing
+// 2. The hooks M3 put into the step (Core.dmgSteer, engStep, engK): an undamaged car passes them untouched (0, 1, nothing
 //    laid on the car), in every damage mode.
 //   node tests/neposkodovan.test.js
 'use strict';
@@ -77,8 +78,8 @@ function run(C, sc, steps) {
 const arg = (name) => { const i = process.argv.indexOf(name); return i >= 0 ? process.argv[i + 1] : null; };
 
 if (arg('--odtisi')) {
-  // the fingerprints from another core (trki/m1-jedro): each run cut a whole second before that core's first touch
-  const C = loadCore(path.resolve(arg('--odtisi'))), out = { vir: 'trki/m1-jedro: node tests/neposkodovan.test.js --odtisi <mapa z jedrom M1>', prizori: {} };
+  // the fingerprints from another core (main before M3): each run cut a whole second before that core's first touch
+  const C = loadCore(path.resolve(arg('--odtisi'))), out = { vir: 'main 92e4932ed: node tests/neposkodovan.test.js --odtisi <mapa z jedrom 92e4932ed>', prizori: {} };
   let bad = 0;
   for (const sc of SCENES) {
     const r = run(C, sc), s = r.touch ? Math.floor((r.touch - 1) / SEC) - 1 : r.secs.length;
@@ -114,18 +115,18 @@ const C = loadCore();
 let bad = 0, n = 0;
 const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
 
-// ---- 1. the fingerprints of trki/m1-jedro ----
+// ---- 1. the fingerprints of main before M3 ----
 {
   const FP = JSON.parse(fs.readFileSync(FILE, 'utf8')).prizori;
   check('every scene has its fingerprint (tests/odtisi/neposkodovan-m1.json)', SCENES.every(sc => FP[sc[0]]) && Object.keys(FP).length === SCENES.length, Object.keys(FP).length + ' / ' + SCENES.length);
   for (const sc of SCENES) {
     const fp = FP[sc[0]]; if (!fp) continue;
     const r = run(C, sc, fp.koraki), got = r.secs[fp.koraki / SEC - 1];
-    check(`${sc[0]}: ${fp.koraki / SEC} s with no touch, as trki/m1-jedro to the bit`, !r.touch && got === fp.odtis,
-      r.touch ? `a touch at ${(r.touch * DT).toFixed(2)} s (none on trki/m1-jedro)` : got === fp.odtis ? '' : `${got} / ${fp.odtis} (node tests/neposkodovan.test.js --primerjaj <mapa z jedrom M1>)`);
+    check(`${sc[0]}: ${fp.koraki / SEC} s with no touch, as main before M3 to the bit`, !r.touch && got === fp.odtis,
+      r.touch ? `a touch at ${(r.touch * DT).toFixed(2)} s (none on main before M3)` : got === fp.odtis ? '' : `${got} / ${fp.odtis} (node tests/neposkodovan.test.js --primerjaj <mapa z jedrom 92e4932ed>)`);
     // what M3 lays on a car only after a knock is not there (the wheel rule's wreck is, on the player's car: damage Vklop)
-    const P = r.race.player, extra = r.race.cars.filter(c => c.xd || c.eng || c.aiHz).length;
-    check(`${sc[0]}: nothing of M3 on the cars (xd, eng, aiHz)`, extra === 0 && (sc[3].damage !== 2 || !!(P.wreck && P.wreck.rule && !P.wreck.rule.over)), extra + ' cars');
+    const P = r.race.player, extra = r.race.cars.filter(c => c.xd || c.eng).length;
+    check(`${sc[0]}: nothing of M3 on the cars (xd, eng)`, extra === 0 && (sc[3].damage !== 2 || !!(P.wreck && P.wreck.rule && !P.wreck.rule.over)), extra + ' cars');
   }
 }
 
@@ -138,10 +139,9 @@ const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? '
     const cars = race.cars, v = cars.map(c => c.speed);
     const pull = cars.map(c => C.dmgSteer(c, c.speed, DT));
     for (const c of cars) C.engStep(c, DT);
-    const hz = cars.map(c => C.aiHazard(c, race, c.speed, race.track.L));
-    check(`damage ${mode}: dmgSteer 0, engStep and engK leave the car alone, no hazard seen`,
-      pull.every(p => p === 0) && cars.every(c => !c.xd && !c.eng && C.engK(c) === 1) && hz.every(h => !h) && cars.every((c, i) => c.speed === v[i]) && !cars.some(touched),
-      `pull ${pull.join(',')}; hazard ${hz.map(h => h ? 1 : 0).join(',')}`);
+    check(`damage ${mode}: dmgSteer 0, engStep and engK leave the car alone, no much slower car seen ahead (AIF)`,
+      pull.every(p => p === 0) && cars.every(c => !c.xd && !c.eng && C.engK(c) === 1) && cars.every(c => !c.aiSlow) && cars.every((c, i) => c.speed === v[i]) && !cars.some(touched),
+      `pull ${pull.join(',')}; seen ${cars.map(c => c.aiSlow ? 1 : 0).join(',')}`);
   }
   Math.random = orig;
 }

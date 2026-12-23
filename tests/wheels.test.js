@@ -113,10 +113,11 @@ function until(r, fn, s) {
   check('no spare on the roof, no ZAMENJAJ KOLO (no Race.changeWheel), no second wheel to wait for: the rule holds over, fn, burn and kt only', typeof R.changeWheel === 'undefined' && Object.keys(Q).sort().join(',') === 'burn,fn,kt,over', Object.keys(Q).join(','));
 }
 
-// 8. a whole race: the player crashes into everything from the start; the AI never under the rule; the player over (a wheel off, stopped)
+// 8. a whole race: the player crashes into everything from the start; the AI never under the rule; the player over, one way or the other: a
+//    wheel off (seed 23) or, before it comes to that, the engine dead without its water (P2.3, seed 21), stopped
 {
-  const res = withRnd(21, () => {
-    const r = race({ numAI: 6, playerGrid: 4, seed: 21 }); r.start(); const P = r.player, W = P.wreck;
+  const crash = (seed) => withRnd(seed, () => {
+    const r = race({ numAI: 6, playerGrid: 4, seed }); r.start(); const P = r.player, W = P.wreck;
     let t = 0, over = null, n1 = null, k = 0;
     for (; t < 240 && over == null; t += DT) {
       Math.random = seeded(5000 + (++k));
@@ -128,17 +129,20 @@ function until(r, fn, s) {
       if (n1 == null && W.nL) n1 = { t, d: P.dmg };
       if (W.rule.over) over = t;
     }
-    return { over, n1, n: W.nL, ai: r.cars.filter(c => !c.isPlayer).every(c => !(c.wreck && c.wreck.rule)), out: r.isOut(P) };
+    return { over, n1, n: W.nL, ai: r.cars.filter(c => !c.isPlayer).every(c => !(c.wreck && c.wreck.rule)), out: r.isOut(P), dead: !!(P.eng && P.eng.dead), why: W.rule.why, d: P.dmg };
   });
+  const res = crash(23), eng = crash(21);
   check('a race driven into the walls: a wheel from 70 %, then over at once (stopped, out of the race); the AI never under the rule', res.over != null && res.n1 && res.n1.d >= 0.7 && res.n >= 1 && res.over - res.n1.t < 3 && res.out && res.ai,
-    res.over != null ? `wheel at ${res.n1.t.toFixed(1)} s (${Math.round(res.n1.d * 100)} %), over at ${res.over.toFixed(1)} s` : 'not over in 240 s');
+    res.over != null ? `${res.n1 ? `wheel at ${res.n1.t.toFixed(1)} s (${Math.round(res.n1.d * 100)} %)` : 'no wheel off'}, over at ${res.over.toFixed(1)} s` : 'not over in 240 s');
+  check('the same with the engine\'s end first: dead without its water before any wheel comes off, the race over for it (why engine); the AI never under the rule', eng.over != null && eng.dead && eng.why === 'engine' && !eng.n1 && eng.n === 0 && eng.d < 0.8 && eng.out && eng.ai,
+    eng.over != null ? `over at ${eng.over.toFixed(1)} s (${Math.round(eng.d * 100)} %), why ${eng.why}` : 'not over in 240 s');
 }
 
 // 9. a rollover (Razbijanje) that takes the damage past 80 % with its roof on the road: the wheel rule sees it (a wheel off), and the car
-//    stops only once it lands
+//    stops only once it lands (from 79.5 %: a roll is ~1.5 % at a durability of ~100 knocks, 14. 12. 2026)
 {
   const r = withRnd(31, () => { C.setCrash({ roll: 1 }); try {
-    const { r, P, W } = setUp(0.78); P.rl = { t: 0, T: 1.58, turns: 2, dir: 1, H: 1.4, k: 0 };
+    const { r, P, W } = setUp(0.795); P.rl = { t: 0, T: 1.58, turns: 2, dir: 1, H: 1.4, k: 0 };
     let t = 0, rolling2 = false; for (; t < 2 && P.rl; t += DT) { P.step(DT, T); if (P.rl && W.rule.over) rolling2 = true; }
     const n1 = W.nL, d = P.dmg, tOver = until(r, () => W.rule.over, 6);   // (the stop once it has landed)
     return { n1, d, rolling2, tOver };

@@ -1,3 +1,4 @@
+// @run with ^js/core\.js$
 // Privzeta vleka krmila (docs/trki-realizem.md, »Vleka krmila za vse avte«): po udarcu v sprednji
 // vogal vleče vse avte, tudi tekmece in patrulje. Testi velikega štarta (lod.test.js), Montréala
 // (montreal.test.js) in policije (police.test.js) tečejo s »Samo moj avto« (`pull: 0`), zato tu
@@ -104,12 +105,12 @@ function police(seed, tx, own, wreck) {
   Math.random = seeded(3);
   const r = new C.Race(T, { numAI: 0, playerGrid: 1, laps: 1, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed, difficulty: 0, damage: 2, police: true });
   const P = r.player, pol = r.pol, sg = [], polPulled = new Set(), evs = {}; if (own) P.noPull = true; r.start();
-  let t = 0, k = 0, ev = 0, resc = 0, nan = 0, firstPull = -1, firstPol = -1, wr = null, wrRoll = 0, wrXd = 0, chase = 0, hunt = 0, near = 0, maxCars = 0;
+  let t = 0, k = 0, ev = 0, resc = 0, nan = 0, firstPull = -1, firstPol = -1, wr = null, wrRoll = 0, wrXd = 0, chase = 0, hunt = 0, near = 0, maxCars = 0, maxUc = 0;
   while (t < 600 && !P.finished) {
     Math.random = seeded(5000 + (++k)); C.aiControl(P, r, DT); r.step(DT); t += DT;
     if (P.stuckT > 3 || P.wrongT > 3) { r.rescue(P); resc++; }
     if (pol.ev !== ev) { for (const e of pol.log) if (e.n > ev) evs[e.k] = (evs[e.k] || 0) + 1; ev = pol.ev; }
-    const all = [P, ...pol.cars]; maxCars = Math.max(maxCars, pol.cars.length);
+    const all = [P, ...pol.cars]; const uc = pol.cars.filter(c => c.pol.kind === 'uc').length; maxCars = Math.max(maxCars, pol.cars.length - uc); maxUc = Math.max(maxUc, uc);   // (neoznačeni avto vozi v prometu in ga jedro šteje posebej, Police.uc: od stopnje 3)
     if (wreck && !wr && (wr = pol.cars.find(c => c.pol.mode === 'chase' && !c.locked && c.pol.kind !== 'moto' && c.speed > 15) || null)) { wr.cd[0] = Math.max(wr.cd[0], 0.6); wr.dmg = 1; }
     if (wr) { if (wr.pol.mode === 'out' && wr.speed > 1) wrRoll++; if (wr.xd) wrXd++; }
     for (const c of pol.cars) if (pulled(c)) { polPulled.add(c); if (firstPol < 0) firstPol = k; }
@@ -120,7 +121,7 @@ function police(seed, tx, own, wreck) {
     if (k % EVERY === 0) { sg.push(sig(all)); if (!all.every(finite)) nan++; }
   }
   end();
-  return { sg, firstPull, firstPol, wrRoll, wrXd, t, busted: !!pol.busted, escaped: !!pol.escaped, fin: !!P.finished, rams: pol.rams, heat: pol.heatMax, maxCars, polPulled: polPulled.size, resc, nan, evs,
+  return { sg, firstPull, firstPol, wrRoll, wrXd, t, busted: !!pol.busted, escaped: !!pol.escaped, fin: !!P.finished, rams: pol.rams, heat: pol.heatMax, maxCars, maxUc, polPulled: polPulled.size, resc, nan, evs,
     hunt: hunt / Math.max(1, chase), near: near / Math.max(1, chase) };
 }
 {
@@ -133,8 +134,8 @@ function police(seed, tx, own, wreck) {
     if (a.escaped) esc++; rams += a.rams; bent += a.polPulled;
     check(`policija (Chapman's Peak, lahko, seme ${seed}, privzeta vleka): lov se razplete (pobeg ali ujet), stanja končna`, a.fin && a.busted !== a.escaped && a.t < 300 && a.nan === 0 && a.resc <= 2,
       `${a.escaped ? 'pobeg' : a.busted ? 'ujet' : 'brez izida'} po ${a.t.toFixed(0)} s, NaN ${a.nan}, igralec rešen ${a.resc}×`);
-    check(`policija (seme ${seed}): patrulje lovijo do konca (patrulja lovi ali išče vsaj 60 % lova, do 150 m vsaj 50 %, vsaj en trk)`, a.hunt >= 0.6 && a.near >= 0.5 && a.rams >= 1 && a.maxCars >= 1 && a.maxCars <= 3 && a.heat >= 1,
-      `v lovu ${(a.hunt * 100).toFixed(0)} %, do 150 m ${(a.near * 100).toFixed(0)} %, trkov ${a.rams}, patrulj največ ${a.maxCars}, stopnja ${a.heat.toFixed(1)}, dogodki ${JSON.stringify(a.evs)}`);
+    check(`policija (seme ${seed}): patrulje lovijo do konca (patrulja lovi ali išče vsaj 60 % lova, do 150 m vsaj 50 %, vsaj en trk)`, a.hunt >= 0.6 && a.near >= 0.5 && a.rams >= 1 && a.maxCars >= 1 && a.maxCars <= 3 && a.maxUc <= (a.heat >= 3 ? 1 : 0) && a.heat >= 1,
+      `v lovu ${(a.hunt * 100).toFixed(0)} %, do 150 m ${(a.near * 100).toFixed(0)} %, trkov ${a.rams}, patrulj največ ${a.maxCars} in neoznačenih ${a.maxUc}, stopnja ${a.heat.toFixed(1)}, dogodki ${JSON.stringify(a.evs)}`);
   }
   check('policija: v treh lovih vsaj dva pobega, vsaj 6 trkov in vsaj ena patrulja z zvitim sprednjim vogalom', esc >= 2 && rams >= 6 && bent >= 1, `pobegov ${esc}/3, trkov ${rams}, patrulj z zvitim vogalom ${bent}`);
   const b = police(14, { pull: 0 }), t = twin(first, b);

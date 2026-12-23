@@ -1,12 +1,13 @@
-// Trki: tekmeci in avto počez na cesti (Core aiHazard, Realistična, cv 6; odločitev trki-ozke-proge-20-11 = 2), 20. 11. 2026.
-// Only a measurement: nothing of the game is changed. Two Cores side by side: the game as it is, and a base without aiHazard: the
+// Trki: tekmeci in avto počez na cesti (Core AIF, #1932: eno pravilo za stoječ ali razbit avto; odločitev 23. 12. 2026). Orodje je od
+// 20. 11. 2026 in je prej merilo aiHazard iz M3 (odstranjen; številke v tools/trki/preverjanje so njegove).
+// Only a measurement: nothing of the game is changed. Two Cores side by side: the game as it is, and a base without AIF: the
 // game's folder given with --base (e.g. a copy of origin/trki/realizem: git archive origin/trki/realizem index.html js | tar -x -C DIR),
-// or, without --base, the same source with the one call of aiHazard cut out by text (the tool stops if the line is not found once).
+// or, without --base, the same source with AIF switched off by text (AIF_POL) (the tool stops if the line is not found once).
 //   node tools/trki/pocez.js enakost [tracks]   whole races of 13 cars (12 rivals, the player on the autopilot) in both Cores: the
 //                                               whole state of the race and of every car (tests/lib/sim.js raceState) after every
-//                                               step; the first step they part at, and the first step any car saw a hazard
-//                                               (c.aiHz) in the game: the two must be the same race to the bit up to that step, and
-//                                               the hazard there must be a car standing, stuck, retired, facing back or sliding across
+//                                               step; the first step they part at, and the first step any car saw a much
+//                                               slower or standing car ahead (c.aiSlow) in the game: the two must be the same race to the bit
+//                                               up to that step
 //   node tools/trki/pocez.js skoda [tracks]     a car stood across the road (90°, held) 10 s into the race, 400 m ahead of the
 //                                               leader (on a circuit: on the racing line), 12 rivals coming: the damage the rivals
 //                                               take, their hits on it, its own damage, base against the game; cv 1 beside them
@@ -28,11 +29,11 @@ const f = (v, d = 1) => v == null || !Number.isFinite(v) ? '-' : v.toFixed(d), s
 const table = (head, rows) => { const w = head.map((h, j) => Math.max(h.length, ...rows.map(r => String(r[j]).length))); for (const r of [head].concat(rows)) say('  ' + r.map((x, j) => String(x).padEnd(w[j])).join('  ')); };
 const OUT = {};
 
-const CALL = '? aiHazard(c, race, v, Lw) : null;';
+const CALL = 'race.pol ? AIF_POL : AIF;';
 function core(base, cv) {
   let s;
   if (!base) s = coreSource();
-  else if (base === 'cut') { s = coreSource(); const n = s.split(CALL).length - 1; if (n !== 1) throw new Error('pocez: klic aiHazard ni najden natanko enkrat (' + n + '×)'); s = s.replace(CALL, '? null : null;'); }
+  else if (base === 'cut') { s = coreSource(); const n = s.split(CALL).length - 1; if (n !== 1) throw new Error('pocez: klic AIF ni najden natanko enkrat (' + n + '×)'); s = s.replace(CALL, 'AIF_POL;'); }
   else s = coreSource(path.resolve(base));
   const m = { exports: {} }, C = new Function('module', 'exports', 'require', s + '\n;return Core;')(m, m.exports, require);
   C.setTest({ cv }); return C;
@@ -45,7 +46,7 @@ function start(C, tid, seed) {
 }
 const done = (R) => R.race.cars.every(c => c.finished || (c.wreck && c.wreck.dnf));
 const dig = (race) => crypto.createHash('sha256').update(SIM.raceState(race)).digest('hex');
-const hzOf = (race) => race.cars.find(c => c.aiHz);
+const hzOf = (race) => race.cars.find(c => c.aiSlow);
 
 // ---- enakost: the same race in both Cores, the whole state after every step ----
 function enakost() {
@@ -55,7 +56,7 @@ function enakost() {
     let part = null, hz = null, hzCar = null, k = 0;
     for (k = 1; k <= n && !(done(A) && done(B)); k++) {
       SIM.stepRace(A.C, A.race, k); SIM.stepRace(B.C, B.race, k);
-      if (hz == null) { const c = hzOf(B.race); if (c) { hz = k; const o = c.aiHz.o, yaw = Math.abs(B.C.wrapPi ? B.C.wrapPi(o.h - B.race.track.hd[o.q.i]) : NaN); hzCar = { v: o.speed, yaw: yaw * 180 / Math.PI, dmg: (o.dmg || 0) * 100, stuck: o.stuckT, dnf: !!(o.wreck && o.wreck.dnf), hit: (o.dmg || 0) > 0 }; } }
+      if (hz == null) { const c = hzOf(B.race); if (c) { hz = k; const o = c.aiSlow, yaw = Math.abs(B.C.wrapPi ? B.C.wrapPi(o.h - B.race.track.hd[o.q.i]) : NaN); hzCar = { v: o.speed, yaw: yaw * 180 / Math.PI, dmg: (o.dmg || 0) * 100, stuck: o.stuckT, dnf: !!(o.wreck && o.wreck.dnf), hit: (o.dmg || 0) > 0 }; } }
       if (part == null && dig(A.race) !== dig(B.race)) part = k;
       if (part != null && hz != null) break;
     }
@@ -66,8 +67,8 @@ function enakost() {
       hzCar ? `${f(hzCar.v, 1)} m/s, ${f(hzCar.yaw, 0)}°, škoda ${f(hzCar.dmg, 0)} %${hzCar.dnf ? ', izpadel' : ''}${hzCar.stuck > 0.8 ? ', obtičal' : ''}` : '-', ok ? 'da' : 'NE']);
   }
   OUT.enakost = all;
-  say(`Enakost, cv ${CV}: osnova (${BASE ? BASE : 'brez klica aiHazard'}) proti igri, celo stanje vseh avtov po vsakem koraku (do ${SECS} s ali cilja)`);
-  table(['proga', 'seme', 'do s', 'razhajanje s', 'prva nevarnost s', 'avto nevarnosti', 'bitno enako do nevarnosti'], rows);
+  say(`Enakost, cv ${CV}: osnova (${BASE ? BASE : 'brez AIF'}) proti igri, celo stanje vseh avtov po vsakem koraku (do ${SECS} s ali cilja)`);
+  table(['proga', 'seme', 'do s', 'razhajanje s', 'prvi počasni avto s', 'počasni avto', 'bitno enako do njega'], rows);
   return all.every(r => r.ok);
 }
 

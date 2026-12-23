@@ -1,8 +1,9 @@
+// @run with ^js/core\.js$
 // Poškodbe, paket P1.12 (docs/realizem/paket-p.md): damage only for show (Samo videz, Race opts damage 1) and off (Izklop, 0) never
 // change how a car drives. A car with every corner crushed to 90 %, a formula with both wings off, an older model with no parts of its
 // own and the wheel rule on drives on Spa for 30 s, every step to the last digit, as the same car whole; with damage on (Vklop, 2) it
 // does not. Then the table K (docs/realizem/paket-p.md, »K · Odpadlo kolo«) on two vehicles with parts and two older ones, the count of
-// Math.random draws in a crash scene (as on 205f89b2, before the package), and the points the package's review left untested: the
+// Math.random draws in a crash scene (as on main before M3, 92e4932ed), and the points the package's review left untested: the
 // engine's power at Vklop (decision 41), the wing's downforce (K.5), a cut tyre (the corner it is on, mirrored, and the time it takes
 // to go down). Last the steering pull after a knock (P3) by default and with »Samo moj avto« (Core TX.pull 0).
 // Trki M3 (the core only): the collective branch's section 7 (the settings Podrobnosti poškodb: it reads js/game.js and index.html)
@@ -110,17 +111,19 @@ const run = (mid, mode, hurt, sec) => withRnd(7, () => { const r = race(mid, mod
   check('a cut tyre goes down over 10 s: half at 5 s, not yet flat just before 10 s, flat just after', Math.abs(down[0] - 0.5) < 0.01 && down[1] < 1 && down[2] === 1, down.map(x => x.toFixed(3)).join(', '));
 }
 
-// ---- 6. Math.random in a crash scene: as many draws as before the package (205f89b2) at Izklop and Samo videz ----
+// ---- 6. Math.random in a crash scene: as many draws as on main before M3 (92e4932ed) at Izklop and Samo videz ----
 {
-  // the player at the back of ten on Spa, full throttle into the field for 12 s; the draws of Math.random counted (the race's own numbers:
-  // Race.rnd, not counted). On 205f89b2: SOKOL 940 / 991, KAZE 940 / 945 (Izklop / Samo videz)
-  const draws = (mid, mode) => { const orig = Math.random; let cnt = 0; try { Math.random = seeded(7);
-    const r = new C.Race(SPA, { numAI: 9, playerGrid: 10, laps: 2, playerModel: MOD(mid), assist: 2, seed: 9, difficulty: 1, damage: mode }); r.start(); const P = r.player;
+  // the player at the back of ten on Spa, flung into the field at the start (v m/s), full throttle for 12 s; the draws of Math.random counted
+  // (the race's own numbers: Race.rnd, not counted). The numbers are of main's core before M3 (92e4932ed), Izklop / Samo videz: SOKOL 943 / 951,
+  // KAZE 942 / 947. (Till 23. 12. 2026 from a normal start, seed 9, as on 205f89b2: 940 / 991, 940 / 945. Since #1932 the field there is hardly
+  // hit: main's own core draws 940 four times, so the scene no longer showed the draws of the damage; these two do)
+  const draws = (mid, mode, seed, v) => { const orig = Math.random; let cnt = 0; try { Math.random = seeded(7);
+    const r = new C.Race(SPA, { numAI: 9, playerGrid: 10, laps: 2, playerModel: MOD(mid), assist: 2, seed, difficulty: 1, damage: mode }); r.start(); const P = r.player; P.vx = Math.cos(P.h) * v; P.vz = Math.sin(P.h) * v;
     for (let k = 1; k <= Math.round(12 / DT); k++) { const s = seeded(1000 + k); Math.random = () => { cnt++; return s(); }; C.aiControl(P, r, DT); P.inThr = 1; P.inBrk = 0; r.step(DT); }
     return { cnt, hurt: r.cars.filter(c => c.dmg > 0.1).length }; } finally { Math.random = orig; } };
-  const got = [draws('sokol', 0), draws('sokol', 1), draws('kaze', 0), draws('kaze', 1)], want = [940, 991, 940, 945];
-  check('Math.random in a crash scene (ten cars on Spa, the player into the field): as many draws as before the package at Izklop and Samo videz', got.every((g, i) => g.cnt === want[i]) && got[1].hurt >= 3,
-    got.map((g, i) => `${g.cnt}/${want[i]}`).join(', ') + `; cars hurt at Samo videz: ${got[1].hurt}`);
+  const got = [draws('sokol', 0, 18, 70), draws('sokol', 1, 18, 70), draws('kaze', 0, 11, 30), draws('kaze', 1, 11, 30)], want = [943, 951, 942, 947];
+  check('Math.random in a crash scene (ten cars on Spa, the player into the field): as many draws as on main before M3 at Izklop and Samo videz', got.every((g, i) => g.cnt === want[i]) && got[1].hurt >= 3 && got[3].hurt >= 3,
+    got.map((g, i) => `${g.cnt}/${want[i]}`).join(', ') + `; cars hurt at Samo videz: ${got[1].hurt}, ${got[3].hurt}`);
 }
 
 // ---- the steering pull after a knock (P3) at Vklop: by default every car is pulled, the autopilot's too (the user's choice 17. 11. 2026,
