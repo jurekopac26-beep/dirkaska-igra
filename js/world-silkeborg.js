@@ -205,7 +205,8 @@
 
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
     silkeborg: { ban: SK_BAN, at: SK_AT, nums: 0, shirts: SK_SHIRTS, smoke: false, camps: 0, seC: [1.12, 1.02, 0.86], gravel: true, noVid: true, lane: true, softEdge: true, padJoin: true,   // (lane: the pit lane's asphalt past the apron too, to where it joins the circuit; softEdge: the worn edge by the asphalt as soft bands, js/world-chase-bt69.js)
-      pitBox: [-40, 90, 1], vg: [0.95, 0.98, 0.8], edge: [1.12, 1.0, 0.88], mow: 0.5,   // (the pit building on the right of the straight; the verge drier at the end of the summer, worn sandy by the asphalt; fainter mowing stripes)
+      pitGap: [40], noTower: true, pitTower: 0,   // (two pit buildings 10 m apart, as in OSM (the gap about 37-43 m past the line), in step with the boxes every 10 m: no garage at 40-50 m; no race control tower on the map: the name on the first one's roof edge)
+      pitBox: [-40, 90, 1], vg: [0.95, 0.98, 0.8], edge: [1.12, 1.0, 0.88], mow: 0.5,   // (the pit buildings on the right of the straight; the verge drier at the end of the summer, worn sandy by the asphalt; fainter mowing stripes)
       woods: SK_WOODS, extra: skExtra,
       pads: (def) => ribbons((def.sk && def.sk.pads) || []),   // the asphalt off the lap (padJoin: on to the road's edge where another layout joins the lap, js/world-rbring.js)
       fl: { dk: DK }, ck: 2,   // (ck: chunks twice as big: from most places much of the short circuit is in view)
