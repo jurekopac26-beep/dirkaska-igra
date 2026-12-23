@@ -767,7 +767,7 @@
   const MT_WOODS = 0.5;   // (the chance of a tree in each further 4 m cell of the woods)
   function mtTrees(C) {
     const { root, near } = C, G = MG, R = rng(1967), mat = new THREE.MeshLambertMaterial({ vertexColors: true });
-    const IC = [0, 1, 2].map(k => new K.IChunks(mtTreeGeo(k), mat, 256));
+    const IC = [0, 1, 2].map(k => new K.IChunks(mtTreeGeo(k), mat, 128));   // (128 m chunks: the view from behind the car reaches ~60 m, 256 m ones drew 156k of trees off the picture at 2280 m)
     const roadM = C.roadMask; let n = 0;
     // the single trees OSM has, each on its own spot, before the scattered ones (which keep off them)
     const Ro = rng(1976);
@@ -994,14 +994,20 @@
         if (nb) { const mx = -(nb[1][1] - nb[0][1]) / nb[2] + nx, mz = (nb[1][0] - nb[0][0]) / nb[2] + nz, ml = Math.hypot(mx, mz) || 1, cs = Math.max(0.5, (mx * nx + mz * nz) / ml); e.nx = mx / ml / cs; e.nz = mz / ml / cs; } });
       /* the ramp down to the circuit (OSM: a bridge, layer 1, only over the first part of the way, the road on the ground after it):
          the deck comes down over RUN metres either side of the bridge's end (half its height there, an embankment between walls after
-         it; the grade is not in the sources) and meets the ground outside the circuit's wall; the other ways stay HD up */
-      const cB = part ? +part[1] * cum : 1e9, hAt = (c) => HD * clamp((cB + RUN - c) / (2 * RUN), 0, 1);
+         it; the grade is not in the sources) and meets the ground outside the circuit's wall; the other ways stay HD up.
+         The circuit's wall has no opening there: the ramp is on the ground at the last station whose two edges are still 2 m outside
+         the wall (cE), and nothing of the way is drawn at or inside the wall (below) */
+      const cB = part ? +part[1] * cum : 1e9, eD = (s) => Math.min(near(s.x + s.nx * hw, s.z + s.nz * hw).d, near(s.x - s.nx * hw, s.z - s.nz * hw).d);
+      let cE = cB + RUN;
+      if (part) { let ok = cB - RUN; for (const s of S) { if (s.c <= cB - RUN) continue; if (eD(s) < 2) { cE = Math.min(cE, Math.max(ok, cB - RUN + 30)); break; } ok = s.c; } }
+      const hAt = (c) => HD * clamp((cE - c) / (cE - cB + RUN), 0, 1);
       let lastP = -1e9;
       for (let q = 0; q + 1 < S.length; q++) {
         const s0 = S[q], s1 = S[q + 1], x0 = s0.x, z0 = s0.z, x1 = s1.x, z1 = s1.z, h0 = hAt(s0.c), h1 = hAt(s1.c), mx = (x0 + x1) / 2, mz = (z0 + z1) / 2;
         if (Math.hypot(x0 - X0, z0 - Z0) > 520) continue;
         const flat = h0 < 0.05 && h1 < 0.05, emb = s0.c >= cB - 0.01, y0 = Math.max(h0, 0.04), y1 = Math.max(h1, 0.04);
         if (flat && near(mx, mz).d < 0.6) continue;   // (the mouth at the circuit: the junction's own asphalt, nothing on the circuit)
+        if (Math.min(h0, h1) < 4 && Math.min(eD(s0), eD(s1)) < 0.3) continue;   // (no low slab or parapet through the circuit's wall)
         if (part && s0.c > cB - RUN) C.exclPush(mx, mz, hw + 2.5);   // (no tree through the ramp)
         const A = [x0 + s0.nx * hw, y0, z0 + s0.nz * hw], B = [x0 - s0.nx * hw, y0, z0 - s0.nz * hw], Cq = [x1 - s1.nx * hw, y1, z1 - s1.nz * hw], Dq = [x1 + s1.nx * hw, y1, z1 + s1.nz * hw], uv = (p) => [p[0] / 8, -p[2] / 8];
         gd.get(x0, z0).quadUp(A, B, Cq, Dq, [cD, cD, cD, cD], [uv(A), uv(B), uv(Cq), uv(Dq)]);
