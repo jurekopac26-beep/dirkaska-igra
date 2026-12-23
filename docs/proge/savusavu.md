@@ -31,14 +31,16 @@ Okolica (gradi jo skupna okolica prelazov `buildPrelaz` v `js/world-prelaz.js` z
 
 ## Ob cesti
 
-Priključki stranskih ulic in dovozov, samo za videz (paket E: `stranske` v `js/tracks/savusavu.js`, `World.cesta.stranske`, `tools/cesta/izvoz.py`, `docs/realizem/paket-e.md`; potek in razred iz OpenStreetMap):
+Priključki stranskih ulic in dovozov, samo za videz (paket E: `stranske` v `js/tracks/savusavu.js`, `World.cesta.stranske`, `tools/cesta/izvoz.py`, `docs/realizem/paket-e.md`; potek, razred in površina iz OpenStreetMap):
 
-- **Kateri**: 8 priključkov med startom in ciljem: 2 dovoza (3,6 m) in 6 ulic (5,2 m), vsak trak 64 m od roba asfalta po poteku s karte; 4 na levi strani. Širina gre po razredu, ker OpenStreetMap tu nima širin.
+- **Kateri**: 12 priključkov med startom in ciljem (5 na levi, 7 na desni), vsak trak 64 m od roba asfalta po poteku s karte. Od 25. 11. do 21. 12. 2026 ni bilo nobenega: izvoz jih je izpustil, ker jih je risala `js/world-savusavu-obcestje.js`, ta datoteka pa je bila nato odstranjena.
+- **Širina** (pravilo #1025): po razredu ceste × merilo proge (1,54): ulica 8,5 m, dovoz 5,4 m, enosmerna sekundarna pri 2610 m 8,9 m. OpenStreetMap tu nima širin.
 - **Ob ustju**: ograja in robna črta glavne ceste sta čez ustje prekinjeni, čez odprtino stoji vrsta oranžnih stebričkov (količkov), konec traku zbledi v tla.
-- **Površina**: ulice so v tonu asfalta glavne ceste, dovoza sta svetel makadam (predpostavka po razredu; oznake `surface=unpaved` s karte, ki jo ima 7 od 14 poti ob tej cesti, priključki ne upoštevajo).
-- **Samo grafika**: teren, cesta, njen nevidni rob in vožnja so nespremenjeni (namenoma ne `def.sideRoads`); priključki niso vozni.
+- **Površina**: 4 ulice so asfaltne (190 in 525 m levo, 1618 m desno, 2610 m levo), s črtami in oznakami na ustju; 8 cest je svetel makadam brez črt (`surface=unpaved` s karte ali dovoz).
+- **Samo grafika**: teren, cesta, njen nevidni rob in vožnja so nespremenjeni (namenoma ne `def.sideRoads`); priključki niso vozni. Noben trak ne seka hiše (najbližja 0,3 m od roba traku; `tests/savusavu.test.js`).
 - **Odločitev uporabnika 24. 11. 2026**: samo priključki s količki. Ulic in dovozov v celi dolžini kot makadam (14 poti iz OSM, prej v ločeni datoteki obcestja) ni več.
-- **Zmogljivost**: na telefonu 172 klicev risanja na sliko (največ 209) in 411 tisoč oglišč (največ 503 tisoč) (`tests/golden/perf.json`); z ulicami v celi dolžini 172 klicev (največ 210) in 418 tisoč oglišč (največ 516 tisoč). Svet ima 1636 mrež kot prej in 32 tisoč oglišč manj (733 tisoč).
+- **Zmogljivost** (21. 12. 2026, telefon): 179 klicev risanja na sliko (največ 215) in 525 tisoč oglišč (največ 639 tisoč); prej po `tests/golden/perf.json` 184 (218) in 529 tisoč (640 tisoč).
+- **Slike** (levo prej, desno potem): [160 m](../slike/savusavu/krizisca-160.webp), [1590 m](../slike/savusavu/krizisca-1590.webp), [2585 m](../slike/savusavu/krizisca-2585.webp).
 
 ## Dodelava (lastni svet)
 
