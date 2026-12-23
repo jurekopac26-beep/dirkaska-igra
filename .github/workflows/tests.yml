@@ -334,7 +334,7 @@ jobs:
     needs: koda
     if: ${{ !cancelled() && needs.koda.result == 'success' && needs.koda.outputs.preverjeno != 'true' && needs.koda.outputs.vrsta != 'proge' && needs.koda.outputs.vrsta != 'dokumenti' && github.event_name != 'schedule' && github.event_name != 'workflow_dispatch' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 45   # (en del ~23 min na srednjem stroju, na počasnem do 1,5-krat)
+    timeout-minutes: 60   # (en del ~23 min na srednjem stroju, na počasnem do 2-krat; pri 45 min je 22. 12. 2026 prekinilo del 2 pri zadnjem od 12 testov)
     strategy:
       fail-fast: false
       matrix:
