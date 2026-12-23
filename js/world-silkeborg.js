@@ -108,7 +108,7 @@
   };
 
   // LK.extra: the burial mounds (domes of turf and heather), the buildings by the circuit (OSM outlines as boxes), its fences (chain link
-  // on posts; not where they would stand in the circuit's barriers or run-offs, open where a side road, the asphalt or a path goes through), the dirt
+  // on posts; not where they would stand in the circuit's barriers or run-offs or run through a grandstand, open where a side road, the asphalt or a path goes through), the dirt
   // tracks and paths (one mesh) and the open gate; before
   // the crowds and the trees, which keep clear of them
   function skExtra(ctx) {
@@ -121,7 +121,7 @@
         for (let k = 0; k < S; k++) { const k1 = (k + 1) % S; g.quadO(A[k], A[k1], Bq[k1], Bq[k], c0, [x, y - 4 * r, z], null, [c0, c0, c1, c1]); } }
       exclPush(x, z, r + 2); CR.avoid(x, z, r + 1); st.mounds++;
     }
-    const b6 = sk.bld || [], WALL = [[0.9, 0.88, 0.84], [0.84, 0.8, 0.72], [0.62, 0.32, 0.24], [0.76, 0.77, 0.78]], ROOF = [[0.24, 0.25, 0.27], [0.36, 0.37, 0.4], [0.5, 0.22, 0.16]];
+    const b6 = sk.bld || [], WALL = [[0.8, 0.78, 0.74], [0.76, 0.72, 0.64], [0.56, 0.33, 0.27], [0.7, 0.71, 0.72]], ROOF = [[0.24, 0.25, 0.27], [0.34, 0.35, 0.37], [0.44, 0.24, 0.19]];   // (quiet tones: nothing brighter than the road's own white lines)
     for (let k = 0; k < b6.length; k += 6) {   // a building: walls of white render, yellow or red brick or grey cladding, a flat or low roof
       const [x, z, L, W, deg, h] = b6.slice(k, k + 6), rot = deg * Math.PI / 180, c = Math.cos(rot), s = Math.sin(rot);
       let y = 1e9; for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) y = Math.min(y, nrGround(x + (a * L * c - b * W * s) / 2, z + (a * L * s + b * W * c) / 2));
@@ -156,7 +156,12 @@
       exclPush(x, z, 3); st.vrata++;
     }
     const open = (x, z) => (naCesti && naCesti(x, z, 0.3)) || tar(x, z, 0.3) || dirt(x, z, 0.3);   // (a fence opens where a side road, the circuit's asphalt or a path goes through)
-    const fg = new GB(true), keep = (x, z) => { const i = T.nearestIdx(x, z), o = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i]; return Math.abs(o) > (o > 0 ? T.br[i] : T.bl[i]) + 2.5 && !T.pitAt(i * T.ds); };
+    const inStand = (i, o) => {   // (in a grandstand's plan, def.stands: from its front, 2.6 m behind the barrier, to 2.5 m behind its last row, 3 m past its ends)
+      const m = ((i * T.ds - T.startS) % T.len + T.len) % T.len, bar = o > 0 ? T.br[i] : T.bl[i], d = Math.abs(o) - bar;
+      for (const [sa, sb, side, rows, , , , , front] of T.def.stands || []) if (side * o > 0 && m > sa - 3 && m < sb + 3 && d > Math.max(2.6, (front || 0) - bar) - 1.6 && d < Math.max(2.6, (front || 0) - bar) + rows * 0.95 + 2.5) return true;
+      return false;
+    };
+    const fg = new GB(true), keep = (x, z) => { const i = T.nearestIdx(x, z), o = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i]; return Math.abs(o) > (o > 0 ? T.br[i] : T.bl[i]) + 2.5 && !T.pitAt(i * T.ds) && !inStand(i, o); };
     for (const f of sk.fence || []) {   // a fence: chain link 2 m high (the debris fences' picture), a post every 3 m
       let acc = 0;
       for (let k = 2; k < f.length; k += 2) {
@@ -178,7 +183,7 @@
   }
 
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
-    silkeborg: { ban: SK_BAN, at: SK_AT, nums: 0, shirts: SK_SHIRTS, smoke: false, camps: 0, seC: [1.12, 1.02, 0.86], gravel: true, noVid: true,
+    silkeborg: { ban: SK_BAN, at: SK_AT, nums: 0, shirts: SK_SHIRTS, smoke: false, camps: 0, seC: [1.12, 1.02, 0.86], gravel: true, noVid: true, lane: true,   // (lane: the pit lane's asphalt past the apron too, to where it joins the circuit)
       pitBox: [-40, 90, 1], vg: [0.95, 0.98, 0.8], edge: [1.12, 1.0, 0.88], mow: 0.5,   // (the pit building on the right of the straight; the verge drier at the end of the summer, worn sandy by the asphalt; fainter mowing stripes)
       woods: SK_WOODS, extra: skExtra,
       pads: (def) => { const L = (def.sk && def.sk.pads) || []; TAR = onLines(L.filter(q => !q[0])); return ribbons(L); },   // the asphalt off the lap

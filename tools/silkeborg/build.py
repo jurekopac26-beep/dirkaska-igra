@@ -56,6 +56,8 @@ PIT = [14, -200, 165, 25]
 PIT_ROW = [-40, 80]
 PIT_BOX = [-40, 90, 1]   # (the garages: World's RB_LOOK.silkeborg.pitBox)
 WALLS = [[-200, 165, 1, 2.5]]
+# the barrier's shift [from, to, side, metres, ease]: on the left it comes in before the building by the back section (its corner 17 m from the centre line at 1156 m)
+WIDE = [[1152, 1159, -1, -12.5, 26]]
 # grandstands [from, to, side, rows, roof, sections, orange, name]: the two by the double left and the four along the run to the grandstand corner (OSM)
 STANDS = [[195, 240, 1, 7, 0, 2, 0, 'SKELLERUP'], [535, 600, 1, 7, 0, 4, 0, 'HÅRUP']]
 SECTORS = [750, 1500]
@@ -196,6 +198,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     pit: %(pit)s,   // pit lane on the right of the finish straight: [centre offset to the right, from, to, the player's box] (metres from the start line)
     pitRow: %(row)s,   // the first and the last of the 13 crews' boxes (the garages: RB_LOOK.silkeborg.pitBox)
     walls: %(walls)s,   // the pit wall 2.5 m past the road's edge along the lane
+    wide: %(wide)s,   // the barrier on the left comes in before the building by the back section (OSM: its corner 17 m from the centre line at 1156 m), eased over 26 m: the run-off narrower there
     // grandstands [from, to, side (-1 left, 1 right), rows, roof, sections, orange, name]: by the double left and along the run to the grandstand corner
     stands: %(stands)s,
     zaslon: { d: 84, side: -1, off: 17.5 },   // the big screen (js/world-zaslon.js) on the left by the start (across from the pits), turned towards the cars coming (node tools/zaslon-mesto.mjs silkeborg)
@@ -207,7 +210,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
   });
 })();
 ''' % dict(km='%.2f' % (LEN / 1000), skh=skh, desc=json.dumps(DESC, ensure_ascii=False), desc_en=json.dumps(DESC_EN), real=REAL_KM, names='\n'.join(names), turns=turns,
-           pit=json.dumps(PIT), row=json.dumps(PIT_ROW), walls=json.dumps(WALLS), stands=js(STANDS).replace(',', ', ').replace('[[', '[[').replace('], [', '], ['),
+           pit=json.dumps(PIT), row=json.dumps(PIT_ROW), walls=json.dumps(WALLS), wide=json.dumps(WIDE), stands=js(STANDS).replace(',', ', ').replace('[[', '[[').replace('], [', '], ['),
            sectors=json.dumps(SECTORS), dem=js(D), lc=js(LC), sk=js(SK), pts=pts)
     path = os.path.join(ROOT, 'js', 'tracks', 'silkeborg.js'); open(path, 'w').write(src)
     print('wrote', path, len(src.encode()) // 1024, 'KB;', NP, 'points, %.1f m;' % LEN, len(hk), 'heights; dem', D['nx'], 'x', D['nz'], '; lc', LC['nx'], 'x', LC['nz'],
