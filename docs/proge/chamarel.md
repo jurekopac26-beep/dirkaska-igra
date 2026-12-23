@@ -38,12 +38,12 @@ Vsa proga pregledana s kamero za avtom na 100 m in primerjana z OpenStreetMap in
 
 Odprta vprašanja (v virih ni podatka, zato ni spremenjeno):
 
-1. **Pokošen pas in posek**: kako širok je pokošen pas ob asfaltu in kako daleč od ceste se začne gozd? Zdaj sega nizka trava do polovice razdalje do ograje.
+1. **Pokošen pas in posek** (pas odgovorjen 23. 12., glej »Odgovora 23. 12.«; kje se začne gozd, ostaja odprto): kako širok je pokošen pas ob asfaltu in kako daleč od ceste se začne gozd? Zdaj sega nizka trava do polovice razdalje do ograje.
 2. **Barva prsti** (odgovorjeno 23. 12., glej tretjo fazo): ali je rob ob asfaltu res rdeče-rjav po vsej dolžini? ![Pas in prst pri 1300 m](../slike/chamarel-faza-2/pas-prst-1300m.webp)
 3. **Parkirišči in hiše**: iz česa sta površini parkirišč (3030 in 4414 m) in stene hiš? Parkirišči sta odgovorjeni 23. 12. (glej tretjo fazo); stene hiš ostajajo odprte.
 4. **Tlakovan pas pri 4388 m, desno** (odgovorjeno 23. 12., glej tretjo fazo): OpenStreetMap ima 47 m dolgo pot iz tlakovcev, vzporedno s cesto, 5 do 6 m od sredine, brez širine. Ali je to postajališče, pločnik ali uvoz in kako širok je? ![Parkirišče in rob ceste pri 4400 m](../slike/chamarel-faza-2/parkirisce-4400m.webp)
 5. **Križišče pri 3660 m**: ali imata zaprta kraka talne črte? Zdaj sta brez njih.
-6. **Zid v lasnicah (~1665, 2200 in 2500 m, notranja stran)**: dva kosa zidu se prekrivata z ostrim vogalom. Zidovi in ograje so skupni graditelj (delo drugih sej), tu niso popravljeni. ![Zid pri 2200 m](../slike/chamarel-faza-2/zid-2200m.webp)
+6. **Zid v lasnicah (~1665, 2200 in 2500 m, notranja stran)** (odgovorjeno 23. 12., glej »Odgovora 23. 12.«): dva kosa zidu se prekrivata z ostrim vogalom. Zidovi in ograje so skupni graditelj (delo drugih sej), tu niso popravljeni. ![Zid pri 2200 m](../slike/chamarel-faza-2/zid-2200m.webp)
 
 ## Tretja faza realizma (23. 12. 2026)
 
@@ -51,8 +51,17 @@ Izvedene so tri odločitve uporabnika s strani Odločitve (kartice 313 do 315), 
 
 - **Rob ob asfaltu (313, izbira 3)**: rdeče rjava prst je samo ponekod, vmes je trava roba. Pas je širok 0,45 m kot prej; prst je v zaplatah po ~5 do 40 m na približno četrtini dolžine. Kje točno je prst gola, v virih ni: razpored je ocena. ![Prej](../slike/chamarel-faza-3/rob-1300m-pred.webp) ![Potem](../slike/chamarel-faza-3/rob-1300m-po.webp)
 - **Parkirišči (314, izbira 3)**: asfalt z belimi črtami parkirnih mest. Mere in razpored mest v OpenStreetMap niso zapisani, zato so ocena: mesta 2,5 × 4,8 m pravokotno na daljšo stranico, črte široke 0,1 m; na večjem (~4414 m) vrsta ob vsaki daljši stranici in ~5 m vozni pas vmes, na manjšem (~3030 m) ena vrsta ob daljnem robu; kjer čez vrsto pride uvoz, črt ni. Skupaj 48 črt in 45 mest. Avtov je toliko kot prej (4 in 2), stojijo v mestih. ![Prej](../slike/chamarel-faza-3/parkirisce-3030m-pred.webp) ![Potem](../slike/chamarel-faza-3/parkirisce-3030m-po.webp)
-- **Tlakovan pas (315, izbira 2)**: ozek tlakovan pločnik desno ob cesti od 4389 do 4435 m (46 m), raven s tlemi, brez trka. Poteka po črti poti iz OpenStreetMap, zadržan med robom asfalta in ograjo (sredina 4,75 do 5,7 m od osi). Širina 1,2 m, velikost tlakovcev (0,2 × 0,1 m) in siva barva so ocena, v viru jih ni. ![Prej](../slike/chamarel-faza-3/parkirisce-plocnik-4400m-pred.webp) ![Potem](../slike/chamarel-faza-3/parkirisce-plocnik-4400m-po.webp)
+- **Tlakovan pas (315, izbira 2)**: ozek tlakovan pločnik desno ob cesti od 4389 do 4435 m (46 m), raven s tlemi, brez trka. Poteka po črti poti iz OpenStreetMap, zadržan med robom asfalta in ograjo (sredina 4,75 do 5,42 m od osi, notranji rob 0,10 m od roba ob asfaltu; pregled B552). Pot v OpenStreetMap (way 1365694308, 19,4 + 18,9 + 9,0 m) je označena `highway=residential`, `surface=paving_stones`, torej v viru cesta in ne pločnik; pločnik je izbira uporabnika. Širina 1,2 m, velikost tlakovcev (0,2 × 0,1 m) in siva barva so ocena, v viru jih ni. ![Prej](../slike/chamarel-faza-3/parkirisce-plocnik-4400m-pred.webp) ![Potem](../slike/chamarel-faza-3/parkirisce-plocnik-4400m-po.webp)
 
-Meritve: rob trka (ograja) in naklon ceste se nista spremenila. Ograja desno ob pločniku je 6,40 m od osi pred in po spremembi (4364 do 4416 m; 6,67 do 7,07 m pri 4435 do 4441 m), naklon ceste tam 8 do 11 % pred in po; datoteka `js/tracks/chamarel.js` ni spremenjena. Risanje: tri dodatne mreže (črte dveh parkirišč, pločnik), torej največ 3 klici več (prej 172, največ 211 v `tests/golden/perf.json`) in manj kot 2 tisoč dodatnih oglišč (ocena iz števila črt).
+Meritve: rob trka (ograja) in naklon ceste se nista spremenila. Ograja desno ob pločniku je 6,40 m od osi pred in po spremembi (4364 do 4416 m; 6,67 do 7,07 m pri 4435 do 4441 m), naklon ceste tam 8 do 11 % pred in po; datoteka `js/tracks/chamarel.js` ni spremenjena. Risanje: tri dodatne mreže (črte dveh parkirišč, pločnik), torej največ 3 klici več (v `tests/golden/perf.json` 172, največ 211; pregled B552 je na izhodišču izmeril 177, z dovoljenim odstopanjem največ 216, in en grm več, 1036 namesto 1035) in manj kot 2 tisoč dodatnih oglišč (ocena iz števila črt).
+
+## Odgovora 23. 12. 2026 (veja `dodelava/chamarel-odgovori-2312`)
+
+Izvedeni sta dve odločitvi uporabnika, nič drugega. Besedila kartic v repozitoriju ni, zato so številke ocena. Slike s kamero za avtom, prej in potem.
+
+- **`chamarel-pas`, izbira C (širši pas)**: nizka, pokošena trava sega do treh četrtin razdalje med asfaltom in ograjo (prej do polovice), visoka trava je samo še v zunanji četrtini in za ograjo. Širine pokošenega pasu v virih ni: tri četrtine so ocena. ![Prej](../slike/chamarel-odgovori-2312/pas-1300m-pred.webp) ![Potem](../slike/chamarel-odgovori-2312/pas-1300m-po.webp)
+- **`chamarel-zid`, izbira A (en zid)**: zid med krakoma lasnice teče naprej po notranji strani ovinka kot en kamnit zid, dokler svet za ograjo leži več kot 0,6 m pod cesto (največ 40 m in ne v sam vrh lasnice, kjer se točke ograje stisnejo). Prej je tam stal drug, temen kos (zunanji rob jarka kot zemljena stena) z ostrim vogalom ob zidu. Stikalo `wallRound` v `js/world-prelaz.js` je vključeno samo za Chamarel, druge proge se rišejo enako. Črta ograje (rob trka) in `js/tracks/chamarel.js` nista spremenjena. ![Prej, 2200 m](../slike/chamarel-odgovori-2312/zid-2200m-pred.webp) ![Potem, 2200 m](../slike/chamarel-odgovori-2312/zid-2200m-po.webp) ![Prej, 2500 m](../slike/chamarel-odgovori-2312/zid-2500m-pred.webp) ![Potem, 2500 m](../slike/chamarel-odgovori-2312/zid-2500m-po.webp)
+
+Ostane: v samem vrhu lasnic (zadnji ~2 m) so ozki trikotniki bankine vidni kot tanke temne črte, enako kot prej (tudi pri 560 m).
 
 Podatke proge pripravi orodje `tools/proga/proga.py` (`python3 tools/proga/proga.py chamarel --zapisi`, nastavitve v `tools/proga/proge.json`). Vire glej v `README.md` pod »Zasluge«.

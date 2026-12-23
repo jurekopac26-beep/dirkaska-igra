@@ -29,6 +29,8 @@
     fans: [[0.84, 0.14, 0.14], [0.12, 0.3, 0.62], [0.98, 0.84, 0.12], [0.2, 0.5, 0.32], [0.95, 0.95, 0.95], [0.95, 0.5, 0.14], [0.4, 0.66, 0.82], [0.55, 0.62, 0.7]],
     cars: [[0.9, 0.9, 0.88], [0.62, 0.64, 0.66], [0.2, 0.36, 0.62], [0.66, 0.14, 0.12], [0.78, 0.74, 0.64], [0.36, 0.56, 0.74]],   // (no black or very dark cars)
     roofs: [[0.54, 0.56, 0.58], [0.62, 0.24, 0.18], [0.24, 0.38, 0.52], [0.32, 0.46, 0.32], [0.74, 0.74, 0.72]],   // (corrugated iron: bare, red, blue, green; the flat concrete)
+    wallRound: [0.6, 40],   // (one wall at a hairpin's exit, the user's choice, 23. 12. 2026: the wall between the legs runs on round the inside of the bend
+    // while the ground behind the rail lies more than 0.6 m below the road, 40 m at most; before, a second, dark face of earth stood there at a sharp corner to it)
     sheep: 0, portal: 0, far: { lo: [0.14, 0.3, 0.12], hi: [0.26, 0.38, 0.22], dw: [0.1, 0.24, 0.1], snow: 9000 },
   };
 
@@ -118,7 +120,7 @@
     API.ROCK_SMOOTH = rs; const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
   }
 
-  /* ---- the verges (def's barrier stands wide of the road): mown by the asphalt, tall grass over the outer half up to the barrier and past it,
+  /* ---- the verges (def's barrier stands wide of the road): mown by the asphalt over three quarters of the way to the barrier (the user's choice, 23. 12. 2026: a wider strip; half before), tall grass over the outer quarter up to the barrier and past it,
      low bushes behind it at the forest's edge (the bank of grass and shrubs of a tropical roadside; the width of the mown strip is not in a source). Soft
      grass alone before the barrier (nothing there collides); none on the side roads, the car parks, the controls' ground; own random stream ---- */
   function verges(root, out, matV, excluded, st) {
@@ -131,7 +133,7 @@
       for (const sd of [-1, 1]) {
         const r = [R(), R(), R(), R(), R(), R(), R(), R()], bar = sd > 0 ? T.br[i] : T.bl[i], pos = (o) => [T.px[i] + T.nx[i] * sd * o, T.pz[i] + T.nz[i] * sd * o], clump = 0.5 + 0.5 * Math.sin(s * 0.11 + sd * 1.7) * Math.sin(s * 0.043 + sd);
         if (mouths.some(u => u[2] === sd && s > u[0] - 5 && s < u[1] + 5)) continue;
-        const o0 = Math.max(w + 1.9, (w + bar) / 2 + 0.3), o1 = bar - 0.45, yv = Math.max(-0.12, G(...pos(bar - 0.7)) + 0.05 - T.hy[i]);
+        const o0 = Math.max(w + 1.9, w + 0.75 * (bar - w) + 0.3), o1 = bar - 0.45, yv = Math.max(-0.12, G(...pos(bar - 0.7)) + 0.05 - T.hy[i]);
         for (let q = 0, m = clamp(Math.round((o1 - o0) / 1.5), 1, 4); q < m; q++) {   // before the barrier (at the verge's drawn height: World's vProf), thicker towards it
           const o = o1 - Math.pow(r[q], 1.4) * (o1 - o0); if (o1 - o0 < 0.5 || r[4 + q] > 0.8 + 0.2 * clump) continue;
           if (sd > 0 && s > T.startS + PAVE.s0 - 1 && s < T.startS + PAVE.s1 + 1 && o < PAVE.max + PAVE.w / 2 + 0.25) continue;   // (the paved footway)
