@@ -80,3 +80,38 @@ Cesta je zaprta za en dan dirke (`js/world-kanaba-dan.js`, ovija `PL_LOOK.kanaba
 - **Poti so narisane enkrat**: 9 od 10 poti OSM v `js/world-realizem15-kanaba.js` je bilo narisanih dvakrat (še v `js/world-kanaba-obcestje.js` ali v podatkih proge, 92–100 % dolžine v pasu 60 m od ceste). Ostane samo w1281978708 (d ≈ 5130, za ciljem), ki je drugje ni. V sliki se razlika skoraj ne vidi (do 0,21 % točk pri d 3950, drugi rob steze). Preizkus: `tests/kanaba.test.js`, 9. del.
 - **Krajevna tabla KANABA**: tabla z dne 21. 12. (desno, po znaku G22.1) je nadomeščena s tablo po odločitvi C z dne 23. 12. (levo, d ≈ 2486; opis zgoraj, »Tabla kraja«). V igri je ena sama tabla.
 - **Pregled**: ceste, poti in 52 stavb OSM do 60 m od ceste so že v igri. Širina ceste ostane 9 m (ocena prave ~7 m; izbira uporabnika 21. 12. 2026), ker se fizika vožnje ne spreminja; peščenih con in robnikov popravek ne premika. Teren tokrat ni bil primerjan z višinskim modelom.
+
+## Dodelava realizma, B276 (23. 12. 2026)
+
+Veja `dodelava/kanaba-odgovori` nad #2056, po popisu na #2098 (komentar 7974388271). Pregledano samo s kamero za avtom, na 200 m in na sumljivih mestih. Slika: `docs/slike/kanaba/dodelava-2312-pred-po.webp`. L/D = levo/desno v smeri vožnje. Popravki so samo za Kanabo (`sideBank`, `bkEnd`, `cragK`, `fade`); os, širina ceste, fizika in nevidna meja vožnje so nespremenjene.
+
+- **Popis #3, breg pod stransko cesto w1280824562 (4540–4690 D)**: namesto temne navpične stene pobočje, ki se spusti na 34 m širšem pasu.
+- **#8, konci opornih zidov (4380–4440 L, 4540 L)**: zid se na zadnjih 14 m spusti v brežino.
+- **#9, hiše na golih podstavkih (2400 D, 4650–4690 D)**: hiša na strmini stoji na izravnani parceli s travnato brežino 1 : 1,5 (približek, prave višine podstavkov ni v virih).
+- **#12, #13, zaplate tal po vsej progi**: ostrorobi mnogokotniki so zdaj mehke lise; na strminah in v ustjih stranskih cest jih ni.
+- **#17 in terase**: kratke in ostro prelomljene terase so izpuščene, konci gredo v tla, barve njiv so bolj umirjene.
+- **Skale na strmini**: manjše in vraščene v pobočje, da nobena ne visi nad cesto (4600 L).
+- **#14 (3400 L)**: rob megle je obris bližnjega grebena, ne dokazana napaka; nespremenjeno.
+
+Popis in ocene po drugem krogu (obcestje do 60 m; cesta je povsod enaka: asfalt, rumena črta na sredini, rdeče bankine):
+
+| d (m) | Levo | Desno | Ocena |
+|---|---|---|---|
+| 0–200 | mokrišče, drevesa, gledalci | jasa, šotora, gozd | 4 |
+| 200–600 | ograja, gozd, grmovje | gozd na bregu | 4 |
+| 600–1000 | grmovje, skale, drevesa | grmovje, gozd, ograja | 4 |
+| 1000–1600 | gozd, grmovje | ograja, gozd pod cesto | 4 |
+| 1600–2200 | gozd, bambus | bambus, jasa, gledalci, gozd | 4 |
+| 2200–2400 | stranska cesta (2384), kioski | hiše na parcelah | **3**: ograja prečka ustje pri 2384 L (ograje ureja #2119) |
+| 2400–2600 | kioski, tabla KANABA, razgledišče | hiše, kolovoz | 4 |
+| 2600–3000 | travnato pobočje, njive v daljavi | travnat breg, grmovje | 4 |
+| 3000–3600 | ograja, odprt spust | travnat breg | 4 (strmina vkopa: #2102) |
+| 3600–4200 | ograja, grmovje, spodnji krak ceste | travnat breg, skale | 4 (strmina vkopa: #2102) |
+| 4200–4440 | zgornji krak ceste, brežina, zid | ograja, spust | 4 |
+| 4440–4600 | visok zid zavoja | ograja, spust | **3**: pri 4540 L ostane kratek klin ob koncu zidu; znova po novih višinah (#2058) |
+| 4600–4800 | travnat breg | hiši, stranska cesta (4700), pobočje | 4 (pobočje pri 4600 D je še temno in strmo) |
+| 4800–5030 | breg, parkirišče ob cilju | ograja, terase, hiše | 4 |
+
+- **Stranski učinek**: ograja čez ustje pri 4700 D je izginila sama, ker tla tam niso več strma; nevidna meja vožnje je ostala.
+- **Zmogljivost** (`perf.test.mjs`, NIZKA): povprečno 214 klicev risanja in 576 tisoč oglišč, največ 277 in 718 tisoč.
+- **Neznano, vprašanja** (OSM in višinski modeli tega nimajo): videz črt, ograj in bankin; fasade in višina podstavkov hiš; ali je pri 4380–4600 L zid ali zemeljska brežina.
