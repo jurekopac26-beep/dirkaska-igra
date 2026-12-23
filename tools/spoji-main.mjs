@@ -388,6 +388,7 @@ console.log(`Spoj ${ref} je odprt.` + (resolved.length ? ` Samodejno rešeno: ${
 console.log('Ostalo za ročno rešitev:');
 const plural = (k, one, two, few, many) => (k % 100 === 1 ? one : k % 100 === 2 ? two : k % 100 === 3 || k % 100 === 4 ? few : many);
 const GENERATED = [
+  [/^tests\/golden\/(sim|races|world)\.json$/, 'main ima golden po progah: node tools/golden-pretvori.js prenese spremembe veje v tests/golden/proge/'],
   [/^tests\/golden\//, 'referenco ustvari znova z orodji (npm run golden:update ali ožje)'],
   [/^js\/menu-data\.js$/, 'podatke menija ustvari znova z orodji, ki jih izdelajo (imenovana v komentarjih datoteke)'],
   [/^js\/routes\.js$/, 'ustvari znova z routes.py'],

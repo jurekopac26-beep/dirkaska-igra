@@ -2,6 +2,8 @@
 // the screen and tapped where it is seen; NEXT on the first open goal (SCHOOL, then CIRCUIT, then OPEN ROADS); and on a phone held flat a
 // cup's window with its car arrows off the tabs
 // Run: node tests/browser/atlas-pokoncno.test.mjs   (POSNETKI=<folder>: pictures too)
+// @run 100 s
+// @run with ^js\/kariera(-atlas-[a-z]+)?\.js$|^js\/menu\.js$|^css\/menu\.css$
 import { serve, launch, openGame, checker } from './lib.mjs';
 
 const T = checker('atlas-pokoncno');

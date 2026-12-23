@@ -2,6 +2,8 @@
 // A real cup going on stays as it was; a cup won in the test career pays only the test one, also over a reload; the garage in the page
 // shows and spends the open career's coins
 // Run: node tests/browser/kariera-testna.test.mjs
+// @run 180 s
+// @run with ^js\/(game|garage|menu|kariera)\.js$
 import { serve, launch, openGame, checker } from './lib.mjs';
 
 const T = checker('kariera-testna');
