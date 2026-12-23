@@ -222,7 +222,7 @@
   LOOK.pre = ({ P, blds, exclPush }) => {
     TLA = new Map(); if (LOOK.extra !== wrapped) LOOK.extra = wrapped = mehkeZaplate(LOOK.extra);   // (outside every file's own chain on LOOK.extra)
     PP = P; own = blds.splice(0, blds.length); hc = new Set();
-    const iz = T.idx(2720), oz = T.bl[iz] + 2.2, zav = { x: T.px[iz] - T.nx[iz] * oz, z: T.pz[iz] - T.nz[iz] * oz, r: 3 };   // (the bus shelter's spot, below: level with the road on the steeper slope too)
+    const iz = T.idx(2720), oz = T.bl[iz] + 2.2, zav = { x: T.px[iz] - T.nx[iz] * oz, z: T.pz[iz] - T.nz[iz] * oz, r: 3 };   // (the hamlet's old bus shelter's spot: the shelter is gone, the level ground stays, so that nothing else moves)
     P.pads.push({ x: zav.x, z: zav.z, r: zav.r, b: 4, h: T.hy[iz] - 0.3, i: iz });
     for (const b of movedBack(P, [zav])) exclPush(b.x, b.z, Math.hypot(b.L, b.W) / 2 + 2.5);
     for (const b of own) { const i0 = Math.floor(b.x / HC), j0 = Math.floor(b.z / HC); for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) hc.add(hKey(i0 + di, j0 + dj)); }
@@ -298,8 +298,8 @@
      undergrowth are the shared chase packages' (js/world-chase-bt8.js, bt38.js); here the taller plants of the road's edge, 1.5-14 m past
      the track's barrier (onSide measures from it; the band inside it below): in the forest tree ferns (Cyathea), heliconias (the red bracts of the wild ones on the wet slopes) and wild bananas; in
      the village and the hamlet the gardens' crotons and hibiscus; the two culverts where OpenStreetMap's streams pass under the road (their
-     concrete parapets); a bus shelter at the village and one at the hamlet (an assumption: the island's minibuses stop along the highway,
-     OpenStreetMap maps no stops here). Only into the scenery chunks the world already fills (no new draw call), but the two shelters and
+     concrete parapets); a bus shelter at the village (an assumption: the island's minibuses stop along the highway, OpenStreetMap maps
+     no stops here). Only into the scenery chunks the world already fills (no new draw call), but the shelter and
      the culverts ---- */
   const hh = (a, b) => { let h = Math.imul(a | 0, 73856093) ^ Math.imul(b | 0, 19349663); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
   const FERN = [0.2, 0.38, 0.12], FERN2 = [0.27, 0.44, 0.15], TRUNKF = [0.22, 0.18, 0.14], HELI = [0.2, 0.4, 0.13], BRACT = [0.84, 0.16, 0.1], BRACTY = [0.92, 0.74, 0.16];
@@ -398,9 +398,9 @@
           for (const side of [-1, 1]) { const [cx, cz] = onSide(sc, side, 1.15), cy = G(cx, cz); box(scen.get(cx, cz), cx, cy - 0.3, cz, 7, 1.05, 0.32, hd, vary(CONC2, rng(i + side), 0.04));
             for (const e of [-3.6, 3.6]) { const [ex, ez] = [cx + Math.cos(hd) * e, cz + Math.sin(hd) * e]; box(scen.get(ex, ez), ex, G(ex, ez) - 0.3, ez, 0.4, 1.25, 0.4, hd, [0.9, 0.9, 0.88]); } }
           st.culverts++; } } }
-    // the bus shelters: on the left of the northbound road (the island drives on the left), on the first level spot near s
-    for (const sw of [150, 2720]) for (let d = 0; d < 80; d += 4) {
-      const sc = sw + d, [x, z] = onSide(sc, -1, 2.2); if (excluded(x, z) || slope(x, z) > 0.25 || inHouse(x, z, 2)) continue;
+    // the bus shelter at the village (the hamlet's, ~2570 m past the start, left out: canaries-zid-zavetisce): on the left of the northbound road (the island drives on the left), on the first level spot near s
+    for (let d = 0; d < 80; d += 4) {
+      const sc = 150 + d, [x, z] = onSide(sc, -1, 2.2); if (excluded(x, z) || slope(x, z) > 0.25 || inHouse(x, z, 2)) continue;
       const i = T.idx(sc), hd = T.hd[i], g = scen.get(x, z), y = G(x, z), c = Math.cos(hd), s = Math.sin(hd), nx = -s, nz = c, at = (u, v) => [x + c * u + nx * v, z + s * u + nz * v];
       const wall = SHELTER[st.shelters % SHELTER.length], tin = [0.62, 0.24, 0.17], [bx, bz] = at(0, -1.1);
       box(g, x, y - 0.3, z, 3.4, 0.45, 2.0, hd, CONC);   // (the slab)

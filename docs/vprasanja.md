@@ -491,4 +491,4 @@ Slike 1080×2340, Kolibri, mapa `docs/slike/garaza/odlocitve/`. Šipa A2 je nare
 5. **Drugi dotik luči** (`luc-0.webp` prvi dotik, `luc-a`, `luc-b`): **A** luč ugasne in meni se zapre (zdaj); **B** luč ugasne, meni ostane odprt (priporočeno: meni zapre NAZAJ).
 
 ### `canaries-ustje-81`, `canaries-skale`, `canaries-sopi`, `canaries-hise` (23. 12. 2026, PR #2224, jure.kopac26) — **odločeno 23. 12.: B, B, B, A**
-Priključek pri ~81 m levo z vrzeljo v ograji in stožci; brez skal na travi in v gozdu; popravljeni šopi v skupni kodi; izpuščenih hiš ne dodamo, ovira ostane. Izvedeno na veji `dodelava/canaries-odgovori-2312`, podrobnosti in prizadete proge v `docs/proge/canaries.md`. Vprašanje `canaries-zid-zavetisce` je še odprto.
+Priključek pri ~81 m levo z vrzeljo v ograji in stožci; brez skal na travi in v gozdu; popravljeni šopi v skupni kodi; izpuščenih hiš ne dodamo, ovira ostane. Izvedeno na veji `dodelava/canaries-odgovori-2312`, podrobnosti in prizadete proge v `docs/proge/canaries.md`. `canaries-zid-zavetisce` **C** (23. 12.): majhno zavetišče levo pri ~2.570 m odstranjeno, kamniti zid levo pri 4.200 m ostane.
