@@ -47,7 +47,7 @@ try {
   const pf = f.pine / Math.max(1, f.pine + f.fir);
   T.check('forest: black pine most of the national park\'s forest (~2/3), the fir in the rest', f.pine > 100 && f.fir > 30 && pf > 0.55 && pf < 0.8,
     `${f.pine} pines, ${f.fir} firs (${Math.round(pf * 100)} % pine), ${f.lone} lone pines`);
-  T.check('the open top: the lone pines wind-bent, the stop sign, the three side roads of js/world-llogara-obcestje.js', s.flags > 0 && s.stops === 1 && (s.tracks || []).length === 3 && s.tracks.every(t => t[1] > 6),
+  T.check('the open top: the lone pines wind-bent, the stop sign, the twelve side roads of js/world-llogara-obcestje.js', s.flags > 0 && s.stops === 1 && (s.tracks || []).length === 12 && s.tracks.every(t => t[1] > 6),
     `${s.flags} bent pines, ${s.stops} stop sign, tracks ${JSON.stringify(s.tracks)}`);
   T.check('no page errors', !errors.length, errors.slice(0, 5).join(' | '));
 } finally {
