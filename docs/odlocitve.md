@@ -529,3 +529,7 @@ Urnik oken (del O-19-1) in meja »Ready« (O-19-3) sta medtem nadomeščena z od
 - **O-22-4 Osem novih avtov gre na `main`** kot izjema od O-13-1: MROŽ E, SOVA 55 (#1501), LOS 4x4, MAMUT, NOSOROG MT, SLON MT (#1762), HUDOURNIK 26, SRŠEN 3 (#1302), skupaj v svežnju #2068. Cene so 20 odstotkov nižje. Drugih novih avtov ne začenjamo.
 - **O-22-5 Izbris prog (#1756): 35 prog in Giza.** Od prej predvidenih za izbris ostanejo dades, hafit, kudowa, sogeri, monaco, rio, suzuka, ouninpohja in london; Koli ostane. Za Gizo nadomešča O-28-5 in O-28-24.
 - **O-22-6 MRAVLJA in Trebević.** MRAVLJA: meja 1750 trikotnikov. Trebević: 78 živali ob progi.
+
+## Odločitve 23. 12. 2026
+
+- **O-23-1 Bolj resnične višine ceste na treh progah (#2058): potrjene vse tri** (izbira A, stran Odločitve, `visine_2058_2312`). Pikes Peak, asfalt in makadam (`pikes`, `pikesg`): prvi kilometer skoraj raven, sredina bolj strma, 4,3 km po štartu 48 m više kot prej, nato kratek spust; cilj ostane pri 440 m. Kanaba: zadnjih 1,25 km do 21 m niže. Vožnja se zato na teh treh progah spremeni; pravila fizike ostanejo enaka. Golden za te tri proge posodobi Združevanje.
