@@ -14,7 +14,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     csp: { bx: 0.15, coast: -0.048, thr: 0, liftP: 0.13, pwr: 0.06, out: 1.05, turn: 1.1, w: 1.02, tv: 0.8 },
     stats: { power: 10, grip: 10, weight: 10, drift: 4 },
     expect: { t100: [2.58, 2.92], vmax: [241, 255], latG: [2.59, 2.71], d100: [18.9, 20.6] },   // (measured 2.73 / 248 / 2.65 / 19.7)
-    price: 450000, pk: 'unl', field: ['srsen'],
+    price: 360000, pk: 'unl', field: ['srsen'],
     snd: { kind: 'i6', hz: 1.5, loud: 1.2 },
     partNames: { nose: 'nose and front wing', podL: 'left side pod', podR: 'right side pod', cover: 'engine cover' },
     parts: { set: 'none', ht: 1.0, y0: 0.05,
@@ -69,8 +69,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.box(-2.08, 0.24, 0, 0.03, 0.06, 0.09, 0, [1, 0.12, 0.08]);                    // the rain light
           for (const sd of [-1, 1]) {
             bar([0.12, 0.58, sd * 0.29], [0.18, 0.68, sd * 0.4], 0.01, CF); K.box(0.18, 0.66, sd * 0.43, 0.05, 0.045, 0.11, 0, P);   // the mirrors
-            K.wingPlank(K.fx + 0.1, 0.72, K.fx - 0.1, 0.75, 0.012, sd * (K.hw - 0.15), sd * (K.hw + 0.02), CF);   // the wheel-wake winglets
-            bar([K.fx - 0.07, 0.457, sd * 0.62], [K.fx, 0.712, sd * 0.62], 0.01, CF); bar([K.fx, 0.712, sd * 0.62], [K.fx, 0.733, sd * 0.84], 0.01, CF);   // (each on its arm from the upper wishbone, inboard of the tyre)
+            K.wingPlank(K.fx + 0.1, 0.72, K.fx - 0.1, 0.75, 0.012, sd * (K.hw - 0.19), sd * (K.hw + 0.02), CF);   // the wheel-wake winglets
+            bar([K.fx, 0.44, sd * (K.hw - 0.17)], [K.fx, 0.74, sd * (K.hw - 0.17)], 0.018, CF);   // (each on a strut up the tyre's inner side from the upper wishbone)
           }
         });
         // ---- the engine cover with the roll hoop's triangular intake over the head: 'cover' (the same skin as ever, now a part of its own) ----
