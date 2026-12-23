@@ -87,9 +87,11 @@
       { const [x, z] = at(2.6); box(gg, x, y + 0.7, z, 1.9, 2.15, 2.45, r, F, lite(F, 1.1), true); box(gg, x + c * 0.5, y + 1.75, z + s * 0.5, 0.94, 0.75, 2.47, r, [0.24, 0.3, 0.36], null, true); box(gg, x, y + 2.85, z, 0.3, 0.14, 1.4, r, [0.25, 0.4, 0.95], null, true); }
       st.danTrucks++;
     };
-    const ambulance = (p) => {   // the ambulance: yellow, a green band and the reflective chequer's darker squares, a blue light bar
+    const ambulance = (p) => {   // the ambulance: yellow, a green band and the reflective chequer's darker squares, a blue light bar; a box body, closed and yellow (no side glass, no black roof), only the cab's windows
       const gg = g(p.x, p.z), y = lowY(p, 2) + 0.02, r = p.rot, Y = [0.96, 0.86, 0.12], GR = [0.12, 0.56, 0.3];
       parkedCar(gg, p.x, y, p.z, r, Y, 4); box(gg, p.x, y + 0.72, p.z, 4.64, 0.2, 1.95, r, GR, null, true);
+      { const c = Math.cos(r), s = Math.sin(r), YT = [0.98, 0.93, 0.4], bx = (u, y0, l, h, w) => box(gg, p.x + c * u, y + y0, p.z + s * u, l, h, w, r, Y, YT, true);
+        bx(-0.77, 0.97, 3.04, 0.96, 1.8); bx(1.1, 1.8, 0.78, 0.1, 1.5); }   // (the box body over the van's glass; the cab's roof)
       for (let k = -4; k <= 4; k += 2) { const c = Math.cos(r), s = Math.sin(r); box(gg, p.x + c * k * 0.25, y + 0.92, p.z + s * k * 0.25, 0.25, 0.2, 1.96, r, GR, null, true); }
       box(gg, p.x + Math.cos(r) * 0.9, y + 1.88, p.z + Math.sin(r) * 0.9, 0.22, 0.12, 1.2, r, [0.95, 0.95, 0.95], [0.25, 0.4, 0.95], true); st.danTrucks++;
     };
