@@ -100,7 +100,7 @@ Ostaja odprto (samo risanje, majhno): tanke temne ploskve na tleh pri 2616–263
 Samo risanje, vožnja je enaka (os, širina, višine in ograje so primerjane po številkah).
 - **1 B, skala na najstrmejših brežinah** (`bkRockDeg: [55, 60]` v `PL_LOOK.izoard`): pod 55° trava, med 55° in 60° prehod, nad 60° skala. To je ~510 m brežin pod zidovi (najdaljše 482–580 m L, 314–402 m D, 1032–1112 m D, 1202–1244 m L, 4800–4840 m L), najbolj vidnih s spodnjega kraka serpentine. Slike pred | po: `docs/slike/izoard/skala-1365-pred-po.webp`, `skala-4690-pred-po.webp`.
 - **2 B, gozd po BD TOPO** (`VEG` v `js/world-izoard-obcestje.js`, sloj `zone_de_vegetation`, mreža 8 m): sklenjen gozd je gozd, odprt gozd ima drevesa na 42 % površine, resava je grmičje (na melišču nič). Gozd, ki ga ima samo ESA WorldCover, ostane. Prej je v igri 6–30 m od ceste manjkalo 22–45 % gozda iz BD TOPO med 0 in 3500 m; nad 3500 m gozda ni v nobenem viru. Slike: `drevje-2200-pred-po.webp`, `drevje-3250-pred-po.webp`.
-- **3 A, stavbe brez vira** pri 4871, 4883, 4901 in 4923 m so odstranjene. Slika: `stavbe-4870-pred-po.webp`. Peta stavba brez vira (~400 m od ceste) ni bila v vprašanju in ostaja.
+- **3 A, stavbe brez vira** pri 4871, 4883, 4901 in 4923 m so odstranjene. Slika: `stavbe-4870-pred-po.webp`. Peta stavba brez vira (~400 m od ceste) je po isti odločitvi odstranjena v tretji fazi (zadnji razdelek).
 - **Risanje**: 181 klicev in 436 tisoč oglišč na sličico (prej 180 in 434), največ 252 in 557 tisoč (prej 249 in 550).
 - **4 B, serpentina 1040–1200 m** po BD TOPO: naslednji razdelek.
 
@@ -112,3 +112,20 @@ Odločitev uporabnika (4 B). Slika pred | po: `docs/slike/izoard/serpentina-1080
 - **Rekordi** začnejo znova (`recId: 'izoard3'`). **Medalje** so izmerjene znova na enak način: avtopilot 182,3 s na suhem in 217,7 s v dežju. Število tekmecev (do 95) in čas trka v testih (`CRASH_AT`) sta enaka.
 - **Zemljevid v meniju** je pri serpentini narisan znova. Prelet, posnetek ovinka in široka slika v meniju so še s staro serpentino.
 - **Risanje**: 171 klicev in 405 tisoč oglišč na sličico (pred serpentino 181 in 436), največ 216 in 486 tisoč (prej 252 in 557).
+
+## Tretja faza: pregled vse proge s kamero za avtom (24. 12. 2026)
+Prevožena vsa proga v obe smeri, posnetek na 50 m (198 slik), izbrana mesta še v dežju in ponoči. Samo risanje: os, višine, širina ceste, trki in vožnja so enaki.
+- **Peta stavba brez vira** (~400 m od ceste) je odstranjena (ni je ne v OpenStreetMap ne v BD TOPO).
+- **Svetli klini zemlje ob koncih zidov** (`bkEnd` v `PL_LOOK.izoard`): kjer se brežina konča ob zidu, je do vrha zidu štrlel 3,2–4,2 m visok svetel trikotnik (npr. 1755, 3708, 3771, 4170, 4702 m). Zdaj gre čez samo venec zidu. Slika: `docs/slike/izoard/zid-klin-4150-pred-po.webp`.
+- **Višine stavb po BD TOPO** (sloj `batiment`, `hauteur` = tla do žleba; `bldH` v `PL_LOOK.izoard`): prej so imele vse koče stene 3,2 m in velika hiša 6,2 m. Zdaj velika hiša pri ~3930 m 9,2 m (dve vrsti oken, v viru dve nadstropji), njena sosednja 2,7 m, stavbi na prelazu 4,6 in 3,8 m, koča pri (115, 331) 2,8 m. Stavba pri (992, 1906) ostane 3,2 m: v viru je 1,6 m, kar se ne ujema z njegovo višino strehe. Slike: `stavbe-visine-4000-pred-po.webp`, `stavbe-visine-4900-pred-po.webp`.
+- **Risanje**: enako kot pred spremembami, 6 mest ob progi: do 198 klicev in 499 tisoč oglišč na sličico.
+- **Odprto, ni popravljeno**:
+  - temne zgubane krpe v notranjosti serpentin (450, 1400, 1750, 4150, 4700, 4750 m): bankini obeh krakov in teren (mreža 5 m) se prekrivajo z razliko 3–15 cm, ponekod do ~40 cm; dva poskusa glajenja nista zadostovala;
+  - majhen klin terena pri ograji ~163–170 m D in visoka strma ploskev 20–30 m od ceste pri 160–180 m;
+  - temne strme stene pri 350 in 3850–3900 m, svetlo rumen teren ob zidu pri 2800–2900 m;
+  - vzorec na zgornjem robu prečke vrat START in CP2 (skupna koda);
+  - zidovi so proti OpenStreetMap zamaknjeni za ~4–5 m (cesta v igri je širša, zato ni dokazana napaka);
+  - stavbe nad 200 m od ceste po višini niso primerjane.
+- **Vprašanja za uporabnika**:
+  1. **Prizidek ob veliki hiši** (~3930 m, lahka gradnja, 8,7 m) je v BD TOPO, v igri ga ni. **A** doda se (priporočeno; nova stavba ima tudi trk, a je za ograjo); **B** ostane brez. Slika zdaj: `stavbe-visine-4000-pred-po.webp`.
+  2. **Parkirišča ob cesti** iz OpenStreetMap (1884–1905 m, 3861–3942 m L, 4874–4909 m, 4922–4959 m) niso narisana kot utrjena ploskev. **A** narišejo se ravne ploskve, samo videz (priporočeno); **B** ostane trava in pesek. Slika zdaj: `vprasanje-parkirisca.webp`.
