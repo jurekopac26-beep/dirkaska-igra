@@ -553,3 +553,5 @@ Vprašanja in slike: `docs/proge/izoard.md`. Skala na brežinah nad ~55–60° (
 Kje naj bo obala Savusavuja levo od ceste med 2670 in 3330 m? Slika: `docs/slike/popis-2312/savusavu-obala-A-B.webp` (podrobnosti: `docs/proge/savusavu.md`, »Druga faza 23. 12. 2026«).
 1. **A**: ostane, kot je; morje je na večini mest 20–85 m bliže cesti kot v OpenStreetMap.
 2. **B**: po OpenStreetMap; spremeni se teren (`dem`) levo od ceste, potreben je golden.
+### `sacalobra-visine` (23. 12. 2026, po PR #2228, jure.kopac26) — **odločeno 23. 12.: B**
+Cesta na 1950–4100 m niže po višinskem modelu Copernicus GLO-30 (A: ostane). Izvedeno, vožnja je drugačna. V vprašanju navedenih 17 m je bilo narobe izmerjenih, pravih je 8,7 m (podrobnosti: `docs/proge/sacalobra.md`, »Višine po modelu«).
