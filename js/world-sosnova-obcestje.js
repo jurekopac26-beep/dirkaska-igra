@@ -91,12 +91,14 @@
   const tone = (c, x, z) => { const f = 0.95 + 0.08 * patch(x + 500, z); return [c[0] * f, c[1] * f, c[2] * f]; };
 
   // the asphalt inside the lap, outlines from the orthophoto (ČÚZK, CC BY 4.0): x, z, ... (they may run over the road: cut at its edge).
-  // The paddock and the field with the links at 200-280, 1090-1200 and 1640 m, the loop at 200-250 m and the patch across it, the link to 1500 m
+  // The paddock and the field with the links at 200-280, 1090-1200 and 1640 m, the loop at 200-250 m and the patch across it, the link to 1500 m, the wide
+  // asphalt right of the finish straight (Core: def.verge, asphalt up to the barrier; beyond it drawn only)
   const SHEET = [
     [-87.9,-141.7,-71.4,-141.4,-57.1,-142.6,-32.9,-146.9,-8.6,-149.7,8.6,-152.1,17.4,-156.4,21.4,-149.3,18.3,-150.3,0,-147.7,-15.7,-145.9,-27.9,-143.9,-30,-143.9,-52.9,-140.6,-75.7,-137.6,-76.9,-136,-69.3,-131.4,-50.7,-131.1,-20,-136,4.3,-140,21.4,-141.7,23.1,-146.4,32.9,-144.3,48.6,-140,48.6,-134.6,43.3,-130.9,43,-128.7,47.2,-122.2,58.3,-108,71.7,-96.1,85,-86.1,94.8,-80.9,96.1,-75.6,85,-68.3,77.2,-74.4,66.1,-83.3,52.8,-94.4,43.3,-106.7,36.7,-115.6,32.2,-123.6,17.1,-118.6,-1.4,-111.4,-25.7,-102.9,-36.4,-99.3,-62.1,-90.3,-52.9,-68.6,-46.4,-54.3,-40,-40.7,-37.3,-36.4,-29.1,-27.1,-15.1,-25.1,-12.7,-29.1,-6,-33.3,0.9,-26.4,-7.1,-23.5,-2.7,-21.3,4.5,-19.5,11.8,-16.4,11.8,-0.9,-17.3,-2.4,-35.5,-3.6,-47.3,-1.8,-53.6,4.5,-60,1.8,-73.6,-2.4,-90,-3.1,-93.6,-15.5,-79.1,-16.4,-68.2,-15.1,-56,-14.2,-54.5,-28.5,-50.4,-29.6,-56.9,-42.7,-64.3,-61.4,-75,-85.7,-82.3,-81.4,-91.4,-100,-91.4,-132.9],
     [-82.7,-44.5,-74.5,-39.5,-67.3,-38,-63.6,-31.8,-64.5,-25.5,-69.6,-16.4,-71.8,-13.6,-80.9,-15.5,-74.5,-22.7,-72.7,-29.1,-80.9,-30.9,-88.2,-38.2],
     [-74.5,-39.5,-68.5,-42.7,-57.6,-46,-55.1,-39.1,-50.4,-29.6,-54.5,-34,-63.6,-31.8,-67.3,-38],
-    [91.7,-65.6,94.4,-61.1,111.2,-50,114.3,-44,120,-39.2,141.7,-39.2,139.2,-43.8,132.9,-50,125,-62.4,111.7,-79.8,104.4,-88.9,98.3,-82.2]
+    [91.7,-65.6,94.4,-61.1,111.2,-50,114.3,-44,120,-39.2,141.7,-39.2,139.2,-43.8,132.9,-50,125,-62.4,111.7,-79.8,104.4,-88.9,98.3,-82.2],
+    [11.8,-16.4,17.3,-17.6,26.4,-16.9,48.2,-13.6,55.5,-13.1,80.9,-10,94.5,-8.2,94.5,13,64,9,33,5,11.8,-0.9]
   ];
   // the slippery strip painted on the field (its white edge line 0.25 m wide; the same source)
   const SKID = [-51.9, -116.6, -4.5, -130.9, -2.3, -122.3, -50.6, -110.6];
@@ -261,13 +263,13 @@
     const sheet = (Q, up, col, get, own) => {   // (up: over the ground's asphalt; own: the ground is this sheet's: nothing grows or stands on it)
       const [x0, z0, x1, z1] = bbox(Q);
       for (const side of [-1, 1]) {
-        const bars = side > 0 ? T.br : T.bl, grav = side > 0 ? T.gravR : T.gravL;
+        const bars = side > 0 ? T.br : T.bl, sand = T.gstrip ? T.gstrip[side > 0 ? 1 : 0] : null;
         for (let i = 0; i < T.N; i++) {
           const j = (i + 1) % T.N, far = 1.3 + Math.max(bars[i], bars[j]);
           if (T.px[i] < x0 - far || T.px[i] > x1 + far || T.pz[i] < z0 - far || T.pz[i] > z1 + far) continue;
           const rows = [i, j].map(k => { const b = bars[k], O = [T.w, T.w + 1.2]; for (let t = 1; t <= 4; t++) O.push(T.w + 1.2 + (b - 0.4 - T.w - 1.2) * t / 4); O.push(b + 0.8, b + 1.3);
             return O.map(o => { const x = T.px[k] + T.nx[k] * side * o, z = T.pz[k] + T.nz[k] * side * o, h = T.hy[k] + verge(o, b) + SU;
-              return { x, z, o, y: up + Math.max(h, o > b - 0.5 ? nrGround(x, z) + 0.09 : -1e9, grav[k] && o < b - 0.5 ? T.hy[k] + 0.034 : -1e9) }; }); });
+              return { x, z, o, y: up + Math.max(h, o > b - 0.5 ? nrGround(x, z) + 0.09 : -1e9, sand && sand[k] && o < T.w + T.curbW + sand[k] + 0.5 ? T.hy[k] + 0.044 : -1e9) }; }); });
           for (let q = 0; q + 1 < rows[0].length; q++) {
             const a = rows[0][q], b = rows[0][q + 1], c = rows[1][q + 1], d = rows[1][q], K = [a.x, a.z, b.x, b.z, c.x, c.z, d.x, d.z];
             if ((b.x - c.x) * (a.x - d.x) + (b.z - c.z) * (a.z - d.z) <= 0) continue;   // (the inside of a bend, folded over)

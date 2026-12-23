@@ -492,7 +492,7 @@ Slike 1080×2340, Kolibri, mapa `docs/slike/garaza/odlocitve/`. Šipa A2 je nare
 
 ## sosnova-realizem
 
-Sosnová, popis na #1627 (23. 12. 2026, PR #2233, jure.kopac26). Slike `docs/slike/sosnova/vprasanje-*.webp` (kamera za avtom, stanje zdaj). Odgovorjeno 23. 12. (1 A, 2 B, 3 B, 4 B, 5 B). Ortofoto ČÚZK je CC BY 4.0 (dokaz v `docs/proge/sosnova.md`, »Pravica do ortofota«). Na veji `dodelava/sosnova-odgovori-2312`: 4 B in 5 B (samo videz) izvedeno.
+Sosnová, popis na #1627 (23. 12. 2026, PR #2233, jure.kopac26). Slike `docs/slike/sosnova/vprasanje-*.webp` (kamera za avtom, stanje zdaj). Odgovorjeno 23. 12. (1 A, 2 B, 3 B, 4 B, 5 B). Ortofoto ČÚZK je CC BY 4.0 (dokaz v `docs/proge/sosnova.md`, »Pravica do ortofota«). Vse izvedeno na veji `dodelava/sosnova-odgovori-2312`: 2 B in 3 B (spremenita vožnjo; širok asfalt po ortofotu 1.632–1.691 in 0–90 m, tribuna levo 14–44 m, lega dokazana z ortofotom), 4 B in 5 B (samo videz).
 
 1. **Ortofoto ČÚZK kot vir:** **A** seja poišče pisne pogoje; če dovolijo rabo z navedbo, ga vpiše v zasluge in po njem popravi točke, kjer izbereš B (priporočeno); **B** ga ne uporabljamo, točke 2–5 ostanejo, kot so.
 2. **Pesek v ovinkih** (`vprasanje-pesek-100m.webp`; spremeni vožnjo): **A** ostane v skoraj vseh ovinkih; **B** samo levo pri 505–610, 718–755, 918–985 in 1.548–1.590 m, drugod trava (priporočeno, če je 1 A).

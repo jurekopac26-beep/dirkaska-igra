@@ -266,7 +266,7 @@
   }
 
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
-    sosnova: { ban: SO_BAN, at: SO_AT, nums: 0, shirts: SO_SHIRTS, smoke: false, camps: 0, seC: [1.08, 1.04, 0.88], gravel: true, noVid: true, mow: 0.6,
+    sosnova: { ban: SO_BAN, at: SO_AT, nums: 0, shirts: SO_SHIRTS, smoke: false, camps: 0, seC: [1.08, 1.04, 0.88], gravel: true, gravelClip: true, noVid: true, mow: 0.6,
       woods: SO_WOODS, extra: soExtra, pad: soPad, fl: { cz: CZ }, ck: 2, air: false, tableEnkrat: true,   // (ck: chunks twice as big: from most places much of the short circuit is in view; tableEnkrat: one set of braking boards a corner, none across another: its eleven slow corners stand closer than 300 m)
       flags: { stand: [{ cz: 0.7, tm: 0.2, rb: 0.1 }, { cz: 0.6, tm: 0.25, rb: 0.15 }], ga: { cz: 0.65, tm: 0.25, rb: 0.1 }, camp: { cz: 0.8, tm: 0.2 }, pole: 'cz', podium: 'cz' },
       vid: [], poles: [-100, 60, -1], runoff: ['SOSNOVÁ', 'ČESKÁ LÍPA', 'ČESKO'], straight: [-90, 50, 1],
