@@ -18,6 +18,9 @@ const T = new C.Track(C.TRACKS.find(d => d.id === 'spa'));
 const BASE = { playerModel: C.MODELS[4], assist: 2, difficulty: 1, damage: 2, phys: 'cs', repro: true };
 const SOLO = Object.assign({ numAI: 0, playerGrid: 1, laps: 1, seed: 9 }, BASE), PACK = Object.assign({ numAI: 12, playerGrid: 12, laps: 2, seed: 6 }, BASE);
 const LAP = 120 * 240, PACKN = 40 * 120;   // (a lap's most steps; the pack's 40 s)
+// (14. 12. 2026, ~100 knocks to a wreck, Core.HITS: this file's one deliberate crash has to throw panels off and strand the car as it always did, so
+// its cars stand 14 knocks, the old mean)
+Object.assign(C.HITS, { n: 14, lo: 14, hi: 14 });
 
 // one run: the race built (recorded if rec), started and stepped, drive(race, k) before each step, to the finish or max steps; Math.random
 // seeded and counted (a race with opts.repro draws none: Race.rnd); eat: the dents emptied in place after each step, as the renderer does
