@@ -303,7 +303,7 @@
   }
 
   function zvExtra(o) {
-    const { root, scen, exclPush, CR, out } = o, sk = API.T.def.sk || {}, R = rng(5653), st = { ponds: 0, water: 0, reeds: 0, bushes: 0, marram: 0, buildings: 0, mown: 0, pitWall: 0 };
+    const { root, scen, exclPush, CR, out } = o, sk = API.T.def.sk || {}, R = rng(5653), st = { ponds: 0, water: 0, reeds: 0, bushes: 0, marram: 0, buildings: 0, hutsBack: 0, mown: 0, pitWall: 0 };
     const tm = tuftWindMat(out.dyn.wind || (out.dyn.wind = { value: 0 })), tu = new IChunks(tuftGeo(false), tm, 512);   // (one material, the clumps of both in big chunks: a few draws)
     zvPonds(o, st, tu);
     zvDunes(o, st, tu);
@@ -312,7 +312,19 @@
     zvRebin(o.scen);
     const b6 = sk.bld || [], WALL = [[0.56, 0.28, 0.2], [0.92, 0.91, 0.87], [0.48, 0.24, 0.18], [0.72, 0.73, 0.74]], ROOF = [[0.18, 0.18, 0.2], [0.62, 0.3, 0.16], [0.36, 0.37, 0.4]];
     for (let k = 0; k < b6.length; k += 6) {
-      const [x, z, L, W, deg, h] = b6.slice(k, k + 6), rot = deg * Math.PI / 180, c = Math.cos(rot), s = Math.sin(rot);
+      let [x, z, L, W, deg, h] = b6.slice(k, k + 6);
+      const rot = deg * Math.PI / 180, c = Math.cos(rot), s = Math.sin(rot);
+      // the marshals' huts (OSM, under 40 m2) stand behind the fence: where the game's barrier runs wider than the real fence (the hut on the
+      // barrier's line at 1038 and 2244 m, in the gravel at 2018 m), the hut steps back along the road's normal till it is clear of the barrier
+      if (L * W < 40) {
+        const T = API.T, q = nrNear(x, z), i = q.i;
+        if (i >= 0) {
+          const lat = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i], sd = lat < 0 ? -1 : 1, B = sd < 0 ? T.bl : T.br;
+          let bar = 0; for (let d = -3; d <= 3; d++) bar = Math.max(bar, B[(i + d + T.N) % T.N]);
+          const half = (Math.abs(L * (c * T.nx[i] + s * T.nz[i])) + Math.abs(W * (c * T.nz[i] - s * T.nx[i]))) / 2, back = bar + half + 0.8 - Math.abs(lat);
+          if (back > 0 && back < 20) { x += T.nx[i] * sd * back; z += T.nz[i] * sd * back; st.hutsBack++; }
+        }
+      }
       let y = 1e9; for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) y = Math.min(y, nrGround(x + (a * L * c - b * W * s) / 2, z + (a * L * s + b * W * c) / 2));
       const wc = h > 6 ? WALL[3] : WALL[Math.floor(R() * 3)], rc = ROOF[h > 6 ? 2 : Math.floor(R() * 2)];
       if ((API.T.def.stavbe || []).some(B => World.ext.zandvoortStavbe && World.ext.zandvoortStavbe.inside(B, x, z))) continue;   // (on its real outline: js/world-zandvoort-stavbe.js; after the colours: the other houses keep theirs)
