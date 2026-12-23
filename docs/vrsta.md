@@ -39,7 +39,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Popravki `main` in vožnje | partyslo | `popravek*/…` | #2072, #2100, #2107, #2114, #2161, #2164 | Ready 0, osnutkov 6 (22. 12.). |
 | Popravki prog po popisu (#1627) in skupna koda prog | jure.kopac26 | `proge/*-popis-2312`, `dodelava/*-odgovori`, `grafika/skupna-ograje-hise` | #2117, #2118, #2119, #2120, #2121, #2122, #2129, #2132, #2135, #2136, #2138, #2146, #2147, #2150, #2152, #2156, #2160, #2163, #2194, #2234, #2251 | Ready 0, osnutkov 21 (22. 12.). #2163 vsebuje #2117 in #2190, #2120 vsebuje #2077. |
 | Popravki prog po popisu (#1627) | partyslo | `dodelava/*-odgovori` | #2127, #2130, #2131, #2137, #2143, #2144, #2145, #2149, #2236 | Ready 1, osnutkov 8 (22. 12.). |
-| Druga faza prog po popisu (#1627): bliže resničnosti | jure.kopac26 | `proge/*-realizem-2312` | #2188, #2189, #2190, #2191, #2192, #2193, #2195, #2196, #2197, #2198, #2199, #2200, #2201, #2202, #2204, #2205, #2207, #2220, #2221, #2224, #2226, #2228, #2230, #2233 | Osnutki (23. 12.), vsak po svoji bazni veji. |
+| Druga faza prog po popisu (#1627): bliže resničnosti | jure.kopac26 | `proge/*-realizem-2312` | #2188, #2190, #2191, #2192, #2193, #2195, #2196, #2197, #2198, #2199, #2200, #2201, #2202, #2204, #2205, #2207, #2220, #2221, #2224, #2228, #2230, #2233 | Osnutki (23. 12.), vsak po svoji bazni veji. |
 | Podvojene table razdalj 300/200/100 (`tableEnkrat`, popis #1627) | jure.kopac26 | `popravek/skupne-table-2312`, `popravek/table-enkrat-jure-2312` | #2154, #2170 | Osnutka (23. 12.): čakata golden; #2170 po #2154. |
 | Podvojene table razdalj po progah (`tableEnkrat`, po #2154) | partyslo | `popravek/*-table` | #2172, #2173, #2174, #2175, #2176, #2177, #2178, #2179 | Osnutki (23. 12.), vsak nad vejo svoje proge. |
 | Zemljevidi in prelet v meniju za spremenjene dolžine prog (Mombasa, Portobelo, Koli) | partyslo | `popravek/*-zemljevid*` | #2180, #2181, #2183 | Osnutki (23. 12.). |
@@ -56,7 +56,6 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Proge: nove (začete) in pregledi | partyslo | razne | #1095, #1330, #1365, #1504, #1544 | Ready 1, osnutkov 4 (22. 12.). |
 | Trki: M2 sledi in steklo, M3 okvare | partyslo | `trki/m*` | #1595, #1596 | Ready 0, osnutkov 2 (22. 12.). |
 | Podaljšave prog | biketraveler | `podaljsava/*` | #1677, #1678, #1681, #1682, #1683, #1684, #1914 | Ready 4, osnutkov 3 (22. 12.). |
-| Trki: vzdržljivost in videz uničenja | biketraveler | `trki/100-udarcev*`, `claude/trki-videz-unicenja` | #1755 | Ready (22. 12.). |
 | Trki: vzdržljivost in videz uničenja | partyslo | `trki/100-udarcev*`, `claude/trki-videz-unicenja` | #1790 | Ready (22. 12.). |
 | Izbris 36 prog (34 zamrznjenih, Harju in Giza) | jure.kopac26 | `izbris/proge-avti` | #1756 | Osnutek (22. 12.). |
 | Garaža: deli in pogledi | biketraveler | `garaza/*` | #1854, #1857, #1868, #1880, #1881, #1883, #1884 | Ready 7, osnutkov 0 (22. 12.). |
@@ -134,13 +133,13 @@ Pred zagonom seje na PR dodaj oznako `v-delu:<račun>`; PR z oznako drugega rač
 
 | Račun (`v-delu`) | Odprti PR | Od tega Ready | Osnutki |
 |---|---|---|---|
-| biketraveler | 61 | 22 | 39 |
+| biketraveler | 60 | 21 | 39 |
 | jure.kopac26 | 32 | 9 | 23 |
 | partyslo | 126 | 7 | 119 |
 | croatiadata | 4 | 1 | 3 |
-| — (brez oznake) | 79 | 1 | 78 |
+| — (brez oznake) | 77 | 1 | 76 |
 
-Skupaj 301 odprtih (40 Ready, 261 osnutkov); PR z dvema oznakama je štet pri obeh računih.
+Skupaj 298 odprtih (39 Ready, 259 osnutkov); PR z dvema oznakama je štet pri obeh računih.
 
 ## Načrtovano (teme pred začetkom dela)
 Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob osnutku PR vrstico izbriši.
