@@ -2807,7 +2807,7 @@
   const PK_JN_OSM = {
     580: { name: null, sub: null },   // (the unnamed service road; the numbered forest road is 334C, below)
     1602: null, 2232: null, 3642: null,
-    3174: { s: 3140, sd: -1, a: 1.57 },
+    3174: { s: 3140, sd: -1, a: 1.57, open: 1 },   // (open: the guardrail broken across the mouth)
     4020: { s: 4050, sd: 1 },
   };
   const pkJN = () => PK_JN.filter(J => PK_JN_OSM[J.s] !== null).map(J => Object.assign({}, J, PK_JN_OSM[J.s]))
@@ -4377,8 +4377,13 @@
         const x = T.px[i], z = T.pz[i], n = rN(x + sd * 37, z), st = hq(i, sd + 7), d = dent[sd > 0 ? 1 : 0][i];
         let r = old ? sstep(0.38, 0.72, n) * 0.75 : sstep(0.64, 0.82, n) * 0.3; r = Math.min(0.9, r * (low ? 1 : 0.55) + (st > 0.72 ? (low ? 0.35 : 0.12) : 0) + (d > 0.05 ? 0.25 : 0));
         const base = old ? (c === steel ? oldF : oldB) : c, ru = st > 0.5 ? rustA : rustB; return [lerp(base[0], ru[0], r), lerp(base[1], ru[1], r), lerp(base[2], ru[2], r)]; };
+      // the mouth of a side road marked open (pkJN): no beam where it crosses the barrier line (the marker posts and what else keeps off the rail stay as with a whole one)
+      const mouth = [new Uint8Array(N), new Uint8Array(N)];   // (per side: 1 = the piece from sample i to i + 1 left out)
+      for (const J of pkJN()) { if (!J.open) continue;
+        const bar = J.sd > 0 ? T.br : T.bl, sm = J.s + (bar[T.idx(J.s)] - w) / Math.tan(J.a), h = (J.W / 2 + 1) / Math.sin(J.a);
+        for (let i = Math.max(0, Math.floor((sm - h) / T.ds)); i < Math.min(N, (sm + h) / T.ds); i++) mouth[J.sd > 0 ? 1 : 0][i] = 1; }
       for (const side of [-1, 1]) {
-        const nd = need[side > 0 ? 1 : 0], bar = side > 0 ? T.br : T.bl;
+        const nd = need[side > 0 ? 1 : 0], mo = mouth[side > 0 ? 1 : 0], bar = side > 0 ? T.br : T.bl;
         for (let i = 0; i < N; i++) if (i < iS0 || i > iS1) nd[i] = 0;   // start and summit areas stay open (crowds, car parks)
         for (let i = 1, last = -1; i < N; i++) { if (nd[i]) { if (last >= 0 && i - last > 1 && i - last < 14) for (let k = last; k < i; k++) nd[k] = 1; last = i; } }   // close short gaps
         for (let i = 0; i < N;) { if (!nd[i]) { i++; continue; } let j = i; while (j < N && nd[j]) j++; if (j - i < 8) for (let k = i; k < j; k++) nd[k] = 0; i = j; }   // drop tiny bits
@@ -4389,16 +4394,17 @@
         for (let i = 0; i < N - 1; i++) {
           if (nd[i] && nd[i + 1]) {   // W-beam: a front and a back face, posts every 4 m
             if (!nd[i - 1]) old = mk || hq(i, side) < 0.45;   // (a run of rail: old and weathered, or newer; on the historic gravel road all of them)
+            if (mo[i] && mo[i - 1]) continue;
             const g = scen.get(T.px[i], T.pz[i]), a = Qd(i, 0.45), b = Qd(i + 1, 0.45), c = Qd(i + 1, 0.8), d = Qd(i, 0.8), ins = Q(i, 0.6, 3), ino = Q(i, 0.6, -3);
-            g.quadO(a, b, c, d, steel, ins, null, [rcol(i, side, steel, old, 1), rcol(i + 1, side, steel, old, 1), rcol(i + 1, side, steel, old, 0), rcol(i, side, steel, old, 0)]);
-            g.quadO(a, b, c, d, steelB, ino, null, [rcol(i, side, steelB, old, 1), rcol(i + 1, side, steelB, old, 1), rcol(i + 1, side, steelB, old, 0), rcol(i, side, steelB, old, 0)]);
-            if (i % 2 === 0) { const p = Q(i, -0.3, 0.14 + dn[i]), pc = mk ? [0.34, 0.26, 0.18] : old ? [0.42, 0.4, 0.38] : postC; box(g, p[0], p[1], p[2], 0.13, 1.08, 0.13, T.hd[i], pc, null, true);   // (the historic gravel road's posts: wooden)
+            if (!mo[i]) g.quadO(a, b, c, d, steel, ins, null, [rcol(i, side, steel, old, 1), rcol(i + 1, side, steel, old, 1), rcol(i + 1, side, steel, old, 0), rcol(i, side, steel, old, 0)]);
+            if (!mo[i]) g.quadO(a, b, c, d, steelB, ino, null, [rcol(i, side, steelB, old, 1), rcol(i + 1, side, steelB, old, 1), rcol(i + 1, side, steelB, old, 0), rcol(i, side, steelB, old, 0)]);
+            if (i % 2 === 0 || mo[i] || mo[i - 1]) { const p = Q(i, -0.3, 0.14 + dn[i]), pc = mk ? [0.34, 0.26, 0.18] : old ? [0.42, 0.4, 0.38] : postC; box(g, p[0], p[1], p[2], 0.13, 1.08, 0.13, T.hd[i], pc, null, true);   // (the historic gravel road's posts: wooden)
               if (i % 8 === 0 && dn[i] < 0.05) refl(Q(i, 0.8, -0.03), T.tx[i], T.tz[i], side * T.nx[i], side * T.nz[i], 0.18, side > 0 ? refW : refA); }   // a reflector on the beam at the post
           } else if (!nd[i] && i % 12 === 0 && i > 2) mkPosts.push([i, side]);   // a marker post (below)
         }
       }
       out.pkRail = need;   // (per side and sample: a rail; pkJunctions keeps its junction mouths off them)
-      out.barKind = Object.assign((i, side) => { const si = side > 0 ? 1 : 0, nd = need[si]; return out.barKind.foam[si][i] ? -1 : nd[i] && (nd[i + 1] || nd[i - 1]) ? 0 : -1; }, { foam: [new Uint8Array(N), new Uint8Array(N)] });   // (Render: what stands on the barrier line at sample i: 0 the steel rail, -1 nothing, and where pkModern's foam blocks stand in front of the rail: soft)
+      out.barKind = Object.assign((i, side) => { const si = side > 0 ? 1 : 0, nd = need[si]; return out.barKind.foam[si][i] || mouth[si][i] ? -1 : nd[i] && (nd[i + 1] || nd[i - 1]) ? 0 : -1; }, { foam: [new Uint8Array(N), new Uint8Array(N)] });   // (Render: what stands on the barrier line at sample i: 0 the steel rail, -1 nothing, and where pkModern's foam blocks stand in front of the rail: soft)
       const kp = pikesProps(out, mkPosts).spots;   // knockable where they fit on the verge; the rest stay fixed beside the barrier line:
       for (const sp of mkPosts) { if (kp.has(sp)) continue;
         const [i, side] = sp, o = side * ((side > 0 ? T.br[i] : T.bl[i]) + 0.42), p = [T.px[i] + T.nx[i] * o, T.hy[i], T.pz[i] + T.nz[i] * o], g = scen.get(p[0], p[2]), tall = T.hy[i] > 330 ? 1.9 : 1;

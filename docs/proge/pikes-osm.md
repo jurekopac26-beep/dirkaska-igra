@@ -53,6 +53,7 @@ Pregled obeh prog s kamero za avtom na vsakih 100 m (po 62 slik), primerjano z O
 - **`pikes`**: ob cesti ni nove dokazane napake; koda daje isto sliko kot prej (3100 in 4000 m brez razlike).
 - Obremenitev (telefon, `perf.test.mjs`): `pikes` 137 klicev in 338 tisoč oglišč, `pikesg` 154 in 511 tisoč.
 - Teren ni primerjan z višinskim modelom (dela #2102), gozd 2600–3300 m je v #1581.
+- **Ograja pri 3140 m levo** (`pikes` in `pikesg`): prečkala je ustje nove servisne ceste, zdaj je v ustju prekinjena (oznaka `open` v `PK_JN_OSM`). Ni spremenjeno: tudi desno med okoli 2982 in 2990 m ograja prečka ustje servisne ceste (2990 m).
 
 ![pikesg pred in po: 340, 3100, 3600, 4000 in 4300 m](../slike/dodelava/pikesg-faza2-pred-po.webp)
 
