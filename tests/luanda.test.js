@@ -126,6 +126,12 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
     const [s, o] = W.nas[k][e ? W.nas[k].length - 1 : 0], i = T.idx(s), P = [[T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o]]; for (let q = 0; q < f.length; q += 3) P.push([f[q], f[q + 1]]);
     return f.length % 3 === 0 && P.every((p, q) => !q || Math.hypot(p[0] - P[q - 1][0], p[1] - P[q - 1][1]) < 40);
   }), `${W.nasK.length} ends`);
+  // (the bridge the ramp comes down from: OSM's way, from the start of the run it meets; its heights are estimates, MOST in js/world-luanda.js)
+  check('bridge: LD.most goes on from a run\'s end along OSM\'s bridge, the ways under it in order; the builder draws it on estimated heights', W.most.length === 1 && W.most.every(([k, e, u0, f, pod, way]) => {
+    const [s, o] = W.nas[k][e ? W.nas[k].length - 1 : 0], i = T.idx(s), P = [[T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o]]; for (let q = 0; q < f.length; q += 3) P.push([f[q], f[q + 1]]);
+    let len = u0; for (let q = 1; q < P.length; q++) len += Math.hypot(P[q][0] - P[q - 1][0], P[q][1] - P[q - 1][1]);
+    return f.length % 3 === 0 && u0 >= 0 && /^\d+$/.test(way) && pod.length > 0 && up(pod) && pod.every(([m]) => m > 0 && m < len) && pod.some(([, h]) => h === 'primary') && len > 100 && len < 260;
+  }) && /const MOST = \{ svetla: [\d.]+, deb: [\d.]+, naklon: 0\.0\d+, ograja: [\d.]+ \}/.test(txt) && /mostSteber/.test(txt), `${W.most.length} bridge, ${W.most[0][4].length} ways under it`);
   check('crossings: metres after the start, on the lap', W.onRoad.length > 0 && up(W.onRoad) && W.onRoad.every(([d]) => d > 0 && d < T.raceLen), `${W.onRoad.length}`);
   check('the world draws them, and no centre line on the one-way road', /LD\.pas/.test(txt) && /LD\.nas/.test(txt) && /LD\.sem/.test(txt) && !/CL\[i\]/.test(txt));
   // (the two exports of OSM in one frame: the first osm-dec.json had the latitudes on the equatorial radius, everything up to ~13 m too far north)
@@ -138,6 +144,15 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   check('lawns, parks and woods from OSM (LD.zel): as many as in osm-dec.json, closed outlines of the kinds 1-3; the world leaves its added houses off lawns and parks',
     W.zel.length === DEC.zelenje.length && W.zel.length > 30 && W.zel.every(([k, xy], i) => k === DEC.zelenje[i][0] && k >= 1 && k <= 3 && xy.length >= 8 && xy.length % 2 === 0 && xy[0] === xy[xy.length - 2] && xy[1] === xy[xy.length - 1]) &&
     /LD\.zel/.test(txt) && /brez: nBrez/.test(txt), `${W.zel.length} outlines`);
+  // (the square, the two long office buildings and the footbridge between them: docs/proge/luanda.md, »Stavbi, brv in tlakovan trg«)
+  const brv = W.brv[0], dolP = W.dol.map(([i, xy]) => { const B = W.bld[i], pts = []; if (xy) for (let k = 0; k + 1 < xy.length; k += 2) pts.push([xy[k], xy[k + 1]]);
+    else { const ca = Math.cos(B[4]), sa = Math.sin(B[4]); for (const [u, v] of [[1, 1], [1, -1], [-1, -1], [-1, 1]]) pts.push([B[0] + ca * u * B[2] / 2 - sa * v * B[3] / 2, B[1] + sa * u * B[2] / 2 + ca * v * B[3] / 2]); } return pts; });
+  const toP = (pts, x, z) => { let m = 1e9; for (let k = 0; k < pts.length; k++) { const a = pts[k], c = pts[(k + 1) % pts.length], dx = c[0] - a[0], dz = c[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1))); m = Math.min(m, Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t)); } return m; };
+  check('the square, the footbridge and the two long buildings it joins, from OSM (LD.trg, LD.brv, LD.dol): the bridge\'s ends on the buildings\' outlines; the heights and the paving marked as estimates; the added houses and the roadside patches decided on the circles from before the bridge',
+    W.trg.length === DEC.trgi.length && W.trg.length === 1 && W.trg[0].length >= 8 && W.brv.length === DEC.brvi.length && W.brv.length === 1 && W.dol.length === 2 &&
+    W.dol.every(([i]) => Math.max(W.bld[i][2], W.bld[i][3]) > 70) && toP(dolP[0], brv[0], brv[1]) < 1.5 && toP(dolP[1], brv[brv.length - 2], brv[brv.length - 1]) < 1.5 &&
+    /LD\.trg/.test(txt) && /LD\.brv/.test(txt) && /LD\.dol/.test(txt) && /BRV_Y = [\d.]+, BRV_W = [\d.]+;\s+\/\/ \(.*estimates/.test(txt) && /dolgeHise: nDolF/.test(txt) && /excludedS\(x, z, 1\)/.test(txt) && /excluded: \(x, z\) => excludedR/.test(txt),
+    `bridge ${Math.hypot(brv[brv.length - 2] - brv[0], brv[brv.length - 1] - brv[1]).toFixed(1)} m, its ends ${toP(dolP[0], brv[0], brv[1]).toFixed(1)} and ${toP(dolP[1], brv[brv.length - 2], brv[brv.length - 1]).toFixed(1)} m from the outlines`);
 }
 
 console.log(`\n${n - bad}/${n} OK`);

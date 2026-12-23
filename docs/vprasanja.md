@@ -547,3 +547,7 @@ Popisa na #1627 (Ella 7974350405, Río Hondo 7974626687). Kar ima vir, je v PR; 
 
 Uporabnik je izbral **C (luči in pot do stavbe)**. Narejeno na veji `dodelava/gudauri-odgovori-2312`: 8 svetilk na 0–304 m (razmik 40 m in stran sta ocena, OSM pove samo `lit=yes`), pot w390817589 narisana do sten stavbe. Podrobnosti in slike: `docs/proge/gudauri.md`, »Odgovori 23. 12. 2026«.
 
+
+### `luanda-brv` (23. 12. 2026, biketraveler)
+
+Odločeno 23. 12. 2026, 17.50: **C**: stavba, brv (866–896 m desno) in tlakovan trg (130–460 m levo), po OSM; tlak je označen kot približek, vožnja enaka. Izvedeno na veji `dodelava/luanda-odgovori-2312`; opis in ocene v `docs/proge/luanda.md` (»Stavbi, brv in tlakovan trg«), slike `docs/slike/luanda-odgovori-2312/`. Narisana je tudi druga pisarniška stavba, na katero se brv v OSM naslanja (pot 159803748). Odprto: ali naj se 13 dodanih hiš s tlakovanega trga odstrani.
