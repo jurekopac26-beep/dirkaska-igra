@@ -47,7 +47,13 @@ Odprta vprašanja (pregled 23. 12. 2026):
 - Ali železniški most čez cesto pri ~9,8 km še stoji: v OpenStreetMap je (`bridge=yes`), stanja vir ne pove, zato ga v igri ni.
 - Prava višina stebrov žičnic: vira ni, v igri je tolikšna, da gredo sedeži nad portali.
 - Barva in širina peščenega roba ob asfaltu: vira ni, v igri siv droben pesek, širok 0,3 do 0,8 m.
-- Ali naj 35 stavb z obrisi iz Google Open Buildings (CC BY 4.0) ostane: `docs/realizem.md` take stavbe izloča, na tej progi so od prej; pet jih je do 60 m od ceste (~160 m dve, pri cilju tri). Navedba virov vseh stavb je od 23. 12. 2026 v »Zaslugah«. Stavba pri (63,6; 206,7), 5,3 × 4,7 m, se ne ujema z nobenim virom. (Slika levo: stavba pri ~10.716 m z obrisom iz Microsoft ML Buildings.)
+- **Google Open Buildings: ali 35 obrisov ostane** (odloči uporabnik; do takrat jih ne brišemo in novih ne dodajamo):
+  - Koliko in kje: 35 od 140 stavb v `def.bld` (`js/tracks/caracoles.js`). Pet jih je do 60 m od osi ceste: dve pri ~160 m, tri pri cilju in za njim (~10.790, 10.890 in 11.030 m). Druge: 10 pri 280–620 m, 1 pri ~1880 m, 1 pri ~6700 m, 3 pri ~9880 m, 15 okrog Portilla (od ~10.250 m).
+  - Od kdaj: od prvega commita proge 0e5a8e5f (1. 10. 2026), torej so tudi že na `main`; ta veja jih ni dodala.
+  - Licenca: CC BY 4.0, [Google Open Buildings](https://sites.research.google/gr/open-buildings/), prek Overture Maps; navedeno v »Zaslugah«. `docs/realizem.md` take stavbe izloča.
+  - Kaj ostane, če gredo ven: 105 stavb (55 OpenStreetMap, 49 Microsoft ML Buildings, 1 brez znanega vira: (63,6; 206,7), 5,3 × 4,7 m). Odstrani se tudi del vrstice v `docs/zasluge/caracoles.md`.
+  - Za odstranitev z enim popravkom, zaporedna mesta v `def.bld` (od 0, stanje 0c88c69): 0, 4, 5, 6, 8, 9, 19, 26, 31, 34, 37, 38, 39, 40, 49, 61, 62, 63, 74, 76, 77, 92, 104, 106, 107, 110, 121, 125, 127, 129, 133, 134, 135, 136, 137.
+- Slika levo: stavba pri ~10.716 m z obrisom iz Microsoft ML Buildings.
 - Višina zidu ob zaselku pri ~600 m (OpenStreetMap `barrier=wall`, brez višine; slika desno) in višina opornega zidu za ciljem (`barrier=retaining_wall`, 39–58 m levo pri 10.900–11.000 m): vira ni, zato opornega zidu v igri ni.
 - Pešpoti ob cesti iz OpenStreetMap (dve do 60 m od ceste) v igri namenoma nista narisani: ali ju dodamo.
 
